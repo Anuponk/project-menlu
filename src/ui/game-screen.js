@@ -43,6 +43,8 @@ import {createVictoryPresentation} from './victory-presentation.js';
 import {CELEBRATION_CONFIG,createCelebration,rewardSlots,remarkableRewards,rankSummary,celebrationLevel} from './victory-celebration.js';
 import {streakVisual,lostStreak} from "../campaign/streak-visual.js";
 import {DAILY_LIGHT_STREAK_ENABLED} from "../campaign/feature-flags.js";
+import {mountUxLab} from "./ux-lab.js";
+import {createV2Shell,isV2Visible} from "./v2-shell.js";
 import {learningStep, dragLearningStep, learningAllows, territoryNumbersVisible} from "../game/learning.js";
 import {createAnalytics,attemptAnalyticsProperties} from "../analytics/events.js";
 import {setupCredits} from "./credits.js";
@@ -1862,7 +1864,23 @@ function cloudReconciliationMessage(failure){
 function renderAuthUserCopy(node=document.getElementById('authUser')){
  if(node)node.textContent=lumenUser?(lumenNickname||(cloudProfileReady&&!cloudProfileDirty&&!cloudProfileFailure&&!canonicalOutboxNotice?t('sync.synced'):t('sync.pending'))):t('account.localProgress');
 }
+let uxLab,v2Arrived=false;
+// #1081 PR 1: the V2 shell renders only under a fresh LUMEN Lab grant and an explicit
+// V2 choice. Applying or revoking it only toggles chrome; the board, the attempt and
+// saves are untouched. D6: the first V2 render of a page arrives in Mon ciel once the
+// entry context is resolved (no challenge, welcome, attempt or overlay pending).
+const v2Shell=createV2Shell({document,t});
+function applyUxVariant(variant){
+ const on=variant==='v2',was=v2Shell.active();
+ v2Shell.apply(on);
+ if(!on||was||v2Arrived)return;
+ v2Arrived=true;
+ const overlay=['skyReveal','successOverlay','questStart','tutorialOverlay','endgameOverlay','socialHub','groupRankingModal'].some(id=>isV2Visible(document.getElementById(id)));
+ if(!socialChallenge&&!firstWelcome?.active&&!liveAbandonableAttempt()&&!overlay&&document.getElementById('mapModal')?.hidden)openJourneyMap(true);
+}
 function updateAuthUI(){
+ uxLab?.syncScope();
+ void uxLab?.ensure();
 
  const purchaseNotice=document.getElementById('purchaseStatus');
  if(purchaseNotice?.dataset?.purchaseOwner&&purchaseNotice.dataset.purchaseOwner!==lumenUser?.id)showPurchaseStatus('');
@@ -2000,7 +2018,16 @@ function setupDailyInfo(){
 function setupMobileAuth(){
  const menu=document.getElementById("mobileAuthPopover"),account=document.getElementById("mobileAccount"),action=document.getElementById("mobileAuthAction");
  if(!menu||!account||!action)return;
- account.onclick=(e)=>{e.stopPropagation();const d=document.getElementById("dailyInfoPopover");if(d)d.hidden=true;menu.hidden=!menu.hidden;account.setAttribute("aria-expanded",String(!menu.hidden));if(!menu.hidden){dailyPushSettings?.accountOpened();void myReports?.check()}};
+ uxLab=mountUxLab({
+  host:menu.querySelector('#mySpaceAccount .my-space-body'),storage:localStorage,t,
+  getContext:()=>!qaActive&&navigator.onLine!==false&&lumenUser?.id&&lumenSupabase&&hasInternalCapability('ux_v2_preview')
+   ?{owner:lumenUser.id,client:lumenSupabase}:null,
+  busy:()=>!!liveAbandonableAttempt(),
+  onVariant:applyUxVariant
+ });
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')void uxLab?.ensure()});
+ window.addEventListener('offline',()=>uxLab?.reset());
+ account.onclick=(e)=>{e.stopPropagation();const d=document.getElementById("dailyInfoPopover");if(d)d.hidden=true;menu.hidden=!menu.hidden;account.setAttribute("aria-expanded",String(!menu.hidden));if(!menu.hidden){dailyPushSettings?.accountOpened();void myReports?.check();void uxLab?.refresh()}};
  menu.onclick=(e)=>{if(e.target.closest("[data-closes-menu]")){menu.hidden=true;account.setAttribute("aria-expanded","false")}e.stopPropagation()};
  // #959: Escape closes Mon espace (after any open tip) and returns focus to its button.
  menu.addEventListener("keydown",e=>{if(e.key!=="Escape"||menu.hidden)return;menu.hidden=true;account.setAttribute("aria-expanded","false");account.focus()});
@@ -2137,7 +2164,7 @@ async function installLumen(){const box=document.getElementById("installOptin"),
 const lumenShare=createShareDialog(document,navigator,t,{locale:()=>localePreference?.locale??'fr',hold:()=>menuPause.hold()});
 function shareLumen(origin){void trackInviteClick();void lumenShare.invite(origin)}
 // Bound once for every mode (guest, signed in, QA); the social entry reuses it.
-for(const id of ["shareLumen","mapShareLumen","inviteLumenFriends"]){const button=document.getElementById(id);if(!button)continue;if(id!=="inviteLumenFriends")button.onclick=()=>shareLumen(button);
+for(const id of ["shareLumen","mapShareLumen","mySpaceShareLumen","inviteLumenFriends"]){const button=document.getElementById(id);if(!button)continue;if(id!=="inviteLumenFriends")button.onclick=()=>shareLumen(button);
  // #932 Lot C: fetch the promotional picture ahead of the click, never on load.
  for(const event of ["pointerenter","focus","touchstart"])button.addEventListener(event,()=>void lumenShare.warmPromo(),{passive:true,once:true})}
 // One background fetch (~90 KB, current language) so the first Android tap can
@@ -3260,6 +3287,7 @@ function campaignAccessAttempt(){
  }catch{return null}
 }
 function updateAttemptUI(){
+ uxLab?.render();
  const a=attemptEngine.snapshot(),mask=document.getElementById("attemptMask"),pause=document.getElementById("attemptPause"),abandon=document.getElementById("attemptAbandon");
  if(!mask)return;
  const ready=a?.state===ATTEMPT_STATES.READY,paused=a?.state===ATTEMPT_STATES.PAUSED;

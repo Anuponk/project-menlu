@@ -549,6 +549,16 @@ view changes. Acceptance creates no client session and does not authorize
 progression writes. The existing server limiter governs mail requests.
 
 
+## LUMEN V2 shell behind LUMEN Lab (#1081, #1087)
+
+The V2 shell (`ui/v2-shell.js`) is presentation only. It renders under a fresh
+`lumen_ux_v2_access()` grant and the account-scoped Lab preference
+(`lumenUxVariantV1:<owner>`, local storage, no cloud field). It never writes
+progress, rewards, entitlements or attempts; its tabs click the existing V1 entry
+points. Capability holders re-read the grant at safe points (boot, Mon espace,
+return to the foreground) at most every 5 minutes; other accounts make no request.
+A denial, sign-out, account change or offline event renders V1 again.
+
 ## Account language preference (#1021)
 
 The Lumen locale selector keeps guest choices in the existing device key

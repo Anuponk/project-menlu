@@ -1,5 +1,16 @@
 # Feature map
 
+LUMEN Lab (#1087): `ui/ux-lab.js` owns the scoped interface preference and
+the read guard for owner changes, offline and active attempts. The account
+menu supplies the existing authenticated context. `lumen_ux_v2_access()`
+requires the private flag and an unexpired account capability. Under a fresh
+grant and an explicit V2 choice, `ui/v2-shell.js` (#1081 PR 1) renders the V2
+chrome: bottom bar (Jouer, Mon ciel, Classements, Social) hidden on the board,
+bell on the social counter, Défi dot on Jouer, sounds and « Partager Lumen » in
+Mon espace. Tabs reach existing screens by their ids; the board, attempts and
+saves are untouched. `game-screen.js::applyUxVariant` arrives once in Mon ciel
+after the entry context. See [LUMEN V2 QA](../LUMEN_V2_QA.md).
+
 Google Play review #796: `game-screen.js` uses the standard catalogue
 decisions in Mon ciel and rechecks `play-review-navigation.js` before direct
 selection. The private review events and account-scoped RPC own the right.

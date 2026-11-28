@@ -1,0 +1,250 @@
+// LUMEN V2 shell (#1081, PR 1 · D6, D7, D11, D26, D27, D29, D34).
+// Chrome only: a bottom bar (Jouer, Mon ciel, Classements, Social), a bell and
+// the Défi signal. Every destination is an existing V1 screen reached through its
+// own stable id, so progression, attempts, rewards and social state stay owned by
+// their modules. Switching the variant never touches the board, the clock or a save.
+// Nothing renders unless the caller applies the variant (LUMEN Lab #1087 grant).
+
+// Pure projection of the visible V1 surfaces onto the V2 chrome (unit tested).
+export function shellState({
+  mapOpen = false,
+  hubOpen = false,
+  hubView = 'menu',
+  rankingOpen = false,
+  blockingOverlay = false,
+  dailyChip = null,
+  socialCount = 0,
+} = {}) {
+  const tab = mapOpen
+    ? 'sky'
+    : hubOpen && hubView === 'rankings'
+      ? 'rankings'
+      : rankingOpen
+        ? 'rankings'
+        : hubOpen
+          ? 'social'
+          : 'play';
+  // D11: the board is the game; the bar only frames the navigation screens.
+  const navVisible = !blockingOverlay && (mapOpen || hubOpen || rankingOpen);
+  const count = Math.max(0, Math.floor(Number(socialCount) || 0));
+  return {
+    tab,
+    navVisible,
+    // D7: the bell lives outside the game, like the bar.
+    bellVisible: !blockingOverlay && tab !== 'play',
+    bellCount: count,
+    bellText: count ? (count > 99 ? '99+' : String(count)) : '',
+    // D29: gold dot while today's challenge is open and not played yet.
+    dailyDot: !!dailyChip && dailyChip.hidden === false && dailyChip.state === 'open',
+  };
+}
+
+const TABS = [
+  ['play', '▷', 'v2.navPlay'],
+  ['sky', '✦', 'v2.navSky'],
+  ['rankings', '♜', 'v2.navRankings'],
+  ['social', '♧', 'v2.navSocial'],
+];
+// Overlays above the navigation screens (victory, quest start, dialogs, tours…).
+const BLOCKING = [
+  'skyReveal',
+  'successOverlay',
+  'questStart',
+  'tutorialOverlay',
+  'endgameOverlay',
+  'dailyCelebration',
+  'skyTour',
+];
+
+export const isV2Visible = (el) =>
+  !!el && !el.hidden && (el.id !== 'successOverlay' || el.classList.contains('show'));
+
+export function createV2Shell({ doc = document, t = (key) => key } = {}) {
+  const $ = (id) => doc.getElementById(id);
+  const root = doc.documentElement;
+  let active = false;
+  let nav;
+  let bell;
+  let observer;
+  let scheduled = false;
+
+  // The success card is the one overlay shown by a class instead of `hidden`.
+  const visible = (id) => isV2Visible($(id));
+  const click = (id) => {
+    const el = $(id);
+    if (el && !el.disabled) el.click();
+    return !!el;
+  };
+
+  function closeSurfaces({ keepMap = false, keepHub = false } = {}) {
+    if (!keepMap && visible('mapModal')) click('closeMap');
+    if (!keepHub && visible('socialHub')) click('socialHubClose');
+    if (visible('groupRankingModal')) click('groupRankingClose');
+  }
+  const go = {
+    // Jouer: back to the board (the current quest), like « Reprendre ».
+    play: () => closeSurfaces(),
+    sky: () => {
+      closeSurfaces({ keepMap: true });
+      if (!visible('mapModal')) click('openSky');
+    },
+    social: () => {
+      closeSurfaces({ keepHub: true });
+      if (!visible('socialHub')) click('openSocial');
+      else click('socialHubBack');
+    },
+    rankings: () => {
+      go.social();
+      click('socialRankings');
+    },
+    notifications: () => {
+      go.social();
+      click('socialNotifications');
+    },
+  };
+
+  function build() {
+    nav = doc.createElement('nav');
+    nav.id = 'v2Nav';
+    nav.className = 'v2-nav';
+    nav.setAttribute('aria-label', t('v2.nav'));
+    for (const [key, icon, label] of TABS) {
+      const button = doc.createElement('button');
+      button.type = 'button';
+      button.dataset.v2Tab = key;
+      const mark = doc.createElement('span');
+      mark.className = 'v2-nav-icon';
+      mark.setAttribute('aria-hidden', 'true');
+      mark.textContent = icon;
+      const text = doc.createElement('span');
+      text.dataset.gameText = label;
+      text.textContent = t(label);
+      button.append(mark, text);
+      button.addEventListener('click', () => go[key]());
+      nav.append(button);
+    }
+    bell = doc.createElement('button');
+    bell.type = 'button';
+    bell.id = 'v2Bell';
+    bell.classList.add('v2-bell', 'head-icon');
+    const icon = doc.createElement('span');
+    icon.setAttribute('aria-hidden', 'true');
+    icon.textContent = '🔔';
+    const count = doc.createElement('span');
+    count.className = 'v2-bell-count';
+    count.setAttribute('aria-hidden', 'true');
+    bell.append(icon, count);
+    bell.addEventListener('click', () => go.notifications());
+    // D26: sounds become a Mon espace setting driving the existing toggle.
+    $('mySpaceSound')?.addEventListener('click', () => {
+      click('soundToggle');
+      syncSound();
+    });
+    const account = $('mobileAccount');
+    if (account?.parentElement) account.parentElement.insertBefore(bell, account);
+    else doc.body.append(bell);
+    doc.body.append(nav);
+  }
+
+  function syncSound() {
+    const row = $('mySpaceSound');
+    const state = $('mySpaceSoundState');
+    if (!row || !state) return;
+    const on = $('soundToggle')?.dataset.sound !== 'off';
+    row.setAttribute('aria-pressed', String(on));
+    state.dataset.gameText = on ? 'v2.soundOn' : 'v2.soundOff';
+    state.textContent = t(state.dataset.gameText);
+  }
+
+  function snapshot() {
+    const chip = $('dailyChip');
+    const hub = $('socialHub');
+    return shellState({
+      mapOpen: visible('mapModal'),
+      hubOpen: !!hub && !hub.hidden,
+      hubView: visible('socialRankingsView')
+        ? 'rankings'
+        : visible('socialNotificationsView')
+          ? 'notifications'
+          : 'menu',
+      rankingOpen: visible('groupRankingModal'),
+      blockingOverlay: BLOCKING.some(visible),
+      dailyChip: chip ? { hidden: chip.hidden, state: chip.dataset.state } : null,
+      socialCount: Number.parseInt(
+        $('socialBadge')?.hidden ? '0' : $('socialBadge')?.textContent,
+        10,
+      ),
+    });
+  }
+
+  function render() {
+    scheduled = false;
+    if (!active || !nav) return;
+    const state = snapshot();
+    nav.hidden = !state.navVisible;
+    root.dataset.v2Nav = state.navVisible ? 'on' : 'off';
+    for (const button of nav.querySelectorAll('[data-v2-tab]')) {
+      if (button.dataset.v2Tab === state.tab) button.setAttribute('aria-current', 'page');
+      else button.removeAttribute('aria-current');
+      if (button.dataset.v2Tab === 'play') {
+        button.classList.toggle('has-daily', state.dailyDot);
+        button.setAttribute('aria-label', t(state.dailyDot ? 'v2.navPlayDaily' : 'v2.navPlay'));
+      }
+    }
+    syncSound();
+    bell.hidden = !state.bellVisible;
+    bell.querySelector('.v2-bell-count').textContent = state.bellText;
+    bell.setAttribute(
+      'aria-label',
+      state.bellCount ? t('v2.bellWithCount', { count: state.bellCount }) : t('v2.bell'),
+    );
+  }
+  const schedule = () => {
+    if (scheduled) return;
+    scheduled = true;
+    (doc.defaultView?.requestAnimationFrame ?? setTimeout)(render);
+  };
+
+  function apply(on) {
+    on = !!on;
+    if (on === active) return;
+    active = on;
+    if (on) {
+      if (!nav) build();
+      root.dataset.ux = 'v2';
+      observer ??= typeof MutationObserver === 'function' ? new MutationObserver(schedule) : null;
+      const watched = [
+        'mapModal',
+        'socialHub',
+        'socialRankingsView',
+        'socialNotificationsView',
+        'groupRankingModal',
+        'dailyChip',
+        'socialBadge',
+        ...BLOCKING,
+      ];
+      for (const id of watched) {
+        const el = $(id);
+        if (el && observer)
+          observer.observe(el, {
+            attributes: true,
+            attributeFilter: ['hidden', 'data-state', 'class'],
+            childList: true,
+            characterData: true,
+            subtree: id === 'socialBadge',
+          });
+      }
+      nav.hidden = false;
+      bell.hidden = false;
+      render();
+    } else {
+      observer?.disconnect();
+      delete root.dataset.ux;
+      delete root.dataset.v2Nav;
+      if (nav) nav.hidden = true;
+      if (bell) bell.hidden = true;
+    }
+  }
+
+  return { apply, render, active: () => active, go };
+}
