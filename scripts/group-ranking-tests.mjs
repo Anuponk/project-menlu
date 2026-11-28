@@ -179,8 +179,8 @@ function fixture({
         questTotal: 100,
         participants,
         participating: true,
-        top: rows.slice(0, 3),
-        personal: rows[own - 1] || null,
+        top: args.p_limit ? [] : rows.slice(0, 3),
+        personal: args.p_limit ? null : rows[own - 1] || null,
         rows: args.p_limit ? rows.slice(args.p_offset, args.p_offset + args.p_limit) : [],
         more: args.p_offset + args.p_limit < participants,
       },
@@ -355,4 +355,42 @@ test('#1081 D21: « Mes amis » reads the bounded friends board once, whole, wit
   assert.deepEqual(places(f.nodes('.lumen-rank-row')), [4, 5, 6]);
   await f.open();
   assert.equal(f.calls.at(-1).name, 'lumen_group_ranking', 'Général returns to the full board');
+});
+
+test('V2 opens on the podium and rows 4–13 and keeps one personal row', async () => {
+  const f = fixture({ own: 7 });
+  await f.open({ expandedByDefault: true });
+  assert.deepEqual(
+    f.calls.map(({ p_offset, p_limit }) => [p_offset, p_limit]),
+    [[0, 13]],
+    'the first page includes the podium in the same bounded read',
+  );
+  assert.equal(f.nodes('.lumen-step').length, 3);
+  assert.deepEqual(places(f.nodes('.lumen-rank-row')), range(4, 13));
+  assert.equal(f.nodes('.lumen-my-position').length, 0);
+  assert.equal(f.nodes('.lumen-rank-fold').some((button) => !button.hidden), false);
+  await f.nodes('.group-ranking-next')[0].onclick();
+  assert.deepEqual([f.calls[1].p_offset, f.calls[1].p_limit], [13, 10]);
+  assert.deepEqual(places(f.nodes('.lumen-rank-row')), range(4, 23));
+});
+
+test('V2 keeps the separate position only while the player is outside the loaded rows', async () => {
+  const f = fixture({ own: 20 });
+  await f.open({ expandedByDefault: true });
+  assert.deepEqual(places(f.nodes('.lumen-rank-row')), range(4, 13));
+  assert.equal(f.calls.length, 2, 'only an off-page player needs the position read');
+  const position = f.nodes('.lumen-my-position')[0];
+  assert.match(position.textContent, /20.*Moi/);
+  await f.nodes('.group-ranking-next')[0].onclick();
+  assert.equal(position.hidden, true);
+});
+
+test('V2 uses a single page for a podium player, an unranked player on a short board and an empty board', async () => {
+  for (const [own, participants] of [[3, 18], [null, 8], [null, 0]]) {
+    const f = fixture({ own, participants });
+    await f.open({ expandedByDefault: true });
+    assert.equal(f.calls.length, 1);
+    assert.equal(f.nodes('.lumen-my-position').length, 0);
+    assert.equal(f.nodes('.lumen-rank-row').length, Math.max(0, Math.min(10, participants - 3)));
+  }
 });

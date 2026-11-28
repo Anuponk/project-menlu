@@ -1,8 +1,5 @@
-// #974: adventure totals are authoritative server aggregates. The opening read
-// returns the podium and my position only; rows below the podium are fetched on
-// explicit request, in bounded windows (Free-first): 11 rows centred on me (or
-// ranks 4–13), then blocks of 10 before/after. Folding never re-reads. Owner
-// mock-up 27/11/2026: lumen-marketing/maquettes/974-classement-aventure.png.
+// #974: V1 opens on the podium and personal position, with optional bounded pages.
+// #1081: V2 Classements opens on the podium and the first page in one bounded read.
 import {
   createPodium,
   createRankRow,
@@ -13,6 +10,7 @@ import {
 } from './podium.js';
 
 export const RANKING_PAGE = 10;
+const PODIUM_SIZE = 3;
 export function rankingPoints(place, participants, { autonomy = false, noError = false } = {}) {
   if (
     !Number.isSafeInteger(place) ||
@@ -46,6 +44,7 @@ export function createGroupRanking({
     name = $('groupRankingName');
   let adventure = null,
     scope = 'general',
+    expandedByDefault = false,
     generation = 0,
     opener = null;
   const el = (tag, className, text) => {
@@ -64,9 +63,10 @@ export function createGroupRanking({
     b.label = text;
     return b;
   };
-  function render(data) {
+  function render(data, expandedByDefault) {
     body.replaceChildren();
-    const top = data.top || [];
+    const initialRows = expandedByDefault ? (data.rows || []).slice(PODIUM_SIZE) : [];
+    const top = expandedByDefault ? (data.rows || []).slice(0, PODIUM_SIZE) : data.top || [];
     if (!top.length) {
       body.append(createEmptyRanking(document, t('groupRanking.empty')));
       return;
@@ -74,29 +74,28 @@ export function createGroupRanking({
     body.append(createPodium(document, top, { value, t }));
     const onPodium = top.some((r) => r.mine);
     let personal = null;
-    if (data.personal && !onPodium) {
-      personal = createMyPosition(
-        document,
-        {
-          place: data.personal.place,
-          nickname: nickname() || t('ranking.you'),
-          points: data.personal.points,
-          mine: true,
-        },
-        { value, t },
-      );
-      body.append(personal);
-    } else if (!data.personal) {
-      body.append(
-        el(
-          'p',
-          'lumen-rank-note',
-          data.participating
-            ? t('groupRanking.notRanked', { total: data.questTotal })
-            : t('ranking.account'),
-        ),
-      );
+    function showPosition(entry) {
+      if (onPodium) return;
+      if (entry) {
+        personal = createMyPosition(
+          document,
+          { ...entry, nickname: nickname() || t('ranking.you'), mine: true },
+          { value, t },
+        );
+        body.append(personal);
+      } else {
+        body.append(
+          el(
+            'p',
+            'lumen-rank-note',
+            data.participating
+              ? t('groupRanking.notRanked', { total: data.questTotal })
+              : t('ranking.account'),
+          ),
+        );
+      }
     }
+    if (!expandedByDefault) showPosition(data.personal);
     // #1081 D21: the friends board is bounded server-side and arrives whole.
     if (data.scope === 'friends') {
       const rest = (data.rows || []).filter((r) => !top.some((p) => p.nickname === r.nickname));
@@ -107,7 +106,10 @@ export function createGroupRanking({
       }
       return;
     }
-    if (data.participants <= 3) return;
+    if (data.participants <= PODIUM_SIZE) {
+      if (expandedByDefault) showPosition(null);
+      return;
+    }
     const toggle = button(
       'group-ranking-more',
       t(personal ? 'groupRanking.around' : 'groupRanking.rest'),
@@ -121,26 +123,30 @@ export function createGroupRanking({
     list.id = 'groupRankingRemainder';
     toggle.setAttribute('aria-expanded', 'false');
     toggle.setAttribute('aria-controls', list.id);
-    const win = rankWindow({
-      place: personal ? data.personal.place : null,
-      total: data.participants,
-    });
+    const win = expandedByDefault
+      ? { offset: PODIUM_SIZE, limit: RANKING_PAGE }
+      : rankWindow({
+          place: personal ? data.personal.place : null,
+          total: data.participants,
+        });
     let lo = win.offset,
-      hi = win.offset,
-      expanded = false,
-      loaded = false,
+      hi = expandedByDefault && !data.more ? data.participants : win.offset + initialRows.length,
+      expanded = expandedByDefault,
+      loaded = expandedByDefault,
       loading = false,
       failed = false,
-      listHasMine = false;
-    const seen = new Set(top.map((r) => r.nickname));
+      listHasMine = initialRows.some((row) => row.mine);
+    const seen = new Set([...top, ...initialRows].map((r) => r.nickname));
+    list.append(...initialRows.map((r) => createRankRow(document, r, { value, t })));
     const scroller = () => modal.querySelector?.('.group-ranking-card') || null;
     function sync() {
-      for (const n of [before, list, after, fold]) n.hidden = !expanded;
+      for (const n of [before, list, after]) n.hidden = !expanded;
       if (expanded) {
-        before.hidden = !loaded || lo <= 3;
+        before.hidden = !loaded || lo <= PODIUM_SIZE;
         after.hidden = !failed && (!loaded || hi >= data.participants);
       }
       toggle.hidden = expanded;
+      fold.hidden = expandedByDefault || !expanded;
       if (personal) personal.hidden = expanded && listHasMine;
       toggle.setAttribute('aria-expanded', String(expanded));
       after.label.textContent = t(failed ? 'groupRanking.retry' : 'groupRanking.after');
@@ -203,17 +209,27 @@ export function createGroupRanking({
       toggle.focus?.();
     };
     before.onclick = () => {
-      const start = Math.max(3, lo - RANKING_PAGE);
+      const start = Math.max(PODIUM_SIZE, lo - RANKING_PAGE);
       return load(start, lo - start, 'before');
     };
     after.onclick = () =>
       load(loaded ? hi : win.offset, loaded ? RANKING_PAGE : win.limit, 'after');
     sync();
     body.append(toggle, before, list, after, fold);
+    if (expandedByDefault && !onPodium && !listHasMine) {
+      if (data.more && data.participating) {
+        return (entry) => {
+          if (!listHasMine) showPosition(entry);
+        };
+      }
+      showPosition(null);
+    }
   }
   async function load() {
     const token = ++generation,
       id = adventure;
+    const expanded = expandedByDefault && scope === 'general';
+    const params = { p_kind: 'adventure', p_id: id };
     body.replaceChildren();
     if (!signedIn()) {
       status.textContent = t('groupRanking.signIn');
@@ -228,20 +244,36 @@ export function createGroupRanking({
       const { data, error } =
         scope === 'friends'
           ? await rpc('lumen_group_ranking_friends', { p_id: id })
-          : await rpc('lumen_group_ranking', { p_kind: 'adventure', p_id: id });
+          : await rpc(
+              'lumen_group_ranking',
+              expanded ? { ...params, p_offset: 0, p_limit: PODIUM_SIZE + RANKING_PAGE } : params,
+            );
       if (token !== generation) return;
       if (error || data?.scoringVersion !== 2) throw Error();
       status.textContent = '';
-      render(data);
+      const updatePosition = render(data, expanded);
+      if (updatePosition) {
+        // The paged response shows whether the caller is already in the visible rows.
+        const result = await rpc('lumen_group_ranking', params).catch(() => null);
+        if (token === generation && !result?.error && result?.data?.scoringVersion === 2)
+          updatePosition(result.data.personal);
+      }
     } catch {
       if (token === generation) status.textContent = t('ranking.unavailable');
     }
   }
-  function open({ adventureId, adventureName, origin, scope: wanted = 'general' } = {}) {
+  function open({
+    adventureId,
+    adventureName,
+    origin,
+    scope: wanted = 'general',
+    expandedByDefault: expand = false,
+  } = {}) {
     if (!adventureId) return;
     if (modal.hidden) opener = origin || document.activeElement;
     adventure = adventureId;
     scope = wanted === 'friends' ? 'friends' : 'general';
+    expandedByDefault = expand;
     name.textContent = adventureName || t('groupRanking.adventure');
     modal.hidden = false;
     onOpen();

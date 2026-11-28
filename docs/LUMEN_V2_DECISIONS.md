@@ -60,6 +60,19 @@ remboursé, sans impact UX).
 | D45 | 28/11 | Swipe partout | « Pouvoir swiper d'aventure en aventure, de quête en quête, de classement en classement ; il faut pouvoir swiper partout. » | `ui/v2-swipe.js` : un geste horizontal ≥ 55 px fait comme les flèches. Mon ciel : aventure (verrouillée → boutique) ; détail : constellation ; Classements : aventure. La revue d'une quête se parcourait déjà de quête en quête par swipe en production : inchangée. Jamais sur la grille (le glisser y marque les cases) ; défilement vertical et appuis inchangés. | Fait, à recetter | `v2-swipe-tests.mjs`, `v2-sky-browser-tests.mjs` |
 | D13 | 28/11 09:04 | Passage de relais | Consigner les décisions et les dernières maquettes dans le ticket ; poursuivre le prototype avec Claude. | Ce journal + `LUMEN_V2_HANDOFF.md` ; récapitulatif posté sur #1081 (la mise à jour de Codex a été interrompue). | Décidé | #1081 |
 
+### Décision de finition du 28 novembre
+
+**D46 · Classements dépliés par défaut.** En V2, Classements › Aventure › Général
+affiche le podium puis les dix premières lignes de la liste, à partir de la
+quatrième ligne du classement. La pagination donne accès à la suite. La position
+personnelle apparaît séparément uniquement tant qu’elle est hors des lignes
+chargées. Le repli d’ouverture de D22 reste le comportement V1.
+
+**D47 · Un seul accès au Défi dans Mon ciel.** La carte compacte tient lieu
+d’entrée dans tous les états du Défi, y compris avant participation. « Ma semaine »
+reste accessible depuis le Défi. Cette règle étend D42 à l’état non joué. Les noms
+de constellation peuvent passer sur deux lignes dans la grille et dans le détail.
+
 ## Contrôle de parité V1 · écrans refaits (28/11)
 
 Méthode : éléments du balisage V1 (`index.html`, `src/ui/game-screen.js`, SHA de départ
