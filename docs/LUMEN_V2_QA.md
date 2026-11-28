@@ -14,10 +14,12 @@ pour le compte signalé par le registre des capacités. Aucun sondage des compte
 ordinaires. Une erreur réseau, une déconnexion ou un changement de compte
 désactive le contrôle. Une tentative active ou en pause bloque la bascule.
 
-Le socle local enregistre la préférence. Le rendu reste en V1 dans ce candidat.
-Le jalon 4 doit brancher le rendu autorisé aux points de navigation sûrs et
-vérifier la révocation au premier de ces points, y compris lors du retour au
-premier plan. Le changement de variante ne doit jamais sauvegarder ni
+Le socle local enregistre la préférence. Depuis la PR 1 de #1081, le rendu V2
+(barre du bas, cloche, signal du Défi, Mon espace) s’applique sous autorisation
+fraîche et choix V2 explicite. L’autorisation est relue aux points sûrs : au
+démarrage, à l’ouverture de Mon espace et au retour au premier plan, au plus une
+fois toutes les 5 minutes, et seulement pour un compte porteur de la capacité.
+Une révocation rend aussitôt l’habillage V1. Le changement de variante ne doit jamais sauvegarder ni
 reconstruire le plateau, le chronomètre, les droits ou les intentions en attente.
 La coexistence réelle et le retour V2 → V1 seront testés à ce moment.
 

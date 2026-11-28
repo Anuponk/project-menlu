@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createUxLab } from '../src/ui/ux-lab.js';
+import { createUxLab, UX_LAB_RECHECK_MS } from '../src/ui/ux-lab.js';
 
 function fixture() {
   let owner = 'owner';
@@ -113,4 +113,45 @@ test('malformed or error responses cannot grant access', async () => {
     assert.equal(await f.lab.refresh(), false);
     assert.equal(f.lab.ready(), false);
   }
+});
+
+test('ensure re-reads the grant at most once per interval and never without a capability context', async () => {
+  let clock = 0;
+  let calls = 0;
+  let owner = 'owner';
+  const client = { rpc: async () => (calls++, { data: true }) };
+  const lab = createUxLab({
+    getContext: () => (owner ? { owner, client } : null),
+    storage: { getItem: () => 'v2', setItem: () => {} },
+    busy: () => false,
+    now: () => clock,
+  });
+  await Promise.all([lab.ensure(), lab.ensure()]);
+  assert.equal(calls, 1, 'concurrent safe points share one request');
+  assert.equal(lab.variant(), 'v2');
+  clock += UX_LAB_RECHECK_MS - 1;
+  await lab.ensure();
+  assert.equal(calls, 1);
+  clock += 1;
+  await lab.ensure();
+  assert.equal(calls, 2);
+  owner = null;
+  await lab.ensure();
+  assert.equal(calls, 2, 'ordinary or signed-out sessions are never polled');
+  assert.equal(lab.variant(), 'v1');
+});
+
+test('the rendered variant is V1 unless a fresh grant meets an explicit V2 choice', async () => {
+  let choice = 'v1';
+  const client = { rpc: async () => ({ data: true }) };
+  const lab = createUxLab({
+    getContext: () => ({ owner: 'owner', client }),
+    storage: { getItem: () => choice, setItem: (key, value) => (choice = value) },
+    busy: () => false,
+  });
+  assert.equal(lab.variant(), 'v1');
+  await lab.refresh();
+  assert.equal(lab.variant(), 'v1');
+  assert.equal(await lab.select('v2'), true);
+  assert.equal(lab.variant(), 'v2');
 });

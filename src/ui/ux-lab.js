@@ -1,13 +1,26 @@
 const preferenceKey = (owner) => 'lumenUxVariantV1:' + owner;
 
-export function createUxLab({ getContext, storage, busy, onChange = () => {} }) {
+// A capability holder's grant is re-read at safe navigation points (boot, return
+// to the foreground), at most once per interval; ordinary accounts have no context
+// and are never polled (Free-first #995).
+export const UX_LAB_RECHECK_MS = 5 * 60 * 1000;
+
+export function createUxLab({
+  getContext,
+  storage,
+  busy,
+  onChange = () => {},
+  now = () => Date.now(),
+}) {
   let scope;
   let granted = false;
   let generation = 0;
+  let checkedAt = -Infinity;
 
   function reset() {
     generation++;
     granted = false;
+    checkedAt = -Infinity;
     scope = getContext();
     onChange();
   }
@@ -55,8 +68,20 @@ export function createUxLab({ getContext, storage, busy, onChange = () => {} }) 
       return false;
     }
     granted = allowed;
+    checkedAt = now();
     onChange();
     return granted;
+  }
+
+  // Safe-point check: no request without a capability context or within the interval.
+  let pending = null;
+  async function ensure() {
+    syncScope();
+    if (!getContext() || now() - checkedAt < UX_LAB_RECHECK_MS) return ready();
+    pending ??= refresh().finally(() => {
+      pending = null;
+    });
+    return pending;
   }
 
   async function select(variant) {
@@ -71,10 +96,13 @@ export function createUxLab({ getContext, storage, busy, onChange = () => {} }) 
     return true;
   }
 
-  return { reset, syncScope, refresh, ready, preference, select };
+  // The rendered variant: V2 only under a fresh grant and an explicit V2 choice.
+  const variant = () => (ready() && preference() === 'v2' ? 'v2' : 'v1');
+
+  return { reset, syncScope, refresh, ensure, ready, preference, select, variant };
 }
 
-export function mountUxLab({ host, getContext, storage, busy, t }) {
+export function mountUxLab({ host, getContext, storage, busy, t, onVariant = () => {} }) {
   if (!host) return null;
   const document = host.ownerDocument;
   const field = document.createElement('fieldset');
@@ -103,8 +131,9 @@ export function mountUxLab({ host, getContext, storage, busy, t }) {
     field.hidden = !lab.ready();
     input.disabled = busy();
     input.value = lab.preference();
-    status.dataset.gameText = busy() ? 'uxLab.activeAttempt' : 'uxLab.previewPending';
+    status.dataset.gameText = busy() ? 'uxLab.activeAttempt' : 'uxLab.previewActive';
     status.textContent = t(status.dataset.gameText);
+    onVariant(lab.variant());
   }
 
   const lab = createUxLab({ getContext, storage, busy, onChange: render });

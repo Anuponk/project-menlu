@@ -3,7 +3,10 @@
 LUMEN Lab #1087: `ux-lab-tests.mjs` covers default V1, account changes,
 network failure, stale replies and blocking a preference change during an
 attempt. `my-space-browser-tests.mjs` covers the real account menu and
-server revocation with a fixture. `fixtures/ux-lab-1087.sql` covers the
+server revocation with a fixture, and (#1081 PR 1) the V2 shell under the
+grant, its revocation and Mon espace fitting 360×640. `v2-shell-tests.mjs`
+covers the tab, bar, bell and Défi dot projection; `ux-lab-tests.mjs` the
+throttled safe-point re-read and the rendered variant. `fixtures/ux-lab-1087.sql` covers the
 roles, owner, expiry and global flag on a disposable database.
 
 Adventure ranking #974 (27/11): `group-ranking-tests.mjs` checks 20/50/30, an

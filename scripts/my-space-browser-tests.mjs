@@ -216,7 +216,7 @@ try {
     /^My space · /,
   );
   results.push({ english: true });
-  await open({ width: 390, height: 844, signedIn: true, labGrant: true });
+  await open({ width: 360, height: 640, signedIn: true, labGrant: true });
   await evaluate("document.getElementById('mobileAccount').click()");
   await sleep(100);
   assert.equal(
@@ -233,6 +233,24 @@ try {
     await evaluate(`localStorage.getItem('lumenUxVariantV1:'+${JSON.stringify(OWNER)})`),
     'v2',
   );
+  // #1081 PR 1: the V2 shell renders under the fresh grant and the V2 choice only.
+  assert.deepEqual(
+    await evaluate(`(()=>{const v=el=>!!el&&getComputedStyle(el).display!=='none';return [
+      document.documentElement.dataset.ux,
+      v(document.getElementById('mySpaceShareLumen')),
+      v(document.getElementById('mySpaceSound')),
+      v(document.getElementById('shareLumen')),
+      v(document.getElementById('soundToggle')),
+      document.querySelectorAll('#v2Nav [data-v2-tab]').length]})()`),
+    ['v2', true, true, false, false, 4],
+  );
+  assert.equal(
+    await evaluate(
+      `(()=>{const m=document.getElementById('mobileAuthPopover');return m.getBoundingClientRect().bottom<=innerHeight&&m.scrollHeight<=m.clientHeight+1})()`,
+    ),
+    true,
+    'the V2 Mon espace (sounds, share) still fits 360x640 without scrolling',
+  );
   await evaluate(
     `window.labGrant=false;const button=document.getElementById('mobileAccount');button.click();button.click()`,
   );
@@ -242,7 +260,14 @@ try {
     true,
     'a fresh server denial hides the Lab even with a stored V2 preference',
   );
-  results.push({ labAccess: true, labRevocation: true });
+  assert.deepEqual(
+    await evaluate(
+      `[document.documentElement.dataset.ux??'v1',document.getElementById('v2Nav').hidden,getComputedStyle(document.getElementById('shareLumen')).display!=='none']`,
+    ),
+    ['v1', true, true],
+    'a revoked grant returns to the V1 chrome',
+  );
+  results.push({ labAccess: true, labRevocation: true, v2Shell: true });
   assert.deepEqual(errors, []);
   if (process.argv[2])
     fs.writeFileSync(process.argv[2], JSON.stringify({ results, physicalDevice: false }, null, 2));

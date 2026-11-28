@@ -2144,3 +2144,24 @@ body[data-seasonal="winter-stars"] .daily-card-theme {
 @media (max-width:520px){.analytics-activity .act-filters select{max-width:120px}.act-dist-row{grid-template-columns:70px 1fr 30px}}
 .analytics-activity .admin-kpi small{display:block;margin-top:3px;font-size:11px;color:#9fb1c8}
 #adminCockpit[data-analytics-current="activity"] .admin-cockpit-period{display:none}
+/* #1081 LUMEN V2 shell (PR 1): rendered only under html[data-ux="v2"] (LUMEN Lab grant). */
+html:not([data-ux="v2"]) .v2-only{display:none!important}
+.v2-nav,.v2-bell{display:none}
+html[data-ux="v2"] #soundToggle,html[data-ux="v2"] #shareLumen,html[data-ux="v2"] #openSocial,html[data-ux="v2"] #dailyChip{display:none!important}
+html[data-ux="v2"] .v2-bell:not([hidden]){display:inline-grid;position:relative;place-items:center}
+.v2-bell-count{position:absolute;top:-4px;right:-4px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--lumen-gold);color:#07111d;font-size:10px;font-weight:900;line-height:17px;text-align:center}
+.v2-bell-count:empty{display:none}
+html[data-ux="v2"] .v2-nav:not([hidden]){display:grid;position:fixed;inset-inline:0;bottom:0;z-index:1450;grid-template-columns:repeat(4,minmax(0,1fr));width:min(100%,50rem);margin-inline:auto;padding:3px 8px calc(3px + env(safe-area-inset-bottom));border-top:1px solid #30445c;background:#081321}
+.v2-nav button{position:relative;display:grid;justify-items:center;gap:1px;min-height:48px;padding:4px 2px;border:0;border-radius:10px;background:transparent;color:#9fb7cc;font-size:12px;font-weight:800}
+.v2-nav .v2-nav-icon{font-size:17px;line-height:1.1}
+.v2-nav button[aria-current="page"]{color:var(--lumen-gold)}
+.v2-nav button:focus-visible{outline:2px solid var(--lumen-cyan);outline-offset:-2px}
+.v2-nav button.has-daily::after{content:"";position:absolute;top:5px;left:calc(50% + 9px);width:8px;height:8px;border-radius:50%;background:#ffbd59;box-shadow:0 0 6px #ffbd59}
+html[data-ux="v2"][data-v2-nav="on"] #mapModal,html[data-ux="v2"][data-v2-nav="on"] .social-overlay,html[data-ux="v2"][data-v2-nav="on"] #groupRankingModal{padding-bottom:calc(60px + env(safe-area-inset-bottom))}
+html[data-ux="v2"][data-v2-nav="on"] .social-card{max-height:calc(100dvh - 70px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+html[data-ux="v2"] .v2-bell[hidden]{display:none!important}
+/* D26: sounds sit with the language in the settings row of Mon espace (V2). */
+html[data-ux="v2"] .my-space .my-space-language{box-sizing:border-box;height:44px;padding-block:4px}
+html[data-ux="v2"] .my-space-language select{max-width:45%;min-height:32px}
+.my-space .my-space-sound{display:inline-flex;align-items:center;gap:4px;flex:none;box-sizing:border-box;height:32px;padding:4px 9px;border:1px solid #28415b;border-radius:9px;background:#0c1828;color:#eafaff;font:inherit;font-size:13px;font-weight:600}
+.my-space .my-space-sound[aria-pressed="false"]{color:var(--muted)}
