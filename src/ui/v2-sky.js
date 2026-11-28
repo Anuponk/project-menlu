@@ -26,6 +26,12 @@ export function constellationState(scope, { accessible = true } = {}) {
   return scope.completed ? 'active' : 'new';
 }
 
+const BADGE_MARKS = [
+  ['speed', '⚡'],
+  ['autonomy', '🧠'],
+  ['noError', '✓'],
+  ['mastery', '✦'],
+];
 const MARKS = { mastered: '✦', complete: '✓', active: '◐', new: '○', locked: '🔒' };
 const LABELS = {
   mastered: 'v2.stateMastered',
@@ -64,6 +70,9 @@ export function createV2Sky({
   onLocked,
   onResume,
   onDaily,
+  questInfo = () => ({ state: 'locked' }),
+  onQuest = () => {},
+  factButton = () => null,
 }) {
   const host = document.querySelector('#mapModal .map-sheet');
   if (!host) return null;
@@ -74,6 +83,11 @@ export function createV2Sky({
   host.querySelector('#skyNavigation')?.before(root) ?? host.append(root);
   let packId = null;
   let badgeView = false;
+  // D2/D10/D14: the detail keeps its constellation, and its « À compléter » filter
+  // survives constellation and adventure arrows.
+  let detailId = null;
+  let filter = false;
+  let revealed = null;
 
   const packs = () => (getModel()?.skies ?? []).flatMap((sky) => sky.packs ?? []);
   const el = (tag, className, text) => {
@@ -118,6 +132,11 @@ export function createV2Sky({
   }
 
   function render() {
+    root.dataset.mode = detailId ? 'detail' : 'overview';
+    if (detailId) {
+      renderDetail();
+      return;
+    }
     const all = packs();
     if (!packId || !all.some((pack) => pack.id === packId)) packId = getSelectedPackId();
     const pack = all.find((item) => item.id === packId) ?? all[0];
@@ -245,7 +264,7 @@ export function createV2Sky({
       }
       button.addEventListener('click', () => {
         if (!pack.accessible) onLocked(pack, button);
-        else if (card.open) onConstellation(card.entry);
+        else if (card.open) openDetail(card.entry);
       });
       button.setAttribute('aria-disabled', String(pack.accessible && !card.open));
       grid.append(button);
@@ -253,14 +272,210 @@ export function createV2Sky({
     root.append(summary, actions, heading, grid);
   }
 
+  function openDetail(entry) {
+    detailId = entry.id;
+    revealed = null;
+    onConstellation(entry);
+    render();
+    root.querySelector('.v2-detail-back')?.focus({ preventScroll: true });
+  }
+
+  function closeDetail() {
+    const id = detailId;
+    detailId = null;
+    render();
+    root.querySelector(`[data-constellation-id="${id}"]`)?.focus({ preventScroll: true });
+  }
+
+  function detailStep(delta, origin) {
+    const all = packs();
+    const pack = all.find((item) => item.constellations?.some((c) => c.id === detailId));
+    const list = pack?.constellations ?? [];
+    const next = list[list.findIndex((c) => c.id === detailId) + delta];
+    if (next) openDetail(next);
+    else origin?.blur?.();
+  }
+
+  // D14: top arrows open the first constellation of the neighbouring adventure.
+  function detailAdventure(delta, origin) {
+    const all = packs();
+    const index = all.findIndex((item) => item.constellations?.some((c) => c.id === detailId));
+    const next = all[index + delta];
+    if (!next) return;
+    if (!next.accessible) {
+      onLocked(next, origin);
+      return;
+    }
+    packId = next.id;
+    const first = next.constellations?.[0];
+    if (first) openDetail(first);
+  }
+
+  function renderDetail() {
+    const all = packs();
+    const pack = all.find((item) => item.constellations?.some((c) => c.id === detailId));
+    const entry = pack?.constellations.find((c) => c.id === detailId);
+    root.replaceChildren();
+    if (!entry) {
+      detailId = null;
+      render();
+      return;
+    }
+    packId = pack.id;
+    const quests = questsOf(entry);
+    const scope = celestialScope(getProgress(), quests);
+    const index = all.indexOf(pack);
+
+    const top = el('div', 'v2-detail-top');
+    const back = el('button', 'v2-detail-back', '‹ ' + t('v2.navSky'));
+    back.type = 'button';
+    back.addEventListener('click', closeDetail);
+    const arrows = el('div', 'v2-sky-arrows');
+    arrows.append(
+      el('span', 'v2-detail-adventure', adventureDisplayName(pack, t) || t('sky.adventure')),
+    );
+    for (const [delta, mark, label] of [
+      [-1, '‹', 'v2.previousAdventure'],
+      [1, '›', 'v2.nextAdventure'],
+    ]) {
+      const button = el('button', 'v2-sky-step', mark);
+      button.type = 'button';
+      button.dataset.v2AdventureStep = String(delta);
+      button.setAttribute('aria-label', t(label));
+      button.disabled = !all[index + delta];
+      button.addEventListener('click', () => detailAdventure(delta, button));
+      arrows.append(button);
+    }
+    top.append(back, arrows);
+
+    const card = el('div', 'v2-detail-card');
+    card.dataset.state = constellationState(scope);
+    card.append(figure(entry, scope));
+    const copy = el('div', 'v2-detail-copy');
+    copy.append(
+      el('h3', 'v2-detail-name', displayName(entry)),
+      el('span', '', t('v2.detailQuests', { completed: scope.completed, total: scope.total })),
+    );
+    const counts = el('span', 'v2-card-badges');
+    for (const [key, mark] of BADGE_MARKS)
+      counts.append(el('span', '', mark + (scope.badges?.[key] ?? 0)));
+    copy.append(counts);
+    card.append(copy, el('strong', 'v2-detail-percent', completionPercent(scope) + ' %'));
+
+    const tools = el('div', 'v2-detail-tools');
+    const fact = factButton(entry);
+    if (fact) {
+      fact.classList.add('v2-detail-fact');
+      fact.append(' ' + t('v2.factSheet'));
+      tools.append(fact);
+    }
+    const toggle = el('button', 'v2-detail-filter', t('v2.filterMissing'));
+    toggle.type = 'button';
+    toggle.setAttribute('aria-pressed', String(filter));
+    toggle.addEventListener('click', () => {
+      filter = !filter;
+      render();
+      root.querySelector('.v2-detail-filter')?.focus({ preventScroll: true });
+    });
+    tools.append(toggle);
+
+    const list = el('ol', 'v2-quest-rows');
+    let shown = 0;
+    for (const quest of quests) {
+      const info = questInfo(quest);
+      const held = celestialScope(getProgress(), [quest]).badges ?? {};
+      if (filter && info.state === 'solved' && BADGE_MARKS.every(([key]) => held[key])) continue;
+      shown++;
+      const item = el('li');
+      const row = el('button', 'v2-quest-row');
+      row.type = 'button';
+      row.dataset.questId = quest.id;
+      row.dataset.state = info.state;
+      row.append(el('strong', 'v2-quest-number', t('v2.questShort', { ordinal: quest.ordinal })));
+      row.append(
+        el(
+          'span',
+          'v2-quest-status',
+          info.state === 'solved'
+            ? (info.time ?? '✓')
+            : info.state === 'ready'
+              ? t('v2.questToPlay')
+              : '🔒',
+        ),
+      );
+      const slots = el('span', 'v2-quest-badges');
+      for (const [key, mark] of BADGE_MARKS) {
+        const slot = el('span', 'v2-quest-badge' + (held[key] ? ' is-earned' : ''), mark);
+        slot.setAttribute('aria-hidden', 'true');
+        slots.append(slot);
+      }
+      row.append(slots);
+      row.setAttribute(
+        'aria-label',
+        t('v2.questRow', {
+          ordinal: quest.ordinal,
+          status:
+            info.state === 'solved'
+              ? t('v2.questSolved')
+              : info.state === 'ready'
+                ? t('v2.questToPlay')
+                : t('v2.stateLocked'),
+          badges: BADGE_MARKS.filter(([key]) => held[key]).length,
+        }),
+      );
+      item.append(row);
+      if (info.state === 'locked') {
+        // D9: touching a locked row reveals its prerequisite instead of failing silently.
+        const reason = el('p', 'v2-quest-reason', info.lockReason || t('v2.stateLocked'));
+        reason.id = 'v2Reason-' + quest.id;
+        reason.hidden = revealed !== quest.id;
+        row.setAttribute('aria-expanded', String(revealed === quest.id));
+        row.setAttribute('aria-controls', reason.id);
+        row.addEventListener('click', () => {
+          revealed = revealed === quest.id ? null : quest.id;
+          render();
+          root.querySelector(`[data-quest-id="${quest.id}"]`)?.focus({ preventScroll: true });
+        });
+        item.append(reason);
+      } else row.addEventListener('click', () => onQuest(quest));
+      list.append(item);
+    }
+    if (!shown) list.append(el('li', 'v2-quest-empty', t('v2.filterEmpty')));
+
+    const bottom = el('div', 'v2-detail-bottom');
+    const position = pack.constellations.indexOf(entry);
+    for (const [delta, mark, label] of [
+      [-1, '‹', 'v2.previousConstellation'],
+      [1, '›', 'v2.nextConstellation'],
+    ]) {
+      const button = el('button', 'v2-sky-step', mark);
+      button.type = 'button';
+      button.dataset.v2ConstellationStep = String(delta);
+      button.setAttribute('aria-label', t(label));
+      button.disabled = !pack.constellations[position + delta];
+      button.addEventListener('click', () => detailStep(delta, button));
+      if (delta < 0)
+        bottom.append(
+          button,
+          el('span', 'v2-sky-page', position + 1 + '/' + pack.constellations.length),
+        );
+      else bottom.append(button);
+    }
+    root.append(top, card, tools, list, bottom);
+  }
+
   return {
     render,
+    openDetail,
+    closeDetail,
+    detail: () => detailId,
     show(on) {
       root.hidden = !on;
       if (on) render();
     },
     reset() {
       packId = null;
+      detailId = null;
     },
     root,
   };

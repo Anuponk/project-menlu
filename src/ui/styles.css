@@ -2168,8 +2168,9 @@ html[data-ux="v2"] .my-space-language select{max-width:45%;min-height:32px}
 /* #1081 PR 2: V2 Mon ciel overview (D1, D3, D14, D15, D20, D29); V1 detail and learning tour unchanged. */
 #v2Sky{display:none}
 html[data-ux="v2"] #v2Sky:not([hidden]){display:grid;gap:8px;text-align:left}
-html[data-ux="v2"] #mapModal:not(:has(#skyTour:not([hidden]))):not(:has(#mapDetail:not([hidden]))) :is(#skyNavigation,#sectorTabs,#constellationPages){display:none!important}
-html[data-ux="v2"] #mapModal:is(:has(#mapDetail:not([hidden])),:has(#skyTour:not([hidden]))) #v2Sky{display:none!important}
+/* PR 2b: V2 owns overview and detail; the V1 detail stays mounted (hidden) for its quest actions. */
+html[data-ux="v2"] #mapModal:not(:has(#skyTour:not([hidden]))) :is(#skyNavigation,#sectorTabs,#constellationPages,#mapDetail){display:none!important}
+html[data-ux="v2"] #mapModal:has(#skyTour:not([hidden])) #v2Sky{display:none!important}
 .v2-sky-summary{padding:8px 10px;border:1px solid #30445c;border-radius:14px;background:linear-gradient(160deg,#16233d,#0d1828)}
 .v2-sky-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .v2-sky-adventure{margin:0;font-size:18px;line-height:1.15;color:#f4f8ff}
@@ -2208,3 +2209,34 @@ html[data-ux="v2"] #mapModal:is(:has(#mapDetail:not([hidden])),:has(#skyTour:not
 @media(max-height:700px){.v2-card{min-height:46px;padding-block:3px}.v2-sky-summary{padding-block:6px}.v2-sky-adventure{font-size:16px}#v2Sky{gap:6px}}
 /* V2: the bonus-quest prompt waits under Mon ciel and reappears on « Reprendre ». */
 html[data-ux="v2"] body:has(#mapModal:not([hidden])) #questStart{display:none!important}
+/* #1081 PR 2b: V2 constellation detail (D2, D9, D10, D14). */
+.v2-detail-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.v2-detail-back{min-height:36px;padding:2px 10px;border:1px solid #36526b;border-radius:10px;background:#14253b;color:#e8f6ff;font-weight:800}
+.v2-detail-adventure{max-width:9.5em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800;color:#dceaf6}
+.v2-detail-card{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:8px;padding:8px 10px;border:1px solid #34506c;border-radius:14px;background:#0f1b2c}
+.v2-detail-card[data-state="mastered"]{border-color:#e0ad52;background:linear-gradient(160deg,#3a2c12,#211b24 70%)}
+.v2-detail-card[data-state="complete"]{border-color:#6f93bf;background:#15243b}
+.v2-detail-card .v2-card-figure{grid-row:auto;height:44px}
+.v2-detail-copy{display:grid;gap:2px;font-size:12px;color:#9fb7cc}
+.v2-detail-name{margin:0;font-size:16px;line-height:1.15;color:#f4f8ff}
+.v2-detail-percent{font-size:18px;color:var(--lumen-gold)}
+.v2-detail-tools{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#v2Sky .v2-detail-fact{position:static;width:auto;height:auto;min-height:34px;padding:2px 10px;border:1px solid #36526b;border-radius:10px;background:#14253b;color:#e8f6ff;font-size:13px;font-weight:800}
+.v2-detail-filter{min-height:34px;padding:2px 10px;border:1px solid transparent;border-radius:10px;background:transparent;color:#bfd8ee;font-weight:800}
+.v2-detail-filter[aria-pressed="true"]{border-color:#36526b;color:var(--lumen-gold)}
+.v2-quest-rows{display:grid;gap:4px;margin:0;padding:0;list-style:none}
+.v2-quest-row{display:grid;grid-template-columns:3.2em minmax(0,1fr) auto;align-items:center;gap:6px;width:100%;min-height:36px;padding:3px 8px;border:1px solid #2b4058;border-radius:10px;background:#0f1b2c;color:#e8f6ff;text-align:left}
+.v2-quest-row[data-state="ready"]{border-color:rgba(255,189,89,.55)}
+.v2-quest-row[data-state="ready"] .v2-quest-status{color:#ffd36b;font-weight:800}
+.v2-quest-row[data-state="locked"]{opacity:.7;border-style:dashed}
+.v2-quest-status{font-size:13px;font-variant-numeric:tabular-nums;color:#cfe2f2}
+.v2-quest-badges{display:flex;gap:3px}
+.v2-quest-badge{display:grid;place-items:center;width:22px;height:22px;border:1px solid #2b4058;border-radius:6px;font-size:12px;opacity:.35}
+.v2-quest-badge.is-earned{opacity:1;border-color:#5a7a99;background:#152b3d}
+.v2-quest-reason{margin:2px 4px 4px;font-size:12px;color:#ffd36b}
+.v2-quest-empty{padding:8px;font-size:13px;color:#9fb7cc}
+.v2-detail-bottom{display:flex;align-items:center;justify-content:center;gap:10px;color:#9fb7cc;font-size:12px}
+.v2-detail-back:focus-visible,.v2-detail-filter:focus-visible,.v2-quest-row:focus-visible{outline:2px solid var(--lumen-cyan);outline-offset:2px}
+@media(max-height:700px){.v2-quest-row{min-height:31px;padding-block:1px}.v2-quest-badge{width:20px;height:20px}.v2-detail-card{padding-block:5px}.v2-detail-card .v2-card-figure{height:36px}.v2-quest-rows{gap:3px}}
+.v2-detail-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-height:700px){.v2-quest-row{min-height:28px;padding-block:0}.v2-quest-badge{width:18px;height:18px;font-size:11px}.v2-quest-rows{gap:2px}.v2-detail-name{font-size:15px}}

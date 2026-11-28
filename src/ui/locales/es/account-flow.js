@@ -1,5 +1,15 @@
 // #945 Español · cuenta, contraseña, sincronización y compras.
 export default Object.freeze({
+  'v2.detailQuests': "{completed}/{total} misiones",
+  'v2.filterMissing': "Por completar",
+  'v2.filterEmpty': "Todas las insignias de esta constelación están conseguidas.",
+  'v2.questShort': "M{ordinal}",
+  'v2.questToPlay': "Por jugar",
+  'v2.questSolved': "superada",
+  'v2.questRow': "Misión {ordinal}, {status}, {badges} de 4 insignias",
+  'v2.previousConstellation': "Constelación anterior",
+  'v2.nextConstellation': "Constelación siguiente",
+  'v2.factSheet': "Ficha",
   'v2.previousAdventure': "Aventura anterior",
   'v2.nextAdventure': "Aventura siguiente",
   'v2.skyTotals': "{completed}/{total} misiones · {earned}/{possible} insignias",

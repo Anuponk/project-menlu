@@ -64,7 +64,7 @@ const state = () =>
     const bottom=Math.max(...[...(sky?.querySelectorAll('*')??[])].map(e=>e.getBoundingClientRect().bottom));
     return {ux:document.documentElement.dataset.ux??'v1',map:!document.getElementById('mapModal').hidden,
      sky:v(sky),v1:v(document.getElementById('sectorTabs')),detail:v(document.getElementById('mapDetail')),
-     cards:sky?sky.querySelectorAll('.v2-card').length:0,
+     cards:sky?sky.querySelectorAll('.v2-card').length:0,mode:sky?.dataset.mode,rows:sky?sky.querySelectorAll('.v2-quest-row').length:0,
      fits:!!sheet&&sheet.scrollHeight<=sheet.clientHeight+1&&bottom<=(nav&&!nav.hidden?nav.getBoundingClientRect().top:innerHeight)+1,
      states:[...(sky?.querySelectorAll('.v2-card')??[])].map(c=>c.dataset.state),
      percents:[...(sky?.querySelectorAll('.v2-card-percent')??[])].map(c=>c.textContent),
@@ -107,11 +107,31 @@ try {
     await evaluate(`document.querySelector('#v2Sky .v2-card[aria-disabled="false"]').click()`);
     await sleep(200);
     s = await state();
-    assert.equal(s.detail && !s.sky, true, 'a card opens the constellation detail');
-    await evaluate(`document.getElementById('constellationBack').click()`);
+    assert.equal(s.mode, 'detail', 'a card opens the V2 constellation detail');
+    assert.equal(s.sky && !s.detail && !s.v1, true, 'the V1 detail stays hidden behind the V2 one');
+    assert(s.rows >= 1 && s.rows <= 10, 'one row per quest: ' + s.rows);
+    assert.equal(
+      s.fits,
+      true,
+      'D30: the detail fits ' + width + 'x' + height + ' without scrolling',
+    );
+    // D9: a locked row reveals its prerequisite.
+    const reason =
+      await evaluate(`(()=>{const row=document.querySelector('#v2Sky .v2-quest-row[data-state="locked"]');if(!row)return 'none';row.click();
+      const again=document.querySelector('#v2Sky .v2-quest-row[data-state="locked"]');const r=document.getElementById(again.getAttribute('aria-controls'));return r&&!r.hidden&&r.textContent.trim().length>0})()`);
+    assert.notEqual(reason, false, 'a locked quest explains its prerequisite');
+    // D10/D2: constellation arrows keep the « À compléter » filter.
+    await evaluate(`document.querySelector('#v2Sky .v2-detail-filter').click()`);
+    await sleep(100);
+    const moved = await evaluate(
+      `(()=>{const n=document.querySelector('#v2Sky [data-v2-constellation-step="1"]');if(!n||n.disabled)return null;n.click();return document.querySelector('#v2Sky .v2-detail-filter').getAttribute('aria-pressed')})()`,
+    );
+    if (moved !== null) assert.equal(moved, 'true', 'the filter survives the constellation arrows');
+    await evaluate(`document.querySelector('#v2Sky .v2-detail-filter').click()`);
+    await evaluate(`document.querySelector('#v2Sky .v2-detail-back').click()`);
     await sleep(150);
     s = await state();
-    assert.equal(s.sky && !s.detail, true, 'back returns to the V2 overview');
+    assert.equal(s.mode === 'overview' && s.sky, true, 'back returns to the V2 overview');
     results.push({ width, height, cards: s.cards, fits: true });
   }
   // D18: stepping to a locked adventure opens its offer, the page stays.
@@ -126,6 +146,27 @@ try {
   }
   assert.equal(locked, true, 'a locked adventure opens the shop');
   results.push({ lockedAdventureShop: true });
+  // A quest row acts through the V1 card (same access guards and holds): a solved,
+  // replayable quest leaves Mon ciel for its review or replay.
+  await open({ width: 390, height: 844 });
+  await evaluate(`document.querySelector('#v2Sky .v2-card[aria-disabled="false"]').click()`);
+  await sleep(150);
+  assert.equal(
+    await evaluate(
+      `(()=>{const row=document.querySelector('#v2Sky .v2-quest-row[data-state="solved"]');if(!row)return false;row.click();return true})()`,
+    ),
+    true,
+    'a solved quest row exists',
+  );
+  await sleep(400);
+  assert.equal(
+    await evaluate(
+      `document.getElementById('mapModal').hidden||!document.getElementById('skyReveal').hidden`,
+    ),
+    true,
+    'a quest row leaves Mon ciel for the quest',
+  );
+  results.push({ questRowActs: true });
   // Without the grant the same stored choice stays inert.
   await open({ width: 390, height: 844, grant: false });
   const v1 = await state();

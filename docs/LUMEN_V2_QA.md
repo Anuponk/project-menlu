@@ -3,6 +3,10 @@
 ## Contrôle d’accès
 
 La migration #1087 introduit le drapeau `ux_preview` avec la valeur `false`.
+
+État au 28/11/2026 15:34 : migration appliquée en production, drapeau `ux_preview`
+activé et capacité `ux_v2_preview` accordée au seul compte du propriétaire (D37).
+Retour arrière : désactiver le drapeau ou supprimer la capacité.
 Une lecture authentifiée retourne `true` uniquement pour le compte auquel la
 capacité `ux_v2_preview` est attribuée, tant qu’elle n’a pas expiré. Le RPC
 déduit le compte de la session. Les invités et comptes anonymes sont exclus.

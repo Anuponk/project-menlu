@@ -29,7 +29,8 @@
 - **D34** : D2, D7, D9, D11 validés ; PR 1 (socle) peut démarrer.
 - **D35** : PR 1 (socle V2) sur `feat/1081-v2-shell`.
 - **D36** : PR 2 (Mon ciel V2) ; le détail de constellation V2 reste à faire.
-- **Prochaine action** : détail de constellation V2 (lignes de quête, filtre, accès verrouillés D9), puis PR 3 ; prototyper D17 (bulles de découverte au premier usage, fermables,
+- **D37–D38** : bêta propriétaire active en production ; détail de constellation V2.
+- **Prochaine action** : PR 3 (jeu et victoire : étoile, victoire complète, partages) ; prototyper D17 (bulles de découverte au premier usage, fermables,
   persistées par compte) et retirer E49 du périmètre ; puis faire valider D1, D2, D7, D9,
   D11 et D12 par essai du prototype.
 
