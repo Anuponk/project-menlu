@@ -201,33 +201,7 @@ export function createV2Sky({
       resume.addEventListener('click', () => onResume());
       actions.append(resume);
     }
-    const daily = dailyState();
-    if (daily) {
-      // D29: the Défi card beside « Reprendre » (open / played / unavailable).
-      const card = el('button', 'v2-daily-card');
-      card.classList.add('is-' + daily);
-      card.type = 'button';
-      card.dataset.v2Daily = daily;
-      const title = el('strong', '', t(daily === 'done' ? 'v2.dailyDone' : 'daily.chip'));
-      if (daily === 'open') title.prepend(el('span', 'v2-daily-dot'));
-      card.append(
-        title,
-        el(
-          'small',
-          '',
-          t(
-            daily === 'open'
-              ? 'v2.dailyOpen'
-              : daily === 'done'
-                ? 'v2.dailyRanking'
-                : 'v2.dailyClosed',
-          ),
-        ),
-      );
-      card.disabled = daily === 'closed';
-      card.addEventListener('click', () => onDaily());
-      actions.append(card);
-    }
+    refreshDaily(actions);
 
     const heading = el('div', 'v2-sky-section');
     heading.append(el('h3', '', t('v2.constellations')));
@@ -314,6 +288,32 @@ export function createV2Sky({
     packId = next.id;
     const first = next.constellations?.[0];
     if (first) openDetail(first);
+  }
+
+  function refreshDaily(actions = root.querySelector('.v2-sky-actions')) {
+    if (!actions) return;
+    const daily = dailyState();
+    const previous = actions.querySelector('.v2-daily-card');
+    if (previous?.dataset.v2Daily === daily) return;
+    if (!daily) {
+      previous?.remove();
+      return;
+    }
+    const card = el('button', 'v2-daily-card');
+    card.classList.add('is-' + daily);
+    card.type = 'button';
+    card.dataset.v2Daily = daily;
+    const title = el('strong', '', t(daily === 'done' ? 'v2.dailyDone' : 'daily.chip'));
+    if (daily === 'open') title.prepend(el('span', 'v2-daily-dot'));
+    const label = daily === 'open' ? 'v2.dailyOpen' : daily === 'done' ? 'v2.dailyRanking' : 'v2.dailyClosed';
+    card.append(title, el('small', '', t(label)));
+    card.disabled = daily === 'closed';
+    card.addEventListener('click', () => onDaily());
+    if (previous) {
+      const focused = document.activeElement === previous;
+      previous.replaceWith(card);
+      if (focused && !card.disabled) card.focus({ preventScroll: true });
+    } else actions.append(card);
   }
 
   function renderDetail() {
@@ -471,6 +471,7 @@ export function createV2Sky({
 
   return {
     render,
+    refreshDaily,
     openDetail,
     closeDetail,
     detail: () => detailId,

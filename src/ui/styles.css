@@ -2171,6 +2171,8 @@ html[data-ux="v2"] #v2Sky:not([hidden]){display:grid;gap:8px;text-align:left}
 /* PR 2b: V2 owns overview and detail; the V1 detail stays mounted (hidden) for its quest actions. */
 html[data-ux="v2"] #mapModal:not(:has(#skyTour:not([hidden]))) :is(#skyNavigation,#sectorTabs,#constellationPages,#mapDetail){display:none!important}
 html[data-ux="v2"] #mapModal:has(#skyTour:not([hidden])) #v2Sky{display:none!important}
+/* The compact V2 card owns the Défi entry. The V1 tour keeps its original entry. */
+html[data-ux="v2"] #mapModal:has(#v2Sky:not([hidden])):not(:has(#skyTour:not([hidden]))) #openDaily{display:none!important}
 .v2-sky-summary{padding:8px 10px;border:1px solid #30445c;border-radius:14px;background:linear-gradient(160deg,#16233d,#0d1828)}
 .v2-sky-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .v2-sky-adventure{margin:0;font-size:18px;line-height:1.15;color:#f4f8ff}
@@ -2181,8 +2183,8 @@ html[data-ux="v2"] #mapModal:has(#skyTour:not([hidden])) #v2Sky{display:none!imp
 .v2-sky-percent{font-size:18px;color:var(--lumen-gold)}
 .v2-sky-progress{width:100%;height:6px;margin-top:4px;accent-color:var(--lumen-gold)}
 .v2-sky-actions{display:flex;gap:8px}
-.v2-sky-resume{flex:1;min-height:44px;border:0;border-radius:12px;background:var(--lumen-gold);color:#17120a;font-weight:900}
-.v2-daily-card{display:grid;justify-items:start;flex:none;min-height:44px;padding:4px 10px;border:1px solid #36526b;border-radius:12px;background:transparent;color:#bfd8ee;line-height:1.15;text-align:left}
+.v2-sky-resume{flex:1;min-width:0;min-height:44px;padding:4px 8px;border:0;border-radius:12px;background:var(--lumen-gold);color:#17120a;font-size:14px;font-weight:900;line-height:1.15}
+.v2-daily-card{display:grid;align-content:center;justify-items:start;min-height:44px;max-width:46%;padding:4px 8px;border:1px solid #36526b;border-radius:12px;background:transparent;color:#bfd8ee;font-size:14px;line-height:1.15;text-align:left}
 .v2-daily-card small{font-size:11px;font-weight:600;opacity:.85}
 .v2-daily-card.is-open{border-color:rgba(255,189,89,.6);color:#ffd36b}
 .v2-daily-card.is-closed{opacity:.6}
@@ -2195,10 +2197,10 @@ html[data-ux="v2"] #mapModal:has(#skyTour:not([hidden])) #v2Sky{display:none!imp
 .v2-card{position:relative;display:grid;grid-template-columns:28px minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:6px;align-items:center;min-height:54px;padding:5px 7px;overflow:hidden;border:1px solid #34506c;border-radius:12px;background:#0f1b2c;color:#e8f6ff;text-align:left}
 .v2-card::after{content:"";position:absolute;left:0;bottom:0;height:2px;width:var(--card-progress,0%);background:var(--card-status,transparent);opacity:.85}
 .v2-card-figure{grid-row:1/span 2;width:100%;height:26px;color:#a9d5f1}
-.v2-card-name{grid-column:2/span 2;font-size:13px;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.v2-card-state{grid-column:2;font-size:11px;color:#9fb7cc;white-space:nowrap}
-.v2-card-percent{grid-column:3;grid-row:2;font-size:12px;color:var(--card-status,#9fb7cc);font-variant-numeric:tabular-nums}
-.v2-card-badges{display:flex;grid-column:1/-1;justify-content:space-between;font-size:11px;color:#bfd8ee}
+.v2-card-name{grid-column:2/span 2;font-size:13px;line-height:1.15;overflow-wrap:anywhere}
+.v2-card-state{grid-column:2;font-size:11px;line-height:1.2;color:var(--card-status,#9fb7cc);overflow-wrap:anywhere}
+.v2-card-percent{grid-column:3;grid-row:2;font-size:12px;line-height:1.2;color:var(--card-status,#9fb7cc);font-variant-numeric:tabular-nums;white-space:nowrap}
+.v2-card-badges{display:flex;grid-column:1/-1;justify-content:space-between;font-size:11px;line-height:1.2;color:#bfd8ee}
 .v2-card[data-state="new"]{--card-status:#7d8ea3;border-style:dashed;border-color:#2b3d52;background:#0d1828}
 .v2-card[data-state="active"]{--card-status:#8fb6d8}
 .v2-card[data-state="complete"]{--card-status:#d4e6ff;background:#15243b;border-color:#6f93bf}
@@ -2206,7 +2208,14 @@ html[data-ux="v2"] #mapModal:has(#skyTour:not([hidden])) #v2Sky{display:none!imp
 .v2-card[data-state="locked"]{--card-status:#7d8ea3;opacity:.7}
 .v2-card[aria-disabled="true"]{cursor:default}
 .v2-card:focus-visible,.v2-sky-step:focus-visible,.v2-daily-card:focus-visible,.v2-sky-resume:focus-visible,.v2-sky-badges:focus-visible{outline:2px solid var(--lumen-cyan);outline-offset:2px}
-@media(max-height:700px){.v2-card{min-height:46px;padding-block:3px}.v2-sky-summary{padding-block:6px}.v2-sky-adventure{font-size:16px}#v2Sky{gap:6px}}
+@media(max-height:700px){
+ html[data-ux="v2"] #v2Sky:not([hidden]){gap:6px}
+ .v2-sky-summary{padding-block:6px}
+ .v2-sky-adventure{font-size:16px}
+ .v2-sky-grid{gap:4px}
+ .v2-card{grid-template-columns:22px minmax(0,1fr) auto;column-gap:4px;min-height:44px;padding:3px 6px}
+ .v2-card-name{font-size:12px}
+}
 /* V2: the bonus-quest prompt waits under Mon ciel and reappears on « Reprendre ». */
 html[data-ux="v2"] body:has(#mapModal:not([hidden])) #questStart{display:none!important}
 /* #1081 PR 2b: V2 constellation detail (D2, D9, D10, D14). */
@@ -2238,7 +2247,7 @@ html[data-ux="v2"] body:has(#mapModal:not([hidden])) #questStart{display:none!im
 .v2-detail-bottom{display:flex;align-items:center;justify-content:center;gap:10px;color:#9fb7cc;font-size:12px}
 .v2-detail-back:focus-visible,.v2-detail-filter:focus-visible,.v2-quest-row:focus-visible{outline:2px solid var(--lumen-cyan);outline-offset:2px}
 @media(max-height:700px){.v2-quest-row{min-height:31px;padding-block:1px}.v2-quest-badge{width:20px;height:20px}.v2-detail-card{padding-block:5px}.v2-detail-card .v2-card-figure{height:36px}.v2-quest-rows{gap:3px}}
-.v2-detail-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.v2-detail-name{overflow-wrap:anywhere}
 @media(max-height:700px){.v2-quest-row{min-height:28px;padding-block:0}.v2-quest-badge{width:18px;height:18px;font-size:11px}.v2-quest-rows{gap:2px}.v2-detail-name{font-size:15px}}
 /* #1081 PR 4: V2 Classements mode bar on the production adventure ranking (D21, D22). */
 html[data-ux="v2"] .v2-ranking-bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px;align-items:center;margin:4px 0 8px}
@@ -2277,9 +2286,6 @@ html[data-ux="v2"] .game-core .status>[data-v2-label]:last-child::before{text-al
 html[data-ux="v2"] .game-core .status>[data-v2-label]:nth-child(2)::before{text-align:center}
 html[data-ux="v2"] .play-options{grid-template-columns:minmax(0,1fr) auto;gap:6px;margin-bottom:6px}
 html[data-ux="v2"] .play-options .auto-cross span{font-size:13px}
-/* #1083 bêta 28/11: in V2 Mon ciel the V1 Défi banner disappears once today's challenge is played
-   (the compact « Défi joué » card stays); it returns with the next unplayed challenge. */
-html[data-ux="v2"] body:has(#dailyChip[data-state="done"]) #mapModal :is(#openDaily,#openDailyWeek){display:none!important}
 /* D44: header (bell, Mon espace) and bottom bar stay on the board too; the game
    leaves room for the bar so the commands are never covered. */
 html[data-ux="v2"][data-v2-nav="on"] .game-core{padding-bottom:calc(58px + env(safe-area-inset-bottom))}

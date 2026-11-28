@@ -1884,7 +1884,7 @@ function openV2Rankings(){
   getPacks:()=>(model().skies||[]).flatMap(sky=>sky.packs||[]),
   getPackId:()=>v2Rankings?.packId()??skySelection(model(),{},currentQuestPosition()).adventure?.id??null,
   adventureName:pack=>adventureDisplayName(pack,t)||t('sky.adventure'),
-  openAdventure:(pack,name,scope)=>groupRanking.open({adventureId:pack.id,adventureName:name,scope}),
+  openAdventure:(pack,name,scope)=>groupRanking.open({adventureId:pack.id,adventureName:name,scope,expandedByDefault:true}),
   openDaily:()=>{groupRanking.close();document.getElementById('openDaily')?.click()}});
  return !!v2Rankings?.open();
 }
@@ -2773,12 +2773,13 @@ function renderDailyChip(today,owner){
   refreshSeasonalSkin(today.day);
  }
  const chip=document.getElementById('dailyChip');if(!chip)return;
- const enabled=!!today?.enabled&&!socialChallenge;chip.hidden=!enabled;if(!enabled)return;
+ const enabled=!!today?.enabled&&!socialChallenge;chip.hidden=!enabled;if(!enabled){v2Sky?.refreshDaily();return}
  const state=dailyChipState(today.day,owner),label=document.getElementById('dailyChipState');
  chip.dataset.state=state;
  if(label)label.textContent=state==='done'?'✓':'';
  const label2=t(state==='done'?'daily.chipDoneLabel':'daily.chipOpenLabel',{date:dailyDate(today.day)});chip.setAttribute('aria-label',label2);chip.title=label2;
  chip.onclick=()=>{trackDaily('chip_opened');handOffDaily()};
+ v2Sky?.refreshDaily();
 }
 function refreshDailyDiscoveryIfVisible(){
  if(document.visibilityState==='visible'&&navigator.onLine!==false)void refreshDailyEntry();
@@ -2790,7 +2791,7 @@ async function refreshDailyEntry(){
  clearTimeout(dailyEntryTimer);dailyEntryTimer=null;
  const entry=document.getElementById('openDaily'),week=document.getElementById('openDailyWeek'),chip=document.getElementById('dailyChip');
  const request=++dailyEntryRequest,owner=lumenUser?.id;
- if(!entry||socialChallenge){if(chip)chip.hidden=true;dailyQuestToday=null;renderDailyQuestBanner();return}
+ if(!entry||socialChallenge){if(chip)chip.hidden=true;v2Sky?.refreshDaily();dailyQuestToday=null;renderDailyQuestBanner();return}
  const current=()=>request===dailyEntryRequest&&owner===lumenUser?.id&&!socialChallenge;
  entry.onclick=()=>handOffDaily();
  try{
@@ -2806,7 +2807,7 @@ async function refreshDailyEntry(){
   renderDailyChip(today,owner);
   void dailyRecaps?.wake();
   dailyQuestToday=today;renderDailyQuestBanner();
- }catch{if(current()){entry.hidden=true;if(week)week.hidden=true;if(chip)chip.hidden=true;dailyQuestToday=null;renderDailyQuestBanner()}}
+ }catch{if(current()){entry.hidden=true;if(week)week.hidden=true;renderDailyChip(null,owner);dailyQuestToday=null;renderDailyQuestBanner()}}
  finally{
   if(current()){
    const expiry=dailyTodayMemo?.until??Date.now()+60_000;

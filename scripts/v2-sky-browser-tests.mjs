@@ -5,11 +5,14 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { connectBrowser, navigateAndWait, acknowledgeLearningMilestones } from './cdp-client.mjs';
+import { canonicalQuestList } from '../src/campaign/canonical-quests.js';
 
 const { send, evaluate, errors } = await connectBrowser();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const OWNER = '00000000-0000-4000-8000-000001081002';
 const BASE = process.env.LUMEN_TEST_URL || 'http://127.0.0.1:8000/';
+const DAY = '2026-11-28';
+const dailyQuest = canonicalQuestList().find((quest) => quest.gridRevision === 2);
 const solved = (n) => Object.fromEntries(Array.from({ length: n }, (_, i) => [i, 1]));
 const profile = (n) => ({
   solved: solved(n),
@@ -27,22 +30,28 @@ const profile = (n) => ({
   daily: { dates: {}, rewards: {} },
   challenges: {},
 });
-function fixture(grant) {
+function fixture(grant, daily) {
   const p = profile(12);
   return `localStorage.clear();localStorage.setItem('lumen.locale','fr');localStorage.setItem('lumenPushChoice','off');
   localStorage.setItem('lumenUxVariantV1:'+${JSON.stringify(OWNER)},'v2');
   localStorage.setItem('lumenProgressV1',${JSON.stringify(JSON.stringify(p))});for(const k of ['lumenTutorialSeen','lumenTutorialCompletedV1','lumenSkyTourSeen'])localStorage.setItem(k,'1');
   localStorage.setItem('lumenCloudOwnerId',${JSON.stringify(OWNER)});
+  ${daily === 'done' ? `localStorage.setItem('lumenDailyDoneV1', JSON.stringify({day:'${DAY}',owner:'${OWNER}'}));` : ''}
   window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:{user:{id:${JSON.stringify(OWNER)}}}}}),
    getUser:async()=>({data:{user:{id:${JSON.stringify(OWNER)}}}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},
-   rpc:async(name)=>{if(name==='lumen_ranking_account')return {data:{nicknameRequired:false,withdrawn:false,participating:true}};
+   rpc:async(name,args)=>{if(name==='lumen_ranking_account')return {data:{nicknameRequired:false,withdrawn:false,participating:true}};
+    if(name==='lumen_daily_today'&&${!!daily})return {data:{enabled:true,day:'${DAY}',quest_id:'${dailyQuest.id}',grid_revision:${dailyQuest.gridRevision},server_now:'${DAY}T12:00:00Z',closes_at:'${DAY}T23:00:00Z'}};
+    if(name==='lumen_group_ranking'){
+      const rows=Array.from({length:20},(_,i)=>({place:i+1,points:100-i,nickname:'QA '+(i+1),mine:i===19}));
+      return {data:{scoringVersion:2,participating:true,participants:rows.length,questTotal:100,top:args.p_limit?[]:rows.slice(0,3),personal:args.p_limit?null:rows[19],rows:args.p_limit?rows.slice(args.p_offset,args.p_offset+args.p_limit):[],more:args.p_offset+args.p_limit<rows.length}};
+    }
     if(name==='lumen_get_internal_capabilities')return {data:${grant ? "['ux_v2_preview']" : '[]'}};
     if(name==='lumen_ux_v2_access')return {data:${grant}};
     if(name==='lumen_restore_profile')return {data:${JSON.stringify(p)}};if(name==='lumen_get_progress')return {data:Array.from({length:12},(_,i)=>({puzzle_id:i+1}))};
     if(name==='lumen_get_engagement')return {data:[{rewarded_days:{}}]};if(name==='lumen_cas_profile')return {data:true};
     if(name==='lumen_canonical_command_version'||name==='lumen_legacy_command_version')return {error:{code:'PGRST202'},status:404};return {data:[]}}})};`;
 }
-async function open({ width, height, grant = true }) {
+async function open({ width, height, grant = true, daily = null }) {
   await send('Emulation.setDeviceMetricsOverride', {
     width,
     height,
@@ -50,7 +59,7 @@ async function open({ width, height, grant = true }) {
     deviceScaleFactor: 1,
   });
   const { identifier } = await send('Page.addScriptToEvaluateOnNewDocument', {
-    source: fixture(grant),
+    source: fixture(grant, daily),
   });
   await navigateAndWait({ send, evaluate }, 'Page.navigate', { url: BASE });
   await send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
@@ -90,6 +99,11 @@ try {
     );
     assert(s.cards >= 1 && s.cards === expected, 'one card per catalogue constellation');
     assert.equal(s.fits, true, 'D30: Mon ciel fits ' + width + 'x' + height + ' without scrolling');
+    assert.equal(
+      await evaluate(`[...document.querySelectorAll('.v2-card-name')].every(e=>getComputedStyle(e).whiteSpace!=='nowrap'&&e.scrollWidth<=e.clientWidth+1)`),
+      true,
+      'long constellation names can wrap without clipping',
+    );
     assert(
       s.percents.every((p) => /^\d{1,3} %$/.test(p)),
       'every card shows its percentage: ' + s.percents,
@@ -176,6 +190,11 @@ try {
     return {open:!m.hidden,bar:!!bar&&getComputedStyle(bar).display!=='none',tab:document.querySelector('#v2Nav [aria-current]')?.dataset.v2Tab,
      friends:bar?.querySelectorAll('.is-scope button')[1]?.disabled===false,nav:!document.getElementById('v2Nav').hidden}})()`);
   assert.deepEqual(ranking, { open: true, bar: true, tab: 'rankings', friends: true, nav: true });
+  assert.deepEqual(
+    await evaluate(`[...document.querySelectorAll('#groupRankingBody .lumen-rank-row')].map(row=>Number(row.dataset.place))`),
+    [4, 5, 6, 7, 8, 9, 10, 11, 12, 13],
+    'Classements opens the first page below the podium without a second gesture',
+  );
   await evaluate(`document.querySelectorAll('.v2-ranking-bar .is-scope button')[1].click()`);
   await sleep(150);
   assert.equal(
@@ -272,25 +291,38 @@ try {
   }
   assert.equal(shop, true, 'swiping across adventures reaches the locked one and its shop');
   results.push({ swipe: true });
-  // #1083 (bêta): the V1 Défi banner of Mon ciel hides once the challenge is played.
-  await open({ width: 390, height: 844 });
-  const banner =
-    await evaluate(`(()=>{const chip=document.getElementById('dailyChip'),entry=document.getElementById('openDaily');
-    chip.hidden=false;entry.hidden=false;const shown=()=>getComputedStyle(entry).display!=='none';
-    chip.dataset.state='open';const open=shown();chip.dataset.state='done';const done=shown();return {open,done}})()`);
-  assert.deepEqual(banner, { open: true, done: false });
+  // #1083: the compact V2 card is the only visible entry, before and after playing.
+  for (const daily of ['open', 'done']) {
+    await open({ width: 360, height: 640, daily });
+    assert.deepEqual(
+      await evaluate(`({banner:getComputedStyle(document.getElementById('openDaily')).display!=='none',card:document.querySelector('.v2-daily-card')?.dataset.v2Daily})`),
+      { banner: false, card: daily },
+    );
+    await evaluate(`document.querySelector('.v2-sky-badges').click()`);
+    assert.equal((await state()).fits, true, 'Badges also fits when the daily challenge is ' + daily);
+    if (daily === 'open') {
+      await evaluate(`document.querySelector('.v2-daily-card').click()`);
+      await sleep(400);
+      assert.equal(await evaluate(`!document.getElementById('dailyIntro').hidden`), true);
+    }
+  }
   // #1094: tapping the backdrop of a listed dialog closes it; inside never does.
   const dismiss =
     await evaluate(`(()=>{const m=document.getElementById('friendsModal');m.hidden=false;
     const card=m.firstElementChild;const tap=el=>{el.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));el.dispatchEvent(new MouseEvent('click',{bubbles:true}))};
     tap(card);const inside=m.hidden;tap(m);return {inside,outside:m.hidden}})()`);
   assert.deepEqual(dismiss, { inside: false, outside: true });
-  results.push({ bannerAfterPlay: true, outsideTap: true });
+  results.push({ compactDailyEntry: true, outsideTap: true });
   // Without the grant the same stored choice stays inert.
-  await open({ width: 390, height: 844, grant: false });
+  await open({ width: 390, height: 844, grant: false, daily: 'open' });
   const v1 = await state();
   assert.equal(v1.ux, 'v1');
   assert.equal(v1.sky, false);
+  assert.equal(
+    await evaluate(`!document.getElementById('openDaily').hidden&&getComputedStyle(document.getElementById('openDaily')).display!=='none'`),
+    true,
+    'V1 shows its established daily entry',
+  );
   results.push({ withoutGrant: 'v1' });
   assert.deepEqual(errors, []);
   if (process.argv[2])
