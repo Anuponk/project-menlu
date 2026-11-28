@@ -8,7 +8,6 @@ export default Object.freeze({
   'v2.rankingMode': "Tipo de clasificación",
   'v2.rankingScope': "Jugadores clasificados",
   'v2.rankingAdventure': "Aventura",
-  'v2.rankingFriendsSoon': "La clasificación de aventura entre amigos llegará pronto; ya existe para el Reto del día.",
   'v2.detailQuests': "{completed}/{total} misiones",
   'v2.filterMissing': "Por completar",
   'v2.filterEmpty': "Todas las insignias de esta constelación están conseguidas.",

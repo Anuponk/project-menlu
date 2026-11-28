@@ -18,8 +18,9 @@ badges, a locked row revealing its V1 lock reason; a row clicks the hidden V1 qu
 card, so access guards and holds are unchanged. The learning tour keeps V1.
 The V2 Classements tab (`ui/v2-rankings.js`, #1081 PR 4) opens the production
 adventure ranking (`group-ranking.js`) with an Aventure / Défi bar and adventure
-arrows; Défi opens the production daily board. The adventure « Mes amis » read
-does not exist yet and is shown disabled. The V2 game screen (`ui/v2-play.js`,
+arrows; Défi opens the production daily board. « Mes amis » calls
+`lumen_group_ranking_friends(p_id)` (caller + accepted friends, same totals and
+ties as #974, bounded to 50 rows) and renders it whole in `group-ranking.js`. The V2 game screen (`ui/v2-play.js`,
 #1081 PR 3) adds a header ‹ Mon ciel · constellation / quest · Pause, labels the
 official clock and Guardians, adds « Règles » beside Contrôle guidé and moves the
 mastery line under the commands; every control clicks its V1 counterpart. On V2

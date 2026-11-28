@@ -1,8 +1,8 @@
 // LUMEN V2 · Classements (#1081 PR 4 · D21, D22). One entry from the Classements tab:
 // the production adventure ranking (#974 podium, « Ta position », full list) with a
 // mode bar Aventure / Défi du jour and the adventure arrows. « Défi du jour » opens the
-// production daily board (its own Général / Mes amis tabs). The adventure « Mes amis »
-// read does not exist yet server-side: shown, disabled and explained (no request).
+// production daily board (its own Général / Mes amis tabs). « Mes amis » reads the
+// adventure board of the caller and accepted friends (one request per choice).
 // Rendered only under the V2 shell (.v2-only).
 
 // Pure: neighbouring accessible adventure for the ranking arrows (unit tested).
@@ -25,6 +25,7 @@ export function createV2Rankings({
   const card = document.querySelector('#groupRankingModal .group-ranking-card');
   if (!card) return null;
   let packId = null;
+  let scope = 'general';
   const el = (tag, className, text) => {
     const node = document.createElement(tag);
     if (className) node.className = className;
@@ -55,11 +56,16 @@ export function createV2Rankings({
   const friends = el('button', '', t('daily.friends'));
   friends.type = 'button';
   friends.setAttribute('aria-pressed', 'false');
-  friends.setAttribute('aria-describedby', 'v2RankingFriendsNote');
-  friends.disabled = true;
+  for (const [button, value] of [
+    [general, 'general'],
+    [friends, 'friends'],
+  ])
+    button.addEventListener('click', () => {
+      if (scope === value) return;
+      scope = value;
+      open(packId);
+    });
   scopes.append(general, friends);
-  const note = el('small', 'v2-ranking-note', t('v2.rankingFriendsSoon'));
-  note.id = 'v2RankingFriendsNote';
 
   const arrows = el('div', 'v2-ranking-arrows');
   const step = (delta) => {
@@ -77,7 +83,7 @@ export function createV2Rankings({
     button.addEventListener('click', () => step(delta));
     arrows.append(button);
   }
-  bar.append(modes, scopes, note, arrows);
+  bar.append(modes, scopes, arrows);
   (card.querySelector('#groupRankingName') ?? card.querySelector('.beta-head'))?.after(bar);
 
   function sync() {
@@ -96,10 +102,12 @@ export function createV2Rankings({
       rankingAdventure(getPacks(), null, 0);
     if (!pack) return false;
     packId = pack.id;
-    openAdventure(pack, adventureName(pack));
+    general.setAttribute('aria-pressed', String(scope === 'general'));
+    friends.setAttribute('aria-pressed', String(scope === 'friends'));
+    openAdventure(pack, adventureName(pack), scope);
     sync();
     return true;
   }
 
-  return { open, packId: () => packId };
+  return { open, packId: () => packId, scope: () => scope };
 }

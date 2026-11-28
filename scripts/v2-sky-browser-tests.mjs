@@ -174,8 +174,17 @@ try {
   const ranking =
     await evaluate(`(()=>{const m=document.getElementById('groupRankingModal'),bar=m.querySelector('.v2-ranking-bar');
     return {open:!m.hidden,bar:!!bar&&getComputedStyle(bar).display!=='none',tab:document.querySelector('#v2Nav [aria-current]')?.dataset.v2Tab,
-     friends:bar?.querySelectorAll('.is-scope button')[1]?.disabled,nav:!document.getElementById('v2Nav').hidden}})()`);
+     friends:bar?.querySelectorAll('.is-scope button')[1]?.disabled===false,nav:!document.getElementById('v2Nav').hidden}})()`);
   assert.deepEqual(ranking, { open: true, bar: true, tab: 'rankings', friends: true, nav: true });
+  await evaluate(`document.querySelectorAll('.v2-ranking-bar .is-scope button')[1].click()`);
+  await sleep(150);
+  assert.equal(
+    await evaluate(
+      `document.querySelectorAll('.v2-ranking-bar .is-scope button')[1].getAttribute('aria-pressed')`,
+    ),
+    'true',
+    'D21: « Mes amis » selects the friends board',
+  );
   await evaluate(`document.querySelector('#v2Nav [data-v2-tab="sky"]').click()`);
   await sleep(200);
   assert.equal(

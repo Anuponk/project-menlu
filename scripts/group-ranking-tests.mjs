@@ -153,6 +153,20 @@ function fixture({
   }));
   const rpc = async (name, args) => {
     calls.push({ name, ...args });
+    if (name === 'lumen_group_ranking_friends')
+      return {
+        data: {
+          scoringVersion: version,
+          scope: 'friends',
+          questTotal: 100,
+          participants: Math.min(participants, 6),
+          participating: true,
+          top: rows.slice(0, 3),
+          personal: rows[own - 1] || null,
+          rows: rows.slice(3, 6),
+          more: false,
+        },
+      };
     if (args.p_limit && delayPage) await new Promise((resolve) => delayed.push(resolve));
     if (args.p_limit && failPage && !failed) {
       failed = true;
@@ -211,14 +225,22 @@ test('mock-up state 1: podium 2–1–3 and my cyan position only, no quota of t
   assert.equal(f.calls[0].p_kind, 'adventure');
   assert(!f.calls[0].p_limit, 'the opening read never fetches rows');
   const steps = f.nodes('.lumen-step');
-  assert.deepEqual(steps.map((s) => s.dataset.position), ['2', '1', '3'], 'podium order 2 – 1 – 3');
+  assert.deepEqual(
+    steps.map((s) => s.dataset.position),
+    ['2', '1', '3'],
+    'podium order 2 – 1 – 3',
+  );
   assert.equal(f.nodes('.lumen-medal').length, 3, 'celestial medallions');
   const mine = f.nodes('.lumen-my-position');
   assert.equal(mine.length, 1);
   assert.match(mine[0].textContent, /groupRanking\.yourPosition.*20.*Moi/);
   assert.equal(f.nodes('.lumen-rank-row').length, 0);
   const text = f.ids.get('groupRankingBody').textContent;
-  assert.doesNotMatch(text, /groupRanking\.cap|questsShort|maxPoints/, 'no « 100 quêtes · 10 000 points » line');
+  assert.doesNotMatch(
+    text,
+    /groupRanking\.cap|questsShort|maxPoints/,
+    'no « 100 quêtes · 10 000 points » line',
+  );
   assert.match(f.nodes('.group-ranking-more')[0].textContent, /groupRanking\.around/);
   assert.equal(f.ids.get('groupRankingName').textContent, 'Ciel réel');
 });
@@ -243,7 +265,9 @@ test('mock-up state 2: 20th opens on ranks 15–25, then blocks of 10 before/aft
   assert.deepEqual([f.calls[4].p_offset, f.calls[4].p_limit], [25, 10]);
   assert.equal(ui.after.hidden, true, 'last rank reached: no « Voir après »');
   assert.deepEqual(places(ui.list.children), range(4, 30), 'contiguous, no gap, no duplicate');
-  const names = [...f.nodes('.lumen-step .ranking-name'), ...find(ui.list, '.lumen-rank-name')].map((n) => n.textContent);
+  const names = [...f.nodes('.lumen-step .ranking-name'), ...find(ui.list, '.lumen-rank-name')].map(
+    (n) => n.textContent,
+  );
   assert.equal(new Set(names).size, 30);
   await ui.fold.onclick();
   assert.equal(ui.list.hidden, true);
@@ -258,7 +282,8 @@ test('podium player and unranked player explore from rank 4; near the end the wi
     const ui = await open4(f);
     assert.equal(f.nodes('.lumen-my-position').length, 0, 'never repeat a podium line');
     assert.match(ui.toggle.textContent, /groupRanking\.rest/);
-    if (own === 99) assert.equal(f.nodes('.lumen-rank-note').length, 1, 'unranked is explained once');
+    if (own === 99)
+      assert.equal(f.nodes('.lumen-rank-note').length, 1, 'unranked is explained once');
     await ui.toggle.onclick();
     assert.deepEqual(places(ui.list.children), range(4, 13));
     assert.equal(ui.before.hidden, true);
@@ -266,7 +291,11 @@ test('podium player and unranked player explore from rank 4; near the end the wi
   const last = fixture({ own: 29 });
   const ui = await open4(last);
   await ui.toggle.onclick();
-  assert.deepEqual(places(ui.list.children), range(20, 30), 'window shifted up at the end, no fictional row');
+  assert.deepEqual(
+    places(ui.list.children),
+    range(20, 30),
+    'window shifted up at the end, no fictional row',
+  );
   assert.equal(ui.after.hidden, true);
   const fourth = fixture({ own: 4 });
   const ui4 = await open4(fourth);
@@ -312,4 +341,18 @@ test('failures offer a retry and a late page never lands in another adventure', 
   f.delayed.shift()();
   await pending;
   assert.equal(f.nodes('.lumen-rank-row').length, 0, 'the stale page was dropped');
+});
+
+test('#1081 D21: « Mes amis » reads the bounded friends board once, whole, without paging', async () => {
+  const f = fixture({ participants: 30, own: 5 });
+  await f.open({ scope: 'friends' });
+  assert.deepEqual(
+    f.calls.map((c) => c.name),
+    ['lumen_group_ranking_friends'],
+  );
+  assert.equal(f.calls[0].p_id, 'base-real-sky');
+  assert.equal(f.nodes('.group-ranking-more').length, 0, 'no paging on the friends board');
+  assert.deepEqual(places(f.nodes('.lumen-rank-row')), [4, 5, 6]);
+  await f.open();
+  assert.equal(f.calls.at(-1).name, 'lumen_group_ranking', 'Général returns to the full board');
 });

@@ -559,7 +559,10 @@ points. Capability holders re-read the grant at safe points (boot, Mon espace,
 return to the foreground) at most every 5 minutes; other accounts make no request.
 A denial, sign-out, account change or offline event renders V1 again. The V2 Mon
 ciel overview (`ui/v2-sky.js`) reads the same catalogue model, `celestialScope`
-progress and access decisions as V1 and writes nothing.
+progress and access decisions as V1 and writes nothing. The V2 adventure ranking
+« Mes amis » (`20261128170000_adventure_friends_ranking_1081.sql`) reads
+`ranking_adventure_totals` for the caller and accepted `social_friend_edges`
+only: one request per choice, at most 50 rows, executable by `authenticated`.
 
 ## Account language preference (#1021)
 
