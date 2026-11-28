@@ -60,7 +60,7 @@ test('verified account restoration applies its own auto choice without restartin
   activeBonusChallenge:()=>null,lumenProgress:{stars:{}},lumenUser:{id:'a'},cloudProfileReady:false,state:null,puz:null,
   syncPresentationOwner:null,pendingNavigationEntries:[],syncPresentation:{reset(){}},pendingVictoryView:null,
   accountOfferSignInPending:false,lumenNickname:'',cloudProfileDirty:false,cloudProfileFailure:null,canonicalOutboxNotice:null,
-  syncMobileAuthUI(){},updateAdminTools(){},accountRequired:()=>false,render(){},maybeShowContextualLesson(){},
+  syncMobileAuthUI(){},updateAdminTools(){},accountRequired:()=>false,render(){},maybeShowContextualLesson(){},uxLab:null,
   init(){throw Error('Preference restore must not restart the board')},saveLumenProgress(){throw Error('Preference restore must not save rewards')}
  };
  vm.createContext(withNetworkContext(ctx));for(const fn of ['configureLearningMode','applyQuestRestrictions','renderAuthUserCopy','updateAuthUI'])vm.runInContext(functionSource(source,fn),ctx);
