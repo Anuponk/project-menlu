@@ -557,7 +557,9 @@ The V2 shell (`ui/v2-shell.js`) is presentation only. It renders under a fresh
 progress, rewards, entitlements or attempts; its tabs click the existing V1 entry
 points. Capability holders re-read the grant at safe points (boot, Mon espace,
 return to the foreground) at most every 5 minutes; other accounts make no request.
-A denial, sign-out, account change or offline event renders V1 again.
+A denial, sign-out, account change or offline event renders V1 again. The V2 Mon
+ciel overview (`ui/v2-sky.js`) reads the same catalogue model, `celestialScope`
+progress and access decisions as V1 and writes nothing.
 
 ## Account language preference (#1021)
 
