@@ -195,7 +195,7 @@ try {
     'another tab closes the ranking',
   );
   results.push({ rankings: true });
-  // D11/D12: « Reprendre » shows the V2 game screen (header, labelled status, no bar).
+  // D12/D44: « Reprendre » shows the V2 game screen (header, quest line, labelled status, bar).
   await open({ width: 360, height: 640 });
   await evaluate(`document.querySelector('#v2Sky .v2-sky-resume').click()`);
   await sleep(300);
@@ -213,9 +213,9 @@ try {
      fits:document.documentElement.scrollHeight<=innerHeight+1}})()`);
   assert.deepEqual(play, {
     head: true,
-    v1Head: false,
+    v1Head: true,
     journey: false,
-    nav: false,
+    nav: true,
     labels: 2,
     pause: true,
     mastery: 'rewardLive',
@@ -228,12 +228,13 @@ try {
     true,
     'Pause in the V2 header pauses the attempt',
   );
-  await evaluate(`document.querySelector('#v2PlayHead .v2-play-back').click()`);
+  // D44: the bar stays on the board; Mon ciel is one tab away.
+  await evaluate(`document.querySelector('#v2Nav [data-v2-tab="sky"]').click()`);
   await sleep(200);
   assert.equal(
     await evaluate(`!document.getElementById('mapModal').hidden`),
     true,
-    'the back arrow returns to Mon ciel',
+    'the Mon ciel tab leaves the grid',
   );
   assert.equal(
     await evaluate(
@@ -243,6 +244,34 @@ try {
     'Mon espace stays reachable above Mon ciel',
   );
   results.push({ game: true });
+  // D45: swipes act like the arrows (constellation in the detail, adventure on the overview).
+  await open({ width: 390, height: 844 });
+  const swipe = (x0, x1) =>
+    evaluate(`(()=>{const el=document.getElementById('v2Sky'),r=el.getBoundingClientRect(),y=r.top+r.height/2;
+      el.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,clientX:${x0},clientY:y,pointerId:7}));
+      el.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,clientX:${x1},clientY:y+5,pointerId:7}))})()`);
+  await evaluate(`document.querySelector('#v2Sky .v2-card[aria-disabled="false"]').click()`);
+  await sleep(150);
+  const page = () =>
+    evaluate(`document.querySelector('#v2Sky .v2-detail-bottom .v2-sky-page')?.textContent`);
+  const before = await page();
+  await swipe(320, 80);
+  await sleep(150);
+  assert.notEqual(await page(), before, 'a left swipe shows the next constellation');
+  await swipe(80, 320);
+  await sleep(150);
+  assert.equal(await page(), before, 'a right swipe comes back');
+  await sleep(450); // past the click that ends a swipe
+  await evaluate(`document.querySelector('#v2Sky .v2-detail-back').click()`);
+  await sleep(150);
+  let shop = false;
+  for (let i = 0; i < 12 && !shop; i++) {
+    await swipe(320, 80);
+    await sleep(150);
+    shop = await evaluate(`!document.getElementById('adventureNotice').hidden`);
+  }
+  assert.equal(shop, true, 'swiping across adventures reaches the locked one and its shop');
+  results.push({ swipe: true });
   // #1083 (bêta): the V1 Défi banner of Mon ciel hides once the challenge is played.
   await open({ width: 390, height: 844 });
   const banner =

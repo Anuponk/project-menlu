@@ -2,11 +2,11 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { shellState } from '../src/ui/v2-shell.js';
 
-test('D11: the board is the game, so the bar and the bell stay hidden there', () => {
+test('D44: on the board the bar and the bell stay, with Jouer as the current tab', () => {
   const state = shellState({});
   assert.equal(state.tab, 'play');
-  assert.equal(state.navVisible, false);
-  assert.equal(state.bellVisible, false);
+  assert.equal(state.navVisible, true);
+  assert.equal(state.bellVisible, true);
 });
 
 test('each navigation screen maps to its tab and shows the bar and the bell', () => {

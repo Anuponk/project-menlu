@@ -5,9 +5,9 @@ the read guard for owner changes, offline and active attempts. The account
 menu supplies the existing authenticated context. `lumen_ux_v2_access()`
 requires the private flag and an unexpired account capability. Under a fresh
 grant and an explicit V2 choice, `ui/v2-shell.js` (#1081 PR 1) renders the V2
-chrome: bottom bar (Jouer, Mon ciel, Classements, Social) hidden on the board,
-bell on the social counter, Défi dot on Jouer, sounds and « Partager Lumen » in
-Mon espace. Tabs reach existing screens by their ids; the board, attempts and
+chrome: bottom bar (Jouer, Mon ciel, Classements, Social) and header kept on
+every screen, the board included (D44), bell on the social counter, Défi dot on
+Jouer, sounds and « Partager Lumen » in Mon espace. Tabs reach existing screens by their ids; the board, attempts and
 saves are untouched. `game-screen.js::applyUxVariant` arrives once in Mon ciel
 after the entry context. In V2, `ui/v2-sky.js` (#1081 PR 2) replaces the Mon ciel
 overview pages: adventure arrows (a locked one opens the shop), quests + badges
@@ -21,13 +21,15 @@ adventure ranking (`group-ranking.js`) with an Aventure / Défi bar and adventur
 arrows; Défi opens the production daily board. « Mes amis » calls
 `lumen_group_ranking_friends(p_id)` (caller + accepted friends, same totals and
 ties as #974, bounded to 50 rows) and renders it whole in `group-ranking.js`. The V2 game screen (`ui/v2-play.js`,
-#1081 PR 3) adds a header ‹ Mon ciel · constellation / quest · Pause, labels the
+#1081 PR 3) adds a quest line constellation / quest · Pause, labels the
 official clock and Guardians, adds « Règles » beside Contrôle guidé and moves the
 mastery line under the commands; every control clicks its V1 counterpart. On V2
 navigation screens the header icons (bell, Mon espace) stay fixed above them.
 `ui/v2-dismiss.js` (#1094) closes listed non full-screen V2 dialogs on a backdrop
 tap or Escape through their own close control; confirmations, unsaved input,
-results and celebrations are excluded. See [LUMEN V2 QA](../LUMEN_V2_QA.md).
+results and celebrations are excluded. `ui/v2-swipe.js` (D45) maps a horizontal
+swipe to the arrows: adventure (Mon ciel, Classements), constellation (detail),
+next quest (victory or review); never on the board. See [LUMEN V2 QA](../LUMEN_V2_QA.md).
 
 Google Play review #796: `game-screen.js` uses the standard catalogue
 decisions in Mon ciel and rechecks `play-review-navigation.js` before direct

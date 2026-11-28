@@ -1,3 +1,4 @@
+import { attachSwipe } from './v2-swipe.js';
 // LUMEN V2 · Classements (#1081 PR 4 · D21, D22). One entry from the Classements tab:
 // the production adventure ranking (#974 podium, « Ta position », full list) with a
 // mode bar Aventure / Défi du jour and the adventure arrows. « Défi du jour » opens the
@@ -71,6 +72,7 @@ export function createV2Rankings({
   const step = (delta) => {
     const next = rankingAdventure(getPacks(), packId, delta);
     if (next) open(next.id);
+    return !!next;
   };
   for (const [delta, mark, label] of [
     [-1, '‹', 'v2.previousAdventure'],
@@ -85,6 +87,8 @@ export function createV2Rankings({
   }
   bar.append(modes, scopes, arrows);
   (card.querySelector('#groupRankingName') ?? card.querySelector('.beta-head'))?.after(bar);
+  // D45: swipe from adventure to adventure, like the arrows (V2 only: the bar is shown).
+  attachSwipe(card, (delta) => getComputedStyle(bar).display !== 'none' && step(delta));
 
   function sync() {
     const packs = getPacks();
