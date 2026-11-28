@@ -75,6 +75,7 @@ import {mapConstellationRange,generatedMapSummary} from "../campaign/generated-m
 import {CONTENT_CONSTELLATIONS,CONTENT_PACKS,contentMapModel,hasPackAccess,packForLegacyQuest,contentAccessForLegacyQuest,preserveStartedAdventureAccess} from "../campaign/content.js";
 import {createSkyNavigation,skySelection} from "./sky-navigation.js";
 import {createV2Sky} from "./v2-sky.js";
+import {createV2Rankings} from "./v2-rankings.js";
 import {astronomicalDisplayShape} from "./astronomical-shapes.js";
 import {verifiedAstronomicalFigure} from "./astronomical-catalogue.js";
 import {astronomicalReferenceSvg,astronomicalPrimarySvg} from "./astronomical-reference-svg.js";
@@ -1865,12 +1866,24 @@ function cloudReconciliationMessage(failure){
 function renderAuthUserCopy(node=document.getElementById('authUser')){
  if(node)node.textContent=lumenUser?(lumenNickname||(cloudProfileReady&&!cloudProfileDirty&&!cloudProfileFailure&&!canonicalOutboxNotice?t('sync.synced'):t('sync.pending'))):t('account.localProgress');
 }
-let uxLab,v2Arrived=false,v2Sky=null;
+let uxLab,v2Arrived=false,v2Sky=null,v2Rankings=null;
 // #1081 PR 1: the V2 shell renders only under a fresh LUMEN Lab grant and an explicit
 // V2 choice. Applying or revoking it only toggles chrome; the board, the attempt and
 // saves are untouched. D6: the first V2 render of a page arrives in Mon ciel once the
 // entry context is resolved (no challenge, welcome, attempt or overlay pending).
-const v2Shell=createV2Shell({document,t});
+const v2Shell=createV2Shell({document,t,onRankings:()=>openV2Rankings()});
+// #1081 PR 4: Classements = production adventure ranking + Aventure/Défi and adventure arrows.
+function openV2Rankings(){
+ if(typeof groupRanking==='undefined'||!groupRanking)return false;
+ const model=()=>mapCatalogueOverride||contentMapModel(adventureAccessEntitlements(),{progress:lumenProgress,attempt:attemptEngine.snapshot(),entitlementsState:adventureEntitlementsState()});
+ v2Rankings??=createV2Rankings({document,t,
+  getPacks:()=>(model().skies||[]).flatMap(sky=>sky.packs||[]),
+  getPackId:()=>v2Rankings?.packId()??skySelection(model(),{},currentQuestPosition()).adventure?.id??null,
+  adventureName:pack=>adventureDisplayName(pack,t)||t('sky.adventure'),
+  openAdventure:(pack,name)=>groupRanking.open({adventureId:pack.id,adventureName:name}),
+  openDaily:()=>{groupRanking.close();document.getElementById('openDaily')?.click()}});
+ return !!v2Rankings?.open();
+}
 function applyUxVariant(variant){
  const on=variant==='v2',was=v2Shell.active();
  v2Shell.apply(on);

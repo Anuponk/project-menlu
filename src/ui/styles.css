@@ -2240,3 +2240,13 @@ html[data-ux="v2"] body:has(#mapModal:not([hidden])) #questStart{display:none!im
 @media(max-height:700px){.v2-quest-row{min-height:31px;padding-block:1px}.v2-quest-badge{width:20px;height:20px}.v2-detail-card{padding-block:5px}.v2-detail-card .v2-card-figure{height:36px}.v2-quest-rows{gap:3px}}
 .v2-detail-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-height:700px){.v2-quest-row{min-height:28px;padding-block:0}.v2-quest-badge{width:18px;height:18px;font-size:11px}.v2-quest-rows{gap:2px}.v2-detail-name{font-size:15px}}
+/* #1081 PR 4: V2 Classements mode bar on the production adventure ranking (D21, D22). */
+html[data-ux="v2"] .v2-ranking-bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px;align-items:center;margin:4px 0 8px}
+.v2-ranking-tabs{display:flex;grid-column:1;padding:3px;border:1px solid #30445c;border-radius:12px;background:#0c1828}
+.v2-ranking-tabs button{flex:1;min-height:36px;padding:2px 8px;border:0;border-radius:9px;background:transparent;color:#bfd8ee;font-weight:800}
+.v2-ranking-tabs button[aria-pressed="true"]{background:#1d3550;color:var(--lumen-gold)}
+.v2-ranking-tabs button:disabled{opacity:.5}
+.v2-ranking-tabs.is-scope{max-width:16rem}
+.v2-ranking-tabs.is-scope button{min-height:30px;font-size:13px}
+.v2-ranking-note{grid-column:1/-1;font-size:11px;color:#9fb7cc}
+.v2-ranking-arrows{display:flex;gap:4px;grid-column:2;grid-row:1}

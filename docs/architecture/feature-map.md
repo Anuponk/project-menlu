@@ -15,7 +15,11 @@ percentage, one state per constellation, Badges view, « Reprendre » and the D�
 card. A card opens the V2 detail (#1081 PR 2b): adventure and constellation
 arrows, « À compléter » filter kept across them, quest rows with official time and
 badges, a locked row revealing its V1 lock reason; a row clicks the hidden V1 quest
-card, so access guards and holds are unchanged. The learning tour keeps V1. See [LUMEN V2 QA](../LUMEN_V2_QA.md).
+card, so access guards and holds are unchanged. The learning tour keeps V1.
+The V2 Classements tab (`ui/v2-rankings.js`, #1081 PR 4) opens the production
+adventure ranking (`group-ranking.js`) with an Aventure / Défi bar and adventure
+arrows; Défi opens the production daily board. The adventure « Mes amis » read
+does not exist yet and is shown disabled. See [LUMEN V2 QA](../LUMEN_V2_QA.md).
 
 Google Play review #796: `game-screen.js` uses the standard catalogue
 decisions in Mon ciel and rechecks `play-review-navigation.js` before direct
