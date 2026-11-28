@@ -28,8 +28,8 @@ navigation screens the header icons (bell, Mon espace) stay fixed above them.
 `ui/v2-dismiss.js` (#1094) closes listed non full-screen V2 dialogs on a backdrop
 tap or Escape through their own close control; confirmations, unsaved input,
 results and celebrations are excluded. `ui/v2-swipe.js` (D45) maps a horizontal
-swipe to the arrows: adventure (Mon ciel, Classements), constellation (detail),
-next quest (victory or review); never on the board. See [LUMEN V2 QA](../LUMEN_V2_QA.md).
+swipe to the arrows: adventure (Mon ciel, Classements), constellation (detail);
+quest-to-quest swipe in the review already exists (unchanged); never on the board. See [LUMEN V2 QA](../LUMEN_V2_QA.md).
 
 Google Play review #796: `game-screen.js` uses the standard catalogue
 decisions in Mon ciel and rechecks `play-review-navigation.js` before direct
