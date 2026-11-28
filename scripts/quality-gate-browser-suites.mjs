@@ -234,6 +234,11 @@ export const browserSuites=[
     "script": "tap-jitter-browser-tests.mjs",
     "output": "ci-tap-jitter.json",
     "port": 9276
+  },
+  {
+    "script": "v2-sky-browser-tests.mjs",
+    "output": "ci-v2-sky.json",
+    "port": 9277
   }
 ];
 

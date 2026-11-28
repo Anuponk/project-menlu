@@ -73,7 +73,8 @@ import {generatedQuestProgress} from "../campaign/generated-progression.js";
 import {adminCatalogueTree,adminCanonicalCatalogueTree} from "../campaign/admin-catalogue.js";
 import {mapConstellationRange,generatedMapSummary} from "../campaign/generated-map.js";
 import {CONTENT_CONSTELLATIONS,CONTENT_PACKS,contentMapModel,hasPackAccess,packForLegacyQuest,contentAccessForLegacyQuest,preserveStartedAdventureAccess} from "../campaign/content.js";
-import {createSkyNavigation} from "./sky-navigation.js";
+import {createSkyNavigation,skySelection} from "./sky-navigation.js";
+import {createV2Sky} from "./v2-sky.js";
 import {astronomicalDisplayShape} from "./astronomical-shapes.js";
 import {verifiedAstronomicalFigure} from "./astronomical-catalogue.js";
 import {astronomicalReferenceSvg,astronomicalPrimarySvg} from "./astronomical-reference-svg.js";
@@ -1864,7 +1865,7 @@ function cloudReconciliationMessage(failure){
 function renderAuthUserCopy(node=document.getElementById('authUser')){
  if(node)node.textContent=lumenUser?(lumenNickname||(cloudProfileReady&&!cloudProfileDirty&&!cloudProfileFailure&&!canonicalOutboxNotice?t('sync.synced'):t('sync.pending'))):t('account.localProgress');
 }
-let uxLab,v2Arrived=false;
+let uxLab,v2Arrived=false,v2Sky=null;
 // #1081 PR 1: the V2 shell renders only under a fresh LUMEN Lab grant and an explicit
 // V2 choice. Applying or revoking it only toggles chrome; the board, the attempt and
 // saves are untouched. D6: the first V2 render of a page arrives in Mon ciel once the
@@ -1873,9 +1874,10 @@ const v2Shell=createV2Shell({document,t});
 function applyUxVariant(variant){
  const on=variant==='v2',was=v2Shell.active();
  v2Shell.apply(on);
+ if(on!==was&&!document.getElementById('mapModal')?.hidden)renderMap();
  if(!on||was||v2Arrived)return;
  v2Arrived=true;
- const overlay=['skyReveal','successOverlay','questStart','tutorialOverlay','endgameOverlay','socialHub','groupRankingModal'].some(id=>isV2Visible(document.getElementById(id)));
+ const overlay=['skyReveal','successOverlay','tutorialOverlay','endgameOverlay','socialHub','groupRankingModal'].some(id=>isV2Visible(document.getElementById(id)));
  if(!socialChallenge&&!firstWelcome?.active&&!liveAbandonableAttempt()&&!overlay&&document.getElementById('mapModal')?.hidden)openJourneyMap(true);
 }
 function updateAuthUI(){
@@ -6407,6 +6409,20 @@ const skyNavigation=createSkyNavigation({onRanking:options=>groupRanking?.open(o
  getMastered:entry=>canonicalScopeProgress(lumenProgress,{constellationId:entry.id}).mastered,
  getMastery:constellationMastery,takeMasteryPulse,getAdventureMastery:pack=>celestialScope(lumenProgress,canonicalQuestList().filter(q=>q.packId===pack.id)),
  getBadgeCounts:entry=>canonicalScopeProgress(lumenProgress,entry.constellations?{packId:entry.id}:{constellationId:entry.id}).badges,onConstellation:entry=>{if(entry.canonicalOnly){renderMap();return}if(mapConstellationRange(entry.legacyIndex)){mapConstellation=entry.legacyIndex;renderMap()}}});
+// #1081 PR 2: the V2 Mon ciel overview (same model, progress and access decisions as V1).
+const v2SkyModel=()=>mapCatalogueOverride||contentMapModel(adventureAccessEntitlements(),{progress:lumenProgress,attempt:attemptEngine.snapshot(),entitlementsState:adventureEntitlementsState()});
+v2Sky=createV2Sky({document,t,getModel:v2SkyModel,getProgress:()=>lumenProgress,
+ getSelectedPackId:()=>skySelection(v2SkyModel(),{},currentQuestPosition()).adventure?.id??null,
+ questsOf:entry=>canonicalQuestList().filter(q=>q.constellationId===entry.id),
+ packQuests:pack=>canonicalQuestList().filter(q=>q.packId===pack.id),
+ unlocked:(entry,pack)=>!!pack.accessible&&canonicalQuestList().some(q=>q.constellationId===entry.id&&(mapQuestAccess(q).status==='ready'||questIsCompleted(lumenProgress,q.id))),
+ displayName:entry=>skyNavigation.displayName(entry),
+ resumeOrdinal:()=>(canonicalActiveQuest??canonicalQuestForLegacy(levelIndex))?.ordinal??null,
+ dailyState:()=>{const chip=document.getElementById('dailyChip');if(!chip||socialChallenge)return null;return chip.hidden?'closed':chip.dataset.state==='done'?'done':'open'},
+ onConstellation:entry=>skyNavigation.open({detail:true,constellationId:entry.id}),
+ onLocked:(pack,origin)=>skyNavigation.showLocked(pack,origin,'v2_sky'),
+ onResume:()=>document.getElementById('closeMap')?.click(),
+ onDaily:()=>document.getElementById('openDaily')?.click()});
 const SKY_TOUR_STEPS=[
  {target:"skyNavigation",title:()=>t('map.tourAdventures'),copy:()=>t('map.tourAdventuresCopy')},
  {target:"sectorTabs",title:()=>t('map.tourConstellations'),copy:()=>t('map.tourConstellationsCopy')},
@@ -6744,7 +6760,7 @@ function renderMap(){
  // Previously this card retained the initial 0 until another daily event fired.
  renderDaily();
  renderPlayReviewStatus();
- skyNavigation.render();const puzzleGrid=document.getElementById("puzzleGrid");
+ skyNavigation.render();v2Sky?.show(v2Shell.active());const puzzleGrid=document.getElementById("puzzleGrid");
  puzzleGrid.innerHTML="";let range=mapConstellationRange(mapConstellation)||constellationGridRange(mapConstellation);for(const [offset,i] of range.quests.entries()){let solved=!!lumenProgress.solved[i],current=i===currentQuestPosition()&&questIsAccessible(i),b=document.createElement("button"),pos=offset+1,meta=performanceBadges(i);b.className="puzzle-card"+(solved?" done":"")+(current?" current":"")+(!solved&&!current?" locked":"")+(solved&&badgeCooldownRemaining(lumenProgress.performances?.[i])?" badge-on-cooldown":"");b.innerHTML=solved?meta:(current?'<span class="puzzle-new-icon">✦</span><span class="puzzle-new-label">'+t('map.new')+'</span><span class="puzzle-new-number">'+t('map.quest',{number:pos})+'</span>':'<span class="puzzle-lock-only" aria-hidden="true">🔒</span>');b.title=solved?t('map.replayQuest',{number:pos}):current?t('map.newQuest',{number:pos}):t('map.questStatus',{number:pos,status:t('map.locked')});b.onclick=()=>{if(solved&&questIsAccessible(i)){startReplay(i);return}if(!current)return;canonicalActiveQuest=null;levelIndex=i;replayMode=false;document.getElementById("mapModal").hidden=true;loadPuzzle();refreshJourney()};puzzleGrid.appendChild(b)}
  // Use the same canonical quest collection as the cockpit. Historic range.quests
  // omits inserted grids, which previously left Grande Ourse at only six cards.

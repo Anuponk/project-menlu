@@ -28,7 +28,8 @@
 - **D31–D33** : 10 quêtes max par constellation, pas de mesure V1/V2, développement en quatre PR derrière `ux_preview`.
 - **D34** : D2, D7, D9, D11 validés ; PR 1 (socle) peut démarrer.
 - **D35** : PR 1 (socle V2) sur `feat/1081-v2-shell`.
-- **Prochaine action** : PR 2 (Mon ciel et détail) après fusion de la PR 1 ; prototyper D17 (bulles de découverte au premier usage, fermables,
+- **D36** : PR 2 (Mon ciel V2) ; le détail de constellation V2 reste à faire.
+- **Prochaine action** : détail de constellation V2 (lignes de quête, filtre, accès verrouillés D9), puis PR 3 ; prototyper D17 (bulles de découverte au premier usage, fermables,
   persistées par compte) et retirer E49 du périmètre ; puis faire valider D1, D2, D7, D9,
   D11 et D12 par essai du prototype.
 

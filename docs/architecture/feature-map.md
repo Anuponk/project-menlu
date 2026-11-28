@@ -9,7 +9,11 @@ chrome: bottom bar (Jouer, Mon ciel, Classements, Social) hidden on the board,
 bell on the social counter, Défi dot on Jouer, sounds and « Partager Lumen » in
 Mon espace. Tabs reach existing screens by their ids; the board, attempts and
 saves are untouched. `game-screen.js::applyUxVariant` arrives once in Mon ciel
-after the entry context. See [LUMEN V2 QA](../LUMEN_V2_QA.md).
+after the entry context. In V2, `ui/v2-sky.js` (#1081 PR 2) replaces the Mon ciel
+overview pages: adventure arrows (a locked one opens the shop), quests + badges
+percentage, one state per constellation, Badges view, « Reprendre » and the Défi
+card; a card opens the V1 detail through `skyNavigation.open`. The learning tour
+keeps the V1 overview. See [LUMEN V2 QA](../LUMEN_V2_QA.md).
 
 Google Play review #796: `game-screen.js` uses the standard catalogue
 decisions in Mon ciel and rechecks `play-review-navigation.js` before direct

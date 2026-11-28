@@ -168,7 +168,10 @@ export function createV2Shell({ doc = document, t = (key) => key } = {}) {
           ? 'notifications'
           : 'menu',
       rankingOpen: visible('groupRankingModal'),
-      blockingOverlay: BLOCKING.some(visible),
+      // The bonus-quest prompt belongs to the board: Mon ciel covers it (CSS) until resumed.
+      blockingOverlay: BLOCKING.some(
+        (id) => visible(id) && !(id === 'questStart' && visible('mapModal')),
+      ),
       dailyChip: chip ? { hidden: chip.hidden, state: chip.dataset.state } : null,
       socialCount: Number.parseInt(
         $('socialBadge')?.hidden ? '0' : $('socialBadge')?.textContent,

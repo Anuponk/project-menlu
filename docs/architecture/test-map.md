@@ -6,7 +6,10 @@ attempt. `my-space-browser-tests.mjs` covers the real account menu and
 server revocation with a fixture, and (#1081 PR 1) the V2 shell under the
 grant, its revocation and Mon espace fitting 360×640. `v2-shell-tests.mjs`
 covers the tab, bar, bell and Défi dot projection; `ux-lab-tests.mjs` the
-throttled safe-point re-read and the rendered variant. `fixtures/ux-lab-1087.sql` covers the
+throttled safe-point re-read and the rendered variant. `v2-sky-tests.mjs` covers
+the D15 percentage, card states and catalogue order; `v2-sky-browser-tests.mjs`
+the real V2 Mon ciel (arrival, no scrolling at 360×640/390×844, Badges view,
+detail and back, locked adventure → shop, V1 without the grant). `fixtures/ux-lab-1087.sql` covers the
 roles, owner, expiry and global flag on a disposable database.
 
 Adventure ranking #974 (27/11): `group-ranking-tests.mjs` checks 20/50/30, an
