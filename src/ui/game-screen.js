@@ -6424,7 +6424,15 @@ function ensureV2Sky(){
  onConstellation:entry=>skyNavigation.open({detail:true,constellationId:entry.id}),
  onLocked:(pack,origin)=>skyNavigation.showLocked(pack,origin,'v2_sky'),
  onResume:()=>document.getElementById('closeMap')?.click(),
- onDaily:()=>document.getElementById('openDaily')?.click()});
+ onDaily:()=>document.getElementById('openDaily')?.click(),
+ // V2 detail (#1081): rows read the V1 access decision, lock reason and official record;
+ // playing or reviewing a quest clicks the V1 card, so its holds and guards still apply.
+ questInfo:quest=>{const access=mapQuestAccess(quest),solved=questIsCompleted(lumenProgress,quest.id);
+  const best=officialRecordTime(questPerformanceRecord(quest,lumenProgress),quest.gridRevision??0);
+  return {state:solved?'solved':access.status==='ready'||access.status==='auth-required'?'ready':'locked',
+   lockReason:solved?'':canonicalQuestLockReason(quest,access),time:solved&&Number.isFinite(best)?formatDuration(best):null}},
+ onQuest:quest=>document.querySelector('#puzzleGrid [data-quest-id="'+CSS.escape(quest.id)+'"]')?.click(),
+ factButton:entry=>skyNavigation.createFactButton(entry)});
  return v2Sky;
 }
 const SKY_TOUR_STEPS=[

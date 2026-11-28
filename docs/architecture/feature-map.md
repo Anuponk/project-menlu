@@ -12,8 +12,10 @@ saves are untouched. `game-screen.js::applyUxVariant` arrives once in Mon ciel
 after the entry context. In V2, `ui/v2-sky.js` (#1081 PR 2) replaces the Mon ciel
 overview pages: adventure arrows (a locked one opens the shop), quests + badges
 percentage, one state per constellation, Badges view, « Reprendre » and the Défi
-card; a card opens the V1 detail through `skyNavigation.open`. The learning tour
-keeps the V1 overview. See [LUMEN V2 QA](../LUMEN_V2_QA.md).
+card. A card opens the V2 detail (#1081 PR 2b): adventure and constellation
+arrows, « À compléter » filter kept across them, quest rows with official time and
+badges, a locked row revealing its V1 lock reason; a row clicks the hidden V1 quest
+card, so access guards and holds are unchanged. The learning tour keeps V1. See [LUMEN V2 QA](../LUMEN_V2_QA.md).
 
 Google Play review #796: `game-screen.js` uses the standard catalogue
 decisions in Mon ciel and rechecks `play-review-navigation.js` before direct

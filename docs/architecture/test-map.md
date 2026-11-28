@@ -9,7 +9,9 @@ covers the tab, bar, bell and Défi dot projection; `ux-lab-tests.mjs` the
 throttled safe-point re-read and the rendered variant. `v2-sky-tests.mjs` covers
 the D15 percentage, card states and catalogue order; `v2-sky-browser-tests.mjs`
 the real V2 Mon ciel (arrival, no scrolling at 360×640/390×844, Badges view,
-detail and back, locked adventure → shop, V1 without the grant). `fixtures/ux-lab-1087.sql` covers the
+V2 detail fitting 360×640 with ten quests, locked prerequisite, filter kept across
+arrows, a row acting through the V1 card, locked adventure → shop, V1 without the
+grant). `fixtures/ux-lab-1087.sql` covers the
 roles, owner, expiry and global flag on a disposable database.
 
 Adventure ranking #974 (27/11): `group-ranking-tests.mjs` checks 20/50/30, an

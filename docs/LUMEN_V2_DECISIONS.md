@@ -49,6 +49,8 @@ remboursé, sans impact UX).
 | D34 | 28/11 | Validation avant développement | Le propriétaire fige les décisions structurantes avant la PR 1 ; les décisions de présentation se valident pendant la bêta. | Validés tels quels : D2 navigation et mémoire par onglet, D7 cloche (demande/duel comptés jusqu'à la décision, résultat jusqu'à l'ouverture, Défi hors cloche), D9 accès verrouillés, D11 barre du bas masquée en partie. Restent à valider en bêta : D1, D12, D23, D24, D28, D29. | Décidé | — |
 | D35 | 28/11 | PR 1 · socle V2 | Développement lancé (D33). | `ui/v2-shell.js` : barre du bas à 4 onglets masquée sur la grille et sous les célébrations, cloche sur le compteur social, pastille Défi sur Jouer, arrivée unique dans Mon ciel ; Mon espace : Sons dans la ligne Langue, « Partager Lumen ». Les onglets ouvrent les écrans V1 existants (refonte des écrans : PR 2 à 4). Relecture de l'autorisation aux points sûrs, au plus toutes les 5 min, comptes porteurs seulement. | Fait, à recetter | `scripts/v2-shell-tests.mjs`, `my-space-browser-tests.mjs` |
 | D36 | 28/11 | PR 2 · Mon ciel V2 | Développement (D33). | `ui/v2-sky.js` remplace en V2 les pages de Mon ciel : bandeau d'aventure avec flèches (D14 ; aventure verrouillée → boutique, D18), % quêtes + badges (D15), une carte par constellation avec symbole + libellé + teinte (D3, D20), vue Badges (D1), « Reprendre la quête n » et carte Défi (D29). Une carte ouvre le détail V1 (sa refonte reste à faire). La visite guidée garde Mon ciel V1. L'invite de quête bonus attend sous Mon ciel. | Fait, à recetter | `v2-sky-tests.mjs`, `v2-sky-browser-tests.mjs` |
+| D37 | 28/11 | Bêta propriétaire | « Active la V2 pour mon compte » (compte confirmé par le propriétaire). | Migration #1087 appliquée en production, `ux_preview` activé, `ux_v2_preview` accordé à ce seul compte ; vérifié par simulation de session (accès vrai, `anon` sans droit d'exécution). | Fait | Supabase |
+| D38 | 28/11 | PR 2b · détail de constellation V2 | Suite du chantier (D33). | Bandeau d'aventure avec flèches (D14), carte de la constellation (%, quêtes, compteurs de badges), Fiche, filtre « À compléter » conservé entre flèches (D2, D10), lignes de quête (temps officiel, 4 badges), ligne verrouillée qui affiche sa raison (D9), flèches de constellation en bas. Une ligne clique la carte V1 (mêmes gardes). Tient en 360×640 avec 10 quêtes. | Fait, à recetter | `v2-sky-browser-tests.mjs` |
 | D13 | 28/11 09:04 | Passage de relais | Consigner les décisions et les dernières maquettes dans le ticket ; poursuivre le prototype avec Claude. | Ce journal + `LUMEN_V2_HANDOFF.md` ; récapitulatif posté sur #1081 (la mise à jour de Codex a été interrompue). | Décidé | #1081 |
 
 ## Contrôle de parité V1 · écrans refaits (28/11)
@@ -90,5 +92,5 @@ Tranchés le 28/11 : D10/D14 (flèches en haut), D4–D5/D15 (quêtes + badges �
 
 Bêta privée par compte : interrupteur serveur `ux_preview` (désactivé) + capacité
 `ux_v2_preview`, invités exclus, bascule bloquée pendant une tentative. La migration
-`20261128150200_lumen_ux_v2_lab_1087.sql` existe sur la branche mais **n'est pas appliquée
-en production** (vérifié le 28/11). Aucune activation sans accord du propriétaire.
+`20261128150200_lumen_ux_v2_lab_1087.sql` est appliquée en production depuis le 28/11 (D37),
+accès limité au compte du propriétaire.
