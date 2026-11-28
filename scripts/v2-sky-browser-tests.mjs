@@ -243,6 +243,20 @@ try {
     'Mon espace stays reachable above Mon ciel',
   );
   results.push({ game: true });
+  // #1083 (bêta): the V1 Défi banner of Mon ciel hides once the challenge is played.
+  await open({ width: 390, height: 844 });
+  const banner =
+    await evaluate(`(()=>{const chip=document.getElementById('dailyChip'),entry=document.getElementById('openDaily');
+    chip.hidden=false;entry.hidden=false;const shown=()=>getComputedStyle(entry).display!=='none';
+    chip.dataset.state='open';const open=shown();chip.dataset.state='done';const done=shown();return {open,done}})()`);
+  assert.deepEqual(banner, { open: true, done: false });
+  // #1094: tapping the backdrop of a listed dialog closes it; inside never does.
+  const dismiss =
+    await evaluate(`(()=>{const m=document.getElementById('friendsModal');m.hidden=false;
+    const card=m.firstElementChild;const tap=el=>{el.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));el.dispatchEvent(new MouseEvent('click',{bubbles:true}))};
+    tap(card);const inside=m.hidden;tap(m);return {inside,outside:m.hidden}})()`);
+  assert.deepEqual(dismiss, { inside: false, outside: true });
+  results.push({ bannerAfterPlay: true, outsideTap: true });
   // Without the grant the same stored choice stays inert.
   await open({ width: 390, height: 844, grant: false });
   const v1 = await state();

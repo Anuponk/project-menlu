@@ -2278,3 +2278,6 @@ html[data-ux="v2"] .game-core .status>[data-v2-label]:last-child::before{text-al
 html[data-ux="v2"] .game-core .status>[data-v2-label]:nth-child(2)::before{text-align:center}
 html[data-ux="v2"] .play-options{grid-template-columns:minmax(0,1fr) auto;gap:6px;margin-bottom:6px}
 html[data-ux="v2"] .play-options .auto-cross span{font-size:13px}
+/* #1083 bêta 28/11: in V2 Mon ciel the V1 Défi banner disappears once today's challenge is played
+   (the compact « Défi joué » card stays); it returns with the next unplayed challenge. */
+html[data-ux="v2"] body:has(#dailyChip[data-state="done"]) #mapModal :is(#openDaily,#openDailyWeek){display:none!important}

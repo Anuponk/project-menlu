@@ -24,7 +24,10 @@ ties as #974, bounded to 50 rows) and renders it whole in `group-ranking.js`. Th
 #1081 PR 3) adds a header ‹ Mon ciel · constellation / quest · Pause, labels the
 official clock and Guardians, adds « Règles » beside Contrôle guidé and moves the
 mastery line under the commands; every control clicks its V1 counterpart. On V2
-navigation screens the header icons (bell, Mon espace) stay fixed above them. See [LUMEN V2 QA](../LUMEN_V2_QA.md).
+navigation screens the header icons (bell, Mon espace) stay fixed above them.
+`ui/v2-dismiss.js` (#1094) closes listed non full-screen V2 dialogs on a backdrop
+tap or Escape through their own close control; confirmations, unsaved input,
+results and celebrations are excluded. See [LUMEN V2 QA](../LUMEN_V2_QA.md).
 
 Google Play review #796: `game-screen.js` uses the standard catalogue
 decisions in Mon ciel and rechecks `play-review-navigation.js` before direct

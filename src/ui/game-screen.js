@@ -77,6 +77,7 @@ import {createSkyNavigation,skySelection} from "./sky-navigation.js";
 import {createV2Sky} from "./v2-sky.js";
 import {createV2Rankings} from "./v2-rankings.js";
 import {createV2Play} from "./v2-play.js";
+import {installV2Dismiss} from "./v2-dismiss.js";
 import {astronomicalDisplayShape} from "./astronomical-shapes.js";
 import {verifiedAstronomicalFigure} from "./astronomical-catalogue.js";
 import {astronomicalReferenceSvg,astronomicalPrimarySvg} from "./astronomical-reference-svg.js";
@@ -1874,6 +1875,7 @@ let uxLab,v2Arrived=false,v2Sky=null,v2Rankings=null;
 // entry context is resolved (no challenge, welcome, attempt or overlay pending).
 const v2Shell=createV2Shell({document,t,onRankings:()=>openV2Rankings()});
 const v2Play=createV2Play({document,t});
+installV2Dismiss({document,active:()=>v2Shell.active()});
 // #1081 PR 4: Classements = production adventure ranking + Aventure/Défi and adventure arrows.
 function openV2Rankings(){
  if(typeof groupRanking==='undefined'||!groupRanking)return false;
