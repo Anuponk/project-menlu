@@ -15,6 +15,7 @@ export function createV2Play({ document, t }) {
   let rules;
   let observer;
   let rewardHome = null;
+  let hintHome = null;
   const mirrored = () => [
     journey.querySelector('strong'),
     journey.querySelector('.journey-quest-progress'),
@@ -41,10 +42,19 @@ export function createV2Play({ document, t }) {
     rules = el('button', 'v2-play-rules', t('v2.playRules'));
     rules.type = 'button';
     rules.addEventListener('click', () => $('tutorialHelp')?.click());
+    // Restore the toolbar before the existing close handler returns focus to Indice.
+    $('hintClose')?.addEventListener(
+      'click',
+      () => {
+        if (hintHome) hintHome.controls.inert = false;
+      },
+      { capture: true },
+    );
   }
 
   function sync() {
     if (!active || !head) return;
+    if (hintHome) hintHome.controls.inert = !$('hintCard').hidden;
     // Mirrored V1 journey nodes: constellation title and quest label.
     const [constellation, quest] = mirrored().map((node) => node?.textContent ?? '');
     head.querySelector('.v2-play-constellation').textContent = constellation;
@@ -76,8 +86,14 @@ export function createV2Play({ document, t }) {
         rewardHome = { parent: reward.parentElement, next: reward.nextSibling };
         actions.after(reward);
       }
+      const hint = $('hintCard');
+      if (hint && actions && !hintHome) {
+        hintHome = { parent: hint.parentElement, next: hint.nextSibling, controls: actions };
+        (reward || actions).after(hint);
+        $('hintTitle')?.classList.add('visually-hidden');
+      }
       observer ??= typeof MutationObserver === 'function' ? new MutationObserver(sync) : null;
-      for (const node of [...mirrored(), $('attemptPause')])
+      for (const node of [...mirrored(), $('attemptPause'), hint])
         if (node && observer)
           observer.observe(node, {
             attributes: true,
@@ -91,6 +107,16 @@ export function createV2Play({ document, t }) {
       observer?.disconnect();
       if (head) head.hidden = true;
       rules?.remove();
+      const hint = $('hintCard');
+      if (hint && hintHome?.parent?.isConnected) {
+        hintHome.controls.inert = false;
+        hintHome.parent.insertBefore(
+          hint,
+          hintHome.next?.parentNode === hintHome.parent ? hintHome.next : null,
+        );
+        $('hintTitle')?.classList.remove('visually-hidden');
+      }
+      hintHome = null;
       const reward = $('rewardLive');
       if (reward && rewardHome?.parent?.isConnected) {
         rewardHome.parent.insertBefore(

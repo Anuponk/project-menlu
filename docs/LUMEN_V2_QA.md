@@ -65,6 +65,12 @@ des actifs. Une restauration Web ne révoque ni des reçus ni des droits serveur
 
 ## Contrôles locaux
 
+Pour #1098, la référence de l’indice ouvert est le storyboard E11 du prototype,
+après activation du bouton Indice. Le retour doré se lit sous les commandes. En
+recette, ouvrir un indice sur une quête éligible à 360 × 640, vérifier le
+surlignage, les 15 secondes au chrono et le retour du focus au bouton à la
+fermeture. Observer aussi Vérifier et le Contrôle guidé ainsi que le témoin V1.
+
 - `node scripts/ux-lab-tests.mjs` teste le défaut V1, la réponse serveur
   inattendue, le changement de compte, la course pendant une tentative et la
   conservation de la préférence.

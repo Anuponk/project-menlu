@@ -85,6 +85,65 @@ try {
   await send('Runtime.enable');
   await send('Network.enable');
   await send('Network.setBlockedURLs', { urls: ['*supabase*'] });
+  // #1098: exercise an eligible quest and its real hint handler in the V2 layout.
+  await open({ width: 360, height: 640 });
+  await evaluate(`document.querySelector('#v2Sky .v2-sky-resume').click()`);
+  await sleep(250);
+  await evaluate(`(()=>{
+    const go=()=>{if(!document.getElementById('questStart').hidden)document.getElementById('questGo').click()};
+    go();
+    lumenDiagnostics.setupQuest(13);
+    go();
+    document.querySelector('#board .cell').click();
+  })()`);
+  await evaluate(`document.getElementById('hint').click()`);
+  await sleep(300);
+  const clue = await evaluate(`(()=>{
+    const hint=document.getElementById('hintCard'),commands=document.querySelector('.actions'),nav=document.getElementById('v2Nav');
+    const copy=document.getElementById('hintCopy');
+    return {copy:hint.hidden?'':copy.textContent.trim(),color:getComputedStyle(copy).color,
+     after:hint.getBoundingClientRect().top>=commands.getBoundingClientRect().bottom-1,
+     commands:getComputedStyle(commands).visibility,blocked:commands.inert,
+     fits:hint.getBoundingClientRect().bottom<=nav.getBoundingClientRect().top+1&&document.documentElement.scrollHeight<=innerHeight+1,
+     time:document.getElementById('time').textContent.trim()};
+  })()`);
+  assert.match(clue.copy, /^.+ · \+15 s$/, 'the live hint includes its penalty');
+  assert.equal(clue.color, 'rgb(255, 223, 153)', 'the feedback retains the gold from E11');
+  assert.equal(clue.after, true, 'the hint appears beneath the command row');
+  assert.equal(clue.commands, 'visible', 'commands stay visible above the hint');
+  assert.equal(clue.blocked, true, 'showing the controls does not enable new actions');
+  assert.equal(clue.fits, true, 'the hint fits above the bottom bar at 360 × 640');
+  assert.match(clue.time, /0:1[56]/, 'the existing hint penalty is reflected in the clock');
+  await evaluate(`document.getElementById('hintClose').click()`);
+  assert.equal(
+    await evaluate(`document.getElementById('hintCard').hidden&&document.activeElement.id==='hint'`),
+    true,
+    'dismissing the hint returns focus to Indice',
+  );
+  results.push({ hintBelowCommands: true });
+  // #1082: primary tab changes create history entries within the same document.
+  await open({ width: 390, height: 844 });
+  const selectTab = (tab) =>
+    evaluate(`document.querySelector('#v2Nav [data-v2-tab="${tab}"]').click()`);
+  const selectedTab = () =>
+    evaluate(`document.querySelector('#v2Nav [aria-current]')?.dataset.v2Tab`);
+  const origin = await evaluate('performance.timeOrigin');
+  await selectTab('rankings');
+  await sleep(150);
+  await selectTab('sky');
+  await sleep(250);
+  assert.equal(await selectedTab(), 'sky');
+  await evaluate('history.back()');
+  await sleep(200);
+  assert.equal(await selectedTab(), 'rankings', 'Retour opens the previous tab');
+  await evaluate('history.back()');
+  await sleep(200);
+  assert.equal(await selectedTab(), 'sky', 'Retour reaches the original Mon ciel');
+  await evaluate('history.forward()');
+  await sleep(200);
+  assert.equal(await selectedTab(), 'rankings', 'Forward restores the next tab');
+  assert.equal(await evaluate('performance.timeOrigin'), origin, 'navigation stays in the app');
+  results.push({ browserBack: true });
   for (const [width, height] of [
     [360, 640],
     [390, 844],
@@ -262,6 +321,15 @@ try {
     true,
     'Mon espace stays reachable above Mon ciel',
   );
+  const boardBeforeBack = await evaluate('JSON.stringify(lumenDiagnostics.snapshot().state)');
+  await evaluate('history.back()');
+  await sleep(250);
+  assert.equal(await selectedTab(), 'play', 'Retour reopens the paused board');
+  assert.equal(
+    await evaluate('JSON.stringify(lumenDiagnostics.snapshot().state)'),
+    boardBeforeBack,
+    'Retour preserves the marked cells',
+  );
   results.push({ game: true });
   // D45: swipes act like the arrows (constellation in the detail, adventure on the overview).
   await open({ width: 390, height: 844 });
@@ -322,6 +390,11 @@ try {
     await evaluate(`!document.getElementById('openDaily').hidden&&getComputedStyle(document.getElementById('openDaily')).display!=='none'`),
     true,
     'V1 shows its established daily entry',
+  );
+  assert.equal(
+    await evaluate(`!!(document.getElementById('hintCard').compareDocumentPosition(document.querySelector('.actions'))&Node.DOCUMENT_POSITION_FOLLOWING)`),
+    true,
+    'V1 retains the original hint placement',
   );
   results.push({ withoutGrant: 'v1' });
   assert.deepEqual(errors, []);
