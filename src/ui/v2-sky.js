@@ -299,7 +299,8 @@ export function createV2Sky({
       previous?.remove();
       return;
     }
-    const card = el('button', 'v2-daily-card is-' + daily);
+    const card = el('button', 'v2-daily-card');
+    card.classList.add('is-' + daily);
     card.type = 'button';
     card.dataset.v2Daily = daily;
     const title = el('strong', '', t(daily === 'done' ? 'v2.dailyDone' : 'daily.chip'));
