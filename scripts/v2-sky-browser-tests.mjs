@@ -186,6 +186,54 @@ try {
     'another tab closes the ranking',
   );
   results.push({ rankings: true });
+  // D11/D12: « Reprendre » shows the V2 game screen (header, labelled status, no bar).
+  await open({ width: 360, height: 640 });
+  await evaluate(`document.querySelector('#v2Sky .v2-sky-resume').click()`);
+  await sleep(300);
+  await evaluate(
+    `(()=>{const go=document.getElementById('questGo');if(go&&!document.getElementById('questStart').hidden)go.click()})()`,
+  );
+  await evaluate(`document.querySelector('#board .cell')?.click()`);
+  await sleep(300);
+  const play =
+    await evaluate(`(()=>{const v=el=>!!el&&getComputedStyle(el).display!=='none';const head=document.getElementById('v2PlayHead');
+    return {head:v(head),v1Head:v(document.querySelector('.game-core>.head')),journey:v(document.querySelector('.game-core>.journey')),
+     nav:!document.getElementById('v2Nav').hidden,labels:document.querySelectorAll('.game-core .status [data-v2-label]').length,
+     pause:v(head?.querySelector('.v2-play-pause'))&&!head.querySelector('.v2-play-pause').hidden,
+     mastery:document.querySelector('.actions')?.nextElementSibling?.id,
+     fits:document.documentElement.scrollHeight<=innerHeight+1}})()`);
+  assert.deepEqual(play, {
+    head: true,
+    v1Head: false,
+    journey: false,
+    nav: false,
+    labels: 2,
+    pause: true,
+    mastery: 'rewardLive',
+    fits: true,
+  });
+  await evaluate(`document.querySelector('#v2PlayHead .v2-play-pause').click()`);
+  await sleep(150);
+  assert.equal(
+    await evaluate(`!document.getElementById('attemptMask').hidden`),
+    true,
+    'Pause in the V2 header pauses the attempt',
+  );
+  await evaluate(`document.querySelector('#v2PlayHead .v2-play-back').click()`);
+  await sleep(200);
+  assert.equal(
+    await evaluate(`!document.getElementById('mapModal').hidden`),
+    true,
+    'the back arrow returns to Mon ciel',
+  );
+  assert.equal(
+    await evaluate(
+      `getComputedStyle(document.getElementById('mobileAccount')).display!=='none'&&document.getElementById('mobileAccount').getBoundingClientRect().top<60`,
+    ),
+    true,
+    'Mon espace stays reachable above Mon ciel',
+  );
+  results.push({ game: true });
   // Without the grant the same stored choice stays inert.
   await open({ width: 390, height: 844, grant: false });
   const v1 = await state();

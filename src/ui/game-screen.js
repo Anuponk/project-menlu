@@ -76,6 +76,7 @@ import {CONTENT_CONSTELLATIONS,CONTENT_PACKS,contentMapModel,hasPackAccess,packF
 import {createSkyNavigation,skySelection} from "./sky-navigation.js";
 import {createV2Sky} from "./v2-sky.js";
 import {createV2Rankings} from "./v2-rankings.js";
+import {createV2Play} from "./v2-play.js";
 import {astronomicalDisplayShape} from "./astronomical-shapes.js";
 import {verifiedAstronomicalFigure} from "./astronomical-catalogue.js";
 import {astronomicalReferenceSvg,astronomicalPrimarySvg} from "./astronomical-reference-svg.js";
@@ -1872,6 +1873,7 @@ let uxLab,v2Arrived=false,v2Sky=null,v2Rankings=null;
 // saves are untouched. D6: the first V2 render of a page arrives in Mon ciel once the
 // entry context is resolved (no challenge, welcome, attempt or overlay pending).
 const v2Shell=createV2Shell({document,t,onRankings:()=>openV2Rankings()});
+const v2Play=createV2Play({document,t});
 // #1081 PR 4: Classements = production adventure ranking + Aventure/Défi and adventure arrows.
 function openV2Rankings(){
  if(typeof groupRanking==='undefined'||!groupRanking)return false;
@@ -1886,7 +1888,7 @@ function openV2Rankings(){
 }
 function applyUxVariant(variant){
  const on=variant==='v2',was=v2Shell.active();
- v2Shell.apply(on);
+ v2Shell.apply(on);v2Play?.apply(on);
  if(on!==was&&!document.getElementById('mapModal')?.hidden)renderMap();
  if(!on||was||v2Arrived)return;
  v2Arrived=true;

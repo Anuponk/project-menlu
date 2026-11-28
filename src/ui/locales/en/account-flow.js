@@ -1,4 +1,8 @@
 export default Object.freeze({
+  'v2.playBack': "Back to My sky",
+  'v2.playRules': "Rules",
+  'v2.playClock': "Official time",
+  'v2.playGuardians': "Guardians",
   'v2.rankingDaily': "Challenge",
   'v2.rankingMode': "Ranking type",
   'v2.rankingScope': "Ranked players",
