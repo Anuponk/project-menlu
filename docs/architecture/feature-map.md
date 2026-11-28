@@ -19,7 +19,11 @@ card, so access guards and holds are unchanged. The learning tour keeps V1.
 The V2 Classements tab (`ui/v2-rankings.js`, #1081 PR 4) opens the production
 adventure ranking (`group-ranking.js`) with an Aventure / Défi bar and adventure
 arrows; Défi opens the production daily board. The adventure « Mes amis » read
-does not exist yet and is shown disabled. See [LUMEN V2 QA](../LUMEN_V2_QA.md).
+does not exist yet and is shown disabled. The V2 game screen (`ui/v2-play.js`,
+#1081 PR 3) adds a header ‹ Mon ciel · constellation / quest · Pause, labels the
+official clock and Guardians, adds « Règles » beside Contrôle guidé and moves the
+mastery line under the commands; every control clicks its V1 counterpart. On V2
+navigation screens the header icons (bell, Mon espace) stay fixed above them. See [LUMEN V2 QA](../LUMEN_V2_QA.md).
 
 Google Play review #796: `game-screen.js` uses the standard catalogue
 decisions in Mon ciel and rechecks `play-review-navigation.js` before direct

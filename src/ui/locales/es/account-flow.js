@@ -1,5 +1,9 @@
 // #945 Español · cuenta, contraseña, sincronización y compras.
 export default Object.freeze({
+  'v2.playBack': "Volver a Mi cielo",
+  'v2.playRules': "Reglas",
+  'v2.playClock': "Crono oficial",
+  'v2.playGuardians': "Guardianes",
   'v2.rankingDaily': "Reto",
   'v2.rankingMode': "Tipo de clasificación",
   'v2.rankingScope': "Jugadores clasificados",

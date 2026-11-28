@@ -2250,3 +2250,32 @@ html[data-ux="v2"] .v2-ranking-bar{display:grid;grid-template-columns:minmax(0,1
 .v2-ranking-tabs.is-scope button{min-height:30px;font-size:13px}
 .v2-ranking-note{grid-column:1/-1;font-size:11px;color:#9fb7cc}
 .v2-ranking-arrows{display:flex;gap:4px;grid-column:2;grid-row:1}
+/* #1081 PR 3: V2 game screen (D11, D12) — header ‹ Mon ciel · quest · Pause, labelled status, rules. */
+.v2-play-head{display:none}
+html[data-ux="v2"] .v2-play-head:not([hidden]){display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:8px;margin:0 0 6px;padding-bottom:6px;border-bottom:1px solid #1d3047}
+html[data-ux="v2"] .game-core>.head,html[data-ux="v2"] .game-core>.journey{display:none!important}
+.v2-play-back{width:40px;height:40px;padding:0;border:1px solid #2b4058;border-radius:12px;background:#0f1b2c;color:#eafaff;font-size:22px;line-height:1}
+.v2-play-title{display:grid;justify-items:center;min-width:0;text-align:center}
+.v2-play-constellation{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:#9fd7f5}
+.v2-play-quest{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:18px;font-weight:950;color:#f4f8ff}
+.v2-play-pause{min-height:40px;padding:4px 12px;border:1px solid #36526b;border-radius:12px;background:#14253b;color:#eafaff;font-weight:900}
+.v2-play-pause[hidden]{visibility:hidden;display:block}
+html[data-ux="v2"] #attemptPause{display:none!important}
+html[data-ux="v2"] .game-core .status{align-items:end;margin:0 3px 6px;padding-bottom:6px;border-bottom:1px solid #1d3047}
+html[data-ux="v2"] .game-core .status>[data-v2-label]{display:grid;justify-items:center;font-size:18px;color:#ffd36b}
+html[data-ux="v2"] .game-core .status>[data-v2-label]:last-child{justify-items:end;color:#9fe8ff}
+html[data-ux="v2"] .game-core .status>[data-v2-label]::before{content:attr(data-v2-label);font-size:11px;font-weight:700;color:#9fb7cc}
+.v2-play-rules{min-height:32px;padding:2px 10px;border:0;background:transparent;color:#bfd8ee;font-weight:900;justify-self:end}
+html[data-ux="v2"] .play-options{align-items:center}
+/* V2 navigation screens: Mon espace and the bell stay reachable above Mon ciel, Social and Classements. */
+html[data-ux="v2"][data-v2-nav="on"] .game-core>.head{display:flex!important;position:fixed;top:max(8px,env(safe-area-inset-top));right:10px;z-index:1460;margin:0}
+html[data-ux="v2"][data-v2-nav="on"] .game-core>.head>div:first-child{display:none}
+html[data-ux="v2"] #mapShareLumen,html[data-ux="v2"] #closeMap{display:none!important}
+html[data-ux="v2"] .mobile-auth-popover{position:fixed;z-index:1470}
+html[data-ux="v2"] .game-core .status>[data-v2-label]{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:0 4px}
+html[data-ux="v2"] .game-core .status>[data-v2-label]:last-child{justify-content:flex-end}
+html[data-ux="v2"] .game-core .status>[data-v2-label]::before{flex-basis:100%;text-align:inherit}
+html[data-ux="v2"] .game-core .status>[data-v2-label]:last-child::before{text-align:right}
+html[data-ux="v2"] .game-core .status>[data-v2-label]:nth-child(2)::before{text-align:center}
+html[data-ux="v2"] .play-options{grid-template-columns:minmax(0,1fr) auto;gap:6px;margin-bottom:6px}
+html[data-ux="v2"] .play-options .auto-cross span{font-size:13px}

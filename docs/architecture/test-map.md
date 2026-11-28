@@ -12,7 +12,9 @@ the real V2 Mon ciel (arrival, no scrolling at 360×640/390×844, Badges view,
 V2 detail fitting 360×640 with ten quests, locked prerequisite, filter kept across
 arrows, a row acting through the V1 card, locked adventure → shop, the Classements tab
 with its bar, V1 without the grant). `v2-rankings-tests.mjs` covers the ranking
-arrows over accessible adventures. `fixtures/ux-lab-1087.sql` covers the
+arrows over accessible adventures. The same browser suite checks the V2 game
+screen (header, labelled status, Pause, back to Mon ciel, no bar, fits 360×640)
+and Mon espace reachable above Mon ciel. `fixtures/ux-lab-1087.sql` covers the
 roles, owner, expiry and global flag on a disposable database.
 
 Adventure ranking #974 (27/11): `group-ranking-tests.mjs` checks 20/50/30, an
