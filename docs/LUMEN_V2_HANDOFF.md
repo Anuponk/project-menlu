@@ -30,7 +30,8 @@
 - **D35** : PR 1 (socle V2) sur `feat/1081-v2-shell`.
 - **D36** : PR 2 (Mon ciel V2) ; le détail de constellation V2 reste à faire.
 - **D37–D38** : bêta propriétaire active en production ; détail de constellation V2.
-- **Prochaine action** : PR 3 (jeu et victoire : étoile, victoire complète, partages) ; prototyper D17 (bulles de découverte au premier usage, fermables,
+- **D39** : Classements V2 (PR 4). PR 3 (jeu, victoire) attend les retours de la bêta : la production couvre déjà D11, D12, D24, D28.
+- **Prochaine action** : lecture serveur du classement d'aventure « Mes amis » (PR SQL séparée, Free-first) ; puis retours de bêta ; prototyper D17 (bulles de découverte au premier usage, fermables,
   persistées par compte) et retirer E49 du périmètre ; puis faire valider D1, D2, D7, D9,
   D11 et D12 par essai du prototype.
 

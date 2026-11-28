@@ -167,6 +167,25 @@ try {
     'a quest row leaves Mon ciel for the quest',
   );
   results.push({ questRowActs: true });
+  // D21/D22: the Classements tab opens the production adventure ranking with the V2 bar.
+  await open({ width: 360, height: 640 });
+  await evaluate(`document.querySelector('#v2Nav [data-v2-tab="rankings"]').click()`);
+  await sleep(300);
+  const ranking =
+    await evaluate(`(()=>{const m=document.getElementById('groupRankingModal'),bar=m.querySelector('.v2-ranking-bar');
+    return {open:!m.hidden,bar:!!bar&&getComputedStyle(bar).display!=='none',tab:document.querySelector('#v2Nav [aria-current]')?.dataset.v2Tab,
+     friends:bar?.querySelectorAll('.is-scope button')[1]?.disabled,nav:!document.getElementById('v2Nav').hidden}})()`);
+  assert.deepEqual(ranking, { open: true, bar: true, tab: 'rankings', friends: true, nav: true });
+  await evaluate(`document.querySelector('#v2Nav [data-v2-tab="sky"]').click()`);
+  await sleep(200);
+  assert.equal(
+    await evaluate(
+      `document.getElementById('groupRankingModal').hidden&&!document.getElementById('mapModal').hidden`,
+    ),
+    true,
+    'another tab closes the ranking',
+  );
+  results.push({ rankings: true });
   // Without the grant the same stored choice stays inert.
   await open({ width: 390, height: 844, grant: false });
   const v1 = await state();

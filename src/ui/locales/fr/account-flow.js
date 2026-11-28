@@ -1,4 +1,9 @@
 export default Object.freeze({
+  'v2.rankingDaily': "Défi",
+  'v2.rankingMode': "Type de classement",
+  'v2.rankingScope': "Joueurs classés",
+  'v2.rankingAdventure': "Aventure",
+  'v2.rankingFriendsSoon': "Le classement d’aventure entre amis arrive bientôt ; il existe déjà pour le Défi du jour.",
   'v2.detailQuests': "{completed}/{total} quêtes",
   'v2.filterMissing': "À compléter",
   'v2.filterEmpty': "Tous les badges de cette constellation sont obtenus.",

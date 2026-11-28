@@ -59,7 +59,7 @@ const BLOCKING = [
 export const isV2Visible = (el) =>
   !!el && !el.hidden && (el.id !== 'successOverlay' || el.classList.contains('show'));
 
-export function createV2Shell({ doc = document, t = (key) => key } = {}) {
+export function createV2Shell({ doc = document, t = (key) => key, onRankings = null } = {}) {
   const $ = (id) => doc.getElementById(id);
   const root = doc.documentElement;
   let active = false;
@@ -94,6 +94,11 @@ export function createV2Shell({ doc = document, t = (key) => key } = {}) {
       else click('socialHubBack');
     },
     rankings: () => {
+      // PR 4: the V2 Classements screen when provided, otherwise the social hub view.
+      if (onRankings) {
+        closeSurfaces();
+        if (onRankings()) return;
+      }
       go.social();
       click('socialRankings');
     },
@@ -170,7 +175,9 @@ export function createV2Shell({ doc = document, t = (key) => key } = {}) {
       rankingOpen: visible('groupRankingModal'),
       // The bonus-quest prompt belongs to the board: Mon ciel covers it (CSS) until resumed.
       blockingOverlay: BLOCKING.some(
-        (id) => visible(id) && !(id === 'questStart' && visible('mapModal')),
+        (id) =>
+          visible(id) &&
+          !(id === 'questStart' && ['mapModal', 'socialHub', 'groupRankingModal'].some(visible)),
       ),
       dailyChip: chip ? { hidden: chip.hidden, state: chip.dataset.state } : null,
       socialCount: Number.parseInt(
