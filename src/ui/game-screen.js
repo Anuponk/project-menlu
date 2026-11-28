@@ -1873,7 +1873,8 @@ let uxLab,v2Arrived=false,v2Sky=null,v2Rankings=null;
 // V2 choice. Applying or revoking it only toggles chrome; the board, the attempt and
 // saves are untouched. D6: the first V2 render of a page arrives in Mon ciel once the
 // entry context is resolved (no challenge, welcome, attempt or overlay pending).
-const v2Shell=createV2Shell({document,t,onRankings:()=>openV2Rankings()});
+const v2Shell=createV2Shell({document,t,onRankings:()=>openV2Rankings(),
+ canRememberTab:()=>!socialChallenge&&!firstWelcome?.active});
 const v2Play=createV2Play({document,t});
 installV2Dismiss({document,active:()=>v2Shell.active()});
 // #1081 PR 4: Classements = production adventure ranking + Aventure/Défi and adventure arrows.
@@ -5446,7 +5447,7 @@ function clearHintDisplay(){
  board.querySelectorAll('.hi').forEach(cell=>cell.classList.remove('hi','hint-source','hint-target'));
  hi=null;hiCells=[];hintStage=0;hintFocus=null;const card=document.getElementById("hintCard");if(card)card.hidden=true;renderCurrentHint=null;
 }
-function showHintMessage(title,body){
+function showHintMessage(title,body,{penalized=true}={}){
  learningTip=null;document.getElementById("scriptedLearn").hidden=true;
  const card=document.getElementById("hintCard"),heading=document.getElementById("hintTitle"),copy=document.getElementById("hintCopy");
  const offerMore=activeQuestOrdinal()===2&&hintUsesThisGame===1;
@@ -5454,7 +5455,8 @@ function showHintMessage(title,body){
   const text=body();
   if(!card||!heading||!copy){msg.textContent=text;return}
   heading.textContent=title();
-  copy.textContent=offerMore?text+" "+t("hint.more"):text;
+  copy.textContent=(offerMore?text+" "+t("hint.more"):text)
+   +(penalized&&v2Play?.active()?" · +"+RANKING_PENALTIES.hint+" s":"");
  };
  renderCurrentHint();
  if(!card||!heading||!copy)return;
@@ -5481,7 +5483,7 @@ document.getElementById("hint").onclick=()=>{
  if(guardiansCompleteAndValid()){
   // No hint is counted: nothing remains to deduce.
   render();
-  if(!celebrated&&!pendingVictoryView)showHintMessage(()=>t("hint.title"),()=>t(authSessionPending?"hint.completePending":"hint.complete"));
+  if(!celebrated&&!pendingVictoryView)showHintMessage(()=>t("hint.title"),()=>t(authSessionPending?"hint.completePending":"hint.complete"),{penalized:false});
   return;
  }
  if(!guestDailyAssistance('hint',applyHint))applyHint();

@@ -73,6 +73,11 @@ d’entrée dans tous les états du Défi, y compris avant participation. « Ma 
 reste accessible depuis le Défi. Cette règle étend D42 à l’état non joué. Les noms
 de constellation peuvent passer sur deux lignes dans la grille et dans le détail.
 
+**D48 · Retour entre les onglets principaux.** Une fois les fenêtres fermées,
+Retour Android ou navigateur restaure l’onglet précédent de la V2. Avancer
+refait le trajet. Le Défi conserve son historique propre. Une fois le premier
+onglet atteint, l’historique du navigateur reprend son comportement habituel.
+
 ## Contrôle de parité V1 · écrans refaits (28/11)
 
 Méthode : éléments du balisage V1 (`index.html`, `src/ui/game-screen.js`, SHA de départ

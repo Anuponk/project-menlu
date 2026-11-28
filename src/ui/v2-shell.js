@@ -61,10 +61,20 @@ const BLOCKING = [
 export const isV2Visible = (el) =>
   !!el && !el.hidden && (el.id !== 'successOverlay' || el.classList.contains('show'));
 
-export function createV2Shell({ doc = document, t = (key) => key, onRankings = null } = {}) {
+export function createV2Shell({
+  doc = document,
+  t = (key) => key,
+  onRankings = null,
+  canRememberTab = () => true,
+} = {}) {
   const $ = (id) => doc.getElementById(id);
   const root = doc.documentElement;
+  const view = doc.defaultView;
+  const history = view?.history;
+  const primaryTabs = new Set(TABS.map(([tab]) => tab));
   let active = false;
+  let historyScope;
+  let historyActivation = 0;
   let nav;
   let bell;
   let observer;
@@ -110,6 +120,34 @@ export function createV2Shell({ doc = document, t = (key) => key, onRankings = n
     },
   };
 
+  function selectTab(tab) {
+    const before = snapshot();
+    go[tab]();
+    const after = snapshot();
+    if (!historyScope || !before.navVisible || !canRememberTab() || before.tab === after.tab) return;
+    const state = history.state || {};
+    const current = state.lumenV2Navigation;
+    const entry = (tab) => ({ ...state, lumenV2Navigation: { scope: historyScope, tab } });
+    try {
+      if (current?.scope !== historyScope || current.tab !== before.tab)
+        history.replaceState(entry(before.tab), '');
+      history.pushState(entry(after.tab), '');
+    } catch {
+      // A browser can restrict same-document history. The selected tab is still usable.
+    }
+  }
+
+  function restoreTab(event) {
+    const entry = event.state?.lumenV2Navigation;
+    if (!entry || !primaryTabs.has(entry.tab)) return;
+    // Let the Défi's existing popstate handler leave its route first.
+    queueMicrotask(() => {
+      if (!active || entry.scope !== historyScope || !canRememberTab()) return;
+      const state = snapshot();
+      if (state.navVisible && state.tab !== entry.tab) go[entry.tab]();
+    });
+  }
+
   function build() {
     nav = doc.createElement('nav');
     nav.id = 'v2Nav';
@@ -127,7 +165,7 @@ export function createV2Shell({ doc = document, t = (key) => key, onRankings = n
       text.dataset.gameText = label;
       text.textContent = t(label);
       button.append(mark, text);
-      button.addEventListener('click', () => go[key]());
+      button.addEventListener('click', () => selectTab(key));
       nav.append(button);
     }
     bell = doc.createElement('button');
@@ -151,6 +189,7 @@ export function createV2Shell({ doc = document, t = (key) => key, onRankings = n
     if (account?.parentElement) account.parentElement.insertBefore(bell, account);
     else doc.body.append(bell);
     doc.body.append(nav);
+    view?.addEventListener('popstate', restoreTab);
   }
 
   function syncSound() {
@@ -223,6 +262,7 @@ export function createV2Shell({ doc = document, t = (key) => key, onRankings = n
     active = on;
     if (on) {
       if (!nav) build();
+      historyScope = history ? view.performance.timeOrigin + ':' + ++historyActivation : null;
       root.dataset.ux = 'v2';
       observer ??= typeof MutationObserver === 'function' ? new MutationObserver(schedule) : null;
       const watched = [
@@ -250,6 +290,7 @@ export function createV2Shell({ doc = document, t = (key) => key, onRankings = n
       bell.hidden = false;
       render();
     } else {
+      historyScope = null;
       observer?.disconnect();
       delete root.dataset.ux;
       delete root.dataset.v2Nav;

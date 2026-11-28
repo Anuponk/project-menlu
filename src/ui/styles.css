@@ -2286,6 +2286,16 @@ html[data-ux="v2"] .game-core .status>[data-v2-label]:last-child::before{text-al
 html[data-ux="v2"] .game-core .status>[data-v2-label]:nth-child(2)::before{text-align:center}
 html[data-ux="v2"] .play-options{grid-template-columns:minmax(0,1fr) auto;gap:6px;margin-bottom:6px}
 html[data-ux="v2"] .play-options .auto-cross span{font-size:13px}
+/* #1098: the V2 prototype gives the hint its own feedback line below the commands. */
+html[data-ux="v2"] .game-core:has(>#hintCard:not([hidden])):not(:has(>:is(#guidedCard,#verifyCard):not([hidden])))>.actions{visibility:visible;width:100%!important}
+html[data-ux="v2"] .game-core:has(>#hintCard:not([hidden]))>#rewardLive{display:none}
+html[data-ux="v2"] #hintCard:not([hidden]){
+ position:relative;inset:auto;width:100%;min-height:44px;max-height:none;grid-column:1;
+ padding:0 0 0 8px;border:0;background:transparent;color:#ffdf99;font-size:13px;line-height:1.3
+}
+html[data-ux="v2"] #hintCard .assist-copy{align-self:center;text-align:center;overflow:visible}
+html[data-ux="v2"] #hintCard .assist-copy>p{color:inherit}
+html[data-ux="v2"] #hintCard #hintClose{color:inherit!important;border-color:transparent!important}
 /* D44: header (bell, Mon espace) and bottom bar stay on the board too; the game
    leaves room for the bar so the commands are never covered. */
 html[data-ux="v2"][data-v2-nav="on"] .game-core{padding-bottom:calc(58px + env(safe-area-inset-bottom))}
