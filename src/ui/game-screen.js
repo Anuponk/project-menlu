@@ -6410,8 +6410,10 @@ const skyNavigation=createSkyNavigation({onRanking:options=>groupRanking?.open(o
  getMastery:constellationMastery,takeMasteryPulse,getAdventureMastery:pack=>celestialScope(lumenProgress,canonicalQuestList().filter(q=>q.packId===pack.id)),
  getBadgeCounts:entry=>canonicalScopeProgress(lumenProgress,entry.constellations?{packId:entry.id}:{constellationId:entry.id}).badges,onConstellation:entry=>{if(entry.canonicalOnly){renderMap();return}if(mapConstellationRange(entry.legacyIndex)){mapConstellation=entry.legacyIndex;renderMap()}}});
 // #1081 PR 2: the V2 Mon ciel overview (same model, progress and access decisions as V1).
-const v2SkyModel=()=>mapCatalogueOverride||contentMapModel(adventureAccessEntitlements(),{progress:lumenProgress,attempt:attemptEngine.snapshot(),entitlementsState:adventureEntitlementsState()});
-v2Sky=createV2Sky({document,t,getModel:v2SkyModel,getProgress:()=>lumenProgress,
+function ensureV2Sky(){
+ if(v2Sky)return v2Sky;
+ const v2SkyModel=()=>mapCatalogueOverride||contentMapModel(adventureAccessEntitlements(),{progress:lumenProgress,attempt:attemptEngine.snapshot(),entitlementsState:adventureEntitlementsState()});
+ v2Sky=createV2Sky({document,t,getModel:v2SkyModel,getProgress:()=>lumenProgress,
  getSelectedPackId:()=>skySelection(v2SkyModel(),{},currentQuestPosition()).adventure?.id??null,
  questsOf:entry=>canonicalQuestList().filter(q=>q.constellationId===entry.id),
  packQuests:pack=>canonicalQuestList().filter(q=>q.packId===pack.id),
@@ -6423,6 +6425,8 @@ v2Sky=createV2Sky({document,t,getModel:v2SkyModel,getProgress:()=>lumenProgress,
  onLocked:(pack,origin)=>skyNavigation.showLocked(pack,origin,'v2_sky'),
  onResume:()=>document.getElementById('closeMap')?.click(),
  onDaily:()=>document.getElementById('openDaily')?.click()});
+ return v2Sky;
+}
 const SKY_TOUR_STEPS=[
  {target:"skyNavigation",title:()=>t('map.tourAdventures'),copy:()=>t('map.tourAdventuresCopy')},
  {target:"sectorTabs",title:()=>t('map.tourConstellations'),copy:()=>t('map.tourConstellationsCopy')},
@@ -6760,7 +6764,10 @@ function renderMap(){
  // Previously this card retained the initial 0 until another daily event fired.
  renderDaily();
  renderPlayReviewStatus();
- skyNavigation.render();v2Sky?.show(v2Shell.active());const puzzleGrid=document.getElementById("puzzleGrid");
+ skyNavigation.render();
+ // #1081 PR 2: guarded so extracted test sandboxes without the V2 shell stay valid.
+ if(typeof v2Shell!=='undefined'&&v2Shell.active())ensureV2Sky()?.show(true);else if(typeof v2Sky!=='undefined')v2Sky?.show(false);
+ const puzzleGrid=document.getElementById("puzzleGrid");
  puzzleGrid.innerHTML="";let range=mapConstellationRange(mapConstellation)||constellationGridRange(mapConstellation);for(const [offset,i] of range.quests.entries()){let solved=!!lumenProgress.solved[i],current=i===currentQuestPosition()&&questIsAccessible(i),b=document.createElement("button"),pos=offset+1,meta=performanceBadges(i);b.className="puzzle-card"+(solved?" done":"")+(current?" current":"")+(!solved&&!current?" locked":"")+(solved&&badgeCooldownRemaining(lumenProgress.performances?.[i])?" badge-on-cooldown":"");b.innerHTML=solved?meta:(current?'<span class="puzzle-new-icon">✦</span><span class="puzzle-new-label">'+t('map.new')+'</span><span class="puzzle-new-number">'+t('map.quest',{number:pos})+'</span>':'<span class="puzzle-lock-only" aria-hidden="true">🔒</span>');b.title=solved?t('map.replayQuest',{number:pos}):current?t('map.newQuest',{number:pos}):t('map.questStatus',{number:pos,status:t('map.locked')});b.onclick=()=>{if(solved&&questIsAccessible(i)){startReplay(i);return}if(!current)return;canonicalActiveQuest=null;levelIndex=i;replayMode=false;document.getElementById("mapModal").hidden=true;loadPuzzle();refreshJourney()};puzzleGrid.appendChild(b)}
  // Use the same canonical quest collection as the cockpit. Historic range.quests
  // omits inserted grids, which previously left Grande Ourse at only six cards.
