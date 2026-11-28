@@ -3,7 +3,14 @@
 // explicit request, in bounded windows (Free-first): 11 rows centred on me (or
 // ranks 4–13), then blocks of 10 before/after. Folding never re-reads. Owner
 // mock-up 27/11/2026: lumen-marketing/maquettes/974-classement-aventure.png.
-import {createPodium, createRankRow, createMyPosition, createEmptyRanking, rankWindow, formatPoints} from './podium.js';
+import {
+  createPodium,
+  createRankRow,
+  createMyPosition,
+  createEmptyRanking,
+  rankWindow,
+  formatPoints,
+} from './podium.js';
 
 export const RANKING_PAGE = 10;
 export function rankingPoints(place, participants, { autonomy = false, noError = false } = {}) {
@@ -38,6 +45,7 @@ export function createGroupRanking({
     status = $('groupRankingStatus'),
     name = $('groupRankingName');
   let adventure = null,
+    scope = 'general',
     generation = 0,
     opener = null;
   const el = (tag, className, text) => {
@@ -69,17 +77,42 @@ export function createGroupRanking({
     if (data.personal && !onPodium) {
       personal = createMyPosition(
         document,
-        { place: data.personal.place, nickname: nickname() || t('ranking.you'), points: data.personal.points, mine: true },
+        {
+          place: data.personal.place,
+          nickname: nickname() || t('ranking.you'),
+          points: data.personal.points,
+          mine: true,
+        },
         { value, t },
       );
       body.append(personal);
     } else if (!data.personal) {
       body.append(
-        el('p', 'lumen-rank-note', data.participating ? t('groupRanking.notRanked', { total: data.questTotal }) : t('ranking.account')),
+        el(
+          'p',
+          'lumen-rank-note',
+          data.participating
+            ? t('groupRanking.notRanked', { total: data.questTotal })
+            : t('ranking.account'),
+        ),
       );
     }
+    // #1081 D21: the friends board is bounded server-side and arrives whole.
+    if (data.scope === 'friends') {
+      const rest = (data.rows || []).filter((r) => !top.some((p) => p.nickname === r.nickname));
+      if (rest.length) {
+        const list = el('ol', ['lumen-rank-list', 'group-ranking-list'].join(' '));
+        list.append(...rest.map((r) => createRankRow(document, r, { value, t })));
+        body.append(list);
+      }
+      return;
+    }
     if (data.participants <= 3) return;
-    const toggle = button('group-ranking-more', t(personal ? 'groupRanking.around' : 'groupRanking.rest'), 'down');
+    const toggle = button(
+      'group-ranking-more',
+      t(personal ? 'groupRanking.around' : 'groupRanking.rest'),
+      'down',
+    );
     const before = button('group-ranking-before', t('groupRanking.before'), 'up');
     const list = el('ol', ['lumen-rank-list', 'group-ranking-list'].join(' '));
     const after = button('group-ranking-next', t('groupRanking.after'), 'down');
@@ -88,7 +121,10 @@ export function createGroupRanking({
     list.id = 'groupRankingRemainder';
     toggle.setAttribute('aria-expanded', 'false');
     toggle.setAttribute('aria-controls', list.id);
-    const win = rankWindow({ place: personal ? data.personal.place : null, total: data.participants });
+    const win = rankWindow({
+      place: personal ? data.personal.place : null,
+      total: data.participants,
+    });
     let lo = win.offset,
       hi = win.offset,
       expanded = false,
@@ -170,7 +206,8 @@ export function createGroupRanking({
       const start = Math.max(3, lo - RANKING_PAGE);
       return load(start, lo - start, 'before');
     };
-    after.onclick = () => load(loaded ? hi : win.offset, loaded ? RANKING_PAGE : win.limit, 'after');
+    after.onclick = () =>
+      load(loaded ? hi : win.offset, loaded ? RANKING_PAGE : win.limit, 'after');
     sync();
     body.append(toggle, before, list, after, fold);
   }
@@ -188,7 +225,10 @@ export function createGroupRanking({
     }
     status.textContent = t('ranking.loading');
     try {
-      const { data, error } = await rpc('lumen_group_ranking', { p_kind: 'adventure', p_id: id });
+      const { data, error } =
+        scope === 'friends'
+          ? await rpc('lumen_group_ranking_friends', { p_id: id })
+          : await rpc('lumen_group_ranking', { p_kind: 'adventure', p_id: id });
       if (token !== generation) return;
       if (error || data?.scoringVersion !== 2) throw Error();
       status.textContent = '';
@@ -197,10 +237,11 @@ export function createGroupRanking({
       if (token === generation) status.textContent = t('ranking.unavailable');
     }
   }
-  function open({ adventureId, adventureName, origin } = {}) {
+  function open({ adventureId, adventureName, origin, scope: wanted = 'general' } = {}) {
     if (!adventureId) return;
-    opener = origin || document.activeElement;
+    if (modal.hidden) opener = origin || document.activeElement;
     adventure = adventureId;
+    scope = wanted === 'friends' ? 'friends' : 'general';
     name.textContent = adventureName || t('groupRanking.adventure');
     modal.hidden = false;
     onOpen();

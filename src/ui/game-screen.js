@@ -1882,7 +1882,7 @@ function openV2Rankings(){
   getPacks:()=>(model().skies||[]).flatMap(sky=>sky.packs||[]),
   getPackId:()=>v2Rankings?.packId()??skySelection(model(),{},currentQuestPosition()).adventure?.id??null,
   adventureName:pack=>adventureDisplayName(pack,t)||t('sky.adventure'),
-  openAdventure:(pack,name)=>groupRanking.open({adventureId:pack.id,adventureName:name}),
+  openAdventure:(pack,name,scope)=>groupRanking.open({adventureId:pack.id,adventureName:name,scope}),
   openDaily:()=>{groupRanking.close();document.getElementById('openDaily')?.click()}});
  return !!v2Rankings?.open();
 }

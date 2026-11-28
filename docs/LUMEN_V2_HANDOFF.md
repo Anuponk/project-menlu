@@ -32,7 +32,8 @@
 - **D37–D38** : bêta propriétaire active en production ; détail de constellation V2.
 - **D39** : Classements V2 (PR 4). PR 3 (jeu, victoire) attend les retours de la bêta : la production couvre déjà D11, D12, D24, D28.
 - **D40** : écran de jeu V2 (PR 3) d'après la maquette.
-- **Prochaine action** : lecture serveur du classement d'aventure « Mes amis » (PR SQL séparée, Free-first) ; puis retours de bêta ; prototyper D17 (bulles de découverte au premier usage, fermables,
+- **D41** : classement d'aventure « Mes amis » (fonction SQL + bascule).
+- **Prochaine action** : retours de la bêta propriétaire ; prototyper D17 (bulles de découverte au premier usage, fermables,
   persistées par compte) et retirer E49 du périmètre ; puis faire valider D1, D2, D7, D9,
   D11 et D12 par essai du prototype.
 
