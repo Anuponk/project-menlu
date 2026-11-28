@@ -1,5 +1,6 @@
-// LUMEN V2 · game screen (#1081 PR 3 · D11, D12). Chrome only around the existing board:
-// a header ‹ Mon ciel · constellation / quest · Pause, labelled status (official clock,
+// LUMEN V2 · game screen (#1081 PR 3 · D12, D44). Chrome only around the existing board:
+// a quest line constellation / quest · Pause under the persistent header and above the
+// persistent bottom bar (D44: the tabs are the way out), labelled status (official clock,
 // Guardians), « Règles » beside Contrôle guidé and the mastery line under the commands.
 // Every action clicks the existing control (openSky, attemptPause, tutorialHelp), so the
 // attempt engine, clock, penalties and saves are untouched. Switching back restores V1.
@@ -29,16 +30,13 @@ export function createV2Play({ document, t }) {
   function build() {
     head = el('div', 'v2-play-head');
     head.id = 'v2PlayHead';
-    const back = el('button', 'v2-play-back', '‹');
-    back.type = 'button';
-    back.setAttribute('aria-label', t('v2.playBack'));
-    back.addEventListener('click', () => $('openSky')?.click());
     const title = el('div', 'v2-play-title');
     title.append(el('small', 'v2-play-constellation'), el('strong', 'v2-play-quest'));
     const pause = el('button', 'v2-play-pause', t('board.pause'));
     pause.type = 'button';
     pause.addEventListener('click', () => $('attemptPause')?.click());
-    head.append(back, title, pause);
+    // D44: the bottom bar is the way out; the quest line keeps title and Pause only.
+    head.append(title, pause);
     journey.before(head);
     rules = el('button', 'v2-play-rules', t('v2.playRules'));
     rules.type = 'button';

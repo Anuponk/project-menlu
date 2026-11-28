@@ -6,6 +6,7 @@
 import { celestialMastered, celestialScope } from './celestial-progress.js';
 import { astronomicalIllumination, astronomicalPrimarySvg } from './astronomical-reference-svg.js';
 import { adventureDisplayName } from './adventure-copy.js';
+import { attachSwipe } from './v2-swipe.js';
 
 // D15: quests and badges count alike; 100 % is reserved to mastery.
 export function completionPercent(scope) {
@@ -88,6 +89,8 @@ export function createV2Sky({
   let detailId = null;
   let filter = false;
   let revealed = null;
+  // D45: swipe = the arrows (adventure on the overview, constellation in the detail).
+  attachSwipe(root, (delta) => (detailId ? detailStep(delta) : step(delta)));
 
   const packs = () => (getModel()?.skies ?? []).flatMap((sky) => sky.packs ?? []);
   const el = (tag, className, text) => {
@@ -120,15 +123,16 @@ export function createV2Sky({
     const all = packs();
     const index = all.findIndex((pack) => pack.id === packId);
     const next = all[index + delta];
-    if (!next) return;
+    if (!next) return false;
     // D18: a locked adventure opens the shop; the current page stays.
     if (!next.accessible) {
       onLocked(next, origin);
-      return;
+      return true;
     }
     packId = next.id;
     render();
     root.querySelector(`[data-v2-step="${delta}"]:not(:disabled)`)?.focus({ preventScroll: true });
+    return true;
   }
 
   function render() {
@@ -294,6 +298,7 @@ export function createV2Sky({
     const next = list[list.findIndex((c) => c.id === detailId) + delta];
     if (next) openDetail(next);
     else origin?.blur?.();
+    return !!next;
   }
 
   // D14: top arrows open the first constellation of the neighbouring adventure.

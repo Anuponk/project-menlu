@@ -1,4 +1,4 @@
-// LUMEN V2 shell (#1081, PR 1 · D6, D7, D11, D26, D27, D29, D34).
+// LUMEN V2 shell (#1081, PR 1 · D6, D7, D26, D27, D29, D34, D44).
 // Chrome only: a bottom bar (Jouer, Mon ciel, Classements, Social), a bell and
 // the Défi signal. Every destination is an existing V1 screen reached through its
 // own stable id, so progression, attempts, rewards and social state stay owned by
@@ -24,14 +24,16 @@ export function shellState({
         : hubOpen
           ? 'social'
           : 'play';
-  // D11: the board is the game; the bar only frames the navigation screens.
-  const navVisible = !blockingOverlay && (mapOpen || hubOpen || rankingOpen);
+  // D44 (supersedes D11): the bar and the header stay on every screen, the board
+  // included, so the way out of a grid is always the same; only celebrations,
+  // tutorials and quest prompts cover them.
+  const navVisible = !blockingOverlay;
   const count = Math.max(0, Math.floor(Number(socialCount) || 0));
   return {
     tab,
     navVisible,
     // D7: the bell lives outside the game, like the bar.
-    bellVisible: !blockingOverlay && tab !== 'play',
+    bellVisible: !blockingOverlay,
     bellCount: count,
     bellText: count ? (count > 99 ? '99+' : String(count)) : '',
     // D29: gold dot while today's challenge is open and not played yet.

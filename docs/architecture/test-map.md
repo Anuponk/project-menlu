@@ -15,7 +15,10 @@ with its bar, V1 without the grant). `v2-rankings-tests.mjs` covers the ranking
 arrows over accessible adventures; `group-ranking-tests.mjs` the bounded friends
 board (one read, no paging, back to Général). The same browser suite checks the V2 game
 screen (header, labelled status, Pause, back to Mon ciel, no bar, fits 360×640)
-and Mon espace reachable above Mon ciel. `fixtures/ux-lab-1087.sql` covers the
+and Mon espace reachable above Mon ciel, the Mon ciel Défi banner hidden once
+played (#1083) and the outside tap (#1094); `v2-dismiss-tests.mjs` covers the
+gesture rule and the excluded dialogs; `v2-swipe-tests.mjs` the swipe threshold
+and direction, the browser suite swipes in the detail and across adventures. `fixtures/ux-lab-1087.sql` covers the
 roles, owner, expiry and global flag on a disposable database.
 
 Adventure ranking #974 (27/11): `group-ranking-tests.mjs` checks 20/50/30, an

@@ -1,5 +1,4 @@
 export default Object.freeze({
-  'v2.playBack': "Retour à Mon ciel",
   'v2.playRules': "Règles",
   'v2.playClock': "Chrono officiel",
   'v2.playGuardians': "Gardiens",
