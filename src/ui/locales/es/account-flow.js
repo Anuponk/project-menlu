@@ -6,7 +6,7 @@ export default Object.freeze({
   'v2.navPlayDaily': "Jugar, Reto del día por jugar",
   'v2.navSky': "Mi cielo",
   'v2.navRankings': "Clasificaciones",
-  'v2.navSocial': "Social",
+  'v2.navSocial': "Comunidad",
   'v2.bell': "Notificaciones",
   'v2.bellWithCount': "Notificaciones, {count} por consultar o atender",
   'v2.sound': "Sonidos",
