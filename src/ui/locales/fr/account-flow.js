@@ -1,4 +1,11 @@
 export default Object.freeze({
+  'v2.detailBadges': "{percent} % badges",
+  'v2.badgeEarned': "obtenu",
+  'v2.badgeMissing': "manquant",
+  'v2.badgesRemaining': "Il reste {count} badges à gagner.",
+  'v2.showAllQuests': "Voir toutes les quêtes",
+  'v2.playQuest': "Jouer",
+
   'v2.detailQuestsTitle': "Quêtes",
   'v2.badgeRulesOpen': "Badges : comment les gagner",
   'v2.badgeCounts': "Badges obtenus : Rapidité {speed}, Autonomie {autonomy}, Sans erreur {noError}, Maîtrise {mastery}",

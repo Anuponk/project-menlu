@@ -29,7 +29,7 @@ const profile = (n) => ({
   daily: { dates: {}, rewards: {} },
   challenges: {},
 });
-function fixture(grant, daily, variant, controlled) {
+function fixture(grant, daily, variant, controlled, locale = 'fr') {
   const count = variant === 'mastered' ? 100 : variant === 'mixed' ? 34 : 12;
   const p = profile(count);
   if (variant) {
@@ -40,9 +40,11 @@ function fixture(grant, daily, variant, controlled) {
     const entries = [...new Set(pack.map((q) => q.constellationId))];
     for (const q of pack) {
       const index = entries.indexOf(q.constellationId);
+      if (variant === 'complete' && index > 0) continue;
+      if (variant === 'journey' && (index > 0 || q.position > 4)) continue;
       if (variant === 'mixed' && (index > 3 || (index === 3 && q.position > 4))) continue;
       const earned =
-        variant === 'mastered' || index === 0
+        variant === 'mastered' || (index === 0 && !['journey', 'complete'].includes(variant))
           ? 4
           : index === 1
             ? q.position <= 7
@@ -55,15 +57,24 @@ function fixture(grant, daily, variant, controlled) {
                 : 2;
       const badges = Object.fromEntries(marks.slice(0, earned).map((key) => [key, true]));
       if (q.legacyIndex === null)
-        p.canonicalQuestState[q.id] = { solved: true, version: 2, badges };
+        p.canonicalQuestState[q.id] = {
+          solved: true,
+          version: 3,
+          badges,
+          officialTimes: { [q.gridRevision ?? 0]: q.position === 3 ? null : 23 + q.position * 7 },
+        };
       else {
         p.solved[q.legacyIndex] = 1;
-        p.performances[q.legacyIndex] = { version: 2, badges };
+        p.performances[q.legacyIndex] = {
+          version: 3,
+          badges,
+          officialTimes: { [q.gridRevision ?? 0]: q.position === 3 ? null : 23 + q.position * 7 },
+        };
       }
     }
     p.historyBackup = { ...p.solved };
   }
-  return `localStorage.clear();localStorage.setItem("lumenWelcomeDayV1",new Date().toLocaleDateString("en-CA"));localStorage.setItem('lumen.locale','fr');localStorage.setItem('lumenPushChoice','off');
+  return `localStorage.clear();localStorage.setItem("lumenWelcomeDayV1",new Date().toLocaleDateString("en-CA"));localStorage.setItem('lumen.locale',${JSON.stringify(locale)});localStorage.setItem('lumenPushChoice','off');
   localStorage.setItem('lumenUxVariantV1:'+${JSON.stringify(OWNER)},'v2');
   localStorage.setItem('lumenProgressV1',${JSON.stringify(JSON.stringify(p))});for(const k of ['lumenTutorialSeen','lumenTutorialCompletedV1','lumenSkyTourSeen'])localStorage.setItem(k,'1');
   localStorage.setItem('lumenCloudOwnerId',${JSON.stringify(OWNER)});
@@ -80,13 +91,22 @@ function fixture(grant, daily, variant, controlled) {
       const rows=Array.from({length:20},(_,i)=>({place:i+1,points:100-i,nickname:'QA '+(i+1),mine:i===19}));
       return {data:{scoringVersion:2,participating:true,participants:rows.length,questTotal:100,top:args.p_limit?[]:rows.slice(0,3),personal:args.p_limit?null:rows[19],rows:args.p_limit?rows.slice(args.p_offset,args.p_offset+args.p_limit):[],more:args.p_offset+args.p_limit<rows.length}};
     }
+    if(name==='lumen_my_quest_places')return {data:${!!variant}?Object.fromEntries(${JSON.stringify(canonicalQuestList().map((q) => [q.id, q.constellationId, q.position]))}.filter(q=>q[1]===args.p_constellation&&q[2]!==3).map(q=>[q[0],q[2]%3+1])):{}};
     if(name==='lumen_get_internal_capabilities')return {data:${grant ? "['ux_v2_preview']" : '[]'}};
     if(name==='lumen_ux_v2_access')return {data:${grant}};
     if(name==='lumen_restore_profile')return {data:${JSON.stringify(p)}};if(name==='lumen_get_progress')return {data:${JSON.stringify(Object.keys(p.solved).map((i) => ({ puzzle_id: Number(i) + 1 })))}};
     if(name==='lumen_get_engagement')return {data:[{rewarded_days:{}}]};if(name==='lumen_cas_profile')return {data:true};
     if(name==='lumen_canonical_command_version'||name==='lumen_legacy_command_version')return {error:{code:'PGRST202'},status:404};return {data:[]}}})};`;
 }
-async function open({ width, height, grant = true, daily = null, variant, controlled = false }) {
+async function open({
+  width,
+  height,
+  grant = true,
+  daily = null,
+  variant,
+  controlled = false,
+  locale = 'fr',
+}) {
   await send('Emulation.setDeviceMetricsOverride', {
     width,
     height,
@@ -94,7 +114,7 @@ async function open({ width, height, grant = true, daily = null, variant, contro
     deviceScaleFactor: 1,
   });
   const { identifier } = await send('Page.addScriptToEvaluateOnNewDocument', {
-    source: fixture(grant, daily, variant, controlled),
+    source: fixture(grant, daily, variant, controlled, locale),
   });
   await navigateAndWait({ send, evaluate }, 'Page.navigate', { url: BASE });
   await send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
@@ -647,7 +667,7 @@ try {
       evaluate(`JSON.stringify((()=>{const s=document.getElementById('v2Sky'),h=s.querySelector('.v2-detail-hero');
         return {state:h.dataset.state,gold:getComputedStyle(h).borderTopColor==='rgb(217, 168, 80)',page:s.querySelector('.v2-detail-page').textContent,
           rows:s.querySelectorAll('.v2-quest-row').length,numbers:[...s.querySelectorAll('.v2-quest-number')].map(e=>e.textContent),
-          title:s.querySelector('.v2-detail-list-title').textContent,empty:s.querySelector('.v2-quest-empty')?.textContent??null,
+          title:s.querySelector('.v2-detail-list-title').textContent,empty:s.querySelector('.v2-quest-empty strong')?.textContent??null,
           pressed:s.querySelector('.v2-detail-filter').getAttribute('aria-pressed'),scroll:s.scrollHeight>s.clientHeight+1,
           times:[...s.querySelectorAll('.v2-quest-time')].map(e=>e.textContent),
           adventureArrows:s.querySelectorAll('[data-v2-adventure-step],.v2-detail-bottom').length,
@@ -683,7 +703,8 @@ try {
       ['complete', false, 'À compléter'],
       'complete is not gold; the filter follows the arrows',
     );
-    assert(d.rows > 0 && d.numbers.every((n) => Number(n) >= 1 && Number(n) <= 10));
+    assert.equal(d.rows, 0, 'completed quests with missing badges stay outside the detail filter');
+    assert.match(d.empty, /Toutes les quêtes sont terminées/);
     await evaluate(`document.querySelector('#v2Sky .v2-detail-filter').click()`);
     // « Badges ⓘ » opens the existing rules panel; Escape closes it and returns focus.
     await evaluate(`document.querySelector('#v2Sky .v2-detail-badges').click()`);
@@ -828,6 +849,204 @@ try {
       { state: 'done', primary: false, rank: '20e', week: true, dot: false },
     );
     results.push({ jouerHome: true, weekWithoutAttempt: true, sameGame: true, menu: true });
+  }
+  // #1101 §6 star journey: the six reference states, normal entry, synthetic accounts.
+  {
+    const dir = process.env.LUMEN_STARPATH_CAPTURE_DIR;
+    if (dir) fs.mkdirSync(dir, { recursive: true });
+    const capture = async (name) => {
+      if (!dir) return;
+      for (let tries=0;tries<40;tries++) {
+        if (await evaluate(`!v2Nav.hidden`)) break;
+        await sleep(50);
+      }
+      assert.equal(await evaluate(`!v2Nav.hidden`),true,'navigation is settled before capture');
+      await send('Page.bringToFront');
+      await evaluate(`new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))`,true);
+      await evaluate(`v2Nav.getBoundingClientRect().bottom`);
+      await sleep(200); // allow fixed navigation and focus paint to settle
+      await send('Page.captureScreenshot', { format: 'png' }); // flush the headless compositor after navigation
+      await sleep(80);
+      const { data } = await send('Page.captureScreenshot', { format: 'png' });
+      fs.writeFileSync(`${dir}/${name}.png`, Buffer.from(data, 'base64'));
+    };
+    const arrow = async (delta) => {
+      await evaluate(
+        `document.querySelector('#v2Sky [data-v2-constellation-step="${delta}"]').click()`,
+      );
+      await sleep(100);
+    };
+    const toggle = () => evaluate(`document.querySelector('#v2Sky .v2-detail-filter').click()`);
+    await open({ width: 390, height: 804, variant: 'mixed' });
+    await evaluate(`document.querySelector('#v2Sky .v2-card').click()`);
+    await capture('04-mastered-390');
+    await open({ width: 390, height: 804, variant: 'complete' });
+    await evaluate(`document.querySelector('#v2Sky .v2-card').click()`);
+    await capture('03-complete-missing-badges-390');
+    await toggle();
+    assert.equal(await evaluate(`document.querySelectorAll('#v2Sky .v2-quest-row').length`), 0);
+    await capture('05-empty-390');
+    await evaluate(`document.querySelector('#v2Sky .v2-show-all').click()`);
+    assert.equal(await evaluate(`document.querySelectorAll('#v2Sky .v2-quest-row').length`), 10);
+    await open({ width: 390, height: 804, variant: 'journey' });
+    await evaluate(`document.querySelector('#v2Sky .v2-card').click()`);
+    await sleep(100);
+    await capture('01-progress-locks-390');
+    assert.equal(
+      await evaluate(`!v2Nav.hidden&&v2Nav.getBoundingClientRect().bottom<=innerHeight`),
+      true,
+      'bottom navigation remains visible',
+    );
+    assert.deepEqual(
+      await evaluate(
+        `[...document.querySelectorAll('#v2Sky .v2-quest-number')].map(e=>Number(e.textContent))`,
+      ),
+      [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+    );
+    assert.equal(
+      await evaluate(
+        `!!document.querySelector('#v2Sky .v2-quest-row[data-state="locked"] :is(.v2-quest-rank,.v2-quest-time,.v2-quest-badges)')`,
+      ),
+      false,
+    );
+    assert.equal(
+      await evaluate(
+        `document.querySelector('#v2Sky .v2-quest-row[data-state="ready"] .v2-quest-status').textContent`,
+      ),
+      '▶ Jouer',
+    );
+    assert.equal(
+      await evaluate(`v2Sky.scrollHeight<=v2Sky.clientHeight+1`),
+      true,
+      'ten journey steps fit at 390 × 804',
+    );
+    const visual = await evaluate(
+      `[...document.querySelectorAll('#v2Sky .v2-quest-number')].map(e=>{const r=e.getBoundingClientRect();return [r.x,r.y]})`,
+    );
+    assert(
+      visual[0][0] < visual[1][0] && visual[2][0] > visual[3][0] && visual[4][0] < visual[5][0],
+      'two-column snake keeps catalogue DOM order',
+    );
+    await evaluate(`document.querySelector('#v2Sky .v2-quest-row').focus()`);
+    for (let number = 1; number <= 10; number++) {
+      assert.equal(
+        await evaluate(
+          `Number(document.activeElement.querySelector('.v2-quest-number')?.textContent)`,
+        ),
+        number,
+        'Tab follows the catalogue',
+      );
+      await send('Input.dispatchKeyEvent', {
+        type: 'keyDown',
+        key: 'Tab',
+        code: 'Tab',
+        windowsVirtualKeyCode: 9,
+      });
+      await send('Input.dispatchKeyEvent', {
+        type: 'keyUp',
+        key: 'Tab',
+        code: 'Tab',
+        windowsVirtualKeyCode: 9,
+      });
+    }
+    const badgeLabels = await evaluate(
+      `[...document.querySelectorAll('#v2Sky .v2-quest-row[data-state="solved"]')][0].getAttribute('aria-label')`,
+    );
+    assert.match(
+      badgeLabels,
+      /Rapidité.*obtenu.*Autonomie.*obtenu.*Sans erreur.*obtenu.*Maîtrise.*manquant/,
+    );
+    await toggle();
+    assert.deepEqual(
+      await evaluate(
+        `[...document.querySelectorAll('#v2Sky .v2-quest-number')].map(e=>Number(e.textContent))`,
+      ),
+      [5, 6, 7, 8, 9, 10],
+    );
+    await capture('02-filtered-390');
+    await toggle();
+    await evaluate(`document.querySelector('#v2Sky .v2-detail-badges').click()`);
+    await capture('06-rules-390');
+    await evaluate(`document.getElementById('closeBadgeRules').click()`);
+    assert.equal(
+      await evaluate(`document.activeElement.classList.contains('v2-detail-badges')`),
+      true,
+    );
+    await send('Emulation.setDeviceMetricsOverride', {
+      width: 360,
+      height: 640,
+      mobile: true,
+      deviceScaleFactor: 1,
+    });
+    await capture('progress-360');
+    assert.equal(
+      await evaluate(`v2Sky.scrollHeight>v2Sky.clientHeight`),
+      true,
+      'short screen scrolls',
+    );
+    assert.equal(
+      await evaluate(`v2Sky.scrollWidth<=v2Sky.clientWidth`),
+      true,
+      'no horizontal clipping',
+    );
+    await evaluate(`document.documentElement.style.fontSize='24px'`);
+    assert.equal(
+      await evaluate(`v2Sky.scrollHeight>v2Sky.clientHeight`),
+      true,
+      'enlarged root text keeps scrolling',
+    );
+    await capture('text-150-360');
+    for (const [locale, play, badges] of [
+      ['en', 'Play', 'Badges'],
+      ['es', 'Jugar', 'Insignias'],
+    ]) {
+      await open({ width: 360, height: 640, variant: 'journey', locale });
+      await evaluate(`document.querySelector('#v2Sky .v2-card').click()`);
+      assert.equal(await evaluate(`document.documentElement.lang`), locale);
+      assert.equal(
+        await evaluate(
+          `document.querySelector('#v2Sky .v2-quest-row[data-state="ready"] .v2-quest-status').textContent`,
+        ),
+        '▶ ' + play,
+      );
+      assert.match(
+        await evaluate(`document.querySelector('#v2Sky .v2-detail-badges').textContent`),
+        new RegExp(badges),
+      );
+      await capture(locale + '-360');
+      await toggle();
+      const before = await evaluate(`v2Sky.querySelector('.v2-detail-page').textContent`);
+      await evaluate(`document.querySelector('#v2Sky .v2-detail-badges').click()`);
+      await capture(locale + '-rules-360');
+      await evaluate(`document.getElementById('badgeRulesModal').click()`);
+      assert.equal(
+        await evaluate(
+          `document.getElementById('badgeRulesModal').hidden&&document.activeElement.classList.contains('v2-detail-badges')`,
+        ),
+        true,
+      );
+      assert.equal(await evaluate(`v2Sky.scrollWidth<=v2Sky.clientWidth`), true);
+      assert.equal(
+        await evaluate(`v2Sky.querySelector('.v2-detail-filter').getAttribute('aria-pressed')`),
+        'true',
+      );
+      assert.equal(await evaluate(`v2Sky.querySelector('.v2-detail-page').textContent`), before);
+    }
+    await open({ width: 390, height: 804, variant: 'journey' });
+    await evaluate(`document.querySelector('#v2Sky .v2-card').click()`);
+    await evaluate(`document.querySelector('#v2Sky .v2-quest-row[data-state="ready"]').click()`);
+    assert.equal(
+      await evaluate(`document.getElementById('mapModal').hidden`),
+      true,
+      'Jouer uses the existing quest destination',
+    );
+    results.push({
+      starJourney: true,
+      sixReferenceStates: true,
+      shortScreenScroll: true,
+      locales: ['fr', 'en', 'es'],
+      enlargedRootText: true,
+    });
   }
   // Without the grant the same stored choice stays inert.
   await open({ width: 390, height: 844, grant: false, daily: 'open' });

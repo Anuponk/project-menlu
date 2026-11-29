@@ -1,0 +1,101 @@
+{
+  "results": [
+    {
+      "twoAccessibleAdventures": true,
+      "reversedResponses": true,
+      "expiredRank": true,
+      "noRankLink": true,
+      "destinationAndReturn": true,
+      "reads": 4
+    },
+    {
+      "width": 390,
+      "height": 804,
+      "variant": "mixed",
+      "visible": 6,
+      "figure": 62
+    },
+    {
+      "width": 390,
+      "height": 804,
+      "variant": "mastered",
+      "visible": 6,
+      "figure": 62
+    },
+    {
+      "width": 412,
+      "height": 915,
+      "variant": "mixed",
+      "visible": 6,
+      "figure": 62
+    },
+    {
+      "width": 412,
+      "height": 915,
+      "variant": "mastered",
+      "visible": 6,
+      "figure": 62
+    },
+    {
+      "hintBelowCommands": true
+    },
+    {
+      "browserBack": true
+    },
+    {
+      "width": 360,
+      "height": 640,
+      "overviewCards": 10,
+      "returnedToOverview": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "overviewCards": 10,
+      "returnedToOverview": true
+    },
+    {
+      "lockedAdventureShop": true
+    },
+    {
+      "questRowActs": true
+    },
+    {
+      "rankings": true
+    },
+    {
+      "game": true
+    },
+    {
+      "swipe": true
+    },
+    {
+      "constellationDetail": true
+    },
+    {
+      "overviewDailyRemoved": true,
+      "outsideTap": true
+    },
+    {
+      "jouerHome": true,
+      "weekWithoutAttempt": true,
+      "sameGame": true,
+      "menu": true
+    },
+    {
+      "starJourney": true,
+      "sixReferenceStates": true,
+      "shortScreenScroll": true,
+      "locales": [
+        "fr",
+        "en",
+        "es"
+      ],
+      "enlargedRootText": true
+    },
+    {
+      "withoutGrant": "v1"
+    }
+  ],
+  "physicalDevice": false
+}

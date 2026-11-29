@@ -25,8 +25,9 @@ the first page if more rows exist. Défi opens the production daily board. « Me
 ties as #974, bounded to 50 rows) and renders it whole in `group-ranking.js`. The V2 constellation
 detail (#1101) numbers rows 1–10, shows the local official record of the current grid
 revision and the caller's place from `lumen_my_quest_places(p_constellation)` (one
-bounded read per constellation, 5 min cache, never per row); « À compléter » is not
-offered there. V2 notifications (`social-notifications.js`, `dismissible`) leave the
+bounded read per constellation, 5 min cache, never per row). Its two-column star
+journey keeps catalogue/keyboard order; « À compléter » hides all solved quests,
+independently of missing badges (detail V2 only). V2 notifications (`social-notifications.js`, `dismissible`) leave the
 active list when opened or swiped, without acting on their object; the bell counts
 the active ones and turns neutral at zero. Social and Mon espace get V2 section
 headings over the unchanged V1 entries. The V2 game screen (`ui/v2-play.js`,

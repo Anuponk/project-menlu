@@ -10,7 +10,7 @@ throttled safe-point re-read and the rendered variant. `v2-sky-tests.mjs` covers
 the D15 percentage, card states and catalogue order; `neighbourConstellation` (detail arrows); `v2-play-tests.mjs` the Jouer
 home and game-heading models; `v2-sky-browser-tests.mjs`
 the real V2 Mon ciel (arrival, no scrolling at 360×640/390×844, Badges view,
-V2 detail fitting 360×640 with ten quests, locked prerequisite, filter kept across
+V2 star journey fitting 390×804 with ten quests and scrolling at 360×640, locked prerequisite, filter kept across
 arrows, a row acting through the V1 card, locked adventure → shop, the Classements tab
 with its bar, V1 without the grant). `v2-rankings-tests.mjs` covers the ranking
 arrows over accessible adventures; `group-ranking-tests.mjs` the bounded friends
