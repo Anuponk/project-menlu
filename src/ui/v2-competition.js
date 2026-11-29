@@ -2,6 +2,9 @@ import { attachSwipe } from './v2-swipe.js';
 import { rankingAdventure } from './v2-rankings.js';
 import { createCompetitionRanking } from './competition-ranking.js';
 import { formatPoints } from './podium.js';
+import { addDays } from '../campaign/daily-challenge.js';
+import { weekMonday, weekNavigation } from '../campaign/daily-week.js';
+import { formatWeekRange } from './daily-view.js';
 
 // Navigation over the existing catalogue, official daily result and shared podium.
 // Reading this surface never begins a daily run or changes an attempt.
@@ -13,6 +16,10 @@ export function createV2Competition({
   getPackId,
   adventureName,
   getToday,
+  loadToday,
+  loadWeek,
+  header: headerTarget = () => null,
+  onBack = () => {},
   loadDaily,
   loadPage,
   questsOf,
@@ -22,8 +29,6 @@ export function createV2Competition({
   formatDuration,
   locale,
   onPlay,
-  onWeek,
-  onResult,
   onQuest,
   onChange = () => {},
   onClose = () => {},
@@ -48,6 +53,10 @@ export function createV2Competition({
   root.setAttribute('aria-labelledby', 'v2CompetitionTitle');
   const sheet = el('section', 'group-ranking-card v2-competition-sheet');
   root.append(sheet);
+  const closeControl = button('visually-hidden', t('app.close'), close);
+  closeControl.id = 'v2CompetitionClose';
+  closeControl.hidden = true;
+  root.append(closeControl);
   document.body.append(root);
   let state = {
     mode: 'challenges',
@@ -57,6 +66,9 @@ export function createV2Competition({
     scope: 'general',
     quest: null,
     scroll: 0,
+    day: null,
+    monday: null,
+    weekly: false,
   };
   let opener = null;
   let account = null,
@@ -104,7 +116,7 @@ export function createV2Competition({
         t,
         owner: () => context().owner,
         value: (row) =>
-          args.p_kind === 'adventure'
+          args.p_kind === 'adventure' || args.p_kind === 'week'
             ? formatPoints(row.points, locale())
             : formatDuration(row.score),
         loadPage: (offset, limit) => {
@@ -125,31 +137,16 @@ export function createV2Competition({
     );
   }
   function header() {
-    const head = el('div', 'beta-head');
-    const title = el('h2', '', t('v2.compTitle'));
+    const target = headerTarget() || sheet;
+    if (state.mode === 'challenges') return;
+    const back = button('v2-competition-back', '\u2039 ' + t('sky.title'), () => {
+      close();
+      onBack();
+    });
+    target.replaceChildren(back);
+    const title = el('h2', 'visually-hidden', t('v2.compRankings'));
     title.id = 'v2CompetitionTitle';
-    const closeButton = button('head-icon', '×', close);
-    closeButton.id = 'v2CompetitionClose';
-    closeButton.setAttribute('aria-label', t('app.close'));
-    head.append(title, closeButton);
-    const tabs = el('div', 'v2-ranking-tabs v2-competition-tabs');
-    tabs.setAttribute('role', 'group');
-    tabs.setAttribute('aria-label', t('v2.rankingMode'));
-    for (const [key, label] of [
-      ['challenges', 'v2.compChallenges'],
-      ['rankings', 'v2.compRankings'],
-    ]) {
-      const b = button('', t(label), () => {
-        state.mode = key;
-        state.view = 'board';
-        state.scope = 'general';
-        render();
-      });
-      b.dataset.competitionTab = key;
-      b.setAttribute('aria-pressed', String(state.mode === key));
-      tabs.append(b);
-    }
-    sheet.append(head, tabs);
+    sheet.append(title);
   }
   function adventure() {
     const pack = selectedPack();
@@ -248,80 +245,173 @@ export function createV2Competition({
     else sheet.append(list);
   }
   async function challenges() {
-    const today = getToday();
-    if (!today?.enabled) {
-      sheet.append(el('p', 'v2-competition-status', t('daily.errorUnavailable')));
-      return;
-    }
-    const hero = el('section', 'v2-competition-daily');
-    hero.append(el('h3', '', t('daily.title')), el('p', '', t('v2.homeDailyRule')));
-    const actions = el('div', 'v2-competition-actions');
-    const play = button('v2-competition-primary', t('v2.homeDailyPlay'), () => {
-      close();
-      onPlay();
-    });
-    play.dataset.competitionPlay = 'true';
-    const week = button('', t('daily.myWeek'), () => {
-      conceal();
-      onWeek(today.day, () => {
-        root.hidden = false;
-        onChange();
-        week.focus({ preventScroll: true });
-      });
-    });
-    week.dataset.competitionWeek = 'true';
-    actions.append(play, week);
-    hero.append(actions);
-    const own = el('p', 'v2-competition-status', t('ranking.loading'));
-    hero.append(own);
-    sheet.append(hero, scopeButtons(render));
     const request = generation,
       captured = account;
+    const current = () => request === generation && context().owner === captured && !root.hidden;
+    const status = el('p', 'v2-competition-status', t('daily.load'));
+    sheet.append(status);
     try {
-      const data =
-        dailyCache?.day === today.day &&
-        dailyCache.owner === captured &&
-        Date.now() - dailyCache.at < 30000
-          ? dailyCache.data
-          : await loadDaily(today.day);
-      if (request !== generation || context().owner !== captured || state.mode !== 'challenges')
+      const today = getToday() || (await loadToday());
+      if (!current()) return;
+      if (!today?.enabled) {
+        status.textContent = t('daily.errorUnavailable');
         return;
-      dailyCache = { day: today.day, owner: captured, at: Date.now(), data };
-      const run = data?.my_run,
-        done = ['completed', 'abandoned'].includes(run?.status);
-      play.textContent = t(
-        done
-          ? 'v2.homeDailyResult'
-          : run?.status === 'started'
-            ? 'v2.homeDailyResume'
-            : 'v2.homeDailyPlay',
+      }
+      state.day ??= today.day;
+      state.monday ??= weekMonday(state.day);
+      const period = el('div', 'v2-period');
+      const nav = weekNavigation(state.monday, today.day);
+      for (const [delta, day, label] of [
+        [-1, nav.previous, 'daily.prevWeek'],
+        [1, nav.next, 'daily.nextWeek'],
+      ]) {
+        const step = button('v2-sky-step', delta < 0 ? '\u2039' : '\u203a', () => {
+          state.monday = day;
+          state.day = day;
+          render();
+        });
+        step.disabled = !day;
+        step.setAttribute('aria-label', t(label));
+        if (delta < 0)
+          period.append(
+            step,
+            el(
+              'strong',
+              '',
+              formatWeekRange(state.monday, addDays(state.monday, 6), { t, locale: locale() }),
+            ),
+          );
+        else period.append(step);
+      }
+      (headerTarget() || sheet).replaceChildren(period);
+      const reusable = dailyCache?.monday === state.monday && Date.now() - dailyCache.at < 30000;
+      const week = reusable ? dailyCache.week : await loadWeek(state.monday);
+      if (!current()) return;
+      if (!reusable) dailyCache = { monday: state.monday, week, days: new Map(), at: Date.now() };
+      const cache = dailyCache;
+      const data = state.weekly
+        ? null
+        : cache.days.has(state.day)
+          ? cache.days.get(state.day)
+          : await loadDaily(state.day);
+      if (!current()) return;
+      if (!state.weekly) cache.days.set(state.day, data);
+      status.remove();
+      const title = el('h2', 'visually-hidden', t('v2.compChallenges'));
+      title.id = 'v2CompetitionTitle';
+      sheet.append(title);
+      const run = data?.my_run;
+      const done = ['completed', 'abandoned'].includes(run?.status);
+      if (!state.weekly && state.day === today.day && !done) {
+        const hero = el('section', 'v2-competition-daily');
+        hero.append(el('h3', '', t('daily.title')), el('p', '', t('v2.homeDailyRule')));
+        const play = button(
+          'v2-competition-primary',
+          t(run?.status === 'started' ? 'v2.homeDailyResume' : 'v2.homeDailyPlay'),
+          () => {
+            conceal();
+            onPlay(false, state.day);
+          },
+        );
+        play.dataset.competitionPlay = 'true';
+        hero.append(play);
+        sheet.append(hero);
+      }
+      const selector = el('div', 'v2-dates');
+      const weekly = button('v2-week-select', t('daily.weekRanking'), () => {
+        state.weekly = true;
+        render();
+      });
+      weekly.dataset.competitionWeek = 'true';
+      weekly.setAttribute('aria-pressed', String(state.weekly));
+      selector.append(weekly);
+      const dates = el('div', 'v2-date-days');
+      for (let i = 0; i < 7; i++) {
+        const day = addDays(state.monday, i);
+        const date = button(
+          '',
+          new Intl.DateTimeFormat(locale(), {
+            weekday: 'short',
+            day: 'numeric',
+            timeZone: 'UTC',
+          }).format(new Date(day + 'T12:00:00Z')),
+          () => {
+            state.day = day;
+            state.weekly = false;
+            render();
+          },
+        );
+        date.dataset.dailyDay = day;
+        date.setAttribute('aria-pressed', String(!state.weekly && state.day === day));
+        dates.append(date);
+      }
+      selector.append(dates);
+      sheet.append(selector);
+      sheet.append(
+        el(
+          'h3',
+          '',
+          state.weekly
+            ? t('daily.weekRanking')
+            : new Intl.DateTimeFormat(locale(), { dateStyle: 'full', timeZone: 'UTC' }).format(
+                new Date(state.day + 'T12:00:00Z'),
+              ),
+        ),
       );
-      play.onclick = () => {
-        if (done) {
-          conceal();
-          onResult(data, () => open({ mode: 'challenges', preserve: true }));
-        } else {
-          close();
-          onPlay();
-        }
-      };
+      if (state.day > today.day && !state.weekly) {
+        sheet.append(el('p', '', t('v2.compFutureCopy')));
+        return;
+      }
+      const own = el('section', 'v2-daily-personal');
+      const dayResult = week?.days?.find((d) => d.day === state.day);
+      const score =
+        run?.status === 'completed'
+          ? run.score
+          : !state.weekly && state.day < today.day && dayResult?.state === 'completed'
+            ? dayResult.run?.score
+            : null;
       const rank = data?.[state.scope]?.me?.rank;
-      const rankLabel = rank
-        ? t('daily.overallRank', { rank: t('daily.ordinal', { count: rank }, { type: 'ordinal' }) })
-        : null;
-      own.textContent =
-        run?.status === 'completed' && Number.isFinite(run.score)
-          ? [rankLabel, t('v2.compOfficialTime', { time: formatDuration(run.score) })]
-              .filter(Boolean)
-              .join(' · ')
-          : run?.status === 'started'
-            ? t('daily.resumeNote')
-            : '';
+      if (Number.isFinite(score))
+        own.append(el('strong', '', t('v2.compOfficialTime', { time: formatDuration(score) })));
+      if (rank)
+        own.append(
+          el(
+            'span',
+            '',
+            t('daily.overallRank', {
+              rank: t('daily.ordinal', { count: rank }, { type: 'ordinal' }),
+            }),
+          ),
+        );
+      if (!state.weekly && state.day <= today.day && run?.status === 'completed') {
+        const training = button('v2-training-link', t('daily.training'), () => {
+          conceal();
+          onPlay(true, state.day);
+        });
+        training.dataset.competitionTraining = 'true';
+        own.append(training);
+      }
+      sheet.append(own, el('h3', '', t('v2.compRankings')), scopeButtons(render));
+      if (state.weekly)
+        sheet.append(
+          el(
+            'p',
+            '',
+            t(week?.days?.every((d) => d.final) ? 'daily.weekFrozen' : 'daily.weekPending'),
+          ),
+        );
+      sheet.append(
+        board({
+          p_kind: state.weekly ? 'week' : 'daily',
+          p_day: state.weekly ? state.monday : state.day,
+          p_scope: state.scope,
+        }),
+      );
     } catch {
-      if (request === generation) own.textContent = t('groupRanking.signIn');
+      if (!current()) return;
+      status.textContent = t('ranking.unavailable');
+      sheet.append(button('v2-retry', t('app.retry'), render));
     }
-    if (request !== generation || context().owner !== captured) return;
-    sheet.append(board({ p_kind: 'daily', p_day: today.day, p_scope: state.scope }));
   }
   function syncContext() {
     if (context().owner !== account || context().client !== connection) {
@@ -360,13 +450,16 @@ export function createV2Competition({
       state.mode = mode;
       state.view = 'board';
       state.scope = 'general';
+      state.day = null;
+      state.monday = null;
+      state.weekly = false;
       if (adventureId) state.pack = adventureId;
     }
     document.body.dataset.v2CompetitionContext = 'true';
     root.hidden = false;
     render();
     onChange();
-    sheet.querySelector('[data-competition-tab]')?.focus({ preventScroll: true });
+    sheet.querySelector('button:not(:disabled)')?.focus({ preventScroll: true });
     return true;
   }
   root.addEventListener('click', (event) => {
@@ -390,6 +483,7 @@ export function createV2Competition({
   return {
     open,
     close,
+    conceal,
     root,
     refresh() {
       if (!root.hidden) render();

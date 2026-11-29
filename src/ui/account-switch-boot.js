@@ -26,6 +26,10 @@ try{
  }else{
  const authReturn=query.has('lumen_confirm')||query.has('code')||query.has('token_hash')||fragment.has('access_token');
  const storedSession=localStorage.getItem('sb-tjdjlavmusmncuszhsuw-auth-token');
+ const owner=localStorage.getItem('lumenCloudOwnerId');
+ if(!location.search&&!location.hash&&owner&&localStorage.getItem('lumenUxVariantV1:'+owner)==='v2'){
+  document.documentElement.dataset.v2Boot='pending';
+ }
  if(query.get('qa')!=='new'&&(authReturn||storedSession||sessionStorage.getItem('lumenAccountSwitchHoldV1')==='1')){
   const hold=document.getElementById('accountSwitchHold');
   // Cover the previous account immediately. Reveal the copy only once it

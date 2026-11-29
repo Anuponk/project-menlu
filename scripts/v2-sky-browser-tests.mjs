@@ -8,7 +8,7 @@ import { canonicalQuestList } from '../src/campaign/canonical-quests.js';
 
 const { send, evaluate, errors } = await connectBrowser();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-import {OWNER,BASE,DAY,dailyQuest,fixture} from './v2-browser-fixture.mjs';
+import { OWNER, BASE, DAY, dailyQuest, fixture } from './v2-browser-fixture.mjs';
 async function open({
   width,
   height,
@@ -51,6 +51,30 @@ try {
   await send('Runtime.enable');
   await send('Network.enable');
   await send('Network.setBlockedURLs', { urls: ['*supabase*'] });
+  // #1101: choose the owned canonical frontier, including the final adventure.
+  await open({ width: 390, height: 804, variant: 'frontier' });
+  assert.equal(
+    await evaluate('window.__startupGridShown'),
+    false,
+    'V2 startup never paints the playing grid',
+  );
+  const frontier = canonicalQuestList().find(
+    (q) => q.packId === canonicalQuestList().at(-1).packId,
+  );
+  assert.match(
+    await evaluate("v2Sky.querySelector('.v2-sky-arrows').textContent"),
+    new RegExp([...new Set(canonicalQuestList().map((q) => q.packId))].length + ' /'),
+  );
+  await evaluate("document.querySelector('#v2Nav [data-v2-tab=play]').click()");
+  await sleep(200);
+  const localPosition = await evaluate(
+    `(async()=>{const {canonicalQuestList}=await import('./src/campaign/canonical-quests.js');const q=canonicalQuestList().find(q=>q.legacyIndex===lumenDiagnostics.snapshot().levelIndex);return q.position})()`,
+    true,
+  );
+  assert.match(
+    await evaluate("document.getElementById('v2HeaderContext').textContent"),
+    new RegExp('Quête ' + localPosition + '\\b'),
+  );
   await open({ width: 390, height: 804, controlled: true });
   const pair = await evaluate(
     `(async()=>{
@@ -152,7 +176,7 @@ try {
       await capture('open');
       results.push({ width, height, variant, visible: first.visible, figure: first.figure });
       assert.equal(first.pressed, 'false');
-      assert(first.visible >= 6);
+      assert(first.visible >= 4, 'final two-line banner leaves at least two complete card rows');
       assert(first.figure >= 60);
       assert.equal(
         first.states.filter((s) => s === 'mastered').length,
@@ -193,8 +217,12 @@ try {
       );
       assert.match(await evaluate("v2Sky.querySelector('.v2-sky-ranking').textContent"), /^20e/);
       assert.equal(await evaluate('document.activeElement.className'), 'v2-sky-ranking');
-      assert.equal(await evaluate('window.__rankingReads'), 1,'overview rank read is cached');
-      assert.equal(await evaluate('window.__competitionRequests.length'),1,'one paged board read');
+      assert.equal(await evaluate('window.__rankingReads'), 1, 'overview rank read is cached');
+      assert.equal(
+        await evaluate('window.__competitionRequests.length'),
+        1,
+        'one paged board read',
+      );
       assert.equal(await evaluate('document.activeElement.matches(":focus-visible")'), false);
       await evaluate('v2Sky.scrollTop=0');
       await capture('rank');
@@ -236,8 +264,11 @@ try {
   await evaluate(`document.querySelector('#v2Nav [data-v2-tab="play"]').click()`);
   await sleep(250);
   // Jouer V2: no game in progress → the Jouer home; « Ouvrir la grille » shows the board.
-  assert.equal(await evaluate(`!document.getElementById('v2PlayHome').hidden`), true, 'Jouer home');
-  await evaluate(`document.querySelector('#v2PlayHome .v2-home-quest .v2-home-action').click()`);
+  assert.equal(
+    await evaluate(`document.getElementById('v2PlayHome').hidden`),
+    true,
+    'Jouer opens the grid',
+  );
   await evaluate(`(()=>{
     const go=()=>{if(!document.getElementById('questStart').hidden)document.getElementById('questGo').click()};
     go();
@@ -447,19 +478,38 @@ try {
     'a quest row leaves Mon ciel for the quest',
   );
   results.push({ questRowActs: true });
-  // D21/D22 / §8: Compétition contains the existing adventure board and scope controls.
+  // §11: Mon ciel links to the existing adventure board and scope controls.
   await open({ width: 360, height: 640 });
-  await evaluate(`document.querySelector('#v2Nav [data-v2-tab="rankings"]').click()`);
-  await sleep(300);
-  await evaluate(`document.querySelector('#v2Competition [data-competition-tab="rankings"]').click()`);
+  await evaluate(`document.querySelector('.v2-sky-ranking').click()`);
   await sleep(200);
-  const ranking=await evaluate(`({open:!document.getElementById('v2Competition').hidden,tab:document.querySelector('#v2Nav [aria-current]')?.dataset.v2Tab,friends:!!document.querySelector('#v2Competition .is-scope button:last-child:not(:disabled)'),nav:!document.getElementById('v2Nav').hidden})`);
-  assert.deepEqual(ranking,{open:true,tab:'rankings',friends:true,nav:true});
-  assert.deepEqual(await evaluate(`[...document.querySelectorAll('#v2Competition .lumen-rank-row')].map(row=>Number(row.dataset.position))`),[4,5,6,7,8,9,10,11,12,13],'adventure list is open immediately below the podium');
-  await evaluate(`document.querySelector('#v2Competition .is-scope button:last-child').click()`);await sleep(100);
-  assert.equal(await evaluate(`document.querySelector('#v2Competition .is-scope button:last-child').getAttribute('aria-pressed')`),'true');
-  await evaluate(`document.querySelector('#v2Nav [data-v2-tab="sky"]').click()`);await sleep(200);
-  assert.equal(await evaluate(`document.getElementById('v2Competition').hidden&&!document.getElementById('mapModal').hidden`),true,'another tab closes Competition');
+  const ranking = await evaluate(
+    `({open:!document.getElementById('v2Competition').hidden,tab:document.querySelector('#v2Nav [aria-current]')?.dataset.v2Tab,friends:!!document.querySelector('#v2Competition .is-scope button:last-child:not(:disabled)'),nav:!document.getElementById('v2Nav').hidden})`,
+  );
+  assert.deepEqual(ranking, { open: true, tab: 'sky', friends: true, nav: true });
+  assert.deepEqual(
+    await evaluate(
+      `[...document.querySelectorAll('#v2Competition .lumen-rank-row')].map(row=>Number(row.dataset.position))`,
+    ),
+    [4, 5, 6, 7, 8, 9, 10, 11, 12, 13],
+    'adventure list is open immediately below the podium',
+  );
+  await evaluate(`document.querySelector('#v2Competition .is-scope button:last-child').click()`);
+  await sleep(100);
+  assert.equal(
+    await evaluate(
+      `document.querySelector('#v2Competition .is-scope button:last-child').getAttribute('aria-pressed')`,
+    ),
+    'true',
+  );
+  await evaluate(`document.querySelector('#v2Nav [data-v2-tab="sky"]').click()`);
+  await sleep(200);
+  assert.equal(
+    await evaluate(
+      `document.getElementById('v2Competition').hidden&&!document.getElementById('mapModal').hidden`,
+    ),
+    true,
+    'another tab closes Competition',
+  );
   results.push({ rankings: true });
   // D12/D44: « Reprendre » shows the V2 game screen (header, quest line, labelled status, bar).
   await open({ width: 360, height: 640 });
@@ -480,7 +530,7 @@ try {
      fits:document.documentElement.scrollHeight<=innerHeight+1}})()`);
   assert.deepEqual(play, {
     head: true,
-    v1Head: true,
+    v1Head: false,
     journey: false,
     nav: true,
     labels: 2,
@@ -564,7 +614,25 @@ try {
           figure:Math.round(s.querySelector('.v2-detail-figure').getBoundingClientRect().height)}})())`).then(
         JSON.parse,
       );
+    assert.equal(await evaluate("v2Sky.querySelectorAll('.v2-quest-row.is-mastered').length"), 10);
     let d = await detail();
+    const timed = canonicalQuestList().find(
+      (q) =>
+        q.constellationId === canonicalQuestList()[0].constellationId &&
+        q.legacyIndex === null &&
+        q.position !== 3,
+    );
+    assert.match(
+      await evaluate(
+        `document.querySelector('[data-quest-id="${timed.id}"] .v2-quest-time').textContent`,
+      ),
+      new RegExp(
+        Math.floor((23 + timed.position * 7) / 60) +
+          ':' +
+          String((23 + timed.position * 7) % 60).padStart(2, '0'),
+      ),
+      'canonical official times stored on the quest remain visible',
+    );
     assert.deepEqual(
       [d.state, d.gold, d.rows, d.scroll, d.adventureArrows, d.pressed, d.title],
       ['mastered', true, 10, false, 0, 'false', 'Quêtes'],
@@ -593,8 +661,8 @@ try {
       ['complete', false, 'À compléter'],
       'complete is not gold; the filter follows the arrows',
     );
-    assert.equal(d.rows, 0, 'completed quests with missing badges stay outside the detail filter');
-    assert.match(d.empty, /Toutes les quêtes sont terminées/);
+    assert.equal(d.rows, 10, 'completed quests with missing badges stay in the detail filter');
+    assert.equal(d.empty, null);
     await evaluate(`document.querySelector('#v2Sky .v2-detail-filter').click()`);
     // « Badges ⓘ » opens the existing rules panel; Escape closes it and returns focus.
     await evaluate(`document.querySelector('#v2Sky .v2-detail-badges').click()`);
@@ -655,42 +723,11 @@ try {
     tap(card);const inside=m.hidden;tap(m);return {inside,outside:m.hidden}})()`);
   assert.deepEqual(dismiss, { inside: false, outside: true });
   results.push({ overviewDailyRemoved: true, outsideTap: true });
-  // Jouer V2 home: Défi du jour first, then the current quest; the week opens without any
-  // attempt; a game in progress reopens directly with the same attempt and clock.
+  // Jouer opens the existing quest directly and preserves its attempt across tabs.
   {
     await open({ width: 390, height: 804, daily: 'open' });
-    const home = () =>
-      evaluate(`JSON.stringify((()=>{const h=document.getElementById('v2PlayHome'),d=h.querySelector('.v2-home-daily');
-        return {home:!h.hidden,state:d?.dataset.state??null,primary:!!d?.querySelector('.v2-home-action.is-primary'),
-          rank:d?.querySelector('.v2-home-rank')?.textContent??null,week:!!d?.querySelector('.v2-home-week'),
-          quest:!!h.querySelector('.v2-home-quest'),order:[...h.querySelectorAll('article')].map(a=>a.className.includes('daily')?'daily':'quest'),
-          dot:document.querySelector('#v2Nav [data-v2-tab=play]').classList.contains('has-daily'),
-          scroll:document.documentElement.scrollHeight<=innerHeight+1}})())`).then(JSON.parse);
     await evaluate(`document.querySelector('#v2Nav [data-v2-tab="play"]').click()`);
-    await sleep(250);
-    assert.deepEqual(await home(), {
-      home: true,
-      state: 'open',
-      primary: true,
-      rank: null,
-      week: true,
-      quest: true,
-      order: ['daily', 'quest'],
-      dot: true,
-      scroll: true,
-    });
-    const stored = await evaluate(`localStorage.getItem('lumenActiveAttemptV1')`);
-    await evaluate(`document.querySelector('#v2PlayHome .v2-home-week').click()`);
-    await sleep(400);
-    assert.deepEqual(
-      await evaluate(
-        `({week:!document.getElementById('dailyWeekModal').hidden,intro:!document.getElementById('dailyIntro').hidden,daily:new URL(location.href).searchParams.has('daily'),attempt:localStorage.getItem('lumenActiveAttemptV1')})`,
-      ),
-      { week: true, intro: false, daily: false, attempt: stored },
-      'the week opens directly, without starting or consuming the daily attempt',
-    );
-    await evaluate(`document.getElementById('dailyWeekClose').click()`);
-    await evaluate(`document.querySelector('#v2PlayHome .v2-home-quest .v2-home-action').click()`);
+    assert.equal(await evaluate(`document.getElementById('v2PlayHome').hidden`), true);
     await evaluate(
       `(()=>{if(!document.getElementById('questStart').hidden)document.getElementById('questGo').click();document.querySelector('#board .cell').click()})()`,
     );
@@ -726,19 +763,7 @@ try {
       ),
       { open: false, focus: 'v2PlayMore' },
     );
-    // Played today: secondary « Voir mon résultat », the rank only when one was shown.
-    await open({ width: 390, height: 804, daily: 'done' });
-    await evaluate(
-      `localStorage.setItem('lumenDailyRankV1',JSON.stringify({day:'${DAY}',owner:'${OWNER}',rank:20}))`,
-    );
-    await evaluate(`document.querySelector('#v2Nav [data-v2-tab="play"]').click()`);
-    await sleep(250);
-    const done = await home();
-    assert.deepEqual(
-      { state: done.state, primary: done.primary, rank: done.rank, week: done.week, dot: done.dot },
-      { state: 'done', primary: false, rank: '20e', week: true, dot: false },
-    );
-    results.push({ jouerHome: true, weekWithoutAttempt: true, sameGame: true, menu: true });
+    results.push({ directQuest: true, sameGame: true, menu: true });
   }
   // The rank response may arrive while Badges is open: its origin must survive render.
   {
@@ -795,9 +820,9 @@ try {
     await evaluate(`document.querySelector('#v2Sky .v2-card').click()`);
     await capture('03-complete-missing-badges-390');
     await toggle();
-    assert.equal(await evaluate(`document.querySelectorAll('#v2Sky .v2-quest-row').length`), 0);
+    assert.equal(await evaluate(`document.querySelectorAll('#v2Sky .v2-quest-row').length`), 10);
     await capture('05-empty-390');
-    await evaluate(`document.querySelector('#v2Sky .v2-show-all').click()`);
+    await toggle();
     assert.equal(await evaluate(`document.querySelectorAll('#v2Sky .v2-quest-row').length`), 10);
     await open({ width: 390, height: 804, variant: 'journey' });
     await evaluate(`document.querySelector('#v2Sky .v2-card').click()`);
@@ -872,7 +897,7 @@ try {
       await evaluate(
         `[...document.querySelectorAll('#v2Sky .v2-quest-number')].map(e=>Number(e.textContent))`,
       ),
-      [5, 6, 7, 8, 9, 10],
+      [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
     );
     await capture('02-filtered-390');
     await toggle();

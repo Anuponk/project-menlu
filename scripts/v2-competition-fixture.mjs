@@ -26,6 +26,11 @@ export function competitionFixture(locale = 'fr', grant = true) {
       localStorage.setItem('__dailyRun',JSON.stringify(run));localStorage.setItem('__dailyBegins',String(Number(localStorage.getItem('__dailyBegins')||0)+1));
       return {data:{...run,server_now:new Date().toISOString(),resumed:!!old}};
     }
+    if(name==='lumen_daily_finish'){
+      const run={...JSON.parse(localStorage.getItem('__dailyRun')),status:args.p_status,score:args.p_seconds+15*args.p_hint+5*args.p_verify+5*args.p_guided};
+      localStorage.setItem('__dailyRun',JSON.stringify(run));
+      return {data:run};
+    }
     if(name==='lumen_daily_week')return {data:{monday:'2026-11-23',days:Array.from({length:7},(_,i)=>{const day='2026-11-'+(23+i);return {day,state:i===6?'future':i===2?'missed':'completed',final:i<5,run:i===2||i===6?null:{score:107},general_rank:i===2||i===6?null:20,general_total:27,friends_rank:4,friends_total:15}})}};
     if(name==='lumen_daily_archive')return {data:{day:args.p_day,quest_id:'${dailyQuest.id}',grid_revision:${dailyQuest.gridRevision}}};
     if(name==='lumen_get_commerce_config')return {data:{premium_enabled:true,archives:true,premiumEnabled:true}};

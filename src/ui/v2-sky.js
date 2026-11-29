@@ -3,7 +3,7 @@
 // Counts come from the catalogue and the loaded progress (celestialScope); access
 // from the same decisions as V1 (accessible packs, unlocked constellations). Opening
 // a constellation, the shop, the daily challenge or resuming reuses V1 entry points.
-import { celestialMastered, celestialScope } from './celestial-progress.js';
+import { celestialMastered, celestialScope, questHasMissingBadges } from './celestial-progress.js';
 import { astronomicalIllumination, astronomicalPrimarySvg } from './astronomical-reference-svg.js';
 import { adventureDisplayName } from './adventure-copy.js';
 import { attachSwipe } from './v2-swipe.js';
@@ -79,6 +79,7 @@ export function createV2Sky({
   getSelectedPackId,
   adventureRank = () => null,
   onRanking = () => {},
+  onRender = () => {},
   questsOf,
   packQuests,
   unlocked,
@@ -174,6 +175,7 @@ export function createV2Sky({
     root.dataset.mode = detailId ? 'detail' : 'overview';
     if (detailId) {
       renderDetail();
+      onRender();
       return;
     }
     const all = packs();
@@ -231,17 +233,17 @@ export function createV2Sky({
     bar.value = model.percent;
     bar.setAttribute('aria-label', t('v2.skyPercent', { percent: model.percent }));
     summary.append(head, totals, bar);
-    const ranking = el('button', 'v2-sky-ranking', t('v2.viewAdventureRanking'));
+    const ranking = el('button', 'v2-sky-ranking');
+    const position = el('strong', 'v2-sky-rank');
+    ranking.append(position, el('span', '', t('v2.viewAdventureRanking')));
     ranking.type = 'button';
     ranking.addEventListener('click', () => onRanking(pack, ranking));
     summary.append(ranking);
     if (!root.hidden && !host.closest('[hidden]')) {
       Promise.resolve(adventureRank(pack.id)).then((place) => {
         if (!ranking.isConnected || root.hidden || detailId || packId !== pack.id) return;
-        ranking.textContent =
-          (Number.isSafeInteger(place) && place > 0
-            ? t('v2.adventurePlace', { place }) + ' · '
-            : '') + t('v2.viewAdventureRanking');
+        position.textContent = Number.isSafeInteger(place) && place > 0
+          ? t('v2.adventurePlace', { place }) + ' · ' : '';
       });
     }
 
@@ -297,6 +299,7 @@ export function createV2Sky({
     }
     if (!grid.childElementCount) grid.append(el('p', 'v2-sky-empty', t('v2.skyFilterEmpty')));
     root.append(summary, hint, toggle, grid);
+    onRender();
   }
 
   function openDetail(entry, { focus = true } = {}) {
@@ -304,7 +307,7 @@ export function createV2Sky({
     revealed = null;
     onConstellation(entry);
     render();
-    if (focus) root.querySelector('.v2-detail-back')?.focus({ preventScroll: true });
+    if (focus) (document.querySelector('#v2HeaderContext button') || root.querySelector('.v2-detail-back'))?.focus({ preventScroll: true });
   }
 
   function closeDetail() {
@@ -482,8 +485,8 @@ export function createV2Sky({
     for (const [index, quest] of quests.entries()) {
       const info = questInfo(quest);
       const held = celestialScope(getProgress(), [quest]).badges ?? {};
-      // #1101 §6: unfinished quests only; missing badges remain a separate objective.
-      if (filter && info.state === 'solved') continue;
+      const mastered = info.state === 'solved' && !questHasMissingBadges(getProgress(), quest);
+      if (filter && mastered) continue;
       shown++;
       // #1101: 1 to 10 within the constellation; ids and other screens keep their ordinals.
       const number = index + 1;
@@ -500,12 +503,13 @@ export function createV2Sky({
       row.type = 'button';
       row.dataset.questId = quest.id;
       row.dataset.state = info.state;
+      row.classList.toggle('is-mastered', mastered);
       row.append(el('strong', 'v2-quest-number', String(number)));
       row.append(
         el(
           'span',
           'v2-quest-status',
-          info.state === 'solved' ? '✓' : info.state === 'ready' ? '▶ ' + t('v2.playQuest') : '🔒',
+          info.state === 'solved' ? (mastered ? '' : '✓') : info.state === 'ready' ? '▶ ' + t('v2.playQuest') : '🔒',
         ),
       );
       if (info.state === 'solved') {

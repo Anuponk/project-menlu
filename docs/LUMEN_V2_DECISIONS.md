@@ -145,3 +145,30 @@ Bêta privée par compte : interrupteur serveur `ux_preview` (désactivé) + cap
 `ux_v2_preview`, invités exclus, bascule bloquée pendant une tentative. La migration
 `20261128150200_lumen_ux_v2_lab_1087.sql` est appliquée en production depuis le 28/11 (D37),
 accès limité au compte du propriétaire.
+## Retours ciblés du 29 novembre, issue #1101 §9–10
+
+Au lancement normal V2, Mon ciel précède la grille pendant la restauration de la
+préférence. La page initiale suit la prochaine quête canonique accessible.
+Dans le détail, « À compléter » conserve les quêtes non terminées et celles dont
+les badges sont incomplets. Le rond numéroté devient doré lorsque tous les badges
+sont acquis. Les chronos officiels lisent aussi les projections canoniques directes.
+Dans Jouer, Continuer affiche la position locale dans la constellation.
+Ces six corrections excluent le Défi du jour et conservent le filtre de l’accueil.
+
+## Arbitrage final Défis et classements, issue #1101 §11
+
+Le lancement normal reste sur Mon ciel. Jouer ouvre ensuite directement la grille
+normale ; Défis possède son onglet. L’en-tête compact et les quatre onglets restent
+visibles en jeu. Cette décision remplace les anciennes entrées Compétition et la
+carte Défi dans l’accueil Jouer.
+
+Défis réunit la sélection jour/semaine, le lancement puis le résultat officiel et
+le classement déplié. Consulter ou sortir avant le premier geste ne démarre aucun
+essai. Le premier geste demande le début officiel existant ; pause et changement
+d’onglet conservent la tentative. Seul Quitter confirmé abandonne un essai engagé.
+La quête normale utilise toujours son emplacement de sauvegarde distinct.
+L’entraînement ne modifie pas le classement et revient à la sélection précédente.
+
+Le bandeau Mon ciel réserve les côtés aux flèches, puis une ligne au rang doré et
+au lien de classement sans cadre. Les vues aventure et quête existantes conservent
+leur contexte de retour. Aucun changement V1, barème, droit ou schéma serveur.
