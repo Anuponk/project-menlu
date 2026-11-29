@@ -113,6 +113,15 @@ Tous les écarts relevés sont comblés ou arbitrés (D26–D29).
 
 Tranchés le 28/11 : D10/D14 (flèches en haut), D4–D5/D15 (quêtes + badges à égalité), E49/D16 (différé), E50/D17 (une fois au premier usage).
 
+## Recette mobile #1101 (29/11)
+
+- Jeu : titre de quête complet sur plusieurs lignes (statut de qualification sur la ligne de la constellation) ; la barre Rapidité a sa propre bande sous le chrono.
+- Notifications : ouvrir ou balayer retire de la liste active (état local par compte), sans accepter, refuser ni supprimer ; cloche neutre à zéro.
+- Social (E27) : titre « Social », groupes Amis / Duels / Activité, croix masquée (la barre du bas sert de sortie). Toutes les entrées existantes sont conservées ; la maquette ne place pas Mes cercles, Inviter des amis, Défi du jour ni Classements, rangés provisoirement dans le groupe le plus proche (arbitrage à confirmer).
+- Mon espace (E35) : groupes Compte / Services / Partager, langue et sons tiennent en 360 px. Écarts restants sans arbitrage : pas d'entrée Boutique ni Rappels dédiée, « Bilan personnel » non livré (Statistiques avancées existantes), présentation en panneau et non en page.
+- Constellation : numéros 1–10, meilleur chrono officiel local, rang personnel (`lumen_my_quest_places`), « Fiche astronomique », pas de filtre « À compléter » sur cet écran.
+- Mon ciel : Défi non joué en action principale jaune, « Reprendre » en secondaire.
+
 ## Hors prototype (rappel #1087)
 
 Bêta privée par compte : interrupteur serveur `ux_preview` (désactivé) + capacité

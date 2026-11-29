@@ -726,6 +726,12 @@ jobs:
             -f supabase/migrations/20261128150000_ranking_participation_1077.sql \
             -f supabase/migrations/20261128150000_ranking_participation_1077.sql \
             -f scripts/fixtures/ranking-participation-1077.sql
+      - name: Verify the bounded personal quest places of one constellation (#1101)
+        env:
+          PGPASSWORD: isolated-test-only
+          LUMEN_SQL_FIXTURE: '1'
+        run: |
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1             -f supabase/migrations/20261129100000_quest_personal_places_1101.sql             -f supabase/migrations/20261129100000_quest_personal_places_1101.sql             -f scripts/fixtures/quest-personal-places-1101.sql
       - name: Verify activity phases, replay distribution and distinct quests (#1044)
         env:
           PGPASSWORD: isolated-test-only

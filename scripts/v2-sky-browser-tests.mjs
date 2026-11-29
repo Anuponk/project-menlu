@@ -107,6 +107,22 @@ try {
      fits:hint.getBoundingClientRect().bottom<=nav.getBoundingClientRect().top+1&&document.documentElement.scrollHeight<=innerHeight+1,
      time:document.getElementById('time').textContent.trim()};
   })()`);
+  // #1101: the quest title is complete (wraps, never clipped) and the Rapidité bar has its
+  // own band: it overlaps neither « n × n · Difficulté », the clock digits nor the guardians.
+  const header =
+    await evaluate(`(()=>{const c=document.getElementById('speedCountdown');c.hidden=false;
+    const box=id=>document.getElementById(id).getBoundingClientRect();const q=document.querySelector('.v2-play-quest');
+    const over=(a,b)=>a.left<b.right&&b.left<a.right&&a.top<b.bottom&&b.top<a.bottom;
+    const bar=box('speedCountdown'),out={wraps:getComputedStyle(q).whiteSpace!=='nowrap'&&q.scrollWidth<=q.clientWidth+1,
+      full:q.textContent.includes('(')&&!q.textContent.includes('…'),
+      clear:!['difficulty','time','count'].some(id=>over(bar,box(id)))};c.hidden=true;return out})()`);
+  assert.deepEqual(header, { wraps: true, full: true, clear: true }, 'V2 game header at 360 × 640');
+  // #1101: without an active notification the bell is neutral.
+  assert.equal(
+    await evaluate(`document.getElementById('v2Bell').classList.contains('is-active')`),
+    false,
+    'neutral bell with no active notification',
+  );
   assert.match(clue.copy, /^.+ · \+15 s$/, 'the live hint includes its penalty');
   assert.equal(clue.color, 'rgb(255, 223, 153)', 'the feedback retains the gold from E11');
   assert.equal(clue.after, true, 'the hint appears beneath the command row');
@@ -116,7 +132,9 @@ try {
   assert.match(clue.time, /0:1[56]/, 'the existing hint penalty is reflected in the clock');
   await evaluate(`document.getElementById('hintClose').click()`);
   assert.equal(
-    await evaluate(`document.getElementById('hintCard').hidden&&document.activeElement.id==='hint'`),
+    await evaluate(
+      `document.getElementById('hintCard').hidden&&document.activeElement.id==='hint'`,
+    ),
     true,
     'dismissing the hint returns focus to Indice',
   );
@@ -159,7 +177,9 @@ try {
     assert(s.cards >= 1 && s.cards === expected, 'one card per catalogue constellation');
     assert.equal(s.fits, true, 'D30: Mon ciel fits ' + width + 'x' + height + ' without scrolling');
     assert.equal(
-      await evaluate(`[...document.querySelectorAll('.v2-card-name')].every(e=>getComputedStyle(e).whiteSpace!=='nowrap'&&e.scrollWidth<=e.clientWidth+1)`),
+      await evaluate(
+        `[...document.querySelectorAll('.v2-card-name')].every(e=>getComputedStyle(e).whiteSpace!=='nowrap'&&e.scrollWidth<=e.clientWidth+1)`,
+      ),
       true,
       'long constellation names can wrap without clipping',
     );
@@ -193,14 +213,25 @@ try {
       await evaluate(`(()=>{const row=document.querySelector('#v2Sky .v2-quest-row[data-state="locked"]');if(!row)return 'none';row.click();
       const again=document.querySelector('#v2Sky .v2-quest-row[data-state="locked"]');const r=document.getElementById(again.getAttribute('aria-controls'));return r&&!r.hidden&&r.textContent.trim().length>0})()`);
     assert.notEqual(reason, false, 'a locked quest explains its prerequisite');
-    // D10/D2: constellation arrows keep the « À compléter » filter.
-    await evaluate(`document.querySelector('#v2Sky .v2-detail-filter').click()`);
-    await sleep(100);
-    const moved = await evaluate(
-      `(()=>{const n=document.querySelector('#v2Sky [data-v2-constellation-step="1"]');if(!n||n.disabled)return null;n.click();return document.querySelector('#v2Sky .v2-detail-filter').getAttribute('aria-pressed')})()`,
+    // #1101: rows are numbered 1–10 within the constellation, without prefix; every quest
+    // is listed (no « À compléter » on this screen) and the fact sheet keeps its full name.
+    const rows = await evaluate(
+      `JSON.stringify({numbers:[...document.querySelectorAll('#v2Sky .v2-quest-number')].map(e=>e.textContent),
+        filter:!!document.querySelector('#v2Sky .v2-detail-filter'),fact:document.querySelector('#v2Sky .v2-detail-fact')?.textContent.trim()??null,
+        ranks:[...document.querySelectorAll('#v2Sky .v2-quest-rank')].map(e=>e.textContent)})`,
+    ).then(JSON.parse);
+    assert.deepEqual(
+      rows.numbers,
+      rows.numbers.map((_, i) => String(i + 1)),
+      'quests numbered from 1 without prefix',
     );
-    if (moved !== null) assert.equal(moved, 'true', 'the filter survives the constellation arrows');
-    await evaluate(`document.querySelector('#v2Sky .v2-detail-filter').click()`);
+    assert.equal(rows.filter, false, '« À compléter » is not offered on the V2 detail');
+    assert.equal(rows.numbers.length, s.rows, 'every quest is listed');
+    if (rows.fact !== null) assert.match(rows.fact, /Fiche astronomique$/);
+    assert(
+      rows.ranks.every((rank) => rank === ''),
+      'no invented place without a server answer',
+    );
     await evaluate(`document.querySelector('#v2Sky .v2-detail-back').click()`);
     await sleep(150);
     s = await state();
@@ -250,7 +281,9 @@ try {
      friends:bar?.querySelectorAll('.is-scope button')[1]?.disabled===false,nav:!document.getElementById('v2Nav').hidden}})()`);
   assert.deepEqual(ranking, { open: true, bar: true, tab: 'rankings', friends: true, nav: true });
   assert.deepEqual(
-    await evaluate(`[...document.querySelectorAll('#groupRankingBody .lumen-rank-row')].map(row=>Number(row.dataset.place))`),
+    await evaluate(
+      `[...document.querySelectorAll('#groupRankingBody .lumen-rank-row')].map(row=>Number(row.dataset.place))`,
+    ),
     [4, 5, 6, 7, 8, 9, 10, 11, 12, 13],
     'Classements opens the first page below the podium without a second gesture',
   );
@@ -363,11 +396,25 @@ try {
   for (const daily of ['open', 'done']) {
     await open({ width: 360, height: 640, daily });
     assert.deepEqual(
-      await evaluate(`({banner:getComputedStyle(document.getElementById('openDaily')).display!=='none',card:document.querySelector('.v2-daily-card')?.dataset.v2Daily})`),
+      await evaluate(
+        `({banner:getComputedStyle(document.getElementById('openDaily')).display!=='none',card:document.querySelector('.v2-daily-card')?.dataset.v2Daily})`,
+      ),
       { banner: false, card: daily },
     );
     await evaluate(`document.querySelector('.v2-sky-badges').click()`);
-    assert.equal((await state()).fits, true, 'Badges also fits when the daily challenge is ' + daily);
+    assert.equal(
+      (await state()).fits,
+      true,
+      'Badges also fits when the daily challenge is ' + daily,
+    );
+    // #1101: one Défi entry; gold primary while unplayed, « Reprendre » stays secondary.
+    assert.deepEqual(
+      await evaluate(`({cards:document.querySelectorAll('#v2Sky .v2-daily-card').length,
+        first:document.querySelector('#v2Sky .v2-sky-actions').classList.contains('is-daily-first'),
+        resume:!!document.querySelector('#v2Sky .v2-sky-resume')})`),
+      { cards: 1, first: daily === 'open', resume: true },
+      'Défi emphasis when ' + daily,
+    );
     if (daily === 'open') {
       await evaluate(`document.querySelector('.v2-daily-card').click()`);
       await sleep(400);
@@ -387,12 +434,16 @@ try {
   assert.equal(v1.ux, 'v1');
   assert.equal(v1.sky, false);
   assert.equal(
-    await evaluate(`!document.getElementById('openDaily').hidden&&getComputedStyle(document.getElementById('openDaily')).display!=='none'`),
+    await evaluate(
+      `!document.getElementById('openDaily').hidden&&getComputedStyle(document.getElementById('openDaily')).display!=='none'`,
+    ),
     true,
     'V1 shows its established daily entry',
   );
   assert.equal(
-    await evaluate(`!!(document.getElementById('hintCard').compareDocumentPosition(document.querySelector('.actions'))&Node.DOCUMENT_POSITION_FOLLOWING)`),
+    await evaluate(
+      `!!(document.getElementById('hintCard').compareDocumentPosition(document.querySelector('.actions'))&Node.DOCUMENT_POSITION_FOLLOWING)`,
+    ),
     true,
     'V1 retains the original hint placement',
   );

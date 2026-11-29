@@ -22,7 +22,9 @@ export function readNotificationState(storage,owner){
   return {version:1,baseline:raw.baseline===true,
    outgoing:list(raw.outgoing,x=>typeof x==='string').slice(0,500),
    accepted:list(raw.accepted,x=>x&&typeof x.nickname==='string'&&Number.isFinite(x.at)).slice(0,100),
-   seen:list(raw.seen,x=>typeof x==='string').slice(0,500)};
+   seen:list(raw.seen,x=>typeof x==='string').slice(0,500),
+   // #1101 (V2 only): notifications set aside from the active list; absent for V1 users.
+   ...(Array.isArray(raw.dismissed)?{dismissed:list(raw.dismissed,x=>typeof x==='string').slice(-500)}:{})};
  }catch{return emptyNotificationState()}
 }
 export function writeNotificationState(storage,owner,state){
@@ -81,6 +83,20 @@ export function markSeen(state,events,ids=events.map(e=>e.id)){
  return {...state,seen:[...new Set([...state.seen.filter(id=>live.has(id)),...ids])].slice(-500)};
 }
 
+// #1101 (V2): set a notification aside without acting on its object. Ids carry their
+// version (request date, challenge id, unread count), so a new event is active again.
+export function dismissNotification(state,events,id){
+ const live=new Set(events.map(e=>e.id));
+ return {...state,dismissed:[...new Set([...(state.dismissed||[]).filter(x=>live.has(x)),id])].slice(-500)};
+}
+export function activeNotifications(events,dismissed=[]){
+ const aside=new Set(dismissed);
+ return events.filter(e=>!aside.has(e.id));
+}
+// Pure: horizontal stroke long enough to set a row aside (vertical scroll and taps keep theirs).
+export const DISMISS_SWIPE_MIN=64;
+export function isDismissSwipe(dx,dy){return Math.abs(dx)>=DISMISS_SWIPE_MIN&&Math.abs(dx)>1.5*Math.abs(dy)}
+
 export function relativeTime(at,now=Date.now(),t=key=>key){
  if(!at)return '';
  const minutes=Math.max(0,Math.floor((now-at)/60000));
@@ -93,7 +109,7 @@ export function relativeTime(at,now=Date.now(),t=key=>key){
 // Screen controller: fetches through the existing clients, renders the panel
 // list, keeps the read state and refreshes on reconnection. Never shows a toast.
 export function createSocialNotifications({doc=globalThis.document,t=key=>key,storage=globalThis.localStorage,getOwner=()=>null,
- fetchFriends,fetchInbox,fetchSent,questLabel=()=>'',open=()=>{},onChange=()=>{},now=()=>Date.now(),minInterval=30000}={}){
+ fetchFriends,fetchInbox,fetchSent,questLabel=()=>'',open=()=>{},onChange=()=>{},now=()=>Date.now(),minInterval=30000,dismissible=()=>false}={}){
  let events=[],status='idle',lastFetch=0,pending=null,owner=null,highlight=new Set();
  const state=()=>readNotificationState(storage,owner);
  async function refresh({force=false}={}){
@@ -107,7 +123,9 @@ export function createSocialNotifications({doc=globalThis.document,t=key=>key,st
     if(getOwner()!==owner)return events;
     const next=trackFriendships(state(),friends||[],now());
     events=deriveSocialEvents({friends:friends||[],received:inbox?.received||[],sent:sent||[],accepted:next.accepted,questLabel,t,now:now()});
-    writeNotificationState(storage,owner,markSeen(next,events,[]));
+    const kept=markSeen(next,events,[]);
+    if(Array.isArray(kept.dismissed)){const live=new Set(events.map(e=>e.id));kept.dismissed=kept.dismissed.filter(id=>live.has(id))}
+    writeNotificationState(storage,owner,kept);
     status='ready';lastFetch=now();
    }catch{status=events.length?'stale':'error'}
    finally{pending=null;onChange()}
@@ -118,8 +136,9 @@ export function createSocialNotifications({doc=globalThis.document,t=key=>key,st
  function extraCount(){return owner&&owner===getOwner()?unseenAcceptedCount(events,state().seen):0}
  function render(list,{empty,error}={}){
   if(!list)return;
-  const read=new Set(state().seen),stamp=now();
-  list.replaceChildren(...events.map(event=>{
+  const current=state(),read=new Set(current.seen),stamp=now(),aside=dismissible();
+  const shown=aside?activeNotifications(events,current.dismissed):events;
+  list.replaceChildren(...shown.map(event=>{
    const b=doc.createElement('button');b.type='button';b.classList.add('social-hub-item','social-notification');
    b.dataset.notificationId=event.id;b.dataset.kind=event.kind;b.setAttribute('role','listitem');
    const fresh=!read.has(event.id)||highlight.has(event.id);if(fresh)b.classList.add('unread');
@@ -130,15 +149,36 @@ export function createSocialNotifications({doc=globalThis.document,t=key=>key,st
    const small=doc.createElement('small');small.textContent=[event.actionable?t('social.toDo'):null,relativeTime(event.at,stamp,t)].filter(Boolean).join(' · ');
    label.append(strong,small);b.append(icon,label);
    if(fresh){const chip=doc.createElement('span');chip.className='social-new';chip.textContent=t('social.new');b.append(chip)}
-   b.addEventListener('click',()=>open(event));
+   if(aside){
+    // #1101 (V2): opening consults the notification and leaves the active list; a
+    // horizontal swipe sets it aside unopened. Neither accepts, declines nor deletes.
+    b.addEventListener('click',()=>{dismiss(event.id);open(event)});
+    attachDismissSwipe(b,event.id);
+   }else b.addEventListener('click',()=>open(event));
    return b;
   }));
-  if(empty)empty.hidden=!!events.length||status==='guest'||status==='error';
+  if(empty)empty.hidden=!!shown.length||status==='guest'||status==='error';
   if(error){error.hidden=!(status==='error'||status==='stale');error.textContent=t(status==='stale'?'social.stale':'social.error')}
  }
  // Opening the list reads it; opening « Mes amis » reads acceptances too.
  // Unread items stay highlighted during the current viewing, then read.
+ function dismiss(id){if(!owner||!events.some(e=>e.id===id))return;writeNotificationState(storage,owner,dismissNotification(state(),events,id));onChange()}
+ function activeCount(){return owner&&owner===getOwner()?activeNotifications(events,state().dismissed).length:0}
+ function attachDismissSwipe(row,id){
+  let start=null,swiped=false;
+  row.style.touchAction='pan-y';
+  row.addEventListener('pointerdown',event=>{start={x:event.clientX,y:event.clientY,id:event.pointerId};swiped=false});
+  row.addEventListener('pointermove',event=>{if(!start||event.pointerId!==start.id)return;const dx=event.clientX-start.x;if(Math.abs(dx)>Math.abs(event.clientY-start.y))row.style.transform='translateX('+dx+'px)'});
+  const end=event=>{
+   if(!start||event.pointerId!==start.id)return;
+   const dx=event.clientX-start.x,dy=event.clientY-start.y;start=null;row.style.transform='';
+   if(event.type==='pointerup'&&isDismissSwipe(dx,dy)){swiped=true;dismiss(id)}
+  };
+  row.addEventListener('pointerup',end);row.addEventListener('pointercancel',end);
+  // The click that ends a swipe never opens the notification.
+  row.addEventListener('click',event=>{if(!swiped)return;swiped=false;event.preventDefault();event.stopImmediatePropagation()},true);
+ }
  function markAllSeen(){if(!owner)return;const read=new Set(state().seen);highlight=new Set(events.filter(e=>!read.has(e.id)).map(e=>e.id));writeNotificationState(storage,owner,markSeen(state(),events));onChange()}
  function markKindSeen(kind){if(!owner)return;writeNotificationState(storage,owner,markSeen(state(),events,events.filter(e=>e.kind===kind).map(e=>e.id)));onChange()}
- return {refresh,extraCount,render,markAllSeen,markKindSeen,events:()=>events,status:()=>status};
+ return {refresh,extraCount,render,markAllSeen,markKindSeen,dismiss,activeCount,events:()=>events,status:()=>status};
 }

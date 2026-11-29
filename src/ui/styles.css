@@ -2301,3 +2301,60 @@ html[data-ux="v2"] #hintCard #hintClose{color:inherit!important;border-color:tra
 html[data-ux="v2"][data-v2-nav="on"] .game-core{padding-bottom:calc(58px + env(safe-area-inset-bottom))}
 html[data-ux="v2"] .game-core>.head{margin-bottom:2px}
 html[data-ux="v2"] .v2-play-title{justify-items:start;text-align:left}
+/* #1101 · V2 game header: the quest title and its progress wrap in full (no ellipsis). */
+html[data-ux="v2"] .v2-play-constellation,html[data-ux="v2"] .v2-play-quest{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+html[data-ux="v2"] .v2-play-quest{font-size:15px;line-height:1.15}
+html[data-ux="v2"] .v2-play-constellation{font-size:11px;line-height:1.2}
+html[data-ux="v2"] .v2-play-head:not([hidden]){margin-bottom:4px;padding-bottom:4px}
+/* #1101 · the Rapidité bar gets its own reserved band under the clock: it never covers
+   « 8 × 8 · Difficulté », the clock digits or the guardians, and appearing does not move the grid. */
+html[data-ux="v2"] .game-core .status{position:relative;padding-bottom:11px}
+html[data-ux="v2"] .game-core .status #difficulty{max-width:30%;white-space:normal!important;line-height:1.2!important}
+html[data-ux="v2"] .game-core .speed-countdown{bottom:1px;height:9px;width:min(36%,150px);gap:4px}
+html[data-ux="v2"] .game-core .speed-countdown-icon{font-size:11px}
+/* #1101 · the bell is neutral without an active notification, gold with one. */
+html[data-ux="v2"] .v2-bell:not(.is-active)>span:first-child{filter:grayscale(1) brightness(1.6);opacity:.7}
+html[data-ux="v2"] .social-notification{transition:transform .15s ease}
+/* #1101 · E27 Social: Amis / Duels / Activité over the existing entries (V2 only, V1 order kept). */
+.v2-group{margin:6px 2px 0;font-size:14px;font-weight:900;color:#eafaff}
+html[data-ux="v2"] #socialHubClose{display:none}
+html[data-ux="v2"] #socialHubMenu>[data-v2-group="friends"]{order:1}
+html[data-ux="v2"] #socialHubMenu>#openFriends{order:2}
+html[data-ux="v2"] #socialHubMenu>#openCircles{order:3}
+html[data-ux="v2"] #socialHubMenu>#inviteLumenFriends{order:4}
+html[data-ux="v2"] #socialHubMenu>[data-v2-group="duels"]{order:5}
+html[data-ux="v2"] #socialHubMenu>#openMyChallenges{order:6}
+html[data-ux="v2"] #socialHubMenu>[data-v2-group="activity"]{order:7}
+html[data-ux="v2"] #socialHubMenu>#socialNotifications{order:8}
+html[data-ux="v2"] #socialHubMenu>#socialDaily{order:9}
+html[data-ux="v2"] #socialHubMenu>#socialRankings{order:10}
+html[data-ux="v2"] #socialHubMenu{gap:6px}
+/* #1101 · E35 Mon espace: Compte / Services / Partager; language and sound fit at 360 px. */
+html[data-ux="v2"] .my-space-list>.v2-group{order:0;margin:8px 2px 2px}
+html[data-ux="v2"] .my-space-list>[data-v2-group="account"]{order:1}
+html[data-ux="v2"] .my-space-list>#gameLocaleSetting{order:2}
+html[data-ux="v2"] .my-space-list>#mySpaceAccount{order:3}
+html[data-ux="v2"] .my-space-list>#mySpaceData{order:4}
+html[data-ux="v2"] .my-space-list>[data-v2-group="services"]{order:5}
+html[data-ux="v2"] .my-space-list>#tutorialHelp{order:6}
+html[data-ux="v2"] .my-space-list>#premiumStatsBtn{order:7}
+html[data-ux="v2"] .my-space-list>#betaFeedbackBtn{order:8}
+html[data-ux="v2"] .my-space-list>#myReportsBtn{order:9}
+html[data-ux="v2"] .my-space-list>#mySpaceAbout{order:10}
+html[data-ux="v2"] .my-space-list>[data-v2-group="share"]{order:11}
+html[data-ux="v2"] .my-space-list>#mySpaceShareLumen{order:12}
+html[data-ux="v2"] .my-space .my-space-language{gap:8px}
+html[data-ux="v2"] .my-space-language label{flex:0 0 auto}
+html[data-ux="v2"] .my-space-language select{flex:1 1 auto;min-width:0;max-width:none}
+html[data-ux="v2"] .my-space .my-space-sound{flex:0 0 auto;width:auto;margin-top:0}
+/* #1101 · constellation rows: number 1–10 · best official time · personal place · badges. */
+html[data-ux="v2"] .v2-quest-row{grid-template-columns:1.6em auto minmax(0,1fr) auto}
+html[data-ux="v2"] .v2-quest-status{min-width:3.6em}
+.v2-quest-number{font-variant-numeric:tabular-nums;text-align:center}
+.v2-quest-rank{min-width:0;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;text-align:left;color:#9fd7f5}
+.v2-quest-rank:empty{visibility:hidden}
+/* #1101 · Mon ciel home: the unplayed Défi leads in gold, « Reprendre » stays as secondary. */
+.v2-sky-actions.is-daily-first .v2-daily-card{order:-1;flex:1;max-width:none;border:0;background:var(--lumen-gold);color:#17120a;font-weight:900}
+.v2-sky-actions.is-daily-first .v2-daily-card small{opacity:.8}
+.v2-sky-actions.is-daily-first .v2-daily-dot{background:#17120a;box-shadow:none}
+.v2-sky-actions.is-daily-first .v2-sky-resume{flex:0 1 auto;max-width:48%;border:1px solid #36526b;background:transparent;color:#e8f6ff;font-weight:800}

@@ -5,6 +5,22 @@
 // Every action clicks the existing control (openSky, attemptPause, tutorialHelp), so the
 // attempt engine, clock, penalties and saves are untouched. Switching back restores V1.
 
+// #1101: the V1 label carries the quest line and, appended, its qualification status;
+// V2 shows both in full (wrapping) instead of one truncated string: the status joins the
+// small constellation line so the grid keeps its height.
+export function questLabelParts(label) {
+  if (!label) return { quest: '', status: '' };
+  const statusNode = label.querySelector?.('.badge-qualification-status');
+  const quest = [...label.childNodes]
+    .filter((node) => node !== statusNode)
+    .map((node) => node.textContent)
+    .join('')
+    .replace(/\s+/g, ' ')
+    .trim();
+  const status = (statusNode?.textContent ?? '').replace(/^[\s·]+/, '').trim();
+  return { quest, status };
+}
+
 export function createV2Play({ document, t }) {
   const $ = (id) => document.getElementById(id);
   const core = document.querySelector('.game-core');
@@ -32,6 +48,7 @@ export function createV2Play({ document, t }) {
     head = el('div', 'v2-play-head');
     head.id = 'v2PlayHead';
     const title = el('div', 'v2-play-title');
+    // #1101: the full quest label and its qualification line, each wrapping on its own.
     title.append(el('small', 'v2-play-constellation'), el('strong', 'v2-play-quest'));
     const pause = el('button', 'v2-play-pause', t('board.pause'));
     pause.type = 'button';
@@ -56,9 +73,15 @@ export function createV2Play({ document, t }) {
     if (!active || !head) return;
     if (hintHome) hintHome.controls.inert = !$('hintCard').hidden;
     // Mirrored V1 journey nodes: constellation title and quest label.
-    const [constellation, quest] = mirrored().map((node) => node?.textContent ?? '');
-    head.querySelector('.v2-play-constellation').textContent = constellation;
-    head.querySelector('.v2-play-quest').textContent = quest;
+    const [title, label] = mirrored();
+    const parts = questLabelParts(label);
+    head.querySelector('.v2-play-constellation').textContent = [
+      title?.textContent.trim(),
+      parts.status,
+    ]
+      .filter(Boolean)
+      .join(' · ');
+    head.querySelector('.v2-play-quest').textContent = parts.quest;
     const pause = $('attemptPause');
     const button = head.querySelector('.v2-play-pause');
     button.hidden = !pause || pause.hidden;

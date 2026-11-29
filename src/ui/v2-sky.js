@@ -72,6 +72,10 @@ export function createV2Sky({
   onResume,
   onDaily,
   questInfo = () => ({ state: 'locked' }),
+  // #1101: the caller's place on this quest's ranking (bounded grouped read), or null.
+  questRank = () => null,
+  // #1101: « À compléter » is kept in code but not offered on the V2 detail.
+  detailFilter = false,
   onQuest = () => {},
   factButton = () => null,
 }) {
@@ -293,6 +297,9 @@ export function createV2Sky({
   function refreshDaily(actions = root.querySelector('.v2-sky-actions')) {
     if (!actions) return;
     const daily = dailyState();
+    // #1101: today's unplayed Défi is the primary (gold) action and « Reprendre » steps
+    // back to secondary; once played (or closed) the resume button leads again.
+    actions.classList.toggle('is-daily-first', daily === 'open');
     const previous = actions.querySelector('.v2-daily-card');
     if (previous?.dataset.v2Daily === daily) return;
     if (!daily) {
@@ -305,7 +312,8 @@ export function createV2Sky({
     card.dataset.v2Daily = daily;
     const title = el('strong', '', t(daily === 'done' ? 'v2.dailyDone' : 'daily.chip'));
     if (daily === 'open') title.prepend(el('span', 'v2-daily-dot'));
-    const label = daily === 'open' ? 'v2.dailyOpen' : daily === 'done' ? 'v2.dailyRanking' : 'v2.dailyClosed';
+    const label =
+      daily === 'open' ? 'v2.dailyOpen' : daily === 'done' ? 'v2.dailyRanking' : 'v2.dailyClosed';
     card.append(title, el('small', '', t(label)));
     card.disabled = daily === 'closed';
     card.addEventListener('click', () => onDaily());
@@ -374,29 +382,41 @@ export function createV2Sky({
       fact.append(' ' + t('v2.factSheet'));
       tools.append(fact);
     }
-    const toggle = el('button', 'v2-detail-filter', t('v2.filterMissing'));
-    toggle.type = 'button';
-    toggle.setAttribute('aria-pressed', String(filter));
-    toggle.addEventListener('click', () => {
-      filter = !filter;
-      render();
-      root.querySelector('.v2-detail-filter')?.focus({ preventScroll: true });
-    });
-    tools.append(toggle);
+    if (detailFilter) {
+      const toggle = el('button', 'v2-detail-filter', t('v2.filterMissing'));
+      toggle.type = 'button';
+      toggle.setAttribute('aria-pressed', String(filter));
+      toggle.addEventListener('click', () => {
+        filter = !filter;
+        render();
+        root.querySelector('.v2-detail-filter')?.focus({ preventScroll: true });
+      });
+      tools.append(toggle);
+    }
 
     const list = el('ol', 'v2-quest-rows');
     let shown = 0;
-    for (const quest of quests) {
+    for (const [position, quest] of quests.entries()) {
       const info = questInfo(quest);
       const held = celestialScope(getProgress(), [quest]).badges ?? {};
-      if (filter && info.state === 'solved' && BADGE_MARKS.every(([key]) => held[key])) continue;
+      if (
+        detailFilter &&
+        filter &&
+        info.state === 'solved' &&
+        BADGE_MARKS.every(([key]) => held[key])
+      )
+        continue;
       shown++;
+      // #1101: 1 to 10 within the constellation; ids and other screens keep their ordinals.
+      const number = position + 1;
+      const rank = questRank(quest);
+      const place = Number.isInteger(rank) && rank > 0 ? rank : null;
       const item = el('li');
       const row = el('button', 'v2-quest-row');
       row.type = 'button';
       row.dataset.questId = quest.id;
       row.dataset.state = info.state;
-      row.append(el('strong', 'v2-quest-number', t('v2.questShort', { ordinal: quest.ordinal })));
+      row.append(el('strong', 'v2-quest-number', String(number)));
       row.append(
         el(
           'span',
@@ -408,6 +428,8 @@ export function createV2Sky({
               : '🔒',
         ),
       );
+      // Personal place on the quest ranking, beside the best official time; empty without one.
+      row.append(el('span', 'v2-quest-rank', place ? t('v2.questRank', { place }) : ''));
       const slots = el('span', 'v2-quest-badges');
       for (const [key, mark] of BADGE_MARKS) {
         const slot = el('span', 'v2-quest-badge' + (held[key] ? ' is-earned' : ''), mark);
@@ -417,16 +439,22 @@ export function createV2Sky({
       row.append(slots);
       row.setAttribute(
         'aria-label',
-        t('v2.questRow', {
-          ordinal: quest.ordinal,
-          status:
-            info.state === 'solved'
-              ? t('v2.questSolved')
-              : info.state === 'ready'
-                ? t('v2.questToPlay')
-                : t('v2.stateLocked'),
-          badges: BADGE_MARKS.filter(([key]) => held[key]).length,
-        }),
+        [
+          t('v2.questRow', {
+            ordinal: number,
+            status:
+              info.state === 'solved'
+                ? t('v2.questSolved')
+                : info.state === 'ready'
+                  ? t('v2.questToPlay')
+                  : t('v2.stateLocked'),
+            badges: BADGE_MARKS.filter(([key]) => held[key]).length,
+          }),
+          info.state === 'solved' && info.time ? t('v2.questBest', { time: info.time }) : null,
+          place ? t('v2.questPlace', { place }) : null,
+        ]
+          .filter(Boolean)
+          .join(', '),
       );
       item.append(row);
       if (info.state === 'locked') {
