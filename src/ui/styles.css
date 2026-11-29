@@ -2360,3 +2360,75 @@ html[data-ux="v2"] .v2-quest-status{min-width:3.6em}
 .v2-sky-actions.is-daily-first .v2-daily-card small{opacity:.8}
 .v2-sky-actions.is-daily-first .v2-daily-dot{background:#17120a;box-shadow:none}
 .v2-sky-actions.is-daily-first .v2-sky-resume{flex:0 1 auto;max-width:48%;border:1px solid #36526b;background:transparent;color:#e8f6ff;font-weight:800}
+
+/* Compact private Mon ciel overview. Keep the header and navigation outside the scroller. */
+html[data-ux="v2"] #mapModal:has(#v2Sky[data-mode="overview"]:not([hidden])) .map-sheet {
+  background:linear-gradient(#111c2e,#091421); border:0; border-radius:0; padding:10px 14px 0;
+}
+html[data-ux="v2"] #mapModal:has(#v2Sky[data-mode="overview"]:not([hidden])) {padding-inline:0;background:#101b2d}
+html[data-ux="v2"] #mapModal:has(#v2Sky[data-mode="overview"]:not([hidden])) .map-head h2 {
+  display:flex;align-items:center;gap:10px;color:#ffd17c;font-size:24px;
+}
+html[data-ux="v2"] #mapModal:has(#v2Sky[data-mode="overview"]:not([hidden])) .map-head h2::before {
+  content:"";width:34px;height:34px;background:url("../../icon.svg") center/contain no-repeat;
+}
+html[data-ux="v2"] #v2Sky[data-mode="overview"]:not([hidden]) {
+  display:flex;flex-direction:column;gap:6px;min-height:0;overflow-y:auto;overflow-x:hidden;padding:4px 2px 14px;
+}
+#v2Sky[data-mode="overview"] > * {flex:none}
+#v2Sky[data-mode="overview"] .v2-sky-summary {
+  position:relative;display:grid;grid-template-columns:1fr auto;align-items:center;gap:3px 6px;padding:24px 42px 10px;min-height:103px;
+  background:radial-gradient(ellipse at top right,#594469,transparent 74%),linear-gradient(160deg,#2b3457,#192b47);
+  border:1px solid #566180;border-radius:18px;text-align:center;
+}
+#v2Sky[data-mode="overview"] .v2-sky-head,#v2Sky[data-mode="overview"] .v2-sky-totals,#v2Sky[data-mode="overview"] .v2-sky-arrows {display:contents}
+#v2Sky[data-mode="overview"] .v2-sky-adventure {grid-column:1/-1;font-size:22px}
+#v2Sky[data-mode="overview"] .v2-sky-page {position:absolute;top:6px;inset-inline:0;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#dfd2ea}
+#v2Sky[data-mode="overview"] .v2-sky-step {position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;background:#152139;color:#eef3ff;font-size:28px}
+#v2Sky[data-mode="overview"] [data-v2-step="-1"] {left:0}
+#v2Sky[data-mode="overview"] [data-v2-step="1"] {right:0}
+#v2Sky[data-mode="overview"] .v2-sky-totals span {grid-column:1/-1;font-size:11px;color:#d9e0ed}
+#v2Sky[data-mode="overview"] .v2-sky-progress {grid-column:1;grid-row:3;margin:0;height:6px;border:0;border-radius:5px;overflow:hidden;appearance:none;background:#53617b}
+#v2Sky[data-mode="overview"] progress::-webkit-progress-bar {background:#53617b}
+#v2Sky[data-mode="overview"] progress::-webkit-progress-value {background:linear-gradient(90deg,#f4b95d,#ffdc90);border-radius:5px}
+#v2Sky[data-mode="overview"] progress::-moz-progress-bar {background:#ffd17c}
+#v2Sky[data-mode="overview"] .v2-sky-percent {grid-column:2;grid-row:3;font-size:16px}
+.v2-sky-hint {text-align:center;font-size:12px;line-height:16px;color:#adc0d4}
+.v2-sky-filter {align-self:flex-start;min-height:44px;padding:0 13px;border:1px solid #50647e;border-radius:24px;background:#18253a;color:#c0d0e2;font-weight:700}
+.v2-filter-icon {display:inline-block;width:15px;height:11px;margin-right:6px;background:linear-gradient(currentColor,currentColor) center top/15px 1.5px,linear-gradient(currentColor,currentColor) center/10px 1.5px,linear-gradient(currentColor,currentColor) center bottom/5px 1.5px;background-repeat:no-repeat}
+.v2-sky-filter[aria-pressed="true"] {color:#ffe2a6;border-color:#e7b555;background:#322b25}
+.v2-sky-empty {grid-column:1/-1;color:#b9c9dc}
+#v2Sky[data-mode="overview"] .v2-sky-grid {gap:10px}
+#v2Sky[data-mode="overview"] .v2-card {
+  grid-template:64px auto 1fr auto / minmax(0,1fr) auto;gap:0 3px;align-items:start;
+  min-height:143px;padding:7px 10px 16px;border-radius:15px;background:linear-gradient(145deg,#1d3447,#111d2d);
+}
+#v2Sky .v2-card .v2-card-figure {grid-area:1/1/2/-1;height:62px;width:100%}
+#v2Sky .v2-card-name {grid-area:2/1/3/-1;font-size:16px}
+#v2Sky .v2-card-alias {grid-area:3/1/4/-1;color:#b0bfd2;font-size:11px}
+#v2Sky .v2-card-state {grid-area:4/1;font-size:11px;font-weight:700}
+#v2Sky .v2-card-percent {grid-area:4/2;font-size:11px}
+#v2Sky .v2-card::after {inset:auto 10px 6px;width:auto;height:3px;border-radius:2px;background:linear-gradient(to right,var(--card-status) var(--card-progress),#364358 var(--card-progress))}
+#v2Sky .v2-card:is([data-state="new"],[data-state="locked"])::after {display:none}
+#v2Sky[data-mode="overview"] .v2-card[data-state="mastered"] {background:linear-gradient(140deg,#493626,#241f2d);box-shadow:none}
+#v2Sky[data-mode="overview"] .v2-card[data-state="complete"] {background:linear-gradient(140deg,#253b5b,#162239)}
+#v2Sky[data-mode="overview"] .v2-card[data-state="active"] {--card-status:#97dbe8;background:linear-gradient(140deg,#18394b,#11212f);border-color:#49768a}
+#v2Sky[data-mode="overview"] :is(.v2-card,.v2-sky-summary)::before {
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background-image:radial-gradient(circle at 12% 19%,#b2dcfc80 .7px,transparent 1px),radial-gradient(circle at 86% 33%,#cad1ff70 .7px,transparent 1px),radial-gradient(circle at 49% 7%,#b1daed66 .6px,transparent 1px),radial-gradient(circle at 34% 55%,#d3e8fd55 .6px,transparent 1px);
+}
+#v2Sky[data-mode="overview"] .v2-card[data-state="new"] {--card-status:#a2b7ca}
+#v2Sky[data-mode="overview"] .v2-card .sky-line:not(.on) {stroke:#61849c}
+#v2Sky[data-mode="overview"] .v2-card .sky-star:not(.on) {fill:#84a6be}
+#v2Sky[data-mode="overview"] {scrollbar-width:thin;scrollbar-color:#566b85 transparent}
+#v2Sky[data-mode="overview"]::-webkit-scrollbar {width:3px}
+#v2Sky[data-mode="overview"]::-webkit-scrollbar-thumb {background:#566b85;border-radius:3px}
+#v2Sky[data-mode="overview"]::-webkit-scrollbar-track {background:transparent}
+#v2Sky[data-mode="overview"] .v2-sky-summary {
+  padding-top:21px;padding-bottom:4px;
+  background:radial-gradient(ellipse at 86% 12%,#79618b88,transparent 70%),radial-gradient(ellipse at 5% 95%,#244368aa,transparent 75%),linear-gradient(155deg,#37395e,#18253f);
+}
+.v2-sky-ranking {grid-column:1/-1;min-height:44px;padding:2px;border:0;background:transparent;color:#d6e3f3;font:inherit;font-size:11px;text-decoration:underline;text-underline-offset:3px}
+.v2-sky-ranking:focus-visible,.v2-sky-filter:focus-visible {outline:2px solid #8deafa;outline-offset:2px}
+
+.v2-sky-ranking:focus:not(:focus-visible) {outline:none;box-shadow:none}

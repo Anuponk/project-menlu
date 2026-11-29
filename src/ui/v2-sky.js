@@ -61,16 +61,14 @@ export function createV2Sky({
   getModel,
   getProgress,
   getSelectedPackId,
+  adventureRank = () => null,
+  onRanking = () => {},
   questsOf,
   packQuests,
   unlocked,
   displayName = (entry) => entry.label,
-  resumeOrdinal = () => null,
-  dailyState = () => null,
   onConstellation,
   onLocked,
-  onResume,
-  onDaily,
   questInfo = () => ({ state: 'locked' }),
   // #1101: the caller's place on this quest's ranking (bounded grouped read), or null.
   questRank = () => null,
@@ -87,14 +85,27 @@ export function createV2Sky({
   root.hidden = true;
   host.querySelector('#skyNavigation')?.before(root) ?? host.append(root);
   let packId = null;
-  let badgeView = false;
+  let incompleteOnly = false;
+  const hintKey = 'lumenV2SkySwipeSeen';
+  let hintSeen = false;
+  let hintUntil = 0;
+  try {
+    hintSeen = document.defaultView.localStorage.getItem(hintKey) === '1';
+  } catch {
+    // Keep the first visit in memory when storage is unavailable.
+  }
   // D2/D10/D14: the detail keeps its constellation, and its « À compléter » filter
   // survives constellation and adventure arrows.
   let detailId = null;
   let filter = false;
   let revealed = null;
   // D45: swipe = the arrows (adventure on the overview, constellation in the detail).
-  attachSwipe(root, (delta) => (detailId ? detailStep(delta) : step(delta)));
+  attachSwipe(root, (delta) => {
+    if (detailId) return detailStep(delta);
+    step(delta);
+    // A horizontal stroke at the boundary must not activate the card under it.
+    return true;
+  });
 
   const packs = () => (getModel()?.skies ?? []).flatMap((sky) => sky.packs ?? []);
   const el = (tag, className, text) => {
@@ -133,8 +144,10 @@ export function createV2Sky({
       onLocked(next, origin);
       return true;
     }
+    hintUntil = 0;
     packId = next.id;
     render();
+    root.scrollTop = 0;
     root.querySelector(`[data-v2-step="${delta}"]:not(:disabled)`)?.focus({ preventScroll: true });
     return true;
   }
@@ -173,7 +186,11 @@ export function createV2Sky({
       button.setAttribute('aria-label', t(label));
       button.disabled = !all[index + delta];
       button.addEventListener('click', () => step(delta, button));
-      if (delta < 0) arrows.append(button, el('span', 'v2-sky-page', index + 1 + '/' + all.length));
+      if (delta < 0)
+        arrows.append(
+          button,
+          el('span', 'v2-sky-page', t('sky.adventure') + ' ' + (index + 1) + ' / ' + all.length),
+        );
       else arrows.append(button);
     }
     head.append(arrows);
@@ -196,31 +213,49 @@ export function createV2Sky({
     bar.value = model.percent;
     bar.setAttribute('aria-label', t('v2.skyPercent', { percent: model.percent }));
     summary.append(head, totals, bar);
-
-    const actions = el('div', 'v2-sky-actions');
-    const ordinal = resumeOrdinal();
-    if (ordinal) {
-      const resume = el('button', 'v2-sky-resume', t('v2.skyResume', { ordinal }));
-      resume.type = 'button';
-      resume.addEventListener('click', () => onResume());
-      actions.append(resume);
+    const ranking = el('button', 'v2-sky-ranking', t('v2.viewAdventureRanking'));
+    ranking.type = 'button';
+    ranking.addEventListener('click', () => onRanking(pack, ranking));
+    summary.append(ranking);
+    if (!root.hidden && !host.closest('[hidden]')) {
+      Promise.resolve(adventureRank(pack.id)).then((place) => {
+        if (!ranking.isConnected || root.hidden || detailId || packId !== pack.id) return;
+        ranking.textContent =
+          (Number.isSafeInteger(place) && place > 0
+            ? t('v2.adventurePlace', { place }) + ' · '
+            : '') + t('v2.viewAdventureRanking');
+      });
     }
-    refreshDaily(actions);
 
-    const heading = el('div', 'v2-sky-section');
-    heading.append(el('h3', '', t('v2.constellations')));
-    const toggle = el('button', 'v2-sky-badges', t('v2.badges'));
+    if (!hintSeen && !root.hidden && !host.closest('[hidden]')) {
+      hintSeen = true;
+      hintUntil = Date.now() + 5500;
+      try {
+        document.defaultView.localStorage.setItem(hintKey, '1');
+      } catch {
+        // The in-memory flag still prevents repeats.
+      }
+    }
+    const hint = el('small', 'v2-sky-hint', t('v2.swipeAdventure'));
+    hint.style.visibility = Date.now() < hintUntil ? 'visible' : 'hidden';
+    if (Date.now() < hintUntil)
+      setTimeout(() => {
+        hint.style.visibility = 'hidden';
+      }, hintUntil - Date.now());
+    const toggle = el('button', 'v2-sky-filter', t('v2.filterMissing'));
+    const filterIcon = el('span', 'v2-filter-icon');
+    filterIcon.setAttribute('aria-hidden', 'true');
+    toggle.prepend(filterIcon);
     toggle.type = 'button';
-    toggle.setAttribute('aria-pressed', String(badgeView));
+    toggle.setAttribute('aria-pressed', String(incompleteOnly));
     toggle.addEventListener('click', () => {
-      badgeView = !badgeView;
+      incompleteOnly = !incompleteOnly;
       render();
-      root.querySelector('.v2-sky-badges')?.focus({ preventScroll: true });
+      root.querySelector('.v2-sky-filter')?.focus({ preventScroll: true });
     });
-    heading.append(toggle);
-
-    const grid = el('div', 'v2-sky-grid' + (badgeView ? ' show-badges' : ''));
+    const grid = el('div', 'v2-sky-grid');
     for (const card of model.cards) {
+      if (incompleteOnly && celestialMastered(card.scope)) continue;
       const button = el('button', 'v2-card');
       button.type = 'button';
       button.dataset.state = card.state;
@@ -229,21 +264,12 @@ export function createV2Sky({
       const name = displayName(card.entry);
       const state = t(LABELS[card.state]);
       button.setAttribute('aria-label', t('v2.cardLabel', { name, state, percent: card.percent }));
-      button.append(figure(card.entry, card.scope), el('strong', 'v2-card-name', name));
+      const [title, alias] = name.split(' · ');
+      button.append(figure(card.entry, card.scope), el('strong', 'v2-card-name', title));
+      if (alias) button.append(el('small', 'v2-card-alias', alias));
       const line = el('span', 'v2-card-state');
       line.append(el('span', '', MARKS[card.state]), ' ' + state);
       button.append(line, el('strong', 'v2-card-percent', card.percent + ' %'));
-      if (badgeView) {
-        const counts = el('span', 'v2-card-badges');
-        for (const [key, mark] of [
-          ['speed', '⚡'],
-          ['autonomy', '🧠'],
-          ['noError', '✓'],
-          ['mastery', '✦'],
-        ])
-          counts.append(el('span', '', mark + (card.scope.badges?.[key] ?? 0)));
-        button.append(counts);
-      }
       button.addEventListener('click', () => {
         if (!pack.accessible) onLocked(pack, button);
         else if (card.open) openDetail(card.entry);
@@ -251,7 +277,8 @@ export function createV2Sky({
       button.setAttribute('aria-disabled', String(pack.accessible && !card.open));
       grid.append(button);
     }
-    root.append(summary, actions, heading, grid);
+    if (!grid.childElementCount) grid.append(el('p', 'v2-sky-empty', t('v2.skyFilterEmpty')));
+    root.append(summary, hint, toggle, grid);
   }
 
   function openDetail(entry) {
@@ -292,36 +319,6 @@ export function createV2Sky({
     packId = next.id;
     const first = next.constellations?.[0];
     if (first) openDetail(first);
-  }
-
-  function refreshDaily(actions = root.querySelector('.v2-sky-actions')) {
-    if (!actions) return;
-    const daily = dailyState();
-    // #1101: today's unplayed Défi is the primary (gold) action and « Reprendre » steps
-    // back to secondary; once played (or closed) the resume button leads again.
-    actions.classList.toggle('is-daily-first', daily === 'open');
-    const previous = actions.querySelector('.v2-daily-card');
-    if (previous?.dataset.v2Daily === daily) return;
-    if (!daily) {
-      previous?.remove();
-      return;
-    }
-    const card = el('button', 'v2-daily-card');
-    card.classList.add('is-' + daily);
-    card.type = 'button';
-    card.dataset.v2Daily = daily;
-    const title = el('strong', '', t(daily === 'done' ? 'v2.dailyDone' : 'daily.chip'));
-    if (daily === 'open') title.prepend(el('span', 'v2-daily-dot'));
-    const label =
-      daily === 'open' ? 'v2.dailyOpen' : daily === 'done' ? 'v2.dailyRanking' : 'v2.dailyClosed';
-    card.append(title, el('small', '', t(label)));
-    card.disabled = daily === 'closed';
-    card.addEventListener('click', () => onDaily());
-    if (previous) {
-      const focused = document.activeElement === previous;
-      previous.replaceWith(card);
-      if (focused && !card.disabled) card.focus({ preventScroll: true });
-    } else actions.append(card);
   }
 
   function renderDetail() {
@@ -499,7 +496,6 @@ export function createV2Sky({
 
   return {
     render,
-    refreshDaily,
     openDetail,
     closeDetail,
     detail: () => detailId,
