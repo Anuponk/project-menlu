@@ -31,7 +31,13 @@ Premium archive reload and official begin failure with a paused campaign, FR/EN/
 at 360×640. SQL `competition-ranking-bootstrap.sql` + actual
 `20261129120420_competition_paged_rankings_v2.sql` + `competition-ranking.sql`
 exercise >100 real participants, ties, last pages, revision isolation, roles and
-friend scope in a separate disposable PostgreSQL 17 database in ledger CI.
+friend scope in a separate disposable PostgreSQL 17 database in ledger CI. The actual
+Lab authority migration is installed there too: beta accepted, ordinary/anonymous/
+expired/kill-switch accounts denied, forged user metadata ignored, participants
+unchanged. `competition-postgrest-tests.mjs` checks the redacted HTTP verifier;
+`competition-postgrest-smoke.mjs --preflight` requires existing approved beta and
+ordinary sessions before any request. Its non-preflight mode is a separate live
+PostgREST check, never a CI call to production or a substitute for real sessions.
 
 Adventure ranking #974 (27/11): `group-ranking-tests.mjs` checks 20/50/30, an
 adventure-only entry, cached expansion after row three, small populations and

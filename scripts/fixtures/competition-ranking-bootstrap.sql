@@ -2,6 +2,18 @@
 do $$begin if not exists(select 1 from pg_roles where rolname='anon') then create role anon;end if;if not exists(select 1 from pg_roles where rolname='authenticated') then create role authenticated;end if;end $$;
 create schema auth; create schema lumen; create schema lumen_commands;
 create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.owner',true),'')::uuid $$;
+create function auth.jwt() returns jsonb language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claims',true),''),'{}')::jsonb $$;
+create table lumen_commands.feature_flags(name text primary key,enabled boolean not null);
+create table lumen.internal_capabilities(user_id uuid,capability text,expires_at timestamptz);
+-- Same private authority as the existing Premium/Lab migration, not a client flag.
+create function lumen_commands.has_capability(p_user uuid,p_capability text)
+returns boolean language sql stable security definer set search_path='' as $$
+ select p_user is not null and exists(select 1 from lumen.internal_capabilities c where c.user_id=p_user
+  and c.capability=p_capability and (c.expires_at is null or c.expires_at>clock_timestamp()))
+$$;
+revoke all on function lumen_commands.has_capability(uuid,text) from public,anon,authenticated;
+insert into lumen.internal_capabilities values(md5('1')::uuid,'ux_v2_preview',null),(md5('118')::uuid,'ux_v2_preview',null),(md5('116')::uuid,'ux_v2_preview',now()-interval '1 day');
+
 create table lumen.profiles(user_id uuid primary key,nickname text unique,nickname_ready boolean default true,ranking_opted_out boolean default false);
 create table lumen.social_friend_edges(user_id uuid,friend_user_id uuid,state text,primary key(user_id,friend_user_id));
 create table lumen_commands.ranking_members(user_id uuid primary key,participating boolean default true);

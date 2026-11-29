@@ -62,3 +62,27 @@ Ne pas utiliser les checks verts de l’ancien SHA étoilé comme feu vert pour 
 Appareils physiques iPhone/Safari et Android, PWA installée, lecteurs d’écran et gestes
 réels restent **non testés**. Les captures Chromium ne constituent pas cette recette.
 Les issues restent ouvertes pour la recette mobile ; aucun changement d’accès bêta ou d’hébergement.
+
+## Durcissement de la frontière bêta — reprise autorisée
+
+L’ancienne version `16a20ba` ne doit être ni installée ni fusionnée. La migration
+corrigée appelle l’autorité serveur existante `public.lumen_ux_v2_access()` avant
+toute lecture : interrupteur privé, capacité privée non expirée, compte non anonyme.
+Aucune préférence client ni métadonnée utilisateur ne donne accès. La cohorte actuelle
+et les anciens droits/RPC de classement restent inchangés ; les participants visibles
+ne sont pas filtrés par la cohorte bêta.
+
+La régression est reproduite avec l’ancienne migration : le test échoue sur
+« ordinary account admitted ». La version corrigée passe avec compte bêta,
+compte ordinaire, rôle anonyme, Auth anonyme, capacité expirée et interrupteur éteint,
+en installant la vraie migration de l’autorité Lab dans la base jetable.
+
+Le contrôle réel `scripts/competition-postgrest-smoke.mjs` utilise les mêmes endpoints
+Auth/PostgREST que le navigateur, avec des sessions existantes et sans sortie de données
+personnelles. Le précontrôle local s’est arrêté avant réseau : `authorized_sessions_missing`.
+Aucune session connectée n’était disponible dans le navigateur de la tâche, ni accès
+de test fourni par l’environnement. Il faut rendre disponibles deux sessions de test
+existantes (bêta et ordinaire) par un canal sécurisé, sans modifier leurs droits.
+Cela reste une dépendance de la recette de production, pas une preuve réussie.
+L’autorisation SQL/merge a été reçue pour la version corrigée seulement ; aucune
+migration réelle n’a été appliquée pendant ces vérifications.

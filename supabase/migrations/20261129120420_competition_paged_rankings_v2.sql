@@ -7,6 +7,10 @@ returns jsonb language plpgsql stable security definer set search_path='' as $$
 declare u uuid:=auth.uid(); reference integer; d date; result jsonb;
 begin
  if u is null then raise insufficient_privilege; end if;
+ -- Reuse the existing server authority; never trust the chosen UI or browser claims.
+ if public.lumen_ux_v2_access() is distinct from true then
+  raise exception using errcode='42501',message='ux_v2_access_required';
+ end if;
  if p_kind not in ('adventure','quest','daily','week') or p_kind is null or
     p_scope not in ('general','friends') or p_scope is null or
     p_offset is null or p_offset<0 or p_limit is null or p_limit not between 1 and 50 then

@@ -37,5 +37,7 @@
   "scripts/v2-competition-browser-tests.mjs",
   "scripts/competition-ranking-tests.mjs",
   "scripts/daily-attempt-storage-tests.mjs",
-  "src/ui/group-ranking.js"
+  "src/ui/group-ranking.js",
+  "scripts/competition-postgrest-smoke.mjs",
+  "scripts/competition-postgrest-tests.mjs"
 ]

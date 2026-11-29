@@ -1,4 +1,6 @@
 -- Run after bootstrap and the actual migration, in a disposable database only.
+update lumen_commands.feature_flags set enabled=true where name='ux_preview';
+set role authenticated;
 do $$declare k text;s text;r jsonb;all_rows jsonb;total integer;off integer;begin
  perform set_config('test.owner',md5('1')::uuid::text,false);
  foreach k in array array['adventure','quest','daily','week'] loop
@@ -45,3 +47,45 @@ do $$declare k text;s text;r jsonb;all_rows jsonb;total integer;off integer;begi
  if has_function_privilege('anon','public.lumen_competition_ranking(text,text,integer,date,text,integer,integer)','EXECUTE') then raise exception 'anon grant';end if;
  if has_table_privilege('authenticated','lumen_commands.ranking_scores','SELECT') then raise exception 'raw ranking table exposed';end if;
 end $$;
+
+-- Exercise the real public authority, including forged client metadata, on every kind.
+reset role;
+select set_config('test.owner',md5('117')::uuid::text,false);
+select set_config('request.jwt.claims','{"role":"authenticated","user_metadata":{"ux_v2_preview":true,"ux":"v2"},"ux_v2_preview":true}',false);
+set role authenticated;
+do $$declare k text;begin
+ foreach k in array array['adventure','quest','daily','week'] loop
+  begin
+   perform public.lumen_competition_ranking(k,'test-adventure');
+   raise exception 'ordinary account admitted for %',k;
+  exception when insufficient_privilege then null;end;
+ end loop;
+end $$;
+reset role;
+select set_config('test.owner',md5('116')::uuid::text,false);
+set role authenticated;
+do $$begin
+ begin perform public.lumen_competition_ranking('adventure','test-adventure');raise exception 'expired beta admitted';exception when insufficient_privilege then null;end;
+end $$;
+reset role;
+select set_config('test.owner',md5('1')::uuid::text,false);
+select set_config('request.jwt.claims','{"is_anonymous":true}',false);
+set role authenticated;
+do $$begin
+ begin perform public.lumen_competition_ranking('adventure','test-adventure');raise exception 'anonymous Auth account admitted';exception when insufficient_privilege then null;end;
+end $$;
+reset role;
+select set_config('request.jwt.claims','{}',false);
+update lumen_commands.feature_flags set enabled=false where name='ux_preview';
+set role authenticated;
+do $$begin
+ begin perform public.lumen_competition_ranking('adventure','test-adventure');raise exception 'disabled Lab admitted';exception when insufficient_privilege then null;end;
+end $$;
+reset role;
+update lumen_commands.feature_flags set enabled=true where name='ux_preview';
+select set_config('test.owner','',false);
+set role anon;
+do $$begin
+ begin perform public.lumen_competition_ranking('adventure','test-adventure');raise exception 'anon role admitted';exception when insufficient_privilege then null;end;
+end $$;
+reset role;

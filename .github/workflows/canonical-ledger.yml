@@ -106,6 +106,7 @@ jobs:
           createdb -h localhost -U postgres lumen_competition_test
           psql -h localhost -U postgres -d lumen_competition_test -v ON_ERROR_STOP=1 \
             -f scripts/fixtures/competition-ranking-bootstrap.sql \
+            -f supabase/migrations/20261128150200_lumen_ux_v2_lab_1087.sql \
             -f supabase/migrations/20261129120420_competition_paged_rankings_v2.sql \
             -f scripts/fixtures/competition-ranking.sql
       - name: Verify concurrent immutable commands in disposable PostgreSQL

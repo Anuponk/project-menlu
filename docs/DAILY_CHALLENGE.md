@@ -383,7 +383,11 @@ est capturé au démarrage, la clé accompagne le rechargement via `dailyScope=v
 Une erreur de sauvegarde ne doit pas remplacer la campagne. Le rejeu Premium d’une
 date passée passe par la même protection que le défi courant et l’entraînement.
 
-Le RPC ajouté `lumen_competition_ranking` est authentifié, en lecture seule, borné
+Le RPC ajouté `lumen_competition_ranking` exige d’abord une session authentifiée
+et la réponse vraie de l’autorité serveur existante `lumen_ux_v2_access()` :
+interrupteur privé, capacité privée `ux_v2_preview` non expirée et compte non
+anonyme. Une préférence V2 ou du `user_metadata` ne peut pas accorder ce droit.
+La cohorte et les anciens RPC/V1 restent inchangés. Le nouveau RPC est en lecture seule, borné
 à 50 lignes par page. Il expose uniquement pseudo, rang, position, score/points,
 compteurs et indicateur personnel ; ni UUID ni profil privé. Il utilise les droits,
 adhésions, amis acceptés et sources existantes. Les lignes de quête portent la
@@ -407,3 +411,15 @@ existante (amis acceptés visibles du demandeur). Position de pagination et rang
 ex æquo restent distincts : un retrait peut laisser un trou de rang historique.
 Les compteurs du tableau V2 décrivent les participants encore visibles, sans
 exposer les profils retirés ni réécrire leurs anciens résultats.
+
+La recette serveur finale passe par PostgREST avec deux sessions de test existantes
+(bêta et ordinaire) et l’accès anonyme, sans créer de compte ni modifier de droit.
+`scripts/competition-postgrest-smoke.mjs --preflight` vérifie d’abord ces sessions et
+l’autorité existante ; sans identités fournies il s’arrête avant toute requête.
+Après installation de la seule migration corrective autorisée, le même script sans
+option vérifie la lecture bêta, les refus sur les quatre périmètres et les pages
+quête/aventure via `/rest/v1/rpc/lumen_competition_ranking`. Jetons exclusivement via
+`LUMEN_BETA_TEST_ACCESS_TOKEN` et `LUMEN_ORDINARY_TEST_ACCESS_TOKEN` dans un environnement
+sécurisé, jamais dans le chat, les arguments ou le dépôt. Les rapports ne contiennent
+ni identifiant, pseudo, score, réponse brute ou jeton. Une absence de sessions adaptées
+bloque cette preuve ; les fixtures SQL ne la remplacent pas.
