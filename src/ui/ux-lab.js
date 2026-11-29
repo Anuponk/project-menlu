@@ -5,6 +5,59 @@ const preferenceKey = (owner) => 'lumenUxVariantV1:' + owner;
 // and are never polled (Free-first #995).
 export const UX_LAB_RECHECK_MS = 5 * 60 * 1000;
 
+// Public rollout is a presentation flag, not a user grant. A missing RPC or
+// an offline cold start keeps the pre-rollout behavior. A transient failure
+// must not reverse a surface already authorized in this document.
+export function createPublicV2Rollout({
+  getClient,
+  onChange = () => {},
+  now = () => Date.now(),
+  timeout = 1600,
+}) {
+  let enabled = false;
+  let nextRead = -Infinity;
+  let pending = null;
+
+  function ensure() {
+    const client = getClient();
+    if (pending) return pending;
+    if (!client || now() < nextRead) return Promise.resolve(enabled);
+    pending = (async () => {
+      let timer;
+      const controller = new AbortController();
+      let data;
+      try {
+        const query = client.rpc('lumen_ux_v2_public');
+        const response = await Promise.race([
+          typeof query?.abortSignal === 'function' ? query.abortSignal(controller.signal) : query,
+          new Promise((resolve) => {
+            timer = setTimeout(() => {
+              resolve(null);
+              controller.abort();
+            }, timeout);
+          }),
+        ]);
+        if (!response?.error && typeof response?.data === 'boolean') data = response.data;
+      } catch {
+        // Continue offline or against an older server; only a boolean can change the mode.
+      } finally {
+        clearTimeout(timer);
+      }
+      nextRead = now() + (data === undefined ? 60 * 1000 : UX_LAB_RECHECK_MS);
+      if (data !== undefined && data !== enabled) {
+        enabled = data;
+        onChange();
+      }
+      return enabled;
+    })().finally(() => {
+      pending = null;
+    });
+    return pending;
+  }
+
+  return { ensure, enabled: () => enabled };
+}
+
 export function createUxLab({
   getContext,
   storage,
@@ -102,7 +155,15 @@ export function createUxLab({
   return { reset, syncScope, refresh, ensure, ready, preference, select, variant };
 }
 
-export function mountUxLab({ host, getContext, storage, busy, t, onVariant = () => {} }) {
+export function mountUxLab({
+  host,
+  getContext,
+  storage,
+  busy,
+  t,
+  publicDefault = () => false,
+  onVariant = () => {},
+}) {
   if (!host) return null;
   const document = host.ownerDocument;
   const field = document.createElement('fieldset');
@@ -128,7 +189,7 @@ export function mountUxLab({ host, getContext, storage, busy, t, onVariant = () 
   host.append(field);
 
   function render() {
-    field.hidden = !lab.ready();
+    field.hidden = publicDefault() || !lab.ready();
     input.disabled = busy();
     input.value = lab.preference();
     status.dataset.gameText = busy() ? 'uxLab.activeAttempt' : 'uxLab.previewActive';

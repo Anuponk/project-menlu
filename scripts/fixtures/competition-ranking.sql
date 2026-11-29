@@ -89,3 +89,8 @@ do $$begin
  begin perform public.lumen_competition_ranking('adventure','test-adventure');raise exception 'anon role admitted';exception when insufficient_privilege then null;end;
 end $$;
 reset role;
+
+-- Exercise the next numbered migration only after checking the legacy/private
+-- contract above. Relative includes run from this file in the existing psql CI step.
+\ir ../../supabase/migrations/20261129212812_ux_v2_public_default_1109.sql
+\ir ux-v2-public-1109.sql

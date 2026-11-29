@@ -48,7 +48,7 @@ import {createVictoryPresentation} from './victory-presentation.js';
 import {CELEBRATION_CONFIG,createCelebration,rewardSlots,remarkableRewards,rankSummary,celebrationLevel} from './victory-celebration.js';
 import {streakVisual,lostStreak} from "../campaign/streak-visual.js";
 import {DAILY_LIGHT_STREAK_ENABLED} from "../campaign/feature-flags.js";
-import {mountUxLab} from "./ux-lab.js";
+import {createPublicV2Rollout,mountUxLab} from "./ux-lab.js";
 import {createV2Shell,isV2Visible} from "./v2-shell.js";
 import {learningStep, dragLearningStep, learningAllows, territoryNumbersVisible} from "../game/learning.js";
 import {createAnalytics,attemptAnalyticsProperties} from "../analytics/events.js";
@@ -1873,16 +1873,15 @@ function cloudReconciliationMessage(failure){
 function renderAuthUserCopy(node=document.getElementById('authUser')){
  if(node)node.textContent=lumenUser?(lumenNickname||(cloudProfileReady&&!cloudProfileDirty&&!cloudProfileFailure&&!canonicalOutboxNotice?t('sync.synced'):t('sync.pending'))):t('account.localProgress');
 }
-let uxLab,v2Arrived=false,v2Sky=null,v2Rankings=null;
+let uxLab,publicV2Rollout,uxEntryReady=false,uxChangeQueued=false,v2Arrived=false,v2Sky=null,v2Rankings=null;
 const v2AdventurePosition=createAdventurePosition({
  rpc:(name,args)=>lumenSupabase.rpc(name,args),
  owner:()=>qaActive?null:lumenUser?.id,
  enabled:()=>v2Shell.active()
 });
-// #1081 PR 1: the V2 shell renders only under a fresh LUMEN Lab grant and an explicit
-// V2 choice. Applying or revoking it only toggles chrome; the board, the attempt and
-// saves are untouched. D6: the first V2 render of a page arrives in Mon ciel once the
-// entry context is resolved (no challenge, welcome, attempt or overlay pending).
+// Public default (#1109) or private Lab: the exact same V2 chrome. Application
+// never rebuilds the board or a save. Defer a mode change until a safe entry;
+// a dedicated challenge may finish in its original interface.
 const v2Shell=createV2Shell({document,t,onRankings:()=>openV2Rankings(),
  // Final V2 navigation opens the existing normal board directly.
  onTab:tab=>{
@@ -1980,6 +1979,44 @@ const v2PlayHome=createV2PlayHome({document,t,getState:v2PlayHomeState,
  onWeek:()=>{if(dailyQuestToday?.day)void openDailyWeek(dailyQuestToday.day,'quests')},
  onQuest:()=>v2PlayHome.show(false)});
 async function showDailyResultReadOnly(){const owner=lumenUser?.id,day=dailyQuestToday?.day;if(!day)return;try{const board=await dailyClient.board(day);if(lumenUser?.id!==owner)return;if(['completed','abandoned'].includes(board?.my_run?.status)){showDailyResult({run:board.my_run,board});return}}catch{}ensureV2Competition().open()}
+function selectedUxVariant(){
+ return publicV2Rollout?.enabled()?'v2':uxLab?.variant()??'v1';
+}
+// Tab-local presentation hint only: never grant V2 or store a board/clock.
+const V2_ATTEMPT_VIEW='lumenV2AttemptViewV1';
+let hintedAttemptView;
+function attemptViewKey(attempt){
+ return JSON.stringify([lumenUser?.id??null,attempt.questId,attempt.attemptId]);
+}
+function rememberV2AttemptView(attempt){
+ if(!attempt||!v2Shell.active()||socialChallenge||authSessionPending||accountSwitchPending())return;
+ const key=attemptViewKey(attempt);
+ if(hintedAttemptView===key)return;
+ hintedAttemptView=key;
+ try{sessionStorage.setItem(V2_ATTEMPT_VIEW,key)}catch{}
+}
+function restoringSameV2View(attempt){
+ if(v2Arrived||authSessionPending||selectedUxVariant()!=='v2')return false;
+ // Existing private beta tabs predate the marker. Restore their explicitly
+ // selected view only if the usual private grant has freshly succeeded.
+ if(document.documentElement.dataset.v2Boot&&uxLab?.variant()==='v2')return true;
+ try{return sessionStorage.getItem(V2_ATTEMPT_VIEW)===attemptViewKey(attempt)}catch{return false}
+}
+function queueUxVariant(){
+ if(!uxEntryReady)return;
+ rememberV2AttemptView(liveAbandonableAttempt());
+ if(uxChangeQueued||(selectedUxVariant()==='v2')===v2Shell.active())return;
+ uxChangeQueued=true;queueMicrotask(()=>{
+  uxChangeQueued=false;
+  const attempt=liveAbandonableAttempt();
+  if((selectedUxVariant()==='v2')===v2Shell.active()||accountSwitchPending()||
+    socialChallenge||suspendedV2Daily||dailyTransition||(attempt&&!restoringSameV2View(attempt))||
+    canonicalVictoryInFlight||legacyVictoryBusy||pendingVictoryView||
+    ['skyReveal','successOverlay','endgameOverlay','accountOptin','abandonConfirm'].some(id=>isV2Visible(document.getElementById(id))))return;
+  applyUxVariant(selectedUxVariant());
+  rememberV2AttemptView(attempt);
+ });
+}
 function applyUxVariant(variant){
  const on=variant==='v2',was=v2Shell.active();
  v2Shell.apply(on);v2Play?.apply(on);if(!on){v2PlayHome.show(false);v2Rankings?.close()}
@@ -1987,12 +2024,13 @@ function applyUxVariant(variant){
  if(!on||v2Arrived)return;
  v2Arrived=true;
  v2Sky?.reset();
- const overlay=['skyReveal','successOverlay','tutorialOverlay','endgameOverlay','socialHub','groupRankingModal'].some(id=>isV2Visible(document.getElementById(id)));
- if(!socialChallenge&&!firstWelcome?.active&&!overlay&&document.getElementById('mapModal')?.hidden)openJourneyMap(true);
+ const overlay=['pwaWelcome','skyReveal','successOverlay','tutorialOverlay','endgameOverlay','socialHub','groupRankingModal'].some(id=>isV2Visible(document.getElementById(id)));
+ if(!socialChallenge&&!liveAbandonableAttempt()&&!firstWelcome?.active&&!overlay&&document.getElementById('mapModal')?.hidden)openJourneyMap(true);
 }
 function updateAuthUI(){
  uxLab?.syncScope();
  void uxLab?.ensure();
+ queueUxVariant();
 
  const purchaseNotice=document.getElementById('purchaseStatus');
  if(purchaseNotice?.dataset?.purchaseOwner&&purchaseNotice.dataset.purchaseOwner!==lumenUser?.id)showPurchaseStatus('');
@@ -2135,9 +2173,20 @@ function setupMobileAuth(){
   getContext:()=>!qaActive&&navigator.onLine!==false&&lumenUser?.id&&lumenSupabase&&hasInternalCapability('ux_v2_preview')
    ?{owner:lumenUser.id,client:lumenSupabase}:null,
   busy:()=>!!liveAbandonableAttempt(),
-  onVariant:applyUxVariant
+  publicDefault:()=>publicV2Rollout?.enabled()===true,
+  onVariant:queueUxVariant
  });
- document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')void uxLab?.ensure()});
+ publicV2Rollout=createPublicV2Rollout({
+  getClient:()=>!previewDay&&!qaActive&&navigator.onLine!==false?lumenSupabase:null,
+  onChange:()=>{uxLab?.render();queueUxVariant()}
+ });
+ function refreshUxAtSafePoint(){void uxLab?.ensure();void publicV2Rollout.ensure();queueUxVariant()}
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshUxAtSafePoint()});
+ window.addEventListener('online',refreshUxAtSafePoint);
+ const uxOverlays=new MutationObserver(queueUxVariant);
+ for(const id of ['accountSwitchHold','skyReveal','successOverlay','endgameOverlay','accountOptin','abandonConfirm']){
+  const overlay=document.getElementById(id);if(overlay)uxOverlays.observe(overlay,{attributes:true,attributeFilter:['hidden','class']});
+ }
  window.addEventListener('offline',()=>uxLab?.reset());
  account.onclick=(e)=>{e.stopPropagation();const d=document.getElementById("dailyInfoPopover");if(d)d.hidden=true;menu.hidden=!menu.hidden;account.setAttribute("aria-expanded",String(!menu.hidden));if(!menu.hidden){dailyPushSettings?.accountOpened();void myReports?.check();void uxLab?.refresh()}};
  menu.onclick=(e)=>{if(e.target.closest("[data-closes-menu]")){menu.hidden=true;account.setAttribute("aria-expanded","false")}e.stopPropagation()};
@@ -7248,7 +7297,13 @@ async function bootGame(){
  const bootUrl=new URL(location.href);
  if(bootUrl.searchParams.get('sky')==='1'){bootUrl.searchParams.delete('sky');history.replaceState(history.state,'',bootUrl.pathname+bootUrl.search+bootUrl.hash);if(!socialChallenge&&!firstWelcome?.active)openJourneyMap(true)}
 }
-bootGame();
+const gameBoot=bootGame();
+// The policy read runs alongside game/auth boot. Never delay dated links,
+// offline play or teaching while waiting for it.
+if(!previewDay){
+ void publicV2Rollout?.ensure();
+ void gameBoot.then(()=>{uxEntryReady=true;queueUxVariant()});
+}
 
 setupBetaFeedback();
 const manualCrossTipOk=document.getElementById("manualCrossTipOk");if(manualCrossTipOk)manualCrossTipOk.onclick=closeManualCrossTip;
@@ -7451,7 +7506,9 @@ new MutationObserver(()=>void dailyRecaps.wake()).observe(document.getElementByI
 document.addEventListener('visibilitychange',()=>void dailyRecaps.wake());
 void dailyRecaps.wake();
 if(!previewDay)void initializeAccountSession().then(async()=>{
- await uxLab?.ensure();applyUxVariant(uxLab?.variant()??'v1');
+ await gameBoot;await uxLab?.ensure();queueUxVariant();
+ // The scheduled reconciliation runs first; keep the existing cold Lab entry hold.
+ await Promise.resolve();
  if(document.documentElement.dataset.v2Boot&&v2Shell.active()){v2Sky?.reset();if(!document.getElementById('mapModal').hidden)renderMap()}
  delete document.documentElement.dataset.v2Boot;
  return retryGuestClaims();
