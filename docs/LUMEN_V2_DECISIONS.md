@@ -122,6 +122,12 @@ Tranchés le 28/11 : D10/D14 (flèches en haut), D4–D5/D15 (quêtes + badges �
 - Constellation : numéros 1–10, meilleur chrono officiel local, rang personnel (`lumen_my_quest_places`), « Fiche astronomique », pas de filtre « À compléter » sur cet écran.
 - Mon ciel : Défi non joué en action principale jaune, « Reprendre » en secondaire.
 
+## Jouer V2 (option B, 29/11)
+
+- Accueil Jouer : « Défi du jour » puis « Continuer la quête ». Défi à faire : « Jouer le défi » (principal) ; commencé : « Reprendre le défi » ; joué : « Voir mon résultat » (secondaire) et rang s'il a déjà été affiché sur cet appareil. « Voir ma semaine » ouvre l'écran hebdomadaire sans essai. Une partie en cours (tentative, Défi ou duel) rouvre directement sa grille.
+- Partie : « Constellation · Quête x/y », difficulté sans « n × n », statut de qualification ; chrono officiel avec bande Rapidité réservée ; Gardiens en grand ; Pause et ⋯ (Options de partie avec Contrôle guidé, Règles, Quitter) ; zone fixe sous les commandes pour l'indice, la ligne de maîtrise et les messages : la grille ne bouge plus.
+- Écarts assumés : la bande Rapidité reprend la logique existante (secondes réelles hors pénalités, comme la règle du badge) alors que la maquette indique « pénalités comprises » ; « Jouer le défi » et « Reprendre le défi » passent par l'intro existante (règle d'accès et essai unique) ; le rang est le dernier affiché, pas une relecture.
+
 ## Hors prototype (rappel #1087)
 
 Bêta privée par compte : interrupteur serveur `ux_preview` (désactivé) + capacité

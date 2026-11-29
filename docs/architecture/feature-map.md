@@ -32,7 +32,15 @@ the active ones and turns neutral at zero. Social and Mon espace get V2 section
 headings over the unchanged V1 entries. The V2 game screen (`ui/v2-play.js`,
 #1081 PR 3) adds a quest line constellation / quest · Pause, labels the
 official clock and Guardians, adds « Règles » beside Contrôle guidé and moves the
-mastery line under the commands; every control clicks its V1 counterpart. On V2
+mastery line under the commands; every control clicks its V1 counterpart.
+Jouer V2 (option B): `ui/v2-play-home.js` is the Jouer tab when no game is in
+progress (`v2GameInProgress()` in `game-screen.js`: a running/paused attempt or a
+Défi/duel reopens its board directly). It shows « Défi du jour » (hand-off to the
+existing intro/result, the existing weekly screen) then « Continuer la quête »,
+without any request. `ui/v2-play.js` now moves the V1 clock (with its speed
+countdown), guardian counter, Contrôle guidé and feedback line, by id, into the V2
+head, bar, ⋯ menu and a fixed zone under the commands (hint, mastery line, `#msg`),
+and puts them back for V1; the board component is untouched. On V2
 navigation screens the header icons (bell, Mon espace) stay fixed above them.
 `ui/v2-dismiss.js` (#1094) closes listed non full-screen V2 dialogs on a backdrop
 tap or Escape through their own close control; confirmations, unsaved input,

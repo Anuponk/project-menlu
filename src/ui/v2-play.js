@@ -1,13 +1,16 @@
-// LUMEN V2 · game screen (#1081 PR 3 · D12, D44). Chrome only around the existing board:
-// a quest line constellation / quest · Pause under the persistent header and above the
-// persistent bottom bar (D44: the tabs are the way out), labelled status (official clock,
-// Guardians), « Règles » beside Contrôle guidé and the mastery line under the commands.
-// Every action clicks the existing control (openSky, attemptPause, tutorialHelp), so the
-// attempt engine, clock, penalties and saves are untouched. Switching back restores V1.
+// LUMEN V2 · game screen (#1081 PR 3 · D12, D44; Jouer redesign). Chrome only around the
+// existing board, which is never re-rendered, resized by code or rewired here:
+// - head: qualification kicker, « Constellation · Quête x/y », a discreet difficulty line
+//   (no « n × n »), and the official clock with a reserved Rapidité band under it;
+// - bar: Guardians (small label, large value), Pause and a ⋯ menu holding Options de
+//   partie (Contrôle guidé), Règles and Quitter;
+// - zone: a fixed area under the four commands for the mastery line or the hint text.
+// The V1 nodes (clock, speed countdown, guardian counter, guided control) are moved with
+// their ids, so the game keeps updating them; every action clicks the existing control
+// (attemptPause, attemptAbandon, tutorialHelp). Switching back to V1 restores each node
+// exactly where it was.
 
-// #1101: the V1 label carries the quest line and, appended, its qualification status;
-// V2 shows both in full (wrapping) instead of one truncated string: the status joins the
-// small constellation line so the grid keeps its height.
+// #1101: the V1 label carries the quest line and, appended, its qualification status.
 export function questLabelParts(label) {
   if (!label) return { quest: '', status: '' };
   const statusNode = label.querySelector?.('.badge-qualification-status');
@@ -21,77 +24,202 @@ export function questLabelParts(label) {
   return { quest, status };
 }
 
-export function createV2Play({ document, t }) {
+// « 8 × 8 · Difficulté : Maître » → « Difficulté : Maître » (the size stays in V1 only).
+export function difficultyWithoutSize(text) {
+  return String(text ?? '')
+    .replace(/^\s*\d+\s*[×x]\s*\d+\s*·\s*/u, '')
+    .trim();
+}
+
+// Pure heading model (unit tested): structured quest data when the game provides it,
+// otherwise the mirrored V1 label, never truncated.
+export function playHeading({ heading = null, label = { quest: '', status: '' }, t }) {
+  const title = heading?.title
+    ? heading.title
+    : heading?.constellation && heading.position && heading.total
+      ? heading.constellation +
+        ' · ' +
+        t('v2.playQuestOf', { position: heading.position, total: heading.total })
+      : label.quest;
+  return { kicker: label.status, title };
+}
+
+export function createV2Play({ document, t, getHeading = () => null }) {
   const $ = (id) => document.getElementById(id);
   const core = document.querySelector('.game-core');
   const journey = core?.querySelector('.journey');
   if (!core || !journey) return null;
   let active = false;
   let head;
-  let rules;
+  let bar;
+  let zone;
+  let menu;
+  let menuButton;
   let observer;
-  let rewardHome = null;
-  let hintHome = null;
-  const mirrored = () => [
-    journey.querySelector('strong'),
-    journey.querySelector('.journey-quest-progress'),
-  ];
-
+  const homes = new Map();
   const el = (tag, className, text) => {
     const node = document.createElement(tag);
     if (className) node.className = className;
     if (text !== undefined) node.textContent = text;
     return node;
   };
+  const button = (className, text, label) => {
+    const node = el('button', className, text);
+    node.type = 'button';
+    if (label) node.setAttribute('aria-label', label);
+    return node;
+  };
+
+  // Move a V1 node into the V2 layout, remembering its place for V1.
+  function relocate(node, target, before = null) {
+    if (!node || !target) return;
+    if (!homes.has(node)) homes.set(node, { parent: node.parentElement, next: node.nextSibling });
+    target.insertBefore(node, before);
+  }
+  function restoreAll() {
+    for (const [node, home] of [...homes].reverse()) {
+      if (!home.parent?.isConnected) continue;
+      home.parent.insertBefore(node, home.next?.parentNode === home.parent ? home.next : null);
+    }
+    homes.clear();
+  }
 
   function build() {
     head = el('div', 'v2-play-head');
     head.id = 'v2PlayHead';
-    const title = el('div', 'v2-play-title');
-    // #1101: the full quest label and its qualification line, each wrapping on its own.
-    title.append(el('small', 'v2-play-constellation'), el('strong', 'v2-play-quest'));
-    const pause = el('button', 'v2-play-pause', t('board.pause'));
-    pause.type = 'button';
+    const info = el('div', 'v2-play-info');
+    info.append(
+      el('small', 'v2-play-kicker'),
+      el('strong', 'v2-play-quest'),
+      el('small', 'v2-play-difficulty'),
+    );
+    const clock = el('div', 'v2-play-clock');
+    clock.append(el('small', 'v2-play-clock-label', t('v2.playClock')));
+    const speed = el('small', 'v2-play-speed');
+    speed.setAttribute('aria-hidden', 'true');
+    clock.append(speed);
+    head.append(info, clock);
+
+    bar = el('div', 'v2-play-bar');
+    bar.id = 'v2PlayBar';
+    const guardians = el('div', 'v2-play-guardians');
+    guardians.append(el('small', 'v2-play-guardians-label', t('v2.playGuardians')));
+    const pause = button('v2-play-pause', t('board.pause'));
     pause.addEventListener('click', () => $('attemptPause')?.click());
-    // D44: the bottom bar is the way out; the quest line keeps title and Pause only.
-    head.append(title, pause);
-    journey.before(head);
-    rules = el('button', 'v2-play-rules', t('v2.playRules'));
-    rules.type = 'button';
-    rules.addEventListener('click', () => $('tutorialHelp')?.click());
-    // Restore the toolbar before the existing close handler returns focus to Indice.
+    menuButton = button('v2-play-more', '•••', t('v2.playMenu'));
+    menuButton.id = 'v2PlayMore';
+    menuButton.setAttribute('aria-haspopup', 'dialog');
+    menuButton.setAttribute('aria-expanded', 'false');
+    menuButton.setAttribute('aria-controls', 'v2PlayMenu');
+    menuButton.addEventListener('click', () => toggleMenu(menu.hidden));
+    bar.append(guardians, pause, menuButton);
+
+    menu = el('div', 'v2-play-menu');
+    menu.id = 'v2PlayMenu';
+    menu.hidden = true;
+    menu.setAttribute('role', 'dialog');
+    menu.setAttribute('aria-label', t('v2.playMenu'));
+    const options = el('section', 'v2-play-options');
+    options.append(el('strong', 'v2-play-menu-title', t('v2.playOptions')));
+    const rules = button('v2-play-menu-item', t('v2.playRules'));
+    rules.dataset.v2Menu = 'rules';
+    rules.addEventListener('click', () => {
+      toggleMenu(false, false);
+      $('tutorialHelp')?.click();
+    });
+    const quit = button('v2-play-menu-item', t('board.quit'));
+    quit.dataset.v2Menu = 'quit';
+    quit.addEventListener('click', () => {
+      toggleMenu(false, false);
+      $('attemptAbandon')?.click();
+    });
+    menu.append(options, rules, quit);
+    menu.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        event.stopPropagation();
+        toggleMenu(false);
+      }
+    });
+    document.addEventListener(
+      'pointerdown',
+      (event) => {
+        if (!menu.hidden && !menu.contains(event.target) && event.target !== menuButton)
+          toggleMenu(false, false);
+      },
+      true,
+    );
+    bar.append(menu);
+
+    zone = el('div', 'v2-play-zone');
+    zone.id = 'v2PlayZone';
+    // Restore the commands before the existing close handler returns focus to Indice.
     $('hintClose')?.addEventListener(
       'click',
       () => {
-        if (hintHome) hintHome.controls.inert = false;
+        core.querySelector('.actions')?.removeAttribute('inert');
       },
       { capture: true },
     );
   }
 
+  function toggleMenu(open, refocus = true) {
+    if (!menu) return;
+    menu.hidden = !open;
+    menuButton.setAttribute('aria-expanded', String(open));
+    if (open) sync();
+    if (open) menu.querySelector('input,button:not([hidden])')?.focus({ preventScroll: true });
+    else if (refocus) menuButton.focus({ preventScroll: true });
+  }
+
+  // Static labels follow the language chosen in Mon espace (translateGameCopy sets <html lang>).
+  function relabel() {
+    head.querySelector('.v2-play-clock-label').textContent = t('v2.playClock');
+    bar.querySelector('.v2-play-guardians-label').textContent = t('v2.playGuardians');
+    menuButton.setAttribute('aria-label', t('v2.playMenu'));
+    menu.setAttribute('aria-label', t('v2.playMenu'));
+    menu.querySelector('.v2-play-menu-title').textContent = t('v2.playOptions');
+    menu.querySelector('[data-v2-menu="rules"]').textContent = t('v2.playRules');
+    const brand = core.querySelector('.head h1');
+    if (brand) brand.dataset.v2Title = t('v2.navPlay');
+  }
+
   function sync() {
     if (!active || !head) return;
-    if (hintHome) hintHome.controls.inert = !$('hintCard').hidden;
-    // Mirrored V1 journey nodes: constellation title and quest label.
-    const [title, label] = mirrored();
-    const parts = questLabelParts(label);
-    head.querySelector('.v2-play-constellation').textContent = [
-      title?.textContent.trim(),
-      parts.status,
-    ]
-      .filter(Boolean)
-      .join(' · ');
-    head.querySelector('.v2-play-quest').textContent = parts.quest;
+    relabel();
+    const actions = core.querySelector('.actions');
+    const hint = $('hintCard');
+    if (actions) actions.inert = !!hint && !hint.hidden;
+    // A very long hint tightens its text to stay whole inside the reserved zone.
+    if (hint && !hint.hidden) {
+      hint.classList.remove('is-dense');
+      const copy = hint.querySelector('.assist-copy');
+      if (copy && copy.scrollHeight > hint.clientHeight - 12) hint.classList.add('is-dense');
+    }
+    const label = questLabelParts(journey.querySelector('.journey-quest-progress'));
+    const heading = playHeading({ heading: getHeading(), label, t });
+    head.querySelector('.v2-play-kicker').textContent = heading.kicker;
+    head.querySelector('.v2-play-kicker').hidden = !heading.kicker;
+    head.querySelector('.v2-play-quest').textContent = heading.title;
+    const difficulty = $('difficulty');
+    const level = difficultyWithoutSize(difficulty?.textContent);
+    head.querySelector('.v2-play-difficulty').textContent = level;
+    const countdown = $('speedCountdown');
+    const speed = head.querySelector('.v2-play-speed');
+    const remaining = Number(countdown?.dataset.remaining);
+    const showSpeed = !!countdown && !countdown.hidden && Number.isFinite(remaining);
+    speed.textContent = showSpeed ? t('v2.playSpeedLeft', { seconds: remaining }) : '';
+    speed.classList.toggle('is-visible', showSpeed);
     const pause = $('attemptPause');
-    const button = head.querySelector('.v2-play-pause');
-    button.hidden = !pause || pause.hidden;
+    const own = bar.querySelector('.v2-play-pause');
+    own.hidden = !pause || pause.hidden;
     // Pause and resume share one control, as in V1.
-    button.textContent = pause?.textContent.trim() || t('board.pause');
-    const status = core.querySelector('.status');
-    const clock = $('time')?.parentElement;
-    const count = $('count')?.parentElement;
-    if (clock && clock.parentElement === status) clock.dataset.v2Label = t('v2.playClock');
-    if (count && count.parentElement === status) count.dataset.v2Label = t('v2.playGuardians');
+    own.textContent = pause?.textContent.trim() || t('board.pause');
+    own.classList.toggle('is-resume', own.textContent !== t('board.pause'));
+    const quit = menu.querySelector('[data-v2-menu="quit"]');
+    const abandon = $('attemptAbandon');
+    const quitLabel = abandon?.textContent.trim() || t('board.quit');
+    quit.hidden = !abandon || abandon.hidden;
+    quit.textContent = quitLabel;
   }
 
   function apply(on) {
@@ -100,23 +228,35 @@ export function createV2Play({ document, t }) {
     active = on;
     if (on) {
       if (!head) build();
+      journey.before(head);
+      head.after(bar);
+      // The persistent header names the tab, with the app icon, as Mon ciel does.
+      const brand = core.querySelector('.head h1');
+      if (brand) brand.dataset.v2Title = t('v2.navPlay');
       head.hidden = false;
-      core.querySelector('.play-options')?.append(rules);
-      // D12: the mastery line follows the commands under the board.
-      const reward = $('rewardLive');
+      bar.hidden = false;
+      const clockHost = head.querySelector('.v2-play-clock');
+      relocate($('time')?.parentElement, clockHost, clockHost.querySelector('.v2-play-speed'));
+      relocate($('count')?.parentElement, bar.querySelector('.v2-play-guardians'));
+      relocate(core.querySelector('.play-options'), menu.querySelector('.v2-play-options'));
       const actions = core.querySelector('.actions');
-      if (reward && actions && !rewardHome) {
-        rewardHome = { parent: reward.parentElement, next: reward.nextSibling };
-        actions.after(reward);
-      }
-      const hint = $('hintCard');
-      if (hint && actions && !hintHome) {
-        hintHome = { parent: hint.parentElement, next: hint.nextSibling, controls: actions };
-        (reward || actions).after(hint);
+      if (actions) {
+        actions.after(zone);
+        zone.hidden = false;
+        relocate($('rewardLive'), zone);
+        relocate($('hintCard'), zone);
+        // The game's feedback line (e.g. hints refused during Esprit clair) shares the zone.
+        relocate($('msg'), zone);
         $('hintTitle')?.classList.add('visually-hidden');
       }
       observer ??= typeof MutationObserver === 'function' ? new MutationObserver(sync) : null;
-      for (const node of [...mirrored(), $('attemptPause'), hint])
+      for (const node of [
+        journey,
+        $('difficulty'),
+        $('attemptPause'),
+        $('attemptAbandon'),
+        $('hintCard'),
+      ])
         if (node && observer)
           observer.observe(node, {
             attributes: true,
@@ -125,32 +265,25 @@ export function createV2Play({ document, t }) {
             characterData: true,
             subtree: true,
           });
+      if (observer)
+        observer.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+      if ($('speedCountdown') && observer)
+        observer.observe($('speedCountdown'), {
+          attributes: true,
+          attributeFilter: ['hidden', 'data-remaining'],
+        });
       sync();
     } else {
       observer?.disconnect();
-      if (head) head.hidden = true;
-      rules?.remove();
-      const hint = $('hintCard');
-      if (hint && hintHome?.parent?.isConnected) {
-        hintHome.controls.inert = false;
-        hintHome.parent.insertBefore(
-          hint,
-          hintHome.next?.parentNode === hintHome.parent ? hintHome.next : null,
-        );
-        $('hintTitle')?.classList.remove('visually-hidden');
-      }
-      hintHome = null;
-      const reward = $('rewardLive');
-      if (reward && rewardHome?.parent?.isConnected) {
-        rewardHome.parent.insertBefore(
-          reward,
-          rewardHome.next?.isConnected ? rewardHome.next : null,
-        );
-      }
-      rewardHome = null;
-      for (const span of core.querySelectorAll('[data-v2-label]')) delete span.dataset.v2Label;
+      toggleMenu(false, false);
+      core.querySelector('.actions')?.removeAttribute('inert');
+      restoreAll();
+      const brand = core.querySelector('.head h1');
+      if (brand) delete brand.dataset.v2Title;
+      $('hintTitle')?.classList.remove('visually-hidden');
+      for (const node of [head, bar, zone]) if (node) node.hidden = true;
     }
   }
 
-  return { apply, sync, active: () => active };
+  return { apply, sync, active: () => active, closeMenu: () => toggleMenu(false, false) };
 }

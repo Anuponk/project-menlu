@@ -78,6 +78,7 @@ import {createSkyNavigation,skySelection} from "./sky-navigation.js";
 import {createV2Sky} from "./v2-sky.js";
 import {createV2Rankings} from "./v2-rankings.js";
 import {createV2Play} from "./v2-play.js";
+import {createV2PlayHome} from "./v2-play-home.js";
 import {installV2Dismiss} from "./v2-dismiss.js";
 import {astronomicalDisplayShape} from "./astronomical-shapes.js";
 import {verifiedAstronomicalFigure} from "./astronomical-catalogue.js";
@@ -1880,10 +1881,22 @@ const v2AdventurePosition=createAdventurePosition({
 // saves are untouched. D6: the first V2 render of a page arrives in Mon ciel once the
 // entry context is resolved (no challenge, welcome, attempt or overlay pending).
 const v2Shell=createV2Shell({document,t,onRankings:()=>openV2Rankings(),
+ // Jouer V2: a game in progress (campaign attempt, Défi or duel) reopens its board
+ // directly; otherwise the Jouer home. Other tabs close the home.
+ onTab:tab=>{if(tab!=='play'){v2PlayHome?.show(false);return}v2PlayHome?.show(!v2GameInProgress()&&v2PlayHomeHasContent())},
  // #1101: the bell counts the active notifications (declared later in this module).
  notificationCount:()=>{try{return ['ready','stale'].includes(socialNotifications.status())?socialNotifications.activeCount():null}catch{return null}},
  canRememberTab:()=>!socialChallenge&&!firstWelcome?.active});
-const v2Play=createV2Play({document,t});
+const v2Play=createV2Play({document,t,
+ // Jouer V2: « Constellation · Quête x/y » from the quest view (the Défi du jour keeps its name).
+ getHeading:()=>{
+  if(socialChallenge?.daily)return {title:t('daily.title')};
+  if(socialChallenge)return null;
+  const quest=canonicalActiveQuest??canonicalQuestForLegacy(levelIndex);if(!quest)return null;
+  const view=readQuestView(quest,lumenProgress,canonicalQuestList(),CONTENT_CONSTELLATIONS);
+  const name=localePreference?.locale&&localePreference.locale!=='fr'?constellationDisplayName(view.constellationId,t,view.constellationName):view.constellationName;
+  return {constellation:name,position:view.position,total:view.total};
+ }});
 installV2Dismiss({document,active:()=>v2Shell.active()});
 // #1081 PR 4: Classements = production adventure ranking + Aventure/Défi and adventure arrows.
 function openV2Rankings(){
@@ -1897,9 +1910,41 @@ function openV2Rankings(){
   openDaily:()=>{groupRanking.close();document.getElementById('openDaily')?.click()}});
  return !!v2Rankings?.open();
 }
+// Jouer V2 home (option B): Défi du jour first, then the current quest. No request:
+// the daily state is the memoized read plus local played/started marks; the rank is
+// the last one shown on this device for that day and account, never estimated.
+const DAILY_STARTED_KEY='lumenDailyStartedV1',DAILY_RANK_KEY='lumenDailyRankV1';
+function dailyMark(key,day,owner){try{const v=JSON.parse(localStorage.getItem(key)||'null');return v?.day===day&&v?.owner===(owner||'guest')?v:null}catch{return null}}
+function rememberDailyMark(key,day,extra={}){try{if(day)localStorage.setItem(key,JSON.stringify({day,owner:lumenUser?.id||'guest',...extra}))}catch{}}
+function v2GameInProgress(){return !!(liveAbandonableAttempt()||socialChallenge)}
+function v2PlayHomeState(){
+ const today=dailyQuestToday,owner=lumenUser?.id;let daily=null;
+ if(today?.enabled&&!socialChallenge&&!qaActive){
+  const state=dailyChipState(today.day,owner)==='done'?'done':dailyMark(DAILY_STARTED_KEY,today.day,owner)?'started':'open';
+  daily={state,rank:state==='done'?dailyMark(DAILY_RANK_KEY,today.day,owner)?.rank:null,week:!!lumenUser};
+ }
+ let quest=null;
+ try{
+  const q=canonicalActiveQuest??canonicalQuestForLegacy(levelIndex);
+  if(q&&!socialChallenge){
+   const view=readQuestView(q,lumenProgress,canonicalQuestList(),CONTENT_CONSTELLATIONS);
+   const name=localePreference?.locale&&localePreference.locale!=='fr'?constellationDisplayName(view.constellationId,t,view.constellationName):view.constellationName;
+   quest={title:name,meta:t('v2.homeQuestMeta',{ordinal:view.ordinal,size:q.size??n})};
+  }
+ }catch{}
+ return {daily,quest};
+}
+function v2PlayHomeHasContent(){const s=v2PlayHomeState();return !!(s.daily||s.quest)}
+const v2PlayHome=createV2PlayHome({document,t,getState:v2PlayHomeState,
+ // The existing hand-off: intro (start / resume) or, once played, the result and the
+ // day's ranking. Nothing is begun from here.
+ onDaily:()=>{v2PlayHome.show(false);trackDaily('chip_opened');handOffDaily()},
+ // The existing weekly screen, without creating or starting any attempt.
+ onWeek:()=>{if(dailyQuestToday?.day)void openDailyWeek(dailyQuestToday.day,'quests')},
+ onQuest:()=>v2PlayHome.show(false)});
 function applyUxVariant(variant){
  const on=variant==='v2',was=v2Shell.active();
- v2Shell.apply(on);v2Play?.apply(on);
+ v2Shell.apply(on);v2Play?.apply(on);if(!on)v2PlayHome.show(false);
  if(on!==was&&!document.getElementById('mapModal')?.hidden)renderMap();
  if(!on||was||v2Arrived)return;
  v2Arrived=true;
@@ -2863,6 +2908,9 @@ function showDailyResult({run=null,board=null,training=false,pending=false,offic
  };
  signup.onclick=()=>requestAccount('signup');login.onclick=()=>requestAccount('login');
  const boards=document.getElementById('dailyBoards');boards.hidden=!board;
+ // Jouer V2 home: keep the place just shown for this day (never computed locally).
+ {const rank=board?.general?.me?.rank??board?.general?.top?.find?.(row=>row?.mine)?.rank;
+  if(!training&&!discovery&&Number.isInteger(rank)&&rank>0)rememberDailyMark(DAILY_RANK_KEY,run?.day||board?.day||socialChallenge?.day,{rank})}
  if(board){showDailyBoardTab(board,'general',false);document.getElementById('dailyTabGeneral').onclick=()=>showDailyBoardTab(board,'general');document.getElementById('dailyTabFriends').onclick=()=>showDailyBoardTab(board,'friends')}
  const closes=Date.parse(board?.closes_at||socialChallenge?.closes_at||'');
  document.getElementById('dailyNext').textContent=Number.isFinite(closes)?t('daily.nextChallenge',{duration:dailyDuration(closes-Date.now())}):'';
@@ -3044,6 +3092,7 @@ async function bootstrapDailyChallenge(){
  let board=null,blocked=null;
  if(signedIn){try{board=await dailyClient.board(today.day)}catch(e){blocked=e}}else blocked='account_required';
  const run=board?.my_run||null,done=['completed','abandoned'].includes(run?.status);
+ if(run?.status==='started')rememberDailyMark(DAILY_STARTED_KEY,today.day);
  // Training is offered to guests, players without nickname and after the official attempt only.
  if(params.has('training')&&(blocked||done)){document.getElementById('dailyIntro').hidden=true;renderDailyBanner();return true}
  if(done){document.getElementById('dailyIntro').hidden=true;renderDailyBanner();showDailyResult({run,board});return true}
@@ -3069,6 +3118,7 @@ async function bootstrapDailyChallenge(){
     if(res.day&&res.day!==today.day){try{sessionStorage.removeItem(DAILY_TODAY_KEY)}catch{}status.textContent=t("board.dailyRollover");location.replace(dailyUrl());return}
     if(res.status!=='started'){intro.hidden=true;showDailyResult({run:res,board:await dailyClient.board(today.day).catch(()=>null)});resolve(true);return}
     Object.assign(socialChallenge,{training:false,challenge_id:'daily-'+today.day,operation_id:res.operation_id,started_at:res.started_at});
+    rememberDailyMark(DAILY_STARTED_KEY,today.day);
     const local=attemptEngine.peek(),hasLocal=local?.mode==='challenge'&&local.challengeId===socialChallenge.challenge_id;
     if(!hasLocal&&res.resumed)challengeResumeElapsedMs=Math.max(0,Date.parse(res.server_now)-Date.parse(res.started_at));
     intro.hidden=true;renderDailyBanner();resolve(true);
@@ -4074,6 +4124,8 @@ function clock(){
  if(cd){
   const remainingMs=targetMs-ms,show=!celebrated&&activePerformanceEligibility().speed&&remainingMs<=visualWindowMs&&remainingMs>0;
   cd.hidden=!show;cd.classList.toggle("speed-countdown-urgent",show&&remainingMs<=10000);
+  // Jouer V2: the same remaining real seconds, read by the V2 « Rapidité · n s » line.
+  const left=show?String(Math.ceil(remainingMs/1000)):'';if(cd.dataset.remaining!==left)cd.dataset.remaining=left;
   if(show&&fill)fill.style.transform="scaleX("+Math.max(0,Math.min(1,remainingMs/visualWindowMs))+")";else if(fill)fill.style.transform="scaleX(1)";
  }
  const q=activeBonusChallenge();
