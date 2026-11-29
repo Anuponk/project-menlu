@@ -6,7 +6,8 @@
       "expiredRank": true,
       "noRankLink": true,
       "destinationAndReturn": true,
-      "reads": 4
+      "metadataReads": 3,
+      "pagedBoardReads": 1
     },
     {
       "width": 390,
@@ -81,6 +82,9 @@
       "weekWithoutAttempt": true,
       "sameGame": true,
       "menu": true
+    },
+    {
+      "lateQuestRankDialogFocus": true
     },
     {
       "starJourney": true,

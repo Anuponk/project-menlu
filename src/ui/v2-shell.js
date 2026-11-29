@@ -108,6 +108,7 @@ export function createV2Shell({
     if (!keepMap && visible('mapModal')) click('closeMap');
     if (!keepHub && visible('socialHub')) click('socialHubClose');
     if (visible('groupRankingModal')) click('groupRankingClose');
+    if (visible('v2Competition') || doc.body.dataset.v2CompetitionContext === 'true') click('v2CompetitionClose');
   }
   const go = {
     // Jouer: back to the board (the current quest), like « Reprendre ».
@@ -245,14 +246,14 @@ export function createV2Shell({
         : visible('socialNotificationsView')
           ? 'notifications'
           : 'menu',
-      rankingOpen: visible('groupRankingModal'),
+      rankingOpen: visible('groupRankingModal') || visible('v2Competition') || doc.body.dataset.v2CompetitionContext === 'true',
       // The bonus-quest prompt belongs to the board: Mon ciel covers it (CSS) until resumed.
       blockingOverlay: BLOCKING.some(
         (id) =>
           visible(id) &&
           !(
             id === 'questStart' &&
-            ['mapModal', 'socialHub', 'groupRankingModal', 'v2PlayHome'].some(visible)
+            ['mapModal', 'socialHub', 'groupRankingModal', 'v2PlayHome', 'v2Competition'].some(visible)
           ),
       ),
       dailyChip: chip ? { hidden: chip.hidden, state: chip.dataset.state } : null,

@@ -8,96 +8,7 @@ import { canonicalQuestList } from '../src/campaign/canonical-quests.js';
 
 const { send, evaluate, errors } = await connectBrowser();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const OWNER = '00000000-0000-4000-8000-000001081002';
-const BASE = process.env.LUMEN_TEST_URL || 'http://127.0.0.1:8000/';
-const DAY = '2026-11-28';
-const dailyQuest = canonicalQuestList().find((quest) => quest.gridRevision === 2);
-const solved = (n) => Object.fromEntries(Array.from({ length: n }, (_, i) => [i, 1]));
-const profile = (n) => ({
-  solved: solved(n),
-  historyBackup: solved(n),
-  badges: {},
-  stars: {},
-  performances: {},
-  noHint: {},
-  canonicalQuestState: {},
-  xp: 100,
-  shards: 10,
-  skyScore: 10,
-  skyHistoryVersion: 4,
-  walletRevision: 1,
-  daily: { dates: {}, rewards: {} },
-  challenges: {},
-});
-function fixture(grant, daily, variant, controlled, locale = 'fr') {
-  const count = variant === 'mastered' ? 100 : variant === 'mixed' ? 34 : 12;
-  const p = profile(count);
-  if (variant) {
-    const marks = ['autonomy', 'speed', 'noError', 'mastery'];
-    p.solved = {};
-    const quests = canonicalQuestList();
-    const pack = quests.filter((q) => q.packId === quests[0].packId);
-    const entries = [...new Set(pack.map((q) => q.constellationId))];
-    for (const q of pack) {
-      const index = entries.indexOf(q.constellationId);
-      if (variant === 'complete' && index > 0) continue;
-      if (variant === 'journey' && (index > 0 || q.position > 4)) continue;
-      if (variant === 'mixed' && (index > 3 || (index === 3 && q.position > 4))) continue;
-      const earned =
-        variant === 'mastered' || (index === 0 && !['journey', 'complete'].includes(variant))
-          ? 4
-          : index === 1
-            ? q.position <= 7
-              ? 3
-              : 2
-            : index === 2
-              ? 3
-              : q.position <= 2
-                ? 3
-                : 2;
-      const badges = Object.fromEntries(marks.slice(0, earned).map((key) => [key, true]));
-      if (q.legacyIndex === null)
-        p.canonicalQuestState[q.id] = {
-          solved: true,
-          version: 3,
-          badges,
-          officialTimes: { [q.gridRevision ?? 0]: q.position === 3 ? null : 23 + q.position * 7 },
-        };
-      else {
-        p.solved[q.legacyIndex] = 1;
-        p.performances[q.legacyIndex] = {
-          version: 3,
-          badges,
-          officialTimes: { [q.gridRevision ?? 0]: q.position === 3 ? null : 23 + q.position * 7 },
-        };
-      }
-    }
-    p.historyBackup = { ...p.solved };
-  }
-  return `localStorage.clear();localStorage.setItem("lumenWelcomeDayV1",new Date().toLocaleDateString("en-CA"));localStorage.setItem('lumen.locale',${JSON.stringify(locale)});localStorage.setItem('lumenPushChoice','off');
-  localStorage.setItem('lumenUxVariantV1:'+${JSON.stringify(OWNER)},'v2');
-  localStorage.setItem('lumenProgressV1',${JSON.stringify(JSON.stringify(p))});for(const k of ['lumenTutorialSeen','lumenTutorialCompletedV1','lumenSkyTourSeen'])localStorage.setItem(k,'1');
-  localStorage.setItem('lumenCloudOwnerId',${JSON.stringify(OWNER)});
-  ${daily === 'done' ? `localStorage.setItem('lumenDailyDoneV1', JSON.stringify({day:'${DAY}',owner:'${OWNER}'}));` : ''}
-  window.__controlRank=${!!controlled};if(window.__controlRank){window.__rankClockOffset=0;window.__realNow=Date.now;Date.now=()=>window.__realNow()+window.__rankClockOffset};window.__rankPending=[];window.__rankTargets=[];
-  window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:{user:{id:${JSON.stringify(OWNER)}}}}}),
-   getUser:async()=>({data:{user:{id:${JSON.stringify(OWNER)}}}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},
-   rpc:async(name,args)=>{if(name==='lumen_ranking_account')return {data:{nicknameRequired:false,withdrawn:false,participating:true}};
-    if(name==='lumen_daily_today'&&${!!daily})return {data:{enabled:true,day:'${DAY}',quest_id:'${dailyQuest.id}',grid_revision:${dailyQuest.gridRevision},server_now:'${DAY}T12:00:00Z',closes_at:'${DAY}T23:00:00Z'}};
-    if(name==='lumen_group_ranking'){
-      window.__rankingReads=(window.__rankingReads||0)+1;
-      window.__rankTargets.push(args.p_id);
-      if(window.__controlRank)return new Promise(resolve=>window.__rankPending.push({id:args.p_id,resolve}));
-      const rows=Array.from({length:20},(_,i)=>({place:i+1,points:100-i,nickname:'QA '+(i+1),mine:i===19}));
-      return {data:{scoringVersion:2,participating:true,participants:rows.length,questTotal:100,top:args.p_limit?[]:rows.slice(0,3),personal:args.p_limit?null:rows[19],rows:args.p_limit?rows.slice(args.p_offset,args.p_offset+args.p_limit):[],more:args.p_offset+args.p_limit<rows.length}};
-    }
-    if(name==='lumen_my_quest_places')return {data:${!!variant}?Object.fromEntries(${JSON.stringify(canonicalQuestList().map((q) => [q.id, q.constellationId, q.position]))}.filter(q=>q[1]===args.p_constellation&&q[2]!==3).map(q=>[q[0],q[2]%3+1])):{}};
-    if(name==='lumen_get_internal_capabilities')return {data:${grant ? "['ux_v2_preview']" : '[]'}};
-    if(name==='lumen_ux_v2_access')return {data:${grant}};
-    if(name==='lumen_restore_profile')return {data:${JSON.stringify(p)}};if(name==='lumen_get_progress')return {data:${JSON.stringify(Object.keys(p.solved).map((i) => ({ puzzle_id: Number(i) + 1 })))}};
-    if(name==='lumen_get_engagement')return {data:[{rewarded_days:{}}]};if(name==='lumen_cas_profile')return {data:true};
-    if(name==='lumen_canonical_command_version'||name==='lumen_legacy_command_version')return {error:{code:'PGRST202'},status:404};return {data:[]}}})};`;
-}
+import {OWNER,BASE,DAY,dailyQuest,fixture} from './v2-browser-fixture.mjs';
 async function open({
   width,
   height,
@@ -188,14 +99,12 @@ try {
   await evaluate("v2Sky.querySelector('.v2-sky-ranking').click()");
   await sleep(60);
   assert.equal(
-    await evaluate('window.__rankPending[3].id'),
+    await evaluate('window.__competitionRequests.at(-1).p_id'),
     pair[1],
     'link opens the visible adventure',
   );
-  await answer(3, null);
-  await sleep(60);
-  assert.equal(await evaluate("!document.getElementById('groupRankingModal').hidden"), true);
-  await evaluate("document.getElementById('groupRankingClose').click()");
+  assert.equal(await evaluate("!document.getElementById('v2Competition').hidden"), true);
+  await evaluate("document.getElementById('v2CompetitionClose').click()");
   assert.equal(
     await evaluate("v2Sky.querySelector('.v2-sky-adventure').textContent"),
     adventureTitle,
@@ -208,7 +117,8 @@ try {
     expiredRank: true,
     noRankLink: true,
     destinationAndReturn: true,
-    reads: 4,
+    metadataReads: 3,
+    pagedBoardReads: 1,
   });
   for (const [width, height] of [
     [390, 804],
@@ -275,15 +185,16 @@ try {
         clickCount: 1,
       });
       await sleep(200);
-      assert.equal(await evaluate("!document.getElementById('groupRankingModal').hidden"), true);
-      await evaluate("document.getElementById('groupRankingClose').click()");
+      assert.equal(await evaluate("!document.getElementById('v2Competition').hidden"), true);
+      await evaluate("document.getElementById('v2CompetitionClose').click()");
       assert.equal(
         await evaluate("v2Sky.querySelector('.v2-sky-adventure').textContent"),
         beforeRank,
       );
       assert.match(await evaluate("v2Sky.querySelector('.v2-sky-ranking').textContent"), /^20e/);
       assert.equal(await evaluate('document.activeElement.className'), 'v2-sky-ranking');
-      assert.equal(await evaluate('window.__rankingReads'), 2);
+      assert.equal(await evaluate('window.__rankingReads'), 1,'overview rank read is cached');
+      assert.equal(await evaluate('window.__competitionRequests.length'),1,'one paged board read');
       assert.equal(await evaluate('document.activeElement.matches(":focus-visible")'), false);
       await evaluate('v2Sky.scrollTop=0');
       await capture('rank');
@@ -536,40 +447,19 @@ try {
     'a quest row leaves Mon ciel for the quest',
   );
   results.push({ questRowActs: true });
-  // D21/D22: the Classements tab opens the production adventure ranking with the V2 bar.
+  // D21/D22 / §8: Compétition contains the existing adventure board and scope controls.
   await open({ width: 360, height: 640 });
   await evaluate(`document.querySelector('#v2Nav [data-v2-tab="rankings"]').click()`);
   await sleep(300);
-  const ranking =
-    await evaluate(`(()=>{const m=document.getElementById('groupRankingModal'),bar=m.querySelector('.v2-ranking-bar');
-    return {open:!m.hidden,bar:!!bar&&getComputedStyle(bar).display!=='none',tab:document.querySelector('#v2Nav [aria-current]')?.dataset.v2Tab,
-     friends:bar?.querySelectorAll('.is-scope button')[1]?.disabled===false,nav:!document.getElementById('v2Nav').hidden}})()`);
-  assert.deepEqual(ranking, { open: true, bar: true, tab: 'rankings', friends: true, nav: true });
-  assert.deepEqual(
-    await evaluate(
-      `[...document.querySelectorAll('#groupRankingBody .lumen-rank-row')].map(row=>Number(row.dataset.place))`,
-    ),
-    [4, 5, 6, 7, 8, 9, 10, 11, 12, 13],
-    'Classements opens the first page below the podium without a second gesture',
-  );
-  await evaluate(`document.querySelectorAll('.v2-ranking-bar .is-scope button')[1].click()`);
-  await sleep(150);
-  assert.equal(
-    await evaluate(
-      `document.querySelectorAll('.v2-ranking-bar .is-scope button')[1].getAttribute('aria-pressed')`,
-    ),
-    'true',
-    'D21: « Mes amis » selects the friends board',
-  );
-  await evaluate(`document.querySelector('#v2Nav [data-v2-tab="sky"]').click()`);
+  await evaluate(`document.querySelector('#v2Competition [data-competition-tab="rankings"]').click()`);
   await sleep(200);
-  assert.equal(
-    await evaluate(
-      `document.getElementById('groupRankingModal').hidden&&!document.getElementById('mapModal').hidden`,
-    ),
-    true,
-    'another tab closes the ranking',
-  );
+  const ranking=await evaluate(`({open:!document.getElementById('v2Competition').hidden,tab:document.querySelector('#v2Nav [aria-current]')?.dataset.v2Tab,friends:!!document.querySelector('#v2Competition .is-scope button:last-child:not(:disabled)'),nav:!document.getElementById('v2Nav').hidden})`);
+  assert.deepEqual(ranking,{open:true,tab:'rankings',friends:true,nav:true});
+  assert.deepEqual(await evaluate(`[...document.querySelectorAll('#v2Competition .lumen-rank-row')].map(row=>Number(row.dataset.position))`),[4,5,6,7,8,9,10,11,12,13],'adventure list is open immediately below the podium');
+  await evaluate(`document.querySelector('#v2Competition .is-scope button:last-child').click()`);await sleep(100);
+  assert.equal(await evaluate(`document.querySelector('#v2Competition .is-scope button:last-child').getAttribute('aria-pressed')`),'true');
+  await evaluate(`document.querySelector('#v2Nav [data-v2-tab="sky"]').click()`);await sleep(200);
+  assert.equal(await evaluate(`document.getElementById('v2Competition').hidden&&!document.getElementById('mapModal').hidden`),true,'another tab closes Competition');
   results.push({ rankings: true });
   // D12/D44: « Reprendre » shows the V2 game screen (header, quest line, labelled status, bar).
   await open({ width: 360, height: 640 });
@@ -850,19 +740,40 @@ try {
     );
     results.push({ jouerHome: true, weekWithoutAttempt: true, sameGame: true, menu: true });
   }
+  // The rank response may arrive while Badges is open: its origin must survive render.
+  {
+    await open({ width: 390, height: 804, variant: 'journey' });
+    await evaluate(
+      `window.__delayQuestPlaces=true;document.querySelector('#v2Sky .v2-card').click()`,
+    );
+    await evaluate(`document.querySelector('#v2Sky .v2-detail-badges').click()`);
+    await evaluate(`window.__lateQuestPlaces()`);
+    await sleep(100);
+    assert.equal(await evaluate(`!document.getElementById('badgeRulesModal').hidden`), true);
+    await evaluate(`document.getElementById('closeBadgeRules').click()`);
+    assert.equal(
+      await evaluate(`document.activeElement.classList.contains('v2-detail-badges')`),
+      true,
+      'late rank refresh preserves the dialog origin',
+    );
+    results.push({ lateQuestRankDialogFocus: true });
+  }
   // #1101 §6 star journey: the six reference states, normal entry, synthetic accounts.
   {
     const dir = process.env.LUMEN_STARPATH_CAPTURE_DIR;
     if (dir) fs.mkdirSync(dir, { recursive: true });
     const capture = async (name) => {
       if (!dir) return;
-      for (let tries=0;tries<40;tries++) {
+      for (let tries = 0; tries < 40; tries++) {
         if (await evaluate(`!v2Nav.hidden`)) break;
         await sleep(50);
       }
-      assert.equal(await evaluate(`!v2Nav.hidden`),true,'navigation is settled before capture');
+      assert.equal(await evaluate(`!v2Nav.hidden`), true, 'navigation is settled before capture');
       await send('Page.bringToFront');
-      await evaluate(`new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))`,true);
+      await evaluate(
+        `new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))`,
+        true,
+      );
       await evaluate(`v2Nav.getBoundingClientRect().bottom`);
       await sleep(200); // allow fixed navigation and focus paint to settle
       await send('Page.captureScreenshot', { format: 'png' }); // flush the headless compositor after navigation

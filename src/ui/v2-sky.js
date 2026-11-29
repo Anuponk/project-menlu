@@ -115,6 +115,8 @@ export function createV2Sky({
   let detailId = null;
   let filter = false;
   let revealed = null;
+  // Keep the dialog origin connected through asynchronous rank refreshes.
+  let badgeRulesButton = null;
   // D45: swipe = the arrows (adventure on the overview, constellation in the detail).
   attachSwipe(root, (delta) => {
     if (detailId) return detailStep(delta);
@@ -424,12 +426,16 @@ export function createV2Sky({
     titleLine.append(
       el('h3', 'v2-detail-list-title', t(filter ? 'v2.filterMissing' : 'v2.detailQuestsTitle')),
     );
-    const rules = el('button', 'v2-detail-badges', t('v2.badges'));
+    const rules = badgeRulesButton ?? el('button', 'v2-detail-badges');
+    rules.replaceChildren(t('v2.badges'));
     rules.type = 'button';
     rules.setAttribute('aria-haspopup', 'dialog');
     rules.setAttribute('aria-label', t('v2.badgeRulesOpen'));
     rules.append(svgIcon('info'));
-    rules.addEventListener('click', () => onBadgeRules(rules));
+    if (!badgeRulesButton) {
+      rules.addEventListener('click', () => onBadgeRules(rules));
+      badgeRulesButton = rules;
+    }
     titleLine.append(rules);
     const counts = el('span', 'v2-detail-counts');
     counts.setAttribute(

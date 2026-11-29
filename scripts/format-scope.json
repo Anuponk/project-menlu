@@ -29,5 +29,13 @@
   "src/ui/toggletip.js",
   "src/ui/beta-feedback.js",
   "scripts/beta-feedback-tests.mjs",
-  "scripts/beta-feedback-browser-tests.mjs"
+  "scripts/beta-feedback-browser-tests.mjs",
+  "src/ui/competition-ranking.js",
+  "src/ui/v2-competition.js",
+  "scripts/v2-browser-fixture.mjs",
+  "scripts/v2-competition-fixture.mjs",
+  "scripts/v2-competition-browser-tests.mjs",
+  "scripts/competition-ranking-tests.mjs",
+  "scripts/daily-attempt-storage-tests.mjs",
+  "src/ui/group-ranking.js"
 ]

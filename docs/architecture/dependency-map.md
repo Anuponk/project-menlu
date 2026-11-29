@@ -1,5 +1,13 @@
 # Dependencies and data flow
 
+Compétition V2 #1101 §8: existing adventure totals / exact-revision quest scores /
+daily runs / frozen week standings → one authenticated read-only bounded RPC →
+`competition-ranking.js` → shared podium + full paginated list. Owner/client and
+view generations reject late replies. `daily-attempt-storage.js` maps the unchanged
+attempt engine to owner/day/official-training-archive slots for V2 daily play;
+`game-screen.js` supplies the captured scope and keeps campaign evidence intact.
+V1 keeps its existing slot and sources. The offline worker crawls the new imports.
+
 Adventure ranking #974: current eligible `ranking_scores` + server durable badge
 projections (`quest_run_authority` / indexed `legacy_authority`, reset first) →
 quest-scoped 20/50/30 points → adventure totals → one adventure read, then pages

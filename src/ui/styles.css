@@ -2275,8 +2275,8 @@ html[data-ux="v2"] .game-core .status>[data-v2-label]::before{content:attr(data-
 .v2-play-rules{min-height:32px;padding:2px 10px;border:0;background:transparent;color:#bfd8ee;font-weight:900;justify-self:end}
 html[data-ux="v2"] .play-options{align-items:center}
 /* V2 navigation screens: Mon espace and the bell stay reachable above Mon ciel, Social and Classements. */
-html[data-ux="v2"]:has(:is(#mapModal,#socialHub,#groupRankingModal):not([hidden])) .game-core>.head{display:flex!important;position:fixed;top:max(8px,env(safe-area-inset-top));right:10px;z-index:1460;margin:0}
-html[data-ux="v2"]:has(:is(#mapModal,#socialHub,#groupRankingModal):not([hidden])) .game-core>.head>div:first-child{display:none}
+html[data-ux="v2"]:has(:is(#mapModal,#socialHub,#groupRankingModal,#v2Competition):not([hidden])) .game-core>.head{display:flex!important;position:fixed;top:max(8px,env(safe-area-inset-top));right:10px;z-index:1460;margin:0}
+html[data-ux="v2"]:has(:is(#mapModal,#socialHub,#groupRankingModal,#v2Competition):not([hidden])) .game-core>.head>div:first-child{display:none}
 html[data-ux="v2"] #mapShareLumen,html[data-ux="v2"] #closeMap{display:none!important}
 html[data-ux="v2"] .mobile-auth-popover{position:fixed;z-index:1470}
 html[data-ux="v2"] .game-core .status>[data-v2-label]{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:0 4px}
@@ -2681,3 +2681,49 @@ html[data-ux="v2"] #mapModal:has(#v2Sky[data-mode="detail"]:not([hidden])) .map-
  #v2Sky[data-mode="detail"] .v2-detail-fact{width:104px;max-width:104px}
  #v2Sky[data-mode="detail"] .v2-detail-list-title{font-size:13px}
 }
+/* #1081 / #1101 §8 · Compétition: the same podium, cyan position and real pages. */
+html[data-ux="v2"] .v2-competition:not([hidden]){display:flex;align-items:stretch;justify-content:center;padding:0 0 calc(58px + env(safe-area-inset-bottom));background:radial-gradient(1px 1px at 12% 18%,#ffffff88,transparent),radial-gradient(1px 1px at 72% 9%,#ffffff99,transparent),radial-gradient(1.5px 1.5px at 88% 36%,#ffffffaa,transparent),radial-gradient(1px 1px at 30% 62%,#ffffff66,transparent),linear-gradient(#101c2e,#091421);z-index:1440}
+.v2-competition .v2-competition-sheet{box-sizing:border-box;display:flex;flex-direction:column;gap:12px;width:min(100%,520px);max-height:100%;margin:0;padding:54px 14px 16px;border:0;border-radius:0;overflow:auto;background:transparent}
+.v2-competition .beta-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.v2-competition .beta-head h2{margin:0;color:#ffd17c;font-size:22px}
+.v2-competition .v2-ranking-tabs{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:3px;border:1px solid #354f68;border-radius:12px;background:#0d1b2b}
+.v2-competition .v2-ranking-tabs button{min-height:40px;padding:6px;border:0;border-radius:9px;background:transparent;color:#bdcfdf;font:inherit;font-weight:800}
+.v2-competition .v2-ranking-tabs button[aria-pressed="true"]{background:#213b55;color:#ffd17c}
+.v2-competition-adventure{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:center}
+.v2-competition-adventure h3{margin:0;font-size:18px;overflow-wrap:anywhere}
+.v2-competition-adventure button{width:44px;height:44px;flex:none}
+.v2-competition button:focus-visible,.v2-competition select:focus-visible{outline:2px solid #91eaf9;outline-offset:2px}
+.v2-competition-pick,.v2-competition-back,.v2-competition-actions button,.v2-competition-pages button{min-height:44px;padding:9px 12px;border:1px solid #446987;border-radius:11px;background:#162c43;color:#e5f2ff;font:inherit;font-weight:750}
+.v2-competition-back{align-self:flex-start;text-align:left;border:0;background:transparent;color:#b9daeb}
+.v2-competition-sheet h3{margin:0}
+.v2-competition-status{color:#b2c5d6;font-size:13px;margin:4px 0}
+.v2-competition-daily{padding:18px 12px;border:1px solid #81729e;border-radius:18px;background:radial-gradient(circle at 80% 15%,#7a5c954d,transparent 60%),linear-gradient(150deg,#27254e,#162440)}
+.v2-competition-daily h3{font-size:24px;color:#eef1ff}
+.v2-competition-daily>p{font-size:13px;color:#bccbe5}
+.v2-competition-actions{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;margin-top:16px}
+.v2-competition-actions .v2-competition-primary{background:#67e4f7;color:#102333;border-color:#67e4f7}
+.v2-competition-board{min-width:0}
+.v2-competition-list{list-style:none;padding:0;margin:10px 0;display:grid;gap:6px}
+.v2-competition-pages{display:flex;justify-content:space-between;gap:10px;margin-top:12px}
+.v2-competition-pages button:disabled{opacity:.4}
+.v2-competition-constellation{width:100%;min-height:44px;padding:10px;border:1px solid #416681;border-radius:10px;background:#142b40;color:#eff6fc;font:inherit}
+.v2-competition-quests{padding:0;list-style:none;display:grid;gap:7px;margin:0}
+.v2-competition-quest{display:flex;justify-content:space-between;align-items:center;gap:9px;width:100%;min-height:44px;padding:10px;border:1px solid #304e65;border-radius:10px;background:#0f2031;color:#d5e7f2;text-align:left;font:inherit;font-size:12px}
+.v2-competition-quest strong{flex:1}
+html[data-ux="v2"] body:has(#v2Competition:not([hidden])) #attemptMask{display:none}
+html[data-ux="v2"] #v2PlayHead.is-daily{border-color:#9a78c2;border-left:4px solid #bca2eb;background:linear-gradient(130deg,#302246,#1b243d)}
+html[data-ux="v2"] #v2PlayHead.is-daily .v2-play-kicker{color:#d6c5f6}
+html[data-ux="v2"] body.daily-mode #dailyBanner{display:none}
+html[data-ux="v2"] .quest-review .ranking{height:auto;max-height:none;overflow:visible}
+html[data-ux="v2"] .quest-review #skyRevealResults{overflow:visible;flex-shrink:0}
+html[data-ux="v2"] .quest-review .sky-reveal-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+html[data-ux="v2"] .quest-review .sky-reveal-actions .sky-reveal-secondary{white-space:normal;overflow:visible;text-overflow:clip}
+
+html[data-ux="v2"] .quest-review #skyRevealCanvas{flex:0 0 auto}
+
+html[data-ux="v2"] .quest-review .ranking-personal.ranking-mine{border-color:#70e2f3;color:#e9fbff;background:#132a3b;box-shadow:0 0 9px #67d8ed33}
+
+html[data-ux="v2"] .quest-review .ranking-personal.ranking-mine{outline-color:#70e2f3}
+html[data-ux="v2"] .quest-review .ranking-groups{width:28px;max-width:28px;min-height:28px;margin:0}
+html[data-ux="v2"] #groupRankingBody .v2-ranking-tabs{display:flex;gap:8px;margin-bottom:12px}
+html[data-ux="v2"] #groupRankingBody .v2-ranking-tabs button[aria-pressed="true"]{color:#ffd17c;border-color:#70e2f3}

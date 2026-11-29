@@ -37,6 +37,8 @@ ordre des conditions et bouton Fermer en haut. Les critères ne changent pas.
   navigation et swipe, aventure verrouillée, CTA existants, absence de rang et
   chrono, filtre conservé, état vide malgré badges manquants, panneau fermé par
   bouton/extérieur/Échap et retour du focus, V1 sans grant, Jouer et reprise.
+- Réponse de rang retardée pendant le panneau : échec reproduit avant correction,
+  bouton d’origine conservé lors du rafraîchissement V2 et focus restauré après fermeture.
 - Ordre clavier réel Tab 1→10 malgré la disposition en serpentin ; libellés des
   quatre badges avec nom et état. Pas de rang/chrono sur les verrous.
 - [360 × 640](progress-360.png) : défilement vertical, cibles et dessin conservés,

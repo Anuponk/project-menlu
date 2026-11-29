@@ -11,8 +11,8 @@ the D15 percentage, card states and catalogue order; `neighbourConstellation` (d
 home and game-heading models; `v2-sky-browser-tests.mjs`
 the real V2 Mon ciel (arrival, no scrolling at 360×640/390×844, Badges view,
 V2 star journey fitting 390×804 with ten quests and scrolling at 360×640, locked prerequisite, filter kept across
-arrows, a row acting through the V1 card, locked adventure → shop, the Classements tab
-with its bar, V1 without the grant). `v2-rankings-tests.mjs` covers the ranking
+arrows, a row acting through the V1 card, locked adventure → shop, the Compétition tab
+with its adventure board, V1 without the grant). `v2-rankings-tests.mjs` covers the ranking
 arrows over accessible adventures; `group-ranking-tests.mjs` the bounded friends
 board (one read, no paging, back to Général). The same browser suite checks the V2 game
 screen (header, labelled status, Pause, back to Mon ciel, no bar, fits 360×640)
@@ -21,6 +21,17 @@ played (#1083) and the outside tap (#1094); `v2-dismiss-tests.mjs` covers the
 gesture rule and the excluded dialogs; `v2-swipe-tests.mjs` the swipe threshold
 and direction, the browser suite swipes in the detail and across adventures. `fixtures/ux-lab-1087.sql` covers the
 roles, owner, expiry and global flag on a disposable database.
+
+Compétition V2 #1101 §8: `competition-ranking-tests.mjs` rejects legacy incomplete
+boards and invalid windows; `daily-attempt-storage-tests.mjs` uses the real engine
+to preserve campaign evidence across isolated runs, account changes and write
+failures. `v2-competition-browser-tests.mjs` covers normal entry, full pagination,
+reversed scope responses, historical/missed/future days, quest return/replay,
+Premium archive reload and official begin failure with a paused campaign, FR/EN/ES
+at 360×640. SQL `competition-ranking-bootstrap.sql` + actual
+`20261129120420_competition_paged_rankings_v2.sql` + `competition-ranking.sql`
+exercise >100 real participants, ties, last pages, revision isolation, roles and
+friend scope in a separate disposable PostgreSQL 17 database in ledger CI.
 
 Adventure ranking #974 (27/11): `group-ranking-tests.mjs` checks 20/50/30, an
 adventure-only entry, cached expansion after row three, small populations and

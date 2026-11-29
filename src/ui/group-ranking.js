@@ -1,3 +1,4 @@
+import { createCompetitionRanking } from './competition-ranking.js';
 // #974: V1 opens on the podium and personal position, with optional bounded pages.
 // #1081: V2 Classements opens on the podium and the first page in one bounded read.
 import {
@@ -35,6 +36,8 @@ export function createGroupRanking({
   locale = () => 'fr',
   onOpen = () => {},
   onClose = () => {},
+  pageReader = null,
+  pageOwner = () => null,
 }) {
   const $ = (id) => document.getElementById(id),
     modal = $('groupRankingModal');
@@ -46,7 +49,8 @@ export function createGroupRanking({
     scope = 'general',
     expandedByDefault = false,
     generation = 0,
-    opener = null;
+    opener = null,
+    pageView = null;
   const el = (tag, className, text) => {
     const node = document.createElement(tag);
     if (className) node.className = className;
@@ -226,6 +230,8 @@ export function createGroupRanking({
     }
   }
   async function load() {
+    pageView?.clear();
+    pageView = null;
     const token = ++generation,
       id = adventure;
     const expanded = expandedByDefault && scope === 'general';
@@ -237,6 +243,37 @@ export function createGroupRanking({
     }
     if (document.defaultView?.navigator?.onLine === false) {
       status.textContent = t('ranking.offline');
+      return;
+    }
+    const readPage = pageReader?.(id, scope);
+    if (readPage) {
+      status.textContent = '';
+      const tabs = el('div', 'v2-ranking-tabs');
+      tabs.setAttribute('role', 'group');
+      tabs.setAttribute('aria-label', t('v2.rankingScope'));
+      for (const [key, label] of [
+        ['general', 'daily.general'],
+        ['friends', 'daily.friends'],
+      ]) {
+        const button = el('button', '', t(label));
+        button.type = 'button';
+        button.dataset.competitionScope = key;
+        button.setAttribute('aria-pressed', String(scope === key));
+        button.onclick = () => {
+          scope = key;
+          void load();
+        };
+        tabs.append(button);
+      }
+      pageView = createCompetitionRanking({
+        document,
+        t,
+        owner: pageOwner,
+        loadPage: readPage,
+        value: (row) => formatPoints(row.points, locale()),
+      });
+      body.append(tabs, pageView.root);
+      void pageView.load();
       return;
     }
     status.textContent = t('ranking.loading');
@@ -284,6 +321,8 @@ export function createGroupRanking({
     if (modal.hidden) return;
     modal.hidden = true;
     generation++;
+    pageView?.clear();
+    pageView = null;
     onClose();
     if (opener?.isConnected) opener.focus?.();
   }

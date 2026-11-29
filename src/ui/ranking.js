@@ -23,9 +23,9 @@ export function rankingVerdict(reason,excluded,t=fr){
 export const RANKING_FAILED_AFTER=3,RANKING_QUICK_RETRY_MS=5000;
 export function createRankingView({client,getContext,format,document=globalThis.document,onUpdate=()=>{},onGroups=null,t=fr,setTimer=(fn,ms)=>setTimeout(fn,ms)}={}){
  const root=document.createElement('section');root.className='ranking';root.hidden=true;root.setAttribute('aria-label',t('ranking.board'));
- let generation=0,quest=null,owner=null,connection=null,operation=null,improvedForView=false,excludedForView=false,reasonForView=null,personalBest=null,animated=false,review=false,failures=0;
+ let generation=0,quest=null,owner=null,connection=null,operation=null,improvedForView=false,excludedForView=false,reasonForView=null,personalBest=null,animated=false,review=false,readBoard=null,failures=0;
  const reduced=()=>!!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
- function clear(){generation++;root.hidden=true;root.replaceChildren();delete root.dataset.state;delete root.dataset.sync;failures=0;quest=null;improvedForView=false;excludedForView=false;reasonForView=null;personalBest=null;animated=false;review=false}
+ function clear(){generation++;root.hidden=true;root.replaceChildren();delete root.dataset.state;delete root.dataset.sync;failures=0;quest=null;improvedForView=false;excludedForView=false;reasonForView=null;personalBest=null;animated=false;review=false;readBoard=null}
  function element(tag,className,text){const e=document.createElement(tag);e.className=className;e.textContent=text;return e}
  function skeleton(){
   const list=element('ol','ranking-podium ranking-podium-skeleton','');list.setAttribute('aria-hidden','true');
@@ -81,7 +81,7 @@ export function createRankingView({client,getContext,format,document=globalThis.
    if(!review&&operation&&client.entries?.(owner).some(e=>e.operationId===operation)){
     status(t('ranking.syncing'),'pending','syncing');return;
    }
-   const data=await client.board(q);
+   const data=await (readBoard?readBoard(q):client.board(q));
    if(token===generation&&quest===q&&getContext().owner===owner&&getContext().client===connection){
     const captured=operation?client.takeResult?.(operation):null;
     improvedForView=improvedForView||!!captured?.improved||(!operation&&results.some(r=>r?.questId===q.id&&r.improved));
@@ -91,7 +91,7 @@ export function createRankingView({client,getContext,format,document=globalThis.
    }
   }catch{if(token===generation)status(globalThis.navigator?.onLine===false?(review?t('ranking.offline'):t('ranking.offlineSaved')):(review?t('ranking.unavailable'):t('ranking.syncPending')),globalThis.navigator?.onLine===false?'offline':review?'error':'pending')}
  }
- function show(q,operationId=null,options={}){clear();root.setAttribute('aria-label',t('ranking.board'));quest=q;operation=operationId;personalBest=Number.isSafeInteger(options.personalBest)?options.personalBest:null;owner=getContext().owner;connection=getContext().client;root.hidden=false;const token=generation;
+ function show(q,operationId=null,options={}){clear();root.setAttribute('aria-label',t('ranking.board'));quest=q;operation=operationId;personalBest=Number.isSafeInteger(options.personalBest)?options.personalBest:null;readBoard=typeof options.readBoard==='function'?options.readBoard:null;owner=getContext().owner;connection=getContext().client;root.hidden=false;const token=generation;
   // #695 review: read the board only; nothing is flushed or animated.
   if(options.review){review=true;animated=true;status(t('ranking.loading'));void refresh();return}
   status(t('ranking.loading'));

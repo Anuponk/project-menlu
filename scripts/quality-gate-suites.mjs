@@ -2,6 +2,8 @@ export const nodeSuites=[
  'ux-lab-tests.mjs',
  'v2-shell-tests.mjs',
  'v2-sky-tests.mjs',
+ 'competition-ranking-tests.mjs',
+ 'daily-attempt-storage-tests.mjs',
  'v2-rankings-tests.mjs',
  'v2-dismiss-tests.mjs',
  'v2-swipe-tests.mjs',

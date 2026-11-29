@@ -239,7 +239,8 @@ export const browserSuites=[
     "script": "v2-sky-browser-tests.mjs",
     "output": "ci-v2-sky.json",
     "port": 9277
-  }
+  },
+  {"script":"v2-competition-browser-tests.mjs","output":"ci-v2-competition.json","port":9278}
 ];
 
 // #744: a presentation-page-only pull request (scripts/ci-scope.mjs) runs only the page

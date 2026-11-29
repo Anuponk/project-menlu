@@ -75,7 +75,7 @@ export function formatWeekRange(monday, sunday, {t=french,locale='fr'} = {}) {
   return t('daily.weekRange',{start:shortDay(monday),end:shortDay(sunday)});
 }
 
-export function renderDailyWeek(summary, {formatDuration=seconds=>seconds+' s',t=french,locale='fr'} = {}) {
+export function renderDailyWeek(summary, {formatDuration=seconds=>seconds+' s',t=french,locale='fr',allowFuture=false} = {}) {
   const dayName = day => formatDailyDate(day,locale);
   const rank = value => formatRank(value,t);
   const cell = day => {
@@ -86,8 +86,8 @@ export function renderDailyWeek(summary, {formatDuration=seconds=>seconds+' s',t
     const inner = '<span class="daily-week-letter">' + escapeDaily(dateForDay(day.day,locale,{weekday:'narrow'})) +
       '</span><span class="daily-week-mark" aria-hidden="true">' + mark + '</span><span class="daily-sr">' + escapeDaily(detail) + '</span>';
     // #1015 history: every opened day (played or not) shows its board on demand.
-    const body = day.state === 'future' ? inner
-      : '<button type="button" class="daily-week-open" data-daily-day="' + escapeDaily(day.day) + '" aria-pressed="false" aria-label="' +
+    const body = day.state === 'future' && !allowFuture ? inner
+      : '<button type="button" class="daily-week-open" data-daily-day="' + escapeDaily(day.day) + '"' + (day.state==='future'?' data-daily-future="true"':'') + ' aria-pressed="false" aria-label="' +
         escapeDaily(detail + ' · ' + t('daily.viewDay',{date:dayName(day.day)})) + '">' + inner + '</button>';
     return '<li class="daily-week-day ' + escapeDaily(day.state) + (day.podium ? ' podium' : '') + (provisional ? ' provisional' : '') +
       '" title="' + escapeDaily(detail) + '">' + body + '</li>';
