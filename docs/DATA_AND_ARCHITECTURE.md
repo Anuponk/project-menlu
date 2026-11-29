@@ -572,6 +572,10 @@ grid revision, so both can differ. V2 notifications store the ids set aside in t
 existing local key `lumenSocialNotificationsV1:<owner>` (`dismissed`, bounded,
 pruned to live events); no server state, and the underlying requests or
 challenges are left untouched.
+The Jouer V2 home adds two local, per-account and per-day marks next to
+`lumenDailyDoneV1`: `lumenDailyStartedV1` and `lumenDailyRankV1` (the general-board
+place last shown with the result). They are presentation hints only, never sent,
+and the daily screens keep reading the server for the official attempt.
 
 ## Account language preference (#1021)
 

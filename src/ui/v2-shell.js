@@ -79,6 +79,9 @@ export function createV2Shell({
   canRememberTab = () => true,
   // #1101: active (not consulted, not set aside) notifications; null falls back to the V1 badge.
   notificationCount = () => null,
+  // Jouer V2: called before each tab change (the Jouer home decides between itself and
+  // the board in progress; other tabs close it).
+  onTab = () => {},
 } = {}) {
   const $ = (id) => doc.getElementById(id);
   const root = doc.documentElement;
@@ -135,6 +138,7 @@ export function createV2Shell({
 
   function selectTab(tab) {
     const before = snapshot();
+    onTab(tab);
     go[tab]();
     const after = snapshot();
     if (!historyScope || !before.navVisible || !canRememberTab() || before.tab === after.tab)
@@ -158,7 +162,10 @@ export function createV2Shell({
     queueMicrotask(() => {
       if (!active || entry.scope !== historyScope || !canRememberTab()) return;
       const state = snapshot();
-      if (state.navVisible && state.tab !== entry.tab) go[entry.tab]();
+      if (state.navVisible && state.tab !== entry.tab) {
+        onTab(entry.tab);
+        go[entry.tab]();
+      }
     });
   }
 
@@ -243,7 +250,10 @@ export function createV2Shell({
       blockingOverlay: BLOCKING.some(
         (id) =>
           visible(id) &&
-          !(id === 'questStart' && ['mapModal', 'socialHub', 'groupRankingModal'].some(visible)),
+          !(
+            id === 'questStart' &&
+            ['mapModal', 'socialHub', 'groupRankingModal', 'v2PlayHome'].some(visible)
+          ),
       ),
       dailyChip: chip ? { hidden: chip.hidden, state: chip.dataset.state } : null,
       socialCount:
@@ -299,6 +309,7 @@ export function createV2Shell({
         'groupRankingModal',
         'dailyChip',
         'socialBadge',
+        'v2PlayHome',
         ...BLOCKING,
       ];
       for (const id of watched) {

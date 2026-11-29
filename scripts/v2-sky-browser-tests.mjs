@@ -304,6 +304,9 @@ try {
   await open({ width: 360, height: 640 });
   await evaluate(`document.querySelector('#v2Nav [data-v2-tab="play"]').click()`);
   await sleep(250);
+  // Jouer V2: no game in progress → the Jouer home; « Ouvrir la grille » shows the board.
+  assert.equal(await evaluate(`!document.getElementById('v2PlayHome').hidden`), true, 'Jouer home');
+  await evaluate(`document.querySelector('#v2PlayHome .v2-home-quest .v2-home-action').click()`);
   await evaluate(`(()=>{
     const go=()=>{if(!document.getElementById('questStart').hidden)document.getElementById('questGo').click()};
     go();
@@ -311,6 +314,12 @@ try {
     go();
     document.querySelector('#board .cell').click();
   })()`);
+  await sleep(200);
+  const boardRect = () =>
+    evaluate(
+      `JSON.stringify(['board','time'].map(id=>{const r=document.getElementById(id).getBoundingClientRect();return [r.top,r.left,r.width,r.height].map(Math.round)}).concat([document.querySelector('.actions').getBoundingClientRect().top|0]))`,
+    );
+  const beforeHint = await boardRect();
   await evaluate(`document.getElementById('hint').click()`);
   await sleep(300);
   const clue = await evaluate(`(()=>{
@@ -322,16 +331,29 @@ try {
      fits:hint.getBoundingClientRect().bottom<=nav.getBoundingClientRect().top+1&&document.documentElement.scrollHeight<=innerHeight+1,
      time:document.getElementById('time').textContent.trim()};
   })()`);
-  // #1101: the quest title is complete (wraps, never clipped) and the Rapidité bar has its
-  // own band: it overlaps neither « n × n · Difficulté », the clock digits nor the guardians.
-  const header =
-    await evaluate(`(()=>{const c=document.getElementById('speedCountdown');c.hidden=false;
-    const box=id=>document.getElementById(id).getBoundingClientRect();const q=document.querySelector('.v2-play-quest');
-    const over=(a,b)=>a.left<b.right&&b.left<a.right&&a.top<b.bottom&&b.top<a.bottom;
-    const bar=box('speedCountdown'),out={wraps:getComputedStyle(q).whiteSpace!=='nowrap'&&q.scrollWidth<=q.clientWidth+1,
-      full:q.textContent.includes('(')&&!q.textContent.includes('…'),
-      clear:!['difficulty','time','count'].some(id=>over(bar,box(id)))};c.hidden=true;return out})()`);
-  assert.deepEqual(header, { wraps: true, full: true, clear: true }, 'V2 game header at 360 × 640');
+  // Jouer V2: the hint opens in the reserved zone; board, clock and commands do not move.
+  assert.equal(await boardRect(), beforeHint, 'the hint never moves nor shrinks the board');
+  // Header: « Constellation · Quête x/y » in full, the difficulty without « n × n », the
+  // official clock and its reserved Rapidité band (the existing countdown, near the threshold).
+  const header = await evaluate(
+    `(()=>{const c=document.getElementById('speedCountdown');
+    const q=document.querySelector('.v2-play-quest'),d=document.querySelector('.v2-play-difficulty');
+    const before=document.getElementById('board').getBoundingClientRect().top;
+    c.hidden=false;c.dataset.remaining='5';
+    return new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      const out={wraps:getComputedStyle(q).whiteSpace!=='nowrap'&&q.scrollWidth<=q.clientWidth+1,
+        title:q.textContent.includes(' · ')&&q.textContent.includes('/')&&!q.textContent.includes('('),size:/×/.test(d.textContent),
+        band:document.querySelector('.v2-play-speed').classList.contains('is-visible'),
+        still:document.getElementById('board').getBoundingClientRect().top===before,
+        inClock:!!c.closest('.v2-play-clock'),scroll:document.documentElement.scrollHeight<=innerHeight+1};
+      c.hidden=true;done(out)})))})()`,
+    true,
+  );
+  assert.deepEqual(
+    header,
+    { wraps: true, title: true, size: false, band: true, still: true, inClock: true, scroll: true },
+    'V2 game header at 360 × 640',
+  );
   // #1101: without an active notification the bell is neutral.
   assert.equal(
     await evaluate(`document.getElementById('v2Bell').classList.contains('is-active')`),
@@ -527,6 +549,7 @@ try {
   await open({ width: 360, height: 640 });
   await evaluate(`document.querySelector('#v2Nav [data-v2-tab="play"]').click()`);
   await sleep(300);
+  await evaluate(`document.querySelector('#v2PlayHome .v2-home-quest .v2-home-action')?.click()`);
   await evaluate(
     `(()=>{const go=document.getElementById('questGo');if(go&&!document.getElementById('questStart').hidden)go.click()})()`,
   );
@@ -535,9 +558,9 @@ try {
   const play =
     await evaluate(`(()=>{const v=el=>!!el&&getComputedStyle(el).display!=='none';const head=document.getElementById('v2PlayHead');
     return {head:v(head),v1Head:v(document.querySelector('.game-core>.head')),journey:v(document.querySelector('.game-core>.journey')),
-     nav:!document.getElementById('v2Nav').hidden,labels:document.querySelectorAll('.game-core .status [data-v2-label]').length,
-     pause:v(head?.querySelector('.v2-play-pause'))&&!head.querySelector('.v2-play-pause').hidden,
-     mastery:document.querySelector('.actions')?.nextElementSibling?.id,
+     nav:!document.getElementById('v2Nav').hidden,labels:document.querySelectorAll('.v2-play-clock-label,.v2-play-guardians-label').length,
+     pause:v(document.querySelector('#v2PlayBar .v2-play-pause')),
+     mastery:document.querySelector('.actions')?.nextElementSibling?.id==='v2PlayZone'?document.getElementById('rewardLive').parentElement.id:null,
      fits:document.documentElement.scrollHeight<=innerHeight+1}})()`);
   assert.deepEqual(play, {
     head: true,
@@ -546,10 +569,10 @@ try {
     nav: true,
     labels: 2,
     pause: true,
-    mastery: 'rewardLive',
+    mastery: 'v2PlayZone',
     fits: true,
   });
-  await evaluate(`document.querySelector('#v2PlayHead .v2-play-pause').click()`);
+  await evaluate(`document.querySelector('#v2PlayBar .v2-play-pause').click()`);
   await sleep(150);
   assert.equal(
     await evaluate(`!document.getElementById('attemptMask').hidden`),
@@ -624,6 +647,91 @@ try {
     tap(card);const inside=m.hidden;tap(m);return {inside,outside:m.hidden}})()`);
   assert.deepEqual(dismiss, { inside: false, outside: true });
   results.push({ overviewDailyRemoved: true, outsideTap: true });
+  // Jouer V2 home: Défi du jour first, then the current quest; the week opens without any
+  // attempt; a game in progress reopens directly with the same attempt and clock.
+  {
+    await open({ width: 390, height: 804, daily: 'open' });
+    const home = () =>
+      evaluate(`JSON.stringify((()=>{const h=document.getElementById('v2PlayHome'),d=h.querySelector('.v2-home-daily');
+        return {home:!h.hidden,state:d?.dataset.state??null,primary:!!d?.querySelector('.v2-home-action.is-primary'),
+          rank:d?.querySelector('.v2-home-rank')?.textContent??null,week:!!d?.querySelector('.v2-home-week'),
+          quest:!!h.querySelector('.v2-home-quest'),order:[...h.querySelectorAll('article')].map(a=>a.className.includes('daily')?'daily':'quest'),
+          dot:document.querySelector('#v2Nav [data-v2-tab=play]').classList.contains('has-daily'),
+          scroll:document.documentElement.scrollHeight<=innerHeight+1}})())`).then(JSON.parse);
+    await evaluate(`document.querySelector('#v2Nav [data-v2-tab="play"]').click()`);
+    await sleep(250);
+    assert.deepEqual(await home(), {
+      home: true,
+      state: 'open',
+      primary: true,
+      rank: null,
+      week: true,
+      quest: true,
+      order: ['daily', 'quest'],
+      dot: true,
+      scroll: true,
+    });
+    const stored = await evaluate(`localStorage.getItem('lumenActiveAttemptV1')`);
+    await evaluate(`document.querySelector('#v2PlayHome .v2-home-week').click()`);
+    await sleep(400);
+    assert.deepEqual(
+      await evaluate(
+        `({week:!document.getElementById('dailyWeekModal').hidden,intro:!document.getElementById('dailyIntro').hidden,daily:new URL(location.href).searchParams.has('daily'),attempt:localStorage.getItem('lumenActiveAttemptV1')})`,
+      ),
+      { week: true, intro: false, daily: false, attempt: stored },
+      'the week opens directly, without starting or consuming the daily attempt',
+    );
+    await evaluate(`document.getElementById('dailyWeekClose').click()`);
+    await evaluate(`document.querySelector('#v2PlayHome .v2-home-quest .v2-home-action').click()`);
+    await evaluate(
+      `(()=>{if(!document.getElementById('questStart').hidden)document.getElementById('questGo').click();document.querySelector('#board .cell').click()})()`,
+    );
+    await sleep(1200);
+    const attempt = () =>
+      evaluate(
+        `JSON.stringify({id:JSON.parse(localStorage.getItem('lumenActiveAttemptV1')||'{}').attemptId,home:!document.getElementById('v2PlayHome').hidden})`,
+      ).then(JSON.parse);
+    const playing = await attempt();
+    await evaluate(`document.querySelector('#v2Nav [data-v2-tab="sky"]').click()`);
+    await sleep(400);
+    await evaluate(`document.querySelector('#v2Nav [data-v2-tab="play"]').click()`);
+    await sleep(250);
+    assert.deepEqual(
+      await attempt(),
+      { ...playing, home: false },
+      'Jouer reopens the same game directly',
+    );
+    // ⋯ : Options de partie (Contrôle guidé), Règles, Quitter; Escape closes and returns focus.
+    await evaluate(`document.getElementById('v2PlayMore').click()`);
+    assert.deepEqual(
+      await evaluate(`(()=>{const m=document.getElementById('v2PlayMenu');return {open:!m.hidden,guided:!!m.querySelector('#guidedErrors'),
+        items:[...m.querySelectorAll('.v2-play-menu-item:not([hidden])')].map(b=>b.dataset.v2Menu),
+        expanded:document.getElementById('v2PlayMore').getAttribute('aria-expanded')}})()`),
+      { open: true, guided: true, items: ['rules', 'quit'], expanded: 'true' },
+    );
+    await evaluate(
+      `document.getElementById('v2PlayMenu').dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))`,
+    );
+    assert.deepEqual(
+      await evaluate(
+        `({open:!document.getElementById('v2PlayMenu').hidden,focus:document.activeElement.id})`,
+      ),
+      { open: false, focus: 'v2PlayMore' },
+    );
+    // Played today: secondary « Voir mon résultat », the rank only when one was shown.
+    await open({ width: 390, height: 804, daily: 'done' });
+    await evaluate(
+      `localStorage.setItem('lumenDailyRankV1',JSON.stringify({day:'${DAY}',owner:'${OWNER}',rank:20}))`,
+    );
+    await evaluate(`document.querySelector('#v2Nav [data-v2-tab="play"]').click()`);
+    await sleep(250);
+    const done = await home();
+    assert.deepEqual(
+      { state: done.state, primary: done.primary, rank: done.rank, week: done.week, dot: done.dot },
+      { state: 'done', primary: false, rank: '20e', week: true, dot: false },
+    );
+    results.push({ jouerHome: true, weekWithoutAttempt: true, sameGame: true, menu: true });
+  }
   // Without the grant the same stored choice stays inert.
   await open({ width: 390, height: 844, grant: false, daily: 'open' });
   const v1 = await state();
@@ -642,6 +750,14 @@ try {
     ),
     true,
     'V1 retains the original hint placement',
+  );
+  assert.deepEqual(
+    await evaluate(`({home:!!document.getElementById('v2PlayHome')&&!document.getElementById('v2PlayHome').hidden,
+      clock:!!document.getElementById('time').closest('.game-core>.status'),
+      count:!!document.getElementById('count').closest('.game-core>.status'),
+      guided:!!document.getElementById('guidedErrors').closest('.game-core>.play-options')})`),
+    { home: false, clock: true, count: true, guided: true },
+    'V1 keeps its own layout',
   );
   results.push({ withoutGrant: 'v1' });
   assert.deepEqual(errors, []);

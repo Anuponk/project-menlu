@@ -5,6 +5,7 @@ export const nodeSuites=[
  'v2-rankings-tests.mjs',
  'v2-dismiss-tests.mjs',
  'v2-swipe-tests.mjs',
+ 'v2-play-tests.mjs',
  'quality-gate-shards-tests.mjs',
  'analytics-dashboard-tests.mjs',
  'analytics-navigation-tests.mjs',

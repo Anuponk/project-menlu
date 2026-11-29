@@ -2217,7 +2217,7 @@ html[data-ux="v2"] #mapModal:has(#v2Sky:not([hidden])):not(:has(#skyTour:not([hi
  .v2-card-name{font-size:12px}
 }
 /* V2: the bonus-quest prompt waits under Mon ciel and reappears on « Reprendre ». */
-html[data-ux="v2"] body:has(#mapModal:not([hidden])) #questStart{display:none!important}
+html[data-ux="v2"] body:has(#mapModal:not([hidden])) #questStart,html[data-ux="v2"] body:has(#v2PlayHome:not([hidden])) #questStart{display:none!important}
 /* #1081 PR 2b: V2 constellation detail (D2, D9, D10, D14). */
 .v2-detail-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .v2-detail-back{min-height:36px;padding:2px 10px;border:1px solid #36526b;border-radius:10px;background:#14253b;color:#e8f6ff;font-weight:800}
@@ -2432,3 +2432,97 @@ html[data-ux="v2"] #v2Sky[data-mode="overview"]:not([hidden]) {
 .v2-sky-ranking:focus-visible,.v2-sky-filter:focus-visible {outline:2px solid #8deafa;outline-offset:2px}
 
 .v2-sky-ranking:focus:not(:focus-visible) {outline:none;box-shadow:none}
+/* ── LUMEN V2 · Jouer (home option B + game chrome). V2 only: every rule is scoped to
+   html[data-ux="v2"] or to elements that exist only under the V2 shell. The board
+   (#learningBoardWrap/#board) keeps its own rendering and fitting. ── */
+html[data-ux="v2"] .game-core>.head h1[data-v2-title] .lumen-brand{display:none}
+html[data-ux="v2"] .game-core>.head h1[data-v2-title]{display:flex;align-items:center;gap:10px;margin:0;color:#ffd17c;font-size:24px;letter-spacing:0}
+html[data-ux="v2"] .game-core>.head h1[data-v2-title]::before{content:"";width:34px;height:34px;background:url("../../icon.svg") center/contain no-repeat}
+html[data-ux="v2"] .game-core>.head h1[data-v2-title]::after{content:attr(data-v2-title)}
+/* Head: kicker · « Constellation · Quête x/y » · difficulty | official clock + Rapidité band. */
+html[data-ux="v2"] .v2-play-head:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:4px 10px;margin:2px 0 0;padding:4px 2px 6px;border-bottom:1px solid #22344b}
+html[data-ux="v2"] .v2-play-info{display:grid;gap:2px;min-width:0;text-align:left}
+.v2-play-kicker{font-size:10px;font-weight:800;line-height:1.2;letter-spacing:.14em;text-transform:uppercase;color:#a9b9cc}
+.v2-play-kicker[hidden]{display:none}
+html[data-ux="v2"] .v2-play-quest{font-size:17px;font-weight:850;line-height:1.2;color:#f4f8ff;white-space:normal;overflow:visible;overflow-wrap:anywhere}
+.v2-play-difficulty{font-size:12px;font-weight:750;line-height:1.2;color:#9fc6e6}
+.v2-play-difficulty:empty{display:none}
+.v2-play-clock{position:relative;display:grid;justify-items:end;align-content:start;min-width:5.5em;padding-bottom:16px}
+.v2-play-clock-label{font-size:10px;font-weight:700;line-height:1.2;color:#c7d3e0}
+html[data-ux="v2"] .v2-play-clock>span:has(#time){display:grid;justify-items:end;font-size:0;line-height:1}
+html[data-ux="v2"] .v2-play-clock #time{font-size:30px;font-weight:850;line-height:1.05;color:#ffd17c;font-variant-numeric:tabular-nums}
+/* Reserved Rapidité band: always takes its height, shown only near the existing threshold. */
+html[data-ux="v2"] .v2-play-clock .speed-countdown,html[data-ux="v2"] .v2-play-clock .speed-countdown[hidden]{position:static;display:block;transform:none;width:72px;height:3px;margin:4px 0 0;padding:0;opacity:1;border-radius:2px;background:#3a3f4f;overflow:hidden}
+html[data-ux="v2"] .v2-play-clock .speed-countdown[hidden]{visibility:hidden}
+html[data-ux="v2"] .v2-play-clock .speed-countdown-icon{display:none}
+html[data-ux="v2"] .v2-play-clock .speed-countdown-track{display:block;width:100%;height:100%;margin:0;border:0;background:transparent}
+html[data-ux="v2"] .v2-play-clock .speed-countdown-fill{display:block;height:100%;background:#f0a05a;transform-origin:left center}
+.v2-play-speed{position:absolute;right:0;bottom:0;font-size:10px;font-weight:800;line-height:14px;color:#f0b46e;visibility:hidden;white-space:nowrap}
+.v2-play-speed.is-visible{visibility:visible}
+/* Bar: Guardians (small label, large value) · Pause · ⋯ */
+.v2-play-bar{display:none}
+html[data-ux="v2"] .v2-play-bar:not([hidden]){position:relative;display:flex;align-items:center;gap:8px;margin:0 0 6px;padding:6px 2px 0}
+.v2-play-guardians{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+.v2-play-guardians-label{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:#bfe9f7}
+.v2-play-guardians-label::before{content:"";width:7px;height:7px;border-radius:50%;background:#7fe3ff}
+html[data-ux="v2"] .v2-play-guardians>span:has(#count){display:inline-flex;align-items:center;font-size:0}
+html[data-ux="v2"] .v2-play-guardians .guardian-counter-icon{display:none}
+html[data-ux="v2"] .v2-play-guardians #count{font-size:28px;font-weight:850;line-height:1;color:#8fe6ff;font-variant-numeric:tabular-nums}
+html[data-ux="v2"] .v2-play-pause,html[data-ux="v2"] .v2-play-more{min-width:44px;min-height:44px;padding:0 14px;border:1px solid #3d5470;border-radius:12px;background:#142238;color:#eaf3ff;font-size:14px;font-weight:850}
+html[data-ux="v2"] .v2-play-pause:not(.is-resume)::before{content:"";display:inline-block;width:9px;height:11px;margin-right:7px;vertical-align:-1px;background:linear-gradient(currentColor,currentColor) left/3px 100% no-repeat,linear-gradient(currentColor,currentColor) right/3px 100% no-repeat}
+html[data-ux="v2"] .v2-play-pause[hidden]{display:none}
+html[data-ux="v2"] .v2-play-more{padding:0;width:52px;font-size:13px;letter-spacing:2px}
+.v2-play-menu{position:absolute;top:calc(100% + 4px);right:2px;z-index:30;display:grid;gap:4px;width:min(17rem,calc(100vw - 32px));padding:8px;border:1px solid #3d5470;border-radius:14px;background:#0f1b2c;box-shadow:0 12px 30px rgb(0 0 0/45%)}
+.v2-play-menu[hidden]{display:none}
+.v2-play-options{display:grid;gap:4px;padding:4px 6px 8px;border-bottom:1px solid #22344b}
+.v2-play-menu-title{font-size:12px;font-weight:850;color:#a9b9cc}
+html[data-ux="v2"] .v2-play-options .play-options{display:block;margin:0}
+html[data-ux="v2"] .v2-play-options .auto-cross:not([hidden]){min-height:44px;display:flex;align-items:center;gap:8px}
+.v2-play-menu-item{min-height:44px;padding:0 10px;border:0;border-radius:10px;background:transparent;color:#eaf3ff;font-size:14px;font-weight:800;text-align:left}
+.v2-play-menu-item[hidden]{display:none}
+.v2-play-menu-item:hover{background:#18273d}
+.v2-play-pause:focus-visible,.v2-play-more:focus-visible,.v2-play-menu-item:focus-visible{outline:2px solid var(--lumen-cyan);outline-offset:2px}
+/* The V1 status row and the duplicated controls stay hidden under V2. */
+html[data-ux="v2"] .game-core>.status,html[data-ux="v2"] #attemptAbandon,html[data-ux="v2"] .v2-play-rules,html[data-ux="v2"] #dailyQuestBanner{display:none!important}
+/* Zone under the four commands: the mastery line or the hint, always the same height,
+   so neither the board fitting nor the commands move when the hint opens. */
+.v2-play-zone{display:none}
+html[data-ux="v2"] .v2-play-zone:not([hidden]){position:relative;flex:none;display:grid;align-content:start;justify-items:center;height:var(--v2-play-zone,92px);margin-top:6px}
+html[data-ux="v2"] .v2-play-zone:has(>#hintCard:not([hidden]))>#rewardLive,html[data-ux="v2"] .v2-play-zone:has(>#msg:not(:empty))>#rewardLive{visibility:hidden}
+html[data-ux="v2"] .v2-play-zone>#msg{position:absolute;inset:0;display:none;margin:0;padding:6px 10px;align-items:center;justify-content:center;text-align:center;font-size:13px;line-height:1.35;color:#ffdf99;overflow:hidden}
+html[data-ux="v2"] .v2-play-zone>#msg:not(:empty){display:flex}
+html[data-ux="v2"] .v2-play-zone:has(>#hintCard:not([hidden]))>#msg{display:none}
+html[data-ux="v2"] .v2-play-zone>#hintCard:not([hidden]){position:absolute;inset:0;display:flex;align-items:flex-start;gap:6px;width:auto;min-height:0;max-height:none;height:100%;margin:0;padding:8px 4px 8px 12px;border:1px solid rgb(240 180 110/55%);border-radius:14px;background:linear-gradient(160deg,#2c2418,#1d1a1d);color:#ffdf99;font-size:12.5px;line-height:1.35;overflow:hidden}
+html[data-ux="v2"] .v2-play-zone>#hintCard .assist-copy{flex:1;align-self:safe center;max-height:100%;overflow-y:auto;text-align:center}
+html[data-ux="v2"] .v2-play-zone>#hintCard.is-dense{padding-block:4px;font-size:11.5px;line-height:1.22}
+html[data-ux="v2"] .v2-play-zone>#hintCard #hintClose{flex:none;width:44px;min-width:44px;min-height:44px;max-width:none;padding:0;border:0!important;background:transparent;color:#ffdf99!important;font-size:0}
+html[data-ux="v2"] .v2-play-zone>#hintCard #hintClose::before{content:"×";font-size:26px;line-height:1}
+/* Jouer home (option B). */
+.v2-play-home{display:none}
+html[data-ux="v2"] .v2-play-home:not([hidden]){position:fixed;inset:0;z-index:1400;display:flex;flex-direction:column;gap:14px;padding:calc(10px + env(safe-area-inset-top)) 14px calc(76px + env(safe-area-inset-bottom));overflow:hidden;background:linear-gradient(#111c2e,#091421)}
+html[data-ux="v2"]:has(#v2PlayHome:not([hidden])) .game-core>.head{display:flex!important;position:fixed;top:max(8px,env(safe-area-inset-top));right:10px;z-index:1460;margin:0}
+html[data-ux="v2"]:has(#v2PlayHome:not([hidden])) .game-core>.head>div:first-child{display:none}
+.v2-home-title{display:flex;align-items:center;gap:10px;min-height:44px;margin:0 0 4px;padding-right:96px;color:#ffd17c;font-size:24px}
+.v2-home-title::before{content:"";width:34px;height:34px;background:url("../../icon.svg") center/contain no-repeat}
+.v2-home-card{display:grid;gap:8px;padding:16px;border:1px solid #3e5170;border-radius:18px;background:linear-gradient(160deg,#1c2b45,#14223a);color:#eef3ff;text-align:left}
+.v2-home-card h3{margin:0;font-size:22px;line-height:1.15;color:#f4f6ff}
+.v2-home-sub{margin:0;font-size:14px;color:#c9d4e4}
+.v2-home-daily{padding-top:18px;background:radial-gradient(ellipse at top right,#594469,transparent 74%),linear-gradient(160deg,#2b3457,#192b47);border-color:#566180}
+.v2-home-spark{width:30px;height:30px;background:#ffd17c;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%)}
+.v2-home-rank{justify-self:start;padding:3px 14px;border:1px solid #8a9cbf;border-radius:16px;font-size:15px;font-weight:850;color:#ffd17c}
+.v2-home-action{min-height:48px;margin-top:6px;border:1px solid #5a6f92;border-radius:12px;background:#18263d;color:#f2f6ff;font-size:16px;font-weight:850}
+.v2-home-action.is-primary{border:0;background:linear-gradient(90deg,#f4bd6a,#ffdc93);color:#21170a}
+.v2-home-week{justify-self:center;min-height:44px;padding:0 10px;border:0;background:transparent;color:#dfe7f4;font-size:14px;font-weight:800}
+.v2-home-action:focus-visible,.v2-home-week:focus-visible{outline:2px solid var(--lumen-cyan);outline-offset:2px}
+/* The +n s penalty cue sits left of the clock, never over its label. */
+html[data-ux="v2"] .v2-play-clock .time-penalty{right:100%;left:auto;top:50%;margin:0 6px 0 0;transform:translateY(-50%);font-size:13px;font-weight:800}
+/* A constellation challenge (Défi de constellation) keeps its label and notice, on one compact line. */
+html[data-ux="v2"] .game-core>.challenge-banner:not([hidden]){display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px;margin:0 0 6px;padding:6px 12px;border-radius:12px}
+html[data-ux="v2"] .game-core>.challenge-banner small{display:inline;margin:0}
+html[data-ux="v2"] .v2-play-bar:not([hidden]){padding-top:4px;margin-bottom:4px}
+@media (max-height:700px){
+ html[data-ux="v2"] .v2-play-quest{font-size:15px}
+ html[data-ux="v2"] .v2-play-clock #time{font-size:26px}
+ html[data-ux="v2"] .v2-play-head:not([hidden]){padding-bottom:4px}
+ html[data-ux="v2"] .v2-play-guardians #count{font-size:24px}
+}

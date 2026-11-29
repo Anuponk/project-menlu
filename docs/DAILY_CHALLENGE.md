@@ -45,6 +45,12 @@ permanent) ; seul un petit point cyan signale un défi encore à jouer. Son
 officiel ou d'un envoi en attente) : il n'ajoute aucun appel et ne change aucune
 règle, l'écran du défi restant seul juge de la tentative unique. #898 : « Mes quêtes » dans Mon ciel et le menu Social (qui en reprend le texte) affichent le même état « déjà joué, voir le classement ». Un lien
 explicite et une tentative déjà en attente gardent leurs chemins existants.
+Jouer V2 (#1081) : l'accueil Jouer lit le même état (aucun appel). Deux marques
+locales s'y ajoutent, par jour et par compte : `lumenDailyStartedV1` (début officiel
+accepté par le serveur ou tentative « started » lue par l'intro) affiche « Reprendre
+le défi », et `lumenDailyRankV1` garde le rang du classement général affiché avec le
+résultat. Le serveur reste seul juge : les boutons passent par l'intro et l'écran de
+résultat existants, et « Voir ma semaine » ouvre l'écran hebdomadaire sans essai.
 
 #1015 (performance, recette du 24/11 : 5 à 6 s par sens sur Android) : l'entrée et
 la sortie rechargeaient la page, donc relançaient toute l'hydratation cloud (session,

@@ -7,7 +7,8 @@ server revocation with a fixture, and (#1081 PR 1) the V2 shell under the
 grant, its revocation and Mon espace fitting 360×640. `v2-shell-tests.mjs`
 covers the tab, bar, bell and Défi dot projection; `ux-lab-tests.mjs` the
 throttled safe-point re-read and the rendered variant. `v2-sky-tests.mjs` covers
-the D15 percentage, card states and catalogue order; `v2-sky-browser-tests.mjs`
+the D15 percentage, card states and catalogue order; `v2-play-tests.mjs` the Jouer
+home and game-heading models; `v2-sky-browser-tests.mjs`
 the real V2 Mon ciel (arrival, no scrolling at 360×640/390×844, Badges view,
 V2 detail fitting 360×640 with ten quests, locked prerequisite, filter kept across
 arrows, a row acting through the V1 card, locked adventure → shop, the Classements tab
