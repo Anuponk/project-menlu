@@ -339,14 +339,14 @@ try {
     `(()=>{const c=document.getElementById('speedCountdown');
     const q=document.querySelector('.v2-play-quest'),d=document.querySelector('.v2-play-difficulty');
     const before=document.getElementById('board').getBoundingClientRect().top;
-    c.hidden=false;c.dataset.remaining='5';
+    const force=()=>{if(c.hidden||c.dataset.remaining!=='5'){c.hidden=false;c.dataset.remaining='5'}};force();const keep=new MutationObserver(force);keep.observe(c,{attributes:true});
     return new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
       const out={wraps:getComputedStyle(q).whiteSpace!=='nowrap'&&q.scrollWidth<=q.clientWidth+1,
         title:q.textContent.includes(' · ')&&q.textContent.includes('/')&&!q.textContent.includes('('),size:/×/.test(d.textContent),
         band:document.querySelector('.v2-play-speed').classList.contains('is-visible'),
         still:document.getElementById('board').getBoundingClientRect().top===before,
         inClock:!!c.closest('.v2-play-clock'),scroll:document.documentElement.scrollHeight<=innerHeight+1};
-      c.hidden=true;done(out)})))})()`,
+      keep.disconnect();c.hidden=true;done(out)})))})()`,
     true,
   );
   assert.deepEqual(
