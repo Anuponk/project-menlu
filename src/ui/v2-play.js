@@ -199,6 +199,7 @@ export function createV2Play({ document, t, getHeading = () => null }) {
     const model=getHeading();
     head.classList.toggle('is-daily',!!model?.daily);
     const heading = playHeading({ heading:model, label, t });
+    head.querySelector('.v2-play-clock-label').textContent = model?.daily ? heading.kicker : t('v2.playClock');
     head.querySelector('.v2-play-kicker').textContent = heading.kicker;
     head.querySelector('.v2-play-kicker').hidden = !heading.kicker;
     head.querySelector('.v2-play-quest').textContent = heading.title;

@@ -5,19 +5,21 @@ the read guard for owner changes, offline and active attempts. The account
 menu supplies the existing authenticated context. `lumen_ux_v2_access()`
 requires the private flag and an unexpired account capability. Under a fresh
 grant and an explicit V2 choice, `ui/v2-shell.js` (#1081 PR 1) renders the V2
-chrome: bottom bar (Jouer, Mon ciel, Compétition, Social) and header kept on
+chrome: bottom bar (Jouer, Mon ciel, Défis, Social) and header kept on
 every screen, the board included (D44), bell on the social counter, Défi dot on
-Jouer, sounds and « Partager Lumen » in Mon espace. Tabs reach existing screens by their ids; the board, attempts and
+Défis, sounds and « Partager Lumen » in Mon espace. Tabs reach existing screens by their ids; the board, attempts and
 saves are untouched. `game-screen.js::applyUxVariant` arrives once in Mon ciel
 after the entry context. In V2, `ui/v2-sky.js` (#1081 PR 2) replaces the Mon ciel
 overview pages: adventure arrows (a locked one opens the shop), quests + badges
-percentage, one state per constellation, Badges view, « Reprendre » and the compact Défi
-card, the sole Défi entry on this screen. A card opens the V2 detail (#1081 PR 2b): adventure and constellation
+percentage, one state per constellation and the adventure ranking link. A card opens
+the V2 detail (#1081 PR 2b): adventure and constellation
 arrows, « À compléter » filter kept across them, quest rows with official time and
 badges, a locked row revealing its V1 lock reason; a row clicks the hidden V1 quest
 card, so access guards and holds are unchanged. The learning tour keeps V1.
-The V2 Compétition tab (`ui/v2-competition.js`, #1101 §8) opens Défis by default,
-then Classements for the active accessible adventure and completed-quest picker.
+The V2 Défis tab (`ui/v2-competition.js`, #1101 §11) owns the in-place day/week
+selection, launch/result and expanded ranking. First gesture defers the existing
+begin request until the board is used; campaign and daily attempts keep separate
+storage. The adventure link in Mon ciel opens the existing adventure/quest flow.
 `ui/competition-ranking.js` reads bounded real-player pages through
 `lumen_competition_ranking` (adventure/quest/daily/final week); no per-player query.
 The existing review trophy uses the same paged source through an optional V2
@@ -28,19 +30,16 @@ The V2 constellation
 detail (#1101) numbers rows 1–10, shows the local official record of the current grid
 revision and the caller's place from `lumen_my_quest_places(p_constellation)` (one
 bounded read per constellation, 5 min cache, never per row). Its two-column star
-journey keeps catalogue/keyboard order; « À compléter » hides all solved quests,
-independently of missing badges (detail V2 only). V2 notifications (`social-notifications.js`, `dismissible`) leave the
+journey keeps catalogue/keyboard order; « À compléter » hides only quests with every badge (detail V2 only). V2 notifications (`social-notifications.js`, `dismissible`) leave the
 active list when opened or swiped, without acting on their object; the bell counts
 the active ones and turns neutral at zero. Social and Mon espace get V2 section
 headings over the unchanged V1 entries. The V2 game screen (`ui/v2-play.js`,
 #1081 PR 3) adds a quest line constellation / quest · Pause, labels the
 official clock and Guardians, adds « Règles » beside Contrôle guidé and moves the
 mastery line under the commands; every control clicks its V1 counterpart.
-Jouer V2 (option B): `ui/v2-play-home.js` is the Jouer tab when no game is in
-progress (`v2GameInProgress()` in `game-screen.js`: a running campaign attempt or a
-Défi/duel reopens its board directly; a paused campaign can reach the daily card). It shows « Défi du jour » (hand-off to the
-existing intro/result, the existing weekly screen) then « Continuer la quête »,
-without any request. The V2 constellation detail (`ui/v2-sky.js`, #1101 §6) leads with
+Jouer V2 opens the existing normal quest grid directly, with local quest numbering
+in the compact header. `ui/v2-play-home.js` remains dormant in the final navigation.
+The V2 constellation detail (`ui/v2-sky.js`, #1101 §6) leads with
 the enlarged drawing, one pair of arrows (`neighbourConstellation`, crossing into the
 neighbouring accessible adventure), « Badges ⓘ » (existing `#badgeRulesModal`) and the
 « À compléter » filter. `ui/v2-play.js` now moves the V1 clock (with its speed

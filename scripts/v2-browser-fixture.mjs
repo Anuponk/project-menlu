@@ -65,11 +65,35 @@ export function fixture(grant, daily, variant, controlled, locale = 'fr') {
     }
     p.historyBackup = { ...p.solved };
   }
+  if (variant === 'frontier') {
+    const quests = canonicalQuestList();
+    const packs = [...new Set(quests.map((q) => q.packId))];
+    const target = quests.find((q) => q.packId === packs.at(-1));
+    p.catalogueOrigin = 3;
+    p.legacyAdventureAccess = packs;
+    p.solved = {};
+    p.canonicalQuestState = {};
+    for (const q of quests.filter((q) => q.ordinal < target.ordinal)) {
+      if (q.legacyIndex !== null) p.solved[q.legacyIndex] = 1;
+      else
+        p.canonicalQuestState[q.id] = {
+          solved: true,
+          version: 3,
+          badges: {},
+          officialTimes: { [q.gridRevision ?? 0]: 42 },
+        };
+    }
+    p.historyBackup = { ...p.solved };
+  }
   return `localStorage.clear();localStorage.setItem("lumenWelcomeDayV1",new Date().toLocaleDateString("en-CA"));localStorage.setItem('lumen.locale',${JSON.stringify(locale)});localStorage.setItem('lumenPushChoice','off');
   localStorage.setItem('lumenUxVariantV1:'+${JSON.stringify(OWNER)},'v2');
   localStorage.setItem('lumenProgressV1',${JSON.stringify(JSON.stringify(p))});for(const k of ['lumenTutorialSeen','lumenTutorialCompletedV1','lumenSkyTourSeen'])localStorage.setItem(k,'1');
   localStorage.setItem('lumenCloudOwnerId',${JSON.stringify(OWNER)});
   ${daily === 'done' ? `localStorage.setItem('lumenDailyDoneV1', JSON.stringify({day:'${DAY}',owner:'${OWNER}'}));` : ''}
+  window.__startupGridShown=false;
+  if(localStorage.getItem('lumenUxVariantV1:'+localStorage.getItem('lumenCloudOwnerId'))==='v2'){
+   const watch=()=>{const core=document.querySelector('.game-core'),map=document.getElementById('mapModal');if(core&&core.getClientRects().length&&getComputedStyle(core).visibility!=='hidden'&&map?.hidden)window.__startupGridShown=true;if(document.documentElement.dataset.ux==='v2'&&map&&!map.hidden&&!document.documentElement.dataset.v2Boot)return;requestAnimationFrame(watch)};requestAnimationFrame(watch);
+  }
   window.__controlRank=${!!controlled};if(window.__controlRank){window.__rankClockOffset=0;window.__realNow=Date.now;Date.now=()=>window.__realNow()+window.__rankClockOffset};window.__rankPending=[];window.__rankTargets=[];
   window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:{user:{id:${JSON.stringify(OWNER)}}}}}),
    getUser:async()=>({data:{user:{id:${JSON.stringify(OWNER)}}}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},

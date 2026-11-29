@@ -44,7 +44,7 @@ export function shellState({
 const TABS = [
   ['play', '▷', 'v2.navPlay'],
   ['sky', '✦', 'v2.navSky'],
-  ['rankings', '♜', 'v2.navRankings'],
+  ['rankings', '♜', 'v2.compChallenges'],
   ['social', '♧', 'v2.navSocial'],
 ];
 // Overlays above the navigation screens (victory, quest start, dialogs, tours…).
@@ -82,6 +82,7 @@ export function createV2Shell({
   // Jouer V2: called before each tab change (the Jouer home decides between itself and
   // the board in progress; other tabs close it).
   onTab = () => {},
+  getHeading = () => ({ label: t('sky.title') }),
 } = {}) {
   const $ = (id) => doc.getElementById(id);
   const root = doc.documentElement;
@@ -95,6 +96,9 @@ export function createV2Shell({
   let bell;
   let observer;
   let scheduled = false;
+  let top;
+  let context;
+  let accountHome;
 
   // The success card is the one overlay shown by a class instead of `hidden`.
   const visible = (id) => isV2Visible($(id));
@@ -108,7 +112,8 @@ export function createV2Shell({
     if (!keepMap && visible('mapModal')) click('closeMap');
     if (!keepHub && visible('socialHub')) click('socialHubClose');
     if (visible('groupRankingModal')) click('groupRankingClose');
-    if (visible('v2Competition') || doc.body.dataset.v2CompetitionContext === 'true') click('v2CompetitionClose');
+    if (visible('v2Competition') || doc.body.dataset.v2CompetitionContext === 'true')
+      click('v2CompetitionClose');
   }
   const go = {
     // Jouer: back to the board (the current quest), like « Reprendre ».
@@ -219,8 +224,19 @@ export function createV2Shell({
       list.append(heading);
     }
     const account = $('mobileAccount');
-    if (account?.parentElement) account.parentElement.insertBefore(bell, account);
-    else doc.body.append(bell);
+    top = doc.createElement('header');
+    top.className = 'v2-top v2-only';
+    const logo = doc.createElement('img');
+    logo.src = '/icon.svg';
+    logo.alt = t('page.title');
+    context = doc.createElement('div');
+    context.id = 'v2HeaderContext';
+    top.append(logo, context, bell);
+    if (account?.parentElement) {
+      accountHome = { parent: account.parentElement, next: account.nextSibling };
+      top.append(account);
+    }
+    doc.body.append(top);
     doc.body.append(nav);
     view?.addEventListener('popstate', restoreTab);
   }
@@ -246,14 +262,19 @@ export function createV2Shell({
         : visible('socialNotificationsView')
           ? 'notifications'
           : 'menu',
-      rankingOpen: visible('groupRankingModal') || visible('v2Competition') || doc.body.dataset.v2CompetitionContext === 'true',
+      rankingOpen:
+        visible('groupRankingModal') ||
+        visible('v2Competition') ||
+        doc.body.dataset.v2CompetitionContext === 'true',
       // The bonus-quest prompt belongs to the board: Mon ciel covers it (CSS) until resumed.
       blockingOverlay: BLOCKING.some(
         (id) =>
           visible(id) &&
           !(
             id === 'questStart' &&
-            ['mapModal', 'socialHub', 'groupRankingModal', 'v2PlayHome', 'v2Competition'].some(visible)
+            ['mapModal', 'socialHub', 'groupRankingModal', 'v2PlayHome', 'v2Competition'].some(
+              visible,
+            )
           ),
       ),
       dailyChip: chip ? { hidden: chip.hidden, state: chip.dataset.state } : null,
@@ -267,14 +288,24 @@ export function createV2Shell({
     scheduled = false;
     if (!active || !nav) return;
     const state = snapshot();
+    if (!visible('v2Competition')) {
+      const heading = getHeading();
+      const label = doc.createElement(heading.back ? 'button' : 'strong');
+      label.textContent = heading.label;
+      if (heading.back) {
+        label.type = 'button';
+        label.onclick = heading.back;
+      }
+      context.replaceChildren(label);
+    }
     nav.hidden = !state.navVisible;
     root.dataset.v2Nav = state.navVisible ? 'on' : 'off';
     for (const button of nav.querySelectorAll('[data-v2-tab]')) {
       if (button.dataset.v2Tab === state.tab) button.setAttribute('aria-current', 'page');
       else button.removeAttribute('aria-current');
-      if (button.dataset.v2Tab === 'play') {
+      if (button.dataset.v2Tab === 'rankings') {
         button.classList.toggle('has-daily', state.dailyDot);
-        button.setAttribute('aria-label', t(state.dailyDot ? 'v2.navPlayDaily' : 'v2.navPlay'));
+        button.setAttribute('aria-label', t('v2.compChallenges'));
       }
     }
     syncSound();
@@ -299,6 +330,7 @@ export function createV2Shell({
     active = on;
     if (on) {
       if (!nav) build();
+      if (accountHome) top.append($('mobileAccount'));
       historyScope = history ? view.performance.timeOrigin + ':' + ++historyActivation : null;
       root.dataset.ux = 'v2';
       observer ??= typeof MutationObserver === 'function' ? new MutationObserver(schedule) : null;
@@ -334,8 +366,9 @@ export function createV2Shell({
       delete root.dataset.v2Nav;
       if (nav) nav.hidden = true;
       if (bell) bell.hidden = true;
+      if (accountHome) accountHome.parent.insertBefore($('mobileAccount'), accountHome.next);
     }
   }
 
-  return { apply, render, active: () => active, go };
+  return { apply, render, active: () => active, go, header: () => context };
 }
