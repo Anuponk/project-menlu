@@ -128,6 +128,16 @@ Tranchés le 28/11 : D10/D14 (flèches en haut), D4–D5/D15 (quêtes + badges �
 - Partie : « Constellation · Quête x/y », difficulté sans « n × n », statut de qualification ; chrono officiel avec bande Rapidité réservée ; Gardiens en grand ; Pause et ⋯ (Options de partie avec Contrôle guidé, Règles, Quitter) ; zone fixe sous les commandes pour l'indice, la ligne de maîtrise et les messages : la grille ne bouge plus.
 - Écarts assumés : la bande Rapidité reprend la logique existante (secondes réelles hors pénalités, comme la règle du badge) alors que la maquette indique « pénalités comprises » ; « Jouer le défi » et « Reprendre le défi » passent par l'intro existante (règle d'accès et essai unique) ; le rang est le dernier affiché, pas une relecture.
 
+## Détail d'une constellation (#1101 §6, 29/11)
+
+- Le tracé réel, agrandi (géométrie inchangée), ouvre l'écran sur un ciel bleu-violet ; la bordure dorée est réservée à une constellation maîtrisée.
+- Navigation unique : « Mon ciel » (retour) et le nom de l'aventure en texte ; une paire de flèches autour du dessin et le même balayage. Aux extrémités, constellation de l'aventure voisine si elle est accessible (sinon son offre, comme sur l'accueil), sans boucle. Pagination du bas supprimée, repère « n / N » conservé.
+- Lignes : numéro 1–10, état, rang personnel de la quête (`lumen_my_quest_places`, lecture groupée), meilleur chrono officiel local en m:ss ou « — », quatre badges.
+- « À compléter » revient (annule le masquage décidé en #1102) : icône seule à côté de « Fiche astronomique », même règle qu'avant (une quête sort de la liste une fois réussie avec ses quatre badges), numéros d'origine conservés.
+- « Badges ⓘ » ouvre le panneau de règles existant ; le focus revient sur le bouton.
+- Écarts : le panneau garde son contenu de référence (badge 🧠 nommé « Autonomie », pas « Sans assistance » ; ordre et bouton « Fermer » en haut) ; à 360 × 640 la liste défile.
+- Accueil Mon ciel : marge élargie entre les flèches d'aventure, la barre et le pourcentage (retour du 29/11).
+
 ## Hors prototype (rappel #1087)
 
 Bêta privée par compte : interrupteur serveur `ux_preview` (désactivé) + capacité

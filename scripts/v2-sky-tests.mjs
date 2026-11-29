@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { completionPercent, constellationState, skyOverviewModel } from '../src/ui/v2-sky.js';
+import {
+  completionPercent,
+  constellationState,
+  neighbourConstellation,
+  skyOverviewModel,
+} from '../src/ui/v2-sky.js';
 
 const quest = (id, ordinal = 1) => ({ id, ordinal, legacyIndex: null });
 const all = { autonomy: true, speed: true, noError: true, mastery: true };
@@ -71,4 +76,31 @@ test('cards follow the catalogue order and keep the V1 unlock decision', () => {
     ],
   );
   assert.equal(skyOverviewModel({ pack: null }), null);
+});
+
+test('#1101 §6: one pair of arrows crosses into the neighbouring adventure, no wrap', () => {
+  const packs = [
+    { id: 'a', accessible: true, constellations: [{ id: 'a1' }, { id: 'a2' }] },
+    { id: 'b', accessible: true, constellations: [{ id: 'b1' }, { id: 'b2' }] },
+    { id: 'c', accessible: false, constellations: [{ id: 'c1' }] },
+  ];
+  const go = (id, delta) => {
+    const next = neighbourConstellation(packs, id, delta);
+    return next && next.pack.id + ':' + next.entry.id;
+  };
+  assert.equal(go('a1', 1), 'a:a2');
+  assert.equal(
+    go('a2', 1),
+    'b:b1',
+    'the last one leads to the next adventure, first constellation',
+  );
+  assert.equal(
+    go('b1', -1),
+    'a:a2',
+    'the first one leads back to the previous adventure, last one',
+  );
+  assert.equal(go('b2', 1), 'c:c1', 'a locked adventure is returned; the caller opens its offer');
+  assert.equal(go('a1', -1), null, 'no wrap at the global start');
+  assert.equal(go('c1', 1), null, 'no wrap at the global end');
+  assert.equal(go('missing', 1), null);
 });
