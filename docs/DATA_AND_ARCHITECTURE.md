@@ -563,6 +563,15 @@ progress and access decisions as V1 and writes nothing. The V2 adventure ranking
 « Mes amis » (`20261128170000_adventure_friends_ranking_1081.sql`) reads
 `ranking_adventure_totals` for the caller and accepted `social_friend_edges`
 only: one request per choice, at most 50 rows, executable by `authenticated`.
+The V2 constellation detail (#1101,
+`20261129100000_quest_personal_places_1101.sql`) reads the caller's own `place`
+from `ranking_quest_points` for one constellation: `{questId: place}`, at most 50
+entries, never another player, `authenticated` only, once per constellation and
+5 minutes; the best time shown beside it is the local official record of the current
+grid revision, so both can differ. V2 notifications store the ids set aside in the
+existing local key `lumenSocialNotificationsV1:<owner>` (`dismissed`, bounded,
+pruned to live events); no server state, and the underlying requests or
+challenges are left untouched.
 
 ## Account language preference (#1021)
 
