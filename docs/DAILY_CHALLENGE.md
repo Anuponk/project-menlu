@@ -366,3 +366,60 @@ Le post Facebook de 08h00 (désactivé par défaut, voir [acquisition organique]
 L’entrée, l’introduction, le bandeau, le résultat, les deux classements, le bilan hebdomadaire lisent les catalogues FR/EN. Les dates, rangs et pluriels sont formatés dans la langue de l’application. Les pseudonymes et les classements restent ceux renvoyés par le serveur.
 
 Le jour et la semaine suivent toujours le calendrier de Paris. Le changement de langue pendant la grille actualise le bandeau et conserve la tentative et son chrono. Les aides partagées avec la campagne suivent la couverture du [chantier multilingue](https://github.com/Anuponk/lumen/issues/754).
+
+## Compétition V2 — #1081 / #1101 §8
+
+L’onglet V2 « Compétition » contient Défis (par défaut) et Classements. Il réutilise
+le défi, les résultats et Ma semaine existants. Consulter semaine, dates passées,
+résultats ou classements ne lance pas de tentative. Le titre de la grille indique
+« Défi du jour », le mode officiel/entraînement et la date, avec un repère violet.
+V1, duel, badges, score, chrono et accès LUMEN Lab conservent leurs règles.
+
+Pour V2 seulement, `daily-attempt-storage.js` adapte le stockage du moteur existant :
+`lumenActiveAttemptV1:daily:<owner>:<day>:official|training|archive`. Le slot campagne
+reste `lumenActiveAttemptV1` ; aucune migration ni copie de progression. Le compte
+est capturé au démarrage, la clé accompagne le rechargement via `dailyScope=v2`
+(sans octroyer d’accès bêta), et l’effacement local couvre le préfixe existant.
+Une erreur de sauvegarde ne doit pas remplacer la campagne. Le rejeu Premium d’une
+date passée passe par la même protection que le défi courant et l’entraînement.
+
+Le RPC ajouté `lumen_competition_ranking` exige d’abord une session authentifiée
+et la réponse vraie de l’autorité serveur existante `lumen_ux_v2_access()` :
+interrupteur privé, capacité privée `ux_v2_preview` non expirée et compte non
+anonyme. Une préférence V2 ou du `user_metadata` ne peut pas accorder ce droit.
+La cohorte et les anciens RPC/V1 restent inchangés. Le nouveau RPC est en lecture seule, borné
+à 50 lignes par page. Il expose uniquement pseudo, rang, position, score/points,
+compteurs et indicateur personnel ; ni UUID ni profil privé. Il utilise les droits,
+adhésions, amis acceptés et sources existantes. Les lignes de quête portent la
+révision exacte ; elles ne proposent pas de filtre amis. Les Échos V1 restent dans
+leur source V1 ; les listes et compteurs V2 ne contiennent que de vrais participants.
+Le podium puis la première page sont ouverts dès l’entrée. La pagination permet
+le dernier rang, sans doubler podium ou ligne personnelle. Les réponses tardives
+restent liées au compte et à la vue/portée demandés. La semaine non finalisée reste
+en attente ; aucune nouvelle finalisation ou règle de score n’est créée.
+
+Coût : un appel borné à l’ouverture d’un tableau, puis un par page non mise en cache ;
+cache des vues par compte et paramètres, résultat du jour conservé 30 s. Ma semaine
+et la fiche de résultat gardent leurs lectures existantes et ajoutent une page bornée.
+Pas de lecture par participant, pas de polling ni nouvelle requête par quête du ciel.
+L’installation serveur additive du RPC doit précéder l’activation du client et être
+vérifiée sur la base cible ; sa présence dans Git ne prouve pas son déploiement.
+
+Pour une date finalisée, les rangs généraux figés et le rang personnel amis figé
+restent ceux de `daily_standings`. Le reste du périmètre amis suit la source
+existante (amis acceptés visibles du demandeur). Position de pagination et rang
+ex æquo restent distincts : un retrait peut laisser un trou de rang historique.
+Les compteurs du tableau V2 décrivent les participants encore visibles, sans
+exposer les profils retirés ni réécrire leurs anciens résultats.
+
+La recette serveur finale passe par PostgREST avec deux sessions de test existantes
+(bêta et ordinaire) et l’accès anonyme, sans créer de compte ni modifier de droit.
+`scripts/competition-postgrest-smoke.mjs --preflight` vérifie d’abord ces sessions et
+l’autorité existante ; sans identités fournies il s’arrête avant toute requête.
+Après installation de la seule migration corrective autorisée, le même script sans
+option vérifie la lecture bêta, les refus sur les quatre périmètres et les pages
+quête/aventure via `/rest/v1/rpc/lumen_competition_ranking`. Jetons exclusivement via
+`LUMEN_BETA_TEST_ACCESS_TOKEN` et `LUMEN_ORDINARY_TEST_ACCESS_TOKEN` dans un environnement
+sécurisé, jamais dans le chat, les arguments ou le dépôt. Les rapports ne contiennent
+ni identifiant, pseudo, score, réponse brute ou jeton. Une absence de sessions adaptées
+bloque cette preuve ; les fixtures SQL ne la remplacent pas.

@@ -1,3 +1,7 @@
+import {createPodium} from './podium.js';
+import {createV2Competition} from './v2-competition.js';
+import {createCompetitionRanking} from './competition-ranking.js';
+import {createDailyAttemptStorage} from '../persistence/daily-attempt-storage.js';
 import {createAdventurePosition} from './adventure-position.js';
 import {createDailyPushClient,setupDailyPushSettings} from './daily-push.js';
 import {setupAppUpdates} from './app-updates.js';
@@ -76,7 +80,6 @@ import {mapConstellationRange,generatedMapSummary} from "../campaign/generated-m
 import {CONTENT_CONSTELLATIONS,CONTENT_PACKS,contentMapModel,hasPackAccess,packForLegacyQuest,contentAccessForLegacyQuest,preserveStartedAdventureAccess} from "../campaign/content.js";
 import {createSkyNavigation,skySelection} from "./sky-navigation.js";
 import {createV2Sky} from "./v2-sky.js";
-import {createV2Rankings} from "./v2-rankings.js";
 import {createV2Play} from "./v2-play.js";
 import {createV2PlayHome} from "./v2-play-home.js";
 import {installV2Dismiss} from "./v2-dismiss.js";
@@ -1890,7 +1893,7 @@ const v2Shell=createV2Shell({document,t,onRankings:()=>openV2Rankings(),
 const v2Play=createV2Play({document,t,
  // Jouer V2: « Constellation · Quête x/y » from the quest view (the Défi du jour keeps its name).
  getHeading:()=>{
-  if(socialChallenge?.daily)return {title:t('daily.title')};
+  if(socialChallenge?.daily)return {title:t('daily.title'),kicker:t(socialChallenge.training?'v2.compTraining':'v2.compOfficial'),daily:true,date:dailyDate(socialChallenge.day)};
   if(socialChallenge)return null;
   const quest=canonicalActiveQuest??canonicalQuestForLegacy(levelIndex);if(!quest)return null;
   const view=readQuestView(quest,lumenProgress,canonicalQuestList(),CONTENT_CONSTELLATIONS);
@@ -1898,17 +1901,34 @@ const v2Play=createV2Play({document,t,
   return {constellation:name,position:view.position,total:view.total};
  }});
 installV2Dismiss({document,active:()=>v2Shell.active()});
-// #1081 PR 4: Classements = production adventure ranking + Aventure/Défi and adventure arrows.
-function openV2Rankings(){
- if(typeof groupRanking==='undefined'||!groupRanking)return false;
+// #1081 / #1101 §8: Compétition reuses the official boards, catalogue and daily actions.
+function ensureV2Competition(){
+ if(v2Rankings)return v2Rankings;
  const model=()=>mapCatalogueOverride||contentMapModel(adventureAccessEntitlements(),{progress:lumenProgress,attempt:attemptEngine.snapshot(),entitlementsState:adventureEntitlementsState()});
- v2Rankings??=createV2Rankings({document,t,
-  getPacks:()=>(model().skies||[]).flatMap(sky=>sky.packs||[]),
-  getPackId:()=>v2Rankings?.packId()??skySelection(model(),{},currentQuestPosition()).adventure?.id??null,
-  adventureName:pack=>adventureDisplayName(pack,t)||t('sky.adventure'),
-  openAdventure:(pack,name,scope)=>groupRanking.open({adventureId:pack.id,adventureName:name,scope,expandedByDefault:true}),
-  openDaily:()=>{groupRanking.close();document.getElementById('openDaily')?.click()}});
- return !!v2Rankings?.open();
+ v2Rankings=createV2Competition({document,t,getContext:rankingContext,
+  getPacks:()=>(model().skies||[]).flatMap(sky=>sky.packs||[]),getPackId:()=>skySelection(model(),{},currentQuestPosition()).adventure?.id,
+  adventureName:pack=>adventureDisplayName(pack,t),getToday:()=>dailyQuestToday,
+  loadDaily:day=>dailyClient.board(day),loadPage:args=>readCompetitionPage(args),
+  questsOf:entry=>canonicalQuestList().filter(q=>q.constellationId===entry?.id),completed:q=>questIsCompleted(lumenProgress,q.id),
+  questName:entry=>skyNavigation.displayName(entry),questTime:q=>{const best=officialRecordTime(questPerformanceRecord(q,lumenProgress),q.gridRevision??0);return Number.isFinite(best)?formatDuration(best):null},
+  formatDuration,locale:()=>dailyLocale(),onPlay:()=>handOffDaily(),onWeek:(day,back)=>void openDailyWeek(day,'competition',weekMonday(day),back),
+  onResult:(board,back)=>{showDailyResult({run:board.my_run,board});const close=document.getElementById('dailyContinue');close.textContent='‹ '+t('v2.compBackChallenges');close.onclick=()=>{document.getElementById('dailyResultModal').hidden=true;back()}},
+  onQuest:(q,back)=>openQuestReview(q,{competitionReturn:back}),onChange:()=>v2Shell.render(),
+  onClose:()=>{for(const id of ['dailyWeekModal','dailyResultModal'])document.getElementById(id).hidden=true;if(questReview?.competitionReturn){closeQuestReview();hideSuccess()}}
+ });return v2Rankings;
+}
+function openV2Rankings(){return ensureV2Competition().open()}
+async function readCompetitionPage(args){
+ const owner=lumenUser?.id,client=lumenSupabase;if(!owner||!client)throw Error('account_required');
+ const {data,error}=await client.rpc('lumen_competition_ranking',args);
+ if(error||lumenUser?.id!==owner||lumenSupabase!==client)throw Error('ranking_unavailable');return data;
+}
+const competitionLists=new WeakMap();
+function mountCompetitionList(target,args,initial=null){
+ if(!v2Shell.active()||!target)return;
+ competitionLists.get(target)?.clear();
+ const view=createCompetitionRanking({document,t,owner:()=>lumenUser?.id,listOnly:true,value:row=>args.p_kind==='week'?t('daily.weekPoints',{count:row.points}):formatDuration(row.score),loadPage:(offset,limit)=>initial&&offset===3?Promise.resolve({...initial,rows:initial.rows.filter(r=>r.position>3)}):readCompetitionPage({...args,p_offset:offset,p_limit:limit}),onPage:data=>{if(competitionLists.get(target)!==view)return;if(args.p_kind==='daily'){const podium=target.querySelector(':scope > .lumen-podium');if(podium)podium.replaceWith(createPodium(document,data.top,{value:row=>formatDuration(row.score),t,label:t('ranking.top')}));const count=target.querySelector('.daily-board-count');if(count)count.textContent=t(args.p_scope==='friends'?'daily.friendsCount':'daily.participantCount',{count:data.participants})}for(const card of target.querySelectorAll('.lumen-my-position,.ranking-personal.ranking-mine'))card.hidden=data.rows.some(r=>r.mine)}});
+ competitionLists.set(target,view);target.append(view.root);void view.load();
 }
 // Jouer V2 home (option B): Défi du jour first, then the current quest. No request:
 // the daily state is the memoized read plus local played/started marks; the rank is
@@ -1916,7 +1936,7 @@ function openV2Rankings(){
 const DAILY_STARTED_KEY='lumenDailyStartedV1',DAILY_RANK_KEY='lumenDailyRankV1';
 function dailyMark(key,day,owner){try{const v=JSON.parse(localStorage.getItem(key)||'null');return v?.day===day&&v?.owner===(owner||'guest')?v:null}catch{return null}}
 function rememberDailyMark(key,day,extra={}){try{if(day)localStorage.setItem(key,JSON.stringify({day,owner:lumenUser?.id||'guest',...extra}))}catch{}}
-function v2GameInProgress(){return !!(liveAbandonableAttempt()||socialChallenge)}
+function v2GameInProgress(){return !!(socialChallenge||attemptEngine.snapshot()?.state==='RUNNING'&&liveAbandonableAttempt())}
 function v2PlayHomeState(){
  const today=dailyQuestToday,owner=lumenUser?.id;let daily=null;
  if(today?.enabled&&!socialChallenge&&!qaActive){
@@ -1938,13 +1958,14 @@ function v2PlayHomeHasContent(){const s=v2PlayHomeState();return !!(s.daily||s.q
 const v2PlayHome=createV2PlayHome({document,t,getState:v2PlayHomeState,
  // The existing hand-off: intro (start / resume) or, once played, the result and the
  // day's ranking. Nothing is begun from here.
- onDaily:()=>{v2PlayHome.show(false);trackDaily('chip_opened');handOffDaily()},
+ onDaily:()=>{v2PlayHome.show(false);trackDaily('chip_opened');if(v2PlayHomeState().daily?.state==='done')void showDailyResultReadOnly();else handOffDaily()},
  // The existing weekly screen, without creating or starting any attempt.
  onWeek:()=>{if(dailyQuestToday?.day)void openDailyWeek(dailyQuestToday.day,'quests')},
  onQuest:()=>v2PlayHome.show(false)});
+async function showDailyResultReadOnly(){const owner=lumenUser?.id,day=dailyQuestToday?.day;if(!day)return;try{const board=await dailyClient.board(day);if(lumenUser?.id!==owner)return;if(['completed','abandoned'].includes(board?.my_run?.status)){showDailyResult({run:board.my_run,board});return}}catch{}ensureV2Competition().open()}
 function applyUxVariant(variant){
  const on=variant==='v2',was=v2Shell.active();
- v2Shell.apply(on);v2Play?.apply(on);if(!on)v2PlayHome.show(false);
+ v2Shell.apply(on);v2Play?.apply(on);if(!on){v2PlayHome.show(false);v2Rankings?.close()}
  if(on!==was&&!document.getElementById('mapModal')?.hidden)renderMap();
  if(!on||was||v2Arrived)return;
  v2Arrived=true;
@@ -2688,7 +2709,7 @@ function trackDaily(action,extra={}){return trackLumenEvent('app_opened',null,{s
 const dailyLocale=()=>localePreference?.locale??'fr';
 const dailyDate=day=>formatDailyDate(day,dailyLocale());
 const dailyDuration=ms=>formatRemaining(ms,t);
-function dailyUrl(training=false,archive=null){const u=new URL(location.origin+location.pathname);u.searchParams.set('daily','1');if(training)u.searchParams.set('training','1');if(archive)u.searchParams.set('archive',archive);return u.toString()}
+function dailyUrl(training=false,archive=null){const u=new URL(location.origin+location.pathname);u.searchParams.set('daily','1');if(training)u.searchParams.set('training','1');if(archive)u.searchParams.set('archive',archive);if(v2Shell.active()||socialChallenge?.separateAttempt)u.searchParams.set('dailyScope','v2');return u.toString()}
 // #1003: one lumen_daily_today read per account and day (Free-first). The memo
 // lasts until the server's closing time, or 6 h while the challenge is closed.
 let dailyTodayMemo=null;
@@ -2718,6 +2739,7 @@ function discoverDailyToday(owner){
 // 30 s ago, consumed once) may reuse it; any other load reads the server.
 const DAILY_TODAY_KEY='lumenDailyTodayV1',DAILY_HANDOFF_KEY='lumenDailyHandoffV1',DAILY_TODAY_MARGIN_MS=60000,DAILY_HANDOFF_MS=30000;
 function handOffDaily(training=false,archive=null){
+ if(v2Shell.active())v2Rankings?.close();
  if(previewDay){location.reload();return}
  try{sessionStorage.setItem(DAILY_HANDOFF_KEY,String(Date.now()))}catch{}
  // #1015 (recette 24/11 : 5-6 s par sens) : recharger la page relançait toute
@@ -2732,7 +2754,7 @@ async function enterDailyInPage(training=false,archive=null){
  if(dailyTransition)return;
  dailyTransition=true;
  try{
-  pauseGameClock();menuPause?.release?.();clearInterval(timer);
+  pauseGameClock();menuPause?.release?.();if(v2Shell.active())pauseGameClock();clearInterval(timer);
   const map=document.getElementById('mapModal');if(map&&!map.hidden){map.hidden=true;map.dataset.advanceOnClose='';const tour=document.getElementById('skyTour');if(tour)tour.hidden=true}
   history.pushState({lumenDaily:true},'',dailyUrl(training,archive));
   const entered=await bootstrapDailyChallenge();
@@ -2740,10 +2762,10 @@ async function enterDailyInPage(training=false,archive=null){
   // Unavailable or left from the intro: back to the campaign as a fresh boot would.
   if(socialChallenge?.daily)exitDailyMode();else stripDailyUrl();
   resumeCampaignAfterDaily();
- }finally{dailyTransition=false}
+ }catch(error){if(v2Shell.active()||new URL(location.href).searchParams.get('dailyScope')==='v2'){if(socialChallenge?.daily)exitDailyMode();else stripDailyUrl();resumeCampaignAfterDaily();showRewardToast(t('v2.compAttemptSaveError'))}else throw error}finally{dailyTransition=false}
 }
 function stripDailyUrl(){
- const url=new URL(location.href);for(const key of ['daily','dailyLink','training','sky','archive'])url.searchParams.delete(key);
+ const url=new URL(location.href);for(const key of ['daily','dailyLink','training','sky','archive','dailyScope'])url.searchParams.delete(key);
  history.replaceState(null,'',url.pathname+url.search+url.hash);
 }
 // Leaves the daily mode exactly as the page restart used to: no daily state,
@@ -2884,6 +2906,7 @@ function showDailyBoardTab(board,scope,track=true){
  if(track)trackDaily('board_viewed',{daily_day:board?.day||socialChallenge?.day||null,board_scope:scope,board_final:!!board?.final});
  for(const [id,tab] of [['dailyTabGeneral','general'],['dailyTabFriends','friends']]){const b=document.getElementById(id);b.setAttribute('aria-selected',String(tab===scope))}
  document.getElementById('dailyBoardPanel').innerHTML=renderDailyBoard(board?.[scope],{scope,formatDuration,t});
+ mountCompetitionList(document.getElementById('dailyBoardPanel'),{p_kind:'daily',p_day:board?.day||socialChallenge?.day,p_scope:scope});
 }
 let dailyCelebration=null;
 function showDailyResult({run=null,board=null,training=false,pending=false,official=null,offerReminders=false,discovery=false,victory=false,guestRun=null,guestPending=false}={}){
@@ -2949,6 +2972,7 @@ function closeDailyDay(){
 async function openDailyDay(day,button,weekly=false){
  if(button?.getAttribute('aria-pressed')==='true'){closeDailyDay();return}
  closeDailyDay();button?.setAttribute('aria-pressed','true');
+ if(v2Shell.active())for(const id of ['dailyWeekTabGeneral','dailyWeekTabFriends'])document.getElementById(id).hidden=false;
  const owner=lumenUser?.id,cacheKey=owner+':'+(weekly?'week:':'day:')+day;
  const request=++dailyDayRequest,box=document.getElementById('dailyWeekBoard'),panel=document.getElementById('dailyWeekBoardPanel'),status=document.getElementById('dailyWeekStatus');
  document.getElementById('dailyWeekBoardTitle').textContent=weekly?t('daily.weekRanking'):t('daily.dayBoardTitle',{date:dailyDate(day)});
@@ -2959,23 +2983,34 @@ async function openDailyDay(day,button,weekly=false){
   if(board?.final)dailyFinalBoards.set(cacheKey,board);
   status.textContent='';
   const show=scope=>{for(const [id,tab] of [['dailyWeekTabGeneral','general'],['dailyWeekTabFriends','friends']])document.getElementById(id).setAttribute('aria-selected',String(tab===scope));panel.innerHTML=weekly&&!board?.final?'<p class="daily-week-state">'+escapeSocialHtml(t('daily.weekPending'))+'</p>':renderDailyBoard(board?.[scope],{scope,formatDuration,t,weekly})+(board?.final?'':'<p class="daily-week-state">'+escapeSocialHtml(t('daily.provisional'))+'</p>')};
-  document.getElementById('dailyWeekTabGeneral').onclick=()=>show('general');document.getElementById('dailyWeekTabFriends').onclick=()=>show('friends');
-  show('general');
-  // #1030 lot 2: Premium players replay a past day as training (hidden otherwise).
-  if(!weekly&&dailyWeekToday&&day<dailyWeekToday&&premiumSurfaceVisible({state:commerce.state,feature:'archives',activated:true})){
-   const replay=document.createElement('button');replay.type='button';replay.className='daily-archive-replay';replay.textContent=t('premium.archiveReplay');
-   replay.onclick=()=>{document.getElementById('dailyWeekClose')?.click();handOffDaily(true,day)};panel.append(replay);
-  }
+  const appendReplay=()=>{
+   if(!weekly&&dailyWeekToday&&day<dailyWeekToday&&premiumSurfaceVisible({state:commerce.state,feature:'archives',activated:true})){
+    const replay=document.createElement('button');replay.type='button';replay.className='daily-archive-replay';replay.textContent=t('premium.archiveReplay');
+    replay.onclick=()=>{document.getElementById('dailyWeekClose')?.click();handOffDaily(true,day)};panel.append(replay);
+   }
+  };
+  const pagedShow=scope=>{
+   show(scope);
+   if(!v2Shell.active())return;
+   if(!weekly){
+    const detail=document.createElement('p');detail.className='v2-competition-status';
+    detail.textContent=board?.my_run?.status==='completed'?t('v2.compOfficialTime',{time:formatDuration(board.my_run.score)}):!board?.my_run?t('v2.compMissedCopy'):t('daily.resumeNote');panel.prepend(detail);
+   }
+   if(!weekly||board?.final)mountCompetitionList(panel,{p_kind:weekly?'week':'daily',p_day:day,p_scope:scope});
+   appendReplay();
+  };
+  document.getElementById('dailyWeekTabGeneral').onclick=()=>pagedShow('general');document.getElementById('dailyWeekTabFriends').onclick=()=>pagedShow('friends');
+  pagedShow('general');if(!v2Shell.active())appendReplay();
  }catch(e){if(request!==dailyDayRequest||owner!==lumenUser?.id)return;box.hidden=true;status.textContent=dailyErrorMessage(e,t)}
 }
 let dailyWeekToday=null;
-async function openDailyWeek(today,source='result',initialMonday=weekMonday(today)){
+async function openDailyWeek(today,source='result',initialMonday=weekMonday(today),onReturn=null){
  const modal=document.getElementById('dailyWeekModal');if(!modal||!today)return;
  dailyWeekToday=today;
  const current=weekMonday(today),close=document.getElementById('dailyWeekClose');
  const opener=document.activeElement;
- close.onclick=()=>{dailyWeekRequest++;closeDailyDay();modal.hidden=true;opener?.focus?.({preventScroll:true})};
- document.getElementById('dailyWeekBody').onclick=event=>{const b=event.target.closest('[data-daily-day]');if(b)void openDailyDay(b.dataset.dailyDay,b)};
+ close.onclick=()=>{dailyWeekRequest++;closeDailyDay();modal.hidden=true;opener?.focus?.({preventScroll:true});onReturn?.()};
+ document.getElementById('dailyWeekBody').onclick=event=>{const b=event.target.closest('[data-daily-day]');if(!b)return;if(v2Shell.active()&&b.dataset.dailyFuture==='true'){closeDailyDay();b.setAttribute('aria-pressed','true');const box=document.getElementById('dailyWeekBoard'),panel=document.getElementById('dailyWeekBoardPanel');box.hidden=false;modal.classList.add('showing-day');document.getElementById('dailyWeekBoardTitle').textContent=dailyDate(b.dataset.dailyDay);panel.replaceChildren();const title=document.createElement('h3'),copy=document.createElement('p');title.textContent=t('v2.compFuture');copy.textContent=t('v2.compFutureCopy');panel.append(title,copy);for(const id of ['dailyWeekTabGeneral','dailyWeekTabFriends'])document.getElementById(id).hidden=true;return}void openDailyDay(b.dataset.dailyDay,b)};
  const load=async monday=>{
   const request=++dailyWeekRequest,owner=lumenUser?.id,status=document.getElementById('dailyWeekStatus'),body=document.getElementById('dailyWeekBody');
   const nav=weekNavigation(monday,today),prev=document.getElementById('dailyWeekPrev'),next=document.getElementById('dailyWeekNext');
@@ -2986,7 +3021,7 @@ async function openDailyWeek(today,source='result',initialMonday=weekMonday(toda
   try{
    const week=await dailyClient.week(monday);if(request!==dailyWeekRequest||owner!==lumenUser?.id)return;
    const summary=summarizeWeek(week);
-   body.innerHTML=renderDailyWeek(summary,{formatDuration,t,locale:dailyLocale()});status.textContent='';
+   body.innerHTML=renderDailyWeek(summary,{formatDuration,t,locale:dailyLocale(),allowFuture:v2Shell.active()});status.textContent='';
    trackDaily('week_viewed',{week_monday:monday,week_offset:Math.round((Date.parse(monday)-Date.parse(current))/604800000),week_participations:summary.participations,week_frozen:summary.frozen,source});
   }catch(e){if(request!==dailyWeekRequest)return;body.innerHTML='';status.textContent=dailyErrorMessage(e,t)}
  };
@@ -3045,13 +3080,13 @@ async function bootstrapDailyArchive(day){
  const fail=key=>{showRewardToast(t(key));return false};
  if(!/^\d{4}-\d{2}-\d{2}$/.test(day||'')||!lumenSupabase)return fail('premium.archiveRequired');
  // A cold reload on the archive URL may run before account hydration (same rule as the daily).
- let signedIn=!!lumenUser;if(!signedIn){try{signedIn=!!(await lumenSupabase.auth?.getSession?.())?.data?.session?.user}catch{}}
+ let attemptOwner=lumenUser?.id||'guest',signedIn=!!lumenUser;if(!signedIn){try{const user=(await lumenSupabase.auth?.getSession?.())?.data?.session?.user;signedIn=!!user;if(user)attemptOwner=user.id}catch{}}
  if(!signedIn)return fail('premium.archiveRequired');
  let archive;
  try{const {data,error}=await lumenSupabase.rpc('lumen_daily_archive',{p_day:day});if(error)throw error;archive=data}
  catch(e){return /premium_required/.test(e?.message||'')?fail('premium.archiveRequired'):(showRewardToast(dailyErrorMessage(e,t)),false)}
  let quest;try{quest=dailyQuest({questId:archive.quest_id,gridRevision:archive.grid_revision})}catch{return fail('premium.archiveUnavailable')}
- socialChallenge={daily:true,training:true,archive:true,challenge_id:'daily-'+archive.day+'-archive',day:archive.day,grid_revision:archive.grid_revision,closes_at:null,clockSkewMs:0};
+ socialChallenge={daily:true,training:true,separateAttempt:new URL(location.href).searchParams.get('dailyScope')==='v2'||v2Shell.active(),attemptOwner,archive:true,challenge_id:'daily-'+archive.day+'-archive',day:archive.day,grid_revision:archive.grid_revision,closes_at:null,clockSkewMs:0};
  canonicalActiveQuest=quest;levelIndex=quest.legacyIndex??0;replayMode=false;
  trackDaily('opened',{daily_day:archive.day,daily_training:true});
  document.body.classList.add('daily-mode');renderDailyBanner();
@@ -3071,10 +3106,10 @@ async function bootstrapDailyChallenge(){
  if(today)seedDailyToday(today);
  if(!today?.enabled||!today.quest_id){showRewardToast(dailyErrorMessage('daily_unavailable',t));return false}
  let quest;try{quest=dailyQuest({questId:today.quest_id,gridRevision:today.grid_revision})}catch{showRewardToast(dailyErrorMessage('daily_unavailable',t));return false}
- socialChallenge={daily:true,training:true,challenge_id:'daily-'+today.day+'-training',day:today.day,grid_revision:today.grid_revision,closes_at:today.closes_at,clockSkewMs:Date.now()-Date.parse(today.server_now)};
+ socialChallenge={daily:true,training:true,separateAttempt:params.get('dailyScope')==='v2'||v2Shell.active(),attemptOwner:lumenUser?.id||'guest',challenge_id:'daily-'+today.day+'-training',day:today.day,grid_revision:today.grid_revision,closes_at:today.closes_at,clockSkewMs:Date.now()-Date.parse(today.server_now)};
  canonicalActiveQuest=quest;levelIndex=quest.legacyIndex??0;replayMode=false;
  const candidateDiscovery=(params.get('dailyLink')==='1'||!!previewDay)&&!params.has('training');
- let signedIn=!!lumenUser;if(!signedIn&&candidateDiscovery&&!previewDay){try{signedIn=!!(await lumenSupabase?.auth?.getSession?.())?.data?.session?.user}catch{}}
+ let signedIn=!!lumenUser;if(!signedIn&&candidateDiscovery&&!previewDay){try{const user=(await lumenSupabase?.auth?.getSession?.())?.data?.session?.user;signedIn=!!user;if(user)socialChallenge.attemptOwner=user.id}catch{}}
  socialChallenge.discovery=!signedIn&&candidateDiscovery;
  socialChallenge.guestEligible=socialChallenge.discovery&&!previewDay&&today.guest_eligible===true;
  trackDaily('opened',{daily_day:today.day,daily_training:params.has('training')});
@@ -3088,7 +3123,7 @@ async function bootstrapDailyChallenge(){
  {const intro=document.getElementById('dailyIntro'),status=document.getElementById('dailyIntroStatus'),start=document.getElementById('dailyStart');
   document.getElementById('dailyIntroDate').textContent=dailyDate(today.day);status.textContent=t('daily.load');start.hidden=true;
   document.getElementById('dailyTraining').hidden=true;document.getElementById('dailyShowResult').hidden=true;intro.hidden=false}
- if(!signedIn&&!candidateDiscovery){try{signedIn=!!(await lumenSupabase?.auth?.getSession?.())?.data?.session?.user}catch{}}
+ if(!signedIn&&!candidateDiscovery){try{const user=(await lumenSupabase?.auth?.getSession?.())?.data?.session?.user;signedIn=!!user;if(user)socialChallenge.attemptOwner=user.id}catch{}}
  let board=null,blocked=null;
  if(signedIn){try{board=await dailyClient.board(today.day)}catch(e){blocked=e}}else blocked='account_required';
  const run=board?.my_run||null,done=['completed','abandoned'].includes(run?.status);
@@ -3241,11 +3276,13 @@ function showPenaltyIndicator({kind,delta}){
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)label.animate([{opacity:1,transform:'translateY(0)'},{opacity:0,transform:'translateY(-8px)'}],{duration:1400});
  label.dismiss=setTimeout(()=>label.hidden=true,1400);
 }
-const attemptEngine=createAttemptEngine({onChange:attempt=>{updateAttemptUI();const surface=attempt?attempt.attemptId+':'+(attempt.resetCount||0):null;if(surface!==penaltySurface){clearPenaltyIndicator();penaltySurface=surface}},onAssistanceUse:showPenaltyIndicator});
+const dailyAttemptStorage=createDailyAttemptStorage(localStorage,()=>socialChallenge?.daily&&socialChallenge.separateAttempt?{owner:socialChallenge.attemptOwner,day:socialChallenge.day,archive:!!socialChallenge.archive,training:socialChallenge.training,challengeId:socialChallenge.challenge_id}:null);
+const attemptEngine=createAttemptEngine({storage:dailyAttemptStorage,onChange:attempt=>{updateAttemptUI();const surface=attempt?attempt.attemptId+':'+(attempt.resetCount||0):null;if(surface!==penaltySurface){clearPenaltyIndicator();penaltySurface=surface}},onAssistanceUse:showPenaltyIndicator});
+Object.defineProperty(attemptEngine,'storageKey',{get:()=>dailyAttemptStorage.key()});
 function capturedTiming(){return qaActive||officialTimingSupported(lumenSupabase)?{timing:attemptTiming(attemptEngine.snapshot()??{})}:{}}
 const rankingContext=()=>({owner:lumenUser?.id,client:lumenSupabase,nickname:lumenNickname,qa:qaActive});
 const rankingClient=createRankingClient({storage:localStorage,getContext:rankingContext,currentGridRevision:id=>{const q=canonicalQuestById(id);return q?q.gridRevision??0:null}});
-const rankingView=createRankingView({client:rankingClient,getContext:rankingContext,format:seconds=>formatDuration(seconds),onUpdate:update=>renderVictoryRank(update),onGroups:(quest,origin)=>openGroupRanking(quest,origin),t});
+const rankingView=createRankingView({client:rankingClient,getContext:rankingContext,format:seconds=>formatDuration(seconds),onUpdate:update=>{renderVictoryRank(update);if(v2Shell.active()&&questReview&&update.state==='ready')mountCompetitionList(rankingView.root,{p_kind:'quest',p_id:update.quest.id,p_grid_revision:update.quest.gridRevision??0,p_scope:'general'},update.data)},onGroups:(quest,origin)=>openGroupRanking(quest,origin),t});
 // #974: the only general ranking exposed is the adventure ranking.
 let groupRanking=null,premiumStats=null;
 function openGroupRanking(quest,origin){
@@ -4600,7 +4637,7 @@ function setupBetaFeedback(){
  myReports=createMyReports({document,storage:localStorage,t,
   rpc:(name,args)=>lumenSupabase?lumenSupabase.rpc(name,args):Promise.resolve({error:{offline:true}}),
   identity:()=>({userId:qaActive?null:lumenUser?.id||null,anonymousId:lumenAnonymousId,client:qaActive?null:lumenSupabase})});
- groupRanking=createGroupRanking({document,t,onClose:()=>{if(v2Shell.active()){v2Sky?.render();v2Sky?.root.querySelector('.v2-sky-ranking')?.focus({preventScroll:true})}},signedIn:()=>!!lumenUser&&!qaActive,nickname:()=>lumenNickname||'',locale:()=>localePreference?.locale??'fr',
+ groupRanking=createGroupRanking({document,t,pageOwner:()=>lumenUser?.id,pageReader:(id,scope)=>v2Shell.active()?(offset,limit)=>readCompetitionPage({p_kind:'adventure',p_id:id,p_scope:scope,p_offset:offset,p_limit:limit}):null,onClose:()=>{if(v2Shell.active()){v2Sky?.render();v2Sky?.root.querySelector('.v2-sky-ranking')?.focus({preventScroll:true})}},signedIn:()=>!!lumenUser&&!qaActive,nickname:()=>lumenNickname||'',locale:()=>localePreference?.locale??'fr',
   rpc:(name,args)=>lumenSupabase?lumenSupabase.rpc(name,args):Promise.resolve({error:{offline:true}})});
 
  // #1030 lot 2: advanced statistics (Premium, or offered once the feature is met).
@@ -6512,7 +6549,7 @@ function ensureV2Sky(){
  const v2SkyModel=()=>mapCatalogueOverride||contentMapModel(adventureAccessEntitlements(),{progress:lumenProgress,attempt:attemptEngine.snapshot(),entitlementsState:adventureEntitlementsState()});
  v2Sky=createV2Sky({document,t,getModel:v2SkyModel,getProgress:()=>lumenProgress,
  adventureRank:id=>v2AdventurePosition.load(id),
- onRanking:(pack,origin)=>groupRanking?.open({adventureId:pack.id,adventureName:adventureDisplayName(pack,t),origin}),
+ onRanking:(pack,origin)=>v2Shell.active()?ensureV2Competition().open({mode:'rankings',adventureId:pack.id,origin}):groupRanking?.open({adventureId:pack.id,adventureName:adventureDisplayName(pack,t),origin}),
  getSelectedPackId:()=>skySelection(v2SkyModel(),{},currentQuestPosition()).adventure?.id??null,
  questsOf:entry=>canonicalQuestList().filter(q=>q.constellationId===entry.id),
  packQuests:pack=>canonicalQuestList().filter(q=>q.packId===pack.id),
@@ -6724,8 +6761,9 @@ function navigateQuestReview(direction){
  if(!canBrowseQuestReview(host))return false;
  const current=questReview?.quest??canonicalQuestById(victoryFacts?.questId);
  if(!current||(questReview&&questReview.owner!==(lumenUser?.id??null)))return false;
- const target=reviewNeighbour(canonicalQuestList(),current.id,direction,reviewQuestAvailable);
- return !!target&&openQuestReview(target);
+ const competitionReturn=questReview?.competitionReturn??null;
+ const target=reviewNeighbour(canonicalQuestList(),current.id,direction,q=>reviewQuestAvailable(q)&&(!competitionReturn||questIsCompleted(lumenProgress,q.id)));
+ return !!target&&openQuestReview(target,{competitionReturn});
 }
 bindReviewNavigation(document.getElementById('skyReveal'),{
  active:()=>canBrowseQuestReview(document.getElementById('skyReveal')),
@@ -6763,7 +6801,7 @@ function setVictoryTime(text){
  const time=document.getElementById('skyRevealTime');if(!time)return;
  time.textContent=text;(time.closest('.sky-reveal-time')||time).classList.toggle('victory-time-note',!!text&&!/\d/.test(text));
 }
-function openQuestReview(quest,{playReview=false,filtered=false}={}){
+function openQuestReview(quest,{playReview=false,filtered=false,competitionReturn=null}={}){
  if(!quest||skyTourActive()||!reviewQuestAvailable(quest))return false;
  victoryPresentation.clear();victoryCelebration.clear();celestialCelebration.clear();rankingView.clear();
  const quests=canonicalQuestList().filter(q=>q.constellationId===quest.constellationId);
@@ -6771,7 +6809,7 @@ function openQuestReview(quest,{playReview=false,filtered=false}={}){
  const view=readQuestView(quest,lumenProgress,canonicalQuestList(),CONTENT_CONSTELLATIONS);
  const completed=questIsCompleted(lumenProgress,quest.id);
  const model=questReviewModel({quest,completed,badges:view.badges,record:questPerformanceRecord(quest,lumenProgress),lit:quests.filter(q=>questIsCompleted(lumenProgress,q.id)).length,count:quests.length,constellationName:entry?skyNavigation.displayName(entry):undefined,format:formatDuration,t});
- questReview={quest,model,owner:lumenUser?.id??null};
+ questReview={quest,model,owner:lumenUser?.id??null,competitionReturn};
  const o=document.getElementById('skyReveal');
  document.getElementById('skyRevealKicker').textContent=model.kicker+' · '+(adventureDisplayName(CONTENT_PACKS.find(p=>p.id===quest.packId),t)||'');
  document.getElementById('skyRevealTitle').textContent=model.title;
@@ -6785,13 +6823,14 @@ function openQuestReview(quest,{playReview=false,filtered=false}={}){
  sky.hidden=false;sky.disabled=false;sky.textContent=t('results.mySky');sky.classList.remove('remarkable');sky.onclick=()=>{closeQuestReview();hideSuccess();openJourneyMap(false,{constellationId:quest.constellationId})};
  retry.hidden=false;retry.disabled=false;retry.textContent=t(completed?'results.replay':'results.play');retry.classList.remove('remarkable');
  // Same replay entry as before #695, including the badge cooldown dialog.
- retry.onclick=()=>{if(!reviewQuestAvailable(quest))return;closeQuestReview();if(quest.legacyIndex===null)startCanonicalQuest(quest,{filtered});else if(completed)startReplay(quest.legacyIndex,filtered);else startCelestialQuest(quest,filtered)};
+ retry.onclick=()=>{if(!reviewQuestAvailable(quest))return;if(competitionReturn)v2Rankings?.close();closeQuestReview();if(quest.legacyIndex===null)startCanonicalQuest(quest,{filtered});else if(completed)startReplay(quest.legacyIndex,filtered);else startCelestialQuest(quest,filtered)};
  if(playReview)retry.onclick=()=>{
   if(!reviewQuestAvailable(quest))return;
   closeQuestReview();void openPlayReviewQuest(quest,{replay:true});
  };
  o.classList.add('celestial-still','quest-review');o.dataset.victoryPhase='combined';o.hidden=false;o.tabIndex=-1;o.focus({preventScroll:true});
- if(rankingExpected){rankingView.show(quest,null,{review:true});rankingView.mount()}
+ if(competitionReturn){sky.textContent='‹ '+t('v2.compPickOther');sky.onclick=()=>{closeQuestReview();hideSuccess();competitionReturn()}}
+ if(rankingExpected){rankingView.show(quest,null,{review:true,...(v2Shell.active()?{readBoard:q=>readCompetitionPage({p_kind:'quest',p_id:q.id,p_grid_revision:q.gridRevision??0,p_scope:'general',p_offset:0,p_limit:13})}: {})});rankingView.mount()}
  if(completed)refreshReviewOfficialTime(quest);
  return true;
 }

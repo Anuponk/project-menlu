@@ -1,0 +1,47 @@
+{
+  "results": [
+    {
+      "dailyPages": true,
+      "adventurePages": true,
+      "questPages": true,
+      "revision": 0,
+      "questReturn": true
+    },
+    {
+      "questReplayControlReachable": true
+    },
+    {
+      "reversedGeneralFriends": true
+    },
+    {
+      "pastPages": true,
+      "missedFutureReadOnly": true
+    },
+    {
+      "pausedCampaignArchiveReloadReturn": true,
+      "campaignQuest": 5
+    },
+    {
+      "officialReloadAndFailedBeginPreserveCampaign": true
+    },
+    {
+      "completedResultReadOnly": true
+    },
+    {
+      "trainingReloadPreservesCampaign": true
+    },
+    {
+      "locales": [
+        "fr",
+        "en",
+        "es"
+      ],
+      "viewport": [
+        360,
+        640
+      ],
+      "lockedAdventureBounds": true
+    }
+  ],
+  "physicalDevice": false
+}

@@ -559,10 +559,19 @@ points. Capability holders re-read the grant at safe points (boot, Mon espace,
 return to the foreground) at most every 5 minutes; other accounts make no request.
 A denial, sign-out, account change or offline event renders V1 again. The V2 Mon
 ciel overview (`ui/v2-sky.js`) reads the same catalogue model, `celestialScope`
-progress and access decisions as V1 and writes nothing. The V2 adventure ranking
-« Mes amis » (`20261128170000_adventure_friends_ranking_1081.sql`) reads
-`ranking_adventure_totals` for the caller and accepted `social_friend_edges`
-only: one request per choice, at most 50 rows, executable by `authenticated`.
+progress and access decisions as V1 and writes nothing. Compétition V2 (#1101 §8, `20261129120420_competition_paged_rankings_v2.sql`)
+reads existing adventure totals, exact-revision quest scores, daily runs and final
+weekly standings through the additive authenticated `lumen_competition_ranking`
+RPC: the existing server `public.lumen_ux_v2_access()` authority must first return
+true (private global switch, unexpired private capability and non-anonymous Auth).
+An ordinary authenticated account is denied independently of browser preference
+or user metadata. No cohort or existing V1 RPC is modified. Then at most 50 real
+participants per page, accepted friends only where supported,
+no player IDs or private profiles, no score/progression/reward writer. Podium,
+personal position and full pages share this source, including the existing trophy
+entry. Historical general ranks and the caller's friends rank retain their frozen
+authority; pagination positions remain distinct. V1 keeps its original sources
+and Echoes. The earlier adventure-friends RPC remains bounded to 50 rows for V1.
 The V2 constellation detail (#1101,
 `20261129100000_quest_personal_places_1101.sql`) reads the caller's own `place`
 from `ranking_quest_points` for one constellation: `{questId: place}`, at most 50
@@ -576,6 +585,17 @@ The Jouer V2 home adds two local, per-account and per-day marks next to
 `lumenDailyDoneV1`: `lumenDailyStartedV1` and `lumenDailyRankV1` (the general-board
 place last shown with the result). They are presentation hints only, never sent,
 and the daily screens keep reading the server for the official attempt.
+
+
+V2 daily play adapts the unchanged attempt engine to local owner/day/mode slots:
+`lumenActiveAttemptV1:daily:<owner>:<day>:official|training|archive`. The owner is
+captured before play; a read-back verifies isolated writes. Official, training
+and Premium historical replay cannot replace the paused campaign's original
+`lumenActiveAttemptV1` evidence. The existing erasure prefix covers these slots;
+no cloud profile field or save migration is added. `dailyScope=v2` restores the
+same isolation after reload without granting a Lab capability. Read-only visits
+to a result/week/ranking never hand off or start an attempt. See the
+[Compétition daily contract](DAILY_CHALLENGE.md#compétition-v2--1081--1101-8).
 
 ## Account language preference (#1021)
 

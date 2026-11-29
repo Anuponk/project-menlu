@@ -117,7 +117,17 @@ test('wiring: completed tiles open the review; replay keeps the cooldown entry',
   const source = fs.readFileSync('src/ui/game-screen.js', 'utf8');
   assert.equal((source.match(/if\(solved\)\{openQuestReview\(quest(?:,\{filtered\})?\);return\}/g)||[]).length, 2, 'Both Mon ciel tile paths open the review');
   assert.doesNotMatch(source, /if\(solved\)\{startReplay\(legacy\);return\}/);
-  assert.match(source, /retry\.onclick=\(\)=>\{if\(!reviewQuestAvailable\(quest\)\)return;closeQuestReview\(\);if\(quest\.legacyIndex===null\)startCanonicalQuest\(quest,\{filtered\}\);else if\(completed\)startReplay\(quest\.legacyIndex,filtered\);else startCelestialQuest\(quest,filtered\)\}/);
+  const handler = source.match(/retry\.onclick=(\(\)=>\{[^\n]+\});/)[1];
+  for (const competition of [false, true]) for (const kind of ['canonical','replay','new','blocked']) {
+    const calls=[], q={legacyIndex:kind==='canonical'?null:3}, filtered=true;
+    const run=new Function('quest','reviewQuestAvailable','competitionReturn','v2Rankings','closeQuestReview','startCanonicalQuest','startReplay','startCelestialQuest','filtered','completed','return '+handler)(
+      q,()=>kind!=='blocked',competition?()=>{}:null,{close:()=>calls.push('competition')},()=>calls.push('close'),
+      (quest,options)=>{assert.equal(quest,q);assert.deepEqual(options,{filtered});calls.push('canonical')},
+      (index,filter)=>{assert.equal(index,3);assert.equal(filter,filtered);calls.push('replay')},
+      (quest,filter)=>{assert.equal(quest,q);assert.equal(filter,filtered);calls.push('new')},filtered,kind==='replay');
+    run();
+    assert.deepEqual(calls,kind==='blocked'?[]:[...(competition?['competition']:[]),'close',kind],`${kind}, Competition=${competition}: access guard and original entry stay authoritative`);
+  }
   assert.match(source, /if\(summary\.rank&&!victoryFacts\.review\)victoryCelebration\.amplify/);
   const review = source.slice(source.indexOf('function openQuestReview('), source.indexOf('function closeQuestReview('));
   assert.doesNotMatch(review, /victoryCelebration\.start|celestialCelebration\.start|showCelestialVictory|saveProgress|recordVictory|rankingClient\.stage/, 'A review starts no effect and writes nothing');

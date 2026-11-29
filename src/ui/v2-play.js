@@ -41,7 +41,7 @@ export function playHeading({ heading = null, label = { quest: '', status: '' },
         ' · ' +
         t('v2.playQuestOf', { position: heading.position, total: heading.total })
       : label.quest;
-  return { kicker: label.status, title };
+  return { kicker: heading?.kicker ?? label.status, title };
 }
 
 export function createV2Play({ document, t, getHeading = () => null }) {
@@ -196,13 +196,15 @@ export function createV2Play({ document, t, getHeading = () => null }) {
       if (copy && copy.scrollHeight > hint.clientHeight - 12) hint.classList.add('is-dense');
     }
     const label = questLabelParts(journey.querySelector('.journey-quest-progress'));
-    const heading = playHeading({ heading: getHeading(), label, t });
+    const model=getHeading();
+    head.classList.toggle('is-daily',!!model?.daily);
+    const heading = playHeading({ heading:model, label, t });
     head.querySelector('.v2-play-kicker').textContent = heading.kicker;
     head.querySelector('.v2-play-kicker').hidden = !heading.kicker;
     head.querySelector('.v2-play-quest').textContent = heading.title;
     const difficulty = $('difficulty');
     const level = difficultyWithoutSize(difficulty?.textContent);
-    head.querySelector('.v2-play-difficulty').textContent = level;
+    head.querySelector('.v2-play-difficulty').textContent = model?.daily ? model.date ?? '' : level;
     const countdown = $('speedCountdown');
     const speed = head.querySelector('.v2-play-speed');
     const remaining = Number(countdown?.dataset.remaining);

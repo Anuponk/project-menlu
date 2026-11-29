@@ -115,6 +115,8 @@ export function createV2Sky({
   let detailId = null;
   let filter = false;
   let revealed = null;
+  // Keep the dialog origin connected through asynchronous rank refreshes.
+  let badgeRulesButton = null;
   // D45: swipe = the arrows (adventure on the overview, constellation in the detail).
   attachSwipe(root, (delta) => {
     if (detailId) return detailStep(delta);
@@ -404,7 +406,13 @@ export function createV2Sky({
     meta.append(
       status,
       el('span', '', t('v2.detailQuests', { completed: scope.completed, total: scope.total })),
-      el('strong', 'v2-detail-percent', completionPercent(scope) + ' %'),
+      el(
+        'strong',
+        'v2-detail-percent',
+        t('v2.detailBadges', {
+          percent: scope.possible ? Math.floor((100 * scope.earned) / scope.possible) : 0,
+        }),
+      ),
     );
     const name = el('h3', 'v2-detail-name', displayName(entry));
     // A long name stays on one line at a slightly smaller size, so the ten rows still fit.
@@ -418,12 +426,16 @@ export function createV2Sky({
     titleLine.append(
       el('h3', 'v2-detail-list-title', t(filter ? 'v2.filterMissing' : 'v2.detailQuestsTitle')),
     );
-    const rules = el('button', 'v2-detail-badges', t('v2.badges'));
+    const rules = badgeRulesButton ?? el('button', 'v2-detail-badges');
+    rules.replaceChildren(t('v2.badges'));
     rules.type = 'button';
     rules.setAttribute('aria-haspopup', 'dialog');
     rules.setAttribute('aria-label', t('v2.badgeRulesOpen'));
     rules.append(svgIcon('info'));
-    rules.addEventListener('click', () => onBadgeRules(rules));
+    if (!badgeRulesButton) {
+      rules.addEventListener('click', () => onBadgeRules(rules));
+      badgeRulesButton = rules;
+    }
     titleLine.append(rules);
     const counts = el('span', 'v2-detail-counts');
     counts.setAttribute(
@@ -470,8 +482,8 @@ export function createV2Sky({
     for (const [index, quest] of quests.entries()) {
       const info = questInfo(quest);
       const held = celestialScope(getProgress(), [quest]).badges ?? {};
-      // « À compléter » keeps its rule: a quest leaves the list once solved with its four badges.
-      if (filter && info.state === 'solved' && BADGE_MARKS.every(([key]) => held[key])) continue;
+      // #1101 §6: unfinished quests only; missing badges remain a separate objective.
+      if (filter && info.state === 'solved') continue;
       shown++;
       // #1101: 1 to 10 within the constellation; ids and other screens keep their ordinals.
       const number = index + 1;
@@ -479,6 +491,11 @@ export function createV2Sky({
       const place = Number.isInteger(rank) && rank > 0 ? rank : null;
       const time = info.state === 'solved' && info.time ? info.time : null;
       const item = el('li');
+      item.value = number;
+      const pathIndex = shown - 1;
+      const pathRow = Math.floor(pathIndex / 2);
+      item.style.gridRow = String(pathRow + 1);
+      item.style.gridColumn = String(pathRow % 2 ? 2 - (pathIndex % 2) : 1 + (pathIndex % 2));
       const row = el('button', 'v2-quest-row');
       row.type = 'button';
       row.dataset.questId = quest.id;
@@ -488,22 +505,28 @@ export function createV2Sky({
         el(
           'span',
           'v2-quest-status',
-          info.state === 'solved' ? '✓' : info.state === 'ready' ? t('v2.questToPlay') : '🔒',
+          info.state === 'solved' ? '✓' : info.state === 'ready' ? '▶ ' + t('v2.playQuest') : '🔒',
         ),
       );
-      // The caller's place on this quest's official ranking (never the adventure's); empty without one.
-      row.append(el('span', 'v2-quest-rank', place ? t('v2.questRank', { place }) : ''));
-      const best = el('span', 'v2-quest-time');
-      best.append(svgIcon('clock'), el('span', '', time ?? '—'));
-      row.append(best);
-      const slots = el('span', 'v2-quest-badges');
-      for (const [key, mark] of BADGE_MARKS) {
-        const slot = el('span', 'v2-quest-badge' + (held[key] ? ' is-earned' : ''), mark);
-        slot.dataset.badge = key;
-        slot.setAttribute('aria-hidden', 'true');
-        slots.append(slot);
+      if (info.state === 'solved') {
+        // Official personal records only, never metadata for locked or unplayed quests.
+        row.append(el('span', 'v2-quest-rank', place ? t('v2.questRank', { place }) : ''));
+        const best = el('span', 'v2-quest-time');
+        best.append(svgIcon('clock'), el('span', '', time ?? '—'));
+        row.append(best);
+        const slots = el('span', 'v2-quest-badges');
+        for (const [key, mark] of BADGE_MARKS) {
+          const slot = el('span', 'v2-quest-badge' + (held[key] ? ' is-earned' : ''), mark);
+          slot.dataset.badge = key;
+          slot.setAttribute('role', 'img');
+          slot.setAttribute(
+            'aria-label',
+            t('badges.' + key) + ', ' + t(held[key] ? 'v2.badgeEarned' : 'v2.badgeMissing'),
+          );
+          slots.append(slot);
+        }
+        row.append(slots);
       }
-      row.append(slots);
       row.setAttribute(
         'aria-label',
         [
@@ -518,7 +541,13 @@ export function createV2Sky({
             badges: BADGE_MARKS.filter(([key]) => held[key]).length,
           }),
           time ? t('v2.questBest', { time }) : null,
-          place ? t('v2.questPlace', { place }) : null,
+          info.state === 'solved' && place ? t('v2.questPlace', { place }) : null,
+          ...(info.state === 'solved'
+            ? BADGE_MARKS.map(
+                ([key]) =>
+                  t('badges.' + key) + ', ' + t(held[key] ? 'v2.badgeEarned' : 'v2.badgeMissing'),
+              )
+            : []),
         ]
           .filter(Boolean)
           .join(', '),
@@ -542,8 +571,56 @@ export function createV2Sky({
       } else row.addEventListener('click', () => onQuest(quest));
       list.append(item);
     }
-    if (!shown) list.append(el('li', 'v2-quest-empty', t('v2.filterAllDone')));
-    root.append(top, hero, tools, list);
+    const journey = el('div', 'v2-quest-journey');
+    if (shown) {
+      const rows = Math.ceil(shown / 2);
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      path.setAttribute('class', 'v2-quest-path');
+      path.setAttribute('viewBox', `0 0 1000 ${rows * 100}`);
+      path.setAttribute('preserveAspectRatio', 'none');
+      path.setAttribute('aria-hidden', 'true');
+      const buttons = [...list.querySelectorAll('.v2-quest-row')];
+      const point = (i) => {
+        const r = Math.floor(i / 2);
+        return { x: (r % 2 ? 1 - (i % 2) : i % 2) ? 750 : 250, y: r * 100 + 27 };
+      };
+      for (let i = 1; i < shown; i++) {
+        const a = point(i - 1),
+          b = point(i);
+        const segment = document.createElementNS(path.namespaceURI, 'path');
+        const bend = a.x === 750 ? 1050 : -50;
+        segment.setAttribute(
+          'd',
+          a.y === b.y
+            ? `M ${a.x} ${a.y} Q 500 ${a.y - 30} ${b.x} ${b.y}`
+            : `M ${a.x} ${a.y} C ${bend} ${a.y} ${bend} ${b.y} ${b.x} ${b.y}`,
+        );
+        segment.setAttribute(
+          'class',
+          buttons[i].dataset.state === 'locked' ? 'is-future' : 'is-lit',
+        );
+        path.append(segment);
+      }
+      journey.append(path);
+    } else {
+      const empty = el('div', 'v2-quest-empty');
+      empty.append(el('span', 'v2-empty-check', '✓'), el('strong', '', t('v2.filterAllDone')));
+      if (scope.possible > scope.earned)
+        empty.append(
+          el('p', '', t('v2.badgesRemaining', { count: scope.possible - scope.earned })),
+        );
+      const showAll = el('button', 'v2-show-all', t('v2.showAllQuests'));
+      showAll.type = 'button';
+      showAll.addEventListener('click', () => {
+        filter = false;
+        render();
+        root.querySelector('.v2-detail-filter')?.focus({ preventScroll: true });
+      });
+      empty.append(showAll);
+      journey.append(empty);
+    }
+    journey.append(list);
+    root.append(top, hero, tools, journey);
   }
 
   return {
