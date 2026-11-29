@@ -81,8 +81,17 @@ Le contrôle réel `scripts/competition-postgrest-smoke.mjs` utilise les mêmes 
 Auth/PostgREST que le navigateur, avec des sessions existantes et sans sortie de données
 personnelles. Le précontrôle local s’est arrêté avant réseau : `authorized_sessions_missing`.
 Aucune session connectée n’était disponible dans le navigateur de la tâche, ni accès
-de test fourni par l’environnement. Il faut rendre disponibles deux sessions de test
-existantes (bêta et ordinaire) par un canal sécurisé, sans modifier leurs droits.
-Cela reste une dépendance de la recette de production, pas une preuve réussie.
-L’autorisation SQL/merge a été reçue pour la version corrigée seulement ; aucune
-migration réelle n’a été appliquée pendant ces vérifications.
+de test fourni par l’environnement. Cédric fera lui-même la recette interactive :
+aucune connexion à ses comptes, demande d’identifiant ou modification de droits
+ne doit être tentée. Les tests HTTP sur fixtures ne remplacent pas une preuve réelle.
+L’autorisation reçue couvre la seule migration corrective après CI verte, avec
+vérification serveur des droits et de PostgREST sans emprunter d’identité. Une
+preuve de sécurité obligatoire manquante bloque toujours la fusion. Aucun aperçu
+Vercel du SHA corrigé n’a été trouvé et aucune migration réelle n’a été appliquée
+au moment de cette note.
+
+La CI du premier SHA durci a révélé une course dans le test de récupération de
+compte : le bouton Déconnexion de l’ancien document ne prouve pas la fin du
+rechargement après Continuer. Le test attend maintenant un nouveau `timeOrigin`
+et un document complet avant le lien natif suivant ; l’assertion de rechargement
+du lien reste conservée. Aucun changement du produit ou de la V1.

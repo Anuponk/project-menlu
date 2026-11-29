@@ -519,7 +519,11 @@ try{
   assert.equal(await evaluate(`window.__authCalls.filter(c=>c==='password_update').length`),1);
   assert.equal(await evaluate(`document.getElementById('passwordRecoveryAction').textContent`),'Continuer mon aventure');
   assert.equal(await evaluate(`sessionStorage.getItem('lumenPasswordRecoveryPending')`),null);
+  // Continue reloads. The signed-in button already exists in the old document:
+  // wait for the new, fully loaded page before delivering the next native link.
+  const continuedAt=await evaluate('performance.timeOrigin');
   await evaluate(`document.getElementById('passwordRecoveryAction').click()`);
+  await until(`performance.timeOrigin!==${continuedAt}&&document.readyState==='complete'`);
   await until(`document.getElementById('mobileAuthAction').textContent==='Déconnexion'`);
   assert.equal(await evaluate(`document.getElementById('passwordRecovery').hidden`),true);
   // #820: a native link captured by the already open window changes only the
