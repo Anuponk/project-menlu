@@ -3,6 +3,10 @@
 try{
  const query=new URLSearchParams(location.search),fragment=new URLSearchParams(location.hash.slice(1));
  const previewDay=query.get('studioPreview');
+ if(query.get('daily')==='1'&&query.get('dailyLink')==='1'||/^\d{4}-\d{2}-\d{2}$/.test(previewDay??'')&&window.frameElement?.id==='seasonal-preview'){
+  document.documentElement.dataset.dailyBoot='pending';
+  document.addEventListener('DOMContentLoaded',()=>{if(document.documentElement.dataset.dailyBoot)document.querySelector('.app').inert=true},{once:true});
+ }
  if(/^\d{4}-\d{2}-\d{2}$/.test(previewDay??'')&&window.frameElement?.id==='seasonal-preview'){
   const policy=document.createElement('meta');
   policy.httpEquiv='Content-Security-Policy';

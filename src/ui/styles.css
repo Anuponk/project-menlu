@@ -1980,6 +1980,35 @@ body[data-seasonal="winter-stars"] .daily-card-theme {
 #dailyDiscoveryHelp { margin-inline-start: auto; padding: 3px 9px; font-size: inherit; }
 #dailyBannerMeta:empty { display:none; }
 
+/* Direct guest discovery: never paint or activate the default campaign grid. */
+html[data-daily-boot] .app{visibility:hidden;pointer-events:none}
+html[data-daily-boot] #localPersistenceStatus{visibility:visible}
+
+/* #1057: only the guest Advent victory uses the validated seasonal card. */
+#dailyResultModal.is-advent-guest:not([hidden]){display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px;background:#070f1c}
+.is-advent-guest #dailyAdventBrand{display:flex;align-items:center;gap:10px;width:min(100%,560px);color:#ffda8a;font-weight:700;letter-spacing:.16em}
+#dailyAdventBrand img{width:32px;height:32px}
+#dailyResultModal.is-advent-guest .social-card{width:min(100%,560px);max-height:calc(100dvh - 80px);padding:16px 18px;border-radius:22px;border:1px solid #bda15f;box-sizing:border-box;text-align:center}
+.is-advent-guest #dailyAdventDate{margin:12px 0 0;color:#ffda8a;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.is-advent-guest .daily-trophy{display:grid;place-items:center;width:64px;height:64px;margin:12px auto;border:1px solid #d4ad56;border-radius:50%;background:radial-gradient(circle,#28434e,#111d33);box-shadow:inset 0 0 0 4px #182b41;color:#ffda8a;font-size:52px;line-height:1}
+.is-advent-guest #dailyResultTitle{margin:0;color:#e9f0ff;font-size:28px;line-height:1.15}
+.is-advent-guest .daily-result-clock{width:78%;margin:12px auto;padding:10px;border:1px solid #668797;border-radius:12px;background:#0b1929;color:#b8cfdf}
+.is-advent-guest #dailyAdventTimeLabel{font-size:16px;font-weight:600}
+.is-advent-guest #dailyResultTime{margin:2px 0 0;color:#ffda8a;font-size:48px;line-height:1.05;font-weight:700}
+.is-advent-guest #dailyNext{margin:0 0 12px;color:#bdcce0;font-size:15px;line-height:1.35}
+.is-advent-guest .social-actions{margin:0;gap:6px}
+.is-advent-guest #dailyContinue{width:100%;min-height:48px;padding:10px 4px;background:#7ce1eb;color:#092133;border:0;border-radius:12px;font-size:16px;font-weight:700}
+.is-advent-guest #dailyFacebookHelp{margin:12px 0 0;color:#b7c6dc;font-size:12px;line-height:1.4}
+@media(min-height:760px){
+ #dailyResultModal.is-advent-guest .social-card{padding:24px}
+ .is-advent-guest .daily-trophy{width:88px;height:88px;margin:20px auto;font-size:68px}
+ .is-advent-guest #dailyResultTitle{font-size:34px}
+ .is-advent-guest .daily-result-clock{margin:20px auto;padding:14px}
+ .is-advent-guest #dailyResultTime{font-size:60px}
+ .is-advent-guest #dailyNext{font-size:18px;margin-bottom:18px}
+ .is-advent-guest #dailyFacebookHelp{font-size:14px;margin-top:16px}
+}
+
 /* #1030 discreet Premium profile badge (hidden until the commercial launch). */
 .premium-badge{margin-left:.45em;padding:.05em .5em;border:1px solid color-mix(in srgb,var(--gold,#e8c46a) 70%,transparent);border-radius:999px;color:var(--gold,#e8c46a);font-size:.72em;font-weight:600;letter-spacing:.02em;line-height:1.5;vertical-align:middle;white-space:nowrap}
 /* #974 recette 27/11: my off-podium line uses the ranking row look after a discreet separator. */

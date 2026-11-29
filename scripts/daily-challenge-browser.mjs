@@ -20,7 +20,7 @@ const board=(me)=>({day:DAY,final:false,closes_at:'2026-11-23T23:00:00Z',my_run:
  general:{participants:12,top:[{nickname:'Ana',score:95,rank:1,mine:false},{nickname:'Bo',score:95,rank:1,mine:false},{nickname:'Cy',score:120,rank:3,mine:false}],me:me?.status==='completed'?{rank:5,score:me.score}:null},
  friends:{participants:1,top:me?.status==='completed'?[{nickname:'Moi',score:me.score,rank:1,mine:true}]:[],me:me?.status==='completed'?{rank:1,score:me.score}:null}});
 
-function fixture({signedIn,enabled=true,done=false,preview=false,run=null,beginResume=false,finishFails=false,beginDay=DAY,locale='fr',handoff=false,seasonalDay=null,guestEligible=false}){
+function fixture({signedIn,enabled=true,done=false,preview=false,run=null,beginResume=false,finishFails=false,beginDay=DAY,locale='fr',handoff=false,seasonalDay=null,guestEligible=false,delayedToday=false,delayedGuestFinish=false}){
  return `
   localStorage.clear();
   sessionStorage.clear();
@@ -33,6 +33,12 @@ function fixture({signedIn,enabled=true,done=false,preview=false,run=null,beginR
   ${done?`localStorage.setItem('lumenDailyDoneV1',${JSON.stringify(JSON.stringify({day:DAY,owner:OWNER}))});`:''}
   let storedProfile=${JSON.stringify(profile)};
   window.__dailyCalls=[];let run=${JSON.stringify(run)};let finishFails=${finishFails};
+  window.__defaultGameFlashed=false;
+  requestAnimationFrame(function watch(){const app=document.querySelector('.game-core');
+   const ready=document.body?.classList.contains('daily-mode')&&document.querySelectorAll('#board .cell').length===${quest.size**2};
+   if(!ready&&app&&app.getBoundingClientRect().width&&getComputedStyle(app).visibility!=='hidden')window.__defaultGameFlashed=true;
+   if(!ready)requestAnimationFrame(watch);
+  });
   const now=()=>new Date().toISOString(),closes=new Date(Date.now()+5*3600000).toISOString();
   let serverDay=${JSON.stringify(seasonalDay?{day:seasonalDay}:null)};window.__setDailyServerDay=(day,serverNow,closesAt)=>{serverDay={day,server_now:serverNow,closes_at:closesAt}};
   const DAY=${JSON.stringify(DAY)};const boardOf=${board.toString()};
@@ -45,9 +51,9 @@ function fixture({signedIn,enabled=true,done=false,preview=false,run=null,beginR
     window.__allRpc=(window.__allRpc||[]).concat(name);
     if(/^lumen_daily_/.test(name))window.__dailyCalls.push({name,args});
     if(name==='lumen_get_internal_capabilities')return {data:${preview}?['daily_preview']:[]};
-    if(name==='lumen_daily_today')return {data:${enabled}?{enabled:true,guest_eligible:${guestEligible},day:${JSON.stringify(DAY)},quest_id:${JSON.stringify(quest.id)},grid_revision:${quest.gridRevision},closes_at:closes,server_now:now(),...serverDay}:{enabled:false,day:${JSON.stringify(DAY)},server_now:DAY+'T12:00:00Z'}};
+    if(name==='lumen_daily_today'){if(${delayedToday})await (window.__dailyTodayGate??=new Promise(resolve=>window.__releaseDailyToday=resolve));return {data:${enabled}?{enabled:true,guest_eligible:${guestEligible},day:${JSON.stringify(DAY)},quest_id:${JSON.stringify(quest.id)},grid_revision:${quest.gridRevision},closes_at:closes,server_now:now(),...serverDay}:{enabled:false,day:${JSON.stringify(DAY)},server_now:DAY+'T12:00:00Z'}};}
     if(name==='lumen_daily_guest_begin')return {data:{day:args.p_day,status:'started',eventNumber:0}};
-    if(name==='lumen_daily_guest_event')return {data:{day:args.p_day,status:args.p_action==='finish'?'completed':'started',eventNumber:args.p_number,score:87}};
+    if(name==='lumen_daily_guest_event'){if(${delayedGuestFinish}&&args.p_action==='finish')await (window.__guestFinishGate??=new Promise(resolve=>window.__releaseGuestFinish=resolve));if(window.__failGuestFinish){window.__guestFinishRejected=true;return {error:{message:'Failed to fetch'}}}return {data:{day:args.p_day,status:args.p_action==='finish'?'completed':'started',eventNumber:args.p_number,score:87}};}
     if(name==='lumen_daily_week'){const mine=run?.status==='completed';
      return {data:{monday:DAY,days:Array.from({length:7},(_,i)=>i===0?(mine?{day:DAY,state:'completed',final:false,run,general_rank:5,general_total:12,friends_rank:1,friends_total:1}:{day:DAY,state:run?.status||'missed',final:false}):{day:'2026-11-'+(23+i),state:'future'})}}}
     if(name==='lumen_daily_board'){const b=boardOf(run);b.closes_at=closes;return {data:b}}
@@ -87,7 +93,13 @@ export async function verifyGuestAcquisition(cdp,url){
  const {send,evaluate}=cdp;
  await send('Network.enable');await send('Network.setBlockedURLs',{urls:['*supabase*']});
  const target=new URL(url);target.searchParams.set('dailyLink','1');
- await open(cdp,target,{signedIn:false,seasonalDay:'2026-12-01',guestEligible:true});
+ await open(cdp,target,{signedIn:false,seasonalDay:'2026-12-01',guestEligible:true,delayedToday:true,delayedGuestFinish:true});
+ await until(evaluate,'!!window.__releaseDailyToday');
+ await sleep(150);
+ assert.equal(await evaluate("getComputedStyle(document.querySelector('.game-core')).visibility"),'hidden','default quest stays hidden while daily resolves');
+ assert.equal(await evaluate("document.querySelector('.app').inert"),true,'loading game is inactive');
+ assert.equal(await evaluate('window.__defaultGameFlashed'),false,'no default quest on any loading frame');
+ await evaluate('window.__releaseDailyToday()');
  await until(evaluate,'document.body.classList.contains("daily-mode")&&document.querySelectorAll("#board .cell").length>0','marketing grid');
  assert.equal(await evaluate("document.getElementById('dailyIntro').hidden&&document.getElementById('attemptMask').hidden"),true);
  assert.deepEqual(await evaluate('lumenDiagnostics.snapshot().puz.reg'),quest.reg);
@@ -95,14 +107,75 @@ export async function verifyGuestAcquisition(cdp,url){
  await evaluate("document.querySelector('#board .cell').click()");
  await until(evaluate,"window.__dailyCalls.some(c=>c.name==='lumen_daily_guest_begin')",'first gesture reserves the attempt');
  await evaluate(solve);
- await until(evaluate,"!document.getElementById('dailyDiscoverySignup').hidden",'verified result can be saved');
+ await until(evaluate,"!document.getElementById('dailyResultModal').hidden",'local result is immediate');
+ assert.equal(await evaluate("document.getElementById('dailyResultTitle').textContent"),'Bravo, tu as relevé le défi !');
+ assert.match(await evaluate("document.getElementById('dailyResultTime').textContent"),/^\d+:\d\d$/);
+ assert.equal(await evaluate("document.getElementById('dailyDiscoverySignup').hidden&&document.getElementById('dailyDiscoveryLogin').hidden"),true);
+ assert.match(await evaluate("document.getElementById('dailyNext').textContent"),/défi n° 2/);
+ assert.equal(await evaluate("document.getElementById('dailyFacebookHelp').hidden"),false,'Facebook help is visible before clicking');
+ await evaluate("window.__opened=[];window.open=(...args)=>{window.__opened.push(args);return null};document.getElementById('dailyContinue').click()");
+ assert.deepEqual(await evaluate('window.__opened'),[['https://lumen.nopuna.fr/','_blank','noopener,noreferrer']]);
+ assert.equal(await evaluate("document.getElementById('dailyResultModal').hidden"),false,'result stays visible if Facebook keeps the page');
+ await until(evaluate,'!!window.__releaseGuestFinish');await evaluate('window.__failGuestFinish=true;window.__releaseGuestFinish()');
+ await until(evaluate,'window.__guestFinishRejected===true');await sleep(100);
+ assert.equal(await evaluate("document.getElementById('dailyResultModal').classList.contains('is-advent-guest')"),true,'failed upload keeps the local Advent result');
+ assert.ok(await evaluate("JSON.parse(localStorage.getItem('lumenDailyGuestV1:2026-12-01')).pending"),'pending receipt is retained');
+ await evaluate("window.__failGuestFinish=false;document.getElementById('dailyRetrySubmit').click()");
+ await until(evaluate,"JSON.parse(localStorage.getItem('lumenDailyGuestV1:2026-12-01')||'null')?.result?.status==='completed'",'verified receipt is preserved');
  const [finish]=await calls(evaluate,'lumen_daily_guest_event');
  assert.equal(finish.args.p_action,'finish');assert.deepEqual(finish.args.p_columns,quest.sol);
  assert.equal((await calls(evaluate,'lumen_daily_begin')).length,0,'Guests never write the account attempt directly');
+ await open(cdp,target,{signedIn:false,seasonalDay:'2026-11-29',guestEligible:true});
+ await until(evaluate,'document.body.classList.contains("daily-mode")&&document.querySelectorAll("#board .cell").length>0');
+ await evaluate("document.querySelector('#board .cell').click()");await evaluate(solve);
+ await until(evaluate,"!document.getElementById('dailyDiscoverySignup').hidden",'ordinary guest claim remains available');
  await evaluate("document.getElementById('dailyDiscoverySignup').click()");
  assert.equal(await evaluate("!document.getElementById('accountOptin').hidden"),true);
- assert.equal(await evaluate("JSON.parse(localStorage.getItem('lumenDailyGuestV1:2026-12-01')).claimRequested"),true);
- return {realGrid:true,clockOnGesture:true,verifiedReceipt:true,signupAfterVictory:true};
+ assert.equal(await evaluate("JSON.parse(localStorage.getItem('lumenDailyGuestV1:2026-11-29')).claimRequested"),true);
+ const capture=async (name,clip)=>{
+  if(!process.env.LUMEN_ADVENT_CAPTURE_DIR)return;
+  fs.mkdirSync(process.env.LUMEN_ADVENT_CAPTURE_DIR,{recursive:true});
+  const {data}=await send('Page.captureScreenshot',{format:'png',...(clip?{clip,captureBeyondViewport:true}:{})});
+  fs.writeFileSync(path.join(process.env.LUMEN_ADVENT_CAPTURE_DIR,name+'.png'),Buffer.from(data,'base64'));
+ };
+ for(const locale of ['fr','en','es'])for(const day of ['2026-12-01','2026-12-24','2026-12-25',...(locale==='fr'?['2026-12-23']:[])]){
+  await open(cdp,target,{signedIn:false,seasonalDay:day,locale},{width:360,height:640});
+  await until(evaluate,'document.body.classList.contains("daily-mode")&&document.querySelectorAll("#board .cell").length>0');
+  assert.equal(await evaluate('window.__defaultGameFlashed'),false);
+  await evaluate("document.querySelector('#board .cell').click()");await evaluate(solve);
+  await until(evaluate,"!document.getElementById('dailyResultModal').hidden");
+  const themed=day<'2026-12-25';
+  assert.equal(await evaluate("document.getElementById('dailyResultModal').classList.contains('is-advent-guest')"),themed);
+  if(themed){
+   const fit=await evaluate(`(()=>{const card=document.querySelector('#dailyResultModal .social-card'),help=document.getElementById('dailyFacebookHelp'),button=document.getElementById('dailyContinue');return {scroll:card.scrollHeight>card.clientHeight+1,help:help.getBoundingClientRect().bottom<=innerHeight,button:button.getBoundingClientRect().bottom<=innerHeight,overflow:document.documentElement.scrollWidth>innerWidth}})()`);
+   assert.deepEqual(fit,{scroll:false,help:true,button:true,overflow:false},locale+' '+day+' fits a small phone');
+   const next=await evaluate("document.getElementById('dailyNext').textContent");
+   assert.equal(/25/.test(next),false,'last Advent day never announces challenge 25');
+   if(day==='2026-12-01')assert.match(next,/2/);
+   if(day==='2026-12-23')assert.match(next,/24/);
+  }
+  if(locale==='fr'&&themed)await capture('invite-'+day+'-360x640');
+ }
+ await open(cdp,target,{signedIn:false,enabled:false},{width:360,height:640});
+ await until(evaluate,"document.getElementById('dailyIntroStatus').textContent.includes('pas disponible')");
+ assert.equal(await evaluate("getComputedStyle(document.querySelector('.game-core')).visibility"),'hidden','unavailable daily never falls back to quest 1');
+ assert.equal(await evaluate("typeof document.getElementById('dailyLeave').onclick"),'function');
+ await open(cdp,target,{signedIn:true},{width:360,height:640});
+ await until(evaluate,"!document.getElementById('dailyStart').hidden");
+ await evaluate("document.getElementById('dailyLeave').click()");
+ await until(evaluate,"!document.documentElement.dataset.dailyBoot&&document.getElementById('dailyIntro').hidden");
+ assert.equal(await evaluate("getComputedStyle(document.querySelector('.game-core')).visibility"),'visible','ordinary account can cancel its intro');
+ assert.equal((await calls(evaluate,'lumen_daily_begin')).length,0,'cancel does not consume an account attempt');
+ // The Studio must exercise the same native victory without account or network access.
+ await send('Emulation.setDeviceMetricsOverride',{width:412,height:915,mobile:true,deviceScaleFactor:1});
+ const studio=new URL('/studio/?date=2026-12-01&lang=fr',url);
+ await send('Page.navigate',{url:studio.href});
+ await until(evaluate,"!!document.getElementById('seasonal-preview')?.contentWindow?.lumenStudioView",'native Studio ready');
+ await evaluate("document.getElementById('view').value='victory';document.getElementById('view').dispatchEvent(new Event('change'))");
+ await until(evaluate,"document.getElementById('seasonal-preview').contentWindow.location.search.includes('studioView=victory')&&document.getElementById('seasonal-preview').contentDocument.getElementById('dailyResultModal')?.hidden===false");
+ assert.equal(await evaluate("document.getElementById('seasonal-preview').contentDocument.getElementById('dailyResultTitle').textContent"),'Bravo, tu as relevé le défi !');
+ await capture('studio-victoire',await evaluate("(()=>{const f=document.getElementById('seasonal-preview'),r=f.getBoundingClientRect();return {x:r.left+scrollX+1,y:r.top+scrollY+1,width:f.clientWidth,height:f.clientHeight,scale:1}})()"));
+ return {realGrid:true,noLoadingFlash:true,inactiveWhileLoading:true,immediateTime:true,verifiedReceipt:true,ordinaryGuestClaim:true,lastDay:true,smallMobile:['fr','en','es'],nativeStudio:true};
 }
 export async function verifySeasonalVictory({send,evaluate},url){
  await send('Network.enable');await send('Network.setBlockedURLs',{urls:['*supabase*']});

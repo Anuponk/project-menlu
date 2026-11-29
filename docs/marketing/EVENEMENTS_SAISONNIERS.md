@@ -28,6 +28,22 @@ Le résultat réutilise les particules de victoire LUMEN avec la palette de
 l’événement et respecte `prefers-reduced-motion`. La régression compare les
 résultats ordinaires et saisonniers en FR/EN/ES à 360×640.
 
+Le lien invité `/?daily=1&dailyLink=1` masque et désactive le jeu initial jusqu’à
+la résolution du vrai défi et de son habillage. Si le défi est indisponible,
+l’état d’erreur existant reste affiché, sans repli sur la quête 1.
+
+Pour la victoire invitée du 1er au 24 décembre, la carte validée dans #1057
+affiche immédiatement le temps réalisé et propose le prochain numéro de l’Avent.
+Le 24, elle annonce le retour au Défi du jour, sans défi n° 25. L’action principale
+« Continuer à jouer sur LUMEN » tente un nouvel onglet vers `https://lumen.nopuna.fr/`.
+L’aide Facebook reste visible avant le clic ; sortir du navigateur intégré n’est
+pas garanti. Aucune connexion n’est imposée à cette étape. Les reçus et le mécanisme
+de rattachement existants sont conservés, sans promesse de transfert entre navigateurs.
+Les résultats authentifiés et les résultats invités hors Avent gardent leurs actions.
+
+La recette Messenger du 29 novembre utilisait le lien direct hors période Avent.
+Elle ne valide ni une route datée du 29, inexistante, ni la case du 1er décembre.
+
 `/studio/` charge les composants natifs dans un cadre avec une grille
 d’initiation et un stockage en mémoire. On peut afficher le jeu, Mon ciel,
 la victoire et le formulaire d’inscription en FR/EN/ES. Les formats mobile,
