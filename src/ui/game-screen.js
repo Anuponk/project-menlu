@@ -2966,13 +2966,28 @@ function showDailyResult({run=null,board=null,training=false,pending=false,offic
  if(!training&&(pending||['completed','abandoned'].includes(run?.status)))rememberDailyDone(run?.day||socialChallenge?.day);
  const modal=document.getElementById('dailyResultModal'),note=document.getElementById('dailyResultNote');
  const status=run?.status,score=run?.score??guestRun?.score??official;
+ const resultDay=guestRun?.day??run?.day??socialChallenge?.day??seasonalDay;
+ const presentation=dailyPresentation(resultDay,dailyLocale());
+ const adventGuest=discovery&&!!presentation.event&&(victory||guestPending||guestRun?.status==='completed');
+ modal.classList.toggle('is-advent-guest',adventGuest);
  document.getElementById('dailyResultTitle').textContent=t(discovery?'daily.discoveryVictory':training?'daily.trainingComplete':status==='abandoned'?'daily.abandoned':'daily.complete');
  document.getElementById('dailyResultTitle').title=status==='completed'?dailyPresentation(run?.day??socialChallenge?.day??seasonalDay,dailyLocale()).celebration:'';
  document.getElementById('dailyResultTime').textContent=status==='abandoned'?t('daily.unranked'):score!=null?formatDuration(score):'';
+ const adventDate=document.getElementById('dailyAdventDate'),timeLabel=document.getElementById('dailyAdventTimeLabel'),facebookHelp=document.getElementById('dailyFacebookHelp');
+ document.getElementById('dailyAdventBrand').hidden=!adventGuest;
+ adventDate.hidden=timeLabel.hidden=facebookHelp.hidden=!adventGuest;
+ note.hidden=adventGuest;
+ modal.querySelector('.daily-trophy').textContent=adventGuest?'✦':'🏆';
+ if(adventGuest){
+  document.querySelector('#dailyAdventBrand span').textContent=document.querySelector('.lumen-brand').textContent;
+  document.getElementById('dailyResultTitle').textContent=t('daily.adventVictory');
+  adventDate.textContent=presentation.title+' · '+dailyDate(resultDay);
+  timeLabel.textContent=t('daily.adventTime');facebookHelp.textContent=t('daily.adventFacebookHelp');
+ }
  const claimable=discovery&&(!!previewDay||guestRun?.status==='completed');
  note.textContent=discovery?t(claimable?'daily.discoverySave':guestPending?'daily.pendingNote':'daily.discoveryUnavailable'):training?t('daily.trainingNote'):pending?t('daily.pendingNote'):status==='completed'?t('daily.officialNote'):'';
  const signup=document.getElementById('dailyDiscoverySignup'),login=document.getElementById('dailyDiscoveryLogin');
- signup.hidden=login.hidden=!claimable;
+ signup.hidden=login.hidden=adventGuest||!claimable;
  const requestAccount=mode=>{
   try{
    if(previewDay||dailyGuest.requestClaim(guestRun.day)){
@@ -2990,14 +3005,18 @@ function showDailyResult({run=null,board=null,training=false,pending=false,offic
  if(board){showDailyBoardTab(board,'general',false);document.getElementById('dailyTabGeneral').onclick=()=>showDailyBoardTab(board,'general');document.getElementById('dailyTabFriends').onclick=()=>showDailyBoardTab(board,'friends')}
  const closes=Date.parse(board?.closes_at||socialChallenge?.closes_at||'');
  document.getElementById('dailyNext').textContent=Number.isFinite(closes)?t('daily.nextChallenge',{duration:dailyDuration(closes-Date.now())}):'';
+ if(adventGuest){
+  const next=addDays(resultDay,1),number=Math.round((Date.parse(next)-Date.parse(presentation.event.start))/864e5)+1;
+  document.getElementById('dailyNext').textContent=t(next<presentation.event.end?'daily.adventTomorrow':'daily.adventLast',{number});
+ }
  document.getElementById('dailyRetrySubmit').hidden=!(pending||guestPending);
  document.getElementById('dailyTrainAgain').hidden=discovery||pending||(!training&&!['completed','abandoned'].includes(status));
  document.getElementById('dailyTrainAgain').onclick=()=>handOffDaily(true);
  // #1013: the end of the Défi du jour leads to Mon ciel (the same daily for
  // everyone: no daily-specific share), never to a campaign grid.
  const continueButton=document.getElementById('dailyContinue');
- continueButton.textContent=t(claimable?'daily.discoveryLater':'daily.mySky');
- continueButton.onclick=()=>leaveDailyToSky();
+ continueButton.textContent=t(adventGuest?'daily.adventContinue':claimable?'daily.discoveryLater':'daily.mySky');
+ continueButton.onclick=adventGuest?()=>{if(!previewDay)window.open('https://lumen.nopuna.fr/','_blank','noopener,noreferrer')}:()=>leaveDailyToSky();
  document.getElementById('dailyRetrySubmit').onclick=()=>guestPending?retryGuestFinish(socialChallenge?.day,true):retryPendingDaily(true);
  const weekButton=document.getElementById('dailyWeekFromResult');weekButton.hidden=training||pending||!lumenUser;weekButton.onclick=()=>openDailyWeek(socialChallenge?.day||board?.day,'result');
  if(board)trackDaily('board_viewed',{daily_day:board.day||socialChallenge?.day||null,board_scope:'general',board_final:!!board.final});
@@ -7168,7 +7187,25 @@ document.addEventListener("click",handleLearningTap,true);
 // server snapshot before the board is created so campaign progression is never mutated.
 setupMobileAuth();setupTutorial();setupOutsideDefaults();setupQaMode();setupGameLocaleSetting();
 async function bootGame(){
- if(!(await bootstrapDailyChallenge()))await bootstrapSocialChallenge();restoreCanonicalCampaignAttempt();init();void refreshDailyEntry();void retryPendingDaily();refreshJourney();
+ const loadingDaily=!!document.documentElement.dataset.dailyBoot;
+ const intro=document.getElementById('dailyIntro');
+ if(loadingDaily){
+  document.getElementById('dailyIntroStatus').textContent=t('daily.load');intro.hidden=false;
+  document.getElementById('dailyLeave').onclick=()=>{stripDailyUrl();location.reload()};
+ }
+ try{
+  const daily=await bootstrapDailyChallenge();
+  if(loadingDaily&&!daily&&(previewDay||new URL(location.href).searchParams.has('daily')))throw Error();
+  if(!daily)await bootstrapSocialChallenge();restoreCanonicalCampaignAttempt();init();void refreshDailyEntry();void retryPendingDaily();refreshJourney();
+ }catch(error){
+  if(!loadingDaily)throw error;
+  document.getElementById('dailyIntroStatus').textContent=t('daily.errorUnavailable');intro.hidden=false;
+  return;
+ }
+ if(loadingDaily){
+  if(socialChallenge?.discovery)intro.hidden=true;
+  document.querySelector('.app').inert=false;delete document.documentElement.dataset.dailyBoot;
+ }
  if(previewDay){
   window.lumenStudioView=view=>{
    if(view==='sky'){leaveDailyToSky();return}

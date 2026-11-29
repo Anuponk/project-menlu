@@ -35,9 +35,14 @@ export async function verifyMini({send,evaluate},baseUrl){
  await evaluate(`${preview}.lumenStudioView('victory')`);
  await waitFor(`!${preview}.document.getElementById('dailyResultModal').hidden`);
  assert.equal(await evaluate(`${preview}.document.getElementById('dailyBoards').hidden`),true,'Demo does not show real ranks');
- assert.equal(await evaluate(`${preview}.document.getElementById('dailyDiscoverySignup').hidden`),false,'Demo conversion is visible');
+ assert.equal(await evaluate(`${preview}.document.getElementById('dailyDiscoverySignup').hidden`),true,'Advent victory does not impose registration');
+ assert.equal(await evaluate(`${preview}.document.getElementById('dailyContinue').textContent`),'Continuer à jouer sur LUMEN');
+ assert.equal(await evaluate(`${preview}.document.getElementById('dailyFacebookHelp').hidden`),false,'Facebook help is visible before clicking');
  await evaluate("document.getElementById('date').value='2026-12-25';document.getElementById('date').dispatchEvent(new Event('change'))");
  await waitFor(ready('2026-12-25'));
  assert.equal(await evaluate(`${preview}.document.body.dataset.seasonal`),'');
+ await evaluate(`${preview}.lumenStudioView('victory')`);
+ await waitFor(`!${preview}.document.getElementById('dailyResultModal').hidden`);
+ assert.equal(await evaluate(`${preview}.document.getElementById('dailyDiscoverySignup').hidden`),false,'Ordinary demo conversion remains visible');
  return {realDailyLinks:true,legacy:true,locales:3,dateStates:3,noSeparateGame:true,safeStudio:true};
 }
