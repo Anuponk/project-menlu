@@ -1874,6 +1874,8 @@ let uxLab,v2Arrived=false,v2Sky=null,v2Rankings=null;
 // saves are untouched. D6: the first V2 render of a page arrives in Mon ciel once the
 // entry context is resolved (no challenge, welcome, attempt or overlay pending).
 const v2Shell=createV2Shell({document,t,onRankings:()=>openV2Rankings(),
+ // #1101: the bell counts the active notifications (declared later in this module).
+ notificationCount:()=>{try{return ['ready','stale'].includes(socialNotifications.status())?socialNotifications.activeCount():null}catch{return null}},
  canRememberTab:()=>!socialChallenge&&!firstWelcome?.active});
 const v2Play=createV2Play({document,t});
 installV2Dismiss({document,active:()=>v2Shell.active()});
@@ -6432,6 +6434,23 @@ const skyNavigation=createSkyNavigation({onRanking:options=>groupRanking?.open(o
 // #1081 PR 2: the V2 Mon ciel overview (same model, progress and access decisions as V1).
 function ensureV2Sky(){
  if(v2Sky)return v2Sky;
+ // #1101: personal quest places, one bounded read per constellation (5 min cache, never
+ // per row); missing server function or offline = empty places, nothing invented.
+ const placesCache=new Map();let placesUnavailable=false;
+ const questPlaces=constellationId=>{
+  const owner=lumenUser?.id,client=lumenSupabase;
+  if(!owner||!client||placesUnavailable||qaActive||navigator.onLine===false||!constellationId)return null;
+  const key=owner+':'+constellationId,hit=placesCache.get(key);
+  if(hit&&(hit.pending||Date.now()-hit.at<300000))return hit.places;
+  const entry={at:Date.now(),pending:true,places:hit?.places??null};placesCache.set(key,entry);
+  Promise.resolve(client.rpc('lumen_my_quest_places',{p_constellation:constellationId})).then(({data,error}={})=>{
+   entry.pending=false;
+   if(error){if(error.code==='PGRST202'||error.code==='42883')placesUnavailable=true;return}
+   if(lumenUser?.id!==owner||!data||typeof data!=='object'||Array.isArray(data))return;
+   entry.places=data;if(v2Sky?.detail()===constellationId)v2Sky.render();
+  }).catch(()=>{entry.pending=false});
+  return entry.places;
+ };
  const v2SkyModel=()=>mapCatalogueOverride||contentMapModel(adventureAccessEntitlements(),{progress:lumenProgress,attempt:attemptEngine.snapshot(),entitlementsState:adventureEntitlementsState()});
  v2Sky=createV2Sky({document,t,getModel:v2SkyModel,getProgress:()=>lumenProgress,
  getSelectedPackId:()=>skySelection(v2SkyModel(),{},currentQuestPosition()).adventure?.id??null,
@@ -6451,6 +6470,7 @@ function ensureV2Sky(){
   const best=officialRecordTime(questPerformanceRecord(quest,lumenProgress),quest.gridRevision??0);
   return {state:solved?'solved':access.status==='ready'||access.status==='auth-required'?'ready':'locked',
    lockReason:solved?'':canonicalQuestLockReason(quest,access),time:solved&&Number.isFinite(best)?formatDuration(best):null}},
+ questRank:quest=>{const place=questPlaces(quest.constellationId)?.[quest.id];return Number.isInteger(place)?place:null},
  onQuest:quest=>document.querySelector('#puzzleGrid [data-quest-id="'+CSS.escape(quest.id)+'"]')?.click(),
  factButton:entry=>skyNavigation.createFactButton(entry)});
  return v2Sky;
@@ -7085,9 +7105,11 @@ setupFriends();
 let socialHub=null;
 const socialNotifications=createSocialNotifications({t,getOwner:()=>lumenUser?.id||null,
  fetchFriends:()=>friendsClient.list(),fetchInbox:()=>friendsClient.inbox(),fetchSent:()=>challengeClient.sent(),
- questLabel:row=>challengeQuestLabel(row),onChange:()=>socialHub?.refresh(),
+ questLabel:row=>challengeQuestLabel(row),onChange:()=>{socialHub?.refresh();if(v2Shell.active())v2Shell.render()},
+ // #1101: V2 only — consulted or swiped notifications leave the active list and the bell.
+ dismissible:()=>v2Shell.active(),
  open:event=>{if(event.target.type==='challenge')location.href=socialChallengeUrl(event.target.id);else if(event.target.type==='my-challenges')openMyChallenges(event.target.id,{duel:true});else document.getElementById("openFriends")?.click()}});
-socialHub=setupSocialHub({t,isSignedIn:()=>!!lumenUser,onSignIn:()=>openEmailAccountOffer("signup"),notifications:socialNotifications,onOpen:()=>{void refreshFriendsBadge();void loadMyChallenges();void circles?.refreshBadge()}});
+socialHub=setupSocialHub({t,isSignedIn:()=>!!lumenUser,menuTitleKey:()=>v2Shell.active()?'v2.navSocial':'social.title',onSignIn:()=>openEmailAccountOffer("signup"),notifications:socialNotifications,onOpen:()=>{void refreshFriendsBadge();void loadMyChallenges();void circles?.refreshBadge()}});
 document.getElementById("openFriends")?.addEventListener("click",()=>socialNotifications.markKindSeen("friend-accepted"));
 // #929 (EPIC #928 V1): private circles behind « Mes cercles ». The server owns
 // every rule; a ?circle= link stays in the URL until it is used or declined.

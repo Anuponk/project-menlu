@@ -19,7 +19,7 @@ export function socialBadgeText(total){
  return n?n>99?'99+':String(n):'';
 }
 
-export function setupSocialHub({doc=document,t=key=>key,isSignedIn=()=>false,extraCount=()=>0,onOpen=()=>{},onSignIn=null,notifications=null}={}){
+export function setupSocialHub({doc=document,t=key=>key,isSignedIn=()=>false,extraCount=()=>0,onOpen=()=>{},onSignIn=null,notifications=null,menuTitleKey=()=>'social.title'}={}){
  const $=id=>doc.getElementById(id);
  const trigger=$('openSocial'),hub=$('socialHub');
  if(!trigger||!hub)return null;
@@ -75,7 +75,7 @@ export function setupSocialHub({doc=document,t=key=>key,isSignedIn=()=>false,ext
    if(notifications&&isSignedIn()){notifications.markAllSeen();void notifications.refresh({force:true}).then(()=>{if(!views.notifications.hidden)renderNotifications()})}
   }
   const back=$('socialHubBack');if(back)back.hidden=name==='menu';
-  const title=$('socialHubTitle');if(title)title.textContent=t(name==='rankings'?'social.rankings':name==='notifications'?'social.notifications':'social.title');
+  const title=$('socialHubTitle');if(title)title.textContent=t(name==='rankings'?'social.rankings':name==='notifications'?'social.notifications':menuTitleKey());
   const first=(views[name]||menu)?.querySelector('button:not([hidden])');
   first?.focus({preventScroll:true});
  }

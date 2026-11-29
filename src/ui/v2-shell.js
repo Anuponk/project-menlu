@@ -58,6 +58,17 @@ const BLOCKING = [
   'skyTour',
 ];
 
+// #1101 · E27 Social and E35 Mon espace: V2 section headings over the existing entries.
+// Entries keep their ids, handlers and V1 order; V2 only regroups them (CSS order).
+const GROUPS = [
+  ['socialHubMenu', 'friends', 'v2.groupFriends'],
+  ['socialHubMenu', 'duels', 'v2.groupDuels'],
+  ['socialHubMenu', 'activity', 'v2.groupActivity'],
+  ['mySpaceList', 'account', 'v2.groupAccount'],
+  ['mySpaceList', 'services', 'v2.groupServices'],
+  ['mySpaceList', 'share', 'v2.groupShare'],
+];
+
 export const isV2Visible = (el) =>
   !!el && !el.hidden && (el.id !== 'successOverlay' || el.classList.contains('show'));
 
@@ -66,6 +77,8 @@ export function createV2Shell({
   t = (key) => key,
   onRankings = null,
   canRememberTab = () => true,
+  // #1101: active (not consulted, not set aside) notifications; null falls back to the V1 badge.
+  notificationCount = () => null,
 } = {}) {
   const $ = (id) => doc.getElementById(id);
   const root = doc.documentElement;
@@ -124,7 +137,8 @@ export function createV2Shell({
     const before = snapshot();
     go[tab]();
     const after = snapshot();
-    if (!historyScope || !before.navVisible || !canRememberTab() || before.tab === after.tab) return;
+    if (!historyScope || !before.navVisible || !canRememberTab() || before.tab === after.tab)
+      return;
     const state = history.state || {};
     const current = state.lumenV2Navigation;
     const entry = (tab) => ({ ...state, lumenV2Navigation: { scope: historyScope, tab } });
@@ -185,6 +199,17 @@ export function createV2Shell({
       click('soundToggle');
       syncSound();
     });
+    for (const [host, key, label] of GROUPS) {
+      const list =
+        host === 'mySpaceList' ? doc.querySelector('#mobileAuthPopover .my-space-list') : $(host);
+      if (!list) continue;
+      const heading = doc.createElement('h3');
+      heading.className = 'v2-only v2-group';
+      heading.dataset.v2Group = key;
+      heading.dataset.gameText = label;
+      heading.textContent = t(label);
+      list.append(heading);
+    }
     const account = $('mobileAccount');
     if (account?.parentElement) account.parentElement.insertBefore(bell, account);
     else doc.body.append(bell);
@@ -221,10 +246,9 @@ export function createV2Shell({
           !(id === 'questStart' && ['mapModal', 'socialHub', 'groupRankingModal'].some(visible)),
       ),
       dailyChip: chip ? { hidden: chip.hidden, state: chip.dataset.state } : null,
-      socialCount: Number.parseInt(
-        $('socialBadge')?.hidden ? '0' : $('socialBadge')?.textContent,
-        10,
-      ),
+      socialCount:
+        notificationCount() ??
+        Number.parseInt($('socialBadge')?.hidden ? '0' : $('socialBadge')?.textContent, 10),
     });
   }
 
@@ -245,6 +269,8 @@ export function createV2Shell({
     syncSound();
     bell.hidden = !state.bellVisible;
     bell.querySelector('.v2-bell-count').textContent = state.bellText;
+    // #1101: gold only while something is active; neutral otherwise.
+    bell.classList.toggle('is-active', state.bellCount > 0);
     bell.setAttribute(
       'aria-label',
       state.bellCount ? t('v2.bellWithCount', { count: state.bellCount }) : t('v2.bell'),

@@ -22,7 +22,14 @@ arrows. The general board opens with the podium and its first bounded page in
 one read. A separate position is fetched only for a participating player outside
 the first page if more rows exist. Défi opens the production daily board. « Mes amis » calls
 `lumen_group_ranking_friends(p_id)` (caller + accepted friends, same totals and
-ties as #974, bounded to 50 rows) and renders it whole in `group-ranking.js`. The V2 game screen (`ui/v2-play.js`,
+ties as #974, bounded to 50 rows) and renders it whole in `group-ranking.js`. The V2 constellation
+detail (#1101) numbers rows 1–10, shows the local official record of the current grid
+revision and the caller's place from `lumen_my_quest_places(p_constellation)` (one
+bounded read per constellation, 5 min cache, never per row); « À compléter » is not
+offered there. V2 notifications (`social-notifications.js`, `dismissible`) leave the
+active list when opened or swiped, without acting on their object; the bell counts
+the active ones and turns neutral at zero. Social and Mon espace get V2 section
+headings over the unchanged V1 entries. The V2 game screen (`ui/v2-play.js`,
 #1081 PR 3) adds a quest line constellation / quest · Pause, labels the
 official clock and Guardians, adds « Règles » beside Contrôle guidé and moves the
 mastery line under the commands; every control clicks its V1 counterpart. On V2
