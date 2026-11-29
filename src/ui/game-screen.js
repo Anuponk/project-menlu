@@ -6528,7 +6528,9 @@ function ensureV2Sky(){
    lockReason:solved?'':canonicalQuestLockReason(quest,access),time:solved&&Number.isFinite(best)?formatDuration(best):null}},
  questRank:quest=>{const place=questPlaces(quest.constellationId)?.[quest.id];return Number.isInteger(place)?place:null},
  onQuest:quest=>document.querySelector('#puzzleGrid [data-quest-id="'+CSS.escape(quest.id)+'"]')?.click(),
- factButton:entry=>skyNavigation.createFactButton(entry)});
+ factButton:entry=>skyNavigation.createFactButton(entry),
+ // « Badges ⓘ » opens the existing rules panel; closing it returns focus to that button.
+ onBadgeRules:origin=>openBadgeRules(origin)});
  return v2Sky;
 }
 const SKY_TOUR_STEPS=[
@@ -6967,7 +6969,7 @@ function openJourneyMap(focusSky=false,{detail=false,advanceOnClose=false,learni
  if(!learningTour)void refreshPlayReviewMap();
 }
 
-const performanceLegend=document.getElementById("performanceLegend"),badgeRulesModal=document.getElementById("badgeRulesModal"),closeBadgeRules=document.getElementById("closeBadgeRules");function openBadgeRules(){if(badgeRulesModal){badgeRulesModal.hidden=false;closeBadgeRules&&closeBadgeRules.focus()}}function hideBadgeRules(){if(badgeRulesModal){badgeRulesModal.hidden=true;performanceLegend&&performanceLegend.focus()}}if(performanceLegend){performanceLegend.onclick=openBadgeRules;performanceLegend.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openBadgeRules()}}}if(closeBadgeRules)closeBadgeRules.onclick=hideBadgeRules;if(badgeRulesModal)badgeRulesModal.onclick=e=>{if(e.target===badgeRulesModal)hideBadgeRules()};document.addEventListener("keydown",e=>{if(e.key==="Escape"&&badgeRulesModal&&!badgeRulesModal.hidden)hideBadgeRules()});
+const performanceLegend=document.getElementById("performanceLegend"),badgeRulesModal=document.getElementById("badgeRulesModal"),closeBadgeRules=document.getElementById("closeBadgeRules");let badgeRulesReturn=null;function openBadgeRules(origin){if(badgeRulesModal){badgeRulesReturn=origin instanceof Element?origin:null;badgeRulesModal.hidden=false;closeBadgeRules&&closeBadgeRules.focus()}}function hideBadgeRules(){if(badgeRulesModal){badgeRulesModal.hidden=true;const back=badgeRulesReturn?.isConnected?badgeRulesReturn:performanceLegend;badgeRulesReturn=null;back&&back.focus({preventScroll:true})}}if(performanceLegend){performanceLegend.onclick=openBadgeRules;performanceLegend.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openBadgeRules()}}}if(closeBadgeRules)closeBadgeRules.onclick=hideBadgeRules;if(badgeRulesModal)badgeRulesModal.onclick=e=>{if(e.target===badgeRulesModal)hideBadgeRules()};document.addEventListener("keydown",e=>{if(e.key==="Escape"&&badgeRulesModal&&!badgeRulesModal.hidden)hideBadgeRules()});
 function bindOutsideDefault(id,action){
  const o=document.getElementById(id);if(!o)return;
  o.addEventListener("click",e=>{if(e.target!==o)return;e.preventDefault();action()});

@@ -1,4 +1,9 @@
 export default Object.freeze({
+  'v2.detailQuestsTitle': "Quêtes",
+  'v2.badgeRulesOpen': "Badges : comment les gagner",
+  'v2.badgeCounts': "Badges obtenus : Rapidité {speed}, Autonomie {autonomy}, Sans erreur {noError}, Maîtrise {mastery}",
+  'v2.filterMissingLabel': "Afficher seulement les quêtes à compléter",
+  'v2.filterAllDone': "Toutes les quêtes sont terminées.",
   'v2.playQuestOf': "Quête {position}/{total}",
   'v2.playSpeedLeft': "Rapidité · {seconds} s restantes",
   'v2.playMenu': "Plus d’actions de partie",

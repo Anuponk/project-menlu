@@ -37,7 +37,10 @@ Jouer V2 (option B): `ui/v2-play-home.js` is the Jouer tab when no game is in
 progress (`v2GameInProgress()` in `game-screen.js`: a running/paused attempt or a
 Défi/duel reopens its board directly). It shows « Défi du jour » (hand-off to the
 existing intro/result, the existing weekly screen) then « Continuer la quête »,
-without any request. `ui/v2-play.js` now moves the V1 clock (with its speed
+without any request. The V2 constellation detail (`ui/v2-sky.js`, #1101 §6) leads with
+the enlarged drawing, one pair of arrows (`neighbourConstellation`, crossing into the
+neighbouring accessible adventure), « Badges ⓘ » (existing `#badgeRulesModal`) and the
+« À compléter » filter. `ui/v2-play.js` now moves the V1 clock (with its speed
 countdown), guardian counter, Contrôle guidé and feedback line, by id, into the V2
 head, bar, ⋯ menu and a fixed zone under the commands (hint, mastery line, `#msg`),
 and puts them back for V1; the board component is untouched. On V2

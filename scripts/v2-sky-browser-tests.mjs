@@ -339,14 +339,14 @@ try {
     `(()=>{const c=document.getElementById('speedCountdown');
     const q=document.querySelector('.v2-play-quest'),d=document.querySelector('.v2-play-difficulty');
     const before=document.getElementById('board').getBoundingClientRect().top;
-    c.hidden=false;c.dataset.remaining='5';
+    const force=()=>{if(c.hidden||c.dataset.remaining!=='5'){c.hidden=false;c.dataset.remaining='5'}};force();const keep=new MutationObserver(force);keep.observe(c,{attributes:true});
     return new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
       const out={wraps:getComputedStyle(q).whiteSpace!=='nowrap'&&q.scrollWidth<=q.clientWidth+1,
         title:q.textContent.includes(' · ')&&q.textContent.includes('/')&&!q.textContent.includes('('),size:/×/.test(d.textContent),
         band:document.querySelector('.v2-play-speed').classList.contains('is-visible'),
         still:document.getElementById('board').getBoundingClientRect().top===before,
         inClock:!!c.closest('.v2-play-clock'),scroll:document.documentElement.scrollHeight<=innerHeight+1};
-      c.hidden=true;done(out)})))})()`,
+      keep.disconnect();c.hidden=true;done(out)})))})()`,
     true,
   );
   assert.deepEqual(
@@ -437,10 +437,16 @@ try {
     assert.equal(s.mode, 'detail', 'a card opens the V2 constellation detail');
     assert.equal(s.sky && !s.detail && !s.v1, true, 'the V1 detail stays hidden behind the V2 one');
     assert(s.rows >= 1 && s.rows <= 10, 'one row per quest: ' + s.rows);
+    // #1101 §6: no scrolling from 390 px wide; on 360 × 640 the list may scroll rather
+    // than shrinking the drawing or the touch targets.
+    if (width >= 390)
+      assert.equal(s.fits, true, 'the detail fits ' + width + 'x' + height + ' without scrolling');
     assert.equal(
-      s.fits,
+      await evaluate(
+        `[...document.querySelectorAll('#v2Sky .v2-quest-row')].every(r=>r.getBoundingClientRect().height>=38)&&document.querySelector('#v2Sky .v2-detail-figure').getBoundingClientRect().height>=80`,
+      ),
       true,
-      'D30: the detail fits ' + width + 'x' + height + ' without scrolling',
+      'rows keep their touch height and the drawing its size',
     );
     // D9: a locked row reveals its prerequisite.
     const reason =
@@ -448,10 +454,10 @@ try {
       const again=document.querySelector('#v2Sky .v2-quest-row[data-state="locked"]');const r=document.getElementById(again.getAttribute('aria-controls'));return r&&!r.hidden&&r.textContent.trim().length>0})()`);
     assert.notEqual(reason, false, 'a locked quest explains its prerequisite');
     // #1101: rows are numbered 1–10 within the constellation, without prefix; every quest
-    // is listed (no « À compléter » on this screen) and the fact sheet keeps its full name.
+    // is listed by default (« À compléter » offered, inactive) and the fact sheet keeps its name.
     const rows = await evaluate(
       `JSON.stringify({numbers:[...document.querySelectorAll('#v2Sky .v2-quest-number')].map(e=>e.textContent),
-        filter:!!document.querySelector('#v2Sky .v2-detail-filter'),fact:document.querySelector('#v2Sky .v2-detail-fact')?.textContent.trim()??null,
+        filter:document.querySelector('#v2Sky .v2-detail-filter')?.getAttribute('aria-pressed')??null,fact:document.querySelector('#v2Sky .v2-detail-fact')?.textContent.trim()??null,
         ranks:[...document.querySelectorAll('#v2Sky .v2-quest-rank')].map(e=>e.textContent)})`,
     ).then(JSON.parse);
     assert.deepEqual(
@@ -459,7 +465,7 @@ try {
       rows.numbers.map((_, i) => String(i + 1)),
       'quests numbered from 1 without prefix',
     );
-    assert.equal(rows.filter, false, '« À compléter » is not offered on the V2 detail');
+    assert.equal(rows.filter, 'false', '« À compléter » is offered and inactive by default');
     assert.equal(rows.numbers.length, s.rows, 'every quest is listed');
     if (rows.fact !== null) assert.match(rows.fact, /Fiche astronomique$/);
     assert(
@@ -612,8 +618,7 @@ try {
       el.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,clientX:${x1},clientY:y+5,pointerId:7}))})()`);
   await evaluate(`document.querySelector('#v2Sky .v2-card[aria-disabled="false"]').click()`);
   await sleep(150);
-  const page = () =>
-    evaluate(`document.querySelector('#v2Sky .v2-detail-bottom .v2-sky-page')?.textContent`);
+  const page = () => evaluate(`document.querySelector('#v2Sky .v2-detail-page')?.textContent`);
   const before = await page();
   await swipe(320, 80);
   await sleep(150);
@@ -632,6 +637,98 @@ try {
   }
   assert.equal(shop, true, 'swiping across adventures reaches the locked one and its shop');
   results.push({ swipe: true });
+  // #1101 §6: constellation detail — the drawing first, ten rows without scrolling at
+  // 390 × 804, gold only when mastered, « À compléter », « Badges ⓘ », swipes never open a quest.
+  {
+    await open({ width: 390, height: 804, variant: 'mixed' });
+    await evaluate(`document.querySelector('#v2Sky .v2-card[aria-disabled="false"]').click()`);
+    await sleep(200);
+    const detail = () =>
+      evaluate(`JSON.stringify((()=>{const s=document.getElementById('v2Sky'),h=s.querySelector('.v2-detail-hero');
+        return {state:h.dataset.state,gold:getComputedStyle(h).borderTopColor==='rgb(217, 168, 80)',page:s.querySelector('.v2-detail-page').textContent,
+          rows:s.querySelectorAll('.v2-quest-row').length,numbers:[...s.querySelectorAll('.v2-quest-number')].map(e=>e.textContent),
+          title:s.querySelector('.v2-detail-list-title').textContent,empty:s.querySelector('.v2-quest-empty')?.textContent??null,
+          pressed:s.querySelector('.v2-detail-filter').getAttribute('aria-pressed'),scroll:s.scrollHeight>s.clientHeight+1,
+          times:[...s.querySelectorAll('.v2-quest-time')].map(e=>e.textContent),
+          adventureArrows:s.querySelectorAll('[data-v2-adventure-step],.v2-detail-bottom').length,
+          figure:Math.round(s.querySelector('.v2-detail-figure').getBoundingClientRect().height)}})())`).then(
+        JSON.parse,
+      );
+    let d = await detail();
+    assert.deepEqual(
+      [d.state, d.gold, d.rows, d.scroll, d.adventureArrows, d.pressed, d.title],
+      ['mastered', true, 10, false, 0, 'false', 'Quêtes'],
+      'mastered constellation, ten rows, no scrolling at 390 × 804, a single navigation',
+    );
+    assert(d.figure >= 80, 'the drawing comes first');
+    assert(
+      d.times.every((time) => /^(\d+:\d\d|—)$/.test(time)),
+      'best times in m:ss or —',
+    );
+    // The filter keeps the original numbers; nothing left shows the message and stays switchable.
+    await evaluate(`document.querySelector('#v2Sky .v2-detail-filter').click()`);
+    d = await detail();
+    assert.deepEqual(
+      [d.title, d.rows, d.empty, d.pressed],
+      ['À compléter', 0, 'Toutes les quêtes sont terminées.', 'true'],
+    );
+    assert.equal(
+      await evaluate(`document.activeElement.classList.contains('v2-detail-filter')`),
+      true,
+    );
+    await evaluate(`document.querySelector('#v2Sky [data-v2-constellation-step="1"]').click()`);
+    d = await detail();
+    assert.deepEqual(
+      [d.state, d.gold, d.title],
+      ['complete', false, 'À compléter'],
+      'complete is not gold; the filter follows the arrows',
+    );
+    assert(d.rows > 0 && d.numbers.every((n) => Number(n) >= 1 && Number(n) <= 10));
+    await evaluate(`document.querySelector('#v2Sky .v2-detail-filter').click()`);
+    // « Badges ⓘ » opens the existing rules panel; Escape closes it and returns focus.
+    await evaluate(`document.querySelector('#v2Sky .v2-detail-badges').click()`);
+    assert.equal(await evaluate(`!document.getElementById('badgeRulesModal').hidden`), true);
+    await evaluate(
+      `document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))`,
+    );
+    assert.deepEqual(
+      await evaluate(
+        `({open:!document.getElementById('badgeRulesModal').hidden,focus:document.activeElement.classList.contains('v2-detail-badges'),page:document.querySelector('#v2Sky .v2-detail-page').textContent})`,
+      ),
+      { open: false, focus: true, page: d.page },
+      'the panel closes back on « Badges ⓘ », same constellation',
+    );
+    // A swipe that ends on a quest row changes constellation and never opens the quest.
+    const row = await evaluate(
+      `JSON.stringify(document.querySelector('#v2Sky .v2-quest-row').getBoundingClientRect())`,
+    ).then(JSON.parse);
+    await evaluate(`(()=>{const r=document.querySelector('#v2Sky .v2-quest-row');const y=${row.y + row.height / 2};
+      r.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,clientX:320,clientY:y,pointerId:9}));
+      r.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,clientX:80,clientY:y+4,pointerId:9}));
+      r.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:80,clientY:y+4}))})()`);
+    await sleep(200);
+    assert.deepEqual(
+      await evaluate(
+        `({map:!document.getElementById('mapModal').hidden,mode:document.getElementById('v2Sky').dataset.mode,page:document.querySelector('#v2Sky .v2-detail-page').textContent})`,
+      ),
+      { map: true, mode: 'detail', page: '3 / 10' },
+    );
+    // At the end of the adventure, the next (locked) adventure opens its offer; the page stays.
+    let notice = false;
+    for (let i = 0; i < 10 && !notice; i++) {
+      await evaluate(
+        `document.querySelector('#v2Sky [data-v2-constellation-step="1"]:not(:disabled)')?.click()`,
+      );
+      await sleep(120);
+      notice = await evaluate(`!document.getElementById('adventureNotice').hidden`);
+    }
+    assert.equal(notice, true, 'a locked neighbouring adventure opens its offer');
+    assert.equal(
+      await evaluate(`document.querySelector('#v2Sky .v2-detail-page').textContent`),
+      '10 / 10',
+    );
+    results.push({ constellationDetail: true });
+  }
   // The overview has no challenge or resume row in either daily state.
   for (const daily of ['open', 'done']) {
     await open({ width: 360, height: 640, daily });

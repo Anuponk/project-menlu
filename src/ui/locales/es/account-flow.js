@@ -1,5 +1,10 @@
 // #945 Español · cuenta, contraseña, sincronización y compras.
 export default Object.freeze({
+  'v2.detailQuestsTitle': "Misiones",
+  'v2.badgeRulesOpen': "Insignias: cómo conseguirlas",
+  'v2.badgeCounts': "Insignias obtenidas: Rapidez {speed}, Autonomía {autonomy}, Sin errores {noError}, Maestría {mastery}",
+  'v2.filterMissingLabel': "Mostrar solo las misiones por completar",
+  'v2.filterAllDone': "Todas las misiones están terminadas.",
   'v2.playQuestOf': "Misión {position}/{total}",
   'v2.playSpeedLeft': "Rapidez · quedan {seconds} s",
   'v2.playMenu': "Más acciones de partida",
