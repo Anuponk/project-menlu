@@ -1,3 +1,4 @@
+import {createAdventurePosition} from './adventure-position.js';
 import {createDailyPushClient,setupDailyPushSettings} from './daily-push.js';
 import {setupAppUpdates} from './app-updates.js';
 import {createShareDialog,discoveryUrl,adventureShareMilestone,tryNativeShare,tryCopyShare} from './lumen-share.js';
@@ -1869,6 +1870,11 @@ function renderAuthUserCopy(node=document.getElementById('authUser')){
  if(node)node.textContent=lumenUser?(lumenNickname||(cloudProfileReady&&!cloudProfileDirty&&!cloudProfileFailure&&!canonicalOutboxNotice?t('sync.synced'):t('sync.pending'))):t('account.localProgress');
 }
 let uxLab,v2Arrived=false,v2Sky=null,v2Rankings=null;
+const v2AdventurePosition=createAdventurePosition({
+ rpc:(name,args)=>lumenSupabase.rpc(name,args),
+ owner:()=>qaActive?null:lumenUser?.id,
+ enabled:()=>v2Shell.active()
+});
 // #1081 PR 1: the V2 shell renders only under a fresh LUMEN Lab grant and an explicit
 // V2 choice. Applying or revoking it only toggles chrome; the board, the attempt and
 // saves are untouched. D6: the first V2 render of a page arrives in Mon ciel once the
@@ -2776,13 +2782,12 @@ function renderDailyChip(today,owner){
   refreshSeasonalSkin(today.day);
  }
  const chip=document.getElementById('dailyChip');if(!chip)return;
- const enabled=!!today?.enabled&&!socialChallenge;chip.hidden=!enabled;if(!enabled){v2Sky?.refreshDaily();return}
+ const enabled=!!today?.enabled&&!socialChallenge;chip.hidden=!enabled;if(!enabled)return
  const state=dailyChipState(today.day,owner),label=document.getElementById('dailyChipState');
  chip.dataset.state=state;
  if(label)label.textContent=state==='done'?'✓':'';
  const label2=t(state==='done'?'daily.chipDoneLabel':'daily.chipOpenLabel',{date:dailyDate(today.day)});chip.setAttribute('aria-label',label2);chip.title=label2;
  chip.onclick=()=>{trackDaily('chip_opened');handOffDaily()};
- v2Sky?.refreshDaily();
 }
 function refreshDailyDiscoveryIfVisible(){
  if(document.visibilityState==='visible'&&navigator.onLine!==false)void refreshDailyEntry();
@@ -2794,7 +2799,7 @@ async function refreshDailyEntry(){
  clearTimeout(dailyEntryTimer);dailyEntryTimer=null;
  const entry=document.getElementById('openDaily'),week=document.getElementById('openDailyWeek'),chip=document.getElementById('dailyChip');
  const request=++dailyEntryRequest,owner=lumenUser?.id;
- if(!entry||socialChallenge){if(chip)chip.hidden=true;v2Sky?.refreshDaily();dailyQuestToday=null;renderDailyQuestBanner();return}
+ if(!entry||socialChallenge){if(chip)chip.hidden=true;dailyQuestToday=null;renderDailyQuestBanner();return}
  const current=()=>request===dailyEntryRequest&&owner===lumenUser?.id&&!socialChallenge;
  entry.onclick=()=>handOffDaily();
  try{
@@ -4543,8 +4548,9 @@ function setupBetaFeedback(){
  myReports=createMyReports({document,storage:localStorage,t,
   rpc:(name,args)=>lumenSupabase?lumenSupabase.rpc(name,args):Promise.resolve({error:{offline:true}}),
   identity:()=>({userId:qaActive?null:lumenUser?.id||null,anonymousId:lumenAnonymousId,client:qaActive?null:lumenSupabase})});
- groupRanking=createGroupRanking({document,t,signedIn:()=>!!lumenUser&&!qaActive,nickname:()=>lumenNickname||'',locale:()=>localePreference?.locale??'fr',
+ groupRanking=createGroupRanking({document,t,onClose:()=>{if(v2Shell.active()){v2Sky?.render();v2Sky?.root.querySelector('.v2-sky-ranking')?.focus({preventScroll:true})}},signedIn:()=>!!lumenUser&&!qaActive,nickname:()=>lumenNickname||'',locale:()=>localePreference?.locale??'fr',
   rpc:(name,args)=>lumenSupabase?lumenSupabase.rpc(name,args):Promise.resolve({error:{offline:true}})});
+
  // #1030 lot 2: advanced statistics (Premium, or offered once the feature is met).
  premiumStats=createPremiumStats({document,t,owner:()=>lumenUser?.id,rpc:(name,args)=>lumenSupabase?lumenSupabase.rpc(name,args):Promise.resolve({error:new Error('cloud_unavailable')}),
   questById:id=>canonicalQuestById(id),questName:q=>q?t('premiumStats.questLabel',{number:q.ordinal}):'',difficultyLabel:label=>localizedDifficultyName(label),formatDuration,locale:()=>localePreference?.locale??'fr'});
@@ -6453,17 +6459,15 @@ function ensureV2Sky(){
  };
  const v2SkyModel=()=>mapCatalogueOverride||contentMapModel(adventureAccessEntitlements(),{progress:lumenProgress,attempt:attemptEngine.snapshot(),entitlementsState:adventureEntitlementsState()});
  v2Sky=createV2Sky({document,t,getModel:v2SkyModel,getProgress:()=>lumenProgress,
+ adventureRank:id=>v2AdventurePosition.load(id),
+ onRanking:(pack,origin)=>groupRanking?.open({adventureId:pack.id,adventureName:adventureDisplayName(pack,t),origin}),
  getSelectedPackId:()=>skySelection(v2SkyModel(),{},currentQuestPosition()).adventure?.id??null,
  questsOf:entry=>canonicalQuestList().filter(q=>q.constellationId===entry.id),
  packQuests:pack=>canonicalQuestList().filter(q=>q.packId===pack.id),
  unlocked:(entry,pack)=>!!pack.accessible&&canonicalQuestList().some(q=>q.constellationId===entry.id&&(mapQuestAccess(q).status==='ready'||questIsCompleted(lumenProgress,q.id))),
  displayName:entry=>skyNavigation.displayName(entry),
- resumeOrdinal:()=>(canonicalActiveQuest??canonicalQuestForLegacy(levelIndex))?.ordinal??null,
- dailyState:()=>{const chip=document.getElementById('dailyChip');if(!chip||socialChallenge)return null;return chip.hidden?'closed':chip.dataset.state==='done'?'done':'open'},
  onConstellation:entry=>skyNavigation.open({detail:true,constellationId:entry.id}),
  onLocked:(pack,origin)=>skyNavigation.showLocked(pack,origin,'v2_sky'),
- onResume:()=>document.getElementById('closeMap')?.click(),
- onDaily:()=>document.getElementById('openDaily')?.click(),
  // V2 detail (#1081): rows read the V1 access decision, lock reason and official record;
  // playing or reviewing a quest clicks the V1 card, so its holds and guards still apply.
  questInfo:quest=>{const access=mapQuestAccess(quest),solved=questIsCompleted(lumenProgress,quest.id);
