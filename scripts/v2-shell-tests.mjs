@@ -1,6 +1,20 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { shellState } from '../src/ui/v2-shell.js';
+import { shellState, isV2StableReveal } from '../src/ui/v2-shell.js';
+
+test('consultation and final results allow navigation; animations and pending rewards keep their guard', () => {
+  const host = (phase, review = false, sync = '') => ({
+    id: 'skyReveal',
+    hidden: false,
+    dataset: { victoryPhase: phase, sync },
+    classList: { contains: (key) => key === 'quest-review' && review },
+  });
+  assert.equal(isV2StableReveal(host(undefined, true)), true);
+  assert.equal(isV2StableReveal(host('combined')), true);
+  assert.equal(isV2StableReveal(host('celebration')), false);
+  assert.equal(isV2StableReveal(host('combined', false, 'pending')), false);
+  assert.equal(isV2StableReveal(null), false);
+});
 
 test('D44: on the board the bar and the bell stay, with Jouer as the current tab', () => {
   const state = shellState({});

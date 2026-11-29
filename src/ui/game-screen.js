@@ -49,7 +49,7 @@ import {CELEBRATION_CONFIG,createCelebration,rewardSlots,remarkableRewards,rankS
 import {streakVisual,lostStreak} from "../campaign/streak-visual.js";
 import {DAILY_LIGHT_STREAK_ENABLED} from "../campaign/feature-flags.js";
 import {createPublicV2Rollout,mountUxLab} from "./ux-lab.js";
-import {createV2Shell,isV2Visible} from "./v2-shell.js";
+import {createV2Shell,isV2Visible,isV2StableReveal} from "./v2-shell.js";
 import {learningStep, dragLearningStep, learningAllows, territoryNumbersVisible} from "../game/learning.js";
 import {createAnalytics,attemptAnalyticsProperties} from "../analytics/events.js";
 import {setupCredits} from "./credits.js";
@@ -1885,16 +1885,22 @@ const v2AdventurePosition=createAdventurePosition({
 const v2Shell=createV2Shell({document,t,onRankings:()=>openV2Rankings(),
  // Final V2 navigation opens the existing normal board directly.
  onTab:tab=>{
+  if(questReview){closeQuestReview();hideSuccess()}
+  else if(isV2StableReveal(document.getElementById('skyReveal'))){closeUnifiedSkyReveal();hideSuccess()}
+  document.getElementById('dailyResultModal').hidden=true;
   v2PlayHome?.show(false);
   if(tab!=='play')pauseGameClock();
   if(socialChallenge?.daily&&tab!=='rankings')suspendV2Daily();
  },
  getHeading:()=>{
+  if(isV2Visible(document.getElementById('skyReveal'))&&document.getElementById('skyReveal').classList.contains('quest-review')){
+   const back=document.getElementById('skyRevealSky');return {label:back.textContent,back:()=>back.click()};
+  }
   if(isV2Visible(document.getElementById('socialHub')))return {label:t('v2.navSocial')};
   if(!document.getElementById('mapModal').hidden)return v2Sky?.detail()
    ?{label:'‹ '+t('sky.title'),back:()=>document.querySelector('#v2Sky .v2-detail-back')?.click()}
    :{label:t('sky.title')};
-  if(socialChallenge?.daily)return {label:t('daily.title')};
+  if(socialChallenge?.daily)return {label:t(socialChallenge.training?'v2.compTraining':'daily.title')};
   const q=canonicalActiveQuest??canonicalQuestForLegacy(levelIndex);
   if(!q)return {label:t('v2.navPlay')};
   const view=readQuestView(q,lumenProgress,canonicalQuestList(),CONTENT_CONSTELLATIONS);

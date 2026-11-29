@@ -509,7 +509,7 @@ export function createV2Sky({
         el(
           'span',
           'v2-quest-status',
-          info.state === 'solved' ? (mastered ? '' : '✓') : info.state === 'ready' ? '▶ ' + t('v2.playQuest') : '🔒',
+          info.state === 'solved' ? '' : info.state === 'ready' ? '▶ ' + t('v2.playQuest') : '🔒',
         ),
       );
       if (info.state === 'solved') {

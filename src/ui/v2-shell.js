@@ -72,6 +72,12 @@ const GROUPS = [
 export const isV2Visible = (el) =>
   !!el && !el.hidden && (el.id !== 'successOverlay' || el.classList.contains('show'));
 
+// Consultation and acknowledged results share the animation host, but do not block tabs.
+export const isV2StableReveal = (el) =>
+  isV2Visible(el) &&
+  !el.dataset.sync &&
+  (el.classList.contains('quest-review') || el.dataset.victoryPhase === 'combined');
+
 export function createV2Shell({
   doc = document,
   t = (key) => key,
@@ -270,6 +276,7 @@ export function createV2Shell({
       blockingOverlay: BLOCKING.some(
         (id) =>
           visible(id) &&
+          !(id === 'skyReveal' && isV2StableReveal($(id))) &&
           !(
             id === 'questStart' &&
             ['mapModal', 'socialHub', 'groupRankingModal', 'v2PlayHome', 'v2Competition'].some(
@@ -350,7 +357,7 @@ export function createV2Shell({
         if (el && observer)
           observer.observe(el, {
             attributes: true,
-            attributeFilter: ['hidden', 'data-state', 'class'],
+            attributeFilter: ['hidden', 'data-state', 'class', 'data-victory-phase', 'data-sync'],
             childList: true,
             characterData: true,
             subtree: id === 'socialBadge',

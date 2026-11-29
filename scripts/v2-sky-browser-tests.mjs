@@ -615,6 +615,7 @@ try {
         JSON.parse,
       );
     assert.equal(await evaluate("v2Sky.querySelectorAll('.v2-quest-row.is-mastered').length"), 10);
+    assert.equal(await evaluate("[...v2Sky.querySelectorAll('.v2-quest-row[data-state=solved] .v2-quest-status')].every(e=>!e.textContent&&getComputedStyle(e).display==='none')"),true,'completed quest circles have no small check');
     let d = await detail();
     const timed = canonicalQuestList().find(
       (q) =>

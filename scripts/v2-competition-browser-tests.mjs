@@ -95,6 +95,14 @@ try {
   await click('#board .cell');
   await click('#attemptPause');
   const normal = await campaign();
+  const timing = await evaluate(
+    `(()=>{const count=document.getElementById('count'),time=document.getElementById('time'),a=count.getBoundingClientRect(),b=time.getBoundingClientRect();return {line:Math.abs(a.top-b.top)<3,size:getComputedStyle(count).fontSize===getComputedStyle(time).fontSize,label:getComputedStyle(document.querySelector('.v2-play-clock-label')).display,scroll:document.documentElement.scrollHeight>innerHeight+1}})()`,
+  );
+  assert.deepEqual(
+    timing,
+    { line: true, size: true, label: 'none', scroll: false },
+    'Gardiens and time share one line and size',
+  );
   await tab();
   await settled();
   assert.equal(await evaluate("document.querySelectorAll('[data-competition-tab]').length"), 0);
@@ -173,7 +181,7 @@ try {
   await click('#attemptMask');
   await click('#board .cell');
   assert.match(
-    await evaluate("document.querySelector('.v2-play-clock-label').textContent"),
+    await evaluate("document.getElementById('v2HeaderContext').textContent"),
     /non classé/,
   );
   await capture('05-training-390');
@@ -188,7 +196,20 @@ try {
   await click('.v2-competition-pick');
   await click('[data-competition-quest]');
   await waitFor("!!document.querySelector('#skyReveal .ranking .v2-competition-board')");
+  assert.equal(
+    await evaluate("document.getElementById('v2Nav').hidden"),
+    false,
+    'quest consultation keeps the four tabs',
+  );
   await capture('07-quest-390');
+  await evaluate("document.getElementById('skyRevealRetry').scrollIntoView({block:'end'})");
+  assert.equal(
+    await evaluate(
+      "document.getElementById('skyRevealRetry').getBoundingClientRect().bottom<=document.getElementById('v2Nav').getBoundingClientRect().top",
+    ),
+    true,
+    'review actions remain above the tabs',
+  );
   await click('#skyRevealSky');
   assert.equal(
     await evaluate("!!document.querySelector('#v2Competition [data-competition-quest]')"),
@@ -196,6 +217,39 @@ try {
   );
   await click('#v2HeaderContext .v2-competition-back');
   assert.equal(await evaluate("!document.getElementById('mapModal').hidden"), true);
+
+  // Both review entry points share the same shell; every tab must dismiss the review.
+  for (const origin of ['sky', 'competition'])
+    for (const destination of ['play', 'sky', 'rankings', 'social']) {
+      await click('#v2Nav [data-v2-tab="sky"]');
+      if (origin === 'sky') {
+        if (await evaluate("document.getElementById('v2Sky').dataset.mode==='overview'"))
+          await click('#v2Sky .v2-card');
+        await click('#v2Sky .v2-quest-row[data-state="solved"]');
+      } else {
+        if (await evaluate("document.getElementById('v2Sky').dataset.mode==='detail'"))
+          await click('.v2-detail-back');
+        await click('.v2-sky-ranking');
+        await settled();
+        await click('.v2-competition-pick');
+        await click('[data-competition-quest]');
+      }
+      await waitFor("!document.getElementById('skyReveal').hidden");
+      assert.equal(
+        await evaluate(
+          `(()=>{const nav=document.getElementById('v2Nav');return !nav.hidden&&[...nav.querySelectorAll('button')].every(b=>{const r=b.getBoundingClientRect();return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest('button')===b})})()`,
+        ),
+        true,
+        origin + ' review tabs are clickable',
+      );
+      await click('#v2Nav [data-v2-tab="' + destination + '"]');
+      assert.equal(
+        await evaluate("document.getElementById('skyReveal').hidden"),
+        true,
+        origin + ' → ' + destination + ' leaves the review',
+      );
+      assert.equal(await campaign(), normal, 'review navigation preserves the paused campaign');
+    }
 
   // A fresh official attempt can be abandoned only after confirmation.
   await open();
