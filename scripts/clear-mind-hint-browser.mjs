@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {canonicalQuestList} from '../src/campaign/canonical-quests.js';
 import {bonusChallengeFor} from '../src/campaign/progression.js';
-import {navigateAndWait,acknowledgeLearningMilestones} from './cdp-client.mjs';
+import {navigateAndWait,acknowledgeLearningMilestones,playFromSky} from './cdp-client.mjs';
 import {currentCatalogueOrigin} from '../src/campaign/catalogue-origin.js';
 
 // #1052: during a Clear-mind challenge the hint button stays clickable and explains,
@@ -28,7 +28,7 @@ export async function verifyClearMindHint(browser,baseUrl){
    localStorage.setItem('lumenQaProgressV1',${JSON.stringify(JSON.stringify(progress))});localStorage.setItem('lumen.locale',${JSON.stringify(locale)});
    localStorage.removeItem('lumenActiveAttemptV1');localStorage.removeItem('lumenQaActiveAttemptV1');
    localStorage.setItem('lumenSound','off');localStorage.setItem('lumenSkyTourSeen','1');`});
-  await navigateAndWait(browser,'Page.navigate',{url:String(url)});
+  await navigateAndWait(browser,'Page.navigate',{url:String(url)});await playFromSky(browser.evaluate);
   await send('Page.removeScriptToEvaluateOnNewDocument',{identifier:fixture.identifier});
   await acknowledgeLearningMilestones(evaluate);
   const read=`(()=>{const hint=document.getElementById('hint'),r=hint.getBoundingClientRect(),b=document.getElementById('board').getBoundingClientRect();return {
@@ -50,7 +50,7 @@ export async function verifyClearMindHint(browser,baseUrl){
  }
  // A normal quest: the hint is given as usual (card shown).
  await evaluate(`(()=>{for(const k of Object.keys(localStorage))if(k.startsWith('lumen.locale'))localStorage.removeItem(k);for(const [k,v] of Object.entries(${savedLocale}))localStorage.setItem(k,v)})()`);
- await navigateAndWait(browser,'Page.navigate',{url:String(url)});
+ await navigateAndWait(browser,'Page.navigate',{url:String(url)});await playFromSky(browser.evaluate);
  await acknowledgeLearningMilestones(evaluate);
  await evaluate(`lumenDiagnostics.setupQuest(2)`);
  await acknowledgeLearningMilestones(evaluate);
