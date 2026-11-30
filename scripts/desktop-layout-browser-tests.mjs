@@ -12,7 +12,7 @@ assert.deepEqual(preludes.filter(p=>/min-width:(701|1100|1101)px/.test(p)),['(mi
 assert.deepEqual(preludes.filter(p=>/max-width:(700|900|1100)px/.test(p)&&!p.includes('orientation:landscape')),[],'Phone rules apply at every width');
 assert.match(css,/#749: computers and tablets use the phone layout in a centered column/);
 
-const {send,evaluate,errors}=await connectBrowser({legacyUx:true});
+const {send,evaluate,errors}=await connectBrowser();
 const base=new URL(process.env.LUMEN_TEST_URL||'http://127.0.0.1:8000/');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const until=async(expr,label)=>{let last;for(let i=0;i<150;i++){try{if(await evaluate(expr))return}catch(e){last=e}await sleep(100)}throw Error('Timed out: '+label+(last?' ('+last.message+')':''))};
@@ -33,9 +33,9 @@ try{
   await acknowledgeLearningMilestones(evaluate).catch(()=>{});
   await evaluate(`(()=>{for(const id of ['questGo','attemptMask'])if(!document.getElementById(id)?.hidden)document.getElementById(id)?.click();const t=document.getElementById('returnToast');if(t)t.hidden=true})()`);
   await sleep(500);
-  const m=await evaluate(`(()=>{const r=s=>document.querySelector(s)?.getBoundingClientRect(),app=r('.app'),board=r('#board'),actions=r('.actions'),journey=document.querySelector('.journey'),account=document.querySelector('.mobile-account');
+  const m=await evaluate(`(()=>{const r=s=>document.querySelector(s)?.getBoundingClientRect(),app=r('.app'),board=r('#board'),actions=r('.actions'),journey=[...document.querySelectorAll('#v2PlayHead,.journey')].find(e=>e.getClientRects().length),account=document.querySelector('.mobile-account');
    return {app:{left:app.left,right:innerWidth-app.right,width:app.width},board:{width:board.width,left:board.left,right:board.right},actionsBottom:actions.bottom,
-    journeyPosition:getComputedStyle(journey).position,journeyInside:r('.journey').left>=app.left-1&&r('.journey').right<=app.right+1,
+    journeyPosition:getComputedStyle(journey).position,journeyInside:journey.getBoundingClientRect().left>=app.left-1&&journey.getBoundingClientRect().right<=app.right+1,
     account:!!account&&getComputedStyle(account).display!=='none',overflowX:document.documentElement.scrollWidth>innerWidth,height:innerHeight}})()`);
   assert.equal(m.overflowX,false,'No horizontal overflow at '+width);
   assert.equal(m.account,true,'Phone header (account button) at '+width);

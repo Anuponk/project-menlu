@@ -2789,6 +2789,9 @@ html[data-ux="v2"] .quest-review .sky-reveal-actions{grid-template-columns:repea
 html[data-ux="v2"] .quest-review .sky-reveal-actions .sky-reveal-secondary{white-space:normal;overflow:visible;text-overflow:clip}
 
 html[data-ux="v2"] .quest-review #skyRevealCanvas{flex:0 0 auto}
+/* #1115: on short screens the reserved V2 bars leave less height; the drawing yields
+   first (never below 72 px) so the review card does not scroll. */
+@media (max-height:600px){html[data-ux="v2"] .quest-review #skyRevealCanvas{flex:0 1 auto;min-height:72px;overflow:hidden}}
 
 html[data-ux="v2"] .quest-review .ranking-personal.ranking-mine{border-color:#70e2f3;color:#e9fbff;background:#132a3b;box-shadow:0 0 9px #67d8ed33}
 
@@ -2805,6 +2808,22 @@ html[data-ux="v2"] .v2-top{position:fixed;top:0;inset-inline:0;z-index:1460;disp
 html[data-ux="v2"] .v2-top :is(#mobileAccount,.v2-bell){position:relative!important;inset:auto!important;flex:none;width:34px;height:34px;min-height:34px;padding:4px}
 html[data-ux="v2"] .game-core>.head{display:none!important}
 html[data-ux="v2"] .game-core{padding-top:54px}
+/* #1115: the QA banner already covers the fixed V2 header; in V2 it no longer takes
+   flow space too, so the board keeps the shipped size in QA mode. */
+html[data-ux="v2"] .qa-banner{position:fixed;inset-inline:0}
+/* #1115 · short landscape (#830) with the persistent V2 bars (D44): a compact header
+   (44 px) and bar (40 px), and the board sized for the height left between them. */
+@media (orientation:landscape) and (max-height:500px){
+ html[data-ux="v2"] body{--landscape-board:min(calc(100dvh - 16px - 88px - env(safe-area-inset-top) - env(safe-area-inset-bottom) - var(--challenge-banner-space,0px)),56vw)}
+ html[data-ux="v2"] .v2-top{min-height:40px;padding-block:2px}
+ /* Assistance sits in the left column here: no reserve under the board (fitGameBoard). */
+ html[data-ux="v2"] body .app{--assist-min-height:0px}
+ html[data-ux="v2"] body .game-core>#learningBoardWrap{align-self:start}
+ html[data-ux="v2"] .v2-nav button{min-height:34px;padding-block:1px;font-size:11px}
+ html[data-ux="v2"] .v2-nav .v2-nav-icon{font-size:14px}
+ html[data-ux="v2"] body .game-core{padding-top:46px}
+ html[data-ux="v2"][data-v2-nav="on"] body .game-core{padding-bottom:calc(42px + env(safe-area-inset-bottom))}
+}
 html[data-ux="v2"] #mapModal .map-head{display:none}
 html[data-ux="v2"] #v2Sky .v2-detail-top{display:none}
 html[data-ux="v2"] #mapModal{padding-top:58px}
@@ -2844,9 +2863,12 @@ html[data-ux="v2"] #dailyBanner{display:none}
 
 html[data-ux="v2"] .v2-competition:not([hidden]){padding-top:58px}
 
-/* Stable quest/results pages reserve both persistent V2 navigation areas. */
-html[data-ux="v2"][data-v2-nav="on"] #skyReveal{padding:58px 10px calc(60px + env(safe-area-inset-bottom));box-sizing:border-box}
-html[data-ux="v2"][data-v2-nav="on"] #skyReveal .sky-reveal-card{max-height:calc(100dvh - 130px - env(safe-area-inset-bottom));overflow-y:auto}
+/* Quest results and reviews reserve both persistent V2 navigation areas. The reserve
+   follows the screen, not its cloud state, so a pending victory keeps its layout when
+   confirmed and the bar appears (#1115). A celestial celebration (z-index 2100) covers
+   the bar and header (D44): no reserve, so it keeps its full height (#705). */
+html[data-ux="v2"] #skyReveal:not([data-celestial]):is(.quest-review,[data-victory-phase="combined"]){padding:58px 10px calc(60px + env(safe-area-inset-bottom));box-sizing:border-box}
+html[data-ux="v2"] #skyReveal:not([data-celestial]):is(.quest-review,[data-victory-phase="combined"]) .sky-reveal-card{max-height:calc(100dvh - 130px - env(safe-area-inset-bottom));overflow-y:auto}
 /* #1034: compact reminder invitation and blocked-notifications help. */
 .daily-push-offer:not([hidden]){display:grid;gap:8px;margin:10px 0;text-align:center}
 .daily-push-offer p{margin:0}

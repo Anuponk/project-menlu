@@ -5,7 +5,7 @@ import {canonicalQuestList} from '../src/campaign/canonical-quests.js';
 import {CONTENT_PACKS,CONTENT_CONSTELLATIONS} from '../src/campaign/content.js';
 import {CONSTELLATIONS_PER_PAGE} from '../src/ui/sky-navigation.js';
 import {connectBrowser,navigateAndWait,acknowledgeLearningMilestones} from './cdp-client.mjs';
-const {send,evaluate,errors}=await connectBrowser({legacyUx:true}),all=canonicalQuestList(),results=[];
+const {send,evaluate,errors}=await connectBrowser(),all=canonicalQuestList(),results=[];
 const url=new URL(process.env.LUMEN_TEST_URL||'http://127.0.0.1:8000/');url.searchParams.set('qa','new');
 async function until(expr){for(let i=0;i<160;i++){if(await evaluate(expr))return;await new Promise(r=>setTimeout(r,80))}throw Error('Timed out '+expr)}
 try{
