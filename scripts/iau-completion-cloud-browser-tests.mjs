@@ -7,7 +7,10 @@ const {send,evaluate,errors}=await connectBrowser(),all=canonicalQuestList(),q=a
 const done=all.slice(0,500),solved=Object.fromEntries(done.filter(q=>q.legacyIndex!==null).map(q=>[q.legacyIndex,1]));
 const profile={catalogueOrigin:3,solved,historyBackup:solved,badges:{},stars:{},performances:{},noHint:{},canonicalQuestState:Object.fromEntries(done.filter(q=>q.legacyIndex===null).map(q=>[q.id,{solved:true,stars:1,badges:{}}])),daily:{dates:{},rewards:{}},challenges:{},xp:1000,shards:3,walletRevision:1,skyScore:298,skyHistoryVersion:4,legacyAdventureAccess:['real-adventure-06']};
 const url=process.env.LUMEN_TEST_URL||'http://127.0.0.1:8000/';
-async function until(expression){for(let i=0;i<180;i++){if(await evaluate(expression,true))return;await new Promise(r=>setTimeout(r,100))}throw Error('Timed out '+expression)}
+// #1115: the first hydration of a signed-in account reloads the page once by design
+// (hydration_reload); in V2 it can land while waiting, so a replaced document is retried.
+const navigated=error=>/Inspected target navigated or closed|Execution context was destroyed|Cannot find context/.test(String(error?.message||error));
+async function until(expression){for(let i=0;i<180;i++){try{if(await evaluate(expression,true))return}catch(error){if(!navigated(error))throw error}await new Promise(r=>setTimeout(r,100))}throw Error('Timed out '+expression)}
 const pending=`(async()=>{const {createDurableCanonicalVictoryOutbox}=await import('/src/persistence/durable-canonical-outbox.js');return (await createDurableCanonicalVictoryOutbox(localStorage).pending('synthetic-frontier')).length})()`;
 try{
  await send('Page.enable');await send('Runtime.enable');await send('Network.enable');await send('Network.setBlockedURLs',{urls:['*supabase.co*']});
