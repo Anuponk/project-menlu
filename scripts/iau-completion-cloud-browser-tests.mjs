@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import {canonicalQuestList} from '../src/campaign/canonical-quests.js';
 import {authenticatedCampaignFixture} from './fixtures/authenticated-campaign-browser.mjs';
 import {connectBrowser,navigateAndWait,acknowledgeLearningMilestones} from './cdp-client.mjs';
-const {send,evaluate,errors}=await connectBrowser(),all=canonicalQuestList(),q=all[500];
+const {send,evaluate,errors}=await connectBrowser({legacyUx:true}),all=canonicalQuestList(),q=all[500];
 const done=all.slice(0,500),solved=Object.fromEntries(done.filter(q=>q.legacyIndex!==null).map(q=>[q.legacyIndex,1]));
 const profile={catalogueOrigin:3,solved,historyBackup:solved,badges:{},stars:{},performances:{},noHint:{},canonicalQuestState:Object.fromEntries(done.filter(q=>q.legacyIndex===null).map(q=>[q.id,{solved:true,stars:1,badges:{}}])),daily:{dates:{},rewards:{}},challenges:{},xp:1000,shards:3,walletRevision:1,skyScore:298,skyHistoryVersion:4,legacyAdventureAccess:['real-adventure-06']};
 const url=process.env.LUMEN_TEST_URL||'http://127.0.0.1:8000/';
