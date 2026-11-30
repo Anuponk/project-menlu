@@ -20,8 +20,9 @@ const board=(me)=>({day:DAY,final:false,closes_at:'2026-11-23T23:00:00Z',my_run:
  general:{participants:12,top:[{nickname:'Ana',score:95,rank:1,mine:false},{nickname:'Bo',score:95,rank:1,mine:false},{nickname:'Cy',score:120,rank:3,mine:false}],me:me?.status==='completed'?{rank:5,score:me.score}:null},
  friends:{participants:1,top:me?.status==='completed'?[{nickname:'Moi',score:me.score,rank:1,mine:true}]:[],me:me?.status==='completed'?{rank:1,score:me.score}:null}});
 
-function fixture({signedIn,enabled=true,done=false,preview=false,run=null,beginResume=false,finishFails=false,beginDay=DAY,locale='fr',handoff=false,seasonalDay=null,guestEligible=false,delayedToday=false,delayedGuestFinish=false,publicFlag=false}){
+function fixture({signedIn,enabled=true,done=false,preview=false,run=null,beginResume=false,finishFails=false,beginDay=DAY,locale='fr',handoff=false,seasonalDay=null,guestEligible=false,delayedToday=false,delayedGuestFinish=false,shipped=false}){
  return `
+  ${shipped?'window.lumenLegacyUxTestHarness=false;':''}
   if(location.pathname.startsWith('/d/')) {
     const DateBase=Date;
     window.Date=class extends DateBase{constructor(...args){super(...(args.length?args:['2026-12-01T12:00:00Z']))}};
@@ -54,7 +55,7 @@ function fixture({signedIn,enabled=true,done=false,preview=false,run=null,beginR
    rpc:async(name,args={})=>{
     window.__allRpc=(window.__allRpc||[]).concat(name);
     if(/^lumen_daily_/.test(name))window.__dailyCalls.push({name,args});
-    if(name==='lumen_ux_v2_public')return {data:${publicFlag}};
+    if(name==='lumen_ux_v2_public')return {data:false};
     if(name==='lumen_get_internal_capabilities')return {data:${preview}?['daily_preview']:[]};
     if(name==='lumen_daily_today'){if(${delayedToday})await (window.__dailyTodayGate??=new Promise(resolve=>window.__releaseDailyToday=resolve));return {data:${enabled}?{enabled:true,guest_eligible:${guestEligible},day:${JSON.stringify(DAY)},quest_id:${JSON.stringify(quest.id)},grid_revision:${quest.gridRevision},closes_at:closes,server_now:now(),...serverDay}:{enabled:false,day:${JSON.stringify(DAY)},server_now:DAY+'T12:00:00Z'}};}
     if(name==='lumen_daily_guest_begin')return {data:{day:args.p_day,status:'started',eventNumber:0}};
@@ -99,10 +100,13 @@ export async function verifyGuestAcquisition(cdp,url){
  await send('Network.enable');await send('Network.setBlockedURLs',{urls:['*supabase*']});
  const target=new URL(url);target.searchParams.set('dailyLink','1');
  const dated=new URL('/d/2026-12-01/?utm_campaign=avent_2026',url);
- await open(cdp,dated,{signedIn:false,seasonalDay:'2026-12-01',guestEligible:true,delayedToday:true,delayedGuestFinish:true,publicFlag:true});
+ await open(cdp,dated,{signedIn:false,seasonalDay:'2026-12-01',guestEligible:true,delayedToday:true,delayedGuestFinish:true,shipped:true});
  assert.deepEqual(await evaluate(`({path:location.pathname,daily:new URL(location).searchParams.get('dailyLink'),
   campaign:new URL(location).searchParams.get('utm_campaign')})`),{path:'/',daily:'1',campaign:'avent_2026'});
- await until(evaluate,"window.__allRpc?.includes('lumen_ux_v2_public')&&!!window.__releaseDailyToday");
+ // #1109: the shipped V2 never waits for (or reads) the public switch, even while the daily resolves.
+ await until(evaluate,"!!window.__releaseDailyToday");
+ assert.equal(await evaluate("document.documentElement.dataset.ux"),'v2','dated Advent link opens in V2');
+ assert.equal(await evaluate("window.__allRpc.includes('lumen_ux_v2_public')"),false);
  await sleep(150);
  assert.equal(await evaluate("getComputedStyle(document.querySelector('.game-core')).visibility"),'hidden','default quest stays hidden while daily resolves');
  assert.equal(await evaluate("document.querySelector('.app').inert"),true,'loading game is inactive');

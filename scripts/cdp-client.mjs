@@ -78,5 +78,9 @@ export async function connectBrowser(){
   await send('Network.enable');
   await send('Network.setBlockedURLs',{urls:[]});
  }
+ // #1109: production always ships V2 (UX_V2_RELEASED). Existing suites written for
+ // the V1 shell keep it on the local test origin only (127.0.0.1); a suite that
+ // checks the shipped interface sets window.lumenLegacyUxTestHarness=false.
+ await send('Page.addScriptToEvaluateOnNewDocument',{source:'window.lumenLegacyUxTestHarness=true'});
  return {send,evaluate,errors};
 }
