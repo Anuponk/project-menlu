@@ -251,7 +251,7 @@ tourner en V2, garder sa couverture métier, puis retirer son recours au banc.
    sur le banc, par `connectBrowser({legacyUx:true})` : `abandon-attempt`,
    `account-session`,
    `campaign-resume`, `canonical-replay` (avec `daily-challenge-browser`),
-   `browser-tests`, `late-game`, `learning`,
+   `browser-tests`, `learning`,
    `quest-review`, `sky-navigation`,
    `ux-cleanup-tests`, `ux-lot`, `play-review-navigation`, ainsi que les outils marketing
    `landing-assets`, `promo-og-assets` et `ui-equivalence`.
@@ -291,6 +291,21 @@ tourner en V2, garder sa couverture métier, puis retirer son recours au banc.
    la petite grille venait du bandeau QA. Reste : `browser-tests`, dont la finale
    320 × 568 avec encoche de 18 px déborde de 42 px en V2 (marge de sécurité
    probablement comptée deux fois) et passe encore par le Mon ciel V1.
+   **2e (fait)** : `openV2Quest()` (`cdp-client.mjs`) ouvre une quête comme un joueur
+   dans le Mon ciel V2 (onglet, flèches d’aventure, carte, ligne). `late-game` passe
+   en V2 (quête finale par le Mon ciel V2, retour à Jouer après rechargement).
+   `iau-completion-cloud` tolère le rechargement d’hydratation prévu (#1131).
+   **Restent sur le banc, avec un écart de parité V2 à trancher avant les lots 3 et 4** :
+   - `account-session` (module `completed-quest-hold-browser`) : la carte V1 explique
+     « quête terminée, en attente de synchronisation » (#537, libellé, infobulle, note
+     du ciel) ; la ligne V2 passe par les mêmes garde-fous, sans cette explication ;
+   - `ux-lot` : libellé V1 « Quête N » (ordinal global) et raccourci
+     `completedQuestNext` ; l’en-tête V2 affiche « Constellation · Quête x/10 » ;
+   - `abandon-attempt` : sablier de rejeu sur la carte (#1122) ;
+   - `quest-review`, `sky-navigation`, `play-review-navigation`, `campaign-resume`,
+     `canonical-replay`, `learning` : parcours du Mon ciel V1 (rail, pages, détail,
+     cadenas de badges), à réécrire sur le Mon ciel V2 suite par suite ;
+   - `browser-tests` : finale 320 × 568 avec encoche (+42 px) et entrée par le Mon ciel V1.
 3. **Doublons d’en-tête et de Mon ciel** : `#shareLumen`, `#mapShareLumen`,
    `#socialHubClose`, bandeaux Défi V1 démontrés morts. Les cibles cliquées par
    la V2 restent jusqu’à ce que leurs gestionnaires soient appelés directement.

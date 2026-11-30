@@ -41,6 +41,21 @@ export async function playFromSky(evaluate){
   if(document.documentElement.dataset.ux!=='v2'||!map||map.hidden||!tab)return false;tab.click();return map.hidden})()`);
 }
 
+// #1115: opens a quest the way a player does in the shipped V2 Mon ciel: the Mon ciel
+// tab, the adventure arrows until the constellation card shows, the card, then its
+// quest row (the row acts through the same access guards as the former V1 card).
+// Resolves to 'ok', 'no card' or 'no row'; never bypasses a locked or hidden control.
+export function openV2Quest(evaluate,{constellationId,questId}){
+ return evaluate(`(async()=>{const wait=ms=>new Promise(r=>setTimeout(r,ms)),sky=document.getElementById('v2Sky');
+  document.querySelector('#v2Nav [data-v2-tab="sky"]').click();await wait(80);
+  if(sky.dataset.mode==='detail'){sky.querySelector('.v2-detail-back')?.click();await wait(60)}
+  const card=()=>sky.querySelector('.v2-card[data-constellation-id='+${JSON.stringify(JSON.stringify(constellationId))}+']');
+  for(const dir of ['-1','1'])for(let i=0;i<14&&!card();i++){const b=sky.querySelector('[data-v2-step="'+dir+'"]');if(!b||b.disabled)break;b.click();await wait(40)}
+  if(!card())return 'no card';card().click();await wait(80);
+  const row=sky.querySelector('.v2-quest-row[data-quest-id='+${JSON.stringify(JSON.stringify(questId))}+']');
+  if(!row)return 'no row';row.click();await wait(60);return 'ok'})()`,true);
+}
+
 // Test fixtures enter quests directly. Acknowledge teaching milestones through
 // their real buttons before exercising the board or opening another modal.
 export async function acknowledgeLearningMilestones(evaluate){
