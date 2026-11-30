@@ -358,6 +358,27 @@ button{background:#121a29;color:#dcecff;border:1px solid #2b3b55;border-radius:1
 /* #711: account switch hold; the previous account's progress is never shown. */
 .account-switch-hold{position:fixed;inset:0;z-index:5000;display:flex;align-items:center;justify-content:center;padding:16px;background:#060d18}
 .account-switch-hold[hidden]{display:none}
+/* The real hold controls visibility and recovery. Only the V2 loading state is dressed. */
+:is(html[data-v2-boot="pending"] #accountSwitchHold,#accountSwitchHold.opening-v2):has(#accountSwitchHoldRetry[hidden]){
+  background:radial-gradient(circle at 18px 39px,#9ac9df77 .7px,transparent 1px) 0 0/73px 101px,radial-gradient(circle at 52px 78px,#83a8cf55 .65px,transparent 1px) 0 0/117px 83px,radial-gradient(ellipse at 51% 42%,#102f4c 0%,#0a192d 36%,#050c1a 76%);overflow:auto;
+  .account-switch-hold-icon,#accountSwitchHoldTitle,#accountSwitchHoldText{display:none}
+  .opening-scene{display:flex;position:relative;align-items:center;flex-direction:column;justify-content:center;min-height:240px;color:#b0cfe4;isolation:isolate}
+  .opening-stars{position:absolute;z-index:-1;width:min(94vw,55dvh,440px);height:auto;pointer-events:none;overflow:visible;fill:#99e1ff}
+  .opening-stars polygon{fill:none;stroke:#64a8ce;stroke-opacity:.36;stroke-width:1;stroke-dasharray:1}
+  .opening-stars circle:nth-child(5n){fill:#f1ce88}
+  .opening-logo{width:clamp(64px,12dvh,114px);height:auto;visibility:visible}
+  .opening-brand{font-size:clamp(27px,4.2dvh,40px);font-weight:300;letter-spacing:.22em;text-indent:.22em;color:#eaf6ff;margin:14px 0 8px}
+  .opening-scene i{color:#96d5f3;font-size:12px;letter-spacing:3px;margin-top:15px}
+  .account-switch-hold-actions{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));left:0;right:0}
+}
+@media(prefers-reduced-motion:no-preference){
+  .opening-stars polygon{animation:opening-connect 1.6s ease-out both}
+  .opening-stars circle{animation:opening-light 2.6s ease-in-out infinite alternate}
+  .opening-stars circle:nth-child(3n){animation-delay:-1.3s}
+  .opening-scene i{animation:opening-light 2.3s ease-in-out infinite alternate}
+}
+@keyframes opening-connect{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes opening-light{from{opacity:.4}to{opacity:1}}
 .account-switch-hold.localizing .account-switch-hold-card{visibility:hidden}
 .account-switch-hold-card{max-width:360px;text-align:center;color:#d8ecf7;display:flex;flex-direction:column;gap:10px;align-items:center}
 .account-switch-hold-card h2{margin:0;font-size:20px}
