@@ -23,13 +23,11 @@ export function createV2Competition({
   loadDaily,
   loadPage,
   questsOf,
-  completed,
-  questName,
-  questTime,
+  canReplay,
   formatDuration,
   locale,
   onPlay,
-  onQuest,
+  onReplay,
   onChange = () => {},
   onClose = () => {},
 }) {
@@ -62,10 +60,8 @@ export function createV2Competition({
     mode: 'challenges',
     view: 'board',
     pack: null,
-    constellation: null,
     scope: 'general',
     quest: null,
-    scroll: 0,
     day: null,
     monday: null,
     weekly: false,
@@ -155,94 +151,78 @@ export function createV2Competition({
       return;
     }
     state.pack = pack.id;
-    const head = el('div', 'v2-competition-adventure');
-    for (const delta of [-1, 1]) {
-      const next = rankingAdventure(getPacks(), pack.id, delta);
-      const b = button('v2-sky-step', delta < 0 ? '‹' : '›', () => {
-        if (next) {
-          state.pack = next.id;
-          state.constellation = null;
-          render();
-        }
+    const quests = questsOf(pack);
+    const quest = state.view === 'quest' ? quests[state.quest] : null;
+    const modes = el('div', 'v2-ranking-tabs');
+    modes.setAttribute('role', 'group');
+    modes.setAttribute('aria-label', t('v2.rankingMode'));
+    for (const [view, label] of [
+      ['board', 'v2.rankingAdventure'],
+      ['quest', 'v2.detailQuestsTitle'],
+    ]) {
+      const tab = button('', t(label), () => {
+        if (state.view === view) return;
+        state.view = view;
+        state.quest = 0;
+        render();
       });
-      b.disabled = !next;
-      b.dataset.competitionStep = String(delta);
-      b.setAttribute('aria-label', t(delta < 0 ? 'v2.previousAdventure' : 'v2.nextAdventure'));
-      if (delta < 0) head.append(b, el('h3', '', adventureName(pack)));
-      else head.append(b);
+      tab.dataset.competitionView = view;
+      tab.disabled = view === 'quest' && !quests.length;
+      tab.setAttribute('aria-pressed', String(state.view === view));
+      modes.append(tab);
+    }
+    sheet.append(el('h3', '', adventureName(pack)), modes);
+    if (quest) {
+      const arrows = el('div', 'v2-competition-adventure');
+      for (const delta of [-1, 1]) {
+        const next = state.quest + delta;
+        const arrow = button('v2-sky-step', delta < 0 ? '‹' : '›', () => step(delta));
+        arrow.disabled = !quests[next];
+        arrow.setAttribute(
+          'aria-label',
+          t('v2.compQuest', { number: (quests[next] ? next : state.quest) + 1 }),
+        );
+        if (delta === 1)
+          arrows.append(el('strong', '', t('v2.compQuest', { number: state.quest + 1 })));
+        arrows.append(arrow);
+      }
+      sheet.append(arrows);
     }
     sheet.append(
-      head,
-      button('v2-competition-pick', t('v2.compQuests') + ' ›', () => {
-        state.view = 'picker';
-        state.scroll = 0;
-        render();
-      }),
       scopeButtons(render),
-      board({ p_kind: 'adventure', p_id: pack.id, p_scope: state.scope }),
+      board(
+        quest
+          ? {
+              p_kind: 'quest',
+              p_id: quest.id,
+              p_grid_revision: quest.gridRevision ?? 0,
+              p_scope: state.scope,
+            }
+          : { p_kind: 'adventure', p_id: pack.id, p_scope: state.scope },
+      ),
     );
-  }
-  function picker() {
-    const pack = selectedPack();
-    if (!pack) return;
-    sheet.append(
-      button('v2-competition-back', '‹ ' + t('v2.compBackAdventure'), () => {
-        state.view = 'board';
-        render();
-      }),
-      el('h3', '', t('v2.compQuestList')),
-      el('p', 'v2-competition-status', adventureName(pack)),
-    );
-    const select = el('select', 'v2-competition-constellation');
-    select.setAttribute('aria-label', t('v2.compConstellation'));
-    for (const entry of pack.constellations ?? []) {
-      const option = el('option', '', questName(entry));
-      option.value = entry.id;
-      select.append(option);
-    }
-    if (!pack.constellations.some((c) => c.id === state.constellation))
-      state.constellation = pack.constellations[0]?.id;
-    select.value = state.constellation;
-    select.onchange = () => {
-      state.constellation = select.value;
-      state.scroll = 0;
-      render();
-    };
-    sheet.append(select, el('p', 'v2-competition-status', t('v2.compSelectQuest')));
-    const list = el('ol', 'v2-competition-quests');
-    let found = 0;
-    const entry = pack.constellations.find((c) => c.id === state.constellation);
-    for (const [index, q] of (questsOf(entry) ?? []).entries()) {
-      if (!completed(q)) continue;
-      found++;
-      const item = el('li', '');
-      item.value = index + 1;
-      const b = button('v2-competition-quest', '', () => {
-        state.quest = q.id;
-        state.scroll = sheet.scrollTop;
-        conceal();
-        onQuest(q, () => {
-          state.view = 'picker';
-          root.hidden = false;
-          render();
-          sheet.scrollTop = state.scroll;
-          sheet.querySelector(`[data-competition-quest="${q.id}"]`)?.focus({ preventScroll: true });
-          onChange();
-        });
-      });
-      b.dataset.competitionQuest = q.id;
-      b.append(
-        el('strong', '', t('v2.compQuest', { number: index + 1 })),
-        el('span', '', t('v2.stateComplete')),
+    if (quest && canReplay(quest))
+      sheet.append(
+        button('v2-competition-primary', t('results.replay'), () => {
+          if (canReplay(quest)) onReplay(quest);
+        }),
       );
-      const time = questTime(q);
-      if (time) b.append(el('span', '', time));
-      b.append(el('span', '', '›'));
-      item.append(b);
-      list.append(item);
+  }
+  function step(delta) {
+    if (state.mode !== 'rankings') return false;
+    const pack = selectedPack();
+    if (!pack) return false;
+    if (state.view === 'quest') {
+      const next = state.quest + delta;
+      if (!questsOf(pack)[next]) return true;
+      state.quest = next;
+    } else {
+      const next = rankingAdventure(getPacks(), pack.id, delta);
+      if (!next) return true;
+      state.pack = next.id;
     }
-    if (!found) sheet.append(el('p', '', t('v2.compNoQuest')));
-    else sheet.append(list);
+    render();
+    return true;
   }
   async function challenges() {
     const request = generation,
@@ -424,10 +404,8 @@ export function createV2Competition({
         mode: state.mode,
         view: 'board',
         pack: null,
-        constellation: null,
         scope: 'general',
         quest: null,
-        scroll: 0,
       };
     }
   }
@@ -437,7 +415,6 @@ export function createV2Competition({
     sheet.replaceChildren();
     header();
     if (state.mode === 'challenges') void challenges();
-    else if (state.view === 'picker') picker();
     else adventure();
   }
   function open({ mode = 'challenges', adventureId = null, preserve = false, origin = null } = {}) {
@@ -471,15 +448,7 @@ export function createV2Competition({
       close();
     }
   });
-  attachSwipe(sheet, (delta) => {
-    if (state.mode !== 'rankings' || state.view !== 'board') return false;
-    const next = rankingAdventure(getPacks(), selectedPack()?.id, delta);
-    if (!next) return true;
-    state.pack = next.id;
-    state.constellation = null;
-    render();
-    return true;
-  });
+  attachSwipe(sheet, step);
   return {
     open,
     close,
