@@ -6,6 +6,22 @@ const UNAVAILABLE_RETRY_MS=5*60_000;
 const DEVICE_RENEWAL_MS=30*24*60*60_000;
 const DEVICE_RETRY_MS=60*60_000;
 
+const TWA_KEY='lumenAndroidAppV1';
+// #1034: where the player must look to unblock notifications. The Android app (TWA)
+// is only visible from its launch referrer, so the tab remembers it.
+export function pushContext(win){
+ let app=false;
+ try{
+  app=win.document?.referrer?.startsWith('android-app://')||win.sessionStorage?.getItem(TWA_KEY)==='1';
+  if(app)win.sessionStorage?.setItem(TWA_KEY,'1');
+ }catch{}
+ const ua=win.navigator?.userAgent||'';
+ const installed=!!(win.matchMedia?.('(display-mode: standalone)')?.matches||win.navigator?.standalone);
+ if(/Android/i.test(ua))return app?'android-app':'android-browser';
+ if(/iPhone|iPad|iPod/i.test(ua)||/Macintosh/i.test(ua)&&win.navigator?.maxTouchPoints>1)return installed?'ios-app':'ios-browser';
+ return 'desktop';
+}
+
 export function createDailyPushClient({win,storage=win.localStorage,getOwner,rpc,locale,
  timeZone=()=>Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC',now=Date.now}){
  const workers=win.navigator.serviceWorker,scope=new URL(SCOPE_PATH,win.location.origin).href;
@@ -58,10 +74,10 @@ export function createDailyPushClient({win,storage=win.localStorage,getOwner,rpc
  }
  return {
   supported,permission,
-  async read(){
+  async read({fresh=false}={}){
    const owner=getOwner(),device=readDevice();
    if(!owner)return null;
-   if(discovery?.owner===owner&&now()<discovery.until)return discovery.promise;
+   if(!fresh&&discovery?.owner===owner&&now()<discovery.until)return discovery.promise;
    const memo={owner,until:Infinity,promise:null};
    memo.promise=request(owner,'read',device?.owner===owner?{p_device_id:device.id}:{})
     .then(state=>{
@@ -145,6 +161,30 @@ export function createDailyPushClient({win,storage=win.localStorage,getOwner,rpc
    });
    if(device?.owner===owner)await stopLocalDelivery();
   },
+  // « Vérifier à nouveau »: an explicit click only. The Android app updates the site
+  // permission from the system setting when the page asks again; a browser that
+  // still blocks answers immediately, without any prompt or retry loop.
+  async recheck(where=pushContext(win)){
+   if(supported&&win.Notification.permission==='denied'&&where==='android-app'){
+    try{await win.Notification.requestPermission()}catch{}
+   }
+   return permission();
+  },
+  // Removes only this device; the account choice and other devices are kept.
+  async unlinkDevice(state){
+   const owner=getOwner(),device=readDevice();
+   if(!owner||state?.owner!==owner||device?.owner!==owner)return false;
+   await request(owner,'unlink',{p_device_id:device.id,p_expected_revision:state.revision});
+   await stopLocalDelivery().catch(()=>{});
+   return true;
+  },
+  async testStatus(state){
+   const owner=getOwner(),device=readDevice();
+   if(!owner||state?.owner!==owner||device?.owner!==owner)throw new Error('daily_push_test_unavailable');
+   const {data,error}=await rpc('lumen_daily_push_test_v1',{p_expected_user_id:owner,p_device_id:device.id,p_action:'read'});
+   if(error||owner!==getOwner()||typeof data?.status!=='string')throw new Error('daily_push_test_unavailable');
+   return data.status;
+  },
   async sendTest(state){
    const owner=getOwner(),device=readDevice();
    if(!owner||state?.owner!==owner||!state.preview||!state.available||!state.dailyEnabled||
@@ -168,71 +208,134 @@ export function createDailyPushClient({win,storage=win.localStorage,getOwner,rpc
  };
 }
 
-export function setupDailyPushSettings({client,document,t}){
+const HELP_KEYS={'android-app':'daily.pushHelpAndroidApp','android-browser':'daily.pushHelpAndroidBrowser',
+ 'ios-app':'daily.pushHelpIosApp','ios-browser':'daily.pushUnsupportedIos',desktop:'daily.pushHelpDesktop'};
+const TEST_CHECKS_MS=[5000,15000];
+const testCopy=status=>status==='sent'?'daily.pushTestSent':status==='reserved'||status==='dispatching'?'daily.pushTestPending':
+ status==='none'?'':'daily.pushTestFailed';
+
+export function setupDailyPushSettings({client,document,t,context=()=>'desktop',setTimer=(fn,ms)=>setTimeout(fn,ms)}){
  const element=id=>document.getElementById(id);
  const settings=element('dailyPushSettings'),offer=element('dailyPushOffer');
- const enable=element('dailyPushEnable'),disable=element('dailyPushDisable');
- const test=element('dailyPushTest');
+ const enable=element('dailyPushEnable'),disable=element('dailyPushDisable'),unlink=element('dailyPushUnlink');
+ const test=element('dailyPushTest'),recheck=element('dailyPushRecheck');
+ const blocked=element('dailyPushBlocked'),howTo=element('dailyPushHowTo'),help=element('dailyPushHelp');
+ const offerAsk=element('dailyPushOfferAsk'),offerBlocked=element('dailyPushOfferBlocked');
+ const offerHowTo=element('dailyPushOfferHowTo'),offerHelp=element('dailyPushOfferHelp');
  const offerEnable=element('dailyPushOfferEnable'),later=element('dailyPushOfferLater');
  const status=element('dailyPushStatus'),offerStatus=element('dailyPushOfferStatus');
- let state=null,requestId=0,working=false;
- function render(){
+ let state=null,requestId=0,working=false,shown=false,testRun=0;
+ context(); // remembers the Android app launch for this tab before any navigation
+ const helpKey=()=>HELP_KEYS[context()]??HELP_KEYS.desktop;
+ // #1034: one screen state from the account answer and this device's own permission.
+ // « Allowed by the system » is never shown as « enabled in Lumen ».
+ function view(){
   const permission=client.permission();
-  settings.hidden=!state?.available&&!state?.dailyEnabled;
-  const currentDevice=state?.deviceRegistered&&permission==='granted';
-  enable.hidden=!state?.available||permission==='unsupported'||permission==='denied'||!!(state?.dailyEnabled&&currentDevice);
-  disable.hidden=!state?.dailyEnabled;
-  test.hidden=!(state?.preview&&state?.available&&state?.dailyEnabled&&currentDevice);
-  test.disabled=working;
-  enable.disabled=disable.disabled=offerEnable.disabled=later.disabled=working;
-  status.textContent=t(working?'daily.pushWorking':permission==='unsupported'?'daily.pushUnsupported':permission==='denied'?'daily.pushDenied':
-   state?.dailyEnabled&&currentDevice?'daily.pushOn':state?.dailyEnabled?'daily.pushOtherDevice':
-   state?.available?'daily.pushOff':'daily.pushUnavailable');
+  if(permission==='unsupported')return 'unsupported';
+  if(!state)return 'unavailable';
+  if(permission==='denied')return 'blocked';
+  if(state.dailyEnabled&&state.deviceRegistered&&permission==='granted')return 'on';
+  if(!state.available)return 'unavailable';
+  return state.dailyEnabled?'otherDevice':'off';
  }
- async function refresh(){
+ function render(){
+  const current=view();
+  shown||=!!(state?.available||state?.dailyEnabled);
+  settings.hidden=!shown;
+  enable.hidden=!['off','otherDevice'].includes(current);
+  blocked.hidden=current!=='blocked';
+  recheck.hidden=!['blocked','unavailable'].includes(current);
+  unlink.hidden=!(state?.deviceRegistered&&['on','blocked'].includes(current));
+  disable.hidden=!state?.dailyEnabled;
+  test.hidden=!(current==='on'&&state?.preview&&state?.available);
+  for(const button of [enable,disable,unlink,test,recheck,offerEnable,later])button.disabled=working;
+  help.textContent=t(helpKey());
+  const copy=working?'daily.pushWorking':{unsupported:context()==='ios-browser'?'daily.pushUnsupportedIos':'daily.pushUnsupported',
+   unavailable:'daily.pushUnavailable',blocked:'',on:'daily.pushOn',otherDevice:'daily.pushOtherDevice',off:'daily.pushOff'}[current];
+  // The blocked panel carries its own title and help; no duplicate status line.
+  status.textContent=copy?t(copy):'';
+  if(!offer.hidden){
+   const denied=client.permission()==='denied';
+   offerAsk.hidden=denied;offerBlocked.hidden=!denied;offerHelp.textContent=t(helpKey());
+   if(state?.dailyEnabled&&state.deviceRegistered&&client.permission()==='granted')offer.hidden=true;
+  }
+ }
+ async function refresh(options){
   const id=++requestId;
-  try{const next=await client.read();if(id===requestId)state=next}
+  try{const next=await client.read(options);if(id===requestId)state=next}
   catch{if(id===requestId)state=null}
   if(id===requestId)render();
   return id===requestId;
  }
- async function change(action,fromOffer=false){
-  if(working||!state)return;
+ async function run(task,target=status){
+  if(working)return;
   working=true;render();
-  let changed=false;
-  try{
-   if(action==='enable')changed=await client.enable(state);
-   else{await client.disable(state);changed=true}
-  }catch{}
-  working=false;await refresh();
-  if(changed&&fromOffer)offer.hidden=true;
-  else if(!changed)(fromOffer?offerStatus:status).textContent=t(client.permission()==='denied'?'daily.pushDenied':'daily.pushError');
+  let message='';
+  try{message=await task()??''}catch{message='daily.pushError'}
+  working=false;await refresh({fresh:true});
+  if(message)target.textContent=t(message);
+ }
+ function change(action,fromOffer=false){
+  if(!state)return;
+  return run(async()=>{
+   if(action==='enable'){
+    const changed=await client.enable(state);
+    if(changed&&fromOffer)offer.hidden=true;
+    return changed?'':client.permission()==='denied'?'daily.pushDenied':'daily.pushError';
+   }
+   if(action==='unlink')await client.unlinkDevice(state);
+   else await client.disable(state);
+  },fromOffer?offerStatus:status);
+ }
+ // A pending test is re-read twice at most, while this account is shown; never resent.
+ function followTest(owner,run,index=0){
+  if(index>=TEST_CHECKS_MS.length)return;
+  setTimer(async()=>{
+   if(run!==testRun||state?.owner!==owner||settings.hidden)return;
+   let outcome;
+   try{outcome=await client.testStatus(state)}catch{return}
+   if(run!==testRun||state?.owner!==owner)return;
+   status.textContent=t(testCopy(outcome));
+   if(outcome==='reserved'||outcome==='dispatching')followTest(owner,run,index+1);
+  },TEST_CHECKS_MS[index]);
  }
  settings.ontoggle=()=>{if(settings.open)void refresh()};
  enable.onclick=()=>change('enable');
  disable.onclick=()=>change('disable');
+ unlink.onclick=()=>change('unlink');
+ howTo.onclick=()=>{help.hidden=!help.hidden;howTo.setAttribute?.('aria-expanded',String(!help.hidden))};
+ offerHowTo.onclick=()=>{offerHelp.hidden=!offerHelp.hidden;offerHowTo.setAttribute?.('aria-expanded',String(!offerHelp.hidden))};
+ recheck.onclick=()=>run(async()=>{
+  await client.recheck(context());
+  return client.permission()==='denied'?'daily.pushStillBlocked':'';
+ });
  test.onclick=async()=>{
   if(working||test.hidden)return;
-  const owner=state?.owner;
-  working=true;render();
+  const owner=state?.owner,current=++testRun;
   let outcome='Error';
-  try{outcome=await client.sendTest(state)}catch{}
-  working=false;render();
-  if(state?.owner===owner)status.textContent=t(outcome==='sent'?'daily.pushTestSent':
-   outcome==='reserved'||outcome==='dispatching'?'daily.pushTestPending':outcome==='Error'?'daily.pushError':'daily.pushTestFailed');
+  await run(async()=>{
+   try{outcome=await client.sendTest(state)}catch{outcome='Error'}
+   return '';
+  });
+  if(state?.owner!==owner)return;
+  status.textContent=t(outcome==='Error'?'daily.pushError':testCopy(outcome));
+  if(outcome==='reserved'||outcome==='dispatching')followTest(owner,current);
  };
  offerEnable.onclick=()=>change('enable',true);
  later.onclick=()=>{client.dismiss();offer.hidden=true};
  return {
   accountOpened(){void refresh()},
   refreshDevice(){void client.refreshDevice().catch(()=>{})},
+  // Back from the system or browser settings: re-render what is on screen, no polling.
+  foreground(){if(settings.open||!offer.hidden)void refresh()},
   async presentResult(eligible){
    offer.hidden=true;offerStatus.textContent='';
-   if(!eligible||client.permission()==='unsupported'||client.permission()==='denied'||client.dismissed())return;
-   if(await refresh())offer.hidden=!state?.available||state.dailyEnabled;
+   if(!eligible||client.permission()==='unsupported'||client.dismissed())return;
+   if(!await refresh()||!state?.available||state.dailyEnabled)return;
+   offerHelp.hidden=true;offer.hidden=false;render();
   },
   ownerChanged(){
-   offer.hidden=true;state=null;requestId++;render();
+   offer.hidden=true;state=null;shown=false;requestId++;testRun++;render();
    void client.ownerChanged().catch(()=>{});
    if(settings.open)void refresh();
   },

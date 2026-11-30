@@ -4,6 +4,42 @@ Le défi se découvre dans Lumen même si l’appareil refuse les notifications.
 Le rappel facultatif de la V1 vise 18 h dans le fuseau courant de l’appareil.
 L’heure de Paris continue de déterminer la date officielle du défi.
 
+## Reprise après blocage et réglage par appareil (#1034, 30 novembre 2026)
+
+Constat en production (lecture seule, web 1.11.1+849) : drapeau `daily_push` coupé,
+capacité `daily_push_preview` détenue par un seul compte jusqu'au 11 décembre,
+mais **aucun appareil ni consentement inscrit** et aucun test réservé. Le panneau
+ne recalculait l'état qu'à l'ouverture du menu ; en état bloqué il n'offrait ni
+aide ni nouvelle vérification. Dans l'application Android (TWA), la permission
+du site est resynchronisée par Chrome depuis le réglage Android au lancement de
+l'activité : revenir par les applications récentes laisse `Notification.permission`
+à `denied`, d'où le « bloqué » persistant après réouverture du panneau.
+
+Le réglage distingue désormais : non compatible (avec la voie PWA sur iPhone),
+service indisponible, bloqué, désactivé sur le compte, activé sur le compte mais pas
+sur cet appareil, et actif sur cet appareil. En état bloqué, il affiche « Notifications
+désactivées », « Comment les activer ? » (chemin propre à l'application Android,
+à Chrome Android, à la PWA iPhone ou au navigateur de bureau) et « Vérifier à nouveau ».
+Ce bouton relit la permission ; dans l'application Android seulement, il redemande
+une fois, sur ce clic explicite, pour laisser la délégation se resynchroniser. Rien
+n'est demandé ni inscrit automatiquement. Au retour au premier plan, le panneau ouvert
+ou l'invitation affichée relit l'état une fois, sans polling. « Retirer cet appareil »
+utilise `unlink` : le choix du compte et les autres appareils restent intacts.
+« Couper le rappel sur tout le compte » utilise `disable`.
+
+L'invitation sur l'écran de résultat devient « Ne veux-tu plus manquer ton défi du
+jour ? Active un rappel ! » avec « Activer » et « Plus tard », sans mention de 18 h.
+Si les notifications sont bloquées, elle montre l'aide au lieu d'un bouton inopérant.
+Le test immédiat est suivi par au plus deux lectures `read` (5 s puis 15 s), sans
+nouvel envoi ; « accepté par le service » n'est jamais présenté comme une réception.
+Aucune migration ni Edge Function n'est modifiée par ce lot.
+
+Risque restant, hors de ce lot : l'ancien service `lumen-push` (job horaire
+`lumen-push-reminders-hourly`) garde deux abonnements actifs sur le worker racine,
+avec un dernier envoi générique le 29 novembre. Un appareil inscrit aux deux pourrait
+recevoir deux notifications. Leur arrêt ou leur transition reste une décision du
+propriétaire ; l'ancien accord n'est jamais repris comme consentement V1.
+
 ## État audité le 24 novembre 2026
 
 ### Recette privée du 27 novembre 2026 (#1034)
