@@ -180,9 +180,8 @@ recette, ouvrir un indice sur une quête éligible à 360 × 640, vérifier le
 surlignage, les 15 secondes au chrono et le retour du focus au bouton à la
 fermeture. Observer aussi Vérifier et le Contrôle guidé ainsi que le témoin V1.
 
-- `node scripts/ux-lab-tests.mjs` teste le défaut V1, la réponse serveur
-  inattendue, le changement de compte, la course pendant une tentative et la
-  conservation de la préférence.
+- Le sélecteur LUMEN Lab et `ux-lab-tests.mjs` sont retirés par #1115 (lot 1) ;
+  `v2-sky`, `v2-competition` et `v2-notifications` tournent sur la V2 livrée.
 - `scripts/fixtures/ux-lab-1087.sql` teste le rôle anonyme, l’absence d’identité,
   le témoin, le propriétaire, l’expiration et le kill switch. Exécuter sur une
   base jetable après les dépendances de la migration.
@@ -242,7 +241,7 @@ tourner en V2, garder sa couverture métier, puis retirer son recours au banc.
 ### Lots proposés (un lot = une PR, après validation)
 
 0. **#1109** (PR #1116) fusionné, livré, recetté sur Pixel ; ce périmètre validé.
-1. **Lab côté joueur et code mort de #1116** : retirer `createPublicV2Rollout`,
+1. **Lab côté joueur et code mort de #1116** (fait, `claude/1115-lot1-lab` ; `v2-sky` et `v2-competition` en V2 livrée ; le masque de démarrage `data-v2-boot` couvre désormais tout démarrage à froid sans paramètre, invité compris) : retirer `createPublicV2Rollout`,
    `mountUxLab`, `#uxLabPreference` et les libellés `uxLab.*`. Garder `lumen_ux_v2_access` et ses migrations. Tests :
    `ux-lab-tests.mjs`, `my-space-browser-tests.mjs`, `i18n:check`.
 2. **Migration des suites** par famille (Mon ciel, jeu, Défi, social, victoire,

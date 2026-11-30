@@ -1,12 +1,10 @@
 # Existing verification map
 
-LUMEN Lab #1087: `ux-lab-tests.mjs` covers default V1, account changes,
-network failure, stale replies and blocking a preference change during an
-attempt. `my-space-browser-tests.mjs` covers the real account menu and
-server revocation with a fixture, and (#1081 PR 1) the V2 shell under the
-grant, its revocation and Mon espace fitting 360×640. `v2-shell-tests.mjs`
-covers the tab, bar, bell and Défi dot projection; `ux-lab-tests.mjs` the
-throttled safe-point re-read and the rendered variant. `v2-sky-tests.mjs` covers
+Shipped V2 #1109/#1115: `my-space-browser-tests.mjs` covers the real account
+menu, the V2 shell for a former Lab holder (no selector, no
+`lumen_ux_v2_access` read) and Mon espace fitting 360×640. `v2-browser-fixture.mjs`
+runs `v2-sky`, `v2-competition` and `v2-notifications` on the shipped V2, without the local
+legacy harness. `v2-shell-tests.mjs` covers the tab, bar, bell and Défi dot projection. `v2-sky-tests.mjs` covers
 the D15 percentage, card states and catalogue order; `neighbourConstellation` (detail arrows); `v2-play-tests.mjs` the Jouer
 home and game-heading models; `v2-sky-browser-tests.mjs`
 the real V2 Mon ciel (arrival, no scrolling at 360×640/390×844, Badges view,
