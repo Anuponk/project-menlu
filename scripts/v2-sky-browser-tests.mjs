@@ -597,6 +597,41 @@ try {
   }
   assert.equal(shop, true, 'swiping across adventures reaches the locked one and its shop');
   results.push({ swipe: true });
+  // #1123: badges stay readable without colour (Samsung Internet dark sites, greyscale):
+  // earned = filled medallion with a solid edge, missing = hollow one with a dotted edge,
+  // four on one line from 320 px, and the page declares its dark colour scheme.
+  for (const [width, height] of [
+    [320, 568],
+    [390, 804],
+  ]) {
+    await open({ width, height, variant: 'mixed' });
+    await evaluate(
+      `document.querySelectorAll('#v2Sky .v2-card[aria-disabled="false"]')[1].click()`,
+    );
+    await sleep(200);
+    const badges = await evaluate(`(()=>{const rows=[...document.querySelectorAll('#v2Sky .v2-quest-row[data-state="solved"]')];
+      const all=rows.flatMap(r=>[...r.querySelectorAll('.v2-quest-badge')]);
+      const look=e=>{const c=getComputedStyle(e);return {earned:e.classList.contains('is-earned'),edge:c.borderTopStyle,fill:c.backgroundColor,size:Math.round(e.getBoundingClientRect().width),label:e.getAttribute('aria-label')}};
+      return {meta:document.querySelector('meta[name="color-scheme"]')?.content,scheme:getComputedStyle(document.documentElement).colorScheme,
+        order:rows.map(r=>[...r.querySelectorAll('.v2-quest-badge')].map(e=>e.dataset.badge).join()),
+        oneLine:rows.every(r=>new Set([...r.querySelectorAll('.v2-quest-badge')].map(e=>Math.round(e.getBoundingClientRect().top))).size===1),
+        looks:all.map(look)}})()`);
+    assert.equal(badges.meta, 'dark', 'color-scheme meta declared');
+    assert.equal(badges.scheme, 'dark', 'color-scheme: dark on :root');
+    assert(badges.looks.some((b) => b.earned) && badges.looks.some((b) => !b.earned), 'mixed sample');
+    assert(
+      badges.order.every((o) => o === 'speed,autonomy,noError,mastery'),
+      'four badges in their order',
+    );
+    assert.equal(badges.oneLine, true, 'four badges on one line at ' + width);
+    for (const b of badges.looks) {
+      assert.equal(b.edge, b.earned ? 'solid' : 'dashed', 'edge tells the state: ' + JSON.stringify(b));
+      assert.equal(b.fill === 'rgba(0, 0, 0, 0)', !b.earned, 'hollow only when missing: ' + JSON.stringify(b));
+      assert(b.size >= 22, '22 px medallion: ' + JSON.stringify(b));
+      assert(b.label, 'accessible label kept');
+    }
+    results.push({ badgesWithoutColour: width });
+  }
   // #1101 §6: constellation detail — the drawing first, ten rows without scrolling at
   // 390 × 804, gold only when mastered, « À compléter », « Badges ⓘ », swipes never open a quest.
   {

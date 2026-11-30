@@ -379,6 +379,15 @@ Inventory (2026-11-21): grid reset, friend removal, QA progress reset (internal)
 and Abandonner (#908, same component, unchanged copy). No `alert`, `prompt` or
 `beforeunload` prompt exists. Information and real errors keep their inline
 status lines; Google Play « aucun droit pour cet achat » is a separate issue.
+## Badges readable without colour — #1123
+The app declares its dark theme (`<meta name="color-scheme" content="dark">` before the
+stylesheets and `color-scheme: dark` on `:root`; `theme-color` unchanged) so browsers
+such as Samsung Internet with dark sites do not lighten it. This does not stop every
+forced recolouring, so in the V2 constellation detail the badge state never relies on
+colour: earned = filled medallion with a solid edge, missing = hollow medallion with a
+dotted edge, the pictogram readable in both, 22 px, four on one line from 320 px, same
+order and accessible labels. No user-agent detection, accessibility settings untouched.
+
 ## Menus pause the quest — #925
 Opening a top menu (Social, Account, Help, Report, Share, their sub-panels including
 « Mes cercles ») or an
