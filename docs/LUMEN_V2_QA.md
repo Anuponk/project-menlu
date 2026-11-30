@@ -134,12 +134,13 @@ fermeture. Observer aussi Vérifier et le Contrôle guidé ainsi que le témoin 
 ## Audit V1 et plan de décommissionnement (#1115)
 
 Audit de code sur `main` `0533f165` (`1.11.1+843`), sans modification du
-produit ni recette à l’écran. Il suppose la livraison de #1109 :
+produit ni recette à l’écran. Il suppose la livraison de #1109, PR #1116
+(`ce954ba3`) :
 `UX_V2_RELEASED` dans `src/campaign/feature-flags.js`, habillage V2 dès le
 démarrage, plus de lecture client de `lumen_ux_v2_public`, et habillage V1
 réservé aux tests sur `127.0.0.1` par `window.lumenLegacyUxTestHarness`
-(`scripts/cdp-client.mjs`). **Aucune suppression avant la mise en ligne de
-#1109, une recette sur Pixel et la validation de ce périmètre** par le
+(`scripts/cdp-client.mjs`). **Aucune suppression avant la fusion et la mise en
+ligne de #1116, une recette sur Pixel et la validation de ce périmètre** par le
 propriétaire. Le rappel push #1034 est hors périmètre.
 
 Principe : `ui/v2-shell.js`, `v2-play.js` et `v2-sky.js` sont une **projection**
@@ -162,7 +163,8 @@ d’abord** (supprimable une fois les suites migrées), **À investiguer** ou
 | Bandeaux `#dailyBanner`, `#dailyQuestBanner`, `.game-core>.journey`, `.game-core>.status` | masqués en V2 ; `.journey` lue par `v2-play.js` pour le titre | `.journey` : **Partagé** ; bandeaux : **À investiguer** (rendu encore appelé). |
 | `#socialHubClose`, `.map-head` | masqués en V2 | **Tests d’abord**. |
 | Branches `if(!v2Shell.active())` de `game-screen.js` (32 appels) : rejeu du Défi, lecteur de classement d’aventure V1, `groupRanking` hors Compétition, repli D22, retour du Défi | `game-screen.js` l. 2816–3265, 4803, 6715, 7000 | **Tests d’abord**, lot par lot ; ne pas toucher l’accès au Défi daté ni la reprise. |
-| Sélection `selectedUxVariant`, `queueUxVariant`, `applyUxVariant`, `createPublicV2Rollout`, indice `data-v2-boot` | `game-screen.js`, `ux-lab.js`, `account-switch-boot.js` | **Hors lot** : traité par #1109. Ensuite, la branche V1 de `applyUxVariant` ne sert plus qu’au banc de test. |
+| Sélection `selectedUxVariant`, `queueUxVariant`, `applyUxVariant`, `createPublicV2Rollout`, indice `data-v2-boot` | `game-screen.js`, `ux-lab.js`, `account-switch-boot.js` | **Hors lot** : traité par #1109 (#1116). Ensuite, la branche V1 de `applyUxVariant` ne sert plus qu’au banc de test. |
+| `createPublicV2Rollout` (lecture de `lumen_ux_v2_public`) | `ux-lab.js` ; plus appelé après #1116 | **Supprimable après #1116** avec ses cas de `ux-lab-tests.mjs` ; le RPC serveur reste (anciens clients en cache). |
 | LUMEN Lab : sélecteur `#uxLabPreference`, `mountUxLab`, libellés `uxLab.*` (fr/en/es), empreintes `i18n-catalogue-review.json` | `ux-lab.js`, Mon espace › Compte | **Supprimable après #1109** côté joueur ; `my-space-browser-tests.mjs` et `ux-lab-tests.mjs` à migrer d’abord. |
 | Clé locale `lumenUxVariantV1:<compte>` | `ux-lab.js`, `account-switch-boot.js` | **À investiguer** : préférence de présentation sans valeur de jeu. Cesser de la lire ; ne pas la purger (aucune purge de données joueur). |
 | `sessionStorage` `lumenV2AttemptViewV1` | `game-screen.js` l. 1992 | **Supprimable après #1109** si l’habillage ne dépend plus de la tentative ; clé d’onglet, sans données de jeu. |
@@ -183,9 +185,9 @@ tourner en V2, garder sa couverture métier, puis retirer son recours au banc.
 
 ### Lots proposés (un lot = une PR, après validation)
 
-0. **#1109** livré, recetté sur Pixel ; ce périmètre validé.
-1. **Lab côté joueur** : retirer `mountUxLab`, `#uxLabPreference` et les
-   libellés `uxLab.*`. Garder `lumen_ux_v2_access` et ses migrations. Tests :
+0. **#1109** (PR #1116) fusionné, livré, recetté sur Pixel ; ce périmètre validé.
+1. **Lab côté joueur et code mort de #1116** : retirer `createPublicV2Rollout`,
+   `mountUxLab`, `#uxLabPreference` et les libellés `uxLab.*`. Garder `lumen_ux_v2_access` et ses migrations. Tests :
    `ux-lab-tests.mjs`, `my-space-browser-tests.mjs`, `i18n:check`.
 2. **Migration des suites** par famille (Mon ciel, jeu, Défi, social, victoire,
    compte) vers la V2, sans affaiblir les assertions ; le banc V1 reste
