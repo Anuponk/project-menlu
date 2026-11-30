@@ -423,3 +423,80 @@ quête/aventure via `/rest/v1/rpc/lumen_competition_ranking`. Jetons exclusiveme
 sécurisé, jamais dans le chat, les arguments ou le dépôt. Les rapports ne contiennent
 ni identifiant, pseudo, score, réponse brute ou jeton. Une absence de sessions adaptées
 bloque cette preuve ; les fixtures SQL ne la remplacent pas.
+
+## Semaine au chrono, rattrapage Premium et clôture — #1101
+
+Référence : #1101, commentaire 7288338596, et maquettes validées « Ma semaine »
+(révisée) et « La semaine est terminée ! ». Migration additive
+`20261130120000_daily_week_chrono_catchup_1101.sql`, fixture
+`scripts/fixtures/daily-week-chrono-1101.sql` (étape `ledger-sql` dédiée).
+
+- **Semaine** : lundi → dimanche, heure de Paris. Clôture le lundi suivant à 0 h
+  (`daily_week_closes_at` = clôture du défi du dimanche).
+- **Classement** : somme des temps officiels (`daily_runs.score`, pénalités
+  comprises), du plus petit au plus grand ; égalités au même rang. Il remplace le
+  barème à points à partir de la semaine du 30 novembre 2026
+  (`daily_week_chrono_start`).
+- **Provisoire** : pendant la semaine, seuls les joueurs ayant terminé tous les défis
+  déjà ouverts (aujourd'hui compris) figurent au classement, recalculé à chaque
+  lecture, rattrapages compris. Mon espace affiche « N / M terminés » et les jours
+  manquants tant que le joueur n'est pas classé.
+- **Clôture** : seuls comptent les défis terminés (`finished_at`) avant lundi 0 h.
+  Un défi du dimanche commencé tard reste jouable jusqu'à sa fenêtre de 6 h et
+  compte pour le classement du jour. Terminé après minuit, il ne compte plus pour
+  la semaine. À la première lecture après la clôture (`lumen_daily_week` ou le
+  pop-up), `daily_week_chrono_finalize` fige les rangs (général et groupe d'amis)
+  dans `daily_week_chrono_*`, une seule fois, sous verrou. Un rattrapage resté en
+  cours à la clôture est clos sans classement.
+- **Liste vide ou erreur** : `lumen_competition_ranking` (`week`) ne lève plus
+  `ranking_not_final`. Une semaine au chrono renvoie toujours une page, provisoire
+  ou définitive, et `participants = 0` affiche « Personne n'est encore classé ici ».
+  Le message « La liste complète est indisponible » est réservé aux vraies erreurs
+  (réseau, refus, réponse invalide). Cause du défaut de recette : la V2 lisait la
+  semaine passée par ce RPC en lecture seule. Or la semaine n'était finalisée que
+  par `lumen_daily_week_board`, que la V2 n'appelle pas. Sans finalisation, le RPC
+  levait `ranking_not_final`.
+- **Semaines historiques** (avant le 30 novembre 2026) : le classement à points
+  déjà publié reste celui de `daily_week_standings`, inchangé et lu comme avant ;
+  `lumen_daily_week` le finalise à la lecture s'il ne l'était pas. Aucune ligne
+  historique n'est modifiée ni recalculée.
+- **Classement du jour** : inchangé, filtre Mes amis compris. Un rattrapage n'y
+  figure pas (`daily_runs.catchup`) : son temps compte pour la semaine, à la date
+  du défi rattrapé, mais ne modifie ni le podium ni les rangs figés du jour.
+- **Rattrapage** : Premium (ou aperçu QA Premium) seulement, imposé par le serveur.
+  Il porte sur un jour passé de la semaine en cours, jamais entamé.
+  `lumen_daily_catchup` lit la grille sans rien créer : une ouverture ne compte pas.
+  `lumen_daily_catchup_begin` est appelé au premier geste et engage l'unique
+  tentative officielle (même ligne `(user_id, day)` au rechargement). Après un
+  abandon ou un jour déjà joué, aucun rattrapage n'est possible. Il faut terminer
+  avant lundi 0 h (`lumen_daily_finish` clôt sinon la tentative sans classement).
+  Un entraînement reste local et ne compte pas.
+- **Ma semaine (V2)** : ouverture par défaut sur « Classement de la semaine »,
+  Général, semaine en cours, mention « Provisoire ». Une coche verte marque un jour
+  terminé, une croix rouge un jour manqué ou abandonné ; un jour à venir ou le jour
+  en cours non joué n'a aucun symbole. Le choix semaine ou jour actualise le podium
+  et la liste sur place. Sur un jour manqué rattrapable, Premium voit « Rattraper le
+  défi » ; un compte gratuit voit « Rattrapable avec Premium » et « Découvrir
+  Premium » (offre existante). Le titre de la période est court (« 7–13 déc. »)
+  et les flèches sont des boutons carrés.
+- **Pop-up de clôture** : `lumen_daily_recap` renvoie `week_closure` une seule fois
+  par compte (`daily_recap_seen.closure_monday`, tous appareils). Il porte sur la
+  dernière semaine au chrono close où le joueur a terminé un défi. Il remplace le
+  bilan à points de cette semaine et des jours inclus. Le pop-up présente le podium
+  figé (temps cumulés), le rang personnel si le joueur est classé, une croix et un
+  seul bouton « Jouer le défi du jour ». Une semaine sans podium affiche « Personne
+  n'a terminé les sept défis cette semaine », sans résultat inventé. Correctif
+  lié : `#successOverlay` (affiché par classe) bloquait en permanence la condition
+  « ciel inactif ». Les bilans existants ne pouvaient donc jamais apparaître ; ils
+  sont maintenant réveillés aussi lorsque le profil est vérifié.
+- **Coût Free-first** : aucune nouvelle lecture périodique. Ma semaine et la page
+  du classement gardent leurs lectures bornées ; le pop-up réutilise la lecture
+  quotidienne du bilan ; un rattrapage ajoute une lecture à l'ouverture et un appel
+  au premier geste.
+- **Tests** : fixture SQL (provisoire, pénalités, amis, liste vide, gratuit/Premium,
+  ouverture gratuite, unicité, abandon, finalisation du jour, clôture Paris,
+  dimanche après minuit, gel idempotent, pop-up unique, semaine sans podium,
+  semaine historique, droits, effacement). Navigateur
+  `v2-week-chrono-browser-tests.mjs` à 390 × 844 et 360 × 640. Node
+  `daily-week-tests.mjs`, `daily-recaps-tests.mjs`. L'application en production
+  et la recette réelle d'une clôture nécessitent leurs propres preuves.

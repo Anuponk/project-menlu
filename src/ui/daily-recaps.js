@@ -1,15 +1,67 @@
-import {escapeDaily,formatDailyDate,formatWeekRange,renderDailyBoard} from './daily-view.js';
+import {escapeDaily,formatDailyDate,formatWeekRange,formatDayRange,renderDailyBoard} from './daily-view.js';
 import {addDays} from '../campaign/daily-challenge.js';
+import {createPodium} from './podium.js';
+
+// #1101: « La semaine est terminée ! » — shown once per account after the Monday
+// 0 h (Paris) closure, on Mon ciel. Frozen podium of cumulated official times and
+// the personal rank when ranked; a week without podium invents nothing.
+export function createWeekClosure(document,recap,{t,locale,formatDuration,onClose,onPlay}) {
+  const board=recap.board||{},top=Array.isArray(board.top)?board.top:[];
+  const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
+  const root=el('div');root.classList.add('daily-celebration','daily-closure');
+  root.id='dailyWeekClosure';
+  root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-labelledby','dailyClosureTitle');
+  const card=el('div');card.classList.add('daily-celebration-card','daily-closure-card');
+  const close=el('button','daily-closure-close','\u00d7');
+  close.type='button';close.setAttribute('aria-label',t('app.close'));close.dataset.action='close';
+  const art=document.createElementNS?document.createElementNS('http://www.w3.org/2000/svg','svg'):el('span');
+  art.setAttribute('class','daily-closure-art');art.setAttribute('viewBox','0 0 160 64');art.setAttribute('aria-hidden','true');
+  if(document.createElementNS){
+    const line=document.createElementNS('http://www.w3.org/2000/svg','polyline');
+    line.setAttribute('points','8,58 44,44 80,52 120,16 152,50');art.append(line);
+    for(const [x,y] of [[8,58],[44,44],[80,52],[120,16],[152,50]]){const star=document.createElementNS('http://www.w3.org/2000/svg','circle');star.setAttribute('cx',x);star.setAttribute('cy',y);star.setAttribute('r',x===120?5:4);art.append(star)}
+  }
+  const title=el('h2','',t('daily.closureTitle'));title.id='dailyClosureTitle';
+  const period=el('p','daily-closure-period',formatDayRange(recap.day,addDays(recap.day,6),locale()));
+  card.append(close,art,title,period);
+  const rank=Number(board.me?.rank);
+  if(rank>0)card.append(el('p','daily-closure-rank',t('daily.closureRank',{rank:t('daily.ordinal',{count:rank},{type:'ordinal'})})));
+  if(top.length){
+    card.append(createPodium(document,top.map(row=>({...row,place:row.rank})),{value:row=>formatDuration(row.score),t}));
+    card.append(el('p','daily-closure-note',t('daily.closureNote')));
+  }else card.append(el('p','daily-closure-note',t('daily.closureEmpty')));
+  const play=el('button','daily-closure-play',t('daily.closurePlay'));play.type='button';play.dataset.action='play';
+  card.append(play);root.append(card);
+  root.addEventListener('click',event=>{
+    const action=event.target.closest('button')?.dataset.action;
+    if(action==='close'||event.target===root)onClose();
+    if(action==='play'){onClose();onPlay()}
+  });
+  root.addEventListener('keydown',event=>{
+    if(event.key==='Escape'){event.preventDefault();event.stopPropagation();onClose()}
+    if(event.key==='Tab'){
+      const buttons=[close,play],index=buttons.indexOf(document.activeElement);
+      if(event.shiftKey&&index<=0){event.preventDefault();play.focus()}
+      else if(!event.shiftKey&&index===buttons.length-1){event.preventDefault();close.focus()}
+    }
+  });
+  return {root,focus:()=>play.focus({preventScroll:true})};
+}
 
 // The server claims one latest recap per account. Keep a received recap until
 // the player returns to an idle sky, including when a request finishes late.
-export function setupDailyRecaps({document,context,read,t,locale,formatDuration,openBoard,celebrate,ownerChanged}) {
+export function setupDailyRecaps({document,context,read,t,locale,formatDuration,openBoard,celebrate,ownerChanged,playDaily=()=>{}}) {
   let scope=null,attempted=null,busy=false,pending=null,overlay=null,opener=null;
   const close=()=>{
     overlay?.remove();overlay=null;
     if(opener?.isConnected)opener.focus({preventScroll:true});
   };
   function show(recap) {
+    if(recap.kind==='week_closure'){
+      const closure=createWeekClosure(document,recap,{t,locale,formatDuration,onClose:close,onPlay:playDaily});
+      opener=document.activeElement;overlay=closure.root;document.body.append(closure.root);closure.focus();celebrate?.();
+      return;
+    }
     const weekly=recap.kind==='week',board=recap.board;
     const card=document.createElement('div');
     card.classList.add('daily-celebration','daily-recap');
@@ -65,7 +117,7 @@ export function setupDailyRecaps({document,context,read,t,locale,formatDuration,
       if(scope!==requestScope)return;
       const latest=context();
       if(latest.owner!==c.owner||latest.client!==c.client)return;
-      if(!recap||!['day','week'].includes(recap.kind)||!recap.board?.final)return;
+      if(!recap||!['day','week','week_closure'].includes(recap.kind)||!recap.board?.final)return;
       if(latest.safe)show(recap);else pending=recap;
     } catch {
       // Keep the once-per-account/day bound while an older server is deployed.

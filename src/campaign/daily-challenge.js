@@ -103,6 +103,10 @@ export function createDailyClient(supabase){
   board:day=>rpc('lumen_daily_board',{p_day:day??null}),
   week:day=>rpc('lumen_daily_week',{p_day:day??null}),
   weekBoard:day=>rpc('lumen_daily_week_board',{p_day:day??null}),
+  // #1101: Premium catch-up of a missed day of the current week. Reading the grid
+  // never starts anything; catchupBegin is the first gesture (one official attempt).
+  catchup:day=>rpc('lumen_daily_catchup',{p_day:day}),
+  catchupBegin:(day,operationId)=>rpc('lumen_daily_catchup_begin',{p_day:day,p_operation_id:operationId}),
   recap:()=>rpc('lumen_daily_recap')
  };
 }

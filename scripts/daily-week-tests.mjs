@@ -65,3 +65,26 @@ console.log('daily week summary: ok');
 const english = {t:createTranslator({locale:'en'}).t,locale:'en'};
 assert.match(renderDailyWeek(s,{...english,formatDuration:fmt}),/Best overall rank.*<strong>2nd<\/strong> of 40.*Rankings are provisional/s);
 assert.match(formatWeekRange('2026-11-30','2026-12-06',english),/Week of November 30 to December 6/);
+
+// #1101 Ma semaine V2: marks, catch-up offers and weekly chrono progress.
+{
+ const {weekBoardState}=await import('../src/campaign/daily-week.js');
+ const run=(catchup=false)=>({score:60,catchup});
+ const week={monday:'2026-11-30',scoring:'chrono',closed:false,premium:true,required:4,completed:3,days:[
+  {day:'2026-11-30',state:'completed',run:run()},{day:'2026-12-01',state:'completed',run:run(true)},
+  {day:'2026-12-02',state:'missed',catchup_open:true},{day:'2026-12-03',state:'completed',run:run()},
+  {day:'2026-12-04',state:'future'},{day:'2026-12-05',state:'future'},{day:'2026-12-06',state:'future'}]};
+ const v=weekBoardState(week,'2026-12-03');
+ assert.deepEqual(v.days.map(d=>d.mark),['done','done','missed',null,null,null,null].map((m,i)=>i===3?'done':m));
+ assert.equal(v.days[2].catchup,'premium','Premium sees « Rattraper le défi »');
+ assert.deepEqual(v.missing,['2026-12-02']);assert.equal(v.ranked,false);assert.equal(v.scoring,'chrono');
+ assert.equal(weekBoardState({...week,premium:false},'2026-12-03').days[2].catchup,'offer','free accounts get the Premium offer');
+ assert.equal(weekBoardState({...week,closed:true},'2026-12-07').days[2].catchup,null,'no catch-up after the closure');
+ const today=weekBoardState({...week,days:week.days.map(d=>d.day==='2026-12-03'?{day:d.day,state:'missed'}:d)},'2026-12-03');
+ assert.equal(today.days[3].mark,null,'today stays open: no cross');
+ const abandoned=weekBoardState({...week,days:week.days.map(d=>d.day==='2026-12-02'?{day:d.day,state:'abandoned',catchup_open:false}:d)},'2026-12-03');
+ assert.equal(abandoned.days[2].mark,'missed');assert.equal(abandoned.days[2].catchup,null,'an abandon is never caught up');
+ assert.equal(weekBoardState({...week,completed:4},'2026-12-03').ranked,true);
+ assert.equal(weekBoardState({monday:'2026-11-23',scoring:'points',days:[]},'2026-12-03').scoring,'points');
+ console.log('daily week V2 marks and catch-up: ok');
+}

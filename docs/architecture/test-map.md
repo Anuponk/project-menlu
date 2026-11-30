@@ -23,7 +23,7 @@ roles, owner, expiry and global flag on a disposable database.
 Compétition V2 #1101 §8: `competition-ranking-tests.mjs` rejects legacy incomplete
 boards and invalid windows; `daily-attempt-storage-tests.mjs` uses the real engine
 to preserve campaign evidence across isolated runs, account changes and write
-failures. `v2-competition-browser-tests.mjs` covers normal entry, full pagination,
+failures. `v2-week-chrono-browser-tests.mjs` (#1101) covers the provisional weekly chrono view, day marks, Premium/free catch-up offers, the first-gesture catch-up and the closure pop-up; `fixtures/daily-week-chrono-1101.sql` the server rules. `v2-competition-browser-tests.mjs` covers normal entry, full pagination,
 reversed scope responses, historical/missed/future days, quest return/replay,
 Premium archive reload and official begin failure with a paused campaign, FR/EN/ES
 at 360×640. The 30/11 regressions also cover the daily dot after completion,
