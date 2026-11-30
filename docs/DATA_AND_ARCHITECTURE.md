@@ -197,6 +197,10 @@ No writes, restore path, new persistence or gameplay effects. Manual review and
 secure delivery are mandatory; see [procedure](ACCOUNT_RIGHTS_RUNBOOK.md).
 Production migration remains unauthorized; PR stays draft. Proposed retention
 criteria are [separate from implemented behavior](PRIVACY_RETENTION_PROPOSAL.md).
+## Défis weekly chrono and Premium catch-up — #1101
+
+Migration `20261130120000_daily_week_chrono_catchup_1101.sql` (#1101, additive) adds `daily_runs.catchup` (default false) and `daily_recap_seen.closure_monday`, plus private tables `daily_week_chrono_finalized` (rule) and `daily_week_chrono_standings` / `daily_week_chrono_friends` (player-owned, erased with the account, same guards as #1015). The weekly chrono ranking is derived from completed official runs; the historical points tables are left untouched. A Premium catch-up writes the same unique `(user_id, day)` official row, only through `lumen_daily_catchup_begin`. Nothing changes in progression, wallet, rewards or entitlements. Rules: `docs/DAILY_CHALLENGE.md` « Semaine au chrono et rattrapage ».
+
 ## Paused Série de lumière — #752
 
 Migration `20261116090000_pause_daily_light_streak_752.sql` (idempotent; production application by the owner) adds the private table `lumen_commands.feature_flags` (no player access) with `daily_light_streak=false`, and redefines `lumen_commands.claim_quest_daily` — the single server route used by `lumen_claim_daily`, the wallet command, `commit_quest` and the legacy victory command. While the flag is off it still records the day in `lumen.daily_progress` but never credits `lumen.engagement_state`. Rule details: [PROGRESSION](PROGRESSION.md#série-de-lumière-en-pause-752). The flag table holds no player data and is classified `retain-rule` in `lumen_privacy.policy()` by the fix `20261116195500_feature_flags_privacy_752.sql`; without it, `review_erasure` refused every account erasure. Fixture: `scripts/fixtures/daily-streak-pause.sql`.

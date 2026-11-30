@@ -1319,8 +1319,8 @@ const {loadLumenProfile,saveLumenNickname,loadEntitlements,loadInternalCapabilit
   cloudProfileFailure=null;
   cloudProfileReady=true;
   // #1101: a verified profile is the last condition of an idle sky; the closure
-  // pop-up and recaps may now be claimed (after module evaluation, no TDZ).
-  setTimeout(()=>void dailyRecaps?.wake());
+  // pop-up and recaps may now be claimed (listener below, after module evaluation).
+  setTimeout(()=>globalThis.document?.dispatchEvent?.(new Event('lumen:profile-ready')));
   verifiedOfflineOwnerId=lumenUser?.id??null;
   if(networkUnavailable)setNetworkUnavailable(false);
   if(navigator.onLine!==false)rememberVerifiedOfflineOwner(localStorage,verifiedOfflineOwnerId,Date.now(),cloud);
@@ -7539,6 +7539,7 @@ dailyRecaps=setupDailyRecaps({document,t,locale:dailyLocale,formatDuration,
 });
 new MutationObserver(()=>void dailyRecaps.wake()).observe(document.getElementById('mapModal'),{attributes:true,attributeFilter:['hidden']});
 document.addEventListener('visibilitychange',()=>void dailyRecaps.wake());
+document.addEventListener('lumen:profile-ready',()=>void dailyRecaps.wake());
 void dailyRecaps.wake();
 if(!previewDay)void initializeAccountSession().then(async()=>{
  await gameBoot;queueUxVariant();
