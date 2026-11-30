@@ -1,6 +1,15 @@
 -- Runs after the historical private-access and ranking fixtures in a disposable DB.
 begin;
 
+-- Keep the original naming policy outside the single public-switch exception.
+do $$ begin
+ begin
+  insert into lumen_commands.feature_flags(name,enabled) values('arbitrary_v2',false);
+  raise exception 'flag naming guard was widened';
+ exception when check_violation then null;
+ end;
+end $$;
+
 update lumen_commands.feature_flags set enabled = true where name = 'ux_preview';
 
 set local role anon;

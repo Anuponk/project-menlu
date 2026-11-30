@@ -36,6 +36,13 @@ La coexistence réelle et le retour V2 → V1 seront testés à ce moment.
   parcours Compétition V2, et que la bêta privée fonctionne toujours.
 - Après validation, l’opérateur passe uniquement `lumen_commands.feature_flags`
   (`name = 'ux_v2_public'`) à `enabled = true` et actualise `updated_at`.
+
+  ```sql
+  update lumen_commands.feature_flags
+  set enabled=true, updated_at=now() where name='ux_v2_public';
+  select public.lumen_ux_v2_public(); -- true
+  ```
+
   Tester un nouveau navigateur invité, un compte de recette ordinaire, une
   reprise d’essai en pause et le lien daté du calendrier de l’Avent. La V2
   n’inscrit pas de préférence de bêta pour ces joueurs, ne modifie aucun droit
@@ -60,6 +67,18 @@ La coexistence réelle et le retour V2 → V1 seront testés à ce moment.
   existant la reprend à sa prochaine lecture réussie et au point sûr suivant.
   Les clients déconnectés ou une partie déjà engagée ne basculent pas de force.
   Si nécessaire seulement, restaurer ensuite les actifs par le circuit exact-SHA.
+
+  ```sql
+  update lumen_commands.feature_flags
+  set enabled=false, updated_at=now() where name='ux_v2_public';
+  select public.lumen_ux_v2_public(); -- false
+  ```
+
+  Vérifier le SHA exact publié dans `/build-info.json`, puis l’interface dans
+  deux profils distincts (invité et compte ordinaire sans capacité bêta).
+  `document.documentElement.dataset.ux` doit valoir `v2` après activation au
+  point sûr ; les quatre onglets doivent rester accessibles sur les fiches et
+  podiums. Le retour arrière ne nécessite de supprimer aucune sauvegarde.
 
 ## Niveaux de recette
 

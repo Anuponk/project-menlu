@@ -619,6 +619,15 @@ desired choice.
 
 ## Cloud persistence contract
 
+The public V2 default (#1109) uses the independent operator flag `ux_v2_public`.
+`lumen_ux_v2_public()` exposes only that boolean to guests and accounts. The existing
+authenticated ranking gate remains server-owned; anonymous sessions gain no ranking
+permission. Off restores the private beta without changing capabilities or choices.
+The tab-local `lumenV2AttemptViewV1` marker stores only owner/quest/attempt identity
+to retain presentation for that same paused run; it contains no board, clock,
+progress, reward or receipt and never authorizes access. Interface changes wait
+for the existing safe-point guards. See [activation and rollback](LUMEN_V2_QA.md#mise-en-service-publique-1109).
+
 The dated acquisition flow keeps its guest challenge receipt outside the
 cloud profile and adventure progress. The existing authentication hydration
 still verifies the destination owner before trying a claim. A branded signup
