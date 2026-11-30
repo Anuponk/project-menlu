@@ -1,6 +1,6 @@
-// #1081 PR 2 · Real page: the V2 Mon ciel overview under a LUMEN Lab grant and a stored
-// V2 choice (fixture backend). Arrival in Mon ciel, one card per catalogue
-// constellation, vertical scrolling, overview filter, detail and return, and the V1 witness.
+// #1081 PR 2 · Real page: the shipped V2 Mon ciel overview (fixture backend). Arrival
+// in Mon ciel, one card per catalogue constellation, vertical scrolling, overview
+// filter, detail and return, and the same V2 without any former preview grant (#1115).
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { connectBrowser, navigateAndWait, acknowledgeLearningMilestones } from './cdp-client.mjs';
@@ -367,7 +367,7 @@ try {
   ]) {
     await open({ width, height });
     let s = await state();
-    assert.equal(s.ux, 'v2', 'the grant and the stored choice render V2');
+    assert.equal(s.ux, 'v2', 'the shipped interface renders V2');
     assert.equal(s.map, true, 'D6: V2 arrives in Mon ciel');
     assert.equal(s.sky && !s.v1 && !s.detail, true, 'the V2 overview replaces the V1 pages');
     const expected = await evaluate(
@@ -985,34 +985,19 @@ try {
       enlargedRootText: true,
     });
   }
-  // Without the grant the same stored choice stays inert.
+  // #1115 lot 1: no LUMEN Lab any more. A player without the former preview grant gets
+  // the same shipped V2 and its arrival in Mon ciel; nobody reads lumen_ux_v2_access.
+  assert.equal(await evaluate('window.__labReads'), 0, 'a former grant holder never reads the Lab');
   await open({ width: 390, height: 844, grant: false, daily: 'open' });
-  const v1 = await state();
-  assert.equal(v1.ux, 'v1');
-  assert.equal(v1.sky, false);
-  assert.equal(
-    await evaluate(
-      `!document.getElementById('openDaily').hidden&&getComputedStyle(document.getElementById('openDaily')).display!=='none'`,
-    ),
-    true,
-    'V1 shows its established daily entry',
-  );
-  assert.equal(
-    await evaluate(
-      `!!(document.getElementById('hintCard').compareDocumentPosition(document.querySelector('.actions'))&Node.DOCUMENT_POSITION_FOLLOWING)`,
-    ),
-    true,
-    'V1 retains the original hint placement',
-  );
+  const ordinary = await state();
+  assert.equal(ordinary.ux, 'v2', 'ordinary players get the shipped V2');
+  assert.equal(ordinary.map && ordinary.sky && !ordinary.v1, true, 'D6: Mon ciel V2 on arrival');
   assert.deepEqual(
-    await evaluate(`({home:!!document.getElementById('v2PlayHome')&&!document.getElementById('v2PlayHome').hidden,
-      clock:!!document.getElementById('time').closest('.game-core>.status'),
-      count:!!document.getElementById('count').closest('.game-core>.status'),
-      guided:!!document.getElementById('guidedErrors').closest('.game-core>.play-options')})`),
-    { home: false, clock: true, count: true, guided: true },
-    'V1 keeps its own layout',
+    await evaluate(`({lab:!!document.getElementById('uxLabPreference'),reads:window.__labReads,boot:document.documentElement.dataset.v2Boot??null})`),
+    { lab: false, reads: 0, boot: null },
+    'no Lab selector, no Lab read, no Lab boot hint',
   );
-  results.push({ withoutGrant: 'v1' });
+  results.push({ withoutGrant: 'v2', labReads: 0 });
   assert.deepEqual(errors, []);
   if (process.argv[2])
     fs.writeFileSync(process.argv[2], JSON.stringify({ results, physicalDevice: false }, null, 2));

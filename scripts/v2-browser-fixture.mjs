@@ -20,6 +20,9 @@ export const profile = (n) => ({
   daily: { dates: {}, rewards: {} },
   challenges: {},
 });
+// #1115 lot 1: every suite using this fixture runs the shipped V2 (no local legacy
+// harness, no LUMEN Lab). `grant` only simulates a former private-preview holder,
+// which must no longer change anything nor read lumen_ux_v2_access.
 export function fixture(grant, daily, variant, controlled, locale = 'fr', accessiblePacks = []) {
   const count = variant === 'mastered' ? 100 : variant === 'mixed' ? 34 : 12;
   const p = profile(count);
@@ -90,15 +93,14 @@ export function fixture(grant, daily, variant, controlled, locale = 'fr', access
     p.legacyAdventureAccess = accessiblePacks;
   }
   return `localStorage.clear();localStorage.setItem("lumenWelcomeDayV1",new Date().toLocaleDateString("en-CA"));localStorage.setItem('lumen.locale',${JSON.stringify(locale)});localStorage.setItem('lumenPushChoice','off');
-  localStorage.setItem('lumenUxVariantV1:'+${JSON.stringify(OWNER)},'v2');
   localStorage.setItem('lumenProgressV1',${JSON.stringify(JSON.stringify(p))});for(const k of ['lumenTutorialSeen','lumenTutorialCompletedV1','lumenSkyTourSeen'])localStorage.setItem(k,'1');
   localStorage.setItem('lumenCloudOwnerId',${JSON.stringify(OWNER)});
   ${daily === 'done' ? `localStorage.setItem('lumenDailyDoneV1', JSON.stringify({day:'${DAY}',owner:'${OWNER}'}));` : ''}
   window.__startupGridShown=false;
-  if(localStorage.getItem('lumenUxVariantV1:'+localStorage.getItem('lumenCloudOwnerId'))==='v2'){
-   const watch=()=>{const core=document.querySelector('.game-core'),map=document.getElementById('mapModal');if(core&&core.getClientRects().length&&getComputedStyle(core).visibility!=='hidden'&&map?.hidden)window.__startupGridShown=true;if(document.documentElement.dataset.ux==='v2'&&map&&!map.hidden&&!document.documentElement.dataset.v2Boot)return;requestAnimationFrame(watch)};requestAnimationFrame(watch);
+  {
+   const watch=()=>{const core=document.querySelector('.game-core'),map=document.getElementById('mapModal');if(core&&core.getClientRects().length&&getComputedStyle(core).visibility!=='hidden'&&map?.hidden)window.__startupGridShown=true;if(document.documentElement.dataset.ux==='v2'&&map&&!map.hidden)return;requestAnimationFrame(watch)};requestAnimationFrame(watch);
   }
-  window.__controlRank=${!!controlled};if(window.__controlRank){window.__rankClockOffset=0;window.__realNow=Date.now;Date.now=()=>window.__realNow()+window.__rankClockOffset};window.__rankPending=[];window.__rankTargets=[];
+  window.__controlRank=${!!controlled};window.lumenLegacyUxTestHarness=false;window.__labReads=0;if(window.__controlRank){window.__rankClockOffset=0;window.__realNow=Date.now;Date.now=()=>window.__realNow()+window.__rankClockOffset};window.__rankPending=[];window.__rankTargets=[];
   window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:{user:{id:${JSON.stringify(OWNER)}}}}}),
    getUser:async()=>({data:{user:{id:${JSON.stringify(OWNER)}}}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},
    rpc:async(name,args)=>{if(name==='lumen_ranking_account')return {data:{nicknameRequired:false,withdrawn:false,participating:true}};
@@ -118,7 +120,7 @@ export function fixture(grant, daily, variant, controlled, locale = 'fr', access
     if(name==='lumen_my_quest_places'&&window.__delayQuestPlaces)await new Promise(resolve=>window.__lateQuestPlaces=resolve);
     if(name==='lumen_my_quest_places')return {data:${!!variant}?Object.fromEntries(${JSON.stringify(canonicalQuestList().map((q) => [q.id, q.constellationId, q.position]))}.filter(q=>q[1]===args.p_constellation&&q[2]!==3).map(q=>[q[0],q[2]%3+1])):{}};
     if(name==='lumen_get_internal_capabilities')return {data:${grant ? "['ux_v2_preview']" : '[]'}};
-    if(name==='lumen_ux_v2_access')return {data:${grant}};
+    if(name==='lumen_ux_v2_access'){window.__labReads++;return {data:${grant}}}
     if(name==='lumen_restore_profile')return {data:${JSON.stringify(p)}};if(name==='lumen_get_progress')return {data:${JSON.stringify(Object.keys(p.solved).map((i) => ({ puzzle_id: Number(i) + 1 })))}};
     if(name==='lumen_get_engagement')return {data:[{rewarded_days:{}}]};if(name==='lumen_cas_profile')return {data:true};
     if(name==='lumen_canonical_command_version'||name==='lumen_legacy_command_version')return {error:{code:'PGRST202'},status:404};return {data:[]}}})};`;

@@ -2194,10 +2194,11 @@ html[data-daily-boot] #localPersistenceStatus{visibility:visible}
 @media (max-width:520px){.analytics-activity .act-filters select{max-width:120px}.act-dist-row{grid-template-columns:70px 1fr 30px}}
 .analytics-activity .admin-kpi small{display:block;margin-top:3px;font-size:11px;color:#9fb1c8}
 #adminCockpit[data-analytics-current="activity"] .admin-cockpit-period{display:none}
-/* #1081 LUMEN V2 shell (PR 1): rendered only under html[data-ux="v2"] (LUMEN Lab grant). */
+/* #1081 LUMEN V2 shell: rendered only under html[data-ux="v2"] (shipped interface). */
 html:not([data-ux="v2"]) .v2-only{display:none!important}
-.v2-nav,.v2-bell{display:none}
+/* #1115: plain cold start, until the arrival in Mon ciel (account-switch-boot.js). */
 html[data-v2-boot="pending"] :is(.game-core,#mapModal){visibility:hidden}
+.v2-nav,.v2-bell{display:none}
 html[data-ux="v2"] #soundToggle,html[data-ux="v2"] #shareLumen,html[data-ux="v2"] #openSocial,html[data-ux="v2"] #dailyChip{display:none!important}
 html[data-ux="v2"] .v2-bell:not([hidden]){display:inline-grid;position:relative;place-items:center}
 .v2-bell-count{position:absolute;top:-4px;right:-4px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--lumen-gold);color:#07111d;font-size:10px;font-weight:900;line-height:17px;text-align:center}

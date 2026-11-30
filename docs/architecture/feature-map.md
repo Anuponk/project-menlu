@@ -1,10 +1,11 @@
 # Feature map
 
-LUMEN Lab (#1087): `ui/ux-lab.js` owns the scoped interface preference and
-the read guard for owner changes, offline and active attempts. The account
-menu supplies the existing authenticated context. `lumen_ux_v2_access()`
-requires the private flag and an unexpired account capability. Under a fresh
-grant and an explicit V2 choice, `ui/v2-shell.js` (#1081 PR 1) renders the V2
+Shipped V2 (#1109, #1115 lot 1): `UX_V2_RELEASED` renders the V2 interface for
+every player from the first frame; the former LUMEN Lab (`ui/ux-lab.js`, #1087)
+is removed from the client, while `lumen_ux_v2_access()` stays on the server for
+cached clients and the Compétition guard. `account-switch-boot.js` sets
+`data-v2-boot` on a plain cold start so the board and map stay unpainted until
+`game-screen.js::applyUxVariant` arrives in Mon ciel. `ui/v2-shell.js` (#1081 PR 1) renders the V2
 chrome: bottom bar (Jouer, Mon ciel, Défis, Social) and header kept on
 every screen, the board included (D44), bell on the social counter, Défi dot on
 Défis, sounds and « Partager Lumen » in Mon espace. Tabs reach existing screens by their ids; the board, attempts and

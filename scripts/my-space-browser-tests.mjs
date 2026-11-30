@@ -165,9 +165,9 @@ try {
       );
       assert.equal(menu.account, signedIn, 'account section only for signed-in players');
       assert.equal(
-        await evaluate("document.getElementById('uxLabPreference').closest('fieldset').hidden"),
-        true,
-        'normal players and guests never see LUMEN Lab',
+        await evaluate("!!document.getElementById('uxLabPreference')"),
+        false,
+        '#1115: LUMEN Lab is gone from Mon espace',
       );
       assert.equal(menu.primary, !signedIn, 'guests get sign-in as the primary action');
       assert(
@@ -256,24 +256,20 @@ try {
     /^My space · /,
   );
   results.push({ english: true });
-  await open({ width: 360, height: 640, signedIn: true, labGrant: true });
+  // #1115 lot 1: a former LUMEN Lab holder gets the shipped V2 like everyone, with
+  // no selector and no lumen_ux_v2_access read, even with a stored V2 preference.
+  await open({
+    width: 360,
+    height: 640,
+    signedIn: true,
+    labGrant: true,
+    shipped: true,
+    keepStorage: false,
+  });
+  await evaluate(`localStorage.setItem('lumenUxVariantV1:'+${JSON.stringify(OWNER)},'v1')`);
   await evaluate("document.getElementById('mobileAccount').click()");
   await sleep(100);
-  assert.equal(
-    await evaluate("document.getElementById('uxLabPreference').closest('fieldset').hidden"),
-    false,
-  );
-  await evaluate(`(()=>{
-    const preference=document.getElementById('uxLabPreference');
-    preference.value='v2';
-    preference.dispatchEvent(new Event('change',{bubbles:true}));
-  })()`);
-  await sleep(100);
-  assert.equal(
-    await evaluate(`localStorage.getItem('lumenUxVariantV1:'+${JSON.stringify(OWNER)})`),
-    'v2',
-  );
-  // #1081 PR 1: the V2 shell renders under the fresh grant and the V2 choice only.
+  assert.equal(await evaluate("!!document.getElementById('uxLabPreference')"), false);
   assert.deepEqual(
     await evaluate(`(()=>{const v=el=>!!el&&getComputedStyle(el).display!=='none';return [
       document.documentElement.dataset.ux,
@@ -281,8 +277,9 @@ try {
       v(document.getElementById('mySpaceSound')),
       v(document.getElementById('shareLumen')),
       v(document.getElementById('soundToggle')),
-      document.querySelectorAll('#v2Nav [data-v2-tab]').length]})()`),
-    ['v2', true, true, false, false, 4],
+      document.querySelectorAll('#v2Nav [data-v2-tab]').length,
+      window.labReads]})()`),
+    ['v2', true, true, false, false, 4, 0],
   );
   assert.equal(
     await evaluate(
@@ -292,22 +289,15 @@ try {
     'the V2 Mon espace (sounds, share) still fits 360x640 without scrolling',
   );
   await evaluate(
-    `window.labGrant=false;const button=document.getElementById('mobileAccount');button.click();button.click()`,
+    `const button=document.getElementById('mobileAccount');button.click();button.click();window.dispatchEvent(new Event('online'));document.dispatchEvent(new Event('visibilitychange'))`,
   );
   await sleep(100);
-  assert.equal(
-    await evaluate("document.getElementById('uxLabPreference').closest('fieldset').hidden"),
-    true,
-    'a fresh server denial hides the Lab even with a stored V2 preference',
-  );
   assert.deepEqual(
-    await evaluate(
-      `[document.documentElement.dataset.ux??'v1',document.getElementById('v2Nav').hidden,getComputedStyle(document.getElementById('shareLumen')).display!=='none']`,
-    ),
-    ['v1', true, true],
-    'a revoked grant returns to the V1 chrome',
+    await evaluate(`[document.documentElement.dataset.ux,window.labReads]`),
+    ['v2', 0],
+    'a stored V1 preference and safe points never leave the shipped V2',
   );
-  results.push({ labAccess: true, labRevocation: true, v2Shell: true });
+  results.push({ formerLabHolder: 'v2', labReads: 0, v2Shell: true });
 
   const visibleV2 = () => evaluate("document.documentElement.dataset.ux === 'v2'");
   // #1109: the shipped interface is V2 from the first painted frame, whatever the
@@ -335,8 +325,8 @@ try {
     });
     const state = await evaluate(`({map:!document.getElementById('mapModal').hidden,
       saved:localStorage.getItem('lumenUxVariantV1:'+ ${JSON.stringify(OWNER)}),
-      choices:document.getElementById('uxLabPreference').closest('fieldset').hidden})`);
-    assert.deepEqual(state, { map: true, saved: null, choices: true }, 'normal start: Mon ciel');
+      lab:!!document.getElementById('uxLabPreference')})`);
+    assert.deepEqual(state, { map: true, saved: null, lab: false }, 'normal start: Mon ciel');
   }
 
   // An already open pre-update page (legacy V1 build) is never changed under the
