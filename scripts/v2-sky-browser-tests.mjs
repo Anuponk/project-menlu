@@ -597,6 +597,27 @@ try {
   }
   assert.equal(shop, true, 'swiping across adventures reaches the locked one and its shop');
   results.push({ swipe: true });
+  // #1115 lot 2d: at 320 × 568 a quest review keeps the V2 header and bar reserved;
+  // the drawing yields first (≥ 72 px) so the badges stay in view above the bar.
+  // (With a ranking, the full list below may scroll by design.)
+  {
+    await open({ width: 320, height: 568 });
+    await evaluate(`document.querySelector('#v2Sky .v2-card[aria-disabled="false"]').click()`);
+    await sleep(150);
+    await evaluate(`document.querySelector('#v2Sky .v2-quest-row[data-state="solved"]').click()`);
+    await sleep(500);
+    const review = await evaluate(`(()=>{const o=document.getElementById('skyReveal'),card=o.querySelector('.sky-reveal-card'),canvas=document.getElementById('skyRevealCanvas'),nav=document.getElementById('v2Nav');
+      const c=card.getBoundingClientRect(),badges=document.getElementById('skyRevealRewards').getBoundingClientRect();
+      return {review:!o.hidden&&o.classList.contains('quest-review'),canvas:Math.round(canvas.getBoundingClientRect().height),
+        nav:!nav.hidden&&getComputedStyle(nav).display!=='none',clear:c.bottom<=nav.getBoundingClientRect().top+1,
+        badges:badges.top>=c.top&&badges.bottom<=c.bottom}})()`);
+    assert.deepEqual(
+      { ...review, canvas: review.canvas >= 72 && review.canvas < 100 },
+      { review: true, canvas: true, nav: true, clear: true, badges: true },
+      'the review yields its drawing at 320 × 568: ' + JSON.stringify(review),
+    );
+    results.push({ reviewFits320: true });
+  }
   // #1123: badges stay readable without colour (Samsung Internet dark sites, greyscale):
   // earned = filled medallion with a solid edge, missing = hollow one with a dotted edge,
   // four on one line from 320 px, and the page declares its dark colour scheme.

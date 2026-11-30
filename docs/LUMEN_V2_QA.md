@@ -249,11 +249,11 @@ tourner en V2, garder sa couverture métier, puis retirer son recours au banc.
    disponible jusqu’à la fin du lot. **2a (fait)** : la V2 livrée est le défaut de
    `connectBrowser()` ; 28 des 50 suites passent en V2 sans modification (30 en local ; `play-review-navigation`, qui clique des cartes Mon ciel V1 masquées, et `iau-completion-cloud` ont échoué en CI et restent sur le banc). Restent
    sur le banc, par `connectBrowser({legacyUx:true})` : `abandon-attempt`,
-   `account-session`, `adventure-mastery`,
+   `account-session`,
    `campaign-resume`, `canonical-replay` (avec `daily-challenge-browser`),
-   `desktop-layout`, `drag-cascade`, `browser-tests`, `landscape-layout`, `late-game`, `learning`,
+   `browser-tests`, `learning`,
    `quest-review`, `sky-navigation`,
-   `ux-cleanup-tests`, `ux-lot`, `victory-pending`, `play-review-navigation`, ainsi que les outils marketing
+   `ux-cleanup-tests`, `ux-lot`, `play-review-navigation`, ainsi que les outils marketing
    `landing-assets`, `promo-og-assets` et `ui-equivalence`.
    **2b (fait)** : `playFromSky()` (`cdp-client.mjs`) attend l’arrivée V2 dans
    Mon ciel (`lumenDiagnostics.uxArrived()`) puis revient à la grille par l’onglet
@@ -278,6 +278,34 @@ tourner en V2, garder sa couverture métier, puis retirer son recours au banc.
    colonne à 1024 px). Décision produit : compacter ces écrans en V2 ou amender les
    contrats. `abandon-attempt` attend le sablier V2 de #1122 ; `play-review-navigation`
    passe encore par le détail Mon ciel V1 masqué.
+   **2d (fait, arbitrage « compacter en V2 »)** : la barre et l’en-tête restent (D44)
+   et les écrans V2 sont resserrés. La réserve de navigation ne vaut que pour les
+   résultats et revues non célestes, selon l’écran et non l’état cloud : la maîtrise
+   d’aventure garde toute sa hauteur (#705) et une victoire en attente ne saute plus
+   à la confirmation. Sur écran court, la revue de quête laisse céder le dessin
+   (≥ 72 px). En paysage court (#830) : en-tête et barre compacts, grille dimensionnée
+   et alignée en haut, sans réserve d’aide sous la grille ; la barre ne couvre jamais
+   la grille. Le bandeau QA ne prend plus de place dans le flux en V2. Passent en V2 :
+   `adventure-mastery`, `victory-pending`, `landscape-layout` (avec une assertion
+   « barre ») et `desktop-layout` (bandeau `#v2PlayHead`). `drag-cascade` aussi :
+   la petite grille venait du bandeau QA. Reste : `browser-tests`, dont la finale
+   320 × 568 avec encoche de 18 px déborde de 42 px en V2 (marge de sécurité
+   probablement comptée deux fois) et passe encore par le Mon ciel V1.
+   **2e (fait)** : `openV2Quest()` (`cdp-client.mjs`) ouvre une quête comme un joueur
+   dans le Mon ciel V2 (onglet, flèches d’aventure, carte, ligne). `late-game` passe
+   en V2 (quête finale par le Mon ciel V2, retour à Jouer après rechargement).
+   `iau-completion-cloud` tolère le rechargement d’hydratation prévu (#1131).
+   **Restent sur le banc, avec un écart de parité V2 à trancher avant les lots 3 et 4** :
+   - `account-session` (module `completed-quest-hold-browser`) : la carte V1 explique
+     « quête terminée, en attente de synchronisation » (#537, libellé, infobulle, note
+     du ciel) ; la ligne V2 passe par les mêmes garde-fous, sans cette explication ;
+   - `ux-lot` : libellé V1 « Quête N » (ordinal global) et raccourci
+     `completedQuestNext` ; l’en-tête V2 affiche « Constellation · Quête x/10 » ;
+   - `abandon-attempt` : sablier de rejeu sur la carte (#1122) ;
+   - `quest-review`, `sky-navigation`, `play-review-navigation`, `campaign-resume`,
+     `canonical-replay`, `learning` : parcours du Mon ciel V1 (rail, pages, détail,
+     cadenas de badges), à réécrire sur le Mon ciel V2 suite par suite ;
+   - `browser-tests` : finale 320 × 568 avec encoche (+42 px) et entrée par le Mon ciel V1.
 3. **Doublons d’en-tête et de Mon ciel** : `#shareLumen`, `#mapShareLumen`,
    `#socialHubClose`, bandeaux Défi V1 démontrés morts. Les cibles cliquées par
    la V2 restent jusqu’à ce que leurs gestionnaires soient appelés directement.
