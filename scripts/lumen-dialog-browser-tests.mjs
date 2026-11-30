@@ -35,10 +35,18 @@ const copy = {
   en: { title: 'Clear your placements?', keep: 'Keep playing', yes: 'Clear' },
 };
 
+// #1115: the V2 board settles its size asynchronously; tap only once the cell is
+// stable and really under the pointer (the assertion itself is unchanged).
 async function tapCell(row, col) {
-  const point = await evaluate(
-    `(()=>{const el=document.querySelector('.cell[data-row="${row}"][data-col="${col}"]');el.scrollIntoView({block:'center'});const r=el.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()`,
-  );
+  let point = null;
+  for (let i = 0; i < 40; i++) {
+    const next = await evaluate(
+      `(()=>{const el=document.querySelector('.cell[data-row="${row}"][data-col="${col}"]');el.scrollIntoView({block:'center'});const r=el.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2,hit=document.elementFromPoint(x,y);return {x,y,hit:!!hit&&(hit===el||el.contains(hit))}})()`,
+    );
+    if (next.hit && point && point.x === next.x && point.y === next.y) break;
+    point = next;
+    await sleep(50);
+  }
   for (const type of ['mousePressed', 'mouseReleased'])
     await send('Input.dispatchMouseEvent', { type, ...point, button: 'left', clickCount: 1 });
   await sleep(60);
