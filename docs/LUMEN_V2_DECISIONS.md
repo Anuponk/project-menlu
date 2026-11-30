@@ -172,3 +172,15 @@ L’entraînement ne modifie pas le classement et revient à la sélection préc
 Le bandeau Mon ciel réserve les côtés aux flèches, puis une ligne au rang doré et
 au lien de classement sans cadre. Les vues aventure et quête existantes conservent
 leur contexte de retour. Aucun changement V1, barème, droit ou schéma serveur.
+
+## Recette ciblée #1101, commentaires du 29 novembre
+
+La grille V2 aligne Gardiens et chrono, avec des chiffres de même taille et le
+signal Rapidité sous le temps. Le libellé Chrono officiel disparaît ; le mode
+d’entraînement reste identifié dans l’en-tête. Les quêtes terminées perdent leur
+petite coche, sans changement du rond doré de maîtrise ni du filtre À compléter.
+
+Le conteneur commun distingue la consultation et le résultat acquitté des
+animations et récompenses encore en attente. Les quatre onglets restent accessibles
+sur la fiche avec podium, depuis Mon ciel comme depuis les classements. Les retours
+contextuels sont conservés et la fiche réserve la place de la barre inférieure.

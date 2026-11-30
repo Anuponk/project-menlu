@@ -26,22 +26,33 @@ const profile = (n) => ({
   daily: { dates: {}, rewards: {} },
   challenges: {},
 });
-function fixture(signedIn, locale, labGrant) {
+function fixture(signedIn, locale, labGrant, publicFlag, keepStorage, standalone) {
   const p = profile(signedIn ? 12 : 2);
-  return `localStorage.clear();localStorage.setItem('lumen.locale',${JSON.stringify(locale)});localStorage.setItem('lumenPushChoice','off');
-  window.labGrant=${labGrant};
-  localStorage.setItem('lumenProgressV1',${JSON.stringify(JSON.stringify(p))});for(const k of ['lumenTutorialSeen','lumenTutorialCompletedV1','lumenSkyTourSeen'])localStorage.setItem(k,'1');
+  return `${keepStorage ? '' : 'localStorage.clear();'}localStorage.setItem('lumen.locale',${JSON.stringify(locale)});localStorage.setItem('lumenPushChoice','off');
+  window.labGrant=${labGrant};window.publicFlag=${JSON.stringify(publicFlag)};window.publicReads=0;window.labReads=0;
+  ${standalone ? "Object.defineProperty(navigator, 'standalone', {value:true});" : ''}
+  ${keepStorage ? '' : `localStorage.setItem('lumenProgressV1',${JSON.stringify(JSON.stringify(p))});`}for(const k of ['lumenTutorialSeen','lumenTutorialCompletedV1','lumenSkyTourSeen'])localStorage.setItem(k,'1');
   ${signedIn ? `localStorage.setItem('lumenCloudOwnerId',${JSON.stringify(OWNER)});` : ''}
   window.supabase={createClient:()=>({auth:{getSession:async()=>(${signedIn}?{data:{session:{user:{id:${JSON.stringify(OWNER)}}}}}:{data:{session:null}}),
    getUser:async()=>({data:{user:${signedIn ? `{id:${JSON.stringify(OWNER)}}` : 'null'}}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},
    rpc:async(name)=>{if(name==='lumen_ranking_account')return {data:{nicknameRequired:false,withdrawn:false,participating:true}};
     if(name==='lumen_get_internal_capabilities')return {data:${labGrant ? "['ux_v2_preview']" : '[]'}};
-    if(name==='lumen_ux_v2_access')return {data:window.labGrant};
+    if(name==='lumen_ux_v2_access'){window.labReads++;return {data:window.labGrant}};
+    if(name==='lumen_ux_v2_public'){window.publicReads++;if(window.publicFlag==='held')return new Promise(r=>window.resolvePublicV2=v=>{window.publicFlag=v;r({data:v})});return {data:window.publicFlag}};
     if(name==='lumen_restore_profile')return {data:${JSON.stringify(p)}};if(name==='lumen_get_progress')return {data:Array.from({length:${signedIn ? 12 : 2}},(_,i)=>({puzzle_id:i+1}))};
     if(name==='lumen_get_engagement')return {data:[{rewarded_days:{}}]};if(name==='lumen_cas_profile')return {data:true};
     if(name==='lumen_canonical_command_version'||name==='lumen_legacy_command_version')return {error:{code:'PGRST202'},status:404};return {data:[]}}})};`;
 }
-async function open({ width, height, signedIn, locale = 'fr', labGrant = false }) {
+async function open({
+  width,
+  height,
+  signedIn,
+  locale = 'fr',
+  labGrant = false,
+  publicFlag = false,
+  keepStorage = false,
+  standalone = false,
+}) {
   await send('Emulation.setDeviceMetricsOverride', {
     width,
     height,
@@ -49,7 +60,7 @@ async function open({ width, height, signedIn, locale = 'fr', labGrant = false }
     deviceScaleFactor: 1,
   });
   const { identifier } = await send('Page.addScriptToEvaluateOnNewDocument', {
-    source: fixture(signedIn, locale, labGrant),
+    source: fixture(signedIn, locale, labGrant, publicFlag, keepStorage, standalone),
   });
   await navigateAndWait({ send, evaluate }, 'Page.navigate', { url: BASE });
   await send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
@@ -268,6 +279,105 @@ try {
     'a revoked grant returns to the V1 chrome',
   );
   results.push({ labAccess: true, labRevocation: true, v2Shell: true });
+
+  const visibleV2 = () => evaluate("document.documentElement.dataset.ux === 'v2'");
+  for (const [signedIn, standalone] of [
+    [false, false],
+    [false, true],
+    [true, false],
+  ]) {
+    await open({ width: 390, height: 844, signedIn, publicFlag: true, standalone });
+    assert.equal(
+      await visibleV2(),
+      true,
+      'ordinary players do not need a private grant or local selection',
+    );
+    const state = await evaluate(`({map:!document.getElementById('mapModal').hidden,
+      saved:localStorage.getItem('lumenUxVariantV1:'+ ${JSON.stringify(OWNER)}),
+      publicReads,labReads,choices:document.getElementById('uxLabPreference').closest('fieldset').hidden})`);
+    assert.deepEqual(state, { map: true, saved: null, publicReads: 1, labReads: 0, choices: true });
+  }
+
+  // Cold V1, then a public response racing the first move. Neither running
+  // nor paused board/clock is replaced; even a reload honors the same pause.
+  await open({ width: 390, height: 844, signedIn: false, publicFlag: 'held' });
+  assert.equal(await visibleV2(), false);
+  await evaluate("document.getElementById('attemptMask').click()");
+  await evaluate("document.querySelector('#board .cell').click()");
+  const attempt = () =>
+    evaluate("JSON.parse(localStorage.getItem('lumenActiveAttemptV1')||'null')");
+  const running = await attempt();
+  assert.equal(running?.state, 'RUNNING');
+  await evaluate('window.resolvePublicV2(true)');
+  await sleep(50);
+  assert.equal(await visibleV2(), false);
+  assert.equal((await attempt()).attemptId, running.attemptId);
+  await evaluate("document.getElementById('attemptPause').click()");
+  const paused = await attempt();
+  assert.ok(paused.activeDuration > 0, 'the sample contains elapsed playing time');
+  assert.equal(paused.state, 'PAUSED');
+  assert.equal(await visibleV2(), false);
+  await open({
+    width: 390,
+    height: 844,
+    signedIn: false,
+    publicFlag: true,
+    keepStorage: true,
+    standalone: true,
+  });
+  const restored = await attempt();
+  assert.equal(
+    await visibleV2(),
+    false,
+    'a restored attempt retains its safe interface until exit',
+  );
+  for (const key of ['attemptId', 'questId', 'state', 'board', 'activeDuration'])
+    assert.deepEqual(restored[key], paused[key], key);
+  assert.equal(await evaluate("document.getElementById('board').inert"), true);
+  await evaluate(
+    "document.getElementById('attemptAbandon').click();document.getElementById('abandonConfirmYes').click()",
+  );
+  await sleep(150);
+  assert.equal(await visibleV2(), true, 'the switch applies at the first safe boundary');
+
+  // An authoritative OFF read while an already updated V2 page is idle
+  // restores the legacy shell and never persists a forced preference.
+  await evaluate(`(()=>{window.publicFlag=false;const real=Date.now;
+    Date.now=()=>real()+6*60000;window.dispatchEvent(new Event('online'));Date.now=real;})()`);
+  await sleep(100);
+  assert.equal(await visibleV2(), false);
+  assert.equal(await evaluate('window.publicReads'), 2);
+  // A repeat navigation from an already active V2 tab restores its own
+  // paused presentation, not Mon ciel, when the server still grants V2.
+  await open({ width: 390, height: 844, signedIn: false, publicFlag: true });
+  await evaluate(
+    "document.querySelector('[data-v2-tab=play]').click();document.getElementById('attemptMask').click();document.querySelector('#board .cell').click()",
+  );
+  await sleep(60);
+  await evaluate("document.getElementById('attemptPause').click()");
+  const previouslyV2 = await attempt();
+  assert.equal(previouslyV2.state, 'PAUSED');
+  assert.ok(previouslyV2.activeDuration > 0);
+  await open({ width: 390, height: 844, signedIn: false, publicFlag: true, keepStorage: true });
+  assert.equal(await visibleV2(), true, 'the same V2 attempt reloads in its original view');
+  assert.equal(
+    await evaluate(
+      "document.getElementById('mapModal').hidden&&document.getElementById('board').inert",
+    ),
+    true,
+  );
+  const same = await attempt();
+  for (const key of ['attemptId', 'questId', 'state', 'board', 'activeDuration'])
+    assert.deepEqual(same[key], previouslyV2[key], key);
+
+  results.push({
+    sameV2PausedViewRestored: true,
+    publicGuest: true,
+    publicOrdinary: true,
+    standaloneFixture: true,
+    publicRollback: true,
+    pausedAttemptPreserved: true,
+  });
   assert.deepEqual(errors, []);
   if (process.argv[2])
     fs.writeFileSync(process.argv[2], JSON.stringify({ results, physicalDevice: false }, null, 2));

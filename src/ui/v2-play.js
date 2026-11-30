@@ -112,7 +112,8 @@ export function createV2Play({ document, t, getHeading = () => null }) {
     menuButton.setAttribute('aria-expanded', 'false');
     menuButton.setAttribute('aria-controls', 'v2PlayMenu');
     menuButton.addEventListener('click', () => toggleMenu(menu.hidden));
-    bar.append(guardians, pause, menuButton);
+    head.insertBefore(guardians, clock);
+    bar.append(pause, menuButton);
 
     menu = el('div', 'v2-play-menu');
     menu.id = 'v2PlayMenu';
@@ -174,7 +175,7 @@ export function createV2Play({ document, t, getHeading = () => null }) {
   // Static labels follow the language chosen in Mon espace (translateGameCopy sets <html lang>).
   function relabel() {
     head.querySelector('.v2-play-clock-label').textContent = t('v2.playClock');
-    bar.querySelector('.v2-play-guardians-label').textContent = t('v2.playGuardians');
+    head.querySelector('.v2-play-guardians-label').textContent = t('v2.playGuardians');
     menuButton.setAttribute('aria-label', t('v2.playMenu'));
     menu.setAttribute('aria-label', t('v2.playMenu'));
     menu.querySelector('.v2-play-menu-title').textContent = t('v2.playOptions');
@@ -240,7 +241,7 @@ export function createV2Play({ document, t, getHeading = () => null }) {
       bar.hidden = false;
       const clockHost = head.querySelector('.v2-play-clock');
       relocate($('time')?.parentElement, clockHost, clockHost.querySelector('.v2-play-speed'));
-      relocate($('count')?.parentElement, bar.querySelector('.v2-play-guardians'));
+      relocate($('count')?.parentElement, head.querySelector('.v2-play-guardians'));
       relocate(core.querySelector('.play-options'), menu.querySelector('.v2-play-options'));
       const actions = core.querySelector('.actions');
       if (actions) {

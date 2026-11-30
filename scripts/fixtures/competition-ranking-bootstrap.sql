@@ -3,7 +3,7 @@ do $$begin if not exists(select 1 from pg_roles where rolname='anon') then creat
 create schema auth; create schema lumen; create schema lumen_commands;
 create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.owner',true),'')::uuid $$;
 create function auth.jwt() returns jsonb language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claims',true),''),'{}')::jsonb $$;
-create table lumen_commands.feature_flags(name text primary key,enabled boolean not null);
+create table lumen_commands.feature_flags(name text primary key constraint feature_flags_name_check check(name ~ '^[a-z_]{1,64}$'),enabled boolean not null);
 create table lumen.internal_capabilities(user_id uuid,capability text,expires_at timestamptz);
 -- Same private authority as the existing Premium/Lab migration, not a client flag.
 create function lumen_commands.has_capability(p_user uuid,p_capability text)

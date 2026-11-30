@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createUxLab, UX_LAB_RECHECK_MS } from '../src/ui/ux-lab.js';
+import { createPublicV2Rollout, createUxLab, UX_LAB_RECHECK_MS } from '../src/ui/ux-lab.js';
 
 function fixture() {
   let owner = 'owner';
@@ -154,4 +154,54 @@ test('the rendered variant is V1 unless a fresh grant meets an explicit V2 choic
   assert.equal(lab.variant(), 'v1');
   assert.equal(await lab.select('v2'), true);
   assert.equal(lab.variant(), 'v2');
+});
+
+test('the public switch reads a singleton boolean once, caches safe-point reads and supports rollback', async () => {
+  let clock = 0, calls = 0, connected = false, reply;
+  let resolve;
+  const changes = [];
+  const client = {
+    rpc(name) {
+      assert.equal(name, 'lumen_ux_v2_public');
+      calls++;
+      return reply;
+    },
+  };
+  const publicUx = createPublicV2Rollout({
+    getClient: () => connected ? client : null,
+    now: () => clock,
+    onChange: () => changes.push(publicUx.enabled()),
+  });
+  assert.equal(await publicUx.ensure(), false, 'cold offline default is legacy');
+  assert.equal(calls, 0);
+  connected = true;
+  reply = new Promise(r => { resolve = r });
+  const p = publicUx.ensure();
+  assert.equal(publicUx.ensure(), p, 'concurrent checks share the request');
+  assert.equal(calls, 1);
+  assert.equal(publicUx.enabled(), false);
+  resolve({ data: true });
+  assert.equal(await p, true);
+  clock += UX_LAB_RECHECK_MS - 1;
+  assert.equal(await publicUx.ensure(), true);
+  assert.equal(calls, 1);
+  clock++;
+  reply = Promise.resolve({ data: 'false' });
+  assert.equal(await publicUx.ensure(), true, 'malformed reply cannot reverse an adopted mode');
+  clock += 60_000;
+  reply = Promise.resolve({ data: false });
+  assert.equal(await publicUx.ensure(), false);
+  assert.deepEqual(changes, [true, false]);
+});
+
+test('a hanging flag RPC is bounded and late success cannot flip the interface', async () => {
+  let finish;
+  const publicUx = createPublicV2Rollout({
+    getClient: () => ({rpc: () => new Promise(r => { finish = r })}),
+    timeout: 5,
+  });
+  assert.equal(await publicUx.ensure(), false);
+  finish({ data: true });
+  await Promise.resolve();
+  assert.equal(publicUx.enabled(), false);
 });

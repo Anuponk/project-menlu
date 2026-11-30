@@ -1,6 +1,6 @@
 # LUMEN V2 · Recette isolée et retour V1
 
-## Contrôle d’accès
+## Contrôle d’accès de la bêta privée (#1087)
 
 La migration #1087 introduit le drapeau `ux_preview` avec la valeur `false`.
 
@@ -27,7 +27,60 @@ Une révocation rend aussitôt l’habillage V1. Le changement de variante ne do
 reconstruire le plateau, le chronomètre, les droits ou les intentions en attente.
 La coexistence réelle et le retour V2 → V1 seront testés à ce moment.
 
-## Deux niveaux de recette
+## Mise en service publique (#1109)
+
+- Le nouveau drapeau serveur `ux_v2_public` est créé **désactivé**. Déployer la
+  migration additive séparément de l’activation. Vérifier ensuite le SHA exact de
+  la publication Web et les suites requises par [RELEASE.md](RELEASE.md). Avant
+  d’activer, vérifier qu’un invité lit `false`, qu’un compte ordinaire n’a pas le
+  parcours Compétition V2, et que la bêta privée fonctionne toujours.
+- Après validation, l’opérateur passe uniquement `lumen_commands.feature_flags`
+  (`name = 'ux_v2_public'`) à `enabled = true` et actualise `updated_at`.
+
+  ```sql
+  update lumen_commands.feature_flags
+  set enabled=true, updated_at=now() where name='ux_v2_public';
+  select public.lumen_ux_v2_public(); -- true
+  ```
+
+  Tester un nouveau navigateur invité, un compte de recette ordinaire, une
+  reprise d’essai en pause et le lien daté du calendrier de l’Avent. La V2
+  n’inscrit pas de préférence de bêta pour ces joueurs, ne modifie aucun droit
+  de jeu ou achat, et ne donne pas aux invités l’accès au RPC Compétition.
+- Le démarrage de la grille et les entrées directes ne dépendent pas du RPC
+  de configuration. Après résolution du démarrage, l’interface s’applique au
+  premier point sûr. Une grille active/en pause, un défi et un écran de résultat
+  ne sont pas remplacés. Une recharge dans le même onglet peut conserver
+  l’habillage V2 de la même tentative si la politique serveur le permet toujours.
+  Le calendrier invité daté conserve son parcours dédié.
+  Une ouverture à froid sans réseau conserve V1 ; une erreur temporaire ne
+  force pas un changement dans l’onglet déjà ouvert. Les clients ne sondent pas
+  en arrière-plan : relecture au démarrage, au retour au premier plan ou en ligne,
+  avec 5 min minimum entre lectures réussies dans un onglet.
+- Android (TWA) et iOS (web/PWA) utilisent la même publication Web. Les anciens
+  actifs en cache restent compatibles ; un redémarrage sûr permet au mécanisme
+  existant de service worker d’appliquer la publication. Vérifier les appareils
+  physiques séparément de la recette Chromium.
+- En cas de régression, remettre uniquement `ux_v2_public` à `false`. Ne pas
+  modifier `ux_preview`, les autorisations privées ou les données des joueurs.
+  Un nouvel onglet en ligne reprend la politique tout de suite ; un onglet
+  existant la reprend à sa prochaine lecture réussie et au point sûr suivant.
+  Les clients déconnectés ou une partie déjà engagée ne basculent pas de force.
+  Si nécessaire seulement, restaurer ensuite les actifs par le circuit exact-SHA.
+
+  ```sql
+  update lumen_commands.feature_flags
+  set enabled=false, updated_at=now() where name='ux_v2_public';
+  select public.lumen_ux_v2_public(); -- false
+  ```
+
+  Vérifier le SHA exact publié dans `/build-info.json`, puis l’interface dans
+  deux profils distincts (invité et compte ordinaire sans capacité bêta).
+  `document.documentElement.dataset.ux` doit valoir `v2` après activation au
+  point sûr ; les quatre onglets doivent rester accessibles sur les fiches et
+  podiums. Le retour arrière ne nécessite de supprimer aucune sauvegarde.
+
+## Niveaux de recette
 
 | Niveau | Usage et données | État |
 | --- | --- | --- |
