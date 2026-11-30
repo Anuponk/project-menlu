@@ -1994,6 +1994,9 @@ function selectedUxVariant(){
 }
 // Tab-local presentation hint only: never grant V2 or store a board/clock.
 const V2_ATTEMPT_VIEW='lumenV2AttemptViewV1';
+// #1109: marker as found at load, before this document records its own view: only a
+// reload of the same tab keeps showing its paused grid instead of Mon ciel.
+const bootAttemptView=(()=>{try{return sessionStorage.getItem(V2_ATTEMPT_VIEW)}catch{return null}})();
 let hintedAttemptView;
 function attemptViewKey(attempt){
  return JSON.stringify([lumenUser?.id??null,attempt.questId,attempt.attemptId]);
@@ -2039,7 +2042,11 @@ function applyUxVariant(variant){
  v2Arrived=true;
  v2Sky?.reset();
  const overlay=['pwaWelcome','skyReveal','successOverlay','tutorialOverlay','endgameOverlay','socialHub','groupRankingModal'].some(id=>isV2Visible(document.getElementById(id)));
- if(!socialChallenge&&!liveAbandonableAttempt()&&!firstWelcome?.active&&!overlay&&document.getElementById('mapModal')?.hidden)openJourneyMap(true);
+ // D6: Mon ciel is the arrival screen. A restored run is always paused (attempt engine),
+ // so it stays exactly as it was and resumes from Mon ciel or Jouer; a running run, a
+ // dated challenge or the same tab reloading its own paused view keep the board.
+ const live=liveAbandonableAttempt(),keepBoard=!!live&&(live.state!==ATTEMPT_STATES.PAUSED||bootAttemptView===attemptViewKey(live));
+ if(!socialChallenge&&!keepBoard&&!firstWelcome?.active&&!overlay&&document.getElementById('mapModal')?.hidden)openJourneyMap(true);
 }
 function updateAuthUI(){
  uxLab?.syncScope();

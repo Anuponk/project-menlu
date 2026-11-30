@@ -379,11 +379,25 @@ try {
     for (const key of ['attemptId', 'questId', 'state', 'board', 'activeDuration'])
       assert.deepEqual(restored[key], paused[key], `${label}: ${key}`);
     assert.equal(await pausedBoard(), legacyBoard, `${label}: same grid`);
+    // D6: a cold start arrives in Mon ciel; the restored run stays paused behind it.
+    assert.equal(
+      await evaluate("!document.getElementById('mapModal').hidden"),
+      true,
+      `${label}: arrives in Mon ciel`,
+    );
+    assert.equal((await attempt()).state, 'PAUSED');
+    await evaluate(`document.querySelector('#v2Nav [data-v2-tab="play"]').click()`);
+    await sleep(300);
+    if (await evaluate("!document.getElementById('v2PlayHome').hidden"))
+      await evaluate(
+        "document.querySelector('#v2PlayHome [data-v2-play-quest], #v2PlayHome .v2-play-home-quest, #v2PlayHome button')?.click()",
+      );
+    await sleep(300);
     assert.deepEqual(
       await evaluate(`({map:document.getElementById('mapModal').hidden,inert:document.getElementById('board').inert,
         mask:!document.getElementById('attemptMask').hidden,title:document.getElementById('attemptMaskTitle').textContent})`),
       { map: true, inert: true, mask: true, title: pausedTitle },
-      `${label}: paused board shown in V2, not Mon ciel`,
+      `${label}: Jouer shows the same paused board with Reprendre`,
     );
     // A real tap on a cell reaches the pause mask, never the grid.
     const cell = await evaluate(
@@ -437,6 +451,8 @@ try {
     i++
   )
     await sleep(200);
+  // A relaunched app is a new session (no tab marker), unlike a same-tab reload.
+  await evaluate('sessionStorage.clear()');
   await send('Network.emulateNetworkConditions', {
     offline: true,
     latency: 0,

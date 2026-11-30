@@ -34,7 +34,9 @@ La coexistence réelle et le retour V2 → V1 seront testés à ce moment.
 > et les comptes, même réseau lent ou hors ligne (application en cache). Le client ne
 > lit plus `lumen_ux_v2_public()` et aucun sélecteur V1 n’est proposé. Une tentative
 > créée avant la mise à jour (active ou en pause) s’ouvre telle quelle en V2, sans
-> reprise automatique du chrono. Une restauration de compte affiche « Ton ciel
+> reprise automatique du chrono. L’ouverture arrive sur Mon ciel (D6) ; la tentative
+> restaurée reste en pause et se reprend depuis Mon ciel ou Jouer. Seul un rechargement
+> du même onglet garde la grille en pause affichée. Une restauration de compte affiche « Ton ciel
 > s’éveille… » immédiatement. Le drapeau `ux_v2_public` ne pilote plus que l’accès
 > authentifié aux classements (`lumen_ux_v2_access`) ; le passer à `false` ne ramène
 > plus la V1. **Retour arrière :** livraison d’un build avec `UX_V2_RELEASED=false`
