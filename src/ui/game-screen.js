@@ -2009,6 +2009,7 @@ function restoringSameV2View(attempt){
  try{return sessionStorage.getItem(V2_ATTEMPT_VIEW)===attemptViewKey(attempt)}catch{return false}
 }
 function queueUxVariant(){
+ document.getElementById('accountSwitchHold').classList.toggle('opening-v2',selectedUxVariant()==='v2');
  if(!uxEntryReady)return;
  rememberV2AttemptView(liveAbandonableAttempt());
  if(uxChangeQueued||(selectedUxVariant()==='v2')===v2Shell.active())return;

@@ -7,6 +7,8 @@ export default Object.freeze({
   'credits.sources': "Sources et transformations documentées",
 
   'page.title': "LUMEN — Puzzle de lumière",
+  'account.openingBrand': "LUMEN",
+  'account.skyAwakens': "Ton ciel s’éveille…",
   'account.syncLoading': "Chargement de ton ciel…",
   'account.syncRestore': "Récupération de ta progression.",
   'app.retry': "Réessayer",
