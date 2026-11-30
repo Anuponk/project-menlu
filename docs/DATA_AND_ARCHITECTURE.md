@@ -619,14 +619,17 @@ desired choice.
 
 ## Cloud persistence contract
 
-The public V2 default (#1109) uses the independent operator flag `ux_v2_public`.
-`lumen_ux_v2_public()` exposes only that boolean to guests and accounts. The existing
-authenticated ranking gate remains server-owned; anonymous sessions gain no ranking
-permission. Off restores the private beta without changing capabilities or choices.
+V2 is the shipped interface (#1109): the delivery constant `UX_V2_RELEASED`
+(`src/campaign/feature-flags.js`) selects it before the first frame, for guests and
+accounts, online or offline. The client no longer reads `lumen_ux_v2_public()`; the
+operator flag `ux_v2_public` still feeds only the server-owned authenticated ranking
+gate (`lumen_ux_v2_access`), and anonymous sessions gain no ranking permission. A
+return to V1 is a delivery rollback (constant set to `false`, new build), never a
+network or flag consequence. Selection stores nothing in saves or the cloud profile.
 The tab-local `lumenV2AttemptViewV1` marker stores only owner/quest/attempt identity
-to retain presentation for that same paused run; it contains no board, clock,
-progress, reward or receipt and never authorizes access. Interface changes wait
-for the existing safe-point guards. See [activation and rollback](LUMEN_V2_QA.md#mise-en-service-publique-1109).
+to retain presentation for that same paused run (private Lab path only); it contains
+no board, clock, progress, reward or receipt and never authorizes access. A run
+created before the update opens unchanged (same attempt, board, clock, pause) in V2. See [activation and rollback](LUMEN_V2_QA.md#mise-en-service-publique-1109).
 
 The dated acquisition flow keeps its guest challenge receipt outside the
 cloud profile and adventure progress. The existing authentication hydration

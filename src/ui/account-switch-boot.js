@@ -28,6 +28,13 @@ try{
   document.addEventListener('click',event=>{if(event.target.closest?.('a[href]'))event.preventDefault()},true);
   document.addEventListener('submit',event=>event.preventDefault(),true);
  }else{
+ // #1109: paint the shipped V2 interface and its « Ton ciel s’éveille… » opening
+ // from the first frame, before any storage or network answer. Mirrors
+ // UX_V2_RELEASED (src/campaign/feature-flags.js) and its local legacy test harness.
+ if(!(location.hostname==='127.0.0.1'&&window.lumenLegacyUxTestHarness===true)){
+  document.documentElement.dataset.ux='v2';
+  document.getElementById('accountSwitchHold').classList.add('opening-v2');
+ }
  const authReturn=query.has('lumen_confirm')||query.has('code')||query.has('token_hash')||fragment.has('access_token');
  const storedSession=localStorage.getItem('sb-tjdjlavmusmncuszhsuw-auth-token');
  const owner=localStorage.getItem('lumenCloudOwnerId');

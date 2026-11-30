@@ -47,8 +47,8 @@ import {createRankingView} from './ranking.js';
 import {createVictoryPresentation} from './victory-presentation.js';
 import {CELEBRATION_CONFIG,createCelebration,rewardSlots,remarkableRewards,rankSummary,celebrationLevel} from './victory-celebration.js';
 import {streakVisual,lostStreak} from "../campaign/streak-visual.js";
-import {DAILY_LIGHT_STREAK_ENABLED} from "../campaign/feature-flags.js";
-import {createPublicV2Rollout,mountUxLab} from "./ux-lab.js";
+import {DAILY_LIGHT_STREAK_ENABLED,UX_V2_RELEASED} from "../campaign/feature-flags.js";
+import {mountUxLab} from "./ux-lab.js";
 import {createV2Shell,isV2Visible,isV2StableReveal} from "./v2-shell.js";
 import {learningStep, dragLearningStep, learningAllows, territoryNumbersVisible} from "../game/learning.js";
 import {createAnalytics,attemptAnalyticsProperties} from "../analytics/events.js";
@@ -241,6 +241,10 @@ let adminAnalytics=null;
 const qaParams=new URL(location.href).searchParams;
 const qaMode=qaParams.get("qa")==="new"?"new":null;
 const qaActive=qaMode==="new";
+// #1109: the shipped interface is a delivery constant, never a network read. A slow,
+// failed or offline lumen_ux_v2_public read can no longer show V1. Only the local
+// legacy browser harness (scripts/cdp-client.mjs) keeps the pre-release V1 shell.
+const uxV2Released=UX_V2_RELEASED&&!previewDay&&!(location.hostname==='127.0.0.1'&&window.lumenLegacyUxTestHarness===true);
 const qaFresh=qaActive&&qaParams.get("qaFresh")==="1";
 if(qaFresh){
  Object.keys(localStorage).filter(key=>key.startsWith("lumenQa")).forEach(key=>localStorage.removeItem(key));
@@ -1873,7 +1877,7 @@ function cloudReconciliationMessage(failure){
 function renderAuthUserCopy(node=document.getElementById('authUser')){
  if(node)node.textContent=lumenUser?(lumenNickname||(cloudProfileReady&&!cloudProfileDirty&&!cloudProfileFailure&&!canonicalOutboxNotice?t('sync.synced'):t('sync.pending'))):t('account.localProgress');
 }
-let uxLab,publicV2Rollout,uxEntryReady=false,uxChangeQueued=false,v2Arrived=false,v2Sky=null,v2Rankings=null;
+let uxLab,uxEntryReady=false,uxChangeQueued=false,v2Arrived=false,v2Sky=null,v2Rankings=null;
 const v2AdventurePosition=createAdventurePosition({
  rpc:(name,args)=>lumenSupabase.rpc(name,args),
  owner:()=>qaActive?null:lumenUser?.id,
@@ -1986,7 +1990,7 @@ const v2PlayHome=createV2PlayHome({document,t,getState:v2PlayHomeState,
  onQuest:()=>v2PlayHome.show(false)});
 async function showDailyResultReadOnly(){const owner=lumenUser?.id,day=dailyQuestToday?.day;if(!day)return;try{const board=await dailyClient.board(day);if(lumenUser?.id!==owner)return;if(['completed','abandoned'].includes(board?.my_run?.status)){showDailyResult({run:board.my_run,board});return}}catch{}ensureV2Competition().open()}
 function selectedUxVariant(){
- return publicV2Rollout?.enabled()?'v2':uxLab?.variant()??'v1';
+ return uxV2Released?'v2':uxLab?.variant()??'v1';
 }
 // Tab-local presentation hint only: never grant V2 or store a board/clock.
 const V2_ATTEMPT_VIEW='lumenV2AttemptViewV1';
@@ -2012,10 +2016,13 @@ function queueUxVariant(){
  document.getElementById('accountSwitchHold').classList.toggle('opening-v2',selectedUxVariant()==='v2');
  if(!uxEntryReady)return;
  rememberV2AttemptView(liveAbandonableAttempt());
- if(uxChangeQueued||(selectedUxVariant()==='v2')===v2Shell.active())return;
+ if(uxChangeQueued||(selectedUxVariant()==='v2')===v2Shell.active()&&(v2Arrived||!v2Shell.active()))return;
  uxChangeQueued=true;queueMicrotask(()=>{
   uxChangeQueued=false;
   const attempt=liveAbandonableAttempt();
+  // Shipped V2 chrome is already on screen from boot: nothing switches. Only its
+  // one-time arrival (Mon ciel when idle) waits until a restored account is shown.
+  if(selectedUxVariant()==='v2'&&v2Shell.active()){if(!v2Arrived&&!accountSwitchPending())applyUxVariant('v2');return}
   if((selectedUxVariant()==='v2')===v2Shell.active()||accountSwitchPending()||
     socialChallenge||suspendedV2Daily||dailyTransition||(attempt&&!restoringSameV2View(attempt))||
     canonicalVictoryInFlight||legacyVictoryBusy||pendingVictoryView||
@@ -2180,14 +2187,10 @@ function setupMobileAuth(){
   getContext:()=>!qaActive&&navigator.onLine!==false&&lumenUser?.id&&lumenSupabase&&hasInternalCapability('ux_v2_preview')
    ?{owner:lumenUser.id,client:lumenSupabase}:null,
   busy:()=>!!liveAbandonableAttempt(),
-  publicDefault:()=>publicV2Rollout?.enabled()===true,
+  publicDefault:()=>uxV2Released,
   onVariant:queueUxVariant
  });
- publicV2Rollout=createPublicV2Rollout({
-  getClient:()=>!previewDay&&!qaActive&&navigator.onLine!==false?lumenSupabase:null,
-  onChange:()=>{uxLab?.render();queueUxVariant()}
- });
- function refreshUxAtSafePoint(){void uxLab?.ensure();void publicV2Rollout.ensure();queueUxVariant()}
+ function refreshUxAtSafePoint(){void uxLab?.ensure();queueUxVariant()}
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshUxAtSafePoint()});
  window.addEventListener('online',refreshUxAtSafePoint);
  const uxOverlays=new MutationObserver(queueUxVariant);
@@ -7306,13 +7309,13 @@ async function bootGame(){
  const bootUrl=new URL(location.href);
  if(bootUrl.searchParams.get('sky')==='1'){bootUrl.searchParams.delete('sky');history.replaceState(history.state,'',bootUrl.pathname+bootUrl.search+bootUrl.hash);if(!socialChallenge&&!firstWelcome?.active)openJourneyMap(true)}
 }
+// #1109: the shipped V2 chrome is on before the first board/quest render, so a
+// restored, paused or dated-link attempt is never shown in V1 first. Presentation
+// only: the board, attempt, clock and saves are untouched.
+if(uxV2Released){v2Shell.apply(true);v2Play?.apply(true)}
 const gameBoot=bootGame();
-// The policy read runs alongside game/auth boot. Never delay dated links,
-// offline play or teaching while waiting for it.
-if(!previewDay){
- void publicV2Rollout?.ensure();
- void gameBoot.then(()=>{uxEntryReady=true;queueUxVariant()});
-}
+// Never delay dated links, offline play or teaching on the interface choice.
+if(!previewDay)void gameBoot.then(()=>{uxEntryReady=true;queueUxVariant()});
 
 setupBetaFeedback();
 const manualCrossTipOk=document.getElementById("manualCrossTipOk");if(manualCrossTipOk)manualCrossTipOk.onclick=closeManualCrossTip;
