@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { connectBrowser, closeBrowser, acknowledgeLearningMilestones, navigateAndWait } from './cdp-client.mjs';
 import { learningStep, dragLearningStep } from '../src/game/learning.js';
-const { send, evaluate, errors } = await connectBrowser();
+const { send, evaluate, errors } = await connectBrowser({legacyUx:true});
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const results = [];
 const output = process.argv[2];

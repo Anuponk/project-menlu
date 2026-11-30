@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { connectBrowser, closeBrowser, navigateAndWait, acknowledgeLearningMilestones } from './cdp-client.mjs';
 import { multiAccountFixture } from './fixtures/multi-account-browser.mjs';
-const { send, evaluate, errors } = await connectBrowser();
+const { send, evaluate, errors } = await connectBrowser({legacyUx:true});
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function until(expr) {
   for (let i = 0; i < 100; i++) {

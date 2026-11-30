@@ -48,7 +48,7 @@ export async function acknowledgeLearningMilestones(evaluate){
 // #962: the production Supabase host, blocked for every browser test unless a run
 // explicitly opts in (LUMEN_TEST_ALLOW_PRODUCTION=1, never set in CI).
 export const PRODUCTION_SUPABASE_BLOCK=process.env.LUMEN_TEST_ALLOW_PRODUCTION==='1'?null:'*://tjdjlavmusmncuszhsuw.supabase.co/*';
-export async function connectBrowser(){
+export async function connectBrowser({legacyUx=false}={}){
  const endpoint=process.env.LUMEN_CDP_URL||'http://127.0.0.1:9222';
  let page=null;
  for(let attempt=0;attempt<40&&!page;attempt++){
@@ -78,9 +78,9 @@ export async function connectBrowser(){
   await send('Network.enable');
   await send('Network.setBlockedURLs',{urls:[]});
  }
- // #1109: production always ships V2 (UX_V2_RELEASED). Existing suites written for
- // the V1 shell keep it on the local test origin only (127.0.0.1); a suite that
- // checks the shipped interface sets window.lumenLegacyUxTestHarness=false.
- await send('Page.addScriptToEvaluateOnNewDocument',{source:'window.lumenLegacyUxTestHarness=true'});
+ // #1109/#1115: production always ships V2 (UX_V2_RELEASED) and so do the suites by
+ // default. Suites not yet migrated pass {legacyUx:true} to keep the V1 shell on the
+ // local test origin only (127.0.0.1); each family drops it once it runs in V2.
+ await send('Page.addScriptToEvaluateOnNewDocument',{source:'window.lumenLegacyUxTestHarness='+legacyUx});
  return {send,evaluate,errors};
 }

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {connectBrowser,closeBrowser,acknowledgeLearningMilestones,REPLAY_FROM_REVIEW} from './cdp-client.mjs';
 import {canonicalQuestList} from '../src/campaign/canonical-quests.js';
-const {send,evaluate,errors}=await connectBrowser(),results=[];
+const {send,evaluate,errors}=await connectBrowser({legacyUx:true}),results=[];
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function until(expression,label=expression){for(let i=0;i<150;i++){if(await evaluate(expression))return;await sleep(80)}throw Error('Timed out: '+label)}
 const quests=canonicalQuestList().filter(q=>q.constellationId==='real-01');

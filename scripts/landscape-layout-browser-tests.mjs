@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {connectBrowser,closeBrowser,navigateAndWait,acknowledgeLearningMilestones} from './cdp-client.mjs';
 
-const {send,evaluate,errors}=await connectBrowser();
+const {send,evaluate,errors}=await connectBrowser({legacyUx:true});
 const base=process.env.LUMEN_TEST_URL||'http://127.0.0.1:8000/';
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const geometry=`(()=>{const box=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,r:r.right,b:r.bottom}};

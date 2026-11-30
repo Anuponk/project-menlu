@@ -12,7 +12,7 @@ import {verifyDomainReplay} from './domain-replay-browser.mjs';
 import {verifyHistoricalClaim} from './historical-claim-browser.mjs';
 import {verifyPlayerFavorableRecovery} from './player-favorable-browser.mjs';
 import {connectBrowser,navigateAndWait,acknowledgeLearningMilestones} from './cdp-client.mjs';
-const {send,evaluate,errors}=await connectBrowser();
+const {send,evaluate,errors}=await connectBrowser({legacyUx:true});
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const navigate=(method,params)=>navigateAndWait({send,evaluate},method,params);
 // A sign-out or reload can swap the document between two polls: retry a transient

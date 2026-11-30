@@ -7,7 +7,7 @@ import {campaignQuestCount,skyStarsForGrid} from '../src/campaign/progression.js
 import {CAT} from '../src/campaign/catalogue.js';
 import {CAMPAIGN_SIZE_SCHEDULE,CAMPAIGN6_ORDER,SKY_TARGET} from '../src/campaign/data.js';
 
-const {send,evaluate,errors}=await connectBrowser();
+const {send,evaluate,errors}=await connectBrowser({legacyUx:true});
 const url=new URL(process.env.LUMEN_TEST_URL||'http://127.0.0.1:8000/');url.searchParams.set('qa','new');
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const snapshot=()=>evaluate('lumenDiagnostics.snapshot()');
