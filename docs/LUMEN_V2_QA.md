@@ -29,6 +29,19 @@ La coexistence réelle et le retour V2 → V1 seront testés à ce moment.
 
 ## Mise en service publique (#1109)
 
+> **Contrat actuel (#1109, correctif anti-retour V1).** La V2 est l’interface livrée :
+> la constante `UX_V2_RELEASED` la choisit avant la première image, pour les invités
+> et les comptes, même réseau lent ou hors ligne (application en cache). Le client ne
+> lit plus `lumen_ux_v2_public()` et aucun sélecteur V1 n’est proposé. Une tentative
+> créée avant la mise à jour (active ou en pause) s’ouvre telle quelle en V2, sans
+> reprise automatique du chrono. Une restauration de compte affiche « Ton ciel
+> s’éveille… » immédiatement. Le drapeau `ux_v2_public` ne pilote plus que l’accès
+> authentifié aux classements (`lumen_ux_v2_access`) ; le passer à `false` ne ramène
+> plus la V1. **Retour arrière :** livraison d’un build avec `UX_V2_RELEASED=false`
+> (ou restauration exact-SHA), jamais l’effacement de sauvegardes. Une copie déjà
+> ouverte ou en cache garde son interface jusqu’à réception du nouveau build. Les
+> paragraphes ci-dessous décrivent l’activation historique par drapeau (1.11.1+843).
+
 - Le nouveau drapeau serveur `ux_v2_public` est créé **désactivé**. Déployer la
   migration additive séparément de l’activation. Vérifier ensuite le SHA exact de
   la publication Web et les suites requises par [RELEASE.md](RELEASE.md). Avant
