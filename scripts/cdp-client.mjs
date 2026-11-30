@@ -32,6 +32,15 @@ export async function navigateAndWait({send,evaluate},method,params={}) {
  throw Error('Navigation timed out: '+method);
 }
 
+// #1115: the shipped V2 arrives once in Mon ciel (D6). A suite exercising the board
+// waits for that arrival, then returns to the board through the Jouer tab like a
+// player. No-op on the legacy V1 shell or when the arrival kept the board.
+export async function playFromSky(evaluate){
+ for(let i=0;i<100&&!(await evaluate('!!window.lumenDiagnostics?.uxArrived?.()'));i++)await new Promise(resolve=>setTimeout(resolve,50));
+ return evaluate(`(()=>{const map=document.getElementById('mapModal'),tab=document.querySelector('#v2Nav [data-v2-tab="play"]');
+  if(document.documentElement.dataset.ux!=='v2'||!map||map.hidden||!tab)return false;tab.click();return map.hidden})()`);
+}
+
 // Test fixtures enter quests directly. Acknowledge teaching milestones through
 // their real buttons before exercising the board or opening another modal.
 export async function acknowledgeLearningMilestones(evaluate){
@@ -48,7 +57,7 @@ export async function acknowledgeLearningMilestones(evaluate){
 // #962: the production Supabase host, blocked for every browser test unless a run
 // explicitly opts in (LUMEN_TEST_ALLOW_PRODUCTION=1, never set in CI).
 export const PRODUCTION_SUPABASE_BLOCK=process.env.LUMEN_TEST_ALLOW_PRODUCTION==='1'?null:'*://tjdjlavmusmncuszhsuw.supabase.co/*';
-export async function connectBrowser(){
+export async function connectBrowser({legacyUx=false}={}){
  const endpoint=process.env.LUMEN_CDP_URL||'http://127.0.0.1:9222';
  let page=null;
  for(let attempt=0;attempt<40&&!page;attempt++){
@@ -78,9 +87,9 @@ export async function connectBrowser(){
   await send('Network.enable');
   await send('Network.setBlockedURLs',{urls:[]});
  }
- // #1109: production always ships V2 (UX_V2_RELEASED). Existing suites written for
- // the V1 shell keep it on the local test origin only (127.0.0.1); a suite that
- // checks the shipped interface sets window.lumenLegacyUxTestHarness=false.
- await send('Page.addScriptToEvaluateOnNewDocument',{source:'window.lumenLegacyUxTestHarness=true'});
+ // #1109/#1115: production always ships V2 (UX_V2_RELEASED) and so do the suites by
+ // default. Suites not yet migrated pass {legacyUx:true} to keep the V1 shell on the
+ // local test origin only (127.0.0.1); each family drops it once it runs in V2.
+ await send('Page.addScriptToEvaluateOnNewDocument',{source:'window.lumenLegacyUxTestHarness='+legacyUx});
  return {send,evaluate,errors};
 }

@@ -4,7 +4,7 @@ Shipped V2 #1109/#1115: `my-space-browser-tests.mjs` covers the real account
 menu, the V2 shell for a former Lab holder (no selector, no
 `lumen_ux_v2_access` read) and Mon espace fitting 360×640. `v2-browser-fixture.mjs`
 runs `v2-sky`, `v2-competition` and `v2-notifications` on the shipped V2, without the local
-legacy harness. `v2-shell-tests.mjs` covers the tab, bar, bell and Défi dot projection. `v2-sky-tests.mjs` covers
+legacy harness. Since #1115 lot 2a `connectBrowser()` runs the shipped V2 by default; suites not yet migrated opt in with `connectBrowser({legacyUx:true})` (list in `docs/LUMEN_V2_QA.md`); a board suite calls `playFromSky(evaluate)` after each load to leave the V2 arrival in Mon ciel through the Jouer tab. `v2-shell-tests.mjs` covers the tab, bar, bell and Défi dot projection. `v2-sky-tests.mjs` covers
 the D15 percentage, card states and catalogue order; `neighbourConstellation` (detail arrows); `v2-play-tests.mjs` the Jouer
 home and game-heading models; `v2-sky-browser-tests.mjs`
 the real V2 Mon ciel (arrival, no scrolling at 360×640/390×844, Badges view,

@@ -7,7 +7,7 @@ import path from 'node:path';
 import http from 'node:http';
 import {connectBrowser,navigateAndWait,acknowledgeLearningMilestones,PENDING_VICTORY_SHOWN} from './cdp-client.mjs';
 import {canonicalQuestList} from '../src/campaign/canonical-quests.js';
-const {send,evaluate,errors}=await connectBrowser();
+const {send,evaluate,errors}=await connectBrowser({legacyUx:true});
 let offlineAssets=false;
 const appRoot=path.resolve('.');
 const appServer=http.createServer((req,res)=>{

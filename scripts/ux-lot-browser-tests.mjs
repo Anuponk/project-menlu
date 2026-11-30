@@ -6,7 +6,7 @@ import path from 'node:path';
 import {connectBrowser,navigateAndWait,acknowledgeLearningMilestones} from './cdp-client.mjs';
 import {canonicalQuestList} from '../src/campaign/canonical-quests.js';
 import {currentCatalogueOrigin} from '../src/campaign/catalogue-origin.js';
-const browser=await connectBrowser(),{send,evaluate}=browser,results=[];
+const browser=await connectBrowser({legacyUx:true}),{send,evaluate}=browser,results=[];
 const quests=canonicalQuestList(),url=process.env.LUMEN_TEST_URL||'http://127.0.0.1:8000/';
 await send('Page.enable');await send('Runtime.enable');
 // UI layout fixtures do not test service-worker installation. Its first-install

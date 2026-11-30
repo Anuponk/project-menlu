@@ -1,6 +1,6 @@
 // Requires a local static server and an isolated Chrome debugging profile.
 import fs from 'node:fs';
-import {connectBrowser,closeBrowser,acknowledgeLearningMilestones,navigateAndWait} from './cdp-client.mjs';
+import {connectBrowser,closeBrowser,acknowledgeLearningMilestones,navigateAndWait,playFromSky} from './cdp-client.mjs';
 import {verifyFinaleResponsive} from './finale-responsive-browser.mjs';
 import {verifyBoardFeedback} from './board-feedback-browser.mjs';
 import {verifyQuestPolicy} from './quest-policy-browser.mjs';
@@ -8,7 +8,7 @@ import {verifyClearMindHint} from './clear-mind-hint-browser.mjs';
 import {verifyGuidedUndo} from './guided-undo-browser.mjs';
 import {verifyLongPressGuardian} from './long-press-guardian-browser.mjs';
 import {verifyTouchInput} from './touch-input-browser.mjs';
-const {send,evaluate,errors}=await connectBrowser();
+const {send,evaluate,errors}=await connectBrowser({legacyUx:true});
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 function assert(value,message){if(!value)throw Error(message)}
 const url=process.env.LUMEN_TEST_URL||'http://127.0.0.1:8000/';
@@ -18,7 +18,7 @@ try{
  await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
  await send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1});
  const fixture=await send('Page.addScriptToEvaluateOnNewDocument',{source:'localStorage.setItem("lumenProgressV1",JSON.stringify({solved:{0:1,1:1},badges:{}}));localStorage.setItem("lumenSound","off");localStorage.setItem("lumenInstallLater",String(Date.now()));localStorage.setItem("lumenPushChoice","later");'});
- await navigateAndWait({send,evaluate},'Page.navigate',{url});
+ await navigateAndWait({send,evaluate},'Page.navigate',{url});await playFromSky(evaluate);
  if(fixture.identifier)await send('Page.removeScriptToEvaluateOnNewDocument',{identifier:fixture.identifier}).catch(error=>{if(!String(error).includes('Script not found'))throw error});
  await sleep(1500);
  console.log('browser-test: embedded-regressions:start');
@@ -93,7 +93,7 @@ try{
  await send('Page.reload',{ignoreCache:true});await sleep(1500);
  assert(await evaluate('localStorage.getItem("lumenProgressV1")')===progressBefore,'Progress lost on reload');
  // Chrome's ignoreCache reload bypasses the controller; test normal navigation too.
- await send('Page.reload',{ignoreCache:false});await sleep(1500);
+ await send('Page.reload',{ignoreCache:false});await sleep(1500);await playFromSky(evaluate);
  console.log('browser-test: pwa:start');
  const pwa=await evaluate(`(async()=>{
   const registration=await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>setTimeout(()=>reject(Error('Service worker not ready')),5000))]);

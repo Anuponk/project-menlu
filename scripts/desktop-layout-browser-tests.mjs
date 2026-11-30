@@ -12,7 +12,7 @@ assert.deepEqual(preludes.filter(p=>/min-width:(701|1100|1101)px/.test(p)),['(mi
 assert.deepEqual(preludes.filter(p=>/max-width:(700|900|1100)px/.test(p)&&!p.includes('orientation:landscape')),[],'Phone rules apply at every width');
 assert.match(css,/#749: computers and tablets use the phone layout in a centered column/);
 
-const {send,evaluate,errors}=await connectBrowser();
+const {send,evaluate,errors}=await connectBrowser({legacyUx:true});
 const base=new URL(process.env.LUMEN_TEST_URL||'http://127.0.0.1:8000/');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const until=async(expr,label)=>{let last;for(let i=0;i<150;i++){try{if(await evaluate(expr))return}catch(e){last=e}await sleep(100)}throw Error('Timed out: '+label+(last?' ('+last.message+')':''))};

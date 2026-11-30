@@ -10,7 +10,7 @@ const quests=canonicalQuestList(),owned=[CONTENT_PACKS[1].id,CONTENT_PACKS.at(-1
 const lateLegacy=quests.findLast(q=>q.packId===owned[0]&&q.legacyIndex!==null);
 const lateCanonical=quests.findLast(q=>q.packId===owned[1]&&q.legacyIndex===null);
 const profile={catalogueOrigin:currentCatalogueOrigin,solved:{},historyBackup:{},badges:{},stars:{},performances:{},noHint:{},canonicalQuestState:{},daily:{dates:{},rewards:{}},challenges:{},xp:0,shards:3,walletRevision:1,skyScore:0,skyHistoryVersion:4};
-const {send,evaluate,errors}=await connectBrowser();
+const {send,evaluate,errors}=await connectBrowser({legacyUx:true});
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function until(expression){
  for(let i=0;i<140;i++){if(await evaluate(expression,true))return;await wait(100)}

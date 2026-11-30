@@ -4,7 +4,7 @@
 // Drags across cells keep working (drag-cascade-browser-tests.mjs).
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { connectBrowser, navigateAndWait, acknowledgeLearningMilestones } from './cdp-client.mjs';
+import { connectBrowser, navigateAndWait, acknowledgeLearningMilestones, playFromSky } from './cdp-client.mjs';
 
 const { send, evaluate, errors } = await connectBrowser(),
   results = [];
@@ -54,6 +54,7 @@ try {
     source: `localStorage.setItem('lumenQaProgressV1',${JSON.stringify(JSON.stringify(progress))});for(const k of ['lumenTutorialSeen','lumenQaTutorialSeen','lumenQaTutorialCompletedV1','lumenSkyTourSeen'])localStorage.setItem(k,'1');localStorage.setItem('lumenSound','off');`,
   });
   await navigateAndWait({ send, evaluate }, 'Page.navigate', { url: url.href });
+  await playFromSky(evaluate);
   for (const width of [360, 412]) {
     await send('Emulation.setDeviceMetricsOverride', { width, height: 800, mobile: true, deviceScaleFactor: 2.625 });
     await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 });
