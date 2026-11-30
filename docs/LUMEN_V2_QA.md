@@ -130,3 +130,79 @@ fermeture. Observer aussi Vérifier et le Contrôle guidé ainsi que le témoin 
 - `scripts/fixtures/ux-lab-1087.sql` teste le rôle anonyme, l’absence d’identité,
   le témoin, le propriétaire, l’expiration et le kill switch. Exécuter sur une
   base jetable après les dépendances de la migration.
+
+## Audit V1 et plan de décommissionnement (#1115)
+
+Audit de code sur `main` `0533f165` (`1.11.1+843`), sans modification du
+produit ni recette à l’écran. Il suppose la livraison de #1109 :
+`UX_V2_RELEASED` dans `src/campaign/feature-flags.js`, habillage V2 dès le
+démarrage, plus de lecture client de `lumen_ux_v2_public`, et habillage V1
+réservé aux tests sur `127.0.0.1` par `window.lumenLegacyUxTestHarness`
+(`scripts/cdp-client.mjs`). **Aucune suppression avant la mise en ligne de
+#1109, une recette sur Pixel et la validation de ce périmètre** par le
+propriétaire. Le rappel push #1034 est hors périmètre.
+
+Principe : `ui/v2-shell.js`, `v2-play.js` et `v2-sky.js` sont une **projection**
+des surfaces V1. Ils déplacent des nœuds V1 avec leurs identifiants et cliquent
+des contrôles V1 masqués. Un élément « masqué en V2 » n’est donc pas
+forcément mort.
+
+Classement : **Partagé** (garder), **Supprimable après #1109**, **Tests
+d’abord** (supprimable une fois les suites migrées), **À investiguer** ou
+**Risqué** (dépendance serveur, données ou compatibilité).
+
+| Élément V1 | Références | Classement |
+| --- | --- | --- |
+| Formats et clés de sauvegarde `lumenProgressV1`, `lumenActiveAttemptV1`, files canoniques, restauration, transfert invité | `src/persistence/*`, `game/attempt-engine.js` | **Partagé** : le suffixe `V1` est un numéro de format, pas l’interface. Ne jamais renommer ni purger. |
+| Moteur, plateau, commandes `#undo`, `#hint`, `#verify`, chrono `#time`, `#count`, `#speedCountdown`, `#hintCard`, `#msg`, `#rewardLive` | `game-screen.js`, déplacés par `v2-play.js` | **Partagé**. |
+| `#attemptPause`, `#attemptAbandon`, `#tutorialHelp` (masqués en V2) | cliqués par `v2-play.js` (l. 108, 135) | **Partagé** : cibles des boutons V2. |
+| En-tête V1 `#soundToggle`, `#openSocial`, `#dailyChip`, `#closeMap` | cliqués ou lus par `v2-shell.js` (l. 118, 133, 218, 254, 261) | **Partagé** : la barre V2 et la pastille Défi en dépendent. Retrait = refonte des gestionnaires, hors de ce chantier. |
+| `#shareLumen`, `#mapShareLumen` | remplacés par `#mySpaceShareLumen` (D27) | **Tests d’abord** (4 et 1 suites). |
+| Mon ciel V1 `#skyNavigation`, `#sectorTabs`, `#constellationPages`, `#mapDetail` | masqués par `v2-sky.js`, mais affichés pendant la visite guidée `#skyTour` ; une ligne V2 clique la carte de quête V1 | **Partagé** tant que la visite guidée garde Mon ciel V1 (D36) ; refonte = décision produit et impact d’apprentissage. |
+| Bandeaux `#dailyBanner`, `#dailyQuestBanner`, `.game-core>.journey`, `.game-core>.status` | masqués en V2 ; `.journey` lue par `v2-play.js` pour le titre | `.journey` : **Partagé** ; bandeaux : **À investiguer** (rendu encore appelé). |
+| `#socialHubClose`, `.map-head` | masqués en V2 | **Tests d’abord**. |
+| Branches `if(!v2Shell.active())` de `game-screen.js` (32 appels) : rejeu du Défi, lecteur de classement d’aventure V1, `groupRanking` hors Compétition, repli D22, retour du Défi | `game-screen.js` l. 2816–3265, 4803, 6715, 7000 | **Tests d’abord**, lot par lot ; ne pas toucher l’accès au Défi daté ni la reprise. |
+| Sélection `selectedUxVariant`, `queueUxVariant`, `applyUxVariant`, `createPublicV2Rollout`, indice `data-v2-boot` | `game-screen.js`, `ux-lab.js`, `account-switch-boot.js` | **Hors lot** : traité par #1109. Ensuite, la branche V1 de `applyUxVariant` ne sert plus qu’au banc de test. |
+| LUMEN Lab : sélecteur `#uxLabPreference`, `mountUxLab`, libellés `uxLab.*` (fr/en/es), empreintes `i18n-catalogue-review.json` | `ux-lab.js`, Mon espace › Compte | **Supprimable après #1109** côté joueur ; `my-space-browser-tests.mjs` et `ux-lab-tests.mjs` à migrer d’abord. |
+| Clé locale `lumenUxVariantV1:<compte>` | `ux-lab.js`, `account-switch-boot.js` | **À investiguer** : préférence de présentation sans valeur de jeu. Cesser de la lire ; ne pas la purger (aucune purge de données joueur). |
+| `sessionStorage` `lumenV2AttemptViewV1` | `game-screen.js` l. 1992 | **Supprimable après #1109** si l’habillage ne dépend plus de la tentative ; clé d’onglet, sans données de jeu. |
+| CSS `html[data-ux="v2"]` (l. 2197–2836 de `styles.css`) | surcharges V2 | **Partagé** (c’est la V2). Les règles V1 de base restent communes ; ne retirer que les sélecteurs d’éléments retirés, au même lot. |
+| RPC et drapeaux `ux_v2_public`, `ux_preview`, capacité `ux_v2_preview`, `lumen_ux_v2_access` | `20261129212812_ux_v2_public_default_1109.sql` ; `lumen_competition_ranking` exige `lumen_ux_v2_access()` | **Risqué** : le drapeau public ouvre aussi le classement Compétition. Ne rien changer sans migration dédiée qui déplace cette garde. |
+| Service worker `SHELL` | `sw.js` : fichiers communs, aucun fichier V1 dédié | **Partagé** ; un ancien cache doit charger le build suivant sans erreur. |
+| Analytique | aucune variante `v1`/`v2` collectée (D32) | Rien à retirer. |
+| Documentation V1 : bêta privée ci-dessus, `test-map.md`, `feature-map.md`, D35–D40 | docs | Mettre à jour au lot qui retire le code ; garder l’historique des décisions. |
+
+Tests : 73 scripts pilotent Chrome via `cdp-client.mjs` (dont trois outils
+marketing). 36 citent un identifiant V1 masqué en V2 ; les autres s’appuient
+implicitement sur l’habillage V1 (disposition, en-tête). Forcent ou simulent la
+V2 : `v2-sky-browser-tests.mjs`, `v2-competition-browser-tests.mjs` (fixture
+`v2-browser-fixture.mjs`), `my-space-browser-tests.mjs`,
+`daily-challenge-browser.mjs` et `competition-postgrest-*`. Après #1109, ces
+suites gardent l’habillage V1 par le banc de test : migrer une suite = la faire
+tourner en V2, garder sa couverture métier, puis retirer son recours au banc.
+
+### Lots proposés (un lot = une PR, après validation)
+
+0. **#1109** livré, recetté sur Pixel ; ce périmètre validé.
+1. **Lab côté joueur** : retirer `mountUxLab`, `#uxLabPreference` et les
+   libellés `uxLab.*`. Garder `lumen_ux_v2_access` et ses migrations. Tests :
+   `ux-lab-tests.mjs`, `my-space-browser-tests.mjs`, `i18n:check`.
+2. **Migration des suites** par famille (Mon ciel, jeu, Défi, social, victoire,
+   compte) vers la V2, sans affaiblir les assertions ; le banc V1 reste
+   disponible jusqu’à la fin du lot.
+3. **Doublons d’en-tête et de Mon ciel** : `#shareLumen`, `#mapShareLumen`,
+   `#socialHubClose`, bandeaux Défi V1 démontrés morts. Les cibles cliquées par
+   la V2 restent jusqu’à ce que leurs gestionnaires soient appelés directement.
+4. **Branches `!v2Shell.active()`** de `game-screen.js`, une famille à la fois,
+   puis la branche V1 de `applyUxVariant` et le banc de test (`cdp-client.mjs`).
+5. **Serveur, séparé et facultatif** : déplacer la garde de
+   `lumen_competition_ranking` avant de figer ou retirer `ux_v2_public` ;
+   migration additive, activation distincte, accord explicite.
+
+Chaque lot : tests ciblés et `npm run test:affected`, CI complète, recette
+mobile et desktop puis Pixel (invité, compte, démarrage à froid, hors ligne
+avec app en cache, tentative en pause après mise à jour, lien du défi daté,
+classements, achats). Retour arrière : republier le build précédent par le
+circuit exact-SHA de [RELEASE.md](RELEASE.md), pas de sélecteur V1 en
+production. Aucun lot ne modifie les clés de sauvegarde, les droits ou les
+drapeaux ; un build antérieur relit donc les mêmes données.
