@@ -100,6 +100,7 @@ export function createV2Shell({
   let historyActivation = 0;
   let nav;
   let bell;
+  let sound;
   let observer;
   let scheduled = false;
   let top;
@@ -237,7 +238,18 @@ export function createV2Shell({
     logo.alt = t('page.title');
     context = doc.createElement('div');
     context.id = 'v2HeaderContext';
-    top.append(logo, context, bell);
+    // Sound in the header, left of the bell (recette V2): one tap drives the existing
+    // toggle (same setting, same memory); its icons and action label mirror it.
+    sound = doc.createElement('button');
+    sound.type = 'button';
+    sound.id = 'v2Sound';
+    sound.classList.add('v2-sound', 'head-icon', 'v2-only');
+    for (const icon of $('soundToggle')?.querySelectorAll('svg') ?? []) sound.append(icon.cloneNode(true));
+    sound.addEventListener('click', () => {
+      click('soundToggle');
+      syncSound();
+    });
+    top.append(logo, context, sound, bell);
     if (account?.parentElement) {
       accountHome = { parent: account.parentElement, next: account.nextSibling };
       top.append(account);
@@ -248,10 +260,16 @@ export function createV2Shell({
   }
 
   function syncSound() {
+    const toggle = $('soundToggle');
+    const on = toggle?.dataset.sound !== 'off';
+    if (sound) {
+      sound.dataset.sound = on ? 'on' : 'off';
+      sound.setAttribute('aria-label', t(on ? 'app.mute' : 'app.unmute'));
+      sound.title = t(on ? 'app.mute' : 'app.unmute');
+    }
     const row = $('mySpaceSound');
     const state = $('mySpaceSoundState');
     if (!row || !state) return;
-    const on = $('soundToggle')?.dataset.sound !== 'off';
     row.setAttribute('aria-pressed', String(on));
     state.dataset.gameText = on ? 'v2.soundOn' : 'v2.soundOff';
     state.textContent = t(state.dataset.gameText);

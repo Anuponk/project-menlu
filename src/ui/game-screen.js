@@ -2113,6 +2113,22 @@ function updateLocaleAccount(event){
  if(before!==localePreference.locale)refreshLocalePresentation();
  if(event!=='USER_UPDATED')setTimeout(()=>void flushLocaleChoice(),0);
 }
+// #1021: a session restored from storage carries the account data of its last token, so
+// a language chosen on another device (Pixel → PC) would wait for the next token renewal.
+// One fresh account read per launch applies it; a newer local choice still wins (at).
+async function refreshAccountLocale(){
+ const user=lumenUser,client=lumenSupabase;
+ if(!user||qaActive||!localePreference?.setAccount||!client?.auth?.getUser||navigator.onLine===false)return;
+ try{
+  const {data,error}=await client.auth.getUser();
+  if(error||data?.user?.id!==user.id||lumenUser?.id!==user.id||client!==lumenSupabase)return;
+  const before=localePreference.locale;
+  localePreference.setAccount(data.user);
+  const select=document.getElementById('gameLocaleMode');
+  if(select){select.value=localePreference.mode;if(select.selectedIndex<0)select.value=""}
+  if(before!==localePreference.locale)refreshLocalePresentation();
+ }catch{}
+}
 async function flushLocaleChoice(){
  if(qaActive||authSessionPending||networkUnavailable||navigator.onLine===false||localeWrite)return;
  const user=lumenUser,client=lumenSupabase,choice=localePreference?.pendingFor?.(user?.id);
@@ -2142,6 +2158,11 @@ function refreshLocalePresentation(){
   if(!document.getElementById("guidedCard").hidden)renderGuidedConflictCopy();
   const syncStatus=document.getElementById('cloudSyncStatus');
   if(syncStatus&&!syncStatus.hidden)renderSyncStatus({...syncPresentation.snapshot(),alert:syncStatus.getAttribute('role')==='alert'},{announce:false});
+  // #1023: the V2 screen already shown (Mon ciel, Défis) follows the new language at
+  // once, keeping its adventure, detail and tab; no detour through another tab.
+  if(v2Sky&&!v2Sky.root.hidden)v2Sky.render();
+  v2Rankings?.refresh();
+  if(v2Shell.active())v2Shell.render();
   if(!state)return;
   renderCampaignBoardCopy();updateBadgeQualificationStatus();
   if(document.getElementById('successOverlay').classList.contains('show')&&!document.getElementById('successAchievement').hidden)renderSuccessAchievement();
@@ -2697,6 +2718,10 @@ let socialChallenge=null,lastChallengeOffer=null,pendingChallengeUrl="",pendingC
 // with daily:true): it inherits every campaign/ranking/learning guard of #18.
 // Only the intro, the server submission and the official clock differ.
 const dailyClient=createDailyClient(lumenSupabase),DAILY_PENDING_KEY='lumenDailyPendingV1';
+// Recette +851 (PR #1111): the Défis dot follows the same official completion as the
+// Défis screen. A day board already read there (my_run finished or abandoned, never a
+// training) marks today as done for this account; no extra request.
+{const readBoard=dailyClient.board;dailyClient.board=day=>{const owner=lumenUser?.id;return readBoard(day).then(board=>{noteOfficialDaily(board,owner);return board})}}
 const dailyGuest=createDailyGuestClient(lumenSupabase,{storage:localStorage,locks:navigator.locks,crypto:window.crypto});
 let claimingDailyGuest=false;
 let dailyGuestEmailDay=null;
@@ -2929,7 +2954,17 @@ function dailyChipState(day,owner){
  const pending=readPendingDaily();if(pending?.day===day)return 'done';
  return 'open';
 }
-function rememberDailyDone(day){try{if(day)localStorage.setItem(DAILY_DONE_KEY,JSON.stringify({day,owner:lumenUser?.id||'guest'}))}catch{}renderDailyQuestBanner()}
+function rememberDailyDone(day){
+ try{if(day)localStorage.setItem(DAILY_DONE_KEY,JSON.stringify({day,owner:lumenUser?.id||'guest'}))}catch{}
+ // The header chip and the V2 Défis dot read the chip state: update it at once.
+ if(day&&dailyQuestToday?.day===day)renderDailyChip(dailyQuestToday,lumenUser?.id);
+ renderDailyQuestBanner();
+}
+function noteOfficialDaily(board,owner){
+ const day=board?.day;
+ if(!day||!owner||owner!==lumenUser?.id||day!==dailyQuestToday?.day)return;
+ if(['completed','abandoned'].includes(board?.my_run?.status)&&dailyChipState(day,owner)!=='done')rememberDailyDone(day);
+}
 // #1049: the Mon ciel « Défi du jour » entry also sits under the quest actions while
 // today's challenge is not done. Same memoized lumen_daily_today read and the same
 // « already played » state as the header chip: no extra request. It never shrinks
@@ -4062,6 +4097,15 @@ let guidedPending=null,guidedDeferred=null;
 
 function guidedCell(r,c){return board.querySelector('.cell[data-row="'+r+'"][data-col="'+c+'"]')}
 const assistCards=['guidedCard','hintCard','verifyCard'].map(id=>document.getElementById(id));
+// #1098: in V2 an open hint never blocks the board: the player's touch on the grid
+// closes it and is played in the same gesture (V1 keeps its explicit close).
+function hintBlocksBoard(){
+ const card=document.getElementById('hintCard');
+ if(!card||card.hidden)return false;
+ if(!v2Shell.active())return true;
+ card.hidden=true;
+ return false;
+}
 function positionAssistCard(card){
  const viewport=window.visualViewport,visibleTop=viewport?.offsetTop??0,visibleLeft=viewport?.offsetLeft??0;
  // #830: in the short-landscape two-column layout the grid fills the height;
@@ -5522,7 +5566,7 @@ function markDragCross(r,c){
  const next=dragCross?.mode==='erase'?0:1;
  if(!dragCross||dragCross.visited.has(r+","+c)||state[r]?.[c]!==1-next)return;
  if(dragCross.lesson&&!learningAllows(dragCross.lesson,r,c))return;
- if(!document.getElementById("hintCard").hidden)return;
+ if(hintBlocksBoard())return;
  dragCross.visited.add(r+","+c);
  if(attemptEngine.snapshot()?.wrongGuardianPending)attemptEngine.commitMistake();
  state[r][c]=next;dragCross.changed=true;paintCell(r,c);
@@ -5530,7 +5574,7 @@ function markDragCross(r,c){
 board.addEventListener("pointerdown",e=>{
  if(guardianLongPress.multiTouch()){dragCross=null;return}
  dragCrossSuppressClick=false;
- if(celebrated||guidedPending||verifyPending||!document.getElementById('hintCard').hidden)return;
+ if(celebrated||guidedPending||verifyPending||hintBlocksBoard())return;
  if(!learningDragAllowed())return;
  const cell=e.target.closest(".cell");if(!cell)return;
  if(scriptedLearningActive()&&currentLearningStep().phase==="intro")return;
@@ -5607,7 +5651,7 @@ function render(){
   }
   if(shown===3)d.classList.add("auto-x");
   d.dataset.row=r;d.dataset.col=c;
-  d.onclick=async(event)=>{if(celebrated||dragCrossSuppressClick||guidedPending||verifyPending||!document.getElementById('hintCard').hidden)return;
+  d.onclick=async(event)=>{if(celebrated||dragCrossSuppressClick||guidedPending||verifyPending||hintBlocksBoard())return;
  const directGuardian=event?.type==='lumen-guardian-toggle';
  if(directGuardian&&!longPressGuardianAllowed(d))return;
  let shown=displayedCellState(r,c),next=directGuardian?(state[r][c]===2?0:2):shown===3?2:(state[r][c]+1)%3,currentGuardians=state.flat().filter(v=>v===2).length;
@@ -7514,6 +7558,7 @@ document.addEventListener('visibilitychange',()=>void dailyRecaps.wake());
 void dailyRecaps.wake();
 if(!previewDay)void initializeAccountSession().then(async()=>{
  await gameBoot;queueUxVariant();
+ void refreshAccountLocale();
  // #1115: never leave the cold-start mask on, even if the arrival was skipped.
  await Promise.resolve();
  delete document.documentElement.dataset.v2Boot;

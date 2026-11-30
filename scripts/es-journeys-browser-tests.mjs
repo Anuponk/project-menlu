@@ -34,7 +34,7 @@ const BASE = process.env.LUMEN_TEST_URL || 'http://127.0.0.1:8000/';
 const ALLOW =
   /^(?:LUMEN|Lumen|Ana945|Moi945|VS|QA|XP|OK|Orion|Canal|disponible|Stellarium|Google Play|Google|Hipparcos.*|CC BY-SA.*|LUMEN · v[\w.-]+|😵 Frustrante)$/;
 
-function fixture({ locale, signedIn, accountMode }) {
+function fixture({ locale, signedIn, accountMode, freshMode }) {
   return `localStorage.clear();localStorage.setItem('lumen.locale',${JSON.stringify(locale)});localStorage.setItem('lumenSound','off');localStorage.setItem('lumenPushChoice','off');
   window.__missing=[];const warn=console.warn;console.warn=(...a)=>{if(a[0]==='Missing Lumen translation')window.__missing.push(a.slice(1).join(':'));return warn.apply(console,a)};
   ${signedIn ? `localStorage.setItem('lumenProgressV1',${JSON.stringify(JSON.stringify(profile))});for(const k of ['lumenTutorialSeen','lumenTutorialCompletedV1','lumenSkyTourSeen'])localStorage.setItem(k,'1');localStorage.setItem('lumenCloudOwnerId',${JSON.stringify(OWNER)});` : ''}
@@ -52,7 +52,7 @@ function fixture({ locale, signedIn, accountMode }) {
     return {data:{user},error:null};
    },
    getSession:async()=>({data:{session:user?{user}:null}}),
-   getUser:async()=>({data:{user:${signedIn ? `{id:${JSON.stringify(OWNER)}}` : 'null'}}}),onAuthStateChange:listener=>{authListener=listener;return {data:{subscription:{unsubscribe(){}}}}}},
+   getUser:async()=>({data:{user:${signedIn ? (freshMode ? `{id:${JSON.stringify(OWNER)},user_metadata:{lumen_locale:{mode:${JSON.stringify(freshMode)},at:20}}}` : `{id:${JSON.stringify(OWNER)}}`) : 'null'}}}),onAuthStateChange:listener=>{authListener=listener;return {data:{subscription:{unsubscribe(){}}}}}},
    rpc:async(name)=>{
     if(name==='lumen_ranking_account')return {data:{nicknameRequired:false,withdrawn:false,participating:true}};
     if(name==='lumen_restore_profile')return {data:${JSON.stringify(profile)}};
@@ -78,7 +78,7 @@ const click = (sel) =>
   evaluate(
     `(()=>{const e=document.querySelector(${JSON.stringify(sel)});if(e){e.click();return true}return false})()`,
   );
-async function open({ locale, signedIn, width, accountMode, query = '' }) {
+async function open({ locale, signedIn, width, accountMode, freshMode, query = '' }) {
   await send('Emulation.setDeviceMetricsOverride', {
     width,
     height: width < 700 ? 640 : 900,
@@ -86,7 +86,7 @@ async function open({ locale, signedIn, width, accountMode, query = '' }) {
     deviceScaleFactor: 1,
   });
   const { identifier } = await send('Page.addScriptToEvaluateOnNewDocument', {
-    source: fixture({ locale, signedIn, accountMode }),
+    source: fixture({ locale, signedIn, accountMode, freshMode }),
   });
   const url = new URL(BASE);
   url.search = query;
@@ -267,6 +267,20 @@ try {
     await evaluate('document.documentElement.lang'),
     'en',
     'An existing account choice wins on another device',
+  );
+  // #1021 Pixel → PC: the restored session still carries the old choice (fr); the one
+  // fresh account read per launch applies the newer choice (en) made on the phone.
+  await open({ locale: 'auto', signedIn: true, width: 390, accountMode: 'fr', freshMode: 'en' });
+  await sleep(300);
+  assert.equal(
+    await evaluate('document.documentElement.lang'),
+    'en',
+    '#1021: a choice made on another device applies after a reload',
+  );
+  assert.deepEqual(
+    await evaluate('window.__localeWrites'),
+    [],
+    '#1021: read only, nothing written back',
   );
   assert.deepEqual(
     await evaluate('window.__localeWrites'),

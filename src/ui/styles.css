@@ -2186,6 +2186,7 @@ html[data-daily-boot] #localPersistenceStatus{visibility:visible}
 .act-chart svg{display:block;width:100%;height:120px;overflow:visible}.act-axis{stroke:#2b4a61;stroke-width:1}.act-hit{fill:transparent}.act-bar:focus{outline:none}.act-bar:focus .act-hit,.act-bar:hover .act-hit{fill:rgba(255,255,255,.06)}
 .act-a,.act-legend i.act-a{fill:#3987e5;background:#3987e5}.act-b,.act-legend i.act-b{fill:#d95926;background:#d95926}.act-partial{opacity:.55}.act-unmeasured rect{fill:#4b5d6c}
 .act-legend{display:flex;gap:12px;margin:0 0 4px;font-size:12px;color:#b9cddd}.act-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.act-readout{margin:4px 0 0;padding:4px 8px;border:1px solid #2b4a61;border-radius:8px;background:#0e1d2c;color:#e6f1fb;font-size:12px;font-variant-numeric:tabular-nums}.act-readout[hidden]{display:none}.act-bar.is-selected .act-hit{fill:rgba(127,227,242,.14)}.act-bar{cursor:pointer}
 .act-x{display:flex;justify-content:space-between;margin:2px 0 0;font-size:11px;color:#8aa3b8}.act-table summary{font-size:12px;color:#8aa3b8;cursor:pointer;margin-top:4px}
 .act-funnel ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}.act-funnel-row{display:flex;justify-content:space-between;gap:8px;font-size:13px}.act-funnel small{font-size:11px;color:#9fb1c8}
 .act-funnel-track{display:block;height:8px;border-radius:4px;background:#17324a;overflow:hidden;margin:3px 0}.act-funnel-track i{display:block;height:100%;background:#3987e5;border-radius:4px}
@@ -2211,6 +2212,12 @@ html[data-ux="v2"] .v2-nav:not([hidden]){display:grid;position:fixed;inset-inlin
 .v2-nav button.has-daily::after{content:"";position:absolute;top:5px;left:calc(50% + 9px);width:8px;height:8px;border-radius:50%;background:#ffbd59;box-shadow:0 0 6px #ffbd59}
 html[data-ux="v2"][data-v2-nav="on"] #mapModal,html[data-ux="v2"][data-v2-nav="on"] .social-overlay,html[data-ux="v2"][data-v2-nav="on"] #groupRankingModal{padding-bottom:calc(60px + env(safe-area-inset-bottom))}
 html[data-ux="v2"][data-v2-nav="on"] .social-card{max-height:calc(100dvh - 70px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+/* #1094: the V2 header (z-index 1460) stays above these modals (1400). Their title and
+   Fermer start below it on every screen size; the card scrolls inside the room left.
+   Confirmations (.lumen-dialog, 2300) already cover the header. */
+html[data-ux="v2"] .social-overlay:not(.lumen-dialog):not(.social-hub){padding-top:calc(58px + env(safe-area-inset-top))}
+html[data-ux="v2"] .social-overlay:not(.lumen-dialog):not(.social-hub) .social-card{max-height:calc(100dvh - 68px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+html[data-ux="v2"][data-v2-nav="on"] .social-overlay:not(.lumen-dialog):not(.social-hub) .social-card{max-height:calc(100dvh - 128px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
 html[data-ux="v2"] .v2-bell[hidden]{display:none!important}
 /* D26: sounds sit with the language in the settings row of Mon espace (V2). */
 html[data-ux="v2"] .my-space .my-space-language{box-sizing:border-box;height:44px;padding-block:4px}
@@ -2805,6 +2812,13 @@ html[data-ux="v2"] .v2-top{position:fixed;top:0;inset-inline:0;z-index:1460;disp
 .v2-top>img{width:30px;height:30px;flex:none}
 #v2HeaderContext{flex:1;min-width:0;font-size:14px}
 #v2HeaderContext button{font:inherit;color:#e5edf8;background:transparent;border:0;padding:4px;text-align:left}
+/* Recette V2: sound in the header, left of the bell, same size; its touch area reaches 44 px. */
+.v2-sound{display:none}
+html[data-ux="v2"] .v2-top .v2-sound{display:inline-grid;place-items:center;position:relative;flex:none;width:34px;height:34px;min-height:34px;padding:4px}
+html[data-ux="v2"] .v2-top .v2-sound::after{content:"";position:absolute;inset:-5px}
+html[data-ux="v2"] .v2-top .v2-sound:focus-visible{outline:2px solid var(--lumen-cyan);outline-offset:2px}
+#v2Sound .icon-sound-off,#v2Sound[data-sound="off"] .icon-sound-on{display:none}
+#v2Sound[data-sound="off"] .icon-sound-off{display:block}
 html[data-ux="v2"] .v2-top :is(#mobileAccount,.v2-bell){position:relative!important;inset:auto!important;flex:none;width:34px;height:34px;min-height:34px;padding:4px}
 html[data-ux="v2"] .game-core>.head{display:none!important}
 html[data-ux="v2"] .game-core{padding-top:54px}
