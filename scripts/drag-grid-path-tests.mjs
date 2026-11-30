@@ -31,8 +31,8 @@ for(const end of [55,25,45]){
 {
  const state=[[1,2,0,1,0,3]],covered=new Set();
  const context={state,dragCross:{mode:'erase',visited:new Set()},document:{getElementById:()=>({hidden:true})},
-  attemptEngine:{snapshot:()=>({})},paintCell:(r,c)=>covered.add(c)};
- vm.createContext(context);vm.runInContext(functionSource(source,'markDragCross'),context);
+  attemptEngine:{snapshot:()=>({})},paintCell:(r,c)=>covered.add(c),v2Shell:{active:()=>false}};
+ vm.createContext(context);for(const name of ['hintBlocksBoard','markDragCross'])vm.runInContext(functionSource(source,name),context);
  for(let c=0;c<state[0].length;c++)context.markDragCross(0,c);
  assert.deepEqual(state[0],[0,2,0,0,0,3],'An erase sweep changes only the editable red marks');
  assert.deepEqual([...covered],[0,3]);
