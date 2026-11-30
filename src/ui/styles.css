@@ -2843,3 +2843,9 @@ html[data-ux="v2"] .v2-competition:not([hidden]){padding-top:58px}
 /* Stable quest/results pages reserve both persistent V2 navigation areas. */
 html[data-ux="v2"][data-v2-nav="on"] #skyReveal{padding:58px 10px calc(60px + env(safe-area-inset-bottom));box-sizing:border-box}
 html[data-ux="v2"][data-v2-nav="on"] #skyReveal .sky-reveal-card{max-height:calc(100dvh - 130px - env(safe-area-inset-bottom));overflow-y:auto}
+/* #1034: compact reminder invitation and blocked-notifications help. */
+.daily-push-offer:not([hidden]){display:grid;gap:8px;margin:10px 0;text-align:center}
+.daily-push-offer p{margin:0}
+.daily-push-offer>div:not([hidden]){display:grid;gap:8px}
+.daily-push-blocked:not([hidden]){display:grid;gap:6px;margin:6px 0}
+.daily-push-blocked p,#dailyPushOfferHelp{margin:0;font-size:13px;line-height:1.4}

@@ -3,7 +3,7 @@ import {createV2Competition} from './v2-competition.js';
 import {createCompetitionRanking} from './competition-ranking.js';
 import {createDailyAttemptStorage} from '../persistence/daily-attempt-storage.js';
 import {createAdventurePosition} from './adventure-position.js';
-import {createDailyPushClient,setupDailyPushSettings} from './daily-push.js';
+import {createDailyPushClient,setupDailyPushSettings,pushContext} from './daily-push.js';
 import {setupAppUpdates} from './app-updates.js';
 import {createShareDialog,discoveryUrl,adventureShareMilestone,tryNativeShare,tryCopyShare} from './lumen-share.js';
 import {createCircleClient,setupCircles,readCircleToken} from './circles.js';
@@ -7415,11 +7415,12 @@ document.getElementById("challengeResultClose")?.addEventListener("click",closeD
 document.getElementById("challengeResultCopy")?.addEventListener("click",event=>void copyDuelLink(event.currentTarget.dataset.copyLink));
 document.getElementById("challengeResultModal")?.addEventListener("keydown",event=>{if(event.key==="Escape"&&!document.getElementById("challengeResultClose").hidden){event.stopPropagation();closeDuelCard()}});
 const challengeHome=document.getElementById("challengeResultHome"),challengeReshare=document.getElementById("challengeResultReshare");if(challengeHome)challengeHome.onclick=()=>{location.href=location.pathname};if(challengeReshare)challengeReshare.onclick=()=>{document.getElementById("challengeResultModal").hidden=true;createSocialChallengeFromSuccess()};
-dailyPushSettings=setupDailyPushSettings({document,t,client:createDailyPushClient({
+dailyPushSettings=setupDailyPushSettings({document,t,context:()=>pushContext(window),client:createDailyPushClient({
  win:window,getOwner:()=>qaActive?null:lumenUser?.id,locale:dailyLocale,
  rpc:(name,args)=>lumenSupabase?.rpc(name,args)||Promise.resolve({error:true}),
 })});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)dailyPushSettings.refreshDevice()});
+// #1034: back from the system or browser settings, the open panel or offer is re-read once.
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){dailyPushSettings.refreshDevice();dailyPushSettings.foreground()}});
 window.addEventListener('online',()=>dailyPushSettings.refreshDevice());
 const pushEnable=document.getElementById("pushEnable"),pushLater=document.getElementById("pushLater");
 if(pushEnable)pushEnable.onclick=enableLumenPush;

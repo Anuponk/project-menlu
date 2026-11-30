@@ -2,11 +2,11 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
-import {createDailyPushClient,setupDailyPushSettings} from '../src/ui/daily-push.js';
+import {createDailyPushClient,setupDailyPushSettings,pushContext} from '../src/ui/daily-push.js';
 
 const scope='https://lumen.example/src/ui/notifications/';
 const key=Buffer.alloc(65,4).toString('base64url');
-function fixture({permission='granted',available=true,preview=false}={}){
+function fixture({permission='granted',available=true,preview=false,testStatuses=['sent'],systemGrant=null}={}){
  const data=new Map(),calls=[],local=[],owner={id:'account-a'},clock={zone:'Europe/Paris',now:Date.now()};
  let registered=false,sub=null,promptCount=0,permissionState=permission;
  const registration={scope,active:{state:'activated',postMessage(message,[port]){local.push(message.enabled);port.postMessage(true);port.close()}},
@@ -20,7 +20,7 @@ function fixture({permission='granted',available=true,preview=false}={}){
  const win={
   navigator:{serviceWorker:{getRegistration:async()=>registered?registration:{scope:'https://lumen.example/'},
    register:async(path,options)=>{assert.equal(path,'/src/ui/daily-push-worker.js');assert.equal(options.scope,'/src/ui/notifications/');registered=true;return registration}}},
-  PushManager:{},Notification:{get permission(){return permissionState},requestPermission:async()=>{promptCount++;return permissionState}},
+  PushManager:{},Notification:{get permission(){return permissionState},requestPermission:async()=>{promptCount++;if(systemGrant)permissionState=systemGrant;return permissionState}},
   crypto:{randomUUID:()=> '00000000-0000-4000-8000-000000000001'},
   location:{origin:'https://lumen.example'},atob,MessageChannel,setTimeout,clearTimeout,
  };
@@ -32,16 +32,18 @@ function fixture({permission='granted',available=true,preview=false}={}){
     calls.push(args);
     assert.equal(args.p_expected_user_id,owner.id);
     assert.equal(args.p_device_id,'00000000-0000-4000-8000-000000000001');
-    return {data:{status:'sent'}};
+    return {data:{status:testStatuses.shift()??'sent'}};
    }
    assert.equal(name,'lumen_daily_push_v1');assert.equal(args.p_expected_user_id,owner.id);
    calls.push(args);
    if(args.p_action==='enable'){enabled=deviceRegistered=true;revision++}
    if(args.p_action==='disable'){enabled=deviceRegistered=false;revision++}
+   if(args.p_action==='unlink'){deviceRegistered=false;revision++}
    return {data:{version:1,available,preview,dailyEnabled:enabled,revision,reminderHour:18,deviceRegistered,vapidPublicKey:available?key:null}};
   }
  });
- return {client,local,calls,owner,clock,promptCount:()=>promptCount};
+ return {client,local,calls,owner,clock,promptCount:()=>promptCount,setPermission:value=>{permissionState=value},
+  subscribed:()=>!!sub};
 }
 
 test('settings read no subscription or browser permission until an explicit enable',async()=>{
@@ -195,4 +197,104 @@ test('dedicated service worker fails closed and opens only the current daily rou
  await push({...payload,type:'daily-challenge-test',testId:'00000000-0000-4000-8000-000000000001'});
  assert.equal(events[2][1].tag,'lumen-daily-test-00000000-0000-4000-8000-000000000001');
  await mark(false);await push(payload);assert.equal(events.length,3);
+});
+
+function screen(f,{context='desktop',timers=[]}={}){
+ const elements=new Map();
+ const settings=setupDailyPushSettings({client:f.client,t:k=>k,context:()=>context,setTimer:(fn,ms)=>timers.push({fn,ms}),
+  document:{getElementById(id){if(!elements.has(id))elements.set(id,{hidden:id==='dailyPushOffer'});return elements.get(id)}}});
+ const el=id=>elements.get(id);
+ return {settings,el,timers};
+}
+const tick=()=>new Promise(resolve=>setTimeout(resolve,0));
+
+test('#1034 blocked panel offers help and re-check, then activation once allowed again, without prompting',async()=>{
+ const f=fixture({permission:'denied',preview:true}),{settings,el}=screen(f);
+ el('dailyPushSettings').open=true;settings.accountOpened();await tick();
+ assert.equal(el('dailyPushBlocked').hidden,false);
+ assert.equal(el('dailyPushEnable').hidden,true,'no inoperative enable button while blocked');
+ assert.equal(el('dailyPushRecheck').hidden,false);
+ assert.equal(el('dailyPushTest').hidden,true);
+ assert.equal(el('dailyPushHelp').textContent,'daily.pushHelpDesktop');
+ assert.equal(el('dailyPushStatus').textContent,'','the blocked panel is not repeated in the status line');
+ f.setPermission('default');
+ settings.foreground();await tick();
+ assert.equal(el('dailyPushBlocked').hidden,true);
+ assert.equal(el('dailyPushEnable').hidden,false,'activation is offered again after the settings change');
+ assert.equal(el('dailyPushStatus').textContent,'daily.pushOff');
+ assert.equal(f.promptCount(),0,'returning to the app never prompts');
+ assert(!f.calls.some(c=>c.p_action==='enable'),'no automatic enrollment');
+});
+
+test('#1034 re-check asks the Android app once per click, browsers are never re-prompted',async()=>{
+ const app=fixture({permission:'denied',systemGrant:'granted'}),a=screen(app,{context:'android-app'});
+ a.settings.accountOpened();await tick();
+ await a.el('dailyPushRecheck').onclick();
+ assert.equal(app.promptCount(),1);
+ assert.equal(a.el('dailyPushEnable').hidden,false,'the synced permission unlocks activation');
+ assert(!app.calls.some(c=>c.p_action==='enable'),'re-check never enrolls');
+ const web=fixture({permission:'denied'}),b=screen(web,{context:'android-browser'});
+ b.settings.accountOpened();await tick();
+ await b.el('dailyPushRecheck').onclick();
+ assert.equal(web.promptCount(),0);
+ assert.equal(b.el('dailyPushStatus').textContent,'daily.pushStillBlocked');
+ assert.equal(b.el('dailyPushHelp').textContent,'daily.pushHelpAndroidBrowser');
+});
+
+test('#1034 removing this device keeps the account reminder and other devices',async()=>{
+ const f=fixture({preview:true}),{settings,el}=screen(f);
+ settings.accountOpened();await tick();
+ await el('dailyPushEnable').onclick();
+ assert.equal(el('dailyPushUnlink').hidden,false);
+ assert.equal(el('dailyPushDisable').hidden,false);
+ await el('dailyPushUnlink').onclick();
+ const unlink=f.calls.find(c=>c.p_action==='unlink');
+ assert.equal(unlink.p_device_id,'00000000-0000-4000-8000-000000000001');
+ assert(!f.calls.some(c=>c.p_action==='disable'),'the account choice is untouched');
+ assert.deepEqual(f.local,[true,false]);assert.equal(f.subscribed(),false);
+ assert.equal(el('dailyPushStatus').textContent,'daily.pushOtherDevice');
+ assert.equal(el('dailyPushEnable').hidden,false);assert.equal(el('dailyPushTest').hidden,true);
+});
+
+test('#1034 a pending test is followed by reads only: accepted is not shown as received',async()=>{
+ const f=fixture({preview:true,testStatuses:['reserved','dispatching','sent']}),timers=[],{settings,el}=screen(f,{timers});
+ settings.accountOpened();await tick();
+ await el('dailyPushEnable').onclick();
+ await el('dailyPushTest').onclick();
+ assert.equal(el('dailyPushStatus').textContent,'daily.pushTestPending');
+ await timers.shift().fn();assert.equal(el('dailyPushStatus').textContent,'daily.pushTestPending');
+ await timers.shift().fn();assert.equal(el('dailyPushStatus').textContent,'daily.pushTestSent');
+ assert.equal(timers.length,0,'bounded: two reads at most');
+ assert.equal(f.calls.filter(c=>c.p_action==='send').length,1,'never resent');
+ assert.equal(f.calls.filter(c=>c.p_action==='read'&&c.p_device_id&&!('p_expected_revision' in c)).length>=2,true);
+});
+
+test('#1034 victory invitation: short ask, or help instead of a dead button when blocked',async()=>{
+ const f=fixture(),{settings,el}=screen(f);
+ await settings.presentResult(true);
+ assert.equal(el('dailyPushOffer').hidden,false);
+ assert.equal(el('dailyPushOfferAsk').hidden,false);assert.equal(el('dailyPushOfferBlocked').hidden,true);
+ const blocked=fixture({permission:'denied'}),b=screen(blocked,{context:'android-app'});
+ await b.settings.presentResult(true);
+ assert.equal(b.el('dailyPushOffer').hidden,false);
+ assert.equal(b.el('dailyPushOfferAsk').hidden,true,'no enable while blocked');
+ assert.equal(b.el('dailyPushOfferBlocked').hidden,false);
+ assert.equal(b.el('dailyPushOfferHelp').textContent,'daily.pushHelpAndroidApp');
+ b.el('dailyPushOfferLater').onclick();assert.equal(b.el('dailyPushOffer').hidden,true);
+ await b.settings.presentResult(true);assert.equal(b.el('dailyPushOffer').hidden,true,'Plus tard is remembered');
+ assert.equal(blocked.promptCount(),0);
+ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+ const offer=html.slice(html.indexOf('id="dailyPushOffer"'),html.indexOf('id="dailyPushOfferStatus"'));
+ assert(!offer.includes('daily.pushSchedule')&&!/18 h/.test(offer),'no technical 18 h mention on the victory screen');
+});
+
+test('#1034 help context follows the Android app launch for the whole tab',()=>{
+ const store=new Map(),session={getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v)};
+ const android={userAgent:'Mozilla/5.0 (Linux; Android 15)'};
+ assert.equal(pushContext({document:{referrer:'android-app://com.nopuna.lumen/'},sessionStorage:session,navigator:android}),'android-app');
+ assert.equal(pushContext({document:{referrer:''},sessionStorage:session,navigator:android}),'android-app');
+ assert.equal(pushContext({document:{referrer:''},navigator:android}),'android-browser');
+ assert.equal(pushContext({document:{referrer:''},navigator:{userAgent:'iPhone',standalone:true}}),'ios-app');
+ assert.equal(pushContext({document:{referrer:''},navigator:{userAgent:'iPhone'}}),'ios-browser');
+ assert.equal(pushContext({document:{referrer:''},navigator:{userAgent:'Windows NT 10.0'}}),'desktop');
 });
