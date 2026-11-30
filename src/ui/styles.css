@@ -2366,6 +2366,10 @@ html[data-ux="v2"] .game-core .speed-countdown-icon{font-size:11px}
 /* #1101 · the bell is neutral without an active notification, gold with one. */
 html[data-ux="v2"] .v2-bell:not(.is-active)>span:first-child{filter:grayscale(1) brightness(1.6);opacity:.7}
 html[data-ux="v2"] .social-notification{transition:transform .15s ease}
+/* #1101: accessible equivalent of the swipe, beside each active notification. */
+html[data-ux="v2"] .social-notification-row{display:flex;align-items:stretch;gap:6px}
+html[data-ux="v2"] .social-notification-row>.social-notification{flex:1;min-width:0}
+html[data-ux="v2"] .social-notification-dismiss{flex:none;min-width:44px;min-height:44px;border-radius:14px;background:transparent;border:1px solid rgba(104,231,255,.18);color:#bfe9f5;font-size:20px;line-height:1}
 /* #1101 · E27 Social: Amis / Duels / Activité over the existing entries (V2 only, V1 order kept). */
 .v2-group{margin:6px 2px 0;font-size:14px;font-weight:900;color:#eafaff}
 html[data-ux="v2"] #socialHubClose{display:none}
@@ -2380,6 +2384,10 @@ html[data-ux="v2"] #socialHubMenu>#socialNotifications{order:8}
 html[data-ux="v2"] #socialHubMenu>#socialDaily{order:9}
 html[data-ux="v2"] #socialHubMenu>#socialRankings{order:10}
 html[data-ux="v2"] #socialHubMenu{gap:6px}
+/* #1101 E27: the screen starts under the V2 header (no empty band) and the header already
+   names it « Social »: the menu card keeps its title for assistive tech only. Sub-views keep theirs. */
+html[data-ux="v2"] #socialHub{align-items:flex-start;padding-top:58px}
+html[data-ux="v2"] #socialHub:has(#socialHubBack[hidden]) .social-head{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 /* #1101 · E35 Mon espace: Compte / Services / Partager; language and sound fit at 360 px. */
 html[data-ux="v2"] .my-space-list>.v2-group{order:0;margin:4px 2px 0;font-size:11px;line-height:14px;letter-spacing:.06em;text-transform:uppercase;color:#9fb7cc}
 html[data-ux="v2"] .my-space-list>.my-space-row,html[data-ux="v2"] .my-space-list>.my-space-section>summary{box-sizing:border-box;min-height:38px;height:38px;padding-block:2px}

@@ -1912,7 +1912,7 @@ const v2Shell=createV2Shell({document,t,onRankings:()=>openV2Rankings(),
   return {label:name+' · '+t('v2.playQuestOf',{position:view.position,total:view.total})};
  },
  // #1101: the bell counts the active notifications (declared later in this module).
- notificationCount:()=>{try{return ['ready','stale'].includes(socialNotifications.status())?socialNotifications.activeCount():null}catch{return null}},
+ notificationCount:()=>{try{socialNotifications.syncOwner();return ['ready','stale'].includes(socialNotifications.status())?socialNotifications.activeCount():null}catch{return null}},
  canRememberTab:()=>!socialChallenge&&!firstWelcome?.active});
 const v2Play=createV2Play({document,t,
  // Jouer V2: « Constellation · Quête x/y » from the quest view (the Défi du jour keeps its name).

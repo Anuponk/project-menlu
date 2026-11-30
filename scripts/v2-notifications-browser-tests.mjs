@@ -1,0 +1,126 @@
+// #1101 §3 · V2 bell on a phone: several active notifications, open one, set one aside by
+// a horizontal swipe and one with the accessible button, then zero (neutral bell), a reload
+// and a new arrival (bell lit again). No accept, decline or delete is ever sent.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { connectBrowser, navigateAndWait, acknowledgeLearningMilestones } from './cdp-client.mjs';
+import { BASE, fixture } from './v2-browser-fixture.mjs';
+
+const { send, evaluate, errors } = await connectBrowser();
+await send('Page.enable');
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const results = [];
+// Social reads served by the mocked client: one friend request, one received
+// challenge, one unread result. window.__social can gain a new event later.
+const social = `(()=>{
+  window.__social={friends:[{nickname:'Ami Alpha',state:'incoming',since:'2026-11-29T10:00:00Z'}],
+   received:[{challenge_id:'c-recv',status:'pending',sender:'Bea',created_at:'2026-11-29T11:00:00Z'}],
+   sent:[{challenge_id:'c-sent',unread_count:1,created_at:'2026-11-28T09:00:00Z',participants:[{name:'Cyr',status:'completed',completed_at:'2026-11-29T12:00:00Z'}]}]};
+  window.__writes=[];
+  const make=window.supabase.createClient;
+  const mocked={createClient:(...args)=>{const client=make(...args),rpc=client.rpc;
+   client.rpc=async(name,params)=>{
+    if(/respond|remove|decline|accept|delete|mark|abandon/.test(name))window.__writes.push(name);
+    if(name==='lumen_friend_list')return {data:window.__social.friends};
+    if(name==='lumen_challenge_inbox')return {data:{received:window.__social.received,sent:[]}};
+    if(name==='lumen_list_quest_challenges_v2')return {data:window.__social.sent};
+    return rpc(name,params)};
+   return client}};
+  // The vendored SDK script assigns the global; keep the mocked client in place.
+  Object.defineProperty(window,'supabase',{configurable:true,get:()=>mocked,set:()=>{}});
+})();`;
+async function open({ width = 360, height = 640, keep = false } = {}) {
+  await send('Emulation.setDeviceMetricsOverride', { width, height, mobile: true, deviceScaleFactor: 1 });
+  await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+  const base = fixture(true, null, undefined, false, 'fr');
+  const source = (keep ? base.replace('localStorage.clear();', '') : base) + social;
+  const { identifier } = await send('Page.addScriptToEvaluateOnNewDocument', { source });
+  await navigateAndWait({ send, evaluate }, 'Page.navigate', { url: BASE });
+  await send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
+  await sleep(1500);
+  await acknowledgeLearningMilestones(evaluate).catch(() => {});
+}
+const bell = () =>
+  evaluate(`(()=>{const b=document.getElementById('v2Bell');return {lit:b.classList.contains('is-active'),
+    count:b.querySelector('.v2-bell-count').textContent,label:b.getAttribute('aria-label')}})()`);
+const rows = () =>
+  evaluate(
+    `[...document.querySelectorAll('#socialNotificationsList .social-notification')].map(r=>r.dataset.kind)`,
+  );
+const openBell = async () => {
+  await evaluate(`document.getElementById('v2Bell').click()`);
+  await sleep(400);
+};
+const swipe = async (kind, dx = -160, dy = 4) => {
+  const r = await evaluate(`(()=>{const e=document.querySelector('#socialNotificationsList [data-kind="${kind}"]').getBoundingClientRect();
+    return {x:e.left+e.width*0.7,y:e.top+e.height/2}})()`);
+  const point = (x, y) => [{ x, y, id: 1 }];
+  await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: point(r.x, r.y) });
+  for (let i = 1; i <= 8; i++)
+    await send('Input.dispatchTouchEvent', {
+      type: 'touchMove',
+      touchPoints: point(r.x + (dx * i) / 8, r.y + (dy * i) / 8),
+    });
+  await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await sleep(300);
+};
+
+try {
+  await open();
+  assert.equal(await evaluate("document.documentElement.dataset.ux"), 'v2');
+  // Several notifications: lit bell with the active count.
+  assert.deepEqual(await bell(), { lit: true, count: '3', label: (await bell()).label });
+  await openBell();
+  assert.deepEqual(
+    (await rows()).sort(),
+    ['challenge-received', 'challenge-result', 'friend-request'],
+    'the three active notifications are listed',
+  );
+  // A vertical stroke scrolls/keeps the row; it never sets it aside.
+  await swipe('friend-request', 6, -120);
+  assert.equal((await rows()).length, 3, 'vertical movement keeps every notification');
+  // A tap opens the destination (friends screen) and leaves the active list.
+  await evaluate(`document.querySelector('#socialNotificationsList [data-kind="friend-request"]').click()`);
+  await sleep(400);
+  assert.equal(await evaluate(`!document.getElementById('friendsModal')?.hidden`), true, 'tap opens the friends screen');
+  assert.equal((await bell()).count, '2');
+  await evaluate(`document.getElementById('friendsClose')?.click()`);
+  await openBell();
+  assert.deepEqual((await rows()).sort(), ['challenge-received', 'challenge-result']);
+  // A horizontal swipe sets the received challenge aside unopened.
+  const href = await evaluate('location.href');
+  await swipe('challenge-received');
+  assert.equal(await evaluate('location.href'), href, 'the swipe never opens the challenge');
+  assert.deepEqual(await rows(), ['challenge-result']);
+  assert.deepEqual(await bell(), { lit: true, count: '1', label: (await bell()).label });
+  // Navigation and reload keep the state: the bell shows 1 from the first frame.
+  await evaluate(`document.querySelector('#v2Nav [data-v2-tab="sky"]').click()`);
+  await sleep(300);
+  assert.equal((await bell()).count, '1', 'after navigation');
+  await open({ keep: true });
+  assert.deepEqual(await bell(), { lit: true, count: '1', label: (await bell()).label }, 'after reload');
+  // Accessible equivalent: the « Écarter » button sets the last one aside → neutral bell.
+  await openBell();
+  const aside = await evaluate(`(()=>{const b=document.querySelector('#socialNotificationsList .social-notification-row:has([data-kind="challenge-result"]) [data-notification-dismiss]');
+    return b?{name:b.getAttribute('aria-label'),tag:b.tagName}:null})()`);
+  assert.ok(aside?.name, 'each active notification has a named « Écarter » button');
+  await evaluate(`document.querySelector('#socialNotificationsList [data-notification-dismiss]').click()`);
+  await sleep(300);
+  assert.deepEqual(await rows(), []);
+  assert.deepEqual(await bell(), { lit: false, count: '', label: (await bell()).label }, 'neutral at zero');
+  assert.equal(await evaluate(`!document.getElementById('socialNotificationsEmpty').hidden`), true);
+  await open({ keep: true });
+  assert.equal((await bell()).lit, false, 'still neutral after reload');
+  // A new notification arrives: the bell lights up again.
+  await evaluate(`window.__social.received.push({challenge_id:'c-new',status:'pending',sender:'Dan',created_at:new Date().toISOString()});
+    const real=Date.now;Date.now=()=>real()+61000;window.dispatchEvent(new Event('online'));Date.now=real;`);
+  await sleep(600);
+  assert.deepEqual(await bell(), { lit: true, count: '1', label: (await bell()).label }, 'new arrival');
+  assert.deepEqual(await evaluate('window.__writes'), [], 'no business action on the player’s behalf');
+  results.push({ several: true, tapConsults: true, swipeAside: true, verticalKept: true, accessibleAside: true, navigation: true, reload: true, zeroNeutral: true, newArrival: true });
+  assert.deepEqual(errors, []);
+  if (process.argv[2]) fs.writeFileSync(process.argv[2], JSON.stringify({ results, physicalDevice: false }, null, 2));
+  console.log(JSON.stringify(results));
+} finally {
+  await send('Browser.close').catch(() => {});
+}
