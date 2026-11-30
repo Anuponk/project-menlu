@@ -2853,7 +2853,9 @@ async function openV2Daily(training=false,day=dailyQuestToday?.day){
  restoreCanonicalCampaignAttempt();init();ensureV2Competition().open({preserve:true});
 }
 function returnV2DailyResult({preserve=false}={}){
+ if(socialChallenge?.daily&&!socialChallenge.training)rememberDailyDone(socialChallenge.day);
  exitDailyMode();restoreCanonicalCampaignAttempt();init();refreshJourney();
+ renderDailyChip(dailyQuestToday,lumenUser?.id);
  suspendedV2Daily=null;
  ensureV2Competition().invalidate();
  ensureV2Competition().open({preserve});
@@ -5427,8 +5429,8 @@ function updateLiveReward(q){
  m.textContent=!Object.values(eligibility).some(Boolean)?t("board.performanceSoon"):eligibility.mastery?t(masteryVisible?"board.masteryActive":"board.masteryRetry"):t("board.speedAvailable");m.classList.toggle("lost",eligibility.mastery&&!masteryVisible);
  p.textContent="";
 }
-function showRewardToast(text){
- const t=document.getElementById("rewardToast");if(!t)return;t.textContent=text;t.classList.add("show");clearTimeout(rewardToastTimer);rewardToastTimer=setTimeout(()=>t.classList.remove("show"),1900);
+function showRewardToast(text,{progress=false}={}){
+ const t=document.getElementById("rewardToast");if(!t)return;t.textContent=text;t.classList.toggle('v2-progress',progress&&!!v2Play?.active());t.classList.add("show");v2Play?.fitProgressToast();clearTimeout(rewardToastTimer);rewardToastTimer=setTimeout(()=>t.classList.remove("show"),1900);
 }
 function rewardProgressPulse(q,{mutation=false}={}){
  // Rendering a restored board or opening a hint must not replay placement rewards.
@@ -5441,7 +5443,7 @@ function rewardProgressPulse(q,{mutation=false}={}){
   if(q>1&&q<n&&momentum>=3)showRewardToast(q>=n-1?"✦ Le ciel s'aligne…":"✦ Belle avancée");
  }
  const threshold=Math.ceil(n/2);
- if(!halfRewardShown&&mutation&&!celebrated&&lastPlacedCount<threshold&&q===threshold&&q<n){halfSound();board.classList.add("board-half");showRewardToast("✦ Mi-chemin · le ciel s’éveille");setTimeout(()=>board.classList.remove("board-half"),780)}
+ if(!halfRewardShown&&mutation&&!celebrated&&lastPlacedCount<threshold&&q===threshold&&q<n){halfSound();board.classList.add("board-half");showRewardToast("✦ Mi-chemin · le ciel s’éveille",{progress:true});setTimeout(()=>board.classList.remove("board-half"),780)}
  // Consuming the threshold on restore also prevents undo/repose from farming it.
  if(q>=threshold)halfRewardShown=true;
  lastPlacedCount=q;updateLiveReward(q);

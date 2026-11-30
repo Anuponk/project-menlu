@@ -4,6 +4,7 @@ import { connectBrowser, navigateAndWait, acknowledgeLearningMilestones } from '
 import { competitionFixture } from './v2-competition-fixture.mjs';
 import { BASE, DAY } from './v2-browser-fixture.mjs';
 import { canonicalQuestList } from '../src/campaign/canonical-quests.js';
+import { addDays } from '../src/campaign/daily-challenge.js';
 const { send, evaluate, errors } = await connectBrowser();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let installed = null;
@@ -105,6 +106,11 @@ try {
   );
   await tab();
   await settled();
+  assert.equal(
+    await evaluate("document.querySelector('#v2Nav .has-daily')!==null"),
+    true,
+    'unplayed daily has its dot',
+  );
   assert.equal(await evaluate("document.querySelectorAll('[data-competition-tab]').length"), 0);
   assert.equal(await evaluate("Number(localStorage.getItem('__dailyBegins')||0)"), 0);
   await capture('01-challenges-before-390');
@@ -173,6 +179,20 @@ try {
   );
   await settled();
   await capture('04-result-390');
+  assert.equal(
+    await evaluate("document.querySelector('#v2Nav .has-daily')!==null"),
+    false,
+    'completed daily clears its dot immediately',
+  );
+  await navigateAndWait({ send, evaluate }, 'Page.reload');
+  await sleep(1400);
+  await tab();
+  await settled();
+  assert.equal(
+    await evaluate("document.querySelector('#v2Nav .has-daily')!==null"),
+    false,
+    'completed daily stays clear after reload',
+  );
   assert.equal(await evaluate("!!document.querySelector('[data-competition-play]')"), false);
   assert.equal(await campaign(), normal, 'victory keeps campaign');
   const beforeTraining = await evaluate("Number(localStorage.getItem('__dailyBegins'))");
@@ -187,7 +207,26 @@ try {
   await capture('05-training-390');
   await click('#v2Nav [data-v2-tab="rankings"]');
   await settled();
+  assert.equal(
+    await evaluate("document.querySelector('#v2Nav .has-daily')!==null"),
+    false,
+    'training and navigation do not restore the dot',
+  );
   assert.equal(await evaluate("Number(localStorage.getItem('__dailyBegins'))"), beforeTraining);
+  await click('#v2Nav [data-v2-tab="play"]');
+  await send('Page.removeScriptToEvaluateOnNewDocument', { identifier: installed });
+  installed = (
+    await send('Page.addScriptToEvaluateOnNewDocument', {
+      source: competitionFixture('fr', true, addDays(DAY, 1)),
+    })
+  ).identifier;
+  await navigateAndWait({ send, evaluate }, 'Page.reload');
+  await sleep(1400);
+  assert.equal(
+    await evaluate("document.querySelector('#v2Nav .has-daily')!==null"),
+    true,
+    'a new unplayed day restores the dot',
+  );
   await click('#v2Nav [data-v2-tab="sky"]');
   await click('.v2-sky-ranking');
   await settled();
@@ -292,6 +331,68 @@ try {
     );
     assert.equal(await evaluate("document.querySelectorAll('#v2Nav button').length"), 4);
     await capture('grid-' + locale + '-360');
+  }
+  // Real placements cross the midpoint; feedback must never cover a cell or move the board.
+  for (const [width, height, cramped] of [
+    [360, 640, false],
+    [390, 804, false],
+    [360, 640, true],
+  ]) {
+    await open('fr', width, height);
+    await click('#v2Nav [data-v2-tab="play"]');
+    await evaluate(
+      `(()=>{lumenDiagnostics.setupQuest(13);if(!document.getElementById('questStart').hidden)document.getElementById('questGo').click()})()`,
+    );
+    await click('#attemptMask');
+    const targets = await evaluate(
+      `(()=>{const d=lumenDiagnostics.snapshot();return d.puz.sol.slice(0,Math.ceil(d.n/2)).map((c,r)=>r*d.n+c)})()`,
+    );
+    const place = async (index) => {
+      const selector = '#board .cell:nth-child(' + (index + 1) + ')';
+      await click(selector);
+      await click(selector);
+    };
+    for (const index of targets.slice(0, -1)) await place(index);
+    if (cramped) {
+      await evaluate("document.getElementById('v2PlayZone').style.height='1px'");
+      // Let the existing ResizeObserver fit the artificial viewport before measuring.
+      await evaluate(
+        'new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))',
+        true,
+      );
+    }
+    const geometry = () =>
+      evaluate(
+        `JSON.stringify(['board','v2PlayHead','v2Nav'].map(id=>{const r=document.getElementById(id).getBoundingClientRect();return [r.x,r.y,r.width,r.height]}))`,
+      );
+    const before = await geometry();
+    await place(targets.at(-1));
+    await sleep(100);
+    const feedback = () =>
+      evaluate(
+        `(()=>{const e=document.getElementById('rewardToast'),s=getComputedStyle(e),r=e.getBoundingClientRect(),z=document.getElementById('v2PlayZone').getBoundingClientRect();return {text:e.textContent,visible:s.visibility!=='hidden'&&s.display!=='none'&&Number(s.opacity)>0,fits:r.top>=z.top&&r.bottom<=z.bottom+1&&r.left>=z.left&&r.right<=z.right+1,scroll:document.documentElement.scrollHeight>innerHeight+1,cells:[...document.querySelectorAll('#board .cell')].every(c=>{const r=c.getBoundingClientRect();return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest('.cell')===c})}})()`,
+      );
+    let shown = await feedback();
+    assert.match(shown.text, /Mi-chemin/);
+    assert.equal(
+      shown.visible,
+      !cramped,
+      'midpoint is omitted when the reserved space is too small',
+    );
+    if (!cramped)
+      assert.equal(shown.fits, true, 'midpoint fits below the commands in the hint space');
+    assert.equal(shown.scroll, false);
+    assert.equal(shown.cells, true, 'every cell remains reachable');
+    assert.equal(await geometry(), before, 'midpoint never moves or shrinks the grid');
+    if (!cramped) {
+      await capture('midpoint-' + width);
+      await click('#hint');
+      await waitFor("!document.getElementById('hintCard').hidden");
+      shown = await feedback();
+      assert.equal(shown.visible, false, 'an opened hint immediately takes priority');
+      assert.equal(await geometry(), before, 'hint priority does not move the grid');
+      await capture('midpoint-hint-' + width);
+    }
   }
   results.push({
     directPlay: true,

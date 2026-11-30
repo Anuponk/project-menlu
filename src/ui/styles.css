@@ -2518,6 +2518,9 @@ html[data-ux="v2"] .game-core>.status,html[data-ux="v2"] #attemptAbandon,html[da
    so neither the board fitting nor the commands move when the hint opens. */
 .v2-play-zone{display:none}
 html[data-ux="v2"] .v2-play-zone:not([hidden]){position:relative;flex:none;display:grid;align-content:start;justify-items:center;height:var(--v2-play-zone,92px);margin-top:6px}
+html[data-ux="v2"] .v2-play-zone>#rewardToast.v2-progress{position:absolute;inset:0;transform:none;display:flex;align-items:center;justify-content:center;margin:0;padding:6px 10px;border:0;border-radius:0;background:none;box-shadow:none;text-align:center;overflow-wrap:anywhere;pointer-events:none;transition:opacity .22s}
+html[data-ux="v2"] .v2-play-zone>#rewardToast.v2-progress:not([data-fits="yes"]),html[data-ux="v2"] .v2-play-zone:has(>#hintCard:not([hidden]))>#rewardToast.v2-progress,html[data-ux="v2"] .v2-play-zone:has(>#msg:not(:empty))>#rewardToast.v2-progress{visibility:hidden}
+html[data-ux="v2"] .v2-play-zone:has(>#rewardToast.v2-progress.show[data-fits="yes"])>#rewardLive{visibility:hidden}
 html[data-ux="v2"] .v2-play-zone:has(>#hintCard:not([hidden]))>#rewardLive,html[data-ux="v2"] .v2-play-zone:has(>#msg:not(:empty))>#rewardLive{visibility:hidden}
 html[data-ux="v2"] .v2-play-zone>#msg{position:absolute;inset:0;display:none;margin:0;padding:6px 10px;align-items:center;justify-content:center;text-align:center;font-size:13px;line-height:1.35;color:#ffdf99;overflow:hidden}
 html[data-ux="v2"] .v2-play-zone>#msg:not(:empty){display:flex}

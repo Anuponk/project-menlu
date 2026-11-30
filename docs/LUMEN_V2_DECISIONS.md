@@ -184,3 +184,17 @@ Le conteneur commun distingue la consultation et le résultat acquitté des
 animations et récompenses encore en attente. Les quatre onglets restent accessibles
 sur la fiche avec podium, depuis Mon ciel comme depuis les classements. Les retours
 contextuels sont conservés et la fiche réserve la place de la barre inférieure.
+
+## Recette ciblée #1101, commentaires du 30 novembre
+
+Après une fin officielle du Défi V2, la pastille réutilise immédiatement le même
+repère « joué » que les autres entrées. Il reste lié au compte et au jour : la
+navigation, l’entraînement et le rechargement ne le rétablissent pas ; un nouveau
+jour non joué retrouve la pastille. Aucun changement d’essai ni lecture réseau
+supplémentaire.
+
+Le message de mi-parcours utilise la zone réservée sous les commandes en V2,
+sans déplacer ni réduire la grille. Un indice ou un message de jeu prioritaire
+le masque ; il est omis si l’espace disponible ne suffit pas. Il n’intercepte
+aucun geste. Le composant de grille, les règles et la présentation V1 restent
+inchangés ; aucune étape d’apprentissage ne change.
