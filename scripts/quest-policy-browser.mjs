@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {canonicalQuestList} from '../src/campaign/canonical-quests.js';
-import {navigateAndWait,acknowledgeLearningMilestones} from './cdp-client.mjs';
+import {navigateAndWait,acknowledgeLearningMilestones,playFromSky} from './cdp-client.mjs';
 import {currentCatalogueOrigin} from '../src/campaign/catalogue-origin.js';
 
 // Real app/control state with synthetic QA saves; never a player's profile.
@@ -19,7 +19,7 @@ export async function verifyQuestPolicy(browser,baseUrl){
    localStorage.removeItem('lumenActiveAttemptV1');localStorage.removeItem('lumenQualifyingStartsV1');localStorage.removeItem('lumenQaActiveAttemptV1');
    localStorage.setItem('lumenSound','off');localStorage.setItem('lumenSkyTourSeen','1');localStorage.removeItem('lumenGuidedErrors');localStorage.removeItem('lumenQalumenOnboardingV1:guest');
   `});
-  await navigateAndWait(browser,'Page.navigate',{url:String(url)});
+  await navigateAndWait(browser,'Page.navigate',{url:String(url)});await playFromSky(browser.evaluate);
   await send('Page.removeScriptToEvaluateOnNewDocument',{identifier:fixture.identifier});
   if(target.legacyIndex===null){
    await acknowledgeLearningMilestones(evaluate);

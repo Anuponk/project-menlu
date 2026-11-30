@@ -2327,7 +2327,9 @@ async function installLumen(){const box=document.getElementById("installOptin"),
 const lumenShare=createShareDialog(document,navigator,t,{locale:()=>localePreference?.locale??'fr',hold:()=>menuPause.hold()});
 function shareLumen(origin){void trackInviteClick();void lumenShare.invite(origin)}
 // Bound once for every mode (guest, signed in, QA); the social entry reuses it.
-for(const id of ["shareLumen","mapShareLumen","mySpaceShareLumen","inviteLumenFriends"]){const button=document.getElementById(id);if(!button)continue;if(id!=="inviteLumenFriends")button.onclick=()=>shareLumen(button);
+// #1115: the V2 Mon espace row closes its menu on tap; its fallback dialog is anchored
+// to the still visible Mon espace button, which also gets the focus back.
+for(const id of ["shareLumen","mapShareLumen","mySpaceShareLumen","inviteLumenFriends"]){const button=document.getElementById(id);if(!button)continue;if(id!=="inviteLumenFriends")button.onclick=()=>shareLumen(id==="mySpaceShareLumen"?document.getElementById("mobileAccount"):button);
  // #932 Lot C: fetch the promotional picture ahead of the click, never on load.
  for(const event of ["pointerenter","focus","touchstart"])button.addEventListener(event,()=>void lumenShare.warmPromo(),{passive:true,once:true})}
 // One background fetch (~90 KB, current language) so the first Android tap can
@@ -7533,5 +7535,5 @@ wireLumenErasureControls();
 window.runHintTests=runHintTests;
 window.lumenDiagnostics=createDiagnostics(testModel,{init,runHintTests,setSoundEnabled,closeTutorial,hideSuccess,render,
  consumeArrival:()=>{if(selectedUxVariant()!=='v2')return;v2Arrived=true;delete document.documentElement.dataset.v2Boot;if(!document.getElementById('mapModal').hidden)document.getElementById('closeMap')?.click()}});
-Object.assign(window.lumenDiagnostics,{skySnapshot:()=>skyNavigation.snapshot(),setSkyCatalogue:(model,{reset=true}={})=>{mapCatalogueOverride=model;if(reset)skyNavigation.open();else skyNavigation.render()},refreshSky:()=>skyNavigation.render()});
+Object.assign(window.lumenDiagnostics,{uxArrived:()=>v2Arrived||selectedUxVariant()!=='v2',skySnapshot:()=>skyNavigation.snapshot(),setSkyCatalogue:(model,{reset=true}={})=>{mapCatalogueOverride=model;if(reset)skyNavigation.open();else skyNavigation.render()},refreshSky:()=>skyNavigation.render()});
 }

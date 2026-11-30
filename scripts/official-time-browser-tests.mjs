@@ -15,7 +15,9 @@ try{
   await evaluate(`window.fixtureNow=Date.now;const frozen=Date.now();Date.now=()=>frozen;document.getElementById("attemptMask").click()`);
   // Layout geometry excludes the existing successful-verification pulse transform.
   const geometry="(()=>{const b=document.getElementById('board');return {left:b.offsetLeft,top:b.offsetTop,width:b.offsetWidth,height:b.offsetHeight}})()";
-  const rect=await evaluate(geometry);
+  // #1115: the V2 board settles its size asynchronously after entering the quest;
+  // take the reference only once three reads 100 ms apart agree.
+  let rect=await evaluate(geometry);for(let same=0,i=0;same<2&&i<50;i++){await new Promise(r=>setTimeout(r,100));const next=await evaluate(geometry);same=JSON.stringify(next)===JSON.stringify(rect)?same+1:0;rect=next}
   await evaluate('document.getElementById("verify").click()');
   await until('!document.getElementById("timePenalty")?.hidden');
   assert.equal(await evaluate('document.getElementById("timePenalty").textContent'),'+5 s');
