@@ -20,7 +20,7 @@ export const profile = (n) => ({
   daily: { dates: {}, rewards: {} },
   challenges: {},
 });
-export function fixture(grant, daily, variant, controlled, locale = 'fr') {
+export function fixture(grant, daily, variant, controlled, locale = 'fr', accessiblePacks = []) {
   const count = variant === 'mastered' ? 100 : variant === 'mixed' ? 34 : 12;
   const p = profile(count);
   if (variant) {
@@ -84,6 +84,10 @@ export function fixture(grant, daily, variant, controlled, locale = 'fr') {
         };
     }
     p.historyBackup = { ...p.solved };
+  }
+  if (accessiblePacks.length) {
+    p.catalogueOrigin = 3;
+    p.legacyAdventureAccess = accessiblePacks;
   }
   return `localStorage.clear();localStorage.setItem("lumenWelcomeDayV1",new Date().toLocaleDateString("en-CA"));localStorage.setItem('lumen.locale',${JSON.stringify(locale)});localStorage.setItem('lumenPushChoice','off');
   localStorage.setItem('lumenUxVariantV1:'+${JSON.stringify(OWNER)},'v2');

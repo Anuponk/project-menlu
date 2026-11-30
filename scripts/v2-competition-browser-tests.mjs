@@ -232,28 +232,53 @@ try {
   await settled();
   await capture('06-adventure-390');
   await assertPages('#v2Competition .v2-competition-board', 27);
-  await click('.v2-competition-pick');
-  await click('[data-competition-quest]');
-  await waitFor("!!document.querySelector('#skyReveal .ranking .v2-competition-board')");
+  const swipe = async (dx, dy = 0) => {
+    await evaluate(`(()=>{const sheet=document.querySelector('.v2-competition-sheet');
+      for(const [type,x,y] of [['pointerdown',180,280],['pointerup',180+${dx},280+${dy}]])
+        sheet.dispatchEvent(new PointerEvent(type,{bubbles:true,pointerId:1,clientX:x,clientY:y}));})()`);
+    await sleep(420);
+  };
+  const title = () => evaluate("document.querySelector('.v2-competition-sheet h3').textContent");
+  const firstTitle = await title();
+  await swipe(-110);
+  await settled();
+  const secondTitle = await title();
+  assert.notEqual(firstTitle, secondTitle);
+  const catalogue = canonicalQuestList();
+  const secondId = catalogue.find((q) => q.packId !== catalogue[0].packId).packId;
+  const quests = catalogue.filter((q) => q.packId === secondId);
+  assert.equal(await evaluate('window.__competitionRequests.at(-1).p_id'), secondId);
+  await click('[data-competition-view="quest"]');
+  await settled();
+  const questLabel = () =>
+    evaluate("document.querySelector('.v2-competition-adventure strong').textContent");
+  assert.equal(await questLabel(), 'Quête 1');
+  assert.equal(await title(), secondTitle);
   assert.equal(
-    await evaluate("document.getElementById('v2Nav').hidden"),
-    false,
-    'quest consultation keeps the four tabs',
+    await evaluate("document.querySelector('.v2-competition-adventure button').disabled"),
+    true,
   );
-  await capture('07-quest-390');
-  await evaluate("document.getElementById('skyRevealRetry').scrollIntoView({block:'end'})");
   assert.equal(
     await evaluate(
-      "document.getElementById('skyRevealRetry').getBoundingClientRect().bottom<=document.getElementById('v2Nav').getBoundingClientRect().top",
+      "!!document.querySelector('.v2-competition-sheet .is-mine,.v2-competition-sheet .lumen-my-position,.v2-competition-sheet .v2-competition-primary')",
     ),
-    true,
-    'review actions remain above the tabs',
+    false,
   );
-  await click('#skyRevealSky');
-  assert.equal(
-    await evaluate("!!document.querySelector('#v2Competition [data-competition-quest]')"),
-    true,
-  );
+  await swipe(10, -120);
+  assert.equal(await questLabel(), 'Quête 1');
+  await swipe(-110);
+  assert.equal(await questLabel(), 'Quête 2');
+  const request = await evaluate('window.__competitionRequests.at(-1)');
+  assert.equal(request.p_id, quests[1].id);
+  assert.equal(request.p_grid_revision, quests[1].gridRevision ?? 0);
+  await click('.v2-competition-adventure button');
+  assert.equal(await questLabel(), 'Quête 1');
+  await capture('07-quest-390');
+  await click('[data-competition-view="board"]');
+  assert.equal(await title(), secondTitle);
+  await swipe(110);
+  assert.equal(await title(), firstTitle);
+  assert.equal(await campaign(), normal);
   await click('#v2HeaderContext .v2-competition-back');
   assert.equal(await evaluate("!document.getElementById('mapModal').hidden"), true);
 
@@ -270,10 +295,10 @@ try {
           await click('.v2-detail-back');
         await click('.v2-sky-ranking');
         await settled();
-        await click('.v2-competition-pick');
-        await click('[data-competition-quest]');
+        await click('[data-competition-view="quest"]');
+        await settled();
       }
-      await waitFor("!document.getElementById('skyReveal').hidden");
+      if (origin === 'sky') await waitFor("!document.getElementById('skyReveal').hidden");
       assert.equal(
         await evaluate(
           `(()=>{const nav=document.getElementById('v2Nav');return !nav.hidden&&[...nav.querySelectorAll('button')].every(b=>{const r=b.getBoundingClientRect();return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest('button')===b})})()`,

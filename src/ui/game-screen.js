@@ -1930,12 +1930,12 @@ function ensureV2Competition(){
   adventureName:pack=>adventureDisplayName(pack,t),getToday:()=>dailyQuestToday,
   loadToday:()=>discoverDailyToday(lumenUser?.id),header:()=>v2Shell.header(),
   loadDaily:day=>dailyClient.board(day),loadWeek:day=>dailyClient.week(day),loadPage:args=>readCompetitionPage(args),
-  questsOf:entry=>canonicalQuestList().filter(q=>q.constellationId===entry?.id),completed:q=>questIsCompleted(lumenProgress,q.id),
-  questName:entry=>skyNavigation.displayName(entry),questTime:q=>{const best=officialRecordTime(questPerformanceRecord(q,lumenProgress),q.gridRevision??0);return Number.isFinite(best)?formatDuration(best):null},
+  questsOf:pack=>canonicalQuestList().filter(q=>q.packId===pack.id),
+  canReplay:q=>questIsCompleted(lumenProgress,q.id)&&reviewQuestAvailable(q)&&!liveAbandonableAttempt()&&!skyTourActive(),
   formatDuration,locale:()=>dailyLocale(),onPlay:(training,day)=>void openV2Daily(training,day),
   onBack:()=>v2Shell.go.sky(),onWeek:(day,back)=>void openDailyWeek(day,'competition',weekMonday(day),back),
   onResult:(board,back)=>{showDailyResult({run:board.my_run,board});const close=document.getElementById('dailyContinue');close.textContent='‹ '+t('v2.compBackChallenges');close.onclick=()=>{document.getElementById('dailyResultModal').hidden=true;back()}},
-  onQuest:(q,back)=>openQuestReview(q,{competitionReturn:back}),onChange:()=>v2Shell.render(),
+  onReplay:q=>{v2Rankings.close();if(q.legacyIndex===null)startCanonicalQuest(q);else startReplay(q.legacyIndex)},onChange:()=>v2Shell.render(),
   onClose:()=>{for(const id of ['dailyWeekModal','dailyResultModal'])document.getElementById(id).hidden=true;if(questReview?.competitionReturn){closeQuestReview();hideSuccess()}}
  });return v2Rankings;
 }
