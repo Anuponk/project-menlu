@@ -8,6 +8,7 @@ import { connectBrowser, navigateAndWait, acknowledgeLearningMilestones } from '
 const { send, evaluate, errors } = await connectBrowser();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const OWNER = '00000000-0000-4000-8000-000000959101';
+const SECOND_OWNER = '00000000-0000-4000-8000-000000959102';
 const BASE = process.env.LUMEN_TEST_URL || 'http://127.0.0.1:8000/';
 const solved = (n) => Object.fromEntries(Array.from({ length: n }, (_, i) => [i, 1]));
 const profile = (n) => ({
@@ -26,7 +27,17 @@ const profile = (n) => ({
   daily: { dates: {}, rewards: {} },
   challenges: {},
 });
-function fixture(signedIn, locale, labGrant, publicFlag, keepStorage, standalone) {
+function fixture(
+  signedIn,
+  locale,
+  labGrant,
+  publicFlag,
+  keepStorage,
+  standalone,
+  shipped,
+  rpcDelay,
+  sessionOwner,
+) {
   const p = profile(signedIn ? 12 : 2);
   return `${keepStorage ? '' : 'localStorage.clear();'}localStorage.setItem('lumen.locale',${JSON.stringify(locale)});localStorage.setItem('lumenPushChoice','off');
   window.labGrant=${labGrant};window.publicFlag=${JSON.stringify(publicFlag)};window.publicReads=0;window.labReads=0;
@@ -34,14 +45,19 @@ function fixture(signedIn, locale, labGrant, publicFlag, keepStorage, standalone
   ${keepStorage ? '' : `localStorage.setItem('lumenProgressV1',${JSON.stringify(JSON.stringify(p))});`}for(const k of ['lumenTutorialSeen','lumenTutorialCompletedV1','lumenSkyTourSeen'])localStorage.setItem(k,'1');
   ${signedIn ? `localStorage.setItem('lumenCloudOwnerId',${JSON.stringify(OWNER)});` : ''}
   window.supabase={createClient:()=>({auth:{getSession:async()=>(${signedIn}?{data:{session:{user:{id:${JSON.stringify(OWNER)}}}}}:{data:{session:null}}),
-   getUser:async()=>({data:{user:${signedIn ? `{id:${JSON.stringify(OWNER)}}` : 'null'}}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},
-   rpc:async(name)=>{if(name==='lumen_ranking_account')return {data:{nicknameRequired:false,withdrawn:false,participating:true}};
+   getUser:async()=>({data:{user:${signedIn ? `{id:${JSON.stringify(OWNER)}}` : 'null'}}}),onAuthStateChange:(cb)=>{window.authCb=cb;return {data:{subscription:{unsubscribe(){}}}}}},
+   rpc:async(name)=>{${rpcDelay ? `await new Promise(r=>setTimeout(r,${rpcDelay}));` : ''}if(name==='lumen_ranking_account')return {data:{nicknameRequired:false,withdrawn:false,participating:true}};
     if(name==='lumen_get_internal_capabilities')return {data:${labGrant ? "['ux_v2_preview']" : '[]'}};
     if(name==='lumen_ux_v2_access'){window.labReads++;return {data:window.labGrant}};
     if(name==='lumen_ux_v2_public'){window.publicReads++;if(window.publicFlag==='held')return new Promise(r=>window.resolvePublicV2=v=>{window.publicFlag=v;r({data:v})});return {data:window.publicFlag}};
     if(name==='lumen_restore_profile')return {data:${JSON.stringify(p)}};if(name==='lumen_get_progress')return {data:Array.from({length:${signedIn ? 12 : 2}},(_,i)=>({puzzle_id:i+1}))};
     if(name==='lumen_get_engagement')return {data:[{rewarded_days:{}}]};if(name==='lumen_cas_profile')return {data:true};
-    if(name==='lumen_canonical_command_version'||name==='lumen_legacy_command_version')return {error:{code:'PGRST202'},status:404};return {data:[]}}})};`;
+    if(name==='lumen_canonical_command_version'||name==='lumen_legacy_command_version')return {error:{code:'PGRST202'},status:404};return {data:[]}}})};
+  ${sessionOwner ? `localStorage.setItem('sb-tjdjlavmusmncuszhsuw-auth-token',${JSON.stringify(JSON.stringify({ user: { id: sessionOwner } }))});` : ''}
+  window.lumenLegacyUxTestHarness=${!shipped};window.uxTrail=['none'];
+  // The document element does not exist yet: record every data-ux value from the first one.
+  new MutationObserver(()=>{const r=document.documentElement;if(!r)return;const v=r.dataset.ux??'none';if(window.uxTrail.at(-1)!==v)window.uxTrail.push(v);
+   if(window.uxAtShell===undefined&&document.querySelector('.app')){window.uxAtShell=v;const h=document.getElementById('accountSwitchHold');window.holdAtShell={shown:!h.hidden,opening:h.classList.contains('opening-v2')}}}).observe(document,{childList:true,subtree:true,attributes:true,attributeFilter:['data-ux']});`;
 }
 async function open({
   width,
@@ -52,6 +68,9 @@ async function open({
   publicFlag = false,
   keepStorage = false,
   standalone = false,
+  shipped = false,
+  rpcDelay = 0,
+  sessionOwner = null,
 }) {
   await send('Emulation.setDeviceMetricsOverride', {
     width,
@@ -60,7 +79,17 @@ async function open({
     deviceScaleFactor: 1,
   });
   const { identifier } = await send('Page.addScriptToEvaluateOnNewDocument', {
-    source: fixture(signedIn, locale, labGrant, publicFlag, keepStorage, standalone),
+    source: fixture(
+      signedIn,
+      locale,
+      labGrant,
+      publicFlag,
+      keepStorage,
+      standalone,
+      shipped,
+      rpcDelay,
+      sessionOwner,
+    ),
   });
   await navigateAndWait({ send, evaluate }, 'Page.navigate', { url: BASE });
   await send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
@@ -281,25 +310,37 @@ try {
   results.push({ labAccess: true, labRevocation: true, v2Shell: true });
 
   const visibleV2 = () => evaluate("document.documentElement.dataset.ux === 'v2'");
-  for (const [signedIn, standalone] of [
-    [false, false],
-    [false, true],
-    [true, false],
+  // #1109: the shipped interface is V2 from the first painted frame, whatever the
+  // public switch answers (OFF, held forever, slow) and without reading it at all.
+  const firstFrame = () =>
+    evaluate(
+      `({shell:window.uxAtShell,trail:window.uxTrail.filter((v,i,a)=>i===0||v!==a[i-1]),publicReads,labReads})`,
+    );
+  for (const [signedIn, standalone, publicFlag] of [
+    [false, false, false],
+    [false, true, 'held'],
+    [true, false, false],
   ]) {
-    await open({ width: 390, height: 844, signedIn, publicFlag: true, standalone });
+    await open({ width: 390, height: 844, signedIn, shipped: true, publicFlag, standalone });
     assert.equal(
       await visibleV2(),
       true,
-      'ordinary players do not need a private grant or local selection',
+      'ordinary players do not need a private grant, local selection or server answer',
     );
+    assert.deepEqual(await firstFrame(), {
+      shell: 'v2',
+      trail: ['none', 'v2'],
+      publicReads: 0,
+      labReads: 0,
+    });
     const state = await evaluate(`({map:!document.getElementById('mapModal').hidden,
       saved:localStorage.getItem('lumenUxVariantV1:'+ ${JSON.stringify(OWNER)}),
-      publicReads,labReads,choices:document.getElementById('uxLabPreference').closest('fieldset').hidden})`);
-    assert.deepEqual(state, { map: true, saved: null, publicReads: 1, labReads: 0, choices: true });
+      choices:document.getElementById('uxLabPreference').closest('fieldset').hidden})`);
+    assert.deepEqual(state, { map: true, saved: null, choices: true }, 'normal start: Mon ciel');
   }
 
-  // Cold V1, then a public response racing the first move. Neither running
-  // nor paused board/clock is replaced; even a reload honors the same pause.
+  // An already open pre-update page (legacy V1 build) is never changed under the
+  // player: its running attempt, board and clock stay as they are.
   await open({ width: 390, height: 844, signedIn: false, publicFlag: 'held' });
   assert.equal(await visibleV2(), false);
   await evaluate("document.getElementById('attemptMask').click()");
@@ -308,7 +349,7 @@ try {
     evaluate("JSON.parse(localStorage.getItem('lumenActiveAttemptV1')||'null')");
   const running = await attempt();
   assert.equal(running?.state, 'RUNNING');
-  await evaluate('window.resolvePublicV2(true)');
+  await evaluate("window.resolvePublicV2?.(true);window.dispatchEvent(new Event('online'))");
   await sleep(50);
   assert.equal(await visibleV2(), false);
   assert.equal((await attempt()).attemptId, running.attemptId);
@@ -317,39 +358,138 @@ try {
   assert.ok(paused.activeDuration > 0, 'the sample contains elapsed playing time');
   assert.equal(paused.state, 'PAUSED');
   assert.equal(await visibleV2(), false);
+  assert.equal(
+    await evaluate("sessionStorage.getItem('lumenV2AttemptViewV1')"),
+    null,
+    'the pre-update attempt carries no V2 marker',
+  );
+  const pausedBoard = () => evaluate('JSON.stringify(lumenDiagnostics.snapshot().state)');
+  const legacyBoard = await pausedBoard();
+  const pausedTitle = await evaluate("document.getElementById('attemptMaskTitle').textContent");
+
+  // Cold mobile starts of the new build with that paused attempt: slow network
+  // (every RPC 2.5 s, public switch never answers) then offline from the cache.
+  const checkRestoredPause = async (label) => {
+    assert.deepEqual(
+      await firstFrame(),
+      { shell: 'v2', trail: ['none', 'v2'], publicReads: 0, labReads: 0 },
+      label,
+    );
+    const restored = await attempt();
+    for (const key of ['attemptId', 'questId', 'state', 'board', 'activeDuration'])
+      assert.deepEqual(restored[key], paused[key], `${label}: ${key}`);
+    assert.equal(await pausedBoard(), legacyBoard, `${label}: same grid`);
+    assert.deepEqual(
+      await evaluate(`({map:document.getElementById('mapModal').hidden,inert:document.getElementById('board').inert,
+        mask:!document.getElementById('attemptMask').hidden,title:document.getElementById('attemptMaskTitle').textContent})`),
+      { map: true, inert: true, mask: true, title: pausedTitle },
+      `${label}: paused board shown in V2, not Mon ciel`,
+    );
+    // A real tap on a cell reaches the pause mask, never the grid.
+    const cell = await evaluate(
+      "(()=>{const r=document.querySelector('#board .cell').getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()",
+    );
+    assert.equal(
+      await evaluate(`!!document.elementFromPoint(${cell.x},${cell.y})?.closest('#board')`),
+      false,
+      `${label}: the paused grid cannot be touched`,
+    );
+    await sleep(400);
+    assert.equal(
+      (await attempt()).activeDuration,
+      paused.activeDuration,
+      `${label}: clock stays paused`,
+    );
+    assert.equal((await attempt()).state, 'PAUSED');
+  };
   await open({
     width: 390,
     height: 844,
     signedIn: false,
-    publicFlag: true,
+    shipped: true,
+    publicFlag: 'held',
+    keepStorage: true,
+    standalone: true,
+    rpcDelay: 2500,
+  });
+  await checkRestoredPause('slow network');
+  // The app is installed in the service worker cache, then restarts with the network down.
+  await evaluate(
+    `navigator.serviceWorker.register('/sw.js').then(()=>navigator.serviceWorker.ready).then(()=>true)`,
+    true,
+  );
+  await open({
+    width: 390,
+    height: 844,
+    signedIn: false,
+    shipped: true,
+    publicFlag: 'held',
     keepStorage: true,
     standalone: true,
   });
-  const restored = await attempt();
-  assert.equal(
-    await visibleV2(),
-    false,
-    'a restored attempt retains its safe interface until exit',
-  );
-  for (const key of ['attemptId', 'questId', 'state', 'board', 'activeDuration'])
-    assert.deepEqual(restored[key], paused[key], key);
-  assert.equal(await evaluate("document.getElementById('board').inert"), true);
-  await evaluate(
-    "document.getElementById('attemptAbandon').click();document.getElementById('abandonConfirmYes').click()",
-  );
-  await sleep(150);
-  assert.equal(await visibleV2(), true, 'the switch applies at the first safe boundary');
+  for (
+    let i = 0;
+    i < 150 &&
+    !(await evaluate(
+      `(async()=>!!navigator.serviceWorker.controller&&(await Promise.all((await caches.keys()).map(k=>caches.open(k).then(c=>c.keys())))).flat().some(r=>r.url.includes('__lumen_offline_ready')))()`,
+      true,
+    ));
+    i++
+  )
+    await sleep(200);
+  await send('Network.emulateNetworkConditions', {
+    offline: true,
+    latency: 0,
+    downloadThroughput: -1,
+    uploadThroughput: -1,
+  });
+  await open({
+    width: 390,
+    height: 844,
+    signedIn: false,
+    shipped: true,
+    publicFlag: 'held',
+    keepStorage: true,
+    standalone: true,
+  });
+  assert.equal(await evaluate('navigator.onLine'), false, 'offline cold start from the cached app');
+  await checkRestoredPause('offline cached app');
+  await send('Network.emulateNetworkConditions', {
+    offline: false,
+    latency: 0,
+    downloadThroughput: -1,
+    uploadThroughput: -1,
+  });
 
-  // An authoritative OFF read while an already updated V2 page is idle
-  // restores the legacy shell and never persists a forced preference.
+  // A real tap on the paused grid places nothing; Reprendre resumes the very same
+  // attempt with its elapsed time intact.
+  const cellPoint = await evaluate(
+    "(()=>{const r=document.querySelector('#board .cell').getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()",
+  );
+  for (const type of ['mousePressed', 'mouseReleased'])
+    await send('Input.dispatchMouseEvent', { type, ...cellPoint, button: 'left', clickCount: 1 });
+  await sleep(300);
+  assert.equal(await pausedBoard(), legacyBoard, 'no move before Reprendre');
+  if ((await attempt()).state === 'PAUSED')
+    await evaluate("document.getElementById('attemptPause').click()");
+  await sleep(1200);
+  const resumed = await attempt();
+  assert.equal(resumed.attemptId, paused.attemptId);
+  assert.equal(resumed.questId, paused.questId);
+  assert.equal(resumed.state, 'RUNNING');
+  assert.ok(resumed.activeDuration >= paused.activeDuration, 'elapsed time is kept, never reset');
+  assert.equal(await evaluate("document.getElementById('board').inert"), false);
+  assert.equal(await visibleV2(), true);
+
+  // A server OFF answer cannot take an open V2 page back to V1 (no read at all).
   await evaluate(`(()=>{window.publicFlag=false;const real=Date.now;
     Date.now=()=>real()+6*60000;window.dispatchEvent(new Event('online'));Date.now=real;})()`);
   await sleep(100);
-  assert.equal(await visibleV2(), false);
-  assert.equal(await evaluate('window.publicReads'), 2);
-  // A repeat navigation from an already active V2 tab restores its own
-  // paused presentation, not Mon ciel, when the server still grants V2.
-  await open({ width: 390, height: 844, signedIn: false, publicFlag: true });
+  assert.equal(await visibleV2(), true);
+  assert.equal(await evaluate('window.publicReads'), 0);
+
+  // A repeat navigation from a V2 tab restores its own paused presentation.
+  await open({ width: 390, height: 844, signedIn: false, shipped: true });
   await evaluate(
     "document.querySelector('[data-v2-tab=play]').click();document.getElementById('attemptMask').click();document.querySelector('#board .cell').click()",
   );
@@ -358,7 +498,7 @@ try {
   const previouslyV2 = await attempt();
   assert.equal(previouslyV2.state, 'PAUSED');
   assert.ok(previouslyV2.activeDuration > 0);
-  await open({ width: 390, height: 844, signedIn: false, publicFlag: true, keepStorage: true });
+  await open({ width: 390, height: 844, signedIn: false, shipped: true, keepStorage: true });
   assert.equal(await visibleV2(), true, 'the same V2 attempt reloads in its original view');
   assert.equal(
     await evaluate(
@@ -370,12 +510,64 @@ try {
   for (const key of ['attemptId', 'questId', 'state', 'board', 'activeDuration'])
     assert.deepEqual(same[key], previouslyV2[key], key);
 
+  // Account change: an in-page sign-in to another account keeps V2 throughout.
+  await open({
+    width: 390,
+    height: 844,
+    signedIn: true,
+    shipped: true,
+    publicFlag: 'held',
+    rpcDelay: 800,
+  });
+  assert.equal(await evaluate('typeof window.authCb'), 'function');
+  await evaluate(`window.authCb('SIGNED_IN` + `',{user:{id:${JSON.stringify(SECOND_OWNER)}}})`);
+  await sleep(2500);
+  assert.equal(await visibleV2(), true, 'account change keeps V2');
+  assert.deepEqual(
+    (await firstFrame()).trail,
+    ['none', 'v2'],
+    'no V1 frame during the account change',
+  );
+  // A cold start that must restore another account paints « Ton ciel s’éveille… »
+  // before any answer (every RPC 2.5 s, switch never answers) and keeps its recovery actions.
+  await open({
+    width: 390,
+    height: 844,
+    signedIn: true,
+    shipped: true,
+    publicFlag: 'held',
+    rpcDelay: 2500,
+    sessionOwner: SECOND_OWNER,
+  });
+  assert.deepEqual(
+    await evaluate('window.holdAtShell'),
+    { shown: true, opening: true },
+    'V2 opening from the first frame',
+  );
+  assert.equal(
+    await evaluate(
+      "getComputedStyle(document.querySelector('#accountSwitchHold .opening-scene')).display!=='none'&&!!document.getElementById('accountSwitchHoldSignout')",
+    ),
+    true,
+  );
+  assert.deepEqual(await firstFrame(), {
+    shell: 'v2',
+    trail: ['none', 'v2'],
+    publicReads: 0,
+    labReads: 0,
+  });
+
   results.push({
     sameV2PausedViewRestored: true,
     publicGuest: true,
     publicOrdinary: true,
     standaloneFixture: true,
-    publicRollback: true,
+    shippedIgnoresServerOff: true,
+    legacyPausedAttemptOpensInV2: true,
+    slowNetworkColdStart: true,
+    offlineCachedColdStart: true,
+    resumeKeepsAttempt: true,
+    accountChangeStaysV2: true,
     pausedAttemptPreserved: true,
   });
   assert.deepEqual(errors, []);
