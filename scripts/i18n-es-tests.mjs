@@ -24,6 +24,7 @@ const SAME_AS_FRENCH = new Set([
   'admin.activity.minUnit',
   'admin.activity.secondsUnit',
   // #1030: product names.
+  'account.openingBrand',
   'premium.badge',
   'premium.productTitle',
   // Chantier E / #974: product names, units and a pure placeholder layout.
