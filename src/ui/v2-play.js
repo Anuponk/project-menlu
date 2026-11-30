@@ -153,6 +153,7 @@ export function createV2Play({ document, t, getHeading = () => null }) {
 
     zone = el('div', 'v2-play-zone');
     zone.id = 'v2PlayZone';
+    document.defaultView?.addEventListener('resize', fitProgressToast);
     // Restore the commands before the existing close handler returns focus to Indice.
     $('hintClose')?.addEventListener(
       'click',
@@ -184,8 +185,18 @@ export function createV2Play({ document, t, getHeading = () => null }) {
     if (brand) brand.dataset.v2Title = t('v2.navPlay');
   }
 
+  function fitProgressToast() {
+    const toast = $('rewardToast');
+    if (!active || !zone || !toast?.classList.contains('v2-progress')) return;
+    const box = zone.getBoundingClientRect();
+    const bottom = $('v2Nav')?.getBoundingClientRect().top ?? innerHeight;
+    toast.dataset.fits = box.height > 0 && box.bottom <= bottom + 1 &&
+      toast.scrollHeight <= zone.clientHeight && toast.scrollWidth <= zone.clientWidth ? 'yes' : 'no';
+  }
+
   function sync() {
     if (!active || !head) return;
+    fitProgressToast();
     relabel();
     const actions = core.querySelector('.actions');
     const hint = $('hintCard');
@@ -248,6 +259,7 @@ export function createV2Play({ document, t, getHeading = () => null }) {
         actions.after(zone);
         zone.hidden = false;
         relocate($('rewardLive'), zone);
+        relocate($('rewardToast'), zone);
         relocate($('hintCard'), zone);
         // The game's feedback line (e.g. hints refused during Esprit clair) shares the zone.
         relocate($('msg'), zone);
@@ -289,5 +301,5 @@ export function createV2Play({ document, t, getHeading = () => null }) {
     }
   }
 
-  return { apply, sync, active: () => active, closeMenu: () => toggleMenu(false, false) };
+  return { apply, sync, fitProgressToast, active: () => active, closeMenu: () => toggleMenu(false, false) };
 }

@@ -28,7 +28,10 @@ to preserve campaign evidence across isolated runs, account changes and write
 failures. `v2-competition-browser-tests.mjs` covers normal entry, full pagination,
 reversed scope responses, historical/missed/future days, quest return/replay,
 Premium archive reload and official begin failure with a paused campaign, FR/EN/ES
-at 360×640. SQL `competition-ranking-bootstrap.sql` + actual
+at 360×640. The 30/11 regressions also cover the daily dot after completion,
+reload, training and a new day, and real midpoint placements at 360×640/390×804:
+stable geometry, reachable cells, hint priority and omission when space is too small.
+SQL `competition-ranking-bootstrap.sql` + actual
 `20261129120420_competition_paged_rankings_v2.sql` + `competition-ranking.sql`
 exercise >100 real participants, ties, last pages, revision isolation, roles and
 friend scope in a separate disposable PostgreSQL 17 database in ledger CI. The actual

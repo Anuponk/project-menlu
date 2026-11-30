@@ -1,5 +1,5 @@
 import { fixture, DAY, dailyQuest } from './v2-browser-fixture.mjs';
-export function competitionFixture(locale = 'fr', grant = true) {
+export function competitionFixture(locale = 'fr', grant = true, today = DAY) {
   let source = fixture(grant, 'open', 'journey', false, locale);
   const cut = source.indexOf('window.__controlRank');
   source =
@@ -40,5 +40,5 @@ export function competitionFixture(locale = 'fr', grant = true) {
     "if(name==='lumen_competition_ranking'){",
     pages + "if(name==='lumen_competition_ranking'){",
   );
-  return source;
+  return source.replaceAll(DAY, today);
 }
