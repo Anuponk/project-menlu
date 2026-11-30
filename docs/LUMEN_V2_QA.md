@@ -249,7 +249,7 @@ tourner en V2, garder sa couverture métier, puis retirer son recours au banc.
    disponible jusqu’à la fin du lot. **2a (fait)** : la V2 livrée est le défaut de
    `connectBrowser()` ; 28 des 50 suites passent en V2 sans modification (30 en local ; `play-review-navigation`, qui clique des cartes Mon ciel V1 masquées, et `iau-completion-cloud` ont échoué en CI et restent sur le banc). Restent
    sur le banc, par `connectBrowser({legacyUx:true})` : `abandon-attempt`,
-   `account-session`, `admin-preview`, `adventure-mastery`,
+   `account-session`, `adventure-mastery`,
    `campaign-resume`, `canonical-replay` (avec `daily-challenge-browser`),
    `desktop-layout`, `drag-cascade`, `browser-tests`, `landscape-layout`, `late-game`, `learning`,
    `quest-review`, `sky-navigation`,
@@ -267,6 +267,17 @@ tourner en V2, garder sa couverture métier, puis retirer son recours au banc.
    Mon espace V2 n’ouvrait rien sans partage natif (origine masquée à la fermeture du
    menu) ; le repli est ancré au bouton Mon espace. Constat consigné : en mode QA, le
    bandeau réduit la grille V2 à 133 px à 320 × 568 (220 px hors mode QA).
+   **2c (fait)** : `admin-preview` passe en V2 (l’échec initial venait de la course
+   avec l’arrivée). **À arbitrer** : depuis #1110, les pages de résultat stables
+   réservent l’en-tête et la barre V2 (D44, `#skyReveal` à `100dvh − 130px`). À
+   360 × 640, la carte de maîtrise défile de 40 px et « Partager ma réussite » passe
+   sous la ligne de flottaison, contrairement au contrat #705
+   (`adventure-mastery`). Même famille probable : `victory-pending` (le canevas
+   bouge à la confirmation), `quest-review` (défilement), `landscape-layout`
+   (grille incomplète en paysage iPhone) et `desktop-layout` (bandeau de quête hors
+   colonne à 1024 px). Décision produit : compacter ces écrans en V2 ou amender les
+   contrats. `abandon-attempt` attend le sablier V2 de #1122 ; `play-review-navigation`
+   passe encore par le détail Mon ciel V1 masqué.
 3. **Doublons d’en-tête et de Mon ciel** : `#shareLumen`, `#mapShareLumen`,
    `#socialHubClose`, bandeaux Défi V1 démontrés morts. Les cibles cliquées par
    la V2 restent jusqu’à ce que leurs gestionnaires soient appelés directement.
