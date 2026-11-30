@@ -3,7 +3,7 @@ import {createV2Competition} from './v2-competition.js';
 import {createCompetitionRanking} from './competition-ranking.js';
 import {createDailyAttemptStorage} from '../persistence/daily-attempt-storage.js';
 import {createAdventurePosition} from './adventure-position.js';
-import {createDailyPushClient,setupDailyPushSettings,pushContext} from './daily-push.js';
+import {createDailyPushClient,setupDailyPushSettings,pushContext,capturePushSettingsReturn,canOpenAppSettings} from './daily-push.js';
 import {setupAppUpdates} from './app-updates.js';
 import {createShareDialog,discoveryUrl,adventureShareMilestone,tryNativeShare,tryCopyShare} from './lumen-share.js';
 import {createCircleClient,setupCircles,readCircleToken} from './circles.js';
@@ -218,6 +218,8 @@ const lumenInstallRequested=consumeInstallRequest(window);
 // the password editor even if the SDK event arrives late.
 // #848: the Android launcher's native version (fragment), read once and removed from the URL.
 const LUMEN_NATIVE_VERSION=captureNativeVersion({location,history,storage:sessionStorage});
+// #1034: relaunched by the Android app from its notification settings.
+const PUSH_SETTINGS_RETURNED=capturePushSettingsReturn({location,history});
 const bootAuthLink=(()=>{try{
  const result=readNativeAuthLinkResult(location.href);
  if(result?.status==='error')scrubNativeAuthLinkError(window);
@@ -7459,10 +7461,20 @@ document.getElementById("challengeResultClose")?.addEventListener("click",closeD
 document.getElementById("challengeResultCopy")?.addEventListener("click",event=>void copyDuelLink(event.currentTarget.dataset.copyLink));
 document.getElementById("challengeResultModal")?.addEventListener("keydown",event=>{if(event.key==="Escape"&&!document.getElementById("challengeResultClose").hidden){event.stopPropagation();closeDuelCard()}});
 const challengeHome=document.getElementById("challengeResultHome"),challengeReshare=document.getElementById("challengeResultReshare");if(challengeHome)challengeHome.onclick=()=>{location.href=location.pathname};if(challengeReshare)challengeReshare.onclick=()=>{document.getElementById("challengeResultModal").hidden=true;createSocialChallengeFromSuccess()};
-dailyPushSettings=setupDailyPushSettings({document,t,context:()=>pushContext(window),client:createDailyPushClient({
+dailyPushSettings=setupDailyPushSettings({document,t,context:()=>pushContext(window),storage:localStorage,
+ canOpenSettings:()=>canOpenAppSettings(pushContext(window),LUMEN_NATIVE_VERSION),
+ client:createDailyPushClient({
  win:window,getOwner:()=>qaActive?null:lumenUser?.id,locale:dailyLocale,
  rpc:(name,args)=>lumenSupabase?.rpc(name,args)||Promise.resolve({error:true}),
 })});
+// #1034: back from Android's notification switch: Mon espace opens on Notifications
+// once the account is known; the player's own request then completes (daily-push.js).
+if(PUSH_SETTINGS_RETURNED)void initializeAccountSession().then(()=>{
+ const account=document.getElementById('mobileAuthPopover');
+ if(account?.hidden)document.getElementById('mobileAccount')?.click();
+ dailyPushSettings.returnFromSettings();
+ document.getElementById('dailyPushSettings')?.scrollIntoView?.({block:'center'});
+});
 // #1034: back from the system or browser settings, the open panel or offer is re-read once.
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){dailyPushSettings.refreshDevice();dailyPushSettings.foreground()}});
 window.addEventListener('online',()=>dailyPushSettings.refreshDevice());

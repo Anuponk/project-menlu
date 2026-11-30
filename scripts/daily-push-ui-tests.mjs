@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
-import {createDailyPushClient,setupDailyPushSettings,pushContext} from '../src/ui/daily-push.js';
+import {createDailyPushClient,setupDailyPushSettings,pushContext,capturePushSettingsReturn,canOpenAppSettings,SETTINGS_INTENT} from '../src/ui/daily-push.js';
 
 const scope='https://lumen.example/src/ui/notifications/';
 const key=Buffer.alloc(65,4).toString('base64url');
@@ -199,9 +199,10 @@ test('dedicated service worker fails closed and opens only the current daily rou
  await mark(false);await push(payload);assert.equal(events.length,3);
 });
 
-function screen(f,{context='desktop',timers=[]}={}){
+function screen(f,{context='desktop',timers=[],bridge=false,storage=null,opened=[],now=Date.now}={}){
  const elements=new Map();
  const settings=setupDailyPushSettings({client:f.client,t:k=>k,context:()=>context,setTimer:(fn,ms)=>timers.push({fn,ms}),
+  canOpenSettings:()=>bridge,storage,openUrl:url=>opened.push(url),now,
   document:{getElementById(id){if(!elements.has(id))elements.set(id,{hidden:id==='dailyPushOffer'});return elements.get(id)}}});
  const el=id=>elements.get(id);
  return {settings,el,timers};
@@ -297,4 +298,60 @@ test('#1034 help context follows the Android app launch for the whole tab',()=>{
  assert.equal(pushContext({document:{referrer:''},navigator:{userAgent:'iPhone',standalone:true}}),'ios-app');
  assert.equal(pushContext({document:{referrer:''},navigator:{userAgent:'iPhone'}}),'ios-browser');
  assert.equal(pushContext({document:{referrer:''},navigator:{userAgent:'Windows NT 10.0'}}),'desktop');
+});
+
+test('#1034 the Android app 1.0.8+ opens the system switch, older builds and browsers keep the help',()=>{
+ assert.equal(canOpenAppSettings('android-app','1.0.8+9'),true);
+ assert.equal(canOpenAppSettings('android-app','1.0.7+8'),false,'no dead button before the native bridge');
+ assert.equal(canOpenAppSettings('android-app',null),false);
+ assert.equal(canOpenAppSettings('android-browser','1.0.8+9'),false,'a Chrome tab never claims the app');
+ assert.match(SETTINGS_INTENT,/^intent:\/\/notifications#Intent;scheme=lumen-app;package=com\.nopuna\.lumen;end$/);
+});
+
+test('#1034 the return marker is read once and removed from the address',()=>{
+ const replaced=[];
+ const history={state:null,replaceState:(s,t,url)=>replaced.push(url)};
+ assert.equal(capturePushSettingsReturn({location:{hash:'#lumen-push=settings&lumen-app-language=fr',pathname:'/',search:''},history}),true);
+ assert.deepEqual(replaced,['/#lumen-app-language=fr']);
+ assert.equal(capturePushSettingsReturn({location:{hash:'#lumen-push=settingsX',pathname:'/',search:''},history}),false);
+ assert.equal(capturePushSettingsReturn({location:{hash:'',pathname:'/',search:''},history}),false);
+});
+
+test('#1034 blocked in the app: one button to the system switch, then the same request completes once',async()=>{
+ const data=new Map(),storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)};
+ const f=fixture({permission:'denied',preview:true}),opened=[];
+ const {settings,el}=screen(f,{context:'android-app',bridge:true,storage,opened});
+ el('dailyPushSettings').open=true;settings.accountOpened();await tick();
+ assert.equal(el('dailyPushOpenSettings').hidden,false,'a single direct button');
+ assert.equal(el('dailyPushHowTo').hidden,true,'no manual steps when the app can open the switch');
+ assert.equal(el('dailyPushRecheck').hidden,true);
+ el('dailyPushOpenSettings').onclick();
+ assert.deepEqual(opened,[SETTINGS_INTENT]);
+ assert(data.has('lumenDailyPushResumeV1'),'the tap is remembered for the return');
+ // Relaunched by the app after the player allowed notifications.
+ f.setPermission('granted');
+ settings.returnFromSettings();await tick();await tick();await tick();
+ assert(f.calls.some(c=>c.p_action==='enable'),'the request started by the tap completes');
+ assert.equal(data.has('lumenDailyPushResumeV1'),false,'used once');
+ // enable() reads the already granted permission (no dialog when granted).
+});
+
+test('#1034 a return without the player request, too late or still blocked never enrols',async()=>{
+ const data=new Map(),storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)};
+ const f=fixture({permission:'granted',preview:true});
+ let {settings}=screen(f,{context:'android-app',bridge:true,storage});
+ settings.returnFromSettings();await tick();await tick();
+ assert(!f.calls.some(c=>c.p_action==='enable'),'no stored request: nothing is enabled');
+ let clock=1_000_000;
+ data.set('lumenDailyPushResumeV1',JSON.stringify({owner:'account-a',at:clock-16*60_000}));
+ ({settings}=screen(f,{context:'android-app',bridge:true,storage,now:()=>clock}));
+ settings.returnFromSettings();await tick();await tick();
+ assert(!f.calls.some(c=>c.p_action==='enable'),'an old request expires');
+ const blocked=fixture({permission:'denied',preview:true});
+ data.set('lumenDailyPushResumeV1',JSON.stringify({owner:'account-a',at:clock}));
+ const b=screen(blocked,{context:'android-app',bridge:true,storage,now:()=>clock});
+ b.settings.returnFromSettings();await tick();await tick();
+ assert(!blocked.calls.some(c=>c.p_action==='enable'));
+ assert.equal(blocked.promptCount(),0,'still blocked: no request at all');
+ assert.equal(b.el('dailyPushStatus').textContent,'daily.pushStillBlocked');
 });

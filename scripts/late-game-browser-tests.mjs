@@ -1,4 +1,4 @@
-import {revealVictoryResults} from './cdp-client.mjs';
+import {revealVictoryResults,openV2Quest,playFromSky} from './cdp-client.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {connectBrowser,closeBrowser,navigateAndWait,acknowledgeLearningMilestones} from './cdp-client.mjs';
@@ -7,7 +7,7 @@ import {campaignQuestCount,skyStarsForGrid} from '../src/campaign/progression.js
 import {CAT} from '../src/campaign/catalogue.js';
 import {CAMPAIGN_SIZE_SCHEDULE,CAMPAIGN6_ORDER,SKY_TARGET} from '../src/campaign/data.js';
 
-const {send,evaluate,errors}=await connectBrowser({legacyUx:true});
+const {send,evaluate,errors}=await connectBrowser();
 const url=new URL(process.env.LUMEN_TEST_URL||'http://127.0.0.1:8000/');url.searchParams.set('qa','new');
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const snapshot=()=>evaluate('lumenDiagnostics.snapshot()');
@@ -39,7 +39,7 @@ try{
   assert.equal(current.celebrated,false);assert(current.state.flat().every(v=>v===0));
   assert.equal(current.progress.solved[100],undefined);assert.deepEqual(current.progress,won.progress,'Navigation cannot change rewards or history');
   assert.equal(current.progress.badges.historical,1);
-  await send('Page.reload',{ignoreCache:true});await sleep(500);await until('!!window.lumenDiagnostics');
+  await send('Page.reload',{ignoreCache:true});await sleep(500);await until('!!window.lumenDiagnostics');await playFromSky(evaluate);
   assert.equal((await snapshot()).levelIndex,100,'Reload after quest 100 resumes quest 101');
   await evaluate('document.getElementById("attemptMask").click()');
   const target=await evaluate('(()=>{const s=lumenDiagnostics.snapshot();return {row:0,col:s.puz.sol[0]}})()');
@@ -47,15 +47,16 @@ try{
   await send('Input.dispatchMouseEvent',{type:'mousePressed',button:'left',clickCount:1,...point});await send('Input.dispatchMouseEvent',{type:'mouseReleased',button:'left',clickCount:1,...point});
   assert.equal((await snapshot()).state[0][target.col],1);
   const attempt=await evaluate('JSON.parse(localStorage.getItem("lumenActiveAttemptV1")).attemptId');
-  await send('Page.reload',{ignoreCache:true});await sleep(500);await until('!!window.lumenDiagnostics');
+  await send('Page.reload',{ignoreCache:true});await sleep(500);await until('!!window.lumenDiagnostics');await playFromSky(evaluate);
   current=await snapshot();assert.equal(current.levelIndex,100);assert.equal(current.state[0][target.col],1);
   assert.equal(await evaluate('JSON.parse(localStorage.getItem("lumenActiveAttemptV1")).attemptId'),attempt);
-  await evaluate('document.getElementById("attemptMask").click();document.getElementById("openSky").click();document.getElementById("closeMap").click()');
+  // #1115: V2 navigation away and back (Mon ciel tab, then Jouer).
+  await evaluate(`document.getElementById("attemptMask").click();document.querySelector('#v2Nav [data-v2-tab="sky"]').click();document.querySelector('#v2Nav [data-v2-tab="play"]').click()`);
   assert.equal((await snapshot()).levelIndex,100,'Closing the map preserves the unsolved quest');
   await evaluate(`lumenDiagnostics.setupQuest(${campaignQuestCount()-1})`);
   assert((await snapshot()).levelIndex<campaignQuestCount()-1,'An unstarted locked Adventure cannot be loaded');
   await evaluate(`localStorage.setItem("lumenQaProgressV1",JSON.stringify({solved:Object.fromEntries(Array.from({length:${campaignQuestCount()-1}},(_,i)=>[i,1])),badges:{historical:1},skyScore:150,skyHistoryVersion:4}));localStorage.removeItem("lumenActiveAttemptV1")`);
-  await send('Page.reload',{ignoreCache:true});await sleep(500);await until('!!window.lumenDiagnostics');
+  await send('Page.reload',{ignoreCache:true});await sleep(500);await until('!!window.lumenDiagnostics');await playFromSky(evaluate);
   current=await snapshot();assert.equal(current.levelIndex,campaignQuestCount()-1);
   assert.equal(current.progress.skyScore,SKY_TARGET-skyStarsForGrid(campaignQuestCount()-1),'Restore recovers extension stars from an old capped save');
   await evaluate('(()=>{const s=lumenDiagnostics.snapshot();lumenDiagnostics.setBoard(s.puz.sol.map(c=>Array.from({length:s.n},(_,i)=>i===c?2:0)))})()');
@@ -72,7 +73,7 @@ try{
   const completed={solved:Object.fromEntries(done.filter(q=>q.legacyIndex!==null).map(q=>[q.legacyIndex,1])),canonicalQuestState:Object.fromEntries(done.filter(q=>q.legacyIndex===null).map(q=>[q.id,{solved:true,stars:1,badges:{}}])),badges:{historical:1},performances:{},xp:123,shards:7};
   await evaluate(`localStorage.setItem('lumenQaProgressV1',${JSON.stringify(JSON.stringify(completed))});localStorage.removeItem('lumenActiveAttemptV1');localStorage.removeItem('lumenQualifyingStartsV1');localStorage.removeItem('lumenQaActiveAttemptV1')`);
   await navigateAndWait({send,evaluate},'Page.reload');await acknowledgeLearningMilestones(evaluate);
-  await evaluate(`document.getElementById('openSky').click();document.querySelector('#adventureRail [data-pack-id="${final.packId}"]').click();while(!document.querySelector('#sectorTabs [data-content-id="${final.constellationId}"]'))document.getElementById('constellationNext').click();document.querySelector('#sectorTabs [data-content-id="${final.constellationId}"]').click();document.querySelector('#puzzleGrid [data-quest-id="${final.id}"]').click()`);
+  assert.equal(await openV2Quest(evaluate,{constellationId:final.constellationId,questId:final.id}),'ok','#1115: the final quest opens from the V2 Mon ciel');
   await acknowledgeLearningMilestones(evaluate);
   assert.deepEqual((await snapshot()).puz.reg,final.reg,'The final actual catalogue board must be played');
   await evaluate('document.getElementById("attemptMask").click();(()=>{const s=lumenDiagnostics.snapshot();lumenDiagnostics.setBoard(s.puz.sol.map(c=>Array.from({length:s.n},(_,i)=>i===c?2:0)))})()');

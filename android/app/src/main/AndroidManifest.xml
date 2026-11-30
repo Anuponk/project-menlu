@@ -65,6 +65,21 @@
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/filepaths" />
         </provider>
+        <!-- #1034: « Autoriser les notifications » opens Android's notification switch for
+             Lumen, then relaunches the game on its notifications panel. -->
+        <activity
+            android:name=".NotificationSettingsActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <meta-data android:name="fr.nopuna.lumen.HOST" android:value="${lumenHost}" />
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="lumen-app" android:host="notifications" />
+            </intent-filter>
+        </activity>
         <!-- Requested only by the browser after the explicit Web Push opt-in. -->
         <activity
             android:name="com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity"
