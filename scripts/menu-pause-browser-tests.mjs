@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { connectBrowser, acknowledgeLearningMilestones } from './cdp-client.mjs';
 
-const { send, evaluate, errors } = await connectBrowser(),
+const { send, evaluate, errors } = await connectBrowser({ legacyUx: true }),
   results = [];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function until(expression, label = expression) {

@@ -8,7 +8,7 @@ import {connectBrowser,navigateAndWait,acknowledgeLearningMilestones} from './cd
 import {canonicalQuestList} from '../src/campaign/canonical-quests.js';
 
 const url=new URL(process.env.LUMEN_TEST_URL||'http://127.0.0.1:8000/');
-const {send,evaluate}=await connectBrowser();
+const {send,evaluate}=await connectBrowser({legacyUx:true});
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const until=async(expr,label)=>{for(let i=0;i<150;i++){if(await evaluate(expr).catch(()=>false))return;await sleep(100)}throw Error('Timed out: '+label)};
 const hideToast=()=>evaluate("(()=>{const t=document.getElementById('returnToast');if(t)t.hidden=true})()");

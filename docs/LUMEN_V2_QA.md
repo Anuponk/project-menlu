@@ -246,7 +246,15 @@ tourner en V2, garder sa couverture métier, puis retirer son recours au banc.
    `ux-lab-tests.mjs`, `my-space-browser-tests.mjs`, `i18n:check`.
 2. **Migration des suites** par famille (Mon ciel, jeu, Défi, social, victoire,
    compte) vers la V2, sans affaiblir les assertions ; le banc V1 reste
-   disponible jusqu’à la fin du lot.
+   disponible jusqu’à la fin du lot. **2a (fait)** : la V2 livrée est le défaut de
+   `connectBrowser()` ; 30 des 50 suites passent en V2 sans modification. Restent
+   sur le banc, par `connectBrowser({legacyUx:true})` : `abandon-attempt`,
+   `account-session`, `admin-preview`, `adventure-mastery`, `browser-tests`,
+   `campaign-resume`, `canonical-replay` (avec `daily-challenge-browser`),
+   `desktop-layout`, `drag-cascade`, `landscape-layout`, `late-game`, `learning`,
+   `lumen-dialog`, `menu-pause`, `quest-review`, `sky-navigation`, `tap-jitter`,
+   `ux-cleanup-tests`, `ux-lot`, `victory-pending`, ainsi que les outils marketing
+   `landing-assets`, `promo-og-assets` et `ui-equivalence`.
 3. **Doublons d’en-tête et de Mon ciel** : `#shareLumen`, `#mapShareLumen`,
    `#socialHubClose`, bandeaux Défi V1 démontrés morts. Les cibles cliquées par
    la V2 restent jusqu’à ce que leurs gestionnaires soient appelés directement.

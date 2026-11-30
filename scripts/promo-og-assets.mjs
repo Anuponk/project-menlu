@@ -12,7 +12,7 @@ import {connectBrowser} from './cdp-client.mjs';
 
 const url = new URL(process.env.LUMEN_TEST_URL || 'http://127.0.0.1:8000/');
 const previewDir = process.argv.find(a => a.startsWith('--preview-dir='))?.split('=')[1] || process.env.PROMO_PREVIEW_DIR || null;
-const {send, evaluate} = await connectBrowser();
+const {send, evaluate} = await connectBrowser({legacyUx:true});
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const until = async (expr, label) => { for (let i = 0; i < 150; i++) { if (await evaluate(expr).catch(() => false)) return; await sleep(100); } throw Error('Timed out: ' + label); };
 

@@ -9,7 +9,7 @@ import {verifyFriends} from './friends-browser.mjs';
 import {verifyDailyChallenge,verifyGuestAcquisition,verifySeasonalDaily,verifySeasonalVictory} from './daily-challenge-browser.mjs';
 import {verifySocialHub} from './social-hub-browser.mjs';
 import {verifyDuels} from './duel-browser.mjs';
-const {send,evaluate,errors}=await connectBrowser();
+const {send,evaluate,errors}=await connectBrowser({legacyUx:true});
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function until(expression){for(let i=0;i<150;i++){if(await evaluate(expression))return;await sleep(100)}throw Error('Timed out: '+expression)}
 const quests=canonicalQuestList().filter(q=>q.constellationId==='real-01');

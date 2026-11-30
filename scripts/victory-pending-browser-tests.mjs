@@ -9,7 +9,7 @@ import { connectBrowser, closeBrowser, navigateAndWait, acknowledgeLearningMiles
 import { canonicalQuestList } from '../src/campaign/canonical-quests.js';
 import { authenticatedCampaignFixture } from './fixtures/authenticated-campaign-browser.mjs';
 
-const { send, evaluate, errors } = await connectBrowser();
+const { send, evaluate, errors } = await connectBrowser({legacyUx:true});
 const appRoot = path.resolve('.');
 const appServer = http.createServer((req, res) => {
   const pathname = new URL(req.url, 'http://localhost').pathname;
