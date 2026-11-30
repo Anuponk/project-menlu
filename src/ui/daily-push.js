@@ -7,6 +7,28 @@ const DEVICE_RENEWAL_MS=30*24*60*60_000;
 const DEVICE_RETRY_MS=60*60_000;
 
 const TWA_KEY='lumenAndroidAppV1';
+// #1034: « Autoriser les notifications » in the Android app opens the system switch for
+// Lumen (native bridge from 1.0.8, code 9), which relaunches the game with this marker.
+export const PUSH_SETTINGS_RETURN='lumen-push=settings';
+export const SETTINGS_INTENT='intent://notifications#Intent;scheme=lumen-app;package=com.nopuna.lumen;end';
+export const SETTINGS_BRIDGE_CODE=9;
+const RESUME_KEY='lumenDailyPushResumeV1';
+const RESUME_MS=15*60_000;
+// Reads the return marker once and removes it from the address bar.
+export function capturePushSettingsReturn({location,history}={}){
+ try{
+  const parts=String(location?.hash||'').replace(/^#/,'').split('&').filter(Boolean);
+  if(!parts.includes(PUSH_SETTINGS_RETURN))return false;
+  const tail=parts.filter(part=>part!==PUSH_SETTINGS_RETURN).join('&');
+  history?.replaceState?.(history.state??null,'',location.pathname+location.search+(tail?'#'+tail:''));
+  return true;
+ }catch{return false}
+}
+// The native bridge exists from the given versionCode (« 1.0.8+9 »).
+export function canOpenAppSettings(where,nativeVersion){
+ const code=Number(String(nativeVersion||'').split('+')[1]);
+ return where==='android-app'&&Number.isInteger(code)&&code>=SETTINGS_BRIDGE_CODE;
+}
 // #1034: where the player must look to unblock notifications. The Android app (TWA)
 // is only visible from its launch referrer, so the tab remembers it.
 export function pushContext(win){
@@ -214,8 +236,11 @@ const TEST_CHECKS_MS=[5000,15000];
 const testCopy=status=>status==='sent'?'daily.pushTestSent':status==='reserved'||status==='dispatching'?'daily.pushTestPending':
  status==='none'?'':'daily.pushTestFailed';
 
-export function setupDailyPushSettings({client,document,t,context=()=>'desktop',setTimer=(fn,ms)=>setTimeout(fn,ms)}){
+export function setupDailyPushSettings({client,document,t,context=()=>'desktop',setTimer=(fn,ms)=>setTimeout(fn,ms),
+ canOpenSettings=()=>false,storage=null,openUrl=url=>{document.defaultView.location.href=url},now=Date.now}){
  const element=id=>document.getElementById(id);
+ const openSettings=element('dailyPushOpenSettings'),offerOpenSettings=element('dailyPushOfferOpenSettings');
+ let resumePending=false;
  const settings=element('dailyPushSettings'),offer=element('dailyPushOffer');
  const enable=element('dailyPushEnable'),disable=element('dailyPushDisable'),unlink=element('dailyPushUnlink');
  const test=element('dailyPushTest'),recheck=element('dailyPushRecheck');
@@ -244,11 +269,15 @@ export function setupDailyPushSettings({client,document,t,context=()=>'desktop',
   settings.hidden=!shown;
   enable.hidden=!['off','otherDevice'].includes(current);
   blocked.hidden=current!=='blocked';
-  recheck.hidden=!['blocked','unavailable'].includes(current);
+  const direct=current==='blocked'&&canOpenSettings();
+  // App 1.0.8+: one button opens the system switch; older builds keep the guided help.
+  if(openSettings)openSettings.hidden=!direct;
+  howTo.hidden=direct;if(direct)help.hidden=true;
+  recheck.hidden=!['blocked','unavailable'].includes(current)||direct;
   unlink.hidden=!(state?.deviceRegistered&&['on','blocked'].includes(current));
   disable.hidden=!state?.dailyEnabled;
   test.hidden=!(current==='on'&&state?.preview&&state?.available);
-  for(const button of [enable,disable,unlink,test,recheck,offerEnable,later])button.disabled=working;
+  for(const button of [enable,disable,unlink,test,recheck,offerEnable,later,openSettings,offerOpenSettings])if(button)button.disabled=working;
   help.textContent=t(helpKey());
   const copy=working?'daily.pushWorking':{unsupported:context()==='ios-browser'?'daily.pushUnsupportedIos':'daily.pushUnsupported',
    unavailable:'daily.pushUnavailable',blocked:'',on:'daily.pushOn',otherDevice:'daily.pushOtherDevice',off:'daily.pushOff'}[current];
@@ -257,6 +286,9 @@ export function setupDailyPushSettings({client,document,t,context=()=>'desktop',
   if(!offer.hidden){
    const denied=client.permission()==='denied';
    offerAsk.hidden=denied;offerBlocked.hidden=!denied;offerHelp.textContent=t(helpKey());
+   const directOffer=denied&&canOpenSettings();
+   if(offerOpenSettings)offerOpenSettings.hidden=!directOffer;
+   offerHowTo.hidden=directOffer;if(directOffer)offerHelp.hidden=true;
    if(state?.dailyEnabled&&state.deviceRegistered&&client.permission()==='granted')offer.hidden=true;
   }
  }
@@ -265,7 +297,24 @@ export function setupDailyPushSettings({client,document,t,context=()=>'desktop',
   try{const next=await client.read(options);if(id===requestId)state=next}
   catch{if(id===requestId)state=null}
   if(id===requestId)render();
+  if(id===requestId)resumeAfterSettings();
   return id===requestId;
+ }
+ // Back from the system switch: the player's own tap on « Autoriser » (same account,
+ // < 15 min) continues into enabling this device once; nothing else enrols a device.
+ function resumeAfterSettings(){
+  if(!resumePending||!state?.owner||working)return;
+  resumePending=false;
+  let intent=null;
+  try{intent=JSON.parse(storage?.getItem(RESUME_KEY)||'null');storage?.removeItem(RESUME_KEY)}catch{}
+  if(!intent||intent.owner!==state.owner||!(now()-intent.at>=0&&now()-intent.at<RESUME_MS))return;
+  if(client.permission()!=='granted'){status.textContent=t('daily.pushStillBlocked');return}
+  if(!(state.dailyEnabled&&state.deviceRegistered))void change('enable');
+ }
+ function goToSettings(){
+  if(working||!state?.owner)return;
+  try{storage?.setItem(RESUME_KEY,JSON.stringify({owner:state.owner,at:now()}))}catch{}
+  openUrl(SETTINGS_INTENT);
  }
  async function run(task,target=status){
   if(working)return;
@@ -322,12 +371,21 @@ export function setupDailyPushSettings({client,document,t,context=()=>'desktop',
   if(outcome==='reserved'||outcome==='dispatching')followTest(owner,current);
  };
  offerEnable.onclick=()=>change('enable',true);
+ if(openSettings)openSettings.onclick=goToSettings;
+ if(offerOpenSettings)offerOpenSettings.onclick=goToSettings;
  later.onclick=()=>{client.dismiss();offer.hidden=true};
  return {
   accountOpened(){void refresh()},
   refreshDevice(){void client.refreshDevice().catch(()=>{})},
   // Back from the system or browser settings: re-render what is on screen, no polling.
   foreground(){if(settings.open||!offer.hidden)void refresh()},
+  // The game relaunched from Android's notification settings: show the panel and
+  // finish the player's own request once the account is known.
+  returnFromSettings(){
+   resumePending=true;
+   for(let node=settings;node;node=node.parentElement)if(node.tagName==='DETAILS')node.open=true;
+   void refresh({fresh:true});
+  },
   async presentResult(eligible){
    offer.hidden=true;offerStatus.textContent='';
    if(!eligible||client.permission()==='unsupported'||client.dismissed())return;

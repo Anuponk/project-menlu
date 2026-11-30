@@ -4,6 +4,26 @@ Le défi se découvre dans Lumen même si l’appareil refuse les notifications.
 Le rappel facultatif de la V1 vise 18 h dans le fuseau courant de l’appareil.
 L’heure de Paris continue de déterminer la date officielle du défi.
 
+## Ouvrir directement le réglage Android (#1034, 30 novembre 2026)
+
+Retour de recette : en état bloqué, « Vérifier à nouveau » restait bloqué et l'aide
+« Comment les activer ? » demandait trop d'étapes. Le web ne peut pas ouvrir les
+réglages d'un téléphone ; l'application Android le peut. À partir de l'app **1.0.8
+(code 9)**, `NotificationSettingsActivity` (lien `intent://notifications#Intent;
+scheme=lumen-app;package=com.nopuna.lumen;end`) ouvre l'écran système des
+notifications de Lumen (un seul interrupteur), puis relance le jeu avec le fragment
+`#lumen-push=settings`. La relance est nécessaire : Chrome relit la permission de
+l'application au lancement de la TWA, pas au retour au premier plan.
+
+Dans l'app ≥ 1.0.8 (version native lue dans `#lumen-native`), l'état bloqué montre
+un seul bouton « Autoriser les notifications » ; l'aide manuelle et « Vérifier à
+nouveau » restent pour les versions plus anciennes, Chrome, l'iPhone et l'ordinateur,
+avec des textes raccourcis. Le clic mémorise la demande (compte, horodatage) ; au
+retour, Mon espace s'ouvre sur Notifications et, si la permission est accordée pour
+le même compte dans les 15 minutes, l'appareil s'active une fois. Sans ce clic,
+après ce délai ou si c'est encore bloqué, rien n'est inscrit. L'activité n'agit sur
+aucun réglage elle-même et ne lit rien de la page.
+
 ## Reprise après blocage et réglage par appareil (#1034, 30 novembre 2026)
 
 Constat en production (lecture seule, web 1.11.1+849) : drapeau `daily_push` coupé,

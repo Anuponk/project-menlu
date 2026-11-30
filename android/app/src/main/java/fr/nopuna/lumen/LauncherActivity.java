@@ -496,12 +496,14 @@ public final class LauncherActivity extends com.google.androidbrowserhelper.trus
     @Override
     protected Uri getLaunchingUrl() {
         Uri url = super.getLaunchingUrl();
-        if (url.getFragment() != null || !"/".equals(url.getPath())) return url;
+        String existing = url.getFragment();
+        // #1034: the return from Android's notification settings keeps its marker.
+        if ((existing != null && !PushSettingsReturn.isReturn(existing)) || !"/".equals(url.getPath())) return url;
         // #1021 language, then #848 native version (see NativeVersion), in one fragment.
         String fragment = "lumen-app-language=" + appLanguage();
         String nativeVersion = nativeVersionFragment();
         if (nativeVersion != null) fragment += "&" + nativeVersion;
-        return url.buildUpon().encodedFragment(fragment).build();
+        return url.buildUpon().encodedFragment(PushSettingsReturn.launchFragment(existing, fragment)).build();
     }
 
     private String appLanguage() {
