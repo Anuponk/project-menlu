@@ -3,8 +3,8 @@ import { rankingAdventure } from './v2-rankings.js';
 import { createCompetitionRanking } from './competition-ranking.js';
 import { formatPoints } from './podium.js';
 import { addDays } from '../campaign/daily-challenge.js';
-import { weekMonday, weekNavigation } from '../campaign/daily-week.js';
-import { formatWeekRange } from './daily-view.js';
+import { weekMonday, weekNavigation, weekBoardState } from '../campaign/daily-week.js';
+import { formatWeekRange, formatDailyDate, formatWeekday } from './daily-view.js';
 
 // Navigation over the existing catalogue, official daily result and shared podium.
 // Reading this surface never begins a daily run or changes an attempt.
@@ -27,6 +27,8 @@ export function createV2Competition({
   formatDuration,
   locale,
   onPlay,
+  onCatchup = () => {},
+  onPremium = () => {},
   onReplay,
   onChange = () => {},
   onClose = () => {},
@@ -64,7 +66,7 @@ export function createV2Competition({
     quest: null,
     day: null,
     monday: null,
-    weekly: false,
+    weekly: true,
   };
   let opener = null;
   let account = null,
@@ -103,7 +105,7 @@ export function createV2Competition({
     }
     return group;
   }
-  function board(args) {
+  function board(args, caption = null) {
     const key = JSON.stringify([account, args]);
     if (!boards.has(key)) {
       const captured = account;
@@ -111,10 +113,12 @@ export function createV2Competition({
         document,
         t,
         owner: () => context().owner,
+        // #1101: the week is a sum of official times; historical weeks keep points.
         value: (row) =>
-          args.p_kind === 'adventure' || args.p_kind === 'week'
+          args.p_kind === 'adventure' || (args.p_kind === 'week' && Number.isFinite(row.points))
             ? formatPoints(row.points, locale())
             : formatDuration(row.score),
+        caption,
         loadPage: (offset, limit) => {
           if (context().owner !== captured) throw Error('account_changed');
           return loadPage({ ...args, p_offset: offset, p_limit: limit });
@@ -252,15 +256,7 @@ export function createV2Competition({
         });
         step.disabled = !day;
         step.setAttribute('aria-label', t(label));
-        if (delta < 0)
-          period.append(
-            step,
-            el(
-              'strong',
-              '',
-              formatWeekRange(state.monday, addDays(state.monday, 6), { t, locale: locale() }),
-            ),
-          );
+        if (delta < 0) period.append(step, weekLabel(state.monday));
         else period.append(step);
       }
       (headerTarget() || sheet).replaceChildren(period);
@@ -297,6 +293,12 @@ export function createV2Competition({
         hero.append(play);
         sheet.append(hero);
       }
+      const view = weekBoardState(week, today.day);
+      const chrono = view.scoring === 'chrono';
+      const dayName = (day, options) =>
+        new Intl.DateTimeFormat(locale(), { ...options, timeZone: 'UTC' }).format(
+          new Date(day + 'T12:00:00Z'),
+        );
       const selector = el('div', 'v2-dates');
       const weekly = button('v2-week-select', t('daily.weekRanking'), () => {
         state.weekly = true;
@@ -306,41 +308,121 @@ export function createV2Competition({
       weekly.setAttribute('aria-pressed', String(state.weekly));
       selector.append(weekly);
       const dates = el('div', 'v2-date-days');
-      for (let i = 0; i < 7; i++) {
-        const day = addDays(state.monday, i);
-        const date = button(
-          '',
-          new Intl.DateTimeFormat(locale(), {
-            weekday: 'short',
-            day: 'numeric',
-            timeZone: 'UTC',
-          }).format(new Date(day + 'T12:00:00Z')),
-          () => {
-            state.day = day;
-            state.weekly = false;
-            render();
-          },
+      for (const item of view.days) {
+        const day = item.day;
+        const date = button('', '', () => {
+          state.day = day;
+          state.weekly = false;
+          render();
+        });
+        date.append(
+          el('small', 'v2-date-name', dayName(day, { weekday: 'short' })),
+          el('strong', 'v2-date-number', dayName(day, { day: 'numeric' })),
+        );
+        // #1101: a green check when done, a red cross when missed, nothing ahead.
+        const mark = el(
+          'span',
+          'v2-date-mark',
+          item.mark === 'done' ? '✓' : item.mark === 'missed' ? '✕' : '',
+        );
+        mark.setAttribute('aria-hidden', 'true');
+        date.append(mark);
+        date.setAttribute(
+          'aria-label',
+          formatDailyDate(day, locale()) +
+            (item.mark
+              ? ' · ' + t(item.mark === 'done' ? 'v2.compDayDone' : 'v2.compDayMissed')
+              : ''),
         );
         date.dataset.dailyDay = day;
+        if (item.mark) date.dataset.mark = item.mark;
         date.setAttribute('aria-pressed', String(!state.weekly && state.day === day));
         dates.append(date);
       }
       selector.append(dates);
       sheet.append(selector);
-      sheet.append(
+      const selected = view.days.find((d) => d.day === state.day);
+      const heading = el('div', 'v2-competition-heading');
+      heading.append(
         el(
           'h3',
           '',
           state.weekly
-            ? t('daily.weekRanking')
-            : new Intl.DateTimeFormat(locale(), { dateStyle: 'full', timeZone: 'UTC' }).format(
-                new Date(state.day + 'T12:00:00Z'),
-              ),
+            ? t(chrono ? 'v2.compWeekGeneral' : 'daily.weekRanking')
+            : formatDailyDate(state.day, locale()),
         ),
       );
+      if (state.weekly && chrono && !view.closed) {
+        const chip = el('span', 'v2-competition-chip', t('v2.compProvisional'));
+        chip.dataset.provisional = 'true';
+        heading.append(chip);
+      }
+      if (!state.weekly && selected?.mark === 'missed')
+        heading.append(el('span', 'v2-competition-chip', t('v2.compDayMissedChip')));
+      sheet.append(heading);
       if (state.day > today.day && !state.weekly) {
         sheet.append(el('p', '', t('v2.compFutureCopy')));
         return;
+      }
+      if (state.weekly && chrono) {
+        sheet.append(
+          el(
+            'p',
+            'v2-competition-note',
+            t(view.closed ? 'v2.compWeekFinalNote' : 'v2.compWeekLiveNote'),
+          ),
+        );
+        if (!view.ranked) {
+          const progress = el('section', 'v2-week-progress');
+          const count = el('p', 'v2-week-count');
+          count.append(
+            el('strong', '', view.completed + ' / ' + view.required),
+            ' ' + t('v2.compWeekDone', { count: view.completed }),
+          );
+          const status = el('div', 'v2-week-status');
+          status.append(
+            el('strong', '', t(view.closed ? 'v2.compWeekUnranked' : 'v2.compWeekNotYet')),
+          );
+          if (view.missing.length)
+            status.append(
+              el(
+                'small',
+                '',
+                t(view.closed ? 'v2.compWeekMissed' : 'v2.compWeekMissing', {
+                  days: new Intl.ListFormat(locale(), { type: 'conjunction' }).format(
+                    view.missing.map((d) => formatWeekday(d, locale())),
+                  ),
+                }),
+              ),
+            );
+          progress.append(count, status);
+          sheet.append(progress);
+        }
+      }
+      if (!state.weekly && selected?.catchup) {
+        // #1101: a missed day of this week, never started: Premium catches it up.
+        const offer = el('section', 'v2-catchup');
+        offer.dataset.catchup = selected.catchup;
+        offer.append(
+          el('h4', '', t(selected.catchup === 'offer' ? 'v2.catchupOffer' : 'v2.catchupTitle')),
+        );
+        const action =
+          selected.catchup === 'offer'
+            ? button('v2-catchup-premium', t('premium.discover'), () => {
+                conceal();
+                onPremium();
+              })
+            : button(
+                'v2-competition-primary',
+                t(selected.catchup === 'resume' ? 'v2.catchupResume' : 'v2.catchupPlay'),
+                () => {
+                  conceal();
+                  onCatchup(state.day);
+                },
+              );
+        action.dataset.competitionCatchup = selected.catchup;
+        offer.append(action, el('small', '', t('v2.catchupDeadline')));
+        sheet.append(offer);
       }
       const own = el('section', 'v2-daily-personal');
       const dayResult = week?.days?.find((d) => d.day === state.day);
@@ -351,9 +433,9 @@ export function createV2Competition({
             ? dayResult.run?.score
             : null;
       const rank = data?.[state.scope]?.me?.rank;
-      if (Number.isFinite(score))
+      if (!state.weekly && Number.isFinite(score))
         own.append(el('strong', '', t('v2.compOfficialTime', { time: formatDuration(score) })));
-      if (rank)
+      if (!state.weekly && rank)
         own.append(
           el(
             'span',
@@ -363,7 +445,7 @@ export function createV2Competition({
             }),
           ),
         );
-      if (!state.weekly && state.day <= today.day && run?.status === 'completed') {
+      if (!state.weekly && state.day <= today.day && run?.status === 'completed' && !run.catchup) {
         const training = button('v2-training-link', t('daily.training'), () => {
           conceal();
           onPlay(true, state.day);
@@ -371,8 +453,9 @@ export function createV2Competition({
         training.dataset.competitionTraining = 'true';
         own.append(training);
       }
-      sheet.append(own, el('h3', '', t('v2.compRankings')), scopeButtons(render));
-      if (state.weekly)
+      if (own.childElementCount) sheet.append(own);
+      sheet.append(scopeButtons(render));
+      if (state.weekly && !chrono)
         sheet.append(
           el(
             'p',
@@ -381,17 +464,48 @@ export function createV2Competition({
           ),
         );
       sheet.append(
-        board({
-          p_kind: state.weekly ? 'week' : 'daily',
-          p_day: state.weekly ? state.monday : state.day,
-          p_scope: state.scope,
-        }),
+        board(
+          {
+            p_kind: state.weekly ? 'week' : 'daily',
+            p_day: state.weekly ? state.monday : state.day,
+            p_scope: state.scope,
+          },
+          (page) =>
+            page.participants > 0
+              ? t(
+                  state.weekly && chrono
+                    ? 'v2.compWeekCaption'
+                    : state.weekly
+                      ? 'v2.compPointsCaption'
+                      : 'v2.compDayCaption',
+                  { count: page.participants },
+                )
+              : null,
+        ),
       );
     } catch {
       if (!current()) return;
       status.textContent = t('ranking.unavailable');
       sheet.append(button('v2-retry', t('app.retry'), render));
     }
+  }
+  // #1101: « 7–13 déc. » in the header; the full range stays the accessible name.
+  function weekLabel(monday) {
+    const full = formatWeekRange(monday, addDays(monday, 6), { t, locale: locale() });
+    const label = el('strong', 'v2-period-label', full);
+    try {
+      const at = (day) => new Date(day + 'T12:00:00Z');
+      const range = new Intl.DateTimeFormat(locale(), {
+        day: 'numeric',
+        month: 'short',
+        timeZone: 'UTC',
+      });
+      label.textContent = range.formatRange(at(monday), at(addDays(monday, 6)));
+      label.setAttribute('aria-label', full);
+    } catch {
+      // Older engines keep the full range.
+    }
+    return label;
   }
   function syncContext() {
     if (context().owner !== account || context().client !== connection) {
@@ -417,7 +531,13 @@ export function createV2Competition({
     if (state.mode === 'challenges') void challenges();
     else adventure();
   }
-  function open({ mode = 'challenges', adventureId = null, preserve = false, origin = null } = {}) {
+  function open({
+    mode = 'challenges',
+    adventureId = null,
+    preserve = false,
+    origin = null,
+    day = null,
+  } = {}) {
     syncContext();
     if (!preserve) opener = origin ?? document.activeElement;
     if (!preserve) {
@@ -429,7 +549,13 @@ export function createV2Competition({
       state.scope = 'general';
       state.day = null;
       state.monday = null;
-      state.weekly = false;
+      // #1101: Défis opens on the week's ranking, the current week by default; a
+      // finished challenge returns to its own day.
+      state.weekly = !day;
+      if (day) {
+        state.day = day;
+        state.monday = weekMonday(day);
+      }
       if (adventureId) state.pack = adventureId;
     }
     document.body.dataset.v2CompetitionContext = 'true';

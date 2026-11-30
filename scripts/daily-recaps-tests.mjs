@@ -30,3 +30,12 @@ console.log('Daily recap scheduling and weekly FR/EN/ES presentation passed');
 // Complete the old request after owner B. It cannot affect its scope.
 replies[0]({kind:'week',day:'2026-11-23',board:{final:true}});await pending;
 await recaps.wake();assert.equal(calls,3,'A late old-owner response neither shows nor reopens a read');
+
+// #1101: catch-up RPC contract (reading the grid never starts an attempt).
+{
+ const calls=[];
+ const client=createDailyClient({rpc:async(name,args)=>{calls.push({name,args});return {data:{}}}});
+ await client.catchup('2026-12-02');await client.catchupBegin('2026-12-02','daily-2026-12-02-x');
+ assert.deepEqual(calls,[{name:'lumen_daily_catchup',args:{p_day:'2026-12-02'}},{name:'lumen_daily_catchup_begin',args:{p_day:'2026-12-02',p_operation_id:'daily-2026-12-02-x'}}]);
+ console.log('Daily catch-up client contract passed');
+}

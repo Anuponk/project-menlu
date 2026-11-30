@@ -45,6 +45,30 @@ export function summarizeWeek(week){
   frozen:days.every(d=>d.state!=='future'&&d.final)};
 }
 
+// #1101 Ma semaine V2: one mark per day (green check when done, red cross when
+// missed or abandoned, nothing for today still open or a future day), catch-up
+// offers and the progress towards the weekly chrono ranking.
+export function weekBoardState(week,today){
+ const monday=String(week?.monday||'');
+ const source=new Map((Array.isArray(week?.days)?week.days:[]).map(d=>[String(d?.day),d]));
+ const premium=week?.premium===true,closed=week?.closed===true;
+ const days=Array.from({length:7},(_,i)=>{
+  const day=addDays(monday,i),raw=source.get(day)||{state:'future'};
+  const state=STATES.has(raw.state)?raw.state:'missed';
+  const past=day<today||closed;
+  const mark=state==='completed'?'done':(state==='abandoned'||(state==='missed'&&past))?'missed':null;
+  const open=raw.catchup_open===true&&!closed&&day<today;
+  const catchup=open?(state==='started'?'resume':premium?'premium':'offer'):null;
+  return {day,state,mark,catchup,catchupRun:raw.run?.catchup===true};
+ });
+ const opened=days.filter(d=>d.day<=today||closed);
+ const required=Number.isInteger(week?.required)?week.required:opened.length;
+ const completed=Number.isInteger(week?.completed)?week.completed:days.filter(d=>d.state==='completed').length;
+ const missing=days.slice(0,required).filter(d=>d.state!=='completed').map(d=>d.day);
+ return {monday,days,premium,closed,scoring:week?.scoring==='points'?'points':'chrono',required,completed,missing,
+  ranked:required>0&&completed>=required};
+}
+
 // Past-week navigation: never before the first scheduled week, never after
 // the current week.
 export function weekNavigation(monday,today){

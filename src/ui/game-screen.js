@@ -1320,6 +1320,9 @@ const {loadLumenProfile,saveLumenNickname,loadEntitlements,loadInternalCapabilit
   }
   cloudProfileFailure=null;
   cloudProfileReady=true;
+  // #1101: a verified profile is the last condition of an idle sky; the closure
+  // pop-up and recaps may now be claimed (listener below, after module evaluation).
+  setTimeout(()=>globalThis.document?.dispatchEvent?.(new Event('lumen:profile-ready')));
   verifiedOfflineOwnerId=lumenUser?.id??null;
   if(networkUnavailable)setNetworkUnavailable(false);
   if(navigator.onLine!==false)rememberVerifiedOfflineOwner(localStorage,verifiedOfflineOwnerId,Date.now(),cloud);
@@ -1938,6 +1941,7 @@ function ensureV2Competition(){
   questsOf:pack=>canonicalQuestList().filter(q=>q.packId===pack.id),
   canReplay:q=>questIsCompleted(lumenProgress,q.id)&&reviewQuestAvailable(q)&&!liveAbandonableAttempt()&&!skyTourActive(),
   formatDuration,locale:()=>dailyLocale(),onPlay:(training,day)=>void openV2Daily(training,day),
+  onCatchup:day=>void openV2Daily(false,day,true),onPremium:()=>openPremiumOffer('premium_feature'),
   onBack:()=>v2Shell.go.sky(),onWeek:(day,back)=>void openDailyWeek(day,'competition',weekMonday(day),back),
   onResult:(board,back)=>{showDailyResult({run:board.my_run,board});const close=document.getElementById('dailyContinue');close.textContent='‹ '+t('v2.compBackChallenges');close.onclick=()=>{document.getElementById('dailyResultModal').hidden=true;back()}},
   onReplay:q=>{v2Rankings.close();if(q.legacyIndex===null)startCanonicalQuest(q);else startReplay(q.legacyIndex)},onChange:()=>v2Shell.render(),
@@ -2782,7 +2786,7 @@ function trackDaily(action,extra={}){return trackLumenEvent('app_opened',null,{s
 const dailyLocale=()=>localePreference?.locale??'fr';
 const dailyDate=day=>formatDailyDate(day,dailyLocale());
 const dailyDuration=ms=>formatRemaining(ms,t);
-function dailyUrl(training=false,archive=null){const u=new URL(location.origin+location.pathname);u.searchParams.set('daily','1');if(training)u.searchParams.set('training','1');if(archive)u.searchParams.set('archive',archive);if(v2Shell.active()||socialChallenge?.separateAttempt)u.searchParams.set('dailyScope','v2');return u.toString()}
+function dailyUrl(training=false,archive=null,catchup=null){const u=new URL(location.origin+location.pathname);u.searchParams.set('daily','1');if(training)u.searchParams.set('training','1');if(archive)u.searchParams.set('archive',archive);if(catchup)u.searchParams.set('catchup',catchup);if(v2Shell.active()||socialChallenge?.separateAttempt)u.searchParams.set('dailyScope','v2');return u.toString()}
 // #1003: one lumen_daily_today read per account and day (Free-first). The memo
 // lasts until the server's closing time, or 6 h while the challenge is closed.
 let dailyTodayMemo=null;
@@ -2830,20 +2834,20 @@ function suspendV2Daily(){
  suspendedV2Daily={challenge:socialChallenge,quest:canonicalActiveQuest,index:levelIndex};
  exitDailyMode();restoreCanonicalCampaignAttempt();init();refreshJourney();
 }
-async function openV2Daily(training=false,day=dailyQuestToday?.day){
+async function openV2Daily(training=false,day=dailyQuestToday?.day,catchup=false){
  v2Rankings?.conceal();
  if(socialChallenge?.daily){
-  if(socialChallenge.day===day&&socialChallenge.training===training){updateAttemptUI();return}
+  if(socialChallenge.day===day&&socialChallenge.training===training&&!!socialChallenge.catchup===catchup){updateAttemptUI();return}
   suspendV2Daily();
  }
  pauseGameClock();menuPause?.release?.();pauseGameClock();
  if(suspendedV2Daily&&suspendedV2Daily.challenge.attemptOwner!==lumenUser?.id)suspendedV2Daily=null;
- if(suspendedV2Daily?.challenge.day===day&&suspendedV2Daily.challenge.training===training){
+ if(suspendedV2Daily?.challenge.day===day&&suspendedV2Daily.challenge.training===training&&!!suspendedV2Daily.challenge.catchup===catchup){
   const saved=suspendedV2Daily;suspendedV2Daily=null;
   socialChallenge=saved.challenge;canonicalActiveQuest=saved.quest;levelIndex=saved.index;
   document.body.classList.add('daily-mode');init();renderDailyBanner();refreshJourney();v2Shell.render();return;
  }
- const url=dailyUrl(training,day&&day!==dailyQuestToday?.day?day:null);
+ const url=catchup?dailyUrl(false,null,day):dailyUrl(training,day&&day!==dailyQuestToday?.day?day:null);
  history.pushState({lumenDaily:true},'',url);
  try{
   const entered=await bootstrapDailyChallenge();
@@ -2853,12 +2857,13 @@ async function openV2Daily(training=false,day=dailyQuestToday?.day){
  restoreCanonicalCampaignAttempt();init();ensureV2Competition().open({preserve:true});
 }
 function returnV2DailyResult({preserve=false}={}){
- if(socialChallenge?.daily&&!socialChallenge.training)rememberDailyDone(socialChallenge.day);
+ const day=socialChallenge?.daily?socialChallenge.day:null;
+ if(socialChallenge?.daily&&!socialChallenge.training&&!socialChallenge.catchup)rememberDailyDone(socialChallenge.day);
  exitDailyMode();restoreCanonicalCampaignAttempt();init();refreshJourney();
  renderDailyChip(dailyQuestToday,lumenUser?.id);
  suspendedV2Daily=null;
  ensureV2Competition().invalidate();
- ensureV2Competition().open({preserve});
+ ensureV2Competition().open({preserve,day:preserve?null:day});
 }
 async function enterDailyInPage(training=false,archive=null){
  if(dailyTransition)return;
@@ -2875,7 +2880,7 @@ async function enterDailyInPage(training=false,archive=null){
  }catch(error){if(v2Shell.active()||new URL(location.href).searchParams.get('dailyScope')==='v2'){if(socialChallenge?.daily)exitDailyMode();else stripDailyUrl();resumeCampaignAfterDaily();showRewardToast(t('v2.compAttemptSaveError'))}else throw error}finally{dailyTransition=false}
 }
 function stripDailyUrl(){
- const url=new URL(location.href);for(const key of ['daily','dailyLink','training','sky','archive','dailyScope'])url.searchParams.delete(key);
+ const url=new URL(location.href);for(const key of ['daily','dailyLink','training','sky','archive','catchup','dailyScope'])url.searchParams.delete(key);
  history.replaceState(null,'',url.pathname+url.search+url.hash);
 }
 // Leaves the daily mode exactly as the page restart used to: no daily state,
@@ -3222,6 +3227,28 @@ async function bootstrapDailyArchive(day){
  document.body.classList.add('daily-mode');renderDailyBanner();
  return true;
 }
+// #1101: Premium catch-up of a missed day of the current week. The read only
+// returns the pinned grid; the first gesture (startV2Official) engages the single
+// official attempt through lumen_daily_catchup_begin. The server enforces
+// Premium, the never-started day, unicity and the Monday 0 h (Paris) deadline.
+async function bootstrapDailyCatchup(day){
+ const fail=key=>{showRewardToast(t(key));return false};
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(day||'')||!lumenSupabase)return fail('daily.catchupUnavailable');
+ let attemptOwner=lumenUser?.id,signedIn=!!lumenUser;
+ if(!signedIn){try{const user=(await lumenSupabase.auth?.getSession?.())?.data?.session?.user;signedIn=!!user;if(user)attemptOwner=user.id}catch{}}
+ if(!signedIn)return fail('daily.catchupUnavailable');
+ let entry;
+ try{entry=await dailyClient.catchup(day)}
+ catch(e){return fail(/premium_required/.test(e?.message||'')?'daily.catchupPremium':'daily.catchupUnavailable')}
+ let quest;try{quest=dailyQuest({questId:entry.quest_id,gridRevision:entry.grid_revision})}catch{return fail('daily.catchupUnavailable')}
+ socialChallenge={daily:true,training:false,catchup:true,deferOfficial:true,separateAttempt:true,attemptOwner,challenge_id:'daily-'+entry.day,
+  day:entry.day,grid_revision:entry.grid_revision,closes_at:entry.closes_at,clockSkewMs:Date.now()-Date.parse(entry.server_now)};
+ if(entry.run?.status==='started')Object.assign(socialChallenge,{deferOfficial:false,operation_id:entry.run.operation_id,started_at:entry.run.started_at});
+ canonicalActiveQuest=quest;levelIndex=quest.legacyIndex??0;replayMode=false;
+ trackDaily('opened',{daily_day:entry.day,daily_training:false});
+ document.body.classList.add('daily-mode');renderDailyBanner();
+ return true;
+}
 function studioDailyToday(){
  const quest=canonicalQuestForLegacy(0);
  return {enabled:true,day:previewDay,quest_id:quest.id,grid_revision:quest.gridRevision??0,server_now:new Date().toISOString(),closes_at:new Date(Date.now()+8*3600e3).toISOString()};
@@ -3230,6 +3257,7 @@ async function bootstrapDailyChallenge(){
  const params=new URL(location.href).searchParams;if(!params.has('daily')&&!previewDay)return false;
  if(previewDay)params.delete('archive');
  if(params.has('archive'))return bootstrapDailyArchive(params.get('archive'));
+ if(params.has('catchup')&&!previewDay)return bootstrapDailyCatchup(params.get('catchup'));
  let today=previewDay?studioDailyToday():cachedDailyToday();
  if(!today){try{today=await dailyClient.today();if(today?.enabled)rememberDailyToday(today)}catch{today=null}}
  // The same answer feeds the header chip / Mon ciel entry: no second read.
@@ -3689,13 +3717,13 @@ async function startV2Official(){
  challenge.startPending=true;
  challenge.startOperation??='daily-'+challenge.day+'-'+crypto.randomUUID();
  try{
-  const result=await dailyClient.begin(challenge.startOperation);
+  const result=await(challenge.catchup?dailyClient.catchupBegin(challenge.day,challenge.startOperation):dailyClient.begin(challenge.startOperation));
   if(socialChallenge!==challenge||challenge.attemptOwner!==lumenUser?.id)return;
   if(result.day!==challenge.day||result.status!=='started'){
    returnV2DailyResult();return;
   }
   Object.assign(challenge,{deferOfficial:false,operation_id:result.operation_id,started_at:result.started_at});
-  rememberDailyMark(DAILY_STARTED_KEY,challenge.day);
+  if(!challenge.catchup)rememberDailyMark(DAILY_STARTED_KEY,challenge.day);
   if(ensureAttemptStarted()){document.getElementById('attemptMask').hidden=true;clock();updateAttemptUI()}
  }catch{if(socialChallenge===challenge)showRewardToast(t('daily.submitError'))}
  finally{challenge.startPending=false}
@@ -7513,8 +7541,11 @@ dailyRecaps=setupDailyRecaps({document,t,locale:dailyLocale,formatDuration,
   document.visibilityState==='visible'&&navigator.onLine!==false&&
   document.getElementById('mapModal')?.hidden===false&&
   !['RUNNING','PAUSED'].includes(attemptEngine.snapshot()?.state)&&
-  ![...document.querySelectorAll('[role="dialog"]:not([hidden]),[role="alertdialog"]:not([hidden])')].some(node=>node.id!=='mapModal')}),
+  // #1101: #successOverlay is shown by its class, never by [hidden]: judge it as
+  // the V2 shell does, otherwise no recap or closure could ever appear.
+  ![...document.querySelectorAll('[role="dialog"]:not([hidden]),[role="alertdialog"]:not([hidden])')].some(node=>node.id!=='mapModal'&&isV2Visible(node))}),
  read:()=>dailyClient.recap(),celebrate:()=>victorySound(),
+ playDaily:()=>{trackDaily('chip_opened');if(v2PlayHomeState().daily?.state==='done')void showDailyResultReadOnly();else handOffDaily()},
  ownerChanged:()=>{dailyWeekRequest++;dailyFinalBoards.clear();closeDailyDay();document.getElementById('dailyWeekModal').hidden=true},
  openBoard:async recap=>{
   await openDailyWeek(parisDay(),'recap',weekMonday(recap.day));
@@ -7523,6 +7554,7 @@ dailyRecaps=setupDailyRecaps({document,t,locale:dailyLocale,formatDuration,
 });
 new MutationObserver(()=>void dailyRecaps.wake()).observe(document.getElementById('mapModal'),{attributes:true,attributeFilter:['hidden']});
 document.addEventListener('visibilitychange',()=>void dailyRecaps.wake());
+document.addEventListener('lumen:profile-ready',()=>void dailyRecaps.wake());
 void dailyRecaps.wake();
 if(!previewDay)void initializeAccountSession().then(async()=>{
  await gameBoot;queueUxVariant();

@@ -40,6 +40,7 @@ export function createCompetitionRanking({
   owner,
   value,
   listOnly = false,
+  caption = null,
   onPage = () => {},
 }) {
   const root = document.createElement('section');
@@ -78,6 +79,9 @@ export function createCompetitionRanking({
         else root.append(createPodium(document, data.top, { value, t }));
         if (data.personal && !data.top.some((r) => r.mine) && !data.rows.some((r) => r.mine))
           root.append(createMyPosition(document, data.personal, { value, t }));
+        // #1101: « 12 joueurs classés · cumul des chronos officiels ».
+        const line = caption?.(data);
+        if (line) root.append(el('p', 'v2-competition-caption', line));
       }
       const rows = data.rows.filter((r) => r.position > 3);
       if (rows.length) {

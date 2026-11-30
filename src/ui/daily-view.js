@@ -15,6 +15,15 @@ function dateForDay(day, locale, options) {
 export function formatDailyDate(day, locale = 'fr') {
   return dateForDay(day, locale, {weekday:'long',day:'numeric',month:'long'});
 }
+// #1101: « 7–13 décembre » (or « 30 novembre – 6 décembre ») for the closure.
+export function formatDayRange(start, end, locale = 'fr') {
+  const at = day => { const [y, m, d] = String(day).split('-').map(Number); return new Date(Date.UTC(y, m - 1, d, 12)); };
+  try { return new Intl.DateTimeFormat(locale, {day:'numeric',month:'long',timeZone:'UTC'}).formatRange(at(start), at(end)); }
+  catch { return dateForDay(start, locale, {day:'numeric',month:'long'}) + ' – ' + dateForDay(end, locale, {day:'numeric',month:'long'}); }
+}
+export function formatWeekday(day, locale = 'fr') {
+  return dateForDay(day, locale, {weekday:'long'});
+}
 export function formatRemaining(ms, t = french) {
   const minutes = Math.floor(Math.max(0, Number(ms) || 0) / 60000);
   if (minutes < 1) return t('daily.lessMinute');
