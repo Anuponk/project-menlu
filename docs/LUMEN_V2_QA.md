@@ -107,6 +107,47 @@ La coexistence réelle et le retour V2 → V1 seront testés à ce moment.
    ni l’infrastructure de notification, ni le backend du jeu réel. Conserver
    preuve de configuration et journal réseau avec le SHA du candidat.
 
+## Retours de recette #1101 · cloche, Social, Mon espace, en-tête de grille (30/11)
+
+**Cloche (§3) — reproduit et corrigé.** Après un rechargement, la lecture des
+notifications partait avant que la session soit connue (statut `guest`) et n’était
+plus relancée. La cloche retombait alors sur le compteur V1 (`socialBadge`), qui
+ignore consultation et mise à l’écart : 3 au lieu de 1 après deux notifications
+traitées. Désormais la cloche V2 relit les notifications dès que le compte est connu
+(`syncOwner`, une lecture par compte, sans attendre l’intervalle ni sondage) et un
+autre compte repart d’une liste vide. Chaque notification active a aussi un bouton
+« Écarter » nommé, équivalent accessible du balayage. Ouvrir ou écarter n’accepte,
+ne refuse ni ne supprime rien ; l’état local (`dismissed`) existait déjà.
+Recette : `scripts/v2-notifications-browser-tests.mjs` (360 × 640, toucher réel :
+3 notifications, geste vertical sans effet, appui qui ouvre, balayage, navigation,
+rechargement, bouton Écarter, cloche neutre à zéro puis rallumée par une nouvelle).
+
+**Titre et chrono (§§1–2) — non reproduits.** À 320 × 568, 360 × 640 et 390 × 844,
+en FR/EN/ES, « Grande Ourse · Grand Chariot · Quête 6/10 » tient entier sur deux
+lignes dans l’en-tête et la bande Rapidité ne recouvre ni les Gardiens ni le titre.
+La difficulté reste masquée dans la grille V2 (arbitrage #1107). Aucun changement.
+
+**Social E27 et Mon espace E35 (§§4–5).** Corrigé ici (présentation V2 seule) :
+l’écran Social commence sous l’en-tête au lieu d’être centré et ne répète plus
+« Social » (le titre reste lu par les aides techniques ; les sous-vues gardent le
+leur). En invité à 390 px, « Créer un compte ou me connecter » est visible sans
+défilement. Écarts restants, **non traités** car ils touchent les parcours :
+
+| Écran | Maquette | Rendu actuel (invité et connecté) |
+| --- | --- | --- |
+| E27 | Amis : Recherche, Invitations | « Mes amis » regroupe recherche, demandes et invitations ; « Mes cercles » et « Inviter des amis » n’ont pas de place dans la maquette |
+| E27 | Duels : Créer un duel, Défi reçu | Une seule entrée « Mes défis » (reçus, envoyés, résultats) |
+| E27 | Activité : Notifications, Ma semaine | Notifications et « Classements » ; Ma semaine est dans Défis |
+| E27 | — | Invité : texte d’explication et bouton de connexion sous la liste ; à 360 × 640 la carte défile |
+| E35 | Écran plein « Mon espace » | Panneau déroulant au-dessus de l’écran courant (en-tête et onglet restent ceux de l’écran courant) |
+| E35 | Compte : Profil, Langue et son, Rappels | Langue + Sons sur une ligne, « Compte » (Premium, profil, suppression), « Données et confidentialité » ; pas de Rappels |
+| E35 | Services : Aide, Boutique, Bilan personnel | Aide et règles, Statistiques avancées, Signaler un problème, Mes signalements, À propos ; pas de Boutique ni de Bilan |
+| E35 | Partager | Partager Lumen (conforme) ; Déconnexion en bas pour un compte |
+
+Proposition : un lot séparé « E35 écran plein » (passage du panneau à un écran V2,
+regroupements Rappels/Boutique/Bilan) et un arbitrage produit sur les entrées E27
+sans place dans la maquette, avant toute refonte.
+
 ## Retour arrière
 
 Au jalon 6, contrôler qu’une suppression de capacité ou la désactivation globale

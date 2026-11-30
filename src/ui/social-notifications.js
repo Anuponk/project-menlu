@@ -113,10 +113,13 @@ export function createSocialNotifications({doc=globalThis.document,t=key=>key,st
  let events=[],status='idle',lastFetch=0,pending=null,owner=null,highlight=new Set();
  const state=()=>readNotificationState(storage,owner);
  async function refresh({force=false}={}){
-  owner=getOwner();
+  // #1101: a reload starts before the session is known; the first read for an account
+  // (or another account) is never skipped by the interval, nor shows another owner's list.
+  const next=getOwner(),changed=next!==owner;owner=next;
+  if(changed){events=[];highlight=new Set();status='idle'}
   if(!owner){events=[];highlight=new Set();status='guest';onChange();return events}
   if(pending)return pending;
-  if(!force&&now()-lastFetch<minInterval)return events;
+  if(!force&&!changed&&now()-lastFetch<minInterval)return events;
   pending=(async()=>{
    try{
     const [friends,inbox,sent]=await Promise.all([fetchFriends(),fetchInbox(),fetchSent()]);
@@ -154,6 +157,13 @@ export function createSocialNotifications({doc=globalThis.document,t=key=>key,st
     // horizontal swipe sets it aside unopened. Neither accepts, declines nor deletes.
     b.addEventListener('click',()=>{dismiss(event.id);open(event)});
     attachDismissSwipe(b,event.id);
+    // Accessible equivalent of the swipe: a named « Écarter » button beside the row.
+    const row=doc.createElement('div');row.className='social-notification-row';row.setAttribute('role','listitem');b.removeAttribute('role');
+    const setAside=doc.createElement('button');setAside.type='button';setAside.className='social-notification-dismiss';setAside.dataset.notificationDismiss=event.id;
+    setAside.setAttribute('aria-label',t('social.dismiss',{text:event.text}));setAside.textContent='×';
+    setAside.addEventListener('click',()=>{const rows=[...list.querySelectorAll('.social-notification-dismiss')],at=rows.indexOf(setAside);dismiss(event.id);
+     const left=list.querySelectorAll('.social-notification-dismiss');(left[Math.min(at,left.length-1)]||list.closest('[role=dialog]')?.querySelector('button'))?.focus()});
+    row.append(b,setAside);return row;
    }else b.addEventListener('click',()=>open(event));
    return b;
   }));
@@ -180,5 +190,7 @@ export function createSocialNotifications({doc=globalThis.document,t=key=>key,st
  }
  function markAllSeen(){if(!owner)return;const read=new Set(state().seen);highlight=new Set(events.filter(e=>!read.has(e.id)).map(e=>e.id));writeNotificationState(storage,owner,markSeen(state(),events));onChange()}
  function markKindSeen(kind){if(!owner)return;writeNotificationState(storage,owner,markSeen(state(),events,events.filter(e=>e.kind===kind).map(e=>e.id)));onChange()}
- return {refresh,extraCount,render,markAllSeen,markKindSeen,dismiss,activeCount,events:()=>events,status:()=>status};
+ // #1101: called by the V2 bell: picks up a session that became known after boot.
+ function syncOwner(){if(getOwner()!==owner)void refresh()}
+ return {refresh,extraCount,render,markAllSeen,markKindSeen,dismiss,activeCount,syncOwner,events:()=>events,status:()=>status};
 }

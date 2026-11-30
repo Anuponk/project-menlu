@@ -329,4 +329,42 @@ assert(changes > 0);
   assert.equal(c2.activeCount(), 1);
   assert(changed > 0);
 }
+// #1101: a reload reads before the session is known. Once the account is known the
+// V2 bell calls syncOwner(), which reads it at once (no interval wait); another
+// account starts from an empty list.
+{
+  let who = null,
+    reads = 0;
+  const c3 = createSocialNotifications({
+    t,
+    storage: memory(),
+    getOwner: () => who,
+    now: () => NOW,
+    minInterval: 30000,
+    dismissible: () => true,
+    fetchFriends: async () => {
+      reads++;
+      return [{ nickname: who, state: 'incoming', since: '2026-11-21T10:00:00Z' }];
+    },
+    fetchInbox: async () => ({ received: [], sent: [] }),
+    fetchSent: async () => [],
+  });
+  await c3.refresh();
+  assert.equal(c3.status(), 'guest');
+  c3.syncOwner();
+  assert.equal(reads, 0, 'still no read for a guest');
+  who = 'a1';
+  c3.syncOwner();
+  await c3.refresh();
+  assert.equal(reads, 1, 'the known account is read once, without waiting for the interval');
+  assert.equal(c3.activeCount(), 1);
+  c3.syncOwner();
+  assert.equal(reads, 1, 'same account: no extra read');
+  who = 'b2';
+  c3.syncOwner();
+  assert.equal(c3.activeCount(), 0, 'another account never shows the previous list');
+  await c3.refresh();
+  assert.equal(reads, 2);
+  assert.equal(c3.events()[0].text.includes('b2'), true);
+}
 console.log('social notifications tests passed');
