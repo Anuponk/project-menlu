@@ -2867,6 +2867,44 @@ html[data-ux="v2"] #dailyBanner{display:none}
 .v2-daily-personal{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:10px;background:#192c40;border:1px solid #36516a;border-radius:8px}
 .v2-daily-personal:empty{display:none}
 .v2-training-link{flex-basis:100%;border:0;background:transparent;color:#afeafa;text-align:left}
+/* #1101 Ma semaine : période lisible, flèches visibles, coche/croix par jour, rattrapage. */
+.v2-period{font-size:clamp(18px,5vw,22px);font-weight:800;color:#f4f1ff;gap:10px;justify-content:flex-start}
+#v2HeaderContext .v2-period .v2-sky-step,.v2-period .v2-sky-step{width:40px;height:40px;padding:0;flex:none;text-align:center;font-size:26px;line-height:1;border:1px solid #6d6a92;border-radius:10px;background:#2b2850;color:#fff}
+#v2HeaderContext .v2-period .v2-sky-step:disabled{opacity:.4}
+#v2HeaderContext .v2-period-label{font-size:clamp(20px,5.6vw,24px);white-space:nowrap}
+.v2-week-select{padding:10px;font-size:16px;font-weight:800;border-radius:10px}
+.v2-date-days{gap:5px}
+.v2-date-days button{display:grid;justify-items:center;gap:1px;padding:7px 2px 5px;border-radius:9px;font-size:12px}
+.v2-date-name{font-size:12px;opacity:.85}.v2-date-number{font-size:16px}
+.v2-date-mark{min-height:15px;font-size:13px;font-weight:900;line-height:1.1}
+.v2-date-days [data-mark="done"] .v2-date-mark{color:#5ee08d}
+.v2-date-days [data-mark="missed"] .v2-date-mark{color:#ff6f7d}
+.v2-dates .v2-date-days [aria-pressed="true"]{background:#6a5530;color:#fff;border-color:#f3ce7a}
+.v2-competition-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px}
+.v2-competition-heading h3{margin:0;font-size:clamp(20px,6vw,26px);color:#f3ce7a}
+.v2-competition-heading h3::first-letter{text-transform:uppercase}
+.v2-competition-chip{flex:none;padding:4px 10px;border:1px solid #6d6a92;border-radius:999px;font-size:12px;font-weight:700;color:#e6e2ff;background:#2a2748}
+.v2-competition-chip[data-provisional]{border-color:#3f8f8a;color:#8ff0e3;background:#163a3c}
+.v2-competition-note{margin:2px 0 0;font-size:13px;color:#c9c5e4}
+.v2-week-progress{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border:1px solid #36516a;border-radius:10px;background:#192c40}
+.v2-week-count{margin:0;font-weight:700}.v2-week-count strong{font-size:26px;color:#8fe6ff;margin-right:4px}
+.v2-week-status{display:grid;text-align:right;gap:2px;font-size:13px}.v2-week-status small{color:#c3d1e0}
+.v2-catchup{display:grid;gap:8px;padding:12px;border:1px solid #67568e;border-radius:10px;background:#30284b;text-align:center}
+.v2-catchup h4{margin:0;text-align:left;font-size:17px;color:#f3ce7a}
+.v2-catchup small{color:#d7d2ee}
+.v2-catchup .v2-competition-primary{background:#f3ce7a;color:#241a0b;font-weight:800}
+.v2-catchup-premium{width:100%;border:1px solid #f3ce7a;border-radius:8px;background:transparent;color:#f3ce7a;font-weight:800;padding:9px}
+.v2-competition-caption{margin:8px 0 4px;font-size:13px;color:#c9c5e4}
+/* #1101 Pop-up de clôture de la semaine. */
+.daily-closure .daily-closure-card{position:relative;border-color:#7a6aa8;background:linear-gradient(170deg,#2f2550,#121a31 70%);padding:22px 18px 18px}
+.daily-closure .daily-closure-close{position:absolute;top:12px;right:12px;width:44px;height:44px;border:1px solid #8a86b0;border-radius:12px;background:#1d1a35;color:#fff;font-size:26px;line-height:1}
+.daily-closure-art{width:150px;height:58px;margin:0 auto}
+.daily-closure-art polyline{fill:none;stroke:#7fd6ea;stroke-width:2}.daily-closure-art circle{fill:#bfefff}
+.daily-closure-card h2{color:#f3ce7a}
+.daily-closure-period{margin:0 0 12px;font-weight:700;color:#d6d0f2}
+.daily-closure-rank{margin:0 0 14px;padding:14px;border:1px solid #47607a;border-radius:14px;background:#1b2b42;color:#a9eefc;font-size:20px;font-weight:800}
+.daily-closure-note{margin:6px 0 14px;color:#d6d0f2;font-size:14px}
+.daily-closure .daily-closure-play{width:100%;padding:14px;border:0;border-radius:14px;background:#f3ce7a;color:#241a0b;font-size:18px;font-weight:800}
 #v2Sky[data-mode="overview"] .v2-sky-summary{padding:26px 64px 14px;gap:9px 8px}
 #v2Sky[data-mode="overview"] .v2-sky-step{top:56px;transform:none}
 #v2Sky[data-mode="overview"] [data-v2-step="-1"]{left:10px}

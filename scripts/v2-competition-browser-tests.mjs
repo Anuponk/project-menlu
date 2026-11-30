@@ -44,6 +44,10 @@ const capture = async (name) => {
   fs.writeFileSync(dir + '/' + name + '.png', Buffer.from(data, 'base64'));
 };
 const tab = () => evaluate(`document.querySelector('#v2Nav [data-v2-tab="rankings"]').click()`);
+const openToday = async () => {
+  await evaluate(`document.querySelector('[data-daily-day="${DAY}"]').click()`);
+  await settled();
+};
 const settled = () =>
   waitFor(`!!document.querySelector('#v2Competition .v2-competition-board .lumen-podium')`);
 async function assertPages(selector, expected) {
@@ -146,6 +150,7 @@ try {
   );
   await tab();
   await settled();
+  await openToday();
   await click('[data-competition-play]');
   await waitFor("document.body.classList.contains('daily-mode')");
   await click('#attemptMask');
@@ -161,6 +166,7 @@ try {
   assert.equal(await campaign(), normal, 'campaign restored byte for byte');
   await tab();
   await settled();
+  await openToday();
   await click('[data-competition-play]');
   await waitFor("document.body.classList.contains('daily-mode')");
   assert.equal(
@@ -188,6 +194,14 @@ try {
   await sleep(1400);
   await tab();
   await settled();
+  // #1101: Défis opens on the week's ranking; the day is one tap away.
+  assert.equal(
+    await evaluate(
+      "document.querySelector('[data-competition-week]').getAttribute('aria-pressed')",
+    ),
+    'true',
+  );
+  await openToday();
   assert.equal(
     await evaluate("document.querySelector('#v2Nav .has-daily')!==null"),
     false,
@@ -319,6 +333,7 @@ try {
   await open();
   await tab();
   await settled();
+  await openToday();
   await click('[data-competition-play]');
   await evaluate('window.__failDailyBegin=true');
   await click('#attemptMask');
@@ -347,6 +362,7 @@ try {
     await tab();
     await settled();
     await capture('challenges-' + locale + '-360');
+    await openToday();
     await click('[data-competition-play]');
     await waitFor("document.body.classList.contains('daily-mode')");
     assert.equal(
