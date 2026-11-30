@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {canonicalQuestList} from '../src/campaign/canonical-quests.js';
-import {navigateAndWait,acknowledgeLearningMilestones} from './cdp-client.mjs';
+import {navigateAndWait,acknowledgeLearningMilestones,playFromSky} from './cdp-client.mjs';
 
 // Exercise the real Bouvier finale and its visible banner, not a teaching grid.
 export async function verifyFinaleResponsive({send,evaluate},baseUrl){
@@ -9,7 +9,7 @@ export async function verifyFinaleResponsive({send,evaluate},baseUrl){
  const profile={solved:Object.fromEntries(prior.filter(q=>q.legacyIndex!==null).map(q=>[q.legacyIndex,1])),canonicalQuestState:Object.fromEntries(prior.filter(q=>q.legacyIndex===null).map(q=>[q.id,{solved:true,badges:{}}])),performances:{},badges:{},xp:123,shards:7};
  const fixture=await send('Page.addScriptToEvaluateOnNewDocument',{source:`localStorage.setItem('lumenQaProgressV1',${JSON.stringify(JSON.stringify(profile))});localStorage.removeItem('lumenActiveAttemptV1');localStorage.removeItem('lumenQualifyingStartsV1');localStorage.removeItem('lumenQaActiveAttemptV1');for(const k of ['lumenQaTutorialSeen','lumenQaTutorialCompletedV1','lumenSkyTourSeen'])localStorage.setItem(k,'1');localStorage.setItem('lumenSound','off');`});
  const url=new URL(baseUrl);url.searchParams.set('qa','new');
- await navigateAndWait({send,evaluate},'Page.navigate',{url:url.href});
+ await navigateAndWait({send,evaluate},'Page.navigate',{url:url.href});await playFromSky(evaluate);
  await send('Page.removeScriptToEvaluateOnNewDocument',{identifier:fixture.identifier});
  await acknowledgeLearningMilestones(evaluate);
  await evaluate(`document.getElementById('openSky').click();document.querySelector('#adventureRail [data-pack-id="${target.packId}"]').click();while(!document.querySelector('#sectorTabs [data-content-id="${target.constellationId}"]'))document.getElementById('constellationNext').click();document.querySelector('#sectorTabs [data-content-id="${target.constellationId}"]').click();document.querySelector('#puzzleGrid [data-quest-id="${target.id}"]').click();document.getElementById('questGo').click();document.getElementById('attemptMask').click()`);

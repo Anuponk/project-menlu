@@ -249,13 +249,24 @@ tourner en V2, garder sa couverture métier, puis retirer son recours au banc.
    disponible jusqu’à la fin du lot. **2a (fait)** : la V2 livrée est le défaut de
    `connectBrowser()` ; 28 des 50 suites passent en V2 sans modification (30 en local ; `play-review-navigation`, qui clique des cartes Mon ciel V1 masquées, et `iau-completion-cloud` ont échoué en CI et restent sur le banc). Restent
    sur le banc, par `connectBrowser({legacyUx:true})` : `abandon-attempt`,
-   `account-session`, `admin-preview`, `adventure-mastery`, `browser-tests`,
+   `account-session`, `admin-preview`, `adventure-mastery`,
    `campaign-resume`, `canonical-replay` (avec `daily-challenge-browser`),
-   `desktop-layout`, `drag-cascade`, `landscape-layout`, `late-game`, `learning`,
-   `lumen-dialog`, `menu-pause`, `quest-review`, `sky-navigation`, `tap-jitter`,
-   `ux-cleanup-tests`, `ux-lot`, `victory-pending`, `play-review-navigation`,
-   `iau-completion-cloud`, ainsi que les outils marketing
+   `desktop-layout`, `drag-cascade`, `browser-tests`, `landscape-layout`, `late-game`, `learning`,
+   `quest-review`, `sky-navigation`,
+   `ux-cleanup-tests`, `ux-lot`, `victory-pending`, `play-review-navigation`, ainsi que les outils marketing
    `landing-assets`, `promo-og-assets` et `ui-equivalence`.
+   **2b (fait)** : `playFromSky()` (`cdp-client.mjs`) attend l’arrivée V2 dans
+   Mon ciel (`lumenDiagnostics.uxArrived()`) puis revient à la grille par l’onglet
+   Jouer ; `lumenDiagnostics.setupQuest()` consomme cette arrivée (entrée directe =
+   choix de quête). Passent en V2 : `tap-jitter`, `lumen-dialog`, `menu-pause` et
+   `iau-completion-cloud`. `browser-tests` (modules prêts) et `drag-cascade` restent
+   sur le banc : en V2 à 320 × 568 ils sont instables (finale « safe inset », cases
+   couvertes, glissé) ; voir le constat de petite grille ci-dessous.
+   `menu-pause` suit les entrées V2 (barre, menu •••, Mon espace) ; Social y est une
+   navigation (pause jusqu’à Reprendre, `onTab`). Correctif : « Partager Lumen » dans
+   Mon espace V2 n’ouvrait rien sans partage natif (origine masquée à la fermeture du
+   menu) ; le repli est ancré au bouton Mon espace. Constat consigné : en mode QA, le
+   bandeau réduit la grille V2 à 133 px à 320 × 568 (220 px hors mode QA).
 3. **Doublons d’en-tête et de Mon ciel** : `#shareLumen`, `#mapShareLumen`,
    `#socialHubClose`, bandeaux Défi V1 démontrés morts. Les cibles cliquées par
    la V2 restent jusqu’à ce que leurs gestionnaires soient appelés directement.

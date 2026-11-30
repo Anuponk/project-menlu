@@ -397,6 +397,10 @@ stops. Closing the last menu brings the grid back and restarts the clock once.
 A grid the player had paused stays paused; after leaving the app it waits for an
 explicit resume. One-shot challenges and the Défi du jour already allow the pause
 button, so no exception applies. Mon ciel is a navigation, not a menu: unchanged.
+In the shipped V2 (#1115), the bottom-bar tabs (Mon ciel, Défis, Social) are
+navigations: leaving Jouer pauses the quest and it waits for Reprendre. Mon espace,
+the ••• menu (Règles), Signaler and « Partager Lumen » stay menus with the single
+resume above; the Mon espace share falls back to a dialog anchored to Mon espace.
 
 ## Private circles — #929 (EPIC #928 V1)
 « Mes cercles » sits in the social hub after « Mes amis » (no new header icon);

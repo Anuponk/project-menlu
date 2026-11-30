@@ -32,6 +32,15 @@ export async function navigateAndWait({send,evaluate},method,params={}) {
  throw Error('Navigation timed out: '+method);
 }
 
+// #1115: the shipped V2 arrives once in Mon ciel (D6). A suite exercising the board
+// waits for that arrival, then returns to the board through the Jouer tab like a
+// player. No-op on the legacy V1 shell or when the arrival kept the board.
+export async function playFromSky(evaluate){
+ for(let i=0;i<100&&!(await evaluate('!!window.lumenDiagnostics?.uxArrived?.()'));i++)await new Promise(resolve=>setTimeout(resolve,50));
+ return evaluate(`(()=>{const map=document.getElementById('mapModal'),tab=document.querySelector('#v2Nav [data-v2-tab="play"]');
+  if(document.documentElement.dataset.ux!=='v2'||!map||map.hidden||!tab)return false;tab.click();return map.hidden})()`);
+}
+
 // Test fixtures enter quests directly. Acknowledge teaching milestones through
 // their real buttons before exercising the board or opening another modal.
 export async function acknowledgeLearningMilestones(evaluate){

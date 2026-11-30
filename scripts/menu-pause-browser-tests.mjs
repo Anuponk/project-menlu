@@ -1,11 +1,12 @@
 // #925 · Real browser: every top menu pauses the live quest through the existing
 // pause; the grid is masked (opaque, inert) and the official clock stops, then
 // resumes once when the last menu closes. No time counted twice, none lost.
+// #1115: driven through the shipped V2 entries (bottom bar, ••• menu, Mon espace).
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { connectBrowser, acknowledgeLearningMilestones } from './cdp-client.mjs';
 
-const { send, evaluate, errors } = await connectBrowser({ legacyUx: true }),
+const { send, evaluate, errors } = await connectBrowser(),
   results = [];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function until(expression, label = expression) {
@@ -32,12 +33,6 @@ const paused = `JSON.parse(localStorage.getItem('lumenActiveAttemptV1')).state==
 const masked = `(()=>{const m=document.getElementById('attemptMask'),b=document.getElementById('board'),mr=m.getBoundingClientRect(),br=b.getBoundingClientRect(),c=b.querySelector('.cell').getBoundingClientRect(),top=document.elementFromPoint(c.x+c.width/2,c.y+c.height/2);return !m.hidden&&getComputedStyle(m).backgroundColor==='rgb(7, 17, 29)'&&b.inert===true&&mr.left<=br.left+1&&mr.top<=br.top+1&&mr.right>=br.right-1&&mr.bottom>=br.bottom-1&&!top?.closest?.('#board')})()`;
 const menus = [
   {
-    name: 'social',
-    open: `document.getElementById('openSocial').click()`,
-    close: `document.getElementById('socialHubClose').click()`,
-    shown: `!document.getElementById('socialHub').hidden`,
-  },
-  {
     name: 'account',
     open: `document.getElementById('mobileAccount').click()`,
     close: `document.getElementById('mobileAccount').click()`,
@@ -45,7 +40,7 @@ const menus = [
   },
   {
     name: 'help',
-    open: `document.getElementById('tutorialHelp').click()`,
+    open: `document.getElementById('v2PlayMore').click();document.querySelector('[data-v2-menu="rules"]').click()`,
     close: `document.getElementById('rulesModal').dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))`,
     shown: `!document.getElementById('rulesModal').hidden`,
   },
@@ -57,7 +52,7 @@ const menus = [
   },
   {
     name: 'share',
-    open: `document.getElementById('shareLumen').click()`,
+    open: `document.getElementById('mobileAccount').click();document.getElementById('mySpaceShareLumen').click()`,
     close: `document.getElementById('lumenShareDialog').close()`,
     shown: `document.getElementById('lumenShareDialog').open`,
   },
@@ -87,6 +82,21 @@ try {
     await acknowledgeLearningMilestones(evaluate);
     await evaluate(`document.getElementById('attemptMask').click()`);
     await until(running, 'the run starts');
+
+    // 0. V2: Social is a bottom-bar tab, a navigation like Mon ciel (#925, onTab):
+    // leaving Jouer pauses the quest, and coming back keeps it paused until Reprendre.
+    await evaluate(`document.querySelector('#v2Nav [data-v2-tab="social"]').click()`);
+    await until(`!document.getElementById('socialHub').hidden`, 'social opens');
+    await until(paused, 'social pauses');
+    assert.equal(await evaluate(masked), true, 'social: grid masked, opaque and inert');
+    const away = (await attempt()).activeDuration;
+    await evaluate(`document.querySelector('#v2Nav [data-v2-tab="play"]').click()`);
+    await until(`document.getElementById('socialHub').hidden`, 'social closes');
+    await sleep(600);
+    assert.equal(await state(), 'PAUSED', 'social: back on Jouer, the quest waits for Reprendre');
+    assert.equal((await attempt()).activeDuration, away, 'social: no time counted');
+    await evaluate(`document.getElementById('attemptPause').click()`);
+    await until(running, 'Reprendre resumes after social');
 
     // 1. Each top menu: pause on open, frozen clock, opaque inert grid, one resume on close.
     for (const menu of menus) {
@@ -125,7 +135,9 @@ try {
     await evaluate(
       `(()=>{window.__shareDone=null;Object.defineProperty(navigator,'share',{configurable:true,value:()=>new Promise(r=>{window.__shareDone=r})})})()`,
     );
-    await evaluate(`document.getElementById('shareLumen').click()`);
+    await evaluate(
+      `document.getElementById('mobileAccount').click();document.getElementById('mySpaceShareLumen').click()`,
+    );
     await until('!!window.__shareDone', 'native sheet opens');
     await until(paused, 'native sheet pauses');
     assert.equal(await evaluate(masked), true, 'native share: grid masked, opaque and inert');
@@ -146,7 +158,9 @@ try {
     await evaluate(`delete navigator.share`);
 
     // 2. Chained menus: the grid never shows and the clock never restarts in between.
-    await evaluate(`document.getElementById('tutorialHelp').click()`);
+    await evaluate(
+      `document.getElementById('v2PlayMore').click();document.querySelector('[data-v2-menu="rules"]').click()`,
+    );
     await until(paused);
     await evaluate(
       `(()=>{window.__seen=[];document.getElementById('closeRulesModal').click();document.getElementById('mobileAccount').click();const id=setInterval(()=>{window.__seen.push(JSON.parse(localStorage.getItem('lumenActiveAttemptV1')).state+':'+document.getElementById('attemptMask').hidden)},15);setTimeout(()=>clearInterval(id),400)})()`,
@@ -163,15 +177,17 @@ try {
     // 3. Already paused by the player: stays paused.
     await evaluate(`document.getElementById('attemptPause').click()`);
     await until(paused);
-    await evaluate(`document.getElementById('openSocial').click()`);
-    await evaluate(`document.getElementById('socialHubClose').click()`);
+    await evaluate(`document.querySelector('#v2Nav [data-v2-tab="social"]').click()`);
+    await evaluate(`document.querySelector('#v2Nav [data-v2-tab="play"]').click()`);
     await sleep(500);
     assert.equal(await state(), 'PAUSED', 'the player intent wins');
 
     // 4. Backgrounded while a menu is open: returning never silently resumes.
     await evaluate(`document.getElementById('attemptPause').click()`);
     await until(running);
-    await evaluate(`document.getElementById('tutorialHelp').click()`);
+    await evaluate(
+      `document.getElementById('v2PlayMore').click();document.querySelector('[data-v2-menu="rules"]').click()`,
+    );
     await until(paused);
     await evaluate(
       `(()=>{const set=v=>Object.defineProperty(document,'visibilityState',{get:()=>v,configurable:true});set('hidden');document.dispatchEvent(new Event('visibilitychange'));set('visible');document.dispatchEvent(new Event('visibilitychange'))})()`,
