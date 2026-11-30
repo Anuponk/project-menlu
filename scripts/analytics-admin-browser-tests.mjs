@@ -87,6 +87,14 @@ try{
    reads:['lumen_admin_activity','lumen_admin_conversion','lumen_admin_quota_simulation'].map(n=>window.__adminReads.filter(r=>r===n).length)}})()`);
   assert.deepEqual(activity.sections,['Activité','Temps de jeu et comportement','Quotas Gratuit / Premium','Conversion et fidélisation']);
   assert.equal(activity.charts>=10&&activity.funnels===2&&activity.unmeasured&&activity.current&&!activity.overflow,true,'activity at '+viewport.width+': '+JSON.stringify(activity));
+  // #1044: touching or clicking a daily bar shows its date and exact value (phones have no hover).
+  const readout=await evaluate(`(()=>{const chart=document.getElementById('actPlayers'),bars=[...chart.querySelectorAll('.act-bar')],bar=bars.at(-2),out=chart.querySelector('.act-readout');
+   const r=bar.getBoundingClientRect();bar.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:r.left+1,clientY:r.top+1}));
+   return {hidden:out.hidden,text:out.textContent,label:bar.getAttribute('aria-label'),selected:bar.classList.contains('is-selected'),others:chart.querySelectorAll('.act-bar.is-selected').length}})()`);
+  assert.equal(readout.hidden,false,'#1044: the readout appears on tap');
+  assert.equal(readout.text,readout.label,'#1044: date and exact value of the touched bar (same text as its accessible label)');
+  assert.match(readout.text,/\d/,'#1044: an exact number is shown');
+  assert.equal(readout.selected&&readout.others===1,true,'#1044: one selected bar');
   assert.deepEqual(activity.reads,[1,1,1],'one grouped read, reused when the section is shown again');
   await evaluate("document.querySelector('[data-analytics-section=players]').click();document.querySelector('[data-analytics-section=activity]').click()");
   assert.deepEqual(await evaluate("['lumen_admin_activity'].map(n=>window.__adminReads.filter(r=>r===n).length)"),[1],'cached until a filter changes');

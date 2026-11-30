@@ -87,6 +87,8 @@ export function barChart({id,title,rows,series,unit='',note='',t=french,locale='
  return '<figure class="act-chart" id="'+esc(id)+'"><figcaption><strong>'+esc(title)+'</strong><small>'+esc(tr('max',{value:fmt(round1(max),unit)}))+'</small></figcaption>'+legend
   +'<svg viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none" role="img" aria-label="'+esc(title)+'"><line class="act-axis" x1="'+pad+'" x2="'+w+'" y1="'+h+'" y2="'+h+'"></line>'+bars+'</svg>'
   +'<p class="act-x"><span>'+esc(dayLabel(rows[0]?.day||''))+'</span><span>'+esc(dayLabel(rows.at(-1)?.day||'')+' *')+'</span></p>'
+  // #1044: the touched, clicked, focused or hovered bar shows its exact date and value here.
+  +'<p class="act-readout" aria-live="polite" hidden></p>'
   +(note?'<p class="analytics-contract">'+esc(note)+'</p>':'')
   +'<details class="act-table"><summary>'+esc(tr('values'))+'</summary><div class="analytics-table-wrap"><table class="analytics-table"><thead>'+head+'</thead><tbody>'+body+'</tbody></table></div></details></figure>';
 }
@@ -194,7 +196,23 @@ export function renderActivityCockpit(host,{activity,conversion,simulation,filte
  host.innerHTML=head+activityBlock+timeBlock+quotaBlock+convBlock;
  bind(host,f,onFilter);
 }
+// #1044: one shared readout per daily chart. Touch and click (phones have no hover),
+// keyboard focus and mouse hover all show the bar's own label: date and exact value.
+export function bindChartReadouts(host){
+ if(typeof host.addEventListener!=='function'||host.dataset?.chartReadouts)return;
+ if(host.dataset)host.dataset.chartReadouts='1';
+ const show=event=>{
+  const bar=event.target?.closest?.('.act-bar'),chart=bar?.closest?.('.act-chart'),out=chart?.querySelector('.act-readout');
+  if(!out)return;
+  for(const other of chart.querySelectorAll('.act-bar.is-selected'))other.classList.remove('is-selected');
+  bar.classList.add('is-selected');
+  out.textContent=bar.querySelector('title')?.textContent||'';
+  out.hidden=!out.textContent;
+ };
+ for(const type of ['click','focusin','pointerover'])host.addEventListener(type,show);
+}
 function bind(host,f,onFilter){
+ bindChartReadouts(host);
  host.querySelector('[data-activity-filters]')?.addEventListener('change',event=>{
   const target=event.target,name=target?.dataset?.activityFilter;if(!name)return;
   onFilter({...f,[name]:target.type==='checkbox'?target.checked:['days','windowDays'].includes(name)?Number(target.value):target.value});

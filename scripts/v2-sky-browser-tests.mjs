@@ -329,6 +329,27 @@ try {
   assert.equal(clue.blocked, true, 'showing the controls does not enable new actions');
   assert.equal(clue.fits, true, 'the hint fits above the bottom bar at 360 × 640');
   assert.match(clue.time, /0:1[56]/, 'the existing hint penalty is reflected in the clock');
+  // #1098: the open hint never blocks the grid. One touch on a cell plays it once and
+  // closes the hint in the same gesture, without moving the board.
+  {
+    const target = await evaluate(`(()=>{const d=lumenDiagnostics.snapshot();
+      for(const cell of document.querySelectorAll('#board .cell')){const r=+cell.dataset.row,c=+cell.dataset.col;
+        if(d.state[r][c]===0){const b=cell.getBoundingClientRect();return {r,c,x:b.left+b.width/2,y:b.top+b.height/2}}}return null})()`);
+    assert.ok(target, 'an empty cell to touch');
+    const boardBefore = await boardRect();
+    for (const type of ['mousePressed', 'mouseReleased'])
+      await send('Input.dispatchMouseEvent', { type, x: target.x, y: target.y, button: 'left', clickCount: 1 });
+    await sleep(250);
+    const played = await evaluate(
+      `({hint:document.getElementById('hintCard').hidden,state:lumenDiagnostics.snapshot().state[${target.r}][${target.c}],time:document.getElementById('time').textContent.trim()})`,
+    );
+    assert.equal(played.hint, true, '#1098: touching the grid closes the hint');
+    assert.equal(played.state, 1, '#1098: the same touch plays the cell exactly once');
+    assert.equal(await boardRect(), boardBefore, '#1098: closing the hint never moves the board');
+    results.push({ hintClosesOnBoardTouch: true });
+    await evaluate(`document.getElementById('hint').click()`);
+    await sleep(300);
+  }
   await evaluate(`document.getElementById('hintClose').click()`);
   assert.equal(
     await evaluate(
@@ -597,6 +618,40 @@ try {
   }
   assert.equal(shop, true, 'swiping across adventures reaches the locked one and its shop');
   results.push({ swipe: true });
+  // #1023: a language change from Mon espace re-translates the V2 screen already shown
+  // (Mon ciel detail, then Défis), keeping its state, without visiting another tab.
+  {
+    await open({ width: 390, height: 844, locale: 'fr' });
+    await evaluate(`document.querySelector('#v2Sky .v2-card[aria-disabled="false"]').click()`);
+    await sleep(150);
+    const sky = () =>
+      evaluate(
+        `({mode:document.getElementById('v2Sky').dataset.mode,title:document.querySelector('#v2Sky .v2-detail-list-title')?.textContent,lang:document.documentElement.lang})`,
+      );
+    const before = await sky();
+    const choose = (value) =>
+      evaluate(
+        `(()=>{const s=document.getElementById('gameLocaleMode');s.value=${JSON.stringify(value)};s.dispatchEvent(new Event('change',{bubbles:true}))})()`,
+      );
+    await choose('en');
+    await sleep(150);
+    const after = await sky();
+    assert.equal(after.mode, 'detail', '#1023: Mon ciel keeps its detail');
+    assert.equal(after.lang, 'en');
+    assert.notEqual(after.title, before.title, '#1023: Mon ciel re-translates at once ' + JSON.stringify({ before, after }));
+    await evaluate(`document.querySelector('#v2Nav [data-v2-tab="rankings"]').click()`);
+    await sleep(400);
+    const scope = () =>
+      evaluate(`document.getElementById('v2Competition').innerText.replace(/\s+/g,' ').slice(0,160)`);
+    const english = await scope();
+    await choose('fr');
+    await sleep(150);
+    const french = await scope();
+    assert.equal(await evaluate('document.documentElement.lang'), 'fr');
+    assert.notEqual(french, english, '#1023: Défis re-translates at once (' + english + ' → ' + french + ')');
+    assert.equal(await evaluate(`!document.getElementById('v2Competition').hidden`), true, '#1023: Défis stays open');
+    results.push({ languageRefresh: ['sky', 'challenges'] });
+  }
   // #1115 lot 2d: at 320 × 568 a quest review keeps the V2 header and bar reserved;
   // the drawing yields first (≥ 72 px) so the badges stay in view above the bar.
   // (With a ranking, the full list below may scroll by design.)

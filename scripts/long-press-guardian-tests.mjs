@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
+import {functionSource} from './source-tools.mjs';
 const load=()=>import('../src/ui/long-press-guardian.js');
 const event=(extra={})=>({pointerId:1,pointerType:'touch',isPrimary:true,clientX:10,clientY:20,...extra});
 async function fixture(options={}){
@@ -58,12 +59,30 @@ test('real cell action preserves direct toggle, ordinary cycle, undo and blocked
    autoMarkingLessonRequired:()=>false,longPressGuardianAllowed:()=>true,displayedCellState:()=>initial,scriptedLearningActive:()=>false,ensureAttemptStarted:()=>true,guidedDeferred:null,
    guidedErrorsEnabled:()=>false,attemptEngine:{snapshot:()=>({}),setWrongGuardianPending(){},markAssistance(){}},resolutionSnapshot:()=>null,
    document:{getElementById:id=>id==='hintCard'?hint:{checked:false}},clearHintDisplay(){},hintStage:0,hintFocus:null,msg:{},paintBoardState(){},updateScriptedLearning(){},
-   levelIndex:2,persistAttemptBoard(){},rewardProgressPulse(){},navigator:{},setTimeout:fn=>fn(),render(){throw Error('Ordinary input rebuilt board')}});
+   levelIndex:2,persistAttemptBoard(){},rewardProgressPulse(){},navigator:{},setTimeout:fn=>fn(),render(){throw Error('Ordinary input rebuilt board')},
+   v2Shell:{active:()=>false}});
+  vm.runInContext(functionSource(source,'hintBlocksBoard'),ctx);
   vm.runInContext('globalThis.act=async(event)=>{'+body+'}',ctx);
   hint.hidden=false;await ctx.act({type:direct?'lumen-guardian-toggle':'click'});assert.equal(ctx.state[0][0],initial);
   hint.hidden=true;
   await ctx.act({type:direct?'lumen-guardian-toggle':'click'});assert.equal(ctx.state[0][0],expected);assert.equal(ctx.hist.length,1);
   assert.equal(ctx.hist[0][0][0],initial,'Undo retains the actual prior state');
   ctx.longPressGuardianAllowed=()=>false;await ctx.act({type:'lumen-guardian-toggle'});assert.equal(ctx.hist.length,1,'Locked direct input cannot mutate');
+ }
+ // #1098: in V2 an open hint never blocks the board: the same input closes it and plays once.
+ for(const [initial,direct,expected] of [[0,false,1],[1,true,2]]){
+  const hint={hidden:false},ctx=vm.createContext({r:0,c:0,d:{classList:{add(){},remove(){}}},state:[[initial,0],[0,0]],n:2,puz:{sol:[0,1]},hist:[],
+   celebrated:false,dragCrossSuppressClick:false,guidedPending:null,verifyPending:false,
+   autoMarkingLessonRequired:()=>false,longPressGuardianAllowed:()=>true,displayedCellState:()=>initial,scriptedLearningActive:()=>false,ensureAttemptStarted:()=>true,guidedDeferred:null,
+   guidedErrorsEnabled:()=>false,attemptEngine:{snapshot:()=>({}),setWrongGuardianPending(){},markAssistance(){}},resolutionSnapshot:()=>null,
+   document:{getElementById:id=>id==='hintCard'?hint:{checked:false}},clearHintDisplay(){},hintStage:0,hintFocus:null,msg:{},paintBoardState(){},updateScriptedLearning(){},
+   levelIndex:2,persistAttemptBoard(){},rewardProgressPulse(){},navigator:{},setTimeout:fn=>fn(),render(){throw Error('Ordinary input rebuilt board')},
+   v2Shell:{active:()=>true}});
+  vm.runInContext(functionSource(source,'hintBlocksBoard'),ctx);
+  vm.runInContext('globalThis.act=async(event)=>{'+body+'}',ctx);
+  await ctx.act({type:direct?'lumen-guardian-toggle':'click'});
+  assert.equal(hint.hidden,true,'#1098: the touch closes the hint');
+  assert.equal(ctx.state[0][0],expected,'#1098: the same touch plays the cell');
+  assert.equal(ctx.hist.length,1,'#1098: one action, never doubled');
  }
 });

@@ -1030,3 +1030,25 @@ poursuivre votre achat. » sous la case (`role="alert"`, `aria-describedby`,
 `aria-invalid`, bordure en plus de la couleur), focus sur la case ; le message
 disparaît dès qu'elle est cochée. Aucun bandeau permanent de succès de restauration
 pendant le jeu.
+
+## Recette V2 du 30/11 : indice, fenêtres, son, langue, Défis
+- **Indice (#1098)** : en V2, un indice ouvert ne bloque plus la grille. Le premier appui
+  sur une case joue cette case et ferme l'indice dans le même geste, sans deuxième appui ni
+  déplacement de la grille ; règles et pénalités inchangées. La V1 garde sa fermeture
+  explicite.
+- **Fenêtres sous l'en-tête (#1094)** : en V2, les fenêtres `.social-overlay` (Mes amis,
+  défis, Ma semaine…) commencent sous l'en-tête fixe ; le titre et Fermer restent visibles.
+  Les confirmations, qui recouvrent l'en-tête, ne changent pas. La fermeture extérieure
+  reste celle de #1094.
+- **Son** : bouton dans l'en-tête V2, immédiatement à gauche de la cloche, sur tous les
+  écrans qui ont cet en-tête. Il pilote le réglage existant (`lumenSound`) ; l'icône montre
+  l'état et le libellé accessible l'action (« Couper les sons » / « Activer les sons »).
+- **Langue (#1021, #1023)** : un choix fait sur un autre appareil s'applique au lancement
+  suivant (une lecture fraîche du compte par lancement, sans interrogation répétée ; un
+  choix local plus récent l'emporte). Un changement de langue retraduit tout de suite
+  l'écran V2 ouvert (Mon ciel, Défis) sans perdre son état.
+- **Pastille Défis (PR #1111)** : elle repose sur la même complétion officielle que l'écran
+  Défis. Un résultat officiel lu dans Défis l'éteint aussitôt pour la journée, même s'il a
+  été obtenu sur un autre appareil ; un entraînement ne l'éteint jamais.
+- **Analytics (#1044)** : toucher, cliquer, survoler ou atteindre au clavier une barre d'un
+  graphique quotidien affiche sa date et sa valeur exacte sous le graphique.
