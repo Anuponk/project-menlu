@@ -77,7 +77,7 @@ button{font:inherit;font-weight:700;background:#fff;border:1.8px solid #555;bord
 
 
 /* LUMEN — ENERGY MAP */
-:root{--void:#090d16;--ink:#edf5ff;--muted:#8190a8;--cyan:#68e7ff}
+:root{--void:#090d16;--ink:#edf5ff;--muted:#8190a8;--cyan:#68e7ff;color-scheme:dark}
 html{background:#090d16}
 body{background:radial-gradient(circle at 50% -8%,rgba(63,118,173,.22),transparent 35%),#090d16;color:var(--ink);min-height:100vh}
 .app{max-width:650px;padding:24px 18px 48px}.head{align-items:center;margin-bottom:18px}h1{margin:0}
@@ -2733,8 +2733,12 @@ html[data-ux="v2"] #mapModal:has(#v2Sky[data-mode="detail"]:not([hidden])) .map-
 #v2Sky[data-mode="detail"] .v2-quest-time{font-size:12px;gap:3px}
 #v2Sky[data-mode="detail"] .v2-quest-time .v2-icon{width:12px;height:12px}
 #v2Sky[data-mode="detail"] .v2-quest-badges{display:flex;flex:0 0 100%;justify-content:center;gap:3px}
-#v2Sky[data-mode="detail"] .v2-quest-badge{width:18px;height:18px;border:1px dashed #f3949c;border-radius:50%;opacity:1;color:#dce6f3;background:#1b2c40;font-size:11px;line-height:1}
+/* #1123: state readable without colour (Samsung Internet dark sites, greyscale):
+   missing = hollow medallion with a dotted edge, earned = filled one with a solid edge. */
+#v2Sky[data-mode="detail"] .v2-quest-badge{width:22px;height:22px;border:1.5px dashed #f3949c;border-radius:50%;opacity:1;color:#dce6f3;background:transparent;font-size:13px;line-height:1}
 #v2Sky[data-mode="detail"] .v2-quest-badge.is-earned{border-style:solid;border-color:#79cdb6;background:#163d46;color:#bfeae1}
+/* The 22 px medallions keep ten rows without scrolling at 390 × 804 (#1101 §6). */
+#v2Sky[data-mode="detail"] .v2-quest-row{padding-block:0}
 #v2Sky[data-mode="detail"] .v2-quest-badge[data-badge="speed"]{color:#ffd077}
 #v2Sky[data-mode="detail"] .v2-quest-reason{font-size:12px;color:#cfdeec;text-align:center;margin:4px 8px}
 #v2Sky[data-mode="detail"] .v2-quest-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;min-height:220px;padding:24px 16px;color:#d8e6f5}
