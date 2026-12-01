@@ -195,9 +195,14 @@ try {
   const rankedSource = "localStorage.clear();sessionStorage.clear();localStorage.setItem('lumenInstallLater',String(Date.now()));localStorage.setItem('lumenPushChoice','later');" + rankedFixture + String.raw`
 window.__rankingReply=null;
 window.__nextRankingReply=null;
+window.__boardSize=8;
 window.__fixtureRankingBoard=id=>{
-  const position=id==='base-q004'?7:2;
-  const board={data:{participating:true,realParticipants:8,top:[1,2,3].map(place=>({position:place,place,nickname:id+' / '+place,score:place*30,mine:place===position})),personal:{position,place:position,score:position*30}}};
+  const size=window.__boardSize,position=Math.min(id==='base-q004'?7:2,size);
+  const row=place=>({position:place,place,nickname:id+' / '+place,score:place*30,mine:place===position});
+  const top=[1,2,3].filter(place=>place<=size).map(row);
+  const rows=Array.from({length:Math.min(13,size)},(_,i)=>row(i+1));
+  const board={data:{scoringVersion:2,participating:true,participants:size,realParticipants:size,top,rows,more:size>13,
+    personal:position?{position,place:position,score:position*30}:null}};
   if(id==='base-q003'&&!window.__rankingReply)return new Promise(resolve=>window.__rankingReply=()=>resolve(board));
   if(id==='base-q004'&&!window.__nextRankingReply)return new Promise(resolve=>window.__nextRankingReply=()=>resolve(board));
   return Promise.resolve(board);
@@ -253,6 +258,9 @@ window.__fixtureRankingBoard=id=>{
       await podiumReady('base-q003');
     };
     const skeleton = '#skyRevealPodium .ranking-step-skeleton.ranking-step-1';
+    // #1143: the actions are anchored at the bottom; on a short screen the player scrolls the
+    // podium into view above them, as these gestures do.
+    const podiumScroll = await evaluate("(()=>{document.getElementById('skyRevealPodium').scrollIntoView({block:'start'});return document.querySelector('#skyReveal .sky-reveal-card').scrollTop})()");
     await evaluate("document.getElementById('skyRevealPodium').addEventListener('click',event=>{if(event.isTrusted)window.__podiumTaps=(window.__podiumTaps||0)+1})");
     await tap(skeleton);
     await until('window.__podiumTaps===1');
@@ -262,10 +270,7 @@ window.__fixtureRankingBoard=id=>{
       window.__reviewFrames=[];
       window.__reviewGeometry=()=>{
         const r=card.getBoundingClientRect(),b=control.getBoundingClientRect();
-        // #1115: V2 appends places 4-13 under a ready podium, which moves the card and its actions vertically (#1143);
-        // horizontal motion, opacity and scroll stay strict.
-        const list=!!document.querySelector('#skyRevealPodium .v2-competition-board');
-        return {left:r.left,top:r.top,buttonTop:b.top,list,opacity:Number(getComputedStyle(card).opacity),scrollX:scrollX+card.scrollLeft+(visualViewport?.offsetLeft||0)};
+        return {left:r.left,top:r.top,buttonTop:b.top,opacity:Number(getComputedStyle(card).opacity),scrollX:scrollX+card.scrollLeft+(visualViewport?.offsetLeft||0)};
       };
       const sample=()=>{window.__reviewFrames.push(window.__reviewGeometry());window.__reviewFrame=requestAnimationFrame(sample)};
       sample();
@@ -282,12 +287,12 @@ window.__fixtureRankingBoard=id=>{
     const frames=await endMotion(),rest=frames.at(-1);
     const motion={horizontal:Math.max(...frames.map(f=>Math.abs(f.left-rest.left))),darkest:Math.min(...frames.map(f=>f.opacity)),
       layoutJump:Math.abs(pendingFrame.top-rest.top),actionJump:Math.abs(pendingFrame.buttonTop-rest.buttonTop),scroll:Math.max(...frames.map(f=>Math.abs(f.scrollX)))};
-    assert(motion.horizontal<=1&&motion.darkest>=.99&&(rest.list||motion.layoutJump<=1&&motion.actionJump<=1)&&motion.scroll<=1,
+    assert(motion.horizontal<=1&&motion.darkest>=.99&&motion.layoutJump<=1&&motion.actionJump<=1&&motion.scroll<=1,
       'A ranked swipe keeps the dialog and controls visually anchored at '+width+'×'+height+': '+JSON.stringify(motion));
     await drag(await hitPoint(crown), 102, -18);
     assert.match(await kicker(), /QUÊTE 3/, 'A swipe in the other direction starts directly on a ranked row');
     await podiumReady('base-q003');
-    assert.equal(await evaluate("document.querySelector('#skyReveal .sky-reveal-card').scrollTop"), 0, 'Horizontal swipes do not scroll the review');
+    assert.equal(await evaluate("document.querySelector('#skyReveal .sky-reveal-card').scrollTop"), podiumScroll, 'Horizontal swipes do not scroll the review');
     await drag(await hitPoint(crown), -15, -70);
     assert.match(await kicker(), /QUÊTE 3/, 'A vertical drag cannot browse');
     // Browser history gestures are native at the edge. Give both directions
@@ -305,6 +310,49 @@ window.__fixtureRankingBoard=id=>{
     await tap('#skyRevealSky');
     await until("document.getElementById('skyReveal').hidden&&!document.getElementById('mapModal').hidden");
     results.push({ width, height, rankedTouch: true, motion });
+  }
+  // #1143: Rejouer and Mon ciel are anchored at the bottom of the review from the start.
+  // Neither a delayed ranking with places 4-13, nor an empty ranking, nor browsing to the
+  // next quest moves them; only the content above scrolls and the last row stays reachable.
+  const actions = () => evaluate(`(()=>{const r=id=>{const b=document.getElementById(id).getBoundingClientRect();return [Math.round(b.left),Math.round(b.top),Math.round(b.bottom)]};
+    return {retry:r('skyRevealRetry'),sky:r('skyRevealSky'),inside:document.getElementById('skyRevealSky').getBoundingClientRect().bottom<=innerHeight&&document.getElementById('skyRevealRetry').getBoundingClientRect().bottom<=innerHeight}})()`);
+  const lastRow = () => evaluate(`(()=>{const card=document.querySelector('#skyReveal .sky-reveal-card');card.scrollTop=card.scrollHeight;
+    const rows=[...document.querySelectorAll('#skyRevealPodium .v2-competition-board li, #skyRevealPodium .v2-competition-board .ranking-row')].filter(e=>e.getClientRects().length);
+    const last=rows.at(-1);if(!last)return {rows:0};const r=last.getBoundingClientRect(),a=document.querySelector('#skyReveal .sky-reveal-actions').getBoundingClientRect();
+    const hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);const text=last.textContent;card.scrollTop=0;
+    return {rows:rows.length,text,aboveActions:r.bottom<=a.top+1,visible:r.top>=0&&r.bottom<=innerHeight,hit:last===hit||last.contains(hit)}})()`);
+  for (const [width, height] of [[360, 640], [360, 560]]) {
+    await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: true });
+    for (const size of [20, 0]) {
+      await navigateAndWait({ send, evaluate }, 'Page.navigate', { url: process.env.LUMEN_TEST_URL || 'http://127.0.0.1:8000/' });
+      await until("!!window.lumenDiagnostics&&document.getElementById('mobileAuthStatus').textContent.includes('Progression synchronis')");
+      await acknowledgeLearningMilestones(evaluate);
+      await evaluate(`window.__boardSize=${size}`);
+      assert.equal(await openQuest('base-q003'), 'ok');
+      await until("!!window.__rankingReply&&!document.getElementById('skyReveal').hidden");
+      await sleep(250);
+      const before = await actions();
+      assert.equal(before.inside, true, 'actions on screen before the ranking at ' + width + 'x' + height);
+      await evaluate('window.__rankingReply()');
+      await until(size ? "document.querySelectorAll('#skyRevealPodium .v2-competition-board li, #skyRevealPodium .v2-competition-board .ranking-row').length>=10" : "document.querySelector('#skyRevealPodium .ranking')?.dataset.state==='ready'");
+      await sleep(250);
+      const after = await actions();
+      assert.deepEqual(after, before, 'the ranking (' + size + ' participants) never moves Rejouer or Mon ciel at ' + width + 'x' + height);
+      if (size) {
+        const last = await lastRow();
+        assert.match(last.text, /13/, 'the 13th place is listed');
+        assert.equal(last.aboveActions && last.visible && last.hit, true, 'the last row is reachable above the actions: ' + JSON.stringify(last));
+        // Browsing to the next quest (its ranking arrives later) keeps the actions in place.
+        await evaluate("document.getElementById('skyReveal').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}))");
+        await until("!!window.__nextRankingReply&&/QUÊTE 4/.test(document.getElementById('skyRevealKicker').textContent)");
+        assert.deepEqual(await actions(), before, 'browsing keeps the actions in place');
+        await evaluate('window.__nextRankingReply()');
+        await until("document.querySelectorAll('#skyRevealPodium .v2-competition-board li, #skyRevealPodium .v2-competition-board .ranking-row').length>=10");
+        await sleep(250);
+        assert.deepEqual(await actions(), before, 'the next quest ranking keeps the actions in place');
+      }
+      results.push({ width, height, size, anchored: true });
+    }
   }
 
   assert.deepEqual(errors, []);
