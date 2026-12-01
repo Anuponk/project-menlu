@@ -25,13 +25,15 @@ try{
    localStorage:{value:memoryStorage()},sessionStorage:{value:memoryStorage()},
    indexedDB:{value:undefined},lumenSeasonalPreview:{value:previewDay},
   });
+  // #1115 lot 4: the Video Studio previews the shipped V2 interface.
+  document.documentElement.dataset.ux='v2';
   document.addEventListener('click',event=>{if(event.target.closest?.('a[href]'))event.preventDefault()},true);
   document.addEventListener('submit',event=>event.preventDefault(),true);
  }else{
  // #1109: paint the shipped V2 interface and its « Ton ciel s’éveille… » opening
- // from the first frame, before any storage or network answer. Mirrors
- // UX_V2_RELEASED (src/campaign/feature-flags.js) and its local legacy test harness.
- if(!(location.hostname==='127.0.0.1'&&window.lumenLegacyUxTestHarness===true)){
+ // from the first frame, before any storage or network answer (#1115 lot 4: the
+ // local V1 test harness is gone).
+ {
   document.documentElement.dataset.ux='v2';
   document.getElementById('accountSwitchHold').classList.add('opening-v2');
   // #1115: a plain cold start arrives in Mon ciel (D6). Keep the board and the map

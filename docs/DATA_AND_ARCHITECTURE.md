@@ -623,12 +623,12 @@ desired choice.
 
 ## Cloud persistence contract
 
-V2 is the shipped interface (#1109): the delivery constant `UX_V2_RELEASED`
-(`src/campaign/feature-flags.js`) selects it before the first frame, for guests and
+V2 is the shipped interface (#1109): it is selected before the first frame (since
+#1115 lot 4 without any constant, the Video Studio preview included), for guests and
 accounts, online or offline. The client no longer reads `lumen_ux_v2_public()`; the
 operator flag `ux_v2_public` still feeds only the server-owned authenticated ranking
 gate (`lumen_ux_v2_access`), and anonymous sessions gain no ranking permission. A
-return to V1 is a delivery rollback (constant set to `false`, new build), never a
+return to V1 is an exact-SHA restoration of an earlier build, never a
 network or flag consequence. Selection stores nothing in saves or the cloud profile.
 The tab-local `lumenV2AttemptViewV1` marker stores only owner/quest/attempt identity
 to retain presentation for that same paused run (private Lab path only); it contains

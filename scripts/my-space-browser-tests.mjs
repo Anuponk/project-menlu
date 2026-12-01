@@ -34,7 +34,6 @@ function fixture(
   publicFlag,
   keepStorage,
   standalone,
-  shipped,
   rpcDelay,
   sessionOwner,
 ) {
@@ -54,7 +53,7 @@ function fixture(
     if(name==='lumen_get_engagement')return {data:[{rewarded_days:{}}]};if(name==='lumen_cas_profile')return {data:true};
     if(name==='lumen_canonical_command_version'||name==='lumen_legacy_command_version')return {error:{code:'PGRST202'},status:404};return {data:[]}}})};
   ${sessionOwner ? `localStorage.setItem('sb-tjdjlavmusmncuszhsuw-auth-token',${JSON.stringify(JSON.stringify({ user: { id: sessionOwner } }))});` : ''}
-  window.lumenLegacyUxTestHarness=${!shipped};window.uxTrail=['none'];
+  window.uxTrail=['none'];
   // The document element does not exist yet: record every data-ux value from the first one.
   new MutationObserver(()=>{const r=document.documentElement;if(!r)return;const v=r.dataset.ux??'none';if(window.uxTrail.at(-1)!==v)window.uxTrail.push(v);
    if(window.uxAtShell===undefined&&document.querySelector('.app')){window.uxAtShell=v;const h=document.getElementById('accountSwitchHold');window.holdAtShell={shown:!h.hidden,opening:h.classList.contains('opening-v2')}}}).observe(document,{childList:true,subtree:true,attributes:true,attributeFilter:['data-ux']});`;
@@ -68,7 +67,6 @@ async function open({
   publicFlag = false,
   keepStorage = false,
   standalone = false,
-  shipped = true,
   rpcDelay = 0,
   sessionOwner = null,
 }) {
@@ -86,7 +84,6 @@ async function open({
       publicFlag,
       keepStorage,
       standalone,
-      shipped,
       rpcDelay,
       sessionOwner,
     ),
@@ -269,7 +266,6 @@ try {
     height: 640,
     signedIn: true,
     labGrant: true,
-    shipped: true,
     keepStorage: false,
   });
   await evaluate(`localStorage.setItem('lumenUxVariantV1:'+${JSON.stringify(OWNER)},'v1')`);
@@ -317,7 +313,7 @@ try {
     [false, true, 'held'],
     [true, false, false],
   ]) {
-    await open({ width: 390, height: 844, signedIn, shipped: true, publicFlag, standalone });
+    await open({ width: 390, height: 844, signedIn, publicFlag, standalone });
     assert.equal(
       await visibleV2(),
       true,
@@ -335,31 +331,25 @@ try {
     assert.deepEqual(state, { map: true, saved: null, lab: false }, 'normal start: Mon ciel');
   }
 
-  // An already open pre-update page (legacy V1 build) is never changed under the
-  // player: its running attempt, board and clock stay as they are.
-  // #1115: simulated with the V1 test harness; this scenario leaves with it (lot 4).
-  await open({ width: 390, height: 844, signedIn: false, publicFlag: 'held', shipped: false });
-  assert.equal(await visibleV2(), false);
+  // A paused attempt from an earlier session (#1115 lot 4: the V1 test harness is gone,
+  // so it is started and paused in V2, then its tab marker is dropped like a new session).
+  await open({ width: 390, height: 844, signedIn: false, publicFlag: 'held' });
+  assert.equal(await visibleV2(), true);
+  await evaluate('document.querySelector(\'#v2Nav [data-v2-tab="play"]\').click()');
+  await sleep(150);
   await evaluate("document.getElementById('attemptMask').click()");
   await evaluate("document.querySelector('#board .cell').click()");
   const attempt = () =>
     evaluate("JSON.parse(localStorage.getItem('lumenActiveAttemptV1')||'null')");
   const running = await attempt();
   assert.equal(running?.state, 'RUNNING');
-  await evaluate("window.resolvePublicV2?.(true);window.dispatchEvent(new Event('online'))");
-  await sleep(50);
-  assert.equal(await visibleV2(), false);
-  assert.equal((await attempt()).attemptId, running.attemptId);
+  await sleep(120);
   await evaluate("document.getElementById('attemptPause').click()");
   const paused = await attempt();
+  assert.equal(paused.attemptId, running.attemptId);
   assert.ok(paused.activeDuration > 0, 'the sample contains elapsed playing time');
   assert.equal(paused.state, 'PAUSED');
-  assert.equal(await visibleV2(), false);
-  assert.equal(
-    await evaluate("sessionStorage.getItem('lumenV2AttemptViewV1')"),
-    null,
-    'the pre-update attempt carries no V2 marker',
-  );
+  await evaluate("sessionStorage.removeItem('lumenV2AttemptViewV1')");
   const pausedBoard = () => evaluate('JSON.stringify(lumenDiagnostics.snapshot().state)');
   const legacyBoard = await pausedBoard();
   const pausedTitle = await evaluate("document.getElementById('attemptMaskTitle').textContent");
@@ -417,7 +407,6 @@ try {
     width: 390,
     height: 844,
     signedIn: false,
-    shipped: true,
     publicFlag: 'held',
     keepStorage: true,
     standalone: true,
@@ -433,7 +422,6 @@ try {
     width: 390,
     height: 844,
     signedIn: false,
-    shipped: true,
     publicFlag: 'held',
     keepStorage: true,
     standalone: true,
@@ -460,7 +448,6 @@ try {
     width: 390,
     height: 844,
     signedIn: false,
-    shipped: true,
     publicFlag: 'held',
     keepStorage: true,
     standalone: true,
@@ -502,7 +489,7 @@ try {
   assert.equal(await evaluate('window.publicReads'), 0);
 
   // A repeat navigation from a V2 tab restores its own paused presentation.
-  await open({ width: 390, height: 844, signedIn: false, shipped: true });
+  await open({ width: 390, height: 844, signedIn: false });
   await evaluate(
     "document.querySelector('[data-v2-tab=play]').click();document.getElementById('attemptMask').click();document.querySelector('#board .cell').click()",
   );
@@ -511,7 +498,7 @@ try {
   const previouslyV2 = await attempt();
   assert.equal(previouslyV2.state, 'PAUSED');
   assert.ok(previouslyV2.activeDuration > 0);
-  await open({ width: 390, height: 844, signedIn: false, shipped: true, keepStorage: true });
+  await open({ width: 390, height: 844, signedIn: false, keepStorage: true });
   assert.equal(await visibleV2(), true, 'the same V2 attempt reloads in its original view');
   assert.equal(
     await evaluate(
@@ -528,7 +515,6 @@ try {
     width: 390,
     height: 844,
     signedIn: true,
-    shipped: true,
     publicFlag: 'held',
     rpcDelay: 800,
   });
@@ -547,7 +533,6 @@ try {
     width: 390,
     height: 844,
     signedIn: true,
-    shipped: true,
     publicFlag: 'held',
     rpcDelay: 2500,
     sessionOwner: SECOND_OWNER,
