@@ -355,3 +355,21 @@ test('#1034 a return without the player request, too late or still blocked never
  assert.equal(blocked.promptCount(),0,'still blocked: no request at all');
  assert.equal(b.el('dailyPushStatus').textContent,'daily.pushStillBlocked');
 });
+
+test('#1034 an account event for the same account never hides the panel; a new account re-reads it',async()=>{
+ const f=fixture({permission:'granted',preview:true}),{settings,el}=screen(f);
+ settings.accountOpened();await tick();await tick();
+ assert.equal(el('dailyPushSettings').hidden,false,'shown for the account with access');
+ const reads=f.calls.filter(c=>c.p_action==='read').length;
+ // Launch-time metadata re-read (#1021) or token refresh: same account.
+ settings.ownerChanged();await tick();
+ assert.equal(el('dailyPushSettings').hidden,false,'still shown after a same-account event');
+ await tick();
+ assert.equal(f.calls.filter(c=>c.p_action==='read').length,reads+1,'one fresh re-read while visible');
+ // A real change of account resets, then re-reads the new account while Mon espace is visible.
+ f.owner.id='account-b';
+ settings.ownerChanged();
+ assert.equal(el('dailyPushSettings').hidden,true,'the previous account state is cleared at once');
+ await tick();await tick();
+ assert.equal(el('dailyPushSettings').hidden,false,'the new account is read again, without reopening Mon espace');
+});
