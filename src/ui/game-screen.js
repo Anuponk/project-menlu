@@ -1356,6 +1356,9 @@ const {loadLumenProfile,saveLumenNickname,loadEntitlements,loadInternalCapabilit
   recordCloudDiagnostic("hydration_ready",{profileReady:true,legacyMirrorVerified:mirror.ok});
   renderDaily();
   refreshJourney();updateAuthUI();
+  // #1115: the V2 arrival is Mon ciel, already open before the account is ready;
+  // read the Play review grant now instead of waiting for Mon ciel to be reopened.
+  if(!document.getElementById('mapModal').hidden)void refreshPlayReviewMap();
   resumeCanonicalVictoryAfterHydration(accountId,hydrationClient);
   if(favourableRecovery||acquisitionRetryContinuation)scheduleCloudProfile();
   maybeShowStreakLoss();
