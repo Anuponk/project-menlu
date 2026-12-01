@@ -7209,6 +7209,15 @@ function renderMap(){
  if(mappedConstellation&&verifiedAstronomicalFigure(mappedConstellation)){renderCanonicalSky(mappedConstellation);return}
  if(range.generated){const summary=generatedMapSummary(mapConstellation,lumenProgress.solved);const skyCard=document.getElementById("skyCard");if(skyCard&&summary)skyCard.textContent=t('map.summary',{name:summary.name,done:summary.completed,total:summary.total,stars:generatedAdventureRewards(lumenProgress.solved).stars});}else renderSky(mapConstellation)
 }
+// #1122: re-renders the V2 detail only when a row's hourglass state changed.
+function refreshV2CooldownRows(){
+ if(!v2Shell.active()||!v2Sky?.detail?.())return;
+ const changed=[...document.querySelectorAll('#v2Sky .v2-quest-row')].some(row=>{
+  const quest=canonicalQuestList().find(q=>q.id===row.dataset.questId);
+  return quest&&(row.dataset.state==='solved'&&questCooldownRemaining(quest)>0)!==!!row.querySelector('.v2-quest-cooldown');
+ });
+ if(changed){const top=v2Sky.root.scrollTop;v2Sky.render();v2Sky.root.scrollTop=top}
+}
 // Refresh cooldown icons while Mon ciel is visible; no additional gameplay scroll.
 let badgeCooldownRefreshTimer=null;
 function startBadgeCooldownRefresh(){
@@ -7227,8 +7236,8 @@ function startBadgeCooldownRefresh(){
    if(card.innerHTML!==html)card.innerHTML=html;
   });
   skyNavigation.refreshQuestBadgeFilter();
-  // #1122: the V2 rows show the same window (hourglass); re-render only when it changes.
-  if(v2Shell.active()&&v2Sky?.detail?.()){const key=[...document.querySelectorAll('#v2Sky .v2-quest-row')].map(r=>r.dataset.questId+':'+!!r.querySelector('.v2-quest-cooldown')).join();const changed=canonicalQuestList().some(q=>document.querySelector('#v2Sky .v2-quest-row[data-quest-id="'+CSS.escape(q.id)+'"]')&&(questCooldownRemaining(q)>0)!==!!document.querySelector('#v2Sky .v2-quest-row[data-quest-id="'+CSS.escape(q.id)+'"] .v2-quest-cooldown'));if(key&&changed){const top=v2Sky.root.scrollTop;v2Sky.render();v2Sky.root.scrollTop=top}}
+  // #1122: the V2 rows show the same window (hourglass); re-rendered only when it changes.
+  if(typeof refreshV2CooldownRows==='function')refreshV2CooldownRows();
  },15000);
 }
 function openJourneyMap(focusSky=false,{detail=false,advanceOnClose=false,learningTour=false,questIndex=null,constellationId=null}={}){void refreshDailyEntry();
