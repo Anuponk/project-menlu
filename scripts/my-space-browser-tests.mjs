@@ -125,11 +125,22 @@ try {
         await evaluate(`(()=>{const row=[...document.querySelectorAll('.v2-top > button')].filter(b=>b.getClientRects().length);
         return {ids:row.map(b=>b.id),colors:[...new Set(row.filter(b=>b.id!=='v2Bell').map(b=>getComputedStyle(b).color))],bell:getComputedStyle(document.getElementById('v2Bell')).color,sizes:[...new Set(row.map(b=>Math.round(b.getBoundingClientRect().width)+'x'+Math.round(b.getBoundingClientRect().height)))],each:row.map(b=>b.id+':'+Math.round(b.getBoundingClientRect().width)),
          names:row.map(b=>b.getAttribute('aria-label')),overflow:document.documentElement.scrollWidth>innerWidth}})()`);
-      assert.deepEqual(head.ids, ['v2Sound', 'v2Bell', 'mobileAccount'], 'three top actions in order');
+      assert.deepEqual(
+        head.ids,
+        ['v2Sound', 'v2Bell', 'mobileAccount'],
+        'three top actions in order',
+      );
       // The bell stays neutral while nothing is new (v2-notifications-browser-tests).
-      assert.equal(head.colors.length, 1, 'one colour for sound and Mon espace: ' + head.colors + ' (bell ' + head.bell + ')');
+      assert.equal(
+        head.colors.length,
+        1,
+        'one colour for sound and Mon espace: ' + head.colors + ' (bell ' + head.bell + ')',
+      );
       assert.equal(head.sizes.length, 1, 'one size for every top icon: ' + head.each);
-      assert(parseInt(head.sizes[0]) >= 34, 'icon ≥ 34 px (hit area widened to 44 px): ' + head.sizes[0]);
+      assert(
+        parseInt(head.sizes[0]) >= 34,
+        'icon ≥ 34 px (hit area widened to 44 px): ' + head.sizes[0],
+      );
       assert(head.names.every(Boolean), 'every top action has an accessible name');
       assert.equal(head.overflow, false);
       // Sound toggles in one tap, without a submenu.
