@@ -296,8 +296,6 @@ window.__fixtureRankingBoard=id=>{
     await until("location.hash === '#ranked-review-edge-3'");
     await drag({ x: 5, y: Math.round(height / 2) }, 105, 0);
     assert.match(await kicker(), /QUÊTE 3/, 'A drag beginning at the browser edge cannot browse');
-    // #1143: the V2 places 4-13 can push the actions down; bring Rejouer on screen first.
-    await evaluate("document.getElementById('skyRevealRetry').scrollIntoView({block:'nearest'})");
     const replayButton = await hitPoint('#skyRevealRetry');
     await drag(replayButton, replayButton.x < width / 2 ? 105 : -105, 0);
     assert.match(await kicker(), /QUÊTE 3/, 'A button-origin drag cannot browse or start a quest');
