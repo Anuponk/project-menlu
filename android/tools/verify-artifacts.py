@@ -40,7 +40,7 @@ def verify_manifest(xml, package, debug):
     assert declared[receiver_permission] in {'signature', '0x2', '0x00000002', '2'}, declared
     app = manifest.find('application')
     notification_activity = next(item for item in app.findall('activity')
-                                 if item.attrib[ANDROID + 'name'] == 'com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity')
+                                 if item.attrib[ANDROID + 'name'] == 'fr.nopuna.lumen.NotificationPermissionActivity')
     assert notification_activity.attrib[ANDROID + 'exported'] == 'false'
     notification_service = next(item for item in app.findall('service')
                                 if item.attrib[ANDROID + 'name'] == 'fr.nopuna.lumen.BillingDelegationService')

@@ -15,7 +15,7 @@ locale du splash et des sources ne remplace pas le rendu du lanceur sur appareil
 ## Automatisation dédiée
 
 Pour #1034, le manifeste source et les manifests compilés APK/AAB doivent inclure
-`POST_NOTIFICATIONS`, l'activité ABH `NotificationPermissionRequestActivity`
+`POST_NOTIFICATIONS`, l'activité `NotificationPermissionActivity` (1.0.9, remplace l'activité ABH)
 non exportée et l'icône du service existant. Installer un nouveau paquet Android
 avant la recette : le web ne corrige pas le manifeste d'une ancienne installation.
 Sur Android 13+, ouvrir Notifications depuis Mon espace, toucher Activer et vérifier

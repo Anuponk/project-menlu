@@ -67,10 +67,11 @@ Constat en production (lecture seule, web 1.11.1+849) : drapeau `daily_push` cou
 capacité `daily_push_preview` détenue par un seul compte jusqu'au 11 décembre,
 mais **aucun appareil ni consentement inscrit** et aucun test réservé. Le panneau
 ne recalculait l'état qu'à l'ouverture du menu ; en état bloqué il n'offrait ni
-aide ni nouvelle vérification. Dans l'application Android (TWA), la permission
-du site est resynchronisée par Chrome depuis le réglage Android au lancement de
-l'activité : revenir par les applications récentes laisse `Notification.permission`
-à `denied`, d'où le « bloqué » persistant après réouverture du panneau.
+aide ni nouvelle vérification. Dans l'application Android (TWA), Chrome garde sa
+propre copie de la permission du site : revenir par les applications récentes laisse
+`Notification.permission` à `denied`, d'où le « bloqué » persistant après réouverture
+du panneau. (Corrigé le 1er décembre : cette copie n'est relue qu'au redémarrage du
+processus Chrome, pas à chaque lancement ; voir « Permission figée par Chrome ».)
 
 Le réglage distingue désormais : non compatible (avec la voie PWA sur iPhone),
 service indisponible, bloqué, désactivé sur le compte, activé sur le compte mais pas
@@ -96,6 +97,56 @@ Risque restant, hors de ce lot : l'ancien service `lumen-push` (job horaire
 avec un dernier envoi générique le 29 novembre. Un appareil inscrit aux deux pourrait
 recevoir deux notifications. Leur arrêt ou leur transition reste une décision du
 propriétaire ; l'ancien accord n'est jamais repris comme consentement V1.
+
+## Permission figée par Chrome (#1034, 1er décembre 2026)
+
+Constat sur le Pixel 6 du propriétaire (Android 17, Chrome 158, app 1.0.8+10, web
+1.11.1+884), relevé par débogage USB : interrupteur Android de Lumen activé,
+`POST_NOTIFICATIONS` accordée, une seule app Lumen, mais `Notification.permission`
+à `denied` dans l'app, et `requestPermission()` répondu `denied` en 1 ms sans
+consulter l'app. Chrome indique « Notifications · Géré par Lumen » : la délégation
+est active. Le même blocage apparaît avec un autre compte : il ne dépend pas du compte.
+
+Cause, reproduite sur l'appareil puis confirmée dans les sources de Chromium
+(`NotificationPermissionUpdater`, `InstalledWebappPermissionManager`) : Chrome ne
+redemande l'état à l'app qu'en vérifiant l'origine, ce qu'il ne refait pas tant que
+son processus vit. Il répond ensuite depuis sa copie. Android Browser Helper répond
+« bloqué » quand les notifications sont coupées après une première demande ; ce
+« bloqué » survit donc à la réactivation dans Android, quel que soit le chemin de
+relance (icône, arrêt de Lumen seul, lien direct, retour des réglages). Seul un
+redémarrage de Chrome (ou du téléphone) le relit. Après l'arrêt forcé de Chrome,
+l'app a donné `granted`, l'appareil s'est inscrit et le push de test est arrivé.
+
+Correctif (app Android **1.0.9** et web) :
+
+- `BillingDelegationService` répond lui-même aux deux commandes de notification
+  (`NotificationDelegation`) et ne renvoie jamais « bloqué » : « autorisé » ou
+  « à demander ». Avec « à demander » stocké, chaque demande explicite de la page
+  revient à l'app, qui lit le réglage Android réel.
+- `NotificationPermissionActivity` remplace l'activité ABH : même dialogue
+  système, mais un refus est rapporté « à demander ». Android décide seul si le
+  dialogue peut encore s'afficher ; rien ne redemande en boucle.
+- Le retour des réglages porte l'interrupteur Android
+  (`lumen-push=settings&lumen-android-notifications=on|off`).
+- Web : dans l'app, toute permission non accordée est redemandée sur le clic
+  explicite ; un refus (`default` avec 1.0.9) affiche le bouton « Autoriser les
+  notifications ». Si Android autorise Lumen mais que Chrome répond encore
+  `denied` (copie antérieure à 1.0.9), le panneau demande de redémarrer le
+  téléphone une fois (`daily.pushRestartPhone`).
+
+Limites : sous Android 12 et avant, Chrome lit l'état par un autre appel que l'app
+ne modifie pas ; ce cas reste celui d'ABH. Un joueur déjà figé avant 1.0.9 le reste
+jusqu'au prochain redémarrage de Chrome. La 1.0.9 n'a pas pu être essayée sur
+appareil avant publication (une version debug n'est pas reconnue par le fichier de
+liens du domaine) : la recette se fait sur la piste de test interne Play.
+
+Recette 1.0.9 (Android 13+, piste interne) :
+1. Couper les notifications de Lumen dans Android, rouvrir Lumen, toucher
+   « Activer sur cet appareil » : dialogue système ou bouton « Autoriser les
+   notifications ».
+2. Toucher « Autoriser les notifications », activer l'interrupteur, revenir :
+   l'appareil s'inscrit sans redémarrer Chrome ni le téléphone.
+3. Envoyer le test : la notification arrive au nom de Lumen.
 
 ## État audité le 24 novembre 2026
 

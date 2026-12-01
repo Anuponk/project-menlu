@@ -80,9 +80,10 @@
                 <data android:scheme="lumen-app" android:host="notifications" />
             </intent-filter>
         </activity>
-        <!-- Requested only by the browser after the explicit Web Push opt-in. -->
+        <!-- Requested only by the browser after the explicit Web Push opt-in. #1034 (1.0.9):
+             Lumen's own copy of the helper activity, which never reports « blocked ». -->
         <activity
-            android:name="com.google.androidbrowserhelper.trusted.NotificationPermissionRequestActivity"
+            android:name=".NotificationPermissionActivity"
             android:exported="false"
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
         <!-- #729: Google Play Billing for the web app (Digital Goods API + Payment Request).

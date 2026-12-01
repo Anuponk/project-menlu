@@ -49,12 +49,19 @@ test('launcher opens only HTTPS Lumen links and declares only Internet and notif
 });
 test('web permission requests can reach the non-exported Android notification activity', () => {
   const manifest = read('app/src/main/AndroidManifest.xml');
-  assert.match(manifest, /<activity\s+android:name="com\.google\.androidbrowserhelper\.trusted\.NotificationPermissionRequestActivity"\s+android:exported="false"/);
+  // #1034 (1.0.9): Lumen's own permission activity, which never reports « blocked ».
+  assert.match(manifest, /<activity\s+android:name="\.NotificationPermissionActivity"\s+android:exported="false"/);
+  assert.doesNotMatch(manifest, /trusted\.NotificationPermissionRequestActivity/);
   const service=manifest.match(/<service\s+android:name="\.BillingDelegationService"[\s\S]*?<\/service>/)?.[0];
   assert.ok(service);
   assert.match(service,/android\.support\.customtabs\.trusted\.SMALL_ICON/);
   assert.match(service,/@drawable\/ic_monochrome/);
-  assert.match(read('app/src/main/java/fr/nopuna/lumen/BillingDelegationService.java'),/extends DelegationService/);
+  const delegation=read('app/src/main/java/fr/nopuna/lumen/BillingDelegationService.java');
+  assert.match(delegation,/extends DelegationService/);
+  assert.match(delegation,/NotificationDelegation\.handles\(commandName\)/);
+  assert.match(delegation,/NotificationPermissionActivity\.pendingIntent/);
+  assert.match(read('app/src/main/java/fr/nopuna/lumen/NotificationDelegation.java'),/return enabled \? ALLOW : ASK;/);
+  assert.match(read('app/src/main/java/fr/nopuna/lumen/NotificationSettingsActivity.java'),/PushSettingsReturn\.returnFragment\(NotificationManagerCompat\.from\(this\)\.areNotificationsEnabled\(\)\)/);
 });
 test('Play updates retain the public launcher component and use a separate native policy', () => {
   const manifest = read('app/src/main/AndroidManifest.xml');

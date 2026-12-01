@@ -40,6 +40,7 @@ export default Object.freeze({
   'daily.pushOpenSettings': "Permitir notificaciones",
   'daily.pushRecheck': "Comprobar de nuevo",
   'daily.pushStillBlocked': "Las notificaciones siguen bloqueadas en este dispositivo.",
+  'daily.pushRestartPhone': "Android ya permite Lumen. Para terminar, reinicia el teléfono una vez y vuelve a tocar «Permitir notificaciones».",
   'daily.pushHelpAndroidApp': "Abre los Ajustes del teléfono › Aplicaciones › Lumen › Notificaciones y actívalas. Después cierra Lumen y vuelve a abrirlo. Consejo: actualiza Lumen y bastará con un botón.",
   'daily.pushHelpAndroidBrowser': "Toca el icono a la izquierda de la dirección › Permisos › Notificaciones y actívalas.",
   'daily.pushHelpIosApp': "Abre Ajustes del iPhone › Notificaciones › Lumen y activa «Permitir notificaciones».",
