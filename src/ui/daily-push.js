@@ -217,6 +217,8 @@ export function createDailyPushClient({win,storage=win.localStorage,getOwner,rpc
    if(error||owner!==getOwner()||typeof data?.status!=='string')throw new Error('daily_push_test_unavailable');
    return data.status;
   },
+  // The signed-in account this client acts for (null for guests and QA).
+  owner(){return getOwner()},
   async ownerChanged(){
    const device=readDevice();
    if(device&&device.owner!==getOwner())await stopLocalDelivery();
@@ -392,10 +394,19 @@ export function setupDailyPushSettings({client,document,t,context=()=>'desktop',
    if(!await refresh()||!state?.available||state.dailyEnabled)return;
    offerHelp.hidden=true;offer.hidden=false;render();
   },
+  // #1034: an account event for the SAME account (token refresh, metadata re-read
+  // at launch, #1021) keeps the panel and re-reads it once if visible. Only a real
+  // change of account resets it. A visible Mon espace re-reads after the reset, so
+  // the section never stays hidden while the account still has access.
   ownerChanged(){
+   const visible=settings.open||!settings.parentElement?.closest?.('[hidden]');
+   if(state?.owner&&state.owner===client.owner?.()){
+    if(visible)void refresh({fresh:true});
+    return;
+   }
    offer.hidden=true;state=null;shown=false;requestId++;testRun++;render();
    void client.ownerChanged().catch(()=>{});
-   if(settings.open)void refresh();
+   if(visible)void refresh();
   },
  };
 }

@@ -7496,13 +7496,6 @@ dailyPushSettings=setupDailyPushSettings({document,t,context:()=>pushContext(win
  rpc:(name,args)=>lumenSupabase?.rpc(name,args)||Promise.resolve({error:true}),
 })});
 // #1034: back from Android's notification switch: Mon espace opens on Notifications
-// once the account is known; the player's own request then completes (daily-push.js).
-if(PUSH_SETTINGS_RETURNED)void initializeAccountSession().then(()=>{
- const account=document.getElementById('mobileAuthPopover');
- if(account?.hidden)document.getElementById('mobileAccount')?.click();
- dailyPushSettings.returnFromSettings();
- document.getElementById('dailyPushSettings')?.scrollIntoView?.({block:'center'});
-});
 // #1034: back from the system or browser settings, the open panel or offer is re-read once.
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){dailyPushSettings.refreshDevice();dailyPushSettings.foreground()}});
 window.addEventListener('online',()=>dailyPushSettings.refreshDevice());
@@ -7600,7 +7593,8 @@ new MutationObserver(()=>void dailyRecaps.wake()).observe(document.getElementByI
 document.addEventListener('visibilitychange',()=>void dailyRecaps.wake());
 document.addEventListener('lumen:profile-ready',()=>void dailyRecaps.wake());
 void dailyRecaps.wake();
-if(!previewDay)void initializeAccountSession().then(async()=>{
+const accountSessionStart=previewDay?null:initializeAccountSession();
+if(accountSessionStart)void accountSessionStart.then(async()=>{
  await gameBoot;queueUxVariant();
  void refreshAccountLocale();
  // #1115: never leave the cold-start mask on, even if the arrival was skipped.
@@ -7609,6 +7603,15 @@ if(!previewDay)void initializeAccountSession().then(async()=>{
  return retryGuestClaims();
 });
 else{authSessionPending=false;updateAuthUI()}
+// #1034: back from Android's notification switch, Mon espace opens on Notifications
+// once the account is known (the single account start, never a second one); the
+// player's own request then completes (daily-push.js).
+if(PUSH_SETTINGS_RETURNED&&accountSessionStart)void accountSessionStart.then(()=>{
+ const account=document.getElementById('mobileAuthPopover');
+ if(account?.hidden)document.getElementById('mobileAccount')?.click();
+ dailyPushSettings.returnFromSettings();
+ document.getElementById('dailyPushSettings')?.scrollIntoView?.({block:'center'});
+});
 
 function canReloadForAppUpdate(){
  if(authSessionPending||accountSwitchPending()||passwordRecoveryPending()||
