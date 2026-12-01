@@ -435,6 +435,27 @@ try {
       await capture('midpoint-hint-' + width);
     }
   }
+  // #1133 follow-up: the week period in the V2 header is never cut next to the sound,
+  // bell and account buttons on small phones.
+  for (const width of [320, 360, 390]) {
+    await send('Emulation.setDeviceMetricsOverride', {
+      width,
+      height: 740,
+      mobile: true,
+      deviceScaleFactor: 1,
+    });
+    await sleep(300);
+    const header =
+      await evaluate(`(()=>{const ctx=document.getElementById('v2HeaderContext'),p=ctx?.querySelector('.v2-period'),l=p?.querySelector('.v2-period-label');
+      return p?{fits:p.scrollWidth<=ctx.clientWidth+0.5&&[...p.children].reduce((a,e)=>a+e.getBoundingClientRect().width,0)<=ctx.clientWidth+0.5,cut:l.scrollWidth>l.clientWidth+0.5,
+        sound:!!document.getElementById('v2Sound')?.getClientRects().length,overflowX:document.documentElement.scrollWidth>innerWidth}:null})()`);
+    if (header)
+      assert.deepEqual(
+        header,
+        { fits: true, cut: false, sound: true, overflowX: false },
+        'header period fits at ' + width,
+      );
+  }
   results.push({
     directPlay: true,
     selector: true,
