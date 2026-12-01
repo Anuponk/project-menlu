@@ -148,6 +148,8 @@ erasure races and adds real support lock ordering. See `docs/TESTING.md`.
 
 Technical retention: `scripts/fixtures/technical-retention*.sql` and
 `scripts/technical-retention-concurrency.py` in disposable PostgreSQL 17 CI.
+Bounded log consultation #1158: `log-query-guard-tests.mjs` (Node, fictitious requests, no Supabase access) covers every refusal of `scripts/log-query-guard.mjs` (missing bound, source or service, window over 2 h, `select *`, detail before aggregate, repeat, daily budget) and the slicing of motivated exceptions.
+
 Free-first #995 (canonical-ledger CI): `play-ack-cron-guard.sql` (due/not-due
 acknowledgement work, idempotent command rewrite), `cron-run-details-retention.sql`
 (7 days, latest run per job and running rows kept, bounded batches) and
@@ -510,6 +512,7 @@ Phase 2: `npm run test:affected` / `node scripts/test-affected.mjs` selects the 
 | Analytics release comparison (#708 D) | `analytics-versions-tests.mjs`, `fixtures/admin-version-health-708.sql` (ledger CI), `analytics-admin-browser-tests.mjs` | Full gate |
 | Analytics acquisition & engagement (#708 C) | `analytics-engagement-tests.mjs`, `fixtures/admin-engagement-708.sql` (ledger CI), `analytics-admin-browser-tests.mjs` | Full gate |
 | Analytics activity, Premium limits and conversion (#1044) | `analytics-activity-tests.mjs`, `commerce-journal-tests.mjs`, `fixtures/admin-activity-1044.sql` (ledger CI), `sky-navigation-browser-tests.mjs` (visits) | Full gate |
+| Blocks and shop openings per player and per day (#1164) | `analytics-quota-players-tests.mjs`, `fixtures/admin-quota-players-1164.sql` (ledger CI), `analytics-admin-browser-tests.mjs` (table, sticky columns, views, filters, paging) | Full gate |
 | Adventure ranking exhaustiveness (#1077) | `fixtures/ranking-participation-1077.sql` (ledger CI) | Full gate |
 | Clear-mind hint feedback (#1052) | `clear-mind-hint-browser.mjs` in `browser-tests.mjs` | Full gate |
 | Friend duels (#896) | `duel-view-tests.mjs`, `duel-browser.mjs` in the canonical replay suite | Full gate |
