@@ -71,6 +71,8 @@ export default Object.freeze({
   'v2.homeQuestMeta': "Quête {ordinal} · {size} × {size}",
   'v2.questRank': "#{place}",
   'v2.questBest': "meilleur chrono {time}",
+  'v2.questCooldown': "Rejouable en tentative qualifiante dans {minutes} min",
+  'v2.questSyncing': "Synchronisation…",
   'v2.questPlace': "rang {place}",
   'v2.groupFriends': "Amis",
   'v2.groupDuels': "Duels",

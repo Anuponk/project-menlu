@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {playFromSky} from './cdp-client.mjs';
 import {canonicalQuestList} from '../src/campaign/canonical-quests.js';
 import {currentCatalogueOrigin} from '../src/campaign/catalogue-origin.js';
 import {learningStep} from '../src/game/learning.js';
@@ -106,6 +107,7 @@ export async function verifyPlayerFavorableRecovery({send,evaluate,navigate,url,
   let guestRaw,guestAttempt;
   if(guestStarted){
    await until(`typeof __favAuth==='function'&&!!window.lumenDiagnostics&&document.querySelectorAll('#board .cell').length>0`);
+   await playFromSky(evaluate); // #1115: V2 arrives in Mon ciel; play from the board
    for(let step=0;step<12&&await evaluate(`document.getElementById('board').dataset.learningStage==='intro'`);step++){
     await evaluate(`document.getElementById('learningCoachNext').click()`);
    }

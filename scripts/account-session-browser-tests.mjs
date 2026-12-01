@@ -11,8 +11,8 @@ import {verifyTransactionalCommandCache} from './transactional-command-cache-bro
 import {verifyDomainReplay} from './domain-replay-browser.mjs';
 import {verifyHistoricalClaim} from './historical-claim-browser.mjs';
 import {verifyPlayerFavorableRecovery} from './player-favorable-browser.mjs';
-import {connectBrowser,navigateAndWait,acknowledgeLearningMilestones} from './cdp-client.mjs';
-const {send,evaluate,errors}=await connectBrowser({legacyUx:true});
+import {connectBrowser,navigateAndWait,acknowledgeLearningMilestones,openV2Quest} from './cdp-client.mjs';
+const {send,evaluate,errors}=await connectBrowser();
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const navigate=(method,params)=>navigateAndWait({send,evaluate},method,params);
 // A sign-out or reload can swap the document between two polls: retry a transient
@@ -313,8 +313,9 @@ try{
     // #552: an account-locked card is actionable to explain the gate again;
     // it must still refuse to start the quest or change the retained attempt.
     const attemptBeforeAccountRetry=await evaluate(`localStorage.getItem('lumenActiveAttemptV1')`);
-    assert.equal(await evaluate(`document.querySelector('#puzzleGrid [data-quest-id="planned-real-01-q07"]').disabled`),false);
-    await evaluate(`document.querySelector('#puzzleGrid [data-quest-id="planned-real-01-q07"]').click();${REPLAY_FROM_REVIEW}`);
+    // #1115: the same gate reached from the shipped V2 Mon ciel row.
+    assert.equal(await openV2Quest(evaluate,{constellationId:'real-01',questId:'planned-real-01-q07'}),'ok');
+    await evaluate(REPLAY_FROM_REVIEW);
     assert.equal(await evaluate(`document.getElementById('accountOptin').hidden`),false,'A blocked continuation explicitly explains the account requirement');
     assert.equal(await evaluate('lumenDiagnostics.snapshot().levelIndex'),5,'The discovery guard still refuses the next quest');
     assert.equal(await evaluate(`localStorage.getItem('lumenActiveAttemptV1')`),attemptBeforeAccountRetry,'Explaining the gate cannot create or replace an attempt');

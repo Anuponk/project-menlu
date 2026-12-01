@@ -6799,8 +6799,14 @@ function ensureV2Sky(){
  questInfo:quest=>{const access=mapQuestAccess(quest),solved=questIsCompleted(lumenProgress,quest.id);
   const best=officialRecordTime(questPerformanceRecord(quest,lumenProgress),quest.gridRevision??0)
    ??officialRecordTime(lumenProgress.canonicalQuestState?.[quest.id],quest.gridRevision??0);
-  return {state:solved?'solved':access.status==='ready'||access.status==='auth-required'?'ready':'locked',
-   lockReason:solved?'':canonicalQuestLockReason(quest,access),time:solved&&Number.isFinite(best)?formatDuration(best):null}},
+  const available=access.status==='ready'||access.status==='auth-required';
+  return {state:solved?'solved':available?'ready':'locked',
+   lockReason:solved?'':canonicalQuestLockReason(quest,access),time:solved&&Number.isFinite(best)?formatDuration(best):null,
+   // #537: a completed quest held while the account synchronises (same V1 guard and reason).
+   held:solved&&access.status==='sync-required',
+   heldReason:solved&&access.status==='sync-required'?canonicalQuestLockReason(quest,access):'',
+   // #1122: minutes left before a replay can qualify again (0 when it already can).
+   cooldownMinutes:solved?Math.ceil(questCooldownRemaining(quest)/60000):0}},
  questRank:quest=>{const place=questPlaces(quest.constellationId)?.[quest.id];return Number.isInteger(place)?place:null},
  onQuest:quest=>document.querySelector('#puzzleGrid [data-quest-id="'+CSS.escape(quest.id)+'"]')?.click(),
  factButton:entry=>skyNavigation.createFactButton(entry),
@@ -7203,6 +7209,15 @@ function renderMap(){
  if(mappedConstellation&&verifiedAstronomicalFigure(mappedConstellation)){renderCanonicalSky(mappedConstellation);return}
  if(range.generated){const summary=generatedMapSummary(mapConstellation,lumenProgress.solved);const skyCard=document.getElementById("skyCard");if(skyCard&&summary)skyCard.textContent=t('map.summary',{name:summary.name,done:summary.completed,total:summary.total,stars:generatedAdventureRewards(lumenProgress.solved).stars});}else renderSky(mapConstellation)
 }
+// #1122: re-renders the V2 detail only when a row's hourglass state changed.
+function refreshV2CooldownRows(){
+ if(!v2Shell.active()||!v2Sky?.detail?.())return;
+ const changed=[...document.querySelectorAll('#v2Sky .v2-quest-row')].some(row=>{
+  const quest=canonicalQuestList().find(q=>q.id===row.dataset.questId);
+  return quest&&(row.dataset.state==='solved'&&questCooldownRemaining(quest)>0)!==!!row.querySelector('.v2-quest-cooldown');
+ });
+ if(changed){const top=v2Sky.root.scrollTop;v2Sky.render();v2Sky.root.scrollTop=top}
+}
 // Refresh cooldown icons while Mon ciel is visible; no additional gameplay scroll.
 let badgeCooldownRefreshTimer=null;
 function startBadgeCooldownRefresh(){
@@ -7221,6 +7236,8 @@ function startBadgeCooldownRefresh(){
    if(card.innerHTML!==html)card.innerHTML=html;
   });
   skyNavigation.refreshQuestBadgeFilter();
+  // #1122: the V2 rows show the same window (hourglass); re-rendered only when it changes.
+  if(typeof refreshV2CooldownRows==='function')refreshV2CooldownRows();
  },15000);
 }
 function openJourneyMap(focusSky=false,{detail=false,advanceOnClose=false,learningTour=false,questIndex=null,constellationId=null}={}){void refreshDailyEntry();

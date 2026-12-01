@@ -173,6 +173,9 @@ export function createV2Shell({
     if (!entry || !primaryTabs.has(entry.tab)) return;
     // Let the Défi's existing popstate handler leave its route first.
     queueMicrotask(() => {
+      // #1115: a confirmation dialog removing its own entry is not a navigation
+      // (e.g. « Abandonner et revenir au ciel » must stay in Mon ciel).
+      if (doc.defaultView?.lumenDialogBack) return;
       if (!active || entry.scope !== historyScope || !canRememberTab()) return;
       const state = snapshot();
       if (state.navVisible && state.tab !== entry.tab) {

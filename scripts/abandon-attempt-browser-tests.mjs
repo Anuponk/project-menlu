@@ -2,29 +2,34 @@
 // victory used to set), persisted across reload, then expired.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {connectBrowser,closeBrowser,acknowledgeLearningMilestones,REPLAY_FROM_REVIEW} from './cdp-client.mjs';
+import {connectBrowser,closeBrowser,acknowledgeLearningMilestones,REPLAY_FROM_REVIEW,openV2Quest} from './cdp-client.mjs';
 import {canonicalQuestList} from '../src/campaign/canonical-quests.js';
-const {send,evaluate,errors}=await connectBrowser({legacyUx:true}),results=[];
+const {send,evaluate,errors}=await connectBrowser(),results=[];
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function until(expression,label=expression){for(let i=0;i<150;i++){if(await evaluate(expression))return;await sleep(80)}throw Error('Timed out: '+label)}
 const quests=canonicalQuestList().filter(q=>q.constellationId==='real-01');
 const target=quests.find(q=>q.legacyIndex===null),lastLegacy=quests.filter(q=>q.legacyIndex!==null).at(-1);
 const url=new URL(process.env.LUMEN_TEST_URL||'http://127.0.0.1:8000/');url.searchParams.set('qa','new');
-const selector=`#puzzleGrid [data-quest-id="${target.id}"]`;
+// #1115: the shipped V2 Mon ciel row of the target quest.
+const selector=`#v2Sky .v2-quest-row[data-quest-id="${target.id}"]`;
 const visible=id=>`(()=>{const e=document.getElementById(${JSON.stringify(id)});return !!e&&!e.hidden&&e.getClientRects().length>0})()`;
 const attempt=()=>evaluate(`JSON.parse(localStorage.getItem('lumenActiveAttemptV1')||'null')`);
 const startOf=()=>evaluate(`(JSON.parse(localStorage.getItem('lumenQualifyingStartsV1')||'{}').qa||{})[${JSON.stringify(target.id)}]||null`);
-async function openSkyDetail(){
- await evaluate(`lumenDiagnostics.setupQuest(${lastLegacy.legacyIndex})`);await acknowledgeLearningMilestones(evaluate);
- await evaluate('document.getElementById("openSky").click()');
- await evaluate('document.querySelector(\'#sectorTabs [data-content-id="real-01"]\').click()');
-}
 async function openTarget(){
- await openSkyDetail();
- await evaluate(`document.querySelector(${JSON.stringify(selector)}).click();${REPLAY_FROM_REVIEW}`);
+ await evaluate(`lumenDiagnostics.setupQuest(${lastLegacy.legacyIndex})`);await acknowledgeLearningMilestones(evaluate);
+ assert.equal(await openV2Quest(evaluate,{constellationId:'real-01',questId:target.id}),'ok');
+ await evaluate(REPLAY_FROM_REVIEW);
  await acknowledgeLearningMilestones(evaluate);
 }
-const status=()=>evaluate(`document.querySelector('#campaignMapLabel .badge-qualification-status')?.textContent||''`);
+// V2: the qualification kicker of the game heading mirrors the V1 status.
+const status=()=>evaluate(`document.querySelector('#v2PlayHead .v2-play-kicker')?.textContent||''`);
+// V2: « Quitter » lives in the ••• menu and mirrors #attemptAbandon (shown, label).
+const quit=async(click=false)=>{
+ const offer=await evaluate(`(()=>{document.getElementById('v2PlayMore').click();const q=document.querySelector('[data-v2-menu="quit"]');return {shown:!!q&&!q.hidden&&q.getClientRects().length>0,label:q?.textContent.trim()}})()`);
+ if(click&&offer.shown)await evaluate(`document.querySelector('[data-v2-menu="quit"]').click()`);
+ else await evaluate(`(()=>{const m=document.getElementById('v2PlayMenu');if(m&&!m.hidden)document.getElementById('v2PlayMore').click()})()`);
+ return offer;
+};
 try{
  await send('Page.enable');await send('Runtime.enable');
  for(const viewport of [{width:390,height:844,mobile:true},{width:1440,height:900,mobile:false}]){
@@ -39,10 +44,10 @@ try{
   await openTarget();
   assert.equal(await evaluate(visible('replayCooldownModal')),false,'a never-played window opens directly');
   assert.equal((await attempt())?.state??'READY','READY');
-  assert.equal(await evaluate(visible('attemptAbandon')),false,'Abandonner only exists after the first move');
-  await evaluate('document.getElementById("openSky").click()');
+  assert.equal((await quit()).shown,false,'Abandonner only exists after the first move');
+  await evaluate(`document.querySelector('#v2Nav [data-v2-tab="sky"]').click()`);
   assert.equal(await startOf(),null,'leaving before the first move consumes no qualification');
-  await evaluate('document.getElementById("closeMap").click()');
+  await evaluate(`document.querySelector('#v2Nav [data-v2-tab="play"]').click()`);
 
   // 2. First move: qualifying run, window recorded from its start.
   await evaluate('document.getElementById("attemptMask").click()');
@@ -50,11 +55,12 @@ try{
   assert.equal(live.state,'RUNNING');assert.equal(live.qualifying,true);assert.equal(live.mode,'replay');
   assert.match(await status(),/Tentative qualifiante/);
   assert.equal(await startOf(),new Date(live.startedAt).toISOString(),'the window starts with the run');
-  assert.equal(await evaluate(visible('attemptAbandon')),true,'Abandonner is offered after the first move');
-  assert.equal(await evaluate("document.getElementById('attemptAbandon').textContent"),'Quitter','#1008: the top action reads Quitter; its dialog names the consequences');
+  const offered=await quit();
+  assert.equal(offered.shown,true,'Abandonner is offered after the first move');
+  assert.equal(offered.label,'Quitter','#1008: the top action reads Quitter; its dialog names the consequences');
 
   // 3. Cancel: the attempt is untouched.
-  await evaluate('document.getElementById("attemptAbandon").click()');
+  await quit(true);
   assert.equal(await evaluate(visible('abandonConfirm')),true);
   const dialog=await evaluate(`({title:document.getElementById('abandonConfirmTitle').textContent,copy:document.getElementById('abandonConfirmCopy').textContent,yes:document.getElementById('abandonConfirmYes').textContent,no:document.getElementById('abandonContinue').textContent,focus:document.activeElement?.id,overflow:document.documentElement.scrollWidth>innerWidth})`);
   assert.equal(dialog.title,'Abandonner cette tentative ?');assert.match(dialog.copy,/Mon Ciel/);assert.match(dialog.copy,/1[45] min/);
@@ -68,19 +74,21 @@ try{
   const kept=await attempt();
   assert.equal(kept.attemptId,live.attemptId);assert.equal(kept.state,'RUNNING');assert.equal(kept.qualifying,true);
   assert.deepEqual(kept.board,live.board,'cancelling keeps the board');
-  await evaluate('document.getElementById("attemptAbandon").click()');
+  await quit(true);
   await evaluate(`document.getElementById('abandonConfirm').dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))`);
   assert.equal(await evaluate(visible('abandonConfirm')),false,'Escape cancels');await until(`JSON.parse(localStorage.getItem('lumenActiveAttemptV1')).state==='RUNNING'`,'Escape resumes the run');
 
   // 4. Confirm: closed, no resumable run, Mon Ciel on its constellation.
-  await evaluate('document.getElementById("attemptAbandon").click()');
+  await quit(true);
   await evaluate('document.getElementById("abandonConfirmYes").click()');
   await until(visible('mapModal'),'Mon Ciel opens');
   const after=await attempt();
   assert.notEqual(after?.attemptId,live.attemptId,'the abandoned run cannot be resumed');
   assert.notEqual(after?.state,'RUNNING');
-  assert.equal(await evaluate(`lumenDiagnostics.skySnapshot().constellationId??document.querySelector('#sectorTabs [aria-selected="true"], #sectorTabs .active')?.dataset.contentId`),'real-01','Mon Ciel focuses the quest constellation');
-  assert.equal(await evaluate(`document.querySelector(${JSON.stringify(selector)}).classList.contains('badge-on-cooldown')`),true,'the card shows the running window');
+  await until(`!!document.querySelector(${JSON.stringify(selector)})`,'Mon Ciel shows the quest constellation');
+  assert.equal(await evaluate(`document.querySelector('#v2Sky')?.dataset.mode`),'detail','Mon Ciel focuses the quest constellation');
+  assert.equal(await evaluate(`!!document.querySelector(${JSON.stringify(selector)}+' .v2-quest-cooldown')`),true,'#1122: the row shows the running window (hourglass)');
+  assert.match(await evaluate(`document.querySelector(${JSON.stringify(selector)}).getAttribute('aria-label')`),/1[45] min/,'the hourglass is announced with its minutes');
   assert.equal(await startOf(),new Date(live.startedAt).toISOString(),'the abandon does not reset the window');
 
   // 5. Replay within the window (T+seconds ≈ T+1 min): explicit warning, non-qualifying, no badge.

@@ -353,7 +353,9 @@ export function createV2Sky({
     svg.innerHTML =
       name === 'clock'
         ? '<circle cx="12" cy="13.5" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 9.5v4.2l2.6 1.6M9.5 3h5M12 3v2.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'
-        : '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 10.8v5.6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7.6" r="1.2" fill="currentColor"/>';
+        : name === 'hourglass'
+          ? '<path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'
+          : '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 10.8v5.6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7.6" r="1.2" fill="currentColor"/>';
     return svg;
   }
 
@@ -505,6 +507,21 @@ export function createV2Sky({
       row.dataset.state = info.state;
       row.classList.toggle('is-mastered', mastered);
       row.append(el('strong', 'v2-quest-number', String(number)));
+      // #1122: a small hourglass beside the quest circle while a replay cannot qualify.
+      const cooldown = info.state === 'solved' && info.cooldownMinutes > 0;
+      if (cooldown) {
+        const glass = el('span', 'v2-quest-cooldown');
+        glass.append(svgIcon('hourglass'));
+        row.append(glass);
+      }
+      // #537: a completed quest held while the account synchronises says so.
+      // Discreet: a small mark beside the circle; the reason is in the label and on touch.
+      if (info.state === 'solved' && info.held) {
+        const mark = el('span', 'v2-quest-held', '↻');
+        mark.title = t('v2.questSyncing');
+        mark.setAttribute('aria-hidden', 'true');
+        row.append(mark);
+      }
       row.append(
         el(
           'span',
@@ -545,6 +562,8 @@ export function createV2Sky({
             badges: BADGE_MARKS.filter(([key]) => held[key]).length,
           }),
           time ? t('v2.questBest', { time }) : null,
+          cooldown ? t('v2.questCooldown', { minutes: info.cooldownMinutes }) : null,
+          info.state === 'solved' && info.held ? info.heldReason || t('v2.questSyncing') : null,
           info.state === 'solved' && place ? t('v2.questPlace', { place }) : null,
           ...(info.state === 'solved'
             ? BADGE_MARKS.map(
@@ -557,9 +576,16 @@ export function createV2Sky({
           .join(', '),
       );
       item.append(row);
-      if (info.state === 'locked') {
-        // D9: touching a locked row reveals its prerequisite instead of failing silently.
-        const reason = el('p', 'v2-quest-reason', info.lockReason || t('v2.stateLocked'));
+      if (info.state === 'locked' || (info.state === 'solved' && info.held)) {
+        // D9: touching a locked row reveals its prerequisite instead of failing silently;
+        // #537: a held completed quest explains the synchronisation the same way.
+        const reason = el(
+          'p',
+          'v2-quest-reason',
+          info.state === 'locked'
+            ? info.lockReason || t('v2.stateLocked')
+            : info.heldReason || t('v2.questSyncing'),
+        );
         reason.id = 'v2Reason-' + quest.id;
         reason.hidden = revealed !== quest.id;
         row.setAttribute('aria-expanded', String(revealed === quest.id));
