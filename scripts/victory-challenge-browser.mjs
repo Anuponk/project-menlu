@@ -1,6 +1,6 @@
 import {revealVictoryResults} from './cdp-client.mjs';
 import assert from 'node:assert/strict';
-import {navigateAndWait,acknowledgeLearningMilestones} from './cdp-client.mjs';
+import {navigateAndWait,acknowledgeLearningMilestones,openV2Quest} from './cdp-client.mjs';
 import {canonicalQuestList} from '../src/campaign/canonical-quests.js';
 import {CONTENT_PACKS} from '../src/campaign/content.js';
 
@@ -33,7 +33,7 @@ export async function verifyVictoryChallenge({send,evaluate},url){
     return {data:[],error:null};
    }})};`});
   await navigateAndWait({send,evaluate},'Page.navigate',{url:String(url)});await send('Page.removeScriptToEvaluateOnNewDocument',{identifier:fixture.identifier});
-  if(stable){await evaluate(`document.getElementById('openSky').click();document.querySelector('#adventureRail [data-pack-id="${stable.packId}"]').click()`);await evaluate(`document.querySelector('#sectorTabs [data-content-id="${stable.constellationId}"]').click()`);await evaluate(`document.querySelector('#puzzleGrid [data-quest-id="${stable.id}"]').click()`)}else await evaluate(`lumenDiagnostics.setupQuest(${questIndex})`);await acknowledgeLearningMilestones(evaluate);
+  if(stable){assert.equal(await openV2Quest(evaluate,{constellationId:stable.constellationId,questId:stable.id}),'ok')}else await evaluate(`lumenDiagnostics.setupQuest(${questIndex})`);await acknowledgeLearningMilestones(evaluate);
   await evaluate(`document.getElementById('attemptMask').click()`);
   if(mode==='assisted')await evaluate(`document.getElementById('hint').click()`);
   await evaluate(`(()=>{const s=lumenDiagnostics.snapshot();lumenDiagnostics.setBoard(s.puz.sol.map(c=>Array.from({length:s.n},(_,i)=>i===c?2:0)))})()`);

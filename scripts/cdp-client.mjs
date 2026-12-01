@@ -45,6 +45,17 @@ export async function playFromSky(evaluate){
 // tab, the adventure arrows until the constellation card shows, the card, then its
 // quest row (the row acts through the same access guards as the former V1 card).
 // Resolves to 'ok', 'no card' or 'no row'; never bypasses a locked or hidden control.
+// #1115: opens a constellation detail in the shipped V2 Mon ciel (tab, adventure arrows,
+// card). Resolves to the sky mode ('detail') or 'no card'; a locked adventure is never crossed.
+export function openV2Constellation(evaluate,{constellationId}){
+ return evaluate(`(async()=>{const wait=ms=>new Promise(r=>setTimeout(r,ms));
+  document.querySelector('#v2Nav [data-v2-tab="sky"]').click();await wait(80);const sky=document.getElementById('v2Sky');
+  if(sky.dataset.mode==='detail'){sky.querySelector('.v2-detail-back')?.click();await wait(60)}
+  const card=()=>sky.querySelector('.v2-card[data-constellation-id='+${JSON.stringify(JSON.stringify(constellationId))}+']');
+  for(const dir of ['-1','1'])for(let i=0;i<14&&!card();i++){const b=sky.querySelector('[data-v2-step="'+dir+'"]');if(!b||b.disabled)break;b.click();await wait(40)}
+  if(!card())return 'no card';card().click();await wait(80);return sky.dataset.mode})()`,true);
+}
+
 export function openV2Quest(evaluate,{constellationId,questId}){
  return evaluate(`(async()=>{const wait=ms=>new Promise(r=>setTimeout(r,ms)),sky=document.getElementById('v2Sky');
   document.querySelector('#v2Nav [data-v2-tab="sky"]').click();await wait(80);
@@ -72,6 +83,12 @@ export async function acknowledgeLearningMilestones(evaluate){
 // #962: the production Supabase host, blocked for every browser test unless a run
 // explicitly opts in (LUMEN_TEST_ALLOW_PRODUCTION=1, never set in CI).
 export const PRODUCTION_SUPABASE_BLOCK=process.env.LUMEN_TEST_ALLOW_PRODUCTION==='1'?null:'*://tjdjlavmusmncuszhsuw.supabase.co/*';
+// #1115: switches the V1 test harness for the next documents of this connection, for a
+// suite whose V2 part is migrated but which still runs a V1-only module afterwards.
+export function useLegacyUx(send,legacyUx){
+ return send('Page.addScriptToEvaluateOnNewDocument',{source:'window.lumenLegacyUxTestHarness='+!!legacyUx});
+}
+
 export async function connectBrowser({legacyUx=false}={}){
  const endpoint=process.env.LUMEN_CDP_URL||'http://127.0.0.1:9222';
  let page=null;
