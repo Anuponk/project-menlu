@@ -500,3 +500,15 @@ Référence : #1101, commentaire 7288338596, et maquettes validées « Ma semain
   `v2-week-chrono-browser-tests.mjs` à 390 × 844 et 360 × 640. Node
   `daily-week-tests.mjs`, `daily-recaps-tests.mjs`. L'application en production
   et la recette réelle d'une clôture nécessitent leurs propres preuves.
+
+## Habillage de l’Avent des classements (#1057, V2)
+
+Du 1er au 24 décembre inclus (heure de Paris, `SEASONAL_EVENTS`, thème
+`winter-stars` déjà posé sur `<body>`), l’écran Défis V2 habille son en-tête
+existant, sans bloc ajouté ni hauteur supplémentaire : petite guirlande dans
+l’espace au-dessus du titre, pastille « ✧ n/24 » à côté de la date (libellé
+accessible « Défi de l’Avent, Jour n/24 ») et liseré doré discret autour de la
+première place du podium. « Ma semaine » ne reçoit que la guirlande dans son
+en-tête. Un jour hors événement n’a jamais de numéro de case ; dès le 25, le thème
+normal revient sans redéploiement. Aucun calcul, aucune donnée ni appel réseau
+modifiés ; filtres Général/Mes amis, liste, navigation et rattrapage inchangés.
