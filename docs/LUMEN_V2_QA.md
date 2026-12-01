@@ -251,7 +251,7 @@ tourner en V2, garder sa couverture métier, puis retirer son recours au banc.
    sur le banc, par `connectBrowser({legacyUx:true})` :
    `account-session`,
    `campaign-resume`, `canonical-replay` (avec `daily-challenge-browser`),
-   `browser-tests`, `learning`,
+   `learning`,
    `quest-review`, `sky-navigation`,
    `ux-cleanup-tests`, `ux-lot`, `play-review-navigation`, ainsi que les outils marketing
    `landing-assets`, `promo-og-assets` et `ui-equivalence`.
@@ -315,6 +315,10 @@ tourner en V2, garder sa couverture métier, puis retirer son recours au banc.
    (« Abandonner et revenir au ciel » restait sur Jouer). `abandon-attempt`,
    `account-session` (modules de tenue, rejeu de domaine, reprise favorable) et `ux-lot`
    (« Quête x/10 », indice sous les commandes) passent en V2.
+   **2g (fait)** : `browser-tests` (et ses modules) passe en V2. La finale 320 × 568
+   avec encoche tient sans défilement depuis le correctif du bandeau QA (2d) ; le
+   module `finale-responsive` attend une géométrie stable avant de mesurer (la grille
+   V2 se réajuste de façon asynchrone).
 3. **Doublons d’en-tête et de Mon ciel** : `#shareLumen`, `#mapShareLumen`,
    `#socialHubClose`, bandeaux Défi V1 démontrés morts. Les cibles cliquées par
    la V2 restent jusqu’à ce que leurs gestionnaires soient appelés directement.
