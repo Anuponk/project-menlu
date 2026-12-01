@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { connectBrowser, closeBrowser, acknowledgeLearningMilestones, navigateAndWait } from './cdp-client.mjs';
+import { connectBrowser, closeBrowser, acknowledgeLearningMilestones, navigateAndWait, REPLAY_FROM_REVIEW, playFromSky } from './cdp-client.mjs';
 import { learningStep, dragLearningStep } from '../src/game/learning.js';
-const { send, evaluate, errors } = await connectBrowser({legacyUx:true});
+const { send, evaluate, errors } = await connectBrowser();
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const results = [];
 const output = process.argv[2];
@@ -11,7 +11,7 @@ const url = process.env.LUMEN_TEST_URL || 'http://127.0.0.1:8000/';
 const snapshot = () => evaluate('lumenDiagnostics.snapshot()');
 async function ready(){
   for(let i=0;i<100;i++){
-    if(await evaluate('!!window.lumenDiagnostics&&!!lumenDiagnostics.snapshot().state&&document.querySelectorAll("#board .cell").length===lumenDiagnostics.snapshot().state.flat().length'))return;
+    if(await evaluate('!!window.lumenDiagnostics&&!!lumenDiagnostics.snapshot().state&&document.querySelectorAll("#board .cell").length===lumenDiagnostics.snapshot().state.flat().length')){await playFromSky(evaluate);return;} // #1115: the V2 arrival is Mon ciel; play through the Jouer tab
     await sleep(100);
   }
   throw Error('Learning app did not initialize: '+JSON.stringify(errors));
@@ -39,6 +39,10 @@ async function drag(cells,mobile){
     await send('Input.dispatchMouseEvent',{type:'mouseReleased',button:'left',clickCount:1,...points.at(-1)});
   }
   await sleep(50);
+}
+async function boardSettled(){
+  let last='',same=0;
+  for(let i=0;i<60&&same<3;i++){const rect=await evaluate('JSON.stringify(document.getElementById("board").getBoundingClientRect())');same=rect===last?same+1:0;last=rect;await sleep(50);}
 }
 async function geometry(){
   return evaluate(`(()=>{const rect=id=>{const r=(id==='actions'?document.querySelector('.actions'):document.getElementById(id)).getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom}};return {board:rect('board'),coach:rect('scriptedLearn'),actions:rect('actions'),height:innerHeight,scroll:scrollY,hidden:document.getElementById('scriptedLearn').hidden}})()`);
@@ -134,6 +138,7 @@ try {
     assert.equal(await evaluate('document.getElementById("attemptMask").hidden'),false,'Free quest 2 retains the ordinary start control');
     assert.equal(await evaluate('document.getElementById("autoCross").checked'),false,'All following quests retain manual marking');
     await evaluate('document.getElementById("learningCoachDismiss").click();document.getElementById("autoCross").click();document.getElementById("manualCrossTip").hidden=true;document.getElementById("attemptMask").click()');
+    await boardSettled(); // #1115: the V2 shell settles its layout after the guided quest; tap once the board stopped moving
     await input(await point(2,4),viewport.mobile);
     assert.equal((await snapshot()).state[2][4],1,'Quest 2 allows any normal first exclusion');
     await drag([[0,1],[0,2]],viewport.mobile);
@@ -187,7 +192,7 @@ try {
         await evaluate('(()=>{const h=document.getElementById("skyReveal");if(h?.dataset.victoryPhase==="celebration")h.click();document.getElementById("skyRevealSky").click()})()');
         assert.equal(await evaluate('document.getElementById("mapModal").hidden'),false,'Sky is available voluntarily');
         assert.equal(JSON.stringify((await snapshot()).progress),before,'Browsing cannot grant rewards');
-        await evaluate('document.getElementById("closeMap").click()');
+        await evaluate(`document.querySelector('#v2Nav [data-v2-tab="play"]').click()`); // #1115: back to the board through the V2 Jouer tab
       }else await evaluate('(()=>{const h=document.getElementById("skyReveal");if(h?.dataset.victoryPhase==="celebration")h.click();document.getElementById("skyRevealNext").click()})()');
       await sleep(120);
     }
@@ -202,8 +207,13 @@ try {
     assert.notEqual(JSON.stringify((await snapshot()).state),sixthBefore,'No obsolete checkbox lesson blocks the board');
     await navigateAndWait({send,evaluate},'Page.reload',{ignoreCache:true});await ready();
     assert.equal(await evaluate('document.getElementById("autoCross").checked'),false,'Reload cannot reactivate a historical preference');
-    await evaluate('document.getElementById("openSky").click();document.querySelector("#sectorTabs .constellation-card").click();document.querySelector("#puzzleGrid .puzzle-card.done").click();document.getElementById("skyRevealRetry").click()'); // #695: review, then Rejouer
-    assert.equal(await evaluate('document.querySelectorAll("#puzzleGrid .performance-slot.locked").length'),0,'Earned and missing early badges have no locks');
+    // #695 through the shipped V2 Mon ciel (#1115): the completed quest row shows earned and missing badges, never a lock.
+    await evaluate(`(async()=>{const wait=ms=>new Promise(r=>setTimeout(r,ms));document.querySelector('#v2Nav [data-v2-tab="sky"]').click();await wait(80);const sky=document.getElementById('v2Sky');if(sky.dataset.mode==='detail'){sky.querySelector('.v2-detail-back')?.click();await wait(60)}sky.querySelector('.v2-card')?.click();await wait(80)})()`,true);
+    const doneRow=await evaluate(`(()=>{const r=document.querySelector('#v2Sky .v2-quest-row[data-state="solved"]'),b=r?[...r.querySelectorAll('.v2-quest-badge')]:[];return r?{badges:b.length,locks:b.filter(x=>x.textContent.includes('🔒')).length}:null})()`);
+    assert(doneRow&&doneRow.badges>0,'A completed quest row shows its badges '+JSON.stringify(doneRow));
+    assert.equal(doneRow.locks,0,'Earned and missing early badges have no locks');
+    await evaluate(`document.querySelector('#v2Sky .v2-quest-row[data-state="solved"]').click()`);await sleep(100);
+    await evaluate(REPLAY_FROM_REVIEW);
     assert.equal(await evaluate('document.getElementById("replayCooldownModal").hidden'),false,'First-quest badges preserve the qualification cooldown');
     await evaluate('document.getElementById("replayCooldownPlay").click()');
     assert.equal((await snapshot()).replayMode,true);
