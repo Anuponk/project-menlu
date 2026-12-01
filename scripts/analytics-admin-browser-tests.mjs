@@ -23,6 +23,17 @@ const source=multiAccountFixture({admin:profile},'admin').replace("if(!uid())ret
   if(name==='lumen_admin_engagement')return sessionStorage.getItem('engagementUnavailable')?{error:{message:'Unavailable'}}:{data:{days:args?.p_days??7,traffic:{identifiers:10,human:2,qa:3,automated_test:4,undetermined:1},acquisition:[{channel:'player_share',opened:4,q1_started:2,q1_completed:1}],challenges:{created:13,senders:4,sent_to_friends:5,accepted:5,completed:5,abandoned:0,in_progress:0,guest_participations:0},daily:{flag_enabled:false,players:2,days:1,runs:2,completed:1,abandoned:0,in_progress:1},retention_by_channel:{measurable:false,reason:'no_persistent_campaign_identifier'}}};
   if(name==='lumen_admin_health_snapshot')return {data:{"availability":{"state":"healthy","sampled_at":"2026-11-21T09:25:00Z"},"active":[{"severity":"P0","signature":"purchase","affected":2,"opened_at":"2026-11-21T06:00:00Z"}],"errors":[{"severity":"P0","kind":"purchase_missing_access","observed_at":"2026-11-21T06:00:00Z"},{"severity":"P1","kind":"performance_regression","metric":"load","version":"1.11.1+719","observed_at":"2026-11-21T02:00:00Z"}],"performance":[{"metric":"load","version":"1.11.1+719","reference":"1.11.1+718","platform":"desktop","browser":"chromium","network":"4g","p90":1800,"reference_p90":900,"samples":23,"reference_samples":25,"regression":true,"confidence":"high"}],"signup_count":5,"signups":[{"effective_at":"2026-11-21T08:00:00Z","method":"google"}],"purchase_count":1,"purchases":[{"event_at":"2026-11-21T06:00:00Z","product_id":"fixture-pack","provider":"stripe","amount":10,"currency":"EUR"}],"currencies":[{"amount":"10","currency":"EUR","count":1}],"delivery":{"accepted":1}}};
   if(name==='lumen_admin_version_health')return {data:{days:args?.p_days??7,totals:{hydrations:200,failures:10},versions:[{version:'1.11.1+719',hydrations:40,failures:8,blocked:1,players:5,devices:6,waiting_devices:1},{version:'1.11.1+718',hydrations:150,failures:2,players:20}]}};
+  // #1164: synthetic per-player table (30 blocked accounts to page through, 3 shop visitors,
+  // coverage on the last two days only). Nicknames and counts only, as the server sends.
+  if(name==='lumen_admin_quota_players'){
+   (window.__quotaArgs=window.__quotaArgs||[]).push(args);
+   const n=args.p_days,today=new Date(Date.UTC(2026,10,28)),days=[...Array(n)].map((_,i)=>new Date(today.getTime()-(n-1-i)*864e5).toISOString().slice(0,10));
+   const shop=args.p_view==='shop',count=shop?(args.p_filter==='other'?1:3):30;
+   const all=[...Array(count)].map((_,i)=>({position:i+1,nickname:i===2?null:(shop?'Visiteur ':'Joueur au long pseudo ')+(i+1),total:(count-i)*2,counts:days.map((_,d)=>d<n-2?null:count-i)}));
+   return {data:{view:args.p_view,filter:args.p_filter,channel:args.p_channel,days:n,from:days[0],today:days.at(-1),eventsStart:days.at(-2),includeInternal:args.p_include_internal,
+    columns:days.map((day,d)=>({day,covered:d>=n-2,current:d===n-1,total:d<n-2?null:all.reduce((sum,r)=>sum+r.counts[d],0)})),
+    players:count,total:all.reduce((sum,r)=>sum+r.total,0),offset:args.p_offset,limit:args.p_limit,more:count>args.p_offset+args.p_limit,rows:all.slice(args.p_offset,args.p_offset+args.p_limit)}};
+  }
   // #1044: synthetic aggregates for Activité & Premium (30 days, today incomplete, coverage from day 14).
   if(name==='lumen_admin_activity'||name==='lumen_admin_conversion'){
    const n=args?.p_days??30,today=new Date(Date.UTC(2026,10,28)),days=[...Array(n)].map((_,i)=>new Date(today.getTime()-(n-1-i)*864e5).toISOString().slice(0,10));
@@ -98,6 +109,54 @@ try{
   assert.deepEqual(activity.reads,[1,1,1],'one grouped read, reused when the section is shown again');
   await evaluate("document.querySelector('[data-analytics-section=players]').click();document.querySelector('[data-analytics-section=activity]').click()");
   assert.deepEqual(await evaluate("['lumen_admin_activity'].map(n=>window.__adminReads.filter(r=>r===n).length)"),[1],'cached until a filter changes');
+  // #1164: blocks and shop openings per player and per day, inside the Quotas block.
+  const quotaReads=()=>evaluate("window.__adminReads.filter(r=>r==='lumen_admin_quota_players').length");
+  const quotaTable=()=>evaluate(`(()=>{const h=document.querySelector('#analyticsActivity [data-quota-players]'),wrap=h.querySelector('[data-quota-scroll]'),first=h.querySelector('tbody th.act-sticky'),heads=[...h.querySelectorAll('thead th')];
+   if(!wrap)return {shown:h.querySelector('.act-players')?.dataset.quotaViewShown,table:false,text:h.textContent};
+   const box=wrap.getBoundingClientRect(),last=heads.at(-2).getBoundingClientRect(),recent=last.right<=box.right+1&&last.left>=box.left-1,before=first.getBoundingClientRect().left;wrap.scrollLeft=-wrap.scrollWidth;const atStart=first.getBoundingClientRect().left,oldest=heads[1].getBoundingClientRect().right<=box.right+1&&heads.at(-1).getBoundingClientRect().right<=box.right+1;wrap.scrollLeft=0;
+   return {shown:h.querySelector('.act-players').dataset.quotaViewShown,table:true,inQuotas:!!h.closest('.act-section')?.querySelector('h3')?.textContent.includes('Quotas'),
+    rows:h.querySelectorAll('tbody tr').length,caption:h.querySelector('[data-quota-summary]').textContent,total:(()=>{const t=heads.at(-1).getBoundingClientRect();return heads.at(-1).textContent==='Total'&&t.right<=box.right+1&&t.left>=box.left})(),scrolls:wrap.scrollWidth>wrap.clientWidth,recentFirst:recent&&oldest,
+    sticky:Math.abs(before-atStart)<=1&&Math.abs(before-wrap.getBoundingClientRect().left)<=1,nickname:first.textContent,anonymous:h.querySelectorAll('tbody th i').length,
+    today:heads.at(-2).textContent,todayLabel:heads.at(-2).getAttribute('aria-label'),uncovered:h.querySelectorAll('tbody td.act-uncovered').length,zero:h.querySelector('tbody td.act-uncovered')?.textContent,
+    footer:h.querySelector('tfoot th').textContent,pager:h.querySelector('.act-players-pages')?.textContent??null,legend:h.querySelector('.act-players-legend').textContent,
+    filter:[...h.querySelectorAll('[data-quota-filter] option')].map(o=>o.textContent),pressed:[...h.querySelectorAll('[data-quota-view]')].map(b=>b.getAttribute('aria-pressed')),
+    overflow:document.documentElement.scrollWidth>innerWidth}})()`);
+  const blocks=await quotaTable();
+  assert.equal(blocks.table&&blocks.inQuotas&&blocks.shown==='blocks',true,'#1164: the table sits in the Quotas block: '+JSON.stringify(blocks));
+  assert.equal(await quotaReads(),1,'#1164: read once with the section');
+  assert.equal(blocks.rows,25);assert.match(blocks.caption,/blocages · 30 joueurs/);
+  assert.equal(blocks.scrolls&&blocks.recentFirst&&blocks.sticky&&blocks.total,true,'#1164: days scroll, nickname and total stay in place at '+viewport.width+': '+JSON.stringify(blocks));
+  assert.match(blocks.nickname,/^1 Joueur au long pseudo 1$/);assert.equal(blocks.anonymous,1,'#1164: « Sans pseudo » row');
+  assert.equal(blocks.today,'28/11*');assert.match(blocks.todayLabel,/journée en cours, incomplète/);
+  assert.equal(blocks.uncovered,25*28,'#1164: days before the measurement are not zeros');assert.equal(blocks.zero,'—');
+  assert.equal(blocks.footer,'Total du jour');assert.match(blocks.pager,/Joueurs 1 à 25 sur 30\. Les totaux couvrent tous les joueurs\./);
+  assert.match(blocks.legend,/heure de Paris.*non mesuré.*comptes de test et administrateurs exclus/);
+  assert.deepEqual(blocks.filter,['Tous','Nouvelles quêtes','Rejeux']);assert.deepEqual(blocks.pressed,['true','false']);
+  assert.equal(blocks.overflow,false,'#1164: no page overflow at '+viewport.width);
+  if(process.env.LUMEN_ANALYTICS_CAPTURES){
+   await evaluate("document.querySelector('#analyticsActivity [data-quota-players]').scrollIntoView({block:'start'})");
+   fs.writeFileSync(process.env.LUMEN_ANALYTICS_CAPTURES+'/analytics-1164-blocages-'+viewport.width+'.png',Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
+  }
+  await evaluate("document.querySelector('[data-quota-page=\"1\"]').click()");
+  await until("document.querySelectorAll('#analyticsActivity [data-quota-players] tbody tr').length===5",'second page');
+  assert.match((await quotaTable()).pager,/Joueurs 26 à 30 sur 30/);
+  assert.equal(await evaluate("window.__quotaArgs.at(-1).p_offset"),25);
+  await evaluate("document.querySelector('[data-quota-view=shop]').click()");
+  await until("document.querySelector('#analyticsActivity .act-players')?.dataset.quotaViewShown==='shop'&&!!document.querySelector('#analyticsActivity [data-quota-scroll]')",'shop view');
+  const shop=await quotaTable();
+  assert.equal(shop.rows,3);assert.match(shop.caption,/ouvertures · 3 joueurs/);assert.equal(shop.pager,null,'#1164: a single page has no pager');
+  assert.deepEqual(shop.filter,['Toutes les origines','Limite de nouvelles quêtes','Limite de rejeux','Aventure verrouillée','Fonction Premium','Autres / non renseignées']);
+  assert.deepEqual(await evaluate("(({p_view,p_filter,p_offset,p_days,p_include_internal})=>({p_view,p_filter,p_offset,p_days,p_include_internal}))(window.__quotaArgs.at(-1))"),
+   {p_view:'shop',p_filter:'all',p_offset:0,p_days:30,p_include_internal:false},'#1164: same period and internal filter, own view');
+  if(process.env.LUMEN_ANALYTICS_CAPTURES)fs.writeFileSync(process.env.LUMEN_ANALYTICS_CAPTURES+'/analytics-1164-boutique-'+viewport.width+'.png',Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
+  await evaluate("(()=>{const s=document.querySelector('[data-quota-filter]');s.value='other';s.dispatchEvent(new Event('change',{bubbles:true}))})()");
+  await until("document.querySelectorAll('#analyticsActivity [data-quota-players] tbody tr').length===1",'origin filter');
+  assert.equal(await evaluate("window.__quotaArgs.at(-1).p_filter"),'other');
+  assert.equal(await quotaReads(),4,'#1164: one read per new view, filter or page');
+  await evaluate("document.querySelector('[data-quota-view=blocks]').click()");
+  await until("document.querySelector('#analyticsActivity .act-players')?.dataset.quotaViewShown==='blocks'&&document.querySelectorAll('#analyticsActivity [data-quota-players] tbody tr').length===25",'back to blocks');
+  assert.equal(await quotaReads(),4,'#1164: an answer already read is reused, nothing is polled');
+  assert.deepEqual(await evaluate("['lumen_admin_activity','lumen_admin_conversion'].map(n=>window.__adminReads.filter(r=>r===n).length)"),[1,1],'#1164: the table never re-reads the other aggregates');
   await evaluate("(()=>{const s=document.querySelector('[data-activity-filter=days]');s.value='7';s.dispatchEvent(new Event('change',{bubbles:true}))})()");
   await until("window.__adminReads.filter(r=>r==='lumen_admin_activity').length===2",'filter re-read');
   if(process.env.LUMEN_ANALYTICS_CAPTURES&&viewport.width!==320){
