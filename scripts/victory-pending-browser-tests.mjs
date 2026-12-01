@@ -97,6 +97,9 @@ try {
   assert.equal(confirmed.saved, true);
   assert.equal(confirmed.grants, 1, 'Exactly one server grant');
   assert.equal(confirmed.slots[0], 'star:victory-reward-new', 'The confirmed first win earns its star');
+  // #1086: a star reads as progress (cyan, never gold); a new record has no animation of its own.
+  assert.deepEqual(await evaluate(`(()=>{const star=document.querySelector('#skyRevealRewards .victory-reward.star'),record=document.querySelector('.personal-record-new');
+    const [r,g,b]=getComputedStyle(star).color.match(/[0-9]+/g).map(Number);return {gold:r>230&&b<190,recordStill:!record||getComputedStyle(record).animationName==='none'}})()`), { gold: false, recordStill: true }, '#1086 reward hierarchy');
   assert.notEqual(confirmed.rank, 'Classement après confirmation');
   assert.equal(confirmed.retry, false, 'Replay becomes available after confirmation');
   // #932: a confirmed ordinary first win offers « Défier », never « Partager ma réussite ».
