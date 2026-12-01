@@ -566,10 +566,11 @@ ciel overview (`ui/v2-sky.js`) reads the same catalogue model, `celestialScope`
 progress and access decisions as V1 and writes nothing. Compétition V2 (#1101 §8, `20261129120420_competition_paged_rankings_v2.sql`)
 reads existing adventure totals, exact-revision quest scores, daily runs and final
 weekly standings through the additive authenticated `lumen_competition_ranking`
-RPC: the existing server `public.lumen_ux_v2_access()` authority must first return
-true (private global switch, unexpired private capability and non-anonymous Auth).
-An ordinary authenticated account is denied independently of browser preference
-or user metadata. No cohort or existing V1 RPC is modified. Then at most 50 real
+RPC. Since #1115 lot 5 (`20261201120000_competition_account_guard_1115.sql`) it only
+requires a signed-in, non-anonymous Auth session: the former `lumen_ux_v2_access()`
+authority (`ux_v2_public` switch or private capability) no longer gates rankings, so
+turning that switch off cannot cut them for everyone. Browser preference and user
+metadata still grant nothing; an anonymous session is denied (`42501`). No cohort or existing V1 RPC is modified. Then at most 50 real
 participants per page, accepted friends only where supported,
 no player IDs or private profiles, no score/progression/reward writer. Podium,
 personal position and full pages share this source, including the existing trophy
