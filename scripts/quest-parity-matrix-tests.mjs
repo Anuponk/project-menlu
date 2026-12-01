@@ -7,7 +7,10 @@ import assert from 'node:assert/strict';
 import {canonicalQuestList} from '../src/campaign/canonical-quests.js';
 import {applyQuestVictory} from '../src/campaign/quest-victory.js';
 import {questRewardDefinition} from '../src/campaign/quest-rewards.js';
-import {questLearningRules,QUEST_MILESTONES} from '../src/campaign/quest-rules.js';
+import {questLearningRules,questPerformanceRecord,QUEST_MILESTONES} from '../src/campaign/quest-rules.js';
+import {speedTargetSeconds,badgeCooldownRemaining,BADGE_COOLDOWN_MS} from '../src/campaign/performance.js';
+import {recordQualifyingStart,qualifyingStartedAt} from '../src/campaign/qualification-window.js';
+import {sameCloudProfile} from '../src/persistence/cloud-profile.js';
 import {catalogueQuestDecision,questCompleted} from '../src/campaign/catalogue-access.js';
 
 const all=canonicalQuestList();
@@ -99,4 +102,107 @@ test('storage keys differ only through the documented compatibility adapter',()=
   assert.deepEqual(c.solved,{});assert.deepEqual(c.noHint,{});
   assert.equal(c.canonicalQuestState[quest.id].solved,true);
  }
+});
+
+// ---- #522, matrix of 01/12/2026 on the current catalogue: navigation, assistance,
+// chronometer, qualification window, resume and synchronisation, for a historical
+// quest, a stable-identifier quest and a simulated insertion. Pure projections only.
+const context={signedIn:true,cloudReady:true,packAllowed:true};
+const origins=[['historical',historical],['stable',recent],['inserted',artificial]];
+const won=(quest,over)=>{const progress=blank();const result=applyQuestVictory(progress,quest,facts(over));return {progress,result,record:questPerformanceRecord(quest,progress)}};
+
+test('navigation: a won predecessor opens the next quest the same way over the whole catalogue',()=>{
+ const progress=blank(),early={};
+ for(let i=0;i<withArtificial.length-1;i++){
+  const previous=withArtificial[i],next=withArtificial[i+1];
+  const before=catalogueQuestDecision(next,progress,withArtificial,context);
+  applyQuestVictory(progress,previous,facts());
+  assert.deepEqual(catalogueQuestDecision(next,progress,withArtificial,context),{status:'ready',reason:'sequential'},previous.id+' → '+next.id);
+  if(before.status==='prerequisite')assert.equal(before.questId,previous.id,next.id+' waits for its direct predecessor');
+  else{
+   assert.equal(before.status,'ready',next.id);
+   (early[before.reason]??=[]).push({previous,next});
+  }
+ }
+ // Reaching a quest before its predecessor is never an effect of the engine chosen:
+ // a new pack opens on its first quest (business rule), and two named compatibility
+ // reasons keep what earlier publications had already opened to players.
+ assert.deepEqual(Object.keys(early).sort(),['historical-access','preserved-frontier','sequential']);
+ for(const {previous,next} of early.sequential)assert.notEqual(previous.packId,next.packId,next.id+' opens its pack');
+ for(const {previous,next} of early['preserved-frontier']){
+  assert.notEqual(next.legacyIndex,null,next.id+' was already published');assert.equal(previous.legacyIndex,null,previous.id+' was inserted before it');
+ }
+ // The simulated insertion gets no compatibility shortcut.
+ assert.ok(!Object.values(early).flat().some(pair=>pair.next.id===artificial.id));
+});
+
+test('assistance and chronometer: same thresholds and same badges for the three origins',()=>{
+ assert.equal(new Set([historical,recent,artificial].map(q=>speedTargetSeconds(q.legacyIndex??q.ordinal-1))).size,1);
+ for(const over of [{seconds:59},{seconds:60},{seconds:59,assistanceUsed:true},{seconds:59,hintUsed:true,assistanceUsed:true},{seconds:59,mistakeCommitted:true}]){
+  const [h,s,a]=origins.map(([,quest])=>won(quest,over).result.savedPerformance);
+  assert.deepEqual(s.badges,h.badges,JSON.stringify(over));assert.deepEqual(a.badges,h.badges,JSON.stringify(over));
+  assert.deepEqual(s.run,h.run,JSON.stringify(over));assert.deepEqual(a.run,h.run,JSON.stringify(over));
+ }
+ assert.equal(won(historical,{seconds:59}).result.savedPerformance.badges.speed,true,'under the minute');
+ assert.equal(won(recent,{seconds:60}).result.savedPerformance.badges.speed,false,'the minute itself is too late');
+ for(const [,quest] of origins)assert.deepEqual(questLearningRules(quest.ordinal),questLearningRules(recent.ordinal),quest.id+' follows its visible ordinal');
+});
+
+test('qualification: one 15-minute window from the qualifying start, for the three origins',()=>{
+ const at=Date.parse(facts().qualifiedAt),remaining=[];
+ for(const [label,quest] of origins){
+  const {progress,record}=won(quest);
+  assert.equal(record.lastQualifiedAt,facts().qualifiedAt,label);
+  assert.equal(badgeCooldownRemaining(record,at+60000),BADGE_COOLDOWN_MS-60000,label);
+  assert.equal(badgeCooldownRemaining(record,at+BADGE_COOLDOWN_MS),0,label+' window closed');
+  // A replay inside the window is not a qualifying run and does not move the window.
+  applyQuestVictory(progress,quest,facts({seconds:20,qualifying:false,qualifiedAt:new Date(at+5*60000).toISOString()}));
+  const after=questPerformanceRecord(quest,progress);
+  assert.equal(after.lastQualifiedAt,facts().qualifiedAt,label);
+  remaining.push(JSON.stringify([after.badges,after.bestTime,after.attempts,after.lastQualifiedDay]));
+ }
+ assert.equal(new Set(remaining).size,1,'same record after a replay inside the window: '+remaining.join(' | '));
+ // The start journal is keyed by quest identifier only.
+ const store=new Map(),storage={getItem:k=>store.get(k)??null,setItem:(k,v)=>void store.set(k,v)};
+ for(const [label,quest] of origins){
+  assert.equal(recordQualifyingStart(storage,'owner',quest.id,at,at),true,label);
+  assert.equal(qualifyingStartedAt(storage,'owner',quest.id),new Date(at).toISOString(),label);
+  assert.equal(qualifyingStartedAt(storage,'other',quest.id),null,label+' per account');
+ }
+});
+
+test('resume and synchronisation: a saved profile reloads and compares the same way',()=>{
+ for(const [label,quest] of origins){
+  const {progress,record}=won(quest);
+  const reloaded=JSON.parse(JSON.stringify(progress));
+  assert.equal(questCompleted(quest,reloaded),true,label+' still completed after a reload');
+  assert.deepEqual(questPerformanceRecord(quest,reloaded),record,label+' same record');
+  const again=applyQuestVictory(reloaded,quest,facts({seconds:30}));
+  assert.equal(again.firstCompletion,false,label+' no second first completion after a resume');
+  assert.equal(reloaded.xp,progress.xp,label);
+  // A cloud copy without the victory is not the same profile; an identical one is.
+  const cloud={...blank(),badges:{}},local={...JSON.parse(JSON.stringify(progress)),badges:{}};
+  assert.equal(sameCloudProfile(local,JSON.parse(JSON.stringify(local))),true,label);
+  assert.equal(sameCloudProfile(cloud,local),false,label+' a stale copy is told apart');
+ }
+});
+
+// Save formats are a contract with existing players: these field lists may grow,
+// never lose a field, and a historical quest never moves to the stable zone.
+test('save formats are preserved for existing profiles',()=>{
+ const h=won(historical),s=won(recent);
+ for(const key of ['version','questIndex','badges','bestTime','time','stars','attempts','lastQualifiedDay','lastQualifiedAt'])
+  assert.ok(key in h.progress.performances[historical.legacyIndex],'historical record keeps '+key);
+ assert.equal(h.progress.solved[historical.legacyIndex],1);
+ assert.equal(h.progress.performances[historical.legacyIndex].questIndex,historical.legacyIndex);
+ const stable=s.progress.canonicalQuestState[recent.id];
+ for(const key of ['gridRevision','solved','badges','stars','performance','runPerformance'])assert.ok(key in stable,'stable record keeps '+key);
+ for(const key of ['version','badges','bestTime','time','stars','attempts','lastQualifiedDay','lastQualifiedAt'])
+  assert.ok(key in stable.runPerformance,'stable run record keeps '+key);
+ // The run record is the same structure in both zones, apart from the numeric index.
+ const {questIndex,quest,milestone,...numeric}=h.progress.performances[historical.legacyIndex];
+ assert.deepEqual(Object.keys(numeric).sort(),Object.keys(stable.runPerformance).sort());
+ assert.deepEqual([quest,milestone],[false,null]);
+ assert.deepEqual(Object.keys(s.progress.performances),[],'a stable quest writes no numeric record');
+ assert.equal(recent.id in h.progress.canonicalQuestState,false);
 });
