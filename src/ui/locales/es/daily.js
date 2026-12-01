@@ -31,6 +31,7 @@ export default Object.freeze({
   'daily.pushOtherDevice': "Recordatorio activado en tu cuenta, aún no en este dispositivo.",
   'daily.pushOff': "Recordatorio desactivado en tu cuenta.",
   'daily.pushUnavailable': "Los recordatorios no están disponibles en este momento.",
+  'daily.pushCode': "Código: {code}",
   'daily.pushError': "No se pudieron cambiar los recordatorios. Inténtalo de nuevo.",
   'daily.pushUnlink': "Quitar este dispositivo",
   'daily.pushBlockedTitle': "Notificaciones desactivadas",
