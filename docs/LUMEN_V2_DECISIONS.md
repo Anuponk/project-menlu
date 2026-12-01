@@ -95,7 +95,7 @@ sans décision explicite.
 | Victoire E14 | « ↻ Rejouer » | Victoire et revue, nouvelle tentative | Comblé (D28) |
 | Victoire E14 | Motif du défi remarquable (`successChallengeReason`, « Maîtrise du premier coup ») | Affiché à la maîtrise au premier essai | Comblé (D28) |
 | Victoire E14 | « ✦ Mon ciel » | Onglet Mon ciel (barre du bas) | Déplacé, cohérent avec D6 |
-| En-tête | « Partager Lumen » (`shareLumen`, `mapShareLumen`) | Mon espace › Partager | Déplacé, décidé (D27) |
+| En-tête | « Partager Lumen » (`shareLumen`, `mapShareLumen`) | Mon espace › Partager | Déplacé, décidé (D27) ; boutons V1 retirés au lot 3 de #1115 |
 | En-tête | Bouton Sons en un geste (`soundToggle`) | Dans Réglages (E37) | Déplacé, décidé (D26) |
 | En-tête | Puce « Défi du jour » (`dailyChip`) | Pastille sur Jouer + carte Défi | Remplacé, décidé (D29) |
 | Jeu E11 | Pause, Quitter/Abandonner, Règles, Annuler, Effacer, Vérifier, Indice, contrôle guidé | Présents (abandon dans la pause) | Conforme |

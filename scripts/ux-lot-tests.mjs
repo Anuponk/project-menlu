@@ -62,7 +62,7 @@ function dailyDotContext(){
  const store=new Map(),chips=[];
  const c={localStorage:{getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,String(v))},JSON,
   DAILY_DONE_KEY:'lumenDailyDoneV1',readPendingDaily:()=>null,lumenUser:{id:'owner-1'},dailyQuestToday:{day:'2026-12-01'},
-  renderDailyChip:(today,owner)=>chips.push([today.day,owner,c.dailyChipState(today.day,owner)]),renderDailyQuestBanner(){}};
+  renderDailyChip:(today,owner)=>chips.push([today.day,owner,c.dailyChipState(today.day,owner)])};
  vm.createContext(c);for(const name of ['dailyChipState','rememberDailyDone','noteOfficialDaily'])vm.runInContext(functionSource(source,name),c);
  return {c,chips};
 }
