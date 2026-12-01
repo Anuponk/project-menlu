@@ -7175,7 +7175,7 @@ function syncV2Hints(){
   v2Hints.sync({badgesButton,dailyTab,blocked});
  });
 }
-function renderMap(){queueMicrotask(syncV2Hints);
+function renderMap(){if(typeof syncV2Hints==="function")Promise.resolve().then(syncV2Hints);
  maybeShowStreakLoss();
  // Refresh the streak from the same live daily state used by its help dialog.
  // Previously this card retained the initial 0 until another daily event fired.
