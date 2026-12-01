@@ -289,7 +289,7 @@ changed local bytes, account/session switch and failed archival. The existing
 `quota-recovery-browser.mjs` also executes native storage/Web Crypto/backup
 installation with simulated RPC. Physical-device confirmation remains separate.
 
-Quest convergence (#522): `quest-policy-tests`, `quest-victory-parity-tests`, `quest-parity-matrix-tests` (historical/recent/artificial quest matrix, docs/validation/2026-11-20-quest-parity-residual-522.md),
+Quest convergence (#522): `quest-policy-tests`, `quest-victory-parity-tests`, `quest-parity-matrix-tests` (historical/stable/inserted quest matrix: rewards, badges, access, whole-catalogue navigation, chronometer threshold, 15-minute qualification window, resume, profile comparison and frozen save formats; docs/validation/2026-11-20-quest-parity-residual-522.md and 2026-12-01-quest-parity-522.md),
 `quest-command-tests` and `admin-recent-players-tests` cover visible rules,
 same-run rewards, receipt/current-profile/account guards and stable analytics.
 `quest-policy-browser` joins the standard browser runner; learning/account/
