@@ -4,7 +4,7 @@
 // Writes the board and sky captures in src/landing/. The social previews
 // (og.jpg, og-en.jpg) are built from this board capture by promo-og-assets.mjs (#932).
 import fs from 'node:fs';
-import {connectBrowser,navigateAndWait,acknowledgeLearningMilestones} from './cdp-client.mjs';
+import {connectBrowser,navigateAndWait,acknowledgeLearningMilestones,playFromSky} from './cdp-client.mjs';
 import {canonicalQuestList} from '../src/campaign/canonical-quests.js';
 
 const url=new URL(process.env.LUMEN_TEST_URL||'http://127.0.0.1:8000/');
@@ -30,6 +30,8 @@ await send('Page.addScriptToEvaluateOnNewDocument',{source:`localStorage.setItem
 await navigateAndWait({send,evaluate},'Page.navigate',{url:qa.href});
 await until('!!window.lumenDiagnostics&&!!lumenDiagnostics.snapshot().state','app ready');
 await acknowledgeLearningMilestones(evaluate);
+// #1115: the V2 arrival is Mon ciel; the board capture starts from the Jouer tab.
+await playFromSky(evaluate);await sleep(400);
 await evaluate(`(()=>{for(const id of ['questGo','attemptMask'])if(!document.getElementById(id)?.hidden)document.getElementById(id)?.click();for(const id of ['qaBanner'])document.getElementById(id)?.setAttribute('hidden','')})()`);
 await sleep(600);
 // Place three correct Gardiens so the board reads as a game in progress.
