@@ -30,6 +30,7 @@ export default Object.freeze({
   'daily.pushOtherDevice': "Reminder on for your account, not yet on this device.",
   'daily.pushOff': "Reminder off for your account.",
   'daily.pushUnavailable': "Reminders are currently unavailable.",
+  'daily.pushCode': "Code: {code}",
   'daily.pushError': "Could not change reminders. Try again.",
   'daily.pushUnlink': "Remove this device",
   'daily.pushBlockedTitle': "Notifications turned off",

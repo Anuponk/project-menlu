@@ -318,13 +318,16 @@ export function setupDailyPushSettings({client,document,t,context=()=>'desktop',
   try{storage?.setItem(RESUME_KEY,JSON.stringify({owner:state.owner,at:now()}))}catch{}
   openUrl(SETTINGS_INTENT);
  }
+ // #1034: a failed attempt shows a short technical code on this device only (nothing is
+ // sent), so a real test tells which step failed: the permission or the push subscription.
+ let failureCode='';
  async function run(task,target=status){
   if(working)return;
   working=true;render();
-  let message='';
-  try{message=await task()??''}catch{message='daily.pushError'}
+  let message='';failureCode='';
+  try{message=await task()??''}catch(error){message='daily.pushError';failureCode=String(error?.name||'Error')+': '+String(error?.message||'').slice(0,80)}
   working=false;await refresh({fresh:true});
-  if(message)target.textContent=t(message);
+  if(message)target.textContent=t(message)+(failureCode?' ('+t('daily.pushCode',{code:failureCode})+')':'');
  }
  function change(action,fromOffer=false){
   if(!state)return;
@@ -332,6 +335,7 @@ export function setupDailyPushSettings({client,document,t,context=()=>'desktop',
    if(action==='enable'){
     const changed=await client.enable(state);
     if(changed&&fromOffer)offer.hidden=true;
+    if(!changed)failureCode='permission='+client.permission()+' support='+(client.supported?1:0)+' key='+(state?.vapidPublicKey?1:0)+' available='+(state?.available?1:0);
     return changed?'':client.permission()==='denied'?'daily.pushDenied':'daily.pushError';
    }
    if(action==='unlink')await client.unlinkDevice(state);
