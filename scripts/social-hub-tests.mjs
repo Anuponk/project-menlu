@@ -18,15 +18,14 @@ assert.equal(socialBadgeText(-1),'');
 
 const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const count=id=>(html.match(new RegExp('id="'+id+'"','g'))||[]).length;
-for(const id of ['openSocial','socialHub','socialBadge','openFriends','openMyChallenges','inviteLumenFriends','friendsBadge','challengeUnreadBadge','openDaily','openDailyWeek'])
+for(const id of ['socialHub','socialBadge','openFriends','openMyChallenges','inviteLumenFriends','friendsBadge','challengeUnreadBadge','openDaily','openDailyWeek'])
  assert.equal(count(id),1,id+' exists exactly once');
 const hub=html.slice(html.indexOf('id="socialHub"'),html.indexOf('id="myChallengesModal"'));
 for(const id of ['openFriends','openMyChallenges','inviteLumenFriends','friendsBadge','challengeUnreadBadge'])
  assert(hub.includes('id="'+id+'"'),id+' lives in the social panel (no duplicate entry)');
 assert(!hub.includes('id="openDaily"'),'the direct daily entry stays in « Mes quêtes »');
-const head=html.slice(html.indexOf('class="head-actions"'),html.indexOf('id="mobileAccount"'));
-assert(head.includes('id="openSocial"'),'social icon in the top-right actions');
-assert.match(html,/id="openSocial"[^>]*aria-label="Espace social"[^>]*aria-haspopup="dialog"[^>]*aria-expanded="false"[^>]*aria-controls="socialHub"/);
+// #1115 lot 7: no V1 header icon nor hub close button; the V2 Social tab opens the hub.
+assert(!html.includes('id="openSocial"')&&!html.includes('id="socialHubClose"'),'no V1 social controls');
 const order=['socialDaily','openMyChallenges','socialRankings','openFriends','socialNotifications','inviteLumenFriends'].map(id=>hub.indexOf('id="'+id+'"'));
 assert.deepEqual([...order].sort((a,b)=>a-b),order,'sections in the agreed order');
 console.log('social hub tests passed');

@@ -41,6 +41,10 @@ export function shellState({
   };
 }
 
+// The sound control's own icons (the V1 header button is gone).
+const SOUND_ICONS =
+  '<svg class="icon icon-sound-on" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg><svg class="icon icon-sound-off" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="m16 9.5 5 5m0-5-5 5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+
 const TABS = [
   ['play', '▷', 'v2.navPlay'],
   ['sky', '✦', 'v2.navSky'],
@@ -55,7 +59,6 @@ const BLOCKING = [
   'tutorialOverlay',
   'endgameOverlay',
   'dailyCelebration',
-  'skyTour',
 ];
 
 // #1101 · E27 Social and E35 Mon espace: V2 section headings over the existing entries.
@@ -89,6 +92,13 @@ export function createV2Shell({
   // the board in progress; other tabs close it).
   onTab = () => {},
   getHeading = () => ({ label: t('sky.title') }),
+  // #1115 lot 7: the shell drives functions, never hidden V1 buttons. The click fallbacks
+  // only serve unit fixtures that still build the former controls.
+  soundSetting = null,
+  social = null,
+  onOpenSky = null,
+  onCloseMap = null,
+  dailyState = () => null,
 } = {}) {
   const $ = (id) => doc.getElementById(id);
   const root = doc.documentElement;
@@ -116,8 +126,8 @@ export function createV2Shell({
   };
 
   function closeSurfaces({ keepMap = false, keepHub = false } = {}) {
-    if (!keepMap && visible('mapModal')) click('closeMap');
-    if (!keepHub && visible('socialHub')) click('socialHubClose');
+    if (!keepMap && visible('mapModal')) onCloseMap ? onCloseMap() : click('closeMap');
+    if (!keepHub && visible('socialHub')) social ? social.close() : click('socialHubClose');
     if (visible('groupRankingModal')) click('groupRankingClose');
     if (visible('v2Competition') || doc.body.dataset.v2CompetitionContext === 'true')
       click('v2CompetitionClose');
@@ -127,11 +137,11 @@ export function createV2Shell({
     play: () => closeSurfaces(),
     sky: () => {
       closeSurfaces({ keepMap: true });
-      if (!visible('mapModal')) click('openSky');
+      if (!visible('mapModal')) onOpenSky ? onOpenSky() : click('openSky');
     },
     social: () => {
       closeSurfaces({ keepHub: true });
-      if (!visible('socialHub')) click('openSocial');
+      if (!visible('socialHub')) social ? social.open() : click('openSocial');
       else click('socialHubBack');
     },
     rankings: () => {
@@ -219,7 +229,8 @@ export function createV2Shell({
     bell.addEventListener('click', () => go.notifications());
     // D26: sounds become a Mon espace setting driving the existing toggle.
     $('mySpaceSound')?.addEventListener('click', () => {
-      click('soundToggle');
+      if (soundSetting) soundSetting.toggle();
+      else click('soundToggle');
       syncSound();
     });
     for (const [host, key, label] of GROUPS) {
@@ -247,9 +258,10 @@ export function createV2Shell({
     sound.type = 'button';
     sound.id = 'v2Sound';
     sound.classList.add('v2-sound', 'head-icon', 'v2-only');
-    for (const icon of $('soundToggle')?.querySelectorAll('svg') ?? []) sound.append(icon.cloneNode(true));
+    sound.innerHTML = SOUND_ICONS;
     sound.addEventListener('click', () => {
-      click('soundToggle');
+      if (soundSetting) soundSetting.toggle();
+      else click('soundToggle');
       syncSound();
     });
     top.append(logo, context, sound, bell);
@@ -263,8 +275,7 @@ export function createV2Shell({
   }
 
   function syncSound() {
-    const toggle = $('soundToggle');
-    const on = toggle?.dataset.sound !== 'off';
+    const on = soundSetting ? soundSetting.enabled() : $('soundToggle')?.dataset.sound !== 'off';
     if (sound) {
       sound.dataset.sound = on ? 'on' : 'off';
       sound.setAttribute('aria-label', t(on ? 'app.mute' : 'app.unmute'));
@@ -305,9 +316,10 @@ export function createV2Shell({
             )
           ),
       ),
-      dailyChip: chip ? { hidden: chip.hidden, state: chip.dataset.state } : null,
+      dailyChip: dailyState() ?? (chip ? { hidden: chip.hidden, state: chip.dataset.state } : null),
       socialCount:
         notificationCount() ??
+        social?.total?.() ??
         Number.parseInt($('socialBadge')?.hidden ? '0' : $('socialBadge')?.textContent, 10),
     });
   }
@@ -368,7 +380,6 @@ export function createV2Shell({
         'socialRankingsView',
         'socialNotificationsView',
         'groupRankingModal',
-        'dailyChip',
         'socialBadge',
         'v2PlayHome',
         ...BLOCKING,

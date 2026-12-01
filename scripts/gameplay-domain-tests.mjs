@@ -20,7 +20,7 @@ test('a server-confirmed acquired replay is independent of a wallet-only hold fo
 });
 test('a direct historical replay start cannot erase an attempt or replace its board while access is held',()=>{
  const source=fs.readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
- let changed=0;const ctx={skyTourActive:()=>false,questIsAccessible:()=>false,attemptEngine:{snapshot:()=>({state:'COMPLETED'}),clear:()=>changed++},
+ let changed=0;const ctx={questIsAccessible:()=>false,attemptEngine:{snapshot:()=>({state:'COMPLETED'}),clear:()=>changed++},
   document:{getElementById:()=>({})},loadPuzzle:()=>changed++,refreshJourney:()=>changed++,canonicalActiveQuest:null,levelIndex:1,replayMode:false};
  vm.createContext(ctx);vm.runInContext(functionSource(source,'launchReplay'),ctx);ctx.launchReplay(10);
  assert.equal(changed,0);assert.equal(ctx.levelIndex,1);
@@ -28,7 +28,7 @@ test('a direct historical replay start cannot erase an attempt or replace its bo
 test('choosing another acquired replay retires only the old pending presentation, keeping its captured operation',()=>{
  const source=fs.readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8'),client={},captured={operationId:'first-reset-0',reward:{facts:{seconds:45}}};
  const pending={userId:'a',client,attemptId:'first',questId:'first-quest'},rows=new Map([['original',JSON.stringify(captured)]]);let state='RUNNING',cleared=0;
- const ctx={pendingVictoryView:pending,lumenUser:{id:'a'},lumenSupabase:client,skyTourActive:()=>false,questIsAccessible:()=>true,
+ const ctx={pendingVictoryView:pending,lumenUser:{id:'a'},lumenSupabase:client,questIsAccessible:()=>true,
   attemptEngine:{snapshot:()=>({state,attemptId:'first'}),complete:()=>{state='COMPLETED'},clear:()=>cleared++},
   syncPresentation:{celebration(){}},hideSuccess(){},canonicalActiveQuest:null,levelIndex:0,replayMode:false,
   pendingRevealOpen:()=>true,closeUnifiedSkyReveal:()=>{closed++},

@@ -34,12 +34,11 @@ test('actual assistance controls and onboarding follow visible milestones at dif
   const nodes=new Map();const node=id=>{if(!nodes.has(id))nodes.set(id,{hidden:true,style:{},dataset:{},classList:{add(){},remove(){}}});return nodes.get(id)};
   const ctx={QUEST_MILESTONES,questLearningRules,activeQuestOrdinal:()=>ordinal,levelIndex,replayMode:false,socialChallenge:null,lumenUser:null,
    lumenProgress:{},onboardingPreferences:{auto:()=>true},scriptedLearningActive:()=>ordinal===1,localStorage:{getItem:()=>null},document:{getElementById:node},pauseGameClock(){}};
-  vm.createContext(ctx);for(const fn of ['configureLearningMode','maybeShowBadgeMilestone','maybeShowAutonomy','learningSkyDiscoveryRequired'])vm.runInContext(functionSource(source,fn),ctx);
+  vm.createContext(ctx);for(const fn of ['configureLearningMode','maybeShowBadgeMilestone','maybeShowAutonomy'])vm.runInContext(functionSource(source,fn),ctx);
   ctx.configureLearningMode();assert.equal(node('autoCross').disabled,true);assert.equal(node('autoCross').checked,false);assert.equal(node('autoCrossWrap').hidden,true);
   assert.equal(node('guidedErrors').disabled,ordinal<6);assert.equal(node('guidedErrors').checked,ordinal<11);
   ctx.maybeShowBadgeMilestone();assert.equal(node('badgeUnlockOverlay').hidden,true);
   ctx.maybeShowAutonomy();assert.equal(node('autonomyOverlay').hidden,ordinal!==11);
-  assert.equal(ctx.learningSkyDiscoveryRequired(),false);
  }
 });
 
@@ -103,7 +102,7 @@ test('cold startup reads an already started attempt before access can replace it
 test('launching a replay clears a terminal attempt for either saved quest format',()=>{
  const source=fs.readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
  for(const state of ['COMPLETED','ABANDONED'])for(const canonical of [false,true]){
-  let cleared=0;const ctx={leavePendingVictoryForNavigation:()=>{},questIsAccessible:()=>true,skyTourActive:()=>false,questIsCompleted:()=>true,canonicalQuestAvailable:()=>true,
+  let cleared=0;const ctx={leavePendingVictoryForNavigation:()=>{},questIsAccessible:()=>true,questIsCompleted:()=>true,canonicalQuestAvailable:()=>true,
    lumenProgress:{},badgeCooldownRemaining:()=>0,questCooldownRemaining:()=>0,questPerformanceRecord:()=>({}),lumenUser:null,currentQuestPosition:()=>0,currentQuestLimit:()=>100,
    attemptEngine:{snapshot:()=>({state}),clear:()=>cleared++},document:{getElementById:()=>({})},loadPuzzle(){},refreshJourney(){}};
   vm.createContext(ctx);vm.runInContext(functionSource(source,canonical?'startCanonicalQuest':'launchReplay'),ctx);

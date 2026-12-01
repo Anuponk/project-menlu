@@ -131,7 +131,7 @@ export function createConstellationFactDialog(
     button.setAttribute('aria-controls', dialog.id);
     button.textContent = 'ⓘ';
     button.addEventListener('click', () => {
-      if (map.querySelector('#skyTour:not([hidden])') || dialog.open) return;
+      if (dialog.open) return;
 
       opener = button;
       populatePicker();

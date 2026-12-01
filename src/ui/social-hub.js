@@ -19,10 +19,11 @@ export function socialBadgeText(total){
  return n?n>99?'99+':String(n):'';
 }
 
-export function setupSocialHub({doc=document,t=key=>key,isSignedIn=()=>false,extraCount=()=>0,onOpen=()=>{},onSignIn=null,notifications=null,menuTitleKey=()=>'social.title'}={}){
+export function setupSocialHub({doc=document,t=key=>key,isSignedIn=()=>false,extraCount=()=>0,onOpen=()=>{},onSignIn=null,notifications=null,menuTitleKey=()=>'social.title',returnFocusFallback=()=>null}={}){
  const $=id=>doc.getElementById(id);
+ // #1115 lot 7: no V1 header trigger any more; the V2 Social tab opens the hub.
  const trigger=$('openSocial'),hub=$('socialHub');
- if(!trigger||!hub)return null;
+ if(!hub)return null;
  const badge=$('socialBadge'),menu=$('socialHubMenu'),close=$('socialHubClose');
  const views={menu,rankings:$('socialRankingsView'),notifications:$('socialNotificationsView')};
  // #929: pending circle invitations join the existing counters.
@@ -33,7 +34,7 @@ export function setupSocialHub({doc=document,t=key=>key,isSignedIn=()=>false,ext
  function refreshBadge(){
   const n=total(),text=socialBadgeText(n);
   if(badge){badge.hidden=!n;badge.textContent=text}
-  trigger.setAttribute('aria-label',n?t('social.openWithCount',{count:n}):t('social.open'));
+  trigger?.setAttribute('aria-label',n?t('social.openWithCount',{count:n}):t('social.open'));
   const notif=$('socialNotificationsCount');if(notif){notif.hidden=!n;notif.textContent=text}
  }
  // Mirror the Défi du jour entry of « Mes quêtes » (#882 owns availability).
@@ -83,18 +84,18 @@ export function setupSocialHub({doc=document,t=key=>key,isSignedIn=()=>false,ext
   if(!hub.hidden)return;
   returnFocus=doc.activeElement;
   refreshDaily();refreshAccount();refreshBadge();
-  hub.hidden=false;trigger.setAttribute('aria-expanded','true');
+  hub.hidden=false;trigger?.setAttribute('aria-expanded','true');
   show('menu');onOpen();
   if(notifications&&isSignedIn())void notifications.refresh().then(refreshBadge);
  }
  function hide({restore=true}={}){
   if(hub.hidden)return;
-  hub.hidden=true;trigger.setAttribute('aria-expanded','false');
-  if(restore)(returnFocus&&doc.contains(returnFocus)?returnFocus:trigger).focus?.({preventScroll:true});
+  hub.hidden=true;trigger?.setAttribute('aria-expanded','false');
+  if(restore)(returnFocus&&doc.contains(returnFocus)?returnFocus:(trigger||returnFocusFallback()))?.focus?.({preventScroll:true});
   returnFocus=null;
  }
 
- trigger.addEventListener('click',()=>hub.hidden?open():hide());
+ trigger?.addEventListener('click',()=>hub.hidden?open():hide());
  close?.addEventListener('click',()=>hide());
  $('socialHubBack')?.addEventListener('click',()=>show('menu'));
  $('socialRankings')?.addEventListener('click',()=>show('rankings'));

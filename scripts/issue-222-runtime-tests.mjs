@@ -104,7 +104,7 @@ assert.match(gameScreen,/const legacy=quest\.legacyIndex,solved=legacy!==null\?!
 assert.match(gameScreen,/function historicalContinuationAllowed\(index\)/);
 assert.match(gameScreen,/function activeQuest\(\)\{return canonicalActiveQuest\?\?canonicalQuestForLegacy\(levelIndex\)\}/);
 assert.match(gameScreen,/const played=activeQuest\(\),targetConstellationId=played\.constellationId/);
-assert.match(gameScreen,/openJourneyMap\(true,\{detail:true,advanceOnClose:!inBadgeJourney\(\),learningTour,questIndex:targetLegacyIndex,constellationId:targetConstellationId\}\)/);
+assert.match(gameScreen,/openJourneyMap\(true,\{detail:true,advanceOnClose:!inBadgeJourney\(\),questIndex:targetLegacyIndex,constellationId:targetConstellationId\}\)/);
 const skyNavigationSource=fs.readFileSync(new URL("../src/ui/sky-navigation.js",import.meta.url),"utf8");
 assert.match(skyNavigationSource,/open\(\{detail:showDetail=false,questIndex=null,constellationId=null\}/);
 assert.match(skyNavigationSource,/Number\.isInteger\(questIndex\)\?questIndex:getQuest\(\)/);

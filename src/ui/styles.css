@@ -433,7 +433,7 @@ body.account-switch-hold .mobile-auth-popover:not([hidden]){z-index:5100}
 /* #749: formerly (max-width:700px); now every width */
 .learning-board-wrap.is-learning{padding-top:0}
 
-.sky-tour{margin:8px 0 12px;padding:10px 12px;border:1px solid rgba(232,189,100,.45);border-radius:12px;background:rgba(232,189,100,.08);display:grid;gap:6px}.sky-tour[hidden]{display:none}.sky-tour strong{color:#ffe3a1}.sky-tour span{font-size:12px;line-height:1.4;color:#c8d8e5}.sky-tour button{justify-self:end;padding:6px 10px}
+
 
 /* Social challenges (#18) */
 .remarkable-challenge{margin:10px 0;padding:12px;border:1px solid rgba(255,222,126,.45);border-radius:14px;background:rgba(255,214,96,.08);display:grid;gap:3px;text-align:center}.remarkable-challenge[hidden]{display:none}.remarkable-challenge strong{color:#ffe39a;font-size:13px;letter-spacing:.08em}.remarkable-challenge span{color:#dcecff;font-size:12px}
@@ -492,7 +492,7 @@ body.daily-mode #board{box-shadow:0 0 0 3px var(--daily-accent),0 0 28px rgba(24
 .onboarding-control-focus{outline:3px solid #ffe1a0;outline-offset:4px;border-radius:8px}
 .onboarding-control-focus input{min-width:24px;min-height:24px}
 
-.sky-tour-focus{position:relative;z-index:3;outline:3px solid rgba(95,220,255,.9);outline-offset:5px;border-radius:14px;box-shadow:0 0 0 9999px rgba(2,8,18,.38),0 0 28px rgba(95,220,255,.32)}
+
 
 /* Mon ciel: bounded height, one responsive component for every catalogue. */
 #mapModal{display:flex;align-items:center;justify-content:center;padding:12px;overflow:hidden}#mapModal[hidden]{display:none}
@@ -520,7 +520,7 @@ body.daily-mode #board{box-shadow:0 0 0 3px var(--daily-accent),0 0 28px rgba(24
 #mapModal .constellation-fact-button:focus-visible{outline:2px solid #a9e8f6;outline-offset:-2px}
 .sky-fact-label{display:flex;align-items:center;gap:4px;min-width:0}
 .sky-fact-label .sky-name{overflow-wrap:anywhere}
-#mapModal:has(#skyTour:not([hidden])) .constellation-fact-button{display:none}
+
 .constellation-fact{box-sizing:border-box;width:min(440px,calc(100% - 24px));max-height:calc(100dvh - 24px);padding:18px 20px;border:1px solid #34516b;border-radius:18px;background:#0d2030;color:#e8f7ff;overflow:auto;overscroll-behavior:contain;text-align:left}
 .constellation-fact::backdrop{background:rgba(3,7,13,.76)}
 .constellation-fact-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -537,8 +537,8 @@ body.daily-mode #board{box-shadow:0 0 0 3px var(--daily-accent),0 0 28px rgba(24
 .map-detail{display:flex;flex-direction:column;gap:8px;min-height:0;flex:1}.constellation-back{align-self:flex-start;padding:6px 10px;font-size:12px;flex:0 0 auto}
 #mapDetail .puzzle-grid{margin:0;grid-template-columns:repeat(auto-fit,minmax(46px,1fr));gap:6px;flex:0 0 auto;max-height:150px;overflow:hidden}#mapDetail .puzzle-card{min-width:0;min-height:42px;padding:6px}
 #mapDetail .performance-legend{margin:0;flex:0 0 auto;gap:8px;font-size:11px}#mapDetail .sky-card{margin:0;min-height:0;flex:1;overflow:hidden;padding:10px;display:flex;flex-direction:column}#mapDetail .sky-svg{flex:1;min-height:0;max-height:200px;width:100%}
-#mapModal .my-challenges-entry{flex:0 0 auto;margin:0;padding:8px}#mapModal .sky-tour{margin:0;flex:0 0 auto;padding:8px;gap:4px}
-#mapModal:has(.sky-tour:not([hidden])):not([data-tour-target="skyNavigation"]) .sky-navigation{display:none}
+#mapModal .my-challenges-entry{flex:0 0 auto;margin:0;padding:8px}
+
 .adventure-notice{position:absolute;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;background:rgba(2,8,18,.85);padding:20px;border-radius:20px}.adventure-notice>div{padding:20px;max-width:380px;border:1px solid #31506e;border-radius:18px;background:#102235}.adventure-notice p{font-size:14px;line-height:1.5;color:#bfd1df}
 #mapDetail[hidden],#sectorTabs[hidden],#constellationPages[hidden],#adventureNotice[hidden]{display:none}
 #playReviewStatus{margin:0;color:#b9d8e8;font-size:.8rem}
@@ -1572,19 +1572,18 @@ html body .game-core .actions>#new.action-reset{width:44px;min-width:44px;paddin
 html body .game-core .actions>#new.action-reset:hover,html body .game-core .actions>#new.action-reset:focus-visible{opacity:1}
 
 /* #898 Lot 4 · Espace social: one entry point, existing screens, no animation. */
-.social-entry{position:relative;font-size:16px;line-height:1}
 .social-badge{position:absolute;top:-4px;right:-4px;display:inline-grid;place-items:center;min-width:17px;height:17px;padding:0 3px;box-sizing:border-box;border-radius:9px;background:#ffcc63;color:#07111d;font-size:10px;font-weight:900;line-height:1;pointer-events:none;box-shadow:0 0 0 2px #07131f}
 .social-badge[hidden]{display:none}
 .social-hub-card{display:flex;flex-direction:column;gap:10px}
 .social-hub .social-head h2{flex:1;margin:0;font-size:20px}
-.social-hub-back,.social-hub-close{flex:0 0 auto;width:44px;height:44px;padding:0;border-radius:50%;font-size:20px;line-height:1}
+.social-hub-back{flex:0 0 auto;width:44px;height:44px;padding:0;border-radius:50%;font-size:20px;line-height:1}
 .social-hub-back[hidden]{display:none}
 .social-hub-menu,.social-hub-list{display:grid;gap:8px}
 .social-hub-menu[hidden],.social-hub-view[hidden]{display:none}
 .social-hub-item{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:10px 12px;border-radius:14px;text-align:left;background:rgba(104,231,255,.06);border:1px solid rgba(104,231,255,.18);color:#edfaff}
 .social-hub-item[hidden]{display:none}
 .social-hub-item:hover,.social-hub-item:focus-visible{background:rgba(104,231,255,.13);border-color:rgba(104,231,255,.45)}
-.social-hub-item:focus-visible,.social-hub-back:focus-visible,.social-hub-close:focus-visible,.social-entry:focus-visible{outline:3px solid #68e7ff;outline-offset:2px}
+.social-hub-item:focus-visible,.social-hub-back:focus-visible{outline:3px solid #68e7ff;outline-offset:2px}
 .social-hub-icon{flex:0 0 28px;font-size:20px;text-align:center}.social-hub-icon .daily-icon{margin:0 auto;width:20px;height:20px}
 .social-hub-label{flex:1 1 auto;display:grid;gap:2px;min-width:0}
 .social-hub-label strong{font-size:15px}
@@ -1747,9 +1746,9 @@ html body .game-core .actions>#new.action-reset:hover,html body .game-core .acti
 .head-actions .head-icon:hover{color:#eafaff;border-color:#3d6283}
 .head-actions .head-icon:focus-visible{outline:3px solid #68e7ff;outline-offset:2px}
 .head-actions .head-icon[aria-expanded="true"]{color:#eafaff;border-color:#68e7ff}
-#soundToggle .icon-sound-off,#soundToggle[data-sound="off"] .icon-sound-on{display:none}
-#soundToggle[data-sound="off"] .icon-sound-off{display:block}
-#soundToggle[data-sound="off"]{color:#7f94ad}
+
+
+
 .account-state-dot{position:absolute;right:2px;bottom:2px;width:9px;height:9px;border-radius:50%;border:2px solid #101d2e;display:none}
 #mobileAccount[data-state="signed"] .account-state-dot{display:block;background:#5fd39a}
 #mobileAccount[data-state="attention"] .account-state-dot{display:block;background:#f4cf78}
@@ -1850,15 +1849,15 @@ html body .game-core .actions>#new.action-reset .action-top{color:#ffb38a}
 /* #1013: the Défi du jour entry follows the monochrome header-icon charter
    (#959). No permanent yellow; the only accent is the small cyan dot of a
    challenge still to play today, like the other "something new" dots. */
-.daily-chip{display:inline-flex;align-items:center;gap:5px;min-height:44px;min-width:44px;margin:0 6px;padding:0 12px;border-radius:22px;border:1px solid #28415b;background:#101d2e;color:#b9cee1;font:inherit;font-size:13px;font-weight:800;line-height:1;white-space:nowrap;cursor:pointer;flex:0 1 auto;position:relative}
-.daily-chip[hidden]{display:none!important}
-.daily-chip-icon{display:inline-flex}.daily-icon{display:block;pointer-events:none}
-.daily-chip-state:empty{display:none}
-.daily-chip-state{color:#9be8a8}
-.daily-chip[data-state="open"]::before{content:"";position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:#68e7ff;box-shadow:0 0 0 2px #071019}
-.daily-chip:hover{color:#eafaff;border-color:#3d6283}
-.daily-chip:focus-visible{outline:3px solid #68e7ff;outline-offset:2px}
-@media (max-width:430px){.daily-chip{padding:0;width:44px;justify-content:center;margin:0 4px;flex:0 0 44px}.daily-chip-text,.daily-chip-state{display:none}.daily-chip[data-state="done"]::after{content:"✓";position:absolute;transform:translate(11px,-11px);font-size:11px;color:#9be8a8}}
+
+
+.daily-icon{display:block;pointer-events:none}
+
+
+
+
+
+
 
 /* #1010: technical journal attached to a report (cockpit, read on demand). */
 .admin-feedback-journal summary{cursor:pointer;font-size:12px;color:#9fb3c8;min-height:32px;display:flex;align-items:center}
@@ -1985,7 +1984,7 @@ html body .game-core .actions>#new.action-reset .action-top{color:#ffb38a}
 
 /* Seasonal presentation: inset decoration never changes layout or board colors. */
 body[data-seasonal="winter-stars"].daily-mode { background: var(--winter-sky); }
-body[data-seasonal="winter-stars"] :is(#dailyBanner,#socialDaily,#openDaily,#dailyChip,.daily-card-theme) {
+body[data-seasonal="winter-stars"] :is(#dailyBanner,#socialDaily,#openDaily,.daily-card-theme) {
   background-image: var(--winter-lights), linear-gradient(110deg,#34233a,#173e3b);
   background-repeat: repeat-x,repeat-x,repeat-x,repeat-x,repeat-x,no-repeat;
   background-size: 72px 16px,72px 16px,72px 16px,72px 16px,72px 16px,100% 100%;
@@ -2200,7 +2199,6 @@ html:not([data-ux="v2"]) .v2-only{display:none!important}
 /* #1115: plain cold start, until the arrival in Mon ciel (account-switch-boot.js). */
 html[data-v2-boot="pending"] :is(.game-core,#mapModal){visibility:hidden}
 .v2-nav,.v2-bell{display:none}
-html[data-ux="v2"] #soundToggle,html[data-ux="v2"] #openSocial,html[data-ux="v2"] #dailyChip{display:none!important}
 html[data-ux="v2"] .v2-bell:not([hidden]){display:inline-grid;position:relative;place-items:center}
 .v2-bell-count{position:absolute;top:-4px;right:-4px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--lumen-gold);color:#07111d;font-size:10px;font-weight:900;line-height:17px;text-align:center}
 .v2-bell-count:empty{display:none}
@@ -2228,10 +2226,9 @@ html[data-ux="v2"] .my-space-language select{max-width:45%;min-height:32px}
 #v2Sky{display:none}
 html[data-ux="v2"] #v2Sky:not([hidden]){display:grid;gap:8px;text-align:left}
 /* PR 2b: V2 owns overview and detail; the V1 detail stays mounted (hidden) for its quest actions. */
-html[data-ux="v2"] #mapModal:not(:has(#skyTour:not([hidden]))) :is(#skyNavigation,#sectorTabs,#constellationPages,#mapDetail){display:none!important}
-html[data-ux="v2"] #mapModal:has(#skyTour:not([hidden])) #v2Sky{display:none!important}
+html[data-ux="v2"] #mapModal :is(#skyNavigation,#sectorTabs,#constellationPages,#mapDetail){display:none!important}
 /* The compact V2 card owns the Défi entry. The V1 tour keeps its original entry. */
-html[data-ux="v2"] #mapModal:has(#v2Sky:not([hidden])):not(:has(#skyTour:not([hidden]))) #openDaily{display:none!important}
+html[data-ux="v2"] #mapModal:has(#v2Sky:not([hidden])) #openDaily{display:none!important}
 .v2-sky-summary{padding:8px 10px;border:1px solid #30445c;border-radius:14px;background:linear-gradient(160deg,#16233d,#0d1828)}
 .v2-sky-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .v2-sky-adventure{margin:0;font-size:18px;line-height:1.15;color:#f4f8ff}
@@ -2334,8 +2331,6 @@ html[data-ux="v2"] .game-core .status>[data-v2-label]::before{content:attr(data-
 .v2-play-rules{min-height:32px;padding:2px 10px;border:0;background:transparent;color:#bfd8ee;font-weight:900;justify-self:end}
 html[data-ux="v2"] .play-options{align-items:center}
 /* V2 navigation screens: Mon espace and the bell stay reachable above Mon ciel, Social and Classements. */
-html[data-ux="v2"]:has(:is(#mapModal,#socialHub,#groupRankingModal,#v2Competition):not([hidden])) .game-core>.head{display:flex!important;position:fixed;top:max(8px,env(safe-area-inset-top));right:10px;z-index:1460;margin:0}
-html[data-ux="v2"]:has(:is(#mapModal,#socialHub,#groupRankingModal,#v2Competition):not([hidden])) .game-core>.head>div:first-child{display:none}
 html[data-ux="v2"] #closeMap{display:none!important}
 html[data-ux="v2"] .mobile-auth-popover{position:fixed;z-index:1470}
 html[data-ux="v2"] .game-core .status>[data-v2-label]{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:0 4px}
@@ -2380,7 +2375,6 @@ html[data-ux="v2"] .social-notification-row>.social-notification{flex:1;min-widt
 html[data-ux="v2"] .social-notification-dismiss{flex:none;min-width:44px;min-height:44px;border-radius:14px;background:transparent;border:1px solid rgba(104,231,255,.18);color:#bfe9f5;font-size:20px;line-height:1}
 /* #1101 · E27 Social: Amis / Duels / Activité over the existing entries (V2 only, V1 order kept). */
 .v2-group{margin:6px 2px 0;font-size:14px;font-weight:900;color:#eafaff}
-html[data-ux="v2"] #socialHubClose{display:none}
 html[data-ux="v2"] #socialHubMenu>[data-v2-group="friends"]{order:1}
 html[data-ux="v2"] #socialHubMenu>#openFriends{order:2}
 html[data-ux="v2"] #socialHubMenu>#openCircles{order:3}
@@ -2570,8 +2564,6 @@ html[data-ux="v2"] .v2-play-zone>#hintCard #hintClose::before{content:"×";font-
 /* Jouer home (option B). */
 .v2-play-home{display:none}
 html[data-ux="v2"] .v2-play-home:not([hidden]){position:fixed;inset:0;z-index:1400;display:flex;flex-direction:column;gap:14px;padding:calc(10px + env(safe-area-inset-top)) 14px calc(76px + env(safe-area-inset-bottom));overflow:hidden;background:linear-gradient(#111c2e,#091421)}
-html[data-ux="v2"]:has(#v2PlayHome:not([hidden])) .game-core>.head{display:flex!important;position:fixed;top:max(8px,env(safe-area-inset-top));right:10px;z-index:1460;margin:0}
-html[data-ux="v2"]:has(#v2PlayHome:not([hidden])) .game-core>.head>div:first-child{display:none}
 .v2-home-title{display:flex;align-items:center;gap:10px;min-height:44px;margin:0 0 4px;padding-right:96px;color:#ffd17c;font-size:24px}
 .v2-home-title::before{content:"";width:34px;height:34px;background:url("../../icon.svg") center/contain no-repeat}
 .v2-home-card{display:grid;gap:8px;padding:16px;border:1px solid #3e5170;border-radius:18px;background:linear-gradient(160deg,#1c2b45,#14223a);color:#eef3ff;text-align:left}

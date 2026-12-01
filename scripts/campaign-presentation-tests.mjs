@@ -169,7 +169,7 @@ test('actual sky adapter counts completed canonical-only quests instead of absen
   questIsCompleted,astronomicalDisplayShape:shape=>shape,constellationLitAt:()=>0,
   createSkyNavigation:options=>options,renderAdventureOffer:()=>false,onShopOpen:()=>{}};
  vm.createContext(context);
- const start=source.indexOf('const skyNavigation=createSkyNavigation('),end=source.indexOf('const SKY_TOUR_STEPS',start);
+ const start=source.indexOf('const skyNavigation=createSkyNavigation('),end=source.indexOf('function starDisplayName(',start);
  vm.runInContext(functionSource(source,'constellationMastery')+'\n'+source.slice(start,end)+'\nglobalThis.options=skyNavigation;',context);
  assert.equal(context.options.renderLockedOffer,context.renderAdventureOffer,'#731: locked Adventures render the offer');
  assert.equal(context.options.getLit(entry),quests.length);
