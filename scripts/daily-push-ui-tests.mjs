@@ -326,8 +326,9 @@ test('#1034 blocked in the app: one button to the system switch, then the same r
  assert.equal(el('dailyPushOpenSettings').hidden,false,'a single direct button');
  assert.equal(el('dailyPushHowTo').hidden,true,'no manual steps when the app can open the switch');
  assert.equal(el('dailyPushRecheck').hidden,true);
- el('dailyPushOpenSettings').onclick();
- assert.deepEqual(opened,[SETTINGS_INTENT]);
+ await el('dailyPushOpenSettings').onclick();
+ assert.equal(f.promptCount(),1,'the tap first asks the browser again (it re-reads Android)');
+ assert.deepEqual(opened,[SETTINGS_INTENT],'still blocked: the system switch opens');
  assert(data.has('lumenDailyPushResumeV1'),'the tap is remembered for the return');
  // Relaunched by the app after the player allowed notifications.
  f.setPermission('granted');
@@ -335,6 +336,19 @@ test('#1034 blocked in the app: one button to the system switch, then the same r
  assert(f.calls.some(c=>c.p_action==='enable'),'the request started by the tap completes');
  assert.equal(data.has('lumenDailyPushResumeV1'),false,'used once');
  // enable() reads the already granted permission (no dialog when granted).
+});
+
+test('#1034 a stale browser block in the app: the tap re-reads Android and enrols at once',async()=>{
+ const data=new Map(),storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)};
+ // The browser kept « denied » from an older build while Android allows Lumen.
+ const f=fixture({permission:'denied',preview:true,systemGrant:'granted'}),opened=[];
+ const {settings,el}=screen(f,{context:'android-app',bridge:true,storage,opened});
+ el('dailyPushSettings').open=true;settings.accountOpened();await tick();
+ assert.equal(el('dailyPushOpenSettings').hidden,false);
+ await el('dailyPushOpenSettings').onclick();await tick();await tick();
+ assert.deepEqual(opened,[],'no settings screen when Android already allows Lumen');
+ assert(f.calls.some(c=>c.p_action==='enable'),'this device enrols from the same tap');
+ assert.equal(data.has('lumenDailyPushResumeV1'),false,'nothing left to resume');
 });
 
 test('#1034 a return without the player request, too late or still blocked never enrols',async()=>{
@@ -353,7 +367,7 @@ test('#1034 a return without the player request, too late or still blocked never
  const b=screen(blocked,{context:'android-app',bridge:true,storage,now:()=>clock});
  b.settings.returnFromSettings();await tick();await tick();
  assert(!blocked.calls.some(c=>c.p_action==='enable'));
- assert.equal(blocked.promptCount(),0,'still blocked: no request at all');
+ assert.equal(blocked.promptCount(),1,'back from the switch: the browser is asked once more');
  assert.equal(b.el('dailyPushStatus').textContent,'daily.pushStillBlocked');
 });
 
