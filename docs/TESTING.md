@@ -2750,7 +2750,7 @@ Not testable here: the real private repository. The owner checks a deployment af
 - the only wide-screen block left is the `@media (min-width:701px)` column block;
 - no phone width condition (700/900/1100 px) remains, except the rules for landscape phones.
 
-**Browser check at 390×844, 1024×768, 1440×900 and 1920×1080 (QA player past the tutorial):**
+**Browser check at 390×844, 720×900, 1024×768, 1280×720, 1440×900 and 1920×1080 (QA player past the tutorial; 1280×720 covers Mon ciel only, the board contract keeps its #749 sizes):**
 - no horizontal overflow;
 - the phone header (account button) is present;
 - there is no fixed side panel, and the quest banner and board stay inside the column.
@@ -2759,7 +2759,9 @@ From 701 px wide, it also checks that:
 - the column is at most 520 px wide and centered;
 - the board is larger than on a phone when the screen is at least 900 px tall, and at least 300 px otherwise;
 - the actions are visible without scrolling;
-- « Mon ciel » stays in the same 520 px column.
+- the V2 Mon ciel overview (#1165) is centred, with banner, filter and cards on the same edges: two cards a row and the 520 px column under about 750 px of window width, three from there (content as wide as the bottom bar at 1280 and 1440 px), four at 1920 px, cards between 230 and 280 px wide;
+- that overview has a single scroll area; the wheel (also beside the column) and keyboard focus bring the last card fully above the bottom bar, at 1280×720 included; the filter and the adventure arrow still answer;
+- the constellation detail stays in the 520 px column.
 
 Phones keep exactly their previous rules: the transformation only removed desktop-only blocks and widened the phone conditions. All existing browser suites passed locally with the new layout.
 
