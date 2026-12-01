@@ -216,8 +216,49 @@ Les deux autres produits du projet partagé (SoldeZen et ses applications) compt
 - **Niveau 2, événements actionnables** : erreurs inédites, avertissements utiles et transitions critiques (sync, ranking, RTDN, achat, Auth), avec version, code de raison et corrélation pseudonymisée. La première occurrence est toujours conservée, les répétitions sont comptées.
 - **Niveau 3, diagnostic temporaire** : consentement explicite (#992), portée limitée à une session, durée courte. Jamais de DEBUG permanent, de payload complet, de token ou d'email.
 - **Tâches planifiées** : une tâche fréquente vérifie en SQL qu'elle a du travail avant tout appel HTTP ou Edge, comme la garde de #995. Les boucles de retry restent bornées, avec backoff et jitter. Les refus définitifs sont archivés (#981, #983, #988).
-- **Consultation des logs** : préférer les tables et RPC agrégées aux requêtes de logs. Pour une requête de logs, choisir la fenêtre la plus courte possible, sélectionner seulement les colonnes utiles et ne pas relancer la même requête en boucle. Chaque consultation compte dans Log Query.
+- **Consultation des logs** : préférer les tables et RPC agrégées aux requêtes de logs. Toute requête de logs suit la [consultation bornée](#consultation-bornée-des-logs-1158) : fenêtre explicite de 15 min (2 h au plus), une source, un service, agrégat d'abord, pas de répétition. Chaque consultation compte dans Log Query.
 - **Données durables** : reçus, progression confirmée, commandes idempotentes, outbox et achats ne sont pas des logs. Ils sont exclus de toute purge d'économie. Une panne de télémétrie ne bloque jamais le jeu.
+
+### Consultation bornée des logs (#1158)
+
+Sous-ticket de #995, limité à **Log Query** : le volume parcouru par les consultations, distinct de l'ingestion. Inventaire du 01/12/2026 (`main` `95e36fd3`).
+
+| Point de consultation | Dans le dépôt ? | Borne appliquée |
+|---|---|---|
+| Scripts, workflows GitHub, tâches o2switch, cockpit d'administration | Aucun n'interroge l'API des logs (recherche `edge_logs`, `postgres_logs`, `function_logs`, `query_logs`, API de logs : seules des mentions documentaires) | Rien à borner. Tout futur script qui lirait des logs doit passer par `scripts/log-query-guard.mjs` |
+| Agents de développement (MCP `query_logs`) | Geste outillé, piloté par `AGENTS.md` | Garde obligatoire avant chaque appel, voir ci-dessous. Sans fenêtre explicite, l'outil parcourt 24 h |
+| Explorateur de logs et rapports du tableau de bord Supabase | Geste manuel, hors dépôt | Procédure ci-dessous |
+| Procédures de recette de ce document (garde #995) | Texte du dépôt | Fenêtre réécrite : 15 min, 2 h au plus |
+
+**Règle.** Une consultation nomme toujours :
+1. une **fenêtre** avec début et fin explicites : 15 min par défaut, **2 h au plus** en usage courant ;
+2. une **source** (`edge_logs`, `postgres_logs`, `function_edge_logs`…) ;
+3. le **service** visé (fonction, RPC, tâche ou chemin), présent dans le filtre de la requête ;
+4. les **champs utiles** seulement, jamais `*` ;
+5. un **agrégat d'abord** (`count`, `group by`) ; le détail ensuite, sur la tranche que l'agrégat désigne.
+
+Un `LIMIT` seul ne borne rien : il réduit la réponse, pas les données parcourues. C'est la fenêtre qui borne le coût.
+
+**Au-delà de 2 h** : exception motivée par écrit (incident, numéro d'issue), découpée en tranches de 2 h, **12 h cumulées au plus**. Budget courant : **4 h de fenêtre cumulée par 24 h** glissantes (12 h avec exception). La même requête sur la même fenêtre n'est pas relancée avant 15 min : relire la réponse précédente. Aucune consultation en boucle ni planifiée. Si la question dépasse ces bornes, demander la ventilation au support Supabase plutôt que de parcourir les logs.
+
+**Garde `scripts/log-query-guard.mjs`.** Elle vérifie une consultation **avant** son exécution et imprime les paramètres bornés à utiliser (`iso_timestamp_start`, `iso_timestamp_end`, requête). Elle n'accède ni au réseau ni aux logs.
+
+```bash
+node scripts/log-query-guard.mjs --source edge_logs --service lumen_claim_play_acknowledgements \
+  --sql "select count() from logs where source = 'edge_logs' and event_message like '%lumen_claim_play_acknowledgements%'"
+```
+
+Le champ filtré dépend de la source : vérifier son nom sur un premier comptage de 15 min avant d'écrire le filtre du service.
+
+Refus (code de sortie 2) : source ou service absent, début sans fin, fenêtre de plus de 2 h sans motif, exception de plus de 12 h, `select *`, filtre de source ou de service manquant, détail sans agrégat récent sur la même tranche, répétition avant 15 min, budget quotidien dépassé. Un journal local hors dépôt (`lumen-log-query-journal.json` dans le dossier temporaire, 200 entrées au plus) ne garde que fenêtres et empreintes : ni texte de requête, ni ligne de log.
+
+**Procédure manuelle (tableau de bord).** Avant d'ouvrir l'explorateur : régler la plage sur 15 min (2 h au plus), choisir la source, filtrer sur le service, puis lancer un comptage. Ne pas laisser un rapport ou un onglet de logs ouvert en rafraîchissement automatique. Fermer l'onglet après lecture.
+
+**Limites d'attribution.** Le dépassement Log Query de l'organisation ne peut être attribué ni à une fonction de Lumen ni à un outil : la métrique n'est lisible que sur la page Usage, pour toute l'organisation (projet partagé avec SoldeZen), sans ventilation par origine. Elle ne se déduit pas de l'ingestion ni du trafic API.
+
+**Comparer deux relevés.** Noter la valeur Log Query de la page Usage au même jour du cycle de facturation (par exemple J+7 et J+14 de chaque cycle), avec la date, le jour du cycle et les consultations faites depuis le relevé précédent (journal de la garde). Comparer un cycle au précédent au même jour, jamais un cumul de fin de cycle à un début de cycle. Ne lancer aucune requête de logs pour « mesurer » la consultation : la mesure se lit sur la page Usage.
+
+**Recette.** `scripts/log-query-guard-tests.mjs` (données fictives, aucun accès Supabase) couvre chaque refus et le découpage des exceptions. Aucun scan de production n'a été lancé pour cette validation.
 
 ### Garde-fous et alertes
 
@@ -233,6 +274,6 @@ La fixture `scripts/fixtures/play-ack-cron-guard.sql` couvre plusieurs cas : fil
 select command like '%play_acknowledgement_due()%' from cron.job where jobname='lumen-play-acknowledge';
 ```
 
-Ensuite, contrôler qu'aucune requête `lumen_claim_play_acknowledgements` n'apparaît dans `edge_logs` sur une heure calme. Lors d'un vrai achat Play, l'acquittement en ligne reste inchangé. Si l'acquittement en ligne échoue, la reprise intervient au plus 2 min après l'échéance du bail. Google laisse 3 jours pour acquitter. **Retour arrière** : `cron.alter_job(<id>, schedule := '30 seconds', command := <commande sans la dernière ligne and …_due()>)`.
+Ensuite, contrôler par un comptage qu'aucune requête `lumen_claim_play_acknowledgements` n'apparaît dans `edge_logs` sur une fenêtre calme de 15 min (2 h au plus, [consultation bornée](#consultation-bornée-des-logs-1158)). Lors d'un vrai achat Play, l'acquittement en ligne reste inchangé. Si l'acquittement en ligne échoue, la reprise intervient au plus 2 min après l'échéance du bail. Google laisse 3 jours pour acquitter. **Retour arrière** : `cron.alter_job(<id>, schedule := '30 seconds', command := <commande sans la dernière ligne and …_due()>)`.
 
 Rétention de l'historique pg_cron : la fixture `scripts/fixtures/cron-run-details-retention.sql` vérifie le refus en dessous d'un jour, les lots bornés, la conservation de la dernière exécution par tâche et des exécutions en cours, et l'idempotence. La place libérée est réutilisée par PostgreSQL. La table ne rétrécit pas sur disque sans `VACUUM FULL`, qui n'est pas nécessaire ici. **Retour arrière** : `select cron.unschedule('lumen-cron-run-details-retention');`. Les lignes déjà purgées ne se restaurent pas : ce sont des traces techniques de l'ordonnanceur, sans donnée joueur ni preuve métier.

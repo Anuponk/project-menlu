@@ -148,6 +148,8 @@ erasure races and adds real support lock ordering. See `docs/TESTING.md`.
 
 Technical retention: `scripts/fixtures/technical-retention*.sql` and
 `scripts/technical-retention-concurrency.py` in disposable PostgreSQL 17 CI.
+Bounded log consultation #1158: `log-query-guard-tests.mjs` (Node, fictitious requests, no Supabase access) covers every refusal of `scripts/log-query-guard.mjs` (missing bound, source or service, window over 2 h, `select *`, detail before aggregate, repeat, daily budget) and the slicing of motivated exceptions.
+
 Free-first #995 (canonical-ledger CI): `play-ack-cron-guard.sql` (due/not-due
 acknowledgement work, idempotent command rewrite), `cron-run-details-retention.sql`
 (7 days, latest run per job and running rows kept, bounded batches) and
