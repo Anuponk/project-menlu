@@ -1,7 +1,8 @@
 # Feature map
 
-Shipped V2 (#1109, #1115 lot 1): `UX_V2_RELEASED` renders the V2 interface for
-every player from the first frame; the former LUMEN Lab (`ui/ux-lab.js`, #1087)
+Shipped V2 (#1109, #1115 lots 1 and 4): the V2 interface renders for every player
+from the first frame, the Video Studio preview (#1070) included; the
+`UX_V2_RELEASED` constant, the V1 branches and the local V1 test harness are gone; the former LUMEN Lab (`ui/ux-lab.js`, #1087)
 is removed from the client, while `lumen_ux_v2_access()` stays on the server for
 cached clients and the Compétition guard. `account-switch-boot.js` sets
 `data-v2-boot` on a plain cold start so the board and map stay unpainted until

@@ -30,7 +30,7 @@ La coexistence réelle et le retour V2 → V1 seront testés à ce moment.
 ## Mise en service publique (#1109)
 
 > **Contrat actuel (#1109, correctif anti-retour V1).** La V2 est l’interface livrée :
-> la constante `UX_V2_RELEASED` la choisit avant la première image, pour les invités
+> elle est choisie avant la première image (sans constante depuis le lot 4 de #1115), pour les invités
 > et les comptes, même réseau lent ou hors ligne (application en cache). Le client ne
 > lit plus `lumen_ux_v2_public()` et aucun sélecteur V1 n’est proposé. Une tentative
 > créée avant la mise à jour (active ou en pause) s’ouvre telle quelle en V2, sans
@@ -39,8 +39,10 @@ La coexistence réelle et le retour V2 → V1 seront testés à ce moment.
 > du même onglet garde la grille en pause affichée. Une restauration de compte affiche « Ton ciel
 > s’éveille… » immédiatement. Le drapeau `ux_v2_public` ne pilote plus que l’accès
 > authentifié aux classements (`lumen_ux_v2_access`) ; le passer à `false` ne ramène
-> plus la V1. **Retour arrière :** livraison d’un build avec `UX_V2_RELEASED=false`
-> (ou restauration exact-SHA), jamais l’effacement de sauvegardes. Une copie déjà
+> plus la V1. **Depuis le lot 6 de #1115, il est inerte** : les deux RPC héritées
+> répondent sans le lire (voir le lot 6 ci-dessous), et les procédures d’activation et
+> de retour arrière par drapeau ci-après sont conservées pour l’historique seulement. **Retour arrière :** restauration exact-SHA d’un build antérieur
+> (la constante `UX_V2_RELEASED` n’existe plus depuis le lot 4 de #1115), jamais l’effacement de sauvegardes. Une copie déjà
 > ouverte ou en cache garde son interface jusqu’à réception du nouveau build. Les
 > paragraphes ci-dessous décrivent l’activation historique par drapeau (1.11.1+843).
 
@@ -338,6 +340,12 @@ tourner en V2, garder sa couverture métier, puis retirer son recours au banc.
    la V2 restent jusqu’à ce que leurs gestionnaires soient appelés directement.
 4. **Branches `!v2Shell.active()`** de `game-screen.js`, une famille à la fois,
    puis la branche V1 de `applyUxVariant` et le banc de test (`cdp-client.mjs`).
+   **Fait (lot 4)** :
+   - Les branches V1 sont retirées : rejeu du Défi V1, classement d’aventure V1, `groupRanking` hors Compétition, retour du Défi V1, intro du joueur connecté, filtre de badges V1.
+   - `selectedUxVariant` et `applyUxVariant` sont retirés. La V2 est montée au démarrage, et seule son arrivée (D6) attend le compte (`arriveV2`).
+   - Le banc `lumenLegacyUxTestHarness` et la constante `UX_V2_RELEASED` sont retirés. Retour arrière : restauration exact-SHA.
+   - Le Studio vidéo passe en V2 (décision du propriétaire, 1er décembre).
+   - Restent, car la V2 les actionne : les contrôles V1 masqués (`#closeMap`, `#socialHubClose`, `#openSocial`, `#dailyChip`…) et Mon ciel V1 pour la visite guidée (D36).
 5. **Serveur, séparé et facultatif** : déplacer la garde de
    `lumen_competition_ranking` avant de figer ou retirer `ux_v2_public` ;
    migration additive, activation distincte, accord explicite.
@@ -347,6 +355,14 @@ tourner en V2, garder sa couverture métier, puis retirer son recours au banc.
    connecté non anonyme lit les classements, quel que soit `ux_v2_public`.
    Fixture SQL : interrupteurs éteints, un compte ordinaire est admis, une session
    anonyme ou sans compte reste refusée. `ux_v2_public` peut désormais être figé.
+6. **Serveur, lot 6 (accord du propriétaire, 1er décembre)** : migration
+   `20261201130000_ux_v2_switch_frozen_1115`. Les RPC `lumen_ux_v2_public` et
+   `lumen_ux_v2_access` restent exposées pour les clients en cache (encore appelées la
+   veille) mais ne lisent plus aucun interrupteur : `true`, et « compte connecté non
+   anonyme ». Les drapeaux `ux_v2_public` et `ux_preview` et la capacité
+   `ux_v2_preview` sont inertes ; rien n’est supprimé. Fixture : interrupteurs éteints,
+   un invité lit `true`, un compte ordinaire est admis, une session anonyme ou sans
+   compte est refusée, `anon` n’obtient pas la RPC d’accès.
 
 Chaque lot : tests ciblés et `npm run test:affected`, CI complète, recette
 mobile et desktop puis Pixel (invité, compte, démarrage à froid, hors ligne
