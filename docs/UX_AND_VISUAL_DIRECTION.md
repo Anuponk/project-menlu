@@ -379,6 +379,16 @@ Inventory (2026-11-21): grid reset, friend removal, QA progress reset (internal)
 and Abandonner (#908, same component, unchanged copy). No `alert`, `prompt` or
 `beforeunload` prompt exists. Information and real errors keep their inline
 status lines; Google Play « aucun droit pour cet achat » is a separate issue.
+## Contextual hints — #1084 (V2)
+Two hints at most, one at a time, never over the grid, a victory or a dialog, shown once
+per account (intro flags `badgesHintSeen`, `dailyHintSeen`, monotonic, no reward):
+1. **Badges**: in a constellation detail once a quest is solved, under « Badges ⓘ »;
+   closed by ✕ or by opening the badge rules.
+2. **Daily challenge**: on Mon ciel or the Jouer home while today's challenge is still to
+   play (the Défis dot), above the Défis tab; closed by ✕ or by touching Défis.
+A tip is non-modal: taps go through it to what it covers, only ✕ is interactive. The
+tutorial is unchanged.
+
 ## Reward hierarchy — #1086 (V2)
 From strongest to most discreet: a mastered constellation is the only full-screen gold
 moment (#627); a new record is the only gold element of the result block, static (no

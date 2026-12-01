@@ -2907,6 +2907,14 @@ html[data-ux="v2"] #dailyBanner{display:none}
 .v2-competition-heading h3::first-letter{text-transform:uppercase}
 .v2-competition-chip{flex:none;padding:4px 10px;border:1px solid #6d6a92;border-radius:999px;font-size:12px;font-weight:700;color:#e6e2ff;background:#2a2748}
 .v2-competition-chip[data-provisional]{border-color:#3f8f8a;color:#8ff0e3;background:#163a3c}
+/* #1084 contextual hints: non-modal, no backdrop, dismissible, above content only. */
+#v2Sky .v2-detail-tools{position:relative}
+.v2-hint{position:absolute;z-index:30;top:calc(100% + 6px);left:0;width:min(300px,calc(100% - 8px));display:flex;align-items:flex-start;gap:6px;padding:8px 6px 8px 12px;border:1px solid #67d8ed;border-radius:12px;background:#10283a;color:#e6f6ff;font-size:13px;line-height:1.35;text-align:left;box-shadow:0 8px 20px rgb(0 0 0/45%);pointer-events:none}
+/* Taps go through the tip to what it covers; only ✕ is interactive. */
+.v2-hint p{flex:1;margin:4px 0 0}
+.v2-hint-close{flex:none;width:40px;height:40px;min-height:40px;padding:0;border:0;border-radius:10px;background:transparent;color:#cfe9f5;font-size:16px;pointer-events:auto}
+.v2-hint-close:focus-visible{outline:2px solid var(--lumen-cyan);outline-offset:-2px}
+.v2-hint-daily{position:fixed;top:auto;left:auto;right:8px;bottom:calc(66px + env(safe-area-inset-bottom));z-index:1440}
 /* #1057 Advent dressing (Défis V2): only while the season runs and only on Advent days.
    Decoration sits in existing space (no added height) and never takes pointer events. */
 .v2-advent-chip{display:none}
