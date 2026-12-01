@@ -81,6 +81,7 @@ import {createSkyNavigation,skySelection} from "./sky-navigation.js";
 import {createV2Sky} from "./v2-sky.js";
 import {createV2Play} from "./v2-play.js";
 import {createV2PlayHome} from "./v2-play-home.js";
+import {createV2Hints} from './v2-hints.js';
 import {installV2Dismiss} from "./v2-dismiss.js";
 import {astronomicalDisplayShape} from "./astronomical-shapes.js";
 import {verifiedAstronomicalFigure} from "./astronomical-catalogue.js";
@@ -1893,6 +1894,7 @@ const v2AdventurePosition=createAdventurePosition({
 const v2Shell=createV2Shell({document,t,onRankings:()=>openV2Rankings(),
  // Final V2 navigation opens the existing normal board directly.
  onTab:tab=>{
+  if(tab==='rankings')v2Hints?.dismiss('daily');
   if(questReview){closeQuestReview();hideSuccess()}
   else if(isV2StableReveal(document.getElementById('skyReveal'))){closeUnifiedSkyReveal();hideSuccess()}
   document.getElementById('dailyResultModal').hidden=true;
@@ -7147,7 +7149,33 @@ function showReplayCooldown(quest,launch){
 function updateQuestBadgeCompletion(card,quest){
  card.dataset.badgesComplete=String(!questHasMissingBadges(lumenProgress,quest));
 }
-function renderMap(){
+// #1084: at most two contextual hints, once per account (intro flags), never over the
+// grid, a victory or a dialog; only Mon ciel (detail: badges) or Mon ciel / Jouer home
+// with today's challenge still to play (daily). Presentation only.
+const V2_HINT_FLAGS={badges:'badgesHintSeen',daily:'dailyHintSeen'};
+const v2Hints=createV2Hints({document,t,
+ seen:kind=>!!lumenProgress?.[V2_HINT_FLAGS[kind]],
+ markSeen:kind=>{if(!lumenProgress||lumenProgress[V2_HINT_FLAGS[kind]])return;lumenProgress[V2_HINT_FLAGS[kind]]=1;saveLumenProgress()}});
+let v2HintsQueued=false,v2HintNodes=new WeakSet();
+function observeForV2Hints(node,options){if(node&&!v2HintNodes.has(node)){v2HintNodes.add(node);new MutationObserver(syncV2Hints).observe(node,options)}}
+function syncV2Hints(){
+ // The bar and the V2 sky may be built after boot: observed on first sight.
+ observeForV2Hints(document.getElementById('v2Nav'),{subtree:true,attributes:true,attributeFilter:['class']});
+ observeForV2Hints(document.getElementById('v2Sky'),{attributes:true,attributeFilter:['data-mode','hidden']});
+ if(v2HintsQueued)return;v2HintsQueued=true;
+ requestAnimationFrame(()=>{
+  v2HintsQueued=false;
+  if(!v2Shell.active()){v2Hints.remove();return}
+  const map=document.getElementById('mapModal'),sky=document.getElementById('v2Sky'),home=document.getElementById('v2PlayHome');
+  const skyShown=!!map&&!map.hidden,homeShown=isV2Visible(home);
+  const blocked=[...document.querySelectorAll('[role="dialog"],[role="alertdialog"]')].some(node=>node.id!=='mapModal'&&node.id!=='v2PlayHome'&&isV2Visible(node)&&node.getClientRects().length>0);
+  const anySolved=solvedCount()>0||Object.values(lumenProgress?.canonicalQuestState||{}).some(q=>q?.solved);
+  const badgesButton=skyShown&&anySolved&&sky?.dataset.mode==='detail'?sky.querySelector('.v2-detail-badges'):null;
+  const dailyTab=skyShown||homeShown?document.querySelector('#v2Nav [data-v2-tab="rankings"].has-daily'):null;
+  v2Hints.sync({badgesButton,dailyTab,blocked});
+ });
+}
+function renderMap(){queueMicrotask(syncV2Hints);
  maybeShowStreakLoss();
  // Refresh the streak from the same live daily state used by its help dialog.
  // Previously this card retained the initial 0 until another daily event fired.
@@ -7263,7 +7291,7 @@ function openJourneyMap(focusSky=false,{detail=false,advanceOnClose=false,learni
  if(!learningTour)void refreshPlayReviewMap();
 }
 
-const performanceLegend=document.getElementById("performanceLegend"),badgeRulesModal=document.getElementById("badgeRulesModal"),closeBadgeRules=document.getElementById("closeBadgeRules");let badgeRulesReturn=null;function openBadgeRules(origin){if(badgeRulesModal){badgeRulesReturn=origin instanceof Element?origin:null;badgeRulesModal.hidden=false;closeBadgeRules&&closeBadgeRules.focus()}}function hideBadgeRules(){if(badgeRulesModal){badgeRulesModal.hidden=true;const back=badgeRulesReturn?.isConnected?badgeRulesReturn:performanceLegend;badgeRulesReturn=null;back&&back.focus({preventScroll:true})}}if(performanceLegend){performanceLegend.onclick=openBadgeRules;performanceLegend.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openBadgeRules()}}}if(closeBadgeRules)closeBadgeRules.onclick=hideBadgeRules;if(badgeRulesModal)badgeRulesModal.onclick=e=>{if(e.target===badgeRulesModal)hideBadgeRules()};document.addEventListener("keydown",e=>{if(e.key==="Escape"&&badgeRulesModal&&!badgeRulesModal.hidden)hideBadgeRules()});
+const performanceLegend=document.getElementById("performanceLegend"),badgeRulesModal=document.getElementById("badgeRulesModal"),closeBadgeRules=document.getElementById("closeBadgeRules");let badgeRulesReturn=null;function openBadgeRules(origin){v2Hints?.dismiss('badges');if(badgeRulesModal){badgeRulesReturn=origin instanceof Element?origin:null;badgeRulesModal.hidden=false;closeBadgeRules&&closeBadgeRules.focus()}}function hideBadgeRules(){if(badgeRulesModal){badgeRulesModal.hidden=true;const back=badgeRulesReturn?.isConnected?badgeRulesReturn:performanceLegend;badgeRulesReturn=null;back&&back.focus({preventScroll:true})}}if(performanceLegend){performanceLegend.onclick=openBadgeRules;performanceLegend.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openBadgeRules()}}}if(closeBadgeRules)closeBadgeRules.onclick=hideBadgeRules;if(badgeRulesModal)badgeRulesModal.onclick=e=>{if(e.target===badgeRulesModal)hideBadgeRules()};document.addEventListener("keydown",e=>{if(e.key==="Escape"&&badgeRulesModal&&!badgeRulesModal.hidden)hideBadgeRules()});
 function bindOutsideDefault(id,action){
  const o=document.getElementById(id);if(!o)return;
  o.addEventListener("click",e=>{if(e.target!==o)return;e.preventDefault();action()});
@@ -7606,6 +7634,8 @@ dailyRecaps=setupDailyRecaps({document,t,locale:dailyLocale,formatDuration,
   await openDailyDay(recap.day,null,recap.kind==='week');
  }
 });
+observeForV2Hints(document.getElementById('mapModal'),{attributes:true,attributeFilter:['hidden']});
+observeForV2Hints(document.getElementById('v2PlayHome'),{attributes:true,attributeFilter:['hidden']});
 new MutationObserver(()=>void dailyRecaps.wake()).observe(document.getElementById('mapModal'),{attributes:true,attributeFilter:['hidden']});
 document.addEventListener('visibilitychange',()=>void dailyRecaps.wake());
 document.addEventListener('lumen:profile-ready',()=>void dailyRecaps.wake());
