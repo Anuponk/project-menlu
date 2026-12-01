@@ -2878,6 +2878,17 @@ html[data-ux="v2"] #dailyBanner{display:none}
 #v2HeaderContext .v2-period .v2-sky-step,.v2-period .v2-sky-step{width:40px;height:40px;padding:0;flex:none;text-align:center;font-size:26px;line-height:1;border:1px solid #6d6a92;border-radius:10px;background:#2b2850;color:#fff}
 #v2HeaderContext .v2-period .v2-sky-step:disabled{opacity:.4}
 #v2HeaderContext .v2-period-label{font-size:clamp(20px,5.6vw,24px);white-space:nowrap}
+/* #1133 left too little room for the week period next to the sound, bell and account
+   buttons on phones: the header period compacts instead of being cut. */
+@media (max-width:440px){
+ #v2HeaderContext .v2-period{gap:4px}
+ #v2HeaderContext .v2-period .v2-sky-step{width:36px;height:36px;font-size:22px;border-radius:9px}
+ #v2HeaderContext .v2-period-label{font-size:clamp(11.5px,3.8vw,17px)}
+}
+@media (max-width:340px){
+ html[data-ux="v2"] .v2-top{gap:4px;padding-inline:8px}
+ #v2HeaderContext .v2-period{gap:3px}
+}
 .v2-week-select{padding:10px;font-size:16px;font-weight:800;border-radius:10px}
 .v2-date-days{gap:5px}
 .v2-date-days button{display:grid;justify-items:center;gap:1px;padding:7px 2px 5px;border-radius:9px;font-size:12px}
