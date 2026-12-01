@@ -4,6 +4,20 @@ Le défi se découvre dans Lumen même si l’appareil refuse les notifications.
 Le rappel facultatif de la V1 vise 18 h dans le fuseau courant de l’appareil.
 L’heure de Paris continue de déterminer la date officielle du défi.
 
+## Section Notifications masquée au lancement (#1034, 1er décembre 2026)
+
+Recette Pixel (app 1.0.8, web +860) : notifications autorisées dans Android, mais plus
+de section « Notifications » dans Mon espace. Le serveur répondait bien « disponible »
+(21 lectures réussies, accès de recette valide). Cause : tout événement « account »
+appelait `ownerChanged()`, qui vidait l'état et masquait la section, y compris pour le
+**même** compte (relecture du compte au lancement ajoutée par #1021, rafraîchissement
+de jeton), et ne relisait que si le sous-menu était déjà ouvert. Désormais, un événement
+pour le même compte garde la section et la relit une fois si elle est visible ; un vrai
+changement de compte la réinitialise puis la relit si Mon espace est affiché. Le retour
+des réglages Android réutilise l'unique démarrage du compte (plus de seconde
+initialisation). L'ancien service push (`lumen-push-reminders-hourly`) est désactivé
+depuis le 1er décembre, sans suppression d'abonnements.
+
 ## Ouvrir directement le réglage Android (#1034, 30 novembre 2026)
 
 Retour de recette : en état bloqué, « Vérifier à nouveau » restait bloqué et l'aide
