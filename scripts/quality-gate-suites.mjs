@@ -263,6 +263,7 @@ export const nodeSuites=[
  "analytics-versions-tests.mjs",
  "social-notifications-tests.mjs",
  "duel-view-tests.mjs",
+ "log-query-guard-tests.mjs",
  "video-kit-tests.mjs",
  // Solver equivalence is the slowest Node suite; reject cheap regressions first.
  "engine-equivalence.mjs"
