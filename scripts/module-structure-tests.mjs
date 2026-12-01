@@ -62,6 +62,10 @@ const fluidRenames=new Map([
  ["Apprentissage : Rapidité est introduit exactement à la quête 3","Apprentissage : les badges ne bloquent pas la quête 3"]
 ]);
 for(let i=0;i<additionalTests.length;i++)additionalTests[i]=fluidRenames.get(additionalTests[i])||additionalTests[i];
+// #1115 lot 7: the dead V1 sky tour left with its three learning cases (no
+// learning step opens Mon ciel any more; V2 has no guided sky tour).
+const retiredSkyTour=new Set(["Apprentissage : après la quête 2 Mon ciel propose une visite contextuelle","Apprentissage : le ciel reste une action volontaire après la quête 2","Apprentissage : le ciel est expliqué zone par zone"]);
+for(let i=additionalTests.length-1;i>=0;i--)if(retiredSkyTour.has(additionalTests[i]))additionalTests.splice(i,1);
 assert.equal(originalTests.length,66);
 assert.equal(tests.length,originalTests.length+additionalTests.length);
 const intentionalRenames=new Map([["PWA : installation proposée seulement après 3 quêtes","PWA : proposition différée après le parcours d'accueil"],["PWA : le mode standalone empêche de reproposer l’installation","PWA : une installation existante bloque la proposition"],["Tutoriel joué : quêtes 1 et 2 n’enseignent que les Gardiens","Apprentissage : les deux premières quêtes guident les actions réelles"],["Tutoriel joué : le glisser des exclusions est bloqué pendant le scénario","Apprentissage : le glissé utilise le plateau normal dans les étapes autorisées"],["Indice : bouton Revoir la quête présent","Indice : fermeture contextuelle remplace Revoir la quête"],["Tutoriel joué : Marquage auto verrouillée sur les deux premières quêtes","Tutoriel joué : Marquage auto verrouillé pendant les cinq premières quêtes"]]);

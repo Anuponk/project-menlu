@@ -14,7 +14,7 @@ for(const q of canonicalQuestList()){if(!canonicalBySize.has(q.size))canonicalBy
 const gridsForSize=size=>CAT[size]??canonicalBySize.get(Number(size))??[];
 
 export function createHintTestSuite(model,api){
-const {handleSuccessAdvance,getSkyTourSteps,maybeShowAutoCrossUnlock,maybeShowBadgeMilestone}=api;
+const {handleSuccessAdvance,maybeShowAutoCrossUnlock,maybeShowBadgeMilestone}=api;
 const hintImplementation=()=>api.getHintImplementation?.()??document.getElementById("hint").onclick;
 const {saveLumenNickname,maybeOfferInstall,discoveryUrl,successAchievement,captureReferral,enableLumenPush,markLumenSeen,maybeOfferPush,board,key,simpleForcedPlacement,proofEngine,playerError,guidedConflictForAction,scriptedLearningActive,maybeShowManualCrossTip,showGuidedConflict,configureLearningMode,maybeShowAutonomy,hideSuccess,celebrateSuccess,paintCell,paintBoardState,moveDragCross,updateLiveReward,render,celebrateConstellationReveal,showSkyReveal,closeAutonomyOverlay,setupOutsideDefaults,openJourneyMap,closeMapOverlay,renderMap,advanceToNextPuzzle,startReplay}=api;
 function learningControlsAt(ordinal){
@@ -60,7 +60,6 @@ async function runHintTests(){
  test("Apprentissage : poser un Gardien utilise le vrai cycle à deux touchers",()=>{const src=render.toString();return src.includes("state[r][c]===0){next=1")&&src.includes("state[r][c]===1){next=2")&&!src.includes("scriptedAllowsGuardian(r,c)){if(!scriptedAllowsGuardian")});
  test("Apprentissage : la première quête enseigne le manuel puis laisse le choix",()=>[1,2,3,4,5].every(q=>learningControlsAt(q).autoDisabled&&!learningControlsAt(q).autoChecked));
  test("Apprentissage : la quête 6 reste manuelle malgré les anciennes préférences",()=>{const c=learningControlsAt(6);return c.autoDisabled&&!c.autoChecked});
- test("Apprentissage : après la quête 2 Mon ciel propose une visite contextuelle",()=>{const src=openJourneyMap().toString();return !!document.getElementById("skyTour")&&!!document.getElementById("skyTourNext")&&src.includes("learningTour")});
  test("Guidage : contrôle activable avec explication persistante",()=>!!document.getElementById("guidedErrors")&&!!document.getElementById("guidedCard")&&typeof guidedConflictForAction==="function"&&typeof showGuidedConflict==="function");
  test("Guidage : validation logique utilise le solveur",()=>guidedConflictForAction.toString().includes("solutions("));
  test("Guidage : une exclusion qui supprime toute solution est refusée",()=>{
@@ -293,9 +292,7 @@ async function runHintTests(){
    }finally{Object.assign(model,saved);render()}
  });
 
- test("Apprentissage : le ciel reste une action volontaire après la quête 2",()=>{const src=handleSuccessAdvance.toString()+setupOutsideDefaults.toString();return src.includes("learningSkyDiscoveryRequired")&&!src.includes('bindOutsideDefault("successOverlay"')&&document.getElementById("skyTourNext")});
 
- test("Apprentissage : le ciel est expliqué zone par zone",()=>{const steps=getSkyTourSteps();return steps.length>=4&&steps.some(s=>s.target==="sectorTabs")&&steps.some(s=>s.target==="puzzleGrid")&&steps.some(s=>s.target==="performanceLegend")&&steps.some(s=>s.target==="skyCard")});
  test("Apprentissage : aucun déblocage de marquage automatique ne bloque le jeu",()=>!maybeShowAutoCrossUnlock.toString().includes("pauseGameClock()")&&getComputedStyle(document.getElementById('autoCrossWrap')).display==='none');
  test("Apprentissage : les fenêtres de jalons cachées ne bloquent pas le plateau",()=>{
    return ["autoCrossUnlockOverlay","badgeUnlockOverlay"].every(id=>{

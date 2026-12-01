@@ -100,7 +100,7 @@ sans décision explicite.
 | En-tête | Puce « Défi du jour » (`dailyChip`) | Pastille sur Jouer + carte Défi | Remplacé, décidé (D29) |
 | Jeu E11 | Pause, Quitter/Abandonner, Règles, Annuler, Effacer, Vérifier, Indice, contrôle guidé | Présents (abandon dans la pause) | Conforme |
 | Jeu E11 | Sons pendant la partie | Réglages (E37) | Décidé (D26) |
-| Mon ciel E04 | Visite guidée de Mon ciel (`skyTour`) | Non illustrée | À recetter (ordre conservé selon le dossier de conception) |
+| Mon ciel E04 | Visite guidée de Mon ciel (`skyTour`) | Non illustrée | Retirée (#1115 lot 7) : morte depuis #569, aucune quête ne l’ouvrait |
 | Classements E25 | Podium, « Ta position », liste complète, Général/Mes amis du Défi | Alignés sur la production (D21, D22) | Conforme |
 | Détail E07 | Quête suivante d'une quête terminée, règles des badges, délai de rejeu (E48) | Présents ou en fiche V1 | Conforme, à recetter |
 

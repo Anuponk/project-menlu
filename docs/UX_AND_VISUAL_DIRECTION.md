@@ -458,8 +458,8 @@ overview card and beside the constellation name in its detail opens the same
 modal. Closing with the explicit button or Escape returns keyboard focus to the
 trigger. The selector inside the modal gives offline access to all educational
 entries, including those in locked Adventures. Reading a fiche does not open a
-constellation or grant access to its quests. The information controls stay hidden
-during the existing introductory sky tour.
+constellation or grant access to its quests. (#1115 lot 7: the dead introductory
+sky tour that used to hide these controls is gone.)
 
 Browsing and progression are separate: opening Mon ciel from a board or its victory returns to that played quest's Adventure, constellation and page. Its stable constellation identity takes priority over a dormant legacy index or an earlier browsing choice. Explicit teaching destinations remain supported. Consulting a previous Adventure does not change the board, current attempt, unlocked quest or rewards. A refreshed access model must invalidate an inaccessible viewed Adventure and return to an accessible view. Browsing preference is intentionally not persisted across reloads.
 
@@ -493,7 +493,8 @@ Do not introduce parallel `MobileX` / `DesktopX` gameplay components. If a compa
 
 ## Social challenge UX
 
-**Espace social (#898, Lot 4).** One 👥 icon at the top right of the game header
+**Espace social (#898, Lot 4).** (V1 history: since #1115 lot 7 the V2 Social tab
+opens this panel directly and `#openSocial` is gone.) One 👥 icon at the top right of the game header
 (`#openSocial`, accessible name « Espace social », `aria-expanded`) opens a single
 panel with, in order: Défi du jour (only when #882 reports it available), Mes
 défis, Classements, Mes amis, Notifications, Inviter des amis. The panel only

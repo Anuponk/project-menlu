@@ -139,7 +139,7 @@ try {
     await evaluate("document.getElementById('v2Nav').hidden"),
     false,
     await evaluate(
-      "JSON.stringify(['skyReveal','successOverlay','questStart','tutorialOverlay','endgameOverlay','dailyCelebration','skyTour'].map(id=>{const e=document.getElementById(id);return [id,e?.hidden,e?.className]}))",
+      "JSON.stringify(['skyReveal','successOverlay','questStart','tutorialOverlay','endgameOverlay','dailyCelebration'].map(id=>{const e=document.getElementById(id);return [id,e?.hidden,e?.className]}))",
     ),
   );
   await click('#v2Nav [data-v2-tab="sky"]');

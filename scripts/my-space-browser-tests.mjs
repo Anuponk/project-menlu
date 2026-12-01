@@ -278,10 +278,9 @@ try {
       v(document.getElementById('mySpaceShareLumen')),
       v(document.getElementById('mySpaceSound')),
       v(document.getElementById('shareLumen')),
-      v(document.getElementById('soundToggle')),
       document.querySelectorAll('#v2Nav [data-v2-tab]').length,
       window.labReads]})()`),
-    ['v2', true, true, false, false, 4, 0],
+    ['v2', true, true, false, 4, 0],
   );
   assert.equal(
     await evaluate(

@@ -1893,7 +1893,13 @@ const v2AdventurePosition=createAdventurePosition({
 // Public default (#1109) or private Lab: the exact same V2 chrome. Application
 // never rebuilds the board or a save. Defer a mode change until a safe entry;
 // a dedicated challenge may finish in its original interface.
+// #1115 lot 7: the V2 shell calls the social hub directly from its first render,
+// so the hub variable exists (null until set up) before the shell.
+let socialHub=null;
 const v2Shell=createV2Shell({document,t,onRankings:()=>openV2Rankings(),
+ // #1115 lot 7: functions instead of hidden V1 buttons.
+ soundSetting:{toggle:()=>toggleSound(),enabled:()=>soundOn()},social:{open:()=>socialHub?.open(),close:()=>socialHub?.close(),total:()=>socialHub?.total()},
+ onOpenSky:()=>openJourneyMap(true),onCloseMap:()=>closeMapOverlay(),dailyState:()=>dailyEntry,
  // Final V2 navigation opens the existing normal board directly.
  onTab:tab=>{
   if(tab==='rankings')v2Hints?.dismiss('daily');
@@ -1943,7 +1949,7 @@ function ensureV2Competition(){
   loadToday:()=>discoverDailyToday(lumenUser?.id),header:()=>v2Shell.header(),
   loadDaily:day=>dailyClient.board(day),loadWeek:day=>dailyClient.week(day),loadPage:args=>readCompetitionPage(args),
   questsOf:pack=>canonicalQuestList().filter(q=>q.packId===pack.id),
-  canReplay:q=>questIsCompleted(lumenProgress,q.id)&&reviewQuestAvailable(q)&&!liveAbandonableAttempt()&&!skyTourActive(),
+  canReplay:q=>questIsCompleted(lumenProgress,q.id)&&reviewQuestAvailable(q)&&!liveAbandonableAttempt(),
   formatDuration,locale:()=>dailyLocale(),onPlay:(training,day)=>void openV2Daily(training,day),
   onCatchup:day=>void openV2Daily(false,day,true),onPremium:()=>openPremiumOffer('premium_feature'),
   onBack:()=>v2Shell.go.sky(),
@@ -2892,7 +2898,7 @@ async function enterDailyInPage(training=false,archive=null){
  dailyTransition=true;
  try{
   pauseGameClock();menuPause?.release?.();pauseGameClock();clearInterval(timer);
-  const map=document.getElementById('mapModal');if(map&&!map.hidden){map.hidden=true;map.dataset.advanceOnClose='';const tour=document.getElementById('skyTour');if(tour)tour.hidden=true}
+  const map=document.getElementById('mapModal');if(map&&!map.hidden){map.hidden=true;map.dataset.advanceOnClose=''}
   history.pushState({lumenDaily:true},'',dailyUrl(training,archive));
   const entered=await bootstrapDailyChallenge();
   if(entered&&socialChallenge?.daily){restoreCanonicalCampaignAttempt();init();void refreshDailyEntry();void retryPendingDaily();refreshJourney();return}
@@ -2971,18 +2977,18 @@ function noteOfficialDaily(board,owner){
 // Today's challenge as last read (memoized lumen_daily_today): the V2 Défis dot and
 // entry use it. #1115 lot 3: the V1 quest banner (#1049) is gone with the V1 interface.
 let dailyQuestToday=null;
+let dailyEntry=null;
 function renderDailyChip(today,owner){
  if(today?.day){
   const server=Date.parse(today.server_now);if(Number.isFinite(server))seasonalClockOffset=server-Date.now();
   refreshSeasonalSkin(today.day);
  }
- const chip=document.getElementById('dailyChip');if(!chip)return;
- const enabled=!!today?.enabled&&!socialChallenge;chip.hidden=!enabled;if(!enabled)return
- const state=dailyChipState(today.day,owner),label=document.getElementById('dailyChipState');
- chip.dataset.state=state;
- if(label)label.textContent=state==='done'?'✓':'';
- const label2=t(state==='done'?'daily.chipDoneLabel':'daily.chipOpenLabel',{date:dailyDate(today.day)});chip.setAttribute('aria-label',label2);chip.title=label2;
- chip.onclick=()=>{trackDaily('chip_opened');handOffDaily()};
+ // #1115 lot 7: no V1 header chip; the state feeds the Défis dot (D29) and the Jouer home.
+ const enabled=!!today?.enabled&&!socialChallenge;
+ if(!enabled){dailyEntry=null;v2Shell.render();return}
+ const state=dailyChipState(today.day,owner);
+ dailyEntry={hidden:false,state,day:today.day,label:t(state==='done'?'daily.chipDoneLabel':'daily.chipOpenLabel',{date:dailyDate(today.day)})};
+ v2Shell.render();
 }
 function refreshDailyDiscoveryIfVisible(){
  if(document.visibilityState==='visible'&&navigator.onLine!==false)void refreshDailyEntry();
@@ -2992,9 +2998,9 @@ window.addEventListener('pageshow',event=>{if(event.persisted)refreshDailyDiscov
 window.addEventListener('online',refreshDailyDiscoveryIfVisible);
 async function refreshDailyEntry(){
  clearTimeout(dailyEntryTimer);dailyEntryTimer=null;
- const entry=document.getElementById('openDaily'),week=document.getElementById('openDailyWeek'),chip=document.getElementById('dailyChip');
+ const entry=document.getElementById('openDaily'),week=document.getElementById('openDailyWeek');
  const request=++dailyEntryRequest,owner=lumenUser?.id;
- if(!entry||socialChallenge){if(chip)chip.hidden=true;return}
+ if(!entry||socialChallenge)return;
  const current=()=>request===dailyEntryRequest&&owner===lumenUser?.id&&!socialChallenge;
  entry.onclick=()=>handOffDaily();
  try{
@@ -4092,7 +4098,7 @@ function handleLearningTap(event){
  if(document.querySelector('#mapModal:not([hidden]),#rulesModal:not([hidden]),#feedbackModal:not([hidden]),#tutorialOverlay:not([hidden]),#badgeRulesModal:not([hidden])'))return;
  // Learning restrictions apply to gameplay, never to account dialogs or other controls
  // (#711: the full-screen signed-out and account-switch layers sit above the board).
- if(target.closest("#installOptin,#accountOptin,#signedOutScreen,#accountSwitchHold,#authLinkResult,#passwordRecovery,#pwaWelcome,#mandatoryNickname,#erasedAccountNotice,#mobileAuthPopover,#mobileAccount,#lumenShareDialog,#skyRevealShareResult,#dailyIntro,#dailyResultModal,#dailyWeekModal,#friendsModal,#friendPickerModal,#openSocial,#socialHub,#myChallengesModal,#new,#tutorialHelp,#attemptPause,#attemptMask,#feedbackBtn,#learningCoachNext,#learningSkip,#lumenConfirm,#abandonConfirm,#circlesModal,#openCircles"))return;
+ if(target.closest("#installOptin,#accountOptin,#signedOutScreen,#accountSwitchHold,#authLinkResult,#passwordRecovery,#pwaWelcome,#mandatoryNickname,#erasedAccountNotice,#mobileAuthPopover,#mobileAccount,#lumenShareDialog,#skyRevealShareResult,#dailyIntro,#dailyResultModal,#dailyWeekModal,#friendsModal,#friendPickerModal,#socialHub,#myChallengesModal,#new,#tutorialHelp,#attemptPause,#attemptMask,#feedbackBtn,#learningCoachNext,#learningSkip,#lumenConfirm,#abandonConfirm,#circlesModal,#openCircles"))return;
  if(target.closest("#board .cell"))return;
  if(target.closest('#openSky')&&lumenUser&&!qaActive)void openPlayReviewMapFromLearning();
  event.preventDefault();event.stopImmediatePropagation();
@@ -4558,7 +4564,6 @@ function canonicalQuestLockReason(quest,decision=canonicalQuestAccess(quest)){
 }
 function startCanonicalQuest(quest,{confirmedCooldown=false,filtered=false}={}){
  if(!canonicalQuestAvailable(quest))return false;
- if(skyTourActive())return false;
  const replay=questIsCompleted(lumenProgress,quest.id);
  if(replay&&!confirmedCooldown&&questCooldownRemaining(quest)){
   showReplayCooldown(quest,()=>startCanonicalQuest(quest,{confirmedCooldown:true,filtered}));return true;
@@ -5471,7 +5476,7 @@ async function celebrateSuccess(){
 }
 
 function haptic(pattern){try{if("vibrate" in navigator)navigator.vibrate(pattern)}catch(_){}}
-const {audioContext,tone,guardianSound,errorSound,halfSound,victorySound,starArrivalSound,constellationSound,updateSoundToggle,setSoundEnabled}=createSound({label:enabled=>t(enabled?"app.mute":"app.unmute")});
+const {audioContext,tone,guardianSound,errorSound,halfSound,victorySound,starArrivalSound,constellationSound,updateSoundToggle,setSoundEnabled,toggle:toggleSound,enabled:soundOn}=createSound({onChange:()=>v2Shell.render(),label:enabled=>t(enabled?"app.mute":"app.unmute")});
 let halfRewardShown=false,lastPlacedCount=0,rewardToastTimer=null;
 function updateLiveReward(q){
  const m=document.getElementById("masteryLive"),p=document.getElementById("progressLive");if(!m||!p)return;
@@ -5948,7 +5953,7 @@ get replayMode(){return replayMode},set replayMode(value){replayMode=value},
 get canonicalActiveQuest(){return canonicalActiveQuest},set canonicalActiveQuest(value){canonicalActiveQuest=value},
 get learningIntroStep(){return learningIntroStep},set learningIntroStep(value){learningIntroStep=value}
 };
-const runHintTests=createHintTestSuite(testModel,{getHintImplementation:()=>originalHintHandler,handleSuccessAdvance,getSkyTourSteps:()=>SKY_TOUR_STEPS,maybeShowAutoCrossUnlock,maybeShowBadgeMilestone,saveLumenNickname,maybeOfferInstall,discoveryUrl,successAchievement,captureReferral,enableLumenPush,markLumenSeen,maybeOfferPush,board,key,simpleForcedPlacement,proofEngine,playerError,guidedConflictForAction,scriptedLearningActive,maybeShowManualCrossTip,showGuidedConflict,configureLearningMode,maybeShowAutonomy,hideSuccess,celebrateSuccess,paintCell,paintBoardState,moveDragCross,updateLiveReward,render,celebrateConstellationReveal,showSkyReveal,closeAutonomyOverlay,setupOutsideDefaults,openJourneyMap:()=>openJourneyMap,closeMapOverlay:()=>closeMapOverlay,renderMap:()=>renderMap,advanceToNextPuzzle,startReplay});
+const runHintTests=createHintTestSuite(testModel,{getHintImplementation:()=>originalHintHandler,handleSuccessAdvance,maybeShowAutoCrossUnlock,maybeShowBadgeMilestone,saveLumenNickname,maybeOfferInstall,discoveryUrl,successAchievement,captureReferral,enableLumenPush,markLumenSeen,maybeOfferPush,board,key,simpleForcedPlacement,proofEngine,playerError,guidedConflictForAction,scriptedLearningActive,maybeShowManualCrossTip,showGuidedConflict,configureLearningMode,maybeShowAutonomy,hideSuccess,celebrateSuccess,paintCell,paintBoardState,moveDragCross,updateLiveReward,render,celebrateConstellationReveal,showSkyReveal,closeAutonomyOverlay,setupOutsideDefaults,openJourneyMap:()=>openJourneyMap,closeMapOverlay:()=>closeMapOverlay,renderMap:()=>renderMap,advanceToNextPuzzle,startReplay});
 let runTestsButton=document.getElementById("runTests");
 if(runTestsButton)runTestsButton.onclick=runHintTests;
 
@@ -6008,33 +6013,12 @@ document.getElementById("successRetry").onclick=()=>{
 document.getElementById("successSky").onclick=()=>{
  const played=activeQuest(),targetConstellationId=played.constellationId;
  const targetLegacyIndex=played.legacyIndex??CONTENT_CONSTELLATIONS.find(c=>c.id===targetConstellationId)?.questStart??levelIndex;
- hideSuccess();let learningTour=false;
- try{learningTour=learningSkyDiscoveryRequired()&&localStorage.getItem("lumenSkyTourSeen")!=="1"}catch(_){}
- openJourneyMap(true,{detail:true,advanceOnClose:!inBadgeJourney(),learningTour,questIndex:targetLegacyIndex,constellationId:targetConstellationId});
+ hideSuccess();
+ openJourneyMap(true,{detail:true,advanceOnClose:!inBadgeJourney(),questIndex:targetLegacyIndex,constellationId:targetConstellationId});
 };
-function learningSkyDiscoveryRequired(){return false}
-function skyTourActive(){return document.getElementById('skyTour')?.hidden===false}
-function firstLearningSkyVisit(){return false}
 function updateLearningSuccessCTA(){
  const b=document.getElementById("successNew");if(!b)return;
- b.textContent=t(learningSkyDiscoveryRequired()?'success.discoverSky':'board.nextQuest');
-}
-function clearSkyTourFocus(){document.querySelectorAll(".sky-tour-focus").forEach(el=>el.classList.remove("sky-tour-focus"))}
-function renderSkyTourStep(){
- const tour=document.getElementById("skyTour");if(!tour||tour.hidden)return;
- const step=SKY_TOUR_STEPS[Math.min(skyTourStep,SKY_TOUR_STEPS.length-1)],target=document.getElementById(step.target);
- document.getElementById("mapModal").dataset.tourTarget=step.target;
- skyNavigation.setView(["skyNavigation","sectorTabs"].includes(step.target)?"overview":"detail");
- document.getElementById("closeMap").disabled=skyTourStep<SKY_TOUR_STEPS.length-1;
- clearSkyTourFocus();if(target){target.classList.add("sky-tour-focus");target.scrollIntoView({behavior:"smooth",block:"center"})}
- document.getElementById("skyTourTitle").textContent=step.title();
- document.getElementById("skyTourCopy").textContent=step.copy();
- const next=document.getElementById("skyTourNext");next.textContent=skyTourStep===SKY_TOUR_STEPS.length-1?(document.getElementById('mapModal').dataset.advanceOnClose==='1'?t('map.playQuest',{number:QUEST_MILESTONES.skyTourAfter+1}):t('map.backToQuest')):t('map.next');
-}
-function advanceSkyTour(){
- if(skyTourStep<SKY_TOUR_STEPS.length-1){skyTourStep++;renderSkyTourStep();return}
- try{localStorage.setItem("lumenSkyTourSeen","1")}catch(_){}
- clearSkyTourFocus();closeMapOverlay();
+ b.textContent=t('board.nextQuest');
 }
 
 // #1115: in V2 the detail « À compléter » filter is the badge journey's filter.
@@ -6076,7 +6060,6 @@ function handleSuccessAdvance(){
   if(levelIndex===0){levelIndex=1;loadPuzzle()}else finishLearningReplay();
   return;
  }
- if(learningSkyDiscoveryRequired()){hideSuccess();openJourneyMap(true,{advanceOnClose:true,learningTour:true});return}
  advanceToNextPuzzle();
 }
 document.getElementById("successNew").onclick=handleSuccessAdvance;
@@ -6660,7 +6643,7 @@ function showCelestialVictory(){
  if(shown){adventurePending=null;endgamePending=false;if(event.kind==='campaign'){try{localStorage.setItem(endgameSeenKey(),'1')}catch(_){}trackLumenEvent('campaign_completed',null,{content_quests:summary.total,constellations:new Set(quests.map(x=>x.constellationId)).size,stars:summary.stars})}}
  return shown;
 }
-let mapConstellation=0,skyTourStep=0,mapCatalogueOverride=null,playReviewReturn=null;
+let mapConstellation=0,mapCatalogueOverride=null,playReviewReturn=null;
 const playReviewNavigation=createPlayReviewNavigation(()=>{
  if(qaActive||!cloudProfileReady||networkUnavailable||navigator.onLine===false||
     !lumenUser||!lumenSupabase||adventureEntitlementsState()!=='ready'||socialChallenge||learningReplayActive()||
@@ -6690,7 +6673,7 @@ async function openPlayReviewMapFromLearning(){
 async function openPlayReviewQuest(quest,{resume=false,replay=false,confirmedCooldown=false}={}){
  const modal=document.getElementById('mapModal'),selected=skyNavigation.selectedConstellation();
  const generation=cloudHydrationGeneration;
- if(modal.hidden||skyTourActive())return;
+ if(modal.hidden)return;
  const confirmed=await playReviewNavigation.refresh();
  if(modal.hidden||selected!==skyNavigation.selectedConstellation()||generation!==cloudHydrationGeneration)return;
  if(!confirmed||!playReviewNavigation.available()){
@@ -6796,13 +6779,6 @@ function ensureV2Sky(){
  onBadgeRules:origin=>openBadgeRules(origin)});
  return v2Sky;
 }
-const SKY_TOUR_STEPS=[
- {target:"skyNavigation",title:()=>t('map.tourAdventures'),copy:()=>t('map.tourAdventuresCopy')},
- {target:"sectorTabs",title:()=>t('map.tourConstellations'),copy:()=>t('map.tourConstellationsCopy')},
- {target:"puzzleGrid",title:()=>t('map.tourQuests'),copy:()=>t('map.tourQuestsCopy')},
- {target:"performanceLegend",title:()=>t('map.tourPerformance'),copy:()=>t('map.tourPerformanceCopy')},
- {target:"skyCard",title:()=>t('map.tourStars'),copy:()=>t('map.tourStarsCopy')}
-];
 function starDisplayName(p,i){return p.stars&&p.stars[i]?p.stars[i]:t('map.star',{number:i+1})}
 
 // All catalogue constellations use canonical reward totals and the licensed atlas.
@@ -7028,7 +7004,7 @@ function setVictoryTime(text){
  time.textContent=text;(time.closest('.sky-reveal-time')||time).classList.toggle('victory-time-note',!!text&&!/\d/.test(text));
 }
 function openQuestReview(quest,{playReview=false,filtered=false,competitionReturn=null}={}){
- if(!quest||skyTourActive()||!reviewQuestAvailable(quest))return false;
+ if(!quest||!reviewQuestAvailable(quest))return false;
  victoryPresentation.clear();victoryCelebration.clear();celestialCelebration.clear();rankingView.clear();
  const quests=canonicalQuestList().filter(q=>q.constellationId===quest.constellationId);
  const entry=CONTENT_CONSTELLATIONS.find(c=>c.id===quest.constellationId);
@@ -7105,7 +7081,7 @@ function performanceBadges(i){return questPerformanceBadges(canonicalQuestForLeg
 function canonicalPerformanceBadges(questId){
  return questPerformanceBadges(canonicalQuestList().find(q=>q.id===questId));
 }
-function launchReplay(i,filtered=false){if(skyTourActive()||!questIsAccessible(i))return;leavePendingVictoryForNavigation();if(["COMPLETED","ABANDONED"].includes(attemptEngine.snapshot()?.state))attemptEngine.clear();canonicalActiveQuest=null;levelIndex=i;replayMode=true;document.getElementById("mapModal").hidden=true;document.getElementById("undo").disabled=false;document.getElementById("hint").disabled=false;document.getElementById("autoCross").disabled=false;loadPuzzle(null,filtered);usedHintThisGame=false;refreshJourney()}
+function launchReplay(i,filtered=false){if(!questIsAccessible(i))return;leavePendingVictoryForNavigation();if(["COMPLETED","ABANDONED"].includes(attemptEngine.snapshot()?.state))attemptEngine.clear();canonicalActiveQuest=null;levelIndex=i;replayMode=true;document.getElementById("mapModal").hidden=true;document.getElementById("undo").disabled=false;document.getElementById("hint").disabled=false;document.getElementById("autoCross").disabled=false;loadPuzzle(null,filtered);usedHintThisGame=false;refreshJourney()}
 function startReplay(i,filtered=false){
  if(!lumenProgress.solved[i])return;
  const remaining=questCooldownRemaining(canonicalQuestForLegacy(i));
@@ -7200,7 +7176,6 @@ function renderMap(){if(typeof syncV2Hints==="function")Promise.resolve().then(s
      button.onclick=()=>maybeOfferAccount();
     }
     if(available)button.onclick=()=>{
-     if(skyTourActive())return;
      if(review){void openPlayReviewQuest(quest,{resume});return}
      if(!celestialQuestAvailable(quest))return;
      const filtered=badgeFilterActive();
@@ -7248,10 +7223,9 @@ function startBadgeCooldownRefresh(){
   if(typeof refreshV2CooldownRows==='function')refreshV2CooldownRows();
  },15000);
 }
-function openJourneyMap(focusSky=false,{detail=false,advanceOnClose=false,learningTour=false,questIndex=null,constellationId=null}={}){void refreshDailyEntry();
- learningTour=learningTour||firstLearningSkyVisit();
+function openJourneyMap(focusSky=false,{detail=false,advanceOnClose=false,questIndex=null,constellationId=null}={}){void refreshDailyEntry();
  const explicitIndex=Number.isInteger(questIndex);
- if(playReviewReturn&&!learningTour&&!explicitIndex&&playReviewReturn.questId===activeQuest()?.id&&
+ if(playReviewReturn&&!explicitIndex&&playReviewReturn.questId===activeQuest()?.id&&
     playReviewReturn.generation===cloudHydrationGeneration)detail=true;
  if(!constellationId&&!explicitIndex)constellationId=activeQuest()?.constellationId??null;
  const skyQuestIndex=explicitIndex?questIndex:levelIndex;
@@ -7262,13 +7236,10 @@ function openJourneyMap(focusSky=false,{detail=false,advanceOnClose=false,learni
  playReviewNavigation.clear();
  skyNavigation.open({detail,questIndex:skyQuestIndex,constellationId});
  renderMap();startBadgeCooldownRefresh();
- const tour=document.getElementById("skyTour");document.getElementById("closeMap").disabled=learningTour;
- if(tour)tour.hidden=!learningTour;
- if(learningTour){skyTourStep=0;requestAnimationFrame(renderSkyTourStep)}else clearSkyTourFocus();
  modal.dataset.advanceOnClose=advanceOnClose&&!!lumenProgress.solved[levelIndex]?"1":"";
  const attemptMask=document.getElementById("attemptMask");if(attemptMask)attemptMask.hidden=true;
- document.getElementById(learningTour?"skyTourNext":"closeMap").focus();
- if(!learningTour)void refreshPlayReviewMap();
+ document.getElementById("closeMap").focus();
+ void refreshPlayReviewMap();
 }
 
 const performanceLegend=document.getElementById("performanceLegend"),badgeRulesModal=document.getElementById("badgeRulesModal"),closeBadgeRules=document.getElementById("closeBadgeRules");let badgeRulesReturn=null;function openBadgeRules(origin){v2Hints?.dismiss('badges');if(badgeRulesModal){badgeRulesReturn=origin instanceof Element?origin:null;badgeRulesModal.hidden=false;closeBadgeRules&&closeBadgeRules.focus()}}function hideBadgeRules(){if(badgeRulesModal){badgeRulesModal.hidden=true;const back=badgeRulesReturn?.isConnected?badgeRulesReturn:performanceLegend;badgeRulesReturn=null;back&&back.focus({preventScroll:true})}}if(performanceLegend){performanceLegend.onclick=openBadgeRules;performanceLegend.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openBadgeRules()}}}if(closeBadgeRules)closeBadgeRules.onclick=hideBadgeRules;if(badgeRulesModal)badgeRulesModal.onclick=e=>{if(e.target===badgeRulesModal)hideBadgeRules()};document.addEventListener("keydown",e=>{if(e.key==="Escape"&&badgeRulesModal&&!badgeRulesModal.hidden)hideBadgeRules()});
@@ -7281,10 +7252,10 @@ function dismissPushLater(){const o=document.getElementById("pushOptin");if(!o||
 function continueSkyReveal(){if(questReview){document.getElementById('skyRevealSky').click();return}document.getElementById("skyRevealContinue")?.click()}
 function startQuestFromOverlay(){document.getElementById("questGo")?.click()}
 function closeAutonomyOverlay(){finishAutonomyChoice(false);resumeGameClock()}
-function closeMapOverlay(){const o=document.getElementById("mapModal");if(!o)return;if(!document.getElementById("skyTour").hidden&&skyTourStep<SKY_TOUR_STEPS.length-1)return;const advance=o.dataset.advanceOnClose==="1";o.hidden=true;const tour=document.getElementById("skyTour");if(tour)tour.hidden=true;o.dataset.advanceOnClose="";if(advance){advanceToNextPuzzle();return}updateAttemptUI();document.getElementById("openSky").focus()}
+function closeMapOverlay(){const o=document.getElementById("mapModal");if(!o)return;const advance=o.dataset.advanceOnClose==="1";o.hidden=true;o.dataset.advanceOnClose="";if(advance){advanceToNextPuzzle();return}updateAttemptUI();document.getElementById("openSky").focus()}
 function setupOutsideDefaults(){
  const successOverlay=document.getElementById("successOverlay");
- if(successOverlay)successOverlay.addEventListener("click",e=>{if(e.target!==successOverlay)return;e.preventDefault();if(learningSkyDiscoveryRequired())return;handleSuccessAdvance()});
+ if(successOverlay)successOverlay.addEventListener("click",e=>{if(e.target!==successOverlay)return;e.preventDefault();handleSuccessAdvance()});
  bindOutsideDefault("skyReveal",continueSkyReveal);
  bindOutsideDefault("questStart",startQuestFromOverlay);
  bindOutsideDefault("autonomyOverlay",closeAutonomyOverlay);
@@ -7297,7 +7268,6 @@ function setupOutsideDefaults(){
  const tutorial=document.getElementById("tutorialOverlay");
  if(tutorial)tutorial.addEventListener("click",e=>{if(e.target!==tutorial)return;let seen=false;try{seen=localStorage.getItem(qaActive?"lumenQaTutorialSeen":"lumenTutorialSeen")==="1"}catch(_){}if(seen)closeTutorial(false)});
 }
-const skyTourNext=document.getElementById("skyTourNext");if(skyTourNext)skyTourNext.onclick=advanceSkyTour;
 const endgameBadges=document.getElementById("endgameBadges"),endgameSky=document.getElementById("endgameSky");
 if(endgameBadges)endgameBadges.onclick=()=>closeEndgameToSky(false);
 if(endgameSky)endgameSky.onclick=()=>closeEndgameToSky(true);
@@ -7486,14 +7456,14 @@ const openChallenges=document.getElementById("openMyChallenges"),closeChallenges
 setupFriends();
 // #898 Lot 4: single social entry point over the existing screens and counters.
 // #898 PR B: in-app notifications derived from the same reads (no push, no new server state).
-let socialHub=null;
+// (`socialHub` is declared before the V2 shell, which reads it from its first render.)
 const socialNotifications=createSocialNotifications({t,getOwner:()=>lumenUser?.id||null,
  fetchFriends:()=>friendsClient.list(),fetchInbox:()=>friendsClient.inbox(),fetchSent:()=>challengeClient.sent(),
  questLabel:row=>challengeQuestLabel(row),onChange:()=>{socialHub?.refresh();if(v2Shell.active())v2Shell.render()},
  // #1101: V2 only — consulted or swiped notifications leave the active list and the bell.
  dismissible:()=>v2Shell.active(),
  open:event=>{if(event.target.type==='challenge')location.href=socialChallengeUrl(event.target.id);else if(event.target.type==='my-challenges')openMyChallenges(event.target.id,{duel:true});else document.getElementById("openFriends")?.click()}});
-socialHub=setupSocialHub({t,isSignedIn:()=>!!lumenUser,menuTitleKey:()=>'v2.navSocial',onSignIn:()=>openEmailAccountOffer("signup"),notifications:socialNotifications,onOpen:()=>{void refreshFriendsBadge();void loadMyChallenges();void circles?.refreshBadge()}});
+socialHub=setupSocialHub({t,isSignedIn:()=>!!lumenUser,menuTitleKey:()=>'v2.navSocial',returnFocusFallback:()=>document.querySelector('#v2Nav [data-v2-tab="social"]'),onSignIn:()=>openEmailAccountOffer("signup"),notifications:socialNotifications,onOpen:()=>{void refreshFriendsBadge();void loadMyChallenges();void circles?.refreshBadge()}});
 document.getElementById("openFriends")?.addEventListener("click",()=>socialNotifications.markKindSeen("friend-accepted"));
 // #929 (EPIC #928 V1): private circles behind « Mes cercles ». The server owns
 // every rule; a ?circle= link stays in the URL until it is used or declined.
@@ -7658,5 +7628,5 @@ wireLumenErasureControls();
 window.runHintTests=runHintTests;
 window.lumenDiagnostics=createDiagnostics(testModel,{init,runHintTests,setSoundEnabled,closeTutorial,hideSuccess,render,
  consumeArrival:()=>{v2Arrived=true;delete document.documentElement.dataset.v2Boot;if(!document.getElementById('mapModal').hidden)document.getElementById('closeMap')?.click()}});
-Object.assign(window.lumenDiagnostics,{uxArrived:()=>v2Arrived,skySnapshot:()=>skyNavigation.snapshot(),setSkyCatalogue:(model,{reset=true}={})=>{mapCatalogueOverride=model;if(reset)skyNavigation.open();else skyNavigation.render()},refreshSky:()=>skyNavigation.render()});
+Object.assign(window.lumenDiagnostics,{uxArrived:()=>v2Arrived,dailyEntry:()=>dailyEntry?{...dailyEntry}:null,skySnapshot:()=>skyNavigation.snapshot(),setSkyCatalogue:(model,{reset=true}={})=>{mapCatalogueOverride=model;if(reset)skyNavigation.open();else skyNavigation.render()},refreshSky:()=>skyNavigation.render()});
 }

@@ -32,7 +32,8 @@ décide (drapeau ou capacité `daily_preview`). La réponse est mémorisée pour
 journée : jusqu'à `closes_at` quand le défi est ouvert, 6 h sinon, avec une
 seule relecture après connexion tant qu'il est fermé (un compte d'aperçu peut
 l'ouvrir). Une seule lecture alimente la pastille d'en-tête, « Mes quêtes » dans
-Mon ciel et le menu Social. La pastille `#dailyChip` occupe la ligne d'en-tête
+Mon ciel et le menu Social. #1115 lot 7 : la pastille V1 `#dailyChip` est retirée ; son état
+(`dailyEntry`) alimente la pastille de l’onglet Défis (D29). Historique : la pastille occupait la ligne d'en-tête
 existante (aucune ligne ajoutée, grille inchangée, trophée seul sous 430 px). #1013 :
 elle suit la charte monochrome des icônes d'en-tête (pictogramme SVG, sans jaune
 permanent) ; seul un petit point cyan signale un défi encore à jouer. Son

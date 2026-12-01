@@ -127,7 +127,7 @@ async function journeys(locale, width) {
   for (const [sel, step, close] of [
     ['#tutorialHelp', 'rules', '#closeRulesModal'],
     ['#mobileAccount', 'account', '#mobileAccount'],
-    ['#openSocial', 'social', '#socialHubClose'],
+    ['#v2Nav [data-v2-tab="social"]', 'social', '#v2Nav [data-v2-tab="play"]'],
     ['#openFriends', 'friends', '#friendsClose'],
     ['#openMyChallenges', 'my-challenges', '#myChallengesClose'],
     ['#openCircles', 'circles', '#circlesClose'],

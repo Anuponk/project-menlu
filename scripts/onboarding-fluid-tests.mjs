@@ -16,7 +16,7 @@ test('fresh ordinary victories let the player continue without a required sky to
    syncPresentation:{celebration(){}},pendingVictoryView:null,learningReplayActive:()=>false,
    advanceToNextPuzzle(){advanced++},hideSuccess(){},openJourneyMap(){sky++}};
   vm.createContext(withNetworkContext(ctx));
-  for(const fn of ['learningSkyDiscoveryRequired','handleSuccessAdvance'])vm.runInContext(functionSource(source,fn),ctx);
+  for(const fn of ['handleSuccessAdvance'])vm.runInContext(functionSource(source,fn),ctx);
   ctx.handleSuccessAdvance();assert.equal(advanced,1,`quest ${ordinal} advances directly`);assert.equal(sky,0);
  }
 });
