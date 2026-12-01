@@ -137,19 +137,29 @@ export function createV2Sky({
   function figure(entry, scope) {
     const projection = astronomicalIllumination(entry, scope.completed, scope.total);
     if (!projection) return el('span', 'v2-card-figure');
-    const pts = projection.figure.pts;
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('class', 'v2-card-figure');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.innerHTML = astronomicalPrimarySvg(entry, scope.completed, scope.total);
+    // #1115: frame every drawn light, the source stars and the reward lights that fill a
+    // shortfall, so none is cut by the drawing's edge.
+    const pts = [...svg.querySelectorAll('circle')].map((c) => [
+      Number(c.getAttribute('cx')),
+      Number(c.getAttribute('cy')),
+    ]);
+    for (const star of svg.querySelectorAll('.quest-secondary-star')) {
+      const at = /translate\(([-\d.e]+)[ ,]+([-\d.e]+)\)/.exec(star.getAttribute('transform') ?? '');
+      if (at) pts.push([Number(at[1]), Number(at[2])]);
+    }
+    if (!pts.length) pts.push(...projection.figure.pts);
     const xs = pts.map(([x]) => x);
     const ys = pts.map(([, y]) => y);
     const minX = Math.min(...xs) - 12;
     const minY = Math.min(...ys) - 12;
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('class', 'v2-card-figure');
-    svg.setAttribute('aria-hidden', 'true');
     svg.setAttribute(
       'viewBox',
       [minX, minY, Math.max(...xs) - minX + 12, Math.max(...ys) - minY + 12].join(' '),
     );
-    svg.innerHTML = astronomicalPrimarySvg(entry, scope.completed, scope.total);
     return svg;
   }
 
@@ -167,7 +177,11 @@ export function createV2Sky({
     packId = next.id;
     render();
     root.scrollTop = 0;
-    root.querySelector(`[data-v2-step="${delta}"]:not(:disabled)`)?.focus({ preventScroll: true });
+    // At either end the arrow just used is disabled: keep focus on the other one.
+    (
+      root.querySelector(`[data-v2-step="${delta}"]:not(:disabled)`) ??
+      root.querySelector('[data-v2-step]:not(:disabled)')
+    )?.focus({ preventScroll: true });
     return true;
   }
 
@@ -181,6 +195,8 @@ export function createV2Sky({
     const all = packs();
     if (!packId || !all.some((pack) => pack.id === packId)) packId = getSelectedPackId();
     const pack = all.find((item) => item.id === packId) ?? all[0];
+    // The arrows step from the adventure actually shown, even after a fallback.
+    if (pack) packId = pack.id;
     const model = skyOverviewModel({
       pack,
       progress: getProgress(),
@@ -658,6 +674,8 @@ export function createV2Sky({
     openDetail,
     closeDetail,
     detail: () => detailId,
+    // #1115: the detail « À compléter » filter drives the badge journey (Quête suivante).
+    missingOnly: () => !!detailId && filter,
     show(on) {
       root.hidden = !on;
       if (on) render();
