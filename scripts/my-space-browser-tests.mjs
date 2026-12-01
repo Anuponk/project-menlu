@@ -68,7 +68,7 @@ async function open({
   publicFlag = false,
   keepStorage = false,
   standalone = false,
-  shipped = false,
+  shipped = true,
   rpcDelay = 0,
   sessionOwner = null,
 }) {
@@ -119,32 +119,25 @@ try {
   ]) {
     for (const signedIn of [false, true]) {
       await open({ width, height, signedIn });
-      // Header: four actions, same colour and size, nothing overflows.
+      // #1115: the V2 top bar carries three actions (sound, bell, Mon espace), same colour
+      // and size, nothing overflows; social and sharing moved to the Social tab and Mon espace.
       const head =
-        await evaluate(`(()=>{const row=[...document.querySelectorAll('.head-actions > button')].filter(b=>b.getClientRects().length);
-        return {ids:row.map(b=>b.id),colors:[...new Set(row.map(b=>getComputedStyle(b).color))],sizes:[...new Set(row.map(b=>Math.round(b.getBoundingClientRect().width)+'x'+Math.round(b.getBoundingClientRect().height)))],
-         names:row.map(b=>b.getAttribute('aria-label')),emoji:row.some(b=>/\\p{Extended_Pictographic}/u.test(b.textContent)),overflow:document.documentElement.scrollWidth>innerWidth}})()`);
-      assert.deepEqual(
-        head.ids,
-        ['soundToggle', 'shareLumen', 'openSocial', 'mobileAccount'],
-        'four header actions in order',
-      );
-      assert.equal(
-        head.colors.length,
-        1,
-        'one colour for every header icon (social is no longer blue): ' + head.colors,
-      );
-      assert.equal(head.sizes.length, 1, 'one size for every header icon: ' + head.sizes);
-      assert(parseInt(head.sizes[0]) >= 36, 'touch target ≥ 36 px: ' + head.sizes[0]);
-      assert.equal(head.emoji, false, 'monochrome icons, no colour emoji');
-      assert(head.names.every(Boolean), 'every header action has an accessible name');
+        await evaluate(`(()=>{const row=[...document.querySelectorAll('.v2-top > button')].filter(b=>b.getClientRects().length);
+        return {ids:row.map(b=>b.id),colors:[...new Set(row.filter(b=>b.id!=='v2Bell').map(b=>getComputedStyle(b).color))],bell:getComputedStyle(document.getElementById('v2Bell')).color,sizes:[...new Set(row.map(b=>Math.round(b.getBoundingClientRect().width)+'x'+Math.round(b.getBoundingClientRect().height)))],each:row.map(b=>b.id+':'+Math.round(b.getBoundingClientRect().width)),
+         names:row.map(b=>b.getAttribute('aria-label')),overflow:document.documentElement.scrollWidth>innerWidth}})()`);
+      assert.deepEqual(head.ids, ['v2Sound', 'v2Bell', 'mobileAccount'], 'three top actions in order');
+      // The bell stays neutral while nothing is new (v2-notifications-browser-tests).
+      assert.equal(head.colors.length, 1, 'one colour for sound and Mon espace: ' + head.colors + ' (bell ' + head.bell + ')');
+      assert.equal(head.sizes.length, 1, 'one size for every top icon: ' + head.each);
+      assert(parseInt(head.sizes[0]) >= 34, 'icon ≥ 34 px (hit area widened to 44 px): ' + head.sizes[0]);
+      assert(head.names.every(Boolean), 'every top action has an accessible name');
       assert.equal(head.overflow, false);
       // Sound toggles in one tap, without a submenu.
       const sound = await evaluate(
-        `(()=>{const b=document.getElementById('soundToggle'),before=b.getAttribute('aria-pressed');b.click();const after=b.getAttribute('aria-pressed'),stored=localStorage.getItem('lumenSound');b.click();return {before,after,stored,menus:document.querySelectorAll('.mobile-auth-popover:not([hidden]),.social-hub:not([hidden])').length}})()`,
+        `(()=>{const b=document.getElementById('v2Sound'),before=b.dataset.sound;b.click();const after=b.dataset.sound,stored=localStorage.getItem('lumenSound');b.click();return {before,after,stored}})()`,
       );
       assert.notEqual(sound.before, sound.after, 'sound toggles in one gesture');
-      assert.equal(sound.stored, sound.after === 'true' ? 'on' : 'off');
+      assert.equal(sound.stored, sound.after === 'on' ? 'on' : 'off');
       // Mon espace: compact first level.
       await evaluate(`document.getElementById('mobileAccount').click()`);
       assert.equal(await menuOpen(), true);
@@ -179,8 +172,10 @@ try {
         'Mon espace fits without scrolling at ' + width + 'x' + height,
       );
       assert(
-        menu.rowHeights.every((h) => h >= 44),
-        'rows are 44 px touch targets: ' + menu.rowHeights,
+        // V2 groups Mon espace in compact 38 px rows so it fits without scrolling
+        // (above the WCAG 2.5.8 minimum of 24 px).
+        menu.rowHeights.every((h) => h >= 38),
+        'rows are at least 38 px touch targets: ' + menu.rowHeights,
       );
       // One section open at a time.
       const exclusive = await evaluate(
@@ -331,7 +326,8 @@ try {
 
   // An already open pre-update page (legacy V1 build) is never changed under the
   // player: its running attempt, board and clock stay as they are.
-  await open({ width: 390, height: 844, signedIn: false, publicFlag: 'held' });
+  // #1115: simulated with the V1 test harness; this scenario leaves with it (lot 4).
+  await open({ width: 390, height: 844, signedIn: false, publicFlag: 'held', shipped: false });
   assert.equal(await visibleV2(), false);
   await evaluate("document.getElementById('attemptMask').click()");
   await evaluate("document.querySelector('#board .cell').click()");

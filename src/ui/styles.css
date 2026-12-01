@@ -2675,6 +2675,9 @@ html[data-ux="v2"] #v2Sky[data-mode="detail"]:not([hidden]){display:flex;flex-di
 }
 /* The existing badge rules panel, as a V2 sheet that fits small screens. */
 html[data-ux="v2"] #badgeRulesModal:not([hidden]){z-index:1480;align-items:flex-end;padding:0 10px calc(10px + env(safe-area-inset-bottom))}
+/* #1115: « Aide et règles » is a modal dialog too: above the V2 top bar, so « Fermer » and
+   its backdrop stay reachable on phones. */
+html[data-ux="v2"] #rulesModal:not([hidden]){z-index:1480}
 html[data-ux="v2"] #badgeRulesModal .badge-rules-card{max-height:calc(100dvh - 40px - env(safe-area-inset-top));overflow-y:auto;border:1px solid #3e5170;border-radius:22px;background:#17253b}
 #v2Sky[data-mode="detail"] .v2-detail-name.is-long{font-size:20px}
 #v2Sky[data-mode="detail"] .v2-detail-meta{margin-top:4px}
@@ -2830,7 +2833,10 @@ html[data-ux="v2"] .v2-top .v2-sound::after{content:"";position:absolute;inset:-
 html[data-ux="v2"] .v2-top .v2-sound:focus-visible{outline:2px solid var(--lumen-cyan);outline-offset:2px}
 #v2Sound .icon-sound-off,#v2Sound[data-sound="off"] .icon-sound-on{display:none}
 #v2Sound[data-sound="off"] .icon-sound-off{display:block}
-html[data-ux="v2"] .v2-top :is(#mobileAccount,.v2-bell){position:relative!important;inset:auto!important;flex:none;width:34px;height:34px;min-height:34px;padding:4px}
+html[data-ux="v2"] .v2-top :is(#mobileAccount,.v2-bell){position:relative!important;inset:auto!important;flex:none;width:34px;height:34px;min-width:34px;min-height:34px;padding:4px}
+/* #1115: one header-icon charter (#1013) for the whole V2 top bar: sound and bell match Mon espace. */
+html[data-ux="v2"] .v2-top :is(.v2-sound,.v2-bell){color:#b9cee1;background:#101d2e;border:1px solid #28415b;border-radius:50%}
+html[data-ux="v2"] .v2-top :is(.v2-sound,.v2-bell):hover{color:#eafaff;border-color:#3d6283}
 html[data-ux="v2"] .game-core>.head{display:none!important}
 html[data-ux="v2"] .game-core{padding-top:54px}
 /* #1115: the QA banner already covers the fixed V2 header; in V2 it no longer takes
