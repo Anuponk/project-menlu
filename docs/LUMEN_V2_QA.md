@@ -319,6 +319,20 @@ tourner en V2, garder sa couverture métier, puis retirer son recours au banc.
    avec encoche tient sans défilement depuis le correctif du bandeau QA (2d) ; le
    module `finale-responsive` attend une géométrie stable avant de mesurer (la grille
    V2 se réajuste de façon asynchrone).
+   **2h (fait)** : plus aucune suite de la CI n’utilise le banc V1.
+   - Suites migrées : `learning`, `play-review-navigation`, `quest-review`, `canonical-replay` (Défi du jour, Social, Duels), `sky-navigation` (fiches, figures astronomiques, éclairage partiel, scènes célestes), `campaign-resume`, `ux-cleanup-tests` et `my-space` (V2 par défaut).
+   - Restent sur le banc : la seule simulation d’une page V1 restée ouverte pendant une mise à jour (`my-space`), qui part au lot 4 ; les outils `landing-assets` et `promo-og-assets` capturent désormais la V2.
+   - Les contrôles de mise en page purement V1 sont partis avec la V1 : pages de six cartes, rail d’aventures, carte du ciel V1, géométrie de l’en-tête V1, fenêtres V1 de résultat et de semaine du joueur connecté. Leurs équivalents V2 sont couverts par les suites `v2-*`.
+   - Défauts V2 corrigés en chemin :
+     - mode revue Play à l’arrivée ;
+     - parcours « À compléter » ;
+     - lumières de récompense rognées ;
+     - flèches d’aventure (point de départ et focus) ;
+     - chrono d’une tentative officielle reprise sur un autre appareil ;
+     - lecture du jour en double à l’entrée depuis Défis ;
+     - « Aide et règles » sous la barre du haut ;
+     - charte et taille des icônes de la barre du haut.
+   - Ouverts : #1143 (liste des places 4 à 13 dans la revue) et #1146 (aventure possédée au-delà d’une aventure verrouillée).
 3. **Doublons d’en-tête et de Mon ciel** : `#shareLumen`, `#mapShareLumen`,
    `#socialHubClose`, bandeaux Défi V1 démontrés morts. Les cibles cliquées par
    la V2 restent jusqu’à ce que leurs gestionnaires soient appelés directement.

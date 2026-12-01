@@ -8,7 +8,7 @@ import {connectBrowser,navigateAndWait,acknowledgeLearningMilestones} from './cd
 import {canonicalQuestList} from '../src/campaign/canonical-quests.js';
 
 const url=new URL(process.env.LUMEN_TEST_URL||'http://127.0.0.1:8000/');
-const {send,evaluate}=await connectBrowser({legacyUx:true});
+const {send,evaluate}=await connectBrowser();
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const until=async(expr,label)=>{for(let i=0;i<150;i++){if(await evaluate(expr).catch(()=>false))return;await sleep(100)}throw Error('Timed out: '+label)};
 const hideToast=()=>evaluate("(()=>{const t=document.getElementById('returnToast');if(t)t.hidden=true})()");
@@ -36,7 +36,7 @@ await sleep(600);
 await evaluate(`(()=>{const d=lumenDiagnostics.snapshot();for(const r of [0,2,4]){const c=document.querySelector('#board .cell[data-row="'+r+'"][data-col="'+d.puz.sol[r]+'"]');c?.click();c?.click()}})()`);
 await sleep(800);
 await shot('src/landing/board.webp','webp',82);
-await evaluate("document.getElementById('openSky').click()");await sleep(1200);
+await evaluate("document.querySelector('#v2Nav [data-v2-tab=\"sky\"]').click()");await sleep(1200); // #1115: Mon ciel V2
 await shot('src/landing/sky.webp','webp',82);
 
 // #932: og.jpg / og-en.jpg are composed from board.webp by promo-og-assets.mjs.
