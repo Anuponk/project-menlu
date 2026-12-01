@@ -68,6 +68,7 @@ export function createV2Competition({
     day: null,
     monday: null,
     weekly: false,
+    before: null,
   };
   let opener = null;
   let account = null,
@@ -253,6 +254,7 @@ export function createV2Competition({
         const step = button('v2-sky-step', delta < 0 ? '\u2039' : '\u203a', () => {
           state.monday = day;
           state.day = day;
+          state.before = null;
           render();
         });
         step.disabled = !day;
@@ -266,13 +268,16 @@ export function createV2Competition({
       if (!current()) return;
       if (!reusable) dailyCache = { monday: state.monday, week, days: new Map(), at: Date.now() };
       const cache = dailyCache;
-      const data = state.weekly
-        ? null
-        : cache.days.has(state.day)
-          ? cache.days.get(state.day)
-          : await loadDaily(state.day);
+      // #1152: a day ahead of the official Paris day is not open; nothing is read for it.
+      const future = !state.weekly && state.day > today.day;
+      const data =
+        state.weekly || future
+          ? null
+          : cache.days.has(state.day)
+            ? cache.days.get(state.day)
+            : await loadDaily(state.day);
       if (!current()) return;
-      if (!state.weekly) cache.days.set(state.day, data);
+      if (!state.weekly && !future) cache.days.set(state.day, data);
       status.remove();
       const title = el('h2', 'visually-hidden', t('v2.compChallenges'));
       title.id = 'v2CompetitionTitle';
@@ -312,6 +317,9 @@ export function createV2Competition({
       for (const item of view.days) {
         const day = item.day;
         const date = button('', '', () => {
+          // #1152: « Retour » from a day not open yet restores what was shown before it.
+          if (day > today.day && (state.weekly || state.day <= today.day))
+            state.before = { day: state.day, weekly: state.weekly };
           state.day = day;
           state.weekly = false;
           render();
@@ -380,8 +388,22 @@ export function createV2Competition({
       if (heading.dataset.advent) sheet.dataset.advent = heading.dataset.advent;
       else delete sheet.dataset.advent;
       sheet.append(heading);
-      if (state.day > today.day && !state.weekly) {
-        sheet.append(el('p', '', t('v2.compFutureCopy')));
+      if (future) {
+        // #1152: not an error to retry. No ranking, no attempt; same week and filters.
+        const notice = el('section', 'v2-competition-future');
+        notice.dataset.competitionFuture = state.day;
+        const back = button('v2-competition-primary', t('v2.compFutureBack'), () => {
+          const before = state.before;
+          const known = !!before && weekMonday(before.day) === state.monday;
+          state.before = null;
+          state.weekly = known ? before.weekly : weekMonday(today.day) !== state.monday;
+          state.day = known ? before.day : state.weekly ? state.monday : today.day;
+          render();
+        });
+        back.dataset.competitionFutureBack = 'true';
+        notice.append(el('p', '', t('v2.compFutureCopy')), back);
+        sheet.append(notice);
+        back.focus({ preventScroll: true });
         return;
       }
       if (state.weekly && chrono) {
