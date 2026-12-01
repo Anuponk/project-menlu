@@ -1454,6 +1454,11 @@ body.daily-mode #board{box-shadow:0 0 0 3px var(--daily-accent),0 0 28px rgba(24
 @media(max-height:700px){.sky-reveal .victory-performance-ranked .victory-podium-slot,.sky-reveal .victory-podium-slot .ranking{min-height:140px}.sky-reveal .ranking-podium{min-height:112px}.sky-reveal .ranking .ranking-step-1,.sky-reveal .ranking-step-skeleton.ranking-step-1{min-height:100px!important}.sky-reveal .ranking .ranking-step-2,.sky-reveal .ranking-step-skeleton.ranking-step-2{min-height:88px!important}.sky-reveal .ranking .ranking-step-3,.sky-reveal .ranking-step-skeleton.ranking-step-3{min-height:78px!important}.sky-reveal .victory-performance-row{min-height:54px}}
 @media(max-width:360px){.sky-reveal .victory-reward{font-size:9px}.sky-reveal .victory-reward-icon{font-size:14px}.sky-reveal .sky-reveal-results .sky-reveal-actions .sky-reveal-secondary{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.victory-particle,.sky-reveal .victory-reward-new{animation:none!important}.victory-celebration-layer{display:none}}
+/* #1086 V2 reward hierarchy: gold is kept for the mastered constellation (full screen),
+   the new record (static, no animation of its own) and the Maîtrise badge; a star lights
+   in the drawing and reads as progress (cyan); a badge earned in this run pulses once. */
+html[data-ux="v2"] .sky-reveal .success-reward.star{color:#c9f3ff;border-color:rgba(127,227,242,.45);background:rgba(127,227,242,.08)}
+html[data-ux="v2"] .personal-record-new{animation:none}
 
 /* #687/#690: on phones the learning coach is laid out above the board, never over it.
    JS reserves one --coach-height for the whole lesson (longest step) and sets a stable
