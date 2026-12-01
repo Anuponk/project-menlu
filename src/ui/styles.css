@@ -1547,6 +1547,16 @@ body:has(#erasedAccountNotice:not([hidden])) #scriptedLearn{visibility:hidden!im
  #board,.actions{width:min(100%,max(300px,calc(100dvh - 330px)))!important;margin-left:auto!important;margin-right:auto!important}
  /* Full-screen phone sheets stay in the same column. */
  #mapModal .map-sheet{max-width:520px;margin-left:auto;margin-right:auto}
+ /* #1165: only the V2 Mon ciel overview uses the width. The sheet becomes one page-wide
+    scroller (wheel anywhere, scrollbar at the window edge) and its content a centred
+    column as wide as the bottom bar, wider on large screens for a fourth column. The
+    constellation detail, the board and the phone layout keep the #749 column. */
+ html[data-ux="v2"] #mapModal:has(#v2Sky[data-mode="overview"]:not([hidden])) .map-sheet{width:100%;max-width:none}
+ /* Too narrow for three cards (window under about 750 px): the 520 px column stays.
+    The gutters are reserved on both edges (10 px each) so the column stays centred;
+    a card reached with the keyboard keeps its focus ring inside the scroller. */
+ html[data-ux="v2"] #mapModal #v2Sky[data-mode="overview"]:not([hidden]){--sky-column:clamp(520px,calc((100% - 720px)*9999),clamp(50rem,56vw,67rem));scrollbar-gutter:stable both-edges;scroll-padding-block:8px;padding-inline:max(2px,calc((100% - var(--sky-column))/2 - 10px))}
+ #v2Sky[data-mode="overview"] .v2-sky-grid{grid-template-columns:repeat(auto-fill,minmax(232px,1fr))}
 }
 /* #851 private record versus best ranked time */
 .ranking-compare{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center;margin:6px 0 0;font-size:13px;color:#cfe6f3}

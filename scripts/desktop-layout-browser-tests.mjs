@@ -1,4 +1,6 @@
 // #749: computers and tablets use the phone layout in a centered column.
+// #1165: the V2 Mon ciel overview alone uses the width (three cards a row, four on
+// large screens); the constellation detail and the board keep the column.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {connectBrowser,closeBrowser,navigateAndWait,acknowledgeLearningMilestones} from './cdp-client.mjs';
@@ -25,7 +27,7 @@ try{
  const fixture=await send('Page.addScriptToEvaluateOnNewDocument',{source:`if(!sessionStorage.getItem('fixtureDone')){localStorage.clear();localStorage.setItem('lumenQaProgressV1',${JSON.stringify(JSON.stringify(progress))});for(const k of ['lumenQaTutorialSeen','lumenQaTutorialCompletedV1','lumenTutorialSeen','lumenTutorialCompletedV1'])localStorage.setItem(k,'1');localStorage.setItem('lumenSound','off');localStorage.setItem('lumenPushChoice','later');localStorage.setItem('lumenInstallLater',String(Date.now()));localStorage.setItem('lumenWelcomeDayV1',new Date().toLocaleDateString('en-CA'));sessionStorage.setItem('fixtureDone','1')}`});
  const qa=new URL(base);qa.searchParams.set('qa','new');
  let phoneBoard=0;
- for(const [width,height] of [[390,844],[1024,768],[1440,900],[1920,1080]]){
+ for(const [width,height] of [[390,844],[720,900],[1024,768],[1280,720],[1440,900],[1920,1080]]){
   const mobile=width<=700;
   await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile});
   await navigateAndWait({send,evaluate},'Page.navigate',{url:qa.href});
@@ -47,14 +49,65 @@ try{
    assert(Math.abs(m.app.left-m.app.right)<=2,'Column centered at '+width);
    // Short screens keep the existing compaction so the actions stay visible.
    if(height>=900)assert(m.board.width>phoneBoard,'Board larger than on a phone at '+width+': '+m.board.width+' vs '+phoneBoard);
-   else assert(m.board.width>=300,'Board stays playable at '+width+'×'+height);
+   // 1280×720 is here for Mon ciel (#1165); the board contract keeps its #749 sizes.
+   else if(height>=768)assert(m.board.width>=300,'Board stays playable at '+width+'×'+height);
    assert(m.actionsBottom<=m.height,'Actions visible without scrolling at '+width+'×'+height);
   }
-  // Mon ciel stays in the same column.
+  // Mon ciel: the overview uses the width (#1165), its detail stays in the column.
   await evaluate("document.getElementById('openSky').click()");await until('!document.getElementById("mapModal").hidden','sky '+width);await sleep(400);
   const sheet=await evaluate(`(()=>{const r=document.querySelector('#mapModal .map-sheet').getBoundingClientRect();return {width:r.width,left:r.left,right:innerWidth-r.right}})()`);
-  if(!mobile){assert(sheet.width<=520,'Mon ciel width at '+width);assert(Math.abs(sheet.left-sheet.right)<=2,'Mon ciel centered at '+width)}
-  results.push({width,height,column:Math.round(m.app.width),board:Math.round(m.board.width),sky:Math.round(sheet.width)});
+  const sky=()=>evaluate(`(()=>{const q=s=>document.querySelector(s),r=s=>q(s).getBoundingClientRect(),sc=q('#v2Sky'),cards=[...sc.querySelectorAll('.v2-card')],first=cards[0].getBoundingClientRect(),last=cards.at(-1).getBoundingClientRect(),
+    summary=r('.v2-sky-summary'),filter=r('.v2-sky-filter'),grid=r('.v2-sky-grid'),nav=r('#v2Nav'),box=sc.getBoundingClientRect();
+   return {mode:sc.dataset.mode,perRow:cards.filter(c=>Math.abs(c.getBoundingClientRect().top-first.top)<1).length,card:first.width,
+    summary:[summary.left,summary.right],filterLeft:filter.left,grid:[grid.left,grid.right],nav:[nav.left,nav.right,nav.top],
+    centre:(summary.left+summary.right)/2-innerWidth/2,scrollers:[...document.querySelectorAll('#mapModal *')].filter(e=>e.getClientRects().length&&/auto|scroll/.test(getComputedStyle(e).overflowY)&&e.scrollHeight>e.clientHeight+1).map(e=>e.id),
+    scrollTop:sc.scrollTop,end:sc.scrollTop+sc.clientHeight>=sc.scrollHeight-1,last:[last.top,last.bottom],view:[box.top,box.bottom],
+    focused:document.activeElement===cards.at(-1),overflowX:document.documentElement.scrollWidth>innerWidth,
+    title:q('.v2-sky-adventure').textContent,pressed:q('.v2-sky-filter').getAttribute('aria-pressed')}})()`);
+  const near=(a,b,label,slack=1.5)=>assert(Math.abs(a-b)<=slack,label+' at '+width+': '+a+' vs '+b);
+  const o=await sky();
+  assert.equal(o.mode,'overview');assert.equal(o.overflowX,false,'Mon ciel: no horizontal overflow at '+width);
+  if(mobile)assert.equal(o.perRow,2,'Phone overview keeps two cards a row');
+  else{
+   near(o.centre,0,'Mon ciel centred');
+   near(o.summary[0],o.grid[0],'Banner and cards share the left edge');near(o.summary[1],o.grid[1],'Banner and cards share the right edge');
+   near(o.filterLeft,o.grid[0],'Filter and cards share the left edge');
+   // A window too narrow for three cards keeps the 520 px column.
+   if(width<750){assert.equal(o.perRow,2,'Narrow window keeps two cards at '+width);near(o.summary[1]-o.summary[0],520,'Narrow window keeps the column')}
+   else{
+    assert.equal(o.perRow,width>=1800?4:3,'Cards a row at '+width+': '+o.perRow);
+    assert(o.card>=230&&o.card<=280,'Readable card width at '+width+': '+o.card);
+    // Up to 1440 px the content has the width of the bottom bar.
+    if(width>=1280&&width<=1440){near(o.summary[0],o.nav[0],'Aligned with the bottom bar (left)',4);near(o.summary[1],o.nav[1],'Aligned with the bottom bar (right)',4)}
+   }
+   // One scroller only; the wheel reaches the last card above the bottom bar.
+   assert(o.scrollers.every(id=>id==='v2Sky'),'Single scroll area at '+width+': '+o.scrollers);
+   await send('Input.dispatchMouseEvent',{type:'mouseWheel',x:60,y:Math.round(height/2),deltaX:0,deltaY:5000});await sleep(350);
+   const wheel=await sky();
+   assert.equal(wheel.end,true,'The wheel scrolls to the end, even beside the column, at '+width+'×'+height);
+   assert(wheel.last[1]<=wheel.view[1]+1&&wheel.last[1]<=wheel.nav[2],'Last card above the bottom bar after the wheel at '+width+'×'+height);
+   // Keyboard: focusing the last card brings it fully into view.
+   await evaluate("document.getElementById('v2Sky').scrollTop=0");
+   await evaluate("[...document.querySelectorAll('#v2Sky .v2-card')].at(-1).focus()");await sleep(250);
+   const key=await sky();
+   assert.equal(key.focused,true,'Last card takes the focus at '+width);
+   assert(key.last[0]>=key.view[0]-1&&key.last[1]<=key.view[1]+1&&key.last[1]<=key.nav[2],'Focused last card fully visible at '+width+'×'+height+': '+key.last+' in '+key.view);
+   // Filter and adventure arrows still work.
+   await evaluate("document.querySelector('.v2-sky-filter').click()");await sleep(200);
+   assert.notEqual((await sky()).pressed,o.pressed,'Filter toggles at '+width);
+   await evaluate("document.querySelector('.v2-sky-filter').click()");await sleep(200);
+   await evaluate("[...document.querySelectorAll('#v2Sky .v2-sky-summary .v2-sky-step')].at(-1).click()");await sleep(300);
+   // This guest fixture has the next adventure locked: the arrow answers with its notice.
+   const arrow=await evaluate(`(()=>{const n=document.getElementById('adventureNotice'),next=document.querySelector('#v2Sky [data-v2-step="1"]');const out={enabled:!next.disabled,title:document.querySelector('.v2-sky-adventure').textContent,notice:!!n&&!n.hidden};document.getElementById('adventureNoticeClose')?.click();return out})()`);
+   assert.equal(arrow.enabled,true,'Next adventure arrow enabled at '+width);
+   assert(arrow.notice||arrow.title!==o.title,'Next adventure arrow answers at '+width);
+   await sleep(200);assert.equal((await sky()).title,o.title,'Overview unchanged after the locked adventure notice at '+width);
+   // The constellation detail keeps the #749 column.
+   await evaluate("document.querySelector('#v2Sky .v2-card').click()");await until('document.getElementById("v2Sky").dataset.mode==="detail"','detail '+width);await sleep(300);
+   const detail=await evaluate(`(()=>{const r=document.querySelector('#mapModal .map-sheet').getBoundingClientRect();return {width:r.width,left:r.left,right:innerWidth-r.right}})()`);
+   assert(detail.width<=520,'Constellation detail width at '+width+': '+detail.width);assert(Math.abs(detail.left-detail.right)<=2,'Constellation detail centered at '+width);
+  }
+  results.push({width,height,column:Math.round(m.app.width),board:Math.round(m.board.width),sky:Math.round(sheet.width),skyRow:o.perRow,skyCard:Math.round(o.card)});
  }
  await send('Page.removeScriptToEvaluateOnNewDocument',{identifier:fixture.identifier});
  assert.deepEqual(errors,[]);
