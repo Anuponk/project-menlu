@@ -116,9 +116,17 @@ try {
     [390, 844],
     [360, 640],
   ]) {
-    // 01 · Default opening: provisional weekly chrono ranking.
+    // 01 · Défis opens on today's challenge; the week's provisional chrono ranking is
+    // one tap away.
     await open({}, width, height);
     await tab();
+    assert.equal(
+      await evaluate("document.querySelector('[data-competition-week]').getAttribute('aria-pressed')"),
+      'false',
+      'Défis opens on the day',
+    );
+    await click('[data-competition-week]');
+    await settled();
     const week = await evaluate(`(()=>{const sheet=document.querySelector('.v2-competition-sheet'),q=s=>sheet.querySelector(s);
       return {weekly:q('[data-competition-week]').getAttribute('aria-pressed'),title:q('.v2-competition-heading h3').textContent,
        provisional:!!q('[data-provisional]'),marks:[...sheet.querySelectorAll('[data-daily-day]')].map(b=>b.dataset.mark||''),
@@ -126,7 +134,7 @@ try {
        podium:[...sheet.querySelectorAll('.lumen-podium .ranking-time')].map(e=>e.textContent),
        period:document.querySelector('.v2-period-label')?.textContent,
        arrows:[...document.querySelectorAll('.v2-period .v2-sky-step')].map(b=>Math.round(b.getBoundingClientRect().width))}})()`);
-    assert.equal(week.weekly, 'true', 'Défis opens on the week');
+    assert.equal(week.weekly, 'true', 'the week ranking is selected');
     assert.equal(week.title, 'Classement général');
     assert.equal(week.provisional, true, '« Provisoire » during the week');
     assert.deepEqual(week.marks, ['done', 'done', 'missed', 'done', '', '', ''], 'check, cross, nothing ahead');

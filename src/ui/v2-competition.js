@@ -67,7 +67,7 @@ export function createV2Competition({
     quest: null,
     day: null,
     monday: null,
-    weekly: true,
+    weekly: false,
   };
   let opener = null;
   let account = null,
@@ -570,9 +570,9 @@ export function createV2Competition({
       state.scope = 'general';
       state.day = null;
       state.monday = null;
-      // #1101: Défis opens on the week's ranking, the current week by default; a
-      // finished challenge returns to its own day.
-      state.weekly = !day;
+      // Défis opens on today's challenge (or the given day), where it can be played;
+      // the week's ranking only when a week is asked for (« Ma semaine », #1151).
+      state.weekly = !!week && !day;
       if (day) {
         state.day = day;
         state.monday = weekMonday(day);
