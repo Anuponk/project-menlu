@@ -1685,7 +1685,6 @@ html body .game-core .actions>#new.action-reset:hover,html body .game-core .acti
 .analytics-table th[scope=row],.analytics-table thead th:first-child{text-align:left}
 .analytics-table tr.analytics-row-alert th,.analytics-table tr.analytics-row-alert td{background:rgba(255,128,103,.12);color:#ffd6cc}
 /* #932 « Partager Lumen »: compact icon entry (header and Mon Ciel). */
-.share-lumen-entry svg{display:block}
 .map-head-actions{display:flex;align-items:center;gap:8px;flex:none}
 /* #921: in-game confirmations (never the browser's native confirm). Above every game layer. */
 .lumen-dialog{z-index:2300}.lumen-dialog .social-card{width:min(400px,100%)}.lumen-dialog h2{font-size:20px;line-height:1.25}.lumen-dialog p{margin:0;font-size:15px}
@@ -1975,10 +1974,6 @@ html body .game-core .actions>#new.action-reset .action-top{color:#ffb38a}
 .ranking-groups::after{content:"";position:absolute;inset:-8px}
 
 /* #1049: the Défi du jour entry under the quest actions (only when it fits). */
-.daily-quest-banner{display:flex;align-items:center;gap:10px;width:100%;max-width:520px;margin:8px auto 0;min-height:44px;box-sizing:border-box}
-.daily-quest-banner[hidden]{display:none}
-.daily-quest-banner small{display:block}
-.daily-quest-banner-go{margin-left:auto;font-size:20px;line-height:1;opacity:.8}
 
 /* #974: preserve podium medals and keep collapsed rows truly hidden. */
 .group-ranking-list[hidden],.group-ranking-next[hidden]{display:none}
@@ -1990,7 +1985,7 @@ html body .game-core .actions>#new.action-reset .action-top{color:#ffb38a}
 
 /* Seasonal presentation: inset decoration never changes layout or board colors. */
 body[data-seasonal="winter-stars"].daily-mode { background: var(--winter-sky); }
-body[data-seasonal="winter-stars"] :is(#dailyBanner,#dailyQuestBanner,#socialDaily,#openDaily,#dailyChip,.daily-card-theme) {
+body[data-seasonal="winter-stars"] :is(#dailyBanner,#socialDaily,#openDaily,#dailyChip,.daily-card-theme) {
   background-image: var(--winter-lights), linear-gradient(110deg,#34233a,#173e3b);
   background-repeat: repeat-x,repeat-x,repeat-x,repeat-x,repeat-x,no-repeat;
   background-size: 72px 16px,72px 16px,72px 16px,72px 16px,72px 16px,100% 100%;
@@ -2205,7 +2200,7 @@ html:not([data-ux="v2"]) .v2-only{display:none!important}
 /* #1115: plain cold start, until the arrival in Mon ciel (account-switch-boot.js). */
 html[data-v2-boot="pending"] :is(.game-core,#mapModal){visibility:hidden}
 .v2-nav,.v2-bell{display:none}
-html[data-ux="v2"] #soundToggle,html[data-ux="v2"] #shareLumen,html[data-ux="v2"] #openSocial,html[data-ux="v2"] #dailyChip{display:none!important}
+html[data-ux="v2"] #soundToggle,html[data-ux="v2"] #openSocial,html[data-ux="v2"] #dailyChip{display:none!important}
 html[data-ux="v2"] .v2-bell:not([hidden]){display:inline-grid;position:relative;place-items:center}
 .v2-bell-count{position:absolute;top:-4px;right:-4px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--lumen-gold);color:#07111d;font-size:10px;font-weight:900;line-height:17px;text-align:center}
 .v2-bell-count:empty{display:none}
@@ -2341,7 +2336,7 @@ html[data-ux="v2"] .play-options{align-items:center}
 /* V2 navigation screens: Mon espace and the bell stay reachable above Mon ciel, Social and Classements. */
 html[data-ux="v2"]:has(:is(#mapModal,#socialHub,#groupRankingModal,#v2Competition):not([hidden])) .game-core>.head{display:flex!important;position:fixed;top:max(8px,env(safe-area-inset-top));right:10px;z-index:1460;margin:0}
 html[data-ux="v2"]:has(:is(#mapModal,#socialHub,#groupRankingModal,#v2Competition):not([hidden])) .game-core>.head>div:first-child{display:none}
-html[data-ux="v2"] #mapShareLumen,html[data-ux="v2"] #closeMap{display:none!important}
+html[data-ux="v2"] #closeMap{display:none!important}
 html[data-ux="v2"] .mobile-auth-popover{position:fixed;z-index:1470}
 html[data-ux="v2"] .game-core .status>[data-v2-label]{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:0 4px}
 html[data-ux="v2"] .game-core .status>[data-v2-label]:last-child{justify-content:flex-end}
@@ -2555,7 +2550,7 @@ html[data-ux="v2"] .v2-play-options .auto-cross:not([hidden]){min-height:44px;di
 .v2-play-menu-item:hover{background:#18273d}
 .v2-play-pause:focus-visible,.v2-play-more:focus-visible,.v2-play-menu-item:focus-visible{outline:2px solid var(--lumen-cyan);outline-offset:2px}
 /* The V1 status row and the duplicated controls stay hidden under V2. */
-html[data-ux="v2"] .game-core>.status,html[data-ux="v2"] #attemptAbandon,html[data-ux="v2"] .v2-play-rules,html[data-ux="v2"] #dailyQuestBanner{display:none!important}
+html[data-ux="v2"] .game-core>.status,html[data-ux="v2"] #attemptAbandon,html[data-ux="v2"] .v2-play-rules{display:none!important}
 /* Zone under the four commands: the mastery line or the hint, always the same height,
    so neither the board fitting nor the commands move when the hint opens. */
 .v2-play-zone{display:none}
@@ -2675,6 +2670,9 @@ html[data-ux="v2"] #v2Sky[data-mode="detail"]:not([hidden]){display:flex;flex-di
 }
 /* The existing badge rules panel, as a V2 sheet that fits small screens. */
 html[data-ux="v2"] #badgeRulesModal:not([hidden]){z-index:1480;align-items:flex-end;padding:0 10px calc(10px + env(safe-area-inset-bottom))}
+/* #1115: « Aide et règles » is a modal dialog too: above the V2 top bar, so « Fermer » and
+   its backdrop stay reachable on phones. */
+html[data-ux="v2"] #rulesModal:not([hidden]){z-index:1480}
 html[data-ux="v2"] #badgeRulesModal .badge-rules-card{max-height:calc(100dvh - 40px - env(safe-area-inset-top));overflow-y:auto;border:1px solid #3e5170;border-radius:22px;background:#17253b}
 #v2Sky[data-mode="detail"] .v2-detail-name.is-long{font-size:20px}
 #v2Sky[data-mode="detail"] .v2-detail-meta{margin-top:4px}
@@ -2830,7 +2828,10 @@ html[data-ux="v2"] .v2-top .v2-sound::after{content:"";position:absolute;inset:-
 html[data-ux="v2"] .v2-top .v2-sound:focus-visible{outline:2px solid var(--lumen-cyan);outline-offset:2px}
 #v2Sound .icon-sound-off,#v2Sound[data-sound="off"] .icon-sound-on{display:none}
 #v2Sound[data-sound="off"] .icon-sound-off{display:block}
-html[data-ux="v2"] .v2-top :is(#mobileAccount,.v2-bell){position:relative!important;inset:auto!important;flex:none;width:34px;height:34px;min-height:34px;padding:4px}
+html[data-ux="v2"] .v2-top :is(#mobileAccount,.v2-bell){position:relative!important;inset:auto!important;flex:none;width:34px;height:34px;min-width:34px;min-height:34px;padding:4px}
+/* #1115: one header-icon charter (#1013) for the whole V2 top bar: sound and bell match Mon espace. */
+html[data-ux="v2"] .v2-top :is(.v2-sound,.v2-bell){color:#b9cee1;background:#101d2e;border:1px solid #28415b;border-radius:50%}
+html[data-ux="v2"] .v2-top :is(.v2-sound,.v2-bell):hover{color:#eafaff;border-color:#3d6283}
 html[data-ux="v2"] .game-core>.head{display:none!important}
 html[data-ux="v2"] .game-core{padding-top:54px}
 /* #1115: the QA banner already covers the fixed V2 header; in V2 it no longer takes
@@ -2959,6 +2960,13 @@ html[data-ux="v2"] .v2-competition:not([hidden]){padding-top:58px}
    the bar and header (D44): no reserve, so it keeps its full height (#705). */
 html[data-ux="v2"] #skyReveal:not([data-celestial]):is(.quest-review,[data-victory-phase="combined"]){padding:58px 10px calc(60px + env(safe-area-inset-bottom));box-sizing:border-box}
 html[data-ux="v2"] #skyReveal:not([data-celestial]):is(.quest-review,[data-victory-phase="combined"]) .sky-reveal-card{max-height:calc(100dvh - 130px - env(safe-area-inset-bottom));overflow-y:auto}
+/* #1143: in a quest review, Rejouer and Mon ciel are anchored at the bottom from the
+   start. The card takes the whole available height, the results fill it and push the
+   actions down; while the ranking loads or grows, only the content above scrolls and
+   the actions stay put (sticky), above the system area and the reserved navigation. */
+html[data-ux="v2"] #skyReveal.quest-review:not([data-celestial]) .sky-reveal-card{height:calc(100dvh - 130px - env(safe-area-inset-bottom));overscroll-behavior:contain}
+html[data-ux="v2"] #skyReveal.quest-review:not([data-celestial]) #skyRevealResults:not([hidden]){display:flex;flex-direction:column;flex:1 0 auto}
+html[data-ux="v2"] #skyReveal.quest-review:not([data-celestial]) .sky-reveal-actions{position:sticky;bottom:0;z-index:2;margin-top:auto;padding-top:10px;background:linear-gradient(to bottom,rgba(6,17,30,0),#06111e 10px)}
 /* #1034: compact reminder invitation and blocked-notifications help. */
 .daily-push-offer:not([hidden]){display:grid;gap:8px;margin:10px 0;text-align:center}
 .daily-push-offer p{margin:0}

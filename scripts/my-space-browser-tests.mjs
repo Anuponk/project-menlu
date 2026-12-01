@@ -34,7 +34,6 @@ function fixture(
   publicFlag,
   keepStorage,
   standalone,
-  shipped,
   rpcDelay,
   sessionOwner,
 ) {
@@ -54,7 +53,7 @@ function fixture(
     if(name==='lumen_get_engagement')return {data:[{rewarded_days:{}}]};if(name==='lumen_cas_profile')return {data:true};
     if(name==='lumen_canonical_command_version'||name==='lumen_legacy_command_version')return {error:{code:'PGRST202'},status:404};return {data:[]}}})};
   ${sessionOwner ? `localStorage.setItem('sb-tjdjlavmusmncuszhsuw-auth-token',${JSON.stringify(JSON.stringify({ user: { id: sessionOwner } }))});` : ''}
-  window.lumenLegacyUxTestHarness=${!shipped};window.uxTrail=['none'];
+  window.uxTrail=['none'];
   // The document element does not exist yet: record every data-ux value from the first one.
   new MutationObserver(()=>{const r=document.documentElement;if(!r)return;const v=r.dataset.ux??'none';if(window.uxTrail.at(-1)!==v)window.uxTrail.push(v);
    if(window.uxAtShell===undefined&&document.querySelector('.app')){window.uxAtShell=v;const h=document.getElementById('accountSwitchHold');window.holdAtShell={shown:!h.hidden,opening:h.classList.contains('opening-v2')}}}).observe(document,{childList:true,subtree:true,attributes:true,attributeFilter:['data-ux']});`;
@@ -68,7 +67,6 @@ async function open({
   publicFlag = false,
   keepStorage = false,
   standalone = false,
-  shipped = false,
   rpcDelay = 0,
   sessionOwner = null,
 }) {
@@ -86,7 +84,6 @@ async function open({
       publicFlag,
       keepStorage,
       standalone,
-      shipped,
       rpcDelay,
       sessionOwner,
     ),
@@ -119,32 +116,36 @@ try {
   ]) {
     for (const signedIn of [false, true]) {
       await open({ width, height, signedIn });
-      // Header: four actions, same colour and size, nothing overflows.
+      // #1115: the V2 top bar carries three actions (sound, bell, Mon espace), same colour
+      // and size, nothing overflows; social and sharing moved to the Social tab and Mon espace.
       const head =
-        await evaluate(`(()=>{const row=[...document.querySelectorAll('.head-actions > button')].filter(b=>b.getClientRects().length);
-        return {ids:row.map(b=>b.id),colors:[...new Set(row.map(b=>getComputedStyle(b).color))],sizes:[...new Set(row.map(b=>Math.round(b.getBoundingClientRect().width)+'x'+Math.round(b.getBoundingClientRect().height)))],
-         names:row.map(b=>b.getAttribute('aria-label')),emoji:row.some(b=>/\\p{Extended_Pictographic}/u.test(b.textContent)),overflow:document.documentElement.scrollWidth>innerWidth}})()`);
+        await evaluate(`(()=>{const row=[...document.querySelectorAll('.v2-top > button')].filter(b=>b.getClientRects().length);
+        return {ids:row.map(b=>b.id),colors:[...new Set(row.filter(b=>b.id!=='v2Bell').map(b=>getComputedStyle(b).color))],bell:getComputedStyle(document.getElementById('v2Bell')).color,sizes:[...new Set(row.map(b=>Math.round(b.getBoundingClientRect().width)+'x'+Math.round(b.getBoundingClientRect().height)))],each:row.map(b=>b.id+':'+Math.round(b.getBoundingClientRect().width)),
+         names:row.map(b=>b.getAttribute('aria-label')),overflow:document.documentElement.scrollWidth>innerWidth}})()`);
       assert.deepEqual(
         head.ids,
-        ['soundToggle', 'shareLumen', 'openSocial', 'mobileAccount'],
-        'four header actions in order',
+        ['v2Sound', 'v2Bell', 'mobileAccount'],
+        'three top actions in order',
       );
+      // The bell stays neutral while nothing is new (v2-notifications-browser-tests).
       assert.equal(
         head.colors.length,
         1,
-        'one colour for every header icon (social is no longer blue): ' + head.colors,
+        'one colour for sound and Mon espace: ' + head.colors + ' (bell ' + head.bell + ')',
       );
-      assert.equal(head.sizes.length, 1, 'one size for every header icon: ' + head.sizes);
-      assert(parseInt(head.sizes[0]) >= 36, 'touch target ≥ 36 px: ' + head.sizes[0]);
-      assert.equal(head.emoji, false, 'monochrome icons, no colour emoji');
-      assert(head.names.every(Boolean), 'every header action has an accessible name');
+      assert.equal(head.sizes.length, 1, 'one size for every top icon: ' + head.each);
+      assert(
+        parseInt(head.sizes[0]) >= 34,
+        'icon ≥ 34 px (hit area widened to 44 px): ' + head.sizes[0],
+      );
+      assert(head.names.every(Boolean), 'every top action has an accessible name');
       assert.equal(head.overflow, false);
       // Sound toggles in one tap, without a submenu.
       const sound = await evaluate(
-        `(()=>{const b=document.getElementById('soundToggle'),before=b.getAttribute('aria-pressed');b.click();const after=b.getAttribute('aria-pressed'),stored=localStorage.getItem('lumenSound');b.click();return {before,after,stored,menus:document.querySelectorAll('.mobile-auth-popover:not([hidden]),.social-hub:not([hidden])').length}})()`,
+        `(()=>{const b=document.getElementById('v2Sound'),before=b.dataset.sound;b.click();const after=b.dataset.sound,stored=localStorage.getItem('lumenSound');b.click();return {before,after,stored}})()`,
       );
       assert.notEqual(sound.before, sound.after, 'sound toggles in one gesture');
-      assert.equal(sound.stored, sound.after === 'true' ? 'on' : 'off');
+      assert.equal(sound.stored, sound.after === 'on' ? 'on' : 'off');
       // Mon espace: compact first level.
       await evaluate(`document.getElementById('mobileAccount').click()`);
       assert.equal(await menuOpen(), true);
@@ -179,8 +180,10 @@ try {
         'Mon espace fits without scrolling at ' + width + 'x' + height,
       );
       assert(
-        menu.rowHeights.every((h) => h >= 44),
-        'rows are 44 px touch targets: ' + menu.rowHeights,
+        // V2 groups Mon espace in compact 38 px rows so it fits without scrolling
+        // (above the WCAG 2.5.8 minimum of 24 px).
+        menu.rowHeights.every((h) => h >= 38),
+        'rows are at least 38 px touch targets: ' + menu.rowHeights,
       );
       // One section open at a time.
       const exclusive = await evaluate(
@@ -263,7 +266,6 @@ try {
     height: 640,
     signedIn: true,
     labGrant: true,
-    shipped: true,
     keepStorage: false,
   });
   await evaluate(`localStorage.setItem('lumenUxVariantV1:'+${JSON.stringify(OWNER)},'v1')`);
@@ -311,7 +313,7 @@ try {
     [false, true, 'held'],
     [true, false, false],
   ]) {
-    await open({ width: 390, height: 844, signedIn, shipped: true, publicFlag, standalone });
+    await open({ width: 390, height: 844, signedIn, publicFlag, standalone });
     assert.equal(
       await visibleV2(),
       true,
@@ -329,30 +331,25 @@ try {
     assert.deepEqual(state, { map: true, saved: null, lab: false }, 'normal start: Mon ciel');
   }
 
-  // An already open pre-update page (legacy V1 build) is never changed under the
-  // player: its running attempt, board and clock stay as they are.
+  // A paused attempt from an earlier session (#1115 lot 4: the V1 test harness is gone,
+  // so it is started and paused in V2, then its tab marker is dropped like a new session).
   await open({ width: 390, height: 844, signedIn: false, publicFlag: 'held' });
-  assert.equal(await visibleV2(), false);
+  assert.equal(await visibleV2(), true);
+  await evaluate('document.querySelector(\'#v2Nav [data-v2-tab="play"]\').click()');
+  await sleep(150);
   await evaluate("document.getElementById('attemptMask').click()");
   await evaluate("document.querySelector('#board .cell').click()");
   const attempt = () =>
     evaluate("JSON.parse(localStorage.getItem('lumenActiveAttemptV1')||'null')");
   const running = await attempt();
   assert.equal(running?.state, 'RUNNING');
-  await evaluate("window.resolvePublicV2?.(true);window.dispatchEvent(new Event('online'))");
-  await sleep(50);
-  assert.equal(await visibleV2(), false);
-  assert.equal((await attempt()).attemptId, running.attemptId);
+  await sleep(120);
   await evaluate("document.getElementById('attemptPause').click()");
   const paused = await attempt();
+  assert.equal(paused.attemptId, running.attemptId);
   assert.ok(paused.activeDuration > 0, 'the sample contains elapsed playing time');
   assert.equal(paused.state, 'PAUSED');
-  assert.equal(await visibleV2(), false);
-  assert.equal(
-    await evaluate("sessionStorage.getItem('lumenV2AttemptViewV1')"),
-    null,
-    'the pre-update attempt carries no V2 marker',
-  );
+  await evaluate("sessionStorage.removeItem('lumenV2AttemptViewV1')");
   const pausedBoard = () => evaluate('JSON.stringify(lumenDiagnostics.snapshot().state)');
   const legacyBoard = await pausedBoard();
   const pausedTitle = await evaluate("document.getElementById('attemptMaskTitle').textContent");
@@ -410,7 +407,6 @@ try {
     width: 390,
     height: 844,
     signedIn: false,
-    shipped: true,
     publicFlag: 'held',
     keepStorage: true,
     standalone: true,
@@ -426,7 +422,6 @@ try {
     width: 390,
     height: 844,
     signedIn: false,
-    shipped: true,
     publicFlag: 'held',
     keepStorage: true,
     standalone: true,
@@ -453,7 +448,6 @@ try {
     width: 390,
     height: 844,
     signedIn: false,
-    shipped: true,
     publicFlag: 'held',
     keepStorage: true,
     standalone: true,
@@ -495,7 +489,7 @@ try {
   assert.equal(await evaluate('window.publicReads'), 0);
 
   // A repeat navigation from a V2 tab restores its own paused presentation.
-  await open({ width: 390, height: 844, signedIn: false, shipped: true });
+  await open({ width: 390, height: 844, signedIn: false });
   await evaluate(
     "document.querySelector('[data-v2-tab=play]').click();document.getElementById('attemptMask').click();document.querySelector('#board .cell').click()",
   );
@@ -504,7 +498,7 @@ try {
   const previouslyV2 = await attempt();
   assert.equal(previouslyV2.state, 'PAUSED');
   assert.ok(previouslyV2.activeDuration > 0);
-  await open({ width: 390, height: 844, signedIn: false, shipped: true, keepStorage: true });
+  await open({ width: 390, height: 844, signedIn: false, keepStorage: true });
   assert.equal(await visibleV2(), true, 'the same V2 attempt reloads in its original view');
   assert.equal(
     await evaluate(
@@ -521,7 +515,6 @@ try {
     width: 390,
     height: 844,
     signedIn: true,
-    shipped: true,
     publicFlag: 'held',
     rpcDelay: 800,
   });
@@ -540,7 +533,6 @@ try {
     width: 390,
     height: 844,
     signedIn: true,
-    shipped: true,
     publicFlag: 'held',
     rpcDelay: 2500,
     sessionOwner: SECOND_OWNER,

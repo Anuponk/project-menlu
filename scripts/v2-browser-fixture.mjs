@@ -100,7 +100,7 @@ export function fixture(grant, daily, variant, controlled, locale = 'fr', access
   {
    const watch=()=>{const core=document.querySelector('.game-core'),map=document.getElementById('mapModal');if(core&&core.getClientRects().length&&getComputedStyle(core).visibility!=='hidden'&&map?.hidden)window.__startupGridShown=true;if(document.documentElement.dataset.ux==='v2'&&map&&!map.hidden)return;requestAnimationFrame(watch)};requestAnimationFrame(watch);
   }
-  window.__controlRank=${!!controlled};window.lumenLegacyUxTestHarness=false;window.__labReads=0;if(window.__controlRank){window.__rankClockOffset=0;window.__realNow=Date.now;Date.now=()=>window.__realNow()+window.__rankClockOffset};window.__rankPending=[];window.__rankTargets=[];
+  window.__controlRank=${!!controlled};window.__labReads=0;if(window.__controlRank){window.__rankClockOffset=0;window.__realNow=Date.now;Date.now=()=>window.__realNow()+window.__rankClockOffset};window.__rankPending=[];window.__rankTargets=[];
   window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:{user:{id:${JSON.stringify(OWNER)}}}}}),
    getUser:async()=>({data:{user:{id:${JSON.stringify(OWNER)}}}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},
    rpc:async(name,args)=>{if(name==='lumen_ranking_account')return {data:{nicknameRequired:false,withdrawn:false,participating:true}};

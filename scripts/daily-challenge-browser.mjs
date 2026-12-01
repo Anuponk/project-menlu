@@ -20,9 +20,8 @@ const board=(me)=>({day:DAY,final:false,closes_at:'2026-11-23T23:00:00Z',my_run:
  general:{participants:12,top:[{nickname:'Ana',score:95,rank:1,mine:false},{nickname:'Bo',score:95,rank:1,mine:false},{nickname:'Cy',score:120,rank:3,mine:false}],me:me?.status==='completed'?{rank:5,score:me.score}:null},
  friends:{participants:1,top:me?.status==='completed'?[{nickname:'Moi',score:me.score,rank:1,mine:true}]:[],me:me?.status==='completed'?{rank:1,score:me.score}:null}});
 
-function fixture({signedIn,enabled=true,done=false,preview=false,run=null,beginResume=false,finishFails=false,beginDay=DAY,locale='fr',handoff=false,seasonalDay=null,guestEligible=false,delayedToday=false,delayedGuestFinish=false,shipped=false,recap=null}){
+function fixture({signedIn,enabled=true,done=false,preview=false,run=null,beginResume=false,finishFails=false,beginDay=DAY,locale='fr',handoff=false,seasonalDay=null,guestEligible=false,delayedToday=false,delayedGuestFinish=false,recap=null}){
  return `
-  ${shipped?'window.lumenLegacyUxTestHarness=false;':''}
   if(location.pathname.startsWith('/d/')) {
     const DateBase=Date;
     window.Date=class extends DateBase{constructor(...args){super(...(args.length?args:['2026-12-01T12:00:00Z']))}};
@@ -113,7 +112,7 @@ export async function verifyGuestAcquisition(cdp,url){
  await send('Network.enable');await send('Network.setBlockedURLs',{urls:['*supabase*']});
  const target=new URL(url);target.searchParams.set('dailyLink','1');
  const dated=new URL('/d/2026-12-01/?utm_campaign=avent_2026',url);
- await open(cdp,dated,{signedIn:false,seasonalDay:'2026-12-01',guestEligible:true,delayedToday:true,delayedGuestFinish:true,shipped:true});
+ await open(cdp,dated,{signedIn:false,seasonalDay:'2026-12-01',guestEligible:true,delayedToday:true,delayedGuestFinish:true});
  assert.deepEqual(await evaluate(`({path:location.pathname,daily:new URL(location).searchParams.get('dailyLink'),
   campaign:new URL(location).searchParams.get('utm_campaign')})`),{path:'/',daily:'1',campaign:'avent_2026'});
  // #1109: the shipped V2 never waits for (or reads) the public switch, even while the daily resolves.
@@ -196,6 +195,12 @@ export async function verifyGuestAcquisition(cdp,url){
  const studio=new URL('/studio/?date=2026-12-01&lang=fr',url);
  await send('Page.navigate',{url:studio.href});
  await until(evaluate,"!!document.getElementById('seasonal-preview')?.contentWindow?.lumenStudioView",'native Studio ready');
+ // #1115 lot 4: the Studio previews the shipped V2 interface (play, Mon ciel, victory).
+ const frame="document.getElementById('seasonal-preview').contentDocument";
+ const studioView=view=>evaluate("document.getElementById('view').value='"+view+"';document.getElementById('view').dispatchEvent(new Event('change'))");
+ await until(evaluate,frame+".documentElement.dataset.ux==='v2'&&"+frame+".body.classList.contains('daily-mode')&&!!"+frame+".querySelector('#board .cell')",'Studio play view in V2');
+ await studioView('sky');
+ await until(evaluate,"document.getElementById('seasonal-preview').contentWindow.location.search.includes('studioView=sky')&&"+frame+".documentElement.dataset.ux==='v2'&&"+frame+".getElementById('mapModal')?.hidden===false&&!"+frame+".getElementById('v2Sky')?.hidden",'Studio Mon ciel in V2');
  await evaluate("document.getElementById('view').value='victory';document.getElementById('view').dispatchEvent(new Event('change'))");
  await until(evaluate,"document.getElementById('seasonal-preview').contentWindow.location.search.includes('studioView=victory')&&document.getElementById('seasonal-preview').contentDocument.getElementById('dailyResultModal')?.hidden===false");
  assert.equal(await evaluate("document.getElementById('seasonal-preview').contentDocument.getElementById('dailyResultTitle').textContent"),'Bravo, tu as relevé le défi !');

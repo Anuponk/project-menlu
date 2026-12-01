@@ -47,7 +47,7 @@ import {createRankingView} from './ranking.js';
 import {createVictoryPresentation} from './victory-presentation.js';
 import {CELEBRATION_CONFIG,createCelebration,rewardSlots,remarkableRewards,rankSummary,celebrationLevel} from './victory-celebration.js';
 import {streakVisual,lostStreak} from "../campaign/streak-visual.js";
-import {DAILY_LIGHT_STREAK_ENABLED,UX_V2_RELEASED} from "../campaign/feature-flags.js";
+import {DAILY_LIGHT_STREAK_ENABLED} from "../campaign/feature-flags.js";
 import {createV2Shell,isV2Visible,isV2StableReveal} from "./v2-shell.js";
 import {learningStep, dragLearningStep, learningAllows, territoryNumbersVisible} from "../game/learning.js";
 import {createAnalytics,attemptAnalyticsProperties} from "../analytics/events.js";
@@ -246,7 +246,6 @@ const qaActive=qaMode==="new";
 // #1109: the shipped interface is a delivery constant, never a network read. A slow,
 // failed or offline lumen_ux_v2_public read can no longer show V1. Only the local
 // legacy browser harness (scripts/cdp-client.mjs) keeps the pre-release V1 shell.
-const uxV2Released=UX_V2_RELEASED&&!previewDay&&!(location.hostname==='127.0.0.1'&&window.lumenLegacyUxTestHarness===true);
 const qaFresh=qaActive&&qaParams.get("qaFresh")==="1";
 if(qaFresh){
  Object.keys(localStorage).filter(key=>key.startsWith("lumenQa")).forEach(key=>localStorage.removeItem(key));
@@ -2005,9 +2004,6 @@ function openChallengesAt(day=null,{weekly=false}={}){
  return ensureV2Competition().open({day:weekly?null:day,week:weekly?day:null,origin:document.activeElement});
 }
 async function showDailyResultReadOnly(){const owner=lumenUser?.id,day=dailyQuestToday?.day;if(!day)return;if(v2Shell.active()){openChallengesAt(day);return}try{const board=await dailyClient.board(day);if(lumenUser?.id!==owner)return;if(['completed','abandoned'].includes(board?.my_run?.status)){showDailyResult({run:board.my_run,board});return}}catch{}ensureV2Competition().open()}
-function selectedUxVariant(){
- return uxV2Released?'v2':'v1';
-}
 // Tab-local presentation hint only: never grant V2 or store a board/clock.
 const V2_ATTEMPT_VIEW='lumenV2AttemptViewV1';
 // #1109: marker as found at load, before this document records its own view: only a
@@ -2024,34 +2020,21 @@ function rememberV2AttemptView(attempt){
  hintedAttemptView=key;
  try{sessionStorage.setItem(V2_ATTEMPT_VIEW,key)}catch{}
 }
-function restoringSameV2View(attempt){
- if(v2Arrived||authSessionPending||selectedUxVariant()!=='v2')return false;
- try{return sessionStorage.getItem(V2_ATTEMPT_VIEW)===attemptViewKey(attempt)}catch{return false}
-}
+// #1115 lot 4: V2 is the only interface; its chrome is on screen from boot. Only its
+// one-time arrival (Mon ciel when idle, D6) waits until a restored account is shown.
 function queueUxVariant(){
- document.getElementById('accountSwitchHold').classList.toggle('opening-v2',selectedUxVariant()==='v2');
+ // toggle(…,true) leaves an existing class untouched: no mutation for the observers.
+ document.getElementById('accountSwitchHold').classList.toggle('opening-v2',true);
  if(!uxEntryReady)return;
  rememberV2AttemptView(liveAbandonableAttempt());
- if(uxChangeQueued||(selectedUxVariant()==='v2')===v2Shell.active()&&(v2Arrived||!v2Shell.active()))return;
+ if(uxChangeQueued||v2Arrived)return;
  uxChangeQueued=true;queueMicrotask(()=>{
   uxChangeQueued=false;
-  const attempt=liveAbandonableAttempt();
-  // Shipped V2 chrome is already on screen from boot: nothing switches. Only its
-  // one-time arrival (Mon ciel when idle) waits until a restored account is shown.
-  if(selectedUxVariant()==='v2'&&v2Shell.active()){if(!v2Arrived&&!accountSwitchPending())applyUxVariant('v2');return}
-  if((selectedUxVariant()==='v2')===v2Shell.active()||accountSwitchPending()||
-    socialChallenge||suspendedV2Daily||dailyTransition||(attempt&&!restoringSameV2View(attempt))||
-    canonicalVictoryInFlight||legacyVictoryBusy||pendingVictoryView||
-    ['skyReveal','successOverlay','endgameOverlay','accountOptin','abandonConfirm'].some(id=>isV2Visible(document.getElementById(id))))return;
-  applyUxVariant(selectedUxVariant());
-  rememberV2AttemptView(attempt);
+  if(!v2Arrived&&!accountSwitchPending())arriveV2();
  });
 }
-function applyUxVariant(variant){
- const on=variant==='v2',was=v2Shell.active();
- v2Shell.apply(on);v2Play?.apply(on);if(!on){v2PlayHome.show(false);v2Rankings?.close()}
- if(on!==was&&!document.getElementById('mapModal')?.hidden)renderMap();
- if(!on||v2Arrived)return;
+function arriveV2(){
+ if(v2Arrived)return;
  v2Arrived=true;
  v2Sky?.reset();
  const overlay=['pwaWelcome','skyReveal','successOverlay','tutorialOverlay','endgameOverlay','socialHub','groupRankingModal'].some(id=>isV2Visible(document.getElementById(id)));
@@ -2367,7 +2350,7 @@ function shareLumen(origin){void trackInviteClick();void lumenShare.invite(origi
 // Bound once for every mode (guest, signed in, QA); the social entry reuses it.
 // #1115: the V2 Mon espace row closes its menu on tap; its fallback dialog is anchored
 // to the still visible Mon espace button, which also gets the focus back.
-for(const id of ["shareLumen","mapShareLumen","mySpaceShareLumen","inviteLumenFriends"]){const button=document.getElementById(id);if(!button)continue;if(id!=="inviteLumenFriends")button.onclick=()=>shareLumen(id==="mySpaceShareLumen"?document.getElementById("mobileAccount"):button);
+for(const id of ["mySpaceShareLumen","inviteLumenFriends"]){const button=document.getElementById(id);if(!button)continue;if(id!=="inviteLumenFriends")button.onclick=()=>shareLumen(id==="mySpaceShareLumen"?document.getElementById("mobileAccount"):button);
  // #932 Lot C: fetch the promotional picture ahead of the click, never on load.
  for(const event of ["pointerenter","focus","touchstart"])button.addEventListener(event,()=>void lumenShare.warmPromo(),{passive:true,once:true})}
 // One background fetch (~90 KB, current language) so the first Android tap can
@@ -2822,7 +2805,7 @@ function trackDaily(action,extra={}){return trackLumenEvent('app_opened',null,{s
 const dailyLocale=()=>localePreference?.locale??'fr';
 const dailyDate=day=>formatDailyDate(day,dailyLocale());
 const dailyDuration=ms=>formatRemaining(ms,t);
-function dailyUrl(training=false,archive=null,catchup=null){const u=new URL(location.origin+location.pathname);u.searchParams.set('daily','1');if(training)u.searchParams.set('training','1');if(archive)u.searchParams.set('archive',archive);if(catchup)u.searchParams.set('catchup',catchup);if(v2Shell.active()||socialChallenge?.separateAttempt)u.searchParams.set('dailyScope','v2');return u.toString()}
+function dailyUrl(training=false,archive=null,catchup=null){const u=new URL(location.origin+location.pathname);u.searchParams.set('daily','1');if(training)u.searchParams.set('training','1');if(archive)u.searchParams.set('archive',archive);if(catchup)u.searchParams.set('catchup',catchup);u.searchParams.set('dailyScope','v2');return u.toString()}
 // #1003: one lumen_daily_today read per account and day (Free-first). The memo
 // lasts until the server's closing time, or 6 h while the challenge is closed.
 let dailyTodayMemo=null;
@@ -2852,7 +2835,7 @@ function discoverDailyToday(owner){
 // 30 s ago, consumed once) may reuse it; any other load reads the server.
 const DAILY_TODAY_KEY='lumenDailyTodayV1',DAILY_HANDOFF_KEY='lumenDailyHandoffV1',DAILY_TODAY_MARGIN_MS=60000,DAILY_HANDOFF_MS=30000;
 function handOffDaily(training=false,archive=null){
- if(v2Shell.active())v2Rankings?.close();
+ v2Rankings?.close();
  if(previewDay){location.reload();return}
  try{sessionStorage.setItem(DAILY_HANDOFF_KEY,String(Date.now()))}catch{}
  // #1015 (recette 24/11 : 5-6 s par sens) : recharger la page relançait toute
@@ -2908,7 +2891,7 @@ async function enterDailyInPage(training=false,archive=null){
  if(dailyTransition)return;
  dailyTransition=true;
  try{
-  pauseGameClock();menuPause?.release?.();if(v2Shell.active())pauseGameClock();clearInterval(timer);
+  pauseGameClock();menuPause?.release?.();pauseGameClock();clearInterval(timer);
   const map=document.getElementById('mapModal');if(map&&!map.hidden){map.hidden=true;map.dataset.advanceOnClose='';const tour=document.getElementById('skyTour');if(tour)tour.hidden=true}
   history.pushState({lumenDaily:true},'',dailyUrl(training,archive));
   const entered=await bootstrapDailyChallenge();
@@ -2916,7 +2899,7 @@ async function enterDailyInPage(training=false,archive=null){
   // Unavailable or left from the intro: back to the campaign as a fresh boot would.
   if(socialChallenge?.daily)exitDailyMode();else stripDailyUrl();
   resumeCampaignAfterDaily();
- }catch(error){if(v2Shell.active()||new URL(location.href).searchParams.get('dailyScope')==='v2'){if(socialChallenge?.daily)exitDailyMode();else stripDailyUrl();resumeCampaignAfterDaily();showRewardToast(t('v2.compAttemptSaveError'))}else throw error}finally{dailyTransition=false}
+ }catch{if(socialChallenge?.daily)exitDailyMode();else stripDailyUrl();resumeCampaignAfterDaily();showRewardToast(t('v2.compAttemptSaveError'))}finally{dailyTransition=false}
 }
 function stripDailyUrl(){
  const url=new URL(location.href);for(const key of ['daily','dailyLink','training','sky','archive','catchup','dailyScope'])url.searchParams.delete(key);
@@ -2979,34 +2962,15 @@ function rememberDailyDone(day){
  try{if(day)localStorage.setItem(DAILY_DONE_KEY,JSON.stringify({day,owner:lumenUser?.id||'guest'}))}catch{}
  // The header chip and the V2 Défis dot read the chip state: update it at once.
  if(day&&dailyQuestToday?.day===day)renderDailyChip(dailyQuestToday,lumenUser?.id);
- renderDailyQuestBanner();
 }
 function noteOfficialDaily(board,owner){
  const day=board?.day;
  if(!day||!owner||owner!==lumenUser?.id||day!==dailyQuestToday?.day)return;
  if(['completed','abandoned'].includes(board?.my_run?.status)&&dailyChipState(day,owner)!=='done')rememberDailyDone(day);
 }
-// #1049: the Mon ciel « Défi du jour » entry also sits under the quest actions while
-// today's challenge is not done. Same memoized lumen_daily_today read and the same
-// « already played » state as the header chip: no extra request. It never shrinks
-// the board nor scrolls: it shows only when it fits entirely below the actions.
+// Today's challenge as last read (memoized lumen_daily_today): the V2 Défis dot and
+// entry use it. #1115 lot 3: the V1 quest banner (#1049) is gone with the V1 interface.
 let dailyQuestToday=null;
-function renderDailyQuestBanner(){
- const banner=document.getElementById('dailyQuestBanner');if(!banner)return;
- const today=dailyQuestToday,owner=lumenUser?.id;
- const show=!!today?.enabled&&!socialChallenge&&!qaActive&&!learningReplayActive()&&dailyChipState(today.day,owner)!=='done';
- banner.hidden=!show;delete banner.dataset.fits;if(!show)return;
- document.getElementById('dailyQuestBannerState').textContent=t('daily.entryDate',{date:dailyDate(today.day),duration:dailyDuration(Date.parse(today.closes_at)-Date.parse(today.server_now))});
- banner.setAttribute('aria-label',t('daily.chipOpenLabel',{date:dailyDate(today.day)}));
- banner.onclick=()=>{trackDaily('quest_banner_opened');handOffDaily()};
- fitDailyQuestBanner();
-}
-function fitDailyQuestBanner(){
- const banner=document.getElementById('dailyQuestBanner');if(!banner||(banner.hidden&&banner.dataset.fits!=='no'))return;
- banner.hidden=false;const fits=banner.getBoundingClientRect().bottom<=(window.visualViewport?.height??innerHeight)+0.5;
- banner.hidden=!fits;banner.dataset.fits=fits?'yes':'no';
-}
-window.addEventListener('resize',()=>{if(document.getElementById('dailyQuestBanner')?.dataset.fits)fitDailyQuestBanner()});
 function renderDailyChip(today,owner){
  if(today?.day){
   const server=Date.parse(today.server_now);if(Number.isFinite(server))seasonalClockOffset=server-Date.now();
@@ -3030,7 +2994,7 @@ async function refreshDailyEntry(){
  clearTimeout(dailyEntryTimer);dailyEntryTimer=null;
  const entry=document.getElementById('openDaily'),week=document.getElementById('openDailyWeek'),chip=document.getElementById('dailyChip');
  const request=++dailyEntryRequest,owner=lumenUser?.id;
- if(!entry||socialChallenge){if(chip)chip.hidden=true;if(!v2Shell.active())dailyQuestToday=null;renderDailyQuestBanner();return}
+ if(!entry||socialChallenge){if(chip)chip.hidden=true;return}
  const current=()=>request===dailyEntryRequest&&owner===lumenUser?.id&&!socialChallenge;
  entry.onclick=()=>handOffDaily();
  try{
@@ -3045,8 +3009,8 @@ async function refreshDailyEntry(){
   if(week){week.hidden=!today?.enabled||!lumenUser;week.onclick=()=>openDailyWeek(today.day,'quests')}
   renderDailyChip(today,owner);
   void dailyRecaps?.wake();
-  dailyQuestToday=today;renderDailyQuestBanner();
- }catch{if(current()){entry.hidden=true;if(week)week.hidden=true;renderDailyChip(null,owner);dailyQuestToday=null;renderDailyQuestBanner()}}
+  dailyQuestToday=today;
+ }catch{if(current()){entry.hidden=true;if(week)week.hidden=true;renderDailyChip(null,owner);dailyQuestToday=null}}
  finally{
   if(current()){
    const expiry=dailyTodayMemo?.until??Date.now()+60_000;
@@ -3155,7 +3119,7 @@ function closeDailyDay(){
 async function openDailyDay(day,button,weekly=false){
  if(button?.getAttribute('aria-pressed')==='true'){closeDailyDay();return}
  closeDailyDay();button?.setAttribute('aria-pressed','true');
- if(v2Shell.active())for(const id of ['dailyWeekTabGeneral','dailyWeekTabFriends'])document.getElementById(id).hidden=false;
+ for(const id of ['dailyWeekTabGeneral','dailyWeekTabFriends'])document.getElementById(id).hidden=false;
  const owner=lumenUser?.id,cacheKey=owner+':'+(weekly?'week:':'day:')+day;
  const request=++dailyDayRequest,box=document.getElementById('dailyWeekBoard'),panel=document.getElementById('dailyWeekBoardPanel'),status=document.getElementById('dailyWeekStatus');
  document.getElementById('dailyWeekBoardTitle').textContent=weekly?t('daily.weekRanking'):t('daily.dayBoardTitle',{date:dailyDate(day)});
@@ -3174,7 +3138,6 @@ async function openDailyDay(day,button,weekly=false){
   };
   const pagedShow=scope=>{
    show(scope);
-   if(!v2Shell.active())return;
    if(!weekly){
     const detail=document.createElement('p');detail.className='v2-competition-status';
     detail.textContent=board?.my_run?.status==='completed'?t('v2.compOfficialTime',{time:formatDuration(board.my_run.score)}):!board?.my_run?t('v2.compMissedCopy'):t('daily.resumeNote');panel.prepend(detail);
@@ -3183,7 +3146,7 @@ async function openDailyDay(day,button,weekly=false){
    appendReplay();
   };
   document.getElementById('dailyWeekTabGeneral').onclick=()=>pagedShow('general');document.getElementById('dailyWeekTabFriends').onclick=()=>pagedShow('friends');
-  pagedShow('general');if(!v2Shell.active())appendReplay();
+  pagedShow('general');
  }catch(e){if(request!==dailyDayRequest||owner!==lumenUser?.id)return;box.hidden=true;status.textContent=dailyErrorMessage(e,t)}
 }
 let dailyWeekToday=null;
@@ -3193,7 +3156,7 @@ async function openDailyWeek(today,source='result',initialMonday=weekMonday(toda
  const current=weekMonday(today),close=document.getElementById('dailyWeekClose');
  const opener=document.activeElement;
  close.onclick=()=>{dailyWeekRequest++;closeDailyDay();modal.hidden=true;opener?.focus?.({preventScroll:true});onReturn?.()};
- document.getElementById('dailyWeekBody').onclick=event=>{const b=event.target.closest('[data-daily-day]');if(!b)return;if(v2Shell.active()&&b.dataset.dailyFuture==='true'){closeDailyDay();b.setAttribute('aria-pressed','true');const box=document.getElementById('dailyWeekBoard'),panel=document.getElementById('dailyWeekBoardPanel');box.hidden=false;modal.classList.add('showing-day');document.getElementById('dailyWeekBoardTitle').textContent=dailyDate(b.dataset.dailyDay);panel.replaceChildren();const title=document.createElement('h3'),copy=document.createElement('p');title.textContent=t('v2.compFuture');copy.textContent=t('v2.compFutureCopy');panel.append(title,copy);for(const id of ['dailyWeekTabGeneral','dailyWeekTabFriends'])document.getElementById(id).hidden=true;return}void openDailyDay(b.dataset.dailyDay,b)};
+ document.getElementById('dailyWeekBody').onclick=event=>{const b=event.target.closest('[data-daily-day]');if(!b)return;if(b.dataset.dailyFuture==='true'){closeDailyDay();b.setAttribute('aria-pressed','true');const box=document.getElementById('dailyWeekBoard'),panel=document.getElementById('dailyWeekBoardPanel');box.hidden=false;modal.classList.add('showing-day');document.getElementById('dailyWeekBoardTitle').textContent=dailyDate(b.dataset.dailyDay);panel.replaceChildren();const title=document.createElement('h3'),copy=document.createElement('p');title.textContent=t('v2.compFuture');copy.textContent=t('v2.compFutureCopy');panel.append(title,copy);for(const id of ['dailyWeekTabGeneral','dailyWeekTabFriends'])document.getElementById(id).hidden=true;return}void openDailyDay(b.dataset.dailyDay,b)};
  const load=async monday=>{
   const request=++dailyWeekRequest,owner=lumenUser?.id,status=document.getElementById('dailyWeekStatus'),body=document.getElementById('dailyWeekBody');
   const nav=weekNavigation(monday,today),prev=document.getElementById('dailyWeekPrev'),next=document.getElementById('dailyWeekNext');
@@ -3204,7 +3167,7 @@ async function openDailyWeek(today,source='result',initialMonday=weekMonday(toda
   try{
    const week=await dailyClient.week(monday);if(request!==dailyWeekRequest||owner!==lumenUser?.id)return;
    const summary=summarizeWeek(week);
-   body.innerHTML=renderDailyWeek(summary,{formatDuration,t,locale:dailyLocale(),allowFuture:v2Shell.active()});status.textContent='';
+   body.innerHTML=renderDailyWeek(summary,{formatDuration,t,locale:dailyLocale(),allowFuture:true});status.textContent='';
    trackDaily('week_viewed',{week_monday:monday,week_offset:Math.round((Date.parse(monday)-Date.parse(current))/604800000),week_participations:summary.participations,week_frozen:summary.frozen,source});
   }catch(e){if(request!==dailyWeekRequest)return;body.innerHTML='';status.textContent=dailyErrorMessage(e,t)}
  };
@@ -3233,7 +3196,7 @@ async function finishDaily(status){
  const snap=attemptEngine.snapshot(),uses=snap?.helpUses||{},seconds=Math.max(0,Math.floor(attemptEngine.activeMs()/1000));
  const official=rankedTime(seconds,{hint:uses.hint||0,verify:uses.verify||0,guided:uses.guided||0}).score;
  if(socialChallenge.training){
-  if(v2Shell.active()&&!socialChallenge.discovery){returnV2DailyResult({preserve:true});return}
+  if(!socialChallenge.discovery){returnV2DailyResult({preserve:true});return}
   if(status==='completed'){
    const challenge=socialChallenge;
    showDailyResult({training:true,official,discovery:challenge.discovery,victory:true,guestPending:!!challenge.guestEligible&&!challenge.forfeited});
@@ -3250,7 +3213,7 @@ async function finishDaily(status){
   return
  }
  const payload={day:socialChallenge.day,operationId:socialChallenge.operation_id,status,seconds,hint:uses.hint||0,verify:uses.verify||0,guided:uses.guided||0};
- try{const run=await dailyClient.finish(payload);localStorage.removeItem(DAILY_PENDING_KEY);if(v2Shell.active()){returnV2DailyResult();return}const board=await dailyClient.board(socialChallenge.day).catch(()=>null);showDailyResult({run,board,offerReminders:true,victory:run?.status==='completed'})}
+ try{await dailyClient.finish(payload);localStorage.removeItem(DAILY_PENDING_KEY);returnV2DailyResult()}
  catch(e){
   if(/invalid_|operation_mismatch|run_not_found/.test(e?.message||'')){showRewardToast(dailyErrorMessage(e,t));showDailyResult({run:null,board:null,official,training:false});return}
   try{localStorage.setItem(DAILY_PENDING_KEY,JSON.stringify(payload))}catch{}
@@ -3270,7 +3233,7 @@ async function bootstrapDailyArchive(day){
  try{const {data,error}=await lumenSupabase.rpc('lumen_daily_archive',{p_day:day});if(error)throw error;archive=data}
  catch(e){return /premium_required/.test(e?.message||'')?fail('premium.archiveRequired'):(showRewardToast(dailyErrorMessage(e,t)),false)}
  let quest;try{quest=dailyQuest({questId:archive.quest_id,gridRevision:archive.grid_revision})}catch{return fail('premium.archiveUnavailable')}
- socialChallenge={daily:true,training:true,separateAttempt:new URL(location.href).searchParams.get('dailyScope')==='v2'||v2Shell.active(),attemptOwner,archive:true,challenge_id:'daily-'+archive.day+'-archive',day:archive.day,grid_revision:archive.grid_revision,closes_at:null,clockSkewMs:0};
+ socialChallenge={daily:true,training:true,separateAttempt:true,attemptOwner,archive:true,challenge_id:'daily-'+archive.day+'-archive',day:archive.day,grid_revision:archive.grid_revision,closes_at:null,clockSkewMs:0};
  canonicalActiveQuest=quest;levelIndex=quest.legacyIndex??0;replayMode=false;
  trackDaily('opened',{daily_day:archive.day,daily_training:true});
  document.body.classList.add('daily-mode');renderDailyBanner();
@@ -3313,7 +3276,7 @@ async function bootstrapDailyChallenge(){
  if(today)seedDailyToday(today);
  if(!today?.enabled||!today.quest_id){showRewardToast(dailyErrorMessage('daily_unavailable',t));return false}
  let quest;try{quest=dailyQuest({questId:today.quest_id,gridRevision:today.grid_revision})}catch{showRewardToast(dailyErrorMessage('daily_unavailable',t));return false}
- socialChallenge={daily:true,training:true,separateAttempt:params.get('dailyScope')==='v2'||v2Shell.active(),attemptOwner:lumenUser?.id||'guest',challenge_id:'daily-'+today.day+'-training',day:today.day,grid_revision:today.grid_revision,closes_at:today.closes_at,clockSkewMs:Date.now()-Date.parse(today.server_now)};
+ socialChallenge={daily:true,training:true,separateAttempt:true,attemptOwner:lumenUser?.id||'guest',challenge_id:'daily-'+today.day+'-training',day:today.day,grid_revision:today.grid_revision,closes_at:today.closes_at,clockSkewMs:Date.now()-Date.parse(today.server_now)};
  canonicalActiveQuest=quest;levelIndex=quest.legacyIndex??0;replayMode=false;
  const candidateDiscovery=(params.get('dailyLink')==='1'||!!previewDay)&&!params.has('training');
  let signedIn=!!lumenUser;if(!signedIn&&candidateDiscovery&&!previewDay){try{const user=(await lumenSupabase?.auth?.getSession?.())?.data?.session?.user;signedIn=!!user;if(user)socialChallenge.attemptOwner=user.id}catch{}}
@@ -3337,8 +3300,8 @@ async function bootstrapDailyChallenge(){
  if(run?.status==='started')rememberDailyMark(DAILY_STARTED_KEY,today.day);
  // Training is offered to guests, players without nickname and after the official attempt only.
  if(params.has('training')&&(blocked||done)){document.getElementById('dailyIntro').hidden=true;renderDailyBanner();return true}
- if(v2Shell.active()&&params.has('training')){document.getElementById('dailyIntro').hidden=true;renderDailyBanner();return true}
- if(v2Shell.active()&&signedIn&&!blocked){
+ if(params.has('training')){document.getElementById('dailyIntro').hidden=true;renderDailyBanner();return true}
+ if(signedIn&&!blocked){
   document.getElementById('dailyIntro').hidden=true;
   if(done){returnV2DailyResult();return false}
   Object.assign(socialChallenge,{training:false,deferOfficial:true,challenge_id:'daily-'+today.day});
@@ -3505,7 +3468,7 @@ Object.defineProperty(attemptEngine,'storageKey',{get:()=>dailyAttemptStorage.ke
 function capturedTiming(){return qaActive||officialTimingSupported(lumenSupabase)?{timing:attemptTiming(attemptEngine.snapshot()??{})}:{}}
 const rankingContext=()=>({owner:lumenUser?.id,client:lumenSupabase,nickname:lumenNickname,qa:qaActive});
 const rankingClient=createRankingClient({storage:localStorage,getContext:rankingContext,currentGridRevision:id=>{const q=canonicalQuestById(id);return q?q.gridRevision??0:null}});
-const rankingView=createRankingView({client:rankingClient,getContext:rankingContext,format:seconds=>formatDuration(seconds),onUpdate:update=>{renderVictoryRank(update);if(v2Shell.active()&&questReview&&update.state==='ready')mountCompetitionList(rankingView.root,{p_kind:'quest',p_id:update.quest.id,p_grid_revision:update.quest.gridRevision??0,p_scope:'general'},update.data)},onGroups:(quest,origin)=>openGroupRanking(quest,origin),t});
+const rankingView=createRankingView({client:rankingClient,getContext:rankingContext,format:seconds=>formatDuration(seconds),onUpdate:update=>{renderVictoryRank(update);if(questReview&&update.state==='ready')mountCompetitionList(rankingView.root,{p_kind:'quest',p_id:update.quest.id,p_grid_revision:update.quest.gridRevision??0,p_scope:'general'},update.data)},onGroups:(quest,origin)=>openGroupRanking(quest,origin),t});
 // #974: the only general ranking exposed is the adventure ranking.
 let groupRanking=null,premiumStats=null;
 function openGroupRanking(quest,origin){
@@ -4150,7 +4113,6 @@ const assistCards=['guidedCard','hintCard','verifyCard'].map(id=>document.getEle
 function hintBlocksBoard(){
  const card=document.getElementById('hintCard');
  if(!card||card.hidden)return false;
- if(!v2Shell.active())return true;
  card.hidden=true;
  return false;
 }
@@ -4889,7 +4851,7 @@ function setupBetaFeedback(){
  myReports=createMyReports({document,storage:localStorage,t,
   rpc:(name,args)=>lumenSupabase?lumenSupabase.rpc(name,args):Promise.resolve({error:{offline:true}}),
   identity:()=>({userId:qaActive?null:lumenUser?.id||null,anonymousId:lumenAnonymousId,client:qaActive?null:lumenSupabase})});
- groupRanking=createGroupRanking({document,t,pageOwner:()=>lumenUser?.id,pageReader:(id,scope)=>v2Shell.active()?(offset,limit)=>readCompetitionPage({p_kind:'adventure',p_id:id,p_scope:scope,p_offset:offset,p_limit:limit}):null,onClose:()=>{if(v2Shell.active()){v2Sky?.render();v2Sky?.root.querySelector('.v2-sky-ranking')?.focus({preventScroll:true})}},signedIn:()=>!!lumenUser&&!qaActive,nickname:()=>lumenNickname||'',locale:()=>localePreference?.locale??'fr',
+ groupRanking=createGroupRanking({document,t,pageOwner:()=>lumenUser?.id,pageReader:(id,scope)=>(offset,limit)=>readCompetitionPage({p_kind:'adventure',p_id:id,p_scope:scope,p_offset:offset,p_limit:limit}),onClose:()=>{if(v2Shell.active()){v2Sky?.render();v2Sky?.root.querySelector('.v2-sky-ranking')?.focus({preventScroll:true})}},signedIn:()=>!!lumenUser&&!qaActive,nickname:()=>lumenNickname||'',locale:()=>localePreference?.locale??'fr',
   rpc:(name,args)=>lumenSupabase?lumenSupabase.rpc(name,args):Promise.resolve({error:{offline:true}})});
 
  // #1030 lot 2: advanced statistics (Premium, or offered once the feature is met).
@@ -6076,7 +6038,7 @@ function advanceSkyTour(){
 }
 
 // #1115: in V2 the detail « À compléter » filter is the badge journey's filter.
-function badgeFilterActive(){return v2Shell.active()?!!v2Sky?.missingOnly?.():skyNavigation.badgeFilterActive()}
+function badgeFilterActive(){return !!v2Sky?.missingOnly?.()}
 function inBadgeJourney(){
  return !!badgeJourney&&!socialChallenge&&!learningReplayActive()&&badgeJourney.questId===activeQuest()?.id&&badgeFilterActive();
 }
@@ -6803,7 +6765,7 @@ function ensureV2Sky(){
  const v2SkyModel=()=>mapCatalogueOverride||contentMapModel(adventureAccessEntitlements(),{progress:lumenProgress,attempt:attemptEngine.snapshot(),entitlementsState:adventureEntitlementsState()});
  v2Sky=createV2Sky({document,t,getModel:v2SkyModel,getProgress:()=>lumenProgress,
  adventureRank:id=>v2AdventurePosition.load(id),onRender:()=>v2Shell.render(),
- onRanking:(pack,origin)=>v2Shell.active()?ensureV2Competition().open({mode:'rankings',adventureId:pack.id,origin}):groupRanking?.open({adventureId:pack.id,adventureName:adventureDisplayName(pack,t),origin}),
+ onRanking:(pack,origin)=>ensureV2Competition().open({mode:'rankings',adventureId:pack.id,origin}),
  getSelectedPackId:()=>{
   const next=nextCanonicalQuest(lumenProgress.solved,lumenProgress.canonicalQuestState,adventureAccessEntitlements(),lumenProgress,attemptEngine.snapshot());
   return next.status==='ready'?next.quest.packId:skySelection(v2SkyModel(),{},currentQuestPosition()).adventure?.id??null;
@@ -7094,7 +7056,7 @@ function openQuestReview(quest,{playReview=false,filtered=false,competitionRetur
  };
  o.classList.add('celestial-still','quest-review');o.dataset.victoryPhase='combined';o.hidden=false;o.tabIndex=-1;o.focus({preventScroll:true});
  if(competitionReturn){sky.textContent='‹ '+t('v2.compPickOther');sky.onclick=()=>{closeQuestReview();hideSuccess();competitionReturn()}}
- if(rankingExpected){rankingView.show(quest,null,{review:true,...(v2Shell.active()?{readBoard:q=>readCompetitionPage({p_kind:'quest',p_id:q.id,p_grid_revision:q.gridRevision??0,p_scope:'general',p_offset:0,p_limit:13})}: {})});rankingView.mount()}
+ if(rankingExpected){rankingView.show(quest,null,{review:true,readBoard:q=>readCompetitionPage({p_kind:'quest',p_id:q.id,p_grid_revision:q.gridRevision??0,p_scope:'general',p_offset:0,p_limit:13})});rankingView.mount()}
  if(completed)refreshReviewOfficialTime(quest);
  return true;
 }
@@ -7443,10 +7405,10 @@ async function bootGame(){
 // #1109: the shipped V2 chrome is on before the first board/quest render, so a
 // restored, paused or dated-link attempt is never shown in V1 first. Presentation
 // only: the board, attempt, clock and saves are untouched.
-if(uxV2Released){v2Shell.apply(true);v2Play?.apply(true)}
+v2Shell.apply(true);v2Play?.apply(true);
 const gameBoot=bootGame();
 // Never delay dated links, offline play or teaching on the interface choice.
-if(!previewDay)void gameBoot.then(()=>{uxEntryReady=true;queueUxVariant()});
+void gameBoot.then(()=>{uxEntryReady=true;queueUxVariant()});
 
 setupBetaFeedback();
 const manualCrossTipOk=document.getElementById("manualCrossTipOk");if(manualCrossTipOk)manualCrossTipOk.onclick=closeManualCrossTip;
@@ -7531,7 +7493,7 @@ const socialNotifications=createSocialNotifications({t,getOwner:()=>lumenUser?.i
  // #1101: V2 only — consulted or swiped notifications leave the active list and the bell.
  dismissible:()=>v2Shell.active(),
  open:event=>{if(event.target.type==='challenge')location.href=socialChallengeUrl(event.target.id);else if(event.target.type==='my-challenges')openMyChallenges(event.target.id,{duel:true});else document.getElementById("openFriends")?.click()}});
-socialHub=setupSocialHub({t,isSignedIn:()=>!!lumenUser,menuTitleKey:()=>v2Shell.active()?'v2.navSocial':'social.title',onSignIn:()=>openEmailAccountOffer("signup"),notifications:socialNotifications,onOpen:()=>{void refreshFriendsBadge();void loadMyChallenges();void circles?.refreshBadge()}});
+socialHub=setupSocialHub({t,isSignedIn:()=>!!lumenUser,menuTitleKey:()=>'v2.navSocial',onSignIn:()=>openEmailAccountOffer("signup"),notifications:socialNotifications,onOpen:()=>{void refreshFriendsBadge();void loadMyChallenges();void circles?.refreshBadge()}});
 document.getElementById("openFriends")?.addEventListener("click",()=>socialNotifications.markKindSeen("friend-accepted"));
 // #929 (EPIC #928 V1): private circles behind « Mes cercles ». The server owns
 // every rule; a ?circle= link stays in the URL until it is used or declined.
@@ -7695,6 +7657,6 @@ if(!previewDay)setupAppUpdates({window,document,navigator,location,caches:window
 wireLumenErasureControls();
 window.runHintTests=runHintTests;
 window.lumenDiagnostics=createDiagnostics(testModel,{init,runHintTests,setSoundEnabled,closeTutorial,hideSuccess,render,
- consumeArrival:()=>{if(selectedUxVariant()!=='v2')return;v2Arrived=true;delete document.documentElement.dataset.v2Boot;if(!document.getElementById('mapModal').hidden)document.getElementById('closeMap')?.click()}});
-Object.assign(window.lumenDiagnostics,{uxArrived:()=>v2Arrived||selectedUxVariant()!=='v2',skySnapshot:()=>skyNavigation.snapshot(),setSkyCatalogue:(model,{reset=true}={})=>{mapCatalogueOverride=model;if(reset)skyNavigation.open();else skyNavigation.render()},refreshSky:()=>skyNavigation.render()});
+ consumeArrival:()=>{v2Arrived=true;delete document.documentElement.dataset.v2Boot;if(!document.getElementById('mapModal').hidden)document.getElementById('closeMap')?.click()}});
+Object.assign(window.lumenDiagnostics,{uxArrived:()=>v2Arrived,skySnapshot:()=>skyNavigation.snapshot(),setSkyCatalogue:(model,{reset=true}={})=>{mapCatalogueOverride=model;if(reset)skyNavigation.open();else skyNavigation.render()},refreshSky:()=>skyNavigation.render()});
 }

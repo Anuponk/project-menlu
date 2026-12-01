@@ -310,21 +310,37 @@ export function setupDailyPushSettings({client,document,t,context=()=>'desktop',
   let intent=null;
   try{intent=JSON.parse(storage?.getItem(RESUME_KEY)||'null');storage?.removeItem(RESUME_KEY)}catch{}
   if(!intent||intent.owner!==state.owner||!(now()-intent.at>=0&&now()-intent.at<RESUME_MS))return;
-  if(client.permission()!=='granted'){status.textContent=t('daily.pushStillBlocked');return}
-  if(!(state.dailyEnabled&&state.deviceRegistered))void change('enable');
+  void (async()=>{
+   // Back from the system switch: ask again so the browser re-reads it (#1034).
+   if(client.permission()!=='granted')await client.recheck(context());
+   if(client.permission()!=='granted'){status.textContent=t('daily.pushStillBlocked');return}
+   if(!(state.dailyEnabled&&state.deviceRegistered))void change('enable');
+  })();
  }
- function goToSettings(){
+ // #1034: in the Android app the browser keeps an old « blocked » answer for the site
+ // until the page asks again; asking re-reads Android's own switch. So the tap first
+ // asks (within the gesture): when Android already allows Lumen, this device enrols at
+ // once; otherwise the system switch opens and the return asks again.
+ async function goToSettings(){
   if(working||!state?.owner)return;
-  try{storage?.setItem(RESUME_KEY,JSON.stringify({owner:state.owner,at:now()}))}catch{}
+  const owner=state.owner;
+  if(await client.recheck(context())==='granted'&&state?.owner===owner){
+   if(!(state.dailyEnabled&&state.deviceRegistered))return change('enable');
+   return refresh({fresh:true});
+  }
+  try{storage?.setItem(RESUME_KEY,JSON.stringify({owner,at:now()}))}catch{}
   openUrl(SETTINGS_INTENT);
  }
+ // #1034: a failed attempt shows a short technical code on this device only (nothing is
+ // sent), so a real test tells which step failed: the permission or the push subscription.
+ let failureCode='';
  async function run(task,target=status){
   if(working)return;
   working=true;render();
-  let message='';
-  try{message=await task()??''}catch{message='daily.pushError'}
+  let message='';failureCode='';
+  try{message=await task()??''}catch(error){message='daily.pushError';failureCode=String(error?.name||'Error')+': '+String(error?.message||'').slice(0,80)}
   working=false;await refresh({fresh:true});
-  if(message)target.textContent=t(message);
+  if(message)target.textContent=t(message)+(failureCode?' ('+t('daily.pushCode',{code:failureCode})+')':'');
  }
  function change(action,fromOffer=false){
   if(!state)return;
@@ -332,6 +348,7 @@ export function setupDailyPushSettings({client,document,t,context=()=>'desktop',
    if(action==='enable'){
     const changed=await client.enable(state);
     if(changed&&fromOffer)offer.hidden=true;
+    if(!changed)failureCode='permission='+client.permission()+' support='+(client.supported?1:0)+' key='+(state?.vapidPublicKey?1:0)+' available='+(state?.available?1:0);
     return changed?'':client.permission()==='denied'?'daily.pushDenied':'daily.pushError';
    }
    if(action==='unlink')await client.unlinkDevice(state);

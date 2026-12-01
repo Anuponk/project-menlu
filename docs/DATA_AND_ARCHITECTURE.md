@@ -566,10 +566,16 @@ ciel overview (`ui/v2-sky.js`) reads the same catalogue model, `celestialScope`
 progress and access decisions as V1 and writes nothing. Compétition V2 (#1101 §8, `20261129120420_competition_paged_rankings_v2.sql`)
 reads existing adventure totals, exact-revision quest scores, daily runs and final
 weekly standings through the additive authenticated `lumen_competition_ranking`
-RPC: the existing server `public.lumen_ux_v2_access()` authority must first return
-true (private global switch, unexpired private capability and non-anonymous Auth).
-An ordinary authenticated account is denied independently of browser preference
-or user metadata. No cohort or existing V1 RPC is modified. Then at most 50 real
+RPC. Since #1115 lot 5 (`20261201120000_competition_account_guard_1115.sql`) it only
+requires a signed-in, non-anonymous Auth session: the former `lumen_ux_v2_access()`
+authority (`ux_v2_public` switch or private capability) no longer gates rankings, so
+turning that switch off cannot cut them for everyone. Browser preference and user
+metadata still grant nothing; an anonymous session is denied (`42501`). #1115 lot 6
+(`20261201130000_ux_v2_switch_frozen_1115.sql`) then freezes the two legacy RPCs kept
+for cached clients: `lumen_ux_v2_public()` always answers true and
+`lumen_ux_v2_access()` only checks a signed-in, non-anonymous session; the
+`ux_v2_public` / `ux_preview` flags and the `ux_v2_preview` capability are inert
+(kept, never read). No cohort or existing V1 RPC is modified. Then at most 50 real
 participants per page, accepted friends only where supported,
 no player IDs or private profiles, no score/progression/reward writer. Podium,
 personal position and full pages share this source, including the existing trophy
@@ -623,12 +629,12 @@ desired choice.
 
 ## Cloud persistence contract
 
-V2 is the shipped interface (#1109): the delivery constant `UX_V2_RELEASED`
-(`src/campaign/feature-flags.js`) selects it before the first frame, for guests and
+V2 is the shipped interface (#1109): it is selected before the first frame (since
+#1115 lot 4 without any constant, the Video Studio preview included), for guests and
 accounts, online or offline. The client no longer reads `lumen_ux_v2_public()`; the
 operator flag `ux_v2_public` still feeds only the server-owned authenticated ranking
 gate (`lumen_ux_v2_access`), and anonymous sessions gain no ranking permission. A
-return to V1 is a delivery rollback (constant set to `false`, new build), never a
+return to V1 is an exact-SHA restoration of an earlier build, never a
 network or flag consequence. Selection stores nothing in saves or the cloud profile.
 The tab-local `lumenV2AttemptViewV1` marker stores only owner/quest/attempt identity
 to retain presentation for that same paused run (private Lab path only); it contains

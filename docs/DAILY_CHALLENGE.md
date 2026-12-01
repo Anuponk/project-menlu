@@ -24,12 +24,7 @@ serveur). L'expérience joueur et le thème (PR B), puis le bilan et la mesure
 
 Aucun nouveau moteur de grille, de classement, d'amitié ou de chronomètre.
 
-Écran de quête (#1049) :
-- L'entrée « Défi du jour » de Mon ciel (`#dailyQuestBanner`, même composant `daily-entry`) est aussi placée sous les actions Annuler, Effacer, Vérifier et Indice, tant que le défi du jour n'est pas joué.
-- Elle lit le même `lumen_daily_today` mémorisé et le même état « déjà joué » que la pastille. Elle n'ajoute aucune requête.
-- Elle disparaît dès la réalisation (`rememberDailyDone`) et revient avec le défi suivant, à l'expiration de la mémoire ou au retour au premier plan.
-- Elle n'apparaît que si elle tient entièrement sous les actions, mesure faite au rendu et au redimensionnement. La taille de la grille ne change jamais et l'écran ne défile pas : sur un petit écran sans place, la pastille d'en-tête reste l'accès.
-- Absente pendant un défi, une relecture d'apprentissage ou le mode QA. Le clic suit le même parcours que la pastille (`handOffDaily`, règles de tentative existantes).
+Écran de quête (#1049, retiré au lot 3 de #1115) : le bandeau V1 `#dailyQuestBanner` sous les actions de la grille a disparu avec l'interface V1. En V2, le Défi du jour s'atteint par l'onglet Défis, dont la pastille (D29) lit le même `lumen_daily_today` mémorisé et le même état « déjà joué ». Aucune requête n'est ajoutée.
 
 Découverte (#1003) : depuis l'activation du drapeau `daily_challenge`, le client
 lit `lumen_daily_today` pour tous les joueurs, invités compris, et le serveur
@@ -423,6 +418,10 @@ existante (amis acceptés visibles du demandeur). Position de pagination et rang
 ex æquo restent distincts : un retrait peut laisser un trou de rang historique.
 Les compteurs du tableau V2 décrivent les participants encore visibles, sans
 exposer les profils retirés ni réécrire leurs anciens résultats.
+
+Depuis le lot 5 de #1115 (`20261201120000_competition_account_guard_1115`), les classements
+ne dépendent plus de l’interrupteur `ux_v2_public` : tout compte connecté non anonyme les
+lit, une session anonyme reste refusée (`42501`, même message qu’avant).
 
 La recette serveur finale passe par PostgREST avec deux sessions de test existantes
 (bêta et ordinaire) et l’accès anonyme, sans créer de compte ni modifier de droit.

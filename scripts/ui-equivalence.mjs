@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import {connectBrowser} from './cdp-client.mjs';
-const {send,evaluate,errors}=await connectBrowser({legacyUx:true});
+const {send,evaluate,errors}=await connectBrowser();
 const base=process.env.LUMEN_TEST_URL||'http://127.0.0.1:8000/';
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const results=[];

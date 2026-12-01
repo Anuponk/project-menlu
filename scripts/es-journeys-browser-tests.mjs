@@ -140,7 +140,10 @@ async function journeys(locale, width) {
     await click(close);
     await sleep(200);
   }
-  await click('#shareLumen');
+  // #1115 lot 3: « Partager Lumen » lives in Mon espace (D27).
+  if (await evaluate("document.getElementById('mobileAuthPopover').hidden"))
+    await click('#mobileAccount');
+  await click('#mySpaceShareLumen');
   await sleep(500);
   await snap('share');
   await evaluate(`document.getElementById('lumenShareDialog')?.close?.()`);
