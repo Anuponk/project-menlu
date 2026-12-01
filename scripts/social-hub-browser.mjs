@@ -58,6 +58,9 @@ const key=async(send,k,code,vk,shift=false)=>{const modifiers=shift?8:0,text=k==
 const visibleItems=`[...document.querySelectorAll('#socialHubMenu .social-hub-item')].filter(b=>!b.hidden).map(b=>b.querySelector('strong').textContent)`;
 const capture=async(send,dir,name)=>{if(dir)fs.writeFileSync(dir+'/'+name+'.png',Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'))};
 
+// #1115: the shipped V2 entries. The Social tab opens the same panel (a second tap returns
+// to its menu); the bell carries the count; « Partager Lumen » lives in Mon espace.
+const socialTab=`(()=>{document.querySelector('#v2Nav [data-v2-tab="social"]').click()})()`;
 export async function verifySocialHub({send,evaluate},url,{captureDir=process.env.LUMEN_SOCIAL_CAPTURES||null}={}){
  await send('Network.enable');await send('Network.setBlockedURLs',{urls:['*supabase*']});
  const results=[];
@@ -66,15 +69,12 @@ export async function verifySocialHub({send,evaluate},url,{captureDir=process.en
  await open({send,evaluate},url,{signedIn:false,width:360,height:640});
  // A guest past the free quests first sees the existing account offer; dismiss it.
  await evaluate(`(()=>{const o=document.getElementById('accountOptin');if(o&&!o.hidden)document.getElementById('accountOptinClose')?.click()})()`);
- const entry=await evaluate(`(()=>{const b=document.getElementById('openSocial'),r=b.getBoundingClientRect(),h=document.querySelector('.head').getBoundingClientRect();return {visible:r.width>0&&r.height>0,right:r.right>h.left+h.width*.6,top:r.top<h.bottom,label:b.getAttribute('aria-label'),expanded:b.getAttribute('aria-expanded'),haspopup:b.getAttribute('aria-haspopup')}})()`);
- assert.match(entry.label,/^Espace social(, 1 nouveauté)?$/,'Accessible name (a guest link challenge result counts too, #18)');delete entry.label;
- assert.deepEqual(entry,{visible:true,right:true,top:true,expanded:'false',haspopup:'dialog'},'Social icon top right');
+ const entry=await evaluate(`(()=>{const b=document.querySelector('#v2Nav [data-v2-tab="social"]'),r=b.getBoundingClientRect();return {visible:r.width>=44&&r.height>=44,inside:r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight+0.5}})()`);
+ assert.deepEqual(entry,{visible:true,inside:true},'Social tab in the bar');
  const board=await evaluate('JSON.stringify(lumenDiagnostics.snapshot().state)');
- await evaluate(`document.getElementById('openSocial').focus()`);
+ await evaluate(`document.querySelector('#v2Nav [data-v2-tab="social"]').focus()`);
  await key(send,'Enter','Enter',13);
  await until(evaluate,`!document.getElementById('socialHub').hidden`,'keyboard opens the panel');
- assert.equal(await evaluate(`document.getElementById('openSocial').getAttribute('aria-expanded')`),'true');
- assert.equal(await evaluate(`document.getElementById('socialHub').contains(document.activeElement)`),true,'Focus moves into the panel');
  assert.deepEqual(await evaluate(visibleItems),['Mes défis','Classements','Mes amis','Mes cercles','Notifications','Inviter des amis'],'Daily row hidden while the daily challenge is unavailable (#929: Mes cercles after Mes amis)');
  assert.equal(await evaluate(`!document.getElementById('socialGuestNote').hidden&&!document.getElementById('socialSignIn').hidden`),true,'Guests learn what needs an account');
  const fit=await evaluate(`(()=>{const c=document.querySelector('#socialHub .social-card').getBoundingClientRect();return {inside:c.top>=0&&c.bottom<=innerHeight&&c.left>=0&&c.right<=innerWidth,noHScroll:document.documentElement.scrollWidth<=innerWidth}})()`);
@@ -84,16 +84,15 @@ export async function verifySocialHub({send,evaluate},url,{captureDir=process.en
  assert.equal(await evaluate(`!document.getElementById('socialNotificationsGuest').hidden&&document.getElementById('socialNotificationsEmpty').hidden`),true,'Guest notifications explain the account requirement');
  await evaluate(`document.getElementById('socialHubBack').click()`);
  assert.equal(await evaluate(`!document.getElementById('socialHubMenu').hidden`),true,'Back returns to the menu');
- await key(send,'Escape','Escape',27);
- await until(evaluate,`document.getElementById('socialHub').hidden&&document.activeElement.id==='openSocial'`,'Escape closes and restores focus');
- assert.equal(await evaluate(`document.getElementById('openSocial').getAttribute('aria-expanded')`),'false');
+ await evaluate(`document.querySelector('#v2Nav [data-v2-tab="play"]').click()`);
+ await until(evaluate,`document.getElementById('socialHub').hidden`,'Jouer closes the panel');
  // Guests still reach friends (explanation) and the invitation.
- await evaluate(`document.getElementById('openSocial').click()`);
+ await evaluate(socialTab);
  await evaluate(`document.getElementById('openFriends').click()`);
  await until(evaluate,`!document.getElementById('friendsModal').hidden&&document.getElementById('socialHub').hidden`,'Mes amis from the panel');
  assert.equal(await evaluate(`!document.getElementById('friendsAccountRequired').hidden`),true);
  await evaluate(`document.getElementById('friendsClose').click()`);
- await evaluate(`Object.defineProperty(navigator,'share',{configurable:true,value:async data=>{window.__shared=data}});document.getElementById('openSocial').click();document.getElementById('inviteLumenFriends').click()`);
+ await evaluate(`Object.defineProperty(navigator,'share',{configurable:true,value:async data=>{window.__shared=data}});document.querySelector('#v2Nav [data-v2-tab="social"]').click();document.getElementById('inviteLumenFriends').click()`);
  await until(evaluate,`!!window.__shared`,'invitation from the panel');
  assert.equal(await evaluate(`!document.getElementById('socialHub').hidden`),true,'The panel stays behind the share sheet');
  await key(send,'Escape','Escape',27);
@@ -101,32 +100,26 @@ export async function verifySocialHub({send,evaluate},url,{captureDir=process.en
  // #933: the destination follows the language of Lumen (French here).
  assert.equal(await evaluate('window.__shared.url'),'https://lumen.nopuna.fr/decouvrir.html?utm_source=player_invite&utm_medium=referral');
  // A manual switch to English in Lumen: the next invitation is English and opens discover.html.
- await evaluate(`(()=>{const s=document.getElementById('gameLocaleMode');s.value='en';s.dispatchEvent(new Event('change'));window.__shared=null;document.getElementById('openSocial').click();document.getElementById('inviteLumenFriends').click()})()`);
+ await evaluate(`(()=>{const s=document.getElementById('gameLocaleMode');s.value='en';s.dispatchEvent(new Event('change'));window.__shared=null;document.querySelector('#v2Nav [data-v2-tab="social"]').click();document.getElementById('inviteLumenFriends').click()})()`);
  await until(evaluate,`!!window.__shared`,'English invitation');
  await key(send,'Escape','Escape',27);
  assert.deepEqual(await evaluate('window.__shared'),{title:'Discover Lumen',text:'✨ I found Lumen, a logic puzzle where you relight the constellations. Want to try?',url:'https://lumen.nopuna.fr/discover.html?utm_source=player_invite&utm_medium=referral'},'English invitation → discover.html');
  await evaluate(`(()=>{const s=document.getElementById('gameLocaleMode');s.value='fr';s.dispatchEvent(new Event('change'))})()`);
- // #932: « Partager Lumen » in the header and in Mon Ciel is the same invitation path.
- const invitation=await evaluate(`(async()=>{window.__shared=null;document.getElementById('shareLumen').click();for(let i=0;i<40&&!window.__shared;i++)await new Promise(r=>setTimeout(r,25));const {title,text,url}=window.__shared||{};return {title,text,url}})()`,true);
- assert.deepEqual(invitation,{title:'Découvrir Lumen',text:'✨ J’ai découvert Lumen, un jeu de logique où tu rallumes les constellations. Tu veux essayer ?',url:'https://lumen.nopuna.fr/decouvrir.html?utm_source=player_invite&utm_medium=referral'},'header entry = Inviter des amis');
- const header=await evaluate(`(()=>{const b=document.getElementById('shareLumen'),r=b.getBoundingClientRect(),row=[...document.querySelectorAll('.head-actions > button')].filter(x=>x.getClientRects().length);return {name:b.getAttribute('aria-label'),size:Math.round(r.width)+'x'+Math.round(r.height),sameRow:row.every(x=>Math.abs(x.getBoundingClientRect().top-r.top)<2),overflow:document.documentElement.scrollWidth>innerWidth}})()`);
- assert.deepEqual(header,{name:'Partager Lumen',size:header.size,sameRow:true,overflow:false},'header entry fits without pushing other commands');
+ // #932: « Partager Lumen » in Mon espace (V2) is the same invitation path.
+ const shareMine=`(async()=>{const a=document.getElementById('mobileAccount');if(document.getElementById('mobileAuthPopover').hidden)a.click();await new Promise(r=>setTimeout(r,60));window.__shared=null;document.getElementById('mySpaceShareLumen').click();for(let i=0;i<40&&!window.__shared;i++)await new Promise(r=>setTimeout(r,25));const {title,text,url}=window.__shared||{};return {title,text,url}})()`;
+ const invitation=await evaluate(shareMine,true);
+ assert.deepEqual(invitation,{title:'Découvrir Lumen',text:'✨ J’ai découvert Lumen, un jeu de logique où tu rallumes les constellations. Tu veux essayer ?',url:'https://lumen.nopuna.fr/decouvrir.html?utm_source=player_invite&utm_medium=referral'},'Mon espace entry = Inviter des amis');
  // #932 Lot C: once warmed (hover/focus/touch or idle), the promotional picture of the
  // same language is attached when the channel accepts files; text and link stay.
  const withPicture=await evaluate(`(async()=>{Object.defineProperty(navigator,'canShare',{configurable:true,value:({files})=>files.every(f=>f.type==='image/jpeg')});
-  const b=document.getElementById('shareLumen');b.dispatchEvent(new Event('pointerenter'));
-  // The picture is fetched in the background: share until it is ready (bounded).
-  let s=null;for(let i=0;i<40&&!s?.files;i++){await new Promise(r=>setTimeout(r,250));window.__shared=null;b.click();for(let j=0;j<40&&!window.__shared;j++)await new Promise(r=>setTimeout(r,25));s=window.__shared}return {url:s?.url,text:s?.text,files:s?.files?.map(f=>({name:f.name,type:f.type,size:f.size}))}})()`,true);
+  if(document.getElementById('mobileAuthPopover').hidden)document.getElementById('mobileAccount').click();
+  const b=document.getElementById('mySpaceShareLumen');b.dispatchEvent(new Event('pointerenter'));
+  let s=null;for(let i=0;i<40&&!s?.files;i++){await new Promise(r=>setTimeout(r,250));if(document.getElementById('mobileAuthPopover').hidden)document.getElementById('mobileAccount').click();window.__shared=null;b.click();for(let j=0;j<40&&!window.__shared;j++)await new Promise(r=>setTimeout(r,25));s=window.__shared}return {url:s?.url,text:s?.text,files:s?.files?.map(f=>({name:f.name,type:f.type,size:f.size}))}})()`,true);
  assert.equal(withPicture.url,invitation.url);assert.equal(withPicture.text,invitation.text);
  assert.equal(withPicture.files?.[0]?.name,'lumen.jpg','French promotional picture attached');
  assert(withPicture.files[0].type==='image/jpeg'&&withPicture.files[0].size>20_000&&withPicture.files[0].size<200_000,'real og.jpg bytes: '+withPicture.files[0].size);
  await evaluate(`delete navigator.canShare`);
- await evaluate(`document.getElementById('openSky').click()`);
- await until(evaluate,`!document.getElementById('mapModal').hidden`,'Mon Ciel');
- const fromSky=await evaluate(`(async()=>{window.__shared=null;document.getElementById('mapShareLumen').click();for(let i=0;i<40&&!window.__shared;i++)await new Promise(r=>setTimeout(r,25));return window.__shared?.url})()`,true);
- assert.equal(fromSky,invitation.url,'Mon Ciel entry = same invitation');
- assert.equal(await evaluate(`!document.getElementById('mapModal').hidden`),true,'sharing keeps Mon Ciel open');
- await evaluate(`document.getElementById('closeMap').click()`);
+ await key(send,'Escape','Escape',27);
  assert.equal(await evaluate('JSON.stringify(lumenDiagnostics.snapshot().state)'),board,'The panel never touches the active grid');
  assert.equal((await evaluate('window.__socialCalls')).some(n=>/^lumen_friend/.test(n)),false,'No friend RPC for guests');
  results.push({kind:'guest',width:360});
@@ -134,10 +127,10 @@ export async function verifySocialHub({send,evaluate},url,{captureDir=process.en
  for(const [width,height] of [[390,844],[1440,900]]){
   await open({send,evaluate},url,{signedIn:true,daily:true,width,height});
   // #35 counters (1 friend request + 1 friend challenge; 1 unread result) + 1 unseen acceptance (PR B).
-  await evaluate(`document.getElementById('openSocial').click()`);
+  await evaluate(socialTab);
   await until(evaluate,`document.getElementById('socialBadge').textContent==='4'&&!document.getElementById('socialBadge').hidden`,'global badge '+width);
   assert.equal(await evaluate(`document.getElementById('friendsBadge').textContent+'/'+document.getElementById('challengeUnreadBadge').textContent`),'2/1','#35 counters unchanged');
-  assert.equal(await evaluate(`document.getElementById('openSocial').getAttribute('aria-label')`),'Espace social, 4 nouveautés');
+  assert.equal(await evaluate(`document.querySelector('#v2Bell .v2-bell-count').textContent`),'4','the bell carries the same count');
   await until(evaluate,"!document.getElementById('socialDaily').hidden",'authorized daily preview '+width);
   assert.deepEqual(await evaluate(visibleItems),['Défi du jour','Mes défis','Classements','Mes amis','Mes cercles','Notifications','Inviter des amis'],'Seven sections in the agreed order (#929)');
   assert.match(await evaluate(`document.getElementById('socialDailyState').textContent`),/fin dans/,'Daily state mirrors « Mes quêtes »');
@@ -171,7 +164,7 @@ export async function verifySocialHub({send,evaluate},url,{captureDir=process.en
   await until(evaluate,`document.getElementById('challengeUnreadBadge').hidden&&document.getElementById('socialBadge').textContent==='2'`,'read result leaves the global badge consistent');
   await evaluate(`document.getElementById('myChallengesClose').click()`);
   // Read state persists; the read result is gone (no ghost, no duplicate).
-  await evaluate(`document.getElementById('openSocial').click();document.getElementById('socialNotifications').click()`);
+  await evaluate(`document.querySelector('#v2Nav [data-v2-tab="social"]').click();document.getElementById('socialNotifications').click()`);
   await until(evaluate,`document.querySelectorAll('#socialNotificationsList .social-notification').length===3`,'read result removed');
   assert.equal(await evaluate(`document.querySelectorAll('#socialNotificationsList .social-new').length`),0,'Nothing new on the second viewing');
   // Offline: last known list kept with a notice; reconnection refreshes.
@@ -184,18 +177,17 @@ export async function verifySocialHub({send,evaluate},url,{captureDir=process.en
   await until(evaluate,`document.getElementById('socialNotificationsError').hidden&&window.__socialCalls.filter(n=>n==='lumen_friend_list').length>`+listCalls,'reconnection refresh');
   await key(send,'Escape','Escape',27);
   // Mes amis keeps the #35 screen.
-  await evaluate(`document.getElementById('openSocial').click();document.getElementById('openFriends').click()`);
+  await evaluate(`document.querySelector('#v2Nav [data-v2-tab="social"]').click();document.getElementById('openFriends').click()`);
   await until(evaluate,`!document.getElementById('friendsModal').hidden&&!document.getElementById('friendsBody').hidden`,'Mes amis signed in');
   await evaluate(`document.getElementById('friendsClose').click()`);
-  // Défi du jour keeps its own entry and route (#882).
-  assert.equal(await evaluate(`!!document.getElementById('openDaily')`),true,'Direct daily entry kept in « Mes quêtes »');
-  await evaluate(`document.getElementById('openSocial').click();document.getElementById('socialDaily').click()`);
+  // Défi du jour keeps its own route (#882).
+  await evaluate(`document.querySelector('#v2Nav [data-v2-tab="social"]').click();document.getElementById('socialDaily').click()`);
   await until(evaluate,`new URL(location.href).searchParams.get('daily')==='1'`,'daily route');
   results.push({kind:'signed-in',width});
  }
  // A received challenge opens its existing one-shot link (#35/#18).
  await open({send,evaluate},url,{signedIn:true,width:390});
- await evaluate(`document.getElementById('openSocial').click();document.getElementById('socialNotifications').click()`);
+ await evaluate(`document.querySelector('#v2Nav [data-v2-tab="social"]').click();document.getElementById('socialNotifications').click()`);
  await until(evaluate,`!!document.querySelector('#socialNotificationsList [data-kind="challenge-received"]')`,'received challenge row');
  await evaluate(`document.querySelector('#socialNotificationsList [data-kind="challenge-received"]').click()`);
  await until(evaluate,`new URL(location.href).searchParams.get('challenge')==='00000000-0000-4000-8000-000000089802'`,'challenge link opened');

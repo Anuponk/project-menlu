@@ -2879,6 +2879,9 @@ async function openV2Daily(training=false,day=dailyQuestToday?.day,catchup=false
  }
  const url=catchup?dailyUrl(false,null,day):dailyUrl(training,day&&day!==dailyQuestToday?.day?day:null);
  history.pushState({lumenDaily:true},'',url);
+ // #1015/#1115: hand the challenge just read by Défis to the daily, as the V1 entry does,
+ // so a fresh lumen_daily_today is reused instead of read again.
+ try{sessionStorage.setItem(DAILY_HANDOFF_KEY,String(Date.now()))}catch{}
  try{
   const entered=await bootstrapDailyChallenge();
   if(entered&&socialChallenge?.daily){init();renderDailyBanner();refreshJourney();v2Shell.render();return}
@@ -3337,6 +3340,10 @@ async function bootstrapDailyChallenge(){
    const resumed=await dailyClient.begin('daily-'+today.day+'-'+crypto.randomUUID());
    if(resumed.status!=='started'){returnV2DailyResult();return false}
    Object.assign(socialChallenge,{deferOfficial:false,operation_id:resumed.operation_id,started_at:resumed.started_at});
+   // #1115: a run started on another device resumes at its server elapsed time, as in V1;
+   // otherwise the official time would restart from zero.
+   const local=attemptEngine.peek(),hasLocal=local?.mode==='challenge'&&local.challengeId===socialChallenge.challenge_id;
+   if(!hasLocal&&resumed.resumed)challengeResumeElapsedMs=Math.max(0,Date.parse(resumed.server_now)-Date.parse(resumed.started_at));
   }
   renderDailyBanner();return true;
  }

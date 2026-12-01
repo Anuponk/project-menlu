@@ -95,6 +95,17 @@ async function open({send,evaluate},url,options,{width=390,height=844,daily=true
 }
 const solve=`(()=>{const s=lumenDiagnostics.snapshot();lumenDiagnostics.setBoard(s.puz.sol.map(c=>Array.from({length:s.n},(_,i)=>i===c?2:0)))})()`;
 const calls=async(evaluate,name)=>(await evaluate('window.__dailyCalls')).filter(c=>c.name===name);
+// #1115: the shipped V2 entries. The Défis tab carries today's dot (D29, mirrored from
+// #dailyChip); its sheet plays today's challenge; Mon ciel and Social are tabs.
+const v2Tab=(evaluate,tab)=>evaluate(`(async()=>{document.querySelector('#v2Nav [data-v2-tab="${tab}"]').click();await new Promise(r=>setTimeout(r,150))})()`,true);
+const dailyDot=evaluate=>evaluate(`document.querySelector('#v2Nav [data-v2-tab="rankings"]').classList.contains('has-daily')`);
+async function playFromChallenges(evaluate,day=DAY){
+ for(let i=0;i<100&&!(await evaluate('!!window.lumenDiagnostics?.uxArrived?.()'));i++)await sleep(50);
+ await v2Tab(evaluate,'rankings');
+ await until(evaluate,`!!document.querySelector('[data-competition-play],[data-daily-day="${day}"]')`,'Défis sheet');
+ if(!(await evaluate(`!!document.querySelector('[data-competition-play]')`))){await evaluate(`document.querySelector('[data-daily-day="${day}"]').click()`);await until(evaluate,`!!document.querySelector('[data-competition-play]')`,'Défis play')}
+ await evaluate(`document.querySelector('[data-competition-play]').click()`);
+}
 export async function verifyGuestAcquisition(cdp,url){
  const {send,evaluate}=cdp;
  await send('Network.enable');await send('Network.setBlockedURLs',{urls:['*supabase*']});
@@ -172,12 +183,12 @@ export async function verifyGuestAcquisition(cdp,url){
  await until(evaluate,"document.getElementById('dailyIntroStatus').textContent.includes('pas disponible')");
  assert.equal(await evaluate("getComputedStyle(document.querySelector('.game-core')).visibility"),'hidden','unavailable daily never falls back to quest 1');
  assert.equal(await evaluate("typeof document.getElementById('dailyLeave').onclick"),'function');
+ // V2 (#1115): an ordinary account lands on the board; leaving before a gesture costs nothing.
  await open(cdp,target,{signedIn:true},{width:360,height:640});
- await until(evaluate,"!document.getElementById('dailyStart').hidden");
- await evaluate("document.getElementById('dailyLeave').click()");
- await until(evaluate,"!document.documentElement.dataset.dailyBoot&&document.getElementById('dailyIntro').hidden");
- assert.equal(await evaluate("getComputedStyle(document.querySelector('.game-core')).visibility"),'visible','ordinary account can cancel its intro');
- assert.equal((await calls(evaluate,'lumen_daily_begin')).length,0,'cancel does not consume an account attempt');
+ await until(evaluate,"!document.documentElement.dataset.dailyBoot&&document.body.classList.contains('daily-mode')&&!document.getElementById('attemptMask').hidden",'account daily board');
+ await v2Tab(evaluate,'sky');
+ assert.equal(await evaluate("document.getElementById('mapModal').hidden"),false,'ordinary account can leave before playing');
+ assert.equal((await calls(evaluate,'lumen_daily_begin')).length,0,'leaving does not consume an account attempt');
  // The Studio must exercise the same native victory without account or network access.
  await send('Emulation.setDeviceMetricsOverride',{width:412,height:915,mobile:true,deviceScaleFactor:1});
  const studio=new URL('/studio/?date=2026-12-01&lang=fr',url);
@@ -193,28 +204,24 @@ export async function verifySeasonalVictory({send,evaluate},url){
  await send('Network.enable');await send('Network.setBlockedURLs',{urls:['*supabase*']});
  const results=[];
  for(const locale of ['fr','en','es']){
-  let baselineScroll;
   for(const seasonalDay of ['2026-12-25','2026-12-24']){
    const themed=seasonalDay==='2026-12-24';
    await open({send,evaluate},url,{signedIn:true,enabled:true,locale,seasonalDay,beginDay:seasonalDay},{width:360,height:640});
-   await until(evaluate,"!document.getElementById('dailyIntro').hidden",'seasonal intro');
-   const intro=await evaluate("({title:document.getElementById('dailyIntroTitle').textContent,scroll:document.querySelector('#dailyIntro .social-card').scrollHeight-document.querySelector('#dailyIntro .social-card').clientHeight})");
-   assert.equal(/Avent|Advent|Adviento/.test(intro.title),themed);
-   assert.equal(intro.scroll,0,'compact intro');
-   await evaluate("document.getElementById('dailyStart').click()");
-   await until(evaluate,"document.getElementById('dailyIntro').hidden",'seasonal start');
+   // V2 (#1115): a signed-in player plays on the board and finds the result in Défis, where
+   // the Advent dressing applies (#1057, v2-competition-browser-tests).
+   await until(evaluate,"document.body.classList.contains('daily-mode')&&!document.getElementById('attemptMask').hidden",'seasonal board');
    await acknowledgeLearningMilestones(evaluate);
+   assert.equal(await evaluate('document.body.dataset.seasonal??""'),themed?'winter-stars':'','seasonal skin on the daily');
    assert.deepEqual(await evaluate('lumenDiagnostics.snapshot().puz.reg'),quest.reg,'same pinned grid under seasonal skin');
-   await evaluate("document.getElementById('attemptMask')?.click()");await evaluate(solve);
-   await until(evaluate,"!document.getElementById('dailyResultModal').hidden",'seasonal result');
-   const result=await evaluate("({title:document.getElementById('dailyResultTitle').textContent,scroll:document.querySelector('#dailyResultModal .social-card').scrollHeight-document.querySelector('#dailyResultModal .social-card').clientHeight})");
-   assert.equal(/Avent|Advent|Adviento/.test(result.title),themed);
-   assert.equal(await evaluate("!!document.getElementById('dailyResultTitle').title"),themed,'Celebration is available without an extra text line');
+   await evaluate("document.getElementById('attemptMask').click()");
+   await until(evaluate,"window.__dailyCalls.filter(c=>c.name==='lumen_daily_begin').length===1",'seasonal begin');
+   await evaluate(solve);
+   await until(evaluate,"!document.body.classList.contains('daily-mode')&&!document.getElementById('v2Competition').hidden",'seasonal result in Défis');
+   const result=await evaluate("({advent:document.querySelector('#v2Competition [data-advent]')?.dataset.advent??null,scroll:document.documentElement.scrollWidth>innerWidth})");
+   assert.equal(result.scroll,false,'No horizontal scroll with the result');
    const begin=await calls(evaluate,'lumen_daily_begin'),finish=await calls(evaluate,'lumen_daily_finish');
    assert.equal(begin.length,1);assert.equal(finish.length,1);assert.equal(finish[0].args.p_day,seasonalDay);
-   if(!themed)baselineScroll=result.scroll;
-   else assert.ok(result.scroll<=baselineScroll,'No extra seasonal victory scroll: '+JSON.stringify({locale,baselineScroll,result}));
-   results.push({locale,day:seasonalDay,scroll:result.scroll});
+   results.push({locale,day:seasonalDay,advent:result.advent});
   }
  }
  return results;
@@ -247,44 +254,26 @@ export async function verifyDailyChallenge({send,evaluate},url,{captureDir=proce
  for(const signedIn of [false,true]){
   await open({send,evaluate},url,{signedIn,enabled:false},{daily:false});
   await acknowledgeLearningMilestones(evaluate);
-  await evaluate("document.getElementById('openSky').click()");
-  await sleep(400);
-  await evaluate("document.getElementById('closeMap')?.click()");await evaluate("document.getElementById('openSky').click()");await sleep(300);
+  await v2Tab(evaluate,'sky');await sleep(250);await v2Tab(evaluate,'play');await v2Tab(evaluate,'sky');await v2Tab(evaluate,'social');await sleep(300);
   assert((await calls(evaluate,'lumen_daily_today')).length<=(signedIn?2:1),'one discovery read per session and day (re-read once after sign-in while closed)');
-  assert.equal(await evaluate("document.getElementById('openDaily').hidden"),true);
-  assert.equal(await evaluate("document.getElementById('dailyChip').hidden"),true,'no header chip while closed');
+  assert.equal(await evaluate("document.getElementById('dailyChip').hidden"),true,'no daily entry while closed');
+  assert.equal(await dailyDot(evaluate),false,'no Défis dot while closed');
+  await v2Tab(evaluate,'play');
  }
- // Open to everyone: the header chip is visible on the main screen without
- // opening Mon ciel or Social, keeps the header on one row and leaves the grid
- // untouched; one read serves the chip, Mon ciel and Social.
- let questBannerSeen=false;
+ // Open to everyone: the Défis tab carries today's dot without opening anything, the
+ // bar stays within the screen, and one read serves the dot, Mon ciel and Social.
  for(const [width,height] of [[320,640],[360,740],[390,844],[1280,800]]){
   for(const signedIn of [false,true]){
    await open({send,evaluate},url,{signedIn,enabled:true},{daily:false,width,height});
    await acknowledgeLearningMilestones(evaluate);
-   await until(evaluate,"!document.getElementById('dailyChip').hidden",'header daily chip');
-   const layout=await evaluate(`(()=>{const chip=document.getElementById('dailyChip').getBoundingClientRect(),head=document.querySelector('.head').getBoundingClientRect(),acts=document.querySelector('.head-actions').getBoundingClientRect(),brand=document.querySelector('.head h1').getBoundingClientRect();
-    return {chipH:chip.height,chipW:chip.width,oneRow:Math.abs(chip.top+chip.height/2-(acts.top+acts.height/2))<6,noOverlap:chip.left>=brand.right-1&&chip.right<=acts.left+1,headH:head.height,scrollX:document.documentElement.scrollWidth>innerWidth}})()`);
-   assert(layout.chipH>=44&&layout.chipW>=44,'44 px touch target '+JSON.stringify(layout));
-   assert(layout.oneRow&&layout.noOverlap&&!layout.scrollX,'chip stays in the header row '+width+' '+JSON.stringify(layout));
+   await until(evaluate,"!document.getElementById('dailyChip').hidden",'daily entry');
    assert.equal(await evaluate("document.getElementById('dailyChip').dataset.state"),'open');
-   // #1013: monochrome header-icon charter, no permanent yellow; a cyan dot marks « to play ».
-   assert.deepEqual(await evaluate(`(()=>{const c=getComputedStyle(document.getElementById('dailyChip')),h=getComputedStyle(document.getElementById('openSocial'));return {color:c.color===h.color,border:c.borderTopColor===h.borderTopColor,background:c.backgroundColor===h.backgroundColor,emoji:/🏆/.test(document.getElementById('dailyChip').textContent),svg:!!document.querySelector('#dailyChip svg.daily-icon')}})()`),{color:true,border:true,background:true,emoji:false,svg:true},'daily chip uses the header-icon palette');
-   // #1049: the same entry under the quest actions while today's challenge is open; it
-   // only shows when it fits below the actions, never resizing the board or scrolling.
-   const quest=await evaluate(`(()=>{const b=document.getElementById('dailyQuestBanner'),board=document.getElementById('board');
-    const shown=!b.hidden,rect=b.getBoundingClientRect(),boardWith=board.getBoundingClientRect().width;
-    b.hidden=true;const boardWithout=board.getBoundingClientRect().width;b.hidden=!shown;
-    return {shown,fits:b.dataset.fits,inside:!shown||rect.bottom<=innerHeight+0.5,sameBoard:Math.abs(boardWith-boardWithout)<0.5,scrollY:document.documentElement.scrollHeight>innerHeight+1,label:b.getAttribute('aria-label')||''}})()`);
-   assert(quest.fits==='yes'||quest.fits==='no','fit measured '+JSON.stringify(quest));
-   assert(quest.inside&&quest.sameBoard&&!quest.scrollY,'banner never clips, scrolls or shrinks the board '+width+'x'+height+' '+JSON.stringify(quest));
-   if(height>=800)assert.equal(quest.shown,true,'room below the actions: the banner is shown '+width+'x'+height);
-   if(quest.shown)assert.match(quest.label,/Défi du jour/);
-   questBannerSeen=questBannerSeen||quest.shown;
-   await evaluate("document.getElementById('openSky').click()");await sleep(300);
-   assert.equal(await evaluate("document.getElementById('openDaily').hidden"),false,'Mon ciel keeps its entry');
-   assert.equal((await calls(evaluate,'lumen_daily_today')).length,1,'chip and Mon ciel share one read');
-   if(captureDir&&signedIn){await evaluate("document.getElementById('closeMap')?.click()");await sleep(6000);const shot=await send('Page.captureScreenshot',{format:'png'});fs.writeFileSync(path.join(captureDir,`daily-chip-${width}.png`),Buffer.from(shot.data,'base64'))}
+   await until(evaluate,`document.querySelector('#v2Nav [data-v2-tab="rankings"]').classList.contains('has-daily')`,'Défis dot');
+   const tab=await evaluate(`(()=>{const r=document.querySelector('#v2Nav [data-v2-tab="rankings"]').getBoundingClientRect();return {h:r.height,w:r.width,inside:r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight+0.5,scrollX:document.documentElement.scrollWidth>innerWidth}})()`);
+   assert(tab.h>=44&&tab.w>=44&&tab.inside&&!tab.scrollX,'Défis tab: 44 px target inside the screen '+width+' '+JSON.stringify(tab));
+   await v2Tab(evaluate,'sky');await v2Tab(evaluate,'social');await v2Tab(evaluate,'play');
+   assert.equal((await calls(evaluate,'lumen_daily_today')).length,1,'dot, Mon ciel and Social share one read');
+   if(captureDir&&signedIn){await sleep(6000);const shot=await send('Page.captureScreenshot',{format:'png'});fs.writeFileSync(path.join(captureDir,`daily-chip-${width}.png`),Buffer.from(shot.data,'base64'))}
   }
  }
  // A finished player is not invited again: the chip shows ✓ and still opens
@@ -293,14 +282,11 @@ export async function verifyDailyChallenge({send,evaluate},url,{captureDir=proce
  await until(evaluate,"!document.getElementById('dailyChip').hidden",'done chip');
  assert.equal(await evaluate("document.getElementById('dailyChip').dataset.state"),'done');
  assert.match(await evaluate("document.getElementById('dailyChip').getAttribute('aria-label')"),/déjà joué/);
- assert.equal(questBannerSeen,true,'#1049 banner shown on at least one layout');
- assert.equal(await evaluate("document.getElementById('dailyQuestBanner').hidden"),true,'#1049: hidden once today is played');
- // #898: Mon ciel and Social show the same « already played » state (Social mirrors Mon ciel).
- await evaluate("document.getElementById('openSky').click()");
- await until(evaluate,"/déjà joué/.test(document.getElementById('dailyEntryState').textContent)",'Mon ciel done state');
- await evaluate("document.getElementById('closeMap')?.click()");await evaluate("document.getElementById('openSocial').click()");
+ assert.equal(await dailyDot(evaluate),false,'no Défis dot once today is played');
+ // #898: Social shows the « already played » state.
+ await v2Tab(evaluate,'social');
  await until(evaluate,"/déjà joué/.test(document.getElementById('socialDailyState')?.textContent||'')",'Social done state');
- await evaluate("document.querySelector('#socialHub [data-social-close], #socialHubClose')?.click()");
+ await v2Tab(evaluate,'play');
  // A retained campaign page updates the existing entry on foregrounding.
  await evaluate(`(()=>{
   window.__sameDailyPage=performance.timeOrigin;
@@ -312,7 +298,7 @@ export async function verifyDailyChallenge({send,evaluate},url,{captureDir=proce
   document.dispatchEvent(new Event('visibilitychange'));
  })()`);
  await until(evaluate,"document.getElementById('dailyChip').dataset.state==='open'",'next daily on foreground return');
- await until(evaluate,"!document.getElementById('dailyQuestBanner').hidden||document.getElementById('dailyQuestBanner').dataset.fits==='no'",'#1049: back with the next daily');
+ await until(evaluate,`document.querySelector('#v2Nav [data-v2-tab="rankings"]').classList.contains('has-daily')`,'the Défis dot is back with the next daily');
  assert.equal(await evaluate("window.__sameDailyPage===performance.timeOrigin&&window.__sameDailyBoard===document.getElementById('board')"),true,'same document and board across midnight');
  assert.equal((await calls(evaluate,'lumen_daily_today')).length,2,'one new daily discovery after expiry');
  assert.equal(await evaluate("document.getElementById('dailyIntro').hidden&&document.getElementById('dailyBanner').hidden"),true);
@@ -320,32 +306,36 @@ export async function verifyDailyChallenge({send,evaluate},url,{captureDir=proce
  await until(evaluate,"/25 novembre/.test(document.getElementById('dailyChip').title)",'new daily on a continuously visible page');
  assert.equal((await calls(evaluate,'lumen_daily_today')).length,3,'one read when the visible day closes');
  results.push({kind:'foreground-and-visible-rollover'});
- await open({send,evaluate},url,{signedIn:true,enabled:true,done:true},{daily:false});
- await until(evaluate,"!document.getElementById('dailyChip').hidden",'done chip before handoff');
-
- // #1015 (recette 24/11 : 5-6 s par sens) : the daily opens IN the page, reusing the
- // verified session and profile: no reload, no second hydration, screen shown at once.
+ // #1015 (recette 24/11 : 5-6 s par sens) : the daily opens IN the page from Défis, reusing
+ // the verified session and profile and the challenge Défis just read: no reload, no second
+ // hydration, no second lumen_daily_today; the board is ready at once (V2 has no intro).
+ await open({send,evaluate},url,{signedIn:true,enabled:true},{daily:false});
+ await until(evaluate,"!document.getElementById('dailyChip').hidden",'daily entry before handoff');
  const hydrationCalls=['lumen_register_user','lumen_restore_profile','lumen_get_entitlements','lumen_get_internal_capabilities'];
+ for(let i=0;i<100&&!(await evaluate('!!window.lumenDiagnostics?.uxArrived?.()'));i++)await sleep(50);
+ await v2Tab(evaluate,'rankings');
+ await until(evaluate,`!!document.querySelector('[data-competition-play],[data-daily-day="${DAY}"]')`,'Défis sheet');
+ if(!(await evaluate(`!!document.querySelector('[data-competition-play]')`))){await evaluate(`document.querySelector('[data-daily-day="${DAY}"]').click()`);await until(evaluate,`!!document.querySelector('[data-competition-play]')`,'Défis play')}
  const before=(await evaluate('window.__allRpc||[]')).length;
- await evaluate(`window.__samePage=1;document.getElementById('dailyChip').click()`);
- await until(evaluate,`new URL(location.href).searchParams.get('daily')==='1'&&!document.getElementById('dailyIntro').hidden&&!document.getElementById('dailyStart').hidden`,'chip opens the daily');
+ await evaluate(`window.__samePage=1;document.querySelector('[data-competition-play]').click()`);
+ await until(evaluate,`new URL(location.href).searchParams.get('daily')==='1'&&document.body.classList.contains('daily-mode')&&!document.getElementById('attemptMask').hidden`,'Défis opens the daily');
  assert.equal(await evaluate('window.__samePage'),1,'no page reload');
  const entryRpc=(await evaluate('window.__allRpc||[]')).slice(before);
  assert.deepEqual(entryRpc.filter(name=>hydrationCalls.includes(name)),[],'no cloud re-hydration on entry: '+JSON.stringify(entryRpc));
- assert.deepEqual(entryRpc.filter(name=>/^lumen_daily_/.test(name)),['lumen_daily_board'],'one daily read (the board)');
- // « Quitter » from the intro leaves in place too: campaign back, daily mode gone, no RPC.
+ assert.deepEqual(entryRpc.filter(name=>/^lumen_daily_/.test(name)),['lumen_daily_board'],'one daily read (the board): '+JSON.stringify(entryRpc));
+ // Back leaves the daily in place too: campaign back, daily mode gone, no RPC.
  const beforeExit=(await evaluate('window.__allRpc||[]')).length;
- await evaluate(`document.getElementById('dailyLeave').click()`);
- await until(evaluate,`document.getElementById('dailyIntro').hidden&&!document.body.classList.contains('daily-mode')`,'campaign after leaving the daily');
- assert.deepEqual(await evaluate(`({same:window.__samePage,daily:new URL(location.href).searchParams.has('daily'),banner:document.getElementById('dailyBanner').hidden,cells:document.querySelectorAll('#board .cell').length>0})`),
-  {same:1,daily:false,banner:true,cells:true},'left the daily in place');
+ await evaluate('history.back()');
+ await until(evaluate,`!document.body.classList.contains('daily-mode')`,'campaign after leaving the daily');
+ assert.deepEqual(await evaluate(`({same:window.__samePage,daily:new URL(location.href).searchParams.has('daily'),cells:document.querySelectorAll('#board .cell').length>0})`),
+  {same:1,daily:false,cells:true},'left the daily in place');
  assert.deepEqual((await evaluate('window.__allRpc||[]')).slice(beforeExit).filter(name=>hydrationCalls.includes(name)||/^lumen_daily_(today|board)$/.test(name)),[],'no RPC on the way back');
- results.push({kind:'header-chip'});
+ results.push({kind:'challenges-entry'});
  // #1015: a tap that just read the open challenge hands it to the daily page:
  // no sequential lumen_daily_today before the board; otherwise exactly one read.
  for(const handoff of [true,false]){
   await open({send,evaluate},url,{signedIn:true,enabled:true,handoff});
-  await until(evaluate,`!document.getElementById('dailyIntro').hidden`,'intro '+handoff);await sleep(400);
+  await until(evaluate,`document.body.classList.contains('daily-mode')&&!document.getElementById('attemptMask').hidden`,'daily board '+handoff);await sleep(400);
   const today=(await calls(evaluate,'lumen_daily_today')).length,boards=(await calls(evaluate,'lumen_daily_board')).length;
   assert.deepEqual({today,boards},{today:handoff?0:1,boards:1},'daily context reads with handoff='+handoff);
   assert.equal(await evaluate(`sessionStorage.getItem('lumenDailyHandoffV1')`),null,'the hand-off is consumed once');
@@ -356,18 +346,15 @@ export async function verifyDailyChallenge({send,evaluate},url,{captureDir=proce
  await open({send,evaluate},url,{signedIn:false,enabled:false});
  await sleep(400);
  assert.equal(await evaluate(`document.body.classList.contains('daily-mode')`),false,'disabled mode never skins the campaign');
- await evaluate(`document.getElementById('openSky').click()`);await sleep(300);
- assert.equal(await evaluate(`document.getElementById('openDaily').hidden`),true,'no entry while disabled');
+ assert.equal(await dailyDot(evaluate),false,'no Défis dot while disabled');
  results.push({kind:'disabled'});
 
  // Entry from « Mes quêtes » (Mon ciel).
  await open({send,evaluate},url,{signedIn:true,preview:true},{daily:false});
  await acknowledgeLearningMilestones(evaluate);
- await evaluate(`document.getElementById('openSky').click()`);
- await until(evaluate,`!document.getElementById('openDaily').hidden`,'daily entry');
- assert.match(await evaluate(`document.getElementById('dailyEntryState').textContent`),/23 novembre · fin dans/);
+ await until(evaluate,`!document.getElementById('dailyChip').hidden`,'daily entry');
  const campaignCell=await evaluate(`(()=>{const c=document.querySelector('#board .cell');const s=getComputedStyle(c);return {bg:s.backgroundColor,color:s.color,border:s.borderTopColor}})()`);
- await evaluate(`document.getElementById('openDaily').click()`);
+ await playFromChallenges(evaluate);
  await until(evaluate,`new URL(location.href).searchParams.get('daily')==='1'&&!!window.lumenDiagnostics`,'daily link');
  results.push({kind:'entry'});
 
@@ -388,13 +375,14 @@ export async function verifyDailyChallenge({send,evaluate},url,{captureDir=proce
  assert.match(await evaluate(`document.getElementById('dailyBannerMeta').textContent`),/Entraînement non classé/);
  const saved=await evaluate('JSON.stringify(lumenDiagnostics.snapshot().progress)');
  await evaluate(`document.getElementById('attemptMask')?.click()`);await evaluate(solve);
- await until(evaluate,`!document.getElementById('dailyResultModal').hidden`,'training result');
- assert.match(await evaluate(`document.getElementById('dailyResultTitle').textContent`),/Entraînement terminé/);
+ // V2: a finished training run goes back to Défis (#1115).
+ await until(evaluate,`!document.body.classList.contains('daily-mode')&&!document.getElementById('v2Competition').hidden`,'training result');
  assert.equal((await calls(evaluate,'lumen_daily_begin')).length+(await calls(evaluate,'lumen_daily_finish')).length,0,'training never writes a ranked result');
  assert.equal(await evaluate('JSON.stringify(lumenDiagnostics.snapshot().progress)'),saved,'no campaign progress, reward or Adventure access');
  results.push({kind:'guest-training'});
 
- // Signed in: one official attempt, themed grid, both rankings from one result.
+ // Signed in (V2, #1115): the board is the entry; the official attempt begins on the first
+ // gesture, on the same pinned grid; one finish, then the result is back in Défis.
  for(const [width,height,locale='fr'] of [[360,640],[390,844],[1440,900],[360,640,'en']]){
   if(captureDir&&width!==360){
    await open({send,evaluate},url,{signedIn:true},{width,height,daily:false});
@@ -402,135 +390,69 @@ export async function verifyDailyChallenge({send,evaluate},url,{captureDir=proce
    fs.writeFileSync(captureDir+'/daily-compare-campaign-'+width+'.png',Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
   }
   await open({send,evaluate},url,{signedIn:true,locale},{width,height});
-  await until(evaluate,`!document.getElementById('dailyIntro').hidden`,'official intro');
-  assert.equal(await evaluate(`document.getElementById('dailyStart').textContent`),locale==='en'?'Start the challenge':'Relever le défi');
-  if(locale==='en')assert.match(await evaluate(`document.getElementById('dailyIntroDate').textContent`),/Monday.*November/);
-  assert.equal(await evaluate(`document.getElementById('dailyTraining').hidden`),true,'no training before the official attempt');
-  await evaluate(`document.getElementById('dailyStart').click()`);
-  await until(evaluate,`document.getElementById('dailyIntro').hidden`,'official start');
+  await until(evaluate,`document.body.classList.contains('daily-mode')&&!document.getElementById('attemptMask').hidden`,'official board');
   await acknowledgeLearningMilestones(evaluate);
-  assert.equal((await calls(evaluate,'lumen_daily_begin')).length,1,'one begin');
+  assert.equal(await evaluate(`document.getElementById('dailyIntro').hidden`),true,'V2: no intro, the board is the entry');
+  assert.equal((await calls(evaluate,'lumen_daily_begin')).length,0,'opening the grid does not begin');
   assert.deepEqual(await evaluate('lumenDiagnostics.snapshot().puz.reg'),quest.reg,'same pinned grid for everyone');
-  assert.match(await evaluate(`document.getElementById('dailyBannerMeta').textContent`),locale==='en'?/1 official attempt · ends in/:/1 tentative officielle · fin dans/);
-  assert.equal(await evaluate(`(()=>{const b=document.getElementById('dailyBanner'),r=b.getBoundingClientRect();return r.height>0&&r.top>=0&&b.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))})()`),true,'daily banner visible above the grid at '+width);
+  const dailyCell=await evaluate(`(()=>{const c=document.querySelector('#board .cell');const s=getComputedStyle(c);return {bg:s.backgroundColor,color:s.color,border:s.borderTopColor}})()`);
+  assert.deepEqual(dailyCell,campaignCell,'grid cells keep their campaign look and meaning');
+  assert.equal(await evaluate(`getComputedStyle(document.getElementById('masteryLive')).display`),'none','no badge promise in the daily mode');
+  assert.equal(await evaluate(`document.documentElement.scrollWidth<=innerWidth`),true,'no horizontal scroll at '+width);
+  await evaluate(`document.getElementById('attemptMask').click()`);
+  await until(evaluate,`window.__dailyCalls.filter(c=>c.name==='lumen_daily_begin').length===1`,'one begin on the first gesture');
   if(locale==='en'){
    const before=await evaluate('JSON.stringify(lumenDiagnostics.snapshot().state)');
-   await evaluate("document.getElementById('tutorialHelp').click()");
-   await until(evaluate,"!document.getElementById('rulesModal').hidden");
-   for(const [mode,copy] of [['fr',/1 tentative officielle/],['en',/1 official attempt/]]){
-    await evaluate("(()=>{const select=document.getElementById('gameLocaleMode');select.value="+JSON.stringify(mode)+";select.dispatchEvent(new Event('change',{bubbles:true}));})()");
-    assert.match(await evaluate("document.getElementById('dailyBannerMeta').textContent"),copy);
-   }
-   await evaluate("document.getElementById('closeRulesModal').click()");
+   for(const mode of ['fr','en'])await evaluate("(()=>{const select=document.getElementById('gameLocaleMode');select.value="+JSON.stringify(mode)+";select.dispatchEvent(new Event('change',{bubbles:true}));})()");
    assert.equal(await evaluate('JSON.stringify(lumenDiagnostics.snapshot().state)'),before);
    assert.equal((await calls(evaluate,'lumen_daily_begin')).length,1,'language change keeps the same official run');
   }
-  const dailyCell=await evaluate(`(()=>{const c=document.querySelector('#board .cell');const s=getComputedStyle(c);return {bg:s.backgroundColor,color:s.color,border:s.borderTopColor}})()`);
-  assert.deepEqual(dailyCell,campaignCell,'grid cells keep their campaign look and meaning');
-  assert.match(await evaluate(`getComputedStyle(document.getElementById('board')).boxShadow`),/242, 201, 107/,'gold daily frame');
-  assert.equal(await evaluate(`getComputedStyle(document.getElementById('masteryLive')).display`),'none','no badge promise in the daily mode');
-  assert.equal(await evaluate(`document.documentElement.scrollWidth<=innerWidth`),true,'no horizontal scroll at '+width);
-  await evaluate(`document.getElementById('attemptMask')?.click()`);await sleep(300);
   if(captureDir&&width!==360)fs.writeFileSync(captureDir+'/daily-compare-daily-'+width+'.png',Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
   await evaluate(solve);
-  await until(evaluate,`!document.getElementById('dailyResultModal').hidden`,'official result');
+  await until(evaluate,`!document.body.classList.contains('daily-mode')&&!document.getElementById('v2Competition').hidden`,'result back in Défis');
   const finish=await calls(evaluate,'lumen_daily_finish');
   assert.equal(finish.length,1);assert.equal(finish[0].args.p_status,'completed');assert.equal(finish[0].args.p_day,DAY);
   assert.deepEqual(['p_hint','p_verify','p_guided'].map(k=>typeof finish[0].args[k]),['number','number','number'],'aid counts sent for official penalties');
-  assert.match(await evaluate(`document.getElementById('dailyBoardPanel').textContent`),locale==='en'?/11Bo.*11Ana.*33Cy.*Your position5.*12 participants/s:/11Bo.*11Ana.*33Cy.*Ta position5.*12 participants/s,'general top 3 with ties (podium 2 – 1 – 3, shared rank) + my position');
-  await evaluate(`document.getElementById('dailyTabFriends').click()`);
-  assert.equal(await evaluate(`document.getElementById('dailyTabFriends').getAttribute('aria-selected')`),'true');
-  assert.match(await evaluate(`document.getElementById('dailyBoardPanel').textContent`),locale==='en'?/Moi \(you\).*None of your friends has played today/s:/Moi \(toi\).*Aucun de tes amis n’a encore joué/s,'explicit empty friends state');
-  const layout=await evaluate(`(()=>{const c=document.getElementById('dailyContinue').getBoundingClientRect(),card=document.querySelector('#dailyResultModal .social-card');return {inside:c.top>=0&&c.bottom<=innerHeight,primary:document.getElementById('dailyContinue').classList.contains('primary'),cardScroll:card.scrollHeight-card.clientHeight}})()`);
-  assert.equal(layout.inside&&layout.primary,true,'« Mon ciel » is the visible primary action at '+width+'x'+height);
-  assert.equal(await evaluate(`document.getElementById('dailyContinue').textContent`),locale==='en'?'My Sky':'Mon ciel');
+  assert.equal(await dailyDot(evaluate),false,'a completed daily clears its dot');
+  assert.equal(await evaluate(`!!document.querySelector('[data-competition-play]')`),false,'no second official attempt');
   assert.equal(await evaluate(`!!document.querySelector('#dailyShare,#dailyWeekShare')`),false,'#1013: no Défi du jour share action');
   if(captureDir&&width!==360)fs.writeFileSync(captureDir+'/daily-compare-result-'+width+'.png',Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
-  // « Ta semaine dans les étoiles » from the result (own days only).
-  assert.equal(await evaluate(`document.getElementById('dailyWeekFromResult').hidden`),false,'week entry after the official result');
-  await evaluate(`document.getElementById('dailyWeekFromResult').click()`);
-  await until(evaluate,`!document.getElementById('dailyWeekModal').hidden&&document.querySelectorAll('#dailyWeekBody .daily-week-day').length===7`,'week summary');
-  assert.equal(await evaluate(`document.querySelector('#dailyWeekBody .daily-week-day').className`),'daily-week-day completed provisional','today played, ranking still provisional');
-  assert.match(await evaluate(`document.getElementById('dailyWeekBody').textContent`),locale==='en'?/Challenges played1\/7.*Best overall rank5th of 12.*Rankings are provisional/s:/Participations1\/7.*Meilleur rang général5e sur 12.*Classements provisoires/s);
-  assert.doesNotMatch(await evaluate(`document.getElementById('dailyWeekBody').textContent`),/Ana|Cy/,'no other player in the weekly summary');
-  assert.equal(await evaluate(`document.getElementById('dailyWeekPrev').disabled&&document.getElementById('dailyWeekNext').disabled`),true,'first week: no past, no future');
-  assert.equal((await calls(evaluate,'lumen_daily_week'))[0].args.p_day,DAY);
-  await evaluate(`document.getElementById('dailyWeekRanking').click()`);
-  await until(evaluate,`!document.getElementById('dailyWeekBoard').hidden&&document.getElementById('dailyWeekBoardPanel').textContent.length>0`,'weekly ranking pending');
-  assert.equal((await calls(evaluate,'lumen_daily_week_board')).length,1);
-  await evaluate(`document.getElementById('dailyWeekRanking').click();window.__weeklyBoard={monday:${JSON.stringify(DAY)},final:true,general:{participants:1,top:[{nickname:'Moi',rank:1,points:70,mine:true}],me:{rank:1,points:70,played:7,score:420,best_score:60}},friends:{participants:1,top:[{nickname:'Moi',rank:1,points:70,mine:true}],me:{rank:1,points:70,played:7,score:420,best_score:60}}};document.getElementById('dailyWeekRanking').click()`);
-  await until(evaluate,`document.getElementById('dailyWeekBoardPanel').textContent.includes('70')`,'weekly points');
-  await evaluate(`document.getElementById('dailyWeekTabFriends').click()`);
-  assert.match(await evaluate(`document.getElementById('dailyWeekBoardPanel').textContent`),/70/);
-  await evaluate(`document.getElementById('dailyWeekRanking').click();document.getElementById('dailyWeekRanking').click()`);
-  assert.equal((await calls(evaluate,'lumen_daily_week_board')).length,2,'final weekly board is reused for this account');
-  await evaluate(`document.getElementById('dailyWeekRanking').click()`);
-  // #1015 history: a day opens its board in place of the stats, one read per tap.
-  const boardReads=(await calls(evaluate,'lumen_daily_board')).length;
-  await evaluate(`document.querySelector('#dailyWeekBody [data-daily-day]').click()`);
-  await until(evaluate,`!document.getElementById('dailyWeekBoard').hidden&&document.querySelectorAll('#dailyWeekBoardPanel .lumen-podium li').length>0`,'day board');
-  assert.equal((await calls(evaluate,'lumen_daily_board')).length,boardReads+1,'one board read for the tapped day');
-  assert.equal((await calls(evaluate,'lumen_daily_board')).at(-1).args.p_day,DAY);
-  assert.equal(await evaluate(`getComputedStyle(document.querySelector('#dailyWeekBody .daily-week-stats')).display`),'none','the board replaces the stats');
-  const dayLayout=await evaluate(`(()=>{const c=document.getElementById('dailyWeekClose').getBoundingClientRect();return {fits:c.top>=0&&c.bottom<=innerHeight&&document.documentElement.scrollWidth<=innerWidth,top:Math.round(c.top),bottom:Math.round(c.bottom),height:innerHeight}})()`);
-  assert.equal(dayLayout.fits,true,'day board fits at '+width+'x'+height+' '+JSON.stringify(dayLayout));
-  if(captureDir&&width!==360)fs.writeFileSync(captureDir+'/daily-history-'+width+'.png',Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
-  await evaluate(`document.querySelector('#dailyWeekBody [data-daily-day]').click()`);
-  assert.equal(await evaluate(`document.getElementById('dailyWeekBoard').hidden`),true,'tapping the day again closes it');
-  const weekLayout=await evaluate(`(()=>{const c=document.getElementById('dailyWeekClose').getBoundingClientRect();return c.top>=0&&c.bottom<=innerHeight&&document.documentElement.scrollWidth<=innerWidth})()`);
-  assert.equal(weekLayout,true,'week summary fits at '+width+'x'+height);
-  if(captureDir&&width!==360)fs.writeFileSync(captureDir+'/daily-week-'+width+'.png',Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
-  if(locale==='en'){
-   assert.equal(await evaluate(`document.getElementById('dailyWeekPrev').getAttribute('aria-label')`),'Previous week');
-  }
-  await evaluate(`document.getElementById('dailyWeekClose').click()`);
-  assert.equal(await evaluate(`document.getElementById('dailyWeekModal').hidden`),true);
   assert.equal((await evaluate('window.__allRpc')).includes('lumen_track_event'),false,'daily measurement never enables disabled collection');
-  results.push({kind:'official',width,height,locale,cardScroll:layout.cardScroll});
+  results.push({kind:'official',width,height,locale});
  }
 
  // Resume on another device: the clock restarts from the server elapsed time.
  await open({send,evaluate},url,{signedIn:true,run:{status:'started',operation_id:'daily-elsewhere',started_at:new Date(Date.now()-300000).toISOString()},beginResume:true});
- await until(evaluate,`!document.getElementById('dailyIntro').hidden`,'resume intro');
- assert.equal(await evaluate(`document.getElementById('dailyStart').textContent`),'Reprendre ma tentative');
- await evaluate(`document.getElementById('dailyStart').click()`);
- await until(evaluate,`document.getElementById('dailyIntro').hidden`,'resume start');
+ await until(evaluate,`document.body.classList.contains('daily-mode')&&!!document.querySelector('#board .cell')`,'resumed board');
  await acknowledgeLearningMilestones(evaluate);
  await evaluate(`document.getElementById('attemptMask')?.click()`);await sleep(300);
  assert((await clockSeconds(evaluate))>=295,'no blank clock on another device');
  await evaluate(solve);
- await until(evaluate,`!document.getElementById('dailyResultModal').hidden`,'resume result');
+ await until(evaluate,`(window.__dailyCalls||[]).some(c=>c.name==='lumen_daily_finish')`,'resume finish');
  assert.equal((await calls(evaluate,'lumen_daily_finish'))[0].args.p_operation_id,'daily-elsewhere','finish the same official attempt');
  results.push({kind:'resume'});
 
- // Intro left open across midnight Paris: the server begins the NEW day. The
- // client must never play yesterday's grid against that attempt; it reloads.
+ // Board left open across midnight Paris: the server begins the NEW day. The client never
+ // plays yesterday's grid against that attempt; it goes back to Défis instead.
  await open({send,evaluate},url,{signedIn:true,beginDay:'2026-11-24'});
- await until(evaluate,`!document.getElementById('dailyIntro').hidden`,'midnight intro');
- await evaluate(`window.__beforeMidnight=1;document.getElementById('dailyStart').click()`);
- await until(evaluate,`window.__beforeMidnight===undefined&&!!window.lumenDiagnostics`,'reload on the server day');
- assert.equal(new URL(await evaluate('location.href')).searchParams.get('daily'),'1','reopens the daily mode');
+ await until(evaluate,`document.body.classList.contains('daily-mode')&&!document.getElementById('attemptMask').hidden`,'midnight board');
+ await acknowledgeLearningMilestones(evaluate);
+ await evaluate(`document.getElementById('attemptMask').click()`);
+ await until(evaluate,`!document.body.classList.contains('daily-mode')`,'yesterday’s grid is left');
+ assert.equal((await calls(evaluate,'lumen_daily_finish')).length,0,'nothing is finished against the new day');
  results.push({kind:'midnight-begin'});
 
- // Already played: frozen result, then explicit unranked training.
+ // Already played: the result is shown in Défis; no second official attempt.
  await open({send,evaluate},url,{signedIn:true,run:{status:'completed',operation_id:'done',score:150,seconds:150}});
- await until(evaluate,`!document.getElementById('dailyResultModal').hidden`,'frozen result');
+ await until(evaluate,`!document.getElementById('v2Competition').hidden&&!document.body.classList.contains('daily-mode')`,'frozen result in Défis');
  assert.equal(await evaluate(`document.getElementById('dailyIntro').hidden`),true,'no second official attempt');
- assert.match(await evaluate(`document.getElementById('dailyResultTime').textContent`),/2:30/);
- // #1013: « Mon ciel » leaves the daily and really lands on Mon ciel, once.
- // (#1015) Directly opened daily page: « Mon ciel » leaves it in place as well.
- await evaluate(`window.__beforeSky=1;document.getElementById('dailyContinue').click()`);
- await until(evaluate,`!document.getElementById('mapModal').hidden`,'« Mon ciel » leaves the daily');
- assert.equal(await evaluate('window.__beforeSky'),1,'no reload');
- assert.equal(new URL(await evaluate('location.href')).searchParams.get('daily'),null,'« Mon ciel » leaves the daily mode');
+ assert.equal(await evaluate(`!!document.querySelector('[data-competition-play]')`),false);
+ assert.equal((await calls(evaluate,'lumen_daily_begin')).length,0);
+ // (#1015) The one-shot sky hint opens Mon ciel and is consumed.
  await open({send,evaluate},url,{signedIn:true,enabled:true,done:true},{daily:false,sky:true});
  await until(evaluate,`!document.getElementById('mapModal').hidden`,'Mon ciel is open');
  assert.equal(new URL(await evaluate('location.href')).searchParams.has('sky'),false,'the one-shot sky hint is consumed');
- await open({send,evaluate},url,{signedIn:true,run:{status:'completed',operation_id:'done',score:150,seconds:150}});
- await until(evaluate,`!document.getElementById('dailyResultModal').hidden`,'frozen result again');
- await evaluate(`document.getElementById('dailyTrainAgain').click()`);
- await until(evaluate,`new URL(location.href).searchParams.get('training')==='1'&&!!window.lumenDiagnostics`,'training link');
- // The click reloads the page; reopen that exact URL with the same server model.
+ // Training after the official attempt: unranked, never begins an official attempt.
  await open({send,evaluate},url,{signedIn:true,run:{status:'completed',operation_id:'done',score:150,seconds:150}},{training:true});
  await until(evaluate,`/Entraînement non classé/.test(document.getElementById('dailyBannerMeta').textContent)`,'training banner');
  assert.equal(await evaluate(`document.getElementById('dailyIntro').hidden&&document.getElementById('dailyResultModal').hidden`),true);
@@ -539,11 +461,11 @@ export async function verifyDailyChallenge({send,evaluate},url,{captureDir=proce
 
  // Intermittent connection: the result is kept and sent later, never lost or doubled.
  await open({send,evaluate},url,{signedIn:true,finishFails:true});
- await until(evaluate,`!document.getElementById('dailyIntro').hidden`,'offline intro');
- await evaluate(`document.getElementById('dailyStart').click()`);
- await until(evaluate,`document.getElementById('dailyIntro').hidden`,'offline start');
+ await until(evaluate,`document.body.classList.contains('daily-mode')&&!document.getElementById('attemptMask').hidden`,'offline board');
  await acknowledgeLearningMilestones(evaluate);
- await evaluate(`document.getElementById('attemptMask')?.click()`);await evaluate(solve);
+ await evaluate(`document.getElementById('attemptMask').click()`);
+ await until(evaluate,`window.__dailyCalls.filter(c=>c.name==='lumen_daily_begin').length===1`,'offline begin');
+ await evaluate(solve);
  await until(evaluate,`!document.getElementById('dailyResultModal').hidden`,'pending result');
  assert.match(await evaluate(`document.getElementById('dailyResultNote').textContent`),/envoi en attente/);
  assert(await evaluate(`!!localStorage.getItem('lumenDailyPendingV1')`),'pending result kept on the device');
