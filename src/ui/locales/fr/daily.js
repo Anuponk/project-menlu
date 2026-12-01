@@ -30,6 +30,7 @@ export default Object.freeze({
   'daily.pushOtherDevice': "Rappel activé sur ton compte, pas encore sur cet appareil.",
   'daily.pushOff': "Rappel désactivé sur ton compte.",
   'daily.pushUnavailable': "Les rappels ne sont pas disponibles pour le moment.",
+  'daily.pushCode': "Code : {code}",
   'daily.pushError': "Impossible de modifier les rappels. Réessaie.",
   'daily.pushUnlink': "Retirer cet appareil",
   'daily.pushBlockedTitle': "Notifications désactivées",
