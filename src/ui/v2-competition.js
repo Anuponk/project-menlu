@@ -5,6 +5,7 @@ import { formatPoints } from './podium.js';
 import { addDays } from '../campaign/daily-challenge.js';
 import { weekMonday, weekNavigation, weekBoardState } from '../campaign/daily-week.js';
 import { formatWeekRange, formatDailyDate, formatWeekday } from './daily-view.js';
+import { dailyPresentation, eventForDay } from '../campaign/seasonal-events.js';
 
 // Navigation over the existing catalogue, official daily result and shared podium.
 // Reading this surface never begins a daily run or changes an attempt.
@@ -359,6 +360,25 @@ export function createV2Competition({
       }
       if (!state.weekly && selected?.mark === 'missed')
         heading.append(el('span', 'v2-competition-chip', t('v2.compDayMissedChip')));
+      // #1057: Advent dressing of the existing heading only (presentation, no data).
+      // A day outside the event never gets a case number; the season CSS applies
+      // only while the event runs (body[data-seasonal], 1–24 December, Paris).
+      const advent = state.weekly ? null : dailyPresentation(state.day, locale());
+      if (advent?.event) {
+        heading.dataset.advent = 'day';
+        if (selected?.mark !== 'missed') {
+          // Compact and language-neutral on screen (« ✧ 2/24 »); the label says it in full.
+          const index =
+            Math.round((Date.parse(state.day) - Date.parse(advent.event.start)) / 864e5) + 1;
+          const chip = el('span', 'v2-competition-chip v2-advent-chip', '✧ ' + index + '/24');
+          chip.setAttribute('aria-label', advent.title + ', ' + advent.dayLabel);
+          heading.append(chip);
+        }
+      } else if (state.weekly && view.days.some((d) => eventForDay(d.day))) {
+        heading.dataset.advent = 'week';
+      }
+      if (heading.dataset.advent) sheet.dataset.advent = heading.dataset.advent;
+      else delete sheet.dataset.advent;
       sheet.append(heading);
       if (state.day > today.day && !state.weekly) {
         sheet.append(el('p', '', t('v2.compFutureCopy')));
