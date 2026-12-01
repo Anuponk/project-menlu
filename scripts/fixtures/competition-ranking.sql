@@ -94,3 +94,7 @@ reset role;
 -- contract above. Relative includes run from this file in the existing psql CI step.
 \ir ../../supabase/migrations/20261129212812_ux_v2_public_default_1109.sql
 \ir ux-v2-public-1109.sql
+
+-- #1115 lot 6 : the legacy switch RPCs are frozen after every historical check above.
+\ir ../../supabase/migrations/20261201130000_ux_v2_switch_frozen_1115.sql
+\ir ux-v2-frozen-1115.sql

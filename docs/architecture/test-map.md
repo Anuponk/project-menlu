@@ -39,7 +39,10 @@ unchanged. #1115 lot 5: `competition-account-guard-1115.sql` (ledger CI, after t
 #1101 step) applies `20261201120000_competition_account_guard_1115.sql` twice and checks,
 with the V2 switches off, that an ordinary account passes the guard while anonymous
 and signed-out sessions are denied; the live smoke now expects ordinary accounts to be
-admitted. `competition-postgrest-tests.mjs` checks the redacted HTTP verifier;
+admitted. #1115 lot 6: `ux-v2-frozen-1115.sql` (included at the end of
+`competition-ranking.sql`) applies `20261201130000_ux_v2_switch_frozen_1115.sql` and
+checks, with both switches off, that the legacy RPCs answer true / signed-in only.
+`competition-postgrest-tests.mjs` checks the redacted HTTP verifier;
 `competition-postgrest-smoke.mjs --preflight` requires existing approved beta and
 ordinary sessions before any request. Its non-preflight mode is a separate live
 PostgREST check, never a CI call to production or a substitute for real sessions.
