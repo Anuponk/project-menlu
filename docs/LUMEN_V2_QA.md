@@ -39,7 +39,9 @@ La coexistence réelle et le retour V2 → V1 seront testés à ce moment.
 > du même onglet garde la grille en pause affichée. Une restauration de compte affiche « Ton ciel
 > s’éveille… » immédiatement. Le drapeau `ux_v2_public` ne pilote plus que l’accès
 > authentifié aux classements (`lumen_ux_v2_access`) ; le passer à `false` ne ramène
-> plus la V1. **Retour arrière :** livraison d’un build avec `UX_V2_RELEASED=false`
+> plus la V1. **Depuis le lot 6 de #1115, il est inerte** : les deux RPC héritées
+> répondent sans le lire (voir le lot 6 ci-dessous), et les procédures d’activation et
+> de retour arrière par drapeau ci-après sont conservées pour l’historique seulement. **Retour arrière :** livraison d’un build avec `UX_V2_RELEASED=false`
 > (ou restauration exact-SHA), jamais l’effacement de sauvegardes. Une copie déjà
 > ouverte ou en cache garde son interface jusqu’à réception du nouveau build. Les
 > paragraphes ci-dessous décrivent l’activation historique par drapeau (1.11.1+843).
@@ -347,6 +349,14 @@ tourner en V2, garder sa couverture métier, puis retirer son recours au banc.
    connecté non anonyme lit les classements, quel que soit `ux_v2_public`.
    Fixture SQL : interrupteurs éteints, un compte ordinaire est admis, une session
    anonyme ou sans compte reste refusée. `ux_v2_public` peut désormais être figé.
+6. **Serveur, lot 6 (accord du propriétaire, 1er décembre)** : migration
+   `20261201130000_ux_v2_switch_frozen_1115`. Les RPC `lumen_ux_v2_public` et
+   `lumen_ux_v2_access` restent exposées pour les clients en cache (encore appelées la
+   veille) mais ne lisent plus aucun interrupteur : `true`, et « compte connecté non
+   anonyme ». Les drapeaux `ux_v2_public` et `ux_preview` et la capacité
+   `ux_v2_preview` sont inertes ; rien n’est supprimé. Fixture : interrupteurs éteints,
+   un invité lit `true`, un compte ordinaire est admis, une session anonyme ou sans
+   compte est refusée, `anon` n’obtient pas la RPC d’accès.
 
 Chaque lot : tests ciblés et `npm run test:affected`, CI complète, recette
 mobile et desktop puis Pixel (invité, compte, démarrage à froid, hors ligne

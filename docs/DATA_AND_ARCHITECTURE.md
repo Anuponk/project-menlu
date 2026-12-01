@@ -570,7 +570,12 @@ RPC. Since #1115 lot 5 (`20261201120000_competition_account_guard_1115.sql`) it 
 requires a signed-in, non-anonymous Auth session: the former `lumen_ux_v2_access()`
 authority (`ux_v2_public` switch or private capability) no longer gates rankings, so
 turning that switch off cannot cut them for everyone. Browser preference and user
-metadata still grant nothing; an anonymous session is denied (`42501`). No cohort or existing V1 RPC is modified. Then at most 50 real
+metadata still grant nothing; an anonymous session is denied (`42501`). #1115 lot 6
+(`20261201130000_ux_v2_switch_frozen_1115.sql`) then freezes the two legacy RPCs kept
+for cached clients: `lumen_ux_v2_public()` always answers true and
+`lumen_ux_v2_access()` only checks a signed-in, non-anonymous session; the
+`ux_v2_public` / `ux_preview` flags and the `ux_v2_preview` capability are inert
+(kept, never read). No cohort or existing V1 RPC is modified. Then at most 50 real
 participants per page, accepted friends only where supported,
 no player IDs or private profiles, no score/progression/reward writer. Podium,
 personal position and full pages share this source, including the existing trophy

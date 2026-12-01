@@ -7,5 +7,5 @@ export const DAILY_LIGHT_STREAK_ENABLED = false;
 // #1109 — LUMEN V2 is the shipped interface for every account and guest. No
 // network read, cache state or server flag can show V1 again. A return to V1 is
 // a deliberate delivery rollback: set this to false and ship a new build.
-// (The server flag ux_v2_public still gates the authenticated ranking RPCs.)
+// (Server side, the former ux_v2_public switch is inert since #1115 lot 6.)
 export const UX_V2_RELEASED = true;
