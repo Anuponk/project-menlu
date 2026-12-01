@@ -35,7 +35,11 @@ exercise >100 real participants, ties, last pages, revision isolation, roles and
 friend scope in a separate disposable PostgreSQL 17 database in ledger CI. The actual
 Lab authority migration is installed there too: beta accepted, ordinary/anonymous/
 expired/kill-switch accounts denied, forged user metadata ignored, participants
-unchanged. `competition-postgrest-tests.mjs` checks the redacted HTTP verifier;
+unchanged. #1115 lot 5: `competition-account-guard-1115.sql` (ledger CI, after the
+#1101 step) applies `20261201120000_competition_account_guard_1115.sql` twice and checks,
+with the V2 switches off, that an ordinary account passes the guard while anonymous
+and signed-out sessions are denied; the live smoke now expects ordinary accounts to be
+admitted. `competition-postgrest-tests.mjs` checks the redacted HTTP verifier;
 `competition-postgrest-smoke.mjs --preflight` requires existing approved beta and
 ordinary sessions before any request. Its non-preflight mode is a separate live
 PostgREST check, never a CI call to production or a substitute for real sessions.

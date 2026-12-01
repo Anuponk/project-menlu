@@ -47,22 +47,11 @@ export async function verifyCompetitionAccess({
     ordinary.data.is_anonymous !== false
   )
     blocked('distinct_existing_user_sessions_required');
-  const eligible = await rpc('lumen_ux_v2_access', {}, betaToken),
-    ineligible = await rpc('lumen_ux_v2_access', {}, ordinaryToken),
-    anonymous = await rpc('lumen_ux_v2_access', {}, null);
-  if (
-    !eligible.ok ||
-    eligible.data !== true ||
-    !ineligible.ok ||
-    ineligible.data !== false ||
-    ![401, 403].includes(anonymous.status)
-  )
-    blocked('existing_beta_authority_not_verified');
+  // #1115 lot 5: rankings no longer depend on the former V2 switch; any signed-in,
+  // non-anonymous account reads them, an anonymous request never does.
   const report = {
     phase: preflight ? 'preflight' : 'postgrest',
-    existingBetaAuthority: true,
-    ordinaryAuthorityDenied: true,
-    anonymousAuthorityDenied: true,
+    accountSessionsVerified: true,
     playerDataRedacted: true,
   };
   if (preflight) return report;
@@ -79,11 +68,10 @@ export async function verifyCompetitionAccess({
     const ordinaryResponse = await rpc('lumen_competition_ranking', argsFor(kind), ordinaryToken),
       anonResponse = await rpc('lumen_competition_ranking', argsFor(kind), null);
     if (
-      ordinaryResponse.status !== 403 ||
-      ordinaryResponse.data?.code !== '42501' ||
-      ordinaryResponse.data?.message !== 'ux_v2_access_required'
+      ordinaryResponse.data?.message === 'ux_v2_access_required' ||
+      ordinaryResponse.status === 401
     )
-      blocked('ordinary_rpc_boundary_failed');
+      blocked('ordinary_account_denied');
     if (![401, 403].includes(anonResponse.status) || anonResponse.data?.code !== '42501')
       blocked('anonymous_rpc_boundary_failed');
   }
@@ -128,7 +116,7 @@ export async function verifyCompetitionAccess({
   return {
     ...report,
     betaQuestAndAdventureAccess: true,
-    allKindsOrdinaryDenied: true,
+    allKindsOrdinaryAdmitted: true,
     allKindsAnonymousDenied: true,
     pagedProjectionVerified: true,
   };
