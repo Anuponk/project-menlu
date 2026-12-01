@@ -6069,8 +6069,10 @@ function advanceSkyTour(){
  clearSkyTourFocus();closeMapOverlay();
 }
 
+// #1115: in V2 the detail « À compléter » filter is the badge journey's filter.
+function badgeFilterActive(){return v2Shell.active()?!!v2Sky?.missingOnly?.():skyNavigation.badgeFilterActive()}
 function inBadgeJourney(){
- return !!badgeJourney&&!socialChallenge&&!learningReplayActive()&&badgeJourney.questId===activeQuest()?.id&&skyNavigation.badgeFilterActive();
+ return !!badgeJourney&&!socialChallenge&&!learningReplayActive()&&badgeJourney.questId===activeQuest()?.id&&badgeFilterActive();
 }
 function nextBadgeJourneyQuest(){
  return nextIncompleteBadgeQuest(canonicalQuestList(),activeQuest(),lumenProgress,celestialQuestAvailable);
@@ -7233,7 +7235,7 @@ function renderMap(){if(typeof syncV2Hints==="function")Promise.resolve().then(s
      if(skyTourActive())return;
      if(review){void openPlayReviewQuest(quest,{resume});return}
      if(!celestialQuestAvailable(quest))return;
-     const filtered=skyNavigation.badgeFilterActive();
+     const filtered=badgeFilterActive();
      if(solved){openQuestReview(quest,{filtered});return}
      if(legacy===null){startCanonicalQuest(quest,{filtered});return}
      canonicalActiveQuest=null;levelIndex=legacy;replayMode=false;
