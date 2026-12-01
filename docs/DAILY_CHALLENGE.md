@@ -332,6 +332,14 @@ résultat, le résultat déjà joué (« Jouer le défi du jour » du récap, ca
 Défi), le résultat envoyé après une connexion intermittente. Consulter ne
 démarre jamais de tentative. La V1 garde son comportement.
 
+**V2 (#1152) : jour pas encore ouvert.** Dans Défis, un jour postérieur au jour
+officiel de Paris affiche « Ce défi n’est pas encore ouvert. Reviens plus tard. »
+et un seul bouton « Retour » (FR/EN/ES). Aucun classement ni tableau du jour n'est
+demandé pour cette date et aucune tentative ne démarre. « Retour » rétablit la vue
+affichée avant (jour ou « Ma semaine »), dans la même semaine et avec le même
+filtre Général / Mes amis. « Réessayer » reste réservé à un échec de chargement
+d'un jour disponible (`v2-week-chrono-browser-tests.mjs`, scénario 03b).
+
 La migration `20261126161419_daily_weekly_recaps_1015.sql` précède le client.
 La CI SQL la rejoue deux fois, teste les égalités, la clôture, les lectures
 répétées, le filigrane multi-appareils et l'effacement. Son application en

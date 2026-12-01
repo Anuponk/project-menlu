@@ -30,7 +30,7 @@ const dayRows = [
   ['Orion', 43], ['Nébula', 46], ['Vega', 49], ['Sélène', 54], ['Mira', 57], ['Nova', 61], ['Sirius', 65],
   ...Array.from({ length: 24 }, (_, i) => ['Étoile ' + (i + 8), 66 + i * 2]),
 ];
-function source({ premium = true, closure = false } = {}) {
+function source({ premium = true, closure = false, locale = 'fr' } = {}) {
   const handlers = `
     if(name==='lumen_daily_week'){
       const days=['2026-12-07','2026-12-08','2026-12-09','2026-12-10','2026-12-11','2026-12-12','2026-12-13'];
@@ -39,6 +39,11 @@ function source({ premium = true, closure = false } = {}) {
         closes_at:'2026-12-13T23:00:00Z',days:days.map((day,i)=>i>3?{day,state:'future'}:i===2?
           (catchup?{day,state:catchup.status,run:catchup,catchup_open:catchup.status==='started'}:{day,state:'missed',final:true,catchup_open:true}):
           {day,state:'completed',final:i<3,run:{score:40+i*3}})}};
+    }
+    if(name==='lumen_daily_board'){
+      (window.__boardRequests??=[]).push(args.p_day);
+      // As in production: a day ahead of the Paris day has no board, and a failure can be forced.
+      if(args.p_day>'${TODAY}'||window.__failBoard)return {error:{message:args.p_day>'${TODAY}'?'daily_unavailable':'network'}};
     }
     if(name==='lumen_daily_board'&&args.p_day==='${MISSED}'){
       return {data:{day:args.p_day,final:true,closes_at:'2026-12-09T23:00:00Z',my_run:JSON.parse(localStorage.getItem('__catchupRun')||'null'),general:{participants:31,top:[],me:null},friends:{participants:4,top:[],me:null}}};
@@ -73,7 +78,7 @@ function source({ premium = true, closure = false } = {}) {
         top:[{rank:1,nickname:'Nébula',score:465},{rank:2,nickname:'Orion',score:478},{rank:3,nickname:'Sélène',score:486}],me:{rank:8,score:520}}}};
     }
   `;
-  const base = competitionFixture('fr', true, TODAY);
+  const base = competitionFixture(locale, true, TODAY);
   const marker = "if(name==='lumen_competition_ranking'){";
   return base.replace(marker, handlers + marker);
 }
@@ -176,6 +181,80 @@ try {
     assert.equal(await evaluate(`Number(window.__catchupReads||0)`), 0, 'free accounts never open the grid');
     results.push({ width, provisional: true, marks: true, premiumOffer: true, freeOffer: true });
   }
+
+  // 03b · #1152: a day ahead is « pas encore ouvert » with « Retour », never a failed
+  // ranking to retry. Nothing is read or begun for it; the week and filters stay.
+  for (const [locale, copy, back] of [
+    ['fr', 'Ce défi n’est pas encore ouvert. Reviens plus tard.', 'Retour'],
+    ['en', 'This challenge is not open yet. Come back later.', 'Back'],
+    ['es', 'Este desafío aún no está abierto. Vuelve más tarde.', 'Volver'],
+  ]) {
+    await open({ locale });
+    await tab();
+    await click('.v2-ranking-tabs.is-scope button:nth-child(2)');
+    await settled();
+    await evaluate('window.__boardRequests=[];window.__competitionRequests=[]');
+    const futureState = () =>
+      evaluate(`(()=>{const sheet=document.querySelector('.v2-competition-sheet'),n=sheet.querySelector('[data-competition-future]');
+        return {day:n?.dataset.competitionFuture??null,copy:n?.querySelector('p')?.textContent??null,
+          buttons:n?[...n.querySelectorAll('button')].map(b=>b.textContent):[],retry:!!sheet.querySelector('.v2-retry'),
+          board:!!sheet.querySelector('.v2-competition-board'),play:!!sheet.querySelector('[data-competition-play],[data-competition-catchup],[data-competition-training]'),
+          text:sheet.textContent,focus:document.activeElement?.dataset.competitionFutureBack==='true',
+          pressed:[...sheet.querySelectorAll('[data-daily-day][aria-pressed="true"]')].map(b=>b.dataset.dailyDay),
+          weekly:sheet.querySelector('[data-competition-week]').getAttribute('aria-pressed'),
+          scope:[...sheet.querySelectorAll('.is-scope button')].map(b=>b.getAttribute('aria-pressed')),
+          period:document.querySelector('.v2-period-label')?.textContent,
+          boards:(window.__boardRequests||[]).filter(d=>d>'${TODAY}'),rankings:(window.__competitionRequests||[]).filter(a=>a.p_day>'${TODAY}').length,
+          begins:Number(localStorage.getItem('__dailyBegins')||0)+Number(localStorage.getItem('__catchupBegins')||0)}})()`);
+    const period = (await futureState()).period;
+    for (const [day, weekly] of [
+      ['2026-12-11', false],
+      ['2026-12-13', true],
+    ]) {
+      if (weekly) {
+        await click('[data-competition-week]');
+        await settled();
+      }
+      await click(`[data-daily-day="${day}"]`);
+      await waitFor(`!!document.querySelector('[data-competition-future="${day}"]')`);
+      const future = await futureState();
+      assert.equal(future.copy, copy, locale + ' copy');
+      assert.deepEqual(future.buttons, [back], 'a single « Retour »');
+      assert.equal(future.retry, false, 'not an error to retry');
+      assert.equal(future.board, false, 'no ranking for a day not open');
+      assert.equal(future.play, false, 'nothing to play');
+      assert.doesNotMatch(future.text, /indisponible|unavailable|no disponible/i);
+      assert.equal(future.focus, true, '« Retour » takes the focus');
+      assert.deepEqual(future.pressed, [day]);
+      assert.deepEqual(future.boards, [], 'no day board requested ahead of the Paris day');
+      assert.equal(future.rankings, 0, 'no ranking requested ahead of the Paris day');
+      assert.equal(future.begins, 0, 'no attempt begun');
+      if (locale === 'fr') await capture(`03b-jour-futur-${day}`);
+      await click('[data-competition-future-back]');
+      await settled();
+      const returned = await futureState();
+      assert.equal(returned.day, null);
+      assert.equal(returned.weekly, String(weekly), 'back to the view shown before');
+      assert.deepEqual(returned.pressed, weekly ? [] : [TODAY]);
+      assert.deepEqual(returned.scope, ['false', 'true'], 'the friends filter is kept');
+      assert.equal(returned.period, period, 'the week is kept');
+      assert.equal(returned.begins, 0);
+    }
+  }
+  // A real failure on an available day still offers « Réessayer ».
+  await evaluate('window.__failBoard=true');
+  await click('[data-daily-day="2026-12-08"]');
+  await waitFor(`!!document.querySelector('.v2-competition-sheet .v2-retry')`);
+  assert.equal(await evaluate(`!!document.querySelector('[data-competition-future]')`), false);
+  await evaluate('window.__failBoard=false');
+  await click('.v2-competition-sheet .v2-retry');
+  await settled();
+  assert.deepEqual(
+    await evaluate(`[...document.querySelectorAll('[data-daily-day][aria-pressed="true"]')].map(b=>b.dataset.dailyDay)`),
+    ['2026-12-08'],
+    '« Réessayer » reloads the available day',
+  );
+  results.push({ futureDay: true, futureLocales: 3, retryKept: true });
 
   // 04 · Catch-up: opening is free, the first gesture engages the only attempt.
   await open();
