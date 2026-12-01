@@ -248,7 +248,7 @@ tourner en V2, garder sa couverture métier, puis retirer son recours au banc.
    compte) vers la V2, sans affaiblir les assertions ; le banc V1 reste
    disponible jusqu’à la fin du lot. **2a (fait)** : la V2 livrée est le défaut de
    `connectBrowser()` ; 28 des 50 suites passent en V2 sans modification (30 en local ; `play-review-navigation`, qui clique des cartes Mon ciel V1 masquées, et `iau-completion-cloud` ont échoué en CI et restent sur le banc). Restent
-   sur le banc, par `connectBrowser({legacyUx:true})` : `abandon-attempt`,
+   sur le banc, par `connectBrowser({legacyUx:true})` :
    `account-session`,
    `campaign-resume`, `canonical-replay` (avec `daily-challenge-browser`),
    `browser-tests`, `learning`,
@@ -306,6 +306,15 @@ tourner en V2, garder sa couverture métier, puis retirer son recours au banc.
      `canonical-replay`, `learning` : parcours du Mon ciel V1 (rail, pages, détail,
      cadenas de badges), à réécrire sur le Mon ciel V2 suite par suite ;
    - `browser-tests` : finale 320 × 568 avec encoche (+42 px) et entrée par le Mon ciel V1.
+   **2f (fait, décisions du propriétaire du 1er décembre)** : la ligne de quête du Mon
+   ciel V2 montre un petit sablier à côté du rond pendant la fenêtre de rejeu non
+   qualifiant (#1122, minutes dans le libellé) et une marque discrète ↻ pour une quête
+   terminée en attente de synchronisation (#537, `sync-required` ; raison dans le
+   libellé et au toucher). Correctif : une boîte de confirmation qui retire sa propre
+   entrée d’historique (#921) n’est plus lue comme un Retour par les onglets V2
+   (« Abandonner et revenir au ciel » restait sur Jouer). `abandon-attempt`,
+   `account-session` (modules de tenue, rejeu de domaine, reprise favorable) et `ux-lot`
+   (« Quête x/10 », indice sous les commandes) passent en V2.
 3. **Doublons d’en-tête et de Mon ciel** : `#shareLumen`, `#mapShareLumen`,
    `#socialHubClose`, bandeaux Défi V1 démontrés morts. Les cibles cliquées par
    la V2 restent jusqu’à ce que leurs gestionnaires soient appelés directement.

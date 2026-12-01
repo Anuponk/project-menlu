@@ -34,6 +34,9 @@ export function createLumenDialog(
     // Drop the history entry pushed at opening so Back keeps its usual meaning.
     if (current.token && history?.state?.lumenDialog === current.token) {
       pendingBack++;
+      // #1115: this Back only removes the dialog's own entry; other Back listeners
+      // (V2 tabs) must not read it as the player navigating.
+      if (win) win.lumenDialogBack = true;
       history.back();
     }
     const back = current.returnFocus;
@@ -104,6 +107,12 @@ export function createLumenDialog(
   win?.addEventListener('popstate', () => {
     if (pendingBack) {
       pendingBack--;
+      // Cleared once every popstate listener has run its own microtask.
+      queueMicrotask(() =>
+        queueMicrotask(() => {
+          if (win) win.lumenDialogBack = false;
+        }),
+      );
       return;
     }
     if (active?.token && history?.state?.lumenDialog !== active.token) {
