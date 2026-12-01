@@ -312,8 +312,12 @@ test('#1034 the Android app 1.0.8+ opens the system switch, older builds and bro
 test('#1034 the return marker is read once and removed from the address',()=>{
  const replaced=[];
  const history={state:null,replaceState:(s,t,url)=>replaced.push(url)};
- assert.equal(capturePushSettingsReturn({location:{hash:'#lumen-push=settings&lumen-app-language=fr',pathname:'/',search:''},history}),true);
+ assert.deepEqual(capturePushSettingsReturn({location:{hash:'#lumen-push=settings&lumen-app-language=fr',pathname:'/',search:''},history}),{android:null});
  assert.deepEqual(replaced,['/#lumen-app-language=fr']);
+ // 1.0.9 adds Android's own switch; it is read and removed with the marker.
+ assert.deepEqual(capturePushSettingsReturn({location:{hash:'#lumen-push=settings&lumen-android-notifications=on&lumen-app-language=fr&lumen-native=1.0.9+11',pathname:'/',search:''},history}),{android:'on'});
+ assert.equal(replaced.at(-1),'/#lumen-app-language=fr&lumen-native=1.0.9+11');
+ assert.deepEqual(capturePushSettingsReturn({location:{hash:'#lumen-push=settings&lumen-android-notifications=maybe',pathname:'/',search:''},history}),{android:null});
  assert.equal(capturePushSettingsReturn({location:{hash:'#lumen-push=settingsX',pathname:'/',search:''},history}),false);
  assert.equal(capturePushSettingsReturn({location:{hash:'',pathname:'/',search:''},history}),false);
 });
@@ -369,6 +373,45 @@ test('#1034 a return without the player request, too late or still blocked never
  assert(!blocked.calls.some(c=>c.p_action==='enable'));
  assert.equal(blocked.promptCount(),1,'back from the switch: the browser is asked once more');
  assert.equal(b.el('dailyPushStatus').textContent,'daily.pushStillBlocked');
+});
+
+test('#1034 app 1.0.9: a refusal reported as « ask » still leads to the Android switch',async()=>{
+ const data=new Map(),storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)};
+ // 1.0.9 never lets the browser store « blocked »: a refusal leaves « default ».
+ const f=fixture({permission:'default',preview:true,systemGrant:'default'}),opened=[];
+ const {settings,el}=screen(f,{context:'android-app',bridge:true,storage,opened});
+ el('dailyPushSettings').open=true;settings.accountOpened();await tick();
+ await el('dailyPushEnable').onclick();await tick();
+ assert.equal(f.promptCount(),1,'one request, from the tap');
+ assert.equal(el('dailyPushOpenSettings').hidden,false,'the refusal shows the single « Autoriser » button');
+ assert.equal(el('dailyPushEnable').hidden,true);
+ assert.equal(el('dailyPushStatus').textContent,'','no technical error for a refusal');
+ await el('dailyPushOpenSettings').onclick();
+ assert.equal(f.promptCount(),2,'the tap asks the app again first (it reads Android)');
+ assert.deepEqual(opened,[SETTINGS_INTENT],'still refused: the system switch opens');
+ // The player allows Lumen in Android; the app relaunches the game with « on ».
+ f.setPermission('default');
+ const back=fixture({permission:'default',preview:true,systemGrant:'granted'});
+ const r=screen(back,{context:'android-app',bridge:true,storage});
+ r.settings.returnFromSettings('on');await tick();await tick();await tick();
+ assert.equal(back.promptCount()>=1,true,'back from the switch: the page asks once more');
+ assert(back.calls.some(c=>c.p_action==='enable'),'the request started by the tap completes');
+});
+
+test('#1034 Android allows Lumen but the browser kept its old « blocked »: restart the phone',async()=>{
+ const data=new Map(),storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)};
+ data.set('lumenDailyPushResumeV1',JSON.stringify({owner:'account-a',at:Date.now()}));
+ const stale=fixture({permission:'denied',preview:true});
+ const a=screen(stale,{context:'android-app',bridge:true,storage});
+ a.settings.returnFromSettings('on');await tick();await tick();
+ assert.equal(stale.promptCount(),1);
+ assert(!stale.calls.some(c=>c.p_action==='enable'));
+ assert.equal(a.el('dailyPushStatus').textContent,'daily.pushRestartPhone','Android is on: only a restart re-reads it');
+ data.set('lumenDailyPushResumeV1',JSON.stringify({owner:'account-a',at:Date.now()}));
+ const off=fixture({permission:'denied',preview:true});
+ const b=screen(off,{context:'android-app',bridge:true,storage});
+ b.settings.returnFromSettings('off');await tick();await tick();
+ assert.equal(b.el('dailyPushStatus').textContent,'daily.pushStillBlocked','Android still off: the usual message');
 });
 
 test('#1034 an account event for the same account never hides the panel; a new account re-reads it',async()=>{

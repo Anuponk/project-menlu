@@ -10,6 +10,8 @@ const TWA_KEY='lumenAndroidAppV1';
 // #1034: « Autoriser les notifications » in the Android app opens the system switch for
 // Lumen (native bridge from 1.0.8, code 9), which relaunches the game with this marker.
 export const PUSH_SETTINGS_RETURN='lumen-push=settings';
+// Since 1.0.9 the app adds Android's own switch to the return (« on » / « off »).
+export const PUSH_ANDROID_STATE='lumen-android-notifications';
 export const SETTINGS_INTENT='intent://notifications#Intent;scheme=lumen-app;package=com.nopuna.lumen;end';
 export const SETTINGS_BRIDGE_CODE=9;
 const RESUME_KEY='lumenDailyPushResumeV1';
@@ -19,9 +21,10 @@ export function capturePushSettingsReturn({location,history}={}){
  try{
   const parts=String(location?.hash||'').replace(/^#/,'').split('&').filter(Boolean);
   if(!parts.includes(PUSH_SETTINGS_RETURN))return false;
-  const tail=parts.filter(part=>part!==PUSH_SETTINGS_RETURN).join('&');
+  const android=parts.find(part=>part.startsWith(PUSH_ANDROID_STATE+'='))?.slice(PUSH_ANDROID_STATE.length+1);
+  const tail=parts.filter(part=>part!==PUSH_SETTINGS_RETURN&&!part.startsWith(PUSH_ANDROID_STATE+'=')).join('&');
   history?.replaceState?.(history.state??null,'',location.pathname+location.search+(tail?'#'+tail:''));
-  return true;
+  return {android:['on','off'].includes(android)?android:null};
  }catch{return false}
 }
 // The native bridge exists from the given versionCode (« 1.0.8+9 »).
@@ -183,11 +186,11 @@ export function createDailyPushClient({win,storage=win.localStorage,getOwner,rpc
    });
    if(device?.owner===owner)await stopLocalDelivery();
   },
-  // « Vérifier à nouveau »: an explicit click only. The Android app updates the site
-  // permission from the system setting when the page asks again; a browser that
-  // still blocks answers immediately, without any prompt or retry loop.
+  // « Vérifier à nouveau »: an explicit click only. In the Android app the page asks
+  // again; since 1.0.9 the app answers from Android's own switch. An older « blocked »
+  // kept by the browser answers immediately, without any prompt or retry loop.
   async recheck(where=pushContext(win)){
-   if(supported&&win.Notification.permission==='denied'&&where==='android-app'){
+   if(supported&&win.Notification.permission!=='granted'&&where==='android-app'){
     try{await win.Notification.requestPermission()}catch{}
    }
    return permission();
@@ -243,6 +246,9 @@ export function setupDailyPushSettings({client,document,t,context=()=>'desktop',
  const element=id=>document.getElementById(id);
  const openSettings=element('dailyPushOpenSettings'),offerOpenSettings=element('dailyPushOfferOpenSettings');
  let resumePending=false;
+ // #1034 (1.0.9): this tab's request was refused in the Android app (the browser then
+ // says « default », not « denied »); Android's switch as reported by the last return.
+ let appRefused=false,androidSwitch=null;
  const settings=element('dailyPushSettings'),offer=element('dailyPushOffer');
  const enable=element('dailyPushEnable'),disable=element('dailyPushDisable'),unlink=element('dailyPushUnlink');
  const test=element('dailyPushTest'),recheck=element('dailyPushRecheck');
@@ -260,7 +266,8 @@ export function setupDailyPushSettings({client,document,t,context=()=>'desktop',
   const permission=client.permission();
   if(permission==='unsupported')return 'unsupported';
   if(!state)return 'unavailable';
-  if(permission==='denied')return 'blocked';
+  if(permission==='granted')appRefused=false;
+  if(permission==='denied'||appRefused&&context()==='android-app')return 'blocked';
   if(state.dailyEnabled&&state.deviceRegistered&&permission==='granted')return 'on';
   if(!state.available)return 'unavailable';
   return state.dailyEnabled?'otherDevice':'off';
@@ -313,9 +320,14 @@ export function setupDailyPushSettings({client,document,t,context=()=>'desktop',
   void (async()=>{
    // Back from the system switch: ask again so the browser re-reads it (#1034).
    if(client.permission()!=='granted')await client.recheck(context());
-   if(client.permission()!=='granted'){status.textContent=t('daily.pushStillBlocked');return}
+   if(client.permission()!=='granted'){appRefused=true;render();status.textContent=t(stillBlockedCopy());return}
    if(!(state.dailyEnabled&&state.deviceRegistered))void change('enable');
   })();
+ }
+ // #1034: Android allows Lumen but the browser still answers from its old copy (it
+ // re-reads Android only when its own process restarts): a phone restart finishes it.
+ function stillBlockedCopy(){
+  return androidSwitch==='on'&&client.permission()==='denied'?'daily.pushRestartPhone':'daily.pushStillBlocked';
  }
  // #1034: in the Android app the browser keeps an old « blocked » answer for the site
  // until the page asks again; asking re-reads Android's own switch. So the tap first
@@ -348,6 +360,7 @@ export function setupDailyPushSettings({client,document,t,context=()=>'desktop',
    if(action==='enable'){
     const changed=await client.enable(state);
     if(changed&&fromOffer)offer.hidden=true;
+    if(!changed&&client.permission()!=='granted'&&context()==='android-app'){appRefused=true;return ''}
     if(!changed)failureCode='permission='+client.permission()+' support='+(client.supported?1:0)+' key='+(state?.vapidPublicKey?1:0)+' available='+(state?.available?1:0);
     return changed?'':client.permission()==='denied'?'daily.pushDenied':'daily.pushError';
    }
@@ -375,7 +388,7 @@ export function setupDailyPushSettings({client,document,t,context=()=>'desktop',
  offerHowTo.onclick=()=>{offerHelp.hidden=!offerHelp.hidden;offerHowTo.setAttribute?.('aria-expanded',String(!offerHelp.hidden))};
  recheck.onclick=()=>run(async()=>{
   await client.recheck(context());
-  return client.permission()==='denied'?'daily.pushStillBlocked':'';
+  return client.permission()!=='granted'?stillBlockedCopy():'';
  });
  test.onclick=async()=>{
   if(working||test.hidden)return;
@@ -400,8 +413,8 @@ export function setupDailyPushSettings({client,document,t,context=()=>'desktop',
   foreground(){if(settings.open||!offer.hidden)void refresh()},
   // The game relaunched from Android's notification settings: show the panel and
   // finish the player's own request once the account is known.
-  returnFromSettings(){
-   resumePending=true;
+  returnFromSettings(android=null){
+   resumePending=true;androidSwitch=android;
    for(let node=settings;node;node=node.parentElement)if(node.tagName==='DETAILS')node.open=true;
    void refresh({fresh:true});
   },

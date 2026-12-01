@@ -10,13 +10,16 @@ import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
 
+import androidx.core.app.NotificationManagerCompat;
+
 /**
  * #1034: « Autoriser les notifications » in the web game opens this activity
  * (intent://notifications#Intent;scheme=lumen-app;package=…;end). It shows the
  * system screen for Lumen's notifications, where a single switch allows them, then
- * relaunches the game on its notifications panel. A fresh launch is required: the
- * browser reads the app's notification permission when the Trusted Web Activity
- * starts, not when it comes back to the foreground. It never changes a setting
+ * relaunches the game on its notifications panel with Android's own switch (on/off).
+ * The browser keeps its own copy of the permission until its process restarts; the
+ * page asks again on return, and since 1.0.9 the app answers that request from
+ * Android's real setting (see NotificationDelegation). It never changes a setting
  * itself and carries no data from the page.
  */
 public final class NotificationSettingsActivity extends Activity {
@@ -59,7 +62,8 @@ public final class NotificationSettingsActivity extends Activity {
     private void returnToGame() {
         Intent game = new Intent(this, LauncherActivity.class)
                 .setAction(Intent.ACTION_VIEW)
-                .setData(Uri.parse("https://" + host() + "/#" + PushSettingsReturn.FRAGMENT))
+                .setData(Uri.parse("https://" + host() + "/#"
+                        + PushSettingsReturn.returnFragment(NotificationManagerCompat.from(this).areNotificationsEnabled())))
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         try {
             startActivity(game);
