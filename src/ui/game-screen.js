@@ -10,6 +10,7 @@ import {createCircleClient,setupCircles,readCircleToken} from './circles.js';
 import {createQuotaLedger,constellationOrdinals,discoveryQuestIds,activationReached,attemptQuotaKind,quotaDecision,quotasApply} from '../campaign/premium-quota.js';
 import {createCommerceClient,premiumSurfaceVisible} from '../persistence/commerce.js';
 import {createCommerceJournal,priceFromLabel} from '../analytics/commerce-journal.js';
+import {createScreenJournal,screenFor} from '../analytics/screen-journal.js';
 import {createPremiumStats} from './premium-stats.js';
 import {consumeInstallRequest,isIosDevice,requestedInstallCopy,installGuestWarning} from './install-request.js';
 import {pwaFirstOpenEligible,createPwaFirstOpen} from './pwa-first-open.js';
@@ -36,6 +37,7 @@ import {officialTimingSupported,refreshOfficialTimingSupport} from '../persisten
 import {createRankingClient} from '../persistence/ranking.js';
 import {setupSocialHub} from './social-hub.js';
 import {renderAnalyticsEngagement} from './analytics-engagement.js';
+import {renderScreenAdoption,screenAdoptionDays} from './analytics-screens.js';
 import {renderActivityCockpit,ACTIVITY_DEFAULTS,SIMULATED_QUOTAS} from './analytics-activity.js';
 import {renderQuotaPlayers,quotaPlayersArgs,quotaPlayersState,QUOTA_PLAYERS_DEFAULTS} from './analytics-quota-players.js';
 import {renderVersionHealth} from './analytics-versions.js';
@@ -1866,7 +1868,7 @@ function updateAdminTools(){
  const adminModal=document.getElementById('adminCockpit');
  if(!analytics||(adminModal?.cockpitOwner&&adminModal.cockpitOwner!==lumenUser?.id)){
   adminAnalytics?.close({write:false});
-  for(const id of ['adminDiagnosticIncidents','adminPlayers','adminSupportLookup','adminTimeline','adminAccounts','adminCockpitKpis','adminDailyChart','adminRetention','adminFunnel','adminFriction','adminAlerts','adminFeedbacks','analyticsOverview','analyticsJourneys','analyticsTechnical','analyticsEngagement','analyticsVersions','analyticsCriticalIncidents','analyticsHealthCockpit'])document.getElementById(id)?.replaceChildren();
+  for(const id of ['adminDiagnosticIncidents','adminPlayers','adminSupportLookup','adminTimeline','adminAccounts','adminCockpitKpis','adminDailyChart','adminRetention','adminFunnel','adminFriction','adminAlerts','adminFeedbacks','analyticsOverview','analyticsJourneys','analyticsTechnical','analyticsEngagement','analyticsScreens','analyticsVersions','analyticsCriticalIncidents','analyticsHealthCockpit'])document.getElementById(id)?.replaceChildren();
   const timeline=document.getElementById('adminTimeline');if(timeline){timeline.cockpitRequest=null;timeline.cockpitPlayer=null}
   const modal=document.getElementById('adminCockpit');if(modal){modal.hidden=true;modal.cockpitOwner=null}
  }
@@ -1897,7 +1899,15 @@ const v2AdventurePosition=createAdventurePosition({
 // #1115 lot 7: the V2 shell calls the social hub directly from its first render,
 // so the hub variable exists (null until set up) before the shell.
 let socialHub=null;
+// #1078: screens opened by the signed-in account, counted per day (created with the commerce journal).
+let screenJournal=null;
 const v2Shell=createV2Shell({document,t,onRankings:()=>openV2Rankings(),
+ onState:state=>{
+  if(!screenJournal)return;
+  screenJournal.use(commerceSignedIn()?lumenUser.id:null);
+  screenJournal.view(screenFor(state,{skyDetail:!!v2Sky?.detail(),competitionMode:v2Rankings&&!v2Rankings.root.hidden?v2Rankings.state().mode:null,
+   accountOpen:isV2Visible(document.getElementById('mobileAuthPopover'))}));
+ },
  // #1115 lot 7: functions instead of hidden V1 buttons.
  soundSetting:{toggle:()=>toggleSound(),enabled:()=>soundOn()},social:{open:()=>socialHub?.open(),close:()=>socialHub?.close(),total:()=>socialHub?.total()},
  onOpenSky:()=>openJourneyMap(true),onCloseMap:()=>closeMapOverlay(),dailyState:()=>dailyEntry,
@@ -3676,7 +3686,8 @@ function recordQuotaAttempt(gate,started){
 // #1044 shop and limit journal (signed-in accounts only, aggregated in Analytics).
 const commerceJournal=createCommerceJournal({rpc:(name,args)=>lumenSupabase?lumenSupabase.rpc(name,args):Promise.resolve({data:null,error:new Error('cloud_unavailable')})});
 function journal(){commerceJournal.use(commerceSignedIn()?lumenUser.id:null);return commerceJournal}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')void journal().flush()});
+screenJournal=createScreenJournal({rpc:(name,args)=>lumenSupabase?lumenSupabase.rpc(name,args):Promise.resolve({data:null,error:new Error('cloud_unavailable')})});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){void journal().flush();void screenJournal.flush()}});
 let pendingShopOrigin=null;
 function journalChannel(){return isPlayDistributedApp(window)||playPriceLoader.snapshot().playApp?'play':'web'}
 function onShopOpen({pack,source,premium}){
@@ -4743,6 +4754,26 @@ async function loadAdminCockpit(){
  const missing=[[cockpit.error,'activité agrégée'],[questMetrics.error,'parcours'],[syncHealth.error,'santé technique'],[playerSnapshot.error,'activité analytique des joueurs'],[accounts.error,'métadonnées des comptes'],[observations.error,'états individuels']].filter(x=>x[0]).map(x=>x[1]);
  status.textContent='Actualisé à '+new Date().toLocaleTimeString('fr-FR')+(missing.length?' · Indisponible : '+missing.join(', '):' · Chaque indicateur précise son périmètre.');
 }
+// #1078 Écrans consultés: one aggregate read, only when Acquisition & engagement is
+// shown or its own filter changes (cached per request until « Actualiser »).
+let screenAdoptionInternal=false;const screenAdoptionCache=new Map();
+async function loadScreenAdoption({force=false}={}){
+ const host=document.getElementById('analyticsScreens');
+ if(!host||!lumenUser||!lumenSupabase||!hasInternalCapability('analytics_cockpit'))return;
+ if(force)screenAdoptionCache.clear();
+ const requestUser=lumenUser.id,client=lumenSupabase,request={};loadScreenAdoption.request=request;
+ const authorized=()=>lumenUser?.id===requestUser&&lumenSupabase===client&&hasInternalCapability('analytics_cockpit')&&loadScreenAdoption.request===request;
+ const args={p_days:screenAdoptionDays(document.getElementById('adminCockpitDays')?.value),p_include_internal:screenAdoptionInternal},key=JSON.stringify([requestUser,args]);
+ const view={includeInternal:screenAdoptionInternal,onInternal:value=>{screenAdoptionInternal=!!value;void loadScreenAdoption()},t,locale:localePreference?.locale??'fr'};
+ if(!screenAdoptionCache.has(key)){
+  renderScreenAdoption(host,{...view,loading:true});
+  const result=await Promise.resolve(client.rpc('lumen_admin_screen_adoption',args)).catch(()=>({error:true}));
+  if(!authorized())return;
+  if(result.error||!result.data){renderScreenAdoption(host,{...view,failed:true});return}
+  screenAdoptionCache.set(key,result.data);
+ }
+ renderScreenAdoption(host,{...view,data:screenAdoptionCache.get(key)});
+}
 // #1044 Activité & Premium: three aggregate reads in one group, only when the section
 // is shown or a filter changes (cached per filter set until « Actualiser »).
 let activityFilters={...ACTIVITY_DEFAULTS},activityLoaded=null;
@@ -4803,10 +4834,11 @@ function setupAdminCockpit(){
   allowed:()=>!!lumenUser&&!!lumenSupabase&&hasInternalCapability('analytics_cockpit'),
   onOpen:()=>{pauseGameClock();updateAttemptUI();renderAdminCatalogue();loadAdminCockpit()},
   onPeriodChange:loadAdminCockpit,
-  onSection:section=>{if(section==='activity')void loadActivityCockpit()}
+  onSection:section=>{if(section==='activity')void loadActivityCockpit();if(section==='acquisition')void loadScreenAdoption()}
  });
  open.textContent='📊 Ouvrir Analytics';open.onclick=()=>adminAnalytics.open();
- close.onclick=()=>adminAnalytics.close();refresh.onclick=()=>{loadAdminCockpit();if(adminAnalytics.section()==='activity')void loadActivityCockpit({force:true});else activityLoaded=null};days.onchange=loadAdminCockpit;
+ close.onclick=()=>adminAnalytics.close();refresh.onclick=()=>{loadAdminCockpit();if(adminAnalytics.section()==='activity')void loadActivityCockpit({force:true});else activityLoaded=null;if(adminAnalytics.section()==='acquisition')void loadScreenAdoption({force:true});else screenAdoptionCache.clear()};
+ days.onchange=()=>{loadAdminCockpit();if(adminAnalytics.section()==='acquisition')void loadScreenAdoption()};
  modal.onclick=e=>{if(e.target===modal)adminAnalytics.close()};
  adminAnalytics.syncAccess();
  const preview=document.getElementById('adminPreviewMastery');
@@ -7655,5 +7687,5 @@ wireLumenErasureControls();
 window.runHintTests=runHintTests;
 window.lumenDiagnostics=createDiagnostics(testModel,{init,runHintTests,setSoundEnabled,closeTutorial,hideSuccess,render,
  consumeArrival:()=>{v2Arrived=true;delete document.documentElement.dataset.v2Boot;if(!document.getElementById('mapModal').hidden)document.getElementById('closeMap')?.click()}});
-Object.assign(window.lumenDiagnostics,{uxArrived:()=>v2Arrived,dailyEntry:()=>dailyEntry?{...dailyEntry}:null,skySnapshot:()=>skyNavigation.snapshot(),setSkyCatalogue:(model,{reset=true}={})=>{mapCatalogueOverride=model;if(reset)skyNavigation.open();else skyNavigation.render()},refreshSky:()=>skyNavigation.render()});
+Object.assign(window.lumenDiagnostics,{uxArrived:()=>v2Arrived,screens:()=>screenJournal?.snapshot()??null,dailyEntry:()=>dailyEntry?{...dailyEntry}:null,skySnapshot:()=>skyNavigation.snapshot(),setSkyCatalogue:(model,{reset=true}={})=>{mapCatalogueOverride=model;if(reset)skyNavigation.open();else skyNavigation.render()},refreshSky:()=>skyNavigation.render()});
 }

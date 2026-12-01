@@ -23,6 +23,17 @@ const source=multiAccountFixture({admin:profile},'admin').replace("if(!uid())ret
   if(name==='lumen_admin_engagement')return sessionStorage.getItem('engagementUnavailable')?{error:{message:'Unavailable'}}:{data:{days:args?.p_days??7,traffic:{identifiers:10,human:2,qa:3,automated_test:4,undetermined:1},acquisition:[{channel:'player_share',opened:4,q1_started:2,q1_completed:1}],challenges:{created:13,senders:4,sent_to_friends:5,accepted:5,completed:5,abandoned:0,in_progress:0,guest_participations:0},daily:{flag_enabled:false,players:2,days:1,runs:2,completed:1,abandoned:0,in_progress:1},retention_by_channel:{measurable:false,reason:'no_persistent_campaign_identifier'}}};
   if(name==='lumen_admin_health_snapshot')return {data:{"availability":{"state":"healthy","sampled_at":"2026-11-21T09:25:00Z"},"active":[{"severity":"P0","signature":"purchase","affected":2,"opened_at":"2026-11-21T06:00:00Z"}],"errors":[{"severity":"P0","kind":"purchase_missing_access","observed_at":"2026-11-21T06:00:00Z"},{"severity":"P1","kind":"performance_regression","metric":"load","version":"1.11.1+719","observed_at":"2026-11-21T02:00:00Z"}],"performance":[{"metric":"load","version":"1.11.1+719","reference":"1.11.1+718","platform":"desktop","browser":"chromium","network":"4g","p90":1800,"reference_p90":900,"samples":23,"reference_samples":25,"regression":true,"confidence":"high"}],"signup_count":5,"signups":[{"effective_at":"2026-11-21T08:00:00Z","method":"google"}],"purchase_count":1,"purchases":[{"event_at":"2026-11-21T06:00:00Z","product_id":"fixture-pack","provider":"stripe","amount":10,"currency":"EUR"}],"currencies":[{"amount":"10","currency":"EUR","count":1}],"delivery":{"accepted":1}}};
   if(name==='lumen_admin_version_health')return {data:{days:args?.p_days??7,totals:{hydrations:200,failures:10},versions:[{version:'1.11.1+719',hydrations:40,failures:8,blocked:1,players:5,devices:6,waiting_devices:1},{version:'1.11.1+718',hydrations:150,failures:2,players:20}]}};
+  // #1078: synthetic screen adoption (measurement started two days before « today »).
+  if(name==='lumen_admin_screen_adoption'){
+   (window.__screenArgs=window.__screenArgs||[]).push(args);
+   const n=args.p_days,today=new Date(Date.UTC(2026,10,28)),days=[...Array(n)].map((_,i)=>new Date(today.getTime()-(n-1-i)*864e5).toISOString().slice(0,10));
+   const extra=args.p_include_internal?1:0;
+   return {data:{days:n,from:days[0],today:days.at(-1),viewsStart:days.at(-2)??days[0],includeInternal:args.p_include_internal,openers:8+extra,players:6+extra,playOnly:2,
+    screens:[{screen:'play',visitors:8+extra,views:60,visitorDays:14},{screen:'sky',visitors:6,views:30,visitorDays:10},{screen:'challenges',visitors:4,views:9,visitorDays:5},
+     {screen:'constellation',visitors:3,views:12,visitorDays:4},{screen:'social',visitors:2,views:3,visitorDays:2},{screen:'account',visitors:1,views:1,visitorDays:1}],
+    transitions:[{from:'sky',to:'constellation',views:12,visitors:3},{from:'sky',to:'play',views:9,visitors:5},{from:'play',to:'challenges',views:4,visitors:3}],
+    daily:days.map((day,i)=>({day,covered:i>=n-2,current:i===n-1,openers:i>=n-2?5:null,views:i>=n-2?50:null}))}};
+  }
   // #1164: synthetic per-player table (30 blocked accounts to page through, 3 shop visitors,
   // coverage on the last two days only). Nicknames and counts only, as the server sends.
   if(name==='lumen_admin_quota_players'){
@@ -88,6 +99,28 @@ try{
   await until("document.getElementById('analyticsEngagement').textContent.includes('Défis entre joueurs')",'engagement section');
   const engagement=await evaluate(`(()=>{const h=document.getElementById('analyticsEngagement'),txt=h.textContent;return {traffic:/Joueurs humains/.test(txt)&&/Tests automatisés/.test(txt),notMeasurable:txt.includes('Non mesurable.')&&txt.includes('échantillon partiel'),rate:/25 %/.test(txt),challenges:/13/.test(txt)&&/Envoyés à des amis/.test(txt),daily:/Masqué au public/.test(txt),retention:txt.includes('Rétention J+1 / J+7 par canal'),contracts:h.querySelectorAll('.analytics-contract').length,overflow:document.documentElement.scrollWidth>innerWidth,read:window.__adminReads.includes('lumen_admin_engagement')}})()`);
   assert.deepEqual(engagement,{traffic:true,notMeasurable:true,rate:true,challenges:true,daily:true,retention:true,contracts:4,overflow:false,read:true},'engagement at '+viewport.width);
+  // #1078: screens opened, read once when the section is shown, aggregates only.
+  await until("!!document.querySelector('#analyticsScreens [data-screens-table]')",'screens opened');
+  const screensRead=()=>evaluate("window.__adminReads.filter(r=>r==='lumen_admin_screen_adoption').length");
+  const screens=await evaluate(`(()=>{const h=document.getElementById('analyticsScreens'),txt=h.textContent;return {title:h.querySelector('h3').textContent,
+   kpis:[...h.querySelectorAll('.admin-kpi strong')].map(e=>e.textContent),rows:[...h.querySelectorAll('[data-screens-table] tbody th')].map(e=>e.textContent),
+   first:[...h.querySelectorAll('[data-screens-table] tbody tr')][1].textContent,transitions:[...h.querySelectorAll('[data-screens-transitions] tbody th')].map(e=>e.textContent),
+   coverage:txt.includes('Mesure commencée le 27/11 : 2 jours couverts'),scope:txt.includes('comptes de test et administrateurs exclus'),shop:txt.includes('La boutique est mesurée à part'),
+   overflow:document.documentElement.scrollWidth>innerWidth||h.scrollWidth>h.clientWidth+1}})()`);
+  assert.equal(screens.title,'Écrans consultés');
+  assert.deepEqual(screens.kpis,['8','6','2'],'#1078: openers, players and grids-only stay apart');
+  assert.deepEqual(screens.rows,['Jouer','Mon ciel','Défis','Détail d’une constellation','Social','Mon espace']);
+  assert.equal(screens.first,'Mon ciel675 %30510','#1078: visitors, share of openers, openings, per visitor, visitor-days');
+  assert.deepEqual(screens.transitions,['Mon ciel → Détail d’une constellation','Mon ciel → Jouer','Jouer → Défis']);
+  assert.equal(screens.coverage&&screens.scope&&screens.shop&&!screens.overflow,true,'#1078 at '+viewport.width+': '+JSON.stringify(screens));
+  assert.equal(await screensRead(),1,'#1078: one read when the section is shown');
+  assert.deepEqual(await evaluate("(({p_days,p_include_internal})=>({p_days,p_include_internal}))(window.__screenArgs.at(-1))"),{p_days:30,p_include_internal:false},'#1078: cockpit period, internal accounts excluded');
+  await evaluate("(()=>{const b=document.querySelector('[data-screens-internal]');b.checked=true;b.dispatchEvent(new Event('change',{bubbles:true}))})()");
+  await until("document.querySelector('#analyticsScreens .admin-kpi strong')?.textContent==='9'",'internal accounts on request');
+  assert.equal(await screensRead(),2);
+  await evaluate("(()=>{const b=document.querySelector('[data-screens-internal]');b.checked=false;b.dispatchEvent(new Event('change',{bubbles:true}))})()");
+  await until("document.querySelector('#analyticsScreens .admin-kpi strong')?.textContent==='8'",'back to the default scope');
+  assert.equal(await screensRead(),2,'#1078: an answer already read is reused');
   if(process.env.LUMEN_ANALYTICS_CAPTURES&&viewport.width!==320)fs.writeFileSync(process.env.LUMEN_ANALYTICS_CAPTURES+'/analytics-acquisition-'+viewport.width+'.png',Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
   // #1044: Activité & Premium, four sections, one grouped read, filters re-read, no overflow.
   await evaluate("document.querySelector('[data-analytics-section=activity]').click();document.getElementById('adminCockpit').scrollTop=0");

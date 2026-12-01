@@ -1148,6 +1148,37 @@ try {
     'no Lab selector, no Lab read, no Lab boot hint',
   );
   results.push({ withoutGrant: 'v2', labReads: 0 });
+  // #1078: screens opened are counted for the signed-in account, per day, with the
+  // screen they were reached from. One opening per arrival; nothing is sent nor stored
+  // while the player navigates (the counters wait in memory for the background or a pause).
+  await open({ width: 390, height: 844 });
+  const counted = () =>
+    evaluate(
+      `Object.fromEntries(Object.entries(lumenDiagnostics.screens()?.pending??{}).map(([k,n])=>[k.split('|').slice(1).join('<'),n]))`,
+    );
+  const go = async (expression) => {
+    await evaluate(expression);
+    await sleep(450);
+  };
+  assert.deepEqual(await counted(), { 'sky<none': 1 }, 'arrival in Mon ciel is the first screen');
+  await go(`document.querySelector('#v2Sky .v2-card:not([data-state="locked"])').click()`);
+  await go(`document.querySelector('#v2Sky .v2-detail-back, #v2HeaderContext button').click()`);
+  await go(`document.querySelector('#v2Nav [data-v2-tab="rankings"]').click()`);
+  await go(`document.querySelector('#v2Nav [data-v2-tab="social"]').click()`);
+  await go(`document.querySelector('#v2Nav [data-v2-tab="social"]').click()`);
+  await go(`document.querySelector('#v2Nav [data-v2-tab="sky"]').click()`);
+  await go(`document.getElementById('mobileAccount').click()`);
+  assert.deepEqual(
+    await counted(),
+    { 'sky<none': 1, 'constellation<sky': 1, 'sky<constellation': 1, 'challenges<sky': 1, 'social<challenges': 1, 'sky<social': 1, 'account<sky': 1 },
+    'one opening per arrival, with the screen it came from; the same tab touched twice is one opening',
+  );
+  assert.deepEqual(
+    await evaluate(`({owner:lumenDiagnostics.screens().owner,stored:Object.keys(localStorage).filter(k=>k.startsWith('lumenScreenJournalV1:')).length})`),
+    { owner: OWNER, stored: 0 },
+    'counted in memory for the signed-in account: nothing is written to local storage while navigating',
+  );
+  results.push({ screensCounted: 7 });
   assert.deepEqual(errors, []);
   if (process.argv[2])
     fs.writeFileSync(process.argv[2], JSON.stringify({ results, physicalDevice: false }, null, 2));
