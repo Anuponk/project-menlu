@@ -259,6 +259,7 @@ export const nodeSuites=[
  "social-hub-tests.mjs",
  "analytics-engagement-tests.mjs",
  "analytics-activity-tests.mjs",
+ "analytics-quota-players-tests.mjs",
  "commerce-journal-tests.mjs",
  "analytics-versions-tests.mjs",
  "social-notifications-tests.mjs",

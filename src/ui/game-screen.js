@@ -37,6 +37,7 @@ import {createRankingClient} from '../persistence/ranking.js';
 import {setupSocialHub} from './social-hub.js';
 import {renderAnalyticsEngagement} from './analytics-engagement.js';
 import {renderActivityCockpit,ACTIVITY_DEFAULTS,SIMULATED_QUOTAS} from './analytics-activity.js';
+import {renderQuotaPlayers,quotaPlayersArgs,quotaPlayersState,QUOTA_PLAYERS_DEFAULTS} from './analytics-quota-players.js';
 import {renderVersionHealth} from './analytics-versions.js';
 import {renderCriticalIncidents} from './critical-incidents.js';
 import {renderHealthCockpit} from './health-cockpit.js';
@@ -4745,27 +4746,53 @@ async function loadAdminCockpit(){
 // #1044 Activité & Premium: three aggregate reads in one group, only when the section
 // is shown or a filter changes (cached per filter set until « Actualiser »).
 let activityFilters={...ACTIVITY_DEFAULTS},activityLoaded=null;
+// #1164: the per-player table is a fourth aggregate read of the same group; its own
+// view, filter and page changes read that one aggregate again (cached per request
+// until « Actualiser »), never on a timer.
+let quotaPlayersView={...QUOTA_PLAYERS_DEFAULTS};const quotaPlayersCache=new Map();
 async function loadActivityCockpit({force=false}={}){
  const host=document.getElementById('analyticsActivity');
  if(!host||!lumenUser||!lumenSupabase||!hasInternalCapability('analytics_cockpit'))return;
  const filters={...activityFilters},key=JSON.stringify(filters);
  if(!force&&activityLoaded===key)return;
  activityLoaded=key;
+ if(force)quotaPlayersCache.clear();
  const requestUser=lumenUser.id,client=lumenSupabase,request={};loadActivityCockpit.request=request;
  const authorized=()=>lumenUser?.id===requestUser&&lumenSupabase===client&&hasInternalCapability('analytics_cockpit')&&loadActivityCockpit.request===request;
- const onFilter=next=>{activityFilters=next;void loadActivityCockpit()};
+ const onFilter=next=>{activityFilters=next;quotaPlayersView={...quotaPlayersView,offset:0};void loadActivityCockpit()};
+ const readQuotaPlayers=async state=>{
+  const args=quotaPlayersArgs(filters,state),cacheKey=JSON.stringify(args);
+  if(!quotaPlayersCache.has(cacheKey)){
+   const result=await Promise.resolve(client.rpc('lumen_admin_quota_players',args)).catch(()=>({error:true}));
+   if(result.error||!result.data)return null;
+   if(authorized())quotaPlayersCache.set(cacheKey,result.data);
+  }
+  return quotaPlayersCache.get(cacheKey)??null;
+ };
+ const onQuotaPlayers=async next=>{
+  if(!authorized())return;
+  const state=quotaPlayersState(next),target=host.querySelector('[data-quota-players]');quotaPlayersView=state;
+  const common={state,filters,onChange:onQuotaPlayers,...view};
+  renderQuotaPlayers(target,{...common,loading:true});
+  const data=await readQuotaPlayers(state);
+  if(!authorized()||quotaPlayersView!==state)return;
+  renderQuotaPlayers(host.querySelector('[data-quota-players]'),{...common,data,failed:!data});
+ };
  const view={t,locale:localePreference?.locale??'fr'};
  renderActivityCockpit(host,{filters,status:t('admin.activity.loading'),onFilter,...view});
  const quests=canonicalQuestList(),threshold=Number(commerce.state.config.thresholdConstellation)||4;
  const discovery=discoveryQuestIds(quests,threshold);
  const safe=promise=>Promise.resolve(promise).catch(()=>({error:true}));
- const [activity,conversion,simulation]=await Promise.all([
+ const playersState=quotaPlayersState(quotaPlayersView);
+ const [activity,conversion,simulation,players]=await Promise.all([
   safe(client.rpc('lumen_admin_activity',{p_days:filters.days,p_include_internal:filters.includeInternal,p_segment:filters.segment,p_discovery_quests:discovery.length?discovery:null})),
   safe(client.rpc('lumen_admin_conversion',{p_days:filters.days,p_include_internal:filters.includeInternal,p_channel:filters.channel,p_window_days:filters.windowDays})),
-  discovery.length?safe(client.rpc('lumen_admin_quota_simulation',{p_days:filters.days,p_discovery_quests:discovery,p_quotas:SIMULATED_QUOTAS,p_replay_quota:Number(commerce.state.config.replayDaily)||5})):{error:true}]);
+  discovery.length?safe(client.rpc('lumen_admin_quota_simulation',{p_days:filters.days,p_discovery_quests:discovery,p_quotas:SIMULATED_QUOTAS,p_replay_quota:Number(commerce.state.config.replayDaily)||5})):{error:true},
+  readQuotaPlayers(playersState)]);
  if(!authorized())return;
  if(activity.error)activityLoaded=null;
  renderActivityCockpit(host,{activity:activity.error?null:activity.data,conversion:conversion.error?null:conversion.data,simulation:simulation.error?null:simulation.data,filters,onFilter,
+  quotaPlayers:{data:players,failed:!players,state:playersState,onChange:onQuotaPlayers},
   ...view,status:(()=>{const missing=[[activity.error,'admin.activity.srcActivity'],[conversion.error,'admin.activity.srcConversion'],[simulation.error,'admin.activity.srcSimulation']].filter(x=>x[0]).map(x=>t(x[1])).join(', ');
    return t('admin.activity.refreshed',{time:new Date().toLocaleTimeString(view.locale==='en'?'en-GB':view.locale)})+(missing?t('admin.activity.unavailableList',{list:missing}):'')})()});
 }

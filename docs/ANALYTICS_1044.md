@@ -138,4 +138,45 @@ précédents affichées pour juger la comparabilité. **Corrélation, pas causal
 
 Voir le commentaire de livraison de #1044 pour les mesures avant/après (temps d'exécution, volumes).
 Écriture : au plus quelques lignes par visite de boutique ou par blocage (≈ 100 octets/ligne), un appel RPC par
-lot ; lecture : 3 appels par ouverture de la section ou changement de filtre, réponses de quelques ko.
+lot ; lecture : 4 appels par ouverture de la section ou changement de filtre (3 + le tableau par joueur, §7), réponses de quelques ko.
+
+## 7. Blocages et ouvertures de la boutique par joueur et par jour (#1164)
+
+Dans **Quotas Gratuit / Premium**, sous le graphique des limites, un tableau « Par joueur et par jour » propose
+deux vues du même tableau, comptées séparément :
+
+| Vue | Événement compté | Filtre propre |
+|---|---|---|
+| **Blocages** | `limit_block` uniquement (jamais `limit_shown`, jamais une ouverture de boutique, jamais le simple fait d'atteindre le seuil) | Tous / Nouvelles quêtes / Rejeux |
+| **Ouvertures de la boutique** | `shop_open` uniquement, que le joueur ait été bloqué ou non | Toutes les origines / Limite de nouvelles quêtes / Limite de rejeux / Aventure verrouillée / Fonction Premium / Autres ou non renseignées |
+
+Lecture : `public.lumen_admin_quota_players(p_days, p_include_internal, p_view, p_filter, p_channel, p_offset, p_limit)`
+(migration `20261201150000_admin_quota_players_1164.sql`). Aucune nouvelle collecte : elle agrège le journal
+`commerce_events` de la section 2.
+
+- **Lignes** : une par compte ayant au moins un événement sur la période et le filtre, agrégée côté serveur par
+  compte et par journée Europe/Paris, puis libellée avec le pseudo Lumen. Jamais d'agrégation par pseudo seul ;
+  un compte sans pseudo apparaît en « Sans pseudo ». Tri par total décroissant.
+- **Colonnes** : une par jour de la période, total par joueur à droite, total du jour en pied de tableau. Les
+  totaux du jour et le total général couvrent **tous** les joueurs, quelle que soit la page affichée
+  (25 lignes par page).
+- **Périmètre** : même période (7/30/90 jours) et même filtre des comptes internes que le reste de la section
+  (exclus par défaut). La vue boutique applique aussi le filtre Canal ; un blocage n'a pas de canal. Le filtre
+  Gratuit/Premium ne s'applique pas (comme `lumen_admin_conversion`).
+- **Couverture** : un jour antérieur au premier événement du journal est « non mesuré » (« — »), jamais 0 ;
+  0 = jour couvert sans événement ; la journée en cours est marquée d'un astérisque (incomplète).
+- **Doublons** : la déduplication du journal s'applique (clé `(user_id, event_id)`) : un lot renvoyé deux fois
+  compte une fois ; une fermeture suivie d'une vraie réouverture est une nouvelle visite et compte.
+- **Interprétation** : une ouverture n'est ni un blocage, ni un clic d'achat, ni un achat. L'origine « autre »
+  regroupe les origines non renseignées et `voluntary` (réservée) ; elle ne prouve pas une ouverture volontaire.
+- **Concordance** : à filtres identiques, le total du jour égale `blocksNew + blocksReplay` (vue Blocages) ou
+  `opens` (vue Boutique) de `lumen_admin_conversion.daily`, et le nombre de lignes égale `blockedPlayers` ou
+  `shop.visitors` (vérifié par `scripts/fixtures/admin-quota-players-1164.sql`).
+- **Minimisation** : capacité `analytics_cockpit` vérifiée côté serveur, `anon` refusé ; la réponse ne contient
+  que position, pseudo, compteurs et totaux : ni e-mail, ni identifiant de compte, ni événement brut. Ces
+  données nominatives ne sont exportées vers aucun outil tiers.
+- **Coût** : une lecture supplémentaire à l'ouverture de la section ou au changement d'un filtre commun, puis
+  une lecture par nouvelle vue, nouveau filtre ou nouvelle page (réponse réutilisée jusqu'à « Actualiser ») ;
+  aucun polling. Réponse bornée à 25 lignes × 90 jours au plus.
+- **Mobile** : le pseudo (à gauche) et le total (à droite) restent visibles pendant le défilement horizontal,
+  qui s'ouvre sur les jours les plus récents.

@@ -2667,6 +2667,8 @@ costs and activation/rollback: [PREMIUM_1030](PREMIUM_1030.md).
 
 ## Analytics activity, Premium limits and shop conversion (#1044)
 
+#1164 (01/12): `20261201150000_admin_quota_players_1164.sql`, additive and idempotent, adds one read, `public.lumen_admin_quota_players(p_days, p_include_internal, p_view, p_filter, p_channel, p_offset, p_limit)`: limit blocks (`limit_block`) or shop openings (`shop_open`) per account and per Europe/Paris day over the existing `commerce_events` journal. `stable security definer`, `analytics_cockpit` capability checked on the server, `anon` revoked, bounded parameters (1–90 days, 1–100 rows). The answer carries position, nickname (null when the account has none), counts and totals only: no account identifier, e-mail or raw event. No table, index, writer or player data changes; rollback = drop the function. Contract: [ANALYTICS_1044 §7](ANALYTICS_1044.md).
+
 #1044 (28/11, updated description): `20261128150100_admin_activity_phases_1044.sql` replaces `lumen_admin_activity` by a 4-argument version (`p_discovery_quests` from the client catalogue order, like the #1030 simulation): replay distribution, behaviour per phase (free discovery / free past the threshold / Premium) and distinct quests per day, still one bounded aggregate read.
 
 ## Adventure ranking exhaustiveness (#1077 with #974)
