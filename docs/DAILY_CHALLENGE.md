@@ -319,6 +319,18 @@ Le bilan présente podium, rang personnel, points et performances hebdomadaires,
 avec accès au classement et fermeture clavier. L'étoile animée respecte le
 réglage de mouvement réduit et le son réutilise la préférence du jeu. FR/EN/ES.
 
+**V2 (#1151) : une seule interface de classement.** L'onglet Défis est le seul écran
+de consultation des classements du jour et de la semaine (Général / Mes amis). En
+V2, le seul pop-up de classement est le récap de clôture de la semaine (#1124) :
+une fois après la clôture, podium, rang personnel si classé, croix et « Jouer le
+défi du jour ». Un bilan `day` ou `week` lu pendant la semaine est réservé comme
+avant, mais ne s'affiche plus (`setupDailyRecaps({accept})`). Les accès V2 qui
+ouvraient l'ancienne consultation mènent à Défis, au bon jour ou à la bonne
+semaine (`openChallengesAt`) : « Ma semaine » de l'accueil Jouer et de l'écran de
+résultat, le résultat déjà joué (« Jouer le défi du jour » du récap, carte du
+Défi), le résultat envoyé après une connexion intermittente. Consulter ne
+démarre jamais de tentative. La V1 garde son comportement.
+
 La migration `20261126161419_daily_weekly_recaps_1015.sql` précède le client.
 La CI SQL la rejoue deux fois, teste les égalités, la clôture, les lectures
 répétées, le filigrane multi-appareils et l'effacement. Son application en

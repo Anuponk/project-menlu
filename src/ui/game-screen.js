@@ -1946,8 +1946,7 @@ function ensureV2Competition(){
   canReplay:q=>questIsCompleted(lumenProgress,q.id)&&reviewQuestAvailable(q)&&!liveAbandonableAttempt()&&!skyTourActive(),
   formatDuration,locale:()=>dailyLocale(),onPlay:(training,day)=>void openV2Daily(training,day),
   onCatchup:day=>void openV2Daily(false,day,true),onPremium:()=>openPremiumOffer('premium_feature'),
-  onBack:()=>v2Shell.go.sky(),onWeek:(day,back)=>void openDailyWeek(day,'competition',weekMonday(day),back),
-  onResult:(board,back)=>{showDailyResult({run:board.my_run,board});const close=document.getElementById('dailyContinue');close.textContent='‹ '+t('v2.compBackChallenges');close.onclick=()=>{document.getElementById('dailyResultModal').hidden=true;back()}},
+  onBack:()=>v2Shell.go.sky(),
   onReplay:q=>{v2Rankings.close();if(q.legacyIndex===null)startCanonicalQuest(q);else startReplay(q.legacyIndex)},onChange:()=>v2Shell.render(),
   onClose:()=>{for(const id of ['dailyWeekModal','dailyResultModal'])document.getElementById(id).hidden=true;if(questReview?.competitionReturn){closeQuestReview();hideSuccess()}}
  });return v2Rankings;
@@ -1995,9 +1994,16 @@ const v2PlayHome=createV2PlayHome({document,t,getState:v2PlayHomeState,
  // day's ranking. Nothing is begun from here.
  onDaily:()=>{v2PlayHome.show(false);trackDaily('chip_opened');if(v2PlayHomeState().daily?.state==='done')void showDailyResultReadOnly();else handOffDaily()},
  // The existing weekly screen, without creating or starting any attempt.
- onWeek:()=>{if(dailyQuestToday?.day)void openDailyWeek(dailyQuestToday.day,'quests')},
+ // #1151: « Ma semaine » consults the week in Défis, the only V2 ranking screen.
+ onWeek:()=>openChallengesAt(dailyQuestToday?.day,{weekly:true}),
  onQuest:()=>v2PlayHome.show(false)});
-async function showDailyResultReadOnly(){const owner=lumenUser?.id,day=dailyQuestToday?.day;if(!day)return;try{const board=await dailyClient.board(day);if(lumenUser?.id!==owner)return;if(['completed','abandoned'].includes(board?.my_run?.status)){showDailyResult({run:board.my_run,board});return}}catch{}ensureV2Competition().open()}
+// #1151: Défis is the only V2 interface to consult a day or a week (Général / Mes amis).
+// It never starts an attempt; closing it returns where the player was.
+function openChallengesAt(day=null,{weekly=false}={}){
+ for(const id of ['dailyResultModal','dailyWeekModal'])document.getElementById(id).hidden=true;
+ return ensureV2Competition().open({day:weekly?null:day,week:weekly?day:null,origin:document.activeElement});
+}
+async function showDailyResultReadOnly(){const owner=lumenUser?.id,day=dailyQuestToday?.day;if(!day)return;if(v2Shell.active()){openChallengesAt(day);return}try{const board=await dailyClient.board(day);if(lumenUser?.id!==owner)return;if(['completed','abandoned'].includes(board?.my_run?.status)){showDailyResult({run:board.my_run,board});return}}catch{}ensureV2Competition().open()}
 // Tab-local presentation hint only: never grant V2 or store a board/clock.
 const V2_ATTEMPT_VIEW='lumenV2AttemptViewV1';
 // #1109: marker as found at load, before this document records its own view: only a
@@ -3087,7 +3093,7 @@ function showDailyResult({run=null,board=null,training=false,pending=false,offic
  continueButton.textContent=t(adventGuest?'daily.adventContinue':claimable?'daily.discoveryLater':'daily.mySky');
  continueButton.onclick=adventGuest?()=>{if(!previewDay)window.open('https://lumen.nopuna.fr/','_blank','noopener,noreferrer')}:()=>leaveDailyToSky();
  document.getElementById('dailyRetrySubmit').onclick=()=>guestPending?retryGuestFinish(socialChallenge?.day,true):retryPendingDaily(true);
- const weekButton=document.getElementById('dailyWeekFromResult');weekButton.hidden=training||pending||!lumenUser;weekButton.onclick=()=>openDailyWeek(socialChallenge?.day||board?.day,'result');
+ const weekButton=document.getElementById('dailyWeekFromResult');weekButton.hidden=training||pending||!lumenUser;weekButton.onclick=()=>v2Shell.active()?openChallengesAt(socialChallenge?.day||board?.day,{weekly:true}):openDailyWeek(socialChallenge?.day||board?.day,'result');
  if(board)trackDaily('board_viewed',{daily_day:board.day||socialChallenge?.day||null,board_scope:'general',board_final:!!board.final});
  void dailyPushSettings?.presentResult(offerReminders&&status==='completed');
  modal.hidden=false;(signup.hidden?continueButton:signup).focus({preventScroll:true});
@@ -3171,7 +3177,7 @@ async function openDailyWeek(today,source='result',initialMonday=weekMonday(toda
 function readPendingDaily(){try{return JSON.parse(localStorage.getItem(DAILY_PENDING_KEY)||'null')}catch{return null}}
 async function retryPendingDaily(show=false){
  const pending=readPendingDaily();if(!pending)return;
- try{const run=await dailyClient.finish(pending);localStorage.removeItem(DAILY_PENDING_KEY);if(show){const board=await dailyClient.board(pending.day).catch(()=>null);showDailyResult({run,board,offerReminders:true})}}
+ try{const run=await dailyClient.finish(pending);localStorage.removeItem(DAILY_PENDING_KEY);if(show&&v2Shell.active()){openChallengesAt(pending.day);return}if(show){const board=await dailyClient.board(pending.day).catch(()=>null);showDailyResult({run,board,offerReminders:true})}}
  catch(e){if(/run_not_found|operation_mismatch|invalid_/.test(e?.message||''))localStorage.removeItem(DAILY_PENDING_KEY);if(show)showRewardToast(t('daily.submitError'))}
 }
 window.addEventListener('online',()=>{void retryPendingDaily()});
@@ -7592,6 +7598,9 @@ function reloadWhenSafe(){
 }
 window.addEventListener('online',()=>{if(!networkUnavailable)return;clearTimeout(networkProbeTimer);networkProbeTimer=null;scheduleNetworkProbe(1000)});
 dailyRecaps=setupDailyRecaps({document,t,locale:dailyLocale,formatDuration,
+ // #1151: in V2 the only ranking pop-up is the week closure (#1124); a day or week
+ // board is consulted in Défis, never shown on its own during the week.
+ accept:recap=>!v2Shell.active()||recap.kind==='week_closure',
  context:()=>({owner:lumenUser?.id,client:lumenSupabase,day:parisDay(),safe:
   !qaActive&&cloudProfileReady&&!authSessionPending&&!socialChallenge&&
   document.visibilityState==='visible'&&navigator.onLine!==false&&

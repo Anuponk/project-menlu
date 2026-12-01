@@ -20,7 +20,7 @@ const board=(me)=>({day:DAY,final:false,closes_at:'2026-11-23T23:00:00Z',my_run:
  general:{participants:12,top:[{nickname:'Ana',score:95,rank:1,mine:false},{nickname:'Bo',score:95,rank:1,mine:false},{nickname:'Cy',score:120,rank:3,mine:false}],me:me?.status==='completed'?{rank:5,score:me.score}:null},
  friends:{participants:1,top:me?.status==='completed'?[{nickname:'Moi',score:me.score,rank:1,mine:true}]:[],me:me?.status==='completed'?{rank:1,score:me.score}:null}});
 
-function fixture({signedIn,enabled=true,done=false,preview=false,run=null,beginResume=false,finishFails=false,beginDay=DAY,locale='fr',handoff=false,seasonalDay=null,guestEligible=false,delayedToday=false,delayedGuestFinish=false}){
+function fixture({signedIn,enabled=true,done=false,preview=false,run=null,beginResume=false,finishFails=false,beginDay=DAY,locale='fr',handoff=false,seasonalDay=null,guestEligible=false,delayedToday=false,delayedGuestFinish=false,recap=null}){
  return `
   if(location.pathname.startsWith('/d/')) {
     const DateBase=Date;
@@ -79,6 +79,8 @@ function fixture({signedIn,enabled=true,done=false,preview=false,run=null,beginR
     if(name==='lumen_get_engagement')return {data:[{rewarded_days:{}}]};
     if(name==='lumen_cas_profile'){storedProfile=structuredClone(args.p_payload);return {data:true}};
     if(name==='lumen_canonical_command_version'||name==='lumen_legacy_command_version')return {error:{code:'PGRST202'},status:404};
+    // #1151: the server claims one recap per account; it answers once, then nothing.
+    if(name==='lumen_daily_recap'){if(window.__recapServed)return {data:null};window.__recapServed=true;return {data:${JSON.stringify(recap)}}}
     return {data:[]};
    }})};`;
 }
@@ -476,8 +478,53 @@ export async function verifyDailyChallenge({send,evaluate},url,{captureDir=proce
  assert(await evaluate(`!!localStorage.getItem('lumenDailyPendingV1')`),'pending result kept on the device');
  await evaluate(`window.__setFinishFails(false);document.getElementById('dailyRetrySubmit').click()`);
  await until(evaluate,`!localStorage.getItem('lumenDailyPendingV1')`,'pending sent');
- await until(evaluate,`/Ta position/.test(document.getElementById('dailyBoardPanel').textContent)`,'board after retry');
+  // #1151: the result, once sent, is consulted in Défis on its own day (Général / Mes amis).
+  await until(evaluate,`!document.getElementById('v2Competition').hidden&&document.getElementById('dailyResultModal').hidden`,'Défis after retry');
+  assert.equal(await evaluate(`document.querySelector('[data-daily-day="${DAY}"]')?.getAttribute('aria-pressed')`),'true','the sent day is selected');
+  assert.equal(await evaluate(`document.querySelectorAll('#v2Competition .v2-ranking-tabs.is-scope button').length`),2,'Général and Mes amis');
  results.push({kind:'offline-retry'});
  results.push({recaps:await verifyDailyRecaps({send,evaluate})});
+ return results;
+}
+
+// #1151: Défis is the only V2 interface to consult rankings. During the week no ranking
+// pop-up opens over Mon ciel; the week closure (#1124) stays, once, and its « Jouer le
+// défi du jour » on an already played day consults that day in Défis without any attempt.
+export async function verifyChallengesSingleInterface({send,evaluate},url){
+ await send('Network.enable');await send('Network.setBlockedURLs',{urls:['*supabase*']});
+ const part={participants:3,top:[{rank:1,nickname:'Ana',score:95,mine:false},{rank:2,nickname:'Moi',score:120,mine:true}],me:{rank:2,score:120}};
+ const arrived=async()=>{await until(evaluate,"!!window.lumenDiagnostics?.uxArrived?.()&&document.getElementById('mapModal').hidden===false",'Mon ciel');};
+ const recapRead=()=>until(evaluate,"(window.__dailyCalls||[]).some(c=>c.name==='lumen_daily_recap')",'recap read');
+ const results=[];
+ // 1. A day (or week) board recap during the week: read once, never shown in V2.
+ for(const kind of ['day','week']){
+  await open({send,evaluate},url,{signedIn:true,enabled:true,recap:{kind,day:'2026-11-17',board:{final:true,general:part,friends:part}}},{daily:false,width:390,height:844});
+  await arrived();await recapRead();await sleep(500);
+  assert.equal(await evaluate("!!document.querySelector('.daily-recap')"),false,'no '+kind+' ranking pop-up over Mon ciel');
+  assert.equal(await evaluate("document.getElementById('dailyWeekModal').hidden"),true,'no former week screen');
+  await evaluate(`document.querySelector('#v2Nav [data-v2-tab="play"]').click()`);await sleep(150);
+  await evaluate(`document.querySelector('#v2Nav [data-v2-tab="sky"]').click()`);await sleep(400);
+  assert.equal(await evaluate("!!document.querySelector('.daily-recap')"),false,'still none when Mon ciel opens again');
+  results.push({kind,shown:false});
+ }
+ // 2. The real week closure, once; « Jouer le défi du jour » on a played day consults it in Défis.
+ const closure={kind:'week_closure',day:'2026-11-16',board:{final:true,monday:'2026-11-16',participants:3,top:part.top,me:part.me}};
+ await open({send,evaluate},url,{signedIn:true,enabled:true,done:true,recap:closure},{daily:false,width:390,height:844});
+ await arrived();
+ await until(evaluate,"!!document.getElementById('dailyWeekClosure')",'week closure');
+ const card=await evaluate(`(()=>{const r=document.getElementById('dailyWeekClosure');return {buttons:[...r.querySelectorAll('button')].map(b=>b.dataset.action),rank:/2e/.test(r.textContent),podium:r.querySelectorAll('.lumen-podium li').length>0}})()`);
+ assert.deepEqual(card,{buttons:['close','play'],rank:true,podium:true},'closure: cross, podium, personal rank, one action');
+ const begins=(await calls(evaluate,'lumen_daily_begin')).length;
+ await evaluate("document.querySelector('#dailyWeekClosure [data-action=play]').click()");
+ await until(evaluate,"!document.getElementById('v2Competition').hidden",'Défis from the closure');
+ assert.equal(await evaluate(`document.querySelector('[data-daily-day="${DAY}"]')?.getAttribute('aria-pressed')`),'true','today’s board in Défis');
+ assert.equal(await evaluate("document.getElementById('dailyResultModal').hidden&&!document.body.classList.contains('daily-mode')"),true,'no former result screen, no daily started');
+ assert.equal((await calls(evaluate,'lumen_daily_begin')).length,begins,'consulting never begins an attempt');
+ assert.equal(await evaluate("document.querySelectorAll('#v2Competition .v2-ranking-tabs.is-scope button').length"),2,'Général and Mes amis');
+ await evaluate("document.querySelectorAll('#v2Competition .v2-ranking-tabs.is-scope button')[1].click()");
+ assert.equal(await evaluate("document.querySelectorAll('#v2Competition .v2-ranking-tabs.is-scope button')[1].getAttribute('aria-pressed')"),'true','Mes amis selectable');
+ await evaluate(`document.querySelector('#v2Nav [data-v2-tab="sky"]').click()`);await sleep(400);
+ assert.equal(await evaluate("!!document.getElementById('dailyWeekClosure')"),false,'the closure shows only once');
+ results.push({closureOnce:true,playConsultsDay:true});
  return results;
 }

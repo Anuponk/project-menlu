@@ -39,3 +39,17 @@ await recaps.wake();assert.equal(calls,3,'A late old-owner response neither show
  assert.deepEqual(calls,[{name:'lumen_daily_catchup',args:{p_day:'2026-12-02'}},{name:'lumen_daily_catchup_begin',args:{p_day:'2026-12-02',p_operation_id:'daily-2026-12-02-x'}}]);
  console.log('Daily catch-up client contract passed');
 }
+
+// #1151: the caller may refuse a recap (V2 keeps only the week closure): it is claimed
+// once, never shown and never read again for the same account and day.
+{
+ let reads=0;const appended=[];
+ const doc={activeElement:null,body:{append:node=>appended.push(node)}};
+ const client={},recaps=setupDailyRecaps({document:doc,context:()=>({owner:'a',client,day:'2026-12-02',safe:true}),
+  read:async()=>{reads++;return {kind:'day',day:'2026-12-01',board:{final:true,general:{},friends:{}}}},
+  accept:recap=>recap.kind==='week_closure'});
+ await recaps.wake();await recaps.wake();
+ assert.equal(reads,1,'one read');
+ assert.equal(appended.length,0,'a refused day recap is never shown');
+ console.log('Daily recap filter (#1151) passed');
+}
