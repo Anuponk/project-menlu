@@ -1,7 +1,7 @@
 import {REPLAY_FROM_REVIEW} from './cdp-client.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {connectBrowser,acknowledgeLearningMilestones,navigateAndWait,openV2Constellation,useLegacyUx} from './cdp-client.mjs';
+import {connectBrowser,acknowledgeLearningMilestones,navigateAndWait,openV2Constellation} from './cdp-client.mjs';
 import {canonicalQuestList} from '../src/campaign/canonical-quests.js';
 import {verifyVictoryChallenge} from './victory-challenge-browser.mjs';
 import {verifyChallengeRecipient} from './challenge-recipient-browser.mjs';
@@ -222,9 +222,6 @@ try{
  results.push({victoryChallenges:await verifyVictoryChallenge({send,evaluate},url)});
  results.push({challengeRecipients:await verifyChallengeRecipient({send,evaluate},url)});
  results.push({friends:await verifyFriends({send,evaluate},url)});
- // #1115: the daily challenge, social hub and duel modules still drive V1 surfaces
- // (header chip, map entries, hub); they run on the V1 test harness until migrated.
- await useLegacyUx(send,true);
  results.push({dailyChallenge:await verifyDailyChallenge({send,evaluate},url)}); results.push({seasonal:await verifySeasonalDaily({send,evaluate},url)});
  results.push({guestAcquisition:await verifyGuestAcquisition({send,evaluate},url)});
  results.push({seasonalVictory:await verifySeasonalVictory({send,evaluate},url)});

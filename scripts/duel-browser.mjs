@@ -83,7 +83,7 @@ export async function verifyDuels({send,evaluate},url,{captureDir=process.env.LU
  for(const [width,height] of [[320,568],[360,640],[390,844],[1440,900]]){
   await open({send,evaluate},url,{width,height});
   // « Mes défis » from the Espace social: compact, scannable list (#896 recette).
-  await evaluate(`document.getElementById('openSocial').click();document.getElementById('openMyChallenges').click()`);
+  await evaluate(`document.querySelector('#v2Nav [data-v2-tab="social"]').click();document.getElementById('openMyChallenges').click()`);
   await until(evaluate,`document.querySelectorAll('#myChallengesList .challenge-duel').length===${DUEL_LINES}`,'duel lines '+width);
   assert.deepEqual(await evaluate(states),['won','lost','tied','playing','abandoned-them','won','pending','lost'],'one honest state per duel, no participant hidden');
   const text=await evaluate(`document.getElementById('myChallengesList').innerText.replace(/\\s+/g,' ')`);
@@ -134,7 +134,7 @@ export async function verifyDuels({send,evaluate},url,{captureDir=process.env.LU
   assert.match(await evaluate('window.__copied'),/[?&]challenge=00000000-0000-4000-8000-000000089601/);
   await evaluate(`document.getElementById('myChallengesClose').click()`);
   // « Amis et défis »: received (take / view) and sent (joined to Mes défis).
-  await evaluate(`document.getElementById('openSocial').click();document.getElementById('openFriends').click()`);
+  await evaluate(`document.querySelector('#v2Nav [data-v2-tab="social"]').click();document.getElementById('openFriends').click()`);
   await until(evaluate,`!!document.querySelector('#friendChallengesReceived .duel-row[data-duel-state="lost"]')`,'received finished duel');
   const received=await evaluate(`document.getElementById('friendChallengesReceived').textContent`);
   assert.match(received,/À toi de jouer.*Relever le défi/s);
@@ -152,7 +152,7 @@ export async function verifyDuels({send,evaluate},url,{captureDir=process.env.LU
  }
  // Notification « résultat disponible » opens the duel directly.
  await open({send,evaluate},url,{width:390,height:844});
- await evaluate(`document.getElementById('openSocial').click();document.getElementById('socialNotifications').click()`);
+ await evaluate(`document.querySelector('#v2Nav [data-v2-tab="social"]').click();document.getElementById('socialNotifications').click()`);
  await until(evaluate,`!!document.querySelector('#socialNotificationsList [data-kind="challenge-result"]')`,'result notification');
  assert.match(await evaluate(`document.querySelector('#socialNotificationsList [data-kind="challenge-result"]').textContent`),/Loutre a terminé ton défi/,'participant name from the #18 contract');
  await evaluate(`document.querySelector('#socialNotificationsList [data-kind="challenge-result"]').click()`);
@@ -160,7 +160,7 @@ export async function verifyDuels({send,evaluate},url,{captureDir=process.env.LU
  results.push({kind:'notification'});
  // English.
  await open({send,evaluate},url,{width:390,height:844,locale:'en'});
- await evaluate(`document.getElementById('openSocial').click();document.getElementById('openMyChallenges').click()`);
+ await evaluate(`document.querySelector('#v2Nav [data-v2-tab="social"]').click();document.getElementById('openMyChallenges').click()`);
  await until(evaluate,`document.querySelectorAll('#myChallengesList .challenge-duel').length===${DUEL_LINES}`,'english rows');
  assert.match(await evaluate(`document.getElementById('myChallengesList').innerText.replace(/\\s+/g,' ')`),/You won!.*View the duel.*You 1:24.*Loutre 1:38.*14 s ahead.*Loutre won.*Tie.*Waiting for Bo/s);
  assert.equal(await evaluate(`document.querySelector('#myChallengesList .challenge-share>summary').textContent`),'Share');

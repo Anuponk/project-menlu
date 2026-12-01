@@ -83,12 +83,6 @@ export async function acknowledgeLearningMilestones(evaluate){
 // #962: the production Supabase host, blocked for every browser test unless a run
 // explicitly opts in (LUMEN_TEST_ALLOW_PRODUCTION=1, never set in CI).
 export const PRODUCTION_SUPABASE_BLOCK=process.env.LUMEN_TEST_ALLOW_PRODUCTION==='1'?null:'*://tjdjlavmusmncuszhsuw.supabase.co/*';
-// #1115: switches the V1 test harness for the next documents of this connection, for a
-// suite whose V2 part is migrated but which still runs a V1-only module afterwards.
-export function useLegacyUx(send,legacyUx){
- return send('Page.addScriptToEvaluateOnNewDocument',{source:'window.lumenLegacyUxTestHarness='+!!legacyUx});
-}
-
 export async function connectBrowser({legacyUx=false}={}){
  const endpoint=process.env.LUMEN_CDP_URL||'http://127.0.0.1:9222';
  let page=null;
