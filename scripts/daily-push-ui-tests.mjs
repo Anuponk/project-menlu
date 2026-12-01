@@ -170,7 +170,8 @@ test('pending Android permission explains why enable is temporarily disabled and
  rejectPermission(new Error('native_permission_unavailable'));
  await operation;
  assert.equal(elements.get('dailyPushEnable').disabled,false);
- assert.equal(elements.get('dailyPushStatus').textContent,'daily.pushError');
+ // #1034: the failing step is shown on the device as a short code.
+ assert.equal(elements.get('dailyPushStatus').textContent,'daily.pushError (daily.pushCode)');
 });
 
 test('dedicated service worker fails closed and opens only the current daily route',async()=>{
