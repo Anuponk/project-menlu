@@ -483,8 +483,11 @@ Référence : #1101, commentaire 7288338596, et maquettes validées « Ma semain
   abandon ou un jour déjà joué, aucun rattrapage n'est possible. Il faut terminer
   avant lundi 0 h (`lumen_daily_finish` clôt sinon la tentative sans classement).
   Un entraînement reste local et ne compte pas.
-- **Ma semaine (V2)** : ouverture par défaut sur « Classement de la semaine »,
-  Général, semaine en cours, mention « Provisoire ». Une coche verte marque un jour
+- **Ma semaine (V2)** : Défis s'ouvre sur le défi du jour, là où il se joue
+  (1er décembre 2026 : les joueurs ne trouvaient plus le bouton quand l'écran
+  s'ouvrait sur la semaine). « Classement de la semaine » est à un toucher, et
+  « Ma semaine » depuis un résultat l'ouvre directement : Général, semaine en
+  cours, mention « Provisoire ». Une coche verte marque un jour
   terminé, une croix rouge un jour manqué ou abandonné ; un jour à venir ou le jour
   en cours non joué n'a aucun symbole. Le choix semaine ou jour actualise le podium
   et la liste sur place. Sur un jour manqué rattrapable, Premium voit « Rattraper le

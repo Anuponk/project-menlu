@@ -194,12 +194,18 @@ try {
   await sleep(1400);
   await tab();
   await settled();
-  // #1101: Défis opens on the week's ranking; the day is one tap away.
+  // Défis opens on today's challenge (where it is played); the week is one tap away.
   assert.equal(
     await evaluate(
       "document.querySelector('[data-competition-week]').getAttribute('aria-pressed')",
     ),
-    'true',
+    'false',
+    'Défis opens on the day, not the week',
+  );
+  assert.equal(
+    await evaluate('!!document.querySelector(\'[data-daily-day][aria-pressed="true"]\')'),
+    true,
+    "today's day is selected",
   );
   await openToday();
   assert.equal(
