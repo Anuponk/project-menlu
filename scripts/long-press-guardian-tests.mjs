@@ -60,11 +60,11 @@ test('real cell action preserves direct toggle, ordinary cycle, undo and blocked
    guidedErrorsEnabled:()=>false,attemptEngine:{snapshot:()=>({}),setWrongGuardianPending(){},markAssistance(){}},resolutionSnapshot:()=>null,
    document:{getElementById:id=>id==='hintCard'?hint:{checked:false}},clearHintDisplay(){},hintStage:0,hintFocus:null,msg:{},paintBoardState(){},updateScriptedLearning(){},
    levelIndex:2,persistAttemptBoard(){},rewardProgressPulse(){},navigator:{},setTimeout:fn=>fn(),render(){throw Error('Ordinary input rebuilt board')},
-   v2Shell:{active:()=>false}});
+   v2Shell:{active:()=>true}});
   vm.runInContext(functionSource(source,'hintBlocksBoard'),ctx);
   vm.runInContext('globalThis.act=async(event)=>{'+body+'}',ctx);
-  hint.hidden=false;await ctx.act({type:direct?'lumen-guardian-toggle':'click'});assert.equal(ctx.state[0][0],initial);
-  hint.hidden=true;
+  // #1115 lot 4: the V1 rule « an open hint blocks the board » left with V1; the V2 rule
+  // (#1098, below) closes the hint and plays the same touch once.
   await ctx.act({type:direct?'lumen-guardian-toggle':'click'});assert.equal(ctx.state[0][0],expected);assert.equal(ctx.hist.length,1);
   assert.equal(ctx.hist[0][0][0],initial,'Undo retains the actual prior state');
   ctx.longPressGuardianAllowed=()=>false;await ctx.act({type:'lumen-guardian-toggle'});assert.equal(ctx.hist.length,1,'Locked direct input cannot mutate');

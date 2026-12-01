@@ -49,7 +49,9 @@ d’initiation et un stockage en mémoire. On peut afficher le jeu, Mon ciel,
 la victoire et le formulaire d’inscription en FR/EN/ES. Les formats mobile,
 paysage et ordinateur et la date sont configurables. Le Studio ne crée pas
 de client Supabase et bloque les connexions externes. Le Video Studio utilise
-ce même écran pour capturer des gestes et la victoire saisonnière.
+ce même écran pour capturer des gestes et la victoire saisonnière. Depuis le
+lot 4 de #1115, le Studio montre l’interface V2 livrée (barre du haut, onglets,
+Mon ciel V2), comme les joueurs.
 
 ## Publications et liens
 
