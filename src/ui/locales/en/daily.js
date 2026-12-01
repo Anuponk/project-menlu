@@ -39,6 +39,7 @@ export default Object.freeze({
   'daily.pushOpenSettings': "Allow notifications",
   'daily.pushRecheck': "Check again",
   'daily.pushStillBlocked': "Notifications are still blocked on this device.",
+  'daily.pushRestartPhone': "Android already allows Lumen. To finish, restart your phone once, then tap “Allow notifications” again.",
   'daily.pushHelpAndroidApp': "Open your phone’s Settings › Apps › Lumen › Notifications and turn them on. Then close Lumen and open it again. Tip: update Lumen and a single button will do it.",
   'daily.pushHelpAndroidBrowser': "Tap the icon left of the address › Permissions › Notifications and turn them on.",
   'daily.pushHelpIosApp': "Open iPhone Settings › Notifications › Lumen and turn on “Allow Notifications”.",

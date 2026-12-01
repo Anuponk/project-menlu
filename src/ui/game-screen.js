@@ -7609,7 +7609,7 @@ else{authSessionPending=false;updateAuthUI()}
 if(PUSH_SETTINGS_RETURNED&&accountSessionStart)void accountSessionStart.then(()=>{
  const account=document.getElementById('mobileAuthPopover');
  if(account?.hidden)document.getElementById('mobileAccount')?.click();
- dailyPushSettings.returnFromSettings();
+ dailyPushSettings.returnFromSettings(PUSH_SETTINGS_RETURNED.android);
  document.getElementById('dailyPushSettings')?.scrollIntoView?.({block:'center'});
 });
 

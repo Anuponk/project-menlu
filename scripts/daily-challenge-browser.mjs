@@ -9,7 +9,8 @@ import {verifyDailyRecaps} from './daily-recaps-browser.mjs';
 // The RPC transport is an in-page model of the server contract proven by
 // fixtures/daily-challenge-882.sql (one row feeds both rankings).
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-async function until(evaluate,expression,label=expression){for(let i=0;i<150;i++){if(await evaluate(expression))return;await sleep(100)}throw Error('Timed out: '+label)}
+// A frame that is reloading (Studio view change) has no document for a moment: not ready yet.
+async function until(evaluate,expression,label=expression){for(let i=0;i<150;i++){if(await evaluate(expression).catch(()=>false))return;await sleep(100)}throw Error('Timed out: '+label)}
 const OWNER='00000000-0000-4000-8000-000000088301';
 const DAY='2026-11-23';
 const quest=canonicalQuestList().find(q=>q.legacyIndex===null&&q.gridRevision===2&&!q.packId.startsWith('base'));
