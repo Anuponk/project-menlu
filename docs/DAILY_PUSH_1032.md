@@ -4,6 +4,19 @@ Le défi se découvre dans Lumen même si l’appareil refuse les notifications.
 Le rappel facultatif de la V1 vise 18 h dans le fuseau courant de l’appareil.
 L’heure de Paris continue de déterminer la date officielle du défi.
 
+## Refus mémorisé par le navigateur de l'app (#1034, 1er décembre 2026)
+
+Recette Pixel : Android autorisait Lumen (interrupteur allumé, aucune catégorie
+désactivée), mais le navigateur de l'app répondait encore « refusé », un état
+mémorisé depuis une ancienne version. Il ne relit le réglage d'Android que lorsque
+la page redemande l'autorisation. Or, depuis la 1.0.8, « Autoriser les
+notifications » ouvrait directement le réglage, et le retour se contentait de
+relire l'état : la redemande n'était faite que par « Vérifier à nouveau », masqué.
+Désormais, le toucher redemande d'abord l'autorisation, dans le geste du joueur.
+Si Android autorise déjà Lumen, l'appareil s'inscrit aussitôt, sans écran de
+réglage. Sinon, le réglage s'ouvre et le retour redemande une fois. Aucune
+manipulation n'est demandée au joueur.
+
 ## Diagnostic sur l'appareil (#1034, 1er décembre 2026)
 
 Constat serveur du 1er décembre : la clé VAPID et l'accès en aperçu sont prêts, mais
