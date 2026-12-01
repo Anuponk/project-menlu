@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import {connectBrowser,navigateAndWait,acknowledgeLearningMilestones} from './cdp-client.mjs';
+import {connectBrowser,navigateAndWait,acknowledgeLearningMilestones,openV2Quest} from './cdp-client.mjs';
 import {canonicalQuestList} from '../src/campaign/canonical-quests.js';
 import {currentCatalogueOrigin} from '../src/campaign/catalogue-origin.js';
-const browser=await connectBrowser({legacyUx:true}),{send,evaluate}=browser,results=[];
+const browser=await connectBrowser(),{send,evaluate}=browser,results=[];
 const quests=canonicalQuestList(),url=process.env.LUMEN_TEST_URL||'http://127.0.0.1:8000/';
 await send('Page.enable');await send('Runtime.enable');
 // UI layout fixtures do not test service-worker installation. Its first-install
@@ -38,7 +38,9 @@ async function assertHelpPlacement(cardId,buttonId,safeBottom=0){
  assert(placement.cardTop>=placement.boardBottom-0.1||placement.cardRight<=placement.boardLeft+0.1||placement.cardLeft>=placement.boardRight-0.1,'Assistance never covers a cell: '+JSON.stringify(placement));
  assert(placement.cardBottom<=placement.viewportBottom-safeBottom+0.1,'Assistance fits inside the safe viewport: '+JSON.stringify(placement));
  assert(placement.closeBottom<=placement.cardBottom+0.1&&placement.closeHeight>=44&&placement.closeHit,'Dismiss control is visible and operable: '+JSON.stringify(placement));
- assert(placement.overlapsCommands,'Assistance can use the space occupied by commands: '+JSON.stringify(placement));
+ // #1115: #791 lets assistance use the commands' space without requiring it. In the
+ // shipped V2 the hint sits under the commands (E11, #1098) while the guided-check card
+ // may still take their place: the cell, viewport and dismiss guarantees above hold.
 }
 async function resetSyntheticTouchGesture(){
  const point=await evaluate(`(()=>{const r=document.querySelector('.status').getBoundingClientRect();return {x:r.left+4,y:r.top+r.height/2}})()`);
@@ -175,15 +177,19 @@ try{
   assert.equal(await evaluate(`document.getElementById('accountPassword').autocomplete`),'current-password');
   await evaluate(`document.getElementById('accountSignupTab').click()`);
   assert.equal(await evaluate(`document.getElementById('accountPassword').autocomplete`),'new-password');
-  await evaluate(`document.getElementById('accountOptinLater').click();document.getElementById('openSky').click();document.querySelector('#adventureRail [data-pack-id="base-real-sky"]').click();document.querySelector('#sectorTabs [data-content-id="real-01"]').click()`);
+  await evaluate(`document.getElementById('accountOptinLater').click()`);
   const next=quests[6];
-  await evaluate(`document.querySelector('#puzzleGrid [data-quest-id="${next.id}"]').click();${REPLAY_FROM_REVIEW}`);
+  // #1115: the locked quest touched from the shipped V2 Mon ciel row.
+  assert.equal(await openV2Quest(evaluate,{constellationId:next.constellationId,questId:next.id}),'ok');
+  await evaluate(REPLAY_FROM_REVIEW);
   assert.equal(await evaluate(`document.getElementById('accountOptin').hidden`),false,'Trying the locked quest explains the required account again');
  });
  for(const [w,h] of [[360,640],[1440,900]])for(const played of [quests[2],quests.find(q=>q.legacyIndex===null),quests.filter(q=>q.constellationId===quests[0].constellationId).at(-1)])await check(`566 completed quest ${played.id} navigation ${w}`,async()=>{
   await fixture(w,h);
   // Close the first-visit help, then enter through actual map/replay adapters.
-  await evaluate(`lumenDiagnostics.setupQuest(2);document.getElementById('openSky').click();document.querySelector('#adventureRail [data-pack-id="${played.packId}"]').click();document.querySelector('#sectorTabs [data-content-id="${played.constellationId}"]').click();document.querySelector('#puzzleGrid [data-quest-id="${played.id}"]').click();${REPLAY_FROM_REVIEW};document.getElementById('questStart').hidden=true`);
+  await evaluate(`lumenDiagnostics.setupQuest(2)`);
+  assert.equal(await openV2Quest(evaluate,{constellationId:played.constellationId,questId:played.id}),'ok');
+  await evaluate(`${REPLAY_FROM_REVIEW};document.getElementById('questStart').hidden=true`);
   await acknowledgeLearningMilestones(evaluate);
   const state=await evaluate(`({visible:!!document.getElementById('completedQuestNext')&&!document.getElementById('completedQuestNext').hidden,attempt:localStorage.getItem('lumenQaActiveAttemptV1'),label:document.getElementById('campaignMapLabel').textContent,progress:JSON.stringify(lumenDiagnostics.snapshot().progress)})`);
   assert(state.visible,'Completed quest needs Quête suivante '+JSON.stringify({attempt:state.attempt,label:state.label}));
@@ -194,7 +200,9 @@ try{
    if(w<900){await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[pos]});await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})}else{await send('Input.dispatchMouseEvent',{type:'mousePressed',...pos,button:'left',clickCount:1});await send('Input.dispatchMouseEvent',{type:'mouseReleased',...pos,button:'left',clickCount:1})}
   }
   const next=quests[quests.findIndex(q=>q.id===played.id)+1];
-  assert.match(await evaluate(`document.getElementById('campaignMapLabel').textContent`),new RegExp('^Quête '+next.ordinal+' '));
+  // Owner decision (#1115): V2 numbers quests within their constellation (« Quête x/10 »).
+  const members=quests.filter(q=>q.constellationId===next.constellationId);
+  assert.match(await evaluate(`document.querySelector('#v2PlayHead')?.textContent||''`),new RegExp('Quête '+(members.findIndex(q=>q.id===next.id)+1)+'/'+members.length));
   assert.equal(await evaluate(`JSON.stringify(lumenDiagnostics.snapshot().progress)`),state.progress,'Navigation awards nothing');
  });
 }finally{fs.writeFileSync(process.argv[2]||path.join(os.tmpdir(),'lumen-ux-browser.json'),JSON.stringify({results,errors:browser.errors},null,2));await send('Browser.close').catch(()=>{})}
