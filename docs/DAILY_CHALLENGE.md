@@ -412,6 +412,10 @@ ex æquo restent distincts : un retrait peut laisser un trou de rang historique.
 Les compteurs du tableau V2 décrivent les participants encore visibles, sans
 exposer les profils retirés ni réécrire leurs anciens résultats.
 
+Depuis le lot 5 de #1115 (`20261201120000_competition_account_guard_1115`), les classements
+ne dépendent plus de l’interrupteur `ux_v2_public` : tout compte connecté non anonyme les
+lit, une session anonyme reste refusée (`42501`, même message qu’avant).
+
 La recette serveur finale passe par PostgREST avec deux sessions de test existantes
 (bêta et ordinaire) et l’accès anonyme, sans créer de compte ni modifier de droit.
 `scripts/competition-postgrest-smoke.mjs --preflight` vérifie d’abord ces sessions et

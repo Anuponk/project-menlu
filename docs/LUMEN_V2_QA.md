@@ -341,6 +341,12 @@ tourner en V2, garder sa couverture métier, puis retirer son recours au banc.
 5. **Serveur, séparé et facultatif** : déplacer la garde de
    `lumen_competition_ranking` avant de figer ou retirer `ux_v2_public` ;
    migration additive, activation distincte, accord explicite.
+   **Accord du propriétaire (1er décembre), fait** : migration
+   `20261201120000_competition_account_guard_1115`. La fonction est celle de #1101,
+   identique à la production (empreinte vérifiée) ; seule la garde change. Tout compte
+   connecté non anonyme lit les classements, quel que soit `ux_v2_public`.
+   Fixture SQL : interrupteurs éteints, un compte ordinaire est admis, une session
+   anonyme ou sans compte reste refusée. `ux_v2_public` peut désormais être figé.
 
 Chaque lot : tests ciblés et `npm run test:affected`, CI complète, recette
 mobile et desktop puis Pixel (invité, compte, démarrage à froid, hors ligne
