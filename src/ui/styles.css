@@ -2910,6 +2910,14 @@ html[data-ux="v2"] #dailyBanner{display:none}
 .v2-hint-close{flex:none;width:40px;height:40px;min-height:40px;padding:0;border:0;border-radius:10px;background:transparent;color:#cfe9f5;font-size:16px;pointer-events:auto}
 .v2-hint-close:focus-visible{outline:2px solid var(--lumen-cyan);outline-offset:-2px}
 .v2-hint-daily{position:fixed;top:auto;left:auto;right:8px;bottom:calc(66px + env(safe-area-inset-bottom));z-index:1440}
+/* #1057 Advent dressing (Défis V2): only while the season runs and only on Advent days.
+   Decoration sits in existing space (no added height) and never takes pointer events. */
+.v2-advent-chip{display:none}
+[data-seasonal='winter-stars'] .v2-advent-chip{display:inline-block;padding:2px 8px;line-height:16px;border-color:#e8cd8d80;color:#f3dca4;background:#163c3a;white-space:nowrap}
+[data-seasonal='winter-stars'] .v2-competition-heading[data-advent]{position:relative}
+[data-seasonal='winter-stars'] .v2-competition-heading[data-advent]::before{content:"";position:absolute;inset:-12px 0 auto;height:12px;background:var(--winter-lights);background-size:72px 16px;opacity:.85;pointer-events:none}
+[data-seasonal='winter-stars'] .v2-competition-sheet[data-advent="day"] .ranking-step-1{box-shadow:0 0 0 1px #e8cd8d,0 0 12px #e8cd8d33}
+@media (prefers-reduced-motion:reduce){[data-seasonal='winter-stars'] .v2-competition-heading[data-advent]::before{animation:none}}
 .v2-competition-note{margin:2px 0 0;font-size:13px;color:#c9c5e4}
 .v2-week-progress{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border:1px solid #36516a;border-radius:10px;background:#192c40}
 .v2-week-count{margin:0;font-weight:700}.v2-week-count strong{font-size:26px;color:#8fe6ff;margin-right:4px}

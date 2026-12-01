@@ -456,6 +456,86 @@ try {
         'header period fits at ' + width,
       );
   }
+  // #1057: Advent dressing of Défis (V2). The season is forced on/off on <body> so
+  // the check does not depend on the real date; data and network are unchanged.
+  for (const width of [320, 390]) {
+    await send('Emulation.setDeviceMetricsOverride', {
+      width,
+      height: 740,
+      mobile: true,
+      deviceScaleFactor: 1,
+    });
+    if (installed)
+      await send('Page.removeScriptToEvaluateOnNewDocument', { identifier: installed });
+    await evaluate(
+      `(()=>{try{localStorage.removeItem('__competitionSeeded');localStorage.removeItem('__dailyRun')}catch{}})()`,
+    );
+    installed = (
+      await send('Page.addScriptToEvaluateOnNewDocument', {
+        source: competitionFixture('fr', true, '2026-12-02'),
+      })
+    ).identifier;
+    // The shared fixture's week is 23–29 November; serve the Advent week 30 Nov–6 Dec.
+    const weekPatch = await send('Page.addScriptToEvaluateOnNewDocument', {
+      source: `(()=>{const make=window.supabase.createClient;window.supabase.createClient=(...a)=>{const c=make(...a),rpc=c.rpc;c.rpc=async(name,args)=>{
+        if(name==='lumen_daily_week'){const today='2026-12-02',base=new Date((args?.p_day||today)+'T12:00:00Z'),mon=new Date(+base-((base.getUTCDay()+6)%7)*864e5);
+          const days=Array.from({length:7},(_,i)=>{const d=new Date(+mon+i*864e5).toISOString().slice(0,10);return d>today?{day:d,state:'future'}:{day:d,state:'completed',final:d<today,run:{day:d,status:'completed',seconds:60,score:60}}});
+          return {data:{monday:mon.toISOString().slice(0,10),days,scoring:'chrono',closed:false,premium:false,required:3,completed:3,server_now:today+'T12:00:00Z'}}}
+        return rpc(name,args)};return c}})()`,
+    });
+    await navigateAndWait({ send, evaluate }, 'Page.navigate', { url: BASE });
+    await sleep(1400);
+    await acknowledgeLearningMilestones(evaluate);
+    await click('#v2Nav [data-v2-tab="rankings"]');
+    await settled();
+    const look = (day) =>
+      evaluate(
+        `(async()=>{${day ? `document.querySelector('[data-daily-day="${day}"]').click();` : `document.querySelector('[data-competition-week]').click();`}
+        await new Promise(r=>setTimeout(r,500));const h=document.querySelector('.v2-competition-heading'),chip=h?.querySelector('.v2-advent-chip'),sheet=document.querySelector('.v2-competition-sheet');
+        const deco=h?getComputedStyle(h,'::before').backgroundImage:'none',step=document.querySelector('.v2-competition-sheet .ranking-step-1');
+        return {advent:h?.dataset.advent??null,chip:chip&&getComputedStyle(chip).display!=='none'?chip.textContent:null,label:chip?.getAttribute('aria-label')??null,
+          garland:deco!=='none'&&deco!=='',podium:step?getComputedStyle(step).boxShadow!=='none':null,height:Math.round(h.getBoundingClientRect().height),
+          scrollX:document.documentElement.scrollWidth>innerWidth,filters:document.querySelectorAll('.v2-competition-sheet [aria-pressed]').length}})()`,
+        true,
+      );
+    await evaluate(`document.body.dataset.seasonal='winter-stars'`);
+    const advent = await look('2026-12-02');
+    assert.equal(advent.advent, 'day');
+    assert.equal(advent.chip, '✧ 2/24', 'the Advent case number on the existing heading');
+    assert.equal(advent.label, 'Défi de l’Avent, Jour 2/24');
+    assert.equal(advent.garland, true, 'a small garland in the existing space');
+    if (advent.podium !== null)
+      assert.equal(advent.podium, true, 'a discreet gold accent around the podium');
+    assert.equal(advent.scrollX, false, 'no horizontal scroll at ' + width);
+    const outside = await look('2026-11-30');
+    assert.equal(outside.advent, null, 'a day outside the event gets no case number');
+    assert.equal(outside.chip, null);
+    const week = await look(null);
+    assert.equal(week.advent, 'week', 'Ma semaine: palette and motif in its heading only');
+    assert.equal(week.chip, null, 'no case number on the week');
+    assert.equal(week.garland, true, 'the week heading keeps the garland motif');
+    await evaluate(`delete document.body.dataset.seasonal`);
+    const normal = await look('2026-12-02');
+    assert.equal(
+      normal.chip,
+      null,
+      'outside the season (from 25 December) the normal theme returns',
+    );
+    assert.equal(normal.garland, false);
+    assert.equal(normal.height, advent.height, 'the dressing adds no height to the ranking');
+    await capture('08-normal-day-' + width);
+    const normalWeek = await look(null);
+    assert.equal(normalWeek.garland, false);
+    assert.equal(normalWeek.height, week.height, 'the week dressing adds no height either');
+    await evaluate(`document.body.dataset.seasonal='winter-stars'`);
+    await look('2026-12-02');
+    await capture('06-advent-day-' + width);
+    await evaluate(`document.querySelector('[data-competition-week]').click()`);
+    await sleep(500);
+    await capture('07-advent-week-' + width);
+    await send('Page.removeScriptToEvaluateOnNewDocument', { identifier: weekPatch.identifier });
+    results.push({ adventDressing: width });
+  }
   results.push({
     directPlay: true,
     selector: true,
