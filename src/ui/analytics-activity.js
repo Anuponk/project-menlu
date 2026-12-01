@@ -4,6 +4,7 @@
 // mesuré », never 0; the current Paris day is incomplete; every block names its
 // source, denominator and coverage; no account identifier is ever received.
 import {createTranslator} from './i18n.js';
+import {renderQuotaPlayers} from './analytics-quota-players.js';
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const num=value=>value===null||value===undefined||value===''||!Number.isFinite(Number(value))?null:Number(value);
 const round1=value=>value===null?null:Math.round(value*10)/10;
@@ -115,7 +116,7 @@ function filters(f,tr){
   +'<label class="act-check"><input type="checkbox" data-activity-filter="includeInternal"'+(f.includeInternal?' checked':'')+'> '+esc(tr('includeInternal'))+'</label></form>';
 }
 
-export function renderActivityCockpit(host,{activity,conversion,simulation,filters:f=ACTIVITY_DEFAULTS,status='',onFilter=()=>{},t=french,locale='fr'}={}){
+export function renderActivityCockpit(host,{activity,conversion,simulation,quotaPlayers=null,filters:f=ACTIVITY_DEFAULTS,status='',onFilter=()=>{},t=french,locale='fr'}={}){
  if(!host)return;
  const {tr,fmt,when,pctText}=tools(t,locale);
  const m=buildActivityModel(activity,conversion,simulation);
@@ -164,6 +165,8 @@ export function renderActivityCockpit(host,{activity,conversion,simulation,filte
   +contract(tr('limitsDefinition',{any:fmt(o.daysReachAny),anyRate:pctText(m.premium.reachAnyRate),blockedDays:fmt(l.blockedPlayerDays),start:m.eventsStart||'—'}))
   +chart('actLimits','chartLimits',m.days.map((d,i)=>({...d,blocks:(m.shopDays[i]?.blocksNew??0)+(m.shopDays[i]?.blocksReplay??0),covered:d.newLimit!==null})),
     [{key:'reachNew',labelKey:'reachedNewShort',tone:'a'},{key:'blocks',labelKey:'blockedShort',tone:'b'}])
+  // #1164: blocks and shop openings per player and per day, same period and internal filter.
+  +(quotaPlayers?'<div data-quota-players></div>':'')
   +'<h4>'+esc(tr('simTitle',{replay:fmt(replayLimit)}))+'</h4>'
   +(sim.length?table([tr('quota'),tr('simReachNew'),tr('simReachAny'),tr('simPlayers'),tr('simBeyond')],sim.map(x=>{const current=num(x.newQuota)===newLimit;
     return {current,cells:[fmt(num(x.newQuota))+(current?tr('inForce'):''),pctText(num(x.pctDaysReachNew)),pctText(num(x.pctDaysReachAny)),fmt(num(x.players)-num(x.playersNeverReaching))+' / '+fmt(num(x.players)),pctText(num(x.pctAttemptsBeyond))]}}))
@@ -195,6 +198,7 @@ export function renderActivityCockpit(host,{activity,conversion,simulation,filte
  ):'<p class="analytics-unavailable" role="status">'+esc(tr('convUnavailable'))+'</p>');
  host.innerHTML=head+activityBlock+timeBlock+quotaBlock+convBlock;
  bind(host,f,onFilter);
+ if(quotaPlayers)renderQuotaPlayers(host.querySelector('[data-quota-players]'),{...quotaPlayers,filters:f,t,locale});
 }
 // #1044: one shared readout per daily chart. Touch and click (phones have no hover),
 // keyboard focus and mouse hover all show the bar's own label: date and exact value.

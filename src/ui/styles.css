@@ -2201,6 +2201,25 @@ html[data-daily-boot] #localPersistenceStatus{visibility:visible}
 .act-funnel-track{display:block;height:8px;border-radius:4px;background:#17324a;overflow:hidden;margin:3px 0}.act-funnel-track i{display:block;height:100%;background:#3987e5;border-radius:4px}
 .act-dist-row{display:grid;grid-template-columns:90px 1fr 36px;gap:8px;align-items:center;font-size:13px;margin:4px 0}.act-dist-row strong{text-align:right}
 .act-settings{font-size:13px;color:#d7e6f2;margin:6px 0 10px}.act-current th,.act-current td{background:rgba(57,135,229,.16)}
+/* #1164: blocks and shop openings per player and per day. The nickname column stays
+   in place while the days scroll; a day that is not covered is not a zero. */
+.act-players{margin:14px 0 6px}.act-players h4{margin:0 0 6px}
+.act-players-tools{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:0 0 6px;font-size:13px;color:#b9cddd}
+.act-players-views{display:inline-flex;border:1px solid #2b4a61;border-radius:10px;overflow:hidden}
+.act-players-views button{min-height:36px;padding:4px 12px;border:0;background:#0d1c2b;color:#b9cddd;font:inherit;font-weight:700}
+.act-players-views button[aria-pressed="true"]{background:#3987e5;color:#fff}
+.act-players-views button:focus-visible,.act-players-pages button:focus-visible,.act-players-wrap:focus-visible{outline:2px solid #8deafa;outline-offset:-2px}
+/* The scroller starts at its right end (most recent days), also after the section was hidden. */
+.act-players-wrap{direction:rtl}.act-players-table{direction:ltr}
+.act-players-summary{margin:0 0 4px;font-size:12px;color:#9fb1c8}
+.act-players-table .act-sticky{position:sticky;left:0;z-index:1;max-width:38vw;overflow:hidden;text-overflow:ellipsis;background:#0e1d2c;box-shadow:1px 0 0 #2b4a61;text-align:left}
+.act-players-table .act-sticky small{color:#8aa3b8;margin-right:4px}.act-players-table .act-sticky i{color:#9fb1c8}
+.act-players-table .act-total{position:sticky;right:0;z-index:1;background:#0e1d2c;box-shadow:-1px 0 0 #2b4a61;font-weight:700;color:#e6f1fb}.act-players-table .act-zero{color:#5f7688}
+.act-players-table .act-today{background:rgba(57,135,229,.16)}.act-players-table .act-uncovered{color:#6d7f8e;background:repeating-linear-gradient(135deg,transparent 0 5px,rgba(120,140,160,.1) 5px 10px)}
+.act-players-table tfoot th,.act-players-table tfoot td{border-top:2px solid #2b4a61;font-weight:700}
+.act-players-pages{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 0;font-size:12px;color:#b9cddd}
+.act-players-pages button{min-height:36px;padding:4px 12px;border:1px solid #2b4a61;border-radius:9px;background:#0d1c2b;color:#e6f1fb;font:inherit}.act-players-pages button:disabled{opacity:.4}
+.act-players-legend,.act-players-status{margin:6px 0 0;font-size:12px;color:#9fb1c8}
 @media (max-width:520px){.analytics-activity .act-filters select{max-width:120px}.act-dist-row{grid-template-columns:70px 1fr 30px}}
 .analytics-activity .admin-kpi small{display:block;margin-top:3px;font-size:11px;color:#9fb1c8}
 #adminCockpit[data-analytics-current="activity"] .admin-cockpit-period{display:none}
