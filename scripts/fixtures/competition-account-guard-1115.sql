@@ -10,20 +10,20 @@ begin
  perform set_config('request.jwt.claims',json_build_object('sub',u,'is_anonymous',false)::text,true);
  -- The scope is checked after the access guard: an invalid one proves admission.
  begin
-  perform public.lumen_competition_ranking('adventure','x',0,null,'nope',0,13);
+  perform lumen_commands.competition_ranking('adventure','x',0,null,'nope',0,13);
   raise exception 'invalid scope accepted';
  exception when invalid_parameter_value then null;
  end;
  perform set_config('request.jwt.claims',json_build_object('sub',u,'is_anonymous',true)::text,true);
  begin
-  perform public.lumen_competition_ranking('adventure','x',0,null,'general',0,13);
+  perform lumen_commands.competition_ranking('adventure','x',0,null,'general',0,13);
   raise exception 'anonymous Auth session admitted';
  exception when insufficient_privilege then null;
  end;
  perform set_config('request.jwt.claim.sub','',true);
  perform set_config('request.jwt.claims','{}',true);
  begin
-  perform public.lumen_competition_ranking('adventure','x',0,null,'general',0,13);
+  perform lumen_commands.competition_ranking('adventure','x',0,null,'general',0,13);
   raise exception 'no account admitted';
  exception when insufficient_privilege then null;
  end;
