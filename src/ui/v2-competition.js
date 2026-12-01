@@ -368,7 +368,8 @@ export function createV2Competition({
         heading.dataset.advent = 'day';
         if (selected?.mark !== 'missed') {
           // Compact and language-neutral on screen (« ✧ 2/24 »); the label says it in full.
-          const index = Math.round((Date.parse(state.day) - Date.parse(advent.event.start)) / 864e5) + 1;
+          const index =
+            Math.round((Date.parse(state.day) - Date.parse(advent.event.start)) / 864e5) + 1;
           const chip = el('span', 'v2-competition-chip v2-advent-chip', '✧ ' + index + '/24');
           chip.setAttribute('aria-label', advent.title + ', ' + advent.dayLabel);
           heading.append(chip);
