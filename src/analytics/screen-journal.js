@@ -1,11 +1,15 @@
 // #1078 screens opened (docs/ANALYTICS_1078.md). A counter, not a timeline: for the
 // signed-in account, how many times each screen was opened per Europe/Paris day and
 // from which screen. No timestamp of a visit, no grid gesture, no content. A screen
-// re-rendered or shown again without leaving it is one opening. Counters are batched
-// (≤ 20 per call), each batch carries its own identifier so a resent batch counts
-// once, kept offline in a small bounded queue, and sent when the app goes to the
-// background or 30 s after the last opening: no polling, and no retry loop after a failure
-// (the next opening or the next background passage tries again).
+// re-rendered or shown again without leaving it is one opening.
+//
+// Footprint, on purpose minimal: openings are counted in memory only. Nothing is
+// written to local storage while the player navigates. Counters are sealed into a
+// batch (≤ 20 per call, own identifier so a resent batch counts once) when the app
+// goes to the background or 30 s after the last opening. Only a batch whose sending
+// failed is kept locally (bounded) for the next attempt. No polling and no retry
+// loop after a failure: the next opening or the next background passage tries again.
+// Counters still in memory when the app is killed are lost; that is accepted.
 export const SCREENS=Object.freeze(['play','sky','constellation','challenges','rankings','social','account']);
 const BATCH=20,PENDING_LIMIT=60,OUTBOX_LIMIT=5,COUNT_LIMIT=500,KEY='lumenScreenJournalV1:';
 const parisDay=at=>{
@@ -24,27 +28,24 @@ export function screenFor(state,{skyDetail=false,competitionMode=null,accountOpe
 }
 
 export function createScreenJournal({rpc,storage=globalThis.localStorage,now=()=>Date.now(),randomId=()=>globalThis.crypto?.randomUUID?.()||String(Math.random()).slice(2)+String(now()),setTimer=globalThis.setTimeout,clearTimer=globalThis.clearTimeout,debounceMs=30000,day=parisDay}={}){
- // pending: counters still open; outbox: sealed batches waiting for the server.
- let owner=null,pending={},outbox=[],last=null,timer=null,sending=null;
- const read=o=>{
-  try{
-   const v=JSON.parse(storage?.getItem(KEY+o)||'null');
-   return {pending:v?.pending&&typeof v.pending==='object'&&!Array.isArray(v.pending)?v.pending:{},outbox:Array.isArray(v?.outbox)?v.outbox.slice(-OUTBOX_LIMIT):[]};
-  }catch{return {pending:{},outbox:[]}}
- };
- const write=()=>{
+ // pending: counters in memory; outbox: sealed batches waiting for the server.
+ let owner=null,pending={},outbox=[],stored=false,last=null,timer=null,sending=null;
+ const valid=b=>b&&typeof b.id==='string'&&Array.isArray(b.views)&&b.views.length<=BATCH;
+ const read=o=>{try{const v=JSON.parse(storage?.getItem(KEY+o)||'null');return Array.isArray(v?.outbox)?v.outbox.filter(valid).slice(-OUTBOX_LIMIT):[]}catch{return []}};
+ // Local storage only ever holds batches that could not be sent.
+ const persist=()=>{
   if(!owner)return;
   try{
-   if(Object.keys(pending).length||outbox.length)storage?.setItem(KEY+owner,JSON.stringify({pending,outbox}));
-   else storage?.removeItem(KEY+owner);
+   if(outbox.length){storage?.setItem(KEY+owner,JSON.stringify({outbox}));stored=true}
+   else if(stored){storage?.removeItem(KEY+owner);stored=false}
   }catch{}
  };
  function use(nextOwner){
   nextOwner=nextOwner||null;
   if(nextOwner===owner)return;
   if(timer){clearTimer(timer);timer=null}
-  owner=nextOwner;last=null;
-  ({pending,outbox}=owner?read(owner):{pending:{},outbox:[]});
+  owner=nextOwner;last=null;pending={};
+  outbox=owner?read(owner):[];stored=outbox.length>0;
  }
  // Sent once the player has stopped changing screens for a while (or on background).
  function schedule(delay=debounceMs){if(!owner)return;if(timer)clearTimer(timer);timer=setTimer(()=>{timer=null;void flush()},delay)}
@@ -55,7 +56,7 @@ export function createScreenJournal({rpc,storage=globalThis.localStorage,now=()=
   const key=day(now())+'|'+screen+'|'+(last??'none');
   if(!(key in pending)&&Object.keys(pending).length>=PENDING_LIMIT)seal();
   pending[key]=Math.min(COUNT_LIMIT,(pending[key]||0)+1);
-  last=screen;write();schedule();return true;
+  last=screen;schedule();return true;
  }
  function seal(){
   const items=Object.entries(pending).map(([key,count])=>{const [d,screen,previous]=key.split('|');return {day:d,screen,previous,count}});
@@ -66,7 +67,7 @@ export function createScreenJournal({rpc,storage=globalThis.localStorage,now=()=
  async function flush(){
   if(sending)return sending;
   if(!owner||typeof rpc!=='function')return {sent:0};
-  if(Object.keys(pending).length){seal();write()}
+  if(Object.keys(pending).length)seal();
   if(!outbox.length)return {sent:0};
   const who=owner,batch=outbox[0];
   sending=(async()=>{
@@ -74,7 +75,8 @@ export function createScreenJournal({rpc,storage=globalThis.localStorage,now=()=
    if(owner!==who)return {sent:0};
    // Accepted, already applied, or refused as invalid: the batch is settled.
    const settled=!result?.error||result.error?.code==='22023';
-   if(settled){outbox=outbox.filter(b=>b.id!==batch.id);write()}
+   if(settled)outbox=outbox.filter(b=>b.id!==batch.id);
+   persist();
    return {sent:result?.error?0:batch.views.length,more:settled&&outbox.length>0};
   })().finally(()=>{sending=null});
   const done=await sending;

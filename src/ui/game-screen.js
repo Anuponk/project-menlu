@@ -7687,5 +7687,5 @@ wireLumenErasureControls();
 window.runHintTests=runHintTests;
 window.lumenDiagnostics=createDiagnostics(testModel,{init,runHintTests,setSoundEnabled,closeTutorial,hideSuccess,render,
  consumeArrival:()=>{v2Arrived=true;delete document.documentElement.dataset.v2Boot;if(!document.getElementById('mapModal').hidden)document.getElementById('closeMap')?.click()}});
-Object.assign(window.lumenDiagnostics,{uxArrived:()=>v2Arrived,dailyEntry:()=>dailyEntry?{...dailyEntry}:null,skySnapshot:()=>skyNavigation.snapshot(),setSkyCatalogue:(model,{reset=true}={})=>{mapCatalogueOverride=model;if(reset)skyNavigation.open();else skyNavigation.render()},refreshSky:()=>skyNavigation.render()});
+Object.assign(window.lumenDiagnostics,{uxArrived:()=>v2Arrived,screens:()=>screenJournal?.snapshot()??null,dailyEntry:()=>dailyEntry?{...dailyEntry}:null,skySnapshot:()=>skyNavigation.snapshot(),setSkyCatalogue:(model,{reset=true}={})=>{mapCatalogueOverride=model;if(reset)skyNavigation.open();else skyNavigation.render()},refreshSky:()=>skyNavigation.render()});
 }

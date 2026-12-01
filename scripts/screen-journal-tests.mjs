@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import { createScreenJournal, screenFor, SCREENS } from '../src/analytics/screen-journal.js';
 
 // #1078 · Screens opened: a counter per Paris day, screen and previous screen; one
-// opening per arrival; signed-in accounts only; batches resent with the same
-// identifier; bounded offline queue; no retry loop.
+// opening per arrival; signed-in accounts only; counted in memory, nothing stored while
+// navigating; a failed batch is kept and resent with the same identifier; bounded; no
+// retry loop.
 assert.deepEqual(SCREENS, ['play', 'sky', 'constellation', 'challenges', 'rankings', 'social', 'account']);
 assert.ok(!SCREENS.includes('shop'), 'the shop is measured by the commerce journal, not twice');
 
@@ -75,7 +76,7 @@ function setup({ fail = () => false } = {}) {
     '2026-12-01|sky|constellation': 1,
     '2026-12-01|play|constellation': 1,
   });
-  assert.ok(store.has('lumenScreenJournalV1:owner-a'), 'kept locally until sent');
+  assert.equal(store.size, 0, 'nothing is written to local storage while navigating');
   assert.equal(timers.filter(Boolean).length, 1, 'one pending send, re-armed by each opening');
   assert.equal(timers.filter(Boolean)[0].ms, 30000);
   assert.equal(calls.length, 0, 'nothing is sent while the player is navigating');
@@ -86,7 +87,7 @@ function setup({ fail = () => false } = {}) {
   assert.equal(calls[0].args.p_batch_id, 'batch-000001');
   assert.deepEqual(calls[0].args.p_views[1], { day: '2026-12-01', screen: 'constellation', previous: 'sky', count: 2 });
   assert.deepEqual(Object.keys(calls[0].args.p_views[0]).sort(), ['count', 'day', 'previous', 'screen'], 'counters only: no time, no identifier');
-  assert.equal(store.size, 0, 'settled batches leave nothing behind');
+  assert.equal(store.size, 0, 'a batch sent at once never touches local storage');
   await journal.flush();
   assert.equal(calls.length, 1, 'nothing to send, no call');
 }
@@ -104,12 +105,13 @@ function setup({ fail = () => false } = {}) {
 
 // A failed send keeps the batch with the same identifier and does not loop.
 {
-  const { journal, calls, timers, make } = setup({ fail: (n) => n === 1 });
+  const { journal, calls, timers, make, store } = setup({ fail: (n) => n === 1 });
   journal.use('owner-a');
   journal.view('sky');
   const armed = timers.filter(Boolean).length;
   assert.equal((await journal.flush()).sent, 0);
   assert.equal(journal.snapshot().outbox.length, 1);
+  assert.deepEqual(Object.keys(JSON.parse(store.get('lumenScreenJournalV1:owner-a'))), ['outbox'], 'only the failed batch is kept locally');
   assert.equal(timers.filter(Boolean).length, armed, 'no retry is scheduled after a failure');
   // The page reloads: the sealed batch is still there, and is resent as it was.
   const again = make();
@@ -119,6 +121,7 @@ function setup({ fail = () => false } = {}) {
   assert.equal(calls[1].args.p_batch_id, calls[0].args.p_batch_id, 'same identifier: the server counts it once');
   assert.deepEqual(calls[1].args.p_views, calls[0].args.p_views);
   assert.equal(again.snapshot().outbox.length, 0);
+  assert.equal(store.size, 0, 'once sent, the local copy is removed');
 }
 
 // A batch refused as invalid is dropped, never resent.
@@ -132,9 +135,10 @@ function setup({ fail = () => false } = {}) {
   assert.equal(calls.length, 1);
 }
 
-// Accounts never share a queue; changing account resets the chain.
+// Accounts never share counters; changing account resets the chain and drops what was
+// still in memory (never attributed to the next account).
 {
-  const { journal, calls } = setup();
+  const { journal, calls, store } = setup({ fail: (n) => n === 2 });
   journal.use('owner-a');
   journal.view('sky');
   journal.use('owner-b');
@@ -142,12 +146,32 @@ function setup({ fail = () => false } = {}) {
   journal.view('sky');
   assert.deepEqual(Object.keys(journal.snapshot().pending), ['2026-12-01|sky|none'], 'no previous screen from another account');
   await journal.flush();
+  assert.equal(calls.length, 1);
+  journal.view('play');
+  await journal.flush(); // fails: kept for owner-b only
+  assert.deepEqual([...store.keys()], ['lumenScreenJournalV1:owner-b']);
   journal.use('owner-a');
-  assert.deepEqual(Object.keys(journal.snapshot().pending), ['2026-12-01|sky|none']);
+  assert.deepEqual(journal.snapshot().outbox, [], 'the other account never sees that batch');
   await journal.flush();
   assert.equal(calls.length, 2);
+  journal.use('owner-b');
+  assert.equal(journal.snapshot().outbox.length, 1);
+  assert.equal((await journal.flush()).sent, 1);
+  assert.equal(store.size, 0);
   journal.use(null);
   assert.equal(journal.view('play'), false, 'signed out: nothing recorded');
+}
+// A corrupted or foreign local copy is ignored, never sent.
+{
+  const { store, make, calls } = setup();
+  store.set('lumenScreenJournalV1:owner-a', '{"outbox":[{"id":7},{"views":"x"},null]}');
+  const journal = make();
+  journal.use('owner-a');
+  assert.deepEqual(journal.snapshot().outbox, []);
+  store.set('lumenScreenJournalV1:owner-c', '{broken');
+  journal.use('owner-c');
+  await journal.flush();
+  assert.equal(calls.length, 0);
 }
 
 // Bounded: batches of 20 counters at most, five sealed batches at most.

@@ -1149,12 +1149,12 @@ try {
   );
   results.push({ withoutGrant: 'v2', labReads: 0 });
   // #1078: screens opened are counted for the signed-in account, per day, with the
-  // screen they were reached from. One opening per arrival; nothing is sent while the
-  // player navigates (the counters wait locally for the background or a pause).
+  // screen they were reached from. One opening per arrival; nothing is sent nor stored
+  // while the player navigates (the counters wait in memory for the background or a pause).
   await open({ width: 390, height: 844 });
   const counted = () =>
     evaluate(
-      `(()=>{const v=JSON.parse(localStorage.getItem('lumenScreenJournalV1:${OWNER}')||'null');return Object.fromEntries(Object.entries(v?.pending??{}).map(([k,n])=>[k.split('|').slice(1).join('<'),n]))})()`,
+      `Object.fromEntries(Object.entries(lumenDiagnostics.screens()?.pending??{}).map(([k,n])=>[k.split('|').slice(1).join('<'),n]))`,
     );
   const go = async (expression) => {
     await evaluate(expression);
@@ -1173,10 +1173,10 @@ try {
     { 'sky<none': 1, 'constellation<sky': 1, 'sky<constellation': 1, 'challenges<sky': 1, 'social<challenges': 1, 'sky<social': 1, 'account<sky': 1 },
     'one opening per arrival, with the screen it came from; the same tab touched twice is one opening',
   );
-  assert.equal(
-    await evaluate(`Object.keys(localStorage).filter(k=>k.startsWith('lumenScreenJournalV1:')).length`),
-    1,
-    'one local queue, for the signed-in account only',
+  assert.deepEqual(
+    await evaluate(`({owner:lumenDiagnostics.screens().owner,stored:Object.keys(localStorage).filter(k=>k.startsWith('lumenScreenJournalV1:')).length})`),
+    { owner: OWNER, stored: 0 },
+    'counted in memory for the signed-in account: nothing is written to local storage while navigating',
   );
   results.push({ screensCounted: 7 });
   assert.deepEqual(errors, []);

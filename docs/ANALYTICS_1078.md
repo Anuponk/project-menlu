@@ -44,10 +44,13 @@ Table `lumen_commands.screen_views` (RLS, aucun accès client direct) : une lign
 
 `src/analytics/screen-journal.js`, alimenté par la barre V2 (`v2-shell.js`, rappel `onState`) :
 
-- compteurs cumulés localement, file bornée (60 compteurs ouverts, 5 lots scellés) ;
+- compteurs tenus **en mémoire uniquement** pendant la navigation : rien n'est écrit dans le stockage local tant que le joueur change d'écran ;
 - envoi au passage en arrière-plan, ou 30 secondes après la dernière ouverture ;
+- seul un lot dont l'envoi a échoué est conservé localement (clé `lumenScreenJournalV1:<compte>`, 5 lots au plus), puis retiré dès qu'il est envoyé ;
 - **aucun polling**, et aucune relance automatique après un échec : le prochain déclencheur réessaie avec le même identifiant de lot ;
-- files séparées par compte ; le changement de compte remet la chaîne à zéro.
+- compteurs séparés par compte ; le changement de compte remet la chaîne à zéro et abandonne ce qui était encore en mémoire.
+
+Empreinte volontairement minimale. Une première version écrivait les compteurs dans le stockage local à chaque ouverture ; sous forte charge, la suite `campaign-resume-browser-tests.mjs` échouait alors de façon répétée (progression locale préparée par le test non reprise après rechargement). Le mécanisme exact n'a pas été isolé ; l'écriture a été retirée du chemin de navigation et l'échec ne se reproduit plus. Le constat est suivi à part.
 
 ## 5. Lecture dans le cockpit
 
@@ -72,7 +75,7 @@ Lecture : une seule, à l'ouverture de la section ou au changement de la périod
 ## 6. Limites
 
 - Corrélation, pas causalité : une transition fréquente ne dit pas pourquoi.
-- Un compte qui ferme l'app avant l'envoi garde ses compteurs localement jusqu'à la prochaine ouverture connectée ; au-delà de sept jours ils sont refusés.
+- Les compteurs encore en mémoire sont perdus si l'app est tuée sans passer en arrière-plan : la mesure sous-estime alors légèrement. Un lot en échec attend localement la prochaine ouverture connectée ; au-delà de sept jours il est refusé.
 - Pas de parcours sur plusieurs écrans : seul l'écran précédent est connu.
 - Échantillon actuel très faible : les taux sont affichés avec leurs effectifs.
 
