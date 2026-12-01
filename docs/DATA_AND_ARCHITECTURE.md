@@ -1625,7 +1625,7 @@ validator, transaction ledger or permission to bypass a server guard.
 | `shards` | Verified wallet projection; unexplained scalar differences preserve both originals and hold |
 | `xp`, `skyScore` | Cumulative/derived compatibility policy; never evidence of a reconstructed spending history |
 | `daily`, `challenges` | Existing server/command ledgers; contradictory receipts hold |
-| `autonomySeen`, `fullBadgeIntroSeen`, `autoCrossUnlockSeen`, `speedBadgeIntroSeen` | Device acknowledgements; valid seen state is monotonic and grants no reward |
+| `autonomySeen`, `fullBadgeIntroSeen`, `autoCrossUnlockSeen`, `speedBadgeIntroSeen`, `badgesHintSeen`, `dailyHintSeen` (#1084) | Device acknowledgements; valid seen state is monotonic and grants no reward |
 | `skyHistoryVersion` | Coupled score-migration marker; equal-only during reconciliation, no generic version maximum |
 
 The audit reproduced two tutorial failures: coverage could accept a cloud copy

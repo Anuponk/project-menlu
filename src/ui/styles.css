@@ -1454,6 +1454,11 @@ body.daily-mode #board{box-shadow:0 0 0 3px var(--daily-accent),0 0 28px rgba(24
 @media(max-height:700px){.sky-reveal .victory-performance-ranked .victory-podium-slot,.sky-reveal .victory-podium-slot .ranking{min-height:140px}.sky-reveal .ranking-podium{min-height:112px}.sky-reveal .ranking .ranking-step-1,.sky-reveal .ranking-step-skeleton.ranking-step-1{min-height:100px!important}.sky-reveal .ranking .ranking-step-2,.sky-reveal .ranking-step-skeleton.ranking-step-2{min-height:88px!important}.sky-reveal .ranking .ranking-step-3,.sky-reveal .ranking-step-skeleton.ranking-step-3{min-height:78px!important}.sky-reveal .victory-performance-row{min-height:54px}}
 @media(max-width:360px){.sky-reveal .victory-reward{font-size:9px}.sky-reveal .victory-reward-icon{font-size:14px}.sky-reveal .sky-reveal-results .sky-reveal-actions .sky-reveal-secondary{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.victory-particle,.sky-reveal .victory-reward-new{animation:none!important}.victory-celebration-layer{display:none}}
+/* #1086 V2 reward hierarchy: gold is kept for the mastered constellation (full screen),
+   the new record (static, no animation of its own) and the Maîtrise badge; a star lights
+   in the drawing and reads as progress (cyan); a badge earned in this run pulses once. */
+html[data-ux="v2"] .sky-reveal .success-reward.star{color:#c9f3ff;border-color:rgba(127,227,242,.45);background:rgba(127,227,242,.08)}
+html[data-ux="v2"] .personal-record-new{animation:none}
 
 /* #687/#690: on phones the learning coach is laid out above the board, never over it.
    JS reserves one --coach-height for the whole lesson (longest step) and sets a stable
@@ -2902,6 +2907,14 @@ html[data-ux="v2"] #dailyBanner{display:none}
 .v2-competition-heading h3::first-letter{text-transform:uppercase}
 .v2-competition-chip{flex:none;padding:4px 10px;border:1px solid #6d6a92;border-radius:999px;font-size:12px;font-weight:700;color:#e6e2ff;background:#2a2748}
 .v2-competition-chip[data-provisional]{border-color:#3f8f8a;color:#8ff0e3;background:#163a3c}
+/* #1084 contextual hints: non-modal, no backdrop, dismissible, above content only. */
+#v2Sky .v2-detail-tools{position:relative}
+.v2-hint{position:absolute;z-index:30;top:calc(100% + 6px);left:0;width:min(300px,calc(100% - 8px));display:flex;align-items:flex-start;gap:6px;padding:8px 6px 8px 12px;border:1px solid #67d8ed;border-radius:12px;background:#10283a;color:#e6f6ff;font-size:13px;line-height:1.35;text-align:left;box-shadow:0 8px 20px rgb(0 0 0/45%);pointer-events:none}
+/* Taps go through the tip to what it covers; only ✕ is interactive. */
+.v2-hint p{flex:1;margin:4px 0 0}
+.v2-hint-close{flex:none;width:40px;height:40px;min-height:40px;padding:0;border:0;border-radius:10px;background:transparent;color:#cfe9f5;font-size:16px;pointer-events:auto}
+.v2-hint-close:focus-visible{outline:2px solid var(--lumen-cyan);outline-offset:-2px}
+.v2-hint-daily{position:fixed;top:auto;left:auto;right:8px;bottom:calc(66px + env(safe-area-inset-bottom));z-index:1440}
 /* #1057 Advent dressing (Défis V2): only while the season runs and only on Advent days.
    Decoration sits in existing space (no added height) and never takes pointer events. */
 .v2-advent-chip{display:none}

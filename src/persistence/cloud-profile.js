@@ -20,6 +20,8 @@ export const CLOUD_PROFILE_FIELDS=Object.freeze(Object.fromEntries(Object.entrie
  daily:["server","ledger"],challenges:["command","ledger"],
  autonomySeen:["device","intro"],fullBadgeIntroSeen:["device","intro"],
  autoCrossUnlockSeen:["device","intro"],speedBadgeIntroSeen:["device","intro"],
+ // #1084: contextual V2 hints, acknowledged once per account.
+ badgesHintSeen:["device","intro"],dailyHintSeen:["device","intro"],
  skyHistoryVersion:["migration","equal"]
 }).map(([field,[owner,reconcile]])=>[field,Object.freeze({owner,reconcile})])));
 const fieldsWithPolicy=(...policies)=>Object.keys(CLOUD_PROFILE_FIELDS).filter(field=>policies.includes(CLOUD_PROFILE_FIELDS[field].reconcile));

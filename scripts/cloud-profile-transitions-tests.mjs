@@ -4,7 +4,7 @@ import {readFileSync,readdirSync} from 'node:fs';
 import {applyLegacyVictory,legacyVictoryRules} from '../src/campaign/legacy-victory.js';
 import {currentCatalogueOrigin} from '../src/campaign/catalogue-origin.js';
 import {CLOUD_PROFILE_FIELDS,cloudSafelyCoversLocal,reconcileDominantLocalProfile,reconcileCompatibleCloudProfiles,installCloudProfileLocally,sameCloudProfile} from '../src/persistence/cloud-profile.js';
-const flags=['autonomySeen','fullBadgeIntroSeen','autoCrossUnlockSeen','speedBadgeIntroSeen'];
+const flags=['autonomySeen','fullBadgeIntroSeen','autoCrossUnlockSeen','speedBadgeIntroSeen','badgesHintSeen','dailyHintSeen'];
 const base=()=>({solved:{0:1},historyBackup:{0:1},noHint:{},badges:{},stars:{},performances:{},canonicalQuestState:{},daily:{},challenges:{},shards:3,xp:15,skyScore:1,skyHistoryVersion:4});
 function fixture(local,initial,{race=false,readFailure=false,protectedLegacy=false}={}){
  const raw=JSON.stringify(local),records=new Map([['lumenProgressV1',raw]]),calls=[];
@@ -188,6 +188,7 @@ test('each declared profile field has an executable reconciliation policy fixtur
   shards:[9,3,'blocked'],xp:[20,15,20],skyScore:[2,1,2],
   daily:[{dates:{'2026-10-19':1}},{},{dates:{'2026-10-19':1}}],challenges:[{'sky2-1':1},{},{'sky2-1':1}],
   autonomySeen:[1,undefined,1],fullBadgeIntroSeen:[1,0,1],autoCrossUnlockSeen:[true,false,1],speedBadgeIntroSeen:[false,true,1],
+  badgesHintSeen:[1,undefined,1],dailyHintSeen:[false,true,1],
   skyHistoryVersion:[3,4,'blocked']
  };
  assert.deepEqual(Object.keys(cases).sort(),Object.keys(CLOUD_PROFILE_FIELDS).sort(),'New fields require a policy fixture');

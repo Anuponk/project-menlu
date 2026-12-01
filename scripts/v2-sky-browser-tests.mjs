@@ -673,6 +673,45 @@ try {
     );
     results.push({ reviewFits320: true });
   }
+  // #1084: two contextual hints at most, one at a time, dismissible, once per account,
+  // never over the grid. Badges in the detail first, then today's challenge.
+  {
+    await open({ width: 390, height: 844, variant: 'mixed', daily: 'open' });
+    const hints = () =>
+      evaluate(`({list:[...document.querySelectorAll('.v2-hint')].filter(e=>e.getClientRects().length).map(e=>e.dataset.hint),
+        progress:(()=>{const p=JSON.parse(localStorage.getItem('lumenProgressV1')||'{}');return [p.badgesHintSeen??0,p.dailyHintSeen??0]})()})`);
+    await sleep(300);
+    const arrival = await hints();
+    assert.deepEqual(arrival.list, ['daily'], 'Mon ciel with today’s challenge to play: the daily hint');
+    await evaluate(`document.querySelector('#v2Sky .v2-card[aria-disabled="false"]').click()`);
+    await sleep(400);
+    assert.deepEqual((await hints()).list, ['badges'], 'one hint at a time, badges first in the detail');
+    assert.equal(
+      await evaluate(`!!document.querySelector('.v2-hint-badges').closest('.v2-detail-tools')`),
+      true,
+      'anchored under « Badges ⓘ »',
+    );
+    assert.equal(
+      await evaluate(`(()=>{const h=document.querySelector('.v2-hint-badges').getBoundingClientRect(),hit=document.elementFromPoint(h.x+h.width/3,h.y+h.height/2);return !hit?.closest('.v2-hint')})()`),
+      true,
+      'the tip never blocks what it covers (only ✕ is interactive)',
+    );
+    await evaluate(`document.querySelector('.v2-hint-badges .v2-hint-close').click()`);
+    await sleep(300);
+    const afterBadges = await hints();
+    assert.deepEqual(afterBadges.progress, [1, 0], 'closing remembers the badges hint for the account');
+    assert(!afterBadges.list.includes('badges'), 'the badges hint never comes back');
+    await evaluate(`document.querySelector('#v2Nav [data-v2-tab="play"]').click()`);
+    await sleep(300);
+    assert.deepEqual((await hints()).list, [], 'no hint over the grid');
+    await evaluate(`document.querySelector('#v2Nav [data-v2-tab="rankings"]').click()`);
+    await sleep(400);
+    assert.equal((await hints()).progress[1], 1, 'touching Défis acknowledges the daily hint');
+    await evaluate(`document.querySelector('#v2Nav [data-v2-tab="sky"]').click()`);
+    await sleep(400);
+    assert.deepEqual((await hints()).list, [], 'both hints seen: none again');
+    results.push({ contextualHints: true });
+  }
   // #1123: badges stay readable without colour (Samsung Internet dark sites, greyscale):
   // earned = filled medallion with a solid edge, missing = hollow one with a dotted edge,
   // four on one line from 320 px, and the page declares its dark colour scheme.
