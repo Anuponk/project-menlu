@@ -8,7 +8,7 @@ import {verifyClearMindHint} from './clear-mind-hint-browser.mjs';
 import {verifyGuidedUndo} from './guided-undo-browser.mjs';
 import {verifyLongPressGuardian} from './long-press-guardian-browser.mjs';
 import {verifyTouchInput} from './touch-input-browser.mjs';
-const {send,evaluate,errors}=await connectBrowser({legacyUx:true});
+const {send,evaluate,errors}=await connectBrowser();
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 function assert(value,message){if(!value)throw Error(message)}
 const url=process.env.LUMEN_TEST_URL||'http://127.0.0.1:8000/';
