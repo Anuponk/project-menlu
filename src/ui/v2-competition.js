@@ -557,6 +557,7 @@ export function createV2Competition({
     preserve = false,
     origin = null,
     day = null,
+    week = null,
   } = {}) {
     syncContext();
     if (!preserve) opener = origin ?? document.activeElement;
@@ -575,6 +576,11 @@ export function createV2Competition({
       if (day) {
         state.day = day;
         state.monday = weekMonday(day);
+      }
+      // #1151: a given week (« Ma semaine » from a result) opens on that week.
+      if (week && !day) {
+        state.day = week;
+        state.monday = weekMonday(week);
       }
       if (adventureId) state.pack = adventureId;
     }
