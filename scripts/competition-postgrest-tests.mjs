@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { verifyCompetitionAccess } from './competition-postgrest-smoke.mjs';
-function transport({ admitOrdinary = false, sameIdentity = false } = {}) {
+function transport({ denyOrdinary = false, sameIdentity = false } = {}) {
   const calls = [],
     tokens = { beta: 'fixture-beta-secret', ordinary: 'fixture-ordinary-secret' };
   const fetcher = async (url, options) => {
@@ -17,15 +17,12 @@ function transport({ admitOrdinary = false, sameIdentity = false } = {}) {
         is_anonymous: false,
         email: 'private@example.invalid',
       });
-    if (url.endsWith('/lumen_ux_v2_access'))
-      return beta ? reply(200, true) : ordinary ? reply(200, false) : reply(401, { code: '42501' });
-    if (!beta)
-      return ordinary && admitOrdinary
-        ? reply(200, { private: 'never print' })
-        : reply(ordinary ? 403 : 401, {
-            code: '42501',
-            message: ordinary ? 'ux_v2_access_required' : 'permission denied',
-          });
+    // #1115 lot 5: any signed-in account reads rankings; the former V2 switch is gone.
+    if (!beta && !(ordinary && !denyOrdinary))
+      return reply(ordinary ? 403 : 401, {
+        code: '42501',
+        message: ordinary ? 'ux_v2_access_required' : 'permission denied',
+      });
     const all = Array.from({ length: 27 }, (_, i) => ({
       position: i + 1,
       place: i + 1,
@@ -58,14 +55,14 @@ test('missing existing identities blocks before any network request', async () =
 test('HTTP verifier (fixture): session authority is checked before reading rankings', async () => {
   const t = transport(),
     report = await verifyCompetitionAccess({ ...t, preflight: true });
-  assert.equal(report.existingBetaAuthority, true);
+  assert.equal(report.accountSessionsVerified, true);
   assert(!t.calls.some((c) => c.path.endsWith('/lumen_competition_ranking')));
   await assert.rejects(
     verifyCompetitionAccess({ ...transport({ sameIdentity: true }), preflight: true }),
     /distinct_existing_user_sessions_required/,
   );
 });
-test('HTTP verifier (fixture): denied kinds, exact revision, multiple pages and redacted output', async () => {
+test('HTTP verifier (fixture): every kind for accounts, exact revision, multiple pages and redacted output', async () => {
   const t = transport(),
     report = await verifyCompetitionAccess(t);
   assert.equal(report.pagedProjectionVerified, true);
@@ -87,9 +84,9 @@ test('HTTP verifier (fixture): denied kinds, exact revision, multiple pages and 
   ]);
   assert(calls.some((c) => c.args.p_offset > 13));
 });
-test('an ordinary account admitted by the new RPC is a failure, even if the old authority says false', async () => {
+test('#1115 lot 5: an ordinary account still denied by the former V2 switch is a failure', async () => {
   await assert.rejects(
-    verifyCompetitionAccess(transport({ admitOrdinary: true })),
-    /ordinary_rpc_boundary_failed/,
+    verifyCompetitionAccess(transport({ denyOrdinary: true })),
+    /ordinary_account_denied/,
   );
 });
