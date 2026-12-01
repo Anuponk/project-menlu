@@ -2361,7 +2361,7 @@ function shareLumen(origin){void trackInviteClick();void lumenShare.invite(origi
 // Bound once for every mode (guest, signed in, QA); the social entry reuses it.
 // #1115: the V2 Mon espace row closes its menu on tap; its fallback dialog is anchored
 // to the still visible Mon espace button, which also gets the focus back.
-for(const id of ["shareLumen","mapShareLumen","mySpaceShareLumen","inviteLumenFriends"]){const button=document.getElementById(id);if(!button)continue;if(id!=="inviteLumenFriends")button.onclick=()=>shareLumen(id==="mySpaceShareLumen"?document.getElementById("mobileAccount"):button);
+for(const id of ["mySpaceShareLumen","inviteLumenFriends"]){const button=document.getElementById(id);if(!button)continue;if(id!=="inviteLumenFriends")button.onclick=()=>shareLumen(id==="mySpaceShareLumen"?document.getElementById("mobileAccount"):button);
  // #932 Lot C: fetch the promotional picture ahead of the click, never on load.
  for(const event of ["pointerenter","focus","touchstart"])button.addEventListener(event,()=>void lumenShare.warmPromo(),{passive:true,once:true})}
 // One background fetch (~90 KB, current language) so the first Android tap can
@@ -2973,34 +2973,15 @@ function rememberDailyDone(day){
  try{if(day)localStorage.setItem(DAILY_DONE_KEY,JSON.stringify({day,owner:lumenUser?.id||'guest'}))}catch{}
  // The header chip and the V2 Défis dot read the chip state: update it at once.
  if(day&&dailyQuestToday?.day===day)renderDailyChip(dailyQuestToday,lumenUser?.id);
- renderDailyQuestBanner();
 }
 function noteOfficialDaily(board,owner){
  const day=board?.day;
  if(!day||!owner||owner!==lumenUser?.id||day!==dailyQuestToday?.day)return;
  if(['completed','abandoned'].includes(board?.my_run?.status)&&dailyChipState(day,owner)!=='done')rememberDailyDone(day);
 }
-// #1049: the Mon ciel « Défi du jour » entry also sits under the quest actions while
-// today's challenge is not done. Same memoized lumen_daily_today read and the same
-// « already played » state as the header chip: no extra request. It never shrinks
-// the board nor scrolls: it shows only when it fits entirely below the actions.
+// Today's challenge as last read (memoized lumen_daily_today): the V2 Défis dot and
+// entry use it. #1115 lot 3: the V1 quest banner (#1049) is gone with the V1 interface.
 let dailyQuestToday=null;
-function renderDailyQuestBanner(){
- const banner=document.getElementById('dailyQuestBanner');if(!banner)return;
- const today=dailyQuestToday,owner=lumenUser?.id;
- const show=!!today?.enabled&&!socialChallenge&&!qaActive&&!learningReplayActive()&&dailyChipState(today.day,owner)!=='done';
- banner.hidden=!show;delete banner.dataset.fits;if(!show)return;
- document.getElementById('dailyQuestBannerState').textContent=t('daily.entryDate',{date:dailyDate(today.day),duration:dailyDuration(Date.parse(today.closes_at)-Date.parse(today.server_now))});
- banner.setAttribute('aria-label',t('daily.chipOpenLabel',{date:dailyDate(today.day)}));
- banner.onclick=()=>{trackDaily('quest_banner_opened');handOffDaily()};
- fitDailyQuestBanner();
-}
-function fitDailyQuestBanner(){
- const banner=document.getElementById('dailyQuestBanner');if(!banner||(banner.hidden&&banner.dataset.fits!=='no'))return;
- banner.hidden=false;const fits=banner.getBoundingClientRect().bottom<=(window.visualViewport?.height??innerHeight)+0.5;
- banner.hidden=!fits;banner.dataset.fits=fits?'yes':'no';
-}
-window.addEventListener('resize',()=>{if(document.getElementById('dailyQuestBanner')?.dataset.fits)fitDailyQuestBanner()});
 function renderDailyChip(today,owner){
  if(today?.day){
   const server=Date.parse(today.server_now);if(Number.isFinite(server))seasonalClockOffset=server-Date.now();
@@ -3024,7 +3005,7 @@ async function refreshDailyEntry(){
  clearTimeout(dailyEntryTimer);dailyEntryTimer=null;
  const entry=document.getElementById('openDaily'),week=document.getElementById('openDailyWeek'),chip=document.getElementById('dailyChip');
  const request=++dailyEntryRequest,owner=lumenUser?.id;
- if(!entry||socialChallenge){if(chip)chip.hidden=true;if(!v2Shell.active())dailyQuestToday=null;renderDailyQuestBanner();return}
+ if(!entry||socialChallenge){if(chip)chip.hidden=true;if(!v2Shell.active())dailyQuestToday=null;return}
  const current=()=>request===dailyEntryRequest&&owner===lumenUser?.id&&!socialChallenge;
  entry.onclick=()=>handOffDaily();
  try{
@@ -3039,8 +3020,8 @@ async function refreshDailyEntry(){
   if(week){week.hidden=!today?.enabled||!lumenUser;week.onclick=()=>openDailyWeek(today.day,'quests')}
   renderDailyChip(today,owner);
   void dailyRecaps?.wake();
-  dailyQuestToday=today;renderDailyQuestBanner();
- }catch{if(current()){entry.hidden=true;if(week)week.hidden=true;renderDailyChip(null,owner);dailyQuestToday=null;renderDailyQuestBanner()}}
+  dailyQuestToday=today;
+ }catch{if(current()){entry.hidden=true;if(week)week.hidden=true;renderDailyChip(null,owner);dailyQuestToday=null}}
  finally{
   if(current()){
    const expiry=dailyTodayMemo?.until??Date.now()+60_000;
