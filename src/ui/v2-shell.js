@@ -99,6 +99,8 @@ export function createV2Shell({
   onOpenSky = null,
   onCloseMap = null,
   dailyState = () => null,
+  // #1078: told the navigation state at each render (screens opened, counted elsewhere).
+  onState = null,
 } = {}) {
   const $ = (id) => doc.getElementById(id);
   const root = doc.documentElement;
@@ -328,6 +330,11 @@ export function createV2Shell({
     scheduled = false;
     if (!active || !nav) return;
     const state = snapshot();
+    try {
+      onState?.(state);
+    } catch {
+      // Measurement never breaks the navigation.
+    }
     if (!visible('v2Competition')) {
       const heading = getHeading();
       const label = doc.createElement(heading.back ? 'button' : 'strong');
@@ -382,6 +389,7 @@ export function createV2Shell({
         'groupRankingModal',
         'socialBadge',
         'v2PlayHome',
+        'mobileAuthPopover',
         ...BLOCKING,
       ];
       for (const id of watched) {

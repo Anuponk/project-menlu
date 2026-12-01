@@ -175,6 +175,10 @@ in metadata and never substitutes a dormant quest's numeric ID.
 
 Issue #65 measures campaign lifetime and friction without logging cell-by-cell play.
 
+## Écrans consultés #1078
+
+Depuis le 01/12/2026, la consultation des écrans de la V2 est mesurée par compteur pour les comptes connectés, sans chronologie ni session, et affichée dans Acquisition & engagement. Contrat complet : [ANALYTICS_1078](ANALYTICS_1078.md). Cette mesure est distincte de la collecte produit publique (`lumen.analytics_events`), qui reste désactivée.
+
 ## Mesure d’acquisition #708
 
 L’administration existante présente déjà les parcours, la difficulté, l’activité
