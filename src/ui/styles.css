@@ -2906,8 +2906,7 @@ html[data-ux="v2"] #dailyBanner{display:none}
 @media (max-width:440px){
  html[data-ux="v2"] .v2-top{gap:10px}
  .v2-top:has(.v2-period)>img{display:none}
- #v2HeaderContext .v2-period .v2-sky-step{width:28px}
- #v2HeaderContext .v2-period-label{white-space:normal;text-align:center;line-height:1.15}
+ #v2HeaderContext .v2-period-label{white-space:normal;overflow-wrap:anywhere;text-align:center;line-height:1.15}
 }
 .v2-week-select{padding:10px;font-size:16px;font-weight:800;border-radius:10px}
 .v2-date-days{gap:5px}
