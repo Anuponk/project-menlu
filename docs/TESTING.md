@@ -2172,6 +2172,10 @@ Never authorize admin/tester tools from a browser email comparison or localStora
 
 Run `node scripts/generate-diverse-grids-tests.mjs` to cover seeded determinism, all five geometry profiles, connected regions, Guardian constraints, symmetry signatures, exhaustive uniqueness (for accepted candidates) and replay. New grids remain offline and unscheduled until reviewed; no player-save mutation. This focused contract supplements, and does not replace, `node scripts/quality-gate.mjs` and `node scripts/audit-catalogue.mjs`. A full quality gate is required before merge. Do not label the heuristic score as a validated human-difficulty metric.
 
+## Issue #1175 — grid similarity
+
+Run `node scripts/grid-similarity-tests.mjs` after touching `scripts/grid-similarity.mjs`, its thresholds or the catalogue grids. It checks that the eight square symmetries, a recolouring and one moved boundary cell are recognised as the same grid, that an independent grid stays distinct, and that the closest pairs recorded in `docs/validation/catalogue-diversity-1175.json` still compare the same way. The all-pairs audit (`node scripts/catalogue-diversity-audit.mjs --write`, about 25 s) is run offline when the catalogue or the thresholds change, not in the repeated gate.
+
 ## Administrative Adventure access regression contract
 
 - Signed-in account with trusted `analytics_cockpit` capability: all catalogued Adventures appear accessible, and entering a normally locked Adventure is permitted.

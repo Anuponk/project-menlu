@@ -231,6 +231,36 @@ The opening catalogue data is unchanged. Its existing center singleton and conne
 `node scripts/generate-diverse-grids.mjs --size 8 --family serpentine --count 5 --seed 340 --attempts 10000 --out /tmp/lumen-candidates.json` proposes **new** candidates without touching `CAT` or saved progress. Supported experimental profiles: `classic`, `serpentine`, `mosaic`, `balanced`, `hybrid`. Use `--minimum-score` to filter by explainable proof score. The output contains reproducible source seed, unique puzzles, proof-derived metadata, geometry metrics and a shortfall field. Nonzero exit on shortfall. These are **candidates, not automatically published quests**; reviewers must still visually inspect them and schedule them through the catalogue contract. Scores are heuristics, not calibrated human difficulty or measured chain depth. Avoid making a claim about Expert difficulty from score alone.
 
 Run `node scripts/generate-diverse-grids-tests.mjs` as a dedicated check and then the full quality gate before integrating content. Generated JSON never overwrites campaign grids. A later enhancement should model dependency chains, catalogue-level similarity and empirical player calibration.
+## Catalogue-level similarity (#1175)
+
+`scripts/grid-similarity.mjs` is the catalogue-level similarity called for at the
+end of the #340 section. It keeps the canonical D4 signature (`canonicalSignature`
+returns the same value as `signature()` in `generate-diverse-grids.mjs`) and adds a
+comparison of two same-size grids after the best alignment among the eight square
+symmetries and the best one-to-one pairing of territories, so that colours and
+identifiers carry no weight. `compareGrids` reports the number of cells that would
+have to change territory, the guardians standing on the same cell and the
+similarity of the logic-v1 deduction profiles (techniques, deductions before the
+first Guardian, first-placement depth, longest chain) read on the canonical
+orientation, and classifies the pair as `exact`, `symmetric`, `near` or `distinct`.
+
+`SIMILARITY_THRESHOLDS` are explicit: a pair is a near-duplicate when the layout
+alone keeps 75 % of its cells, or when `0.6 × layout + 0.25 × guardians + 0.15 ×
+profile` reaches 0.75. They were placed in the gap that separates derived grids
+from independently built ones in the published 8×8 boards and apply unchanged to
+new packs, among themselves and against the Real Sky. Do not relax them to fill a
+quota.
+
+`node scripts/catalogue-diversity-audit.mjs` compares every pair of the canonical
+catalogue (about 25 s, offline, read-only); `--write` refreshes the
+[baseline report](validation/catalogue-diversity-1175.md) and its JSON. The Real
+Sky is the reference and is **not** modified: 54 grids are a rotation or mirror of
+another one (all in Adventures 1–3), 697 of 880 have at least one near-duplicate
+and 183 have none. The former "six cells between signatures" check (#640)
+compared relabelled signatures position by position and let 578 pairs closer than
+six cells through. `node scripts/grid-similarity-tests.mjs` covers mirrors,
+rotations, recolouring, a moved boundary and the committed baseline.
+
 ## Aventure 5 — candidat de publication (#598 / #599)
 
 « Les chemins du firmament » ajoute 100 quêtes canoniques, numérotées 401–500,
