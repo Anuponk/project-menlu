@@ -2176,6 +2176,10 @@ Run `node scripts/generate-diverse-grids-tests.mjs` to cover seeded determinism,
 
 Run `node scripts/grid-similarity-tests.mjs` after touching `scripts/grid-similarity.mjs`, its thresholds or the catalogue grids. It checks that the eight square symmetries, a recolouring and one moved boundary cell are recognised as the same grid, that an independent grid stays distinct, and that the closest pairs recorded in `docs/validation/catalogue-diversity-1175.json` still compare the same way. The all-pairs audit (`node scripts/catalogue-diversity-audit.mjs --write`, about 25 s) is run offline when the catalogue or the thresholds change, not in the repeated gate.
 
+## Issue #1175 — independent builder and Abysses pilot
+
+Run `node scripts/chapter-ii-pilot-tests.mjs` after touching `scripts/independent-grid-builder.mjs`, `scripts/chapter-ii-pilot.mjs`, the similarity thresholds or `src/game/engine.js` proof rules. It checks that the fast deduction check answers like a `proofEngine` replay on repaired random grids, that a lineage is reproducible from its seed and reaches its target, the shape of the difficulty plan (rising chapter, reliefs to the end, no global sort), and the committed pilot: 100 candidates, each with one solution and a complete proof replay, all `distinct` from one another and from their closest Real Sky grid, with two slots rebuilt from their seed. Regenerating the pilot (`node scripts/chapter-ii-pilot.mjs --from 10 --to 10 --out scripts/generated/chapter-ii/abysses-pilot.json --report docs/validation/chapter-ii-abysses-pilot.md`, about five minutes) and the 1,000-grid dry run stay offline.
+
 ## Administrative Adventure access regression contract
 
 - Signed-in account with trusted `analytics_cockpit` capability: all catalogued Adventures appear accessible, and entering a normally locked Adventure is permitted.

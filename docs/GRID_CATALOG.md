@@ -261,6 +261,51 @@ compared relabelled signatures position by position and let 578 pairs closer tha
 six cells through. `node scripts/grid-similarity-tests.mjs` covers mirrors,
 rotations, recolouring, a moved boundary and the committed baseline.
 
+## Independent lineages and the Abysses pilot (#1175)
+
+The #640 search reached high logic-v1 scores by mutating a shared pool of parent
+grids, which is where the near-duplicates of Adventures 5–9 come from.
+`scripts/independent-grid-builder.mjs` (`lumen-independent-builder-v1`) builds
+**one grid per lineage** instead: a random layout from one of the five #340 growth
+profiles, repaired to a single solution (`makeUnique` moves a cell of a rival
+solution into a neighbouring territory, which puts two of its Guardians together),
+then shaped alone, one boundary cell at a time, towards a target score. A move is
+kept only when the grid stays **finishable by deduction alone**: `hintSolvable` is
+the fixed point of the rules `proofEngine` explains (single remaining cell, a
+territory confined to one line, two or three territories confined to as many
+lines). Those eliminations are sound, so reaching a full placement also proves the
+solution unique; no speculative placement or contradiction branch is ever used.
+The check agrees with a real `proofEngine` replay on every tested grid and the
+pipeline still replays the real engine and recounts solutions on each retained
+grid. Scores are read under the territory names the grid is stored with, because
+the logic-v1 replay scans territories in name order. Each family caps how far one
+territory may spread so that silhouettes differ.
+
+`scripts/chapter-ii-pilot.mjs` fills the 10 × 10 slots of an adventure in play
+order. Each slot has a target score: the #640 constellation pacing (opening, peak,
+relief, final peak) around the adventure's level (150 for Adventure 10, +5 per
+adventure), with a zigzag between constellations; nothing is sorted globally. A
+candidate is rejected when it misses its target by more than 5 points, reuses a
+Guardian layout of the adventure (up to symmetry), is not `distinct` from a Real
+Sky grid or from a retained grid under the unchanged `SIMILARITY_THRESHOLDS`, or
+scores 0.6 or more against a quest of its constellation or the previous quest.
+Seeds derive from the plan seed, the adventure, the slot and the attempt, so a
+slot can be rebuilt alone. The output is a candidate file and a report; the
+catalogue, published IDs and saves are never written.
+
+The committed [Abysses pilot](validation/chapter-ii-abysses-pilot.md)
+(`scripts/generated/chapter-ii/abysses-pilot.json`, status
+`candidate-not-published`) holds 100 8×8 candidates built in under five minutes
+from 198 lineages: no symmetric copy, no near-duplicate among them or against the
+880 Real Sky grids, 100 different Guardian layouts, median score 149.75 (93.5 to
+200.5) and 19 measured reliefs after a peak. Its IDs are slot labels, not catalogue
+identities. Human play of a few rise → peak → relief sequences remains a separate
+acceptance step, as does the choice of the chapter's starting level.
+
+Formats: published boards stop at 8×8; `TERRITORY_COLORS` holds nine colours, so
+9×9 is the largest size the board can currently colour and 10×10 would first need
+a tenth colour. Larger formats are not retained here.
+
 ## Aventure 5 — candidat de publication (#598 / #599)
 
 « Les chemins du firmament » ajoute 100 quêtes canoniques, numérotées 401–500,
