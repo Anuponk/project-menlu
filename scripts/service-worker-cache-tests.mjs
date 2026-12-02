@@ -10,7 +10,7 @@ function fixture(){
  const handlers={},stores=new Map(),calls=[],messages=[],lifecycle={skipWaiting:0};let network=()=>new Response('fresh',{headers:{'Cache-Control':'max-age=3600'}});
  const caches={keys:async()=>[...stores.keys()],delete:async key=>stores.delete(key),open:async key=>{
   if(!stores.has(key))stores.set(key,new Map());const values=stores.get(key);
-  return {put:async(req,res)=>values.set(typeof req==='string'?new URL(req,'https://lumen.test').href:req.url,res),match:async req=>values.get(typeof req==='string'?new URL(req,'https://lumen.test').href:req.url)?.clone(),keys:async()=>[...values.keys()],addAll:async()=>{}};
+  return {put:async(req,res)=>values.set(typeof req==='string'?new URL(req,'https://lumen.test').href:req.url,res),match:async req=>values.get(typeof req==='string'?new URL(req,'https://lumen.test').href:req.url)?.clone(),keys:async()=>[...values.keys()],delete:async req=>values.delete(typeof req==='string'?new URL(req,'https://lumen.test').href:req.url),addAll:async()=>{}};
  }};
  const self={location:{origin:'https://lumen.test'},addEventListener:(name,fn)=>handlers[name]=fn,clients:{claim:async()=>{}},skipWaiting:()=>{lifecycle.skipWaiting++}};
  vm.runInNewContext(source,{self,caches,URL,Response,Headers,fetch:async(...args)=>{calls.push(args);return network(...args)}});
@@ -261,4 +261,108 @@ test('precache fallback cannot seed a stale HTTP module cache during offline pla
  const f=fixture();let task;f.handlers.install({waitUntil:p=>task=p});await task;
  f.setNetwork(()=>{throw Error('offline')});
  assert.equal((await f.fetchAsset('/src/main.js')).headers.get('Cache-Control'),'no-store');
+});
+
+// #1187: release pin. A start under a pin reads the document and its modules
+// from the cache; anything uncertain falls back to the network-first path above.
+const PIN_SHA='abcdef1'+'0'.repeat(33),PIN_BUILD='1.2.3+4 · abcdef1';
+const NEXT_SHA='1234567'+'0'.repeat(33),NEXT_BUILD='1.2.4+5 · 1234567';
+const pinMarker='https://lumen.test'+source.match(/const RELEASE_PIN="([^"]+)"/)[1];
+function pinFixture(){
+ const f=fixture(),state={sha:PIN_SHA,build:PIN_BUILD,body:'release-1',online:true};
+ const pathOf=target=>typeof target==='string'?target:new URL(target.url).pathname+new URL(target.url).search;
+ f.setNetwork(target=>{
+  if(!state.online)throw Error('offline');
+  const path=pathOf(target);
+  if(path==='/build-info.json')return state.sha?new Response(JSON.stringify({version:'1.2.3+4',sha:state.sha})):new Response('missing',{status:404});
+  if(path==='/'||path.startsWith('/?'))return new Response('<meta name="lumen-build" content="'+state.build+'">');
+  return new Response(state.body);
+ });
+ async function open(path,{mode='cors',client}={}){
+  let response;const jobs=[];
+  f.handlers.fetch({request:{url:new URL(path,'https://lumen.test').href,mode,method:'GET'},...(mode==='navigate'?{resultingClientId:client}:{clientId:client}),respondWith:value=>response=value,waitUntil:job=>jobs.push(job)});
+  const result=await response;await Promise.all(jobs);return result;
+ }
+ async function pin(build=state.build){let job;f.handlers.message({data:{type:'PIN_RELEASE',build},waitUntil:p=>job=p});await job}
+ const pinned=()=>f.stores.get(currentCache)?.has(pinMarker)??false;
+ const assetCalls=()=>f.calls.filter(([target])=>pathOf(target)!=='/build-info.json').length;
+ return {...f,state,open,pin,pinned,assetCalls};
+}
+test('a pinned release starts from the cache without fetching the document or its modules',async()=>{
+ const f=pinFixture();
+ await f.open('/',{mode:'navigate',client:'first'});await f.open('/src/main.js',{client:'first'});
+ assert.equal(f.pinned(),false,'A network-first load alone never pins');
+ await f.pin();assert.equal(f.pinned(),true);
+ const before=f.assetCalls();f.state.body='must-not-be-read';
+ assert.match(await (await f.open('/',{mode:'navigate',client:'second'})).text(),/abcdef1/);
+ const module=await f.open('/src/main.js',{client:'second'});
+ assert.equal(await module.text(),'release-1');assert.equal(module.headers.get('Cache-Control'),'no-store');
+ assert.equal(await (await f.open('/src/ui/game-screen.js',{client:'second'})).text(),'release-1');
+ assert.equal(await (await f.open('/?sky=1',{mode:'navigate',client:'third'})).text(),await (await f.open('/',{mode:'navigate',client:'fourth'})).text());
+ assert.equal(f.assetCalls(),before,'No asset or document request on the pinned start path');
+ // A document the worker did not open under the pin keeps the network-first path.
+ assert.equal(await (await f.open('/src/main.js',{client:'stranger'})).text(),'must-not-be-read');
+ assert.equal(await (await f.open('/src/main.js')).text(),'must-not-be-read');
+ // Those network-first reads never replace a file of the pinned release.
+ assert.equal(await (await f.open('/src/main.js',{client:'second'})).text(),'release-1');
+});
+test('a pinned release still opens offline and survives an unreachable release check',async()=>{
+ const f=pinFixture();await f.open('/',{mode:'navigate',client:'a'});await f.pin();
+ f.state.online=false;
+ assert.match(await (await f.open('/',{mode:'navigate',client:'b'})).text(),/abcdef1/);
+ assert.equal(await (await f.open('/src/main.js',{client:'b'})).text(),'release-1');
+ assert.equal(f.pinned(),true);
+});
+test('a newer published release ends the pin for later documents only',async()=>{
+ const f=pinFixture();await f.open('/',{mode:'navigate',client:'a'});await f.pin();
+ Object.assign(f.state,{sha:NEXT_SHA,build:NEXT_BUILD,body:'release-2'});
+ // The start that discovers the release still reads one coherent snapshot.
+ assert.match(await (await f.open('/',{mode:'navigate',client:'old'})).text(),/abcdef1/);
+ assert.equal(f.pinned(),false);
+ assert.equal(await (await f.open('/src/ui/styles.css',{client:'old'})).text(),'release-1');
+ // The reload requested by the page is fully fresh, and can be pinned in turn.
+ assert.match(await (await f.open('/',{mode:'navigate',client:'new'})).text(),/1234567/);
+ assert.equal(await (await f.open('/src/main.js',{client:'new'})).text(),'release-2');
+ await f.pin(PIN_BUILD);assert.equal(f.pinned(),false,'A page from the former release cannot pin');
+ await f.pin();assert.equal(f.pinned(),true);
+ assert.equal(JSON.parse(await f.stores.get(currentCache).get(pinMarker).clone().text()).sha,NEXT_SHA);
+});
+test('a release is pinned only when the cache, the page and the published build agree',async()=>{
+ let f=pinFixture();f.state.sha=null;await f.open('/',{mode:'navigate',client:'a'});await f.pin();
+ assert.equal(f.pinned(),false,'No build-info.json (local run): never pinned');
+ f=pinFixture();await f.pin();assert.equal(f.pinned(),false,'No cached document');
+ f=pinFixture();await f.open('/',{mode:'navigate',client:'a'});await f.pin('dev');assert.equal(f.pinned(),false);
+ // The page was loaded from a release that is no longer the published one.
+ f=pinFixture();await f.open('/',{mode:'navigate',client:'a'});f.state.sha=NEXT_SHA;await f.pin(PIN_BUILD);
+ assert.equal(f.pinned(),false);
+ // A deployment landing while the cache is completed leaves it unpinned.
+ f=pinFixture();await f.open('/',{mode:'navigate',client:'a'});
+ let checks=0;f.setNetwork(target=>target==='/build-info.json'
+  ?new Response(JSON.stringify({sha:++checks>1?NEXT_SHA:PIN_SHA})):new Response('release-1'));
+ await f.pin();assert.equal(checks,2);assert.equal(f.pinned(),false);
+ // A missing module of the graph blocks the pin instead of pinning a partial release.
+ f=pinFixture();await f.open('/',{mode:'navigate',client:'a'});
+ f.setNetwork(target=>target==='/build-info.json'?new Response(JSON.stringify({sha:PIN_SHA})):new Response('gone',{status:404}));
+ await f.pin();assert.equal(f.pinned(),false);
+});
+test('an auth return is fetched fresh and reads pinned modules only for the unchanged release',async()=>{
+ const f=pinFixture();await f.open('/',{mode:'navigate',client:'a'});await f.pin();
+ const before=f.assetCalls();
+ await f.open('/?code=secret',{mode:'navigate',client:'auth'});
+ assert.equal(f.assetCalls(),before+1,'The private document always comes from the network');
+ assert(![...f.stores.get(currentCache).keys()].some(key=>key.includes('code=')));
+ f.state.body='release-2';
+ assert.equal(await (await f.open('/src/main.js',{client:'auth'})).text(),'release-1');
+ f.state.sha=NEXT_SHA;
+ await f.open('/?code=secret',{mode:'navigate',client:'auth-2'});
+ assert.equal(f.pinned(),false);
+ assert.equal(await (await f.open('/src/main.js',{client:'auth-2'})).text(),'release-2');
+});
+test('reinstalling the worker ends the pin before the cache is refilled',async()=>{
+ const f=pinFixture();await f.open('/',{mode:'navigate',client:'a'});await f.pin();assert.equal(f.pinned(),true);
+ let task;f.handlers.install({waitUntil:p=>task=p});await task;
+ assert.equal(f.pinned(),false);
+ let reply;f.handlers.message({data:{type:'OFFLINE_CACHE_STATUS'},source:{postMessage:value=>reply=value},waitUntil:()=>{}});
+ await new Promise(resolve=>setTimeout(resolve,20));
+ assert.equal(reply.ready,true);
 });

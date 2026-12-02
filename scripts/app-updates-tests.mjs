@@ -240,6 +240,25 @@ for (const build of [
   assert.equal(unchanged.location.reloads, 0, 'Ignore current or malformed build metadata');
 }
 
+// #1187: a loaded release that is still the published one asks the worker to
+// keep it for the next starts; a release about to be replaced never does.
+{
+  const pins = [];
+  const current = fixture({
+    controller: { postMessage: (message) => pins.push(message) },
+    build: { version: '1.11.1+790', sha: '1'.repeat(40) },
+  });
+  await current.events.load();
+  assert.deepEqual(pins, [{ type: 'PIN_RELEASE', build: '1.11.1+790 · 1111111' }]);
+  const replaced = fixture({
+    controller: { postMessage: (message) => pins.push(message) },
+    build: { version: '1.11.1+791', sha: '2'.repeat(40) },
+  });
+  await replaced.events.load();
+  assert.equal(replaced.location.reloads, 1);
+  assert.equal(pins.length, 1, 'A page being reloaded for a newer release does not pin');
+}
+
 // No service-worker support must leave the page usable without binding controls.
 mount({ navigator: {} });
 console.log(

@@ -2427,6 +2427,37 @@ count. Reconnection repairs the assets and synchronizes the same operations.
 Worker v14 readiness validates the recorded asset manifest after eviction;
 redirects never enter public caches. Both network and offline fallback responses
 use no-store HTTP headers, while Cache API retains the explicit offline copies.
+## Startup release pin and opening screen (#1187)
+
+- `node scripts/service-worker-cache-tests.mjs`: a pinned start serves the
+  document and its modules without any asset request, still opens offline,
+  ends the pin when a newer commit is published (the discovering document keeps
+  one coherent release, the next one is fully fresh), refuses to pin when the
+  cache, the page and the published build disagree or when a module is
+  missing, keeps authentication returns on the network, and drops the pin when
+  the worker is reinstalled.
+- `node scripts/app-updates-tests.mjs`: the page requests the pin only for the
+  build it runs, never while a reload is pending.
+- `node scripts/my-space-browser-tests.mjs`: the V2 opening shows no sign-out
+  button and no progress dots while loading.
+
+Local startup model, 2 December 2026 (headless Chrome, guest, until Mon ciel is
+interactive; local static server adding 80 ms per request, link limited to
+1.6 Mbps with 150 ms latency, CPU slowed four times). These figures compare
+before and after on one machine; they are not field measurements.
+
+| Start | Before | After |
+| --- | --- | --- |
+| First visit (no worker) | 13.1 s | 14.1 s |
+| Return visits before the pin | 6.1 to 6.7 s, 265 to 268 server requests | 6.7 and 7.5 s |
+| Return visit once pinned | not available | 3.3 s, 8 server requests |
+
+Without throttling the same machine starts in about 1.4 s (first visit) and
+1.5 s (return) in both versions. The pin takes effect from the second or third
+controlled start. Not measured: a signed-in account, a real Android or iPhone
+device, the installed PWA and the production network (the host rate-limits
+repeated probes).
+
 ## Records personnels (#600)
 
 - `node scripts/personal-records-tests.mjs` : deux générations de quêtes,
