@@ -158,3 +158,26 @@ console.log(
   'reliefs',
   curve.reliefs.length,
 );
+
+// Format trial (Jalon 2, point 5): same builder and same independent checks at 9×9.
+const { FORMAT_TRIAL, screenFit, tryFormat } = await import('./chapter-ii-format-trial.mjs');
+const nine = tryFormat({ size: 9, target: 150, lineages: 3, seed: 117559 }),
+  nineAgain = tryFormat({ size: 9, target: 150, lineages: 3, seed: 117559 });
+assert.equal(nine.retained + nine.noStart + nine.offTarget + nine.refused, 3);
+assert.equal(nine.refused, 0, 'A 9×9 grid the builder reaches is finished by the proof engine');
+for (const key of ['retained', 'noStart', 'offTarget', 'evaluations', 'medianProofSteps'])
+  assert.equal(nine[key], nineAgain[key], 'The trial is reproducible: ' + key);
+assert.equal(screenFit(9).distinctColours, true);
+assert.equal(screenFit(10).distinctColours, false, 'A tenth territory would reuse a colour');
+assert.equal(screenFit(8).cells[0].cell, 22.9);
+const trial = JSON.parse(
+  fs.readFileSync(new URL('./generated/chapter-ii/format-trial.json', import.meta.url), 'utf8'),
+);
+assert.equal(trial.schema, FORMAT_TRIAL.schema);
+assert.equal(trial.status, 'trial-not-published');
+assert.equal(trial.cells.length, FORMAT_TRIAL.sizes.length * FORMAT_TRIAL.targets.length);
+for (const cell of trial.cells) {
+  assert.equal(cell.retained + cell.noStart + cell.offTarget + cell.refused, cell.lineages);
+  assert.equal(cell.refused, 0);
+}
+console.log('Chapter II format trial: 9×9 reproducible, colours and committed trial coherent');

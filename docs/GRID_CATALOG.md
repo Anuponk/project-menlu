@@ -292,6 +292,36 @@ scores 0.6 or more against a quest of its constellation or the previous quest.
 Seeds derive from the plan seed, the adventure, the slot and the attempt, so a
 slot can be rebuilt alone. The output is a candidate file and a report; the
 catalogue, published IDs and saves are never written.
+## Larger formats tried, not adopted (#1175, Jalon 2 point 5)
+
+8×8 is the largest published format. `scripts/chapter-ii-format-trial.mjs` builds
+15 independent grids per size (8×8, 9×9, 10×10) for three targets of the Chapter
+II plan (150, 195, 235) with the same builder and the same independent checks as
+the pilot; the result is in the
+[format trial report](validation/chapter-ii-format-trial.md)
+(`scripts/generated/chapter-ii/format-trial.json`, status `trial-not-published`).
+
+- The solver, the fast deduction check and the game's proof engine handle 9×9 and
+  10×10 unchanged: no grid reached by the builder was refused by the proof replay.
+- Size is not difficulty: at 150 and 195 the three formats reach the target about
+  as often. Only the highest target separates them (235: 0, 1 and 4 grids out of
+  15), so a larger board mainly makes the planned peaks reachable.
+- A proof always takes one step per cell, so the same logical score costs 27 %
+  more marks at 9×9 and 56 % more at 10×10.
+- The board has nine territory colours: 9×9 fits, a tenth territory would reuse a
+  colour, so 10×10 needs an interface change before it can be considered.
+- On short screens the board is limited by the height. Measured cell sides run
+  from 22.9 px (320×568) to 49 px (412×915) at 8×8, and are 11 % smaller at 9×9
+  and 20 % smaller at 10×10.
+
+Chapter II candidates therefore stay 8×8. Opening 9×9 is an owner decision; the
+measured case for it is limited to the peaks of the last adventures, at the cost
+of smaller cells on short phones.
+
+An attempt to widen silhouettes by capping the share of the largest territory was
+measured and dropped: with a cap of 20 % applied to the starting layout, 14 of 15
+lineages found no start that deduction alone can finish. Even layouts leave too
+few forced cells for this rule set, which is why `équilibrée` grids stay rare.
 
 The committed [Abysses pilot](validation/chapter-ii-abysses-pilot.md)
 (`scripts/generated/chapter-ii/abysses-pilot.json`, status
