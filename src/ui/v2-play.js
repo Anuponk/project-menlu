@@ -55,6 +55,7 @@ export function createV2Play({ document, t, getHeading = () => null }) {
   let zone;
   let menu;
   let menuButton;
+  let maskTapSwallowed = false;
   let observer;
   const homes = new Map();
   const el = (tag, className, text) => {
@@ -144,8 +145,23 @@ export function createV2Play({ document, t, getHeading = () => null }) {
     document.addEventListener(
       'pointerdown',
       (event) => {
-        if (!menu.hidden && !menu.contains(event.target) && event.target !== menuButton)
+        maskTapSwallowed = false;
+        if (!menu.hidden && !menu.contains(event.target) && event.target !== menuButton) {
           toggleMenu(false, false);
+          // #1170: the tap that closes the menu must not also start or resume the game.
+          maskTapSwallowed = !!event.target?.closest?.('#attemptMask');
+        }
+      },
+      true,
+    );
+    document.addEventListener(
+      'click',
+      (event) => {
+        if (!maskTapSwallowed) return;
+        maskTapSwallowed = false;
+        if (!event.target?.closest?.('#attemptMask')) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
       },
       true,
     );
@@ -190,8 +206,13 @@ export function createV2Play({ document, t, getHeading = () => null }) {
     if (!active || !zone || !toast?.classList.contains('v2-progress')) return;
     const box = zone.getBoundingClientRect();
     const bottom = $('v2Nav')?.getBoundingClientRect().top ?? innerHeight;
-    toast.dataset.fits = box.height > 0 && box.bottom <= bottom + 1 &&
-      toast.scrollHeight <= zone.clientHeight && toast.scrollWidth <= zone.clientWidth ? 'yes' : 'no';
+    toast.dataset.fits =
+      box.height > 0 &&
+      box.bottom <= bottom + 1 &&
+      toast.scrollHeight <= zone.clientHeight &&
+      toast.scrollWidth <= zone.clientWidth
+        ? 'yes'
+        : 'no';
   }
 
   function sync() {
@@ -208,16 +229,20 @@ export function createV2Play({ document, t, getHeading = () => null }) {
       if (copy && copy.scrollHeight > hint.clientHeight - 12) hint.classList.add('is-dense');
     }
     const label = questLabelParts(journey.querySelector('.journey-quest-progress'));
-    const model=getHeading();
-    head.classList.toggle('is-daily',!!model?.daily);
-    const heading = playHeading({ heading:model, label, t });
-    head.querySelector('.v2-play-clock-label').textContent = model?.daily ? heading.kicker : t('v2.playClock');
+    const model = getHeading();
+    head.classList.toggle('is-daily', !!model?.daily);
+    const heading = playHeading({ heading: model, label, t });
+    head.querySelector('.v2-play-clock-label').textContent = model?.daily
+      ? heading.kicker
+      : t('v2.playClock');
     head.querySelector('.v2-play-kicker').textContent = heading.kicker;
     head.querySelector('.v2-play-kicker').hidden = !heading.kicker;
     head.querySelector('.v2-play-quest').textContent = heading.title;
     const difficulty = $('difficulty');
     const level = difficultyWithoutSize(difficulty?.textContent);
-    head.querySelector('.v2-play-difficulty').textContent = model?.daily ? model.date ?? '' : level;
+    head.querySelector('.v2-play-difficulty').textContent = model?.daily
+      ? (model.date ?? '')
+      : level;
     const countdown = $('speedCountdown');
     const speed = head.querySelector('.v2-play-speed');
     const remaining = Number(countdown?.dataset.remaining);
@@ -301,5 +326,11 @@ export function createV2Play({ document, t, getHeading = () => null }) {
     }
   }
 
-  return { apply, sync, fitProgressToast, active: () => active, closeMenu: () => toggleMenu(false, false) };
+  return {
+    apply,
+    sync,
+    fitProgressToast,
+    active: () => active,
+    closeMenu: () => toggleMenu(false, false),
+  };
 }

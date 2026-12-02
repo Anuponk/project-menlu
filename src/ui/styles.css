@@ -2562,7 +2562,8 @@ html[data-ux="v2"] .v2-play-pause,html[data-ux="v2"] .v2-play-more{min-width:44p
 html[data-ux="v2"] .v2-play-pause:not(.is-resume)::before{content:"";display:inline-block;width:9px;height:11px;margin-right:7px;vertical-align:-1px;background:linear-gradient(currentColor,currentColor) left/3px 100% no-repeat,linear-gradient(currentColor,currentColor) right/3px 100% no-repeat}
 html[data-ux="v2"] .v2-play-pause[hidden]{display:none}
 html[data-ux="v2"] .v2-play-more{padding:0;width:52px;font-size:13px;letter-spacing:2px}
-.v2-play-menu{position:absolute;top:calc(100% + 4px);right:2px;z-index:30;display:grid;gap:4px;width:min(17rem,calc(100vw - 32px));padding:8px;border:1px solid #3d5470;border-radius:14px;background:#0f1b2c;box-shadow:0 12px 30px rgb(0 0 0/45%)}
+/* #1170: above the attempt mask (z-index 90) that covers the board before the first gesture. */
+.v2-play-menu{position:absolute;top:calc(100% + 4px);right:2px;z-index:95;display:grid;gap:4px;width:min(17rem,calc(100vw - 32px));padding:8px;border:1px solid #3d5470;border-radius:14px;background:#0f1b2c;box-shadow:0 12px 30px rgb(0 0 0/45%)}
 .v2-play-menu[hidden]{display:none}
 .v2-play-options{display:grid;gap:4px;padding:4px 6px 8px;border-bottom:1px solid #22344b}
 .v2-play-menu-title{font-size:12px;font-weight:850;color:#a9b9cc}
