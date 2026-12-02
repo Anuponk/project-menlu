@@ -39,5 +39,8 @@
   "scripts/daily-attempt-storage-tests.mjs",
   "src/ui/group-ranking.js",
   "scripts/competition-postgrest-smoke.mjs",
-  "scripts/competition-postgrest-tests.mjs"
+  "scripts/competition-postgrest-tests.mjs",
+  "scripts/grid-similarity.mjs",
+  "scripts/grid-similarity-tests.mjs",
+  "scripts/catalogue-diversity-audit.mjs"
 ]

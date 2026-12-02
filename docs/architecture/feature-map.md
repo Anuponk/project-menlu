@@ -120,6 +120,11 @@ active boards. Offline search, independent acceptance and distribution:
 `scripts/regenerate-logical-grids.mjs`, `logical-difficulty-tests.mjs`,
 `logical-grid-tests.mjs`; see [GRID_CATALOG](../GRID_CATALOG.md).
 
+Grid similarity #1175 (offline only): `scripts/grid-similarity.mjs` owns the
+canonical signature, the aligned comparison and the near-duplicate thresholds;
+`scripts/catalogue-diversity-audit.mjs` produces the all-pairs baseline;
+`grid-similarity-tests.mjs`. No runtime module imports them.
+
 Support size boundary: `support-capture.js` budgets the complete current
 projection and optional checkpoints using server `jsonb::text` bytes. No profile,
 outbox or archive mutation; unchanged support schema/limits. See SUPPORT_574.
