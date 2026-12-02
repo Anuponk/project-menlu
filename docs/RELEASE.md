@@ -76,6 +76,10 @@ dialog, or an authentication or victory flow. The metadata check also detects
 releases that ship the same service worker. Existing documents gain this
 behavior after they load a version containing it.
 
+A start served from the pinned release (#1187) runs the previous commit until
+this same check sees the new one, then reloads once under the rule above; the
+worker drops the pin as soon as it reads a different published commit.
+
 ## Vercel
 The repository is connected to Vercel and deploys **only `main`**, as confirmed by the owner on 2026-10-04. Feature branches and pull requests do not produce Vercel previews; an ignored deployment on those branches is expected. Validate development changes locally and in GitHub CI. Deployment follows merging the reviewed change to `main`, then verify the deployment for that exact merge commit.
 

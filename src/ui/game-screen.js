@@ -1837,6 +1837,8 @@ function updateAccountSwitchHold(){
   :failed?t('sync.unavailableCopy')
   :t('account.syncRestore');
  document.getElementById('accountSwitchHoldRetry').hidden=!(failed||offline);
+ // #1187: no sign-out on the loading screen; it stays the way out of a real failure.
+ document.getElementById('accountSwitchHoldSignout').hidden=!(failed||offline);
  document.getElementById('accountSwitchHoldDiagnostic').hidden=!(failed||offline);
 }
 

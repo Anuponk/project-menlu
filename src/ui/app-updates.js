@@ -83,6 +83,13 @@ export function setupAppUpdates({
         // Offline, interrupted or non-JSON deployment response. Retry on the next check.
       }
     };
+    // #1187: once this release is loaded and still the published one, let the
+    // worker keep its assets for the next starts. The worker verifies it alone.
+    const pinLoadedRelease = () => {
+      const loaded = appVersion();
+      if (reloadPending || reloading || !BUILD_LABEL.test(loaded)) return;
+      navigator.serviceWorker.controller?.postMessage?.({ type: 'PIN_RELEASE', build: loaded });
+    };
     const checkInBackground = () => {
       applyPendingUpdate();
       if (reloading || !isForegroundOnline()) return;
@@ -94,7 +101,10 @@ export function setupAppUpdates({
         buildCheck = checkPublishedBuild().finally(() => {
           buildCheck = null;
         });
-      return Promise.all([workerCheck, buildCheck]);
+      return Promise.all([workerCheck, buildCheck]).then((results) => {
+        pinLoadedRelease();
+        return results;
+      });
     };
     navigator.serviceWorker.addEventListener('controllerchange', () => {
       // First installation already serves this document's modules.
