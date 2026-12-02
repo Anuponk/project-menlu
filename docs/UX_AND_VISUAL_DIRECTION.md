@@ -45,11 +45,9 @@ independently of the web release.
 
 ### Header and « Mon espace » (#959)
 
-- **Header:** four actions, in this order: Sound (toggles in one tap), Share, Social, Mon espace (profile icon).
-  - All four are monochrome SVGs in the same colour and size.
-  - State shows in the icon itself (muted speaker, a dot on the profile, the social notification badge), never as a permanent tint.
-- **Mon espace, first level:** the title, the state on one line (with a tip), the key action, then short rows: Language, Help and rules, Report a problem.
-- **Secondary details:** in sections that unfold, one open at a time (Account, Data and diagnostics, About). Administration stays last.
+- **V2 header** (#1177) places Contact support immediately before Sound, Notifications and My space. The shortcut opens the existing feedback form directly and restores focus to its button on close.
+- **My space** keeps session and sync status, sign-in and sync retry at the top. Account, Preferences, Help and support, Data and privacy, and About open exclusively and start folded on every visit. Share follows the sections. Administration and test tools retain their own access checks.
+- **Help and support** contains the same contact form, existing report tracking and the rules. Guests read replies on the device used to send their report.
 - **Explanations:** tips (`src/ui/toggletip.js`), never paragraphs next to actions.
   - A tip opens by tap, Enter or Space and is announced as a status.
   - Escape closes the tip first, then the menu; focus returns to the button that opened it.

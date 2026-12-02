@@ -443,6 +443,9 @@ try {
   }
   // #1133 follow-up: the week period in the V2 header is never cut next to the sound,
   // bell and account buttons on small phones.
+  await open();
+  await tab();
+  await waitFor("document.querySelector('#v2HeaderContext .v2-period-label')");
   for (const width of [320, 360, 390]) {
     await send('Emulation.setDeviceMetricsOverride', {
       width,
@@ -455,12 +458,12 @@ try {
       await evaluate(`(()=>{const ctx=document.getElementById('v2HeaderContext'),p=ctx?.querySelector('.v2-period'),l=p?.querySelector('.v2-period-label');
       return p?{fits:p.scrollWidth<=ctx.clientWidth+0.5&&[...p.children].reduce((a,e)=>a+e.getBoundingClientRect().width,0)<=ctx.clientWidth+0.5,cut:l.scrollWidth>l.clientWidth+0.5,
         sound:!!document.getElementById('v2Sound')?.getClientRects().length,overflowX:document.documentElement.scrollWidth>innerWidth}:null})()`);
-    if (header)
-      assert.deepEqual(
-        header,
-        { fits: true, cut: false, sound: true, overflowX: false },
-        'header period fits at ' + width,
-      );
+    assert.ok(header, 'week selector is present');
+    assert.deepEqual(
+      header,
+      { fits: true, cut: false, sound: true, overflowX: false },
+      'header period fits at ' + width,
+    );
   }
   // #1057: Advent dressing of Défis (V2). The season is forced on/off on <body> so
   // the check does not depend on the real date; data and network are unchanged.

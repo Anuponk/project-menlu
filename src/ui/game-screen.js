@@ -49,7 +49,7 @@ import {createVictoryPresentation} from './victory-presentation.js';
 import {CELEBRATION_CONFIG,createCelebration,rewardSlots,remarkableRewards,rankSummary,celebrationLevel} from './victory-celebration.js';
 import {streakVisual,lostStreak} from "../campaign/streak-visual.js";
 import {DAILY_LIGHT_STREAK_ENABLED} from "../campaign/feature-flags.js";
-import {createV2Shell,isV2Visible,isV2StableReveal} from "./v2-shell.js";
+import {createV2Shell,setupV2MySpace,isV2Visible,isV2StableReveal} from "./v2-shell.js";
 import {learningStep, dragLearningStep, learningAllows, territoryNumbersVisible} from "../game/learning.js";
 import {createAnalytics,attemptAnalyticsProperties} from "../analytics/events.js";
 import {setupCredits} from "./credits.js";
@@ -1756,7 +1756,16 @@ function syncMobileAuthUI(){
  if(!signedIn){sessionStorage.removeItem("lumenPasswordRecoveryPending");if(["form","saving"].includes(passwordRecoveryFlow().state.phase))passwordRecoveryFlow().sessionMissing()}
  const show=(id,visible)=>{const el=document.getElementById(id);if(el)el.hidden=!visible};
  if(!signedIn){const editor=document.getElementById("accountProfileEditor");if(editor)editor.dataset.open="false"}
- show("editAccountProfile",signedIn);show("mySpaceAccount",signedIn);
+ show("editAccountProfile",signedIn);show("mySpaceAccount",signedIn||v2Shell.active());
+ if(v2Shell.active()){
+  const parent=signedIn?document.querySelector('#mySpaceAccount .my-space-body'):document.getElementById('mobileAuthPopover');
+  if(action.parentElement!==parent){
+   if(signedIn)parent.append(action);
+   else parent.insertBefore(action,document.getElementById('retryAccountSync'));
+  }
+  show("mySpaceGuestAccount",!signedIn);
+  show("mySpaceDeletion",signedIn);
+ }
  show("accountProfileEditor",signedIn&&document.getElementById("accountProfileEditor")?.dataset.open==="true");
  show("guestSaveExplainer",!signedIn);
  const pendingNotice=renderMobileAuthCopy();
@@ -1899,6 +1908,7 @@ const v2AdventurePosition=createAdventurePosition({
 let socialHub=null;
 const v2Shell=createV2Shell({document,t,onRankings:()=>openV2Rankings(),
  // #1115 lot 7: functions instead of hidden V1 buttons.
+ onSupport:origin=>openBetaFeedback({surface:'menu',origin}),
  soundSetting:{toggle:()=>toggleSound(),enabled:()=>soundOn()},social:{open:()=>socialHub?.open(),close:()=>socialHub?.close(),total:()=>socialHub?.total()},
  onOpenSky:()=>openJourneyMap(true),onCloseMap:()=>closeMapOverlay(),dailyState:()=>dailyEntry,
  // Final V2 navigation opens the existing normal board directly.
@@ -2218,7 +2228,7 @@ function setupMobileAuth(){
  for(const id of ['accountSwitchHold','skyReveal','successOverlay','endgameOverlay','accountOptin','abandonConfirm']){
   const overlay=document.getElementById(id);if(overlay)uxOverlays.observe(overlay,{attributes:true,attributeFilter:['hidden','class']});
  }
- account.onclick=(e)=>{e.stopPropagation();const d=document.getElementById("dailyInfoPopover");if(d)d.hidden=true;menu.hidden=!menu.hidden;account.setAttribute("aria-expanded",String(!menu.hidden));if(!menu.hidden){dailyPushSettings?.accountOpened();void myReports?.check()}};
+ account.onclick=(e)=>{e.stopPropagation();const d=document.getElementById("dailyInfoPopover");if(d)d.hidden=true;menu.hidden=!menu.hidden;account.setAttribute("aria-expanded",String(!menu.hidden));if(!menu.hidden){if(v2Shell.active())for(const section of menu.querySelectorAll("details.my-space-section[open]"))section.open=false;dailyPushSettings?.accountOpened();void myReports?.check()}};
  menu.onclick=(e)=>{if(e.target.closest("[data-closes-menu]")){menu.hidden=true;account.setAttribute("aria-expanded","false")}e.stopPropagation()};
  // #959: Escape closes Mon espace (after any open tip) and returns focus to its button.
  menu.addEventListener("keydown",e=>{if(e.key!=="Escape"||menu.hidden)return;menu.hidden=true;account.setAttribute("aria-expanded","false");account.focus()});
@@ -7402,7 +7412,7 @@ async function bootGame(){
 // #1109: the shipped V2 chrome is on before the first board/quest render, so a
 // restored, paused or dated-link attempt is never shown in V1 first. Presentation
 // only: the board, attempt, clock and saves are untouched.
-v2Shell.apply(true);v2Play?.apply(true);
+v2Shell.apply(true);setupV2MySpace(document,t);v2Play?.apply(true);
 const gameBoot=bootGame();
 // Never delay dated links, offline play or teaching on the interface choice.
 void gameBoot.then(()=>{uxEntryReady=true;queueUxVariant()});

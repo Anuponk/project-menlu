@@ -67,9 +67,6 @@ const GROUPS = [
   ['socialHubMenu', 'friends', 'v2.groupFriends'],
   ['socialHubMenu', 'duels', 'v2.groupDuels'],
   ['socialHubMenu', 'activity', 'v2.groupActivity'],
-  ['mySpaceList', 'account', 'v2.groupAccount'],
-  ['mySpaceList', 'services', 'v2.groupServices'],
-  ['mySpaceList', 'share', 'v2.groupShare'],
 ];
 
 export const isV2Visible = (el) =>
@@ -80,6 +77,67 @@ export const isV2StableReveal = (el) =>
   isV2Visible(el) &&
   !el.dataset.sync &&
   (el.classList.contains('quest-review') || el.dataset.victoryPhase === 'combined');
+
+// The shipped shell reuses the existing controls, including their listeners and role checks.
+export function setupV2MySpace(document, t) {
+  const byId = (id) => document.getElementById(id);
+  const list = document.querySelector('#mobileAuthPopover .my-space-list');
+  const account = byId('mySpaceAccount'),
+    data = byId('mySpaceData'),
+    about = byId('mySpaceAbout');
+  function section(id, key, icon, rows) {
+    const details = document.createElement('details');
+    details.id = id;
+    details.className = 'my-space-section';
+    details.name = 'lumen-my-space';
+    const summary = document.createElement('summary');
+    const mark = document.createElement('span');
+    mark.classList.add('my-space-icon');
+    mark.setAttribute('aria-hidden', 'true');
+    mark.textContent = icon;
+    const label = document.createElement('span');
+    label.dataset.gameText = key;
+    label.textContent = t(key);
+    summary.append(mark, label);
+    const body = document.createElement('div');
+    body.className = 'my-space-body';
+    body.append(...rows);
+    details.append(summary, body);
+    return details;
+  }
+  const preferences = section('mySpacePreferences', 'mySpace.preferences', '☷', [
+    byId('gameLocaleSetting'),
+    byId('dailyPushSettings'),
+  ]);
+  const help = section('mySpaceHelp', 'mySpace.help', '?', [
+    byId('betaFeedbackBtn'),
+    byId('myReportsBtn'),
+    byId('tutorialHelp'),
+  ]);
+  list.append(account, preferences, help, data, about, byId('mySpaceShareLumen'));
+  const guest = document.createElement('small');
+  guest.id = 'mySpaceGuestAccount';
+  guest.hidden = true;
+  guest.dataset.gameText = 'account.guestCopy';
+  guest.textContent = t('account.guestCopy');
+  account.querySelector('.my-space-body').append(guest, byId('premiumStatsBtn'));
+  const deletion = document.createElement('div');
+  deletion.id = 'mySpaceDeletion';
+  deletion.hidden = true;
+  deletion.append(
+    document.querySelector('.account-deletion-entry'),
+    byId('eraseLumenAccount'),
+    byId('eraseLumenConfirmPanel'),
+  );
+  data.querySelector('.my-space-body').append(deletion);
+  for (const label of [
+    byId('betaFeedbackBtn').querySelector('[data-game-text]'),
+    byId('feedbackTitle'),
+  ]) {
+    label.dataset.gameText = 'mySpace.contact';
+    label.textContent = t('mySpace.contact');
+  }
+}
 
 export function createV2Shell({
   doc = document,
@@ -94,6 +152,7 @@ export function createV2Shell({
   getHeading = () => ({ label: t('sky.title') }),
   // #1115 lot 7: the shell drives functions, never hidden V1 buttons. The click fallbacks
   // only serve unit fixtures that still build the former controls.
+  onSupport = () => {},
   soundSetting = null,
   social = null,
   onOpenSky = null,
@@ -234,8 +293,7 @@ export function createV2Shell({
       syncSound();
     });
     for (const [host, key, label] of GROUPS) {
-      const list =
-        host === 'mySpaceList' ? doc.querySelector('#mobileAuthPopover .my-space-list') : $(host);
+      const list = $(host);
       if (!list) continue;
       const heading = doc.createElement('h3');
       heading.className = 'v2-only v2-group';
@@ -264,7 +322,19 @@ export function createV2Shell({
       else click('soundToggle');
       syncSound();
     });
-    top.append(logo, context, sound, bell);
+    const support = doc.createElement('button');
+    support.id = 'v2Support';
+    support.type = 'button';
+    support.classList.add('v2-support', 'head-icon');
+    support.dataset.gameLabel = support.dataset.gameTitle = 'mySpace.contact';
+    support.setAttribute('aria-label', t('mySpace.contact'));
+    support.title = t('mySpace.contact');
+    support.setAttribute('aria-haspopup', 'dialog');
+    support.setAttribute('aria-controls', 'feedbackModal');
+    support.innerHTML =
+      '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/><path d="M7 9h10M7 12h6"/></svg>';
+    support.addEventListener('click', () => onSupport(support));
+    top.append(logo, context, support, sound, bell);
     if (account?.parentElement) {
       accountHome = { parent: account.parentElement, next: account.nextSibling };
       top.append(account);

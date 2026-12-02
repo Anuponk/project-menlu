@@ -116,10 +116,10 @@ window.__bootHold = new Promise(resolve => {
   // #960 report form: title, the checked kind label, the close button's accessible name and Send.
   const feedback = "[document.getElementById('feedbackTitle').textContent,document.querySelector('input[name=feedbackKind]:checked+span').textContent,document.getElementById('feedbackCancel').getAttribute('aria-label'),document.getElementById('feedbackSend').textContent]";
   await evaluate("document.getElementById('betaFeedbackBtn').click(); document.querySelector('input[name=feedbackKind][value=question]').click()");
-  assert.deepEqual(await evaluate(feedback),['Informar de un problema','❓ Pregunta','Cerrar','Enviar']);
+  assert.deepEqual(await evaluate(feedback),['Contactar con soporte','❓ Pregunta','Cerrar','Enviar']);
   await evaluate("{const select=document.getElementById('gameLocaleMode'); select.value='fr'; select.dispatchEvent(new Event('change'));}");
   await until("document.documentElement.lang==='fr'&&JSON.parse(localStorage.getItem('lumen.locale:a')).choice.mode==='fr'", 'language switches live and is persisted');
-  assert.deepEqual(await evaluate(feedback),['Signaler un probl\u00e8me','❓ Question','Fermer','Envoyer']);
+  assert.deepEqual(await evaluate(feedback),['Contacter le support','❓ Question','Fermer','Envoyer']);
   await evaluate("document.getElementById('feedbackCancel').click(); history.replaceState(null,'','/')");
   await acknowledgeLearningMilestones(evaluate);
   timeline.push({ step: 'A', local: await evaluate(local), server: await evaluate(server) });
@@ -232,7 +232,7 @@ Object.defineProperty(navigator,'onLine',{get:()=>!window.__offline});
   assert.equal(await evaluate("document.documentElement.lang"),'fr','Reconnecting restores the language saved for this account');
   await evaluate("{const select=document.getElementById('gameLocaleMode'); select.value='en'; select.dispatchEvent(new Event('change'));}");
   await evaluate("document.getElementById('betaFeedbackBtn').click()");
-  assert.deepEqual(await evaluate(feedback),['Report a problem','🐞 Bug','Close','Send']);
+  assert.deepEqual(await evaluate(feedback),['Contact support','🐞 Bug','Close','Send']);
   await evaluate("document.getElementById('feedbackCancel').click()");
   await evaluate("{const select=document.getElementById('gameLocaleMode'); select.value='fr'; select.dispatchEvent(new Event('change'));}");
   await send('Page.removeScriptToEvaluateOnNewDocument',{identifier:offline.identifier});

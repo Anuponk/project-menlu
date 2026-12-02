@@ -35,8 +35,8 @@ revision and the caller's place from `lumen_my_quest_places(p_constellation)` (o
 bounded read per constellation, 5 min cache, never per row). Its two-column star
 journey keeps catalogue/keyboard order; « À compléter » hides only quests with every badge (detail V2 only). V2 notifications (`social-notifications.js`, `dismissible`) leave the
 active list when opened or swiped, without acting on their object; the bell counts
-the active ones and turns neutral at zero. Social and Mon espace get V2 section
-headings over the unchanged V1 entries. The V2 game screen (`ui/v2-play.js`,
+the active ones and turns neutral at zero. Social groups its entries under headings. Mon espace uses five exclusive sections
+in `v2-shell.js`; its support row and the header shortcut open the same feedback form. The V2 game screen (`ui/v2-play.js`,
 #1081 PR 3) adds a quest line constellation / quest · Pause, labels the
 official clock and Guardians, adds « Règles » beside Contrôle guidé and moves the
 mastery line under the commands; every control clicks its V1 counterpart.
