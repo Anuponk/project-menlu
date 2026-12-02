@@ -14,10 +14,15 @@ async function click(selector){if(/^#skyReveal/.test(selector))await revealVicto
  await send('Input.dispatchMouseEvent',{type:'mousePressed',button:'left',clickCount:1,...point});
  await send('Input.dispatchMouseEvent',{type:'mouseReleased',button:'left',clickCount:1,...point});await sleep(70);
 }
+async function openRulesFromMySpace(){
+ await click('#mobileAccount');
+ await click('#mySpaceHelp > summary');
+ await click('#tutorialHelp');
+}
 const snapshot=()=>evaluate(`JSON.stringify({quest:lumenDiagnostics.snapshot().levelIndex,state:lumenDiagnostics.snapshot().state,progress:lumenDiagnostics.snapshot().progress,stage:document.getElementById('board').dataset.learningStage})`);
 try{
  await send('Page.enable');await send('Runtime.enable');
- await send('Page.addScriptToEvaluateOnNewDocument',{source:'localStorage.setItem("lumenProgressV1",JSON.stringify({solved:Object.fromEntries(Array.from({length:4},(_,i)=>[i,1])),badges:{}}));localStorage.setItem("lumenSound","off");localStorage.setItem("lumenTutorialSeen","1");localStorage.setItem("lumenInstallLater",String(Date.now()));localStorage.setItem("lumenPushChoice","later");'});
+ await send('Page.addScriptToEvaluateOnNewDocument',{source:'localStorage.setItem("lumen.locale","fr");localStorage.setItem("lumenProgressV1",JSON.stringify({solved:Object.fromEntries(Array.from({length:4},(_,i)=>[i,1])),badges:{}}));localStorage.setItem("lumenSound","off");localStorage.setItem("lumenTutorialSeen","1");localStorage.setItem("lumenInstallLater",String(Date.now()));localStorage.setItem("lumenPushChoice","later");'});
  await send('Page.navigate',{url:process.env.LUMEN_TEST_URL||'http://127.0.0.1:8000/'});
  for(let i=0;i<100&&!await evaluate('!!window.lumenDiagnostics');i++)await sleep(100);
  assert(await evaluate('!!window.lumenDiagnostics'),'Application did not start');await sleep(1200);
@@ -31,7 +36,7 @@ try{
    if(await evaluate(`!document.getElementById('autonomyOverlay').hidden`))await click('#autonomyTry');
    const before=await snapshot();
    check(await evaluate(`!document.getElementById('rulesHelp')&&!document.getElementById('boardNext')&&!document.getElementById('clearHint')&&document.getElementById('rulesModal').hidden`),label+' redundant controls removed');
-   await click('#mobileAccount');await click('#tutorialHelp');
+   await openRulesFromMySpace();
    if(viewport.mobile&&quest<2)console.log('help-debug',label,await evaluate(`(()=>{const h=document.getElementById('tutorialHelp'),r=h.getBoundingClientRect(),m=document.getElementById('rulesModal');return {help:[r.x,r.y,r.width,r.height],hit:document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.id,modalHidden:m.hidden,active:document.activeElement.id,coach:document.getElementById('scriptedLearn').getBoundingClientRect().toJSON()}})()`));
    check(await evaluate(`!document.getElementById('rulesModal').hidden&&document.activeElement.id==='closeRulesModal'`),label+' open/focus');
    check(await evaluate(`(()=>{const r=document.querySelector('#rulesModal .shard-rules-card').getBoundingClientRect(),b=document.getElementById('board').getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1&&r.top>=0&&r.bottom<=innerHeight+1&&b.width<=innerWidth&&!!document.getElementById('replayLearning')})()`),label+' help layout');
@@ -43,10 +48,10 @@ try{
    await click('#closeRulesModal');
    // #959: help lives in Mon espace (closed on open): focus returns to its button.
    check(await evaluate(`document.getElementById('rulesModal').hidden&&document.activeElement.id==='mobileAccount'`),label+' close/focus');
-   await click('#mobileAccount');await click('#tutorialHelp');
+   await openRulesFromMySpace();
    await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape'});await send('Input.dispatchKeyEvent',{type:'keyUp',key:'Escape',code:'Escape'});
    check(await evaluate(`document.getElementById('rulesModal').hidden`),label+' Escape');
-   await click('#mobileAccount');await click('#tutorialHelp');
+   await openRulesFromMySpace();
    await send('Input.dispatchMouseEvent',{type:'mousePressed',button:'left',clickCount:1,x:5,y:5});await send('Input.dispatchMouseEvent',{type:'mouseReleased',button:'left',clickCount:1,x:5,y:5});
    check(await evaluate(`document.getElementById('rulesModal').hidden`),label+' backdrop');
    check(await snapshot()===before,label+' modal interactions changed quest/teaching state');
@@ -81,7 +86,7 @@ try{
  check(performanceSource.includes('return 60'),'Badge timing threshold is not the global 60-second rule');
 
  const beforeLearning=await evaluate(`JSON.stringify(lumenDiagnostics.snapshot().progress)`);
- await click('#mobileAccount');await click('#tutorialHelp');await click('#replayLearning');await sleep(120);
+ await openRulesFromMySpace();await click('#replayLearning');await sleep(120);
  const learningContract=await evaluate(`(()=>({stage:document.getElementById('board').dataset.learningStage,noAdvanceControl:!document.getElementById('scriptedLearnNext'),realCells:document.querySelectorAll('#board .cell').length,allowedCells:document.querySelectorAll('#board .cell[aria-disabled="false"]').length}))()`);
  check(learningContract.realCells>0,'learning uses real grid cells');
  check(learningContract.noAdvanceControl,'learning cannot skip real actions through a Next button');

@@ -104,9 +104,16 @@ try {
     );
     await sleep(300);
     const before = await attempt();
+    await evaluate("document.getElementById('v2Support').click()");
+    assert.equal((await view()).open, true);
+    await key('Escape', 27);
+    assert.equal(await evaluate('document.activeElement.id'), 'v2Support');
+    assert.equal(await attempt(), before, 'header support preserves the active attempt and board');
     // From Mon espace.
     await evaluate(`document.getElementById('mobileAccount').click()`);
-    await evaluate(`document.getElementById('betaFeedbackBtn').click()`);
+    await evaluate(
+      `document.querySelector('#mySpaceHelp summary').click();document.getElementById('betaFeedbackBtn').click()`,
+    );
     let v = await view();
     assert.equal(v.open && v.form && !v.menu, true, 'report opens and Mon espace closes');
     assert.equal(v.fits && !v.overflow, true, 'compact form fits at ' + width + 'x' + height);
@@ -197,7 +204,7 @@ try {
     );
     assert.match(await evaluate(`localStorage.getItem('lumenFeedbackDraftV1')`), /Maîtrise/);
     await evaluate(
-      `document.getElementById('mobileAccount').click();document.getElementById('betaFeedbackBtn').click()`,
+      `document.getElementById('mobileAccount').click();document.querySelector('#mySpaceHelp summary').click();document.getElementById('betaFeedbackBtn').click()`,
     );
     v = await view();
     assert.deepEqual(
@@ -284,7 +291,7 @@ try {
     assert.doesNotMatch(JSON.stringify(bug.p_snapshot), /@|token|password|Mozilla/i);
     // Escape closes and focus returns.
     await evaluate(
-      `document.getElementById('feedbackDoneClose').click();document.getElementById('mobileAccount').click();document.getElementById('betaFeedbackBtn').click()`,
+      `document.getElementById('feedbackDoneClose').click();document.getElementById('mobileAccount').click();document.querySelector('#mySpaceHelp summary').click();document.getElementById('betaFeedbackBtn').click()`,
     );
     await key('Escape', 27);
     assert.equal((await view()).open, false, 'Escape closes the form');
@@ -294,14 +301,14 @@ try {
   // English labels.
   await open({ width: 360, height: 640, signedIn: false, locale: 'en' });
   await evaluate(
-    `document.getElementById('mobileAccount').click();document.getElementById('betaFeedbackBtn').click()`,
+    `document.getElementById('mobileAccount').click();document.querySelector('#mySpaceHelp summary').click();document.getElementById('betaFeedbackBtn').click()`,
   );
   assert.deepEqual(
     await evaluate(
       `[document.getElementById('feedbackTitle').textContent,[...document.querySelectorAll('.beta-kinds span')].map(s=>s.textContent).join('|'),document.getElementById('feedbackText').placeholder,document.getElementById('feedbackSend').textContent]`,
     ),
     [
-      'Report a problem',
+      'Contact support',
       '🐞 Bug|❓ Question|💡 Suggestion',
       'What happened? What did you expect?',
       'Send',

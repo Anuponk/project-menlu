@@ -53,7 +53,12 @@ const {gameplayDomainState}=await import('../src/persistence/gameplay-sync.js');
 const authNodes=new Map();
 for(const id of ['mobileAuthStatus','mobileAuthAction','mobileAccount','mobileAuthPopover','guestSaveExplainer','accountProfileEditor','editAccountProfile','retryAccountSync'])authNodes.set(id,{textContent:'',disabled:false,hidden:false,dataset:{},classList:{toggle(){}},setAttribute(){}});
 const recoveryState=new Map([['lumenPasswordRecoveryPending','1']]);
-const menuContext=vm.createContext({t:createTranslator().t,document:{getElementById:id=>authNodes.get(id)},sessionStorage:{getItem:k=>recoveryState.get(k)??null,removeItem:k=>recoveryState.delete(k)},
+// #1177: the same session action moves between the guest header and the account section.
+const menuHeader=authNodes.get('mobileAuthPopover'),sessionAction=authNodes.get('mobileAuthAction');
+const accountBody={append(node){node.parentElement=this}};
+menuHeader.insertBefore=function(node,before){assert.equal(before,authNodes.get('retryAccountSync'));node.parentElement=this};
+sessionAction.parentElement=menuHeader;
+const menuContext=vm.createContext({t:createTranslator().t,v2Shell:{active:()=>true},document:{getElementById:id=>authNodes.get(id),querySelector:selector=>{assert.equal(selector,'#mySpaceAccount .my-space-body');return accountBody}},sessionStorage:{getItem:k=>recoveryState.get(k)??null,removeItem:k=>recoveryState.delete(k)},
  gameplayDomainState,qaActive:false,cloudHydrationGeneration:0,canonicalRecoveryContext:null,
  syncAdministrationMenu(){},lumenUser:null,lumenSupabase:{},authSessionPending:true,canonicalOutboxNotice:null,cloudProfileReady:false,cloudProfileFailure:null,lumenNickname:'',cloudProfileBusy:false,cloudProfileDirty:false,navigator:{onLine:true}});
 vm.runInContext(functionSource(ui,'cloudReconciliationMessage'),menuContext);
@@ -69,9 +74,11 @@ assert.equal(authNodes.get('guestSaveExplainer').hidden,true);
 assert.equal(recoveryState.get('lumenPasswordRecoveryPending'),'1','Pending restore must not clear password-recovery state');
 assert.equal(recoveryScreen.opened,0,'No recovery screen before the session is known');
 menuContext.authSessionPending=false;menuContext.lumenUser={id:'restored-player'};menuContext.syncMobileAuthUI();
+assert.equal(sessionAction.parentElement,accountBody,'Restored account offers sign-out inside Account');
 assert.equal(recoveryScreen.opened,1,'A restored recovery session reopens the dedicated screen');
 assert.equal(authNodes.get('mobileAuthAction').disabled,false);assert(!authNodes.get('mobileAuthAction').textContent.includes('Se connecter'));
 recoveryScreen.phase='form';menuContext.lumenUser=null;menuContext.syncMobileAuthUI();
+assert.equal(sessionAction.parentElement,menuHeader,'Sign-in returns to the guest header');
 assert.equal(recoveryScreen.missing,1,'Losing the session ends an open recovery form');recoveryScreen.phase='idle';
 assert.equal(authNodes.get('mobileAuthAction').disabled,false);assert(authNodes.get('mobileAuthAction').textContent.includes('Se connecter'));
 console.log('The mobile account menu distinguishes pending restoration, a restored account and a confirmed guest');

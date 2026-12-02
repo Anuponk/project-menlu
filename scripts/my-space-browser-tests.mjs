@@ -36,6 +36,7 @@ function fixture(
   standalone,
   rpcDelay,
   sessionOwner,
+  role,
 ) {
   const p = profile(signedIn ? 12 : 2);
   return `${keepStorage ? '' : 'localStorage.clear();'}localStorage.setItem('lumen.locale',${JSON.stringify(locale)});localStorage.setItem('lumenPushChoice','off');
@@ -46,6 +47,9 @@ function fixture(
   window.supabase={createClient:()=>({auth:{getSession:async()=>(${signedIn}?{data:{session:{user:{id:${JSON.stringify(OWNER)}}}}}:{data:{session:null}}),
    getUser:async()=>({data:{user:${signedIn ? `{id:${JSON.stringify(OWNER)}}` : 'null'}}}),onAuthStateChange:(cb)=>{window.authCb=cb;return {data:{subscription:{unsubscribe(){}}}}}},
    rpc:async(name)=>{${rpcDelay ? `await new Promise(r=>setTimeout(r,${rpcDelay}));` : ''}if(name==='lumen_ranking_account')return {data:{nicknameRequired:false,withdrawn:false,participating:true}};
+    if(name==='lumen_get_commerce_config')return {data:{premiumEnabled:true,stats:true}};
+    if(name==='lumen_get_commerce_state')return {data:{premium:{active:${role === 'premium'}},preview:false}};
+    if(name==='lumen_get_internal_capabilities'&&${role === 'admin'})return {data:['analytics_cockpit']};
     if(name==='lumen_get_internal_capabilities')return {data:${labGrant ? "['ux_v2_preview']" : '[]'}};
     if(name==='lumen_ux_v2_access'){window.labReads++;return {data:window.labGrant}};
     if(name==='lumen_ux_v2_public'){window.publicReads++;if(window.publicFlag==='held')return new Promise(r=>window.resolvePublicV2=v=>{window.publicFlag=v;r({data:v})});return {data:window.publicFlag}};
@@ -69,6 +73,7 @@ async function open({
   standalone = false,
   rpcDelay = 0,
   sessionOwner = null,
+  role = null,
 }) {
   await send('Emulation.setDeviceMetricsOverride', {
     width,
@@ -86,6 +91,7 @@ async function open({
       standalone,
       rpcDelay,
       sessionOwner,
+      role,
     ),
   });
   await navigateAndWait({ send, evaluate }, 'Page.navigate', { url: BASE });
@@ -98,7 +104,12 @@ async function open({
 }
 const key = async (k, code) => {
   for (const type of ['keyDown', 'keyUp'])
-    await send('Input.dispatchKeyEvent', { type, key: k, code: k, windowsVirtualKeyCode: code });
+    await send('Input.dispatchKeyEvent', {
+      type,
+      key: k,
+      code: k === ' ' ? 'Space' : k,
+      windowsVirtualKeyCode: code,
+    });
   await sleep(80);
 };
 const menuOpen = () => evaluate(`!document.getElementById('mobileAuthPopover').hidden`);
@@ -110,13 +121,14 @@ try {
   await send('Network.enable');
   await send('Network.setBlockedURLs', { urls: ['*supabase*'] });
   for (const [width, height] of [
+    [320, 568],
     [360, 640],
     [390, 844],
     [1440, 900],
   ]) {
     for (const signedIn of [false, true]) {
       await open({ width, height, signedIn });
-      // #1115: the V2 top bar carries three actions (sound, bell, Mon espace), same colour
+      // #1115: the V2 top bar carries four actions (support, sound, bell, Mon espace), same colour
       // and size, nothing overflows; social and sharing moved to the Social tab and Mon espace.
       const head =
         await evaluate(`(()=>{const row=[...document.querySelectorAll('.v2-top > button')].filter(b=>b.getClientRects().length);
@@ -124,8 +136,8 @@ try {
          names:row.map(b=>b.getAttribute('aria-label')),overflow:document.documentElement.scrollWidth>innerWidth}})()`);
       assert.deepEqual(
         head.ids,
-        ['v2Sound', 'v2Bell', 'mobileAccount'],
-        'three top actions in order',
+        ['v2Support', 'v2Sound', 'v2Bell', 'mobileAccount'],
+        'four top actions in order',
       );
       // The bell stays neutral while nothing is new (v2-notifications-browser-tests).
       assert.equal(
@@ -140,6 +152,17 @@ try {
       );
       assert(head.names.every(Boolean), 'every top action has an accessible name');
       assert.equal(head.overflow, false);
+      assert.equal(head.names[0], 'Contacter le support');
+      await evaluate("document.getElementById('v2Support').focus()");
+      await key(' ', 32);
+      assert.deepEqual(
+        await evaluate(
+          "[document.getElementById('feedbackModal').hidden,document.activeElement.id]",
+        ),
+        [false, 'feedbackText'],
+      );
+      await key('Escape', 27);
+      assert.equal(await evaluate('document.activeElement.id'), 'v2Support');
       // Sound toggles in one tap, without a submenu.
       const sound = await evaluate(
         `(()=>{const b=document.getElementById('v2Sound'),before=b.dataset.sound;b.click();const after=b.dataset.sound,stored=localStorage.getItem('lumenSound');b.click();return {before,after,stored}})()`,
@@ -150,7 +173,7 @@ try {
       await evaluate(`document.getElementById('mobileAccount').click()`);
       assert.equal(await menuOpen(), true);
       const menu =
-        await evaluate(`(()=>{const m=document.getElementById('mobileAuthPopover'),r=m.getBoundingClientRect(),visible=e=>!!e.getClientRects().length&&!e.closest('[hidden]');
+        await evaluate(`(()=>{const m=document.getElementById('mobileAuthPopover'),r=m.getBoundingClientRect(),visible=e=>e.checkVisibility()&&!e.closest('[hidden]');
         const first=[...m.querySelectorAll('p,div,span,label')].filter(e=>visible(e)&&!e.closest('details[open] .my-space-body,.tip-bubble')&&[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim().length>0));
         return {expanded:document.getElementById('mobileAccount').getAttribute('aria-expanded'),
          language:visible(document.getElementById('gameLocaleMode')),help:visible(document.getElementById('tutorialHelp')),report:visible(document.getElementById('betaFeedbackBtn')),
@@ -159,12 +182,22 @@ try {
          primary:document.getElementById('mobileAuthAction').classList.contains('primary'),
          rowHeights:[...m.querySelectorAll('.my-space-row,.my-space-section>summary')].filter(visible).map(e=>Math.round(e.getBoundingClientRect().height))}})()`);
       assert.equal(menu.expanded, 'true');
-      assert.equal(
-        menu.language && menu.help && menu.report,
-        true,
-        'language, help and report are in Mon espace',
+      assert.deepEqual(
+        [menu.language, menu.help, menu.report, menu.account],
+        [false, false, false, true],
       );
-      assert.equal(menu.account, signedIn, 'account section only for signed-in players');
+      assert.deepEqual(
+        await evaluate(
+          "[...document.querySelectorAll('.my-space-list > details')].map(e=>[e.id,e.open])",
+        ),
+        ['mySpaceAccount', 'mySpacePreferences', 'mySpaceHelp', 'mySpaceData', 'mySpaceAbout'].map(
+          (id) => [id, false],
+        ),
+      );
+      assert.equal(
+        await evaluate("!!document.getElementById('mobileAuthAction').closest('#mySpaceAccount')"),
+        signedIn,
+      );
       assert.equal(
         await evaluate("!!document.getElementById('uxLabPreference')"),
         false,
@@ -224,7 +257,18 @@ try {
       );
       // Help from Mon espace: the menu closes, the dialog opens, focus comes back.
       await evaluate(`document.getElementById('mobileAccount').click()`);
-      await evaluate(`document.getElementById('tutorialHelp').click()`);
+      assert.equal(
+        await evaluate("document.querySelectorAll('.my-space-list > details[open]').length"),
+        0,
+      );
+      await evaluate(
+        "document.querySelector('#mySpaceHelp summary').click();document.getElementById('betaFeedbackBtn').click()",
+      );
+      assert.equal(await evaluate('document.activeElement.id'), 'feedbackText');
+      await key('Escape', 27);
+      await evaluate(
+        "document.getElementById('mobileAccount').click();document.querySelector('#mySpaceHelp summary').click();document.getElementById('tutorialHelp').click()",
+      );
       assert.deepEqual(
         await evaluate(
           `[document.getElementById('mobileAuthPopover').hidden,document.getElementById('rulesModal').hidden]`,
@@ -241,6 +285,18 @@ try {
       assert.equal(await evaluate(`document.activeElement?.id`), 'mobileAccount');
       results.push({ width, signedIn, longestFirstLevel: menu.longest, menuBottom: menu.bottom });
     }
+  }
+  for (const role of ['standard', 'premium', 'admin']) {
+    await open({ width: 360, height: 640, signedIn: true, role });
+    await evaluate(
+      "document.getElementById('mobileAccount').click();document.querySelector('#mySpaceAccount summary').click()",
+    );
+    assert.deepEqual(
+      await evaluate(
+        "['premiumBadge','premiumStatsBtn','administrationEntry'].map(id=>document.getElementById(id).checkVisibility())",
+      ),
+      [role === 'premium', true, role === 'admin'],
+    );
   }
   // Language from Mon espace; labels follow (EN).
   await open({ width: 390, height: 844, signedIn: false });
