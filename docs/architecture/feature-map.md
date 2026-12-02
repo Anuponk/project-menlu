@@ -125,6 +125,12 @@ canonical signature, the aligned comparison and the near-duplicate thresholds;
 `scripts/catalogue-diversity-audit.mjs` produces the all-pairs baseline;
 `grid-similarity-tests.mjs`. No runtime module imports them.
 
+Chapter II candidates #1175 (offline only): `scripts/independent-grid-builder.mjs`
+builds one deduction-only grid per lineage; `scripts/chapter-ii-pilot.mjs` owns the
+difficulty plan, slot filling and report; candidates live in
+`scripts/generated/chapter-ii/` and are not catalogue content;
+`chapter-ii-pilot-tests.mjs`.
+
 Support size boundary: `support-capture.js` budgets the complete current
 projection and optional checkpoints using server `jsonb::text` bytes. No profile,
 outbox or archive mutation; unchanged support schema/limits. See SUPPORT_574.

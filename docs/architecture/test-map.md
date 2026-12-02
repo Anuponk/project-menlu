@@ -527,7 +527,7 @@ Phase 2: `npm run test:affected` / `node scripts/test-affected.mjs` selects the 
 | Current nicknames in challenges (#927) | `challenge-rpc-contract-tests.mjs`, `fixtures/current-nicknames-927.sql` (canonical-ledger CI) | Full gate |
 | Private circles (#929) | `circles-tests.mjs`, `circles-browser-tests.mjs`, `fixtures/private-circles-929.sql` (canonical-ledger CI), `social-hub-browser.mjs` | Full gate |
 | Progression/daily (campaign modules, daily hydration) | `campaign-tests.mjs`, `late-game-tests.mjs`, `generated-progression.test.mjs`, `generated-rewards.test.mjs`, `daily-engagement-tests.mjs`, `daily-hydration-tests.mjs` | Legacy compatibility, catalogue boundaries, generated rewards and daily projection |
-| Grids / astronomy | `audit-catalogue.mjs`, `difficulty-audit.mjs`, `grid-similarity-tests.mjs`, `validate-playable-astronomy-tests.mjs`, `astronomical-projection-tests.mjs`, `astronomical-catalogue-tests.mjs`, `content-architecture-tests.mjs` | Strict grid validity/uniqueness/proof replay; reference geometry/content contracts. See `docs/GRID_CATALOG.md` for full audits |
+| Grids / astronomy | `audit-catalogue.mjs`, `difficulty-audit.mjs`, `grid-similarity-tests.mjs`, `chapter-ii-pilot-tests.mjs`, `validate-playable-astronomy-tests.mjs`, `astronomical-projection-tests.mjs`, `astronomical-catalogue-tests.mjs`, `content-architecture-tests.mjs` | Strict grid validity/uniqueness/proof replay; reference geometry/content contracts. See `docs/GRID_CATALOG.md` for full audits |
 
 ## Browser / aggregate commands
 
