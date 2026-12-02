@@ -242,7 +242,8 @@ try{
  // and refresh must preserve the running attempt and all reward balances.
  const completeGroup=all.filter(q=>q.constellationId===next.constellationId);
  const partialGroup=all.filter(q=>q.packId===next.packId&&q.constellationId!==next.constellationId&&q.legacyIndex===null).filter(q=>q.constellationId===all.find(q=>q.ordinal>completeGroup.at(-1).ordinal)?.constellationId);
- await evaluate(`(()=>{const p=JSON.parse(sessionStorage.getItem('grandChienFixture'));for(const q of ${JSON.stringify(completeGroup)})p.canonicalQuestState[q.id]={solved:true,stars:1,badges:{speed:true}};for(const q of ${JSON.stringify(partialGroup.slice(0,2))})p.canonicalQuestState[q.id]={solved:true,stars:1,badges:{speed:true}};sessionStorage.setItem('grandChienFixture',JSON.stringify(p));localStorage.setItem('lumenProgressV1',JSON.stringify(p))})()`);
+ await evaluate(`(()=>{const p=JSON.parse(sessionStorage.getItem('grandChienFixture'));for(const q of ${JSON.stringify(completeGroup)})p.canonicalQuestState[q.id]={solved:true,stars:1,badges:{speed:true}};for(const q of ${JSON.stringify(partialGroup.slice(0,2))})p.canonicalQuestState[q.id]={solved:true,stars:1,badges:{speed:true}};sessionStorage.setItem('grandChienFixture',JSON.stringify(p));sessionStorage.setItem('progressOnLoad',JSON.stringify(p))})()`);
+ // #1178: the fixture installs this progression in the reloaded document.
  // Hydration moves a READY (never started) attempt off a quest the fixture just completed:
  // measure once it targets a quest still to play, so only Mon ciel rendering is under test.
  const readyAfterReload=`(()=>{const a=JSON.parse(localStorage.getItem('lumenActiveAttemptV1')||'null');return !!a&&!lumenDiagnostics.snapshot().progress.canonicalQuestState[a.questId]?.solved})()`;
