@@ -445,6 +445,11 @@ preserving first-win performance and rejecting unknown badge-field changes.
 `quest-parity-matrix-tests.mjs` (#522) compares a historical quest, the latest canonical
 quest and an artificial quest appended in a fixture: rewards equal published data for
 all quests, same badges/XP/replay/access rules, storage keys only via the adapter.
+`quest-parity-browser-tests.mjs` (#522) plays the same real-page journey for one
+historical and one stable-ID quest of the same constellation, grid size and reward
+definition, with the synthetic authenticated fixture: interrupted attempt, reload and
+resume, confirmed first victory, next quest, reload. Player-visible snapshots must be
+strictly equal; only the storage zone differs.
 Authenticated acquired/started replay access remains held beyond discovery
 while cloud restoration is incomplete; guests retain their acquired access.
 The badge UI regression also reads the actual rules dialog: four badges from

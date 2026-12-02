@@ -487,6 +487,7 @@ Phase 2: `npm run test:affected` / `node scripts/test-affected.mjs` selects the 
 
 | Domain / covered modules | Existing scripts under `scripts/` | Nature / scope |
 |---|---|---|
+| Historical / stable quest parity in the browser (#522) | `quest-parity-browser-tests.mjs` | Same journey for both origins (resume after reload, confirmed victory screen, next quest), synthetic account and RPCs; evidence in `docs/validation/2026-12-02-quest-parity-browser-522.md` |
 | Campaign resume beyond numeric catalogue | `campaign-resume-tests.mjs`, `campaign-resume-browser-tests.mjs` | Authenticated mobile Grand Chien → Dauphin, canonical startup/reload/attempt identity and account-switch backup, using synthetic data and RPCs |
 | Campaign cards / finale / prior badges | `campaign-presentation-tests.mjs`, `catalogue-access-tests.mjs`; browser `campaign-resume-browser-tests.mjs`, `canonical-replay-browser-tests.mjs`, `late-game-browser-tests.mjs` | Canonical counts/full illumination, historical Antlia access versus new-player order, actual finale and nonempty completion, previously earned Rapidité; no reward or player-data migration |
 | Catalogue compatibility / acquired access | `catalogue-access-tests.mjs`, `catalogue-compatibility-tests.mjs`; `fixtures/catalogue-origin.sql` | Failing A/B reproduction, additive waves, local sequences, stable identities, all current new-player frontiers/reloads, UI start guard and immutable cloud cohort. SQL runs in disposable PostgreSQL only; real affected-device validation remains required |
