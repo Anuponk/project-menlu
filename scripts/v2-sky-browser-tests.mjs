@@ -880,8 +880,56 @@ try {
     await evaluate(`document.querySelector('#v2Nav [data-v2-tab="play"]').click()`);
     assert.equal(await evaluate(`document.getElementById('v2PlayHome').hidden`), true);
     await evaluate(
-      `(()=>{if(!document.getElementById('questStart').hidden)document.getElementById('questGo').click();document.querySelector('#board .cell').click()})()`,
+      `(()=>{if(!document.getElementById('questStart').hidden)document.getElementById('questGo').click()})()`,
     );
+    await sleep(400);
+    // #1170: before the first gesture the ⋯ menu stays above the start mask; opening
+    // it, the rules, or closing it by an outside tap never starts the game.
+    {
+      const waiting = () =>
+        evaluate(`(()=>{const mask=document.getElementById('attemptMask');return JSON.stringify({mask:!mask.hidden,
+          menu:!document.getElementById('v2PlayMenu').hidden,rules:!document.getElementById('rulesModal').hidden,
+          attempt:localStorage.getItem('lumenActiveAttemptV1')})})()`).then(JSON.parse);
+      const before = await waiting();
+      assert.equal(before.mask, true, 'the quest waits for its first gesture');
+      await evaluate(`document.getElementById('v2PlayMore').click()`);
+      assert.deepEqual(
+        await evaluate(`[...document.querySelectorAll('#v2PlayMenu .v2-play-menu-title,#v2PlayMenu #guidedErrors,#v2PlayMenu .v2-play-menu-item:not([hidden])')].map(e=>{
+          const b=e.getBoundingClientRect(),top=document.elementFromPoint(b.left+b.width/2,b.top+b.height/2);return top===e||e.contains(top)})`),
+        // Quitter is not offered before the first gesture: title, option and rules.
+        [true, true, true],
+        'every menu entry is on top of the start mask',
+      );
+      await evaluate(`document.querySelector('[data-v2-menu="rules"]').click()`);
+      await sleep(200);
+      assert.deepEqual(await waiting(), { ...before, rules: true });
+      await evaluate(
+        `document.getElementById('rulesModal').dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))`,
+      );
+      await sleep(200);
+      assert.deepEqual(await waiting(), before, 'the rules open and close without starting');
+      await evaluate(`document.getElementById('v2PlayMore').click()`);
+      const tap = async () => {
+        for (const type of ['mousePressed', 'mouseReleased'])
+          await send('Input.dispatchMouseEvent', {
+            type,
+            x: 195,
+            y: 560,
+            button: 'left',
+            clickCount: 1,
+          });
+        await sleep(250);
+      };
+      assert.equal(
+        await evaluate(`document.elementFromPoint(195,560)?.closest('#attemptMask')?.id`),
+        'attemptMask',
+      );
+      await tap();
+      assert.deepEqual(await waiting(), before, 'the outside tap only closes the menu');
+      await tap();
+      assert.equal((await waiting()).mask, false, 'the next tap starts the game as before');
+    }
+    await evaluate(`document.querySelector('#board .cell').click()`);
     await sleep(1200);
     const attempt = () =>
       evaluate(
@@ -914,7 +962,7 @@ try {
       ),
       { open: false, focus: 'v2PlayMore' },
     );
-    results.push({ directQuest: true, sameGame: true, menu: true });
+    results.push({ directQuest: true, sameGame: true, menu: true, menuAboveStartMask: true });
   }
   // The rank response may arrive while Badges is open: its origin must survive render.
   {

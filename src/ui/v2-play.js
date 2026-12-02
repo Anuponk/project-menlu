@@ -55,6 +55,7 @@ export function createV2Play({ document, t, getHeading = () => null }) {
   let zone;
   let menu;
   let menuButton;
+  let maskTapSwallowed = false;
   let observer;
   const homes = new Map();
   const el = (tag, className, text) => {
@@ -144,8 +145,23 @@ export function createV2Play({ document, t, getHeading = () => null }) {
     document.addEventListener(
       'pointerdown',
       (event) => {
-        if (!menu.hidden && !menu.contains(event.target) && event.target !== menuButton)
+        maskTapSwallowed = false;
+        if (!menu.hidden && !menu.contains(event.target) && event.target !== menuButton) {
           toggleMenu(false, false);
+          // #1170: the tap that closes the menu must not also start or resume the game.
+          maskTapSwallowed = !!event.target?.closest?.('#attemptMask');
+        }
+      },
+      true,
+    );
+    document.addEventListener(
+      'click',
+      (event) => {
+        if (!maskTapSwallowed) return;
+        maskTapSwallowed = false;
+        if (!event.target?.closest?.('#attemptMask')) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
       },
       true,
     );
