@@ -338,13 +338,7 @@ try {
     assert.ok(target, 'an empty cell to touch');
     const boardBefore = await boardRect();
     for (const type of ['mousePressed', 'mouseReleased'])
-      await send('Input.dispatchMouseEvent', {
-        type,
-        x: target.x,
-        y: target.y,
-        button: 'left',
-        clickCount: 1,
-      });
+      await send('Input.dispatchMouseEvent', { type, x: target.x, y: target.y, button: 'left', clickCount: 1 });
     await sleep(250);
     const played = await evaluate(
       `({hint:document.getElementById('hintCard').hidden,state:lumenDiagnostics.snapshot().state[${target.r}][${target.c}],time:document.getElementById('time').textContent.trim()})`,
@@ -644,32 +638,18 @@ try {
     const after = await sky();
     assert.equal(after.mode, 'detail', '#1023: Mon ciel keeps its detail');
     assert.equal(after.lang, 'en');
-    assert.notEqual(
-      after.title,
-      before.title,
-      '#1023: Mon ciel re-translates at once ' + JSON.stringify({ before, after }),
-    );
+    assert.notEqual(after.title, before.title, '#1023: Mon ciel re-translates at once ' + JSON.stringify({ before, after }));
     await evaluate(`document.querySelector('#v2Nav [data-v2-tab="rankings"]').click()`);
     await sleep(400);
     const scope = () =>
-      evaluate(
-        `document.getElementById('v2Competition').innerText.replace(/\s+/g,' ').slice(0,160)`,
-      );
+      evaluate(`document.getElementById('v2Competition').innerText.replace(/\s+/g,' ').slice(0,160)`);
     const english = await scope();
     await choose('fr');
     await sleep(150);
     const french = await scope();
     assert.equal(await evaluate('document.documentElement.lang'), 'fr');
-    assert.notEqual(
-      french,
-      english,
-      '#1023: Défis re-translates at once (' + english + ' → ' + french + ')',
-    );
-    assert.equal(
-      await evaluate(`!document.getElementById('v2Competition').hidden`),
-      true,
-      '#1023: Défis stays open',
-    );
+    assert.notEqual(french, english, '#1023: Défis re-translates at once (' + english + ' → ' + french + ')');
+    assert.equal(await evaluate(`!document.getElementById('v2Competition').hidden`), true, '#1023: Défis stays open');
     results.push({ languageRefresh: ['sky', 'challenges'] });
   }
   // #1115 lot 2d: at 320 × 568 a quest review keeps the V2 header and bar reserved;
@@ -681,8 +661,7 @@ try {
     await sleep(150);
     await evaluate(`document.querySelector('#v2Sky .v2-quest-row[data-state="solved"]').click()`);
     await sleep(500);
-    const review =
-      await evaluate(`(()=>{const o=document.getElementById('skyReveal'),card=o.querySelector('.sky-reveal-card'),canvas=document.getElementById('skyRevealCanvas'),nav=document.getElementById('v2Nav');
+    const review = await evaluate(`(()=>{const o=document.getElementById('skyReveal'),card=o.querySelector('.sky-reveal-card'),canvas=document.getElementById('skyRevealCanvas'),nav=document.getElementById('v2Nav');
       const c=card.getBoundingClientRect(),badges=document.getElementById('skyRevealRewards').getBoundingClientRect();
       return {review:!o.hidden&&o.classList.contains('quest-review'),canvas:Math.round(canvas.getBoundingClientRect().height),
         nav:!nav.hidden&&getComputedStyle(nav).display!=='none',clear:c.bottom<=nav.getBoundingClientRect().top+1,
@@ -703,38 +682,24 @@ try {
         progress:(()=>{const p=JSON.parse(localStorage.getItem('lumenProgressV1')||'{}');return [p.badgesHintSeen??0,p.dailyHintSeen??0]})()})`);
     await sleep(300);
     const arrival = await hints();
-    assert.deepEqual(
-      arrival.list,
-      ['daily'],
-      'Mon ciel with today’s challenge to play: the daily hint',
-    );
+    assert.deepEqual(arrival.list, ['daily'], 'Mon ciel with today’s challenge to play: the daily hint');
     await evaluate(`document.querySelector('#v2Sky .v2-card[aria-disabled="false"]').click()`);
     await sleep(400);
-    assert.deepEqual(
-      (await hints()).list,
-      ['badges'],
-      'one hint at a time, badges first in the detail',
-    );
+    assert.deepEqual((await hints()).list, ['badges'], 'one hint at a time, badges first in the detail');
     assert.equal(
       await evaluate(`!!document.querySelector('.v2-hint-badges').closest('.v2-detail-tools')`),
       true,
       'anchored under « Badges ⓘ »',
     );
     assert.equal(
-      await evaluate(
-        `(()=>{const h=document.querySelector('.v2-hint-badges').getBoundingClientRect(),hit=document.elementFromPoint(h.x+h.width/3,h.y+h.height/2);return !hit?.closest('.v2-hint')})()`,
-      ),
+      await evaluate(`(()=>{const h=document.querySelector('.v2-hint-badges').getBoundingClientRect(),hit=document.elementFromPoint(h.x+h.width/3,h.y+h.height/2);return !hit?.closest('.v2-hint')})()`),
       true,
       'the tip never blocks what it covers (only ✕ is interactive)',
     );
     await evaluate(`document.querySelector('.v2-hint-badges .v2-hint-close').click()`);
     await sleep(300);
     const afterBadges = await hints();
-    assert.deepEqual(
-      afterBadges.progress,
-      [1, 0],
-      'closing remembers the badges hint for the account',
-    );
+    assert.deepEqual(afterBadges.progress, [1, 0], 'closing remembers the badges hint for the account');
     assert(!afterBadges.list.includes('badges'), 'the badges hint never comes back');
     await evaluate(`document.querySelector('#v2Nav [data-v2-tab="play"]').click()`);
     await sleep(300);
@@ -759,8 +724,7 @@ try {
       `document.querySelectorAll('#v2Sky .v2-card[aria-disabled="false"]')[1].click()`,
     );
     await sleep(200);
-    const badges =
-      await evaluate(`(()=>{const rows=[...document.querySelectorAll('#v2Sky .v2-quest-row[data-state="solved"]')];
+    const badges = await evaluate(`(()=>{const rows=[...document.querySelectorAll('#v2Sky .v2-quest-row[data-state="solved"]')];
       const all=rows.flatMap(r=>[...r.querySelectorAll('.v2-quest-badge')]);
       const look=e=>{const c=getComputedStyle(e);return {earned:e.classList.contains('is-earned'),edge:c.borderTopStyle,fill:c.backgroundColor,size:Math.round(e.getBoundingClientRect().width),label:e.getAttribute('aria-label')}};
       return {meta:document.querySelector('meta[name="color-scheme"]')?.content,scheme:getComputedStyle(document.documentElement).colorScheme,
@@ -769,26 +733,15 @@ try {
         looks:all.map(look)}})()`);
     assert.equal(badges.meta, 'dark', 'color-scheme meta declared');
     assert.equal(badges.scheme, 'dark', 'color-scheme: dark on :root');
-    assert(
-      badges.looks.some((b) => b.earned) && badges.looks.some((b) => !b.earned),
-      'mixed sample',
-    );
+    assert(badges.looks.some((b) => b.earned) && badges.looks.some((b) => !b.earned), 'mixed sample');
     assert(
       badges.order.every((o) => o === 'speed,autonomy,noError,mastery'),
       'four badges in their order',
     );
     assert.equal(badges.oneLine, true, 'four badges on one line at ' + width);
     for (const b of badges.looks) {
-      assert.equal(
-        b.edge,
-        b.earned ? 'solid' : 'dashed',
-        'edge tells the state: ' + JSON.stringify(b),
-      );
-      assert.equal(
-        b.fill === 'rgba(0, 0, 0, 0)',
-        !b.earned,
-        'hollow only when missing: ' + JSON.stringify(b),
-      );
+      assert.equal(b.edge, b.earned ? 'solid' : 'dashed', 'edge tells the state: ' + JSON.stringify(b));
+      assert.equal(b.fill === 'rgba(0, 0, 0, 0)', !b.earned, 'hollow only when missing: ' + JSON.stringify(b));
       assert(b.size >= 22, '22 px medallion: ' + JSON.stringify(b));
       assert(b.label, 'accessible label kept');
     }
@@ -812,13 +765,7 @@ try {
         JSON.parse,
       );
     assert.equal(await evaluate("v2Sky.querySelectorAll('.v2-quest-row.is-mastered').length"), 10);
-    assert.equal(
-      await evaluate(
-        "[...v2Sky.querySelectorAll('.v2-quest-row[data-state=solved] .v2-quest-status')].every(e=>!e.textContent&&getComputedStyle(e).display==='none')",
-      ),
-      true,
-      'completed quest circles have no small check',
-    );
+    assert.equal(await evaluate("[...v2Sky.querySelectorAll('.v2-quest-row[data-state=solved] .v2-quest-status')].every(e=>!e.textContent&&getComputedStyle(e).display==='none')"),true,'completed quest circles have no small check');
     let d = await detail();
     const timed = canonicalQuestList().find(
       (q) =>
@@ -1244,9 +1191,7 @@ try {
   assert.equal(ordinary.ux, 'v2', 'ordinary players get the shipped V2');
   assert.equal(ordinary.map && ordinary.sky && !ordinary.v1, true, 'D6: Mon ciel V2 on arrival');
   assert.deepEqual(
-    await evaluate(
-      `({lab:!!document.getElementById('uxLabPreference'),reads:window.__labReads,boot:document.documentElement.dataset.v2Boot??null})`,
-    ),
+    await evaluate(`({lab:!!document.getElementById('uxLabPreference'),reads:window.__labReads,boot:document.documentElement.dataset.v2Boot??null})`),
     { lab: false, reads: 0, boot: null },
     'no Lab selector, no Lab read, no Lab boot hint',
   );
@@ -1273,21 +1218,11 @@ try {
   await go(`document.getElementById('mobileAccount').click()`);
   assert.deepEqual(
     await counted(),
-    {
-      'sky<none': 1,
-      'constellation<sky': 1,
-      'sky<constellation': 1,
-      'challenges<sky': 1,
-      'social<challenges': 1,
-      'sky<social': 1,
-      'account<sky': 1,
-    },
+    { 'sky<none': 1, 'constellation<sky': 1, 'sky<constellation': 1, 'challenges<sky': 1, 'social<challenges': 1, 'sky<social': 1, 'account<sky': 1 },
     'one opening per arrival, with the screen it came from; the same tab touched twice is one opening',
   );
   assert.deepEqual(
-    await evaluate(
-      `({owner:lumenDiagnostics.screens().owner,stored:Object.keys(localStorage).filter(k=>k.startsWith('lumenScreenJournalV1:')).length})`,
-    ),
+    await evaluate(`({owner:lumenDiagnostics.screens().owner,stored:Object.keys(localStorage).filter(k=>k.startsWith('lumenScreenJournalV1:')).length})`),
     { owner: OWNER, stored: 0 },
     'counted in memory for the signed-in account: nothing is written to local storage while navigating',
   );
