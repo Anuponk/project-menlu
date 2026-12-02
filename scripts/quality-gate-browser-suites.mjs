@@ -302,7 +302,7 @@ export const browserSuiteSeconds={
  "v2-competition-browser-tests.mjs":52,
  "v2-notifications-browser-tests.mjs":14,
  "v2-week-chrono-browser-tests.mjs":35,
- "quest-parity-browser-tests.mjs":51
+ "quest-parity-browser-tests.mjs":49
 };
 // A suite without a measure runs first: an unknown duration must not end a job alone.
 export function longestFirst(suites,seconds=browserSuiteSeconds){
