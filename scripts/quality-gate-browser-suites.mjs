@@ -246,6 +246,84 @@ export const browserSuites=[
   {"script":"quest-parity-browser-tests.mjs","output":"ci-quest-parity.json","port":9281}
 ];
 
+// #1039: measured duration of each suite in the CI browser jobs, in seconds (mean of
+// the complete runs 46684585262 and 46821690196). It only orders the queue inside a
+// job: the longest suite starts first, so the two browsers of a job finish closer
+// together. It never selects, skips or moves a suite to another job.
+export const browserSuiteSeconds={
+ "sky-navigation-browser-tests.mjs":200,
+ "learning-browser-tests.mjs":205,
+ "account-session-browser-tests.mjs":148,
+ "browser-tests.mjs":76,
+ "iau-completion-browser-tests.mjs":72,
+ "first-welcome-browser-tests.mjs":57,
+ "canonical-replay-browser-tests.mjs":164,
+ "campaign-resume-browser-tests.mjs":46,
+ "ux-lot-browser-tests.mjs":60,
+ "late-game-browser-tests.mjs":34,
+ "ranking-browser-tests.mjs":42,
+ "official-time-browser-tests.mjs":20,
+ "victory-layout-browser-tests.mjs":32,
+ "victory-pending-browser-tests.mjs":8,
+ "landscape-layout-browser-tests.mjs":16,
+ "offline-network-browser-tests.mjs":32,
+ "account-switch-browser-tests.mjs":31,
+ "analytics-admin-browser-tests.mjs":19,
+ "admin-preview-browser-tests.mjs":4,
+ "learning-coach-placement-browser-tests.mjs":22,
+ "quest-review-browser-tests.mjs":33,
+ "adventure-mastery-browser-tests.mjs":36,
+ "adventure-05-browser-tests.mjs":27,
+ "sky-return-browser-tests.mjs":11,
+ "offline-hint-network-browser-tests.mjs":6,
+ "offline-hint-purchase-browser-tests.mjs":7,
+ "ux-cleanup-tests.mjs":15,
+ "drag-cascade-browser-tests.mjs":8,
+ "cloud-reset-browser-tests.mjs":15,
+ "service-worker-update-browser-tests.mjs":10,
+ "iau-completion-cloud-browser-tests.mjs":7,
+ "incident-investigation-browser-tests.mjs":11,
+ "personal-records-browser-tests.mjs":8,
+ "landing-browser-tests.mjs":16,
+ "install-request-browser-tests.mjs":24,
+ "desktop-layout-browser-tests.mjs":25,
+ "credits-browser-tests.mjs":2,
+ "owned-adventure-browser-tests.mjs":10,
+ "play-review-navigation-browser-tests.mjs":8,
+ "abandon-attempt-browser-tests.mjs":15,
+ "lumen-dialog-browser-tests.mjs":10,
+ "menu-pause-browser-tests.mjs":18,
+ "circles-browser-tests.mjs":9,
+ "es-journeys-browser-tests.mjs":90,
+ "my-space-browser-tests.mjs":45,
+ "beta-feedback-browser-tests.mjs":10,
+ "tap-jitter-browser-tests.mjs":11,
+ "v2-sky-browser-tests.mjs":104,
+ "v2-competition-browser-tests.mjs":52,
+ "v2-notifications-browser-tests.mjs":14,
+ "v2-week-chrono-browser-tests.mjs":35,
+ "quest-parity-browser-tests.mjs":51
+};
+// A suite without a measure runs first: an unknown duration must not end a job alone.
+export function longestFirst(suites,seconds=browserSuiteSeconds){
+ const cost=suite=>seconds[suite.script]??Infinity;
+ return suites.map((suite,index)=>({suite,index})).sort((a,b)=>cost(b.suite)-cost(a.suite)||a.index-b.index).map(entry=>entry.suite);
+}
+// #1039: three jobs of equal measured work instead of a split by rank in the list.
+// Deterministic for a given inventory and table: the longest remaining suite goes to
+// the least loaded job. Every suite lands in exactly one job; an unmeasured suite
+// counts as an average one.
+export function balancedLots(suites,count,seconds=browserSuiteSeconds){
+ const known=suites.map(suite=>seconds[suite.script]).filter(Number.isFinite);
+ const average=known.length?known.reduce((sum,value)=>sum+value,0)/known.length:1;
+ const lots=Array.from({length:count},()=>[]),load=Array(count).fill(0);
+ for(const suite of longestFirst(suites,seconds)){
+  const target=load.indexOf(Math.min(...load));
+  lots[target].push(suite);load[target]+=seconds[suite.script]??average;
+ }
+ return lots;
+}
+
 // #744: a presentation-page-only pull request (scripts/ci-scope.mjs) runs only the page
 // suite, on the first shard; any other value is rejected rather than reducing coverage.
 const LANDING_SUITE='landing-browser-tests.mjs';
@@ -264,5 +342,5 @@ export function selectQualityPlan(args=[],env=process.env) {
  const index=Number(match[1])-1;
  if(landing)return {phase:'browser',shard:match[1]+'/3',scope:'landing',suites:index===0?browserSuites.filter(s=>s.script===LANDING_SUITE):[]};
  // Assign before optional learning selection so the other shards stay stable.
- return {phase:'browser',shard:match[1]+'/3',suites:browserSuites.filter((s,i)=>i%3===index).filter(s=>env.LUMEN_RUN_LEARNING_BROWSER!=='false'||s.script!=='learning-browser-tests.mjs')};
+ return {phase:'browser',shard:match[1]+'/3',suites:balancedLots(browserSuites,3)[index].filter(s=>env.LUMEN_RUN_LEARNING_BROWSER!=='false'||s.script!=='learning-browser-tests.mjs')};
 }

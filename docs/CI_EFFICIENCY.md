@@ -98,6 +98,18 @@ children; no assertion, viewport or real victory delay changes. New suites join
 the same inventory for both local and CI execution. Browser/server lifecycle
 remains in the existing quality runner, not in workflow shell scripts.
 
+Balanced browser jobs (#1039, December 2026): the three browser jobs are no longer
+split by rank in the list. `balancedLots` assigns the longest remaining suite to the
+least loaded job, from the measured table `browserSuiteSeconds`
+(`scripts/quality-gate-browser-suites.mjs`, mean of complete runs 46684585262 and
+46821690196), and `longestFirst` orders the queue inside each job. Same suites, same
+two workers per job, same required checks; a suite without a measure counts as an
+average one and runs first. Replayed on those two runs, the longest job goes from
+371 s and 386 s to 335 s and 362 s (about 24 to 36 s, 6 to 10 %), and billable
+minutes of the browser jobs drop by one. Run-to-run noise on a single suite reaches
+47 s (`account-session`), so the table is a scheduling hint, not a guarantee: refresh
+it from `ci-quality-summary.json` when a long suite is added or changes markedly.
+
 Local commands: `node scripts/quality-gate.mjs` retains the full Node/browser
 run; `--node-only` runs Node suites; `--browser-shard=1/3`, `2/3` or `3/3` runs
 one browser partition. Invalid/mixed options fail. `quality-gate-shards-tests.mjs`

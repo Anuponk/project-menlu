@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
-import {browserSuites, selectQualityPlan} from './quality-gate-browser-suites.mjs';
+import {browserSuites, selectQualityPlan,browserSuiteSeconds,longestFirst,balancedLots} from './quality-gate-browser-suites.mjs';
 import {assertQualityResults} from './quality-gate-result.mjs';
 
 import {nodeSuites,selectNodeSuites} from './quality-gate-suites.mjs';
@@ -40,6 +40,39 @@ test('three CI shards cover the local browser inventory exactly once', () => {
  for(const field of ['script','output','port'])assert.equal(new Set(browserSuites.map(s=>s[field])).size,browserSuites.length);
  for(const shard of shards)assert.equal(shard.phase,'browser');
  assert.deepEqual(selectQualityPlan(['--node-only'],{}).suites,[]);
+});
+
+test('#1039: longest-first only reorders a job, it never drops, adds or moves a suite', () => {
+ for(const i of [1,2,3]){
+  const plan=selectQualityPlan([`--browser-shard=${i}/3`],{}).suites,ordered=longestFirst(plan);
+  assert.deepEqual(ordered.map(s=>s.script).sort(),plan.map(s=>s.script).sort());
+  assert.equal(ordered.length,plan.length);
+  const costs=ordered.map(s=>browserSuiteSeconds[s.script]);
+  assert.deepEqual(costs,[...costs].sort((a,b)=>b-a),'descending measured duration in shard '+i);
+ }
+ // Every listed suite is measured, and the table names no suite outside the inventory.
+ assert.deepEqual(Object.keys(browserSuiteSeconds).sort(),browserSuites.map(s=>s.script).sort());
+ for(const value of Object.values(browserSuiteSeconds))assert.ok(Number.isFinite(value)&&value>0);
+ // A suite that was never measured runs first; equal durations keep the listed order.
+ const sample=[{script:'a'},{script:'new'},{script:'b'},{script:'c'}];
+ assert.deepEqual(longestFirst(sample,{a:5,b:9,c:5}).map(s=>s.script),['new','b','a','c']);
+ assert.deepEqual(sample.map(s=>s.script),['a','new','b','c'],'the plan itself is not mutated');
+});
+
+test('#1039: the three jobs carry equal measured work and each suite exactly once', () => {
+ const lots=balancedLots(browserSuites,3);
+ assert.deepEqual(lots.flat().map(s=>s.script).sort(),browserSuites.map(s=>s.script).sort());
+ assert.equal(new Set(lots.flat().map(s=>s.script)).size,browserSuites.length);
+ const load=lots.map(lot=>lot.reduce((sum,s)=>sum+browserSuiteSeconds[s.script],0));
+ assert.ok(Math.max(...load)-Math.min(...load)<=10,'balanced within ten seconds: '+load.join(' / '));
+ // The split by rank it replaces was uneven; the gain must stay measurable.
+ const byRank=[0,1,2].map(i=>browserSuites.filter((s,rank)=>rank%3===i).reduce((sum,s)=>sum+browserSuiteSeconds[s.script],0));
+ assert.ok(Math.max(...load)<Math.max(...byRank));
+ assert.deepEqual(balancedLots(browserSuites,3),lots,'deterministic');
+ for(const i of [1,2,3])assert.deepEqual(selectQualityPlan([`--browser-shard=${i}/3`],{}).suites,lots[i-1]);
+ // An unmeasured suite is still assigned once and does not break the balance.
+ const sample=balancedLots([{script:'a'},{script:'b'},{script:'new'},{script:'c'}],2,{a:10,b:8,c:2});
+ assert.deepEqual(sample.flat().map(s=>s.script).sort(),['a','b','c','new']);
 });
 
 test('learning selection preserves exactly the same omission in local and CI modes', () => {

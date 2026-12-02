@@ -11,7 +11,7 @@ fs.mkdirSync(validationDir,{recursive:true});
 // A failed suite must not upload JSON left in the checkout by a previous run.
 for(const output of [...browserSuites.map(s=>s.output),'ci-quality-summary.json'])
  fs.rmSync(path.join(validationDir,output),{force:true});
-import {browserSuites,selectQualityPlan} from './quality-gate-browser-suites.mjs';
+import {browserSuites,selectQualityPlan,longestFirst} from './quality-gate-browser-suites.mjs';
 import {selectNodeSuites} from "./quality-gate-suites.mjs";
 import {runPool} from "./quality-gate-pool.mjs";
 
@@ -123,7 +123,8 @@ try{
  if(plan.phase!=='browser')for(const suite of selectNodeSuites(plan.scope))await run(process.execPath,[path.join('scripts',suite)],{label:suite});
  if(plan.phase!=='node'){
   await startServer();
-  await runPool(plan.suites.map(({script,output,port})=>()=>runBrowser(script,output,port)),workers);
+  // #1039: same suites, longest first inside this job.
+  await runPool(longestFirst(plan.suites).map(({script,output,port})=>()=>runBrowser(script,output,port)),workers);
  }
 }catch(error){failed=error;console.error("\nQUALITY GATE FAILED:",error.message)}
 finally{
