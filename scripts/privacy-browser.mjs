@@ -52,7 +52,7 @@ export async function verifyPrivacyRequests({send,evaluate},baseUrl){
    }
    // Published by the owner on 17/11/2026 (#732/#730): a dated version, no candidate banner.
    const copy=await evaluate('document.querySelector("main").textContent');
-   assert.match(copy,english?/Version dated \d{1,2} \S+ \d{4}/:/Version du \d{1,2} \S+ \d{4}/);
+   assert.match(copy,english?/Version dated \d{1,2} \S+ \d{4}/:/Version du \d{1,2}(?:er)? \S+ \d{4}/);
    assert.doesNotMatch(copy,/Version candidate/);
    assert.equal(await evaluate(`JSON.stringify(['lumenProgressV1','lumenActiveAttemptV1'].map(k=>[k,localStorage.getItem(k)]))`),before,'reading legal pages preserves save and attempt');
   }

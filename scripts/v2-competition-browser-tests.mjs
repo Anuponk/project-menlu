@@ -341,6 +341,32 @@ try {
   await settled();
   await openToday();
   await click('[data-competition-play]');
+  // #1170: on a challenge grid the menu is usable above the start mask and closing it
+  // by an outside tap never spends the single attempt.
+  await click('#v2PlayMore');
+  assert.equal(
+    await evaluate(
+      '(()=>{const e=document.querySelector(\'[data-v2-menu="rules"]\'),b=e.getBoundingClientRect();return document.elementFromPoint(b.left+b.width/2,b.top+b.height/2)===e})()',
+    ),
+    true,
+    'the menu is above the challenge start mask',
+  );
+  {
+    const box = JSON.parse(
+      await evaluate(
+        "(()=>{const b=document.getElementById('attemptMask').getBoundingClientRect();return JSON.stringify({x:b.left+b.width/2,y:b.bottom-30})})()",
+      ),
+    );
+    for (const type of ['mousePressed', 'mouseReleased'])
+      await send('Input.dispatchMouseEvent', { type, ...box, button: 'left', clickCount: 1 });
+    await sleep(250);
+  }
+  assert.deepEqual(
+    await evaluate(
+      "({menu:document.getElementById('v2PlayMenu').hidden,mask:document.getElementById('attemptMask').hidden,begins:Number(localStorage.getItem('__dailyBegins')||0)})",
+    ),
+    { menu: true, mask: false, begins: 0 },
+  );
   await evaluate('window.__failDailyBegin=true');
   await click('#attemptMask');
   assert.equal(

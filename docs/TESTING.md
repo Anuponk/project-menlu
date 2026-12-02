@@ -445,6 +445,11 @@ preserving first-win performance and rejecting unknown badge-field changes.
 `quest-parity-matrix-tests.mjs` (#522) compares a historical quest, the latest canonical
 quest and an artificial quest appended in a fixture: rewards equal published data for
 all quests, same badges/XP/replay/access rules, storage keys only via the adapter.
+`quest-parity-browser-tests.mjs` (#522) plays the same real-page journey for one
+historical and one stable-ID quest of the same constellation, grid size and reward
+definition, with the synthetic authenticated fixture: interrupted attempt, reload and
+resume, confirmed first victory, next quest, reload. Player-visible snapshots must be
+strictly equal; only the storage zone differs.
 Authenticated acquired/started replay access remains held beyond discovery
 while cloud restoration is incomplete; guests retain their acquired access.
 The badge UI regression also reads the actual rules dialog: four badges from
@@ -2909,6 +2914,8 @@ Run node scripts/seasonal-events-tests.mjs, node scripts/organic-acquisition-tes
 ## Analytics activity and Premium conversion (#1044)
 
 - `scripts/fixtures/admin-activity-phases-1044.sql`: phases (discovery / past the threshold / Premium), replay distribution, attempts vs distinct quests vs wins, single function signature.
+- `scripts/fixtures/screen-views-1078.sql` (#1078, canonical-ledger CI, hosted-default grants, synthetic accounts): access (anonymous, player, admin), bounded batch, increments, idempotent resend, per-account batch identifiers, skipped invalid items (unknown screen or origin, future or old day, zero), 500 openings per day, purge, openers versus players versus grids only, visitors and visitor-days, transitions, coverage versus zero, internal accounts, no identifier, erasure with the account.
+- `scripts/screen-journal-tests.mjs` and `scripts/analytics-screens-tests.mjs` (#1078, Node): one opening per arrival, Paris day across midnight, signed-in accounts only, same batch identifier after a failure and no retry loop, bounded queue, per-account queues; cockpit model, « non mesuré » never 0, honest states, FR/EN/ES. `v2-sky-browser-tests.mjs` counts a real navigation (Mon ciel, constellation, Défis, Social, Mon espace).
 - `scripts/fixtures/admin-quota-players-1164.sql` (#1164, canonical-ledger CI, hosted-default grants, synthetic accounts): admin-only access and bounded parameters; repeats in a day and over several days; both block kinds; shop openings with and without a block; a real reopening versus a double report; origins including one not reported; midnight in Paris; measured zero versus day not covered; internal accounts; paging without truncated totals; no identifier in the answer; same totals as `lumen_admin_conversion` on the same perimeter.
 - `scripts/analytics-quota-players-tests.mjs` (#1164, Node): closed request values, nickname and counts only, « non mesuré » never 0, current day flagged, pager, honest loading/unavailable/empty states, FR/EN/ES; `analytics-admin-browser-tests.mjs` covers the table at 320, 390 and 1440 px (nickname and total stay in place while the days scroll, one read per view, filter or page, cached answers reused).
 - `scripts/fixtures/ranking-participation-1077.sql` (#1077): legacy resolution without time → participation (20 + durable badge, no place, no invented time) while the timed player is unchanged; opted-out and scoped-reset cases excluded; late resolution through the trigger; a later official time replaces the participation row (no double points); history imported on joining (traced); withdrawal and rejoin; idempotent rebuild; audit at 0 and detecting a resolution without points; cockpit access.

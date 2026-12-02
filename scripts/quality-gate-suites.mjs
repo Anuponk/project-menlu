@@ -260,6 +260,8 @@ export const nodeSuites=[
  "analytics-engagement-tests.mjs",
  "analytics-activity-tests.mjs",
  "analytics-quota-players-tests.mjs",
+ "analytics-screens-tests.mjs",
+ "screen-journal-tests.mjs",
  "commerce-journal-tests.mjs",
  "analytics-versions-tests.mjs",
  "social-notifications-tests.mjs",

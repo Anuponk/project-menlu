@@ -83,7 +83,7 @@ assert.match(privacy,/sans identifiant de compte, email, pseudo ni progression/)
 // Published versions (owner, 17/11/2026): no candidate banner; Stripe web payments disclosed (#730).
 for(const [name,page] of [['cgv',cgv],['mentions',mentions],['privacy',privacy]]){
  assert.doesNotMatch(page,/Version candidate|à valider avant publication|politique de confidentialité candidate/,name+' is published, not a candidate');
- assert.match(page,/Version du \d{1,2} \S+ \d{4}/,name+' is dated');
+ assert.match(page,/Version du \d{1,2}(?:er)? \S+ \d{4}/,name+' is dated');
  assert.match(page,/Stripe/,name+' names the web payment processor');
 }
 assert.match(cgv,/Web et application installée depuis le site/);assert.doesNotMatch(cgv,/paiement sur la version web n’est pas encore disponible/);

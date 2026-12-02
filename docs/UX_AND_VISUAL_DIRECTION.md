@@ -1058,6 +1058,10 @@ pendant le jeu.
   défis, Ma semaine…) commencent sous l'en-tête fixe ; le titre et Fermer restent visibles.
   Les confirmations, qui recouvrent l'en-tête, ne changent pas. La fermeture extérieure
   reste celle de #1094.
+- **Menu ⋯ avant le premier geste (#1170)** : le menu de partie passe au-dessus du masque
+  « Touchez la grille pour commencer ». L'ouvrir, consulter « Aide et règles » ou le fermer
+  par un appui extérieur ne dévoile pas la grille et ne lance ni chrono ni tentative, y
+  compris sur une grille de Défi ; l'appui qui ferme le menu n'est pas transmis au masque.
 - **Son** : bouton dans l'en-tête V2, immédiatement à gauche de la cloche, sur tous les
   écrans qui ont cet en-tête. Il pilote le réglage existant (`lumenSound`) ; l'icône montre
   l'état et le libellé accessible l'action (« Couper les sons » / « Activer les sons »).
