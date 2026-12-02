@@ -284,7 +284,11 @@ territory may spread so that silhouettes differ.
 `scripts/chapter-ii-pilot.mjs` fills the 10 × 10 slots of an adventure in play
 order. Each slot has a target score: the #640 constellation pacing (opening, peak,
 relief, final peak) around the adventure's level (150 for Adventure 10, +5 per
-adventure), with a zigzag between constellations; nothing is sorted globally. A
+adventure), with a zigzag between constellations; nothing is sorted globally.
+Targets stop at 215 (`peakCeiling`): the typical level keeps rising to 195 in
+Adventure 19, but peaks no longer climb to 241, which 8×8 grids finished by
+deduction alone almost never reach. Adventure 10 has no target above 196, so the
+committed pilot is unchanged. A
 candidate is rejected when it misses its target by more than 5 points, reuses a
 Guardian layout of the adventure (up to symmetry), is not `distinct` from a Real
 Sky grid or from a retained grid under the unchanged `SIMILARITY_THRESHOLDS`, or
@@ -314,9 +318,10 @@ the pilot; the result is in the
   from 22.9 px (320×568) to 49 px (412×915) at 8×8, and are 11 % smaller at 9×9
   and 20 % smaller at 10×10.
 
-Chapter II candidates therefore stay 8×8. Opening 9×9 is an owner decision; the
-measured case for it is limited to the peaks of the last adventures, at the cost
-of smaller cells on short phones.
+Owner decision (2 December 2026): Chapter II stays 8×8 and its peaks are lowered
+instead (`peakCeiling`, above). 9×9 remains available to the tooling for a later
+chapter; its measured case was limited to the peaks of the last adventures, at
+the cost of smaller cells on short phones.
 
 An attempt to widen silhouettes by capping the share of the largest territory was
 measured and dropped: with a cap of 20 % applied to the starting layout, 14 of 15

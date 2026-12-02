@@ -87,6 +87,14 @@ const first = slotTargets(10),
 assert.equal(first.length, 100);
 assert.ok(Math.abs(middle(first) - CHAPTER_II.difficulty.firstMedian) <= 6);
 assert.ok(middle(last) - middle(first) >= 40, 'The typical level rises over the chapter');
+// Peaks are capped for the 8×8 format; the opening adventure is below the cap.
+for (let adventure = 10; adventure <= 19; adventure++)
+  assert.ok(
+    slotTargets(adventure).every((s) => s.target <= CHAPTER_II.difficulty.peakCeiling),
+    'No target above the peak ceiling',
+  );
+assert.ok(Math.max(...first.map((s) => s.target)) < CHAPTER_II.difficulty.peakCeiling);
+assert.equal(Math.max(...last.map((s) => s.target)), CHAPTER_II.difficulty.peakCeiling);
 for (const slots of [first, last]) {
   const drops = slots.filter((s, i) => i && slots[i - 1].target - s.target >= 25).length;
   assert.ok(drops >= 15, 'Reliefs are spread over the whole adventure');

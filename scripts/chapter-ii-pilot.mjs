@@ -37,7 +37,16 @@ export const CHAPTER_II = Object.freeze({
   ]),
   firstAdventure: 10,
   // Typical logic-v1 score of an adventure, and how far a constellation swings around it.
-  difficulty: Object.freeze({ firstMedian: 150, stepPerAdventure: 5, span: 80, tolerance: 5 }),
+  // Peaks stop at `peakCeiling`: above it an 8×8 grid that deduction alone can
+  // finish is rarely reachable (format trial: 0 of 15 lineages at 235), and the
+  // chapter stays 8×8 (owner decision, 2 December 2026).
+  difficulty: Object.freeze({
+    firstMedian: 150,
+    stepPerAdventure: 5,
+    span: 80,
+    tolerance: 5,
+    peakCeiling: 215,
+  }),
   // Quests of one constellation, or two quests in a row, must be further apart than catalogue-wide.
   neighbourCombined: 0.6,
   attemptsPerSlot: 40,
@@ -71,7 +80,10 @@ export function slotTargets(adventureNumber, plan = CHAPTER_II) {
         constellation: c + 1,
         quest: q + 1,
         intensity: Number(shape[q].toFixed(3)),
-        target: Math.round(level + drift + difficulty.span * (shape[q] - centre)),
+        target: Math.min(
+          difficulty.peakCeiling ?? Infinity,
+          Math.round(level + drift + difficulty.span * (shape[q] - centre)),
+        ),
         family: FAMILY_ORDER[(q + 2 * c) % FAMILY_ORDER.length],
       });
   }
