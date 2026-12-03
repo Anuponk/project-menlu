@@ -80,6 +80,8 @@ export function chapterTransitionDue({
       finished: finished.chapter,
       next: next.chapter,
       pack: next.packs[0],
+      // The adventures of the finished chapter, in play order (one wave each).
+      packs: finished.packs,
       constellations: finished.packs.reduce(
         (sum, pack) => sum + (pack.constellations?.length ?? 0),
         0,

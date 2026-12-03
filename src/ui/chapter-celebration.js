@@ -1,25 +1,204 @@
-// Chapter transition (#1175, Jalon 1). Presentation only: it validates no win and
-// writes no progress. The caller decides when it is due and what the buttons do.
+// Chapter transition (#1175). Presentation only: it validates no win and writes no
+// progress. The caller decides when it is due and what the buttons do.
 //
-// The scene: the lights of the finished chapter come up and fill the sky, the water
-// below mirrors them, then a first glow rises from the deep. With reduced motion, or
-// once skipped, the final picture is shown at once.
+// The sequence lasts about 24 seconds:
+//   0–3 s    the constellation of the last victory is drawn star by star, close up;
+//   3–16 s   the camera pulls back (the whole sky is in view by about 6 s) while the other
+//            constellations are drawn one by one where they belong, in one wave per
+//            adventure, the waves overlapping;
+//   16–20 s  the complete sky, still, with the title of the finished chapter;
+//   20–24 s  the sky mirrors in the water and a first light rises under the surface,
+//            with the title of the next chapter. No imaginary constellation is shown.
+// Then the final screen: both titles, the copy and the two choices. « Passer » leads
+// to it at any time, and reduced motion shows it at once.
 
-// Deterministic positions, so the same sky is drawn on every device and in tests.
-export function chapterSkyLights(count) {
-  const lights = [];
+export const CHAPTER_SEQUENCE = Object.freeze({
+  opening: 3000,
+  waveStep: 1300,
+  figureStep: 110,
+  figureDraw: 1500,
+  reconstruction: 16000,
+  complete: 20000,
+  total: 24000,
+});
+
+const FIGURE_WIDTH = 290;
+const FIGURE_HEIGHT = 115;
+const round = (value) => Math.round(value * 10) / 10;
+
+// Where each constellation sits in the sky: a deterministic, slightly jittered grid in
+// play order, so that the same sky is drawn on every device of the same shape and no
+// two drawings overlap. `aspect` is the width of the sky divided by its height.
+export function chapterSkyLayout(count, aspect = 0.8) {
+  const ratio = Math.min(3, Math.max(0.4, Number(aspect) || 0.8));
+  const width = 1000;
+  const height = Math.round(width / ratio);
+  // Cells keep roughly the proportions of a figure.
+  let columns = Math.max(
+    1,
+    Math.round(Math.sqrt((count * ratio * FIGURE_HEIGHT * 1.6) / FIGURE_WIDTH)),
+  );
+  columns = Math.min(columns, Math.max(1, count));
+  const rows = Math.max(1, Math.ceil(count / columns));
+  const cellW = width / columns;
+  const cellH = height / rows;
+  const scale = Math.min((cellW * 0.82) / FIGURE_WIDTH, (cellH * 0.74) / FIGURE_HEIGHT);
   let seed = 1175;
   const next = () => {
     seed = (seed * 16807) % 2147483647;
     return seed / 2147483647;
   };
-  for (let index = 0; index < count; index++)
-    lights.push({
-      x: Math.round((4 + 92 * next()) * 10) / 10,
-      y: Math.round((6 + 84 * next()) * 10) / 10,
-      r: Math.round((0.7 + 0.9 * next()) * 10) / 10,
+  const cells = [];
+  for (let index = 0; index < count; index++) {
+    const column = index % columns;
+    const row = Math.floor(index / columns);
+    const freeX = cellW - FIGURE_WIDTH * scale;
+    const freeY = cellH - FIGURE_HEIGHT * scale;
+    cells.push({
+      x: round(column * cellW + freeX * (0.2 + 0.6 * next())),
+      y: round(row * cellH + freeY * (0.2 + 0.6 * next())),
+      scale: Math.round(scale * 1000) / 1000,
     });
-  return lights;
+  }
+  return { width, height, columns, rows, cells };
+}
+
+// The whole scene as data: every constellation with its place, wave and start time.
+// waves: one list per adventure of { id, pts, edges }. opening: the id of the
+// constellation of the last victory; unknown or absent, the last constellation of the
+// last adventure opens, so that the sequence is the same at every showing.
+// skyWidth: the width of the sky on screen, in CSS pixels, so that lines and stars keep
+// the same size on a phone and on a large screen.
+export function chapterSkyScene({ waves = [], opening = null, aspect = 0.8, skyWidth = 360 } = {}) {
+  const figures = waves.flatMap((wave, waveIndex) =>
+    (wave ?? [])
+      .filter((figure) => figure?.id && figure.pts?.length && Array.isArray(figure.edges))
+      .map((figure) => ({ ...figure, wave: waveIndex })),
+  );
+  const layout = chapterSkyLayout(figures.length, aspect);
+  const first = figures.find((figure) => figure.id === opening) ?? figures.at(-1) ?? null;
+  const rank = new Map();
+  const placed = figures.map((figure, index) => {
+    const cell = layout.cells[index];
+    const isOpening = figure === first;
+    const order = rank.get(figure.wave) ?? 0;
+    if (!isOpening) rank.set(figure.wave, order + 1);
+    return {
+      id: figure.id,
+      wave: figure.wave,
+      opening: isOpening,
+      x: cell.x,
+      y: cell.y,
+      scale: cell.scale,
+      delay: isOpening
+        ? 0
+        : CHAPTER_SEQUENCE.opening +
+          figure.wave * CHAPTER_SEQUENCE.waveStep +
+          order * CHAPTER_SEQUENCE.figureStep,
+      pts: figure.pts,
+      edges: figure.edges,
+    };
+  });
+  const focus = placed.find((figure) => figure.opening) ?? null;
+  // The camera starts on the opening constellation: its own drawing, not its cell,
+  // fills most of the frame.
+  const box = focus
+    ? {
+        x0: Math.min(...focus.pts.map(([x]) => x)),
+        x1: Math.max(...focus.pts.map(([x]) => x)),
+        y0: Math.min(...focus.pts.map(([, y]) => y)),
+        y1: Math.max(...focus.pts.map(([, y]) => y)),
+      }
+    : null;
+  const zoom = focus
+    ? Math.max(
+        1,
+        Math.min(
+          7,
+          round(
+            Math.min(
+              (layout.width * 0.6) / Math.max(1, (box.x1 - box.x0) * focus.scale),
+              (layout.height * 0.5) / Math.max(1, (box.y1 - box.y0) * focus.scale),
+            ),
+          ),
+        ),
+      )
+    : 1;
+  const half = { x: layout.width / zoom / 2, y: layout.height / zoom / 2 };
+  const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+  const centre = focus
+    ? {
+        x: clamp(focus.x + ((box.x0 + box.x1) / 2) * focus.scale, half.x, layout.width - half.x),
+        y: clamp(focus.y + ((box.y0 + box.y1) / 2) * focus.scale, half.y, layout.height - half.y),
+      }
+    : { x: layout.width / 2, y: layout.height / 2 };
+  // Scaling around this point brings `centre` to the middle of the frame.
+  const origin =
+    zoom > 1
+      ? {
+          x: round(((centre.x * zoom - layout.width / 2) / (zoom - 1) / layout.width) * 100),
+          y: round(((centre.y * zoom - layout.height / 2) / (zoom - 1) / layout.height) * 100),
+        }
+      : { x: 50, y: 50 };
+  const unit = layout.width / Math.min(2000, Math.max(280, Number(skyWidth) || 360));
+  return { width: layout.width, height: layout.height, placed, zoom, origin, unit: round(unit) };
+}
+
+const pathOf = (figure) =>
+  figure.edges
+    .filter(([a, b]) => figure.pts[a] && figure.pts[b])
+    .map(([a, b]) => 'M' + figure.pts[a].join(' ') + 'L' + figure.pts[b].join(' '))
+    .join('');
+
+// The sky as SVG. `still` draws the final picture without any animation (mirror).
+export function chapterSkySvg(scene, { still = false } = {}) {
+  const groups = scene.placed
+    .map((figure) => {
+      const strokes = (0.6 * scene.unit) / figure.scale;
+      const radius = (0.95 * scene.unit) / figure.scale;
+      const stars = figure.pts
+        .map(([x, y], index) => {
+          const delay =
+            figure.opening && !still
+              ? ' style="--delay:' +
+                Math.round((index / figure.pts.length) * (CHAPTER_SEQUENCE.opening - 700)) +
+                'ms"'
+              : '';
+          return '<circle cx="' + x + '" cy="' + y + '" r="' + round(radius) + '"' + delay + '/>';
+        })
+        .join('');
+      return (
+        '<g class="chapter-figure' +
+        (figure.opening ? ' is-opening' : '') +
+        '" data-wave="' +
+        figure.wave +
+        '" transform="translate(' +
+        figure.x +
+        ' ' +
+        figure.y +
+        ') scale(' +
+        figure.scale +
+        ')"' +
+        (still ? '' : ' style="--delay:' + figure.delay + 'ms"') +
+        '><path pathLength="1" stroke-width="' +
+        round(strokes) +
+        '" d="' +
+        pathOf(figure) +
+        '"/><g class="chapter-stars">' +
+        stars +
+        '</g></g>'
+      );
+    })
+    .join('');
+  return (
+    '<svg class="chapter-figures" viewBox="0 0 ' +
+    scene.width +
+    ' ' +
+    scene.height +
+    '">' +
+    groups +
+    '</svg>'
+  );
 }
 
 export function createChapterCelebration({
@@ -28,6 +207,12 @@ export function createChapterCelebration({
     !!document.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
   setTimer = (run, ms) => document.defaultView.setTimeout(run, ms),
   clearTimer = (id) => document.defaultView.clearTimeout(id),
+  skyAspect = () => {
+    const view = document.defaultView;
+    const width = view?.innerWidth || 390;
+    const height = (view?.innerHeight || 844) * 0.58;
+    return width / Math.max(1, height);
+  },
 }) {
   let root = null;
   let timers = [];
@@ -52,8 +237,9 @@ export function createChapterCelebration({
     return true;
   }
 
-  // labels: { finished, next, copy, explore, later, skip }; lights: finished constellations.
-  function show({ labels, lights = 0, onExplore = () => {}, onLater = () => {} }) {
+  // labels: { finished, next, copy, explore, later, skip }; waves: the finished
+  // constellations by adventure, each { id, pts, edges }; opening: a constellation id.
+  function show({ labels, waves = [], opening = null, onExplore = () => {}, onLater = () => {} }) {
     clear();
     origin = document.activeElement;
     root = el('div', 'chapter-transition');
@@ -63,27 +249,27 @@ export function createChapterCelebration({
     root.setAttribute('aria-labelledby', 'chapterTransitionTitle');
     root.setAttribute('aria-describedby', 'chapterTransitionCopy');
 
+    const picture = chapterSkyScene({
+      waves,
+      opening,
+      aspect: skyAspect(),
+      skyWidth: document.defaultView?.innerWidth,
+    });
+    root.setAttribute('data-figures', String(picture.placed.length));
+    root.setAttribute('data-opening', picture.placed.find((figure) => figure.opening)?.id ?? '');
     const scene = el('div', 'chapter-scene');
     scene.setAttribute('aria-hidden', 'true');
-    const points = chapterSkyLights(lights);
-    const draw = (className, mirrored = false) => {
-      const half = el('div', className);
-      for (const [index, light] of points.entries()) {
-        const dot = el('i', 'chapter-light');
-        dot.style.left = light.x + '%';
-        dot.style.top = (mirrored ? 100 - light.y : light.y) + '%';
-        dot.style.setProperty('--size', light.r * 3 + 'px');
-        dot.style.setProperty(
-          '--delay',
-          Math.round((index / Math.max(1, points.length)) * 2200) + 'ms',
-        );
-        half.append(dot);
-      }
-      return half;
-    };
-    const water = draw('chapter-water', true);
-    water.append(el('span', 'chapter-glow'));
-    scene.append(draw('chapter-sky'), el('span', 'chapter-horizon'), water);
+    const sky = el('div', 'chapter-sky');
+    const camera = el('div', 'chapter-camera');
+    camera.style.setProperty('--zoom', String(picture.zoom));
+    camera.style.setProperty('--origin', picture.origin.x + '% ' + picture.origin.y + '%');
+    camera.innerHTML = chapterSkySvg(picture);
+    sky.append(camera);
+    const water = el('div', 'chapter-water');
+    const mirror = el('div', 'chapter-mirror');
+    mirror.innerHTML = chapterSkySvg(picture, { still: true });
+    water.append(mirror, el('span', 'chapter-glow'));
+    scene.append(sky, el('span', 'chapter-horizon'), water);
 
     const card = el('div', 'chapter-card');
     const title = el('h2', 'chapter-title');
@@ -103,7 +289,7 @@ export function createChapterCelebration({
     card.append(title, copy, actions);
     root.append(scene, skip, card);
 
-    // The final picture: everything lit, both titles, the two choices.
+    // The final screen: the whole sky, its reflection, the light, both titles, the choices.
     settle = () => {
       timers.forEach(clearTimer);
       timers = [];
@@ -138,7 +324,7 @@ export function createChapterCelebration({
     if (reducedMotion()) settle();
     else {
       skip.focus({ preventScroll: true });
-      timers.push(setTimer(settle, 6400));
+      timers.push(setTimer(settle, CHAPTER_SEQUENCE.total));
     }
     return true;
   }

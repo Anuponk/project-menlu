@@ -26,7 +26,14 @@ import {
 } from '../src/campaign/content.js';
 import { canonicalQuestList } from '../src/campaign/canonical-quests.js';
 import { skyOverviewModel } from '../src/ui/v2-sky.js';
-import { chapterSkyLights, createChapterCelebration } from '../src/ui/chapter-celebration.js';
+import {
+  CHAPTER_SEQUENCE,
+  chapterSkyLayout,
+  chapterSkyScene,
+  chapterSkySvg,
+  createChapterCelebration,
+} from '../src/ui/chapter-celebration.js';
+import { verifiedAstronomicalFigure } from '../src/ui/astronomical-catalogue.js';
 import { locales } from '../src/ui/i18n.js';
 
 const quests = canonicalQuestList();
@@ -129,6 +136,10 @@ test('the transition is due when the last real quest is solved, badges or not', 
   assert.equal(due.next.id, 'chapter-02');
   assert.equal(due.pack.id, 'imaginary-adventure-10');
   assert.equal(due.constellations, new Set(quests.map((q) => q.constellationId)).size);
+  assert.deepEqual(
+    due.packs.map((pack) => pack.id),
+    realPacks.map((pack) => pack.id),
+  );
 
   const last = quests.at(-1);
   const missing = solvedAll(quests.filter((q) => q.id !== last.id));
@@ -227,13 +238,94 @@ const labels = {
 };
 const find = (root, name) => root.all().find((n) => n.classes.has(name));
 
-test('the sky of the transition is deterministic and holds one light per constellation', () => {
-  assert.deepEqual(chapterSkyLights(88), chapterSkyLights(88));
-  assert.equal(chapterSkyLights(88).length, 88);
-  assert.ok(chapterSkyLights(88).every((l) => l.x >= 0 && l.x <= 100 && l.y >= 0 && l.y <= 100));
+// The real drawings of the published sky, one wave per adventure, as the game passes them.
+const realWaves = () =>
+  published().skies[0].packs.map((pack) =>
+    pack.constellations.map((entry) => {
+      const figure = verifiedAstronomicalFigure(entry);
+      return { id: entry.id, pts: figure.pts, edges: figure.edges };
+    }),
+  );
+
+test('the sky places every constellation once, in the frame, without overlap', () => {
+  for (const aspect of [0.55, 0.8, 1.2, 2.4]) {
+    const layout = chapterSkyLayout(88, aspect);
+    assert.deepEqual(layout, chapterSkyLayout(88, aspect), 'deterministic');
+    assert.equal(layout.cells.length, 88);
+    const boxes = layout.cells.map((c) => [c.x, c.y, c.x + 290 * c.scale, c.y + 115 * c.scale]);
+    for (const [x0, y0, x1, y1] of boxes)
+      assert.ok(x0 >= 0 && y0 >= 0 && x1 <= layout.width && y1 <= layout.height, 'in the frame');
+    for (let i = 0; i < boxes.length; i++)
+      for (let j = i + 1; j < boxes.length; j++)
+        assert.ok(
+          boxes[i][2] <= boxes[j][0] ||
+            boxes[j][2] <= boxes[i][0] ||
+            boxes[i][3] <= boxes[j][1] ||
+            boxes[j][3] <= boxes[i][1],
+          'two drawings overlap at aspect ' + aspect,
+        );
+  }
 });
 
-test('the transition can be skipped, names both chapters and never repeats its action', () => {
+test('the sequence: last victory first, nine overlapping waves, all drawn by 16 s, 24 s in all', () => {
+  const waves = realWaves();
+  assert.equal(waves.length, 9);
+  const scene = chapterSkyScene({ waves, opening: 'real-05', aspect: 0.8 });
+  assert.equal(scene.placed.length, 88);
+  assert.equal(new Set(scene.placed.map((f) => f.id)).size, 88);
+  const opening = scene.placed.filter((f) => f.opening);
+  assert.deepEqual(
+    opening.map((f) => [f.id, f.delay]),
+    [['real-05', 0]],
+  );
+  assert.ok(scene.zoom > 2, 'the opening constellation is seen close up');
+  assert.ok(
+    scene.origin.x >= 0 && scene.origin.x <= 100 && scene.origin.y >= 0 && scene.origin.y <= 100,
+  );
+  const others = scene.placed.filter((f) => !f.opening);
+  assert.ok(
+    others.every((f) => f.delay >= CHAPTER_SEQUENCE.opening),
+    'nothing else before 3 s',
+  );
+  assert.ok(
+    others.every((f) => f.delay + CHAPTER_SEQUENCE.figureDraw <= CHAPTER_SEQUENCE.reconstruction),
+    'every constellation is drawn by 16 s',
+  );
+  const starts = Array.from({ length: 9 }, (_, wave) =>
+    others.filter((f) => f.wave === wave).map((f) => f.delay),
+  );
+  starts.forEach((list, wave) => {
+    assert.equal(Math.min(...list), CHAPTER_SEQUENCE.opening + wave * CHAPTER_SEQUENCE.waveStep);
+    assert.equal(new Set(list).size, list.length, 'staggered starts inside a wave');
+    if (wave)
+      assert.ok(
+        Math.min(...list) < Math.max(...starts[wave - 1]) + CHAPTER_SEQUENCE.figureDraw,
+        'a wave starts while the previous one is still being drawn',
+      );
+  });
+  assert.ok(
+    CHAPTER_SEQUENCE.complete - CHAPTER_SEQUENCE.reconstruction >= 4000,
+    'four still seconds',
+  );
+  assert.equal(CHAPTER_SEQUENCE.total, 24000);
+
+  // Unknown last victory (admin preview, chapter finished earlier): a deterministic opening.
+  const fallback = chapterSkyScene({ waves, aspect: 0.8 });
+  assert.equal(fallback.placed.find((f) => f.opening).id, waves.at(-1).at(-1).id);
+  assert.deepEqual(chapterSkyScene({ waves, opening: 'unknown', aspect: 0.8 }), fallback);
+
+  // The real drawings, not dots: every line of every constellation is in the picture.
+  const svg = chapterSkySvg(scene);
+  assert.equal(svg.split('<g class="chapter-figure').length - 1, 88);
+  assert.equal(svg.split('class="chapter-figure is-opening"').length - 1, 1);
+  const lines = waves.flat().reduce((sum, f) => sum + f.edges.length, 0);
+  assert.equal(svg.split(/L[0-9]/).length - 1, lines);
+  const still = chapterSkySvg(scene, { still: true });
+  assert.equal(still.includes('--delay'), false, 'the mirror is the final picture, not animated');
+  assert.equal(chapterSkySvg(chapterSkyScene({ waves: [] })).includes('<g class'), false);
+});
+
+test('« Passer » leads straight to the final screen, which names both chapters; « Explorer » runs once', () => {
   const document = fakeDocument();
   const timers = [];
   const calls = [];
@@ -249,7 +341,7 @@ test('the transition can be skipped, names both chapters and never repeats its a
   assert.equal(
     view.show({
       labels,
-      lights: 88,
+      waves: realWaves(),
       onExplore: () => calls.push('explore'),
       onLater: () => calls.push('later'),
     }),
@@ -260,7 +352,14 @@ test('the transition can be skipped, names both chapters and never repeats its a
   assert.equal(root.attributes['aria-modal'], 'true');
   assert.equal(find(root, 'chapter-finished').textContent, labels.finished);
   assert.equal(find(root, 'chapter-next').textContent, labels.next);
-  assert.equal(find(root, 'chapter-sky').children.length, 88);
+  assert.equal(root.attributes['data-figures'], '88');
+  assert.equal(root.attributes['data-opening'], 'iau-umi');
+  assert.equal(
+    find(root, 'chapter-camera').innerHTML.split('<g class="chapter-figure').length - 1,
+    88,
+  );
+  assert.ok(find(root, 'chapter-mirror').innerHTML.includes('chapter-figure'));
+  assert.deepEqual(timers.length, 1, 'one timer: the end of the sequence');
   const skip = find(root, 'chapter-skip');
   assert.equal(document.activeElement, skip);
   assert.equal(root.classList.contains('is-settled'), false);
@@ -275,7 +374,7 @@ test('the transition can be skipped, names both chapters and never repeats its a
   assert.equal(document.activeElement, origin);
 });
 
-test('reduced motion shows the final picture at once; Escape means « Plus tard »', () => {
+test('reduced motion shows the final screen at once; « Plus tard » and Escape leave without exploring', () => {
   const document = fakeDocument();
   const calls = [];
   const timers = [];
@@ -287,7 +386,7 @@ test('reduced motion shows the final picture at once; Escape means « Plus tard 
   });
   view.show({
     labels,
-    lights: 5,
+    waves: realWaves(),
     onExplore: () => calls.push('explore'),
     onLater: () => calls.push('later'),
   });
@@ -298,18 +397,35 @@ test('reduced motion shows the final picture at once; Escape means « Plus tard 
   root.dispatch('keydown', { key: 'Escape' });
   assert.deepEqual(calls, ['later']);
   assert.equal(document.body.children.length, 0);
+  view.show({
+    labels,
+    waves: realWaves(),
+    onExplore: () => calls.push('explore'),
+    onLater: () => calls.push('later'),
+  });
+  const again = document.body.children.at(-1);
+  assert.equal(document.activeElement, find(again, 'chapter-explore'));
+  find(again, 'chapter-later').click();
+  find(again, 'chapter-later').click();
+  assert.deepEqual(calls, ['later', 'later']);
+  assert.equal(view.active(), false);
 });
 
 test('the animation settles by itself', () => {
   const document = fakeDocument();
   const timers = [];
+  const delays = [];
   const view = createChapterCelebration({
     document,
     reducedMotion: () => false,
-    setTimer: (run) => timers.push(run),
+    setTimer: (run, ms) => {
+      delays.push(ms);
+      return timers.push(run);
+    },
     clearTimer: () => {},
   });
-  view.show({ labels, lights: 5 });
+  view.show({ labels, waves: realWaves() });
+  assert.deepEqual(delays, [CHAPTER_SEQUENCE.total]);
   timers[0]();
   assert.equal(document.body.children.at(-1).classList.contains('is-settled'), true);
 });
