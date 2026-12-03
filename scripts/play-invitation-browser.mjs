@@ -7,6 +7,9 @@ export async function verifyPlayInvitationPanel({ evaluate }) {
   const {mountPlayInvitation}=await import('/src/ui/play-invitation-panel.js');
   const calls=[],history=[];let active=false,campaign=true,fail=false,allow=true;
   const client={rpc:async(name,a)=>{
+   if(name==='lumen_admin_play_campaign'){window.__campaignReads=(window.__campaignReads||0)+1;return {data:{days:14,measured_since:'2026-12-04',external_accounts:4,external_three_days:1,
+    invitation:{invited:2,shown:1,install_clicked:1,open_clicked:0,later:1,native_seen:0},
+    daily:[{day:'2026-12-03',covered:false,external:null,internal:null},{day:'2026-12-04',covered:true,external:4,internal:2}]}}}
    calls.push({name,...a});await new Promise(r=>setTimeout(r,30));
    if(fail)return {data:null,error:{code:'PGRST301'}};
    let changed=false;
@@ -15,7 +18,8 @@ export async function verifyPlayInvitationPanel({ evaluate }) {
    if(changed)history.unshift({action:a.p_action,occurred_at:new Date().toISOString()});
    if(a.p_action==='suspend'&&campaign){campaign=false;changed=true}
    if(a.p_action==='resume'&&!campaign){campaign=true;changed=true}
-   return {data:{changed,campaign_active:campaign,active,native_seen_at:null,history}};
+   return {data:{changed,campaign_active:campaign,active,native_seen_at:null,history,shown_count:active?2:0,first_shown_at:active?'2026-12-03T10:00:00Z':null,
+    last_shown_at:active?'2026-12-04T10:00:00Z':null,install_clicked_at:active?'2026-12-04T10:01:00Z':null,open_clicked_at:null,later_at:null,native_days_14:3}};
   }};
   const host=document.createElement('div');document.body.append(host);
   await mountPlayInvitation(host,{client,owner:'synthetic-admin',target:'synthetic-player',authorized:()=>allow});
@@ -35,7 +39,10 @@ export async function verifyPlayInvitationPanel({ evaluate }) {
   const state = () =>
     evaluate(`(()=>{const h=${host},b=[...h.querySelectorAll('button')];return {state:h.querySelector('[data-play-invite-state]').dataset.playInviteState,
      text:h.querySelector('[data-play-invite-state]').textContent,actions:b.map(x=>x.dataset.playInviteAction),
-     status:h.querySelector('[data-play-invite-status]').textContent,history:h.querySelectorAll('li').length,
+     status:h.querySelector('[data-play-invite-status]').textContent,history:h.querySelectorAll('.play-invitation-admin-history li').length,
+     funnel:[...h.querySelectorAll('[data-play-invite-funnel] li')].map(x=>x.textContent),
+     follow:[...h.querySelectorAll('[data-play-invite-follow] tbody tr')].map(r=>[...r.cells].map(c=>c.textContent).join('|')),
+     summary:h.querySelector('[data-play-invite-summary]')?.textContent||'',
      calls:window.playInviteFixture.calls.map(c=>c.p_action),overflow:document.documentElement.scrollWidth>innerWidth}})()`);
   const press = async (action) => {
     const before = (await state()).calls.length;
@@ -60,6 +67,20 @@ export async function verifyPlayInvitationPanel({ evaluate }) {
   s = await state();
   assert.deepEqual([s.state, s.actions, s.history], ['on', ['disable', 'suspend'], 1]);
   assert.match(s.status, /ce compte seulement/);
+  assert.equal(s.funnel.length, 3, 'shown, install, days in the application');
+  assert.match(s.funnel[0], /affichée 2 fois/);
+  await until(
+    `${host}.querySelectorAll('[data-play-invite-follow] tbody tr').length===2`,
+    'campaign follow-up',
+  );
+  s = await state();
+  assert.deepEqual(
+    s.follow,
+    ['03/12/2026|—|—', '04/12/2026|4|2'],
+    'an unmeasured day is a dash, never a zero',
+  );
+  assert.match(s.summary, /4 comptes externes/);
+  assert.equal(await evaluate('window.__campaignReads'), 1, 'one aggregated read per opening');
   await press('suspend');
   s = await state();
   assert.deepEqual(

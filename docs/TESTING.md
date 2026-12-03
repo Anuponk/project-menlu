@@ -2431,6 +2431,10 @@ use no-store HTTP headers, while Cache API retains the explicit offline copies.
 
 `node --test scripts/play-invitation-tests.mjs`: who may ask (Android Web only, signed in, idle, online), one question per session, the 3-day pause per account, the daily native report, the screen (three actions, each once, Escape continues on the Web), the four administrator states and the three languages. Real page: `verifyPlayInvitation` in `scripts/daily-challenge-browser.mjs` (run by `canonical-replay-browser-tests.mjs`) shows the invitation to an invited account at 390 and 320 px, then refusal, pause, an account that is not invited, desktop and a native session; `scripts/play-invitation-browser.mjs` (run by `incident-investigation-browser-tests.mjs`) drives the administration panel against a synthetic server. SQL: `scripts/fixtures/play-invitation-1194.sql` in the `ledger-sql` job (A enabled without effect on B, revocation, global switch, native observation, audit, erasure, rights). Not covered: a real Android device, the Play opt-in page itself, iOS hardware.
 
+## Closed-test campaign measurements (#1192)
+
+`scripts/fixtures/play-campaign-1192.sql` (`ledger-sql` job): a Web health report leaves no day, a declared package version leaves exactly one row per day, purge beyond 90 days, funnel only for an invited account, aggregated read without identifier (external / internal, unmeasured day versus zero), clean funnel on a new invitation, rights and erasure. `play-invitation-tests.mjs` covers the best-effort report, the funnel lines and the campaign model; the two browser scenarios of #1194 also check the reported events and the follow-up table. Not covered: a real Android device.
+
 ## Chapters and the chapter transition (#1175, Jalon 1)
 
 `node --test scripts/chapters-tests.mjs` checks that the published catalogue holds
