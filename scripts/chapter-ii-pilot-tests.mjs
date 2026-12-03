@@ -87,6 +87,14 @@ const first = slotTargets(10),
 assert.equal(first.length, 100);
 assert.ok(Math.abs(middle(first) - CHAPTER_II.difficulty.firstMedian) <= 6);
 assert.ok(middle(last) - middle(first) >= 40, 'The typical level rises over the chapter');
+// Peaks are capped for the 8×8 format; the opening adventure is below the cap.
+for (let adventure = 10; adventure <= 19; adventure++)
+  assert.ok(
+    slotTargets(adventure).every((s) => s.target <= CHAPTER_II.difficulty.peakCeiling),
+    'No target above the peak ceiling',
+  );
+assert.ok(Math.max(...first.map((s) => s.target)) < CHAPTER_II.difficulty.peakCeiling);
+assert.equal(Math.max(...last.map((s) => s.target)), CHAPTER_II.difficulty.peakCeiling);
 for (const slots of [first, last]) {
   const drops = slots.filter((s, i) => i && slots[i - 1].target - s.target >= 25).length;
   assert.ok(drops >= 15, 'Reliefs are spread over the whole adventure');
@@ -158,3 +166,63 @@ console.log(
   'reliefs',
   curve.reliefs.length,
 );
+
+// Format trial (Jalon 2, point 5): same builder and same independent checks at 9×9.
+const { FORMAT_TRIAL, screenFit, tryFormat } = await import('./chapter-ii-format-trial.mjs');
+const nine = tryFormat({ size: 9, target: 150, lineages: 3, seed: 117559 }),
+  nineAgain = tryFormat({ size: 9, target: 150, lineages: 3, seed: 117559 });
+assert.equal(nine.retained + nine.noStart + nine.offTarget + nine.refused, 3);
+assert.equal(nine.refused, 0, 'A 9×9 grid the builder reaches is finished by the proof engine');
+for (const key of ['retained', 'noStart', 'offTarget', 'evaluations', 'medianProofSteps'])
+  assert.equal(nine[key], nineAgain[key], 'The trial is reproducible: ' + key);
+assert.equal(screenFit(9).distinctColours, true);
+assert.equal(screenFit(10).distinctColours, false, 'A tenth territory would reuse a colour');
+assert.equal(screenFit(8).cells[0].cell, 22.9);
+const trial = JSON.parse(
+  fs.readFileSync(new URL('./generated/chapter-ii/format-trial.json', import.meta.url), 'utf8'),
+);
+assert.equal(trial.schema, FORMAT_TRIAL.schema);
+assert.equal(trial.status, 'trial-not-published');
+assert.equal(trial.cells.length, FORMAT_TRIAL.sizes.length * FORMAT_TRIAL.targets.length);
+for (const cell of trial.cells) {
+  assert.equal(cell.retained + cell.noStart + cell.offTarget + cell.refused, cell.lineages);
+  assert.equal(cell.refused, 0);
+}
+console.log('Chapter II format trial: 9×9 reproducible, colours and committed trial coherent');
+
+// Dry run at scale (Jalon 2, point 6): the committed 1,000 candidates.
+const dryRun = JSON.parse(
+    fs.readFileSync(new URL('./generated/chapter-ii/dry-run-1000.json', import.meta.url), 'utf8'),
+  ),
+  thousand = dryRun.adventures.flatMap((adventure) => adventure.quests);
+assert.equal(dryRun.status, 'candidate-not-published');
+assert.deepEqual(dryRun.plan, JSON.parse(JSON.stringify(CHAPTER_II)));
+assert.equal(dryRun.adventures.length, 10);
+assert.equal(thousand.length, 1000);
+assert.equal(new Set(thousand.map((q) => q.id)).size, 1000);
+assert.equal(dryRun.diversity.duplicates.redundantBySymmetry, 0);
+assert.equal(dryRun.diversity.nearDuplicates.pairs, 0);
+for (const adventure of dryRun.adventures) {
+  assert.equal(adventure.quests.length, 100, adventure.name);
+  assert.equal(adventure.shortfall.length, 0, adventure.name);
+  assert.ok(adventure.curve.reliefs.length >= 15, 'Reliefs remain in ' + adventure.name);
+}
+for (const quest of thousand) {
+  assert.equal(quest.size, 8);
+  assert.equal(countSolutions(quest), 1, quest.id + ' has one solution');
+  assert.ok(hintSolvable(quest.reg), quest.id + ' is finished by deduction alone');
+  assert.ok(Math.abs(quest.logical.score - quest.target) <= CHAPTER_II.difficulty.tolerance);
+  assert.ok(quest.target <= CHAPTER_II.difficulty.peakCeiling);
+  assert.equal(quest.closestReference.combined < 0.75, true);
+}
+const medians = dryRun.adventures.map((adventure) => adventure.curve.median);
+assert.ok(
+  medians.every((value, i) => !i || value > medians[i - 1]),
+  'The typical level rises at every adventure',
+);
+// The first adventure of the dry run is the committed pilot, grid for grid.
+assert.deepEqual(
+  dryRun.adventures[0].quests.map((q) => [q.id, q.reg, q.sol]),
+  quests.map((q) => [q.id, q.reg, q.sol]),
+);
+console.log('Chapter II dry run: 1000 candidates, unique, deduction-only, rising medians');

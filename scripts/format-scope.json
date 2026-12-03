@@ -45,5 +45,6 @@
   "scripts/catalogue-diversity-audit.mjs",
   "scripts/independent-grid-builder.mjs",
   "scripts/chapter-ii-pilot.mjs",
-  "scripts/chapter-ii-pilot-tests.mjs"
+  "scripts/chapter-ii-pilot-tests.mjs",
+  "scripts/chapter-ii-format-trial.mjs"
 ]
