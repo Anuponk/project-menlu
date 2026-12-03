@@ -2741,9 +2741,17 @@ Titles live in the locale files (`chapter.realSky`, `chapter.imaginarySky`).
   server contracts are unchanged. With one chapter in the map, Mon ciel shows no
   chapter heading and no transition is ever due.
 - **Staging.** `content/catalogue/chapter-ii-staging.json` (`staging-only`) describes
-  the sky and Les Abysses: pack `imaginary-adventure-10`, order 9, constellations
-  `imaginary-a10-c01` to `c10`. The ids are final; the ten names are provisional until
-  the owner validates them. `chapter-ii-staging.js` refuses to load if an id collides
+  the sky and its ten adventures (Jalon 3): packs `imaginary-adventure-10` to `19`,
+  orders 9 to 18, constellations `imaginary-aNN-c01` to `c10`. The ids are final; the
+  100 names are provisional until the owner validates them.
+- **Silhouettes.** `content/catalogue/chapter-ii-figures.json` holds the 100 hand-drawn
+  figures as polylines on a 29 × 11 grid, independent of the puzzles.
+  `chapter-ii-figures.js` projects them into the frame of the real-sky figures
+  (290 × 115, 12 px padding) and `verifiedAstronomicalFigure` returns them for an
+  `imaginary-` id, so Mon ciel, the constellation screen and the reveal draw them with
+  the code of the real sky. `scripts/chapter-ii-figures-tests.mjs` checks ids and
+  names against the staging, the frame, the spacing of the stars, that every star is
+  linked, and that no figure repeats another one or a real constellation. `chapter-ii-staging.js` refuses to load if an id collides
   with the published registries, and `chapterIIPreviewMap(model)` returns a copy of a
   map model followed by that sky. The staged adventure has no quest: it can be
   browsed, never played or bought.

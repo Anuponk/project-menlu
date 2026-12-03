@@ -2,6 +2,7 @@ export const nodeSuites=[
  'v2-shell-tests.mjs',
  'v2-sky-tests.mjs',
  'chapters-tests.mjs',
+ 'chapter-ii-figures-tests.mjs',
  'play-invitation-tests.mjs',
  'competition-ranking-tests.mjs',
  'competition-postgrest-tests.mjs',

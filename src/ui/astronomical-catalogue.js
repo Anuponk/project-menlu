@@ -2,6 +2,7 @@
 // Never overwrite canonical star order: cloud saved star indices are immutable.
 import atlas from "../data/astronomy/stellarium-western-figures.json" with {type:"json"};
 import {CONTENT_CONSTELLATIONS} from "../campaign/content.js";
+import {imaginaryFigure} from "../campaign/chapter-ii-figures.js";
 
 const LEGACY_IAU=Object.freeze([
  "UMa","Cas","Cru","Lyr","Cyg","Leo","Sco","Gem","Tau","Aql",
@@ -26,6 +27,10 @@ export function iauForConstellation(entry){
  return LEGACY_IAU[registered.legacyIndex]||null;
 }
 export function verifiedAstronomicalFigure(entry){
+ // #1175: an imaginary constellation has a hand-drawn figure and no IAU source. Its id
+ // stands where the IAU code is used as a stable seed for the decorative lights.
+ const drawn=entry?.id&&imaginaryFigure(entry.id);
+ if(drawn)return Object.freeze({...drawn,iau:entry.id,imaginary:true});
  const iau=iauForConstellation(entry);
  const source=sourceCode(iau),figure=iau&&atlas.figures[source];
  if(!figure||figure.iau!==source||!Array.isArray(figure.pts)||!Array.isArray(figure.edges)
