@@ -20,7 +20,7 @@ export function figureFromStrokes(strokes) {
     let previous = null;
     for (const word of stroke.trim().split(/\s+/).filter(Boolean)) {
       const [x, y] = word.split(',').map(Number);
-      if (!Number.isFinite(x) || !Number.isFinite(y)) throw Error('Invalid figure point ' + word);
+      if (!Number.isFinite(x) || !Number.isFinite(y)) throw Error('chapter-ii-figures.json');
       const key = x + ',' + y;
       if (!index.has(key)) {
         index.set(key, pts.length);
