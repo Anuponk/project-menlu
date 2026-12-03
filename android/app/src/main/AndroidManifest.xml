@@ -92,9 +92,12 @@
             android:name=".BillingDelegationService"
             android:exported="true"
             tools:ignore="ExportedService">
+            <!-- #1034 (1.0.10): a bitmap. The browser asks this service for the icon as a
+                 bitmap; a vector cannot be decoded that way and the browser's own logo
+                 was shown instead. Same « L » as the web badge. -->
             <meta-data
                 android:name="android.support.customtabs.trusted.SMALL_ICON"
-                android:resource="@drawable/ic_monochrome" />
+                android:resource="@drawable/ic_notification" />
             <intent-filter>
                 <action android:name="android.support.customtabs.trusted.TRUSTED_WEB_ACTIVITY_SERVICE" />
                 <category android:name="android.intent.category.DEFAULT" />
