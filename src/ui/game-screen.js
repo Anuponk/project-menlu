@@ -6797,10 +6797,12 @@ function reportPlayNativeSession(){
 let chapterPreview=false;
 const chapterMapModel=()=>mapCatalogueOverride||contentMapModel(adventureAccessEntitlements(),{progress:lumenProgress,attempt:attemptEngine.snapshot(),entitlementsState:adventureEntitlementsState()});
 function chapterSeen(id){try{return localStorage.getItem(chapterSeenKey(id,lumenUser?.id))==='1'}catch(_){return false}}
-function showChapterTransition(due,preview=false){
+function showChapterTransition(due,preview=false,opening=null){
  const owner=lumenUser?.id??null;
+ // The real drawings of the finished constellations, one wave per adventure.
+ const waves=due.packs.map(pack=>(pack.constellations??[]).map(entry=>{const figure=verifiedAstronomicalFigure(entry);return figure?{id:entry.id,pts:figure.pts,edges:figure.edges}:null}).filter(Boolean));
  const done=()=>{if(!preview)try{localStorage.setItem(chapterSeenKey(due.finished.id,owner),'1')}catch(_){}};
- return chapterCelebration.show({lights:due.constellations,
+ return chapterCelebration.show({waves,opening,
   labels:{finished:t(due.finished.titleKey+'Finished'),next:t(due.next.titleKey),copy:t('chapter.transitionCopy'),
    explore:t('chapter.explore',{name:adventureDisplayName(due.pack,t)}),later:t('chapter.later'),skip:t('chapter.skip')},
   onLater:done,
@@ -6811,11 +6813,12 @@ function showChapterTransition(due,preview=false){
    ensureV2Sky()?.showAdventure(due.pack.id);
   }});
 }
-function maybeShowChapterTransition(){
+// lastVictory: the constellation of the quest just won, when the transition follows it.
+function maybeShowChapterTransition(lastVictory=null){
  if(chapterCelebration.active())return true;
  if(chapterPreview||qaActive)return false;
  const due=chapterTransitionDue({model:chapterMapModel(),progress:lumenProgress,quests:canonicalQuestList(),seen:chapterSeen});
- return due?showChapterTransition(due):false;
+ return due?showChapterTransition(due,false,lastVictory):false;
 }
 function previewChapterTransition(){
  if(celebrated||pendingVictoryView||chapterCelebration.active())return false;
@@ -7128,7 +7131,7 @@ function closeUnifiedSkyReveal(){
  document.querySelectorAll(".sky-spark").forEach(x=>x.remove());
  if(adventurePending){const completed=adventurePending;adventurePending=null;hideSuccess();openJourneyMap();skyNavigation.showCompletion(completed);return true}
  // #1175: with a following chapter in the map, its announcement replaces « all available content finished ».
- if(endgamePending&&maybeShowChapterTransition()){endgamePending=false;return true}
+ if(endgamePending&&maybeShowChapterTransition((canonicalActiveQuest??canonicalQuestForLegacy(levelIndex))?.constellationId??null)){endgamePending=false;return true}
  if(endgamePending){endgamePending=false;showEndgameCelebration();return true}
  return false;
 }
