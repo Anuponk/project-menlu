@@ -3301,23 +3301,31 @@ function studioDailyToday(){
  const quest=canonicalQuestForLegacy(0);
  return {enabled:true,day:previewDay,quest_id:quest.id,grid_revision:quest.gridRevision??0,server_now:new Date().toISOString(),closes_at:new Date(Date.now()+8*3600e3).toISOString()};
 }
-// #1034: the presentation of the Daily Challenge stays readable before the board replaces
-// it when arriving from a reminder or a link. It counts only once the player can really
-// see it: opening cover gone (a mobile cold start keeps it for many seconds) and page
-// visible. A tap on it goes straight to the board. Nothing is started or written meanwhile.
+// #1034: the presentation of the Daily Challenge is never shown for a fraction of a
+// second: whenever it appears (reminder, link, Défis) it stays readable before the board
+// or the result replaces it. A tap on it goes on at once. Nothing is started or written
+// meanwhile.
 const DAILY_INTRO_HOLD_MS=2500;
-async function holdDailyIntro(){
- const intro=document.getElementById('dailyIntro'),cover=document.getElementById('accountSwitchHold'),leave=document.getElementById('dailyLeave');
- document.getElementById('dailyIntroStatus').textContent='';leave.hidden=true;
- const limit=Date.now()+30000;
- while((cover&&!cover.hidden||document.visibilityState==='hidden')&&Date.now()<limit)await new Promise(resolve=>setTimeout(resolve,100));
- await new Promise(resolve=>{
-  const done=()=>{clearTimeout(timer);intro.removeEventListener('click',done);resolve()};
-  const timer=setTimeout(done,DAILY_INTRO_HOLD_MS);intro.addEventListener('click',done);
- });
- leave.hidden=false;
+// Only time during which the player really sees the presentation counts: page visible
+// and nothing drawn above it (opening cover, another screen).
+function dailyIntroSeen(intro){
+ if(intro.hidden||document.visibilityState==='hidden')return false;
+ const box=(intro.firstElementChild||intro).getBoundingClientRect();
+ const top=document.elementFromPoint(box.left+box.width/2,box.top+box.height/2);
+ return !!top&&intro.contains(top);
 }
-async function bootstrapDailyChallenge({arrival=false}={}){
+async function holdDailyIntro(){
+ const intro=document.getElementById('dailyIntro'),leave=document.getElementById('dailyLeave');
+ document.getElementById('dailyIntroStatus').textContent='';leave.hidden=true;
+ let seen=0,skipped=false;const skip=()=>{skipped=true};intro.addEventListener('click',skip);
+ const limit=Date.now()+30000;
+ while(!skipped&&!intro.hidden&&seen<DAILY_INTRO_HOLD_MS&&Date.now()<limit){
+  await new Promise(resolve=>setTimeout(resolve,100));
+  if(dailyIntroSeen(intro))seen+=100;
+ }
+ intro.removeEventListener('click',skip);leave.hidden=false;
+}
+async function bootstrapDailyChallenge(){
  const params=new URL(location.href).searchParams;if(!params.has('daily')&&!previewDay)return false;
  if(previewDay)params.delete('archive');
  if(params.has('archive'))return bootstrapDailyArchive(params.get('archive'));
@@ -3341,11 +3349,15 @@ async function bootstrapDailyChallenge({arrival=false}={}){
   if(receipt?.status==='completed')showDailyResult({training:true,discovery:true,guestRun:receipt});
   return true;
  }
- // #1015: the intro appears immediately with a discreet loading line.
- {const intro=document.getElementById('dailyIntro'),status=document.getElementById('dailyIntroStatus'),start=document.getElementById('dailyStart');
+ if(!signedIn&&!candidateDiscovery){try{const user=(await lumenSupabase?.auth?.getSession?.())?.data?.session?.user;signedIn=!!user;if(user)socialChallenge.attemptOwner=user.id}catch{}}
+ // #1015: the intro appears immediately with a discreet loading line. #1034: never for
+ // a fraction of a second. Known as already played on this device, it is not shown at
+ // all; otherwise it stays long enough to be read.
+ const introShown=!params.has('training')&&!(signedIn&&dailyChipState(today.day,socialChallenge.attemptOwner)==='done');
+ if(!introShown)document.getElementById('dailyIntro').hidden=true;
+ else{const intro=document.getElementById('dailyIntro'),status=document.getElementById('dailyIntroStatus'),start=document.getElementById('dailyStart');
   document.getElementById('dailyIntroDate').textContent=dailyDate(today.day);status.textContent=t('daily.load');start.hidden=true;
   document.getElementById('dailyTraining').hidden=true;document.getElementById('dailyShowResult').hidden=true;intro.hidden=false}
- if(!signedIn&&!candidateDiscovery){try{const user=(await lumenSupabase?.auth?.getSession?.())?.data?.session?.user;signedIn=!!user;if(user)socialChallenge.attemptOwner=user.id}catch{}}
  let board=null,blocked=null;
  if(signedIn){try{board=await dailyClient.board(today.day)}catch(e){blocked=e}}else blocked='account_required';
  const run=board?.my_run||null,done=['completed','abandoned'].includes(run?.status);
@@ -3354,7 +3366,7 @@ async function bootstrapDailyChallenge({arrival=false}={}){
  if(params.has('training')&&(blocked||done)){document.getElementById('dailyIntro').hidden=true;renderDailyBanner();return true}
  if(params.has('training')){document.getElementById('dailyIntro').hidden=true;renderDailyBanner();return true}
  if(signedIn&&!blocked){
-  if(arrival&&!done&&!previewDay)await holdDailyIntro();
+  if(introShown&&!previewDay)await holdDailyIntro();
   document.getElementById('dailyIntro').hidden=true;
   if(done){returnV2DailyResult();return false}
   Object.assign(socialChallenge,{training:false,deferOfficial:true,challenge_id:'daily-'+today.day});
@@ -7488,11 +7500,14 @@ async function bootGame(){
  const loadingDaily=!!document.documentElement.dataset.dailyBoot;
  const intro=document.getElementById('dailyIntro');
  if(loadingDaily){
-  document.getElementById('dailyIntroStatus').textContent=t('daily.load');intro.hidden=false;
+  // #1034: a device that remembers a played challenge waits for the day's answer before
+  // showing the presentation, so that a challenge already played never flashes it.
+  let played=false;try{played=!!localStorage.getItem(DAILY_DONE_KEY)}catch{}
+  document.getElementById('dailyIntroStatus').textContent=t('daily.load');intro.hidden=played;
   document.getElementById('dailyLeave').onclick=()=>{stripDailyUrl();location.reload()};
  }
  try{
-  const daily=await bootstrapDailyChallenge({arrival:true});
+  const daily=await bootstrapDailyChallenge();
   if(loadingDaily&&!daily&&(previewDay||new URL(location.href).searchParams.has('daily')))throw Error();
   if(!daily)await bootstrapSocialChallenge();restoreCanonicalCampaignAttempt();init();void refreshDailyEntry();void retryPendingDaily();refreshJourney();
  }catch(error){

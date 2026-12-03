@@ -127,6 +127,8 @@ try {
   await settled();
   await click('[data-competition-play]');
   await waitFor("document.body.classList.contains('daily-mode')");
+  await evaluate("document.getElementById('dailyIntro').click()");
+  await waitFor("document.getElementById('dailyIntro').hidden");
   await acknowledgeLearningMilestones(evaluate);
   assert.equal(
     await evaluate("Number(localStorage.getItem('__dailyBegins')||0)"),
@@ -153,6 +155,8 @@ try {
   await openToday();
   await click('[data-competition-play]');
   await waitFor("document.body.classList.contains('daily-mode')");
+  await evaluate("document.getElementById('dailyIntro').click()");
+  await waitFor("document.getElementById('dailyIntro').hidden");
   await click('#attemptMask');
   await waitFor("Number(localStorage.getItem('__dailyBegins')||0)===1");
   await click('#board .cell');
@@ -169,6 +173,8 @@ try {
   await openToday();
   await click('[data-competition-play]');
   await waitFor("document.body.classList.contains('daily-mode')");
+  await evaluate("document.getElementById('dailyIntro').click()");
+  await waitFor("document.getElementById('dailyIntro').hidden");
   assert.equal(
     await evaluate(
       'JSON.parse(localStorage.getItem(' + JSON.stringify(official[0]) + ')).attemptId',
@@ -218,6 +224,8 @@ try {
   const beforeTraining = await evaluate("Number(localStorage.getItem('__dailyBegins'))");
   await click('[data-competition-training]');
   await waitFor("document.body.classList.contains('daily-mode')");
+  await evaluate("document.getElementById('dailyIntro').click()");
+  await waitFor("document.getElementById('dailyIntro').hidden");
   await click('#attemptMask');
   await click('#board .cell');
   assert.match(
@@ -341,6 +349,9 @@ try {
   await settled();
   await openToday();
   await click('[data-competition-play]');
+  await waitFor("document.body.classList.contains('daily-mode')");
+  await evaluate("document.getElementById('dailyIntro').click()");
+  await waitFor("document.getElementById('dailyIntro').hidden");
   // #1170: on a challenge grid the menu is usable above the start mask and closing it
   // by an outside tap never spends the single attempt.
   await click('#v2PlayMore');
@@ -397,6 +408,8 @@ try {
     await openToday();
     await click('[data-competition-play]');
     await waitFor("document.body.classList.contains('daily-mode')");
+    await evaluate("document.getElementById('dailyIntro').click()");
+    await waitFor("document.getElementById('dailyIntro').hidden");
     assert.equal(
       await evaluate('document.documentElement.scrollHeight<=innerHeight+1'),
       true,

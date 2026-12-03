@@ -57,15 +57,21 @@ la pastille, « Mes quêtes » et Social ouvrent le défi **dans la page** (`pus
 `lumenDailyHandoffV1`, 30 s, consommé une fois). L'écran du défi s'affiche
 immédiatement avec « Chargement… » pendant la seule lecture du classement.
 
-#1034 (recettes du 3/12) : un joueur connecté dont le défi reste à jouer garde cet écran
+#1034 (recettes du 3/12) : cet écran n'apparaît jamais une fraction de seconde. Dès
+qu'il est montré à un joueur connecté (rappel, lien ou ouverture depuis Défis), il reste
 environ 2,5 s, sans « Chargement… » ni bouton de retour ; un appui dessus passe à la
-grille. Le délai ne compte qu'une fois l'écran réellement visible : écran d'ouverture
-levé (au démarrage à froid sur mobile il dure plusieurs secondes, ce qui réduisait la
-première version à une fraction de seconde) et page au premier plan. Il vaut pour
-l'arrivée par le rappel ou par un lien (chargement de page avec `?daily=1`) ; l'ouverture
-dans la page depuis Défis n'attend pas. Rien ne commence pendant ce temps (la tentative
+suite (grille, ou résultat si le défi était déjà joué ailleurs). Seul le temps où il est
+réellement vu compte : page au premier plan et rien affiché par-dessus (écran
+d'ouverture, autre écran). Sur un appareil qui sait déjà le défi du jour joué
+(`lumenDailyDoneV1`), il n'est pas affiché du tout : on arrive directement au
+résultat. Rien ne commence pendant ce temps (la tentative
 officielle débute toujours au premier geste). Les notifications portent la pastille monochrome
 `/src/ui/notification-badge.png` (le « L » de Lumen), au lieu du logo du navigateur.
+Le programme d'arrière-plan qui affiche le rappel (`daily-push-worker.js`, portée
+`/src/ui/notifications/`) ne voit passer aucune navigation : sans demande explicite, un
+appareil déjà abonné gardait l'ancienne version (logo du navigateur) bien après une
+livraison. Chaque visite d'un compte connecté demande donc sa mise à jour une fois
+(`registration.update()`, une requête conditionnelle).
 « Mon ciel » (fin du défi), « Quitter » (intro) et le retour Android en sortent aussi
 sans rechargement : état du défi effacé, quête de campagne rétablie comme au
 démarrage (`restoreCanonicalCampaignAttempt`, `resumeHydratedCampaignSelection`),
