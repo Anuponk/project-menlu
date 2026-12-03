@@ -49,7 +49,6 @@
   "scripts/chapter-ii-format-trial.mjs",
   "scripts/chapters-tests.mjs",
   "scripts/chapter-ii-figures-tests.mjs",
-  "src/campaign/chapter-ii-figures.js",
   "src/ui/chapter-celebration.js",
   "src/ui/play-invitation.js",
   "src/ui/play-invitation-panel.js",
