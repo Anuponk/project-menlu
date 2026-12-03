@@ -1,14 +1,19 @@
 // #1057: public mini links now open the real daily with honest dates.
 import assert from 'node:assert/strict';
 export async function verifyMini({send,evaluate},baseUrl){
+ // The page mounts with the real clock and redirects on its own day: never open
+ // the page of the current Paris day, or the document under test is replaced.
+ const parisToday=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Paris'}).format(new Date());
+ const day=parisToday==='2026-12-03'?'2026-12-04':'2026-12-03';
+ const eve=new Date(Date.parse(day+'T00:00:00Z')-86400000).toISOString().slice(0,10);
  for(const legacy of [false,true])for(const locale of ['fr','en','es']){
-  const path=legacy?'/mini/2026-12-03.html':'/d/2026-12-03/';
+  const path=legacy?'/mini/'+day+'.html':'/d/'+day+'/';
   await send('Page.navigate',{url:new URL(path+'?lang='+locale+'&utm_source=facebook_daily&utm_medium=social&utm_campaign=avent_2026',baseUrl).href});
   for(let i=0;i<150;i++){
    try{if(await evaluate('location.pathname==='+JSON.stringify(path)+'&&document.getElementById("daily-link")?.dataset.state'))break}catch{}
    await new Promise(resolve=>setTimeout(resolve,40));
   }
-  for(const [now,state] of [['2026-12-02T22:59:59Z','future'],['2026-12-02T23:00:00Z','today'],['2026-12-03T23:00:00Z','expired']]){
+  for(const [now,state] of [[eve+'T22:59:59Z','future'],[eve+'T23:00:00Z','today'],[day+'T23:00:00Z','expired']]){
    const result=await evaluate('(async()=>{const {mountDailyLink}=await import("/src/acquisition/daily-link.js");const before=JSON.stringify({...localStorage});const root=document.getElementById("daily-link");const route=mountDailyLink(root,{now:()=>new Date('+JSON.stringify(now)+'),redirect:false});return {state:route.state,href:root.querySelector("[data-play]").getAttribute("href"),locale:document.documentElement.lang,board:document.querySelectorAll(".cell,.mini-cell").length,unchanged:before===JSON.stringify({...localStorage}),scrollX:document.documentElement.scrollWidth>innerWidth}})()',true);
    assert.equal(result.state,state);assert.equal(result.locale,locale);
    assert.equal(result.board,0);assert.equal(result.unchanged,true);assert.equal(result.scrollX,false);
