@@ -52,7 +52,15 @@ export function createDailyPushClient({win,storage=win.localStorage,getOwner,rpc
  const workers=win.navigator.serviceWorker,scope=new URL(SCOPE_PATH,win.location.origin).href;
  const supported=!!(workers&&win.PushManager&&win.Notification&&win.crypto?.randomUUID);
  const permission=()=>supported?win.Notification.permission:'unsupported';
- let discovery=null,lastDeviceRefresh=null;
+ let discovery=null,lastDeviceRefresh=null,workerChecked=false;
+ // #1034: nothing navigates inside the worker's scope, so the browser would keep an old
+ // reminder worker for a long time. Ask for its update once per visit (one conditional
+ // request); the new worker takes over by itself. Best effort.
+ function refreshWorker(){
+  if(workerChecked||!supported)return;
+  workerChecked=true;
+  void existingRegistration().then(registration=>registration?.update?.()).catch(()=>{});
+ }
  const readDevice=()=>{
   try{return JSON.parse(storage.getItem(DEVICE_KEY))}catch{return null}
  };
@@ -102,6 +110,7 @@ export function createDailyPushClient({win,storage=win.localStorage,getOwner,rpc
   async read({fresh=false}={}){
    const owner=getOwner(),device=readDevice();
    if(!owner)return null;
+   refreshWorker();
    if(!fresh&&discovery?.owner===owner&&now()<discovery.until)return discovery.promise;
    const memo={owner,until:Infinity,promise:null};
    memo.promise=request(owner,'read',device?.owner===owner?{p_device_id:device.id}:{})
