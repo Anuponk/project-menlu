@@ -192,6 +192,10 @@ test('dedicated service worker fails closed and opens only the current daily rou
  await mark(true);
  await push({...payload,expiresAt:0});assert.equal(events.length,0);
  await push(payload);assert.equal(events[0][1].tag,'lumen-daily-2026-11-25');
+ // The status-bar mark is Lumen's own white shape, not the browser's logo.
+ assert.equal(events[0][1].badge,'/src/ui/notification-badge.png');
+ assert.equal(readFileSync(new URL('../src/ui/notification-badge.png',import.meta.url)).subarray(1,4).toString(),'PNG');
+ assert.ok(readFileSync(new URL('../sw.js',import.meta.url),'utf8').includes('badge:"/src/ui/notification-badge.png"'));
  await send('notificationclick',{notification:{close(){},data:events[0][1].data}});
  assert.equal(events[1],'https://lumen.example/?daily=1');
  await push({...payload,type:'daily-challenge-test',testId:'invalid'});assert.equal(events.length,2);

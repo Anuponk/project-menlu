@@ -244,6 +244,7 @@ self.addEventListener("push",function(e){
  e.waitUntil(self.registration.showNotification(d.title||"LUMEN",{
   body:d.body||"Une étoile t’attend.",
   icon:"/icon.svg",
+  badge:"/src/ui/notification-badge.png",
   tag:d.tag||"lumen-return",
   data:{url:d.url||"/"}
  }));

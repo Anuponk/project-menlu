@@ -56,6 +56,14 @@ la pastille, « Mes quêtes » et Social ouvrent le défi **dans la page** (`pus
 « défi ouvert » transmise par le relais explicite (`lumenDailyTodayV1` /
 `lumenDailyHandoffV1`, 30 s, consommé une fois). L'écran du défi s'affiche
 immédiatement avec « Chargement… » pendant la seule lecture du classement.
+
+#1034 (recette du 3/12) : à l'arrivée par un lien ou par le rappel (chargement de page
+avec `?daily=1`), un joueur connecté dont le défi reste à jouer garde cet écran environ
+2,5 s après la levée de l'écran d'ouverture, sans « Chargement… » ni bouton de retour ;
+un appui dessus passe à la grille. Rien ne commence pendant ce temps (la tentative
+officielle débute toujours au premier geste). L'ouverture dans la page depuis Défis
+n'attend pas. Les notifications portent la pastille monochrome
+`/src/ui/notification-badge.png` (le « L » de Lumen), au lieu du logo du navigateur.
 « Mon ciel » (fin du défi), « Quitter » (intro) et le retour Android en sortent aussi
 sans rechargement : état du défi effacé, quête de campagne rétablie comme au
 démarrage (`restoreCanonicalCampaignAttempt`, `resumeHydratedCampaignSelection`),

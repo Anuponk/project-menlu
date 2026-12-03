@@ -24,7 +24,7 @@ self.addEventListener('push',event=>{
      !Number.isFinite(data.expiresAt)||data.expiresAt<=Date.now()||
      typeof data.title!=='string'||typeof data.body!=='string')return;
   await self.registration.showNotification(data.title,{
-   body:data.body,icon:'/icon.svg',tag:test?'lumen-daily-test-'+data.testId:'lumen-daily-'+data.day,
+   body:data.body,icon:'/icon.svg',badge:'/src/ui/notification-badge.png',tag:test?'lumen-daily-test-'+data.testId:'lumen-daily-'+data.day,
    data:{expiresAt:data.expiresAt}
   });
  })());
