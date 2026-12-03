@@ -7,6 +7,7 @@ import { celestialMastered, celestialScope, questHasMissingBadges } from './cele
 import { astronomicalIllumination, astronomicalPrimarySvg } from './astronomical-reference-svg.js';
 import { adventureDisplayName } from './adventure-copy.js';
 import { attachSwipe } from './v2-swipe.js';
+import { chapterHeading, constellationTraceHidden } from '../campaign/chapters.js';
 
 // D15: quests and badges count alike; 100 % is reserved to mastery.
 export function completionPercent(scope) {
@@ -49,7 +50,9 @@ export function skyOverviewModel({ pack, progress, questsOf, packQuests, unlocke
     const scope = celestialScope(progress, questsOf(entry));
     const open = !!pack.accessible && unlocked(entry, pack);
     const state = constellationState(scope, { accessible: !!pack.accessible });
-    return { entry, scope, state, open, percent: completionPercent(scope) };
+    // #1175: an imaginary drawing stays hidden until a first quest of it is won.
+    const veiled = constellationTraceHidden(entry, scope.completed);
+    return { entry, scope, state, open, veiled, percent: completionPercent(scope) };
   });
   const scope = celestialScope(progress, packQuests(pack));
   return { pack, cards, scope, percent: completionPercent(scope) };
@@ -134,7 +137,19 @@ export function createV2Sky({
     return node;
   };
 
+  // #1175: a few dim lights that say nothing of the drawing to come.
+  function veiledFigure() {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('class', 'v2-card-figure is-veiled');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('viewBox', '0 0 120 48');
+    svg.innerHTML =
+      '<circle cx="24" cy="30" r="2"/><circle cx="44" cy="14" r="1.4"/><circle cx="62" cy="27" r="2.4"/><circle cx="80" cy="12" r="1.4"/><circle cx="96" cy="32" r="2"/>';
+    return svg;
+  }
+
   function figure(entry, scope) {
+    if (constellationTraceHidden(entry, scope.completed)) return veiledFigure();
     const projection = astronomicalIllumination(entry, scope.completed, scope.total);
     if (!projection) return el('span', 'v2-card-figure');
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -210,6 +225,10 @@ export function createV2Sky({
 
     const summary = el('div', 'v2-sky-summary');
     const head = el('div', 'v2-sky-head');
+    // #1175: named only once the map holds more than one chapter.
+    const chapter = chapterHeading(getModel(), pack);
+    if (chapter)
+      head.append(el('p', 'v2-sky-chapter', t(chapter.titleKey)));
     head.append(el('h3', 'v2-sky-adventure', adventureDisplayName(pack, t) || t('sky.adventure')));
     const arrows = el('div', 'v2-sky-arrows');
     for (const [delta, mark, label] of [
@@ -296,10 +315,15 @@ export function createV2Sky({
       button.type = 'button';
       button.dataset.state = card.state;
       button.dataset.constellationId = card.entry.id;
+      if (card.veiled) button.dataset.veiled = '';
       button.style.setProperty('--card-progress', card.percent + '%');
       const name = displayName(card.entry);
       const state = t(LABELS[card.state]);
-      button.setAttribute('aria-label', t('v2.cardLabel', { name, state, percent: card.percent }));
+      button.setAttribute(
+        'aria-label',
+        t('v2.cardLabel', { name, state, percent: card.percent }) +
+          (card.veiled ? ', ' + t('chapter.traceHidden') : ''),
+      );
       const [title, alias] = name.split(' · ');
       button.append(figure(card.entry, card.scope), el('strong', 'v2-card-name', title));
       if (alias) button.append(el('small', 'v2-card-alias', alias));
@@ -683,6 +707,14 @@ export function createV2Sky({
     reset() {
       packId = null;
       detailId = null;
+    },
+    // #1175: open the overview on one adventure (« Explorer les Abysses »).
+    showAdventure(id) {
+      if (!packs().some((pack) => pack.id === id)) return false;
+      packId = id;
+      detailId = null;
+      if (!root.hidden) render();
+      return true;
     },
     root,
   };

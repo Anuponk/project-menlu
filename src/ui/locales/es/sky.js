@@ -1,5 +1,14 @@
 // #945 Español · Mi cielo, aventuras y constelaciones.
 export default Object.freeze({
+  'chapter.realSky': "Capítulo I · El Cielo real",
+  'chapter.imaginarySky': "Capítulo II · El Cielo imaginario",
+  'chapter.realSkyFinished': "Capítulo I terminado · El Cielo real",
+  'chapter.traceHidden': "trazado por revelar",
+  'chapter.transitionCopy': "Todas las constelaciones del cielo real brillan. En su reflejo, un resplandor sube desde las profundidades.",
+  'chapter.explore': "Explorar {name}",
+  'chapter.later': "Más tarde",
+  'adventure.imaginary-adventure-10': "Los Abismos",
+  'chapter.skip': "Saltar la animación",
   'sky.badgeFilterQuestsEmpty': "Ya tienes todas las insignias de esta constelación.",
   'sky.adventures': "Aventuras",
   'sky.previousConstellations': "Constelaciones anteriores",

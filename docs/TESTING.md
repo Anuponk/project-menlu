@@ -2427,6 +2427,26 @@ count. Reconnection repairs the assets and synchronizes the same operations.
 Worker v14 readiness validates the recorded asset manifest after eviction;
 redirects never enter public caches. Both network and offline fallback responses
 use no-store HTTP headers, while Cache API retains the explicit offline copies.
+## Chapters and the chapter transition (#1175, Jalon 1)
+
+`node --test scripts/chapters-tests.mjs` checks that the published catalogue holds
+Chapter I only (no heading, no transition even with every quest solved), that the
+preview map adds Les Abysses after adventure 9 without touching the model it was
+given, that an imaginary drawing is hidden until a first won quest and is never
+shown as mastered for it, that the transition is due on the last solved real quest
+whatever the badges, never once seen, and that the view can be skipped, shows its
+final picture at once with reduced motion, closes on Escape and runs its action once.
+
+`v2-sky-browser-tests.mjs` drives the real page at 390×844 and 320×568 through the
+admin preview (`lumenDiagnostics.previewChapter()`): transition playing then skipped,
+both choices without scroll, « Explorer Les Abysses » landing on « Aventure 10 / 10 »
+with ten named cards and no drawing, the arrows back to adventure 9 and forward
+again, nothing written to local storage, « Plus tard », the return to the published
+catalogue at the next ordinary opening, reduced motion and Escape.
+
+Not tested: a real end of Chapter I followed by a published Chapter II (no such
+catalogue exists yet), and no physical device.
+
 ## Startup release pin and opening screen (#1187)
 
 - `node scripts/service-worker-cache-tests.mjs`: a pinned start serves the

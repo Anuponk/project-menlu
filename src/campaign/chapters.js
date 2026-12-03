@@ -1,0 +1,95 @@
+// Chapters (#1175, Jalon 1). A chapter is the product name of one sky of the content
+// model (#66): no parallel catalogue. Ids are stable and independent of the labels,
+// which live in the locale files. Nothing here grants access, progress or rewards.
+import { BASE_SKY_ID } from './content.js';
+import { questCompleted } from './catalogue-access.js';
+
+export const IMAGINARY_SKY_ID = 'imaginary-sky';
+
+export const CHAPTERS = Object.freeze([
+  Object.freeze({
+    id: 'chapter-01',
+    number: 1,
+    skyId: BASE_SKY_ID,
+    titleKey: 'chapter.realSky',
+    // The drawing of a real constellation is always shown.
+    veiledUntilFirstWin: false,
+  }),
+  Object.freeze({
+    id: 'chapter-02',
+    number: 2,
+    skyId: IMAGINARY_SKY_ID,
+    titleKey: 'chapter.imaginarySky',
+    // An imaginary drawing stays hidden until one quest of its constellation is won.
+    veiledUntilFirstWin: true,
+  }),
+]);
+
+export const chapterById = (id) => CHAPTERS.find((chapter) => chapter.id === id) ?? null;
+export const chapterOfSky = (skyId) => CHAPTERS.find((chapter) => chapter.skyId === skyId) ?? null;
+
+// Chapters that have at least one adventure in this map model, in play order.
+export function modelChapters(model) {
+  return CHAPTERS.map((chapter) => {
+    const sky = (model?.skies ?? []).find((item) => item.id === chapter.skyId);
+    return sky?.packs?.length ? { chapter, sky, packs: sky.packs } : null;
+  }).filter(Boolean);
+}
+
+// The header names the chapter only once the map holds more than one.
+export function chapterHeading(model, pack) {
+  const present = modelChapters(model);
+  if (present.length < 2) return null;
+  return present.find((item) => item.packs.some((entry) => entry.id === pack?.id))?.chapter ?? null;
+}
+
+export function constellationTraceHidden(entry, completedQuests) {
+  return !!chapterOfSky(entry?.skyId)?.veiledUntilFirstWin && !(completedQuests > 0);
+}
+
+// Quests solved, never badges: a chapter is finished when none of its quests is left.
+export function chapterScope(progress, packs, quests) {
+  const ids = new Set((packs ?? []).map((pack) => pack.id));
+  const members = (quests ?? []).filter((quest) => ids.has(quest.packId));
+  const completed = members.filter((quest) => questCompleted(quest, progress)).length;
+  return {
+    total: members.length,
+    completed,
+    complete: members.length > 0 && completed === members.length,
+  };
+}
+
+// The transition to announce, or null: a finished chapter directly followed, in this
+// model, by a chapter that has an adventure. `seen` answers for a chapter id.
+// `force` is for a preview: it skips the completion and « seen » checks only.
+export function chapterTransitionDue({
+  model,
+  progress,
+  quests,
+  seen = () => false,
+  force = false,
+}) {
+  const present = modelChapters(model);
+  for (let index = 0; index < present.length - 1; index++) {
+    const finished = present[index];
+    const next = present[index + 1];
+    if (next.chapter.number !== finished.chapter.number + 1) continue;
+    if (!force && seen(finished.chapter.id)) continue;
+    if (!force && !chapterScope(progress, finished.packs, quests).complete) continue;
+    return {
+      finished: finished.chapter,
+      next: next.chapter,
+      pack: next.packs[0],
+      constellations: finished.packs.reduce(
+        (sum, pack) => sum + (pack.constellations?.length ?? 0),
+        0,
+      ),
+    };
+  }
+  return null;
+}
+
+// One device-local mark per chapter and account. It is not a save: losing it shows
+// the announcement once more, it never changes progress.
+export const chapterSeenKey = (chapterId, owner) =>
+  'lumenChapterTransitionSeen:' + chapterId + ':' + (owner || 'guest');

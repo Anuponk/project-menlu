@@ -1,4 +1,13 @@
 export default Object.freeze({
+  'chapter.realSky': "Chapter I · The Real Sky",
+  'chapter.imaginarySky': "Chapter II · The Imaginary Sky",
+  'chapter.realSkyFinished': "Chapter I complete · The Real Sky",
+  'chapter.traceHidden': "drawing yet to be revealed",
+  'chapter.transitionCopy': "Every constellation of the real sky is shining. In their reflection, a glow rises from the deep.",
+  'chapter.explore': "Explore {name}",
+  'chapter.later': "Later",
+  'adventure.imaginary-adventure-10': "The Abyss",
+  'chapter.skip': "Skip the animation",
   'sky.badgeFilterQuestsEmpty': "You have earned all badges in this constellation.",
   'sky.adventures': "Adventures",
   'sky.previousConstellations': "Previous constellations",

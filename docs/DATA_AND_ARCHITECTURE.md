@@ -2714,3 +2714,34 @@ Migration `20261128120000_admin_activity_1044.sql`, additive and idempotent. New
 #1029 fix: `play-billing.js::toPlayProductId` maps `lumen-premium` to the Play SKU `lumen_premium` (Play Console forbids hyphens), like the historical Adventure and sky products; the Edge verifier and the Android wrapper already accept it (#1030). No persisted data changes.
 
 #974 records fix: `20261127240000_ranking_reset_proven_records_974.sql` imports historical best times excluded as « ambiguous_revision » when the projection proves them on the current grid (scoped reset to the current revision, best time qualified after the reset): same guards as the 11/11 import, no penalty, better scores kept, backup in `ranking_import_backup`, idempotent; adventure points follow through the existing trigger.
+
+## Chapters and the staged Chapter II (#1175, Jalon 1)
+
+A chapter is the product name of one sky of the content model (#66); there is no
+second catalogue. `src/campaign/chapters.js` lists them with stable ids that do not
+depend on any label: `chapter-01` is `real-sky`, `chapter-02` is `imaginary-sky`.
+Titles live in the locale files (`chapter.realSky`, `chapter.imaginarySky`).
+
+- **Published state: Chapter I only.** `CONTENT_SKIES`, `CONTENT_PACKS`,
+  `CONTENT_CONSTELLATIONS`, the catalogue revisions in `access-origins.json` and the
+  server contracts are unchanged. With one chapter in the map, Mon ciel shows no
+  chapter heading and no transition is ever due.
+- **Staging.** `content/catalogue/chapter-ii-staging.json` (`staging-only`) describes
+  the sky and Les Abysses: pack `imaginary-adventure-10`, order 9, constellations
+  `imaginary-a10-c01` to `c10`. The ids are final; the ten names are provisional until
+  the owner validates them. `chapter-ii-staging.js` refuses to load if an id collides
+  with the published registries, and `chapterIIPreviewMap(model)` returns a copy of a
+  map model followed by that sky. The staged adventure has no quest: it can be
+  browsed, never played or bought.
+- **Chapter completion** counts solved quests, never badges (`chapterScope`).
+  `chapterTransitionDue` answers only when a finished chapter is directly followed, in
+  the given map, by a chapter that has an adventure.
+- **« Seen » mark.** `lumenChapterTransitionSeen:<chapter id>:<account id or guest>`
+  in local storage, written when the player leaves the transition by either button
+  or Escape. It is not a save and is not synchronised: on another device, or after
+  the storage is cleared, the transition is shown once more. It never changes
+  progress, badges, rights or records. An interruption before a choice leaves the
+  mark unset, so the transition comes back at the next opening of Mon ciel.
+
+Publishing Chapter II (catalogue revision, server contracts, access rules, grids)
+is a separate decision and is not part of this socle.

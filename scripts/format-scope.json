@@ -46,5 +46,7 @@
   "scripts/independent-grid-builder.mjs",
   "scripts/chapter-ii-pilot.mjs",
   "scripts/chapter-ii-pilot-tests.mjs",
-  "scripts/chapter-ii-format-trial.mjs"
+  "scripts/chapter-ii-format-trial.mjs",
+  "scripts/chapters-tests.mjs",
+  "src/ui/chapter-celebration.js"
 ]
