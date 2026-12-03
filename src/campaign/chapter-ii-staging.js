@@ -14,7 +14,7 @@ if (
     (pack) => pack.skyId !== staging.sky.id || CONTENT_PACKS.some((p) => p.id === pack.id),
   )
 )
-  throw Error('Invalid Chapter II staging manifest');
+  throw Error('chapter-ii-staging.json');
 
 export const CHAPTER_II_STAGING_SKY = Object.freeze({ ...staging.sky });
 export const CHAPTER_II_STAGING_PACKS = Object.freeze(

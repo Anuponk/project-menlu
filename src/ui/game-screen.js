@@ -4870,7 +4870,7 @@ function setupAdminCockpit(){
   if(!hasInternalCapability('analytics_cockpit'))return;
   const status=document.getElementById('adminPreviewStatus');
   if(previewChapterTransition()){adminAnalytics.close();if(status)status.textContent=''}
-  else if(status)status.textContent='Aperçu indisponible pendant une célébration en cours.';
+  else if(status)status.textContent=t('admin.previewChapterUnavailable');
  };
 }
 setupAdminCockpit();

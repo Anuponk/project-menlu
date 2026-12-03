@@ -140,7 +140,8 @@ export function createV2Sky({
   // #1175: a few dim lights that say nothing of the drawing to come.
   function veiledFigure() {
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('class', 'v2-card-figure is-veiled');
+    svg.setAttribute('class', 'v2-card-figure');
+    svg.classList.add('is-veiled');
     svg.setAttribute('aria-hidden', 'true');
     svg.setAttribute('viewBox', '0 0 120 48');
     svg.innerHTML =
