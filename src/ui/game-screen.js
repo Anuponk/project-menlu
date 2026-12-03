@@ -85,7 +85,7 @@ import {createV2Sky} from "./v2-sky.js";
 import {chapterTransitionDue,chapterSeenKey} from '../campaign/chapters.js';
 import {chapterIIPreviewMap} from '../campaign/chapter-ii-staging.js';
 import {createChapterCelebration} from './chapter-celebration.js';
-import {createPlayInvitation,playInvitationContext,playInvitationMayAsk,markPlayInvitationAsked,markPlayInvitationLater,playNativeReportDue,readPlayInvitation} from './play-invitation.js';
+import {createPlayInvitation,playInvitationContext,playInvitationMayAsk,markPlayInvitationAsked,markPlayInvitationLater,playNativeReportDue,readPlayInvitation,reportPlayInvitationEvent} from './play-invitation.js';
 import {mountPlayInvitation} from './play-invitation-panel.js';
 import {createV2Play} from "./v2-play.js";
 import {createV2PlayHome} from "./v2-play-home.js";
@@ -6765,13 +6765,14 @@ async function maybeShowPlayInvitation(){
  playInvitationPending=true;markPlayInvitationAsked(sessionStorage);
  let invite=false;try{invite=await readPlayInvitation(client)}finally{playInvitationPending=false}
  if(!invite||lumenUser?.id!==owner||lumenSupabase!==client||map.hidden||socialChallenge||chapterCelebration.active())return;
- const report=(name,extra={})=>trackLumenEvent(name,null,{surface:'play_invitation',...extra});
- report('pwa_install_offer');
+ // #1192: the server keeps the funnel of invited accounts; the optional event stays.
+ const report=(name,action,extra={})=>{reportPlayInvitationEvent(client,action);trackLumenEvent(name,null,{surface:'play_invitation',...extra})};
+ report('pwa_install_offer','shown');
  playInvitation.show({
   labels:{title:t('playInvite.title'),copy:t('playInvite.copy'),install:t('playInvite.install'),open:t('playInvite.open'),stay:t('playInvite.stay')},
-  onInstall:()=>report('pwa_install_choice',{choice:'install'}),
-  onOpen:()=>report('pwa_install_choice',{choice:'open_app'}),
-  onStay:()=>{markPlayInvitationLater({owner,localStorage});report('pwa_install_later')}});
+  onInstall:()=>report('pwa_install_choice','install',{choice:'install'}),
+  onOpen:()=>report('pwa_install_choice','open_app',{choice:'open_app'}),
+  onStay:()=>{markPlayInvitationLater({owner,localStorage});report('pwa_install_later','later')}});
 }
 // A native session says so at most once a day: an invited account then stops being
 // invited on the Web. An account that is not invited leaves no trace on the server.
