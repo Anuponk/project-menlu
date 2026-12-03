@@ -3299,7 +3299,22 @@ function studioDailyToday(){
  const quest=canonicalQuestForLegacy(0);
  return {enabled:true,day:previewDay,quest_id:quest.id,grid_revision:quest.gridRevision??0,server_now:new Date().toISOString(),closes_at:new Date(Date.now()+8*3600e3).toISOString()};
 }
-async function bootstrapDailyChallenge(){
+// #1034: arriving from a reminder or a link, the presentation of the Daily Challenge stays
+// readable before the board replaces it. It counts from the moment the opening cover is
+// gone; a tap on it goes straight to the board. Nothing is started or written meanwhile.
+const DAILY_INTRO_HOLD_MS=2500;
+async function holdDailyIntro(){
+ const intro=document.getElementById('dailyIntro'),cover=document.getElementById('accountSwitchHold'),leave=document.getElementById('dailyLeave');
+ document.getElementById('dailyIntroStatus').textContent='';leave.hidden=true;
+ const limit=Date.now()+4000;
+ while(cover&&!cover.hidden&&Date.now()<limit)await new Promise(resolve=>setTimeout(resolve,100));
+ await new Promise(resolve=>{
+  const done=()=>{clearTimeout(timer);intro.removeEventListener('click',done);resolve()};
+  const timer=setTimeout(done,DAILY_INTRO_HOLD_MS);intro.addEventListener('click',done);
+ });
+ leave.hidden=false;
+}
+async function bootstrapDailyChallenge({arrival=false}={}){
  const params=new URL(location.href).searchParams;if(!params.has('daily')&&!previewDay)return false;
  if(previewDay)params.delete('archive');
  if(params.has('archive'))return bootstrapDailyArchive(params.get('archive'));
@@ -3336,6 +3351,7 @@ async function bootstrapDailyChallenge(){
  if(params.has('training')&&(blocked||done)){document.getElementById('dailyIntro').hidden=true;renderDailyBanner();return true}
  if(params.has('training')){document.getElementById('dailyIntro').hidden=true;renderDailyBanner();return true}
  if(signedIn&&!blocked){
+  if(arrival&&!done&&!previewDay)await holdDailyIntro();
   document.getElementById('dailyIntro').hidden=true;
   if(done){returnV2DailyResult();return false}
   Object.assign(socialChallenge,{training:false,deferOfficial:true,challenge_id:'daily-'+today.day});
@@ -7441,7 +7457,7 @@ async function bootGame(){
   document.getElementById('dailyLeave').onclick=()=>{stripDailyUrl();location.reload()};
  }
  try{
-  const daily=await bootstrapDailyChallenge();
+  const daily=await bootstrapDailyChallenge({arrival:true});
   if(loadingDaily&&!daily&&(previewDay||new URL(location.href).searchParams.has('daily')))throw Error();
   if(!daily)await bootstrapSocialChallenge();restoreCanonicalCampaignAttempt();init();void refreshDailyEntry();void retryPendingDaily();refreshJourney();
  }catch(error){
