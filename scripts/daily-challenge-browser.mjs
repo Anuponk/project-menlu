@@ -392,8 +392,8 @@ export async function verifyDailyChallenge({send,evaluate},url,{captureDir=proce
  assert.equal(await evaluate('JSON.stringify(lumenDiagnostics.snapshot().progress)'),saved,'no campaign progress, reward or Adventure access');
  results.push({kind:'guest-training'});
 
- // #1034: arriving by a link or a reminder, the presentation stays readable (about 2.5 s)
- // before the board; a tap on it goes to the board at once. Nothing begins meanwhile.
+ // #1034: whenever it appears, the presentation stays readable (about 2.5 s) before the
+ // board; a tap on it goes to the board at once. Nothing begins meanwhile.
  await open({send,evaluate},url,{signedIn:true},{width:390,height:844});
  await until(evaluate,`!document.getElementById('dailyIntro').hidden&&document.getElementById('dailyLeave').hidden`,'held presentation');
  assert.equal(await evaluate(`document.getElementById('dailyIntroStatus').textContent`),'');
@@ -416,7 +416,7 @@ export async function verifyDailyChallenge({send,evaluate},url,{captureDir=proce
   await open({send,evaluate},url,{signedIn:true,locale},{width,height});
   await until(evaluate,`document.body.classList.contains('daily-mode')&&document.getElementById('dailyIntro').hidden&&!document.getElementById('attemptMask').hidden`,'official board');
   await acknowledgeLearningMilestones(evaluate);
-  assert.equal(await evaluate(`document.getElementById('dailyIntro').hidden`),true,'V2: no intro, the board is the entry');
+  assert.equal(await evaluate(`document.getElementById('dailyIntro').hidden`),true,'V2: the board follows the presentation');
   assert.equal((await calls(evaluate,'lumen_daily_begin')).length,0,'opening the grid does not begin');
   assert.deepEqual(await evaluate('lumenDiagnostics.snapshot().puz.reg'),quest.reg,'same pinned grid for everyone');
   const dailyCell=await evaluate(`(()=>{const c=document.querySelector('#board .cell');const s=getComputedStyle(c);return {bg:s.backgroundColor,color:s.color,border:s.borderTopColor}})()`);
@@ -472,6 +472,16 @@ export async function verifyDailyChallenge({send,evaluate},url,{captureDir=proce
  assert.equal(await evaluate(`document.getElementById('dailyIntro').hidden`),true,'no second official attempt');
  assert.equal(await evaluate(`!!document.querySelector('[data-competition-play]')`),false);
  assert.equal((await calls(evaluate,'lumen_daily_begin')).length,0);
+ // #1034: a device that knows today's challenge as played never shows the presentation,
+ // not even for a fraction of a second.
+ {const {identifier}=await send('Page.addScriptToEvaluateOnNewDocument',{source:`window.__introSeen=false;
+   window.__afterStorageReset=()=>localStorage.setItem('lumenDailyDoneV1',JSON.stringify({day:${JSON.stringify(DAY)},owner:${JSON.stringify(OWNER)}}));
+   setInterval(()=>{if(document.getElementById('dailyIntro')?.hidden===false)window.__introSeen=true},10);`});
+  await open({send,evaluate},url,{signedIn:true,run:{status:'completed',operation_id:'done',score:150,seconds:150}});
+  await send('Page.removeScriptToEvaluateOnNewDocument',{identifier});
+  await until(evaluate,`!document.getElementById('v2Competition').hidden&&!document.body.classList.contains('daily-mode')`,'known result in Défis');
+  assert.equal(await evaluate('window.__introSeen'),false,'a challenge known as played never shows the presentation');
+  results.push({kind:'known-played-no-presentation'});}
  // (#1015) The one-shot sky hint opens Mon ciel and is consumed.
  await open({send,evaluate},url,{signedIn:true,enabled:true,done:true},{daily:false,sky:true});
  await until(evaluate,`!document.getElementById('mapModal').hidden`,'Mon ciel is open');

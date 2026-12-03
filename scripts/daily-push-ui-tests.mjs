@@ -87,6 +87,19 @@ test('a different signed-in account stops the prior device transport',async()=>{
  assert(!f.calls.some(x=>x.p_expected_user_id==='account-b'));
 });
 
+test('#1034 an enrolled device asks for its reminder worker update once per visit',async()=>{
+ const updates=[];
+ const make=found=>createDailyPushClient({
+  win:{navigator:{serviceWorker:{getRegistration:async()=>found?{scope,update:async()=>{updates.push(1)}}:undefined}},
+   PushManager:{},Notification:{permission:'granted'},crypto:{randomUUID:()=> 'x'},location:{origin:'https://lumen.example'},setTimeout,clearTimeout},
+  storage:{getItem:()=>null,setItem(){}},getOwner:()=> 'account-a',locale:()=> 'fr',
+  rpc:async()=>({data:{version:1,available:true,dailyEnabled:false},error:null})});
+ const client=make(true);
+ await client.read({fresh:true});await client.read({fresh:true});await new Promise(resolve=>setTimeout(resolve,10));
+ assert.equal(updates.length,1,'one update check per visit');
+ await make(false).read({fresh:true});await new Promise(resolve=>setTimeout(resolve,10));
+ assert.equal(updates.length,1,'no registration: nothing to update, nothing registered');
+});
 test('travel refreshes the same device without re-enrolling it or requesting permission',async()=>{
  const f=fixture();
  await f.client.enable(await f.client.read());
