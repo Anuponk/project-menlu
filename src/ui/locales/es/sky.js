@@ -1,5 +1,10 @@
 // #945 Español · Mi cielo, aventuras y constelaciones.
 export default Object.freeze({
+  'playInvite.title': "Tu cielo te espera en la aplicación",
+  'playInvite.copy': "Lumen existe como aplicación Android. Inicia sesión con la misma cuenta para recuperar tu progreso.",
+  'playInvite.install': "Instalar desde Google Play",
+  'playInvite.open': "Ya tengo la aplicación: abrirla",
+  'playInvite.stay': "Continuar en la Web",
   'chapter.realSky': "Capítulo I · El Cielo real",
   'chapter.imaginarySky': "Capítulo II · El Cielo imaginario",
   'chapter.realSkyFinished': "Capítulo I terminado · El Cielo real",

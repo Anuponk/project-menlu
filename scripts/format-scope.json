@@ -48,5 +48,9 @@
   "scripts/chapter-ii-pilot-tests.mjs",
   "scripts/chapter-ii-format-trial.mjs",
   "scripts/chapters-tests.mjs",
-  "src/ui/chapter-celebration.js"
+  "src/ui/chapter-celebration.js",
+  "src/ui/play-invitation.js",
+  "src/ui/play-invitation-panel.js",
+  "scripts/play-invitation-tests.mjs",
+  "scripts/play-invitation-browser.mjs"
 ]

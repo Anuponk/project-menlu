@@ -6,7 +6,7 @@ import {canonicalQuestList} from '../src/campaign/canonical-quests.js';
 import {verifyVictoryChallenge} from './victory-challenge-browser.mjs';
 import {verifyChallengeRecipient} from './challenge-recipient-browser.mjs';
 import {verifyFriends} from './friends-browser.mjs';
-import {verifyDailyChallenge,verifyGuestAcquisition,verifySeasonalDaily,verifySeasonalVictory,verifyChallengesSingleInterface} from './daily-challenge-browser.mjs';
+import {verifyDailyChallenge,verifyGuestAcquisition,verifySeasonalDaily,verifySeasonalVictory,verifyChallengesSingleInterface,verifyPlayInvitation} from './daily-challenge-browser.mjs';
 import {verifySocialHub} from './social-hub-browser.mjs';
 import {verifyDuels} from './duel-browser.mjs';
 const {send,evaluate,errors}=await connectBrowser();
@@ -228,6 +228,7 @@ try{
  results.push({seasonalVictory:await verifySeasonalVictory({send,evaluate},url)});
  results.push({socialHub:await verifySocialHub({send,evaluate},url)});
  results.push({duels:await verifyDuels({send,evaluate},url)});
+ results.push(await verifyPlayInvitation({send,evaluate},url));
  assert.deepEqual(errors,[]);
  if(process.argv[2])fs.writeFileSync(process.argv[2],JSON.stringify({results,uncaughtErrors:errors},null,2));
  console.log(JSON.stringify(results));

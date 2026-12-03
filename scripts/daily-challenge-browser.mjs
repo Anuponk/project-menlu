@@ -29,6 +29,7 @@ function fixture({signedIn,enabled=true,done=false,preview=false,run=null,beginR
   }
   localStorage.clear();
   sessionStorage.clear();
+  try{window.__afterStorageReset?.()}catch{}
   ${handoff?`sessionStorage.setItem('lumenDailyHandoffV1',String(Date.now()));sessionStorage.setItem('lumenDailyTodayV1',JSON.stringify({receivedAt:Date.now(),today:{enabled:true,day:${JSON.stringify(DAY)},quest_id:${JSON.stringify(quest.id)},grid_revision:${quest.gridRevision},closes_at:new Date(Date.now()+5*3600000).toISOString(),server_now:new Date().toISOString()}}));`:''}
   localStorage.setItem('lumen.locale',${JSON.stringify(locale)});
   localStorage.setItem('lumenProgressV1',${JSON.stringify(JSON.stringify(profile))});
@@ -82,6 +83,7 @@ function fixture({signedIn,enabled=true,done=false,preview=false,run=null,beginR
     if(name==='lumen_canonical_command_version'||name==='lumen_legacy_command_version')return {error:{code:'PGRST202'},status:404};
     // #1151: the server claims one recap per account; it answers once, then nothing.
     if(name==='lumen_daily_recap'){if(window.__recapServed)return {data:null};window.__recapServed=true;return {data:${JSON.stringify(recap)}}}
+    if(name==='lumen_play_invitation'){(window.__playInviteCalls??=[]).push(args);return {data:{invite:window.__playInvite===true&&!args.p_native}}}
     return {data:[]};
    }})};`;
 }
@@ -541,4 +543,71 @@ export async function verifyChallengesSingleInterface({send,evaluate},url){
  assert.equal(await evaluate("!!document.getElementById('dailyWeekClosure')"),false,'the closure shows only once');
  results.push({closureOnce:true,playConsultsDay:true});
  return results;
+}
+
+// #1194: invitation to the Android application. Only an invited account, on Android,
+// outside the application, with Mon ciel open; « Continuer sur le Web » always works.
+export async function verifyPlayInvitation({send,evaluate},url){
+ const android='Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';
+ const desktop='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+ const laterKey='lumenPlayInvitationLaterV1:'+OWNER;
+ // The fixture starts every page from empty storage; « prepare » runs right after.
+ // The recap is read once the profile is verified: the invitation is decided by then.
+ const arrive=async({invite,userAgent=android,prepare='',width=390,height=844})=>{
+  await send('Emulation.setUserAgentOverride',{userAgent});
+  const {identifier}=await send('Page.addScriptToEvaluateOnNewDocument',{source:'window.__playInvite='+invite+';window.__afterStorageReset=()=>{'+prepare+'}'});
+  await open({send,evaluate},url,{signedIn:true,enabled:true,done:true},{daily:false,width,height});
+  await send('Page.removeScriptToEvaluateOnNewDocument',{identifier});
+  await until(evaluate,"!!window.lumenDiagnostics?.uxArrived?.()&&document.getElementById('mapModal').hidden===false",'Mon ciel');
+  await until(evaluate,"(window.__dailyCalls||[]).some(c=>c.name==='lumen_daily_recap')",'verified profile');
+  await sleep(500);
+ };
+ const invitation=()=>evaluate(`(()=>{const r=document.getElementById('playInvitation');if(!r)return null;
+  const q=c=>r.querySelector('.'+c),box=q('play-invitation-stay').getBoundingClientRect();
+  return {title:q('play-invitation-title').textContent,copy:q('play-invitation-copy').textContent,
+   install:q('play-invitation-install').href,open:q('play-invitation-open').href,stay:q('play-invitation-stay').textContent,
+   fits:box.bottom<=innerHeight&&box.top>=0&&document.documentElement.scrollWidth<=innerWidth,
+   map:!document.getElementById('mapModal').hidden}})()`);
+ const asked=()=>evaluate('(window.__playInviteCalls||[]).map(c=>c.p_native)');
+ for(const [width,height] of [[390,844],[320,568]]){
+  await arrive({invite:true,width,height});
+  const shown=await invitation();
+  assert.ok(shown,'an invited account on the Android Web sees the invitation at '+width);
+  assert.equal(shown.title,'Ton ciel t’attend dans l’application');
+  assert.match(shown.copy,/même compte/);
+  assert.equal(shown.install,'https://play.google.com/apps/testing/com.nopuna.lumen');
+  assert.ok(shown.open.startsWith('intent://lumen.nopuna.fr/'));
+  assert.equal(shown.stay,'Continuer sur le Web');
+  assert.equal(shown.fits&&shown.map,true,'fits the screen, over Mon ciel, at '+width);
+  assert.deepEqual(await asked(),[false],'one question to the server');
+  if(process.env.LUMEN_PLAY_CAPTURES)fs.writeFileSync(process.env.LUMEN_PLAY_CAPTURES+'/play-invitation-'+width+'.png',Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
+ }
+ // « Continuer sur le Web »: back in Mon ciel, nothing lost, not asked again.
+ const progress=await evaluate('JSON.stringify(lumenDiagnostics.snapshot().progress)');
+ await evaluate("document.querySelector('#playInvitation .play-invitation-stay').click()");
+ assert.equal(await invitation(),null);
+ assert.equal(await evaluate("!document.getElementById('mapModal').hidden"),true,'Mon ciel is still there');
+ assert.equal(await evaluate('JSON.stringify(lumenDiagnostics.snapshot().progress)'),progress,'no progress touched');
+ assert.ok(Number(await evaluate("localStorage.getItem('"+laterKey+"')"))>0,'the refusal is remembered');
+ await v2Tab(evaluate,'rankings');await sleep(300);await v2Tab(evaluate,'sky');await sleep(500);
+ assert.equal(await invitation(),null);
+ assert.deepEqual(await asked(),[false],'once per Web session');
+ // A new session during the pause does not even ask.
+ await arrive({invite:true,prepare:"localStorage.setItem('"+laterKey+"',String(Date.now()-3600000))"});
+ assert.equal(await invitation(),null,'paused after a refusal');
+ assert.deepEqual(await asked(),[]);
+ // An account that is not invited: one question, no screen.
+ await arrive({invite:false});
+ assert.equal(await invitation(),null,'account B is not invited');
+ assert.deepEqual(await asked(),[false]);
+ // Desktop: never asked. Inside the application: reported as native, never invited.
+ await arrive({invite:true,userAgent:desktop});
+ assert.equal(await invitation(),null);
+ assert.deepEqual(await asked(),[],'desktop never asks');
+ await arrive({invite:true,prepare:"Object.defineProperty(Document.prototype,'referrer',{get:()=>'android-app://com.nopuna.lumen/'});"});
+ assert.equal(await invitation(),null,'no invitation inside the application');
+ assert.deepEqual(await asked(),[true],'the native session is reported once');
+ await send('Emulation.setUserAgentOverride',{userAgent:''});
+ await evaluate("sessionStorage.removeItem('lumenAndroidAppV1')");
+ return {playInvitation:['invited','refused','paused','not-invited','desktop','native']};
 }

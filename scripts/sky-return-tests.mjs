@@ -25,7 +25,7 @@ for(const played of quests.filter(q=>q.position===1)){
  playReviewReturn:null,cloudHydrationGeneration:2,playReviewNavigation:{clear(){}},refreshPlayReviewMap(){},
  chapterForGrid:()=>0,document:{getElementById:element},skyNavigation:{open:options=>{opened=options}},renderMap(){},startBadgeCooldownRefresh(){},clearSkyTourFocus(){},lumenProgress:{solved:{}},requestAnimationFrame(){},renderSkyTourStep(){},refreshDailyEntry(){},
  // #1175: no chapter preview running, no transition due.
- chapterPreview:false,maybeShowChapterTransition:()=>false};
+ chapterPreview:false,maybeShowChapterTransition:()=>false,maybeShowPlayInvitation:()=>{}};
  vm.createContext(context);vm.runInContext(functionSource(source,'openJourneyMap'),context);context.openJourneyMap();
  assert.equal(opened.constellationId,played.constellationId,'Default map return follows played stable identity '+played.id);
  assert.equal(opened.detail,false,'Ordinary entry stays in overview');

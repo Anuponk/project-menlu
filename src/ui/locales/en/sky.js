@@ -1,4 +1,9 @@
 export default Object.freeze({
+  'playInvite.title': "Your sky awaits you in the app",
+  'playInvite.copy': "Lumen is available as an Android app. Sign in with the same account to find your progress.",
+  'playInvite.install': "Install from Google Play",
+  'playInvite.open': "I already have the app: open it",
+  'playInvite.stay': "Continue on the Web",
   'chapter.realSky': "Chapter I · The Real Sky",
   'chapter.imaginarySky': "Chapter II · The Imaginary Sky",
   'chapter.realSkyFinished': "Chapter I complete · The Real Sky",

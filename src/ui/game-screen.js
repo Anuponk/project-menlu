@@ -85,6 +85,8 @@ import {createV2Sky} from "./v2-sky.js";
 import {chapterTransitionDue,chapterSeenKey} from '../campaign/chapters.js';
 import {chapterIIPreviewMap} from '../campaign/chapter-ii-staging.js';
 import {createChapterCelebration} from './chapter-celebration.js';
+import {createPlayInvitation,playInvitationContext,playInvitationMayAsk,markPlayInvitationAsked,markPlayInvitationLater,playNativeReportDue,readPlayInvitation} from './play-invitation.js';
+import {mountPlayInvitation} from './play-invitation-panel.js';
 import {createV2Play} from "./v2-play.js";
 import {createV2PlayHome} from "./v2-play-home.js";
 import {createV2Hints} from './v2-hints.js';
@@ -4533,6 +4535,7 @@ async function loadAdminTimeline(key){
  renderAdminPlayerSummary(box,key);
  void mountSupportDossier(box,{client,owner,target:key.slice(2),authorized});
  void mountAdventureAccess(box,{client,owner,target:key.slice(2),authorized,packs:CONTENT_PACKS});
+ void mountPlayInvitation(box,{client,owner,target:key.slice(2),authorized});
 }
 function adminAlerts(rows){
  const alerts=[];
@@ -6748,6 +6751,35 @@ let mapConstellation=0,mapCatalogueOverride=null,playReviewReturn=null;
 // the progress. The admin preview shows the same screen and the staged Chapter II in
 // Mon ciel without the « seen » mark, a grid or a purchase.
 const chapterCelebration=createChapterCelebration({document});
+// #1194: invitation to the Android application, for an account an administrator enabled
+// by hand. Asked at most once per Web session, with Mon ciel open (never over a grid),
+// and never blocking: « Continuer sur le Web » pauses it for a few days on this device.
+const playInvitation=createPlayInvitation({document});
+let playInvitationPending=false;
+const playInvitationOnline=()=>!networkUnavailable&&navigator.onLine!==false;
+async function maybeShowPlayInvitation(){
+ const owner=lumenUser?.id,client=lumenSupabase,map=document.getElementById('mapModal');
+ if(playInvitationPending||playInvitation.active()||chapterCelebration.active()||!cloudProfileReady||!client||!map||map.hidden)return;
+ const busy=!!socialChallenge||!!firstWelcome?.active||celebrated||!!pendingVictoryView||chapterPreview;
+ if(!playInvitationMayAsk({context:playInvitationContext(pushContext(window)),owner,qa:qaActive,busy,online:playInvitationOnline(),sessionStorage,localStorage}))return;
+ playInvitationPending=true;markPlayInvitationAsked(sessionStorage);
+ let invite=false;try{invite=await readPlayInvitation(client)}finally{playInvitationPending=false}
+ if(!invite||lumenUser?.id!==owner||lumenSupabase!==client||map.hidden||socialChallenge||chapterCelebration.active())return;
+ const report=(name,extra={})=>trackLumenEvent(name,null,{surface:'play_invitation',...extra});
+ report('pwa_install_offer');
+ playInvitation.show({
+  labels:{title:t('playInvite.title'),copy:t('playInvite.copy'),install:t('playInvite.install'),open:t('playInvite.open'),stay:t('playInvite.stay')},
+  onInstall:()=>report('pwa_install_choice',{choice:'install'}),
+  onOpen:()=>report('pwa_install_choice',{choice:'open_app'}),
+  onStay:()=>{markPlayInvitationLater({owner,localStorage});report('pwa_install_later')}});
+}
+// A native session says so at most once a day: an invited account then stops being
+// invited on the Web. An account that is not invited leaves no trace on the server.
+function reportPlayNativeSession(){
+ const owner=lumenUser?.id;
+ if(!lumenSupabase||!playNativeReportDue({context:playInvitationContext(pushContext(window)),owner,qa:qaActive,online:playInvitationOnline(),localStorage,day:civilDay()}))return;
+ void readPlayInvitation(lumenSupabase,true);
+}
 let chapterPreview=false;
 const chapterMapModel=()=>mapCatalogueOverride||contentMapModel(adventureAccessEntitlements(),{progress:lumenProgress,attempt:attemptEngine.snapshot(),entitlementsState:adventureEntitlementsState()});
 function chapterSeen(id){try{return localStorage.getItem(chapterSeenKey(id,lumenUser?.id))==='1'}catch(_){return false}}
@@ -7379,6 +7411,7 @@ function openJourneyMap(focusSky=false,{detail=false,advanceOnClose=false,questI
  void refreshPlayReviewMap();
  // #1175: also reaches players who had finished the chapter before the next one existed.
  maybeShowChapterTransition();
+ void maybeShowPlayInvitation();
 }
 
 const performanceLegend=document.getElementById("performanceLegend"),badgeRulesModal=document.getElementById("badgeRulesModal"),closeBadgeRules=document.getElementById("closeBadgeRules");let badgeRulesReturn=null;function openBadgeRules(origin){v2Hints?.dismiss('badges');if(badgeRulesModal){badgeRulesReturn=origin instanceof Element?origin:null;badgeRulesModal.hidden=false;closeBadgeRules&&closeBadgeRules.focus()}}function hideBadgeRules(){if(badgeRulesModal){badgeRulesModal.hidden=true;const back=badgeRulesReturn?.isConnected?badgeRulesReturn:performanceLegend;badgeRulesReturn=null;back&&back.focus({preventScroll:true})}}if(performanceLegend){performanceLegend.onclick=openBadgeRules;performanceLegend.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openBadgeRules()}}}if(closeBadgeRules)closeBadgeRules.onclick=hideBadgeRules;if(badgeRulesModal)badgeRulesModal.onclick=e=>{if(e.target===badgeRulesModal)hideBadgeRules()};document.addEventListener("keydown",e=>{if(e.key==="Escape"&&badgeRulesModal&&!badgeRulesModal.hidden)hideBadgeRules()});
@@ -7731,6 +7764,8 @@ observeForV2Hints(document.getElementById('v2PlayHome'),{attributes:true,attribu
 new MutationObserver(()=>void dailyRecaps.wake()).observe(document.getElementById('mapModal'),{attributes:true,attributeFilter:['hidden']});
 document.addEventListener('visibilitychange',()=>void dailyRecaps.wake());
 document.addEventListener('lumen:profile-ready',()=>void dailyRecaps.wake());
+// #1194: the invitation needs a verified profile; Mon ciel may have opened before it.
+document.addEventListener('lumen:profile-ready',()=>{reportPlayNativeSession();void maybeShowPlayInvitation()});
 void dailyRecaps.wake();
 const accountSessionStart=previewDay?null:initializeAccountSession();
 if(accountSessionStart)void accountSessionStart.then(async()=>{

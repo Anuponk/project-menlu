@@ -782,3 +782,14 @@ jobs:
           LUMEN_SQL_FIXTURE: '1'
         run: |
           psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1             -f supabase/migrations/20261201120000_competition_account_guard_1115.sql             -f supabase/migrations/20261201120000_competition_account_guard_1115.sql             -f scripts/fixtures/competition-account-guard-1115.sql
+      - name: Verify the individual Android invitation, its global switch and its audit (#1194)
+        env:
+          PGPASSWORD: isolated-test-only
+          LUMEN_SQL_FIXTURE: '1'
+        run: |
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 \
+            -c "alter default privileges in schema public grant execute on functions to anon,authenticated" \
+            -f supabase/migrations/20261203190000_play_invitation_1194.sql \
+            -f supabase/migrations/20261203190000_play_invitation_1194.sql \
+            -c "alter default privileges in schema public revoke execute on functions from anon,authenticated" \
+            -f scripts/fixtures/play-invitation-1194.sql
