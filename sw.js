@@ -1,5 +1,13 @@
-const CACHE="lumen-assets-v23";
-const OFFLINE_READY_MARKER="/__lumen_offline_ready_v23__";
+const CACHE="lumen-assets-v24";
+const OFFLINE_READY_MARKER="/__lumen_offline_ready_v24__";
+// #1187: a release pin states that this cache holds the complete assets of one
+// published release (build-info.json SHA). Documents opened under a pin read
+// their whole module graph from the cache instead of fetching about 270 files
+// again at every start. Without a pin (local runs, first visit, a release being
+// replaced) every request stays network-first exactly as before.
+const RELEASE_PIN="/__lumen_release_pin_v24__";
+const pinnedClients=new Set();
+let pinRead=null,pinning=null;
 const SHELL=["/manifest.webmanifest","/manifest-en.webmanifest","/manifest-es.webmanifest","/icon.svg","/icon-maskable.svg","/","/src/main.js","/src/ui/game-screen.js","/src/ui/styles.css","/src/campaign/winter-stars.css","/src/ui/first-welcome.css","/src/ui/build-version.js","/src/ui/account-switch-boot.js","/src/vendor/supabase-2.118.0.js","/src/vendor/qrcode-1.0.0.js"];
 // Crawl the static ES-module graph before activation, including JSON imports.
 // Only same-origin public application resources are eligible for this cache.
@@ -40,6 +48,63 @@ async function completeCachedShell(cache){
   return true;
  }catch{return false}
 }
+async function publishedRelease(){
+ try{
+  const response=await fetch('/build-info.json',{cache:'no-store',signal:self.AbortSignal?.timeout?.(8000)});
+  if(!response.ok)return null;
+  const {sha}=await response.json();
+  return typeof sha==='string'&&/^[a-f0-9]{40}$/.test(sha)?sha:null;
+ }catch{return null}
+}
+function readPin(){
+ return pinRead??=(async()=>{
+  try{
+   if(!(await caches.keys()).includes(CACHE))return null;
+   const cache=await caches.open(CACHE),entry=await cache.match(RELEASE_PIN);
+   if(!entry)return null;
+   const {sha}=await entry.json();
+   return typeof sha==='string'&&await cache.match('/')?{sha}:null;
+  }catch{return null}
+ })();
+}
+async function dropPin(){
+ pinRead=null;
+ try{if((await caches.keys()).includes(CACHE))await (await caches.open(CACHE)).delete(RELEASE_PIN)}catch{}
+ pinRead=null;
+}
+// A newer published release ends the pin for later documents. A document
+// already opened keeps reading the snapshot it started with.
+async function revalidatePin(pin){
+ const sha=await publishedRelease();
+ if(sha&&sha!==pin.sha)await dropPin();
+}
+// Completes the cache for the release the page was loaded from, reusing what the
+// network-first load just stored, then pins it. Any doubt leaves the cache unpinned.
+async function pinRelease(build){
+ if(await readPin())return;
+ const short=/ · ([a-f0-9]{7})$/.exec(String(build??''))?.[1],sha=short&&await publishedRelease();
+ if(!sha||!sha.startsWith(short))return;
+ const cache=await caches.open(CACHE),documentCopy=await cache.match('/');
+ if(!documentCopy||!(await documentCopy.text()).includes(' · '+short+'"'))return;
+ const pending=[...SHELL],visited=new Set();
+ while(pending.length){
+  const path=pending.shift();
+  if(visited.has(path))continue;
+  visited.add(path);
+  if(visited.size>2000)return;
+  let response=await cache.match(path);
+  if(!response){
+   response=await fetch(path,{cache:"no-store"});
+   if(!response.ok||response.redirected)return;
+   await cache.put(path,response.clone());
+  }
+  if(/\.(?:js|mjs|css)$/.test(path))pending.push(...staticDependencies(await response.text(),new URL(path,self.location.origin)));
+ }
+ if(await publishedRelease()!==sha)return;
+ await cache.put(OFFLINE_READY_MARKER,new Response(JSON.stringify([...visited])));
+ await cache.put(RELEASE_PIN,new Response(JSON.stringify({sha})));
+ pinRead=null;
+}
 function withoutHttpCache(response){
  const headers=new Headers(response.headers);headers.set('Cache-Control','no-store');
  return new Response(response.body,{status:response.status,statusText:response.statusText,headers});
@@ -50,6 +115,8 @@ self.addEventListener("install",e=>{
   // The worker must not activate with an incomplete mandatory shell.
   // Keep the previous cache available if a required asset cannot be fetched.
   const cache=await caches.open(CACHE);
+  // Refilling the cache from the network ends any pin on its former content.
+  await dropPin();
   const assets=await precacheCompleteShell(cache);
   // A completion marker is written last. A partially populated cache cannot
   // claim offline readiness even if the install was interrupted.
@@ -65,13 +132,16 @@ self.addEventListener("message",e=>{
    if(await completeCachedShell(cache))await self.skipWaiting();
   })());
  }
+ if(e.data?.type==="PIN_RELEASE"){
+  e.waitUntil((pinning??=pinRelease(e.data.build).catch(()=>{}).finally(()=>{pinning=null})));
+ }
  if(e.data?.type==="OFFLINE_CACHE_STATUS"&&e.source?.postMessage){
   e.waitUntil((async()=>{
    let ready=false,assets=0;
    try{
     const cache=await caches.open(CACHE);
     ready=await completeCachedShell(cache);
-    if(ready)assets=(await cache.keys()).length-1;
+    if(ready)assets=(await cache.keys()).length-1-(await cache.match(RELEASE_PIN)?1:0);
    }catch{}
    e.source.postMessage({type:"OFFLINE_CACHE_STATUS",ready,assets,version:CACHE});
   })());
@@ -106,8 +176,22 @@ self.addEventListener("fetch",e=>{
    &&(!url.searchParams.has('dailyLink')||url.searchParams.get('daily')==='1')
    &&[...url.searchParams.keys()].every(key=>APP_VIEW_FLAGS.has(key))&&[...url.searchParams.values()].every(value=>value==='1');
   e.respondWith((async()=>{
+   const pin=await readPin();
+   if(pin&&(publicShell||appView)){
+    // The pinned document and its modules belong to the same release: no
+    // network on the start path. The release check runs beside it.
+    const cached=await caches.open(CACHE).then(cache=>cache.match(new URL('/',self.location.origin).href)).catch(()=>undefined);
+    if(cached){
+     if(e.resultingClientId)pinnedClients.add(e.resultingClientId);
+     e.waitUntil(revalidatePin(pin));
+     return withoutHttpCache(cached);
+    }
+   }
    try{
-    const response=await fetch(e.request,{cache:'no-store'});
+    // Any other document (auth return, invitation) is fetched fresh; its modules
+    // may come from the pin only once the published release is confirmed unchanged.
+    const [response]=await Promise.all([fetch(e.request,{cache:'no-store'}),pin?revalidatePin(pin):null]);
+    if(pin&&e.resultingClientId&&response.ok&&await readPin())pinnedClients.add(e.resultingClientId);
     if(publicShell&&response.ok&&!response.redirected){
      const copy=response.clone();
      e.waitUntil(caches.open(CACHE).then(cache=>cache.put(e.request,copy)).catch(()=>{}));
@@ -126,6 +210,10 @@ self.addEventListener("fetch",e=>{
  // requests and provider APIs keep their own transport/storage policies.
  if(!url.pathname.startsWith('/src/')&&!url.pathname.startsWith('/content/')&&!SHELL.includes(url.pathname))return;
  e.respondWith((async()=>{
+  if(e.clientId&&pinnedClients.has(e.clientId)){
+   const pinned=await caches.open(CACHE).then(cache=>cache.match(e.request)).catch(()=>undefined);
+   if(pinned)return withoutHttpCache(pinned);
+  }
   try{
    // Network-first must bypass the HTTP cache too: a fresh document alone
    // does not invalidate cached native-module imports from an earlier release.
@@ -136,7 +224,9 @@ self.addEventListener("fetch",e=>{
     const headers=new Headers(response.headers);headers.set('Cache-Control','no-store');
     const fresh=new Response(response.body,{status:response.status,statusText:response.statusText,headers});
     const copy=fresh.clone();
-    e.waitUntil(caches.open(CACHE).then(cache=>cache.put(e.request,copy)).catch(()=>{}));
+    // A pinned cache is one release: a document outside the pin may add a
+    // missing file to it, never replace one with a copy from another release.
+    e.waitUntil(caches.open(CACHE).then(async cache=>{if(!(await readPin()&&await cache.match(e.request)))await cache.put(e.request,copy)}).catch(()=>{}));
     return fresh;
    }
    return response;

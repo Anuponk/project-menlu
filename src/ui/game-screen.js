@@ -928,7 +928,8 @@ async function retryPendingCanonicalOutboxOnReconnect(){
   if(!remaining.length)return;
   recordCloudDiagnostic('canonical_outbox_retry_started',{reason:'retry'});
   const confirmed=await replayCanonicalVictoryOutbox(canonicalVictoryOutbox,userId,
-   (questId,reward,options)=>commitCanonicalVictory(client,questId,reward,options),{sessionValid,recoverCommitted:entry=>recoverQueuedCanonicalReceipt(userId,client,entry,sessionValid),onIssue:issue=>recordCloudDiagnostic("canonical_outbox_recovery_pending",{reason:issue.kind})});
+   (questId,reward,options)=>commitCanonicalVictory(client,questId,reward,options),{sessionValid,recoverCommitted:entry=>recoverQueuedCanonicalReceipt(userId,client,entry,sessionValid),
+    onIssue:({kind,stage,errorCode})=>recordCloudDiagnostic("canonical_outbox_recovery_pending",{reason:kind,stage,errorCode})});
   if(!sessionValid())return;
   if(confirmed.length){
    recordCloudDiagnostic("canonical_outbox_reconnect_replayed",{count:confirmed.length});
@@ -1128,7 +1129,8 @@ const {loadLumenProfile,saveLumenNickname,loadEntitlements,loadInternalCapabilit
   try{await canonicalVictoryOutbox.resume(accountId,{kind:'auth'})}catch{recordCloudDiagnostic("canonical_outbox_resume_pending",{reason:"storage"})}
   if(!sessionValid())return;
   const recovered=await replayCanonicalVictoryOutbox(canonicalVictoryOutbox,accountId,
-   (questId,reward,options)=>commitCanonicalVictory(hydrationClient,questId,reward,options),{sessionValid,recoverCommitted:entry=>recoverQueuedCanonicalReceipt(accountId,hydrationClient,entry,sessionValid)});
+   (questId,reward,options)=>commitCanonicalVictory(hydrationClient,questId,reward,options),{sessionValid,recoverCommitted:entry=>recoverQueuedCanonicalReceipt(accountId,hydrationClient,entry,sessionValid),
+    onIssue:({kind,stage,errorCode})=>recordCloudDiagnostic("canonical_outbox_recovery_pending",{reason:kind,stage,errorCode})});
   if(!sessionValid())throw Error("Session changée pendant la reprise");
   hydrationStage="legacy_replay";
   try{await legacyVictoryOutbox.resume(accountId,{kind:'auth'})}catch{recordCloudDiagnostic('legacy_outbox_resume_pending',{reason:'storage'})}
@@ -1837,6 +1839,8 @@ function updateAccountSwitchHold(){
   :failed?t('sync.unavailableCopy')
   :t('account.syncRestore');
  document.getElementById('accountSwitchHoldRetry').hidden=!(failed||offline);
+ // #1187: no sign-out on the loading screen; it stays the way out of a real failure.
+ document.getElementById('accountSwitchHoldSignout').hidden=!(failed||offline);
  document.getElementById('accountSwitchHoldDiagnostic').hidden=!(failed||offline);
 }
 

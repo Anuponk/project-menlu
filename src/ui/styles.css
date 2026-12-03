@@ -363,22 +363,36 @@ button{background:#121a29;color:#dcecff;border:1px solid #2b3b55;border-radius:1
   background:radial-gradient(circle at 18px 39px,#9ac9df77 .7px,transparent 1px) 0 0/73px 101px,radial-gradient(circle at 52px 78px,#83a8cf55 .65px,transparent 1px) 0 0/117px 83px,radial-gradient(ellipse at 51% 42%,#102f4c 0%,#0a192d 36%,#050c1a 76%);overflow:auto;
   .account-switch-hold-icon,#accountSwitchHoldTitle,#accountSwitchHoldText{display:none}
   .opening-scene{display:flex;position:relative;align-items:center;flex-direction:column;justify-content:center;min-height:240px;color:#b0cfe4;isolation:isolate}
-  .opening-stars{position:absolute;z-index:-1;width:min(94vw,55dvh,440px);height:auto;pointer-events:none;overflow:visible;fill:#99e1ff}
-  .opening-stars polygon{fill:none;stroke:#64a8ce;stroke-opacity:.36;stroke-width:1;stroke-dasharray:1}
-  .opening-stars circle:nth-child(5n){fill:#f1ce88}
+  .opening-stars{position:absolute;z-index:-1;width:min(94vw,55dvh,440px);height:auto;pointer-events:none;overflow:visible;fill:#a9e4ff}
+  .opening-stars circle{opacity:.8;transform-box:fill-box;transform-origin:center}
+  .opening-stars .g{fill:#f1ce88}
+  .opening-stars polyline{fill:none;stroke:#7fbfe0;stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;opacity:.3}
   .opening-logo{width:clamp(64px,12dvh,114px);height:auto;visibility:visible}
   .opening-brand{font-size:clamp(27px,4.2dvh,40px);font-weight:300;letter-spacing:.22em;text-indent:.22em;color:#eaf6ff;margin:14px 0 8px}
-  .opening-scene i{color:#96d5f3;font-size:12px;letter-spacing:3px;margin-top:15px}
+  .opening-scene span{font-size:13px;color:#8fb4cc}
   .account-switch-hold-actions{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));left:0;right:0}
 }
+/* #1187: a living sky, not a progress indicator. Every star has its own rhythm
+   and starts mid-cycle, so the first frame already moves; constellations draw,
+   rest and fade before starting again, so the loop has no visible seam. Only
+   opacity, transform and three short strokes are animated. */
 @media(prefers-reduced-motion:no-preference){
-  .opening-stars polygon{animation:opening-connect 1.6s ease-out both}
-  .opening-stars circle{animation:opening-light 2.6s ease-in-out infinite alternate}
-  .opening-stars circle:nth-child(3n){animation-delay:-1.3s}
-  .opening-scene i{animation:opening-light 2.3s ease-in-out infinite alternate}
+  .opening-stars .t1{animation:opening-twinkle 2.3s ease-in-out -1.1s infinite}
+  .opening-stars .t2{animation:opening-twinkle 3.1s ease-in-out -2.4s infinite}
+  .opening-stars .t3{animation:opening-twinkle 4.3s ease-in-out -.7s infinite}
+  .opening-stars .t4{animation:opening-twinkle 5.7s ease-in-out -3.9s infinite}
+  .opening-stars .t5{animation:opening-twinkle 7.1s ease-in-out -5.2s infinite}
+  .opening-stars .f1{animation:opening-appear 8s ease-in-out -2s infinite}
+  .opening-stars .f2{animation:opening-appear 11s ease-in-out -6.5s infinite}
+  .opening-stars .f3{animation:opening-appear 14s ease-in-out -10s infinite}
+  .opening-stars polyline{animation:opening-trace 12s ease-in-out infinite both}
+  .opening-stars .c1{animation-delay:-1.5s}
+  .opening-stars .c2{animation-delay:-5.5s}
+  .opening-stars .c3{animation-delay:-9.5s}
 }
-@keyframes opening-connect{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
-@keyframes opening-light{from{opacity:.4}to{opacity:1}}
+@keyframes opening-twinkle{0%,100%{opacity:.3;transform:scale(.75)}50%{opacity:1;transform:scale(1.3)}}
+@keyframes opening-appear{0%,100%{opacity:0;transform:scale(.6)}30%,62%{opacity:.95;transform:scale(1.15)}}
+@keyframes opening-trace{0%{stroke-dashoffset:1;opacity:0}6%{stroke-dashoffset:1;opacity:.6}42%,68%{stroke-dashoffset:0;opacity:.6}88%,100%{stroke-dashoffset:0;opacity:0}}
 .account-switch-hold.localizing .account-switch-hold-card{visibility:hidden}
 .account-switch-hold-card{max-width:360px;text-align:center;color:#d8ecf7;display:flex;flex-direction:column;gap:10px;align-items:center}
 .account-switch-hold-card h2{margin:0;font-size:20px}

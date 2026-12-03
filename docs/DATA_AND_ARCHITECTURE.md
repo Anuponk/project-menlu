@@ -1583,6 +1583,34 @@ explicit successful-response copy for network-failure fallback. HTTP refusals
 are returned, never cached or disguised as offline success. Cache-write failure
 does not block a valid network response. Provider/private requests are excluded.
 
+Release pin (#1187, worker v24): the network-first rule above made every start
+re-download the whole module graph (256 files, about 1.27 MB compressed, one
+request each) before the first screen. Once a page has loaded a release and its
+own `/build-info.json` check agrees, it posts `PIN_RELEASE` with its build
+label. The worker pins the cache only when three things agree: the published
+commit, the build label of the page and the build label of the cached `/`
+document. It completes the cache by walking the module graph from the cached
+shell, then re-reads the published commit before writing the pin; a missing
+module, a refused response or a deployment landing meanwhile leaves the cache
+unpinned. Under a pin, the public shell document is served from the cache and
+the document it opens (tracked by client id) reads its modules cache-first, so
+one start uses one coherent release and no asset request. Each pinned start
+re-reads `/build-info.json` in the background: a different commit drops the pin
+at once, the page's existing update check reloads it, and that reload is fully
+network-first again. An unreachable check keeps the pin, which is also what
+lets a pinned start open offline. Worker installation drops the pin before
+refilling the cache. Private documents (authentication returns) are never
+served from the cache; they are fetched fresh and may read pinned modules only
+when the release check they wait for confirms the pinned commit. Anything
+outside these cases (no `build-info.json`, local runs, an unknown client, a
+cache miss) keeps the network-first path unchanged. While a pin stands, that
+path may add a missing file to the cache but never replaces an existing one,
+so a document outside the pin cannot mix another release into it. The pin concerns static
+files only: profile hydration, synchronization, entitlements and their waits
+(#1000, #1178) are untouched, and no Supabase request is added or removed.
+The remaining cost of a pinned start is parsing and running the modules
+(6.6 MB of source), which this change does not reduce.
+
 Worker activation retires only old `lumen-assets-*` caches and claims the client;
 the existing controller-change reload installs the new modules. It never clears
 localStorage, IndexedDB, attempts, receipts or pending operations. This addresses
@@ -1796,6 +1824,8 @@ Delivery boundaries, durable intent ownership, V1/V2 compatibility and the write
 cutover still required for #391 are documented in [Cloud recovery](CLOUD_RECOVERY_391.md).
 
 Canonical outbox inspection distinguishes an empty readable queue from an incomplete read of its stores. A temporarily inaccessible backend retains a visible pending check and bounded retry; readable independent intentions may still recover. The replay guard is acquired before asynchronous enumeration, and cancelled scheduled work rechecks its generation before starting. Neither an unreadable record nor a missing badge is an acknowledgement.
+
+An exact V2 command recovered by owner, operation, quest and immutable facts uses the badge verdict in the verified server receipt and current profile. A difference in the original local badge prediction does not keep that command pending. The device archives both the local intent and original receipt before retiring the queue entry. A recreated capture with different facts still needs proof that the server result covers it. The startup and reconnect journals record only the recovery stage and classified error code when replay fails.
 
 Canonical retry policy is local metadata, separate from immutable victory evidence. `lumenCanonicalVictoryRetryV1:<user>:v2-<operation>` (or `v1-<encoded quest>` for old intentions) records only `version`, `userId`, `questId`, `operationId`, `intentCreatedAt`, `kind` and a sanitized error `code` in the existing IndexedDB store or localStorage fallback. It grants nothing and is not uploaded to the cloud profile. Unknown/transient failures retain bounded retry; an unconfirmed authentication failure pauses the account queue until a successful authenticated profile read, and an explicit request/permission/validation refusal pauses that quest for review while independent quests continue. A refusal is not proof that the reward is invalid: nothing is discarded. Verified server evidence takes precedence over either a returned error or a thrown/lost response. Classification uses status and structured codes, not provider message text; see [PostgREST error contracts](https://docs.postgrest.org/en/stable/references/errors.html).
 

@@ -599,7 +599,7 @@ try {
   );
   assert.equal(
     await evaluate(
-      "getComputedStyle(document.querySelector('#accountSwitchHold .opening-scene')).display!=='none'&&!!document.getElementById('accountSwitchHoldSignout')",
+      "getComputedStyle(document.querySelector('#accountSwitchHold .opening-scene')).display!=='none'&&document.getElementById('accountSwitchHoldSignout').getClientRects().length===0&&!document.querySelector('#accountSwitchHold .opening-scene i')",
     ),
     true,
   );
