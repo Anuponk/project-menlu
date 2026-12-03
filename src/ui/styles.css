@@ -3035,3 +3035,16 @@ html[data-ux="v2"] #skyReveal.quest-review:not([data-celestial]) .sky-reveal-act
 @keyframes chapterMirror{to{opacity:.38}}
 @keyframes chapterGlow{to{opacity:.85}}
 @keyframes chapterText{to{opacity:1}}
+
+/* #1194: invitation to the Android application (starry, minimal, never blocking). */
+.play-invitation{position:fixed;inset:0;z-index:1760;display:flex;align-items:flex-end;justify-content:center;padding:max(18px,env(safe-area-inset-top)) 18px max(22px,env(safe-area-inset-bottom));background:#040a14;color:#f4f8ff;overflow:hidden}
+.play-invitation-sky{position:absolute;inset:0;background:radial-gradient(1.5px 1.5px at 12% 18%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 28% 42%,#cfe6ff 50%,transparent 51%),radial-gradient(1.8px 1.8px at 44% 12%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 58% 33%,#ffe9b0 50%,transparent 51%),radial-gradient(1.4px 1.4px at 73% 20%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 86% 46%,#cfe6ff 50%,transparent 51%),radial-gradient(1.6px 1.6px at 20% 62%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 66% 58%,#fff 50%,transparent 51%),radial-gradient(1.2px 1.2px at 92% 8%,#ffe9b0 50%,transparent 51%),radial-gradient(120% 70% at 50% 110%,rgba(34,200,242,.22),transparent 60%),linear-gradient(#040a14,#071a3a)}
+.play-invitation-card{position:relative;width:min(100%,420px);margin:auto 0 6vh;text-align:center}
+.play-invitation-title{margin:0 0 12px;font-size:clamp(1.35rem,6vw,1.8rem);line-height:1.2;text-wrap:balance}
+.play-invitation-copy{margin:0 0 22px;color:#c9d8ee;line-height:1.45;text-wrap:balance}
+.play-invitation-actions{display:grid;gap:10px}
+.play-invitation-actions a,.play-invitation-actions button{display:block;box-sizing:border-box;width:100%;min-height:48px;padding:13px 16px;border-radius:14px;font:inherit;font-weight:700;text-align:center;text-decoration:none;cursor:pointer}
+.play-invitation-install{background:#f9d45a;color:#1a1405;border:0}
+.play-invitation-open{background:transparent;color:#f4f8ff;border:1px solid rgba(244,248,255,.45)}
+.play-invitation-stay{background:transparent;color:#c9d8ee;border:0;text-decoration:underline;font-weight:600}
+.play-invitation-admin p{margin:6px 0}.play-invitation-admin button{margin:4px 0}.play-invitation-admin-history{margin:6px 0;padding-left:18px}

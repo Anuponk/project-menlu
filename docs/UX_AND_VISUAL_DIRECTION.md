@@ -1075,6 +1075,10 @@ pendant le jeu.
 - **Analytics (#1044)** : toucher, cliquer, survoler ou atteindre au clavier une barre d'un
   graphique quotidien affiche sa date et sa valeur exacte sous le graphique.
 
+## Invitation to the Android application (#1194)
+
+A full-screen starry dialog over Mon ciel, for an account an administrator chose: title « Ton ciel t'attend dans l'application », one sentence telling to sign in with the same account, then three actions in this order: « Installer depuis Google Play » (gold, the closed-test opt-in page), « J'ai déjà l'application : l'ouvrir » (outlined), « Continuer sur le Web » (plain text, always present; Escape does the same). It never appears over a grid, never twice in a session, never on iOS, desktop, for a guest or inside the application, and it installs nothing by itself.
+
 ## Chapter II in Mon ciel and the chapter transition (#1175, Jalon 1)
 
 Not visible to players while Chapter I is the only published chapter.

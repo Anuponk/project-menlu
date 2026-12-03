@@ -23,7 +23,7 @@ const context={document,t:key=>key,renderAnalyticsEngagement:()=>{},renderVersio
  buildAnalyticsDashboard:input=>{dashboardInput=input;return input},renderAnalyticsDashboard:()=>{},adminCanonicalCatalogueTree:()=>[],
  mountSupportDossier:(_host,options)=>{supportOptions=options},
  mountSupportLookup:(_host,options)=>{lookupOptions=options},
- mountAdventureAccess:(_host,options)=>{adventureOptions=options},CONTENT_PACKS:[{id:'base-real-sky',access:'included'},{id:'real-adventure-02',access:'locked'}],
+ mountAdventureAccess:(_host,options)=>{adventureOptions=options},mountPlayInvitation:()=>{},CONTENT_PACKS:[{id:'base-real-sky',access:'included'},{id:'real-adventure-02',access:'locked'}],
  rememberSessionExpansion:()=>{},renderPlayerDirectory:(_host,rows,facts,options)=>{directoryRows=rows;directoryFacts=facts;directoryOptions=options},
  // #1020/#708: the inbox reads its own page; the player summary uses the health facts.
  adminFeedbackInbox:(owner)=>({load(){inboxLoads.push(owner)}}),showPlayerReports:()=>{},renderAdminPlayerSummary:(_box,key)=>{summaries.push(key)},renderPlayerSessions:(_host,data)=>{timelineData=data},

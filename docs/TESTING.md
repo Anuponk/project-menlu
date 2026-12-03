@@ -2427,6 +2427,10 @@ count. Reconnection repairs the assets and synchronizes the same operations.
 Worker v14 readiness validates the recorded asset manifest after eviction;
 redirects never enter public caches. Both network and offline fallback responses
 use no-store HTTP headers, while Cache API retains the explicit offline copies.
+## Android invitation (#1194)
+
+`node --test scripts/play-invitation-tests.mjs`: who may ask (Android Web only, signed in, idle, online), one question per session, the 3-day pause per account, the daily native report, the screen (three actions, each once, Escape continues on the Web), the four administrator states and the three languages. Real page: `verifyPlayInvitation` in `scripts/daily-challenge-browser.mjs` (run by `canonical-replay-browser-tests.mjs`) shows the invitation to an invited account at 390 and 320 px, then refusal, pause, an account that is not invited, desktop and a native session; `scripts/play-invitation-browser.mjs` (run by `incident-investigation-browser-tests.mjs`) drives the administration panel against a synthetic server. SQL: `scripts/fixtures/play-invitation-1194.sql` in the `ledger-sql` job (A enabled without effect on B, revocation, global switch, native observation, audit, erasure, rights). Not covered: a real Android device, the Play opt-in page itself, iOS hardware.
+
 ## Chapters and the chapter transition (#1175, Jalon 1)
 
 `node --test scripts/chapters-tests.mjs` checks that the published catalogue holds
