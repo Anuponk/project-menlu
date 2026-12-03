@@ -1227,6 +1227,80 @@ try {
     'counted in memory for the signed-in account: nothing is written to local storage while navigating',
   );
   results.push({ screensCounted: 7 });
+  // #1175 · Jalon 1: the chapter transition and the staged Chapter II, through the admin
+  // preview (the published catalogue holds Chapter I only). Nothing is written.
+  const chapter = () =>
+    evaluate(`(()=>{const r=document.getElementById('chapterTransition');if(!r)return null;
+      const v=e=>!!e&&!e.hidden&&getComputedStyle(e).visibility!=='hidden'&&e.getClientRects().length>0;
+      const card=r.querySelector('.chapter-card').getBoundingClientRect();
+      return {role:r.getAttribute('role'),settled:r.classList.contains('is-settled'),skip:v(r.querySelector('.chapter-skip')),
+       explore:v(r.querySelector('.chapter-explore')),later:v(r.querySelector('.chapter-later')),
+       finished:r.querySelector('.chapter-finished').textContent,next:r.querySelector('.chapter-next').textContent,
+       exploreLabel:r.querySelector('.chapter-explore').textContent,lights:r.querySelectorAll('.chapter-sky .chapter-light').length,
+       fits:card.bottom<=innerHeight+1&&r.scrollWidth<=innerWidth+1,focus:document.activeElement?.className}})()`);
+  const skyHead = () =>
+    evaluate(`(()=>{const s=document.getElementById('v2Sky');return {map:!document.getElementById('mapModal').hidden,
+      chapter:s.querySelector('.v2-sky-chapter')?.textContent??null,adventure:s.querySelector('.v2-sky-adventure')?.textContent,
+      page:s.querySelector('.v2-sky-page')?.textContent,cards:s.querySelectorAll('.v2-card').length,
+      veiled:s.querySelectorAll('.v2-card[data-veiled] svg.is-veiled').length,lines:s.querySelectorAll('.v2-card line,.v2-card path').length,
+      names:[...s.querySelectorAll('.v2-card-name')].filter(n=>n.textContent.trim()).length,
+      seen:Object.keys(localStorage).filter(k=>k.startsWith('lumenChapterTransitionSeen')).length}})()`);
+  for (const [width, height] of [[390, 844], [320, 568]]) {
+    await open({ width, height, variant: 'frontier' });
+    assert.equal((await skyHead()).chapter, null, 'one chapter published: no chapter heading');
+    assert.equal(await evaluate('lumenDiagnostics.previewChapter()'), true);
+    const playing = await chapter();
+    assert.deepEqual(
+      { role: playing.role, settled: playing.settled, skip: playing.skip, explore: playing.explore, lights: playing.lights },
+      { role: 'dialog', settled: false, skip: true, explore: false, lights: 88 },
+      'the transition plays, can be skipped, and offers no choice before its final picture',
+    );
+    await go(`document.querySelector('#chapterTransition .chapter-skip').click()`);
+    const final = await chapter();
+    assert.deepEqual(
+      { settled: final.settled, skip: final.skip, explore: final.explore, later: final.later, fits: final.fits, focus: final.focus },
+      { settled: true, skip: false, explore: true, later: true, fits: true, focus: 'chapter-explore' },
+      `final picture at ${width}×${height}: both choices, no scroll, focus on the main one`,
+    );
+    assert.equal(final.finished, 'Chapitre I terminé · Le Ciel réel');
+    assert.equal(final.next, 'Chapitre II · Le Ciel imaginaire');
+    assert.equal(final.exploreLabel, 'Explorer Les Abysses');
+    await go(`document.querySelector('#chapterTransition .chapter-explore').click()`);
+    assert.equal(await chapter(), null);
+    assert.deepEqual(
+      await skyHead(),
+      { map: true, chapter: 'Chapitre II · Le Ciel imaginaire', adventure: 'Les Abysses', page: 'Aventure 10 / 10', cards: 10, veiled: 10, lines: 0, names: 10, seen: 0 },
+      'Les Abysses follows adventure 9: ten named cards, every drawing hidden, nothing recorded',
+    );
+    await go(`document.querySelector('#v2Sky [data-v2-step="-1"]').click()`);
+    const real = await skyHead();
+    assert.equal(real.chapter, 'Chapitre I · Le Ciel réel');
+    assert.equal(real.page, 'Aventure 9 / 10');
+    assert.equal(real.veiled, 0, 'real drawings stay visible');
+    await go(`document.querySelector('#v2Sky [data-v2-step="1"]').click()`);
+    assert.equal((await skyHead()).adventure, 'Les Abysses', 'the same arrows and swipe lead back');
+  }
+  // « Plus tard » leaves the player where they were; the preview ends with it.
+  assert.equal(await evaluate('lumenDiagnostics.previewChapter()'), true);
+  await evaluate(`document.querySelector('#chapterTransition .chapter-skip').click()`);
+  await go(`document.querySelector('#chapterTransition .chapter-later').click()`);
+  assert.equal(await chapter(), null);
+  await go(`document.querySelector('#v2Nav [data-v2-tab="rankings"]').click()`);
+  await go(`document.querySelector('#v2Nav [data-v2-tab="sky"]').click()`);
+  assert.equal((await skyHead()).chapter, null, 'an ordinary opening of Mon ciel shows the published catalogue again');
+  // Reduced motion: the final picture at once.
+  await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+  assert.equal(await evaluate('lumenDiagnostics.previewChapter()'), true);
+  const still = await chapter();
+  assert.deepEqual(
+    { settled: still.settled, skip: still.skip, explore: still.explore, fits: still.fits },
+    { settled: true, skip: false, explore: true, fits: true },
+    'reduced motion: no animation to wait for or to skip',
+  );
+  await evaluate(`document.querySelector('#chapterTransition').dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))`);
+  assert.equal(await chapter(), null, 'Escape closes like « Plus tard »');
+  await send('Emulation.setEmulatedMedia', { features: [] });
+  results.push({ chapterTransition: 'preview', abyssesCards: 10 });
   assert.deepEqual(errors, []);
   if (process.argv[2])
     fs.writeFileSync(process.argv[2], JSON.stringify({ results, physicalDevice: false }, null, 2));

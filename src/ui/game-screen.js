@@ -82,6 +82,9 @@ import {mapConstellationRange,generatedMapSummary} from "../campaign/generated-m
 import {CONTENT_CONSTELLATIONS,CONTENT_PACKS,contentMapModel,hasPackAccess,packForLegacyQuest,contentAccessForLegacyQuest,preserveStartedAdventureAccess} from "../campaign/content.js";
 import {createSkyNavigation,skySelection} from "./sky-navigation.js";
 import {createV2Sky} from "./v2-sky.js";
+import {chapterTransitionDue,chapterSeenKey} from '../campaign/chapters.js';
+import {chapterIIPreviewMap} from '../campaign/chapter-ii-staging.js';
+import {createChapterCelebration} from './chapter-celebration.js';
 import {createV2Play} from "./v2-play.js";
 import {createV2PlayHome} from "./v2-play-home.js";
 import {createV2Hints} from './v2-hints.js';
@@ -4862,6 +4865,13 @@ function setupAdminCockpit(){
   if(previewAdventureMastery()){adminAnalytics.close();if(status)status.textContent=''}
   else if(status)status.textContent='Aperçu indisponible : ouvre d’abord une quête d’aventure, hors célébration en cours.';
  };
+ const chapter=document.getElementById('adminPreviewChapter');
+ if(chapter)chapter.onclick=()=>{
+  if(!hasInternalCapability('analytics_cockpit'))return;
+  const status=document.getElementById('adminPreviewStatus');
+  if(previewChapterTransition()){adminAnalytics.close();if(status)status.textContent=''}
+  else if(status)status.textContent=t('admin.previewChapterUnavailable');
+ };
 }
 setupAdminCockpit();
 
@@ -6717,6 +6727,40 @@ function showCelestialVictory(){
  return shown;
 }
 let mapConstellation=0,mapCatalogueOverride=null,playReviewReturn=null;
+// #1175 · Chapter transition. Announced once per device and account when a chapter is
+// finished and the next one is in the map; presentation only, nothing is written to
+// the progress. The admin preview shows the same screen and the staged Chapter II in
+// Mon ciel without the « seen » mark, a grid or a purchase.
+const chapterCelebration=createChapterCelebration({document});
+let chapterPreview=false;
+const chapterMapModel=()=>mapCatalogueOverride||contentMapModel(adventureAccessEntitlements(),{progress:lumenProgress,attempt:attemptEngine.snapshot(),entitlementsState:adventureEntitlementsState()});
+function chapterSeen(id){try{return localStorage.getItem(chapterSeenKey(id,lumenUser?.id))==='1'}catch(_){return false}}
+function showChapterTransition(due,preview=false){
+ const owner=lumenUser?.id??null;
+ const done=()=>{if(!preview)try{localStorage.setItem(chapterSeenKey(due.finished.id,owner),'1')}catch(_){}};
+ return chapterCelebration.show({lights:due.constellations,
+  labels:{finished:t(due.finished.titleKey+'Finished'),next:t(due.next.titleKey),copy:t('chapter.transitionCopy'),
+   explore:t('chapter.explore',{name:adventureDisplayName(due.pack,t)}),later:t('chapter.later'),skip:t('chapter.skip')},
+  onLater:done,
+  onExplore:()=>{done();
+   const overlay=document.getElementById('endgameOverlay');if(overlay)overlay.hidden=true;
+   if(preview){mapCatalogueOverride=chapterIIPreviewMap(chapterMapModel());chapterPreview=true}
+   openJourneyMap(false,{keepChapterPreview:preview});
+   ensureV2Sky()?.showAdventure(due.pack.id);
+  }});
+}
+function maybeShowChapterTransition(){
+ if(chapterCelebration.active())return true;
+ if(chapterPreview||qaActive)return false;
+ const due=chapterTransitionDue({model:chapterMapModel(),progress:lumenProgress,quests:canonicalQuestList(),seen:chapterSeen});
+ return due?showChapterTransition(due):false;
+}
+function previewChapterTransition(){
+ if(celebrated||pendingVictoryView||chapterCelebration.active())return false;
+ const due=chapterTransitionDue({model:chapterIIPreviewMap(chapterMapModel()),progress:lumenProgress,quests:canonicalQuestList(),force:true});
+ return due?showChapterTransition(due,true):false;
+}
+
 const playReviewNavigation=createPlayReviewNavigation(()=>{
  if(qaActive||!cloudProfileReady||networkUnavailable||navigator.onLine===false||
     !lumenUser||!lumenSupabase||adventureEntitlementsState()!=='ready'||socialChallenge||learningReplayActive()||
@@ -7021,6 +7065,8 @@ function closeUnifiedSkyReveal(){
  o.querySelectorAll(".sky-bravo").forEach(x=>x.remove());
  document.querySelectorAll(".sky-spark").forEach(x=>x.remove());
  if(adventurePending){const completed=adventurePending;adventurePending=null;hideSuccess();openJourneyMap();skyNavigation.showCompletion(completed);return true}
+ // #1175: with a following chapter in the map, its announcement replaces « all available content finished ».
+ if(endgamePending&&maybeShowChapterTransition()){endgamePending=false;return true}
  if(endgamePending){endgamePending=false;showEndgameCelebration();return true}
  return false;
 }
@@ -7296,7 +7342,9 @@ function startBadgeCooldownRefresh(){
   if(typeof refreshV2CooldownRows==='function')refreshV2CooldownRows();
  },15000);
 }
-function openJourneyMap(focusSky=false,{detail=false,advanceOnClose=false,questIndex=null,constellationId=null}={}){void refreshDailyEntry();
+function openJourneyMap(focusSky=false,{detail=false,advanceOnClose=false,questIndex=null,constellationId=null,keepChapterPreview=false}={}){void refreshDailyEntry();
+ // #1175: the admin preview of Chapter II ends with the next ordinary opening of Mon ciel.
+ if(chapterPreview&&!keepChapterPreview){chapterPreview=false;mapCatalogueOverride=null}
  const explicitIndex=Number.isInteger(questIndex);
  if(playReviewReturn&&!explicitIndex&&playReviewReturn.questId===activeQuest()?.id&&
     playReviewReturn.generation===cloudHydrationGeneration)detail=true;
@@ -7313,6 +7361,8 @@ function openJourneyMap(focusSky=false,{detail=false,advanceOnClose=false,questI
  const attemptMask=document.getElementById("attemptMask");if(attemptMask)attemptMask.hidden=true;
  document.getElementById("closeMap").focus();
  void refreshPlayReviewMap();
+ // #1175: also reaches players who had finished the chapter before the next one existed.
+ maybeShowChapterTransition();
 }
 
 const performanceLegend=document.getElementById("performanceLegend"),badgeRulesModal=document.getElementById("badgeRulesModal"),closeBadgeRules=document.getElementById("closeBadgeRules");let badgeRulesReturn=null;function openBadgeRules(origin){v2Hints?.dismiss('badges');if(badgeRulesModal){badgeRulesReturn=origin instanceof Element?origin:null;badgeRulesModal.hidden=false;closeBadgeRules&&closeBadgeRules.focus()}}function hideBadgeRules(){if(badgeRulesModal){badgeRulesModal.hidden=true;const back=badgeRulesReturn?.isConnected?badgeRulesReturn:performanceLegend;badgeRulesReturn=null;back&&back.focus({preventScroll:true})}}if(performanceLegend){performanceLegend.onclick=openBadgeRules;performanceLegend.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openBadgeRules()}}}if(closeBadgeRules)closeBadgeRules.onclick=hideBadgeRules;if(badgeRulesModal)badgeRulesModal.onclick=e=>{if(e.target===badgeRulesModal)hideBadgeRules()};document.addEventListener("keydown",e=>{if(e.key==="Escape"&&badgeRulesModal&&!badgeRulesModal.hidden)hideBadgeRules()});
@@ -7701,5 +7751,5 @@ wireLumenErasureControls();
 window.runHintTests=runHintTests;
 window.lumenDiagnostics=createDiagnostics(testModel,{init,runHintTests,setSoundEnabled,closeTutorial,hideSuccess,render,
  consumeArrival:()=>{v2Arrived=true;delete document.documentElement.dataset.v2Boot;if(!document.getElementById('mapModal').hidden)document.getElementById('closeMap')?.click()}});
-Object.assign(window.lumenDiagnostics,{uxArrived:()=>v2Arrived,screens:()=>screenJournal?.snapshot()??null,dailyEntry:()=>dailyEntry?{...dailyEntry}:null,skySnapshot:()=>skyNavigation.snapshot(),setSkyCatalogue:(model,{reset=true}={})=>{mapCatalogueOverride=model;if(reset)skyNavigation.open();else skyNavigation.render()},refreshSky:()=>skyNavigation.render()});
+Object.assign(window.lumenDiagnostics,{uxArrived:()=>v2Arrived,previewChapter:()=>previewChapterTransition(),screens:()=>screenJournal?.snapshot()??null,dailyEntry:()=>dailyEntry?{...dailyEntry}:null,skySnapshot:()=>skyNavigation.snapshot(),setSkyCatalogue:(model,{reset=true}={})=>{mapCatalogueOverride=model;if(reset)skyNavigation.open();else skyNavigation.render()},refreshSky:()=>skyNavigation.render()});
 }

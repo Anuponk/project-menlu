@@ -1,0 +1,30 @@
+{
+  "schema": "lumen-chapter-staging-v1",
+  "status": "staging-only",
+  "note": "Chapter II is not published. Names are provisional until the owner validates them (issue 1175, Jalon 3); ids are final.",
+  "sky": { "id": "imaginary-sky", "kind": "imaginary", "label": "Le Ciel imaginaire", "order": 1 },
+  "adventures": [
+    {
+      "id": "imaginary-adventure-10",
+      "skyId": "imaginary-sky",
+      "kind": "addon",
+      "access": "locked",
+      "order": 9,
+      "displayName": "Les Abysses",
+      "shortDescription": "Créatures bioluminescentes et fosses : sous le reflet du ciel, d’autres lumières attendent.",
+      "questsPerConstellation": 10,
+      "constellations": [
+        { "id": "imaginary-a10-c01", "name": "La Méduse lanterne" },
+        { "id": "imaginary-a10-c02", "name": "Le Poisson-pêcheur" },
+        { "id": "imaginary-a10-c03", "name": "L’Hippocampe de verre" },
+        { "id": "imaginary-a10-c04", "name": "La Raie des brumes" },
+        { "id": "imaginary-a10-c05", "name": "Le Nautile" },
+        { "id": "imaginary-a10-c06", "name": "La Pieuvre veilleuse" },
+        { "id": "imaginary-a10-c07", "name": "L’Anguille d’éclair" },
+        { "id": "imaginary-a10-c08", "name": "Le Calmar géant" },
+        { "id": "imaginary-a10-c09", "name": "La Baleine des fosses" },
+        { "id": "imaginary-a10-c10", "name": "Le Léviathan" }
+      ]
+    }
+  ]
+}

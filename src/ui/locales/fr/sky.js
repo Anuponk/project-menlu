@@ -1,4 +1,13 @@
 export default Object.freeze({
+  'chapter.realSky': "Chapitre I · Le Ciel réel",
+  'chapter.imaginarySky': "Chapitre II · Le Ciel imaginaire",
+  'chapter.realSkyFinished': "Chapitre I terminé · Le Ciel réel",
+  'chapter.traceHidden': "tracé à révéler",
+  'chapter.transitionCopy': "Toutes les constellations du ciel réel brillent. Dans leur reflet, une lueur monte des profondeurs.",
+  'chapter.explore': "Explorer {name}",
+  'chapter.later': "Plus tard",
+  'adventure.imaginary-adventure-10': "Les Abysses",
+  'chapter.skip': "Passer l’animation",
   'sky.badgeFilterQuestsEmpty': "Tous les badges de cette constellation sont obtenus.",
   'sky.adventures': "Aventures",
   'sky.previousConstellations': "Constellations précédentes",

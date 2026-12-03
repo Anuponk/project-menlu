@@ -1,0 +1,309 @@
+// #1175 · Jalon 1: chapters, the staged Chapter II and the chapter transition view.
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import {
+  CHAPTERS,
+  IMAGINARY_SKY_ID,
+  chapterHeading,
+  chapterOfSky,
+  chapterScope,
+  chapterSeenKey,
+  chapterTransitionDue,
+  constellationTraceHidden,
+  modelChapters,
+} from '../src/campaign/chapters.js';
+import {
+  CHAPTER_II_STAGING_CONSTELLATIONS,
+  CHAPTER_II_STAGING_PACKS,
+  chapterIIPreviewMap,
+} from '../src/campaign/chapter-ii-staging.js';
+import {
+  BASE_SKY_ID,
+  CONTENT_CONSTELLATIONS,
+  CONTENT_PACKS,
+  CONTENT_SKIES,
+  contentMapModel,
+} from '../src/campaign/content.js';
+import { canonicalQuestList } from '../src/campaign/canonical-quests.js';
+import { skyOverviewModel } from '../src/ui/v2-sky.js';
+import { chapterSkyLights, createChapterCelebration } from '../src/ui/chapter-celebration.js';
+import { locales } from '../src/ui/i18n.js';
+
+const quests = canonicalQuestList();
+const solvedAll = (list) => ({
+  solved: Object.fromEntries(
+    list.filter((q) => q.legacyIndex !== null).map((q) => [q.legacyIndex, true]),
+  ),
+  performances: {},
+  canonicalQuestState: Object.fromEntries(
+    list.filter((q) => q.legacyIndex === null).map((q) => [q.id, { solved: true }]),
+  ),
+});
+const published = () => contentMapModel([]);
+const preview = () => chapterIIPreviewMap(published());
+
+test('chapters are the skies of the content model, with stable ids', () => {
+  assert.deepEqual(
+    CHAPTERS.map((c) => [c.id, c.number, c.skyId]),
+    [
+      ['chapter-01', 1, BASE_SKY_ID],
+      ['chapter-02', 2, IMAGINARY_SKY_ID],
+    ],
+  );
+  assert.equal(chapterOfSky('real-sky').id, 'chapter-01');
+  assert.equal(chapterOfSky('unknown'), null);
+  for (const locale of Object.values(locales))
+    for (const chapter of CHAPTERS) assert.ok(locale.messages[chapter.titleKey], chapter.titleKey);
+});
+
+test('the published catalogue holds Chapter I only: no heading, no transition', () => {
+  assert.ok(!CONTENT_SKIES.some((sky) => sky.id === IMAGINARY_SKY_ID));
+  assert.ok(!CONTENT_PACKS.some((pack) => pack.skyId === IMAGINARY_SKY_ID));
+  assert.ok(!CONTENT_CONSTELLATIONS.some((c) => c.skyId === IMAGINARY_SKY_ID));
+  const model = published();
+  assert.deepEqual(
+    modelChapters(model).map((item) => item.chapter.id),
+    ['chapter-01'],
+  );
+  assert.equal(chapterHeading(model, model.skies[0].packs[0]), null);
+  assert.equal(chapterTransitionDue({ model, progress: solvedAll(quests), quests }), null);
+});
+
+test('the preview adds Les Abysses after adventure 9 and leaves the model untouched', () => {
+  const model = published();
+  const before = JSON.stringify(model);
+  const withChapter = chapterIIPreviewMap(model);
+  assert.equal(JSON.stringify(model), before);
+  assert.equal(chapterIIPreviewMap(withChapter), withChapter);
+  const packs = withChapter.skies.flatMap((sky) => sky.packs);
+  assert.equal(packs.length, 10);
+  assert.equal(packs[8].id, 'real-adventure-09');
+  assert.equal(packs[9].id, 'imaginary-adventure-10');
+  assert.equal(packs[9].order, 9);
+  assert.equal(packs[9].constellations.length, 10);
+  assert.equal(new Set(CHAPTER_II_STAGING_CONSTELLATIONS.map((c) => c.id)).size, 10);
+  assert.ok(
+    CHAPTER_II_STAGING_CONSTELLATIONS.every(
+      (c) => !CONTENT_CONSTELLATIONS.some((p) => p.id === c.id),
+    ),
+  );
+  assert.equal(CHAPTER_II_STAGING_PACKS[0].questCount, 100);
+  assert.equal(chapterHeading(withChapter, packs[0]).id, 'chapter-01');
+  assert.equal(chapterHeading(withChapter, packs[9]).id, 'chapter-02');
+});
+
+test('an imaginary drawing is hidden until a first quest of the constellation is won', () => {
+  const real = { id: 'real-01', skyId: BASE_SKY_ID };
+  const imaginary = { id: 'imaginary-a10-c01', skyId: IMAGINARY_SKY_ID };
+  assert.equal(constellationTraceHidden(real, 0), false);
+  assert.equal(constellationTraceHidden(imaginary, 0), true);
+  assert.equal(constellationTraceHidden(imaginary, 1), false);
+  const own = [{ id: 'x1', ordinal: 900, legacyIndex: null }];
+  const cards = (progress) =>
+    skyOverviewModel({
+      pack: { id: 'p', accessible: true, constellations: [imaginary] },
+      progress,
+      questsOf: () => own,
+      packQuests: () => own,
+    }).cards;
+  assert.equal(cards({ canonicalQuestState: {} })[0].veiled, true);
+  const won = cards({ canonicalQuestState: { x1: { solved: true, version: 2, badges: {} } } })[0];
+  assert.equal(won.veiled, false);
+  // Gold stays reserved to mastery: a won quest without every badge is not « mastered ».
+  assert.notEqual(won.state, 'mastered');
+});
+
+test('the transition is due when the last real quest is solved, badges or not', () => {
+  const model = preview();
+  const realPacks = model.skies[0].packs;
+  const all = solvedAll(quests);
+  assert.equal(chapterScope(all, realPacks, quests).complete, true);
+  const due = chapterTransitionDue({ model, progress: all, quests });
+  assert.equal(due.finished.id, 'chapter-01');
+  assert.equal(due.next.id, 'chapter-02');
+  assert.equal(due.pack.id, 'imaginary-adventure-10');
+  assert.equal(due.constellations, new Set(quests.map((q) => q.constellationId)).size);
+
+  const last = quests.at(-1);
+  const missing = solvedAll(quests.filter((q) => q.id !== last.id));
+  assert.equal(chapterScope(missing, realPacks, quests).completed, quests.length - 1);
+  assert.equal(chapterTransitionDue({ model, progress: missing, quests }), null);
+  // A preview may show it whatever the progress; a real one never repeats once seen.
+  assert.ok(chapterTransitionDue({ model, progress: missing, quests, force: true }));
+  assert.equal(
+    chapterTransitionDue({ model, progress: all, quests, seen: (id) => id === 'chapter-01' }),
+    null,
+  );
+  assert.equal(chapterTransitionDue({ model, progress: {}, quests }), null);
+  assert.notEqual(chapterSeenKey('chapter-01', 'a'), chapterSeenKey('chapter-01', 'b'));
+  assert.equal(chapterSeenKey('chapter-01', null), 'lumenChapterTransitionSeen:chapter-01:guest');
+});
+
+// A minimal DOM, enough for the view: elements, classes, attributes, events and focus.
+function fakeDocument() {
+  const doc = { activeElement: null };
+  const make = (tag) => {
+    const node = {
+      tagName: tag.toUpperCase(),
+      children: [],
+      parent: null,
+      hidden: false,
+      attributes: {},
+      listeners: {},
+      style: {
+        values: {},
+        setProperty(k, v) {
+          this.values[k] = v;
+        },
+      },
+      isConnected: true,
+      classes: new Set(),
+      get className() {
+        return [...this.classes].join(' ');
+      },
+      set className(value) {
+        this.classes = new Set(String(value).split(' ').filter(Boolean));
+      },
+      classList: null,
+      setAttribute(k, v) {
+        this.attributes[k] = v;
+      },
+      append(...nodes) {
+        for (const n of nodes) {
+          n.parent = this;
+          this.children.push(n);
+        }
+      },
+      remove() {
+        if (this.parent) this.parent.children = this.parent.children.filter((n) => n !== this);
+        this.parent = null;
+      },
+      addEventListener(type, run) {
+        (this.listeners[type] ??= []).push(run);
+      },
+      dispatch(type, event = {}) {
+        for (const run of this.listeners[type] ?? []) run({ preventDefault() {}, ...event });
+      },
+      click() {
+        this.dispatch('click');
+      },
+      focus() {
+        doc.activeElement = this;
+      },
+      contains(other) {
+        for (let n = other; n; n = n.parent) if (n === this) return true;
+        return false;
+      },
+      all() {
+        return this.children.flatMap((n) => [n, ...n.all()]);
+      },
+      querySelectorAll(selector) {
+        return this.all().filter((n) => n.tagName === selector.toUpperCase());
+      },
+    };
+    node.classList = {
+      add: (...names) => names.forEach((n) => node.classes.add(n)),
+      contains: (name) => node.classes.has(name),
+    };
+    return node;
+  };
+  doc.createElement = make;
+  doc.body = make('body');
+  return doc;
+}
+const labels = {
+  finished: 'Chapitre I terminé · Le Ciel réel',
+  next: 'Chapitre II · Le Ciel imaginaire',
+  copy: 'c',
+  explore: 'Explorer Les Abysses',
+  later: 'Plus tard',
+  skip: 'Passer',
+};
+const find = (root, name) => root.all().find((n) => n.classes.has(name));
+
+test('the sky of the transition is deterministic and holds one light per constellation', () => {
+  assert.deepEqual(chapterSkyLights(88), chapterSkyLights(88));
+  assert.equal(chapterSkyLights(88).length, 88);
+  assert.ok(chapterSkyLights(88).every((l) => l.x >= 0 && l.x <= 100 && l.y >= 0 && l.y <= 100));
+});
+
+test('the transition can be skipped, names both chapters and never repeats its action', () => {
+  const document = fakeDocument();
+  const timers = [];
+  const calls = [];
+  const view = createChapterCelebration({
+    document,
+    reducedMotion: () => false,
+    setTimer: (run) => timers.push(run),
+    clearTimer: () => {},
+  });
+  const origin = document.createElement('button');
+  document.body.append(origin);
+  origin.focus();
+  assert.equal(
+    view.show({
+      labels,
+      lights: 88,
+      onExplore: () => calls.push('explore'),
+      onLater: () => calls.push('later'),
+    }),
+    true,
+  );
+  const root = document.body.children.at(-1);
+  assert.equal(root.attributes.role, 'dialog');
+  assert.equal(root.attributes['aria-modal'], 'true');
+  assert.equal(find(root, 'chapter-finished').textContent, labels.finished);
+  assert.equal(find(root, 'chapter-next').textContent, labels.next);
+  assert.equal(find(root, 'chapter-sky').children.length, 88);
+  const skip = find(root, 'chapter-skip');
+  assert.equal(document.activeElement, skip);
+  assert.equal(root.classList.contains('is-settled'), false);
+  skip.click();
+  assert.equal(root.classList.contains('is-settled'), true);
+  assert.equal(skip.hidden, true);
+  assert.equal(document.activeElement, find(root, 'chapter-explore'));
+  find(root, 'chapter-explore').click();
+  find(root, 'chapter-explore').click();
+  assert.deepEqual(calls, ['explore']);
+  assert.equal(view.active(), false);
+  assert.equal(document.activeElement, origin);
+});
+
+test('reduced motion shows the final picture at once; Escape means « Plus tard »', () => {
+  const document = fakeDocument();
+  const calls = [];
+  const timers = [];
+  const view = createChapterCelebration({
+    document,
+    reducedMotion: () => true,
+    setTimer: (run) => timers.push(run),
+    clearTimer: () => {},
+  });
+  view.show({
+    labels,
+    lights: 5,
+    onExplore: () => calls.push('explore'),
+    onLater: () => calls.push('later'),
+  });
+  const root = document.body.children.at(-1);
+  assert.equal(root.classList.contains('is-settled'), true);
+  assert.equal(timers.length, 0);
+  assert.equal(find(root, 'chapter-skip').hidden, true);
+  root.dispatch('keydown', { key: 'Escape' });
+  assert.deepEqual(calls, ['later']);
+  assert.equal(document.body.children.length, 0);
+});
+
+test('the animation settles by itself', () => {
+  const document = fakeDocument();
+  const timers = [];
+  const view = createChapterCelebration({
+    document,
+    reducedMotion: () => false,
+    setTimer: (run) => timers.push(run),
+    clearTimer: () => {},
+  });
+  view.show({ labels, lights: 5 });
+  timers[0]();
+  assert.equal(document.body.children.at(-1).classList.contains('is-settled'), true);
+});

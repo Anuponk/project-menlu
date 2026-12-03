@@ -3001,3 +3001,37 @@ html[data-ux="v2"] #skyReveal.quest-review:not([data-celestial]) .sky-reveal-act
 .daily-push-offer>div:not([hidden]){display:grid;gap:8px}
 .daily-push-blocked:not([hidden]){display:grid;gap:6px;margin:6px 0}
 .daily-push-blocked p,#dailyPushOfferHelp{margin:0;font-size:13px;line-height:1.4}
+/* #1175 · Chapter heading and veiled drawings in Mon ciel */
+#v2Sky[data-mode="overview"] .v2-sky-chapter{grid-column:1/-1;margin:0 -36px;font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#bfe9ff}
+#v2Sky .v2-card-figure.is-veiled{fill:currentColor;opacity:.34}
+/* #1175 · Chapter transition */
+.chapter-transition{position:fixed;inset:0;z-index:1750;display:grid;grid-template-rows:1fr auto;background:#040a14;color:#f4f8ff;overflow:hidden}
+.chapter-scene{position:absolute;inset:0;display:grid;grid-template-rows:46% 0 54%}
+.chapter-sky{position:relative;background:radial-gradient(ellipse at 50% 100%,#22365c,#0a1428 70%)}
+.chapter-water{position:relative;background:linear-gradient(180deg,#0c1d33,#04101c 60%,#020810);overflow:hidden}
+.chapter-horizon{position:relative;z-index:1;height:1px;background:linear-gradient(90deg,transparent,#9fd2f2,transparent);box-shadow:0 0 14px #7ec3ea}
+.chapter-light{position:absolute;width:var(--size);height:var(--size);border-radius:50%;background:#eaf6ff;box-shadow:0 0 6px #cfeaff;transform:translate(-50%,-50%);opacity:0;animation:chapterLight .9s ease-out var(--delay) forwards}
+.chapter-water .chapter-light{background:#8fc4e6;box-shadow:none;filter:blur(.6px);animation-name:chapterMirror;animation-delay:calc(var(--delay) + 2400ms)}
+.chapter-glow{position:absolute;left:50%;top:5%;width:min(72vw,380px);aspect-ratio:2.1;filter:blur(6px);border-radius:50%;transform:translateX(-50%);background:radial-gradient(ellipse,#63f0e0 0,#1fa7c9 34%,transparent 70%);opacity:0;animation:chapterGlow 1.8s ease-out 4.4s forwards}
+.chapter-card{position:relative;z-index:2;grid-row:2;display:grid;gap:12px;justify-items:center;padding:20px 20px max(22px,env(safe-area-inset-bottom));text-align:center;background:linear-gradient(180deg,transparent,rgba(2,8,16,.88) 38%)}
+.chapter-title{display:grid;gap:8px;margin:0;font-size:20px;line-height:1.25}
+.chapter-next{color:#7ff3e4;opacity:0;animation:chapterText .9s ease-out 5s forwards}
+.chapter-copy{max-width:34em;margin:0;font-size:15px;line-height:1.45;color:#d9e6f2}
+.chapter-actions{display:grid;gap:10px;width:min(100%,340px)}
+.chapter-copy,.chapter-actions{visibility:hidden}
+.chapter-actions button{min-height:48px;border-radius:14px;font-size:16px;font-weight:800}
+.chapter-explore{border:0;background:#7ff3e4;color:#04202a}
+.chapter-later{border:1px solid #5b6f8c;background:transparent;color:#eaf2fb}
+.chapter-skip{position:absolute;z-index:3;top:max(12px,env(safe-area-inset-top));right:12px;min-height:44px;padding:0 14px;border:1px solid #5b6f8c;border-radius:22px;background:rgba(4,10,20,.7);color:#eaf2fb;font-size:14px}
+.chapter-transition button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.chapter-transition.is-settled .chapter-light,.chapter-transition.is-settled .chapter-glow,.chapter-transition.is-settled .chapter-next{animation:none}
+.chapter-transition.is-settled .chapter-sky .chapter-light{opacity:1}
+.chapter-transition.is-settled .chapter-water .chapter-light{opacity:.38}
+.chapter-transition.is-settled .chapter-glow{opacity:.85}
+.chapter-transition.is-settled .chapter-next{opacity:1}
+.chapter-transition.is-settled .chapter-copy,.chapter-transition.is-settled .chapter-actions{visibility:visible}
+@media(max-width:360px){.chapter-title{font-size:16px}.chapter-copy{font-size:14px}}
+@keyframes chapterLight{to{opacity:1}}
+@keyframes chapterMirror{to{opacity:.38}}
+@keyframes chapterGlow{to{opacity:.85}}
+@keyframes chapterText{to{opacity:1}}

@@ -1074,3 +1074,30 @@ pendant le jeu.
   été obtenu sur un autre appareil ; un entraînement ne l'éteint jamais.
 - **Analytics (#1044)** : toucher, cliquer, survoler ou atteindre au clavier une barre d'un
   graphique quotidien affiche sa date et sa valeur exacte sous le graphique.
+
+## Chapter II in Mon ciel and the chapter transition (#1175, Jalon 1)
+
+Not visible to players while Chapter I is the only published chapter.
+
+- **Mon ciel.** Les Abysses is the page after adventure 9, reached by the same arrows
+  and swipe; the counter reads « Aventure 10 / 10 ». No sky selector, tab or extra
+  map. Once the map holds two chapters, a small line above the adventure name reads
+  « Chapitre I · Le Ciel réel » or « Chapitre II · Le Ciel imaginaire ».
+- **Imaginary cards** keep their name, state and percentage. The drawing is replaced
+  by a few dim lights until a first quest of that constellation is won; the card's
+  accessible name says « tracé à révéler ». Gold stays reserved to mastery.
+- **Transition.** A full-screen dialog: the lights of the finished chapter come up
+  (one per constellation), the water below mirrors them, a glow rises under the
+  horizon. « Chapitre I terminé · Le Ciel réel », then « Chapitre II · Le Ciel
+  imaginaire ». The animation lasts about six seconds and has a « Passer
+  l’animation » button; the two choices appear with the final picture.
+  « Explorer Les Abysses » opens adventure 10 in Mon ciel; « Plus tard » and Escape
+  close it and leave the player where they were.
+- **Reduced motion** shows the final picture at once, with no skip button.
+- **When.** After the victory screen of the last unsolved quest of the chapter, in
+  place of « Tu as terminé toute l’aventure disponible » ; and at the opening of
+  Mon ciel for a player who had finished earlier, or whose progress arrived by
+  synchronisation. Once per device and account.
+- **Admin preview.** Analytics → « Outils de test » → « Aperçu : fin du Chapitre I et
+  Chapitre II dans Mon ciel » plays the transition and, on « Explorer », shows the
+  staged adventure in Mon ciel until Mon ciel is opened again. Nothing is written.
