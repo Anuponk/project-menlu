@@ -2443,10 +2443,17 @@ preview map adds Les Abysses after adventure 9 without touching the model it was
 given, that an imaginary drawing is hidden until a first won quest and is never
 shown as mastered for it, that the transition is due on the last solved real quest
 whatever the badges, never once seen, and that the view can be skipped, shows its
-final picture at once with reduced motion, closes on Escape and runs its action once.
+final screen at once with reduced motion, closes on Escape and runs each action once.
+For the 24-second sequence it checks the layout (88 drawings in the frame, none
+overlapping, at four screen shapes), the timeline (the last victory alone before 3 s,
+nine staggered and overlapping waves, everything drawn by 16 s, four still seconds, one
+24 s timer), the deterministic opening when the last victory is unknown, and that the
+picture holds every line of every real constellation.
 
 `v2-sky-browser-tests.mjs` drives the real page at 390×844 and 320×568 through the
-admin preview (`lumenDiagnostics.previewChapter()`): transition playing then skipped,
+admin preview (`lumenDiagnostics.previewChapter()`): once at 360×640 the whole
+sequence unskipped, with the state of each phase and its measured duration (about
+24 s, recorded as `chapterSequenceMs`); then the transition playing then skipped,
 both choices without scroll, « Explorer Les Abysses » landing on « Aventure 10 / 10 »
 with ten named cards and no drawing, the arrows back to adventure 9 and forward
 again, nothing written to local storage, « Plus tard », the return to the published

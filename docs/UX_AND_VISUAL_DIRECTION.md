@@ -1090,14 +1090,25 @@ Not visible to players while Chapter I is the only published chapter.
 - **Imaginary cards** keep their name, state and percentage. The drawing is replaced
   by a few dim lights until a first quest of that constellation is won; the card's
   accessible name says « tracé à révéler ». Gold stays reserved to mastery.
-- **Transition.** A full-screen dialog: the lights of the finished chapter come up
-  (one per constellation), the water below mirrors them, a glow rises under the
-  horizon. « Chapitre I terminé · Le Ciel réel », then « Chapitre II · Le Ciel
-  imaginaire ». The animation lasts about six seconds and has a « Passer
-  l’animation » button; the two choices appear with the final picture.
+- **Transition.** A full-screen dialog of about 24 seconds (owner storyboard,
+  3 December 2026), whose high point is the real sky rebuilt with the real drawings
+  of the finished constellations, not dots:
+  - 0–3 s: the constellation of the last won quest is drawn star by star, close up;
+  - 3–16 s: the camera pulls back (whole sky in view by about 6 s) while the other
+    constellations are drawn one by one at their place, in nine overlapping waves,
+    one per adventure, with staggered starts; a drawn constellation stays;
+  - 16–20 s: the complete sky, still, with « Chapitre I terminé · Le Ciel réel »;
+  - 20–24 s: the sky mirrors in the water and a first light appears under the
+    surface, with « Chapitre II · Le Ciel imaginaire »; no imaginary drawing.
+  Places: a deterministic jittered grid in play order, computed for the shape of
+  the screen (the repository holds each drawing but no celestial coordinates).
+  When the last victory is unknown (admin preview, chapter finished earlier), the
+  last constellation of the last adventure opens. « Passer l’animation » is
+  there from the first frame and leads straight to the final screen, where the two
+  choices appear.
   « Explorer Les Abysses » opens adventure 10 in Mon ciel; « Plus tard » and Escape
   close it and leave the player where they were.
-- **Reduced motion** shows the final picture at once, with no skip button.
+- **Reduced motion** shows the final screen at once, with no skip button.
 - **When.** After the victory screen of the last unsolved quest of the chapter, in
   place of « Tu as terminé toute l’aventure disponible » ; and at the opening of
   Mon ciel for a player who had finished earlier, or whose progress arrived by

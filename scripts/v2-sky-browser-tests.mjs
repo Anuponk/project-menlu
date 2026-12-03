@@ -1236,7 +1236,12 @@ try {
       return {role:r.getAttribute('role'),settled:r.classList.contains('is-settled'),skip:v(r.querySelector('.chapter-skip')),
        explore:v(r.querySelector('.chapter-explore')),later:v(r.querySelector('.chapter-later')),
        finished:r.querySelector('.chapter-finished').textContent,next:r.querySelector('.chapter-next').textContent,
-       exploreLabel:r.querySelector('.chapter-explore').textContent,lights:r.querySelectorAll('.chapter-sky .chapter-light').length,
+       exploreLabel:r.querySelector('.chapter-explore').textContent,lights:r.querySelectorAll('.chapter-camera .chapter-figure').length,opening:r.dataset.opening,
+       drawn:[...r.querySelectorAll('.chapter-camera .chapter-figure path')].filter(p=>parseFloat(getComputedStyle(p).strokeDashoffset)<0.05).length,
+       starsLit:[...r.querySelectorAll('.chapter-camera .chapter-figure:not(.is-opening) .chapter-stars')].filter(g=>Number(getComputedStyle(g).opacity)>0.9).length,
+       mirror:Number(getComputedStyle(r.querySelector('.chapter-mirror')).opacity),glow:Number(getComputedStyle(r.querySelector('.chapter-glow')).opacity),
+       titles:[r.querySelector('.chapter-finished'),r.querySelector('.chapter-next')].map(e=>Number(getComputedStyle(e).opacity)>0.9),
+       skyFits:(()=>{const b=r.querySelector('.chapter-figures').getBoundingClientRect();return b.width>0&&b.height>0})(),
        fits:card.bottom<=innerHeight+1&&r.scrollWidth<=innerWidth+1,focus:document.activeElement?.className}})()`);
   const skyHead = () =>
     evaluate(`(()=>{const s=document.getElementById('v2Sky');return {map:!document.getElementById('mapModal').hidden,
@@ -1251,15 +1256,16 @@ try {
     assert.equal(await evaluate('lumenDiagnostics.previewChapter()'), true);
     const playing = await chapter();
     assert.deepEqual(
-      { role: playing.role, settled: playing.settled, skip: playing.skip, explore: playing.explore, lights: playing.lights },
-      { role: 'dialog', settled: false, skip: true, explore: false, lights: 88 },
-      'the transition plays, can be skipped, and offers no choice before its final picture',
+      { role: playing.role, settled: playing.settled, skip: playing.skip, explore: playing.explore, lights: playing.lights, opening: playing.opening, titles: playing.titles, mirror: playing.mirror },
+      { role: 'dialog', settled: false, skip: true, explore: false, lights: 88, opening: 'iau-umi', titles: [false, false], mirror: 0 },
+      'the sequence starts: 88 real drawings, a deterministic opening, « Passer » at once, no title, no reflection, no choice yet',
     );
+    assert.ok(playing.drawn < 5 && playing.starsLit === 0, 'only the opening constellation is being drawn at first');
     await go(`document.querySelector('#chapterTransition .chapter-skip').click()`);
     const final = await chapter();
     assert.deepEqual(
-      { settled: final.settled, skip: final.skip, explore: final.explore, later: final.later, fits: final.fits, focus: final.focus },
-      { settled: true, skip: false, explore: true, later: true, fits: true, focus: 'chapter-explore' },
+      { settled: final.settled, skip: final.skip, explore: final.explore, later: final.later, fits: final.fits, focus: final.focus, drawn: final.drawn, starsLit: final.starsLit, titles: final.titles, mirror: final.mirror > 0.3, glow: final.glow > 0.8, skyFits: final.skyFits },
+      { settled: true, skip: false, explore: true, later: true, fits: true, focus: 'chapter-explore', drawn: 88, starsLit: 87, titles: [true, true], mirror: true, glow: true, skyFits: true },
       `final picture at ${width}×${height}: both choices, no scroll, focus on the main one`,
     );
     assert.equal(final.finished, 'Chapitre I terminé · Le Ciel réel');
@@ -1279,6 +1285,41 @@ try {
     assert.equal(real.veiled, 0, 'real drawings stay visible');
     await go(`document.querySelector('#v2Sky [data-v2-step="1"]').click()`);
     assert.equal((await skyHead()).adventure, 'Les Abysses', 'the same arrows and swipe lead back');
+  }
+  // The whole sequence once, unskipped, on a small screen: measured duration and the
+  // state of each phase (nothing but the opening before 3 s, the complete sky and the
+  // first title before 20 s, the reflection and the second title after).
+  {
+    await open({ width: 360, height: 640, variant: 'frontier' });
+    const started = Date.now();
+    assert.equal(await evaluate('lumenDiagnostics.previewChapter()'), true);
+    const at = async (ms) => {
+      await sleep(Math.max(0, ms - (Date.now() - started)));
+      return chapter();
+    };
+    const opening = await at(2000);
+    assert.deepEqual([opening.starsLit, opening.titles, opening.skip], [0, [false, false], true], '0–3 s: the last victory alone');
+    const rebuilding = await at(10000);
+    assert.ok(rebuilding.starsLit > 20 && rebuilding.starsLit < 87, '3–16 s: constellations come one by one (' + rebuilding.starsLit + ')');
+    const complete = await at(18500);
+    assert.deepEqual(
+      { drawn: complete.drawn, starsLit: complete.starsLit, titles: complete.titles, mirror: complete.mirror, settled: complete.settled, explore: complete.explore },
+      { drawn: 88, starsLit: 87, titles: [true, false], mirror: 0, settled: false, explore: false },
+      '16–20 s: the complete sky, still, with the first title only',
+    );
+    const abyss = await at(23300);
+    assert.ok(abyss.mirror > 0.25 && abyss.glow > 0.3 && abyss.titles[1] && !abyss.settled, '20–24 s: reflection, first light, second title');
+    let end = await chapter();
+    for (let i = 0; i < 80 && !end.settled; i++) {
+      await sleep(50);
+      end = await chapter();
+    }
+    const measured = Date.now() - started;
+    assert.ok(end.settled && measured >= 23800 && measured <= 26500, 'the sequence lasts about 24 s (measured ' + measured + ' ms)');
+    assert.deepEqual([end.explore, end.later, end.fits, end.skip], [true, true, true, false], 'final screen at 360×640');
+    await go("document.querySelector('#chapterTransition .chapter-later').click()");
+    assert.equal(await chapter(), null);
+    results.push({ chapterSequenceMs: measured });
   }
   // « Plus tard » leaves the player where they were; the preview ends with it.
   assert.equal(await evaluate('lumenDiagnostics.previewChapter()'), true);
