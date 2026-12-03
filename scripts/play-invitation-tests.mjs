@@ -13,8 +13,13 @@ import {
   playInvitationMayAsk,
   playNativeReportDue,
   readPlayInvitation,
+  reportPlayInvitationEvent,
 } from '../src/ui/play-invitation.js';
-import { playInvitationState } from '../src/ui/play-invitation-panel.js';
+import {
+  playCampaignModel,
+  playInvitationFunnel,
+  playInvitationState,
+} from '../src/ui/play-invitation-panel.js';
 import { locales } from '../src/ui/i18n.js';
 
 const storage = () => {
@@ -217,4 +222,80 @@ test('every text of the invitation and of its panel exists in the three language
   for (const locale of ['en', 'es'])
     for (const key of keys) assert.ok(locales[locale].messages[key], locale + ' ' + key);
   assert.match(locales.fr.messages['playInvite.copy'], /même compte/);
+});
+
+test('#1192 the invitation reports what happened to it and never disturbs the player', async () => {
+  const calls = [];
+  reportPlayInvitationEvent({ rpc: async (name, args) => calls.push([name, args]) }, 'shown');
+  assert.deepEqual(calls, [['lumen_play_invitation_event', { p_action: 'shown' }]]);
+  reportPlayInvitationEvent({ rpc: async () => Promise.reject(Error('network')) }, 'later');
+  reportPlayInvitationEvent(
+    {
+      rpc: () => {
+        throw Error('offline');
+      },
+    },
+    'install',
+  );
+  await new Promise((resolve) => setTimeout(resolve, 5));
+});
+
+test('#1192 the funnel of an invited account is a list of dated facts', () => {
+  assert.deepEqual(playInvitationFunnel({ active: false, shown_count: 3 }), []);
+  const fresh = playInvitationFunnel({ active: true, shown_count: 0, native_days_14: 0 });
+  assert.equal(fresh.length, 2);
+  assert.match(fresh[0], /pas encore affichée/);
+  const full = playInvitationFunnel({
+    active: true,
+    shown_count: 2,
+    first_shown_at: '2026-12-03T10:00:00Z',
+    last_shown_at: '2026-12-04T10:00:00Z',
+    install_clicked_at: '2026-12-04T10:01:00Z',
+    open_clicked_at: null,
+    later_at: '2026-12-03T10:02:00Z',
+    native_days_14: 3,
+  });
+  assert.equal(full.length, 4);
+  assert.match(full[0], /affichée 2 fois/);
+  assert.match(full[1], /Installer/);
+  assert.match(full[3], /: 3./);
+});
+
+test('#1192 a day before the measurement is unknown, never zero', () => {
+  assert.deepEqual(playCampaignModel(null), { available: false });
+  const model = playCampaignModel({
+    measured_since: '2026-12-04',
+    external_accounts: 4,
+    external_three_days: 1,
+    invitation: {
+      invited: 2,
+      shown: 1,
+      install_clicked: 1,
+      open_clicked: 0,
+      later: 1,
+      native_seen: 0,
+    },
+    daily: [
+      { day: '2026-12-03', covered: false, external: null, internal: null },
+      { day: '2026-12-04', covered: true, external: 4, internal: 2 },
+    ],
+  });
+  assert.equal(model.available, true);
+  assert.deepEqual(model.days[0], {
+    day: '2026-12-03',
+    covered: false,
+    external: null,
+    internal: null,
+  });
+  assert.deepEqual(model.days[1], { day: '2026-12-04', covered: true, external: 4, internal: 2 });
+  assert.deepEqual(model.invitation, {
+    invited: 2,
+    shown: 1,
+    install: 1,
+    open: 0,
+    later: 1,
+    native: 0,
+  });
+  assert.equal(model.accounts, 4);
+  assert.equal(model.threeDays, 1);
 });

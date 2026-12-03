@@ -3048,3 +3048,4 @@ html[data-ux="v2"] #skyReveal.quest-review:not([data-celestial]) .sky-reveal-act
 .play-invitation-open{background:transparent;color:#f4f8ff;border:1px solid rgba(244,248,255,.45)}
 .play-invitation-stay{background:transparent;color:#c9d8ee;border:0;text-decoration:underline;font-weight:600}
 .play-invitation-admin p{margin:6px 0}.play-invitation-admin button{margin:4px 0}.play-invitation-admin-history{margin:6px 0;padding-left:18px}
+.play-invitation-admin-follow table{border-collapse:collapse;margin:6px 0}.play-invitation-admin-follow th,.play-invitation-admin-follow td{padding:3px 10px;text-align:right;border-bottom:1px solid rgba(127,127,127,.3)}.play-invitation-admin-follow th:first-child,.play-invitation-admin-follow td:first-child{text-align:left}.play-invitation-admin ul[data-play-invite-funnel]{margin:6px 0;padding-left:18px}

@@ -83,6 +83,7 @@ function fixture({signedIn,enabled=true,done=false,preview=false,run=null,beginR
     if(name==='lumen_canonical_command_version'||name==='lumen_legacy_command_version')return {error:{code:'PGRST202'},status:404};
     // #1151: the server claims one recap per account; it answers once, then nothing.
     if(name==='lumen_daily_recap'){if(window.__recapServed)return {data:null};window.__recapServed=true;return {data:${JSON.stringify(recap)}}}
+    if(name==='lumen_play_invitation_event'){(window.__playInviteEvents??=[]).push(args.p_action);return {data:{recorded:true}}}
     if(name==='lumen_play_invitation'){(window.__playInviteCalls??=[]).push(args);return {data:{invite:window.__playInvite===true&&!args.p_native}}}
     return {data:[]};
    }})};`;
@@ -589,6 +590,7 @@ export async function verifyPlayInvitation({send,evaluate},url){
  assert.equal(await evaluate("!document.getElementById('mapModal').hidden"),true,'Mon ciel is still there');
  assert.equal(await evaluate('JSON.stringify(lumenDiagnostics.snapshot().progress)'),progress,'no progress touched');
  assert.ok(Number(await evaluate("localStorage.getItem('"+laterKey+"')"))>0,'the refusal is remembered');
+ assert.deepEqual(await evaluate('window.__playInviteEvents'),['shown','later'],'#1192: the funnel is reported to the server');
  await v2Tab(evaluate,'rankings');await sleep(300);await v2Tab(evaluate,'sky');await sleep(500);
  assert.equal(await invitation(),null);
  assert.deepEqual(await asked(),[false],'once per Web session');
@@ -599,6 +601,7 @@ export async function verifyPlayInvitation({send,evaluate},url){
  // An account that is not invited: one question, no screen.
  await arrive({invite:false});
  assert.equal(await invitation(),null,'account B is not invited');
+ assert.equal(await evaluate('window.__playInviteEvents??null'),null,'#1192: nothing is reported for an account that is not invited');
  assert.deepEqual(await asked(),[false]);
  // Desktop: never asked. Inside the application: reported as native, never invited.
  await arrive({invite:true,userAgent:desktop});

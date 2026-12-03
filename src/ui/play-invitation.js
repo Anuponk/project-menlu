@@ -93,6 +93,16 @@ export async function readPlayInvitation(client, native = false) {
   }
 }
 
+// #1192: what happened to the invitation of an invited account (shown, install,
+// open_app, later). Best effort: a failure never disturbs the player.
+export function reportPlayInvitationEvent(client, action) {
+  try {
+    void Promise.resolve(client.rpc('lumen_play_invitation_event', { p_action: action })).catch(
+      () => {},
+    );
+  } catch {}
+}
+
 // labels: { title, copy, install, open, stay }. Each action closes the screen once.
 export function createPlayInvitation({ document }) {
   let root = null;
