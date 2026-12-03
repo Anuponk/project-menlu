@@ -296,6 +296,36 @@ scores 0.6 or more against a quest of its constellation or the previous quest.
 Seeds derive from the plan seed, the adventure, the slot and the attempt, so a
 slot can be rebuilt alone. The output is a candidate file and a report; the
 catalogue, published IDs and saves are never written.
+## Dry run at the scale of the chapter (#1175, Jalon 2 point 6)
+
+The [dry run report](validation/chapter-ii-dry-run.md)
+(`scripts/generated/chapter-ii/dry-run-1000.json`, status
+`candidate-not-published`) holds the ten adventures 10 to 19 built in one pass,
+about 75 minutes on one core: 1,000 8×8 candidates from 3,123 lineages, each with
+one solution and finished by deduction alone, no symmetric copy and no
+near-duplicate among them or against the 880 Real Sky grids. The median rises at
+every adventure, from 149.75 to 193.75, with 17 to 19 measured reliefs per
+adventure. Its first adventure is the committed pilot, grid for grid.
+
+What the first pass with the original plan (peaks up to 241, 40 attempts per
+slot) showed, and what was changed:
+
+| | Peaks up to 241 | Peaks capped at 215 |
+|---|---|---|
+| Retained | 997 of 1,000 | 1,000 of 1,000 |
+| Duration | 2 h 13 | 1 h 15 |
+| Adventure 19 alone | 99 grids, 39 min | 100 grids, 14 min |
+| Lineages missing their target | 1,574 | 1,376 |
+
+The bottleneck was never diversity (68 and 66 rejections for closeness) but the highest targets: a slot at 210 or more needs 8 attempts on average
+against 1.7 below 170. One peak slot of Adventure 18 was only reached at the 55th
+attempt, so `attemptsPerSlot` is 80. Guardian layouts are unique within an
+adventure, not across the chapter: 528 different layouts for 1,000 grids.
+
+These candidates are not a catalogue: IDs are slot labels, nothing is published,
+and human play of rise → peak → relief sequences remains the acceptance step
+before any integration.
+
 ## Larger formats tried, not adopted (#1175, Jalon 2 point 5)
 
 8×8 is the largest published format. `scripts/chapter-ii-format-trial.mjs` builds

@@ -10,7 +10,7 @@ preuve du jeu la termine par déductions seules, sans hypothèse ni essai.
 
 | Aventure | Retenues | Manquantes | Candidates | Durée | Médiane | Min | Max | Respirations |
 |---|---|---|---|---|---|---|---|---|
-| 10 · Les Abysses | 100 | 0 | 198 | 287 s | 149.75 | 93.5 | 200.5 | 19 |
+| 10 · Les Abysses | 100 | 0 | 198 | 175 s | 149.75 | 93.5 | 200.5 | 19 |
 
 Rejets par motif :
 

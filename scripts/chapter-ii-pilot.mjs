@@ -49,7 +49,9 @@ export const CHAPTER_II = Object.freeze({
   }),
   // Quests of one constellation, or two quests in a row, must be further apart than catalogue-wide.
   neighbourCombined: 0.6,
-  attemptsPerSlot: 40,
+  // Attempts are tried in order, so raising this never changes a slot already filled.
+  // 40 left one peak slot of Adventure 18 empty; it is reached at the 55th attempt.
+  attemptsPerSlot: 80,
 });
 
 const FAMILY_ORDER = Object.keys(LINEAGE_FAMILIES);

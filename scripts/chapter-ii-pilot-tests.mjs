@@ -189,3 +189,40 @@ for (const cell of trial.cells) {
   assert.equal(cell.refused, 0);
 }
 console.log('Chapter II format trial: 9×9 reproducible, colours and committed trial coherent');
+
+// Dry run at scale (Jalon 2, point 6): the committed 1,000 candidates.
+const dryRun = JSON.parse(
+    fs.readFileSync(new URL('./generated/chapter-ii/dry-run-1000.json', import.meta.url), 'utf8'),
+  ),
+  thousand = dryRun.adventures.flatMap((adventure) => adventure.quests);
+assert.equal(dryRun.status, 'candidate-not-published');
+assert.deepEqual(dryRun.plan, JSON.parse(JSON.stringify(CHAPTER_II)));
+assert.equal(dryRun.adventures.length, 10);
+assert.equal(thousand.length, 1000);
+assert.equal(new Set(thousand.map((q) => q.id)).size, 1000);
+assert.equal(dryRun.diversity.duplicates.redundantBySymmetry, 0);
+assert.equal(dryRun.diversity.nearDuplicates.pairs, 0);
+for (const adventure of dryRun.adventures) {
+  assert.equal(adventure.quests.length, 100, adventure.name);
+  assert.equal(adventure.shortfall.length, 0, adventure.name);
+  assert.ok(adventure.curve.reliefs.length >= 15, 'Reliefs remain in ' + adventure.name);
+}
+for (const quest of thousand) {
+  assert.equal(quest.size, 8);
+  assert.equal(countSolutions(quest), 1, quest.id + ' has one solution');
+  assert.ok(hintSolvable(quest.reg), quest.id + ' is finished by deduction alone');
+  assert.ok(Math.abs(quest.logical.score - quest.target) <= CHAPTER_II.difficulty.tolerance);
+  assert.ok(quest.target <= CHAPTER_II.difficulty.peakCeiling);
+  assert.equal(quest.closestReference.combined < 0.75, true);
+}
+const medians = dryRun.adventures.map((adventure) => adventure.curve.median);
+assert.ok(
+  medians.every((value, i) => !i || value > medians[i - 1]),
+  'The typical level rises at every adventure',
+);
+// The first adventure of the dry run is the committed pilot, grid for grid.
+assert.deepEqual(
+  dryRun.adventures[0].quests.map((q) => [q.id, q.reg, q.sol]),
+  quests.map((q) => [q.id, q.reg, q.sol]),
+);
+console.log('Chapter II dry run: 1000 candidates, unique, deduction-only, rising medians');
