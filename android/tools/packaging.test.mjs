@@ -55,7 +55,14 @@ test('web permission requests can reach the non-exported Android notification ac
   const service=manifest.match(/<service\s+android:name="\.BillingDelegationService"[\s\S]*?<\/service>/)?.[0];
   assert.ok(service);
   assert.match(service,/android\.support\.customtabs\.trusted\.SMALL_ICON/);
-  assert.match(service,/@drawable\/ic_monochrome/);
+  // #1034 (1.0.10): the notification icon is a bitmap (a vector cannot be handed to the
+  // browser as a bitmap), byte for byte the web badge: white « L » on transparent.
+  assert.ok(service.includes('@drawable/ic_notification'));
+  const badge=readFileSync(root + 'app/src/main/res/drawable-nodpi/ic_notification.png');
+  assert.equal(badge.subarray(1,4).toString(),'PNG');
+  assert.equal(badge.readUInt32BE(16),96);assert.equal(badge.readUInt32BE(20),96);
+  assert.equal(badge[25],6,'the status bar icon needs its alpha channel');
+  assert.deepEqual(badge,readFileSync(new URL('../../src/ui/notification-badge.png',import.meta.url)));
   const delegation=read('app/src/main/java/fr/nopuna/lumen/BillingDelegationService.java');
   assert.match(delegation,/extends DelegationService/);
   assert.match(delegation,/NotificationDelegation\.handles\(commandName\)/);
