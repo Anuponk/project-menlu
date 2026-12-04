@@ -56,6 +56,8 @@
   "src/ui/play-invitation-panel.js",
   "scripts/play-invitation-tests.mjs",
   "scripts/play-invitation-browser.mjs",
+  "src/ui/google-direct.js",
+  "scripts/google-direct-tests.mjs",
   "src/ui/seven-days.js",
   "scripts/seven-days-tests.mjs"
 ]

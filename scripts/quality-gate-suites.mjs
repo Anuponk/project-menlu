@@ -6,6 +6,7 @@ export const nodeSuites=[
  'chapter-ii-grids-tests.mjs',
  'play-invitation-tests.mjs',
  'seven-days-tests.mjs',
+ 'google-direct-tests.mjs',
  'competition-ranking-tests.mjs',
  'competition-postgrest-tests.mjs',
  'daily-attempt-storage-tests.mjs',
