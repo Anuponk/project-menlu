@@ -18,7 +18,7 @@ export function resolveChallengeQuest(challenge){
   const revision=challenge.grid_revision??challenge.gridRevision??0;
   if(revision===(quest.gridRevision??0))return quest;
   if(revision===0)return originalById.get(quest.id);
-  if(revision===1){const historical=canonicalQuestAtGridRevision(quest.id,revision);if(historical)return historical;}
+  if(revision===1||revision===quest.previousGridRevision){const historical=canonicalQuestAtGridRevision(quest.id,revision);if(historical)return historical;}
   throw Error('Unknown challenge grid revision');
  }
  if(legacy==null)throw Error("Challenge has no quest identity");

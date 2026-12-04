@@ -81,6 +81,7 @@ export default Object.freeze({
   'results.statusMissing': " · unearned",
   'results.noTime': "No official time yet for this version of the puzzle",
   'results.reviewQuest': "YOUR RESULTS · QUEST {number}",
+  'results.historicalGridRecord': "Record on the previous grid: {time}",
   'results.bestForPuzzle': "Your best results for this puzzle",
   'results.questWaiting': "Ready to play · This quest awaits",
   'results.ready': "Ready to play",

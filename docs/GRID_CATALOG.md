@@ -425,3 +425,34 @@ La migration candidate `20261104191554_adventure_05_catalogue.sql` ajoute les
 profils, droits, badges ou monnaie. Sa préparation n’autorise pas son activation.
 La publication exige CI, recette, décision serveur distincte et read-back du
 déploiement ; ne pas annoncer l’aventure disponible sur la seule génération.
+
+## Petite Ourse : remplacement ciblé en révision 3 (#1226)
+
+Proposition en recette, **ne pas fusionner ni activer tant que le serveur
+n'est pas validé**. Seules les dix quêtes de la Petite Ourse (871–880) changent
+de plateau. Les mêmes identifiants, ordre, accès, récompenses et badges acquis
+sont conservés ; aucun reset ni backfill joueur. Les dix placements de
+gardiens sont distincts même après rotation ou miroir, les profils de déduction
+diffèrent et les niveaux Maître suivent une progression avec respirations.
+`petite-ourse-grids-v3.json` conserve les identifiants des grilles, les preuves,
+les familles du générateur et les graines choisies. `petite-ourse-grid-tests.mjs`
+vérifie ces propriétés et reconstitue les deux versions sans serveur.
+
+La révision 2 reste disponible pour les défis et les grilles du jour qui la
+référencent. Dans le bilan, un record de révision 2 est présenté à part
+(« Record sur l’ancienne grille »), jamais pris pour le chrono de la révision 3.
+Le rejeu ajoute un nouveau chrono sans écraser l’ancien, en conservant
+l’avancement et les badges ; la preuve locale ne remplace pas la recette SQL.
+
+Avant publication, valider sur une copie de la base le contrat avec un profil
+déjà joué : l’ancienne projection cloud doit rester valide à l’identique lors
+des sauvegardes suivantes ; un nouveau rejeu qualifié doit conserver le chrono
+précédent, les badges, la première victoire et les droits. Ne jamais utiliser
+`reset_replaced_quests`. Vérifier aussi les tentatives et captures hors ligne
+déjà en attente, l’ouverture des défis historiques et l’effet de
+`ranking_points_on_revision` sur les points acquis. La révision serveur ne
+doit pas être mise à jour isolément : le déclencheur recalcule les classements
+de groupe sur la seule révision active, et le garde de sauvegarde existant
+compare la révision projetée à la révision active. La stratégie de conservation
+des classements de groupe et la validation de la double révision côté serveur
+sont des prérequis, pas des changements appliqués par cette PR.

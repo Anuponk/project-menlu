@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {canonicalQuestList} from '../src/campaign/canonical-quests.js';
 import {canonicalQuestListForRevision} from '../src/campaign/canonical-quests.js';
 import {rateLogicalDifficulty} from '../src/game/logical-difficulty.js';
 import {logicalDifficultyTier,LOGICAL_DIFFICULTY_THRESHOLDS} from '../src/campaign/logical-difficulty-bands.js';
@@ -14,7 +13,7 @@ import manifest from '../content/generated/logical-grids-v2.json' with {type:'js
 import fs from 'node:fs';
 import {createDurableCanonicalVictoryOutbox} from '../src/persistence/durable-canonical-outbox.js';
 import {replayCanonicalVictoryOutbox} from '../src/persistence/canonical-outbox.js';
-const all=canonicalQuestList(),protectedPacks=['base-real-sky','real-adventure-02','real-adventure-03','real-adventure-04'];
+const all=canonicalQuestListForRevision(2),protectedPacks=['base-real-sky','real-adventure-02','real-adventure-03','real-adventure-04'];
 // Exact protection is kept: only the owner-approved #650/#692 boards are
 // compared at revision 0; onboarding-grids-650-tests audits their replacement.
 const onboardingIds=new Set(onboarding650.quests.map(q=>q.id)),revisionZero=new Map(canonicalQuestListForRevision(0).map(q=>[q.id,q]));
@@ -52,7 +51,7 @@ for(const entry of manifest.quests){
  }
  const earlier=resolveChallengeQuest({stable_quest_id:quest.id,grid_revision:entry.previousGridRevision});
  assert.equal(hash(earlier),hash(before),'Older challenge retains exact board');
- assert.equal(hash(resolveChallengeQuest({stable_quest_id:quest.id,grid_revision:quest.gridRevision})),hash(quest));
+ assert.equal(hash(resolveChallengeQuest({stable_quest_id:quest.id,grid_revision:quest.gridRevision})),hash(quest),'Revision-2 social links retain their board');
  metrics.set(quest.id,logic);
 }
 assert.equal(changed,manifest.stats.changed);assert.equal(retained,manifest.stats.preserved);

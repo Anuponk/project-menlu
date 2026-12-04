@@ -82,6 +82,7 @@ export default Object.freeze({
   'results.statusMissing': " · no conseguida",
   'results.noTime': "Aún no hay tiempo oficial en esta versión de la cuadrícula",
   'results.reviewQuest': "TU BALANCE · MISIÓN {number}",
+  'results.historicalGridRecord': "Récord en la cuadrícula anterior: {time}",
   'results.bestForPuzzle': "Tus mejores resultados en esta cuadrícula",
   'results.questWaiting': "Por jugar · Esta misión te espera",
   'results.ready': "Por jugar",

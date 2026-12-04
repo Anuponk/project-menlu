@@ -7276,7 +7276,7 @@ function fillSavedPerformance(quest,model){
  document.getElementById('skyRevealResults').hidden=false;document.getElementById('skyRevealContinue').hidden=true;
  for(const id of ['skyRevealTime','skyRevealRewards'])document.getElementById(id).hidden=false;
  setVictoryTime(model.time);
- const record=document.getElementById('skyRevealRecord');if(record){record.textContent='';record.hidden=true;record.classList.remove('personal-record-new')}
+ const record=document.getElementById('skyRevealRecord');if(record){record.textContent=model.historicalTime||'';record.hidden=!record.textContent;record.classList.remove('personal-record-new')}
  renderVictoryRewards(model.slots);
  const rankingExpected=!(qaActive||!lumenUser);
  document.getElementById('skyRevealPerformance')?.classList.toggle('victory-performance-ranked',rankingExpected);
