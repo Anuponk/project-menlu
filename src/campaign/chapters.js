@@ -12,6 +12,7 @@ export const CHAPTERS = Object.freeze([
     number: 1,
     skyId: BASE_SKY_ID,
     titleKey: 'chapter.realSky',
+    shortKey: 'chapter.realSkyShort',
     // The drawing of a real constellation is always shown.
     veiledUntilFirstWin: false,
   }),
@@ -20,6 +21,7 @@ export const CHAPTERS = Object.freeze([
     number: 2,
     skyId: IMAGINARY_SKY_ID,
     titleKey: 'chapter.imaginarySky',
+    shortKey: 'chapter.imaginarySkyShort',
     // An imaginary drawing stays hidden until one quest of its constellation is won.
     veiledUntilFirstWin: true,
   }),
@@ -36,7 +38,16 @@ export function modelChapters(model) {
   }).filter(Boolean);
 }
 
-// The header names the chapter only once the map holds more than one.
+// The chapter an adventure belongs to, however many chapters the map holds: the page
+// line of Mon ciel always says it (« Chapitre I · Aventure 1 / 9 »).
+export function chapterOfPack(model, pack) {
+  return (
+    modelChapters(model).find((item) => item.packs.some((entry) => entry.id === pack?.id))
+      ?.chapter ?? null
+  );
+}
+
+// The full title line (chapter and sky) appears only once the map holds more than one.
 export function chapterHeading(model, pack) {
   const present = modelChapters(model);
   if (present.length < 2) return null;

@@ -60,7 +60,8 @@ test('chapters are the skies of the content model, with stable ids', () => {
   assert.equal(chapterOfSky('real-sky').id, 'chapter-01');
   assert.equal(chapterOfSky('unknown'), null);
   for (const locale of Object.values(locales))
-    for (const chapter of CHAPTERS) assert.ok(locale.messages[chapter.titleKey], chapter.titleKey);
+    for (const chapter of CHAPTERS)
+      for (const key of [chapter.titleKey, chapter.shortKey]) assert.ok(locale.messages[key], key);
 });
 
 test('the published catalogue holds Chapter I only: no heading, no transition', () => {
@@ -267,7 +268,7 @@ test('the sky places every constellation once, in the frame, without overlap', (
   }
 });
 
-test('the sequence: last victory first, nine overlapping waves, all drawn by 16 s, 24 s in all', () => {
+test('the sequence: last victory first, then one by one in a shuffled order, all drawn by 16 s, 24 s in all', () => {
   const waves = realWaves();
   assert.equal(waves.length, 9);
   const scene = chapterSkyScene({ waves, opening: 'real-05', aspect: 0.8 });
@@ -291,18 +292,31 @@ test('the sequence: last victory first, nine overlapping waves, all drawn by 16 
     others.every((f) => f.delay + CHAPTER_SEQUENCE.figureDraw <= CHAPTER_SEQUENCE.reconstruction),
     'every constellation is drawn by 16 s',
   );
-  const starts = Array.from({ length: 9 }, (_, wave) =>
-    others.filter((f) => f.wave === wave).map((f) => f.delay),
+  // One at a time, evenly spread, and not in reading order: neither the order of the
+  // sky (left to right, top to bottom) nor adventure after adventure.
+  const byTime = [...others].sort((a, b) => a.delay - b.delay);
+  assert.deepEqual(
+    byTime.map((f) => f.rank),
+    others.map((_, index) => index),
   );
-  starts.forEach((list, wave) => {
-    assert.equal(Math.min(...list), CHAPTER_SEQUENCE.opening + wave * CHAPTER_SEQUENCE.waveStep);
-    assert.equal(new Set(list).size, list.length, 'staggered starts inside a wave');
-    if (wave)
-      assert.ok(
-        Math.min(...list) < Math.max(...starts[wave - 1]) + CHAPTER_SEQUENCE.figureDraw,
-        'a wave starts while the previous one is still being drawn',
-      );
-  });
+  assert.equal(byTime[0].delay, CHAPTER_SEQUENCE.opening);
+  const gaps = byTime.slice(1).map((f, index) => f.delay - byTime[index].delay);
+  assert.ok(Math.min(...gaps) >= 100 && Math.max(...gaps) <= 180, 'one by one: ' + gaps.join());
+  const position = new Map(scene.placed.map((f, index) => [f.id, index]));
+  const jumps = byTime
+    .slice(1)
+    .map((f, index) => position.get(f.id) - position.get(byTime[index].id));
+  assert.ok(jumps.filter((jump) => jump === 1).length < 6, 'not in reading order');
+  assert.ok(jumps.filter((jump) => jump < 0).length > 25, 'goes back and forth across the sky');
+  assert.ok(
+    byTime.slice(1).filter((f, index) => f.wave !== byTime[index].wave).length > 60,
+    'adventures are mixed',
+  );
+  assert.deepEqual(
+    chapterSkyScene({ waves, opening: 'real-05', aspect: 0.8 }),
+    scene,
+    'same order at every showing',
+  );
   assert.ok(
     CHAPTER_SEQUENCE.complete - CHAPTER_SEQUENCE.reconstruction >= 4000,
     'four still seconds',
@@ -320,8 +334,31 @@ test('the sequence: last victory first, nine overlapping waves, all drawn by 16 
   assert.equal(svg.split('class="chapter-figure is-opening"').length - 1, 1);
   const lines = waves.flat().reduce((sum, f) => sum + f.edges.length, 0);
   assert.equal(svg.split(/L[0-9]/).length - 1, lines);
+  // Each constellation has its burst, and its stars come one by one in their own order.
+  assert.equal(svg.split('class="chapter-burst"').length - 1, 88);
+  const stars = waves.flat().reduce((sum, f) => sum + f.pts.length, 0);
+  assert.equal(svg.split('style="--star:').length - 1, stars);
+  const turns = [...svg.matchAll(/<g class="chapter-stars">(.*?)<\/g>/g)].map((group) =>
+    [...group[1].matchAll(/--star:(\d+)ms/g)].map((star) => Number(star[1])),
+  );
+  assert.ok(
+    turns.every((list) => new Set(list).size === list.length),
+    'no two stars of a constellation at the same instant',
+  );
+  assert.ok(
+    turns.filter(
+      (list) => list.length > 3 && list.some((value, index) => index && value < list[index - 1]),
+    ).length > 60,
+    'stars are not lit in drawing order',
+  );
+  assert.ok(
+    scene.placed.every(
+      (f, index) => f.opening || Math.max(...turns[index]) < CHAPTER_SEQUENCE.starsIn,
+    ),
+  );
   const still = chapterSkySvg(scene, { still: true });
   assert.equal(still.includes('--delay'), false, 'the mirror is the final picture, not animated');
+  assert.equal(still.includes('--star') || still.includes('chapter-burst'), false);
   assert.equal(chapterSkySvg(chapterSkyScene({ waves: [] })).includes('<g class'), false);
 });
 
@@ -360,6 +397,58 @@ test('« Passer » leads straight to the final screen, which names both chapters
   );
   assert.ok(find(root, 'chapter-mirror').innerHTML.includes('chapter-figure'));
   assert.deepEqual(timers.length, 1, 'one timer: the end of the sequence');
+  // With sounds: the opening at once, one cue per other constellation at its own
+  // instant, the bouquet at 16 s, the water at 20 s; « Passer » silences what is left.
+  {
+    const cues = [];
+    const pending = new Map();
+    let id = 0;
+    const heard = [];
+    const sounding = createChapterCelebration({
+      document: fakeDocument(),
+      reducedMotion: () => false,
+      setTimer: (run, ms) => {
+        pending.set(++id, run);
+        cues.push(ms);
+        return id;
+      },
+      clearTimer: (timer) => pending.delete(timer),
+      sounds: {
+        opening: (count) => heard.push(['opening', count]),
+        pop: (rank, count) => heard.push(['pop', rank, count]),
+        complete: () => heard.push(['complete']),
+        abyss: () => heard.push(['abyss']),
+      },
+    });
+    sounding.show({ labels, waves: realWaves() });
+    assert.equal(heard.length, 1);
+    assert.equal(heard[0][0], 'opening');
+    assert.equal(cues.length, 1 + 87 + 2);
+    assert.equal(cues.filter((ms) => ms === CHAPTER_SEQUENCE.reconstruction).length, 1);
+    assert.equal(cues.filter((ms) => ms === CHAPTER_SEQUENCE.complete).length, 1);
+    assert.equal(new Set(cues).size, cues.length, 'never two cues at the same instant');
+    [...pending.values()].slice(1, 4).forEach((run) => run());
+    assert.deepEqual(
+      heard.slice(1).map(([name, , count]) => [name, count]),
+      [
+        ['pop', 87],
+        ['pop', 87],
+        ['pop', 87],
+      ],
+    );
+    sounding.skip();
+    assert.equal(pending.size, 0, '« Passer » clears every cue still to come');
+    const quiet = [];
+    const reduced = createChapterCelebration({
+      document: fakeDocument(),
+      reducedMotion: () => true,
+      setTimer: () => assert.fail('no timer'),
+      clearTimer: () => {},
+      sounds: { opening: () => quiet.push(1), pop: () => quiet.push(1) },
+    });
+    reduced.show({ labels, waves: realWaves() });
+    assert.deepEqual(quiet, [], 'reduced motion plays no sound');
+  }
   const skip = find(root, 'chapter-skip');
   assert.equal(document.activeElement, skip);
   assert.equal(root.classList.contains('is-settled'), false);

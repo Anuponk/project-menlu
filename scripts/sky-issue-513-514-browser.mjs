@@ -35,7 +35,7 @@ export async function verifySkyIssueRegressions({send,evaluate},url){
    if(index)assert.equal(await step(1),true,'› reaches '+pack.id);
    const view=await evaluate(`(()=>{const head=document.querySelector('#v2Sky .v2-sky-adventure'),r=head.getBoundingClientRect(),range=document.createRange();range.selectNodeContents(head);const text=range.getBoundingClientRect();
     return {page:document.querySelector('#v2Sky .v2-sky-page').textContent,inside:text.left>=-1&&text.right<=innerWidth+1,overflow:document.documentElement.scrollWidth-innerWidth,focused:document.activeElement?.dataset.v2Step??null,notice:document.getElementById('adventureNotice').hidden}})()`);
-   assert.equal(view.page,'Aventure '+(index+1)+' / '+CONTENT_PACKS.length);
+   assert.equal(view.page,'Chapitre I · Aventure '+(index+1)+' / '+CONTENT_PACKS.length);
    assert.equal(view.notice,true,pack.id+' is browsable for a completed profile');
    assert(view.inside,'Complete adventure title: '+JSON.stringify({width,...view}));
    assert(view.overflow<=1,'No horizontal page overflow');
@@ -47,7 +47,7 @@ export async function verifySkyIssueRegressions({send,evaluate},url){
   // D2/D10/D14: Mon ciel keeps the browsed adventure between tabs; a new start returns
   // to the active quest's adventure.
   await evaluate(`document.querySelector('#v2Nav [data-v2-tab="play"]').click()`);await openSky();
-  assert.equal(await page(),'Aventure '+CONTENT_PACKS.length+' / '+CONTENT_PACKS.length,'Mon ciel keeps the browsed adventure between tabs');
+  assert.equal(await page(),'Chapitre I · Aventure '+CONTENT_PACKS.length+' / '+CONTENT_PACKS.length,'Mon ciel keeps the browsed adventure between tabs');
   await navigateAndWait({send,evaluate},'Page.reload',{ignoreCache:true});
   for(let i=0;i<100&&!(await evaluate('!!window.lumenDiagnostics?.uxArrived?.()'));i++)await sleep(50);
   await openSky();
