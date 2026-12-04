@@ -425,3 +425,26 @@ La migration candidate `20261104191554_adventure_05_catalogue.sql` ajoute les
 profils, droits, badges ou monnaie. Sa préparation n’autorise pas son activation.
 La publication exige CI, recette, décision serveur distincte et read-back du
 déploiement ; ne pas annoncer l’aventure disponible sur la seule génération.
+
+## Ciel réel : lot ciblé de diversité, hors catalogue (#1229)
+
+Le lot candidat contient uniquement 16 remplacements : Lyre (Q2, Q3, Q4, Q7),
+Gémeaux (Q3, Q4, Q6, Q7, Q8), Poisson austral (Q1, Q4–Q9). La sélection couvre
+les 48 paires d’origine qui partageaient à la fois un placement de Gardiens
+à symétrie près et des territoires proches dans ces trois constellations. Le
+catalogue de production ne lit pas ce fichier de test.
+
+Les tailles et identifiants sont vérifiés par
+`node scripts/real-sky-diversity-lot-1-tests.mjs`, qui compare aussi les
+catalogues à la taille et recalcule unicité, résolution par les aides et
+proximité. Les scores de logique restent proches de chaque quête d’origine
+(écart maximum 6 en 6×6 et 4 en 8×8), pas de territoire singleton. Aucun
+autre modèle ni grille d’apprentissage ne change.
+
+Avant activation, publier et valider le parcours Petite Ourse #1226, puis
+étendre et tester la préservation côté serveur de la version 0 des neuf
+quêtes historiques (commandes à index historique et temps non versionnés,
+séparément des sept quêtes v2 du Poisson austral). Conserver le registre
+historique de grille, les preuves et les enregistrements à leur version ; ne
+pas réinitialiser de comptes. Ne pas traiter une preuve uniquement locale
+comme vérification d’une sauvegarde réelle.
