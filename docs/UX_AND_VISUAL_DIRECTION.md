@@ -1079,6 +1079,24 @@ pendant le jeu.
 
 A full-screen starry dialog over Mon ciel, for an account an administrator chose: title « Ton ciel t'attend dans l'application », one sentence telling to sign in with the same account, then three actions in this order: « Installer depuis Google Play » (gold, the closed-test opt-in page), « J'ai déjà l'application : l'ouvrir » (outlined), « Continuer sur le Web » (plain text, always present; Escape does the same). It never appears over a grid, never twice in a session, never on iOS, desktop, for a guest or inside the application, and it installs nothing by itself.
 
+## Validated figures of the Real Sky (#1212)
+
+Nineteen constellations of Chapter I are drawn with the figure the owner validated on
+4 December 2026 (board of the 88): Mensa, Antlia, Fornax, Sextans, Telescopium, Apus,
+Caelum, Chamaeleon, Horologium, Pyxis, Microscopium, Indus, Aries, Camelopardalis, Leo
+Minor, Norma, Ophiuchus, Piscis Austrinus and Tucana. The 69 others keep their figure.
+One choice serves every surface (`verifiedAstronomicalFigure`): the cards and the
+detail of Mon ciel, the quest reveal, the constellation, adventure and mastery
+celebrations, the end of Chapter I and the shared image.
+
+- The number of lights and the tiers still come from the quests won. A richer figure
+  shows more real stars and fewer decorative reward lights; the total is unchanged.
+- Stars the figure already had are lit first, so a returning player finds what they
+  knew; the added stars come next. Mensa: γ and μ first, then η, then α.
+- Nothing is animated differently: arrival, reduced motion and victory tiers are the
+  existing ones.
+- Sources and licences: `docs/ASTRONOMY_DATA_ATTRIBUTION.md`; credits in Mon espace.
+
 ## Chapter II in Mon ciel and the chapter transition (#1175, Jalon 1)
 
 Not visible to players while Chapter I is the only published chapter, except the

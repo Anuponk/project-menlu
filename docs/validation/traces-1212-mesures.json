@@ -1,0 +1,320 @@
+[
+ {
+  "width": 320,
+  "id": "iau-men",
+  "state": "complete",
+  "overview": {
+   "stars": 4,
+   "lit": 4,
+   "lines": 4,
+   "linesOn": 4,
+   "secondary": 6,
+   "width": 117,
+   "height": 62,
+   "minStarGapPx": 21.2,
+   "inside": true
+  },
+  "detail": {
+   "stars": 4,
+   "lit": 4,
+   "lines": 4,
+   "linesOn": 4,
+   "secondary": 6,
+   "width": 250,
+   "height": 84,
+   "minStarGapPx": 33.9,
+   "inside": true
+  }
+ },
+ {
+  "width": 320,
+  "id": "iau-ari",
+  "state": "complete",
+  "overview": {
+   "stars": 10,
+   "lit": 10,
+   "lines": 12,
+   "linesOn": 12,
+   "secondary": 0,
+   "width": 117,
+   "height": 62,
+   "minStarGapPx": 7.6,
+   "inside": true
+  },
+  "detail": {
+   "stars": 10,
+   "lit": 10,
+   "lines": 12,
+   "linesOn": 12,
+   "secondary": 0,
+   "width": 250,
+   "height": 84,
+   "minStarGapPx": 10.3,
+   "inside": true
+  }
+ },
+ {
+  "width": 320,
+  "id": "real-adventure-03-new-06",
+  "state": "complete",
+  "overview": {
+   "stars": 17,
+   "lit": 17,
+   "lines": 18,
+   "linesOn": 18,
+   "secondary": 0,
+   "width": 117,
+   "height": 62,
+   "minStarGapPx": 1.6,
+   "inside": true
+  },
+  "detail": {
+   "stars": 17,
+   "lit": 17,
+   "lines": 18,
+   "linesOn": 18,
+   "secondary": 0,
+   "width": 250,
+   "height": 84,
+   "minStarGapPx": 2.2,
+   "inside": true
+  }
+ },
+ {
+  "width": 320,
+  "id": "iau-hor",
+  "state": "complete",
+  "overview": {
+   "stars": 6,
+   "lit": 6,
+   "lines": 5,
+   "linesOn": 5,
+   "secondary": 4,
+   "width": 117,
+   "height": 62,
+   "minStarGapPx": 4.2,
+   "inside": true
+  },
+  "detail": {
+   "stars": 6,
+   "lit": 6,
+   "lines": 5,
+   "linesOn": 5,
+   "secondary": 4,
+   "width": 250,
+   "height": 84,
+   "minStarGapPx": 6.3,
+   "inside": true
+  }
+ },
+ {
+  "width": 320,
+  "id": "iau-psa",
+  "state": "complete",
+  "overview": {
+   "stars": 8,
+   "lit": 8,
+   "lines": 9,
+   "linesOn": 9,
+   "secondary": 2,
+   "width": 117,
+   "height": 62,
+   "minStarGapPx": 5,
+   "inside": true
+  },
+  "detail": {
+   "stars": 8,
+   "lit": 8,
+   "lines": 9,
+   "linesOn": 9,
+   "secondary": 2,
+   "width": 250,
+   "height": 84,
+   "minStarGapPx": 8.3,
+   "inside": true
+  }
+ },
+ {
+  "width": 390,
+  "id": "iau-men",
+  "state": "complete",
+  "overview": {
+   "stars": 4,
+   "lit": 4,
+   "lines": 4,
+   "linesOn": 4,
+   "secondary": 6,
+   "width": 152,
+   "height": 62,
+   "minStarGapPx": 25,
+   "inside": true
+  },
+  "detail": {
+   "stars": 4,
+   "lit": 4,
+   "lines": 4,
+   "linesOn": 4,
+   "secondary": 6,
+   "width": 250,
+   "height": 84,
+   "minStarGapPx": 33.9,
+   "inside": true
+  }
+ },
+ {
+  "width": 390,
+  "id": "iau-ari",
+  "state": "complete",
+  "overview": {
+   "stars": 10,
+   "lit": 10,
+   "lines": 12,
+   "linesOn": 12,
+   "secondary": 0,
+   "width": 152,
+   "height": 62,
+   "minStarGapPx": 7.6,
+   "inside": true
+  },
+  "detail": {
+   "stars": 10,
+   "lit": 10,
+   "lines": 12,
+   "linesOn": 12,
+   "secondary": 0,
+   "width": 250,
+   "height": 84,
+   "minStarGapPx": 10.3,
+   "inside": true
+  }
+ },
+ {
+  "width": 390,
+  "id": "real-adventure-03-new-06",
+  "state": "complete",
+  "overview": {
+   "stars": 17,
+   "lit": 17,
+   "lines": 18,
+   "linesOn": 18,
+   "secondary": 0,
+   "width": 152,
+   "height": 62,
+   "minStarGapPx": 1.6,
+   "inside": true
+  },
+  "detail": {
+   "stars": 17,
+   "lit": 17,
+   "lines": 18,
+   "linesOn": 18,
+   "secondary": 0,
+   "width": 250,
+   "height": 84,
+   "minStarGapPx": 2.2,
+   "inside": true
+  }
+ },
+ {
+  "width": 390,
+  "id": "iau-hor",
+  "state": "complete",
+  "overview": {
+   "stars": 6,
+   "lit": 6,
+   "lines": 5,
+   "linesOn": 5,
+   "secondary": 4,
+   "width": 152,
+   "height": 62,
+   "minStarGapPx": 4.7,
+   "inside": true
+  },
+  "detail": {
+   "stars": 6,
+   "lit": 6,
+   "lines": 5,
+   "linesOn": 5,
+   "secondary": 4,
+   "width": 250,
+   "height": 84,
+   "minStarGapPx": 6.3,
+   "inside": true
+  }
+ },
+ {
+  "width": 390,
+  "id": "iau-psa",
+  "state": "complete",
+  "overview": {
+   "stars": 8,
+   "lit": 8,
+   "lines": 9,
+   "linesOn": 9,
+   "secondary": 2,
+   "width": 152,
+   "height": 62,
+   "minStarGapPx": 6.1,
+   "inside": true
+  },
+  "detail": {
+   "stars": 8,
+   "lit": 8,
+   "lines": 9,
+   "linesOn": 9,
+   "secondary": 2,
+   "width": 250,
+   "height": 84,
+   "minStarGapPx": 8.3,
+   "inside": true
+  }
+ },
+ {
+  "width": 390,
+  "id": "iau-men",
+  "state": "0/10",
+  "detail": {
+   "stars": 4,
+   "lit": 0,
+   "lines": 4,
+   "linesOn": 0,
+   "secondary": 6,
+   "width": 250,
+   "height": 84,
+   "minStarGapPx": 33.9,
+   "inside": true
+  }
+ },
+ {
+  "width": 390,
+  "id": "iau-men",
+  "state": "2/10",
+  "detail": {
+   "stars": 4,
+   "lit": 2,
+   "lines": 4,
+   "linesOn": 0,
+   "secondary": 6,
+   "width": 250,
+   "height": 84,
+   "minStarGapPx": 33.9,
+   "inside": true
+  }
+ },
+ {
+  "width": 390,
+  "id": "iau-men",
+  "state": "3/10",
+  "detail": {
+   "stars": 4,
+   "lit": 3,
+   "lines": 4,
+   "linesOn": 2,
+   "secondary": 6,
+   "width": 250,
+   "height": 84,
+   "minStarGapPx": 33.9,
+   "inside": true
+  }
+ }
+]

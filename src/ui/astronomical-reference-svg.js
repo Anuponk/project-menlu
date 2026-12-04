@@ -21,6 +21,9 @@ export function astronomicalIllumination(entry,earned,total){
  const slots=Math.max(0,Math.floor(Number(total)||0));
  const lit=Math.min(slots,Math.max(0,Math.floor(Number(earned)||0)));
  const ordered=[],seen=new Set();
+ // #1212: a validated figure gives its own order (the stars it already had first), so
+ // that the stars a player knew stay lit when the figure gains new ones.
+ if(Array.isArray(figure.order))for(const i of figure.order)if(Number.isInteger(i)&&i>=0&&i<figure.pts.length&&!seen.has(i)){seen.add(i);ordered.push(i)}
  for(const [a,b] of figure.edges){
   for(const i of [a,b])if(Number.isInteger(i)&&i>=0&&i<figure.pts.length&&!seen.has(i)){seen.add(i);ordered.push(i)}
  }
