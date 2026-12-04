@@ -62,4 +62,13 @@ export default Object.freeze({
   'adventure.real-adventure-07': "Los viajeros del alba",
   'adventure.real-adventure-08': "Los guardianes de la inmensidad",
   'adventure.real-adventure-09': "El cielo reunido",
+  'adventure.imaginary-adventure-11': "Los Jardines sumergidos",
+  'adventure.imaginary-adventure-12': "La Ciudad de cristal",
+  'adventure.imaginary-adventure-13': "El Bosque de los mil ojos",
+  'adventure.imaginary-adventure-14': "El Desierto de los relojes",
+  'adventure.imaginary-adventure-15': "Las Islas del viento",
+  'adventure.imaginary-adventure-16': "La Forja de las tormentas",
+  'adventure.imaginary-adventure-17': "El Carnaval de las lunas",
+  'adventure.imaginary-adventure-18': "La Biblioteca de los sueños",
+  'adventure.imaginary-adventure-19': "El Cielo al revés",
 });
