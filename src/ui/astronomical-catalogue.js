@@ -1,6 +1,11 @@
 // Display-only astronomical reference for Mon ciel.
 // Never overwrite canonical star order: cloud saved star indices are immutable.
 import atlas from "../data/astronomy/stellarium-western-figures.json" with {type:"json"};
+// #1212: the display selection of LUMEN V2. Nineteen constellations of the Real Sky take a
+// figure validated by the owner (Stellarium Modern (IAU), H. A. Rey, or a Lumen proposal
+// on Hipparcos II positions); the Western atlas above stays the reference of the 69 others
+// and is not modified. Built offline by scripts/build-v2-validated-figures.mjs.
+import validated from "../data/astronomy/v2-validated-figures.json" with {type:"json"};
 import {CONTENT_CONSTELLATIONS} from "../campaign/content.js";
 import {imaginaryFigure} from "../campaign/chapter-ii-figures.js";
 
@@ -35,8 +40,28 @@ export function verifiedAstronomicalFigure(entry){
  const source=sourceCode(iau),figure=iau&&atlas.figures[source];
  if(!figure||figure.iau!==source||!Array.isArray(figure.pts)||!Array.isArray(figure.edges)
   ||figure.pts.length!==figure.count||figure.count===0)return null;
+ const chosen=validatedFigure(iau);
+ if(chosen)return chosen;
  return iau===source?figure:Object.freeze({...figure,iau,sourceIau:source});
 }
+// One shared choice for every surface that draws a real constellation: Mon ciel, the
+// constellation screen, the quest reveal, the celebrations and the end of Chapter I.
+// A malformed entry is ignored and the Western figure is drawn.
+const validatedFigures=new Map();
+function validatedFigure(iau){
+ if(validatedFigures.has(iau))return validatedFigures.get(iau);
+ const figure=validated.figures[iau];
+ const usable=!!figure&&figure.iau===iau&&Array.isArray(figure.pts)&&Array.isArray(figure.edges)&&figure.count>0
+  &&figure.pts.length===figure.count&&Array.isArray(figure.hipIds)&&figure.hipIds.length===figure.count
+  &&figure.edges.every(pair=>Array.isArray(pair)&&pair.length===2&&pair.every(i=>Number.isInteger(i)&&i>=0&&i<figure.count))
+  &&Array.isArray(figure.order)&&figure.order.length===figure.count&&new Set(figure.order).size===figure.count
+  &&figure.order.every(i=>Number.isInteger(i)&&i>=0&&i<figure.count);
+ const result=usable?Object.freeze({...figure,validated:true}):null;
+ validatedFigures.set(iau,result);
+ return result;
+}
+export function validatedFigureCodes(){return Object.keys(validated.figures)}
 // A visual reference, not a conversion of historical star progress. Lumen's
 // lit count is displayed independently until explicit legacyIndex->HIP review.
-export function astronomyVisualMetadata(){return {source:"Stellarium Western",license:"CC BY-SA",coverage:atlas.summary};}
+export function astronomyVisualMetadata(){return {source:"Stellarium Western",license:"CC BY-SA",coverage:atlas.summary,
+ validated:{count:Object.keys(validated.figures).length,validatedOn:validated.validatedOn,sources:validated.sources}};}

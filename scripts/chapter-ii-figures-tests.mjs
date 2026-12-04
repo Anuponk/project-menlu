@@ -23,6 +23,9 @@ import {
 const atlas = JSON.parse(
   readFileSync(new URL('../src/data/astronomy/stellarium-western-figures.json', import.meta.url)),
 );
+const validated = JSON.parse(
+  readFileSync(new URL('../src/data/astronomy/v2-validated-figures.json', import.meta.url)),
+);
 const all = CHAPTER_II_FIGURE_ADVENTURES.flatMap((a) => a.constellations);
 
 // Shape signature independent of position and size: sorted points on a coarse grid.
@@ -99,7 +102,8 @@ test('no two imaginary figures share a shape, and none copies a real constellati
     assert.equal(seen.get(key), undefined, id + ' repeats ' + seen.get(key));
     seen.set(key, id);
   }
-  for (const real of Object.values(atlas.figures))
+  // #1212: the Western figures and the nineteen validated for LUMEN V2.
+  for (const real of [...Object.values(atlas.figures), ...Object.values(validated.figures)])
     assert.equal(seen.get(signature(real)), undefined, real.iau + ' is copied');
 });
 
