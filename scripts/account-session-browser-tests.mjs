@@ -151,6 +151,11 @@ window.supabase={createClient(url,key,options){
   }
   return {data:{session}};
  },onAuthStateChange(fn){callback=fn},
+ // #876: the direct Google sign-in hands an identity token and a nonce to Supabase.
+ signInWithIdToken:async(args)=>{(window.__idTokenCalls??=[]).push({provider:args.provider,token:args.token,nonce:args.nonce,keys:Object.keys(args).sort().join()});
+  if(sessionStorage.getItem('fixtureIdTokenRefused')==='1')return {data:{session:null},error:{message:'refused',status:400}};
+  window.__authCalls.push('id_token');set('SIGNED_IN',{user:{id:'fixture-player'}});return {data:{session},error:null}},
+ signInWithOAuth:async(args)=>{window.__authCalls.push('oauth:'+args.provider);return {error:null}},
  signInWithPassword:async()=>{window.__authCalls.push('password');set('SIGNED_IN',{user:{id:'fixture-player'}});return {data:{session},error:null}},
  verifyOtp:async(args)=>{
   if(sessionStorage.getItem('fixtureVerifyExpired')==='1'){window.__authCalls.push('expired');return {error:{code:'otp_expired',message:'Email link is invalid or has expired',status:403}}}
@@ -266,6 +271,81 @@ async function verifyIsolatedRecovery(){
  assert.equal(confirmedWin.request.operationId,pendingWin.operationId);
  assert.equal(restoredWin.performance.attempts,1,'End-of-grid retry grants and counts the saved run once');
  await evaluate(`sessionStorage.removeItem('fixtureIsolatedRecovery');localStorage.removeItem('fixtureAuthSession');sessionStorage.removeItem('fixtureRetryPersist');sessionStorage.removeItem('fixtureRetryServer');`);
+ return true;
+}
+// #876: direct Google sign-in in the real page, as a guest. Google's script is replaced
+// by a stand-in that records what Lumen asks of it; no request leaves for Google.
+async function verifyGoogleDirect(){
+ const earlier=await evaluate('JSON.stringify(window.__authCalls)');
+ const state=()=>evaluate(`(()=>{const id=x=>document.getElementById(x);return {box:!id('accountOptin').hidden,panel:!id('accountGoogleDirect').hidden,
+  own:!id('accountOptinEnable').hidden,official:!!id('fakeGoogleButton'),status:id('accountGoogleStatus').textContent,
+  scripts:[...document.scripts].filter(x=>x.src.includes('google')).length,overflow:document.documentElement.scrollWidth>innerWidth,
+  fits:!id('fakeGoogleButton')||id('fakeGoogleButton').getBoundingClientRect().bottom<=innerHeight}})()`);
+ const ask=()=>evaluate(`document.getElementById('mobileAuthAction').click();document.getElementById('accountOptinEnable').click()`);
+ const answer=token=>evaluate(`window.__gis.at(-1).callback({credential:${JSON.stringify(token)}})`,true);
+ await evaluate(`delete window.__idTokenCalls;window.__authCalls.length=0;window.__gis=[];window.__gisCancelled=0;
+  window.google={accounts:{id:{initialize(o){window.__gis.push(o)},cancel(){window.__gisCancelled++},
+   renderButton(host,o){const b=document.createElement('div');b.id='fakeGoogleButton';b.style.cssText='height:44px;width:'+o.width+'px';host.append(b);window.__gisButton=o}}}}`);
+ // Switch off (the shipped state): the usual redirect sign-in, nothing asked of Google.
+ await ask();
+ await until(`window.__authCalls.includes('oauth:google')`);
+ assert.equal(await evaluate('window.__gis.length'),0,'switch off: Google Identity Services is never initialised');
+ assert.equal((await state()).box,false,'the redirect path closes the dialog as before');
+ await evaluate(`window.__authCalls.length=0;sessionStorage.removeItem('lumenAccountOfferSignInPending');localStorage.setItem('lumenGoogleDirectV1','1')`);
+ // Switch on for this device: Google's own button appears after the tap.
+ await ask();
+ await until(`!!document.getElementById('fakeGoogleButton')`);
+ let s=await state();
+ assert.deepEqual([s.box,s.panel,s.own,s.official,s.scripts,s.overflow,s.fits],[true,true,false,true,0,false,true],JSON.stringify(s));
+ assert.match(s.status,/Touche le bouton Google/);
+ const first=await evaluate('({nonce:window.__gis[0].nonce,client:window.__gis[0].client_id,auto:window.__gis[0].auto_select,text:window.__gisButton.text})');
+ assert.match(first.nonce,/^[0-9a-f]{64}$/);
+ assert.match(first.client,/apps[.]googleusercontent[.]com$/);
+ assert.deepEqual([first.auto,first.text],[false,'continue_with']);
+ assert.deepEqual(await evaluate('window.__authCalls'),[],'no sign-in before Google answers');
+ // The player closes the dialog: a late answer from Google signs nobody in.
+ await evaluate(`document.getElementById('accountOptinClose').click()`);
+ await until(`document.getElementById('accountGoogleDirect').hidden`);
+ s=await state();
+ assert.deepEqual([s.box,s.own,s.official],[false,true,false],'the surface is gone and the usual button is back');
+ assert.equal(await evaluate('window.__gisCancelled')>=1,true);
+ await answer('late-token');await sleep(150);
+ assert.equal(await evaluate('window.__idTokenCalls??null'),null,'a late token is not sent');
+ // Supabase refuses: clear message, new nonce, still a guest.
+ await evaluate(`sessionStorage.setItem('fixtureIdTokenRefused','1')`);
+ await ask();
+ await until(`!!document.getElementById('fakeGoogleButton')&&window.__gis.length===2`);
+ await answer('token-refused');
+ await until(`document.getElementById('accountGoogleStatus').textContent.includes('Connexion Google impossible')`);
+ const refused=await evaluate(`(async()=>{const c=window.__idTokenCalls[0],h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(c.nonce));
+  return {...c,hashed:[...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join(''),asked:window.__gis[1].nonce,next:window.__gis.length,nextNonce:window.__gis.at(-1).nonce}})()`,true);
+ assert.deepEqual([refused.provider,refused.token,refused.keys],['google','token-refused','nonce,provider,token']);
+ assert.equal(refused.hashed,refused.asked,'Supabase gets the raw nonce whose SHA-256 Google got');
+ assert.notEqual(refused.asked,first.nonce,'a new nonce for a new attempt');
+ assert.equal(refused.next,3,'the refused attempt is replaced by a fresh one');
+ assert.notEqual(refused.nextNonce,refused.asked);
+ assert.deepEqual(await evaluate('window.__authCalls'),[],'still a guest');
+ assert.equal(await evaluate(`sessionStorage.getItem('lumenAccountOfferSignInPending')`),null);
+ // The other Google sign-in stays one tap away.
+ await evaluate(`document.getElementById('accountGoogleFallback').click()`);
+ await until(`window.__authCalls.includes('oauth:google')`);
+ assert.equal((await state()).box,false);
+ // Success: one identity-token sign-in, the account arrives without a reload.
+ await evaluate(`sessionStorage.removeItem('fixtureIdTokenRefused');sessionStorage.removeItem('lumenAccountOfferSignInPending');window.__authCalls.length=0;window.__idTokenCalls.length=0`);
+ const armed=await evaluate('window.__gis.length');
+ await ask();
+ await until(`!!document.getElementById('fakeGoogleButton')&&window.__gis.length>${armed}`);
+ await answer('token-accepted');
+ await until(`document.getElementById('mobileAuthAction').textContent==='Déconnexion'`);
+ await until(`document.getElementById('accountOptin').hidden`);
+ assert.deepEqual(await evaluate('window.__authCalls'),['id_token']);
+ assert.deepEqual(await evaluate('window.__idTokenCalls.map(c=>c.token)'),['token-accepted']);
+ await answer('token-accepted');await sleep(100);
+ assert.equal(await evaluate('window.__idTokenCalls.length'),1,'the same answer twice signs in once');
+ // Leave the page as it was found: guest, switch off, no stand-in.
+ await evaluate(`document.getElementById('mobileAuthAction').click()`);
+ await until(`document.getElementById('mobileAuthAction').textContent.includes('Se connecter')`);
+ await evaluate(`localStorage.removeItem('lumenGoogleDirectV1');delete window.google;window.__authCalls.splice(0,Infinity,...${earlier})`);
  return true;
 }
 try{
@@ -574,8 +654,9 @@ try{
   await until(`document.getElementById('mobileAuthAction').textContent==='Déconnexion'`);
   await evaluate(`document.getElementById('mobileAuthAction').click()`);
   await until(`document.getElementById('mobileAuthAction').textContent.includes('Se connecter')`);
+  const googleDirect=await verifyGoogleDirect();
   const isolatedCanonicalRecovery=await verifyIsolatedRecovery();
-  results.push({viewport,guestDismiss:true,automaticOfferDismiss:true,repeatedSignupLoginDismiss:true,passwordLogin:true,reload:true,readableSessionWithQuota:true,recoveryVisible:true,recoveryReload:true,passwordSet:true,recoveryMismatch:true,recoveryRetry:true,recoveryVerdictReadable:true,signupLinkVerdict:true,expiredLinkVerdict:true,nativeErrorVerdict:true,restoreFailureVisible:true,isolatedCanonicalRecovery,isolatedLegacyRecovery:true,optionalDiagnostics:{defaultOff:true,sanitised:true,offlineRestartReconnect:true,withdrawalErases:true,profilePreserved:true}});
+  results.push({viewport,googleDirect,guestDismiss:true,automaticOfferDismiss:true,repeatedSignupLoginDismiss:true,passwordLogin:true,reload:true,readableSessionWithQuota:true,recoveryVisible:true,recoveryReload:true,passwordSet:true,recoveryMismatch:true,recoveryRetry:true,recoveryVerdictReadable:true,signupLinkVerdict:true,expiredLinkVerdict:true,nativeErrorVerdict:true,restoreFailureVisible:true,isolatedCanonicalRecovery,isolatedLegacyRecovery:true,optionalDiagnostics:{defaultOff:true,sanitised:true,offlineRestartReconnect:true,withdrawalErases:true,profilePreserved:true}});
  }
  await send('Page.removeScriptToEvaluateOnNewDocument',{identifier:authFixtureId});
  const walletFlow=await verifyWalletAndOfflineFlow({send,evaluate,navigate,url});

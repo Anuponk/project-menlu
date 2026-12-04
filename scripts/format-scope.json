@@ -55,5 +55,7 @@
   "src/ui/play-invitation.js",
   "src/ui/play-invitation-panel.js",
   "scripts/play-invitation-tests.mjs",
-  "scripts/play-invitation-browser.mjs"
+  "scripts/play-invitation-browser.mjs",
+  "src/ui/google-direct.js",
+  "scripts/google-direct-tests.mjs"
 ]
