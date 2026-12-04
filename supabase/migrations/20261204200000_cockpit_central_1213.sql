@@ -716,6 +716,17 @@ grant execute on function lumen_cockpit.store_capacity(uuid,text,text,numeric,nu
   public.lumen_admin_cockpit_store_capacity(uuid,text,text,numeric,numeric,numeric,text,date,date) to authenticated;
 -- The existing grants journal already erases target rows. This also nulls the actor
 -- when the operator's Lumen account is erased independently of shared Auth.
+create or replace function lumen_cockpit.erase_operator_reference()
+returns trigger language plpgsql security definer set search_path='' as $$
+begin
+  update lumen_commands.premium_grant_events set actor_id=null where actor_id=old.user_id;
+  return old;
+end $$;
+revoke all on function lumen_cockpit.erase_operator_reference() from public,anon,authenticated,service_role;
+drop trigger if exists cockpit_erase_operator_reference on lumen.users;
+create trigger cockpit_erase_operator_reference before delete on lumen.users
+for each row execute function lumen_cockpit.erase_operator_reference();
+
 do $$begin
   if to_regprocedure('lumen_privacy.policy_before_cockpit_1213()') is null then
     alter function lumen_privacy.policy() rename to policy_before_cockpit_1213;
@@ -724,9 +735,7 @@ end $$;
 create or replace function lumen_privacy.policy()
 returns table(ns text,rel text,uid_col text,actor_col text,key_col text,action text)
 language sql stable security definer set search_path='' as $$
-  select p.ns,p.rel,p.uid_col,
-    case when p.ns='lumen_commands' and p.rel='premium_grant_events' then 'actor_id' else p.actor_col end,
-    p.key_col,p.action
+  select p.ns,p.rel,p.uid_col,p.actor_col,p.key_col,p.action
   from lumen_privacy.policy_before_cockpit_1213() p
   union all values
     ('lumen_cockpit','probe_history',null,null,null,'retain-rule'),

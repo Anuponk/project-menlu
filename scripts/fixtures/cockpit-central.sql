@@ -27,6 +27,7 @@ from (values('shop_open',15,1),('checkout_start',1,1),('shop_open',1,2),('cta_cl
 set role service_role;
 select public.lumen_observe_critical_incidents_v2((extract(epoch from now())*1000)::bigint,true,15,3,2,20,'o2switch');
 reset role;
+
 do $$
 begin
   assert (select count(*)=1 from lumen_cockpit.probe_history);
@@ -96,3 +97,11 @@ begin
   assert a#>>'{premium,source}'='premium_purchase';
 end $$;
 reset role;
+
+do $$begin
+  assert not exists(select 1 from lumen_privacy.policy()
+    where ns='lumen_commands' and rel='premium_grant_events' and actor_col is not null);
+  assert exists(select 1 from lumen_commands.premium_grant_events where actor_id is not null);
+  delete from lumen.users where user_id='00000000-0000-0000-0000-000000000001';
+  assert not exists(select 1 from lumen_commands.premium_grant_events where actor_id is not null);
+end $$;
