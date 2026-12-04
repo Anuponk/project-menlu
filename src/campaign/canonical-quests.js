@@ -4,6 +4,7 @@ import staged from "../../content/generated/issue-222-additions.json" with {type
 import diverse from "../../content/generated/diverse-adventures-3-4.json" with {type:"json"};
 import fifth from '../../content/generated/fifth-adventure-candidates.json' with {type:'json'};
 import completion from '../../content/generated/remaining-adventures.json' with {type:'json'};
+import imaginary from '../../content/generated/chapter-ii-grids.json' with {type:'json'};
 import logicalReplacements from '../../content/generated/logical-grids-v1.json' with {type:'json'};
 import mixedReplacements from '../../content/generated/logical-grids-v2.json' with {type:'json'};
 import onboardingReplacements from '../../content/generated/onboarding-grids-650.json' with {type:'json'};
@@ -18,8 +19,9 @@ import {buildQuestDefinitions} from './quest-definition.js';
 import {questRewardDefinition} from './quest-rewards.js';
 
 const slots=buildQuestDefinitions(publishedCatalogueQuests(),CONTENT_PACKS,CONTENT_CONSTELLATIONS);
-const added=new Map([...staged.quests,...fifth.quests,...completion.quests].map(q=>[q.id,q]));
-if(staged.status!=="staged-only"||fifth.status!=='staging-proof-audited'||completion.schema!=='lumen-iau-completion-grids-v1'||completion.status!=='proof-audited'||completion.questCount!==completion.quests.length||added.size!==staged.quests.length+fifth.quests.length+completion.quests.length)throw Error("Invalid staged content");
+const added=new Map([...staged.quests,...fifth.quests,...completion.quests,...imaginary.quests].map(q=>[q.id,q]));
+if(imaginary.schema!=='lumen-chapter-ii-grids-v1'||imaginary.status!=='proof-audited'||imaginary.questCount!==imaginary.quests.length)throw Error('Invalid Chapter II grids');
+if(staged.status!=="staged-only"||fifth.status!=='staging-proof-audited'||completion.schema!=='lumen-iau-completion-grids-v1'||completion.status!=='proof-audited'||completion.questCount!==completion.quests.length||added.size!==staged.quests.length+fifth.quests.length+completion.quests.length+imaginary.quests.length)throw Error("Invalid staged content");
 const originalAll=Object.freeze(slots.map(slot=>{
  const original=slot.legacyIndex===null?added.get(slot.id):playableQuest(slot.legacyIndex);
  if(!original||original.id!==slot.id)throw Error("Missing canonical grid "+slot.id);
