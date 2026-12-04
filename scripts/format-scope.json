@@ -57,5 +57,7 @@
   "scripts/play-invitation-tests.mjs",
   "scripts/play-invitation-browser.mjs",
   "src/ui/google-direct.js",
-  "scripts/google-direct-tests.mjs"
+  "scripts/google-direct-tests.mjs",
+  "src/ui/analytics-push.js",
+  "scripts/analytics-push-tests.mjs"
 ]

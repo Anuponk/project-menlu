@@ -34,6 +34,15 @@ const source=multiAccountFixture({admin:profile},'admin').replace("if(!uid())ret
     transitions:[{from:'sky',to:'constellation',views:12,visitors:3},{from:'sky',to:'play',views:9,visitors:5},{from:'play',to:'challenges',views:4,visitors:3}],
     daily:days.map((day,i)=>({day,covered:i>=n-2,current:i===n-1,openers:i>=n-2?5:null,views:i>=n-2?50:null}))}};
   }
+  // #1036: synthetic notification aggregates (J+30 not reached yet, small J+7 sample).
+  if(name==='lumen_admin_push_retention'){
+   (window.__pushArgs=window.__pushArgs||[]).push(args);
+   const extra=args.p_include_internal?1:0;
+   return {data:{includeInternal:args.p_include_internal,accounts:{enabled:14+extra,disabled:3,devices:17,withDevice:13},
+    dispatch:{keptDays:7,from:'2026-11-22',to:'2026-11-28',sent:40,skipped:2,failed:3,ambiguous:1,pending:0,reminded:36,participated:9},
+    retention:[{n:1,eligible:12,returned:6,referenceEligible:40,referenceReturned:10},{n:7,eligible:4,returned:1,referenceEligible:11,referenceReturned:2},{n:30,eligible:0,returned:0,referenceEligible:0,referenceReturned:0}],
+    cohorts:[{week:'2026-11-23',accounts:10,steps:[{n:1,eligible:8,returned:5},{n:7,eligible:0,returned:0},{n:30,eligible:0,returned:0}]},{week:'2026-11-16',accounts:4,steps:[{n:1,eligible:4,returned:1},{n:7,eligible:4,returned:1},{n:30,eligible:0,returned:0}]}]}};
+  }
   // #1164: synthetic per-player table (30 blocked accounts to page through, 3 shop visitors,
   // coverage on the last two days only). Nicknames and counts only, as the server sends.
   if(name==='lumen_admin_quota_players'){
@@ -121,6 +130,37 @@ try{
   await evaluate("(()=>{const b=document.querySelector('[data-screens-internal]');b.checked=false;b.dispatchEvent(new Event('change',{bubbles:true}))})()");
   await until("document.querySelector('#analyticsScreens .admin-kpi strong')?.textContent==='8'",'back to the default scope');
   assert.equal(await screensRead(),2,'#1078: an answer already read is reused');
+  // #1036: notifications and retention, one read with the section, denominators shown,
+  // « Non mesuré » where nobody is due, counts without a percentage for a small sample.
+  await until("!!document.querySelector('#analyticsPush [data-push-retention]')",'notifications and retention');
+  const pushRead=()=>evaluate("window.__adminReads.filter(r=>r==='lumen_admin_push_retention').length");
+  const push=await evaluate(`(()=>{const h=document.getElementById('analyticsPush'),txt=h.textContent;return {title:h.querySelector('h3').textContent,
+   kpis:[...h.querySelectorAll('.admin-kpi strong')].map(e=>e.textContent),sends:[...h.querySelectorAll('[data-push-sends] tbody td')].map(e=>e.textContent),
+   retention:[...h.querySelectorAll('[data-push-retention] tbody tr')].map(r=>[...r.children].map(e=>e.textContent)),
+   cohorts:[...h.querySelectorAll('[data-push-cohorts] tbody tr')].map(r=>[...r.children].map(e=>e.textContent)),
+   participation:h.querySelector('[data-push-participation]').textContent.includes('9 sur 36 comptes-jours'),small:!!h.querySelector('[data-push-small]'),
+   contract:txt.includes('ni la réception ni l’ouverture ne sont mesurées')&&txt.includes('Comparaison descriptive, sans lien de cause'),scope:txt.includes('comptes de test et administrateurs exclus'),
+   overflow:document.documentElement.scrollWidth>innerWidth||h.scrollWidth>h.clientWidth+1}})()`);
+  assert.equal(push.title,'Notifications et rétention');
+  assert.deepEqual(push.kpis,['14','3','17','Non mesuré'],'#1036: reminder on, turned off, devices, removed devices unmeasured');
+  assert.deepEqual(push.sends,['40','2','3','1','0'],'#1036: sent, not sent, failed, unknown, in progress');
+  assert.deepEqual(push.retention,[['J+1','6 / 12 · 50 %','10 / 40 · 25 %'],['J+7','1 / 4','2 / 11 · 18,2 %'],['J+30','Non mesuré','Non mesuré']]);
+  assert.deepEqual(push.cohorts,[['23/11','10','5 / 8','Non mesuré','Non mesuré'],['16/11','4','1 / 4','1 / 4','Non mesuré']]);
+  assert.equal(push.participation&&push.small&&push.contract&&push.scope&&!push.overflow,true,'#1036 at '+viewport.width+': '+JSON.stringify(push));
+  assert.equal(await pushRead(),1,'#1036: one read when the section is shown');
+  assert.deepEqual(await evaluate("window.__pushArgs.at(-1)"),{p_include_internal:false},'#1036: internal accounts excluded by default');
+  await evaluate("(()=>{const b=document.querySelector('[data-push-internal]');b.checked=true;b.dispatchEvent(new Event('change',{bubbles:true}))})()");
+  await until("document.querySelector('#analyticsPush .admin-kpi strong')?.textContent==='15'",'internal accounts on request');
+  await evaluate("(()=>{const b=document.querySelector('[data-push-internal]');b.checked=false;b.dispatchEvent(new Event('change',{bubbles:true}))})()");
+  await until("document.querySelector('#analyticsPush .admin-kpi strong')?.textContent==='14'",'back to the default scope');
+  assert.equal(await pushRead(),2,'#1036: an answer already read is reused');
+  if(process.env.LUMEN_ANALYTICS_CAPTURES&&viewport.width!==320){
+   await evaluate("document.getElementById('analyticsPush').scrollIntoView({block:'start'})");
+   fs.writeFileSync(process.env.LUMEN_ANALYTICS_CAPTURES+'/analytics-notifications-'+viewport.width+'.png',Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
+   await evaluate("document.querySelector('#analyticsPush [data-push-cohorts]').scrollIntoView({block:'end'})");
+   fs.writeFileSync(process.env.LUMEN_ANALYTICS_CAPTURES+'/analytics-notifications-retention-'+viewport.width+'.png',Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
+   await evaluate("document.getElementById('analyticsPush').scrollTop=0;document.getElementById('adminCockpit').scrollTop=0");
+  }
   if(process.env.LUMEN_ANALYTICS_CAPTURES&&viewport.width!==320)fs.writeFileSync(process.env.LUMEN_ANALYTICS_CAPTURES+'/analytics-acquisition-'+viewport.width+'.png',Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
   // #1044: Activité & Premium, four sections, one grouped read, filters re-read, no overflow.
   await evaluate("document.querySelector('[data-analytics-section=activity]').click();document.getElementById('adminCockpit').scrollTop=0");

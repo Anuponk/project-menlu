@@ -38,6 +38,7 @@ import {createRankingClient} from '../persistence/ranking.js';
 import {setupSocialHub} from './social-hub.js';
 import {renderAnalyticsEngagement} from './analytics-engagement.js';
 import {renderScreenAdoption,screenAdoptionDays} from './analytics-screens.js';
+import {renderPushRetention} from './analytics-push.js';
 import {renderActivityCockpit,ACTIVITY_DEFAULTS,SIMULATED_QUOTAS} from './analytics-activity.js';
 import {renderQuotaPlayers,quotaPlayersArgs,quotaPlayersState,QUOTA_PLAYERS_DEFAULTS} from './analytics-quota-players.js';
 import {renderVersionHealth} from './analytics-versions.js';
@@ -1927,7 +1928,7 @@ function updateAdminTools(){
  const adminModal=document.getElementById('adminCockpit');
  if(!analytics||(adminModal?.cockpitOwner&&adminModal.cockpitOwner!==lumenUser?.id)){
   adminAnalytics?.close({write:false});
-  for(const id of ['adminDiagnosticIncidents','adminPlayers','adminSupportLookup','adminTimeline','adminAccounts','adminCockpitKpis','adminDailyChart','adminRetention','adminFunnel','adminFriction','adminAlerts','adminFeedbacks','analyticsOverview','analyticsJourneys','analyticsTechnical','analyticsEngagement','analyticsScreens','analyticsVersions','analyticsCriticalIncidents','analyticsHealthCockpit'])document.getElementById(id)?.replaceChildren();
+  for(const id of ['adminDiagnosticIncidents','adminPlayers','adminSupportLookup','adminTimeline','adminAccounts','adminCockpitKpis','adminDailyChart','adminRetention','adminFunnel','adminFriction','adminAlerts','adminFeedbacks','analyticsOverview','analyticsJourneys','analyticsTechnical','analyticsEngagement','analyticsScreens','analyticsPush','analyticsVersions','analyticsCriticalIncidents','analyticsHealthCockpit'])document.getElementById(id)?.replaceChildren();
   const timeline=document.getElementById('adminTimeline');if(timeline){timeline.cockpitRequest=null;timeline.cockpitPlayer=null}
   const modal=document.getElementById('adminCockpit');if(modal){modal.hidden=true;modal.cockpitOwner=null}
  }
@@ -4864,6 +4865,26 @@ async function loadScreenAdoption({force=false}={}){
  }
  renderScreenAdoption(host,{...view,data:screenAdoptionCache.get(key)});
 }
+// #1036 Notifications et rétention: one aggregate read, only when Acquisition &
+// engagement is shown or its own filter changes (cached until « Actualiser »).
+let pushRetentionInternal=false;const pushRetentionCache=new Map();
+async function loadPushRetention({force=false}={}){
+ const host=document.getElementById('analyticsPush');
+ if(!host||!lumenUser||!lumenSupabase||!hasInternalCapability('analytics_cockpit'))return;
+ if(force)pushRetentionCache.clear();
+ const requestUser=lumenUser.id,client=lumenSupabase,request={};loadPushRetention.request=request;
+ const authorized=()=>lumenUser?.id===requestUser&&lumenSupabase===client&&hasInternalCapability('analytics_cockpit')&&loadPushRetention.request===request;
+ const args={p_include_internal:pushRetentionInternal},key=JSON.stringify([requestUser,args]);
+ const view={includeInternal:pushRetentionInternal,onInternal:value=>{pushRetentionInternal=!!value;void loadPushRetention()},t,locale:localePreference?.locale??'fr'};
+ if(!pushRetentionCache.has(key)){
+  renderPushRetention(host,{...view,loading:true});
+  const result=await Promise.resolve(client.rpc('lumen_admin_push_retention',args)).catch(()=>({error:true}));
+  if(!authorized())return;
+  if(result.error||!result.data){renderPushRetention(host,{...view,failed:true});return}
+  pushRetentionCache.set(key,result.data);
+ }
+ renderPushRetention(host,{...view,data:pushRetentionCache.get(key)});
+}
 // #1044 Activité & Premium: three aggregate reads in one group, only when the section
 // is shown or a filter changes (cached per filter set until « Actualiser »).
 let activityFilters={...ACTIVITY_DEFAULTS},activityLoaded=null;
@@ -4924,10 +4945,10 @@ function setupAdminCockpit(){
   allowed:()=>!!lumenUser&&!!lumenSupabase&&hasInternalCapability('analytics_cockpit'),
   onOpen:()=>{pauseGameClock();updateAttemptUI();renderAdminCatalogue();loadAdminCockpit()},
   onPeriodChange:loadAdminCockpit,
-  onSection:section=>{if(section==='activity')void loadActivityCockpit();if(section==='acquisition')void loadScreenAdoption()}
+  onSection:section=>{if(section==='activity')void loadActivityCockpit();if(section==='acquisition'){void loadScreenAdoption();void loadPushRetention()}}
  });
  open.textContent='📊 Ouvrir Analytics';open.onclick=()=>adminAnalytics.open();
- close.onclick=()=>adminAnalytics.close();refresh.onclick=()=>{loadAdminCockpit();if(adminAnalytics.section()==='activity')void loadActivityCockpit({force:true});else activityLoaded=null;if(adminAnalytics.section()==='acquisition')void loadScreenAdoption({force:true});else screenAdoptionCache.clear()};
+ close.onclick=()=>adminAnalytics.close();refresh.onclick=()=>{loadAdminCockpit();if(adminAnalytics.section()==='activity')void loadActivityCockpit({force:true});else activityLoaded=null;if(adminAnalytics.section()==='acquisition'){void loadScreenAdoption({force:true});void loadPushRetention({force:true})}else{screenAdoptionCache.clear();pushRetentionCache.clear()}};
  days.onchange=()=>{loadAdminCockpit();if(adminAnalytics.section()==='acquisition')void loadScreenAdoption()};
  modal.onclick=e=>{if(e.target===modal)adminAnalytics.close()};
  adminAnalytics.syncAccess();
