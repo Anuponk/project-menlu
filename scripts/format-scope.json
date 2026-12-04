@@ -59,5 +59,7 @@
   "src/ui/google-direct.js",
   "scripts/google-direct-tests.mjs",
   "src/ui/seven-days.js",
-  "scripts/seven-days-tests.mjs"
+  "scripts/seven-days-tests.mjs",
+  "src/ui/analytics-push.js",
+  "scripts/analytics-push-tests.mjs"
 ]
