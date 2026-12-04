@@ -2828,3 +2828,15 @@ Titles live in the locale files (`chapter.realSky`, `chapter.imaginarySky`).
 
 Publishing Chapter II (catalogue revision, server contracts, access rules, grids)
 is a separate decision and is not part of this socle.
+
+## Cockpit Central (#1213)
+
+The dedicated desktop shell at `/admin/` reuses the Lumen session and capability
+checks. Private `lumen_cockpit` projections read authoritative ledgers and existing
+operations sources, with bounded closed reporting windows and server pagination.
+The additional capacity readings and probe buckets have no player identity.
+Premium grant operations reuse the existing grants and events, adding actor,
+reason and idempotency identity under the separate `premium_grants_write`
+capability. Their transaction re-reads effective purchase-backed access.
+The privacy policy removes target events and clears actor references through the
+existing erasure mechanism. See [Cockpit Central](COCKPIT_CENTRAL_1213.md).
