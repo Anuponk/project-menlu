@@ -1115,11 +1115,13 @@ screen, cards, constellation detail, rankings and victory stay as they were.
   choices appear.
   « Explorer Les Abysses » opens adventure 10 in Mon ciel; « Plus tard » and Escape
   close it and leave the player where they were.
-- **Sounds**, in the manner of soft fireworks and under the player's sound setting:
-  a few bell notes for the opening constellation, a faint crackle and one note for
-  each constellation that appears, a bouquet (rise, low thump, falling sparks, a
-  chord) when the sky is complete at 16 s, and a slow deep swell with the water at
-  20 s. « Passer l’animation » cancels the sounds still to come.
+- **Sounds**, deep and aquatic, under the player's sound setting (owner, 4 December
+  2026: no high beeps). Everything goes through a low-pass filter and a long
+  reverberation, with slow attacks and bending pitches: a low swell and a few drops
+  for the opening constellation, a drop falling in the water (or a faint bubble) for
+  each constellation that appears, a deep wave with a warm low chord when the sky is
+  complete at 16 s, and a slow descent with rising bubbles at 20 s. « Passer
+  l’animation » cancels the sounds still to come.
 - **Reduced motion** shows the final screen at once, with no skip button and no sound.
 - **When.** After the victory screen of the last unsolved quest of the chapter, in
   place of « Tu as terminé toute l’aventure disponible » ; and at the opening of

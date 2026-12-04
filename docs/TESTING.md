@@ -2475,8 +2475,10 @@ cues: one per constellation at its instant, the bouquet at 16 s, the water at 20
 all cancelled by « Passer », none in reduced motion.
 
 Not tested: a real end of Chapter I followed by a published Chapter II (no such
-catalogue exists yet), no physical device, and the sounds themselves (no test
-listens to them; they were not heard on this workstation either).
+catalogue exists yet), no physical device, and the sounds themselves: no test
+listens to them. The whole 24 s were rendered once in Chrome (offline audio context)
+to check that they run and do not clip (peak 0.26), which says nothing of how they
+sound.
 
 ## Startup release pin and opening screen (#1187)
 
