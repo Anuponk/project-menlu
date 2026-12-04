@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { canonicalQuestList, canonicalQuestListForRevision, canonicalQuestAtGridRevision, canonicalScopeProgress } from '../src/campaign/canonical-quests.js';
+import { canonicalQuestListForRevision, canonicalQuestAtGridRevision, canonicalScopeProgress } from '../src/campaign/canonical-quests.js';
 import { resolveChallengeQuest } from '../src/campaign/canonical-challenges.js';
 import { completedOfficialRecords } from '../src/campaign/official-time.js';
 import { questReviewModel } from '../src/ui/quest-review.js';
@@ -9,7 +9,7 @@ import { auditCandidate, solutionMotif } from './chapter-ii-pilot.mjs';
 import { canonicalSignature, compareGrids, deductionProfile } from './grid-similarity.mjs';
 
 const prior = canonicalQuestListForRevision(2);
-const current = canonicalQuestList();
+const current = canonicalQuestListForRevision(3);
 const isTarget = q => q.constellationId === 'iau-umi';
 const old = prior.filter(isTarget);
 const next = current.filter(isTarget);

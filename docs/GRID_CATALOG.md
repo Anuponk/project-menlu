@@ -463,3 +463,23 @@ Les fixtures historiques de la migration mixte (`--changed-only`) et les
 scores de comparaison enregistrés du pilote des Abysses restent épinglés à
 la révision 2. Les tests de la Petite Ourse valident séparément la révision 3
 et la résolution des anciens liens ; aucune assertion n’est supprimée.
+
+## Ciel réel : remplacement ciblé en révision 4 (#1229)
+
+Ce lot remplace 16 grilles : Lyre (Q2, Q3, Q4, Q7), Gémeaux (Q3, Q4, Q6–Q8)
+et Poisson austral (Q1, Q4–Q9). La sélection couvre 48 paires d’origine qui
+avaient les mêmes placements de Gardiens à symétrie près et des territoires
+proches. Aucun autre plateau ne change ; les anciennes versions (0 ou 2)
+restent accessibles pour les défis et les grilles du jour existants.
+
+`node scripts/real-sky-diversity-independent-proof.mjs` recompte les solutions,
+puis rejoue les déductions du jeu sans essai. `node scripts/real-sky-diversity-lot-1-tests.mjs`
+vérifie la portée, le maintien des anciens liens et chronos, l’unicité par
+symétrie et les 48 paires éliminées. Les tailles, numéros, droits, progression,
+récompenses, badges et niveaux affichés des quêtes historiques sont préservés.
+
+La validation de la Petite Ourse #1226 précède la migration version 4.
+Appliquer `20261205001500_targeted_real_sky_grid_v4_1229.sql` avec la CI
+verte avant fusion et contrôle du déploiement. Conserver les anciens chronos
+sous leur révision et sans les comparer aux nouveaux. Aucun reset. Voir
+[le contrat de sauvegarde](DATA_AND_ARCHITECTURE.md#targeted-real-sky-revision-4-1229).
