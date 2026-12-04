@@ -82,7 +82,7 @@ import {mapConstellationRange,generatedMapSummary} from "../campaign/generated-m
 import {CONTENT_CONSTELLATIONS,CONTENT_PACKS,contentMapModel,hasPackAccess,packForLegacyQuest,contentAccessForLegacyQuest,preserveStartedAdventureAccess} from "../campaign/content.js";
 import {createSkyNavigation,skySelection} from "./sky-navigation.js";
 import {createV2Sky} from "./v2-sky.js";
-import {chapterTransitionDue,chapterSeenKey} from '../campaign/chapters.js';
+import {chapterTransitionDue,earnedChaptersMap,chapterSeenKey} from '../campaign/chapters.js';
 import {chapterIIPreviewMap} from '../campaign/chapter-ii-staging.js';
 import {createChapterCelebration} from './chapter-celebration.js';
 import {createPlayInvitation,playInvitationContext,playInvitationMayAsk,markPlayInvitationAsked,markPlayInvitationLater,playNativeReportDue,readPlayInvitation,reportPlayInvitationEvent} from './play-invitation.js';
@@ -1972,7 +1972,7 @@ installV2Dismiss({document,active:()=>v2Shell.active()});
 // #1081 / #1101 §8: Compétition reuses the official boards, catalogue and daily actions.
 function ensureV2Competition(){
  if(v2Rankings)return v2Rankings;
- const model=()=>mapCatalogueOverride||contentMapModel(adventureAccessEntitlements(),{progress:lumenProgress,attempt:attemptEngine.snapshot(),entitlementsState:adventureEntitlementsState()});
+ const model=()=>mapCatalogueOverride||playerMapModel();
  v2Rankings=createV2Competition({document,t,getContext:rankingContext,
   getPacks:()=>(model().skies||[]).flatMap(sky=>sky.packs||[]),getPackId:()=>skySelection(model(),{},currentQuestPosition()).adventure?.id,
   adventureName:pack=>adventureDisplayName(pack,t),getToday:()=>dailyQuestToday,
@@ -5376,7 +5376,7 @@ async function celebrateCanonicalSuccess(){
  trackAttemptEvent("attempt_completed",{outcome:"success",canonical_id:q.id,first_completion:committed.newlyCompleted});
  celebrated=true;attemptEngine.complete();clearInterval(timer);pauseGameClock();clock();
  endgamePending=committed.newlyCompleted&&canonicalCampaignComplete(lumenProgress);
- const completedPack=contentMapModel(adventureAccessEntitlements(),{progress:lumenProgress,attempt:attemptEngine.snapshot(),entitlementsState:adventureEntitlementsState()}).skies.flatMap(s=>s.packs).find(pack=>pack.id===q.packId);
+ const completedPack=playerMapModel().skies.flatMap(s=>s.packs).find(pack=>pack.id===q.packId);
  adventurePending=committed.newlyCompleted&&!endgamePending&&canonicalScopeProgress(lumenProgress,{packId:q.packId}).complete?completedPack:null;
  board.classList.add("win");
  document.getElementById("successTitle").textContent=t('results.victory.title',{quest:q.ordinal});
@@ -6564,7 +6564,7 @@ document.addEventListener('visibilitychange',()=>{
 // provider is connected (#729/#730); the free path claims a server-verified mastery unlock.
 function renderAdventureOffer(container,pack,{close}={}){
  const readOffer=()=>{
-  const model=mapCatalogueOverride||contentMapModel(adventureAccessEntitlements(),{progress:lumenProgress,attempt:attemptEngine.snapshot(),entitlementsState:adventureEntitlementsState()});
+  const model=mapCatalogueOverride||playerMapModel();
   const packs=model.skies.flatMap(s=>s.packs);
   if(!packs.some(p=>p.id===pack.id))return null;
   let cachedAccount=false;
@@ -6715,7 +6715,7 @@ function showCelestialVictory(){
  const event=celestialPending;celestialPending=null;
  if(!event||event.owner!==(lumenUser?.id??null)||event.quest.id!==activeQuest().id)return false;
  const adventure=event.kind!=='constellation',campaign=event.kind==='campaign'||event.kind==='campaign-mastery',mastery=event.kind==='campaign-mastery'||event.kind==='adventure-mastery',q=event.quest,quests=canonicalQuestList();
- const model=contentMapModel(adventureAccessEntitlements(),{progress:lumenProgress,attempt:attemptEngine.snapshot(),entitlementsState:adventureEntitlementsState()});
+ const model=playerMapModel();
  const pack=model.skies.flatMap(s=>s.packs).find(p=>p.id===q.packId);
  const entries=adventure?CONTENT_CONSTELLATIONS.filter(c=>quests.some(x=>x.constellationId===c.id&&x.packId===q.packId)):CONTENT_CONSTELLATIONS.filter(c=>c.id===q.constellationId);
  const ordered=[...entries.filter(c=>c.id===q.constellationId),...entries.filter(c=>c.id!==q.constellationId)];
@@ -6795,7 +6795,10 @@ function reportPlayNativeSession(){
  void readPlayInvitation(lumenSupabase,true);
 }
 let chapterPreview=false;
-const chapterMapModel=()=>mapCatalogueOverride||contentMapModel(adventureAccessEntitlements(),{progress:lumenProgress,attempt:attemptEngine.snapshot(),entitlementsState:adventureEntitlementsState()});
+// #1175: the one map model shown to the player. A chapter is in it only once the chapter
+// before it is finished (quests, not badges); the admin preview alone bypasses this.
+function playerMapModel(){return earnedChaptersMap(contentMapModel(adventureAccessEntitlements(),{progress:lumenProgress,attempt:attemptEngine.snapshot(),entitlementsState:adventureEntitlementsState()}),lumenProgress,canonicalQuestList())}
+const chapterMapModel=()=>mapCatalogueOverride||playerMapModel();
 function chapterSeen(id){try{return localStorage.getItem(chapterSeenKey(id,lumenUser?.id))==='1'}catch(_){return false}}
 function showChapterTransition(due,preview=false,opening=null){
  const owner=lumenUser?.id??null;
@@ -6897,7 +6900,7 @@ window.addEventListener('offline',()=>{
 window.addEventListener('online',()=>{
  if(!document.getElementById('mapModal').hidden)void refreshPlayReviewMap();
 });
-const skyNavigation=createSkyNavigation({onRanking:options=>groupRanking?.open(options),renderLockedOffer:renderAdventureOffer,onOfferOpen:onShopOpen,onOfferClose:()=>journal().closeVisit(),t,locale:()=>localePreference?.locale??"fr",document,getModel:()=>mapCatalogueOverride||contentMapModel(adventureAccessEntitlements(),{progress:lumenProgress,attempt:attemptEngine.snapshot(),entitlementsState:adventureEntitlementsState()}),getQuest:()=>currentQuestPosition(),
+const skyNavigation=createSkyNavigation({onRanking:options=>groupRanking?.open(options),renderLockedOffer:renderAdventureOffer,onOfferOpen:onShopOpen,onOfferClose:()=>journal().closeVisit(),t,locale:()=>localePreference?.locale??"fr",document,getModel:()=>mapCatalogueOverride||playerMapModel(),getQuest:()=>currentQuestPosition(),
  getSolved:i=>!!lumenProgress.solved[i],
  getCanonicalQuests:id=>canonicalQuestList().filter(q=>q.constellationId===id),
  getCanonicalSolved:q=>questIsCompleted(lumenProgress,q.id),
@@ -6927,7 +6930,7 @@ function ensureV2Sky(){
   }).catch(()=>{entry.pending=false});
   return entry.places;
  };
- const v2SkyModel=()=>mapCatalogueOverride||contentMapModel(adventureAccessEntitlements(),{progress:lumenProgress,attempt:attemptEngine.snapshot(),entitlementsState:adventureEntitlementsState()});
+ const v2SkyModel=()=>mapCatalogueOverride||playerMapModel();
  v2Sky=createV2Sky({document,t,getModel:v2SkyModel,getProgress:()=>lumenProgress,
  adventureRank:id=>v2AdventurePosition.load(id),onRender:()=>v2Shell.render(),
  onRanking:(pack,origin)=>ensureV2Competition().open({mode:'rankings',adventureId:pack.id,origin}),

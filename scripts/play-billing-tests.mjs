@@ -203,7 +203,7 @@ const host=new Node('div'),savedProgress={solved:{0:1}},saved=structuredClone(sa
 // #1044: the shop journal is measurement only (no effect on the purchase path).
 const journalStub={cta(){},checkoutStart(){},checkoutCancel(){},checkoutError(){},flush:async()=>({sent:0})};
 const context=vm.createContext({journal:()=>journalStub,t:createTranslator().t,adventureDisplayName,localePreference:undefined,PLAY_CHECKOUT_AVAILABLE,playCheckoutOpen,lumenCapabilities:[],window:delayedWin,console,createPlayPriceLoader,isPlayDistributedApp,CONTENT_PACKS,SKY_PRODUCT_ID,SKY_UPGRADE_PRODUCT_IDS,PREMIUM_PRODUCT_ID,premiumOfferAvailable:()=>false,commerce:{state:{premium:false,config:{premiumPriceCents:499}}},isMainSkyProduct,mainSkyOffer,mainSkyProgress:{owner:null,data:null},
- adventureOfferModel,mountAdventureOffer,purchaseProgressMessage,updateAdventureOfferMastery,canonicalQuestList,contentMapModel:()=>({skies:[{packs}]}),adventureAccessEntitlements:()=>[],adventureEntitlementsState:()=> 'ready',
+ adventureOfferModel,mountAdventureOffer,purchaseProgressMessage,updateAdventureOfferMastery,canonicalQuestList,contentMapModel:()=>({skies:[{packs}]}),playerMapModel:()=>({skies:[{packs}]}),adventureAccessEntitlements:()=>[],adventureEntitlementsState:()=> 'ready',
  attemptEngine:{snapshot:()=>({})},lumenProgress:savedProgress,lumenUser:{id:'synthetic'},lumenEntitlements:[],qaActive:false,mapCatalogueOverride:null,refreshAdventureOffer:null,authSessionPending:false,cloudProfileReady:true,cloudProfileFailure:null,lumenEntitlementsState:'ready',navigator:{onLine:true},
  localStorage:{getItem:key=>key==='lumenCloudOwnerId'?'synthetic':null},
  lumenSupabase:null,

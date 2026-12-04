@@ -49,6 +49,8 @@
   "scripts/chapter-ii-format-trial.mjs",
   "scripts/chapters-tests.mjs",
   "scripts/chapter-ii-figures-tests.mjs",
+  "scripts/build-chapter-ii-grids.mjs",
+  "scripts/chapter-ii-grids-tests.mjs",
   "src/ui/chapter-celebration.js",
   "src/ui/play-invitation.js",
   "src/ui/play-invitation-panel.js",

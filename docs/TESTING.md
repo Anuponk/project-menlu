@@ -2450,6 +2450,10 @@ nine staggered and overlapping waves, everything drawn by 16 s, four still secon
 24 s timer), the deterministic opening when the last victory is unknown, and that the
 picture holds every line of every real constellation.
 
+`node --test scripts/chapter-ii-grids-tests.mjs` (Jalon 3, about 7 s) checks the 1,000
+staged grids one by one (see GRID_CATALOG.md, « Staged integration »), and
+`chapters-tests.mjs` the rule that hides a chapter until the one before is finished.
+
 `node --test scripts/chapter-ii-figures-tests.mjs` (Jalon 3) checks the 100 hand-drawn
 silhouettes: ids and names equal to the staging, every figure inside the frame, stars
 at least one grid step apart and all linked, no shape used twice nor copied from a

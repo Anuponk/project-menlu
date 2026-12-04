@@ -70,6 +70,29 @@ export function chapterScope(progress, packs, quests) {
   };
 }
 
+// Owner rule (4 December 2026): a chapter appears only once the chapter before it is
+// finished, all its quests solved, whatever the badges. Until then its adventures are
+// not in the map at all: no page in Mon ciel, no lock, no offer. The first chapter is
+// always there. Returns the same model when nothing has to be hidden.
+export function earnedChaptersMap(model, progress, quests) {
+  const present = modelChapters(model);
+  if (present.length < 2) return model;
+  const hidden = new Set();
+  let open = true;
+  present.forEach((item, index) => {
+    if (index) {
+      const before = present[index - 1];
+      open =
+        open &&
+        item.chapter.number === before.chapter.number + 1 &&
+        chapterScope(progress, before.packs, quests).complete;
+    }
+    if (!open) hidden.add(item.sky.id);
+  });
+  if (!hidden.size) return model;
+  return { ...model, skies: model.skies.filter((sky) => !hidden.has(sky.id)) };
+}
+
 // The transition to announce, or null: a finished chapter directly followed, in this
 // model, by a chapter that has an adventure. `seen` answers for a chapter id.
 // `force` is for a preview: it skips the completion and « seen » checks only.

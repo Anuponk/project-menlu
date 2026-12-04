@@ -2748,6 +2748,16 @@ Titles live in the locale files (`chapter.realSky`, `chapter.imaginarySky`).
   `constellation.<id>.name`, French there being the staging name word for word) and
   are read by `adventureDisplayName` and `constellationDisplayName` like the real
   sky; an imaginary constellation has a name but no fact sheet.
+- **Grids.** `content/generated/chapter-ii-grids.json` (`staged-only`) holds the
+  1,000 grids under their final quest ids (`pack-imaginary-adventure-NN-qXXX`);
+  `chapter-ii-grids.js` attaches them to the staged constellations. Not imported by
+  the game (see GRID_CATALOG.md, « Staged integration »).
+- **When a chapter appears (owner rule, 4 December 2026).** A chapter is in the
+  player's map only once every quest of the chapter before it is solved, whatever
+  the badges: `earnedChaptersMap` removes the later skies from the map model, so
+  there is no page in Mon ciel, no lock and no offer until then. Every map model
+  the game shows goes through it (`playerMapModel` in `game-screen.js`); only the
+  admin preview bypasses it. With Chapter I alone published it changes nothing.
 - **Silhouettes.** `content/catalogue/chapter-ii-figures.json` holds the 100 hand-drawn
   figures as polylines on a 29 × 11 grid, independent of the puzzles.
   `chapter-ii-figures.js` projects them into the frame of the real-sky figures
