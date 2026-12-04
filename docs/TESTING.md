@@ -2439,7 +2439,7 @@ use no-store HTTP headers, while Cache API retains the explicit offline copies.
 
 `node --test scripts/chapters-tests.mjs` checks that the published catalogue holds
 Chapter I only (no heading, no transition even with every quest solved), that the
-preview map adds Les Abysses after adventure 9 without touching the model it was
+preview map adds the ten imaginary adventures after adventure 9 without touching the model it was
 given, that an imaginary drawing is hidden until a first won quest and is never
 shown as mastered for it, that the transition is due on the last solved real quest
 whatever the badges, never once seen, and that the view can be skipped, shows its
@@ -2450,11 +2450,17 @@ nine staggered and overlapping waves, everything drawn by 16 s, four still secon
 24 s timer), the deterministic opening when the last victory is unknown, and that the
 picture holds every line of every real constellation.
 
+`node --test scripts/chapter-ii-figures-tests.mjs` (Jalon 3) checks the 100 hand-drawn
+silhouettes: ids and names equal to the staging, every figure inside the frame, stars
+at least one grid step apart and all linked, no shape used twice nor copied from a
+real constellation, and the real-sky drawing code lighting an imaginary figure with
+progress while real figures are unchanged.
+
 `v2-sky-browser-tests.mjs` drives the real page at 390×844 and 320×568 through the
 admin preview (`lumenDiagnostics.previewChapter()`): once at 360×640 the whole
 sequence unskipped, with the state of each phase and its measured duration (about
 24 s, recorded as `chapterSequenceMs`); then the transition playing then skipped,
-both choices without scroll, « Explorer Les Abysses » landing on « Aventure 10 / 10 »
+both choices without scroll, « Explorer Les Abysses » landing on « Aventure 10 / 19 »
 with ten named cards and no drawing, the arrows back to adventure 9 and forward
 again, nothing written to local storage, « Plus tard », the return to the published
 catalogue at the next ordinary opening, reduced motion and Escape.

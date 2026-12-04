@@ -76,19 +76,25 @@ test('the published catalogue holds Chapter I only: no heading, no transition', 
   assert.equal(chapterTransitionDue({ model, progress: solvedAll(quests), quests }), null);
 });
 
-test('the preview adds Les Abysses after adventure 9 and leaves the model untouched', () => {
+test('the preview adds the ten imaginary adventures after adventure 9 and leaves the model untouched', () => {
   const model = published();
   const before = JSON.stringify(model);
   const withChapter = chapterIIPreviewMap(model);
   assert.equal(JSON.stringify(model), before);
   assert.equal(chapterIIPreviewMap(withChapter), withChapter);
   const packs = withChapter.skies.flatMap((sky) => sky.packs);
-  assert.equal(packs.length, 10);
+  assert.equal(packs.length, 19);
+  assert.deepEqual(
+    packs.slice(9).map((pack) => [pack.id, pack.order]),
+    Array.from({ length: 10 }, (_, i) => ['imaginary-adventure-' + (10 + i), 9 + i]),
+  );
+  assert.ok(packs.slice(9).every((pack) => pack.constellations.length === 10));
   assert.equal(packs[8].id, 'real-adventure-09');
   assert.equal(packs[9].id, 'imaginary-adventure-10');
   assert.equal(packs[9].order, 9);
   assert.equal(packs[9].constellations.length, 10);
-  assert.equal(new Set(CHAPTER_II_STAGING_CONSTELLATIONS.map((c) => c.id)).size, 10);
+  assert.equal(new Set(CHAPTER_II_STAGING_CONSTELLATIONS.map((c) => c.id)).size, 100);
+  assert.equal(new Set(CHAPTER_II_STAGING_CONSTELLATIONS.map((c) => c.label)).size, 100);
   assert.ok(
     CHAPTER_II_STAGING_CONSTELLATIONS.every(
       (c) => !CONTENT_CONSTELLATIONS.some((p) => p.id === c.id),

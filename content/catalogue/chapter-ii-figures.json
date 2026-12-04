@@ -1,0 +1,177 @@
+{
+  "schema": "lumen-chapter-figures-v1",
+  "status": "staging-only",
+  "note": "Hand-drawn silhouettes of the imaginary constellations (issue 1175, Jalon 3). Independent of the puzzles. Each stroke is a polyline on a 29 x 11 drawing grid (x 1..28, y 1..10); points with the same coordinates are one star. Names are provisional until the owner validates them; ids are final.",
+  "adventures": [
+    {
+      "id": "imaginary-adventure-10",
+      "displayName": "Les Abysses",
+      "shortDescription": "Créatures bioluminescentes et fosses : sous le reflet du ciel, d’autres lumières attendent.",
+      "constellations": [
+        { "id": "imaginary-a10-c01", "name": "La Méduse lanterne", "strokes": "9,5 11,2 14,1 17,2 19,5 17,5 14,5 11,5 9,5; 11,5 10,9; 14,5 14,10; 17,5 18,9" },
+        { "id": "imaginary-a10-c02", "name": "Le Poisson-pêcheur", "strokes": "8,6 11,3 16,3 20,6 16,9 11,9 8,6; 20,6 23,4 23,8 20,6; 11,3 9,1 6,2" },
+        { "id": "imaginary-a10-c03", "name": "L’Hippocampe de verre", "strokes": "10,3 13,1 16,2 17,4 14,6 16,8 14,10 11,9 12,7; 17,4 19,6" },
+        { "id": "imaginary-a10-c04", "name": "La Raie des brumes", "strokes": "7,5 13,1 18,5 13,9 7,5; 18,5 22,6 26,5; 7,5 5,3; 7,5 5,7" },
+        { "id": "imaginary-a10-c05", "name": "Le Nautile", "strokes": "14,5 16,4 17,6 15,8 12,7 11,4 13,2 17,1 20,3 21,7 18,10 15,10; 21,7 24,9" },
+        { "id": "imaginary-a10-c06", "name": "La Pieuvre veilleuse", "strokes": "12,4 13,1 18,1 19,4 17,5 14,5 12,4; 12,4 9,6 9,9; 14,5 13,8 11,10; 17,5 18,8 20,10; 19,4 22,6 22,9" },
+        { "id": "imaginary-a10-c07", "name": "L’Anguille d’éclair", "strokes": "2,6 6,4 10,7 14,3 18,7 22,4 26,6 27,3" },
+        { "id": "imaginary-a10-c08", "name": "Le Calmar géant", "strokes": "3,5 7,3 13,3 16,5 13,7 7,7 3,5; 16,5 21,3 26,2; 16,5 21,5 27,6; 16,5 21,7 25,9" },
+        { "id": "imaginary-a10-c09", "name": "La Baleine des fosses", "strokes": "3,6 7,3 14,2 20,4 23,6 18,8 9,8 3,6; 23,6 26,3; 23,6 27,8; 11,8 13,10" },
+        { "id": "imaginary-a10-c10", "name": "Le Léviathan", "strokes": "2,8 5,5 8,8 11,4 14,8 17,3 21,6 24,3 27,4; 24,3 26,1; 27,4 25,7" }
+      ]
+    },
+    {
+      "id": "imaginary-adventure-11",
+      "displayName": "Les Jardins engloutis",
+      "shortDescription": "Forêts sous-marines et fleurs de corail : un jardin que seule la lumière sait cultiver.",
+      "constellations": [
+        { "id": "imaginary-a11-c01", "name": "L’Anémone", "strokes": "12,10 16,10; 14,10 14,7; 14,7 9,5 8,2; 14,7 12,4 12,1; 14,7 16,4 16,1; 14,7 19,5 20,2" },
+        { "id": "imaginary-a11-c02", "name": "Le Corail-cerf", "strokes": "14,10 14,7 11,5 9,2; 11,5 7,5; 14,7 17,5 16,2; 17,5 21,4 22,1; 21,4 24,5" },
+        { "id": "imaginary-a11-c03", "name": "L’Étoile de mer", "strokes": "14,1 16,4 20,4 17,6 19,10 14,8 9,10 11,6 8,4 12,4 14,1" },
+        { "id": "imaginary-a11-c04", "name": "La Tortue jardinière", "strokes": "9,6 11,3 16,2 20,4 21,6 18,8 12,8 9,6; 21,6 24,5 25,7; 11,3 8,1; 12,8 9,10; 18,8 20,10; 9,6 6,6" },
+        { "id": "imaginary-a11-c05", "name": "La Forêt de kelp", "strokes": "6,10 7,7 5,4 7,1; 13,10 12,7 14,4 13,1; 20,10 21,7 19,5 21,2; 6,10 13,10 20,10" },
+        { "id": "imaginary-a11-c06", "name": "Le Poisson-papillon", "strokes": "7,6 11,2 16,2 20,6 16,9 11,9 7,6; 20,6 23,3 24,6 23,9 20,6; 11,2 13,5 11,9" },
+        { "id": "imaginary-a11-c07", "name": "L’Oursin", "strokes": "14,6 14,1; 14,6 18,2; 14,6 20,6; 14,6 18,10; 14,6 14,10; 14,6 10,10; 14,6 8,6; 14,6 10,2" },
+        { "id": "imaginary-a11-c08", "name": "Le Nénuphar des profondeurs", "strokes": "6,7 10,4 14,7 18,4 22,7 18,9 10,9 6,7; 14,7 14,3 12,1; 14,3 16,1" },
+        { "id": "imaginary-a11-c09", "name": "La Fleur de corail", "strokes": "14,10 14,6; 14,6 11,4 12,1 14,3 16,1 17,4 14,6; 14,8 10,8; 14,8 18,7" },
+        { "id": "imaginary-a11-c10", "name": "Le Saule englouti", "strokes": "14,10 14,5 10,2 6,3 4,7; 14,5 18,2 22,3 24,7; 10,2 9,6; 18,2 19,6; 12,10 14,10 16,10" }
+      ]
+    },
+    {
+      "id": "imaginary-adventure-12",
+      "displayName": "La Cité de verre",
+      "shortDescription": "Cristal et reflets impossibles : une ville où chaque mur est une fenêtre sur un autre ciel.",
+      "constellations": [
+        { "id": "imaginary-a12-c01", "name": "La Tour de cristal", "strokes": "11,10 12,5 14,1 16,5 17,10 11,10; 12,5 16,5; 14,1 14,5" },
+        { "id": "imaginary-a12-c02", "name": "Le Pont suspendu", "strokes": "2,8 8,8 14,8 20,8 26,8; 8,8 8,2 14,6 20,2 20,8; 2,8 8,2; 20,2 26,8" },
+        { "id": "imaginary-a12-c03", "name": "Le Prisme", "strokes": "10,9 14,2 18,9 10,9; 3,6 12,6; 16,5 24,2; 16,5 25,5; 16,5 24,8" },
+        { "id": "imaginary-a12-c04", "name": "La Coupole", "strokes": "6,9 7,5 10,2 14,1 18,2 21,5 22,9 6,9; 14,1 14,9; 10,2 10,9; 18,2 18,9" },
+        { "id": "imaginary-a12-c05", "name": "Le Vitrail", "strokes": "9,10 9,4 14,1 19,4 19,10 9,10; 9,4 19,10; 19,4 9,10; 14,1 14,7" },
+        { "id": "imaginary-a12-c06", "name": "La Clef de verre", "strokes": "4,5 6,3 9,3 11,5 9,7 6,7 4,5; 11,5 18,5 24,5; 18,5 18,8; 24,5 24,8; 21,5 21,7" },
+        { "id": "imaginary-a12-c07", "name": "Le Phare aux miroirs", "strokes": "11,10 12,4 16,4 17,10 11,10; 12,4 14,1 16,4; 14,1 6,2; 14,1 22,2; 14,1 4,5; 14,1 24,5" },
+        { "id": "imaginary-a12-c08", "name": "Le Lustre", "strokes": "14,1 14,4; 14,4 8,6 8,9; 14,4 11,7 11,10; 14,4 17,7 17,10; 14,4 20,6 20,9; 8,6 11,7 17,7 20,6" },
+        { "id": "imaginary-a12-c09", "name": "L’Escalier impossible", "strokes": "4,9 4,7 8,7 8,5 12,5 12,3 16,3 16,1 20,1 20,5 24,5 24,9 4,9" },
+        { "id": "imaginary-a12-c10", "name": "Le Diamant", "strokes": "8,4 11,1 17,1 20,4 14,10 8,4; 8,4 12,4 16,4 20,4; 11,1 12,4 14,10 16,4 17,1" }
+      ]
+    },
+    {
+      "id": "imaginary-adventure-13",
+      "displayName": "La Forêt aux mille yeux",
+      "shortDescription": "Gardiens nocturnes et lucioles : la forêt regarde, et chaque regard est une étoile.",
+      "constellations": [
+        { "id": "imaginary-a13-c01", "name": "La Chouette veilleuse", "strokes": "10,1 12,3 16,3 18,1 19,5 17,9 11,9 9,5 10,1; 12,3 14,5 16,3; 11,9 11,10; 17,9 17,10" },
+        { "id": "imaginary-a13-c02", "name": "Le Renard d’ombre", "strokes": "4,3 6,1 8,3 7,6 4,3; 7,6 13,5 19,6 22,4 26,2 25,6 21,8; 19,6 21,8; 9,6 9,10; 18,7 18,10" },
+        { "id": "imaginary-a13-c03", "name": "La Luciole", "strokes": "9,5 12,4 15,5 18,6 15,8 12,7 9,5; 12,4 9,1 14,2; 15,5 18,2 20,4; 18,6 22,7 25,6" },
+        { "id": "imaginary-a13-c04", "name": "Le Grand Cerf", "strokes": "8,5 16,5 19,7 19,10; 8,5 8,10; 10,6 10,10; 16,5 17,10; 16,5 20,3 23,4; 20,3 19,1; 20,3 22,1 25,2" },
+        { "id": "imaginary-a13-c05", "name": "L’Araignée tisseuse", "strokes": "14,1 14,4; 14,4 12,6 14,8 16,6 14,4; 12,6 9,4 6,6; 12,6 9,8 7,10; 16,6 19,4 22,6; 16,6 19,8 21,10" },
+        { "id": "imaginary-a13-c06", "name": "Le Champignon lanterne", "strokes": "6,6 9,3 14,1 19,3 22,6 6,6; 12,6 12,10 16,10 16,6; 10,4 14,3 18,4" },
+        { "id": "imaginary-a13-c07", "name": "Le Loup gardien", "strokes": "5,2 7,4 10,4 11,1 12,5 18,5 23,6 26,9; 7,4 4,6 8,7 12,5; 13,6 13,10; 22,6 22,10; 18,5 17,10" },
+        { "id": "imaginary-a13-c08", "name": "La Chauve-souris", "strokes": "14,3 12,1 13,4 9,2 3,5 6,6 8,9 11,7 14,9 17,7 20,9 22,6 25,5 19,2 15,4 16,1 14,3" },
+        { "id": "imaginary-a13-c09", "name": "Le Chêne aux yeux", "strokes": "12,10 13,6 9,5 7,2 12,1 14,3 17,1 21,3 19,6 15,6 16,10 12,10; 13,6 15,6; 11,3 12,4; 17,3 18,4" },
+        { "id": "imaginary-a13-c10", "name": "Le Papillon de nuit", "strokes": "14,3 14,8; 14,4 9,1 5,3 8,6 14,6; 14,6 9,7 8,10 12,9 14,8; 14,4 19,1 23,3 20,6 14,6; 14,6 19,7 20,10 16,9 14,8" }
+      ]
+    },
+    {
+      "id": "imaginary-adventure-14",
+      "displayName": "Le Désert des horloges",
+      "shortDescription": "Dunes et machines du temps : ici, le sable compte les heures et les heures comptent les étoiles.",
+      "constellations": [
+        { "id": "imaginary-a14-c01", "name": "Le Sablier", "strokes": "9,1 19,1 14,5.5 19,10 9,10 14,5.5 9,1; 12,10 14,8 16,10" },
+        { "id": "imaginary-a14-c02", "name": "Le Pendule", "strokes": "9,1 14,1 19,1; 14,1 16,4 18,7; 18,7 16,9 18,10.5 20,9 18,7; 6,6 8,8 11,9; 22,9 25,8 27,6" },
+        { "id": "imaginary-a14-c03", "name": "L’Engrenage", "strokes": "14,1 17,2.5 19,2 19,5 21,6 19,7.5 19,10 16,9.5 14,10.5 12,9.5 9,10 9,7.5 7,6 9,5 9,2 11,2.5 14,1; 14,4 14,7.5" },
+        { "id": "imaginary-a14-c04", "name": "Le Cadran solaire", "strokes": "4,9 9,6 14,5 19,6 24,9 4,9; 14,9 14,5 18,1 14,9; 9,6 9,7.5; 19,6 19,7.5" },
+        { "id": "imaginary-a14-c05", "name": "Le Scarabée mécanique", "strokes": "10,5 12,3 16,3 18,5 18,8 14,10 10,8 10,5; 14,3 14,10; 12,3 10,1; 16,3 18,1; 10,5 6,4; 10,8 6,9; 18,5 22,4; 18,8 22,9" },
+        { "id": "imaginary-a14-c06", "name": "La Clef à remonter", "strokes": "14,10 14,6; 14,6 10,5 7,2 10,1 12,3 14,6; 14,6 18,5 21,2 18,1 16,3 14,6; 12,10 14,10 16,10" },
+        { "id": "imaginary-a14-c07", "name": "La Caravane", "strokes": "2,7 5,4 7,6 9,3 12,6 15,6 17,3 19,6 22,6 24,4 26,5; 5,7 5,10; 9,7 9,10; 12,6 12,10; 19,6 19,10; 22,6 22,10; 5,4 5,7; 9,3 9,7" },
+        { "id": "imaginary-a14-c08", "name": "Le Scorpion à ressort", "strokes": "5,2 3,4 5,6 8,7 12,7 16,7 19,6 22,7 24,5 23,2 21,1 20,3; 5,6 3,8; 8,7 8,10; 12,7 12,10; 16,7 16,10" },
+        { "id": "imaginary-a14-c09", "name": "La Pyramide", "strokes": "4,10 14,1 24,10 4,10; 14,1 17,10; 9,5.5 15.5,5.5; 22,2 24,4 26,2 24,0.5 22,2" },
+        { "id": "imaginary-a14-c10", "name": "L’Oasis", "strokes": "13,10 13,6 14,3; 14,3 10,1 7,3; 14,3 11,4 9,7; 14,3 18,1 21,3; 14,3 17,4 19,7; 6,10 13,10 22,10; 17,10 20,8.5 24,10" }
+      ]
+    },
+    {
+      "id": "imaginary-adventure-15",
+      "displayName": "Les Îles du vent",
+      "shortDescription": "Îles flottantes et créatures des nuages : un archipel qui ne tient qu’à un souffle.",
+      "constellations": [
+        { "id": "imaginary-a15-c01", "name": "Le Cerf-volant", "strokes": "16,1 21,4 16,7 11,4 16,1; 16,1 16,7; 11,4 21,4; 16,7 13,9 10,8 7,10 4,9" },
+        { "id": "imaginary-a15-c02", "name": "La Montgolfière", "strokes": "10,4 11,2 14,1 17,2 18,4 17,6 15,7.5 13,7.5 11,6 10,4; 13,7.5 13,9.5 15,9.5 15,7.5; 14,1 14,7.5" },
+        { "id": "imaginary-a15-c03", "name": "L’Île flottante", "strokes": "5,5 10,4 12,2 15,4 18,3 23,5 18,7 14,10 10,7 5,5; 10,7 14,6 18,7; 12,2 12,0.5" },
+        { "id": "imaginary-a15-c04", "name": "Le Moulin à vent", "strokes": "12,10 13,5 15,5 16,10 12,10; 14,5 9,2 10,0.5; 14,5 18,1 19.5,2; 14,5 19,8 18,9.5; 14,5 9,8 8,6.5" },
+        { "id": "imaginary-a15-c05", "name": "L’Albatros", "strokes": "2,5 7,2 11,4 14,6 17,4 21,2 26,5; 14,6 14,4 16,2.5; 14,6 13,9; 11,4 14,4; 14,4 17,4" },
+        { "id": "imaginary-a15-c06", "name": "Le Voilier céleste", "strokes": "5,7 9,10 19,10 24,7 5,7; 14,7 14,1 20,6 14,6; 14,2 8,6 14,6; 14,1 16,0.5" },
+        { "id": "imaginary-a15-c07", "name": "La Girouette", "strokes": "14,10 14,6 14,3; 6,3 10,3 14,3 18,3 22,3; 22,3 20,1.5; 22,3 20,4.5; 6,3 4,1.5 4,4.5 6,3; 14,6 11,6; 14,6 17,6; 12,10 14,10 16,10" },
+        { "id": "imaginary-a15-c08", "name": "Le Dragon de brume", "strokes": "3,3 5,1 8,2 9,5 12,8 16,8 19,5 22,6 24,9 27,8; 5,1 3,0.5; 8,2 6,4.5 3,3; 12,8 13,5 17,3 16,8; 19,5 21,2.5" },
+        { "id": "imaginary-a15-c09", "name": "Le Nuage dormeur", "strokes": "5,8 4,6 6,4 9,4 10,2 14,1 17,2 18,4 21,4 24,6 23,8 5,8; 10,6 12,7; 15,6 17,7" },
+        { "id": "imaginary-a15-c10", "name": "L’Ancre des airs", "strokes": "14,3 14,9; 12,2 14,0.5 16,2 14,3 12,2; 10,5 14,5 18,5; 7,6 8,8.5 11,10 14,9 17,10 20,8.5 21,6; 7,6 5.5,7.5; 21,6 22.5,7.5" }
+      ]
+    },
+    {
+      "id": "imaginary-adventure-16",
+      "displayName": "La Forge des orages",
+      "shortDescription": "Ateliers suspendus et éclairs : c’est ici que l’on forge la lumière avant qu’elle tombe.",
+      "constellations": [
+        { "id": "imaginary-a16-c01", "name": "L’Enclume", "strokes": "3,3 8,2 20,2 20,4 16,5 16,7 19,8 19,10 9,10 9,8 12,7 12,5 8,4 3,3" },
+        { "id": "imaginary-a16-c02", "name": "Le Marteau", "strokes": "4,10 8,8 12,6 16,4; 13,1 19,2 21,5 17,7.5 13,6.5 12,6; 13,1 12,3.5 12,6; 16,4 19,2" },
+        { "id": "imaginary-a16-c03", "name": "L’Éclair", "strokes": "17,0.5 11,5 15,5.5 9,10.5 21,4.5 16,4 20,1 17,0.5" },
+        { "id": "imaginary-a16-c04", "name": "Le Soufflet", "strokes": "3,5.5 7,5.5 10,2 18,1 22,5.5 18,10 10,9 7,5.5; 10,2 10,9; 14,1.5 14,9.5; 22,5.5 25,4; 22,5.5 25,7" },
+        { "id": "imaginary-a16-c05", "name": "La Chaîne", "strokes": "2,5 4,3 7,3 9,5 7,7 4,7 2,5; 9,5 11,3 14,3 16,5 14,7 11,7 9,5; 16,5 18,3 21,3 23,5 21,7 18,7 16,5; 23,5 26,5" },
+        { "id": "imaginary-a16-c06", "name": "Le Creuset", "strokes": "7,3 21,3 19,8 16,10 12,10 9,8 7,3; 7,3 4,2; 21,3 24,2; 11,3 12,1; 14,3 15,0.5; 17,3 18,1.5; 9,8 19,8" },
+        { "id": "imaginary-a16-c07", "name": "Le Forgeron", "strokes": "12,1 14,2 12,3.5 10,2 12,1; 12,3.5 12,7; 12,7 10,10.5; 12,7 15,10.5; 12,4.5 8,6; 12,4.5 16,3 19,1; 17,0.5 19,1 21,2; 18,8 22,8 24,10 17,10 18,8" },
+        { "id": "imaginary-a16-c08", "name": "La Tenaille", "strokes": "3,2 9,4 14,5.5 19,4 24,5 26,3.5; 3,9 9,7 14,5.5 19,7 24,6.5 26,8; 9,4 9,7" },
+        { "id": "imaginary-a16-c09", "name": "Le Paratonnerre", "strokes": "14,10.5 14,7 14,3.5 14,0.5; 10,10.5 14,7 18,10.5; 14,3.5 11,4.5; 14,3.5 17,4.5; 14,0.5 19,2 17,4.5 23,4; 14,0.5 9,2 11,4.5 5,4" },
+        { "id": "imaginary-a16-c10", "name": "La Couronne de foudre", "strokes": "6,9 5,3 9,6 11,1.5 14,6 17,1.5 19,6 23,3 22,9 6,9; 9,7.5 14,7.5 19,7.5" }
+      ]
+    },
+    {
+      "id": "imaginary-adventure-17",
+      "displayName": "Le Carnaval des lunes",
+      "shortDescription": "Masques, lanternes et fêtes lunaires : chaque lune a son cortège, chaque cortège sa lumière.",
+      "constellations": [
+        { "id": "imaginary-a17-c01", "name": "Le Masque", "strokes": "4,3 9,2 14,4 19,2 24,3 23,7 18,8.5 14,6.5 10,8.5 5,7 4,3; 8,4.5 11,5; 17,5 20,4.5; 24,3 26,1; 4,3 2,1" },
+        { "id": "imaginary-a17-c02", "name": "La Lanterne", "strokes": "14,0.5 14,2; 11,2 17,2 19,5.5 17,9 11,9 9,5.5 11,2; 14,2 14,9; 11,9 12,10.5; 17,9 16,10.5; 14,9 14,10.5" },
+        { "id": "imaginary-a17-c03", "name": "Le Croissant", "strokes": "16,0.5 12,1.5 9,4 8.5,7 11,9.5 15,10.5 19,9 16,8.5 13.5,6.5 13.5,4 16,0.5; 21,3 23,5 21,7 19,5 21,3" },
+        { "id": "imaginary-a17-c04", "name": "Le Jongleur", "strokes": "14,3 14,4.5 14,7.5; 14,7.5 12,10.5; 14,7.5 16,10.5; 14,4.5 10,5 8,3; 14,4.5 18,5 20,3; 13,1.5 14,0.5 15,1.5 14,3 13,1.5; 6,1 10,0.5; 18,0.5 22,1; 10,0.5 18,0.5" },
+        { "id": "imaginary-a17-c05", "name": "Le Tambour", "strokes": "8,3 14,2 20,3 20,8 14,9.5 8,8 8,3; 8,3 11,8.8; 14,2 11,8.8; 14,2 17,8.8; 20,3 17,8.8; 22,1 25,4; 6,1 3,4" },
+        { "id": "imaginary-a17-c06", "name": "L’Éventail", "strokes": "14,10 3,6; 14,10 6,3; 14,10 10,1; 14,10 14,0.5; 14,10 18,1; 14,10 22,3; 14,10 25,6; 3,6 6,3 10,1 14,0.5 18,1 22,3 25,6" },
+        { "id": "imaginary-a17-c07", "name": "Le Feu d’artifice", "strokes": "14,10.5 14,7.5 14,4; 14,4 14,0.5; 14,4 18,1.5; 14,4 20,4; 14,4 18,6.5; 14,4 10,6.5; 14,4 8,4; 14,4 10,1.5; 22,8 24,6.5; 6,8 4,6.5" },
+        { "id": "imaginary-a17-c08", "name": "La Gondole", "strokes": "2,3 3,6 7,8.5 14,9.5 21,8.5 25,6 26,2; 3,6 25,6; 26,2 24,1; 2,3 3.5,1.5; 17,6 19,1" },
+        { "id": "imaginary-a17-c09", "name": "Le Chapeau à grelots", "strokes": "8,9 20,9; 8,9 5,4 3,5.5; 8,9 11,5 14,1; 20,9 23,4 25,5.5; 20,9 17,5 14,1; 11,5 17,5" },
+        { "id": "imaginary-a17-c10", "name": "La Danseuse", "strokes": "14,1 15,2.5; 15,2.5 14,5; 14,5 10,8 18,8 14,5; 12,8 11,10.5; 16,8 19,10.5; 15,2.5 19,1.5 22,0.5; 15,2.5 11,3.5 8,2" }
+      ]
+    },
+    {
+      "id": "imaginary-adventure-18",
+      "displayName": "La Bibliothèque des rêves",
+      "shortDescription": "Livres qui contiennent des mondes : on y range les ciels que personne n’a encore lus.",
+      "constellations": [
+        { "id": "imaginary-a18-c01", "name": "Le Livre ouvert", "strokes": "3,3 9,2 14,4 19,2 25,3 25,9 19,8 14,10 9,8 3,9 3,3; 14,4 14,10; 6,5 11,5.5; 17,5.5 22,5" },
+        { "id": "imaginary-a18-c02", "name": "L’Encrier", "strokes": "8,10 7,6 10,4 16,4 19,6 18,10 8,10; 11,4 11,2.5 15,2.5 15,4; 13,2.5 18,1 23,0.5 21,3 17,3.5; 7,6 19,6" },
+        { "id": "imaginary-a18-c03", "name": "La Bougie", "strokes": "12,10.5 12,5 16,5 16,10.5 12,10.5; 14,5 14,3.5; 14,3.5 12.5,2 14,0.5 15.5,2 14,3.5; 8,10.5 12,10.5; 16,10.5 20,10.5; 16,7 17.5,8.5" },
+        { "id": "imaginary-a18-c04", "name": "L’Échelle", "strokes": "8,10.5 10,7.5 12,4.5 14,1.5; 14,10.5 16,7.5 18,4.5 20,1.5; 10,7.5 16,7.5; 12,4.5 18,4.5; 14,1.5 20,1.5; 8,10.5 14,10.5" },
+        { "id": "imaginary-a18-c05", "name": "La Serrure", "strokes": "11,10.5 12.5,6 10,3.5 11.5,1 14,0.5 16.5,1 18,3.5 15.5,6 17,10.5 11,10.5; 6,5 3,3.5; 6,7 3,8.5; 22,5 25,3.5; 22,7 25,8.5" },
+        { "id": "imaginary-a18-c06", "name": "Le Chat de bibliothèque", "strokes": "9,1 10,3 13,3 14,1 14.5,4.5 13,6.5 10,6.5 8.5,4.5 9,1; 13,6.5 17,7 19,10 9,10 10,6.5; 19,10 22,9 24,6 22,3.5" },
+        { "id": "imaginary-a18-c07", "name": "Le Parchemin", "strokes": "5,1 7,2.5 5,4 3,2.5 5,1; 7,2.5 21,2.5 21,8.5 7,8.5 7,2.5; 21,8.5 23,7 25,8.5 23,10 21,8.5; 10,4.5 18,4.5; 10,6.5 16,6.5" },
+        { "id": "imaginary-a18-c08", "name": "La Longue-vue", "strokes": "2,8 3,10 9,8 8,6 2,8; 8,6 9,8 16,6 15,4 8,6; 15,4 16,6 23,4 22,2 15,4; 25,1 27,0.5; 26,3.5 28,4.5" },
+        { "id": "imaginary-a18-c09", "name": "L’Attrape-rêves", "strokes": "14,0.5 17,1.5 18.5,4 17,6.5 14,7.5 11,6.5 9.5,4 11,1.5 14,0.5; 14,0.5 14,7.5; 9.5,4 18.5,4; 11,6.5 10,10; 14,7.5 14,10.5; 17,6.5 18,10" },
+        { "id": "imaginary-a18-c10", "name": "La Porte dérobée", "strokes": "9,10.5 9,3.5 11.5,1 14,0.5 16.5,1 19,3.5 19,10.5 9,10.5; 14,0.5 14,10.5; 15.5,6 17,6; 19,3.5 23,5 23,10 19,10.5" }
+      ]
+    },
+    {
+      "id": "imaginary-adventure-19",
+      "displayName": "Le Ciel à l’envers",
+      "shortDescription": "Étoiles et fleuves qui remontent : tout au bout du voyage, le ciel se retourne pour vous regarder.",
+      "constellations": [
+        { "id": "imaginary-a19-c01", "name": "Le Fleuve qui remonte", "strokes": "2,10 6,9.5 10,7.5 12,5 16,4.5 19,6.5 23,5 25,2 27,0.5; 10,7.5 8,5.5; 19,6.5 21,8.5; 25,2 22,1.5" },
+        { "id": "imaginary-a19-c02", "name": "L’Arbre renversé", "strokes": "14,0.5 14,4; 12,0.5 14,0.5 16,0.5; 14,4 10,6 7,9; 10,6 11,9.5; 14,4 14,7.5 13,10.5; 14,7.5 16,10; 14,4 18,6 21,9; 18,6 18,9.5" },
+        { "id": "imaginary-a19-c03", "name": "La Cascade inversée", "strokes": "3,9 8,9 10,10.5 18,10.5 20,9 25,9; 11,8 11,4.5 11,1; 14,8.5 14,5 14,1.5; 17,8 17,4.5 17,1; 11,1 14,1.5 17,1; 8,9 11,8 14,8.5 17,8 20,9" },
+        { "id": "imaginary-a19-c04", "name": "Le Poisson volant", "strokes": "4,7 8,5 14,5 19,6 22,7.5 19,8.5 14,9 8,8.5 4,7; 22,7.5 25,5.5; 22,7.5 26,9.5; 10,5 13,1 19,0.5 15,5; 14,9 16,10.5" },
+        { "id": "imaginary-a19-c05", "name": "L’Oiseau nageur", "strokes": "5,3 7,1.5 9,3 9,5.5 13,7 19,7 24,4.5; 19,7 23,9 18,10 12,9.5 9,5.5; 5,3 2.5,3.5; 13,7 16,4 20,3.5; 14,9.5 15,10.5" },
+        { "id": "imaginary-a19-c06", "name": "La Comète qui revient", "strokes": "23,2 25,3.5 24,5.5 22,6 20.5,4.5 21,2.5 23,2; 20.5,4.5 15,5.5 10,7.5 6,10 3,10.5; 22,6 17,8 12,10; 21,2.5 15,3 9,2.5 5,4 3,6.5 4,8.5" },
+        { "id": "imaginary-a19-c07", "name": "Le Miroir", "strokes": "14,0.5 17,1.5 18.5,4 17,6.5 14,7.5 11,6.5 9.5,4 11,1.5 14,0.5; 14,7.5 14,10.5; 11.5,10.5 14,10.5 16.5,10.5; 12,3 14,5; 14.5,2.5 16.5,4.5; 22,2 23,3.5; 6,5.5 5,7" },
+        { "id": "imaginary-a19-c08", "name": "La Montagne suspendue", "strokes": "4,3 9,2.5 14,3.5 19,2.5 24,3 20,6 17,5.5 14,10.5 11,6 8,6.5 4,3; 9,2.5 11,0.5 14,3.5 17,0.5 19,2.5; 11,6 17,5.5" },
+        { "id": "imaginary-a19-c09", "name": "La Pluie montante", "strokes": "3,10 9,10.5 15,10 21,10.5 26,10; 6,8 7,5; 10,6.5 11,3.5; 15,8 16,5; 19,5.5 20,2.5; 23,8 24,5" },
+        { "id": "imaginary-a19-c10", "name": "La Spirale", "strokes": "14,5.5 15.5,4.5 17,5.5 16.5,7.5 14,8.5 11.5,7.5 10.5,5 12,2.5 15,1.5 18.5,2.5 20.5,5.5 19.5,9 16,10.5 11,10.5 7,8.5 5,5 6,1.5" }
+      ]
+    }
+  ]
+}

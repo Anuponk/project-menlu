@@ -1,8 +1,13 @@
 {
   "schema": "lumen-chapter-staging-v1",
   "status": "staging-only",
-  "note": "Chapter II is not published. Names are provisional until the owner validates them (issue 1175, Jalon 3); ids are final.",
-  "sky": { "id": "imaginary-sky", "kind": "imaginary", "label": "Le Ciel imaginaire", "order": 1 },
+  "note": "Chapter II is not published. Names are provisional until the owner validates them (issue 1175, Jalon 3); ids are final. Silhouettes: chapter-ii-figures.json.",
+  "sky": {
+    "id": "imaginary-sky",
+    "kind": "imaginary",
+    "label": "Le Ciel imaginaire",
+    "order": 1
+  },
   "adventures": [
     {
       "id": "imaginary-adventure-10",
@@ -14,16 +19,514 @@
       "shortDescription": "Créatures bioluminescentes et fosses : sous le reflet du ciel, d’autres lumières attendent.",
       "questsPerConstellation": 10,
       "constellations": [
-        { "id": "imaginary-a10-c01", "name": "La Méduse lanterne" },
-        { "id": "imaginary-a10-c02", "name": "Le Poisson-pêcheur" },
-        { "id": "imaginary-a10-c03", "name": "L’Hippocampe de verre" },
-        { "id": "imaginary-a10-c04", "name": "La Raie des brumes" },
-        { "id": "imaginary-a10-c05", "name": "Le Nautile" },
-        { "id": "imaginary-a10-c06", "name": "La Pieuvre veilleuse" },
-        { "id": "imaginary-a10-c07", "name": "L’Anguille d’éclair" },
-        { "id": "imaginary-a10-c08", "name": "Le Calmar géant" },
-        { "id": "imaginary-a10-c09", "name": "La Baleine des fosses" },
-        { "id": "imaginary-a10-c10", "name": "Le Léviathan" }
+        {
+          "id": "imaginary-a10-c01",
+          "name": "La Méduse lanterne"
+        },
+        {
+          "id": "imaginary-a10-c02",
+          "name": "Le Poisson-pêcheur"
+        },
+        {
+          "id": "imaginary-a10-c03",
+          "name": "L’Hippocampe de verre"
+        },
+        {
+          "id": "imaginary-a10-c04",
+          "name": "La Raie des brumes"
+        },
+        {
+          "id": "imaginary-a10-c05",
+          "name": "Le Nautile"
+        },
+        {
+          "id": "imaginary-a10-c06",
+          "name": "La Pieuvre veilleuse"
+        },
+        {
+          "id": "imaginary-a10-c07",
+          "name": "L’Anguille d’éclair"
+        },
+        {
+          "id": "imaginary-a10-c08",
+          "name": "Le Calmar géant"
+        },
+        {
+          "id": "imaginary-a10-c09",
+          "name": "La Baleine des fosses"
+        },
+        {
+          "id": "imaginary-a10-c10",
+          "name": "Le Léviathan"
+        }
+      ]
+    },
+    {
+      "id": "imaginary-adventure-11",
+      "skyId": "imaginary-sky",
+      "kind": "addon",
+      "access": "locked",
+      "order": 10,
+      "displayName": "Les Jardins engloutis",
+      "shortDescription": "Forêts sous-marines et fleurs de corail : un jardin que seule la lumière sait cultiver.",
+      "questsPerConstellation": 10,
+      "constellations": [
+        {
+          "id": "imaginary-a11-c01",
+          "name": "L’Anémone"
+        },
+        {
+          "id": "imaginary-a11-c02",
+          "name": "Le Corail-cerf"
+        },
+        {
+          "id": "imaginary-a11-c03",
+          "name": "L’Étoile de mer"
+        },
+        {
+          "id": "imaginary-a11-c04",
+          "name": "La Tortue jardinière"
+        },
+        {
+          "id": "imaginary-a11-c05",
+          "name": "La Forêt de kelp"
+        },
+        {
+          "id": "imaginary-a11-c06",
+          "name": "Le Poisson-papillon"
+        },
+        {
+          "id": "imaginary-a11-c07",
+          "name": "L’Oursin"
+        },
+        {
+          "id": "imaginary-a11-c08",
+          "name": "Le Nénuphar des profondeurs"
+        },
+        {
+          "id": "imaginary-a11-c09",
+          "name": "La Fleur de corail"
+        },
+        {
+          "id": "imaginary-a11-c10",
+          "name": "Le Saule englouti"
+        }
+      ]
+    },
+    {
+      "id": "imaginary-adventure-12",
+      "skyId": "imaginary-sky",
+      "kind": "addon",
+      "access": "locked",
+      "order": 11,
+      "displayName": "La Cité de verre",
+      "shortDescription": "Cristal et reflets impossibles : une ville où chaque mur est une fenêtre sur un autre ciel.",
+      "questsPerConstellation": 10,
+      "constellations": [
+        {
+          "id": "imaginary-a12-c01",
+          "name": "La Tour de cristal"
+        },
+        {
+          "id": "imaginary-a12-c02",
+          "name": "Le Pont suspendu"
+        },
+        {
+          "id": "imaginary-a12-c03",
+          "name": "Le Prisme"
+        },
+        {
+          "id": "imaginary-a12-c04",
+          "name": "La Coupole"
+        },
+        {
+          "id": "imaginary-a12-c05",
+          "name": "Le Vitrail"
+        },
+        {
+          "id": "imaginary-a12-c06",
+          "name": "La Clef de verre"
+        },
+        {
+          "id": "imaginary-a12-c07",
+          "name": "Le Phare aux miroirs"
+        },
+        {
+          "id": "imaginary-a12-c08",
+          "name": "Le Lustre"
+        },
+        {
+          "id": "imaginary-a12-c09",
+          "name": "L’Escalier impossible"
+        },
+        {
+          "id": "imaginary-a12-c10",
+          "name": "Le Diamant"
+        }
+      ]
+    },
+    {
+      "id": "imaginary-adventure-13",
+      "skyId": "imaginary-sky",
+      "kind": "addon",
+      "access": "locked",
+      "order": 12,
+      "displayName": "La Forêt aux mille yeux",
+      "shortDescription": "Gardiens nocturnes et lucioles : la forêt regarde, et chaque regard est une étoile.",
+      "questsPerConstellation": 10,
+      "constellations": [
+        {
+          "id": "imaginary-a13-c01",
+          "name": "La Chouette veilleuse"
+        },
+        {
+          "id": "imaginary-a13-c02",
+          "name": "Le Renard d’ombre"
+        },
+        {
+          "id": "imaginary-a13-c03",
+          "name": "La Luciole"
+        },
+        {
+          "id": "imaginary-a13-c04",
+          "name": "Le Grand Cerf"
+        },
+        {
+          "id": "imaginary-a13-c05",
+          "name": "L’Araignée tisseuse"
+        },
+        {
+          "id": "imaginary-a13-c06",
+          "name": "Le Champignon lanterne"
+        },
+        {
+          "id": "imaginary-a13-c07",
+          "name": "Le Loup gardien"
+        },
+        {
+          "id": "imaginary-a13-c08",
+          "name": "La Chauve-souris"
+        },
+        {
+          "id": "imaginary-a13-c09",
+          "name": "Le Chêne aux yeux"
+        },
+        {
+          "id": "imaginary-a13-c10",
+          "name": "Le Papillon de nuit"
+        }
+      ]
+    },
+    {
+      "id": "imaginary-adventure-14",
+      "skyId": "imaginary-sky",
+      "kind": "addon",
+      "access": "locked",
+      "order": 13,
+      "displayName": "Le Désert des horloges",
+      "shortDescription": "Dunes et machines du temps : ici, le sable compte les heures et les heures comptent les étoiles.",
+      "questsPerConstellation": 10,
+      "constellations": [
+        {
+          "id": "imaginary-a14-c01",
+          "name": "Le Sablier"
+        },
+        {
+          "id": "imaginary-a14-c02",
+          "name": "Le Pendule"
+        },
+        {
+          "id": "imaginary-a14-c03",
+          "name": "L’Engrenage"
+        },
+        {
+          "id": "imaginary-a14-c04",
+          "name": "Le Cadran solaire"
+        },
+        {
+          "id": "imaginary-a14-c05",
+          "name": "Le Scarabée mécanique"
+        },
+        {
+          "id": "imaginary-a14-c06",
+          "name": "La Clef à remonter"
+        },
+        {
+          "id": "imaginary-a14-c07",
+          "name": "La Caravane"
+        },
+        {
+          "id": "imaginary-a14-c08",
+          "name": "Le Scorpion à ressort"
+        },
+        {
+          "id": "imaginary-a14-c09",
+          "name": "La Pyramide"
+        },
+        {
+          "id": "imaginary-a14-c10",
+          "name": "L’Oasis"
+        }
+      ]
+    },
+    {
+      "id": "imaginary-adventure-15",
+      "skyId": "imaginary-sky",
+      "kind": "addon",
+      "access": "locked",
+      "order": 14,
+      "displayName": "Les Îles du vent",
+      "shortDescription": "Îles flottantes et créatures des nuages : un archipel qui ne tient qu’à un souffle.",
+      "questsPerConstellation": 10,
+      "constellations": [
+        {
+          "id": "imaginary-a15-c01",
+          "name": "Le Cerf-volant"
+        },
+        {
+          "id": "imaginary-a15-c02",
+          "name": "La Montgolfière"
+        },
+        {
+          "id": "imaginary-a15-c03",
+          "name": "L’Île flottante"
+        },
+        {
+          "id": "imaginary-a15-c04",
+          "name": "Le Moulin à vent"
+        },
+        {
+          "id": "imaginary-a15-c05",
+          "name": "L’Albatros"
+        },
+        {
+          "id": "imaginary-a15-c06",
+          "name": "Le Voilier céleste"
+        },
+        {
+          "id": "imaginary-a15-c07",
+          "name": "La Girouette"
+        },
+        {
+          "id": "imaginary-a15-c08",
+          "name": "Le Dragon de brume"
+        },
+        {
+          "id": "imaginary-a15-c09",
+          "name": "Le Nuage dormeur"
+        },
+        {
+          "id": "imaginary-a15-c10",
+          "name": "L’Ancre des airs"
+        }
+      ]
+    },
+    {
+      "id": "imaginary-adventure-16",
+      "skyId": "imaginary-sky",
+      "kind": "addon",
+      "access": "locked",
+      "order": 15,
+      "displayName": "La Forge des orages",
+      "shortDescription": "Ateliers suspendus et éclairs : c’est ici que l’on forge la lumière avant qu’elle tombe.",
+      "questsPerConstellation": 10,
+      "constellations": [
+        {
+          "id": "imaginary-a16-c01",
+          "name": "L’Enclume"
+        },
+        {
+          "id": "imaginary-a16-c02",
+          "name": "Le Marteau"
+        },
+        {
+          "id": "imaginary-a16-c03",
+          "name": "L’Éclair"
+        },
+        {
+          "id": "imaginary-a16-c04",
+          "name": "Le Soufflet"
+        },
+        {
+          "id": "imaginary-a16-c05",
+          "name": "La Chaîne"
+        },
+        {
+          "id": "imaginary-a16-c06",
+          "name": "Le Creuset"
+        },
+        {
+          "id": "imaginary-a16-c07",
+          "name": "Le Forgeron"
+        },
+        {
+          "id": "imaginary-a16-c08",
+          "name": "La Tenaille"
+        },
+        {
+          "id": "imaginary-a16-c09",
+          "name": "Le Paratonnerre"
+        },
+        {
+          "id": "imaginary-a16-c10",
+          "name": "La Couronne de foudre"
+        }
+      ]
+    },
+    {
+      "id": "imaginary-adventure-17",
+      "skyId": "imaginary-sky",
+      "kind": "addon",
+      "access": "locked",
+      "order": 16,
+      "displayName": "Le Carnaval des lunes",
+      "shortDescription": "Masques, lanternes et fêtes lunaires : chaque lune a son cortège, chaque cortège sa lumière.",
+      "questsPerConstellation": 10,
+      "constellations": [
+        {
+          "id": "imaginary-a17-c01",
+          "name": "Le Masque"
+        },
+        {
+          "id": "imaginary-a17-c02",
+          "name": "La Lanterne"
+        },
+        {
+          "id": "imaginary-a17-c03",
+          "name": "Le Croissant"
+        },
+        {
+          "id": "imaginary-a17-c04",
+          "name": "Le Jongleur"
+        },
+        {
+          "id": "imaginary-a17-c05",
+          "name": "Le Tambour"
+        },
+        {
+          "id": "imaginary-a17-c06",
+          "name": "L’Éventail"
+        },
+        {
+          "id": "imaginary-a17-c07",
+          "name": "Le Feu d’artifice"
+        },
+        {
+          "id": "imaginary-a17-c08",
+          "name": "La Gondole"
+        },
+        {
+          "id": "imaginary-a17-c09",
+          "name": "Le Chapeau à grelots"
+        },
+        {
+          "id": "imaginary-a17-c10",
+          "name": "La Danseuse"
+        }
+      ]
+    },
+    {
+      "id": "imaginary-adventure-18",
+      "skyId": "imaginary-sky",
+      "kind": "addon",
+      "access": "locked",
+      "order": 17,
+      "displayName": "La Bibliothèque des rêves",
+      "shortDescription": "Livres qui contiennent des mondes : on y range les ciels que personne n’a encore lus.",
+      "questsPerConstellation": 10,
+      "constellations": [
+        {
+          "id": "imaginary-a18-c01",
+          "name": "Le Livre ouvert"
+        },
+        {
+          "id": "imaginary-a18-c02",
+          "name": "L’Encrier"
+        },
+        {
+          "id": "imaginary-a18-c03",
+          "name": "La Bougie"
+        },
+        {
+          "id": "imaginary-a18-c04",
+          "name": "L’Échelle"
+        },
+        {
+          "id": "imaginary-a18-c05",
+          "name": "La Serrure"
+        },
+        {
+          "id": "imaginary-a18-c06",
+          "name": "Le Chat de bibliothèque"
+        },
+        {
+          "id": "imaginary-a18-c07",
+          "name": "Le Parchemin"
+        },
+        {
+          "id": "imaginary-a18-c08",
+          "name": "La Longue-vue"
+        },
+        {
+          "id": "imaginary-a18-c09",
+          "name": "L’Attrape-rêves"
+        },
+        {
+          "id": "imaginary-a18-c10",
+          "name": "La Porte dérobée"
+        }
+      ]
+    },
+    {
+      "id": "imaginary-adventure-19",
+      "skyId": "imaginary-sky",
+      "kind": "addon",
+      "access": "locked",
+      "order": 18,
+      "displayName": "Le Ciel à l’envers",
+      "shortDescription": "Étoiles et fleuves qui remontent : tout au bout du voyage, le ciel se retourne pour vous regarder.",
+      "questsPerConstellation": 10,
+      "constellations": [
+        {
+          "id": "imaginary-a19-c01",
+          "name": "Le Fleuve qui remonte"
+        },
+        {
+          "id": "imaginary-a19-c02",
+          "name": "L’Arbre renversé"
+        },
+        {
+          "id": "imaginary-a19-c03",
+          "name": "La Cascade inversée"
+        },
+        {
+          "id": "imaginary-a19-c04",
+          "name": "Le Poisson volant"
+        },
+        {
+          "id": "imaginary-a19-c05",
+          "name": "L’Oiseau nageur"
+        },
+        {
+          "id": "imaginary-a19-c06",
+          "name": "La Comète qui revient"
+        },
+        {
+          "id": "imaginary-a19-c07",
+          "name": "Le Miroir"
+        },
+        {
+          "id": "imaginary-a19-c08",
+          "name": "La Montagne suspendue"
+        },
+        {
+          "id": "imaginary-a19-c09",
+          "name": "La Pluie montante"
+        },
+        {
+          "id": "imaginary-a19-c10",
+          "name": "La Spirale"
+        }
       ]
     }
   ]

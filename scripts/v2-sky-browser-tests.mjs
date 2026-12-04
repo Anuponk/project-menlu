@@ -1275,13 +1275,13 @@ try {
     assert.equal(await chapter(), null);
     assert.deepEqual(
       await skyHead(),
-      { map: true, chapter: 'Chapitre II · Le Ciel imaginaire', adventure: 'Les Abysses', page: 'Aventure 10 / 10', cards: 10, veiled: 10, lines: 0, names: 10, seen: 0 },
+      { map: true, chapter: 'Chapitre II · Le Ciel imaginaire', adventure: 'Les Abysses', page: 'Aventure 10 / 19', cards: 10, veiled: 10, lines: 0, names: 10, seen: 0 },
       'Les Abysses follows adventure 9: ten named cards, every drawing hidden, nothing recorded',
     );
     await go(`document.querySelector('#v2Sky [data-v2-step="-1"]').click()`);
     const real = await skyHead();
     assert.equal(real.chapter, 'Chapitre I · Le Ciel réel');
-    assert.equal(real.page, 'Aventure 9 / 10');
+    assert.equal(real.page, 'Aventure 9 / 19');
     assert.equal(real.veiled, 0, 'real drawings stay visible');
     await go(`document.querySelector('#v2Sky [data-v2-step="1"]').click()`);
     assert.equal((await skyHead()).adventure, 'Les Abysses', 'the same arrows and swipe lead back');
