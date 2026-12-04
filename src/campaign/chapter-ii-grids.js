@@ -42,6 +42,7 @@ export const CHAPTER_II_STAGING_QUESTS = Object.freeze(
       sol: quest.sol,
       audit: quest.audit,
       logical: quest.logical,
+      // The chapter's own scale: Difficile, Expert, Maître.
       difficulty: qualifyDifficulty(quest),
       family: quest.family,
     });

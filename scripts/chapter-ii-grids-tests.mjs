@@ -18,7 +18,7 @@ import {
   CHAPTER_II_STAGING_CONSTELLATIONS,
   CHAPTER_II_STAGING_PACKS,
 } from '../src/campaign/chapter-ii-staging.js';
-import { DIFFICULTY_LABELS } from '../src/campaign/difficulty.js';
+import { DIFFICULTY_LABELS, qualifyDifficulty } from '../src/campaign/difficulty.js';
 import { rateLogicalDifficulty } from '../src/game/logical-difficulty.js';
 import { buildChapterIIGrids, chapterIIQuestId } from './build-chapter-ii-grids.mjs';
 import { CHAPTER_II, auditCandidate, solutionMotif } from './chapter-ii-pilot.mjs';
@@ -137,4 +137,34 @@ test('nothing is published: the registry and the game do not know these quests',
     /chapter-ii-grids/.test(fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8')),
     false,
   );
+});
+
+test('the chapter has its own difficulty scale: Difficile, Expert, Maître', () => {
+  const count = (list) =>
+    ['Difficile', 'Expert', 'Maître'].map(
+      (label) => list.filter((q) => q.difficulty.label === label).length,
+    );
+  assert.deepEqual(count(quests), [301, 339, 360]);
+  assert.ok(quests.every((quest) => quest.difficulty.scale === 'chapter-02'));
+  // The typical level rises: « Difficile » dominates the first adventure, « Maître » the last.
+  assert.deepEqual(count(quests.slice(0, 100)), [57, 33, 10]);
+  assert.deepEqual(count(quests.slice(900)), [8, 32, 60]);
+  // Same measure, another reading: the cutoffs are 155 and 185.
+  const grid = (score, packId) => ({
+    packId,
+    logical: { version: 'lumen-logic-v1', solved: true, score },
+  });
+  const label = (score) => qualifyDifficulty(grid(score, 'imaginary-adventure-10')).label;
+  assert.deepEqual([93.5, 154.75, 155, 184.75, 185, 219].map(label), [
+    'Difficile',
+    'Difficile',
+    'Expert',
+    'Expert',
+    'Maître',
+    'Maître',
+  ]);
+  // The Real Sky keeps its own scale, unchanged.
+  assert.equal(qualifyDifficulty(grid(160, 'real-adventure-09')).label, 'Maître');
+  assert.equal(qualifyDifficulty(grid(120, 'real-adventure-09')).label, 'Intermédiaire');
+  assert.equal(qualifyDifficulty(grid(160, 'real-adventure-09')).scale, undefined);
 });

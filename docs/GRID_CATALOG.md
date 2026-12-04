@@ -344,10 +344,19 @@ replayed by the game's proof engine, measured level equal to the stored one, no 
 (even turned or mirrored) among them or of a Real Sky grid, and nothing published.
 
 Left for publication, each needing its own decision: published ordinals and catalogue
-revision, server contracts and access (price, Premium), and the difficulty label.
-With the present bands (cut-offs 133.5, 140 and 149.25, set for the Real Sky), 756
-of the 1,000 grids read « Maître », 89 « Expert », 49 « Avancé » and 106
-« Intermédiaire »: the label no longer tells the grids of this chapter apart.
+revision, server contracts and access.
+
+Difficulty label (owner decision, 4 December 2026): the Imaginary Sky is read on its
+own scale, calibrated on these 1,000 grids, because the Real Sky cut-offs (133.5,
+140, 149.25) would name 756 of them « Maître ». Same measured score, three labels:
+« Difficile » below 155 (301 grids), « Expert » from 155 (339), « Maître » from 185
+(360). The first adventure holds 57 / 33 / 10 of them, the last 8 / 32 / 60. The
+scale follows the sky (`CHAPTER_II_DIFFICULTY_THRESHOLDS`,
+`qualifyDifficulty` on `imaginary-adventure-*` packs), never one adventure; the
+Real Sky is unchanged.
+
+Access (owner decision, same day): no new shop product; the chapter is included in
+Premium.
 
 ## Larger formats tried, not adopted (#1175, Jalon 2 point 5)
 

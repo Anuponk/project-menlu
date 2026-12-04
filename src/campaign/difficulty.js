@@ -1,10 +1,12 @@
 // Single deterministic difficulty contract for all canonical quests.
 // Derived from puzzle proof complexity, never from a mutable player rating.
-import {logicalDifficultyTier} from './logical-difficulty-bands.js';
+import {logicalDifficultyTier,chapterIIDifficultyTier,CHAPTER_II_DIFFICULTY_LABELS} from './logical-difficulty-bands.js';
 export const DIFFICULTY_LABELS=Object.freeze(["Facile","Intermédiaire","Difficile","Avancé","Expert","Maître"]);
 export function qualifyDifficulty(quest){
  if(quest?.logical?.version==='lumen-logic-v1'&&quest.logical.solved){
   const score=quest.logical.score;
+  // #1175: the Imaginary Sky is read on its own scale (same measured score).
+  if(String(quest.packId??'').startsWith('imaginary-adventure-'))return Object.freeze({label:CHAPTER_II_DIFFICULTY_LABELS[chapterIIDifficultyTier(score)],score,version:'lumen-logic-v1',scale:'chapter-02',calibrated:false});
   const tier=logicalDifficultyTier(score);
   if(quest.logicalTier!==undefined&&quest.logicalTier!==tier)throw Error('Logical tier does not match measured score');
   const label=['Intermédiaire','Avancé','Expert','Maître'][tier];
