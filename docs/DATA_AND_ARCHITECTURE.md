@@ -1355,7 +1355,9 @@ JavaScript character count. The client (`MAX_PROFILE_BYTES`) and every
 profile-writing server function share this ceiling; validation fails before a
 new RPC. Measured then: the largest real profile was 322 KB at 584/880 quests,
 about 485 KB projected at 880 before replays, resets and future packs. Support
-captures (`validate_support`, `SUPPORT_MAX_BYTES`) keep their separate 512 KiB cap.
+captures (`validate_support`, `SUPPORT_MAX_BYTES`) have their own cap: 512 KiB until
+the publication of Chapter II, 1 MiB since (#1175, migration
+`20261204190000_chapter_ii_publication_1175.sql`).
 
 Existing command envelopes retain their domain/version, captured expected owner,
 operation identity and immutable request. Durable acceptance, remote commit,
@@ -2580,7 +2582,9 @@ Une copie d’assistance d’un compte avancé peut dépasser les 6000 faits par
 bloc. Le client utilise alors plusieurs blocs `source: local` du protocole
 existant : tous les faits courants sont conservés dans l’ordre, et les trois
 compteurs de file gardent leur réserve dans le premier bloc. Le plafond de
-trois blocs/524288 octets JSONB reste inchangé. Les checkpoints facultatifs
+trois blocs reste inchangé ; celui de taille est de 1048576 octets JSONB depuis la
+publication du chapitre II (#1175 ; 524288 auparavant), un profil ayant terminé les
+1 880 quêtes projetant environ 16 000 faits, soit 812 Ko. Les checkpoints facultatifs
 s’ajoutent seulement s’ils tiennent ; les originaux restent sur l’appareil.
 Un échec de taille ne tronque ni sauvegarde ni opération en attente.
 
@@ -2776,18 +2780,30 @@ Migration `20261128120000_admin_activity_1044.sql`, additive and idempotent. New
 
 #974 records fix: `20261127240000_ranking_reset_proven_records_974.sql` imports historical best times excluded as « ambiguous_revision » when the projection proves them on the current grid (scoped reset to the current revision, best time qualified after the reset): same guards as the 11/11 import, no penalty, better scores kept, backup in `ranking_import_backup`, idempotent; adventure points follow through the existing trigger.
 
-## Chapters and the staged Chapter II (#1175, Jalon 1)
+## Chapters and Chapter II (#1175)
 
 A chapter is the product name of one sky of the content model (#66); there is no
 second catalogue. `src/campaign/chapters.js` lists them with stable ids that do not
 depend on any label: `chapter-01` is `real-sky`, `chapter-02` is `imaginary-sky`.
 Titles live in the locale files (`chapter.realSky`, `chapter.imaginarySky`).
 
-- **Published state: Chapter I only.** `CONTENT_SKIES`, `CONTENT_PACKS`,
-  `CONTENT_CONSTELLATIONS`, the catalogue revisions in `access-origins.json` and the
-  server contracts are unchanged. With one chapter in the map, Mon ciel shows no
-  chapter heading and no transition is ever due.
-- **Staging.** `content/catalogue/chapter-ii-staging.json` (`staging-only`) describes
+- **Published state: Chapters I and II** (catalogue revision 5, 1,880 quests, 19
+  adventures, 188 constellations). Chapter II is part of LUMEN Premium: its ten packs
+  have access `premium` (`PREMIUM_PACK_ACCESS`), no store product, no price and no
+  mastery unlock. `withPremiumPacks` adds them to the entitlements of an account whose
+  Premium right is held (`premiumHeld` in `game-screen.js`: signed in, server state
+  `premium` or preview); the offer of a Premium-only adventure (`premiumOnly` in
+  `adventure-offer.js`) only ever proposes Premium. Without Premium the chapter is
+  visible once earned (see below) and stays locked. The store seed
+  (`adventure-store-seed.mjs`) leaves these packs out: the server store tables keep
+  the Real Sky only.
+- **Server contracts** (migration `20261204190000_chapter_ii_publication_1175.sql`,
+  additive): catalogue origin 5 for profiles created from now on (origins 1 to 4
+  unchanged, no backfill), the 1,000 quest rules and allowlist entries, their ranking
+  groups and designed ranking targets, and the support capture ceiling (1 MiB). It
+  must be applied before the client is deployed: a client of revision 5 writes
+  `catalogueOrigin: 5`, which the previous guard refuses.
+- **Catalogue description.** `content/catalogue/chapter-ii-staging.json` (status `published`) describes
   the sky and its ten adventures (Jalon 3): packs `imaginary-adventure-10` to `19`,
   orders 9 to 18, constellations `imaginary-aNN-c01` to `c10`. The ids are final; the
   100 names and silhouettes were validated by the owner on 4 December 2026. English
@@ -2795,16 +2811,15 @@ Titles live in the locale files (`chapter.realSky`, `chapter.imaginarySky`).
   `constellation.<id>.name`, French there being the staging name word for word) and
   are read by `adventureDisplayName` and `constellationDisplayName` like the real
   sky; an imaginary constellation has a name but no fact sheet.
-- **Grids.** `content/generated/chapter-ii-grids.json` (`staged-only`) holds the
-  1,000 grids under their final quest ids (`pack-imaginary-adventure-NN-qXXX`);
-  `chapter-ii-grids.js` attaches them to the staged constellations. Not imported by
-  the game (see GRID_CATALOG.md, « Staged integration »).
+- **Grids.** `content/generated/chapter-ii-grids.json` holds the 1,000 grids under
+  their final quest ids (`pack-imaginary-adventure-NN-qXXX`); `chapter-ii-grids.js`
+  attaches them to the constellations (see GRID_CATALOG.md).
 - **When a chapter appears (owner rule, 4 December 2026).** A chapter is in the
   player's map only once every quest of the chapter before it is solved, whatever
   the badges: `earnedChaptersMap` removes the later skies from the map model, so
   there is no page in Mon ciel, no lock and no offer until then. Every map model
   the game shows goes through it (`playerMapModel` in `game-screen.js`); only the
-  admin preview bypasses it. With Chapter I alone published it changes nothing.
+  admin preview bypasses it.
 - **Silhouettes.** `content/catalogue/chapter-ii-figures.json` holds the 100 hand-drawn
   figures as polylines on a 29 × 11 grid, independent of the puzzles.
   `chapter-ii-figures.js` projects them into the frame of the real-sky figures
@@ -2826,5 +2841,4 @@ Titles live in the locale files (`chapter.realSky`, `chapter.imaginarySky`).
   progress, badges, rights or records. An interruption before a choice leaves the
   mark unset, so the transition comes back at the next opening of Mon ciel.
 
-Publishing Chapter II (catalogue revision, server contracts, access rules, grids)
-is a separate decision and is not part of this socle.
+Chapter II was published on 4 December 2026 on the owner's decision (#1175).

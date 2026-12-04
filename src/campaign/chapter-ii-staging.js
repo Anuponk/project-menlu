@@ -1,61 +1,27 @@
-// Chapter II staging adapter (#1175, Jalon 1). Explicit preview only: the published
-// registries (CONTENT_SKIES, CONTENT_PACKS, CONTENT_CONSTELLATIONS), the catalogue
-// revisions and every save stay untouched until the chapter is published.
-import staging from '../../content/catalogue/chapter-ii-staging.json' with { type: 'json' };
-import { CONTENT_PACKS, CONTENT_SKIES } from './content.js';
-import { IMAGINARY_SKY_ID } from './chapters.js';
+// Chapter II in the map, for the admin preview (#1175). The chapter is published in
+// the content registry (content.js); a player's map holds it only once Chapter I is
+// finished (earnedChaptersMap). The preview shows it whatever the progress and the
+// rights, browsable only: it reaches neither the shop nor a grid, and writes nothing.
+import chapterII from '../../content/catalogue/chapter-ii-staging.json' with { type: 'json' };
+import { CONTENT_CONSTELLATIONS, CONTENT_PACKS, CONTENT_SKIES, IMAGINARY_SKY_ID } from './content.js';
 
+export const CHAPTER_II_STAGING_SKY = CONTENT_SKIES.find((sky) => sky.id === IMAGINARY_SKY_ID);
+export const CHAPTER_II_STAGING_PACKS = Object.freeze(
+  CONTENT_PACKS.filter((pack) => pack.skyId === IMAGINARY_SKY_ID),
+);
+export const CHAPTER_II_STAGING_CONSTELLATIONS = Object.freeze(
+  CONTENT_CONSTELLATIONS.filter((c) => c.skyId === IMAGINARY_SKY_ID),
+);
 if (
-  staging.schema !== 'lumen-chapter-staging-v1' ||
-  staging.status !== 'staging-only' ||
-  staging.sky.id !== IMAGINARY_SKY_ID ||
-  CONTENT_SKIES.some((sky) => sky.id === staging.sky.id) ||
-  staging.adventures.some(
-    (pack) => pack.skyId !== staging.sky.id || CONTENT_PACKS.some((p) => p.id === pack.id),
-  )
+  !CHAPTER_II_STAGING_SKY ||
+  CHAPTER_II_STAGING_PACKS.length !== chapterII.adventures.length ||
+  CHAPTER_II_STAGING_CONSTELLATIONS.length !==
+    chapterII.adventures.reduce((sum, pack) => sum + pack.constellations.length, 0)
 )
   throw Error('chapter-ii-staging.json');
 
-export const CHAPTER_II_STAGING_SKY = Object.freeze({ ...staging.sky });
-export const CHAPTER_II_STAGING_PACKS = Object.freeze(
-  staging.adventures.map((pack) =>
-    Object.freeze({
-      id: pack.id,
-      skyId: pack.skyId,
-      kind: pack.kind,
-      access: pack.access,
-      order: pack.order,
-      displayName: pack.displayName,
-      shortDescription: pack.shortDescription,
-      questCount: pack.constellations.length * pack.questsPerConstellation,
-      questIndices: Object.freeze([]),
-      constellationIds: Object.freeze(pack.constellations.map((c) => c.id)),
-      canonicalOnly: true,
-    }),
-  ),
-);
-export const CHAPTER_II_STAGING_CONSTELLATIONS = Object.freeze(
-  staging.adventures.flatMap((pack) =>
-    pack.constellations.map((c, index) =>
-      Object.freeze({
-        id: c.id,
-        label: c.name,
-        skyId: pack.skyId,
-        packId: pack.id,
-        legacyIndex: null,
-        questStart: null,
-        questCount: pack.questsPerConstellation,
-        questIndices: Object.freeze([]),
-        canonicalOnly: true,
-        displayOrder: index,
-      }),
-    ),
-  ),
-);
-
-// The given map model followed by Chapter II, for a preview. The adventures are shown
-// as browsable (never purchasable, never playable: they have no quest), so the preview
-// reaches neither the shop nor a grid. A model that already holds the sky is returned as is.
+// The given map model followed by Chapter II, for a preview. A model that already holds
+// the sky (a player who earned the chapter) is returned as is.
 export function chapterIIPreviewMap(model) {
   if (!model?.skies || model.skies.some((sky) => sky.id === CHAPTER_II_STAGING_SKY.id))
     return model;

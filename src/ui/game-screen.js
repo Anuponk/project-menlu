@@ -81,7 +81,8 @@ import {generatedQuestReward,generatedAdventureRewards} from "../campaign/genera
 import {generatedQuestProgress} from "../campaign/generated-progression.js";
 import {adminCatalogueTree,adminCanonicalCatalogueTree} from "../campaign/admin-catalogue.js";
 import {mapConstellationRange,generatedMapSummary} from "../campaign/generated-map.js";
-import {CONTENT_CONSTELLATIONS,CONTENT_PACKS,contentMapModel,hasPackAccess,packForLegacyQuest,contentAccessForLegacyQuest,preserveStartedAdventureAccess} from "../campaign/content.js";
+import {installQaScenario,activeQaScenario,qaScenarioPremium} from "../campaign/qa-scenarios.js";
+import {CONTENT_CONSTELLATIONS,CONTENT_PACKS,contentMapModel,hasPackAccess,packForLegacyQuest,contentAccessForLegacyQuest,preserveStartedAdventureAccess,withPremiumPacks} from "../campaign/content.js";
 import {createSkyNavigation,skySelection} from "./sky-navigation.js";
 import {createV2Sky} from "./v2-sky.js";
 import {chapterTransitionDue,earnedChaptersMap,chapterSeenKey} from '../campaign/chapters.js';
@@ -104,7 +105,7 @@ import {qualifyingStartedAt,recordQualifyingStart,withQualifyingStart,abandonCon
 import {challengeAttemptClosed,challengeEligibility,challengeResumePlan,challengeSnapshot,createChallengeClient,normalizeChallengeName,validChallengeName} from "../campaign/social-challenge.js";
 import {challengeQuestLabel,resolveChallengeQuest} from "../campaign/canonical-challenges.js";
 import {createFriendsClient,escapeSocialHtml,friendErrorMessage,friendsOnly,renderFriendRows,renderFriendSearchRows,friendSearchQuery,friendSearchReady,FRIEND_SEARCH_PAGES} from '../campaign/social-friends.js';
-import {canonicalDisplayForLegacy,canonicalScopeProgress,canonicalCampaignComplete,canonicalQuestMilestone,canonicalQuestList,canonicalAdventureSummary,canonicalQuestByOrdinal,canonicalQuestById,canonicalQuestForLegacy,canonicalNextUnsolved,canonicalCampaignQuestDecision,canonicalInsertedQuestDecision,unlockedAdventureProgress} from "../campaign/canonical-quests.js";
+import {realSkyQuestList,canonicalDisplayForLegacy,canonicalScopeProgress,canonicalCampaignComplete,canonicalQuestMilestone,canonicalQuestList,canonicalAdventureSummary,canonicalQuestByOrdinal,canonicalQuestById,canonicalQuestForLegacy,canonicalNextUnsolved,canonicalCampaignQuestDecision,canonicalInsertedQuestDecision,unlockedAdventureProgress} from "../campaign/canonical-quests.js";
 import {acknowledgeCanonicalVictory,questIsCompleted} from "../persistence/canonical-progress.js";
 import {loadCommittedCanonicalAttempt} from '../persistence/canonical-command.js';
 import {classifyCanonicalRecoveryError} from '../persistence/canonical-recovery-errors.js';
@@ -260,8 +261,11 @@ const qaActive=qaMode==="new";
 const qaFresh=qaActive&&qaParams.get("qaFresh")==="1";
 if(qaFresh){
  Object.keys(localStorage).filter(key=>key.startsWith("lumenQa")).forEach(key=>localStorage.removeItem(key));
- history.replaceState(null,"",location.pathname+"?"+(()=>{const p=new URLSearchParams(location.search);p.delete("qaFresh");return p.toString()})()+location.hash);
+ // A prepared scenario replaces the empty QA profile (src/campaign/qa-scenarios.js).
+ installQaScenario(localStorage,qaParams.get("qaScenario"));
+ history.replaceState(null,"",location.pathname+"?"+(()=>{const p=new URLSearchParams(location.search);p.delete("qaFresh");p.delete("qaScenario");return p.toString()})()+location.hash);
 }
+const qaScenario=qaActive?activeQaScenario(localStorage):null;
 const qaKey=suffix=>qaActive?"lumenQa"+suffix:suffix;
 // #730: remember a Play app launch (no Stripe there) and take the Stripe return cue once.
 rememberPlayAppLaunch(window);
@@ -1896,8 +1900,13 @@ function updateAccountSwitchHold(){
 
 function hasInternalCapability(name){return lumenCapabilities.some(x=>(typeof x==="string"?x:x?.capability)===name)}
 // Administrative catalogue access is transient: never persist it as a purchase or player entitlement.
+// #1175: Chapter II is part of LUMEN Premium. The server decides who is Premium
+// (commerce state); nothing is granted from a local claim alone.
+// A QA scenario may simulate Premium, for an administrator only and on this device only.
+function qaPremiumSimulated(){return qaActive&&qaScenarioPremium(qaScenario)&&hasInternalCapability("analytics_cockpit")}
+function premiumHeld(){try{return qaPremiumSimulated()||!!lumenUser&&!qaActive&&!!(commerce.state.premium||commerce.state.preview)}catch{return false}}
 function adventureAccessEntitlements(){
- if(!lumenUser||qaActive||!(hasInternalCapability("all_adventures_access")))return lumenEntitlements;
+ if(!lumenUser||qaActive||!(hasInternalCapability("all_adventures_access")))return withPremiumPacks(lumenEntitlements,premiumHeld());
  return [...new Set([...lumenEntitlements,...CONTENT_PACKS.map(pack=>pack.id)])];
 }
 function adventureEntitlementsState(){return qaActive||!lumenUser?'ready':lumenEntitlementsState==='idle'?'loading':lumenEntitlementsState}
@@ -1912,6 +1921,8 @@ function syncAdministrationMenu(){
  const visible=qaActive||authorized;
  if(entry)entry.hidden=!visible;
  if(qaTools)qaTools.hidden=!(qaActive||authorized);
+ // Prepared QA scenarios are offered to administrators only.
+ for(const button of document.querySelectorAll("[data-qa-scenario]"))button.hidden=!authorized;
  if(!visible&&panel)panel.hidden=true;
  if(toggle)toggle.setAttribute("aria-expanded",String(visible&&!!panel&&!panel.hidden));
 }
@@ -2326,7 +2337,16 @@ function setupMobileAuth(){
    qaSwitch.textContent=qaActive?"Revenir à mon profil réel":"Tester comme nouveau joueur";
    qaSwitch.onclick=()=>{
      const url=new URL(location.href);
-     if(qaActive){url.searchParams.delete("qa");url.searchParams.delete("qaFresh");}else{url.searchParams.set("qa","new");url.searchParams.set("qaFresh","1");}
+     if(qaActive){url.searchParams.delete("qa");url.searchParams.delete("qaFresh");url.searchParams.delete("qaScenario");}else{url.searchParams.set("qa","new");url.searchParams.set("qaFresh","1");}
+     location.href=url.pathname+url.search+url.hash;
+   };
+ }
+ for(const button of document.querySelectorAll("[data-qa-scenario]")){
+   const id=button.dataset.qaScenario;
+   button.setAttribute("aria-pressed",String(qaScenario===id));
+   button.onclick=()=>{
+     const url=new URL(location.href);
+     url.searchParams.set("qa","new");url.searchParams.set("qaFresh","1");url.searchParams.set("qaScenario",id);
      location.href=url.pathname+url.search+url.hash;
    };
  }
@@ -5073,7 +5093,7 @@ function configureSuccessFeedback(questPassed){
 
 function endgameSeenKey(){return "lumenEndgameSeen:"+canonicalQuestList().length}
 function endgameStats(){
- const quests=canonicalQuestList(),summary=canonicalScopeProgress(lumenProgress);
+ const quests=realSkyQuestList(),summary=canonicalScopeProgress(lumenProgress,{},quests);
  return {quests:summary.total,constellations:new Set(quests.map(q=>q.constellationId)).size,stars:summary.completed,...summary.badges};
 }
 function showEndgameCelebration(){
@@ -6644,7 +6664,8 @@ function renderAdventureOffer(container,pack,{close}={}){
    pricesRequired:inPlay,priceStatus:playPriceLoader.snapshot().status,priceErrors:playPriceLoader.snapshot().errors,
    premium:premiumOfferAvailable()&&!commerce.state.premium?{product:PREMIUM_PRODUCT_ID,priceCents:commerce.state.config.premiumPriceCents}:null});
  };
- const offer=readOffer();if(!offer)return false;
+ // #1175: an adventure of Premium has no other offer; without one there is nothing to sell.
+ const offer=readOffer();if(!offer||offer.premiumOnly&&!offer.premium)return false;
  const onContinue=()=>{close?.();skyNavigation.render()};
  const onClaim=async button=>{
   const owner=lumenUser?.id;
@@ -6678,6 +6699,8 @@ function renderAdventureOffer(container,pack,{close}={}){
  const offerCards=mounted.querySelector('[data-offer-cards]');
  let progressRequest=0;
  const refreshPurchaseProgress=async()=>{
+  // #1175: a Premium-only Adventure has no purchase count to show.
+  if(!progressLine||!offerCards)return;
   const request=++progressRequest;
   const owner=lumenUser?.id,client=lumenSupabase;
   progressLine.textContent='';progressLine.hidden=true;offerCards.hidden=false;
@@ -6868,12 +6891,14 @@ let chapterPreview=false;
 // before it is finished (quests, not badges); the admin preview alone bypasses this.
 function playerMapModel(){return earnedChaptersMap(contentMapModel(adventureAccessEntitlements(),{progress:lumenProgress,attempt:attemptEngine.snapshot(),entitlementsState:adventureEntitlementsState()}),lumenProgress,canonicalQuestList())}
 const chapterMapModel=()=>mapCatalogueOverride||playerMapModel();
-function chapterSeen(id){try{return localStorage.getItem(chapterSeenKey(id,lumenUser?.id))==='1'}catch(_){return false}}
+// In a QA scenario the « seen » mark stays in the QA profile: the real account keeps its own.
+const chapterSeenStorageKey=(id,owner)=>(qaActive?'lumenQa':'')+chapterSeenKey(id,owner);
+function chapterSeen(id){try{return localStorage.getItem(chapterSeenStorageKey(id,lumenUser?.id))==='1'}catch(_){return false}}
 function showChapterTransition(due,preview=false,opening=null){
  const owner=lumenUser?.id??null;
  // The real drawings of the finished constellations, one wave per adventure.
  const waves=due.packs.map(pack=>(pack.constellations??[]).map(entry=>{const figure=verifiedAstronomicalFigure(entry);return figure?{id:entry.id,pts:figure.pts,edges:figure.edges}:null}).filter(Boolean));
- const done=()=>{if(!preview)try{localStorage.setItem(chapterSeenKey(due.finished.id,owner),'1')}catch(_){}};
+ const done=()=>{if(!preview)try{localStorage.setItem(chapterSeenStorageKey(due.finished.id,owner),'1')}catch(_){}};
  return chapterCelebration.show({waves,opening,
   labels:{finished:t(due.finished.titleKey+'Finished'),next:t(due.next.titleKey),copy:t('chapter.transitionCopy'),
    explore:t('chapter.explore',{name:adventureDisplayName(due.pack,t)}),later:t('chapter.later'),skip:t('chapter.skip')},
@@ -6888,7 +6913,8 @@ function showChapterTransition(due,preview=false,opening=null){
 // lastVictory: the constellation of the quest just won, when the transition follows it.
 function maybeShowChapterTransition(lastVictory=null){
  if(chapterCelebration.active())return true;
- if(chapterPreview||qaActive)return false;
+ // QA stays silent, except in a prepared scenario made to check this very announcement.
+ if(chapterPreview||qaActive&&!qaScenario)return false;
  const due=chapterTransitionDue({model:chapterMapModel(),progress:lumenProgress,quests:canonicalQuestList(),seen:chapterSeen});
  return due?showChapterTransition(due,false,lastVictory):false;
 }

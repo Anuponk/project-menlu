@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {canonicalQuestList,canonicalQuestListForRevision} from '../src/campaign/canonical-quests.js';
 import {questRewardDefinition} from '../src/campaign/quest-rewards.js';
 import {applyQuestVictory} from '../src/campaign/quest-victory.js';
-import {currentCatalogueOrigin} from '../src/campaign/catalogue-origin.js';
+import {stageRevision,stageQuestIds,stageNewQuestIds} from './ledger-sql-stage.mjs';
 const migration=process.argv[process.argv.indexOf('--write-seed')+1];
 const revisionIndex=process.argv.indexOf('--grid-revision');
 const quests=revisionIndex<0?canonicalQuestList():canonicalQuestListForRevision(Number(process.argv[revisionIndex+1])),quote=value=>"'"+JSON.stringify(value).replaceAll("'","''")+"'::jsonb";
@@ -27,7 +27,10 @@ if(process.argv.includes('--write-seed')){
  console.log(`${rules.length} server quest contracts match source`);
 }else{
  const facts={seconds:45,assistanceUsed:false,mistakeCommitted:false,qualifying:true,hintUsed:false,challengeFailed:false,qualifiedDay:'2026-10-22',qualifiedAt:'2026-10-22T10:00:00.000Z'};
- const base=()=>({catalogueOrigin:currentCatalogueOrigin,xp:42,shards:7,autonomousWins:2,solved:{},performances:{},badges:{},stars:{},challenges:{},canonicalQuestState:{},skyScore:0,skyHistoryVersion:4,future:{keep:true}});
+ // Parity scenarios belong to a catalogue stage (ledger-sql-stage.mjs); --new-only keeps
+ // the quests that stage added.
+ const stage=stageRevision(),staged=process.argv.includes('--new-only')?stageNewQuestIds(stage):stageQuestIds(stage);
+ const base=()=>({catalogueOrigin:stage,xp:42,shards:7,autonomousWins:2,solved:{},performances:{},badges:{},stars:{},challenges:{},canonicalQuestState:{},skyScore:0,skyHistoryVersion:4,future:{keep:true}});
  let n=0,sql='-- Disposable only. All identities below are synthetic.\n';
  const prefixIndex=process.argv.indexOf('--fixture-prefix'),prefix=prefixIndex<0?'52200000':process.argv[prefixIndex+1];
  assert.match(prefix,/^[0-9a-f]{8}$/);
@@ -45,12 +48,12 @@ assert result->'outcome'=${quote(out)},'quest outcome parity ${label} ${q.id}: '
 assert public.lumen_commit_quest_command('${operation}','${uid}','${q.id}',${quote(f)})=result,'same operation is idempotent';
 end $case$;\n`;
  }
- for(const q of quests.filter(q=>q.legacyIndex===null&&(!process.argv.includes('--changed-only')||q.gridRevision>1))){
+ for(const q of quests.filter(q=>staged.has(q.id)&&q.legacyIndex===null&&(!process.argv.includes('--changed-only')||q.gridRevision>1))){
   scenario(q,base(),facts,'first');
   const p=base();p.canonicalQuestState[q.id]={solved:true,...(q.gridRevision>1?{gridRevision:q.gridRevision}:{}),stars:1,badges:{mastery:true},performance:{seconds:80,bestTime:80},future:{keep:true}};
   scenario(q,p,{...facts,seconds:20,assistanceUsed:true,hintUsed:false,qualifying:false},'grandfathered replay');
  }
- const early=quests.find(q=>q.legacyIndex===null);
+ const early=quests.find(q=>staged.has(q.id)&&q.legacyIndex===null);
  for(const assistanceUsed of [false,true]){
   const p=base();delete p.autonomousWins;
   scenario(early,p,{...facts,assistanceUsed},'old profile without autonomy counter');

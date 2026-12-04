@@ -8,7 +8,7 @@
    "profile": 0.15
   }
  },
- "grids": 880,
+ "grids": 1880,
  "sizes": {
   "5": {
    "grids": 2,
@@ -93,13 +93,13 @@
    }
   },
   "8": {
-   "grids": 617,
-   "pairs": 190036,
+   "grids": 1617,
+   "pairs": 1306536,
    "kinds": {
     "exact": 0,
     "symmetric": 0,
     "near": 4044,
-    "distinct": 185992
+    "distinct": 1302492
    },
    "differingCells": {
     "1": 19,
@@ -118,32 +118,35 @@
     "14": 144,
     "15": 91,
     "16": 88,
-    "17": 148,
-    "18": 258,
-    "19": 557,
-    "20": 966,
-    "21": 1640,
-    "22": 2705,
-    "23": 4109,
-    "24": 6032,
-    "25": 8311,
-    "26": 10951,
-    "27": 13419,
-    "28": 15627,
-    "29": 17326,
-    "30": 18447,
-    "31": 18334,
-    "32": 17151,
-    "33": 15113,
-    "34": 12264,
-    "35": 9244,
-    "36": 6330,
-    "37": 3787,
-    "38": 2048,
-    "39": 884,
-    "40": 299,
-    "41": 73,
-    "42": 11
+    "17": 176,
+    "18": 332,
+    "19": 730,
+    "20": 1411,
+    "21": 2623,
+    "22": 4624,
+    "23": 8040,
+    "24": 13262,
+    "25": 21339,
+    "26": 32459,
+    "27": 47932,
+    "28": 68322,
+    "29": 93449,
+    "30": 121100,
+    "31": 144371,
+    "32": 159385,
+    "33": 159360,
+    "34": 139341,
+    "35": 109904,
+    "36": 75754,
+    "37": 47711,
+    "38": 27229,
+    "39": 14067,
+    "40": 6429,
+    "41": 2406,
+    "42": 645,
+    "43": 121,
+    "44": 11,
+    "45": 1
    }
   }
  },
@@ -284,14 +287,14 @@
   "pairs": 5761,
   "gridsWithDuplicate": 78,
   "gridsWithNearDuplicate": 697,
-  "gridsUnaffected": 183,
+  "gridsUnaffected": 1183,
   "sameConstellationPairs": 227,
   "consecutiveQuestPairs": 53,
   "underSixCells": 829,
   "underSixCellsMissedByPositionalFilter": 578
  },
  "families": {
-  "distinct": 234,
+  "distinct": 1234,
   "clusters": 51,
   "largestCluster": 115,
   "clusterSizes": {
@@ -371,6 +374,66 @@
    "withDuplicate": 0,
    "withNearDuplicate": 80,
    "unaffected": 0
+  },
+  "imaginary-adventure-10": {
+   "grids": 100,
+   "withDuplicate": 0,
+   "withNearDuplicate": 0,
+   "unaffected": 100
+  },
+  "imaginary-adventure-11": {
+   "grids": 100,
+   "withDuplicate": 0,
+   "withNearDuplicate": 0,
+   "unaffected": 100
+  },
+  "imaginary-adventure-12": {
+   "grids": 100,
+   "withDuplicate": 0,
+   "withNearDuplicate": 0,
+   "unaffected": 100
+  },
+  "imaginary-adventure-13": {
+   "grids": 100,
+   "withDuplicate": 0,
+   "withNearDuplicate": 0,
+   "unaffected": 100
+  },
+  "imaginary-adventure-14": {
+   "grids": 100,
+   "withDuplicate": 0,
+   "withNearDuplicate": 0,
+   "unaffected": 100
+  },
+  "imaginary-adventure-15": {
+   "grids": 100,
+   "withDuplicate": 0,
+   "withNearDuplicate": 0,
+   "unaffected": 100
+  },
+  "imaginary-adventure-16": {
+   "grids": 100,
+   "withDuplicate": 0,
+   "withNearDuplicate": 0,
+   "unaffected": 100
+  },
+  "imaginary-adventure-17": {
+   "grids": 100,
+   "withDuplicate": 0,
+   "withNearDuplicate": 0,
+   "unaffected": 100
+  },
+  "imaginary-adventure-18": {
+   "grids": 100,
+   "withDuplicate": 0,
+   "withNearDuplicate": 0,
+   "unaffected": 100
+  },
+  "imaginary-adventure-19": {
+   "grids": 100,
+   "withDuplicate": 0,
+   "withNearDuplicate": 0,
+   "unaffected": 100
   }
  },
  "closestPairs": [

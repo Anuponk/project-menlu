@@ -38,10 +38,12 @@ assert.doesNotMatch(page,/<script\b(?![^>]*application\/ld\+json)/,'No executabl
 const ld=JSON.parse(page.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
 assert.equal(ld['@type'],'VideoGame');assert.equal(ld.name,'Lumen');assert.equal(ld.url,'https://lumen.nopuna.fr/');assert.equal(ld.offers.price,'0');
 assert(page.includes('href="/"'),'The page leads to the game');
-const quests=canonicalQuestList(),first=CONTENT_PACKS.find(p=>p.access==='included');
-assert(page.includes(CONTENT_CONSTELLATIONS.length+' constellations officielles'),'Constellation count from the catalogue');
+// The public page presents the Real Sky; Chapter II is not advertised there.
+const realPacks=CONTENT_PACKS.filter(p=>p.skyId==='real-sky'),realIds=new Set(realPacks.map(p=>p.id));
+const quests=canonicalQuestList().filter(q=>realIds.has(q.packId)),first=CONTENT_PACKS.find(p=>p.access==='included');
+assert(page.includes(CONTENT_CONSTELLATIONS.filter(c=>c.skyId==='real-sky').length+' constellations officielles'),'Constellation count from the catalogue');
 assert(page.includes(quests.length+' quêtes'),'Quest count from the catalogue');
-assert(page.includes(CONTENT_PACKS.length+' aventures'),'Adventure count from the catalogue');
+assert(page.includes(realPacks.length+' aventures'),'Adventure count from the catalogue');
 assert(page.includes('('+quests.filter(q=>q.packId===first.id).length+' quêtes) est offerte'),'Free Adventure size from the catalogue');
 assert.match(page,/un Gardien par ligne, par colonne et par territoire/i,'In-game terminology');
 assert.match(page,/ne se touchent jamais, même en diagonale/,'The adjacency rule of GAMEPLAY.md');
@@ -89,8 +91,8 @@ for (const [file, label] of [['aviso-legal.html', 'Aviso legal'], ['politica-pri
 assert.match(spanish,/nunca se tocan, ni siquiera en diagonal/);
 assert.match(spanish,/100 puzles gratis y sin anuncios/);
 assert.match(spanish,/Stellarium.*CC BY-SA.*Hipparcos/);
-assert(spanish.includes(CONTENT_CONSTELLATIONS.length+' constelaciones oficiales'));
-assert(spanish.includes(quests.length+' misiones')&&spanish.includes(CONTENT_PACKS.length+' Aventuras'));
+assert(spanish.includes(CONTENT_CONSTELLATIONS.filter(c=>c.skyId==='real-sky').length+' constelaciones oficiales'));
+assert(spanish.includes(quests.length+' misiones')&&spanish.includes(realPacks.length+' Aventuras'));
 assert(spanish.includes('('+quests.filter(q=>q.packId===first.id).length+' misiones) es gratis'));
 assert.doesNotMatch(spanish,/<script\b(?![^>]*application\/ld\+json)/);
 {const ld=JSON.parse(spanish.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);assert.equal(ld['@type'],'VideoGame');assert.equal(ld.mainEntityOfPage.inLanguage,'es');assert.equal(ld.mainEntityOfPage['@id'],spanishUrl);assert.equal(ld.offers.price,'0')}
@@ -117,8 +119,8 @@ assert.match(english,/<a href="\/decouvrir\.html" lang="fr" hreflang="fr">Franç
 assert.match(english,/<a class="play" href="\/">Play Lumen<\/a>/);
 assert.match(english,/never touch, even diagonally/);
 assert.match(english,/Stellarium.*CC BY-SA.*Hipparcos/);
-assert(english.includes(CONTENT_CONSTELLATIONS.length+' official constellations'));
-assert(english.includes(quests.length+' quests')&&english.includes(CONTENT_PACKS.length+' Adventures'));
+assert(english.includes(CONTENT_CONSTELLATIONS.filter(c=>c.skyId==='real-sky').length+' official constellations'));
+assert(english.includes(quests.length+' quests')&&english.includes(realPacks.length+' Adventures'));
 assert(english.includes('('+quests.filter(q=>q.packId===first.id).length+' quests) is free'));
 assert.equal(meta(english,'property','og:locale'),'en_US');
 for(const field of ['title','description','image','image:alt'])
@@ -176,7 +178,7 @@ const howTo=read('comment-jouer.html');
  const listed=names.slice(0,-1).join(', ')+' et '+names.at(-1);
  assert(learn.includes('<span id="first-constellations">'+listed+'</span>'),'First Adventure constellations from the catalogue: '+listed);
  assert(learn.includes('<strong>'+quests.filter(q=>q.packId===first.id).length+' quêtes</strong> réparties sur <strong>'+names.length+' constellations</strong>'),'First Adventure size from the catalogue');
- assert(learn.includes('<strong>'+CONTENT_CONSTELLATIONS.length+' constellations officielles</strong>'));
+ assert(learn.includes('<strong>'+CONTENT_CONSTELLATIONS.filter(c=>c.skyId==='real-sky').length+' constellations officielles</strong>'));
  if(names.some(n=>/Croix du Sud/.test(n)))assert.match(learn,/ne se voit pas depuis la France métropolitaine/,'Honest note: the Southern Cross is not visible from France');
  assert.match(learn,/Stellarium/);assert.match(learn,/CC BY-SA/);assert.match(learn,/Hipparcos/);
  assert(learn.includes('href="/comment-jouer.html"')&&learn.includes('href="/decouvrir.html"')&&page.includes('href="/apprendre-constellations.html"'),'Cross-links');
@@ -280,7 +282,7 @@ for(const [row,col] of example.sol.map((col,row)=>[row,col]))assert(englishRules
 for(const asset of Object.values(SVG_FILES))assert(englishRules.includes('src="/'+asset+'"'));
 assert(englishLearn.includes('<strong>'+quests.filter(q=>q.packId===first.id).length+' quests</strong>'));
 assert(englishLearn.includes('<strong>'+CONTENT_CONSTELLATIONS.filter(c=>c.packId===first.id).length+' constellations</strong>'));
-assert(englishLearn.includes('<strong>'+CONTENT_CONSTELLATIONS.length+' official constellations</strong>'));
+assert(englishLearn.includes('<strong>'+CONTENT_CONSTELLATIONS.filter(c=>c.skyId==='real-sky').length+' official constellations</strong>'));
 assert.match(englishLearn,/Southern Cross.+below the horizon from mainland France/);
 assert(englishRules.includes('href="/learn-constellations.html"')&&englishLearn.includes('href="/how-to-play.html"'));
 console.log('English guides: language metadata, puzzle solution, catalogue facts, links and release packaging OK');

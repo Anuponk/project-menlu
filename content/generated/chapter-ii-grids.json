@@ -1,7 +1,7 @@
 {
   "schema": "lumen-chapter-ii-grids-v1",
-  "status": "staged-only",
-  "note": "Chapter II is not published. Grids integrated on the owner’s request of 4 December 2026 (issue 1175, Jalon 3) from the chapter-scale candidates; quest ids are final.",
+  "status": "proof-audited",
+  "note": "Chapter II grids, published with catalogue revision 5 (issue 1175). Quest ids are final.",
   "source": {
     "schema": "lumen-chapter-ii-candidates-v1",
     "builder": "lumen-independent-builder-v1",

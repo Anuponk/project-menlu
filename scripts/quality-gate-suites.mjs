@@ -32,6 +32,7 @@ export const nodeSuites=[
  'daily-push-dispatch-tests.mjs',
  'credits-tests.mjs',
  'adventure-access-tests.mjs',
+ 'qa-scenarios-tests.mjs',
  'mastery-unlock-tests.mjs',
  'adventure-offer-tests.mjs',
  'play-billing-tests.mjs',

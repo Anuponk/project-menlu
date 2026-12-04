@@ -1,4 +1,4 @@
-import {CONTENT_CONSTELLATIONS,CONTENT_PACKS} from "../src/campaign/content.js";
+import {REAL_SKY_CONSTELLATIONS,REAL_SKY_PACKS} from "../src/campaign/content.js";
 import {canonicalQuestList} from "../src/campaign/canonical-quests.js";
 
 // Explicit reference identities; never infer IAU IDs from translated display names.
@@ -19,7 +19,9 @@ export const IAU_BY_RESERVED_CONSTELLATION=Object.freeze({
  "real-adventure-03-new-05":"Mon", // Monoceros
  "real-adventure-03-new-06":"Oph"  // Ophiuchus
 });
-export function astronomicalIdentityAudit({constellations=CONTENT_CONSTELLATIONS,packs=CONTENT_PACKS,quests=canonicalQuestList()}={}){
+// The astronomical identity concerns the Real Sky; the Imaginary Sky (#1175) has none.
+const realPackIds=new Set(REAL_SKY_PACKS.map(p=>p.id));
+export function astronomicalIdentityAudit({constellations=REAL_SKY_CONSTELLATIONS,packs=REAL_SKY_PACKS,quests=canonicalQuestList().filter(q=>realPackIds.has(q.packId))}={}){
  const mapped=constellations.map(c=>{
   const iau=c.iau??(c.id.startsWith("iau-")?IAU_GENERATED[c.id.slice(4)]??null:IAU_BY_LEGACY_INDEX[c.legacyIndex]||null);
   return {id:c.id,label:c.label,iau,packId:c.packId,questCount:quests.filter(q=>q.constellationId===c.id).length};

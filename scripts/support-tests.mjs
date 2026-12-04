@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {captureSupportCopy,validateSupportCapture,projectSupportProfile} from '../src/persistence/support-capture.js';
+import {captureSupportCopy,validateSupportCapture,projectSupportProfile,SUPPORT_MAX_BYTES} from '../src/persistence/support-capture.js';
 import {createSupportSession} from '../src/persistence/support-session.js';
 import {canonicalQuestList} from '../src/campaign/canonical-quests.js';
 const owner='00000000-0000-0000-0000-000000000001';
@@ -30,25 +30,25 @@ test('a progressed catalogue account can share its complete current projection w
  // PostgreSQL jsonb's separator spaces for these integer-only facts.
  copy.events=Array(20).fill('guided_input_blocked');
  for(const metric of ['pendingCanonical','pendingLegacy','pendingWallet'])copy.copies[0].facts.push({quest:0,metric,value:1000000000000});
- assert.ok(Buffer.byteLength(JSON.stringify(copy).replace(/[:,]/g,'$& '))<=524288);
+ assert.ok(Buffer.byteLength(JSON.stringify(copy).replace(/[:,]/g,'$& '))<=SUPPORT_MAX_BYTES);
  assert.ok(copy.copies.length>=1&&copy.copies.length<=3);
  assert.equal(JSON.stringify([...store.map]),before,'Never prune or mutate originals to prepare a support copy');
 });
 
 test('compact JSON below the limit must still be refused when PostgreSQL jsonb text exceeds it',()=>{
- const facts=Array.from({length:3750},()=>({quest:9999999,metric:'pendingCanonical',value:1000000000000}));
- const copy={...packet(),copies:[{source:'local',facts},{source:'checkpoint',facts}]};
- assert.ok(Buffer.byteLength(JSON.stringify(copy))<=524288);
- assert.ok(Buffer.byteLength(JSON.stringify(copy).replace(/[:,]/g,'$& '))>524288);
+ const facts=Array.from({length:5000},()=>({quest:9999999,metric:'pendingCanonical',value:1000000000000}));
+ const copy={...packet(),copies:[{source:'local',facts},{source:'checkpoint',facts},{source:'checkpoint',facts}]};
+ assert.ok(Buffer.byteLength(JSON.stringify(copy))<=SUPPORT_MAX_BYTES);
+ assert.ok(Buffer.byteLength(JSON.stringify(copy).replace(/[:,]/g,'$& '))>SUPPORT_MAX_BYTES);
  assert.throws(()=>validateSupportCapture(copy),/SUPPORT_SIZE/);
 });
 
 test('numeric exponents use the server decimal size rather than their short JSON notation',()=>{
- const facts=Array.from({length:1600},()=>({quest:1,metric:'time',value:1e-100}));
+ const facts=Array.from({length:3200},()=>({quest:1,metric:'time',value:1e-100}));
  const copy={...packet(),copies:[{source:'local',facts}]};
  assert.doesNotThrow(()=>validateSupportCapture(copy));
  copy.copies.push({source:'checkpoint',facts},{source:'checkpoint',facts});
- assert.ok(Buffer.byteLength(JSON.stringify(copy))<524288);
+ assert.ok(Buffer.byteLength(JSON.stringify(copy))<SUPPORT_MAX_BYTES);
  assert.throws(()=>validateSupportCapture(copy),/SUPPORT_SIZE/);
 });
 
