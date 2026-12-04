@@ -61,4 +61,13 @@ export default Object.freeze({
   'adventure.real-adventure-07': "Voyagers of the Dawn",
   'adventure.real-adventure-08': "Guardians of the Vast Sky",
   'adventure.real-adventure-09': "The Sky Reunited",
+  'adventure.imaginary-adventure-11': "The Sunken Gardens",
+  'adventure.imaginary-adventure-12': "The City of Glass",
+  'adventure.imaginary-adventure-13': "The Forest of a Thousand Eyes",
+  'adventure.imaginary-adventure-14': "The Desert of Clocks",
+  'adventure.imaginary-adventure-15': "The Isles of the Wind",
+  'adventure.imaginary-adventure-16': "The Storm Forge",
+  'adventure.imaginary-adventure-17': "The Carnival of Moons",
+  'adventure.imaginary-adventure-18': "The Library of Dreams",
+  'adventure.imaginary-adventure-19': "The Upside-Down Sky",
 });

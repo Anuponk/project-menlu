@@ -2743,7 +2743,11 @@ Titles live in the locale files (`chapter.realSky`, `chapter.imaginarySky`).
 - **Staging.** `content/catalogue/chapter-ii-staging.json` (`staging-only`) describes
   the sky and its ten adventures (Jalon 3): packs `imaginary-adventure-10` to `19`,
   orders 9 to 18, constellations `imaginary-aNN-c01` to `c10`. The ids are final; the
-  100 names are provisional until the owner validates them.
+  100 names and silhouettes were validated by the owner on 4 December 2026. English
+  and Spanish names live in the locale catalogues (`adventure.<pack id>` and
+  `constellation.<id>.name`, French there being the staging name word for word) and
+  are read by `adventureDisplayName` and `constellationDisplayName` like the real
+  sky; an imaginary constellation has a name but no fact sheet.
 - **Silhouettes.** `content/catalogue/chapter-ii-figures.json` holds the 100 hand-drawn
   figures as polylines on a 29 × 11 grid, independent of the puzzles.
   `chapter-ii-figures.js` projects them into the frame of the real-sky figures

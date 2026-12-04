@@ -12,6 +12,9 @@ import {
   CHAPTER_II_STAGING_PACKS,
 } from '../src/campaign/chapter-ii-staging.js';
 import { verifiedAstronomicalFigure } from '../src/ui/astronomical-catalogue.js';
+import { locales } from '../src/ui/i18n.js';
+import { adventureDisplayName } from '../src/ui/adventure-copy.js';
+import { constellationDisplayName } from '../src/campaign/constellation-facts.js';
 import {
   astronomicalIllumination,
   astronomicalPrimarySvg,
@@ -114,4 +117,33 @@ test('the drawing code of the real sky draws an imaginary figure, lit by progres
   assert.equal(svg.split('<circle class="sky-star on').length - 1, figure.count);
   // The real sky is untouched.
   assert.equal(verifiedAstronomicalFigure({ id: 'x', legacyIndex: 3 }).iau, 'Lyr');
+});
+
+test('every imaginary constellation and adventure is named in French, English and Spanish', () => {
+  const key = (id) => 'constellation.' + id + '.name';
+  // French is the validated staging name, word for word.
+  for (const c of all) assert.equal(locales.fr.messages[key(c.id)], c.name);
+  for (const pack of CHAPTER_II_STAGING_PACKS)
+    assert.equal(locales.fr.messages['adventure.' + pack.id], pack.displayName);
+  for (const code of ['en', 'es']) {
+    const messages = locales[code].messages;
+    const names = all.map((c) => messages[key(c.id)]);
+    assert.ok(
+      names.every((name) => typeof name === 'string' && name.trim() === name && name.length > 2),
+      code,
+    );
+    assert.equal(new Set(names).size, 100, 'no two constellations share a name in ' + code);
+    assert.ok(names.filter((name, i) => name === all[i].name).length < 5, code + ' is translated');
+    const adventures = CHAPTER_II_STAGING_PACKS.map((pack) => messages['adventure.' + pack.id]);
+    assert.equal(new Set(adventures.filter(Boolean)).size, 10, 'ten adventure names in ' + code);
+    // The game reads them through the same two functions as the real sky.
+    const t = (k) => messages[k];
+    assert.equal(constellationDisplayName(all[0].id, t, all[0].name), names[0]);
+    assert.equal(adventureDisplayName(CHAPTER_II_STAGING_PACKS[9], t), adventures[9]);
+  }
+  // A real constellation still goes through its fact sheet; an unknown id falls back.
+  assert.equal(
+    constellationDisplayName('unknown-id', () => 'x', 'fallback'),
+    'fallback',
+  );
 });

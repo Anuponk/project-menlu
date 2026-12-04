@@ -1,7 +1,7 @@
 {
   "schema": "lumen-chapter-staging-v1",
   "status": "staging-only",
-  "note": "Chapter II is not published. Names are provisional until the owner validates them (issue 1175, Jalon 3); ids are final. Silhouettes: chapter-ii-figures.json.",
+  "note": "Chapter II is not published. Names and silhouettes validated by the owner on 4 December 2026 (issue 1175, Jalon 3); ids are final. English and Spanish names: src/ui/locales. Silhouettes: chapter-ii-figures.json.",
   "sky": {
     "id": "imaginary-sky",
     "kind": "imaginary",

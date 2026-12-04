@@ -61,4 +61,13 @@ export default Object.freeze({
   'adventure.real-adventure-07': "Les voyageurs de l’aube",
   'adventure.real-adventure-08': "Les gardiens de l’immensité",
   'adventure.real-adventure-09': "Le ciel réuni",
+  'adventure.imaginary-adventure-11': "Les Jardins engloutis",
+  'adventure.imaginary-adventure-12': "La Cité de verre",
+  'adventure.imaginary-adventure-13': "La Forêt aux mille yeux",
+  'adventure.imaginary-adventure-14': "Le Désert des horloges",
+  'adventure.imaginary-adventure-15': "Les Îles du vent",
+  'adventure.imaginary-adventure-16': "La Forge des orages",
+  'adventure.imaginary-adventure-17': "Le Carnaval des lunes",
+  'adventure.imaginary-adventure-18': "La Bibliothèque des rêves",
+  'adventure.imaginary-adventure-19': "Le Ciel à l’envers",
 });
