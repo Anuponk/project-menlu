@@ -163,7 +163,7 @@ try{
   assert.equal(await evaluate(`(()=>{const d=document.querySelector('#adventureNotice>div'),r=d.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&document.documentElement.scrollWidth<=innerWidth})()`),true,'The offer never overflows horizontally');
   await click('#adventureNoticeClose');
   assert.equal(await evaluate('document.getElementById("adventureNotice").hidden'),true);
-  assert.equal(await adventurePage(),'Aventure 1 / '+CONTENT_PACKS.length,'D18: the current adventure stays shown');
+  assert.equal(await adventurePage(),'Chapitre I · Aventure 1 / '+CONTENT_PACKS.length,'D18: the current adventure stays shown');
   await click('#v2Sky [data-v2-step="1"]');
   assert.equal(await evaluate('document.getElementById("adventureNotice").dataset.offerVisits'),'2','a second voluntary display is a second visit');
   await press('Escape');
@@ -201,9 +201,9 @@ try{
   await reseed({solved:Object.fromEntries(Array.from({length:100},(_,i)=>[i,1])),badges:{historical:1}});
   await overview();
   const restored=await snapshot();assert.equal(restored.levelIndex,100);
-  assert.equal(await adventurePage(),'Aventure 2 / '+CONTENT_PACKS.length,'Mon ciel opens on the current adventure');
+  assert.equal(await adventurePage(),'Chapitre I · Aventure 2 / '+CONTENT_PACKS.length,'Mon ciel opens on the current adventure');
   await click('#v2Sky [data-v2-step="-1"]');
-  assert.equal(await adventurePage(),'Aventure 1 / '+CONTENT_PACKS.length,'the previous adventure stays browsable');
+  assert.equal(await adventurePage(),'Chapitre I · Aventure 1 / '+CONTENT_PACKS.length,'the previous adventure stays browsable');
   assert.deepEqual(await snapshot(),restored,'Browsing adventures cannot mutate progression');
   // A synthetic catalogue: every constellation of the adventure is one card, nothing paged.
   for(const count of [1,7,103]){

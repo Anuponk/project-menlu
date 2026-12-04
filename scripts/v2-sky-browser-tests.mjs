@@ -1238,7 +1238,9 @@ try {
        finished:r.querySelector('.chapter-finished').textContent,next:r.querySelector('.chapter-next').textContent,
        exploreLabel:r.querySelector('.chapter-explore').textContent,lights:r.querySelectorAll('.chapter-camera .chapter-figure').length,opening:r.dataset.opening,
        drawn:[...r.querySelectorAll('.chapter-camera .chapter-figure path')].filter(p=>parseFloat(getComputedStyle(p).strokeDashoffset)<0.05).length,
-       starsLit:[...r.querySelectorAll('.chapter-camera .chapter-figure:not(.is-opening) .chapter-stars')].filter(g=>Number(getComputedStyle(g).opacity)>0.9).length,
+       starsLit:[...r.querySelectorAll('.chapter-camera .chapter-figure:not(.is-opening) .chapter-stars')].filter(g=>[...g.querySelectorAll('circle')].every(c=>Number(getComputedStyle(c).opacity)>0.9)).length,
+       shining:[...r.querySelectorAll('.chapter-camera .chapter-figure')].filter(g=>Number(getComputedStyle(g).opacity)>0.9).length,
+       bursts:[...r.querySelectorAll('.chapter-camera .chapter-burst')].filter(c=>Number(getComputedStyle(c).opacity)>0.02).length,
        mirror:Number(getComputedStyle(r.querySelector('.chapter-mirror')).opacity),glow:Number(getComputedStyle(r.querySelector('.chapter-glow')).opacity),
        titles:[r.querySelector('.chapter-finished'),r.querySelector('.chapter-next')].map(e=>Number(getComputedStyle(e).opacity)>0.9),
        skyFits:(()=>{const b=r.querySelector('.chapter-figures').getBoundingClientRect();return b.width>0&&b.height>0})(),
@@ -1275,13 +1277,13 @@ try {
     assert.equal(await chapter(), null);
     assert.deepEqual(
       await skyHead(),
-      { map: true, chapter: 'Chapitre II · Le Ciel imaginaire', adventure: 'Les Abysses', page: 'Aventure 10 / 19', cards: 10, veiled: 10, lines: 0, names: 10, seen: 0 },
+      { map: true, chapter: 'Chapitre II · Le Ciel imaginaire', adventure: 'Les Abysses', page: 'Chapitre II · Aventure 10 / 19', cards: 10, veiled: 10, lines: 0, names: 10, seen: 0 },
       'Les Abysses follows adventure 9: ten named cards, every drawing hidden, nothing recorded',
     );
     await go(`document.querySelector('#v2Sky [data-v2-step="-1"]').click()`);
     const real = await skyHead();
     assert.equal(real.chapter, 'Chapitre I · Le Ciel réel');
-    assert.equal(real.page, 'Aventure 9 / 19');
+    assert.equal(real.page, 'Chapitre I · Aventure 9 / 19');
     assert.equal(real.veiled, 0, 'real drawings stay visible');
     await go(`document.querySelector('#v2Sky [data-v2-step="1"]').click()`);
     assert.equal((await skyHead()).adventure, 'Les Abysses', 'the same arrows and swipe lead back');
@@ -1301,10 +1303,12 @@ try {
     assert.deepEqual([opening.starsLit, opening.titles, opening.skip], [0, [false, false], true], '0–3 s: the last victory alone');
     const rebuilding = await at(10000);
     assert.ok(rebuilding.starsLit > 20 && rebuilding.starsLit < 87, '3–16 s: constellations come one by one (' + rebuilding.starsLit + ')');
+    assert.ok(rebuilding.shining >= 1 && rebuilding.shining <= 25, 'only the newcomers shine brighter than the others (' + rebuilding.shining + ')');
+    assert.ok(rebuilding.bursts >= 1 && rebuilding.bursts <= 12, 'a burst goes with each newcomer (' + rebuilding.bursts + ')');
     const complete = await at(18500);
     assert.deepEqual(
-      { drawn: complete.drawn, starsLit: complete.starsLit, titles: complete.titles, mirror: complete.mirror, settled: complete.settled, explore: complete.explore },
-      { drawn: 88, starsLit: 87, titles: [true, false], mirror: 0, settled: false, explore: false },
+      { drawn: complete.drawn, starsLit: complete.starsLit, shining: complete.shining, bursts: complete.bursts, titles: complete.titles, mirror: complete.mirror, settled: complete.settled, explore: complete.explore },
+      { drawn: 88, starsLit: 87, shining: 0, bursts: 0, titles: [true, false], mirror: 0, settled: false, explore: false },
       '16–20 s: the complete sky, still, with the first title only',
     );
     const abyss = await at(23300);

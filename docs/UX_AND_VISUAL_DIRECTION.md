@@ -1081,10 +1081,13 @@ A full-screen starry dialog over Mon ciel, for an account an administrator chose
 
 ## Chapter II in Mon ciel and the chapter transition (#1175, Jalon 1)
 
-Not visible to players while Chapter I is the only published chapter.
+Not visible to players while Chapter I is the only published chapter, except the
+counter of Mon ciel, which always names the chapter: « Chapitre I · Aventure 1 / 9 »
+(owner request, 4 December 2026). The chapter is named nowhere else for now: game
+screen, cards, constellation detail, rankings and victory stay as they were.
 
 - **Mon ciel.** Les Abysses is the page after adventure 9, reached by the same arrows
-  and swipe; the counter reads « Aventure 10 / 10 ». No sky selector, tab or extra
+  and swipe; the counter reads « Chapitre II · Aventure 10 / 19 ». No sky selector, tab or extra
   map. Once the map holds two chapters, a small line above the adventure name reads
   « Chapitre I · Le Ciel réel » or « Chapitre II · Le Ciel imaginaire ».
 - **Imaginary cards** keep their name, state and percentage. The drawing is replaced
@@ -1095,8 +1098,12 @@ Not visible to players while Chapter I is the only published chapter.
   of the finished constellations, not dots:
   - 0–3 s: the constellation of the last won quest is drawn star by star, close up;
   - 3–16 s: the camera pulls back (whole sky in view by about 6 s) while the other
-    constellations are drawn one by one at their place, in nine overlapping waves,
-    one per adventure, with staggered starts; a drawn constellation stays;
+    constellations appear one at a time, about every 130 ms, anywhere in the sky
+    and in no reading order (a fixed shuffle, the same at every showing). For each
+    one the stars fade in one after the other, in their own shuffled order, the
+    lines follow, a ring of sparks opens around it and the whole drawing shines
+    brighter than its neighbours for about a second before coming back to the
+    common brightness (owner request, 4 December 2026); a drawn constellation stays;
   - 16–20 s: the complete sky, still, with « Chapitre I terminé · Le Ciel réel »;
   - 20–24 s: the sky mirrors in the water and a first light appears under the
     surface, with « Chapitre II · Le Ciel imaginaire »; no imaginary drawing.
@@ -1108,7 +1115,12 @@ Not visible to players while Chapter I is the only published chapter.
   choices appear.
   « Explorer Les Abysses » opens adventure 10 in Mon ciel; « Plus tard » and Escape
   close it and leave the player where they were.
-- **Reduced motion** shows the final screen at once, with no skip button.
+- **Sounds**, in the manner of soft fireworks and under the player's sound setting:
+  a few bell notes for the opening constellation, a faint crackle and one note for
+  each constellation that appears, a bouquet (rise, low thump, falling sparks, a
+  chord) when the sky is complete at 16 s, and a slow deep swell with the water at
+  20 s. « Passer l’animation » cancels the sounds still to come.
+- **Reduced motion** shows the final screen at once, with no skip button and no sound.
 - **When.** After the victory screen of the last unsolved quest of the chapter, in
   place of « Tu as terminé toute l’aventure disponible » ; and at the opening of
   Mon ciel for a player who had finished earlier, or whose progress arrived by

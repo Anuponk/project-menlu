@@ -2460,13 +2460,23 @@ progress while real figures are unchanged.
 admin preview (`lumenDiagnostics.previewChapter()`): once at 360×640 the whole
 sequence unskipped, with the state of each phase and its measured duration (about
 24 s, recorded as `chapterSequenceMs`); then the transition playing then skipped,
-both choices without scroll, « Explorer Les Abysses » landing on « Aventure 10 / 19 »
+both choices without scroll, « Explorer Les Abysses » landing on
+« Chapitre II · Aventure 10 / 19 »
 with ten named cards and no drawing, the arrows back to adventure 9 and forward
 again, nothing written to local storage, « Plus tard », the return to the published
 catalogue at the next ordinary opening, reduced motion and Escape.
 
+The unskipped run also requires, at 10 s, that only the newcomers shine brighter
+than the others and that their bursts are visible, and at 18.5 s that every
+constellation is back to the common brightness with no burst left.
+`chapters-tests.mjs` checks the shuffled order (one at a time, not in reading order,
+adventures mixed, the same at every showing), the stars lit one by one, and the sound
+cues: one per constellation at its instant, the bouquet at 16 s, the water at 20 s,
+all cancelled by « Passer », none in reduced motion.
+
 Not tested: a real end of Chapter I followed by a published Chapter II (no such
-catalogue exists yet), and no physical device.
+catalogue exists yet), no physical device, and the sounds themselves (no test
+listens to them; they were not heard on this workstation either).
 
 ## Startup release pin and opening screen (#1187)
 

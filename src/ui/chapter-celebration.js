@@ -4,19 +4,21 @@
 // The sequence lasts about 24 seconds:
 //   0–3 s    the constellation of the last victory is drawn star by star, close up;
 //   3–16 s   the camera pulls back (the whole sky is in view by about 6 s) while the other
-//            constellations are drawn one by one where they belong, in one wave per
-//            adventure, the waves overlapping;
+//            constellations appear one by one, anywhere in the sky and in no reading
+//            order: the stars fade in one after the other, the lines follow, the whole
+//            drawing shines brighter than its neighbours, then comes back to the common
+//            brightness. A soft burst and a note go with each one;
 //   16–20 s  the complete sky, still, with the title of the finished chapter;
 //   20–24 s  the sky mirrors in the water and a first light rises under the surface,
 //            with the title of the next chapter. No imaginary constellation is shown.
 // Then the final screen: both titles, the copy and the two choices. « Passer » leads
-// to it at any time, and reduced motion shows it at once.
+// to it at any time, and reduced motion shows it at once. Sounds follow the player's
+// sound setting; « Passer » and reduced motion play none.
 
 export const CHAPTER_SEQUENCE = Object.freeze({
   opening: 3000,
-  waveStep: 1300,
-  figureStep: 110,
   figureDraw: 1500,
+  starsIn: 520,
   reconstruction: 16000,
   complete: 20000,
   total: 24000,
@@ -63,7 +65,24 @@ export function chapterSkyLayout(count, aspect = 0.8) {
   return { width, height, columns, rows, cells };
 }
 
+// A fixed shuffle: the same « random » order on every device and at every showing.
+function shuffled(count, seed) {
+  let state = seed;
+  const next = () => {
+    state = (state * 16807) % 2147483647;
+    return state / 2147483647;
+  };
+  const order = Array.from({ length: count }, (_, index) => index);
+  for (let index = count - 1; index > 0; index--) {
+    const other = Math.floor(next() * (index + 1));
+    [order[index], order[other]] = [order[other], order[index]];
+  }
+  return order;
+}
+
 // The whole scene as data: every constellation with its place, wave and start time.
+// After the opening one, the constellations appear one at a time in a shuffled order,
+// evenly spread until the sky is complete.
 // waves: one list per adventure of { id, pts, edges }. opening: the id of the
 // constellation of the last victory; unknown or absent, the last constellation of the
 // last adventure opens, so that the sequence is the same at every showing.
@@ -77,12 +96,17 @@ export function chapterSkyScene({ waves = [], opening = null, aspect = 0.8, skyW
   );
   const layout = chapterSkyLayout(figures.length, aspect);
   const first = figures.find((figure) => figure.id === opening) ?? figures.at(-1) ?? null;
+  const others = figures.filter((figure) => figure !== first);
   const rank = new Map();
+  shuffled(others.length, 1175 + others.length).forEach((from, position) =>
+    rank.set(others[from], position),
+  );
+  const span =
+    CHAPTER_SEQUENCE.reconstruction - CHAPTER_SEQUENCE.opening - CHAPTER_SEQUENCE.figureDraw;
+  const step = others.length > 1 ? span / (others.length - 1) : 0;
   const placed = figures.map((figure, index) => {
     const cell = layout.cells[index];
     const isOpening = figure === first;
-    const order = rank.get(figure.wave) ?? 0;
-    if (!isOpening) rank.set(figure.wave, order + 1);
     return {
       id: figure.id,
       wave: figure.wave,
@@ -90,11 +114,8 @@ export function chapterSkyScene({ waves = [], opening = null, aspect = 0.8, skyW
       x: cell.x,
       y: cell.y,
       scale: cell.scale,
-      delay: isOpening
-        ? 0
-        : CHAPTER_SEQUENCE.opening +
-          figure.wave * CHAPTER_SEQUENCE.waveStep +
-          order * CHAPTER_SEQUENCE.figureStep,
+      rank: isOpening ? -1 : rank.get(figure),
+      delay: isOpening ? 0 : Math.round(CHAPTER_SEQUENCE.opening + rank.get(figure) * step),
       pts: figure.pts,
       edges: figure.edges,
     };
@@ -156,17 +177,38 @@ export function chapterSkySvg(scene, { still = false } = {}) {
     .map((figure) => {
       const strokes = (0.6 * scene.unit) / figure.scale;
       const radius = (0.95 * scene.unit) / figure.scale;
+      // Stars come one by one, in their own shuffled order.
+      const turn = shuffled(figure.pts.length, 7 + figure.pts.length * 31 + figure.rank * 17);
+      const spread = figure.opening ? CHAPTER_SEQUENCE.opening - 700 : CHAPTER_SEQUENCE.starsIn;
       const stars = figure.pts
         .map(([x, y], index) => {
-          const delay =
-            figure.opening && !still
-              ? ' style="--delay:' +
-                Math.round((index / figure.pts.length) * (CHAPTER_SEQUENCE.opening - 700)) +
-                'ms"'
-              : '';
+          const delay = still
+            ? ''
+            : ' style="--star:' +
+              Math.round((turn.indexOf(index) / figure.pts.length) * spread) +
+              'ms"';
           return '<circle cx="' + x + '" cy="' + y + '" r="' + round(radius) + '"' + delay + '/>';
         })
         .join('');
+      const xs = figure.pts.map(([x]) => x);
+      const ys = figure.pts.map(([, y]) => y);
+      const burst = still
+        ? ''
+        : '<circle class="chapter-burst" pathLength="24" cx="' +
+          round((Math.min(...xs) + Math.max(...xs)) / 2) +
+          '" cy="' +
+          round((Math.min(...ys) + Math.max(...ys)) / 2) +
+          '" r="' +
+          round(
+            Math.max(
+              26,
+              (Math.max(...xs) - Math.min(...xs)) / 2,
+              Math.max(...ys) - Math.min(...ys),
+            ),
+          ) +
+          '" stroke-width="' +
+          round(strokes * 3) +
+          '"/>';
       return (
         '<g class="chapter-figure' +
         (figure.opening ? ' is-opening' : '') +
@@ -186,7 +228,9 @@ export function chapterSkySvg(scene, { still = false } = {}) {
         pathOf(figure) +
         '"/><g class="chapter-stars">' +
         stars +
-        '</g></g>'
+        '</g>' +
+        burst +
+        '</g>'
       );
     })
     .join('');
@@ -207,6 +251,8 @@ export function createChapterCelebration({
     !!document.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
   setTimer = (run, ms) => document.defaultView.setTimeout(run, ms),
   clearTimer = (id) => document.defaultView.clearTimeout(id),
+  // { opening(stars), pop(rank, count), complete(), abyss() }: each is optional.
+  sounds = {},
   skyAspect = () => {
     const view = document.defaultView;
     const width = view?.innerWidth || 390;
@@ -325,6 +371,20 @@ export function createChapterCelebration({
     else {
       skip.focus({ preventScroll: true });
       timers.push(setTimer(settle, CHAPTER_SEQUENCE.total));
+      // Sounds are cues on the same clock; « Passer » clears those still to come.
+      const cue = (run, ms) => {
+        if (!run) return;
+        if (ms <= 0) run();
+        else timers.push(setTimer(run, ms));
+      };
+      const first = picture.placed.find((figure) => figure.opening);
+      const count = picture.placed.length - (first ? 1 : 0);
+      if (first && sounds.opening) cue(() => sounds.opening(first.pts.length), 0);
+      if (sounds.pop)
+        for (const figure of picture.placed)
+          if (!figure.opening) cue(() => sounds.pop(figure.rank, count), figure.delay);
+      if (sounds.complete) cue(() => sounds.complete(), CHAPTER_SEQUENCE.reconstruction);
+      if (sounds.abyss) cue(() => sounds.abyss(), CHAPTER_SEQUENCE.complete);
     }
     return true;
   }

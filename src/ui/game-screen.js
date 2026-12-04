@@ -5591,7 +5591,7 @@ async function celebrateSuccess(){
 }
 
 function haptic(pattern){try{if("vibrate" in navigator)navigator.vibrate(pattern)}catch(_){}}
-const {audioContext,tone,guardianSound,errorSound,halfSound,victorySound,starArrivalSound,constellationSound,updateSoundToggle,setSoundEnabled,toggle:toggleSound,enabled:soundOn}=createSound({onChange:()=>v2Shell.render(),label:enabled=>t(enabled?"app.mute":"app.unmute")});
+const {audioContext,tone,guardianSound,errorSound,halfSound,victorySound,starArrivalSound,constellationSound,chapterOpeningSound,chapterPopSound,chapterCompleteSound,chapterAbyssSound,updateSoundToggle,setSoundEnabled,toggle:toggleSound,enabled:soundOn}=createSound({onChange:()=>v2Shell.render(),label:enabled=>t(enabled?"app.mute":"app.unmute")});
 let halfRewardShown=false,lastPlacedCount=0,rewardToastTimer=null;
 function updateLiveReward(q){
  const m=document.getElementById("masteryLive"),p=document.getElementById("progressLive");if(!m||!p)return;
@@ -6763,7 +6763,7 @@ let mapConstellation=0,mapCatalogueOverride=null,playReviewReturn=null;
 // finished and the next one is in the map; presentation only, nothing is written to
 // the progress. The admin preview shows the same screen and the staged Chapter II in
 // Mon ciel without the « seen » mark, a grid or a purchase.
-const chapterCelebration=createChapterCelebration({document});
+const chapterCelebration=createChapterCelebration({document,sounds:{opening:chapterOpeningSound,pop:chapterPopSound,complete:chapterCompleteSound,abyss:chapterAbyssSound}});
 // #1194: invitation to the Android application, for an account an administrator enabled
 // by hand. Asked at most once per Web session, with Mon ciel open (never over a grid),
 // and never blocking: « Continuer sur le Web » pauses it for a few days on this device.

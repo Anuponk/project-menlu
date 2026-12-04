@@ -4,6 +4,8 @@ export default Object.freeze({
   'playInvite.install': "Installer depuis Google Play",
   'playInvite.open': "J’ai déjà l’application : l’ouvrir",
   'playInvite.stay': "Continuer sur le Web",
+  'chapter.realSkyShort': "Chapitre I",
+  'chapter.imaginarySkyShort': "Chapitre II",
   'chapter.realSky': "Chapitre I · Le Ciel réel",
   'chapter.imaginarySky': "Chapitre II · Le Ciel imaginaire",
   'chapter.realSkyFinished': "Chapitre I terminé · Le Ciel réel",

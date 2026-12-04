@@ -7,7 +7,7 @@ import { celestialMastered, celestialScope, questHasMissingBadges } from './cele
 import { astronomicalIllumination, astronomicalPrimarySvg } from './astronomical-reference-svg.js';
 import { adventureDisplayName } from './adventure-copy.js';
 import { attachSwipe } from './v2-swipe.js';
-import { chapterHeading, constellationTraceHidden } from '../campaign/chapters.js';
+import { chapterHeading, chapterOfPack, constellationTraceHidden } from '../campaign/chapters.js';
 
 // D15: quests and badges count alike; 100 % is reserved to mastery.
 export function completionPercent(scope) {
@@ -223,6 +223,14 @@ export function createV2Sky({
     root.replaceChildren();
     if (!model) return;
     const index = all.indexOf(pack);
+    const ownChapter = chapterOfPack(getModel(), pack);
+    const pageLabel =
+      (ownChapter ? t(ownChapter.shortKey) + ' · ' : '') +
+      t('sky.adventure') +
+      ' ' +
+      (index + 1) +
+      ' / ' +
+      all.length;
 
     const summary = el('div', 'v2-sky-summary');
     const head = el('div', 'v2-sky-head');
@@ -245,7 +253,7 @@ export function createV2Sky({
       if (delta < 0)
         arrows.append(
           button,
-          el('span', 'v2-sky-page', t('sky.adventure') + ' ' + (index + 1) + ' / ' + all.length),
+          el('span', 'v2-sky-page', pageLabel),
         );
       else arrows.append(button);
     }
