@@ -243,7 +243,8 @@ export const browserSuites=[
   {"script":"v2-competition-browser-tests.mjs","output":"ci-v2-competition.json","port":9278},
   {"script":"v2-notifications-browser-tests.mjs","output":"ci-v2-notifications.json","port":9279},
   {"script":"v2-week-chrono-browser-tests.mjs","output":"ci-v2-week-chrono.json","port":9280},
-  {"script":"quest-parity-browser-tests.mjs","output":"ci-quest-parity.json","port":9281}
+  {"script":"quest-parity-browser-tests.mjs","output":"ci-quest-parity.json","port":9281},
+  {"script":"qa-scenarios-browser-tests.mjs","output":"ci-qa-scenarios.json","port":9282}
 ];
 
 // #744: a presentation-page-only pull request (scripts/ci-scope.mjs) runs only the page
