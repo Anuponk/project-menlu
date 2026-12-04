@@ -72,4 +72,8 @@ create function lumen_privacy.policy() returns table(ns text,rel text,uid_col te
 language sql as $$ values('lumen_commands','premium_grant_events','user_id',null::text,null::text,'delete') $$;
 create function lumen_privacy.install_guards() returns void language sql as $$ select $$;
 create function public.lumen_admin_health_snapshot(integer) returns jsonb language sql as $$ select '{}'::jsonb $$;
-create function public.lumen_admin_critical_incidents() returns jsonb language sql as $$ select '[]'::jsonb $$;
+create function public.lumen_admin_critical_incidents()
+returns table(signature text,severity text,episode integer,affected integer,sampled_at timestamptz,
+ opened_at timestamptz,resolved_at timestamptz,acknowledged_at timestamptz)
+language sql as $$ select signature,severity,episode,affected,sampled_at,
+ opened_at,resolved_at,acknowledged_at from lumen_ops.critical_incidents where false $$;
