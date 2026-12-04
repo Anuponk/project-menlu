@@ -14,7 +14,11 @@ import {canonicalQuestList} from '../src/campaign/canonical-quests.js';
 import {PERFORMANCE_BADGES} from '../src/campaign/performance.js';
 import {verifyAstronomicalRendering} from './astronomical-rendering-browser.mjs';
 import {verifySkyIssueRegressions} from './sky-issue-513-514-browser.mjs';
-const {send,evaluate,errors}=await connectBrowser(),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const {send,evaluate:rawEvaluate,errors}=await connectBrowser(),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function evaluate(expression,awaitPromise=false){
+ try{return await rawEvaluate(expression,awaitPromise)}
+ catch(error){throw new Error('Sky navigation evaluation '+expression.slice(0,120)+': '+error.message,{cause:error})}
+}
 const url=new URL(process.env.LUMEN_TEST_URL||'http://127.0.0.1:8000/');url.searchParams.set('qa','new');
 const snapshot=()=>evaluate('lumenDiagnostics.snapshot()');
 async function ready(controlled=false){for(let i=0;i<150;i++){if(await evaluate(`!!window.lumenDiagnostics?.uxArrived?.() && (!${controlled} || !!navigator.serviceWorker.controller)`))return;await sleep(100)}throw Error('Application did not start: '+JSON.stringify(errors))}
