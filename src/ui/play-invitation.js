@@ -15,7 +15,9 @@ export const PLAY_OPEN_APP_URL =
   encodeURIComponent(PLAY_TESTING_URL) +
   ';end';
 
-// After « Continuer sur le Web », wait this long before inviting the account again.
+// After any of the three answers (install, open the application, continue on the Web),
+// wait this long before inviting the account again. The server keeps the pause for the
+// account; this device keeps its own copy in case the answer never reached the server.
 export const PLAY_INVITATION_PAUSE_MS = 3 * 24 * 60 * 60 * 1000;
 const SESSION_KEY = 'lumenPlayInvitationSessionV1';
 const laterKey = (owner) => 'lumenPlayInvitationLaterV1:' + owner;
@@ -28,7 +30,8 @@ export function playInvitationContext(pushContext) {
 }
 
 // May this device ask the server now? Guests, other platforms, a running game, an
-// offline device, a second time in the same session and a recent refusal never ask.
+// offline device and a second time in the same session never ask. The pause is decided
+// after the answer: only the server knows whether the invitation was started again.
 export function playInvitationMayAsk({
   context,
   owner,
@@ -36,14 +39,10 @@ export function playInvitationMayAsk({
   busy = false,
   online = true,
   sessionStorage,
-  localStorage,
-  now = Date.now(),
 }) {
   if (context !== 'web' || !owner || qa || busy || !online) return false;
   try {
     if (sessionStorage.getItem(SESSION_KEY)) return false;
-    const later = Number(localStorage.getItem(laterKey(owner)));
-    if (Number.isFinite(later) && later > 0 && now - later < PLAY_INVITATION_PAUSE_MS) return false;
   } catch {
     return false;
   }
@@ -57,10 +56,29 @@ export function markPlayInvitationAsked(sessionStorage) {
   } catch {}
 }
 
-export function markPlayInvitationLater({ owner, localStorage, now = Date.now() }) {
+// The pause this device remembers belongs to one account and to one activation
+// (`since`, given by the server): when an administrator invites the account again, the
+// activation changes and an older pause no longer counts.
+export function markPlayInvitationAnswered({
+  owner,
+  since = null,
+  localStorage,
+  now = Date.now(),
+}) {
   try {
-    localStorage.setItem(laterKey(owner), String(now));
+    localStorage.setItem(laterKey(owner), JSON.stringify({ at: now, since }));
   } catch {}
+}
+
+export function playInvitationPaused({ owner, since = null, localStorage, now = Date.now() }) {
+  try {
+    const kept = JSON.parse(localStorage.getItem(laterKey(owner)));
+    if (!kept || typeof kept !== 'object' || kept.since !== since) return false;
+    const at = Number(kept.at);
+    return Number.isFinite(at) && at > 0 && Math.abs(now - at) < PLAY_INVITATION_PAUSE_MS;
+  } catch {
+    return false;
+  }
 }
 
 // A native session tells the server at most once per civil day and account, so that
@@ -83,13 +101,15 @@ export function playNativeReportDue({
   return true;
 }
 
-// The server's answer, or false: an error never invites.
+// The server's answer { invite, since }: an error never invites. `since` names the
+// current activation of an invited account, null otherwise.
 export async function readPlayInvitation(client, native = false) {
   try {
     const { data, error } = await client.rpc('lumen_play_invitation', { p_native: native });
-    return !error && data?.invite === true;
+    if (error || data?.invite !== true) return { invite: false, since: null };
+    return { invite: true, since: typeof data.since === 'string' ? data.since : null };
   } catch {
-    return false;
+    return { invite: false, since: null };
   }
 }
 

@@ -85,7 +85,7 @@ import {createV2Sky} from "./v2-sky.js";
 import {chapterTransitionDue,earnedChaptersMap,chapterSeenKey} from '../campaign/chapters.js';
 import {chapterIIPreviewMap} from '../campaign/chapter-ii-staging.js';
 import {createChapterCelebration} from './chapter-celebration.js';
-import {createPlayInvitation,playInvitationContext,playInvitationMayAsk,markPlayInvitationAsked,markPlayInvitationLater,playNativeReportDue,readPlayInvitation,reportPlayInvitationEvent} from './play-invitation.js';
+import {createPlayInvitation,playInvitationContext,playInvitationMayAsk,markPlayInvitationAsked,markPlayInvitationAnswered,playInvitationPaused,playNativeReportDue,readPlayInvitation,reportPlayInvitationEvent} from './play-invitation.js';
 import {mountPlayInvitation} from './play-invitation-panel.js';
 import {createV2Play} from "./v2-play.js";
 import {createV2PlayHome} from "./v2-play-home.js";
@@ -6766,7 +6766,8 @@ let mapConstellation=0,mapCatalogueOverride=null,playReviewReturn=null;
 const chapterCelebration=createChapterCelebration({document,sounds:{opening:chapterOpeningSound,pop:chapterPopSound,complete:chapterCompleteSound,abyss:chapterAbyssSound}});
 // #1194: invitation to the Android application, for an account an administrator enabled
 // by hand. Asked at most once per Web session, with Mon ciel open (never over a grid),
-// and never blocking: « Continuer sur le Web » pauses it for a few days on this device.
+// and never blocking. Each of the three answers pauses it for three days: on the server
+// for the account, and on this device in case the answer did not reach the server.
 const playInvitation=createPlayInvitation({document});
 let playInvitationPending=false;
 const playInvitationOnline=()=>!networkUnavailable&&navigator.onLine!==false;
@@ -6774,18 +6775,21 @@ async function maybeShowPlayInvitation(){
  const owner=lumenUser?.id,client=lumenSupabase,map=document.getElementById('mapModal');
  if(playInvitationPending||playInvitation.active()||chapterCelebration.active()||!cloudProfileReady||!client||!map||map.hidden)return;
  const busy=!!socialChallenge||!!firstWelcome?.active||celebrated||!!pendingVictoryView||chapterPreview;
- if(!playInvitationMayAsk({context:playInvitationContext(pushContext(window)),owner,qa:qaActive,busy,online:playInvitationOnline(),sessionStorage,localStorage}))return;
+ if(!playInvitationMayAsk({context:playInvitationContext(pushContext(window)),owner,qa:qaActive,busy,online:playInvitationOnline(),sessionStorage}))return;
  playInvitationPending=true;markPlayInvitationAsked(sessionStorage);
- let invite=false;try{invite=await readPlayInvitation(client)}finally{playInvitationPending=false}
+ let invite=false,since=null;try{({invite,since}=await readPlayInvitation(client))}finally{playInvitationPending=false}
+ if(invite&&playInvitationPaused({owner,since,localStorage}))return;
  if(!invite||lumenUser?.id!==owner||lumenSupabase!==client||map.hidden||socialChallenge||chapterCelebration.active())return;
  // #1192: the server keeps the funnel of invited accounts; the optional event stays.
  const report=(name,action,extra={})=>{reportPlayInvitationEvent(client,action);trackLumenEvent(name,null,{surface:'play_invitation',...extra})};
+ // A tap is an answer, not a proof: whatever the link then does, the pause starts.
+ const answer=(name,action,extra)=>{markPlayInvitationAnswered({owner,since,localStorage});report(name,action,extra)};
  report('pwa_install_offer','shown');
  playInvitation.show({
   labels:{title:t('playInvite.title'),copy:t('playInvite.copy'),install:t('playInvite.install'),open:t('playInvite.open'),stay:t('playInvite.stay')},
-  onInstall:()=>report('pwa_install_choice','install',{choice:'install'}),
-  onOpen:()=>report('pwa_install_choice','open_app',{choice:'open_app'}),
-  onStay:()=>{markPlayInvitationLater({owner,localStorage});report('pwa_install_later','later')}});
+  onInstall:()=>answer('pwa_install_choice','install',{choice:'install'}),
+  onOpen:()=>answer('pwa_install_choice','open_app',{choice:'open_app'}),
+  onStay:()=>answer('pwa_install_later','later')});
 }
 // A native session says so at most once a day: an invited account then stops being
 // invited on the Web. An account that is not invited leaves no trace on the server.
