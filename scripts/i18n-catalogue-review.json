@@ -652,6 +652,7 @@
   "admin.playInvite.state.native": "42c1f6a264bbd821fa42c3f4",
   "admin.playInvite.state.off": "cb8eccfa0becb1273101bba9",
   "admin.playInvite.state.on": "4c1acc41e66a055822695bf9",
+  "admin.playInvite.state.paused": "8b9f4f1338b2f48c778a9545",
   "admin.playInvite.state.suspended": "cc0b2caced33a2e2164d2981",
   "admin.playInvite.suspend": "3b96a7802f8f495ffef47e57",
   "admin.playInvite.title": "b02532e837717a2b090ca0c1",

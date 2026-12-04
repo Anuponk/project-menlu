@@ -22,6 +22,7 @@ export default Object.freeze({
   'admin.playInvite.state.on': "Ce compte est invité à chaque ouverture Web sur Android.",
   'admin.playInvite.state.suspended': "Ce compte est invité, mais la campagne est suspendue : rien ne s’affiche.",
   'admin.playInvite.state.native': "Application observée le {date} : ce compte n’est plus invité. Ce n’est pas une preuve d’inscription Google Play.",
+  'admin.playInvite.state.paused': "Ce compte est invité, en pause jusqu’au {date} après une réponse du joueur.",
   'admin.playInvite.enable': "Inviter vers Google Play",
   'admin.playInvite.disable': "Ne plus inviter ce compte",
   'admin.playInvite.saving': "Enregistrement…",
