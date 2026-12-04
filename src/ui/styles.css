@@ -1805,6 +1805,14 @@ html body .game-core .actions>#new.action-reset:hover,html body .game-core .acti
 .my-space-section>summary::after{content:"";margin-left:auto;width:7px;height:7px;border-right:2px solid #7f94ad;border-bottom:2px solid #7f94ad;transform:rotate(45deg) translate(-2px,-2px);transition:transform .15s}
 .my-space-section[open]>summary::after{transform:rotate(225deg) translate(-2px,-2px)}
 .my-space-section[hidden]{display:none!important}
+/* #1085 « Mes 7 derniers jours »: six counts, read when the section opens. */
+.seven-days{margin:4px 0 2px;display:grid;gap:2px}
+.seven-days-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:7px 4px;border-bottom:1px solid rgba(127,148,173,.16)}
+.seven-days-row:last-child{border-bottom:0}
+.seven-days dt{color:#c9d6f2;font-size:14px}
+.seven-days dd{margin:0;color:#fff;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.seven-days-note,.seven-days-status,.seven-days-empty{display:block;margin:6px 4px 4px;color:#9fb0c8;font-size:13px}
+.seven-days-empty{color:#e8eefc;font-size:14px}
 .my-space-body{padding:4px 2px 10px;border-bottom:1px solid #1d3047}
 .my-space-body p{margin:6px 0}
 .my-space-check{display:inline-flex;align-items:center;gap:8px;min-height:36px}

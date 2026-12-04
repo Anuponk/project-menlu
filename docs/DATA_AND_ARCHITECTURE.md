@@ -2700,6 +2700,19 @@ costs and activation/rollback: [PREMIUM_1030](PREMIUM_1030.md).
 
 #1030 (28/11): `persistence/commerce.js` keeps the public commerce config cached for 6 h, but re-reads a signed-in account's Premium state once per page session when Premium is live or cached, so a refunded or revoked Premium is no longer displayed at the next opening (owner report, Anup14). Local cache only; no new persisted field.
 
+## « Mes 7 derniers jours », a personal recap on demand (#1085)
+
+Migration `20261204170000_seven_days_recap_1085.sql`: **one read-only function, no table, no column, no new collection**. `public.lumen_my_seven_days(p_expected_user_id)` (`STABLE`, `SECURITY DEFINER`, signed-in caller only, closed to `anon`, refused for another account) counts rows that already exist for the caller over the last seven Paris days, today included, using server dates only:
+
+- `quests`: victory receipts (`lumen_commands.canonical_receipts` and `legacy_receipts`, `recorded_at`); `new_quests`: those with `outcome.firstCompletion`;
+- `badges`: badges held after a victory and not before (`outcome.savedPerformance.badges` against `outcome.priorBadges`);
+- `records`: replays whose time beats the earlier best (`request.facts.seconds` below `outcome.priorPerformance.bestTime`); an unreadable time is never a record;
+- `dailies`: Daily Challenge attempts started (`daily_runs.started_at`, catch-ups included);
+- `days`: distinct Paris days with a victory or a Daily Challenge attempt.
+
+It returns the window (`from`, `to`) and these six counts: no identifier, no rank, no comparison, no streak. Client: `src/ui/seven-days.js`, a section of Mon espace shown to signed-in accounts only (free). The read happens when the player opens the section, at most once per five minutes and account, never in the background; nothing is stored on the device. A week without play shows « Une quête pour reprendre ? » and nothing else; an indicator the server does not return is omitted, never shown as zero; an error shows « Bilan indisponible pour le moment. ». A change of account empties the section. Ma semaine (#1101) and the Premium statistics (#1030) are unchanged and not duplicated.
+
+CI: `scripts/fixtures/seven-days-recap-1085.sql` is **not yet a step of the `ledger-sql` job** (workflows are frozen during this chantier, #1039); it was run on a local PostgreSQL 17 after the whole job, with the migration applied twice and Supabase's default anon grants reproduced.
 ## Direct Google sign-in, behind a switch that ships off (#876)
 
 Option C of #850. `src/ui/google-direct.js` and `signInWithGoogleToken` in `src/persistence/cloud.js`. No migration, no new table, no new stored field; the vendored Supabase client already has `signInWithIdToken`.
