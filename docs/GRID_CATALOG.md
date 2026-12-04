@@ -428,8 +428,7 @@ déploiement ; ne pas annoncer l’aventure disponible sur la seule génération
 
 ## Petite Ourse : remplacement ciblé en révision 3 (#1226)
 
-Proposition en recette, **ne pas fusionner ni activer tant que le serveur
-n'est pas validé**. Seules les dix quêtes de la Petite Ourse (871–880) changent
+Livraison versionnée : appliquer la migration avant de fusionner le client, après validation sur une base de test et précontrôles en lecture seule. Seules les dix quêtes de la Petite Ourse (871–880) changent
 de plateau. Les mêmes identifiants, ordre, accès, récompenses et badges acquis
 sont conservés ; aucun reset ni backfill joueur. Les dix placements de
 gardiens sont distincts même après rotation ou miroir, les profils de déduction
@@ -444,15 +443,18 @@ référencent. Dans le bilan, un record de révision 2 est présenté à part
 Le rejeu ajoute un nouveau chrono sans écraser l’ancien, en conservant
 l’avancement et les badges ; la preuve locale ne remplace pas la recette SQL.
 
-Avant publication, valider sur une copie de la base le contrat avec un profil
-déjà joué : l’ancienne projection cloud doit rester valide à l’identique lors
-des sauvegardes suivantes ; un nouveau rejeu qualifié doit conserver le chrono
-précédent, les badges, la première victoire et les droits. Ne jamais utiliser
-`reset_replaced_quests`. Vérifier aussi les tentatives et captures hors ligne
-déjà en attente, l’ouverture des défis historiques et l’effet de
-`ranking_points_on_revision` sur les points acquis. La révision serveur ne
-doit pas être mise à jour isolément : le déclencheur recalcule les classements
-de groupe sur la seule révision active, et le garde de sauvegarde existant
-compare la révision projetée à la révision active. La stratégie de conservation
-des classements de groupe et la validation de la double révision côté serveur
-sont des prérequis, pas des changements appliqués par cette PR.
+La migration `20261204223000_petite_ourse_grid_v3_1226.sql` ne réécrit aucun
+profil ni score. Elle accepte une projection 2 strictement inchangée lors d’une
+synchronisation. Les commandes v2 en attente restent rejouables si leur identité
+et leurs faits portent la même révision. Un ancien départ classé déjà validé peut
+se terminer sur la révision 2 ; les nouveaux départs classés utilisent la
+révision 3. Pour les totaux de constellation et d’aventure, on classe chaque
+révision séparément et conserve la meilleure contribution par quête, sans
+comparer ni recopier les temps des deux grilles. Le contrôle transactionnel
+annule l’activation si les points existants changent pendant la bascule.
+
+Avant publication, valider la sauvegarde et le rejeu avec un profil historique
+sur une base isolée, relire les comptes et révisions en lecture seule, appliquer
+la migration puis vérifier la version web exacte. Ne jamais utiliser
+`reset_replaced_quests`. En cas de retour arrière, garder les deux preuves et ne
+pas repasser les règles en 2 tant que des retours de parties v3 peuvent arriver.
