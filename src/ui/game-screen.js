@@ -87,6 +87,7 @@ import {chapterIIPreviewMap} from '../campaign/chapter-ii-staging.js';
 import {createChapterCelebration} from './chapter-celebration.js';
 import {createPlayInvitation,playInvitationContext,playInvitationMayAsk,markPlayInvitationAsked,markPlayInvitationAnswered,playInvitationPaused,playNativeReportDue,readPlayInvitation,reportPlayInvitationEvent} from './play-invitation.js';
 import {mountPlayInvitation} from './play-invitation-panel.js';
+import {createGoogleDirect,googleDirectEnabled,googleDirectSupported} from './google-direct.js';
 import {createV2Play} from "./v2-play.js";
 import {createV2PlayHome} from "./v2-play-home.js";
 import {createV2Hints} from './v2-hints.js';
@@ -989,7 +990,7 @@ get levelIndex(){return levelIndex},set levelIndex(value){levelIndex=value},
 get navigationLocked(){return !!socialChallenge},
 get usedHintThisGame(){return usedHintThisGame},set usedHintThisGame(value){usedHintThisGame=value}
 };
-const {loadLumenProfile,saveLumenNickname,loadEntitlements,loadInternalCapabilities,cloudSavePuzzle,verifyLegacyProgressMirror,cloudMergeProgress,initLumenCloud,cloudSaveDaily,cloudMergeDaily,cloudMergeHistoricalPerformance,signIn,emailPasswordAuth,setAccountPassword,requestPasswordRecovery,signOut,hydrateCloudProfile}=createCloudPersistence(persistenceModel,{activeGameSeconds:(...args)=>activeGameSeconds(...args),campaignQuestCount:()=>playableQuestCount(),exactSkyScoreForSolvedPrefix:(...args)=>exactSkyScoreForSolvedPrefix(...args),saveLumenProgress:(...args)=>saveLumenProgress(...args),refreshJourney:(...args)=>refreshJourney(...args),init:(...args)=>init(...args),getLocale:()=>localePreference?.locale??"fr",isLocaleWriteAck:user=>localeWrite?.owner===user.id&&user.user_metadata?.[ACCOUNT_LOCALE_FIELD]?.at===localeWrite.choice.at&&user.user_metadata?.[ACCOUNT_LOCALE_FIELD]?.mode===localeWrite.choice.mode,onAccountChanged:(event)=>{if(event?.type==="account"||event?.type==="password_recovery")updateLocaleAccount(event.authEvent);queueMicrotask(()=>rankingView.mount());if(event?.type==="account")queueMicrotask(()=>{void refreshCommerce();void dailyRecaps?.wake();void refreshDailyEntry();dailyPushSettings?.ownerChanged()});queueDiagnosticPreferenceRefresh();if(event?.authEvent)recordCloudDiagnostic("auth_state_changed",{authEvent:event.authEvent,signedIn:!!lumenUser});if(["SIGNED_IN","TOKEN_REFRESHED"].includes(event?.authEvent)){const ownerId=lumenUser?.id,client=lumenSupabase;setTimeout(()=>{void resumeCanonicalAfterAuthRefresh(ownerId,client);void resumeLegacyAfterAuthRefresh(ownerId,client);acquisitionRecoveryAttempts=0;void acquisitionRecovery.wake()},0)}if(event?.type==="restore_failed"){cloudProfileFailure={reason:"restore_failed"};if(event.network)queueMicrotask(()=>enterNetworkUnavailable('auth'))}if(event?.type==="profile"){queueMicrotask(()=>void refreshRankingAccount());const input=document.getElementById("nicknameInput");if(input)input.value=lumenNickname}if(event?.type==="password_recovery")sessionStorage.setItem("lumenPasswordRecoveryPending","1");updateAuthUI();if(event?.type==="auth_link")showAuthLinkResult(event.result);if(event?.type==="account"&&lumenUser)void refreshCanonicalOutboxNotice(lumenUser.id);if(event?.type==="account"||event?.type==="profile")setTimeout(()=>void retryGuestClaims(),0);if(event?.type==="account"&&navigator.onLine===false&&offlineQuestAccessContext().verifiedSession)void resumeOfflineAfterAuth(lumenUser?.id,lumenSupabase);if(event?.type==="password_recovery")openPasswordRecovery()},renderDaily:(...args)=>renderDaily(...args),claimWalletDaily:(date,index)=>claimWalletDaily(date,index),afterAuthCloudSync:async()=>{
+const {loadLumenProfile,saveLumenNickname,loadEntitlements,loadInternalCapabilities,cloudSavePuzzle,verifyLegacyProgressMirror,cloudMergeProgress,initLumenCloud,cloudSaveDaily,cloudMergeDaily,cloudMergeHistoricalPerformance,signIn,signInWithGoogleToken,emailPasswordAuth,setAccountPassword,requestPasswordRecovery,signOut,hydrateCloudProfile}=createCloudPersistence(persistenceModel,{activeGameSeconds:(...args)=>activeGameSeconds(...args),campaignQuestCount:()=>playableQuestCount(),exactSkyScoreForSolvedPrefix:(...args)=>exactSkyScoreForSolvedPrefix(...args),saveLumenProgress:(...args)=>saveLumenProgress(...args),refreshJourney:(...args)=>refreshJourney(...args),init:(...args)=>init(...args),getLocale:()=>localePreference?.locale??"fr",isLocaleWriteAck:user=>localeWrite?.owner===user.id&&user.user_metadata?.[ACCOUNT_LOCALE_FIELD]?.at===localeWrite.choice.at&&user.user_metadata?.[ACCOUNT_LOCALE_FIELD]?.mode===localeWrite.choice.mode,onAccountChanged:(event)=>{if(event?.type==="account"||event?.type==="password_recovery")updateLocaleAccount(event.authEvent);queueMicrotask(()=>rankingView.mount());if(event?.type==="account")queueMicrotask(()=>{void refreshCommerce();void dailyRecaps?.wake();void refreshDailyEntry();dailyPushSettings?.ownerChanged()});queueDiagnosticPreferenceRefresh();if(event?.authEvent)recordCloudDiagnostic("auth_state_changed",{authEvent:event.authEvent,signedIn:!!lumenUser});if(["SIGNED_IN","TOKEN_REFRESHED"].includes(event?.authEvent)){const ownerId=lumenUser?.id,client=lumenSupabase;setTimeout(()=>{void resumeCanonicalAfterAuthRefresh(ownerId,client);void resumeLegacyAfterAuthRefresh(ownerId,client);acquisitionRecoveryAttempts=0;void acquisitionRecovery.wake()},0)}if(event?.type==="restore_failed"){cloudProfileFailure={reason:"restore_failed"};if(event.network)queueMicrotask(()=>enterNetworkUnavailable('auth'))}if(event?.type==="profile"){queueMicrotask(()=>void refreshRankingAccount());const input=document.getElementById("nicknameInput");if(input)input.value=lumenNickname}if(event?.type==="password_recovery")sessionStorage.setItem("lumenPasswordRecoveryPending","1");updateAuthUI();if(event?.type==="auth_link")showAuthLinkResult(event.result);if(event?.type==="account"&&lumenUser)void refreshCanonicalOutboxNotice(lumenUser.id);if(event?.type==="account"||event?.type==="profile")setTimeout(()=>void retryGuestClaims(),0);if(event?.type==="account"&&navigator.onLine===false&&offlineQuestAccessContext().verifiedSession)void resumeOfflineAfterAuth(lumenUser?.id,lumenSupabase);if(event?.type==="password_recovery")openPasswordRecovery()},renderDaily:(...args)=>renderDaily(...args),claimWalletDaily:(date,index)=>claimWalletDaily(date,index),afterAuthCloudSync:async()=>{
  if(qaActive||!lumenUser||!lumenSupabase)return;
  const priorAcquisitionRecovery=canonicalRecoveryContext;
  canonicalRecoveryContext=null;canonicalRecovery.cancel();
@@ -1543,7 +1544,47 @@ function dismissAccountOffer(){
  trackLumenEvent("account_offer_dismissed",null,{milestone:solvedCount(),source:"quest_milestone",qa:qaActive});
  if(accountOfferResumeNext){accountOfferResumeNext=false;openJourneyMap()}
 }
-async function acceptAccountOffer(){const box=document.getElementById("accountOptin");if(box)box.hidden=true;accountOfferRevision++;const milestone=accountOfferMilestone();trackLumenEvent("account_offer_accept",null,{milestone,source:"constellation_complete",qa:qaActive});if(!lumenSupabase){trackLumenEvent("account_signin_failure",null,{milestone,reason:"cloud_unavailable",qa:qaActive});return}accountOfferSignInPending=true;try{sessionStorage.setItem("lumenAccountOfferSignInPending","1")}catch(_){}const result=await signIn(new URL("/", location.origin).toString());if(!result.ok){accountOfferSignInPending=false;try{sessionStorage.removeItem("lumenAccountOfferSignInPending")}catch(_){}trackLumenEvent("account_signin_failure",null,{milestone,reason:result.reason||"oauth",qa:qaActive})}}
+// #876: direct Google sign-in. Off unless the switch (or this recette device) turns it
+// on; then « Continuer avec Google » loads Google's script, at that moment only, and
+// shows Google's own button. Google's script missing or unusable: the redirect
+// sign-in below takes over. Leaving the dialog drops whatever Google answers later.
+const googleDirect=createGoogleDirect({window,document,signInWithToken:(token,nonce)=>signInWithGoogleToken(token,nonce),
+ stale:()=>googleDirectStale(),locale:()=>localePreference?.locale||'fr'});
+let googleDirectStale=()=>true,googleDirectRun=0;
+function resetGoogleDirect(){
+ const panel=document.getElementById("accountGoogleDirect"),button=document.getElementById("accountOptinEnable");
+ googleDirectRun++;googleDirectStale=()=>true;googleDirect.close(document.getElementById("accountGoogleButton"));
+ if(panel)panel.hidden=true;if(button){button.hidden=false;button.disabled=false}
+}
+async function openGoogleDirect(){
+ const panel=document.getElementById("accountGoogleDirect"),host=document.getElementById("accountGoogleButton");
+ const status=document.getElementById("accountGoogleStatus"),button=document.getElementById("accountOptinEnable");
+ if(!panel||!host||!status||!button||!lumenSupabase)return false;
+ accountOfferRevision++;
+ const run=++googleDirectRun,client=lumenSupabase,owner=lumenUser?.id||null,milestone=accountOfferMilestone();
+ const current=()=>run===googleDirectRun&&lumenSupabase===client&&(lumenUser?.id||null)===owner&&!document.getElementById("accountOptin")?.hidden;
+ googleDirectStale=()=>!current();
+ const pending=on=>{accountOfferSignInPending=on;try{on?sessionStorage.setItem("lumenAccountOfferSignInPending","1"):sessionStorage.removeItem("lumenAccountOfferSignInPending")}catch(_){}};
+ trackLumenEvent("account_offer_accept",null,{milestone,source:"constellation_complete",qa:qaActive});
+ button.disabled=true;panel.hidden=false;
+ const opened=await googleDirect.open(host,{
+  onState:state=>{if(!current())return;
+   if(state==="verifying")pending(true);
+   status.textContent=state==="loading"?t('account.googleLoading'):state==="verifying"?t('account.signingIn'):t('account.googleChoose')},
+  onResult:result=>{
+   if(result.ok){if(current()||lumenUser)status.textContent=t('account.connected');return}
+   pending(false);if(!current())return;
+   status.textContent=t('account.googleFailed');
+   trackLumenEvent("account_signin_failure",null,{milestone,reason:"google_direct",qa:qaActive});
+  }});
+ if(opened.ok){if(current())button.hidden=true;return true}
+ if(opened.reason==="busy")return true;
+ if(!current())return true;
+ // Google's script is unavailable here: the redirect sign-in takes over.
+ resetGoogleDirect();return false;
+}
+async function acceptAccountOffer(){if(googleDirectEnabled({search:location.search,localStorage})&&googleDirectSupported(window)&&await openGoogleDirect())return;return acceptAccountOfferByRedirect()}
+async function acceptAccountOfferByRedirect(){resetGoogleDirect();const box=document.getElementById("accountOptin");if(box)box.hidden=true;accountOfferRevision++;const milestone=accountOfferMilestone();trackLumenEvent("account_offer_accept",null,{milestone,source:"constellation_complete",qa:qaActive});if(!lumenSupabase){trackLumenEvent("account_signin_failure",null,{milestone,reason:"cloud_unavailable",qa:qaActive});return}accountOfferSignInPending=true;try{sessionStorage.setItem("lumenAccountOfferSignInPending","1")}catch(_){}const result=await signIn(new URL("/", location.origin).toString());if(!result.ok){accountOfferSignInPending=false;try{sessionStorage.removeItem("lumenAccountOfferSignInPending")}catch(_){}trackLumenEvent("account_signin_failure",null,{milestone,reason:result.reason||"oauth",qa:qaActive})}}
 function openEmailAccountOffer(mode="signup",userSelection=true){
  accountOfferRevision++;
  accountEmailMode=mode==="login"?"login":"signup";
@@ -7591,7 +7632,11 @@ if(verifyBtn)verifyBtn.onclick=()=>{
 const verifyFix=document.getElementById("verifyFix");if(verifyFix)verifyFix.onclick=fixVerificationErrors;
 const nicknameSave=document.getElementById("nicknameSave");if(nicknameSave)nicknameSave.onclick=async()=>{const input=document.getElementById("nicknameInput"),result=await saveLumenNickname(input?.value);if(result.ok)showRewardToast("Pseudo enregistré ✦");else showRewardToast(result.reason==="length"?"Pseudo : 3 à 20 caractères":result.reason==="unavailable"?"Ce pseudo est déjà utilisé":"Ce pseudo n’est pas valide")};
 const guidedErrors=document.getElementById("guidedErrors");if(guidedErrors)guidedErrors.onchange=()=>{if(questLearningRules(activeQuestOrdinal()).forcedGuided&&!replayMode){guidedErrors.checked=true;return}localStorage.setItem("lumenGuidedErrors",guidedErrors.checked?"on":"off")};
-const accountOptinEnable=document.getElementById("accountOptinEnable"),accountOptinLater=document.getElementById("accountOptinLater");if(accountOptinEnable)accountOptinEnable.onclick=acceptAccountOffer;if(accountOptinLater)accountOptinLater.onclick=dismissAccountOffer;const passwordSubmit=document.getElementById("accountPasswordSubmit");
+const accountOptinEnable=document.getElementById("accountOptinEnable"),accountOptinLater=document.getElementById("accountOptinLater");if(accountOptinEnable)accountOptinEnable.onclick=acceptAccountOffer;
+{const fallback=document.getElementById("accountGoogleFallback"),box=document.getElementById("accountOptin");
+ if(fallback)fallback.onclick=acceptAccountOfferByRedirect;
+ // Closing the dialog, by any path, ends the direct sign-in surface.
+ if(box&&typeof MutationObserver==="function")new MutationObserver(()=>{if(box.hidden)resetGoogleDirect()}).observe(box,{attributes:true,attributeFilter:["hidden"]})}if(accountOptinLater)accountOptinLater.onclick=dismissAccountOffer;const passwordSubmit=document.getElementById("accountPasswordSubmit");
 if(passwordSubmit)passwordSubmit.onclick=submitAccountPassword;
 const switcher=document.getElementById("accountAuthSwitch");if(switcher)switcher.onclick=()=>openEmailAccountOffer("login");const signupTab=document.getElementById("accountSignupTab");if(signupTab)signupTab.onclick=()=>openEmailAccountOffer("signup");const visibility=document.getElementById("accountPasswordVisibility");if(visibility)visibility.onclick=()=>{const input=document.getElementById("accountPassword");if(!input)return;input.type=input.type==="password"?"text":"password";visibility.setAttribute("aria-label",input.type==="password"?"Afficher le mot de passe":"Masquer le mot de passe");};
 const closeAccount=document.getElementById("accountOptinClose");if(closeAccount)closeAccount.onclick=dismissAccountOffer;

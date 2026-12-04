@@ -678,6 +678,11 @@ body.daily-mode #board{box-shadow:0 0 0 3px var(--daily-accent),0 0 28px rgba(24
 .account-optin .account-optin-actions{display:block!important;margin:0!important}
 .account-optin #accountOptinEnable{display:flex;align-items:center;justify-content:center;gap:13px;width:100%;min-height:51px;background:#f6f9ff!important;color:#172449!important;border:0!important;border-radius:16px;font-size:15px;font-weight:750}
 .account-google-g{font-size:23px;font-weight:900;color:#4285f4;letter-spacing:-2px}
+/* #876: Google's own button, drawn by Google once the player asked for it. */
+.account-google-direct{display:grid;gap:10px;justify-items:center}.account-google-direct[hidden]{display:none}
+.account-google-direct small{color:#c9d6f2;font-size:13px;text-align:center;min-height:18px}
+#accountGoogleButton{min-height:44px;width:100%;display:flex;justify-content:center;color-scheme:light}
+.account-optin #accountGoogleFallback{background:none!important;border:0!important;color:#9fb4e6!important;font-size:13px;text-decoration:underline;min-height:44px;padding:0 8px;width:auto}
 .account-auth-divider{display:flex;align-items:center;gap:14px;margin:18px 0 14px;color:#93a6c6;font-size:14px}
 .account-auth-divider:before,.account-auth-divider:after{content:"";flex:1;border-top:1px solid #344969}
 .account-optin #accountEmailAuth{display:block!important;text-align:left;margin:0!important}
