@@ -458,3 +458,8 @@ sur une base isolée, relire les comptes et révisions en lecture seule, appliqu
 la migration puis vérifier la version web exacte. Ne jamais utiliser
 `reset_replaced_quests`. En cas de retour arrière, garder les deux preuves et ne
 pas repasser les règles en 2 tant que des retours de parties v3 peuvent arriver.
+
+Les fixtures historiques de la migration mixte (`--changed-only`) et les
+scores de comparaison enregistrés du pilote des Abysses restent épinglés à
+la révision 2. Les tests de la Petite Ourse valident séparément la révision 3
+et la résolution des anciens liens ; aucune assertion n’est supprimée.
