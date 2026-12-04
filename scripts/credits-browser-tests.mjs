@@ -30,6 +30,8 @@ try{
    fontSize:parseFloat(cs.fontSize),overflowX:document.documentElement.scrollWidth>innerWidth||p.scrollWidth>p.clientWidth+1,menuInViewport:mr.left>=0&&mr.right<=innerWidth}})()`);
  assert.match(m.text,/Données de constellations Western © équipe Stellarium, CC BY-SA ; coordonnées stellaires Hipparcos II \(ESA\) via CDS VizieR\. Projection et adaptation pour Lumen\./);
  assert.match(m.text,/restent sous licence CC BY-SA/,'ShareAlike scope is stated');
+ assert.match(m.text,/Dix-neuf constellations du Ciel réel ont un tracé choisi pour Lumen/,'#1212: the validated figures are credited');
+ assert(m.links.some(l=>l.href.includes('skycultures/modern_iau/'))&&m.links.some(l=>l.href.includes('skycultures/modern_rey/')),'#1212: Modern (IAU) and H. A. Rey notices');
  const hrefs=m.links.map(l=>l.href);
  assert(hrefs.some(h=>h.startsWith('https://github.com/Stellarium/stellarium-skycultures/')),'Stellarium source link');
  assert(hrefs.some(h=>h.startsWith('https://creativecommons.org/licenses/by-sa/')),'CC BY-SA licence link');

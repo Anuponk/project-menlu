@@ -740,6 +740,49 @@ QA profile makes every constellation accessible; browsing must preserve it.
 No real account, remote write, changed quest ID or source geometry is involved.
 Mobile screenshots are captured for the Horizons overview and Antlia detail.
 
+## Validated figures of the Real Sky (#1212)
+
+`node --test scripts/v2-validated-figures-tests.mjs` (Node gate, under a second)
+checks the display selection of LUMEN V2:
+
+- `v2-validated-figures.json` equals what `build-v2-validated-figures.mjs` builds
+  from the validated HIP pairs and the Hipparcos II positions; the 19 figures have
+  the validated star and segment counts (41 more stars, 49 more segments in all);
+- every star has a Hipparcos II position and every segment is a validated pair; a
+  missing position or an unknown constellation stops the build (no invented star);
+- the Western atlas still passes the #508 audit, the 69 other constellations draw
+  exactly its figures, and no imaginary constellation is concerned;
+- stars already in a figure are lit first, in their former order; for each of the 88
+  constellations and each progress from zero to complete, the lit set only grows,
+  the count shown stays the number of quests won, and no star that the Western
+  figure showed lit for that progress is unlit in the validated one;
+- the drawing of a resumed or pending victory is the same picture as the confirmed
+  one (it is a pure function of the two counts), and only the arriving star is marked;
+- Mon ciel, the constellation screen, the reveal, the celebrations, the end of
+  Chapter I and the shared image read no atlas themselves: they all go through
+  `verifiedAstronomicalFigure`.
+
+`astronomical-rendering-browser.mjs` (sky-navigation browser suite) already draws
+every real card and detail at 320×568, 390×844 and 1440×900 and compares each point
+and segment with `verifiedAstronomicalFigure`: it now measures the validated
+figures, including bounds and clipping. `credits-tests.mjs` and
+`credits-browser-tests.mjs` check the added credit and its two licence links.
+
+Measured on 4 December 2026 in headless Chrome, synthetic QA profile, Mon ciel
+(`docs/validation/traces-1212-mesures.json`, captures `traces-1212-*.png`): Mensa,
+Aries, Ophiuchus, Horologium and Piscis Austrinus, complete, at 320×568 and 390×844,
+card and detail; Mensa at 0, 2 and 3 quests out of 10. Every star is inside the
+screen in the 23 measures. Smallest gap between two star centres: Mensa 21 px on the
+card and 34 px in the detail; Aries 8 and 10 px; Piscis Austrinus 5 and 8 px;
+Horologium 4 and 6 px; Ophiuchus 1.6 and 2.2 px (ψ, ω and neighbours at its foot,
+which touch at this size; the Western atlas already has such pairs, 1.5 units in
+Hydra against 3.0 here in the 290-unit frame). Mensa lights γ and μ at 2/10 with no
+segment yet, two segments at 3/10, the closed figure at 4/10.
+
+Not tested: no physical device, and the look of each figure is judged by the owner
+on the board, not by a test. Reduced motion changes how a star arrives, never which
+stars are lit; that path is the existing one and is not re-measured per figure.
+
 ## Cards, finale, quest rewards and guest dismissal (#475/#315/#504/#356)
 
 - `sky-navigation-browser-tests.mjs` measures actual text ranges inside every
