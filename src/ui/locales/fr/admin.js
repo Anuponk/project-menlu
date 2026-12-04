@@ -127,6 +127,8 @@ export default Object.freeze({
   'admin.qaResetCopy': "Toute la progression de test QA de cet appareil sera effacée et tu recommenceras comme un nouveau joueur.",
   'admin.qaResetKeep': "Garder ma progression",
   'admin.qaResetYes': "Réinitialiser",
+  'admin.qaScenarioPremium': "QA Premium · fin du chapitre I",
+  'admin.qaScenarioStandard': "QA sans Premium · fin du chapitre I",
   'admin.critical.title': "Supervision proactive",
   'admin.critical.unavailable': "Aucune mesure du moniteur disponible.",
   'admin.critical.unsampled': "En attente de mesure",

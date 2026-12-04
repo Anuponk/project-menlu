@@ -3060,3 +3060,26 @@ Run node scripts/seasonal-events-tests.mjs, node scripts/organic-acquisition-tes
 Run `node scripts/cockpit-central-tests.mjs` and the registered Chromium suite `cockpit-central-browser-tests.mjs`. The existing canonical-ledger job creates an isolated database, applies the cockpit migration twice and runs `fixtures/cockpit-central.sql`. All accounts are synthetic. See [Cockpit Central](COCKPIT_CENTRAL_1213.md).
 
 The sky navigation regression suite waits for the replacement document after each reload or navigation through the existing CDP helper. This avoids reading the previous document during a slow CI reload. Evaluation failures include the synthetic expression context.
+## Scénarios QA du menu Administration
+
+Compte → Administration → « Tests et simulation » propose à un administrateur
+(capacité `analytics_cockpit`) deux profils préparés, en plus de « Tester comme
+nouveau joueur » :
+
+- **QA Premium · fin du chapitre I** (`chapter-end-premium`) ;
+- **QA sans Premium · fin du chapitre I** (`chapter-end-standard`).
+
+Les deux ont toutes les quêtes du Ciel réel résolues sauf la dernière de
+l’Aventure 9. Il reste à la jouer pour voir la victoire, l’annonce de fin de
+chapitre, puis le chapitre II (Premium simulé) ou l’offre Premium.
+
+Ce sont des profils **locaux** du mode QA (`?qa=new`), pas des comptes : clés
+`lumenQa…` de l’appareil, aucune écriture serveur, aucun achat possible, profil
+réel intact. Chaque bascule réinstalle le scénario à neuf. « Revenir à mon profil
+réel » en sort. Le Premium simulé et les boutons exigent la capacité
+d’administration ; l’annonce de chapitre garde sa marque « déjà vue » dans le
+profil QA. Ces scénarios ne vérifient donc ni la synchronisation cloud ni
+l’enregistrement serveur d’une victoire du chapitre II.
+
+Tests : `node scripts/qa-scenarios-tests.mjs`,
+`scripts/qa-scenarios-browser-tests.mjs`.

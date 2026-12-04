@@ -127,6 +127,8 @@ export default Object.freeze({
   'admin.qaResetCopy': "All QA test progress on this device will be erased and you will start again as a new player.",
   'admin.qaResetKeep': "Keep my progress",
   'admin.qaResetYes': "Reset",
+  'admin.qaScenarioPremium': "QA Premium · end of Chapter I",
+  'admin.qaScenarioStandard': "QA without Premium · end of Chapter I",
   'admin.critical.title': "Proactive monitoring",
   'admin.critical.unavailable': "No monitoring observations are available.",
   'admin.critical.unsampled': "Awaiting an observation",
