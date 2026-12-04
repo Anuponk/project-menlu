@@ -2,7 +2,9 @@
 // Unknown/free-text fields and unowned originals stay on the device.
 import {canonicalQuestList} from '../campaign/canonical-quests.js';
 import {DIAGNOSTIC_CODES} from './diagnostic-reporter.js';
-export const SUPPORT_MAX_BYTES=524288;
+// 1 MiB since the publication of Chapter II (#1175): a profile that finished the
+// 1,880 quests projects about 16,000 facts, 812 KB as PostgreSQL stores them.
+export const SUPPORT_MAX_BYTES=1048576;
 const captureHeadroom=2048; // up to 20 fixed incident codes and three queue counts
 const factLimit=6000,reservedQueueFacts=3;
 // PostgreSQL validates octet_length(jsonb::text), not compact request JSON.

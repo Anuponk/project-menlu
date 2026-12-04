@@ -24,8 +24,11 @@ import { hintSolvable } from './independent-grid-builder.mjs';
 const read = (path) => JSON.parse(fs.readFileSync(new URL(path, import.meta.url), 'utf8'));
 const file = read('../content/generated/chapter-ii-grids.json');
 const candidates = read('./generated/chapter-ii/dry-run-1000.json');
-const quests = canonicalQuestList().filter((quest) => quest.packId.startsWith('imaginary-adventure-'));
-const questsOf = (constellationId) => quests.filter((quest) => quest.constellationId === constellationId);
+const quests = canonicalQuestList().filter((quest) =>
+  quest.packId.startsWith('imaginary-adventure-'),
+);
+const questsOf = (constellationId) =>
+  quests.filter((quest) => quest.constellationId === constellationId);
 
 test('the published file is the committed candidates, quest for quest, with final ids', () => {
   assert.deepEqual(file, buildChapterIIGrids(candidates));
@@ -97,8 +100,12 @@ test('the game’s own proof engine replays every grid, and the measured level i
 });
 
 test('no grid is a copy, even turned or mirrored, of another one or of a Real Sky grid', () => {
-  const published = canonicalQuestList();
-  assert.equal(published.length, canonicalQuestCount());
+  const all = canonicalQuestList();
+  assert.equal(all.length, canonicalQuestCount());
+  // Chapter II is published: its grids are compared with the Real Sky ones and with
+  // one another, not with their own entry in the catalogue.
+  const published = all.filter((quest) => !quest.packId.startsWith('imaginary-adventure-'));
+  assert.equal(published.length, 880);
   const seen = new Map(published.map((quest) => [canonicalSignature(quest.reg), quest.id]));
   for (const quest of quests) {
     const signature = canonicalSignature(quest.reg);
@@ -118,7 +125,11 @@ test('the chapter is published as catalogue revision 5, after the Real Sky and w
   const [before, after] = history.catalogues.slice(-2);
   assert.deepEqual([before.revision, after.revision], [4, 5]);
   assert.equal(before.quests.length, 880);
-  assert.deepEqual(after.quests.slice(0, 880), before.quests, 'the Real Sky keeps ids, ordinals and grids');
+  assert.deepEqual(
+    after.quests.slice(0, 880),
+    before.quests,
+    'the Real Sky keeps ids, ordinals and grids',
+  );
   assert.deepEqual(
     after.quests.slice(880).map((quest) => [quest.id, quest.ordinal]),
     quests.map((quest) => [quest.id, quest.ordinal]),

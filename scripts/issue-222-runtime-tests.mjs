@@ -58,12 +58,13 @@ for(const quest of [canonicalQuestForLegacy(295),quests.find(q=>q.legacyIndex===
 }
 assert.match(gameScreen,/return \{kicker,main,detail,ch,pos,total:range\.count,solved,run,secs,canonicalNumber,canonicalTotal:canonicalQuestList\(\)\.length\}/);
 const admin=adminCanonicalCatalogueTree();
-assert.equal(admin.length,9);
-assert.deepEqual(admin.map(x=>x.questCount),[100,100,100,100,100,100,100,100,80]);
-assert.deepEqual(admin.map(x=>x.constellations.length),[10,10,10,10,10,10,10,10,8]);
-assert.equal(admin.flatMap(p=>p.constellations.flatMap(c=>c.quests)).length,880);
-assert.equal(admin.flatMap(p=>p.constellations.flatMap(c=>c.quests)).filter(q=>q.source==="generated").length,584);
-assert.deepEqual(admin.map(x=>[x.startNumber,x.endNumber]),[[1,100],[101,200],[201,300],[301,400],[401,500],[501,600],[601,700],[701,800],[801,880]]);
+// Nine Real Sky adventures, then the ten adventures of Chapter II (#1175).
+assert.equal(admin.length,19);
+assert.deepEqual(admin.map(x=>x.questCount),[100,100,100,100,100,100,100,100,80,...Array(10).fill(100)]);
+assert.deepEqual(admin.map(x=>x.constellations.length),[10,10,10,10,10,10,10,10,8,...Array(10).fill(10)]);
+assert.equal(admin.flatMap(p=>p.constellations.flatMap(c=>c.quests)).length,1880);
+assert.equal(admin.flatMap(p=>p.constellations.flatMap(c=>c.quests)).filter(q=>q.source==="generated").length,1584);
+assert.deepEqual(admin.map(x=>[x.startNumber,x.endNumber]),[[1,100],[101,200],[201,300],[301,400],[401,500],[501,600],[601,700],[701,800],[801,880],...Array.from({length:10},(_,i)=>[881+i*100,980+i*100])]);
 assert.match(gameScreen,/button\.disabled=!available/);
 assert.match(gameScreen,/button\.dataset\.questId=quest\.id/);
 assert.match(gameScreen,/function canonicalPerformanceBadges\(questId\)/);
@@ -110,7 +111,7 @@ assert.match(skyNavigationSource,/open\(\{detail:showDetail=false,questIndex=nul
 assert.match(skyNavigationSource,/Number\.isInteger\(questIndex\)\?questIndex:getQuest\(\)/);
 assert.match(gameScreen,/quest\.ordinal>first\.ordinal&&questIsAccessible\(index\)/);
 assert.match(gameScreen,/canonicalFollowing\?\.legacyIndex===null&&!historicalContinuationAllowed\(levelIndex\+1\)/);
-console.log("Canonical 880-quest registry: stable identity, legacy save keys and pagination verified");
+console.log("Canonical 1,880-quest registry: stable identity, legacy save keys and pagination verified");
 
 // #322: the last (often stable-ID) quest of a constellation must remain
 // playable after completion; locked states must explain the prerequisite.
@@ -118,5 +119,6 @@ assert.match(gameScreen,/function canonicalQuestAvailable\(quest\)\{return canon
 assert.match(gameScreen,/terminée, rejouable/);
 assert.match(gameScreen,/termine d’abord les quêtes précédentes/);
 const constellationEnds=quests.filter((q,i)=>i===quests.length-1||quests[i+1].constellationId!==q.constellationId);
-assert.equal(constellationEnds.length,88);
-assert.equal(new Set(constellationEnds.map(q=>q.id)).size,88);
+// 88 Real Sky constellations and the 100 of Chapter II.
+assert.equal(constellationEnds.length,188);
+assert.equal(new Set(constellationEnds.map(q=>q.id)).size,188);

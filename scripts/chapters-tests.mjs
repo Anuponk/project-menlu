@@ -83,7 +83,9 @@ test('the published catalogue holds both chapters, and Chapter II belongs to Pre
   );
   assert.equal(CONTENT_CONSTELLATIONS.filter((c) => c.skyId === IMAGINARY_SKY_ID).length, 100);
   assert.equal(everyQuest.length - quests.length, 1000);
-  assert.ok(everyQuest.slice(quests.length).every((q) => q.packId.startsWith('imaginary-adventure-')));
+  assert.ok(
+    everyQuest.slice(quests.length).every((q) => q.packId.startsWith('imaginary-adventure-')),
+  );
   const model = published();
   assert.deepEqual(
     modelChapters(model).map((item) => item.chapter.id),

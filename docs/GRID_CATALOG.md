@@ -326,22 +326,23 @@ These candidates are not a catalogue: IDs are slot labels, nothing is published.
 Human play of rise → peak → relief sequences was the acceptance step planned before
 any integration; the owner asked for the integration on 4 December 2026 (below).
 
-### Staged integration (#1175, Jalon 3)
+### Integration and publication (#1175)
 
 `node scripts/build-chapter-ii-grids.mjs` turns these 1,000 candidates into
-`content/generated/chapter-ii-grids.json` (`staged-only`), one quest per line, with
+`content/generated/chapter-ii-grids.json`, one quest per line, with
 the final identities: `pack-imaginary-adventure-NN-qXXX` (XXX from 001 to 100 in
 play order), on the staged adventures and constellations
 (`imaginary-aNN-cNN`, ten quests each). `src/campaign/chapter-ii-grids.js` exposes
 them as `CHAPTER_II_STAGING_QUESTS` and refuses a file that does not match the
-staging. The game imports neither file: no player downloads the grids, and the
-published registry, the catalogue revisions, the server contracts and every save
-are unchanged.
+catalogue description. Since the publication (4 December 2026, catalogue revision
+5) the game imports them: they are the grids of the 1,000 quests of Chapter II, and
+`docs/validation/catalogue-diversity-1175.md` audits the 1,880 published grids
+together.
 
 `chapter-ii-grids-tests.mjs` checks all 1,000 grids again, independently of the run
 that produced them: one solution, finished by deduction alone with no forced branch,
 replayed by the game's proof engine, measured level equal to the stored one, no copy
-(even turned or mirrored) among them or of a Real Sky grid, and nothing published.
+(even turned or mirrored) among them or of a Real Sky grid.
 
 Left for publication, each needing its own decision: published ordinals and catalogue
 revision, server contracts and access.

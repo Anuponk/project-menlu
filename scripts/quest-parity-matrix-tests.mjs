@@ -15,9 +15,13 @@ import {catalogueQuestDecision,questCompleted} from '../src/campaign/catalogue-a
 
 const all=canonicalQuestList();
 const historical=all.find(q=>q.legacyIndex!==null&&q.ordinal>QUEST_MILESTONES.discovery&&!q.rewards.bonus);
-const recent=all.filter(q=>q.legacyIndex===null&&!q.rewards.bonus).at(-1);
+// A stable quest whose grid was replaced: its record carries the grid revision. (The
+// Chapter II quests, published at their first revision, write none.)
+const recent=all.filter(q=>q.legacyIndex===null&&!q.rewards.bonus&&q.gridRevision>1).at(-1);
 // A future quest needs only data: same shape as the recent quest, new identity.
-const artificial=Object.freeze({...recent,id:'fixture-future-q001',ordinal:all.length+1,position:recent.position+1,
+// It continues the last published constellation, so no pack opens on it.
+const last=all.at(-1);
+const artificial=Object.freeze({...recent,packId:last.packId,constellationId:last.constellationId,id:'fixture-future-q001',ordinal:all.length+1,position:last.position+1,
  rewards:Object.freeze({...recent.rewards})});
 const withArtificial=[...all,artificial];
 const blank=()=>({solved:{},performances:{},stars:{},challenges:{},xp:0,shards:0,canonicalQuestState:{},noHint:{}});
@@ -79,10 +83,10 @@ test('an appended quest is reached by the same access rules without engine chang
  const context={signedIn:true,cloudReady:true,packAllowed:true};
  const progress=blank();
  // Complete every quest of the pack except the last published one.
- for(const quest of all.filter(q=>q.packId===recent.packId&&q.id!==recent.id))applyQuestVictory(progress,quest,facts());
- assert.equal(catalogueQuestDecision(recent,progress,withArtificial,context).status,'ready');
+ for(const quest of all.filter(q=>q.packId===last.packId&&q.id!==last.id))applyQuestVictory(progress,quest,facts());
+ assert.equal(catalogueQuestDecision(last,progress,withArtificial,context).status,'ready');
  assert.equal(catalogueQuestDecision(artificial,progress,withArtificial,context).status,'prerequisite','follows its predecessor');
- applyQuestVictory(progress,recent,facts());
+ applyQuestVictory(progress,last,facts());
  const next=catalogueQuestDecision(artificial,progress,withArtificial,context);
  assert.deepEqual(next,{status:'ready',reason:'sequential'});
  applyQuestVictory(progress,artificial,facts());
