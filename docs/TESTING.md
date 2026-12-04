@@ -491,7 +491,9 @@ profile), then `scripts/fixtures/profile-digest-cas.sql` checks mismatch without
 write, stale digest refusal, account guard, size guard and grants.
 `victory-pending-browser-tests.mjs` asserts profile writes use the digest path.
 
-Profile size ceiling (1 MiB): `scripts/fixtures/profile-size-limit.sql` runs in
+Profile size ceiling (2 MiB since #1175): `scripts/fixtures/profile-size-limit-2mib.sql`
+checks the functions and the table constraint (a 1.5 MB profile stored, 2.2 MB refused by
+both). The earlier 1 MiB step: `scripts/fixtures/profile-size-limit.sql` runs in
 `canonical-ledger` after applying `20261115120000_profile_size_limit_1mib.sql` twice.
 It checks that no profile function keeps the 512 KiB ceiling, that SECURITY DEFINER
 and grants are preserved, that a 700 KB profile is accepted and that 1.1 MB is refused

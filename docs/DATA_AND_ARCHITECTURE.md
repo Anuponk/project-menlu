@@ -1343,7 +1343,12 @@ a wrong digest, malformed delta, error, missing endpoint or missing base runs th
 usual full read. The canonical quest command still returns the full profile from
 its combined receipt read (`lumen_get_quest_command_verified`).
 
-Cloud profile limits use 1048576 UTF-8 bytes (1 MiB since 15 November 2026,
+Cloud profile limits use 2097152 UTF-8 bytes (2 MiB since 4 December 2026,
+migration `20261204150000_profile_size_limit_2mib.sql`): the same number in the
+client (`MAX_PROFILE_BYTES`), in every profile-writing function and in the CHECK of
+`lumen.profile_snapshots.payload`. The 1 MiB step of 15 November had changed the
+functions only; in production the table still refused more than 524288 bytes while
+the largest real profile had reached 421523. Previously: Cloud profile limits use 1048576 UTF-8 bytes (1 MiB since 15 November 2026,
 migration `20261115120000_profile_size_limit_1mib.sql`; previously 524288) with
 JSONB structural-space and scientific-number expansion reserve, rather than
 JavaScript character count. The client (`MAX_PROFILE_BYTES`) and every
