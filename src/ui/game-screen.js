@@ -6682,6 +6682,8 @@ function renderAdventureOffer(container,pack,{close}={}){
  const offerCards=mounted.querySelector('[data-offer-cards]');
  let progressRequest=0;
  const refreshPurchaseProgress=async()=>{
+  // #1175: a Premium-only Adventure has no purchase count to show.
+  if(!progressLine||!offerCards)return;
   const request=++progressRequest;
   const owner=lumenUser?.id,client=lumenSupabase;
   progressLine.textContent='';progressLine.hidden=true;offerCards.hidden=false;

@@ -15,7 +15,8 @@ try{
  await send('Page.enable');await send('Runtime.enable');await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,mobile:true,deviceScaleFactor:1});
  await send('Page.addScriptToEvaluateOnNewDocument',{source:`localStorage.setItem('lumenQaProgressV1',${JSON.stringify(JSON.stringify(progress))});for(const k of ['lumenTutorialSeen','lumenQaTutorialSeen','lumenQaTutorialCompletedV1','lumenSkyTourSeen','lumenIntroPresentedV1'])localStorage.setItem(k,'1');localStorage.setItem('lumenSound','off');`});
  await navigateAndWait({send,evaluate},'Page.navigate',{url:url.href});await acknowledgeLearningMilestones(evaluate);
- for(const pack of CONTENT_PACKS){
+ // #1175: the adventure rail lists one sky at a time; this suite returns from the Real Sky.
+ for(const pack of CONTENT_PACKS.filter(pack=>pack.skyId==='real-sky')){
   const entries=CONTENT_CONSTELLATIONS.filter(c=>c.packId===pack.id);if(!entries.length)continue;
   const constellation=entries.at(-1),members=all.filter(q=>q.constellationId===constellation.id),q=members[1]??members[0];
   await evaluate(`document.getElementById('openSky').click();document.querySelector('#adventureRail [data-pack-id="${pack.id}"]').click()`);

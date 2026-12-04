@@ -6,12 +6,14 @@ import {CONTENT_PACKS,CONTENT_CONSTELLATIONS} from '../src/campaign/content.js';
 import {CONSTELLATIONS_PER_PAGE} from '../src/ui/sky-navigation.js';
 import {connectBrowser,navigateAndWait,acknowledgeLearningMilestones} from './cdp-client.mjs';
 const {send,evaluate,errors}=await connectBrowser(),all=canonicalQuestList(),results=[];
+// #1175: the adventure rail lists one sky at a time; this suite masters the first and the last adventure of the Real Sky.
+const REAL_SKY_PACKS=CONTENT_PACKS.filter(pack=>pack.skyId==='real-sky');
 const url=new URL(process.env.LUMEN_TEST_URL||'http://127.0.0.1:8000/');url.searchParams.set('qa','new');
 async function until(expr){for(let i=0;i<160;i++){if(await evaluate(expr))return;await new Promise(r=>setTimeout(r,80))}throw Error('Timed out '+expr)}
 try{
  await send('Page.enable');await send('Runtime.enable');
  // #705: target phone sizes 360x640 and 390x844 must fit without vertical scroll.
- for(const [width,height] of [[320,568],[360,640],[390,844],[1440,900]])for(const pack of [CONTENT_PACKS[0],CONTENT_PACKS.at(-1)]){
+ for(const [width,height] of [[320,568],[360,640],[390,844],[1440,900]])for(const pack of [REAL_SKY_PACKS[0],REAL_SKY_PACKS.at(-1)]){
   await send('Emulation.setDeviceMetricsOverride',{width,height,mobile:width<600,deviceScaleFactor:1});
   const reduced=width===390;await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:reduced?'reduce':'no-preference'}]});
   const q=all.filter(q=>q.packId===pack.id).at(-1),p={catalogueOrigin:3,badges:{},stars:{},challenges:{},solved:{},performances:{},canonicalQuestState:{},shards:7,xp:123,legacyAdventureAccess:CONTENT_PACKS.map(p=>p.id),autoCrossUnlockSeen:1,fullBadgeIntroSeen:1};
