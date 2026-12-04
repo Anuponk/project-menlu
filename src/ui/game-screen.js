@@ -81,7 +81,7 @@ import {generatedQuestReward,generatedAdventureRewards} from "../campaign/genera
 import {generatedQuestProgress} from "../campaign/generated-progression.js";
 import {adminCatalogueTree,adminCanonicalCatalogueTree} from "../campaign/admin-catalogue.js";
 import {mapConstellationRange,generatedMapSummary} from "../campaign/generated-map.js";
-import {CONTENT_CONSTELLATIONS,CONTENT_PACKS,contentMapModel,hasPackAccess,packForLegacyQuest,contentAccessForLegacyQuest,preserveStartedAdventureAccess} from "../campaign/content.js";
+import {CONTENT_CONSTELLATIONS,CONTENT_PACKS,contentMapModel,hasPackAccess,packForLegacyQuest,contentAccessForLegacyQuest,preserveStartedAdventureAccess,withPremiumPacks} from "../campaign/content.js";
 import {createSkyNavigation,skySelection} from "./sky-navigation.js";
 import {createV2Sky} from "./v2-sky.js";
 import {chapterTransitionDue,earnedChaptersMap,chapterSeenKey} from '../campaign/chapters.js';
@@ -104,7 +104,7 @@ import {qualifyingStartedAt,recordQualifyingStart,withQualifyingStart,abandonCon
 import {challengeAttemptClosed,challengeEligibility,challengeResumePlan,challengeSnapshot,createChallengeClient,normalizeChallengeName,validChallengeName} from "../campaign/social-challenge.js";
 import {challengeQuestLabel,resolveChallengeQuest} from "../campaign/canonical-challenges.js";
 import {createFriendsClient,escapeSocialHtml,friendErrorMessage,friendsOnly,renderFriendRows,renderFriendSearchRows,friendSearchQuery,friendSearchReady,FRIEND_SEARCH_PAGES} from '../campaign/social-friends.js';
-import {canonicalDisplayForLegacy,canonicalScopeProgress,canonicalCampaignComplete,canonicalQuestMilestone,canonicalQuestList,canonicalAdventureSummary,canonicalQuestByOrdinal,canonicalQuestById,canonicalQuestForLegacy,canonicalNextUnsolved,canonicalCampaignQuestDecision,canonicalInsertedQuestDecision,unlockedAdventureProgress} from "../campaign/canonical-quests.js";
+import {realSkyQuestList,canonicalDisplayForLegacy,canonicalScopeProgress,canonicalCampaignComplete,canonicalQuestMilestone,canonicalQuestList,canonicalAdventureSummary,canonicalQuestByOrdinal,canonicalQuestById,canonicalQuestForLegacy,canonicalNextUnsolved,canonicalCampaignQuestDecision,canonicalInsertedQuestDecision,unlockedAdventureProgress} from "../campaign/canonical-quests.js";
 import {acknowledgeCanonicalVictory,questIsCompleted} from "../persistence/canonical-progress.js";
 import {loadCommittedCanonicalAttempt} from '../persistence/canonical-command.js';
 import {classifyCanonicalRecoveryError} from '../persistence/canonical-recovery-errors.js';
@@ -1896,8 +1896,11 @@ function updateAccountSwitchHold(){
 
 function hasInternalCapability(name){return lumenCapabilities.some(x=>(typeof x==="string"?x:x?.capability)===name)}
 // Administrative catalogue access is transient: never persist it as a purchase or player entitlement.
+// #1175: Chapter II is part of LUMEN Premium. The server decides who is Premium
+// (commerce state); nothing is granted from a local claim alone.
+function premiumHeld(){try{return !!lumenUser&&!qaActive&&!!(commerce.state.premium||commerce.state.preview)}catch{return false}}
 function adventureAccessEntitlements(){
- if(!lumenUser||qaActive||!(hasInternalCapability("all_adventures_access")))return lumenEntitlements;
+ if(!lumenUser||qaActive||!(hasInternalCapability("all_adventures_access")))return withPremiumPacks(lumenEntitlements,premiumHeld());
  return [...new Set([...lumenEntitlements,...CONTENT_PACKS.map(pack=>pack.id)])];
 }
 function adventureEntitlementsState(){return qaActive||!lumenUser?'ready':lumenEntitlementsState==='idle'?'loading':lumenEntitlementsState}
@@ -5073,7 +5076,7 @@ function configureSuccessFeedback(questPassed){
 
 function endgameSeenKey(){return "lumenEndgameSeen:"+canonicalQuestList().length}
 function endgameStats(){
- const quests=canonicalQuestList(),summary=canonicalScopeProgress(lumenProgress);
+ const quests=realSkyQuestList(),summary=canonicalScopeProgress(lumenProgress,{},quests);
  return {quests:summary.total,constellations:new Set(quests.map(q=>q.constellationId)).size,stars:summary.completed,...summary.badges};
 }
 function showEndgameCelebration(){
@@ -6644,7 +6647,8 @@ function renderAdventureOffer(container,pack,{close}={}){
    pricesRequired:inPlay,priceStatus:playPriceLoader.snapshot().status,priceErrors:playPriceLoader.snapshot().errors,
    premium:premiumOfferAvailable()&&!commerce.state.premium?{product:PREMIUM_PRODUCT_ID,priceCents:commerce.state.config.premiumPriceCents}:null});
  };
- const offer=readOffer();if(!offer)return false;
+ // #1175: an adventure of Premium has no other offer; without one there is nothing to sell.
+ const offer=readOffer();if(!offer||offer.premiumOnly&&!offer.premium)return false;
  const onContinue=()=>{close?.();skyNavigation.render()};
  const onClaim=async button=>{
   const owner=lumenUser?.id;
@@ -6678,6 +6682,8 @@ function renderAdventureOffer(container,pack,{close}={}){
  const offerCards=mounted.querySelector('[data-offer-cards]');
  let progressRequest=0;
  const refreshPurchaseProgress=async()=>{
+  // #1175: a Premium-only Adventure has no purchase count to show.
+  if(!progressLine||!offerCards)return;
   const request=++progressRequest;
   const owner=lumenUser?.id,client=lumenSupabase;
   progressLine.textContent='';progressLine.hidden=true;offerCards.hidden=false;

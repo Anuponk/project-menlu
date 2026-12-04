@@ -23,7 +23,7 @@ try{
  for(const width of [320,390,1440]){
   await send('Emulation.setDeviceMetricsOverride',{width,height:width===320?568:844,deviceScaleFactor:1,mobile:width<600});
   for(const ordinal of [500,501,600,700,800,880,'mastery']){
-   const mastery=ordinal==='mastery',q=mastery?all.at(-1):all[ordinal-1],progress=progressFor(q,mastery);
+   const mastery=ordinal==='mastery',q=mastery?all[879]:all[ordinal-1],progress=progressFor(q,mastery);
    const fixture=await send('Page.addScriptToEvaluateOnNewDocument',{source:`localStorage.clear();localStorage.setItem('lumenQaProgressV1',${JSON.stringify(JSON.stringify(progress))});for(const k of ['lumenTutorialSeen','lumenQaTutorialSeen','lumenQaTutorialCompletedV1','lumenSkyTourSeen','lumenIntroPresentedV1'])localStorage.setItem(k,'1');localStorage.setItem('lumenSound','off');`});
    await send('Page.navigate',{url:url.href});await until('!!window.lumenDiagnostics');await send('Page.removeScriptToEvaluateOnNewDocument',{identifier:fixture.identifier});
    await acknowledgeLearningMilestones(evaluate);
@@ -74,10 +74,12 @@ try{
    }else await evaluate(`if(!document.getElementById('attemptMask').hidden)document.getElementById('attemptMask').click();document.getElementById('questStart').hidden=true;(()=>{const s=lumenDiagnostics.snapshot();lumenDiagnostics.setBoard(s.puz.sol.map(c=>Array.from({length:s.n},(_,i)=>i===c?2:0)))})()`);
    await until('!document.getElementById("skyReveal").hidden');
    const after=await evaluate('lumenDiagnostics.snapshot().progress');assert.equal(after.canonicalQuestState[q.id].solved,true);assert.deepEqual(after.solved,progress.solved);
-   const expected=mastery?'campaign-mastery':ordinal===880?'campaign':ordinal===501?null:'adventure';
+   // #1175: quest 880 ends the last adventure of the Real Sky, no longer the campaign: Chapter II
+   // follows. The campaign finale at the last of the 1,880 quests is covered by late-game-browser-tests.
+   const expected=mastery?'adventure-mastery':ordinal===501?null:'adventure';
    if(expected){
     await until(`document.getElementById('skyReveal').dataset.celestial===${JSON.stringify(expected)}`);
-    if(ordinal===880||mastery)assert.match(await evaluate("document.getElementById('celestialSummary').textContent"),/88 constellations.*880\/880/);
+    if(ordinal===880||mastery)assert.match(await evaluate("document.getElementById('celestialSummary').textContent"),/8 constellations.*80\/80/);
     await evaluate("document.getElementById('skyRevealTitle').click()");
    }
    assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'),true);

@@ -15,8 +15,11 @@ const START='-- BEGIN STORE SEED',END='-- END STORE SEED';
 const q=v=>"'"+String(v).replaceAll("'","''")+"'";
 
 export function storeSeed(){
- const packs=[...CONTENT_PACKS].sort((a,b)=>a.order-b.order);
- const quests=canonicalQuestList();
+ // #1175: adventures included in Premium (access 'premium') are not store items: no
+ // product, no mastery unlock, no row here. The server store tables keep the Real Sky only.
+ const packs=CONTENT_PACKS.filter(p=>p.access!=='premium').sort((a,b)=>a.order-b.order);
+ const sold=new Set(packs.map(p=>p.id));
+ const quests=canonicalQuestList().filter(x=>sold.has(x.packId));
  for(const p of packs)assert(quests.some(x=>x.packId===p.id),'Every Adventure has quests: '+p.id);
  const locked=packs.filter(p=>p.access==='locked');
  const lines=[];

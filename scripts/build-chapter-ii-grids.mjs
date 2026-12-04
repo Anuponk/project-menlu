@@ -35,8 +35,8 @@ export function buildChapterIIGrids(candidates) {
   );
   return {
     schema: CHAPTER_II_GRIDS_SCHEMA,
-    status: 'staged-only',
-    note: 'Chapter II is not published. Grids integrated on the owner’s request of 4 December 2026 (issue 1175, Jalon 3) from the chapter-scale candidates; quest ids are final.',
+    status: 'proof-audited',
+    note: 'Chapter II grids, published with catalogue revision 5 (issue 1175). Quest ids are final.',
     source: { schema: candidates.schema, builder: candidates.builder, seed: candidates.seed },
     questCount: quests.length,
     quests,

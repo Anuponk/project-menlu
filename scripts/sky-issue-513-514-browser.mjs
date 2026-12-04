@@ -23,6 +23,8 @@ export async function verifySkyIssueRegressions({send,evaluate},url){
   const sky=document.getElementById('v2Sky');if(sky.dataset.mode==='detail'){sky.querySelector('.v2-detail-back').click();await wait(60)}})()`,true);
  const page=()=>evaluate(`document.querySelector('#v2Sky .v2-sky-page')?.textContent`);
  const step=delta=>evaluate(`(async()=>{const b=document.querySelector('#v2Sky [data-v2-step="${delta}"]');if(!b||b.disabled)return false;b.focus();b.click();await new Promise(r=>setTimeout(r,60));return true})()`,true);
+ // #1175: a profile that finished everything has earned Chapter II, so its map holds both.
+ const chapterOf=pack=>pack.skyId==='real-sky'?'Chapitre I':'Chapitre II';
  const completed=()=>({solved:Object.fromEntries(quests.filter(q=>q.legacyIndex!==null).map(q=>[q.legacyIndex,1])),canonicalQuestState:Object.fromEntries(quests.filter(q=>q.legacyIndex===null).map(q=>[q.id,{solved:true,badges:{}}])),xp:123,shards:7,badges:{}});
  for(const width of [320,360,390,430,1440]){
   await send('Emulation.setDeviceMetricsOverride',{width,height:width===320?568:900,deviceScaleFactor:1,mobile:width<700});
@@ -35,7 +37,7 @@ export async function verifySkyIssueRegressions({send,evaluate},url){
    if(index)assert.equal(await step(1),true,'› reaches '+pack.id);
    const view=await evaluate(`(()=>{const head=document.querySelector('#v2Sky .v2-sky-adventure'),r=head.getBoundingClientRect(),range=document.createRange();range.selectNodeContents(head);const text=range.getBoundingClientRect();
     return {page:document.querySelector('#v2Sky .v2-sky-page').textContent,inside:text.left>=-1&&text.right<=innerWidth+1,overflow:document.documentElement.scrollWidth-innerWidth,focused:document.activeElement?.dataset.v2Step??null,notice:document.getElementById('adventureNotice').hidden}})()`);
-   assert.equal(view.page,'Chapitre I · Aventure '+(index+1)+' / '+CONTENT_PACKS.length);
+   assert.equal(view.page,chapterOf(pack)+' · Aventure '+(index+1)+' / '+CONTENT_PACKS.length);
    assert.equal(view.notice,true,pack.id+' is browsable for a completed profile');
    assert(view.inside,'Complete adventure title: '+JSON.stringify({width,...view}));
    assert(view.overflow<=1,'No horizontal page overflow');
@@ -47,7 +49,7 @@ export async function verifySkyIssueRegressions({send,evaluate},url){
   // D2/D10/D14: Mon ciel keeps the browsed adventure between tabs; a new start returns
   // to the active quest's adventure.
   await evaluate(`document.querySelector('#v2Nav [data-v2-tab="play"]').click()`);await openSky();
-  assert.equal(await page(),'Chapitre I · Aventure '+CONTENT_PACKS.length+' / '+CONTENT_PACKS.length,'Mon ciel keeps the browsed adventure between tabs');
+  assert.equal(await page(),chapterOf(CONTENT_PACKS.at(-1))+' · Aventure '+CONTENT_PACKS.length+' / '+CONTENT_PACKS.length,'Mon ciel keeps the browsed adventure between tabs');
   await navigateAndWait({send,evaluate},'Page.reload',{ignoreCache:true});
   for(let i=0;i<100&&!(await evaluate('!!window.lumenDiagnostics?.uxArrived?.()'));i++)await sleep(50);
   await openSky();

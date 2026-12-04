@@ -1,6 +1,6 @@
 // #724: admin Adventure access panel model, against the real catalogue metadata.
 import assert from 'node:assert/strict';
-import {CONTENT_PACKS} from '../src/campaign/content.js';
+import {CONTENT_PACKS,PREMIUM_PACK_IDS,withPremiumPacks} from '../src/campaign/content.js';
 import {lockedAdventures,adventureAccessRows,validReason} from '../src/ui/adventure-access-panel.js';
 
 const locked=lockedAdventures(CONTENT_PACKS);
@@ -34,12 +34,20 @@ import {functionSource} from './source-tools.mjs';
 const screen=fs.readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
 const contentImport=screen.match(/import \{([^}]*)\} from "\.\.\/campaign\/content\.js";/);
 assert(contentImport&&contentImport[1].split(',').map(s=>s.trim()).includes('CONTENT_PACKS'),'game-screen.js imports CONTENT_PACKS');
-const sandbox={CONTENT_PACKS,lumenUser:{id:'admin'},qaActive:false,lumenEntitlements:['real-adventure-02'],lumenCapabilities:['all_adventures_access']};
+const sandbox={CONTENT_PACKS,withPremiumPacks,commerce:{state:{}},lumenUser:{id:'admin'},qaActive:false,lumenEntitlements:['real-adventure-02'],lumenCapabilities:['all_adventures_access']};
 vm.createContext(sandbox);
-for(const fn of ['hasInternalCapability','adventureAccessEntitlements'])vm.runInContext(functionSource(screen,fn),sandbox);
+for(const fn of ['hasInternalCapability','premiumHeld','adventureAccessEntitlements'])vm.runInContext(functionSource(screen,fn),sandbox);
 const opened=vm.runInContext('adventureAccessEntitlements()',sandbox);
 assert.deepEqual([...opened].sort(),[...new Set(['real-adventure-02',...CONTENT_PACKS.map(p=>p.id)])].sort(),'all_adventures_access opens every catalogued Adventure');
 assert.deepEqual(sandbox.lumenEntitlements,['real-adventure-02'],'The override never becomes a stored entitlement');
 sandbox.lumenCapabilities=['analytics_cockpit'];
 assert.deepEqual(vm.runInContext('adventureAccessEntitlements()',sandbox),['real-adventure-02'],'Cockpit access alone does not open Adventures');
-console.log('adventure-access-tests: CONTENT_PACKS import and transient admin override OK');
+// #1175: Chapter II is part of Premium. A held Premium right opens its ten adventures
+// for this session only; nothing is added to the stored entitlements.
+sandbox.commerce.state.premium=true;
+assert.deepEqual([...vm.runInContext('adventureAccessEntitlements()',sandbox)].sort(),['real-adventure-02',...PREMIUM_PACK_IDS].sort(),'Premium opens the Premium adventures');
+assert.equal(PREMIUM_PACK_IDS.length,10);
+assert.deepEqual(sandbox.lumenEntitlements,['real-adventure-02'],'Premium never becomes a stored entitlement');
+sandbox.lumenUser=null;
+assert.deepEqual(vm.runInContext('adventureAccessEntitlements()',sandbox),['real-adventure-02'],'A guest holds no Premium adventure');
+console.log('adventure-access-tests: CONTENT_PACKS import, transient admin override and Premium adventures OK');

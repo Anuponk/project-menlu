@@ -58,12 +58,11 @@ try {
     false,
     'V2 startup never paints the playing grid',
   );
-  const frontier = canonicalQuestList().find(
-    (q) => q.packId === canonicalQuestList().at(-1).packId,
-  );
+  const realSky = canonicalQuestList().filter((q) => !q.packId.startsWith('imaginary-adventure-'));
+  const frontier = realSky.find((q) => q.packId === realSky.at(-1).packId);
   assert.match(
     await evaluate("v2Sky.querySelector('.v2-sky-arrows').textContent"),
-    new RegExp([...new Set(canonicalQuestList().map((q) => q.packId))].length + ' /'),
+    new RegExp([...new Set(realSky.map((q) => q.packId))].length + ' /'),
   );
   await evaluate("document.querySelector('#v2Nav [data-v2-tab=play]').click()");
   await sleep(200);

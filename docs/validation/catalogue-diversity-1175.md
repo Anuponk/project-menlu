@@ -1,21 +1,21 @@
 # Diversité du Ciel réel — point de départ (#1175)
 
 Rapport produit par `node scripts/catalogue-diversity-audit.mjs --write` sur le catalogue canonique
-publié (880 quêtes). Le catalogue n’est pas modifié : ce rapport sert de référence pour le
+publié (1880 quêtes). Le catalogue n’est pas modifié : ce rapport sert de référence pour le
 Chapitre II. Les grilles sont comparées deux à deux à taille égale, après le meilleur alignement
 parmi les huit symétries du carré et le meilleur appariement des territoires (les couleurs et les
 identifiants ne comptent pas).
 
 ## Résultat
 
-- **880 grilles, 234 familles.** Une grille rejoint la famille de toute grille dont
+- **1880 grilles, 1234 familles.** Une grille rejoint la famille de toute grille dont
   elle est la copie ou le quasi-doublon ; 51 familles comptent deux grilles ou plus et la
   plus grande en réunit 115. Le regroupement se fait de proche en proche : deux grilles d’une
   même famille peuvent être éloignées l’une de l’autre.
 - **54 grilles sont la copie d’une autre** par rotation ou miroir (dont
   0 sans aucune transformation), en 24 groupes.
-- **697 grilles (79,2 %) ont au moins un quasi-doublon** ;
-  183 (20,8 %) n’ont ni copie ni quasi-doublon.
+- **697 grilles (37,1 %) ont au moins un quasi-doublon** ;
+  1183 (62,9 %) n’ont ni copie ni quasi-doublon.
 - 5761 paires de quasi-doublons ; 227 paires proches ou identiques dans une même
   constellation, 53 entre deux quêtes consécutives.
 - 829 paires diffèrent de moins de six cases ; 578 d’entre elles passent le
@@ -46,7 +46,7 @@ assouplis pour atteindre un quota.
 | 5×5 | 2 | 1 | 0 | 0 | 0 | 1 |
 | 6×6 | 100 | 4950 | 0 | 113 | 1640 | 3197 |
 | 7×7 | 161 | 12880 | 0 | 0 | 77 | 12803 |
-| 8×8 | 617 | 190036 | 0 | 0 | 4044 | 185992 |
+| 8×8 | 1617 | 1306536 | 0 | 0 | 4044 | 1302492 |
 
 Paires selon le nombre de cases à changer pour passer d’une grille à l’autre :
 
@@ -58,9 +58,9 @@ Paires selon le nombre de cases à changer pour passer d’une grille à l’aut
 |---|---|---|---|---|---|---|
 | paires | 26 | 412 | 2797 | 5876 | 3444 | 325 |
 
-| 8×8 | 0–3 | 4–7 | 8–11 | 12–15 | 16–19 | 20–23 | 24–27 | 28–31 | 32–35 | 36–39 | 40–43 |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| paires | 124 | 1128 | 1926 | 736 | 1051 | 9420 | 38713 | 69734 | 53772 | 13049 | 383 |
+| 8×8 | 0–3 | 4–7 | 8–11 | 12–15 | 16–19 | 20–23 | 24–27 | 28–31 | 32–35 | 36–39 | 40–43 | 44–47 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| paires | 124 | 1128 | 1926 | 736 | 1326 | 16698 | 114992 | 427242 | 567990 | 164761 | 9601 | 12 |
 
 ## Par aventure
 
@@ -75,6 +75,16 @@ Paires selon le nombre de cases à changer pour passer d’une grille à l’aut
 | 7 · Les voyageurs de l’aube | 100 | 0 | 97 | 3 |
 | 8 · Les gardiens de l’immensité | 100 | 0 | 96 | 4 |
 | 9 · Le ciel réuni | 80 | 0 | 80 | 0 |
+| 10 · Les Abysses | 100 | 0 | 0 | 100 |
+| 11 · Les Jardins engloutis | 100 | 0 | 0 | 100 |
+| 12 · La Cité de verre | 100 | 0 | 0 | 100 |
+| 13 · La Forêt aux mille yeux | 100 | 0 | 0 | 100 |
+| 14 · Le Désert des horloges | 100 | 0 | 0 | 100 |
+| 15 · Les Îles du vent | 100 | 0 | 0 | 100 |
+| 16 · La Forge des orages | 100 | 0 | 0 | 100 |
+| 17 · Le Carnaval des lunes | 100 | 0 | 0 | 100 |
+| 18 · La Bibliothèque des rêves | 100 | 0 | 0 | 100 |
+| 19 · Le Ciel à l’envers | 100 | 0 | 0 | 100 |
 
 ## Paires les plus proches (revue visuelle)
 
