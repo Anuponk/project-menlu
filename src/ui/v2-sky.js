@@ -137,6 +137,55 @@ export function createV2Sky({
     return node;
   };
 
+  let openExplanation = null;
+  function closeExplanation({ focus = false } = {}) {
+    if (!openExplanation) return;
+    const { button, copy } = openExplanation;
+    openExplanation = null;
+    copy.hidden = true;
+    button.setAttribute('aria-expanded', 'false');
+    if (focus) button.focus({ preventScroll: true });
+  }
+  root.addEventListener('click', (event) => {
+    if (!event.target.closest('.v2-progress-help')) closeExplanation();
+  });
+  root.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || !openExplanation) return;
+    event.preventDefault();
+    event.stopPropagation();
+    closeExplanation({ focus: true });
+  });
+
+  function progressHelp(id, scope, percent, { adventure = false } = {}) {
+    const wrapper = el('div', 'v2-progress-help');
+    const button = el(
+      'button',
+      adventure ? 'v2-sky-percent' : 'v2-card-percent',
+      percent + ' %',
+    );
+    button.type = 'button';
+    button.setAttribute(
+      'aria-label',
+      t(adventure ? 'v2.skyPercent' : 'v2.constellationPercent', { percent }),
+    );
+    const copy = el('div', 'v2-progress-explanation', t('v2.progressExplanation', scope));
+    copy.id = 'v2-progress-' + id;
+    copy.hidden = true;
+    button.setAttribute('aria-controls', copy.id);
+    button.setAttribute('aria-describedby', copy.id);
+    button.setAttribute('aria-expanded', 'false');
+    button.addEventListener('click', () => {
+      const wasOpen = openExplanation?.button === button;
+      closeExplanation();
+      if (wasOpen) return;
+      openExplanation = { button, copy };
+      copy.hidden = false;
+      button.setAttribute('aria-expanded', 'true');
+    });
+    wrapper.append(button, copy);
+    return wrapper;
+  }
+
   // #1175: a few dim lights that say nothing of the drawing to come.
   function veiledFigure() {
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -202,6 +251,7 @@ export function createV2Sky({
   }
 
   function render() {
+    closeExplanation();
     root.dataset.mode = detailId ? 'detail' : 'overview';
     if (detailId) {
       renderDetail();
@@ -270,13 +320,18 @@ export function createV2Sky({
           possible: model.scope.possible,
         }),
       ),
-      el('strong', 'v2-sky-percent', model.percent + ' %'),
     );
     const bar = el('progress', 'v2-sky-progress');
     bar.max = 100;
     bar.value = model.percent;
     bar.setAttribute('aria-label', t('v2.skyPercent', { percent: model.percent }));
-    summary.append(head, totals, bar);
+    const measure = el('div', 'v2-adventure-measure');
+    measure.append(
+      el('span', 'v2-progress-label', t('v2.adventureProgress')),
+      progressHelp('adventure', model.scope, model.percent, { adventure: true }),
+      bar,
+    );
+    summary.append(head, totals, measure);
     const ranking = el('button', 'v2-sky-ranking');
     const position = el('strong', 'v2-sky-rank');
     ranking.append(position, el('span', '', t('v2.viewAdventureRanking')));
@@ -330,21 +385,27 @@ export function createV2Sky({
       const state = t(LABELS[card.state]);
       button.setAttribute(
         'aria-label',
-        t('v2.cardLabel', { name, state, percent: card.percent }) +
+        t('v2.cardLabel', { name, state, completed: card.scope.completed, total: card.scope.total }) +
           (card.veiled ? ', ' + t('chapter.traceHidden') : ''),
       );
       const [title, alias] = name.split(' · ');
       button.append(figure(card.entry, card.scope), el('strong', 'v2-card-name', title));
       if (alias) button.append(el('small', 'v2-card-alias', alias));
-      const line = el('span', 'v2-card-state');
-      line.append(el('span', '', MARKS[card.state]), ' ' + state);
-      button.append(line, el('strong', 'v2-card-percent', card.percent + ' %'));
+      const line = el('span', 'v2-card-quests');
+      const mark = el('span', 'v2-card-mark', MARKS[card.state]);
+      mark.setAttribute('aria-hidden', 'true');
+      line.append(mark, ' ' + t('v2.questsCompleted', card.scope));
+      if (card.state === 'mastered' || card.state === 'locked')
+        line.append(el('span', 'v2-card-status-label', ' · ' + state));
+      button.append(line, el('span', 'v2-card-mastery', t('v2.constellationMastery')));
       button.addEventListener('click', () => {
         if (!pack.accessible) onLocked(pack, button);
         else if (card.open) openDetail(card.entry);
       });
       button.setAttribute('aria-disabled', String(pack.accessible && !card.open));
-      grid.append(button);
+      const slot = el('div', 'v2-card-slot');
+      slot.append(button, progressHelp('constellation-' + card.entry.id, card.scope, card.percent));
+      grid.append(slot);
     }
     if (!grid.childElementCount) grid.append(el('p', 'v2-sky-empty', t('v2.skyFilterEmpty')));
     root.append(summary, hint, toggle, grid);
