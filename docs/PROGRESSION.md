@@ -420,3 +420,11 @@ restaurations ne rejouent pas une célébration acquise. Voir [CATALOGUE_88](CAT
 ## Maîtrise complète d’une aventure (#627)
 
 Toutes les quêtes et tous les badges actuellement éligibles sont nécessaires. Le statut « Maîtrisée » est une projection des preuves existantes, sans champ ni récompense ajouté. Le dernier badge peut être gagné en replay. Une seule priorité : maîtrise globale, fin globale, maîtrise d’aventure, fin d’aventure, fin de constellation. Restaurations et reçus retrouvés ne rejouent pas ces scènes ; un changement de catalogue ne fabrique pas de franchissement.
+
+
+Dans Mon ciel V2 (#1224), « Maîtrise » sur une constellation et « Progression
+globale » sur une aventure utilisent le même indicateur : une quête terminée
+vaut une unité, comme un badge éligible obtenu. Le pourcentage est la part
+obtenue sur l'ensemble des quêtes et badges possibles ; il est arrondi à
+l'entier inférieur et 100 % exige l'ensemble. Le compteur de quêtes reste
+distinct : toutes les quêtes peuvent être terminées sans maîtrise complète.

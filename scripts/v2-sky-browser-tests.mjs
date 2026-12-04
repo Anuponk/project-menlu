@@ -173,6 +173,34 @@ try {
       );
       assert.equal(await evaluate('window.__rankingReads'), 1);
       await capture('open');
+      assert.equal(
+        await evaluate("v2Sky.querySelectorAll('.v2-progress-explanation:not([hidden])').length"),
+        0,
+        'all progress explanations start closed',
+      );
+      assert.match(
+        await evaluate("v2Sky.querySelector('.v2-card-quests').textContent"),
+        /10\/10 quêtes terminées/,
+      );
+      await evaluate("v2Sky.querySelector('.v2-sky-percent').click()");
+      assert.match(
+        await evaluate("v2Sky.querySelector('.v2-progress-explanation:not([hidden])').textContent"),
+        /Chaque quête terminée et chaque badge obtenu comptent autant/,
+      );
+      await evaluate("v2Sky.querySelector('.v2-card-percent').click()");
+      assert.equal(await evaluate('v2Sky.dataset.mode'), 'overview');
+      assert.equal(
+        await evaluate("v2Sky.querySelectorAll('.v2-progress-explanation:not([hidden])').length"),
+        1,
+      );
+      await capture('help');
+      await evaluate(`(()=>{
+        const button=v2Sky.querySelector('.v2-card-percent');
+        button.focus();
+        button.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
+      })()`);
+      assert.equal(await evaluate("v2Sky.querySelector('.v2-card-percent').getAttribute('aria-expanded')"), 'false');
+      assert.equal(await evaluate("document.activeElement === v2Sky.querySelector('.v2-card-percent')"), true);
       results.push({ width, height, variant, visible: first.visible, figure: first.figure });
       assert.equal(first.pressed, 'false');
       assert(first.visible >= 4, 'final two-line banner leaves at least two complete card rows');
