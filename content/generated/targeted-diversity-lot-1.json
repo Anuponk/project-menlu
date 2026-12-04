@@ -1,6 +1,6 @@
 {
   "schema": "lumen-targeted-real-sky-candidates-v1",
-  "status": "candidate-not-published",
+  "status": "release-versioned",
   "quests": [
     {"id":"base-q022","packId":"base-real-sky","constellationId":"real-04","ordinal":32,"position":2,"legacyIndex":21,"size":6,"previousGridRevision":0,"reg":[[0,0,0,0,1,1],[2,3,3,0,1,4],[2,1,1,0,1,4],[2,2,1,1,1,1],[5,1,1,1,1,1],[5,5,5,1,1,1]],"sol":[3,1,5,0,4,2],"seed":122904000,"family":"serpentine","target":82.667,"logical":{"version":"lumen-logic-v1","solved":true,"score":80.667},"audit":{"ok":true,"solutions":1,"proofSteps":36,"rules":{"locked":9,"group":21,"single":6},"hardestRule":"group"}},
     {"id":"base-q023","packId":"base-real-sky","constellationId":"real-04","ordinal":33,"position":3,"legacyIndex":22,"size":6,"previousGridRevision":0,"reg":[[0,0,1,2,2,2],[0,1,1,1,3,2],[0,0,1,3,3,2],[0,0,4,3,3,2],[5,0,4,3,2,2],[5,3,3,3,2,2]],"sol":[5,3,1,4,2,0],"seed":122904251,"family":"balanced","target":85.667,"logical":{"version":"lumen-logic-v1","solved":true,"score":88.667},"audit":{"ok":true,"solutions":1,"proofSteps":36,"rules":{"locked":15,"group":15,"single":6},"hardestRule":"group"}},

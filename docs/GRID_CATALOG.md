@@ -426,25 +426,60 @@ profils, droits, badges ou monnaie. Sa préparation n’autorise pas son activat
 La publication exige CI, recette, décision serveur distincte et read-back du
 déploiement ; ne pas annoncer l’aventure disponible sur la seule génération.
 
-## Ciel réel : lot ciblé de diversité, hors catalogue (#1229)
+## Petite Ourse : remplacement ciblé en révision 3 (#1226)
 
-Le lot candidat contient uniquement 16 remplacements : Lyre (Q2, Q3, Q4, Q7),
-Gémeaux (Q3, Q4, Q6, Q7, Q8), Poisson austral (Q1, Q4–Q9). La sélection couvre
-les 48 paires d’origine qui partageaient à la fois un placement de Gardiens
-à symétrie près et des territoires proches dans ces trois constellations. Le
-catalogue de production ne lit pas ce fichier de test.
+Livraison versionnée : appliquer la migration avant de fusionner le client, après validation sur une base de test et précontrôles en lecture seule. Seules les dix quêtes de la Petite Ourse (871–880) changent
+de plateau. Les mêmes identifiants, ordre, accès, récompenses et badges acquis
+sont conservés ; aucun reset ni backfill joueur. Les dix placements de
+gardiens sont distincts même après rotation ou miroir, les profils de déduction
+diffèrent et les niveaux Maître suivent une progression avec respirations.
+`petite-ourse-grids-v3.json` conserve les identifiants des grilles, les preuves,
+les familles du générateur et les graines choisies. `petite-ourse-grid-tests.mjs`
+vérifie ces propriétés et reconstitue les deux versions sans serveur.
 
-Les tailles et identifiants sont vérifiés par
-`node scripts/real-sky-diversity-lot-1-tests.mjs`, qui compare aussi les
-catalogues à la taille et recalcule unicité, résolution par les aides et
-proximité. Les scores de logique restent proches de chaque quête d’origine
-(écart maximum 6 en 6×6 et 4 en 8×8), pas de territoire singleton. Aucun
-autre modèle ni grille d’apprentissage ne change.
+La révision 2 reste disponible pour les défis et les grilles du jour qui la
+référencent. Dans le bilan, un record de révision 2 est présenté à part
+(« Record sur l’ancienne grille »), jamais pris pour le chrono de la révision 3.
+Le rejeu ajoute un nouveau chrono sans écraser l’ancien, en conservant
+l’avancement et les badges ; la preuve locale ne remplace pas la recette SQL.
 
-Avant activation, publier et valider le parcours Petite Ourse #1226, puis
-étendre et tester la préservation côté serveur de la version 0 des neuf
-quêtes historiques (commandes à index historique et temps non versionnés,
-séparément des sept quêtes v2 du Poisson austral). Conserver le registre
-historique de grille, les preuves et les enregistrements à leur version ; ne
-pas réinitialiser de comptes. Ne pas traiter une preuve uniquement locale
-comme vérification d’une sauvegarde réelle.
+La migration `20261204223000_petite_ourse_grid_v3_1226.sql` ne réécrit aucun
+profil ni score. Elle accepte une projection 2 strictement inchangée lors d’une
+synchronisation. Les commandes v2 en attente restent rejouables si leur identité
+et leurs faits portent la même révision. Un ancien départ classé déjà validé peut
+se terminer sur la révision 2 ; les nouveaux départs classés utilisent la
+révision 3. Pour les totaux de constellation et d’aventure, on classe chaque
+révision séparément et conserve la meilleure contribution par quête, sans
+comparer ni recopier les temps des deux grilles. Le contrôle transactionnel
+annule l’activation si les points existants changent pendant la bascule.
+
+Avant publication, valider la sauvegarde et le rejeu avec un profil historique
+sur une base isolée, relire les comptes et révisions en lecture seule, appliquer
+la migration puis vérifier la version web exacte. Ne jamais utiliser
+`reset_replaced_quests`. En cas de retour arrière, garder les deux preuves et ne
+pas repasser les règles en 2 tant que des retours de parties v3 peuvent arriver.
+
+Les fixtures historiques de la migration mixte (`--changed-only`) et les
+scores de comparaison enregistrés du pilote des Abysses restent épinglés à
+la révision 2. Les tests de la Petite Ourse valident séparément la révision 3
+et la résolution des anciens liens ; aucune assertion n’est supprimée.
+
+## Ciel réel : remplacement ciblé en révision 4 (#1229)
+
+Ce lot remplace 16 grilles : Lyre (Q2, Q3, Q4, Q7), Gémeaux (Q3, Q4, Q6–Q8)
+et Poisson austral (Q1, Q4–Q9). La sélection couvre 48 paires d’origine qui
+avaient les mêmes placements de Gardiens à symétrie près et des territoires
+proches. Aucun autre plateau ne change ; les anciennes versions (0 ou 2)
+restent accessibles pour les défis et les grilles du jour existants.
+
+`node scripts/real-sky-diversity-independent-proof.mjs` recompte les solutions,
+puis rejoue les déductions du jeu sans essai. `node scripts/real-sky-diversity-lot-1-tests.mjs`
+vérifie la portée, le maintien des anciens liens et chronos, l’unicité par
+symétrie et les 48 paires éliminées. Les tailles, numéros, droits, progression,
+récompenses, badges et niveaux affichés des quêtes historiques sont préservés.
+
+La validation de la Petite Ourse #1226 précède la migration version 4.
+Appliquer `20261205001500_targeted_real_sky_grid_v4_1229.sql` avec la CI
+verte avant fusion et contrôle du déploiement. Conserver les anciens chronos
+sous leur révision et sans les comparer aux nouveaux. Aucun reset. Voir
+[le contrat de sauvegarde](DATA_AND_ARCHITECTURE.md#targeted-real-sky-revision-4-1229).

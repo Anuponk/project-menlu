@@ -81,6 +81,7 @@ export default Object.freeze({
   'results.statusMissing': " · non obtenu",
   'results.noTime': "Pas encore de temps officiel sur cette version de la grille",
   'results.reviewQuest': "TON BILAN · QUÊTE {number}",
+  'results.historicalGridRecord': "Record sur l’ancienne grille : {time}",
   'results.bestForPuzzle': "Tes meilleurs résultats sur cette grille",
   'results.questWaiting': "À jouer · Cette quête t’attend",
   'results.ready': "À jouer",

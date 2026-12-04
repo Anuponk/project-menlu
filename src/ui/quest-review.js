@@ -12,6 +12,9 @@ export const NO_OFFICIAL_TIME = fr('results.noTime');
 export function questReviewModel({ quest, completed = true, badges = {}, record = {}, lit = 0, count = 0, constellationName = '', format, t = fr }) {
   if (!quest) throw Error('Missing reviewed quest');
   const revision = quest.gridRevision ?? 0;
+  const previous = quest.previousGridRevision;
+  const historical = Number.isSafeInteger(previous) ? record.officialTimes?.[previous] : null;
+  const currentLabel = recordLabel(record, format, revision, t);
   // A completed quest always owns its star; badges are the saved ones only.
   const slots = REWARD_SLOTS.map((slot) => ({
     ...slot,
@@ -24,7 +27,10 @@ export function questReviewModel({ quest, completed = true, badges = {}, record 
     kicker: t('results.reviewQuest', { number: quest.ordinal }),
     title: constellationName || quest.constellationId,
     subtitle: completed ? t('results.bestForPuzzle') : t('results.questWaiting'),
-    time: completed ? recordLabel(record, format, revision, t) || t('results.noTime') : t('results.ready'),
+    time: completed ? currentLabel || t('results.noTime') : t('results.ready'),
+    historicalTime: completed && Number.isSafeInteger(historical) && historical >= 0
+      ? t('results.historicalGridRecord', { time: format(historical) })
+      : '',
     slots,
     lit,
     count,

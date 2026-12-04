@@ -7276,7 +7276,7 @@ function fillSavedPerformance(quest,model){
  document.getElementById('skyRevealResults').hidden=false;document.getElementById('skyRevealContinue').hidden=true;
  for(const id of ['skyRevealTime','skyRevealRewards'])document.getElementById(id).hidden=false;
  setVictoryTime(model.time);
- const record=document.getElementById('skyRevealRecord');if(record){record.textContent='';record.hidden=true;record.classList.remove('personal-record-new')}
+ const record=document.getElementById('skyRevealRecord');if(record){record.textContent=model.historicalTime||'';record.hidden=!record.textContent;record.classList.remove('personal-record-new')}
  renderVictoryRewards(model.slots);
  const rankingExpected=!(qaActive||!lumenUser);
  document.getElementById('skyRevealPerformance')?.classList.toggle('victory-performance-ranked',rankingExpected);
@@ -7330,6 +7330,11 @@ async function refreshReviewOfficialTime(quest){
  try{const {data,error}=await client.rpc('lumen_get_official_records',{p_quest_id:quest.id,p_grid_revision:quest.gridRevision??0});
   if(error||questReview!==review||lumenUser?.id!==owner||lumenSupabase!==client)return;
   const label=recordLabel(data,formatDuration,quest.gridRevision??0,t);if(label)setVictoryTime(label);
+  if(Number.isSafeInteger(quest.previousGridRevision)){
+   const historic=questReviewModel({quest,record:data,format:formatDuration,t}).historicalTime;
+   const record=document.getElementById('skyRevealRecord');
+   if(historic&&record){record.textContent=historic;record.hidden=false}
+  }
  }catch{}
 }
 function closeQuestReview(){

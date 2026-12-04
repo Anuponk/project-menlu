@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { replay } from './generate-diverse-grids.mjs';
 
-const file = new URL('./generated/real-sky/targeted-diversity-lot-1.json', import.meta.url);
+const file = new URL('../content/generated/targeted-diversity-lot-1.json', import.meta.url);
 const { quests } = JSON.parse(fs.readFileSync(file, 'utf8'));
 assert.equal(quests.length, 16);
 

@@ -2854,3 +2854,31 @@ reason and idempotency identity under the separate `premium_grants_write`
 capability. Their transaction re-reads effective purchase-backed access.
 The privacy policy removes target events and clears actor references through the
 existing erasure mechanism. See [Cockpit Central](COCKPIT_CENTRAL_1213.md).
+
+
+### Petite Ourse: revision switch without a player reset (#1226)
+
+The ten Petite Ourse quest identities remain unchanged. Revision 3 retains
+revision 2 data and proven receipts. An unchanged saved revision-2 projection
+is accepted on snapshot updates; the authority checks for badge and performance
+values still apply. New and historical commands require matching operation and
+timing grid revisions. Their official times remain in separate keys, even when
+a delayed revision-2 command follows a revision-3 replay. The group ranking
+counts one contribution per quest, using the higher point result from separate
+revision cohorts; the activation rolls back if any existing points change.
+No player-profile, entitlement, reward, or ranking-score backfill is performed.
+See [the catalogue rollout](GRID_CATALOG.md#petite-ourse--remplacement-ciblé-en-révision-3-1226).
+
+### Targeted Real Sky revision 4 (#1229)
+
+The private previous-grid map adds seven stable revision-2 and nine numeric
+revision-0 quests, all with the same stable IDs. The revision-3 Petite Ourse
+scope is unchanged. Existing receipts still return their original outcome.
+New commands require an operation matching their timing grid. Pending old
+commands and an already-authorized ranked attempt keep their own revision.
+The original numeric best is imported only through the existing historical
+record checks. The numeric completion mirror is retained, but a new v4
+completion never enters its duration into the v0 mirror. Group scores still
+compare only times from the same revision and take one contribution per quest.
+The migration is rejected if the old group point rows would change on activation.
+No historical save, leaderboard time or badge is rewritten or reset.
