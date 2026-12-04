@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import {nextIncompleteBadgeQuest} from '../src/ui/celestial-progress.js';
 import {CONTENT_PACKS,BASE_PACK_ID,BASE_CONSTELLATIONS,contentMapModel,hasPackAccess,preserveStartedAdventureAccess} from '../src/campaign/content.js';
 import {skySelection,constellationUnlocked,skyPickerVisible,swipeAdventureTarget,swipeConstellationTarget} from '../src/ui/sky-navigation.js';
-assert.equal(skyPickerVisible(contentMapModel()),false);
+// Two skies since Chapter II is published (#1175).
+assert.equal(skyPickerVisible(contentMapModel()),true);
 assert.equal(skyPickerVisible({skies:[{id:'only'}]}),false);
 assert.equal(skyPickerVisible({skies:[{id:'a'},{id:'b'}]}),true);
 const base=CONTENT_PACKS[0],next=CONTENT_PACKS[1],third=CONTENT_PACKS[2];
@@ -102,9 +103,9 @@ assert.match(deployScript,/\("push","workflow_dispatch","schedule"\)/,"Publisher
 // Admin access must not erase the current adventure or produce an empty sky.
 const adminEntitlements=CONTENT_PACKS.map(pack=>pack.id);
 const adminModel=contentMapModel(adminEntitlements,{progress:{solved:{},badges:{}}});
-assert.equal(adminModel.skies.length,1);
-assert.equal(adminModel.skies[0].packs.length,CONTENT_PACKS.length);
-assert(adminModel.skies[0].packs.every(pack=>pack.accessible));
+assert.equal(adminModel.skies.length,2);
+assert.equal(adminModel.skies.flatMap(sky=>sky.packs).length,CONTENT_PACKS.length);
+assert(adminModel.skies.every(sky=>sky.packs.length&&sky.packs.every(pack=>pack.accessible)));
 for(const pack of adminModel.skies[0].packs){
  const chosen=skySelection(adminModel,{skyId:pack.skyId,packId:pack.id},pack.legacyQuestStart);
  assert.equal(chosen.adventure.id,pack.id);

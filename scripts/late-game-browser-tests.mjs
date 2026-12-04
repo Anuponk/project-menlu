@@ -79,7 +79,8 @@ try{
   await evaluate('document.getElementById("attemptMask").click();(()=>{const s=lumenDiagnostics.snapshot();lumenDiagnostics.setBoard(s.puz.sol.map(c=>Array.from({length:s.n},(_,i)=>i===c?2:0)))})()');
   await until('!document.getElementById("skyReveal").hidden');
   assert.equal(await evaluate('document.getElementById("skyReveal").dataset.celestial'),'campaign','The global finale has priority in the same single scene');
-  assert.match(await evaluate('document.getElementById("celestialSummary").textContent'),new RegExp(String(all.length)+'/'+String(all.length)+' quêtes'));
+  // The screen groups thousands (« 1 880 »): compare the digits only.
+  assert.match((await evaluate('document.getElementById("celestialSummary").textContent')).replace(/(?<=\d)\s(?=\d)/g,''),new RegExp(String(all.length)+'/'+String(all.length)+' quêtes'));
   assert.match(await evaluate('document.getElementById("celestialSummary").textContent'),/Toutes les quêtes sont terminées\. Les badges restent à explorer/);
   assert.equal(await evaluate('document.getElementById("skyRevealTitle").textContent'),'Le ciel est réuni');
   assert.equal(await evaluate('document.getElementById("endgameOverlay").hidden'),true,'No second finale popup');

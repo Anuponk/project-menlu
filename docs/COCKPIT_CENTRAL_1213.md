@@ -48,7 +48,7 @@ instantanées et Auth restent sans projection.
 
 ## Accès et exploitation
 
-La migration additive `20261204190000_cockpit_central_1213.sql` crée les
+La migration additive `20261204200000_cockpit_central_1213.sql` crée les
 fonctions privées et leurs entrées publiques invoker. Chaque appel vérifie
 l'identité et la capacité. Les écritures Premium exigent également
 `premium_grants_write`, un motif et un UUID d'opération. Elles sérialisent

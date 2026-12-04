@@ -160,7 +160,8 @@ Verify provider access logs do not record request/response bodies before rollout
 
 ## Transport, revocation and limits
 
-One volatile copy, max 512 KiB serialized server JSON (whitespace may make the
+One volatile copy, max 1 MiB serialized server JSON (512 KiB before the publication
+of Chapter II, #1175) (whitespace may make the
 server bound stricter than compact client JSON), TTL one hour, five timed tries,
 stable UUID and immutable payload across retries. A lost successful response
 reuses the original receipt. Server confirmation is required before “Envoyé”.
@@ -247,8 +248,10 @@ quests produce 3,728 bytes for one copy / 11,052 for three; 100 quests produce
 bytes. Server JSON text sizes for those three-copy fixtures are respectively
 12,599, 122,315 and 499,265 bytes (measured in local PGlite), before disk/TOAST
 overhead.
-The 512 KiB server cap accommodates the full-catalogue synthetic projection
-with two checkpoints; larger/denser real profiles can still be refused explicitly.
+The server cap (512 KiB then, 1 MiB since #1175) accommodates the full-catalogue
+projection: about 812 KB for a profile that finished the 1,880 quests, so optional
+checkpoints rarely fit beside it; larger/denser real profiles can still be refused
+explicitly.
 At 100 cases/month × 3 captures × an assumed 40 KiB:
 about 11.7 MiB/month ingested and 2.7 MiB steady seven-day retained payload;
 one complete admin download/capture adds roughly the same monthly egress.

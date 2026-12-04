@@ -69,7 +69,9 @@ export function fixture(grant, daily, variant, controlled, locale = 'fr', access
     p.historyBackup = { ...p.solved };
   }
   if (variant === 'frontier') {
-    const quests = canonicalQuestList();
+    // #1175: the frontier of the Real Sky. Chapter II belongs to Premium and is not owned
+    // through this historical access list.
+    const quests = canonicalQuestList().filter((q) => !q.packId.startsWith('imaginary-adventure-'));
     const packs = [...new Set(quests.map((q) => q.packId))];
     const target = quests.find((q) => q.packId === packs.at(-1));
     p.catalogueOrigin = 3;

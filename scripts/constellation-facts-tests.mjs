@@ -2,7 +2,7 @@ import {createTranslator} from '../src/ui/i18n.js';
 import assert from "node:assert/strict";
 import test from "node:test";
 import { CONSTELLATION_FACTS, constellationFactForId, localizedConstellationFact } from "../src/campaign/constellation-facts.js";
-import { CONTENT_CONSTELLATIONS } from "../src/campaign/content.js";
+import { REAL_SKY_CONSTELLATIONS as CONTENT_CONSTELLATIONS } from "../src/campaign/content.js";
 import { iauForConstellation } from "../src/ui/astronomical-catalogue.js";
 
 const skySize = 88;

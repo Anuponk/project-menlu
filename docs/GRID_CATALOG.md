@@ -326,28 +326,38 @@ These candidates are not a catalogue: IDs are slot labels, nothing is published.
 Human play of rise → peak → relief sequences was the acceptance step planned before
 any integration; the owner asked for the integration on 4 December 2026 (below).
 
-### Staged integration (#1175, Jalon 3)
+### Integration and publication (#1175)
 
 `node scripts/build-chapter-ii-grids.mjs` turns these 1,000 candidates into
-`content/generated/chapter-ii-grids.json` (`staged-only`), one quest per line, with
+`content/generated/chapter-ii-grids.json`, one quest per line, with
 the final identities: `pack-imaginary-adventure-NN-qXXX` (XXX from 001 to 100 in
 play order), on the staged adventures and constellations
 (`imaginary-aNN-cNN`, ten quests each). `src/campaign/chapter-ii-grids.js` exposes
 them as `CHAPTER_II_STAGING_QUESTS` and refuses a file that does not match the
-staging. The game imports neither file: no player downloads the grids, and the
-published registry, the catalogue revisions, the server contracts and every save
-are unchanged.
+catalogue description. Since the publication (4 December 2026, catalogue revision
+5) the game imports them: they are the grids of the 1,000 quests of Chapter II, and
+`docs/validation/catalogue-diversity-1175.md` audits the 1,880 published grids
+together.
 
 `chapter-ii-grids-tests.mjs` checks all 1,000 grids again, independently of the run
 that produced them: one solution, finished by deduction alone with no forced branch,
 replayed by the game's proof engine, measured level equal to the stored one, no copy
-(even turned or mirrored) among them or of a Real Sky grid, and nothing published.
+(even turned or mirrored) among them or of a Real Sky grid.
 
 Left for publication, each needing its own decision: published ordinals and catalogue
-revision, server contracts and access (price, Premium), and the difficulty label.
-With the present bands (cut-offs 133.5, 140 and 149.25, set for the Real Sky), 756
-of the 1,000 grids read « Maître », 89 « Expert », 49 « Avancé » and 106
-« Intermédiaire »: the label no longer tells the grids of this chapter apart.
+revision, server contracts and access.
+
+Difficulty label (owner decision, 4 December 2026): the Imaginary Sky is read on its
+own scale, calibrated on these 1,000 grids, because the Real Sky cut-offs (133.5,
+140, 149.25) would name 756 of them « Maître ». Same measured score, three labels:
+« Difficile » below 155 (301 grids), « Expert » from 155 (339), « Maître » from 185
+(360). The first adventure holds 57 / 33 / 10 of them, the last 8 / 32 / 60. The
+scale follows the sky (`CHAPTER_II_DIFFICULTY_THRESHOLDS`,
+`qualifyDifficulty` on `imaginary-adventure-*` packs), never one adventure; the
+Real Sky is unchanged.
+
+Access (owner decision, same day): no new shop product; the chapter is included in
+Premium.
 
 ## Larger formats tried, not adopted (#1175, Jalon 2 point 5)
 

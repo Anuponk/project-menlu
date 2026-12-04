@@ -2464,8 +2464,23 @@ nine staggered and overlapping waves, everything drawn by 16 s, four still secon
 picture holds every line of every real constellation.
 
 `node --test scripts/chapter-ii-grids-tests.mjs` (Jalon 3, about 7 s) checks the 1,000
-staged grids one by one (see GRID_CATALOG.md, « Staged integration »), and
+grids of Chapter II one by one (see GRID_CATALOG.md, « Integration and publication »), and
 `chapters-tests.mjs` the rule that hides a chapter until the one before is finished.
+
+Publication of Chapter II (#1175), server side. `quest-command-fixtures.mjs --check`,
+`ranking-groups-fixtures.mjs --check`, `adventure-store-seed.mjs --check` and
+`catalogue-compatibility-tests.mjs` compare the migrations with the 1,880-quest
+catalogue, in the node suites and in the `ledger-sql` job. That job replays an explicit
+list of migrations, which stops before `20261204190000_chapter_ii_publication_1175.sql`
+(workflows are frozen until #1039): its generated fixtures therefore stay those of
+catalogue revision 4, byte for byte (`scripts/ledger-sql-stage.mjs`). The migration
+itself was replayed on a local PostgreSQL 17 after the 63 steps of the job, then
+`scripts/fixtures/chapter-ii-publication.sql`,
+`catalogue-origin-fixtures.mjs --catalogue-revision 5` and
+`quest-command-fixtures.mjs --catalogue-revision 5 --new-only` (2,002 victory parity
+scenarios on the 1,000 new quests): all passed, and a second run of the migration stops
+on the first quest rule without changing anything. Not run in CI: wiring these steps
+into the job belongs to #1039.
 
 `node --test scripts/chapter-ii-figures-tests.mjs` (Jalon 3) checks the 100 hand-drawn
 silhouettes: ids and names equal to the staging, every figure inside the frame, stars
@@ -2491,8 +2506,7 @@ adventures mixed, the same at every showing), the stars lit one by one, and the 
 cues: one per constellation at its instant, the bouquet at 16 s, the water at 20 s,
 all cancelled by « Passer », none in reduced motion.
 
-Not tested: a real end of Chapter I followed by a published Chapter II (no such
-catalogue exists yet), no physical device, and the sounds themselves: no test
+Not tested: no physical device, and the sounds themselves: no test
 listens to them. The whole 24 s were rendered once in Chrome (offline audio context)
 to check that they run and do not clip (peak 0.26), which says nothing of how they
 sound.

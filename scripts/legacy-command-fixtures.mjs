@@ -3,7 +3,8 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import {legacyVictoryRules,applyLegacyVictory} from '../src/campaign/legacy-victory.js';
-import {currentCatalogueOrigin} from '../src/campaign/catalogue-origin.js';
+import {stageRevision} from './ledger-sql-stage.mjs';
+const currentCatalogueOrigin=stageRevision();
 const rows=legacyVictoryRules(),quote=v=>"'"+JSON.stringify(v).replaceAll("'","''")+"'::jsonb";
 const seed=rows.map(row=>`insert into lumen_commands.legacy_rules values ('${row.questId.replaceAll("'","''")}',${row.index},${quote(row)}) on conflict(quest_id) do update set legacy_index=excluded.legacy_index,rules=excluded.rules;`).join('\n');
 const start='-- BEGIN CATALOGUE SEED (scripts/legacy-command-fixtures.mjs --write-seed)',end='-- END CATALOGUE SEED';

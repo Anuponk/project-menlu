@@ -37,7 +37,10 @@ export function adventureOfferModel({pack,packs,quests,progress,signedIn=false,a
  const ordered=[...(packs||[])].sort((a,b)=>a.order-b.order);
  const index=ordered.findIndex(p=>p.id===pack.id),previous=index>0?ordered[index-1]:null;
  const previousQuests=previous?(quests||[]).filter(q=>q.packId===previous.id):[];
- const mastery=previous?{
+ // #1175: an adventure included in Premium has no free path through mastery and no
+ // product of its own: the Premium offer is its only offer.
+ const premiumOnly=pack.access==='premium';
+ const mastery=previous&&!premiumOnly?{
   previousName:adventureDisplayName(previous,t)||'',
   status:masteryStatus==='ready'&&!previousQuests.length?'unavailable':masteryStatus,
   confirmed:masteryStatus==='ready'&&masteryConfirmed,
@@ -61,7 +64,7 @@ export function adventureOfferModel({pack,packs,quests,progress,signedIn=false,a
  const skyProduct=sky.product||SKY_PRODUCT_ID,skyUpgrade=SKY_UPGRADE_PRODUCT_IDS.includes(sky.product);
  // Web price: the server catalogue price of this exact offer (what Stripe will charge).
  const webSkyPrice=sky.known?(sky.priceCents?formatEuros(sky.priceCents):null):formatEuros(SKY_PRICE_CENTS);
- return {id:pack.id,title:adventureDisplayName(pack,t)||t('sky.adventure'),unitCount,skyCount,skyConstellationCount,skyAdventureCount,pricesRequired,priceStatus,priceErrors,unitPriceKnown:!pricesRequired||!!prices[pack.id],skyPriceKnown:pricesRequired?!!prices[skyProduct]:!!webSkyPrice,unitPrice:prices[pack.id]||(pricesRequired?missingPrice:formatEuros(ADVENTURE_PRICE_CENTS)),skyPrice:prices[skyProduct]||(pricesRequired?missingPrice:webSkyPrice||t('store.priceUnavailable')),
+ return {id:pack.id,premiumOnly,title:adventureDisplayName(pack,t)||t('sky.adventure'),unitCount,skyCount,skyConstellationCount,skyAdventureCount,pricesRequired,priceStatus,priceErrors,unitPriceKnown:!pricesRequired||!!prices[pack.id],skyPriceKnown:pricesRequired?!!prices[skyProduct]:!!webSkyPrice,unitPrice:prices[pack.id]||(pricesRequired?missingPrice:formatEuros(ADVENTURE_PRICE_CENTS)),skyPrice:prices[skyProduct]||(pricesRequired?missingPrice:webSkyPrice||t('store.priceUnavailable')),
   unitProduct:pack.id,skyProduct,showSky:!!sky.product,skyUpgrade,skyPurchased:sky.purchased,
   signedIn:!!signedIn,accounts:!!accounts,purchasesAvailable:!!purchasesAvailable,mastery,
   premium:premium?.product?{product:premium.product,price:prices[premium.product]||(pricesRequired?missingPrice:Number.isInteger(premium.priceCents)?formatEuros(premium.priceCents):t('store.priceUnavailable')),
