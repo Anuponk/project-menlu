@@ -71,6 +71,7 @@ const settings = {
   focus: null,
   graphics: 'auto',
   includeInternal: false,
+  active: true,
   segment: 'all',
   order: 'recent',
   offset: 0,
@@ -116,6 +117,7 @@ async function getCatalogue() {
 
 const safePreferenceKeys = [
   'days',
+  'active',
   'from',
   'to',
   'compare',
@@ -292,6 +294,9 @@ const windowArgs = (range = period()) => ({
   p_from: range.from,
   p_until: range.until,
 });
+// « Joueurs » reads a live window for the preset periods: « 1 jour » is the last 24
+// hours, up to now. Chosen dates, and every other view, keep whole Paris days.
+const liveWindow = () => current.view === 'players' && current.days !== 'custom';
 const hasPeriod = () => ['overview', 'players', 'explorer', 'gameplay'].includes(current.view);
 const choose = (name, label, values, selected) => select(name, label, values, selected);
 const tabs = [
@@ -335,7 +340,10 @@ function pageHeader() {
   }
   const r = period();
   q('#scope').textContent = hasPeriod()
-    ? r.from + (r.days === 1 ? '' : ' → ' + r.to) + ' · Europe/Paris · jours complets'
+    ? liveWindow()
+      ? (r.days === 1 ? 'Dernières 24 heures' : r.days + ' derniers jours') +
+        ' · jusqu’à maintenant'
+      : r.from + (r.days === 1 ? '' : ' → ' + r.to) + ' · Europe/Paris · jours complets'
     : '';
 }
 const dateFields = () =>
@@ -353,7 +361,13 @@ function periodControls() {
         ' aria-pressed="' +
         (current.days === item) +
         '">' +
-        (item === 'custom' ? 'Dates' : item === 1 ? '1 jour' : item + ' j') +
+        (item === 'custom'
+          ? 'Dates'
+          : item === 1
+            ? liveWindow()
+              ? '24 h'
+              : '1 jour'
+            : item + ' j') +
         '</button>',
     )
     .join('');
@@ -366,7 +380,11 @@ function periodControls() {
         (current.compare ? ' checked' : '') +
         '> Comparer</label>'
       : '') +
-    (current.days === 1 ? '<span class="fresh">Dernier jour complet</span>' : '') +
+    (current.days === 1
+      ? '<span class="fresh">' +
+        (liveWindow() ? 'Dernières 24 heures' : 'Dernier jour complet') +
+        '</span>'
+      : '') +
     '</div>' +
     (current.days === 'custom' ? dateFields() : '')
   );
@@ -399,6 +417,11 @@ function tableControls() {
       ],
       current.order,
     ) +
+    (premium
+      ? ''
+      : '<label class="filter"><input type="checkbox" data-field="active"' +
+        (current.active !== false ? ' checked' : '') +
+        '> Actifs sur la période</label>') +
     '</form>'
   );
 }
@@ -490,6 +513,8 @@ async function readView(expected) {
         p_order: current.order,
         p_offset: current.offset,
         p_internal: current.view === 'premium',
+        p_active: current.view === 'players' && current.active !== false,
+        p_live: liveWindow(),
       });
     case 'explorer': {
       const proposed = metricSelection(current.metric, current.axis);
@@ -1117,7 +1142,11 @@ async function openPlayer(id, premium) {
   try {
     const data = premium
       ? await rpc('lumen_admin_cockpit_premium', { p_actor: owner, p_target: id, p_action: 'read' })
-      : await rpc('lumen_admin_cockpit_players', { ...windowArgs(), p_target: id });
+      : await rpc('lumen_admin_cockpit_players', {
+          ...windowArgs(),
+          p_target: id,
+          p_live: liveWindow(),
+        });
     if (ticket !== details || expected !== owner || !drawer.open) return;
     const player = data.rows?.[0];
     if (premium) showDrawer(label, premiumDetail(data, label, id));

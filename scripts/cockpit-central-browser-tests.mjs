@@ -144,6 +144,37 @@ try {
     );
   }
 
+  // Joueurs: the presets read a live window, filtered on activity by default.
+  const lastPlayers =
+    "window.cockpitCalls.filter(({name})=>name==='lumen_admin_cockpit_players').at(-1)?.args";
+  await click('[data-route="players"]');
+  await wait("!!document.querySelector('[data-field=active]')");
+  await wait("document.querySelector('#results')?.textContent.includes('Annuaire joueurs')");
+  let listed = await evaluate(lastPlayers);
+  assert.equal(listed.p_active, true);
+  assert.equal(listed.p_live, true);
+  assert.equal(listed.p_from, yesterday);
+  assert.equal(listed.p_until, parisDate());
+  assert.ok(await evaluate("document.querySelector('[data-field=active]').checked"));
+  assert.ok(
+    await evaluate(
+      "document.querySelector('#scope').textContent.includes('Dernières 24 heures') && document.querySelector('[data-action=period][data-value=\"1\"]').textContent==='24 h'",
+    ),
+  );
+  await evaluate(
+    "(()=>{const box=document.querySelector('[data-field=active]');box.checked=false;box.dispatchEvent(new Event('change',{bubbles:true}))})()",
+  );
+  await wait(lastPlayers + '?.p_active===false');
+  listed = await evaluate(lastPlayers);
+  assert.equal(listed.p_live, true);
+  await click('[data-action="period"][data-value="custom"]');
+  await wait(lastPlayers + '?.p_live===false');
+  assert.ok(
+    await evaluate("document.querySelector('#scope').textContent.includes('jours complets')"),
+  );
+  await click('[data-action="period"][data-value="1"]');
+  await wait("document.querySelector('#scope').textContent.includes('Dernières 24 heures')");
+
   await click('[data-route="premium"]');
   await wait("!!document.querySelector('[data-action=open-premium]')");
   await click('[data-action="open-premium"]');
