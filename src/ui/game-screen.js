@@ -7330,6 +7330,11 @@ async function refreshReviewOfficialTime(quest){
  try{const {data,error}=await client.rpc('lumen_get_official_records',{p_quest_id:quest.id,p_grid_revision:quest.gridRevision??0});
   if(error||questReview!==review||lumenUser?.id!==owner||lumenSupabase!==client)return;
   const label=recordLabel(data,formatDuration,quest.gridRevision??0,t);if(label)setVictoryTime(label);
+  if(Number.isSafeInteger(quest.previousGridRevision)){
+   const historic=questReviewModel({quest,record:data,format:formatDuration,t}).historicalTime;
+   const record=document.getElementById('skyRevealRecord');
+   if(historic&&record){record.textContent=historic;record.hidden=false}
+  }
  }catch{}
 }
 function closeQuestReview(){

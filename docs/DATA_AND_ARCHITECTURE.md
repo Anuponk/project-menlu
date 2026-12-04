@@ -2868,3 +2868,17 @@ counts one contribution per quest, using the higher point result from separate
 revision cohorts; the activation rolls back if any existing points change.
 No player-profile, entitlement, reward, or ranking-score backfill is performed.
 See [the catalogue rollout](GRID_CATALOG.md#petite-ourse--remplacement-ciblé-en-révision-3-1226).
+
+### Targeted Real Sky revision 4 (#1229)
+
+The private previous-grid map adds seven stable revision-2 and nine numeric
+revision-0 quests, all with the same stable IDs. The revision-3 Petite Ourse
+scope is unchanged. Existing receipts still return their original outcome.
+New commands require an operation matching their timing grid. Pending old
+commands and an already-authorized ranked attempt keep their own revision.
+The original numeric best is imported only through the existing historical
+record checks. The numeric completion mirror is retained, but a new v4
+completion never enters its duration into the v0 mirror. Group scores still
+compare only times from the same revision and take one contribution per quest.
+The migration is rejected if the old group point rows would change on activation.
+No historical save, leaderboard time or badge is rewritten or reset.

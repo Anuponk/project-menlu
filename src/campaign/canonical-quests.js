@@ -7,6 +7,7 @@ import completion from '../../content/generated/remaining-adventures.json' with 
 import imaginary from '../../content/generated/chapter-ii-grids.json' with {type:'json'};
 import logicalReplacements from '../../content/generated/logical-grids-v1.json' with {type:'json'};
 import mixedReplacements from '../../content/generated/logical-grids-v2.json' with {type:'json'};
+import targetedRealSkyLot1 from '../../content/generated/targeted-diversity-lot-1.json' with {type:'json'};
 import petiteOurseReplacements from '../../content/generated/petite-ourse-grids-v3.json' with {type:'json'};
 import onboardingReplacements from '../../content/generated/onboarding-grids-650.json' with {type:'json'};
 const diverseById=new Map(diverse.puzzles.map(q=>[q.id,q]));
@@ -69,7 +70,7 @@ if(petiteOurseReplacements.schema!=='lumen-petite-ourse-grid-replacements-v1'
  ||petiteOurseById.size!==petiteOurseReplacements.quests.length
  ||petiteOurseById.size!==petiteOurse.length
  ||petiteOurse.some(q=>!petiteOurseById.has(q.id)))throw Error('petite-ourse-manifest');
-const all=Object.freeze(revisionTwo.map(previous=>{
+const revisionThree=Object.freeze(revisionTwo.map(previous=>{
  const replacement=petiteOurseById.get(previous.id);
  if(!replacement)return previous;
  if(replacement.packId!==previous.packId||replacement.constellationId!==previous.constellationId
@@ -81,8 +82,29 @@ const all=Object.freeze(revisionTwo.map(previous=>{
   logical:replacement.logical,gridRevision:replacement.gridRevision,previousGridRevision:previous.gridRevision};
  return Object.freeze({...grid,difficulty:qualifyDifficulty(grid)});
 }));
+// #1229: keep original quest identities and the recorded revision-0/2 grids.
+const targetedOrdinals=new Set([32,33,34,37,73,74,76,77,78,831,834,835,836,837,838,839]);
+const targetedEntries=new Map(targetedRealSkyLot1.quests.map(q=>[q.id,q]));
+if(targetedRealSkyLot1.schema!=='lumen-targeted-real-sky-candidates-v1'||targetedRealSkyLot1.status!=='release-versioned'
+ ||targetedEntries.size!==targetedOrdinals.size||targetedEntries.size!==targetedRealSkyLot1.quests.length
+ ||revisionThree.filter(q=>targetedOrdinals.has(q.ordinal)&&targetedEntries.has(q.id)).length!==targetedOrdinals.size)
+ throw Error('real-sky-targeted-lot-1');
+const all=Object.freeze(revisionThree.map(previous=>{
+ const replacement=targetedEntries.get(previous.id);
+ if(!replacement)return previous;
+ if(replacement.packId!==previous.packId||replacement.constellationId!==previous.constellationId
+  ||replacement.ordinal!==previous.ordinal||replacement.position!==previous.position||replacement.legacyIndex!==previous.legacyIndex
+  ||replacement.previousGridRevision!==(previous.gridRevision??0)||replacement.size!==previous.size
+  ||!replacement.logical?.solved||!replacement.audit?.ok||replacement.audit.solutions!==1)
+  throw Error('real-sky-targeted-grid:'+previous.id);
+ const grid={...previous,reg:replacement.reg,sol:replacement.sol,audit:replacement.audit,
+  family:replacement.family,gridRevision:4,previousGridRevision:previous.gridRevision??0};
+ return Object.freeze(previous.legacyIndex===null
+  ? {...grid,logical:replacement.logical,difficulty:qualifyDifficulty({...grid,logical:replacement.logical})}
+  : grid); // Legacy display band and reward policy remain the original ones.
+}));
 export function canonicalQuestListForRevision(revision){
- const list=revision===0?originalAll:revision===1?revisionOne:revision===2?revisionTwo:revision===3?all:null;
+ const list=revision===0?originalAll:revision===1?revisionOne:revision===2?revisionTwo:revision===3?revisionThree:revision===4?all:null;
  if(!list)throw Error('Unknown catalogue grid revision');return [...list];
 }
 export function canonicalQuestAtGridRevision(id,revision){

@@ -26,6 +26,11 @@ export function resolveChallengeQuest(challenge){
  if(!Number.isSafeInteger(index)||index<0)throw Error("Invalid challenge legacy number");
  const quest=canonicalQuestForLegacy(index);
  if(!quest)throw Error("Unresolvable historical challenge quest: "+legacy);
+ if(quest.gridRevision===4&&quest.previousGridRevision===0){
+  const revision=challenge.grid_revision??challenge.gridRevision??0;
+  if(revision===0)return originalById.get(quest.id);
+  if(revision!==quest.gridRevision)throw Error('unknown-challenge-grid-revision');
+ }
  return quest;
 }
 export function challengeIdentityForQuest(stableQuestId){

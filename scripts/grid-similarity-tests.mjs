@@ -3,7 +3,10 @@
 // checks the comparison itself and that the committed baseline still matches.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { canonicalQuestById, canonicalQuestCount } from '../src/campaign/canonical-quests.js';
+import {
+  canonicalQuestById,
+  canonicalQuestListForRevision,
+} from '../src/campaign/canonical-quests.js';
 import { countSolutions, signature } from './generate-diverse-grids.mjs';
 import {
   SIMILARITY_THRESHOLDS,
@@ -103,11 +106,15 @@ const picture = renderPair(source, twin).split('\n');
 assert.equal(picture.length, 8);
 assert.equal(picture.join('').replace(/[^a-z]/g, '').length, 1, 'One differing cell is shown');
 
-// The committed baseline describes the published catalogue with the current thresholds.
+// This baseline was recorded at the Chapter II launch, before the #1226 and
+// #1229 real-sky grid replacements. Keep the historical pairs as regression
+// vectors; test the current replacement grids separately in the lot suites.
 const baseline = JSON.parse(
   fs.readFileSync(new URL('../docs/validation/catalogue-diversity-1175.json', import.meta.url)),
 );
-assert.equal(baseline.grids, canonicalQuestCount());
+const baselineQuests = canonicalQuestListForRevision(2);
+const baselineById = new Map(baselineQuests.map((quest) => [quest.id, quest]));
+assert.equal(baseline.grids, baselineQuests.length);
 assert.deepEqual(baseline.thresholds, JSON.parse(JSON.stringify(SIMILARITY_THRESHOLDS)));
 assert.equal(
   Object.values(baseline.byPack).reduce((sum, pack) => sum + pack.grids, 0),
@@ -115,11 +122,7 @@ assert.equal(
 );
 for (const pair of baseline.closestPairs) {
   const { a, b, ...expected } = pair;
-  assert.deepEqual(
-    compareGrids(canonicalQuestById(a), canonicalQuestById(b)),
-    expected,
-    a + '/' + b,
-  );
+  assert.deepEqual(compareGrids(baselineById.get(a), baselineById.get(b)), expected, a + '/' + b);
 }
 console.log(
   'Grid similarity contract passed. Baseline:',

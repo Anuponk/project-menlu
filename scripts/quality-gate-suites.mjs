@@ -60,6 +60,8 @@ export const nodeSuites=[
  'manual-marking-tests.mjs',
  'mixed-difficulty-tests.mjs',
  'petite-ourse-grid-tests.mjs',
+ 'real-sky-diversity-lot-1-tests.mjs',
+ 'real-sky-diversity-independent-proof.mjs',
  'onboarding-grids-650-tests.mjs',
  'cloud-quest-reset-tests.mjs',
  'logical-difficulty-tests.mjs',
