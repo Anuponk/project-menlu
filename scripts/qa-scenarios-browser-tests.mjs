@@ -52,15 +52,14 @@ async function afterChapter(premium, scenario) {
   await browseToChapterII();
   const page = String(await evaluate("document.querySelector('#v2Sky .v2-sky-page')?.textContent"));
   if (!premium) {
-    // Without Premium the announcement leads to Chapter II, every constellation locked;
-    // a locked card opens the Premium offer.
+    // Without Premium the announcement leads to Chapter II, every constellation locked,
+    // and the Premium offer opens at once.
     assert.deepEqual(
       await evaluate(
         "[...new Set([...document.querySelectorAll('#v2Sky .v2-card')].map(c=>c.dataset.state))]",
       ),
       ['locked'],
     );
-    await evaluate("document.querySelector('#v2Sky .v2-card').click()");
     await until(visible('adventureNotice'), 'the Premium offer');
     assert.match(await evaluate('document.getElementById("adventureNotice").innerText'), /Premium/);
     assert.equal(await evaluate("document.querySelectorAll('#v2Sky .v2-quest-row').length"), 0);
