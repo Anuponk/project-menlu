@@ -425,3 +425,41 @@ La migration candidate `20261104191554_adventure_05_catalogue.sql` ajoute les
 profils, droits, badges ou monnaie. Sa préparation n’autorise pas son activation.
 La publication exige CI, recette, décision serveur distincte et read-back du
 déploiement ; ne pas annoncer l’aventure disponible sur la seule génération.
+
+## Petite Ourse : remplacement ciblé en révision 3 (#1226)
+
+Livraison versionnée : appliquer la migration avant de fusionner le client, après validation sur une base de test et précontrôles en lecture seule. Seules les dix quêtes de la Petite Ourse (871–880) changent
+de plateau. Les mêmes identifiants, ordre, accès, récompenses et badges acquis
+sont conservés ; aucun reset ni backfill joueur. Les dix placements de
+gardiens sont distincts même après rotation ou miroir, les profils de déduction
+diffèrent et les niveaux Maître suivent une progression avec respirations.
+`petite-ourse-grids-v3.json` conserve les identifiants des grilles, les preuves,
+les familles du générateur et les graines choisies. `petite-ourse-grid-tests.mjs`
+vérifie ces propriétés et reconstitue les deux versions sans serveur.
+
+La révision 2 reste disponible pour les défis et les grilles du jour qui la
+référencent. Dans le bilan, un record de révision 2 est présenté à part
+(« Record sur l’ancienne grille »), jamais pris pour le chrono de la révision 3.
+Le rejeu ajoute un nouveau chrono sans écraser l’ancien, en conservant
+l’avancement et les badges ; la preuve locale ne remplace pas la recette SQL.
+
+La migration `20261204223000_petite_ourse_grid_v3_1226.sql` ne réécrit aucun
+profil ni score. Elle accepte une projection 2 strictement inchangée lors d’une
+synchronisation. Les commandes v2 en attente restent rejouables si leur identité
+et leurs faits portent la même révision. Un ancien départ classé déjà validé peut
+se terminer sur la révision 2 ; les nouveaux départs classés utilisent la
+révision 3. Pour les totaux de constellation et d’aventure, on classe chaque
+révision séparément et conserve la meilleure contribution par quête, sans
+comparer ni recopier les temps des deux grilles. Le contrôle transactionnel
+annule l’activation si les points existants changent pendant la bascule.
+
+Avant publication, valider la sauvegarde et le rejeu avec un profil historique
+sur une base isolée, relire les comptes et révisions en lecture seule, appliquer
+la migration puis vérifier la version web exacte. Ne jamais utiliser
+`reset_replaced_quests`. En cas de retour arrière, garder les deux preuves et ne
+pas repasser les règles en 2 tant que des retours de parties v3 peuvent arriver.
+
+Les fixtures historiques de la migration mixte (`--changed-only`) et les
+scores de comparaison enregistrés du pilote des Abysses restent épinglés à
+la révision 2. Les tests de la Petite Ourse valident séparément la révision 3
+et la résolution des anciens liens ; aucune assertion n’est supprimée.

@@ -7,7 +7,11 @@ import {applyQuestVictory} from '../src/campaign/quest-victory.js';
 import {stageRevision,stageQuestIds,stageNewQuestIds} from './ledger-sql-stage.mjs';
 const migration=process.argv[process.argv.indexOf('--write-seed')+1];
 const revisionIndex=process.argv.indexOf('--grid-revision');
-const quests=revisionIndex<0?canonicalQuestList():canonicalQuestListForRevision(Number(process.argv[revisionIndex+1])),quote=value=>"'"+JSON.stringify(value).replaceAll("'","''")+"'::jsonb";
+// --changed-only is the frozen mixed-grid parity job run immediately after the revision-2 SQL.
+// A later live grid revision must not silently change the ledger stage under test.
+const defaultRevision=process.argv.includes('--changed-only')?2:null;
+const gridRevision=revisionIndex<0?defaultRevision:Number(process.argv[revisionIndex+1]);
+const quests=gridRevision===null?canonicalQuestList():canonicalQuestListForRevision(gridRevision),quote=value=>"'"+JSON.stringify(value).replaceAll("'","''")+"'::jsonb";
 const rules=quests.map(q=>({questId:q.id,ordinal:q.ordinal,legacyIndex:q.legacyIndex,...questRewardDefinition(q)}));
 const seed=rules.map(q=>`insert into lumen_commands.quest_rules values ('${q.questId.replaceAll("'","''")}',${q.legacyIndex??'null'},${quote(q)});`+
  (q.legacyIndex===null?`\ninsert into lumen.canonical_quest_allowlist values ('${q.questId.replaceAll("'","''")}') on conflict do nothing;`:'')).join('\n');

@@ -3,7 +3,10 @@
 // except to compare against it.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { canonicalQuestById } from '../src/campaign/canonical-quests.js';
+import { canonicalQuestListForRevision } from '../src/campaign/canonical-quests.js';
+
+// The saved pilot compared its candidates with the pre-revision-3 Real Sky.
+const pilotReference = new Map(canonicalQuestListForRevision(2).map((q) => [q.id, q]));
 import { rateLogicalDifficulty } from '../src/game/logical-difficulty.js';
 import { connected, countSolutions, generate, replay, rng } from './generate-diverse-grids.mjs';
 import { SQUARE_SYMMETRIES, compareGrids, transformSolution } from './grid-similarity.mjs';
@@ -131,7 +134,7 @@ for (const quest of quests) {
   assert.equal(rating.solved, true);
   assert.equal(rating.score, quest.logical.score);
   assert.ok(Math.abs(rating.score - quest.target) <= CHAPTER_II.difficulty.tolerance, quest.id);
-  const nearest = compareGrids(quest, canonicalQuestById(quest.closestReference.id));
+  const nearest = compareGrids(quest, pilotReference.get(quest.closestReference.id));
   assert.equal(nearest.kind, 'distinct', quest.id);
   assert.equal(nearest.combined, quest.closestReference.combined);
 }

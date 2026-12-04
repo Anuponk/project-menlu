@@ -7,6 +7,7 @@ import completion from '../../content/generated/remaining-adventures.json' with 
 import imaginary from '../../content/generated/chapter-ii-grids.json' with {type:'json'};
 import logicalReplacements from '../../content/generated/logical-grids-v1.json' with {type:'json'};
 import mixedReplacements from '../../content/generated/logical-grids-v2.json' with {type:'json'};
+import petiteOurseReplacements from '../../content/generated/petite-ourse-grids-v3.json' with {type:'json'};
 import onboardingReplacements from '../../content/generated/onboarding-grids-650.json' with {type:'json'};
 const diverseById=new Map(diverse.puzzles.map(q=>[q.id,q]));
 if(diverse.schema!=="lumen-grid-overrides-v1"||diverseById.size!==diverse.puzzles.length)throw Error("Invalid diversity override manifest");
@@ -54,14 +55,34 @@ const revisionOne=Object.freeze(originalAll.map(original=>{
 }));
 const mixedById=new Map(mixedReplacements.quests.map(q=>[q.id,q]));
 if(mixedReplacements.schema!=='lumen-logical-grid-replacements-v2'||mixedById.size!==mixedReplacements.quests.length||[...mixedById.keys()].some(id=>!revisionOne.some(q=>q.id===id)))throw Error('Invalid mixed grid revision manifest');
-const all=Object.freeze(revisionOne.map(previous=>{
+const revisionTwo=Object.freeze(revisionOne.map(previous=>{
  const replacement=mixedById.get(previous.id);if(!replacement)return previous;
  if(replacement.packId!==previous.packId||replacement.constellationId!==previous.constellationId||replacement.ordinal!==previous.ordinal||replacement.previousGridRevision!==(previous.gridRevision??0)||!replacement.logical?.solved||replacement.gridRevision!==(replacement.gridHash===replacement.previousGridHash?replacement.previousGridRevision:2))throw Error('Invalid mixed replacement '+previous.id);
  const grid={...previous,size:replacement.size,reg:replacement.reg,sol:replacement.sol,audit:replacement.audit,family:replacement.family,logical:replacement.logical,logicalTier:replacement.logicalTier,gridRevision:replacement.gridRevision};
  return Object.freeze({...grid,difficulty:qualifyDifficulty(grid)});
 }));
+// #1226: a board revision only. Keep the revision-2 puzzle for existing
+// daily entries and social links. Do not reset progress or migrate player data.
+const petiteOurseById=new Map(petiteOurseReplacements.quests.map(q=>[q.id,q]));
+const petiteOurse=revisionTwo.filter(q=>q.constellationId==='iau-umi');
+if(petiteOurseReplacements.schema!=='lumen-petite-ourse-grid-replacements-v1'
+ ||petiteOurseById.size!==petiteOurseReplacements.quests.length
+ ||petiteOurseById.size!==petiteOurse.length
+ ||petiteOurse.some(q=>!petiteOurseById.has(q.id)))throw Error('petite-ourse-manifest');
+const all=Object.freeze(revisionTwo.map(previous=>{
+ const replacement=petiteOurseById.get(previous.id);
+ if(!replacement)return previous;
+ if(replacement.packId!==previous.packId||replacement.constellationId!==previous.constellationId
+  ||replacement.ordinal!==previous.ordinal||replacement.position!==previous.position
+  ||replacement.previousGridRevision!==previous.gridRevision||replacement.gridRevision!==3
+  ||replacement.size!==previous.size||!replacement.logical?.solved
+  ||!replacement.audit?.ok||replacement.audit.solutions!==1)throw Error('petite-ourse-replacement:'+previous.id);
+ const grid={...previous,reg:replacement.reg,sol:replacement.sol,audit:replacement.audit,family:replacement.family,
+  logical:replacement.logical,gridRevision:replacement.gridRevision,previousGridRevision:previous.gridRevision};
+ return Object.freeze({...grid,difficulty:qualifyDifficulty(grid)});
+}));
 export function canonicalQuestListForRevision(revision){
- const list=revision===0?originalAll:revision===1?revisionOne:revision===2?all:null;
+ const list=revision===0?originalAll:revision===1?revisionOne:revision===2?revisionTwo:revision===3?all:null;
  if(!list)throw Error('Unknown catalogue grid revision');return [...list];
 }
 export function canonicalQuestAtGridRevision(id,revision){
