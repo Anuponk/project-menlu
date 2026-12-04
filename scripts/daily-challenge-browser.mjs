@@ -84,7 +84,7 @@ function fixture({signedIn,enabled=true,done=false,preview=false,run=null,beginR
     // #1151: the server claims one recap per account; it answers once, then nothing.
     if(name==='lumen_daily_recap'){if(window.__recapServed)return {data:null};window.__recapServed=true;return {data:${JSON.stringify(recap)}}}
     if(name==='lumen_play_invitation_event'){(window.__playInviteEvents??=[]).push(args.p_action);return {data:{recorded:true}}}
-    if(name==='lumen_play_invitation'){(window.__playInviteCalls??=[]).push(args);return {data:{invite:window.__playInvite===true&&!args.p_native}}}
+    if(name==='lumen_play_invitation'){(window.__playInviteCalls??=[]).push(args);return {data:{invite:window.__playInvite===true&&!args.p_native,since:'s1'}}}
     return {data:[]};
    }})};`;
 }
@@ -566,7 +566,9 @@ export async function verifyPlayInvitation({send,evaluate},url){
  // The recap is read once the profile is verified: the invitation is decided by then.
  const arrive=async({invite,userAgent=android,prepare='',width=390,height=844})=>{
   await send('Emulation.setUserAgentOverride',{userAgent});
-  const {identifier}=await send('Page.addScriptToEvaluateOnNewDocument',{source:'window.__playInvite='+invite+';window.__afterStorageReset=()=>{'+prepare+'}'});
+  // The links are not followed here: only what the screen does with the tap is checked.
+  const {identifier}=await send('Page.addScriptToEvaluateOnNewDocument',{source:'window.__playInvite='+invite+';window.__afterStorageReset=()=>{'+prepare+'};'
+   +"document.addEventListener('click',e=>{if(e.target.closest?.('#playInvitation a'))e.preventDefault()},true)"});
   await open({send,evaluate},url,{signedIn:true,enabled:true,done:true},{daily:false,width,height});
   await send('Page.removeScriptToEvaluateOnNewDocument',{identifier});
   await until(evaluate,"!!window.lumenDiagnostics?.uxArrived?.()&&document.getElementById('mapModal').hidden===false",'Mon ciel');
@@ -592,22 +594,41 @@ export async function verifyPlayInvitation({send,evaluate},url){
   assert.equal(shown.fits&&shown.map,true,'fits the screen, over Mon ciel, at '+width);
   assert.deepEqual(await asked(),[false],'one question to the server');
   if(process.env.LUMEN_PLAY_CAPTURES)fs.writeFileSync(process.env.LUMEN_PLAY_CAPTURES+'/play-invitation-'+width+'.png',Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
+  // Each of the three answers: back in Mon ciel, nothing lost, paused, not asked again.
+  for(const [button,event] of width===390?[['open','open_app']]:[['install','install'],['stay','later']]){
+   if(button==='stay')await arrive({invite:true,width,height});
+   const progress=await evaluate('JSON.stringify(lumenDiagnostics.snapshot().progress)');
+   await evaluate("document.querySelector('#playInvitation .play-invitation-"+button+"').click()");
+   assert.equal(await invitation(),null,button);
+   assert.equal(await evaluate("!document.getElementById('mapModal').hidden"),true,'Mon ciel is still there after '+button);
+   assert.equal(await evaluate('JSON.stringify(lumenDiagnostics.snapshot().progress)'),progress,'no progress touched by '+button);
+   const kept=JSON.parse(await evaluate("localStorage.getItem('"+laterKey+"')"));
+   assert.ok(kept.at>0&&kept.since==='s1','the answer « '+button+' » starts the pause of this activation');
+   assert.deepEqual(await evaluate('window.__playInviteEvents'),['shown',event],'#1192: the funnel is reported to the server');
+   await v2Tab(evaluate,'rankings');await sleep(300);await v2Tab(evaluate,'sky');await sleep(500);
+   assert.equal(await invitation(),null);
+   assert.deepEqual(await asked(),[false],'once per Web session');
+  }
  }
- // « Continuer sur le Web »: back in Mon ciel, nothing lost, not asked again.
- const progress=await evaluate('JSON.stringify(lumenDiagnostics.snapshot().progress)');
- await evaluate("document.querySelector('#playInvitation .play-invitation-stay').click()");
- assert.equal(await invitation(),null);
- assert.equal(await evaluate("!document.getElementById('mapModal').hidden"),true,'Mon ciel is still there');
- assert.equal(await evaluate('JSON.stringify(lumenDiagnostics.snapshot().progress)'),progress,'no progress touched');
- assert.ok(Number(await evaluate("localStorage.getItem('"+laterKey+"')"))>0,'the refusal is remembered');
- assert.deepEqual(await evaluate('window.__playInviteEvents'),['shown','later'],'#1192: the funnel is reported to the server');
- await v2Tab(evaluate,'rankings');await sleep(300);await v2Tab(evaluate,'sky');await sleep(500);
- assert.equal(await invitation(),null);
- assert.deepEqual(await asked(),[false],'once per Web session');
- // A new session during the pause does not even ask.
- await arrive({invite:true,prepare:"localStorage.setItem('"+laterKey+"',String(Date.now()-3600000))"});
- assert.equal(await invitation(),null,'paused after a refusal');
- assert.deepEqual(await asked(),[]);
+ // A new session during the pause: the server is asked, the screen stays away. This is
+ // the device's own memory, for an answer the server never received.
+ const keep=(owner,ago,since)=>"localStorage.setItem('lumenPlayInvitationLaterV1:"+owner+"',JSON.stringify({at:Date.now()-"+ago+",since:'"+since+"'}))";
+ const day=86400000;
+ await arrive({invite:true,prepare:keep(OWNER,3600000,'s1')});
+ assert.equal(await invitation(),null,'paused after an answer');
+ assert.deepEqual(await asked(),[false]);
+ assert.equal(await evaluate('window.__playInviteEvents??null'),null,'a paused invitation is not counted as shown');
+ await arrive({invite:true,prepare:keep(OWNER,3*day-60000,'s1')});
+ assert.equal(await invitation(),null,'still paused just before the third day');
+ // After three days, a still eligible account is invited again.
+ await arrive({invite:true,prepare:keep(OWNER,3*day+60000,'s1')});
+ assert.ok(await invitation(),'invited again after three days');
+ // The administrator invited the account again: the earlier pause no longer counts.
+ await arrive({invite:true,prepare:keep(OWNER,3600000,'s0')});
+ assert.ok(await invitation(),'a new activation resets the device');
+ // The pause of another account on the same device changes nothing.
+ await arrive({invite:true,prepare:keep('another-account',3600000,'s1')});
+ assert.ok(await invitation(),'the pause belongs to one account');
  // An account that is not invited: one question, no screen.
  await arrive({invite:false});
  assert.equal(await invitation(),null,'account B is not invited');
@@ -622,5 +643,5 @@ export async function verifyPlayInvitation({send,evaluate},url){
  assert.deepEqual(await asked(),[true],'the native session is reported once');
  await send('Emulation.setUserAgentOverride',{userAgent:''});
  await evaluate("sessionStorage.removeItem('lumenAndroidAppV1')");
- return {playInvitation:['invited','refused','paused','not-invited','desktop','native']};
+ return {playInvitation:['invited','three-answers','paused','expired','reactivated','isolated','not-invited','desktop','native']};
 }

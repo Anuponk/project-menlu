@@ -226,6 +226,9 @@ calendrier dans `daily_puzzles`.
 
 ## 6 bis. Parcours joueur et thème (PR B)
 
+- **V2 (04/12/2026)** : « Mes quêtes » n'existe plus. Les entrées sont la carte
+  « Défi du jour » de Jouer et Compétition → Défis (voir « Compétition V2 »). Le
+  point suivant décrit l'entrée d'origine.
 - **Entrée** : « Défi du jour » (pictogramme trophée monochrome, #1013) dans « Mes quêtes » (Mon ciel), visible
   seulement si `lumen_daily_today` répond `enabled` ; date et temps restant.
   Le lien `/?daily=1` ouvre le mode (rechargement, comme les liens de défi).
@@ -308,6 +311,10 @@ through its existing entries or a direct link.
 Le barème validé le 24/11/2026 attribue 10, 8 et 6 points aux trois premières
 places quotidiennes, 4 aux places 4–10, puis 2 à tout autre défi réussi.
 Les égalités de rang donnent les mêmes points. Abandon et absence donnent zéro.
+**Depuis la semaine du 30 novembre 2026, ce barème à points est remplacé par la
+semaine au chrono** (voir « Semaine au chrono, rattrapage Premium et clôture »). Il
+ne décrit plus que les semaines historiques.
+
 Le classement hebdomadaire départage par points, nombre de défis réussis puis
 somme des temps officiels. Les égalités sur ces trois critères partagent un rang.
 La semaine suit le lundi au dimanche de Paris et attend la finalisation des sept
