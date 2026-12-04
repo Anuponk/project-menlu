@@ -6908,6 +6908,10 @@ function showChapterTransition(due,preview=false,opening=null){
    if(preview){mapCatalogueOverride=chapterIIPreviewMap(chapterMapModel());chapterPreview=true}
    openJourneyMap(false,{keepChapterPreview:preview});
    ensureV2Sky()?.showAdventure(due.pack.id);
+   // Without the right to the next chapter, its offer follows at once: the player
+   // does not have to touch a locked constellation to learn how to enter.
+   const next=(chapterMapModel().skies||[]).flatMap(sky=>sky.packs||[]).find(pack=>pack.id===due.pack.id);
+   if(next&&!next.accessible)skyNavigation.showLocked(next,null,'chapter_transition');
   }});
 }
 // lastVictory: the constellation of the quest just won, when the transition follows it.
