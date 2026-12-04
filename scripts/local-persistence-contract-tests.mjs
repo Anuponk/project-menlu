@@ -53,7 +53,7 @@ test('a changed source during archival cancels replacement and keeps both origin
 });
 test('cloud limit counts UTF-8 bytes, including JSONB separator overhead',()=>{
  assert.throws(()=>validateCloudProfile({...profile,padding:'é'.repeat(MAX_PROFILE_BYTES/2+10)}),/volumineuse/);
- assert.equal(MAX_PROFILE_BYTES,1048576,'Client and server share the 1 MiB profile ceiling');
+ assert.equal(MAX_PROFILE_BYTES,2097152,'Client and server share the 2 MiB profile ceiling');
  const base={solved:{},badges:{}},json=JSON.stringify({...base,padding:''});
  // Three member colons and two commas add five bytes in JSONB text.
  const fits={...base,padding:'x'.repeat(MAX_PROFILE_BYTES-Buffer.byteLength(json)-5)};
