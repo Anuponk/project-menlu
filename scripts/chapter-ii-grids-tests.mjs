@@ -1,19 +1,14 @@
-// #1175 · Jalon 3: the 1,000 staged grids of Chapter II. Every grid is checked again
-// here, independently of the run that produced it; nothing reads or writes the
-// published catalogue except to compare against it.
+// #1175: the 1,000 grids of Chapter II, published in the registry after the Real Sky.
+// Every grid is checked again here, independently of the run that produced it.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import path from 'node:path';
 import { test } from 'node:test';
 import {
   canonicalQuestById,
   canonicalQuestCount,
   canonicalQuestList,
 } from '../src/campaign/canonical-quests.js';
-import {
-  CHAPTER_II_STAGING_QUESTS,
-  chapterIIStagingQuestsOf,
-} from '../src/campaign/chapter-ii-grids.js';
+import { currentCatalogueOrigin } from '../src/campaign/catalogue-origin.js';
 import {
   CHAPTER_II_STAGING_CONSTELLATIONS,
   CHAPTER_II_STAGING_PACKS,
@@ -29,11 +24,12 @@ import { hintSolvable } from './independent-grid-builder.mjs';
 const read = (path) => JSON.parse(fs.readFileSync(new URL(path, import.meta.url), 'utf8'));
 const file = read('../content/generated/chapter-ii-grids.json');
 const candidates = read('./generated/chapter-ii/dry-run-1000.json');
-const quests = CHAPTER_II_STAGING_QUESTS;
+const quests = canonicalQuestList().filter((quest) => quest.packId.startsWith('imaginary-adventure-'));
+const questsOf = (constellationId) => quests.filter((quest) => quest.constellationId === constellationId);
 
-test('the staged file is the committed candidates, quest for quest, with final ids', () => {
+test('the published file is the committed candidates, quest for quest, with final ids', () => {
   assert.deepEqual(file, buildChapterIIGrids(candidates));
-  assert.equal(file.status, 'staged-only');
+  assert.equal(file.status, 'proof-audited');
   assert.equal(
     candidates.adventures.every((adventure) => adventure.shortfall.length === 0),
     true,
@@ -44,16 +40,16 @@ test('the staged file is the committed candidates, quest for quest, with final i
   assert.equal(chapterIIQuestId(19, 10, 10), 'pack-imaginary-adventure-19-q100');
 });
 
-test('ten quests per constellation, in play order, on the staged adventures', () => {
+test('ten quests per constellation, in play order, after the 880 quests of the Real Sky', () => {
   assert.equal(CHAPTER_II_STAGING_PACKS.length, 10);
   let index = 0;
   for (const pack of CHAPTER_II_STAGING_PACKS)
     for (const constellationId of pack.constellationIds) {
-      const own = chapterIIStagingQuestsOf(constellationId);
+      const own = questsOf(constellationId);
       assert.equal(own.length, 10, constellationId);
       own.forEach((quest, position) => {
         assert.equal(quest, quests[index], 'play order');
-        assert.equal(quest.stagingOrdinal, ++index);
+        assert.equal(quest.ordinal, 880 + ++index);
         assert.equal(quest.packId, pack.id);
         assert.equal(quest.position, position + 1);
         assert.equal(quest.legacyIndex, null);
@@ -116,27 +112,23 @@ test('no grid is a copy, even turned or mirrored, of another one or of a Real Sk
   }
 });
 
-test('nothing is published: the registry and the game do not know these quests', () => {
-  for (const quest of quests) assert.equal(canonicalQuestById(quest.id), null, quest.id);
-  assert.ok(canonicalQuestList().every((quest) => !quest.packId.startsWith('imaginary-')));
-  // No module of the game imports the staged grids: no player downloads them.
-  const sources = fs
-    .readdirSync(new URL('../src', import.meta.url), { recursive: true })
-    .filter((name) => String(name).endsWith('.js'))
-    .filter((name) =>
-      /chapter-ii-grids/.test(
-        fs.readFileSync(
-          new URL('../src/' + String(name).split(path.sep).join('/'), import.meta.url),
-          'utf8',
-        ),
-      ),
-    )
-    .map((name) => String(name).split(path.sep).join('/'));
-  assert.deepEqual(sources, ['campaign/chapter-ii-grids.js']);
-  assert.equal(
-    /chapter-ii-grids/.test(fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8')),
-    false,
+test('the chapter is published as catalogue revision 5, after the Real Sky and without touching it', () => {
+  assert.equal(currentCatalogueOrigin, 5);
+  const history = read('../content/catalogue/access-origins.json');
+  const [before, after] = history.catalogues.slice(-2);
+  assert.deepEqual([before.revision, after.revision], [4, 5]);
+  assert.equal(before.quests.length, 880);
+  assert.deepEqual(after.quests.slice(0, 880), before.quests, 'the Real Sky keeps ids, ordinals and grids');
+  assert.deepEqual(
+    after.quests.slice(880).map((quest) => [quest.id, quest.ordinal]),
+    quests.map((quest) => [quest.id, quest.ordinal]),
   );
+  for (const quest of quests) {
+    assert.equal(canonicalQuestById(quest.id), quest, quest.id);
+    assert.deepEqual(quest.reg, file.quests[quest.ordinal - 881].reg, quest.id);
+    assert.deepEqual(quest.sol, file.quests[quest.ordinal - 881].sol, quest.id);
+  }
+  assert.equal(canonicalQuestCount(), 1880);
 });
 
 test('the chapter has its own difficulty scale: Difficile, Expert, Maître', () => {

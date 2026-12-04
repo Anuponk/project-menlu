@@ -80,7 +80,7 @@ import {generatedQuestReward,generatedAdventureRewards} from "../campaign/genera
 import {generatedQuestProgress} from "../campaign/generated-progression.js";
 import {adminCatalogueTree,adminCanonicalCatalogueTree} from "../campaign/admin-catalogue.js";
 import {mapConstellationRange,generatedMapSummary} from "../campaign/generated-map.js";
-import {CONTENT_CONSTELLATIONS,CONTENT_PACKS,contentMapModel,hasPackAccess,packForLegacyQuest,contentAccessForLegacyQuest,preserveStartedAdventureAccess} from "../campaign/content.js";
+import {CONTENT_CONSTELLATIONS,CONTENT_PACKS,contentMapModel,hasPackAccess,packForLegacyQuest,contentAccessForLegacyQuest,preserveStartedAdventureAccess,withPremiumPacks} from "../campaign/content.js";
 import {createSkyNavigation,skySelection} from "./sky-navigation.js";
 import {createV2Sky} from "./v2-sky.js";
 import {chapterTransitionDue,earnedChaptersMap,chapterSeenKey} from '../campaign/chapters.js';
@@ -1895,8 +1895,11 @@ function updateAccountSwitchHold(){
 
 function hasInternalCapability(name){return lumenCapabilities.some(x=>(typeof x==="string"?x:x?.capability)===name)}
 // Administrative catalogue access is transient: never persist it as a purchase or player entitlement.
+// #1175: Chapter II is part of LUMEN Premium. The server decides who is Premium
+// (commerce state); nothing is granted from a local claim alone.
+function premiumHeld(){try{return !!lumenUser&&!qaActive&&!!(commerce.state.premium||commerce.state.preview)}catch{return false}}
 function adventureAccessEntitlements(){
- if(!lumenUser||qaActive||!(hasInternalCapability("all_adventures_access")))return lumenEntitlements;
+ if(!lumenUser||qaActive||!(hasInternalCapability("all_adventures_access")))return withPremiumPacks(lumenEntitlements,premiumHeld());
  return [...new Set([...lumenEntitlements,...CONTENT_PACKS.map(pack=>pack.id)])];
 }
 function adventureEntitlementsState(){return qaActive||!lumenUser?'ready':lumenEntitlementsState==='idle'?'loading':lumenEntitlementsState}
@@ -6623,7 +6626,8 @@ function renderAdventureOffer(container,pack,{close}={}){
    pricesRequired:inPlay,priceStatus:playPriceLoader.snapshot().status,priceErrors:playPriceLoader.snapshot().errors,
    premium:premiumOfferAvailable()&&!commerce.state.premium?{product:PREMIUM_PRODUCT_ID,priceCents:commerce.state.config.premiumPriceCents}:null});
  };
- const offer=readOffer();if(!offer)return false;
+ // #1175: an adventure of Premium has no other offer; without one there is nothing to sell.
+ const offer=readOffer();if(!offer||offer.premiumOnly&&!offer.premium)return false;
  const onContinue=()=>{close?.();skyNavigation.render()};
  const onClaim=async button=>{
   const owner=lumenUser?.id;

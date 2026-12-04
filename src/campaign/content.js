@@ -103,6 +103,14 @@ export const CONTENT_PACKS=Object.freeze([...LEGACY_CONTENT_PACKS.map(pack=>pack
  :pack),Object.freeze({...generatedManifest.pack,legacyQuestStart:generatedManifest.pack.questIndices[0]}),FIFTH_ADVENTURE_PACK,...completionPacks,...chapterIIPacks]);
 export const CONTENT_CONSTELLATIONS=Object.freeze([...BASE_CONSTELLATIONS,...GENERATED_CONSTELLATIONS,...RESERVED_ADVENTURE_03_CONSTELLATIONS,...FIFTH_ADVENTURE_CONSTELLATIONS,...completionConstellations,...chapterIIConstellations]);
 
+// #1175: what LUMEN Premium opens beyond the Real Sky. A Premium account holds these
+// adventures as long as it is Premium; one it has started stays open afterwards, like
+// every started adventure (hasPackAccess).
+export const PREMIUM_PACK_IDS=Object.freeze(CONTENT_PACKS.filter(pack=>pack.access===PREMIUM_PACK_ACCESS).map(pack=>pack.id));
+export function withPremiumPacks(entitlements=[],premium=false){
+ return premium?[...(Array.isArray(entitlements)?entitlements:[...entitlements]),...PREMIUM_PACK_IDS]:entitlements;
+}
+
 // The Real Sky alone: astronomy, facts and the shop never reach beyond it.
 export const REAL_SKY_PACKS=Object.freeze(CONTENT_PACKS.filter(pack=>pack.skyId===BASE_SKY_ID));
 export const REAL_SKY_CONSTELLATIONS=Object.freeze(CONTENT_CONSTELLATIONS.filter(c=>c.skyId===BASE_SKY_ID));

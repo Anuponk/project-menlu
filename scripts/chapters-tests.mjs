@@ -23,9 +23,12 @@ import {
   CONTENT_CONSTELLATIONS,
   CONTENT_PACKS,
   CONTENT_SKIES,
+  PREMIUM_PACK_IDS,
   contentMapModel,
+  hasPackAccess,
+  withPremiumPacks,
 } from '../src/campaign/content.js';
-import { canonicalQuestList } from '../src/campaign/canonical-quests.js';
+import { canonicalQuestList, realSkyQuestList } from '../src/campaign/canonical-quests.js';
 import { skyOverviewModel } from '../src/ui/v2-sky.js';
 import {
   CHAPTER_SEQUENCE,
@@ -37,7 +40,9 @@ import {
 import { verifiedAstronomicalFigure } from '../src/ui/astronomical-catalogue.js';
 import { locales } from '../src/ui/i18n.js';
 
-const quests = canonicalQuestList();
+// Chapter I is the Real Sky: its end is what opens Chapter II.
+const quests = realSkyQuestList();
+const everyQuest = canonicalQuestList();
 const solvedAll = (list) => ({
   solved: Object.fromEntries(
     list.filter((q) => q.legacyIndex !== null).map((q) => [q.legacyIndex, true]),
@@ -48,7 +53,9 @@ const solvedAll = (list) => ({
   ),
 });
 const published = () => contentMapModel([]);
-const preview = () => chapterIIPreviewMap(published());
+// What a player who has not finished Chapter I sees: the Real Sky alone.
+const realOnly = () => earnedChaptersMap(published(), {}, everyQuest);
+const preview = () => chapterIIPreviewMap(realOnly());
 
 test('chapters are the skies of the content model, with stable ids', () => {
   assert.deepEqual(
@@ -65,23 +72,52 @@ test('chapters are the skies of the content model, with stable ids', () => {
       for (const key of [chapter.titleKey, chapter.shortKey]) assert.ok(locale.messages[key], key);
 });
 
-test('the published catalogue holds Chapter I only: no heading, no transition', () => {
-  assert.ok(!CONTENT_SKIES.some((sky) => sky.id === IMAGINARY_SKY_ID));
-  assert.ok(!CONTENT_PACKS.some((pack) => pack.skyId === IMAGINARY_SKY_ID));
-  assert.ok(!CONTENT_CONSTELLATIONS.some((c) => c.skyId === IMAGINARY_SKY_ID));
+test('the published catalogue holds both chapters, and Chapter II belongs to Premium', () => {
+  assert.ok(CONTENT_SKIES.some((sky) => sky.id === IMAGINARY_SKY_ID));
+  const packs = CONTENT_PACKS.filter((pack) => pack.skyId === IMAGINARY_SKY_ID);
+  assert.equal(packs.length, 10);
+  assert.ok(packs.every((pack) => pack.access === 'premium'));
+  assert.deepEqual(
+    PREMIUM_PACK_IDS,
+    packs.map((pack) => pack.id),
+  );
+  assert.equal(CONTENT_CONSTELLATIONS.filter((c) => c.skyId === IMAGINARY_SKY_ID).length, 100);
+  assert.equal(everyQuest.length - quests.length, 1000);
+  assert.ok(everyQuest.slice(quests.length).every((q) => q.packId.startsWith('imaginary-adventure-')));
   const model = published();
   assert.deepEqual(
     modelChapters(model).map((item) => item.chapter.id),
-    ['chapter-01'],
+    ['chapter-01', 'chapter-02'],
   );
-  assert.equal(chapterHeading(model, model.skies[0].packs[0]), null);
-  assert.equal(chapterTransitionDue({ model, progress: solvedAll(quests), quests }), null);
+  // Without Premium the chapter is closed; Premium opens its ten adventures and nothing
+  // else; an adventure already started stays open if Premium is lost.
+  const first = packs[0];
+  assert.equal(hasPackAccess(first, []), false);
+  assert.equal(hasPackAccess(first, withPremiumPacks([], false)), false);
+  assert.ok(packs.every((pack) => hasPackAccess(pack, withPremiumPacks([], true))));
+  const owned = [{ entitlement: 'real-adventure-02', source: 'purchase' }];
+  assert.equal(withPremiumPacks(owned, false), owned);
+  assert.equal(withPremiumPacks(owned, true).length, 11);
+  const started = { canonicalQuestState: { [everyQuest[quests.length].id]: { solved: true } } };
+  assert.equal(hasPackAccess(first, [], started), true);
+  assert.equal(hasPackAccess(packs[1], [], started), false);
+  const closed = model.skies[1].packs;
+  assert.ok(closed.every((pack) => pack.accessible !== true));
+  const open = contentMapModel(withPremiumPacks([], true)).skies[1].packs;
+  assert.ok(open.every((pack) => pack.accessible === true));
+  // A player who has not finished Chapter I sees one chapter: no heading, no transition.
+  const seen = realOnly();
+  assert.equal(chapterHeading(seen, seen.skies[0].packs[0]), null);
+  assert.equal(chapterTransitionDue({ model: seen, progress: solvedAll(quests), quests }), null);
 });
 
 test('the preview adds the ten imaginary adventures after adventure 9 and leaves the model untouched', () => {
-  const model = published();
+  const model = realOnly();
   const before = JSON.stringify(model);
   const withChapter = chapterIIPreviewMap(model);
+  // A map that already holds the chapter is returned as is.
+  const whole = published();
+  assert.equal(chapterIIPreviewMap(whole), whole);
   assert.equal(JSON.stringify(model), before);
   assert.equal(chapterIIPreviewMap(withChapter), withChapter);
   const packs = withChapter.skies.flatMap((sky) => sky.packs);
@@ -97,11 +133,8 @@ test('the preview adds the ten imaginary adventures after adventure 9 and leaves
   assert.equal(packs[9].constellations.length, 10);
   assert.equal(new Set(CHAPTER_II_STAGING_CONSTELLATIONS.map((c) => c.id)).size, 100);
   assert.equal(new Set(CHAPTER_II_STAGING_CONSTELLATIONS.map((c) => c.label)).size, 100);
-  assert.ok(
-    CHAPTER_II_STAGING_CONSTELLATIONS.every(
-      (c) => !CONTENT_CONSTELLATIONS.some((p) => p.id === c.id),
-    ),
-  );
+  assert.ok(CHAPTER_II_STAGING_CONSTELLATIONS.every((c) => CONTENT_CONSTELLATIONS.includes(c)));
+  assert.ok(packs.slice(9).every((pack) => pack.preview === true && pack.accessible === true));
   assert.equal(CHAPTER_II_STAGING_PACKS[0].questCount, 100);
   assert.equal(chapterHeading(withChapter, packs[0]).id, 'chapter-01');
   assert.equal(chapterHeading(withChapter, packs[9]).id, 'chapter-02');
@@ -159,8 +192,8 @@ test('the transition is due when the last real quest is solved, badges or not', 
 });
 
 test('Chapter II is in the player’s map only once every quest of Chapter I is solved, badges or not', () => {
-  const real = published();
-  const both = preview();
+  const both = published();
+  const real = { ...both, skies: both.skies.slice(0, 1) };
   const ids = (model) => model.skies.map((sky) => sky.id);
   // One chapter in the catalogue: nothing to hide, the very same model comes back.
   assert.equal(earnedChaptersMap(real, {}, quests), real);
