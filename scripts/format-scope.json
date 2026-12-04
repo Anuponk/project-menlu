@@ -61,5 +61,7 @@
   "src/ui/seven-days.js",
   "scripts/seven-days-tests.mjs",
   "src/ui/analytics-push.js",
-  "scripts/analytics-push-tests.mjs"
+  "scripts/analytics-push-tests.mjs",
+  "scripts/qa-scenarios-tests.mjs",
+  "scripts/qa-scenarios-browser-tests.mjs"
 ]
