@@ -14,6 +14,7 @@ const STATE_TEXT = {
   on: () => t('admin.playInvite.state.on'),
   suspended: () => t('admin.playInvite.state.suspended'),
   native: (date) => t('admin.playInvite.state.native', { date }),
+  paused: (date) => t('admin.playInvite.state.paused', { date }),
 };
 const DONE_TEXT = {
   enable: () => t('admin.playInvite.done.enable'),
@@ -78,7 +79,8 @@ export function playCampaignModel(data) {
 export function playInvitationState(data) {
   if (!data?.active) return 'off';
   if (data.native_seen_at) return 'native';
-  return data.campaign_active ? 'on' : 'suspended';
+  if (!data.campaign_active) return 'suspended';
+  return data.paused_until ? 'paused' : 'on';
 }
 
 export async function mountPlayInvitation(host, { client, owner, target, authorized }) {
@@ -131,7 +133,9 @@ export async function mountPlayInvitation(host, { client, owner, target, authori
   function render(data) {
     const key = playInvitationState(data);
     state.dataset.playInviteState = key;
-    state.textContent = STATE_TEXT[key](when(data.native_seen_at));
+    state.textContent = STATE_TEXT[key](
+      when(key === 'paused' ? data.paused_until : data.native_seen_at),
+    );
     toggle.textContent = t(data.active ? 'admin.playInvite.disable' : 'admin.playInvite.enable');
     toggle.dataset.playInviteAction = data.active ? 'disable' : 'enable';
     campaign.textContent = t(

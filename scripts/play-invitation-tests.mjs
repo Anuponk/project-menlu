@@ -1,5 +1,5 @@
-// #1194 · Invitation to the Android application: who may be asked, the pause after a
-// refusal, the daily native report, the screen and the administrator's reading.
+// #1194 · Invitation to the Android application: who may be asked, the pause after
+// each of the three answers, the daily native report, the screen and the administrator's reading.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
@@ -7,10 +7,11 @@ import {
   PLAY_OPEN_APP_URL,
   PLAY_TESTING_URL,
   createPlayInvitation,
+  markPlayInvitationAnswered,
   markPlayInvitationAsked,
-  markPlayInvitationLater,
   playInvitationContext,
   playInvitationMayAsk,
+  playInvitationPaused,
   playNativeReportDue,
   readPlayInvitation,
   reportPlayInvitationEvent,
@@ -29,12 +30,19 @@ const storage = () => {
     setItem: (key, value) => values.set(key, String(value)),
   };
 };
+const broken = {
+  getItem() {
+    throw Error('blocked');
+  },
+  setItem() {
+    throw Error('blocked');
+  },
+};
 const ask = (more = {}) =>
   playInvitationMayAsk({
     context: 'web',
     owner: 'a',
     sessionStorage: storage(),
-    localStorage: storage(),
     ...more,
   });
 
@@ -53,26 +61,47 @@ test('guests, other platforms, a running game, QA and offline devices never ask'
   assert.equal(ask({ qa: true }), false);
   assert.equal(ask({ busy: true }), false);
   assert.equal(ask({ online: false }), false);
-  const broken = {
-    getItem() {
-      throw Error('blocked');
-    },
-  };
   assert.equal(ask({ sessionStorage: broken }), false, 'unreadable storage never invites');
 });
 
-test('one question per Web session, and a pause after « Continuer sur le Web »', () => {
+test('one question per Web session, whatever the answer', () => {
   const sessionStorage = storage();
-  const localStorage = storage();
-  assert.equal(ask({ sessionStorage, localStorage }), true);
+  assert.equal(ask({ sessionStorage }), true);
   markPlayInvitationAsked(sessionStorage);
-  assert.equal(ask({ sessionStorage, localStorage }), false, 'same session');
+  assert.equal(ask({ sessionStorage }), false, 'same session');
+  assert.equal(ask({ sessionStorage, owner: 'b' }), false, 'a reconnection in the same session');
+  assert.equal(ask(), true, 'a new session asks the server, which knows the pause');
+});
+
+test('an answer pauses this device for three days, for one account and one activation', () => {
+  const localStorage = storage();
   const now = 1_800_000_000_000;
-  markPlayInvitationLater({ owner: 'a', localStorage, now });
-  const next = { localStorage, now: now + PLAY_INVITATION_PAUSE_MS - 1 };
-  assert.equal(ask(next), false, 'new session, still paused');
-  assert.equal(ask({ localStorage, now: now + PLAY_INVITATION_PAUSE_MS }), true);
-  assert.equal(ask({ ...next, owner: 'b' }), true, 'the pause belongs to one account');
+  const since = '2026-12-04T08:00:00+00:00';
+  const paused = (more = {}) =>
+    playInvitationPaused({ owner: 'a', since, localStorage, now, ...more });
+  assert.equal(paused(), false, 'nothing answered yet');
+  markPlayInvitationAnswered({ owner: 'a', since, localStorage, now });
+  assert.equal(paused(), true);
+  assert.equal(paused({ now: now + PLAY_INVITATION_PAUSE_MS - 1 }), true, 'until the third day');
+  assert.equal(paused({ now: now + PLAY_INVITATION_PAUSE_MS }), false, 'invited again afterwards');
+  assert.equal(paused({ owner: 'b' }), false, 'the pause belongs to one account');
+  assert.equal(
+    paused({ since: '2026-12-05T09:00:00+00:00' }),
+    false,
+    'a new activation by the administrator forgets the earlier pause',
+  );
+  assert.equal(paused({ now: now - 60_000 }), true, 'a clock set back does not lift the pause');
+  // The value kept before this rule (a bare date) belongs to no activation.
+  localStorage.setItem('lumenPlayInvitationLaterV1:c', String(now));
+  assert.equal(paused({ owner: 'c' }), false);
+  localStorage.setItem('lumenPlayInvitationLaterV1:d', '{broken');
+  assert.equal(paused({ owner: 'd' }), false);
+  assert.equal(
+    paused({ localStorage: broken }),
+    false,
+    'unreadable storage leaves the server decide',
+  );
+  markPlayInvitationAnswered({ owner: 'a', since, localStorage: broken, now });
 });
 
 test('a native session reports once per day and account', () => {
@@ -104,12 +133,23 @@ test('the server answer invites only when it says so; an error never invites', a
       return answer;
     },
   });
-  assert.equal(await readPlayInvitation(client({ data: { invite: true } })), true);
+  const no = { invite: false, since: null };
+  assert.deepEqual(await readPlayInvitation(client({ data: { invite: true, since: 's1' } })), {
+    invite: true,
+    since: 's1',
+  });
   assert.deepEqual(calls[0], ['lumen_play_invitation', { p_native: false }]);
-  assert.equal(await readPlayInvitation(client({ data: { invite: false } }), true), false);
-  assert.deepEqual(calls[1][1], { p_native: true });
-  assert.equal(await readPlayInvitation(client({ data: { invite: true }, error: {} })), false);
-  assert.equal(await readPlayInvitation(client(Error('network'))), false);
+  assert.deepEqual(await readPlayInvitation(client({ data: { invite: true } })), {
+    invite: true,
+    since: null,
+  });
+  assert.deepEqual(
+    await readPlayInvitation(client({ data: { invite: false, since: 's1' } }), true),
+    no,
+  );
+  assert.deepEqual(calls[2][1], { p_native: true });
+  assert.deepEqual(await readPlayInvitation(client({ data: { invite: true }, error: {} })), no);
+  assert.deepEqual(await readPlayInvitation(client(Error('network'))), no);
 });
 
 function fakeDocument() {
@@ -204,13 +244,17 @@ test('the screen offers the install page, the application and the Web, each once
   assert.deepEqual(calls.slice(2), ['open', 'install']);
 });
 
-test('the administrator reads one of four states', () => {
+test('the administrator reads one of five states', () => {
   assert.equal(playInvitationState(null), 'off');
   assert.equal(playInvitationState({ active: false, campaign_active: true }), 'off');
   assert.equal(playInvitationState({ active: true, campaign_active: true }), 'on');
   assert.equal(playInvitationState({ active: true, campaign_active: false }), 'suspended');
   const seen = { active: true, campaign_active: true, native_seen_at: '2026-12-03T10:00:00Z' };
   assert.equal(playInvitationState(seen), 'native');
+  const paused = { active: true, campaign_active: true, paused_until: '2026-12-07T10:00:00Z' };
+  assert.equal(playInvitationState(paused), 'paused');
+  assert.equal(playInvitationState({ ...paused, campaign_active: false }), 'suspended');
+  assert.equal(playInvitationState({ ...paused, ...seen }), 'native', 'a native session wins');
 });
 
 test('every text of the invitation and of its panel exists in the three languages', () => {

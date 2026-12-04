@@ -68,7 +68,7 @@ assert(officialBytes<MAX_PROFILE_BYTES,'Full catalogue with current and original
 console.log('Complete official-time cloud projection: '+officialBytes+'/'+MAX_PROFILE_BYTES+' bytes');
 // Headroom: the full catalogue must also fit the previous 512 KiB ceiling, so the
 // 1 MiB limit keeps at least twice the measured synthetic projection.
-assert(officialBytes*2<=MAX_PROFILE_BYTES,'1 MiB keeps 2x headroom over the full-catalogue projection: '+officialBytes);
+assert(officialBytes*2<=MAX_PROFILE_BYTES,'The ceiling keeps 2x headroom over the full-catalogue projection: '+officialBytes);
 const embedded=await createDiagnostics({}, {init(){},async runHintTests(){return [{ok:true}]}}).runAllHintTests();
 assert.deepEqual(embedded.map(s=>s.size),[...new Set(all.map(q=>q.size))].sort((a,b)=>a-b),'Embedded assistance regressions must exercise every playable board size');
 console.log('PASS IAU88: 9 adventures, 88 official figures, 880 quests, exact historical prefix, A6→A9, ownership, eight-constellation finale, replay rewards');

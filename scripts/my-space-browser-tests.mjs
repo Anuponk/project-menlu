@@ -54,6 +54,7 @@ function fixture(
     if(name==='lumen_ux_v2_access'){window.labReads++;return {data:window.labGrant}};
     if(name==='lumen_ux_v2_public'){window.publicReads++;if(window.publicFlag==='held')return new Promise(r=>window.resolvePublicV2=v=>{window.publicFlag=v;r({data:v})});return {data:window.publicFlag}};
     if(name==='lumen_restore_profile')return {data:${JSON.stringify(p)}};if(name==='lumen_get_progress')return {data:Array.from({length:${signedIn ? 12 : 2}},(_,i)=>({puzzle_id:i+1}))};
+    if(name==='lumen_my_seven_days'){window.sevenReads=(window.sevenReads||0)+1;return window.sevenDays??{data:{from:'2026-11-28',to:'2026-12-04',quests:12,new_quests:5,badges:3,records:2,dailies:4,days:4}}};
     if(name==='lumen_get_engagement')return {data:[{rewarded_days:{}}]};if(name==='lumen_cas_profile')return {data:true};
     if(name==='lumen_canonical_command_version'||name==='lumen_legacy_command_version')return {error:{code:'PGRST202'},status:404};return {data:[]}}})};
   ${sessionOwner ? `localStorage.setItem('sb-tjdjlavmusmncuszhsuw-auth-token',${JSON.stringify(JSON.stringify({ user: { id: sessionOwner } }))});` : ''}
@@ -190,9 +191,14 @@ try {
         await evaluate(
           "[...document.querySelectorAll('.my-space-list > details')].map(e=>[e.id,e.open])",
         ),
-        ['mySpaceAccount', 'mySpacePreferences', 'mySpaceHelp', 'mySpaceData', 'mySpaceAbout'].map(
-          (id) => [id, false],
-        ),
+        [
+          'mySpaceAccount',
+          'mySpaceSevenDays',
+          'mySpacePreferences',
+          'mySpaceHelp',
+          'mySpaceData',
+          'mySpaceAbout',
+        ].map((id) => [id, false]),
       );
       assert.equal(
         await evaluate("!!document.getElementById('mobileAuthAction').closest('#mySpaceAccount')"),
@@ -286,6 +292,104 @@ try {
       results.push({ width, signedIn, longestFirstLevel: menu.longest, menuBottom: menu.bottom });
     }
   }
+  // #1085 « Mes 7 derniers jours »: a section of Mon espace, read when it opens.
+  const sevenDays = async () =>
+    evaluate(`(()=>{const s=document.getElementById('mySpaceSevenDays'),r=s.getBoundingClientRect();
+     return {shown:s.checkVisibility(),open:s.open,title:s.querySelector('summary [data-game-text]').textContent.trim(),
+      rows:[...s.querySelectorAll('.seven-days-row')].map(x=>x.querySelector('dt').textContent+'='+x.querySelector('dd').textContent),
+      text:s.querySelector('.my-space-body').textContent,reads:window.sevenReads??0,
+      inside:r.left>=0&&r.right<=innerWidth,overflow:document.documentElement.scrollWidth>innerWidth,
+      dialogs:document.querySelectorAll('dialog[open]').length}})()`);
+  const waitFor = async (expression, label) => {
+    for (let i = 0; i < 80; i++) {
+      if (await evaluate(expression)) return;
+      await sleep(50);
+    }
+    throw Error('Timed out: ' + label);
+  };
+  const openSevenDays = () =>
+    evaluate("document.querySelector('#mySpaceSevenDays summary').click()");
+  for (const [width, height] of [
+    [360, 640],
+    [1440, 900],
+  ]) {
+    await open({ width, height, signedIn: true });
+    await evaluate("document.getElementById('mobileAccount').click()");
+    let card = await sevenDays();
+    assert.deepEqual(
+      [card.shown, card.open, card.title, card.reads, card.text],
+      [true, false, 'Mes 7 derniers jours', 0, ''],
+      'offered in Mon espace, closed, nothing read before the player asks',
+    );
+    await openSevenDays();
+    await waitFor("!!document.querySelector('#mySpaceSevenDays .seven-days')", 'recap');
+    card = await sevenDays();
+    assert.deepEqual(card.rows, [
+      'Quêtes terminées=12',
+      'Nouvelles quêtes=5',
+      'Badges gagnés=3',
+      'Records personnels améliorés=2',
+      'Défis du jour joués=4',
+      'Jours joués=4 sur 7',
+    ]);
+    assert.deepEqual(
+      [card.reads, card.inside, card.overflow, card.dialogs],
+      [1, true, false, 0],
+      'one read, inside the screen, no pop-up at ' + width,
+    );
+    if (process.env.LUMEN_SEVEN_DAYS_CAPTURES)
+      fs.writeFileSync(
+        process.env.LUMEN_SEVEN_DAYS_CAPTURES + '/seven-days-' + width + '.png',
+        Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'),
+      );
+    // Closed and opened again: the same recap, without a second read.
+    await openSevenDays();
+    await openSevenDays();
+    await sleep(150);
+    card = await sevenDays();
+    assert.deepEqual([card.open, card.reads, card.rows.length], [true, 1, 6]);
+  }
+  // A week without play is an invitation and nothing else; an error invents no number.
+  await open({ width: 360, height: 640, signedIn: true });
+  await evaluate(
+    "window.sevenDays={data:{quests:0,new_quests:0,badges:0,records:0,dailies:0,days:0}};document.getElementById('mobileAccount').click()",
+  );
+  await openSevenDays();
+  await waitFor("!!document.querySelector('#mySpaceSevenDays .seven-days-empty')", 'empty week');
+  assert.equal((await sevenDays()).text, 'Une quête pour reprendre ?');
+  if (process.env.LUMEN_SEVEN_DAYS_CAPTURES)
+    fs.writeFileSync(
+      process.env.LUMEN_SEVEN_DAYS_CAPTURES + '/seven-days-empty-360.png',
+      Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'),
+    );
+  await open({ width: 360, height: 640, signedIn: true });
+  await evaluate(
+    "window.sevenDays={data:null,error:{code:'PGRST301'}};document.getElementById('mobileAccount').click()",
+  );
+  await openSevenDays();
+  await waitFor(
+    "!!document.querySelector('#mySpaceSevenDays .seven-days-status')&&!document.querySelector('#mySpaceSevenDays .seven-days-status').textContent.includes('Chargement')",
+    'error',
+  );
+  assert.equal((await sevenDays()).text, 'Bilan indisponible pour le moment.');
+  // English and Spanish; a guest is not offered the recap.
+  for (const [locale, title, days] of [
+    ['en', 'My last 7 days', 'Days played=4 of 7'],
+    ['es', 'Mis últimos 7 días', 'Días jugados=4 de 7'],
+  ]) {
+    await open({ width: 360, height: 640, signedIn: true, locale });
+    await evaluate("document.getElementById('mobileAccount').click()");
+    await openSevenDays();
+    await waitFor("!!document.querySelector('#mySpaceSevenDays .seven-days')", locale);
+    const card = await sevenDays();
+    assert.deepEqual([card.title, card.rows.at(-1), card.overflow], [title, days, false]);
+  }
+  await open({ width: 360, height: 640, signedIn: false });
+  await evaluate("document.getElementById('mobileAccount').click()");
+  const guestCard = await sevenDays();
+  assert.deepEqual([guestCard.shown, guestCard.reads], [false, 0], 'guests: no recap, no read');
+  results.push({ sevenDays: ['360', '1440', 'cached', 'empty', 'error', 'en', 'es', 'guest'] });
+
   for (const role of ['standard', 'premium', 'admin']) {
     await open({ width: 360, height: 640, signedIn: true, role });
     await evaluate(

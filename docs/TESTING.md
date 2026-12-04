@@ -491,7 +491,9 @@ profile), then `scripts/fixtures/profile-digest-cas.sql` checks mismatch without
 write, stale digest refusal, account guard, size guard and grants.
 `victory-pending-browser-tests.mjs` asserts profile writes use the digest path.
 
-Profile size ceiling (1 MiB): `scripts/fixtures/profile-size-limit.sql` runs in
+Profile size ceiling (2 MiB since #1175): `scripts/fixtures/profile-size-limit-2mib.sql`
+checks the functions and the table constraint (a 1.5 MB profile stored, 2.2 MB refused by
+both). The earlier 1 MiB step: `scripts/fixtures/profile-size-limit.sql` runs in
 `canonical-ledger` after applying `20261115120000_profile_size_limit_1mib.sql` twice.
 It checks that no profile function keeps the 512 KiB ceiling, that SECURITY DEFINER
 and grants are preserved, that a 700 KB profile is accepted and that 1.1 MB is refused
@@ -2427,9 +2429,20 @@ count. Reconnection repairs the assets and synchronizes the same operations.
 Worker v14 readiness validates the recorded asset manifest after eviction;
 redirects never enter public caches. Both network and offline fallback responses
 use no-store HTTP headers, while Cache API retains the explicit offline copies.
+## « Mes 7 derniers jours » (#1085)
+
+`node --test scripts/seven-days-tests.mjs`: the model (absent or unreadable indicators omitted, at most seven days, empty week), one read at opening and none before, the five-minute cache, empty week and three kinds of error without any invented number, guest without read, an answer arriving after an account change not shown, wording without streak, rank or loss in three languages, and the migration read-only. Real page: `my-space-browser-tests.mjs` at 360 × 640 and 1440 × 900 (section offered and closed, nothing read before opening, the six lines, one read, inside the screen, no dialog, reopened without a second read), empty week, error, English, Spanish, guest; captures `docs/validation/seven-days-{360,1440,empty-360}.png` with `LUMEN_SEVEN_DAYS_CAPTURES`. SQL `scripts/fixtures/seven-days-recap-1085.sql`: rights, anonymous and foreign reads refused, six zeros, new quest, badges added only, improved record, unreadable time, both receipt tables, the Paris bounds of the seventh day, Daily Challenge days, another account's week, counts only, nothing written. Run locally (PostgreSQL 17); not yet a CI step (#1039). Not covered: a real device, real production data of a player.
+## Direct Google sign-in (#876)
+
+`node --test scripts/google-direct-tests.mjs` (Google and Supabase simulated): the switch ships off and a device opts in and out; nonce of 256 bits, SHA-256 to Google and raw value to Supabase; Google's script requested on demand only, once, with error, timeout and empty load as failures; the official button and its options; success; empty answer; refusal by Supabase and by exception with a bounded reason and a new nonce; script unavailable → fallback; double tap; account changed, dialog closed and close during loading; the identity token absent from console output, results, states and analytics calls, and the sources checked for it; the redirect call unchanged; three languages. Real page: `verifyGoogleDirect` in `account-session-browser-tests.mjs` (390 and 1440 px, stand-in for Google's object, no request to Google): switch off → redirect path and no Google initialisation; switch on → Google's button in the dialog, no Google script in the page, late answer dropped after closing, refusal message and new nonce, « other sign-in » link, success without reload, repeated answer ignored. Not covered: Google's real window, the real verification by Supabase, the same Google account reaching the same Lumen account in production, a real Android device.
+
 ## Android invitation (#1194)
 
 `node --test scripts/play-invitation-tests.mjs`: who may ask (Android Web only, signed in, idle, online), one question per session, the 3-day pause per account, the daily native report, the screen (three actions, each once, Escape continues on the Web), the four administrator states and the three languages. Real page: `verifyPlayInvitation` in `scripts/daily-challenge-browser.mjs` (run by `canonical-replay-browser-tests.mjs`) shows the invitation to an invited account at 390 and 320 px, then refusal, pause, an account that is not invited, desktop and a native session; `scripts/play-invitation-browser.mjs` (run by `incident-investigation-browser-tests.mjs`) drives the administration panel against a synthetic server. SQL: `scripts/fixtures/play-invitation-1194.sql` in the `ledger-sql` job (A enabled without effect on B, revocation, global switch, native observation, audit, erasure, rights). Not covered: a real Android device, the Play opt-in page itself, iOS hardware.
+
+### Three-day pause after any answer (#1194, 4 December 2026)
+
+`play-invitation-tests.mjs`: one question per Web session whatever the answer (reconnection included), the device pause per account and per activation (`since`), its end after three days, the earlier bare-date value ignored, unreadable storage, the server answer `{invite, since}` and the fifth administrator state (`paused`). `verifyPlayInvitation`: each of the three buttons closes the screen over Mon ciel without touching progress, writes the pause and reports its event (links are not followed); a new session during the pause asks the server and shows nothing, nor reports « shown »; the screen comes back after three days, after a new activation, and is not hidden by another account's pause. `play-invitation-browser.mjs`: the administrator reads « en pause jusqu'au … » and a new activation clears it. SQL `scripts/fixtures/play-invitation-pause-1194.sql`: the three answers pause the account, « shown » does not, the bound at three days, account isolation, targeting untouched, reset on a new activation (pause, native observation, new `since`), native session winning over an expired pause, global switch, backfill rule, rights. That fixture is run locally (PostgreSQL 17, after the whole `ledger-sql` job) and is not yet a CI step: workflows are frozen during this chantier (#1039). Not covered: a real Android device, what Chrome does with the `intent://` link, a real wait of three days.
 
 ## Closed-test campaign measurements (#1192)
 

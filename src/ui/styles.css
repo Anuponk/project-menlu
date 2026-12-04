@@ -678,6 +678,11 @@ body.daily-mode #board{box-shadow:0 0 0 3px var(--daily-accent),0 0 28px rgba(24
 .account-optin .account-optin-actions{display:block!important;margin:0!important}
 .account-optin #accountOptinEnable{display:flex;align-items:center;justify-content:center;gap:13px;width:100%;min-height:51px;background:#f6f9ff!important;color:#172449!important;border:0!important;border-radius:16px;font-size:15px;font-weight:750}
 .account-google-g{font-size:23px;font-weight:900;color:#4285f4;letter-spacing:-2px}
+/* #876: Google's own button, drawn by Google once the player asked for it. */
+.account-google-direct{display:grid;gap:10px;justify-items:center}.account-google-direct[hidden]{display:none}
+.account-google-direct small{color:#c9d6f2;font-size:13px;text-align:center;min-height:18px}
+#accountGoogleButton{min-height:44px;width:100%;display:flex;justify-content:center;color-scheme:light}
+.account-optin #accountGoogleFallback{background:none!important;border:0!important;color:#9fb4e6!important;font-size:13px;text-decoration:underline;min-height:44px;padding:0 8px;width:auto}
 .account-auth-divider{display:flex;align-items:center;gap:14px;margin:18px 0 14px;color:#93a6c6;font-size:14px}
 .account-auth-divider:before,.account-auth-divider:after{content:"";flex:1;border-top:1px solid #344969}
 .account-optin #accountEmailAuth{display:block!important;text-align:left;margin:0!important}
@@ -1800,6 +1805,14 @@ html body .game-core .actions>#new.action-reset:hover,html body .game-core .acti
 .my-space-section>summary::after{content:"";margin-left:auto;width:7px;height:7px;border-right:2px solid #7f94ad;border-bottom:2px solid #7f94ad;transform:rotate(45deg) translate(-2px,-2px);transition:transform .15s}
 .my-space-section[open]>summary::after{transform:rotate(225deg) translate(-2px,-2px)}
 .my-space-section[hidden]{display:none!important}
+/* #1085 « Mes 7 derniers jours »: six counts, read when the section opens. */
+.seven-days{margin:4px 0 2px;display:grid;gap:2px}
+.seven-days-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:7px 4px;border-bottom:1px solid rgba(127,148,173,.16)}
+.seven-days-row:last-child{border-bottom:0}
+.seven-days dt{color:#c9d6f2;font-size:14px}
+.seven-days dd{margin:0;color:#fff;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.seven-days-note,.seven-days-status,.seven-days-empty{display:block;margin:6px 4px 4px;color:#9fb0c8;font-size:13px}
+.seven-days-empty{color:#e8eefc;font-size:14px}
 .my-space-body{padding:4px 2px 10px;border-bottom:1px solid #1d3047}
 .my-space-body p{margin:6px 0}
 .my-space-check{display:inline-flex;align-items:center;gap:8px;min-height:36px}

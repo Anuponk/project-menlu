@@ -1343,7 +1343,12 @@ a wrong digest, malformed delta, error, missing endpoint or missing base runs th
 usual full read. The canonical quest command still returns the full profile from
 its combined receipt read (`lumen_get_quest_command_verified`).
 
-Cloud profile limits use 1048576 UTF-8 bytes (1 MiB since 15 November 2026,
+Cloud profile limits use 2097152 UTF-8 bytes (2 MiB since 4 December 2026,
+migration `20261204150000_profile_size_limit_2mib.sql`): the same number in the
+client (`MAX_PROFILE_BYTES`), in every profile-writing function and in the CHECK of
+`lumen.profile_snapshots.payload`. The 1 MiB step of 15 November had changed the
+functions only; in production the table still refused more than 524288 bytes while
+the largest real profile had reached 421523. Previously: Cloud profile limits use 1048576 UTF-8 bytes (1 MiB since 15 November 2026,
 migration `20261115120000_profile_size_limit_1mib.sql`; previously 524288) with
 JSONB structural-space and scientific-number expansion reserve, rather than
 JavaScript character count. The client (`MAX_PROFILE_BYTES`) and every
@@ -2695,6 +2700,32 @@ costs and activation/rollback: [PREMIUM_1030](PREMIUM_1030.md).
 
 #1030 (28/11): `persistence/commerce.js` keeps the public commerce config cached for 6 h, but re-reads a signed-in account's Premium state once per page session when Premium is live or cached, so a refunded or revoked Premium is no longer displayed at the next opening (owner report, Anup14). Local cache only; no new persisted field.
 
+## « Mes 7 derniers jours », a personal recap on demand (#1085)
+
+Migration `20261204170000_seven_days_recap_1085.sql`: **one read-only function, no table, no column, no new collection**. `public.lumen_my_seven_days(p_expected_user_id)` (`STABLE`, `SECURITY DEFINER`, signed-in caller only, closed to `anon`, refused for another account) counts rows that already exist for the caller over the last seven Paris days, today included, using server dates only:
+
+- `quests`: victory receipts (`lumen_commands.canonical_receipts` and `legacy_receipts`, `recorded_at`); `new_quests`: those with `outcome.firstCompletion`;
+- `badges`: badges held after a victory and not before (`outcome.savedPerformance.badges` against `outcome.priorBadges`);
+- `records`: replays whose time beats the earlier best (`request.facts.seconds` below `outcome.priorPerformance.bestTime`); an unreadable time is never a record;
+- `dailies`: Daily Challenge attempts started (`daily_runs.started_at`, catch-ups included);
+- `days`: distinct Paris days with a victory or a Daily Challenge attempt.
+
+It returns the window (`from`, `to`) and these six counts: no identifier, no rank, no comparison, no streak. Client: `src/ui/seven-days.js`, a section of Mon espace shown to signed-in accounts only (free). The read happens when the player opens the section, at most once per five minutes and account, never in the background; nothing is stored on the device. A week without play shows « Une quête pour reprendre ? » and nothing else; an indicator the server does not return is omitted, never shown as zero; an error shows « Bilan indisponible pour le moment. ». A change of account empties the section. Ma semaine (#1101) and the Premium statistics (#1030) are unchanged and not duplicated.
+
+CI: `scripts/fixtures/seven-days-recap-1085.sql` is **not yet a step of the `ledger-sql` job** (workflows are frozen during this chantier, #1039); it was run on a local PostgreSQL 17 after the whole job, with the migration applied twice and Supabase's default anon grants reproduced.
+## Direct Google sign-in, behind a switch that ships off (#876)
+
+Option C of #850. `src/ui/google-direct.js` and `signInWithGoogleToken` in `src/persistence/cloud.js`. No migration, no new table, no new stored field; the vendored Supabase client already has `signInWithIdToken`.
+
+- **Switch**: `GOOGLE_DIRECT_DEFAULT = false`. While it is off, « Continuer avec Google » runs the unchanged `signInWithOAuth` redirect and nothing is asked of Google by the page. A recette device turns the direct path on for itself with `?googleDirect=1` (kept in `lumenGoogleDirectV1`, local, not synchronised) and off with `?googleDirect=0`. A sign-in happens before any account is known, so the recette cohort is a set of devices, not of accounts. General activation is one constant in a reviewed PR; going back is the same constant.
+- **Path**: the tap on « Continuer avec Google » loads `https://accounts.google.com/gsi/client` (never before), creates a nonce of 256 random bits, gives its SHA-256 to `google.accounts.id.initialize` with the public Web client identifier already used by Supabase, and lets Google draw its own button in the dialog. The token Google returns goes to `auth.signInWithIdToken({provider:'google', token, nonce})` with the raw nonce; Supabase checks signature, audience and nonce, then finds the account of that Google identity (`provider = google`, same `sub`): the one the redirect path finds. No `signUp`, no `linkIdentity`, no merge is called by Lumen. The account then arrives through the existing `onAuthStateChange` restoration, as after an e-mail sign-in.
+- **One nonce per attempt**: an answered attempt, accepted or refused, is replaced by a new `initialize` with a new nonce; a repeated answer is ignored.
+- **Fallback**: script blocked, missing, slow (8 s) or incomplete, or no Web Crypto: the redirect path runs at once. The dialog also offers « Utiliser l'autre connexion Google ». Closing Google's window sends nothing and forces nothing.
+- **Late answers**: closing the dialog, another account arriving, or another client make the surface stale; a token arriving afterwards is dropped without being sent.
+- **Token hygiene**: the token is an argument of one function and is never stored, logged or put in a diagnostic or an analytics event; failures return bounded reasons (`id_token`, `network`, `credential`, `stale`, `script`), never the provider's message. No secret is in the client: the client identifier is public.
+- **Unchanged**: PKCE, `state` and the redirect allowlist of the fallback, the existing OAuth client and its redirect URI, account switch (#711), recovery (#820), guest to account, the account offer.
+- **Owner setting before any recette** (not done by this change): Google Cloud → OAuth Web client → add `https://lumen.nopuna.fr` to the authorised JavaScript origins; Supabase → Auth → Google: same client identifier, « Skip nonce check » off. Until then Google refuses the direct path on the recette device and the fallback is used.
+
 ## Android invitation, one account at a time (#1194)
 
 Migration `20261203190000_play_invitation_1194.sql`, additive and idempotent. New player-owned tables `lumen_commands.play_invitations` (one row per account an administrator invited: `active`, `native_seen_at`) and `lumen_commands.play_invitation_audit` (enable / disable, actor, date), both without client access and erased with the account (privacy policy chain). New feature flag `play_invitation` (ships **on**; it is the global safety switch, and invites nobody because no account is enabled by the migration). `public.lumen_admin_play_invitation(p_expected_user_id, p_action, p_target_user_id)` (`analytics_cockpit` checked on the server): `list`, `enable`, `disable` for one account, `suspend` / `resume` for the campaign; a repeated action changes nothing; there is no collective action. `public.lumen_play_invitation(p_native)` is the player's own answer `{invite}`: true only for an enabled account, campaign on, no native session observed; called with `p_native=true` from the Android application it records the first native session of an **invited** account and never invites. An account that is not invited leaves no row. `native_seen_at` is what the application reports about itself: it is not a proof of Google Play enrolment or origin.
@@ -2708,6 +2739,18 @@ Owner decision of 03/12/2026, because the optional analytics events are empty an
 - `lumen_commands.native_days` (account, Europe/Paris day, package version): one row per day on which the Android application declared its version. Fed by a trigger on the existing `outbox_health` observation (`native_observed_at`); the client sends nothing new. No time of day, no session, no count; 90 days; erased with the account. It is what the application says about itself, not a proof of a Google Play installation or enrolment.
 - `lumen_commands.play_invitations` gains the funnel of **invited accounts only**: `first_shown_at`, `last_shown_at`, `shown_count`, `install_clicked_at`, `open_clicked_at`, `later_at`, written by `public.lumen_play_invitation_event(p_action)` (`shown`, `install`, `open_app`, `later`). An account that is not invited leaves no trace. Enabling an account again clears its funnel. A tap is not an enrolment.
 - `public.lumen_admin_play_invitation` also returns the funnel and `native_days_14` of the account; `public.lumen_admin_play_campaign(p_expected_user_id, p_days)` (`analytics_cockpit`, 1 to 90 days) returns aggregates only: per day the external and internal accounts seen in the application (`covered=false` before the first measured day: unknown, not zero), external accounts over the period and those seen on 3 days or more, and the invitation totals. No account identifier.
+
+## Android invitation: three-day pause after any answer (#1194, 4 December 2026)
+
+Owner's recette of 04/12/2026: after « J'ai déjà l'application : l'ouvrir », a new Web connection could show the invitation again at once. Migration `20261204160000_play_invitation_pause_1194.sql`, additive and idempotent (one nullable column, three functions replaced with the same signatures; `active` is never written, so no individual targeting changes).
+
+- `lumen_commands.play_invitations.paused_at`: latest answer of the account. `public.lumen_play_invitation_event` sets it for `install`, `open_app` and `later` alike (`shown` is not an answer); the funnel columns of #1192 keep their meaning. Answers recorded before the migration pause from their own date.
+- `public.lumen_play_invitation(false)` answers `{invite:false}` during the three days that follow `paused_at` (`lumen_commands.play_invitation_pause()`), so the pause holds for the account on every browser and across reconnections. With an invitation it answers `{invite:true, since}`, where `since` is the instant of the current activation; every other answer is unchanged.
+- A tap is not a proof of migration: only `native_seen_at` (a native session reported by the application) ends the invitations, whatever the pause.
+- `lumen_admin_play_invitation`: `enable` after `disable` clears `paused_at` together with the native observation and the funnel, for that account only, and the answer carries `paused_until` (null outside a pause), which the panel reads as « en pause jusqu'au … ».
+- Client (`src/ui/play-invitation.js`): the three answers also write `lumenPlayInvitationLaterV1:<account>` = `{at, since}` on the device, in case the answer never reached the server. That local pause counts only for the same account and the same `since`: a new activation by the administrator makes the device forget it. The device asks the server once per Web session and decides afterwards; the earlier bare-date value of that key is ignored.
+- Limit, by design: a native session is reported at most once per civil day and device, so an account reactivated and opened in the application the same day is seen as native again from the next day only.
+- CI: the fixture `scripts/fixtures/play-invitation-pause-1194.sql` is **not yet a step of the `ledger-sql` job**, because workflows are frozen during this chantier (CI changes belong to #1039). It was run on a local PostgreSQL 17 after the whole job (migration applied twice, then this fixture and the two earlier invitation fixtures). The step to add is the #1192 step with the new migration and fixture.
 
 ## Screens opened (#1078)
 

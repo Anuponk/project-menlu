@@ -12,6 +12,7 @@ import {createCommerceClient,premiumSurfaceVisible} from '../persistence/commerc
 import {createCommerceJournal,priceFromLabel} from '../analytics/commerce-journal.js';
 import {createScreenJournal,screenFor} from '../analytics/screen-journal.js';
 import {createPremiumStats} from './premium-stats.js';
+import {createSevenDays} from './seven-days.js';
 import {consumeInstallRequest,isIosDevice,requestedInstallCopy,installGuestWarning} from './install-request.js';
 import {pwaFirstOpenEligible,createPwaFirstOpen} from './pwa-first-open.js';
 import {readNativeAuthLinkResult,scrubNativeAuthLinkError,authLinkMessage} from '../persistence/auth-link-result.js';
@@ -85,8 +86,9 @@ import {createV2Sky} from "./v2-sky.js";
 import {chapterTransitionDue,earnedChaptersMap,chapterSeenKey} from '../campaign/chapters.js';
 import {chapterIIPreviewMap} from '../campaign/chapter-ii-staging.js';
 import {createChapterCelebration} from './chapter-celebration.js';
-import {createPlayInvitation,playInvitationContext,playInvitationMayAsk,markPlayInvitationAsked,markPlayInvitationLater,playNativeReportDue,readPlayInvitation,reportPlayInvitationEvent} from './play-invitation.js';
+import {createPlayInvitation,playInvitationContext,playInvitationMayAsk,markPlayInvitationAsked,markPlayInvitationAnswered,playInvitationPaused,playNativeReportDue,readPlayInvitation,reportPlayInvitationEvent} from './play-invitation.js';
 import {mountPlayInvitation} from './play-invitation-panel.js';
+import {createGoogleDirect,googleDirectEnabled,googleDirectSupported} from './google-direct.js';
 import {createV2Play} from "./v2-play.js";
 import {createV2PlayHome} from "./v2-play-home.js";
 import {createV2Hints} from './v2-hints.js';
@@ -989,7 +991,7 @@ get levelIndex(){return levelIndex},set levelIndex(value){levelIndex=value},
 get navigationLocked(){return !!socialChallenge},
 get usedHintThisGame(){return usedHintThisGame},set usedHintThisGame(value){usedHintThisGame=value}
 };
-const {loadLumenProfile,saveLumenNickname,loadEntitlements,loadInternalCapabilities,cloudSavePuzzle,verifyLegacyProgressMirror,cloudMergeProgress,initLumenCloud,cloudSaveDaily,cloudMergeDaily,cloudMergeHistoricalPerformance,signIn,emailPasswordAuth,setAccountPassword,requestPasswordRecovery,signOut,hydrateCloudProfile}=createCloudPersistence(persistenceModel,{activeGameSeconds:(...args)=>activeGameSeconds(...args),campaignQuestCount:()=>playableQuestCount(),exactSkyScoreForSolvedPrefix:(...args)=>exactSkyScoreForSolvedPrefix(...args),saveLumenProgress:(...args)=>saveLumenProgress(...args),refreshJourney:(...args)=>refreshJourney(...args),init:(...args)=>init(...args),getLocale:()=>localePreference?.locale??"fr",isLocaleWriteAck:user=>localeWrite?.owner===user.id&&user.user_metadata?.[ACCOUNT_LOCALE_FIELD]?.at===localeWrite.choice.at&&user.user_metadata?.[ACCOUNT_LOCALE_FIELD]?.mode===localeWrite.choice.mode,onAccountChanged:(event)=>{if(event?.type==="account"||event?.type==="password_recovery")updateLocaleAccount(event.authEvent);queueMicrotask(()=>rankingView.mount());if(event?.type==="account")queueMicrotask(()=>{void refreshCommerce();void dailyRecaps?.wake();void refreshDailyEntry();dailyPushSettings?.ownerChanged()});queueDiagnosticPreferenceRefresh();if(event?.authEvent)recordCloudDiagnostic("auth_state_changed",{authEvent:event.authEvent,signedIn:!!lumenUser});if(["SIGNED_IN","TOKEN_REFRESHED"].includes(event?.authEvent)){const ownerId=lumenUser?.id,client=lumenSupabase;setTimeout(()=>{void resumeCanonicalAfterAuthRefresh(ownerId,client);void resumeLegacyAfterAuthRefresh(ownerId,client);acquisitionRecoveryAttempts=0;void acquisitionRecovery.wake()},0)}if(event?.type==="restore_failed"){cloudProfileFailure={reason:"restore_failed"};if(event.network)queueMicrotask(()=>enterNetworkUnavailable('auth'))}if(event?.type==="profile"){queueMicrotask(()=>void refreshRankingAccount());const input=document.getElementById("nicknameInput");if(input)input.value=lumenNickname}if(event?.type==="password_recovery")sessionStorage.setItem("lumenPasswordRecoveryPending","1");updateAuthUI();if(event?.type==="auth_link")showAuthLinkResult(event.result);if(event?.type==="account"&&lumenUser)void refreshCanonicalOutboxNotice(lumenUser.id);if(event?.type==="account"||event?.type==="profile")setTimeout(()=>void retryGuestClaims(),0);if(event?.type==="account"&&navigator.onLine===false&&offlineQuestAccessContext().verifiedSession)void resumeOfflineAfterAuth(lumenUser?.id,lumenSupabase);if(event?.type==="password_recovery")openPasswordRecovery()},renderDaily:(...args)=>renderDaily(...args),claimWalletDaily:(date,index)=>claimWalletDaily(date,index),afterAuthCloudSync:async()=>{
+const {loadLumenProfile,saveLumenNickname,loadEntitlements,loadInternalCapabilities,cloudSavePuzzle,verifyLegacyProgressMirror,cloudMergeProgress,initLumenCloud,cloudSaveDaily,cloudMergeDaily,cloudMergeHistoricalPerformance,signIn,signInWithGoogleToken,emailPasswordAuth,setAccountPassword,requestPasswordRecovery,signOut,hydrateCloudProfile}=createCloudPersistence(persistenceModel,{activeGameSeconds:(...args)=>activeGameSeconds(...args),campaignQuestCount:()=>playableQuestCount(),exactSkyScoreForSolvedPrefix:(...args)=>exactSkyScoreForSolvedPrefix(...args),saveLumenProgress:(...args)=>saveLumenProgress(...args),refreshJourney:(...args)=>refreshJourney(...args),init:(...args)=>init(...args),getLocale:()=>localePreference?.locale??"fr",isLocaleWriteAck:user=>localeWrite?.owner===user.id&&user.user_metadata?.[ACCOUNT_LOCALE_FIELD]?.at===localeWrite.choice.at&&user.user_metadata?.[ACCOUNT_LOCALE_FIELD]?.mode===localeWrite.choice.mode,onAccountChanged:(event)=>{if(event?.type==="account"||event?.type==="password_recovery")updateLocaleAccount(event.authEvent);queueMicrotask(()=>rankingView.mount());if(event?.type==="account")queueMicrotask(()=>{void refreshCommerce();void dailyRecaps?.wake();void refreshDailyEntry();dailyPushSettings?.ownerChanged()});queueDiagnosticPreferenceRefresh();if(event?.authEvent)recordCloudDiagnostic("auth_state_changed",{authEvent:event.authEvent,signedIn:!!lumenUser});if(["SIGNED_IN","TOKEN_REFRESHED"].includes(event?.authEvent)){const ownerId=lumenUser?.id,client=lumenSupabase;setTimeout(()=>{void resumeCanonicalAfterAuthRefresh(ownerId,client);void resumeLegacyAfterAuthRefresh(ownerId,client);acquisitionRecoveryAttempts=0;void acquisitionRecovery.wake()},0)}if(event?.type==="restore_failed"){cloudProfileFailure={reason:"restore_failed"};if(event.network)queueMicrotask(()=>enterNetworkUnavailable('auth'))}if(event?.type==="profile"){queueMicrotask(()=>void refreshRankingAccount());const input=document.getElementById("nicknameInput");if(input)input.value=lumenNickname}if(event?.type==="password_recovery")sessionStorage.setItem("lumenPasswordRecoveryPending","1");updateAuthUI();if(event?.type==="auth_link")showAuthLinkResult(event.result);if(event?.type==="account"&&lumenUser)void refreshCanonicalOutboxNotice(lumenUser.id);if(event?.type==="account"||event?.type==="profile")setTimeout(()=>void retryGuestClaims(),0);if(event?.type==="account"&&navigator.onLine===false&&offlineQuestAccessContext().verifiedSession)void resumeOfflineAfterAuth(lumenUser?.id,lumenSupabase);if(event?.type==="password_recovery")openPasswordRecovery()},renderDaily:(...args)=>renderDaily(...args),claimWalletDaily:(date,index)=>claimWalletDaily(date,index),afterAuthCloudSync:async()=>{
  if(qaActive||!lumenUser||!lumenSupabase)return;
  const priorAcquisitionRecovery=canonicalRecoveryContext;
  canonicalRecoveryContext=null;canonicalRecovery.cancel();
@@ -1543,7 +1545,47 @@ function dismissAccountOffer(){
  trackLumenEvent("account_offer_dismissed",null,{milestone:solvedCount(),source:"quest_milestone",qa:qaActive});
  if(accountOfferResumeNext){accountOfferResumeNext=false;openJourneyMap()}
 }
-async function acceptAccountOffer(){const box=document.getElementById("accountOptin");if(box)box.hidden=true;accountOfferRevision++;const milestone=accountOfferMilestone();trackLumenEvent("account_offer_accept",null,{milestone,source:"constellation_complete",qa:qaActive});if(!lumenSupabase){trackLumenEvent("account_signin_failure",null,{milestone,reason:"cloud_unavailable",qa:qaActive});return}accountOfferSignInPending=true;try{sessionStorage.setItem("lumenAccountOfferSignInPending","1")}catch(_){}const result=await signIn(new URL("/", location.origin).toString());if(!result.ok){accountOfferSignInPending=false;try{sessionStorage.removeItem("lumenAccountOfferSignInPending")}catch(_){}trackLumenEvent("account_signin_failure",null,{milestone,reason:result.reason||"oauth",qa:qaActive})}}
+// #876: direct Google sign-in. Off unless the switch (or this recette device) turns it
+// on; then « Continuer avec Google » loads Google's script, at that moment only, and
+// shows Google's own button. Google's script missing or unusable: the redirect
+// sign-in below takes over. Leaving the dialog drops whatever Google answers later.
+const googleDirect=createGoogleDirect({window,document,signInWithToken:(token,nonce)=>signInWithGoogleToken(token,nonce),
+ stale:()=>googleDirectStale(),locale:()=>localePreference?.locale||'fr'});
+let googleDirectStale=()=>true,googleDirectRun=0;
+function resetGoogleDirect(){
+ const panel=document.getElementById("accountGoogleDirect"),button=document.getElementById("accountOptinEnable");
+ googleDirectRun++;googleDirectStale=()=>true;googleDirect.close(document.getElementById("accountGoogleButton"));
+ if(panel)panel.hidden=true;if(button){button.hidden=false;button.disabled=false}
+}
+async function openGoogleDirect(){
+ const panel=document.getElementById("accountGoogleDirect"),host=document.getElementById("accountGoogleButton");
+ const status=document.getElementById("accountGoogleStatus"),button=document.getElementById("accountOptinEnable");
+ if(!panel||!host||!status||!button||!lumenSupabase)return false;
+ accountOfferRevision++;
+ const run=++googleDirectRun,client=lumenSupabase,owner=lumenUser?.id||null,milestone=accountOfferMilestone();
+ const current=()=>run===googleDirectRun&&lumenSupabase===client&&(lumenUser?.id||null)===owner&&!document.getElementById("accountOptin")?.hidden;
+ googleDirectStale=()=>!current();
+ const pending=on=>{accountOfferSignInPending=on;try{on?sessionStorage.setItem("lumenAccountOfferSignInPending","1"):sessionStorage.removeItem("lumenAccountOfferSignInPending")}catch(_){}};
+ trackLumenEvent("account_offer_accept",null,{milestone,source:"constellation_complete",qa:qaActive});
+ button.disabled=true;panel.hidden=false;
+ const opened=await googleDirect.open(host,{
+  onState:state=>{if(!current())return;
+   if(state==="verifying")pending(true);
+   status.textContent=state==="loading"?t('account.googleLoading'):state==="verifying"?t('account.signingIn'):t('account.googleChoose')},
+  onResult:result=>{
+   if(result.ok){if(current()||lumenUser)status.textContent=t('account.connected');return}
+   pending(false);if(!current())return;
+   status.textContent=t('account.googleFailed');
+   trackLumenEvent("account_signin_failure",null,{milestone,reason:"google_direct",qa:qaActive});
+  }});
+ if(opened.ok){if(current())button.hidden=true;return true}
+ if(opened.reason==="busy")return true;
+ if(!current())return true;
+ // Google's script is unavailable here: the redirect sign-in takes over.
+ resetGoogleDirect();return false;
+}
+async function acceptAccountOffer(){if(googleDirectEnabled({search:location.search,localStorage})&&googleDirectSupported(window)&&await openGoogleDirect())return;return acceptAccountOfferByRedirect()}
+async function acceptAccountOfferByRedirect(){resetGoogleDirect();const box=document.getElementById("accountOptin");if(box)box.hidden=true;accountOfferRevision++;const milestone=accountOfferMilestone();trackLumenEvent("account_offer_accept",null,{milestone,source:"constellation_complete",qa:qaActive});if(!lumenSupabase){trackLumenEvent("account_signin_failure",null,{milestone,reason:"cloud_unavailable",qa:qaActive});return}accountOfferSignInPending=true;try{sessionStorage.setItem("lumenAccountOfferSignInPending","1")}catch(_){}const result=await signIn(new URL("/", location.origin).toString());if(!result.ok){accountOfferSignInPending=false;try{sessionStorage.removeItem("lumenAccountOfferSignInPending")}catch(_){}trackLumenEvent("account_signin_failure",null,{milestone,reason:result.reason||"oauth",qa:qaActive})}}
 function openEmailAccountOffer(mode="signup",userSelection=true){
  accountOfferRevision++;
  accountEmailMode=mode==="login"?"login":"signup";
@@ -1766,6 +1808,8 @@ function syncMobileAuthUI(){
  const show=(id,visible)=>{const el=document.getElementById(id);if(el)el.hidden=!visible};
  if(!signedIn){const editor=document.getElementById("accountProfileEditor");if(editor)editor.dataset.open="false"}
  show("editAccountProfile",signedIn);show("mySpaceAccount",signedIn||v2Shell.active());
+ // #1085: the recap belongs to an account; another account never sees the previous one's.
+ show("mySpaceSevenDays",signedIn);
  if(v2Shell.active()){
   const parent=signedIn?document.querySelector('#mySpaceAccount .my-space-body'):document.getElementById('mobileAuthPopover');
   if(action.parentElement!==parent){
@@ -3535,7 +3579,7 @@ const rankingContext=()=>({owner:lumenUser?.id,client:lumenSupabase,nickname:lum
 const rankingClient=createRankingClient({storage:localStorage,getContext:rankingContext,currentGridRevision:id=>{const q=canonicalQuestById(id);return q?q.gridRevision??0:null}});
 const rankingView=createRankingView({client:rankingClient,getContext:rankingContext,format:seconds=>formatDuration(seconds),onUpdate:update=>{renderVictoryRank(update);if(questReview&&update.state==='ready')mountCompetitionList(rankingView.root,{p_kind:'quest',p_id:update.quest.id,p_grid_revision:update.quest.gridRevision??0,p_scope:'general'},update.data)},onGroups:(quest,origin)=>openGroupRanking(quest,origin),t});
 // #974: the only general ranking exposed is the adventure ranking.
-let groupRanking=null,premiumStats=null;
+let groupRanking=null,premiumStats=null,sevenDays=null;
 function openGroupRanking(quest,origin){
  if(!quest?.packId)return;
  const pack=CONTENT_PACKS.find(p=>p.id===quest.packId);
@@ -6766,7 +6810,8 @@ let mapConstellation=0,mapCatalogueOverride=null,playReviewReturn=null;
 const chapterCelebration=createChapterCelebration({document,sounds:{opening:chapterOpeningSound,pop:chapterPopSound,complete:chapterCompleteSound,abyss:chapterAbyssSound}});
 // #1194: invitation to the Android application, for an account an administrator enabled
 // by hand. Asked at most once per Web session, with Mon ciel open (never over a grid),
-// and never blocking: « Continuer sur le Web » pauses it for a few days on this device.
+// and never blocking. Each of the three answers pauses it for three days: on the server
+// for the account, and on this device in case the answer did not reach the server.
 const playInvitation=createPlayInvitation({document});
 let playInvitationPending=false;
 const playInvitationOnline=()=>!networkUnavailable&&navigator.onLine!==false;
@@ -6774,18 +6819,21 @@ async function maybeShowPlayInvitation(){
  const owner=lumenUser?.id,client=lumenSupabase,map=document.getElementById('mapModal');
  if(playInvitationPending||playInvitation.active()||chapterCelebration.active()||!cloudProfileReady||!client||!map||map.hidden)return;
  const busy=!!socialChallenge||!!firstWelcome?.active||celebrated||!!pendingVictoryView||chapterPreview;
- if(!playInvitationMayAsk({context:playInvitationContext(pushContext(window)),owner,qa:qaActive,busy,online:playInvitationOnline(),sessionStorage,localStorage}))return;
+ if(!playInvitationMayAsk({context:playInvitationContext(pushContext(window)),owner,qa:qaActive,busy,online:playInvitationOnline(),sessionStorage}))return;
  playInvitationPending=true;markPlayInvitationAsked(sessionStorage);
- let invite=false;try{invite=await readPlayInvitation(client)}finally{playInvitationPending=false}
+ let invite=false,since=null;try{({invite,since}=await readPlayInvitation(client))}finally{playInvitationPending=false}
+ if(invite&&playInvitationPaused({owner,since,localStorage}))return;
  if(!invite||lumenUser?.id!==owner||lumenSupabase!==client||map.hidden||socialChallenge||chapterCelebration.active())return;
  // #1192: the server keeps the funnel of invited accounts; the optional event stays.
  const report=(name,action,extra={})=>{reportPlayInvitationEvent(client,action);trackLumenEvent(name,null,{surface:'play_invitation',...extra})};
+ // A tap is an answer, not a proof: whatever the link then does, the pause starts.
+ const answer=(name,action,extra)=>{markPlayInvitationAnswered({owner,since,localStorage});report(name,action,extra)};
  report('pwa_install_offer','shown');
  playInvitation.show({
   labels:{title:t('playInvite.title'),copy:t('playInvite.copy'),install:t('playInvite.install'),open:t('playInvite.open'),stay:t('playInvite.stay')},
-  onInstall:()=>report('pwa_install_choice','install',{choice:'install'}),
-  onOpen:()=>report('pwa_install_choice','open_app',{choice:'open_app'}),
-  onStay:()=>{markPlayInvitationLater({owner,localStorage});report('pwa_install_later','later')}});
+  onInstall:()=>answer('pwa_install_choice','install',{choice:'install'}),
+  onOpen:()=>answer('pwa_install_choice','open_app',{choice:'open_app'}),
+  onStay:()=>answer('pwa_install_later','later')});
 }
 // A native session says so at most once a day: an invited account then stops being
 // invited on the Web. An account that is not invited leaves no trace on the server.
@@ -7570,7 +7618,10 @@ async function bootGame(){
 // #1109: the shipped V2 chrome is on before the first board/quest render, so a
 // restored, paused or dated-link attempt is never shown in V1 first. Presentation
 // only: the board, attempt, clock and saves are untouched.
-v2Shell.apply(true);setupV2MySpace(document,t);v2Play?.apply(true);
+v2Shell.apply(true);setupV2MySpace(document,t);
+sevenDays=createSevenDays({document,section:document.getElementById('mySpaceSevenDays'),t,owner:()=>lumenUser?.id,
+ rpc:(name,args)=>lumenSupabase?lumenSupabase.rpc(name,args):Promise.resolve({error:new Error('cloud_unavailable')})});
+document.addEventListener('lumen:profile-ready',()=>sevenDays.account(lumenUser?.id||null));v2Play?.apply(true);
 const gameBoot=bootGame();
 // Never delay dated links, offline play or teaching on the interface choice.
 void gameBoot.then(()=>{uxEntryReady=true;queueUxVariant()});
@@ -7587,7 +7638,11 @@ if(verifyBtn)verifyBtn.onclick=()=>{
 const verifyFix=document.getElementById("verifyFix");if(verifyFix)verifyFix.onclick=fixVerificationErrors;
 const nicknameSave=document.getElementById("nicknameSave");if(nicknameSave)nicknameSave.onclick=async()=>{const input=document.getElementById("nicknameInput"),result=await saveLumenNickname(input?.value);if(result.ok)showRewardToast("Pseudo enregistré ✦");else showRewardToast(result.reason==="length"?"Pseudo : 3 à 20 caractères":result.reason==="unavailable"?"Ce pseudo est déjà utilisé":"Ce pseudo n’est pas valide")};
 const guidedErrors=document.getElementById("guidedErrors");if(guidedErrors)guidedErrors.onchange=()=>{if(questLearningRules(activeQuestOrdinal()).forcedGuided&&!replayMode){guidedErrors.checked=true;return}localStorage.setItem("lumenGuidedErrors",guidedErrors.checked?"on":"off")};
-const accountOptinEnable=document.getElementById("accountOptinEnable"),accountOptinLater=document.getElementById("accountOptinLater");if(accountOptinEnable)accountOptinEnable.onclick=acceptAccountOffer;if(accountOptinLater)accountOptinLater.onclick=dismissAccountOffer;const passwordSubmit=document.getElementById("accountPasswordSubmit");
+const accountOptinEnable=document.getElementById("accountOptinEnable"),accountOptinLater=document.getElementById("accountOptinLater");if(accountOptinEnable)accountOptinEnable.onclick=acceptAccountOffer;
+{const fallback=document.getElementById("accountGoogleFallback"),box=document.getElementById("accountOptin");
+ if(fallback)fallback.onclick=acceptAccountOfferByRedirect;
+ // Closing the dialog, by any path, ends the direct sign-in surface.
+ if(box&&typeof MutationObserver==="function")new MutationObserver(()=>{if(box.hidden)resetGoogleDirect()}).observe(box,{attributes:true,attributeFilter:["hidden"]})}if(accountOptinLater)accountOptinLater.onclick=dismissAccountOffer;const passwordSubmit=document.getElementById("accountPasswordSubmit");
 if(passwordSubmit)passwordSubmit.onclick=submitAccountPassword;
 const switcher=document.getElementById("accountAuthSwitch");if(switcher)switcher.onclick=()=>openEmailAccountOffer("login");const signupTab=document.getElementById("accountSignupTab");if(signupTab)signupTab.onclick=()=>openEmailAccountOffer("signup");const visibility=document.getElementById("accountPasswordVisibility");if(visibility)visibility.onclick=()=>{const input=document.getElementById("accountPassword");if(!input)return;input.type=input.type==="password"?"text":"password";visibility.setAttribute("aria-label",input.type==="password"?"Afficher le mot de passe":"Masquer le mot de passe");};
 const closeAccount=document.getElementById("accountOptinClose");if(closeAccount)closeAccount.onclick=dismissAccountOffer;

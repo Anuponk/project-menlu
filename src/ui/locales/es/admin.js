@@ -22,6 +22,7 @@ export default Object.freeze({
   'admin.playInvite.state.on': "Esta cuenta recibe la invitación en cada apertura Web en Android.",
   'admin.playInvite.state.suspended': "Esta cuenta está invitada, pero la campaña está suspendida: no se muestra nada.",
   'admin.playInvite.state.native': "Aplicación observada el {date}: esta cuenta ya no recibe la invitación. No es una prueba de inscripción en Google Play.",
+  'admin.playInvite.state.paused': "Esta cuenta está invitada, en pausa hasta el {date} tras una respuesta del jugador.",
   'admin.playInvite.enable': "Invitar a Google Play",
   'admin.playInvite.disable': "Dejar de invitar a esta cuenta",
   'admin.playInvite.saving': "Guardando…",

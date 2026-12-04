@@ -259,6 +259,17 @@ async function signIn(redirectTo){
  const {error}=await model.lumenSupabase.auth.signInWithOAuth({provider:"google",options:{redirectTo:target}});
  return error?{ok:false,reason:"oauth",error}:{ok:true};
 }
+// #876: Google Identity Services handed an identity token to this page. Supabase
+// checks its signature, its audience (the OAuth client) and the nonce, then finds
+// the account of that Google identity: the same one the redirect sign-in finds.
+// The token is passed on and nothing else: no log, and only a bounded reason back.
+async function signInWithGoogleToken(token,nonce){
+ const client=model.lumenSupabase;
+ if(!client)return {ok:false,reason:"unavailable"};
+ if(typeof token!=="string"||!token||typeof nonce!=="string"||!nonce)return {ok:false,reason:"token"};
+ try{const {error}=await client.auth.signInWithIdToken({provider:"google",token,nonce});return error?{ok:false,reason:"id_token"}:{ok:true}}
+ catch{return {ok:false,reason:"network"}}
+}
 async function requestLumenAuthMail(type,email,password,dailyGuest){
  return fetch(LUMEN_SUPABASE_URL+"/functions/v1/lumen-auth-mail",{
   method:"POST",headers:{"content-type":"application/json","apikey":LUMEN_SUPABASE_KEY},
@@ -316,6 +327,6 @@ async function signOut(){
  model.lumenUser=null;model.lumenEntitlements=[];model.lumenCapabilities=[];model.lumenCloudReady=false;
  onAccountChanged({type:"account"});refreshJourney();return {ok:true};
 }
-return {registerLumenUser,loadLumenProfile,saveLumenNickname,loadEntitlements,loadInternalCapabilities,cloudSavePuzzle,verifyLegacyProgressMirror,cloudMergeProgress,initLumenCloud,cloudSaveDaily,cloudMergeDaily,cloudMergeHistoricalPerformance,signIn,emailPasswordAuth,setAccountPassword,requestPasswordRecovery,signOut,
+return {registerLumenUser,loadLumenProfile,saveLumenNickname,loadEntitlements,loadInternalCapabilities,cloudSavePuzzle,verifyLegacyProgressMirror,cloudMergeProgress,initLumenCloud,cloudSaveDaily,cloudMergeDaily,cloudMergeHistoricalPerformance,signIn,signInWithGoogleToken,emailPasswordAuth,setAccountPassword,requestPasswordRecovery,signOut,
  hydrateCloudProfile:()=>hooks.afterAuthCloudSync?.()};
 }
