@@ -148,6 +148,15 @@ Rollback must retain the epoch/guards; reinstalling an old save would undo the
 requested reset. Existing privacy export/erasure includes this already inventoried
 user-owned authority table and its private originals.
 
+## Cockpit Central player window (#1213)
+
+`20261204210000_cockpit_players_window_1213.sql` replaces `lumen_cockpit.players` and its `public.lumen_admin_cockpit_players` wrapper with a signature that adds `p_active` and `p_live`, both `false` by default. It is read-only and still requires `analytics_cockpit`.
+
+- **`p_live`:** the window ends now and covers as many 24-hour days as the closed period asked. Without it, the window keeps whole Europe/Paris days.
+- **`p_active`:** the list keeps accounts that began a campaign attempt or started a daily challenge in the window.
+- **`real_player`:** an account that holds an internal capability stays hidden from the player list unless it also holds this capability in `lumen.internal_capabilities`. The capability grants nothing else.
+- **CI check:** `scripts/fixtures/cockpit-players-window.sql` is replayed locally only; workflows are frozen (#1039).
+
 ## Admin cockpit indexes (#962)
 
 On 22 November 2026, `lumen_admin_cockpit`, `lumen_admin_quest_metrics` and `lumen_admin_recent_players` took 9.7 s, 7.9 s and 7.3 s when measured one at a time in production. Together they exceeded the 8 s `authenticated` statement timeout, which returned HTTP 500 and SQLSTATE 57014.
