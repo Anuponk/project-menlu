@@ -118,3 +118,7 @@ Deployment remains a separately authorized action for the P0 persistence lot.
 
 ## GitHub CI orchestration
 The `Cloud persistence contract` workflow runs on pull requests and PR description edits to validate the cloud-policy declaration and isolated regression. On `main`, the `Lumen quality gate` runs these same two checks as part of its existing push/manual/scheduled verification, without launching a second cloud workflow. Scheduled quality runs still skip full tests for a SHA previously validated on `main`. o2switch continues to require a successful quality workflow for the exact deployed SHA.
+
+## Cockpit Central (#1213)
+
+`/admin/` serves `src/admin/index.html` through the scoped Apache rewrite. The publisher stages that shell with the existing source archive and compares the HTTP response before accepting the release. Apply the additive cockpit migration before publishing the frontend. Assign `premium_grants_write` to the verified operator during commissioning. See [Cockpit Central](COCKPIT_CENTRAL_1213.md).

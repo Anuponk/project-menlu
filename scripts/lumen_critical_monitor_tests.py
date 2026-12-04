@@ -2,7 +2,7 @@
 import json
 import unittest
 from unittest.mock import patch
-from lumen_activity_mail import format_notice
+from lumen_activity_mail import ActivityDatabaseError, format_notice
 from lumen_critical_monitor import KINDS, main, probe, tick
 
 SHA = "abcdef0" + "1" * 33
@@ -16,6 +16,28 @@ def shell(version=VERSION):
 
 
 class CriticalMonitorTest(unittest.TestCase):
+    def test_existing_probe_cadence_records_source_and_only_falls_back_on_missing_rpc(self):
+        config = dict(sample=1, stall_minutes=15, failures=3, recoveries=2, backlog=20, probe_source="github")
+        observed = []
+
+        def rpc(name, payload):
+            observed.append((name, payload))
+            if name.endswith("_v2"):
+                raise ActivityDatabaseError(404)
+            return True
+
+        self.assertEqual(tick(rpc, None, config, "healthy"), {})
+        self.assertEqual([name for name, _ in observed],
+                         ["lumen_observe_critical_incidents_v2", "lumen_observe_critical_incidents"])
+        self.assertEqual(observed[0][1]["p_source"], "github")
+        self.assertNotIn("p_source", observed[1][1])
+        with self.assertRaises(ActivityDatabaseError):
+            tick(lambda *_: self._fail_forbidden(), None, config, "healthy")
+
+    @staticmethod
+    def _fail_forbidden():
+        raise ActivityDatabaseError(403)
+
     def test_healthy_and_false_http_200(self):
         self.assertEqual(probe(lambda path, *_: shell() if path == "/" else BUILD), "healthy")
         self.assertEqual(probe(lambda path, *_: "<h1>Maintenance</h1>" if path == "/" else BUILD),
@@ -100,7 +122,7 @@ class CriticalMonitorTest(unittest.TestCase):
         urls = [args[0] for args, _ in post.call_args_list]
         self.assertEqual(urls, [
             f"https://fixture.supabase.co/rest/v1/rpc/{name}" for name in (
-                "lumen_observe_critical_incidents",
+                "lumen_observe_critical_incidents_v2",
                 "lumen_observe_performance",
                 "lumen_enqueue_health_digest",
             )

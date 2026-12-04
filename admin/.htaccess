@@ -1,3 +1,4 @@
-# Serve the same application shell; RPCs enforce administrative access.
+# Public entry points for the desktop and legacy shells. RPCs enforce access.
 RewriteEngine On
+RewriteRule ^$ /src/admin/index.html [END]
 RewriteRule ^analytics/?$ /index.html [END]

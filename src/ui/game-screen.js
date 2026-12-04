@@ -1939,6 +1939,8 @@ function updateAdminTools(){
  const supportTools=document.getElementById("analyticsSupportTools"),toolsHome=analytics&&supportTools?supportTools:box;
  if(qaTools&&toolsHome?.append&&qaTools.parentElement!==toolsHome)toolsHome.append(qaTools);
  if(cockpit)cockpit.hidden=!analytics;
+ const desktopCockpit=document.getElementById("adminDesktopCockpit");
+ if(desktopCockpit)desktopCockpit.hidden=!analytics;
  const adminModal=document.getElementById('adminCockpit');
  if(!analytics||(adminModal?.cockpitOwner&&adminModal.cockpitOwner!==lumenUser?.id)){
   adminAnalytics?.close({write:false});
