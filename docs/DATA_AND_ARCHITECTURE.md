@@ -2700,6 +2700,20 @@ costs and activation/rollback: [PREMIUM_1030](PREMIUM_1030.md).
 
 #1030 (28/11): `persistence/commerce.js` keeps the public commerce config cached for 6 h, but re-reads a signed-in account's Premium state once per page session when Premium is live or cached, so a refunded or revoked Premium is no longer displayed at the next opening (owner report, Anup14). Local cache only; no new persisted field.
 
+## « Mes 7 derniers jours », a personal recap on demand (#1085)
+
+Migration `20261204170000_seven_days_recap_1085.sql`: **one read-only function, no table, no column, no new collection**. `public.lumen_my_seven_days(p_expected_user_id)` (`STABLE`, `SECURITY DEFINER`, signed-in caller only, closed to `anon`, refused for another account) counts rows that already exist for the caller over the last seven Paris days, today included, using server dates only:
+
+- `quests`: victory receipts (`lumen_commands.canonical_receipts` and `legacy_receipts`, `recorded_at`); `new_quests`: those with `outcome.firstCompletion`;
+- `badges`: badges held after a victory and not before (`outcome.savedPerformance.badges` against `outcome.priorBadges`);
+- `records`: replays whose time beats the earlier best (`request.facts.seconds` below `outcome.priorPerformance.bestTime`); an unreadable time is never a record;
+- `dailies`: Daily Challenge attempts started (`daily_runs.started_at`, catch-ups included);
+- `days`: distinct Paris days with a victory or a Daily Challenge attempt.
+
+It returns the window (`from`, `to`) and these six counts: no identifier, no rank, no comparison, no streak. Client: `src/ui/seven-days.js`, a section of Mon espace shown to signed-in accounts only (free). The read happens when the player opens the section, at most once per five minutes and account, never in the background; nothing is stored on the device. A week without play shows « Une quête pour reprendre ? » and nothing else; an indicator the server does not return is omitted, never shown as zero; an error shows « Bilan indisponible pour le moment. ». A change of account empties the section. Ma semaine (#1101) and the Premium statistics (#1030) are unchanged and not duplicated.
+
+CI: `scripts/fixtures/seven-days-recap-1085.sql` is **not yet a step of the `ledger-sql` job** (workflows are frozen during this chantier, #1039); it was run on a local PostgreSQL 17 after the whole job, with the migration applied twice and Supabase's default anon grants reproduced.
+
 ## Android invitation, one account at a time (#1194)
 
 Migration `20261203190000_play_invitation_1194.sql`, additive and idempotent. New player-owned tables `lumen_commands.play_invitations` (one row per account an administrator invited: `active`, `native_seen_at`) and `lumen_commands.play_invitation_audit` (enable / disable, actor, date), both without client access and erased with the account (privacy policy chain). New feature flag `play_invitation` (ships **on**; it is the global safety switch, and invites nobody because no account is enabled by the migration). `public.lumen_admin_play_invitation(p_expected_user_id, p_action, p_target_user_id)` (`analytics_cockpit` checked on the server): `list`, `enable`, `disable` for one account, `suspend` / `resume` for the campaign; a repeated action changes nothing; there is no collective action. `public.lumen_play_invitation(p_native)` is the player's own answer `{invite}`: true only for an enabled account, campaign on, no native session observed; called with `p_native=true` from the Android application it records the first native session of an **invited** account and never invites. An account that is not invited leaves no row. `native_seen_at` is what the application reports about itself: it is not a proof of Google Play enrolment or origin.

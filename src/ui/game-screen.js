@@ -12,6 +12,7 @@ import {createCommerceClient,premiumSurfaceVisible} from '../persistence/commerc
 import {createCommerceJournal,priceFromLabel} from '../analytics/commerce-journal.js';
 import {createScreenJournal,screenFor} from '../analytics/screen-journal.js';
 import {createPremiumStats} from './premium-stats.js';
+import {createSevenDays} from './seven-days.js';
 import {consumeInstallRequest,isIosDevice,requestedInstallCopy,installGuestWarning} from './install-request.js';
 import {pwaFirstOpenEligible,createPwaFirstOpen} from './pwa-first-open.js';
 import {readNativeAuthLinkResult,scrubNativeAuthLinkError,authLinkMessage} from '../persistence/auth-link-result.js';
@@ -1766,6 +1767,8 @@ function syncMobileAuthUI(){
  const show=(id,visible)=>{const el=document.getElementById(id);if(el)el.hidden=!visible};
  if(!signedIn){const editor=document.getElementById("accountProfileEditor");if(editor)editor.dataset.open="false"}
  show("editAccountProfile",signedIn);show("mySpaceAccount",signedIn||v2Shell.active());
+ // #1085: the recap belongs to an account; another account never sees the previous one's.
+ show("mySpaceSevenDays",signedIn);
  if(v2Shell.active()){
   const parent=signedIn?document.querySelector('#mySpaceAccount .my-space-body'):document.getElementById('mobileAuthPopover');
   if(action.parentElement!==parent){
@@ -3535,7 +3538,7 @@ const rankingContext=()=>({owner:lumenUser?.id,client:lumenSupabase,nickname:lum
 const rankingClient=createRankingClient({storage:localStorage,getContext:rankingContext,currentGridRevision:id=>{const q=canonicalQuestById(id);return q?q.gridRevision??0:null}});
 const rankingView=createRankingView({client:rankingClient,getContext:rankingContext,format:seconds=>formatDuration(seconds),onUpdate:update=>{renderVictoryRank(update);if(questReview&&update.state==='ready')mountCompetitionList(rankingView.root,{p_kind:'quest',p_id:update.quest.id,p_grid_revision:update.quest.gridRevision??0,p_scope:'general'},update.data)},onGroups:(quest,origin)=>openGroupRanking(quest,origin),t});
 // #974: the only general ranking exposed is the adventure ranking.
-let groupRanking=null,premiumStats=null;
+let groupRanking=null,premiumStats=null,sevenDays=null;
 function openGroupRanking(quest,origin){
  if(!quest?.packId)return;
  const pack=CONTENT_PACKS.find(p=>p.id===quest.packId);
@@ -7574,7 +7577,10 @@ async function bootGame(){
 // #1109: the shipped V2 chrome is on before the first board/quest render, so a
 // restored, paused or dated-link attempt is never shown in V1 first. Presentation
 // only: the board, attempt, clock and saves are untouched.
-v2Shell.apply(true);setupV2MySpace(document,t);v2Play?.apply(true);
+v2Shell.apply(true);setupV2MySpace(document,t);
+sevenDays=createSevenDays({document,section:document.getElementById('mySpaceSevenDays'),t,owner:()=>lumenUser?.id,
+ rpc:(name,args)=>lumenSupabase?lumenSupabase.rpc(name,args):Promise.resolve({error:new Error('cloud_unavailable')})});
+document.addEventListener('lumen:profile-ready',()=>sevenDays.account(lumenUser?.id||null));v2Play?.apply(true);
 const gameBoot=bootGame();
 // Never delay dated links, offline play or teaching on the interface choice.
 void gameBoot.then(()=>{uxEntryReady=true;queueUxVariant()});

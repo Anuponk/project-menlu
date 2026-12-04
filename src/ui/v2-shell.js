@@ -114,7 +114,10 @@ export function setupV2MySpace(document, t) {
     byId('myReportsBtn'),
     byId('tutorialHelp'),
   ]);
-  list.append(account, preferences, help, data, about, byId('mySpaceShareLumen'));
+  // #1085: personal recap, filled on demand when the section opens (seven-days.js).
+  const recap = section('mySpaceSevenDays', 'sevenDays.title', '✦', []);
+  recap.hidden = true;
+  list.append(account, recap, preferences, help, data, about, byId('mySpaceShareLumen'));
   const guest = document.createElement('small');
   guest.id = 'mySpaceGuestAccount';
   guest.hidden = true;
