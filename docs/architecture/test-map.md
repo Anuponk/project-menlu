@@ -713,3 +713,7 @@ Chantier E / transverse UX: see [TESTING](../TESTING.md#chantier-e-and-transvers
 LUMEN Premium foundation (#1030): `premium-quota-tests.mjs`, `fixtures/premium-foundation-1030.sql` (canonical-ledger CI, then the #929/#865 fixtures) and `adventure-offer-tests.mjs` (SKU parity); full gate. See [TESTING](../TESTING.md#lumen-premium-foundation-1030).
 
 #974 hotfix: `scripts/fixtures/ranking-page-fix-974.sql` (canonical-ledger CI, own psql session) calls an adventure ranking page as the first call of a fresh connection, then checks the last page, ties and that every rank appears once.
+
+## Cockpit Central (#1213)
+
+`cockpit-central-tests.mjs`, `cockpit-central-browser-tests.mjs` and isolated `fixtures/cockpit-central.sql` cover closed periods, KPI thresholds, desktop widths, capability denial, account switching, chronological funnel and idempotent grant/revoke. Existing Python monitor and delivery tests cover probe compatibility. See [contract](../COCKPIT_CENTRAL_1213.md).

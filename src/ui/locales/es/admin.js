@@ -41,6 +41,7 @@ export default Object.freeze({
   'admin.previewChapter': "Vista previa: fin del Capítulo I y Capítulo II en Mi cielo",
   'admin.previewChapterUnavailable': "Vista previa no disponible durante una celebración.",
   'admin.menuTitle': "Administración",
+  'admin.centralCockpit': 'Panel central',
   'admin.openAnalytics': "📊 Abrir Analytics",
   'admin.supportIntro': "Expedientes de soporte: desde las sesiones del jugador seleccionado. Debajo, herramientas de prueba y simulación (perfil QA aislado, sin efecto en las partidas reales).",
   'admin.sectionAcquisition': "Adquisición y participación",

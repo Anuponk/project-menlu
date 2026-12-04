@@ -261,6 +261,9 @@ done
 if [[ -f "$RELEASE/admin/.htaccess" ]]; then
  curl -fsS --connect-timeout 5 --max-time 20 "https://lumen.nopuna.fr/admin/analytics?release=$SHA" | cmp -s - "$RELEASE/index.html"
 fi
+if [[ -f "$RELEASE/src/admin/index.html" ]]; then
+ curl -fsS --connect-timeout 5 --max-time 20 "https://lumen.nopuna.fr/admin/?release=$SHA" | cmp -s - "$RELEASE/src/admin/index.html"
+fi
 if [[ -f "$RELEASE/mini/index.html" ]]; then
  curl -fsSL --max-redirs 2 --connect-timeout 5 --max-time 20 "https://lumen.nopuna.fr/mini/?release=$SHA" | cmp -s - "$RELEASE/mini/index.html"
 fi

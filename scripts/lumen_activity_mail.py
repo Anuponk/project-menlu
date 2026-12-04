@@ -280,6 +280,12 @@ def secret(env, name):
     return value
 
 
+class ActivityDatabaseError(RuntimeError):
+    def __init__(self, status):
+        super().__init__("activity database unavailable")
+        self.status = status
+
+
 def supabase_client(env):
     origin = supabase_origin(env)
     role = secret(env, "LUMEN_ACTIVITY_SUPABASE_KEY")
@@ -288,7 +294,7 @@ def supabase_client(env):
         status, value = post(origin + "/rest/v1/rpc/" + name,
                              {"apikey": role, "authorization": "Bearer " + role}, payload)
         if status != 200:
-            raise RuntimeError("activity database unavailable")
+            raise ActivityDatabaseError(status)
         return value
 
     return rpc

@@ -9,7 +9,7 @@ from html.parser import HTMLParser
 from urllib.error import URLError
 from urllib.request import Request, build_opener
 
-from lumen_activity_mail import NoRedirect, digest_settings, drain, enqueue_digest, supabase_client
+from lumen_activity_mail import ActivityDatabaseError, NoRedirect, digest_settings, drain, enqueue_digest, supabase_client
 
 SITE = "https://lumen.nopuna.fr"
 KINDS = ["incident_open", "incident_resolved", "purchase_missing_access", "purchase_access_restored"]
@@ -68,11 +68,22 @@ def probe(read=public_read):
 
 
 def tick(rpc, send, config, result, now=None):
-    if rpc("lumen_observe_critical_incidents", {
+    observation = {
         "p_sample": config["sample"], "p_probe_ok": result == "healthy",
         "p_stall_minutes": config["stall_minutes"], "p_failures": config["failures"],
         "p_recoveries": config["recoveries"], "p_backlog": config["backlog"],
-    }) is not True:
+    }
+    rpc_name = "lumen_observe_critical_incidents"
+    if config.get("probe_source") in ("o2switch", "github"):
+        try:
+            observed = rpc(rpc_name + "_v2", {**observation, "p_source": config["probe_source"]})
+        except ActivityDatabaseError as error:
+            if error.status != 404:
+                raise
+            observed = rpc(rpc_name, observation)
+    else:
+        observed = rpc(rpc_name, observation)
+    if observed is not True:
         raise RuntimeError("incident observation busy or unavailable")
     performance_unavailable = False
     if config.get("performance"):
@@ -131,6 +142,7 @@ def main(env):
             "failures": int(env.get("LUMEN_CRITICAL_FAILURES", "3")),
             "recoveries": int(env.get("LUMEN_CRITICAL_RECOVERIES", "2")),
             "backlog": int(env.get("LUMEN_CRITICAL_BACKLOG", "20")),
+            "probe_source": "github" if env.get("GITHUB_ACTIONS") == "true" else "o2switch",
         }
         outcome = tick(supabase_client(env), None, config, result)
     except (RuntimeError, KeyError, ValueError, TypeError, OSError):

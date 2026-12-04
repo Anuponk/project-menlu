@@ -1,0 +1,62 @@
+﻿<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="same-origin" />
+    <title>Lumen · Cockpit Central</title>
+    <link rel="stylesheet" href="/src/admin/cockpit.css" />
+    <script defer src="/src/vendor/supabase-2.118.0.js"></script>
+    <script type="module" src="/src/admin/cockpit.js"></script>
+  </head>
+  <body>
+    <section id="gate" class="gate" aria-live="polite">
+      <h1>Cockpit Central</h1>
+      <p id="gate-status">Vérification de l’accès administrateur…</p>
+      <a href="/">Ouvrir Lumen</a>
+      <button type="button" class="btn" id="gate-retry" hidden>Réessayer</button>
+    </section>
+    <div id="cockpit" class="shell" hidden>
+      <aside class="rail" aria-label="Cockpit Central">
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">✦</div>
+          <div><strong>LUMEN</strong><small>Cockpit Central</small></div>
+        </div>
+        <nav id="main-nav" aria-label="Navigation principale"></nav>
+        <div class="rail-bottom">
+          <a class="nav-link" href="/admin/analytics">Administration historique</a
+          ><a class="nav-link" href="/">Retour à Lumen</a>
+        </div>
+      </aside>
+      <div class="workspace">
+        <header class="topbar">
+          <div class="crumb">Administration / <strong id="crumb">Vue générale</strong></div>
+          <div class="actions">
+            <button type="button" class="btn" data-action="fullscreen">Plein écran</button>
+            <button type="button" class="btn" data-action="refresh">Actualiser</button>
+          </div>
+        </header>
+        <main class="stage">
+          <header class="viewhead">
+            <div>
+              <h1 id="page-title"></h1>
+              <p id="page-description"></p>
+            </div>
+            <div id="scope" class="scope"></div>
+          </header>
+          <div id="controls"></div>
+          <p id="notice" class="readout" role="status" aria-live="polite"></p>
+          <div id="results"></div>
+        </main>
+      </div>
+    </div>
+    <dialog id="drawer" class="drawer" aria-labelledby="drawer-title">
+      <div class="drawer-head">
+        <h2 id="drawer-title"></h2>
+        <button type="button" class="btn" data-action="close">Fermer</button>
+      </div>
+      <div id="drawer-content" class="drawer-body"></div>
+    </dialog>
+  </body>
+</html>

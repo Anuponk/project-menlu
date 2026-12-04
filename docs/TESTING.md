@@ -3040,3 +3040,7 @@ Run node scripts/seasonal-events-tests.mjs, node scripts/organic-acquisition-tes
 #974/#1029/#1015 UI refonte: `group-ranking-tests.mjs` covers the mock-up states (podium 2 – 1 – 3, cyan position, 20th → ranks 15–25, blocks of 10 to both bounds, podium/unranked from rank 4, end-of-board window, small/empty/old backends, retry, stale pages, folding without reads); `daily-view-tests.mjs`, `circles-tests.mjs` and `daily-challenge-browser.mjs` check the shared podium in the daily and circle boards; `sales-terms-tests.mjs` checks the compact Premium offer (one CTA, sign-in at purchase, waiver at the purchase moment, no disabled CTA); `adventure-offer-tests.mjs` the `lumen_premium` Play SKU mapping. Captures: lumen-marketing `captures/2026-11-27-ui/`.
 
 #974 records fix: `scripts/fixtures/ranking-reset-proven-974.sql` (canonical-ledger CI) checks proven records imported, times before the reset, other revisions and opted-out players excluded, better scores kept, worse improved, backup and idempotency. #1030: `premium-quota-tests.mjs` checks that « Découvrir Premium » opens the shop on the first locked Adventure.
+
+## Cockpit Central (#1213)
+
+Run `node scripts/cockpit-central-tests.mjs` and the registered Chromium suite `cockpit-central-browser-tests.mjs`. The existing canonical-ledger job creates an isolated database, applies the cockpit migration twice and runs `fixtures/cockpit-central.sql`. All accounts are synthetic. See [Cockpit Central](COCKPIT_CENTRAL_1213.md).
