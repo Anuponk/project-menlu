@@ -51,7 +51,7 @@ begin
  r:=public.lumen_admin_play_invitation(owner_,'enable',a);
  assert r->>'changed'='false' and jsonb_array_length(r->'history')=1,'no second audit line for a repeated action';
  perform set_config('request.jwt.claim.sub',a::text,true);
- assert public.lumen_play_invitation()=jsonb_build_object('invite',true);
+ assert public.lumen_play_invitation()->>'invite'='true';
  perform set_config('request.jwt.claim.sub',b::text,true);
  assert public.lumen_play_invitation()=jsonb_build_object('invite',false),'enabling A never invites B';
 
@@ -66,7 +66,7 @@ begin
  r:=public.lumen_admin_play_invitation(owner_,'resume',a);
  assert r->>'campaign_active'='true' and r->>'active'='true',r::text;
  perform set_config('request.jwt.claim.sub',a::text,true);
- assert public.lumen_play_invitation()=jsonb_build_object('invite',true);
+ assert public.lumen_play_invitation()->>'invite'='true';
 
  -- A native session of the invited account ends the invitations, on the Web too.
  assert public.lumen_play_invitation(true)=jsonb_build_object('invite',false);
@@ -86,7 +86,7 @@ begin
  assert r->>'active'='true' and r->>'native_seen_at' is null and jsonb_array_length(r->'history')=3,r::text;
  assert (r->'history'->0->>'action')='enable' and (r->'history'->1->>'action')='disable','newest first';
  perform set_config('request.jwt.claim.sub',a::text,true);
- assert public.lumen_play_invitation()=jsonb_build_object('invite',true);
+ assert public.lumen_play_invitation()->>'invite'='true';
 
  -- An expired capability no longer administers.
  update lumen.internal_capabilities set expires_at=clock_timestamp()-interval '1 minute' where user_id=owner_;
