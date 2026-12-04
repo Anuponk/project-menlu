@@ -3,7 +3,10 @@
 // checks the comparison itself and that the committed baseline still matches.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { canonicalQuestById, canonicalQuestListForRevision } from '../src/campaign/canonical-quests.js';
+import {
+  canonicalQuestById,
+  canonicalQuestListForRevision,
+} from '../src/campaign/canonical-quests.js';
 import { countSolutions, signature } from './generate-diverse-grids.mjs';
 import {
   SIMILARITY_THRESHOLDS,
@@ -119,11 +122,7 @@ assert.equal(
 );
 for (const pair of baseline.closestPairs) {
   const { a, b, ...expected } = pair;
-  assert.deepEqual(
-    compareGrids(baselineById.get(a), baselineById.get(b)),
-    expected,
-    a + '/' + b,
-  );
+  assert.deepEqual(compareGrids(baselineById.get(a), baselineById.get(b)), expected, a + '/' + b);
 }
 console.log(
   'Grid similarity contract passed. Baseline:',
