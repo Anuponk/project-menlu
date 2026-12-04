@@ -330,3 +330,7 @@ current pack accessibility and the real-sky product scope; entitlement loading
 keeps counts unknown. No purchase/restore or server contract changes.
 
 Native seasonal presentation (#1056/#1057/#1064): static campaign/seasonal-events.js -> game labels and private push title; same module -> initial-grid creative -> dated OG pages + native post plan -> Metricool CSV. Marketing Studio imports the pinned native module. No reverse dependency from Metricool, no new profile field, query or competition.
+
+## Cockpit Central (#1213)
+
+Existing Supabase session -> internal capability -> private `lumen_cockpit` projections -> desktop views. Premium writes additionally require `premium_grants_write` and use the existing grants and journal. Existing monitors -> source-labelled probe history. See [contract](../COCKPIT_CENTRAL_1213.md).

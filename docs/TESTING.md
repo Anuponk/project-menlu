@@ -3098,6 +3098,11 @@ Run node scripts/seasonal-events-tests.mjs, node scripts/organic-acquisition-tes
 
 #974 records fix: `scripts/fixtures/ranking-reset-proven-974.sql` (canonical-ledger CI) checks proven records imported, times before the reset, other revisions and opted-out players excluded, better scores kept, worse improved, backup and idempotency. #1030: `premium-quota-tests.mjs` checks that « Découvrir Premium » opens the shop on the first locked Adventure.
 
+## Cockpit Central (#1213)
+
+Run `node scripts/cockpit-central-tests.mjs` and the registered Chromium suite `cockpit-central-browser-tests.mjs`. The existing canonical-ledger job creates an isolated database, applies the cockpit migration twice and runs `fixtures/cockpit-central.sql`. All accounts are synthetic. See [Cockpit Central](COCKPIT_CENTRAL_1213.md).
+
+The sky navigation regression suite waits for the replacement document after each reload or navigation through the existing CDP helper. This avoids reading the previous document during a slow CI reload. Evaluation failures include the synthetic expression context.
 ## Scénarios QA du menu Administration
 
 Compte → Administration → « Tests et simulation » propose à un administrateur

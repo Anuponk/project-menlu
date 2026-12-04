@@ -813,3 +813,15 @@ jobs:
             -f supabase/migrations/20261204150000_profile_size_limit_2mib.sql \
             -f supabase/migrations/20261204150000_profile_size_limit_2mib.sql \
             -f scripts/fixtures/profile-size-limit-2mib.sql
+      - name: Verify Cockpit Central access, aggregates and Premium journal (#1213)
+        env:
+          PGPASSWORD: isolated-test-only
+        run: |
+          createdb -h localhost -U postgres cockpit_1213_test
+          psql -h localhost -U postgres -d cockpit_1213_test -v ON_ERROR_STOP=1 \
+            -f scripts/fixtures/cockpit-central-bootstrap.sql \
+            -f supabase/migrations/20261204200000_cockpit_central_1213.sql \
+            -f supabase/migrations/20261204200000_cockpit_central_1213.sql \
+            -f supabase/migrations/20261204201000_cockpit_health_rows_1213.sql \
+            -f supabase/migrations/20261204201000_cockpit_health_rows_1213.sql \
+            -f scripts/fixtures/cockpit-central.sql

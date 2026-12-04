@@ -2842,3 +2842,15 @@ Titles live in the locale files (`chapter.realSky`, `chapter.imaginarySky`).
   mark unset, so the transition comes back at the next opening of Mon ciel.
 
 Chapter II was published on 4 December 2026 on the owner's decision (#1175).
+
+## Cockpit Central (#1213)
+
+The dedicated desktop shell at `/admin/` reuses the Lumen session and capability
+checks. Private `lumen_cockpit` projections read authoritative ledgers and existing
+operations sources, with bounded closed reporting windows and server pagination.
+The additional capacity readings and probe buckets have no player identity.
+Premium grant operations reuse the existing grants and events, adding actor,
+reason and idempotency identity under the separate `premium_grants_write`
+capability. Their transaction re-reads effective purchase-backed access.
+The privacy policy removes target events and clears actor references through the
+existing erasure mechanism. See [Cockpit Central](COCKPIT_CENTRAL_1213.md).
