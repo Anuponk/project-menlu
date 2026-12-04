@@ -3,6 +3,7 @@ export const nodeSuites=[
  'v2-sky-tests.mjs',
  'chapters-tests.mjs',
  'chapter-ii-figures-tests.mjs',
+ 'chapter-ii-grids-tests.mjs',
  'play-invitation-tests.mjs',
  'competition-ranking-tests.mjs',
  'competition-postgrest-tests.mjs',

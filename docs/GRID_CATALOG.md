@@ -322,9 +322,32 @@ against 1.7 below 170. One peak slot of Adventure 18 was only reached at the 55t
 attempt, so `attemptsPerSlot` is 80. Guardian layouts are unique within an
 adventure, not across the chapter: 528 different layouts for 1,000 grids.
 
-These candidates are not a catalogue: IDs are slot labels, nothing is published,
-and human play of rise → peak → relief sequences remains the acceptance step
-before any integration.
+These candidates are not a catalogue: IDs are slot labels, nothing is published.
+Human play of rise → peak → relief sequences was the acceptance step planned before
+any integration; the owner asked for the integration on 4 December 2026 (below).
+
+### Staged integration (#1175, Jalon 3)
+
+`node scripts/build-chapter-ii-grids.mjs` turns these 1,000 candidates into
+`content/generated/chapter-ii-grids.json` (`staged-only`), one quest per line, with
+the final identities: `pack-imaginary-adventure-NN-qXXX` (XXX from 001 to 100 in
+play order), on the staged adventures and constellations
+(`imaginary-aNN-cNN`, ten quests each). `src/campaign/chapter-ii-grids.js` exposes
+them as `CHAPTER_II_STAGING_QUESTS` and refuses a file that does not match the
+staging. The game imports neither file: no player downloads the grids, and the
+published registry, the catalogue revisions, the server contracts and every save
+are unchanged.
+
+`chapter-ii-grids-tests.mjs` checks all 1,000 grids again, independently of the run
+that produced them: one solution, finished by deduction alone with no forced branch,
+replayed by the game's proof engine, measured level equal to the stored one, no copy
+(even turned or mirrored) among them or of a Real Sky grid, and nothing published.
+
+Left for publication, each needing its own decision: published ordinals and catalogue
+revision, server contracts and access (price, Premium), and the difficulty label.
+With the present bands (cut-offs 133.5, 140 and 149.25, set for the Real Sky), 756
+of the 1,000 grids read « Maître », 89 « Expert », 49 « Avancé » and 106
+« Intermédiaire »: the label no longer tells the grids of this chapter apart.
 
 ## Larger formats tried, not adopted (#1175, Jalon 2 point 5)
 

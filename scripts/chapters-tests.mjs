@@ -9,6 +9,7 @@ import {
   chapterScope,
   chapterSeenKey,
   chapterTransitionDue,
+  earnedChaptersMap,
   constellationTraceHidden,
   modelChapters,
 } from '../src/campaign/chapters.js';
@@ -155,6 +156,36 @@ test('the transition is due when the last real quest is solved, badges or not', 
   assert.equal(chapterTransitionDue({ model, progress: {}, quests }), null);
   assert.notEqual(chapterSeenKey('chapter-01', 'a'), chapterSeenKey('chapter-01', 'b'));
   assert.equal(chapterSeenKey('chapter-01', null), 'lumenChapterTransitionSeen:chapter-01:guest');
+});
+
+test('Chapter II is in the player’s map only once every quest of Chapter I is solved, badges or not', () => {
+  const real = published();
+  const both = preview();
+  const ids = (model) => model.skies.map((sky) => sky.id);
+  // One chapter in the catalogue: nothing to hide, the very same model comes back.
+  assert.equal(earnedChaptersMap(real, {}, quests), real);
+  // Two chapters: a new player, a player in the middle and a player one quest short see
+  // the Real Sky alone, without a page, a lock or an offer for the next chapter.
+  const last = quests.at(-1);
+  for (const progress of [
+    {},
+    solvedAll(quests.slice(0, 400)),
+    solvedAll(quests.filter((q) => q.id !== last.id)),
+  ]) {
+    const seen = earnedChaptersMap(both, progress, quests);
+    assert.deepEqual(ids(seen), ['real-sky']);
+    assert.equal(chapterHeading(seen, seen.skies[0].packs[0]), null);
+    assert.equal(chapterTransitionDue({ model: seen, progress, quests }), null);
+    assert.deepEqual(seen.skies[0], both.skies[0], 'the Real Sky itself is untouched');
+  }
+  // Every quest solved, no badge at all: the chapter appears and its transition is due.
+  const all = solvedAll(quests);
+  assert.deepEqual(all.performances, {});
+  const open = earnedChaptersMap(both, all, quests);
+  assert.equal(open, both);
+  assert.deepEqual(ids(open), ['real-sky', 'imaginary-sky']);
+  assert.equal(chapterTransitionDue({ model: open, progress: all, quests }).next.id, 'chapter-02');
+  assert.deepEqual(ids(both), ['real-sky', 'imaginary-sky'], 'the given model is not changed');
 });
 
 // A minimal DOM, enough for the view: elements, classes, attributes, events and focus.
