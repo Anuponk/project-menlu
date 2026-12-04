@@ -103,6 +103,10 @@ export const CONTENT_PACKS=Object.freeze([...LEGACY_CONTENT_PACKS.map(pack=>pack
  :pack),Object.freeze({...generatedManifest.pack,legacyQuestStart:generatedManifest.pack.questIndices[0]}),FIFTH_ADVENTURE_PACK,...completionPacks,...chapterIIPacks]);
 export const CONTENT_CONSTELLATIONS=Object.freeze([...BASE_CONSTELLATIONS,...GENERATED_CONSTELLATIONS,...RESERVED_ADVENTURE_03_CONSTELLATIONS,...FIFTH_ADVENTURE_CONSTELLATIONS,...completionConstellations,...chapterIIConstellations]);
 
+// The Real Sky alone: astronomy, facts and the shop never reach beyond it.
+export const REAL_SKY_PACKS=Object.freeze(CONTENT_PACKS.filter(pack=>pack.skyId===BASE_SKY_ID));
+export const REAL_SKY_CONSTELLATIONS=Object.freeze(CONTENT_CONSTELLATIONS.filter(c=>c.skyId===BASE_SKY_ID));
+
 export function normalizeEntitlements(rows=[]){
  return new Set((rows instanceof Set?[...rows]:Array.isArray(rows)?rows:[])
   .map(row=>typeof row==="string"?row:(row?.entitlement??row?.pack_id??row?.packId??row?.content_id??row?.contentId??row?.id))

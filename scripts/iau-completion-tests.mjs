@@ -13,12 +13,16 @@ import {mixedTierSchedule,MIXED_TARGETS} from './mixed-difficulty-policy.mjs';
 import {logicalDifficultyTier} from '../src/campaign/logical-difficulty-bands.js';
 import {createDiagnostics} from '../src/testing/diagnostics.js';
 
-const all=canonicalQuestList(),old=all.slice(0,baseline.questCount),tail=all.slice(baseline.questCount);
-assert.equal(all.length,880);assert.equal(CONTENT_PACKS.length,9);assert.equal(CONTENT_CONSTELLATIONS.length,88);
+// #1175: this suite audits the completion of the Real Sky (revision 4). Chapter II,
+// published later, is outside its scope: every list below is the Real Sky alone.
+import {REAL_SKY_PACKS,REAL_SKY_CONSTELLATIONS} from '../src/campaign/content.js';
+const realPackIds=new Set(REAL_SKY_PACKS.map(p=>p.id));
+const all=canonicalQuestList().filter(q=>realPackIds.has(q.packId)),old=all.slice(0,baseline.questCount),tail=all.slice(baseline.questCount);
+assert.equal(all.length,880);assert.equal(REAL_SKY_PACKS.length,9);assert.equal(REAL_SKY_CONSTELLATIONS.length,88);
 assert.equal(createHash('sha256').update(JSON.stringify(originalCanonicalQuestList().slice(0,baseline.questCount))).digest('hex'),baseline.identityAndGridSha256,'All 500 original grid contracts remain verifiable; explicit #640 revisions have a separate audit');
-assert.equal(tail.length,380);assert.equal(history.current,4);
-assert.deepEqual(CONTENT_CONSTELLATIONS.map(iauForConstellation).sort(),IAU_CONSTELLATIONS.map(c=>c.abbr).sort(),'Exactly one of each official constellation');
-for(const c of CONTENT_CONSTELLATIONS)assert.equal(verifiedAstronomicalFigure(c)?.iau,iauForConstellation(c));
+assert.equal(tail.length,380);assert.ok(history.current>=4);
+assert.deepEqual(REAL_SKY_CONSTELLATIONS.map(iauForConstellation).sort(),IAU_CONSTELLATIONS.map(c=>c.abbr).sort(),'Exactly one of each official constellation');
+for(const c of REAL_SKY_CONSTELLATIONS)assert.equal(verifiedAstronomicalFigure(c)?.iau,iauForConstellation(c));
 for(const p of config.adventures){
  const entries=tail.filter(q=>q.packId===p.id),constellations=CONTENT_CONSTELLATIONS.filter(c=>c.packId===p.id);
  assert.equal(entries.length,p.constellations.length*10);assert.equal(constellations.length,p.constellations.length);
@@ -31,7 +35,7 @@ for(const p of config.adventures){
   assert(scores.some((score,i)=>i&&score<scores[i-1]),'Measured relief '+c.id);
  }
 }
-const summaries=canonicalAdventureSummary({});assert.equal(summaries.at(-1).quests,80);assert.equal(summaries.at(-1).constellations,8);
+const summaries=canonicalAdventureSummary({}).filter(s=>realPackIds.has(s.id));assert.equal(summaries.at(-1).quests,80);assert.equal(summaries.at(-1).constellations,8);
 const p={catalogueOrigin:3,solved:Object.fromEntries(old.filter(q=>q.legacyIndex!==null).map(q=>[q.legacyIndex,1])),canonicalQuestState:Object.fromEntries(old.filter(q=>q.legacyIndex===null).map(q=>[q.id,{solved:true,badges:{},stars:1}])),performances:{},badges:{},stars:{},challenges:{},xp:1000,shards:7};
 const before=structuredClone(p),access={entitlements:config.adventures.map(p=>p.id),cloudReady:true,signedIn:true};
 assert.equal(canonicalCampaignComplete(p),false);
@@ -46,7 +50,7 @@ for(const q of tail){
 assert(canonicalCampaignComplete(p));assert.deepEqual(p.solved,before.solved);
 for(const [id,state] of Object.entries(before.canonicalQuestState))assert.deepEqual(p.canonicalQuestState[id],state);
 const xp=p.xp,shards=p.shards;applyQuestVictory(p,tail.at(-1),{...facts,qualifying:false,seconds:60});assert.equal(p.xp,xp);assert.equal(p.shards,shards);
-assert(canonicalAdventureSummary(p).every(p=>p.completed===p.quests));
+assert(canonicalAdventureSummary(p).filter(s=>realPackIds.has(s.id)).every(p=>p.completed===p.quests));
 const complete={catalogueOrigin:4,solved:{},canonicalQuestState:{},performances:{},badges:{},stars:{},challenges:{},xp:0,shards:0};
 for(const q of all){
  assert.equal(canonicalCampaignQuestDecision(q,complete,{...access,entitlements:CONTENT_PACKS.map(p=>p.id)}).status,'ready','Fresh revision-4 account advances through every adventure: '+q.id);

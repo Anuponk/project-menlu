@@ -10,7 +10,7 @@ import mixedReplacements from '../../content/generated/logical-grids-v2.json' wi
 import onboardingReplacements from '../../content/generated/onboarding-grids-650.json' with {type:'json'};
 const diverseById=new Map(diverse.puzzles.map(q=>[q.id,q]));
 if(diverse.schema!=="lumen-grid-overrides-v1"||diverseById.size!==diverse.puzzles.length)throw Error("Invalid diversity override manifest");
-import {CONTENT_PACKS,CONTENT_CONSTELLATIONS,hasPackAccess} from "./content.js";
+import {CONTENT_PACKS,CONTENT_CONSTELLATIONS,REAL_SKY_PACKS,hasPackAccess} from "./content.js";
 import {playableQuest,playableQuestCount} from "./playable-quests.js";
 import {qualifyDifficulty} from "./difficulty.js";
 import {constellationCatchupAvailable,catalogueQuestDecision,questCompleted} from "./catalogue-access.js";
@@ -20,7 +20,7 @@ import {questRewardDefinition} from './quest-rewards.js';
 
 const slots=buildQuestDefinitions(publishedCatalogueQuests(),CONTENT_PACKS,CONTENT_CONSTELLATIONS);
 const added=new Map([...staged.quests,...fifth.quests,...completion.quests,...imaginary.quests].map(q=>[q.id,q]));
-if(imaginary.schema!=='lumen-chapter-ii-grids-v1'||imaginary.status!=='proof-audited'||imaginary.questCount!==imaginary.quests.length)throw Error('Invalid Chapter II grids');
+if(imaginary.schema!=='lumen-chapter-ii-grids-v1'||imaginary.status!=='proof-audited'||imaginary.questCount!==imaginary.quests.length)throw Error('chapter-ii-grids.json');
 if(staged.status!=="staged-only"||fifth.status!=='staging-proof-audited'||completion.schema!=='lumen-iau-completion-grids-v1'||completion.status!=='proof-audited'||completion.questCount!==completion.quests.length||added.size!==staged.quests.length+fifth.quests.length+completion.quests.length+imaginary.quests.length)throw Error("Invalid staged content");
 const originalAll=Object.freeze(slots.map(slot=>{
  const original=slot.legacyIndex===null?added.get(slot.id):playableQuest(slot.legacyIndex);
@@ -29,7 +29,7 @@ const originalAll=Object.freeze(slots.map(slot=>{
  const replacement=diverseById.get(slot.id);
  if(replacement&&(replacement.packId!==slot.packId||replacement.ordinal!==slot.ordinal))throw Error("Invalid diversity override target "+slot.id);
  const grid=replacement||original;
- return Object.freeze({...slot,rewards:questRewardDefinition(slot,{total:slots.filter(q=>q.constellationId===slot.constellationId).length}),size:grid.size??grid.reg.length,reg:grid.reg,sol:grid.sol,audit:grid.audit??null,difficulty:qualifyDifficulty(grid),family:grid.family??null});
+ return Object.freeze({...slot,rewards:questRewardDefinition(slot,{total:slots.filter(q=>q.constellationId===slot.constellationId).length}),size:grid.size??grid.reg.length,reg:grid.reg,sol:grid.sol,audit:grid.audit??null,...(grid.logical?{logical:grid.logical}:{}),difficulty:qualifyDifficulty(grid),family:grid.family??null});
 }));
 // Gameplay revisions are separate from immutable membership/access origins.
 // Existing completion/rewards keep their stable IDs; only active boards expire.
@@ -91,7 +91,13 @@ export function canonicalScopeProgress(progress={},scope={},quests=all){
  const completed=members.filter(q=>questCompleted(q,progress)).length,total=members.length;
  return {total,completed,complete:total>0&&completed===total,badges,mastered:total>0&&badges.mastery===total};
 }
-export function canonicalCampaignComplete(progress={},quests=all){
+// #1175: « the campaign » is the Real Sky (Chapter I). Its end keeps its own celebration
+// and statistics whatever is published after it; later chapters are announced by the
+// chapter transition, never by a longer campaign.
+const realSkyPackIds=new Set(REAL_SKY_PACKS.map(pack=>pack.id));
+const realSky=Object.freeze(all.filter(q=>realSkyPackIds.has(q.packId)));
+export function realSkyQuestList(){return [...realSky]}
+export function canonicalCampaignComplete(progress={},quests=realSky){
  return canonicalScopeProgress(progress,{},quests).complete;
 }
 export function canonicalQuestMilestone(quest,quests=all){
