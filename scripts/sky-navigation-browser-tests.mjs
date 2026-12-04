@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import {verifyCelestialUX} from './celestial-ux-browser.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
-import {connectBrowser,closeBrowser,acknowledgeLearningMilestones} from './cdp-client.mjs';
+import {connectBrowser,closeBrowser,acknowledgeLearningMilestones,navigateAndWait} from './cdp-client.mjs';
 import {CONTENT_CONSTELLATIONS,CONTENT_PACKS} from '../src/campaign/content.js';
 // #1175: until Chapter I is finished the player's map holds its nine adventures only.
 const REAL_SKY_PACKS=CONTENT_PACKS.filter(pack=>pack.skyId==='real-sky').length;
@@ -47,7 +47,7 @@ const rows='[...document.querySelectorAll("#v2Sky .v2-quest-row")]';
 const victory='(()=>{const s=lumenDiagnostics.snapshot();lumenDiagnostics.setBoard(s.puz.sol.map(c=>Array.from({length:s.n},(_,i)=>i===c?2:0)))})()';
 async function reseed(progress){
  await evaluate(`localStorage.setItem('lumenQaProgressV1',${JSON.stringify(JSON.stringify(progress))});localStorage.removeItem('lumenQaActiveAttemptV1');localStorage.removeItem('lumenActiveAttemptV1');localStorage.removeItem('lumenQualifyingStartsV1')`);
- await send('Page.reload',{ignoreCache:true});await sleep(500);await ready();await acknowledgeLearningMilestones(evaluate);
+ await navigateAndWait({send,evaluate},'Page.reload',{ignoreCache:true});await ready();await acknowledgeLearningMilestones(evaluate);
 }
 
 const results=[];
@@ -57,7 +57,7 @@ try{
   await send('Emulation.setDeviceMetricsOverride',{...viewport,deviceScaleFactor:1});
   await send('Emulation.setTouchEmulationEnabled',{enabled:viewport.mobile,maxTouchPoints:1});
   const fixture=await send('Page.addScriptToEvaluateOnNewDocument',{source:'localStorage.clear();localStorage.setItem("lumenQaProgressV1",JSON.stringify({solved:{0:1,1:1},badges:{historical:1},performances:{0:{version:3,badges:{autonomy:true,speed:true,noError:true,mastery:true}}}}));localStorage.setItem("lumenSound","off");localStorage.setItem("lumenTutorialSeen","1");localStorage.setItem("lumenQaTutorialSeen","1");localStorage.setItem("lumenQaTutorialCompletedV1","1");localStorage.setItem("lumenWelcomeDayV1",new Date().toLocaleDateString("en-CA"));localStorage.setItem("lumenInstallLater",String(Date.now()));localStorage.setItem("lumenPushChoice","later");'});
-  await send('Page.navigate',{url:url.href});await ready(true);await sleep(1500);await ready();await send('Page.removeScriptToEvaluateOnNewDocument',{identifier:fixture.identifier});await acknowledgeLearningMilestones(evaluate);
+  await navigateAndWait({send,evaluate},'Page.navigate',{url:url.href});await ready(true);await sleep(1500);await ready();await send('Page.removeScriptToEvaluateOnNewDocument',{identifier:fixture.identifier});await acknowledgeLearningMilestones(evaluate);
   await overview();const original=await snapshot();
   // #985: « À compléter » keeps only constellations still missing a quest or a badge.
   await click('#v2Sky .v2-sky-filter');
@@ -233,7 +233,7 @@ try{
   await click('#skyRevealNext');
   assert.doesNotMatch(await evaluate('document.getElementById("adventureNoticeTitle").textContent'),/Aventure terminée/,'An Adventure with unplayed canonical quests must not celebrate completion');
   const won=await snapshot();assert.equal(won.progress.solved[CONTENT_PACKS[0].questCount],undefined);
-  await send('Page.reload',{ignoreCache:true});await sleep(500);await ready();assert.equal((await snapshot()).levelIndex,CONTENT_PACKS[0].questCount-1);assert.deepEqual((await snapshot()).progress,won.progress);
+  await navigateAndWait({send,evaluate},'Page.reload',{ignoreCache:true});await ready();assert.equal((await snapshot()).levelIndex,CONTENT_PACKS[0].questCount-1);assert.deepEqual((await snapshot()).progress,won.progress);
   results.push({viewport,facts:true,filters:true,lockedAdventure:true,replay:true,accessPreserved:true,browsingIsolated:true,completion:true});
  }
  const astronomy=await verifyAstronomicalRendering({send,evaluate},url);
