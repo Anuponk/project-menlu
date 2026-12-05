@@ -23,6 +23,16 @@ explicitement non mesurés.
 Joueurs 360° réutilise Auth, l'adhésion Lumen, les profils, les projections de
 progression et le commerce existants. La pagination est serveur, par 25 comptes.
 Le détail expose les fenêtres de 7 et 30 jours et les sources mesurables.
+Sur cet onglet seulement, les périodes prédéfinies sont glissantes et vont jusqu'à
+l'instant présent : « 24 h » couvre les dernières 24 heures, « 7 j » les 7 derniers
+jours. Les dates choisies et les autres onglets gardent des jours complets,
+Europe/Paris. L'option « Actifs sur la période », cochée par défaut, ne liste que
+les comptes ayant commencé une tentative de campagne ou un Défi du jour dans la
+fenêtre ; décochée, tous les comptes sont listés. Un compte porteur d'une capacité
+interne reste masqué, sauf s'il porte aussi la capacité `real_player`, qui le
+déclare vrai joueur (`20261204210000_cockpit_players_window_1213.sql`). Cette
+migration et `scripts/fixtures/cockpit-players-window.sql` ne sont pas rejouées par
+la CI, les workflows étant gelés (#1039).
 L'export concerne les résultats chargés et son libellé indique la page lorsqu'une
 pagination serveur s'applique.
 
