@@ -2426,6 +2426,12 @@ untouched. A successful archive reloads once to install coherent memory; the
 recognized record no longer exists on the next pass. This is not generic
 reconciliation or deletion of uncertain achievements, and never writes cloud.
 
+The reset epoch comes from the verified profile, but its stored grid version
+can lag behind the current catalogue until the first new-grid victory is
+confirmed. Reset retirement leaves a current-catalogue win in the queue when
+its reset epoch matches the verified profile. This does not retire previous-grid
+intents or relax server validation.
+
 Canonical victory capture is serialized for the exact account/client, stable
 quest, attempt and reset while its asynchronous write/read-back is in flight.
 Different contexts remain independent; an old completion cannot clear a newer

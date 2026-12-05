@@ -1031,7 +1031,7 @@ const {loadLumenProfile,saveLumenNickname,loadEntitlements,loadInternalCapabilit
   // An existing account must cover the guest before its cache can be replaced.
   if(currentOwner===accountId&&Object.values(cloud.canonicalQuestState||{}).some(entry=>entry?.resetRevision>0)){
    hydrationStage='canonical_start_recovery';
-   await canonicalVictoryOutbox.retireQuestResets(accountId,cloud,{sessionValid});
+   await canonicalVictoryOutbox.retireQuestResets(accountId,cloud,{sessionValid,gridRevisionForQuest:id=>canonicalQuestById(id)?.gridRevision});
    if(!sessionValid())return;
    if(await installVerifiedQuestResets(localStorage,cloud,{userId:accountId,sessionValid})){
     location.reload();return;
