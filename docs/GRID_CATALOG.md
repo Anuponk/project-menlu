@@ -438,10 +438,10 @@ les familles du générateur et les graines choisies. `petite-ourse-grid-tests.m
 vérifie ces propriétés et reconstitue les deux versions sans serveur.
 
 La révision 2 reste disponible pour les défis et les grilles du jour qui la
-référencent. Dans le bilan, un record de révision 2 est présenté à part
-(« Record sur l’ancienne grille »), jamais pris pour le chrono de la révision 3.
-Le rejeu ajoute un nouveau chrono sans écraser l’ancien, en conservant
-l’avancement et les badges ; la preuve locale ne remplace pas la recette SQL.
+référencent. Le bilan conserve un seul record personnel pour la Petite Ourse :
+le chrono acquis reste le record tant qu’un rejeu ne fait pas mieux. Les
+badges restent acquis. Le serveur conserve les temps officiels par version,
+sans les recopier dans le classement de la nouvelle grille.
 
 La migration `20261204223000_petite_ourse_grid_v3_1226.sql` ne réécrit aucun
 profil ni score. Elle accepte une projection 2 strictement inchangée lors d’une
