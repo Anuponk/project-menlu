@@ -801,6 +801,11 @@ jobs:
           sed -n '/^create or replace function lumen_commands.petite_ourse_previous_grid(/,/^\$\$;/p' \
             supabase/migrations/20261205001500_targeted_real_sky_grid_v4_1229.sql \
             | psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1
+          # The implementation is in lumen_test; the published wrapper was
+          # loaded only into lumen_competition_test by the earlier fixture.
+          sed -n '/^create or replace function public.lumen_competition_ranking(/,/^\$\$;/p' \
+            supabase/migrations/20261129120420_competition_paged_rankings_v2.sql \
+            | psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1
           psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 \
             -f supabase/migrations/20261205130000_retain_revised_quest_acquisitions.sql \
             -f supabase/migrations/20261205130000_retain_revised_quest_acquisitions.sql \
