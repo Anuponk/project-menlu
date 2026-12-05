@@ -157,11 +157,11 @@ export function createDurableCanonicalVictoryOutbox(storage,{fallback=browserSto
  }
  // Explicit operator reset revokes these intents. Archive original bytes before
  // retirement; this is never presented as a successful victory acknowledgement.
- async function retireQuestResets(userId,profile,{sessionValid=()=>true}={}){
+ async function retireQuestResets(userId,profile,{sessionValid=()=>true,gridRevisionForQuest=()=>undefined}={}){
   if(namespace!=='Canonical')throw Error('Quest reset requires canonical outbox');
   const inspection=await scan(userId);let count=0;
   for(const copies of inspection.groups){
-   const entry=copies[0].entry;if(!obsoleteQuestIntent(entry,profile))continue;
+   const entry=copies[0].entry;if(!obsoleteQuestIntent(entry,profile,gridRevisionForQuest(entry.questId)))continue;
    if(!inspection.complete||inspection.issues.length||!sessionValid())throw Error('Quest reset outbox inspection incomplete');
    const revision=questResetRevision(profile.canonicalQuestState[entry.questId]);
    const key='lumenQuestResetIntentArchiveV1:'+userId+':'+revision+':'+encodeURIComponent(copies[0].key);
