@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { connectBrowser, navigateAndWait, acknowledgeLearningMilestones } from './cdp-client.mjs';
 import { canonicalQuestList } from '../src/campaign/canonical-quests.js';
+import { verifySkyChapterNavigation } from './v2-sky-chapter-browser.mjs';
 
 const { send, evaluate, errors } = await connectBrowser();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -78,6 +79,11 @@ try {
       }));
     }`;
     const click = (selector) => evaluate(`document.querySelector(${JSON.stringify(selector)}).click()`);
+    async function capturePortrait(name) {
+      if (!process.env.LUMEN_SKY_CAPTURE_DIR) return;
+      const { data } = await send('Page.captureScreenshot', { format: 'png' });
+      fs.writeFileSync(process.env.LUMEN_SKY_CAPTURE_DIR + '/' + name + '.png', Buffer.from(data, 'base64'));
+    }
     const caption = () => evaluate(`({
       adventure: v2Sky.querySelector('.v2-sky-page').textContent,
       constellation: v2Sky.querySelector('.v2-compact-panel')?.dataset.constellationId,
@@ -112,18 +118,29 @@ try {
       const rows=[...v2Sky.querySelectorAll('.v2-quest-row')];
       const nav=document.querySelector('#v2Nav').getBoundingClientRect();
       return {numbers:rows.map(r=>+r.querySelector('.v2-quest-number').textContent),
-        lines:[...new Set(rows.map(r=>r.getBoundingClientRect().top))],
+        lines:Object.values(rows.reduce((counts,row)=>{const top=row.getBoundingClientRect().top;counts[top]=(counts[top]||0)+1;return counts},{})),
         states:[...new Set(rows.map(r=>r.dataset.state))],
         fits:rows.every(r=>r.getBoundingClientRect().bottom<=nav.top),
         badges:rows.map(r=>r.querySelectorAll('.v2-quest-badge').length)};
     })()`);
     let layout = await snapshot();
     assert.deepEqual(layout.numbers, [1,2,3,4,5,6,7,8,9,10]);
-    assert.equal(layout.lines.length, 2);
+    // Dismiss the first-visit badge tip through its own button. While it occupies
+    // space the same fit check is allowed to keep the smaller journey.
+    await evaluate("v2Sky.querySelector('.v2-hint-close')?.click() ?? null");
+    await sleep(100);
+    layout = await snapshot();
+    assert.deepEqual(layout.lines, [4,3,3], 'Pixel 6 has room for 4/3/3');
+    await capturePortrait('pixel-6-4-3-3');
     assert.ok(layout.fits, 'ten quests fit in the Pixel 6 portrait');
     assert.ok(layout.badges.every((count) => count === 4));
     await swipe('.v2-compact-rail');
     assert.equal((await caption()).adventure, first.adventure, '#1083: constellation swipe leaves adventure alone');
+    assert.notEqual((await caption()).constellation, first.constellation);
+    await swipe('.v2-quest-rows', -1);
+    assert.deepEqual(await caption(), first, 'swiping across quest buttons changes only the constellation');
+    assert.equal(await evaluate("document.getElementById('skyReveal').hidden"), true, 'the swipe does not open a quest');
+    await swipe('.v2-quest-rows');
     assert.notEqual((await caption()).constellation, first.constellation);
     await click('[data-v2-constellation-step="-1"]');
     assert.deepEqual(await caption(), first);
@@ -164,12 +181,12 @@ try {
     assert.equal(await evaluate('window.__revisedReads'), 1, 'one grouped read for ranks and inherited time');
     await click('.v2-quest-row[data-state=locked]');
     assert.ok(await evaluate("v2Sky.querySelector('.v2-quest-reason:not([hidden])')?.textContent.length"));
-    await click('[data-badges-view=true]');
-    assert.equal(await evaluate("getComputedStyle(v2Sky.querySelector('.v2-quest-time')).display"), 'none');
+    assert.equal(await evaluate("v2Sky.querySelectorAll('[data-badges-view]').length"), 0);
+    assert.notEqual(await evaluate("getComputedStyle(v2Sky.querySelector('.v2-quest-time')).display"), 'none');
+    assert.equal(await evaluate("v2Sky.querySelectorAll('.v2-detail-count').length"), 4);
     await click('.v2-detail-badges');
     assert.equal(await evaluate("!document.querySelector('#badgeRulesModal').hidden"), true);
     await click('#closeBadgeRules');
-    await click('[data-badges-view=false]');
     await click('.v2-detail-fact');
     assert.equal(await evaluate("document.querySelector('#constellationFact').open"), true);
     await click('#constellationFact header button');
@@ -197,17 +214,53 @@ try {
     await click('[data-v2-step="1"]');
     assert.equal(await evaluate("!document.querySelector('#adventureNotice').hidden"), true);
     assert.equal((await caption()).adventure, adventure);
-    for (const [locale, title] of [['fr','Quêtes'], ['en','Quests'], ['es','Misiones']]) {
+    await open({width:390,height:779,variant:'mixed'});
+    await evaluate("v2Sky.querySelector('.v2-hint-close')?.click() ?? null");
+    await sleep(100);
+    const short = await snapshot();
+    assert.deepEqual(short.lines, [5,5], 'a shorter portrait uses 5/5 before scrolling');
+    assert.ok(short.fits, 'both shorter rows stay above the navigation');
+    await capturePortrait('portrait-court-5-5');
+    assert.equal((await snapshot()).numbers.length, 10);
+    for (const [locale, title, badgeLabel] of [['fr','Quêtes','Badges'], ['en','Quests','Badges'], ['es','Misiones','Insignias']]) {
       await open({width:320,height:480,variant:'mixed',locale});
-      assert.equal(await evaluate("v2Sky.querySelector('[data-badges-view=false]').textContent"), title);
+      assert.equal(await evaluate("v2Sky.querySelector('.v2-detail-list-title').textContent"), title);
+      assert.equal(await evaluate("v2Sky.querySelector('.v2-detail-badges').textContent"), badgeLabel);
+      await evaluate("document.documentElement.style.fontSize='200%'");
+      await sleep(100);
+      assert.deepEqual((await snapshot()).lines, [5,5]);
+      if (locale === 'fr') {
+        const before = await caption();
+        const point = await evaluate(`(()=>{
+          const panel=v2Sky.querySelector('.v2-compact-panel');
+          v2Sky.scrollTop += panel.getBoundingClientRect().top-v2Sky.getBoundingClientRect().top;
+          return {x:v2Sky.clientWidth/2,y:v2Sky.getBoundingClientRect().top+165,top:v2Sky.scrollTop};
+        })()`);
+        await send('Input.dispatchTouchEvent', {type:'touchStart',touchPoints:[{x:point.x,y:point.y}]});
+        for (const distance of [25,65,125])
+          await send('Input.dispatchTouchEvent', {type:'touchMove',touchPoints:[{x:point.x,y:point.y-distance}]});
+        await send('Input.dispatchTouchEvent', {type:'touchEnd',touchPoints:[]});
+        await sleep(180);
+        assert.ok(await evaluate('v2Sky.scrollTop') > point.top, 'vertical swipe over the quest panel scrolls');
+        assert.deepEqual(await caption(), before);
+      }
       const geometry = await evaluate(`(()=>{
-        document.documentElement.style.fontSize='200%';
         v2Sky.scrollTop=v2Sky.scrollHeight;
         const fact=v2Sky.querySelector('.v2-detail-fact').getBoundingClientRect();
         return {vertical:v2Sky.scrollTop>0,horizontal:v2Sky.scrollWidth>v2Sky.clientWidth+1,
           factVisible:fact.bottom<=v2Sky.getBoundingClientRect().bottom+1};
       })()`);
       assert.deepEqual(geometry, {vertical:true,horizontal:false,factVisible:true}, locale);
+    }
+    for (const [variant, mastered] of [['mastered',true],['almost-mastered',false]]) {
+      await open({width:412,height:915,variant});
+      const mastery = await evaluate(`({
+        gold:v2Sky.querySelector('.v2-sky-summary').dataset.mastered==='true',
+        label:v2Sky.querySelector('.v2-sky-mastered')?.textContent??null,
+        percentage:v2Sky.querySelector('.v2-sky-progress').value
+      })`);
+      assert.deepEqual(mastery, {gold:mastered,label:mastered?'✦ Maîtrisée':null,percentage:mastered?100:99});
+      if (mastered) await capturePortrait('pixel-6-aventure-maitrisee');
     }
     await send('Emulation.setTouchEmulationEnabled', { enabled: false });
     await open({ width: 1366, height: 768, variant: 'mixed' });
@@ -218,6 +271,7 @@ try {
     assert.equal((await state()).rows, 10);
     results.push({ compactPortrait: 'Pixel 6 and 320 × 480 at 200%', locale: ['fr','en','es'], inheritedStats: true });
   }
+  results.push(await verifySkyChapterNavigation({ open, send, evaluate, sleep }));
   // #1101: choose the owned canonical frontier, including the final adventure.
   await open({ width: 390, height: 804, variant: 'frontier' });
   assert.equal(
@@ -430,7 +484,7 @@ try {
           const card=v2Sky.querySelector('.v2-card');
           card.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId:1,clientX:40,clientY:300}));
           card.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1,clientX:40+${dx},clientY:300+${dy}}));
-          if(${dy}===0)card.click();
+          if(${dy}===0)card.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,detail:1}));
         })()`);
         assert.equal(await evaluate('v2Sky.dataset.mode'), 'overview');
         assert.equal(await evaluate("v2Sky.querySelector('.v2-sky-adventure').textContent"), title);
@@ -1029,7 +1083,7 @@ try {
     await evaluate(`(()=>{const r=document.querySelector('#v2Sky .v2-quest-row');const y=${row.y + row.height / 2};
       r.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,clientX:320,clientY:y,pointerId:9}));
       r.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,clientX:80,clientY:y+4,pointerId:9}));
-      r.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:80,clientY:y+4}))})()`);
+      r.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,detail:1,clientX:80,clientY:y+4}))})()`);
     await sleep(200);
     assert.deepEqual(
       await evaluate(
@@ -1475,10 +1529,14 @@ try {
       'Les Abysses follows adventure 9: ten named cards, every drawing hidden, nothing recorded',
     );
     await go(`document.querySelector('#v2Sky [data-v2-step="-1"]').click()`);
+    assert.equal((await state()).mode, 'chapter');
+    await go(`document.querySelector('#v2Sky [data-v2-step="-1"]').click()`);
     const real = await skyHead();
     assert.equal(real.chapter, 'Chapitre I · Le Ciel réel');
     assert.equal(real.page, 'Chapitre I · Aventure 9 / 19');
     assert.equal(real.veiled, 0, 'real drawings stay visible');
+    await go(`document.querySelector('#v2Sky [data-v2-step="1"]').click()`);
+    assert.equal((await state()).mode, 'chapter');
     await go(`document.querySelector('#v2Sky [data-v2-step="1"]').click()`);
     assert.equal((await skyHead()).adventure, 'Les Abysses', 'the same arrows and swipe lead back');
   }

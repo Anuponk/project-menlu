@@ -2347,6 +2347,8 @@ function setupMobileAuth(){
    const id=button.dataset.qaScenario;
    button.setAttribute("aria-pressed",String(qaScenario===id));
    button.onclick=()=>{
+     // Leave Analytics before restarting the app with its local QA profile.
+     if(v2Shell.active())adminAnalytics?.close();
      const url=new URL(location.href);
      url.searchParams.set("qa","new");url.searchParams.set("qaFresh","1");url.searchParams.set("qaScenario",id);
      location.href=url.pathname+url.search+url.hash;
@@ -6897,14 +6899,15 @@ const chapterMapModel=()=>mapCatalogueOverride||playerMapModel();
 // In a QA scenario the « seen » mark stays in the QA profile: the real account keeps its own.
 const chapterSeenStorageKey=(id,owner)=>(qaActive?'lumenQa':'')+chapterSeenKey(id,owner);
 function chapterSeen(id){try{return localStorage.getItem(chapterSeenStorageKey(id,lumenUser?.id))==='1'}catch(_){return false}}
-function showChapterTransition(due,preview=false,opening=null){
+function showChapterTransition(due,preview=false,opening=null,replayOrigin=null){
  const owner=lumenUser?.id??null;
  // The real drawings of the finished constellations, one wave per adventure.
  const waves=due.packs.map(pack=>(pack.constellations??[]).map(entry=>{const figure=verifiedAstronomicalFigure(entry);return figure?{id:entry.id,pts:figure.pts,edges:figure.edges}:null}).filter(Boolean));
- const done=()=>{if(!preview)try{localStorage.setItem(chapterSeenStorageKey(due.finished.id,owner),'1')}catch(_){}};
- return chapterCelebration.show({waves,opening,
+ const replay=!!replayOrigin;
+ const done=()=>{if(!preview&&!replay)try{localStorage.setItem(chapterSeenStorageKey(due.finished.id,owner),'1')}catch(_){}};
+ return chapterCelebration.show({waves,opening,replay,returnFocus:replayOrigin??document.activeElement,
   labels:{finished:t(due.finished.titleKey+'Finished'),next:t(due.next.titleKey),copy:t('chapter.transitionCopy'),
-   explore:t('chapter.explore',{name:adventureDisplayName(due.pack,t)}),later:t('chapter.later'),skip:t('chapter.skip')},
+   explore:t('chapter.explore',{name:adventureDisplayName(due.pack,t)}),later:t(replay?'fact.close':'chapter.later'),skip:t('chapter.skip')},
   onLater:done,
   onExplore:()=>{done();
    const overlay=document.getElementById('endgameOverlay');if(overlay)overlay.hidden=true;
@@ -6924,6 +6927,16 @@ function maybeShowChapterTransition(lastVictory=null){
  if(chapterPreview||qaActive&&!qaScenario)return false;
  const due=chapterTransitionDue({model:chapterMapModel(),progress:lumenProgress,quests:canonicalQuestList(),seen:chapterSeen});
  return due?showChapterTransition(due,false,lastVictory):false;
+}
+// #1228: consult the same scene from Mon ciel without consulting or recording
+// the first-announcement marker. A live, completed chapter remains the authority.
+function chapterReplayModel(){
+ return chapterTransitionDue({model:chapterMapModel(),progress:lumenProgress,quests:canonicalQuestList()});
+}
+function replayChapterTransition(origin){
+ if(chapterCelebration.active())return false;
+ const due=chapterReplayModel();
+ return due?showChapterTransition(due,false,null,origin):false;
 }
 function previewChapterTransition(){
  if(celebrated||pendingVictoryView||chapterCelebration.active())return false;
@@ -7046,6 +7059,7 @@ function ensureV2Sky(){
  const v2SkyModel=()=>mapCatalogueOverride||playerMapModel();
  v2Sky=createV2Sky({document,t,getModel:v2SkyModel,getProgress:()=>lumenProgress,
  adventureRank:id=>v2AdventurePosition.load(id),onRender:()=>v2Shell.render(),
+ chapterComplete:()=>!!chapterReplayModel(),onChapterReplay:replayChapterTransition,
  onRanking:(pack,origin)=>ensureV2Competition().open({mode:'rankings',adventureId:pack.id,origin}),
  getSelectedConstellationId:()=>skyNavigation.selectedConstellation()?.id,
  getSelectedPackId:()=>{
@@ -7057,7 +7071,7 @@ function ensureV2Sky(){
  unlocked:(entry,pack)=>!!pack.accessible&&canonicalQuestList().some(q=>q.constellationId===entry.id&&(mapQuestAccess(q).status==='ready'||questIsCompleted(lumenProgress,q.id))),
  displayName:entry=>skyNavigation.displayName(entry),
  onConstellation:entry=>skyNavigation.open({detail:true,constellationId:entry.id}),
- onLocked:(pack,origin)=>skyNavigation.showLocked(pack,origin,'v2_sky'),
+ onLocked:(pack,origin,source='v2_sky')=>skyNavigation.showLocked(pack,origin,source),
  // V2 detail (#1081): rows read the V1 access decision, lock reason and official record;
  // playing or reviewing a quest clicks the V1 card, so its holds and guards still apply.
  questInfo:quest=>{const access=mapQuestAccess(quest),solved=questIsCompleted(lumenProgress,quest.id);

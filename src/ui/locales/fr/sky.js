@@ -10,6 +10,8 @@ export default Object.freeze({
   'chapter.imaginarySky': "Chapitre II · Le Ciel imaginaire",
   'chapter.realSkyFinished': "Chapitre I terminé · Le Ciel réel",
   'chapter.traceHidden': "tracé à révéler",
+  'chapter.accessCondition': "Termine toutes les quêtes du Chapitre I pour accéder au Chapitre II.",
+  'chapter.replay': "Revoir la célébration",
   'chapter.transitionCopy': "Toutes les constellations du ciel réel brillent. Dans leur reflet, une lueur monte des profondeurs.",
   'chapter.explore': "Explorer {name}",
   'chapter.later': "Plus tard",

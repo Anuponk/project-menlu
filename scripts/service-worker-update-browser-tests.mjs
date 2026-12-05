@@ -66,8 +66,15 @@ try{
  await until(`document.querySelector('meta')?.content.startsWith('1.11.1+2 ')&&!!window.codeRevision`);
  assert.equal(await evaluate('window.codeRevision'),1,'Reproduce the old worker/HTTP-cache mismatch');
  // Upgrade an already controlled tab, rather than merely testing a fresh install.
- upgrade=true;await evaluate('(async()=>{const r=await navigator.serviceWorker.ready;await r.update()})()',true);
- await until('window.codeRevision===2');
+ const beforeWorkerUpdate=await evaluate('performance.timeOrigin');
+ upgrade=true;
+ try{
+  await evaluate('(async()=>{const r=await navigator.serviceWorker.ready;await r.update()})()',true);
+ }catch(error){
+  // Activation can reload the controlled tab before CDP returns the update promise.
+  if(!error.message.includes('Inspected target navigated or closed'))throw error;
+ }
+ await until(`performance.timeOrigin!==${beforeWorkerUpdate}&&window.codeRevision===2`);
  await until(`(async()=>{const c=await caches.open('${activeCache}');return !!(await c.match('/src/persistence/cloud-profile.js'))})()`);
  assert(requests.some(r=>r.path==='/src/persistence/cloud-profile.js'&&r.revision===2));
  // A release with an identical worker is discovered on a foreground return.

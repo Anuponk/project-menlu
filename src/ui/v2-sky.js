@@ -7,7 +7,7 @@ import { celestialMastered, celestialScope, questHasMissingBadges } from './cele
 import { astronomicalIllumination, astronomicalPrimarySvg } from './astronomical-reference-svg.js';
 import { adventureDisplayName } from './adventure-copy.js';
 import { attachSwipe } from './v2-swipe.js';
-import { chapterHeading, chapterOfPack, constellationTraceHidden } from '../campaign/chapters.js';
+import { CHAPTERS, chapterBoundary, chapterHeading, chapterOfPack, constellationTraceHidden } from '../campaign/chapters.js';
 
 // D15: quests and badges count alike; 100 % is reserved to mastery.
 export function completionPercent(scope) {
@@ -83,6 +83,8 @@ export function createV2Sky({
   getSelectedConstellationId = () => null,
   adventureRank = () => null,
   onRanking = () => {},
+  chapterComplete = () => false,
+  onChapterReplay = () => {},
   onRender = () => {},
   questsOf,
   packQuests,
@@ -110,6 +112,8 @@ export function createV2Sky({
   );
   let packId = null;
   let compactId = null;
+  let onCompactStep = null;
+  let atChapterBoundary = false;
   let activeId = null;
   let entryContext = null;
   portrait.addEventListener('change', () => {
@@ -128,19 +132,29 @@ export function createV2Sky({
   // survives constellation and adventure arrows.
   let detailId = null;
   let filter = false;
-  let badgesView = false;
   let revealed = null;
   // Keep the dialog origin connected through asynchronous rank refreshes.
   let badgeRulesButton = null;
-  // D45: swipe = the arrows (adventure on the overview, constellation in the detail).
-  attachSwipe(root, (delta) => {
-    if (detailId) return detailStep(delta);
-    step(delta);
-    // A horizontal stroke at the boundary must not activate the card under it.
+  // Keep the click guard on the stable root, even when a swipe replaces its target.
+  attachSwipe(root, (delta, target) => {
+    if (atChapterBoundary) step(delta);
+    else if (!portrait.matches && detailId) return detailStep(delta);
+    else if (!portrait.matches || target.closest('.v2-sky-summary')) step(delta);
+    else if (target.closest('.v2-compact-rail,.v2-compact-panel')) onCompactStep?.(delta);
+    else return false;
     return true;
-  }, { enabled: () => !portrait.matches });
+  });
+  const rowObserver = new document.defaultView.ResizeObserver(fitQuestRows);
+  function fitQuestRows() {
+    const panel = root.querySelector('.v2-compact-panel');
+    if (!panel || root.hidden || !root.clientHeight) return;
+    const fullJourney = panel.querySelectorAll('.v2-quest-row').length === 10;
+    panel.classList.toggle('has-three-quest-rows', fullJourney);
+    if (fullJourney && root.scrollHeight > root.clientHeight + 1)
+      panel.classList.remove('has-three-quest-rows');
+  }
 
-  const packs = () => (getModel()?.skies ?? []).flatMap((sky) => sky.packs ?? []);
+  const packs = (model = getModel()) => (model?.skies ?? []).flatMap((sky) => sky.packs ?? []);
   const el = (tag, className, text) => {
     const node = document.createElement(tag);
     if (className) node.className = className;
@@ -239,23 +253,57 @@ export function createV2Sky({
     return svg;
   }
 
+  function adventureArrow(delta, disabled) {
+    const button = el('button', 'v2-sky-step', delta < 0 ? '‹' : '›');
+    button.type = 'button';
+    button.dataset.v2Step = String(delta);
+    button.setAttribute('aria-label', t(delta < 0 ? 'v2.previousAdventure' : 'v2.nextAdventure'));
+    button.disabled = disabled;
+    button.addEventListener('click', () => step(delta, button));
+    return button;
+  }
+
+  function crossesChapter(id, delta, boundary = chapterBoundary(getModel())) {
+    return !!boundary && id === (delta > 0 ? boundary.before.id : boundary.after?.id);
+  }
+
+  function showChapterPage(origin) {
+    atChapterBoundary = true;
+    detailId = null;
+    render();
+    root.scrollTop = 0;
+    if (origin) root.querySelector('.v2-chapter-title')?.focus({ preventScroll: true });
+    return true;
+  }
+
+  function chapterCanAdvance(boundary, complete = chapterComplete()) {
+    return !!boundary?.after && (boundary.after.preview || complete);
+  }
+
   function step(delta, origin) {
-    const all = packs();
+    const model = getModel();
+    const all = packs(model);
+    const boundary = chapterBoundary(model);
+    if (!atChapterBoundary && crossesChapter(packId, delta, boundary)) return showChapterPage(origin);
+    if (atChapterBoundary && delta > 0 && !chapterCanAdvance(boundary)) return false;
     const index = all.findIndex((pack) => pack.id === packId);
-    const next = all[index + delta];
+    const next = atChapterBoundary
+      ? (delta < 0 ? boundary?.before : boundary?.after)
+      : all[index + delta];
     if (!next) return false;
-    // D18: a locked adventure opens the shop; the current page stays.
+    // A locked adventure opens the existing offer. In Chapter II, eligibility
+    // determines whether the offer is available before we reach this branch.
     if (!next.accessible) {
-      onLocked(next, origin);
+      onLocked(next, origin ?? root.querySelector('.v2-chapter-explore'), atChapterBoundary ? 'chapter_transition' : undefined);
       return true;
     }
     hintUntil = 0;
+    atChapterBoundary = false;
     packId = next.id;
     compactId = null;
     revealed = null;
     render();
     root.scrollTop = 0;
-    // At either end the arrow just used is disabled: keep focus on the other one.
     if (origin || !portrait.matches) {
       (
         root.querySelector(`[data-v2-step="${delta}"]:not(:disabled)`) ??
@@ -265,13 +313,57 @@ export function createV2Sky({
     return true;
   }
 
+  function renderChapterPage(boundary) {
+    const [finished, next] = CHAPTERS;
+    const complete = chapterComplete();
+    const page = el('section', 'v2-chapter-page');
+    const card = el('div', 'v2-chapter-card');
+    const title = el('h3', 'v2-chapter-title', t(next.titleKey));
+    title.id = 'v2SkyChapterTitle';
+    title.tabIndex = -1;
+    page.setAttribute('aria-labelledby', title.id);
+    card.append(
+      el('p', 'v2-chapter-from', t(complete ? finished.titleKey + 'Finished' : finished.titleKey)),
+      title,
+      el('p', 'v2-chapter-copy', t(complete ? 'chapter.transitionCopy' : 'chapter.accessCondition')),
+    );
+    if (complete) {
+      const actions = el('div', 'v2-chapter-actions');
+      const replay = el('button', 'v2-chapter-replay', t('chapter.replay'));
+      replay.type = 'button';
+      replay.setAttribute('aria-haspopup', 'dialog');
+      replay.addEventListener('click', () => onChapterReplay(replay));
+      if (boundary.after) {
+        const explore = el('button', 'v2-chapter-explore', t('chapter.explore', { name: adventureDisplayName(boundary.after, t) }));
+        explore.type = 'button';
+        explore.addEventListener('click', () => step(1, explore));
+        actions.append(explore);
+      }
+      actions.append(replay);
+      card.append(actions);
+    }
+    page.append(adventureArrow(-1, false), card, adventureArrow(1, !chapterCanAdvance(boundary, complete)));
+    root.replaceChildren(page);
+  }
+
   function render() {
     closeExplanation();
+    rowObserver.disconnect();
+    onCompactStep = null;
+    const catalogue = getModel();
+    const boundary = chapterBoundary(catalogue);
+    if (!boundary) atChapterBoundary = false;
+    activeId = null;
+    if (atChapterBoundary) {
+      root.dataset.mode = 'chapter';
+      renderChapterPage(boundary);
+      onRender();
+      return;
+    }
     const compact = portrait.matches;
     root.dataset.mode = compact ? 'compact' : detailId ? 'detail' : 'overview';
-    activeId = null;
     if (!compact && detailId) {
-      const pack = packs().find((item) => item.constellations?.some((c) => c.id === detailId));
+      const pack = packs(catalogue).find((item) => item.constellations?.some((c) => c.id === detailId));
       if (!pack) {
         detailId = null;
         render();
@@ -283,7 +375,7 @@ export function createV2Sky({
       onRender();
       return;
     }
-    const all = packs();
+    const all = packs(catalogue);
     if (!packId || !all.some((pack) => pack.id === packId)) packId = getSelectedPackId();
     const pack = all.find((item) => item.id === packId) ?? all[0];
     // The arrows step from the adventure actually shown, even after a fallback.
@@ -298,7 +390,7 @@ export function createV2Sky({
     root.replaceChildren();
     if (!model) return;
     const index = all.indexOf(pack);
-    const ownChapter = chapterOfPack(getModel(), pack);
+    const ownChapter = chapterOfPack(catalogue, pack);
     const pageLabel =
       (ownChapter ? t(ownChapter.shortKey) + ' · ' : '') +
       t('sky.adventure') +
@@ -310,28 +402,16 @@ export function createV2Sky({
     const summary = el('div', 'v2-sky-summary');
     const head = el('div', 'v2-sky-head');
     // #1175: named only once the map holds more than one chapter.
-    const chapter = chapterHeading(getModel(), pack);
+    const chapter = chapterHeading(catalogue, pack);
     if (chapter && !compact)
       head.append(el('p', 'v2-sky-chapter', t(chapter.titleKey)));
     head.append(el('h3', 'v2-sky-adventure', adventureDisplayName(pack, t) || t('sky.adventure')));
     const arrows = el('div', 'v2-sky-arrows');
-    for (const [delta, mark, label] of [
-      [-1, '‹', 'v2.previousAdventure'],
-      [1, '›', 'v2.nextAdventure'],
-    ]) {
-      const button = el('button', 'v2-sky-step', mark);
-      button.type = 'button';
-      button.dataset.v2Step = String(delta);
-      button.setAttribute('aria-label', t(label));
-      button.disabled = !all[index + delta];
-      button.addEventListener('click', () => step(delta, button));
-      if (delta < 0)
-        arrows.append(
-          button,
-          el('span', 'v2-sky-page', pageLabel),
-        );
-      else arrows.append(button);
-    }
+    arrows.append(
+      adventureArrow(-1, !all[index - 1] && !crossesChapter(pack.id, -1, boundary)),
+      el('span', 'v2-sky-page', pageLabel),
+      adventureArrow(1, !all[index + 1] && !crossesChapter(pack.id, 1, boundary)),
+    );
     head.append(arrows);
     const totals = el('div', 'v2-sky-totals');
     if (compact) {
@@ -363,6 +443,10 @@ export function createV2Sky({
     );
     if (!compact) measure.append(bar);
     summary.append(head, totals, measure);
+    if (celestialMastered(model.scope)) {
+      summary.dataset.mastered = 'true';
+      summary.append(el('span', 'v2-sky-mastered', '✦ ' + t('v2.stateMastered')));
+    }
     if (compact) summary.append(bar);
     const ranking = el('button', 'v2-sky-ranking');
     const position = el('strong', 'v2-sky-rank');
@@ -455,10 +539,6 @@ export function createV2Sky({
   }
 
   function renderCompact({ pack, cards }, summary, toggle, index, total, hint) {
-    attachSwipe(summary, (delta) => {
-      step(delta);
-      return true;
-    });
     const pages = el('div', 'v2-compact-pages');
     pages.setAttribute('aria-hidden', 'true');
     const pageStart = Math.floor(index / 6) * 6;
@@ -502,9 +582,11 @@ export function createV2Sky({
         return;
       }
       if (target === card) return;
+      const top = root.scrollTop;
       compactId = target.entry.id;
       revealed = null;
       render();
+      root.scrollTop = top;
       if (focusSelector) {
         (root.querySelector(focusSelector + ':not(:disabled)') ??
           root.querySelector('.v2-compact-slide[aria-current="true"]'))?.focus({ preventScroll: true });
@@ -551,17 +633,18 @@ export function createV2Sky({
       }
     }
     carousel.append(rail);
-    attachSwipe(rail, (delta) => {
-      select(visible[selected + delta]);
-      return true;
-    });
+    onCompactStep = (delta) => select(visible[selected + delta]);
     const panel = el('section', 'v2-compact-panel');
     panel.dataset.constellationId = card.entry.id;
     renderDetail(card.entry, pack, panel);
     root.append(panel);
+    fitQuestRows();
+    rowObserver.observe(panel);
+    rowObserver.observe(root);
   }
 
   function openDetail(entry, { focus = true } = {}) {
+    atChapterBoundary = false;
     if (portrait.matches) {
       const pack = packs().find((item) => item.constellations?.some((c) => c.id === entry.id));
       if (pack) packId = pack.id;
@@ -593,9 +676,15 @@ export function createV2Sky({
     return neighbourConstellation(packs(), detailId, delta);
   }
 
+  function detailCrossesChapter(delta, target) {
+    const current = packs().find((pack) => pack.constellations?.some((entry) => entry.id === detailId));
+    return !!current && target?.pack.id !== current.id && crossesChapter(current.id, delta);
+  }
+
   // Always handled, so the click ending a swipe never opens the quest under the finger.
   function detailStep(delta, origin) {
     const target = detailNeighbour(delta);
+    if (detailCrossesChapter(delta, target)) return showChapterPage(origin);
     if (!target?.entry) {
       origin?.blur?.();
       return true;
@@ -662,7 +751,8 @@ export function createV2Sky({
       button.type = 'button';
       button.dataset.v2ConstellationStep = String(delta);
       button.setAttribute('aria-label', t(label));
-      button.disabled = !detailNeighbour(delta)?.entry;
+      const target = detailNeighbour(delta);
+      button.disabled = !target?.entry && !detailCrossesChapter(delta, target);
       button.addEventListener('click', () => detailStep(delta, button));
       hero.append(button);
     }
@@ -694,28 +784,12 @@ export function createV2Sky({
     rules.replaceChildren(t('v2.badges'));
     rules.type = 'button';
     rules.setAttribute('aria-haspopup', 'dialog');
+    rules.setAttribute('aria-controls', 'badgeRulesModal');
     rules.setAttribute('aria-label', t('v2.badgeRulesOpen'));
     rules.append(svgIcon('info'));
     if (!badgeRulesButton) {
       rules.addEventListener('click', () => onBadgeRules(rules));
       badgeRulesButton = rules;
-    }
-    if (compact) {
-      titleLine.replaceChildren();
-      for (const [view, label] of [[false, 'v2.detailQuestsTitle'], [true, 'v2.badges']]) {
-        const tab = el('button', 'v2-compact-view', t(label));
-        tab.type = 'button';
-        tab.dataset.badgesView = String(view);
-        tab.setAttribute('aria-pressed', String(view === badgesView));
-        tab.addEventListener('click', () => {
-          badgesView = view;
-          render();
-          root.querySelector(`[data-badges-view="${view}"]`)?.focus({ preventScroll: true });
-        });
-        titleLine.append(tab);
-      }
-      rules.replaceChildren(svgIcon('info'));
-      panel.classList.toggle('is-badges-view', badgesView);
     }
     titleLine.append(rules);
     const counts = el('span', 'v2-detail-counts');
@@ -954,7 +1028,10 @@ export function createV2Sky({
     enter(constellationId, { explicit = false } = {}) {
       const changed = entryContext !== null && entryContext !== constellationId;
       entryContext = constellationId;
-      if (!portrait.matches || (!explicit && !changed)) return;
+      if (!explicit && !changed) return;
+      const fromChapter = atChapterBoundary;
+      atChapterBoundary = false;
+      if (!portrait.matches && !fromChapter) return;
       const pack = packs().find((item) =>
         item.accessible && item.constellations?.some((entry) => entry.id === constellationId),
       );
@@ -973,13 +1050,14 @@ export function createV2Sky({
       detailId = null;
       compactId = null;
       activeId = null;
-      badgesView = false;
+      atChapterBoundary = false;
       revealed = null;
     },
     // #1175: open the overview on one adventure (« Explorer les Abysses »).
     showAdventure(id) {
       if (!packs().some((pack) => pack.id === id)) return false;
       packId = id;
+      atChapterBoundary = false;
       detailId = null;
       compactId = null;
       if (!root.hidden) render();

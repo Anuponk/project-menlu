@@ -22,7 +22,12 @@ export async function verifySkyIssueRegressions({send,evaluate},url){
  const openSky=()=>evaluate(`(async()=>{const wait=ms=>new Promise(r=>setTimeout(r,ms));document.querySelector('#v2Nav [data-v2-tab="sky"]').click();await wait(80);
   const sky=document.getElementById('v2Sky');if(sky.dataset.mode==='detail'){sky.querySelector('.v2-detail-back').click();await wait(60)}})()`,true);
  const page=()=>evaluate(`document.querySelector('#v2Sky .v2-sky-page')?.textContent`);
- const step=delta=>evaluate(`(async()=>{const b=document.querySelector('#v2Sky [data-v2-step="${delta}"]');if(!b||b.disabled)return false;b.focus();b.click();await new Promise(r=>setTimeout(r,60));return true})()`,true);
+ const step=delta=>evaluate(`(async()=>{const sky=document.getElementById('v2Sky');
+  const arrow=()=>sky.querySelector('[data-v2-step="${delta}"]:not(:disabled)');
+  const button=arrow();if(!button)return false;
+  button.focus();button.click();
+  if(sky.dataset.mode==='chapter'){const next=arrow();if(!next)return false;next.click()}
+  await new Promise(r=>setTimeout(r,60));return true})()`,true);
  // #1175: a profile that finished everything has earned Chapter II, so its map holds both.
  const chapterOf=pack=>pack.skyId==='real-sky'?'Chapitre I':'Chapitre II';
  const completed=()=>({solved:Object.fromEntries(quests.filter(q=>q.legacyIndex!==null).map(q=>[q.legacyIndex,1])),canonicalQuestState:Object.fromEntries(quests.filter(q=>q.legacyIndex===null).map(q=>[q.id,{solved:true,badges:{}}])),xp:123,shards:7,badges:{}});

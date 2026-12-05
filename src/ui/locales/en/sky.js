@@ -10,6 +10,8 @@ export default Object.freeze({
   'chapter.imaginarySky': "Chapter II · The Imaginary Sky",
   'chapter.realSkyFinished': "Chapter I complete · The Real Sky",
   'chapter.traceHidden': "drawing yet to be revealed",
+  'chapter.accessCondition': "Complete every Chapter I quest to access Chapter II.",
+  'chapter.replay': "Replay the celebration",
   'chapter.transitionCopy': "Every constellation of the real sky is shining. In their reflection, a glow rises from the deep.",
   'chapter.explore': "Explore {name}",
   'chapter.later': "Later",
