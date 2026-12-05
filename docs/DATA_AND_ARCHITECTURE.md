@@ -2432,6 +2432,15 @@ confirmed. Reset retirement leaves a current-catalogue win in the queue when
 its reset epoch matches the verified profile. This does not retire previous-grid
 intents or relax server validation.
 
+The 26 replacement boards from #1226 and #1229 preserve quest acquisitions.
+Records show the best official time across the two registered versions, and the
+quest leaderboard uses one best scored result per eligible player across those
+versions. Mon ciel and the victory/review board read the same ranking. Existing
+score rows retain their exact provenance and membership rules still apply. The
+existing best-contribution projection for adventure points and badge ledgers
+is not replaced. Other revisions, explicit player resets and daily/social
+challenge rules are outside this compatibility policy.
+
 Canonical victory capture is serialized for the exact account/client, stable
 quest, attempt and reset while its asynchronous write/read-back is in flight.
 Different contexts remain independent; an old completion cannot clear a newer

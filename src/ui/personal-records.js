@@ -7,19 +7,18 @@ export function recordLabel(record, format, revision = 0, t = fr) {
   const best = officialRecordTime(record, revision);
   return validRecordTime(best) ? t('results.record', { time: format(best) }) : '';
 }
-// The Petite Ourse boards supersede their originals. One personal record
-// follows the quest, while official results remain tied to their actual grids.
+// These two catalogue lots replaced boards without resetting player acquisitions.
 export function inheritsQuestRecord(quest) {
   return (
-    quest?.gridRevision === 3 &&
-    quest.previousGridRevision === 2 &&
-    /^pack-real-adventure-09-q(07[1-9]|080)$/.test(quest.id)
+    Number.isSafeInteger(quest?.previousGridRevision) &&
+    ((quest.gridRevision === 3 && quest.previousGridRevision === 2) ||
+      (quest.gridRevision === 4 && [0, 2].includes(quest.previousGridRevision)))
   );
 }
 export function questRecordTime(record, quest) {
   const best = officialRecordTime(record, quest?.gridRevision ?? 0);
   if (!inheritsQuestRecord(quest)) return best;
-  const inherited = officialRecordTime(record, 2);
+  const inherited = officialRecordTime(record, quest.previousGridRevision);
   if (!validRecordTime(inherited)) return best;
   return validRecordTime(best) ? Math.min(best, inherited) : inherited;
 }
@@ -37,7 +36,11 @@ export function renderRecordResult(
 ) {
   if (!element) return;
   const revision = facts?.timing?.gridRevision ?? 0;
-  const selected = quest?.gridRevision === revision ? quest : null;
+  const selected =
+    quest?.gridRevision === revision ||
+    (inheritsQuestRecord(quest) && quest.previousGridRevision === revision)
+      ? quest
+      : null;
   const best = selected
     ? questRecordTime(confirmed, selected)
     : officialRecordTime(confirmed, revision);

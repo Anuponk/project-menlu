@@ -1,5 +1,16 @@
 # Testing and quality gate
 
+## Carry-forward for revised Chapter I boards — #1226 and #1229
+
+The existing Petite Ourse and targeted diversity suites check the carried
+personal record and badge presentation. In canonical-ledger CI,
+`fixtures/revised-quest-acquisitions.sql` exercises the real competition RPC
+and the 26-quest revision mapping in disposable PostgreSQL. It checks an
+original-only result, slower and faster replays, ties and penalties, opt-out,
+single-entry ranking, both record views and the absence of writes on read.
+Physical-device acceptance remains separate; compare Mon ciel, the quest
+review and victory for Petite Ourse, then a revised Lyre or Gémeaux quest.
+
 ## KPI reliability correction — #708
 
 `analytics-dashboard-tests.mjs` reproduces disabled-collection false zeroes and

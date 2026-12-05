@@ -25,7 +25,7 @@ import {readQuestView} from "../campaign/quest-view.js";
 import {QUEST_MILESTONES,questLearningRules,questPerformanceRecord,questBadgeQualification} from "../campaign/quest-rules.js";
 import {questRewardDefinition} from "../campaign/quest-rewards.js";
 import {applyQuestVictory} from "../campaign/quest-victory.js";
-import {questRecordLabel,questRecordTime,renderRecordResult} from './personal-records.js';
+import {inheritsQuestRecord,questRecordLabel,questRecordTime,renderRecordResult} from './personal-records.js';
 import {questReviewModel} from './quest-review.js';
 import {reviewNeighbour,bindReviewNavigation} from './quest-review-navigation.js';
 import {attemptTiming,officialResult} from '../campaign/official-time.js';
@@ -3600,7 +3600,8 @@ Object.defineProperty(attemptEngine,'storageKey',{get:()=>dailyAttemptStorage.ke
 function capturedTiming(){return qaActive||officialTimingSupported(lumenSupabase)?{timing:attemptTiming(attemptEngine.snapshot()??{})}:{}}
 const rankingContext=()=>({owner:lumenUser?.id,client:lumenSupabase,nickname:lumenNickname,qa:qaActive});
 const rankingClient=createRankingClient({storage:localStorage,getContext:rankingContext,currentGridRevision:id=>{const q=canonicalQuestById(id);return q?q.gridRevision??0:null}});
-const rankingView=createRankingView({client:rankingClient,getContext:rankingContext,format:seconds=>formatDuration(seconds),onUpdate:update=>{renderVictoryRank(update);if(questReview&&update.state==='ready')mountCompetitionList(rankingView.root,{p_kind:'quest',p_id:update.quest.id,p_grid_revision:update.quest.gridRevision??0,p_scope:'general'},update.data)},onGroups:(quest,origin)=>openGroupRanking(quest,origin),t});
+let invalidateRevisedQuestStats=()=>{};
+const rankingView=createRankingView({client:rankingClient,getContext:rankingContext,format:seconds=>formatDuration(seconds),onUpdate:update=>{renderVictoryRank(update);if(update.state==='ready'&&!questReview&&inheritsQuestRecord(update.quest))invalidateRevisedQuestStats(update.quest.constellationId);if(questReview&&update.state==='ready')mountCompetitionList(rankingView.root,{p_kind:'quest',p_id:update.quest.id,p_grid_revision:update.quest.gridRevision??0,p_scope:'general'},update.data)},onGroups:(quest,origin)=>openGroupRanking(quest,origin),t});
 // #974: the only general ranking exposed is the adventure ranking.
 let groupRanking=null,premiumStats=null,sevenDays=null;
 function openGroupRanking(quest,origin){
@@ -7017,19 +7018,30 @@ function ensureV2Sky(){
  // #1101: personal quest places, one bounded read per constellation (5 min cache, never
  // per row); missing server function or offline = empty places, nothing invented.
  const placesCache=new Map();let placesUnavailable=false;
+ invalidateRevisedQuestStats=id=>placesCache.delete(lumenUser?.id+':'+id);
  const questPlaces=constellationId=>{
   const owner=lumenUser?.id,client=lumenSupabase;
   if(!owner||!client||placesUnavailable||qaActive||navigator.onLine===false||!constellationId)return null;
   const key=owner+':'+constellationId,hit=placesCache.get(key);
-  if(hit&&(hit.pending||Date.now()-hit.at<300000))return hit.places;
-  const entry={at:Date.now(),pending:true,places:hit?.places??null};placesCache.set(key,entry);
-  Promise.resolve(client.rpc('lumen_my_quest_places',{p_constellation:constellationId})).then(({data,error}={})=>{
+  if(hit&&(hit.pending||Date.now()-hit.at<300000))return hit;
+  const entry={at:Date.now(),pending:true,places:hit?.places??null,records:hit?.records??null};placesCache.set(key,entry);
+  const args={p_constellation:constellationId};
+  const revised=canonicalQuestList().some(q=>q.constellationId===constellationId&&inheritsQuestRecord(q));
+  const read=async()=>{
+   if(revised){
+    const {data,error}=await client.rpc('lumen_my_revised_quest_stats',args);
+    if(!error&&data?.places&&data?.records)return {data:data.places,records:data.records};
+    if(error&&error.code!=='PGRST202'&&error.code!=='42883')return {error};
+   }
+   return client.rpc('lumen_my_quest_places',args);
+  };
+  read().then(({data,error,records}={})=>{
    entry.pending=false;
    if(error){if(error.code==='PGRST202'||error.code==='42883')placesUnavailable=true;return}
    if(lumenUser?.id!==owner||!data||typeof data!=='object'||Array.isArray(data))return;
-   entry.places=data;if(v2Sky?.detail()===constellationId)v2Sky.render();
+   entry.places=data;entry.records=records??null;if(v2Sky?.detail()===constellationId)v2Sky.render();
   }).catch(()=>{entry.pending=false});
-  return entry.places;
+  return entry;
  };
  const v2SkyModel=()=>mapCatalogueOverride||playerMapModel();
  v2Sky=createV2Sky({document,t,getModel:v2SkyModel,getProgress:()=>lumenProgress,
@@ -7048,8 +7060,11 @@ function ensureV2Sky(){
  // V2 detail (#1081): rows read the V1 access decision, lock reason and official record;
  // playing or reviewing a quest clicks the V1 card, so its holds and guards still apply.
  questInfo:quest=>{const access=mapQuestAccess(quest),solved=questIsCompleted(lumenProgress,quest.id);
-  const best=questRecordTime(questPerformanceRecord(quest,lumenProgress),quest)
+  const localBest=questRecordTime(questPerformanceRecord(quest,lumenProgress),quest)
    ??officialRecordTime(lumenProgress.canonicalQuestState?.[quest.id],quest.gridRevision??0);
+  const remoteTimes=solved&&inheritsQuestRecord(quest)?questPlaces(quest.constellationId)?.records?.[quest.id]:null;
+  const remoteBest=remoteTimes?questRecordTime({officialTimes:remoteTimes},quest):undefined;
+  const best=Number.isFinite(remoteBest)?Math.min(localBest??Infinity,remoteBest):localBest;
   const available=access.status==='ready'||access.status==='auth-required';
   return {state:solved?'solved':available?'ready':'locked',
    lockReason:solved?'':canonicalQuestLockReason(quest,access),time:solved&&Number.isFinite(best)?formatDuration(best):null,
@@ -7058,7 +7073,7 @@ function ensureV2Sky(){
    heldReason:solved&&access.status==='sync-required'?canonicalQuestLockReason(quest,access):'',
    // #1122: minutes left before a replay can qualify again (0 when it already can).
    cooldownMinutes:solved?Math.ceil(questCooldownRemaining(quest)/60000):0}},
- questRank:quest=>{const place=questPlaces(quest.constellationId)?.[quest.id];return Number.isInteger(place)?place:null},
+ questRank:quest=>{const place=questPlaces(quest.constellationId)?.places?.[quest.id];return Number.isInteger(place)?place:null},
  onQuest:quest=>document.querySelector('#puzzleGrid [data-quest-id="'+CSS.escape(quest.id)+'"]')?.click(),
  factButton:entry=>skyNavigation.createFactButton(entry),
  // « Badges ⓘ » opens the existing rules panel; closing it returns focus to that button.
