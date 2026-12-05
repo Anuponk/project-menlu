@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {canonicalQuestList} from '../src/campaign/canonical-quests.js';
-import {acknowledgeLearningMilestones} from './cdp-client.mjs';
+import {acknowledgeLearningMilestones,openV2Constellation} from './cdp-client.mjs';
 
 // Native app/DOM and real browser storage; Auth/RPC and all player facts synthetic.
 export async function verifyCompletedQuestHold({send,evaluate,navigate,url}){
@@ -53,11 +53,7 @@ export async function verifyCompletedQuestHold({send,evaluate,navigate,url}){
   await acknowledgeLearningMilestones(evaluate);
   await evaluate(`if(!document.getElementById('questStart').hidden)document.getElementById('questGo').click()`);
   await touch('#v2Nav [data-v2-tab="sky"]');await until('!document.getElementById("mapModal").hidden');
-  await evaluate(`(async()=>{const sky=document.getElementById('v2Sky'),wait=ms=>new Promise(r=>setTimeout(r,ms));
-   if(sky.dataset.mode==='detail'){sky.querySelector('.v2-detail-back')?.click();await wait(60)}
-   const card=()=>sky.querySelector('.v2-card[data-constellation-id="${quest.constellationId}"]');
-   for(const dir of ['-1','1'])for(let i=0;i<14&&!card();i++){const b=sky.querySelector('[data-v2-step="'+dir+'"]');if(!b||b.disabled)break;b.click();await wait(40)}})()`,true);
-  await touch('#v2Sky .v2-card[data-constellation-id="'+quest.constellationId+'"]');
+  assert.equal(await openV2Constellation(evaluate,{constellationId:quest.constellationId,enter:false,activate:touch}),'detail');
   await until('!!document.querySelector('+JSON.stringify(cardSelector)+')');
  }
  try{

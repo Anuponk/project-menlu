@@ -63,10 +63,12 @@ export async function verifySkyIssueRegressions({send,evaluate},url){
   const group=quests.filter(q=>q.constellationId===entry.id),figure=verifiedAstronomicalFigure(entry);
   for(const earned of [...new Set([0,Math.min(7,group.length-1),group.length])]){
    const progress=completed();for(const q of group.slice(earned)){if(q.legacyIndex!==null)delete progress.solved[q.legacyIndex];else delete progress.canonicalQuestState[q.id]}
-   await send('Emulation.setDeviceMetricsOverride',{width,height:width===320?568:900,deviceScaleFactor:1,mobile:width<700});await load(progress);
+   await send('Emulation.setDeviceMetricsOverride',{width,height:width===320?568:900,deviceScaleFactor:1,mobile:width<700});
+   await send('Emulation.setTouchEmulationEnabled',{enabled:width<700,maxTouchPoints:1});
+   await load(progress);
    const before=await evaluate('JSON.stringify(lumenDiagnostics.snapshot().progress)');
    assert.equal(await openV2Constellation(evaluate,{constellationId:entry.id}),'detail','Missing card '+entry.id);
-   const drawing=await evaluate(`(()=>{const svg=document.querySelector('#v2Sky[data-mode="detail"] svg.v2-card-figure'),r=svg?.getBoundingClientRect();return {size:r&&[r.width,r.height],points:svg?.querySelectorAll('.sky-star').length,lines:svg?.querySelectorAll('.sky-line').length,lit:svg?.querySelectorAll('.sky-star.on').length,secondary:svg?.querySelectorAll('.quest-secondary-star.on').length,visible:!!svg&&!svg.closest('[hidden]')&&getComputedStyle(svg).opacity!=='0'}})()`);
+   const drawing=await evaluate(`(()=>{const svg=document.querySelector('#v2Sky[data-mode="detail"] svg.v2-card-figure,#v2Sky .v2-compact-panel svg.v2-detail-figure'),r=svg?.getBoundingClientRect();return {size:r&&[r.width,r.height],points:svg?.querySelectorAll('.sky-star').length,lines:svg?.querySelectorAll('.sky-line').length,lit:svg?.querySelectorAll('.sky-star.on').length,secondary:svg?.querySelectorAll('.quest-secondary-star.on').length,visible:!!svg&&!svg.closest('[hidden]')&&getComputedStyle(svg).opacity!=='0'}})()`);
    assert(drawing.visible&&Math.min(...drawing.size)>=24,'Actual drawing visible '+entry.id+' '+width);
    assert.equal(drawing.points,figure.count);assert.equal(drawing.lines,figure.edges.length);
    assert.equal(drawing.lit,figure.count>=group.length?Math.floor(earned*figure.count/group.length):Math.min(earned,figure.count));

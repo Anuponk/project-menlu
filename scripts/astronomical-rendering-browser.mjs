@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import {CONTENT_CONSTELLATIONS,CONTENT_PACKS} from '../src/campaign/content.js';
 import {canonicalQuestList} from '../src/campaign/canonical-quests.js';
 import {verifiedAstronomicalFigure} from '../src/ui/astronomical-catalogue.js';
-import {navigateAndWait,acknowledgeLearningMilestones} from './cdp-client.mjs';
+import {navigateAndWait,acknowledgeLearningMilestones,openV2Constellation} from './cdp-client.mjs';
 
 // Actual Mon ciel UI, synthetic completed QA profile, no authenticated account.
 export async function verifyAstronomicalRendering({send,evaluate},baseUrl){
@@ -23,7 +23,7 @@ export async function verifyAstronomicalRendering({send,evaluate},baseUrl){
  await evaluate(`(async()=>{document.querySelector('#v2Nav [data-v2-tab="sky"]').click();await new Promise(r=>setTimeout(r,80))})()`,true);
  async function inspect(selector,entry){
   const figure=verifiedAstronomicalFigure(entry),count=quests.filter(q=>q.constellationId===entry.id).length;
-  const geometry=await evaluate(`(()=>{const svg=document.querySelector(${JSON.stringify(selector)});if(!svg)return null;svg.scrollIntoView({block:'center'});const box=svg.getBoundingClientRect(),matrix=svg.getScreenCTM(),clip=svg.closest('.v2-card,.v2-detail-hero,.constellation-card,.sky-card')||svg;const clips=[clip,svg,svg.closest('.map-sheet')].filter(Boolean).map(e=>e.getBoundingClientRect());const bounds={left:Math.max(0,...clips.map(r=>r.left)),right:Math.min(innerWidth,...clips.map(r=>r.right)),top:Math.max(0,...clips.map(r=>r.top)),bottom:Math.min(innerHeight,...clips.map(r=>r.bottom))};return {card:svg.closest('.v2-card')?{bounds:svg.closest('.v2-card').getBoundingClientRect().toJSON(),textRanges:[...svg.closest('.v2-card').querySelectorAll('strong,small')].map(e=>({label:e.textContent,...e.getBoundingClientRect().toJSON()})),text:svg.closest('.v2-card').innerText,rows:getComputedStyle(svg.closest('.v2-card')).gridTemplateRows,children:[...svg.closest('.v2-card').children].map(e=>({tag:e.tagName,text:e.textContent,height:e.getBoundingClientRect().height,font:getComputedStyle(e).fontSize,width:e.getBoundingClientRect().width,lineHeight:getComputedStyle(e).lineHeight,justify:getComputedStyle(e).justifySelf,align:getComputedStyle(e).alignSelf,weight:getComputedStyle(e).fontWeight}))}:null,visible:!!box.width&&!!box.height&&!svg.closest('[hidden]'),box:box.toJSON(),bounds,parents:[...document.querySelectorAll('#v2Sky')].map(e=>({id:e.id,box:e.getBoundingClientRect().toJSON(),scroll:e.scrollHeight-e.clientHeight,css:{flex:getComputedStyle(e).flex,minHeight:getComputedStyle(e).minHeight}})),size:[box.width,box.height],scale:[Math.hypot(matrix.a,matrix.b),Math.hypot(matrix.c,matrix.d)],points:[...svg.querySelectorAll('.sky-star')].map(e=>[Number(e.getAttribute('cx')),Number(e.getAttribute('cy'))]),lines:[...svg.querySelectorAll('.sky-line')].map(e=>['x1','y1','x2','y2'].map(a=>Number(e.getAttribute(a)))),clipped:[...svg.querySelectorAll('.sky-star,.quest-secondary-star')].some(e=>{const r=e.getBoundingClientRect();return r.left<bounds.left-1||r.right>bounds.right+1||r.top<bounds.top-1||r.bottom>bounds.bottom+1||r.top<-1||r.bottom>innerHeight+1}),crowns:svg.querySelectorAll('.quest-reward-orbit').length,rewards:svg.querySelectorAll('.quest-secondary-star').length,earned:svg.querySelectorAll('.quest-secondary-star.on').length}})()`);
+  const geometry=await evaluate(`(()=>{const svg=document.querySelector(${JSON.stringify(selector)});if(!svg)return null;svg.scrollIntoView({block:'center'});const box=svg.getBoundingClientRect(),matrix=svg.getScreenCTM(),clip=svg.closest('.v2-card,.v2-compact-slide,.v2-detail-hero,.constellation-card,.sky-card')||svg;const clips=[clip,svg,svg.closest('.map-sheet')].filter(Boolean).map(e=>e.getBoundingClientRect());const bounds={left:Math.max(0,...clips.map(r=>r.left)),right:Math.min(innerWidth,...clips.map(r=>r.right)),top:Math.max(0,...clips.map(r=>r.top)),bottom:Math.min(innerHeight,...clips.map(r=>r.bottom))};return {card:svg.closest('.v2-card,.v2-compact-slide')?{bounds:svg.closest('.v2-card,.v2-compact-slide').getBoundingClientRect().toJSON(),textRanges:[...svg.closest('.v2-card,.v2-compact-slide').querySelectorAll('strong,small,.v2-compact-slide > span:last-child')].map(e=>({label:e.textContent,...e.getBoundingClientRect().toJSON()})),text:svg.closest('.v2-card,.v2-compact-slide').innerText,rows:getComputedStyle(svg.closest('.v2-card,.v2-compact-slide')).gridTemplateRows,children:[...svg.closest('.v2-card,.v2-compact-slide').children].map(e=>({tag:e.tagName,text:e.textContent,height:e.getBoundingClientRect().height,font:getComputedStyle(e).fontSize,width:e.getBoundingClientRect().width,lineHeight:getComputedStyle(e).lineHeight,justify:getComputedStyle(e).justifySelf,align:getComputedStyle(e).alignSelf,weight:getComputedStyle(e).fontWeight}))}:null,visible:!!box.width&&!!box.height&&!svg.closest('[hidden]'),box:box.toJSON(),bounds,parents:[...document.querySelectorAll('#v2Sky')].map(e=>({id:e.id,box:e.getBoundingClientRect().toJSON(),scroll:e.scrollHeight-e.clientHeight,css:{flex:getComputedStyle(e).flex,minHeight:getComputedStyle(e).minHeight}})),size:[box.width,box.height],scale:[Math.hypot(matrix.a,matrix.b),Math.hypot(matrix.c,matrix.d)],points:[...svg.querySelectorAll('.sky-star')].map(e=>[Number(e.getAttribute('cx')),Number(e.getAttribute('cy'))]),lines:[...svg.querySelectorAll('.sky-line')].map(e=>['x1','y1','x2','y2'].map(a=>Number(e.getAttribute(a)))),clipped:[...svg.querySelectorAll('.sky-star,.quest-secondary-star')].some(e=>{const r=e.getBoundingClientRect();return r.left<bounds.left-1||r.right>bounds.right+1||r.top<bounds.top-1||r.bottom>bounds.bottom+1||r.top<-1||r.bottom>innerHeight+1}),crowns:svg.querySelectorAll('.quest-reward-orbit').length,rewards:svg.querySelectorAll('.quest-secondary-star').length,earned:svg.querySelectorAll('.quest-secondary-star.on').length}})()`);
   assert(geometry?.visible,entry.id+' visible SVG '+selector);
   assert(Math.min(...geometry.size)>=24,entry.id+' drawing has usable space: '+JSON.stringify(geometry));
   if(geometry.card){
@@ -43,6 +43,7 @@ export async function verifyAstronomicalRendering({send,evaluate},baseUrl){
  const results=[];
  for(const [width,height,mobile] of [[320,568,true],[390,844,true],[1440,900,false]]){
   await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile});
+  await send('Emulation.setTouchEmulationEnabled',{enabled:mobile,maxTouchPoints:1});
   await new Promise(resolve=>setTimeout(resolve,150));
   const checked=[];
   // First adventure, then one › step per adventure (all are started, hence accessible).
@@ -52,13 +53,14 @@ export async function verifyAstronomicalRendering({send,evaluate},baseUrl){
    if(index)await evaluate(`(async()=>{document.querySelector('#v2Sky [data-v2-step="1"]').click();await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))})()`,true);
    assert.equal(await evaluate(`document.getElementById('adventureNotice').hidden`),true,pack.id+' is accessible to the completed profile');
    for(const entry of CONTENT_CONSTELLATIONS.filter(c=>c.packId===pack.id)){
-    const card=`#v2Sky .v2-card[data-constellation-id="${entry.id}"]`;
+    const card=`#v2Sky ${mobile?'.v2-compact-slide':'.v2-card'}[data-constellation-id="${entry.id}"]`;
+    if(mobile)assert.equal(await openV2Constellation(evaluate,{constellationId:entry.id,enter:false}),'detail');
     const overview=await inspect(card+' svg',entry);
     if(entry.id==='iau-ant'&&width===390){const shot=await send('Page.captureScreenshot',{format:'png'});fs.writeFileSync('docs/validation/issue508-horizons-390.png',Buffer.from(shot.data,'base64'));}
-    await evaluate(`(async()=>{document.querySelector(${JSON.stringify(card)}).click();await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))})()`,true);
-    const detail=await inspect('#v2Sky[data-mode="detail"] svg.v2-card-figure',entry);
+    if(!mobile)await evaluate(`(async()=>{document.querySelector(${JSON.stringify(card)}).click();await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))})()`,true);
+    const detail=await inspect(mobile?'#v2Sky .v2-compact-panel svg.v2-detail-figure':'#v2Sky[data-mode="detail"] svg.v2-card-figure',entry);
     if(entry.id==='iau-ant'&&width===390){const shot=await send('Page.captureScreenshot',{format:'png'});fs.writeFileSync('docs/validation/issue508-antlia-390.png',Buffer.from(shot.data,'base64'));}
-    await evaluate(`(async()=>{document.querySelector('#v2Sky .v2-detail-back').click();await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))})()`,true);
+    if(!mobile)await evaluate(`(async()=>{document.querySelector('#v2Sky .v2-detail-back').click();await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))})()`,true);
     checked.push({id:entry.id,iau:verifiedAstronomicalFigure(entry).iau,overview,detail});
    }
   }
