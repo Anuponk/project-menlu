@@ -17,6 +17,7 @@ async function open({
   variant,
   controlled = false,
   locale = 'fr',
+  extra = '',
 }) {
   await send('Emulation.setDeviceMetricsOverride', {
     width,
@@ -25,7 +26,7 @@ async function open({
     deviceScaleFactor: 1,
   });
   const { identifier } = await send('Page.addScriptToEvaluateOnNewDocument', {
-    source: fixture(grant, daily, variant, controlled, locale),
+    source: fixture(grant, daily, variant, controlled, locale) + extra,
   });
   await navigateAndWait({ send, evaluate }, 'Page.navigate', { url: BASE });
   await send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
@@ -51,6 +52,172 @@ try {
   await send('Runtime.enable');
   await send('Network.enable');
   await send('Network.setBlockedURLs', { urls: ['*supabase*'] });
+  // #1235: the portrait touch layout combines the existing entry points.
+  {
+    const inherited = canonicalQuestList().find((q) => q.id === 'base-q022');
+    const replay = canonicalQuestList()[0];
+    const qa = `{
+      const create = window.supabase.createClient;
+      window.supabase.createClient = (...args) => {
+        const client = create(...args);
+        const rpc = client.rpc;
+        client.rpc = (name, args) => {
+          if (name === 'lumen_my_revised_quest_stats' && args.p_constellation === '${inherited.constellationId}') {
+            window.__revisedReads = (window.__revisedReads || 0) + 1;
+            return Promise.resolve({ data: {
+              places: { '${inherited.id}': 8 },
+              records: { '${inherited.id}': { ${inherited.previousGridRevision}: 27 } },
+            }});
+          }
+          return rpc(name, args);
+        };
+        return client;
+      };
+      localStorage.setItem('lumenQualifyingStartsV1', JSON.stringify({
+        '${OWNER}': { '${inherited.id}': new Date().toISOString(), '${replay.id}': new Date().toISOString() },
+      }));
+    }`;
+    const click = (selector) => evaluate(`document.querySelector(${JSON.stringify(selector)}).click()`);
+    const caption = () => evaluate(`({
+      adventure: v2Sky.querySelector('.v2-sky-page').textContent,
+      constellation: v2Sky.querySelector('.v2-compact-panel')?.dataset.constellationId,
+    })`);
+    const swipe = async (selector, direction = 1) => {
+      const p = await evaluate(`(()=>{const r=document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect();
+        return [r.left + r.width*.74, r.left + r.width*.25, r.top + r.height*.55]})()`);
+      const [x0, x1, y] = direction === 1 ? p : [p[1], p[0], p[2]];
+      await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{x:x0,y}] });
+      await send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{x:x1,y}] });
+      await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await sleep(180);
+    };
+    await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+    await open({ width: 412, height: 915, variant: 'mixed', daily: 'open', extra: qa });
+    await click('#v2Nav [data-v2-tab=rankings]');
+    assert.equal(await evaluate("!document.getElementById('v2Competition').hidden"), true);
+    await click('#v2Nav [data-v2-tab=sky]');
+    assert.equal(await evaluate('v2Sky.dataset.mode'), 'compact');
+    assert.equal(await evaluate("document.querySelector('#v2Nav [data-v2-tab=rankings]').classList.contains('has-daily')"), true);
+    const first = await caption();
+    const [left, right] = await evaluate(`(()=>{const box=v2Sky.querySelector('.v2-sky-summary').getBoundingClientRect();
+      return [...v2Sky.querySelectorAll('[data-v2-step]')].map((e,i)=>{
+        const r=e.getBoundingClientRect();return Math.abs(i ? box.right-r.right : r.left-box.left);
+      })})()`);
+    assert.ok(left < 9 && right < 9, 'the adventure arrows sit on opposite card edges');
+    await click('.v2-sky-percent');
+    assert.match(await evaluate("v2Sky.querySelector('.v2-progress-explanation:not([hidden])').textContent"), /Chaque quête/);
+    await click('.v2-sky-percent');
+
+    const snapshot = () => evaluate(`(()=>{
+      const rows=[...v2Sky.querySelectorAll('.v2-quest-row')];
+      const nav=document.querySelector('#v2Nav').getBoundingClientRect();
+      return {numbers:rows.map(r=>+r.querySelector('.v2-quest-number').textContent),
+        lines:[...new Set(rows.map(r=>r.getBoundingClientRect().top))],
+        states:[...new Set(rows.map(r=>r.dataset.state))],
+        fits:rows.every(r=>r.getBoundingClientRect().bottom<=nav.top),
+        badges:rows.map(r=>r.querySelectorAll('.v2-quest-badge').length)};
+    })()`);
+    let layout = await snapshot();
+    assert.deepEqual(layout.numbers, [1,2,3,4,5,6,7,8,9,10]);
+    assert.equal(layout.lines.length, 2);
+    assert.ok(layout.fits, 'ten quests fit in the Pixel 6 portrait');
+    assert.ok(layout.badges.every((count) => count === 4));
+    await swipe('.v2-compact-rail');
+    assert.equal((await caption()).adventure, first.adventure, '#1083: constellation swipe leaves adventure alone');
+    assert.notEqual((await caption()).constellation, first.constellation);
+    await click('[data-v2-constellation-step="-1"]');
+    assert.deepEqual(await caption(), first);
+    const previous = '[data-v2-constellation-step="-1"]';
+    for (let moves = 0; moves < 10 && await evaluate(`!document.querySelector('${previous}').disabled`); moves++)
+      await click(previous);
+    assert.ok(await evaluate(`document.querySelector('${previous}').disabled`));
+    const boundary = await caption();
+    await swipe('.v2-compact-rail', -1);
+    assert.deepEqual(await caption(), boundary, 'the first constellation never swipes into another adventure');
+
+    // With another accessible adventure, both directions work on the separate summary.
+    await evaluate(`(async()=>{
+      const { contentMapModel }=await import('./src/campaign/content.js');
+      const model=contentMapModel();
+      const packs=model.skies[0].packs.map((pack,i)=>i===1?{...pack,accessible:true}:pack);
+      lumenDiagnostics.setSkyCatalogue({...model,skies:[{...model.skies[0],packs}]});
+    })()`, true);
+    await swipe('.v2-sky-summary');
+    assert.notEqual((await caption()).adventure, first.adventure);
+    await click('[data-v2-step="-1"]');
+    assert.equal((await caption()).adventure, first.adventure);
+    await click('[data-v2-step="1"]');
+    assert.notEqual((await caption()).adventure, first.adventure);
+    await swipe('.v2-sky-summary', -1);
+    assert.equal((await caption()).adventure, first.adventure);
+
+    for (let moves = 0; (await caption()).constellation !== inherited.constellationId && moves < 4; moves++)
+      await click('[data-v2-constellation-step="1"]');
+    assert.equal((await caption()).constellation, inherited.constellationId);
+    layout = await snapshot();
+    assert.ok(layout.states.includes('solved') && layout.states.includes('locked'));
+    const row = `[data-quest-id="${inherited.id}"]`;
+    assert.deepEqual(await evaluate(`(()=>{const row=v2Sky.querySelector('${row}');
+      return {rank:row.querySelector('.v2-quest-rank').textContent,time:row.querySelector('.v2-quest-time').textContent,
+        earned:row.querySelectorAll('.is-earned').length,cooldown:!!row.querySelector('.v2-quest-cooldown')};})()`),
+      {rank:'#8',time:'0:27',earned:3,cooldown:true});
+    assert.equal(await evaluate('window.__revisedReads'), 1, 'one grouped read for ranks and inherited time');
+    await click('.v2-quest-row[data-state=locked]');
+    assert.ok(await evaluate("v2Sky.querySelector('.v2-quest-reason:not([hidden])')?.textContent.length"));
+    await click('[data-badges-view=true]');
+    assert.equal(await evaluate("getComputedStyle(v2Sky.querySelector('.v2-quest-time')).display"), 'none');
+    await click('.v2-detail-badges');
+    assert.equal(await evaluate("!document.querySelector('#badgeRulesModal').hidden"), true);
+    await click('#closeBadgeRules');
+    await click('[data-badges-view=false]');
+    await click('.v2-detail-fact');
+    assert.equal(await evaluate("document.querySelector('#constellationFact').open"), true);
+    await click('#constellationFact header button');
+    await click('.v2-sky-ranking');
+    assert.equal(await evaluate("!document.querySelector('#v2Competition').hidden"), true);
+    await click('#v2CompetitionClose');
+    for (let moves = 0; moves < 10 && (await caption()).constellation !== replay.constellationId; moves++)
+      await click(previous);
+    await click('.v2-detail-filter');
+    assert.equal((await snapshot()).numbers.length, 0, 'quest filter hides mastered quests');
+    await click('.v2-show-all');
+    assert.equal((await snapshot()).numbers.length, 10);
+    await click('.v2-sky-filter');
+    assert.notEqual((await caption()).constellation, replay.constellationId, 'adventure filter hides mastered constellations');
+    await click('.v2-sky-filter');
+    assert.equal((await caption()).constellation, replay.constellationId);
+    await click('.v2-quest-row[data-quest-id="' + replay.id + '"]');
+    assert.equal(await evaluate("document.querySelector('#skyReveal').matches('.quest-review:not([hidden])')"), true);
+    await click('#skyRevealRetry');
+    assert.equal(await evaluate("!document.querySelector('#replayCooldownModal').hidden"), true);
+    await open({width:412,height:915,variant:'journey'});
+    const available = '.v2-quest-row[data-state=ready]';
+    assert.ok(await evaluate(`!!v2Sky.querySelector('${available}')`));
+    const adventure = (await caption()).adventure;
+    await click('[data-v2-step="1"]');
+    assert.equal(await evaluate("!document.querySelector('#adventureNotice').hidden"), true);
+    assert.equal((await caption()).adventure, adventure);
+    for (const [locale, title] of [['fr','Quêtes'], ['en','Quests'], ['es','Misiones']]) {
+      await open({width:320,height:480,variant:'mixed',locale});
+      assert.equal(await evaluate("v2Sky.querySelector('[data-badges-view=false]').textContent"), title);
+      const geometry = await evaluate(`(()=>{
+        document.documentElement.style.fontSize='200%';
+        v2Sky.scrollTop=v2Sky.scrollHeight;
+        const fact=v2Sky.querySelector('.v2-detail-fact').getBoundingClientRect();
+        return {vertical:v2Sky.scrollTop>0,horizontal:v2Sky.scrollWidth>v2Sky.clientWidth+1,
+          factVisible:fact.bottom<=v2Sky.getBoundingClientRect().bottom+1};
+      })()`);
+      assert.deepEqual(geometry, {vertical:true,horizontal:false,factVisible:true}, locale);
+    }
+    await send('Emulation.setTouchEmulationEnabled', { enabled: false });
+    await open({ width: 1366, height: 768, variant: 'mixed' });
+    assert.equal((await state()).mode, 'overview');
+    assert.equal((await state()).cards, 10);
+    await click('.v2-card[aria-disabled=false]');
+    assert.equal((await state()).mode, 'detail');
+    assert.equal((await state()).rows, 10);
+    results.push({ compactPortrait: 'Pixel 6 and 320 × 480 at 200%', locale: ['fr','en','es'], inheritedStats: true });
+  }
   // #1101: choose the owned canonical frontier, including the final adventure.
   await open({ width: 390, height: 804, variant: 'frontier' });
   assert.equal(

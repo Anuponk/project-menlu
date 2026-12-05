@@ -10,7 +10,9 @@ home and game-heading models; `v2-sky-browser-tests.mjs`
 the real V2 Mon ciel (arrival, no scrolling at 360×640/390×844, Badges view,
 V2 star journey fitting 390×804 with ten quests and scrolling at 360×640, locked prerequisite, filter kept across
 arrows, a row acting through the V1 card, locked adventure → shop, the Compétition tab
-with its adventure board, V1 without the grant). `v2-rankings-tests.mjs` covers the ranking
+with its adventure board and V2 without the former grant). The #1235 portrait
+fixture checks independent real touch swipes, the two rows of five, inherited
+quest rank and time, cooldown/replay, and FR/EN/ES at 200% root text. `v2-rankings-tests.mjs` covers the ranking
 arrows over accessible adventures; `group-ranking-tests.mjs` the bounded friends
 board (one read, no paging, back to Général). The same browser suite checks the V2 game
 screen (header, labelled status, Pause, back to Mon ciel, no bar, fits 360×640)

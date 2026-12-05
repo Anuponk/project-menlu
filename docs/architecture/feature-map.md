@@ -18,6 +18,11 @@ the V2 detail (#1081 PR 2b): adventure and constellation
 arrows, « À compléter » filter kept across them, quest rows with official time and
 badges, a locked row revealing its V1 lock reason; a row clicks the hidden V1 quest
 card, so access guards and holds are unchanged. The learning tour keeps V1.
+On a portrait touch screen up to 700 px (#1235), the adventure card and the
+constellation carousel have separate arrows and swipe surfaces. The selected
+constellation and its five-column quest journey stay visible together. The
+portrait view uses the same quest access, record and badge projections; its
+constellation gestures stop at the current adventure's boundaries.
 Weekly chrono ranking, Premium catch-up and closure pop-up (#1101): `daily-week.js::weekBoardState`, `v2-competition.js`, `daily-recaps.js::createWeekClosure`, server `20261130120000_daily_week_chrono_catchup_1101.sql` (see `docs/DAILY_CHALLENGE.md`).
 The V2 Défis tab (`ui/v2-competition.js`, #1101 §11) owns the in-place day/week
 selection, launch/result and expanded ranking. First gesture defers the existing

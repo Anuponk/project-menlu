@@ -12,7 +12,7 @@ export function swipeDelta(dx, dy) {
   return dx < 0 ? 1 : -1;
 }
 
-export function attachSwipe(element, onSwipe) {
+export function attachSwipe(element, onSwipe, { enabled = () => true } = {}) {
   if (!element || element.dataset.v2Swipe) return;
   element.dataset.v2Swipe = 'on';
   element.style.touchAction = 'pan-y';
@@ -20,12 +20,12 @@ export function attachSwipe(element, onSwipe) {
   // Only the click that ends the swipe gesture is swallowed (it follows within ms).
   let swipedAt = -Infinity;
   element.addEventListener('pointerdown', (event) => {
-    start = event.target.closest?.('input,select,textarea,[contenteditable="true"]')
+    start = !enabled() || event.target.closest?.('input,select,textarea,[contenteditable="true"]')
       ? null
       : { x: event.clientX, y: event.clientY, id: event.pointerId };
   });
   element.addEventListener('pointerup', (event) => {
-    if (!start || event.pointerId !== start.id) return;
+    if (!enabled() || !start || event.pointerId !== start.id) return;
     const delta = swipeDelta(event.clientX - start.x, event.clientY - start.y);
     start = null;
     if (!delta) return;
