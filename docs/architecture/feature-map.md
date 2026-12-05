@@ -38,7 +38,9 @@ The V2 constellation
 detail (#1101) numbers rows 1–10, shows the local official record of the current grid
 revision and the caller's place from `lumen_my_quest_places(p_constellation)` (one
 bounded read per constellation, 5 min cache, never per row). Its two-column star
-journey keeps catalogue/keyboard order; « À compléter » hides only quests with every badge (detail V2 only). V2 notifications (`social-notifications.js`, `dismissible`) leave the
+journey keeps catalogue/keyboard order. In Mon ciel V2 (#1238), the single
+« À compléter » button hides mastered constellations and mastered quests. The quest
+list and Next Quest share `celestial-progress.js::questNeedsCompletion`. V2 notifications (`social-notifications.js`, `dismissible`) leave the
 active list when opened or swiped, without acting on their object; the bell counts
 the active ones and turns neutral at zero. Social groups its entries under headings. Mon espace uses five exclusive sections
 in `v2-shell.js`; its support row and the header shortcut open the same feedback form. The V2 game screen (`ui/v2-play.js`,

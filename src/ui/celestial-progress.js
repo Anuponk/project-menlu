@@ -51,12 +51,16 @@ export function questHasMissingBadges(progress, quest) {
   return earned < possible;
 }
 
+export function questNeedsCompletion(progress, quest) {
+  return !questCompleted(quest, progress) || questHasMissingBadges(progress, quest);
+}
+
 export function nextIncompleteBadgeQuest(quests, played, progress, available) {
   return quests.find(
     (quest) =>
       quest.packId === played.packId &&
       quest.ordinal > played.ordinal &&
-      questHasMissingBadges(progress, quest) &&
+      questNeedsCompletion(progress, quest) &&
       available(quest),
   );
 }

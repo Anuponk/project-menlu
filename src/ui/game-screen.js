@@ -6226,8 +6226,8 @@ function updateLearningSuccessCTA(){
  b.textContent=t('board.nextQuest');
 }
 
-// #1115: in V2 the detail « À compléter » filter is the badge journey's filter.
-function badgeFilterActive(){return !!v2Sky?.missingOnly?.()}
+// #1238: Mon ciel V2 and the badge journey use the same filter.
+function badgeFilterActive(){return v2Shell.active()&&!!v2Sky?.missingOnly()}
 function inBadgeJourney(){
  return !!badgeJourney&&!socialChallenge&&!learningReplayActive()&&badgeJourney.questId===activeQuest()?.id&&badgeFilterActive();
 }
@@ -6970,7 +6970,7 @@ async function refreshPlayReviewMap(){
 async function openPlayReviewMapFromLearning(){
  if(await playReviewNavigation.refresh()&&playReviewNavigation.available())openJourneyMap(true);
 }
-async function openPlayReviewQuest(quest,{resume=false,replay=false,confirmedCooldown=false}={}){
+async function openPlayReviewQuest(quest,{resume=false,replay=false,confirmedCooldown=false,filtered=false}={}){
  const modal=document.getElementById('mapModal'),selected=skyNavigation.selectedConstellation();
  const generation=cloudHydrationGeneration;
  if(modal.hidden)return;
@@ -6990,9 +6990,9 @@ async function openPlayReviewQuest(quest,{resume=false,replay=false,confirmedCoo
   closeMapOverlay();return;
  }
  const completed=questIsCompleted(lumenProgress,quest.id);
- if(!resume&&!replay&&completed){openQuestReview(quest,{playReview:true});return}
+ if(!resume&&!replay&&completed){openQuestReview(quest,{playReview:true,filtered});return}
  if(replay&&completed&&!confirmedCooldown&&questCooldownRemaining(quest)){
-  showReplayCooldown(quest,()=>void openPlayReviewQuest(quest,{replay:true,confirmedCooldown:true}));return;
+  showReplayCooldown(quest,()=>void openPlayReviewQuest(quest,{replay:true,confirmedCooldown:true,filtered}));return;
  }
  leavePendingVictoryForNavigation();
  let selection;
@@ -7004,7 +7004,7 @@ async function openPlayReviewQuest(quest,{resume=false,replay=false,confirmedCoo
  replayMode=selection.saved?selection.saved.mode==='replay':completed;
  modal.hidden=true;modal.dataset.advanceOnClose='';
  for(const id of ['undo','hint','autoCross'])document.getElementById(id).disabled=false;
- loadPuzzle(access.reason==='play-review'?quest.id:null);usedHintThisGame=false;
+ loadPuzzle(access.reason==='play-review'?quest.id:null,filtered);usedHintThisGame=false;
  playReviewReturn={questId:quest.id,generation};
  selection.commit();
 }
@@ -7286,7 +7286,7 @@ function navigateQuestReview(direction){
  if(!current||(questReview&&questReview.owner!==(lumenUser?.id??null)))return false;
  const competitionReturn=questReview?.competitionReturn??null;
  const target=reviewNeighbour(canonicalQuestList(),current.id,direction,q=>reviewQuestAvailable(q)&&(!competitionReturn||questIsCompleted(lumenProgress,q.id)));
- return !!target&&openQuestReview(target,{competitionReturn});
+ return !!target&&openQuestReview(target,{competitionReturn,filtered:questReview?.filtered??inBadgeJourney()});
 }
 bindReviewNavigation(document.getElementById('skyReveal'),{
  active:()=>canBrowseQuestReview(document.getElementById('skyReveal')),
@@ -7332,7 +7332,7 @@ function openQuestReview(quest,{playReview=false,filtered=false,competitionRetur
  const view=readQuestView(quest,lumenProgress,canonicalQuestList(),CONTENT_CONSTELLATIONS);
  const completed=questIsCompleted(lumenProgress,quest.id);
  const model=questReviewModel({quest,completed,badges:view.badges,record:questPerformanceRecord(quest,lumenProgress),lit:quests.filter(q=>questIsCompleted(lumenProgress,q.id)).length,count:quests.length,constellationName:entry?skyNavigation.displayName(entry):undefined,format:formatDuration,t});
- questReview={quest,model,owner:lumenUser?.id??null,competitionReturn};
+ questReview={quest,model,owner:lumenUser?.id??null,competitionReturn,filtered};
  const o=document.getElementById('skyReveal');
  document.getElementById('skyRevealKicker').textContent=model.kicker+' · '+(adventureDisplayName(CONTENT_PACKS.find(p=>p.id===quest.packId),t)||'');
  document.getElementById('skyRevealTitle').textContent=model.title;
@@ -7349,7 +7349,7 @@ function openQuestReview(quest,{playReview=false,filtered=false,competitionRetur
  retry.onclick=()=>{if(!reviewQuestAvailable(quest))return;if(competitionReturn)v2Rankings?.close();closeQuestReview();if(quest.legacyIndex===null)startCanonicalQuest(quest,{filtered});else if(completed)startReplay(quest.legacyIndex,filtered);else startCelestialQuest(quest,filtered)};
  if(playReview)retry.onclick=()=>{
   if(!reviewQuestAvailable(quest))return;
-  closeQuestReview();void openPlayReviewQuest(quest,{replay:true});
+  closeQuestReview();void openPlayReviewQuest(quest,{replay:true,filtered});
  };
  o.classList.add('celestial-still','quest-review');o.dataset.victoryPhase='combined';o.hidden=false;o.tabIndex=-1;o.focus({preventScroll:true});
  if(competitionReturn){sky.textContent='‹ '+t('v2.compPickOther');sky.onclick=()=>{closeQuestReview();hideSuccess();competitionReturn()}}
@@ -7502,9 +7502,9 @@ function renderMap(){if(typeof syncV2Hints==="function")Promise.resolve().then(s
      button.onclick=()=>maybeOfferAccount();
     }
     if(available)button.onclick=()=>{
-     if(review){void openPlayReviewQuest(quest,{resume});return}
-     if(!celestialQuestAvailable(quest))return;
      const filtered=badgeFilterActive();
+     if(review){void openPlayReviewQuest(quest,{resume,filtered});return}
+     if(!celestialQuestAvailable(quest))return;
      if(solved){openQuestReview(quest,{filtered});return}
      if(legacy===null){startCanonicalQuest(quest,{filtered});return}
      canonicalActiveQuest=null;levelIndex=legacy;replayMode=false;
@@ -7563,7 +7563,7 @@ function openJourneyMap(focusSky=false,{detail=false,advanceOnClose=false,questI
  const modal=document.getElementById("mapModal");modal.hidden=false;
  playReviewNavigation.clear();
  skyNavigation.open({detail,questIndex:skyQuestIndex,constellationId});
- if(typeof v2Shell!=='undefined'&&v2Shell.active())ensureV2Sky()?.enter(skyNavigation.selectedConstellation()?.id??constellationId,{explicit:explicitConstellation||explicitIndex});
+ if(typeof v2Shell!=='undefined'&&v2Shell.active())ensureV2Sky()?.enter(skyNavigation.selectedConstellation()?.id??constellationId,{explicit:explicitConstellation||explicitIndex,detail});
  renderMap();startBadgeCooldownRefresh();
  modal.dataset.advanceOnClose=advanceOnClose&&!!lumenProgress.solved[levelIndex]?"1":"";
  const attemptMask=document.getElementById("attemptMask");if(attemptMask)attemptMask.hidden=true;

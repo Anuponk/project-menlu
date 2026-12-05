@@ -241,8 +241,8 @@ Existing performance data must be migrated conservatively; never infer newly ear
 ### Badge completion in Mon ciel (#985)
 
 A quest played from the **To complete** filter keeps that navigation context
-through victory. Next Quest selects the next accessible quest with missing
-acknowledged badges in catalogue order within the current Adventure. The
+through victory. Next Quest selects the next accessible quest that is unsolved
+or still missing acknowledged badges, in catalogue order within the current Adventure. The
 selection can cross constellations. At the end it opens Mon ciel with the
 filter still active. Replays use the regular cooldown confirmation and a
 pending victory retains its existing retry path. Filtering reads the current
@@ -256,11 +256,13 @@ request, no table. Each constellation card keeps its « Badges n % »; under the
 Adventure summary a line shows « Badges earned/possible · % » for the selected
 Adventure, and its tooltip/accessible name gives **accessible Adventures** and the
 **whole catalogue** (880 quests × 4) as two separate, labelled figures. The
-« À compléter » toggle filters both the constellation cards and the quests in
-the selected constellation. Its state follows navigation between the two views.
-The detail keeps catalogue numbering and the usual review and replay actions,
-including cooldown and access checks. It shows an empty message when all the
-badges in the selected constellation are earned. Only acknowledged badges are counted: a pending
+single « À compléter » toggle in the V2 constellation heading filters both the
+constellations and their quests. It stays active across navigation, including swipes
+from the quest panel. Mastered constellations disappear and the view falls back to
+a visible selection in portrait or to the adventure overview on desktop. A fully
+mastered adventure shows an empty message, with the same toggle to restore all
+cards. Quest numbers, badge totals, review, replay cooldown and access checks
+still follow the full catalogue. Only acknowledged badges are counted: a pending
 navigation view is never serialized as a badge (cloud contract), so a victory
 still waiting for its server receipt is not counted yet.
 

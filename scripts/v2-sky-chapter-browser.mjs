@@ -155,9 +155,14 @@ export async function verifySkyChapterNavigation({ open, send, evaluate, sleep }
     assert.equal(await evaluate("!!document.querySelector('#chapterTransition')"), false);
     await goToNinth();
     const before = await progress();
+    const filter = '#v2Sky .v2-sky-filter';
+    const filtered = () => evaluate(`document.querySelector(${JSON.stringify(filter)})?.getAttribute('aria-pressed')`);
+    await click(filter);
+    assert.equal(await filtered(), 'true');
     await click(next);
     await click('.v2-chapter-explore');
     assert.match(await page(), /10 \/ 19$/, 'the acquired adventure opens without another celebration');
+    assert.equal(await filtered(), 'true');
     if (variant === 'chapter-started') {
       const completed = canonicalQuestList()[realSkyQuestList().length];
       const row = `#v2Sky .v2-quest-row[data-quest-id="${completed.id}"]`;
@@ -173,6 +178,7 @@ export async function verifySkyChapterNavigation({ open, send, evaluate, sleep }
     await until("!history.state?.lumenChapterReplay");
     await slide('.v2-chapter-card', -1);
     assert.match(await page(), /9 \/ 19$/);
+    assert.equal(await filtered(), 'true');
     await slide('.v2-sky-summary', 1);
     assert.equal(await mode(), 'chapter');
     if (locale === 'en') await slide('.v2-chapter-card', 1);

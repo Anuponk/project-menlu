@@ -49,13 +49,11 @@ export default Object.freeze({
   'v2.badgeEarned': "obtenida",
   'v2.badgeMissing': "pendiente",
   'v2.badgesRemaining': "Quedan {count} insignias por ganar.",
-  'v2.showAllQuests': "Ver todas las misiones",
   'v2.playQuest': "Jugar",
 
   'v2.detailQuestsTitle': "Misiones",
   'v2.badgeRulesOpen': "Insignias: cómo conseguirlas",
   'v2.badgeCounts': "Insignias obtenidas: Rapidez {speed}, Autonomía {autonomy}, Sin errores {noError}, Maestría {mastery}",
-  'v2.filterMissingLabel': "Mostrar solo las misiones por completar",
   'v2.filterAllDone': "Todas las misiones están terminadas.",
   'v2.playQuestOf': "Misión {position}/{total}",
   'v2.playSpeedLeft': "Rapidez · quedan {seconds} s",

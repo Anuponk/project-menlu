@@ -13,7 +13,10 @@ arrows, a row acting through the V1 card, locked adventure → shop, the Compét
 with its adventure board and V2 without the former grant). The #1235 portrait
 fixture checks independent real touch swipes, adaptive 4/3/3 and 5/5 journeys,
 inherited quest rank and time, cooldown, exact adventure mastery and FR/EN/ES
-at 200% root text. The #1228 browser scenarios verify chapter navigation,
+at 200% root text. The #1238 cases verify one accessible filter in the heading,
+restoring the full view, preserving it across swipes, and handling mastery or an
+empty adventure. `sky-navigation-browser-tests.mjs` exercises Next Quest and the
+filtered return from actual replay victories. The #1228 browser scenarios verify chapter navigation,
 keyboard and browser Back. `qa-scenarios-browser-tests.mjs` also exercises the
 two local #1221 profiles through Analytics → Support, through the last quest
 and first announcement, then checks repeated replay and the established Premium
