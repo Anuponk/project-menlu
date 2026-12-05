@@ -2867,6 +2867,13 @@ a delayed revision-2 command follows a revision-3 replay. The group ranking
 counts one contribution per quest, using the higher point result from separate
 revision cohorts; the activation rolls back if any existing points change.
 No player-profile, entitlement, reward, or ranking-score backfill is performed.
+The snapshot guard accepts a registered previous-to-current grid transition
+only when the verified command stamped the matching authority projection.
+Other first-completion fields, including unknown metadata, and all prior
+badges are still protected. A pending replay refused before this patch may
+be resent using the existing manual sync retry, without recreating the run.
+The Petite Ourse UI shows the faster personal time across both versions;
+competitive timing cohorts are unchanged.
 See [the catalogue rollout](GRID_CATALOG.md#petite-ourse--remplacement-ciblé-en-révision-3-1226).
 
 ### Targeted Real Sky revision 4 (#1229)

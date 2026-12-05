@@ -7,23 +7,50 @@ export function recordLabel(record, format, revision = 0, t = fr) {
   const best = officialRecordTime(record, revision);
   return validRecordTime(best) ? t('results.record', { time: format(best) }) : '';
 }
+// The Petite Ourse boards supersede their originals. One personal record
+// follows the quest, while official results remain tied to their actual grids.
+export function inheritsQuestRecord(quest) {
+  return (
+    quest?.gridRevision === 3 &&
+    quest.previousGridRevision === 2 &&
+    /^pack-real-adventure-09-q(07[1-9]|080)$/.test(quest.id)
+  );
+}
+export function questRecordTime(record, quest) {
+  const best = officialRecordTime(record, quest?.gridRevision ?? 0);
+  if (!inheritsQuestRecord(quest)) return best;
+  const inherited = officialRecordTime(record, 2);
+  if (!validRecordTime(inherited)) return best;
+  return validRecordTime(best) ? Math.min(best, inherited) : inherited;
+}
+export function questRecordLabel(record, format, quest, t = fr) {
+  const best = questRecordTime(record, quest);
+  return validRecordTime(best) ? t('results.record', { time: format(best) }) : '';
+}
 export function renderRecordResult(
   element,
   previous,
   confirmed,
   facts,
   format,
-  { reused = false, t = fr } = {},
+  { reused = false, t = fr, quest = null } = {},
 ) {
   if (!element) return;
   const revision = facts?.timing?.gridRevision ?? 0;
-  const best = officialRecordTime(confirmed, revision);
-  const before = officialRecordTime(previous, revision);
+  const selected = quest?.gridRevision === revision ? quest : null;
+  const best = selected
+    ? questRecordTime(confirmed, selected)
+    : officialRecordTime(confirmed, revision);
+  const before = selected
+    ? questRecordTime(previous, selected)
+    : officialRecordTime(previous, revision);
   const seconds = officialResult(facts).score;
   // A raw receipt, or a public ranking improvement, is not proof of a private record.
   const improved =
     !reused && !!facts.timing && best === seconds && (!validRecordTime(before) || seconds < before);
-  const label = recordLabel(confirmed, format, revision, t);
+  const label = selected
+    ? questRecordLabel(confirmed, format, selected, t)
+    : recordLabel(confirmed, format, revision, t);
   element.hidden = !label;
   element.classList.toggle('personal-record-new', improved);
   const message = improved ? t('results.newRecord') : '';
