@@ -80,6 +80,7 @@ export function createV2Sky({
   getModel,
   getProgress,
   getSelectedPackId,
+  getSelectedConstellationId = () => null,
   adventureRank = () => null,
   onRanking = () => {},
   onRender = () => {},
@@ -104,7 +105,16 @@ export function createV2Sky({
   root.className = 'v2-sky';
   root.hidden = true;
   host.querySelector('#skyNavigation')?.before(root) ?? host.append(root);
+  const portrait = document.defaultView.matchMedia(
+    '(orientation: portrait) and (max-width: 700px) and (pointer: coarse)',
+  );
   let packId = null;
+  let compactId = null;
+  let activeId = null;
+  let entryContext = null;
+  portrait.addEventListener('change', () => {
+    if (!root.hidden) render();
+  });
   let incompleteOnly = false;
   const hintKey = 'lumenV2SkySwipeSeen';
   let hintSeen = false;
@@ -118,6 +128,7 @@ export function createV2Sky({
   // survives constellation and adventure arrows.
   let detailId = null;
   let filter = false;
+  let badgesView = false;
   let revealed = null;
   // Keep the dialog origin connected through asynchronous rank refreshes.
   let badgeRulesButton = null;
@@ -127,7 +138,7 @@ export function createV2Sky({
     step(delta);
     // A horizontal stroke at the boundary must not activate the card under it.
     return true;
-  });
+  }, { enabled: () => !portrait.matches });
 
   const packs = () => (getModel()?.skies ?? []).flatMap((sky) => sky.packs ?? []);
   const el = (tag, className, text) => {
@@ -240,21 +251,35 @@ export function createV2Sky({
     }
     hintUntil = 0;
     packId = next.id;
+    compactId = null;
+    revealed = null;
     render();
     root.scrollTop = 0;
     // At either end the arrow just used is disabled: keep focus on the other one.
-    (
-      root.querySelector(`[data-v2-step="${delta}"]:not(:disabled)`) ??
-      root.querySelector('[data-v2-step]:not(:disabled)')
-    )?.focus({ preventScroll: true });
+    if (origin || !portrait.matches) {
+      (
+        root.querySelector(`[data-v2-step="${delta}"]:not(:disabled)`) ??
+        root.querySelector('[data-v2-step]:not(:disabled)')
+      )?.focus({ preventScroll: true });
+    }
     return true;
   }
 
   function render() {
     closeExplanation();
-    root.dataset.mode = detailId ? 'detail' : 'overview';
-    if (detailId) {
-      renderDetail();
+    const compact = portrait.matches;
+    root.dataset.mode = compact ? 'compact' : detailId ? 'detail' : 'overview';
+    activeId = null;
+    if (!compact && detailId) {
+      const pack = packs().find((item) => item.constellations?.some((c) => c.id === detailId));
+      if (!pack) {
+        detailId = null;
+        render();
+        return;
+      }
+      activeId = detailId;
+      root.replaceChildren();
+      renderDetail(pack.constellations.find((c) => c.id === detailId), pack);
       onRender();
       return;
     }
@@ -286,7 +311,7 @@ export function createV2Sky({
     const head = el('div', 'v2-sky-head');
     // #1175: named only once the map holds more than one chapter.
     const chapter = chapterHeading(getModel(), pack);
-    if (chapter)
+    if (chapter && !compact)
       head.append(el('p', 'v2-sky-chapter', t(chapter.titleKey)));
     head.append(el('h3', 'v2-sky-adventure', adventureDisplayName(pack, t) || t('sky.adventure')));
     const arrows = el('div', 'v2-sky-arrows');
@@ -309,7 +334,13 @@ export function createV2Sky({
     }
     head.append(arrows);
     const totals = el('div', 'v2-sky-totals');
-    totals.append(
+    if (compact) {
+      const quests = el('span', '', t('v2.detailQuests', model.scope));
+      const badges = el('span', '', t('v2.skyBadgeTotal', model.scope));
+      quests.prepend(svgIcon('clock'));
+      badges.prepend(svgIcon('medal'));
+      totals.append(quests, badges);
+    } else totals.append(
       el(
         'span',
         '',
@@ -327,20 +358,26 @@ export function createV2Sky({
     bar.setAttribute('aria-label', t('v2.skyPercent', { percent: model.percent }));
     const measure = el('div', 'v2-adventure-measure');
     measure.append(
-      el('span', 'v2-progress-label', t('v2.adventureProgress')),
+      el('span', 'v2-progress-label', t(compact ? 'v2.compactProgress' : 'v2.adventureProgress')),
       progressHelp('adventure', model.scope, model.percent, { adventure: true }),
-      bar,
     );
+    if (!compact) measure.append(bar);
     summary.append(head, totals, measure);
+    if (compact) summary.append(bar);
     const ranking = el('button', 'v2-sky-ranking');
     const position = el('strong', 'v2-sky-rank');
+    if (compact) {
+      const trophy = el('span', 'v2-compact-trophy', '🏆');
+      trophy.setAttribute('aria-hidden', 'true');
+      ranking.append(trophy);
+    }
     ranking.append(position, el('span', '', t('v2.viewAdventureRanking')));
     ranking.type = 'button';
     ranking.addEventListener('click', () => onRanking(pack, ranking));
     summary.append(ranking);
     if (!root.hidden && !host.closest('[hidden]')) {
       Promise.resolve(adventureRank(pack.id)).then((place) => {
-        if (!ranking.isConnected || root.hidden || detailId || packId !== pack.id) return;
+        if (!ranking.isConnected || root.hidden || (!compact && detailId) || packId !== pack.id) return;
         position.textContent = Number.isSafeInteger(place) && place > 0
           ? t('v2.adventurePlace', { place }) + ' · ' : '';
       });
@@ -372,6 +409,11 @@ export function createV2Sky({
       render();
       root.querySelector('.v2-sky-filter')?.focus({ preventScroll: true });
     });
+    if (compact) {
+      renderCompact(model, summary, toggle, index, all.length, hint);
+      onRender();
+      return;
+    }
     const grid = el('div', 'v2-sky-grid');
     for (const card of model.cards) {
       if (incompleteOnly && celestialMastered(card.scope)) continue;
@@ -412,7 +454,123 @@ export function createV2Sky({
     onRender();
   }
 
+  function renderCompact({ pack, cards }, summary, toggle, index, total, hint) {
+    attachSwipe(summary, (delta) => {
+      step(delta);
+      return true;
+    });
+    const pages = el('div', 'v2-compact-pages');
+    pages.setAttribute('aria-hidden', 'true');
+    const pageStart = Math.floor(index / 6) * 6;
+    for (let i = pageStart; i < Math.min(pageStart + 6, total); i++) {
+      const dot = el('span');
+      dot.classList.toggle('is-current', i === index);
+      pages.append(dot);
+    }
+    root.append(summary, pages);
+    if (hint.style.visibility === 'visible') {
+      root.append(hint);
+      setTimeout(() => hint.remove(), Math.max(0, hintUntil - Date.now()));
+    }
+
+    const visible = incompleteOnly ? cards.filter((card) => card.state !== 'mastered') : cards;
+    const preferred = compactId ?? detailId ?? getSelectedConstellationId();
+    const card =
+      visible.find(({ entry }) => entry.id === preferred) ??
+      visible.find(({ open }) => open) ??
+      visible[0];
+    const carousel = el('section', 'v2-compact-carousel');
+    const heading = el('div', 'v2-compact-carousel-heading');
+    const caption = el('h3', '', card
+      ? t('v2.constellationPage', { position: cards.indexOf(card) + 1, total: cards.length })
+      : t('v2.constellations'));
+    heading.append(caption, toggle);
+    carousel.append(heading);
+    root.append(carousel);
+    if (!card) {
+      carousel.append(el('p', 'v2-sky-empty', t('v2.skyFilterEmpty')));
+      return;
+    }
+
+    activeId = card.entry.id;
+    const selected = visible.indexOf(card);
+    const rail = el('div', 'v2-compact-rail');
+    const select = (target, origin, focusSelector) => {
+      if (!target) return;
+      if (!pack.accessible) {
+        onLocked(pack, origin);
+        return;
+      }
+      if (target === card) return;
+      compactId = target.entry.id;
+      revealed = null;
+      render();
+      if (focusSelector) {
+        (root.querySelector(focusSelector + ':not(:disabled)') ??
+          root.querySelector('.v2-compact-slide[aria-current="true"]'))?.focus({ preventScroll: true });
+      }
+    };
+    for (const [offset, mark, label] of [
+      [-1, '‹', 'v2.previousConstellation'],
+      [0, '', ''],
+      [1, '›', 'v2.nextConstellation'],
+    ]) {
+      const target = visible[selected + offset];
+      if (offset === 0) {
+        const slides = el('div', 'v2-compact-slides');
+        for (const neighbour of visible.slice(Math.max(0, selected - 1), selected + 2)) {
+          const slide = el('button', 'v2-compact-slide');
+          slide.type = 'button';
+          slide.dataset.constellationId = neighbour.entry.id;
+          slide.dataset.state = neighbour.state;
+          slide.style.gridColumn = String(visible.indexOf(neighbour) - selected + 2);
+          if (neighbour === card) slide.setAttribute('aria-current', 'true');
+          const name = displayName(neighbour.entry);
+          slide.setAttribute('aria-label', t('v2.cardLabel', {
+            name, state: t(LABELS[neighbour.state]), ...neighbour.scope,
+          }));
+          slide.append(
+            figure(neighbour.entry, neighbour.scope),
+            el('strong', '', name),
+            el('span', '', (neighbour.state === 'mastered' ? '✦ ' : '') + neighbour.percent + ' %'),
+          );
+          slide.addEventListener('click', () =>
+            select(neighbour, slide, '.v2-compact-slide[aria-current="true"]'));
+          slides.append(slide);
+        }
+        rail.append(slides);
+      } else {
+        const arrow = el('button', 'v2-sky-step', mark);
+        arrow.type = 'button';
+        arrow.dataset.v2ConstellationStep = String(offset);
+        arrow.setAttribute('aria-label', t(label));
+        arrow.disabled = !target;
+        arrow.addEventListener('click', () =>
+          select(target, arrow, `[data-v2-constellation-step="${offset}"]`));
+        rail.append(arrow);
+      }
+    }
+    carousel.append(rail);
+    attachSwipe(rail, (delta) => {
+      select(visible[selected + delta]);
+      return true;
+    });
+    const panel = el('section', 'v2-compact-panel');
+    panel.dataset.constellationId = card.entry.id;
+    renderDetail(card.entry, pack, panel);
+    root.append(panel);
+  }
+
   function openDetail(entry, { focus = true } = {}) {
+    if (portrait.matches) {
+      const pack = packs().find((item) => item.constellations?.some((c) => c.id === entry.id));
+      if (pack) packId = pack.id;
+      compactId = entry.id;
+      revealed = null;
+      render();
+      if (focus) root.querySelector('.v2-compact-slide[aria-current="true"]')?.focus({ preventScroll: true });
+      return;
+    }
     detailId = entry.id;
     revealed = null;
     onConstellation(entry);
@@ -465,24 +623,18 @@ export function createV2Sky({
         ? '<circle cx="12" cy="13.5" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 9.5v4.2l2.6 1.6M9.5 3h5M12 3v2.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'
         : name === 'hourglass'
           ? '<path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'
-          : '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 10.8v5.6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7.6" r="1.2" fill="currentColor"/>';
+          : name === 'medal'
+            ? '<circle cx="12" cy="8" r="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m8 13-2 7 3-1 2 2 1-7m4-1 2 7-3-1-2 2-1-7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>'
+            : '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 10.8v5.6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7.6" r="1.2" fill="currentColor"/>';
     return svg;
   }
 
-  function renderDetail() {
-    const all = packs();
-    const pack = all.find((item) => item.constellations?.some((c) => c.id === detailId));
-    const entry = pack?.constellations.find((c) => c.id === detailId);
-    root.replaceChildren();
-    if (!entry) {
-      detailId = null;
-      render();
-      return;
-    }
-    packId = pack.id;
+  function renderDetail(entry, pack, panel = root) {
+    const compact = panel !== root;
+    if (!compact) packId = pack.id;
     const quests = questsOf(entry);
     const scope = celestialScope(getProgress(), quests);
-    const state = constellationState(scope);
+    const state = constellationState(scope, { accessible: !compact || !!pack.accessible });
     const position = pack.constellations.indexOf(entry);
 
     // Top: « Mon ciel » back, the adventure as plain text (no adventure arrows).
@@ -498,11 +650,11 @@ export function createV2Sky({
     // Hero: the real drawing, large, with the single pair of arrows and the position.
     const hero = el('div', 'v2-detail-hero');
     hero.dataset.state = state;
-    hero.append(el('span', 'v2-detail-page', position + 1 + ' / ' + pack.constellations.length));
+    if (!compact) hero.append(el('span', 'v2-detail-page', position + 1 + ' / ' + pack.constellations.length));
     const drawing = figure(entry, scope);
     drawing.classList.add('v2-detail-figure');
     hero.append(drawing);
-    for (const [delta, mark, label] of [
+    if (!compact) for (const [delta, mark, label] of [
       [-1, '‹', 'v2.previousConstellation'],
       [1, '›', 'v2.nextConstellation'],
     ]) {
@@ -515,19 +667,16 @@ export function createV2Sky({
       hero.append(button);
     }
     const meta = el('div', 'v2-detail-meta');
+    const badgePercent = scope.possible ? Math.floor((100 * scope.earned) / scope.possible) : 0;
     const status = el('span', 'v2-detail-status');
     status.dataset.state = state;
     status.append(el('span', '', MARKS[state]), ' ' + t(LABELS[state]));
     meta.append(
       status,
       el('span', '', t('v2.detailQuests', { completed: scope.completed, total: scope.total })),
-      el(
-        'strong',
-        'v2-detail-percent',
-        t('v2.detailBadges', {
-          percent: scope.possible ? Math.floor((100 * scope.earned) / scope.possible) : 0,
-        }),
-      ),
+      compact
+        ? progressHelp('constellation-' + entry.id, scope, completionPercent(scope))
+        : el('strong', 'v2-detail-percent', t('v2.detailBadges', { percent: badgePercent })),
     );
     const name = el('h3', 'v2-detail-name', displayName(entry));
     // A long name stays on one line at a slightly smaller size, so the ten rows still fit.
@@ -551,6 +700,23 @@ export function createV2Sky({
       rules.addEventListener('click', () => onBadgeRules(rules));
       badgeRulesButton = rules;
     }
+    if (compact) {
+      titleLine.replaceChildren();
+      for (const [view, label] of [[false, 'v2.detailQuestsTitle'], [true, 'v2.badges']]) {
+        const tab = el('button', 'v2-compact-view', t(label));
+        tab.type = 'button';
+        tab.dataset.badgesView = String(view);
+        tab.setAttribute('aria-pressed', String(view === badgesView));
+        tab.addEventListener('click', () => {
+          badgesView = view;
+          render();
+          root.querySelector(`[data-badges-view="${view}"]`)?.focus({ preventScroll: true });
+        });
+        titleLine.append(tab);
+      }
+      rules.replaceChildren(svgIcon('info'));
+      panel.classList.toggle('is-badges-view', badgesView);
+    }
     titleLine.append(rules);
     const counts = el('span', 'v2-detail-counts');
     counts.setAttribute(
@@ -563,6 +729,7 @@ export function createV2Sky({
       }),
     );
     counts.setAttribute('role', 'img');
+    if (compact) counts.title = t('v2.detailBadges', { percent: badgePercent });
     for (const [key, mark] of BADGE_MARKS) {
       const count = el('span', 'v2-detail-count');
       count.dataset.badge = key;
@@ -588,8 +755,12 @@ export function createV2Sky({
     const fact = factButton(entry);
     if (fact) {
       fact.classList.add('v2-detail-fact');
-      fact.append(' ' + t('v2.factSheet'));
-      tools.append(fact);
+      if (compact) {
+        const book = svgIcon('book');
+        book.innerHTML = '<path d="M12 5c-3-2-6-2-9-1v15c3-1 6-1 9 1 3-2 6-2 9-1V4c-3-1-6-1-9 1Zm0 0v15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>';
+        fact.replaceChildren(book, t('v2.factSheet'));
+      } else fact.append(' ' + t('v2.factSheet'));
+      if (!compact) tools.append(fact);
     }
 
     const list = el('ol', 'v2-quest-rows');
@@ -602,15 +773,19 @@ export function createV2Sky({
       shown++;
       // #1101: 1 to 10 within the constellation; ids and other screens keep their ordinals.
       const number = index + 1;
-      const rank = questRank(quest);
+      const rank = !compact || (info.state === 'solved' && !root.hidden && !host.closest('[hidden]'))
+        ? questRank(quest) : null;
       const place = Number.isInteger(rank) && rank > 0 ? rank : null;
       const time = info.state === 'solved' && info.time ? info.time : null;
       const item = el('li');
       item.value = number;
       const pathIndex = shown - 1;
       const pathRow = Math.floor(pathIndex / 2);
-      item.style.gridRow = String(pathRow + 1);
-      item.style.gridColumn = String(pathRow % 2 ? 2 - (pathIndex % 2) : 1 + (pathIndex % 2));
+      if (!compact) {
+        item.style.gridRow = String(pathRow + 1);
+        item.style.gridColumn = String(pathRow % 2 ? 2 - (pathIndex % 2) : 1 + (pathIndex % 2));
+      }
+      item.dataset.state = info.state;
       const row = el('button', 'v2-quest-row');
       row.type = 'button';
       row.dataset.questId = quest.id;
@@ -632,11 +807,11 @@ export function createV2Sky({
         mark.setAttribute('aria-hidden', 'true');
         row.append(mark);
       }
-      row.append(
+      if (info.state !== 'solved' || !compact) row.append(
         el(
           'span',
           'v2-quest-status',
-          info.state === 'solved' ? '' : info.state === 'ready' ? '▶ ' + t('v2.playQuest') : '🔒',
+          info.state === 'solved' ? '' : info.state === 'ready' ? (compact ? '▶' : '▶ ' + t('v2.playQuest')) : '🔒',
         ),
       );
       if (info.state === 'solved') {
@@ -645,6 +820,8 @@ export function createV2Sky({
         const best = el('span', 'v2-quest-time');
         best.append(svgIcon('clock'), el('span', '', time ?? '—'));
         row.append(best);
+      }
+      if (compact || info.state === 'solved') {
         const slots = el('span', 'v2-quest-badges');
         for (const [key, mark] of BADGE_MARKS) {
           const slot = el('span', 'v2-quest-badge' + (held[key] ? ' is-earned' : ''), mark);
@@ -708,11 +885,14 @@ export function createV2Sky({
           root.querySelector(`[data-quest-id="${quest.id}"]`)?.focus({ preventScroll: true });
         });
         item.append(reason);
-      } else row.addEventListener('click', () => onQuest(quest));
+      } else row.addEventListener('click', () => {
+        if (compact && !pack.accessible) onLocked(pack, row);
+        else onQuest(quest, entry);
+      });
       list.append(item);
     }
     const journey = el('div', 'v2-quest-journey');
-    if (shown) {
+    if (shown && !compact) {
       const rows = Math.ceil(shown / 2);
       const path = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
       path.setAttribute('class', 'v2-quest-path');
@@ -742,7 +922,7 @@ export function createV2Sky({
         path.append(segment);
       }
       journey.append(path);
-    } else {
+    } else if (!shown) {
       const empty = el('div', 'v2-quest-empty');
       empty.append(el('span', 'v2-empty-check', '✓'), el('strong', '', t('v2.filterAllDone')));
       if (scope.possible > scope.earned)
@@ -760,16 +940,30 @@ export function createV2Sky({
       journey.append(empty);
     }
     journey.append(list);
-    root.append(top, hero, tools, journey);
+    if (!compact) panel.append(top);
+    panel.append(hero, tools, journey);
+    if (compact && fact) panel.append(fact);
   }
 
   return {
     render,
     openDetail,
     closeDetail,
-    detail: () => detailId,
+    detail: () => portrait.matches ? null : detailId,
+    activeConstellation: () => activeId,
+    enter(constellationId, { explicit = false } = {}) {
+      const changed = entryContext !== null && entryContext !== constellationId;
+      entryContext = constellationId;
+      if (!portrait.matches || (!explicit && !changed)) return;
+      const pack = packs().find((item) =>
+        item.accessible && item.constellations?.some((entry) => entry.id === constellationId),
+      );
+      packId = pack?.id ?? null;
+      compactId = pack ? constellationId : null;
+      revealed = null;
+    },
     // #1115: the detail « À compléter » filter drives the badge journey (Quête suivante).
-    missingOnly: () => !!detailId && filter,
+    missingOnly: () => !!activeId && filter,
     show(on) {
       root.hidden = !on;
       if (on) render();
@@ -777,12 +971,17 @@ export function createV2Sky({
     reset() {
       packId = null;
       detailId = null;
+      compactId = null;
+      activeId = null;
+      badgesView = false;
+      revealed = null;
     },
     // #1175: open the overview on one adventure (« Explorer les Abysses »).
     showAdventure(id) {
       if (!packs().some((pack) => pack.id === id)) return false;
       packId = id;
       detailId = null;
+      compactId = null;
       if (!root.hidden) render();
       return true;
     },

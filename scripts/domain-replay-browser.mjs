@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {canonicalQuestList} from '../src/campaign/canonical-quests.js';
 import {questRewardDefinition} from '../src/campaign/quest-rewards.js';
-import {acknowledgeLearningMilestones,PENDING_VICTORY_SHOWN} from './cdp-client.mjs';
+import {acknowledgeLearningMilestones,openV2Constellation,PENDING_VICTORY_SHOWN} from './cdp-client.mjs';
 
 // Real DOM, storage, attempts and command capture; only Auth/RPC is synthetic.
 export async function verifyDomainReplay({send,evaluate,navigate,url}){
@@ -46,11 +46,7 @@ export async function verifyDomainReplay({send,evaluate,navigate,url}){
   await evaluate(`if(!document.getElementById('questStart').hidden)document.getElementById('questGo').click()`);
   // #1115: the shipped V2 Mon ciel (tab, adventure arrows, card, then the quest row).
   if(await evaluate('document.getElementById("mapModal").hidden'))await touch('#v2Nav [data-v2-tab="sky"]');await until('!document.getElementById("mapModal").hidden');
-  await evaluate(`(async()=>{const sky=document.getElementById('v2Sky'),wait=ms=>new Promise(r=>setTimeout(r,ms));
-   if(sky.dataset.mode==='detail'){sky.querySelector('.v2-detail-back')?.click();await wait(60)}
-   const card=()=>sky.querySelector('.v2-card[data-constellation-id="${quest.constellationId}"]');
-   for(const dir of ['-1','1'])for(let i=0;i<14&&!card();i++){const b=sky.querySelector('[data-v2-step="'+dir+'"]');if(!b||b.disabled)break;b.click();await wait(40)}})()`,true);
-  await touch('#v2Sky .v2-card[data-constellation-id="'+quest.constellationId+'"]');
+  assert.equal(await openV2Constellation(evaluate,{constellationId:quest.constellationId,enter:false,activate:touch}),'detail');
   const selector='#v2Sky .v2-quest-row[data-quest-id="'+quest.id+'"]';await until('!!document.querySelector('+JSON.stringify(selector)+')');
   assert.equal(await evaluate('document.querySelector('+JSON.stringify(selector)+').dataset.state==="solved"&&!document.querySelector('+JSON.stringify(selector+' .v2-quest-held')+')'),true,'A verified acquired replay is enabled');
   // #695: a completed quest opens its review; touching Rejouer starts the replay.

@@ -41,30 +41,70 @@ export async function playFromSky(evaluate){
   if(document.documentElement.dataset.ux!=='v2'||!map||map.hidden||!tab)return false;tab.click();return map.hidden})()`);
 }
 
-// #1115: opens a quest the way a player does in the shipped V2 Mon ciel: the Mon ciel
-// tab, the adventure arrows until the constellation card shows, the card, then its
-// quest row (the row acts through the same access guards as the former V1 card).
-// Resolves to 'ok', 'no card' or 'no row'; never bypasses a locked or hidden control.
-// #1115: opens a constellation detail in the shipped V2 Mon ciel (tab, adventure arrows,
-// card). Resolves to the sky mode ('detail') or 'no card'; a locked adventure is never crossed.
-export function openV2Constellation(evaluate,{constellationId}){
- return evaluate(`(async()=>{const wait=ms=>new Promise(r=>setTimeout(r,ms));
-  document.querySelector('#v2Nav [data-v2-tab="sky"]').click();await wait(80);const sky=document.getElementById('v2Sky');
-  if(sky.dataset.mode==='detail'){sky.querySelector('.v2-detail-back')?.click();await wait(60)}
-  const card=()=>sky.querySelector('.v2-card[data-constellation-id='+${JSON.stringify(JSON.stringify(constellationId))}+']');
-  for(const dir of ['-1','1'])for(let i=0;i<14&&!card();i++){const b=sky.querySelector('[data-v2-step="'+dir+'"]');if(!b||b.disabled)break;b.click();await wait(40)}
-  if(!card())return 'no card';card().click();await wait(80);return sky.dataset.mode})()`,true);
+// Follow the shipped Mon ciel controls to a constellation, then verify its detail
+// is displayed. The portrait carousel keeps the detail inline with the adventure.
+export async function openV2Constellation(evaluate, { constellationId, enter = true, activate }){
+ const target = await evaluate(`(async()=>{
+  const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+  if(${enter}){document.querySelector('#v2Nav [data-v2-tab="sky"]').click();await wait(80)}
+  const sky=document.getElementById('v2Sky');
+  if(!sky||sky.closest('[hidden]'))return null;
+  if(sky.dataset.mode==='detail'){sky.querySelector('.v2-detail-back').click();await wait(60)}
+  const compact=sky.dataset.mode==='compact';
+  const id=${JSON.stringify(constellationId)};
+  const selector='#v2Sky '+(compact?'.v2-compact-slide':'.v2-card')+'[data-constellation-id="'+CSS.escape(id)+'"]';
+  const card=()=>document.querySelector(selector);
+  const step=(attribute,dir)=>sky.querySelector('['+attribute+'="'+dir+'"]:not(:disabled)');
+  function findInAdventure(){
+   if(!compact)return card();
+   for(const dir of [-1,1]){
+    const visited=new Set();
+    while(!card()){
+     const selected=sky.querySelector('.v2-compact-slide[aria-current]')?.dataset.constellationId;
+     const arrow=step('data-v2-constellation-step',dir);
+     if(!arrow||visited.has(selected))break;
+     visited.add(selected);
+     arrow.click();
+    }
+   }
+   return card();
+  }
+  if(!findInAdventure())for(const dir of [-1,1]){
+   const visited=new Set();
+   while(!card()){
+    const page=sky.querySelector('.v2-sky-page')?.textContent;
+    const arrow=step('data-v2-step',dir);
+    if(!arrow||visited.has(page))break;
+    visited.add(page);
+    arrow.click();
+    const notice=document.getElementById('adventureNotice');
+    if(notice&&!notice.hidden){document.getElementById('adventureNoticeClose').click();break}
+    if(findInAdventure())break;
+   }
+  }
+  return card()?{selector,compact}:null;
+ })()`,true);
+ if(!target)return 'no card';
+ if(activate)await activate(target.selector);
+ else await evaluate(`document.querySelector(${JSON.stringify(target.selector)}).click()`);
+ return evaluate(`(async()=>{
+  await new Promise(resolve=>setTimeout(resolve,80));
+  const sky=document.getElementById('v2Sky');
+  if(${target.compact})return sky.querySelector('.v2-compact-panel')?.dataset.constellationId===${JSON.stringify(constellationId)}?'detail':sky.dataset.mode;
+  return sky.dataset.mode;
+ })()`,true);
 }
 
-export function openV2Quest(evaluate,{constellationId,questId}){
- return evaluate(`(async()=>{const wait=ms=>new Promise(r=>setTimeout(r,ms)),sky=document.getElementById('v2Sky');
-  document.querySelector('#v2Nav [data-v2-tab="sky"]').click();await wait(80);
-  if(sky.dataset.mode==='detail'){sky.querySelector('.v2-detail-back')?.click();await wait(60)}
-  const card=()=>sky.querySelector('.v2-card[data-constellation-id='+${JSON.stringify(JSON.stringify(constellationId))}+']');
-  for(const dir of ['-1','1'])for(let i=0;i<14&&!card();i++){const b=sky.querySelector('[data-v2-step="'+dir+'"]');if(!b||b.disabled)break;b.click();await wait(40)}
-  if(!card())return 'no card';card().click();await wait(80);
-  const row=sky.querySelector('.v2-quest-row[data-quest-id='+${JSON.stringify(JSON.stringify(questId))}+']');
-  if(!row)return 'no row';row.click();await wait(60);return 'ok'})()`,true);
+export async function openV2Quest(evaluate,{constellationId,questId}){
+ const detail=await openV2Constellation(evaluate,{constellationId});
+ if(detail!=='detail')return detail==='no card'?detail:'no row';
+ return evaluate(`(async()=>{
+  const row=document.querySelector('#v2Sky .v2-quest-row[data-quest-id="'+CSS.escape(${JSON.stringify(questId)})+'"]');
+  if(!row)return 'no row';
+  row.click();
+  await new Promise(resolve=>setTimeout(resolve,60));
+  return 'ok';
+ })()`,true);
 }
 
 // Test fixtures enter quests directly. Acknowledge teaching milestones through

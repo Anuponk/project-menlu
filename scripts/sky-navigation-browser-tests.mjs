@@ -40,11 +40,31 @@ async function captureFact(view,viewport){
  const shot=await send('Page.captureScreenshot',{format:'png'});
  fs.writeFileSync(path.join(destination,'ci-constellations-'+view+'.png'),Buffer.from(shot.data,'base64'));
 }
-// V2 Mon ciel: the tab, then the overview of the shown adventure.
-async function overview(){
+// V2 Mon ciel: show the adventure surface, alongside its detail on touch portrait.
+async function overview(expectedMode){
  await evaluate(`(async()=>{const wait=ms=>new Promise(r=>setTimeout(r,ms));document.querySelector('#v2Nav [data-v2-tab="sky"]').click();await wait(80);
   const sky=document.getElementById('v2Sky');if(sky.dataset.mode==='detail'){sky.querySelector('.v2-detail-back').click();await wait(60)}})()`,true);
- assert.equal(await evaluate(`document.getElementById('v2Sky').dataset.mode`),'overview');
+ assert.equal(await evaluate(`document.getElementById('v2Sky').dataset.mode`),expectedMode);
+}
+// The compact rail renders a moving window. Read one active card at a time
+// through the arrows and check the same identities as the desktop overview.
+async function constellationCards(mode,total){
+ if(mode!=='compact')return evaluate(`[...document.querySelectorAll('#v2Sky .v2-card')].map(card=>card.dataset.constellationId)`);
+ const railStep=dir=>evaluate(`(()=>{
+  const sky=document.getElementById('v2Sky');
+  const id=sky.querySelector('.v2-compact-slide[aria-current]')?.dataset.constellationId;
+  const arrow=sky.querySelector('[data-v2-constellation-step="${dir}"]:not(:disabled)');
+  arrow?.click();
+  return {id,moved:!!arrow};
+ })()`);
+ for(let i=0;i<total&&(await railStep(-1)).moved;i++);
+ const ids=[];
+ for(let i=0;i<=total;i++){
+  const {id,moved}=await railStep(1);
+  ids.push(id);
+  if(!moved)break;
+ }
+ return ids;
 }
 const adventurePage=()=>evaluate(`document.querySelector('#v2Sky .v2-sky-page')?.textContent`);
 const rows='[...document.querySelectorAll("#v2Sky .v2-quest-row")]';
@@ -58,18 +78,20 @@ const results=[];
 try{
  await send('Page.enable');await send('Runtime.enable');
  for(const viewport of [{width:360,height:640,mobile:true},{width:390,height:844,mobile:true},{width:1440,height:900,mobile:false}]){
+  const overviewMode=viewport.mobile?'compact':'overview',detailMode=viewport.mobile?'compact':'detail';
   await send('Emulation.setDeviceMetricsOverride',{...viewport,deviceScaleFactor:1});
   await send('Emulation.setTouchEmulationEnabled',{enabled:viewport.mobile,maxTouchPoints:1});
   const fixture=await send('Page.addScriptToEvaluateOnNewDocument',{source:'localStorage.clear();localStorage.setItem("lumenQaProgressV1",JSON.stringify({solved:{0:1,1:1},badges:{historical:1},performances:{0:{version:3,badges:{autonomy:true,speed:true,noError:true,mastery:true}}}}));localStorage.setItem("lumenSound","off");localStorage.setItem("lumenTutorialSeen","1");localStorage.setItem("lumenQaTutorialSeen","1");localStorage.setItem("lumenQaTutorialCompletedV1","1");localStorage.setItem("lumenWelcomeDayV1",new Date().toLocaleDateString("en-CA"));localStorage.setItem("lumenInstallLater",String(Date.now()));localStorage.setItem("lumenPushChoice","later");'});
   await navigateAndWait({send,evaluate},'Page.navigate',{url:url.href});await ready(true);await sleep(1500);await ready();await send('Page.removeScriptToEvaluateOnNewDocument',{identifier:fixture.identifier});await acknowledgeLearningMilestones(evaluate);
-  await overview();const original=await snapshot();
+  await overview(overviewMode);const original=await snapshot();
   // #985: « À compléter » keeps only constellations still missing a quest or a badge.
   await click('#v2Sky .v2-sky-filter');
   assert.equal(await evaluate(`document.querySelector('#v2Sky .v2-sky-filter').getAttribute('aria-pressed')`),'true');
   assert.equal(await evaluate(`document.documentElement.scrollWidth<=innerWidth`),true,'no horizontal scroll with the filter');
   await click('#v2Sky .v2-sky-filter');
   assert.equal(await evaluate(`document.querySelector('#v2Sky .v2-sky-filter').getAttribute('aria-pressed')`),'false');
-  assert.equal(await evaluate(`document.querySelectorAll('#v2Sky .v2-card').length`),CONTENT_CONSTELLATIONS.filter(c=>c.packId===CONTENT_PACKS[0].id).length,'one card per constellation of the adventure');
+  const adventureConstellations=CONTENT_CONSTELLATIONS.filter(c=>c.packId===CONTENT_PACKS[0].id).map(c=>c.id);
+  assert.deepEqual(await constellationCards(overviewMode,adventureConstellations.length),adventureConstellations,'one card per constellation of the adventure, in catalogue order');
 
   // Constellation facts: the same editorial sheet from the V2 detail, read-only.
   assert.equal(await openV2Constellation(evaluate,{constellationId:CONTENT_CONSTELLATIONS[0].id}),'detail');
@@ -88,7 +110,8 @@ try{
   await press('Escape');
   await until('!document.getElementById("constellationFact").open');
   await until(`document.activeElement.matches(${JSON.stringify(factButton)})`);
-  assert.equal(await evaluate(`document.getElementById('v2Sky').dataset.mode`),'detail','closing the sheet keeps the detail');
+  assert.equal(await evaluate(`document.getElementById('v2Sky').dataset.mode`),detailMode,'closing the sheet keeps the detail');
+  if(viewport.mobile)assert.equal(await evaluate(`document.querySelector('#v2Sky .v2-compact-panel')?.dataset.constellationId`),CONTENT_CONSTELLATIONS[0].id,'closing the sheet keeps the same constellation');
   if(viewport.width===390){
    await send('Network.enable');
    await until(`caches.match('/src/campaign/constellation-facts.js').then(Boolean)`);
@@ -138,11 +161,11 @@ try{
   await click('#v2Sky .v2-quest-row[data-state="solved"]');
   assert.equal(await evaluate("document.getElementById('skyReveal').classList.contains('quest-review')"),true,'A completed quest opens its review');
   await evaluate(REPLAY_FROM_REVIEW);assert((await snapshot()).replayMode);assert.deepEqual((await snapshot()).progress,original.progress);
-  await overview();await evaluate(`document.querySelector('#v2Nav [data-v2-tab="play"]').click()`);
+  await overview(overviewMode);await evaluate(`document.querySelector('#v2Nav [data-v2-tab="play"]').click()`);
   assert((await snapshot()).replayMode,'Browsing must preserve replay');
 
   // #731/#819/#1044: the locked next adventure opens its offer once per voluntary display.
-  await overview();
+  await overview(overviewMode);
   await click('#v2Sky [data-v2-step="1"]');
   assert.equal(await evaluate('document.getElementById("adventureNotice").hidden'),false);
   assert.equal(await evaluate('document.getElementById("adventureNotice").dataset.offerVisits'),'1');
@@ -174,7 +197,7 @@ try{
   assert.equal(await evaluate('document.getElementById("adventureNotice").dataset.offerVisits'),'2','a second voluntary display is a second visit');
   await press('Escape');
   assert.equal(await evaluate('document.getElementById("adventureNotice").hidden'),true);
-  assert.equal(await evaluate(`document.getElementById('v2Sky').dataset.mode`),'overview','Escape closes only the offer');
+  assert.equal(await evaluate(`document.getElementById('v2Sky').dataset.mode`),overviewMode,'Escape closes only the offer');
 
   if(viewport.width===360){
    // « Quête suivante » follows the detail filter, then offers Mon ciel at its end.
@@ -205,7 +228,7 @@ try{
   }
   // Real prior progression beyond Adventure 1 remains accessible after reload.
   await reseed({solved:Object.fromEntries(Array.from({length:100},(_,i)=>[i,1])),badges:{historical:1}});
-  await overview();
+  await overview(overviewMode);
   const restored=await snapshot();assert.equal(restored.levelIndex,100);
   assert.equal(await adventurePage(),'Chapitre I · Aventure 2 / '+REAL_SKY_PACKS,'Mon ciel opens on the current adventure');
   await click('#v2Sky [data-v2-step="-1"]');
@@ -216,9 +239,9 @@ try{
    const model={version:1,skies:[{id:'fixture-sky',label:'Ciel de test',packs:Array.from({length:3},(_,p)=>({id:'fixture-'+p,skyId:'fixture-sky',order:p,displayName:'Aventure '+(p+1),legacyQuestStart:p*count,questCount:count,accessible:p<2,constellations:Array.from({length:count},(_,i)=>({id:`fixture-${p}-${i}`,packId:'fixture-'+p,label:'Constellation '+(i+1),questStart:p*count+i,questCount:1,legacyIndex:i%24,accessible:p<2}))}))}]};
    model.skies[0].packs[0].legacyQuestStart=0;model.skies[0].packs[0].questCount=1000;
    await evaluate(`lumenDiagnostics.setSkyCatalogue(${JSON.stringify(model)})`);
-   await overview();
+   await overview(overviewMode);
    while(await evaluate(`!document.querySelector('#v2Sky [data-v2-step="-1"]').disabled`))await click('#v2Sky [data-v2-step="-1"]');
-   assert.equal(await evaluate('document.querySelectorAll("#v2Sky .v2-card").length'),count,'one card per synthetic constellation');
+   assert.deepEqual(await constellationCards(overviewMode,count),model.skies[0].packs[0].constellations.map(c=>c.id),'one card per synthetic constellation, in catalogue order');
    assert.equal(await evaluate(`document.documentElement.scrollWidth<=innerWidth`),true);
    await click('#v2Sky [data-v2-step="1"]');assert.equal(await adventurePage(),'Aventure 2 / 3');
    await click('#v2Sky [data-v2-step="1"]');assert.equal(await evaluate('document.getElementById("adventureNotice").hidden'),false,'the locked synthetic adventure shows its notice');

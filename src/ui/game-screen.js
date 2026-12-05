@@ -7039,7 +7039,7 @@ function ensureV2Sky(){
    entry.pending=false;
    if(error){if(error.code==='PGRST202'||error.code==='42883')placesUnavailable=true;return}
    if(lumenUser?.id!==owner||!data||typeof data!=='object'||Array.isArray(data))return;
-   entry.places=data;entry.records=records??null;if(v2Sky?.detail()===constellationId)v2Sky.render();
+   entry.places=data;entry.records=records??null;if(v2Sky?.activeConstellation()===constellationId)v2Sky.render();
   }).catch(()=>{entry.pending=false});
   return entry;
  };
@@ -7047,6 +7047,7 @@ function ensureV2Sky(){
  v2Sky=createV2Sky({document,t,getModel:v2SkyModel,getProgress:()=>lumenProgress,
  adventureRank:id=>v2AdventurePosition.load(id),onRender:()=>v2Shell.render(),
  onRanking:(pack,origin)=>ensureV2Competition().open({mode:'rankings',adventureId:pack.id,origin}),
+ getSelectedConstellationId:()=>skyNavigation.selectedConstellation()?.id,
  getSelectedPackId:()=>{
   const next=nextCanonicalQuest(lumenProgress.solved,lumenProgress.canonicalQuestState,adventureAccessEntitlements(),lumenProgress,attemptEngine.snapshot());
   return next.status==='ready'?next.quest.packId:skySelection(v2SkyModel(),{},currentQuestPosition()).adventure?.id??null;
@@ -7074,7 +7075,10 @@ function ensureV2Sky(){
    // #1122: minutes left before a replay can qualify again (0 when it already can).
    cooldownMinutes:solved?Math.ceil(questCooldownRemaining(quest)/60000):0}},
  questRank:quest=>{const place=questPlaces(quest.constellationId)?.places?.[quest.id];return Number.isInteger(place)?place:null},
- onQuest:quest=>document.querySelector('#puzzleGrid [data-quest-id="'+CSS.escape(quest.id)+'"]')?.click(),
+ onQuest:(quest,entry)=>{
+  if(skyNavigation.selectedConstellation()?.id!==entry.id)skyNavigation.open({detail:true,constellationId:entry.id});
+  document.querySelector('#puzzleGrid [data-quest-id="'+CSS.escape(quest.id)+'"]')?.click();
+ },
  factButton:entry=>skyNavigation.createFactButton(entry),
  // « Badges ⓘ » opens the existing rules panel; closing it returns focus to that button.
  onBadgeRules:origin=>openBadgeRules(origin)});
@@ -7434,7 +7438,7 @@ function syncV2Hints(){
   const skyShown=!!map&&!map.hidden,homeShown=isV2Visible(home);
   const blocked=[...document.querySelectorAll('[role="dialog"],[role="alertdialog"]')].some(node=>node.id!=='mapModal'&&node.id!=='v2PlayHome'&&isV2Visible(node)&&node.getClientRects().length>0);
   const anySolved=solvedCount()>0||Object.values(lumenProgress?.canonicalQuestState||{}).some(q=>q?.solved);
-  const badgesButton=skyShown&&anySolved&&sky?.dataset.mode==='detail'?sky.querySelector('.v2-detail-badges'):null;
+  const badgesButton=skyShown&&anySolved&&['detail','compact'].includes(sky?.dataset.mode)?sky.querySelector('.v2-detail-badges'):null;
   const dailyTab=skyShown||homeShown?document.querySelector('#v2Nav [data-v2-tab="rankings"].has-daily'):null;
   v2Hints.sync({badgesButton,dailyTab,blocked});
  });
@@ -7502,7 +7506,7 @@ function renderMap(){if(typeof syncV2Hints==="function")Promise.resolve().then(s
 }
 // #1122: re-renders the V2 detail only when a row's hourglass state changed.
 function refreshV2CooldownRows(){
- if(!v2Shell.active()||!v2Sky?.detail?.())return;
+ if(!v2Shell.active()||!v2Sky?.activeConstellation())return;
  const changed=[...document.querySelectorAll('#v2Sky .v2-quest-row')].some(row=>{
   const quest=canonicalQuestList().find(q=>q.id===row.dataset.questId);
   return quest&&(row.dataset.state==='solved'&&questCooldownRemaining(quest)>0)!==!!row.querySelector('.v2-quest-cooldown');
@@ -7534,7 +7538,7 @@ function startBadgeCooldownRefresh(){
 function openJourneyMap(focusSky=false,{detail=false,advanceOnClose=false,questIndex=null,constellationId=null,keepChapterPreview=false}={}){void refreshDailyEntry();
  // #1175: the admin preview of Chapter II ends with the next ordinary opening of Mon ciel.
  if(chapterPreview&&!keepChapterPreview){chapterPreview=false;mapCatalogueOverride=null}
- const explicitIndex=Number.isInteger(questIndex);
+ const explicitIndex=Number.isInteger(questIndex),explicitConstellation=!!constellationId;
  if(playReviewReturn&&!explicitIndex&&playReviewReturn.questId===activeQuest()?.id&&
     playReviewReturn.generation===cloudHydrationGeneration)detail=true;
  if(!constellationId&&!explicitIndex)constellationId=activeQuest()?.constellationId??null;
@@ -7545,6 +7549,7 @@ function openJourneyMap(focusSky=false,{detail=false,advanceOnClose=false,questI
  const modal=document.getElementById("mapModal");modal.hidden=false;
  playReviewNavigation.clear();
  skyNavigation.open({detail,questIndex:skyQuestIndex,constellationId});
+ if(typeof v2Shell!=='undefined'&&v2Shell.active())ensureV2Sky()?.enter(skyNavigation.selectedConstellation()?.id??constellationId,{explicit:explicitConstellation||explicitIndex});
  renderMap();startBadgeCooldownRefresh();
  modal.dataset.advanceOnClose=advanceOnClose&&!!lumenProgress.solved[levelIndex]?"1":"";
  const attemptMask=document.getElementById("attemptMask");if(attemptMask)attemptMask.hidden=true;
