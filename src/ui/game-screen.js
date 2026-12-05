@@ -25,7 +25,7 @@ import {readQuestView} from "../campaign/quest-view.js";
 import {QUEST_MILESTONES,questLearningRules,questPerformanceRecord,questBadgeQualification} from "../campaign/quest-rules.js";
 import {questRewardDefinition} from "../campaign/quest-rewards.js";
 import {applyQuestVictory} from "../campaign/quest-victory.js";
-import {recordLabel,renderRecordResult} from './personal-records.js';
+import {questRecordLabel,questRecordTime,renderRecordResult} from './personal-records.js';
 import {questReviewModel} from './quest-review.js';
 import {reviewNeighbour,bindReviewNavigation} from './quest-review-navigation.js';
 import {attemptTiming,officialResult} from '../campaign/official-time.js';
@@ -3689,11 +3689,11 @@ async function refreshOfficialRecordLabel(){
  if(qaActive||socialChallenge||!owner||!officialTimingSupported(client)||!questIsCompleted(lumenProgress,quest.id))return;
  try{const {data,error}=await client.rpc('lumen_get_official_records',{p_quest_id:quest.id,p_grid_revision:quest.gridRevision??0});
   if(error||lumenUser?.id!==owner||lumenSupabase!==client||activeQuest().id!==quest.id||socialChallenge)return;
-  const label=document.getElementById('personalRecord');label.textContent=recordLabel(data,formatDuration,quest.gridRevision??0,t);label.hidden=!label.textContent;
+  const label=document.getElementById('personalRecord');label.textContent=questRecordLabel(data,formatDuration,quest,t);label.hidden=!label.textContent;
  }catch{}
 }
 // #851: the private record shown beside the best officially ranked time.
-function personalBestSeconds(quest){try{const best=officialRecordTime(questPerformanceRecord(quest,lumenProgress),quest?.gridRevision??0);return Number.isSafeInteger(best)?best:null}catch{return null}}
+function personalBestSeconds(quest){try{const best=questRecordTime(questPerformanceRecord(quest,lumenProgress),quest);return Number.isSafeInteger(best)?best:null}catch{return null}}
 function showRanking(){if(socialChallenge||learningReplayActive()||qaActive||!lumenUser)return;const a=attemptEngine.snapshot();rankingView.show(activeQuest(),attemptOperationId(a),{personalBest:personalBestSeconds(activeQuest())});rankingView.mount()}
 // #984: a failed send still counts for the shown victory (retrying, then failed).
 function refreshRankingQueue(options){return rankingClient.flush().then(r=>rankingView.refresh(r,options)).catch(error=>{if(error?.results?.length)return rankingView.refresh(error.results,options).then(()=>rankingView.noteFailure());rankingView.noteFailure()})}
@@ -3730,7 +3730,7 @@ function updateAttemptUI(){
  document.getElementById("attemptMaskTitle").textContent=t(paused?"board.paused":"board.ready");
  document.getElementById("attemptMaskCopy").textContent=t(paused?"board.pausedCopy":"board.readyCopy");
  const record=document.getElementById('personalRecord'),quest=activeQuest();
- if(record){record.textContent=!socialChallenge&&questIsCompleted(lumenProgress,quest.id)?recordLabel(questPerformanceRecord(quest,lumenProgress),formatDuration,quest.gridRevision??0,t):'';record.hidden=!record.textContent}
+ if(record){record.textContent=!socialChallenge&&questIsCompleted(lumenProgress,quest.id)?questRecordLabel(questPerformanceRecord(quest,lumenProgress),formatDuration,quest,t):'';record.hidden=!record.textContent}
  if(pause){pause.hidden=!a||![ATTEMPT_STATES.RUNNING,ATTEMPT_STATES.PAUSED].includes(a.state);pause.textContent=t(paused?"board.resume":"board.pause")}
  // #908: after the first move every mode can abandon (except the scripted lesson).
  if(abandon)abandon.hidden=!a||learningQuestActive()||![ATTEMPT_STATES.RUNNING,ATTEMPT_STATES.PAUSED].includes(a.state);
@@ -5480,7 +5480,7 @@ async function celebrateCanonicalSuccess(){
  document.getElementById("successSub").textContent=[...rewardsCopy,...earnedLabels,t('results.victory.saved')].join(" · ");
  const referenceFacts=committed.receipt?.request?.facts??facts;
  document.getElementById("successTime").textContent=formatDuration(officialResult({...referenceFacts,...(!referenceFacts.timing&&!reusedVictory?{timing:attemptTiming(attempt)}:{})}).score);
- renderRecordResult(document.getElementById('successRecord'),committed.outcome?.priorPerformance??priorRecords,questPerformanceRecord(q,lumenProgress),referenceFacts,formatDuration,{reused:reusedVictory,t});
+ renderRecordResult(document.getElementById('successRecord'),committed.outcome?.priorPerformance??priorRecords,questPerformanceRecord(q,lumenProgress),referenceFacts,formatDuration,{reused:reusedVictory,t,quest:q});
  configureVictoryChallenge({priorPerformance:committed.outcome?.priorPerformance,run:confirmedRun,firstCompletion:committed.newlyCompleted,cooldownMs:questCooldownRemaining(q),
   snapshot:challengeSnapshot({quest:q,gridRevision:attemptEngine.snapshot()?.gridRevision??q.gridRevision??0,seconds:referenceSeconds,run:confirmedRun,assistanceUsed:referenceAssisted})});
  const achievements=document.getElementById("successAchievement");if(achievements){achievements.hidden=false;renderSuccessAchievement()}
@@ -7048,7 +7048,7 @@ function ensureV2Sky(){
  // V2 detail (#1081): rows read the V1 access decision, lock reason and official record;
  // playing or reviewing a quest clicks the V1 card, so its holds and guards still apply.
  questInfo:quest=>{const access=mapQuestAccess(quest),solved=questIsCompleted(lumenProgress,quest.id);
-  const best=officialRecordTime(questPerformanceRecord(quest,lumenProgress),quest.gridRevision??0)
+  const best=questRecordTime(questPerformanceRecord(quest,lumenProgress),quest)
    ??officialRecordTime(lumenProgress.canonicalQuestState?.[quest.id],quest.gridRevision??0);
   const available=access.status==='ready'||access.status==='auth-required';
   return {state:solved?'solved':available?'ready':'locked',
@@ -7329,7 +7329,7 @@ async function refreshReviewOfficialTime(quest){
  if(qaActive||!owner||!officialTimingSupported(client))return;
  try{const {data,error}=await client.rpc('lumen_get_official_records',{p_quest_id:quest.id,p_grid_revision:quest.gridRevision??0});
   if(error||questReview!==review||lumenUser?.id!==owner||lumenSupabase!==client)return;
-  const label=recordLabel(data,formatDuration,quest.gridRevision??0,t);if(label)setVictoryTime(label);
+  const label=questRecordLabel(data,formatDuration,quest,t);if(label)setVictoryTime(label);
   if(Number.isSafeInteger(quest.previousGridRevision)){
    const historic=questReviewModel({quest,record:data,format:formatDuration,t}).historicalTime;
    const record=document.getElementById('skyRevealRecord');

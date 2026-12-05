@@ -2,7 +2,7 @@
 // surface (#682). It only reads saved progress: no reward, badge, time,
 // ranking or progression is written, and no celebration effect is started.
 import { REWARD_SLOTS } from './victory-celebration.js';
-import { recordLabel } from './personal-records.js';
+import { inheritsQuestRecord, questRecordLabel } from './personal-records.js';
 import { createTranslator } from './i18n.js';
 
 const fr = createTranslator().t;
@@ -13,8 +13,8 @@ export function questReviewModel({ quest, completed = true, badges = {}, record 
   if (!quest) throw Error('Missing reviewed quest');
   const revision = quest.gridRevision ?? 0;
   const previous = quest.previousGridRevision;
-  const historical = Number.isSafeInteger(previous) ? record.officialTimes?.[previous] : null;
-  const currentLabel = recordLabel(record, format, revision, t);
+  const historical = !inheritsQuestRecord(quest) && Number.isSafeInteger(previous) ? record.officialTimes?.[previous] : null;
+  const currentLabel = questRecordLabel(record, format, quest, t);
   // A completed quest always owns its star; badges are the saved ones only.
   const slots = REWARD_SLOTS.map((slot) => ({
     ...slot,

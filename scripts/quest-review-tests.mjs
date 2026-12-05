@@ -263,7 +263,7 @@ test('#784: returning to the same quest still rejects an earlier official-record
  const source=fs.readFileSync('src/ui/game-screen.js','utf8');
  const fn=source.slice(source.indexOf('async function refreshReviewOfficialTime('),source.indexOf('function closeQuestReview('));
  const pending=[],shown=[],client={rpc:()=>new Promise(resolve=>pending.push(resolve))};
- const context=vm.createContext({lumenUser:{id:'owner'},lumenSupabase:client,qaActive:false,officialTimingSupported:()=>true,recordLabel:data=>data.label,t:createTranslator().t,formatDuration:format,setVictoryTime:text=>shown.push(text),questReview:{quest}});
+ const context=vm.createContext({lumenUser:{id:'owner'},lumenSupabase:client,qaActive:false,officialTimingSupported:()=>true,questRecordLabel:data=>data.label,t:createTranslator().t,formatDuration:format,setVictoryTime:text=>shown.push(text),questReview:{quest}});
  vm.runInContext(fn,context);
  const old=context.refreshReviewOfficialTime(quest);
  context.questReview={quest:{...quest,id:'other'}};
