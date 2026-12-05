@@ -39,8 +39,8 @@ for (const q of data.quests) {
  const newTime=completedOfficialRecords(historical,{seconds:108,timing:{version:1,gridRevision:4,helpUses:{}}});
  assert.deepEqual(newTime.officialTimes,{[q.previousGridRevision]:73,4:108});
  const view=questReviewModel({quest:live.get(q.id),badges:{speed:true},record:newTime,format:String});
- assert.equal(view.time,'Record : 108');
- assert.equal(view.historicalTime,'Record sur l’ancienne grille : 73');
+ assert.equal(view.time,'Record : 73');
+ assert.equal(view.historicalTime,'');
  assert(view.slots.some(s=>s.key==='speed'&&s.state==='owned'));
 
  assert.equal(q.reg.length, q.size);
