@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import {
   CHAPTERS,
   IMAGINARY_SKY_ID,
+  chapterBoundary,
   chapterHeading,
   chapterOfSky,
   chapterScope,
@@ -70,6 +71,15 @@ test('chapters are the skies of the content model, with stable ids', () => {
   for (const locale of Object.values(locales))
     for (const chapter of CHAPTERS)
       for (const key of [chapter.titleKey, chapter.shortKey]) assert.ok(locale.messages[key], key);
+});
+
+test('#1228: the chapter boundary exists without adding an adventure to an incomplete map', () => {
+  const full = chapterBoundary(published());
+  const locked = chapterBoundary(realOnly());
+  assert.equal(full.before.id, locked.before.id);
+  assert.equal(full.after.id, CHAPTER_II_STAGING_PACKS[0].id);
+  assert.equal(locked.after, undefined);
+  assert.equal(chapterBoundary({ skies: [] }), null);
 });
 
 test('the published catalogue holds both chapters, and Chapter II belongs to Premium', () => {

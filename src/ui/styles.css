@@ -3255,10 +3255,9 @@ html[data-ux="v2"] #v2Sky[data-mode="compact"]:not([hidden]) {
 }
 .v2-compact-panel .v2-detail-title-line,
 .v2-compact-panel .v2-detail-counts {display:flex;align-items:center;flex-wrap:wrap;gap:0 5px}
-.v2-compact-panel .v2-compact-view,.v2-compact-panel :is(.v2-detail-badges,.v2-detail-filter) {
+.v2-compact-panel :is(.v2-detail-badges,.v2-detail-filter) {
   min-height:44px;padding:0 4px;background:none;border:0;color:#e8f4ff;font:inherit;font-size:.73rem;font-weight:800;
 }
-.v2-compact-panel .v2-compact-view[aria-pressed="true"] {box-shadow:inset 0 -3px #ffd65b}
 .v2-compact-panel :is(.v2-detail-badges,.v2-detail-filter) {min-width:28px}
 .v2-compact-panel .v2-detail-filter[aria-pressed="true"] {color:#ffde76}
 .v2-compact-panel .v2-detail-badges .v2-icon {height:.96rem;width:.96rem;vertical-align:middle}
@@ -3317,7 +3316,6 @@ html[data-ux="v2"] #v2Sky[data-mode="compact"]:not([hidden]) {
 }
 .v2-compact-panel .v2-quest-badge.is-earned {border:1px solid #74f3ef;background:#10404a;color:#a8fffa;opacity:1;filter:none}
 .v2-compact-panel .v2-quest-badge.is-earned[data-badge="speed"] {color:#ffda50}
-.v2-compact-panel.is-badges-view :is(.v2-quest-time,.v2-quest-rank) {display:none}
 #v2Sky[data-mode="compact"] :is(.v2-quest-cooldown,.v2-quest-held) {
   top:0;left:auto;right:0;width:14px;height:14px;font-size:.6rem;
 }
@@ -3332,3 +3330,70 @@ html[data-ux="v2"] #v2Sky[data-mode="compact"]:not([hidden]) {
 }
 .v2-compact-panel .v2-detail-fact .v2-icon {width:1.25rem;height:1.25rem;flex:none}
 #v2Sky[data-mode="compact"] button:focus-visible {outline:2px solid #85eafa;outline-offset:1px}
+
+/* #1235 · The compact journey only uses a third row when the scroller can fit it. */
+.v2-compact-panel .v2-detail-list-title {
+  display:flex;align-items:center;min-height:44px;margin:0;padding:0 4px;
+  box-shadow:inset 0 -3px #ffd65b;font-size:.73rem;color:#e8f4ff;
+}
+.v2-compact-panel.has-three-quest-rows .v2-quest-rows {
+  grid-template-columns:repeat(12,minmax(0,1fr));row-gap:1rem;
+}
+.v2-compact-panel.has-three-quest-rows .v2-quest-rows > li {grid-column:span 4}
+.v2-compact-panel.has-three-quest-rows .v2-quest-rows > li:nth-child(-n+4) {grid-column:span 3}
+.v2-compact-panel.has-three-quest-rows .v2-quest-rows > li:not(:nth-child(4),:nth-child(7),:last-child)::before {
+  content:"";position:absolute;top:1.06rem;left:50%;width:100%;height:1px;
+  background:#86edff;box-shadow:0 0 5px 1px #50d7f0;pointer-events:none;
+}
+.v2-compact-panel.has-three-quest-rows .v2-quest-rows > li:has(+ [data-state="locked"])::before {
+  background:#54809f;box-shadow:none;
+}
+.v2-compact-panel.has-three-quest-rows .v2-quest-rows > li:is(:nth-child(4),:nth-child(7))::before,
+.v2-compact-panel.has-three-quest-rows .v2-quest-rows > li:nth-child(5):not(:last-child)::after {content:none}
+.v2-compact-panel.has-three-quest-rows .v2-quest-journey {padding-block:14px 16px}
+#v2Sky[data-mode="compact"] .v2-detail-tools:has(> .v2-hint) {flex-wrap:wrap}
+#v2Sky[data-mode="compact"] .v2-hint-badges {
+  position:static;flex:0 0 100%;max-width:100%;margin:0 0 4px;
+}
+
+#v2Sky[data-mode] .v2-sky-summary[data-mastered="true"] {
+  border-color:#b78a36;
+  background:radial-gradient(ellipse at 38% 0,#7a531c,transparent 72%),linear-gradient(145deg,#432c13,#21253a);
+}
+#v2Sky .v2-sky-mastered {
+  grid-column:1/-1;justify-self:center;align-self:center;margin:2px 0 4px;padding:.18em .65em;
+  border:1px solid #e3b94d;border-radius:20px;background:#50380f;color:#ffe797;
+  font-size:.72rem;font-weight:800;
+}
+
+/* #1228 · One chapter page between adventures. It shares the V2 map scroller. */
+html[data-ux="v2"] #mapModal:has(#v2Sky[data-mode="chapter"]:not([hidden])) {
+  padding-inline:0;background:#07182c;
+}
+html[data-ux="v2"] #mapModal:has(#v2Sky[data-mode="chapter"]:not([hidden])) .map-sheet {
+  width:100%;padding:10px 8px 0;border:0;border-radius:0;background:transparent;
+}
+html[data-ux="v2"] #v2Sky[data-mode="chapter"]:not([hidden]) {
+  display:block;min-height:0;overflow:auto;padding:2px 2px 16px;scrollbar-width:thin;
+}
+.v2-chapter-page {
+  display:grid;grid-template-columns:2.6rem minmax(0,1fr) 2.6rem;align-items:center;gap:6px;
+  padding:clamp(12px,4dvh,36px) 5px;border:1px solid #4f789e;border-radius:18px;
+  background:radial-gradient(circle at 21% 20%,#ddf8ff 1px,transparent 2px),
+    radial-gradient(circle at 78% 27%,#f2dfad 1px,transparent 2px),
+    radial-gradient(ellipse at 56% 90%,#286c8d 0,transparent 58%),linear-gradient(#1b254a,#0b2842);
+  color:#e7f3ff;text-align:center;overflow-wrap:anywhere;
+}
+.v2-chapter-page .v2-sky-step {width:100%;min-height:44px;height:auto;font-size:1.6rem}
+.v2-chapter-card {display:grid;justify-items:center;gap:10px;min-width:0}
+.v2-chapter-card p,.v2-chapter-card h3 {margin:0}
+.v2-chapter-from {color:#ffd988;font-size:.88rem;font-weight:800}
+.v2-chapter-title {max-width:100%;color:#e1faff;font-size:1.25rem}
+.v2-chapter-copy {max-width:34ch;color:#c5def3;font-size:.88rem}
+.v2-chapter-actions {width:100%;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.v2-chapter-actions button {
+  min-height:44px;max-width:100%;padding:5px 10px;border:1px solid #98d7ef;
+  border-radius:12px;background:#113753;color:#ecfaff;font:inherit;font-size:.85rem;font-weight:800;
+}
+.v2-chapter-actions .v2-chapter-explore {background:#9ee7f8;color:#082338}
+.chapter-transition[data-replay="true"] .chapter-actions {grid-template-columns:minmax(0,1fr)}

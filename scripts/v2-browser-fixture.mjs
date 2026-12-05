@@ -1,4 +1,4 @@
-import { canonicalQuestList } from '../src/campaign/canonical-quests.js';
+import { canonicalQuestList, realSkyQuestList } from '../src/campaign/canonical-quests.js';
 export const OWNER = '00000000-0000-4000-8000-000001081002';
 export const BASE = process.env.LUMEN_TEST_URL || 'http://127.0.0.1:8000/';
 export const DAY = '2026-11-28';
@@ -38,7 +38,8 @@ export function fixture(grant, daily, variant, controlled, locale = 'fr', access
       if (variant === 'journey' && (index > 0 || q.position > 4)) continue;
       if (variant === 'mixed' && (index > 3 || (index === 3 && q.position > 4))) continue;
       const earned =
-        variant === 'mastered' || (index === 0 && !['journey', 'complete'].includes(variant))
+        ['mastered', 'almost-mastered'].includes(variant) ||
+        (index === 0 && !['journey', 'complete'].includes(variant))
           ? 4
           : index === 1
             ? q.position <= 7
@@ -68,17 +69,20 @@ export function fixture(grant, daily, variant, controlled, locale = 'fr', access
     }
     p.historyBackup = { ...p.solved };
   }
-  if (variant === 'frontier') {
+  const chapterFinished = ['chapter-complete', 'chapter-premium', 'chapter-started'].includes(
+    variant,
+  );
+  if (variant === 'frontier' || chapterFinished) {
     // #1175: the frontier of the Real Sky. Chapter II belongs to Premium and is not owned
     // through this historical access list.
-    const quests = canonicalQuestList().filter((q) => !q.packId.startsWith('imaginary-adventure-'));
+    const quests = realSkyQuestList();
     const packs = [...new Set(quests.map((q) => q.packId))];
     const target = quests.find((q) => q.packId === packs.at(-1));
     p.catalogueOrigin = 3;
     p.legacyAdventureAccess = packs;
     p.solved = {};
     p.canonicalQuestState = {};
-    for (const q of quests.filter((q) => q.ordinal < target.ordinal)) {
+    for (const q of quests.filter((q) => chapterFinished || q.ordinal < target.ordinal)) {
       if (q.legacyIndex !== null) p.solved[q.legacyIndex] = 1;
       else
         p.canonicalQuestState[q.id] = {
@@ -89,6 +93,18 @@ export function fixture(grant, daily, variant, controlled, locale = 'fr', access
         };
     }
     p.historyBackup = { ...p.solved };
+  }
+  if (variant === 'chapter-started') {
+    const next = canonicalQuestList()[realSkyQuestList().length];
+    p.canonicalQuestState[next.id] = { solved: true, version: 3, badges: {} };
+  }
+  if (variant === 'almost-mastered') {
+    const last = canonicalQuestList()
+      .filter((q) => q.packId === canonicalQuestList()[0].packId)
+      .at(-1);
+    delete (
+      last.legacyIndex === null ? p.canonicalQuestState[last.id] : p.performances[last.legacyIndex]
+    ).badges.speed;
   }
   if (accessiblePacks.length) {
     p.catalogueOrigin = 3;
@@ -106,6 +122,8 @@ export function fixture(grant, daily, variant, controlled, locale = 'fr', access
   window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:{user:{id:${JSON.stringify(OWNER)}}}}}),
    getUser:async()=>({data:{user:{id:${JSON.stringify(OWNER)}}}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},
    rpc:async(name,args)=>{if(name==='lumen_ranking_account')return {data:{nicknameRequired:false,withdrawn:false,participating:true}};
+    if(name==='lumen_get_commerce_config'&&${chapterFinished})return {data:{premiumEnabled:true,shopPremium:true,premiumProductActive:true,premiumPriceCents:499}};
+    if(name==='lumen_get_commerce_state'&&${chapterFinished})return {data:{premium:{active:${variant === 'chapter-premium'}}}};
     if(name==='lumen_daily_today'&&${!!daily})return {data:{enabled:true,day:'${DAY}',quest_id:'${dailyQuest.id}',grid_revision:${dailyQuest.gridRevision},server_now:'${DAY}T12:00:00Z',closes_at:'${DAY}T23:00:00Z'}};
     if(name==='lumen_competition_ranking'){
       (window.__competitionRequests??=[]).push(args);

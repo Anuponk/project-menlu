@@ -1,7 +1,7 @@
 // Chapters (#1175, Jalon 1). A chapter is the product name of one sky of the content
 // model (#66): no parallel catalogue. Ids are stable and independent of the labels,
 // which live in the locale files. Nothing here grants access, progress or rewards.
-import { BASE_SKY_ID } from './content.js';
+import { BASE_SKY_ID, CONTENT_PACKS } from './content.js';
 import { questCompleted } from './catalogue-access.js';
 
 export const IMAGINARY_SKY_ID = 'imaginary-sky';
@@ -36,6 +36,18 @@ export function modelChapters(model) {
     const sky = (model?.skies ?? []).find((item) => item.id === chapter.skyId);
     return sky?.packs?.length ? { chapter, sky, packs: sky.packs } : null;
   }).filter(Boolean);
+}
+
+// The divider is tied to the published catalogue, even while the next chapter
+// is absent from the player's filtered map.
+const lastRealPackId = CONTENT_PACKS.findLast((pack) => pack.skyId === BASE_SKY_ID)?.id;
+const firstImaginaryPackId = CONTENT_PACKS.find((pack) => pack.skyId === IMAGINARY_SKY_ID)?.id;
+
+export function chapterBoundary(model) {
+  const packs = (model?.skies ?? []).flatMap((sky) => sky.packs ?? []);
+  const before = packs.find((pack) => pack.id === lastRealPackId);
+  if (!before) return null;
+  return { before, after: packs.find((pack) => pack.id === firstImaginaryPackId) };
 }
 
 // The chapter an adventure belongs to, however many chapters the map holds: the page

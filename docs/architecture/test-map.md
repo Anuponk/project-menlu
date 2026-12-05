@@ -7,12 +7,17 @@ runs `v2-sky`, `v2-competition` and `v2-notifications` on the shipped V2, withou
 legacy harness. Since #1115 lot 2a `connectBrowser()` runs the shipped V2 by default; suites not yet migrated opt in with `connectBrowser({legacyUx:true})` (list in `docs/LUMEN_V2_QA.md`); a board suite calls `playFromSky(evaluate)` after each load to leave the V2 arrival in Mon ciel through the Jouer tab. `v2-shell-tests.mjs` covers the tab, bar, bell and Défi dot projection. `v2-sky-tests.mjs` covers
 the D15 percentage, card states and catalogue order; `neighbourConstellation` (detail arrows); `v2-play-tests.mjs` the Jouer
 home and game-heading models; `v2-sky-browser-tests.mjs`
-the real V2 Mon ciel (arrival, no scrolling at 360×640/390×844, Badges view,
+the real V2 Mon ciel (arrival, no scrolling at 360×640/390×844, badge rules,
 V2 star journey fitting 390×804 with ten quests and scrolling at 360×640, locked prerequisite, filter kept across
 arrows, a row acting through the V1 card, locked adventure → shop, the Compétition tab
 with its adventure board and V2 without the former grant). The #1235 portrait
-fixture checks independent real touch swipes, the two rows of five, inherited
-quest rank and time, cooldown/replay, and FR/EN/ES at 200% root text. `v2-rankings-tests.mjs` covers the ranking
+fixture checks independent real touch swipes, adaptive 4/3/3 and 5/5 journeys,
+inherited quest rank and time, cooldown, exact adventure mastery and FR/EN/ES
+at 200% root text. The #1228 browser scenarios verify chapter navigation,
+keyboard and browser Back. `qa-scenarios-browser-tests.mjs` also exercises the
+two local #1221 profiles through Analytics → Support, through the last quest
+and first announcement, then checks repeated replay and the established Premium
+access or offer. The profiles cover local persistence. `v2-rankings-tests.mjs` covers the ranking
 arrows over accessible adventures; `group-ranking-tests.mjs` the bounded friends
 board (one read, no paging, back to Général). The same browser suite checks the V2 game
 screen (header, labelled status, Pause, back to Mon ciel, no bar, fits 360×640)

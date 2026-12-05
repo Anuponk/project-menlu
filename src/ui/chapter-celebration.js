@@ -264,6 +264,37 @@ export function createChapterCelebration({
   let timers = [];
   let origin = null;
   let settle = () => {};
+  const view = document.defaultView;
+  const history = view?.history;
+  let replayEntry = null;
+  let removingReplayEntry = false;
+  let replayCount = 0;
+
+  // Keep the system Back gesture in Mon ciel during a voluntary replay.
+  function suppressTabBack() {
+    if (!view || view.lumenDialogBack) return;
+    view.lumenDialogBack = true;
+    queueMicrotask(() =>
+      queueMicrotask(() => {
+        view.lumenDialogBack = false;
+      }),
+    );
+  }
+
+  view?.addEventListener?.(
+    'popstate',
+    () => {
+      if (removingReplayEntry) {
+        removingReplayEntry = false;
+        suppressTabBack();
+      } else if (replayEntry && history?.state?.lumenChapterReplay !== replayEntry) {
+        replayEntry = null;
+        suppressTabBack();
+        clear();
+      }
+    },
+    { capture: true },
+  );
 
   const el = (tag, className, text) => {
     const node = document.createElement(tag);
@@ -278,17 +309,45 @@ export function createChapterCelebration({
     if (!root) return false;
     root.remove();
     root = null;
-    if (origin?.isConnected) origin.focus?.({ preventScroll: true });
+    const entry = replayEntry;
+    replayEntry = null;
+    if (entry && history?.state?.lumenChapterReplay === entry) {
+      removingReplayEntry = true;
+      history.back();
+    }
+    const focus = origin?.isConnected
+      ? origin
+      : document.querySelector?.('#v2Sky .v2-chapter-replay');
+    focus?.focus?.({ preventScroll: true });
     origin = null;
     return true;
   }
 
   // labels: { finished, next, copy, explore, later, skip }; waves: the finished
   // constellations by adventure, each { id, pts, edges }; opening: a constellation id.
-  function show({ labels, waves = [], opening = null, onExplore = () => {}, onLater = () => {} }) {
+  function show({
+    labels,
+    waves = [],
+    opening = null,
+    onExplore = () => {},
+    onLater = () => {},
+    replay = false,
+    returnFocus = document.activeElement,
+  }) {
+    if (replay && (root || removingReplayEntry)) return false;
     clear();
-    origin = document.activeElement;
+    origin = returnFocus;
     root = el('div', 'chapter-transition');
+    if (replay) {
+      root.dataset.replay = 'true';
+      try {
+        const entry = String(view.performance.timeOrigin) + ':' + ++replayCount;
+        history.pushState({ ...history.state, lumenChapterReplay: entry }, '');
+        replayEntry = entry;
+      } catch {
+        // The visible Skip and Close actions still work when history is unavailable.
+      }
+    }
     root.id = 'chapterTransition';
     root.setAttribute('role', 'dialog');
     root.setAttribute('aria-modal', 'true');
@@ -331,7 +390,8 @@ export function createChapterCelebration({
     const later = el('button', 'chapter-later', labels.later);
     const skip = el('button', 'chapter-skip', labels.skip);
     for (const button of [explore, later, skip]) button.type = 'button';
-    actions.append(explore, later);
+    if (!replay) actions.append(explore);
+    actions.append(later);
     card.append(title, copy, actions);
     root.append(scene, skip, card);
 
@@ -344,7 +404,7 @@ export function createChapterCelebration({
       root.classList.add('is-settled');
       skip.hidden = true;
       if (focusOnSkip || !root.contains(document.activeElement))
-        explore.focus({ preventScroll: true });
+        (replay ? later : explore).focus({ preventScroll: true });
     };
     const leave = (action) => () => {
       if (!clear()) return;
@@ -352,15 +412,18 @@ export function createChapterCelebration({
     };
     explore.addEventListener('click', leave(onExplore));
     later.addEventListener('click', leave(onLater));
-    skip.addEventListener('click', settle);
+    skip.addEventListener('click', replay ? leave(onLater) : settle);
     root.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') {
         event.preventDefault();
+        if (replay) event.stopPropagation();
         leave(onLater)();
         return;
       }
       if (event.key !== 'Tab') return;
-      const buttons = [...root.querySelectorAll('button')].filter((b) => !b.hidden);
+      const buttons = [...root.querySelectorAll('button')].filter(
+        (b) => !b.hidden && b.getClientRects().length,
+      );
       const index = buttons.indexOf(document.activeElement);
       event.preventDefault();
       buttons[(index + (event.shiftKey ? -1 : 1) + buttons.length) % buttons.length]?.focus();

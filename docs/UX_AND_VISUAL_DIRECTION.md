@@ -1099,15 +1099,25 @@ celebrations, the end of Chapter I and the shared image.
 
 ## Chapter II in Mon ciel and the chapter transition (#1175, Jalon 1)
 
-Not visible to players while Chapter I is the only published chapter, except the
-counter of Mon ciel, which always names the chapter: « Chapitre I · Aventure 1 / 9 »
-(owner request, 4 December 2026). The chapter is named nowhere else for now: game
-screen, cards, constellation detail, rankings and victory stay as they were.
+Until Chapter I is complete, the adventure index includes only the real sky.
+Mon ciel always names the chapter in that index, for example « Chapitre I ·
+Aventure 1 / 9 ». The rest of the game keeps its existing navigation.
 
-- **Mon ciel.** Les Abysses is the page after adventure 9, reached by the same arrows
-  and swipe; the counter reads « Chapitre II · Aventure 10 / 19 ». No sky selector, tab or extra
-  map. Once the map holds two chapters, a small line above the adventure name reads
-  « Chapitre I · Le Ciel réel » or « Chapitre II · Le Ciel imaginaire ».
+- **Mon ciel V2 (#1228).** The chapter transition is a page between adventures 9 and
+  10 in either direction, reached by the adventure arrows or swipe. Until every
+  canonical quest of Chapter I is complete, it states the access condition. After
+  completion it names both chapters and offers to replay the celebration. Les Abysses
+  remains adventure 10, with « Chapitre II · Aventure 10 / 19 », and uses the existing
+  Premium access and offer. Direct access, resume and the first celebration's Explore
+  action keep their destinations. The voluntary replay starts from the opening scene.
+  Skip, Close, Escape and system Back return to the transition, without updating the
+  first-announcement marker. Gold on an adventure requires all its quests and all
+  eligible badges.
+- **V2 touch portrait (#1235).** The quest panel and the constellation carousel
+  switch constellations with the same horizontal swipe. The adventure summary has
+  its own swipe surface. Ten quests use 4/3/3 when the entire panel fits above the
+  navigation, otherwise 5/5 with vertical scrolling where needed. Quests, records
+  and badge medallions share one view. « Badges ⓘ » opens the rules dialog.
 - **Imaginary cards** keep their name, state and percentage. The drawing is replaced
   by a few dim lights until a first quest of that constellation is won; the card's
   accessible name says « tracé à révéler ». Gold stays reserved to mastery.
