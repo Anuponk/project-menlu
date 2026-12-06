@@ -45,7 +45,26 @@ locaux au compte opérateur.
 Les règles K01 à K05 sont centralisées dans `src/admin/data.js` et consultables
 depuis les tuiles. La disponibilité requiert 95 % des 288 créneaux attendus sur
 24 heures et une sonde o2switch de moins de 20 minutes. Les seuils sont 99,9 %
-et 99 %. La synchronisation devient rouge dès un blocage de 15 minutes.
+et 99 %.
+
+### Disponibilité 24 h (#1215)
+
+`lumen_cockpit.availability_at` lit `probe_history` sur les 288 créneaux de cinq
+minutes qui précèdent le créneau en cours (UTC, le créneau en cours est exclu).
+Le ratio est le nombre de créneaux o2switch OK sur les créneaux o2switch
+enregistrés. Un créneau garde une ligne par source, la sonde la plus récente.
+Une sonde rejouée, plus ancienne que la dernière, de source inconnue ou de plus
+de 20 minutes à la capture n'est pas retenue. À cette granularité, le vert exige
+zéro échec sur 288 et l'orange au plus deux. L'appoint GitHub est compté à part,
+avec ses échecs tombés dans un créneau sans sonde o2switch, et n'entre jamais
+dans le ratio. Une panne de l'hébergeur qui fait taire le cron o2switch donne
+donc du gris, pas du vert. La dernière sonde (`last`) et les incidents restent
+lus dans `lumen_ops.critical_incidents`, indépendamment du ratio.
+La migration `20261206160000_cockpit_availability_1215.sql` remplace seulement
+l'entrée publique `lumen_admin_cockpit_overview`, qui superpose ce bloc à la clé
+`availability` de la synthèse. La lecture est une plage de l'index primaire,
+au plus 576 lignes, environ 6 ms sur sept jours pleins en local, réponse
+d'environ 500 octets. Aucune nouvelle collecte ni nouvel appel. La synchronisation devient rouge dès un blocage de 15 minutes.
 Un incident P0 ou P1 rend la tuile rouge. La capacité passe orange à 70 %
 et rouge au-delà de 80 %. La comparaison d'activité nécessite dix comptes
 de référence et passe orange à −10 %, rouge au-delà de −25 %.
