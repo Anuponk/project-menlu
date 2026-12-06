@@ -43,7 +43,18 @@ L'export concerne les résultats chargés et son libellé indique la page lorsqu
 pagination serveur s'applique.
 
 L'explorateur permet les courbes, barres, tableaux, carte de chaleur par difficulté
-et tunnel boutique. Le tunnel utilise les étapes chronologiques d'un même compte,
+et tunnel boutique. Depuis #1216 (`20261206110000_cockpit_explorer_1216.sql`), les
+indicateurs de campagne se croisent aussi par droit Premium/Gratuit détenu au début
+de la tentative, par plateforme et par version Android observées (`native_days`,
+#1192). Un compte sans déclaration native reste « Non observée », jamais « Web ».
+Chaque résultat affiche la couverture de l'axe, part de la sélection dont la
+dimension est connue ; pour les joueurs uniques, elle porte sur les comptes
+distincts. Le bouton « Matrice » liste les croisements proposés. Les filtres
+appliqués (période, comparaison, droit, sélection graphique) sont affichés et
+retirables. L'export CSV porte la vue, l'indicateur, l'axe et la période dans son
+nom ; il reste limité aux 1 000 groupes lus. Les favoris ne retiennent que période,
+comparaison, indicateur, axe, graphique et droit : jamais la sélection graphique,
+une recherche ou un compte. Ils sont nettoyés à la relecture, douze au plus. Le tunnel utilise les étapes chronologiques d'un même compte,
 dans la période et à sept jours maximum de la visite. Les achats sont vérifiés
 avec les sources Play et Stripe de production. Les favoris et colonnes sont
 locaux au compte opérateur.

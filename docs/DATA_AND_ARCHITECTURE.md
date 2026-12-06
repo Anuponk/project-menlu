@@ -170,6 +170,8 @@ user-owned authority table and its private originals.
 - **Privacy:** both new tables are declared `retain-rule` in `lumen_privacy.policy()`.
 - **CI check:** the canonical-ledger job replays the migration twice and runs `scripts/fixtures/cockpit-capacity-versions.sql`.
 
+`20261206110000_cockpit_explorer_1216.sql` (#1216) replaces only `lumen_cockpit.explore`, same signature. Campaign metrics accept the axes `plan` (right held when the attempt began, `premium_since`), `platform` and `version` (`native_days` of the attempt day; absence is `unknown`). The answer adds `coverage`, the known-dimension share of the current period (distinct accounts for unique players; null for date, heat and player axes). Read-only; rollback = reapply the function from `20261204200000`. Fixture: `scripts/fixtures/cockpit-explorer-1216.sql` (local replay).
+
 ## Admin cockpit indexes (#962)
 
 On 22 November 2026, `lumen_admin_cockpit`, `lumen_admin_quest_metrics` and `lumen_admin_recent_players` took 9.7 s, 7.9 s and 7.3 s when measured one at a time in production. Together they exceeded the 8 s `authenticated` statement timeout, which returned HTTP 500 and SQLSTATE 57014.

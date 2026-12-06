@@ -44,7 +44,10 @@ const fixture = `(() => {
         asOf,dataStart:'2025-01-01',activity:{current:12,reference:11,days:[
           {day:${JSON.stringify(yesterday)},players:12}]}
       });
-      if (name==='lumen_admin_cockpit_explore') return respond({
+      if (name==='lumen_admin_cockpit_explore') return respond(args.p_axis==='platform' ? {
+        dataStart:'2025-01-01',total:12,coverage:0.5,groupCount:2,rows:[
+          {key:'android',current_value:6,reference_value:5},{key:'unknown',current_value:6,reference_value:6}]
+      } : {
         dataStart:'2025-01-01',total:12,rows:[{key:args.p_from,current_value:12,reference_value:11}]
       });
       if (name==='lumen_admin_cockpit_players') return respond({total:1,sources,
@@ -132,6 +135,71 @@ try {
   await click('[data-action="favorites"]');
   await wait("document.querySelector('#drawer')?.open");
   await click('#drawer [data-action="close"]');
+
+  // #1216: matrix, observed-platform axis with coverage, explicit filters, favourite
+  // restored without the chart selection, export named after the analysis.
+  const lastExplore =
+    "window.cockpitCalls.filter(({name})=>name==='lumen_admin_cockpit_explore').at(-1)?.args";
+  await click('[data-action="matrix"]');
+  await wait("document.querySelector('#drawer')?.textContent.includes('Matrice de compatibilité')");
+  assert.ok(
+    await evaluate("document.querySelector('#drawer').textContent.includes('Plateforme observée')"),
+  );
+  await click('#drawer [data-action="close"]');
+  const choose = (field, value) =>
+    evaluate(
+      `(()=>{const s=document.querySelector('[data-field=${field}]');s.value=${JSON.stringify(value)};s.dispatchEvent(new Event('change',{bubbles:true}))})()`,
+    );
+  await choose('axis', 'platform');
+  await wait(lastExplore + "?.p_axis==='platform'");
+  await wait(
+    "document.querySelector('#results')?.textContent.includes('Couverture de l’axe 50 %')",
+  );
+  assert.ok(
+    await evaluate(
+      "document.querySelector('#results').textContent.includes('App Android') && document.querySelector('#results').textContent.includes('Non observée')",
+    ),
+  );
+  await choose('segment', 'premium');
+  await wait(lastExplore + "?.p_segment==='premium'");
+  await wait("!!document.querySelector('[data-action=clear-segment]')");
+  await click('[data-action="mark"]');
+  await wait(lastExplore + "?.p_focus==='android'");
+  await wait(
+    "document.querySelector('.active-filters')?.textContent.includes('Sélection : App Android')",
+  );
+  await click('[data-action="favorite"]');
+  const stored = await evaluate(
+    "JSON.stringify(Object.keys(localStorage).filter((k)=>k.startsWith('lumenCockpitCentral')).map((k)=>localStorage.getItem(k)))",
+  );
+  assert.ok(
+    stored.includes('platform') &&
+      !stored.includes('android') &&
+      !stored.includes('fixture-player'),
+  );
+  await evaluate(
+    '(()=>{window.__downloads=[];const o=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){if(this.download){window.__downloads.push(this.download);return}return o.call(this)}})()',
+  );
+  await click('[data-action="export"]');
+  assert.match(
+    await evaluate('window.__downloads.at(-1)'),
+    /^lumen-explorer-players-platform-\d{4}-\d{2}-\d{2}-\d{4}-\d{2}-\d{2}\.csv$/,
+  );
+  await click('[data-action="clear-segment"]');
+  // Reads are cached per argument set: the UI, not a new call, proves the reset.
+  await wait(
+    "!document.querySelector('[data-action=clear-segment]') && !document.querySelector('.active-filters').textContent.includes('Sélection') && document.querySelector('[data-field=segment]').value==='all'",
+  );
+  await choose('axis', 'date');
+  await wait(
+    "document.querySelector('[data-field=axis]').value==='date' && !document.querySelector('#results').textContent.includes('Couverture')",
+  );
+  await click('[data-action="favorites"]');
+  await wait("document.querySelector('#drawer')?.open");
+  await click('#drawer [data-action="restore-favorite"][data-value="1"]');
+  await wait(
+    "document.querySelector('[data-field=axis]').value==='platform' && document.querySelector('[data-field=segment]').value==='premium' && !document.querySelector('.active-filters').textContent.includes('Sélection')",
+  );
 
   for (const [view, copy] of [
     ['gameplay', 'Médiane'],

@@ -9,6 +9,11 @@ import {
   number,
   csvText,
   kpiRules,
+  compatibility,
+  coverageLabel,
+  exportName,
+  favoriteValues,
+  sanitizeFavorites,
 } from './data.js';
 import {
   attribute,
@@ -156,6 +161,7 @@ function restorePreferences() {
   try {
     const saved = JSON.parse(localStorage.getItem(preferencesKey(owner)) || '{}');
     for (const key of safePreferenceKeys) if (Object.hasOwn(saved, key)) current[key] = saved[key];
+    current.favorites = sanitizeFavorites(current.favorites);
   } catch {
     /* discard invalid preferences */
   }
@@ -479,6 +485,7 @@ function explorerControls() {
           current.segment,
         )
       : '') +
+    button('Matrice', 'matrix') +
     button('Enregistrer la vue', 'favorite') +
     button('Favoris (' + current.favorites.length + ')', 'favorites') +
     '</div>'
@@ -668,7 +675,7 @@ function periodRows(data) {
         key,
         day,
         difficulty,
-        label: day + ' ? ' + labelFor(difficulty),
+        label: day + ' · ' + labelFor(difficulty),
         current: current_value,
         reference: reference_value,
       };
@@ -700,7 +707,10 @@ function periodRows(data) {
   });
 }
 function labelFor(key, catalogue) {
-  if (key === 'unknown') return 'Non renseigné';
+  if (key === 'unknown')
+    return ['platform', 'version'].includes(current.axis) ? 'Non observée' : 'Non renseigné';
+  if (current.axis === 'plan') return key === 'premium' ? 'Premium' : 'Gratuit';
+  if (current.axis === 'platform' && key === 'android') return 'App Android';
   if (!catalogue)
     return (
       {
@@ -718,7 +728,7 @@ function labelFor(key, catalogue) {
   );
 }
 function heatChart(values, range) {
-  if (!values.length) return note('Aucune observation pour cette p?riode.');
+  if (!values.length) return note('Aucune observation pour cette période.');
   const dates = [...new Set(values.map(({ day }) => day))].sort().slice(-21);
   const levels = [...new Set(values.map(({ difficulty }) => difficulty))].sort();
   const indexed = new Map(values.map((item) => [item.key, item]));
@@ -742,13 +752,13 @@ function heatChart(values, range) {
               return (
                 '<td>' +
                 (day < range.from || value == null
-                  ? '?'
+                  ? '—'
                   : '<button class="heat-cell heat-' +
                     shade +
                     '" type="button" data-action="mark"' +
                     attribute('value', item.key) +
                     ' aria-label="' +
-                    text(item.label + ' ? ' + number(value)) +
+                    text(item.label + ' · ' + number(value)) +
                     '">' +
                     number(value) +
                     '</button>') +
@@ -795,13 +805,27 @@ function renderExplorer(data) {
   const covered = data.dataStart && r.from > data.dataStart;
   const total = covered ? number(data.total) : '—';
   const drill = axis === 'player' ? 'open-player' : 'mark';
+  const coverage = coverageLabel(data.coverage);
+  const r0 = r.from + (r.days === 1 ? '' : ' → ' + r.to);
+  const filters = [
+    'Période ' + r0 + (current.compare ? ' · comparée à ' + r.days + ' j précédents' : ''),
+    ...(current.segment !== 'all'
+      ? [
+          'Droit au début de la tentative : ' +
+            (current.segment === 'premium' ? 'Premium' : 'Gratuit'),
+        ]
+      : []),
+    ...(current.focus ? ['Sélection : ' + labelFor(current.focus, data.catalogue)] : []),
+  ];
   return (
-    (current.focus
-      ? note('Filtre graphique appliqué') + button('Effacer la sélection', 'clear-focus')
-      : '') +
+    '<div class="inline active-filters" aria-label="Filtres appliqués">' +
+    filters.map((f) => '<span class="tag">' + text(f) + '</span>').join('') +
+    (current.segment !== 'all' ? button('Retirer le droit', 'clear-segment') : '') +
+    (current.focus ? button('Effacer la sélection', 'clear-focus') : '') +
+    '</div>' +
     panel(
       metrics[metric][0],
-      'Total de période ' + total + ' · ' + dimensions[axis],
+      'Total de période ' + total + ' · ' + dimensions[axis] + (coverage ? ' · ' + coverage : ''),
       (current.graphics === 'table'
         ? ''
         : current.graphics === 'heat'
@@ -1133,12 +1157,7 @@ async function openPlayer(id, premium) {
   }
 }
 function saveFavorite() {
-  const values = Object.fromEntries(
-    ['days', 'from', 'to', 'compare', 'metric', 'axis', 'graphics', 'segment'].map((k) => [
-      k,
-      current[k],
-    ]),
-  );
+  const values = favoriteValues(current);
   const key = JSON.stringify(values);
   if (!current.favorites.some((f) => f.key === key) && current.favorites.length < 12) {
     current.favorites = [
@@ -1149,6 +1168,19 @@ function saveFavorite() {
   savePreferences();
   viewControls();
   message('Analyse enregistrée.');
+}
+function matrix() {
+  const { axes, rows } = compatibility();
+  showDrawer(
+    'Matrice de compatibilité',
+    note(
+      'Seuls les croisements mesurables sont proposés. La couverture de l’axe est affichée avec chaque résultat.',
+    ) +
+      table(
+        ['Indicateur', ...axes.map((a) => dimensions[a])],
+        rows.map((r) => row(r.label, ...r.cells.map((ok) => (ok ? '✓' : '—')))),
+      ),
+  );
 }
 function favorites() {
   showDrawer(
@@ -1176,7 +1208,12 @@ function exportCsv() {
   const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
   const a = document.createElement('a');
   a.href = url;
-  a.download = 'lumen-' + current.view + '.csv';
+  a.download = exportName(
+    current.view,
+    hasPeriod() ? period() : null,
+    current.metric,
+    current.axis,
+  );
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1200);
 }
@@ -1310,10 +1347,20 @@ function activate(action, value) {
     case 'favorites':
       favorites();
       break;
+    case 'matrix':
+      matrix();
+      break;
+    case 'clear-segment':
+      current.segment = 'all';
+      current.focus = null;
+      localPage = 0;
+      savePreferences();
+      void load();
+      break;
     case 'restore-favorite': {
       const favorite = current.favorites[value];
       if (favorite) {
-        Object.assign(current, favorite.values);
+        Object.assign(current, favoriteValues(favorite.values));
         current.focus = null;
         drawer.close();
         updateLocation(false);
