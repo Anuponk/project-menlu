@@ -1,0 +1,210 @@
+{
+  "title": "Grand n’importe quoi",
+  "identity": "Une fanfare de corail, lilas et or. Anomalies simples et grands vides avant une dernière page qui rassemble les gags sans rejouer leurs formes.",
+  "colors": [
+    "#ff9b9d",
+    "#ecd4a4"
+  ],
+  "constellations": [
+    {
+      "name": "Roi du mercredi",
+      "latin": "Rex Mercurialis",
+      "summary": "Il règne une journée par semaine, et refuse de peser le reste du calendrier.",
+      "visual": "Page de calendrier basculée et couronnée, trois cases centrales et une case détachée.",
+      "region": "Petit palais du milieu",
+      "star": "Milieu Couronné",
+      "legend": "Les habitants avaient élu un roi pour le mercredi seulement, jour où les rois précédents tenaient tous leur congé. Il chercha un décret assez petit pour entrer dans une seule date. Il décida finalement de réserver la moitié de la journée aux choses que les gens ne finissaient jamais : une chanson, une maquette, une sieste. Quand jeudi arriva, le palais ferma sans fracas et le roi laissa sa couronne dehors. Elle servit de banc pour ceux qui avaient encore cinq minutes à terminer.",
+      "trivia": "Le petit palais fictif conserve des journées de quatre tailles. Le mercredi peut rétrécir pour tenir dans une poche si on y met un crayon en premier.",
+      "anecdote": "La couronne n’est rendue le jeudi que si personne n’en a encore besoin comme banc.",
+      "alt": "Page de calendrier basculée et couronnée, trois cases centrales et une case détachée.",
+      "paths": "M19 27 L82 22 89 72 79 87 27 92 14 77 Z M18 39 L83 33 M25 24 L20 10 34 15 42 7 51 14 64 9 72 22 M29 49 L45 47 46 56 30 59 Z M52 45 L68 43 70 53 54 55 Z M32 66 L45 64 47 73 34 75 Z M57 63 L75 59 77 70 61 75 Z M79 87 L79 77 89 72 M70 94 L86 91 94 96 76 99 Z",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        42,
+        7
+      ]
+    },
+    {
+      "name": "République des coussins",
+      "latin": "Res Publica Pulvinorum",
+      "summary": "Un parlement mou vote à l’unanimité des petits coins.",
+      "visual": "Trois coussins empilés sur un banc courbe ; un coussin levé présente le vote.",
+      "region": "Assemblée du salon",
+      "star": "Coussin Rapporteur",
+      "legend": "Les coussins savaient très bien se taire lorsque les humains parlaient. Au premier congrès du salon, ils décidèrent pourtant de protester contre les coins trop serrés. Le grand coussin réclama trois centimètres, le petit seulement une place contre l’accoudoir. On passa alors des propositions aux essais réels. Lorsque quelqu’un revint s’asseoir, il trouva un creux juste à sa taille et soupçonna qu’une décision venait d’être prise. Les coussins ne signèrent jamais le compte rendu, de peur qu’un stylo laisse une marque permanente.",
+      "trivia": "L’assemblée inventée vote à quatre coins levés par personne. Si un coin ne se lève pas, ce n’est pas une abstention : il sert peut-être d’appui.",
+      "anecdote": "Le coussin rapporteur a présenté ses conclusions en s’enfonçant très lentement.",
+      "alt": "Trois coussins empilés sur un banc courbe ; un coussin levé présente le vote.",
+      "paths": "M8 77 Q17 82 38 79 Q65 83 90 73 L96 78 89 88 Q51 96 12 88 Z M14 63 L23 59 Q35 56 49 60 L57 57 62 73 53 74 Q33 81 19 75 L14 77 Z M49 59 L52 45 60 46 Q76 42 89 45 L94 41 97 62 88 60 Q72 68 61 66 M12 58 L8 39 15 40 Q31 29 43 33 L49 29 53 42 46 45 Q33 58 16 54 Z M59 37 L65 15 Q76 9 87 19 L93 17 89 35 83 35 Q72 41 59 37 Z",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        73,
+        16
+      ]
+    },
+    {
+      "name": "Lune en carton",
+      "latin": "Luna Chartacea",
+      "summary": "Une lune de parade qu’il faut rentrer avant la pluie.",
+      "visual": "Croissant plat suspendu par deux ficelles, plis de carton et rabat visible à sa base.",
+      "region": "Théâtre des astres pliés",
+      "star": "Ficelle Sélène",
+      "legend": "La vraie lune avait demandé quelques jours de repos. Les enfants lui fabriquèrent une doublure en carton, accrochée par deux fils au-dessus de la rue. Un orage menaça de tout détremper et trois voisins se relayèrent pour rentrer le décor. Le jour où la vraie lune revint, elle trouva le carton debout sur une chaise, tourné vers la fenêtre. Elle le salua poliment et demanda qu’on le réutilise au théâtre. Il y fit carrière dans les rôles où l’on n’a besoin d’être lumineux que de profil.",
+      "trivia": "Le théâtre inventé prête ses lunes à condition de les suspendre hors d’atteinte du chat. Les cordes se récupèrent le lendemain pour les nuages légers.",
+      "anecdote": "Le carton a encore le pli du rideau sur l’envers, même quand on le repeint.",
+      "alt": "Croissant plat suspendu par deux ficelles, plis de carton et rabat visible à sa base.",
+      "paths": "M18 45 Q20 20 47 16 Q57 17 62 22 Q44 27 44 49 Q50 75 82 68 L92 58 Q87 78 74 87 Q57 94 40 86 Q18 75 18 45 Z M18 45 L33 49 32 66 47 69 46 83 58 83 68 87 M28 76 L27 91 48 98 55 90 M28 26 L23 5 M47 16 L53 6 M52 74 L61 79 M23 38 L32 40",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        28,
+        26
+      ]
+    },
+    {
+      "name": "Nuage à roulettes",
+      "latin": "Nubes Rotulata",
+      "summary": "Ce nuage s’acharne à suivre les pistes réservées aux piétons.",
+      "visual": "Nuage en cinq bosses sur deux roues décalées, petit guidon et filets de vent au ras du sol.",
+      "region": "Promenade de pluie basse",
+      "star": "Roulette Grise",
+      "legend": "Le nuage s'ennuyait de regarder les rues d'en haut. Il construisit un petit essieu avec deux roues qui lui semblaient à peu près rondes. Au premier trottoir, il découvrit que la gravité lui demandait un effort inhabituel. Une voisine lui proposa de marcher à côté. Il fit attention à ne pas la mouiller et elle lui apprit à tourner par temps de vent. Au bout de la promenade, il remonta sur son ciel, mais garda les roues au cas où elle voudrait refaire une petite boucle.",
+      "trivia": "La promenade fictive distingue un nuage qui roule d’un nuage qui stationne : le premier siffle, le second donne le nom des oiseaux qu’il a vus.",
+      "anecdote": "Le guidon reste en bas pour que les enfants puissent l’essayer les jours clairs.",
+      "alt": "Nuage en cinq bosses sur deux roues décalées, petit guidon et filets de vent au ras du sol.",
+      "paths": "M15 61 Q5 51 15 40 Q24 32 34 42 Q36 20 53 22 Q67 20 75 37 Q90 36 95 50 Q98 64 83 68 L24 69 Z M22 68 L25 76 76 78 81 68 M34 77 Q25 83 29 92 Q44 101 48 86 Q44 77 34 77 M68 78 Q58 86 64 93 Q76 99 81 87 Q79 79 68 78 M76 37 L82 24 94 24 96 31 M7 81 L18 80 M8 88 L19 88",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        75,
+        86
+      ]
+    },
+    {
+      "name": "Moustache autonome",
+      "latin": "Mystax Sola",
+      "summary": "Après des années de service, la moustache part vivre un peu seule.",
+      "visual": "Grande moustache à deux volutes et partir en haut ; en-dessous, un visage réduit à un chapeau posé par terre.",
+      "region": "Bureau des accessoires libres",
+      "star": "Pointe Affranchie",
+      "legend": "La moustache demanda une journée de vacances à son propriétaire, qui ne s'était jamais demandé si l'accessoire s'ennuyait. Elle s'éloigna en se tortillant au-dessus du boulevard. Un marchand de fleurs lui proposa un poste d'arche pour ses bouquets. Elle refusa, préférant s'asseoir au soleil auprès d'un banc. Le soir, elle rendit visite à son ancien visage et remarqua qu'il souriait plus franchement qu'avant. Ils gardèrent le rendez-vous du dimanche, avec chapeau facultatif et moustache entièrement libre de partir.",
+      "trivia": "Au bureau inventé, on délivre un billet de train par pointe. Les moustaches qui voyagent ensemble peuvent déplier un seul billet si leurs deux bouts s’accordent.",
+      "anecdote": "Le propriétaire a appris à saluer en l’absence de moustache, sans lever davantage le chapeau.",
+      "alt": "Grande moustache à deux volutes et partir en haut ; en-dessous, un visage réduit à un chapeau posé par terre.",
+      "paths": "M8 44 Q18 18 36 28 L49 36 Q62 22 73 26 Q88 30 94 17 Q100 39 80 50 Q62 58 48 45 Q33 57 20 54 Q10 52 8 44 Z M15 43 Q22 34 33 38 L40 41 M58 42 Q72 36 82 40 M26 70 L31 59 63 59 70 74 M16 76 Q43 68 79 76 Q88 90 55 93 Q28 94 16 83 Z M69 15 L74 9 M81 11 L87 7",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        48,
+        36
+      ]
+    },
+    {
+      "name": "Triangle rond",
+      "latin": "Triangulus Rotundus",
+      "summary": "Trois coins s’entendent pour ne plus être pointus du tout.",
+      "visual": "Trois arcs se rejoignent en triangle à angles adoucis ; compas et petites marques de construction sur le côté.",
+      "region": "Salle de géométrie souple",
+      "star": "Coin Rond",
+      "legend": "Le triangle présenta un dossier pour demander des coins arrondis. Le règlement ne connaissait que les angles aigus, très aigus et franchement litigieux. Il se rendit donc chez un cordonnier qui commença par lui faire essayer des semelles. Ils marchèrent un peu. À force de rouler sur les bords, le triangle devint plus rond sans cesser d'avoir ses trois coins. Il retourna à la salle de classe pour expliquer qu'une forme pouvait changer d'allure sans avoir à rendre tout de suite son ancien nom.",
+      "trivia": "Dans cette salle de fiction, les compas paient une petite taxe chaque fois qu’ils se piquent la pointe. Le triangle garde l’argent pour offrir des coussins aux angles.",
+      "anecdote": "Le dossier fut classé dans un tiroir hexagonal, sous « cas de bonne volonté ».",
+      "alt": "Trois arcs se rejoignent en triangle à angles adoucis ; compas et petites marques de construction sur le côté.",
+      "paths": "M48 14 Q58 13 68 34 Q84 59 83 73 Q80 85 57 86 Q29 89 16 80 Q8 71 21 52 Q38 16 48 14 Z M46 21 Q36 40 24 62 M69 45 Q78 62 74 71 M33 79 Q55 83 71 77 M70 20 L81 34 91 76 M80 33 L92 50 91 76 M80 33 Q80 23 88 25 L87 32 M87 64 L94 66 M48 47 L52 51 56 47",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        48,
+        14
+      ]
+    },
+    {
+      "name": "Porte sans mur",
+      "latin": "Ianua Sine Muro",
+      "summary": "N’importe qui peut la contourner, mais personne ne veut perdre le plaisir de frapper.",
+      "visual": "Huisserie et porte entrouverte, poignée marquée, trois dalles devant ; le cadre se termine dans le vide.",
+      "region": "Rue des entrées au vent",
+      "star": "Poignée Pour Tous",
+      "legend": "Le propriétaire posa une porte au milieu de la place et la regarda de loin. Sans mur, elle paraissait inutile. Le premier passant fit le tour, le second aussi. Une enfant frappa doucement et quelqu'un de l'autre côté répondit par un salut. Toute la journée, la porte permit aux gens de demander la permission d’entrer, même s’ils n’allaient nulle part de précis. Le soir, le propriétaire n’ajouta pas de mur. Il laissa la poignée en place pour celles et ceux qui préféraient la rencontre au raccourci.",
+      "trivia": "Dans cette rue fictive, on ne trouve aucune sonnette. Certains soirs, il faut seulement attendre qu’un autre passant soit de l’autre côté pour avoir quelqu’un à saluer.",
+      "anecdote": "La porte est toujours fermée à clé le jeudi, jour où les chats l’utilisent de profil.",
+      "alt": "Huisserie et porte entrouverte, poignée marquée, trois dalles devant ; le cadre se termine dans le vide.",
+      "paths": "M21 83 L21 14 74 14 74 78 M31 81 L31 23 69 23 69 78 M31 81 L44 94 87 85 87 32 69 23 M44 94 L44 45 87 32 M51 51 L78 43 79 72 53 82 Z M74 71 L78 69 M22 77 L8 82 22 88 35 85 M14 91 L6 95 25 98 34 94 M87 9 L94 5 M90 19 L97 18",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        75,
+        70
+      ]
+    },
+    {
+      "name": "Ombre lumineuse",
+      "latin": "Umbra Luminosa",
+      "summary": "Elle éclaire juste assez pour qu’on puisse retrouver les choses oubliées.",
+      "visual": "Une petite lampe projette une silhouette blanche sur le sol, deux contours ouverts et trois objets sur le bord.",
+      "region": "Venelle des ombres utiles",
+      "star": "Noyau Sans Soleil",
+      "legend": "Après une panne de courant, une ombre continua de briller sous le banc. Les voisins lui demandèrent de retrouver leurs clefs. Elle éclaira le sol à peine assez, puis remarqua que la lumière faisait aussi réapparaître les marques qu’une enfant dessinait autrefois à la craie. Personne ne voulut les effacer. On apporta une lampe pour circuler dans la rue et l’ombre resta près du banc, entre les dessins et les clefs. Depuis, ses petites flammes servent à retrouver ce qu’on avait oublié de regarder.",
+      "trivia": "Dans cette venelle imaginaire, on éteint les grandes lumières quand l’ombre demande un peu d’air. Le concierge garde une boîte pour les dessins retrouvés par hasard.",
+      "anecdote": "Une clef revenue du noir ouvre uniquement la boîte où l’on recueille les bouts de craie.",
+      "alt": "Une petite lampe projette une silhouette blanche sur le sol, deux contours ouverts et trois objets sur le bord.",
+      "paths": "M12 86 L27 86 28 53 Q18 48 17 36 Q18 20 32 19 Q43 20 47 32 L39 38 Q36 31 31 32 Q25 34 27 40 L43 42 M34 86 L34 53 44 46 M43 42 L84 55 81 84 49 71 36 55 M45 49 Q65 54 79 65 Q96 82 83 88 Q70 92 59 80 L46 70 M62 59 L65 63 M56 70 L62 72 M65 80 L70 84 M91 67 L97 66",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        42,
+        28
+      ]
+    },
+    {
+      "name": "Fin du début",
+      "latin": "Finis Exordii",
+      "summary": "À la dernière page, on remonte dans le premier coin du récit.",
+      "visual": "Petit livre ouvert au bas de la figure, grande flèche en arche qui revient du haut vers sa première page.",
+      "region": "Bibliothèque du premier dernier mot",
+      "star": "Virgule Retour",
+      "legend": "La lectrice suivit un récit très long qui promettait de ne jamais se répéter. À la dernière page, une flèche lui indiqua la toute première ligne. Elle protesta un peu, puis s'aperçut que le personnage du début tenait déjà une clé dont elle avait oublié l'utilité. Elle relut une page seulement et referma le livre. L'histoire avait bien terminé quelque chose : la première manière de la lire. À la bibliothèque, le volume garde une virgule en signet pour ceux qui reviennent avant de repartir.",
+      "trivia": "Dans cette bibliothèque fictive, certains livres commencent par une étagère vide. On laisse de la place au lecteur pour ranger la question qui lui est venue en chemin.",
+      "anecdote": "Le signet ressemble à une virgule parce qu’il ne veut interrompre la phrase qu’un instant.",
+      "alt": "Petit livre ouvert au bas de la figure, grande flèche en arche qui revient du haut vers sa première page.",
+      "paths": "M10 60 Q19 47 33 49 Q42 49 51 59 Q67 45 82 48 L87 72 Q68 72 52 83 Q39 74 11 77 Z M51 59 L52 83 M16 57 Q30 53 44 61 M16 67 Q30 61 43 68 M59 59 Q71 51 79 56 M60 69 Q70 62 81 64 M81 48 C101 30 88 8 68 10 C52 12 41 18 42 35 L49 25 M42 35 L32 26 M94 83 L99 76 100 85 94 87",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        42,
+        35
+      ]
+    },
+    {
+      "name": "Grand Bazar",
+      "latin": "Bazarum Immensum",
+      "summary": "Un chapiteau ambulant rassemble les bonnes idées dont personne ne savait quoi faire.",
+      "visual": "Chapiteau à pans asymétriques, guirlandes, fanions, trois étals ouverts et quelques étoiles au-dessus.",
+      "region": "Foire du mercredi soir",
+      "star": "Faîte des Retours",
+      "legend": "Le Grand Bazar arriva de nuit et planta son chapiteau en laissant la porte ouverte. Les visiteurs amenèrent une roue carrée, un verre de soupe qui tournait et un morceau de crinière à qui il restait un peu de couleur. L'organisatrice refusa de les ranger par utilité. Elle demanda à chacun de raconter comment son objet avait rencontré quelqu'un. Pendant la dernière ronde, tous les fanions s'allumèrent mais aucun ne portait le premier prix. Ils montraient simplement la sortie et un grand espace où commencer une nouvelle histoire.",
+      "trivia": "La foire fictive ne vend pas d’objets en double. Si deux choses se ressemblent, les forains posent leurs histoires l’une à côté de l’autre avant d’ouvrir l’étalage.",
+      "anecdote": "À la dernière sortie, on peut rendre son ticket ou le garder pour se souvenir d’un bon échange.",
+      "alt": "Chapiteau à pans asymétriques, guirlandes, fanions, trois étals ouverts et quelques étoiles au-dessus.",
+      "paths": "M50 12 L57 17 73 12 71 21 54 27 L52 32 Q60 35 72 41 L92 54 89 62 78 67 68 62 57 68 46 62 35 69 24 63 13 70 6 62 8 55 18 48 37 40 52 32 M13 70 L13 91 88 91 89 63 M25 64 L25 90 M40 68 L40 91 M59 68 L59 91 M78 66 L78 92 M27 78 L37 78 M42 79 L56 78 M62 78 L76 78 M12 88 L9 96 94 96 88 91 M11 38 L16 29 20 31 M77 32 L87 30 81 36 Z M26 16 L33 18 29 25 Z M44 18 L45 22 47 18 M38 51 L43 48 46 53 M58 51 L61 48 64 52 M68 52 L71 50 74 54",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        52,
+        32
+      ]
+    }
+  ]
+}
