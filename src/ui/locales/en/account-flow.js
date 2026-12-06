@@ -177,4 +177,7 @@ export default Object.freeze({
   'purchase.exploreAdventure': "Explore the adventure",
   'account.performanceConsent': "Share performance measurements",
   'account.performanceConsentCopy': "This optional setting measures durations on this device. It is off by default. Measurements are kept for up to 14 days.",
+  'account.audienceMeasure': "Audience measurement",
+  'account.audienceMeasureCopy': "For its own statistics, Lumen counts the screens opened, the quests started or abandoned and, for a quest not solved, the time played, the aids and mistakes, and the platform. Signed-in accounts only, aggregated results, no third party. Kept 13 months at most (screens: 90 days). Untick to object on this device.",
+  'account.audienceGpc': "Your browser asks not to be tracked (Global Privacy Control): audience measurement is off.",
 });

@@ -533,6 +533,7 @@ Phase 2: `npm run test:affected` / `node scripts/test-affected.mjs` selects the 
 | Analytics acquisition & engagement (#708 C) | `analytics-engagement-tests.mjs`, `fixtures/admin-engagement-708.sql` (ledger CI), `analytics-admin-browser-tests.mjs` | Full gate |
 | Analytics activity, Premium limits and conversion (#1044) | `analytics-activity-tests.mjs`, `commerce-journal-tests.mjs`, `fixtures/admin-activity-1044.sql` (ledger CI), `sky-navigation-browser-tests.mjs` (visits) | Full gate |
 | Screens opened (#1078) | `screen-journal-tests.mjs`, `analytics-screens-tests.mjs`, `fixtures/screen-views-1078.sql` (ledger CI), `v2-sky-browser-tests.mjs` (real navigation counted once per arrival), `analytics-admin-browser-tests.mjs` (cockpit block) | Full gate |
+| Audience measurement exempt from consent (#1251) | `audience-1251-tests.mjs`, `fixtures/audience-measurement-1251.sql` (ledger CI), `v2-sky-browser-tests.mjs` (opposition in Mon espace), `privacy-readiness-tests.mjs` (legal pages) | Full gate |
 | Blocks and shop openings per player and per day (#1164) | `analytics-quota-players-tests.mjs`, `fixtures/admin-quota-players-1164.sql` (ledger CI), `analytics-admin-browser-tests.mjs` (table, sticky columns, views, filters, paging) | Full gate |
 | Adventure ranking exhaustiveness (#1077) | `fixtures/ranking-participation-1077.sql` (ledger CI) | Full gate |
 | Clear-mind hint feedback (#1052) | `clear-mind-hint-browser.mjs` in `browser-tests.mjs` | Full gate |

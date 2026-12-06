@@ -11,6 +11,7 @@ import {createQuotaLedger,constellationOrdinals,discoveryQuestIds,activationReac
 import {createCommerceClient,premiumSurfaceVisible} from '../persistence/commerce.js';
 import {createCommerceJournal,priceFromLabel} from '../analytics/commerce-journal.js';
 import {createScreenJournal,screenFor} from '../analytics/screen-journal.js';
+import {audienceOptedOut,setAudienceOptOut,audiencePlatform,attemptClosure} from '../analytics/audience.js';
 import {createPremiumStats} from './premium-stats.js';
 import {createSevenDays} from './seven-days.js';
 import {consumeInstallRequest,isIosDevice,requestedInstallCopy,installGuestWarning} from './install-request.js';
@@ -2369,7 +2370,12 @@ function setupMobileAuth(){
  }
 }
 
-const {lumenAnonymousId,lumenSessionId,trackLumenEvent,captureReferral,trackDiscoveryOpen,trackInviteClick}=createAnalytics(()=>lumenSupabase,{localStorage,crypto,location,console,qaMode,referrer:document.referrer});
+// #1251 audience measurement exempt from consent (docs/ANALYTICS_1251.md): signed-in
+// accounts only, unless this device objected in Mon espace.
+const audiencePlatformNow=()=>audiencePlatform(window,{native:!!LUMEN_NATIVE_VERSION});
+function audienceOn(){return commerceSignedIn()&&!audienceOptedOut()}
+const {lumenAnonymousId,lumenSessionId,trackLumenEvent,captureReferral,trackDiscoveryOpen,trackInviteClick}=createAnalytics(()=>lumenSupabase,{localStorage,crypto,location,console,qaMode,referrer:document.referrer,
+ audienceAllowed:audienceOn,platform:audiencePlatformNow,version:()=>appVersion()});
 function currentAttemptAnalytics(extra={}){
  const attempt=attemptEngine.snapshot(),quest=canonicalActiveQuest??canonicalQuestForLegacy(levelIndex);
  const view=readQuestView(quest,lumenProgress,canonicalQuestList(),CONTENT_CONSTELLATIONS);
@@ -3609,7 +3615,14 @@ function showPenaltyIndicator({kind,delta}){
  label.dismiss=setTimeout(()=>label.hidden=true,1400);
 }
 const dailyAttemptStorage=createDailyAttemptStorage(localStorage,()=>socialChallenge?.daily&&socialChallenge.separateAttempt?{owner:socialChallenge.attemptOwner,day:socialChallenge.day,archive:!!socialChallenge.archive,training:socialChallenge.training,challengeId:socialChallenge.challenge_id}:null);
-const attemptEngine=createAttemptEngine({storage:dailyAttemptStorage,onChange:attempt=>{updateAttemptUI();const surface=attempt?attempt.attemptId+':'+(attempt.resetCount||0):null;if(surface!==penaltySurface){clearPenaltyIndicator();penaltySurface=surface}},onAssistanceUse:showPenaltyIndicator});
+// #1251 P2: a non-won attempt is closed once, through the screen journal.
+function closeAudienceAttempt(attempt,outcome){
+ if(!screenJournal||!audienceOn())return;
+ screenJournal.use(lumenUser.id);
+ const item=attemptClosure(attempt,outcome,{platform:audiencePlatformNow(),version:appVersion()});
+ if(item)screenJournal.close(item);
+}
+const attemptEngine=createAttemptEngine({storage:dailyAttemptStorage,onClose:closeAudienceAttempt,onChange:attempt=>{updateAttemptUI();const surface=attempt?attempt.attemptId+':'+(attempt.resetCount||0):null;if(surface!==penaltySurface){clearPenaltyIndicator();penaltySurface=surface}},onAssistanceUse:showPenaltyIndicator});
 Object.defineProperty(attemptEngine,'storageKey',{get:()=>dailyAttemptStorage.key()});
 function capturedTiming(){return qaActive||officialTimingSupported(lumenSupabase)?{timing:attemptTiming(attemptEngine.snapshot()??{})}:{}}
 const rankingContext=()=>({owner:lumenUser?.id,client:lumenSupabase,nickname:lumenNickname,qa:qaActive});
@@ -3816,7 +3829,20 @@ function recordQuotaAttempt(gate,started){
 // #1044 shop and limit journal (signed-in accounts only, aggregated in Analytics).
 const commerceJournal=createCommerceJournal({rpc:(name,args)=>lumenSupabase?lumenSupabase.rpc(name,args):Promise.resolve({data:null,error:new Error('cloud_unavailable')})});
 function journal(){commerceJournal.use(commerceSignedIn()?lumenUser.id:null);return commerceJournal}
-screenJournal=createScreenJournal({rpc:(name,args)=>lumenSupabase?lumenSupabase.rpc(name,args):Promise.resolve({data:null,error:new Error('cloud_unavailable')})});
+screenJournal=createScreenJournal({rpc:(name,args)=>lumenSupabase?lumenSupabase.rpc(name,args):Promise.resolve({data:null,error:new Error('cloud_unavailable')}),
+ platform:audiencePlatformNow,enabled:()=>!audienceOptedOut()});
+// #1251: per-device opposition to the audience measurement (Mon espace → Données).
+function renderAudienceChoice(){
+ const input=document.getElementById('audienceMeasure');if(!input)return;
+ const gpc=navigator.globalPrivacyControl===true;
+ input.checked=!audienceOptedOut();input.disabled=gpc;
+ const status=document.getElementById('audienceMeasureStatus');if(status)status.textContent=gpc?t('account.audienceGpc'):'';
+}
+{const input=document.getElementById('audienceMeasure');if(input)input.onchange=()=>{
+ setAudienceOptOut(!input.checked);
+ if(!input.checked)screenJournal.forget();
+ renderAudienceChoice();
+};renderAudienceChoice()}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){void journal().flush();void screenJournal.flush()}});
 let pendingShopOrigin=null;
 function journalChannel(){return isPlayDistributedApp(window)||playPriceLoader.snapshot().playApp?'play':'web'}

@@ -1725,6 +1725,22 @@ try {
     'counted in memory for the signed-in account: nothing is written to local storage while navigating',
   );
   results.push({ screensCounted: 7 });
+  // #1251: the per-device opposition in Mon espace forgets the waiting counters and
+  // stops counting; ticking it again resumes the measurement.
+  assert.equal(await evaluate(`document.getElementById('audienceMeasure').checked`), true, 'measured by default');
+  await evaluate(`document.getElementById('audienceMeasure').click()`);
+  assert.deepEqual(
+    await evaluate(
+      `({stored:localStorage.getItem('lumenAudienceOptOutV1'),pending:Object.keys(lumenDiagnostics.screens().pending).length})`,
+    ),
+    { stored: '1', pending: 0 },
+    'opposition stored on the device, waiting counters forgotten',
+  );
+  await go(`document.querySelector('#v2Nav [data-v2-tab="rankings"]').click()`);
+  assert.deepEqual(await counted(), {}, 'nothing is counted while the device objects');
+  await evaluate(`document.getElementById('audienceMeasure').click()`);
+  assert.equal(await evaluate(`localStorage.getItem('lumenAudienceOptOutV1')`), null);
+  results.push({ audienceOptOut: true });
   // #1175 · Jalon 1: the chapter transition and the staged Chapter II, through the admin
   // preview (the published catalogue holds Chapter I only). Nothing is written.
   const chapter = () =>

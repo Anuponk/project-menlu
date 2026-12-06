@@ -85,9 +85,12 @@ Conclusions :
    3 décembre ; la plateforme Web ne peut pas être établie par compte. Pas de filtre.
 5. **Invités** : hors périmètre de toutes les sources serveur listées.
 
-## 3. Propositions soumises au propriétaire (rien n'est implémenté)
+## 3. Propositions soumises au propriétaire
 
-Toute collecte ci-dessous exige une validation explicite avant implémentation.
+Décision du 6/12/2026 : P1, P2 et P3 retenues sur la base de la mesure d'audience
+exemptée de consentement, implémentées par #1251 ([ANALYTICS_1251](ANALYTICS_1251.md)).
+Le texte ci-dessous reste la proposition d'origine ; P2 est implémentée avec les issues
+`abandoned` et `replaced` et une conservation de 13 mois.
 
 - **P1 · Réutiliser l'instrumentation existante** plutôt qu'en créer :
   `attempt_started` / `attempt_abandoned` et leurs compteurs d'aide existent déjà dans

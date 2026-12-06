@@ -178,4 +178,7 @@ export default Object.freeze({
   'purchase.exploreAdventure': "Explorar la aventura",
   'account.performanceConsent': "Compartir mediciones de rendimiento",
   'account.performanceConsentCopy': "Esta opción es voluntaria y mide tiempos en este dispositivo. Está desactivada al principio. Las mediciones se conservan como máximo 14 días.",
+  'account.audienceMeasure': "Medición de audiencia",
+  'account.audienceMeasureCopy': "Para sus propias estadísticas, Lumen cuenta las pantallas abiertas, las misiones empezadas o abandonadas y, en una misión no resuelta, el tiempo jugado, las ayudas y los errores, así como la plataforma. Solo cuentas conectadas, resultados agregados, ningún tercero. Se conserva 13 meses como máximo (pantallas: 90 días). Desmarca para oponerte en este dispositivo.",
+  'account.audienceGpc': "Tu navegador pide no ser rastreado (Global Privacy Control): la medición de audiencia está desactivada.",
 });

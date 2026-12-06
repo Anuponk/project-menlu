@@ -17,8 +17,13 @@ export function attemptOperationId(attempt){
  const segment=attempt.mode!=='challenge'&&Number.isSafeInteger(attempt.runSegment)?attempt.runSegment:(attempt.resetCount||0);
  return attempt.attemptId+'-reset-'+segment;
 }
-export function createAttemptEngine({storage=globalThis.localStorage,now=()=>Date.now(),perfNow=()=>globalThis.performance?.now?.()??Date.now(),onChange=()=>{},onAssistanceUse=()=>{}}={}){
- let attempt=null,activeSince=null,persistReady=true;
+// #1251: onClose(attempt,outcome) reports, once, a started attempt that ends without a
+// victory: 'abandoned' (explicit) or 'replaced' (its slot is overwritten by another
+// attempt). A clear() closes nothing. Measurement only: it never changes the attempt.
+export function createAttemptEngine({storage=globalThis.localStorage,now=()=>Date.now(),perfNow=()=>globalThis.performance?.now?.()??Date.now(),onChange=()=>{},onAssistanceUse=()=>{},onClose=()=>{}}={}){
+ let attempt=null,activeSince=null,persistReady=true,displaced=null;
+ const open=a=>!!(a&&a.attemptId&&a.startedAt&&![ATTEMPT_STATES.COMPLETED,ATTEMPT_STATES.ABANDONED].includes(a.state));
+ const notifyClose=(a,outcome)=>{try{onClose(a,outcome)}catch(_){}};
  const emit=()=>{persist();onChange(snapshot())};
  const snapshot=()=>attempt?{...attempt,...(attempt.helpUses?{helpUses:{...attempt.helpUses}}:{}),board:cloneBoard(attempt.board),activeDuration:activeMs()}:null;
  function activeMs(){return attempt?attempt.activeDuration+(attempt.state===ATTEMPT_STATES.RUNNING&&activeSince!==null?Math.max(0,perfNow()-activeSince):0):0}
@@ -29,9 +34,15 @@ export function createAttemptEngine({storage=globalThis.localStorage,now=()=>Dat
   if(!persistReady&&!attempt.startedAt)return;
   const copy={...attempt,board:cloneBoard(attempt.board),activeDuration:activeMs(),updatedAt:now()};
   storage?.setItem?.(STORAGE_KEY,JSON.stringify(copy));
+  // The previous attempt is only gone once its slot is really overwritten.
+  if(displaced&&displaced.attemptId!==attempt.attemptId){const d=displaced;displaced=null;notifyClose(d,'replaced')}
+  else displaced=null;
  }
  function create({questId,mode="campaign",qualifying=false,challengeId=null,board=[],gridRevision=0,questResetRevision=0,persistBeforeStart=true,activeDuration=0}){
   if(mode==='challenge')questResetRevision=0;
+  {const saved=safeParse(storage?.getItem?.(STORAGE_KEY));
+   const previous=attempt&&saved&&attempt.attemptId===saved.attemptId?{...attempt,activeDuration:activeMs()}:saved;
+   displaced=open(previous)?previous:null;}
   persistReady=persistBeforeStart;
   // #851: one run identity per attempt; a grid reset never opens a new run.
   attempt={attemptId:(questResetRevision?'qr'+questResetRevision+'.':'')+(gridRevision>1?'gv'+gridRevision+'.':'')+newId(),questId,mode,rankingVersion:1,...(gridRevision?{gridRevision}:{}),...(questResetRevision?{questResetRevision}:{}),...(mode==='challenge'?{}:{runSegment:0}),state:ATTEMPT_STATES.READY,startedAt:null,activeDuration:mode==='challenge'?Math.max(0,Number(activeDuration)||0):0,lastActiveAt:null,assistanceUsed:false,mistakeCommitted:false,wrongGuardianPending:null,resetCount:0,qualifying:!!qualifying,challengeId,board:cloneBoard(board),createdAt:now(),updatedAt:now()};activeSince=null;emit();return snapshot()
@@ -52,7 +63,7 @@ export function createAttemptEngine({storage=globalThis.localStorage,now=()=>Dat
    if(storage.getItem(key)!==raw)throw Error('Grid attempt archive unverified');
    return null;
   }
-  persistReady=true;
+  persistReady=true;displaced=null;
   attempt={...saved,board:cloneBoard(saved.board),activeDuration:Number(saved.activeDuration)||0,assistanceUsed:!!saved.assistanceUsed,mistakeCommitted:!!saved.mistakeCommitted,wrongGuardianPending:saved.wrongGuardianPending||null};
   // #851: an attempt persisted by an older release keeps the run identity it
   // may already have begun on the server (victory receipt and ranking).
@@ -74,7 +85,7 @@ export function createAttemptEngine({storage=globalThis.localStorage,now=()=>Dat
   attempt.state=ATTEMPT_STATES.RUNNING;attempt.lastActiveAt=now();activeSince=perfNow();emit();return snapshot()
  }
  function complete(){if(!attempt)return null;if(attempt.state===ATTEMPT_STATES.RUNNING){attempt.activeDuration=activeMs();attempt.lastActiveAt=now()}attempt.state=ATTEMPT_STATES.COMPLETED;activeSince=null;emit();return snapshot()}
- function abandon(){if(!attempt)return null;if(attempt.state===ATTEMPT_STATES.RUNNING)pause();attempt.state=ATTEMPT_STATES.ABANDONED;activeSince=null;emit();return snapshot()}
+ function abandon(){if(!attempt)return null;if(attempt.state===ATTEMPT_STATES.RUNNING)pause();const closing=open(attempt)?{...attempt,activeDuration:activeMs()}:null;attempt.state=ATTEMPT_STATES.ABANDONED;activeSince=null;emit();if(closing)notifyClose(closing,'abandoned');return snapshot()}
  // #761: the badge cooldown is evaluated when a run starts, never frozen when the
  // grid was opened. Only a not-yet-started run can change; social challenges never.
  function requalify(qualifying){
@@ -110,6 +121,6 @@ export function createAttemptEngine({storage=globalThis.localStorage,now=()=>Dat
  function clearWrongGuardianPending(cellKey=null){if(!attempt||!attempt.wrongGuardianPending)return;if(cellKey&&attempt.wrongGuardianPending!==cellKey)return;attempt.wrongGuardianPending=null;emit()}
  function commitMistake(){if(!attempt)return;if(attempt.mistakeCommitted&&attempt.wrongGuardianPending===null)return;attempt.mistakeCommitted=true;attempt.wrongGuardianPending=null;emit()}
  function peek(){return safeParse(storage?.getItem?.(STORAGE_KEY))}
- function clear(){attempt=null;activeSince=null;storage?.removeItem?.(STORAGE_KEY);onChange(null)}
+ function clear(){attempt=null;activeSince=null;displaced=null;storage?.removeItem?.(STORAGE_KEY);onChange(null)}
  return {create,restore,peek,requalify,disqualify,start,pause,resume,complete,abandon,reset,updateBoard,markAssistance,recordAssistanceUse,setWrongGuardianPending,clearWrongGuardianPending,commitMistake,clear,snapshot,activeMs,officialSeconds,states:ATTEMPT_STATES,storageKey:STORAGE_KEY};
 }

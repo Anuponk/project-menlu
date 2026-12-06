@@ -177,4 +177,7 @@ export default Object.freeze({
   'purchase.exploreAdventure': "Explorer l’aventure",
   'account.performanceConsent': "Partager des mesures de performance",
   'account.performanceConsentCopy': "Ce choix facultatif mesure les durées sur cet appareil. Il est désactivé au départ. Les mesures sont conservées au maximum 14 jours.",
+  'account.audienceMeasure': "Mesure d’audience",
+  'account.audienceMeasureCopy': "Lumen compte, pour ses propres statistiques, les écrans ouverts, les quêtes commencées ou abandonnées et, pour une quête non réussie, le temps joué, les aides et les erreurs, ainsi que la plateforme. Comptes connectés uniquement, résultats agrégés, aucun tiers. Conservation : 13 mois au plus (écrans : 90 jours). Décocher s’y oppose sur cet appareil.",
+  'account.audienceGpc': "Ton navigateur demande de ne pas être suivi (Global Privacy Control) : la mesure d’audience est désactivée.",
 });

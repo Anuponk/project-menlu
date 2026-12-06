@@ -125,6 +125,8 @@ The main reset action is **Réinitialiser** (the small ↺ button first in the c
 
 **Abandonner (#908).** After the first move, « Abandonner » asks for confirmation (« Continuer la partie » / « Abandonner et revenir au ciel ») and states the remaining qualification window. Confirming closes the attempt (`ABANDONED`, no resumable attempt) and opens Mon Ciel on the quest's constellation. The 15-minute badge/record window keeps running from the start of that attempt, so a replay within it is non-qualifying. Leaving before the first move consumes nothing. Challenges and the Défi du jour keep their one-shot abandon. Details: [PROGRESSION](PROGRESSION.md#performance-badges).
 
+**Measurement only (#1251).** The attempt engine reports, once, a started campaign/replay attempt that ends without a win — explicitly abandoned, or replaced when another attempt really overwrites its slot — to the audience measurement ([ANALYTICS_1251](ANALYTICS_1251.md)). This callback never changes the attempt, its time, qualification or rewards; a victory or a `clear()` reports nothing.
+
 The [Google Play review grant](PROGRESSION.md#google-play-review-navigation-796)
 opens direct selection in Mon ciel for the authorised account. The ordinary
 board, tutorial, attempt and victory rules apply to every quest played.
