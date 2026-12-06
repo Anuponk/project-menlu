@@ -60,7 +60,7 @@ avec ses échecs tombés dans un créneau sans sonde o2switch, et n'entre jamais
 dans le ratio. Une panne de l'hébergeur qui fait taire le cron o2switch donne
 donc du gris, pas du vert. La dernière sonde (`last`) et les incidents restent
 lus dans `lumen_ops.critical_incidents`, indépendamment du ratio.
-La migration `20261206120000_cockpit_availability_1215.sql` remplace seulement
+La migration `20261206160000_cockpit_availability_1215.sql` remplace seulement
 l'entrée publique `lumen_admin_cockpit_overview`, qui superpose ce bloc à la clé
 `availability` de la synthèse. La lecture est une plage de l'index primaire,
 au plus 576 lignes, environ 6 ms sur sept jours pleins en local, réponse

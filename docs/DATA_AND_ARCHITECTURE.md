@@ -2890,7 +2890,7 @@ capability. Their transaction re-reads effective purchase-backed access.
 The privacy policy removes target events and clears actor references through the
 existing erasure mechanism. See [Cockpit Central](COCKPIT_CENTRAL_1213.md).
 
-24 h availability (#1215): `20261206120000_cockpit_availability_1215.sql` adds the
+24 h availability (#1215): `20261206160000_cockpit_availability_1215.sql` adds the
 read-only `lumen_cockpit.availability_at` and the capability-checked
 `lumen_cockpit.availability`, and replaces only the public overview wrapper so its
 `availability` key comes from them. The ratio counts o2switch buckets; GitHub is a

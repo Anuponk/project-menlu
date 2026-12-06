@@ -842,8 +842,8 @@ jobs:
             -f supabase/migrations/20261204201000_cockpit_health_rows_1213.sql \
             -f supabase/migrations/20261204201000_cockpit_health_rows_1213.sql \
             -f scripts/fixtures/cockpit-central.sql \
-            -f supabase/migrations/20261206120000_cockpit_availability_1215.sql \
-            -f supabase/migrations/20261206120000_cockpit_availability_1215.sql \
+            -f supabase/migrations/20261206160000_cockpit_availability_1215.sql \
+            -f supabase/migrations/20261206160000_cockpit_availability_1215.sql \
             -f scripts/fixtures/cockpit-availability-1215.sql
       - name: Verify Cockpit capacity readings and release proofs (#1217)
         env:
