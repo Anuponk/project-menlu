@@ -280,4 +280,4 @@ Rétention de l'historique pg_cron : la fixture `scripts/fixtures/cron-run-detai
 
 ## Cockpit Central (#1213)
 
-The desktop cockpit reads the existing health, incident, release and business sources on demand. Existing monitor invocations record one five-minute bucket per source in `lumen_cockpit.probe_history`, retained seven days. The source-labelled wrapper falls back to the legacy RPC only on HTTP 404. See [contract](COCKPIT_CENTRAL_1213.md).
+The desktop cockpit reads the existing health, incident, release and business sources on demand. Existing monitor invocations record one five-minute bucket per source in `lumen_cockpit.probe_history`, retained seven days. The source-labelled wrapper falls back to the legacy RPC only on HTTP 404. The 24 h availability ratio uses o2switch slots only; GitHub is shown as a separate supplement (#1215). See [contract](COCKPIT_CENTRAL_1213.md#disponibilité-24-h-1215).

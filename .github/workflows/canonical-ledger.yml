@@ -830,7 +830,7 @@ jobs:
             -f supabase/migrations/20261204150000_profile_size_limit_2mib.sql \
             -f supabase/migrations/20261204150000_profile_size_limit_2mib.sql \
             -f scripts/fixtures/profile-size-limit-2mib.sql
-      - name: Verify Cockpit Central access, aggregates and Premium journal (#1213)
+      - name: Verify Cockpit Central access, aggregates, Premium journal (#1213) and 24 h availability (#1215)
         env:
           PGPASSWORD: isolated-test-only
         run: |
@@ -841,7 +841,10 @@ jobs:
             -f supabase/migrations/20261204200000_cockpit_central_1213.sql \
             -f supabase/migrations/20261204201000_cockpit_health_rows_1213.sql \
             -f supabase/migrations/20261204201000_cockpit_health_rows_1213.sql \
-            -f scripts/fixtures/cockpit-central.sql
+            -f scripts/fixtures/cockpit-central.sql \
+            -f supabase/migrations/20261206160000_cockpit_availability_1215.sql \
+            -f supabase/migrations/20261206160000_cockpit_availability_1215.sql \
+            -f scripts/fixtures/cockpit-availability-1215.sql
       - name: Verify Cockpit capacity readings and release proofs (#1217)
         env:
           PGPASSWORD: isolated-test-only
