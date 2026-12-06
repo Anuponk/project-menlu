@@ -1,0 +1,237 @@
+{
+  "title": "Afrique",
+  "identity": "Vert feuille, jade sec et une lueur de cuivre sous les ombres. Les tracés mêlent eau, arbres, relief et architecture sans faire d'un continent un décor uniforme. Les repères géographiques dans les notes réelles restent distincts de la fiction.",
+  "colors": [
+    "#7AE799",
+    "#E9C077"
+  ],
+  "constellations": [
+    {
+      "name": "Le Sablier de Gizeh",
+      "latin": "Horarum Gizensis",
+      "summary": "Trois pointes de pierre et une ombre qui n'a pas d'heure.",
+      "visual": "Pyramides de largeurs inégales, grand triangle ajouré.",
+      "region": "Sables du Gnomon",
+      "star": "Quartz-Midi",
+      "legend": "À la tombée du jour, les trois grandes pointes oublièrent laquelle devait disparaître la première. Leur ombre commune tomba en travers du désert et fit trébucher un colporteur. Il ramassa le morceau tombé, le roula entre ses doigts et le remit en place à l'envers. Le sable recommença à glisser de l'autre côté. Les pointes, soulagées, se passèrent la dernière parcelle de soleil de sommet en sommet jusqu'à ce que le marchand puisse rentrer sans allumer sa lanterne.",
+      "trivia": "La grande pyramide de Gizeh est la seule des sept merveilles du monde antique qui subsiste. Les champs pyramidaux protégés par l’UNESCO vont de Gizeh à Dahchour.",
+      "anecdote": "Dans le récit seulement, l'ombre d'une pyramide peut être ramassée ; elle pèse moins qu'un grain de sable.",
+      "alt": "Trois pyramides accolées, nervures de perspective et petite ombre en diagonale.",
+      "paths": "M 4 75 29 28 54 75 4 75 31 84 54 75 M 29 28 31 84 54 82 68 76 M 39 74 61 47 77 74 54 82 M 61 47 68 76 M 71 74 82 58 96 75 89 81 71 74 M 82 58 89 81 M 10 87 27 91 45 89",
+      "sources": [
+        {
+          "title": "UNESCO : Memphis et sa nécropole, champs pyramidaux",
+          "url": "https://whc.unesco.org/fr/list/86/"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "legacyName": "Pyramides",
+      "focus": [
+        29,
+        28
+      ]
+    },
+    {
+      "name": "La Main de l'Okavango",
+      "latin": "Manus Fluvii",
+      "summary": "Un delta déplie les doigts de son cours d'eau.",
+      "visual": "Ramification sinueuse, bras terminal autour d'un îlot.",
+      "region": "Paume des Eaux Douces",
+      "star": "Nœud-du-Delta",
+      "legend": "Chaque fois qu'une brodeuse voulut tirer son fil d'eau tout droit, celui-ci s'enfonça dans un sol plus doux et ressurgit ailleurs. Elle cessa de lui demander de rejoindre la mer. Au lieu de le couper, elle suivit les détours et dessina une main ouverte. Une île se posa dans la paume, légère comme un bouton. Les libellules en firent une halte et, derrière chacune de leurs ailes, quelqu'un pouvait voir l'eau continuer par une voie différente.",
+      "trivia": "Le delta de l’Okavango est un delta intérieur, au Botswana. Plutôt que d’aller se jeter dans l’océan, ses eaux se dispersent dans les plaines du Kalahari.",
+      "anecdote": "Dans le ciel fictif, la brodeuse marque les îlots par des nœuds lâches pour ne pas serrer l'eau.",
+      "alt": "Un courant épais se divise en cinq bras minces, avec un îlot isolé.",
+      "paths": "M 48 94 44 82 47 70 56 60 52 50 46 40 33 33 27 25 15 23 8 14 M 52 50 65 45 75 46 84 37 94 35 M 56 60 71 62 81 56 91 56 M 46 40 52 28 49 17 58 6 M 33 33 22 39 10 36 M 72 24 79 21 86 25 80 30 Z",
+      "sources": [
+        {
+          "title": "UNESCO : delta de l’Okavango",
+          "url": "https://whc.unesco.org/en/list/1432/"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "focus": [
+        52,
+        50
+      ]
+    },
+    {
+      "name": "L'Acacia qui partage",
+      "latin": "Umbra Acaciae",
+      "summary": "Un arbre range ses ombres sous une seule couronne.",
+      "visual": "Cime en plateau irrégulier, tronc fourchu et petites pousses.",
+      "region": "Savane des Siestes",
+      "star": "Fourche-Claire",
+      "legend": "Un grand arbre gardait son ombre sous clé. Pendant des semaines, les voyageurs ne purent s'asseoir qu'à l'endroit exact où une feuille venait de tomber. Un hérisson prit alors un de ces morceaux et le posa un peu plus loin, sans rien dire. Les autres animaux l'imitèrent. Peu à peu une longue tache fraîche relia deux collines. L'arbre comprit que l'ombre s'agrandissait en circulant ; le lendemain, il ouvrit grand sa cime et ne réclama plus les morceaux.",
+      "trivia": "Dans la savane imaginaire du récit, une ombre prêtée à quelqu'un revient toujours avec la forme d'une oreille, d'une aile ou d'une corne ajoutée au bord.",
+      "anecdote": "L'acacia fictif range sa propre ombre en dernier, quand il ne reste plus personne à abriter.",
+      "alt": "Silhouette d'acacia à large couronne étagée et tronc léger, avec deux jeunes pousses.",
+      "paths": "M 47 87 49 68 44 52 33 43 19 43 10 36 6 28 17 22 32 22 40 17 54 21 68 17 81 20 94 29 90 38 79 45 63 42 57 53 53 67 56 87 Z M 44 52 49 37 62 29 M 57 53 74 34 M 49 68 39 56 M 19 85 19 77 25 73 M 76 89 75 79 70 75",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "legacyName": "Savane",
+      "focus": [
+        49,
+        68
+      ]
+    },
+    {
+      "name": "Le Toit aux pluies neuves",
+      "latin": "Tectum Djennae",
+      "summary": "Un mur de terre rend sa couleur aux premières averses.",
+      "visual": "Façade à trois élans verticaux, contreforts et perches en saillie.",
+      "region": "Cour des Terres Claires",
+      "star": "Premier-Enduit",
+      "legend": "Une pluie de nuit avait la mauvaise habitude d'emporter la couleur des choses. Les habitants d'une rue imaginée couvrirent leur façade de lampes ; le matin, toutes les lampes avaient la même petite teinte brune. Une maçonne comprit que l'eau rendait la couleur au sol au lieu de la voler. Elle prit la terre dans sa paume, l'appliqua sur la partie pâlie et recula. À la pluie suivante, toute la cour se refléta dans le mur humide comme si le bâtiment ouvrait les yeux.",
+      "trivia": "L’UNESCO recense les villes anciennes de Djenné, au Mali, notamment pour leur architecture de terre. La silhouette est une interprétation graphique, pas un relevé de la grande mosquée.",
+      "anecdote": "La pluie fictive s'aperçoit un jour qu'elle est transparente et demande à la maçonne de lui prêter une couleur.",
+      "alt": "Façade de terre rectangulaire, sommet à trois pointes, perches et ouverture basse.",
+      "paths": "M 12 86 12 52 22 51 24 40 29 48 33 49 38 25 43 38 47 41 50 17 54 39 59 43 64 29 68 48 74 50 78 44 83 52 88 52 88 86 Z M 42 86 42 72 Q 50 62 58 72 L 58 86 M 22 62 15 61 M 31 71 37 69 M 65 64 72 63 M 76 75 84 77",
+      "sources": [
+        {
+          "title": "UNESCO : villes anciennes de Djenné",
+          "url": "https://whc.unesco.org/en/list/116/"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "focus": [
+        50,
+        17
+      ]
+    },
+    {
+      "name": "Le Baobab aux poches d'aube",
+      "latin": "Adansonia Auroralis",
+      "summary": "Un vieux tronc garde une lettre à livrer avant le soleil.",
+      "visual": "Tronc très renflé, quelques ramures nues au sommet.",
+      "region": "Allée des Troncs Larges",
+      "star": "Fente-d’Aube",
+      "legend": "Une factrice s'aperçut au crépuscule qu'elle avait encore une lettre sans destinataire. Elle la glissa dans un tronc très large, persuadée qu'il connaissait tout le monde dans l'allée. Au retour, le tronc avait ouvert autour du papier une fente assez grande pour un doigt. Quelqu'un de minuscule y avait collé un timbre bleu. La factrice ne sut jamais qui l'avait posé ; elle distribua une copie de la lettre à chaque arbre. Le premier baobab garda l'enveloppe, qu'il utilisa pour essuyer le soleil du matin.",
+      "trivia": "Le courrier du baobab est fictif. Il n'y a pas d'adresse sur les enveloppes : leur bord se déplie uniquement à la lumière du premier rayon.",
+      "anecdote": "Le timbre du conte représente un coude, parce que la lettre demandait des nouvelles d'une branche.",
+      "alt": "Arbre massif à tronc renflé et branches divisées, avec une minuscule étoile dans l'écorce.",
+      "paths": "M 28 88 33 73 32 61 38 46 36 38 26 34 15 23 21 17 31 26 39 26 36 16 42 8 48 7 44 17 48 25 54 23 60 11 67 14 64 24 72 20 83 22 87 29 74 28 64 36 61 47 68 64 65 78 73 88 Z M 51 55 48 62 52 71 M 39 81 41 64 42 52",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        48,
+        62
+      ]
+    },
+    {
+      "name": "Le Rideau de l'eau debout",
+      "latin": "Velum Mosi",
+      "summary": "Des embruns montent pendant que l'eau descend.",
+      "visual": "Large ligne de rupture et colonnes qui finissent en éventail.",
+      "region": "Gorge du Brouillard",
+      "star": "Éclaboussure-Une",
+      "legend": "Un matin, la rivière découvrit que son reflet avait appris à tenir debout. Il surgit devant elle au bord de la gorge et lui barra le passage. La rivière ne cria pas ; elle continua à passer, goutte après goutte, au travers de son propre visage. Bientôt le reflet se changea en brouillard et remonta la paroi. Lorsqu'il atteignit enfin le haut de la chute, il ne reconnut plus son visage. Il y trouva un petit arc de lumière qu'il décida de garder.",
+      "trivia": "Mosi-oa-Tunya / les chutes Victoria sont un bien naturel inscrit au patrimoine mondial et partagé par deux pays. La page de l’UNESCO réunit donc la Zambie et le Zimbabwe sur la même fiche.",
+      "anecdote": "Le reflet personnifié n'a pas besoin de lunettes ; il emprunte une goutte au bord du rideau pour voir de près.",
+      "alt": "Lèvre d'une chute, longs traits irréguliers et couronne d'embruns remontante.",
+      "paths": "M 5 31 25 28 44 26 63 30 81 25 95 27 M 10 33 13 53 14 70 21 83 33 89 M 25 29 28 53 31 75 39 84 M 42 27 46 49 45 68 49 80 M 61 30 62 50 59 71 56 82 M 79 26 77 49 70 72 65 83 M 89 29 87 55 81 72 73 87 M 31 93 47 87 56 93 70 90 M 37 73 39 62 M 68 66 73 58",
+      "sources": [
+        {
+          "title": "UNESCO : Mosi-oa-Tunya / chutes Victoria",
+          "url": "https://whc.unesco.org/en/list/509/"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "focus": [
+        33,
+        89
+      ]
+    },
+    {
+      "name": "L'Oiseau de la grande enceinte",
+      "latin": "Avis Munita",
+      "summary": "Un oiseau refuse de survoler le même mur deux fois.",
+      "visual": "Oiseau stylisé entouré d'un mur elliptique incomplet.",
+      "region": "Cour des Pierres Ajustées",
+      "star": "Pierre-Aile",
+      "legend": "L'oiseau gardait dans son aile une carte d'une enceinte, cousue à la place d'une plume. Plus il tournait au-dessus du mur, plus le dessin se refermait sur lui. Il donna la carte à une fille qui jouait à aligner des cailloux. Elle en déplia le coin manquant et trouva que le mur n'était pas rond ; il suivait un chemin à elle seule visible. L'oiseau prit la direction de la fente. Le lendemain, l'enceinte avait une seconde porte, faite de silence plutôt que de pierre.",
+      "trivia": "Le grand Zimbabwe est un site archéologique du Zimbabwe. Son ensemble monumental comprend notamment une grande enceinte de pierre dont la forme a inspiré le mur du tracé.",
+      "anecdote": "L'oiseau est une invention du récit ; il porte sa carte sous l'aile opposée à celle de la saison dernière.",
+      "alt": "Petit oiseau angulaire vu de côté, au centre de deux murs elliptiques ouverts.",
+      "paths": "M 15 53 22 39 38 29 59 28 77 35 89 47 92 62 82 76 63 83 40 83 23 76 14 65 M 22 61 29 72 44 76 62 75 77 68 82 56 M 34 54 44 49 51 50 56 41 64 40 68 46 76 48 68 52 64 60 58 65 46 65 Z M 44 58 54 54 59 58 53 62",
+      "sources": [
+        {
+          "title": "UNESCO : monument national du Grand Zimbabwe",
+          "url": "https://whc.unesco.org/en/list/364/"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "focus": [
+        64,
+        40
+      ]
+    },
+    {
+      "name": "Le Pont des dunes",
+      "latin": "Pons Granorum",
+      "summary": "Une arche de sable avance à chaque grand souffle.",
+      "visual": "Deux longues courbes décalées, trois petites griffures de vent.",
+      "region": "Erg des Marches Nomades",
+      "star": "Crête-à-Vif",
+      "legend": "Un pont de sable traversait le creux d'une dune. Chaque soir il tombait et chaque matin on le retrouvait un peu plus loin. Une enfant voulut le fixer avec une pierre, puis remarqua les traces de scarabée incrustées sous sa main : le pont transportait discrètement ses voyageurs. Elle enleva la pierre et s'assit près du col. Au premier souffle, le pont avança d'une coudée ; les traces ne bougèrent pas. À la fin de la nuit, les pas du scarabée l'attendaient de l'autre côté.",
+      "trivia": "Le pont de l'histoire ne conduit jamais au même endroit deux jours de suite. Sur ses cartes, les habitants dessinent donc l'heure du passage plutôt que le pont.",
+      "anecdote": "Dans le conte, on entend la première pierre protester : elle voulait voyager elle aussi.",
+      "alt": "Un long pont arrondi domine deux dunes plus courtes et trois lignes de vent.",
+      "paths": "M 6 76 Q 16 73 28 57 Q 40 37 54 31 Q 67 30 77 46 L 93 73 M 24 72 Q 45 52 56 50 Q 67 49 78 65 L 88 77 M 4 86 Q 23 80 46 85 Q 65 90 88 83 M 17 31 29 30 38 25 M 49 21 62 17 75 18 M 73 64 80 62 86 63",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        54,
+        31
+      ]
+    },
+    {
+      "name": "La Voile aux clous",
+      "latin": "Velum Aromatum",
+      "summary": "Des étoiles en forme de graines font pencher une voile.",
+      "visual": "Grande voile latine à diagonale haute, grappes et coque fine.",
+      "region": "Port des Parfums",
+      "star": "Clou-de-Voile",
+      "legend": "Un voilier chargea des sacs dont les épices portaient chacune le nom d'un souffle. Au milieu du chenal, les sacs se dénouèrent et les souffles essayèrent tous de gonfler la voile en même temps. Le bateau fit une courbe si courte qu'il revit la trace de sa propre proue. Pour les départager, la capitaine accrocha chaque parfum à un coin de la voile. Celui du clou de girofle monta très haut, et le navire suivit cette drôle de balise jusqu'aux premières lanternes.",
+      "trivia": "Dans ce port imaginaire, les capitaines pèsent leurs voiles avant les tempêtes. Un parfum trop lourd peut faire descendre le haut du mât comme une branche chargée de fruits.",
+      "anecdote": "Le premier paquet de la légende porte une étiquette qui dit juste « ouvrir au large ».",
+      "alt": "Un bateau bas sous une voile triangulaire haute, à côté de trois étoiles en grappe.",
+      "paths": "M 8 72 21 77 41 79 67 78 88 68 91 63 88 77 75 86 42 90 20 86 Z M 45 79 47 18 M 20 58 63 8 79 53 63 62 43 63 Z M 24 60 32 63 44 63 M 76 44 89 35 94 25 M 88 36 94 39 M 89 35 85 28",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        47,
+        18
+      ]
+    },
+    {
+      "name": "Le Tambour de la faille",
+      "latin": "Tympanum Fissurae",
+      "summary": "Un tambour fait avancer l'écho le long d'une fracture.",
+      "visual": "Dessus ovale en perspective, base décalée, fracture contrastée.",
+      "region": "Rebord des Réponses",
+      "star": "Peau-Robuste",
+      "legend": "Le joueur de tambour s'arrêta au bord d'une longue fente dans le sol. Son premier coup ne produisit rien ; le second répondit beaucoup trop tard, alors que le joueur marchait déjà. Il revint avec une corde et la tendit de son tambour au premier rocher. Cette fois, le son fit des bonds visibles le long de la corde. Un écho timide resta près de lui. Le joueur lui laissa le tambour : la faille tenait désormais son rythme toute seule.",
+      "trivia": "L'instrument de cette histoire a une peau tissée de fils de la nuit. Quand le jour se lève, elle devient claire et on voit passer les notes avant de les entendre.",
+      "anecdote": "Le joueur fictif compte les pauses en posant un pied au sol, jamais en frappant une deuxième fois.",
+      "alt": "Fût de tambour incliné avec ovales du haut et du bas, traversé par un court éclair.",
+      "paths": "M 25 28 Q 25 18 42 17 Q 62 14 73 26 Q 76 36 57 40 Q 38 43 27 35 Z M 27 35 32 70 Q 38 84 56 85 Q 70 83 76 73 L 73 31 M 33 43 48 77 57 41 66 76 71 39 M 43 49 50 56 46 59 59 68 M 5 75 16 66 19 72 27 67 M 78 65 87 58 91 61 96 54",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        43,
+        49
+      ]
+    }
+  ]
+}

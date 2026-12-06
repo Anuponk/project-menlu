@@ -1,0 +1,255 @@
+{
+  "title": "Merveilles du monde",
+  "identity": "Turquoise d’apparat et or patiné, sur fond presque noir. Profils architecturaux et vues de dessus alternent pour éviter une suite de façades. Chaque source nomme son lieu ; l'aventure ne revendique ni la liste des Sept Merveilles du monde antique ni un nouvel inventaire officiel.",
+  "colors": [
+    "#70E8CD",
+    "#E7CB82"
+  ],
+  "constellations": [
+    {
+      "name": "La Chambre rose de Pétra",
+      "latin": "Camera Petraea",
+      "summary": "Un long passage se fend et découvre une façade dorée.",
+      "visual": "Façade serrée entre deux pans de canyon très proches.",
+      "region": "Défilé de la Pierre Rose",
+      "star": "Bord-du-Siq",
+      "legend": "La lumière traversait le défilé en se tenant de côté. Elle ne pouvait emporter qu'un seul éclat de pierre jusqu'au fond ; elle choisit celui qui avait la couleur la plus discrète. Lorsqu'elle atteignit enfin la façade, la lumière s'arrêta entre deux colonnes et se souvint de se faire petite. Un passant regarda derrière lui et comprit qu'il n'avait pas simplement marché vers un monument : le défilé lui avait appris à le découvrir d'abord par une fente, puis tout entier.",
+      "trivia": "En Jordanie, Pétra fut une capitale nabatéenne. L’UNESCO souligne l’importance des constructions taillées dans la roche, dont l’ensemble des tombeaux royaux et le monument appelé Khazneh.",
+      "anecdote": "Le récit imagine une lumière qui attend la fin de la traversée pour choisir son angle d'éclairage.",
+      "alt": "Roches verticales tourmentées de chaque côté d'une petite façade à colonnes.",
+      "paths": "M 7 11 22 17 20 33 33 45 29 62 37 78 28 91 9 95 M 93 8 78 16 80 28 71 42 79 56 70 72 77 91 91 95 M 32 89 32 62 68 62 68 89 Z M 37 62 37 52 43 48 46 39 52 37 56 43 64 48 64 62 M 44 62 44 68 44 89 M 57 62 57 68 57 89 M 47 89 47 76 54 76 54 89 M 31 61 39 58 47 53 53 53 62 58 69 61",
+      "sources": [
+        {
+          "title": "UNESCO : Pétra",
+          "url": "https://whc.unesco.org/fr/list/326/"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "focus": [
+        43,
+        48
+      ]
+    },
+    {
+      "name": "Le Clocher ajouré de Borobudur",
+      "latin": "Campaniformis Javae",
+      "summary": "Une cloche de pierre distribue un rayon en petites fenêtres.",
+      "visual": "Stûpa en cloche, maillage discret en losanges et assise ronde.",
+      "region": "Cercle du Rayon Divisé",
+      "star": "Pointe-des-Ajours",
+      "legend": "Un rayon essaya de traverser une cloche de pierre d'un seul trait. Il y trouva tant de petites ouvertures qu'il se divisa en une poignée d'éclats. Chaque éclat croyait être le rayon entier. L'un se posa sur une dalle, un autre au bord d'une marche ; les autres se rejoignirent tout doucement sous la forme d'un cercle. Une visiteuse regarda le cercle bouger et ne chercha pas où se cachait la lumière principale : toutes lui montraient ensemble le chemin par lequel elle arrivait.",
+      "trivia": "Borobudur est un ensemble bouddhique de Java, en Indonésie. Au-dessus des terrasses de plan carré, le monument présente des plateformes circulaires et des stûpas ajourés.",
+      "anecdote": "Le rayon qui traverse cette cloche du récit est fictif ; aucun personnage sacré n'est représenté par le tracé.",
+      "alt": "Forme de cloche sur trois assises, percée de petites ouvertures en losange.",
+      "paths": "M 16 82 22 75 29 75 Q 31 52 41 46 L 44 33 49 30 49 21 55 18 61 21 61 30 65 34 68 46 Q 78 56 80 75 L 87 76 91 82 81 87 30 87 Z M 26 76 42 79 59 79 82 76 M 34 68 41 62 47 68 41 73 Z M 46 57 53 51 59 57 52 62 Z M 58 68 65 61 72 67 65 73 Z M 24 92 44 93 67 94 85 91",
+      "sources": [
+        {
+          "title": "UNESCO : ensemble de Borobudur",
+          "url": "https://whc.unesco.org/fr/list/592/"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "focus": [
+        55,
+        18
+      ]
+    },
+    {
+      "name": "Le Mur qui suit les crêtes",
+      "latin": "Murus Cristarum",
+      "summary": "Une longue muraille avance sans aplatir les montagnes.",
+      "visual": "Mur en Z, chemin crénelé et deux tours vues de biais.",
+      "region": "Crêtes de l’Angle Lent",
+      "star": "Dent-du-Chemin",
+      "legend": "La muraille voulait être dessinée à la règle. Elle essaya d'ignorer les crêtes, mais à chaque nouvelle ligne droite une colline lui rentrait dans le pied. Elle demanda à un promeneur de regarder comment il marchait. Il coupa seulement un virage et suivit tous les autres. La muraille fit de même. Quand le dessin fut fini, on pouvait suivre beaucoup de plis du relief sans que la montagne ressemble à un mur ni que le mur prétende devenir montagne.",
+      "trivia": "La Grande Muraille de Chine est un réseau de fortifications construit et remanié sur une longue période. Le tracé stylise une portion imaginaire et ne représente aucun itinéraire.",
+      "anecdote": "Dans le récit, le seul virage coupé est celui qui n'a laissé aucune cicatrice sur la montagne.",
+      "alt": "Muraille sinueuse en perspective ; deux tours, contreforts et un passage crénelé.",
+      "paths": "M 7 86 18 70 29 66 44 71 57 57 51 49 63 36 83 34 94 23 M 10 92 23 77 28 74 47 78 66 57 62 48 69 43 87 42 98 29 M 18 70 18 60 22 59 22 55 27 55 27 59 33 57 34 67 29 68 29 73 M 62 36 62 27 67 27 67 23 72 23 72 27 77 25 78 34 M 35 71 38 68 43 70 M 72 40 77 36 81 36 M 14 60 20 64 34 62",
+      "sources": [
+        {
+          "title": "UNESCO : la Grande Muraille",
+          "url": "https://whc.unesco.org/en/list/438/"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "focus": [
+        67,
+        23
+      ]
+    },
+    {
+      "name": "L’Anneau des linteaux manquants",
+      "latin": "Annulus Liminum",
+      "summary": "Un ensemble de pierres garde une place à celles qui ne sont plus là.",
+      "visual": "Cercle elliptique de pierres dressées, linteaux variés et vide axial.",
+      "region": "Plaine des Ombres Dressées",
+      "star": "Vide-au-Centre",
+      "legend": "Une pierre de la plaine avait oublié la forme de sa voisine. Elle demanda à la pluie de la lui redessiner. La pluie mouilla le sol tout autour de l'anneau, sauf dans une petite partie éloignée, où le vent avait tourné. La pierre reconnut l'emplacement dont elle se souvenait. Elle n'essaya pas de combler le manque. Au contraire, elle déplaça peu à peu son ombre, afin que tout promeneur attentif puisse y voir une place laissée volontairement ouverte.",
+      "trivia": "Le bien de l’UNESCO inclut Stonehenge, Avebury et des sites associés, en Angleterre. Ces ensembles préhistoriques associent notamment monuments mégalithiques et éléments liés à leur paysage.",
+      "anecdote": "Le cercle du dessin est librement recomposé ; les emplacements et les absences ne reproduisent pas un relevé de Stonehenge.",
+      "alt": "Anneau de blocs verticaux dont trois portent un linteau, vu en légère perspective.",
+      "paths": "M 12 68 13 44 18 42 21 46 20 72 16 73 Z M 29 59 29 34 33 33 35 36 35 59 M 18 40 25 34 34 32 35 36 30 39 22 43 18 43 Z M 42 54 42 23 47 22 49 25 48 52 M 55 50 55 23 60 22 63 24 62 51 M 43 23 43 18 62 18 63 23 M 70 60 70 36 75 34 78 36 77 63 M 87 73 87 47 92 45 94 48 93 73 M 72 35 75 30 91 43 93 46 M 20 78 41 83 65 83 85 78 M 42 74 50 78 59 75",
+      "sources": [
+        {
+          "title": "UNESCO : Stonehenge, Avebury et sites associés",
+          "url": "https://whc.unesco.org/en/list/373/"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "focus": [
+        50,
+        78
+      ]
+    },
+    {
+      "name": "L’Arène à la façade rompue",
+      "latin": "Arena Rupta",
+      "summary": "Une façade se casse et offre un nouvel espace à l'écho.",
+      "visual": "Anneau d'arène en coupe brisée, petites arcades latérales.",
+      "region": "Courbe du Revers",
+      "star": "Arche-du-Rebord",
+      "legend": "Un enfant vint dans l'arène imaginaire uniquement pour y entendre sa voix. Il parla vers la partie haute. C'est l'espace laissé par la façade rompue qui lui rendit le premier son lisible. L'enfant se déplaça et recommença plus doucement. À mesure qu'il reculait, sa voix lui semblait devenir la voix de plusieurs personnes. Il laissa donc un moment ses mots tomber et s'assit sur une marche. Le vent traversa librement la fente. Pour la première fois cet après-midi, l'écho n'imita personne.",
+      "trivia": "Le Colisée est l’amphithéâtre flavien de Rome. Il figure parmi les monuments antiques du centre historique inscrit au patrimoine mondial ; les arcades du tracé n’en sont qu’une interprétation.",
+      "anecdote": "L'enfant et son écho ne correspondent à aucun épisode historique romain.",
+      "alt": "Amphithéâtre ovale vu en biais, façade haute interrompue ; deux rangées d'arcades dans la partie gauche.",
+      "paths": "M 8 45 Q 25 24 48 24 Q 71 24 91 40 L 95 52 Q 78 66 54 68 Q 27 67 10 57 Z M 8 45 9 70 17 81 34 89 56 91 79 84 91 73 95 52 M 9 59 24 68 46 73 57 73 62 64 73 68 80 60 90 61 M 18 79 18 69 Q 22 63 26 71 L 26 86 M 33 88 34 75 Q 39 69 44 76 L 44 91 M 52 91 53 79 Q 57 75 62 79 L 62 89 M 16 59 17 51 Q 22 48 25 55 L 25 64 M 33 67 33 59 Q 38 55 42 61 L 42 71",
+      "sources": [
+        {
+          "title": "UNESCO : centre historique de Rome",
+          "url": "https://whc.unesco.org/fr/list/91/"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "focus": [
+        57,
+        73
+      ]
+    },
+    {
+      "name": "La Croix découpée dans la roche",
+      "latin": "Crux Cavata",
+      "summary": "Quatre bras apparaissent lorsqu'on regarde dans le vide.",
+      "visual": "Croix en plan, évidement irrégulier, paroi extérieure et petite rampe.",
+      "region": "Puits des Plans Négatifs",
+      "star": "Angle-Intérieur",
+      "legend": "Une bâtisseuse posa ses pierres et découvrit qu'elle n'avait plus aucune place pour son dessin. Elle se résolut à l'essayer à l'envers : au lieu de prendre de la matière, elle réserverait du vide. Elle traça une première bordure, puis quatre angles à l'intérieur. À la fin de la journée, sa voisine demanda où était le bâtiment. La bâtisseuse lui montra la partie qui n'avait pas bougé. Les deux regardèrent un moment sans parler ; le dessin et la pierre se désignaient l'un l'autre.",
+      "trivia": "Les églises de Lalibela, en Éthiopie, ont été creusées dans la roche. Le tracé s’inspire librement de l’idée d’une église monolithe dégagée de la pierre environnante.",
+      "anecdote": "Les deux bâtisseuses sont des personnages de fiction et ne prétendent pas représenter les artisans historiques du site.",
+      "alt": "Une croix géométrique vue de dessus, dégagée à l'intérieur d'une cavité anguleuse.",
+      "paths": "M 9 16 32 10 56 11 82 16 91 32 92 64 83 82 65 89 39 90 18 81 9 62 Z M 37 21 63 21 63 38 80 38 80 62 63 62 63 79 37 79 37 62 20 62 20 38 37 38 Z M 41 26 59 26 59 42 74 42 74 57 59 57 59 73 41 73 41 57 26 57 26 42 41 42 Z M 65 89 75 96 87 94 95 88 M 11 30 16 38 16 62 11 65",
+      "sources": [
+        {
+          "title": "UNESCO : églises creusées dans le roc de Lalibela",
+          "url": "https://whc.unesco.org/en/list/18/"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "focus": [
+        63,
+        38
+      ]
+    },
+    {
+      "name": "Les Cheminées au chapeau de tuf",
+      "latin": "Fumaria Cappadociae",
+      "summary": "Trois pointes portent des chapeaux sans jamais les ajuster.",
+      "visual": "Éperons effilés à chapeaux larges et deux petites cavités.",
+      "region": "Combe des Chapeaux Minéraux",
+      "star": "Coiffe-de-Tuf",
+      "legend": "Une rafale déposa des chapeaux sur les plus hautes cheminées. Chaque fois qu'elle revint pour les reprendre, elle trouva la vallée calme et repartit sur la pointe des pieds. Une enfant se demanda qui vivait sous ces chapeaux. Elle examina d'abord les pieds des cheminées, puis découvrit que certaines avaient de petites ouvertures au beau milieu du corps. Le soir, aucun de leurs occupants ne se montra ; la vallée garda pourtant les chapeaux, au cas où la rafale se présenterait sans manteau.",
+      "trivia": "En Cappadoce, près de Göreme, l’érosion a sculpté des reliefs dont les cheminées de fées. Le site inscrit à l’UNESCO protège aussi des constructions aménagées dans la roche.",
+      "anecdote": "Il n'existe pas de chapeaux déposés par de vraies rafales ; c'est l'idée visuelle de la légende.",
+      "alt": "Trois cheminées en roche de tailles éloignées, deux ont un chapeau et une petite ouverture.",
+      "paths": "M 9 90 13 77 17 67 20 53 14 51 13 45 20 39 31 41 35 50 28 53 29 69 32 81 36 90 Z M 33 90 38 77 43 54 46 37 42 31 40 26 48 19 56 20 64 27 62 32 56 36 58 50 61 69 68 91 Z M 63 91 70 80 74 60 76 53 72 49 77 42 87 43 94 49 92 55 88 56 88 70 95 89 Z M 20 81 21 73 26 70 30 75 M 47 70 48 60 52 56 56 62 57 70 Z M 80 84 81 78 86 77",
+      "sources": [
+        {
+          "title": "UNESCO : Göreme et sites rupestres de Cappadoce",
+          "url": "https://whc.unesco.org/en/list/357/"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "focus": [
+        48,
+        19
+      ]
+    },
+    {
+      "name": "L’Escalier de l'ombre plissée",
+      "latin": "Scala Kukulkana",
+      "summary": "Un escalier laisse l'ombre descendre par à-coups.",
+      "visual": "Pyramide en perspective, perspective tranchée et escalier frontal.",
+      "region": "Esplanade des Marches Courtes",
+      "star": "Corniche-Verte",
+      "legend": "Une ombre voulut descendre l'escalier en un seul bond, mais elle accrochait toujours son pied au premier rebord. Une personne assise dans l'esplanade lui suggéra d'emprunter les marches une par une. L'ombre apprit à faire un angle à chaque marche, ce qui lui donna une allure nouvelle. À la fin, on aurait dit un pli dans un tissu qui avait glissé jusqu'en bas. Elle regarda le chemin entier et découvrit tout ce que sa première tentative de saut lui aurait fait manquer.",
+      "trivia": "À Chichén Itzá, au Mexique, le temple de Kukulcán figure parmi les monuments décrits par l’UNESCO. Notre tracé d’étoiles est un dessin libre de sa silhouette étagée.",
+      "anecdote": "Le trajet et les émotions de l'ombre du récit sont inventés ; ils ne décrivent pas une cérémonie ou un événement observé.",
+      "alt": "Terrasses à redans sur deux faces et escalier central montant vers une petite salle carrée.",
+      "paths": "M 5 78 13 70 19 70 19 63 26 63 26 57 32 57 32 50 39 50 39 43 45 43 45 35 59 35 67 40 67 47 74 49 74 56 80 58 80 65 87 67 87 74 95 78 79 88 19 87 Z M 45 35 45 28 49 24 59 25 64 29 64 37 M 41 46 32 82 45 82 52 45 M 44 56 49 56 M 42 62 48 62 M 40 68 47 68 M 38 74 46 74 M 57 47 68 49 78 59 92 77 M 58 57 76 68 88 75",
+      "sources": [
+        {
+          "title": "UNESCO : ville préhispanique de Chichén Itzá",
+          "url": "https://whc.unesco.org/fr/list/483/"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "focus": [
+        74,
+        49
+      ]
+    },
+    {
+      "name": "Les Écluses à hauteur de coque",
+      "latin": "Clusae Panamenses",
+      "summary": "Trois petites salles d'eau se passent une coque de main en main.",
+      "visual": "Coupe longitudinale en trois bassins et coque en déplacement.",
+      "region": "Passage des Niveaux Bleus",
+      "star": "Seuil-des-Portes",
+      "legend": "Le navire ne savait pas escalader et regardait les portes d'eau avec inquiétude. La première s'ouvrit devant lui sans lui demander de lever la coque. Quand elle se referma, l'eau monta si doucement que le navire crut d'abord qu'on avait descendu le sol autour de lui. Il aperçut bientôt la deuxième porte à la bonne hauteur. À la fin du trajet, il envoya un message à l'océan qu'il quittait : j'ai réussi à gravir les marches sans être monté à pied.",
+      "trivia": "L’Autorité du canal de Panama compare les écluses à des ascenseurs d’eau : elles font notamment monter les navires du niveau de la mer à celui du lac Gatún.",
+      "anecdote": "Dans le récit, le navire écrit au premier océan sur une carte postale volontairement laissée sèche.",
+      "alt": "Trois compartiments d'eau étagés, portes verticales et petit navire dans le compartiment du milieu.",
+      "paths": "M 6 80 33 80 33 66 65 66 65 53 93 53 M 6 72 33 72 M 33 55 65 55 M 65 42 93 42 M 33 43 33 66 30 69 30 80 M 65 30 65 53 62 58 62 66 M 24 66 30 64 32 66 M 38 49 46 51 55 48 60 45 55 54 44 55 Z M 45 50 45 43 52 43 55 48 M 80 33 82 26 86 30 88 37 M 9 86 25 87 48 84 71 85 93 81",
+      "sources": [
+        {
+          "title": "Autorité du canal de Panama : fonctionnement des écluses",
+          "url": "https://pancanal.com/en/history-of-the-panama-canal/"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "focus": [
+        65,
+        53
+      ]
+    },
+    {
+      "name": "Le Coffret des regards lointains",
+      "latin": "Arca Admirantium",
+      "summary": "Les places vides d'un coffret comptent autant que les pierres.",
+      "visual": "Boîte ouverte en perspective et rafale de cinq signes miniatures irréguliers.",
+      "region": "Dernière Table de l’Atlas",
+      "star": "Charnière-Monde",
+      "legend": "Une cartographe rapportait de son voyage un coffret contenant des objets si petits qu'elle avait peur de les perdre. Elle ouvrit celui-ci sur une table et remarqua qu'il contenait aussi des places vides, préparées sans qu'elle s'en souvienne. Elle refusa de les remplir à la hâte. À la place, elle inscrivit pour chaque vide la question qu'elle aurait aimé poser lors de son passage. Lorsque les voyageurs suivants regardèrent dans la boîte, ils comprirent que les objets ne valaient pas davantage que ces départs possibles.",
+      "trivia": "Le coffret final appartient entièrement à la fiction. Les trois petits signes n'identifient aucun lieu précis : ils sont autant de questions laissées aux futurs voyageurs du conte.",
+      "anecdote": "Ce coffret légendaire ne possède volontairement pas de serrure ; quelqu'un d'autre doit pouvoir ajouter une question.",
+      "alt": "Boîte ouverte en perspective, couvercle oblique ; un arc, une plume et trois points dentelés en émergent.",
+      "paths": "M 13 56 38 45 87 54 74 67 31 66 13 56 15 77 32 93 72 92 85 70 87 54 M 31 66 32 93 M 74 67 72 92 M 38 45 34 30 14 18 13 56 M 34 30 76 40 87 54 M 44 43 Q 44 35 51 33 Q 58 33 58 40 M 41 28 48 15 56 9 53 19 47 24 41 28 M 64 21 69 16 73 20 70 25 Z M 76 34 81 29 84 33 81 37 Z M 29 16 31 11 36 13 34 18 Z",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        38,
+        45
+      ]
+    }
+  ]
+}
