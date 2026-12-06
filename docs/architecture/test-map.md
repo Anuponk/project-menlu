@@ -5,19 +5,26 @@ menu, the V2 shell for a former Lab holder (no selector, no
 `lumen_ux_v2_access` read) and Mon espace fitting 360×640. `v2-browser-fixture.mjs`
 runs `v2-sky`, `v2-competition` and `v2-notifications` on the shipped V2, without the local
 legacy harness. Since #1115 lot 2a `connectBrowser()` runs the shipped V2 by default; suites not yet migrated opt in with `connectBrowser({legacyUx:true})` (list in `docs/LUMEN_V2_QA.md`); a board suite calls `playFromSky(evaluate)` after each load to leave the V2 arrival in Mon ciel through the Jouer tab. `v2-shell-tests.mjs` covers the tab, bar, bell and Défi dot projection. `v2-sky-tests.mjs` covers
-the D15 percentage, card states and catalogue order; `neighbourConstellation` (detail arrows); `v2-play-tests.mjs` the Jouer
+the D15 percentage, card states and catalogue order; `neighbourConstellation` (one continuous carousel across empty/filtered adventures and chapters, no wrap, growth), `skyPlace` (chapter and position from the map model) and `questDots` (0/4…4/4, order, gold/blue) (#1255); `v2-play-tests.mjs` the Jouer
 home and game-heading models; `v2-sky-browser-tests.mjs`
 the real V2 Mon ciel (arrival, no scrolling at 360×640/390×844, badge rules,
 V2 star journey fitting 390×804 with ten quests and scrolling at 360×640, locked prerequisite, filter kept across
-arrows, a row acting through the V1 card, locked adventure → shop, the Compétition tab
+the carousel and the explorer, a row acting through the V1 card, locked adventure in place with its strip, the Compétition tab
 with its adventure board and V2 without the former grant). The #1235 portrait
 fixture checks independent real touch swipes, adaptive 4/3/3 and 5/5 journeys,
 inherited quest rank and time, cooldown, exact adventure mastery and FR/EN/ES
 at 200% root text. The #1238 cases verify one accessible filter in the heading,
 restoring the full view, preserving it across swipes, and handling mastery or an
-empty adventure. `sky-navigation-browser-tests.mjs` exercises Next Quest and the
-filtered return from actual replay victories. The #1228 browser scenarios verify chapter navigation,
-keyboard and browser Back. `qa-scenarios-browser-tests.mjs` also exercises the
+empty adventure. #1255 adds the merged header (no adventure arrows or pages), the
+crossing into the next adventure and back, the explorer (direct access, Escape, no
+swipe while open), four dots on the lower arc of every circle (order, symmetry,
+brighter and larger when earned, gold only at 4/4) and the locked adventure's tiles
+under the carousel. `sky-navigation-browser-tests.mjs` exercises Next Quest, the
+filtered return from actual replay victories and, on a synthetic catalogue, the
+carousel crossing into a locked adventure without wrapping. `v2-sky-chapter-browser.mjs`
+(#1228 → #1255) verifies the end of the sky before Chapter II, the crossing into
+Chapter II (header, announcement, strip), the replay from the explorer with
+keyboard and browser Back, and the desktop detail crossing the chapter. `qa-scenarios-browser-tests.mjs` also exercises the
 two local #1221 profiles through Analytics → Support, through the last quest
 and first announcement, then checks repeated replay and the established Premium
 access or offer. The profiles cover local persistence. `v2-rankings-tests.mjs` covers the ranking

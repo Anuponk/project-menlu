@@ -2349,16 +2349,13 @@ html[data-ux="v2"] body:has(#mapModal:not([hidden])) #questStart,html[data-ux="v
 .v2-quest-row[data-state="ready"] .v2-quest-status{color:#ffd36b;font-weight:800}
 .v2-quest-row[data-state="locked"]{opacity:.7;border-style:dashed}
 .v2-quest-status{font-size:13px;font-variant-numeric:tabular-nums;color:#cfe2f2}
-.v2-quest-badges{display:flex;gap:3px}
-.v2-quest-badge{display:grid;place-items:center;width:22px;height:22px;border:1px solid #2b4058;border-radius:6px;font-size:12px;opacity:.35}
-.v2-quest-badge.is-earned{opacity:1;border-color:#5a7a99;background:#152b3d}
 .v2-quest-reason{margin:2px 4px 4px;font-size:12px;color:#ffd36b}
 .v2-quest-empty{padding:8px;font-size:13px;color:#9fb7cc}
 .v2-detail-bottom{display:flex;align-items:center;justify-content:center;gap:10px;color:#9fb7cc;font-size:12px}
 .v2-detail-back:focus-visible,.v2-quest-row:focus-visible{outline:2px solid var(--lumen-cyan);outline-offset:2px}
-@media(max-height:700px){.v2-quest-row{min-height:31px;padding-block:1px}.v2-quest-badge{width:20px;height:20px}.v2-detail-card{padding-block:5px}.v2-detail-card .v2-card-figure{height:36px}.v2-quest-rows{gap:3px}}
+@media(max-height:700px){.v2-quest-row{min-height:31px;padding-block:1px}.v2-detail-card{padding-block:5px}.v2-detail-card .v2-card-figure{height:36px}.v2-quest-rows{gap:3px}}
 .v2-detail-name{overflow-wrap:anywhere}
-@media(max-height:700px){.v2-quest-row{min-height:28px;padding-block:0}.v2-quest-badge{width:18px;height:18px;font-size:11px}.v2-quest-rows{gap:2px}.v2-detail-name{font-size:15px}}
+@media(max-height:700px){.v2-quest-row{min-height:28px;padding-block:0}.v2-quest-rows{gap:2px}.v2-detail-name{font-size:15px}}
 /* #1081 PR 4: V2 Classements mode bar on the production adventure ranking (D21, D22). */
 html[data-ux="v2"] .v2-ranking-bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px;align-items:center;margin:4px 0 8px}
 .v2-ranking-tabs{display:flex;grid-column:1;padding:3px;border:1px solid #30445c;border-radius:12px;background:#0c1828}
@@ -2497,9 +2494,6 @@ html[data-ux="v2"] #v2Sky[data-mode="overview"]:not([hidden]) {
 #v2Sky[data-mode="overview"] .v2-sky-head,#v2Sky[data-mode="overview"] .v2-sky-totals,#v2Sky[data-mode="overview"] .v2-sky-arrows {display:contents}
 #v2Sky[data-mode="overview"] .v2-sky-adventure {grid-column:1/-1;font-size:22px}
 #v2Sky[data-mode="overview"] .v2-sky-page {position:absolute;top:6px;inset-inline:0;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#dfd2ea}
-#v2Sky[data-mode="overview"] .v2-sky-step {position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;background:#152139;color:#eef3ff;font-size:28px}
-#v2Sky[data-mode="overview"] [data-v2-step="-1"] {left:0}
-#v2Sky[data-mode="overview"] [data-v2-step="1"] {right:0}
 #v2Sky[data-mode="overview"] .v2-sky-totals span {grid-column:1/-1;font-size:11px;color:#d9e0ed}
 #v2Sky[data-mode="overview"] .v2-sky-progress {grid-column:1;grid-row:3;margin:0;height:6px;border:0;border-radius:5px;overflow:hidden;appearance:none;background:#53617b}
 #v2Sky[data-mode="overview"] progress::-webkit-progress-bar {background:#53617b}
@@ -2685,8 +2679,6 @@ html[data-ux="v2"] #v2Sky[data-mode="detail"]:not([hidden]){display:flex;flex-di
 #v2Sky[data-mode="detail"] .v2-detail-badges{display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:0 10px;border:1px solid #3e5170;border-radius:16px;background:#18273d;color:#dfe7f4;font-size:13px;font-weight:800;white-space:nowrap}
 #v2Sky[data-mode="detail"] .v2-detail-badges .v2-icon{width:15px;height:15px}
 #v2Sky[data-mode="detail"] .v2-detail-counts{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:12px;font-weight:700;color:#c3cde0}
-#v2Sky[data-mode="detail"] .v2-detail-count{display:inline-flex;align-items:center;gap:3px}
-#v2Sky[data-mode="detail"] .v2-detail-count[data-badge="speed"] .v2-detail-count-mark{color:#ffc04d}
 #v2Sky[data-mode="detail"] .v2-detail-fact{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:48px;padding:0 12px;border:1px solid #3e5170;border-radius:14px;background:#14233a;color:#eef3ff;font-size:14px;font-weight:850;white-space:nowrap}
 /* Quest rows: number · state · #place · ⏱ best time · the four badges. */
 #v2Sky[data-mode="detail"] .v2-quest-rows{display:grid;gap:3px}
@@ -2697,20 +2689,16 @@ html[data-ux="v2"] #v2Sky[data-mode="detail"]:not([hidden]){display:flex;flex-di
 #v2Sky[data-mode="detail"] .v2-quest-rank{font-size:15px;font-weight:900;color:#8fd6ff;text-align:left}
 #v2Sky[data-mode="detail"] .v2-quest-time{display:inline-flex;align-items:center;gap:5px;font-size:16px;font-weight:850;color:#eef3ff;font-variant-numeric:tabular-nums}
 #v2Sky[data-mode="detail"] .v2-quest-time .v2-icon{width:17px;height:17px;color:#c3cde0}
-#v2Sky[data-mode="detail"] .v2-quest-badges{gap:4px}
-#v2Sky[data-mode="detail"] .v2-quest-badge{width:30px;height:30px;border-radius:9px;font-size:14px}
 #v2Sky[data-mode="detail"] .v2-quest-empty{padding:14px 8px;text-align:center;font-size:14px;color:#c3cde0}
 #v2Sky[data-mode="detail"] :is(.v2-detail-back,.v2-detail-step,.v2-detail-badges,.v2-detail-fact):focus-visible{outline:2px solid var(--lumen-cyan);outline-offset:2px}
 /* Small screens or larger text: the list scrolls rather than shrinking targets or the drawing. */
 @media (max-height:700px){
  #v2Sky[data-mode="detail"] .v2-quest-row{min-height:40px;padding-block:2px}
- #v2Sky[data-mode="detail"] .v2-quest-badge{width:28px;height:28px}
  #v2Sky[data-mode="detail"] .v2-quest-rows{gap:3px}
  #v2Sky[data-mode="detail"] .v2-detail-name{font-size:24px}
 }
 @media (max-width:370px){
  #v2Sky[data-mode="detail"] .v2-quest-row{grid-template-columns:1.7em 1.4em 2.7em minmax(0,1fr) auto;gap:4px;padding-inline:8px}
- #v2Sky[data-mode="detail"] .v2-quest-badge{width:26px;height:26px;font-size:13px}
  #v2Sky[data-mode="detail"] .v2-detail-fact{padding:0 10px;font-size:13px}
  #v2Sky[data-mode="detail"] .v2-detail-list-title{font-size:18px}
 }
@@ -2731,11 +2719,8 @@ html[data-ux="v2"] #badgeRulesModal .badge-rules-card{max-height:calc(100dvh - 4
 #v2Sky[data-mode="detail"] .v2-detail-counts{flex-wrap:nowrap;gap:0 7px;font-size:11px;white-space:nowrap}
 #v2Sky[data-mode="detail"] .v2-detail-fact{min-height:46px;padding:0 10px;font-size:13px}
 #v2Sky[data-mode="detail"] .v2-quest-row{min-height:39px}
-#v2Sky[data-mode="detail"] .v2-quest-badge{width:28px;height:28px;font-size:13px}
 #v2Sky[data-mode="detail"] .v2-detail-top{min-height:46px}
 #v2Sky[data-mode="detail"] .v2-detail-adventure{font-size:14px}
-/* Mon ciel overview (#1103): breathing room between the adventure arrows and the bar / percentage. */
-#v2Sky[data-mode="overview"] .v2-sky-summary{padding-inline:56px}
 #v2Sky[data-mode="detail"] .v2-detail-list-title{font-size:17px}
 #v2Sky[data-mode="detail"] .v2-detail-title-line{gap:6px}
 #v2Sky[data-mode="detail"] .v2-detail-badges{padding:0 7px;font-size:11.5px;gap:3px}
@@ -2786,14 +2771,7 @@ html[data-ux="v2"] #mapModal:has(#v2Sky[data-mode="detail"]:not([hidden])) .map-
 #v2Sky[data-mode="detail"] .v2-quest-rank{font-size:12px;text-align:center}
 #v2Sky[data-mode="detail"] .v2-quest-time{font-size:12px;gap:3px}
 #v2Sky[data-mode="detail"] .v2-quest-time .v2-icon{width:12px;height:12px}
-#v2Sky[data-mode="detail"] .v2-quest-badges{display:flex;flex:0 0 100%;justify-content:center;gap:3px}
-/* #1123: state readable without colour (Samsung Internet dark sites, greyscale):
-   missing = hollow medallion with a dotted edge, earned = filled one with a solid edge. */
-#v2Sky[data-mode="detail"] .v2-quest-badge{width:22px;height:22px;border:1.5px dashed #f3949c;border-radius:50%;opacity:1;color:#dce6f3;background:transparent;font-size:13px;line-height:1}
-#v2Sky[data-mode="detail"] .v2-quest-badge.is-earned{border-style:solid;border-color:#79cdb6;background:#163d46;color:#bfeae1}
-/* The 22 px medallions keep ten rows without scrolling at 390 × 804 (#1101 §6). */
 #v2Sky[data-mode="detail"] .v2-quest-row{padding-block:0}
-#v2Sky[data-mode="detail"] .v2-quest-badge[data-badge="speed"]{color:#ffd077}
 /* #1122: hourglass beside the quest circle while a replay cannot qualify; #537 sync hold. */
 #v2Sky .v2-quest-row:has(.v2-quest-cooldown){position:relative}
 #v2Sky .v2-quest-cooldown{position:absolute;top:2px;left:calc(50% + 24px);display:grid;place-items:center;width:20px;height:20px;border:1px solid #ff9b36;border-radius:50%;background:#2a1a0b;color:#ffb35c;pointer-events:none}
@@ -2996,9 +2974,6 @@ html[data-ux="v2"] #dailyBanner{display:none}
 .daily-closure-note{margin:6px 0 14px;color:#d6d0f2;font-size:14px}
 .daily-closure .daily-closure-play{width:100%;padding:14px;border:0;border-radius:14px;background:#f3ce7a;color:#241a0b;font-size:18px;font-weight:800}
 #v2Sky[data-mode="overview"] .v2-sky-summary{padding:26px 64px 14px;gap:9px 8px}
-#v2Sky[data-mode="overview"] .v2-sky-step{top:56px;transform:none}
-#v2Sky[data-mode="overview"] [data-v2-step="-1"]{left:10px}
-#v2Sky[data-mode="overview"] [data-v2-step="1"]{right:10px}
 #v2Sky[data-mode="overview"] .v2-sky-ranking{grid-row:4;grid-column:1/-1;display:flex;justify-content:center;align-items:baseline;gap:5px;min-height:36px;margin-top:7px;background:transparent;border:0;box-shadow:none;padding:0;font-size:12px;text-decoration:none}
 .v2-sky-ranking>span{text-decoration:underline;text-underline-offset:3px}
 .v2-sky-rank{color:#ffd078;font-size:18px}
@@ -3172,12 +3147,6 @@ html[data-ux="v2"] #v2Sky[data-mode="compact"]:not([hidden]) {
 #v2Sky[data-mode="compact"] .v2-sky-adventure {
   grid-area:2/2;max-width:85%;color:#fff;font-size:1.26rem;font-weight:850;
 }
-#v2Sky[data-mode="compact"] .v2-sky-step {
-  width:100%;min-height:44px;height:auto;align-self:stretch;color:#f3f8ff;
-  background:#0b213a;border-color:#6485b6;font-size:1.65rem;line-height:1;
-}
-#v2Sky[data-mode="compact"] .v2-sky-head [data-v2-step="-1"] {grid-area:1/1/3/2}
-#v2Sky[data-mode="compact"] .v2-sky-head [data-v2-step="1"] {grid-area:1/3/3/4}
 #v2Sky[data-mode="compact"] .v2-adventure-measure {
   grid-area:3/1;min-width:0;display:flex;flex-wrap:wrap;
   align-items:center;gap:0 3px;margin-inline:4px;
@@ -3198,9 +3167,6 @@ html[data-ux="v2"] #v2Sky[data-mode="compact"]:not([hidden]) {
 }
 #v2Sky[data-mode="compact"] .v2-sky-totals span {display:flex;align-items:center;gap:4px}
 #v2Sky[data-mode="compact"] .v2-sky-totals .v2-icon {width:.9rem;height:.9rem;flex:none}
-.v2-compact-pages {display:flex;justify-content:center;gap:7px;margin:10px 0 0}
-.v2-compact-pages span {width:6px;height:6px;border-radius:50%;background:#476381}
-.v2-compact-pages .is-current {background:#ffd059}
 #v2Sky[data-mode="compact"] .v2-sky-hint {display:block;margin:4px 0 0}
 .v2-compact-carousel {margin-block:2px 10px}
 .v2-compact-carousel .v2-sky-constellation-heading::before,.v2-compact-carousel .v2-sky-constellation-heading h3::after {
@@ -3269,8 +3235,6 @@ html[data-ux="v2"] #v2Sky[data-mode="compact"]:not([hidden]) {
 }
 .v2-compact-panel .v2-detail-badges {min-width:28px}
 .v2-compact-panel .v2-detail-badges .v2-icon {height:.96rem;width:.96rem;vertical-align:middle}
-.v2-compact-panel .v2-detail-count {display:flex;gap:2px;align-items:center;font-size:.72rem;font-weight:750}
-.v2-compact-panel .v2-detail-count-mark {color:#b6defb;font-size:.93rem}
 .v2-compact-panel .v2-quest-journey {
   padding:10px 6px 12px;border:1px solid #24527a;border-top:0;border-radius:0 0 12px 12px;
   background:radial-gradient(circle at 12% 19%,#b2dcfc80 .6px,transparent 1px) 0 0/71px 91px,
@@ -3315,15 +3279,6 @@ html[data-ux="v2"] #v2Sky[data-mode="compact"]:not([hidden]) {
 }
 .v2-compact-panel .v2-quest-rank {color:#b9e4f8}
 .v2-compact-panel .v2-quest-time .v2-icon {width:.68rem;height:.68rem}
-.v2-compact-panel .v2-quest-badges {
-  flex:0 0 100%;display:flex;justify-content:center;flex-wrap:wrap;gap:2px;
-}
-.v2-compact-panel .v2-quest-badge {
-  width:.83rem;height:.83rem;border:1px dashed #8295a8;border-radius:50%;
-  color:#becdd9;opacity:.72;filter:grayscale(1);font-size:.56rem;line-height:1;
-}
-.v2-compact-panel .v2-quest-badge.is-earned {border:1px solid #74f3ef;background:#10404a;color:#a8fffa;opacity:1;filter:none}
-.v2-compact-panel .v2-quest-badge.is-earned[data-badge="speed"] {color:#ffda50}
 #v2Sky[data-mode="compact"] :is(.v2-quest-cooldown,.v2-quest-held) {
   top:0;left:auto;right:0;width:14px;height:14px;font-size:.6rem;
 }
@@ -3374,36 +3329,6 @@ html[data-ux="v2"] #v2Sky[data-mode="compact"]:not([hidden]) {
   font-size:.72rem;font-weight:800;
 }
 
-/* #1228 · One chapter page between adventures. It shares the V2 map scroller. */
-html[data-ux="v2"] #mapModal:has(#v2Sky[data-mode="chapter"]:not([hidden])) {
-  padding-inline:0;background:#07182c;
-}
-html[data-ux="v2"] #mapModal:has(#v2Sky[data-mode="chapter"]:not([hidden])) .map-sheet {
-  width:100%;padding:10px 8px 0;border:0;border-radius:0;background:transparent;
-}
-html[data-ux="v2"] #v2Sky[data-mode="chapter"]:not([hidden]) {
-  display:block;min-height:0;overflow:auto;padding:2px 2px 16px;scrollbar-width:thin;
-}
-.v2-chapter-page {
-  display:grid;grid-template-columns:2.6rem minmax(0,1fr) 2.6rem;align-items:center;gap:6px;
-  padding:clamp(12px,4dvh,36px) 5px;border:1px solid #4f789e;border-radius:18px;
-  background:radial-gradient(circle at 21% 20%,#ddf8ff 1px,transparent 2px),
-    radial-gradient(circle at 78% 27%,#f2dfad 1px,transparent 2px),
-    radial-gradient(ellipse at 56% 90%,#286c8d 0,transparent 58%),linear-gradient(#1b254a,#0b2842);
-  color:#e7f3ff;text-align:center;overflow-wrap:anywhere;
-}
-.v2-chapter-page .v2-sky-step {width:100%;min-height:44px;height:auto;font-size:1.6rem}
-.v2-chapter-card {display:grid;justify-items:center;gap:10px;min-width:0}
-.v2-chapter-card p,.v2-chapter-card h3 {margin:0}
-.v2-chapter-from {color:#ffd988;font-size:.88rem;font-weight:800}
-.v2-chapter-title {max-width:100%;color:#e1faff;font-size:1.25rem}
-.v2-chapter-copy {max-width:34ch;color:#c5def3;font-size:.88rem}
-.v2-chapter-actions {width:100%;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
-.v2-chapter-actions button {
-  min-height:44px;max-width:100%;padding:5px 10px;border:1px solid #98d7ef;
-  border-radius:12px;background:#113753;color:#ecfaff;font:inherit;font-size:.85rem;font-weight:800;
-}
-.v2-chapter-actions .v2-chapter-explore {background:#9ee7f8;color:#082338}
 .chapter-transition[data-replay="true"] .chapter-actions {grid-template-columns:minmax(0,1fr)}
 /* V2 morning recap: yesterday's result, podium, reminder band and « Jouer » on one
    screen without scrolling (390 × 844 and 360 × 640). */
@@ -3437,3 +3362,109 @@ html[data-ux="v2"] #v2Sky[data-mode="chapter"]:not([hidden]) {
 #v2Sky[data-mode="compact"][data-locked="true"] .v2-card .v2-card-figure{grid-area:1/1;height:54px}
 #v2Sky[data-mode="compact"][data-locked="true"] .v2-card .v2-card-name{grid-area:2/1;font-size:12px;line-height:1.15}
 #v2Sky[data-mode="compact"][data-locked="true"] .v2-card :is(.v2-card-alias,.v2-card-quests,.v2-card-mastery){display:none}
+/* #1255 · Mon ciel V2: one compact header (chapter + adventure) that opens the
+   explorer, one continuous constellation carousel, four badge dots per quest circle. */
+#v2SkyLive{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#v2Sky .v2-sky-explore{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:1px 8px;width:100%;min-height:44px;margin:0;padding:3px 6px;border:0;border-radius:12px;background:transparent;color:inherit;font:inherit;text-align:start;cursor:pointer}
+#v2Sky .v2-sky-explore:focus-visible{outline:2px solid #8deafa;outline-offset:1px}
+#v2Sky .v2-sky-explore[aria-expanded="true"]{background:#ffffff12}
+#v2Sky .v2-sky-chapter-line{grid-area:1/1;display:flex;align-items:center;gap:5px;min-width:0}
+#v2Sky .v2-sky-explore .v2-sky-chapter{min-width:0;margin:0;color:#cdbdff;font-size:.72rem;font-weight:800;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:none}
+#v2Sky .v2-sky-chevron{display:inline-block;color:#e9ddff;font-size:.95rem;line-height:1;transition:transform .2s}
+#v2Sky .v2-sky-explore[aria-expanded="true"] .v2-sky-chevron{transform:rotate(180deg)}
+#v2Sky .v2-sky-explore .v2-sky-adventure{grid-area:2/1/3/-1;max-width:none;margin:0;color:#fff;font-size:1.2rem;font-weight:850;line-height:1.15}
+#v2Sky .v2-sky-explore .v2-sky-page{position:static;grid-area:1/2;color:#e6dcf5;font-size:.68rem;letter-spacing:.04em;text-transform:none;white-space:nowrap;min-width:0}
+#v2Sky .v2-sky-head[data-crossed] .v2-sky-explore{animation:v2SkyCross .55s ease-out}
+#v2Sky .v2-sky-head[data-crossed="chapter"] .v2-sky-chapter{animation:v2SkyCrossGlow 1s ease-out}
+@keyframes v2SkyCross{from{opacity:.35;transform:translateX(10px)}to{opacity:1;transform:none}}
+@keyframes v2SkyCrossGlow{from{color:#fff3b0;text-shadow:0 0 10px #ffd96b}to{text-shadow:none}}
+@media (prefers-reduced-motion:reduce){#v2Sky .v2-sky-head[data-crossed] :is(.v2-sky-explore,.v2-sky-chapter){animation:none}#v2Sky .v2-sky-chevron{transition:none}}
+/* Desktop overview: the header keeps its centred card, without adventure arrows. */
+#v2Sky[data-mode="overview"] .v2-sky-summary{padding:10px 16px 8px;gap:4px 8px}
+#v2Sky[data-mode="overview"] .v2-sky-head{display:block;grid-column:1/-1}
+#v2Sky[data-mode="overview"] .v2-sky-explore{padding-inline:10px}
+#v2Sky[data-mode="overview"] .v2-sky-explore .v2-sky-adventure{font-size:22px}
+#v2Sky[data-mode="overview"] .v2-sky-explore .v2-sky-chapter{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:#bfe9ff}
+#v2Sky[data-mode="overview"] .v2-sky-totals{display:flex;grid-column:1/-1;justify-content:center;gap:14px}
+#v2Sky[data-mode="overview"] .v2-sky-totals span{font-size:12px;color:#d9e0ed}
+#v2Sky[data-mode="overview"] .v2-sky-ranking{grid-row:auto}
+/* Portrait: name and positions, then progress, then ranking and counters. */
+#v2Sky[data-mode="compact"] .v2-sky-summary{grid-template-columns:minmax(0,1fr);gap:0 6px;padding:4px 6px 2px}
+#v2Sky[data-mode="compact"] .v2-sky-head{display:block;grid-template-columns:none;padding:0}
+#v2Sky[data-mode="compact"] .v2-sky-head::before,#v2Sky[data-mode="compact"] .v2-sky-head::after{inset:0 0 0 52%}
+#v2Sky[data-mode="compact"] .v2-adventure-measure{grid-area:2/1/3/-1;display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:0 6px;margin-inline:6px}
+#v2Sky[data-mode="compact"] .v2-sky-percent{min-height:36px}
+#v2Sky[data-mode="compact"] .v2-sky-progress{grid-area:auto;height:5px}
+#v2Sky .v2-sky-footer{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 10px;min-width:0}
+#v2Sky[data-mode="overview"] .v2-sky-footer{justify-content:center;flex-direction:column}
+#v2Sky[data-mode="compact"] .v2-sky-footer{grid-area:3/1/4/-1;padding-inline:4px 2px}
+#v2Sky[data-mode="compact"] .v2-sky-ranking{min-width:0;max-width:100%;min-height:40px;margin:0;padding-inline:2px;border-left:0;text-align:start}
+#v2Sky[data-mode="compact"] .v2-sky-ranking .v2-sky-rank{font-size:.95rem}
+#v2Sky[data-mode="compact"] .v2-sky-totals{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;min-width:0;margin:0;padding:0;border-left:0;font-size:.66rem}
+#v2Sky[data-mode="compact"] .v2-sky-totals span{white-space:nowrap}
+#v2Sky[data-mode="compact"] .v2-sky-mastered{grid-area:4/1/5/-1}
+#v2Sky[data-mode="compact"] .v2-compact-rail .v2-sky-step{width:100%;min-height:44px;height:auto;padding:0;border:1px solid #6485b6;border-radius:10px;background:#0b213a;color:#f3f8ff;font-size:1.65rem;line-height:1}
+#v2Sky[data-mode="compact"] .v2-compact-rail .v2-sky-step:disabled{opacity:.3}
+#v2Sky .v2-compact-slide.is-other-adventure{border-style:dashed;opacity:.82}
+#v2Sky[data-mode="compact"][data-locked="true"] .v2-card[aria-current="true"]{border-color:#7ce6ff;box-shadow:0 0 6px #68dbff70}
+/* The explorer: chapters > adventures > constellations, with direct access. */
+#v2Sky .v2-sky-explorer{display:grid;gap:10px;margin-top:8px;padding:8px;border:1px solid #4d6fa3;border-radius:16px;background:linear-gradient(160deg,#122848,#0a1b31);color:#e7f2ff}
+#v2Sky .v2-explorer-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#v2Sky .v2-explorer-title{margin:0;font-size:1rem;font-weight:850}
+#v2Sky .v2-explorer-close{min-height:44px;padding:0 14px;border:1px solid #6485b6;border-radius:22px;background:#0b213a;color:#f3f8ff;font:inherit;font-size:.8rem;font-weight:800}
+#v2Sky .v2-explorer-chapter{display:grid;gap:6px;padding:8px;border:1px solid #2f4a70;border-radius:14px;background:#0c2039}
+#v2Sky .v2-explorer-chapter[data-state="closed"]{border-style:dashed;background:#0b1828;color:#a9bbd0}
+#v2Sky .v2-explorer-chapter-title{margin:0;color:#d8ccff;font-size:.86rem;font-weight:850}
+#v2Sky .v2-explorer-chapter-meta,#v2Sky .v2-explorer-condition{margin:0;font-size:.74rem;color:#bcd2e8}
+#v2Sky .v2-explorer-chapter .v2-chapter-replay{justify-self:start;min-height:44px;padding:0 12px;border:1px solid #98d7ef;border-radius:12px;background:#113753;color:#ecfaff;font:inherit;font-size:.8rem;font-weight:800}
+#v2Sky .v2-explorer-adventures,#v2Sky .v2-explorer-constellations{display:grid;gap:4px;margin:0;padding:0;list-style:none}
+#v2Sky .v2-explorer-adventure{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:2px 4px}
+#v2Sky .v2-explorer-go{display:grid;grid-template-columns:1.7rem minmax(0,1fr);align-items:center;gap:0 6px;min-height:44px;padding:3px 6px;border:1px solid #33557e;border-radius:11px;background:#10284a;color:#f1f7ff;font:inherit;text-align:start}
+#v2Sky .v2-explorer-go[aria-current="true"]{border-color:#7ce6ff;box-shadow:0 0 6px #68dbff70}
+#v2Sky .v2-explorer-adventure[data-state="mastered"] .v2-explorer-go{border-color:#deaf32;background:linear-gradient(145deg,#4e3810,#2a2009)}
+#v2Sky .v2-explorer-adventure[data-state="locked"] .v2-explorer-go{border-style:dashed;background:#0f1a2c;color:#c9d6e5}
+#v2Sky .v2-explorer-mark{grid-row:1/3;display:grid;place-items:center;width:1.6rem;height:1.6rem;border-radius:50%;background:#1b3c63;font-size:.76rem;font-weight:850}
+#v2Sky .v2-explorer-name{min-width:0;font-size:.86rem;line-height:1.15}
+#v2Sky .v2-explorer-meta{font-size:.7rem;color:#bcd2e8}
+#v2Sky .v2-explorer-toggle{min-height:44px;border:1px solid #33557e;border-radius:11px;background:#0b213a;color:#e8f4ff;font-size:1.1rem}
+#v2Sky .v2-explorer-toggle[aria-expanded="true"]{transform:none;background:#173a62}
+#v2Sky .v2-explorer-constellations{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));padding:2px 0 4px}
+#v2Sky .v2-explorer-constellations[hidden]{display:none}
+#v2Sky .v2-explorer-constellation{display:flex;justify-content:space-between;align-items:center;gap:4px;width:100%;min-height:44px;padding:2px 8px;border:1px solid #2c4b70;border-radius:10px;background:#0a1d34;color:#e8f4ff;font:inherit;font-size:.76rem;text-align:start}
+#v2Sky .v2-explorer-constellation small{flex:none;font-variant-numeric:tabular-nums;color:#bcd2e8}
+#v2Sky .v2-explorer-constellation[data-state="mastered"]{border-color:#deaf32;color:#fff2cb}
+#v2Sky .v2-explorer-constellation[aria-current="true"]{border-color:#7ce6ff;box-shadow:0 0 5px #68dbff70}
+#v2Sky .v2-sky-explorer :is(.v2-explorer-go,.v2-explorer-toggle,.v2-explorer-constellation,.v2-explorer-close):focus-visible{outline:2px solid #85eafa;outline-offset:1px}
+#v2Sky .v2-sky-explorer .v2-future-chapters{margin:0}
+/* Quest circles: four dots on the lower arc of the outline, fixed and symmetrical
+   (Rapidité, Autonomie, Sans erreur, Maîtrise). Gold = earned, grey = missing; an earned
+   dot is also larger, so the state does not rest on colour alone. */
+#v2Sky .v2-quest-number{position:relative}
+#v2Sky .v2-quest-badges{position:absolute;inset:0;display:block;pointer-events:none}
+#v2Sky .v2-quest-badge{position:absolute;display:block;width:var(--v2-dot,7px);height:var(--v2-dot,7px);padding:0;border:1px solid #04182b;border-radius:50%;background:#6c7d90;opacity:1;transform:translate(-50%,-50%);box-sizing:border-box}
+#v2Sky .v2-quest-badge.is-earned{width:calc(var(--v2-dot,7px) + 2px);height:calc(var(--v2-dot,7px) + 2px);background:#ffd451;box-shadow:0 0 4px #ffcf4d}
+#v2Sky .v2-quest-badge:nth-child(1){left:10.6%;top:80.8%}
+#v2Sky .v2-quest-badge:nth-child(2){left:34.5%;top:97.6%}
+#v2Sky .v2-quest-badge:nth-child(3){left:65.5%;top:97.6%}
+#v2Sky .v2-quest-badge:nth-child(4){left:89.4%;top:80.8%}
+#v2Sky[data-mode="compact"] .v2-quest-number{--v2-dot:.42rem;margin-bottom:.2rem}
+#v2Sky[data-mode="detail"] .v2-quest-number{--v2-dot:8px;margin-bottom:4px}
+/* Solved without every badge: blue. Gold stays reserved to 4/4 (.is-mastered). */
+#v2Sky[data-mode="compact"] .v2-quest-row[data-tone="blue"]:not(.is-mastered) .v2-quest-number{border-color:#6fb6ff;background:radial-gradient(circle,#1f5288,#11325a);color:#e3f1ff;box-shadow:0 0 5px #4f9eff80}
+#v2Sky[data-mode="detail"] .v2-quest-row[data-tone="blue"]:not(.is-mastered) .v2-quest-number{border-color:#6fb6ff;background:radial-gradient(circle,#1f5288,#11325a);color:#e3f1ff}
+/* Legend and badge breakdown. */
+#v2Sky .v2-quest-legend{display:flex;justify-content:center;flex-wrap:wrap;gap:2px 16px;margin:6px 0 0;color:#bcd2e8;font-size:.68rem}
+#v2Sky .v2-quest-legend-item{display:inline-flex;align-items:center;gap:5px}
+#v2Sky .v2-quest-legend-dot{width:7px;height:7px;border-radius:50%;background:#6c7d90}
+#v2Sky .v2-quest-legend-dot.is-earned{width:9px;height:9px;background:#ffd451}
+#v2Sky .v2-detail-tools{position:relative}
+#v2Sky .v2-detail-counts{position:static;display:flex;align-items:center}
+#v2Sky .v2-detail-counts > .v2-detail-total{min-height:44px;font-size:.74rem;color:#e8f4ff}
+#v2Sky .v2-badge-breakdown{inset:100% 6px auto 6px;width:auto;z-index:3}
+#v2Sky .v2-badge-order{margin:0 0 4px}
+#v2Sky .v2-detail-count-list{display:grid;gap:2px;margin:0;padding:0;list-style:none}
+#v2Sky .v2-detail-count{font-variant-numeric:tabular-nums}
+/* The badge row is gone from the desktop journey: a shorter step keeps ten quests and the
+   legend without scrolling at 390 × 804. */
+#v2Sky[data-mode="detail"] .v2-quest-rows{grid-auto-rows:minmax(4.3rem,auto)}
+#v2Sky[data-mode="detail"] .v2-quest-row{min-height:4.3rem}

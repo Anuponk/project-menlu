@@ -54,32 +54,20 @@ export async function openV2Constellation(evaluate, { constellationId, enter = t
   const id=${JSON.stringify(constellationId)};
   const selector='#v2Sky '+(compact?'.v2-compact-slide':'.v2-card')+'[data-constellation-id="'+CSS.escape(id)+'"]';
   const card=()=>document.querySelector(selector);
-  const step=(attribute,dir)=>sky.querySelector('['+attribute+'="'+dir+'"]:not(:disabled)');
-  function findInAdventure(){
-   if(!compact)return card();
-   for(const dir of [-1,1]){
-    const visited=new Set();
-    while(!card()){
-     const selected=sky.querySelector('.v2-compact-slide[aria-current]')?.dataset.constellationId;
-     const arrow=step('data-v2-constellation-step',dir);
-     if(!arrow||visited.has(selected))break;
-     visited.add(selected);
-     arrow.click();
-    }
-   }
-   return card();
-  }
-  if(!findInAdventure())for(const dir of [-1,1]){
-   const visited=new Set();
-   while(!card()){
-    const page=sky.querySelector('.v2-sky-page')?.textContent;
-    const arrow=step('data-v2-step',dir);
-    if(!arrow||visited.has(page))break;
-    visited.add(page);
-    arrow.click();
+  // The visible slide or card first; otherwise the explorer opens it directly.
+  function findInAdventure(){return card()}
+  // #1255: no adventure arrows; the header's explorer reaches any constellation directly.
+  if(!findInAdventure()){
+   const explore=sky.querySelector('.v2-sky-explore');
+   if(explore){
+    if(sky.dataset.explorer!=='true')explore.click();
+    const entry=()=>sky.querySelector('[data-v2-explore-constellation="'+CSS.escape(id)+'"]');
+    for(let i=0;i<80&&!entry();i++){const toggle=sky.querySelector('.v2-explorer-toggle[aria-expanded="false"]');if(!toggle)break;toggle.click()}
+    const button=entry();
+    if(button){if(compact)button.click();else button.closest('.v2-explorer-adventure').querySelector('.v2-explorer-go').click()}
+    else if(sky.dataset.explorer==='true')sky.querySelector('.v2-explorer-close').click();
     const notice=document.getElementById('adventureNotice');
-    if(notice&&!notice.hidden){document.getElementById('adventureNoticeClose').click();break}
-    if(findInAdventure())break;
+    if(notice&&!notice.hidden)document.getElementById('adventureNoticeClose').click();
    }
   }
   return card()?{selector,compact}:null;
