@@ -390,6 +390,13 @@ Fluid onboarding (#569/#576): `ui/onboarding-preferences.js` owns local scoped
 auto choice/tip history; `game-screen.js` reuses the real coach/checkbox, existing
 `autoCrossUnlockSeen` acknowledgement and ordinary victory navigation. Quest 1
 remains constrained; quests 2–5 have optional advice. No new cloud writer.
+Mon ciel welcome (#1241): `ui/v2-sky-guide.js` owns the eligibility model, the local
+`lumenSkyWelcomeV1` marker and the inline help element; `ui/v2-sky.js::renderDetail` inserts it
+above the quest rows and highlights the real row (`guide`/`renderGuide` options, `focusGuide`);
+`game-screen.js` (`currentSkyGuide`, `leaveSkyGuideFor`, `replaySkyGuide`) wires « Passer », quest
+launch, the Jouer tab, the badges-hint suppression and « Revoir l’accueil de Mon ciel » in Aide.
+`game/learning.js::learningStep` applies the row → column → corners → territory order to every
+Guardian (`EXCLUSION_ORDER`, step `group`); `ui/learning-copy.js` maps groups to `learning.next*`.
 
 Hydration #536: `cloud-profile.js` fixed-domain/stage diagnostic helpers retain
 wallet refusals separately from partial reward recovery. The game-screen hook

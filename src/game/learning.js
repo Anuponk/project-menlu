@@ -22,6 +22,8 @@ export function exclusionGroups(puzzle, state, [row, col]) {
   return groups;
 }
 
+export const EXCLUSION_ORDER = Object.freeze(['row', 'column', 'neighbors', 'territory']);
+
 export function learningStep(puzzle, state) {
   const order = puzzle.learnOrder;
   if (!order || state.flat().filter(value => value === 2).length === state.length) {
@@ -34,20 +36,28 @@ export function learningStep(puzzle, state) {
       return { phase: 'place', target, territory: puzzle.reg[target[0]][target[1]], cells: [target], number };
     }
     const groups = exclusionGroups(puzzle, state, target);
+    // #1241: every Guardian teaches the same order, one group at a time: its row, its
+    // column, the cells touching it by a corner, then the rest of its territory. Empty
+    // groups are skipped and marks already placed are never requested again.
     if (index === 0) {
-      for (const phase of ['row', 'column', 'neighbors', 'territory']) {
+      for (const phase of EXCLUSION_ORDER) {
         if (groups[phase].length) return { phase, source: target, cells: groups[phase], number };
       }
     } else if (index === 1) {
-      // Reserve the two adjacent bottom-left cells for the real drag gesture.
+      // Reserve the two adjacent bottom-left cells for the real drag gesture, taught
+      // right after the rest of the group they belong to.
       const strip = [[4, 0], [4, 1]];
-      const cells = Object.values(groups).flat().filter(([r, c]) => !strip.some(([y, x]) => r === y && c === x));
-      if (cells.length) return { phase: 'reuse', source: target, cells, number };
-      const remaining = strip.filter(([r, c]) => state[r][c] === 0);
-      if (remaining.length) return { phase: 'drag', source: target, cells: remaining, number };
+      const inStrip = ([r, c]) => strip.some(([y, x]) => r === y && c === x);
+      for (const group of EXCLUSION_ORDER) {
+        const cells = groups[group].filter((cell) => !inStrip(cell));
+        if (cells.length) return { phase: 'reuse', group, source: target, cells, number };
+        const reserved = groups[group].filter(inStrip);
+        if (reserved.length) return { phase: 'drag', group, source: target, cells: reserved, number };
+      }
     } else {
-      const cells = Object.values(groups).flat();
-      if (cells.length) return { phase: 'practice', source: target, cells, number };
+      for (const group of EXCLUSION_ORDER) {
+        if (groups[group].length) return { phase: 'practice', group, source: target, cells: groups[group], number };
+      }
     }
   }
   return { phase: 'complete', cells: [], number: state.length };

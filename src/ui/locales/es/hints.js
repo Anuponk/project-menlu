@@ -54,7 +54,7 @@ export default Object.freeze({
   'hint.sameTerritory': "Mismo territorio que el Guardián {cell}.",
   'hint.touchesGuardian': "Esta casilla toca al Guardián {cell}.",
   'hint.invalidGuardian': "Este Guardián no puede ser correcto. Revisa las restricciones alrededor de {cell}.",
-  'hint.invalidCross': "Esta cruz elimina una casilla necesaria. Revisa {cell}.",
+  'hint.invalidCross': "Este círculo elimina una casilla necesaria. Revisa {cell}.",
   'guided.exclusionTitle': "Este descarte bloquea la constelación",
   'guided.exclusionCopy': "Al descartar esta casilla ya no queda ninguna solución posible. Al menos una fila, una columna o un territorio ya no podría recibir su Guardián.",
   'guided.rowTitle': "Dos Guardianes en la misma fila",
