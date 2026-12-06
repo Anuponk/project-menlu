@@ -1,0 +1,240 @@
+{
+  "title": "Figures de la paix",
+  "identity": "Or léger et bronze rosé sur un fond crépusculaire. Les objets sont reliés par de grands espaces de rencontre : seuils franchissables, assises, file d’eau, arbre non monumental. Aucun insigne officiel.",
+  "colors": [
+    "#eabb82",
+    "#fff1cc"
+  ],
+  "constellations": [
+    {
+      "name": "La Table des portes ouvertes",
+      "latin": "Mensa Aperta",
+      "summary": "Une table ovale rassemble des sièges différents sans place dominante.",
+      "visual": "Anneau de table interrompu entre deux pieds, cinq assises libres et contrastées.",
+      "region": "Réunion des Passages",
+      "star": "Bord-Commun",
+      "legend": "Au conseil de la ville fictive, on avait placé une table immense devant une porte que personne n’ouvrait plus. Les plus jeunes proposèrent de la faire passer par cette même porte, ce qui obligea chacun à remettre les chaises dans un autre ordre. Le premier désaccord occupa toute la soirée. La table resta dans le jardin le lendemain ; des personnes qui n’avaient jusque-là jamais été invitées y trouvèrent une place en arrivant de l’autre côté.",
+      "trivia": "En 1993, le prix Nobel de la paix a été décerné conjointement à Nelson Mandela et à Frederik Willem de Klerk pour leur travail vers la fin de l’apartheid et les bases d’une Afrique du Sud démocratique.",
+      "anecdote": "La table est un symbole original de réunion. Elle ne reconstitue pas une négociation réelle ni un acte des deux lauréats.",
+      "alt": "Une table elliptique sans tête est entourée de cinq petites assises ; un large espace demeure ouvert à droite.",
+      "paths": "M22 37 Q36 29 58 31 Q74 31 79 42 Q81 51 66 57 Q40 64 25 57 Q16 52 16 45Z M28 58 28 72 35 73 37 61 M62 59 64 73 71 72 72 54 M11 38 7 28 13 24 20 28 20 34Z M35 26 34 17 42 13 50 16 50 24Z M63 25 65 15 73 16 80 21 78 28Z M13 63 17 60 24 65 23 73 15 74Z M45 73 53 73 60 80 57 87 46 86 41 80Z",
+      "focus": [
+        58.0,
+        31.0
+      ],
+      "sources": [
+        {
+          "title": "Fondation Nobel, prix de la paix 1993",
+          "url": "https://www.nobelprize.org/prizes/lists/all-nobel-prizes/all/"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "legacyName": "Nelson Mandela"
+    },
+    {
+      "name": "Le Souffle de la pépinière",
+      "latin": "Viridarium Commune",
+      "summary": "Un groupe de jeunes pousses dépasse un bac communautaire.",
+      "visual": "Trois pousses de tailles différentes et rebord trapézoïdal ; la canopée est faite de vides.",
+      "region": "Enclos des Terrains Repris",
+      "star": "Tige-de-Partage",
+      "legend": "Pour repeupler la cour sèche, les voisins n’avaient apporté qu’un arrosoir tordu et trois plants de hauteurs différentes. L’arrosoir perdait une goutte par minute ; ils le posèrent sur la terre la plus pauvre en attendant de le réparer. Une personne voulut donner le nom du propriétaire à la première pousse. Elle changea d’avis après avoir attendu que l’eau traverse la cour dans cinq mains, puis inscrivit cinq petites marques sous le pot.",
+      "trivia": "En 2004, Wangari Maathai a reçu le prix Nobel de la paix pour son engagement lié au développement durable, à la démocratie et à la paix. Elle a fondé au Kenya le Green Belt Movement.",
+      "anecdote": "Les voisins et leurs pots sont imaginaires ; l’histoire ne prétend pas raconter un épisode de la vie de Maathai.",
+      "alt": "Trois pousses distinctes sortent d’un bac trapézoïdal ; leurs tiges et leurs feuilles s’orientent dans des directions différentes.",
+      "paths": "M15 66 41 60 67 63 90 61 88 72 77 91 29 93 21 78Z M15 66 32 72 58 73 75 71 90 61 M34 71 34 49 24 36 17 30 25 26 35 33 37 43 34 49 M34 57 46 47 51 38 52 29 45 34 43 41 46 47 M59 73 56 50 63 35 59 22 66 12 73 20 70 30 63 35 M59 61 73 53 79 40 84 40 84 49 79 56 73 53 M76 70 84 63 88 55 95 51 96 58 91 64 84 63",
+      "focus": [
+        59.0,
+        61.0
+      ],
+      "sources": [
+        {
+          "title": "Fondation Nobel, prix de la paix 2004",
+          "url": "https://www.nobelprize.org/prizes/lists/all-nobel-prizes/all/"
+        },
+        {
+          "title": "Fondation Nobel, dossier Wangari Maathai",
+          "url": "https://www.nobelprize.org/uploads/sites/2/2025/05/Maathai-2004-Hallbar-utveckling.pdf#page=1"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Cartable de l’autre côté",
+      "latin": "Sarcina Scholaris",
+      "summary": "Un cartable ouvert attend au bout d’une double ligne de marche.",
+      "visual": "Sac frontal légèrement de biais, rabat mobile, boucle large et tracé au sol à deux hauteurs.",
+      "region": "Route des Écoles",
+      "star": "Boucle-Claire",
+      "legend": "Le premier jour, l’enfant atteignit le seuil de l’école avec un cartable trop grand. Elle le posa dehors, de façon que celle qui arrivait derrière elle puisse s’asseoir sans demander. La deuxième enfant ne vint pas seulement s’asseoir : elle y rangea une carte froissée du trajet qui manquait aux familles. On oublia le cartable à la porte plusieurs années, car chaque nouveau sac le remplaçait quand il fallait laisser une autre place libre.",
+      "trivia": "Malala Yousafzai et Kailash Satyarthi ont partagé le prix Nobel de la paix en 2014, qui distingue notamment leur engagement pour le droit de tous les enfants à l’éducation.",
+      "anecdote": "L’écolière et le chemin du récit sont imaginaires. Le cartable ne représente aucun objet ayant appartenu aux deux lauréats.",
+      "alt": "Un cartable à rabat rectangulaire ouvert, deux sangles et une poignée ; deux traces de marche mènent à sa base.",
+      "paths": "M22 38 25 30 66 30 78 39 80 68 70 82 25 80 16 70Z M22 38 35 44 59 43 78 39 M35 44 32 60 46 65 63 60 59 43 M38 55 47 57 55 54 54 61 45 64 39 61Z M36 30 35 23 41 17 51 16 59 20 61 29 M24 61 23 71 32 75 36 72 35 64 M68 59 72 61 70 73 61 76 60 66 M4 84 18 90 39 89 56 93 M67 88 77 84 87 86 95 83",
+      "focus": [
+        47.0,
+        57.0
+      ],
+      "sources": [
+        {
+          "title": "Fondation Nobel, prix de la paix 2014",
+          "url": "https://www.nobelprize.org/prizes/lists/all-nobel-prizes/all/"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Billet de passage",
+      "latin": "Charta Viatoris",
+      "summary": "Un billet sans drapeau ouvre le chemin entre deux seuils.",
+      "visual": "Feuille horizontale aux bords déchirés, pli net et deux seuils asymétriques très éloignés.",
+      "region": "Vestibule des Routes Possibles",
+      "star": "Pli-du-Départ",
+      "legend": "Dans le bureau de passage, un formulaire était trop petit pour le nom d’une grand-mère. L’agent poussa vers elle une autre feuille ; le tampon qu’il utilisait d’habitude tomba à terre tandis qu’elle écrivait au large. Personne n’osa recommencer de peur d’abîmer le seul papier qu’elle venait de signer elle-même. Quelques jours plus tard, une enveloppe sans inscription revint, avec un dessin du jardin de l’autre côté du seuil.",
+      "trivia": "À partir de 1922, des certificats d’identité surnommés passeports Nansen ont servi de documents de voyage pour des personnes réfugiées. Le HCR précise que les premiers étaient imprimés sur une seule feuille.",
+      "anecdote": "Le papier imaginaire ne reprend aucun document officiel et l’épisode du formulaire est entièrement inventé.",
+      "alt": "Une feuille de voyage pliée aux bords dentelés est suspendue entre deux cadres ouverts de tailles différentes.",
+      "paths": "M21 33 42 28 60 31 69 29 83 36 79 43 83 51 78 58 81 66 68 70 47 66 30 72 18 63 22 54 17 46Z M47 31 49 46 43 58 47 66 M27 44 40 42 44 38 M29 53 39 51 44 53 M54 41 67 39 75 43 M52 51 63 47 73 50 M55 60 67 58 M12 79 9 67 4 63 5 38 11 31 17 34 M85 32 89 21 95 17 98 21 97 49 93 61 90 72",
+      "focus": [
+        49.0,
+        46.0
+      ],
+      "sources": [
+        {
+          "title": "HCR, note d’archives sur les documents de voyage pour réfugiés",
+          "url": "https://www.unhcr.org/excom/scip/3ae68cce14/note-travel-documents-refugees.html"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Place gardée",
+      "latin": "Sedes Servata",
+      "summary": "Une banquette de transport garde libre l’espace destiné à une personne.",
+      "visual": "Siège de profil en deux masses et fenêtre haute abstraite ; aucune copie d’un véhicule historique.",
+      "region": "Arrêt des Voix Publiques",
+      "star": "Bord-de-Place",
+      "legend": "Le car s’arrêta devant une foule de personnes qui voulaient aller au même endroit. On proposa à une passagère de déplacer sa chaise vers le fond pour rendre la file plus simple. Une autre posa son sac sous la banquette et exigea que le problème soit discuté autrement. Il y eut des jours de marche, bien plus longs qu’une dispute. Au premier retour dans le car, la forme de la banquette n’avait pas changé, mais la place tenue vide n’avait plus le même sens.",
+      "trivia": "Le 1er décembre 1955 à Montgomery, Rosa Parks a refusé de céder son siège à un passager blanc dans un bus soumis à la ségrégation. Son arrestation a déclenché le boycott des bus de la ville.",
+      "anecdote": "La passagère de la légende est fictive, et le véhicule dessiné n’est pas celui de l’événement historique.",
+      "alt": "Une banquette de transport vue de côté s’étire sous une haute fenêtre ; le long coussin et son pied sont bien visibles.",
+      "paths": "M15 17 68 13 88 18 88 47 75 49 70 45 15 48Z M46 16 45 46 M15 53 23 47 32 51 35 61 34 67 55 67 65 63 76 65 81 70 80 78 25 80 17 74 11 57Z M34 67 31 73 54 75 76 71 M28 80 29 89 19 92 M69 78 69 87 78 90 M7 93 38 92 62 94 93 94",
+      "focus": [
+        34.0,
+        67.0
+      ],
+      "sources": [
+        {
+          "title": "Bibliothèque du Congrès, archives Rosa Parks",
+          "url": "https://www.loc.gov/item/prn-16-042/"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Rampe d’entraide",
+      "latin": "Clivus Socius",
+      "summary": "Une rampe droite raccorde deux perrons à hauteurs différentes.",
+      "visual": "Grande diagonale, garde-corps et petites surfaces d’arrêt décalées, sans barrières décoratives.",
+      "region": "Passage des Échelons Repris",
+      "star": "Main-courante",
+      "legend": "Les voisins reçurent une invitation à l’assemblée sur la place de l’autre côté du perron. L’un d’eux envoya sa réponse depuis le seuil, où ses roues ne passaient pas. Les personnes chargées du vote arrêtèrent de compter et sortirent porter une planche pour parler, non pour soulever la personne. Elle leur dessina une véritable pente avec un endroit où s’arrêter à mi-chemin. Lorsque la rampe fut prête, le vote reprit sans que l’ordre du jour soit inchangé.",
+      "trivia": "La rampe est fictionnelle et son tracé n’est pas un guide de construction. Le petit palier représente la possibilité d’avancer à son propre rythme.",
+      "anecdote": "La première réunion sur le perron modifié conserva le plan de la rampe comme feuille des sujets à discuter.",
+      "alt": "Une grande rampe oblique, à garde-corps en plusieurs montants, relie deux perrons décalés et un palier intermédiaire.",
+      "paths": "M5 77 23 69 52 52 65 49 85 32 95 29 95 39 84 43 65 58 53 61 24 80 9 86Z M9 86 9 91 24 89 53 70 66 66 85 51 95 47 95 39 M24 80 24 89 M53 61 53 70 M66 58 66 66 M85 43 85 51 M10 63 23 58 53 41 64 37 84 20 94 19 M10 63 9 78 M23 58 24 70 M38 50 39 59 M53 41 52 52 M64 37 65 49 M84 20 85 32",
+      "focus": [
+        65.0,
+        49.0
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Cloche à jour commun",
+      "latin": "Campana Exspectans",
+      "summary": "Une cloche de cour attend qu’une seconde corde prenne la tension.",
+      "visual": "Cloche en courbe asymétrique et joug apparent ; deux cordes divergentes, battant clair.",
+      "region": "Cour du Même Jour",
+      "star": "Battant-Patient",
+      "legend": "Les familles n’entendaient pas la cloche de la même façon : de l’autre côté du mur elle ressemblait à une cuillère qui tombe. Pour se réunir sans que certaines familles arrivent toujours en retard, on accrocha une seconde corde et on confia à chaque côté la possibilité d’annoncer le rendez-vous. La première fois deux personnes tirèrent trop fort, puis laissèrent la cloche se taire. Le nouvel usage commença lorsqu’elles attendirent ensemble le signal de quelqu’un d’autre.",
+      "trivia": "La cloche et la cour sont fictives. Les deux cordes signalent un accord sur l’heure plutôt qu’un appel imposé par une seule personne.",
+      "anecdote": "Quand la cloche ne sonnait pas, le récit prévoit qu’on laisse la porte ouverte un peu plus longtemps.",
+      "alt": "Une cloche au joug de travers domine deux longues cordes écartées, avec un battant rond très apparent.",
+      "paths": "M20 17 27 9 40 10 46 14 64 11 76 14 83 22 75 27 25 26Z M44 26 Q35 32 32 49 Q30 61 23 70 L22 76 37 81 65 81 80 75 79 69 Q68 62 66 46 Q65 32 55 26 M22 76 41 75 60 75 80 75 M50 75 51 84 47 88 42 86 43 81 M31 53 22 57 15 70 11 83 12 93 M68 49 79 55 87 73 89 88 94 94",
+      "focus": [
+        51.0,
+        84.0
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Panier des repas partagés",
+      "latin": "Corbis Refectus",
+      "summary": "Un panier tressé tient deux moitiés d’un repas.",
+      "visual": "Bord ovale cassé, large anse torsadée et aliments suggérés par de petits contours distincts.",
+      "region": "Le Pré du Grand Dîner",
+      "star": "Anse-de-Lin",
+      "legend": "La première soupe de la cour se refroidissait avant que la personne de service n’atteigne le fond de la file. Elle prit un panier et y sépara le pain d’avance. Une enfant déplaça l’anse pour porter le panier avec une amie, puis elles firent tout le chemin sans renverser les morceaux. Quand la cour se vida, le panier contenait deux portions qu’on avait volontairement gardées pour le groupe du lendemain, plutôt qu’une dernière part oubliée.",
+      "trivia": "Le panier de cette cour est imaginaire. Ses deux pans font place aux personnes à table et à celles que l’on n’a pas encore vues.",
+      "anecdote": "L’enfant du conte avait laissé un mot au fond, non pour les derniers arrivés mais pour remercier les premiers partis.",
+      "alt": "Un panier ouvert tressé possède une grande anse inclinée et deux ensembles de vivres figurés par des contours différents.",
+      "paths": "M12 49 28 40 52 37 75 42 90 53 86 68 76 83 54 89 29 85 16 71Z M12 49 27 58 52 61 76 58 90 53 M23 66 36 71 60 73 80 65 M25 76 40 80 61 81 75 76 M23 50 Q21 32 34 18 Q43 8 58 13 Q75 18 80 46 M30 47 Q32 27 44 21 Q64 16 73 45 M36 53 39 46 48 43 55 48 54 55 43 57Z M62 55 65 47 74 47 79 52 73 56Z",
+      "focus": [
+        52.0,
+        61.0
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Borne laissée blanche",
+      "latin": "Limes Nullus",
+      "summary": "Une borne de pierre sans inscription s’ouvre sur deux chemins.",
+      "visual": "Pierre haute comme un petit monolithe, fissure latérale et deux pistes qui se rencontrent sans traverser la figure.",
+      "region": "Frange des Deux Villages",
+      "star": "Arête-Muette",
+      "legend": "Deux villages se disputaient le nom de la borne parce qu’on ne voyait presque plus l’ancien. Un tailleur arriva avec une question : avant d’en graver un autre, pouvait-on montrer de quel côté chacun regardait la pierre ? Sur le chemin il trouva un passage de poussettes, des traces de vélo et deux portes d’enfants. Une fois la borne nettoyée, les villages la laissèrent sans inscription pour pouvoir donner un nom commun seulement à la prochaine promenade.",
+      "trivia": "La borne imaginaire ne représente aucune frontière réelle. Les chemins éclairés rappellent que les usages d’un lieu peuvent différer sans que l’un doive être effacé.",
+      "anecdote": "Le tailleur du conte a gravé sa signature sous la pierre, là où les deux villages s’étaient mis d’accord pour ne pas retourner l’objet.",
+      "alt": "Un monolithe à sommet incliné et fissure latérale se trouve au-dessus de deux chemins courbes qui se rejoignent près du socle.",
+      "paths": "M38 17 57 10 69 18 67 66 75 73 74 81 59 85 26 84 21 77 28 71 30 34 28 25Z M38 17 43 26 65 23 M43 26 42 50 43 70 28 71 M66 41 56 43 57 49 48 55 43 55 M26 84 39 78 65 78 74 81 M5 91 Q17 82 26 84 Q38 84 43 93 M74 81 Q84 78 92 84 Q95 88 97 94 M59 85 66 91 72 93",
+      "focus": [
+        43.0,
+        70.0
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "L’Oiseau de l’ultime message",
+      "latin": "Avis Concordiae",
+      "summary": "Un oiseau de papier transporte un message vers deux pistes de lumière.",
+      "visual": "Pliages asymétriques en vol descendant ; petit pli suspendu et larges prolongements ouverts.",
+      "region": "Goût du Jour Levant",
+      "star": "Pli-de-Lendemain",
+      "legend": "Dans le dernier village, tout le monde savait plier des oiseaux, mais personne ne savait comment en recevoir un après plusieurs années de silence. Une enfant apprit à ouvrir doucement l’aile gauche et trouva un espace réservé au retour. Elle ne connaissait pas l’écriture du village suivant ; elle dessina deux maisons et un chemin traversant le pli. Au départ du deuxième oiseau, personne ne demanda qui avait envoyé le premier. Ils attendirent qu’un voisin vienne les aider à lire le suivant.",
+      "trivia": "L’oiseau et les maisons sont fictifs, comme le message. Le tracé se ferme sur un pli intérieur : le reste de l’espace revient à la réponse.",
+      "anecdote": "La réponse de ce récit n’a pas encore été ouverte dans le dernier ciel ; elle est laissée aux personnes qui le liront.",
+      "alt": "Un oiseau en papier aux ailes asymétriques vole vers la droite ; un petit pli suspendu sous son corps évoque une lettre.",
+      "paths": "M7 25 30 32 52 43 61 37 72 23 89 18 95 25 87 31 76 35 69 53 51 66 38 72 26 87 17 87 24 72 37 56 25 46Z M30 32 37 48 51 66 M52 43 59 52 69 53 M61 37 70 41 76 35 M37 56 44 57 55 47 M51 66 54 74 63 75 67 68 64 62 M67 68 76 67 89 71 97 69 M27 87 41 88 58 83",
+      "focus": [
+        61.0,
+        37.0
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    }
+  ]
+}

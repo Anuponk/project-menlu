@@ -1,0 +1,228 @@
+{
+  "title": "Artistes",
+  "identity": "Le bronze passe du satiné au cuivre rouge selon l’outil. Les dessins privilégient un geste visible, tels une bande d’étoffe soulevée ou un bord d’argile déformé.",
+  "colors": [
+    "#e5a078",
+    "#ffe1be"
+  ],
+  "constellations": [
+    {
+      "name": "La Partition aux marges",
+      "latin": "Partitura Marginalis",
+      "summary": "Un feuillet de musique se déplie entre deux taches de cire.",
+      "visual": "Trois portées courtes sur une page gauche ouverte et aile de papier repliée.",
+      "region": "Cabinet des Brouillons",
+      "star": "Rature-Une",
+      "legend": "Par grand vent, l’apprentie vint chercher les partitions suspendues au fil. La pièce qu’elle admirait le plus avait deux brouillons, et les pages s’étaient mêlées. Au lieu de choisir la version la plus propre, elle proposa de jouer seulement les morceaux rayés. Le maître ne reconnut rien pendant quelques secondes. Ensuite il demanda à ses élèves de faire une place, dans le spectacle, à ce premier motif que lui-même avait oublié.",
+      "trivia": "La bibliothèque de la Fondation Mozarteum conserve des manuscrits musicaux autographes, parmi lesquels des esquisses et des brouillons de Wolfgang Amadé Mozart. Des lettres originales de sa famille y sont également conservées.",
+      "anecdote": "Dans le cabinet fictif, les brouillons ont droit à un fil de séchage plus haut que les œuvres achevées.",
+      "alt": "Une feuille de musique pliée avec trois portées courtes et plusieurs ligatures inventées, sans extrait identifiable.",
+      "paths": "M20 17 70 13 77 17 75 55 88 60 81 80 59 85 17 81 12 74 17 64Z M17 64 58 66 66 80 81 80 M26 30 43 28 62 29 M26 39 48 36 62 37 M25 48 42 46 61 47 M35 43 37 26 44 24 48 27 M50 48 55 31 62 32 M14 73 27 76 41 74",
+      "focus": [
+        55.0,
+        31.0
+      ],
+      "sources": [
+        {
+          "title": "Fondation Mozarteum, Bibliotheca Mozartiana",
+          "url": "https://mozarteum.at/en/bibliotheca-mozartiana"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "legacyName": "Mozart"
+    },
+    {
+      "name": "Le Tablier des plans",
+      "latin": "Linea Motrix",
+      "summary": "Un tapis roulant raccourci s’arrête devant une clef.",
+      "visual": "Grande diagonale du tapis ; clef ouverte ; trois rouleaux serrés et écart d’arrêt très visible.",
+      "region": "Théâtre des Gestes",
+      "star": "Pause-Bronze",
+      "legend": "Le tapis de l’usine de carton roulait trop vite. On proposa aux ouvriers de s’entraîner le dimanche, puis d’acheter des chaussures spéciales. Umé posa simplement sa clef au bout de la table et sortit manger sa soupe. La machine eut quelques secondes pour réaliser qu’elle ne pouvait pas continuer seule. Lorsque chacun reprit sa place, la clef resta en travers, comme un trait d’union entre le repas et le travail.",
+      "trivia": "Dans Les Temps modernes, le personnage joué par Charlie Chaplin est notamment confronté à une chaîne de travail au rythme éprouvant. La fiche du film décrit son métier de répétition : il doit serrer des boulons sur un tapis en mouvement.",
+      "anecdote": "Aucun personnage du film ne figure dans le dessin, qui imagine une autre machine et une autre histoire.",
+      "alt": "Une chaîne inclinée à trois rouleaux et un outil en clef ouvert, suspendu au-dessus de son extrémité.",
+      "paths": "M9 65 72 43 89 47 94 58 88 67 21 86 12 83 7 76Z M9 65 23 69 89 47 M23 69 27 76 88 58 M27 76 21 86 M43 62 47 70 45 80 M62 56 66 64 65 72 M23 21 31 18 38 22 37 29 30 27 27 32 31 37 38 36 42 29 60 43 65 41 65 36 45 21 41 14 29 12Z",
+      "focus": [
+        23.0,
+        69.0
+      ],
+      "sources": [
+        {
+          "title": "Charlie Chaplin, synopsis officiel des Temps modernes",
+          "url": "https://charliechaplin.com/en/films/6-Modern-Times/articles/11-Modern-Times-Synopsis"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "legacyName": "Charlie Chaplin"
+    },
+    {
+      "name": "Le Rideau dansant",
+      "latin": "Velum Saltans",
+      "summary": "Un rideau de scène s’ouvre sur une piste sans interprète.",
+      "visual": "Deux pans inégaux dessinent une diagonale en soie. Une piste ovale reste vide au centre.",
+      "region": "Rue des Petites Scènes",
+      "star": "Ruban-Haut",
+      "legend": "Ina ne voulait pas danser devant tout le monde. Son camarade souleva le bas du rideau, assez pour montrer la trace de deux pas seulement. Ils répétèrent leur petit passage en laissant les chaussures parler. Le public aperçut une boucle, deux talons, puis du velours. Lorsque le rideau s’ouvrit enfin, ils ne dansaient plus : les deux pans prenaient le relais dans l’air tiède de la salle.",
+      "trivia": "Le National Museum of American History conserve une archive filmée intitulée Joséphine Baker à Paris, dans une collection documentant notamment la danse, le jazz et leurs lieux de représentation.",
+      "anecdote": "L’invitation fictive promettait un spectacle pour velours, deux paires de chaussures et personne d’autre.",
+      "alt": "Un rideau relevé à gauche et flottant à droite dégage une large piste de danse elliptique.",
+      "paths": "M7 10 92 10 94 16 6 16Z M12 16 C15 38 33 37 26 51 Q17 63 13 83 L21 82 30 76 39 75 32 66 38 60 36 49 Q43 33 47 16 M47 16 Q57 26 69 29 Q80 39 82 49 L75 62 82 84 89 80 96 83 Q93 63 89 54 Q96 30 90 16 M25 52 36 49 37 55 29 58 25 52 M75 62 85 57 90 62 81 67Z M41 77 Q60 68 74 80 Q68 90 49 90 L40 85Z",
+      "focus": [
+        36.0,
+        49.0
+      ],
+      "sources": [
+        {
+          "title": "National Museum of American History, Joséphine Baker à Paris",
+          "url": "https://www.americanhistory.si.edu/ne/collections/archival-item/sova-nmah-ac-0491-ref3141"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "legacyName": "Joséphine Baker"
+    },
+    {
+      "name": "Le Pot de travers",
+      "latin": "Vas Declive",
+      "summary": "Un vase penché garde l’empreinte d’un pouce.",
+      "visual": "Col incliné, flanc balancé, base large ; petits signes courbes sur la panse.",
+      "region": "Oseraie des Potiers",
+      "star": "Engobe-Doux",
+      "legend": "Liu tournait un vase à bord droit lorsque la voisine frappa soudain contre la vitre. Son pouce dévia. Elle refusa de lisser la trace, car son vase devenait drôle à regarder et plus facile à tenir dans une seule main. Le client qui l’acheta chercha longtemps l’endroit du défaut puis glissa exactement le pouce dans le creux. Il lui écrivit une lettre, sans expliquer ce qu’il venait de découvrir.",
+      "trivia": "Dans l’atelier imaginaire, un vase peut avoir un sens de prise plutôt qu’un sens de présentation. Le potier préfère que l’on puisse le toucher.",
+      "anecdote": "La lettre du client ne contenait que le dessin de sa main, au grand plaisir de Liu.",
+      "alt": "Un vase asymétrique à col incliné ; des arcs courts signalent un renfoncement visible sur le côté droit.",
+      "paths": "M30 17 43 14 67 18 69 24 63 29 56 34 61 42 77 55 80 69 76 81 67 88 36 90 22 83 18 75 22 61 32 49 38 39 40 31 31 26Z M30 17 43 22 57 24 69 24 M29 74 39 80 62 80 74 75 M60 49 Q70 45 75 56 Q69 60 65 58 M58 55 62 62 70 63",
+      "focus": [
+        65.0,
+        58.0
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "L’Estampe de pluie",
+      "latin": "Imago Pluvialis",
+      "summary": "Une plaque gravée imprime des gouttes orientées à contrevent.",
+      "visual": "Plaque légèrement trapézoïdale, biseau visible et fine diagonale de papier.",
+      "region": "Cour des Tampons",
+      "star": "Grain-de-Nacre",
+      "legend": "Un jour de pluie, Van relut ses dessins et trouva que toutes ses gouttes tombaient trop bravement. Elle gravait des petits obstacles dans leur chemin : un toit, une chemise, un chien qui se secoue. Au tirage, une goutte parvint à l’angle du papier et produisit une ligne tordue dans le coin. Van appela ses enfants et proposa de raconter ensemble ce qui s’était passé hors de la feuille.",
+      "trivia": "L’estampe de la légende invente le trajet de chaque goutte. La pluie observée depuis les fenêtres de l’atelier n’est pas reproduite à l’identique.",
+      "anecdote": "Van avait laissé sous le papier absorbant un morceau d’étoffe dont on voit un fil sur trois tirages.",
+      "alt": "Une plaque biseautée en perspective porte de courts sillons de pluie, tandis qu’un coin de papier se replie.",
+      "paths": "M10 40 58 22 87 36 95 48 89 74 45 91 8 71Z M10 40 21 47 58 34 78 44 85 49 82 64 44 79 16 65Z M45 91 44 79 M15 33 52 10 91 24 87 36 M52 10 54 26 72 19 M26 48 36 56 39 61 M42 43 51 49 55 56 M60 40 67 44 72 50 M24 58 31 62 34 68 M55 59 65 65 69 70",
+      "focus": [
+        58.0,
+        34.0
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Bloc qui garde le vide",
+      "latin": "Lapis Apertus",
+      "summary": "Un petit bloc sculpté retient l’air entre ses deux côtés.",
+      "visual": "Deux masses irrégulières et une grande ouverture diagonale ; quelques éclats terminent le socle.",
+      "region": "Jardin des Outils Sculpteurs",
+      "star": "Éclat-Taille",
+      "legend": "Noa avait promis de sculpter une montagne dans un bloc trop lourd pour sa table. Elle attaqua du côté le plus étroit et renonça à terminer le sommet. Un matin, son frère passa deux doigts par le trou laissé sous la crête et montra le jardin. La montagne devint une fenêtre ; Noa osa la tourner d’un quart vers le soleil et laissa l’ouverture se charger du reste.",
+      "trivia": "Dans le jardin imaginaire, le trou du bloc compte comme une pièce de la sculpture. On change la disposition du socle selon l’heure.",
+      "anecdote": "La première personne à demander le poids du trou fut invitée à poser sa question au jardin.",
+      "alt": "Un bloc rocheux à pans inégaux dessine un grand trou oblique ; trois éclats s’étendent à ses pieds.",
+      "paths": "M20 21 42 14 79 20 85 30 80 52 88 71 74 83 26 88 13 78 16 60 9 44Z M34 30 51 27 66 34 69 43 61 51 56 68 40 74 29 60 32 46Z M20 21 34 30 M85 30 69 43 M13 78 29 60 M74 83 56 68 M6 88 15 85 18 94Z M81 89 94 86 90 95Z",
+      "focus": [
+        51.0,
+        27.0
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Ruban de l’acrobate",
+      "latin": "Taenia Volucris",
+      "summary": "Une longue boucle d’acrobatie traverse un anneau incliné.",
+      "visual": "Grand ruban sans figure humaine, intérieur du cercle libre et queue faite de trois inflexions.",
+      "region": "Auvent des Cirques Légers",
+      "star": "Tension-Rose",
+      "legend": "Tout le monde attendait le saut. L’acrobate demanda que l’on soulève seulement l’anneau, puis fit passer un ruban dans son milieu. Depuis les gradins, chaque personne crut voir une autre lettre former un mot. Il n’y eut aucun saut ce soir-là. La troupe feignit d’être fâchée ; les spectateurs emportèrent déjà le mouvement dans leurs têtes et tracèrent en rentrant des signes parfois méconnaissables autour de leur propre table.",
+      "trivia": "Le ruban de cette scène imaginaire n’est ni une instruction de cirque ni une signature : les spectateurs lui inventent chacun un alphabet.",
+      "anecdote": "À la fin de la soirée, chacun dessina sa lettre sur une nappe que les artistes se partagèrent.",
+      "alt": "Un ruban fait deux grandes boucles en travers d’un anneau oblique, puis finit en pointe étirée.",
+      "paths": "M28 34 45 22 65 20 81 25 92 34 90 47 78 60 61 69 41 70 28 64 20 54 20 44Z M7 73 Q29 82 49 59 Q74 37 64 20 Q55 4 41 16 Q29 27 47 43 Q62 56 76 47 Q91 37 90 65 Q88 79 95 89 M8 67 Q23 72 41 57 M87 83 90 91 95 89 98 97",
+      "focus": [
+        64.0,
+        20.0
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Chambre aux couleurs",
+      "latin": "Domus Pigmenti",
+      "summary": "Une palette trouée laisse passer un rayon sur un pinceau.",
+      "visual": "Grande palette galbée ; trou elliptique en creux, contrastes en petits îlots, pinceau en diagonale.",
+      "region": "Salle des Mélanges",
+      "star": "Ocre-Perle",
+      "legend": "Aba ne connaissait pas le nom de la couleur du soir. Elle posa plusieurs mélanges côte à côte, puis les oublia sur le rebord pendant une heure. Quand elle revint, le ciel avait changé ; son mélange préféré était resté le même mais ne disait plus la même chose. Aba le garda dans un godet, puis peignit la chaise vide du voisin sans jamais utiliser le mélange qu’elle venait de sauver.",
+      "trivia": "Dans cette fiction, les couleurs sont baptisées après usage. Aba refuse de nommer une teinte qu’elle n’a pas regardée au moins deux fois.",
+      "anecdote": "Son godet préféré resta nommé « Pour plus tard », ce qui amusa les enfants de l’atelier.",
+      "alt": "Une palette ovale et creusée porte plusieurs groupes de pigments, à côté d’un long pinceau diagonal.",
+      "paths": "M14 66 Q11 47 27 39 Q44 29 61 34 Q82 36 89 52 Q98 67 83 79 Q71 91 51 91 Q36 91 33 80 Q30 72 23 73Z M25 60 32 54 41 56 44 62 39 66 31 67Z M48 42 54 39 62 43 60 49 52 48Z M66 52 71 49 78 52 81 57 74 61 68 58Z M43 75 48 69 57 70 61 77 56 82 49 81Z M33 37 69 9 76 11 76 17 41 43 38 45 29 44Z",
+      "focus": [
+        41.0,
+        56.0
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Métier aux marionnettes",
+      "latin": "Puppae Luminis",
+      "summary": "Une traverse de bois fait descendre deux oiseaux sans visage.",
+      "visual": "Traverse et fils détendus ; oiseaux asymétriques, l’un aux ailes fermées et l’autre déployées.",
+      "region": "Loge aux Ombres",
+      "star": "Nœud-Cuivre",
+      "legend": "Zélie mit trop de fil dans son théâtre et bloqua ses deux oiseaux à quelques doigts l’un de l’autre. Derrière le drap, elle fit simplement descendre le premier au sol. Le second paraissait désormais immense. Son frère commença à inventer le bruit des ailes, tandis que Zélie se contentait de faire monter le plus petit. À la fin, les deux oiseaux se trouvaient sur le même fil qu’au début ; aucun spectateur ne voulut le croire.",
+      "trivia": "Les marionnettes de cette aventure sont inventées pour la scène très petite du récit. Les ficelles font partie du dessin, au lieu de rester invisibles.",
+      "anecdote": "Un spectateur du conte acheta deux places le lendemain pour vérifier laquelle des ombres avait grandi.",
+      "alt": "Une traverse inclinée suspend deux oiseaux articulés, l’un aérien et l’autre tassé comme sur une branche.",
+      "paths": "M19 11 49 15 72 10 84 16 80 22 59 20 38 25 14 20Z M25 22 21 40 30 55 M49 18 47 44 39 51 M68 20 73 39 67 48 M77 20 86 38 84 53 M17 64 21 55 30 55 39 51 45 54 41 61 47 67 42 73 34 68 25 69 19 75 15 70Z M64 58 67 48 74 53 84 53 92 47 97 51 89 56 84 65 74 68 65 72 59 68Z",
+      "focus": [
+        84.0,
+        53.0
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Mosaïste du seuil",
+      "latin": "Musivum Limen",
+      "summary": "Des tesselles inégales bordent une faille laissée vide.",
+      "visual": "Composition en deux masses séparées par un fleuve oblique, petites pièces sans aplats.",
+      "region": "Vestibule des Pierres Plates",
+      "star": "Joint-Mat",
+      "legend": "En réparant son seuil, Milla trouva de petits carrés en dessous de la terre. Elle les rassembla pour reconstituer le motif, mais une pièce trop lisse glissait toujours entre ses doigts. Milla posa la pièce au bord de la porte, à plat, et garda un passage vide dans la mosaïque. Le chat du voisin traversa en évitant les carreaux ; les humains suivirent la même route et ne délogèrent plus rien.",
+      "trivia": "Dans le seuil imaginaire, l’intervalle entre les fragments évoque une rivière. Aucune mosaïque historique n’est reproduite dans cette petite constellation.",
+      "anecdote": "Milla fut la première du quartier à prêter le plan de sa mosaïque à l’animal qui l’avait terminée.",
+      "alt": "Deux ensembles de tesselles irrégulières bordent un grand intervalle diagonal de bas gauche à haut droite.",
+      "paths": "M8 16 33 14 42 20 34 34 9 37Z M8 42 32 38 44 43 30 53 8 55Z M36 37 47 24 63 25 61 32 52 39Z M55 43 70 36 81 36 75 49 62 55Z M66 61 80 53 94 56 92 72 73 74Z M49 75 62 64 68 75 61 88 43 90Z M64 90 73 80 92 79 90 89 76 94Z M23 76 33 67 44 65 37 75 28 81Z",
+      "focus": [
+        62.0,
+        64.0
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    }
+  ]
+}

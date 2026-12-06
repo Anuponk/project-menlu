@@ -1,0 +1,222 @@
+{
+  "title": "Inventeurs",
+  "identity": "Des assemblages de cuivre clair sortent de la planche à dessin. La forme reste lisible de loin ; un mécanisme secondaire vient se loger dans un vide de la silhouette.",
+  "colors": [
+    "#e4a36a",
+    "#ffe2aa"
+  ],
+  "constellations": [
+    {
+      "name": "L’Aile qui hésite",
+      "latin": "Ala Cunctans",
+      "summary": "Une aile mécanique est posée sur une plate-forme résistante.",
+      "visual": "Deux ailes inégales au-dessus d’un bâti court, articulations et baleines découvertes.",
+      "region": "Hangar des Premiers Essais",
+      "star": "Gond-de-Brise",
+      "legend": "On disait à Mara de copier les oiseaux, mais elle remarqua qu’ils s’asseyaient plus souvent qu’ils ne volaient. Son prototype reçut donc un pli que personne n’avait demandé. Au premier essai, le vent le referma et l’objet sembla s’incliner devant les témoins. Ils applaudirent trop tôt. Mara rentra, nota que l’aile avait bien salué, et installa le lendemain une charnière qui pouvait refuser de s’ouvrir.",
+      "trivia": "À la fin des années 1480, Léonard de Vinci dessinait des machines à ailes battantes. Le Museo Leonardiano conserve une maquette reconstituant l’un de ces projets.",
+      "anecdote": "Dans l’atelier fictif, le premier essai est inscrit au registre sous « salut très réussi ».",
+      "alt": "Deux ailes à nervures se déploient au-dessus d’une plate-forme étroite ; l’aile droite remonte plus haut.",
+      "paths": "M8 40 23 30 39 34 49 43 57 32 71 20 89 17 95 28 87 28 74 42 61 47 50 53 39 48 26 44 14 49Z M23 30 26 44 M39 34 39 48 M57 32 61 47 M71 20 74 42 M45 50 36 65 40 75 62 76 72 69 57 52 M35 65 62 65 72 69 48 71 40 75 M48 71 62 76",
+      "focus": [
+        49.0,
+        43.0
+      ],
+      "sources": [
+        {
+          "title": "Museo Leonardiano, machine volante",
+          "url": "https://museoleonardiano.it/en/opera/flying-machine/"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "legacyName": "Léonard de Vinci"
+    },
+    {
+      "name": "Le Métier aux nombres",
+      "latin": "Tela Numerorum",
+      "summary": "Un ruban en accordéon traverse une machine à calculer de conte.",
+      "visual": "Allure de machine de bureau ; rouleau visible, ruban troué en diagonale, roue ouverte.",
+      "region": "Atelier du Calcul Tissé",
+      "star": "Dent-des-Suites",
+      "legend": "Yma confia une recette à son métier à nombres. Il produisit une liste précise de cases vides, car elle avait oublié de lui dire quand s’arrêter. Sa petite sœur se blottit contre le bâti et suivit les trous du doigt, à rebours. À l’endroit où elle se trompa, la recette devint beaucoup plus courte. Le ruban fut conservé longtemps, et le dîner sauvé par une tartine.",
+      "trivia": "En 1843, Ada Lovelace publia une traduction d’un article de Luigi Menabrea sur la machine analytique de Charles Babbage, enrichie de notes qu’elle rédigea elle-même.",
+      "anecdote": "Le brevet du métier imaginaire réserve une place particulière à la première tartine de dépannage.",
+      "alt": "Un haut châssis d’engrenages laisse sortir un ruban plié et troué se déroulant vers la droite.",
+      "paths": "M13 21 49 21 56 34 55 80 46 86 13 83 7 73 7 33Z M13 33 49 33 49 76 13 75Z M14 41 22 38 29 44 24 52 15 50Z M33 58 45 58 45 66 33 66Z M31 26 58 16 70 27 60 41 74 50 88 47 95 61 88 76 71 67 77 57 63 48 49 50 M56 29 60 31 M63 43 66 45 M78 57 82 56 M82 67 86 69",
+      "focus": [
+        45.0,
+        66.0
+      ],
+      "sources": [
+        {
+          "title": "Computer History Museum, Ada Lovelace et la machine analytique",
+          "url": "https://www.computerhistory.org/babbage/adalovelace"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "legacyName": "Ada Lovelace"
+    },
+    {
+      "name": "Le Bec de la presse",
+      "latin": "Rostrum Typi",
+      "summary": "Un bâti serre une page qui se déplie au premier rayon.",
+      "visual": "Structure rectangulaire dissymétrique, vis ondulée et papier déporté à droite.",
+      "region": "Cour des Feuilles Reprises",
+      "star": "Écrou-Minuit",
+      "legend": "Dans la cour, une presse servait à aplatir les feuilles de chou. Tessa y essaya des lettres découpées dans de vieux boutons. Le premier tirage montra surtout une tache d’encre, que son petit frère prit pour un corbeau. Ils gardèrent le corbeau à côté des caractères et inventèrent ensemble un alphabet dont une lettre n’apparaît que lorsque l’on rate son geste. La place réclama aussitôt d’autres affiches.",
+      "trivia": "La presse du conte autorise seulement les affiches susceptibles de faire lever deux paires d’yeux au même moment. Les affiches publicitaires y restent blanches.",
+      "anecdote": "Tessa ne fut jamais tout à fait sûre d’avoir imprimé un corbeau ; son frère ne lui demanda pas de preuve.",
+      "alt": "Un bâti à deux montants, une vis centrale et une feuille pointue sortant à droite sous le plateau.",
+      "paths": "M12 19 24 15 75 18 80 23 78 30 67 30 67 66 76 69 76 82 15 82 15 70 22 66 22 30 12 30Z M38 24 48 22 53 27 47 33 52 38 45 43 50 49 41 55 M26 55 57 55 63 60 59 65 27 64Z M41 67 55 68 68 63 86 57 92 64 87 72 70 76 45 74Z M9 86 81 86",
+      "focus": [
+        47.0,
+        33.0
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Lanterne pliable",
+      "latin": "Lanterna Compressa",
+      "summary": "Une lanterne de voyage s’ouvre comme un soufflet.",
+      "visual": "Intérieur trapézoïdal en accordéon et poignée inclinée ; grand triangle clair projeté au sol.",
+      "region": "Carrefour des Veilles",
+      "star": "Vitre-à-Pli",
+      "legend": "On proposa à Salim de partir avec un grand coffre de chandelles. Il choisit une petite lanterne de toile que sa mère savait fermer d’une seule main. Le vent l’éteignit sur le pont, tandis qu’un voyageur s’arrêtait à sa lueur disparue. Salim ne put le guider qu’en lui parlant. Il rentra avec une invention réparable et l’idée qu’un chemin peut aussi être éclairé par une voix.",
+      "trivia": "Dans cette fiction, la lanterne se replie sur une poignée que l’on reconnaît au toucher. Le chemin raconté ne nécessite aucune véritable flamme.",
+      "anecdote": "Une nuit sans lanterne est devenue un jour de fête sur le pont du récit.",
+      "alt": "Une lanterne accordéon à anse diagonale laisse s’échapper un faisceau triangulaire.",
+      "paths": "M32 22 25 14 32 7 45 7 57 15 55 22 M20 23 66 23 72 31 71 61 76 70 72 76 17 76 15 69 22 60 22 32Z M24 34 62 36 31 42 66 48 31 53 62 59 23 65 M71 41 91 33 96 62 73 56 M76 61 90 74 96 76",
+      "focus": [
+        66.0,
+        23.0
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Roue des souvenirs",
+      "latin": "Rota Mementi",
+      "summary": "Une bande à cases transforme de petits gestes en séquence.",
+      "visual": "Double couronne vue de biais, ruban latéral à images et pommeau de manivelle courbé.",
+      "region": "Passage des Vues Brèves",
+      "star": "Manivelle-Aune",
+      "legend": "Legrand voulait montrer à sa sœur comment leur grand-père nouait ses lacets. Il revint avec une bande de dessins ; il manquait exactement celui où le lacet disparaissait sous la boucle. Elle tourna quand même la manivelle et inventa le geste absent. Lorsque leur grand-père vit le résultat, il abandonna sa propre méthode et apprit la nouvelle. Le mode d’emploi resta collé au chambranle grâce à une épingle.",
+      "trivia": "Le carrousel de cette aventure a une case réservée aux gestes perdus. Les enfants échangent ce qu’ils croient avoir vu avant de recommencer.",
+      "anecdote": "Legrand laissa exprès le manche rond assez bas pour que sa sœur puisse tourner sans chaise.",
+      "alt": "Une roue à double contour dotée d’une manivelle entraîne un ruban incliné à plusieurs cases.",
+      "paths": "M20 24 32 17 51 18 63 28 68 43 65 60 53 73 36 76 21 69 12 53 12 38Z M27 31 39 25 53 30 60 43 54 62 39 68 25 62 20 45Z M39 44 43 39 49 43 46 48 41 49Z M46 48 55 55 61 51 70 60 75 55 81 58 M58 28 80 14 91 18 95 29 78 48 66 56 M69 25 79 31 M77 20 86 25 M67 39 75 45",
+      "focus": [
+        43.0,
+        39.0
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Pince à distance",
+      "latin": "Forceps Distans",
+      "summary": "Une pince articulée reprend des objets à côté d’un obstacle.",
+      "visual": "Bec à deux dents et longues diagonales brisées ; poignée en boucle et grand espace vide.",
+      "region": "Passerelle des Mains Courtes",
+      "star": "Goupille-Basse",
+      "legend": "Le maître du grenier mesurait la réussite à la taille des objets que l’on pouvait soulever. Sa fille demanda plutôt si l’on saurait reprendre un petit bol sans en renverser les miettes. Ses premières pinces écrasèrent deux pommes et ne déplacèrent pas le bol. En changeant la courbe des dents et en attendant que son père le stabilise, elle ramena la vaisselle sans qu’un seul oiseau l’entende.",
+      "trivia": "Au grenier fictif, c’est un bol fragile qui sert de récompense. L’exploit disparaît de l’affiche si le bol parvient cassé en bas de l’échelle.",
+      "anecdote": "Le père réclama les deux pommes abîmées pour sa tarte au lieu de recommencer le concours.",
+      "alt": "Une longue pince à charnière se termine par deux mors courbes au-dessus d’un petit bol.",
+      "paths": "M4 13 9 10 16 12 28 24 33 31 47 38 59 43 66 41 74 32 82 34 78 40 70 46 75 48 81 54 89 53 86 59 77 62 66 55 59 51 47 46 32 36 23 32 11 28 4 21Z M9 17 14 16 23 25 17 24 11 22Z M32 31 38 31 44 38 42 42 M68 71 90 70 85 77 81 82 72 82 68 78Z",
+      "focus": [
+        59.0,
+        43.0
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Boîte à vent",
+      "latin": "Arca Ventorum",
+      "summary": "Des soufflets entraînent un mobile, pas une machine de force.",
+      "visual": "Plusieurs plis ouverts sous une boîte à charnière ; trois flèches extérieures plus fines.",
+      "region": "Jardin des Outils Légers",
+      "star": "Pli-Tiède",
+      "legend": "Une fillette recueillait le vent, disait-elle, pour une amie qui ne sortait plus. Dans sa boîte, une paire de planchettes et un linge cousu ne gardaient rien. Mais près du lit elles soulevaient un petit mobile de feuilles. L’amie demanda qu’on laisse la boîte entre elles plutôt qu’à la fenêtre. La fillette comprit ce jour-là que son Éole transportait surtout l’envie de venir rendre visite.",
+      "trivia": "L’étiquette de l’objet imaginaire dit « Ouvert de préférence à deux ». Les feuilles du mobile sont en papier et ne quittent jamais la ficelle.",
+      "anecdote": "Une troisième personne était autorisée à ouvrir la boîte si elle venait raconter quelque chose de drôle.",
+      "alt": "Un soufflet à quatre plis et à poignées rondes souffle vers un mobile suspendu au-dessus.",
+      "paths": "M13 54 23 48 64 51 74 58 63 66 25 69 13 64Z M23 48 25 40 60 44 64 51 M24 42 21 33 52 31 61 44 M24 33 22 24 44 19 51 31 M28 20 17 15 16 9 27 8 38 15 M67 58 82 52 86 55 81 59 M65 66 78 68 82 72 76 74 M77 17 84 20 91 16 M84 20 81 32 88 29 84 20 93 29 90 35",
+      "focus": [
+        23.0,
+        48.0
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Pont d’un tiroir",
+      "latin": "Pons Loculi",
+      "summary": "Un croquis de pont pliant tient sous une planchette.",
+      "visual": "Accordéon horizontal à croisillons, ancrages de masses différentes et marches à droite.",
+      "region": "Rivage des Mécaniques",
+      "star": "Traverse-Petite",
+      "legend": "Lorsqu’on ferma la passerelle, les enfants du quai n’acceptèrent pas qu’il faille quitter leur cour pour voir l’eau. Inès sortit de l’école avec un plan qui tenait dans un tiroir. Les adultes trouvèrent d’abord comique sa maquette en bâtonnets tachés de confiture. Puis ils la déplièrent : chacun pouvait tenir une extrémité. Le véritable pont viendrait plus tard ; cette nuit-là, personne ne rentra par le même chemin.",
+      "trivia": "Le petit pont de cette fiction était conçu pour être replié à deux. On le reconnaît à ses deux bouts qui ne se ressemblent pas.",
+      "anecdote": "Pour reproduire la maquette racontée, les enfants exigeaient une tache de confiture exactement au milieu.",
+      "alt": "Une chaîne de croisillons horizontaux relie une lourde boîte à trois petites marches suspendues.",
+      "paths": "M6 45 21 45 21 65 8 68 4 61Z M21 47 35 41 50 48 66 40 82 48 90 41 M21 62 35 56 50 63 66 55 82 63 91 54 M21 47 35 56 50 48 66 55 82 48 91 54 M21 62 35 41 50 63 66 40 82 63 90 41 M86 63 96 66 96 71 90 72 90 78 85 79 85 83 77 84",
+      "focus": [
+        50.0,
+        48.0
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Bouée à messages",
+      "latin": "Bulla Tabellaria",
+      "summary": "Un flotteur surmonté d’une aile porte une enveloppe.",
+      "visual": "Corps annulaire facetté, jambage vertical et grand aileron triangle au-dessus de vagues courtes.",
+      "region": "Canal des Choses Perdues",
+      "star": "Anneau-du-Courrier",
+      "legend": "Sur le canal, Tim oubliait toutes les phrases qu’il avait préparées en rentrant du marché. Il cousit une poche à un flotteur et y glissa le premier message qui comptait. On remonta la corde de l’autre côté ; le papier avait pris l’eau, sauf un espace blanc. La voisine le compléta avec le mot auquel elle songeait. Depuis, leur poste inventée fonctionne mieux quand la marée abîme un morceau de lettre.",
+      "trivia": "Les enveloppes de la bouée imaginaire circulent à même la corde, pas dans la nature. Aucun papier n’est censé disparaître en route.",
+      "anecdote": "Le premier message conservé dit seulement « demain », et les deux rives ont respecté le rendez-vous.",
+      "alt": "Une bouée à anneau sur plusieurs vagues, surmontée d’un aileron et d’une petite enveloppe.",
+      "paths": "M29 57 43 46 62 45 73 52 80 62 76 73 63 81 44 78 31 72Z M43 60 53 55 65 59 69 65 62 70 47 69Z M52 46 54 17 66 25 80 42 54 37 52 46 M59 24 62 32 73 36 M17 33 37 34 37 47 17 46Z M17 34 27 41 37 34 M10 82 22 78 35 84 53 87 68 85 88 77 95 80 M17 90 31 91 45 95 68 92",
+      "focus": [
+        62.0,
+        70.0
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "L’Outil aux deux manches",
+      "latin": "Instrumentum Bimanum",
+      "summary": "Une pince à rivet ne peut se refermer qu’à deux.",
+      "visual": "Deux poignées sinueuses s’écartent vers le bas ; le pivot reçoit la lumière principale.",
+      "region": "Maison des Apprentis",
+      "star": "Rivet-Acier",
+      "legend": "Le nouvel apprenti tira de toutes ses forces sur le manche. L’outil lui rendit un bruit sec, mais le clou ne bougea pas. Sa voisine attrapa l’autre prise sans faire de remarque. Ils apprirent à pousser en même temps en comptant les carreaux du sol plutôt qu’en criant. Quand on voulut remplacer leur vieux levier, la patronne garda la poignée fendue : elle s’ajustait exactement aux doigts de la voisine.",
+      "trivia": "Le dessin de cette pince est fictif : il ne présente ni proportions mécaniques ni règle d’atelier, seulement la rencontre de deux gestes.",
+      "anecdote": "Les apprentis n’avaient pas de mot pour dire « ensemble » ; ils appelaient cela compter trois carreaux.",
+      "alt": "Deux longs manches courbes se rejoignent sur un pivot circulaire, sous deux mâchoires écartées.",
+      "paths": "M18 88 10 84 11 73 20 61 30 52 39 43 45 34 38 23 31 18 29 10 38 13 46 20 51 30 57 20 67 13 77 10 75 17 66 20 58 34 65 45 74 52 83 63 90 80 88 89 80 91 73 83 71 71 61 59 51 46 42 60 30 72 24 85Z M45 34 48 29 55 29 58 34 55 41 50 43 44 38Z M17 81 21 70 29 63 M79 76 84 82",
+      "focus": [
+        58.0,
+        34.0
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    }
+  ]
+}
