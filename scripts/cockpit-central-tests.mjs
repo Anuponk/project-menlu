@@ -35,6 +35,49 @@ const healthy = overviewCards(
   true,
 );
 assert.equal(healthy.find(({ id }) => id === 'availability').color, 'green');
+
+// #1215: thresholds, coverage, freshness and the GitHub supplement.
+const uptimeCard = (availability) =>
+  overviewCards(
+    { asOf, availability: { expected: 288, lastWorkerAt: asOf, ...availability } },
+    day,
+    true,
+  ).find(({ id }) => id === 'availability');
+assert.equal(uptimeCard({ samples: 288, successful: 287 }).color, 'orange');
+assert.equal(uptimeCard({ samples: 288, successful: 286 }).color, 'orange');
+assert.equal(uptimeCard({ samples: 288, successful: 285 }).color, 'red');
+assert.equal(uptimeCard({ samples: 1000, expected: 1000, successful: 999 }).color, 'green');
+assert.equal(uptimeCard({ samples: 1000, expected: 1000, successful: 998 }).color, 'orange');
+assert.equal(uptimeCard({ samples: 1000, expected: 1000, successful: 990 }).color, 'orange');
+assert.equal(uptimeCard({ samples: 1000, expected: 1000, successful: 989 }).color, 'red');
+assert.equal(uptimeCard({ samples: 274, successful: 274 }).color, 'green');
+const sparse = uptimeCard({ samples: 273, successful: 273 });
+assert.equal(sparse.color, 'gray');
+assert.equal(sparse.value, '—');
+assert.equal(sparse.status, 'Couverture insuffisante');
+assert.equal(
+  uptimeCard({ samples: 288, successful: 288, lastWorkerAt: '2026-03-29T22:09:59Z' }).color,
+  'gray',
+);
+assert.equal(
+  uptimeCard({ samples: 288, successful: 288, lastWorkerAt: '2026-03-29T22:10:00Z' }).color,
+  'green',
+);
+assert.equal(uptimeCard({ samples: 288, successful: 288, lastWorkerAt: null }).color, 'gray');
+const supplemented = uptimeCard({
+  samples: 273,
+  successful: 273,
+  appoint: { samples: 3, successful: 2, gapSamples: 2, gapFailures: 1 },
+});
+assert.equal(supplemented.color, 'gray');
+assert.match(
+  supplemented.detail,
+  /273 \/ 288 sondes o2switch · appoint GitHub 3, 1 échec\(s\) hors couverture o2switch/,
+);
+assert.equal(
+  uptimeCard({ samples: 288, successful: 288, appoint: { samples: 0 } }).detail,
+  '288 / 288 sondes o2switch',
+);
 assert.equal(
   overviewCards(
     { asOf, dataStart: '2026-03-01', activity: { current: 1, reference: 9 } },

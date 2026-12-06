@@ -135,6 +135,16 @@ export function capacityStatus(rows, asOf) {
   };
 }
 
+// #1215: the GitHub supplement is reported beside the ratio, never inside it.
+function availabilityAppoint(appoint) {
+  if (!(appoint?.samples > 0)) return '';
+  const failures =
+    appoint.gapFailures > 0
+      ? ', ' + number(appoint.gapFailures) + ' échec(s) hors couverture o2switch'
+      : '';
+  return ' · appoint GitHub ' + number(appoint.samples) + failures;
+}
+
 export function overviewCards(data, period, compare) {
   const { activity = {}, sync = {}, availability = {}, incidents = [], asOf } = data;
   const hasCoverage =
@@ -142,6 +152,7 @@ export function overviewCards(data, period, compare) {
     availability.samples >= Math.ceil(availability.expected * 0.95) &&
     fresh(availability.lastWorkerAt, asOf, 20);
   const uptime = hasCoverage ? rate(availability.successful, availability.samples) : null;
+  const appoint = availabilityAppoint(availability.appoint);
   const confirmed = sync.terminal >= 10 ? rate(sync.success, sync.terminal) : null;
   const persistent = sync.persistent ?? 0;
   const temporary = sync.temporary ?? 0;
@@ -161,7 +172,11 @@ export function overviewCards(data, period, compare) {
       value: percent(uptime),
       color: uptime == null ? 'gray' : uptime >= 99.9 ? 'green' : uptime >= 99 ? 'orange' : 'red',
       detail:
-        number(availability.samples) + ' / ' + number(availability.expected) + ' sondes o2switch',
+        number(availability.samples) +
+        ' / ' +
+        number(availability.expected) +
+        ' sondes o2switch' +
+        appoint,
       status: uptime == null ? 'Couverture insuffisante' : 'Fenêtre glissante',
       target: 'health',
     },
@@ -233,8 +248,9 @@ export function overviewCards(data, period, compare) {
 
 export const kpiRules = {
   availability: [
-    'Sondes OK / sondes valides uniques, 24 h UTC.',
-    'Vert ≥99,9 %, orange ≥99 %, rouge <99 %. Gris sous 95 % de couverture ou après 20 min sans sonde o2switch.',
+    'Sondes o2switch OK / sondes o2switch valides, un créneau de 5 min au plus, sur les 288 créneaux des 24 h glissantes qui précèdent le créneau en cours.',
+    'Vert ≥99,9 % (aucun échec sur 288), orange ≥99 % (au plus 2 échecs), rouge <99 %. Gris sous 95 % de couverture (274 créneaux) ou après 20 min sans sonde o2switch.',
+    'L’appoint GitHub est affiché à part et n’entre pas dans le ratio. La dernière sonde et les incidents restent indépendants du ratio.',
   ],
   sync: [
     'Comptes distincts signalés par hydratation ou outbox. Le taux couvre les issues terminales d’hydratation hors réseau/offline.',

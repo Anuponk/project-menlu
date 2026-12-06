@@ -3111,7 +3111,7 @@ Run node scripts/seasonal-events-tests.mjs, node scripts/organic-acquisition-tes
 
 ## Cockpit Central (#1213)
 
-Run `node scripts/cockpit-central-tests.mjs` and the registered Chromium suite `cockpit-central-browser-tests.mjs`. The existing canonical-ledger job creates an isolated database, applies the cockpit migration twice and runs `fixtures/cockpit-central.sql`. All accounts are synthetic. See [Cockpit Central](COCKPIT_CENTRAL_1213.md).
+Run `node scripts/cockpit-central-tests.mjs` and the registered Chromium suite `cockpit-central-browser-tests.mjs`. The existing canonical-ledger job creates an isolated database, applies the cockpit migration twice and runs `fixtures/cockpit-central.sql`, then applies `20261206120000_cockpit_availability_1215.sql` twice and runs `fixtures/cockpit-availability-1215.sql` (#1215: repetition, six-minute delay, sample older than 20 minutes, unknown source, one row per slot whatever the arrival order, 288-slot sliding window and its edges, empty slots, 99.9 %/99 % counts, GitHub supplement kept outside the ratio, seven-day retention, index range read, wrapper rights). All accounts are synthetic. See [Cockpit Central](COCKPIT_CENTRAL_1213.md).
 
 Capacity and release proofs (#1217): run `node scripts/cockpit-operations-tests.mjs` and the registered Chromium suite `cockpit-operations-browser-tests.mjs`. The canonical-ledger job replays `20261206150000_cockpit_capacity_versions_1217.sql` twice in its own database and runs `fixtures/cockpit-capacity-versions.sql`.
 
