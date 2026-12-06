@@ -1,6 +1,6 @@
 -- #1209 · Joueurs 360° : indicateurs par compte réutilisant les journaux existants.
 -- Se rejoue après scripts/fixtures/cockpit-players-window.sql et deux applications de
--- supabase/migrations/20261206100000_cockpit_players_360_1209.sql. Données synthétiques.
+-- supabase/migrations/20261206180000_cockpit_players_360_1209.sql. Données synthétiques.
 reset role;
 alter table lumen_commands.commerce_events add column if not exists kind text;
 create table if not exists lumen_commands.native_days(user_id uuid,day date,native_version text,primary key(user_id,day));

@@ -1400,6 +1400,8 @@ drawer.addEventListener('click', (event) => {
   if (b && owner) activate(b.dataset.action, b.dataset.value);
 });
 drawer.addEventListener('close', () => {
+  // The close event is queued: a drawer reopened meanwhile keeps its new content.
+  if (drawer.open) return;
   details++;
   q('#drawer-content').replaceChildren();
 });

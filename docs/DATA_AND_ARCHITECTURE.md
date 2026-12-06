@@ -155,9 +155,9 @@ user-owned authority table and its private originals.
 - **`p_live`:** the window ends now and covers as many 24-hour days as the closed period asked. Without it, the window keeps whole Europe/Paris days.
 - **`p_active`:** the list keeps accounts that began a campaign attempt or started a daily challenge in the window.
 - **`real_player`:** an account that holds an internal capability stays hidden from the player list unless it also holds this capability in `lumen.internal_capabilities`. The capability grants nothing else.
-- **CI check:** `scripts/fixtures/cockpit-players-window.sql` is replayed locally only; workflows are frozen (#1039).
+- **CI check:** `scripts/fixtures/cockpit-players-window.sql` is replayed by the canonical-ledger Joueurs 360° step (#1209).
 
-`20261206100000_cockpit_players_360_1209.sql` (#1209) replaces only `lumen_cockpit.players`, same signature. Each listed row adds `days` (J−6…J0 minutes), `daily`, `commerce` and `android`; the detail adds quests, screens and quota attempts; the answer adds `sources` (first Paris day of each journal, so absence of measure stays null). Read-only, no table or collection; rollback = reapply `20261204210000`. Fixture: `scripts/fixtures/cockpit-players-360.sql` (local replay). Contract: [ANALYTICS_1209](ANALYTICS_1209.md).
+`20261206180000_cockpit_players_360_1209.sql` (#1209) replaces only `lumen_cockpit.players`, same signature. Each listed row adds `days` (J−6…J0 minutes), `daily`, `commerce` and `android`; the detail adds quests, screens and quota attempts; the answer adds `sources` (first Paris day of each journal, so absence of measure stays null). Read-only, no table or collection; rollback = reapply `20261204210000`. Fixture: `scripts/fixtures/cockpit-players-360.sql`, replayed by the canonical-ledger job after the #1213 chain and `cockpit-players-window.sql`. Contract: [ANALYTICS_1209](ANALYTICS_1209.md).
 
 ## Cockpit capacity readings and release proofs (#1217)
 

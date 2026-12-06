@@ -9,7 +9,7 @@ par l'explorateur (#1216). Lot de l'EPIC #1213.
 
 Une lecture groupée par page de 25 comptes, `public.lumen_admin_cockpit_players`
 (signature inchangée, fonction privée remplacée par
-`20261206100000_cockpit_players_360_1209.sql`). Pas de polling, pas de collecte.
+`20261206180000_cockpit_players_360_1209.sql`). Pas de polling, pas de collecte.
 
 | Colonne | Source existante | Règle |
 |---|---|---|
@@ -111,7 +111,7 @@ Toute collecte ci-dessous exige une validation explicite avant implémentation.
 - SQL : `scripts/fixtures/cockpit-players-360.sql` (refus non-admin, déduplication
   canonique/legacy, J0 à zéro, 30 jours non mesurés, tentative sans reçu non qualifiée
   d'abandon, détail absent de la liste, comptes internes exclus puis inclus). Rejouée
-  localement après `cockpit-players-window.sql` ; les workflows restent gelés (#1039).
+  après `cockpit-players-window.sql` par le job canonical-ledger.
 - Node : `scripts/cockpit-central-tests.mjs` ; Chromium :
   `scripts/cockpit-central-browser-tests.mjs`.
 - Production : la migration doit précéder la publication Web, sur accord du
