@@ -34,6 +34,7 @@ import {addDays,createDailyClient,dailyBounds,dailyQuest,parisDay} from '../camp
 import {dailyErrorMessage,formatDailyDate,formatRemaining,renderDailyBoard,renderDailyWeek,formatWeekRange} from './daily-view.js';
 import {summarizeWeek,weekMonday,weekNavigation} from '../campaign/daily-week.js';
 import {setupDailyRecaps} from './daily-recaps.js';
+import {setupDailyMorning} from './daily-morning.js';
 import {officialTimingSupported,refreshOfficialTimingSupport} from '../persistence/official-time.js';
 import {createRankingClient} from '../persistence/ranking.js';
 import {setupSocialHub} from './social-hub.js';
@@ -2902,7 +2903,13 @@ async function retryGuestClaims(){
   // nickname completion.
  }finally{claimingDailyGuest=false}
 }
-let dailyRecaps=null;
+let dailyRecaps=null,dailyMorning=null;
+// The morning recap (V2) goes first; the recap or Monday closure is woken once its
+// reads are over and again when it closes, so two pop-ups never stack.
+function wakeDailyPopups(){
+ if(!dailyMorning){void dailyRecaps?.wake();return}
+ void dailyMorning.wake().finally(()=>{if(!dailyMorning.open())void dailyRecaps?.wake()});
+}
 let dailyBannerTimer=null,dailyEntryRequest=0,dailyEntryTimer=null;
 // Measurement reuses the existing app_opened envelope (no new event name, no
 // new collection): surface=daily + daily_action. Disabled collection stays off.
@@ -3113,8 +3120,8 @@ async function refreshDailyEntry(){
    :t('daily.entryDate',{date:dailyDate(today.day),duration:dailyDuration(Date.parse(today.closes_at)-Date.parse(today.server_now))});
   if(week){week.hidden=!today?.enabled||!lumenUser;week.onclick=()=>openDailyWeek(today.day,'quests')}
   renderDailyChip(today,owner);
-  void dailyRecaps?.wake();
   dailyQuestToday=today;
+  wakeDailyPopups();
  }catch{if(current()){entry.hidden=true;if(week)week.hidden=true;renderDailyChip(null,owner);dailyQuestToday=null}}
  finally{
   if(current()){
@@ -7909,20 +7916,30 @@ function reloadWhenSafe(){
  updateAuthUI();
 }
 window.addEventListener('online',()=>{if(!networkUnavailable)return;clearTimeout(networkProbeTimer);networkProbeTimer=null;scheduleNetworkProbe(1000)});
-dailyRecaps=setupDailyRecaps({document,t,locale:dailyLocale,formatDuration,
- // #1151: in V2 the only ranking pop-up is the week closure (#1124); a day or week
- // board is consulted in Défis, never shown on its own during the week.
- accept:recap=>!v2Shell.active()||recap.kind==='week_closure',
- context:()=>({owner:lumenUser?.id,client:lumenSupabase,day:parisDay(),safe:
-  !qaActive&&cloudProfileReady&&!authSessionPending&&!socialChallenge&&
+// Idle Mon ciel: the only moment a daily pop-up (recap, closure, morning) may open.
+const dailyPopupSafe=()=>!qaActive&&cloudProfileReady&&!authSessionPending&&!socialChallenge&&
   document.visibilityState==='visible'&&navigator.onLine!==false&&
   document.getElementById('mapModal')?.hidden===false&&
   !['RUNNING','PAUSED'].includes(attemptEngine.snapshot()?.state)&&
   // #1101: #successOverlay is shown by its class, never by [hidden]: judge it as
   // the V2 shell does, otherwise no recap or closure could ever appear.
-  ![...document.querySelectorAll('[role="dialog"]:not([hidden]),[role="alertdialog"]:not([hidden])')].some(node=>node.id!=='mapModal'&&isV2Visible(node))}),
+  ![...document.querySelectorAll('[role="dialog"]:not([hidden]),[role="alertdialog"]:not([hidden])')].some(node=>node.id!=='mapModal'&&isV2Visible(node));
+const playDailyFromPopup=()=>{trackDaily('chip_opened');if(v2PlayHomeState().daily?.state==='done')void showDailyResultReadOnly();else handOffDaily()};
+// V2 morning recap: yesterday's result and podium, the reminder band, then « Jouer ».
+// It opens before the Monday closure, which follows once it is closed.
+dailyMorning=setupDailyMorning({document,storage:localStorage,t,locale:dailyLocale,formatDuration,
+ readBoard:day=>dailyClient.board(day),pushOffer:dailyPushSettings,onPlay:playDailyFromPopup,
+ onClosed:()=>void dailyRecaps?.wake(),
+ context:()=>({owner:lumenUser?.id,client:lumenSupabase,day:dailyQuestToday?.day,
+  enabled:v2Shell.active()&&!!dailyQuestToday?.enabled&&dailyQuestToday?.day===parisDay(),
+  localToday:v2PlayHomeState().daily?.state??'open',safe:dailyPopupSafe()})});
+dailyRecaps=setupDailyRecaps({document,t,locale:dailyLocale,formatDuration,
+ // #1151: in V2 the only ranking pop-up is the week closure (#1124); a day or week
+ // board is consulted in Défis, never shown on its own during the week.
+ accept:recap=>!v2Shell.active()||recap.kind==='week_closure',
+ context:()=>({owner:lumenUser?.id,client:lumenSupabase,day:parisDay(),safe:dailyPopupSafe()}),
  read:()=>dailyClient.recap(),celebrate:()=>victorySound(),
- playDaily:()=>{trackDaily('chip_opened');if(v2PlayHomeState().daily?.state==='done')void showDailyResultReadOnly();else handOffDaily()},
+ playDaily:playDailyFromPopup,onClosed:()=>void dailyMorning?.wake(),
  ownerChanged:()=>{dailyWeekRequest++;dailyFinalBoards.clear();closeDailyDay();document.getElementById('dailyWeekModal').hidden=true},
  openBoard:async recap=>{
   await openDailyWeek(parisDay(),'recap',weekMonday(recap.day));
@@ -7931,12 +7948,12 @@ dailyRecaps=setupDailyRecaps({document,t,locale:dailyLocale,formatDuration,
 });
 observeForV2Hints(document.getElementById('mapModal'),{attributes:true,attributeFilter:['hidden']});
 observeForV2Hints(document.getElementById('v2PlayHome'),{attributes:true,attributeFilter:['hidden']});
-new MutationObserver(()=>void dailyRecaps.wake()).observe(document.getElementById('mapModal'),{attributes:true,attributeFilter:['hidden']});
-document.addEventListener('visibilitychange',()=>void dailyRecaps.wake());
-document.addEventListener('lumen:profile-ready',()=>void dailyRecaps.wake());
+new MutationObserver(wakeDailyPopups).observe(document.getElementById('mapModal'),{attributes:true,attributeFilter:['hidden']});
+document.addEventListener('visibilitychange',wakeDailyPopups);
+document.addEventListener('lumen:profile-ready',wakeDailyPopups);
 // #1194: the invitation needs a verified profile; Mon ciel may have opened before it.
 document.addEventListener('lumen:profile-ready',()=>{reportPlayNativeSession();void maybeShowPlayInvitation()});
-void dailyRecaps.wake();
+wakeDailyPopups();
 const accountSessionStart=previewDay?null:initializeAccountSession();
 if(accountSessionStart)void accountSessionStart.then(async()=>{
  await gameBoot;queueUxVariant();

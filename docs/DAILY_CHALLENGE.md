@@ -363,6 +363,27 @@ affichée avant (jour ou « Ma semaine »), dans la même semaine et avec le mê
 filtre Général / Mes amis. « Réessayer » reste réservé à un échec de chargement
 d'un jour disponible (`v2-week-chrono-browser-tests.mjs`, scénario 03b).
 
+**V2 : récap du matin.** À la première ouverture de Lumen d'un jour de Paris, un
+compte connecté voit un pop-up « Le défi d'hier » (`src/ui/daily-morning.js`) : son
+résultat (temps et rang sur le nombre de classés, « Tu ne l'as pas terminé » ou « Tu ne
+l'as pas joué »), le podium général d'hier, puis le bandeau de rappel quotidien
+(`#dailyPushOffer`, prêté par `dailyPushSettings.morningOffer`) et un seul bouton
+« Jouer le défi du jour ». Il est affiché qu'il ait joué ou non. Avant 6 h (Paris),
+le classement est marqué provisoire. Une journée sans podium ni partie du joueur
+n'affiche que le rappel et « Jouer » ; sans rappel à proposer (déjà actif sur cet
+appareil, non compatible, service indisponible), aucun pop-up. « Plus tard » masque
+le bandeau pour ce jour seulement ; il est reproposé le lendemain. Les invités ne le
+voient pas. Aucun pop-up si le défi du jour est déjà entamé ou terminé, sur cet
+appareil (marques locales, sans lecture) ou sur un autre (`my_run` du jour).
+
+Bornes Free-first : au plus deux lectures `lumen_daily_board` (aujourd'hui, puis
+hier) et une lecture `lumen_daily_push_v1` par compte, appareil et jour de Paris ;
+le jour vu est mémorisé dans `lumenDailyMorningV1:<compte>`. Aucune migration.
+Même condition de ciel inactif que les bilans ; le lundi, le récap du matin passe
+avant le pop-up de clôture, qui suit sa fermeture. Tests : `daily-morning-tests.mjs`
+(planification, contenu FR/EN/ES, bandeau), `v2-morning-recap-browser-tests.mjs`
+(360 × 640 et 390 × 844, sans défilement). La recette sur appareil reste à faire.
+
 La migration `20261126161419_daily_weekly_recaps_1015.sql` précède le client.
 La CI SQL la rejoue deux fois, teste les égalités, la clôture, les lectures
 répétées, le filigrane multi-appareils et l'effacement. Son application en

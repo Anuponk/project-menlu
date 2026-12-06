@@ -3391,3 +3391,14 @@ html[data-ux="v2"] #v2Sky[data-mode="chapter"]:not([hidden]) {
 }
 .v2-chapter-actions .v2-chapter-explore {background:#9ee7f8;color:#082338}
 .chapter-transition[data-replay="true"] .chapter-actions {grid-template-columns:minmax(0,1fr)}
+/* V2 morning recap: yesterday's result, podium, reminder band and « Jouer » on one
+   screen without scrolling (390 × 844 and 360 × 640). */
+.daily-morning .daily-morning-card{max-height:calc(100dvh - 32px);overflow:auto;display:grid;gap:6px}
+.daily-morning .daily-morning-card h2{margin:4px 44px 0}
+.daily-morning .daily-closure-period{margin:0}
+.daily-morning .daily-morning-mine{margin:4px 0;padding:10px;font-size:17px}
+.daily-morning .daily-closure-note{margin:0;font-size:13px}
+.daily-morning-push:empty{display:none}
+.daily-morning-push .daily-push-offer:not([hidden]){margin:4px 0;padding:10px;border:1px solid #47607a;border-radius:14px;background:#14223a}
+.daily-morning-push .daily-push-offer button{min-height:44px}
+@media (max-height:700px){.daily-morning .daily-morning-card{padding:16px 14px 14px;gap:4px}.daily-morning .daily-closure-play{padding:11px}.daily-morning .lumen-podium{transform:scale(.86);margin:-8px 0}}
