@@ -1,0 +1,211 @@
+{
+  "title": "Aventure",
+  "identity": "Le rouge devient cuivre de mousqueton. Des diagonales souples lient un premier plan concret à un ailleurs lointain, avec des silhouettes creusées par les trous de carte et les arches.",
+  "colors": [
+    "#E99764",
+    "#FFE0AA"
+  ],
+  "constellations": [
+    {
+      "name": "Pirate maudit",
+      "latin": "Praedo Maledictus",
+      "summary": "Un brigantin cherche la seule île qu’il n’a pas dessinée.",
+      "visual": "Coque massive à double mât incliné, voiles irrégulières.",
+      "region": "Détroit des Rushes",
+      "star": "Hune",
+      "legend": "Le pirate emportait une carte de chaque rive et le dessin d’une île qui n’existait pas. Son équipage voulait jeter ce dessin à l’eau ; chaque fois qu’une main s’approchait du bastingage, un mât grinçait comme s’il protestait. Un soir, le vent tomba. Le pirate plia le papier en petit bateau et le posa sur l’eau. La coque de bois reprit aussitôt sa route, derrière ce guide minuscule qui n’avait emporté de l’île que deux traits de crayon.",
+      "trivia": "La malédiction inventée ne défend pas au navire d’accoster : elle lui interdit seulement les plages qu’il connaît déjà. C’est pourquoi sa carte devient progressivement plus petite à chaque nouveau voyage.",
+      "anecdote": "La figure de proue n’était pas un monstre mais une pomme de pin sculptée.",
+      "alt": "Sous deux mâts décalés et des voiles triangulaires, une coque large pointe vers la droite. Une vague brisée suit le sillage.",
+      "paths": "M9 71 L31 69 57 70 82 66 96 58 92 70 78 82 65 88 30 88 19 82 Z M34 71 L36 14 43 12 M36 18 L18 51 18 58 36 58 Z M37 26 L58 50 39 53 Z M65 70 L69 25 78 22 M68 30 L50 59 68 59 Z M70 35 L87 54 71 55 Z M19 79 L40 81 62 81 82 75 M31 88 Q18 93 9 89 L3 94 M59 88 Q77 93 90 84 Q97 84 99 81",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "legacyName": "Pirate maudit",
+      "focus": [
+        36,
+        14
+      ]
+    },
+    {
+      "name": "Le Pont des quatre nœuds",
+      "latin": "Pons Quattuor Nodorum",
+      "summary": "Une passerelle ne tient debout que si l’on marche au milieu.",
+      "visual": "Tablier incurvé, quatre attaches marquées, planches obliques.",
+      "region": "Détroit des Rushes",
+      "star": "Ancrage",
+      "legend": "Le pont devait se rompre au passage de l’explorateur. Personne n’avait prévu la jeune doublure qui vérifiait chaque nœud avant d’y poser le pied. Elle s’arrêta juste au centre, repéra une planche branlante et la tourna. Le pont cessa de trembler. La réalisatrice décida de garder la traversée et de filmer la planche fraîchement retournée pour le gros plan final. On voit alors un prénom gravé dessous : celui du charpentier que le scénario avait oublié de remercier.",
+      "trivia": "La passerelle imaginaire comptait quatre nœuds, quatre points de vue et autant de témoins. Chacun voyait une traversée différente, sauf la personne qui avait patiemment attaché les deux premières cordes.",
+      "anecdote": "Le prénom gravé au revers de la planche ne devait jamais se voir ; le plan fut conservé sans le flouter.",
+      "alt": "Deux cordes forment une flèche au-dessus de planches suspendues. Le pont s’incline légèrement et s’ancre à quatre montants.",
+      "paths": "M5 31 L10 23 14 28 12 67 6 69 Z M86 25 L92 17 96 22 95 59 88 62 Z M11 28 Q32 49 47 50 Q67 49 93 23 M12 60 Q30 71 49 73 Q71 62 91 56 M19 38 L22 64 M29 43 L32 68 M40 48 L43 71 M51 49 L55 71 M62 45 L65 67 M72 41 L75 62 M82 32 L84 58 M12 66 Q33 79 49 79 Q71 69 91 61 M6 28 L2 39 M95 22 L99 36",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        51,
+        49
+      ]
+    },
+    {
+      "name": "Le Radeau sans rive",
+      "latin": "Ratis Sine Ripa",
+      "summary": "Un petit radeau transporte une lumière au lieu d’un héros.",
+      "visual": "Cinq rondins, cordage croisé et mât bas éclairé.",
+      "region": "Sillons des Décors Noyés",
+      "star": "Veilleuse",
+      "legend": "L’héroïne mit une petite lampe à l’avant du radeau et resta sur la rive. Elle avait remarqué qu’il semblait hiératique lorsqu’on y plaçait un personnage. Libre de tout poids, le radeau se mit à tourner en aval d’une pierre, comme quelqu’un qui hésite avant de demander son chemin. La caméra suivit la lumière jusqu’au bas de l’image. Une seconde lampe répondit hors champ. Dans la copie finale, on ignore encore qui la tient, mais la rivière semble aussitôt moins large.",
+      "trivia": "Les bateliers fictifs de cette rive ne jurent que par les lampes déposées sur l’eau. Elles donnent toujours la direction inverse du courant lorsque quelqu’un a besoin qu’on l’attende un peu plus longtemps.",
+      "anecdote": "Pour la scène, on avait éteint toutes les lampes sauf celle du radeau et celle du café d’en face.",
+      "alt": "Un radeau vu en biais aligne cinq rondins noués par deux cordes. Une petite lampe se dresse près de la proue.",
+      "paths": "M10 58 L62 39 Q71 42 68 49 L16 67 Q8 67 10 58 Z M15 68 L68 49 Q76 51 74 59 L23 76 Q16 77 15 68 Z M23 77 L74 59 Q82 59 81 66 L30 84 Q23 85 23 77 Z M30 85 L81 66 Q90 67 90 74 L39 91 Q31 93 30 85 Z M40 91 L90 74 96 78 94 84 45 97 Z M23 54 L54 91 M40 48 L71 86 M55 44 L50 29 46 28 42 21 51 12 60 17 61 24 55 31 50 29 M49 24 L55 24",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        50,
+        29
+      ]
+    },
+    {
+      "name": "L’Idole du passage",
+      "latin": "Effigies Liminae",
+      "summary": "Une stèle sans visage attend que les visiteurs passent ensemble.",
+      "visual": "Monolithe étagé, trou en losange et encoches latérales.",
+      "region": "Détroit des Rushes",
+      "star": "Creux",
+      "legend": "Tout le scénario racontait la découverte d’une effigie cachée. Lorsque la lumière révéla enfin la pierre, on constata que personne n’y avait gravé de visage. L’enfant qui jouait près du décor passa sa main dans le trou central. De l’autre côté du mur, une seconde main la saisit pour l’aider à descendre. La plaque était donc une porte percée, pas un trésor. Le film laissa pourtant son titre intact : la pierre n’avait pas changé ; l’aventure avait simplement trouvé son véritable passage.",
+      "trivia": "Les graveurs du royaume imaginaire ne sculptaient les yeux qu’après le reste d’un visage. Si le visiteur trouvait l’effigie inachevée, c’était à lui de choisir ce qu’elle regarderait en premier.",
+      "anecdote": "La stèle fut classée parmi les accessoires à deux places : il fallait quelqu’un de chaque côté pour jouer son rôle.",
+      "alt": "Un monolithe symétrique monte par gradins, traversé par un trou central en losange. Deux encoches latérales laissent passer des rayons.",
+      "paths": "M26 92 L25 79 32 77 31 64 25 60 26 49 34 46 35 33 31 29 39 22 39 13 54 8 68 13 68 23 76 29 71 34 72 46 80 50 79 60 73 64 74 77 82 79 80 92 Z M54 37 L66 52 54 67 42 52 Z M33 40 L44 31 54 28 65 31 73 41 M33 73 L45 79 55 82 68 78 74 73 M26 53 L15 46 8 47 M79 53 L90 46 97 48",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        54,
+        37
+      ]
+    },
+    {
+      "name": "La Carte à fenêtre",
+      "latin": "Mappa Fenestrata",
+      "summary": "Une carte pliée montre le chemin quand on la lève au jour.",
+      "visual": "Plis en zigzag, œillet triangulaire et rivière sinueuse.",
+      "region": "Sillons des Décors Noyés",
+      "star": "Fenêtre",
+      "legend": "L’exploratrice connaissait toutes les courbes de sa carte, pourtant elle se perdait dès le premier croisement. Dans un coin du papier, une petite déchirure lui permit de voir le flanc d’une montagne. Elle fit coïncider cette silhouette avec le bord d’un pli et retrouva aussitôt l’orientation du sentier. Au lieu de refermer la carte, elle l’accrocha à une branche. Les personnages qui arrivèrent plus tard comprirent que ce trou était une fenêtre laissée ouverte à leur intention, pas une erreur à réparer.",
+      "trivia": "Dans les archives fictives du plateau, les fenêtres des cartes sont dessinées avant les chemins. Une fenêtre bien située permet de regarder ce que le cartographe ne connaissait pas encore, et ne pouvait donc pas dessiner.",
+      "anecdote": "La branche fut laissée en travers du champ pendant le générique ; la carte passa de main en main.",
+      "alt": "Une carte à trois panneaux se plie en accordéon. Un trou triangulaire s’ouvre au centre et une rivière traverse le papier.",
+      "paths": "M9 29 L33 19 60 27 90 12 91 71 64 84 38 75 10 89 Z M33 19 L38 75 M60 27 L64 84 M45 35 L55 44 43 53 Z M12 64 Q25 51 39 57 Q48 63 55 58 Q65 49 73 50 Q82 53 89 43 M73 27 L78 32 87 28 M18 38 L26 32 32 37 M69 70 L74 63 81 66",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        45,
+        35
+      ]
+    },
+    {
+      "name": "La Montgolfière des annonces",
+      "latin": "Aerostat Promulgans",
+      "summary": "Un ballon affiche le début du film avant d’en découvrir la fin.",
+      "visual": "Enveloppe en poire, fuseaux verticaux, nacelle suspendue.",
+      "region": "Détroit des Rushes",
+      "star": "Suspente",
+      "legend": "Le régisseur gonfla le ballon assez haut pour que les gens du village lisent l’heure de la séance prochaine. Une bourrasque le retourna, et l’annonce projetée sur la toile devint invisible. En dessous, la nacelle portait un petit tableau noir sur lequel quelqu’un avait inscrit : « Nous vous attendrons. » On renonça à récupérer la bannière. Le ballon s’éloigna tout doucement. Le film suivant ouvrit sur les gens qui avaient vu le tableau et choisi de monter jusqu’à la salle sans connaître exactement l’heure.",
+      "trivia": "La montgolfière inventée ne pouvait faire tenir qu’un mot sur une couture. Pour changer le titre du film, la troupe devait découdre l’enveloppe et la retourner comme on met une veste à l’envers.",
+      "anecdote": "La nacelle conservait suffisamment de craie pour que les voyageurs modifient eux-mêmes leur destination.",
+      "alt": "Une grande enveloppe ovale et côtelée s’amincit au-dessus de quatre suspentes. Une petite nacelle rectangulaire termine le dessin.",
+      "paths": "M51 7 Q27 6 12 26 Q6 45 20 61 L38 74 41 80 60 80 64 74 Q89 64 92 44 Q95 23 76 12 Q65 7 51 7 Z M51 7 Q35 27 40 56 L47 79 M51 7 Q68 27 65 52 L56 80 M51 7 Q20 26 27 52 L41 80 M51 7 Q85 25 75 53 L60 80 M41 80 L44 87 44 95 57 95 59 87 60 80 M44 87 L59 87 M18 35 Q47 44 87 33",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        47,
+        79
+      ]
+    },
+    {
+      "name": "Le Piolet des deux prises",
+      "latin": "Dolabra Gemina",
+      "summary": "Un piolet demande que l’on voie aussi les mains qui aident.",
+      "visual": "Manche long en diagonale, tête courbe et poignée striée.",
+      "region": "Arêtes de la Doublure",
+      "star": "Prise",
+      "legend": "Au sommet du décor, l’alpiniste trouva une poignée qu’il n’arrivait pas à saisir. Le plan paraissait mémorable : une main seule sortait de la brume. La doublure regarda la scène et prit le piolet par le manche, puis le tendit vers le bas. Une deuxième main se referma tout de suite dessus. En retournant la caméra, on découvrit que la personne en dessous avait stabilisé toute l’ascension. La monteuse garda les deux mains sur la même image ; aucune ne tenait le piolet pour elle seule.",
+      "trivia": "Le piolet de ce film imaginaire ne griffe jamais la glace lorsqu’on le tient à deux. On le reconnaît à ses deux marques sur le manche, celle du premier qui monte et celle du dernier à redescendre.",
+      "anecdote": "Le premier message caché sous la poignée était simplement un merci.",
+      "alt": "Un long piolet oblique porte une pointe dentée, une panne courte et cinq stries sur la poignée. Une sangle en boucle descend à gauche.",
+      "paths": "M12 20 Q35 12 53 22 L64 18 84 14 92 18 84 22 69 24 68 29 60 27 59 32 52 30 L20 89 14 93 9 89 13 83 44 26 32 25 23 29 11 27 Z M30 58 L36 62 M26 66 L32 70 M21 74 L28 78 M17 82 L23 85 M14 91 Q2 88 3 76 Q4 68 16 70 M53 22 L58 24",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        52,
+        30
+      ]
+    },
+    {
+      "name": "Le Puits du générique",
+      "latin": "Puteus Nominum",
+      "summary": "Un puits fait remonter des voix qu’on n’entendait plus.",
+      "visual": "Cercle de pierres disjoint, treuil et corde suspendue.",
+      "region": "Sillons des Décors Noyés",
+      "star": "Poulie",
+      "legend": "Le puits du décor était si peu profond qu’on aurait pu y descendre sans corde. Pourtant, à chaque essai, une voix différente remontait du fond pour citer un nom. La scripte nota tous ces noms sur une feuille. Elle reconnut celui d’une personne qui avait prêté des bottes, puis celui de l’homme qui livrait l’eau fraîche. Dès lors, on demanda à chacun de parler dans le puits en fin de journée. Au montage, l’écho ne servit pas à effrayer : il ouvrit le générique.",
+      "trivia": "Au village inventé, on dit que le puits se trompe uniquement sur les prénoms qu’on n’a jamais pris le temps de demander. Il les garde alors en suspens, au milieu de la corde.",
+      "anecdote": "L’eau du seau ne fut pas filmée ; ce qui remontait n’était pas fait pour être vu.",
+      "alt": "Un puits ovale à pierres anguleuses porte un treuil entre deux poteaux. Une corde plonge au centre et relie un petit seau.",
+      "paths": "M13 68 Q21 54 48 53 Q76 52 90 67 L87 84 Q71 95 49 95 Q24 95 14 84 Z M13 68 Q29 82 50 82 Q73 82 90 67 M24 75 L22 88 M38 80 L38 94 M55 82 L55 95 M71 79 L73 91 M82 73 L83 87 M25 70 L25 29 30 22 35 27 35 65 M69 65 L69 23 74 17 78 25 78 70 M34 39 L70 36 M40 36 L42 47 59 45 61 34 Z M51 44 L51 66 47 72 54 75 58 72 56 66 Z",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        50,
+        35
+      ]
+    },
+    {
+      "name": "Le Canoë des éclats",
+      "latin": "Linter Scintillarum",
+      "summary": "Un canoë traverse un courant plein de reflets cassés.",
+      "visual": "Fines extrémités, pagaie haute, rapides en tirets brisés.",
+      "region": "Sillons des Décors Noyés",
+      "star": "Éclaboussure",
+      "legend": "La répétition faisait du canoë un simple véhicule. Une enfant qui regardait depuis les rochers jeta un caillou dans un courant. Pour la première fois, la pagaie et le reflet n’arrivèrent pas ensemble à l’image. Le canoë semblait avancer entre deux morceaux de paysage qui se recollaient derrière lui. La lumière se mit à tomber et l’on garda la caméra au ras de l’eau. Dans le film achevé, le caillou n’apparaît jamais ; on ne voit que la question qu’il a posée au courant.",
+      "trivia": "Les canots imaginaires de ce fleuve déposent des reflets qui ne viennent pas toujours d’eux. Les enfants savent les reconnaître lorsque l’eau reproduit les fenêtres du rivage à la place du ciel.",
+      "anecdote": "Un morceau de papier argenté remplaça le caillou pour les dernières prises.",
+      "alt": "Un canoë pointu traverse trois bandes d’eau brisée. Une pagaie inclinée passe depuis l’arrière droit jusqu’au courant à gauche.",
+      "paths": "M3 52 Q18 65 45 62 Q71 60 95 43 Q88 62 71 70 Q52 80 27 75 Q10 69 3 52 Z M19 64 Q43 75 70 65 M53 62 L68 23 75 12 81 15 77 27 58 66 M18 89 L28 85 36 87 44 83 M59 85 L69 81 83 82 96 75 M4 78 L15 80 18 76 M77 53 L87 50",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        73,
+        26
+      ]
+    },
+    {
+      "name": "Le Phare de la salle vide",
+      "latin": "Pharus Aulae Vacuae",
+      "summary": "Une tour blanche balaie lentement un gradin déserté.",
+      "visual": "Corps effilé et lanterne panoramique, faisceau en coquille.",
+      "region": "Arêtes de la Doublure",
+      "star": "Lampe de rappel",
+      "legend": "Le phare devait signaler le retour du voyageur. La dernière répétition eut lieu si tard que les gradins étaient déjà vides. En traversant la salle, la lumière dessina sur les fauteuils un chemin oblique que le figurant suivit sans hésiter. Il n’avait jamais vu le phare de près. Il s’arrêta là où le rayon touchait le plancher et attendit. Au lieu de lui faire reprendre sa place, la réalisatrice s’assit au bout de la rangée et lui fit signe. Le dernier plan commençait ailleurs que prévu.",
+      "trivia": "Dans ce cinéma imaginaire, un phare peut accueillir un film autant qu’un navire. Lorsqu’il balaie un fauteuil vide, il n’essaie pas de le remplir : il vérifie qu’il reste assez de place pour quelqu’un.",
+      "anecdote": "Le figurant n’a jamais vu son visage dans le film. Il a reconnu la ligne du rayon entre les fauteuils.",
+      "alt": "Une tour claire monte avec trois anneaux ; en haut une lanterne polygonale projette deux rayons vers la droite. Des rochers étagés soutiennent la base.",
+      "paths": "M22 84 L31 68 34 51 36 33 59 33 61 51 64 68 73 84 Z M34 51 L61 51 M31 68 L64 68 M36 33 L34 20 48 9 63 20 59 33 M39 21 L59 21 58 29 40 29 Z M47 21 L48 29 M62 23 Q80 19 97 13 M60 29 Q80 34 96 42 M22 84 L8 89 7 95 38 98 57 95 78 98 91 91 73 84",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        59,
+        29
+      ]
+    }
+  ]
+}
