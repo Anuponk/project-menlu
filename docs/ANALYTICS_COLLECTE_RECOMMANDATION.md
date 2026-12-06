@@ -1,6 +1,11 @@
 # Collecte publique d'événements produit : recommandation (#708)
 
 Statut : **recommandation à arbitrer**, 21/11/2026. **Rien n'est activé.**
+Mise à jour du 6/12/2026 : le propriétaire a retenu une mesure d'audience exemptée de
+consentement limitée à `attempt_started` / `attempt_abandoned`, à une clôture de
+tentative et à la plateforme des écrans, pour les comptes connectés avec opposition
+([ANALYTICS_1251](ANALYTICS_1251.md)). Le reste de ce document (autres événements,
+invités) n'est toujours pas activé.
 L'activation reste une décision explicite du propriétaire, à prendre avec la confidentialité (#316) et la politique de conservation ([PRIVACY_RETENTION_PROPOSAL](PRIVACY_RETENTION_PROPOSAL.md)).
 Ce document ne constitue pas un avis juridique.
 

@@ -49,6 +49,7 @@ Table `lumen_commands.screen_views` (RLS, aucun accès client direct) : une lign
 - seul un lot dont l'envoi a échoué est conservé localement (clé `lumenScreenJournalV1:<compte>`, 5 lots au plus), puis retiré dès qu'il est envoyé ;
 - **aucun polling**, et aucune relance automatique après un échec : le prochain déclencheur réessaie avec le même identifiant de lot ;
 - compteurs séparés par compte ; le changement de compte remet la chaîne à zéro et abandonne ce qui était encore en mémoire.
+- #1251 : chaque envoi porte la plateforme (`web`, `android_app`, `ios_pwa` ; `unknown` avant) et, s'il y en a, les clôtures de tentatives non gagnées ; l'opposition « Mesure d'audience » de Mon espace arrête aussi ces compteurs ([ANALYTICS_1251](ANALYTICS_1251.md)).
 
 Empreinte volontairement minimale. Une première version écrivait les compteurs dans le stockage local à chaque ouverture ; sous forte charge, la suite `campaign-resume-browser-tests.mjs` échouait alors de façon répétée (progression locale préparée par le test non reprise après rechargement). Le mécanisme exact n'a pas été isolé ; l'écriture a été retirée du chemin de navigation et l'échec ne se reproduit plus. Le constat est suivi à part.
 
@@ -84,6 +85,7 @@ Le cockpit desktop propose aussi ces compteurs dans l'Explorateur (#1252) : ouve
 ## 7. Base légale et information
 
 Intérêt légitime, mesure limitée à des compteurs par compte connecté, décrite dans la politique de confidentialité (version du 1er décembre 2026, FR/EN/ES), conservation 90 jours. Décision du propriétaire du 01/12/2026 : pas d'accord préalable, comme pour le journal de la boutique.
+Depuis #1251 (6/12/2026), ces compteurs relèvent de la mesure d'audience exemptée de consentement, avec opposition par appareil, et sont purgés à 90 jours pour tous les comptes.
 
 ## 8. Coût Supabase
 

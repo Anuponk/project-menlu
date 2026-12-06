@@ -888,3 +888,14 @@ jobs:
             -f supabase/migrations/20261206210000_cockpit_explorer_suite_1252.sql \
             -f supabase/migrations/20261206210000_cockpit_explorer_suite_1252.sql \
             -f scripts/fixtures/cockpit-explorer-1252.sql
+      - name: Verify the audience measurement, attempt closures and screen platforms (#1251)
+        env:
+          PGPASSWORD: isolated-test-only
+          LUMEN_SQL_FIXTURE: '1'
+        run: |
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 \
+            -c "alter default privileges in schema public grant execute on functions to anon,authenticated" \
+            -f supabase/migrations/20261206200000_audience_measurement_1251.sql \
+            -f supabase/migrations/20261206200000_audience_measurement_1251.sql \
+            -c "alter default privileges in schema public revoke execute on functions from anon,authenticated" \
+            -f scripts/fixtures/audience-measurement-1251.sql
