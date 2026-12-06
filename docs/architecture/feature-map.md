@@ -574,4 +574,4 @@ LUMEN podium and Premium shop UI (#974/#1029/#1015, owner mock-up 27/11/2026): `
 
 ## Cockpit Central (#1213)
 
-`src/admin/*` owns the dedicated desktop shell at `/admin/`, closed-day reporting, player drilldown and Premium administration. Existing Analytics renderers supply business and health reports. See [Cockpit Central](../COCKPIT_CENTRAL_1213.md).
+`src/admin/*` owns the dedicated desktop shell at `/admin/`, closed-day reporting, player drilldown and Premium administration. Existing Analytics renderers supply business and health reports. `src/admin/operations.js` (#1217) renders Capacité & coûts and Versions & exploitation from timestamped operator readings (`20261206150000_cockpit_capacity_versions_1217.sql`). See [Cockpit Central](../COCKPIT_CENTRAL_1213.md).

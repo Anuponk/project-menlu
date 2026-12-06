@@ -109,13 +109,19 @@ export const capacityNames = {
   edge: 'Edge Functions',
   auth: 'Auth / MAU',
   storage: 'Storage',
+  actions: 'GitHub Actions',
 };
+// Completeness stays on the Supabase quotas; GitHub minutes join the limiting
+// factor when a fresh reading exists (#1217). Unavailable sources never measure.
 export function capacityStatus(rows, asOf) {
-  const current = (rows ?? []).filter((c) => fresh(c.read_at, asOf, 1440));
+  const current = (rows ?? []).filter((c) => !c.unavailable && fresh(c.read_at, asOf, 1440));
   const measured = current
     .map((c) => ({
       ...c,
-      ratio: rate(Math.max(+c.consumed, Number(c.projected ?? c.consumed)), +c.quota),
+      ratio:
+        c.consumed == null || c.quota == null
+          ? null
+          : rate(Math.max(+c.consumed, Number(c.projected ?? c.consumed)), +c.quota),
     }))
     .filter((c) => c.ratio != null)
     .sort((a, b) => b.ratio - a.ratio);

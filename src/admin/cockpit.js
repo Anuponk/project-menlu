@@ -26,7 +26,14 @@ import {
   text,
 } from './presentation.js';
 import {
-  capacity,
+  capacityFormHtml,
+  capacityPayload,
+  releaseFormHtml,
+  releasePayload,
+  renderCapacity,
+  renderReleases,
+} from './operations.js';
+import {
   overview,
   playerDetail,
   playerRows,
@@ -580,13 +587,15 @@ async function readView(expected) {
       );
     }
     case 'releases': {
-      const [version, build] = await Promise.all([
+      // One grouped read on opening: proofs, observed versions and public build.
+      const [version, releases, build] = await Promise.all([
         rpc('lumen_admin_version_health', { p_days: 7 }).catch(() => null),
+        rpc('lumen_admin_cockpit_releases', { p_actor: owner }).catch(() => null),
         fetch('/build-info.json', { cache: 'no-store' })
           .then((r) => (r.ok ? r.json() : null))
           .catch(() => null),
       ]);
-      return { version, build };
+      return { version, releases, build };
     }
     default:
       return null;
@@ -1014,34 +1023,7 @@ async function renderBusiness(data, expected) {
   if (t === 'push') push.renderPushRetention(host, internalOptions);
 }
 async function renderVersions(data, expected) {
-  const build = data.build;
-  const sha = typeof build?.sha === 'string' && /^[a-f0-9]{40}$/.test(build.sha) ? build.sha : null;
-  results.innerHTML =
-    panel(
-      'Publication et CI',
-      'Preuve Web et sources opérateur indépendantes',
-      table(
-        ['Preuve', 'Version', 'Révision'],
-        [
-          row('Web servie', build?.version, sha),
-          row('CI / build GitHub', 'Consulter le run', '—'),
-          row('Piste de test Play', 'Voir la campagne', '—'),
-        ],
-      ) +
-        '<div class="inline">' +
-        link('Historique Actions', 'https://github.com/Anuponk/project-menlu/actions') +
-        link(
-          'Campagne de test fermé #1192',
-          'https://github.com/Anuponk/project-menlu/issues/1192',
-        ) +
-        link('Mesures et outil d’invitation Play', '/admin/analytics?section=support') +
-        '</div>',
-    ) +
-    panel(
-      'Versions observées',
-      'Exposition et incidents sur les observations remontées',
-      '<div id="version-data"></div>',
-    );
+  results.innerHTML = renderReleases(data);
   const [{ renderVersionHealth }, { createTranslator }] = await Promise.all([
     import('../ui/analytics-versions.js'),
     import('../ui/i18n.js'),
@@ -1083,8 +1065,7 @@ async function render(data, expected = request) {
     );
   } else if (v === 'explorer') results.innerHTML = renderExplorer(data);
   else if (v === 'gameplay') results.innerHTML = renderGameplay(data);
-  else if (v === 'capacity')
-    results.innerHTML = capacity(data) + button('Saisir un relevé', 'capacity-form');
+  else if (v === 'capacity') results.innerHTML = renderCapacity(data);
   else if (v === 'health') await renderHealth(data, expected);
   else if (v === 'business') await renderBusiness(data, expected);
   else if (v === 'releases') await renderVersions(data, expected);
@@ -1206,40 +1187,12 @@ function exportCsv() {
   setTimeout(() => URL.revokeObjectURL(url), 1200);
 }
 function capacityForm() {
-  const choices = [
-    ['database', 'Base Postgres'],
-    ['egress', 'Egress'],
-    ['log_query', 'Log Query'],
-    ['log_ingestion', 'Log Ingestion'],
-    ['edge', 'Edge Functions'],
-    ['auth', 'Auth / MAU'],
-    ['storage', 'Storage'],
-  ];
-  const numeric = (name, label, min = '0') =>
-    '<label class="filter">' +
-    text(label) +
-    ' <input class="field" name="' +
-    name +
-    '" type="number" step="any" min="' +
-    min +
-    '"' +
-    (name === 'recent_usage' ? '' : ' required') +
-    '></label>';
+  showDrawer('Relevé de capacité', capacityFormHtml());
+}
+function releaseForm(kind) {
   showDrawer(
-    'Relevé de capacité',
-    '<form data-capacity-form class="premium-form">' +
-      '<label>Quota <select class="field" name="metric">' +
-      choices.map(([k, v]) => '<option value="' + k + '">' + v + '</option>').join('') +
-      '</select></label>' +
-      '<label>Périmètre <select class="field" name="scope"><option value="project">Projet partagé</option><option value="organization">Organisation</option></select></label>' +
-      '<label>Unité <select class="field" name="unit"><option>MB</option><option>GB</option><option value="requests">Requêtes</option><option value="accounts">Comptes</option></select></label>' +
-      numeric('consumed', 'Consommé') +
-      numeric('quota', 'Plafond', '0.0001') +
-      numeric('recent_usage', 'Usage des 7 derniers jours clos (flux)') +
-      '<p class="muted">Pour un flux, la projection applique le rythme des 7 jours clos jusqu’à la fin du cycle.</p>' +
-      '<label>Cycle · début <input class="field" name="cycle_from" type="date"></label>' +
-      '<label>Cycle · fin <input class="field" name="cycle_until" type="date"></label>' +
-      '<p class="premium-error" role="alert"></p><button class="btn primary" type="submit">Enregistrer le relevé</button></form>',
+    kind === 'play_track' ? 'Relevé de piste Google Play' : 'Relevé du build GitHub',
+    releaseFormHtml(kind),
   );
 }
 function columns() {
@@ -1383,6 +1336,9 @@ function activate(action, value) {
       break;
     case 'capacity-form':
       capacityForm();
+      break;
+    case 'release-form':
+      releaseForm(value);
       break;
     case 'kpi': {
       const rule = kpiRules[value],
@@ -1558,7 +1514,7 @@ display.addEventListener('submit', (event) => {
 const pendingForm = new WeakMap();
 drawer.addEventListener('submit', async (event) => {
   const form = event.target;
-  if (!form.matches('[data-premium],[data-capacity-form]') || !owner) return;
+  if (!form.matches('[data-premium],[data-capacity-form],[data-release-form]') || !owner) return;
   event.preventDefault();
   const submit = form.querySelector('button[type="submit"]');
   if (submit.disabled) return;
@@ -1585,18 +1541,14 @@ drawer.addEventListener('submit', async (event) => {
       p_operation: operation,
     };
   } else {
-    name = 'lumen_admin_cockpit_store_capacity';
-    payload = {
-      p_actor: expected,
-      p_metric: data.metric,
-      p_scope: data.scope,
-      p_consumed: Number(data.consumed),
-      p_quota: Number(data.quota),
-      p_recent_usage: data.recent_usage === '' ? null : Number(data.recent_usage),
-      p_unit: data.unit,
-      p_cycle_from: data.cycle_from || null,
-      p_cycle_until: data.cycle_until || null,
-    };
+    const prepared = form.dataset.releaseForm
+      ? releasePayload(form.dataset.releaseForm, data, expected)
+      : capacityPayload(data, expected);
+    if (prepared.error) {
+      error.textContent = prepared.error;
+      return;
+    }
+    ({ name, payload } = prepared);
   }
   error.textContent = '';
   submit.disabled = true;

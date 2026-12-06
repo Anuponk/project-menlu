@@ -56,6 +56,40 @@ pour les indicateurs. La projection des flux utilise la consommation des
 sept derniers jours clos et les jours restants du cycle. Les métriques
 instantanées et Auth restent sans projection.
 
+## Capacité & coûts et Versions & exploitation (#1217)
+
+Les deux vues sont rendues par `src/admin/operations.js`. Elles reposent sur
+des relevés manuels horodatés. Aucune API fournisseur, aucun appel de logs et
+aucun appel GitHub ne part du navigateur.
+
+- **Capacité :** une ligne par quota Supabase et une pour les minutes GitHub
+  Actions, au périmètre du compte GitHub. Chaque ligne distingue le réel et la
+  projection de fin de cycle, avec les dates du cycle. Le périmètre affiché est
+  le projet partagé Lumen–SoldeZen, l'organisation Supabase ou le compte GitHub.
+  Une source peut être déclarée indisponible ; elle reste grise, sans valeur.
+  Les seuils restent ceux de K04. La complétude de K04 porte sur les sept quotas
+  Supabase ; les minutes GitHub entrent dans le facteur limitant lorsqu'un relevé
+  frais existe. La tendance compare au relevé précédent, sur les douze derniers
+  relevés conservés par quota.
+- **Coûts :** un coût de cycle exige sa devise, EUR ou USD, et les dates du cycle.
+  Les totaux sont faits par devise et par cycle, sans conversion.
+- **Versions :** la vue sépare quatre preuves. Le SHA Web public est lu dans
+  `build-info.json`, sur la même origine, à l'ouverture de la vue. Le build
+  GitHub de `main` est relevé à la main : SHA complet, run et conclusion. Les
+  versions Android déclarées par l'application viennent de #1192, sur sept
+  jours et pour les comptes externes ; elles ne prouvent pas une distribution
+  Play. Chaque piste Google Play est relevée depuis la Play Console : version,
+  versionCode et état. La vérification compare les deux SHA complets. Elle est
+  verte s'ils sont égaux et le build réussi. Elle est orange en cas d'écart,
+  rouge si le Web sert un build en échec. Elle est grise si une source manque.
+  La publication o2switch garde sa propre vérification du SHA servi.
+
+L'automatisation est différée tant que l'accès gratuit et la portée ne sont pas
+vérifiés. Les quotas Supabase passent par la Management API, avec un jeton
+d'organisation qui ne peut pas aller dans le navigateur. Les minutes Actions
+dépendent de la visibilité du dépôt (#1039). La Play Console exige un compte
+de service.
+
 ## Accès et exploitation
 
 La migration additive `20261204200000_cockpit_central_1213.sql` crée les
@@ -85,5 +119,8 @@ compte, à 1440, 1920 et 2560 pixels. Ils rejoignent les jobs existants.
 La migration doit précéder la publication de la révision Web. La livraison
 o2switch vérifie le HTML dédié à `/admin/` et le SHA public. Les rapports
 doivent être vérifiés avec le compte opérateur après publication.
+
+La migration `20261206150000_cockpit_capacity_versions_1217.sql` doit précéder
+la révision Web qui écrit les nouveaux relevés.
 
 Travaux rattachés à #1213, #1209 et #1214–#1217.
