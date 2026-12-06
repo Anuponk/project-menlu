@@ -1,5 +1,10 @@
 import assert from 'node:assert/strict';
 import {
+  compatibility,
+  coverageLabel,
+  exportName,
+  favoriteValues,
+  sanitizeFavorites,
   capacityStatus,
   csvText,
   metricSelection,
@@ -153,4 +158,64 @@ const detail = playerDetail(
 assert.ok(detail.includes('Rang de la 1re résolution') && detail.includes('Jouer'));
 assert.ok(detail.includes('incomplet') && detail.includes('Non mesuré'));
 assert.ok(!/abandonn[ée]e?s? de campagne/i.test(detail));
+
+// #1216 explorer: matrix, favourites without player data, bounded export name.
+const grid = compatibility();
+const cell = (metric, axis) =>
+  grid.rows.find((r) => r.key === metric).cells[grid.axes.indexOf(axis)];
+assert.equal(cell('players', 'plan'), true);
+assert.equal(cell('players', 'platform'), true);
+assert.equal(cell('signups', 'plan'), false);
+assert.equal(cell('incidents', 'player'), false);
+assert.deepEqual(metricSelection('signups', 'plan'), { metric: 'signups', axis: 'date' });
+const saved = favoriteValues({
+  days: 30,
+  metric: 'players',
+  axis: 'player',
+  focus: '00000000-0000-4000-8000-000000000003',
+  query: 'lune@example.test',
+  segment: 'premium',
+});
+assert.ok(!JSON.stringify(saved).includes('0000') && !JSON.stringify(saved).includes('lune'));
+assert.deepEqual(Object.keys(saved).sort(), [
+  'axis',
+  'compare',
+  'days',
+  'from',
+  'graphics',
+  'metric',
+  'segment',
+  'to',
+]);
+const restored = sanitizeFavorites([
+  { name: 'Tampered', values: { days: 400, metric: 'nope', axis: 'x', focus: 'id', from: 'bad' } },
+  null,
+  ...Array.from({ length: 20 }, (_, i) => ({ name: 'F' + i, values: { days: 7 } })),
+]);
+assert.equal(restored.length, 12);
+assert.deepEqual(restored[0].values, {
+  days: 7,
+  metric: 'players',
+  axis: 'date',
+  compare: true,
+  segment: 'all',
+  graphics: 'auto',
+  from: '',
+  to: '',
+});
+assert.equal(
+  exportName('explorer', { from: '2026-10-24', to: '2026-10-25' }, 'players', 'plan'),
+  'lumen-explorer-players-plan-2026-10-24-2026-10-25.csv',
+);
+assert.equal(exportName('players', null), 'lumen-players.csv');
+assert.equal(coverageLabel(0.5), 'Couverture de l’axe 50 %');
+assert.equal(coverageLabel(null), null);
+// Autumn time change: a 7-day window still has seven civil days.
+const autumn = periodFor({ days: 7 }, '2026-10-27');
+assert.deepEqual(autumn, { from: '2026-10-20', until: '2026-10-27', to: '2026-10-26', days: 7 });
+// Equal civil length for the comparison period across the change.
+assert.equal(
+  periodFor({ days: 'custom', from: '2026-10-25', to: '2026-10-25' }, '2026-10-27').days,
+  1,
+);
 console.log('cockpit-central-tests passed');

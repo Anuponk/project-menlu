@@ -29,8 +29,21 @@ export const dimensions = {
   channel: 'Canal',
   severity: 'Gravité',
   signature: 'Signature',
+  plan: 'Premium / Gratuit',
+  platform: 'Plateforme observée',
+  version: 'Version Android observée',
 };
-const campaignAxes = ['date', 'adventure', 'constellation', 'quest', 'player', 'difficulty'];
+const campaignAxes = [
+  'date',
+  'adventure',
+  'constellation',
+  'quest',
+  'player',
+  'difficulty',
+  'plan',
+  'platform',
+  'version',
+];
 export const metrics = {
   players: [
     'Joueurs actifs uniques',
@@ -277,4 +290,50 @@ export function csvText(headers, rows) {
     return '"' + (formula ? "'" : '') + raw.replaceAll('"', '""') + '"';
   };
   return '\uFEFF' + [headers, ...rows].map((r) => r.map(cell).join(';')).join('\r\n');
+}
+
+// #1216: compatibility matrix — one row per indicator, one cell per proposed axis.
+export function compatibility() {
+  const axes = Object.keys(dimensions);
+  return {
+    axes,
+    rows: Object.entries(metrics).map(([key, [label, allowed]]) => ({
+      key,
+      label,
+      cells: axes.map((axis) => allowed.includes(axis)),
+    })),
+  };
+}
+// Only fixed analysis settings are kept: never a chart selection, a search or an account.
+const favoriteKeys = ['days', 'from', 'to', 'compare', 'metric', 'axis', 'graphics', 'segment'];
+export function favoriteValues(state) {
+  const values = {};
+  for (const key of favoriteKeys) if (Object.hasOwn(state ?? {}, key)) values[key] = state[key];
+  const chosen = metricSelection(values.metric, values.axis);
+  values.metric = chosen.metric;
+  values.axis = chosen.axis;
+  if (![1, 7, 30, 90, 'custom'].includes(values.days)) values.days = 7;
+  values.compare = values.compare !== false;
+  if (!['all', 'free', 'premium'].includes(values.segment)) values.segment = 'all';
+  if (!['auto', 'table', 'heat', 'funnel'].includes(values.graphics)) values.graphics = 'auto';
+  for (const key of ['from', 'to']) if (!validDay(values[key])) values[key] = '';
+  return values;
+}
+export function sanitizeFavorites(list) {
+  return (Array.isArray(list) ? list : [])
+    .flatMap((f) => {
+      if (!f || typeof f.name !== 'string') return [];
+      const values = favoriteValues(f.values);
+      return [{ key: JSON.stringify(values), values, name: f.name.slice(0, 80) }];
+    })
+    .slice(0, 12);
+}
+export const coverageLabel = (value) =>
+  value == null ? null : 'Couverture de l’axe ' + percent(Math.round(value * 1000) / 10);
+// The file name states what was exported: view, indicator, axis and period.
+export function exportName(view, period, metric, axis) {
+  const parts = ['lumen', view];
+  if (view === 'explorer') parts.push(metric, axis);
+  if (period) parts.push(period.from, period.to);
+  return parts.join('-').replace(/[^A-Za-z0-9_-]/g, '') + '.csv';
 }
