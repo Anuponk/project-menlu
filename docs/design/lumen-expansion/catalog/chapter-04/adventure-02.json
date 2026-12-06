@@ -1,0 +1,216 @@
+{
+  "title": "Rock",
+  "identity": "Scène basse aux retours visibles, violet aubergine et fuchsia franc. Les silhouettes sont anguleuses sans imiter des marques; les grands éclats restent hors des contours principaux.",
+  "colors": [
+    "#FF72C2",
+    "#A779FF"
+  ],
+  "constellations": [
+    {
+      "name": "Guitare électrique",
+      "latin": "Cithara Electrica",
+      "summary": "Une guitare penchée sur le premier rang.",
+      "visual": "Guitare électrique générique en diagonale, deux cornes asymétriques, deux micros rectangulaires et long manche rayé de frettes.",
+      "region": "La Corniche des Amplis · secteur Chevalet-Rose (imaginaire)",
+      "star": "Chevalet-Rose",
+      "legend": "Dans la première loge, une sangle de guitare refusait de faire le tour d'une épaule. Le musicien approcha de la porte, prit appui sur le chambranle et présenta son instrument de biais. Le corps passa; le manche resta un instant sur le côté, d'où cette inclinaison que l'on reconnaît parmi les étoiles. Le public des deux premières rangées reçut la guitare sur les mains. Pour le remercier, il joua les deux notes qu'il n'avait encore jamais osé mettre dans sa chanson.",
+      "trivia": "Dans la collection du Smithsonian, le modèle Slingerland Songster témoigne des débuts de la guitare électrique de forme espagnole : un corps et un manche que l'on peut tenir devant soi, plutôt qu'à plat sur les genoux.",
+      "anecdote": "Anecdote imaginaire : La sangle tient maintenant avec un nœud que les voisins du premier rang apprennent à faire seuls.",
+      "alt": "Guitare électrique générique en diagonale, deux cornes asymétriques, deux micros rectangulaires et long manche rayé de frettes.",
+      "paths": "M10 73 Q7 60 17 52 L31 50 38 32 43 35 45 45 78 13 90 8 96 16 87 25 58 55 58 62 65 67 61 74 50 72 46 84 Q25 99 10 73 Z M22 65 L30 57 37 64 29 72 Z M31 72 L40 63 47 70 38 78 Z M46 51 L81 18 M64 33 L70 39 M71 26 L77 32 M78 20 L84 26",
+      "focus": [
+        27,
+        70
+      ],
+      "sources": [
+        {
+          "title": "Smithsonian · Slingerland Songster Electric Guitar",
+          "url": "https://www.americanhistory.si.edu/collections/object/nmah_608102"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "legacyName": "Guitare électrique"
+    },
+    {
+      "name": "Le Mur d'amplis",
+      "latin": "Paries Sonorus",
+      "summary": "Une rangée de caissons prend toute la largeur de la scène.",
+      "visual": "Trois caissons empilés en escalier, boutons en haut, deux grandes membranes hexagonales et pieds carrés.",
+      "region": "La Corniche des Amplis · secteur Témoin-Rose (imaginaire)",
+      "star": "Témoin-Rose",
+      "legend": "À force d'empiler des caissons, le régisseur ne distinguait plus son appartement derrière la scène. Les voisins se plaignaient que leurs tableaux se mettaient de travers avant même la balance. Il déplaça l'ampli du haut d'une largeur de main. Une petite raie de lumière passa alors entre les deux blocs et vint se poser sur la table chez lui. Dès lors, chaque soir la dernière note de basse traversait cet intervalle et annonçait que le café était prêt.",
+      "trivia": "Dans cet atlas imaginaire, le témoin rose du haut ne clignote que lorsque les enceintes s'écoutent entre elles. Dès qu'il se fige, le régisseur recommande d'arrêter tout et de contrôler si le café ne bout pas.",
+      "anecdote": "Anecdote imaginaire : Le mur a officiellement tenu debout une soirée sur le talon d'une botte et deux dessous de verre.",
+      "alt": "Trois caissons empilés en escalier, boutons en haut, deux grandes membranes hexagonales et pieds carrés.",
+      "paths": "M14 68 L48 68 48 88 14 88 Z M48 88 L88 88 88 59 48 59 Z M52 60 L52 32 89 32 89 59 M58 32 L58 19 83 19 83 32 M58 26 L83 26 M23 71 L37 71 43 77 37 84 23 84 17 77 Z M58 65 L75 65 83 72 80 82 62 85 53 76 Z M61 42 L71 37 81 42 81 52 71 56 61 52 Z M18 88 L18 92 25 92 25 88 M78 88 L78 92 85 92 85 88",
+      "focus": [
+        70,
+        26
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Médiator éclat",
+      "latin": "Plectrum Fissum",
+      "summary": "Un médiator à pointe brillante se fend sans casser.",
+      "visual": "Petit triangle arrondi, large en haut et pointu en bas, barré d'une fissure zigzag; un second contour suit les bords intérieurs.",
+      "region": "La Corniche des Amplis · secteur Pointe-Franche (imaginaire)",
+      "star": "Pointe-Franche",
+      "legend": "Le guitariste lui découvrit une fente en ouvrant sa poche, juste avant le morceau qui commençait sans batterie. Plutôt que demander un médiator neuf, il pressa l'ancien entre le pouce et l'index. Le premier accord fit détacher de la fente une lumière si nette qu'on coupa les projecteurs pour mieux la voir. Il finit le morceau presque dans le noir, en laissant les petits éclats voyager jusqu'au plafond. Les gens qui sortaient reconnurent la forme triangulaire dans chaque flaque du parking.",
+      "trivia": "Dans cet atlas imaginaire, un médiator éclat doit tomber au moins une fois sur une pierre. Sa lumière ne vient pas du choc, paraît-il, mais de la note qu'il comprend alors avoir la chance de rejouer.",
+      "anecdote": "Anecdote imaginaire : Sur la boîte des médiators abîmés, quelqu'un a écrit « ne pas réparer avant la balance ».",
+      "alt": "Petit triangle arrondi, large en haut et pointu en bas, barré d'une fissure zigzag; un second contour suit les bords intérieurs.",
+      "paths": "M24 24 Q50 11 76 24 Q86 33 77 50 L64 74 52 88 Q48 91 45 84 L24 53 Q14 39 24 24 Z M29 29 Q50 19 69 29 Q76 33 71 46 L53 75 M60 25 L52 40 60 44 43 60 51 65 44 75 M23 32 L14 24 12 17 M75 26 L87 17 92 18",
+      "focus": [
+        52,
+        88
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Botte de balance",
+      "latin": "Caliga Probationis",
+      "summary": "Une botte lacée monte sur le bord du retour.",
+      "visual": "Botte à semelle épaisse, tige haute à lacets en croix à gauche et bout rond qui avance à droite; coutures sous la cheville.",
+      "region": "La Corniche des Amplis · secteur Talon-Court (imaginaire)",
+      "star": "Talon-Court",
+      "legend": "Avant le concert, les musiciennes ne faisaient jamais taper une machine pour mesurer la scène : la bassiste y marchait jusqu'à trouver une planche qui lui répondait. Un soir, sa botte droite ramena le grondement perdu d'une chanson écrite par quelqu'un du quartier. Elle essaya la gauche, qui resta muette. Les techniciens déplacèrent alors tous les amplis autour de la botte droite. La gauche servit à retenir la porte; les voisins purent entrer pour écouter leur planche chanter.",
+      "trivia": "Dans cet atlas imaginaire, la semelle de balance possède deux rainures inversées. L'une sert à ne pas glisser. L'autre retient un battement de pied qu'on pourra transmettre au suivant en quittant l'estrade.",
+      "anecdote": "Anecdote imaginaire : Le rapport technique a baptisé une malle « chaussure de secours » parce que le modèle gauche a continué sa carrière comme cale.",
+      "alt": "Botte à semelle épaisse, tige haute à lacets en croix à gauche et bout rond qui avance à droite; coutures sous la cheville.",
+      "paths": "M20 18 L46 18 48 53 63 62 Q82 65 89 75 L87 87 16 87 14 78 19 65 Z M16 79 L89 79 M28 28 L42 39 27 44 44 52 29 60 M23 65 Q38 72 52 64 M20 87 L31 87 31 91 20 91 Z M63 87 L75 87 75 91 63 91 Z",
+      "focus": [
+        31,
+        77
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Pied de micro vide",
+      "latin": "Pes Microphoni",
+      "summary": "Un micro regarde la salle et laisse le chanteur libre de partir.",
+      "visual": "Support de micro sur trois jambes, longue perche oblique en haut, capsule ovale et câble suspendu en boucle.",
+      "region": "La Corniche des Amplis · secteur Contrevoix (imaginaire)",
+      "star": "Contrevoix",
+      "legend": "Pendant son dernier rappel, le chanteur prit deux pas de recul. Il laissa le micro sans personne devant lui. Le public fendit un instant le silence en toussant, puis les enfants commencèrent à taper des mains assez doucement pour que leurs voisins puissent s'ajouter. Personne ne connaissait les paroles de cette chanson-là; le même geste passa pourtant de rangée en rangée. Le chanteur revint seulement pour ramasser le câble, et toute la salle se serra afin de ne pas l'arracher.",
+      "trivia": "Dans cet atlas imaginaire, ce pied de micro a une jambe plus longue que les deux autres. Elle pointe toujours vers la personne qui n'a encore jamais pris la parole au cours de la soirée.",
+      "anecdote": "Anecdote imaginaire : Un ramasseur de câbles a demandé que le micro vide figure sur la liste des solistes.",
+      "alt": "Support de micro sur trois jambes, longue perche oblique en haut, capsule ovale et câble suspendu en boucle.",
+      "paths": "M53 41 L53 76 26 88 22 86 48 72 48 42 Z M53 76 L77 89 82 87 57 73 M53 76 L52 94 48 94 48 79 M49 42 L77 23 Q81 12 90 14 Q97 18 92 24 Q85 28 79 25 L55 44 Z M79 26 Q75 37 72 47 Q68 62 81 68 Q91 72 91 80",
+      "focus": [
+        54,
+        40
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Origami de setlist",
+      "latin": "Index Plicatus",
+      "summary": "Une feuille pliée hésite entre partition et avion.",
+      "visual": "Feuille froissée asymétrique avec pli central en relief, trois lignes courtes et triangle pointé vers le haut à droite.",
+      "region": "La Corniche des Amplis · secteur Titre-Caché (imaginaire)",
+      "star": "Titre-Caché",
+      "legend": "Sur sa liste de chansons, la batteuse écrivait aussi les prénoms de ceux qui avaient offert un morceau, un local ou un trajet en voiture. Un ventilateur emporta la feuille en plein milieu du concert. Elle récupéra un carré coincé sous la caisse claire et interpréta les prénoms qui restaient comme des indications de jeu. Tout le groupe se mit à suivre ce programme plié. Après le rappel, ils découvrirent le dernier prénom au creux du ventilateur : il correspondait à la personne chargée de l'éteindre.",
+      "trivia": "Dans cet atlas imaginaire, le pli central masque toujours un titre différent. Les musiciennes qui veulent le lire sans déplier la feuille demandent au groupe de jouer plus doucement : la lumière peut alors s'infiltrer sous le pli.",
+      "anecdote": "Anecdote imaginaire : La plus vieille feuille du coffre se replie toute seule quand quelqu'un prononce le mot « rappel ».",
+      "alt": "Feuille froissée asymétrique avec pli central en relief, trois lignes courtes et triangle pointé vers le haut à droite.",
+      "paths": "M13 38 L57 18 91 15 79 57 63 78 28 86 12 70 Z M13 38 L49 44 91 15 M49 44 L79 57 M49 44 L44 65 63 78 M24 49 L41 54 M24 58 L38 63 M22 68 L33 73 M59 32 L74 24",
+      "focus": [
+        49,
+        44
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Tambourin à l'orage",
+      "latin": "Tympanulum Fulguris",
+      "summary": "Un croissant de cymbalettes heurte un éclair cassé.",
+      "visual": "Demi-lune épaisse tenue par une poignée, quatre paires de cymbalettes sur le bord et éclair brisé isolé au centre ouvert.",
+      "region": "La Corniche des Amplis · secteur Cymbalette (imaginaire)",
+      "star": "Cymbalette",
+      "legend": "L'orage n'osa pas entrer par la porte du club. Il attendait au-dessus de l'enseigne, tout petit, à la mesure d'une cymbalette. La percussionniste approcha son tambourin de la fenêtre. Quand elle le secoua, l'orage sauta à travers son croissant et fila sous les tables, où il fit grandir toutes les conversations. À la fin du concert, le patron entrouvrit la porte. Au lieu d'une averse, une poignée de gouttes tapa le carrelage en suivant le rythme du dernier morceau.",
+      "trivia": "Dans cet atlas imaginaire, sur les tambourins d'orage, la poignée n'entoure pas les doigts mais un coin de ciel. On la laisse refroidir au bord de la fenêtre avant de la remettre dans la housse.",
+      "anecdote": "Anecdote imaginaire : Le barman a consigné qu'il lui avait suffi d'un dessous de tasse pour abriter tout un orage en retard.",
+      "alt": "Demi-lune épaisse tenue par une poignée, quatre paires de cymbalettes sur le bord et éclair brisé isolé au centre ouvert.",
+      "paths": "M18 53 Q21 23 47 16 Q74 12 87 45 L77 53 Q72 34 48 32 Q31 34 29 54 Z M30 54 L29 70 21 73 18 65 18 53 M25 37 L28 32 35 35 33 42 Z M39 26 L46 23 48 30 41 32 Z M57 26 L63 25 69 31 64 35 Z M68 38 L76 39 80 45 72 46 Z M60 50 L49 65 58 64 53 80 69 59 60 60 Z",
+      "focus": [
+        66,
+        42
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Câble de rappel",
+      "latin": "Funis Bis",
+      "summary": "Une fiche fait un détour avant de retrouver la scène.",
+      "visual": "Long câble serpentant en boucle ouverte, prise coudée à droite, prise droite à gauche et toron en huit sur le sol.",
+      "region": "La Corniche des Amplis · secteur Fiche-Guetteuse (imaginaire)",
+      "star": "Fiche-Guetteuse",
+      "legend": "Derrière les amplis, un câble attendait qu'on le range. Le public recommença à applaudir. Le technicien hésita, puis tira doucement sur une extrémité. Au lieu de venir, le câble déroula une boucle supplémentaire depuis le plancher, comme si la scène elle-même demandait encore une chanson. Les instruments étaient déjà dans leurs housses; il ne restait que la voix d'une personne debout près de la sortie. Elle chanta sans micro, et le câble décrivit une seconde boucle autour de ses pieds.",
+      "trivia": "Dans cet atlas imaginaire, toute prise posée pendant un rappel peut échapper aux rangements habituels. Les câbles célestes se repèrent alors à une boucle en trop, signe qu'ils ont écouté la salle avant la scène.",
+      "anecdote": "Anecdote imaginaire : La dernière fiche du soir a été déclarée bénévole chargée des prolongations.",
+      "alt": "Long câble serpentant en boucle ouverte, prise coudée à droite, prise droite à gauche et toron en huit sur le sol.",
+      "paths": "M15 22 L24 22 28 28 22 34 14 34 10 29 Z M22 34 Q17 51 39 48 Q74 38 76 60 Q78 83 47 80 Q19 77 31 61 Q41 50 54 67 Q72 92 84 76 Q93 62 86 48 L81 43 M81 43 L80 35 86 29 93 29 94 36 88 36 88 43 Z M11 24 L6 24 6 31 11 31",
+      "focus": [
+        86,
+        35
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Badge retourné",
+      "latin": "Insigne Inversum",
+      "summary": "Un revers de badge révèle le récit mieux que le logo.",
+      "visual": "Badge vu de biais, disque aux contours arrondis et épingle diagonale verrouillée, dédoublement fin sur le bord inférieur.",
+      "region": "La Corniche des Amplis · secteur Epingle-Douce (imaginaire)",
+      "star": "Epingle-Douce",
+      "legend": "À l'entrée, les badges avaient tous un dessin différent. Un enfant retourna le sien pour l'attacher au manteau de son oncle. Il lut au dos le numéro d'un casier et demanda au vestiaire si quelque chose y dormait. On y trouva quelques mots laissés par la personne qui avait cousu les poches des musiciennes. On lut sa lettre avant le premier accord. Depuis, les badges de cette constellation montrent l'épingle et jamais le dessin imprimé sur l'autre face.",
+      "trivia": "Dans cet atlas imaginaire, l'épingle se ferme sans piquer lorsque la personne qui tend son manteau raconte de qui elle le tient. On dit que les badges conservent ainsi des générations de poches.",
+      "anecdote": "Anecdote imaginaire : Le responsable des entrées en a retourné un pour découvrir le mot « maison », gravé seulement du côté du métal.",
+      "alt": "Badge vu de biais, disque aux contours arrondis et épingle diagonale verrouillée, dédoublement fin sur le bord inférieur.",
+      "paths": "M15 47 Q24 20 54 21 Q84 21 91 48 Q92 77 62 84 Q29 89 15 65 Q12 56 15 47 Z M21 68 Q43 86 72 74 Q89 67 91 48 M29 61 L62 39 Q72 31 79 43 L74 48 68 45 38 66 Q30 71 29 61 Z M39 55 L62 47 M28 45 Q33 34 46 33 M50 74 L61 72 69 68",
+      "focus": [
+        54,
+        55
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Scène en éclats",
+      "latin": "Scaena Scissa",
+      "summary": "Une estrade s'ouvre en éventail sur la foule.",
+      "visual": "Estrade en trapèze éclaté au centre; deux tours latérales, escaliers, et trois gerbes courtes orientées vers le haut.",
+      "region": "La Corniche des Amplis · secteur Planche-Centrale (imaginaire)",
+      "star": "Planche-Centrale",
+      "legend": "Quand l'estrade craqua, tout le monde pensa qu'il faudrait annuler. L'ingénieure du son se pencha et vit sous la planche cassée des marches qui n'étaient sur aucun plan. Le groupe descendit jouer parmi les spectateurs, puis la chanteuse remonta les marches de l'autre côté avec ceux qui le voulaient. Il n'y eut plus de devant ni de derrière. À la fermeture, on décida de garder la fissure pour savoir où mettre les premières marches du prochain concert.",
+      "trivia": "Dans cet atlas imaginaire, le cœur de la scène reste un peu plus bas que ses bords. Les concerts gagnent en place quand le public sait qu'il peut avancer sans avoir à escalader quoi que ce soit.",
+      "anecdote": "Anecdote imaginaire : La planche centrale fut classée parmi les mesures à ne jamais compter à voix haute.",
+      "alt": "Estrade en trapèze éclaté au centre; deux tours latérales, escaliers, et trois gerbes courtes orientées vers le haut.",
+      "paths": "M14 65 L33 48 67 48 86 65 77 85 23 85 Z M14 65 L40 65 48 57 56 74 61 65 86 65 M23 85 L16 89 31 89 39 85 M73 85 L82 91 94 91 86 84 M16 58 L16 28 25 28 25 54 M75 54 L75 27 84 27 84 58 M43 46 L38 33 31 28 M51 41 L51 23 48 17 M60 46 L67 34 71 26",
+      "focus": [
+        56,
+        74
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    }
+  ]
+}

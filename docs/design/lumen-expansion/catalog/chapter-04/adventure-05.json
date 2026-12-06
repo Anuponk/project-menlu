@@ -1,0 +1,216 @@
+{
+  "title": "Musiques électroniques",
+  "identity": "Le violet électrique structure les circuits, le rose ne souligne que les impulsions, et chaque appareil laisse quelques prises dans l'ombre pour suggérer un branchement possible, pas une coque de produit.",
+  "colors": [
+    "#FF6CBF",
+    "#8F86FF"
+  ],
+  "constellations": [
+    {
+      "name": "Synthétiseur",
+      "latin": "Synthesis Matutina",
+      "summary": "Un clavier de scène fabrique l'aube en faisant tourner un bouton.",
+      "visual": "Clavier en perspective avec rangée de touches, bandeau de boutons, et grande onde oblique sur un écran rectangulaire.",
+      "region": "Le Studio de Minuit · secteur Bouton-Horizon (imaginaire)",
+      "star": "Bouton-Horizon",
+      "legend": "Jusqu'à ce matin-là, la technicienne n'avait utilisé le synthé qu'en salle noire. Pour trouver le son de l'aube, elle ouvrit la fenêtre plutôt que de monter le volume. Elle tourna un bouton au moment où le balcon d'en face prit une couleur qu'elle ne pouvait nommer. Le son entra d'abord sans hauteur, légèrement râpeux, puis s'ouvrit comme un volet décollé par la chaleur. Elle laissa ses doigts immobiles et attendit que le balcon redevienne gris. La lumière se maintint sur l'écran tant que dura la note.",
+      "trivia": "Dans cet atlas imaginaire, le bouton de l'horizon garde en mémoire un bord de fenêtre, pas une heure. Il suffit parfois de changer la position du synthé pour faire lever une autre lumière.",
+      "anecdote": "Anecdote imaginaire : La voisine du balcon a demandé qu'on cesse d'appeler son géranium « oscillateur deux ».",
+      "alt": "Clavier en perspective avec rangée de touches, bandeau de boutons, et grande onde oblique sur un écran rectangulaire.",
+      "paths": "M10 46 L23 23 90 23 95 39 85 77 9 77 Z M10 46 L91 46 M15 50 L86 50 80 71 15 71 Z M23 50 L23 71 M32 50 L32 71 M41 50 L41 71 M50 50 L50 71 M59 50 L59 71 M68 50 L68 71 M77 50 L77 71 M30 29 L62 29 60 41 28 41 Z M32 37 L39 33 46 37 53 33 59 35 M68 34 L70 30 74 31 75 35 71 38 Z M81 34 L84 29 87 32 86 37 82 38 Z",
+      "focus": [
+        50,
+        32
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "legacyName": "Synthétiseur"
+    },
+    {
+      "name": "Le Thérémine des mains libres",
+      "latin": "Thereminum Aeris",
+      "summary": "Deux antennes dessinent ce que les mains évitent de toucher.",
+      "visual": "Boîtier bas, antenne fine qui monte à droite, boucle basse à gauche et deux contours de mains en suspens.",
+      "region": "Le Studio de Minuit · secteur Antenne-Vive (imaginaire)",
+      "star": "Antenne-Vive",
+      "legend": "Le jeune musicien avait parié qu'il ne laisserait aucune empreinte pendant le concert. Il posa ses clefs loin du boîtier et joua en laissant flotter ses mains. À une note aiguë, il remarqua que la main de sa mère, au premier rang, reproduisait exactement le geste opposé. Sans se voir, elle avait commencé à jouer aussi. Il déplaça l'antenne pour donner de la place à cet accompagnement. Au salut, il montra ses paumes : il n'avait rien touché, mais il avait rencontré quelqu'un.",
+      "trivia": "Sur un thérémine comme le modèle présenté par Moog, les deux antennes n'ont pas le même rôle : la tige sert à régler la hauteur du son, tandis que la boucle sert à régler le volume. On les commande en approchant les mains sans les toucher.",
+      "anecdote": "Anecdote imaginaire : Le câble de l'appareil a été déroulé seulement après le salut, comme s'il attendait son propre solo.",
+      "alt": "Boîtier bas, antenne fine qui monte à droite, boucle basse à gauche et deux contours de mains en suspens.",
+      "paths": "M21 57 L79 57 87 66 84 78 17 78 14 67 Z M19 68 L84 68 M73 57 L74 24 78 20 80 24 80 58 M21 58 Q3 51 9 40 Q16 35 23 44 L30 55 M45 29 L36 32 31 28 39 23 39 12 43 12 45 21 51 16 54 18 49 25 57 24 59 28 51 33 Z M57 46 L63 42 60 36 63 34 68 39 68 47 62 52",
+      "focus": [
+        74,
+        24
+      ],
+      "sources": [
+        {
+          "title": "Moog · Manuel du thérémine à deux antennes",
+          "url": "https://api.moogmusic.com/sites/default/files/2018-09/Etherwave_Plus_Manual_Full.pdf#page=2"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "L'Oscilloscope à bouche",
+      "latin": "Oscilloscopium Os",
+      "summary": "Un tube lumineux montre la forme que le fredon prend sur le verre.",
+      "visual": "Écran carré bombé aux angles biseautés, onde pointue en zigzag, boutons à droite et grille discrète derrière le signal.",
+      "region": "Le Studio de Minuit · secteur Crête-Active (imaginaire)",
+      "star": "Crête-Active",
+      "legend": "Quand la porte du studio fermait, on n'entendait plus la personne qui attendait dehors. L'assistante installa donc derrière la vitre l'appareil à écran bombé. À la première demande, il traça une ligne irrégulière qui ressemblait à l'effort de quelqu'un pour retenir un rire. Elle demanda à la personne d'entrer, puis le rire s'agrandit avant même que la poignée tourne. Ils laissèrent cette forme à l'écran pour rappeler qu'un son longtemps attendu a parfois plus d'une bouche.",
+      "trivia": "Dans cet atlas imaginaire, après un long silence, on voit mieux les mouvements de la crête. Les techniciens du Studio ne la regardent pas pour deviner les mots; ils observent comment une voix trouve sa place.",
+      "anecdote": "Anecdote imaginaire : Un enfant a voulu donner des dents à l'onde et l'a plutôt entendue sourire dans le boîtier.",
+      "alt": "Écran carré bombé aux angles biseautés, onde pointue en zigzag, boutons à droite et grille discrète derrière le signal.",
+      "paths": "M14 24 L80 24 89 33 89 75 80 84 14 84 7 76 7 33 Z M19 33 L65 33 72 40 72 69 65 76 20 76 14 69 14 40 Z M15 54 L24 55 31 44 38 63 45 61 54 42 63 57 71 56 M25 37 L25 70 M48 37 L48 70 M76 44 L81 42 85 46 81 50 77 49 Z M76 63 L81 61 85 65 81 69 77 68 Z",
+      "focus": [
+        55,
+        42
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Séquenceur domino",
+      "latin": "Ordinator Tesserarum",
+      "summary": "Une suite de dominos se relève au passage d'une lumière.",
+      "visual": "Frise brisée de six dominos en perspective, différences de hauteur et points creusés; un trait relie leurs pieds sans les couvrir.",
+      "region": "Le Studio de Minuit · secteur Temps-Égaré (imaginaire)",
+      "star": "Temps-Égaré",
+      "legend": "Chaque bouton du studio représentait un pas. Le programmateur en mit six dans le même sens, mais seul le troisième répondit : les autres étaient fatigués de tomber l'un après l'autre. Il les disposa en laissant un virage au milieu. Alors le troisième bouton commença à attendre le quatrième, qui regarda le deuxième plutôt que le dernier. Il fallut une nuit pour choisir leur nouveau chemin. Au matin, le premier appareil de la salle pouvait marcher sans jamais produire deux fois la même promenade.",
+      "trivia": "Dans cet atlas imaginaire, le domino placé après un virage ne réagit que si le précédent accepte de rester debout quelques secondes. On ne répare donc jamais un temps égaré en appuyant plus fort.",
+      "anecdote": "Anecdote imaginaire : L'entretien a prévu une case « s'est relevé seul » sur la fiche du séquenceur.",
+      "alt": "Frise brisée de six dominos en perspective, différences de hauteur et points creusés; un trait relie leurs pieds sans les couvrir.",
+      "paths": "M9 49 L20 48 24 72 12 74 Z M22 38 L33 36 38 65 27 68 Z M36 32 L47 30 50 58 40 61 Z M50 35 L61 38 59 66 48 62 Z M65 42 L76 48 69 72 59 67 Z M79 53 L88 60 79 82 70 76 Z M13 82 L29 78 44 70 56 73 70 81 87 88 M13 57 L18 56 M30 47 L34 46 M41 43 L46 43 M54 51 L59 51 M67 57 L72 58 M75 71 L79 73",
+      "focus": [
+        60,
+        52
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Rosace des prises",
+      "latin": "Roseta Connexionum",
+      "summary": "Des prises forment une rosace que l'on peut relier autrement.",
+      "visual": "Anneau d'entrées polygonales autour d'un moyeu, quatre câbles courbes traversent le centre sans se toucher, puis pendent vers le bas.",
+      "region": "Le Studio de Minuit · secteur Pont-Quatre (imaginaire)",
+      "star": "Pont-Quatre",
+      "legend": "À la première séance, tous les branchements semblaient devoir rejoindre la prise centrale. Une apprentie laissa le milieu libre et relia les prises de côté par des chemins qu'elle pouvait suivre du regard. Le vieux câblage, libéré, pendit le long de la table. Personne n'entendit de nouveauté jusqu'au moment où le bassiste chercha en vain la prise habituelle et changea sa façon de jouer. Puis les autres le suivirent. La rosace s'éclaira seulement sur ce chemin de détour, celui qu'ils purent retenir sans le photographier.",
+      "trivia": "Dans cet atlas imaginaire, au Studio, les cordons trop courts ne sont pas jetés : on les réserve à deux prises qui ont passé trop longtemps l'une à côté de l'autre sans qu'on ait essayé de les relier.",
+      "anecdote": "Anecdote imaginaire : La rosace est réapparue dessinée au crayon gras sous le tapis de la console, sans aucun numéro de prise.",
+      "alt": "Anneau d'entrées polygonales autour d'un moyeu, quatre câbles courbes traversent le centre sans se toucher, puis pendent vers le bas.",
+      "paths": "M47 13 L72 20 87 41 88 61 70 78 47 86 23 75 12 56 15 36 29 19 Z M36 34 L47 28 59 33 68 46 65 59 54 68 42 67 31 58 29 45 Z M29 19 Q40 35 47 49 Q50 60 70 78 M15 36 Q34 29 41 47 Q53 64 87 41 M12 56 Q24 66 43 56 Q68 39 72 20 M47 86 Q52 92 61 91 Q68 90 69 86 M25 75 L25 83 21 89",
+      "focus": [
+        67,
+        48
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Masque du vocodeur",
+      "latin": "Larva Vocalis",
+      "summary": "Une bouche de métal laisse passer deux voix qui se croisent.",
+      "visual": "Masque de scène anguleux avec deux ouvertures obliques, grille de bouche au centre et deux séries de petites fentes latérales.",
+      "region": "Le Studio de Minuit · secteur Filtre-Perle (imaginaire)",
+      "star": "Filtre-Perle",
+      "legend": "Le masque refusait de parler avec une seule personne derrière lui. La présentatrice prit la voix grave d'un spectateur, garda sa propre voix plus haute et les laissa passer par deux ouvertures voisines. Elles ne s'accordèrent pas tout de suite. Il fallut accepter un bruit de souffle là où les deux personnes allaient habituellement se corriger. Une fois la réponse donnée, la présentatrice releva le masque pour dire merci. Le remerciement fut le seul mot de la soirée que l'on entendit avec toutes ses fréquences.",
+      "trivia": "Dans cet atlas imaginaire, les fentes du masque ne cachent pas une seule bouche. Il y a assez de place pour reconnaître la manière dont deux personnes retiennent leur souffle avant de commencer leur phrase.",
+      "anecdote": "Anecdote imaginaire : La costumière a recousu le premier filtre avec du fil rose afin de pouvoir retrouver la voix qu'elle prêtait.",
+      "alt": "Masque de scène anguleux avec deux ouvertures obliques, grille de bouche au centre et deux séries de petites fentes latérales.",
+      "paths": "M15 35 L32 19 67 19 85 36 80 62 63 83 38 83 20 63 Z M23 40 L32 35 44 41 39 50 25 48 Z M56 41 L67 34 76 40 74 49 61 50 Z M34 58 L44 54 58 54 67 60 61 70 41 70 Z M39 60 L42 66 M47 57 L49 68 M55 57 L56 68 M63 61 L62 66 M20 56 L27 56 M72 56 L80 55 M24 65 L30 63 M71 64 L76 66",
+      "focus": [
+        50,
+        55
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Disque de boucle",
+      "latin": "Rotula Anuli",
+      "summary": "Une bague de ruban revient par le bord et ressort plus haut.",
+      "visual": "Deux bobines décalées, un ruban tendu entre elles et une boucle ouverte qui passe par deux petites poulies triangulaires.",
+      "region": "Le Studio de Minuit · secteur Retour-Onze (imaginaire)",
+      "star": "Retour-Onze",
+      "legend": "Le monteur réécouta une boucle jusqu'à oublier où elle commençait. À force d'attendre, il entendit avant le premier battement un claquement de doigts qui se déplaçait de droite à gauche. Il coupa le ruban à cet endroit, puis posa les deux bouts sur la table sans chercher à les recoller. Un bruit de pieds monta du plancher et remplaça le battement qu'il avait retiré. Depuis, ses boucles ont toujours une petite sortie par laquelle le bâtiment peut essayer d'entrer.",
+      "trivia": "Dans cet atlas imaginaire, une boucle ne retrouve pas toujours sa place par le chemin où elle est partie. On laisse se former un peu de mou entre les poulies pour que le battement puisse rentrer de travers.",
+      "anecdote": "Anecdote imaginaire : Un comptable essaya de déclarer la boucle comme un trajet aller-retour et reçut deux billets pour l'aller.",
+      "alt": "Deux bobines décalées, un ruban tendu entre elles et une boucle ouverte qui passe par deux petites poulies triangulaires.",
+      "paths": "M12 39 L21 23 41 23 51 39 41 56 21 56 Z M22 39 L28 31 38 32 42 40 36 47 26 46 Z M60 56 L70 42 86 44 93 58 87 74 72 77 62 68 Z M72 58 L78 52 85 57 84 66 77 69 72 65 Z M40 24 Q64 24 73 43 M42 54 Q59 58 62 63 M22 55 Q25 75 48 79 L50 86 40 87 48 79 Q61 77 69 74 M90 67 Q97 83 81 92 L75 85",
+      "focus": [
+        48,
+        47
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Pad des doigts froids",
+      "latin": "Tabula Tactilis",
+      "summary": "Une surface inclinée prend tout le poids d'une main timide.",
+      "visual": "Surface tactile en perspective aux quatre coins coupés, grille de neuf carrés, traces en éventail sur la droite et petit voyant en haut.",
+      "region": "Le Studio de Minuit · secteur Paume-Tiède (imaginaire)",
+      "star": "Paume-Tiède",
+      "legend": "On livra au studio un pad qui ne s'illuminait pas quand on le touchait du bout du doigt. Les joueurs essayèrent plus vite, puis plus fort. La femme venue livrer le boîtier posa sa paume entière, car elle venait de traverser la ville à vélo et voulait seulement reprendre un peu de chaleur. Certaines cases répondirent au bout de quelques secondes. Plusieurs apprentis essayèrent à leur tour sans faire la course. Ils découvrirent qu'il existait sur ce plateau un rythme à la vitesse du retour de la chaleur.",
+      "trivia": "Dans cet atlas imaginaire, les carrés de droite ont besoin que plusieurs doigts se reposent avant d'accepter un courant. Pour retrouver la note, les joueurs regardent la paume plutôt que le voyant.",
+      "anecdote": "Anecdote imaginaire : Une stagiaire rendit un gant oublié en suivant les lumières qu'avait faites chacun de ses plis.",
+      "alt": "Surface tactile en perspective aux quatre coins coupés, grille de neuf carrés, traces en éventail sur la droite et petit voyant en haut.",
+      "paths": "M15 36 L69 22 88 35 87 72 58 86 10 69 Z M21 37 L67 27 81 38 80 66 57 78 17 65 Z M37 34 L33 70 M54 30 L50 75 M19 47 L81 47 M18 56 L80 57 M58 53 L64 44 67 46 M69 29 L73 24 78 25 80 31 M84 53 L94 49 M86 61 L97 60 M86 66 L95 73",
+      "focus": [
+        58,
+        53
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Conque de délai",
+      "latin": "Concha Morae",
+      "summary": "Un écho descend dans un coquillage plutôt que dans une boîte.",
+      "visual": "Conque asymétrique en spirale, petit pavillon ouvert vers la gauche et trois arcs de propagation espacés à droite.",
+      "region": "Le Studio de Minuit · secteur Rebond-Lent (imaginaire)",
+      "star": "Rebond-Lent",
+      "legend": "À son anniversaire, une enfant souffla la bougie si doucement que l'écho ne rentra pas dans la conque avant le dessert. Quand il revint, il n'imitait plus le souffle mais le bruit des assiettes que l'on mettait de côté pour les retardataires. Les grosses machines du studio cherchaient à répéter exactement ce qu'elles avaient entendu. La conque, elle, ramenait ce qui s'était passé dans l'intervalle. La famille décida de conserver la bande à partir du moment où tout le monde se croyait déjà hors micro.",
+      "trivia": "Dans cet atlas imaginaire, une conque de délai ne répète pas entre deux parois parallèles. Son chemin est assez long pour rencontrer une deuxième histoire avant de sortir, ce qui explique le décalage entre les deux premiers arcs lumineux.",
+      "anecdote": "Anecdote imaginaire : Un ingénieur lui a mesuré un retard de quatre couverts et une part de gâteau.",
+      "alt": "Conque asymétrique en spirale, petit pavillon ouvert vers la gauche et trois arcs de propagation espacés à droite.",
+      "paths": "M15 49 Q19 35 35 27 Q56 18 67 37 Q80 56 64 72 Q51 83 36 72 Q25 64 31 52 Q37 42 48 46 Q58 49 53 56 Q49 61 43 57 M15 49 L9 57 17 68 29 67 M41 26 Q43 36 48 39 M67 37 Q68 47 64 53 M76 39 Q89 50 76 64 M84 23 Q105 51 86 80 M75 16 L72 10",
+      "focus": [
+        54,
+        50
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Cube des basses",
+      "latin": "Cubus Infrasonus",
+      "summary": "Un cube transparent montre la profondeur d'une seule note.",
+      "visual": "Cube en perspective encastré dans un cadre oblique, diagonale en deux marches et petit cube suspendu à l'intérieur.",
+      "region": "Le Studio de Minuit · secteur Sommet-Fuchsia (imaginaire)",
+      "star": "Sommet-Fuchsia",
+      "legend": "Pour la première fête sur le toit, le locataire du dessous ne demanda pas à couper les basses. Il voulait savoir où elles allaient quand elles passaient au travers de son plafond. Le régisseur inventa un cube transparent qu'il posa contre le plancher. Une lumière quitta le premier angle et apparut plus bas, derrière une petite diagonale, sans se précipiter. Le voisin y reconnut l'emplacement de sa table. Il la déplaça un tout petit peu et apporta deux chaises pour entendre le retour.",
+      "trivia": "Dans cet atlas imaginaire, une lumière qui descend dans le cube peut faire un détour par l'appartement d'en dessous. La distance parcourue ne change pas la note; elle montre la place laissée à celui qui la reçoit.",
+      "anecdote": "Anecdote imaginaire : Le gardien de la cage d'escalier a enfin découvert pourquoi le quatrième étage avait toujours une mesure d'avance.",
+      "alt": "Cube en perspective encastré dans un cadre oblique, diagonale en deux marches et petit cube suspendu à l'intérieur.",
+      "paths": "M12 38 L46 20 81 32 88 72 55 90 16 75 Z M12 38 L48 53 81 32 M48 53 L55 90 M46 20 L51 55 88 72 M36 48 L53 39 70 44 73 63 58 71 40 65 Z M36 48 L55 55 70 44 M55 55 L58 71 M20 62 L31 66 37 74 M64 81 L75 76 82 78",
+      "focus": [
+        60,
+        55
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    }
+  ]
+}
