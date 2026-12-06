@@ -18,7 +18,13 @@ const fixture = `(() => {
     listener('SIGNED_IN', session);
   };
   const account = { user_id: player, nickname: 'Sirius', email: 'sirius@example.test',
-    premium: { active: true, source: 'premium_purchase' }, granted: true };
+    premium: { active: true, source: 'premium_purchase' }, granted: true,
+    activity: { played: 3, unresolved: 1, wins: 2, minutes7: 4, minutes30: null },
+    days: [0,0,0,0,0,4,0].map((minutes,i)=>({day:'d'+i,minutes})),
+    daily: { started: 1, abandoned: 0 },
+    commerce: { shop_open: 2, limit_block_new: 1, limit_block_replay: 0, checkout_start: 0 },
+    android: '1.11.1+921' };
+  const sources = { campaign: '2025-01-01', commerce: '2025-01-01', daily: '2025-01-01', native: '2025-01-01' };
   let revoked = false;
   const respond = (data) => Promise.resolve({ data });
   const client = {
@@ -41,7 +47,9 @@ const fixture = `(() => {
       if (name==='lumen_admin_cockpit_explore') return respond({
         dataStart:'2025-01-01',total:12,rows:[{key:args.p_from,current_value:12,reference_value:11}]
       });
-      if (name==='lumen_admin_cockpit_players') return respond({total:1,rows:[account]});
+      if (name==='lumen_admin_cockpit_players') return respond({total:1,sources,
+        window:{until:new Date().toISOString()},
+        rows:[args.p_target ? {...account,detail:{quests:[{quest:'q1',attempts:3,wins:2,first_win_attempt:2}],screens:{play:3}}} : account]});
       if (name==='lumen_admin_cockpit_premium') {
         revoked ||= args.p_action==='revoke';
         return respond({ canWrite:true,granted:!revoked,premium:account.premium,
@@ -167,6 +175,27 @@ try {
   await wait(lastPlayers + '?.p_active===false');
   listed = await evaluate(lastPlayers);
   assert.equal(listed.p_live, true);
+  // #1209: the 360° columns, J0 marked incomplete, QA/admin excluded unless asked.
+  assert.equal(listed.p_internal, false);
+  assert.ok(
+    await evaluate(
+      "['Sans résolution enregistrée','Min. J0 (incomplet)','Blocages nouvelles','Version Android observée'].every((h)=>document.querySelector('#results').textContent.includes(h)) && !document.querySelector('#results').textContent.includes('sirius@example.test')",
+    ),
+  );
+  await evaluate(
+    "(()=>{const box=document.querySelector('[data-field=internal]');box.checked=true;box.dispatchEvent(new Event('change',{bubbles:true}))})()",
+  );
+  await wait(lastPlayers + '?.p_internal===true');
+  await click('[data-action="open-player"]');
+  await wait(
+    "document.querySelector('#drawer')?.textContent.includes('Rang de la 1re résolution')",
+  );
+  assert.ok(
+    await evaluate(
+      "document.querySelector('#drawer').textContent.includes('Sans résolution enregistrée')",
+    ),
+  );
+  await click('#drawer [data-action="close"]');
   await click('[data-action="period"][data-value="custom"]');
   await wait(lastPlayers + '?.p_live===false');
   assert.ok(

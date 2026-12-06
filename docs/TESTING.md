@@ -3115,6 +3115,8 @@ Run `node scripts/cockpit-central-tests.mjs` and the registered Chromium suite `
 
 Capacity and release proofs (#1217): run `node scripts/cockpit-operations-tests.mjs` and the registered Chromium suite `cockpit-operations-browser-tests.mjs`. The canonical-ledger job replays `20261206150000_cockpit_capacity_versions_1217.sql` twice in its own database and runs `fixtures/cockpit-capacity-versions.sql`.
 
+Joueurs 360° (#1209): `cockpit-central-tests.mjs` and `cockpit-central-browser-tests.mjs` cover the 29 columns, J0 incomplete, not measured versus zero, email kept out of the list and the QA/admin filter. The canonical-ledger job replays the #1213 chain, `cockpit-players-window.sql`, then `20261206180000_cockpit_players_360_1209.sql` twice and `fixtures/cockpit-players-360.sql` (refusal, canonical-over-legacy deduplication, unresolved attempt never called an abandon, detail absent from the list).
+
 The sky navigation regression suite waits for the replacement document after each reload or navigation through the existing CDP helper. This avoids reading the previous document during a slow CI reload. Evaluation failures include the synthetic expression context.
 ## Scénarios QA du menu Administration
 

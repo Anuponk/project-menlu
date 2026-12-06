@@ -7,6 +7,13 @@ import {
   parisDate,
   periodFor,
 } from '../src/admin/data.js';
+import {
+  playerDetail,
+  playerHeaders,
+  playerRows,
+  recentDays,
+  sourceCoverage,
+} from '../src/admin/views.js';
 
 const asOf = '2026-03-29T22:30:00Z';
 const today = parisDate(new Date(asOf));
@@ -90,4 +97,60 @@ assert.equal(
   csvText(['Joueur'], [['=1+1'], ['Nom "test"']]),
   '\uFEFF"Joueur"\r\n"\'=1+1"\r\n"Nom ""test"""',
 );
+
+// #1209 Joueurs 360°: one row per account, absence of measure is not zero.
+const days = Array.from({ length: 7 }, (_, i) => ({ day: '2026-03-' + (24 + i), minutes: i }));
+const account = {
+  user_id: '00000000-0000-4000-8000-000000000003',
+  nickname: 'Lune',
+  email: 'lune@example.test',
+  premium: { active: false },
+  activity: { played: 3, unresolved: 1, wins: 2, knownReplay: 1, replays: 1, minutes30: null },
+  days,
+  daily: { started: 0, abandoned: 0 },
+  commerce: { shop_open: 2, limit_block_new: 1, limit_block_replay: 0, checkout_start: 0 },
+  android: null,
+};
+const listed = (sources) =>
+  playerRows({ window: { until: '2026-03-30T00:00:00+02:00' }, sources, rows: [account] })[0]
+    .values;
+let values = listed({
+  campaign: '2026-03-01',
+  commerce: '2026-03-01',
+  daily: '2026-03-01',
+  native: '2026-03-01',
+});
+assert.equal(values.length, playerHeaders.length);
+assert.equal(playerHeaders[21], 'Min. J0 (incomplet)');
+assert.deepEqual(values.slice(15, 22), [0, 1, 2, 3, 4, 5, 6]);
+assert.equal(values[playerHeaders.indexOf('Sans résolution enregistrée')], 1);
+assert.equal(values[playerHeaders.indexOf('Minutes 30 j clos')], null);
+assert.equal(values[playerHeaders.indexOf('Défis lancés')], 0);
+assert.equal(values[playerHeaders.indexOf('Version Android observée')], 'Non observée');
+assert.ok(!values.includes(account.email), 'the list never exports the email');
+values = listed({ campaign: '2026-03-01', commerce: '2026-04-01', daily: null, native: null });
+assert.equal(values[playerHeaders.indexOf('Ouvertures boutique')], null);
+assert.equal(values[playerHeaders.indexOf('Défis lancés')], null);
+assert.equal(values[playerHeaders.indexOf('Version Android observée')], null);
+assert.deepEqual(
+  recentDays(null).map((d) => d.minutes),
+  Array(7).fill(null),
+);
+assert.deepEqual(sourceCoverage({ sources: {} }).commerce, false);
+const detail = playerDetail(
+  {
+    ...account,
+    detail: {
+      quests: [{ quest: 'q1', attempts: 2, wins: 1, first_win_attempt: 2 }],
+      screens: { play: 3 },
+    },
+  },
+  {
+    window: { until: '2026-03-30T00:00:00+02:00' },
+    sources: { campaign: '2026-03-01', screens: '2026-03-01' },
+  },
+);
+assert.ok(detail.includes('Rang de la 1re résolution') && detail.includes('Jouer'));
+assert.ok(detail.includes('incomplet') && detail.includes('Non mesuré'));
+assert.ok(!/abandonn[ée]e?s? de campagne/i.test(detail));
 console.log('cockpit-central-tests passed');
