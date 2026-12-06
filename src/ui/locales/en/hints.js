@@ -53,7 +53,7 @@ export default Object.freeze({
   'hint.sameTerritory': "This cell shares a territory with the Guardian at {cell}.",
   'hint.touchesGuardian': "This cell touches the Guardian at {cell}.",
   'hint.invalidGuardian': "This Guardian is in the wrong place. Recheck the constraints around {cell}.",
-  'hint.invalidCross': "This mark rules out a cell you need. Check {cell}.",
+  'hint.invalidCross': "This circle rules out a cell you need. Check {cell}.",
   'guided.exclusionTitle': "This exclusion blocks the constellation",
   'guided.exclusionCopy': "Excluding this cell leaves no possible solution. At least one row, column or territory would have no place for its Guardian.",
   'guided.rowTitle': "Two Guardians in the same row",

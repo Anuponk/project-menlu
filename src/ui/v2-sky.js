@@ -112,6 +112,10 @@ export function createV2Sky({
   onBadgeRules = () => {},
   onQuest = () => {},
   factButton = () => null,
+  // #1241: the inline « Bienvenue dans Mon ciel » help ({kind, questId, constellationId})
+  // or null, and its element; the real quest button is highlighted, never duplicated.
+  guide = () => null,
+  renderGuide = null,
 }) {
   const host = document.querySelector('#mapModal .map-sheet');
   if (!host) return null;
@@ -170,6 +174,8 @@ export function createV2Sky({
   }
   let detailId = null;
   let revealed = null;
+  // #1241: a desktop welcome opens its constellation once, as the portrait view shows it.
+  let guideOpened = false;
   // Keep the dialog origin connected through asynchronous rank refreshes.
   let badgeRulesButton = null;
   // Keep the click guard on the stable root, even when a swipe replaces its target.
@@ -436,6 +442,14 @@ export function createV2Sky({
       return;
     }
     const compact = portrait.matches;
+    if (!compact && !detailId && !guideOpened && !root.hidden) {
+      const help = guide();
+      if (help) {
+        guideOpened = true;
+        const owner = packs(catalogue).find((item) => item.constellations?.some((c) => c.id === help.constellationId));
+        if (owner?.accessible) detailId = help.constellationId;
+      }
+    }
     root.dataset.mode = compact ? 'compact' : detailId ? 'detail' : 'overview';
     if (!compact && detailId) {
       const pack = packs(catalogue).find((item) => item.constellations?.some((c) => c.id === detailId));
@@ -806,6 +820,8 @@ export function createV2Sky({
     const scope = celestialScope(getProgress(), quests);
     const state = constellationState(scope, { accessible: !compact || !!pack.accessible });
     const position = pack.constellations.indexOf(entry);
+    const help = pack.accessible !== false ? guide() : null;
+    const guided = help && help.constellationId === entry.id && renderGuide ? help : null;
 
     // Top: « Mon ciel » back, the adventure as plain text (no adventure arrows).
     const top = el('div', 'v2-detail-top');
@@ -935,6 +951,10 @@ export function createV2Sky({
       row.dataset.questId = quest.id;
       row.dataset.state = info.state;
       row.classList.toggle('is-mastered', mastered);
+      if (guided && guided.questId === quest.id) {
+        row.classList.add('is-guided');
+        row.setAttribute('aria-describedby', 'v2SkyGuideAction');
+      }
       row.append(el('strong', 'v2-quest-number', String(number)));
       // #1122: a small hourglass beside the quest circle while a replay cannot qualify.
       const cooldown = info.state === 'solved' && info.cooldownMinutes > 0;
@@ -1077,7 +1097,9 @@ export function createV2Sky({
     }
     journey.append(list);
     if (!compact) panel.append(top);
-    panel.append(hero, tools, journey);
+    panel.append(hero, tools);
+    if (guided) panel.append(renderGuide(guided));
+    panel.append(journey);
     if (compact && fact) panel.append(fact);
   }
 
@@ -1105,6 +1127,20 @@ export function createV2Sky({
       revealed = null;
     },
     missingOnly: () => incompleteOnly,
+    // #1241: show the inline help's constellation (voluntary replay from Aide et support).
+    focusGuide(constellationId) {
+      const pack = packs().find((item) => item.accessible && item.constellations?.some((c) => c.id === constellationId));
+      if (!pack) return false;
+      atChapterBoundary = false;
+      incompleteOnly = false;
+      packId = pack.id;
+      compactId = constellationId;
+      detailId = constellationId;
+      revealed = null;
+      guideOpened = true;
+      if (!root.hidden) render();
+      return true;
+    },
     show(on) {
       root.hidden = !on;
       if (on) render();

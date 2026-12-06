@@ -195,6 +195,15 @@ independence, unchanged chronology, traffic filters and capability guards.
 Canonical-ledger CI runs the forward migration; `cockpit-browser.mjs` checks
 the explicit directory label and unknown state in the native UI.
 
+Mon ciel welcome (#1241): `v2-sky-guide-tests.mjs` covers eligibility (new guest, « Passer »,
+started, initiated, existing progress, account before hydration, replay), the follow-up on 2,
+the single control, the row → column → corners → territory order for every Guardian (drag kept
+inside the second Guardian's row) and « cercle » wording FR/EN/ES. `v2-sky-guide-browser-tests.mjs`
+runs the shipped V2: FR/EN/ES welcome with the real 1 visible without scrolling at 390×844,
+reload, « Passer », voluntary replay from Aide, initiated player, 320×568 and 200 % zoom
+reachability, the real quest 1 (clock not started by the help, lesson order) and the return
+after victory with 2 pointed out and no stacked hint.
+
 Fluid onboarding (#569/#576): onboarding-fluid-tests.mjs executes direct ordinary
 victory navigation, the real quest-6 lesson and account-scoped local preferences.
 learning-browser-tests.mjs covers manual quest 1 (and no territory numbers after a skipped tutorial, also after reload, #862), free 2–5, voluntary sky, reload,

@@ -53,7 +53,7 @@ export default Object.freeze({
   'hint.sameTerritory': "Même territoire que le Gardien {cell}.",
   'hint.touchesGuardian': "Cette case touche le Gardien {cell}.",
   'hint.invalidGuardian': "Ce Gardien ne peut pas être correct. Reprends les contraintes autour de {cell}.",
-  'hint.invalidCross': "Cette croix élimine une case nécessaire. Vérifie {cell}.",
+  'hint.invalidCross': "Ce cercle élimine une case nécessaire. Vérifie {cell}.",
   'guided.exclusionTitle': "Cette exclusion bloque la constellation",
   'guided.exclusionCopy': "En écartant cette case, il ne reste plus de solution possible. Au moins une ligne, une colonne ou un territoire ne pourrait plus recevoir son Gardien.",
   'guided.rowTitle': "Deux Gardiens sur la même ligne",
