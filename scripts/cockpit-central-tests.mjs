@@ -6,7 +6,10 @@ import {
   favoriteValues,
   sanitizeFavorites,
   capacityStatus,
+  crossings,
   csvText,
+  sanitizeCrossing,
+  uniqueMetrics,
   metricSelection,
   overviewCards,
   parisDate,
@@ -177,16 +180,21 @@ const saved = favoriteValues({
   segment: 'premium',
 });
 assert.ok(!JSON.stringify(saved).includes('0000') && !JSON.stringify(saved).includes('lune'));
-assert.deepEqual(Object.keys(saved).sort(), [
-  'axis',
-  'compare',
-  'days',
-  'from',
-  'graphics',
-  'metric',
-  'segment',
-  'to',
-]);
+assert.deepEqual(
+  Object.keys(saved).sort(),
+  [
+    'axis',
+    'compare',
+    'days',
+    'from',
+    'graphics',
+    'metric',
+    'segment',
+    'series',
+    'filters',
+    'to',
+  ].sort(),
+);
 const restored = sanitizeFavorites([
   { name: 'Tampered', values: { days: 400, metric: 'nope', axis: 'x', focus: 'id', from: 'bad' } },
   null,
@@ -202,6 +210,8 @@ assert.deepEqual(restored[0].values, {
   graphics: 'auto',
   from: '',
   to: '',
+  series: '',
+  filters: {},
 });
 assert.equal(
   exportName('explorer', { from: '2026-10-24', to: '2026-10-25' }, 'players', 'plan'),
@@ -218,4 +228,71 @@ assert.equal(
   periodFor({ days: 'custom', from: '2026-10-25', to: '2026-10-25' }, '2026-10-27').days,
   1,
 );
+
+// #1252: explicit crossings — never the axis, a date, an account, nor more than three.
+assert.deepEqual(crossings('players', 'adventure'), [
+  'constellation',
+  'quest',
+  'difficulty',
+  'plan',
+  'platform',
+  'version',
+]);
+assert.deepEqual(crossings('signups', 'date'), []);
+assert.deepEqual(crossings('screens', 'date'), ['screen', 'previous']);
+assert.deepEqual(crossings('reminded', 'date'), ['participation']);
+assert.deepEqual(
+  sanitizeCrossing('players', 'adventure', 'adventure', {
+    adventure: 'real-adventure-01',
+    player: 'x',
+    platform: 'android',
+    plan: 'free',
+    version: '00000000-0000-4000-8000-000000000003',
+    quest: 'q1',
+    constellation: 'orion',
+  }),
+  { series: '', filters: { platform: 'android', plan: 'free', quest: 'q1' } },
+);
+assert.deepEqual(sanitizeCrossing('players', 'date', 'platform', { platform: 'android' }), {
+  series: 'platform',
+  filters: {},
+});
+assert.deepEqual(sanitizeCrossing('shop', 'date', 'platform', { channel: 'web' }), {
+  series: '',
+  filters: { channel: 'web' },
+});
+const crossed = favoriteValues({
+  metric: 'players',
+  axis: 'adventure',
+  days: 30,
+  series: 'plan',
+  filters: { platform: 'android', player: '00000000-0000-4000-8000-000000000003' },
+  focus: 'real-adventure-01',
+});
+assert.equal(crossed.series, 'plan');
+assert.deepEqual(crossed.filters, { platform: 'android' });
+assert.ok(!JSON.stringify(crossed).includes('real-adventure-01'));
+// The Premium right only crosses campaign indicators.
+assert.equal(
+  favoriteValues({ metric: 'screens', axis: 'screen', segment: 'premium' }).segment,
+  'all',
+);
+assert.deepEqual(uniqueMetrics, ['players', 'screen_visitors']);
+assert.equal(cell('screens', 'screen'), true);
+assert.equal(cell('reminders', 'outcome'), true);
+assert.equal(cell('reminders', 'player'), false);
+assert.equal(cell('reminded', 'participation'), true);
+assert.equal(
+  exportName(
+    'explorer',
+    { from: '2026-10-24', to: '2026-10-25' },
+    'players',
+    'date',
+    'platform',
+    true,
+  ),
+  'lumen-explorer-players-date-par-platform-filtre-2026-10-24-2026-10-25.csv',
+);
+assert.equal(sanitizeFavorites([{ id: 'f1', name: ' Vue ', values: { days: 7 } }])[0].name, 'Vue');
+assert.equal(sanitizeFavorites([{ name: '   ', values: {} }]).length, 0);
 console.log('cockpit-central-tests passed');

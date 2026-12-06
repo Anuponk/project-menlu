@@ -52,12 +52,56 @@ dimension est connue ; pour les joueurs uniques, elle porte sur les comptes
 distincts. Le bouton « Matrice » liste les croisements proposés. Les filtres
 appliqués (période, comparaison, droit, sélection graphique) sont affichés et
 retirables. L'export CSV porte la vue, l'indicateur, l'axe et la période dans son
-nom ; il reste limité aux 1 000 groupes lus. Les favoris ne retiennent que période,
-comparaison, indicateur, axe, graphique et droit : jamais la sélection graphique,
-une recherche ou un compte. Ils sont nettoyés à la relecture, douze au plus. Le tunnel utilise les étapes chronologiques d'un même compte,
+nom ; il reste limité aux 1 000 groupes lus. Le tunnel utilise les étapes chronologiques d'un même compte,
 dans la période et à sept jours maximum de la visite. Les achats sont vérifiés
-avec les sources Play et Stripe de production. Les favoris et colonnes sont
-locaux au compte opérateur.
+avec les sources Play et Stripe de production. Les colonnes restent locales au
+compte opérateur.
+
+### Croisements, séries, écrans, rappels et favoris (#1252)
+
+`20261206210000_cockpit_explorer_suite_1252.sql` ajoute à `lumen_cockpit.explore`
+deux paramètres, `p_filters` et `p_series`. Les appels #1216 restent valides.
+
+- **Croisements :** jusqu'à trois filtres explicites, combinés par « et », calculés
+  sur le serveur. Exemple : axe Aventure, filtre Plateforme = App Android. Une
+  dimension est soit l'axe, soit la série, soit un filtre. La date et le joueur ne
+  sont jamais des filtres. La matrice `lumen_cockpit.explorer_axes` borne les
+  croisements, côté serveur comme dans `src/admin/data.js`. Une valeur absente se
+  filtre comme « Non renseigné » ou « Non observée ». Dans l'interface, un groupe
+  sélectionné devient un filtre par « Garder comme filtre ». Une série devient un
+  filtre par un clic sur sa légende. Chaque filtre s'affiche et se retire.
+- **Séries :** une seconde dimension, huit séries au plus, choisies sur la période
+  sélectionnée. La réponse donne le total de chaque série et leur nombre. Les
+  uniques sont comptés par série sur toute la période, jamais additionnés. Sur
+  l'axe Date, la même réponse alimente les courbes, la carte de chaleur et le
+  tableau. Sur un autre axe, des barres groupées montrent les douze premiers
+  groupes. Le tableau ajoute une colonne Série, avec les valeurs du graphique.
+  Un point sélectionne son jour pour toutes les séries. Le tunnel boutique garde
+  sa propre source, sans croisement.
+- **Écrans (#1078) :** « Ouvertures d'écran (V2) » additionne `screen_views` ;
+  « Comptes ayant ouvert un écran » compte des comptes distincts. Axes : date,
+  écran, écran d'origine, joueur.
+- **Rappels (#1036) :** « Rappels du Défi préparés » compte une ligne par appareil
+  et jour de Défi, par issue (envoyé, non envoyé, échec, issue inconnue, en cours).
+  « Comptes-jours avec rappel envoyé » sépare ceux qui ont commencé le Défi le
+  jour même, rattrapage exclu. Les envois sont purgés après sept jours ; un jour
+  plus ancien reste non mesuré. Envoyé ne veut dire ni reçu ni ouvert.
+- Les quatre indicateurs excluent les comptes internes et ne lisent que les
+  journaux existants. Ils ne se croisent pas avec le droit Premium.
+- **Favoris :** `lumen_cockpit.favorites`, une liste par administrateur, douze au
+  plus. Ils sont lus à l'ouverture de la liste ou au premier enregistrement,
+  jamais à l'ouverture du cockpit. `lumen_admin_cockpit_favorites` (`list`,
+  `save`, `remove`, `import`) exige `analytics_cockpit` et l'identité de
+  l'appelant. Le serveur valide et normalise la configuration : période,
+  comparaison, indicateur, axe, graphique, droit, série et filtres. Il refuse
+  toute autre clé : sélection graphique, recherche ou compte. Une valeur au
+  format d'identifiant de compte est aussi refusée. Les favoris du navigateur
+  sont importés une fois, puis retirés du stockage local. Ils sont effacés avec
+  le compte de l'opérateur (`lumen_privacy.policy`, cascade Auth).
+- **Coût :** une lecture par changement d'analyse, avec le cache mémoire existant.
+  Aucune lecture périodique. En local, 20 000 tentatives sur 90 jours avec
+  comparaison prennent environ 0,4 s. Deux séries sur 90 jours font environ
+  15 Ko. Les champs inutiles, comme `series` ou `label`, ne sont pas renvoyés.
 
 Les règles K01 à K05 sont centralisées dans `src/admin/data.js` et consultables
 depuis les tuiles. La disponibilité requiert 95 % des 288 créneaux attendus sur
@@ -159,4 +203,9 @@ doivent être vérifiés avec le compte opérateur après publication.
 La migration `20261206150000_cockpit_capacity_versions_1217.sql` doit précéder
 la révision Web qui écrit les nouveaux relevés.
 
-Travaux rattachés à #1213, #1209 et #1214–#1217.
+La migration `20261206210000_cockpit_explorer_suite_1252.sql` doit précéder la
+révision Web qui envoie les croisements et lit les favoris serveur. La fixture
+`scripts/fixtures/cockpit-explorer-1252.sql` est rejouée par le job
+canonical-ledger, après celle de #1216.
+
+Travaux rattachés à #1213, #1209, #1214–#1217 et #1252.

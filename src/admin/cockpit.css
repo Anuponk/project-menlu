@@ -510,6 +510,53 @@ select:disabled {
 .bar-fill.gray {
   background: #617998;
 }
+/* #1252: multi-series legend and grouped bars share the series colours. */
+.series-legend {
+  flex-wrap: wrap;
+}
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 11px;
+  padding: 3px 7px;
+  cursor: pointer;
+}
+.legend-item:hover,
+.legend-item:focus-visible {
+  border-color: var(--cyan);
+}
+.legend-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+.bar-grid.grouped {
+  gap: 12px;
+}
+.bar-group {
+  display: grid;
+  gap: 2px;
+}
+.bar-group .bar-row {
+  padding: 1px 4px;
+}
+.bar-group > .drill {
+  justify-self: start;
+  border: 0;
+  background: transparent;
+  color: var(--cyan);
+  font-weight: 650;
+  padding: 2px 4px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
 .table-wrap {
   overflow: auto;
 }

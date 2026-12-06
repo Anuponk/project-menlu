@@ -72,6 +72,8 @@ Période : celle du cockpit, bornée à 90 jours. Comptes internes exclus par d�
 
 Lecture : une seule, à l'ouverture de la section ou au changement de la période ou du périmètre ; réponse réutilisée jusqu'à « Actualiser ».
 
+Le cockpit desktop propose aussi ces compteurs dans l'Explorateur (#1252) : ouvertures et comptes distincts, par date, écran, écran d'origine ou joueur, hors comptes internes. Voir [Cockpit Central](COCKPIT_CENTRAL_1213.md#croisements-séries-écrans-rappels-et-favoris-1252).
+
 ## 6. Limites
 
 - Corrélation, pas causalité : une transition fréquente ne dit pas pourquoi.

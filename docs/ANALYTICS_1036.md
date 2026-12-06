@@ -16,6 +16,8 @@ Rien d'autre : **aucune nouvelle table, aucune écriture, aucune nouvelle mesure
 côté joueur**. La lecture compte ce que le rappel (#1032, #1034) et le jeu
 conservent déjà. Retour arrière : `drop function public.lumen_admin_push_retention(boolean)`.
 
+L'Explorateur du cockpit desktop (#1252) lit les mêmes envois : issue par appareil et jour, et participation des comptes-jours ayant reçu un rappel envoyé. Voir [Cockpit Central](COCKPIT_CENTRAL_1213.md#croisements-séries-écrans-rappels-et-favoris-1252).
+
 ## 2. Sources
 
 | Source | Ce qu'elle dit | Ce qu'elle ne dit pas |

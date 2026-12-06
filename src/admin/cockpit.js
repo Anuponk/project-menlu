@@ -14,18 +14,24 @@ import {
   exportName,
   favoriteValues,
   sanitizeFavorites,
+  crossings,
+  sanitizeCrossing,
+  uniqueMetrics,
 } from './data.js';
 import {
   attribute,
   barRows,
   button,
   empty,
+  groupedBars,
   link,
+  multiSeriesChart,
   note,
   panel,
   row,
   select,
   seriesChart,
+  seriesLegend,
   stamp,
   table,
   text,
@@ -83,6 +89,8 @@ const settings = {
   axis: 'date',
   focus: null,
   graphics: 'auto',
+  series: '',
+  filters: {},
   includeInternal: false,
   internal: false,
   active: true,
@@ -91,7 +99,6 @@ const settings = {
   offset: 0,
   query: '',
   tab: 'conversion',
-  favorites: [],
   hiddenColumns: {},
   widths: {},
 };
@@ -109,6 +116,10 @@ let sort = null;
 let dataForView = null;
 let lastOverview = null;
 let catalogue = null;
+// #1252: favourites live on the server, per administrator. Read on demand only.
+let favoriteList = null;
+let favoriteRead = null;
+let legacyFavorites = [];
 
 async function getCatalogue() {
   if (!catalogue) {
@@ -139,7 +150,8 @@ const safePreferenceKeys = [
   'axis',
   'graphics',
   'segment',
-  'favorites',
+  'series',
+  'filters',
   'hiddenColumns',
   'widths',
 ];
@@ -161,7 +173,13 @@ function restorePreferences() {
   try {
     const saved = JSON.parse(localStorage.getItem(preferencesKey(owner)) || '{}');
     for (const key of safePreferenceKeys) if (Object.hasOwn(saved, key)) current[key] = saved[key];
-    current.favorites = sanitizeFavorites(current.favorites);
+    // Favourites formerly kept in this browser are moved to the server once.
+    legacyFavorites = sanitizeFavorites(saved.favorites);
+    const chosen = metricSelection(current.metric, current.axis);
+    Object.assign(
+      current,
+      sanitizeCrossing(chosen.metric, chosen.axis, current.series, current.filters),
+    );
   } catch {
     /* discard invalid preferences */
   }
@@ -203,6 +221,9 @@ function clearIdentity() {
   request++;
   details++;
   cache.clear();
+  favoriteList = null;
+  favoriteRead = null;
+  legacyFavorites = [];
   lastOverview = null;
   shownTable = null;
   dataForView = null;
@@ -442,22 +463,40 @@ function tableControls() {
     '</form>'
   );
 }
-function explorerControls() {
+// The explorer state, normalised against the compatibility matrix.
+function explorerState() {
   const { metric, axis } = metricSelection(current.metric, current.axis);
-  current.metric = metric;
-  current.axis = axis;
-  const modes =
-    axis === 'date'
-      ? [
-          ['auto', 'Courbe'],
-          ['table', 'Tableau'],
-          ...(metrics[metric][1].includes('difficulty') ? [['heat', 'Carte de chaleur']] : []),
-          ...(metric === 'shop' ? [['funnel', 'Tunnel de conversion']] : []),
-        ]
-      : [
-          ['auto', 'Barres'],
-          ['table', 'Tableau'],
-        ];
+  const crossing = sanitizeCrossing(
+    metric,
+    axis,
+    axis === 'player' ? '' : current.series,
+    current.filters,
+  );
+  Object.assign(current, { metric, axis }, crossing);
+  return { metric, axis, ...crossing, crossed: Object.keys(crossing.filters).length > 0 };
+}
+function chartModes({ metric, axis, series, crossed }) {
+  return axis === 'date'
+    ? [
+        ['auto', series ? 'Courbes par série' : 'Courbe'],
+        ['table', 'Tableau'],
+        ...(series || metrics[metric][1].includes('difficulty')
+          ? [['heat', 'Carte de chaleur']]
+          : []),
+        // The funnel reads its own source, without crossings.
+        ...(metric === 'shop' && !series && !crossed ? [['funnel', 'Tunnel de conversion']] : []),
+      ]
+    : [
+        ['auto', series ? 'Barres groupées' : 'Barres'],
+        ['table', 'Tableau'],
+      ];
+}
+function explorerControls() {
+  const state = explorerState();
+  const { metric, axis } = state;
+  const modes = chartModes(state);
+  if (!modes.some(([k]) => k === current.graphics)) current.graphics = 'auto';
+  const seriesChoices = axis === 'player' ? [] : crossings(metric, axis);
   return (
     '<div class="filters">' +
     choose(
@@ -472,6 +511,19 @@ function explorerControls() {
       metrics[metric][1].map((k) => [k, dimensions[k]]),
       axis,
     ) +
+    (seriesChoices.length
+      ? choose(
+          'series',
+          'Séries',
+          [
+            ['', 'Aucune'],
+            ...seriesChoices
+              .filter((k) => !Object.hasOwn(current.filters, k))
+              .map((k) => [k, dimensions[k]]),
+          ],
+          current.series,
+        )
+      : '') +
     choose('graphics', 'Graphique', modes, current.graphics) +
     (metrics[metric][1].includes('difficulty')
       ? choose(
@@ -487,7 +539,7 @@ function explorerControls() {
       : '') +
     button('Matrice', 'matrix') +
     button('Enregistrer la vue', 'favorite') +
-    button('Favoris (' + current.favorites.length + ')', 'favorites') +
+    button(favoriteList ? 'Favoris (' + favoriteList.length + ')' : 'Favoris', 'favorites') +
     '</div>'
   );
 }
@@ -536,8 +588,14 @@ async function readView(expected) {
         p_live: liveWindow(),
       });
     case 'explorer': {
-      const proposed = metricSelection(current.metric, current.axis);
-      if (proposed.metric === 'shop' && proposed.axis === 'date' && current.graphics === 'funnel') {
+      const proposed = explorerState();
+      if (
+        proposed.metric === 'shop' &&
+        proposed.axis === 'date' &&
+        current.graphics === 'funnel' &&
+        !proposed.series &&
+        !proposed.crossed
+      ) {
         return {
           funnel: await rpc(
             'lumen_admin_cockpit_shop_funnel',
@@ -546,13 +604,18 @@ async function readView(expected) {
           ),
         };
       }
-      const axis = proposed.axis === 'date' && current.graphics === 'heat' ? 'heat' : proposed.axis;
-      const mapping = ['difficulty', 'heat'].includes(axis)
+      // Without series, the heat map crosses date and catalogue difficulty (#1213).
+      const axis =
+        proposed.axis === 'date' && current.graphics === 'heat' && !proposed.series
+          ? 'heat'
+          : proposed.axis;
+      const used = [axis, proposed.series, ...Object.keys(proposed.filters)];
+      const mapping = used.some((d) => ['difficulty', 'heat'].includes(d))
         ? Object.fromEntries(
             [...(await getCatalogue()).quests].map(([id, r]) => [id, r.difficulty.label]),
           )
         : null;
-      const meta = ['quest', 'adventure', 'constellation'].includes(proposed.axis)
+      const meta = used.some((d) => ['quest', 'adventure', 'constellation'].includes(d))
         ? await getCatalogue()
         : null;
       return {
@@ -567,6 +630,9 @@ async function readView(expected) {
             p_compare: current.compare,
             p_focus: current.focus,
             p_difficulty: mapping,
+            // #1252: explicit server-side crossings and series, sent only when chosen.
+            ...(proposed.crossed ? { p_filters: proposed.filters } : {}),
+            ...(proposed.series ? { p_series: proposed.series } : {}),
           },
           { expected },
         )),
@@ -665,21 +731,43 @@ function deskTable(headers, rows, { drill, paged = false, exportable = true } = 
       : '')
   );
 }
+const shiftedReference = (day, r) => shiftDate(day, -r.days);
+const zeroFor = (metric) =>
+  [
+    'players',
+    'attempts',
+    'wins',
+    'signups',
+    'screens',
+    'screen_visitors',
+    'reminders',
+    'reminded',
+  ].includes(metric)
+    ? 0
+    : null;
+// Days of the selection, or the selected day only.
+function selectedDays() {
+  const r = period();
+  return current.focus && current.axis === 'date'
+    ? [current.focus]
+    : Array.from({ length: r.days }, (_, i) => shiftDate(r.from, i));
+}
 function periodRows(data) {
   const r = period(),
     rows = data.rows ?? [];
-  if (current.graphics === 'heat')
+  if (current.graphics === 'heat' && !current.series)
     return rows.map(({ key, current_value, reference_value }) => {
       const [day, difficulty] = key.split('|');
       return {
         key,
         day,
         difficulty,
-        label: day + ' · ' + labelFor(difficulty),
+        label: day + ' · ' + labelFor(difficulty, null, 'difficulty'),
         current: current_value,
         reference: reference_value,
       };
     });
+  if (current.series) return seriesRows(data);
   if (current.axis !== 'date')
     return rows.map((item) => ({
       key: item.key,
@@ -688,13 +776,10 @@ function periodRows(data) {
       label: item.label ?? labelFor(item.key, data.catalogue),
     }));
   const keyed = new Map(rows.map((item) => [item.key, item]));
-  const requested = current.focus
-    ? [current.focus]
-    : Array.from({ length: r.days }, (_, i) => shiftDate(r.from, i));
-  const zero = ['players', 'attempts', 'wins', 'signups'].includes(current.metric) ? 0 : null;
-  return requested.map((day) => {
+  const zero = zeroFor(current.metric);
+  return selectedDays().map((day) => {
     const v = keyed.get(day),
-      previous = shiftDate(day, -r.days);
+      previous = shiftedReference(day, r);
     return {
       key: day,
       label: day,
@@ -706,12 +791,73 @@ function periodRows(data) {
     };
   });
 }
-function labelFor(key, catalogue) {
+// #1252: one row per axis value and series. Days before the source stay unmeasured.
+function seriesRows(data) {
+  const r = period();
+  const keyed = new Map((data.rows ?? []).map((item) => [item.key + '\u0000' + item.series, item]));
+  const series = seriesOf(data);
+  const zero = zeroFor(current.metric);
+  const keys =
+    current.axis === 'date'
+      ? selectedDays()
+      : [...new Set((data.rows ?? []).map((item) => item.key))];
+  return keys.flatMap((key) =>
+    series.map((s) => {
+      const v = keyed.get(key + '\u0000' + s.key);
+      const measured = current.axis !== 'date' || (data.dataStart && key > data.dataStart);
+      const referenceMeasured =
+        current.axis !== 'date' || (data.dataStart && shiftedReference(key, r) > data.dataStart);
+      return {
+        key,
+        day: key,
+        level: s.key,
+        series: s.key,
+        seriesLabel: s.label,
+        label: (current.axis === 'date' ? key : labelFor(key, data.catalogue)) + ' · ' + s.label,
+        axisLabel: current.axis === 'date' ? key : labelFor(key, data.catalogue),
+        current: measured ? (v?.current_value ?? zero) : null,
+        reference: current.compare && referenceMeasured ? (v?.reference_value ?? zero) : null,
+      };
+    }),
+  );
+}
+const seriesOf = (data) =>
+  (data.series ?? []).map((s) => ({
+    key: s.key,
+    total: s.total,
+    label: labelFor(s.key, data.catalogue, current.series),
+  }));
+const dimensionLabels = {
+  screen: {
+    play: 'Jouer',
+    sky: 'Mon ciel',
+    constellation: 'Constellation',
+    challenges: 'Défis',
+    rankings: 'Classements',
+    social: 'Social',
+    account: 'Mon espace',
+    none: 'Ouverture de l’app',
+  },
+  outcome: {
+    sent: 'Envoyé',
+    skipped: 'Non envoyé',
+    failed: 'Échec',
+    ambiguous: 'Issue inconnue',
+    pending: 'En cours',
+  },
+  participation: {
+    participated: 'Défi commencé le jour même',
+    not_participated: 'Pas de Défi ce jour-là',
+  },
+};
+dimensionLabels.previous = dimensionLabels.screen;
+function labelFor(key, catalogue, dimension = current.axis) {
   if (key === 'unknown')
-    return ['platform', 'version'].includes(current.axis) ? 'Non observée' : 'Non renseigné';
-  if (current.axis === 'plan') return key === 'premium' ? 'Premium' : 'Gratuit';
-  if (current.axis === 'platform' && key === 'android') return 'App Android';
-  if (!catalogue)
+    return ['platform', 'version'].includes(dimension) ? 'Non observée' : 'Non renseigné';
+  if (dimension === 'plan') return key === 'premium' ? 'Premium' : 'Gratuit';
+  if (dimension === 'platform' && key === 'android') return 'App Android';
+  if (dimensionLabels[dimension]?.[key]) return dimensionLabels[dimension][key];
+  if (!catalogue || !['quest', 'adventure', 'constellation'].includes(dimension))
     return (
       {
         stripe: 'Stripe',
@@ -721,28 +867,34 @@ function labelFor(key, catalogue) {
         outbox: 'Sauvegardes',
       }[key] ?? key
     );
-  if (current.axis === 'quest')
+  if (dimension === 'quest')
     return catalogue.quests.get(key)?.ordinal ? 'Quête ' + catalogue.quests.get(key).ordinal : key;
   return (
-    (current.axis === 'constellation' ? catalogue.constellations : catalogue.packs).get(key) ?? key
+    (dimension === 'constellation' ? catalogue.constellations : catalogue.packs).get(key) ?? key
   );
 }
-function heatChart(values, range) {
+function heatChart(values, range, levelName = 'Difficulté') {
   if (!values.length) return note('Aucune observation pour cette période.');
   const dates = [...new Set(values.map(({ day }) => day))].sort().slice(-21);
-  const levels = [...new Set(values.map(({ difficulty }) => difficulty))].sort();
-  const indexed = new Map(values.map((item) => [item.key, item]));
+  const levels = [...new Set(values.map((v) => v.level ?? v.difficulty))];
+  if (!current.series) levels.sort();
+  const indexed = new Map(
+    values.map((item) => [item.day + '|' + (item.level ?? item.difficulty), item]),
+  );
   const max = Math.max(1, ...values.map(({ current }) => Number(current) || 0));
   return (
     '<div class="table-wrap"><table class="heat"><caption>Dernières dates observées · jusqu’à 21</caption>' +
-    '<thead><tr><th scope="col">Difficulté</th>' +
+    '<thead><tr><th scope="col">' +
+    text(levelName) +
+    '</th>' +
     dates.map((day) => '<th scope="col">' + text(day.slice(5)) + '</th>').join('') +
     '</tr></thead><tbody>' +
     levels
-      .map(
-        (level) =>
+      .map((level) => {
+        const sample = values.find((v) => (v.level ?? v.difficulty) === level);
+        return (
           '<tr><th scope="row">' +
-          text(labelFor(level)) +
+          text(sample?.seriesLabel ?? labelFor(level, null, 'difficulty')) +
           '</th>' +
           dates
             .map((day) => {
@@ -756,7 +908,7 @@ function heatChart(values, range) {
                   : '<button class="heat-cell heat-' +
                     shade +
                     '" type="button" data-action="mark"' +
-                    attribute('value', item.key) +
+                    attribute('value', current.series ? day : item.key) +
                     ' aria-label="' +
                     text(item.label + ' · ' + number(value)) +
                     '">' +
@@ -766,14 +918,48 @@ function heatChart(values, range) {
               );
             })
             .join('') +
-          '</tr>',
-      )
+          '</tr>'
+        );
+      })
       .join('') +
     '</tbody></table></div>'
   );
 }
+function seriesPanel(values, data, title) {
+  const series = seriesOf(data);
+  const byKey = new Map(values.map((v) => [v.key + '\u0000' + v.series, v.current]));
+  const valueOf = (key, s) => byKey.get(key + '\u0000' + s) ?? null;
+  const truncated =
+    data.seriesCount > series.length
+      ? note(
+          'Les ' +
+            series.length +
+            ' séries les plus fortes sur ' +
+            data.seriesCount +
+            ' sont affichées ; filtrez pour voir les autres.',
+        )
+      : '';
+  if (current.graphics === 'heat')
+    return (
+      seriesLegend(series) + heatChart(values, period(), dimensions[current.series]) + truncated
+    );
+  if (current.axis === 'date')
+    return (
+      seriesLegend(series) + multiSeriesChart(selectedDays(), series, valueOf, title) + truncated
+    );
+  const groups = [
+    ...new Map(values.map((v) => [v.key, { key: v.key, label: v.axisLabel }])).values(),
+  ]
+    .map((g) => ({
+      ...g,
+      size: series.reduce((n, s) => n + (Number(valueOf(g.key, s.key)) || 0), 0),
+    }))
+    .sort((a, b) => b.size - a.size)
+    .slice(0, 12);
+  return seriesLegend(series) + groupedBars(groups, series, valueOf) + truncated;
+}
 function renderExplorer(data) {
-  const { metric, axis } = metricSelection(current.metric, current.axis),
+  const { metric, axis, series, filters, crossed } = explorerState(),
     r = period();
   if (data.funnel) {
     const stages = ['Visite boutique', 'Clic sur l’offre', 'Checkout', 'Achat Premium confirmé'];
@@ -791,55 +977,97 @@ function renderExplorer(data) {
     );
   }
   const values = periodRows(data);
+  const delta = (p) =>
+    p.current != null && p.reference != null
+      ? Math.round((p.current - p.reference) * 100) / 100
+      : null;
   const list = values.map((p) => ({
     key: p.key,
-    values: [
-      p.label,
-      p.current,
-      p.reference,
-      p.current != null && p.reference != null
-        ? Math.round((p.current - p.reference) * 100) / 100
-        : null,
-    ],
+    values: series
+      ? [p.axisLabel, p.seriesLabel, p.current, p.reference, delta(p)]
+      : [p.label, p.current, p.reference, delta(p)],
   }));
   const covered = data.dataStart && r.from > data.dataStart;
   const total = covered ? number(data.total) : '—';
   const drill = axis === 'player' ? 'open-player' : 'mark';
   const coverage = coverageLabel(data.coverage);
   const r0 = r.from + (r.days === 1 ? '' : ' → ' + r.to);
-  const filters = [
-    'Période ' + r0 + (current.compare ? ' · comparée à ' + r.days + ' j précédents' : ''),
+  const catalogueOf = data.catalogue;
+  const chips = [
+    ['Période ' + r0 + (current.compare ? ' · comparée à ' + r.days + ' j précédents' : ''), ''],
     ...(current.segment !== 'all'
       ? [
-          'Droit au début de la tentative : ' +
-            (current.segment === 'premium' ? 'Premium' : 'Gratuit'),
+          [
+            'Droit au début de la tentative : ' +
+              (current.segment === 'premium' ? 'Premium' : 'Gratuit'),
+            button('Retirer le droit', 'clear-segment'),
+          ],
         ]
       : []),
-    ...(current.focus ? ['Sélection : ' + labelFor(current.focus, data.catalogue)] : []),
+    ...Object.entries(filters).map(([dimension, value]) => [
+      dimensions[dimension] + ' : ' + labelFor(value, catalogueOf, dimension),
+      button('Retirer', 'remove-filter', dimension),
+    ]),
+    ...(series ? [['Séries : ' + dimensions[series], button('Sans séries', 'clear-series')]] : []),
+    ...(current.focus
+      ? [
+          [
+            'Sélection : ' + labelFor(current.focus, catalogueOf),
+            button('Effacer la sélection', 'clear-focus') +
+              // A selected group becomes an explicit server filter, to cross another axis.
+              (axis !== 'date' &&
+              crossings(metric, '').includes(axis) &&
+              Object.keys(filters).length < 3
+                ? button('Garder comme filtre', 'keep-filter')
+                : ''),
+          ],
+        ]
+      : []),
   ];
-  return (
-    '<div class="inline active-filters" aria-label="Filtres appliqués">' +
-    filters.map((f) => '<span class="tag">' + text(f) + '</span>').join('') +
-    (current.segment !== 'all' ? button('Retirer le droit', 'clear-segment') : '') +
-    (current.focus ? button('Effacer la sélection', 'clear-focus') : '') +
-    '</div>' +
-    panel(
-      metrics[metric][0],
-      'Total de période ' + total + ' · ' + dimensions[axis] + (coverage ? ' · ' + coverage : ''),
-      (current.graphics === 'table'
-        ? ''
+  const uniques = uniqueMetrics.includes(metric);
+  const title = metrics[metric][0];
+  const chart =
+    current.graphics === 'table'
+      ? ''
+      : series
+        ? seriesPanel(values, data, title)
         : current.graphics === 'heat'
           ? heatChart(values, r)
           : axis === 'date'
-            ? seriesChart(values, metrics[metric][0], { previousOffset: r.days })
-            : barRows(values.slice(0, 12), 'mark')) + note(metrics[metric][2]),
+            ? seriesChart(values, title, { previousOffset: r.days })
+            : barRows(values.slice(0, 12), 'mark');
+  return (
+    '<div class="inline active-filters" aria-label="Filtres appliqués">' +
+    chips
+      .map(([label, action]) => '<span class="tag">' + text(label) + '</span>' + action)
+      .join('') +
+    '</div>' +
+    panel(
+      title,
+      'Total de période ' +
+        total +
+        ' · ' +
+        dimensions[axis] +
+        (series ? ' × ' + dimensions[series] : '') +
+        (coverage ? ' · ' + coverage : ''),
+      chart +
+        note(metrics[metric][2]) +
+        (crossed ? note('Croisement calculé sur le serveur, filtres combinés par « et ».') : ''),
     ) +
     panel(
       'Résultats',
       data.groupCount > 1000
         ? 'Les 1 000 premiers groupes sont disponibles. Affinez le filtre pour exporter.'
-        : 'Calcul indépendant des uniques sur toute la période',
-      deskTable([dimensions[axis], 'Sélection', 'Référence', 'Écart'], list, { drill }),
+        : uniques
+          ? 'Calcul indépendant des uniques sur toute la période et pour chaque série'
+          : 'Valeurs du tableau identiques au graphique',
+      deskTable(
+        series
+          ? [dimensions[axis], dimensions[series], 'Sélection', 'Référence', 'Écart']
+          : [dimensions[axis], 'Sélection', 'Référence', 'Écart'],
+        list,
+        { drill },
+      ),
     )
   );
 }
@@ -1118,6 +1346,9 @@ function go(view, { push = true, focus = null } = {}) {
   current.focus = focus;
   current.query = '';
   current.segment = 'all';
+  // Crossings are explicit: a navigation starts without them, like the right filter.
+  current.series = '';
+  current.filters = {};
   sort = null;
   localQuery = '';
   localPage = 0;
@@ -1156,18 +1387,62 @@ async function openPlayer(id, premium) {
       showDrawer(label, note('Détail indisponible.'));
   }
 }
-function saveFavorite() {
-  const values = favoriteValues(current);
-  const key = JSON.stringify(values);
-  if (!current.favorites.some((f) => f.key === key) && current.favorites.length < 12) {
-    current.favorites = [
-      ...current.favorites,
-      { key, values, name: metrics[current.metric][0] + ' · ' + dimensions[current.axis] },
-    ];
+// #1252: favourites are stored on the server, configuration only. The former
+// browser favourites are imported once, in the same call as the first read.
+async function readFavorites(action = 'list', extra = {}) {
+  const expected = owner;
+  const pending = legacyFavorites;
+  const migrate = action === 'list' && pending.length > 0;
+  const reply = await rpc(
+    'lumen_admin_cockpit_favorites',
+    {
+      p_actor: owner,
+      p_action: migrate ? 'import' : action,
+      ...(migrate ? { p_config: pending.map(({ name, values }) => ({ name, values })) } : extra),
+    },
+    { cached: false, expected },
+  );
+  if (expected !== owner) throw Error('session changed');
+  if (migrate) {
+    legacyFavorites = [];
+    savePreferences();
   }
-  savePreferences();
-  viewControls();
-  message('Analyse enregistrée.');
+  favoriteList = sanitizeFavorites(reply?.favorites);
+  return favoriteList;
+}
+// One read at a time, so that the former browser favourites are imported only once.
+function listFavorites() {
+  if (favoriteList) return Promise.resolve(favoriteList);
+  const read = (favoriteRead ??= readFavorites().finally(() => {
+    if (favoriteRead === read) favoriteRead = null;
+  }));
+  return read;
+}
+async function saveFavorite() {
+  const values = favoriteValues(current);
+  const { metric, axis, series, filters } = values;
+  const name =
+    metrics[metric][0] +
+    ' · ' +
+    dimensions[axis] +
+    (series ? ' × ' + dimensions[series] : '') +
+    Object.entries(filters)
+      .map(([d, v]) => ' · ' + dimensions[d] + ' ' + v)
+      .join('');
+  try {
+    await listFavorites();
+    if (favoriteList.some((f) => f.key === JSON.stringify(values))) {
+      message('Cette analyse est déjà enregistrée.');
+    } else if (favoriteList.length >= 12) {
+      message('Douze analyses favorites au plus : retirez-en une.');
+    } else {
+      await readFavorites('save', { p_name: name.slice(0, 80), p_config: values });
+      message('Analyse enregistrée.');
+    }
+  } catch (error) {
+    if (error.message !== 'session changed') message('Enregistrement indisponible.');
+  }
+  if (current.view === 'explorer') viewControls();
 }
 function matrix() {
   const { axes, rows } = compatibility();
@@ -1179,23 +1454,37 @@ function matrix() {
       table(
         ['Indicateur', ...axes.map((a) => dimensions[a])],
         rows.map((r) => row(r.label, ...r.cells.map((ok) => (ok ? '✓' : '—')))),
+      ) +
+      note(
+        'Filtres et séries : toute dimension cochée de l’indicateur, hors date et joueur ; trois filtres et huit séries au plus.',
       ),
   );
 }
-function favorites() {
-  showDrawer(
-    'Analyses favorites',
-    current.favorites.length
-      ? '<div class="quick">' +
-          current.favorites
-            .map(
-              (f, i) =>
-                button(f.name, 'restore-favorite', i) + button('Retirer', 'remove-favorite', i),
-            )
-            .join('') +
-          '</div>'
-      : empty('Aucune analyse favorite enregistrée.'),
-  );
+function favoritesBody() {
+  return favoriteList.length
+    ? '<div class="quick">' +
+        favoriteList
+          .map(
+            (f, i) =>
+              button(f.name, 'restore-favorite', i) + button('Retirer', 'remove-favorite', i),
+          )
+          .join('') +
+        '</div>'
+    : empty('Aucune analyse favorite enregistrée.');
+}
+async function favorites() {
+  const expected = owner,
+    ticket = ++details;
+  showDrawer('Analyses favorites', favoriteList ? favoritesBody() : empty('Chargement…'));
+  try {
+    await listFavorites();
+    if (ticket !== details || expected !== owner || !drawer.open) return;
+    showDrawer('Analyses favorites', favoritesBody());
+    if (current.view === 'explorer') viewControls();
+  } catch {
+    if (ticket === details && expected === owner && drawer.open)
+      showDrawer('Analyses favorites', note('Favoris indisponibles.'));
+  }
 }
 function exportCsv() {
   if (!shownTable?.exportable) return;
@@ -1213,6 +1502,8 @@ function exportCsv() {
     hasPeriod() ? period() : null,
     current.metric,
     current.axis,
+    current.series,
+    Object.keys(current.filters).length > 0 || current.focus != null,
   );
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1200);
@@ -1342,10 +1633,49 @@ function activate(action, value) {
       void load();
       break;
     case 'favorite':
-      saveFavorite();
+      void saveFavorite();
       break;
     case 'favorites':
-      favorites();
+      void favorites();
+      break;
+    case 'remove-filter': {
+      const { [value]: _removed, ...rest } = current.filters;
+      current.filters = rest;
+      current.focus = null;
+      localPage = 0;
+      savePreferences();
+      void load();
+      break;
+    }
+    case 'keep-filter':
+      if (current.focus != null && current.axis !== 'date') {
+        current.filters = { ...current.filters, [current.axis]: current.focus };
+        current.focus = null;
+        // Back to the date axis: the operator then chooses the crossing axis or series.
+        current.axis = 'date';
+        current.graphics = 'auto';
+        localPage = 0;
+        savePreferences();
+        void load();
+      }
+      break;
+    case 'series-filter':
+      // A series becomes an explicit filter; the chart returns to a single series.
+      if (current.series && Object.keys(current.filters).length < 3) {
+        current.filters = { ...current.filters, [current.series]: value };
+        current.series = '';
+        current.focus = null;
+        localPage = 0;
+        savePreferences();
+        void load();
+      }
+      break;
+    case 'clear-series':
+      current.series = '';
+      if (current.graphics === 'heat') current.graphics = 'auto';
+      current.focus = null;
+      savePreferences();
+      void load();
       break;
     case 'matrix':
       matrix();
@@ -1358,7 +1688,7 @@ function activate(action, value) {
       void load();
       break;
     case 'restore-favorite': {
-      const favorite = current.favorites[value];
+      const favorite = favoriteList?.[value];
       if (favorite) {
         Object.assign(current, favoriteValues(favorite.values));
         current.focus = null;
@@ -1369,12 +1699,17 @@ function activate(action, value) {
       }
       break;
     }
-    case 'remove-favorite':
-      current.favorites = current.favorites.filter((_, i) => i !== +value);
-      savePreferences();
-      viewControls();
-      favorites();
+    case 'remove-favorite': {
+      const favorite = favoriteList?.[value];
+      if (!favorite?.id) break;
+      readFavorites('remove', { p_id: favorite.id })
+        .then(() => {
+          if (current.view === 'explorer') viewControls();
+          return favorites();
+        })
+        .catch(() => message('Retrait indisponible.'));
       break;
+    }
     case 'capacity-form':
       capacityForm();
       break;
@@ -1480,8 +1815,17 @@ display.addEventListener('change', (event) => {
     current.axis = selected.axis;
     current.graphics = 'auto';
     current.segment = 'all';
+    current.series = '';
+    current.filters = {};
   }
-  if (name === 'axis') current.graphics = 'auto';
+  if (name === 'axis') {
+    current.graphics = 'auto';
+    // A dimension is either the axis, the series or a filter.
+    const { [current.axis]: _dropped, ...rest } = current.filters;
+    current.filters = rest;
+    if (current.series === current.axis || current.axis === 'player') current.series = '';
+  }
+  if (name === 'series' && current.graphics === 'funnel') current.graphics = 'auto';
   current.offset = 0;
   localPage = 0;
   current.focus = null;
