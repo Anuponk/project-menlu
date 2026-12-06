@@ -1,0 +1,235 @@
+// #1241 · Real page: « Bienvenue dans Mon ciel » for a new guest. The inline help sits
+// in the first constellation card above the quest numbers and points at the real 1;
+// « Passer », reload, an initiated player, the voluntary replay from Aide et support,
+// the real quest 1 (row → column → corners order, help that never starts the clock),
+// then the return after victory with 2 pointed out once. FR/EN/ES, small screen, 200 %.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { connectBrowser, navigateAndWait } from './cdp-client.mjs';
+import { learningStep } from '../src/game/learning.js';
+import { canonicalQuestList } from '../src/campaign/canonical-quests.js';
+
+const { send, evaluate, errors } = await connectBrowser();
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const BASE = process.env.LUMEN_TEST_URL || 'http://127.0.0.1:8000/';
+const output = process.argv[2];
+const [first, second] = canonicalQuestList().filter(
+  (q, _, all) => q.constellationId === all[0].constellationId,
+);
+const KEY = 'lumenSkyWelcomeV1';
+const COPY = {
+  fr: { title: 'Bienvenue dans Mon ciel', play: 'Touche le 1 pour jouer ta première quête.', skip: 'Passer' },
+  en: { title: 'Welcome to My sky', play: 'Tap 1 to play your first quest.', skip: 'Skip' },
+  es: { title: 'Bienvenido a Mi cielo', play: 'Toca el 1 para jugar tu primera misión.', skip: 'Saltar' },
+};
+const NEXT = 'Ta première quête est terminée. Touche le 2 pour continuer cette constellation.';
+
+async function open({ width = 390, height = 844, mobile = true, locale = 'fr', extra = '', scale = 1 } = {}) {
+  await send('Emulation.setDeviceMetricsOverride', { width, height, mobile, deviceScaleFactor: scale });
+  await send('Emulation.setTouchEmulationEnabled', { enabled: mobile, maxTouchPoints: 1 });
+  const { identifier } = await send('Page.addScriptToEvaluateOnNewDocument', {
+    source: `localStorage.clear();localStorage.setItem('lumenSound','off');localStorage.setItem('lumenIntroPresentedV1','1');
+      localStorage.setItem('lumen.locale',${JSON.stringify(locale)});localStorage.setItem('lumenPushChoice','off');
+      localStorage.setItem('lumenInstallLater',String(Date.now()));${extra}`,
+  });
+  await navigateAndWait({ send, evaluate }, 'Page.navigate', { url: BASE });
+  await send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
+  await arrived();
+}
+async function arrived() {
+  for (let i = 0; i < 100 && !(await evaluate('!!window.lumenDiagnostics?.uxArrived?.()')); i++) await sleep(50);
+  await sleep(400);
+}
+const reload = async () => {
+  await navigateAndWait({ send, evaluate }, 'Page.reload', { ignoreCache: true });
+  await arrived();
+};
+const sky = () =>
+  evaluate(`(()=>{const g=document.getElementById('v2SkyGuide'),row=document.querySelector('#v2Sky .v2-quest-row.is-guided');
+    const nav=document.getElementById('v2Nav'),limit=nav&&!nav.hidden?nav.getBoundingClientRect().top:innerHeight;
+    const r=row?.getBoundingClientRect(),cx=r?r.left+r.width/2:0,cy=r?r.top+r.height/2:0,hit=r?document.elementFromPoint(cx,cy):null;
+    const rows=[...document.querySelectorAll('#v2Sky .v2-quest-row')];
+    return {map:!document.getElementById('mapModal').hidden,mode:document.getElementById('v2Sky')?.dataset.mode,
+     guide:g?.dataset.guide??null,title:g?.querySelector('.v2-sky-guide-title')?.textContent??null,
+     action:g?.querySelector('.v2-sky-guide-action')?.textContent??null,skip:g?.querySelector('.v2-sky-guide-skip')?.textContent??null,
+     guideAboveRows:!!g&&!!rows[0]&&!!(g.compareDocumentPosition(rows[0])&Node.DOCUMENT_POSITION_FOLLOWING),
+     guided:row?.dataset.questId??null,describedBy:row?.getAttribute('aria-describedby')??null,
+     visible:!!r&&r.top>=0&&r.bottom<=limit+1,reachable:!!hit&&(hit===row||row.contains(hit)),
+     guidedCount:document.querySelectorAll('#v2Sky .v2-quest-row.is-guided').length,
+     buttons:document.querySelectorAll('#v2Sky .v2-sky-guide button').length,
+     hint:document.querySelector('.v2-hint')?.dataset.hint??null,stored:localStorage.getItem('${KEY}'),
+     progress:localStorage.getItem('lumenProgressV1'),solvedFirst:rows.find(x=>x.dataset.questId==='${first.id}')?.dataset.state??null}})()`);
+const results = [];
+try {
+  await send('Page.enable');
+  await send('Runtime.enable');
+  await send('Network.enable');
+  await send('Network.setBlockedURLs', { urls: ['*supabase*'] });
+
+  // 1. New guest, standard portrait, three languages: help above the numbers, the real 1
+  // highlighted and visible without scrolling, no second call to action, no stacked hint.
+  for (const locale of ['fr', 'en', 'es']) {
+    await open({ locale });
+    const s = await sky();
+    assert.equal(s.map, true, 'The V2 arrival is Mon ciel');
+    assert.equal(s.mode, 'compact');
+    assert.equal(s.guide, 'welcome', locale + ': the welcome is shown to a new guest');
+    assert.equal(s.title, COPY[locale].title);
+    assert.equal(s.action, COPY[locale].play);
+    assert.equal(s.skip, COPY[locale].skip);
+    assert.equal(s.buttons, 1, 'The only extra control is « Passer »: no duplicated play button');
+    assert.equal(s.guideAboveRows, true, 'The help sits above the quest numbers');
+    assert.equal(s.guided, first.id, 'The real quest 1 button is highlighted');
+    assert.equal(s.guidedCount, 1);
+    assert.equal(s.describedBy, 'v2SkyGuideAction', 'Screen readers hear the instruction on the real 1');
+    assert.equal(s.visible, true, locale + ': the 1 shows without scrolling in standard portrait');
+    assert.equal(s.reachable, true, 'The real 1 is not covered');
+    assert.equal(s.hint, null, 'No other help is stacked with the welcome');
+    if (locale === 'fr' && output) {
+      const shot = await send('Page.captureScreenshot');
+      fs.writeFileSync(output.replace(/\.json$/, '') + '-welcome-390.png', Buffer.from(shot.data, 'base64'));
+    }
+  }
+  results.push({ welcome: ['fr', 'en', 'es'] });
+
+  // 2. Reload before any choice keeps it; « Passer » ends it without touching progress,
+  // and it never comes back on reload.
+  await reload();
+  assert.equal((await sky()).guide, 'welcome');
+  let before = await sky();
+  await evaluate("document.querySelector('#v2SkyGuide .v2-sky-guide-skip').click()");
+  await sleep(100);
+  let after = await sky();
+  assert.equal(after.guide, null, '« Passer » closes the help');
+  assert.equal(after.stored, 'skipped');
+  assert.equal(after.progress, before.progress, '« Passer » changes no progress');
+  assert.equal(after.guidedCount, 0);
+  assert.equal(
+    await evaluate("document.activeElement?.classList.contains('v2-quest-row')"),
+    true,
+    'Focus lands on the real quest button',
+  );
+  await reload();
+  assert.equal((await sky()).guide, null, 'The welcome never returns after « Passer »');
+  results.push({ skip: true, reload: true });
+
+  // 3. Voluntary replay from Mon espace → Aide et support: shown again, progress intact,
+  // its « Passer » keeps the stored choice.
+  before = await sky();
+  await evaluate("document.getElementById('tutorialHelp').click()");
+  await sleep(80);
+  assert.equal(await evaluate("!document.getElementById('replaySkyWelcome').hidden"), true);
+  await evaluate("document.getElementById('replaySkyWelcome').click()");
+  await sleep(250);
+  after = await sky();
+  assert.equal(after.map, true, 'The replay opens Mon ciel');
+  assert.equal(after.guide, 'welcome', 'The replay shows the welcome again');
+  assert.equal(after.guided, first.id);
+  assert.equal(after.progress, before.progress, 'Replaying the welcome resets nothing');
+  await evaluate("document.querySelector('#v2SkyGuide .v2-sky-guide-skip').click()");
+  await sleep(80);
+  after = await sky();
+  assert.equal(after.guide, null);
+  assert.equal(after.stored, 'skipped', 'The replay does not rewrite the stored choice');
+  results.push({ replay: true });
+
+  // 4. An initiated player (tutorial already seen) never gets the welcome.
+  await open({ extra: "localStorage.setItem('lumenTutorialSeen','1');" });
+  assert.equal((await sky()).guide, null, 'An initiated player is not welcomed');
+  results.push({ initiated: true });
+
+  // 5. Small screen and 200 % zoom (half the CSS viewport): help and the real 1 stay reachable.
+  for (const view of [
+    { width: 320, height: 568, mobile: true },
+    { width: 640, height: 400, mobile: false, scale: 2 },
+  ]) {
+    await open(view);
+    await evaluate("document.querySelector('#v2Sky .v2-quest-row.is-guided')?.scrollIntoView({block:'center'})");
+    await sleep(120);
+    const s = await sky();
+    assert.equal(s.guide, 'welcome', 'Welcome at ' + view.width + 'px');
+    assert.equal(s.reachable, true, 'The real 1 is reachable at ' + view.width + 'px');
+    const skip = await evaluate(`(()=>{const b=document.querySelector('#v2SkyGuide .v2-sky-guide-skip');b.scrollIntoView({block:'center'});
+      const r=b.getBoundingClientRect(),hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return hit===b||b.contains(hit)})()`);
+    assert.equal(skip, true, '« Passer » is reachable at ' + view.width + 'px');
+  }
+  results.push({ smallScreen: true, zoom200: true });
+
+  // 6. The real 1 opens the real quest 1. Reading the guided help never starts the clock;
+  // the first Guardian, then circles row → column → corners, then the lighter help.
+  await open();
+  await evaluate("document.querySelector('#v2Sky .v2-quest-row.is-guided').click()");
+  await sleep(500);
+  let snap = await evaluate('lumenDiagnostics.snapshot()');
+  assert.equal(await evaluate("document.getElementById('mapModal').hidden"), true, 'The 1 opens the board');
+  assert.equal(snap.levelIndex, 0, 'The 1 opens the real quest 1');
+  assert.equal(await evaluate(`localStorage.getItem('${KEY}')`), 'started', 'Launching quest 1 ends the welcome');
+  for (let i = 0; i < 6; i++) {
+    assert.equal(
+      await evaluate("JSON.parse(localStorage.getItem('lumenActiveAttemptV1')).state"),
+      'READY',
+      'Opening and reading the help does not start the clock',
+    );
+    await evaluate("document.getElementById('learningCoachNext').click()");
+    await sleep(40);
+  }
+  const firstCopy = await evaluate("document.getElementById('scriptedLearnCopy').textContent");
+  assert.match(firstCopy, /cercle/, 'The first Guardian speaks of circles');
+  assert.doesNotMatch(firstCopy, /croix/i);
+  const phases = [];
+  const copies = [];
+  for (let action = 0; action < 80; action++) {
+    snap = await evaluate('lumenDiagnostics.snapshot()');
+    if (snap.celebrated) break;
+    const step = learningStep(snap.puz, snap.state);
+    if (step.phase === 'complete') break;
+    phases.push(step.group ? step.phase + ':' + step.group : step.phase);
+    copies.push(await evaluate("document.getElementById('scriptedLearnTitle').textContent+' '+document.getElementById('scriptedLearnCopy').textContent"));
+    const [r, c] = step.cells[0];
+    await evaluate(`document.querySelector('#board .cell[data-row="${r}"][data-col="${c}"]').click()`);
+    await sleep(60);
+  }
+  assert.deepEqual(phases.slice(0, 3), ['place', 'place', 'row'], 'Two taps (circle, Guardian), then its row');
+  const firstGuardian = phases.filter((p) => ['row', 'column', 'neighbors', 'territory'].includes(p));
+  assert.deepEqual([...new Set(firstGuardian)], ['row', 'column', 'neighbors'], 'Row, then column, then corners');
+  const second2 = phases.filter((p) => /^(reuse|drag)/.test(p));
+  assert.deepEqual([...new Set(second2)], ['reuse:row', 'drag:row', 'reuse:column', 'reuse:neighbors'], 'Same order on the next Guardian, drag kept');
+  assert(phases.some((p) => p.startsWith('practice:')), 'Lighter help on the following Guardians');
+  for (const copy of copies) assert.doesNotMatch(copy, /croix/i, 'No « croix » in the tutorial');
+  assert(copies.some((copy) => copy.includes('Place un cercle sur les autres cases de cette ligne : elle a déjà son Gardien.')));
+  results.push({ quest1: true, phases });
+
+  // 7. Real victory, back in Mon ciel: 1 done, 2 pointed out, no welcome, no stacked hint.
+  for (let i = 0; i < 200 && (await evaluate("document.getElementById('skyReveal').hidden")); i++) await sleep(50);
+  await evaluate("(()=>{const h=document.getElementById('skyReveal');if(h?.dataset.victoryPhase==='celebration')h.click();document.getElementById('skyRevealSky').click()})()");
+  await sleep(700);
+  let s = await sky();
+  assert.equal(s.map, true, 'The victory returns to Mon ciel');
+  assert.equal(s.solvedFirst, 'solved', 'Quest 1 is done');
+  assert.equal(s.guide, 'next');
+  if (output) {
+    const shot = await send('Page.captureScreenshot');
+    fs.writeFileSync(output.replace(/\.json$/, '') + '-next-390.png', Buffer.from(shot.data, 'base64'));
+  }
+  assert.equal(s.action, NEXT);
+  assert.equal(s.guided, second.id, 'The real 2 is highlighted');
+  assert.equal(s.guidedCount, 1);
+  assert.equal(s.hint, null, 'The badges hint is not stacked with this message');
+  await reload();
+  s = await sky();
+  assert.equal(s.guide, 'next', 'The pointer to 2 waits until 2 is opened');
+  await evaluate("document.querySelector('#v2Sky .v2-quest-row.is-guided').click()");
+  await sleep(400);
+  assert.equal(await evaluate(`localStorage.getItem('${KEY}')`), 'done', 'Opening 2 ends the guidance');
+  await evaluate("document.querySelector('#v2Nav [data-v2-tab=\"sky\"]').click()");
+  await sleep(300);
+  s = await sky();
+  assert.equal(s.guide, null, 'No welcome after the first victory');
+  results.push({ victoryReturn: true });
+
+  assert.deepEqual(errors, [], 'No uncaught page error');
+} finally {
+  if (output) fs.writeFileSync(output, JSON.stringify({ results, uncaughtErrors: errors }, null, 2) + '\n');
+}
+console.log(JSON.stringify({ v2SkyGuide: true, results }));
+process.exit(0);

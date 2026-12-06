@@ -1,6 +1,7 @@
 export const nodeSuites=[
  'v2-shell-tests.mjs',
  'v2-sky-tests.mjs',
+ 'v2-sky-guide-tests.mjs',
  'chapters-tests.mjs',
  'chapter-ii-figures-tests.mjs',
  'v2-validated-figures-tests.mjs',

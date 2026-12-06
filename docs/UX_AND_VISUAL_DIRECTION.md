@@ -66,7 +66,7 @@ protocol values (`SUPPRIMER` for account deletion) are never translated.
 |---|---|---|
 | Gardien | Guardian | Guardián |
 | territoire | territory | territorio |
-| case écartée / croix | excluded cell / cross | casilla descartada / cruz |
+| case écartée / cercle (#1241, plus « croix ») | excluded cell / circle | casilla descartada / círculo |
 | Marquage auto | Auto-marking | Marcado automático |
 | quête | quest | misión |
 | aventure · constellation | adventure · constellation | aventura · constelación |
@@ -360,7 +360,7 @@ The intended progression:
 
 Quest 1 uses the same board, cell marks, controls and input handlers as ordinary play. A compact contextual bubble stays outside the board and normal action buttons. Spotlight the central singleton for the first Guardian, then whole territories for subsequent deductions. Dim unrelated cells gently; ignore unrelated taps. Keep guidance through the fifth Guardian with increasingly shorter prompts, as requested for issue #57.
 
-The player marks exclusions manually. Row, column and diagonal neighbors are taught separately; introduce the real touch/mouse drag only after the second Guardian. There are no tutorial Next/Previous buttons or automated marking animations. Quest 2 guides a first singleton placement, then requires practicing the real mouse/touch drag across its first row before free play with dismissible advice at the first actual need and a short Mon ciel tour. The shared responsive board sizing on short mobile screens reserves room for advice while retaining visible controls and avoiding scroll. Reduced-motion preferences suppress coach transitions.
+The player marks exclusions manually. Row, column and corner neighbors are taught separately, in that order, for every Guardian (#1241; territory leftovers are a further separate step); introduce the real touch/mouse drag only after the second Guardian. There are no tutorial Next/Previous buttons or automated marking animations. Quest 2 guides a first singleton placement, then requires practicing the real mouse/touch drag across its first row before free play with dismissible advice at the first actual need and a short Mon ciel tour. The shared responsive board sizing on short mobile screens reserves room for advice while retaining visible controls and avoiding scroll. Reduced-motion preferences suppress coach transitions.
 
 ## In-game confirmations — #921
 Player decisions never use the browser's native `alert`/`confirm`/`prompt` (on

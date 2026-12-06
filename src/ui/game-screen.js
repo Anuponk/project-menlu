@@ -86,6 +86,7 @@ import {installQaScenario,activeQaScenario,qaScenarioPremium} from "../campaign/
 import {CONTENT_CONSTELLATIONS,CONTENT_PACKS,contentMapModel,hasPackAccess,packForLegacyQuest,contentAccessForLegacyQuest,preserveStartedAdventureAccess,withPremiumPacks} from "../campaign/content.js";
 import {createSkyNavigation,skySelection} from "./sky-navigation.js";
 import {createV2Sky} from "./v2-sky.js";
+import {SKY_GUIDE_KEY,readSkyGuide,writeSkyGuide,skyGuideModel,renderSkyGuide} from "./v2-sky-guide.js";
 import {chapterTransitionDue,earnedChaptersMap,chapterSeenKey} from '../campaign/chapters.js';
 import {chapterIIPreviewMap} from '../campaign/chapter-ii-staging.js';
 import {createChapterCelebration} from './chapter-celebration.js';
@@ -1992,6 +1993,7 @@ const v2Shell=createV2Shell({document,t,onRankings:()=>openV2Rankings(),
  // Final V2 navigation opens the existing normal board directly.
  onTab:tab=>{
   if(tab==='rankings')v2Hints?.dismiss('daily');
+  if(tab==='play')leaveSkyGuideForPlay();
   if(questReview){closeQuestReview();hideSuccess()}
   else if(isV2StableReveal(document.getElementById('skyReveal'))){closeUnifiedSkyReveal();hideSuccess()}
   document.getElementById('dailyResultModal').hidden=true;
@@ -2277,11 +2279,14 @@ function setupRulesHelp(){
  const hide=(restoreFocus=true)=>{modal.hidden=true;if(restoreFocus)(open.closest('[hidden]')?document.getElementById('mobileAccount'):open)?.focus()};
  // #881 Lot 1: help stays readable during a challenge, but learning replays would
  // swap the challenged grid and restart its clock, so they are not offered there.
- open.onclick=()=>{for(const id of ['replayLearning','replayIntroduction']){const control=document.getElementById(id);if(control)control.hidden=!!socialChallenge}modal.hidden=false;close.focus()};
+ open.onclick=()=>{for(const id of ['replayLearning','replayIntroduction','replaySkyWelcome']){const control=document.getElementById(id);if(control)control.hidden=!!socialChallenge}modal.hidden=false;close.focus()};
  close.onclick=()=>hide();
  modal.onclick=e=>{if(e.target===modal)hide()};
  modal.addEventListener("keydown",e=>{if(e.key==="Escape")hide()});
  if(replay)replay.onclick=()=>{hide(false);startLearningReplay()};
+ // #1241: the Mon ciel welcome is replayed in place; progress is not touched.
+ const skyWelcome=document.getElementById('replaySkyWelcome');
+ if(skyWelcome)skyWelcome.onclick=()=>{if(socialChallenge)return;hide(false);if(!replaySkyGuide())open.focus()};
  const story=document.getElementById('replayIntroduction');
  if(story)story.onclick=()=>{
   if(!firstWelcome||socialChallenge)return;
@@ -4083,6 +4088,7 @@ function coachLessonTexts(){
  const texts=LEARNING_INTRO.map(t=>({...t,next:true}));
  for(const number of [1,2,3,4])for(const v of [0,1])texts.push({...learningCopy({phase:"place",number,target:[0,0]},[[v]],coarse,t),next:false});
  for(const phase of ["row","column","neighbors","territory","reuse","drag","practice"])texts.push({...learningCopy({phase},[[0]],coarse,t),next:false});
+ for(const group of ["row","column","neighbors","territory"])texts.push({...learningCopy({phase:"reuse",group},[[0]],coarse,t),next:false});
  return texts;
 }
 function measureCoachReserve(card){
@@ -7064,6 +7070,7 @@ function ensureV2Sky(){
   return entry;
  };
  const v2SkyModel=()=>mapCatalogueOverride||playerMapModel();
+ // #1241: « Bienvenue dans Mon ciel » points at the real quest 1 (then quest 2 once).
  v2Sky=createV2Sky({document,t,getModel:v2SkyModel,getProgress:()=>lumenProgress,
  adventureRank:id=>v2AdventurePosition.load(id),onRender:()=>v2Shell.render(),
  chapterComplete:()=>!!chapterReplayModel(),onChapterReplay:replayChapterTransition,
@@ -7102,13 +7109,58 @@ function ensureV2Sky(){
    cooldownMinutes:solved?Math.ceil(questCooldownRemaining(quest)/60000):0}},
  questRank:quest=>{const place=questPlaces(quest.constellationId)?.places?.[quest.id];return Number.isInteger(place)?place:null},
  onQuest:(quest,entry)=>{
+  leaveSkyGuideFor(quest);
   if(skyNavigation.selectedConstellation()?.id!==entry.id)skyNavigation.open({detail:true,constellationId:entry.id});
   document.querySelector('#puzzleGrid [data-quest-id="'+CSS.escape(quest.id)+'"]')?.click();
  },
  factButton:entry=>skyNavigation.createFactButton(entry),
+ guide:currentSkyGuide,
+ renderGuide:guide=>renderSkyGuide(document,t,guide,{onDismiss:dismissSkyGuide}),
  // « Badges ⓘ » opens the existing rules panel; closing it returns focus to that button.
  onBadgeRules:origin=>openBadgeRules(origin)});
  return v2Sky;
+}
+// #1241: inline Mon ciel help. Local device marker only (never progress, rewards or cloud).
+let skyGuideReplay=false;
+function skyGuideKey(){return qaKey(SKY_GUIDE_KEY)}
+function skyGuideInitiated(){
+ try{return [qaActive?"lumenQaTutorialSeen":"lumenTutorialSeen",qaKey("lumenTutorialCompletedV1"),qaKey("lumenSkipFirstGridTutorial")].some(key=>localStorage.getItem(key)==="1")}catch{return true}
+}
+function currentSkyGuide(){
+ if(!v2Shell?.active?.())return null;
+ const quests=canonicalQuestList(),first=quests[0];if(!first)return null;
+ const second=quests.find(q=>q!==first&&q.constellationId===first.constellationId)??null;
+ const attempt=attemptEngine.snapshot();
+ return skyGuideModel({stored:readSkyGuide(localStorage,skyGuideKey()),replay:skyGuideReplay,initiated:skyGuideInitiated(),
+  completed:quests.filter(q=>questIsCompleted(lumenProgress,q.id)).length+solvedCount(),
+  attemptStarted:!socialChallenge&&!!attempt&&attempt.state!==ATTEMPT_STATES.READY,
+  accountPending:authSessionPending||(!!lumenUser&&!cloudProfileReady),
+  first,second,solved:q=>questIsCompleted(lumenProgress,q.id)});
+}
+function dismissSkyGuide(guide){
+ if(guide?.replay)skyGuideReplay=false;
+ else writeSkyGuide(localStorage,guide?.kind==='next'?'done':'skipped',skyGuideKey());
+ v2Sky?.render();
+ (document.querySelector('#v2Sky .v2-quest-row[data-quest-id="'+CSS.escape(guide?.questId||'')+'"]')??document.querySelector('#v2Sky .v2-quest-row'))?.focus({preventScroll:true});
+}
+// Launching the pointed quest ends the help: quest 1 opens the follow-up, quest 2 closes it.
+function leaveSkyGuideFor(quest){
+ const guide=currentSkyGuide();if(!guide||guide.questId!==quest?.id)return;
+ if(guide.replay){skyGuideReplay=false;return}
+ writeSkyGuide(localStorage,guide.kind==='welcome'?'started':'done',skyGuideKey());
+}
+// The Jouer tab opens quest 1 too: the welcome then ends the same way.
+function leaveSkyGuideForPlay(){
+ const guide=currentSkyGuide();
+ if(guide?.kind==='welcome'&&!guide.replay&&!socialChallenge&&activeQuestOrdinal()===1&&!replayMode)writeSkyGuide(localStorage,'started',skyGuideKey());
+}
+function replaySkyGuide(){
+ const first=canonicalQuestList()[0];if(!first||!v2Shell?.active?.())return false;
+ skyGuideReplay=true;
+ v2Shell.go.sky();
+ ensureV2Sky()?.focusGuide(first.constellationId);
+ requestAnimationFrame(()=>{document.getElementById('v2SkyGuide')?.scrollIntoView?.({block:'nearest'});document.querySelector('#v2Sky .v2-quest-row.is-guided')?.focus({preventScroll:true})});
+ return true;
 }
 function starDisplayName(p,i){return p.stars&&p.stars[i]?p.stars[i]:t('map.star',{number:i+1})}
 
@@ -7464,6 +7516,8 @@ function syncV2Hints(){
   const skyShown=!!map&&!map.hidden,homeShown=isV2Visible(home);
   const blocked=[...document.querySelectorAll('[role="dialog"],[role="alertdialog"]')].some(node=>node.id!=='mapModal'&&node.id!=='v2PlayHome'&&isV2Visible(node)&&node.getClientRects().length>0);
   const anySolved=solvedCount()>0||Object.values(lumenProgress?.canonicalQuestState||{}).some(q=>q?.solved);
+  // #1241: the Mon ciel help is never stacked with another hint.
+  if(skyShown&&document.getElementById('v2SkyGuide')){v2Hints.remove();return}
   const badgesButton=skyShown&&anySolved&&['detail','compact'].includes(sky?.dataset.mode)?sky.querySelector('.v2-detail-badges'):null;
   const dailyTab=skyShown||homeShown?document.querySelector('#v2Nav [data-v2-tab="rankings"].has-daily'):null;
   v2Hints.sync({badgesButton,dailyTab,blocked});
