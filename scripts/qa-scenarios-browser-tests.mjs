@@ -40,18 +40,28 @@ const visible = (id) =>
   `(()=>{const e=document.getElementById(${JSON.stringify(id)});return !!e&&!e.hidden&&!e.closest('[hidden]')})()`;
 const chapterButton = (label) =>
   `(()=>{const b=[...document.querySelectorAll('#chapterTransition button')].find(b=>b.textContent.includes(${JSON.stringify(label)})&&b.getClientRects().length);if(b)b.click();return !!b})()`;
+// #1255: one continuous carousel; the explorer opened from the merged header gives
+// direct access and carries the chapter replay (no chapter page).
+const imaginaryPackCount = new Set(
+  canonicalQuestList()
+    .map((q) => q.packId)
+    .filter((id) => !realPacks.has(id)),
+).size;
+const realEnd = `Aventure ${realPacks.size} / ${realPacks.size}`;
+const imaginaryStart = `Aventure 1 / ${imaginaryPackCount}`;
 async function browseToChapterII() {
+  await reachChapterEnd();
   await evaluate(
-    `(async()=>{const wait=ms=>new Promise(r=>setTimeout(r,ms)),sky=document.getElementById('v2Sky');for(let i=0;i<30;i++){const b=sky.querySelector('[data-v2-step="1"]');if(!b||b.disabled)break;if(/Chapitre II/.test(sky.querySelector('.v2-sky-page')?.textContent||''))break;b.click();await wait(80)}})()`,
-    true,
+    `(()=>{const b=document.querySelector('#v2Sky [data-v2-constellation-step="1"]');if(b&&!b.disabled)b.click()})()`,
   );
   await sleep(500);
 }
 const chapterPage = "document.querySelector('#v2Sky .v2-sky-page')?.textContent";
-const transition = "document.querySelector('#v2Sky .v2-chapter-page')";
+const chapterName = "document.querySelector('#v2Sky .v2-sky-chapter')?.textContent";
+const explorerOpen = "document.getElementById('v2Sky')?.dataset.explorer==='true'";
 const replay = '#v2Sky .v2-chapter-replay';
-const forward = '#v2Sky [data-v2-step="1"]';
-const backward = '#v2Sky [data-v2-step="-1"]';
+const forward = '#v2Sky [data-v2-constellation-step="1"]';
+const backward = '#v2Sky [data-v2-constellation-step="-1"]';
 const click = (selector) => evaluate(`document.querySelector(${JSON.stringify(selector)}).click()`);
 const marker = () =>
   evaluate(
@@ -72,15 +82,25 @@ async function capture(name) {
   );
 }
 
-async function reachNinth() {
+async function openExplorer() {
+  if (!(await evaluate(explorerOpen))) await click('#v2Sky .v2-sky-explore');
+  assert.equal(await evaluate(explorerOpen), true);
+}
+// The last constellation of the last Chapter I adventure (explorer, then carousel).
+async function reachChapterEnd() {
   await click('#v2Nav [data-v2-tab="sky"]');
   await until(visible('mapModal'));
-  for (let steps = 0; steps < 20; steps++) {
-    const current = await evaluate(chapterPage);
-    if (/Aventure 9 \/ /.test(current ?? '')) return;
-    await click(!current || /Chapitre II/.test(current) ? backward : forward);
+  await openExplorer();
+  await click(`#v2Sky [data-v2-adventure="${[...realPacks].at(-1)}"]`);
+  for (let steps = 0; steps < 40; steps++) {
+    const position = await evaluate(
+      "document.querySelector('#v2Sky .v2-compact-carousel h3')?.textContent??''",
+    );
+    const [, at, total] = /(\d+) \/ (\d+)$/.exec(position) ?? [];
+    if (at && at === total) return;
+    await click(forward);
   }
-  throw Error('Aventure 9 inaccessible depuis Mon ciel');
+  throw Error('Fin du chapitre I inaccessible depuis Mon ciel');
 }
 
 async function replayChapterBy(exit) {
@@ -94,7 +114,7 @@ async function replayChapterBy(exit) {
     `!document.getElementById('chapterTransition')&&!history.state?.lumenChapterReplay`,
     'retour de relecture',
   );
-  assert.equal(await evaluate(`!!${transition}&&!${transition}.closest('[hidden]')`), true);
+  assert.equal(await evaluate(explorerOpen), true);
   assert.equal(await evaluate(`document.activeElement.matches(${JSON.stringify(replay)})`), true);
 }
 
@@ -112,26 +132,35 @@ async function swipeBackToChapter() {
     touchPoints: [{ x: left + width * 0.75, y }],
   });
   await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-  await until(`!!${transition}`, 'swipe retour depuis Les Abysses');
+  await until(`/Chapitre I ·/.test(${chapterName})`, 'swipe retour depuis Les Abysses');
 }
 
 async function afterChapter(premium, scenario) {
   assert.equal(await evaluate(visible('chapterTransition')), false);
-  await reachNinth();
-  assert.equal(await evaluate(chapterPage), 'Chapitre I · Aventure 9 / 19');
+  await reachChapterEnd();
+  assert.equal(await evaluate(chapterPage), realEnd);
   assert.equal(
     await evaluate("!!v2Sky.querySelector('.v2-sky-summary[data-mastered=true],.v2-sky-mastered')"),
     false,
     'Terminer toutes les quêtes ne suffit pas au doré',
   );
   await click(forward);
-  assert.equal(await evaluate(`!!${transition}`), true);
+  assert.equal(await evaluate(chapterName), 'Chapitre II · Le Ciel imaginaire');
+  assert.equal(await evaluate(chapterPage), imaginaryStart);
   assert.equal(
     await evaluate(visible('chapterTransition')),
     false,
     'la relecture ne démarre pas seule',
   );
-  assert.match(await evaluate(`${transition}.textContent`), /Chapitre I terminé[^]*Chapitre II/);
+  await click(backward);
+  assert.equal(await evaluate(chapterPage), realEnd);
+  await openExplorer();
+  assert.equal(
+    await evaluate(
+      `document.querySelector(${JSON.stringify(replay)})?.closest('.v2-explorer-chapter').dataset.chapter`,
+    ),
+    'chapter-01',
+  );
   const oldMarker = await marker();
   assert.equal(oldMarker.length, 1, 'seule la marque du profil QA est posée');
   assert.equal(oldMarker[0][1], '1');
@@ -165,7 +194,7 @@ async function afterChapter(premium, scenario) {
   assert.deepEqual(await savedProgress(), progress);
   assert.deepEqual(await marker(), oldMarker);
   assert.deepEqual(await evaluate('window.__chapterReplayWrites'), []);
-  await click('.v2-chapter-explore');
+  await click(`#v2Sky [data-v2-adventure="${firstNext.packId}"]`);
   if (!premium) {
     // #1240: the first Chapter II adventure opens in place, locked, with its
     // « Découvrir Premium » strip; the strip opens the existing Premium offer.
@@ -178,11 +207,11 @@ async function afterChapter(premium, scenario) {
       true,
     );
     await click('#adventureNoticeClose');
-    assert.equal(await evaluate(chapterPage), 'Chapitre II · Aventure 10 / 19');
+    assert.equal(await evaluate(chapterPage), imaginaryStart);
     assert.equal(await evaluate("document.querySelectorAll('#v2Sky .v2-quest-row').length"), 0);
     await capture(scenario + '-offre-premium');
     await swipeBackToChapter();
-    assert.equal(await evaluate(`!!${transition}`), true);
+    assert.equal(await evaluate(chapterPage), realEnd);
     return {
       scenario,
       offer: true,
@@ -190,10 +219,11 @@ async function afterChapter(premium, scenario) {
       progressionWritten: false,
     };
   }
-  assert.equal(await evaluate(chapterPage), 'Chapitre II · Aventure 10 / 19');
+  assert.equal(await evaluate(chapterPage), imaginaryStart);
   await swipeBackToChapter();
-  await click('.v2-chapter-explore');
-  assert.equal(await evaluate(chapterPage), 'Chapitre II · Aventure 10 / 19');
+  await openExplorer();
+  await click(`#v2Sky [data-v2-adventure="${firstNext.packId}"]`);
+  assert.equal(await evaluate(chapterPage), imaginaryStart);
   await capture(scenario + '-les-abysses');
   assert.equal(
     await openV2Quest(evaluate, {
@@ -206,11 +236,11 @@ async function afterChapter(premium, scenario) {
   assert.deepEqual((await evaluate('lumenDiagnostics.snapshot()')).puz.reg, firstNext.reg);
   await click('#v2Nav [data-v2-tab="sky"]');
   assert.equal(
-    await evaluate(chapterPage),
-    'Chapitre II · Aventure 10 / 19',
+    (await evaluate(chapterName)) + ' · ' + (await evaluate(chapterPage)),
+    'Chapitre II · Le Ciel imaginaire · ' + imaginaryStart,
     'opening Mon ciel from an active A10 quest goes directly to its adventure',
   );
-  assert.equal(await evaluate(`!!${transition}`), false);
+  assert.equal(await evaluate(explorerOpen), false);
   await click('#v2Nav [data-v2-tab="play"]');
   assert.deepEqual((await evaluate('lumenDiagnostics.snapshot()')).puz.reg, firstNext.reg);
 
@@ -284,19 +314,24 @@ try {
     await evaluate(
       `(()=>{const b=[...document.querySelectorAll('button')].find(b=>/Passer|Plus tard/.test(b.textContent)&&b.getClientRects().length);if(b)b.click()})()`,
     );
-    await reachNinth();
-    assert.equal(await evaluate(chapterPage), 'Chapitre I · Aventure 9 / 9');
-    await click(forward);
-    assert.equal(await evaluate(`!!${transition}`), true);
-    assert.match(await evaluate(`${transition}.textContent`), /Termine toutes les quêtes/);
-    assert.equal(await evaluate(`!!document.querySelector(${JSON.stringify(replay)})`), false);
+    await reachChapterEnd();
+    assert.equal(await evaluate(chapterPage), realEnd);
+    // The end of the published sky: no wrap, no page; the explorer says how Chapter II opens.
     assert.equal(
       await evaluate(`document.querySelector(${JSON.stringify(forward)}).disabled`),
       true,
     );
+    await openExplorer();
+    assert.match(
+      await evaluate(
+        "document.querySelector('#v2Sky .v2-explorer-chapter[data-state=closed]')?.textContent??''",
+      ),
+      /Chapitre II[^]*S’ouvre quand toutes les quêtes du chapitre précédent/,
+    );
+    assert.equal(await evaluate(`!!document.querySelector(${JSON.stringify(replay)})`), false);
+    await click('#v2Sky .v2-explorer-close');
     assert.deepEqual(await marker(), []);
     if (premium) await capture('qa-avant-derniere-quete');
-    await click(backward);
     assert.equal(
       await openV2Quest(evaluate, { constellationId: last.constellationId, questId: last.id }),
       'ok',
@@ -360,7 +395,7 @@ try {
   );
   await browseToChapterII();
   assert.doesNotMatch(
-    String(await evaluate("document.querySelector('#v2Sky .v2-sky-page')?.textContent")),
+    String(await evaluate(chapterName)),
     /Chapitre II/,
     'Chapter II stays closed without the administrator capability',
   );

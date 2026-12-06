@@ -12,17 +12,17 @@ every screen, the board included (D44), bell on the social counter, Défi dot on
 Défis, sounds and « Partager Lumen » in Mon espace. Tabs reach existing screens by their ids; the board, attempts and
 saves are untouched. `game-screen.js::applyUxVariant` arrives once in Mon ciel
 after the entry context. In V2, `ui/v2-sky.js` (#1081 PR 2) replaces the Mon ciel
-overview pages: adventure arrows (a locked one is shown in place under a « Découvrir Premium » strip that opens the shop, #1240), quests + badges
+overview pages: since #1255 one merged chapter + adventure header (`renderSummary`, `skyPlace`) that opens the explorer of chapters, adventures and constellations (`renderExplorer`, direct access; replay of the finished chapter, Premium strip and mystery chapters there); a locked adventure is shown in place under a « Découvrir Premium » strip that opens the shop (#1240); quests + badges
 percentage, one state per constellation and the adventure ranking link. A card opens
-the V2 detail (#1081 PR 2b): adventure and constellation
-arrows, « À compléter » filter kept across them, quest rows with official time and
-badges, a locked row revealing its V1 lock reason; a row clicks the hidden V1 quest
+the V2 detail (#1081 PR 2b): constellation arrows over the continuous sky
+(`neighbourConstellation`, #1255), « À compléter » filter kept across them, quest rows with official time and
+four badge dots on the circle (`questDots`: gold earned, grey missing, gold circle at 4/4, blue when solved), a locked row revealing its V1 lock reason; a row clicks the hidden V1 quest
 card, so access guards and holds are unchanged. The learning tour keeps V1.
-On a portrait touch screen up to 700 px (#1235), the adventure card and the
-constellation carousel have separate arrows and swipe surfaces. The selected
+On a portrait touch screen up to 700 px (#1235), one constellation carousel
+(#1255) crosses adventures and chapters without wrapping at the ends of the sky;
+the header, rail, quest panel and locked tiles share its swipe. The selected
 constellation and its five-column quest journey stay visible together. The
-portrait view uses the same quest access, record and badge projections; its
-constellation gestures stop at the current adventure's boundaries.
+portrait view uses the same quest access, record and badge projections.
 Weekly chrono ranking, Premium catch-up and closure pop-up (#1101): `daily-week.js::weekBoardState`, `v2-competition.js`, `daily-recaps.js::createWeekClosure`, server `20261130120000_daily_week_chrono_catchup_1101.sql` (see `docs/DAILY_CHALLENGE.md`).
 The V2 Défis tab (`ui/v2-competition.js`, #1101 §11) owns the in-place day/week
 selection, launch/result and expanded ranking. First gesture defers the existing

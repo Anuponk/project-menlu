@@ -92,19 +92,22 @@ try{
    const key=await sky();
    assert.equal(key.focused,true,'Last card takes the focus at '+width);
    assert(key.last[0]>=key.view[0]-1&&key.last[1]<=key.view[1]+1&&key.last[1]<=key.nav[2],'Focused last card fully visible at '+width+'×'+height+': '+key.last+' in '+key.view);
-   // Filter and adventure arrows still work.
+   // Filter and the header's explorer (#1255: no adventure arrows) still work.
    await evaluate("document.querySelector('.v2-sky-filter').click()");await sleep(200);
    assert.notEqual((await sky()).pressed,o.pressed,'Filter toggles at '+width);
    await evaluate("document.querySelector('.v2-sky-filter').click()");await sleep(200);
-   await evaluate("[...document.querySelectorAll('#v2Sky .v2-sky-summary .v2-sky-step')].at(-1).click()");await sleep(300);
-   // This guest fixture has the next adventure locked: the arrow answers with its notice.
-   const arrow=await evaluate(`(()=>{const n=document.getElementById('adventureNotice'),next=document.querySelector('#v2Sky [data-v2-step="1"]');const out={enabled:!next.disabled,title:document.querySelector('.v2-sky-adventure').textContent,notice:!!n&&!n.hidden};document.getElementById('adventureNoticeClose')?.click();return out})()`);
-   assert.equal(arrow.enabled,true,'Next adventure arrow enabled at '+width);
-   // #1240: the locked adventure opens in place with its strip; the previous arrow returns.
+   assert.equal(await evaluate("document.querySelectorAll('#v2Sky [data-v2-step]').length"),0,'No adventure arrows at '+width);
+   await evaluate("document.querySelector('#v2Sky .v2-sky-explore').click()");await sleep(200);
+   const explorer=await evaluate(`(()=>{const e=document.getElementById('v2SkyExplorer'),r=e?.getBoundingClientRect();return {open:!!e,inside:!!r&&r.left>=0&&r.right<=innerWidth,overflow:document.documentElement.scrollWidth>innerWidth}})()`);
+   assert.deepEqual(explorer,{open:true,inside:true,overflow:false},'Explorer inside the column at '+width);
+   // This guest fixture has the next adventure locked: it opens in place, never the shop.
+   await evaluate("document.querySelectorAll('#v2Sky .v2-explorer-go')[1].click()");await sleep(300);
+   const arrow=await evaluate(`(()=>{const n=document.getElementById('adventureNotice');const out={title:document.querySelector('.v2-sky-adventure').textContent,notice:!!n&&!n.hidden};document.getElementById('adventureNoticeClose')?.click();return out})()`);
+   // #1240: the locked adventure opens in place with its strip; the explorer returns.
    assert.equal(arrow.notice,false,'No shop dialog while browsing at '+width);
-   assert.notEqual(arrow.title,o.title,'Next adventure arrow answers at '+width);
+   assert.notEqual(arrow.title,o.title,'The explorer reaches the next adventure at '+width);
    assert.equal(await evaluate("document.getElementById('v2Sky').dataset.locked==='true'&&!!document.querySelector('#v2Sky .v2-premium-banner')"),true,'Locked adventure shown with its banner at '+width);
-   await evaluate("document.querySelector('#v2Sky [data-v2-step=\"-1\"]').click()");
+   await evaluate("document.querySelector('#v2Sky .v2-sky-explore').click();document.querySelectorAll('#v2Sky .v2-explorer-go')[0].click()");
    await sleep(200);assert.equal((await sky()).title,o.title,'Overview back after the locked adventure at '+width);
    // The constellation detail keeps the #749 column.
    await evaluate("document.querySelector('#v2Sky .v2-card').click()");await until('document.getElementById("v2Sky").dataset.mode==="detail"','detail '+width);await sleep(300);

@@ -22,12 +22,15 @@ export async function verifySkyIssueRegressions({send,evaluate},url){
  const openSky=()=>evaluate(`(async()=>{const wait=ms=>new Promise(r=>setTimeout(r,ms));document.querySelector('#v2Nav [data-v2-tab="sky"]').click();await wait(80);
   const sky=document.getElementById('v2Sky');if(sky.dataset.mode==='detail'){sky.querySelector('.v2-detail-back').click();await wait(60)}})()`,true);
  const page=()=>evaluate(`document.querySelector('#v2Sky .v2-sky-page')?.textContent`);
- const step=delta=>evaluate(`(async()=>{const sky=document.getElementById('v2Sky');
-  const arrow=()=>sky.querySelector('[data-v2-step="${delta}"]:not(:disabled)');
-  const button=arrow();if(!button)return false;
-  button.focus();button.click();
-  if(sky.dataset.mode==='chapter'){const next=arrow();if(!next)return false;next.click()}
+ // #1255: no adventure arrows; the header's explorer reaches an adventure directly.
+ const goTo=id=>evaluate(`(async()=>{const sky=document.getElementById('v2Sky');
+  if(sky.dataset.explorer!=='true')sky.querySelector('.v2-sky-explore').click();
+  const go=sky.querySelector('[data-v2-adventure="${id}"]');if(!go)return false;go.click();
   await new Promise(r=>setTimeout(r,60));return true})()`,true);
+ // The carousel stops at the end of the sky (portrait): the next arrow ends disabled.
+ const runToEnd=()=>evaluate(`(async()=>{const sky=document.getElementById('v2Sky');
+  for(let i=0;i<60;i++){const next=sky.querySelector('[data-v2-constellation-step="1"]');if(!next||next.disabled)return !!next;next.click()}
+  return false})()`,true);
  // #1175: a profile that finished everything has earned Chapter II, so its map holds both.
  const chapterOf=pack=>pack.skyId==='real-sky'?'Chapitre I':'Chapitre II';
  const completed=()=>({solved:Object.fromEntries(quests.filter(q=>q.legacyIndex!==null).map(q=>[q.legacyIndex,1])),canonicalQuestState:Object.fromEntries(quests.filter(q=>q.legacyIndex===null).map(q=>[q.id,{solved:true,badges:{}}])),xp:123,shards:7,badges:{}});
@@ -37,24 +40,29 @@ export async function verifySkyIssueRegressions({send,evaluate},url){
   await load(completed());
   const reopenDestination=await page();
   const before=await evaluate('JSON.stringify(lumenDiagnostics.snapshot().progress)');
-  while(await step(-1));
-  for(const [index,pack] of CONTENT_PACKS.entries()){
-   if(index)assert.equal(await step(1),true,'› reaches '+pack.id);
+  for(const pack of CONTENT_PACKS){
+   assert.equal(await goTo(pack.id),true,'the explorer reaches '+pack.id);
+   const chapterPacks=CONTENT_PACKS.filter(item=>item.skyId===pack.skyId);
    const view=await evaluate(`(()=>{const head=document.querySelector('#v2Sky .v2-sky-adventure'),r=head.getBoundingClientRect(),range=document.createRange();range.selectNodeContents(head);const text=range.getBoundingClientRect();
-    return {page:document.querySelector('#v2Sky .v2-sky-page').textContent,inside:text.left>=-1&&text.right<=innerWidth+1,overflow:document.documentElement.scrollWidth-innerWidth,focused:document.activeElement?.dataset.v2Step??null,notice:document.getElementById('adventureNotice').hidden}})()`);
-   assert.equal(view.page,chapterOf(pack)+' · Aventure '+(index+1)+' / '+CONTENT_PACKS.length);
+    return {page:document.querySelector('#v2Sky .v2-sky-page').textContent,chapter:document.querySelector('#v2Sky .v2-sky-chapter').textContent,inside:text.left>=-1&&text.right<=innerWidth+1,overflow:document.documentElement.scrollWidth-innerWidth,focused:document.activeElement?.matches('.v2-sky-explore'),notice:document.getElementById('adventureNotice').hidden}})()`);
+   assert.equal(view.page,'Aventure '+(chapterPacks.indexOf(pack)+1)+' / '+chapterPacks.length);
+   assert(view.chapter.startsWith(chapterOf(pack)+' ·'),'the chapter stays at the top: '+view.chapter);
    assert.equal(view.notice,true,pack.id+' is browsable for a completed profile');
    assert(view.inside,'Complete adventure title: '+JSON.stringify({width,...view}));
    assert(view.overflow<=1,'No horizontal page overflow');
-   if(index)assert.notEqual(view.focused,null,'Stepping keeps keyboard focus on an arrow, even at the last adventure');
+   assert.equal(view.focused,true,'Direct access keeps keyboard focus on the header');
    results.push({width,id:pack.id,view});
   }
-  assert.equal(await step(1),false,'› stops at the last adventure');
+  if(width<700){
+   assert.equal(await runToEnd(),true,'› stops at the end of the sky');
+   assert.equal(await page(),'Aventure '+CONTENT_PACKS.filter(item=>item.skyId===CONTENT_PACKS.at(-1).skyId).length+' / '+CONTENT_PACKS.filter(item=>item.skyId===CONTENT_PACKS.at(-1).skyId).length,'no wrap to the first adventure');
+  }
   assert.equal(await evaluate('JSON.stringify(lumenDiagnostics.snapshot().progress)'),before,'Adventure browsing never mutates progress');
   // D2/D10/D14: Mon ciel keeps the browsed adventure between tabs; a new start returns
   // to the active quest's adventure.
   await evaluate(`document.querySelector('#v2Nav [data-v2-tab="play"]').click()`);await openSky();
-  assert.equal(await page(),chapterOf(CONTENT_PACKS.at(-1))+' · Aventure '+CONTENT_PACKS.length+' / '+CONTENT_PACKS.length,'Mon ciel keeps the browsed adventure between tabs');
+  const lastChapter=CONTENT_PACKS.filter(item=>item.skyId===CONTENT_PACKS.at(-1).skyId).length;
+  assert.equal(await page(),'Aventure '+lastChapter+' / '+lastChapter,'Mon ciel keeps the browsed adventure between tabs');
   await navigateAndWait({send,evaluate},'Page.reload',{ignoreCache:true});
   for(let i=0;i<100&&!(await evaluate('!!window.lumenDiagnostics?.uxArrived?.()'));i++)await sleep(50);
   await openSky();
