@@ -249,3 +249,164 @@ export function barRows(rows, action, scale = Math.max(1, ...rows.map((r) => r.c
     '</div>'
   );
 }
+
+// #1252: one colour per series, shared by the lines, the bars, the legend and the table.
+export const seriesColors = [
+  '#65d5c2',
+  '#f2b84b',
+  '#8fa8ff',
+  '#f07f8f',
+  '#b78cf2',
+  '#7fd36b',
+  '#f29a5b',
+  '#5ec4f2',
+];
+export function seriesLegend(series, action = 'series-filter') {
+  return (
+    '<div class="labels series-legend" aria-label="Séries">' +
+    series
+      .map(
+        (s, i) =>
+          '<button type="button" class="legend-item"' +
+          attribute('action', action) +
+          attribute('value', s.key) +
+          ' title="Filtrer sur cette série"><i class="legend-dot" style="background:' +
+          seriesColors[i % seriesColors.length] +
+          '"></i>' +
+          text(s.label) +
+          (s.total == null ? '' : ' · ' + text(number(s.total))) +
+          '</button>',
+      )
+      .join('') +
+    '</div>'
+  );
+}
+// Several lines over the same days. Each point selects its day, like the single line.
+export function multiSeriesChart(days, series, valueOf, title, { action = 'mark' } = {}) {
+  if (!days.length || !series.length) return empty('Données indisponibles pour cette période.');
+  const values = series.flatMap((s) => days.map((d) => valueOf(d, s.key)));
+  if (values.every((v) => v == null)) return empty('Données indisponibles pour cette période.');
+  const max = Math.max(1, ...values.map((v) => v ?? 0));
+  const x = (i) => (days.length === 1 ? 472 : 55 + (i * 835) / (days.length - 1));
+  const y = (v) => 177 - (v * 143) / max;
+  const grid = [0, 1, 2, 3, 4]
+    .map((i) => {
+      const v = (max * i) / 4;
+      return (
+        '<path d="M55 ' +
+        y(v) +
+        'H890" stroke="#30455e"/><text x="48" y="' +
+        (y(v) + 4) +
+        '" text-anchor="end">' +
+        number(v) +
+        '</text>'
+      );
+    })
+    .join('');
+  const ticks = [
+    ...new Set([
+      0,
+      ...Array.from({ length: 5 }, (_, i) => Math.round(((days.length - 1) * (i + 1)) / 5)),
+    ]),
+  ];
+  const labels = ticks
+    .map(
+      (i) => '<text x="' + x(i) + '" y="201" text-anchor="middle">' + shortDay(days[i]) + '</text>',
+    )
+    .join('');
+  const lines = series
+    .map((s, n) => {
+      const color = seriesColors[n % seriesColors.length];
+      const path = days
+        .map((d, i) => {
+          const v = valueOf(d, s.key);
+          if (v == null) return '';
+          const gap = i === 0 || valueOf(days[i - 1], s.key) == null;
+          return (gap ? 'M' : 'L') + x(i) + ' ' + y(v);
+        })
+        .join('');
+      const dots = days
+        .map((d, i) => {
+          const v = valueOf(d, s.key);
+          if (v == null) return '';
+          const label = text(shortDay(d) + ' · ' + s.label + ' · ' + number(v));
+          return (
+            '<circle class="point" cx="' +
+            x(i) +
+            '" cy="' +
+            y(v) +
+            '" r="' +
+            (days.length > 31 ? 2.5 : 4) +
+            '" fill="' +
+            color +
+            '" role="button" tabindex="0"' +
+            attribute('action', action) +
+            attribute('value', d) +
+            ' aria-label="' +
+            label +
+            '"><title>' +
+            label +
+            '</title></circle>'
+          );
+        })
+        .join('');
+      return (
+        (path
+          ? '<path d="' + path + '" fill="none" stroke="' + color + '" stroke-width="2.5"/>'
+          : '') + dots
+      );
+    })
+    .join('');
+  return (
+    '<svg class="plot" viewBox="0 0 920 220" role="group" aria-label="' +
+    text(title) +
+    '"><g font-size="12" fill="#aec4db">' +
+    grid +
+    labels +
+    '</g>' +
+    lines +
+    '</svg>'
+  );
+}
+// Grouped bars: one group per axis value, one bar per series, on a common scale.
+export function groupedBars(groups, series, valueOf, action = 'mark') {
+  if (!groups.length || !series.length) return empty('Aucune ligne.');
+  const max = Math.max(
+    1,
+    ...groups.flatMap((g) => series.map((s) => Number(valueOf(g.key, s.key)) || 0)),
+  );
+  return (
+    '<div class="bar-grid grouped">' +
+    groups
+      .map(
+        (g) =>
+          '<div class="bar-group"><button type="button" class="drill"' +
+          attribute('action', action) +
+          attribute('value', g.key) +
+          '>' +
+          text(g.label) +
+          '</button>' +
+          series
+            .map((s, n) => {
+              const v = valueOf(g.key, s.key);
+              return (
+                '<div class="bar-row" title="' +
+                text(s.label) +
+                '"><span class="quiet">' +
+                text(s.label) +
+                '</span><span class="bar-track"><span class="bar-fill" style="width:' +
+                Math.min(100, ((Number(v) || 0) * 100) / max) +
+                '%;background:' +
+                seriesColors[n % seriesColors.length] +
+                '"></span></span><strong>' +
+                number(v) +
+                '</strong></div>'
+              );
+            })
+            .join('') +
+          '</div>',
+      )
+      .join('') +
+    '</div>'
+  );
+}

@@ -27,6 +27,15 @@ const fixture = `(() => {
   const sources = { campaign: '2025-01-01', commerce: '2025-01-01', daily: '2025-01-01', native: '2025-01-01' };
   let revoked = false;
   const respond = (data) => Promise.resolve({ data });
+  // #1252: a favourite formerly kept in this browser, imported once to the server.
+  const prefs = 'lumenCockpitCentral-v1:' + actor;
+  if (!sessionStorage.getItem('seeded')) {
+    sessionStorage.setItem('seeded', '1');
+    localStorage.setItem(prefs, JSON.stringify({ favorites: [
+      { name: 'Ancienne', values: { days: 7, metric: 'players', axis: 'quest' } }] }));
+  }
+  let favs = [], nextFavorite = 0;
+  const favorite = (name, values) => favs.push({ id: 'fav-' + nextFavorite++, name, values });
   const client = {
     auth: {
       getSession: () => respond({ session }),
@@ -43,6 +52,19 @@ const fixture = `(() => {
       if (name==='lumen_admin_cockpit_overview') return respond({
         asOf,dataStart:'2025-01-01',activity:{current:12,reference:11,days:[
           {day:${JSON.stringify(yesterday)},players:12}]}
+      });
+      if (name==='lumen_admin_cockpit_favorites') {
+        if (args.p_actor!==actor) return Promise.resolve({ error: { code: '42501' }, status: 403 });
+        if (args.p_action==='import') for (const f of args.p_config) favorite(f.name, f.values);
+        if (args.p_action==='save') favorite(args.p_name, args.p_config);
+        if (args.p_action==='remove') favs = favs.filter((f) => f.id!==args.p_id);
+        return respond({ limit: 12, favorites: favs });
+      }
+      if (name==='lumen_admin_cockpit_explore' && args.p_series) return respond({
+        dataStart:'2025-01-01',total:12,groupCount:2,seriesCount:2,
+        series:[{key:'free',total:8},{key:'premium',total:4}],
+        rows:[{key:args.p_from,series:'free',current_value:8,reference_value:7},
+          {key:args.p_from,series:'premium',current_value:4,reference_value:4}]
       });
       if (name==='lumen_admin_cockpit_explore') return respond(args.p_axis==='platform' ? {
         dataStart:'2025-01-01',total:12,coverage:0.5,groupCount:2,rows:[
@@ -131,9 +153,17 @@ try {
   await wait("document.querySelector('#results')?.textContent.includes('Disponibilité 24 h')");
   await click('[data-route="explorer"]');
   await wait("document.querySelector('#results')?.textContent.includes('Total de période')");
+  const favoriteCalls = (action) =>
+    `window.cockpitCalls.filter(({name,args})=>name==='lumen_admin_cockpit_favorites'&&args.p_action==='${action}')`;
+  assert.equal(await evaluate(favoriteCalls('list') + '.length'), 0, 'favourites read on demand');
   await click('[data-action="favorite"]');
+  await wait(favoriteCalls('save') + '.length===1');
+  // The browser favourite moved to the server in the first read, then left the browser.
+  assert.equal(await evaluate(favoriteCalls('import') + '.length'), 1);
+  assert.equal(await evaluate(favoriteCalls('import') + '[0].args.p_config[0].name'), 'Ancienne');
+  await wait("!Object.values(localStorage).some((v)=>v.includes('Ancienne'))");
   await click('[data-action="favorites"]');
-  await wait("document.querySelector('#drawer')?.open");
+  await wait("document.querySelector('#drawer')?.textContent.includes('Ancienne')");
   await click('#drawer [data-action="close"]');
 
   // #1216: matrix, observed-platform axis with coverage, explicit filters, favourite
@@ -169,6 +199,11 @@ try {
     "document.querySelector('.active-filters')?.textContent.includes('Sélection : App Android')",
   );
   await click('[data-action="favorite"]');
+  await wait(favoriteCalls('save') + '.length===2');
+  const savedConfig = await evaluate(
+    'JSON.stringify(' + favoriteCalls('save') + '.at(-1).args.p_config)',
+  );
+  assert.ok(savedConfig.includes('platform') && !savedConfig.includes('android'));
   const stored = await evaluate(
     "JSON.stringify(Object.keys(localStorage).filter((k)=>k.startsWith('lumenCockpitCentral')).map((k)=>localStorage.getItem(k)))",
   );
@@ -183,7 +218,7 @@ try {
   await click('[data-action="export"]');
   assert.match(
     await evaluate('window.__downloads.at(-1)'),
-    /^lumen-explorer-players-platform-\d{4}-\d{2}-\d{2}-\d{4}-\d{2}-\d{2}\.csv$/,
+    /^lumen-explorer-players-platform-filtre-\d{4}-\d{2}-\d{2}-\d{4}-\d{2}-\d{2}\.csv$/,
   );
   await click('[data-action="clear-segment"]');
   // Reads are cached per argument set: the UI, not a new call, proves the reset.
@@ -196,10 +231,69 @@ try {
   );
   await click('[data-action="favorites"]');
   await wait("document.querySelector('#drawer')?.open");
-  await click('#drawer [data-action="restore-favorite"][data-value="1"]');
+  await click('#drawer [data-action="restore-favorite"][data-value="2"]');
   await wait(
     "document.querySelector('[data-field=axis]').value==='platform' && document.querySelector('[data-field=segment]').value==='premium' && !document.querySelector('.active-filters').textContent.includes('Sélection')",
   );
+
+  // #1252: a selected group kept as a server filter, then crossed with a series.
+  await wait("!!document.querySelector('#results [data-action=mark][data-value=android]')");
+  await click('#results [data-action="mark"][data-value="android"]');
+  await wait("!!document.querySelector('[data-action=keep-filter]')");
+  await click('[data-action="keep-filter"]');
+  await wait(
+    lastExplore + "?.p_filters?.platform==='android' && " + lastExplore + ".p_axis==='date'",
+  );
+  await wait(
+    "document.querySelector('.active-filters')?.textContent.includes('Plateforme observée : App Android')",
+  );
+  await click('[data-action="clear-segment"]');
+  await click('[data-action="period"][data-value="7"]');
+  await wait(
+    lastExplore + "?.p_segment==='all' && " + lastExplore + '.p_until>' + lastExplore + '.p_from',
+  );
+  await choose('series', 'plan');
+  await wait(
+    lastExplore + "?.p_series==='plan' && " + lastExplore + ".p_filters?.platform==='android'",
+  );
+  await wait("document.querySelectorAll('#results .legend-item').length===2");
+  assert.equal(
+    await evaluate('document.querySelectorAll(\'#results .plot path[stroke-width="2.5"]\').length'),
+    2,
+    'one line per series',
+  );
+  assert.ok(
+    await evaluate(
+      "[...document.querySelectorAll('#results thead th')].some((th)=>th.textContent.includes('Premium / Gratuit'))",
+    ),
+    'the table carries the series column',
+  );
+  await choose('graphics', 'heat');
+  await wait("!!document.querySelector('#results table.heat')");
+  assert.equal(await evaluate(lastExplore + '.p_axis'), 'date', 'heat reuses the series answer');
+  await click('#results .legend-item[data-value="premium"]');
+  await wait(lastExplore + "?.p_filters?.plan==='premium' && !(" + lastExplore + '.p_series)');
+  await click('[data-action="favorite"]');
+  await wait(favoriteCalls('save') + '.length===3');
+  assert.deepEqual(await evaluate(favoriteCalls('save') + '.at(-1).args.p_config.filters'), {
+    platform: 'android',
+    plan: 'premium',
+  });
+  await click('[data-action="remove-filter"][data-value="plan"]');
+  await wait('!(' + lastExplore + '.p_filters?.plan)');
+  await choose('metric', 'screens');
+  await wait(lastExplore + "?.p_metric==='screens' && !" + lastExplore + '.p_filters');
+  await click('[data-action="favorites"]');
+  await wait("document.querySelectorAll('#drawer [data-action=remove-favorite]').length===4");
+  await click('#drawer [data-action="remove-favorite"][data-value="0"]');
+  await wait(
+    favoriteCalls('remove') +
+      ".length===1 && document.querySelectorAll('#drawer [data-action=remove-favorite]').length===3",
+  );
+  await click('#drawer [data-action="close"]');
+  // The rest of the journey keeps the one-day period.
+  await click('[data-action="period"][data-value="1"]');
+  await wait(lastExplore + '?.p_from===' + JSON.stringify(yesterday));
 
   for (const [view, copy] of [
     ['gameplay', 'Médiane'],

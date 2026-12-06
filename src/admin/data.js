@@ -32,6 +32,10 @@ export const dimensions = {
   plan: 'Premium / Gratuit',
   platform: 'Plateforme observée',
   version: 'Version Android observée',
+  screen: 'Écran',
+  previous: 'Écran d’origine',
+  outcome: 'Issue de l’envoi',
+  participation: 'Participation au Défi',
 };
 const campaignAxes = [
   'date',
@@ -91,7 +95,49 @@ export const metrics = {
     ['date', 'severity', 'signature'],
     'Avis d’ouverture pour la période choisie.',
   ],
+  // #1252: #1078 and #1036 measures, read from the existing journals.
+  screens: [
+    'Ouvertures d’écran (V2)',
+    ['date', 'screen', 'previous', 'player'],
+    'Arrivées sur un écran de la V2, comptes connectés, hors comptes internes (#1078).',
+  ],
+  screen_visitors: [
+    'Comptes ayant ouvert un écran',
+    ['date', 'screen', 'previous', 'player'],
+    'Comptes distincts sur la période, jamais la somme des jours (#1078).',
+  ],
+  reminders: [
+    'Rappels du Défi préparés',
+    ['date', 'outcome'],
+    'Une ligne par appareil et jour de Défi, conservée 7 jours. Envoyé ne veut dire ni reçu ni ouvert (#1036).',
+  ],
+  reminded: [
+    'Comptes-jours avec rappel envoyé',
+    ['date', 'participation'],
+    'Participation : Défi commencé le jour du rappel, rattrapage exclu. Corrélation, pas causalité (#1036).',
+  ],
 };
+// Unique accounts are never summed across days or groups.
+export const uniqueMetrics = ['players', 'screen_visitors'];
+// #1252: dimensions that can cross an analysis, as a filter or as a series.
+export function crossings(metric, axis) {
+  const allowed = Object.hasOwn(metrics, metric) ? metrics[metric][1] : [];
+  return allowed.filter((d) => !['date', 'player', axis].includes(d));
+}
+const safeValue = (v) =>
+  typeof v === 'string' &&
+  /^[A-Za-z0-9 ._+:|-]{1,64}$/.test(v) &&
+  !/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}/i.test(v);
+// At most three explicit filters, never the axis, the series, a date or an account.
+export function sanitizeCrossing(metric, axis, series, filters) {
+  const allowed = crossings(metric, axis);
+  const kept = allowed.includes(series) ? series : '';
+  const clean = {};
+  for (const [key, value] of Object.entries(filters && typeof filters === 'object' ? filters : {}))
+    if (allowed.includes(key) && key !== kept && safeValue(value) && Object.keys(clean).length < 3)
+      clean[key] = value;
+  return { series: kept, filters: clean };
+}
 export function metricSelection(metric, axis) {
   const name = Object.hasOwn(metrics, metric) ? metric : 'players';
   return { metric: name, axis: metrics[name][1].includes(axis) ? axis : 'date' };
@@ -305,7 +351,18 @@ export function compatibility() {
   };
 }
 // Only fixed analysis settings are kept: never a chart selection, a search or an account.
-const favoriteKeys = ['days', 'from', 'to', 'compare', 'metric', 'axis', 'graphics', 'segment'];
+const favoriteKeys = [
+  'days',
+  'from',
+  'to',
+  'compare',
+  'metric',
+  'axis',
+  'graphics',
+  'segment',
+  'series',
+  'filters',
+];
 export function favoriteValues(state) {
   const values = {};
   for (const key of favoriteKeys) if (Object.hasOwn(state ?? {}, key)) values[key] = state[key];
@@ -314,7 +371,15 @@ export function favoriteValues(state) {
   values.axis = chosen.axis;
   if (![1, 7, 30, 90, 'custom'].includes(values.days)) values.days = 7;
   values.compare = values.compare !== false;
-  if (!['all', 'free', 'premium'].includes(values.segment)) values.segment = 'all';
+  if (
+    !['all', 'free', 'premium'].includes(values.segment) ||
+    !metrics[chosen.metric][1].includes('plan')
+  )
+    values.segment = 'all';
+  Object.assign(
+    values,
+    sanitizeCrossing(chosen.metric, chosen.axis, values.series, values.filters),
+  );
   if (!['auto', 'table', 'heat', 'funnel'].includes(values.graphics)) values.graphics = 'auto';
   for (const key of ['from', 'to']) if (!validDay(values[key])) values[key] = '';
   return values;
@@ -322,18 +387,27 @@ export function favoriteValues(state) {
 export function sanitizeFavorites(list) {
   return (Array.isArray(list) ? list : [])
     .flatMap((f) => {
-      if (!f || typeof f.name !== 'string') return [];
+      if (!f || typeof f.name !== 'string' || !f.name.trim()) return [];
       const values = favoriteValues(f.values);
-      return [{ key: JSON.stringify(values), values, name: f.name.slice(0, 80) }];
+      return [
+        {
+          ...(typeof f.id === 'string' ? { id: f.id } : {}),
+          key: JSON.stringify(values),
+          values,
+          name: f.name.trim().slice(0, 80),
+        },
+      ];
     })
     .slice(0, 12);
 }
 export const coverageLabel = (value) =>
   value == null ? null : 'Couverture de l’axe ' + percent(Math.round(value * 1000) / 10);
 // The file name states what was exported: view, indicator, axis and period.
-export function exportName(view, period, metric, axis) {
+export function exportName(view, period, metric, axis, series = '', filtered = false) {
   const parts = ['lumen', view];
   if (view === 'explorer') parts.push(metric, axis);
+  if (view === 'explorer' && series) parts.push('par', series);
+  if (view === 'explorer' && filtered) parts.push('filtre');
   if (period) parts.push(period.from, period.to);
   return parts.join('-').replace(/[^A-Za-z0-9_-]/g, '') + '.csv';
 }

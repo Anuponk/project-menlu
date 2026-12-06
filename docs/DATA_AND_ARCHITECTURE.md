@@ -172,6 +172,14 @@ user-owned authority table and its private originals.
 
 `20261206190000_cockpit_explorer_1216.sql` (#1216) replaces only `lumen_cockpit.explore`, same signature. Campaign metrics accept the axes `plan` (right held when the attempt began, `premium_since`), `platform` and `version` (`native_days` of the attempt day; absence is `unknown`). The answer adds `coverage`, the known-dimension share of the current period (distinct accounts for unique players; null for date, heat and player axes). Read-only; rollback = reapply the function from `20261204200000`. Fixture: `scripts/fixtures/cockpit-explorer-1216.sql`, replayed by the canonical-ledger job in the #1209 database.
 
+`20261206210000_cockpit_explorer_suite_1252.sql` (#1252) is administration-only and requires the #1213 and #1216 migrations.
+
+- **`lumen_cockpit.explore`:** gains `p_filters` (an object of up to three dimension = value pairs, AND, never date, player, the axis or the series) and `p_series` (a second dimension, top eight series by current period). The public entry keeps its named parameters, so #1216 calls stay valid. The answer adds `filters`, `series` (key and independent total) and `seriesCount`. New indicators read existing journals only, internal accounts excluded: `screens` and `screen_visitors` (`screen_views`, #1078), `reminders` and `reminded` (`push_daily_dispatches`, `daily_runs`, #1036). `lumen_cockpit.explorer_axes` holds the compatibility matrix.
+- **`lumen_cockpit.favorites`:** one row per saved analysis, owner administrator, name and validated configuration (`lumen_cockpit.favorite_config` refuses any other key and account-shaped values), twelve per owner, unique per configuration. RLS on, no client grant. Read and written only through `lumen_admin_cockpit_favorites`.
+- **Privacy:** `favorites` is declared `delete` on `owner_id` in `lumen_privacy.policy()` and cascades from `auth.users`.
+- **Rollback:** reapply `lumen_cockpit.explore` from `20261206190000`, the public entry from `20261204200000`, then drop the favourites table and functions.
+- **CI check:** the canonical-ledger job replays the migration twice and runs `scripts/fixtures/cockpit-explorer-1252.sql` in the #1209 database.
+
 ## Admin cockpit indexes (#962)
 
 On 22 November 2026, `lumen_admin_cockpit`, `lumen_admin_quest_metrics` and `lumen_admin_recent_players` took 9.7 s, 7.9 s and 7.3 s when measured one at a time in production. Together they exceeded the 8 s `authenticated` statement timeout, which returned HTTP 500 and SQLSTATE 57014.
