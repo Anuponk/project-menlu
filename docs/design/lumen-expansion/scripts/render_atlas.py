@@ -35,7 +35,7 @@ def label(c,x,y,txt,size=9,color=FADE,font="Note"):
 
 def para(c,x,top,text,width,size=11,leading=16,color=TEXT,font="Note",limit=400):
     st=ParagraphStyle("line",fontName=font,fontSize=size,leading=leading,textColor=colors.HexColor(color),
-                      splitLongWords=False,alignment=TA_LEFT)
+                      splitLongWords=False,spaceShrinkage=0,alignment=TA_LEFT)
     p=Paragraph(escape(str(text)),st)
     w,h=p.wrap(width,limit)
     if h>limit:
@@ -92,11 +92,12 @@ def cover(c,chapters,title,tag):
     else:
         para(c,P,bottom-19,"Huit univers de fiction, racontés par leurs étoiles.",W-2*P,13,20,FADE,"It",60)
     total=sum(len(a["constellations"]) for z in active for a in z["adventures"])
-    label(c,P,79,f"{len(active)} édition(s) de chapitre   /   {total} constellations illustrées   /   aucun plateau de jeu",9)
+    chapters_label="Un chapitre" if len(active)==1 else f"{len(active)} chapitres"
+    label(c,P,79,f"{chapters_label}   /   {total} constellations illustrées   /   aucun plateau de jeu",9)
     c.showPage()
 
 
-def intro(c,ch,mark=True):
+def intro(c,ch,mark=True,page_map=None):
     accent=ch["colors"][0];frame(c,f'chapitre {ch["number"]:02d}',accent)
     if mark:
         c.bookmarkPage(ch["key"])
@@ -108,6 +109,8 @@ def intro(c,ch,mark=True):
         ink(c,RULE,True);c.line(P,y-15,W-P,y-15)
         label(c,P,y,f"{a['order']:02d}",10,accent,"Bold")
         label(c,P+39,y,a["title"],13,TEXT,"Titel")
+        if page_map:
+            c.setFont("Note",10);ink(c,accent);c.drawRightString(W-P,y,f"{page_map[a['id']]:03d}")
         if mark:c.linkRect("",a["id"],(P,y-12,W-P,y+18),relative=False,thickness=0)
     c.showPage()
 
@@ -138,12 +141,36 @@ def detail(c,x,top,width,height,item):
     para(c,x+12,y-3,item["summary"],width-24,8.7,12,TEXT,"Note",y-(top-height)-8)
 
 
+def atlas_groups(items):
+    groups=[];group=[]
+    for item in items:
+        if item["figure"]["starCount"]>=62:
+            if group: groups.append(group);group=[]
+            groups.append([item])
+        else:
+            group.append(item)
+            if len(group)==4:groups.append(group);group=[]
+    if group:groups.append(group)
+    return groups
+
+
+def page_map(chapters,start,kind):
+    index={}
+    for ch in chapters:
+        index[ch["key"]]=start;start+=1
+        for a in ch["adventures"]:
+            index[a["id"]]=start;start+=1
+            start+=11-1 if kind=="fiches" else 1 if kind=="contact" else len(atlas_groups(a["constellations"]))
+    return index
+
+
 def atlas(file,chapters,complete=False,contact=False):
     active=[ch for ch in chapters if ch["adventures"]]
     if not active:return
     c=canvas.Canvas(str(file),pagesize=A4,pageCompression=1,invariant=1)
     c.setTitle("Lumen · Atlas des chapitres imaginaires");c.setAuthor("Lumen · conception")
     title=(active[0]["title"] if len(active)==1 else "Des ciels à inventer")
+    pages=page_map(active,3 if len(active)>1 else 2,"contact" if contact else "atlas")
     cover(c,active,title,("planches de revue" if contact else "atlas des tracés"))
     if len(active)>1:
         frame(c,"Sommaire");para(c,P,742,"Table des chapitres",W-2*P,30,36,TEXT,"Titel")
@@ -151,11 +178,14 @@ def atlas(file,chapters,complete=False,contact=False):
             y=630-i*58
             label(c,P,y,f'{ch["number"]:02d}',13,ch["colors"][0],"Bold")
             label(c,P+53,y,ch["title"],19,TEXT,"Titel")
+            c.setFont("Note",10);ink(c,ch["colors"][0]);c.drawRightString(W-P,y,f"{pages[ch['key']]:03d}")
             c.linkRect("",ch["key"],(P,y-10,W-P,y+23),relative=False,thickness=0)
         c.showPage()
     for ch in active:
-        intro(c,ch)
+        assert c.getPageNumber()==pages[ch["key"]]
+        intro(c,ch,page_map=pages)
         for av in ch["adventures"]:
+            assert c.getPageNumber()==pages[av["id"]]
             adventure(c,ch,av)
             items=av["constellations"]
             if contact:
@@ -167,22 +197,15 @@ def atlas(file,chapters,complete=False,contact=False):
                     para(c,x+4,top-115,item["id"]+"  "+item["name"],ww-10,7.6,9,FADE,"Note",22)
                 c.showPage()
                 continue
-            # 2 x 2 by default; the densest drawings get a single folio.
-            group=[]
-            def tiled(group):
-                if not group:return
+            # Single figures get an airy, full folio rather than an orphaned tile.
+            for group in atlas_groups(items):
                 frame(c,av["id"],av["colors"][0]);gap=12;ww=(W-2*P-gap)/2;hh=354
-                for i,item in enumerate(group):
-                    detail(c,P+(i%2)*(ww+gap),770-(i//2)*(hh+12),ww,hh,item)
-                c.showPage()
-            for item in items:
-                if item["figure"]["starCount"]>=62:
-                    tiled(group);group=[]
-                    frame(c,av["id"],av["colors"][0]);detail(c,P,770,W-2*P,705,item);c.showPage()
+                if len(group)==1:
+                    detail(c,P,770,W-2*P,705,group[0])
                 else:
-                    group.append(item)
-                    if len(group)==4:tiled(group);group=[]
-            tiled(group)
+                    for i,item in enumerate(group):
+                        detail(c,P+(i%2)*(ww+gap),770-(i//2)*(hh+12),ww,hh,item)
+                c.showPage()
     c.save()
 
 
@@ -192,16 +215,20 @@ def fiches(file,chapters):
     c=canvas.Canvas(str(file),pagesize=A4,pageCompression=1,invariant=1)
     c.setTitle("Lumen · Recueil des fiches astronomiques imaginaires");c.setAuthor("Lumen · conception")
     cover(c,active,"Fiches des ciels imaginaires","recueil des fiches")
+    pages=page_map(active,3,"fiches")
     frame(c,"Sommaire")
     para(c,P,728,"Table des chapitres",W-2*P,30,36,TEXT,"Titel")
     for i,ch in enumerate(active):
         yy=641-i*57
         label(c,P,yy,f'C{ch["number"]:02d}',10,ch["colors"][0],"Bold");label(c,P+46,yy,ch["title"],16,TEXT,"Titel")
+        c.setFont("Note",10);ink(c,ch["colors"][0]);c.drawRightString(W-P,yy,f"{pages[ch['key']]:03d}")
         c.linkRect("",ch["key"],(P,yy-11,W-P,yy+22),relative=False,thickness=0)
     c.showPage()
     for ch in active:
-        intro(c,ch)
+        assert c.getPageNumber()==pages[ch["key"]]
+        intro(c,ch,page_map=pages)
         for a in ch["adventures"]:
+            assert c.getPageNumber()==pages[a["id"]]
             adventure(c,ch,a)
             for item in a["constellations"]:
                 accent=a["colors"][0]; g=item["figure"]

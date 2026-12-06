@@ -119,7 +119,7 @@ def audit(catalog, strict, documents, visuals=True):
                 scores.append(matrix[:,0,:] @ matrix[:,n,:].T)
             match=np.max(scores,axis=0);area=matrix[:,0,:].sum(axis=1)
             overlap=match/(area[:,None]+area[None,:]-match).clip(1)
-            for x,y in zip(*np.where(np.triu(overlap>=.58,1))):
+            for x,y in zip(*np.where(np.triu(overlap>=.50,1))):
                 near.append((round(float(overlap[x,y]),3),figs[x]["id"],figs[y]["id"]))
             near.sort(reverse=True)
     files={}

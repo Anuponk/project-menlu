@@ -45,8 +45,8 @@
       "paths": "M 10 54 17 45 32 41 49 40 63 44 76 51 84 54 91 48 97 47 94 54 98 62 91 63 84 58 76 58 64 64 50 68 34 66 20 63 10 58 Z M 13 51 4 43 2 38 17 49 M 3 39 5 41 M 6 43 7 45 M 18 51 22 50 24 52 M 33 65 40 76 48 73 47 67 M 13 76 31 78 46 77 M 55 77 71 74 87 76",
       "sources": [
         {
-          "title": "Gouvernement du Canada : rapport COSEPAC sur le narval",
-          "url": "https://www.canada.ca/en/environment-climate-change/services/species-risk-public-registry/cosewic-assessments-status-reports/narwhal-chapter-2.html"
+          "title": "NOAA Ocean Exploration : qu’est-ce qu’un narval ?",
+          "url": "https://oceanexplorer.noaa.gov/ocean-fact/narwhal/"
         }
       ],
       "triviaType": "fact",
@@ -129,14 +129,14 @@
       "region": "Rassemblement des Souffles",
       "star": "Poitrine-de-Neige",
       "legend": "Un manchot voulait entrer dans le groupe sans déranger personne. Il prit de très petits pas, puis découvrit que les autres se poussaient eux aussi, un tout petit peu, à mesure qu'il approchait. L'espace nécessaire n'appartenait donc à personne en particulier. Il resta debout dans cet intervalle et ne chercha plus à remplir toute la place. Au matin, des traces dans la neige montraient combien de pas minuscules il avait fallu pour parvenir à ce grand calme.",
-      "trivia": "Les manchots empereurs se reproduisent en Antarctique, notamment en colonies sur la banquise. Le British Antarctic Survey étudie le lien entre la disponibilité de cette glace et leur reproduction.",
+      "trivia": "Les manchots empereurs se reproduisent en colonies autour de l’Antarctique. La plupart de celles qui sont connues se trouvent sur de la glace de mer rattachée à la côte.",
       "anecdote": "Les petits pas du récit sont une scène inventée ; ils ne décrivent pas une colonie observée.",
       "alt": "Un manchot debout de trois quarts, deux pieds courts et une aile écartée, avec des traces derrière.",
       "paths": "M 48 11 56 9 64 15 67 22 77 25 69 29 63 27 61 34 68 42 72 58 70 76 65 85 56 88 46 87 35 82 29 72 30 54 34 41 42 31 39 24 42 17 Z M 34 42 25 54 20 70 27 67 36 58 M 67 44 77 56 81 68 75 66 71 59 M 34 77 42 74 48 63 54 48 61 38 M 46 87 39 94 49 94 55 88 M 57 88 58 94 69 94 64 86 M 9 85 17 83 M 12 93 21 91",
       "sources": [
         {
-          "title": "British Antarctic Survey : manchots empereurs",
-          "url": "https://legacy.bas.ac.uk/about_antarctica/wildlife/birds/penguins/emperor.php"
+          "title": "Australian Antarctic Program : repérer les colonies de manchots empereurs",
+          "url": "https://www.antarctica.gov.au/about-antarctica/animals/penguins/emperor-penguin/finding-emperor-penguin-colonies/"
         }
       ],
       "triviaType": "fact",
