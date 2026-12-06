@@ -133,12 +133,12 @@ try{
   const detailBefore=await evaluate(rows+'.map(row=>({id:row.dataset.questId,full:row.classList.contains("is-mastered")}))');
   assert(detailBefore.some(row=>row.full),'fixture includes a completed quest with all badges');
   assert(detailBefore.some(row=>!row.full),'fixture includes quests with missing badges');
-  await click('#v2Sky .v2-detail-filter');
+  await click('#v2Sky .v2-sky-filter');
   assert.deepEqual(await evaluate(rows+'.map(row=>row.dataset.questId)'),detailBefore.filter(row=>!row.full).map(row=>row.id),'detail shows only quests still missing badges in catalogue order');
-  await click('#v2Sky .v2-detail-filter');
+  await click('#v2Sky .v2-sky-filter');
   assert.deepEqual(await evaluate(rows+'.map(row=>row.dataset.questId)'),detailBefore.map(row=>row.id),'toggling off restores every quest');
   if(viewport.width===360){
-   // A fully mastered constellation: the filter says so instead of an empty list.
+   // A fully mastered constellation disappears from the rail and its rows are replaced.
    const allBadges=Object.fromEntries(PERFORMANCE_BADGES.map(key=>[key,true]));
    const completed={solved:{},performances:{},canonicalQuestState:{}};
    for(const quest of canonicalQuestList().filter(q=>q.constellationId===CONTENT_CONSTELLATIONS[0].id)){
@@ -149,10 +149,11 @@ try{
     window.__badgeFilterFixture=Object.fromEntries(Object.keys(completed).map(key=>[key,progress[key]]));
     for(const key of Object.keys(completed))progress[key]={...progress[key],...completed[key]}})()`);
    assert.equal(await openV2Constellation(evaluate,{constellationId:CONTENT_CONSTELLATIONS[0].id}),'detail');
-   await click('#v2Sky .v2-detail-filter');
-   assert.equal(await evaluate(rows+'.length'),0);
-   assert.equal(await evaluate(`!!document.querySelector('#v2Sky .v2-empty-check')`),true,'an explicit « all done » state');
-   await click('#v2Sky .v2-detail-filter');
+   await click('#v2Sky .v2-sky-filter');
+   assert.notEqual(await evaluate(`document.querySelector('#v2Sky .v2-compact-panel')?.dataset.constellationId`),CONTENT_CONSTELLATIONS[0].id);
+   assert.equal(await evaluate(`!!document.querySelector('#v2Sky .v2-quest-row.is-mastered')`),false);
+   assert.equal(await evaluate(`document.querySelectorAll('#v2Sky .v2-sky-filter').length`),1);
+   await click('#v2Sky .v2-sky-filter');
    await evaluate(`Object.assign(lumenDiagnostics.snapshot().progress,window.__badgeFilterFixture)`);
    assert.equal(await openV2Constellation(evaluate,{constellationId:CONTENT_CONSTELLATIONS[0].id}),'detail');
   }
@@ -213,7 +214,7 @@ try{
    }
    await reseed(seeded);
    assert.equal(await openV2Constellation(evaluate,{constellationId:first.constellationId}),'detail');
-   await click('#v2Sky .v2-detail-filter');
+   await click('#v2Sky .v2-sky-filter');
    await click(`#v2Sky .v2-quest-row[data-quest-id="${first.id}"]`);
    await evaluate(REPLAY_FROM_REVIEW);
    await evaluate(victory);
@@ -225,6 +226,14 @@ try{
    assert.match(await evaluate('document.getElementById("skyRevealNext").textContent'),/Mon ciel/i,'last matching quest offers Mon ciel');
    await evaluate('document.getElementById("skyRevealNext").click()');
    await until('!document.getElementById("mapModal").hidden');
+   assert.equal(await evaluate("v2Sky.querySelector('.v2-sky-filter').getAttribute('aria-pressed')"),'true','return keeps the shared filter on');
+   const afterVictory=(await snapshot()).progress;
+   assert.equal(afterVictory.badges.historical,1);
+   const mastered=await evaluate(`(async()=>{const {celestialScope,celestialMastered}=await import('./src/ui/celestial-progress.js');
+    const {canonicalQuestList}=await import('./src/campaign/canonical-quests.js');
+    return celestialMastered(celestialScope(lumenDiagnostics.snapshot().progress,canonicalQuestList().filter(q=>q.constellationId===${JSON.stringify(next.constellationId)})))})()`,true);
+   assert.equal(mastered,true,'the replay earns the last missing badges in the constellation');
+   assert.notEqual(await evaluate("v2Sky.querySelector('.v2-compact-panel')?.dataset.constellationId"),next.constellationId,'the mastered constellation is replaced on return');
   }
   // Real prior progression beyond Adventure 1 remains accessible after reload.
   await reseed({solved:Object.fromEntries(Array.from({length:100},(_,i)=>[i,1])),badges:{historical:1}});

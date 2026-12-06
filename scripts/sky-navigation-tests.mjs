@@ -120,11 +120,15 @@ const badgeQuests=[2,3,4,5,8,9,10].map(ordinal=>({
  id:'quest-'+ordinal,ordinal,legacyIndex:ordinal-1,packId:ordinal===10?'other':'base',constellationId:ordinal<8?'first':'second',
 }));
 const allBadges={autonomy:true,speed:true,noError:true,mastery:true};
-const progress={performances:{2:{version:3,badges:allBadges}}};
+const progress={solved:{2:1},performances:{2:{version:3,badges:allBadges}}};
 const byOrdinal=n=>badgeQuests.find(q=>q.ordinal===n);
 const available=q=>q.ordinal!==4&&q.ordinal!==9;
 assert.equal(nextIncompleteBadgeQuest(badgeQuests,byOrdinal(2),progress,available),byOrdinal(5));
 assert.equal(nextIncompleteBadgeQuest(badgeQuests,byOrdinal(5),progress,available),byOrdinal(8));
 assert.equal(nextIncompleteBadgeQuest(badgeQuests,byOrdinal(8),progress,available),undefined);
 progress.performances[4]={version:3,badges:allBadges};
+assert.equal(nextIncompleteBadgeQuest(badgeQuests,byOrdinal(2),progress,available),byOrdinal(5),'an unsolved quest still needs completion even with historical badges');
+progress.solved[4]=1;
 assert.equal(nextIncompleteBadgeQuest(badgeQuests,byOrdinal(2),progress,available),byOrdinal(8));
+progress.solved[7]=1;
+assert.equal(nextIncompleteBadgeQuest(badgeQuests,byOrdinal(2),progress,available),byOrdinal(8),'a solved quest with missing badges remains eligible');

@@ -59,7 +59,7 @@ try{
   const sky=()=>evaluate(`(()=>{const q=s=>document.querySelector(s),r=s=>q(s).getBoundingClientRect(),sc=q('#v2Sky'),cards=[...sc.querySelectorAll('.v2-card')],first=cards[0].getBoundingClientRect(),last=cards.at(-1).getBoundingClientRect(),
     summary=r('.v2-sky-summary'),filter=r('.v2-sky-filter'),grid=r('.v2-sky-grid'),nav=r('#v2Nav'),box=sc.getBoundingClientRect();
    return {mode:sc.dataset.mode,perRow:cards.filter(c=>Math.abs(c.getBoundingClientRect().top-first.top)<1).length,card:first.width,
-    summary:[summary.left,summary.right],filterLeft:filter.left,grid:[grid.left,grid.right],nav:[nav.left,nav.right,nav.top],
+    summary:[summary.left,summary.right],filterRight:filter.right,grid:[grid.left,grid.right],nav:[nav.left,nav.right,nav.top],
     centre:(summary.left+summary.right)/2-innerWidth/2,scrollers:[...document.querySelectorAll('#mapModal *')].filter(e=>e.getClientRects().length&&/auto|scroll/.test(getComputedStyle(e).overflowY)&&e.scrollHeight>e.clientHeight+1).map(e=>e.id),
     scrollTop:sc.scrollTop,end:sc.scrollTop+sc.clientHeight>=sc.scrollHeight-1,last:[last.top,last.bottom],view:[box.top,box.bottom],
     focused:document.activeElement===cards.at(-1),overflowX:document.documentElement.scrollWidth>innerWidth,
@@ -71,7 +71,7 @@ try{
   else{
    near(o.centre,0,'Mon ciel centred');
    near(o.summary[0],o.grid[0],'Banner and cards share the left edge');near(o.summary[1],o.grid[1],'Banner and cards share the right edge');
-   near(o.filterLeft,o.grid[0],'Filter and cards share the left edge');
+   near(o.filterRight,o.grid[1],'Filter and cards share the right edge');
    // A window too narrow for three cards keeps the 520 px column.
    if(width<750){assert.equal(o.perRow,2,'Narrow window keeps two cards at '+width);near(o.summary[1]-o.summary[0],520,'Narrow window keeps the column')}
    else{

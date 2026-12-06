@@ -195,18 +195,55 @@ try {
     await click('#v2CompetitionClose');
     for (let moves = 0; moves < 10 && (await caption()).constellation !== replay.constellationId; moves++)
       await click(previous);
-    await click('.v2-detail-filter');
-    assert.equal((await snapshot()).numbers.length, 0, 'quest filter hides mastered quests');
-    await click('.v2-show-all');
-    assert.equal((await snapshot()).numbers.length, 10);
-    await click('.v2-sky-filter');
-    assert.notEqual((await caption()).constellation, replay.constellationId, 'adventure filter hides mastered constellations');
-    await click('.v2-sky-filter');
+    const filter = '.v2-sky-constellation-heading .v2-sky-filter';
+    const pressed = () => evaluate(`v2Sky.querySelector('${filter}').getAttribute('aria-pressed')`);
+    const filterLayout = await evaluate(`(() => {
+      const button = v2Sky.querySelector('.v2-sky-filter');
+      const title = button.previousElementSibling;
+      return { buttons: v2Sky.querySelectorAll('.v2-sky-filter, .v2-detail-filter, .v2-show-all').length,
+        label: button.textContent, right: button.getBoundingClientRect().left >= title.getBoundingClientRect().right };
+    })()`);
+    assert.deepEqual(filterLayout, { buttons:1, label:'À compléter', right:true });
+    const adventureStats = () => evaluate("v2Sky.querySelector('.v2-sky-totals').textContent");
+    const globalTotals = await adventureStats();
+    await click(filter);
+    assert.equal(await adventureStats(), globalTotals, 'the adventure statistics use the full scope');
+    assert.equal(await pressed(), 'true');
+    assert.notEqual((await caption()).constellation, replay.constellationId, 'the shared filter hides the mastered constellation');
+    assert.equal(await evaluate("!!v2Sky.querySelector('.v2-quest-row.is-mastered')"), false);
+    await swipe('.v2-quest-rows');
+    assert.equal(await pressed(), 'true');
+    assert.equal((await caption()).adventure, first.adventure);
+    assert.equal(await evaluate("document.getElementById('skyReveal').hidden"), true);
+    await swipe('.v2-compact-rail', -1);
+    assert.equal(await pressed(), 'true');
+    await swipe('.v2-sky-summary');
+    assert.equal(await pressed(), 'true');
+    assert.notEqual((await caption()).adventure, first.adventure);
+    await swipe('.v2-sky-summary', -1);
+    assert.equal(await pressed(), 'true');
+    assert.equal((await caption()).adventure, first.adventure);
+    await click(filter);
+    assert.equal(await pressed(), 'false');
+    for (let moves = 0; moves < 10 && (await caption()).constellation !== replay.constellationId; moves++)
+      await click(previous);
     assert.equal((await caption()).constellation, replay.constellationId);
+    assert.equal((await snapshot()).numbers.length, 10);
     await click('.v2-quest-row[data-quest-id="' + replay.id + '"]');
     assert.equal(await evaluate("document.querySelector('#skyReveal').matches('.quest-review:not([hidden])')"), true);
     await click('#skyRevealRetry');
     assert.equal(await evaluate("!document.querySelector('#replayCooldownModal').hidden"), true);
+    await open({width:412,height:915,variant:'mastered'});
+    await evaluate(`v2Sky.querySelector('${filter}').focus()`);
+    for (const type of ['keyDown','keyUp']) await send('Input.dispatchKeyEvent', {
+      type, key:'Enter', code:'Enter', windowsVirtualKeyCode:13, ...(type==='keyDown' ? {text:'\r'} : {}),
+    });
+    assert.equal(await pressed(), 'true');
+    assert.equal(await evaluate("!!v2Sky.querySelector('.v2-sky-empty')"), true);
+    assert.equal(await evaluate(`document.activeElement.matches('${filter}')`), true);
+    assert.equal((await snapshot()).numbers.length, 0);
+    await click(filter);
+    assert.equal((await snapshot()).numbers.length, 10);
     await open({width:412,height:915,variant:'journey'});
     const available = '.v2-quest-row[data-state=ready]';
     assert.ok(await evaluate(`!!v2Sky.querySelector('${available}')`));
@@ -222,10 +259,13 @@ try {
     assert.ok(short.fits, 'both shorter rows stay above the navigation');
     await capturePortrait('portrait-court-5-5');
     assert.equal((await snapshot()).numbers.length, 10);
-    for (const [locale, title, badgeLabel] of [['fr','Quêtes','Badges'], ['en','Quests','Badges'], ['es','Misiones','Insignias']]) {
+    for (const [locale, title, badgeLabel, filterLabel] of [
+      ['fr','Quêtes','Badges','À compléter'], ['en','Quests','Badges','To complete'], ['es','Misiones','Insignias','Por completar'],
+    ]) {
       await open({width:320,height:480,variant:'mixed',locale});
       assert.equal(await evaluate("v2Sky.querySelector('.v2-detail-list-title').textContent"), title);
       assert.equal(await evaluate("v2Sky.querySelector('.v2-detail-badges').textContent"), badgeLabel);
+      assert.equal(await evaluate("v2Sky.querySelector('.v2-sky-filter').textContent"), filterLabel);
       await evaluate("document.documentElement.style.fontSize='200%'");
       await sleep(100);
       assert.deepEqual((await snapshot()).lines, [5,5]);
@@ -688,7 +728,7 @@ try {
     // is listed by default (« À compléter » offered, inactive) and the fact sheet keeps its name.
     const rows = await evaluate(
       `JSON.stringify({numbers:[...document.querySelectorAll('#v2Sky .v2-quest-number')].map(e=>e.textContent),
-        filter:document.querySelector('#v2Sky .v2-detail-filter')?.getAttribute('aria-pressed')??null,fact:document.querySelector('#v2Sky .v2-detail-fact')?.textContent.trim()??null,
+        filter:document.querySelector('#v2Sky .v2-sky-filter')?.getAttribute('aria-pressed')??null,fact:document.querySelector('#v2Sky .v2-detail-fact')?.textContent.trim()??null,
         ranks:[...document.querySelectorAll('#v2Sky .v2-quest-rank')].map(e=>e.textContent)})`,
     ).then(JSON.parse);
     assert.deepEqual(
@@ -1006,7 +1046,7 @@ try {
         return {state:h.dataset.state,gold:getComputedStyle(h).borderTopColor==='rgb(217, 168, 80)',page:s.querySelector('.v2-detail-page').textContent,
           rows:s.querySelectorAll('.v2-quest-row').length,numbers:[...s.querySelectorAll('.v2-quest-number')].map(e=>e.textContent),
           title:s.querySelector('.v2-detail-list-title').textContent,empty:s.querySelector('.v2-quest-empty strong')?.textContent??null,
-          pressed:s.querySelector('.v2-detail-filter').getAttribute('aria-pressed'),scroll:s.scrollHeight>s.clientHeight+1,
+          pressed:s.querySelector('.v2-sky-filter').getAttribute('aria-pressed'),scroll:s.scrollHeight>s.clientHeight+1,
           times:[...s.querySelectorAll('.v2-quest-time')].map(e=>e.textContent),
           adventureArrows:s.querySelectorAll('[data-v2-adventure-step],.v2-detail-bottom').length,
           figure:Math.round(s.querySelector('.v2-detail-figure').getBoundingClientRect().height)}})())`).then(
@@ -1042,27 +1082,21 @@ try {
       d.times.every((time) => /^(\d+:\d\d|—)$/.test(time)),
       'best times in m:ss or —',
     );
-    // The filter keeps the original numbers; nothing left shows the message and stays switchable.
-    await evaluate(`document.querySelector('#v2Sky .v2-detail-filter').click()`);
+    // Toggling on a mastered constellation returns to the filtered overview.
+    await evaluate(`document.querySelector('#v2Sky .v2-sky-filter').click()`);
+    assert.deepEqual(await evaluate(`({
+      mode:v2Sky.dataset.mode, shown:!!v2Sky.querySelector('.v2-card[data-state=mastered]'),
+      pressed:document.activeElement.getAttribute('aria-pressed'), focus:document.activeElement.matches('.v2-sky-filter')
+    })`), { mode:'overview', shown:false, pressed:'true', focus:true });
+    await evaluate(`v2Sky.querySelector('.v2-card[aria-disabled=false]').click()`);
     d = await detail();
     assert.deepEqual(
-      [d.title, d.rows, d.empty, d.pressed],
-      ['À compléter', 0, 'Toutes les quêtes sont terminées.', 'true'],
+      [d.state, d.gold, d.title, d.pressed],
+      ['complete', false, 'Quêtes', 'true'],
+      'completed quests with missing badges stay visible with the shared filter',
     );
-    assert.equal(
-      await evaluate(`document.activeElement.classList.contains('v2-detail-filter')`),
-      true,
-    );
-    await evaluate(`document.querySelector('#v2Sky [data-v2-constellation-step="1"]').click()`);
-    d = await detail();
-    assert.deepEqual(
-      [d.state, d.gold, d.title],
-      ['complete', false, 'À compléter'],
-      'complete is not gold; the filter follows the arrows',
-    );
-    assert.equal(d.rows, 10, 'completed quests with missing badges stay in the detail filter');
+    assert.equal(d.rows, 10);
     assert.equal(d.empty, null);
-    await evaluate(`document.querySelector('#v2Sky .v2-detail-filter').click()`);
     // « Badges ⓘ » opens the existing rules panel; Escape closes it and returns focus.
     await evaluate(`document.querySelector('#v2Sky .v2-detail-badges').click()`);
     assert.equal(await evaluate(`!document.getElementById('badgeRulesModal').hidden`), true);
@@ -1089,7 +1123,7 @@ try {
       await evaluate(
         `({map:!document.getElementById('mapModal').hidden,mode:document.getElementById('v2Sky').dataset.mode,page:document.querySelector('#v2Sky .v2-detail-page').textContent})`,
       ),
-      { map: true, mode: 'detail', page: '3 / 10' },
+      { map: true, mode: 'detail', page: 'Constellation 3 / 10' },
     );
     // At the end of the adventure, the next (locked) adventure opens its offer; the page stays.
     let notice = false;
@@ -1103,8 +1137,9 @@ try {
     assert.equal(notice, true, 'a locked neighbouring adventure opens its offer');
     assert.equal(
       await evaluate(`document.querySelector('#v2Sky .v2-detail-page').textContent`),
-      '10 / 10',
+      'Constellation 10 / 10',
     );
+    assert.equal(await evaluate("v2Sky.querySelector('.v2-sky-filter').getAttribute('aria-pressed')"), 'true');
     results.push({ constellationDetail: true });
   }
   // The overview has no challenge or resume row in either daily state.
@@ -1259,7 +1294,7 @@ try {
       );
       await sleep(100);
     };
-    const toggle = () => evaluate(`document.querySelector('#v2Sky .v2-detail-filter').click()`);
+    const toggle = () => evaluate(`document.querySelector('#v2Sky .v2-sky-filter').click()`);
     await open({ width: 390, height: 804, variant: 'mixed' });
     await evaluate(`document.querySelector('#v2Sky .v2-card').click()`);
     await capture('04-mastered-390');
@@ -1379,9 +1414,9 @@ try {
       'enlarged root text keeps scrolling',
     );
     await capture('text-150-360');
-    for (const [locale, play, badges] of [
-      ['en', 'Play', 'Badges'],
-      ['es', 'Jugar', 'Insignias'],
+    for (const [locale, play, badges, filterLabel] of [
+      ['en', 'Play', 'Badges', 'To complete'],
+      ['es', 'Jugar', 'Insignias', 'Por completar'],
     ]) {
       await open({ width: 360, height: 640, variant: 'journey', locale });
       await evaluate(`document.querySelector('#v2Sky .v2-card').click()`);
@@ -1396,6 +1431,7 @@ try {
         await evaluate(`document.querySelector('#v2Sky .v2-detail-badges').textContent`),
         new RegExp(badges),
       );
+      assert.equal(await evaluate("v2Sky.querySelector('.v2-sky-filter').textContent"), filterLabel);
       await capture(locale + '-360');
       await toggle();
       const before = await evaluate(`v2Sky.querySelector('.v2-detail-page').textContent`);
@@ -1410,7 +1446,7 @@ try {
       );
       assert.equal(await evaluate(`v2Sky.scrollWidth<=v2Sky.clientWidth`), true);
       assert.equal(
-        await evaluate(`v2Sky.querySelector('.v2-detail-filter').getAttribute('aria-pressed')`),
+        await evaluate(`v2Sky.querySelector('.v2-sky-filter').getAttribute('aria-pressed')`),
         'true',
       );
       assert.equal(await evaluate(`v2Sky.querySelector('.v2-detail-page').textContent`), before);

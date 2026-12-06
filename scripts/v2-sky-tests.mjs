@@ -104,3 +104,14 @@ test('#1101 §6: one pair of arrows crosses into the neighbouring adventure, no 
   assert.equal(go('c1', 1), null, 'no wrap at the global end');
   assert.equal(go('missing', 1), null);
 });
+
+test('#1238: detail navigation skips mastered constellations and keeps empty adventure boundaries', () => {
+  const a = { id: 'a', constellations: [{ id: 'a1' }, { id: 'a2' }, { id: 'a3' }] };
+  const b = { id: 'b', constellations: [{ id: 'b1' }] };
+  const packs = [a, b];
+  const visible = (entry) => entry.id === 'a1' || entry.id === 'a3';
+  assert.equal(neighbourConstellation(packs, 'a1', 1, visible).entry.id, 'a3');
+  assert.equal(neighbourConstellation(packs, 'a3', -1, visible).entry.id, 'a1');
+  assert.deepEqual(neighbourConstellation(packs, 'a3', 1, visible), { entry: undefined, pack: b });
+  assert.equal(neighbourConstellation(packs, 'a1', -1, visible), null);
+});

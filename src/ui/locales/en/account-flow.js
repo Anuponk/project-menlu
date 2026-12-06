@@ -48,13 +48,11 @@ export default Object.freeze({
   'v2.badgeEarned': "earned",
   'v2.badgeMissing': "missing",
   'v2.badgesRemaining': "{count} badges still to earn.",
-  'v2.showAllQuests': "Show all quests",
   'v2.playQuest': "Play",
 
   'v2.detailQuestsTitle': "Quests",
   'v2.badgeRulesOpen': "Badges: how to earn them",
   'v2.badgeCounts': "Badges earned: Speed {speed}, Independence {autonomy}, Flawless {noError}, Mastery {mastery}",
-  'v2.filterMissingLabel': "Show only the quests to complete",
   'v2.filterAllDone': "All quests are complete.",
   'v2.playQuestOf': "Quest {position}/{total}",
   'v2.playSpeedLeft': "Speed · {seconds} s left",

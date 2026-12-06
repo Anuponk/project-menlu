@@ -1118,6 +1118,11 @@ Aventure 1 / 9 ». The rest of the game keeps its existing navigation.
   its own swipe surface. Ten quests use 4/3/3 when the entire panel fits above the
   navigation, otherwise 5/5 with vertical scrolling where needed. Quests, records
   and badge medallions share one view. « Badges ⓘ » opens the rules dialog.
+- **V2 filter (#1238).** A single « À compléter » button at the right of the
+  constellation heading applies to both the constellation list and the quest
+  rows. Its pressed state follows the adventure and constellation swipes.
+  « Quête suivante » uses the same completion criterion and existing access
+  checks. The adventure and constellation statistics use the full scope.
 - **Imaginary cards** keep their name, state and percentage. The drawing is replaced
   by a few dim lights until a first quest of that constellation is won; the card's
   accessible name says « tracé à révéler ». Gold stays reserved to mastery.
