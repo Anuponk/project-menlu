@@ -90,6 +90,7 @@ export default Object.freeze({
   'v2.rankingScope': "Ranked players",
   'v2.rankingAdventure': "Adventure",
   'v2.detailQuests': "{completed}/{total} quests",
+  'v2.lockedOffer': "Unlock this adventure",
   'v2.filterMissing': "To complete",
   'v2.viewAdventureRanking': 'View ranking',
   'v2.adventurePlace': '#{place}',

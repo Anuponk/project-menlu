@@ -90,6 +90,7 @@ export default Object.freeze({
   'v2.rankingScope': "Joueurs classés",
   'v2.rankingAdventure': "Aventure",
   'v2.detailQuests': "{completed}/{total} quêtes",
+  'v2.lockedOffer': "Débloquer cette aventure",
   'v2.filterMissing': "À compléter",
   'v2.viewAdventureRanking': 'Voir le classement',
   'v2.adventurePlace': '{place}e',

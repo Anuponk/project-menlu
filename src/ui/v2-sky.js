@@ -8,6 +8,9 @@ import { astronomicalIllumination, astronomicalPrimarySvg } from './astronomical
 import { adventureDisplayName } from './adventure-copy.js';
 import { attachSwipe } from './v2-swipe.js';
 import { CHAPTERS, chapterBoundary, chapterHeading, chapterOfPack, constellationTraceHidden } from '../campaign/chapters.js';
+// #1240 (owner, 6/12/2026): the game is planned in ten chapters.
+const PLANNED_CHAPTERS = 10;
+const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 
 // D15: quests and badges count alike; 100 % is reserved to mastery.
 export function completionPercent(scope) {
@@ -96,10 +99,12 @@ export function createV2Sky({
   displayName = (entry) => entry.label,
   onConstellation,
   onLocked,
-  // #1240: shows a locked catalogue adventure in place with a compact offer in `host`
-  // (returns true when mounted); null keeps the historical dialog.
-  mountLockedOffer = null,
-  onLockedLeave = () => {},
+  // #1240: a locked catalogue adventure is shown in place under a « Découvrir Premium »
+  // banner (its label, or null for the historical dialog); the banner opens the shop.
+  lockedBanner = null,
+  // The chapter page offers the same banner (label or null) and opens the shop with it.
+  premiumBanner = () => null,
+  onPremium = () => {},
   questInfo = () => ({ state: 'locked' }),
   // #1101: the caller's place on this quest's ranking (bounded grouped read), or null.
   questRank = () => null,
@@ -128,40 +133,32 @@ export function createV2Sky({
     if (!root.hidden) render();
   });
   let incompleteOnly = false;
-  // #1240: one offer host per locked adventure shown, kept across re-renders so a
-  // purchase in progress (consent ticked, payment pending) is never reset.
-  let offerHost = null;
-  let offerPackId = null;
   const inlineLocked = (pack) =>
-    !!mountLockedOffer && !!pack && !pack.accessible && !pack.lockReason && !pack.lockReasonKey && !!pack.id;
+    !!lockedBanner && !!pack && !pack.accessible && !pack.lockReason && !pack.lockReasonKey && !!pack.id;
+  function bannerButton(label, onClick) {
+    const banner = el('button', 'v2-premium-banner');
+    banner.type = 'button';
+    banner.setAttribute('aria-haspopup', 'dialog');
+    const star = el('span', 'v2-premium-banner-star', '✦');
+    star.setAttribute('aria-hidden', 'true');
+    const arrow = el('span', 'v2-premium-banner-arrow', '›');
+    arrow.setAttribute('aria-hidden', 'true');
+    banner.append(star, el('span', 'v2-premium-banner-label', label), arrow);
+    banner.addEventListener('click', () => onClick(banner));
+    return banner;
+  }
   function lockedOffer(pack) {
-    // A hidden sky shows nothing: no offer, no shop visit.
-    if (!inlineLocked(pack) || root.hidden || host.closest('[hidden]')) return null;
-    if (offerPackId !== pack.id || !offerHost) {
-      offerHost = el('section', 'v2-locked-offer');
-      offerHost.dataset.lockedOffer = pack.id;
-      offerHost.setAttribute('aria-label', t('premiumShop.title'));
-      offerPackId = pack.id;
-      if (!mountLockedOffer(offerHost, pack)) {
-        offerHost = null;
-        offerPackId = null;
-        return null;
-      }
-    }
-    return offerHost;
+    if (!inlineLocked(pack)) return null;
+    const banner = bannerButton(lockedBanner(pack) || t('premium.discover'), (origin) => onLocked(pack, origin));
+    banner.dataset.lockedBanner = pack.id;
+    return banner;
   }
-  function leaveLocked() {
-    if (!offerPackId) return;
-    offerHost = null;
-    offerPackId = null;
-    onLockedLeave();
-  }
-  // Touching a locked card brings the offer into view instead of opening the shop.
+  // Touching a locked card points to the banner instead of opening the shop.
   function revealOffer(pack, origin) {
-    const offer = root.querySelector('.v2-locked-offer');
-    if (!offer || !inlineLocked(pack)) return onLocked(pack, origin);
-    offer.scrollIntoView?.({ block: 'nearest' });
-    offer.querySelector('button:not([hidden]):not(:disabled)')?.focus({ preventScroll: true });
+    const banner = root.querySelector('.v2-premium-banner');
+    if (!banner || !inlineLocked(pack)) return onLocked(pack, origin);
+    banner.scrollIntoView?.({ block: 'nearest' });
+    banner.focus({ preventScroll: true });
   }
   const hintKey = 'lumenV2SkySwipeSeen';
   let hintSeen = false;
@@ -385,6 +382,20 @@ export function createV2Sky({
     }
     page.append(adventureArrow(-1, false), card, adventureArrow(1, !chapterCanAdvance(boundary, complete)));
     root.replaceChildren(page);
+    // #1240: under the chapter, the Premium banner and the chapters still to come
+    // (III to X), whose names stay a mystery until they are published.
+    const label = premiumBanner();
+    if (label) root.append(bannerButton(label, (origin) => onPremium(origin)));
+    const future = el('ol', 'v2-future-chapters');
+    future.setAttribute('aria-label', t('chapter.upcoming'));
+    for (let number = CHAPTERS.length + 1; number <= PLANNED_CHAPTERS; number++) {
+      const item = el('li', 'v2-future-chapter');
+      const mark = el('span', 'v2-future-chapter-mark', '?');
+      mark.setAttribute('aria-hidden', 'true');
+      item.append(mark, el('strong', '', t('chapter.numbered', { number: ROMAN[number] })), el('span', '', t('chapter.mystery')));
+      future.append(item);
+    }
+    if (future.childElementCount) root.append(future);
   }
 
   function constellationVisible(entry) {
@@ -419,7 +430,6 @@ export function createV2Sky({
     if (!boundary) atChapterBoundary = false;
     activeId = null;
     if (atChapterBoundary) {
-      leaveLocked();
       root.dataset.mode = 'chapter';
       renderChapterPage(boundary);
       onRender();
@@ -432,7 +442,6 @@ export function createV2Sky({
       const entry = pack?.constellations.find((item) => item.id === detailId);
       if (entry && constellationVisible(entry)) {
         activeId = detailId;
-        if (pack.id !== offerPackId) leaveLocked();
         root.replaceChildren();
         renderDetail(entry, pack);
         onRender();
@@ -456,9 +465,8 @@ export function createV2Sky({
     });
     root.replaceChildren();
     if (!model) return;
-    // #1240: the banner of a locked adventure carries its compact offer just below.
+    // #1240: the banner of a locked adventure carries the « Découvrir Premium » strip.
     const offer = lockedOffer(pack);
-    if (!offer) leaveLocked();
     root.dataset.locked = String(!!offer);
     const index = all.indexOf(pack);
     const ownChapter = chapterOfPack(catalogue, pack);
@@ -553,9 +561,10 @@ export function createV2Sky({
       setTimeout(() => {
         hint.style.visibility = 'hidden';
       }, hintUntil - Date.now());
-    if (compact) {
+    // A locked adventure lists all its constellations on several rows (no carousel,
+    // no quests): the compact layout only serves the adventures that can be played.
+    if (compact && !offer) {
       renderCompact(model, summary, index, all.length, hint);
-      if (offer) summary.after(offer);
       onRender();
       return;
     }
@@ -693,8 +702,6 @@ export function createV2Sky({
     }
     carousel.append(rail);
     onCompactStep = (delta) => select(visible[selected + delta]);
-    // #1240: a locked adventure previews its constellations; it has no quest to list.
-    if (inlineLocked(pack)) return;
     const panel = el('section', 'v2-compact-panel');
     panel.dataset.constellationId = card.entry.id;
     renderDetail(card.entry, pack, panel);

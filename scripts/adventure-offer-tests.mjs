@@ -183,17 +183,19 @@ console.log('Adventure offer: clientAppUnavailable guidance localized');
 // 100 % while something is locked), real badge progress towards the free path, and the
 // whole-game Premium copy (no « ciel réel » restriction).
 {
- const {gameAccessShare,PREMIUM_BENEFITS}=await import('../src/ui/adventure-offer.js');
+ const {gameAccessShare,GAME_PLANNED_QUESTS,PREMIUM_BENEFITS}=await import('../src/ui/adventure-offer.js');
+ assert.equal(GAME_PLANNED_QUESTS,10000,'owner basis: ten chapters of 1,000 quests');
  const share=gameAccessShare(packs,quests);
- assert.ok(share&&Number.isInteger(share.percent)&&Number.isInteger(share.rest));
- assert.equal(share.percent+share.rest,100);
- assert.ok(share.percent>=1&&share.percent<=99,'first adventure only: neither 0 nor 100 %');
  const delivered=new Set(quests.filter(q=>q.reg?.length&&q.sol?.length).map(q=>q.id));
  const open=quests.filter(q=>delivered.has(q.id)&&q.packId===first.id).length;
- assert.equal(share.percent,Math.max(1,Math.min(99,Math.floor(open*100/delivered.size))),'computed from the catalogue, not a fixed figure');
- const almost=packs.map((p,i)=>({...p,accessible:i!==packs.length-1}));
- assert.ok(gameAccessShare(almost,quests).percent<=99,'never 100 % before the last adventure');
- assert.deepEqual(gameAccessShare(packs.map(p=>({...p,accessible:true})),quests),{percent:100,rest:0});
+ assert.equal(share.percent,Math.max(1,Math.floor(open*100/10000)),'first adventure ≈ 1 % of the planned game');
+ assert.equal(share.percent+share.rest,100);
+ const everyPublished=gameAccessShare(packs.map(p=>({...p,accessible:true})),quests);
+ assert.equal(everyPublished.percent,Math.floor(delivered.size*100/10000),'all published chapters: their share of the planned 10,000');
+ assert.ok(everyPublished.percent<100);
+ assert.deepEqual(gameAccessShare(packs.map(p=>({...p,accessible:true})),quests,delivered.size),{percent:100,rest:0},'100 % only once everything is open');
+ assert.ok(gameAccessShare(packs.map((p,i)=>({...p,accessible:i!==packs.length-1})),quests,delivered.size).percent<=99,'never 100 % before the last adventure');
+ assert.equal(gameAccessShare(packs.map(p=>({...p,accessible:false})),quests).percent,0);
  assert.equal(gameAccessShare(packs,[]),null);
  const premium={product:'lumen_premium',priceCents:499};
  const withPremium=offer(second,progressFor(firstQuests,{badges:{}}),{premium});
