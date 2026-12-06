@@ -3391,3 +3391,28 @@ html[data-ux="v2"] #v2Sky[data-mode="chapter"]:not([hidden]) {
 }
 .v2-chapter-actions .v2-chapter-explore {background:#9ee7f8;color:#082338}
 .chapter-transition[data-replay="true"] .chapter-actions {grid-template-columns:minmax(0,1fr)}
+/* V2 morning recap: yesterday's result, podium, reminder band and « Jouer » on one
+   screen without scrolling (390 × 844 and 360 × 640). */
+.daily-morning .daily-morning-card{max-height:calc(100dvh - 32px);overflow:auto;display:grid;gap:6px}
+.daily-morning .daily-morning-card h2{margin:4px 44px 0}
+.daily-morning .daily-closure-period{margin:0}
+.daily-morning .daily-morning-mine{margin:4px 0;padding:10px;font-size:17px}
+.daily-morning .daily-closure-note{margin:0;font-size:13px}
+.daily-morning-push:empty{display:none}
+.daily-morning-push .daily-push-offer:not([hidden]){margin:4px 0;padding:10px;border:1px solid #47607a;border-radius:14px;background:#14223a}
+.daily-morning-push .daily-push-offer button{min-height:44px}
+@media (max-height:700px){.daily-morning .daily-morning-card{padding:16px 14px 14px;gap:4px}.daily-morning .daily-closure-play{padding:11px}.daily-morning .lumen-podium{transform:scale(.86);margin:-8px 0}}
+/* #1240 · Locked V2 adventure: banner, compact offer card, constellations in preview.
+   The quests of a locked constellation are not shown (nothing to play there). */
+#v2Sky .v2-locked-offer{margin:6px 0;padding:8px 10px;border:1px solid #6d5a2c;border-radius:16px;background:linear-gradient(170deg,#2a2412,#111a2c 75%)}
+#v2Sky .premium-shop--compact{gap:4px}
+#v2Sky .premium-shop--compact .premium-shop-mentions a,#v2Sky .premium-shop--compact .premium-shop-mentions button{color:inherit;font-size:inherit;background:none;border:0;padding:0;text-decoration:underline}
+#v2Sky .premium-shop--compact .premium-shop-access{margin:0;font-size:13px;font-weight:700;color:#e8f0fb}
+#v2Sky .premium-shop--compact .premium-shop-sub{font-size:13px;line-height:1.3}
+#v2Sky .premium-shop--compact .premium-shop-cta{min-height:44px;font-size:15px}
+#v2Sky .premium-shop--compact .premium-shop-mentions,#v2Sky .premium-shop--compact .premium-shop-foot,#v2Sky .premium-shop--compact .premium-shop-unavailable{margin:0;font-size:11.5px}
+#v2Sky .premium-shop--compact .premium-shop-free{margin:0;padding-top:5px;font-size:12.5px}
+#v2Sky .premium-shop--compact .premium-shop-free p{margin:0}
+#v2Sky .premium-shop-badges{font-weight:700;color:#bfe9ff;white-space:nowrap}
+#v2Sky[data-locked="true"] .v2-sky-filter{display:none}
+.premium-shop-access{margin:0;font-size:14px;font-weight:700;color:#e8f0fb}

@@ -14,7 +14,8 @@ const openQuest = async (questId) => {
 const openLockedAdventure = () => evaluate(`(async()=>{const wait=ms=>new Promise(r=>setTimeout(r,ms));
   document.querySelector('#v2Nav [data-v2-tab="sky"]').click();await wait(80);const sky=document.getElementById('v2Sky');
   if(sky.dataset.mode==='detail'){sky.querySelector('.v2-detail-back')?.click();await wait(60)}
-  for(let i=0;i<12&&document.getElementById('adventureNotice').hidden;i++){const b=sky.querySelector('[data-v2-step="1"]');if(!b||b.disabled)break;b.click();await wait(60)}})()`, true);
+  // #1240: a locked adventure opens in place (its offer under the banner), never the dialog.
+  for(let i=0;i<12&&sky.dataset.locked!=='true';i++){const b=sky.querySelector('[data-v2-step="1"]');if(!b||b.disabled)break;b.click();await wait(60)}})()`, true);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function until(expr) {
   for (let i = 0; i < 100; i++) {
@@ -139,6 +140,12 @@ try {
     // The V2 offer formats « 5,00 € »: compare amounts and currency, not spacing.
     assert.deepEqual(offer.prices.map(p=>p.replace(',00','').replace(/[^\d€]/g,'')),['5€','1€'],'whole-sky first, with prices preserved for both offers');assert.match(offer.text,/Le savais-tu/);assert.equal(offer.overflow,false);
     if(process.env.LUMEN_UX_CAPTURE_DIR){const shot=await send('Page.captureScreenshot',{format:'png'});fs.writeFileSync(process.env.LUMEN_UX_CAPTURE_DIR+'/store-'+width+'.png',Buffer.from(shot.data,'base64'))}
+    assert.equal(await evaluate(`document.getElementById('adventureNotice').hidden&&!!document.querySelector('#v2Sky .v2-locked-offer .adventure-offer')`),true,'#1240: the offer sits in the adventure page');
+    // The synthetic checks below mount their own offer: leave the locked page first.
+    await evaluate(`document.querySelector('#v2Sky [data-v2-step="-1"]').click()`);await sleep(150);
+    assert.equal(await evaluate(`!document.querySelector('#v2Sky .v2-locked-offer')`),true);
+    // They use the shop dialog surface, still opened by explicit routes (« Découvrir Premium »).
+    await evaluate(`document.getElementById('adventureNotice').hidden=false;document.getElementById('adventureNoticeOffer').hidden=false`);
     await evaluate(`(async()=>{const {adventureOfferModel,mountAdventureOffer}=await import('/src/ui/adventure-offer.js');const {CONTENT_PACKS,contentMapModel}=await import('/src/campaign/content.js');const {canonicalQuestList}=await import('/src/campaign/canonical-quests.js');const packs=contentMapModel([],{progress:lumenDiagnostics.snapshot().progress}).skies.flatMap(s=>s.packs);const pack=packs.find(p=>p.accessible===false);const model=adventureOfferModel({pack,packs,quests:canonicalQuestList(),progress:lumenDiagnostics.snapshot().progress,signedIn:true,purchasesAvailable:true});window.__offerCalls=[];mountAdventureOffer(document.getElementById('adventureNoticeOffer'),model,{onBuy:(id)=>window.__offerCalls.push(id)});document.querySelector('[data-offer="unit"]').click()})()`,true);
     assert.equal(await evaluate(`window.__offerCalls.length`),0,'Consent gate preserved on the real offer DOM');
     await evaluate(`document.querySelector('[data-offer="waiver"]').click();document.querySelector('[data-offer="unit"]').click();document.querySelector('[data-offer="sky"]').click()`);

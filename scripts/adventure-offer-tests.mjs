@@ -178,3 +178,40 @@ assert.equal(playUnavailableKey([{reason:'details_request_failed'}]),'store.play
 assert.equal(playUnavailableKey(undefined),'store.playUnavailable');
 for(const locale of ['fr','en','es'])assert.match(createTranslator({locale}).t('store.playClientUnavailable'),/Lumen.*Chrome|Chrome.*Lumen/);
 console.log('Adventure offer: clientAppUnavailable guidance localized');
+
+// #1240: share of the game open to the player (whole percents adding up to 100, never
+// 100 % while something is locked), real badge progress towards the free path, and the
+// whole-game Premium copy (no « ciel réel » restriction).
+{
+ const {gameAccessShare,PREMIUM_BENEFITS}=await import('../src/ui/adventure-offer.js');
+ const share=gameAccessShare(packs,quests);
+ assert.ok(share&&Number.isInteger(share.percent)&&Number.isInteger(share.rest));
+ assert.equal(share.percent+share.rest,100);
+ assert.ok(share.percent>=1&&share.percent<=99,'first adventure only: neither 0 nor 100 %');
+ const delivered=new Set(quests.filter(q=>q.reg?.length&&q.sol?.length).map(q=>q.id));
+ const open=quests.filter(q=>delivered.has(q.id)&&q.packId===first.id).length;
+ assert.equal(share.percent,Math.max(1,Math.min(99,Math.floor(open*100/delivered.size))),'computed from the catalogue, not a fixed figure');
+ const almost=packs.map((p,i)=>({...p,accessible:i!==packs.length-1}));
+ assert.ok(gameAccessShare(almost,quests).percent<=99,'never 100 % before the last adventure');
+ assert.deepEqual(gameAccessShare(packs.map(p=>({...p,accessible:true})),quests),{percent:100,rest:0});
+ assert.equal(gameAccessShare(packs,[]),null);
+ const premium={product:'lumen_premium',priceCents:499};
+ const withPremium=offer(second,progressFor(firstQuests,{badges:{}}),{premium});
+ assert.deepEqual(withPremium.access,share);
+ assert.equal(offer(second,{}).access,null,'no share without the Premium offer');
+ assert.equal(withPremium.mastery.requiredBadges,firstQuests.length*PERFORMANCE_BADGES.length);
+ assert.equal(withPremium.mastery.missingBadges,withPremium.mastery.requiredBadges);
+ const partial=offer(second,progressFor(firstQuests.slice(1)),{premium});
+ assert.ok(partial.mastery.missingBadges>0&&partial.mastery.missingBadges<partial.mastery.requiredBadges,'all badges but one quest: not complete');
+ for(const locale of ['fr','en','es']){
+  const {t}=createTranslator({locale});
+  for(const key of [...PREMIUM_BENEFITS,'premiumShop.subtitle','premiumShop.access','premiumShop.freeBadges','premiumShop.badgeProgress','premium.buy','premium.offerCopy']){
+   const text=t(key,{percent:12,rest:88,earned:3,required:40,price:'4,99 €'});
+   assert.ok(text&&text!==key,locale+' '+key);
+   assert.doesNotMatch(text,/ciel principal|main sky|cielo principal|ciel réel|real sky|cielo real/i,'whole-game copy: '+locale+' '+key);
+   assert.doesNotMatch(text,/\d+[.,]\d+\s?%/,'no decimal percentage');
+  }
+ }
+ assert.match(createTranslator({locale:'fr'}).t('premium.buy',{price:'4,99 €'}),/^Tout débloquer/);
+ console.log('Premium whole-game offer, access share and badge progress (#1240) passed');
+}

@@ -269,6 +269,7 @@ export const nodeSuites=[
  "daily-view-tests.mjs",
  "daily-week-tests.mjs",
  "daily-recaps-tests.mjs",
+ "daily-morning-tests.mjs",
  "social-hub-tests.mjs",
  "analytics-engagement-tests.mjs",
  "analytics-activity-tests.mjs",

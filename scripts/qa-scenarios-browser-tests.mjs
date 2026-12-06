@@ -167,16 +167,18 @@ async function afterChapter(premium, scenario) {
   assert.deepEqual(await evaluate('window.__chapterReplayWrites'), []);
   await click('.v2-chapter-explore');
   if (!premium) {
-    await until(visible('adventureNotice'), 'offre Premium #1222, sans toucher de carte');
-    assert.match(await evaluate('document.getElementById("adventureNotice").innerText'), /Premium/);
-    assert.equal(
-      await evaluate("!!document.querySelector('#adventureNoticeOffer [data-premium-offer]')"),
-      true,
+    // #1240: the first Chapter II adventure opens in place, locked, with the compact
+    // Premium card under its banner; no shop dialog and no quest to play.
+    await until(
+      `!!document.querySelector('#v2Sky .v2-locked-offer [data-premium-offer]')`,
+      'offre Premium #1222, sans toucher de carte',
     );
-    assert.equal(await evaluate(`!!${transition}`), true);
+    assert.equal(await evaluate(visible('adventureNotice')), false);
+    assert.equal(await evaluate(chapterPage), 'Chapitre II · Aventure 10 / 19');
     assert.equal(await evaluate("document.querySelectorAll('#v2Sky .v2-quest-row').length"), 0);
     await capture(scenario + '-offre-premium');
-    await click('#adventureNoticeClose');
+    await swipeBackToChapter();
+    assert.equal(await evaluate(`!!${transition}`), true);
     return {
       scenario,
       offer: true,

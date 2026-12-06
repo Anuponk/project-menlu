@@ -4,6 +4,7 @@ import {createTranslator} from './i18n.js';
 // Lumen is paid. Purchases stay disabled until a payment provider is connected
 // (#729/#730); the server always decides what is granted (#728).
 import {adventureMastery} from './mastery-unlock.js';
+import {PERFORMANCE_BADGES} from '../campaign/performance.js';
 import {ADVENTURE_PRICE_CENTS,SKY_PRICE_CENTS,SKY_PRODUCT_ID,SKY_UPGRADE_PRODUCT_IDS,formatEuros} from '../campaign/store-catalogue.js';
 
 const french=createTranslator().t;
@@ -45,8 +46,8 @@ export function adventureOfferModel({pack,packs,quests,progress,signedIn=false,a
   status:masteryStatus==='ready'&&!previousQuests.length?'unavailable':masteryStatus,
   confirmed:masteryStatus==='ready'&&masteryConfirmed,
   ...(masteryStatus==='ready'&&previousQuests.length
-   ?adventureMastery(previousQuests,progress||{})
-   :{mastered:false,missingQuests:null,missingBadges:null})
+   ?{...adventureMastery(previousQuests,progress||{}),requiredBadges:previousQuests.length*PERFORMANCE_BADGES.length}
+   :{mastered:false,missingQuests:null,missingBadges:null,requiredBadges:null})
  }:null;
  // Only delivered grids in the real-sky product; ownership opens a sequence,
  // not every quest at once. Already accessible packs add no new content.
@@ -67,8 +68,23 @@ export function adventureOfferModel({pack,packs,quests,progress,signedIn=false,a
  return {id:pack.id,premiumOnly,title:adventureDisplayName(pack,t)||t('sky.adventure'),unitCount,skyCount,skyConstellationCount,skyAdventureCount,pricesRequired,priceStatus,priceErrors,unitPriceKnown:!pricesRequired||!!prices[pack.id],skyPriceKnown:pricesRequired?!!prices[skyProduct]:!!webSkyPrice,unitPrice:prices[pack.id]||(pricesRequired?missingPrice:formatEuros(ADVENTURE_PRICE_CENTS)),skyPrice:prices[skyProduct]||(pricesRequired?missingPrice:webSkyPrice||t('store.priceUnavailable')),
   unitProduct:pack.id,skyProduct,showSky:!!sky.product,skyUpgrade,skyPurchased:sky.purchased,
   signedIn:!!signedIn,accounts:!!accounts,purchasesAvailable:!!purchasesAvailable,mastery,
+  access:premium?.product?gameAccessShare(ordered,quests):null,
   premium:premium?.product?{product:premium.product,price:prices[premium.product]||(pricesRequired?missingPrice:Number.isInteger(premium.priceCents)?formatEuros(premium.priceCents):t('store.priceUnavailable')),
    priceKnown:pricesRequired?!!prices[premium.product]:Number.isInteger(premium.priceCents)}:null};
+}
+
+// #1240: share of the published game this player can play now, in whole percents that
+// always add up to 100. Never 100 % while something is still locked, never 0 % once
+// something is open. Counted on delivered quests of the catalogue (never a fixed total).
+export function gameAccessShare(packs,quests){
+ const byId=new Map((packs||[]).map(p=>[p.id,p]));
+ const delivered=[...new Map((quests||[]).filter(q=>q.reg?.length&&q.sol?.length&&byId.has(q.packId)).map(q=>[q.id,q])).values()];
+ if(!delivered.length)return null;
+ const open=delivered.filter(q=>byId.get(q.packId)?.accessible===true).length;
+ let percent=Math.floor(open*100/delivered.length);
+ if(open<delivered.length)percent=Math.min(percent,99);
+ if(open>0)percent=Math.max(percent,1);
+ return {percent,rest:100-percent};
 }
 
 export function purchaseProgressMessage(progress,t=french){
@@ -125,15 +141,22 @@ export function playUnavailableKey(errors=[]){return (errors||[]).some(e=>e?.rea
 // purchase is triggered; the legal waiver appears at that moment, before paying.
 // Never a disabled purchase button: an unavailable payment says so and the free
 // exit (the notice's « Continuer gratuitement ») stays first-class.
-export function mountPremiumOffer(host,model,{onBuy=async()=>{},onCta=()=>{},onSignIn=()=>{},onClaim=()=>{},onContinue=()=>{},onRetry=()=>{},onRestorePlay=null,playCheckoutPaused=false,locale='fr',t=french}={}){
+// #1240: the whole game, not only the real sky. Every benefit listed is a right the game
+// enforces today: Premium adventures of every chapter, no daily quota on new quests and
+// replays, past daily challenges replayed as training. compact: the card inside a locked
+// V2 adventure (no art, one summary line instead of the benefit list).
+export const PREMIUM_BENEFITS=Object.freeze(['premiumShop.benefitAll','premiumShop.benefitReplay','premiumShop.benefitDaily','premiumShop.benefitLimit']);
+export function mountPremiumOffer(host,model,{onBuy=async()=>{},onCta=()=>{},onSignIn=()=>{},onClaim=()=>{},onContinue=()=>{},onRetry=()=>{},onRestorePlay=null,playCheckoutPaused=false,locale='fr',compact=false,t=french}={}){
  const el=(tag,props={},text)=>{const e=document.createElement(tag);Object.assign(e,props);if(text!==undefined)e.textContent=text;return e};
- const root=el('div',{className:'premium-shop'});root.dataset.premiumOffer='';
- const art=el('div',{className:'premium-shop-art'});art.setAttribute('aria-hidden','true');
- const kicker=el('p',{className:'premium-shop-kicker'},model.title);
- const sub=el('p',{className:'premium-shop-sub'},t('premiumShop.subtitle'));
- const benefits=el('ul',{className:'premium-shop-benefits'});
- for(const key of ['premiumShop.benefitSky','premiumShop.benefitLimit'])benefits.append(el('li',{},t(key)));
- root.append(art,kicker,sub,benefits);
+ const root=el('div',{className:'premium-shop'});root.dataset.premiumOffer='';if(compact)root.classList.add('premium-shop--compact');
+ if(!compact){const art=el('div',{className:'premium-shop-art'});art.setAttribute('aria-hidden','true');root.append(art,el('p',{className:'premium-shop-kicker'},model.title))}
+ if(model.access){const share=el('p',{className:'premium-shop-access'},t('premiumShop.access',{percent:model.access.percent,rest:model.access.rest}));share.dataset.offerAccess='';root.append(share)}
+ root.append(el('p',{className:'premium-shop-sub'},t('premiumShop.subtitle')));
+ if(!compact){
+  const benefits=el('ul',{className:'premium-shop-benefits'});
+  for(const key of PREMIUM_BENEFITS)benefits.append(el('li',{},t(key)));
+  root.append(benefits);
+ }
  const status=el('p',{className:'adventure-offer-status',hidden:true});status.setAttribute('role','status');status.setAttribute('aria-live','polite');status.dataset.offerStatus='';
  let statusTimer=null,restoreButton=null;
  const setStatus=(text,{transient=false}={})=>{clearTimeout(statusTimer);status.textContent=text||'';status.hidden=!text;
@@ -161,10 +184,18 @@ export function mountPremiumOffer(host,model,{onBuy=async()=>{},onCta=()=>{},onS
   root.append(message);
   if(model.pricesRequired&&model.priceStatus!=='loading'){const retry=el('button',{type:'button',className:'premium-shop-retry'},t('app.retry'));retry.dataset.offer='retry';retry.onclick=()=>onRetry();root.append(retry)}
  }
- root.append(el('p',{className:'premium-shop-mentions'},t('store.oneTime')),status);
+ const mentions=el('p',{className:'premium-shop-mentions'},t('store.oneTime'));
+ root.append(mentions,status);
  if(model.mastery){
   const free=el('div',{className:'premium-shop-free'});
-  const line=el('p',{},model.mastery.previousName?t('premiumShop.free',{name:model.mastery.previousName}):t('premiumShop.freeGeneric'));
+  const line=el('p',{},t('premiumShop.freeBadges'));
+  // #1240: real progress towards the free path (earned / required badges of the previous
+  // adventure). Counts, not a percentage: never « 100 % » before the last badge.
+  const m=model.mastery;
+  if(m.status==='ready'&&Number.isInteger(m.requiredBadges)&&m.requiredBadges>0&&Number.isInteger(m.missingBadges)){
+   const count=el('span',{className:'premium-shop-badges'},t('premiumShop.badgeProgress',{earned:m.requiredBadges-m.missingBadges,required:m.requiredBadges,name:m.previousName||''}));
+   count.dataset.offerBadges='';line.append(document.createTextNode(' '),count);
+  }
   const details=el('aside',{className:'adventure-offer-mastery',hidden:!(model.mastery.mastered||model.mastery.confirmed)});details.dataset.offerMastery='';
   updateAdventureOfferMastery(details,model,{onClaim,onContinue,t});
   const toggle=el('button',{type:'button',className:'premium-shop-link'},t('premiumShop.progress'));toggle.dataset.offer='progress';
@@ -179,12 +210,13 @@ export function mountPremiumOffer(host,model,{onBuy=async()=>{},onCta=()=>{},onS
   restoreButton.onclick=async()=>{setBusy(true);setStatus(t('store.checkPlay'));try{const result=await onRestorePlay();restoreButton.textContent=t(result?.retry?'app.retry':'store.restore');if(typeof result==='string')setStatus(result);else setStatus(result?.text||'',{transient:!!result?.transient})}finally{setBusy(false)}};
   foot.append(document.createTextNode(' · '),restoreButton);
  }
- root.append(foot);
+ // Compact card: sales terms and restore share the one-time purchase line.
+ if(compact){mentions.append(document.createTextNode(' · '),...foot.childNodes)}else root.append(foot);
  host.replaceChildren(root);
  return root;
 }
-export function mountAdventureOffer(host,model,{onBuy=async()=>{},onCta=()=>{},onSignIn=()=>{},onClaim=()=>{},onContinue=()=>{},onRetry=()=>{},onRestorePlay=null,playCheckoutPaused=false,locale="fr",t=french}={}){
- if(model.premium)return mountPremiumOffer(host,model,{onBuy,onCta,onSignIn,onClaim,onContinue,onRetry,onRestorePlay,playCheckoutPaused,locale,t});
+export function mountAdventureOffer(host,model,{onBuy=async()=>{},onCta=()=>{},onSignIn=()=>{},onClaim=()=>{},onContinue=()=>{},onRetry=()=>{},onRestorePlay=null,playCheckoutPaused=false,locale="fr",compact=false,t=french}={}){
+ if(model.premium)return mountPremiumOffer(host,model,{onBuy,onCta,onSignIn,onClaim,onContinue,onRetry,onRestorePlay,playCheckoutPaused,locale,compact,t});
  const el=(tag,props={},text)=>{const e=document.createElement(tag);Object.assign(e,props);if(text!==undefined)e.textContent=text;return e};
  const root=el('div',{className:'adventure-offer'});
  root.append(el('p',{className:'adventure-offer-intro'},t('store.exploreMore')));

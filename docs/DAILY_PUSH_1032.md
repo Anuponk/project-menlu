@@ -17,6 +17,16 @@ Si Android autorise déjà Lumen, l'appareil s'inscrit aussitôt, sans écran de
 réglage. Sinon, le réglage s'ouvre et le retour redemande une fois. Aucune
 manipulation n'est demandée au joueur.
 
+## Invitation dans le récap du matin (V2)
+
+En V2, l'invitation de l'écran de résultat n'était plus jamais affichée (le résultat V2
+ne l'appelle pas). Elle est désormais proposée chaque jour dans le récap du matin
+(voir [Défi du jour](DAILY_CHALLENGE.md)) tant que cet appareil peut être inscrit :
+désactivé, activé sur un autre appareil ou bloqué (aide et bouton de réglage
+habituels). « Plus tard » n'y masque le bandeau que pour ce jour ; le refus mémorisé
+du compte (`lumenDailyPushDismissedV1`) reste propre à l'écran de résultat V1.
+Après « Activer », le bandeau confirme sur place (« Rappels activés sur cet appareil »).
+
 ## Diagnostic sur l'appareil (#1034, 1er décembre 2026)
 
 Constat serveur du 1er décembre : la clé VAPID et l'accès en aperçu sont prêts, mais

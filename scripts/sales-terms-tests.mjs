@@ -8,7 +8,8 @@ import {evaluatePlayReadiness} from './play-readiness.mjs';
 const read=p=>fs.readFileSync(p,'utf8').replace(/\r\n/g,'\n');
 
 // Minimal DOM, enough for mountAdventureOffer.
-class Node{constructor(tag){this.tagName=tag;this.children=[];this.dataset={};this.attributes={};this.hidden=false;this.textContent=''}
+class Node{constructor(tag){this.tagName=tag;this.children=[];this.dataset={};this.attributes={};this.hidden=false;this.textContent='';this.classList={add:c=>{this.className=((this.className||'')+' '+c).trim()}}}
+ get childNodes(){return [...this.children]}
  append(...nodes){for(const n of nodes)this.children.push(typeof n==='string'?{text:n}:n)}
  replaceChildren(...nodes){this.children=nodes}
  setAttribute(k,v){this.attributes[k]=v}
@@ -107,7 +108,7 @@ assert(!evaluatePlayReadiness(publisher).blockers.includes('monetization.review'
  const all=premium.all(),by=kind=>all.find(n=>n.dataset.offer===kind);
  assert(premium.dataset.premiumOffer!==undefined,'Premium renderer when the offer is active');
  assert.equal(all.filter(n=>n.dataset.offer==='premium-start').length,1,'one commercial CTA');
- assert.equal(by('premium-start').textContent,'Passer à Premium · 4,99 €');
+ assert.equal(by('premium-start').textContent,'Tout débloquer · 4,99 €');
  assert(!all.some(n=>n.dataset.offer==='unit'||n.dataset.offer==='sky'),'no unit or whole-sky card');
  assert.equal(all.filter(n=>n.textContent==='Achat unique · Sans abonnement · Sans publicité').length,1,'one guarantee line');
  assert.equal(all.find(n=>n.dataset.offerConsent!==undefined).hidden,true,'the waiver waits for the purchase intent');
@@ -125,5 +126,24 @@ assert(!evaluatePlayReadiness(publisher).blockers.includes('monetization.review'
  const off=mountAdventureOffer(new Node('div'),{...premiumModel,purchasesAvailable:false}).all();
  assert(!off.some(n=>n.dataset.offer==='premium-start'),'no disabled purchase CTA when payment is unavailable');
  assert(off.some(n=>n.textContent==='Le paiement n’est pas disponible pour le moment.'));
+}
+// #1240: the compact card inside a locked V2 adventure keeps the same purchase gates:
+// one CTA, waiver at the purchase moment, terms and restore on the guarantee line.
+{
+ const compactModel={...model,premium:{product:'lumen-premium',price:'4,99 €',priceKnown:true},access:{percent:12,rest:88},mastery:{previousName:'A',mastered:false,confirmed:false,missingQuests:0,missingBadges:5,requiredBadges:40,status:'ready'},signedIn:true,purchasesAvailable:true};
+ const buys=[];const card=mountAdventureOffer(new Node('div'),compactModel,{compact:true,onBuy:async p=>buys.push(p),onRestorePlay:()=>''});
+ const all=card.all(),by=kind=>all.find(n=>n.dataset.offer===kind);
+ assert.match(card.className,/premium-shop--compact/);
+ assert.equal(all.filter(n=>n.dataset.offer==='premium-start').length,1);
+ assert.equal(by('premium-start').textContent,'Tout débloquer · 4,99 €');
+ assert.equal(all.find(n=>n.dataset.offerAccess!==undefined).textContent,'Tu as accès à 12 % du jeu. Découvre sans limite les 88 % restants !');
+ assert.equal(all.find(n=>n.dataset.offerBadges!==undefined).textContent,'Badges : 35 / 40');
+ assert(!all.some(n=>n.className==='premium-shop-benefits'),'compact: one summary line, no list');
+ const mentions=all.find(n=>n.className==='premium-shop-mentions');
+ assert(mentions.children.some(n=>n.dataset?.offer==='terms')&&mentions.children.some(n=>n.dataset?.offer==='restore-play'),'terms and restore on the guarantee line');
+ by('premium-start').onclick();by('premium').onclick();
+ assert.deepEqual(buys,[],'no purchase without the waiver');
+ by('waiver').checked=true;by('premium').onclick();
+ assert.deepEqual(buys,['lumen-premium']);
 }
 console.log('sales-terms-tests: waiver gate, sales terms, legal notice, privacy, release lists and readiness OK');

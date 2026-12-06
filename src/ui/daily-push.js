@@ -267,6 +267,9 @@ export function setupDailyPushSettings({client,document,t,context=()=>'desktop',
  const offerEnable=element('dailyPushOfferEnable'),later=element('dailyPushOfferLater');
  const status=element('dailyPushStatus'),offerStatus=element('dailyPushOfferStatus');
  let state=null,requestId=0,working=false,shown=false,testRun=0;
+ // while the morning recap holds the invitation band, « Plus tard » only hides it
+ // for today (the recap is shown once a day) instead of the account-wide dismissal.
+ let morning=null;
  context(); // remembers the Android app launch for this tab before any navigation
  const helpKey=()=>HELP_KEYS[context()]??HELP_KEYS.desktop;
  // #1034: one screen state from the account answer and this device's own permission.
@@ -303,11 +306,12 @@ export function setupDailyPushSettings({client,document,t,context=()=>'desktop',
   status.textContent=copy?t(copy):'';
   if(!offer.hidden){
    const denied=client.permission()==='denied';
-   offerAsk.hidden=denied;offerBlocked.hidden=!denied;offerHelp.textContent=t(helpKey());
+   const done=!!(morning&&state?.dailyEnabled&&state.deviceRegistered&&client.permission()==='granted');
+   offerAsk.hidden=denied||done;offerBlocked.hidden=!denied||done;if(done)later.hidden=true;offerHelp.textContent=t(helpKey());
    const directOffer=denied&&canOpenSettings();
    if(offerOpenSettings)offerOpenSettings.hidden=!directOffer;
    offerHowTo.hidden=directOffer;if(directOffer)offerHelp.hidden=true;
-   if(state?.dailyEnabled&&state.deviceRegistered&&client.permission()==='granted')offer.hidden=true;
+   if(state?.dailyEnabled&&state.deviceRegistered&&client.permission()==='granted'&&!morning)offer.hidden=true;
   }
  }
  async function refresh(options){
@@ -368,6 +372,8 @@ export function setupDailyPushSettings({client,document,t,context=()=>'desktop',
   return run(async()=>{
    if(action==='enable'){
     const changed=await client.enable(state);
+    // The morning recap (V2) keeps its band and confirms in place; the V1 result hides it.
+    if(changed&&fromOffer&&morning){offerAsk.hidden=true;later.hidden=true;return 'daily.pushOn'}
     if(changed&&fromOffer)offer.hidden=true;
     if(!changed&&client.permission()!=='granted'&&context()==='android-app'){appRefused=true;return ''}
     if(!changed)failureCode='permission='+client.permission()+' support='+(client.supported?1:0)+' key='+(state?.vapidPublicKey?1:0)+' available='+(state?.available?1:0);
@@ -414,7 +420,7 @@ export function setupDailyPushSettings({client,document,t,context=()=>'desktop',
  offerEnable.onclick=()=>change('enable',true);
  if(openSettings)openSettings.onclick=goToSettings;
  if(offerOpenSettings)offerOpenSettings.onclick=goToSettings;
- later.onclick=()=>{client.dismiss();offer.hidden=true};
+ later.onclick=()=>{if(!morning)client.dismiss();offer.hidden=true};
  return {
   accountOpened(){void refresh()},
   refreshDevice(){void client.refreshDevice().catch(()=>{})},
@@ -427,7 +433,27 @@ export function setupDailyPushSettings({client,document,t,context=()=>'desktop',
    for(let node=settings;node;node=node.parentElement)if(node.tagName==='DETAILS')node.open=true;
    void refresh({fresh:true});
   },
+  // the V2 morning recap borrows the invitation band. It is offered when this
+  // device can still be enrolled (off, other device or blocked), never on an unsupported
+  // device or while the service is unavailable. One read, no permission request.
+  async morningOffer(host){
+   if(morning||!host||client.permission()==='unsupported')return false;
+   if(!await refresh())return false;
+   if(!state?.available||!['off','otherDevice','blocked'].includes(view()))return false;
+   morning={parent:offer.parentElement??null,next:offer.nextSibling??null};
+   host.append?.(offer);
+   offerStatus.textContent='';offerHelp.hidden=true;later.hidden=false;offer.hidden=false;render();
+   return true;
+  },
+  releaseOffer(){
+   if(!morning)return;
+   const {parent,next}=morning;morning=null;
+   offer.hidden=true;offerStatus.textContent='';later.hidden=false;
+   if(parent)parent.insertBefore?.(offer,next?.parentNode===parent?next:null);
+   render();
+  },
   async presentResult(eligible){
+   if(morning)return;
    offer.hidden=true;offerStatus.textContent='';
    if(!eligible||client.permission()==='unsupported'||client.dismissed())return;
    if(!await refresh()||!state?.available||state.dailyEnabled)return;

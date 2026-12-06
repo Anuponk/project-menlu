@@ -50,11 +50,13 @@ export function createWeekClosure(document,recap,{t,locale,formatDuration,onClos
 
 // The server claims one latest recap per account. Keep a received recap until
 // the player returns to an idle sky, including when a request finishes late.
-export function setupDailyRecaps({document,context,read,t,locale,formatDuration,openBoard,celebrate,ownerChanged,playDaily=()=>{},accept=()=>true}) {
+export function setupDailyRecaps({document,context,read,t,locale,formatDuration,openBoard,celebrate,ownerChanged,playDaily=()=>{},accept=()=>true,onClosed=()=>{}}) {
   let scope=null,attempted=null,busy=false,pending=null,overlay=null,opener=null;
   const close=()=>{
+    const was=!!overlay;
     overlay?.remove();overlay=null;
     if(opener?.isConnected)opener.focus({preventScroll:true});
+    if(was)onClosed();
   };
   function show(recap) {
     if(recap.kind==='week_closure'){
