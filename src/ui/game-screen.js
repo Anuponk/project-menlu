@@ -6659,7 +6659,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 // #731: offer shown on a locked Adventure. Purchases stay disabled until a payment
 // provider is connected (#729/#730); the free path claims a server-verified mastery unlock.
-function renderAdventureOffer(container,pack,{close,compact=false}={}){
+function renderAdventureOffer(container,pack,{close}={}){
  const readOffer=()=>{
   const model=mapCatalogueOverride||playerMapModel();
   const packs=model.skies.flatMap(s=>s.packs);
@@ -6689,7 +6689,7 @@ function renderAdventureOffer(container,pack,{close,compact=false}={}){
   if(owned)onContinue();
   else{button.disabled=false;button.textContent='Réessayer la vérification'}
  };
- const mounted=mountAdventureOffer(container,offer,{t,locale:localePreference?.locale,compact,
+ const mounted=mountAdventureOffer(container,offer,{t,locale:localePreference?.locale,
   onRetry:()=>{playBillingReady=playPriceLoader.load()},
   onSignIn:()=>{close?.();openEmailAccountOffer('signup')},
   playCheckoutPaused:offer.pricesRequired&&!playCheckoutOpen({released:PLAY_CHECKOUT_AVAILABLE,capabilities:lumenCapabilities}),
@@ -6726,7 +6726,7 @@ function renderAdventureOffer(container,pack,{close,compact=false}={}){
    const before=readOffer();
    mainSkyProgress={owner,data};
    const after=readOffer();
-   if(before&&after&&(before.showSky!==after.showSky||before.skyProduct!==after.skyProduct||before.skyPrice!==after.skyPrice)){renderAdventureOffer(container,pack,{close,compact});return}
+   if(before&&after&&(before.showSky!==after.showSky||before.skyProduct!==after.skyProduct||before.skyPrice!==after.skyPrice)){renderAdventureOffer(container,pack,{close});return}
    const message=purchaseProgressMessage(data,t);
    progressLine.textContent=message;progressLine.hidden=!message;
    if(message&&data.unlocked){
@@ -6742,7 +6742,7 @@ function renderAdventureOffer(container,pack,{close,compact=false}={}){
    const current=readOffer();
    if(current)updateAdventureOfferMastery(mounted.querySelector('[data-offer-mastery]'),current,{onClaim,onContinue,t});
    void refreshPurchaseProgress();
-  }else renderAdventureOffer(container,pack,{close,compact});
+  }else renderAdventureOffer(container,pack,{close});
  };
  return true;
 }
@@ -7064,7 +7064,6 @@ function ensureV2Sky(){
   return entry;
  };
  const v2SkyModel=()=>mapCatalogueOverride||playerMapModel();
- let v2InlineOfferPack=null;
  v2Sky=createV2Sky({document,t,getModel:v2SkyModel,getProgress:()=>lumenProgress,
  adventureRank:id=>v2AdventurePosition.load(id),onRender:()=>v2Shell.render(),
  chapterComplete:()=>!!chapterReplayModel(),onChapterReplay:replayChapterTransition,
@@ -7080,14 +7079,11 @@ function ensureV2Sky(){
  displayName:entry=>skyNavigation.displayName(entry),
  onConstellation:entry=>skyNavigation.open({detail:true,constellationId:entry.id}),
  onLocked:(pack,origin,source='v2_sky')=>skyNavigation.showLocked(pack,origin,source),
- // #1240: a locked adventure is shown in place with its compact offer under the banner;
- // one shop visit per adventure shown, closed when the player leaves it.
- mountLockedOffer:(host,pack)=>{
-  const mounted=renderAdventureOffer(host,pack,{compact:true,close:()=>v2Sky?.render()})===true;
-  if(mounted&&v2InlineOfferPack!==pack.id){if(v2InlineOfferPack)journal().closeVisit();v2InlineOfferPack=pack.id;onShopOpen({pack,source:'locked_adventure',premium:!!host.querySelector('[data-premium-offer]')})}
-  return mounted;
- },
- onLockedLeave:()=>{if(v2InlineOfferPack){v2InlineOfferPack=null;journal().closeVisit()}},
+ // #1240: a locked adventure is shown in place under a « Découvrir Premium » banner;
+ // the banner (never the browsing itself) opens the shop dialog.
+ lockedBanner:()=>premiumOfferAvailable()&&!commerce.state.premium?t('premium.discover'):t('v2.lockedOffer'),
+ premiumBanner:()=>premiumOfferAvailable()&&!commerce.state.premium?t('premium.discover'):null,
+ onPremium:origin=>skyNavigation.showPremiumOffer(origin,'locked_adventure'),
  // V2 detail (#1081): rows read the V1 access decision, lock reason and official record;
  // playing or reviewing a quest clicks the V1 card, so its holds and guards still apply.
  questInfo:quest=>{const access=mapQuestAccess(quest),solved=questIsCompleted(lumenProgress,quest.id);

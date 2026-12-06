@@ -133,17 +133,20 @@ maîtrise reste affiché. Stripe refuse Premium à un compte déjà Premium
 
 #1240 (6/12/2026) : l'offre présente tout le jeu, plus le seul « ciel principal ».
 CTA « Tout débloquer · {prix} » ; ligne « Tu as accès à X % du jeu. Découvre sans
-limite les Y % restants ! » (`gameAccessShare` : quêtes livrées des aventures
-accessibles sur toutes les quêtes livrées du catalogue, pourcentages entiers, X + Y =
-100, X ≤ 99 tant qu'une aventure reste verrouillée) ; avantages limités aux droits
-appliqués aujourd'hui (aventures Premium de tous les chapitres via `PREMIUM_PACK_IDS`,
-quotas de nouvelles quêtes et de rejeux levés, rejeu des défis passés en
-entraînement). Le déblocage par maîtrise devient « Ou débloque cette aventure
-gratuitement en obtenant 100 % des badges requis » avec « Badges : n / N » (badges de
-l'aventure précédente ; aucun pourcentage). En V2, la carte compacte
-(`mountPremiumOffer({compact:true})`) s'affiche sous le bandeau de l'aventure
-verrouillée, dans Mon ciel : une visite de boutique (`locked_adventure`) par aventure
-affichée. Prix, produits, consentement et restauration inchangés.
+limite les Y % restants ! » (`gameAccessShare`). Base fixée par le propriétaire : le
+jeu prévu compte 10 chapitres de 1 000 quêtes (`GAME_PLANNED_QUESTS` = 10 000) ;
+X = quêtes livrées des aventures accessibles / 10 000, en entiers, X + Y = 100,
+jamais 0 % si une aventure est ouverte, jamais 100 % tant qu'une reste verrouillée
+(une aventure ≈ 1 %). Avantages limités aux droits appliqués aujourd'hui (aventures
+Premium de tous les chapitres via `PREMIUM_PACK_IDS`, quotas de nouvelles quêtes et
+de rejeux levés, rejeu des défis passés en entraînement). Le déblocage par maîtrise
+devient « Ou débloque cette aventure gratuitement en obtenant 100 % des badges
+requis » avec « Badges : n / N » (badges de l'aventure précédente ; aucun
+pourcentage). En V2, l'aventure verrouillée s'affiche dans Mon ciel avec un bandeau
+« Découvrir Premium » sous sa bannière ; seul ce bandeau ouvre la boutique en
+fenêtre (visite `locked_adventure` habituelle). La page de transition de chapitre
+porte le même bandeau et les cartes mystère des chapitres III à X. Prix, produits,
+consentement et restauration inchangés.
 
 ## 6. Lot 2 — état
 

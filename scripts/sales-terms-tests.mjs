@@ -127,23 +127,4 @@ assert(!evaluatePlayReadiness(publisher).blockers.includes('monetization.review'
  assert(!off.some(n=>n.dataset.offer==='premium-start'),'no disabled purchase CTA when payment is unavailable');
  assert(off.some(n=>n.textContent==='Le paiement n’est pas disponible pour le moment.'));
 }
-// #1240: the compact card inside a locked V2 adventure keeps the same purchase gates:
-// one CTA, waiver at the purchase moment, terms and restore on the guarantee line.
-{
- const compactModel={...model,premium:{product:'lumen-premium',price:'4,99 €',priceKnown:true},access:{percent:12,rest:88},mastery:{previousName:'A',mastered:false,confirmed:false,missingQuests:0,missingBadges:5,requiredBadges:40,status:'ready'},signedIn:true,purchasesAvailable:true};
- const buys=[];const card=mountAdventureOffer(new Node('div'),compactModel,{compact:true,onBuy:async p=>buys.push(p),onRestorePlay:()=>''});
- const all=card.all(),by=kind=>all.find(n=>n.dataset.offer===kind);
- assert.match(card.className,/premium-shop--compact/);
- assert.equal(all.filter(n=>n.dataset.offer==='premium-start').length,1);
- assert.equal(by('premium-start').textContent,'Tout débloquer · 4,99 €');
- assert.equal(all.find(n=>n.dataset.offerAccess!==undefined).textContent,'Tu as accès à 12 % du jeu. Découvre sans limite les 88 % restants !');
- assert.equal(all.find(n=>n.dataset.offerBadges!==undefined).textContent,'Badges : 35 / 40');
- assert(!all.some(n=>n.className==='premium-shop-benefits'),'compact: one summary line, no list');
- const mentions=all.find(n=>n.className==='premium-shop-mentions');
- assert(mentions.children.some(n=>n.dataset?.offer==='terms')&&mentions.children.some(n=>n.dataset?.offer==='restore-play'),'terms and restore on the guarantee line');
- by('premium-start').onclick();by('premium').onclick();
- assert.deepEqual(buys,[],'no purchase without the waiver');
- by('waiver').checked=true;by('premium').onclick();
- assert.deepEqual(buys,['lumen-premium']);
-}
 console.log('sales-terms-tests: waiver gate, sales terms, legal notice, privacy, release lists and readiness OK');
