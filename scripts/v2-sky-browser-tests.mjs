@@ -45,7 +45,8 @@ const state = () =>
      fits:!!sheet&&sheet.scrollHeight<=sheet.clientHeight+1&&bottom<=(nav&&!nav.hidden?nav.getBoundingClientRect().top:innerHeight)+1,
      states:[...(sky?.querySelectorAll('.v2-card')??[])].map(c=>c.dataset.state),
      percents:[...(sky?.querySelectorAll('.v2-card-percent')??[])].map(c=>c.textContent),
-     notice:!document.getElementById('adventureNotice')?.hidden}})()`);
+     notice:!document.getElementById('adventureNotice')?.hidden,inline:!!sky?.querySelector('.v2-locked-offer [data-offer]'),
+     locked:sky?.dataset.locked==='true'}})()`);
 
 const results = [];
 try {
@@ -249,8 +250,10 @@ try {
     assert.ok(await evaluate(`!!v2Sky.querySelector('${available}')`));
     const adventure = (await caption()).adventure;
     await click('[data-v2-step="1"]');
-    assert.equal(await evaluate("!document.querySelector('#adventureNotice').hidden"), true);
-    assert.equal((await caption()).adventure, adventure);
+    // #1240: the locked adventure is shown in place with its offer, never the shop dialog.
+    assert.equal(await evaluate("document.querySelector('#adventureNotice').hidden"), true);
+    assert.equal(await evaluate("!!document.querySelector('#v2Sky .v2-locked-offer [data-offer]')"), true);
+    assert.notEqual((await caption()).adventure, adventure);
     await open({width:390,height:779,variant:'mixed'});
     await evaluate("v2Sky.querySelector('.v2-hint-close')?.click() ?? null");
     await sleep(100);
@@ -754,18 +757,27 @@ try {
       returnedToOverview: s.mode === 'overview',
     });
   }
-  // D18: stepping to a locked adventure opens its offer, the page stays.
-  let locked = false;
+  // #1240 (was D18): stepping to a locked adventure shows it in place, banner and
+  // constellations kept, its compact offer under the banner; no shop dialog. Touching
+  // a locked constellation brings the offer forward; the next arrow keeps browsing.
+  let locked = null;
   for (let i = 0; i < 12 && !locked; i++) {
     const moved = await evaluate(
       `(()=>{const next=document.querySelector('#v2Sky [data-v2-step="1"]');if(!next||next.disabled)return false;next.click();return true})()`,
     );
     if (!moved) break;
     await sleep(150);
-    locked = (await state()).notice;
+    const s = await state();
+    assert.equal(s.notice, false, 'never a shop dialog while browsing adventures');
+    if (s.locked) locked = s;
   }
-  assert.equal(locked, true, 'a locked adventure opens the shop');
-  results.push({ lockedAdventureShop: true });
+  assert.ok(locked, 'a locked adventure is reached');
+  assert.equal(locked.inline, true, 'its offer sits under the banner');
+  assert.ok(locked.cards > 0, 'its constellations stay visible');
+  const touched = await evaluate(`(()=>{const card=document.querySelector('#v2Sky .v2-card');card?.click();
+    return {notice:!document.getElementById('adventureNotice').hidden,focus:!!document.activeElement?.closest('.v2-locked-offer')}})()`);
+  assert.deepEqual(touched, { notice: false, focus: true }, 'a locked constellation points to the offer, no redirect');
+  results.push({ lockedAdventureInline: true });
   // A quest row acts through the V1 card (same access guards and holds): a solved,
   // replayable quest leaves Mon ciel for its review or replay.
   await open({ width: 390, height: 844 });
@@ -898,13 +910,15 @@ try {
   await sleep(450); // past the click that ends a swipe
   await evaluate(`document.querySelector('#v2Sky .v2-detail-back').click()`);
   await sleep(150);
-  let shop = false;
-  for (let i = 0; i < 12 && !shop; i++) {
+  let inline = false;
+  for (let i = 0; i < 12 && !inline; i++) {
     await swipe(320, 80);
     await sleep(150);
-    shop = await evaluate(`!document.getElementById('adventureNotice').hidden`);
+    const s = await state();
+    assert.equal(s.notice, false, '#1240: swiping never redirects to the shop');
+    inline = s.inline;
   }
-  assert.equal(shop, true, 'swiping across adventures reaches the locked one and its shop');
+  assert.equal(inline, true, 'swiping across adventures reaches the locked one, shown with its offer');
   results.push({ swipe: true });
   // #1023: a language change from Mon espace re-translates the V2 screen already shown
   // (Mon ciel detail, then Défis), keeping its state, without visiting another tab.
@@ -1125,21 +1139,19 @@ try {
       ),
       { map: true, mode: 'detail', page: 'Constellation 3 / 10' },
     );
-    // At the end of the adventure, the next (locked) adventure opens its offer; the page stays.
-    let notice = false;
-    for (let i = 0; i < 10 && !notice; i++) {
+    // #1240: at the end of the adventure, the next (locked) adventure opens in place as
+    // an adventure page with its offer (never its quests, never the shop dialog).
+    let inline = false;
+    for (let i = 0; i < 10 && !inline; i++) {
       await evaluate(
         `document.querySelector('#v2Sky [data-v2-constellation-step="1"]:not(:disabled)')?.click()`,
       );
       await sleep(120);
-      notice = await evaluate(`!document.getElementById('adventureNotice').hidden`);
+      assert.equal(await evaluate(`document.getElementById('adventureNotice').hidden`), true);
+      inline = await evaluate(`!!document.querySelector('#v2Sky .v2-locked-offer [data-offer]')`);
     }
-    assert.equal(notice, true, 'a locked neighbouring adventure opens its offer');
-    assert.equal(
-      await evaluate(`document.querySelector('#v2Sky .v2-detail-page').textContent`),
-      'Constellation 10 / 10',
-    );
-    assert.equal(await evaluate("v2Sky.querySelector('.v2-sky-filter').getAttribute('aria-pressed')"), 'true');
+    assert.equal(inline, true, 'a locked neighbouring adventure opens in place with its offer');
+    assert.equal(await evaluate(`document.getElementById('v2Sky').dataset.mode`), 'overview');
     results.push({ constellationDetail: true });
   }
   // The overview has no challenge or resume row in either daily state.

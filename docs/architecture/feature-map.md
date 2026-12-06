@@ -12,7 +12,7 @@ every screen, the board included (D44), bell on the social counter, Défi dot on
 Défis, sounds and « Partager Lumen » in Mon espace. Tabs reach existing screens by their ids; the board, attempts and
 saves are untouched. `game-screen.js::applyUxVariant` arrives once in Mon ciel
 after the entry context. In V2, `ui/v2-sky.js` (#1081 PR 2) replaces the Mon ciel
-overview pages: adventure arrows (a locked one opens the shop), quests + badges
+overview pages: adventure arrows (a locked one is shown in place with its compact offer, #1240), quests + badges
 percentage, one state per constellation and the adventure ranking link. A card opens
 the V2 detail (#1081 PR 2b): adventure and constellation
 arrows, « À compléter » filter kept across them, quest rows with official time and

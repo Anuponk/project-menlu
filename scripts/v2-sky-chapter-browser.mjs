@@ -139,11 +139,17 @@ export async function verifySkyChapterNavigation({ open, send, evaluate, sleep }
   assert.equal(await mode(), 'chapter');
   await send('Emulation.setEmulatedMedia', { features: [] });
   await click('.v2-chapter-explore');
-  assert.equal(await evaluate("!document.getElementById('adventureNotice').hidden"), true);
-  assert.equal(await evaluate("!!document.querySelector('#adventureNotice [data-premium-offer]')"), true,
-    'the existing Premium offer is mounted');
-  assert.equal(await mode(), 'chapter', 'an eligible non-Premium player stays on the transition behind the offer');
-  await click('#adventureNoticeClose');
+  // #1240: the first Chapter II adventure opens in place, locked, with the compact
+  // Premium card under its banner; no shop dialog, no purchase without a tap.
+  assert.equal(await evaluate("document.getElementById('adventureNotice').hidden"), true);
+  assert.equal(await evaluate("!!document.querySelector('#v2Sky .v2-locked-offer [data-premium-offer]')"), true,
+    'the existing Premium offer is mounted in the adventure');
+  assert.match(await page(), /10 \/ 19$/);
+  assert.equal(await evaluate("v2Sky.dataset.locked"), 'true');
+  assert.match(await evaluate("v2Sky.querySelector('[data-offer-access]')?.textContent??''"), /^Tu as accès à \d{1,2} % du jeu\. Découvre sans limite les \d{1,2} % restants !$/);
+  await capture('pixel-6-aventure-verrouillee');
+  await slide('.v2-sky-summary', -1);
+  assert.equal(await mode(), 'chapter', 'back to the transition by the same gesture');
   assert.equal(await progress(), completed);
   assert.deepEqual(await marker(), { value: '1', writes: 1 }, 'only the first announcement wrote its marker');
 

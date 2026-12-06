@@ -131,6 +131,20 @@ au prix du produit (Google Play : prix régional ; Web : prix catalogue) ; les c
 maîtrise reste affiché. Stripe refuse Premium à un compte déjà Premium
 (`already_owned`). Badge discret `#premiumBadge` dans « Compte ». Textes FR/EN/ES.
 
+#1240 (6/12/2026) : l'offre présente tout le jeu, plus le seul « ciel principal ».
+CTA « Tout débloquer · {prix} » ; ligne « Tu as accès à X % du jeu. Découvre sans
+limite les Y % restants ! » (`gameAccessShare` : quêtes livrées des aventures
+accessibles sur toutes les quêtes livrées du catalogue, pourcentages entiers, X + Y =
+100, X ≤ 99 tant qu'une aventure reste verrouillée) ; avantages limités aux droits
+appliqués aujourd'hui (aventures Premium de tous les chapitres via `PREMIUM_PACK_IDS`,
+quotas de nouvelles quêtes et de rejeux levés, rejeu des défis passés en
+entraînement). Le déblocage par maîtrise devient « Ou débloque cette aventure
+gratuitement en obtenant 100 % des badges requis » avec « Badges : n / N » (badges de
+l'aventure précédente ; aucun pourcentage). En V2, la carte compacte
+(`mountPremiumOffer({compact:true})`) s'affiche sous le bandeau de l'aventure
+verrouillée, dans Mon ciel : une visite de boutique (`locked_adventure`) par aventure
+affichée. Prix, produits, consentement et restauration inchangés.
+
 ## 6. Lot 2 — état
 
 | Fonction | Serveur | Client |
