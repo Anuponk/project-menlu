@@ -36,6 +36,7 @@ import {
 import {
   overview,
   playerDetail,
+  playerHeaders,
   playerRows,
   premiumDetail,
   support,
@@ -78,6 +79,7 @@ const settings = {
   focus: null,
   graphics: 'auto',
   includeInternal: false,
+  internal: false,
   active: true,
   segment: 'all',
   order: 'recent',
@@ -428,7 +430,9 @@ function tableControls() {
       ? ''
       : '<label class="filter"><input type="checkbox" data-field="active"' +
         (current.active !== false ? ' checked' : '') +
-        '> Actifs sur la période</label>') +
+        '> Actifs sur la période</label><label class="filter"><input type="checkbox" data-field="internal"' +
+        (current.internal ? ' checked' : '') +
+        '> Inclure les comptes internes (QA/admin)</label>') +
     '</form>'
   );
 }
@@ -519,7 +523,8 @@ async function readView(expected) {
         p_plan: current.segment,
         p_order: current.order,
         p_offset: current.offset,
-        p_internal: current.view === 'premium',
+        // #1209: QA/admin accounts stay out of « Joueurs » unless explicitly included.
+        p_internal: current.view === 'premium' || current.internal === true,
         p_active: current.view === 'players' && current.active !== false,
         p_live: liveWindow(),
       });
@@ -601,17 +606,6 @@ async function readView(expected) {
       return null;
   }
 }
-const playerHeaders = [
-  'Joueur',
-  'Droit',
-  'Inscription',
-  'Dernière tentative',
-  'Minutes 7 j',
-  'Minutes 30 j',
-  'Résolutions',
-  'Rejeux',
-  'Quêtes distinctes',
-];
 const premiumHeaders = ['Joueur', 'Email admin', 'Droit effectif', 'Origine', 'Octroi'];
 const sortValues = (a, b) =>
   typeof a === 'number' && typeof b === 'number'
@@ -1131,7 +1125,7 @@ async function openPlayer(id, premium) {
     if (ticket !== details || expected !== owner || !drawer.open) return;
     const player = data.rows?.[0];
     if (premium) showDrawer(label, premiumDetail(data, label, id));
-    else if (player) showDrawer(visiblePlayerName(player), playerDetail(player));
+    else if (player) showDrawer(visiblePlayerName(player), playerDetail(player, data));
     else showDrawer(label, note('Compte Lumen introuvable.'));
   } catch {
     if (ticket === details && expected === owner && drawer.open)

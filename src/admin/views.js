@@ -187,26 +187,110 @@ export function playerRows(data, premium) {
         p.granted ? 'Actif' : '—',
       ],
     }));
-  return (data.rows ?? []).map((p) => ({
-    key: p.user_id,
-    values: [
-      visiblePlayerName(p),
-      p.premium?.active ? 'Premium' : 'Gratuit',
-      stamp(p.created_at),
-      stamp(p.activity?.last),
-      p.activity?.minutes7,
-      p.activity?.minutes30,
-      p.activity?.wins,
-      p.activity?.knownReplay ? p.activity.replays : null,
-      p.activity?.distinct,
-    ],
-  }));
+  const measured = sourceCoverage(data);
+  return (data.rows ?? []).map((p) => {
+    const a = p.activity ?? {},
+      c = p.commerce ?? {},
+      d = p.daily ?? {},
+      shop = (value) => (measured.commerce ? value : null),
+      daily = (value) => (measured.daily ? value : null);
+    return {
+      key: p.user_id,
+      values: [
+        visiblePlayerName(p),
+        p.premium?.active ? 'Premium' : 'Gratuit',
+        stamp(p.created_at),
+        stamp(a.last),
+        a.played,
+        a.unresolved,
+        a.wins,
+        a.knownReplay ? a.replays : null,
+        a.distinct,
+        a.badges,
+        a.hints,
+        a.errors,
+        a.minutes,
+        a.minutes7,
+        a.minutes30,
+        ...recentDays(p.days).map((day) => day.minutes),
+        daily(d.started),
+        daily(d.abandoned),
+        shop(c.shop_open),
+        shop(c.limit_block_new),
+        shop(c.limit_block_replay),
+        shop(c.checkout_start),
+        measured.native ? (p.android ?? 'Non observée') : null,
+      ],
+    };
+  });
 }
-export function playerDetail(data) {
+// The J-6…J0 columns always come as seven Paris days; J0 is the day in progress.
+export const recentDays = (days) =>
+  Array.from({ length: 7 }, (_, i) => (Array.isArray(days) ? days[i] : null) ?? { minutes: null });
+export const playerHeaders = [
+  'Joueur',
+  'Droit',
+  'Inscription',
+  'Dernière tentative',
+  'Tentatives',
+  'Sans résolution enregistrée',
+  'Résolutions',
+  'Rejeux',
+  'Quêtes distinctes',
+  'Badges',
+  'Résolutions avec indice',
+  'Résolutions avec erreur',
+  'Minutes période',
+  'Minutes 7 j clos',
+  'Minutes 30 j clos',
+  'Min. J−6',
+  'Min. J−5',
+  'Min. J−4',
+  'Min. J−3',
+  'Min. J−2',
+  'Min. J−1',
+  'Min. J0 (incomplet)',
+  'Défis lancés',
+  'Défis abandonnés',
+  'Ouvertures boutique',
+  'Blocages nouvelles',
+  'Blocages rejeux',
+  'Checkouts',
+  'Version Android observée',
+];
+// A source that did not exist yet at the end of the window is « not measured » (—),
+// never zero. The list only reads the sources of its columns.
+export function sourceCoverage(data) {
+  const until = String(data.window?.until ?? '').slice(0, 10);
+  const covered = (day) => typeof day === 'string' && (!until || day <= until);
+  const s = data.sources ?? {};
+  return {
+    campaign: covered(s.campaign ?? data.dataStart),
+    commerce: covered(s.commerce),
+    daily: covered(s.daily),
+    native: covered(s.native),
+    screens: covered(s.screens),
+    quota: covered(s.quota),
+  };
+}
+const screenNames = {
+  play: 'Jouer',
+  sky: 'Mon ciel',
+  constellation: 'Constellation',
+  challenges: 'Défis',
+  rankings: 'Classements',
+  social: 'Social',
+  account: 'Compte',
+};
+export function playerDetail(data, response = {}) {
   const a = data.activity ?? {},
     d = data.detail ?? {},
-    c = d.commerce ?? {};
+    c = d.commerce ?? {},
+    measured = sourceCoverage(response);
   const pair = (k, v) => '<dt>' + text(k) + '</dt><dd>' + text(v) + '</dd>';
+  const count = (ok, v) => (ok ? number(v) : 'Non mesuré');
+  const quests = d.quests ?? [];
+  const screens = Object.entries(d.screens ?? {});
   return (
     '<div class="tags"><span class="tag">' +
     (data.premium?.active ? 'Premium' : 'Gratuit') +
@@ -215,28 +299,73 @@ export function playerDetail(data) {
     pair('Inscription', stamp(data.created_at)) +
     pair('Dernière tentative', stamp(a.last)) +
     pair('Dernière quête', d.lastQuest) +
+    pair(
+      'Dernière tentative résolue',
+      d.lastResolved == null ? '—' : d.lastResolved ? 'Oui' : 'Pas de résolution enregistrée',
+    ) +
     pair('Quêtes confirmées au registre', number(d.progression)) +
+    pair('Tentatives sur la période', number(a.played)) +
+    pair('Sans résolution enregistrée', number(a.unresolved)) +
     pair('Résolutions', number(a.wins)) +
     pair('Rejeux qualifiés', a.knownReplay ? number(a.replays) : '—') +
     pair('Badges attribués', number(a.badges)) +
     pair('Résolutions avec indice', number(a.hints)) +
     pair('Résolutions avec erreur', number(a.errors)) +
-    pair('Défis lancés', number(d.dailyStarts)) +
-    pair('Abandons explicites du Défi', number(d.dailyAbandoned)) +
+    pair('Défis lancés', count(measured.daily, d.dailyStarts)) +
+    pair('Abandons explicites du Défi', count(measured.daily, d.dailyAbandoned)) +
+    pair(
+      'Version Android observée',
+      measured.native ? (data.android ?? 'Non observée') : 'Non mesuré',
+    ) +
     '</dl><h3>Minutes de résolution · J−6 à J0</h3>' +
     barRows(
-      (d.days ?? []).map((v, i) => ({
-        label: v.day + (i === 6 ? ' · incomplet' : ''),
+      recentDays(data.days ?? d.days).map((v, i) => ({
+        label: (v.day ?? 'J−' + (6 - i)) + (i === 6 ? ' · incomplet' : ''),
         current: v.minutes,
       })),
     ) +
+    '<h3>Tentatives par quête sur la période</h3>' +
+    (quests.length
+      ? table(
+          [
+            'Quête',
+            'Tentatives',
+            'Résolutions',
+            'Rang de la 1re résolution',
+            'Avec indice',
+            'Avec erreur',
+          ],
+          quests.map((t) =>
+            row(t.quest, t.attempts, t.wins, t.first_win_attempt, t.hints, t.errors),
+          ),
+        )
+      : empty('Aucune tentative de campagne sur la période.')) +
     '<h3>Commerce sur la période</h3><dl>' +
-    pair('Ouvertures de boutique', number(c.shop_open)) +
-    pair('Blocages', number(c.limit_block)) +
-    pair('Checkouts démarrés', number(c.checkout_start)) +
-    '</dl>' +
+    pair('Ouvertures de boutique', count(measured.commerce, c.shop_open)) +
+    pair('Blocages · nouvelles quêtes', count(measured.commerce, c.limit_block_new)) +
+    pair('Blocages · rejeux', count(measured.commerce, c.limit_block_replay)) +
+    pair(
+      'Blocages sans type',
+      count(
+        measured.commerce,
+        (c.limit_block ?? 0) - (c.limit_block_new ?? 0) - (c.limit_block_replay ?? 0),
+      ),
+    ) +
+    pair('Checkouts démarrés', count(measured.commerce, c.checkout_start)) +
+    pair('Checkouts annulés', count(measured.commerce, c.checkout_cancel)) +
+    pair('Tentatives comptées par le quota · nouvelles', count(measured.quota, d.quota?.new)) +
+    pair('Tentatives comptées par le quota · rejeux', count(measured.quota, d.quota?.replay)) +
+    '</dl><h3>Écrans ouverts sur la période</h3>' +
+    (!measured.screens
+      ? note('Non mesuré sur cette période.')
+      : screens.length
+        ? table(
+            ['Écran', 'Ouvertures'],
+            screens.map(([k, v]) => row(screenNames[k] ?? k, v)),
+          )
+        : empty('Aucune ouverture enregistrée.')) +
     note(
-      'Temps de campagne mesuré sur les seules quêtes terminées. Les durées inachevées et la plateforme de ce compte ne sont pas établies par cette source.',
+      'Minutes : durée des seules quêtes résolues, pas un temps actif. « Sans résolution enregistrée » n’est pas un abandon : la tentative peut être en cours, hors ligne ou interrompue. Indices et erreurs ne sont connus que pour les résolutions. Le quota ne compte que les comptes Gratuits soumis aux limites. Les écrans sont des compteurs d’ouverture, sans durée. Voir l’audit #1209.',
     ) +
     '<div class="inline">' +
     button('Gérer le droit Premium', 'open-premium', data.user_id) +

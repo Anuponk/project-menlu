@@ -157,6 +157,8 @@ user-owned authority table and its private originals.
 - **`real_player`:** an account that holds an internal capability stays hidden from the player list unless it also holds this capability in `lumen.internal_capabilities`. The capability grants nothing else.
 - **CI check:** `scripts/fixtures/cockpit-players-window.sql` is replayed locally only; workflows are frozen (#1039).
 
+`20261206100000_cockpit_players_360_1209.sql` (#1209) replaces only `lumen_cockpit.players`, same signature. Each listed row adds `days` (J−6…J0 minutes), `daily`, `commerce` and `android`; the detail adds quests, screens and quota attempts; the answer adds `sources` (first Paris day of each journal, so absence of measure stays null). Read-only, no table or collection; rollback = reapply `20261204210000`. Fixture: `scripts/fixtures/cockpit-players-360.sql` (local replay). Contract: [ANALYTICS_1209](ANALYTICS_1209.md).
+
 ## Cockpit capacity readings and release proofs (#1217)
 
 `20261206150000_cockpit_capacity_versions_1217.sql` is additive and administration-only. It requires the #1213 migration.
