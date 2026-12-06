@@ -1,6 +1,6 @@
 -- #1216 · Explorateur : axes Premium/Gratuit, plateforme et version observées, couverture.
 -- Se rejoue après scripts/fixtures/cockpit-players-360.sql et deux applications de
--- supabase/migrations/20261206110000_cockpit_explorer_1216.sql. Données synthétiques.
+-- supabase/migrations/20261206190000_cockpit_explorer_1216.sql. Données synthétiques.
 reset role;
 insert into lumen_commands.ranking_runs values
  ('00000000-0000-0000-0000-000000000005','web-run','q1',

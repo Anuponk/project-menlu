@@ -43,7 +43,7 @@ L'export concerne les résultats chargés et son libellé indique la page lorsqu
 pagination serveur s'applique.
 
 L'explorateur permet les courbes, barres, tableaux, carte de chaleur par difficulté
-et tunnel boutique. Depuis #1216 (`20261206110000_cockpit_explorer_1216.sql`), les
+et tunnel boutique. Depuis #1216 (`20261206190000_cockpit_explorer_1216.sql`), les
 indicateurs de campagne se croisent aussi par droit Premium/Gratuit détenu au début
 de la tentative, par plateforme et par version Android observées (`native_days`,
 #1192). Un compte sans déclaration native reste « Non observée », jamais « Web ».

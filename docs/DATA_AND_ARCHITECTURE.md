@@ -170,7 +170,7 @@ user-owned authority table and its private originals.
 - **Privacy:** both new tables are declared `retain-rule` in `lumen_privacy.policy()`.
 - **CI check:** the canonical-ledger job replays the migration twice and runs `scripts/fixtures/cockpit-capacity-versions.sql`.
 
-`20261206110000_cockpit_explorer_1216.sql` (#1216) replaces only `lumen_cockpit.explore`, same signature. Campaign metrics accept the axes `plan` (right held when the attempt began, `premium_since`), `platform` and `version` (`native_days` of the attempt day; absence is `unknown`). The answer adds `coverage`, the known-dimension share of the current period (distinct accounts for unique players; null for date, heat and player axes). Read-only; rollback = reapply the function from `20261204200000`. Fixture: `scripts/fixtures/cockpit-explorer-1216.sql` (local replay).
+`20261206190000_cockpit_explorer_1216.sql` (#1216) replaces only `lumen_cockpit.explore`, same signature. Campaign metrics accept the axes `plan` (right held when the attempt began, `premium_since`), `platform` and `version` (`native_days` of the attempt day; absence is `unknown`). The answer adds `coverage`, the known-dimension share of the current period (distinct accounts for unique players; null for date, heat and player axes). Read-only; rollback = reapply the function from `20261204200000`. Fixture: `scripts/fixtures/cockpit-explorer-1216.sql`, replayed by the canonical-ledger job in the #1209 database.
 
 ## Admin cockpit indexes (#962)
 
