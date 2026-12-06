@@ -1,0 +1,515 @@
+// #1217 · Capacité & coûts and Versions & exploitation. Pure models plus HTML
+// builders: every value comes from a timestamped operator reading, the bounded
+// cockpit RPCs or the public build-info.json. No provider, log or GitHub call.
+import { capacityNames, capacityStatus, fresh, number, percent } from './data.js';
+import { button, link, note, panel, row, stamp, stateBadge, table, text } from './presentation.js';
+
+const REPOSITORY = 'https://github.com/Anuponk/project-menlu';
+const FRESH_MINUTES = 1440;
+const SHA = /^[0-9a-f]{40}$/;
+const instant = ['database', 'storage', 'auth'];
+const providers = { actions: 'GitHub' };
+const scopes = {
+  project: 'Projet partagé Lumen–SoldeZen',
+  organization: 'Organisation Supabase',
+  account: 'Compte GitHub',
+};
+const units = { requests: 'requêtes', accounts: 'comptes', minutes: 'minutes' };
+const unitLabel = (unit) => units[unit] ?? unit ?? '';
+const ratio = (value, quota) =>
+  Number.isFinite(value) && Number.isFinite(quota) && quota > 0 ? (100 * value) / quota : null;
+export const thresholdColor = (value) =>
+  value == null ? 'gray' : value > 80 ? 'red' : value >= 70 ? 'orange' : 'green';
+const colorLabel = { green: 'Sous 70 %', orange: '70 à 80 %', red: 'Au-delà de 80 %' };
+
+export function formatCost(amount, currency) {
+  if (!Number.isFinite(amount) || !['EUR', 'USD'].includes(currency)) return '—';
+  return new Intl.NumberFormat('fr-FR', { style: 'currency', currency }).format(amount);
+}
+
+// One row per known quota. A reading is « unavailable » when the operator
+// declared the source missing, « stale » after 24 h, « missing » if never read.
+export function capacityModel(rows, asOf) {
+  const list = Array.isArray(rows) ? rows : [];
+  const lines = Object.entries(capacityNames).map(([metric, label]) => {
+    const m = list.find((r) => r.metric === metric);
+    const base = { metric, label, provider: providers[metric] ?? 'Supabase' };
+    if (!m) return { ...base, state: 'missing', color: 'gray' };
+    const stale = !fresh(m.read_at, asOf, FRESH_MINUTES);
+    const consumed = m.consumed == null ? null : Number(m.consumed);
+    const quota = m.quota == null ? null : Number(m.quota);
+    const projected = m.projected == null ? null : Number(m.projected);
+    const real = m.unavailable ? null : ratio(consumed, quota);
+    const projection = m.unavailable || instant.includes(metric) ? null : ratio(projected, quota);
+    const decisive = real == null ? null : Math.max(real, projection ?? real);
+    const state = m.unavailable ? 'unavailable' : stale ? 'stale' : 'measured';
+    const previous = m.previous && !m.previous.unavailable ? m.previous : null;
+    return {
+      ...base,
+      state,
+      scope: m.scope,
+      unit: m.unit,
+      consumed,
+      quota,
+      projected,
+      real,
+      projection,
+      decisive,
+      color: state === 'measured' ? thresholdColor(decisive) : 'gray',
+      cycleFrom: m.cycle_from ?? null,
+      cycleUntil: m.cycle_until ?? null,
+      cost: m.cost == null ? null : Number(m.cost),
+      currency: m.currency ?? null,
+      note: m.note ?? null,
+      readAt: m.read_at,
+      trend:
+        previous && consumed != null && previous.unit === m.unit
+          ? { delta: consumed - Number(previous.consumed), readAt: previous.read_at }
+          : null,
+    };
+  });
+  return { lines, status: capacityStatus(list, asOf) };
+}
+
+// Costs are added per currency and per cycle, never converted between currencies.
+export function costTotals(lines) {
+  const totals = new Map();
+  for (const l of lines) {
+    if (l.state !== 'measured' || l.cost == null || !l.currency) continue;
+    const key = l.currency + '|' + l.cycleFrom + '|' + l.cycleUntil;
+    const entry = totals.get(key) ?? {
+      currency: l.currency,
+      cycleFrom: l.cycleFrom,
+      cycleUntil: l.cycleUntil,
+      amount: 0,
+      metrics: [],
+    };
+    entry.amount += l.cost;
+    entry.metrics.push(l.label);
+    totals.set(key, entry);
+  }
+  return [...totals.values()];
+}
+
+const stateCopy = {
+  missing: 'Jamais relevé',
+  unavailable: 'Source indisponible',
+  stale: 'Relevé de plus de 24 h',
+};
+
+export function renderCapacity(data, asOf = new Date().toISOString()) {
+  const { lines, status } = capacityModel(data, asOf);
+  const rows = lines.map((l) =>
+    row(
+      l.label + ' · ' + l.provider,
+      l.scope ? scopes[l.scope] : '—',
+      l.state === 'measured' || l.state === 'stale'
+        ? number(l.consumed) +
+            ' / ' +
+            number(l.quota) +
+            ' ' +
+            unitLabel(l.unit) +
+            ' · réel ' +
+            percent(l.real)
+        : (stateCopy[l.state] ?? '—'),
+      l.projection == null
+        ? instant.includes(l.metric)
+          ? 'Sans objet (plafond instantané)'
+          : '—'
+        : number(l.projected) + ' ' + unitLabel(l.unit) + ' · ' + percent(l.projection),
+      l.state === 'measured' ? colorLabel[l.color] : (stateCopy[l.state] ?? '—'),
+      l.cycleFrom && l.cycleUntil ? l.cycleFrom + ' → ' + l.cycleUntil : '—',
+      l.cost == null ? '—' : formatCost(l.cost, l.currency),
+      l.trend
+        ? (l.trend.delta >= 0 ? '+' : '') +
+            number(l.trend.delta) +
+            ' ' +
+            unitLabel(l.unit) +
+            ' depuis le ' +
+            stamp(l.trend.readAt)
+        : '—',
+      stamp(l.readAt) + (l.note ? ' · ' + l.note : ''),
+    ),
+  );
+  const costs = costTotals(lines);
+  return (
+    panel(
+      'Quotas par périmètre',
+      'Le seuil retient le ratio le plus contraignant parmi les relevés frais',
+      stateBadge(
+        status.color,
+        status.limiting
+          ? 'Facteur limitant · ' +
+              capacityNames[status.limiting.metric] +
+              ' · ' +
+              percent(status.limiting.ratio)
+          : 'Non mesuré',
+      ) +
+        table(
+          [
+            'Quota',
+            'Périmètre',
+            'Réel',
+            'Projection fin de cycle',
+            'Seuil',
+            'Cycle',
+            'Coût du cycle',
+            'Tendance',
+            'Relevé',
+          ],
+          rows,
+        ),
+      button('Saisir un relevé', 'capacity-form'),
+    ) +
+    panel(
+      'Coûts relevés',
+      'Par devise et par cycle, sans conversion',
+      costs.length
+        ? table(
+            ['Devise', 'Cycle', 'Montant', 'Quotas'],
+            costs.map((c) =>
+              row(
+                c.currency,
+                c.cycleFrom + ' → ' + c.cycleUntil,
+                formatCost(c.amount, c.currency),
+                c.metrics.join(', '),
+              ),
+            ),
+          )
+        : note('Aucun coût relevé sur un relevé frais.'),
+    ) +
+    note(
+      'Relevés manuels horodatés depuis les consoles Supabase et GitHub. Le projet Supabase et ses quotas d’organisation sont partagés avec SoldeZen. Vert sous 70 %, orange de 70 à 80 % inclus, rouge au-delà de 80 %, seuils préventifs distincts des limites fournisseur. Un relevé indisponible ou de plus de 24 h reste gris.',
+    )
+  );
+}
+
+// ---- Versions ----
+
+export const playTracks = {
+  internal: 'Test interne',
+  closed: 'Test fermé',
+  open: 'Test ouvert',
+  production: 'Production',
+};
+const playStatus = {
+  draft: 'Brouillon',
+  in_review: 'En examen',
+  available: 'Disponible',
+  halted: 'Suspendue',
+  unavailable: 'Source indisponible',
+};
+const buildStatus = { success: 'Réussi', failure: 'En échec', unavailable: 'Source indisponible' };
+
+export const validSha = (value) => (typeof value === 'string' && SHA.test(value) ? value : null);
+
+// SHA check at publication: only two full 40-character SHAs can agree. The Web
+// SHA comes from build-info.json, the build SHA from the operator's reading.
+export function shaVerification(build, proof) {
+  const web = validSha(build?.sha);
+  const built = proof?.status === 'unavailable' ? null : validSha(proof?.sha);
+  if (!web)
+    return { color: 'gray', label: 'Non vérifiable · SHA Web public indisponible', web, built };
+  if (!built)
+    return { color: 'gray', label: 'Non vérifiable · build GitHub non relevé', web, built };
+  if (web !== built)
+    return {
+      color: 'orange',
+      label: 'Écart · le Web sert une autre révision que le build relevé',
+      web,
+      built,
+    };
+  if (proof.status !== 'success')
+    return {
+      color: 'red',
+      label: 'Le Web sert une révision dont le build est en échec',
+      web,
+      built,
+    };
+  return { color: 'green', label: 'Concordant · SHA Web = build GitHub réussi', web, built };
+}
+
+export function releaseModel({ build, releases } = {}) {
+  const proofs = Array.isArray(releases?.proofs) ? releases.proofs : [];
+  const githubBuild = proofs.find((p) => p.kind === 'github_build' && p.channel === 'main') ?? null;
+  const native = Array.isArray(releases?.native) ? releases.native : null;
+  const adoption = (code) =>
+    native && code
+      ? native
+          .filter((n) => String(n.version).endsWith('+' + code))
+          .reduce((sum, n) => sum + Number(n.accounts || 0), 0)
+      : null;
+  const tracks = Object.entries(playTracks).map(([channel, label]) => {
+    const p = proofs.find((x) => x.kind === 'play_track' && x.channel === channel) ?? null;
+    return { channel, label, proof: p, observed: p ? adoption(p.version_code) : null };
+  });
+  return {
+    available: Boolean(releases),
+    web: {
+      version: typeof build?.version === 'string' ? build.version : null,
+      sha: validSha(build?.sha),
+    },
+    githubBuild,
+    verification: shaVerification(build, githubBuild),
+    tracks,
+    native,
+    nativeFrom: releases?.nativeFrom ?? null,
+    nativeUntil: releases?.nativeUntil ?? null,
+  };
+}
+
+const short = (sha) => (sha ? sha.slice(0, 12) : '—');
+
+export function renderReleases(data) {
+  const m = releaseModel(data);
+  const b = m.githubBuild;
+  const proofs = table(
+    ['Preuve', 'Source', 'Version', 'Révision', 'État', 'Relevé'],
+    [
+      row(
+        'Web servie',
+        'build-info.json public, lu à l’ouverture',
+        m.web.version,
+        m.web.sha ?? 'SHA indisponible',
+        m.web.sha ? 'Lu' : 'Source indisponible',
+        'À l’instant',
+      ),
+      row(
+        'Build GitHub · main',
+        'Relevé manuel Actions',
+        b?.version,
+        validSha(b?.sha) ?? '—',
+        b ? buildStatus[b.status] : 'Jamais relevé',
+        b ? stamp(b.read_at) + (b.note ? ' · ' + b.note : '') : '—',
+      ),
+    ],
+  );
+  const runLink =
+    b?.run_id && Number.isSafeInteger(Number(b.run_id))
+      ? link('Run GitHub relevé', REPOSITORY + '/actions/runs/' + Number(b.run_id))
+      : '';
+  const commitLink = m.web.sha
+    ? link('Commit servi ' + short(m.web.sha), REPOSITORY + '/commit/' + m.web.sha)
+    : '';
+  const tracks = table(
+    [
+      'Piste Google Play',
+      'État',
+      'Version',
+      'versionCode',
+      'Comptes déclarant ce build (7 j)',
+      'Relevé',
+    ],
+    m.tracks.map((t) =>
+      row(
+        t.label,
+        t.proof ? playStatus[t.proof.status] : 'Jamais relevé',
+        t.proof?.version,
+        t.proof?.version_code ?? '—',
+        t.observed == null ? '—' : t.observed,
+        t.proof ? stamp(t.proof.read_at) + (t.proof.note ? ' · ' + t.proof.note : '') : '—',
+      ),
+    ),
+  );
+  const native = !m.available
+    ? note('Source des versions déclarées indisponible.')
+    : m.native == null
+      ? note('Journal des versions Android (#1192) absent de cette base.')
+      : table(
+          ['Version Android déclarée', 'Comptes externes', 'Dernier jour'],
+          m.native.map((n) => row(n.version, Number(n.accounts), n.lastDay)),
+        );
+  return (
+    panel(
+      'Publication et CI',
+      'Build GitHub, SHA Web public et vérification à la publication',
+      stateBadge(m.verification.color, m.verification.label) +
+        proofs +
+        '<div class="inline">' +
+        runLink +
+        commitLink +
+        link('Historique Actions', REPOSITORY + '/actions') +
+        '</div>',
+      m.available ? button('Relever le build GitHub', 'release-form', 'github_build') : '',
+    ) +
+    panel(
+      'Google Play',
+      'Pistes relevées dans la Play Console, distinctes des versions observées',
+      tracks +
+        '<div class="inline">' +
+        link('Campagne de test fermé #1192', REPOSITORY + '/issues/1192') +
+        link('Mesures et outil d’invitation Play', '/admin/analytics?section=support') +
+        '</div>',
+      m.available ? button('Relever une piste Play', 'release-form', 'play_track') : '',
+    ) +
+    panel(
+      'Versions Android observées',
+      'Déclarées par l’application, comptes externes, 7 derniers jours' +
+        (m.nativeFrom ? ' (' + m.nativeFrom + ' → ' + m.nativeUntil + ')' : ''),
+      native +
+        note(
+          'Une version déclarée par l’application n’est pas une preuve de distribution Google Play.',
+        ),
+    ) +
+    panel(
+      'Versions observées',
+      'Exposition et incidents sur les observations remontées',
+      '<div id="version-data"></div>',
+    ) +
+    note(
+      'Le build GitHub et les pistes Play sont des relevés manuels horodatés. La publication o2switch vérifie elle-même le SHA servi avant d’accepter une révision.',
+    )
+  );
+}
+
+// ---- Forms (drawer) and payloads ----
+
+const field = (name, label, type = 'text', extra = '') =>
+  '<label>' +
+  text(label) +
+  ' <input class="field" name="' +
+  name +
+  '" type="' +
+  type +
+  '"' +
+  extra +
+  '></label>';
+const choice = (name, label, values) =>
+  '<label>' +
+  text(label) +
+  ' <select class="field" name="' +
+  name +
+  '">' +
+  values.map(([k, v]) => '<option value="' + text(k) + '">' + text(v) + '</option>').join('') +
+  '</select></label>';
+const footer =
+  '<p class="premium-error" role="alert"></p><button class="btn primary" type="submit">Enregistrer le relevé</button></form>';
+
+export function capacityFormHtml() {
+  return (
+    '<form data-capacity-form class="premium-form">' +
+    choice('metric', 'Quota', Object.entries(capacityNames)) +
+    choice('scope', 'Périmètre', Object.entries(scopes)) +
+    choice('unit', 'Unité', [
+      ['MB', 'MB'],
+      ['GB', 'GB'],
+      ['requests', 'Requêtes'],
+      ['accounts', 'Comptes'],
+      ['minutes', 'Minutes'],
+    ]) +
+    '<label><input name="unavailable" type="checkbox"> Source indisponible pour ce quota</label>' +
+    field('consumed', 'Consommé', 'number', ' step="any" min="0"') +
+    field('quota', 'Plafond', 'number', ' step="any" min="0.0001"') +
+    field(
+      'recent_usage',
+      'Usage des 7 derniers jours clos (flux)',
+      'number',
+      ' step="any" min="0"',
+    ) +
+    '<p class="muted">Pour un flux, la projection applique le rythme des 7 jours clos jusqu’à la fin du cycle.</p>' +
+    field('cycle_from', 'Cycle · début', 'date') +
+    field('cycle_until', 'Cycle · fin', 'date') +
+    field('cost', 'Coût du cycle', 'number', ' step="0.01" min="0"') +
+    choice('currency', 'Devise', [
+      ['', '—'],
+      ['EUR', 'EUR'],
+      ['USD', 'USD'],
+    ]) +
+    field('note', 'Remarque (source, motif)', 'text', ' maxlength="160"') +
+    footer
+  );
+}
+
+const numberOrNull = (v) => (v === '' || v == null ? null : Number(v));
+
+// Client checks mirror the server, which stays authoritative.
+export function capacityPayload(data, actor) {
+  const unavailable = data.unavailable === 'on' || data.unavailable === true;
+  const cost = numberOrNull(data.cost);
+  const currency = data.currency || null;
+  const cycleFrom = data.cycle_from || null,
+    cycleUntil = data.cycle_until || null;
+  const github = data.metric === 'actions';
+  if (github !== (data.scope === 'account') || github !== (data.unit === 'minutes'))
+    return { error: 'GitHub Actions se relève en minutes, au périmètre du compte GitHub.' };
+  if (!cycleFrom !== !cycleUntil) return { error: 'Indiquez les deux dates du cycle.' };
+  if (unavailable && (data.consumed !== '' || data.quota !== '' || cost != null))
+    return { error: 'Une source indisponible ne porte aucune valeur.' };
+  if (!unavailable && (data.consumed === '' || data.quota === ''))
+    return { error: 'Saisissez le consommé et le plafond, ou cochez « Source indisponible ».' };
+  if ((cost == null) !== !currency || (cost != null && !cycleFrom))
+    return { error: 'Un coût exige sa devise et les dates du cycle.' };
+  return {
+    name: 'lumen_admin_cockpit_store_capacity_reading',
+    payload: {
+      p_actor: actor,
+      p_metric: data.metric,
+      p_scope: data.scope,
+      p_consumed: unavailable ? null : Number(data.consumed),
+      p_quota: unavailable ? null : Number(data.quota),
+      p_recent_usage: unavailable ? null : numberOrNull(data.recent_usage),
+      p_unit: data.unit,
+      p_cycle_from: cycleFrom,
+      p_cycle_until: cycleUntil,
+      p_unavailable: unavailable,
+      p_cost: unavailable ? null : cost,
+      p_currency: unavailable ? null : currency,
+      p_note: (data.note ?? '').trim() || null,
+    },
+  };
+}
+
+export function releaseFormHtml(kind) {
+  const play = kind === 'play_track';
+  return (
+    '<form data-release-form="' +
+    (play ? 'play_track' : 'github_build') +
+    '" class="premium-form">' +
+    (play
+      ? choice('channel', 'Piste', Object.entries(playTracks)) +
+        choice('status', 'État', Object.entries(playStatus)) +
+        field('version', 'Version (ex. 1.11.1)') +
+        field('version_code', 'versionCode', 'number', ' step="1" min="1"')
+      : choice('status', 'Conclusion du run sur main', Object.entries(buildStatus)) +
+        field('version', 'Version (ex. 1.11.1+921)') +
+        field('sha', 'SHA complet du commit (40 caractères)', 'text', ' maxlength="40"') +
+        field('run_id', 'Identifiant du run Actions', 'number', ' step="1" min="1"')) +
+    field('note', 'Remarque', 'text', ' maxlength="160"') +
+    footer
+  );
+}
+
+export function releasePayload(kind, data, actor) {
+  const unavailable = data.status === 'unavailable';
+  const version = (data.version ?? '').trim() || null;
+  const payload = {
+    p_actor: actor,
+    p_kind: kind,
+    p_channel: kind === 'play_track' ? data.channel : 'main',
+    p_status: data.status,
+    p_version: unavailable ? null : version,
+    p_version_code: null,
+    p_sha: null,
+    p_run_id: null,
+    p_note: (data.note ?? '').trim() || null,
+  };
+  if (version && !/^[0-9]{1,3}(\.[0-9]{1,3}){1,3}(\+[0-9]{1,9})?$/.test(version))
+    return { error: 'Version attendue au format 1.11.1 ou 1.11.1+921.' };
+  if (kind === 'play_track') {
+    if (!Object.hasOwn(playTracks, data.channel)) return { error: 'Piste Play inconnue.' };
+    if (!unavailable) {
+      const code = Number(data.version_code);
+      if (!Number.isSafeInteger(code) || code < 1) return { error: 'Saisissez le versionCode.' };
+      payload.p_version_code = code;
+    }
+  } else if (!unavailable) {
+    const sha = (data.sha ?? '').trim().toLowerCase();
+    if (!SHA.test(sha)) return { error: 'Saisissez le SHA complet de 40 caractères.' };
+    payload.p_sha = sha;
+    const run = numberOrNull(data.run_id);
+    if (run != null && (!Number.isSafeInteger(run) || run < 1))
+      return { error: 'Identifiant de run invalide.' };
+    payload.p_run_id = run;
+  }
+  return { name: 'lumen_admin_cockpit_store_release', payload };
+}

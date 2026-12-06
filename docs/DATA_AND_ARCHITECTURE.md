@@ -157,6 +157,17 @@ user-owned authority table and its private originals.
 - **`real_player`:** an account that holds an internal capability stays hidden from the player list unless it also holds this capability in `lumen.internal_capabilities`. The capability grants nothing else.
 - **CI check:** `scripts/fixtures/cockpit-players-window.sql` is replayed locally only; workflows are frozen (#1039).
 
+## Cockpit capacity readings and release proofs (#1217)
+
+`20261206150000_cockpit_capacity_versions_1217.sql` is additive and administration-only. It requires the #1213 migration.
+
+- **`lumen_cockpit.capacity`:** accepts `actions` (GitHub Actions minutes, scope `account`, unit `minutes`), an explicit `unavailable` source without values, an optional cycle `cost` with `currency` (`EUR`/`USD`, cycle dates required) and a short `note`.
+- **`lumen_cockpit.capacity_history`:** the twelve latest readings per quota, for the trend only. No identity.
+- **`lumen_cockpit.release_proofs`:** operator readings of the GitHub build on `main` (full 40-character SHA, run id, conclusion) and of each Google Play track (version, versionCode, state). No identity.
+- **RPCs:** `lumen_admin_cockpit_store_capacity_reading`, `lumen_admin_cockpit_releases` (proofs plus a bounded aggregate of #1192 `native_days`, external accounts, seven days, 20 versions at most) and `lumen_admin_cockpit_store_release`. All require `analytics_cockpit`. The #1213 `store_capacity` signature delegates to the new writer.
+- **Privacy:** both new tables are declared `retain-rule` in `lumen_privacy.policy()`.
+- **CI check:** the canonical-ledger job replays the migration twice and runs `scripts/fixtures/cockpit-capacity-versions.sql`.
+
 ## Admin cockpit indexes (#962)
 
 On 22 November 2026, `lumen_admin_cockpit`, `lumen_admin_quest_metrics` and `lumen_admin_recent_players` took 9.7 s, 7.9 s and 7.3 s when measured one at a time in production. Together they exceeded the 8 s `authenticated` statement timeout, which returned HTTP 500 and SQLSTATE 57014.

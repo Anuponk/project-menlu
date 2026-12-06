@@ -1,11 +1,4 @@
-﻿import {
-  capacityNames,
-  capacityStatus,
-  number,
-  overviewCards,
-  percent,
-  shiftDate,
-} from './data.js';
+﻿import { number, overviewCards, percent, shiftDate } from './data.js';
 import {
   attribute,
   barRows,
@@ -300,37 +293,6 @@ export function premiumDetail(data, label, player) {
           h.reason,
         ),
       ),
-    )
-  );
-}
-
-export function capacity(data) {
-  const status = capacityStatus(data, new Date().toISOString());
-  const rows = Object.entries(capacityNames).map(([key, label]) => {
-    const m = data.find((r) => r.metric === key);
-    return row(
-      label,
-      m ? (m.scope === 'organization' ? 'Organisation' : 'Projet partagé') : '—',
-      m ? number(+m.consumed) + ' / ' + number(+m.quota) + ' ' + m.unit : '—',
-      m?.projected == null ? '—' : number(+m.projected) + ' ' + m.unit,
-      m?.cycle_from && m?.cycle_until ? m.cycle_from + ' → ' + m.cycle_until : '—',
-      stamp(m?.read_at),
-    );
-  });
-  return (
-    panel(
-      'Quotas par périmètre',
-      'Le seuil retient le ratio le plus contraignant parmi les relevés frais',
-      stateBadge(
-        status.color,
-        status.limiting
-          ? capacityNames[status.limiting.metric] + ' · ' + percent(status.limiting.ratio)
-          : 'Non mesuré',
-      ) +
-        table(['Quota', 'Périmètre', 'Consommé / plafond', 'Projection', 'Cycle', 'Relevé'], rows),
-    ) +
-    note(
-      'Supabase mutualisé avec SoldeZen. Un relevé de plus de 24 h reste visible avec sa date de lecture. Les limites fournisseur sont celles du relevé.',
     )
   );
 }

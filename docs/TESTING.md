@@ -3113,6 +3113,8 @@ Run node scripts/seasonal-events-tests.mjs, node scripts/organic-acquisition-tes
 
 Run `node scripts/cockpit-central-tests.mjs` and the registered Chromium suite `cockpit-central-browser-tests.mjs`. The existing canonical-ledger job creates an isolated database, applies the cockpit migration twice and runs `fixtures/cockpit-central.sql`. All accounts are synthetic. See [Cockpit Central](COCKPIT_CENTRAL_1213.md).
 
+Capacity and release proofs (#1217): run `node scripts/cockpit-operations-tests.mjs` and the registered Chromium suite `cockpit-operations-browser-tests.mjs`. The canonical-ledger job replays `20261206150000_cockpit_capacity_versions_1217.sql` twice in its own database and runs `fixtures/cockpit-capacity-versions.sql`.
+
 The sky navigation regression suite waits for the replacement document after each reload or navigation through the existing CDP helper. This avoids reading the previous document during a slow CI reload. Evaluation failures include the synthetic expression context.
 ## Scénarios QA du menu Administration
 
