@@ -46,11 +46,12 @@ export async function verifyAstronomicalRendering({send,evaluate},baseUrl){
   await send('Emulation.setTouchEmulationEnabled',{enabled:mobile,maxTouchPoints:1});
   await new Promise(resolve=>setTimeout(resolve,150));
   const checked=[];
-  // #1255: each adventure through the header's explorer (all are started, hence accessible).
-  await evaluate(`(async()=>{const wait=ms=>new Promise(r=>setTimeout(r,ms)),sky=document.getElementById('v2Sky');if(sky.dataset.mode==='detail'){sky.querySelector('.v2-detail-back').click();await wait(60)}})()`,true);
-  for(const pack of CONTENT_PACKS){
-   await evaluate(`(async()=>{const sky=document.getElementById('v2Sky');if(sky.dataset.explorer!=='true')sky.querySelector('.v2-sky-explore').click();
-    sky.querySelector('[data-v2-adventure="${pack.id}"]').click();
+  // First adventure, then one › step per adventure (all are started, hence accessible).
+  await evaluate(`(async()=>{const wait=ms=>new Promise(r=>setTimeout(r,ms)),sky=document.getElementById('v2Sky');if(sky.dataset.mode==='detail'){sky.querySelector('.v2-detail-back').click();await wait(60)}
+   for(let i=0;i<20;i++){const b=sky.querySelector('[data-v2-step="-1"]');if(!b||b.disabled)break;b.click();await wait(40)}})()`,true);
+  for(const [index,pack] of CONTENT_PACKS.entries()){
+   if(index)await evaluate(`(async()=>{const next=()=>document.querySelector('#v2Sky [data-v2-step="1"]').click();
+    next();if(document.getElementById('v2Sky').dataset.mode==='chapter')next();
     await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))})()`,true);
    assert.equal(await evaluate(`document.getElementById('adventureNotice').hidden`),true,pack.id+' is accessible to the completed profile');
    for(const entry of CONTENT_CONSTELLATIONS.filter(c=>c.packId===pack.id)){

@@ -5,6 +5,8 @@ import {
   constellationState,
   neighbourConstellation,
   questDots,
+  questJourneyRows,
+  questJourneyShapes,
   skyOverviewModel,
   skyPlace,
 } from '../src/ui/v2-sky.js';
@@ -205,4 +207,23 @@ test('#1255: four badge dots in a fixed order; gold only at 4/4, blue when solve
   }
   // Mastery alone (a grandfathered award) is not 4/4.
   assert.equal(questDots({ mastery: true }, true).tone, 'blue');
+});
+
+test('#1255 · the quest path takes as many rows as fit: 5 × 2, then 4 · 3 · 3, then 2 × 5', () => {
+  // The row counts to try, most rows first; never more than five quests on a row.
+  assert.deepEqual(questJourneyShapes(10), [5, 3, 2]);
+  assert.deepEqual(questJourneyShapes(7), [4, 3, 2]);
+  assert.deepEqual(questJourneyShapes(4), [2, 1]);
+  assert.deepEqual(questJourneyShapes(1), [1]);
+  assert.deepEqual(questJourneyShapes(0), []);
+  assert.deepEqual(questJourneyRows(10, 5), [2, 2, 2, 2, 2]);
+  assert.deepEqual(questJourneyRows(10, 3), [4, 3, 3], 'the longer row first');
+  assert.deepEqual(questJourneyRows(10, 2), [5, 5]);
+  assert.deepEqual(questJourneyRows(7, 3), [3, 2, 2]);
+  for (let count = 1; count <= 12; count++)
+    for (const rows of questJourneyShapes(count)) {
+      const shape = questJourneyRows(count, rows);
+      assert.equal(shape.reduce((sum, n) => sum + n, 0), count, 'every quest is placed once');
+      assert.ok(shape.every((n) => n >= 1), 'no empty row');
+    }
 });

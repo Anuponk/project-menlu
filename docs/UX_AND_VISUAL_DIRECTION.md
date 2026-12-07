@@ -1105,25 +1105,27 @@ Le Ciel réel », with the adventure's place in that chapter (« Aventure 1 / 9 
 rest of the game keeps its existing navigation.
 
 - **Mon ciel V2 (#1228, superseded by #1255).** There is no longer a chapter page
-  between adventures 9 and 10: the constellation carousel continues from the last
-  constellation of Chapter I to the first one of Chapter II when the map holds it
-  (see below). Until every canonical quest of Chapter I is complete, Chapter II is
-  absent from the map: the carousel ends there and the explorer states the access
-  condition. After completion the explorer offers to replay the celebration in the
-  finished chapter's block. Les Abysses is « Chapitre II · Le Ciel imaginaire ·
-  Aventure 1 / 10 » and uses the existing Premium access and offer. Direct access,
-  resume and the first celebration's Explore action keep their destinations. The
-  voluntary replay starts from the opening scene. Skip, Close, Escape and system
-  Back return to the explorer, without updating the first-announcement marker. Gold
-  on an adventure requires all its quests and all eligible badges.
-- **V2 touch portrait (#1235, #1255).** The header, the constellation carousel, the
-  quest panel and the tiles of a locked adventure step the same carousel with a
-  horizontal swipe. Ten quests use 4/3/3 when the entire panel fits above the
-  navigation, otherwise 5/5 with vertical scrolling where needed. Quests, records
-  and badge dots share one view. « Badges ⓘ » opens the rules dialog.
+  between adventures 9 and 10: the adventure arrows and the constellation carousel
+  continue from the end of Chapter I to the start of Chapter II when the map holds
+  it (see below). Until every canonical quest of Chapter I is complete, Chapter II
+  is absent from the map: the carousel ends there and the chapter list states the
+  access condition. After completion the chapter list offers to replay the
+  celebration on the finished chapter's row. Les Abysses is « Chapitre II · Aventure
+  1 / 10 » under the chapter selector and uses the existing Premium access and
+  offer. Direct access, resume and the first celebration's Explore action keep
+  their destinations. The voluntary replay starts from the opening scene. Skip,
+  Close, Escape and system Back return to Mon ciel, without updating the
+  first-announcement marker. Gold on an adventure requires all its quests and all
+  eligible badges.
+- **V2 touch portrait (#1235, #1255).** A horizontal swipe on the adventure band
+  changes adventure; on the constellation carousel, the quest panel and the tiles
+  of a locked adventure it steps the constellation carousel. Quests follow a
+  winding path whose rows adapt to the free height so that nothing scrolls (see
+  #1255 below). Quests, records and badge dots share one view. « Badges ⓘ » opens
+  the rules dialog.
 - **V2 filter (#1238).** A single « À compléter » button at the right of the
   constellation heading applies to both the constellations of the carousel (whole
-  sky) and the quest rows. Its pressed state follows the carousel and the explorer.
+  sky) and the quest rows. Its pressed state follows the carousel.
   « Quête suivante » uses the same completion criterion and existing access
   checks. The adventure and constellation statistics use the full scope.
 - **Imaginary cards** keep their name, state and percentage. The drawing is replaced
@@ -1167,37 +1169,51 @@ rest of the game keeps its existing navigation.
   Chapitre II dans Mon ciel » plays the transition and, on « Explorer », shows the
   staged adventure in Mon ciel until Mon ciel is opened again. Nothing is written.
 
-## Mon ciel V2 · continuous navigation and compact badges (#1255)
+## Mon ciel V2 · chapter selector, continuous navigation and compact badges (#1255)
 
-Owner spec of 6 December 2026, from the production V2 (no redesign from scratch;
-V1 unchanged). Hierarchy: chapter > adventure > constellation > quest; every count
-and position comes from the map model (`skyPlace`, `neighbourConstellation`).
+Owner spec of 6 December 2026, reworked on 7 December after the owner's test of the
+first version (merged header + explorer, rejected: changing chapter was not
+discoverable) and validated on a mock-up before any interface change. Starts from
+the production V2 (no redesign from scratch; V1 unchanged). Hierarchy: chapter >
+adventure > constellation > quest, one level per line of the same screen; every
+count and position comes from the map model (`skyPlace`, `neighbourConstellation`).
 
-- **Merged header.** One compact band at the top: chapter (always), adventure name,
-  « Aventure n / N » within the chapter, integer progress with its explanation,
-  rank and « Classement » (portrait; « Voir le classement » on desktop, opening the
-  adventure ranking), quests and badges counters, « ✦ Maîtrisée » when mastered.
-  Ranking and counters wrap on narrow screens or large text. The adventure arrows,
-  the page dots and the « Balaye pour changer d’aventure » hint are gone.
-- **Explorer.** The header is a button (aria-expanded) that opens, in place of the
-  carousel, the chapters, their adventures (position, quests, integer %, lock or
-  mastery) and, per adventure, its constellations: one gesture reaches an adventure
-  or a constellation. Close and Escape return to the header. A chapter absent from
-  the map says how it opens; the finished chapter carries « Revoir la célébration »;
-  the Premium strip and the eight mystery chapters III–X (#1240) live here, at the
-  end, where they no longer interrupt browsing. No intermediate screen is required.
-- **One carousel.** In portrait, ‹ › around three slides step one constellation of
-  one continuous sky: after the last constellation of an adventure comes the first
-  one of the next adventure, also across chapters; symmetric backwards; disabled at
-  both ends of the sky (no wrap). A neighbour from another adventure has a dashed
-  edge; landing in another adventure or chapter replays a short header transition
-  (none under reduced motion) and is announced politely to assistive technologies.
-  On desktop the detail arrows follow the same sequence and the overview has no
-  swipe (a horizontal drag never opens a card). Browsing unlocks nothing.
-- **Locked adventures.** Reached by the carousel or the explorer, a catalogue
-  adventure stays in place: its « Découvrir Premium » strip under the header (the
+- **Chapter selector.** In Mon ciel the app header shows, in place of the « Mon
+  ciel » title, a drop-down button with the current chapter (« Chapitre I » over
+  « Le Ciel réel », aria-expanded). Its list holds every published chapter: the
+  current one (✓), an open one (quests and integer %; one tap goes to the
+  adventure last seen there, otherwise its first), a closed one (lock and access
+  condition, not a button). The finished chapter's row carries « Revoir la
+  célébration »; the Premium strip and the eight mystery chapters III–X (#1240)
+  close the list, where they do not interrupt browsing. Escape, a tap outside and
+  a choice close it and return focus to the button. When the header is covered
+  (QA banner), the same selector is the first line of Mon ciel.
+- **Adventure band (as in production).** Adventure name, ‹ › arrows, « Chapitre I
+  · Aventure n / N », integer progress with its explanation, rank and ranking
+  link, quests and badges counters, « ✦ Maîtrisée »; page dots and the « Balaye
+  pour changer d’aventure » hint in portrait. The arrows now cross chapters: after
+  the last adventure of a chapter comes the first one of the next, and back. At
+  the last adventure of the map, › opens the chapter list when a published chapter
+  is still closed, and is disabled otherwise; ‹ is disabled on the first adventure.
+- **Constellation carousel (as in production, continuous).** In portrait, ‹ ›
+  around three slides step one constellation of one continuous sky: after the last
+  constellation of an adventure comes the first one of the next adventure, also
+  across chapters; symmetric backwards; disabled at both ends of the sky (no
+  wrap). A neighbour from another adventure has a dashed edge; landing in another
+  adventure or chapter replays a short transition of the band (none under reduced
+  motion), updates the chapter selector and is announced politely to assistive
+  technologies. On desktop the detail arrows follow the same sequence; a swipe on
+  the overview changes adventure. Browsing unlocks nothing.
+- **Locked adventures.** Reached by the arrows or the carousel, a catalogue
+  adventure stays in place: its « Découvrir Premium » strip under the band (the
   only shop entry, as a dialog), the carousel, and every constellation as tiles
   (#1240). A temporarily unverifiable adventure keeps its existing notice.
+- **Winding quest path.** In portrait the quests of the constellation are circles
+  on one path that snakes from row to row (left to right, then right to left), lit
+  up to the last solved quest. The number of rows adapts to the free height so
+  that the screen never scrolls when a shape fits: ten quests use 2 per row on a
+  tall screen, 4/3/3 at 390×844, 5/5 on a short one (`questJourneyShapes`,
+  `questJourneyRows`; the tallest shape that fits wins, recomputed on resize).
 - **Position memory.** The selected constellation is kept between tabs and after a
   quest; the filter skips mastered constellations everywhere. When it hides a whole
   adventure, the arrows still reach the nearest visible constellations.

@@ -37,10 +37,7 @@ async function selectConstellation(q){
  assert.notEqual(await evaluate(`(async()=>{const wait=ms=>new Promise(r=>setTimeout(r,ms)),sky=document.getElementById('v2Sky');
   if(sky.dataset.mode==='detail'){sky.querySelector('.v2-detail-back')?.click();await wait(60)}
   const card=()=>sky.querySelector('.v2-card[data-constellation-id="${q.constellationId}"]');
-  // #1255: another adventure is reached through the header's explorer.
-  if(!card()){sky.querySelector('.v2-sky-explore')?.click();
-   for(let i=0;i<80&&!sky.querySelector('[data-v2-explore-constellation="${q.constellationId}"]');i++){const t=sky.querySelector('.v2-explorer-toggle[aria-expanded="false"]');if(!t)break;t.click()}
-   sky.querySelector('[data-v2-explore-constellation="${q.constellationId}"]')?.closest('.v2-explorer-adventure').querySelector('.v2-explorer-go').click();await wait(40)}
+  for(const dir of ['-1','1'])for(let i=0;i<14&&!card();i++){const b=sky.querySelector('[data-v2-step="'+dir+'"]');if(!b||b.disabled)break;b.click();await wait(40)}
   if(!card())return 'no card';card().click();await wait(80);return sky.dataset.mode})()`,true),'no card','V2 constellation '+q.constellationId);
 }
 async function selectQuest(q){

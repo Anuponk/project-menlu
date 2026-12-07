@@ -2009,7 +2009,7 @@ const v2Shell=createV2Shell({document,t,onRankings:()=>openV2Rankings(),
   if(isV2Visible(document.getElementById('socialHub')))return {label:t('v2.navSocial')};
   if(!document.getElementById('mapModal').hidden)return v2Sky?.detail()
    ?{label:'‹ '+t('sky.title'),back:()=>document.querySelector('#v2Sky .v2-detail-back')?.click()}
-   :{label:t('sky.title')};
+   :{label:t('sky.title'),node:qaActive?null:v2Sky?.chapterSelector()??null};
   if(socialChallenge?.daily)return {label:t(socialChallenge.training?'v2.compTraining':'daily.title')};
   const q=canonicalActiveQuest??canonicalQuestForLegacy(levelIndex);
   if(!q)return {label:t('v2.navPlay')};
@@ -7141,6 +7141,8 @@ function ensureV2Sky(){
  },
  factButton:entry=>skyNavigation.createFactButton(entry),
  guide:currentSkyGuide,
+ // The QA banner covers the V2 header: the chapter list then shows at the top of Mon ciel.
+ chapterInHeader:()=>!qaActive,
  renderGuide:guide=>renderSkyGuide(document,t,guide,{onDismiss:dismissSkyGuide}),
  // « Badges ⓘ » opens the existing rules panel; closing it returns focus to that button.
  onBadgeRules:origin=>openBadgeRules(origin)});

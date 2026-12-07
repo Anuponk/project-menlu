@@ -410,13 +410,20 @@ export function createV2Shell({
     }
     if (!visible('v2Competition')) {
       const heading = getHeading();
-      const label = doc.createElement(heading.back ? 'button' : 'strong');
-      label.textContent = heading.label;
-      if (heading.back) {
-        label.type = 'button';
-        label.onclick = heading.back;
+      if (heading.node) {
+        // #1255: a screen may place its own control (Mon ciel's chapter list). The same
+        // node stays in place across renders, so it keeps its focus and its open list.
+        if (context.firstChild !== heading.node || context.childNodes.length !== 1)
+          context.replaceChildren(heading.node);
+      } else {
+        const label = doc.createElement(heading.back ? 'button' : 'strong');
+        label.textContent = heading.label;
+        if (heading.back) {
+          label.type = 'button';
+          label.onclick = heading.back;
+        }
+        context.replaceChildren(label);
       }
-      context.replaceChildren(label);
     }
     nav.hidden = !state.navVisible;
     root.dataset.v2Nav = state.navVisible ? 'on' : 'off';

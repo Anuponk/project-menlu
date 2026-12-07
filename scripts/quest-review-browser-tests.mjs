@@ -10,13 +10,12 @@ const openQuest = async (questId) => {
   for (let i = 0; i < 100 && !(await evaluate('!!window.lumenDiagnostics?.uxArrived?.()')); i++) await sleep(50);
   return openV2Quest(evaluate, { constellationId: 'real-01', questId });
 };
-// A locked adventure is reached from the V2 explorer and opens its offer through its strip.
+// A locked adventure is reached with the V2 « next adventure » arrow and opens its offer (D18).
 const openLockedAdventure = () => evaluate(`(async()=>{const wait=ms=>new Promise(r=>setTimeout(r,ms));
   document.querySelector('#v2Nav [data-v2-tab="sky"]').click();await wait(80);const sky=document.getElementById('v2Sky');
   if(sky.dataset.mode==='detail'){sky.querySelector('.v2-detail-back')?.click();await wait(60)}
   // #1240: a locked adventure opens in place; its « Découvrir Premium » strip opens the shop.
-  // #1255: reached through the header's explorer (no adventure arrows).
-  if(sky.dataset.locked!=='true'){sky.querySelector('.v2-sky-explore').click();sky.querySelector('.v2-explorer-adventure[data-state="locked"] .v2-explorer-go')?.click();await wait(60)}
+  for(let i=0;i<12&&sky.dataset.locked!=='true';i++){const b=sky.querySelector('[data-v2-step="1"]');if(!b||b.disabled)break;b.click();await wait(60)}
   if(!document.getElementById('adventureNotice').hidden)throw Error('#1240: browsing must never open the shop');
   sky.querySelector('.v2-premium-banner')?.click();await wait(60)})()`, true);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
