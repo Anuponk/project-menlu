@@ -1178,6 +1178,15 @@ the production V2 (no redesign from scratch; V1 unchanged). Hierarchy: chapter >
 adventure > constellation > quest, one level per line of the same screen; every
 count and position comes from the map model (`skyPlace`, `neighbourConstellation`).
 
+- **One screen on every device (owner's review of 8 December).** Phone, tablet and
+  computer show the same single screen: chapter list, adventure band, constellation
+  carousel, then the quests of the selected constellation. The former grid of
+  constellation cards and the separate constellation screen (with its « ‹ Mon
+  ciel » back) no longer exist; Mon ciel opens on the current constellation. On a
+  wide window the same column is centred (46 rem at most) and the carousel shows
+  two neighbours on each side instead of one. The adventure band keeps the look it
+  had on each device (touch portrait or not).
+
 - **Chapter selector.** In Mon ciel the app header shows, in place of the « Mon
   ciel » title, a drop-down button with the current chapter (« Chapitre I » over
   « Le Ciel réel », aria-expanded). Its list holds every published chapter: the
@@ -1186,8 +1195,9 @@ count and position comes from the map model (`skyPlace`, `neighbourConstellation
   condition, not a button). The finished chapter's row carries « Revoir la
   célébration »; the Premium strip and the eight mystery chapters III–X (#1240)
   close the list, where they do not interrupt browsing. Escape, a tap outside and
-  a choice close it and return focus to the button. When the header is covered
-  (QA banner), the same selector is the first line of Mon ciel.
+  a choice close it and return focus to the button. Under 600 px the header has no
+  room for the chapter name: the selector is then the first line of Mon ciel, on
+  one full-width line (also when the QA banner covers the header).
 - **Adventure band (as in production).** Adventure name, ‹ › arrows, « Chapitre I
   · Aventure n / N », integer progress with its explanation, rank and ranking
   link, quests and badges counters, « ✦ Maîtrisée »; page dots and the « Balaye
@@ -1202,18 +1212,20 @@ count and position comes from the map model (`skyPlace`, `neighbourConstellation
   wrap). A neighbour from another adventure has a dashed edge; landing in another
   adventure or chapter replays a short transition of the band (none under reduced
   motion), updates the chapter selector and is announced politely to assistive
-  technologies. On desktop the detail arrows follow the same sequence; a swipe on
-  the overview changes adventure. Browsing unlocks nothing.
+  technologies. A horizontal swipe on the band changes adventure; anywhere else on
+  the screen it steps the carousel. Browsing unlocks nothing.
 - **Locked adventures.** Reached by the arrows or the carousel, a catalogue
   adventure stays in place: its « Découvrir Premium » strip under the band (the
   only shop entry, as a dialog), the carousel, and every constellation as tiles
   (#1240). A temporarily unverifiable adventure keeps its existing notice.
-- **Winding quest path.** In portrait the quests of the constellation are circles
+- **Winding quest path.** The quests of the constellation are circles
   on one path that snakes from row to row (left to right, then right to left), lit
   up to the last solved quest. The number of rows adapts to the free height so
   that the screen never scrolls when a shape fits: ten quests use 2 per row on a
-  tall screen, 4/3/3 at 390×844, 5/5 on a short one (`questJourneyShapes`,
-  `questJourneyRows`; the tallest shape that fits wins, recomputed on resize).
+  tall screen, 4/3/3 at 390×844, 5/5 on a short one and, where the panel is wide
+  enough (a computer with little height, 1280×720), all ten on one row
+  (`questJourneyShapes`, `questJourneyRows`; the tallest shape that fits wins,
+  recomputed on resize).
 - **Position memory.** The selected constellation is kept between tabs and after a
   quest; the filter skips mastered constellations everywhere. When it hides a whole
   adventure, the arrows still reach the nearest visible constellations.

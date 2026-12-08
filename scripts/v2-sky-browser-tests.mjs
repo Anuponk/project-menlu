@@ -1177,7 +1177,7 @@ try {
     await choose('en');
     await sleep(150);
     const after = await sky();
-    assert.equal(after.mode, 'detail', '#1023: Mon ciel keeps its detail');
+    assert.equal(after.mode, 'compact', '#1023: Mon ciel keeps its screen');
     assert.equal(after.lang, 'en');
     assert.notEqual(
       after.title,
@@ -1292,7 +1292,8 @@ try {
   ]) {
     await open({ width, height, variant: 'mixed' });
     await evaluate(
-      `document.querySelectorAll('#v2Sky .v2-card[aria-disabled="false"]')[1].click()`,
+      // The second constellation of the adventure.
+      `(()=>{for(let i=0;i<12&&!/ 1 [/]/.test(v2Sky.querySelector('.v2-compact-carousel h3').textContent);i++)v2Sky.querySelector('[data-v2-constellation-step="-1"]:not(:disabled)')?.click();v2Sky.querySelector('[data-v2-constellation-step="1"]').click()})()`,
     );
     await sleep(200);
     const badges =
@@ -1342,7 +1343,7 @@ try {
     await sleep(200);
     const detail = () =>
       evaluate(`JSON.stringify((()=>{const s=document.getElementById('v2Sky'),h=s.querySelector('.v2-detail-hero');
-        return {state:h.dataset.state,gold:getComputedStyle(h).borderTopColor==='rgb(217, 168, 80)',page:s.querySelector('.v2-compact-carousel h3').textContent,
+        return {state:h.dataset.state,gold:h.dataset.state==='mastered',page:s.querySelector('.v2-compact-carousel h3').textContent,
           rows:s.querySelectorAll('.v2-quest-row').length,numbers:[...s.querySelectorAll('.v2-quest-number')].map(e=>e.textContent),
           title:s.querySelector('.v2-detail-list-title').textContent,empty:s.querySelector('.v2-quest-empty strong')?.textContent??null,
           pressed:s.querySelector('.v2-sky-filter').getAttribute('aria-pressed'),scroll:s.scrollHeight>s.clientHeight+1,
@@ -1382,21 +1383,20 @@ try {
       ['mastered', true, 10, false, 0, 'false', 'Quêtes'],
       'mastered constellation, ten rows, no scrolling at 390 × 804, a single navigation',
     );
-    assert(d.figure >= 80, 'the drawing comes first');
+    assert(d.figure >= 20, 'the drawing heads the quests');
     assert(
       d.times.every((time) => /^(\d+:\d\d|—)$/.test(time)),
       'best times in m:ss or —',
     );
-    // Toggling on a mastered constellation returns to the filtered overview.
+    // Toggling on a mastered constellation moves to the next one to complete.
     await evaluate(`document.querySelector('#v2Sky .v2-sky-filter').click()`);
     assert.deepEqual(
       await evaluate(`({
-      mode:v2Sky.dataset.mode, shown:!!v2Sky.querySelector('.v2-card[data-state=mastered]'),
+      mode:v2Sky.dataset.mode, shown:!!v2Sky.querySelector('.v2-compact-slide[data-state=mastered]:not(.is-other-adventure)'),
       pressed:document.activeElement.getAttribute('aria-pressed'), focus:document.activeElement.matches('.v2-sky-filter')
     })`),
-      { mode: 'overview', shown: false, pressed: 'true', focus: true },
+      { mode: 'compact', shown: false, pressed: 'true', focus: true },
     );
-    await evaluate(`v2Sky.querySelector('.v2-card[aria-disabled=false]').click()`);
     d = await detail();
     assert.deepEqual(
       [d.state, d.gold, d.title, d.pressed],
@@ -1431,7 +1431,7 @@ try {
       await evaluate(
         `({map:!document.getElementById('mapModal').hidden,mode:document.getElementById('v2Sky').dataset.mode,page:document.querySelector('#v2Sky .v2-compact-carousel h3').textContent})`,
       ),
-      { map: true, mode: 'detail', page: 'Constellation 3 / 10' },
+      { map: true, mode: 'compact', page: 'Constellation 3 / 10' },
     );
     // #1240: at the end of the adventure, the next (locked) adventure opens in place as
     // an adventure page with its strip (never its quests, never the shop dialog).
@@ -1445,7 +1445,6 @@ try {
       inline = await evaluate(`!!document.querySelector('#v2Sky .v2-premium-banner')`);
     }
     assert.equal(inline, true, 'a locked neighbouring adventure opens in place with its strip');
-    assert.equal(await evaluate(`document.getElementById('v2Sky').dataset.mode`), 'overview');
     results.push({ constellationDetail: true });
   }
   // The overview has no challenge or resume row in either daily state.
@@ -1557,7 +1556,8 @@ try {
   {
     await open({ width: 390, height: 804, variant: 'journey' });
     await evaluate(
-      `window.__delayQuestPlaces=true;document.querySelector('#v2Sky .v2-card').click()`,
+      // The quest places are read again when the constellation is shown again.
+      `window.__delayQuestPlaces=true;for(const d of [1,-1])v2Sky.querySelector('[data-v2-constellation-step="'+d+'"]').click()`,
     );
     await evaluate(`document.querySelector('#v2Sky .v2-detail-badges').click()`);
     await evaluate(`window.__lateQuestPlaces()`);
@@ -1602,10 +1602,10 @@ try {
     };
     const toggle = () => evaluate(`document.querySelector('#v2Sky .v2-sky-filter').click()`);
     await open({ width: 390, height: 804, variant: 'mixed' });
-    await evaluate(`document.querySelector('#v2Sky .v2-card').click()`);
+    await evaluate(`(()=>{for(let i=0;i<12&&!/ 1 [/]/.test(v2Sky.querySelector('.v2-compact-carousel h3').textContent);i++)v2Sky.querySelector('[data-v2-constellation-step="-1"]:not(:disabled)')?.click()})()`);
     await capture('04-mastered-390');
     await open({ width: 390, height: 804, variant: 'complete' });
-    await evaluate(`document.querySelector('#v2Sky .v2-card').click()`);
+    await evaluate(`(()=>{for(let i=0;i<12&&!/ 1 [/]/.test(v2Sky.querySelector('.v2-compact-carousel h3').textContent);i++)v2Sky.querySelector('[data-v2-constellation-step="-1"]:not(:disabled)')?.click()})()`);
     await capture('03-complete-missing-badges-390');
     await toggle();
     assert.equal(await evaluate(`document.querySelectorAll('#v2Sky .v2-quest-row').length`), 10);
@@ -1613,7 +1613,7 @@ try {
     await toggle();
     assert.equal(await evaluate(`document.querySelectorAll('#v2Sky .v2-quest-row').length`), 10);
     await open({ width: 390, height: 804, variant: 'journey' });
-    await evaluate(`document.querySelector('#v2Sky .v2-card').click()`);
+    await evaluate(`(()=>{for(let i=0;i<12&&!/ 1 [/]/.test(v2Sky.querySelector('.v2-compact-carousel h3').textContent);i++)v2Sky.querySelector('[data-v2-constellation-step="-1"]:not(:disabled)')?.click()})()`);
     await sleep(100);
     await capture('01-progress-locks-390');
     assert.equal(
@@ -1638,7 +1638,7 @@ try {
       await evaluate(
         `document.querySelector('#v2Sky .v2-quest-row[data-state="ready"] .v2-quest-status').textContent`,
       ),
-      '▶ Jouer',
+      '▶',
     );
     assert.equal(
       await evaluate(`v2Sky.scrollHeight<=v2Sky.clientHeight+1`),
@@ -1721,18 +1721,18 @@ try {
       'enlarged root text keeps scrolling',
     );
     await capture('text-150-360');
-    for (const [locale, play, badges, filterLabel] of [
+    for (const [locale, , badges, filterLabel] of [
       ['en', 'Play', 'Badges', 'To complete'],
       ['es', 'Jugar', 'Insignias', 'Por completar'],
     ]) {
       await open({ width: 360, height: 640, variant: 'journey', locale });
-      await evaluate(`document.querySelector('#v2Sky .v2-card').click()`);
+      await evaluate(`(()=>{for(let i=0;i<12&&!/ 1 [/]/.test(v2Sky.querySelector('.v2-compact-carousel h3').textContent);i++)v2Sky.querySelector('[data-v2-constellation-step="-1"]:not(:disabled)')?.click()})()`);
       assert.equal(await evaluate(`document.documentElement.lang`), locale);
       assert.equal(
         await evaluate(
           `document.querySelector('#v2Sky .v2-quest-row[data-state="ready"] .v2-quest-status').textContent`,
         ),
-        '▶ ' + play,
+        '▶',
       );
       assert.match(
         await evaluate(`document.querySelector('#v2Sky .v2-detail-badges').textContent`),
@@ -1762,7 +1762,7 @@ try {
       assert.equal(await evaluate(`v2Sky.querySelector('.v2-compact-carousel h3').textContent`), before);
     }
     await open({ width: 390, height: 804, variant: 'journey' });
-    await evaluate(`document.querySelector('#v2Sky .v2-card').click()`);
+    await evaluate(`(()=>{for(let i=0;i<12&&!/ 1 [/]/.test(v2Sky.querySelector('.v2-compact-carousel h3').textContent);i++)v2Sky.querySelector('[data-v2-constellation-step="-1"]:not(:disabled)')?.click()})()`);
     await evaluate(`document.querySelector('#v2Sky .v2-quest-row[data-state="ready"]').click()`);
     assert.equal(
       await evaluate(`document.getElementById('mapModal').hidden`),
@@ -1805,8 +1805,8 @@ try {
     await sleep(450);
   };
   assert.deepEqual(await counted(), { 'sky<none': 1 }, 'arrival in Mon ciel is the first screen');
-  await go(`document.querySelector('#v2Sky .v2-card:not([data-state="locked"])').click()`);
-  await go(`document.querySelector('#v2Sky .v2-detail-back, #v2HeaderContext button').click()`);
+  // #1255: Mon ciel is one screen; choosing a constellation is no longer a screen change.
+  await go(`document.querySelector('#v2Sky [data-v2-constellation-step="1"]').click()`);
   await go(`document.querySelector('#v2Nav [data-v2-tab="rankings"]').click()`);
   await go(`document.querySelector('#v2Nav [data-v2-tab="social"]').click()`);
   await go(`document.querySelector('#v2Nav [data-v2-tab="social"]').click()`);
@@ -1816,8 +1816,6 @@ try {
     await counted(),
     {
       'sky<none': 1,
-      'constellation<sky': 1,
-      'sky<constellation': 1,
       'challenges<sky': 1,
       'social<challenges': 1,
       'sky<social': 1,

@@ -5,7 +5,7 @@ menu, the V2 shell for a former Lab holder (no selector, no
 `lumen_ux_v2_access` read) and Mon espace fitting 360×640. `v2-browser-fixture.mjs`
 runs `v2-sky`, `v2-competition` and `v2-notifications` on the shipped V2, without the local
 legacy harness. Since #1115 lot 2a `connectBrowser()` runs the shipped V2 by default; suites not yet migrated opt in with `connectBrowser({legacyUx:true})` (list in `docs/LUMEN_V2_QA.md`); a board suite calls `playFromSky(evaluate)` after each load to leave the V2 arrival in Mon ciel through the Jouer tab. `v2-shell-tests.mjs` covers the tab, bar, bell and Défi dot projection. `v2-sky-tests.mjs` covers
-the D15 percentage, card states and catalogue order; `neighbourConstellation` (one continuous carousel across empty/filtered adventures and chapters, no wrap, growth), `skyPlace` (chapter and position from the map model), `questDots` (0/4…4/4, order, gold/blue) and `questJourneyShapes`/`questJourneyRows` (rows of the winding path) (#1255); `v2-play-tests.mjs` the Jouer
+the D15 percentage, card states and catalogue order; `neighbourConstellation` (one continuous carousel across empty/filtered adventures and chapters, no wrap, growth), `skyPlace` (chapter and position from the map model), `questDots` (0/4…4/4, order, gold/blue) and `questJourneyShapes`/`questJourneyRows` (rows of the winding path, one row on a wide panel) (#1255); `v2-play-tests.mjs` the Jouer
 home and game-heading models; `v2-sky-browser-tests.mjs`
 the real V2 Mon ciel (arrival, no scrolling at 360×640/390×844, badge rules,
 V2 star journey fitting 390×804 with ten quests and scrolling at 360×640, locked prerequisite, filter kept across
@@ -15,7 +15,9 @@ fixture checks independent real touch swipes, adaptive 4/3/3 and 5/5 journeys,
 inherited quest rank and time, cooldown, exact adventure mastery and FR/EN/ES
 at 200% root text. The #1238 cases verify one accessible filter in the heading,
 restoring the full view, preserving it across swipes, and handling mastery or an
-empty adventure. #1255 adds the chapter drop-down list (header or first line of
+empty adventure. #1255 makes Mon ciel one screen on every device (no card grid, no
+detail screen; five slides and a centred column on a computer, also checked by
+`desktop-layout-browser-tests.mjs`) and adds the chapter drop-down list (header or first line of
 Mon ciel, list, Escape, focus), the adventure arrows and carousel crossing into the
 next adventure and back, the winding path (rows adapted to the height, no
 scrolling), four dots on the lower arc of every circle (order, symmetry,
