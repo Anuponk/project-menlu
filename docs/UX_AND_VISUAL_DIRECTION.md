@@ -1226,6 +1226,19 @@ count and position comes from the map model (`skyPlace`, `neighbourConstellation
   enough (a computer with little height, 1280×720), all ten on one row
   (`questJourneyShapes`, `questJourneyRows`; the tallest shape that fits wins,
   recomputed on resize).
+- **No scrolling by construction (owner's mock-up, 8 December 2026).** The screen
+  is a column whose quest panel takes the height that is left. On a phone-shaped
+  window (`data-band="compact"`) that runs short of height, the screen sheds
+  secondary content by tiers instead of scrolling. *Tight* (under 700 px high):
+  lower constellation tiles (drawing still at least 30 px), no badge legend, no
+  first-visit swipe hint, the « n/N quêtes » count left out of the panel title,
+  and « Fiche astronomique » as a book icon in place of the small drawing.
+  *Very small* (under 600 px high): the adventure band keeps its name, arrows and
+  progress bar (ranking link and counters left out), constellations are labels
+  without a drawing (two lines at most), « À compléter » is its icon, quest ranks
+  and times are left out. Touch targets keep their size, the adventure title is
+  never cut, every control keeps its accessible name. Scrolling remains the last
+  resort (very large text, an unusually long title), never a clipped screen.
 - **Position memory.** The selected constellation is kept between tabs and after a
   quest; the filter skips mastered constellations everywhere. When it hides a whole
   adventure, the arrows still reach the nearest visible constellations.
