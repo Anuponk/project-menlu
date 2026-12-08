@@ -233,6 +233,29 @@ export async function verifySkyChapterNavigation({ open, send, evaluate, sleep }
     ),
     CHAPTERS[0].id,
   );
+  // Owner's mock-up (8 December 2026): one line per chapter, two columns — the chapter
+  // and its progress, then « Revoir » on the same line, under its heading.
+  const lines = await evaluate(`(()=>{const m=document.getElementById('v2ChapterMenu'),mid=e=>{const r=e.getBoundingClientRect();return r.top+r.height/2};
+    const b=m.querySelector('.v2-chapter-replay'),go=b.closest('.v2-chapter-item').querySelector('.v2-chapter-go');
+    const rows=[...m.querySelectorAll('.v2-chapter-item,.v2-future-chapter')].map(e=>e.getBoundingClientRect());
+    return {sameLine:Math.abs(mid(b)-mid(go))<3,right:b.getBoundingClientRect().left>=go.getBoundingClientRect().right-1,
+      label:b.textContent,name:b.getAttribute('aria-label'),columns:[...m.querySelectorAll('.v2-chapter-columns span')].map(e=>e.textContent),
+      oneLineEach:rows.every((r,i)=>!i||r.top>=rows[i-1].bottom-1),count:rows.length,
+      premiumLast:m.lastElementChild.classList.contains('v2-premium-banner')||!m.querySelector('.v2-premium-banner')}})()`);
+  assert.deepEqual(
+    lines,
+    {
+      sameLine: true,
+      right: true,
+      label: '✦ Revoir',
+      name: 'Revoir la célébration · Chapitre I · Le Ciel réel',
+      columns: ['Chapitre', 'Célébration'],
+      oneLineEach: true,
+      count: 10,
+      premiumLast: true,
+    },
+    'chapter list: one line per chapter, the celebration in its own column',
+  );
   await click(replay);
   assert.deepEqual(
     await evaluate(`(()=>{
@@ -367,7 +390,7 @@ export async function verifySkyChapterNavigation({ open, send, evaluate, sleep }
     assert.notEqual((await head()).chapter, title);
     assert.equal(await filtered(), 'true');
     await openMenu();
-    assert.equal(await evaluate(`document.querySelector(${JSON.stringify(replay)}).textContent`), action);
+    assert.equal(await evaluate(`document.querySelector(${JSON.stringify(replay)}).getAttribute('aria-label').split(' · ')[0]`), action);
     await click(replay);
     await click('#chapterTransition .chapter-skip');
     await until('!history.state?.lumenChapterReplay');
