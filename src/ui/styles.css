@@ -3286,6 +3286,8 @@ html[data-ux="v2"] #v2Sky[data-mode="compact"]:not([hidden]){padding-inline:max(
 #v2Sky > .v2-chapter-select .v2-chapter-name{grid-area:1/2;text-align:left}
 #v2Sky > .v2-chapter-select .v2-chapter-kicker + .v2-chapter-name ~ .v2-chapter-chevron{grid-area:1/3}
 #v2Sky:has(> .v2-chapter-select) .v2-compact-pages{margin-top:5px}
+/* The first-visit swipe hint replaces the page dots for its few seconds, so it never makes the single screen scroll. */
+#v2Sky:has(> .v2-chapter-select):has(> .v2-sky-hint) .v2-compact-pages{display:none}
 #v2Sky:has(> .v2-chapter-select) .v2-compact-carousel{margin-block:0 6px}
 #v2Sky:has(> .v2-chapter-select) .v2-compact-panel[data-quest-rows="3"] .v2-quest-rows{row-gap:.7rem}
 #v2Sky:has(> .v2-chapter-select) .v2-compact-panel[data-quest-rows="3"] .v2-quest-journey{padding-block:8px 10px}
