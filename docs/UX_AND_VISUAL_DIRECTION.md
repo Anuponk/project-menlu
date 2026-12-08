@@ -1192,9 +1192,13 @@ count and position comes from the map model (`skyPlace`, `neighbourConstellation
   « Le Ciel réel », aria-expanded). Its list holds every published chapter: the
   current one (✓), an open one (quests and integer %; one tap goes to the
   adventure last seen there, otherwise its first), a closed one (lock and access
-  condition, not a button). The finished chapter's row carries « Revoir la
-  célébration »; the Premium strip and the eight mystery chapters III–X (#1240)
-  close the list, where they do not interrupt browsing. Escape, a tap outside and
+  condition, not a button). The list has one line per chapter and two columns
+  (owner's mock-up, 8 December 2026): « Chapitre » (name and progress) and
+  « Célébration », where a finished chapter carries « ✦ Revoir » on its own line
+  (accessible name « Revoir la célébration · chapter »); the column heading is
+  shown only when a celebration can be seen again. The eight mystery chapters
+  III–X (#1240) follow, one dimmed line each, then the Premium strip closes the
+  list. On a small screen the list scrolls inside its frame. Escape, a tap outside and
   a choice close it and return focus to the button. Under 600 px the header has no
   room for the chapter name: the selector is then the first line of Mon ciel, on
   one full-width line (also when the QA banner covers the header).

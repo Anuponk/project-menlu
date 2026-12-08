@@ -655,8 +655,11 @@ export function createV2Sky({
       // #1228: the celebration of a finished chapter can be seen again from here.
       const followed = !!chapter && blocks.some((other) => other.item && other.chapter?.number === chapter.number + 1);
       if (scope.complete && followed && chapterComplete()) {
-        const replay = el('button', 'v2-chapter-replay', t('chapter.replay'));
+        // Its own column: a short label under the « Célébration » heading, the full
+        // sentence for assistive technologies.
+        const replay = el('button', 'v2-chapter-replay', '✦ ' + t('chapter.replayShort'));
         replay.type = 'button';
+        replay.setAttribute('aria-label', t('chapter.replay') + ' · ' + label);
         replay.setAttribute('aria-haspopup', 'dialog');
         replay.addEventListener('click', () => {
           openChapterMenu(false, { focus: false });
@@ -666,15 +669,18 @@ export function createV2Sky({
       }
       list.append(row);
     });
-    menu.append(list);
-    // #1240: the Premium strip and the chapters still to come (III to X), whose names
-    // stay a mystery until they are published.
+    // One line per chapter, two columns: the chapter and its progress, then the
+    // celebration to see again when there is one.
+    const columns = el('div', 'v2-chapter-columns');
+    columns.setAttribute('aria-hidden', 'true');
+    columns.append(
+      el('span', '', t('chapter.columnChapter')),
+      el('span', '', list.querySelector('.v2-chapter-replay') ? t('chapter.columnCelebration') : ''),
+    );
+    menu.append(columns, list);
+    // #1240: the chapters still to come (III to X), whose names stay a mystery until
+    // they are published, one line each, then the Premium strip.
     const label = premiumBanner();
-    if (label)
-      menu.append(bannerButton(label, () => {
-        openChapterMenu(false, { focus: false });
-        onPremium(button);
-      }));
     const future = el('ol', 'v2-future-chapters');
     future.setAttribute('aria-label', t('chapter.upcoming'));
     for (let number = CHAPTERS.length + 1; number <= PLANNED_CHAPTERS; number++) {
@@ -685,6 +691,11 @@ export function createV2Sky({
       future.append(item);
     }
     if (future.childElementCount) menu.append(future);
+    if (label)
+      menu.append(bannerButton(label, () => {
+        openChapterMenu(false, { focus: false });
+        onPremium(button);
+      }));
     if (focus) (menu.querySelector('.v2-chapter-go[aria-current="true"]') ?? menu.querySelector('.v2-chapter-go'))?.focus({ preventScroll: true });
   }
 
