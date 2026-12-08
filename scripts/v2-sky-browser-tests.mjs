@@ -1244,8 +1244,8 @@ try {
     const arrival = await hints();
     assert.deepEqual(
       arrival.list,
-      ['daily'],
-      'Mon ciel with today’s challenge to play: the daily hint',
+      ['badges'],
+      'single screen: the quests are in view on arrival, so the badges hint comes first',
     );
     await evaluate(`(()=>{for(let i=0;i<12&&!/ 1 [/]/.test(v2Sky.querySelector('.v2-compact-carousel h3').textContent);i++)v2Sky.querySelector('[data-v2-constellation-step="-1"]:not(:disabled)')?.click()})()`);
     await sleep(400);
