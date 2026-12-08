@@ -1,6 +1,8 @@
 // #1081 PR 2 · Real page: the shipped V2 Mon ciel overview (fixture backend). Arrival
 // in Mon ciel, one card per catalogue constellation, vertical scrolling, overview
 // filter, detail and return, and the same V2 without any former preview grant (#1115).
+// #1257: independent blocks — each opens its own page, all of them run, and every
+// failure is listed in one pass. Mon ciel is driven through `v2-sky-driver.mjs`.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { connectBrowser, navigateAndWait, acknowledgeLearningMilestones } from './cdp-client.mjs';
@@ -10,6 +12,9 @@ import { verifySkyChapterNavigation } from './v2-sky-chapter-browser.mjs';
 const { send, evaluate, errors } = await connectBrowser();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 import { OWNER, BASE, DAY, dailyQuest, fixture } from './v2-browser-fixture.mjs';
+import { skyDriver, blockRunner } from './v2-sky-driver.mjs';
+const monCiel = skyDriver({ evaluate, sleep });
+const { block, report } = blockRunner();
 async function open({
   width,
   height,
@@ -54,6 +59,7 @@ try {
   await send('Runtime.enable');
   await send('Network.enable');
   await send('Network.setBlockedURLs', { urls: ['*supabase*'] });
+  await block("#1235: the portrait touch layout combines the existing entry points.", async () => {
   // #1235: the portrait touch layout combines the existing entry points.
   {
     const inherited = canonicalQuestList().find((q) => q.id === 'base-q022');
@@ -510,7 +516,11 @@ try {
       inheritedStats: true,
     });
   }
+  });
+  await block("#1255: chapter selector and arrows across chapters (v2-sky-chapter-browser)", async () => {
   results.push(await verifySkyChapterNavigation({ open, send, evaluate, sleep }));
+  });
+  await block("#1101: choose the owned canonical frontier, including the final adventure.", async () => {
   // #1101: choose the owned canonical frontier, including the final adventure.
   await open({ width: 390, height: 804, variant: 'frontier' });
   assert.equal(
@@ -534,6 +544,8 @@ try {
     await evaluate("document.getElementById('v2HeaderContext').textContent"),
     new RegExp('Quête ' + localPosition + '\\b'),
   );
+  });
+  await block("An adventure is reached with the banner's arrows.", async () => {
   await open({ width: 390, height: 804, controlled: true });
   const pair = await evaluate(
     `(async()=>{
@@ -610,6 +622,8 @@ try {
     metadataReads: 3,
     pagedBoardReads: 1,
   });
+  });
+  await block("Arrival, carousel and quests at each phone size", async () => {
   for (const [width, height] of [
     [390, 804],
     [412, 915],
@@ -756,6 +770,8 @@ try {
       }
     }
   }
+  });
+  await block("#1098: exercise an eligible quest and its real hint handler in the V2 layout.", async () => {
   // #1098: exercise an eligible quest and its real hint handler in the V2 layout.
   await open({ width: 360, height: 640 });
   await evaluate(`document.querySelector('#v2Nav [data-v2-tab="play"]').click()`);
@@ -862,12 +878,14 @@ try {
     'dismissing the hint returns focus to Indice',
   );
   results.push({ hintBelowCommands: true });
+  });
+  const selectedTab = () =>
+    evaluate(`document.querySelector('#v2Nav [aria-current]')?.dataset.v2Tab`);
+  await block("#1082: primary tab changes create history entries within the same document.", async () => {
   // #1082: primary tab changes create history entries within the same document.
   await open({ width: 390, height: 844 });
   const selectTab = (tab) =>
     evaluate(`document.querySelector('#v2Nav [data-v2-tab="${tab}"]').click()`);
-  const selectedTab = () =>
-    evaluate(`document.querySelector('#v2Nav [aria-current]')?.dataset.v2Tab`);
   const origin = await evaluate('performance.timeOrigin');
   await selectTab('rankings');
   await sleep(150);
@@ -885,6 +903,8 @@ try {
   assert.equal(await selectedTab(), 'rankings', 'Forward restores the next tab');
   assert.equal(await evaluate('performance.timeOrigin'), origin, 'navigation stays in the app');
   results.push({ browserBack: true });
+  });
+  await block("#1240 (was D18): stepping to a locked adventure shows it in place, banner and", async () => {
   for (const [width, height] of [
     [360, 640],
     [390, 844],
@@ -914,7 +934,7 @@ try {
       false,
     );
     await evaluate(`document.querySelector('#v2Sky .v2-sky-filter').click()`);
-    await evaluate(`(()=>{for(let i=0;i<12&&!/ 1 [/]/.test(v2Sky.querySelector('.v2-compact-carousel h3').textContent);i++)v2Sky.querySelector('[data-v2-constellation-step="-1"]:not(:disabled)')?.click()})()`);
+    await monCiel.firstConstellation();
     await sleep(200);
     s = await state();
     assert.equal(s.mode, 'compact', 'the constellation and its quests are on the single screen');
@@ -1005,10 +1025,12 @@ try {
   await sleep(150);
   assert.equal((await state()).locked, true, 'closing the shop keeps the locked adventure');
   results.push({ lockedAdventureInline: true });
+  });
+  await block("A quest row acts through the V1 card (same access guards and holds): a solved,", async () => {
   // A quest row acts through the V1 card (same access guards and holds): a solved,
   // replayable quest leaves Mon ciel for its review or replay.
   await open({ width: 390, height: 844 });
-  await evaluate(`(()=>{for(let i=0;i<12&&!/ 1 [/]/.test(v2Sky.querySelector('.v2-compact-carousel h3').textContent);i++)v2Sky.querySelector('[data-v2-constellation-step="-1"]:not(:disabled)')?.click()})()`);
+  await monCiel.firstConstellation();
   await sleep(150);
   assert.equal(
     await evaluate(
@@ -1026,6 +1048,8 @@ try {
     'a quest row leaves Mon ciel for the quest',
   );
   results.push({ questRowActs: true });
+  });
+  await block("§11: Mon ciel links to the existing adventure board and scope controls.", async () => {
   // §11: Mon ciel links to the existing adventure board and scope controls.
   await open({ width: 360, height: 640 });
   await evaluate(`document.querySelector('.v2-sky-ranking').click()`);
@@ -1059,6 +1083,8 @@ try {
     'another tab closes Competition',
   );
   results.push({ rankings: true });
+  });
+  await block("D12/D44: « Reprendre » shows the V2 game screen (header, quest line, labelled status, bar).", async () => {
   // D12/D44: « Reprendre » shows the V2 game screen (header, quest line, labelled status, bar).
   await open({ width: 360, height: 640 });
   await evaluate(`document.querySelector('#v2Nav [data-v2-tab="play"]').click()`);
@@ -1118,13 +1144,15 @@ try {
     'Retour preserves the marked cells',
   );
   results.push({ game: true });
+  });
+  await block("D45: swipes act like the arrows (constellation in the detail, adventure on the overview).", async () => {
   // D45: swipes act like the arrows (constellation in the detail, adventure on the overview).
   await open({ width: 390, height: 844 });
   const swipe = (x0, x1) =>
     evaluate(`(()=>{const el=document.getElementById('v2Sky'),r=el.getBoundingClientRect(),y=r.top+r.height/2;
       el.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,clientX:${x0},clientY:y,pointerId:7}));
       el.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,clientX:${x1},clientY:y+5,pointerId:7}))})()`);
-  await evaluate(`(()=>{for(let i=0;i<12&&!/ 1 [/]/.test(v2Sky.querySelector('.v2-compact-carousel h3').textContent);i++)v2Sky.querySelector('[data-v2-constellation-step="-1"]:not(:disabled)')?.click()})()`);
+  await monCiel.firstConstellation();
   await sleep(150);
   const page = () => evaluate(`document.querySelector('#v2Sky .v2-compact-carousel h3')?.textContent`);
   const before = await page();
@@ -1162,11 +1190,13 @@ try {
   );
   assert.equal((await state()).notice, false);
   results.push({ swipe: true });
+  });
+  await block("#1023: a language change from Mon espace re-translates the V2 screen already shown", async () => {
   // #1023: a language change from Mon espace re-translates the V2 screen already shown
   // (Mon ciel detail, then Défis), keeping its state, without visiting another tab.
   {
     await open({ width: 390, height: 844, locale: 'fr' });
-    await evaluate(`(()=>{for(let i=0;i<12&&!/ 1 [/]/.test(v2Sky.querySelector('.v2-compact-carousel h3').textContent);i++)v2Sky.querySelector('[data-v2-constellation-step="-1"]:not(:disabled)')?.click()})()`);
+    await monCiel.firstConstellation();
     await sleep(150);
     const sky = () =>
       evaluate(
@@ -1210,12 +1240,14 @@ try {
     );
     results.push({ languageRefresh: ['sky', 'challenges'] });
   }
+  });
+  await block("#1115 lot 2d: at 320 × 568 a quest review keeps the V2 header and bar reserved;", async () => {
   // #1115 lot 2d: at 320 × 568 a quest review keeps the V2 header and bar reserved;
   // the drawing yields first (≥ 72 px) so the badges stay in view above the bar.
   // (With a ranking, the full list below may scroll by design.)
   {
     await open({ width: 320, height: 568 });
-    await evaluate(`(()=>{for(let i=0;i<12&&!/ 1 [/]/.test(v2Sky.querySelector('.v2-compact-carousel h3').textContent);i++)v2Sky.querySelector('[data-v2-constellation-step="-1"]:not(:disabled)')?.click()})()`);
+    await monCiel.firstConstellation();
     await sleep(150);
     await evaluate(`document.querySelector('#v2Sky .v2-quest-row[data-state="solved"]').click()`);
     await sleep(500);
@@ -1232,6 +1264,8 @@ try {
     );
     results.push({ reviewFits320: true });
   }
+  });
+  await block("#1084: two contextual hints at most, one at a time, dismissible, once per account,", async () => {
   // #1084: two contextual hints at most, one at a time, dismissible, once per account,
   // never over the grid. Badges in the detail first, then today's challenge.
   {
@@ -1246,7 +1280,7 @@ try {
       ['badges'],
       'single screen: the quests are in view on arrival, so the badges hint comes first',
     );
-    await evaluate(`(()=>{for(let i=0;i<12&&!/ 1 [/]/.test(v2Sky.querySelector('.v2-compact-carousel h3').textContent);i++)v2Sky.querySelector('[data-v2-constellation-step="-1"]:not(:disabled)')?.click()})()`);
+    await monCiel.firstConstellation();
     await sleep(400);
     assert.deepEqual(
       (await hints()).list,
@@ -1285,6 +1319,8 @@ try {
     assert.deepEqual((await hints()).list, [], 'both hints seen: none again');
     results.push({ contextualHints: true });
   }
+  });
+  await block("#1123 · #1255: badges stay readable without colour (Samsung Internet dark sites,", async () => {
   // #1123 · #1255: badges stay readable without colour (Samsung Internet dark sites,
   // greyscale): four dots on the lower arc of each circle, an earned dot filled bright and
   // larger, a missing one smaller and grey, the state in the row's accessible name; gold
@@ -1294,10 +1330,9 @@ try {
     [390, 804],
   ]) {
     await open({ width, height, variant: 'mixed' });
-    await evaluate(
-      // The second constellation of the adventure.
-      `(()=>{for(let i=0;i<12&&!/ 1 [/]/.test(v2Sky.querySelector('.v2-compact-carousel h3').textContent);i++)v2Sky.querySelector('[data-v2-constellation-step="-1"]:not(:disabled)')?.click();v2Sky.querySelector('[data-v2-constellation-step="1"]').click()})()`,
-    );
+    // The second constellation of the adventure.
+    await monCiel.firstConstellation();
+    await monCiel.stepConstellation(1);
     await sleep(200);
     const badges =
       await evaluate(`(()=>{const rows=[...document.querySelectorAll('#v2Sky .v2-quest-row')];
@@ -1338,11 +1373,13 @@ try {
     }
     results.push({ badgesWithoutColour: width });
   }
+  });
+  await block("#1101 §6: constellation detail — the drawing first, ten rows without scrolling at", async () => {
   // #1101 §6: constellation detail — the drawing first, ten rows without scrolling at
   // 390 × 804, gold only when mastered, « À compléter », « Badges ⓘ », swipes never open a quest.
   {
     await open({ width: 390, height: 804, variant: 'mixed' });
-    await evaluate(`(()=>{for(let i=0;i<12&&!/ 1 [/]/.test(v2Sky.querySelector('.v2-compact-carousel h3').textContent);i++)v2Sky.querySelector('[data-v2-constellation-step="-1"]:not(:disabled)')?.click()})()`);
+    await monCiel.firstConstellation();
     await sleep(200);
     const detail = () =>
       evaluate(`JSON.stringify((()=>{const s=document.getElementById('v2Sky'),h=s.querySelector('.v2-detail-hero');
@@ -1461,6 +1498,8 @@ try {
     assert.equal(inline, true, 'a locked neighbouring adventure opens in place with its strip');
     results.push({ constellationDetail: true });
   }
+  });
+  await block("The overview has no challenge or resume row in either daily state.", async () => {
   // The overview has no challenge or resume row in either daily state.
   for (const daily of ['open', 'done']) {
     await open({ width: 360, height: 640, daily });
@@ -1476,6 +1515,8 @@ try {
     tap(card);const inside=m.hidden;tap(m);return {inside,outside:m.hidden}})()`);
   assert.deepEqual(dismiss, { inside: false, outside: true });
   results.push({ overviewDailyRemoved: true, outsideTap: true });
+  });
+  await block("Jouer opens the existing quest directly and preserves its attempt across tabs.", async () => {
   // Jouer opens the existing quest directly and preserves its attempt across tabs.
   {
     await open({ width: 390, height: 804, daily: 'open' });
@@ -1566,6 +1607,8 @@ try {
     );
     results.push({ directQuest: true, sameGame: true, menu: true, menuAboveStartMask: true });
   }
+  });
+  await block("The rank response may arrive while Badges is open: its origin must survive render.", async () => {
   // The rank response may arrive while Badges is open: its origin must survive render.
   {
     // Single screen: the quests, hence their places, are read on arrival.
@@ -1589,6 +1632,8 @@ try {
     );
     results.push({ lateQuestRankDialogFocus: true });
   }
+  });
+  await block("#1101 §6 star journey: the six reference states, normal entry, synthetic accounts.", async () => {
   // #1101 §6 star journey: the six reference states, normal entry, synthetic accounts.
   {
     const dir = process.env.LUMEN_STARPATH_CAPTURE_DIR;
@@ -1620,10 +1665,10 @@ try {
     };
     const toggle = () => evaluate(`document.querySelector('#v2Sky .v2-sky-filter').click()`);
     await open({ width: 390, height: 804, variant: 'mixed' });
-    await evaluate(`(()=>{for(let i=0;i<12&&!/ 1 [/]/.test(v2Sky.querySelector('.v2-compact-carousel h3').textContent);i++)v2Sky.querySelector('[data-v2-constellation-step="-1"]:not(:disabled)')?.click()})()`);
+    await monCiel.firstConstellation();
     await capture('04-mastered-390');
     await open({ width: 390, height: 804, variant: 'complete' });
-    await evaluate(`(()=>{for(let i=0;i<12&&!/ 1 [/]/.test(v2Sky.querySelector('.v2-compact-carousel h3').textContent);i++)v2Sky.querySelector('[data-v2-constellation-step="-1"]:not(:disabled)')?.click()})()`);
+    await monCiel.firstConstellation();
     await capture('03-complete-missing-badges-390');
     await toggle();
     assert.equal(await evaluate(`document.querySelectorAll('#v2Sky .v2-quest-row').length`), 10);
@@ -1631,7 +1676,7 @@ try {
     await toggle();
     assert.equal(await evaluate(`document.querySelectorAll('#v2Sky .v2-quest-row').length`), 10);
     await open({ width: 390, height: 804, variant: 'journey' });
-    await evaluate(`(()=>{for(let i=0;i<12&&!/ 1 [/]/.test(v2Sky.querySelector('.v2-compact-carousel h3').textContent);i++)v2Sky.querySelector('[data-v2-constellation-step="-1"]:not(:disabled)')?.click()})()`);
+    await monCiel.firstConstellation();
     await sleep(100);
     await capture('01-progress-locks-390');
     assert.equal(
@@ -1755,7 +1800,7 @@ try {
       ['es', 'Jugar', 'Insignias', 'Por completar'],
     ]) {
       await open({ width: 360, height: 640, variant: 'journey', locale });
-      await evaluate(`(()=>{for(let i=0;i<12&&!/ 1 [/]/.test(v2Sky.querySelector('.v2-compact-carousel h3').textContent);i++)v2Sky.querySelector('[data-v2-constellation-step="-1"]:not(:disabled)')?.click()})()`);
+      await monCiel.firstConstellation();
       assert.equal(await evaluate(`document.documentElement.lang`), locale);
       assert.equal(
         await evaluate(
@@ -1791,7 +1836,7 @@ try {
       assert.equal(await evaluate(`v2Sky.querySelector('.v2-compact-carousel h3').textContent`), before);
     }
     await open({ width: 390, height: 804, variant: 'journey' });
-    await evaluate(`(()=>{for(let i=0;i<12&&!/ 1 [/]/.test(v2Sky.querySelector('.v2-compact-carousel h3').textContent);i++)v2Sky.querySelector('[data-v2-constellation-step="-1"]:not(:disabled)')?.click()})()`);
+    await monCiel.firstConstellation();
     await evaluate(`document.querySelector('#v2Sky .v2-quest-row[data-state="ready"]').click()`);
     assert.equal(
       await evaluate(`document.getElementById('mapModal').hidden`),
@@ -1809,6 +1854,8 @@ try {
   // #1115 lot 1: no LUMEN Lab any more. A player without the former preview grant gets
   // the same shipped V2 and its arrival in Mon ciel; nobody reads lumen_ux_v2_access.
   assert.equal(await evaluate('window.__labReads'), 0, 'a former grant holder never reads the Lab');
+  });
+  await block("#1115: the same V2 without any former preview grant", async () => {
   await open({ width: 390, height: 844, grant: false, daily: 'open' });
   const ordinary = await state();
   assert.equal(ordinary.ux, 'v2', 'ordinary players get the shipped V2');
@@ -1821,6 +1868,12 @@ try {
     'no Lab selector, no Lab read, no Lab boot hint',
   );
   results.push({ withoutGrant: 'v2', labReads: 0 });
+  });
+  const go = async (expression) => {
+    await evaluate(expression);
+    await sleep(450);
+  };
+  await block("#1078: screens opened are counted for the signed-in account, per day, with the", async () => {
   // #1078: screens opened are counted for the signed-in account, per day, with the
   // screen they were reached from. One opening per arrival; nothing is sent nor stored
   // while the player navigates (the counters wait in memory for the background or a pause).
@@ -1829,10 +1882,6 @@ try {
     evaluate(
       `Object.fromEntries(Object.entries(lumenDiagnostics.screens()?.pending??{}).map(([k,n])=>[k.split('|').slice(1).join('<'),n]))`,
     );
-  const go = async (expression) => {
-    await evaluate(expression);
-    await sleep(450);
-  };
   assert.deepEqual(await counted(), { 'sky<none': 1 }, 'arrival in Mon ciel is the first screen');
   // #1255: Mon ciel is one screen; choosing a constellation is no longer a screen change.
   await go(`document.querySelector('#v2Sky [data-v2-constellation-step="1"]').click()`);
@@ -1876,6 +1925,7 @@ try {
   await evaluate(`document.getElementById('audienceMeasure').click()`);
   assert.equal(await evaluate(`localStorage.getItem('lumenAudienceOptOutV1')`), null);
   results.push({ audienceOptOut: true });
+  });
   // #1175 · Jalon 1: the chapter transition and the staged Chapter II, through the admin
   // preview (the published catalogue holds Chapter I only). Nothing is written.
   const chapter = () =>
@@ -1894,6 +1944,7 @@ try {
        titles:[r.querySelector('.chapter-finished'),r.querySelector('.chapter-next')].map(e=>Number(getComputedStyle(e).opacity)>0.9),
        skyFits:(()=>{const b=r.querySelector('.chapter-figures').getBoundingClientRect();return b.width>0&&b.height>0})(),
        fits:card.bottom<=innerHeight+1&&r.scrollWidth<=innerWidth+1,focus:document.activeElement?.className}})()`);
+  await block("#1175 · Jalon 1: the chapter transition and the staged Chapter II, through the admin", async () => {
   const allPacks = [...new Set(canonicalQuestList().map((q) => q.packId))];
   const imaginaryPacks = allPacks.filter((id) => id.startsWith('imaginary-adventure-'));
   const realPacks = allPacks.filter((id) => !imaginaryPacks.includes(id));
@@ -2012,6 +2063,8 @@ try {
     await go(`document.getElementById('v2ChapterButton').click();document.querySelector('#v2ChapterMenu [data-v2-chapter="chapter-02"]').click()`);
     assert.equal((await skyHead()).adventure, 'Les Abysses');
   }
+  });
+  await block("The whole sequence once, unskipped, on a small screen: measured duration and the", async () => {
   // The whole sequence once, unskipped, on a small screen: measured duration and the
   // state of each phase (nothing but the opening before 3 s, the complete sky and the
   // first title before 20 s, the reflection and the second title after).
@@ -2121,7 +2174,9 @@ try {
   assert.equal(await chapter(), null, 'Escape closes like « Plus tard »');
   await send('Emulation.setEmulatedMedia', { features: [] });
   results.push({ chapterTransition: 'preview', abyssesCards: 10 });
-  assert.deepEqual(errors, []);
+  });
+  await block('no JavaScript error on the page', async () => assert.deepEqual(errors, []));
+  report();
   if (process.argv[2])
     fs.writeFileSync(process.argv[2], JSON.stringify({ results, physicalDevice: false }, null, 2));
   console.log(JSON.stringify(results));

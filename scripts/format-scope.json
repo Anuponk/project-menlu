@@ -33,6 +33,7 @@
   "src/ui/competition-ranking.js",
   "src/ui/v2-competition.js",
   "scripts/v2-browser-fixture.mjs",
+  "scripts/v2-sky-driver.mjs",
   "scripts/v2-competition-fixture.mjs",
   "scripts/v2-competition-browser-tests.mjs",
   "scripts/competition-ranking-tests.mjs",
