@@ -233,9 +233,9 @@ export function createV2Sky({
   // quests or the tiles of a locked adventure steps the constellation. Both sequences
   // cross adventures and chapters (#1255).
   attachSwipe(root, (delta, target) => {
+    if (target.closest('.v2-chapter-select')) return false;
     if (target.closest('.v2-sky-summary')) stepAdventure(delta);
-    else if (target.closest('.v2-compact-carousel,.v2-compact-panel,.v2-sky-grid')) step(delta);
-    else return false;
+    else step(delta);
     return true;
   });
   const rowObserver = new document.defaultView.ResizeObserver(fitQuestRows);
@@ -921,7 +921,12 @@ export function createV2Sky({
     if (offer) root.append(offer);
     if (hint.style.visibility === 'visible') {
       root.append(hint);
-      setTimeout(() => hint.remove(), Math.max(0, hintUntil - Date.now()));
+      // The line it frees may give the quest path one more row.
+      setTimeout(() => {
+        if (!hint.isConnected) return;
+        hint.remove();
+        fitQuestRows();
+      }, Math.max(0, hintUntil - Date.now()));
     }
     const all = packs();
     const current =

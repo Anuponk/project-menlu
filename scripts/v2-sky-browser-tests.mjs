@@ -161,6 +161,8 @@ try {
     // Dismiss the first-visit badge tip through its own button. While it occupies
     // space the same fit check is allowed to keep the smaller journey.
     await evaluate("v2Sky.querySelector('.v2-hint-close')?.click() ?? null");
+    // The first-visit swipe hint also takes a line for a few seconds.
+    for (let i = 0; i < 70 && (await evaluate("!!v2Sky.querySelector('.v2-sky-hint')")); i++) await sleep(100);
     await sleep(100);
     layout = await snapshot();
     assert.deepEqual(layout.lines, [4, 3, 3], 'Pixel 6 has room for 4/3/3');
