@@ -73,7 +73,8 @@ try{
   assert(o.rows>=1,'The quests of the constellation are on the same screen at '+width);
   assert.equal(o.shown,width>=900?'5':'3','Carousel neighbours at '+width);
   if(!mobile){
-   near(o.centre,0,'Mon ciel centred');
+   // A visible scrollbar takes a few pixels on one side.
+   near(o.centre,0,'Mon ciel centred',8);
    near(o.summary[0],o.rail[0],'Banner and carousel share the left edge');near(o.summary[1],o.rail[1],'Banner and carousel share the right edge');
    near(o.summary[0],o.panel[0],'Banner and quests share the left edge');near(o.summary[1],o.panel[1],'Banner and quests share the right edge');
    near(o.filterRight,o.summary[1],'Filter and banner share the right edge',4);

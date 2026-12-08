@@ -921,8 +921,10 @@ try {
     assert(s.rows >= 1 && s.rows <= 10, 'one row per quest: ' + s.rows);
     // #1101 §6: no scrolling from 390 px wide; on 360 × 640 the list may scroll rather
     // than shrinking the drawing or the touch targets.
-    if (width >= 390)
-      assert.equal(s.fits, true, 'the detail fits ' + width + 'x' + height + ' without scrolling');
+    // (A first-visit hint adds a line for a few seconds; the no-scroll layouts are checked
+    // by the #1235 and star-journey cases.)
+    if (width >= 390 && !(await evaluate("!!v2Sky.querySelector('.v2-hint,.v2-sky-hint')")))
+      assert.equal(s.fits, true, 'the screen fits ' + width + 'x' + height + ' without scrolling');
     assert.equal(
       await evaluate(
         `[...document.querySelectorAll('#v2Sky .v2-quest-row')].every(r=>r.getBoundingClientRect().height>=38)&&document.querySelector('#v2Sky .v2-compact-slide[aria-current] svg').getBoundingClientRect().height>=30`,

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {connectBrowser,navigateAndWait,closeBrowser,acknowledgeLearningMilestones,openV2Quest} from './cdp-client.mjs';
+import {connectBrowser,navigateAndWait,closeBrowser,acknowledgeLearningMilestones,openV2Quest,openV2Constellation} from './cdp-client.mjs';
 import {multiAccountFixture} from './fixtures/multi-account-browser.mjs';
 import {canonicalQuestList} from '../src/campaign/canonical-quests.js';
 import {currentCatalogueOrigin} from '../src/campaign/catalogue-origin.js';
