@@ -3289,6 +3289,59 @@ html[data-ux="v2"] #v2Sky[data-mode="compact"]:not([hidden]){padding-inline:max(
 #v2Sky:has(> .v2-chapter-select) .v2-compact-panel[data-quest-rows="3"] .v2-quest-rows{row-gap:.7rem}
 #v2Sky:has(> .v2-chapter-select) .v2-compact-panel[data-quest-rows="3"] .v2-quest-journey{padding-block:8px 10px}
 #v2Sky:has(> .v2-chapter-select) .v2-compact-panel[data-quest-rows="2"] .v2-quest-journey{padding-block:8px 10px}
+/* No scrolling by construction (owner's mock-up, 8 December 2026). The screen is a
+   column whose quest panel takes the height that is left; when the height runs short the
+   screen sheds secondary content by tiers instead of scrolling. Scrolling stays the last
+   resort (very large text), never a clipped screen. */
+html[data-ux="v2"] #v2Sky[data-mode="compact"]:not([hidden]){display:flex;flex-direction:column;flex:1 1 auto;gap:0}
+#v2Sky[data-mode="compact"] > *{flex:none;min-width:0;max-width:100%}
+#v2Sky[data-mode="compact"] > .v2-compact-panel{flex:1 0 auto;display:flex;flex-direction:column}
+#v2Sky[data-mode="compact"] > .v2-compact-panel > *{flex:none}
+#v2Sky[data-mode="compact"] > .v2-compact-panel > .v2-quest-journey{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center}
+/* Tier « tight »: a phone less than 700 px high. Lower constellation tiles, no badge
+   legend, the astronomy sheet as a book icon in place of the small drawing. */
+@media (max-height:700px){
+  #v2Sky[data-band="compact"] .v2-compact-slide{grid-template-rows:auto auto auto;min-height:0;padding-block:3px 4px}
+  #v2Sky[data-band="compact"] .v2-compact-slide .v2-card-figure{height:30px}
+  #v2Sky[data-band="compact"] .v2-compact-carousel{margin-block:0 4px}
+  /* A long name still wraps on its tile, in smaller type; the title of the panel keeps
+     to one line (the whole name stays on the tile and in the accessible labels). */
+  #v2Sky[data-band="compact"] .v2-compact-slide strong{font-size:.62rem;line-height:1.1}
+  #v2Sky[data-band="compact"] .v2-detail-hero .v2-detail-name{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  /* The first-visit swipe hint is left out where every line counts. */
+  #v2Sky[data-band="compact"] > .v2-sky-hint{display:none}
+  #v2Sky[data-band="compact"] .v2-detail-hero{flex-wrap:nowrap}
+  #v2Sky[data-band="compact"] .v2-detail-hero .v2-detail-name{flex:1 1 3rem}
+  #v2Sky[data-band="compact"] .v2-detail-meta{flex:0 1 auto;min-width:0;justify-content:flex-end}
+  #v2Sky[data-band="compact"] .v2-detail-meta > span:not(.v2-detail-status){display:none}
+  #v2Sky[data-band="compact"] .v2-sky-constellation-heading{min-height:0;height:32px}
+  #v2Sky[data-band="compact"] .v2-sky-constellation-heading h3{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.8rem}
+  #v2Sky[data-band="compact"] .v2-sky-filter{min-height:30px;height:30px}
+  #v2Sky[data-band="compact"] .v2-quest-legend{display:none}
+  #v2Sky[data-band="compact"] .v2-compact-pages{margin-top:2px}
+  #v2Sky[data-band="compact"] .v2-sky-summary{padding-block:6px;row-gap:2px}
+  #v2Sky[data-band="compact"] .v2-sky-ranking,#v2Sky[data-band="compact"] .v2-sky-ranking *{font-size:.7rem}
+  #v2Sky[data-band="compact"] .v2-sky-ranking,#v2Sky[data-band="compact"] .v2-sky-percent{min-height:32px;height:32px}
+  #v2Sky[data-band="compact"] .v2-adventure-measure{min-height:0;height:auto;align-items:center}
+  #v2Sky[data-band="compact"] :is(.v2-detail-tools,.v2-detail-heading,.v2-detail-list-title,.v2-detail-badges){min-height:38px;height:38px}
+  #v2Sky[data-band="compact"] .v2-compact-panel{position:relative}
+  #v2Sky[data-band="compact"] .v2-compact-panel .constellation-fact-button{position:absolute;top:4px;left:6px;width:40px;height:34px;min-height:0;margin:0;padding:0;border-radius:10px;font-size:0}
+  #v2Sky[data-band="compact"] .v2-detail-hero .v2-detail-figure{visibility:hidden}
+  #v2Sky[data-band="compact"] .v2-compact-panel .v2-quest-journey{padding-block:4px 6px}
+}
+/* Tier « very small »: less than 600 px high. The adventure band keeps its name, arrows
+   and progress bar; constellations become labels; quest times are left out. */
+@media (max-height:600px){
+  #v2Sky[data-band="compact"] .v2-compact-slide{grid-template-rows:auto auto;padding-block:6px;gap:1px}
+  #v2Sky[data-band="compact"] .v2-compact-slide .v2-card-figure{display:none}
+  #v2Sky[data-band="compact"] :is(.v2-sky-totals,.v2-adventure-measure,.v2-sky-ranking,.v2-compact-pages,.v2-quest-time){display:none}
+  #v2Sky[data-band="compact"] .v2-sky-summary{padding-bottom:8px}
+  #v2Sky[data-band="compact"] .v2-sky-adventure{font-size:1.02rem}
+  #v2Sky[data-band="compact"] .v2-compact-slide strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+  #v2Sky[data-band="compact"] .v2-quest-rank{display:none}
+  /* « À compléter » keeps its icon and its accessible name. */
+  #v2Sky[data-band="compact"] .v2-sky-filter{font-size:0;gap:0}
+}
 /* Chapter list (owner's mock-up, 8 December 2026): one line per chapter, two columns —
    the chapter with its progress, then the celebration to see again when there is one. */
 :is(#v2HeaderContext,#v2Sky) .v2-chapter-menu{gap:4px}

@@ -156,7 +156,7 @@ try {
       const rows=[...v2Sky.querySelectorAll('.v2-quest-row')];
       const nav=document.querySelector('#v2Nav').getBoundingClientRect();
       return {numbers:rows.map(r=>+r.querySelector('.v2-quest-number').textContent),
-        lines:Object.values(rows.reduce((counts,row)=>{const top=row.getBoundingClientRect().top;counts[top]=(counts[top]||0)+1;return counts},{})),
+        lines:[...rows.reduce((counts,row)=>{const top=Math.round(row.getBoundingClientRect().top);return counts.set(top,(counts.get(top)||0)+1)},new Map())].sort((a,b)=>a[0]-b[0]).map(e=>e[1]),
         states:[...new Set(rows.map(r=>r.dataset.state))],
         fits:rows.every(r=>r.getBoundingClientRect().bottom<=nav.top),
         badges:rows.map(r=>r.querySelectorAll('.v2-quest-badge').length)};
@@ -454,9 +454,11 @@ try {
       if (locale === 'fr') {
         const before = await caption();
         const point = await evaluate(`(()=>{
-          const panel=v2Sky.querySelector('.v2-compact-panel');
-          v2Sky.scrollTop += panel.getBoundingClientRect().top-v2Sky.getBoundingClientRect().top;
-          return {x:v2Sky.clientWidth/2,y:v2Sky.getBoundingClientRect().top+165,top:v2Sky.scrollTop};
+          const panel=v2Sky.querySelector('.v2-compact-panel'),box=()=>v2Sky.getBoundingClientRect();
+          // Leave room to scroll further: the screen is shorter since it sheds content.
+          v2Sky.scrollTop = Math.max(0,Math.min(panel.getBoundingClientRect().top-box().top,v2Sky.scrollHeight-v2Sky.clientHeight-140));
+          const top=Math.max(panel.getBoundingClientRect().top,box().top);
+          return {x:v2Sky.clientWidth/2,y:Math.min(top+165,box().bottom-12),top:v2Sky.scrollTop,room:v2Sky.scrollHeight-v2Sky.clientHeight};
         })()`);
         await send('Input.dispatchTouchEvent', {
           type: 'touchStart',
@@ -481,7 +483,14 @@ try {
         return {vertical:v2Sky.scrollTop>0,horizontal:v2Sky.scrollWidth>v2Sky.clientWidth+1,
           factVisible:fact.bottom<=v2Sky.getBoundingClientRect().bottom+1};
       })()`);
-      assert.deepEqual(geometry, { vertical: true, horizontal: false, factVisible: true }, locale);
+      const wide = await evaluate(
+        `JSON.stringify([...v2Sky.querySelectorAll('*')].filter(e=>e.getBoundingClientRect().right>v2Sky.getBoundingClientRect().right+1&&e.getClientRects().length).slice(0,6).map(e=>e.tagName+'.'+e.className+' '+Math.round(e.getBoundingClientRect().right-v2Sky.getBoundingClientRect().right)))`,
+      );
+      assert.deepEqual(
+        geometry,
+        { vertical: true, horizontal: false, factVisible: true },
+        locale + ' — wider than the screen: ' + wide,
+      );
     }
     for (const [variant, mastered] of [
       ['mastered', true],
@@ -940,8 +949,8 @@ try {
     assert.equal(s.mode, 'compact', 'the constellation and its quests are on the single screen');
     assert.equal(s.sky && !s.detail && !s.v1, true, 'the V1 detail stays hidden behind the V2 one');
     assert(s.rows >= 1 && s.rows <= 10, 'one row per quest: ' + s.rows);
-    // #1101 §6: no scrolling from 390 px wide; on 360 × 640 the list may scroll rather
-    // than shrinking the drawing or the touch targets.
+    // #1101 §6 · #1261: no scrolling; a short phone sheds secondary content by tiers, never
+    // the touch targets, and the tile drawing keeps at least 30 px at 360 × 640.
     // (A first-visit hint adds a line for a few seconds; the no-scroll layouts are checked
     // by the #1235 and star-journey cases.)
     if (width >= 390 && !(await evaluate("!!v2Sky.querySelector('.v2-hint,.v2-sky-hint')")))
@@ -1778,11 +1787,41 @@ try {
       deviceScaleFactor: 1,
     });
     await capture('progress-360');
-    assert.equal(
-      await evaluate(`v2Sky.scrollHeight>v2Sky.clientHeight`),
-      true,
-      'short screen scrolls',
+    // No scrolling by construction: a short phone sheds secondary content by tiers
+    // (lower tiles and no legend under 700 px, labels and a bare band under 600 px).
+    const tier = () =>
+      evaluate(`JSON.stringify({over:v2Sky.scrollHeight-v2Sky.clientHeight,legend:!!v2Sky.querySelector('.v2-quest-legend')?.getClientRects().length,
+        figures:[...v2Sky.querySelectorAll('.v2-compact-slide .v2-card-figure')].some(e=>e.getClientRects().length),
+        ranking:!!v2Sky.querySelector('.v2-sky-ranking')?.getClientRects().length,fact:!!v2Sky.querySelector('.v2-compact-panel .constellation-fact-button')?.getClientRects().length,
+        rows:v2Sky.querySelectorAll('.v2-quest-row').length,parts:[...v2Sky.children].map(e=>e.className.split(' ')[0]+':'+Math.round(e.getBoundingClientRect().height))})`).then(JSON.parse);
+    await sleep(250);
+    const tight = await tier();
+    assert.deepEqual(
+      { over: tight.over <= 1, legend: tight.legend, figures: tight.figures, ranking: tight.ranking, fact: tight.fact, rows: tight.rows },
+      { over: true, legend: false, figures: true, ranking: true, fact: true, rows: 10 },
+      'tight tier at 360 × 640: nothing scrolls, the legend goes: ' + JSON.stringify(tight),
     );
+    await send('Emulation.setDeviceMetricsOverride', {
+      width: 320,
+      height: 568,
+      mobile: true,
+      deviceScaleFactor: 1,
+    });
+    await sleep(250);
+    await capture('very-small-320');
+    const small = await tier();
+    assert.deepEqual(
+      { over: small.over <= 1, legend: small.legend, figures: small.figures, ranking: small.ranking, fact: small.fact, rows: small.rows },
+      { over: true, legend: false, figures: false, ranking: false, fact: true, rows: 10 },
+      'very small tier at 320 × 568: nothing scrolls, labels and a bare band: ' + JSON.stringify(small),
+    );
+    await send('Emulation.setDeviceMetricsOverride', {
+      width: 360,
+      height: 640,
+      mobile: true,
+      deviceScaleFactor: 1,
+    });
+    await sleep(250);
     assert.equal(
       await evaluate(`v2Sky.scrollWidth<=v2Sky.clientWidth`),
       true,

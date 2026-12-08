@@ -58,9 +58,17 @@ export async function verifyAstronomicalRendering({send,evaluate},baseUrl){
     // #1255: one screen on every device, the carousel slide then the panel under it.
     const card=`#v2Sky .v2-compact-slide[data-constellation-id="${entry.id}"]`;
     assert.equal(await openV2Constellation(evaluate,{constellationId:entry.id,enter:false}),'detail');
-    const overview=await inspect(card+' svg',entry);
+    // On a short phone the screen sheds drawings instead of scrolling (tiers under 700 and
+    // 600 px high): a drawing that is not shown there is not measured, its label is.
+    const shown=selector=>evaluate(`(()=>{const e=document.querySelector(${JSON.stringify(selector)});return !!e&&e.getClientRects().length>0&&getComputedStyle(e).visibility!=='hidden'})()`);
+    const labelled=()=>evaluate(`!!document.querySelector(${JSON.stringify(card+' strong')})?.textContent.trim()`);
+    const tile=await shown(card+' svg');
+    if(!tile)assert(height<600&&await labelled(),entry.id+' keeps its label where the tile drawing is left out');
+    const overview=tile?await inspect(card+' svg',entry):null;
     if(entry.id==='iau-ant'&&width===390){const shot=await send('Page.captureScreenshot',{format:'png'});fs.writeFileSync('docs/validation/issue508-horizons-390.png',Buffer.from(shot.data,'base64'));}
-    const detail=await inspect('#v2Sky .v2-compact-panel svg.v2-detail-figure',entry);
+    const figure=await shown('#v2Sky .v2-compact-panel svg.v2-detail-figure');
+    if(!figure)assert(height<700,entry.id+' panel drawing is only left out on a short phone');
+    const detail=figure?await inspect('#v2Sky .v2-compact-panel svg.v2-detail-figure',entry):null;
     if(entry.id==='iau-ant'&&width===390){const shot=await send('Page.captureScreenshot',{format:'png'});fs.writeFileSync('docs/validation/issue508-antlia-390.png',Buffer.from(shot.data,'base64'));}
     checked.push({id:entry.id,iau:verifiedAstronomicalFigure(entry).iau,overview,detail});
    }
