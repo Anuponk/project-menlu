@@ -46,23 +46,23 @@ async function overview(expectedMode){
   const sky=document.getElementById('v2Sky');if(sky.dataset.mode==='detail'){sky.querySelector('.v2-detail-back').click();await wait(60)}})()`,true);
  assert.equal(await evaluate(`document.getElementById('v2Sky').dataset.mode`),expectedMode);
 }
-// The compact rail renders a moving window. Read one active card at a time
-// through the arrows and check the same identities as the desktop overview.
+// The compact rail renders a moving window over one continuous sky (#1255). Read the
+// active card of this adventure only, through the arrows, and check the same identities
+// as the desktop overview.
 async function constellationCards(mode,total){
  if(mode!=='compact')return evaluate(`[...document.querySelectorAll('#v2Sky .v2-card')].map(card=>card.dataset.constellationId)`);
- const railStep=dir=>evaluate(`(()=>{
-  const sky=document.getElementById('v2Sky');
-  const id=sky.querySelector('.v2-compact-slide[aria-current]')?.dataset.constellationId;
-  const arrow=sky.querySelector('[data-v2-constellation-step="${dir}"]:not(:disabled)');
-  arrow?.click();
-  return {id,moved:!!arrow};
- })()`);
- for(let i=0;i<total&&(await railStep(-1)).moved;i++);
+ const current=()=>evaluate(`document.querySelector('#v2Sky .v2-compact-slide[aria-current]')?.dataset.constellationId`);
+ const railStep=dir=>evaluate(`(()=>{const arrow=document.querySelector('#v2Sky [data-v2-constellation-step="${dir}"]:not(:disabled)');arrow?.click();return !!arrow})()`);
+ const start=await adventurePage();
+ for(let i=0;i<=total;i++){
+  if(!(await railStep(-1)))break;
+  if(await adventurePage()!==start){await railStep(1);break}
+ }
  const ids=[];
  for(let i=0;i<=total;i++){
-  const {id,moved}=await railStep(1);
-  ids.push(id);
-  if(!moved)break;
+  ids.push(await current());
+  if(!(await railStep(1)))break;
+  if(await adventurePage()!==start){await railStep(-1);break}
  }
  return ids;
 }
@@ -78,7 +78,8 @@ const results=[];
 try{
  await send('Page.enable');await send('Runtime.enable');
  for(const viewport of [{width:360,height:640,mobile:true},{width:390,height:844,mobile:true},{width:1440,height:900,mobile:false}]){
-  const overviewMode=viewport.mobile?'compact':'overview',detailMode=viewport.mobile?'compact':'detail';
+  // #1255: one screen on every device.
+  const overviewMode='compact',detailMode='compact';
   await send('Emulation.setDeviceMetricsOverride',{...viewport,deviceScaleFactor:1});
   await send('Emulation.setTouchEmulationEnabled',{enabled:viewport.mobile,maxTouchPoints:1});
   const fixture=await send('Page.addScriptToEvaluateOnNewDocument',{source:'localStorage.clear();localStorage.setItem("lumenQaProgressV1",JSON.stringify({solved:{0:1,1:1},badges:{historical:1},performances:{0:{version:3,badges:{autonomy:true,speed:true,noError:true,mastery:true}}}}));localStorage.setItem("lumenSound","off");localStorage.setItem("lumenTutorialSeen","1");localStorage.setItem("lumenQaTutorialSeen","1");localStorage.setItem("lumenQaTutorialCompletedV1","1");localStorage.setItem("lumenWelcomeDayV1",new Date().toLocaleDateString("en-CA"));localStorage.setItem("lumenInstallLater",String(Date.now()));localStorage.setItem("lumenPushChoice","later");'});
@@ -264,6 +265,14 @@ try{
    await click('#v2Sky [data-v2-step="1"]');assert.equal(await evaluate('document.getElementById("adventureNotice").hidden'),true,'no shop dialog');
    assert.equal(await adventurePage(),'Aventure 3 / 3');assert.equal(await evaluate(`document.getElementById('v2Sky').dataset.locked`),'true','the locked synthetic adventure is shown with its offer');
    await click('#v2Sky [data-v2-step="-1"]');assert.equal(await adventurePage(),'Aventure 2 / 3');
+   // #1255 (portrait): the carousel continues from the last constellation of adventure 2
+   // into the locked adventure 3, and never past the last one of the sky.
+   if(overviewMode==='compact'){
+    for(let i=0;i<=count&&await adventurePage()==='Aventure 2 / 3';i++)await click('#v2Sky [data-v2-constellation-step="1"]');
+    assert.equal(await adventurePage(),'Aventure 3 / 3','the carousel crosses into the next adventure');
+    for(let i=0;i<=count&&await evaluate(`!document.querySelector('#v2Sky [data-v2-constellation-step="1"]').disabled`);i++)await click('#v2Sky [data-v2-constellation-step="1"]');
+    assert.equal(await adventurePage(),'Aventure 3 / 3','no wrap at the end of the sky');
+   }
    assert.deepEqual((await snapshot()).progress,restored.progress,'Synthetic browsing cannot mutate real progression');
   }
   await evaluate('lumenDiagnostics.setSkyCatalogue(null)');

@@ -44,6 +44,11 @@ export async function playFromSky(evaluate){
 // Follow the shipped Mon ciel controls to a constellation, then verify its detail
 // is displayed. The portrait carousel keeps the detail inline with the adventure.
 export async function openV2Constellation(evaluate, { constellationId, enter = true, activate }){
+ // #1255: Mon ciel is one screen and its carousel crosses the whole sky. The adventure
+ // arrows first reach the adventure of a catalogue constellation, so that the walk through
+ // the carousel stays within one adventure (a synthetic catalogue keeps the full walk).
+ const {CONTENT_CONSTELLATIONS,CONTENT_PACKS}=await import('../src/campaign/content.js');
+ const packOrder=CONTENT_PACKS.map(pack=>pack.id),packTarget=CONTENT_CONSTELLATIONS.find(entry=>entry.id===constellationId)?.packId??null;
  const target = await evaluate(`(async()=>{
   const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
   if(${enter}){document.querySelector('#v2Nav [data-v2-tab="sky"]').click();await wait(80)}
@@ -55,8 +60,20 @@ export async function openV2Constellation(evaluate, { constellationId, enter = t
   const selector='#v2Sky '+(compact?'.v2-compact-slide':'.v2-card')+'[data-constellation-id="'+CSS.escape(id)+'"]';
   const card=()=>document.querySelector(selector);
   const step=(attribute,dir)=>sky.querySelector('['+attribute+'="'+dir+'"]:not(:disabled)');
+  const adventure=()=>sky.querySelector('.v2-sky-summary')?.dataset.adventure;
+  const order=${JSON.stringify(packOrder)},wanted=${JSON.stringify(packTarget)};
+  for(let i=0;wanted&&i<order.length&&!card();i++){
+   const at=order.indexOf(adventure()),to=order.indexOf(wanted);
+   if(at<0||at===to)break;
+   const arrow=step('data-v2-step',to>at?1:-1);
+   if(!arrow)break;
+   arrow.click();
+   const notice=document.getElementById('adventureNotice');
+   if(notice&&!notice.hidden){document.getElementById('adventureNoticeClose').click();break}
+  }
   function findInAdventure(){
    if(!compact)return card();
+   const home=adventure();
    for(const dir of [-1,1]){
     const visited=new Set();
     while(!card()){
@@ -65,6 +82,8 @@ export async function openV2Constellation(evaluate, { constellationId, enter = t
      if(!arrow||visited.has(selected))break;
      visited.add(selected);
      arrow.click();
+     // The carousel left the adventure: come back and try the other way.
+     if(adventure()!==home&&!card()){step('data-v2-constellation-step',-dir)?.click();break}
     }
    }
    return card();
@@ -143,7 +162,7 @@ export async function connectBrowser(){
   else if(message.method==='Runtime.exceptionThrown')errors.push(message.params.exceptionDetails);
   else if(message.method==='Runtime.consoleAPICalled'){const values=(message.params.args||[]).map(a=>a.value??a.description);if(values.some(v=>String(v).startsWith('lumen-init:')))console.log(...values)}
  };
- function send(method,params={}){return new Promise((resolve,reject)=>{const key=++id;const timeout=setTimeout(()=>{pending.delete(key);reject(Error("CDP timeout after 15s: "+method))},15000);pending.set(key,message=>{clearTimeout(timeout);message.error?reject(Error(JSON.stringify(message.error))):resolve(message.result)});ws.send(JSON.stringify({id:key,method,params}))})}
+ function send(method,params={}){return new Promise((resolve,reject)=>{const key=++id;const timeout=setTimeout(()=>{pending.delete(key);reject(Error("CDP timeout after 15s: "+method+(params.expression?" · "+String(params.expression).slice(0,240):"")))},15000);pending.set(key,message=>{clearTimeout(timeout);message.error?reject(Error(JSON.stringify(message.error))):resolve(message.result)});ws.send(JSON.stringify({id:key,method,params}))})}
  async function evaluate(expression,awaitPromise=false){const result=await send('Runtime.evaluate',{expression,awaitPromise,returnByValue:true});if(result.exceptionDetails)throw Error(result.exceptionDetails.exception?.description||JSON.stringify(result.exceptionDetails));return result.result.value}
  // #962: browser tests never reach the production Supabase project (they sent ~65k
  // anonymous reads a day to it). Every blocked-URL list a suite sets keeps this host.

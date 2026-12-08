@@ -1984,7 +1984,7 @@ const v2Shell=createV2Shell({document,t,onRankings:()=>openV2Rankings(),
  onState:state=>{
   if(!screenJournal)return;
   screenJournal.use(commerceSignedIn()?lumenUser.id:null);
-  screenJournal.view(screenFor(state,{skyDetail:!!v2Sky?.detail(),competitionMode:v2Rankings&&!v2Rankings.root.hidden?v2Rankings.state().mode:null,
+  screenJournal.view(screenFor(state,{competitionMode:v2Rankings&&!v2Rankings.root.hidden?v2Rankings.state().mode:null,
    accountOpen:isV2Visible(document.getElementById('mobileAuthPopover'))}));
  },
  // #1115 lot 7: functions instead of hidden V1 buttons.
@@ -2007,9 +2007,7 @@ const v2Shell=createV2Shell({document,t,onRankings:()=>openV2Rankings(),
    const back=document.getElementById('skyRevealSky');return {label:back.textContent,back:()=>back.click()};
   }
   if(isV2Visible(document.getElementById('socialHub')))return {label:t('v2.navSocial')};
-  if(!document.getElementById('mapModal').hidden)return v2Sky?.detail()
-   ?{label:'‹ '+t('sky.title'),back:()=>document.querySelector('#v2Sky .v2-detail-back')?.click()}
-   :{label:t('sky.title')};
+  if(!document.getElementById('mapModal').hidden)return {label:t('sky.title'),node:skyChapterInHeader()?v2Sky?.chapterSelector()??null:null};
   if(socialChallenge?.daily)return {label:t(socialChallenge.training?'v2.compTraining':'daily.title')};
   const q=canonicalActiveQuest??canonicalQuestForLegacy(levelIndex);
   if(!q)return {label:t('v2.navPlay')};
@@ -7141,6 +7139,7 @@ function ensureV2Sky(){
  },
  factButton:entry=>skyNavigation.createFactButton(entry),
  guide:currentSkyGuide,
+ chapterInHeader:skyChapterInHeader,
  renderGuide:guide=>renderSkyGuide(document,t,guide,{onDismiss:dismissSkyGuide}),
  // « Badges ⓘ » opens the existing rules panel; closing it returns focus to that button.
  onBadgeRules:origin=>openBadgeRules(origin)});
@@ -7641,6 +7640,9 @@ function startBadgeCooldownRefresh(){
   if(typeof refreshV2CooldownRows==='function')refreshV2CooldownRows();
  },15000);
 }
+// #1255: the chapter list sits in the V2 header, or at the top of Mon ciel when the header
+// is too narrow to show the chapter name, or covered by the QA banner.
+function skyChapterInHeader(){return !qaActive&&matchMedia('(min-width:600px)').matches}
 function openJourneyMap(focusSky=false,{detail=false,advanceOnClose=false,questIndex=null,constellationId=null,keepChapterPreview=false}={}){void refreshDailyEntry();
  // #1175: the admin preview of Chapter II ends with the next ordinary opening of Mon ciel.
  if(chapterPreview&&!keepChapterPreview){chapterPreview=false;mapCatalogueOverride=null}

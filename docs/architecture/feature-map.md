@@ -12,17 +12,13 @@ every screen, the board included (D44), bell on the social counter, Défi dot on
 Défis, sounds and « Partager Lumen » in Mon espace. Tabs reach existing screens by their ids; the board, attempts and
 saves are untouched. `game-screen.js::applyUxVariant` arrives once in Mon ciel
 after the entry context. In V2, `ui/v2-sky.js` (#1081 PR 2) replaces the Mon ciel
-overview pages: adventure arrows (a locked one is shown in place under a « Découvrir Premium » strip that opens the shop, #1240), quests + badges
-percentage, one state per constellation and the adventure ranking link. A card opens
-the V2 detail (#1081 PR 2b): adventure and constellation
-arrows, « À compléter » filter kept across them, quest rows with official time and
-badges, a locked row revealing its V1 lock reason; a row clicks the hidden V1 quest
-card, so access guards and holds are unchanged. The learning tour keeps V1.
-On a portrait touch screen up to 700 px (#1235), the adventure card and the
-constellation carousel have separate arrows and swipe surfaces. The selected
-constellation and its five-column quest journey stay visible together. The
-portrait view uses the same quest access, record and badge projections; its
-constellation gestures stop at the current adventure's boundaries.
+overview pages and its constellation detail with one screen on every device (#1255): a chapter drop-down list (`chapterSelector`, `openChapterMenu`; in the app header through `getHeading().node`, or the first line of Mon ciel under 600 px and under the QA banner, `game-screen.js::skyChapterInHeader`; replay of the finished chapter, Premium strip and mystery chapters in its list), the adventure band (`renderSummary`, `skyPlace`; arrows across chapters, `stepAdventure`), the constellation carousel over the continuous sky (`renderCompact`, `neighbourConstellation`; three slides, five on a wide window) and the quests of the selected constellation (`renderDetail`: official time and four badge dots on the circle, `questDots`; a locked row reveals its V1 lock reason; a row clicks the hidden V1 quest card, so access guards and holds are unchanged). A locked adventure is shown in place under a « Découvrir Premium » strip that opens the shop, with its constellations as tiles (#1240). The learning tour keeps V1.
+The carousel crosses adventures and chapters without wrapping at the ends of the sky;
+a swipe on the adventure band changes adventure, anywhere else it steps the carousel.
+The quests follow a winding path whose rows adapt to the free height
+(`questJourneyShapes`, `fitQuestRows`). On a portrait touch screen up to 700 px (#1235)
+the adventure band takes its compact look. The
+portrait view uses the same quest access, record and badge projections.
 Weekly chrono ranking, Premium catch-up and closure pop-up (#1101): `daily-week.js::weekBoardState`, `v2-competition.js`, `daily-recaps.js::createWeekClosure`, server `20261130120000_daily_week_chrono_catchup_1101.sql` (see `docs/DAILY_CHALLENGE.md`).
 The V2 Défis tab (`ui/v2-competition.js`, #1101 §11) owns the in-place day/week
 selection, launch/result and expanded ranking. First gesture defers the existing

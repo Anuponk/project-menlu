@@ -86,7 +86,7 @@ try{
   assert.notEqual(after?.attemptId,live.attemptId,'the abandoned run cannot be resumed');
   assert.notEqual(after?.state,'RUNNING');
   await until(`!!document.querySelector(${JSON.stringify(selector)})`,'Mon Ciel shows the quest constellation');
-  assert.equal(await evaluate(`document.querySelector('#v2Sky')?.dataset.mode`),'detail','Mon Ciel focuses the quest constellation');
+  assert.equal(await evaluate(`document.querySelector('#v2Sky .v2-compact-panel')?.dataset.constellationId===document.querySelector('#v2Sky .v2-compact-slide[aria-current]')?.dataset.constellationId`),true,'Mon Ciel shows the quest constellation');
   assert.equal(await evaluate(`!!document.querySelector(${JSON.stringify(selector)}+' .v2-quest-cooldown')`),true,'#1122: the row shows the running window (hourglass)');
   assert.match(await evaluate(`document.querySelector(${JSON.stringify(selector)}).getAttribute('aria-label')`),/1[45] min/,'the hourglass is announced with its minutes');
   assert.equal(await startOf(),new Date(live.startedAt).toISOString(),'the abandon does not reset the window');
