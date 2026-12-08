@@ -1185,7 +1185,7 @@ count and position comes from the map model (`skyPlace`, `neighbourConstellation
   ciel » back) no longer exist; Mon ciel opens on the current constellation. On a
   wide window the same column is centred (46 rem at most) and the carousel shows
   two neighbours on each side instead of one. The adventure band keeps the look it
-  had on each device (touch portrait or not).
+  had on each device (narrow portrait window or not).
 
 - **Chapter selector.** In Mon ciel the app header shows, in place of the « Mon
   ciel » title, a drop-down button with the current chapter (« Chapitre I » over

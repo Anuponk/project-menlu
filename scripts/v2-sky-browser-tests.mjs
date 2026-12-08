@@ -20,7 +20,6 @@ async function open({
   locale = 'fr',
   extra = '',
 }) {
-  if (process.env.LUMEN_TRACE) console.error('open', width, height, variant, new Error().stack.split('\n')[2].trim());
   await send('Emulation.setDeviceMetricsOverride', {
     width,
     height,
@@ -546,7 +545,7 @@ try {
   })()`,
     true,
   );
-  const rankCopy = () => evaluate("v2Sky.querySelector('.v2-sky-ranking').textContent");
+  const rankCopy = () => evaluate("v2Sky.querySelector('.v2-sky-ranking').textContent.replace('🏆','')");
   // An adventure is reached with the banner's arrows.
   const goAdventure = (index) =>
     evaluate(
@@ -636,7 +635,7 @@ try {
         );
       };
       assert.match(
-        await evaluate("v2Sky.querySelector('.v2-sky-ranking').textContent"),
+        await evaluate("v2Sky.querySelector('.v2-sky-ranking').textContent.replace('🏆','')"),
         /^20e · Voir le classement$/,
       );
       assert.equal(await evaluate('window.__rankingReads'), 1);
@@ -712,7 +711,7 @@ try {
         await evaluate("v2Sky.querySelector('.v2-sky-adventure').textContent"),
         beforeRank,
       );
-      assert.match(await evaluate("v2Sky.querySelector('.v2-sky-ranking').textContent"), /^20e/);
+      assert.match(await evaluate("v2Sky.querySelector('.v2-sky-ranking').textContent.replace('🏆','')"), /^20e/);
       assert.equal(await evaluate('document.activeElement.className'), 'v2-sky-ranking');
       assert.equal(await evaluate('window.__rankingReads'), 1, 'overview rank read is cached');
       assert.equal(
@@ -1353,6 +1352,7 @@ try {
           pressed:s.querySelector('.v2-sky-filter').getAttribute('aria-pressed'),scroll:s.scrollHeight>s.clientHeight+1,
           times:[...s.querySelectorAll('.v2-quest-time')].map(e=>e.textContent),
           adventureArrows:s.querySelectorAll('[data-v2-adventure-step],.v2-detail-bottom').length,
+          layout:{band:s.dataset.band,room:s.clientHeight,over:s.scrollHeight-s.clientHeight,shape:s.querySelector('.v2-compact-panel')?.dataset.questRows,tips:[...document.querySelectorAll('.v2-hint,.v2-sky-hint')].map(e=>e.className),parts:[...s.children].map(e=>e.className.split(' ')[0]+':'+Math.round(e.getBoundingClientRect().height)),panel:[...s.querySelector('.v2-compact-panel').children].map(e=>e.className.split(' ')[0]+':'+Math.round(e.getBoundingClientRect().height))},
           figure:Math.round(s.querySelector('.v2-detail-figure').getBoundingClientRect().height)}})())`).then(
         JSON.parse,
       );
@@ -1385,7 +1385,8 @@ try {
     assert.deepEqual(
       [d.state, d.gold, d.rows, d.scroll, d.adventureArrows, d.pressed, d.title],
       ['mastered', true, 10, false, 0, 'false', 'Quêtes'],
-      'mastered constellation, ten rows, no scrolling at 390 × 804, a single navigation',
+      'mastered constellation, ten rows, no scrolling at 390 × 804, a single navigation: ' +
+        JSON.stringify(d.layout),
     );
     assert(d.figure >= 20, 'the drawing heads the quests');
     assert(
@@ -1401,6 +1402,11 @@ try {
     })`),
       { mode: 'compact', shown: false, pressed: 'true', focus: true },
     );
+    // The first constellation still to complete: every quest solved, badges missing.
+    await evaluate(
+      `(()=>{for(let i=0;i<12;i++){const b=v2Sky.querySelector('[data-v2-constellation-step="-1"]:not(:disabled)');if(!b||v2Sky.querySelector('.v2-compact-slide[aria-current=true]').dataset.state==='complete')break;b.click()}})()`,
+    );
+    await sleep(150);
     d = await detail();
     assert.deepEqual(
       [d.state, d.gold, d.title, d.pressed],
@@ -1435,7 +1441,11 @@ try {
       await evaluate(
         `({map:!document.getElementById('mapModal').hidden,mode:document.getElementById('v2Sky').dataset.mode,page:document.querySelector('#v2Sky .v2-compact-carousel h3').textContent})`,
       ),
-      { map: true, mode: 'compact', page: 'Constellation 3 / 10' },
+      {
+        map: true,
+        mode: 'compact',
+        page: d.page.replace(/\d+(?= \/)/, (n) => String(+n + 1)),
+      },
     );
     // #1240: at the end of the adventure, the next (locked) adventure opens in place as
     // an adventure page with its strip (never its quests, never the shop dialog).
@@ -1558,11 +1568,15 @@ try {
   }
   // The rank response may arrive while Badges is open: its origin must survive render.
   {
-    await open({ width: 390, height: 804, variant: 'journey' });
-    await evaluate(
-      // The quest places are read again when the constellation is shown again.
-      `window.__delayQuestPlaces=true;for(const d of [1,-1])v2Sky.querySelector('[data-v2-constellation-step="'+d+'"]').click()`,
-    );
+    // Single screen: the quests, hence their places, are read on arrival.
+    await open({
+      width: 390,
+      height: 804,
+      variant: 'journey',
+      extra: 'window.__delayQuestPlaces=true;',
+    });
+    for (let i = 0; i < 40 && !(await evaluate("typeof window.__lateQuestPlaces==='function'")); i++)
+      await sleep(50);
     await evaluate(`document.querySelector('#v2Sky .v2-detail-badges').click()`);
     await evaluate(`window.__lateQuestPlaces()`);
     await sleep(100);
@@ -1652,9 +1666,20 @@ try {
     const visual = await evaluate(
       `[...document.querySelectorAll('#v2Sky .v2-quest-number')].map(e=>{const r=e.getBoundingClientRect();return [r.x,r.y]})`,
     );
+    // Rows in catalogue order, each travelled the other way round (left to right first).
+    const lines = [];
+    for (const [x, y] of visual) {
+      const line = lines.at(-1);
+      if (line && Math.abs(line.y - y) < 4) line.xs.push(x);
+      else lines.push({ y, xs: [x] });
+    }
     assert(
-      visual[0][0] < visual[1][0] && visual[2][0] > visual[3][0] && visual[4][0] < visual[5][0],
-      'two-column snake keeps catalogue DOM order',
+      lines.length > 1 &&
+        lines.every((line, row) => row === 0 || line.y > lines[row - 1].y) &&
+        lines.every(({ xs }, row) =>
+          xs.every((x, i) => i === 0 || (row % 2 ? x < xs[i - 1] : x > xs[i - 1])),
+        ),
+      'the winding path keeps catalogue DOM order: ' + JSON.stringify(lines),
     );
     await evaluate(`document.querySelector('#v2Sky .v2-quest-row').focus()`);
     for (let number = 1; number <= 10; number++) {
@@ -1875,9 +1900,10 @@ try {
   const skyHead = () =>
     evaluate(`(()=>{const s=document.getElementById('v2Sky');return {map:!document.getElementById('mapModal').hidden,
       chapter:[...document.querySelectorAll('#v2ChapterButton :is(.v2-chapter-kicker,.v2-chapter-name)')].map(e=>e.textContent).join(' · '),adventure:s.querySelector('.v2-sky-adventure')?.textContent,
-      page:s.querySelector('.v2-sky-page')?.textContent,cards:s.querySelectorAll('.v2-card').length,
-      veiled:s.querySelectorAll('.v2-card[data-veiled] svg.is-veiled').length,lines:s.querySelectorAll('.v2-card line,.v2-card path').length,
-      names:[...s.querySelectorAll('.v2-card-name')].filter(n=>n.textContent.trim()).length,
+      page:s.querySelector('.v2-sky-page')?.textContent,cards:Number(s.querySelector('.v2-compact-carousel h3')?.textContent.split('/')[1]),
+      slides:s.querySelectorAll('.v2-compact-slide:not(.is-other-adventure)').length,
+      veiled:s.querySelectorAll('.v2-compact-slide:not(.is-other-adventure) svg.is-veiled').length,lines:s.querySelectorAll('.v2-compact-slide:not(.is-other-adventure) :is(line,path)').length,
+      names:[...s.querySelectorAll('.v2-compact-slide:not(.is-other-adventure) strong')].filter(n=>n.textContent.trim()).length,
       seen:Object.keys(localStorage).filter(k=>k.startsWith('lumenChapterTransitionSeen')).length}})()`);
   for (const [width, height] of [
     [390, 844],
@@ -1953,21 +1979,24 @@ try {
     assert.equal(final.exploreLabel, 'Explorer Les Abysses');
     await go(`document.querySelector('#chapterTransition .chapter-explore').click()`);
     assert.equal(await chapter(), null);
+    const abysses = await skyHead();
     assert.deepEqual(
-      await skyHead(),
+      abysses,
       {
         map: true,
         chapter: 'Chapitre II · Le Ciel imaginaire',
         adventure: 'Les Abysses',
         page: 'Chapitre II · Aventure 1 / ' + imaginaryPacks.length,
         cards: 10,
-        veiled: 10,
+        slides: abysses.slides,
+        veiled: abysses.slides,
         lines: 0,
-        names: 10,
+        names: abysses.slides,
         seen: 0,
       },
-      'Les Abysses follows adventure 9: ten named cards, every drawing hidden, nothing recorded',
+      'Les Abysses follows adventure 9: ten constellations, named, every drawing hidden, nothing recorded',
     );
+    assert(abysses.slides >= 2, 'its constellations are in the carousel');
     // #1255: no chapter page; one step of the adventure arrows crosses the chapters.
     await go(`document.querySelector('#v2Sky [data-v2-step="-1"]').click()`);
     const real = await skyHead();

@@ -3288,3 +3288,4 @@ html[data-ux="v2"] #v2Sky[data-mode="compact"]:not([hidden]){padding-inline:max(
 #v2Sky:has(> .v2-chapter-select) .v2-compact-carousel{margin-block:0 6px}
 #v2Sky:has(> .v2-chapter-select) .v2-compact-panel[data-quest-rows="3"] .v2-quest-rows{row-gap:.7rem}
 #v2Sky:has(> .v2-chapter-select) .v2-compact-panel[data-quest-rows="3"] .v2-quest-journey{padding-block:8px 10px}
+#v2Sky:has(> .v2-chapter-select) .v2-compact-panel[data-quest-rows="2"] .v2-quest-journey{padding-block:8px 10px}

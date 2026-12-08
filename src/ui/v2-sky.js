@@ -172,10 +172,10 @@ export function createV2Sky({
   root.after(live);
   // #1255 (owner's review, 8/12/2026): Mon ciel is one screen on every device: chapter,
   // adventure banner, constellation carousel, quests. The media queries only choose the
-  // look of the adventure banner (touch portrait or not) and how many neighbours the
+  // look of the adventure banner (narrow portrait or not) and how many neighbours the
   // carousel shows.
   const portrait = document.defaultView.matchMedia(
-    '(orientation: portrait) and (max-width: 700px) and (pointer: coarse)',
+    '(orientation: portrait) and (max-width: 700px)',
   );
   const wide = document.defaultView.matchMedia('(min-width: 900px)');
   let packId = null;
