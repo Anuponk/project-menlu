@@ -55,14 +55,13 @@ export async function verifyAstronomicalRendering({send,evaluate},baseUrl){
     await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))})()`,true);
    assert.equal(await evaluate(`document.getElementById('adventureNotice').hidden`),true,pack.id+' is accessible to the completed profile');
    for(const entry of CONTENT_CONSTELLATIONS.filter(c=>c.packId===pack.id)){
-    const card=`#v2Sky ${mobile?'.v2-compact-slide':'.v2-card'}[data-constellation-id="${entry.id}"]`;
-    if(mobile)assert.equal(await openV2Constellation(evaluate,{constellationId:entry.id,enter:false}),'detail');
+    // #1255: one screen on every device, the carousel slide then the panel under it.
+    const card=`#v2Sky .v2-compact-slide[data-constellation-id="${entry.id}"]`;
+    assert.equal(await openV2Constellation(evaluate,{constellationId:entry.id,enter:false}),'detail');
     const overview=await inspect(card+' svg',entry);
     if(entry.id==='iau-ant'&&width===390){const shot=await send('Page.captureScreenshot',{format:'png'});fs.writeFileSync('docs/validation/issue508-horizons-390.png',Buffer.from(shot.data,'base64'));}
-    if(!mobile)await evaluate(`(async()=>{document.querySelector(${JSON.stringify(card)}).click();await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))})()`,true);
-    const detail=await inspect(mobile?'#v2Sky .v2-compact-panel svg.v2-detail-figure':'#v2Sky[data-mode="detail"] svg.v2-card-figure',entry);
+    const detail=await inspect('#v2Sky .v2-compact-panel svg.v2-detail-figure',entry);
     if(entry.id==='iau-ant'&&width===390){const shot=await send('Page.captureScreenshot',{format:'png'});fs.writeFileSync('docs/validation/issue508-antlia-390.png',Buffer.from(shot.data,'base64'));}
-    if(!mobile)await evaluate(`(async()=>{document.querySelector('#v2Sky .v2-detail-back').click();await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))})()`,true);
     checked.push({id:entry.id,iau:verifiedAstronomicalFigure(entry).iau,overview,detail});
    }
   }

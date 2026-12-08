@@ -34,11 +34,8 @@ const currentQuest=q=>`document.getElementById('campaignMapLabel').textContent.s
 const activeAttempt="JSON.parse(localStorage.getItem('lumenActiveAttemptV1')||'null')";
 async function selectConstellation(q){
  await openSky();
- assert.notEqual(await evaluate(`(async()=>{const wait=ms=>new Promise(r=>setTimeout(r,ms)),sky=document.getElementById('v2Sky');
-  if(sky.dataset.mode==='detail'){sky.querySelector('.v2-detail-back')?.click();await wait(60)}
-  const card=()=>sky.querySelector('.v2-card[data-constellation-id="${q.constellationId}"]');
-  for(const dir of ['-1','1'])for(let i=0;i<14&&!card();i++){const b=sky.querySelector('[data-v2-step="'+dir+'"]');if(!b||b.disabled)break;b.click();await wait(40)}
-  if(!card())return 'no card';card().click();await wait(80);return sky.dataset.mode})()`,true),'no card','V2 constellation '+q.constellationId);
+ // #1255: one screen; the shared helper walks the carousel to the constellation.
+ assert.equal(await openV2Constellation(evaluate,{constellationId:q.constellationId,enter:false}),'detail','V2 constellation '+q.constellationId);
 }
 async function selectQuest(q){
  assert.equal(await openV2Quest(evaluate,{constellationId:q.constellationId,questId:q.id}),'ok');
@@ -86,7 +83,7 @@ try{
  const before=await evaluate(activeAttempt);
  assert.equal(before.state,'RUNNING');
  await openSky();await until(visibleStatus);
- assert.equal(await evaluate("document.getElementById('v2Sky').dataset.mode"),'detail','Review returns to the quest selection');
+ assert.equal(await evaluate("!!document.querySelector('#v2Sky .v2-compact-panel .v2-quest-row')"),true,'Review returns to the quest selection');
  await selectQuest(lateCanonical);
  await openSky();await until(visibleStatus);
  await selectQuest(lateLegacy);
@@ -132,8 +129,7 @@ try{
  await click(card(next));await until("document.getElementById('playReviewStatus').textContent.includes('indisponible')");
  assert.equal(await evaluate(mapOpen),true);
  assert.equal(await evaluate(currentQuest(lateCanonical)),true);
- await evaluate(`(async()=>{const sky=document.getElementById('v2Sky');sky.querySelector('.v2-detail-back')?.click();await new Promise(r=>setTimeout(r,60))})()`,true);
- assert.notEqual(await evaluate(`document.querySelector('#v2Sky .v2-card[data-constellation-id="${lateCanonical.constellationId}"]')?.dataset.state`),'locked','The owned adventure stays open after the review grant is revoked');
+ assert.notEqual(await evaluate(`document.querySelector('#v2Sky .v2-compact-slide[data-constellation-id="${lateCanonical.constellationId}"]')?.dataset.state`),'locked','The owned adventure stays open after the review grant is revoked');
  assert.deepEqual(errors,[]);
  const report={mobileViewport:390,syntheticServer:true,legacy:true,canonicalVictory:true,resume:true,accountSwitch:true,offline:true,revocation:true};
  if(process.argv[2])fs.writeFileSync(process.argv[2],JSON.stringify(report,null,2)+'\n');

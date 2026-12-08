@@ -12,7 +12,8 @@ const {send,evaluate,errors}=await connectBrowser();
 const skyTab=()=>evaluate(`(async()=>{document.querySelector('#v2Nav [data-v2-tab="sky"]').click();await new Promise(r=>setTimeout(r,80))})()`,true);
 const playTab=()=>evaluate(`document.querySelector('#v2Nav [data-v2-tab="play"]').click()`);
 const skyBack=()=>evaluate(`(async()=>{document.querySelector('#v2Sky .v2-detail-back')?.click();await new Promise(r=>setTimeout(r,60))})()`,true);
-const v2Card=id=>`#v2Sky .v2-card[data-constellation-id="${id}"]`;
+// #1255: one screen, the constellation is a slide of the carousel.
+const v2Card=id=>`#v2Sky .v2-compact-slide[data-constellation-id="${id}"]`;
 const v2Row=id=>`#v2Sky .v2-quest-row[data-quest-id="${id}"]`;
 let offlineAssets=false;
 const appRoot=path.resolve('.');
@@ -59,13 +60,13 @@ try{
  await evaluate('lumenDiagnostics.refreshSky()');
  assert.deepEqual(await rowIds(),dauphinIds,'Refresh cannot substitute Grand Chien quests');
  const dauphinLayouts=[];
- const detailLayout=()=>evaluate(`(()=>{const rows=[...document.querySelectorAll('#v2Sky .v2-quest-row')],svg=document.querySelector('#v2Sky[data-mode="detail"] svg.v2-card-figure');
+ const detailLayout=()=>evaluate(`(()=>{const rows=[...document.querySelectorAll('#v2Sky .v2-quest-row')],svg=document.querySelector('#v2Sky .v2-compact-slide[aria-current] svg');
   return {rows:rows.map(r=>{const b=r.getBoundingClientRect();return {width:b.width,height:b.height,state:r.dataset.state}}),drawing:svg?svg.getBoundingClientRect().height:0,
    name:document.querySelector('#v2Sky .v2-detail-name')?.textContent,overflow:document.documentElement.scrollWidth-innerWidth}})()`);
  for(const viewport of [{width:390,height:844},{width:1440,height:900}]){
   await send('Emulation.setDeviceMetricsOverride',{...viewport,deviceScaleFactor:1,mobile:viewport.width<700});
   const layout=await detailLayout();
-  assert.equal(layout.name,'Dauphin');assert(layout.drawing>=60,'The constellation drawing stays legible: '+JSON.stringify(layout));
+  assert.equal(layout.name,'Dauphin');assert(layout.drawing>=30,'The constellation drawing stays legible: '+JSON.stringify(layout));
   assert(layout.rows.some(r=>r.state==='locked'),'later quests are locked');assert(layout.rows.some(r=>r.state==='ready'),'the current quest is playable');
   assert(layout.overflow<=1,'No horizontal overflow');
   dauphinLayouts.push({viewport,layout});
@@ -74,7 +75,7 @@ try{
  await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
  assert.deepEqual(await evaluate(`({snapshot:lumenDiagnostics.snapshot(),attempt:localStorage.getItem('lumenActiveAttemptV1')})`),browsingBefore,'Browsing Dauphin must preserve the live board, progression and attempt');
  await skyBack();
- assert.equal(await evaluate(`document.getElementById('v2Sky').dataset.mode`),'overview','Back returns to the overview');
+ assert.equal(await evaluate(`document.getElementById('v2Sky').dataset.mode`),'compact');
 
  assert.equal(await openV2Constellation(evaluate,{constellationId:'real-24'}),'detail','Grand Chien keeps its detail');
  for(const {viewport,layout} of dauphinLayouts){

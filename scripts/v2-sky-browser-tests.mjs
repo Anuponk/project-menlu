@@ -913,7 +913,7 @@ try {
       false,
     );
     await evaluate(`document.querySelector('#v2Sky .v2-sky-filter').click()`);
-    await evaluate(`(()=>{for(let i=0;i<12&&!/ 1 //.test(v2Sky.querySelector('.v2-compact-carousel h3').textContent);i++)v2Sky.querySelector('[data-v2-constellation-step="-1"]:not(:disabled)')?.click()})()`);
+    await evaluate(`(()=>{for(let i=0;i<12&&!/ 1 [/]/.test(v2Sky.querySelector('.v2-compact-carousel h3').textContent);i++)v2Sky.querySelector('[data-v2-constellation-step="-1"]:not(:disabled)')?.click()})()`);
     await sleep(200);
     s = await state();
     assert.equal(s.mode, 'compact', 'the constellation and its quests are on the single screen');
@@ -1005,7 +1005,7 @@ try {
   // A quest row acts through the V1 card (same access guards and holds): a solved,
   // replayable quest leaves Mon ciel for its review or replay.
   await open({ width: 390, height: 844 });
-  await evaluate(`(()=>{for(let i=0;i<12&&!/ 1 //.test(v2Sky.querySelector('.v2-compact-carousel h3').textContent);i++)v2Sky.querySelector('[data-v2-constellation-step="-1"]:not(:disabled)')?.click()})()`);
+  await evaluate(`(()=>{for(let i=0;i<12&&!/ 1 [/]/.test(v2Sky.querySelector('.v2-compact-carousel h3').textContent);i++)v2Sky.querySelector('[data-v2-constellation-step="-1"]:not(:disabled)')?.click()})()`);
   await sleep(150);
   assert.equal(
     await evaluate(
@@ -1121,7 +1121,7 @@ try {
     evaluate(`(()=>{const el=document.getElementById('v2Sky'),r=el.getBoundingClientRect(),y=r.top+r.height/2;
       el.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,clientX:${x0},clientY:y,pointerId:7}));
       el.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,clientX:${x1},clientY:y+5,pointerId:7}))})()`);
-  await evaluate(`(()=>{for(let i=0;i<12&&!/ 1 //.test(v2Sky.querySelector('.v2-compact-carousel h3').textContent);i++)v2Sky.querySelector('[data-v2-constellation-step="-1"]:not(:disabled)')?.click()})()`);
+  await evaluate(`(()=>{for(let i=0;i<12&&!/ 1 [/]/.test(v2Sky.querySelector('.v2-compact-carousel h3').textContent);i++)v2Sky.querySelector('[data-v2-constellation-step="-1"]:not(:disabled)')?.click()})()`);
   await sleep(150);
   const page = () => evaluate(`document.querySelector('#v2Sky .v2-compact-carousel h3')?.textContent`);
   const before = await page();
@@ -1163,7 +1163,7 @@ try {
   // (Mon ciel detail, then Défis), keeping its state, without visiting another tab.
   {
     await open({ width: 390, height: 844, locale: 'fr' });
-    await evaluate(`(()=>{for(let i=0;i<12&&!/ 1 //.test(v2Sky.querySelector('.v2-compact-carousel h3').textContent);i++)v2Sky.querySelector('[data-v2-constellation-step="-1"]:not(:disabled)')?.click()})()`);
+    await evaluate(`(()=>{for(let i=0;i<12&&!/ 1 [/]/.test(v2Sky.querySelector('.v2-compact-carousel h3').textContent);i++)v2Sky.querySelector('[data-v2-constellation-step="-1"]:not(:disabled)')?.click()})()`);
     await sleep(150);
     const sky = () =>
       evaluate(
@@ -1212,7 +1212,7 @@ try {
   // (With a ranking, the full list below may scroll by design.)
   {
     await open({ width: 320, height: 568 });
-    await evaluate(`(()=>{for(let i=0;i<12&&!/ 1 //.test(v2Sky.querySelector('.v2-compact-carousel h3').textContent);i++)v2Sky.querySelector('[data-v2-constellation-step="-1"]:not(:disabled)')?.click()})()`);
+    await evaluate(`(()=>{for(let i=0;i<12&&!/ 1 [/]/.test(v2Sky.querySelector('.v2-compact-carousel h3').textContent);i++)v2Sky.querySelector('[data-v2-constellation-step="-1"]:not(:disabled)')?.click()})()`);
     await sleep(150);
     await evaluate(`document.querySelector('#v2Sky .v2-quest-row[data-state="solved"]').click()`);
     await sleep(500);
@@ -1243,7 +1243,7 @@ try {
       ['daily'],
       'Mon ciel with today’s challenge to play: the daily hint',
     );
-    await evaluate(`(()=>{for(let i=0;i<12&&!/ 1 //.test(v2Sky.querySelector('.v2-compact-carousel h3').textContent);i++)v2Sky.querySelector('[data-v2-constellation-step="-1"]:not(:disabled)')?.click()})()`);
+    await evaluate(`(()=>{for(let i=0;i<12&&!/ 1 [/]/.test(v2Sky.querySelector('.v2-compact-carousel h3').textContent);i++)v2Sky.querySelector('[data-v2-constellation-step="-1"]:not(:disabled)')?.click()})()`);
     await sleep(400);
     assert.deepEqual(
       (await hints()).list,
@@ -1338,7 +1338,7 @@ try {
   // 390 × 804, gold only when mastered, « À compléter », « Badges ⓘ », swipes never open a quest.
   {
     await open({ width: 390, height: 804, variant: 'mixed' });
-    await evaluate(`(()=>{for(let i=0;i<12&&!/ 1 //.test(v2Sky.querySelector('.v2-compact-carousel h3').textContent);i++)v2Sky.querySelector('[data-v2-constellation-step="-1"]:not(:disabled)')?.click()})()`);
+    await evaluate(`(()=>{for(let i=0;i<12&&!/ 1 [/]/.test(v2Sky.querySelector('.v2-compact-carousel h3').textContent);i++)v2Sky.querySelector('[data-v2-constellation-step="-1"]:not(:disabled)')?.click()})()`);
     await sleep(200);
     const detail = () =>
       evaluate(`JSON.stringify((()=>{const s=document.getElementById('v2Sky'),h=s.querySelector('.v2-detail-hero');
