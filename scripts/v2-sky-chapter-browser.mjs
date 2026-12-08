@@ -378,27 +378,19 @@ export async function verifySkyChapterNavigation({ open, send, evaluate, sleep }
     assert.equal(await progress(), before);
     assert.deepEqual(await marker(), { value: '1', writes: 0 });
   }
-  // Desktop: the detail arrows cross the chapter the same way, without a page between.
+  // Computer: the same single screen (#1255, 8 December); the carousel crosses the chapter
+  // the same way, without a page or a second screen between.
   await send('Emulation.setTouchEmulationEnabled', { enabled: false });
   await open({ width: 1440, height: 900, variant: 'chapter-premium', extra: extra() });
   await goAdventure(lastReal);
-  await evaluate("[...document.querySelectorAll('#v2Sky .v2-card[aria-disabled=false]')].at(-1).click()");
-  assert.equal((await head()).mode, 'detail');
-  for (let i = 0; i < 20; i++) {
-    const adventure = await evaluate("document.querySelector('#v2Sky .v2-detail-adventure').textContent");
-    if (adventure === 'The Abyss' || adventure === 'Les Abysses') break;
-    await click(next);
-  }
-  assert.equal(
-    await evaluate("document.querySelector('#v2Sky .v2-detail-adventure').textContent"),
-    'Les Abysses',
-  );
-  assert.equal((await head()).mode, 'detail');
+  const adventure = () => evaluate("document.querySelector('#v2Sky .v2-sky-adventure').textContent");
+  assert.equal((await head()).mode, 'compact');
+  assert.equal(await evaluate("document.querySelector('#v2Sky .v2-compact-slides').dataset.slides"), '5');
+  for (let i = 0; i < 20 && (await adventure()) !== 'Les Abysses'; i++) await click(next);
+  assert.equal(await adventure(), 'Les Abysses');
+  assert.equal(await evaluate("document.querySelectorAll('#v2Sky .v2-card,#v2Sky .v2-detail-back').length"), 0);
   await click(prev);
-  assert.notEqual(
-    await evaluate("document.querySelector('#v2Sky .v2-detail-adventure').textContent"),
-    'Les Abysses',
-  );
+  assert.notEqual(await adventure(), 'Les Abysses');
   assert.equal(await evaluate("!!document.querySelector('#v2Sky .v2-chapter-page')"), false);
   return {
     chapterNavigation: true,

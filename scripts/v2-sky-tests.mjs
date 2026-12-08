@@ -212,6 +212,7 @@ test('#1255: four badge dots in a fixed order; gold only at 4/4, blue when solve
 test('#1255 · the quest path takes as many rows as fit: 5 × 2, then 4 · 3 · 3, then 2 × 5', () => {
   // The row counts to try, most rows first; never more than five quests on a row.
   assert.deepEqual(questJourneyShapes(10), [5, 3, 2]);
+  assert.deepEqual(questJourneyShapes(10, { single: true }), [5, 3, 2, 1], 'one row on a wide panel');
   assert.deepEqual(questJourneyShapes(7), [4, 3, 2]);
   assert.deepEqual(questJourneyShapes(4), [2, 1]);
   assert.deepEqual(questJourneyShapes(1), [1]);
