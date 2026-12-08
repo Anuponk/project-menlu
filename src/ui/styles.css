@@ -3148,10 +3148,7 @@ html[data-ux="v2"] #v2Sky[data-mode="compact"]:not([hidden]) {
   box-shadow:inset 0 -3px #ffd65b;font-size:.73rem;color:#e8f4ff;
 }
 .v2-compact-panel[data-quest-rows="3"] .v2-quest-journey {padding-block:14px 16px}
-#v2Sky[data-mode="compact"] .v2-detail-tools:has(> .v2-hint) {flex-wrap:wrap}
-#v2Sky[data-mode="compact"] .v2-hint-badges {
-  position:static;flex:0 0 100%;max-width:100%;margin:0 0 4px;
-}
+/* #1255: on the single screen the badges tip floats over the path (only its ✕ takes taps), so it never makes the screen scroll. */
 
 #v2Sky[data-mode] .v2-sky-summary[data-mastered="true"] {
   border-color:#b78a36;
