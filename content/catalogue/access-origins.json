@@ -1,6 +1,6 @@
 {
  "version": 1,
- "current": 5,
+ "current": 6,
  "catalogues": [
   {
    "revision": 1,
@@ -31383,6 +31383,23 @@
     }
    ],
    "digest": "7e753325097d9992afc664cd3c7bb454004af974f898b31c7b28102c69e9f568"
+  },
+  {
+   "revision": 6,
+   "extends": 5,
+   "expansion": {
+    "chapters": [
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10
+    ]
+   },
+   "digest": "98d092c871fbc70c9ea28a6194f5afdf0b5e10c10002a5eb37a6a2e6b4a2d260"
   }
  ]
 }
