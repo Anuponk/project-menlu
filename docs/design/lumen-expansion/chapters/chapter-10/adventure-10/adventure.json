@@ -1,0 +1,23 @@
+{
+  "title": "L’Harmonie",
+  "identity": "Or clair et vert d'eau très pâle. Après le chaos, les choses s'accordent : non parce qu'elles se ressemblent, mais parce qu'elles se tiennent. Tout est inventé. Chaque dessin montre plusieurs pièces et ce qui les fait tenir ensemble.",
+  "colors": [
+    "#F0D28C",
+    "#CFE8D8"
+  ],
+  "constellations": [
+    "C10-A10-K01",
+    "C10-A10-K02",
+    "C10-A10-K03",
+    "C10-A10-K04",
+    "C10-A10-K05",
+    "C10-A10-K06",
+    "C10-A10-K07",
+    "C10-A10-K08",
+    "C10-A10-K09",
+    "C10-A10-K10"
+  ],
+  "id": "C10-A10",
+  "order": 10,
+  "playOrder": 7
+}

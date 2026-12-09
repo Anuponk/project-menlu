@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" role="img" aria-labelledby="C10-A09-K01-t C10-A09-K01-d">
+<title id="C10-A09-K01-t">Le Nœud au mouchoir</title>
+<desc id="C10-A09-K01-d">Carré de tissu drapé à deux plis, initiale en losange, coin resserré par un nœud rond d&#x27;où pendent deux pointes.</desc>
+<g stroke="#E6C98A" stroke-width="2.1" stroke-linecap="round" fill="none">
+<line id="e001" data-step="1" x1="156.6400" y1="224.6784" x2="173.4400" y2="237.2800"/>
+<line id="e002" data-step="1" x1="173.4400" y1="237.2800" x2="195.2800" y2="226.3584"/>
+<line id="e003" data-step="1" x1="195.2800" y1="226.3584" x2="193.6000" y2="200.3200"/>
+<line id="e004" data-step="1" x1="166.7200" y1="237.2800" x2="139.8400" y2="294.4000"/>
+<line id="e005" data-step="2" x1="139.8400" y1="294.4000" x2="176.8000" y2="277.6000"/>
+<line id="e006" data-step="2" x1="186.8800" y1="233.9200" x2="220.4800" y2="291.0400"/>
+<line id="e007" data-step="2" x1="220.4800" y1="291.0400" x2="196.9600" y2="274.2400"/>
+<line id="e008" data-step="3" x1="92.8000" y1="79.3600" x2="153.2800" y2="180.1600"/>
+<line id="e009" data-step="4" x1="200.3200" y1="59.2000" x2="186.8800" y2="173.4400"/>
+<line id="e010" data-step="5" x1="126.4000" y1="106.2400" x2="139.8400" y2="119.6800"/>
+<line id="e011" data-step="5" x1="139.8400" y1="119.6800" x2="126.4000" y2="133.1200"/>
+<line id="e012" data-step="5" x1="126.4000" y1="133.1200" x2="112.9600" y2="119.6800"/>
+<line id="e013" data-step="5" x1="112.9600" y1="119.6800" x2="126.4000" y2="106.2400"/>
+<line id="e014" data-step="6" x1="39.0400" y1="45.7600" x2="227.2000" y2="25.6000"/>
+<line id="e015" data-step="7" x1="227.2000" y1="25.6000" x2="280.9600" y2="173.4400"/>
+<line id="e016" data-step="8" x1="280.9600" y1="173.4400" x2="193.6000" y2="200.3200"/>
+<line id="e017" data-step="9" x1="39.0400" y1="45.7600" x2="72.6400" y2="213.7600"/>
+<line id="e018" data-step="10" x1="72.6400" y1="213.7600" x2="160.0000" y2="200.3200"/>
+<line id="e019" data-step="10" x1="160.0000" y1="200.3200" x2="156.6400" y2="224.6784"/>
+</g>
+<circle id="s001" data-step="6" cx="39.0400" cy="45.7600" r="2.150" fill="#faf1e2"/>
+<circle id="s002" data-step="6" cx="227.2000" cy="25.6000" r="2.666" fill="#faf1e2"/>
+<circle id="s003" data-step="7" cx="280.9600" cy="173.4400" r="2.580" fill="#faf1e2"/>
+<circle id="s004" data-step="1" cx="193.6000" cy="200.3200" r="2.494" fill="#faf1e2"/>
+<circle id="s005" data-step="9" cx="72.6400" cy="213.7600" r="2.408" fill="#faf1e2"/>
+<circle id="s006" data-step="10" cx="160.0000" cy="200.3200" r="2.322" fill="#faf1e2"/>
+<circle id="s007" data-step="1" cx="156.6400" cy="224.6784" r="2.236" fill="#faf1e2"/>
+<circle cx="173.4400" cy="237.2800" r="8" fill="none" stroke="#F6E7C8" opacity=".72" data-step="1"/>
+<circle id="s008" data-step="1" cx="173.4400" cy="237.2800" r="5.590" fill="#F6E7C8"/>
+<circle id="s009" data-step="1" cx="195.2800" cy="226.3584" r="2.666" fill="#faf1e2"/>
+<circle id="s010" data-step="1" cx="166.7200" cy="237.2800" r="2.580" fill="#faf1e2"/>
+<circle id="s011" data-step="1" cx="139.8400" cy="294.4000" r="2.494" fill="#faf1e2"/>
+<circle id="s012" data-step="2" cx="176.8000" cy="277.6000" r="2.408" fill="#faf1e2"/>
+<circle id="s013" data-step="2" cx="186.8800" cy="233.9200" r="2.322" fill="#faf1e2"/>
+<circle id="s014" data-step="2" cx="220.4800" cy="291.0400" r="2.236" fill="#faf1e2"/>
+<circle id="s015" data-step="2" cx="196.9600" cy="274.2400" r="2.150" fill="#faf1e2"/>
+<circle id="s016" data-step="3" cx="92.8000" cy="79.3600" r="2.666" fill="#faf1e2"/>
+<circle id="s017" data-step="3" cx="153.2800" cy="180.1600" r="2.580" fill="#faf1e2"/>
+<circle id="s018" data-step="4" cx="200.3200" cy="59.2000" r="2.494" fill="#faf1e2"/>
+<circle id="s019" data-step="4" cx="186.8800" cy="173.4400" r="2.408" fill="#faf1e2"/>
+<circle id="s020" data-step="5" cx="126.4000" cy="106.2400" r="2.322" fill="#faf1e2"/>
+<circle id="s021" data-step="5" cx="139.8400" cy="119.6800" r="2.236" fill="#faf1e2"/>
+<circle id="s022" data-step="5" cx="126.4000" cy="133.1200" r="2.150" fill="#faf1e2"/>
+<circle id="s023" data-step="5" cx="112.9600" cy="119.6800" r="2.666" fill="#faf1e2"/>
+</svg>
