@@ -2963,7 +2963,7 @@ on demand, and its cards per language. `chapter-NN-celebrations.fr.json` is pres
 data for #1265, built from `catalog/celebrations.json`: the scene that ends the chapter
 (one per chapter, and the grand finale of the game for Chapter X), a fresco and a
 sentence for the end of each adventure, a gesture for the end of each constellation.
-It grants nothing and no code reads it yet. `chapter-NN-names.json` holds the English and Spanish names of the chapter, its
+It grants nothing; `src/campaign/expansion-celebrations.js` checks and indexes it (see below). `chapter-NN-names.json` holds the English and Spanish names of the chapter, its
 adventures and its constellations (masters: `catalog/i18n/`); cards exist in French only
 for now. `manifest.json` lists sizes and SHA-256.
 
@@ -2974,3 +2974,14 @@ by position in play order), `expansion-cNN-pNN-kNN` (constellation) and
 `premium`, with no product and no price of its own.
 
 `src/campaign/expansion-figures.js` decodes these drawings and returns only what a given reveal step may show (`visibleFigure`), so that a hidden part never reaches the DOM. The step is the unbroken run of solved quests of the constellation (`revealStep`). The module is pure and not yet imported by any screen.
+
+### Celebrations of chapters III to X (#1265)
+
+There is one celebration engine, not two. The three existing views take a name from the data and play a variant of what chapters I and II already show; without a name, or with a name the style sheet does not know, they play exactly what they played before.
+
+- **End of a constellation** (800): `createCelestialCelebration().show({ gesture })` sets `data-gesture` on the reveal. Six gestures: `trace` (the plain reveal), `pulse`, `cascade`, `bloom`, `echo`, `orbit`.
+- **End of an adventure** (80): `show({ fresco })` sets `data-fresco`. Five frescoes (`ring`, `procession`, `spiral`, `stair`, `weave`) change how the constellations of the adventure come together, with one closing sentence per adventure.
+- **End of a chapter** (8): `createChapterCelebration().show({ theme: { scene, sound, finale } })` plays the 24-second sequence of #1175 in a scene of its own. `src/ui/chapter-scenes.js` lays out the hundred constellations and the decor of each scene (`parade`, `portee`, `galerie`, `generique`, `planisphere`, `frise`, `mobile`, `aube`); the constellations appear in play order instead of a shuffled one; the colours come from `data-scene` in the style sheet; `sound.js` gives each scene a voice (`kazoo`, `strings`, `bronze`, `projector`, `wind`, `clock`, `musicbox`, `choir`) on the same cues.
+- **Grand final** (Chapter X): a chapter marked `finale` in `CHAPTERS` is due with no next chapter (`chapterTransitionDue` returns `next: null`, `pack: null`, `finale: true`). The screen then offers no « Explorer » and nothing to buy: the ten rings of the whole game light up, dawn rises, and the only choice leads back to Mon ciel.
+
+Rules kept from #1175 and #886: the views validate no win and write no progress; « Passer » leads to the final screen at any time; reduced motion shows the final screen at once and plays no sound; a replay from Mon ciel never reads or writes the « seen » mark (`chapterTransitionDue({ chapterId })` asks for one chapter). Since a celebration grants nothing, replaying it cannot grant anything twice. `expansionCelebrationIndex(file)` refuses a file with an unknown scene, voice, fresco or gesture, so a chapter cannot be published with a celebration that cannot be played. Nothing of this is wired to a published chapter yet: chapters III to X are not in the game.

@@ -153,3 +153,16 @@ node scripts/expansion-grids.mjs status
 - **Calculs en cours sur le poste** : `warm` (40 aventures sur 80 à 09 h 05), `generate --chapters 4-5`. Suite : `generate` chapitre par chapitre dès que `warm` a fini le chapitre, puis pour chacun `report --chapter N --deep`, `node scripts/build-expansion-grids.mjs --chapter N`, tests, commit.
 - **Tests locaux** : sur ce poste (Node 26.13, Windows), `historical-rollout-tests.mjs` se bloque et `difficulty-canonical-test.mjs` et `premium-quota-tests.mjs` échouent, y compris sur une copie sans nos changements. La CI fait foi pour ces trois suites.
 - **À faire ensuite** : moteur de célébrations (#1265) à partir de `src/ui/chapter-celebration.js` et des fichiers `chapter-NN-celebrations.fr.json` ; intégration V2 (#1266) : publication du catalogue (révision 6) derrière un drapeau fermé, générateurs existants pour les contrats serveur (`scripts/quest-command-fixtures.mjs --write-seed`, `scripts/ranking-groups-fixtures.mjs`), format de sauvegarde à trancher avant activation ; fiches EN/ES.
+
+## Point du 2026-12-09 (PR #1272 fusionnée, célébrations)
+
+- **PR #1272 fusionnée** (squash `a7ba017b`, 13 contrôles verts sur `3222333b`). #1267 et #1268 en `to-be-tested` avec preuves ; #1269 en `in-progress`.
+- **Branche `feat/1265-celebrations`** (même worktree `lumen-1249-grids`) : moteur de célébrations des chapitres III à X.
+  - Fin de chapitre : `src/ui/chapter-scenes.js` (huit scènes), thème passé à `createChapterCelebration().show({ theme })`, couleurs par `data-scene`, huit voix dans `src/ui/sound.js`, grand final du chapitre X (`finale`, sans chapitre suivant ni achat).
+  - Fin de constellation et d'aventure : `gesture` et `fresco` passés à `createCelestialCelebration().show()`, joués par la feuille de style.
+  - Index vérifié des données : `src/campaign/expansion-celebrations.js`. Tracés révélés par étapes : `src/campaign/expansion-figures.js`.
+  - Tests : `scripts/chapter-scenes-tests.mjs`, `scripts/expansion-celebrations-tests.mjs`, `scripts/expansion-figures-tests.mjs` ; `scripts/chapters-tests.mjs` prouve que les chapitres I et II sont inchangés.
+  - Rien n'est branché sur un chapitre publié : le câblage dans `src/ui/game-screen.js` se fait avec l'intégration (#1266), quand le catalogue est chargé.
+- **Aperçu local des scènes** (hors dépôt, poste du 9 décembre) : dossier `lumen-1249-cache/harness` du profil utilisateur (petit serveur + pages `scene.html` et `reveal.html`, captures par Chrome sans interface). À refaire ailleurs si besoin : la page importe `createChapterCelebration` et les tracés de `content/catalogue/expansion/`.
+- **Grilles** : `generate --chapters 4-5` et `warm` tournent toujours sur le poste (chapitre IV, aventure 6 sur 10 à 9 h 40).
+

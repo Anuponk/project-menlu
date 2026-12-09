@@ -1161,6 +1161,38 @@ body.daily-mode #board{box-shadow:0 0 0 3px var(--daily-accent),0 0 28px rgba(24
 .celestial-still .celestial-scene *{animation:none!important;stroke-dashoffset:0!important}
 .sky-reveal.celestial-still #skyRevealTitle,.sky-reveal.celestial-still #skyRevealName,.sky-reveal.celestial-still .celestial-summary{animation:none!important}
 @keyframes celestial-conclusion{0%,70%{opacity:0}100%{opacity:1}}
+/* #1265 · Chapters III to X. Six gestures end a constellation and five frescoes end an
+   adventure: variants of the reveal above, chosen by data-gesture and data-fresco, which
+   chapters I and II never carry. « trace » is the reveal as it is. */
+.sky-reveal[data-celestial="constellation"][data-gesture="pulse"] .sky-star.on:not(.new-star){transform-box:fill-box;transform-origin:center;animation:celestial-glow 4s both,gesture-pulse 1s ease-in-out 1.9s 2}
+.sky-reveal[data-celestial="constellation"][data-gesture="cascade"] .sky-star.on:not(.new-star){animation:gesture-cascade .9s ease-out both}
+.sky-reveal[data-celestial="constellation"][data-gesture="cascade"] .sky-star.on:nth-of-type(4n+1){animation-delay:.5s}
+.sky-reveal[data-celestial="constellation"][data-gesture="cascade"] .sky-star.on:nth-of-type(4n+2){animation-delay:.9s}
+.sky-reveal[data-celestial="constellation"][data-gesture="cascade"] .sky-star.on:nth-of-type(4n+3){animation-delay:1.3s}
+.sky-reveal[data-celestial="constellation"][data-gesture="cascade"] .sky-star.on:nth-of-type(4n+4){animation-delay:1.7s}
+.sky-reveal[data-celestial="constellation"][data-gesture="bloom"] .celestial-figure svg{animation:gesture-bloom 2.6s cubic-bezier(.2,.8,.3,1) both}
+.sky-reveal[data-celestial="constellation"][data-gesture="echo"] .celestial-figure::after{content:"";position:absolute;left:50%;top:45%;width:62%;aspect-ratio:2.4;border:1px solid #7edff4;border-radius:50%;translate:-50% -50%;opacity:0;pointer-events:none;animation:gesture-echo 1.6s ease-out 1.8s 2}
+.sky-reveal[data-celestial="constellation"][data-gesture="orbit"] .celestial-figure::after{content:"";position:absolute;left:50%;top:45%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#ead7a6;box-shadow:0 0 8px #ead7a6;opacity:0;pointer-events:none;animation:gesture-orbit-x .65s ease-in-out 1.4s 4 alternate both,gesture-orbit-y .65s ease-in-out 1.075s 5 alternate both,gesture-orbit 2.6s linear 1.4s both}
+@keyframes gesture-pulse{50%{transform:scale(1.7)}}
+@keyframes gesture-cascade{0%{opacity:.2;transform:translateY(-6px)}100%{opacity:1;transform:none}}
+@keyframes gesture-bloom{0%,25%{transform:scale(.82);filter:none}60%{transform:scale(1.05);filter:drop-shadow(0 0 8px #7edff4)}100%{transform:none;filter:none}}
+@keyframes gesture-echo{0%{opacity:.8;scale:.4}100%{opacity:0;scale:1.35}}
+@keyframes gesture-orbit{0%,100%{opacity:0}15%,80%{opacity:1}}
+@keyframes gesture-orbit-x{from{left:12%}to{left:88%}}
+@keyframes gesture-orbit-y{from{top:6%}to{top:84%}}
+.sky-reveal[data-fresco="ring"] .celestial-panorama .celestial-figure:not(:first-of-type){animation-name:fresco-ring}
+.sky-reveal[data-fresco="procession"] .celestial-panorama .celestial-figure:not(:first-of-type){animation-name:fresco-procession}
+.sky-reveal[data-fresco="spiral"] .celestial-panorama .celestial-figure:not(:first-of-type){animation-name:fresco-spiral}
+.sky-reveal[data-fresco="stair"] .celestial-panorama .celestial-figure:not(:first-of-type){animation-name:fresco-stair}
+.sky-reveal[data-fresco="weave"] .celestial-panorama .celestial-figure:not(:first-of-type):nth-of-type(odd){animation-name:fresco-procession}
+.sky-reveal[data-fresco="weave"] .celestial-panorama .celestial-figure:not(:first-of-type):nth-of-type(even){animation-name:fresco-weave}
+@keyframes fresco-ring{0%,20%{opacity:0;transform:scale(1.5)}50%,100%{opacity:1;transform:none}}
+@keyframes fresco-procession{0%,20%{opacity:0;transform:translateX(-28px)}50%,100%{opacity:1;transform:none}}
+@keyframes fresco-weave{0%,20%{opacity:0;transform:translateX(28px)}50%,100%{opacity:1;transform:none}}
+@keyframes fresco-spiral{0%,20%{opacity:0;transform:rotate(-24deg) scale(.7)}50%,100%{opacity:1;transform:none}}
+@keyframes fresco-stair{0%,20%{opacity:0;transform:translateY(22px)}50%,100%{opacity:1;transform:none}}
+.celestial-still .celestial-figure::after{display:none}
+@media(prefers-reduced-motion:reduce){.sky-reveal[data-gesture] .celestial-figure::after{display:none}}
 @keyframes celestial-adventure-conclusion{0%,78.57%{opacity:0}100%{opacity:1}}
 @media(max-height:600px){.sky-reveal[data-celestial] .sky-reveal-card{gap:5px;padding:10px}.celestial-panorama{max-height:30dvh}.celestial-figure svg{max-height:125px}.celestial-panorama .celestial-figure svg{max-height:58px}.celestial-summary{font-size:11px}.sky-reveal[data-celestial] .sky-reveal-kicker{font-size:10px}}
 @media(orientation:landscape) and (max-height:500px){.sky-reveal[data-celestial] .sky-reveal-card{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px}.celestial-skip{grid-column:2;justify-self:end}.sky-reveal[data-celestial] #skyRevealKicker{grid-column:1;grid-row:1}.sky-reveal[data-celestial] #skyRevealTitle,.sky-reveal[data-celestial] #skyRevealName,.celestial-summary{grid-column:2}.sky-reveal[data-celestial] #skyRevealCanvas{grid-column:1;grid-row:2/6}.sky-reveal[data-celestial] #skyRevealResults{grid-column:1/3}.celestial-panorama{max-height:45dvh}}
@@ -2904,6 +2936,50 @@ html[data-ux="v2"] #skyReveal.quest-review:not([data-celestial]) .sky-reveal-act
 @keyframes chapterMirror{to{opacity:.34}}
 @keyframes chapterGlow{to{opacity:.85}}
 @keyframes chapterText{to{opacity:1}}
+/* #1265 · Chapters III to X: the same sequence in a scene of its own. Every rule below
+   needs data-scene, which the chapters of #1175 never carry: their screen is unchanged.
+   A scene sets its colours; its figures come in with a move of their own (individual
+   translate, which composes with the placement of the figure), over a decor that fades
+   in once the whole sky is in view. */
+.chapter-transition[data-scene="parade"]{--scene-sky-a:#5a2a4a;--scene-sky-b:#1a0d24;--scene-line:#ffc27a;--scene-star:#fff3d6;--scene-decor:#c8687a;--scene-accent:#ffb347;--scene-glow:#d9486e}
+.chapter-transition[data-scene="portee"]{--scene-sky-a:#2a2f6b;--scene-sky-b:#0c0f2e;--scene-line:#b9c4ff;--scene-star:#f3f5ff;--scene-decor:#6c78c8;--scene-accent:#c9b6ff;--scene-glow:#6a5be0}
+.chapter-transition[data-scene="galerie"]{--scene-sky-a:#4a3320;--scene-sky-b:#140d08;--scene-line:#e6b877;--scene-star:#fff0d0;--scene-decor:#9a7040;--scene-accent:#f0c070;--scene-glow:#b5762a}
+.chapter-transition[data-scene="generique"]{--scene-sky-a:#33363f;--scene-sky-b:#0b0c10;--scene-line:#e8e8ee;--scene-star:#ffffff;--scene-decor:#7c8090;--scene-accent:#ffd166;--scene-glow:#a0a6b8}
+.chapter-transition[data-scene="planisphere"]{--scene-sky-a:#14506a;--scene-sky-b:#061a26;--scene-line:#8fe3d0;--scene-star:#effffa;--scene-decor:#3f93a0;--scene-accent:#7ff3c0;--scene-glow:#1fa7c9}
+.chapter-transition[data-scene="frise"]{--scene-sky-a:#3e3a5e;--scene-sky-b:#0f0d1f;--scene-line:#d8c9a0;--scene-star:#fbf6e6;--scene-decor:#857aa8;--scene-accent:#e9d48a;--scene-glow:#8a76c9}
+.chapter-transition[data-scene="mobile"]{--scene-sky-a:#5a3a66;--scene-sky-b:#170e22;--scene-line:#f6b8d8;--scene-star:#fff0f8;--scene-decor:#a878b8;--scene-accent:#ffc0e0;--scene-glow:#c860a8}
+.chapter-transition[data-scene="aube"]{--scene-sky-a:#7a4a3a;--scene-sky-b:#10182e;--scene-line:#ffe2a8;--scene-star:#fffaf0;--scene-decor:#c9a060;--scene-accent:#ffd98a;--scene-glow:#ff9d5c}
+.chapter-transition[data-scene] .chapter-sky{background:radial-gradient(ellipse at 50% 100%,var(--scene-sky-a),var(--scene-sky-b) 70%)}
+.chapter-transition[data-scene] .chapter-figure path{stroke:var(--scene-line)}
+.chapter-transition[data-scene] .chapter-stars{fill:var(--scene-star)}
+.chapter-transition[data-scene] .chapter-burst{stroke:var(--scene-star)}
+.chapter-transition[data-scene] .chapter-next{color:var(--scene-accent)}
+.chapter-transition[data-scene] .chapter-explore{background:var(--scene-accent)}
+.chapter-transition[data-scene] .chapter-horizon{background:linear-gradient(90deg,transparent,var(--scene-line),transparent);box-shadow:0 0 14px var(--scene-decor)}
+.chapter-transition[data-scene] .chapter-glow{background:radial-gradient(ellipse,var(--scene-accent) 0,var(--scene-glow) 34%,transparent 70%)}
+.chapter-decor{fill:none;stroke:var(--scene-decor,#5b7ea8);stroke-linecap:round;stroke-linejoin:round;opacity:.5}
+.chapter-camera .chapter-decor{opacity:0;animation:chapterDecor 2.4s ease-out 5.4s forwards}
+.chapter-transition[data-scene] .chapter-mirror .chapter-decor path,.chapter-transition[data-scene] .chapter-mirror .chapter-decor ellipse{stroke:var(--scene-decor)}
+.chapter-transition[data-scene] .chapter-camera .chapter-figure:not(.is-opening){animation:chapterShine 2.6s ease-out var(--delay) backwards,chapterEnter 1.1s cubic-bezier(.3,1.2,.5,1) var(--delay) backwards}
+.chapter-transition[data-scene="parade"]{--enter-x:-70px;--over-x:16px}
+.chapter-transition[data-scene="parade"] .chapter-figure[data-wave="1"],.chapter-transition[data-scene="parade"] .chapter-figure[data-wave="3"],.chapter-transition[data-scene="parade"] .chapter-figure[data-wave="5"],.chapter-transition[data-scene="parade"] .chapter-figure[data-wave="7"],.chapter-transition[data-scene="parade"] .chapter-figure[data-wave="9"]{--enter-x:70px;--over-x:-16px}
+.chapter-transition[data-scene="portee"]{--enter-y:-60px;--over-y:6px}
+.chapter-transition[data-scene="galerie"]{--enter-y:14px}
+.chapter-transition[data-scene="generique"]{--enter-y:60px}
+.chapter-transition[data-scene="planisphere"] .chapter-figure{--enter-x:calc(var(--cx,0px) * -.2);--enter-y:calc(var(--cy,0px) * -.2)}
+.chapter-transition[data-scene="frise"]{--enter-x:-40px}
+.chapter-transition[data-scene="frise"] .chapter-figure[data-wave="1"],.chapter-transition[data-scene="frise"] .chapter-figure[data-wave="3"],.chapter-transition[data-scene="frise"] .chapter-figure[data-wave="5"],.chapter-transition[data-scene="frise"] .chapter-figure[data-wave="7"],.chapter-transition[data-scene="frise"] .chapter-figure[data-wave="9"]{--enter-x:40px}
+.chapter-transition[data-scene="mobile"]{--enter-y:-80px;--over-y:10px}
+.chapter-transition[data-scene="aube"] .chapter-figure{--enter-x:calc(var(--cx,0px) * -.6);--enter-y:calc(var(--cy,0px) * -.6)}
+/* The grand final: the ten rings light up one after the other, then dawn rises. */
+.chapter-transition[data-finale="true"] .chapter-camera .chapter-decor ellipse{animation:chapterRing 1.4s ease-out calc(16s + var(--ring,0) * .3s) backwards}
+.chapter-transition[data-finale="true"] .chapter-sky::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,rgba(255,190,120,.4),rgba(255,190,120,0) 62%);opacity:0;animation:chapterText 3.6s ease-out 20s forwards}
+.chapter-transition.is-settled[data-scene] .chapter-camera .chapter-figure:not(.is-opening),.chapter-transition.is-settled .chapter-decor,.chapter-transition.is-settled .chapter-decor ellipse,.chapter-transition.is-settled .chapter-sky::after{animation:none}
+.chapter-transition.is-settled .chapter-camera .chapter-decor{opacity:.5}
+.chapter-transition.is-settled[data-finale="true"] .chapter-sky::after{opacity:1}
+@keyframes chapterDecor{to{opacity:.5}}
+@keyframes chapterEnter{0%{translate:var(--enter-x,0px) var(--enter-y,0px)}60%{translate:var(--over-x,0px) var(--over-y,0px)}100%{translate:0px 0px}}
+@keyframes chapterRing{0%,35%{stroke:#fff}}
 
 /* #1194: invitation to the Android application (starry, minimal, never blocking). */
 .play-invitation{position:fixed;inset:0;z-index:1760;display:flex;align-items:flex-end;justify-content:center;padding:max(18px,env(safe-area-inset-top)) 18px max(22px,env(safe-area-inset-bottom));background:#040a14;color:#f4f8ff;overflow:hidden}
