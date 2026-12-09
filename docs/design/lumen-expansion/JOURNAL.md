@@ -184,3 +184,18 @@ Décisions :
 
 Ordre de travail : grilles IV à X (en cours) → format compact et décodage → index de publication et modèle de contenu → Mon ciel (chapitres, tracés révélés, fiches) → contrats serveur → sauvegardes → recette → ouverture groupée.
 
+
+## Point du 2026-12-09 (PR #1273 fusionnée, interrupteur de publication)
+
+- **PR #1273 fusionnée** (squash `d82db48c`) : moteur de célébrations, identités et format compact des quêtes, tracés révélés par étapes, démarrage allégé. CI verte sur le SHA exact `f029e0c3`.
+- **Branche `feat/1266-publication-index`** (PR suivante, une seule PR applicative active à la fois) :
+  - interrupteur de publication fermé (`content/catalogue/expansion-publication.json`, `content/generated/expansion-play.json`, `content/catalogue/access-origins.json`) ; `scripts/publish-expansion.mjs --check | --preview 3,4 --out DIR | --write --open` ;
+  - modèle de contenu (`src/campaign/expansion-content.js`) : chapitres, ciels, dix aventures Premium par chapitre, noms et titres FR/EN/ES ;
+  - tracés à l'écran : `src/campaign/expansion-figure-store.js` (un chapitre chargé à la première demande, seulement s'il est publié) et `expansionDrawing` dans `src/ui/astronomical-reference-svg.js` (seule la partie gagnée est renvoyée) ;
+  - **chapitre IV : 1 000 grilles auditées**, 0 problème, 3 116 500 paires comparées (`docs/validation/expansion-grids/chapter-04.md`) ;
+  - recette « comme publié » sans rien publier : `node --import ./scripts/expansion-published-loader.mjs` avec `LUMEN_EXPANSION_PREVIEW=3,4` (`expansion-published-tests`, `expansion-drawings-tests`).
+  - Gate Node rejouée en local : 295 suites, aucune en échec (`historical-rollout-tests.mjs` ignorée : elle se bloque sur ce poste Windows, y compris sur `main`).
+- **Branche locale `feat/1266-wiring`** (worktree `lumen-1249-wire`, à rebaser sur `main` après la fusion de la PR ci-dessus) : fins de chapitre, d'aventure et de constellation branchées dans `src/ui/game-screen.js` via `src/ui/chapter-ending.js` ; relecture par chapitre ; menu des chapitres à dix entrées (un seul chapitre fermé nommé, les suivants numérotés sans nom) ; sept phrases de fin passées au tutoiement dans `docs/design/lumen-expansion/catalog/celebrations.json` ; test navigateur « comme publié » `scripts/expansion-sky-browser-tests.mjs` en cours d'écriture.
+- **Grilles** : chapitre V en génération (7 aventures sur 10 à 11 h 40). Ensuite : rapport approfondi du chapitre V, puis `generate --chapters 6-10`.
+- **Choix d'interface pris seul, réversibles** : dans le menu des chapitres, seul le prochain chapitre à ouvrir est nommé ; les chapitres publiés plus lointains restent « Chapitre N · S'ouvre après le chapitre N-1 », sans leur nom.
+- **Reste pour #1266** : fiches (légende, anecdote) chargées par chapitre et versions EN/ES, boutique et Premium, compteurs et pourcentages entiers, performance à 9 880 quêtes, contrats serveur par chapitre, taille des sauvegardes, scénarios de recette, test navigateur sous aperçu publié, recette globale.
