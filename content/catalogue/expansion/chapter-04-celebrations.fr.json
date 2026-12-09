@@ -1,0 +1,469 @@
+{
+ "schema": "lumen-expansion-celebrations-v1",
+ "status": "staging-only",
+ "chapter": 4,
+ "language": "fr",
+ "chapterEnd": {
+  "scene": "portee",
+  "sound": "strings",
+  "title": "La symphonie des étoiles",
+  "direction": "La portée : cinq lignes traversent le ciel, les dix aventures s'y posent comme des notes et battent ensemble.",
+  "storyboard": "Les dix scènes entrent comme des pupitres. Leurs couleurs tiennent chacune une dernière mesure, lisible sans audio, avant qu’une portée commune ne se dessine.",
+  "closing": "La dernière note tient encore. Quelqu'un l'a entendue.",
+  "next": "Rencontrer les étoiles de l’humanité"
+ },
+ "adventures": [
+  {
+   "id": "expansion-c04-p01",
+   "fresco": "weave",
+   "line": "Le chef a posé sa baguette. Le silence applaudit."
+  },
+  {
+   "id": "expansion-c04-p02",
+   "fresco": "ring",
+   "line": "Les amplis refroidissent. Le ciel bourdonne encore."
+  },
+  {
+   "id": "expansion-c04-p03",
+   "fresco": "procession",
+   "line": "Dernière mesure, dernière fumée, la note bleue reste."
+  },
+  {
+   "id": "expansion-c04-p04",
+   "fresco": "spiral",
+   "line": "Le refrain est fini. Il reviendra tout seul."
+  },
+  {
+   "id": "expansion-c04-p05",
+   "fresco": "stair",
+   "line": "Le signal s'éteint. La pulsation continue."
+  },
+  {
+   "id": "expansion-c04-p06",
+   "fresco": "weave",
+   "line": "Dix instruments, dix chemins, une seule veillée."
+  },
+  {
+   "id": "expansion-c04-p07",
+   "fresco": "ring",
+   "line": "L'atelier ferme. Chaque instrument sait sa place."
+  },
+  {
+   "id": "expansion-c04-p08",
+   "fresco": "procession",
+   "line": "Les voix se taisent. Le souffle est resté en l'air."
+  },
+  {
+   "id": "expansion-c04-p09",
+   "fresco": "spiral",
+   "line": "La piste se vide. Les pas, eux, sont restés."
+  },
+  {
+   "id": "expansion-c04-p10",
+   "fresco": "stair",
+   "line": "Dix gestes que la musique n'oubliera pas."
+  }
+ ],
+ "constellations": [
+  {
+   "id": "expansion-c04-p01-k01",
+   "gesture": "echo"
+  },
+  {
+   "id": "expansion-c04-p01-k02",
+   "gesture": "orbit"
+  },
+  {
+   "id": "expansion-c04-p01-k03",
+   "gesture": "trace"
+  },
+  {
+   "id": "expansion-c04-p01-k04",
+   "gesture": "pulse"
+  },
+  {
+   "id": "expansion-c04-p01-k05",
+   "gesture": "cascade"
+  },
+  {
+   "id": "expansion-c04-p01-k06",
+   "gesture": "bloom"
+  },
+  {
+   "id": "expansion-c04-p01-k07",
+   "gesture": "echo"
+  },
+  {
+   "id": "expansion-c04-p01-k08",
+   "gesture": "orbit"
+  },
+  {
+   "id": "expansion-c04-p01-k09",
+   "gesture": "trace"
+  },
+  {
+   "id": "expansion-c04-p01-k10",
+   "gesture": "pulse"
+  },
+  {
+   "id": "expansion-c04-p02-k01",
+   "gesture": "trace"
+  },
+  {
+   "id": "expansion-c04-p02-k02",
+   "gesture": "pulse"
+  },
+  {
+   "id": "expansion-c04-p02-k03",
+   "gesture": "cascade"
+  },
+  {
+   "id": "expansion-c04-p02-k04",
+   "gesture": "bloom"
+  },
+  {
+   "id": "expansion-c04-p02-k05",
+   "gesture": "echo"
+  },
+  {
+   "id": "expansion-c04-p02-k06",
+   "gesture": "orbit"
+  },
+  {
+   "id": "expansion-c04-p02-k07",
+   "gesture": "trace"
+  },
+  {
+   "id": "expansion-c04-p02-k08",
+   "gesture": "pulse"
+  },
+  {
+   "id": "expansion-c04-p02-k09",
+   "gesture": "cascade"
+  },
+  {
+   "id": "expansion-c04-p02-k10",
+   "gesture": "bloom"
+  },
+  {
+   "id": "expansion-c04-p03-k01",
+   "gesture": "cascade"
+  },
+  {
+   "id": "expansion-c04-p03-k02",
+   "gesture": "bloom"
+  },
+  {
+   "id": "expansion-c04-p03-k03",
+   "gesture": "echo"
+  },
+  {
+   "id": "expansion-c04-p03-k04",
+   "gesture": "orbit"
+  },
+  {
+   "id": "expansion-c04-p03-k05",
+   "gesture": "trace"
+  },
+  {
+   "id": "expansion-c04-p03-k06",
+   "gesture": "pulse"
+  },
+  {
+   "id": "expansion-c04-p03-k07",
+   "gesture": "cascade"
+  },
+  {
+   "id": "expansion-c04-p03-k08",
+   "gesture": "bloom"
+  },
+  {
+   "id": "expansion-c04-p03-k09",
+   "gesture": "echo"
+  },
+  {
+   "id": "expansion-c04-p03-k10",
+   "gesture": "orbit"
+  },
+  {
+   "id": "expansion-c04-p04-k01",
+   "gesture": "echo"
+  },
+  {
+   "id": "expansion-c04-p04-k02",
+   "gesture": "orbit"
+  },
+  {
+   "id": "expansion-c04-p04-k03",
+   "gesture": "trace"
+  },
+  {
+   "id": "expansion-c04-p04-k04",
+   "gesture": "pulse"
+  },
+  {
+   "id": "expansion-c04-p04-k05",
+   "gesture": "cascade"
+  },
+  {
+   "id": "expansion-c04-p04-k06",
+   "gesture": "bloom"
+  },
+  {
+   "id": "expansion-c04-p04-k07",
+   "gesture": "echo"
+  },
+  {
+   "id": "expansion-c04-p04-k08",
+   "gesture": "orbit"
+  },
+  {
+   "id": "expansion-c04-p04-k09",
+   "gesture": "trace"
+  },
+  {
+   "id": "expansion-c04-p04-k10",
+   "gesture": "pulse"
+  },
+  {
+   "id": "expansion-c04-p05-k01",
+   "gesture": "trace"
+  },
+  {
+   "id": "expansion-c04-p05-k02",
+   "gesture": "pulse"
+  },
+  {
+   "id": "expansion-c04-p05-k03",
+   "gesture": "cascade"
+  },
+  {
+   "id": "expansion-c04-p05-k04",
+   "gesture": "bloom"
+  },
+  {
+   "id": "expansion-c04-p05-k05",
+   "gesture": "echo"
+  },
+  {
+   "id": "expansion-c04-p05-k06",
+   "gesture": "orbit"
+  },
+  {
+   "id": "expansion-c04-p05-k07",
+   "gesture": "trace"
+  },
+  {
+   "id": "expansion-c04-p05-k08",
+   "gesture": "pulse"
+  },
+  {
+   "id": "expansion-c04-p05-k09",
+   "gesture": "cascade"
+  },
+  {
+   "id": "expansion-c04-p05-k10",
+   "gesture": "bloom"
+  },
+  {
+   "id": "expansion-c04-p06-k01",
+   "gesture": "cascade"
+  },
+  {
+   "id": "expansion-c04-p06-k02",
+   "gesture": "bloom"
+  },
+  {
+   "id": "expansion-c04-p06-k03",
+   "gesture": "echo"
+  },
+  {
+   "id": "expansion-c04-p06-k04",
+   "gesture": "orbit"
+  },
+  {
+   "id": "expansion-c04-p06-k05",
+   "gesture": "trace"
+  },
+  {
+   "id": "expansion-c04-p06-k06",
+   "gesture": "pulse"
+  },
+  {
+   "id": "expansion-c04-p06-k07",
+   "gesture": "cascade"
+  },
+  {
+   "id": "expansion-c04-p06-k08",
+   "gesture": "bloom"
+  },
+  {
+   "id": "expansion-c04-p06-k09",
+   "gesture": "echo"
+  },
+  {
+   "id": "expansion-c04-p06-k10",
+   "gesture": "orbit"
+  },
+  {
+   "id": "expansion-c04-p07-k01",
+   "gesture": "echo"
+  },
+  {
+   "id": "expansion-c04-p07-k02",
+   "gesture": "orbit"
+  },
+  {
+   "id": "expansion-c04-p07-k03",
+   "gesture": "trace"
+  },
+  {
+   "id": "expansion-c04-p07-k04",
+   "gesture": "pulse"
+  },
+  {
+   "id": "expansion-c04-p07-k05",
+   "gesture": "cascade"
+  },
+  {
+   "id": "expansion-c04-p07-k06",
+   "gesture": "bloom"
+  },
+  {
+   "id": "expansion-c04-p07-k07",
+   "gesture": "echo"
+  },
+  {
+   "id": "expansion-c04-p07-k08",
+   "gesture": "orbit"
+  },
+  {
+   "id": "expansion-c04-p07-k09",
+   "gesture": "trace"
+  },
+  {
+   "id": "expansion-c04-p07-k10",
+   "gesture": "pulse"
+  },
+  {
+   "id": "expansion-c04-p08-k01",
+   "gesture": "trace"
+  },
+  {
+   "id": "expansion-c04-p08-k02",
+   "gesture": "pulse"
+  },
+  {
+   "id": "expansion-c04-p08-k03",
+   "gesture": "cascade"
+  },
+  {
+   "id": "expansion-c04-p08-k04",
+   "gesture": "bloom"
+  },
+  {
+   "id": "expansion-c04-p08-k05",
+   "gesture": "echo"
+  },
+  {
+   "id": "expansion-c04-p08-k06",
+   "gesture": "orbit"
+  },
+  {
+   "id": "expansion-c04-p08-k07",
+   "gesture": "trace"
+  },
+  {
+   "id": "expansion-c04-p08-k08",
+   "gesture": "pulse"
+  },
+  {
+   "id": "expansion-c04-p08-k09",
+   "gesture": "cascade"
+  },
+  {
+   "id": "expansion-c04-p08-k10",
+   "gesture": "bloom"
+  },
+  {
+   "id": "expansion-c04-p09-k01",
+   "gesture": "cascade"
+  },
+  {
+   "id": "expansion-c04-p09-k02",
+   "gesture": "bloom"
+  },
+  {
+   "id": "expansion-c04-p09-k03",
+   "gesture": "echo"
+  },
+  {
+   "id": "expansion-c04-p09-k04",
+   "gesture": "orbit"
+  },
+  {
+   "id": "expansion-c04-p09-k05",
+   "gesture": "trace"
+  },
+  {
+   "id": "expansion-c04-p09-k06",
+   "gesture": "pulse"
+  },
+  {
+   "id": "expansion-c04-p09-k07",
+   "gesture": "cascade"
+  },
+  {
+   "id": "expansion-c04-p09-k08",
+   "gesture": "bloom"
+  },
+  {
+   "id": "expansion-c04-p09-k09",
+   "gesture": "echo"
+  },
+  {
+   "id": "expansion-c04-p09-k10",
+   "gesture": "orbit"
+  },
+  {
+   "id": "expansion-c04-p10-k01",
+   "gesture": "echo"
+  },
+  {
+   "id": "expansion-c04-p10-k02",
+   "gesture": "orbit"
+  },
+  {
+   "id": "expansion-c04-p10-k03",
+   "gesture": "trace"
+  },
+  {
+   "id": "expansion-c04-p10-k04",
+   "gesture": "pulse"
+  },
+  {
+   "id": "expansion-c04-p10-k05",
+   "gesture": "cascade"
+  },
+  {
+   "id": "expansion-c04-p10-k06",
+   "gesture": "bloom"
+  },
+  {
+   "id": "expansion-c04-p10-k07",
+   "gesture": "echo"
+  },
+  {
+   "id": "expansion-c04-p10-k08",
+   "gesture": "orbit"
+  },
+  {
+   "id": "expansion-c04-p10-k09",
+   "gesture": "trace"
+  },
+  {
+   "id": "expansion-c04-p10-k10",
+   "gesture": "pulse"
+  }
+ ]
+}

@@ -2959,7 +2959,11 @@ Per chapter: `chapter-NN.json` (chapter texts, sky, ten adventures in play order
 their constellations), `chapter-NN-cards.fr.json` (the card of each constellation:
 legend, facts, sources) and `chapter-NN-figures.json` (stars, lines and the ten reveal
 steps, as whole numbers). The three are separate so that a chapter can later be loaded
-on demand, and its cards per language. `manifest.json` lists sizes and SHA-256.
+on demand, and its cards per language. `chapter-NN-celebrations.fr.json` is presentation
+data for #1265, built from `catalog/celebrations.json`: the scene that ends the chapter
+(one per chapter, and the grand finale of the game for Chapter X), a fresco and a
+sentence for the end of each adventure, a gesture for the end of each constellation.
+It grants nothing and no code reads it yet. `manifest.json` lists sizes and SHA-256.
 
 Identities are final: `chapter-NN`, `expansion-sky-NN`, `expansion-cNN-pNN` (adventure,
 by position in play order), `expansion-cNN-pNN-kNN` (constellation) and

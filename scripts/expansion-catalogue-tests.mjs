@@ -7,6 +7,7 @@ import {
   CATALOGUE_ROOT,
   EXPANSION_CARDS_SCHEMA,
   EXPANSION_CATALOGUE_SCHEMA,
+  EXPANSION_CELEBRATIONS_SCHEMA,
   EXPANSION_CHAPTERS,
   EXPANSION_FIGURES_SCHEMA,
   expansionCatalogueFiles,
@@ -19,7 +20,7 @@ import { CONTENT_CONSTELLATIONS, CONTENT_PACKS, CONTENT_SKIES } from '../src/cam
 
 // The committed files are exactly what the builder produces from the masters.
 const built = expansionCatalogueFiles();
-assert.equal(built.size, 25);
+assert.equal(built.size, 33);
 for (const [name, text] of built)
   assert.equal(
     fs.readFileSync(path.join(CATALOGUE_ROOT, name), 'utf8'),
@@ -131,6 +132,41 @@ for (const chapter of EXPANSION_CHAPTERS) {
     });
   });
 }
+// Celebrations: one scene per chapter, never the same twice; one sentence per
+// adventure, all different; two neighbours never share a fresco or a gesture.
+const scenes = new Set(),
+  lines = new Set();
+for (const chapter of EXPANSION_CHAPTERS) {
+  const catalogue = read(`chapter-${pad(chapter)}.json`),
+    file = read(`chapter-${pad(chapter)}-celebrations.fr.json`);
+  assert.equal(file.schema, EXPANSION_CELEBRATIONS_SCHEMA);
+  assert.equal(file.status, 'staging-only');
+  assert.ok(!scenes.has(file.chapterEnd.scene));
+  scenes.add(file.chapterEnd.scene);
+  assert.equal(file.chapterEnd.title, catalogue.title);
+  assert.ok(file.chapterEnd.direction.length > 20 && file.chapterEnd.closing.length > 5);
+  // Only the last chapter closes the whole game.
+  assert.equal(!!file.chapterEnd.grandFinale, chapter === 10);
+  assert.deepEqual(
+    file.adventures.map((a) => a.id),
+    catalogue.adventures.map((a) => a.id),
+  );
+  file.adventures.forEach((adventure, i) => {
+    assert.ok(!lines.has(adventure.line), adventure.line);
+    lines.add(adventure.line);
+    if (i) assert.notEqual(adventure.fresco, file.adventures[i - 1].fresco);
+  });
+  assert.deepEqual(
+    file.constellations.map((c) => c.id),
+    catalogue.adventures.flatMap((a) => a.constellations.map((c) => c.id)),
+  );
+  file.constellations.forEach((constellation, i) => {
+    if (i % 10) assert.notEqual(constellation.gesture, file.constellations[i - 1].gesture);
+  });
+}
+assert.equal(scenes.size, 8);
+assert.equal(lines.size, 80);
+
 assert.equal(packs.size, 80);
 assert.equal(constellations.size, 800);
 assert.equal(names.size, 800);

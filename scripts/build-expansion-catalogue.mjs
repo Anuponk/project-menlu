@@ -16,6 +16,7 @@ export const CATALOGUE_ROOT = path.join(HERE, '..', 'content', 'catalogue', 'exp
 export const EXPANSION_CATALOGUE_SCHEMA = 'lumen-expansion-catalogue-v1';
 export const EXPANSION_CARDS_SCHEMA = 'lumen-expansion-cards-v1';
 export const EXPANSION_FIGURES_SCHEMA = 'lumen-expansion-figures-v1';
+export const EXPANSION_CELEBRATIONS_SCHEMA = 'lumen-expansion-celebrations-v1';
 export const EXPANSION_CHAPTERS = Object.freeze([3, 4, 5, 6, 7, 8, 9, 10]);
 
 const pad = (value) => String(value).padStart(2, '0');
@@ -154,6 +155,46 @@ export function buildExpansionChapter(chapter, root = DESIGN_ROOT) {
   };
 }
 
+// Presentation data only: which scene ends a chapter, which fresco and sentence end
+// an adventure, which gesture ends a constellation. Gestures and frescoes rotate so
+// that two neighbours never share one.
+export function buildExpansionCelebrations(chapter, catalogue, root = DESIGN_ROOT) {
+  const master = readJson(path.join(root, 'catalog', 'celebrations.json')),
+    entry = master.chapters.find((item) => item.number === chapter),
+    gestures = master.constellationGestures.map((item) => item.id),
+    frescoes = master.adventureFrescoes.map((item) => item.id);
+  if (!entry || entry.adventures.length !== catalogue.adventures.length)
+    throw Error(`Chapter ${chapter}: one closing sentence per adventure is required`);
+  return {
+    schema: EXPANSION_CELEBRATIONS_SCHEMA,
+    status: 'staging-only',
+    chapter,
+    language: 'fr',
+    chapterEnd: {
+      scene: entry.scene,
+      sound: entry.sound,
+      title: catalogue.title,
+      // Stage directions for the engine and the reviewer, never shown to a player.
+      direction: sentence(entry.sceneLabel),
+      storyboard: catalogue.finale,
+      closing: sentence(entry.closing),
+      next: catalogue.next,
+      ...(entry.grandFinale ? { grandFinale: entry.grandFinale } : {}),
+    },
+    adventures: catalogue.adventures.map((adventure, i) => ({
+      id: adventure.id,
+      fresco: frescoes[(i + chapter) % frescoes.length],
+      line: sentence(entry.adventures[i]),
+    })),
+    constellations: catalogue.adventures.flatMap((adventure, i) =>
+      adventure.constellations.map((constellation, k) => ({
+        id: constellation.id,
+        gesture: gestures[(k + 2 * i + chapter) % gestures.length],
+      })),
+    ),
+  };
+}
+
 /** One entry per line: a readable diff when one card or one drawing changes. */
 export function serializeList(file, key) {
   const { [key]: list, ...head } = file;
@@ -172,6 +213,10 @@ export function expansionCatalogueFiles(root = DESIGN_ROOT) {
     files.set(`${name}.json`, JSON.stringify(built.catalogue, null, 1) + '\n');
     files.set(`${name}-cards.fr.json`, serializeList(built.cards, 'cards'));
     files.set(`${name}-figures.json`, serializeList(built.figures, 'figures'));
+    files.set(
+      `${name}-celebrations.fr.json`,
+      JSON.stringify(buildExpansionCelebrations(chapter, built.catalogue, root), null, 1) + '\n',
+    );
   }
   const manifest = {
     schema: 'lumen-expansion-manifest-v1',
