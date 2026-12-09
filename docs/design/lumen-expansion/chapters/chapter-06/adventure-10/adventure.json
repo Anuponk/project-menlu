@@ -1,0 +1,23 @@
+{
+  "title": "Comédie musicale",
+  "identity": "Rose de projecteur et or de paillette. Des décors plus grands que nature, vus depuis l'orchestre : escaliers, frontons, accessoires qui attendent leur numéro. Aucun film ni aucune vedette n'est cité ; ce sont les coulisses d'un spectacle qui n'existe pas encore.",
+  "colors": [
+    "#FF8FA6",
+    "#FFD98A"
+  ],
+  "constellations": [
+    "C06-A10-K01",
+    "C06-A10-K02",
+    "C06-A10-K03",
+    "C06-A10-K04",
+    "C06-A10-K05",
+    "C06-A10-K06",
+    "C06-A10-K07",
+    "C06-A10-K08",
+    "C06-A10-K09",
+    "C06-A10-K10"
+  ],
+  "id": "C06-A10",
+  "order": 10,
+  "playOrder": 8
+}

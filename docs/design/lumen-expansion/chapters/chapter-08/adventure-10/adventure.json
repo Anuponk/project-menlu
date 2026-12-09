@@ -1,0 +1,23 @@
+{
+  "title": "Ère numérique",
+  "identity": "Cuivre encore, mais traversé d'un cyan d'écran. L'époque où l'on apprend à tout écrire avec deux chiffres : chaque dessin part d'un objet modeste, une boîte en bois, un papillon, un câble. Aucune marque ni aucun produit n'est cité ; les faits sont sourcés, les récits inventés.",
+  "colors": [
+    "#F0A870",
+    "#7FD4E0"
+  ],
+  "constellations": [
+    "C08-A10-K01",
+    "C08-A10-K02",
+    "C08-A10-K03",
+    "C08-A10-K04",
+    "C08-A10-K05",
+    "C08-A10-K06",
+    "C08-A10-K07",
+    "C08-A10-K08",
+    "C08-A10-K09",
+    "C08-A10-K10"
+  ],
+  "id": "C08-A10",
+  "order": 10,
+  "playOrder": 8
+}

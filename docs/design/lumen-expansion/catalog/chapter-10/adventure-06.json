@@ -1,0 +1,216 @@
+{
+  "title": "Le Chaos",
+  "identity": "Ambre incandescent sur or terne, contours ouverts plutôt que bris jetés au hasard. La composition s’organise autour d’un désaccord précis : deux trajectoires s’écartent, un nœud refuse de lâcher ou une symétrie se rompt. La dernière image laisse déjà entrevoir un ordre qu’on n’avait pas prévu.",
+  "colors": [
+    "#FFD583",
+    "#F2A35B"
+  ],
+  "constellations": [
+    {
+      "name": "Le Chaos des chemins voisins",
+      "latin": "Comes Inconstans",
+      "summary": "Deux départs très proches mènent à des dessins qui ne se rejoignent plus.",
+      "visual": "Deux courbes jumelles à l’amorce, l’une boucle vers la gauche, l’autre remonte haut à droite.",
+      "region": "Pli des Départs Si Proches",
+      "star": "Écart-Premier",
+      "legend": "Deux apprentis tirèrent chacun un fil sur la même grande table. La différence de départ tenait dans l’épaisseur d’un ongle. Au premier virage leurs fils semblaient n’en faire qu’un. Plusieurs virages plus loin, ils durent marcher vers des côtés différents pour retrouver leurs extrémités. L’un accusa la table ; l’autre mesura de nouveau le tout premier écart. Au lieu de réunir les fils, ils conservèrent leurs deux tracés pour montrer à quels moments il devenait de plus en plus difficile de deviner ce qui allait suivre.",
+      "trivia": "Dans les années 1960, un météorologue a montré que certains systèmes régis par des règles simples peuvent être très sensibles à de petits écarts de départ. Le tracé l’illustre sans reproduire une simulation.",
+      "anecdote": "Les apprentis et leurs deux fils ne constituent pas une expérience scientifique ; ils appartiennent au conte.",
+      "alt": "Deux courbes partent côte à côte puis se déploient en deux boucles nettement différentes.",
+      "paths": "M 7 52 15 50 24 48 Q 36 42 39 29 C 41 13 23 10 16 24 C 10 35 28 44 43 32 Q 61 19 75 24 M 7 55 15 53 24 51 Q 39 47 53 54 C 62 57 70 70 64 79 C 59 87 49 90 40 85 Q 33 82 32 73 M 53 54 Q 65 47 70 53 Q 81 63 91 61 L 96 53 M 45 39 50 41 55 37",
+      "sources": [
+        {
+          "title": "MIT : aux origines de la théorie du chaos",
+          "url": "https://news.mit.edu/2008/obit-lorenz-0416"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "legacyName": "Chaos",
+      "focus": [
+        24,
+        48
+      ]
+    },
+    {
+      "name": "Le Pendule à la main libre",
+      "latin": "Pendulum Duplex",
+      "summary": "Un second bras ne revient pas là où on l'attendait.",
+      "visual": "Deux bras articulés lisibles et arc de mouvement fragmenté autour des masses.",
+      "region": "Atelier du Battement Difficile",
+      "star": "Rotule-d’Ambre",
+      "legend": "L’artisan donna deux bras au pendule et dessina une case pour les recevoir à leur retour. À la première oscillation, la case était exactement au bon endroit. À la suivante, la masse inférieure partit beaucoup plus loin, comme si elle s’était souvenue d’un mouvement que l’artisan avait oublié. Il évita de prendre ce détour pour une panne. Il traça à côté une série de cases ouvertes. Le pendule continua de choisir des bords différents, et l’artisan finit par s’intéresser davantage au passage qu’à l’endroit où la masse allait s’arrêter.",
+      "trivia": "Le pendule de l’artisan est un objet de fiction. Les arcs sont des repères graphiques autour des deux bras articulés, et non des trajectoires mesurées expérimentalement.",
+      "anecdote": "Dans le récit, la première case parfaitement dessinée reste vide pendant presque toute la nuit.",
+      "alt": "Un pivot haut tient un premier bras en biais ; un second part à angle vif vers une masse lumineuse.",
+      "paths": "M 33 15 59 15 65 18 61 24 35 24 29 20 Z M 47 24 41 44 31 62 M 47 24 45 46 36 62 M 31 62 35 60 41 64 42 71 36 75 29 72 27 66 Z M 39 63 60 54 74 40 M 41 68 64 58 79 44 M 74 40 79 37 86 41 89 47 83 52 77 51 74 46 Z M 15 47 11 57 13 69 20 78 M 45 84 54 86 66 83 76 77 M 80 28 88 23 94 24",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        36,
+        75
+      ]
+    },
+    {
+      "name": "Le Tissage du nœud rétif",
+      "latin": "Nodus Pertinax",
+      "summary": "Quatre rubans traversent un nœud carré qui refuse de devenir plat.",
+      "visual": "Nœud compact en haut et quatre extrémités qui partent en éventail.",
+      "region": "Table des Liens Libres",
+      "star": "Boucle-Insoumise",
+      "legend": "Une tisseuse serra les quatre coins de son ouvrage jusqu’au moment où le nœud du milieu ne ressembla plus à rien. Elle desserra seulement un fil. Aussitôt, deux autres lui montrèrent qu’ils n’avaient fait que passer l’un au-dessus de l’autre. Elle les laissa garder cette épaisseur. Le tableau finit par se tenir tout seul sur la table, sans avoir à entrer dans un cadre. Après coup, la tisseuse remarqua que le nœud n’avait pas changé d’emplacement ; c’était son regard qui savait maintenant par quel fil entrer.",
+      "trivia": "Les parties interrompues du lacet sont volontaires. Dans ce motif fictif, elles signalent le passage sous un autre fil sans obliger à dessiner un croisement opaque.",
+      "anecdote": "La tisseuse imagine qu’un fil devient susceptible lorsqu’on serre son voisin avant de l’écouter.",
+      "alt": "Un nœud sinueux, vu en légère diagonale ; quatre extrémités courbes s’en échappent.",
+      "paths": "M 9 23 19 25 27 33 29 45 38 53 46 50 56 39 64 32 72 34 78 44 76 52 66 59 55 57 M 50 54 43 46 37 37 39 29 48 25 57 29 61 35 M 67 42 70 50 66 55 M 64 62 61 73 70 80 86 82 95 92 M 50 58 43 67 37 77 26 79 17 74 13 83 7 88 M 57 26 68 16 79 12 89 14 M 32 51 28 58 23 62",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        72,
+        34
+      ]
+    },
+    {
+      "name": "La Faille de la porcelaine noire",
+      "latin": "Crusta Dissita",
+      "summary": "Une assiette se fend sans que son contour cesse d’être rond.",
+      "visual": "Disque rompu en trois morceaux écartés ; petites subdivisions autour de la fente.",
+      "region": "Étagère des Bords Égarés",
+      "star": "Dent-du-Tesson",
+      "legend": "Lorsque l’assiette heurta le rebord de l’étagère, elle garda son dessin rond et perdit l’idée d’être une seule pièce. On posa les trois grands morceaux sur un tissu foncé. Au début, la famille ne vit que l’objet perdu. Une enfant augmenta doucement l’écart jusqu’à rendre le tissu très visible entre les bords. Ils reconnurent des pointes qu’aucun peintre n’aurait mises sur l’assiette entière. Le soir, personne ne chercha à couper le tissu pour le faire disparaître : la fente formait à présent une partie du dessin.",
+      "trivia": "Les trois grands tessons de cette assiette sont imaginaires. Leurs marges ne sont pas un défaut d’alignement : on a laissé du noir entre elles intentionnellement.",
+      "anecdote": "Le bol voisin, dans l’histoire, se croit intact uniquement parce que personne n’a regardé sous son pied.",
+      "alt": "Assiette presque ronde séparée en trois morceaux aux bords très anguleux ; deux éclats restent hors du cercle.",
+      "paths": "M 13 42 19 27 31 17 47 13 54 24 49 37 39 41 36 53 23 58 11 52 Z M 58 13 76 16 87 29 91 45 82 51 73 49 69 57 57 56 49 52 41 55 43 46 55 40 59 27 Z M 13 61 25 65 39 60 46 60 55 65 66 63 69 70 83 59 91 55 86 71 72 84 56 90 37 89 21 80 Z M 12 75 8 81 13 83 M 87 77 94 82 95 73",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        39,
+        41
+      ]
+    },
+    {
+      "name": "Les Dés aux faces divergentes",
+      "latin": "Tali Divergentes",
+      "summary": "Une même main lance deux dés qui ne s'arrêtent pas sur le même récit.",
+      "visual": "Deux dés de tailles et perspectives différentes, pointillés du rebond dessinés en rupture.",
+      "region": "Chambre de l’Aléa Visible",
+      "star": "Point-du-Dessus",
+      "legend": "Deux dés sortirent de la même main et se donnèrent rendez-vous sur le tapis. L’un roula doucement jusqu’à un coin et s’immobilisa ; l’autre frappa la bordure et revint presque au point de départ. Quand la main les ramassa, elle leur demanda s’ils racontaient la même chose. Ils répondirent que leurs faces étaient seulement les parties de leur histoire devenues visibles. Pour se souvenir du reste, la main dessina les deux trajectoires à côté des deux nombres. La fois suivante, ces traits ne lui permirent pourtant pas de prédire le résultat.",
+      "trivia": "Dans ce conte, les dés sont personnifiés. Un lancer est ici un exemple d’aléa vécu par les personnages ; il ne suffit pas à lui seul à établir un mécanisme chaotique.",
+      "anecdote": "Les dés du récit ne disputent jamais le nombre du dessus, seulement la longueur de leurs trajets.",
+      "alt": "Deux cubes à points de dé, posés à angle différent ; de petites lignes portent la trajectoire depuis le haut gauche.",
+      "paths": "M 13 37 31 30 48 39 33 48 Z M 13 37 14 57 34 68 33 48 M 48 39 48 59 34 68 M 23 37 26 36 28 38 M 35 40 38 39 40 41 M 23 56 26 57 27 59 M 35 54 39 53 M 60 51 78 48 92 64 77 70 Z M 60 51 57 70 72 85 77 70 M 92 64 86 81 72 85 M 67 56 70 54 73 57 M 77 59 80 58 83 61 M 64 70 66 73 M 7 24 21 15 43 19 56 26 62 36",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        26,
+        36
+      ]
+    },
+    {
+      "name": "Le Tourbillon qui prête un bord",
+      "latin": "Vortex Mutuus",
+      "summary": "Deux entonnoirs se touchent sans devenir un seul centre.",
+      "visual": "Doubles remous inégaux et ligne de partage ondulante déplacée vers le bas.",
+      "region": "Bassin des Frontières Souples",
+      "star": "Foyer-de-Gauche",
+      "legend": "Deux tourbillons naquirent au même endroit et passèrent un long moment à réclamer chacun le milieu du bassin. Une feuille posa sa pointe entre eux. À chaque tour, elle se déplaçait un peu, mais refusait d’appartenir à l’un ou à l’autre. L’eau finit par inventer une bordure qui pouvait suivre la feuille sans se déchirer. Les tourbillons n’eurent pas besoin de se mélanger tout à fait. Ils gardèrent leurs vitesses différentes et partagèrent seulement l’endroit où la petite feuille continuait de flotter.",
+      "trivia": "Ce bassin est fictif : la feuille sert à visualiser une frontière mouvante et les deux centres. Les spirales du dessin ne donnent ni vitesse ni sens de rotation mesuré.",
+      "anecdote": "Dans le récit, la feuille ne choisit jamais de berge même quand le bassin lui en propose une.",
+      "alt": "Deux spirales de tailles différentes se courbent de part et d’autre d’une ligne souple.",
+      "paths": "M 9 46 C 10 30 24 20 42 27 C 56 31 57 49 49 59 C 43 68 30 68 25 59 C 20 50 26 40 34 43 C 40 46 38 52 33 55 M 91 57 C 91 43 83 34 73 37 C 61 40 61 52 66 60 C 72 68 83 66 85 57 Q 86 47 78 47 L 75 53 M 11 81 Q 28 76 44 80 Q 58 78 62 69 Q 76 77 93 71 M 50 76 55 72 61 73 58 78 Z",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        34,
+        43
+      ]
+    },
+    {
+      "name": "La Rosace qui perd un rai",
+      "latin": "Rosa Inclinata",
+      "summary": "Une roue change d’allure quand un seul rayon choisit le biais.",
+      "visual": "Rosace à vide asymétrique et rayon oblique qui sort du cercle.",
+      "region": "Fenêtre de la Symétrie Tombée",
+      "star": "Rayon-Dissident",
+      "legend": "La rosace comptait ses rayons un à un et se rassurait en constatant qu’ils portaient tous la même tenue. Un matin, l’un d’eux décida de sortir un peu des bords. De très loin, on ne voyait plus seulement un cercle : on voyait par où quelque chose avait pu passer. La rosace demanda à son rayon de ne pas revenir tout de suite. À la fin de la journée, la lumière traversait encore par l’ouverture, et les rayons qui n’avaient pas bougé avaient reçu une nouvelle façon d’éclairer le mur.",
+      "trivia": "Le dessin de cette rosace est fictif. La branche oblique rompt la répétition attendue, sans que le reste du motif cesse d’être lisible autour du centre.",
+      "anecdote": "Dans la légende, les rayons immobiles ne réclament jamais d’excuses à celui qui a quitté la ronde.",
+      "alt": "Rosace de cinq pétales ; l’un est plus long et moins régulier, une ouverture reste entre deux branches.",
+      "paths": "M 50 50 43 32 42 19 50 10 57 18 57 32 50 50 M 50 50 65 37 80 34 91 42 85 51 70 57 50 50 M 50 50 68 61 76 75 70 87 58 83 49 69 50 50 M 50 50 42 65 44 80 34 91 23 82 28 65 50 50 M 50 50 29 51 14 61 8 51 18 41 29 42 50 50 M 65 37 72 26 79 18 90 10 M 57 32 63 28 67 29",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        90,
+        10
+      ]
+    },
+    {
+      "name": "L’Orbite à trois chandelles",
+      "latin": "Triplex Candela",
+      "summary": "Trois chandelles n’arrivent pas à se partager un anneau régulier.",
+      "visual": "Trois foyers aux positions inégales, orbites brisées en grands arcs qui se séparent.",
+      "region": "Chambre des Ronds Inachevés",
+      "star": "Troisième-Lueur",
+      "legend": "Trois chandelles tournèrent autour de la même table sans parvenir à trouver une place qui convienne à toutes. L’une désirait le bord ; l’autre ramenait chaque pas vers le centre. La troisième s’arrêta de leur donner des ordres et nota seulement où elles passaient, l’une après l’autre. Elle obtint une collection d’arcs ouverts au lieu d’un rond bien fait. Pourtant, la table avait cessé de lui paraître vide entre deux passages. Elle apprit qu’on pouvait partager un espace en y gardant des rencontres plutôt qu’en lui imposant une seule ronde.",
+      "trivia": "Les chandelles, les trajectoires et le relevé de leur passage sont fictifs. L’image suggère la difficulté d’accorder plusieurs échanges sans présenter un calcul d’orbites à trois corps.",
+      "anecdote": "La troisième chandelle laisse toujours la ligne suivante en pointillé dans le récit.",
+      "alt": "Trois petits foyers entourés d’arcs différents ; la trajectoire qui les relie change brusquement de direction.",
+      "paths": "M 15 26 Q 31 10 49 17 Q 66 24 73 44 Q 78 62 63 77 M 82 14 Q 91 29 86 52 Q 78 76 58 89 Q 34 100 19 84 M 7 50 Q 12 66 22 71 Q 44 82 57 66 Q 63 56 52 44 Q 44 38 44 28 M 26 37 31 30 36 37 31 43 Z M 71 35 76 28 81 35 76 40 Z M 46 75 51 69 56 76 50 83 Z M 14 59 22 57 31 37 44 28 M 57 66 67 61 72 50",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        51,
+        69
+      ]
+    },
+    {
+      "name": "Les Dominos qui ne se suivent plus",
+      "latin": "Tesserae Emissae",
+      "summary": "Une rangée découvre qu’elle peut repartir par deux bords différents.",
+      "visual": "Quatre dominos à orientations différentes, dernier très incliné, bifurcation en Y fine.",
+      "region": "Cours des Chutes Retardées",
+      "star": "Charnière-du-Rang",
+      "legend": "Les dominos se préparaient à raconter chacun le même événement que leur voisin immédiat. La première tuile se pencha et la deuxième lui répondit. La troisième prit une autre direction parce qu’un morceau de feutre rendait le sol moins glissant d’un côté. La chute s’y interrompit. Un enfant aurait pu remettre tout le monde debout ; à la place, il posa une nouvelle rangée au bout du chemin couvert de feutre. La suite prit plus de temps, mais elle atteignit un coin du tapis que personne ne pensait inclure au départ.",
+      "trivia": "Dans ce conte, la bifurcation vient d’un tapis irrégulier. Les petites marques sur les dominos tracés ne servent pas à jouer et n’obéissent à aucune règle chiffrée.",
+      "anecdote": "La première tuile à être touchée prétend avoir vu les deux histoires alors qu’elle était déjà couchée.",
+      "alt": "Quatre tuiles longues en déséquilibre, dont la dernière bifurque vers une seconde ligne.",
+      "paths": "M 12 19 21 23 18 50 10 49 Z M 15 29 18 29 M 14 41 17 41 M 29 26 39 27 43 57 33 59 Z M 33 37 37 37 M 35 48 38 48 M 49 35 57 32 70 59 61 67 Z M 55 45 59 44 M 62 54 65 52 M 67 66 77 56 95 73 88 82 Z M 75 66 79 66 M 82 73 86 73 M 64 66 62 78 68 90 82 91 M 8 62 24 64 41 60 55 68 66 68",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        64,
+        78
+      ]
+    },
+    {
+      "name": "La Chambre des résidus d’ordre",
+      "latin": "Cubiculum Restans",
+      "summary": "Des morceaux épars font apparaître un îlot organisé inattendu.",
+      "visual": "Éclats périphériques espacés et petit motif cohérent décentré, semblable à une maille.",
+      "region": "Réserve des Formes Inattendues",
+      "star": "Diamant-Recomposé",
+      "legend": "À la fin de sa journée, la dessinatrice n’avait gardé qu’un mélange de petits bouts de papier de tailles inégales. Elle ne pouvait plus reconstituer les feuilles dont ils venaient. Elle les laissa retomber, puis rassembla seulement ceux qui se touchaient déjà. Dans un coin, quatre morceaux fermèrent presque un losange. La dessinatrice n’y vit pas le retour de la première feuille. Elle y vit quelque chose du lendemain, qu’elle ne connaissait pas encore, et qu’il valait mieux laisser apparaître dans un endroit partiellement vide.",
+      "trivia": "Les éclats et leur losange appartiennent au conte. Le tableau fait voir un ordre local dans un ensemble dispersé ; il n’appelle pas « chaos » toute forme de désordre.",
+      "anecdote": "La dessinatrice du récit refuse de compléter le côté qui manque, parce qu’elle veut voir ce que le prochain fragment fera tout seul.",
+      "alt": "Éclats dispersés autour d’un petit losange tissé à droite du centre ; la diagonale reste ouverte.",
+      "paths": "M 6 22 17 17 25 27 13 32 Z M 25 36 32 31 37 40 27 46 Z M 9 62 17 53 25 59 24 69 13 71 Z M 35 71 45 64 53 78 44 88 35 82 Z M 53 41 67 29 82 42 70 55 57 48 M 67 29 68 43 70 55 M 53 41 68 43 82 42 M 70 55 78 56 87 70 81 78 70 65 M 69 10 80 12 86 21 73 22 Z M 88 86 94 75 96 86 94 92 Z",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        68,
+        43
+      ]
+    }
+  ]
+}

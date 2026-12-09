@@ -1,0 +1,210 @@
+{
+  "title": "L'Harmonie",
+  "identity": "Or clair et vert d'eau très pâle. Après le chaos, les choses s'accordent : non parce qu'elles se ressemblent, mais parce qu'elles se tiennent. Tout est inventé. Chaque dessin montre plusieurs pièces et ce qui les fait tenir ensemble.",
+  "colors": [
+    "#F0D28C",
+    "#CFE8D8"
+  ],
+  "constellations": [
+    {
+      "name": "Le Diapason du premier la",
+      "latin": "Furca Toni Primi",
+      "summary": "Une fourche de métal qui donne une seule note, pour que toutes les autres s'y retrouvent.",
+      "visual": "Fourche à deux branches droites réunies en U, tige, petite boule au pied et deux arcs d'onde de chaque côté des branches.",
+      "region": "Fosse d'avant le Concert",
+      "star": "Bout de la Branche",
+      "legend": "Avant le concert, chacun jouait pour soi, et c'était un vacarme. Les violons montaient, les cuivres descendaient, la harpe cherchait une corde. Puis une violoniste, Isaure, frappa le diapason contre son genou. Une seule note, mince, presque rien. Les instruments se turent un à un, écoutèrent, puis vinrent se ranger dessus. Le diapason ne savait jouer aucune mélodie. Il n'avait qu'une note et n'en voulait pas d'autre. Mais sans elle, quatre-vingts musiciens excellents n'auraient jamais fait qu'un bruit. Il retourna dans sa poche, son travail fini.",
+      "trivia": "Dans ce ciel inventé, le diapason sonne une fois par soir, à l'heure où les premières étoiles s'allument. Les autres s'accordent sur lui avant de paraître.",
+      "anecdote": "Anecdote imaginaire : le genou d'Isaure porte un petit bleu, toujours au même endroit.",
+      "alt": "Fourche à deux branches droites réunies en U, tige, petite boule au pied et deux arcs d'onde de chaque côté des branches.",
+      "paths": "M40 8 L40 44 Q40 56 50 56 Q60 56 60 44 L60 8 M50 56 L50 84 M46 88 Q46 84 50 84 Q54 84 54 88 Q54 92 50 92 Q46 92 46 88 Z M30 14 Q24 26 30 38 M22 10 Q13 26 22 42 M70 14 Q76 26 70 38 M78 10 Q87 26 78 42",
+      "focus": [
+        40,
+        8
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Mobile en équilibre",
+      "latin": "Pensile Aequatum",
+      "summary": "Des formes suspendues à des tiges, qui ne tiennent droit que toutes ensemble.",
+      "visual": "Mobile suspendu : grande tige horizontale, deux tiges secondaires inclinées, cinq formes pendues dont un grand losange central, un rond, un triangle et deux petits losanges.",
+      "region": "Plafond de la Chambre Claire",
+      "star": "Grand Losange",
+      "legend": "Un père fabriqua un mobile pour le berceau. Il découpa une lune, un poisson, une étoile, un oiseau. Il mit trois soirs à l'équilibrer. Chaque fois qu'il déplaçait une forme, toutes les autres penchaient. Il voulut retirer le poisson, trop lourd. Tout s'effondra. Il comprit que le poisson, justement, tenait la lune, qui tenait l'oiseau. Il le remit. Au-dessus du berceau, le mobile tourna enfin, lentement, sans que rien ne se touche. L'enfant le regarda des heures. Le père aussi, qui venait d'apprendre quelque chose sur les familles.",
+      "trivia": "Dans ce ciel inventé, les constellations sont suspendues à des fils que l'on ne voit pas. Si l'on en décrochait une seule, toutes les autres changeraient de place.",
+      "anecdote": "Anecdote imaginaire : le poisson est légèrement plus gros que prévu, et personne ne l'a retaillé.",
+      "alt": "Mobile suspendu : grande tige horizontale, deux tiges secondaires inclinées, cinq formes pendues dont un grand losange central, un rond, un triangle et deux petits losanges.",
+      "paths": "M50 4 L50 18 M18 18 L82 18 M18 18 L18 36 M6 39 L32 34 M6 39 L6 52 M6 52 L10 58 L6 64 L2 58 Z M32 34 L32 46 M26 52 Q26 46 32 46 Q38 46 38 52 Q38 58 32 58 Q26 58 26 52 Z M82 18 L82 41 M66 43 L96 39 M66 43 L66 60 M60 72 L66 60 L72 72 Z M96 39 L96 52 L99 56 L96 60 L93 56 L96 52 M50 18 L50 66 M50 66 L56 76 L50 86 L44 76 Z",
+      "focus": [
+        50,
+        66
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Ronde des cinq",
+      "latin": "Chorea Quinque",
+      "summary": "Cinq personnes qui se tiennent par la main, vues d'en haut, autour d'une petite lumière.",
+      "visual": "Pentagone de bras reliant cinq têtes en losange placées vers l'extérieur, chacune rattachée par un court trait, et petit losange au centre.",
+      "region": "Place du Soir de Fête",
+      "star": "Lumière du Milieu",
+      "legend": "Pour faire une ronde, il faut que chacun lâche quelque chose : un sac, une canne, une main dans la poche. Ce soir-là, sur la place, ils étaient quatre, et le cercle ne fermait pas. Il restait un vide. Une vieille dame regardait, assise sur le banc, son cabas sur les genoux. Les danseurs ne dirent rien. Ils continuèrent à tourner, avec le trou. Au troisième tour, elle posa le cabas. Elle prit les deux mains qui se tendaient. Le cercle se referma, et tourna mieux, comme une roue à qui l'on rend un rayon.",
+      "trivia": "Dans ce ciel inventé, une ronde laisse toujours la place d'une personne de plus. C'est à cet endroit, dit-on, que le cercle est le plus solide.",
+      "anecdote": "Anecdote imaginaire : le cabas est resté sur le banc jusqu'à minuit, et personne n'y a touché.",
+      "alt": "Pentagone de bras reliant cinq têtes en losange placées vers l'extérieur, chacune rattachée par un court trait, et petit losange au centre.",
+      "paths": "M50 26 L74 44 L64 72 L36 72 L26 44 Z M50 8 L54 14 L50 20 L46 14 Z M50 20 L50 26 M84 34 L88 40 L84 46 L80 40 Z M80 40 L74 44 M72 78 L76 84 L72 90 L68 84 Z M69 81 L64 72 M28 78 L32 84 L28 90 L24 84 Z M31 81 L36 72 M16 34 L20 40 L16 46 L12 40 Z M20 40 L26 44 M50 46 L53 52 L50 58 L47 52 Z",
+      "focus": [
+        50,
+        46
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "L'Arche et sa clef de voûte",
+      "latin": "Arcus Et Clavis",
+      "summary": "Une arche de pierres qui ne tient que par la dernière posée, tout en haut.",
+      "visual": "Arche en plein cintre à double trait, quatre joints de pierre, clef de voûte trapézoïdale au sommet, sol et losange visible à travers l'ouverture.",
+      "region": "Chantier du Pont Neuf",
+      "star": "Pierre du Sommet",
+      "legend": "Les maçons montaient l'arche sur un échafaudage de bois, pierre après pierre, des deux côtés à la fois. Tant qu'il manquait la dernière, rien ne tenait seul. L'apprenti, Gauvain, demanda laquelle était la plus importante. Le maître lui tendit la clef de voûte, une pierre comme les autres, taillée en coin. Il la glissa au sommet. On retira le bois. L'arche resta. Gauvain crut avoir compris : c'était donc celle-là. Le maître secoua la tête. La clef ne porte rien, dit-il. Elle permet seulement aux autres de se porter entre elles.",
+      "trivia": "Dans ce ciel inventé, la clef de voûte est la seule pierre qui ne touche pas le sol, même de loin. Elle est tenue par celles qu'elle retient.",
+      "anecdote": "Anecdote imaginaire : Gauvain a gravé ses initiales sous la clef, là où seuls les oiseaux peuvent lire.",
+      "alt": "Arche en plein cintre à double trait, quatre joints de pierre, clef de voûte trapézoïdale au sommet, sol et losange visible à travers l'ouverture.",
+      "paths": "M14 94 L14 50 Q14 14 50 14 Q86 14 86 50 L86 94 M30 94 L30 52 Q30 30 50 30 Q70 30 70 52 L70 94 M14 62 L30 62 M86 62 L70 62 M21 29 L35 39 M79 29 L65 39 M44 14 L46 30 M56 14 L54 30 M6 94 L94 94 M50 58 L54 64 L50 70 L46 64 Z",
+      "focus": [
+        50,
+        14
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Toile à deux fils",
+      "latin": "Textum Duorum Filorum",
+      "summary": "Un tissage où les fils passent tour à tour dessus et dessous, sans qu'aucun ne l'emporte.",
+      "visual": "Trois fils verticaux croisés par trois rangs horizontaux interrompus en alternance, et navette en amande en bas à droite.",
+      "region": "Atelier du Métier Bas",
+      "star": "Haut du Fil de Chaîne",
+      "legend": "Le fil de chaîne et le fil de trame ne s'aimaient pas. L'un restait tendu, immobile, et se croyait la charpente. L'autre courait, passait, repassait, et se croyait le dessin. Chacun disait à la tisserande que l'étoffe, c'était lui. Elle les laissait dire. Un soir, pour voir, elle retira la trame : il resta des cordes. Elle retira la chaîne : il resta une pelote. Elle remit les deux. Les fils ne se parlèrent pas davantage, mais chacun passa désormais sous l'autre une fois sur deux, sans se plaindre.",
+      "trivia": "Dans ce ciel inventé, la nuit est tissée de deux fils : l'un d'obscurité, l'autre de lumière. Aucun des deux ne ferait un ciel à lui seul.",
+      "anecdote": "Anecdote imaginaire : la navette, qui a tout vu, ne prend le parti de personne.",
+      "alt": "Trois fils verticaux croisés par trois rangs horizontaux interrompus en alternance, et navette en amande en bas à droite.",
+      "paths": "M30 8 L30 90 M50 8 L50 90 M70 8 L70 90 M10 28 L26 28 M34 28 L66 28 M74 28 L90 28 M10 48 L46 48 M54 48 L90 48 M10 68 L26 68 M34 68 L66 68 M74 68 L90 68 M76 86 Q87 79 98 86 Q87 93 76 86 Z",
+      "focus": [
+        50,
+        8
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Canon à trois voix",
+      "latin": "Canon Trium Vocum",
+      "summary": "La même mélodie chantée trois fois, chacune partant un peu après l'autre.",
+      "visual": "Trois lignes ondulées identiques décalées en escalier vers la droite, chacune précédée d'une note en losange à hampe, petite barre finale à droite.",
+      "region": "Préau des Voix Décalées",
+      "star": "Première Note",
+      "legend": "Trois sœurs chantaient la même chanson et n'arrivaient jamais à commencer ensemble. L'aînée partait trop tôt, la cadette traînait, la dernière attendait d'être sûre. Leur mère s'en désolait. Un colporteur de passage les écouta depuis le chemin et posa son sac. Il n'avait jamais rien entendu de si beau. Les trois voix se couraient après, se croisaient, se répondaient sans le vouloir. Il leur dit de ne surtout rien corriger. Elles avaient inventé, par maladresse, une façon d'être d'accord sans être en même temps.",
+      "trivia": "Dans ce ciel inventé, les étoiles d'une même constellation ne se lèvent pas ensemble. Elles entrent l'une après l'autre, et c'est ce retard qui fait la figure.",
+      "anecdote": "Anecdote imaginaire : le colporteur a oublié son sac, et n'est revenu le chercher qu'à la fin du couplet.",
+      "alt": "Trois lignes ondulées identiques décalées en escalier vers la droite, chacune précédée d'une note en losange à hampe, petite barre finale à droite.",
+      "paths": "M6 26 Q18 14 30 26 Q42 38 54 26 Q66 14 78 26 M14 52 Q26 40 38 52 Q50 64 62 52 Q74 40 86 52 M22 78 Q34 66 46 78 Q58 90 70 78 Q82 66 94 78 M6 23 L9 26 L6 29 L3 26 Z M9 26 L9 10 M14 49 L17 52 L14 55 L11 52 Z M17 52 L17 36 M22 75 L25 78 L22 81 L19 78 Z M25 78 L25 62 M94 78 L94 66",
+      "focus": [
+        9,
+        10
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Rayon aux cinq alvéoles",
+      "latin": "Favus Quinque Cellarum",
+      "summary": "Des hexagones serrés les uns contre les autres, chacun partageant ses murs avec les voisins.",
+      "visual": "Cinq hexagones accolés, deux en haut et trois en bas, goutte allongée pendant sous celui du milieu, petite abeille en losange à deux antennes en haut à droite.",
+      "region": "Ruche du Verger Haut",
+      "star": "Mur Partagé",
+      "legend": "Une jeune abeille voulut bâtir sa cellule à elle, à l'écart, ronde, comme elle l'entendait. Elle y mit beaucoup de cire. La cellule était jolie et froide. Les murs, n'étant à personne d'autre, ne portaient rien. Une ancienne lui montra le rayon : six côtés, et chacun servait deux fois, à soi et à la voisine. Rien n'y était perdu. La jeune objecta qu'on n'y était jamais seule. L'ancienne en convint. Elle dit que c'était le prix du miel, et qu'on pouvait toujours aller être seule dehors, dans les fleurs.",
+      "trivia": "Dans ce ciel inventé, les étoiles voisines partagent leur lumière comme les alvéoles leurs murs. C'est pourquoi aucune ne s'éteint tout à fait seule.",
+      "anecdote": "Anecdote imaginaire : la cellule ronde existe encore, et sert de salle d'attente.",
+      "alt": "Cinq hexagones accolés, deux en haut et trois en bas, goutte allongée pendant sous celui du milieu, petite abeille en losange à deux antennes en haut à droite.",
+      "paths": "M36 20 L50 28 L50 44 L36 52 L22 44 L22 28 Z M50 28 L64 20 L78 28 L78 44 L64 52 L50 44 M64 52 L64 68 L50 76 L36 68 L36 52 M36 68 L22 76 L8 68 L8 52 L22 44 M78 44 L92 52 L92 68 L78 76 L64 68 M50 76 L50 85 M50 85 Q45 91 50 95 Q55 91 50 85 M88 10 L92 14 L88 18 L84 14 Z M85 11 L81 6 M91 11 L95 6",
+      "focus": [
+        50,
+        44
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Passerelle de corde",
+      "latin": "Ponticulus Funalis",
+      "summary": "Un pont de cordes entre deux falaises, qui penche mais ne lâche pas.",
+      "visual": "Deux falaises, tablier courbe et main courante parallèle tendus entre deux poteaux, quatre suspentes, losange au milieu du pont et rivière ondulée au fond.",
+      "region": "Gorge des Deux Villages",
+      "star": "Marcheur du Milieu",
+      "legend": "Deux villages se faisaient face de part et d'autre d'une gorge et ne se parlaient pas depuis un siècle. On avait oublié pourquoi. Un jour, de chaque côté, quelqu'un lança une corde, sans se concerter. Elles se croisèrent au-dessus du vide. Il fallut bien les nouer. Puis en lancer d'autres, puis poser des planches. Le pont fut prêt avant la réconciliation. Les gens le traversaient pour vérifier qu'il tenait, croisaient ceux d'en face, saluaient par prudence. À force de se saluer au milieu, ils oublièrent aussi qu'ils étaient fâchés.",
+      "trivia": "Dans ce ciel inventé, une passerelle de corde tient par les deux rives à la fois. Elle se déferait d'elle-même si un seul côté cessait de tirer.",
+      "anecdote": "Anecdote imaginaire : le nœud du milieu est fait de deux façons, une par village.",
+      "alt": "Deux falaises, tablier courbe et main courante parallèle tendus entre deux poteaux, quatre suspentes, losange au milieu du pont et rivière ondulée au fond.",
+      "paths": "M2 32 L20 32 L24 94 M98 36 L80 36 L76 94 M20 32 Q50 62 80 36 M20 18 Q50 48 80 22 M20 32 L20 18 M80 36 L80 22 M32 28 L32 42 M44 34 L44 48 M56 35 L56 49 M68 29 L68 43 M50 40 L52 43 L50 46 L48 43 Z M26 88 Q38 82 50 88 Q62 94 74 88",
+      "focus": [
+        50,
+        40
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Vol en pointe",
+      "latin": "Volatus Cuneatus",
+      "summary": "Des oiseaux qui volent en V et se relaient à la place la plus dure.",
+      "visual": "Huit oiseaux en double arc disposés en V ouvert vers la gauche, pointe à droite, horizon, demi-soleil posé dessus et deux roseaux.",
+      "region": "Couloir des Grands Départs",
+      "star": "Oiseau de Tête",
+      "legend": "Dans le vol en pointe, l'oiseau de tête fend le vent pour tous les autres. C'est la place la plus fatigante, et nul n'y reste longtemps. Une jeune oie, fière, voulut la garder jusqu'au bout du voyage. Elle tint un jour, puis deux. Au troisième, elle faiblit, et tout le vol ralentit derrière elle. Une vieille oie remonta à sa hauteur, sans un cri, et prit le vent à sa place. La jeune se laissa glisser à l'arrière. Elle y découvrit qu'on y volait bien, et qu'être portée faisait aussi partie du voyage.",
+      "trivia": "Dans ce ciel inventé, l'étoile de tête d'une constellation change chaque nuit sans que la figure se déforme. Seules les autres étoiles savent laquelle mène.",
+      "anecdote": "Anecdote imaginaire : la vieille oie, à l'arrivée, a prétendu n'avoir rien fait de spécial.",
+      "alt": "Huit oiseaux en double arc disposés en V ouvert vers la gauche, pointe à droite, horizon, demi-soleil posé dessus et deux roseaux.",
+      "paths": "M72 31 Q75 26 78 31 Q81 26 84 31 M56 23 Q59 18 62 23 Q65 18 68 23 M40 15 Q43 10 46 15 Q49 10 52 15 M24 7 Q27 2 30 7 Q33 2 36 7 M58 43 Q61 38 64 43 Q67 38 70 43 M42 53 Q45 48 48 53 Q51 48 54 53 M26 63 Q29 58 32 63 Q35 58 38 63 M10 73 Q13 68 16 73 Q19 68 22 73 M6 90 L94 90 M40 90 Q50 76 60 90 M84 90 L84 78 M88 90 L89 80",
+      "focus": [
+        78,
+        31
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Cairn des passants",
+      "latin": "Tumulus Viatorum",
+      "summary": "Un tas de pierres en équilibre, où chaque marcheur a ajouté la sienne.",
+      "visual": "Cinq pierres ovales empilées de la plus large à la plus petite, losange au-dessus, deux lignes de crête de part et d'autre.",
+      "region": "Col du Dernier Lacet",
+      "star": "Étoile au-dessus du Cairn",
+      "legend": "Au col, il y avait un cairn, et la coutume voulait que chaque passant y ajoute une pierre. Personne ne l'avait commencé ; personne ne le finirait. Un architecte, de passage, le jugea mal bâti et proposa de le refaire d'aplomb. Le berger lui dit d'essayer. L'architecte ôta une pierre pour la replacer mieux. Tout bougea. Il la remit, vite. Chaque pierre avait été posée par quelqu'un qui n'avait vu que les précédentes, et le tas tenait par cette suite de petites attentions. Il posa la sienne en haut, et redescendit.",
+      "trivia": "Dans ce ciel inventé, la dernière constellation n'est jamais la dernière. Quiconque passe peut encore poser une étoile, pourvu qu'elle tienne sur les autres.",
+      "anecdote": "Anecdote imaginaire : la pierre de l'architecte est la seule à être parfaitement plate, et elle penche.",
+      "alt": "Cinq pierres ovales empilées de la plus large à la plus petite, losange au-dessus, deux lignes de crête de part et d'autre.",
+      "paths": "M24 88 Q24 78 50 78 Q76 78 76 88 Q76 96 50 96 Q24 96 24 88 Z M30 70 Q30 62 50 62 Q70 62 70 70 Q70 78 50 78 Q30 78 30 70 Z M36 55 Q36 48 50 48 Q64 48 64 55 Q64 62 50 62 Q36 62 36 55 Z M41 42 Q41 36 50 36 Q59 36 59 42 Q59 48 50 48 Q41 48 41 42 Z M45 31 Q45 26 50 26 Q55 26 55 31 Q55 36 50 36 Q45 36 45 31 Z M50 6 L54 12 L50 18 L46 12 Z M2 82 L16 58 L22 66 M78 68 L87 52 L98 80",
+      "focus": [
+        50,
+        6
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    }
+  ]
+}

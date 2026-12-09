@@ -1,0 +1,237 @@
+{
+  "title": "Moyen Âge",
+  "identity": "Des aplats de bleu ardoise et de miel évoquent le papier sombre d’un carnet de route. Les formes dessinent des ouvertures, des routes et de petites pièces mobiles : on passe d’une nef à un fermoir, puis d’un pont à un outil tenu à la main.",
+  "colors": [
+    "#DF9C58",
+    "#AABFD6"
+  ],
+  "constellations": [
+    {
+      "name": "La Chaloupe d’Oseberg rêvée",
+      "latin": "Navis Vespera",
+      "summary": "Une coque ancienne revient à la mer dans un rêve de charpentière.",
+      "visual": "Pont très horizontal sous une toile aux bords gonflés, proue lumineuse à droite.",
+      "region": "Détroit des Coques Ouvertes",
+      "star": "Proue de Nuit",
+      "legend": "Dans son sommeil, une charpentière se retrouva sur une eau noire devant un bateau qui n’avait pas encore dépassé son chantier. Personne n’était chargé de lever la voile : l’équipage attendait qu’elle montre où s’arrêtaient les planches. Elle choisit de suivre la lueur au bord inférieur jusqu’à la proue et dessina une manière de quitter le quai. Au réveil, le bateau du passé était toujours au musée, à sa place. Elle rapporta seulement le souvenir d’un départ, en prenant soin de ne pas l’attribuer aux personnes à bord.",
+      "trivia": "Le Museum of the Viking Age indique que le navire d’Oseberg est construit en chêne et a été assemblé dans le sud-ouest de la Norvège dans les années 820.",
+      "anecdote": "Le bateau de la constellation n’est pas une restitution archéologique d’Oseberg ; sa figure ne reprend aucun détail de sculpture du navire conservé.",
+      "alt": "Une coque à extrémités recourbées, surmontée d’une large voile carrée.",
+      "paths": "M10 60 Q13 72 26 73 L69 73 Q82 70 85 64 Q90 58 87 51 Q93 54 93 66 Q88 84 67 86 L34 86 Q13 81 10 60 Z M50 75 L50 13 M26 26 Q43 20 73 25 Q68 39 74 61 Q48 56 26 62 Q32 42 26 26 Z M33 29 L36 55 M62 26 L64 56 M25 78 L72 78",
+      "focus": [
+        85,
+        64
+      ],
+      "sources": [
+        {
+          "title": "Museum of the Viking Age · The Oseberg Ship",
+          "url": "https://www.vikingtidsmuseet.no/english/viking-age/viking-ships/the-oseberg-ship.html"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "legacyName": "Vikings"
+    },
+    {
+      "name": "Le Chevalier sans Panache",
+      "latin": "Eques Improbus",
+      "summary": "Le chevalier troque le salut de cour contre un geste plus utile.",
+      "visual": "Forme ovoïde et visière angulaire, panache plié vers l’arrière, bas léger.",
+      "region": "Atelier des Équipements",
+      "star": "Nœud des Braves",
+      "legend": "Dans l’atelier fictif, le chevalier devait choisir une plume qui monte haut. Il en prit une qui tombait devant ses yeux. Cela lui permettait de remarquer qui travaillait près du sol, expliqua-t-il. Au premier salut, il aperçut la main encore coincée sous un coffre, lâcha sa belle révérence et aida le menuisier à soulever le couvercle. On ne retrouva ni la plume ni le titre du chevalier, seulement ce profil penché vers un détail que des visages très droits n’auraient probablement pas vu.",
+      "trivia": "À l’Atelier des Équipements, les casques du conte sont classés d’après le geste qu’ils ont permis, non d’après leur métal ou leur décoration. Celui-ci est rangé à hauteur d’enfant.",
+      "anecdote": "Le casque est une invention graphique, sans modèle historique annoncé ; la plume ne permet pas d’en identifier l’origine.",
+      "alt": "Un casque vu de trois quarts, visière courte, plume tombante et crochets de jugulaire.",
+      "paths": "M24 64 Q18 50 32 35 Q43 23 62 29 Q75 35 77 51 L87 54 78 64 68 64 68 74 42 82 26 76 Z M30 50 Q53 46 77 51 M54 51 L53 58 61 59 61 52 M65 52 L66 59 72 58 M47 31 Q47 14 67 12 Q61 22 76 16 Q71 24 60 28 M38 79 L40 88 47 89 48 81",
+      "focus": [
+        53,
+        58
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "legacyName": "Chevaliers"
+    },
+    {
+      "name": "Le Pont des Deux Seuils",
+      "latin": "Pons Gemellinus",
+      "summary": "Deux rives doivent se mettre d’accord sur un passage qui n’appartient à personne.",
+      "visual": "Parapet en rampes, élégante voûte majeure à droite, petite voûte plus près de la rive gauche.",
+      "region": "Gué des Mains Passées",
+      "star": "Clef de Voûte",
+      "legend": "Deux bourgs avaient payé un pont sans se dire d’où il commencerait. Chacun plaça sa première pierre un peu plus haut que celle d’en face pour que l’autre doive monter. Une enfant qui nageait souvent dessous montra à la maçonne le bloc de bois que les courants retenaient toujours au milieu. La maçonne remplaça le bloc par une marque, puis dessina deux arcs qui pouvaient s’adapter à l’eau. Les bourgs gardèrent leurs seuils inégaux et découvrirent qu’ils traversaient quand même le même ouvrage.",
+      "trivia": "La petite arche du Gué des Mains Passées est, dans la fiction, réservée aux poissons. Des habitants affirment qu’elle était d’abord le grand passage, lorsque le gué ressemblait à une prairie.",
+      "anecdote": "Les lignes d’eau sont détachées du tablier pour conserver une zone sombre sous les voûtes.",
+      "alt": "Un pont bas à deux arches inégales avec trois lignes d’eau.",
+      "paths": "M8 54 L24 45 38 41 55 42 73 43 92 55 M9 60 L22 57 77 57 91 61 M15 71 L24 71 Q30 58 37 61 Q45 62 49 71 L59 71 Q62 59 72 59 Q84 59 89 71 L94 71 M24 71 L24 79 M49 71 L49 79 M59 71 L59 79 M89 71 L89 79 M13 83 Q32 78 50 85 Q64 90 83 83",
+      "focus": [
+        51,
+        63
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "L’Astrolabe de Cuivre vert",
+      "latin": "Astrolabium Viride",
+      "summary": "Un apprenti découvre qu’il faut retourner l’instrument pour regarder ailleurs.",
+      "visual": "Construction circulaire ample, anneau visible au sommet et aiguilles des deux côtés.",
+      "region": "Jardin des Hauteurs",
+      "star": "Règle Verte",
+      "legend": "Nour avait appris le nom de la moitié des lignes et oubliait la question en les comptant. Un visiteur lui demanda simplement si la terrasse recevrait encore un peu de lumière. Nour voulut prendre la hauteur d’une étoile, s’aperçut qu’il faisait jour et déplaça l’instrument vers le rebord. L’instrument n’avait pas changé ; l’observateur, si. Dans le récit imaginaire, l’apprenti retourne alors la vieille plaque avant chaque mesure nouvelle, comme on retourne une feuille sur laquelle on a trop écrit.",
+      "trivia": "Le British Museum présente un astrolabe signé par Abd al-Karim al-Misri et daté de 1235–1236. L’instrument exposé ne se confond pas avec ce disque d’étoiles imaginé pour Lumen.",
+      "anecdote": "La règle oblique est un raccourci de dessin, pas un mode d’emploi pour mesurer la hauteur d’un astre.",
+      "alt": "Un disque à anneau de suspension et à règle oblique, partagé en arcs et rayons.",
+      "paths": "M50 12 Q75 12 86 33 Q98 57 81 76 Q64 92 42 90 Q16 86 10 62 Q4 36 24 20 Q35 12 50 12 Z M44 12 L42 5 49 0 56 5 55 12 M20 50 Q43 25 72 37 Q83 44 82 62 M17 66 Q48 82 80 61 M27 21 L77 78 M20 67 L50 50 77 34 M50 50 L62 18 M50 50 L42 88 M34 46 L28 40 M65 58 L73 55",
+      "focus": [
+        50,
+        50
+      ],
+      "sources": [
+        {
+          "title": "British Museum · Astrolabe",
+          "url": "https://islamicworld.britishmuseum.org/collection/RRM9662"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Chardonneret de la Lettrine",
+      "latin": "Carduelis Initialis",
+      "summary": "Une initiale géante laisse le chant d’un petit oiseau passer dans la marge.",
+      "visual": "Structure de lettrine en croissant, contreforme avec petit bec et feuille inférieure longue.",
+      "region": "Loge des Copistes",
+      "star": "Œil de Cendre",
+      "legend": "Le copiste savait remplir les marges, mais il détestait le chant qui arrivait par la seule fenêtre ouverte. Quand il demanda qu’on la ferme, une enfant dessina un bec dans sa grande lettre ronde, à la place du point qui aurait terminé son geste. Le copiste ouvrit d’abord la bouche pour protester, puis garda le silence en voyant combien l’oiseau était petit. Ce matin-là, il travailla sans interrompre le chant. On aime l’histoire pour cela : parfois une marge sauve plus de choses qu’une page.",
+      "trivia": "Le Met rappelle qu’un manuscrit enluminé est un objet façonné à la main. Il présente notamment l’autoportrait de Simon Bening dans une miniature indépendante, exemple du travail à petite échelle.",
+      "anecdote": "La constellation n’est ni une lettrine historique reproduite ni un alphabet fonctionnel ; l’arc ouvert est une invention de la série.",
+      "alt": "Une lettre ronde ouverte à droite, avec un oiseau au centre et deux feuilles qui dépassent.",
+      "paths": "M73 23 Q55 12 31 22 Q12 34 15 57 Q18 81 43 83 Q62 86 79 70 L71 64 Q54 75 40 71 Q23 69 25 48 Q29 31 49 31 Q61 30 68 38 Z M29 57 Q41 51 39 41 Q43 33 51 36 Q57 39 56 45 L65 48 56 50 Q52 63 42 62 Z M46 44 L50 44 49 47 M28 33 Q18 28 17 20 Q25 16 32 23 M42 81 Q50 94 32 96",
+      "focus": [
+        44,
+        26
+      ],
+      "sources": [
+        {
+          "title": "Metropolitan Museum of Art · Manuscript Illumination in Northern Europe",
+          "url": "https://www.metmuseum.org/de/essays/manuscript-illumination-in-northern-europe"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Nef de Verre",
+      "latin": "Navis Vitrea",
+      "summary": "Une ouvrière remplace un verre parfait par une lumière qu’on distingue mieux.",
+      "visual": "Silhouette verticale en ogive, deux fûts réguliers et petit cercle rayonnant.",
+      "region": "Ciel du Vitraillier",
+      "star": "Verre au Miel",
+      "legend": "On attendait de la vitraillière une couleur qui resterait égale du matin au soir. Elle essaya longtemps, jusqu’à ce qu’elle comprenne que le mur, lui, changeait d’heure. Au centre d’un ensemble très clair, elle plaça le seul morceau de verre qui paraissait doré lorsqu’il faisait gris. Le jour d’ouverture, personne ne parla de la précision des mesures. Les visiteurs posèrent leurs mains par terre afin d’attraper le petit rectangle de lumière. Dans l’histoire inventée, le défaut avait fait ce qu’on demandait d’ordinaire à la perfection.",
+      "trivia": "Les collections médiévales du Metropolitan Museum conservent et présentent des vitraux provenant de plusieurs édifices, parmi lesquels Saint-Denis, Notre-Dame de Paris et la cathédrale d’Amiens.",
+      "anecdote": "La rosace centrale aide à distinguer ce tracé de la Coupole des Mesures, plus basse et plus large.",
+      "alt": "Une haute baie ogivale à deux lancettes et à rosace au sommet.",
+      "paths": "M19 87 L19 49 Q25 27 50 8 Q75 27 81 49 L81 87 19 87 Z M25 82 L25 57 Q30 45 42 41 L44 82 Z M57 82 L58 42 Q70 45 75 57 L75 82 Z M50 22 Q62 23 63 34 Q61 44 50 46 Q39 44 37 34 Q39 24 50 22 Z M50 22 L50 46 M37 34 L63 34 M26 67 L43 67 M57 67 L74 67",
+      "focus": [
+        50,
+        35
+      ],
+      "sources": [
+        {
+          "title": "Metropolitan Museum of Art · Medieval Art and The Cloisters",
+          "url": "https://www.metmuseum.org/departments/medieval-art-and-the-cloisters"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Moulin qui Retient le Vent",
+      "latin": "Mola Retentrix",
+      "summary": "Le moulin s’arrête juste assez longtemps pour ne pas gâter un repas.",
+      "visual": "Quatre pales fines en losange, base lourde avec une porte centrale.",
+      "region": "Crête des Meunières",
+      "star": "Pivot de Farine",
+      "legend": "Le moulin de Bianca ne retenait personne par la force. Il perdait parfois une seconde quand la meunière sentait qu’il n’y avait plus assez de farine pour tout le monde. Pendant cette seconde, elle demandait à qui allait le prochain sac. Un matin, la file trouva l’idée si lente qu’elle voulut la remplacer par des numéros. Mais les numéros n’avaient pas de bouche pour dire que certains fours seraient vides dès midi. Bianca laissa donc le moulin reprendre avec son petit retard, qui fit de la place à cette réponse.",
+      "trivia": "Dans les récits de la Crête, les meunières honorent les jours sans vent : on peut alors s’entendre de l’autre côté du bâtiment sans user les gestes.",
+      "anecdote": "Les pales ne sont pas un plan de mécanisme ; leurs obliques donnent l’impression d’un arrêt contrôlé.",
+      "alt": "Un moulin à quatre ailes obliques sur une tour basse légèrement évasée.",
+      "paths": "M26 84 L33 56 40 48 52 45 66 54 73 84 26 84 Z M43 84 L44 72 51 68 57 72 59 84 M52 45 L28 16 32 10 40 13 56 40 52 45 M52 45 L80 20 86 24 83 31 56 49 52 45 M52 45 L73 76 66 81 59 76 48 50 52 45 M52 45 L24 68 17 65 20 57 47 41 52 45",
+      "focus": [
+        52,
+        45
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Cloche des Petits Matins",
+      "latin": "Campana Matutella",
+      "summary": "Une sonneuse invente une manière de réveiller sans hâter.",
+      "visual": "Épaule arrondie, lèvres larges et fil vertical au milieu de l’espace vide.",
+      "region": "Coteau du Son Long",
+      "star": "Battant d’Étain",
+      "legend": "L’horloge ne s’était pas trompée ; c’est la sonneuse qui avait reçu une demande inhabituelle. Une couturière voulait que sa petite fille puisse dormir encore le temps d’un rêve. La sonneuse essaya un seul coup au lieu de trois, et le vent en porta la fin jusque sur le coteau. Les habitants n’arrivèrent pas tous ensemble, mais personne ne trouva la rue vide. Dans le conte, on utilise encore ce coup isolé certains matins : le jour n’a pas toujours besoin qu’on le mette debout par les épaules.",
+      "trivia": "La cloche du coteau est fictive, comme son usage d’un seul coup. Les deux arcs à ses côtés figurent une résonance, pas une mesure de la fréquence du son.",
+      "anecdote": "Le battant, plus petit que l’étrier, doit rester plus sombre que l’étoile principale au moment où le contour est déjà complet.",
+      "alt": "Une cloche évasée avec étrier supérieur, battant et deux ondes asymétriques.",
+      "paths": "M19 69 Q30 63 31 50 Q30 30 45 25 L44 18 49 12 55 13 59 19 56 25 Q69 30 72 48 Q72 62 83 69 L80 74 23 74 Z M28 68 L75 68 M51 63 L51 74 49 76 48 80 52 84 56 81 55 76 51 74 M12 54 Q6 60 9 68 M88 52 Q95 58 94 66 M91 43 Q99 50 98 57",
+      "focus": [
+        51,
+        72
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Fermoir de la Tisserande",
+      "latin": "Fibula Telaria",
+      "summary": "Deux manteaux traversent l’hiver grâce à un fermoir réparé à deux mains.",
+      "visual": "Anneau elliptique cassé sur la droite, broche diagonale saillante et crochet visible.",
+      "region": "Marché des Manteaux",
+      "star": "Charnière d’Os",
+      "legend": "Un marchand proposa deux manteaux incomplets pour le prix d’un seul. Une tisserande essaya de réunir leurs bords, mais l’anneau tombait toujours dans la poussière. Son voisin s’agenouilla de l’autre côté de l’étal : tandis qu’elle retenait le tissu, il inclina la broche. Une fois attachés, les pans formèrent une cape juste assez large pour couvrir deux épaules. Ils la laissèrent à l’entrée du marché. Dans la fiction, on ne donnait pas la cape ; on la mettait entre deux personnes qui avaient besoin de marcher ensemble.",
+      "trivia": "À Sutton Hoo, le National Trust présente notamment les fragments d’équipement et des bijoux liés au dépôt funéraire. Le fermoir du chapitre n’est pas décrit comme un objet fouillé sur le site.",
+      "anecdote": "Le petit quadrilatère sur la broche indique la charnière et non un ornement ajouté à l’anneau fermé.",
+      "alt": "Un anneau de fibule oblique, traversé par une longue broche et un crochet.",
+      "paths": "M72 29 Q57 18 40 24 Q22 29 18 44 Q14 57 25 70 Q41 86 60 77 Q70 72 73 63 L66 61 Q61 69 52 71 Q36 77 26 64 Q20 54 23 44 Q28 31 44 30 Q59 27 68 34 Z M26 70 L40 63 68 49 89 37 90 42 69 56 43 70 28 75 Z M67 49 L72 46 77 49 72 55 67 53 Z",
+      "focus": [
+        68,
+        49
+      ],
+      "sources": [
+        {
+          "title": "National Trust · History of Sutton Hoo",
+          "url": "https://www.nationaltrust.org.uk/visit/suffolk/sutton-hoo/history-of-sutton-hoo"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Clef de la Porte Haute",
+      "latin": "Clavis Alta",
+      "summary": "Une clef incapable de fermer devient le bien commun d’une rue.",
+      "visual": "Large poignée ajourée à gauche, décrochements orthogonaux sur l’extrémité droite.",
+      "region": "Rue du Retable fermé",
+      "star": "Dent Ouverte",
+      "legend": "Un enfant avait porté la clef jusqu’en haut de la rue et s’aperçut trop tard que sa troisième dent avait disparu. Il put ouvrir la porte mais, une fois passée, elle ne voulut plus se refermer. Il attendit la colère du guichetier ; elle ne vint pas. À la place, dix voisins traversèrent la cour qu’ils n’avaient jamais visitée, et l’un d’eux aida le guichetier à retrouver le nom de son premier apprenti. Dans l’histoire des voyageurs, la clef mérite le ciel exactement à cause du morceau qu’elle n’a plus.",
+      "trivia": "La porte du récit est inventée et ne devient libre qu’au moment où ceux qui la traversent choisissent d’en prendre soin. Dans la miniature, la dernière dent est donc laissée ouverte.",
+      "anecdote": "La zone creuse de l’anneau ne doit pas être remplie ; à petite taille, elle évite de lire la clef comme une simple flèche.",
+      "alt": "Une grande clef à anneau trilobé, tige oblique et panneton à trois dents.",
+      "paths": "M17 43 Q9 34 16 24 Q23 15 33 20 Q43 17 47 26 Q53 36 44 44 Q42 55 31 58 Q20 58 17 43 Z M22 40 Q18 34 23 28 Q30 25 34 29 Q40 26 42 32 Q45 39 37 43 Q36 50 28 49 Q23 47 22 40 Z M43 43 L77 56 75 59 82 62 80 69 73 67 71 74 64 72 65 65 41 51 Z M57 52 L63 55",
+      "focus": [
+        75,
+        59
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    }
+  ]
+}

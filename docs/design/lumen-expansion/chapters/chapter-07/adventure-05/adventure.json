@@ -1,0 +1,23 @@
+{
+  "title": "Amérique du Sud",
+  "identity": "Vert humide, turquoise de montagne et rose de sel. Les silhouettes alternent étagement, grands blancs graphiques et animaux de profil. La carte ne fait jamais d’un animal ou d’un monument le résumé d'un peuple.",
+  "colors": [
+    "#70E3A9",
+    "#F3A8C6"
+  ],
+  "constellations": [
+    "C07-A05-K01",
+    "C07-A05-K02",
+    "C07-A05-K03",
+    "C07-A05-K04",
+    "C07-A05-K05",
+    "C07-A05-K06",
+    "C07-A05-K07",
+    "C07-A05-K08",
+    "C07-A05-K09",
+    "C07-A05-K10"
+  ],
+  "id": "C07-A05",
+  "order": 5,
+  "playOrder": 5
+}

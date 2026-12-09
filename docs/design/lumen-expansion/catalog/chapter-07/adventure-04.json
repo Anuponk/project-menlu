@@ -1,0 +1,230 @@
+{
+  "title": "Amérique du Nord",
+  "identity": "Bleu rivière, vert cèdre puis une pointe de terre rouge aux horizons ouverts. Les lignes fortes prennent souvent tout l'écran : vallées qui s'ouvrent, colonnes et profils décentrés. Les sources réelles disent où regarder, pas comment inventer des peuples.",
+  "colors": [
+    "#69DBCA",
+    "#F2A67E"
+  ],
+  "constellations": [
+    {
+      "name": "Le Canyon des pages ouvertes",
+      "latin": "Fauces Librorum",
+      "summary": "Une rivière tourne les pages d'un immense livre de pierre.",
+      "visual": "Canyon ouvert en V, corniches en paliers et rivière anguleuse.",
+      "region": "Archive des Roches",
+      "star": "Méandre-Mère",
+      "legend": "Une libraire entendit un bruit de pages au fond du canyon. Elle descendit assez bas pour voir la rivière presser son épaule contre une strate de roche. À chaque détour, le cours d'eau révélait une ligne différente d'un livre sans couverture. La libraire essaya d'en recopier la dernière phrase, mais la phrase changeait avec l'angle. Elle abandonna la copie et prit plutôt le temps d'inscrire sur son carnet la lumière qu'il faisait. Elle avait découvert comment lire sans vouloir tout emporter.",
+      "trivia": "Le Grand Canyon expose des roches et dépôts d’âges très différents. Le National Park Service décrit cette succession comme un témoignage important de l’histoire géologique de la région.",
+      "anecdote": "Dans le récit seulement, le cours d'eau tourne la page lorsqu’une libellule traverse son sillage.",
+      "alt": "Deux parois à strates décalées encadrent une rivière qui s'éloigne en zigzag.",
+      "paths": "M 4 24 20 24 20 33 31 33 31 44 38 44 38 56 48 62 M 4 39 15 39 25 50 32 50 36 61 M 5 54 18 56 27 66 40 70 M 97 20 76 22 76 32 66 34 66 46 55 54 48 62 M 96 37 83 39 73 50 66 52 M 94 52 80 54 74 64 61 66 M 48 62 50 69 44 74 34 77 30 85 43 90 60 92 69 98",
+      "sources": [
+        {
+          "title": "National Park Service : statistiques géologiques du Grand Canyon",
+          "url": "https://www.nps.gov/grca/learn/management/statistics.htm"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "focus": [
+        48,
+        62
+      ]
+    },
+    {
+      "name": "Le Geyser qui attend son tour",
+      "latin": "Fons Patientis",
+      "summary": "Un jet dessine une couronne puis recommence à chuchoter.",
+      "visual": "Paraboles courtes en gerbe, bouche ovale, trois gouttes hautes.",
+      "region": "Bassin des Attentes",
+      "star": "Bulle-de-Tête",
+      "legend": "Le jet voulait être le premier à raconter l'histoire du bassin. Chaque fois qu'il se jetait vers le ciel, il bouillonnait si fort qu'on ne comprenait qu'un mot. Une libellule se posa sur la rive et ne s'envola pas, même quand les gouttes l'atteignirent. Le jet attendit qu'elle replie entièrement ses ailes avant de recommencer. Cette fois, la foule put compter toutes les couronnes. Quand le bassin retomba dans le calme, la libellule demanda au jet de lui raconter plutôt le silence.",
+      "trivia": "À Yellowstone, Old Faithful est l’une des nombreuses manifestations hydrothermales du bassin supérieur de geysers. Le jet du dessin reste une silhouette d’imagination, et non une prédiction d’éruption.",
+      "anecdote": "La libellule du récit vient toujours écouter, même les jours où le geyser préfère garder son secret.",
+      "alt": "Jet d'eau vertical évasé, plume aux bords arqués, bassin elliptique au pied.",
+      "paths": "M 17 77 Q 32 71 50 73 Q 67 72 83 78 Q 69 86 48 87 Q 30 85 17 77 M 47 74 Q 44 54 44 42 Q 40 26 33 30 L 27 39 M 50 74 50 54 53 38 Q 60 20 67 24 L 73 32 M 53 74 Q 62 47 70 42 Q 81 39 85 47 M 46 73 36 58 26 52 20 56 M 50 52 50 18 M 35 23 32 17 M 68 18 74 11 M 49 12 49 7",
+      "sources": [
+        {
+          "title": "National Park Service : lieux de Yellowstone",
+          "url": "https://www.nps.gov/yell/learn/kidsyouth/places.htm"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "focus": [
+        50,
+        18
+      ]
+    },
+    {
+      "name": "Le Séquoia de la fenêtre haute",
+      "latin": "Arbor Fenestrae",
+      "summary": "Le tronc lance une conversation bien au-dessus des passants.",
+      "visual": "Tronc élancé, branches seulement au sommet, mini fenêtre.",
+      "region": "Forêt de la Haute Vitre",
+      "star": "Nœud-du-Haut",
+      "legend": "Une enfant écrivit un soir son prénom sur un petit carré de verre. Elle voulait le donner au grand arbre du chemin, mais toutes les branches étaient hors d'atteinte. Plutôt que de monter, elle fixa le carré sur une branche tombée et tendit celle-ci vers le haut. Un rayon passa dans le carré et le prénom arriva à la cime en premier. Depuis, lorsqu'elle quitte la forêt, la fenêtre reste dans sa poche et l'arbre garde le droit de l'appeler à distance.",
+      "trivia": "Le National Park Service indique que le parc protège des séquoias géants. Il présente notamment le General Sherman, un séquoia géant dont l’âge est estimé, et non connu exactement.",
+      "anecdote": "Le prénom projeté dans le feuillage n'est pas une coutume locale ; c'est l'invention du récit.",
+      "alt": "Arbre à très haut fût droit, ramure compacte en éventail et rectangle minuscule.",
+      "paths": "M 40 94 44 79 46 62 46 45 45 34 37 34 37 27 28 24 34 18 37 12 46 13 52 6 59 12 67 13 70 19 76 23 65 29 62 35 55 35 54 47 55 62 57 77 63 94 Z M 48 51 51 35 56 23 63 20 M 50 31 43 20 38 18 M 48 56 54 55 54 63 48 64 Z M 17 94 35 92 M 65 93 86 91",
+      "sources": [
+        {
+          "title": "National Park Service : fiche de Sequoia et Kings Canyon",
+          "url": "https://home.nps.gov/seki/learn/news/fact-sheet.htm"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "focus": [
+        49,
+        57
+      ]
+    },
+    {
+      "name": "Le Monarque aux deux rives",
+      "latin": "Papilio Viator",
+      "summary": "Un papillon partage le ciel en deux cartes asymétriques.",
+      "visual": "Larges ailes triangulaires, nervures irrégulières et petites antennes.",
+      "region": "Couloir de l'Aile d'Ambre",
+      "star": "Écaille-Indocile",
+      "legend": "Le papillon se fatigua de ne porter qu'une seule carte sur ses ailes. Il en dessina deux, dont les fleuves ne coïncidaient jamais. Quand il ouvrait l'aile droite, il apercevait le chemin du retour ; dans l'aile gauche, celui des rencontres. Un jour de brume, la carte du retour disparut sous une goutte. Le papillon suivit la carte des rencontres et arriva malgré tout au lieu qu'il cherchait. Quelqu'un de l'autre rive avait dû emprunter, juste avant lui, le même chemin imprévu.",
+      "trivia": "Les papillons monarques sont liés à un phénomène de migration. La Réserve de biosphère du papillon monarque, au Mexique, protège des lieux d’hivernage inscrits au patrimoine mondial.",
+      "anecdote": "Dans l'atelier du conte, le papillon signe sa carte avec le bout de ses antennes et non celles de quelqu'un d'autre.",
+      "alt": "Papillon aux ailes ouvertes, ailes avant pointues et ailes arrière plus arrondies.",
+      "paths": "M 49 48 41 36 34 21 21 15 7 19 10 34 18 49 30 54 18 62 14 74 23 82 35 80 45 69 49 73 54 72 57 66 69 77 82 77 90 67 87 56 76 50 90 41 95 25 92 14 77 12 66 24 58 42 53 49 M 50 48 52 42 54 42 56 48 54 67 51 68 Z M 52 43 48 34 45 32 M 54 43 58 34 62 31 M 18 31 29 49 46 52 M 59 52 78 46 86 30 M 49 60 26 69 M 57 61 80 67",
+      "sources": [
+        {
+          "title": "UNESCO : réserve du papillon monarque",
+          "url": "https://whc.unesco.org/en/list/1290/"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "focus": [
+        52,
+        42
+      ]
+    },
+    {
+      "name": "La Feuille aux nervures indociles",
+      "latin": "Folium Vagans",
+      "summary": "Une feuille détache sa propre carte de vent.",
+      "visual": "Feuille d'érable libre, base asymétrique et quatre nervures.",
+      "region": "Cabane des Feuilles Cartes",
+      "star": "Pétiol-Orangé",
+      "legend": "Une enfant posa une feuille sur un carreau et traça les nervures au crayon. Pendant qu'elle tournait le dos, l'une des nervures sortit du bord et poursuivit sa route sur le papier. Elle traversa une cruche dessinée par hasard et s'arrêta devant un bonhomme de neige. L'enfant lui fit un pont jusqu'à la vraie feuille. La nervure refusa de rentrer. À la place elle invita ses sœurs à choisir une destination, et le carreau devint une carte entière de l'automne.",
+      "trivia": "La feuille de ce récit possède des nervures qui courent sur du papier par plaisir. C'est pour cela que son dessin précède et ne copie aucun emblème national.",
+      "anecdote": "Selon la légende fictive, la nervure la plus courte devient souvent celle qui emporte la carte le plus loin.",
+      "alt": "Feuille dentelée aux lobes inégaux, longue tige courbe et nervures en éventail.",
+      "paths": "M 51 77 35 72 38 65 21 58 16 48 27 49 23 33 37 38 41 26 46 29 52 12 60 26 65 21 70 35 82 28 79 42 92 42 89 51 80 55 81 64 64 65 66 73 Z M 51 77 Q 52 90 40 95 M 52 75 54 59 53 48 55 35 M 53 61 72 55 M 53 60 34 52 M 53 48 43 39 M 55 45 70 38",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        54,
+        74
+      ]
+    },
+    {
+      "name": "Le Cénote sous la paupière",
+      "latin": "Oculus Calcis",
+      "summary": "Un puits d'eau bleue ouvre et referme l'œil de la pierre.",
+      "visual": "Grande ouverture en ellipse diagonale, parois abruptes et gouttes.",
+      "region": "Salle de la Roche Claire",
+      "star": "Goutte-Renversée",
+      "legend": "Lorsque le ciel descendit sous la terre, il n'y trouva qu'un trou de lumière pas plus grand qu'une paupière. Il vécut d'abord debout dans le puits, puis l'eau lui apprit à s'étendre. Une goutte tomba du toit et bouscula ce nouveau ciel de tous côtés. Le bassin le laissa se remettre avant d'accueillir la suivante. À la surface, on crut voir des nuages. C'étaient les petites vagues qui se reposaient entre deux voyages du ciel souterrain.",
+      "trivia": "Le puits de ce conte est un lieu inventé, inspiré par l’idée d’une cavité pleine d’eau. L’eau que le ciel déplace sous la terre fait partie de la fiction.",
+      "anecdote": "La première goutte du récit, vexée de tomber, insiste pour qu'on l'appelle la Goutte-Renversée.",
+      "alt": "Ouverture irrégulière bordée de petits crans ; deux parois se rejoignent dans l'eau.",
+      "paths": "M 9 35 22 24 40 20 55 23 72 24 89 31 92 43 81 48 65 47 53 51 34 48 19 44 Z M 12 39 16 61 27 76 43 86 Q 57 92 72 83 L 86 68 89 44 M 25 67 42 63 61 67 82 63 M 34 80 47 76 62 79 73 77 M 30 46 30 57 M 55 51 53 62 M 78 48 76 57",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        55,
+        51
+      ]
+    },
+    {
+      "name": "Le Homard géomètre",
+      "latin": "Astacus Mensorius",
+      "summary": "Deux pinces mesurent des choses qui n'ont pas la même taille.",
+      "visual": "Homard de dessus, pinces différentes, queue à trois pans.",
+      "region": "Marée des Compas",
+      "star": "Pointe-des-Pinces",
+      "legend": "Un homard décida de mesurer la distance entre deux rochers, mais ses pinces ne donnaient jamais le même résultat. L'une mesurait la fente ; l'autre cherchait jusqu'au dernier grain de sable. Il se fâcha plusieurs fois avant de découvrir les petites choses abritées dans cet écart. Désormais, il prend la plus longue mesure pour la marée haute et la plus courte quand le chemin est sec. Entre les deux, il laisse un petit espace à la surprise.",
+      "trivia": "Le homard de ce récit croit que ses pinces sont deux règles. Dans sa géométrie fictive, les unités changent lorsque l'eau cache une partie du rocher.",
+      "anecdote": "Le premier dessin savant du homard met les centimètres à gauche et les coquillages à droite.",
+      "alt": "Crustacé vu de dessus, deux pinces écartées, abdomen nervuré et queue déployée.",
+      "paths": "M 45 36 39 27 31 25 30 14 22 9 14 14 17 22 23 25 18 30 9 26 7 19 M 55 36 61 25 73 23 77 13 86 10 93 16 87 22 81 23 83 29 92 28 96 22 M 42 34 58 34 64 47 62 60 58 73 64 83 55 85 50 92 44 85 36 84 42 73 38 61 36 48 Z M 40 50 60 50 M 40 61 60 61 M 44 71 56 71 M 39 46 28 50 24 56 M 40 56 29 61 28 67 M 60 46 72 49 77 54 M 60 56 72 61 73 67",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        86,
+        10
+      ]
+    },
+    {
+      "name": "Les Balcons au clairon muet",
+      "latin": "Podia Tacita",
+      "summary": "Deux balcons se répondent, même quand leur musicien dort.",
+      "visual": "Façade étroite avec consoles inclinées et volutes d'écho.",
+      "region": "Rue du Contretemps",
+      "star": "Volute-Sourdine",
+      "legend": "Un musicien rentra les bras si chargés qu'il dut poser son clairon sur la rambarde du premier balcon. En haut, une voisine ouvrit sa fenêtre. Pour ne pas la réveiller tout à fait, il couvrit le pavillon d'un mouchoir. Alors les balcons reprirent seuls la dernière phrase musicale, en faisant vibrer le fer. Le musicien monta doucement par l'escalier. Demain, se dit-il, je laisserai mon clairon dehors et j'essaierai de retrouver sa voix derrière les fenêtres fermées.",
+      "trivia": "Les balcons de cette rue inventée résonnent à leur manière. Leur grille ne reprend aucun dessin historique : les volutes ont été choisies pour évoquer ce dialogue discret.",
+      "anecdote": "Dans la légende, le mouchoir ne revient jamais à son propriétaire intact ; il a toujours retenu une note.",
+      "alt": "Deux balcons superposés au bord de trois portes, et un petit pavillon de clairon sur le côté.",
+      "paths": "M 16 93 16 29 44 12 70 27 70 93 M 16 51 70 51 M 13 49 11 59 74 59 75 51 M 25 52 25 58 M 34 52 34 58 M 48 52 48 58 M 59 52 59 58 M 13 72 11 83 74 83 75 74 M 26 74 26 82 M 39 74 39 82 M 52 74 52 82 M 64 74 64 82 M 30 50 30 41 Q 37 32 43 42 L 43 51 M 44 72 44 64 Q 52 58 58 66 L 58 73 M 72 44 85 38 92 32 92 48 85 45 72 45",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        77,
+        39
+      ]
+    },
+    {
+      "name": "Le Colibri à l'épingle",
+      "latin": "Apis Avicula",
+      "summary": "Un oiseau minuscule ourle le bord d'une fleur.",
+      "visual": "Colibri suspendu en vif diagonal, bec filiforme et fleur large.",
+      "region": "Archipel des Pétales",
+      "star": "Bec-Aiguille",
+      "legend": "Le plus petit oiseau du jardin se chargea d'ourler le bord d'une fleur. Son bec entrait entre chaque fil sans faire tomber le pollen. Une rafale renversa la corolle et il poursuivit malgré tout, suspendu au milieu de l'air. Quand il eut fini, une enfant inclina la fleur vers le soleil et vit que l'ourlet ne rejoignait pas tout à fait son début. Cette ouverture était pour l'oiseau : il pouvait y passer le bec lorsque la fleur dormait.",
+      "trivia": "L’aiguille de cet ourlet n'existe que dans le récit. Le calice ouvert face au bec rend lisible la distance qui sépare l'oiseau de sa fleur.",
+      "anecdote": "Dans le conte l'oiseau ne pique jamais deux fois au même endroit, même pour raccommoder une faute.",
+      "alt": "Petit oiseau au bec très long, en vol devant une corolle à pétales larges.",
+      "paths": "M 15 70 26 60 37 53 37 46 43 41 52 43 72 48 53 49 49 56 40 62 32 63 25 76 18 78 Z M 37 50 22 39 13 27 21 24 31 29 42 40 M 41 54 30 47 21 40 M 74 51 78 43 76 35 81 28 87 35 86 43 93 42 97 48 92 56 84 54 83 62 78 68 72 61 Z M 84 54 86 68 93 80",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        72,
+        48
+      ]
+    },
+    {
+      "name": "L'Île du crabier",
+      "latin": "Insula Brachyura",
+      "summary": "Une île mobile change de rive quand les vagues s'endorment.",
+      "visual": "Pince unique sous un îlot de mangrove courbé et racines pendantes.",
+      "region": "Étang du Bas de la Vague",
+      "star": "Racine-à-Pince",
+      "legend": "La barque cherchait une île qu'elle avait quittée un instant auparavant. Elle en aperçut la cime, puis la vit écarter une racine comme une patte. Sur l'autre rive, l'île replanta tous ses pieds et prit l'air innocent. La barque n'osa pas lui demander de revenir tout de suite : un martin-pêcheur commençait à s'y abriter. Elle accosta sur une petite branche basse. Au matin, l'île et la barque avaient traversé ensemble le bout le plus calme de l'étang.",
+      "trivia": "Cette île fictive se promène avec sa forêt sur le dos. Ses racines changent de position à chaque traversée, comme les pattes d'un crabe quand il bifurque.",
+      "anecdote": "Le récit prête au crabier un piètre déguisement de rocher qu'il n'a jamais eu besoin d'essayer en plein soleil.",
+      "alt": "Petite île à cime de mangrove, trois racines aériennes et une pince en dessous.",
+      "paths": "M 10 48 17 38 30 36 35 28 48 26 57 31 66 29 80 35 90 47 83 53 67 54 50 50 31 55 14 53 Z M 29 53 27 64 17 75 M 39 52 40 63 32 75 29 83 M 51 51 52 66 61 70 63 79 M 63 53 67 65 79 71 M 60 64 73 56 83 57 87 63 82 67 75 65 72 72 83 75 89 69 M 6 87 23 85 45 88 63 86 91 86",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        73,
+        56
+      ]
+    }
+  ]
+}

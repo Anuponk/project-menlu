@@ -1,0 +1,23 @@
+{
+  "title": "Fantastique",
+  "identity": "Grenat, lilas fumé et vieux verre : les silhouettes semblent s’allumer de l’intérieur. On cherche la part magique dans un détail discret et non dans une profusion d’étincelles.",
+  "colors": [
+    "#F18BC5",
+    "#F2C2FF"
+  ],
+  "constellations": [
+    "C06-A04-K01",
+    "C06-A04-K02",
+    "C06-A04-K03",
+    "C06-A04-K04",
+    "C06-A04-K05",
+    "C06-A04-K06",
+    "C06-A04-K07",
+    "C06-A04-K08",
+    "C06-A04-K09",
+    "C06-A04-K10"
+  ],
+  "id": "C06-A04",
+  "order": 4,
+  "playOrder": 5
+}

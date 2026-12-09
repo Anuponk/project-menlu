@@ -1,0 +1,232 @@
+{
+  "title": "Amérique du Sud",
+  "identity": "Vert humide, turquoise de montagne et rose de sel. Les silhouettes alternent étagement, grands blancs graphiques et animaux de profil. La carte ne fait jamais d’un animal ou d’un monument le résumé d'un peuple.",
+  "colors": [
+    "#70E3A9",
+    "#F3A8C6"
+  ],
+  "constellations": [
+    {
+      "name": "Les Degrés de Machu Picchu",
+      "latin": "Gradus Machuensis",
+      "summary": "Les nuages montent un escalier qui n'a pas d'ultime marche.",
+      "visual": "Terrasses à redans, pignon et double croupe de montagne.",
+      "region": "Balcon sous les Brumes",
+      "star": "Élan-des-Terrasses",
+      "legend": "Un nuage apprenait à monter les marches sans s'y dissoudre. La première lui permit de voir un oiseau au même niveau ; la deuxième, un mur qu'il crut construit jusque dans le ciel. Il se retrouva bientôt devant une marche trop haute. Une jardinière l'invita à attendre la pluie. Le nuage ne comprit qu'au matin : il avait monté les escaliers en pensée, tandis que son eau faisait pousser de petites herbes beaucoup plus bas. Désormais, il comptait les marches en regardant à la fois vers le haut et vers le sol.",
+      "trivia": "Le sanctuaire historique de Machu Picchu est au Pérou, à environ 2 430 mètres d’altitude. L’UNESCO le reconnaît à la fois pour ses valeurs culturelles et naturelles.",
+      "anecdote": "L'escalier des nuages ne correspond à aucun itinéraire réel sur le site.",
+      "alt": "Terrasses étagées au pied d'un sommet à deux pentes, petit pignon au premier plan.",
+      "paths": "M 7 80 7 69 21 69 21 58 34 58 34 48 48 48 48 39 62 39 62 29 73 29 83 39 91 56 94 79 Z M 13 83 40 83 40 73 64 73 64 61 85 61 M 6 59 19 52 33 32 41 35 50 20 57 19 68 29 M 48 59 57 50 67 59 67 70 M 52 70 52 64 57 64 57 70",
+      "sources": [
+        {
+          "title": "UNESCO : sanctuaire historique de Machu Picchu",
+          "url": "https://whc.unesco.org/fr/list/274/"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "legacyName": "Machu Picchu",
+      "focus": [
+        62,
+        29
+      ]
+    },
+    {
+      "name": "Le Masque de la baie en fête",
+      "latin": "Persona Fluminensis",
+      "summary": "Un masque légendaire découvre que c'est la foule qui donne le rythme.",
+      "visual": "Masque anguleux coupé en ailes et trois plumes inégales.",
+      "region": "Baie des Confettis Lents",
+      "star": "Pli-du-Masque",
+      "legend": "Une costumière posa un masque dans un bateau, le temps d'attacher son ruban. Le masque y entendit un rythme plus lent que celui de la rue : celui d'une foule qui attend de pouvoir entrer dans la danse. Il se risqua enfin hors de son étui. Sous ses trois plumes, chaque regard lui donnait une couleur différente. Quand la fête de ce ciel imaginaire se termina, il conserva la couleur d'une personne qui n'avait pas dansé, mais qui avait tenu les manteaux de tous les autres.",
+      "trivia": "Le masque et son cortège sont imaginaires. Le rythme plus lent de la foule est une image du récit, pas une description des pratiques du carnaval de Rio.",
+      "anecdote": "Dans le récit seulement, la costumière noue le ruban sans le serrer : la plume de gauche doit pouvoir tourner toute seule.",
+      "alt": "Masque aux deux ouvertures pointues, trois plumes de hauteur irrégulière.",
+      "paths": "M 8 50 18 42 32 35 48 43 57 43 73 35 90 43 96 53 89 64 77 73 59 67 52 77 43 66 25 73 12 63 Z M 21 51 30 47 40 53 33 58 24 56 Z M 64 54 74 47 84 51 81 57 70 58 Z M 24 40 15 26 16 15 25 21 29 35 M 48 43 48 25 54 9 61 16 60 33 57 43 M 77 36 83 25 93 23 90 33",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "legacyName": "Carnaval de Rio",
+      "focus": [
+        52,
+        77
+      ]
+    },
+    {
+      "name": "L'Araignée du désert blanc",
+      "latin": "Aranea Nascensis",
+      "summary": "Une longue patte sort d'un dessin posé sur le désert.",
+      "visual": "Araignée vue du dessus, abdomen simple et longues pattes à coudes.",
+      "region": "Pampa du Fil Clair",
+      "star": "Joint-de-Patte",
+      "legend": "L'araignée voulait faire une photographie de sa toile. Mais un jour sans vent ne laissait rien bouger et la toile ne se voyait pas. Elle suivit alors chacune de ses huit pattes en dessinant un trait derrière elles. Une patte continua après avoir atteint le bord du dessin et déposa un fil plus loin dans la plaine. L'araignée se retrouva avec deux œuvres : un portrait qu'on regarde de loin et un trait qu'on découvre seulement quand on marche tout près.",
+      "trivia": "Les lignes et géoglyphes de Nasca et de Palpa, au Pérou, comportent des figures animales et des formes géométriques. Le dessin du jeu est une araignée originale, pas le relevé d'un géoglyphe.",
+      "anecdote": "Dans le conte l'araignée n'a pas d'appareil photographique : sa photographie est un petit bout d'ombre inscrit au sol.",
+      "alt": "Araignée à huit pattes coudées autour de deux formes ovales ; une patte se prolonge en fil.",
+      "paths": "M 45 45 47 39 55 38 59 45 55 52 48 53 Z M 48 53 41 61 41 70 48 76 57 76 65 68 61 59 55 52 M 46 43 33 38 25 26 17 21 M 44 48 30 48 20 40 9 42 M 46 54 31 57 23 65 12 63 M 44 59 32 70 33 81 25 89 M 57 43 70 34 76 22 85 19 M 60 49 75 45 88 37 96 40 M 61 54 77 56 86 66 93 65 M 63 59 74 68 75 79 82 88 97 91",
+      "sources": [
+        {
+          "title": "UNESCO : lignes et géoglyphes de Nasca et Palpa",
+          "url": "https://whc.unesco.org/en/list/700/"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "focus": [
+        82,
+        88
+      ]
+    },
+    {
+      "name": "La Tortue au dos de lave",
+      "latin": "Testudo Galapagensis",
+      "summary": "Une tortue transporte des chemins qui ne mènent pas tous au sommet.",
+      "visual": "Carapace longue à dôme de selle, cou fin dressé et écailles.",
+      "region": "Îles des Pas Longs",
+      "star": "Crête-de-Lave",
+      "legend": "La tortue trouva des chemins de lave éteints sur sa carapace. Chaque fois qu'elle passait près d'une flaque, les chemins se remettaient à luire. Elle voulut d'abord les emmener tous au sommet de la prochaine colline. Un lézard lui montra une piste qui préférait rester sur la côte. La tortue cessa de faire converger ses routes. Elle marcha comme si chacune avait un voyageur différent, et comprit qu'elle pouvait transporter une île sans que tous ses habitants aillent ensemble.",
+      "trivia": "L’archipel des Galápagos est un bien naturel du patrimoine mondial connu pour sa biodiversité. Le récit met en scène une tortue fictive, inspirée de la silhouette de certaines tortues géantes.",
+      "anecdote": "La lave que reflète la carapace ne réchauffe pas la tortue : dans cette histoire, c'est une carte lumineuse.",
+      "alt": "Tortue de profil, carapace bosselée à lignes internes, long cou dressé et trois pattes solides.",
+      "paths": "M 13 64 16 53 23 45 35 39 48 38 59 40 68 50 74 57 77 46 81 35 87 28 93 30 95 36 88 41 86 54 83 65 74 70 67 71 64 82 58 83 55 72 43 73 37 82 30 83 30 72 20 72 15 78 8 75 Z M 20 63 32 57 43 54 57 55 73 62 M 32 57 35 44 M 45 55 49 39 M 57 55 60 45 M 22 66 41 64 59 65 73 66 M 88 34 90 34",
+      "sources": [
+        {
+          "title": "UNESCO : îles Galápagos",
+          "url": "https://whc.unesco.org/fr/list/1/"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "focus": [
+        59,
+        40
+      ]
+    },
+    {
+      "name": "Le Miroir de sel",
+      "latin": "Speculum Salis",
+      "summary": "Deux nuages identiques ne reconnaissent pas leur reflet.",
+      "visual": "Horizon minimal séparant un nuage irrégulier et un réseau salin.",
+      "region": "Plaine de la Vitre Blanche",
+      "star": "Fil-du-Sel",
+      "legend": "Au début de la nuit il y avait un nuage en haut et un nuage en bas. Chacun prétendait que l'autre n'était qu'une image. Une enfant s'allongea sur le sel et observa les deux jusqu'à ce qu'une brise dessine un hexagone presque fermé dans la partie basse. Le haut n'avait pas d'hexagone. Elle ne donna pourtant raison à personne. Quand la brise tomba, les deux nuages recommencèrent à se ressembler, mais ils avaient appris à se laisser chacun une petite différence.",
+      "trivia": "Dans ce salar de fiction, le réseau de sel a des interrupteurs : lorsqu'un côté ne touche plus le suivant, le reflet s'éteint tout doucement, case après case.",
+      "anecdote": "L'hexagone incomplet du récit est la signature involontaire du nuage d'en bas.",
+      "alt": "Horizon plat, nuage aux quatre bosses, reflet et trois grandes mailles de sel.",
+      "paths": "M 4 51 31 51 52 50 72 51 96 50 M 21 38 Q 19 30 29 28 Q 34 20 45 23 Q 48 15 58 18 Q 66 20 67 26 Q 80 26 80 36 L 72 39 27 39 Z M 22 60 Q 25 67 34 66 Q 39 73 48 69 Q 56 77 64 71 Q 71 68 74 64 Q 82 64 80 60 M 8 88 20 78 34 79 41 86 29 95 14 95 M 41 86 57 82 67 89 62 98 M 67 89 82 81 96 83",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        62,
+        98
+      ]
+    },
+    {
+      "name": "La Grande Feuille de l'eau",
+      "latin": "Victoria Natans",
+      "summary": "Un disque flottant laisse la pluie entrer par son échancrure.",
+      "visual": "Feuille ronde à entaille et nervures, gouttes de proportion différente.",
+      "region": "Bras aux Feuilles Rondes",
+      "star": "Nervure-Diable",
+      "legend": "Une enfant essaya d'utiliser une feuille flottante comme une assiette pour la pluie. À la première averse, l'eau entra par une petite encoche et remplit trop vite le disque. Au lieu de refermer l'encoche, l'enfant fit pivoter la feuille. La pluie put alors s'en échapper par le même endroit. Tout l'après-midi, ce petit courant apporta de minuscules débris sur la rive. L'enfant y trouva enfin la graine perdue qu'elle croyait emportée depuis longtemps vers l'autre bout du bras d'eau.",
+      "trivia": "La feuille du dessin est imaginée sur le modèle d’un grand nénuphar. L’encoche sert à faire circuler l’eau dans la légende ; ce n’est pas une explication botanique.",
+      "anecdote": "La graine du récit navigue à rebours lorsqu'une averse touche le disque au bon endroit.",
+      "alt": "Grande feuille ronde fendue sur un bord, rayons internes et trois gouttes séparées.",
+      "paths": "M 53 44 72 18 Q 57 10 41 15 Q 24 19 16 36 Q 9 52 20 67 Q 31 86 50 87 Q 73 85 82 70 Q 92 55 86 42 L 53 44 M 53 44 64 80 M 53 44 51 85 M 53 44 37 84 M 53 44 24 73 M 53 44 15 52 M 53 44 21 32 M 53 44 37 17 M 53 44 55 15 M 53 44 80 64 M 79 17 83 10 87 17 84 21 Z M 89 28 92 23 96 28 93 35 Z",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        53,
+        44
+      ]
+    },
+    {
+      "name": "La Lunette des nuits sèches",
+      "latin": "Tubus Atacamensis",
+      "summary": "Une petite lunette pointe le sol pour mieux voir la nuit.",
+      "visual": "Tube incliné à bagues sobres, trépied large et point faiblement isolé.",
+      "region": "Plateau du Ciel Mince",
+      "star": "Oculaire-Sec",
+      "legend": "L'apprentie tourna la lunette vers ses chaussures et découvrit la poussière de la journée. Elle en essuya la toute dernière tache, ce qui fit apparaître le rond du ciel sur son gant. Alors elle leva le tube et sentit formellement que la goutte sombre d'une ancienne poussière n'était pas la même chose qu'une vraie petite étoile. Ses amis lui demandèrent ce qu'elle avait vu en premier. Elle répondit : exactement ce qui m'empêchait de voir le reste.",
+      "trivia": "Cette lunette est celle d’une gardienne fictive, pas un instrument d’observatoire reconnaissable. La poussière est un élément du récit qui explique la présence d’un minuscule point près du trépied.",
+      "anecdote": "Le gant favori de l'apprentie possède un trou de la taille d'un petit œil ; elle le garde exprès.",
+      "alt": "Long tube incliné vers le haut, grosses lentilles à droite et trépied à trois jambes visibles.",
+      "paths": "M 14 57 68 19 76 21 83 32 80 39 29 72 22 71 14 57 M 21 52 26 65 31 70 M 59 25 63 33 70 44 M 68 19 77 29 80 39 M 76 21 86 17 92 26 83 32 M 42 62 44 70 51 72 55 66 M 44 70 27 92 20 93 M 51 72 54 92 56 95 M 55 66 72 88 82 91 M 5 78 9 73 M 90 53 94 47",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        22,
+        71
+      ]
+    },
+    {
+      "name": "Le Funiculaire des toits bleus",
+      "latin": "Scansor Coloris",
+      "summary": "Un wagon en pente transporte une couleur qui déborde.",
+      "visual": "Deux rails raides, cabine trapézoïdale, maisons étagées.",
+      "region": "Pente aux Façades Cousues",
+      "star": "Fenêtre-Penchée",
+      "legend": "Une voyageuse monta dans le wagon avec un seau de bleu dont elle ne connaissait pas le poids. Au premier virage, la couleur déborda dans le vent et se posa sur le toit d'une toute petite maison. En haut, le seau était presque vide. La voyageuse protesta puis, en regardant à travers la vitre, remarqua que sa maison était devenue visible depuis la rue du bas. Elle décida de rapporter un autre seau le lendemain et de le tenir encore moins droit.",
+      "trivia": "Ce funiculaire était peint avant d’avoir un horaire, dans le récit. Ses toits superposés sont un clin d’œil visuel aux villes de pente, pas une carte réelle.",
+      "anecdote": "Les taches rondes du premier seau, dans la légende, sont réservées aux toits qui manquent de fenêtres.",
+      "alt": "Wagon à gros vitrage posé sur deux rails diagonaux entre trois maisons décalées.",
+      "paths": "M 8 88 34 62 63 33 89 8 M 12 93 40 65 69 36 94 11 M 35 59 34 46 47 35 62 38 68 42 50 60 40 66 Z M 40 54 42 46 50 41 56 43 47 52 Z M 19 77 17 64 25 55 33 58 M 54 84 54 68 65 62 76 68 76 84 Z M 69 68 77 56 90 61 90 75 80 75 M 59 84 58 76 65 75 65 84",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        50,
+        41
+      ]
+    },
+    {
+      "name": "Le Capybara à l'horizon bas",
+      "latin": "Hydrochoerus Quietus",
+      "summary": "Un museau prend son temps au bord de l'eau.",
+      "visual": "Quadrupède compact, tête rectangulaire et petites pattes.",
+      "region": "Berge des Heures Longues",
+      "star": "Oreille-Calme",
+      "legend": "Le capybara devait rejoindre une réunion au bord de l'eau, mais tout le monde était parti trop tôt. Il s'assit un moment face à l'endroit où il croyait qu'ils reviendraient. Très vite, il distingua les lignes de leurs passages, faites dans la poussière, puis une vague encore plus petite au bout du nez. Au lieu de l'effacer, il la poussa doucement jusqu'à l'autre rive. Là, ses amis la virent et comprirent qu'ils avaient oublié l'invitation la plus importante : celle de ne pas se presser.",
+      "trivia": "Le capybara de ce récit parle seulement par rides d'eau. Quand deux lignes franchissent la rive, elles forment une question ; quand une seule arrive, c'est souvent une réponse.",
+      "anecdote": "Un des amis du capybara, dans le conte, a apporté une montre sans aiguilles à la réunion.",
+      "alt": "Animal trapu au dos presque droit, museau rectangulaire et deux rides d'eau.",
+      "paths": "M 10 56 14 47 26 43 43 42 61 44 70 39 76 40 79 33 84 33 85 42 92 47 95 57 91 62 77 65 74 75 69 79 64 77 66 68 39 69 33 78 23 78 23 69 15 65 Z M 83 49 86 48 88 49 M 8 84 24 86 39 84 M 41 90 56 88 70 90 82 88 M 81 63 89 64",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        79,
+        33
+      ]
+    },
+    {
+      "name": "Le Collier des chutes d'Iguazú",
+      "latin": "Monile Iguasuanum",
+      "summary": "L'eau défait une suite de perles pour la rivière d'en bas.",
+      "visual": "Chutes en demi-cercle vu de haut, parois et jets en éventail.",
+      "region": "Couronne du Fracas",
+      "star": "Perle-du-Coude",
+      "legend": "Le collier se rompit quand une goutte voulut devenir la plus brillante de toutes. Les perles se mirent à descendre, mais au lieu de tomber ensemble elles coupèrent leur corde à des endroits différents. Une enfant au bout du pont suivit chaque trajectoire avec sa main, sans pouvoir suivre la dernière qui était allée beaucoup plus vite. En bas, toutes les gouttes reformèrent le collier sans choisir de perle principale. L'enfant comprit qu'il fallait le regarder d'un peu plus loin pour voir l'orbe qu'elles faisaient ensemble.",
+      "trivia": "Au parc national d’Iguazú, côté argentin, l’UNESCO décrit une grande chute formant un arc. Le collier qui se défait et sa perle centrale appartiennent à notre conte.",
+      "anecdote": "Dans l'histoire, la boucle du collier se referme seulement lorsque les embruns atteignent la main de l'enfant.",
+      "alt": "Une cascade en U à deux niveaux ; de courts traits convergent vers un repli sombre.",
+      "paths": "M 7 38 18 32 30 31 43 38 52 47 62 48 71 41 83 30 94 28 M 7 47 18 42 29 43 39 48 49 59 60 61 73 54 84 44 96 39 M 10 45 15 58 27 66 M 26 42 29 55 37 62 M 42 51 44 66 49 76 M 57 60 56 72 63 81 M 70 56 68 68 74 74 M 82 46 79 61 83 70 M 91 42 90 55 95 62 M 19 72 35 69 48 79 60 86 76 77 92 73",
+      "sources": [
+        {
+          "title": "UNESCO : parc national de l’Iguazú",
+          "url": "https://whc.unesco.org/en/list/303/"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "focus": [
+        60,
+        61
+      ]
+    }
+  ]
+}

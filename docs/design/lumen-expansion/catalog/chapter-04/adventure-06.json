@@ -1,0 +1,260 @@
+{
+  "title": "Musiques du monde",
+  "identity": "Grands ciels prune, fils mauves et touches de rose cuivre. Les instruments sont des rencontres situées et non des emblèmes interchangeables; chaque histoire indique son caractère fictif et laisse la notice réelle à une source culturelle.",
+  "colors": [
+    "#ECA786",
+    "#BD94FF"
+  ],
+  "constellations": [
+    {
+      "name": "La Kora des deux rives",
+      "latin": "Kora Riparum",
+      "summary": "Une calebasse tend ses cordes entre deux lieux de rencontre.",
+      "visual": "Kora verticale à large calebasse en bas, manche central très haut, deux poignées et deux bouquets de cordes obliques.",
+      "region": "L'Archipel des Écoutes · secteur Pont-de-Calebasse (imaginaire)",
+      "star": "Pont-de-Calebasse",
+      "legend": "Une musicienne emporta sa kora au bord d'un bras de l'Archipel où l'on ne pouvait encore accoster. Sans attendre le bac, elle joua à quelqu'un en train de repriser un filet de l'autre côté. Cette personne lui répondit en tendant son fil entre deux doigts. La musique n'effaça pas l'eau ni le travail du lendemain. Elle indiqua seulement un endroit où ils purent commencer à se voir. Au retour, la calebasse garda sur son ventre le reflet précis de deux rives séparées.",
+      "trivia": "Le Metropolitan Museum décrit la kora mandingue comme une harpe à vingt et une cordes de la région mandé, en Afrique de l'Ouest. Le musée en conserve plusieurs exemplaires, dont celui cité dans cette fiche.",
+      "anecdote": "Anecdote imaginaire : Les passeurs ont demandé que les deux rives restent séparées dans le dessin afin de conserver leur trajet.",
+      "alt": "Kora verticale à large calebasse en bas, manche central très haut, deux poignées et deux bouquets de cordes obliques.",
+      "paths": "M44 9 L52 9 54 34 52 69 44 69 Z M44 20 L36 23 M44 28 L36 30 M52 18 L61 21 M52 26 L61 29 M16 73 Q31 57 53 60 Q75 61 85 76 Q80 91 52 94 Q25 92 16 73 Z M28 75 L28 42 33 42 33 72 M68 73 L68 39 73 39 73 75 M41 72 L53 15 M47 73 L53 25 M55 73 L45 21 M60 73 L45 32 M39 75 L62 75",
+      "focus": [
+        47,
+        69
+      ],
+      "sources": [
+        {
+          "title": "The Met · Kora mandingue",
+          "url": "https://www.metmuseum.org/art/collection/search/501115"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Gong du gamelan en repos",
+      "latin": "Gongum Pendulum",
+      "summary": "Un gong au centre attend que le cercle des joueurs soit prêt.",
+      "visual": "Gong suspendu dans un portique à toit et pieds débordants, disque intérieur à bossette saillante et maillet incliné sur le côté.",
+      "region": "L'Archipel des Écoutes · secteur Bossette-d'Orage (imaginaire)",
+      "star": "Bossette-d'Orage",
+      "legend": "Dans une chambre de l'Archipel, chacun avait promis de ne frapper le grand gong qu'après le signal du voisin. Tourner la tête fit d'abord manquer le rendez-vous : il y avait toujours une personne que l'on ne regardait pas. Les plus jeunes déplacèrent les sièges jusqu'à pouvoir suivre les mains sans quitter la peau des yeux. Quand le son arriva, il remplit tout le centre sans désigner qui avait décidé. On laissa ensuite le maillet penché au bord de l'image, pour que le dernier arrivé puisse aussi trouver sa place.",
+      "trivia": "L'UNESCO présente le gamelan comme une tradition indonésienne d'orchestre de percussions, ainsi que l'ensemble d'instruments associé. Sa pratique suit des techniques précises, notamment pour l'accordage, la disposition des instruments et les motifs rythmiques.",
+      "anecdote": "Anecdote imaginaire : Le portique a gardé un pied plus court, correspondant à la place qu'ils ont réservée au retardataire.",
+      "alt": "Gong suspendu dans un portique à toit et pieds débordants, disque intérieur à bossette saillante et maillet incliné sur le côté.",
+      "paths": "M14 89 L22 80 22 32 17 26 34 17 69 17 85 26 78 32 78 80 87 88 M22 31 L78 31 M25 37 L25 77 M75 37 L75 77 M34 31 L34 44 M66 31 L66 44 M29 57 Q35 40 52 40 Q68 40 75 55 Q78 74 61 81 Q42 90 31 73 Q26 65 29 57 Z M43 56 L50 49 58 51 62 60 58 68 49 69 42 63 Z M75 53 L92 45 95 50 80 61",
+      "focus": [
+        52,
+        56
+      ],
+      "sources": [
+        {
+          "title": "UNESCO · Gamelan",
+          "url": "https://ich.unesco.org/en/RL/gamelan-01607"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Mbira au pouce éveillé",
+      "latin": "Mbira Pollicis",
+      "summary": "Une rangée de lamelles se prolonge dans une calebasse.",
+      "visual": "Calebasse ovale vue de dessus, petit support trapézoïdal centré et lamelles de différentes longueurs, entre deux pouces suggérés.",
+      "region": "L'Archipel des Écoutes · secteur Lamelle-Franche (imaginaire)",
+      "star": "Lamelle-Franche",
+      "legend": "Selon un carnet de l'Archipel, un enfant s'assit un matin avec l'instrument qu'on lui avait confié. Il chercha la note la plus haute pour faire sortir sa sœur du lit; elle choisit, elle, le pouce le plus paresseux. Le son trouva une place entre leurs deux gestes. Pendant qu'ils apprenaient à attendre leur réponse, leur tante mena sa cuisine jusqu'au bout sans venir vérifier le résultat. Quand elle s'assit auprès d'eux, les deux enfants lui laissèrent la lamelle qu'ils avaient jusque-là évitée.",
+      "trivia": "L'UNESCO inscrit l'art de fabriquer et de jouer la mbira/sanza au Malawi et au Zimbabwe. On joue de ce lamellophone en pinçant des lames, et le savoir comprend bien plus que la seule fabrication de l'objet.",
+      "anecdote": "Anecdote imaginaire : Le carnet est resté ouvert à la page d'un pouce dessiné sans indication de tempo.",
+      "alt": "Calebasse ovale vue de dessus, petit support trapézoïdal centré et lamelles de différentes longueurs, entre deux pouces suggérés.",
+      "paths": "M16 61 Q15 37 29 27 Q49 12 70 28 Q88 42 83 65 Q78 84 54 89 Q28 91 17 71 Z M29 40 L69 40 73 72 26 72 Z M28 47 L71 47 M35 47 L35 63 M42 47 L42 66 M49 47 L49 70 M56 47 L56 61 M63 47 L63 64 M20 62 L25 56 34 58 M79 62 L74 55 65 56 M20 75 L26 75 M73 75 L79 73",
+      "focus": [
+        48,
+        48
+      ],
+      "sources": [
+        {
+          "title": "UNESCO · Fabriquer et jouer la mbira/sanza",
+          "url": "https://ich.unesco.org/fr/RL/l-art-de-fabriquer-et-de-jouer-la-mbira-sanza-lamellophone-traditionnel-au-malawi-et-au-zimbabwe-01541"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Shakuhachi du chemin creux",
+      "latin": "Fistula Radicis",
+      "summary": "Une flûte droite retient le détour du chemin dans un nœud.",
+      "visual": "Long bambou diagonal, pied arrondi à rainures, cinq trous disposés le long du tube et entaille oblique à l'embouchure.",
+      "region": "L'Archipel des Écoutes · secteur Nœud-du-Bambou (imaginaire)",
+      "star": "Nœud-du-Bambou",
+      "legend": "La personne qui traversait l'Archipel emportait toujours sa flûte dans la même poche. Elle en jouait sur les versants où le chemin était assez large pour s'arrêter. Un matin, des feuilles lui cachèrent le prochain virage. Elle posa la flûte et entendit derrière sa propre respiration l'enfant qui montait avec des provisions. Au lieu de repartir, elle attendit que l'enfant arrive et lui indiqua la pierre où s'asseoir. Depuis, son bambou conserve un nœud qu'on ne retire pas, même s'il ralentit une mélodie.",
+      "trivia": "Le Metropolitan Museum décrit le shakuhachi conservé dans sa collection comme une flûte japonaise en bambou, jouée dans la longueur. La notice rappelle son usage par les moines itinérants komusō à l'époque d'Edo.",
+      "anecdote": "Anecdote imaginaire : Le détour a été marqué sur le sentier par deux petites bandes de papier plutôt que par une flèche.",
+      "alt": "Long bambou diagonal, pied arrondi à rainures, cinq trous disposés le long du tube et entaille oblique à l'embouchure.",
+      "paths": "M22 84 L57 23 71 9 78 12 75 20 68 24 33 91 25 94 Z M22 84 L32 90 M29 73 L40 80 M44 48 L53 55 M57 26 L65 32 M40 69 L44 67 47 71 44 74 40 73 Z M47 58 L51 56 54 60 51 62 47 61 Z M54 47 L58 45 61 49 58 52 54 51 Z M60 36 L64 35 67 39 64 42 60 41 Z M34 77 L38 75 41 79 38 82 34 81 Z",
+      "focus": [
+        56,
+        52
+      ],
+      "sources": [
+        {
+          "title": "The Met · Shakuhachi",
+          "url": "https://www.metmuseum.org/art/collection/search/500684"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Sitar des persiennes",
+      "latin": "Sitarum Claustris",
+      "summary": "Un long manche éclairé par des stores veille sur sa calebasse.",
+      "visual": "Sitar oblique à queue longue, frettes transversales, rangée de chevilles latérales et caisse ronde avec chevalet stylisé.",
+      "region": "L'Archipel des Écoutes · secteur Corde-de-Poussière (imaginaire)",
+      "star": "Corde-de-Poussière",
+      "legend": "Une joueuse répétait derrière les persiennes lorsque la pluie fit taire les voitures. On voyait sur le manche les mêmes bandes que l'on voyait sur ses mains. Une personne assise dehors commença à ouvrir le store, pensant qu'elle voulait davantage de jour. Mais le doigt d'une enfant se glissa par le bas et retint une languette. Ensemble, elles attendirent la fin de la phrase. La joueuse leur montra ensuite que la lumière pouvait remonter en biais, sans que toute la fenêtre doive s'ouvrir d'un seul coup.",
+      "trivia": "Un sitar indien du Metropolitan Museum associe notamment bois, laiton et calebasse. Les collections du musée montrent aussi que des instruments portant le même nom peuvent différer par leurs matériaux ou leur construction.",
+      "anecdote": "Anecdote imaginaire : L'atelier suspendit une persienne de réserve au beau milieu du couloir, en guise de place d'écoute.",
+      "alt": "Sitar oblique à queue longue, frettes transversales, rangée de chevilles latérales et caisse ronde avec chevalet stylisé.",
+      "paths": "M24 64 Q25 55 41 55 L69 13 77 9 83 15 79 24 49 63 Q57 77 48 87 Q39 97 25 88 Q12 76 24 64 Z M41 55 L77 13 M48 62 L82 19 M62 26 L71 31 M56 35 L65 40 M50 44 L59 49 M45 52 L54 57 M69 17 L64 12 66 8 73 12 M76 29 L83 30 88 24 85 22 M68 40 L75 42 79 37 76 34 M32 68 L43 73 39 78 28 73 Z M34 71 L78 19",
+      "focus": [
+        52,
+        55
+      ],
+      "sources": [
+        {
+          "title": "The Met · Sitar à calebasse",
+          "url": "https://www.metmuseum.org/art/collection/search/505256"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Steelpan entre deux pluies",
+      "latin": "Patella Chalybis",
+      "summary": "Une coupelle d'acier allume sa mosaïque sous les mailloches.",
+      "visual": "Cuvette elliptique assez large vue de biais, zones intérieures en mosaïque et deux courtes mailloches diagonales au-dessus.",
+      "region": "L'Archipel des Écoutes · secteur Cuvette-Corail (imaginaire)",
+      "star": "Cuvette-Corail",
+      "legend": "Sous la toile tendue, les gouttes s'alignaient dans les creux du steelpan. La jeune joueuse dut choisir où poser ses mailloches pour ne pas envoyer une douche à la personne en face. Elle trouva un petit chemin de notes sèches entre des flaques qui se rejoignaient. Les gens du fond se mirent à battre des mains sur les deux temps qu'elle laissait libres pour lever le regard. Quand la pluie s'acheva, on entendit encore quelques gouttes, bien que personne ne cherchât plus à les éviter.",
+      "trivia": "Smithsonian Folkways présente le steelpan comme un instrument emblématique de Trinité-et-Tobago. Son enseignement propose de reconnaître ses timbres au sein d'un ensemble, aux côtés d'autres instruments de percussion.",
+      "anecdote": "Anecdote imaginaire : Le concierge a dû ranger l'instrument à plat afin que la dernière flaque sache où attendre le retour de la joueuse.",
+      "alt": "Cuvette elliptique assez large vue de biais, zones intérieures en mosaïque et deux courtes mailloches diagonales au-dessus.",
+      "paths": "M13 57 Q19 39 50 40 Q81 38 88 56 Q94 80 72 87 Q51 94 27 86 Q10 78 13 57 Z M13 57 Q20 73 50 76 Q79 77 88 56 M22 55 Q27 43 48 44 Q76 44 84 55 Q82 68 61 72 Q32 73 22 55 Z M26 55 L39 51 48 55 57 48 73 51 78 60 63 65 55 57 47 67 34 63 Z M11 20 L33 45 38 42 16 17 Z M65 40 L84 19 89 23 70 44 Z",
+      "focus": [
+        51,
+        53
+      ],
+      "sources": [
+        {
+          "title": "Smithsonian Folkways · Musique de steelband de Trinité",
+          "url": "https://folkways.si.edu/celebrating-trinidadian-steelband/music/tools-for-teaching/smithsonian"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "L'Oud à trois rosaces",
+      "latin": "Ud Triflorum",
+      "summary": "Un luth en poire garde trois jeux d'ombre sur sa table.",
+      "visual": "Luth en poire, manche court et chevillier coudé vers la gauche; grande rosace polygonale, deux petites et cordes horizontales au bas de la caisse.",
+      "region": "L'Archipel des Écoutes · secteur Rosace-Claire (imaginaire)",
+      "star": "Rosace-Claire",
+      "legend": "Au milieu du marché, une cliente s'arrêta devant le manche recourbé. Elle croyait entendre une voix qui venait de derrière la grande rosace. Le luthier lui montra une petite rosace sur le bord, en lui demandant de revenir avec la personne à qui elle pensait. Le lendemain, cette personne, qui marchait lentement, prononça seulement un prénom. Voilà pourquoi, lorsqu'une voix manque dans la salle, les joueurs commencent par poser la main au bord de la caisse, du côté où l'ouverture paraît la plus petite.",
+      "trivia": "Le ʿūd présenté par le Metropolitan Museum comme un luth à manche court possède un corps en forme de poire. Son dos bombé est assemblé à partir de fines pièces de bois.",
+      "anecdote": "Anecdote imaginaire : Les habitants du marché ont souvent pris la plus petite rosace pour la seule vraie serrure de l'atelier.",
+      "alt": "Luth en poire, manche court et chevillier coudé vers la gauche; grande rosace polygonale, deux petites et cordes horizontales au bas de la caisse.",
+      "paths": "M40 11 L51 13 57 21 55 34 Q71 37 80 60 Q86 78 69 88 Q47 99 27 86 Q12 76 18 61 Q26 41 44 35 L44 23 32 18 33 13 Z M49 17 L53 73 M45 21 L48 73 M55 49 L62 54 60 62 52 66 44 62 43 54 50 49 Z M32 56 L38 54 42 59 38 64 32 63 Z M66 56 L71 55 76 61 71 65 65 62 Z M35 75 L65 75 M40 16 L34 12 M45 20 L48 11",
+      "focus": [
+        52,
+        57
+      ],
+      "sources": [
+        {
+          "title": "The Met · ʿŪd syrien",
+          "url": "https://www.metmuseum.org/art/collection/search/776535"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Bandoneon des quais obliques",
+      "latin": "Bandoneon Portus",
+      "summary": "Deux caisses se séparent et font un pont entre elles.",
+      "visual": "Bandoneon ouvert en diagonale : caisses rectangulaires aux boutons ponctués, soufflet en zigzag et poignées visibles aux extrémités.",
+      "region": "L'Archipel des Écoutes · secteur Soufflet-Ouvert (imaginaire)",
+      "star": "Soufflet-Ouvert",
+      "legend": "Deux personnes ouvrirent le bandoneon au même instant : l'une tenait le côté droit, l'autre croyait qu'on lui confiait la housse. Ils gardèrent chacun leur poignée jusqu'à entendre le plancher craquer au milieu. Sur le quai, deux passants firent le geste opposé pour ouvrir un chemin aux voyageurs qui arrivaient avec leurs valises. La mélodie se forma dans ces deux ouvertures, celle de l'instrument et celle du quai. Les joueurs conservèrent l'inclinaison parce qu'elle obligeait à regarder le sol autant que son partenaire.",
+      "trivia": "Le Smithsonian présente le bandonéon comme un instrument devenu central dans les ensembles de tango en Argentine. Le projet de sauvegarde documenté par l'UNESCO relie aussi son apprentissage à la pratique du tango en Uruguay.",
+      "anecdote": "Anecdote imaginaire : La gare enregistra l'ouverture du soufflet comme une manœuvre de porte qui ne nécessitait aucune clé.",
+      "alt": "Bandoneon ouvert en diagonale : caisses rectangulaires aux boutons ponctués, soufflet en zigzag et poignées visibles aux extrémités.",
+      "paths": "M13 42 L33 33 43 61 25 73 13 64 Z M33 33 L65 25 81 49 43 61 Z M43 61 L81 49 80 66 45 78 25 73 M65 25 L82 19 95 38 94 59 80 66 81 49 Z M43 32 L53 57 51 73 M50 30 L61 55 59 71 M57 27 L70 52 68 69 M64 26 L78 49 76 67 M19 45 L26 43 M21 52 L29 50 M24 58 L31 56 M77 27 L83 25 M81 34 L87 32 M85 41 L91 39",
+      "focus": [
+        53,
+        59
+      ],
+      "sources": [
+        {
+          "title": "Smithsonian Music · Bandoneon",
+          "url": "https://music.si.edu/object-day/bandoneon"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Nyckelharpa du matin pâle",
+      "latin": "Claviharpa Septentrionis",
+      "summary": "Des touches de bois sortent d'un manche comme de minuscules marches.",
+      "visual": "Instrument à cordes frottées incliné, caisse fuselée et panneau de touches latérales en escalier, archet fin détaché à gauche.",
+      "region": "L'Archipel des Écoutes · secteur Clé-Courte (imaginaire)",
+      "star": "Clé-Courte",
+      "legend": "Le matin, le fabricant posa deux touches de bois sur le rebord de la fenêtre pour les retrouver quand il ferait clair. Un oiseau en déplaça une, attiré par le fil qui traînait dessous. Lorsqu'il la remit, la joueuse remarqua que le déplacement lui donnait une nouvelle façon d'atteindre la dernière mesure. On proposa de réparer le défaut. Elle préféra garder cette marche courte et inventer un mouvement pour la main qui passait sans s'en apercevoir. L'oiseau retrouva ainsi son fil et l'instrument conserva sa mesure.",
+      "trivia": "Le Metropolitan Museum conserve une nyckelharpa de facture suédoise en bois et autres matériaux. C'est l'objet précis que la source permet d'examiner, distinct de la silhouette libre dessinée pour cet atlas.",
+      "anecdote": "Anecdote imaginaire : Le fil emporté de la fenêtre a laissé une place vide derrière la première touche froide.",
+      "alt": "Instrument à cordes frottées incliné, caisse fuselée et panneau de touches latérales en escalier, archet fin détaché à gauche.",
+      "paths": "M54 15 L64 10 69 15 65 24 61 57 Q73 66 65 83 Q55 97 42 89 Q29 82 35 68 Q39 60 48 57 Z M51 23 L64 24 M47 34 L61 36 M45 44 L60 45 M44 52 L59 53 M49 28 L42 27 40 34 48 36 M47 38 L39 36 37 44 44 46 M44 47 L36 45 33 52 42 55 M45 56 L33 55 32 62 42 64 M55 20 L47 77 M60 20 L55 79 M44 77 L59 80 M20 73 L35 19 39 20 24 75 Z",
+      "focus": [
+        53,
+        55
+      ],
+      "sources": [
+        {
+          "title": "The Met · Nyckelharpa",
+          "url": "https://www.metmuseum.org/art/collection/search/503064"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "L'Angklung des doigts patients",
+      "latin": "Angklungum Bambusae",
+      "summary": "Des bambous suspendus se répondent dans un cadre ajouré.",
+      "visual": "Cadre de bambou haut, traverse inclinée, trois tubes pendants de hauteurs différentes et ligatures qui divisent les angles.",
+      "region": "L'Archipel des Écoutes · secteur Traverse-de-Rotin (imaginaire)",
+      "star": "Traverse-de-Rotin",
+      "legend": "Pendant l'essai, deux débutants secouèrent en même temps des cadres qui ne produisaient pas la même note. Ils voulurent corriger le mauvais geste, mais leur enseignante reprit la phrase depuis un peu plus loin. Le premier attendit de voir la main du second relâcher le bambou. Cette patience rendit au milieu du morceau son espace et sa voix suivante. À partir de ce jour, on plaça une traverse lumineuse au-dessus des tubes, suffisamment claire pour voir quel doigt allait se poser sans devancer le voisin.",
+      "trivia": "L'UNESCO décrit l'angklung indonésien comme un instrument constitué de tubes de bambou suspendus à un cadre du même matériau. La collaboration entre les joueurs fait partie des dimensions importantes de cette pratique.",
+      "anecdote": "Anecdote imaginaire : Après la séance, un doigt avait connu un temps de repos supplémentaire et personne ne songea à le lui retirer.",
+      "alt": "Cadre de bambou haut, traverse inclinée, trois tubes pendants de hauteurs différentes et ligatures qui divisent les angles.",
+      "paths": "M21 25 L79 21 81 86 18 88 Z M25 30 L75 27 M23 78 L77 76 M30 30 L30 69 40 68 40 29 Z M46 29 L46 62 56 61 56 28 Z M62 28 L62 55 72 53 72 28 Z M30 69 L34 77 39 77 40 68 M46 62 L50 76 56 75 56 61 M62 55 L66 76 71 76 72 53 M18 83 L27 82 M73 81 L81 80 M16 27 L25 23 M73 24 L83 19",
+      "focus": [
+        54,
+        40
+      ],
+      "sources": [
+        {
+          "title": "UNESCO · Angklung indonésien",
+          "url": "https://ich.unesco.org/en/RL/indonesian-angklung-00393"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "title": "Sportifs",
+  "identity": "Des diagonales d’élan traversent un bronze presque sable. On lit des objets et des trajectoires, jamais un corps érigé en idéal ; l’entraide apparaît aussi souvent que l’effort.",
+  "colors": [
+    "#e9b888",
+    "#ffeaba"
+  ],
+  "constellations": [
+    "C05-A06-K01",
+    "C05-A06-K02",
+    "C05-A06-K03",
+    "C05-A06-K04",
+    "C05-A06-K05",
+    "C05-A06-K06",
+    "C05-A06-K07",
+    "C05-A06-K08",
+    "C05-A06-K09",
+    "C05-A06-K10"
+  ],
+  "id": "C05-A06",
+  "order": 6,
+  "playOrder": 6
+}

@@ -1,0 +1,23 @@
+{
+  "title": "Horreur",
+  "identity": "Carmin sourd et blanc de veilleuse. Le grand vide doit porter le suspense ; les détails s’allument près des bords et la peur se dénoue sans blessure ni images choquantes.",
+  "colors": [
+    "#FF6479",
+    "#D0B8C6"
+  ],
+  "constellations": [
+    "C06-A05-K01",
+    "C06-A05-K02",
+    "C06-A05-K03",
+    "C06-A05-K04",
+    "C06-A05-K05",
+    "C06-A05-K06",
+    "C06-A05-K07",
+    "C06-A05-K08",
+    "C06-A05-K09",
+    "C06-A05-K10"
+  ],
+  "id": "C06-A05",
+  "order": 5,
+  "playOrder": 6
+}

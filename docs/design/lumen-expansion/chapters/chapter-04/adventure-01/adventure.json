@@ -1,0 +1,23 @@
+{
+  "title": "Musique classique",
+  "identity": "Une salle de concert à ciel ouvert : velours d'aubergine, rubans rose poudré et étoiles blanches comme des repères de scène. Les contours laissent respirer le noir entre les pupitres.",
+  "colors": [
+    "#ECA7DF",
+    "#AE8FEE"
+  ],
+  "constellations": [
+    "C04-A01-K01",
+    "C04-A01-K02",
+    "C04-A01-K03",
+    "C04-A01-K04",
+    "C04-A01-K05",
+    "C04-A01-K06",
+    "C04-A01-K07",
+    "C04-A01-K08",
+    "C04-A01-K09",
+    "C04-A01-K10"
+  ],
+  "id": "C04-A01",
+  "order": 1,
+  "playOrder": 1
+}

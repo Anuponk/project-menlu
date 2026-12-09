@@ -1,0 +1,23 @@
+{
+  "title": "Futur proche",
+  "identity": "Le cuivre se fait satiné et les accents aquatiques apparaissent sur la récupération, l’entretien et les petites infrastructures. Les lignes montrent où poser la main, passer, réparer ou attendre ; aucun objet n’est présenté comme un produit annoncé.",
+  "colors": [
+    "#E9A46E",
+    "#6ACBD3"
+  ],
+  "constellations": [
+    "C08-A07-K01",
+    "C08-A07-K02",
+    "C08-A07-K03",
+    "C08-A07-K04",
+    "C08-A07-K05",
+    "C08-A07-K06",
+    "C08-A07-K07",
+    "C08-A07-K08",
+    "C08-A07-K09",
+    "C08-A07-K10"
+  ],
+  "id": "C08-A07",
+  "order": 7,
+  "playOrder": 9
+}

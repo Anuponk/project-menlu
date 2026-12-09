@@ -1,0 +1,20 @@
+{
+  "edition": "contrôle partiel",
+  "totaux": {
+    "adventures": 8,
+    "constellations": 80,
+    "fiches": 80,
+    "etapes": 800,
+    "svg": 80,
+    "etoiles": 3767,
+    "segments": 3394
+  },
+  "pdf": {},
+  "erreurs": [],
+  "pairesVisuellesAExaminer": [],
+  "limites": [
+    "Le recouvrement pixellisé sous huit symétries signale la proximité ; il ne valide pas la qualité du dessin.",
+    "La présence d’une URL ne certifie pas l’exactitude d’une affirmation. Relecture de chaque repère factuel avant commercialisation.",
+    "Les longueurs visibles et identifiants sont vérifiés ; la qualité mobile et éditoriale dépend aussi de la revue visuelle."
+  ]
+}

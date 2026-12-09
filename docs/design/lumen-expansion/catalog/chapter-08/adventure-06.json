@@ -1,0 +1,246 @@
+{
+  "title": "XXe siècle",
+  "identity": "Ambre photographique, argent de pellicule et petites ruptures de cadrage évoquent des archives de poche. Chaque image porte une scène individuelle avant de devenir événement : une fenêtre, une bobine, un siège ou un écran laissé vide.",
+  "colors": [
+    "#E9AA69",
+    "#B3D6D2"
+  ],
+  "constellations": [
+    {
+      "name": "Conquête spatiale : La Trace et le Retour",
+      "latin": "Vestigium Lunare",
+      "summary": "Une astronaute garde une empreinte pour l’endroit où elle veut revenir.",
+      "visual": "Pattes diagonales et corps trapu, empreinte rayée nettement séparée.",
+      "region": "Bord de la Mer blanche",
+      "star": "Pas de Retour",
+      "legend": "La voyageuse respira lentement en vérifiant, après son pas minuscule, qu’elle ne s’était pas éloignée de l’échelle. Elle n’avait pas peur de l’étendue blanche tant qu’elle voyait le petit écart où son talon avait effacé la poussière. Avant de partir, elle ne planta ni emblème ni pancarte : elle aiguilla la caméra imaginaire vers la trace du chemin de retour. Elle voulait que son frère sache, en voyant la photo, qu’une exploration reste aussi une manière de chercher la maison.",
+      "trivia": "La NASA rappelle que le premier alunissage habité a eu lieu le 20 juillet 1969 pendant la mission Apollo 11. La voyageuse de cette légende n’est pas membre de cet équipage réel.",
+      "anecdote": "L’empreinte est une composition libre ; elle ne reproduit ni la photo d’Apollo ni un insigne.",
+      "alt": "Un module lunaire à quatre bras et un pas en relief plus bas à droite.",
+      "paths": "M34 58 L30 47 39 34 57 32 68 42 67 57 Z M38 35 L40 24 48 18 58 22 58 32 M39 54 L29 62 22 78 14 78 M42 55 L43 69 36 78 29 78 M59 55 L65 68 73 75 82 75 M65 53 L76 63 84 78 92 78 M41 42 L48 39 55 42 53 51 44 51 Z M70 82 L77 79 82 82 80 90 75 95 69 92 Z M72 84 L79 85 M72 89 L78 90",
+      "focus": [
+        62,
+        63
+      ],
+      "sources": [
+        {
+          "title": "NASA · What Was the Apollo Program?",
+          "url": "https://www.nasa.gov/learning-resources/for-kids-and-students/what-was-the-apollo-program/"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "legacyName": "Conquête spatiale"
+    },
+    {
+      "name": "Le Biplan de la Vague basse",
+      "latin": "Biplanum Undinum",
+      "summary": "Un vol minuscule réconcilie deux personnes qui ne savaient pas attendre ensemble.",
+      "visual": "Bandes larges non parallèles, empennage en bas à gauche et hélice oblique à droite.",
+      "region": "Bande des Dunes",
+      "star": "Traverse du Vent",
+      "legend": "Quand la plage devint visible, les deux frères comptaient des choses différentes : l’un les vagues déjà franchies, l’autre les secondes qui restaient avant le sable. La mécanicienne déplaça doucement une sangle pour qu’ils regardent enfin depuis le même angle. L’engin du récit ne vola pas loin, il se posa comme une enveloppe qu’on n’a pas jetée assez fort. Mais ils se mirent à raconter une seule petite traversée, avec des mots assez précis pour qu’une autre personne puisse imaginer le geste.",
+      "trivia": "Le biplan Wright Flyer de 1903 est conservé au National Air and Space Museum. Sa notice le situe dans un programme de recherche engagé dès 1899, avec plusieurs essais de planeurs.",
+      "anecdote": "Le biplan du récit est fictif : son tracé n’est ni le plan du Flyer ni un avion militaire.",
+      "alt": "Deux ailes superposées, de petites entretoises, une queue et une hélice décalée.",
+      "paths": "M13 44 L79 26 90 29 86 37 19 54 Z M15 62 L81 45 93 47 86 55 23 71 Z M29 50 L31 66 M42 46 L46 62 M55 43 L59 59 M67 39 L72 57 M32 55 L54 49 75 41 82 47 70 53 46 61 24 72 14 68 20 61 Z M77 38 L87 53 M12 66 L8 76 20 80 30 74",
+      "focus": [
+        51,
+        37
+      ],
+      "sources": [
+        {
+          "title": "Smithsonian National Air and Space Museum · 1903 Wright Flyer",
+          "url": "https://airandspace.si.edu/collection-objects/wright-1903-flyer/nasm_A19610048000"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Radio du Balcon d’en Face",
+      "latin": "Radia Contrafenestra",
+      "summary": "Un poste portable rend audible une chanson que personne ne chante.",
+      "visual": "Bloc horizontal à angle souple, haut-parleur rond d’un côté et cadran de l’autre.",
+      "region": "Traverse des Ondes courtes",
+      "star": "Bouton de Bande",
+      "legend": "Au balcon, le poste de Mery recevait les voix qui traversaient le mieux la rue. Un jour, il demeura muet alors que le voisin chauffait des mains pour applaudir une émission que tout le quartier attendait. Mery tourna la molette jusqu’à entendre non pas la chanson mais une autre personne qui la fredonnait, fenêtre ouverte, dans la pièce d’en face. Elle laissa le poste allumé quand elle aida sa voisine à ouvrir la même fenêtre. Cette soirée fictive devint le seul programme que le magasin refusait de vendre sur disque.",
+      "trivia": "Le Science Museum Group conserve plusieurs postes de radio portables à transistors, dont un récepteur daté de 1958 à 1963. Le poste du tracé n’est pas une reproduction de ce modèle.",
+      "anecdote": "Le cadran à droite se distingue de la grille du haut-parleur par un seul rectangle et une étoile-repère.",
+      "alt": "Un poste de radio rectangulaire à poignée et longue antenne oblique.",
+      "paths": "M13 40 Q11 36 18 34 L80 34 Q88 35 89 43 L89 72 Q87 78 79 79 L19 79 Q12 77 13 70 Z M27 34 L29 23 65 23 68 34 M50 23 L64 13 89 6 M27 47 Q39 40 49 50 Q57 60 46 70 Q34 78 24 69 Q17 60 27 47 Z M25 53 L47 53 M23 61 L50 61 M28 69 L46 69 M59 44 L81 44 81 52 59 52 Z M64 65 L72 61 77 65 72 71 65 69",
+      "focus": [
+        72,
+        47
+      ],
+      "sources": [
+        {
+          "title": "Science Museum Group · Portable transistor radio receiver",
+          "url": "https://collection.sciencemuseumgroup.org.uk/objects/co8420085/portable-transistor-radio-receiver-transistor-radio"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Cassette à Reflets",
+      "latin": "Capsula Reflecta",
+      "summary": "Une bande garde une durée de pluie que personne n’avait notée.",
+      "visual": "Rectangles emboîtés, deux trous ronds et bande visible au bord.",
+      "region": "Magasin des Voix gardées",
+      "star": "Bobine d’Ambre",
+      "legend": "L’étiquette disait « trente minutes », ce qui n’apprit rien à l’enfant : les deux voix qu’il cherchait n’avaient parlé que pendant l’averse. Il attendit sans toucher le bouton, entendit des pas, puis découvrit la personne qui éteignait toutes les lumières après les autres. Le bruit de la porte avait duré une seconde. Il réécouta l’ensemble, remarqua enfin le début de la pluie et décida que la cassette serait classée non par temps disponible mais par chose entendue. La boîte passa du rayon des familles à celui des jours d’orage.",
+      "trivia": "Les collections du Science Museum Group comprennent un enregistreur portable à cassette alimenté par batterie, avec microphone et écouteurs. La fiche du musée présente cet appareil comme un modèle mono.",
+      "anecdote": "La bande est visible par sa fenêtre ; elle s’échappe un peu à droite pour guider la lecture du mouvement.",
+      "alt": "Une cassette à deux bobines, à fenêtre interne et petit dessous trapézoïdal.",
+      "paths": "M12 30 L88 30 90 70 82 75 17 75 10 69 Z M23 39 L77 39 77 61 23 61 Z M36 43 L42 47 40 53 34 55 29 51 31 45 Z M65 43 L71 46 71 52 65 55 59 51 60 45 Z M42 47 L59 47 M42 53 L59 53 M24 75 L32 64 68 64 76 75 M17 35 L22 35 M78 70 L84 69 M88 43 Q96 47 94 57",
+      "focus": [
+        38,
+        47
+      ],
+      "sources": [
+        {
+          "title": "Science Museum Group · Philips portable tape recorder",
+          "url": "https://collection.sciencemuseumgroup.org.uk/objects/co446004/philips-battery-powered-portable-tape-recorder"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Téléviseur du Dernier Train",
+      "latin": "Televisor Novissimus",
+      "summary": "Une famille éteint l’écran pour mieux entendre une arrivée réelle.",
+      "visual": "Contour bas sur pieds courts, rectangle intérieur aux angles adoucis.",
+      "region": "Salon des Écrans éteints",
+      "star": "Canal Gris",
+      "legend": "La maison regardait tous les soirs un train lumineux qui entrait dans le salon. On savait exactement à quel moment le personnage sur la banquette enlèverait son chapeau. Ce soir-là, le vrai train passa tout près, puis s’arrêta sur la petite gare dont personne dans la maison ne savait encore lire l’horloge. Une enfant coupa l’image et poussa la porte d’entrée. Le chapeau du voyageur réel était simplement mouillé. Dans le conte, on se rappelle surtout le bruit qu’il fit en le secouant dans la lumière de la cuisine.",
+      "trivia": "Le National Science and Media Museum présente la démonstration de John Logie Baird en 1926 comme une étape importante, tout en rappelant que le développement de la télévision implique plusieurs chercheurs et systèmes.",
+      "anecdote": "Le petit angle gauche de l’antenne ne prétend pas identifier une marque ou un modèle.",
+      "alt": "Un téléviseur de salon à écran bombé, boutons latéraux et antenne double.",
+      "paths": "M11 33 Q11 27 19 25 L80 25 Q88 27 89 34 L89 72 Q87 79 80 80 L19 80 Q11 79 11 72 Z M22 38 Q26 33 37 34 L59 34 Q67 35 68 42 L68 64 Q65 72 55 72 L34 72 Q24 70 22 66 Z M74 42 L81 42 84 47 79 52 74 49 Z M76 61 L82 61 82 68 76 68 Z M42 25 L24 10 M45 25 L64 9 M27 80 L23 88 M73 80 L76 89",
+      "focus": [
+        68,
+        49
+      ],
+      "sources": [
+        {
+          "title": "National Science and Media Museum · Influential figures in the development of television",
+          "url": "https://blog.scienceandmediamuseum.org.uk/influential-figures-development-television/"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Branche du Premier Lien",
+      "latin": "Textus Nexus",
+      "summary": "Une page d’écran ouvre une voie vers des notes que son auteur ne possède pas.",
+      "visual": "Un grand feuillet central, un coin replié et trois voisins de tailles différentes.",
+      "region": "Fenêtre du Document Ouvert",
+      "star": "Lien Initial",
+      "legend": "L’autrice possédait le début du document et cherchait les pages qui expliqueraient le milieu. Elle aurait pu reprendre le cahier de sa collègue à la main. Elle pensa qu’on trouverait plus d’informations en allant consulter le texte à sa place. Sur son écran imaginaire, elle dessina donc un raccourci vers le document qu’elle n’avait pas écrit. Puis elle nota le chemin de retour, non pour imposer la lecture, mais pour que la personne de l’autre côté puisse décider de revenir et d’ajouter une idée.",
+      "trivia": "Le CERN documente la première proposition du Web, rédigée en 1989 par l’un de ses informaticiens. Le premier site était consacré au projet Web lui-même, et hébergé au CERN.",
+      "anecdote": "La feuille étoilée ne reproduit ni le premier site ni son interface ; l’alt est licite même lorsque les liens du dessin ne sont pas encore allumés.",
+      "alt": "Un document plié et trois boutons de liaison sur des lignes divergentes.",
+      "paths": "M29 22 L57 22 70 34 70 74 29 74 Z M57 22 L57 35 70 35 M37 44 L58 44 M37 52 L47 52 58 52 M37 61 L54 61 M47 52 L16 52 10 43 M10 43 L15 37 21 41 20 47 14 49 10 43 Z M58 52 L79 42 88 38 M88 31 L94 35 93 42 87 45 83 39 Z M58 52 L76 67 82 83 M78 85 L85 80 90 86 87 92 80 91 Z",
+      "focus": [
+        47,
+        52
+      ],
+      "sources": [
+        {
+          "title": "CERN · The birth of the Web",
+          "url": "https://home.cern/science/computing/the-birth-of-the-web/"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Les Ciseaux de Montage",
+      "latin": "Forfex Montagia",
+      "summary": "Deux images changent de sens parce qu’une monteuse leur laisse un espace.",
+      "visual": "Bande diagonale large, grandes poignées évidées et lames étroites.",
+      "region": "Atelier des Écrans courts",
+      "star": "Rivet de Coupe",
+      "legend": "Deux bandes racontaient l’orage. Sur l’une, on voyait un homme pousser sa porte ; sur l’autre, une rafale emportait un rideau. Tout le monde voulait montrer d’abord la grosse pluie. La monteuse rapprocha simplement le geste de pousser du battement du tissu. Elle laissa un instant noir, assez court pour ne pas devenir une explication, assez long pour que le spectateur voie la maison de l’intérieur. Au bout de l’histoire, l’orage tenait en deux images et en une petite place oubliée entre elles.",
+      "trivia": "La bande n’emprunte aucune image à un film. Dans cet atelier fictif, une case vide ne signifie pas une panne : on l’ajoute pour laisser une question au spectateur.",
+      "anecdote": "Les perforations étoilées suivent une seule lisière pour rester distinctes des lames et préserver la lisibilité de l’outil.",
+      "alt": "Une paire de ciseaux ouverts sur une bande de film oblique et perforée.",
+      "paths": "M12 64 L72 16 81 25 21 76 Z M20 63 L26 58 30 64 24 69 Z M35 50 L41 45 45 51 39 56 Z M49 39 L55 34 59 40 53 45 Z M64 27 L70 22 74 28 68 32 Z M53 50 L76 61 88 80 64 66 53 50 42 73 28 89 31 75 53 50 M64 66 Q74 67 76 76 Q74 86 66 82 Q59 78 64 66 Z M42 73 Q47 83 40 91 Q31 96 29 88 Q29 80 42 73 Z",
+      "focus": [
+        53,
+        50
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Micro du Studio fermé",
+      "latin": "Microphonum Intermissum",
+      "summary": "Un enregistrement réussit grâce à la question qu’on laisse complètement finir.",
+      "visual": "Capsule allongée à bandes, suspension courbe et petit câble horizontal.",
+      "region": "Alcôve du Dernier Mot",
+      "star": "Capsule Vive",
+      "legend": "Les gens du studio avaient entendu toutes les réponses avant la fin de la bande, sauf celle de l’invitée la plus discrète. Son récit inventé ne manquait pas de mots : il commençait simplement après un long silence, quand l’hôte croyait déjà qu’il fallait relancer. La technicienne retira sa main du bouton, posa son carnet sur les genoux et regarda le câble qui attendait avec elle. Le premier mot tomba avec une netteté étonnante. La question, cette fois, avait fini avant que quelqu’un cherche à gagner du temps.",
+      "trivia": "La fiche du Science Museum Group sur un enregistreur portable à cassette cite parmi ses accessoires un microphone. Cet appareil et le studio imaginé ne documentent pas la même situation d’enregistrement.",
+      "anecdote": "Le pied large et le long câble séparent ce microphone du contour d’une lampe ou d’un récepteur de radio.",
+      "alt": "Un microphone vertical dans un berceau, avec long câble et pied bas.",
+      "paths": "M39 52 L38 22 Q39 10 51 10 Q64 10 65 23 L64 52 Q61 64 51 64 Q42 64 39 52 Z M39 24 L64 24 M39 31 L64 31 M39 42 L64 42 M35 38 L32 42 33 53 Q34 68 49 71 Q68 72 71 55 L71 42 67 38 M51 71 L51 83 35 88 67 88 51 83 M67 88 Q79 90 86 82 Q88 77 93 76",
+      "focus": [
+        48,
+        35
+      ],
+      "sources": [
+        {
+          "title": "Science Museum Group · Philips portable tape recorder",
+          "url": "https://collection.sciencemuseumgroup.org.uk/objects/co446004/philips-battery-powered-portable-tape-recorder"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Fauteuil du Match à Distance",
+      "latin": "Sedes Longinqua",
+      "summary": "Un siège est porté jusqu’à la fenêtre pour écouter le stade plutôt que l’attendre.",
+      "visual": "Dossier cambré à gauche, bas horizontal et accoudoir ajouré à droite.",
+      "region": "Gradin des Reprises",
+      "star": "Assise Commune",
+      "legend": "Le stade était assez loin pour n’en entendre que les réponses, lorsque le public soufflait d’un même coup. Au lieu de rapprocher encore le poste de radio, la grand-mère poussa le fauteuil contre la fenêtre et demanda aux enfants de raconter ce qu’ils croyaient entendre. L’un imagina un but, l’autre une hésitation de l’arbitre ; une voisine arriva avec l’information réelle. Ils gardèrent tout de même les deux histoires inventées. Ce soir-là, l’événement ne fut pas moins intéressant parce qu’on ne l’avait pas vu depuis une vraie tribune.",
+      "trivia": "Le match du Gradin des Reprises n’a ni date ni équipe. Ce qu’on peut comparer dans l’histoire, ce sont les impressions de ceux qui écoutent un bruit à distance.",
+      "anecdote": "Les deux ondes décentrées ne font pas du fauteuil un haut-parleur : elles représentent le stade par une source absente.",
+      "alt": "Un fauteuil de profil à grand dossier, accoudoir et deux pieds visibles.",
+      "paths": "M20 74 L19 29 Q20 17 32 18 Q43 19 44 33 L48 57 64 54 Q77 49 80 60 L80 74 Z M21 74 L20 84 29 84 34 74 M71 74 L77 85 84 85 80 73 M26 36 Q31 28 37 33 L39 49 45 63 70 62 M52 58 L52 70 67 70 72 60 M30 23 L35 35 M89 42 Q94 48 92 54 M87 36 Q98 44 98 52",
+      "focus": [
+        49,
+        71
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Passeport des Deux Côtés",
+      "latin": "Libellus Geminus",
+      "summary": "Un passeport garde le souvenir des personnes qui attendent, pas celui des files.",
+      "visual": "Grand pli central, trame de lignes à droite, vignette rayée à gauche.",
+      "region": "Bureau des Retours",
+      "star": "Page de Retour",
+      "legend": "À la fin du voyage, une enfant dessina sur la dernière page blanche le visage de la personne qui était venue la chercher. Le guichetier ne voulut pas effacer l’image mais expliqua qu’elle ne pouvait pas remplacer un document officiel. Il apporta alors une enveloppe où l’enfant transféra ce qu’elle voulait garder. Elle y ajouta le banc où elle avait attendu et la forme bien différente de la valise de son amie. Dans le monde du conte, le dessin devient son passeport personnel ; elle garde précieusement l’autre pour faire le trajet en sens inverse.",
+      "trivia": "Le livret est inventé et n’imite ni un passeport existant ni une formalité réelle. Le jeu invite à distinguer la preuve officielle des souvenirs que chacun choisit de conserver.",
+      "anecdote": "Aucun numéro, visage identifiable ou sceau d’État ne figure dans les lignes du livret céleste.",
+      "alt": "Un livret ouvert, deux pages en perspective et un petit tampon en biais.",
+      "paths": "M11 28 L33 24 49 31 68 22 86 26 91 73 71 73 50 83 30 76 13 78 Z M49 31 L50 83 M18 37 L35 35 42 41 40 54 22 56 18 50 Z M24 49 L31 43 37 47 M18 64 L38 61 M60 38 L77 33 M58 47 L80 40 M58 55 L74 51 M64 59 L73 54 81 59 82 67 71 72 64 68 Z M68 62 L78 64",
+      "focus": [
+        49,
+        50
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    }
+  ]
+}

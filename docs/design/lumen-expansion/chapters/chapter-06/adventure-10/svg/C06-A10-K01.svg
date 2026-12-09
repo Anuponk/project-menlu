@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" role="img" aria-labelledby="C06-A10-K01-t C06-A10-K01-d">
+<title id="C06-A10-K01-t">Le Grand Escalier blanc</title>
+<desc id="C06-A10-K01-d">Escalier vu de face dont les marches se resserrent vers le haut, arche au sommet avec un losange, deux faisceaux obliques depuis les coins supérieurs.</desc>
+<g stroke="#FF8FA6" stroke-width="2.1" stroke-linecap="round" fill="none">
+<line id="e001" data-step="1" x1="148.8000" y1="73.2000" x2="160.0000" y2="59.2000"/>
+<line id="e002" data-step="1" x1="160.0000" y1="59.2000" x2="171.2000" y2="73.2000"/>
+<line id="e003" data-step="1" x1="171.2000" y1="73.2000" x2="160.0000" y2="87.2000"/>
+<line id="e004" data-step="1" x1="160.0000" y1="87.2000" x2="148.8000" y2="73.2000"/>
+<line id="e005" data-step="1" x1="25.6000" y1="39.6000" x2="92.8000" y2="129.2000"/>
+<line id="e006" data-step="2" x1="294.4000" y1="39.6000" x2="227.2000" y2="129.2000"/>
+<line id="e007" data-step="3" x1="36.8000" y1="280.4000" x2="283.2000" y2="280.4000"/>
+<line id="e008" data-step="4" x1="53.6000" y1="246.8000" x2="266.4000" y2="246.8000"/>
+<line id="e009" data-step="5" x1="70.4000" y1="213.2000" x2="249.6000" y2="213.2000"/>
+<line id="e010" data-step="6" x1="87.2000" y1="179.6000" x2="232.8000" y2="179.6000"/>
+<line id="e011" data-step="7" x1="104.0000" y1="146.0000" x2="216.0000" y2="146.0000"/>
+<line id="e012" data-step="7" x1="120.8000" y1="112.4000" x2="199.2000" y2="112.4000"/>
+<line id="e013" data-step="8" x1="36.8000" y1="280.4000" x2="120.8000" y2="112.4000"/>
+<line id="e014" data-step="9" x1="283.2000" y1="280.4000" x2="199.2000" y2="112.4000"/>
+<line id="e015" data-step="10" x1="120.8000" y1="112.4000" x2="120.8000" y2="67.6000"/>
+<line id="e016" data-step="10" x1="120.8000" y1="67.6000" x2="140.4000" y2="55.0016"/>
+<line id="e017" data-step="10" x1="140.4000" y1="55.0016" x2="160.0000" y2="50.8000"/>
+<line id="e018" data-step="10" x1="160.0000" y1="50.8000" x2="179.6000" y2="55.0016"/>
+<line id="e019" data-step="10" x1="179.6000" y1="55.0016" x2="199.2000" y2="67.6000"/>
+<line id="e020" data-step="10" x1="199.2000" y1="67.6000" x2="199.2000" y2="112.4000"/>
+</g>
+<circle id="s001" data-step="3" cx="36.8000" cy="280.4000" r="2.150" fill="#faf1e2"/>
+<circle id="s002" data-step="3" cx="283.2000" cy="280.4000" r="2.666" fill="#faf1e2"/>
+<circle id="s003" data-step="4" cx="53.6000" cy="246.8000" r="2.580" fill="#faf1e2"/>
+<circle id="s004" data-step="4" cx="266.4000" cy="246.8000" r="2.494" fill="#faf1e2"/>
+<circle id="s005" data-step="5" cx="70.4000" cy="213.2000" r="2.408" fill="#faf1e2"/>
+<circle id="s006" data-step="5" cx="249.6000" cy="213.2000" r="2.322" fill="#faf1e2"/>
+<circle id="s007" data-step="6" cx="87.2000" cy="179.6000" r="2.236" fill="#faf1e2"/>
+<circle id="s008" data-step="6" cx="232.8000" cy="179.6000" r="2.150" fill="#faf1e2"/>
+<circle id="s009" data-step="7" cx="104.0000" cy="146.0000" r="2.666" fill="#faf1e2"/>
+<circle id="s010" data-step="7" cx="216.0000" cy="146.0000" r="2.580" fill="#faf1e2"/>
+<circle id="s011" data-step="7" cx="120.8000" cy="112.4000" r="3.117" fill="#faf1e2"/>
+<circle id="s012" data-step="7" cx="199.2000" cy="112.4000" r="3.117" fill="#faf1e2"/>
+<circle id="s013" data-step="10" cx="120.8000" cy="67.6000" r="2.322" fill="#faf1e2"/>
+<circle id="s014" data-step="10" cx="140.4000" cy="55.0016" r="2.236" fill="#faf1e2"/>
+<circle id="s015" data-step="10" cx="160.0000" cy="50.8000" r="2.150" fill="#faf1e2"/>
+<circle id="s016" data-step="10" cx="179.6000" cy="55.0016" r="2.666" fill="#faf1e2"/>
+<circle id="s017" data-step="10" cx="199.2000" cy="67.6000" r="2.580" fill="#faf1e2"/>
+<circle id="s018" data-step="1" cx="148.8000" cy="73.2000" r="2.494" fill="#faf1e2"/>
+<circle cx="160.0000" cy="59.2000" r="8" fill="none" stroke="#FFD98A" opacity=".72" data-step="1"/>
+<circle id="s019" data-step="1" cx="160.0000" cy="59.2000" r="5.590" fill="#FFD98A"/>
+<circle id="s020" data-step="1" cx="171.2000" cy="73.2000" r="2.322" fill="#faf1e2"/>
+<circle id="s021" data-step="1" cx="160.0000" cy="87.2000" r="2.236" fill="#faf1e2"/>
+<circle id="s022" data-step="1" cx="25.6000" cy="39.6000" r="2.150" fill="#faf1e2"/>
+<circle id="s023" data-step="1" cx="92.8000" cy="129.2000" r="2.666" fill="#faf1e2"/>
+<circle id="s024" data-step="2" cx="294.4000" cy="39.6000" r="2.580" fill="#faf1e2"/>
+<circle id="s025" data-step="2" cx="227.2000" cy="129.2000" r="2.494" fill="#faf1e2"/>
+</svg>

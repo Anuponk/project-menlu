@@ -1,0 +1,811 @@
+{
+  "name": "La Ruche pressurisée",
+  "latin": "Alvearium Sigillatum",
+  "summary": "Une colonie habite les épaules d’un vaisseau.",
+  "visual": "Alvéoles décalées, joint double et tunnel d’accès.",
+  "region": "Orbites du Décor Mobile",
+  "star": "Sas",
+  "legend": "Pour éclairer chaque cabine, la troupe avait tendu des fils de couleurs dans la maquette. Une nuit, les petites lumières dessinèrent une suite inattendue : l’une s’allumait au moment où la voisine s’éteignait. Un figurant imagina des habitants qui se prêtaient une seule lampe par l’interstice d’une paroi. On découvrit que la minuterie était cassée ; le défaut fut conservé. Chaque fois que la ruche traverse l’écran, on peut guetter la dernière pause avant que quelqu’un laisse la clarté à son voisin.",
+  "trivia": "Les habitants fictifs n’essaient jamais de regarder dans toutes leurs fenêtres à la fois. Ils disent que la clarté fait un meilleur plan quand elle peut quitter un endroit et traverser doucement le suivant.",
+  "anecdote": "Au centre de la maquette, une fenêtre en moins indiquait la place d’un café qui n’a jamais été filmé.",
+  "alt": "Quatre alvéoles anguleuses se touchent avec des fenêtres fendues. Une passerelle basse conduit vers la coque, à droite.",
+  "sources": [],
+  "triviaType": "fiction",
+  "anecdoteType": "fiction",
+  "id": "C06-A02-K08",
+  "chapter": 6,
+  "chapterTitle": "Le ciel fait son cinéma",
+  "adventureId": "C06-A02",
+  "adventureTitle": "Science-fiction",
+  "order": 8,
+  "nature": "imaginaire",
+  "latinType": "pseudo-latin fictif",
+  "figureStatus": "concept-only",
+  "figure": {
+    "coordinateSystem": "normalized-fictional-y-down-v1",
+    "stars": [
+      {
+        "id": "s001",
+        "x": 0.08,
+        "y": 0.43538,
+        "size": 1.0,
+        "reveal": 8
+      },
+      {
+        "id": "s002",
+        "x": 0.17231,
+        "y": 0.27846,
+        "size": 1.24,
+        "reveal": 8
+      },
+      {
+        "id": "s003",
+        "x": 0.32923,
+        "y": 0.27846,
+        "size": 1.2,
+        "reveal": 8
+      },
+      {
+        "id": "s004",
+        "x": 0.42154,
+        "y": 0.43538,
+        "size": 1.45,
+        "reveal": 1
+      },
+      {
+        "id": "s005",
+        "x": 0.32923,
+        "y": 0.57385,
+        "size": 1.45,
+        "reveal": 2
+      },
+      {
+        "id": "s006",
+        "x": 0.17231,
+        "y": 0.57385,
+        "size": 1.08,
+        "reveal": 9
+      },
+      {
+        "id": "s007",
+        "x": 0.32,
+        "y": 0.27846,
+        "size": 1.04,
+        "reveal": 10
+      },
+      {
+        "id": "s008",
+        "x": 0.43077,
+        "y": 0.12154,
+        "size": 1.0,
+        "reveal": 10
+      },
+      {
+        "id": "s009",
+        "x": 0.58769,
+        "y": 0.12154,
+        "size": 1.24,
+        "reveal": 10
+      },
+      {
+        "id": "s010",
+        "x": 0.68,
+        "y": 0.26923,
+        "size": 1.45,
+        "reveal": 1
+      },
+      {
+        "id": "s011",
+        "x": 0.58769,
+        "y": 0.42615,
+        "size": 2.6,
+        "reveal": 1
+      },
+      {
+        "id": "s012",
+        "x": 0.68,
+        "y": 0.57385,
+        "size": 1.45,
+        "reveal": 1
+      },
+      {
+        "id": "s013",
+        "x": 0.58769,
+        "y": 0.74,
+        "size": 1.45,
+        "reveal": 2
+      },
+      {
+        "id": "s014",
+        "x": 0.42154,
+        "y": 0.74,
+        "size": 1.04,
+        "reveal": 2
+      },
+      {
+        "id": "s015",
+        "x": 0.82769,
+        "y": 0.27846,
+        "size": 1.0,
+        "reveal": 2
+      },
+      {
+        "id": "s016",
+        "x": 0.92,
+        "y": 0.42615,
+        "size": 1.24,
+        "reveal": 3
+      },
+      {
+        "id": "s017",
+        "x": 0.83692,
+        "y": 0.58308,
+        "size": 1.45,
+        "reveal": 3
+      },
+      {
+        "id": "s018",
+        "x": 0.61538,
+        "y": 0.80462,
+        "size": 1.16,
+        "reveal": 4
+      },
+      {
+        "id": "s019",
+        "x": 0.79077,
+        "y": 0.80462,
+        "size": 1.12,
+        "reveal": 4
+      },
+      {
+        "id": "s020",
+        "x": 0.83692,
+        "y": 0.73077,
+        "size": 1.08,
+        "reveal": 4
+      },
+      {
+        "id": "s021",
+        "x": 0.22769,
+        "y": 0.38,
+        "size": 1.04,
+        "reveal": 4
+      },
+      {
+        "id": "s022",
+        "x": 0.28308,
+        "y": 0.38,
+        "size": 1.0,
+        "reveal": 4
+      },
+      {
+        "id": "s023",
+        "x": 0.31077,
+        "y": 0.43538,
+        "size": 1.24,
+        "reveal": 5
+      },
+      {
+        "id": "s024",
+        "x": 0.28308,
+        "y": 0.47231,
+        "size": 1.2,
+        "reveal": 5
+      },
+      {
+        "id": "s025",
+        "x": 0.21846,
+        "y": 0.47231,
+        "size": 1.16,
+        "reveal": 5
+      },
+      {
+        "id": "s026",
+        "x": 0.19077,
+        "y": 0.43538,
+        "size": 1.12,
+        "reveal": 5
+      },
+      {
+        "id": "s027",
+        "x": 0.47692,
+        "y": 0.22308,
+        "size": 1.08,
+        "reveal": 5
+      },
+      {
+        "id": "s028",
+        "x": 0.55077,
+        "y": 0.22308,
+        "size": 1.04,
+        "reveal": 5
+      },
+      {
+        "id": "s029",
+        "x": 0.58769,
+        "y": 0.28769,
+        "size": 1.0,
+        "reveal": 5
+      },
+      {
+        "id": "s030",
+        "x": 0.55077,
+        "y": 0.32462,
+        "size": 1.24,
+        "reveal": 5
+      },
+      {
+        "id": "s031",
+        "x": 0.46769,
+        "y": 0.32462,
+        "size": 1.2,
+        "reveal": 5
+      },
+      {
+        "id": "s032",
+        "x": 0.43077,
+        "y": 0.27846,
+        "size": 1.16,
+        "reveal": 5
+      },
+      {
+        "id": "s033",
+        "x": 0.46769,
+        "y": 0.53692,
+        "size": 1.12,
+        "reveal": 6
+      },
+      {
+        "id": "s034",
+        "x": 0.54154,
+        "y": 0.51846,
+        "size": 1.08,
+        "reveal": 6
+      },
+      {
+        "id": "s035",
+        "x": 0.58769,
+        "y": 0.57385,
+        "size": 1.04,
+        "reveal": 6
+      },
+      {
+        "id": "s036",
+        "x": 0.54154,
+        "y": 0.63846,
+        "size": 1.0,
+        "reveal": 6
+      },
+      {
+        "id": "s037",
+        "x": 0.46769,
+        "y": 0.63846,
+        "size": 1.24,
+        "reveal": 6
+      },
+      {
+        "id": "s038",
+        "x": 0.71692,
+        "y": 0.42615,
+        "size": 1.2,
+        "reveal": 7
+      },
+      {
+        "id": "s039",
+        "x": 0.80923,
+        "y": 0.42615,
+        "size": 1.16,
+        "reveal": 7
+      },
+      {
+        "id": "s040",
+        "x": 0.82769,
+        "y": 0.47231,
+        "size": 1.12,
+        "reveal": 7
+      },
+      {
+        "id": "s041",
+        "x": 0.74462,
+        "y": 0.49077,
+        "size": 1.08,
+        "reveal": 7
+      },
+      {
+        "id": "s042",
+        "x": 0.70769,
+        "y": 0.46308,
+        "size": 1.04,
+        "reveal": 7
+      },
+      {
+        "id": "s043",
+        "x": 0.63385,
+        "y": 0.87846,
+        "size": 1.0,
+        "reveal": 7
+      },
+      {
+        "id": "s044",
+        "x": 0.80923,
+        "y": 0.87846,
+        "size": 1.24,
+        "reveal": 7
+      },
+      {
+        "id": "s045",
+        "x": 0.89231,
+        "y": 0.75846,
+        "size": 1.2,
+        "reveal": 7
+      }
+    ],
+    "segments": [
+      {
+        "id": "e001",
+        "from": "s010",
+        "to": "s011",
+        "reveal": 1
+      },
+      {
+        "id": "e002",
+        "from": "s011",
+        "to": "s004",
+        "reveal": 1
+      },
+      {
+        "id": "e003",
+        "from": "s011",
+        "to": "s012",
+        "reveal": 1
+      },
+      {
+        "id": "e004",
+        "from": "s012",
+        "to": "s013",
+        "reveal": 2
+      },
+      {
+        "id": "e005",
+        "from": "s013",
+        "to": "s014",
+        "reveal": 2
+      },
+      {
+        "id": "e006",
+        "from": "s014",
+        "to": "s005",
+        "reveal": 2
+      },
+      {
+        "id": "e007",
+        "from": "s010",
+        "to": "s015",
+        "reveal": 2
+      },
+      {
+        "id": "e008",
+        "from": "s015",
+        "to": "s016",
+        "reveal": 3
+      },
+      {
+        "id": "e009",
+        "from": "s016",
+        "to": "s017",
+        "reveal": 3
+      },
+      {
+        "id": "e010",
+        "from": "s017",
+        "to": "s012",
+        "reveal": 3
+      },
+      {
+        "id": "e011",
+        "from": "s013",
+        "to": "s018",
+        "reveal": 4
+      },
+      {
+        "id": "e012",
+        "from": "s018",
+        "to": "s019",
+        "reveal": 4
+      },
+      {
+        "id": "e013",
+        "from": "s019",
+        "to": "s020",
+        "reveal": 4
+      },
+      {
+        "id": "e014",
+        "from": "s020",
+        "to": "s017",
+        "reveal": 4
+      },
+      {
+        "id": "e015",
+        "from": "s021",
+        "to": "s022",
+        "reveal": 4
+      },
+      {
+        "id": "e016",
+        "from": "s022",
+        "to": "s023",
+        "reveal": 5
+      },
+      {
+        "id": "e017",
+        "from": "s023",
+        "to": "s024",
+        "reveal": 5
+      },
+      {
+        "id": "e018",
+        "from": "s024",
+        "to": "s025",
+        "reveal": 5
+      },
+      {
+        "id": "e019",
+        "from": "s025",
+        "to": "s026",
+        "reveal": 5
+      },
+      {
+        "id": "e020",
+        "from": "s026",
+        "to": "s021",
+        "reveal": 5
+      },
+      {
+        "id": "e021",
+        "from": "s027",
+        "to": "s028",
+        "reveal": 5
+      },
+      {
+        "id": "e022",
+        "from": "s028",
+        "to": "s029",
+        "reveal": 5
+      },
+      {
+        "id": "e023",
+        "from": "s029",
+        "to": "s030",
+        "reveal": 5
+      },
+      {
+        "id": "e024",
+        "from": "s030",
+        "to": "s031",
+        "reveal": 5
+      },
+      {
+        "id": "e025",
+        "from": "s031",
+        "to": "s032",
+        "reveal": 5
+      },
+      {
+        "id": "e026",
+        "from": "s032",
+        "to": "s027",
+        "reveal": 6
+      },
+      {
+        "id": "e027",
+        "from": "s033",
+        "to": "s034",
+        "reveal": 6
+      },
+      {
+        "id": "e028",
+        "from": "s034",
+        "to": "s035",
+        "reveal": 6
+      },
+      {
+        "id": "e029",
+        "from": "s035",
+        "to": "s036",
+        "reveal": 6
+      },
+      {
+        "id": "e030",
+        "from": "s036",
+        "to": "s037",
+        "reveal": 6
+      },
+      {
+        "id": "e031",
+        "from": "s037",
+        "to": "s033",
+        "reveal": 6
+      },
+      {
+        "id": "e032",
+        "from": "s038",
+        "to": "s039",
+        "reveal": 7
+      },
+      {
+        "id": "e033",
+        "from": "s039",
+        "to": "s040",
+        "reveal": 7
+      },
+      {
+        "id": "e034",
+        "from": "s040",
+        "to": "s041",
+        "reveal": 7
+      },
+      {
+        "id": "e035",
+        "from": "s041",
+        "to": "s042",
+        "reveal": 7
+      },
+      {
+        "id": "e036",
+        "from": "s042",
+        "to": "s038",
+        "reveal": 7
+      },
+      {
+        "id": "e037",
+        "from": "s043",
+        "to": "s044",
+        "reveal": 7
+      },
+      {
+        "id": "e038",
+        "from": "s044",
+        "to": "s045",
+        "reveal": 7
+      },
+      {
+        "id": "e039",
+        "from": "s001",
+        "to": "s002",
+        "reveal": 8
+      },
+      {
+        "id": "e040",
+        "from": "s002",
+        "to": "s003",
+        "reveal": 8
+      },
+      {
+        "id": "e041",
+        "from": "s003",
+        "to": "s004",
+        "reveal": 8
+      },
+      {
+        "id": "e042",
+        "from": "s004",
+        "to": "s005",
+        "reveal": 9
+      },
+      {
+        "id": "e043",
+        "from": "s005",
+        "to": "s006",
+        "reveal": 9
+      },
+      {
+        "id": "e044",
+        "from": "s006",
+        "to": "s001",
+        "reveal": 9
+      },
+      {
+        "id": "e045",
+        "from": "s007",
+        "to": "s008",
+        "reveal": 10
+      },
+      {
+        "id": "e046",
+        "from": "s008",
+        "to": "s009",
+        "reveal": 10
+      },
+      {
+        "id": "e047",
+        "from": "s009",
+        "to": "s010",
+        "reveal": 10
+      }
+    ],
+    "starCount": 45,
+    "segmentCount": 47,
+    "principal": "s011",
+    "colors": {
+      "ink": "#FA758A",
+      "accent": "#8EDCE9",
+      "background": "#0b1124"
+    },
+    "reveal": [
+      {
+        "step": 1,
+        "stars": [
+          "s010",
+          "s011",
+          "s004",
+          "s012"
+        ],
+        "segments": [
+          "e001",
+          "e002",
+          "e003"
+        ],
+        "inkShare": 0.09448
+      },
+      {
+        "step": 2,
+        "stars": [
+          "s013",
+          "s014",
+          "s005",
+          "s015"
+        ],
+        "segments": [
+          "e004",
+          "e005",
+          "e006",
+          "e007"
+        ],
+        "inkShare": 0.12551
+      },
+      {
+        "step": 3,
+        "stars": [
+          "s016",
+          "s017"
+        ],
+        "segments": [
+          "e008",
+          "e009",
+          "e010"
+        ],
+        "inkShare": 0.092
+      },
+      {
+        "step": 4,
+        "stars": [
+          "s018",
+          "s019",
+          "s020",
+          "s021",
+          "s022"
+        ],
+        "segments": [
+          "e011",
+          "e012",
+          "e013",
+          "e014",
+          "e015"
+        ],
+        "inkShare": 0.09687
+      },
+      {
+        "step": 5,
+        "stars": [
+          "s023",
+          "s024",
+          "s025",
+          "s026",
+          "s027",
+          "s028",
+          "s029",
+          "s030",
+          "s031",
+          "s032"
+        ],
+        "segments": [
+          "e016",
+          "e017",
+          "e018",
+          "e019",
+          "e020",
+          "e021",
+          "e022",
+          "e023",
+          "e024",
+          "e025"
+        ],
+        "inkShare": 0.11355
+      },
+      {
+        "step": 6,
+        "stars": [
+          "s033",
+          "s034",
+          "s035",
+          "s036",
+          "s037"
+        ],
+        "segments": [
+          "e026",
+          "e027",
+          "e028",
+          "e029",
+          "e030",
+          "e031"
+        ],
+        "inkShare": 0.08589
+      },
+      {
+        "step": 7,
+        "stars": [
+          "s038",
+          "s039",
+          "s040",
+          "s041",
+          "s042",
+          "s043",
+          "s044",
+          "s045"
+        ],
+        "segments": [
+          "e032",
+          "e033",
+          "e034",
+          "e035",
+          "e036",
+          "e037",
+          "e038"
+        ],
+        "inkShare": 0.11438
+      },
+      {
+        "step": 8,
+        "stars": [
+          "s001",
+          "s002",
+          "s003"
+        ],
+        "segments": [
+          "e039",
+          "e040",
+          "e041"
+        ],
+        "inkShare": 0.09419
+      },
+      {
+        "step": 9,
+        "stars": [
+          "s006"
+        ],
+        "segments": [
+          "e042",
+          "e043",
+          "e044"
+        ],
+        "inkShare": 0.08854
+      },
+      {
+        "step": 10,
+        "stars": [
+          "s007",
+          "s008",
+          "s009"
+        ],
+        "segments": [
+          "e045",
+          "e046",
+          "e047"
+        ],
+        "inkShare": 0.09458
+      }
+    ],
+    "svg": "svg/C06-A02-K08.svg"
+  }
+}

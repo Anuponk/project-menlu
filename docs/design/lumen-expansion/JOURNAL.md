@@ -1,0 +1,125 @@
+# #1249 · Journal de reprise — chapitres III à X
+
+Ce journal permet de reprendre le chantier depuis un autre poste ou une autre session
+sans refaire ce qui est fait. Il est mis à jour avant chaque opération longue, après
+chaque merge et à la fin de chaque lot. Référence produit : EPIC
+[#1249](https://github.com/Anuponk/project-menlu/issues/1249), lots #1263 à #1269.
+
+Dernière mise à jour : **9 décembre 2026**, session 1.
+
+## État global
+
+| Lot | Issue | État | Branche / PR |
+|---|---|---|---|
+| 1 · Catalogue 80 aventures / 800 constellations | #1263 | **en cours** : 1 aventure nouvelle sur 16 rédigée et dessinée | `content/1263-catalogue-800` (poussée, sans PR) |
+| 2 · Validation artistique, éditoriale, droits | #1264 | pas commencé | — |
+| 3 · Célébrations | #1265 | pas commencé | — |
+| 4 · Intégration V2 | #1266 | pas commencé (analyse faite, voir « Points durs ») | — |
+| 5 · Générateur | #1267 | **en cours** : pilote écrit, candidats en préparation | `feat/1267-expansion-grids` (poussée, sans PR) |
+| 6 · Pilote chapitre III | #1268 | pas commencé | — |
+| 7 · Chapitres IV à X | #1269 | pas commencé | — |
+
+Rien n'est fusionné, rien n'est déployé, aucune migration appliquée. `main` au
+démarrage : `484e42c3`.
+
+## Décisions prises (session 1)
+
+- **Identifiants.** Les 64 aventures livrées gardent leurs identifiants (`Cxx-A01` à
+  `A08`). Les deux nouvelles de chaque chapitre sont `A09` et `A10`. L'ordre de jeu est
+  porté par `adventureOrder` dans `catalog/chapters.json`, pas par l'identifiant : une
+  aventure finale (« Grand n'importe quoi », « La Dernière Lumière », « Futur lointain »)
+  reste jouée en dernier.
+- **Nouvelles aventures.** C03 Transports farfelus, Météo capricieuse · C04 Voix et
+  chœurs, Bals et danses · C05 Soignants, Bâtisseurs · C06 Cinéma muet (jouée en
+  premier), Comédie musicale · C07 Montagnes et volcans, Mers et îles · C08 Siècle des
+  Lumières (après Renaissance), Ère numérique (après XXe siècle) · C09 Songes des bêtes,
+  Rêves éveillés · C10 La Mémoire, L'Harmonie (après Le Chaos).
+- **Textes de chapitre.** Les mentions « huit » aventures des textes d'introduction et de
+  finale sont passées à « dix ».
+- **Format des grilles.** 8×8 conservé (décision du propriétaire pour le chapitre II,
+  essai des formats du 3 décembre : cases de 20 px en 9×9 sur un écran de 320 px).
+- **Courbe de difficulté.** Score `lumen-logic-v1`. Chaque chapitre repart plus bas que
+  la fin du précédent puis remonte : niveau d'ouverture 150 (C03) à 157 (C10), +4,5 par
+  position d'aventure, pics plafonnés à 215 comme au chapitre II. Dernière aventure du
+  jeu : 197,5. Respirations internes inchangées (rythme #640).
+- **Seuils de diversité.** Ceux du chapitre II, inchangés (0,75 / 0,75, voisins 0,6).
+- **Position de jeu, pas identifiant.** Les grilles sont générées par chapitre et position
+  (1 à 10). L'assemblage dira quelle aventure occupe quelle position.
+
+## Outils et commandes
+
+Clone de travail : frais, `core.autocrlf=false`. Deux arbres : catalogue et générateur.
+
+```sh
+# Catalogue (Python 3.12, voir scripts/requirements.txt)
+cd docs/design/lumen-expansion
+python scripts/compile_figures.py            # 800 fiches JSON + SVG depuis catalog/
+python scripts/contact_sheets.py 3 9         # planche de contact d'une aventure
+python scripts/validate.py --strict          # contrôle structurel complet
+
+# Grilles (Node 22+), branche feat/1267-expansion-grids
+node scripts/expansion-grids.mjs warm --chapters 3-10 --jobs 6 --cache <dossier hors dépôt>
+node scripts/expansion-grids.mjs generate --chapter 3 --cache <même dossier>
+node scripts/expansion-grids.mjs status
+```
+
+- `warm` ne retient rien : il remplit un cache de lignées (mêmes graines, mêmes grilles)
+  pour que plusieurs processus préparent les candidats en parallèle.
+- `generate` fait autorité : séquentiel, chapitre après chapitre, chaque grille comparée
+  aux 1 880 grilles publiées et à toutes celles retenues avant elle. Un fichier par
+  position (`scripts/generated/expansion/chapter-NN/position-NN.json`) ; une position
+  déjà écrite n'est jamais refaite. Le résultat est le même avec ou sans cache.
+- Graine du chantier : **1249**. Graine d'une tentative :
+  `1249 × 10⁷ + aventure × 10⁵ + case × 100 + tentative`, aventure = `(chapitre − 1) × 10 + position − 1`.
+
+## Mesures
+
+- Position 1 du chapitre III, à blanc : 189 candidates pour 100 retenues, 200 s sur un
+  cœur (8 rejetées comme trop proches du Ciel réel ou du chapitre II).
+- Chapitre II pour mémoire : 156 s à 946 s par aventure selon le niveau visé.
+
+## Points durs repérés pour l'intégration (#1266)
+
+1. **Taille de la sauvegarde.** Mesure du 4 décembre : 822 Ko à 1 880 quêtes, plafond
+   serveur 2 Mio. À 9 880 quêtes, le format actuel dépasse le plafond. Un format
+   d'enregistrement plus compact par quête, ou un stockage découpé, est nécessaire avant
+   toute ouverture. À concevoir et tester avant la migration.
+2. **Chargement.** `canonical-quests.js` importe les grilles au démarrage (506 Ko pour le
+   chapitre II). Huit chapitres de plus demandent un chargement par chapitre, à la demande.
+3. **Contrats serveur.** Le chapitre II a demandé une migration de 473 Ko (règles de
+   quêtes, liste d'autorisation, classements, révision de catalogue). Huit fois plus ici.
+4. **Contrat astronomique.** `AGENTS.md` interdit d'inventer des coordonnées d'étoiles ;
+   les figures C03+ sont des dessins de fiction, comme celles du chapitre II. L'adaptateur
+   doit les distinguer explicitement du ciel réel.
+
+## Prochaines actions, dans l'ordre
+
+1. Rédiger et dessiner les 15 aventures nouvelles restantes (`catalog/chapter-NN/adventure-09.json`
+   et `-10.json`), planche de contact relue pour chacune.
+2. Adapter `validate.py`, `render_atlas.py`, `render_html.py`, les storyboards et les
+   maquettes à 10 aventures ; régénérer atlas, archives et rapport strict à 800.
+3. Quand `warm` est terminé : `generate --chapter 3`, puis audit indépendant et rapport du
+   chapitre III (commandes `audit` et `report` à écrire dans `expansion-grids.mjs`).
+4. Audit éditorial et juridique des 800 (#1264), registre des droits.
+
+## Point du 2026-12-09 (milieu de session)
+
+- Aventures nouvelles écrites, dessinées, planches relues : 12/16 (C03 A09-A10, C04 A09-A10, C05 A09-A10, C06 A09-A10, C07 A09-A10, C08 A09-A10). Restent C09 A09 « Songes des bêtes », C09 A10 « Rêves éveillés », C10 A09 « La Mémoire », C10 A10 « L'Harmonie ».
+- Sources : `whc.unesco.org` répond 403 à toute lecture automatique (curl et lecteur web). Les fiches nouvelles à faits utilisent des sources contrôlables (HTTP 200 vérifié). Les liens UNESCO (catalogue initial + C05-A10) ne sont pas vérifiables automatiquement : à traiter dans l'audit #1264 (contrôle manuel ou source de remplacement).
+- Grilles : préchauffe des candidats en cours (`warm`, cache hors dépôt), puis `generate --chapter 3` … `10` en séquence.
+
+## Mission suivante (demandée par le propriétaire le 2026-12-09)
+
+À démarrer seulement après finalisation ET merge du chantier EPIC #1249 : traiter tout le backlog `to-do` en autonomie, dans l'ordre
+1. P0 #876 — invités : progression conservée à l'inscription, pseudonyme temporaire, classements invités (défi du jour toujours réservé aux comptes), migration idempotente, Free-first Supabase, prérequis juridiques avant toute exposition publique ;
+2. P1 #1241 — mode découverte de Mon ciel (prochaine quête calculée dynamiquement, tooltip badges différé) ;
+3. P1 #1240 — boutique : diagnostic de l'achat impossible, aventures verrouillées avec la même structure que les déverrouillées ;
+4. autres tickets `to-do` par priorité. Une seule PR applicative active, V2 uniquement, pas de modification des prix, tickets issus d'une recette KO → `to-be-tested` après livraison. Bilan final attendu.
+
+## Point du 2026-12-09 (fin du lot contenu)
+
+- **#1263** : 16/16 aventures nouvelles écrites et dessinées. 80 aventures, 800 constellations, 8 000 étapes. Outils portés à 10 aventures par chapitre. `validate.py --strict --documents` : 0 erreur, 0 paire proche.
+- **#1264** : audit fait. 34 fiches corrigées (31 pour la règle personnes/œuvres/marques, 3 doublons). Voir `validation/registre-droits.md` et `validation/rapport-audit-1264.md`. Vues d'ensemble par chapitre : `validation/planches/CNN-vue-ensemble.png` (`contact_sheets.py overview`).
+- Restes connus : 30 liens `whc.unesco.org` à contrôler à la main ; 4 tracés perfectibles ; storyboards et captures de maquettes pas encore régénérés à 800 ; atlas PDF/HTML et archives générés sur le poste mais ignorés par git (à joindre à une pré-version GitHub).
+- **Grilles (#1267)** : worktree `feat/1267-expansion-grids`. Préchauffe `warm` en cours, 17 aventures sur 80 traitées ; compter plusieurs heures. Ensuite `generate --chapter 3` à `10`, puis commandes `audit` et `report` à écrire.
+- Reste du chantier : #1265 moteur de célébrations, #1266 intégration V2 (format de sauvegarde, chargement par chapitre, contrats serveur, drapeau d'activation), #1268/#1269 grilles et recette, ouverture groupée.

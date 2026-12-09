@@ -1,0 +1,23 @@
+{
+  "title": "Mondes miniatures",
+  "identity": "L'échelle est donnée par un objet quotidien hors grandeur. Rose dragée sur azur glacé, silhouettes bâties dans une grande plage vide et quelques détails d'outil très nets qui permettent de déchiffrer le monde à l'intérieur.",
+  "colors": [
+    "#9DDDEA",
+    "#F1BEE9"
+  ],
+  "constellations": [
+    "C09-A04-K01",
+    "C09-A04-K02",
+    "C09-A04-K03",
+    "C09-A04-K04",
+    "C09-A04-K05",
+    "C09-A04-K06",
+    "C09-A04-K07",
+    "C09-A04-K08",
+    "C09-A04-K09",
+    "C09-A04-K10"
+  ],
+  "id": "C09-A04",
+  "order": 4,
+  "playOrder": 4
+}

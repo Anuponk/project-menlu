@@ -1,0 +1,23 @@
+{
+  "title": "Rêves d’enfants",
+  "identity": "Les angles de chambres deviennent des rivages ; gris de drap, poussière lilas et veilleuses à l'abricot. Une diagonale souple amorce chaque carte, comme un trait qu'un enfant aurait poursuivi hors de sa feuille.",
+  "colors": [
+    "#D2BAFF",
+    "#FFD1A5"
+  ],
+  "constellations": [
+    "C09-A01-K01",
+    "C09-A01-K02",
+    "C09-A01-K03",
+    "C09-A01-K04",
+    "C09-A01-K05",
+    "C09-A01-K06",
+    "C09-A01-K07",
+    "C09-A01-K08",
+    "C09-A01-K09",
+    "C09-A01-K10"
+  ],
+  "id": "C09-A01",
+  "order": 1,
+  "playOrder": 1
+}

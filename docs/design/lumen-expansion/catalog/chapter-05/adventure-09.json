@@ -1,0 +1,230 @@
+{
+  "title": "Soignants",
+  "identity": "Bronze clair et ivoire de drap propre. Ni portraits ni blouses : seulement les objets qu'une main tend à une autre, dessinés à hauteur de chevet, avec un foyer de lumière là où l'attention se pose.",
+  "colors": [
+    "#dfb27a",
+    "#fff0d0"
+  ],
+  "constellations": [
+    {
+      "name": "Le Stéthoscope à deux écoutes",
+      "latin": "Auscultator Geminus",
+      "summary": "Un tube qui apprend à écouter avant de parler.",
+      "visual": "Stéthoscope en Y : deux embouts en haut, lyre arrondie, tube qui descend en boucle vers un pavillon rond à droite.",
+      "region": "Galerie des Chevets",
+      "star": "Battement-Clair",
+      "legend": "Dans le dispensaire de la vallée, il n'y avait qu'un stéthoscope pour deux soignantes. Oriane écoutait les cœurs, Bérénice les poumons, et elles se le passaient par-dessus les lits. Un jour, un enfant demanda à entendre le sien. Oriane lui prêta un embout, garda l'autre. Ils écoutèrent ensemble, tête contre tête. L'enfant dit que cela ressemblait à quelqu'un qui frappe pour entrer. Depuis, au dispensaire, on commence toujours par là : un embout chacun, et l'on se tait le temps de dix battements.",
+      "trivia": "Dans la Galerie des Chevets, lieu inventé, on raconte que le premier stéthoscope était un cahier roulé. L'histoire ne dit pas ce qui y était écrit.",
+      "anecdote": "Dans la légende, le pavillon est toujours tiédi dans la paume avant d'être posé.",
+      "alt": "Stéthoscope en Y : deux embouts en haut, lyre arrondie, tube qui descend en boucle vers un pavillon rond à droite.",
+      "paths": "M28 6 L34 14 M72 6 L66 14 M34 14 Q28 42 50 52 Q72 42 66 14 M50 52 L50 68 Q50 88 66 88 Q80 88 78 72 M70 64 Q70 56 78 56 Q86 56 86 64 Q86 72 78 72 Q70 72 70 64 Z M75 64 L81 64",
+      "focus": [
+        78,
+        56
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Lampe des veilles",
+      "latin": "Lucerna Vigiliarum",
+      "summary": "Une petite flamme qui fait le tour des lits sans réveiller personne.",
+      "visual": "Lampe à huile basse en forme de barque, anse ronde à gauche, bec à droite portant une flamme, pied court et trois éclats.",
+      "region": "Galerie des Chevets",
+      "star": "Mèche-Basse",
+      "legend": "La nuit, la grande salle n'avait qu'une lampe, et quarante lits. Mathurine la portait de l'un à l'autre, la main en écran pour ne pas éblouir. Elle avait remarqué que les malades dormaient mieux quand la flamme passait : non pour la lumière, mais parce qu'elle prouvait que quelqu'un était debout. Alors, les nuits sans rien à faire, elle faisait quand même sa ronde. Elle redressait un drap, comptait les souffles, repartait. Au matin, personne ne se souvenait de l'avoir vue, et tout le monde se sentait veillé.",
+      "trivia": "Dans cette salle imaginaire, la lampe se règle sur trois hauteurs : pour lire une ordonnance, pour retrouver une pantoufle, pour ne déranger ni l'une ni l'autre.",
+      "anecdote": "Dans le récit, l'huile de la lampe est fournie par les familles, une cuillerée par visite.",
+      "alt": "Lampe à huile basse en forme de barque, anse ronde à gauche, bec à droite portant une flamme, pied court et trois éclats.",
+      "paths": "M18 62 Q30 50 54 52 L80 44 L86 50 L62 62 Q52 76 30 74 Q18 72 18 62 Z M20 60 Q2 56 8 44 Q18 38 26 54 M84 46 Q77 34 86 20 Q95 34 88 46 M34 74 L30 86 L56 86 L52 74 M22 86 L64 86 M86 12 L86 5 M96 22 L100 17 M75 20 L70 15",
+      "focus": [
+        86,
+        20
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Plaque aux os clairs",
+      "latin": "Tabula Ossium Lucidorum",
+      "summary": "Une image où l'on voit enfin ce que la peau gardait pour elle.",
+      "visual": "Plaque rectangulaire suspendue par une pince, colonne vertébrale centrale, quatre paires de côtes courbes et deux clavicules.",
+      "region": "Galerie des Chevets",
+      "star": "Vertèbre-de-Jour",
+      "legend": "Le vieux Anselme toussait depuis l'hiver et jurait que ce n'était rien. Sa petite-fille l'emmena à la ville, où une machine fit de lui une photographie étrange : on y voyait ses côtes comme les barreaux d'une cage à oiseaux. Anselme regarda longtemps la plaque à contre-jour. Il reconnut la côte cassée de ses vingt ans, celle du pommier. « Elle a bien repris », dit-il, fier comme d'une greffe. Il accepta le traitement, à condition de rapporter l'image pour l'accrocher dans la cuisine, à côté du calendrier.",
+      "trivia": "Wilhelm Röntgen a découvert les rayons X en 1895. Il a reçu pour cela le premier prix Nobel de physique, en 1901.",
+      "anecdote": "Dans la légende, la plaque sert aussi de baromètre : Anselme prétend que sa côte y fonce avant la pluie.",
+      "alt": "Plaque rectangulaire suspendue par une pince, colonne vertébrale centrale, quatre paires de côtes courbes et deux clavicules.",
+      "paths": "M18 8 L82 8 L82 92 L18 92 Z M44 8 L44 2 L56 2 L56 8 M50 16 L50 84 M30 17 L50 22 L70 17 M50 28 Q30 26 28 40 M50 28 Q70 26 72 40 M50 40 Q28 38 26 54 M50 40 Q72 38 74 54 M50 52 Q28 52 28 68 M50 52 Q72 52 72 68 M50 64 Q32 66 34 78 M50 64 Q68 66 66 78",
+      "focus": [
+        50,
+        22
+      ],
+      "sources": [
+        {
+          "title": "Nobel Prize : prix de physique 1901, Wilhelm Conrad Röntgen",
+          "url": "https://www.nobelprize.org/prizes/physics/1901/summary/"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Moisissure bienvenue",
+      "latin": "Mucor Gratus",
+      "summary": "Une tache qu'on allait jeter et qu'on a regardée de plus près.",
+      "visual": "Boîte ronde à double bord vue de dessus, tache étoilée en haut à gauche, petites colonies en losange tenues à distance de l'autre côté.",
+      "region": "Galerie des Chevets",
+      "star": "Tache-Utile",
+      "legend": "Au retour des vacances, la paillasse du laboratoire était couverte de boîtes oubliées. L'apprentie Solène devait tout laver. Sur l'une d'elles, une moisissure verte avait poussé, et autour d'elle, rien : les petites colonies s'étaient tenues à l'écart, comme des invités devant un chien. Solène posa son éponge. Elle porta la boîte à la fenêtre, puis au chef, qui haussa d'abord les épaules. Elle insista. La boîte ne fut pas lavée ce jour-là. On dit qu'elle est restée sur l'étagère, avec une étiquette : « ne pas ranger trop vite ».",
+      "trivia": "En 1928, Alexander Fleming observa qu'une moisissure empêchait des bactéries de pousser autour d'elle. La pénicilline lui a valu le prix Nobel de médecine en 1945, partagé avec Chain et Florey.",
+      "anecdote": "Dans le récit, l'éponge de Solène est encadrée à côté de la boîte.",
+      "alt": "Boîte ronde à double bord vue de dessus, tache étoilée en haut à gauche, petites colonies en losange tenues à distance de l'autre côté.",
+      "paths": "M10 50 Q10 10 50 10 Q90 10 90 50 Q90 90 50 90 Q10 90 10 50 Z M17 50 Q17 17 50 17 Q83 17 83 50 Q83 83 50 83 Q17 83 17 50 Z M30 28 L36 32 L42 26 L42 34 L48 37 L42 41 L42 48 L36 43 L30 47 L32 39 L26 35 L32 33 Z M64 60 L67 63 L64 66 L61 63 Z M72 44 L75 47 L72 50 L69 47 Z M54 72 L57 75 L54 78 L51 75 Z M34 66 L37 69 L34 72 L31 69 Z M70 71 L73 74",
+      "focus": [
+        36,
+        32
+      ],
+      "sources": [
+        {
+          "title": "Nobel Prize : prix de physiologie ou médecine 1945",
+          "url": "https://www.nobelprize.org/prizes/medicine/1945/summary/"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "L'Aiguille de la dernière fois",
+      "latin": "Acus Ultimae Vicis",
+      "summary": "Une aiguille à deux pointes qui a fini par n'avoir plus rien à faire.",
+      "visual": "Longue aiguille oblique terminée par une fourche à deux dents, goutte en losange entre les dents, petit flacon bouché à gauche et arc d'un bras en bas.",
+      "region": "Galerie des Chevets",
+      "star": "Goutte-Retenue",
+      "legend": "L'infirmier Tobie marchait de village en village avec une boîte d'aiguilles fourchues et un flacon. Dans chaque hameau, il demandait : y a-t-il encore un malade ? On lui répondait oui, puis parfois, puis presque plus. Un soir, au bout d'une piste, une femme lui dit non. Personne, depuis deux saisons. Tobie s'assit. Il regarda sa dernière aiguille, propre, inutile. Il ne l'a pas jetée. Il l'a plantée dans le chambranle de sa porte, comme un clou, et il y accroche son chapeau.",
+      "trivia": "L'Organisation mondiale de la santé a déclaré la variole éradiquée en 1980, après une campagne mondiale de vaccination. C'est la première maladie humaine à avoir été éradiquée.",
+      "anecdote": "Dans la légende, le chapeau de Tobie n'est jamais tombé du clou.",
+      "alt": "Longue aiguille oblique terminée par une fourche à deux dents, goutte en losange entre les dents, petit flacon bouché à gauche et arc d'un bras en bas.",
+      "paths": "M14 86 L70 30 M70 30 L74 16 M70 30 L84 26 M80 14 L84 19 L80 23 L76 19 Z M18 32 L36 32 L36 60 L18 60 Z M23 32 L23 24 L31 24 L31 32 M21 24 L33 24 L33 17 L21 17 Z M18 46 L36 46 M46 94 Q78 86 94 58 M78 68 L82 72 L78 76 L74 72 Z",
+      "focus": [
+        80,
+        14
+      ],
+      "sources": [
+        {
+          "title": "Organisation mondiale de la santé : variole",
+          "url": "https://www.who.int/health-topics/smallpox"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Civière des deux camps",
+      "latin": "Lectica Utriusque Partis",
+      "summary": "Un brancard qui ne demande pas de quel côté l'on vient.",
+      "visual": "Brancard de profil : longue hampe, toile creusée, oreiller à gauche, deux pieds reliés par une traverse et un fanion différent à chaque bout.",
+      "region": "Galerie des Chevets",
+      "star": "Toile-Commune",
+      "legend": "Après la bataille, deux brancardiers se retrouvèrent face à face dans le brouillard, chacun venu chercher les siens. Il ne restait qu'une civière intacte. Ils la prirent chacun par un bout, sans se consulter, et ramassèrent le premier blessé qu'ils trouvèrent. Puis le suivant. Ils ne regardaient pas les uniformes : ils regardaient où poser les pieds. À l'aube, ils avaient fait vingt voyages. Ils nouèrent leurs deux fanions aux hampes, un de chaque côté, pour que personne, d'aucun camp, ne tire sur la toile.",
+      "trivia": "Henry Dunant, témoin de la bataille de Solférino en 1859, proposa de créer des sociétés de secours pour soigner les blessés sans distinction. Il a partagé le premier prix Nobel de la paix en 1901.",
+      "anecdote": "Dans le récit, les deux brancardiers n'ont jamais su le nom l'un de l'autre.",
+      "alt": "Brancard de profil : longue hampe, toile creusée, oreiller à gauche, deux pieds reliés par une traverse et un fanion différent à chaque bout.",
+      "paths": "M4 46 L96 46 M14 46 Q50 64 86 46 M17 46 Q24 34 33 46 M24 46 L18 74 M76 46 L82 74 M20 62 L80 62 M2 74 L98 74 M4 46 L4 22 L16 27 L4 32 M96 46 L96 22 L84 22 L84 32 L96 32 M52 55 L70 50",
+      "focus": [
+        50,
+        55
+      ],
+      "sources": [
+        {
+          "title": "Nobel Prize : prix de la paix 1901, Henry Dunant",
+          "url": "https://www.nobelprize.org/prizes/peace/1901/dunant/facts/"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Balance du nourrisson",
+      "latin": "Libra Infantis",
+      "summary": "Un plateau creux où l'on pèse surtout les inquiétudes.",
+      "visual": "Pèse-bébé de face : plateau en berceau, colonne courte, socle trapézoïdal à cadran rond et aiguille, deux pieds et un coin de lange qui dépasse.",
+      "region": "Galerie des Chevets",
+      "star": "Gramme-de-Plus",
+      "legend": "La sage-femme Lison passait dans les fermes avec sa balance sur le dos. On y posait le nouveau-né, et toute la famille retenait son souffle devant l'aiguille. Lison avait vite compris que le chiffre comptait moins que la façon de le dire. « Trente grammes de plus », annonçait-elle, comme on annonce une victoire. La grand-mère se signait, le père sortait le cidre. Certains jours, l'aiguille ne bougeait pas. Lison tapotait le cadran, fronçait les sourcils, et disait : « Il a grandi en dedans. On verra dehors la semaine prochaine. »",
+      "trivia": "Dans la tournée imaginaire de Lison, la balance sert aussi à peser les pains, les lettres et, une fois par an, le chat de la ferme, pour comparer.",
+      "anecdote": "Dans la légende, le lange qui dépasse du plateau est toujours le même, brodé d'un seul point.",
+      "alt": "Pèse-bébé de face : plateau en berceau, colonne courte, socle trapézoïdal à cadran rond et aiguille, deux pieds et un coin de lange qui dépasse.",
+      "paths": "M14 34 L86 34 M14 34 Q50 62 86 34 M50 48 L50 62 M26 62 L74 62 L80 86 L20 86 Z M40 74 Q40 66 50 66 Q60 66 60 74 Q60 82 50 82 Q40 82 40 74 Z M50 74 L56 68 M24 86 L24 93 M76 86 L76 93 M70 38 L79 54 L85 44",
+      "focus": [
+        50,
+        74
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Mortier de l'herboriste",
+      "latin": "Mortarium Herbarii",
+      "summary": "Un bol de pierre où les plantes apprennent à se mélanger.",
+      "visual": "Mortier évasé à rebord épais sur un pied court, pilon oblique qui dépasse à droite et brin d'herbe à trois feuilles à gauche.",
+      "region": "Galerie des Chevets",
+      "star": "Pilon-Juste",
+      "legend": "L'herboriste Clémence ne savait pas lire, mais elle connaissait quatre cents plantes par leur odeur. Elle les pilait dans un mortier hérité de sa mère, qui le tenait de la sienne. Le fond en était creusé d'un demi-doigt par trois vies de patience. Un médecin de passage voulut lui acheter ses recettes. Elle rit. « Elles sont dans le poignet », dit-elle. Elle lui apprit quand même le geste : tourner, jamais frapper. Il repartit avec une ampoule à la main et une tisane qui, chose rare, avait bon goût.",
+      "trivia": "Dans l'officine imaginaire de Clémence, les bocaux ne portent pas de nom mais un dessin. La menthe a droit à trois feuilles, la camomille à un petit soleil.",
+      "anecdote": "Dans le récit, le pilon est plus jeune que le mortier de deux générations.",
+      "alt": "Mortier évasé à rebord épais sur un pied court, pilon oblique qui dépasse à droite et brin d'herbe à trois feuilles à gauche.",
+      "paths": "M14 34 L86 34 L86 41 L14 41 Z M18 41 Q20 72 40 80 L60 80 Q80 72 82 41 M40 80 L34 92 L66 92 L60 80 M52 34 L78 6 Q88 2 86 13 L62 34 M27 34 L21 16 M23 24 L14 19 M25 29 L32 20 M21 16 L17 9",
+      "focus": [
+        78,
+        6
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Les Béquilles prêtées",
+      "latin": "Fulcra Commodata",
+      "summary": "Deux béquilles qui ont soutenu tout un quartier, l'un après l'autre.",
+      "visual": "Deux béquilles dressées côte à côte, traverse d'aisselle en haut, poignée au milieu, pied unique, reliées par une écharpe nouée, sur une ligne de sol.",
+      "region": "Galerie des Chevets",
+      "star": "Appui-Rendu",
+      "legend": "Dans l'impasse des Tanneurs, il n'y avait qu'une paire de béquilles. Elle avait servi au couvreur tombé du toit, puis à la petite Nine après sa fièvre, puis au facteur, à cause d'un chien. Chacun, une fois guéri, gravait son initiale dans le bois et portait la paire chez le suivant. On la rendait toujours un peu trop tôt, par fierté. Quand les montants furent couverts de lettres, le menuisier en tailla une seconde paire. La première resta chez lui, au mur, comme un registre.",
+      "trivia": "Dans cette impasse inventée, emprunter les béquilles oblige à une chose : raconter, en les rendant, le premier pas fait sans elles.",
+      "anecdote": "Dans la légende, l'écharpe qui les attache change de couleur à chaque prêt.",
+      "alt": "Deux béquilles dressées côte à côte, traverse d'aisselle en haut, poignée au milieu, pied unique, reliées par une écharpe nouée, sur une ligne de sol.",
+      "paths": "M20 10 L44 10 M22 10 L29 52 M42 10 L35 52 M26 32 L38 32 M29 52 L35 52 M32 52 L32 92 M56 10 L80 10 M58 10 L65 52 M78 10 L71 52 M62 32 L74 32 M65 52 L71 52 M68 52 L68 92 M42 10 Q50 24 58 10 M46 16 L42 26 M54 16 L58 26 M10 92 L90 92",
+      "focus": [
+        50,
+        17
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Fauteuil des longs couloirs",
+      "latin": "Sella Rotalis",
+      "summary": "Un fauteuil à grandes roues qui connaît tous les raccourcis.",
+      "visual": "Fauteuil roulant de profil : grande roue à trois rayons, dossier incliné avec poignée, accoudoir, repose-pied et petite roue à l'avant.",
+      "region": "Galerie des Chevets",
+      "star": "Moyeu-Tranquille",
+      "legend": "Le fauteuil numéro sept avait roulé dans tous les couloirs de l'hôpital. Il savait quel carrelage accrochait, quelle porte battait, où le soleil tombait à quatre heures. Les brancardiers le croyaient capricieux, parce qu'il tirait toujours à gauche. En vérité, il emmenait ses passagers vers la grande fenêtre du fond, celle qui donne sur les marronniers. Un jour, on le laissa faire. Madame Élise, qui ne parlait plus depuis un mois, regarda les arbres et demanda quelle saison c'était. On ne répara jamais la roue.",
+      "trivia": "Dans cet hôpital imaginaire, chaque fauteuil porte un numéro et un surnom. Le sept s'appelle « le Promeneur » ; le douze, qui grince, « le Ténor ».",
+      "anecdote": "Dans le récit, les marronniers sont taillés de façon à rester visibles depuis un fauteuil.",
+      "alt": "Fauteuil roulant de profil : grande roue à trois rayons, dossier incliné avec poignée, accoudoir, repose-pied et petite roue à l'avant.",
+      "paths": "M20 64 Q20 40 44 40 Q68 40 68 64 Q68 88 44 88 Q20 88 20 64 Z M44 64 L44 40 M44 64 L65 76 M44 64 L23 76 M34 52 L72 52 M34 52 L28 16 L18 14 M38 38 L64 38 L64 52 M72 52 L82 78 L94 78 M72 52 L78 81 M73 86 Q73 81 78 81 Q83 81 83 86 Q83 91 78 91 Q73 91 73 86 Z",
+      "focus": [
+        44,
+        64
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    }
+  ]
+}

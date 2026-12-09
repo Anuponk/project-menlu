@@ -1,0 +1,210 @@
+{
+  "title": "Songes des bêtes",
+  "identity": "Lavande de couverture et vert tendre de mousse. Dix animaux endormis et ce qu'ils voient les yeux fermés : rien n'est savant ici, tout est inventé. Chaque dessin montre à la fois le dormeur et un morceau de son rêve.",
+  "colors": [
+    "#C4B5F5",
+    "#A8E6B0"
+  ],
+  "constellations": [
+    {
+      "name": "Chat à la pelote de lune",
+      "latin": "Feles Glomeris Lunaris",
+      "summary": "Un chat roulé en boule qui tient la lune au bout d'un fil.",
+      "visual": "Chat couché en rond, tête aux oreilles pointues et yeux clos, queue enroulée, pelote ronde à deux brins au-dessus, reliée à lui par un fil.",
+      "region": "Coussin du Rebord",
+      "star": "Haut de la Pelote",
+      "legend": "Le chat de la maison dormait dix-huit heures par jour, et l'on croyait qu'il ne faisait rien. En vérité, il travaillait. Chaque nuit, dans son rêve, il attrapait la lune, qui est une pelote, et la déroulait un peu. C'est pour cela qu'elle maigrit. Quand il n'en restait qu'un fil, il prenait pitié et la rembobinait d'une patte, tour après tour. C'est pour cela qu'elle regrossit. La famille s'étonnait de le trouver si fatigué au matin. Il ne daignait pas expliquer.",
+      "trivia": "Dans la légende, les chats du monde entier se partagent la même pelote. Ils se la repassent d'un toit à l'autre, sans jamais emmêler le fil.",
+      "anecdote": "Anecdote imaginaire : les nuits sans lune, le chat dort simplement, et ronfle.",
+      "alt": "Chat couché en rond, tête aux oreilles pointues et yeux clos, queue enroulée, pelote ronde à deux brins au-dessus, reliée à lui par un fil.",
+      "paths": "M20 70 Q20 44 46 42 Q72 42 76 62 Q78 82 54 84 L24 84 Q14 82 20 70 M24 62 L22 50 L30 56 L38 50 L40 62 Q32 70 24 62 Z M27 61 L30 62 M34 62 L37 61 M54 84 Q84 90 88 70 Q90 60 82 58 M60 20 Q60 8 72 8 Q84 8 84 20 Q84 32 72 32 Q60 32 60 20 Z M63 14 Q72 20 82 14 M62 24 Q72 18 83 26 M66 31 Q56 38 60 46",
+      "focus": [
+        72,
+        8
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Chien coureur de nuages",
+      "latin": "Canis Nubes Sequens",
+      "summary": "Un chien couché sur le flanc dont les pattes galopent toutes seules.",
+      "visual": "Chien allongé de profil, œil clos, oreille dressée, quatre pattes pliées en plein galop, deux traits de vitesse et un os en forme de nuage au-dessus.",
+      "region": "Tapis devant la Porte",
+      "star": "Bout de l'Os",
+      "legend": "Le vieux chien ne courait plus guère : ses hanches grinçaient. Mais dès qu'il s'endormait sur le tapis, ses pattes partaient. Il poursuivait un os qui flottait dans le ciel, blanc et rebondi comme un nuage. Il ne le rattrapait jamais, et c'était très bien ainsi : un os attrapé est un os fini. Les enfants le regardaient galoper couché et riaient tout bas. Lui souriait des babines. Au réveil, il s'étirait longuement, l'air de quelqu'un qui rentre de loin, et réclamait à boire.",
+      "trivia": "Dans la légende, les nuages en forme d'os ne passent que l'après-midi, à l'heure des siestes. Le soir, ils fondent en pluie fine, au goût de bouillon.",
+      "anecdote": "Anecdote imaginaire : le tapis, à force, s'est usé en forme de piste.",
+      "alt": "Chien allongé de profil, œil clos, oreille dressée, quatre pattes pliées en plein galop, deux traits de vitesse et un os en forme de nuage au-dessus.",
+      "paths": "M22 56 Q22 46 34 46 L64 46 Q76 46 76 56 Q76 64 64 64 L34 64 Q22 64 22 56 Z M72 48 L82 38 L92 44 L90 54 L78 56 M82 38 L78 28 L86 34 M84 45 L87 45 M34 64 L26 76 L32 82 M42 64 L44 78 L52 80 M60 64 L56 78 L62 84 M68 64 L74 76 L82 76 M22 54 L10 44 L14 39 M4 66 L14 66 M2 76 L12 76 M30 20 Q26 12 34 12 Q38 16 36 20 L60 20 Q58 14 64 12 Q70 14 66 20 Q70 26 64 28 Q58 26 60 24 L36 24 Q38 30 32 30 Q26 26 30 20 Z",
+      "focus": [
+        64,
+        12
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Poisson rouge à l'échelle",
+      "latin": "Piscis Scalam Somnians",
+      "summary": "Un poisson dans son bocal, et une échelle qui en sort pour monter jusqu'à une étoile.",
+      "visual": "Bocal rond à col droit avec sa ligne d'eau, poisson à queue triangulaire, échelle à quatre barreaux qui s'élève hors du bocal et étoile en losange.",
+      "region": "Étagère du Salon",
+      "star": "Étoile du Dernier Barreau",
+      "legend": "Le poisson rouge tournait dans son bocal et connaissait le salon par cœur, mais déformé, comme à travers une loupe. La nuit, il rêvait d'une échelle. Elle partait de l'eau et montait droit vers la fenêtre. Il la gravissait à la nageoire, barreau après barreau, en retenant son souffle à l'envers. Tout en haut, il y avait une étoile, ronde et mouillée, qui ressemblait à un autre bocal. Dedans tournait un autre poisson, qui rêvait de descendre. Ils se saluaient, puis chacun retournait à son eau.",
+      "trivia": "Dans la légende, les étoiles qui scintillent sont des bocaux qu'on a oublié de couvrir. Le clignotement vient du poisson qui passe devant la lumière.",
+      "anecdote": "Anecdote imaginaire : au matin, il manque toujours un demi-doigt d'eau dans le bocal.",
+      "alt": "Bocal rond à col droit avec sa ligne d'eau, poisson à queue triangulaire, échelle à quatre barreaux qui s'élève hors du bocal et étoile en losange.",
+      "paths": "M30 46 Q14 60 22 80 Q30 94 50 94 Q70 94 78 80 Q86 60 70 46 M28 46 L72 46 M22 62 Q50 56 78 62 M40 76 Q48 68 58 76 Q48 84 40 76 Z M58 76 L66 70 L66 82 Z M45 75 L46 75 M46 54 L40 8 M56 54 L52 8 M45 43 L55 43 M44 33 L54 33 M43 23 L53 23 M42 13 L52 13 M70 4 L74 10 L70 16 L66 10 Z",
+      "focus": [
+        70,
+        4
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Hérisson porteur de bulles",
+      "latin": "Erinaceus Bullifer",
+      "summary": "Un hérisson qui, pour une nuit, ne crève rien du tout.",
+      "visual": "Hérisson de profil au museau pointu, cinq piquants dressés dont trois portent une bulle ronde, une quatrième bulle qui s'envole, deux pattes et sol.",
+      "region": "Tas de Feuilles du Fond",
+      "star": "Bulle du Milieu",
+      "legend": "Le hérisson avait un chagrin : tout ce qu'il approchait, il le piquait. Les ballons, les fruits mûrs, les amis. Il dormait donc seul sous son tas de feuilles. Mais dans son rêve, des bulles de savon descendaient du ciel et venaient se poser sur ses piquants, une par une, sans éclater. Il n'osait plus bouger. Il en portait bientôt toute une couronne, qui brillait. Les autres bêtes s'approchaient pour voir. Personne ne se piquait : les bulles tenaient tout le monde à la bonne distance, juste assez près.",
+      "trivia": "Dans la légende, la rosée du matin sur le dos des hérissons est ce qui reste des bulles de la nuit. Il ne faut pas la secouer avant midi.",
+      "anecdote": "Anecdote imaginaire : une bulle, une seule, a suivi le hérisson jusqu'au réveil.",
+      "alt": "Hérisson de profil au museau pointu, cinq piquants dressés dont trois portent une bulle ronde, une quatrième bulle qui s'envole, deux pattes et sol.",
+      "paths": "M14 80 Q16 52 48 48 Q74 48 82 68 L94 76 L82 80 Z M82 71 L84 71 M24 57 L19 46 M34 51 L31 39 M46 48 L46 33 M58 49 L61 37 M70 54 L77 45 M14 41 Q14 36 19 36 Q24 36 24 41 Q24 46 19 46 Q14 46 14 41 Z M41 27 Q41 21 46 21 Q51 21 51 27 Q51 33 46 33 Q41 33 41 27 Z M74 40 Q74 35 79 35 Q84 35 84 40 Q84 45 79 45 Q74 45 74 40 Z M64 14 Q64 10 68 10 Q72 10 72 14 Q72 18 68 18 Q64 18 64 14 Z M30 80 L30 87 M62 80 L62 87 M6 87 L96 87",
+      "focus": [
+        46,
+        21
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Chouette qui rêve du jour",
+      "latin": "Noctua Diem Somnians",
+      "summary": "Une chouette endormie sur sa branche, avec un petit soleil rien que pour elle.",
+      "visual": "Chouette de face sur une branche, deux aigrettes, paupières closes en arcs, bec triangulaire, ailes repliées, et soleil rond à quatre rayons en haut à droite.",
+      "region": "Branche du Grand Chêne",
+      "star": "Soleil de Poche",
+      "legend": "La chouette connaissait la nuit dans tous ses recoins. Elle n'avait jamais vu le jour : il lui faisait mal aux yeux, et elle dormait dès qu'il se levait. Alors elle le rêvait. Dans son songe, le soleil était petit, tiède, pas plus gros qu'une noisette, et l'on pouvait le regarder en face. Les couleurs avaient des noms qu'elle inventait : le bleu s'appelait « loin », le vert « mouillé ». Au crépuscule, elle s'éveillait et racontait le jour aux souris, qui l'avaient vu, et n'osaient pas la contredire.",
+      "trivia": "Dans la légende, le soleil des chouettes se lève à minuit dans leur tête et se couche à l'aube. Il n'a jamais brûlé une seule plume.",
+      "anecdote": "Anecdote imaginaire : les souris ont fini par adopter le mot « mouillé » pour dire vert.",
+      "alt": "Chouette de face sur une branche, deux aigrettes, paupières closes en arcs, bec triangulaire, ailes repliées, et soleil rond à quatre rayons en haut à droite.",
+      "paths": "M34 42 Q30 22 50 22 Q70 22 66 42 L68 70 Q50 84 32 70 Z M36 26 L32 15 L42 22 M64 26 L68 15 L58 22 M38 38 Q43 43 48 38 M52 38 Q57 43 62 38 M50 42 L47 48 L53 48 Z M36 52 Q42 61 38 70 M64 52 Q58 61 62 70 M10 80 L90 80 M44 77 L44 83 M56 77 L56 83 M78 14 Q78 8 84 8 Q90 8 90 14 Q90 20 84 20 Q78 20 78 14 Z M84 2 L84 5 M94 6 L92 9 M97 14 L93 14 M94 23 L91 20",
+      "focus": [
+        84,
+        8
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Escargot toutes voiles dehors",
+      "latin": "Cochlea Velifera",
+      "summary": "Un escargot dont la coquille porte un mât, et qui file enfin plus vite que le vent.",
+      "visual": "Escargot de profil tourné vers la gauche, coquille en spirale surmontée d'un mât, voile triangulaire et fanion, deux tentacules, sol et deux traits de sillage.",
+      "region": "Allée du Potager",
+      "star": "Pomme du Mât",
+      "legend": "L'escargot mettait une matinée à traverser l'allée, et tout le monde le doublait, même les limaces. Il s'en consolait la nuit. Dans son rêve, un mât poussait sur sa coquille, une voile s'y gonflait, et il partait. Il dépassait les fourmis, les lièvres, les hirondelles. Il fendait la rosée comme une étrave. Il aurait pu faire le tour du jardin en une minute. Mais il ralentissait toujours devant les salades, par gourmandise, et le rêve finissait là, à l'ancre, au milieu des feuilles tendres.",
+      "trivia": "Dans la légende, les traces brillantes que laissent les escargots sont des sillages. On peut y lire la force du vent de la nuit passée.",
+      "anecdote": "Anecdote imaginaire : la limace, elle, rêve d'avoir une coquille, et n'en dit rien.",
+      "alt": "Escargot de profil tourné vers la gauche, coquille en spirale surmontée d'un mât, voile triangulaire et fanion, deux tentacules, sol et deux traits de sillage.",
+      "paths": "M52 72 Q52 62 62 62 Q74 62 74 74 Q74 84 60 84 Q44 84 44 70 Q44 54 62 52 Q82 52 84 74 M20 84 L86 84 M20 84 Q13 78 18 70 M18 70 L11 60 M20 70 L21 57 M62 52 L62 10 M62 13 L88 42 L62 46 Z M62 10 L53 14 L62 18 M8 91 L66 91 M86 91 L96 91 M72 95 L84 95",
+      "focus": [
+        62,
+        10
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Ours au hamac d'hiver",
+      "latin": "Ursus In Lecto Pensili",
+      "summary": "Un ours qui passe l'hiver suspendu entre deux sapins, à rêver de l'été.",
+      "visual": "Deux sapins aux cimes triangulaires, hamac en double courbe tendu entre eux, tête d'ours ronde à deux oreilles, ventre bombé, pieds relevés, deux flocons et un Z.",
+      "region": "Clairière des Deux Sapins",
+      "star": "Flocon du Milieu",
+      "legend": "Les ours dorment tout l'hiver, c'est connu. Celui-ci trouvait sa tanière trop sombre. Dans son rêve, il tendait un hamac entre deux sapins et s'y balançait sous la neige, bien au chaud dans sa fourrure. Les flocons se posaient sur son ventre sans le réveiller. Il rêvait à l'intérieur de son rêve : de miel, de truites, de longues journées. Ainsi l'hiver passait deux fois plus vite, puisqu'il le dormait en double. Au printemps, il était le premier levé, et le plus reposé de toute la forêt.",
+      "trivia": "Dans la légende, un hamac d'ours se tisse avec des fils d'araignée d'automne. Il supporte le poids d'un ours endormi, mais pas celui d'un ours qui a faim.",
+      "anecdote": "Anecdote imaginaire : les deux sapins penchent encore un peu l'un vers l'autre.",
+      "alt": "Deux sapins aux cimes triangulaires, hamac en double courbe tendu entre eux, tête d'ours ronde à deux oreilles, ventre bombé, pieds relevés, deux flocons et un Z.",
+      "paths": "M10 96 L10 20 M90 96 L90 20 M2 24 L10 8 L18 24 M82 24 L90 8 L98 24 M10 40 Q50 86 90 40 M10 40 Q50 66 90 40 M23 48 Q23 41 30 41 Q37 41 37 48 Q37 55 30 55 Q23 55 23 48 Z M24 43 L22 37 L28 41 M36 43 L38 37 L32 41 M40 57 Q52 44 66 55 M68 53 L72 44 L76 52 M50 12 L53 16 L50 20 L47 16 Z M66 24 L68 27 L66 30 L64 27 Z M40 26 L47 26 L40 34 L47 34",
+      "focus": [
+        50,
+        12
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Abeille et la fleur immense",
+      "latin": "Apis Et Flos Ingens",
+      "summary": "Une toute petite abeille devant une fleur grande comme une maison.",
+      "visual": "Grande fleur à cœur rond et cinq pétales en boucle sur une tige courbe, petite abeille rayée à une aile en bas à gauche et deux tirets de vol.",
+      "region": "Pré de la Ruche Sept",
+      "star": "Pointe du Pétale",
+      "legend": "L'abeille butinait mille fleurs par jour et rentrait fourbue. La nuit, serrée contre ses sœurs, elle rêvait d'une seule fleur. Mais quelle fleur : haute comme un chêne, large comme la ruche, avec assez de pollen pour un été entier. Elle s'y posait et n'avait plus à repartir. Elle pouvait enfin s'asseoir. Regarder le paysage. Se demander quel goût avait le miel, qu'elle n'avait jamais eu le temps de goûter. Au matin, elle repartait vers ses mille fleurs, un peu moins vite, en regardant autour.",
+      "trivia": "Dans la légende, la fleur immense pousse une fois par été, la nuit, et se referme à l'aube. Seules les abeilles endormies savent dans quel pré.",
+      "anecdote": "Anecdote imaginaire : la reine n'a jamais su pourquoi la ruche sept faisait un miel si calme.",
+      "alt": "Grande fleur à cœur rond et cinq pétales en boucle sur une tige courbe, petite abeille rayée à une aile en bas à gauche et deux tirets de vol.",
+      "paths": "M51 40 Q51 31 60 31 Q69 31 69 40 Q69 49 60 49 Q51 49 51 40 Z M60 31 Q50 14 60 6 Q70 14 60 31 M69 38 Q86 28 94 38 Q86 50 69 42 M66 47 Q80 60 73 69 Q61 65 62 49 M55 48 Q48 65 39 62 Q37 51 52 44 M51 38 Q35 37 33 26 Q44 19 54 33 M60 49 Q65 74 58 96 M12 76 Q12 70 20 70 Q28 70 28 76 Q28 82 20 82 Q12 82 12 76 Z M17 70 L17 82 M23 70 L23 82 M18 70 Q12 59 20 59 Q25 63 21 70 M31 70 L37 66 M41 62 L47 58",
+      "focus": [
+        60,
+        6
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Tortue aux petites ailes",
+      "latin": "Testudo Alata",
+      "summary": "Une tortue qui vole au-dessus des nuages, sans se presser davantage.",
+      "visual": "Tortue de profil tournée vers la droite, carapace bombée à écailles, tête ronde, deux pattes, petite queue, aile déployée sur le dos et deux nuages dessous.",
+      "region": "Mare du Vieux Mur",
+      "star": "Pointe de l'Aile",
+      "legend": "La tortue avait cent ans et n'avait jamais quitté le jardin. Elle n'en souffrait pas, sauf quand passaient les oies sauvages. Une nuit, elle rêva qu'il lui poussait des ailes : pas grandes, de quoi porter une carapace, guère plus. Elle décolla lentement. Elle vola lentement. Elle survola les nuages au pas, en regardant tout, et mit la nuit entière à faire le tour du clocher. Les oies la doublèrent en klaxonnant. Elle leur céda le passage, comme en bas. Elle avait tout son temps, même en l'air.",
+      "trivia": "Dans la légende, les tortues volantes ne dépassent jamais la vitesse d'un nuage par beau temps. C'est pourquoi on les prend pour des nuages un peu ronds.",
+      "anecdote": "Anecdote imaginaire : au réveil, il y avait une plume d'oie sur sa carapace, et elle ne l'a pas enlevée.",
+      "alt": "Tortue de profil tournée vers la droite, carapace bombée à écailles, tête ronde, deux pattes, petite queue, aile déployée sur le dos et deux nuages dessous.",
+      "paths": "M26 56 Q30 32 54 32 Q78 32 82 56 Z M40 56 L46 42 L62 42 L68 56 M46 42 L50 33 M62 42 L58 33 M82 52 Q92 46 96 52 Q94 60 84 58 M91 51 L92 51 M36 56 L30 66 L38 66 M70 56 L68 66 L76 66 M26 56 L17 60 M50 32 Q40 12 20 8 Q29 18 27 27 Q36 25 44 32 M8 86 Q17 76 28 84 Q38 74 48 86 M56 92 Q64 84 74 90 Q84 82 94 92",
+      "focus": [
+        20,
+        8
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Baleine au-dessus des toits",
+      "latin": "Balaena Supra Tecta",
+      "summary": "Une baleine qui nage dans le ciel d'un village, en soufflant doucement.",
+      "visual": "Baleine à gros ventre et queue fourchue, œil, sourire, nageoire et jet en deux panaches, au-dessus de trois maisons à toits pointus dont une à cheminée.",
+      "region": "Ciel du Village Bas",
+      "star": "Sommet du Souffle",
+      "legend": "La baleine avait entendu parler des villages par les mouettes : des lieux secs où les gens dorment dans des boîtes pointues. Elle ne pouvait pas y croire. Une nuit, elle rêva que la mer montait, doucement, jusqu'à recouvrir les collines, et qu'elle nageait au-dessus des toits. Elle regarda par les lucarnes. Elle vit les enfants endormis, les chats, les horloges. Elle souffla un petit nuage sur chaque cheminée, pour dire bonsoir. Puis la mer redescendit. Au matin, les habitants trouvèrent leurs girouettes mouillées, et salées.",
+      "trivia": "Dans la légende, la pluie fine qui tombe par ciel clair est un souffle de baleine rêveuse. Elle porte bonheur aux maisons dont elle mouille la porte.",
+      "anecdote": "Anecdote imaginaire : une mouette jure avoir tout vu, mais les mouettes exagèrent.",
+      "alt": "Baleine à gros ventre et queue fourchue, œil, sourire, nageoire et jet en deux panaches, au-dessus de trois maisons à toits pointus dont une à cheminée.",
+      "paths": "M10 36 Q30 14 60 20 Q80 24 86 38 Q70 52 40 50 Q20 48 10 36 Z M86 38 L96 26 M86 38 L98 45 M22 33 L24 33 M10 36 Q20 43 30 40 M34 19 L34 8 M34 8 Q28 1 23 8 M34 8 Q40 1 45 8 M48 50 L54 60 L60 49 M4 94 L4 78 L16 66 L28 78 L28 94 M30 82 L41 72 L52 82 L52 94 M60 94 L60 76 L74 64 L88 76 L88 94 M79 68 L79 60 L84 60 L84 72 M2 94 L96 94",
+      "focus": [
+        34,
+        8
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    }
+  ]
+}

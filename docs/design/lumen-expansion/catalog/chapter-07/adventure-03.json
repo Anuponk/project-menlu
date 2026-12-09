@@ -1,0 +1,237 @@
+{
+  "title": "Asie",
+  "identity": "Jade profond, turquoise laqué et une touche de pervenche. L'eau et l'ombre dessinent les trajets, mais les portes restent des objets singuliers, aux proportions propres ; l'aventure ne mélange pas les références de pays différents en un motif prétendument traditionnel.",
+  "colors": [
+    "#7EE9C9",
+    "#B3BEFF"
+  ],
+  "constellations": [
+    {
+      "name": "La Porte du Soleil levant",
+      "latin": "Porta Matutina",
+      "summary": "Une traverse fine coupe un disque du matin.",
+      "visual": "Portail stylisé et disque interrompu, axe bas dégagé.",
+      "region": "Seuil du Premier Reflet",
+      "star": "Bord-du-Soleil",
+      "legend": "Le soleil devait traverser une porte étroite pour éclairer le jardin. Comme il ne voulait pas écraser les fleurs de papier, il essaya de passer de profil. La porte lui montra que les plus grandes choses peuvent tenir dans une flaque. Le soleil s'y pencha. Son image traversa la première, en petit, puis se dilata sur le gravier. Depuis, dans le jardin de ce conte, le matin commence par une lumière de la taille d'un ongle.",
+      "trivia": "Le portail dessiné est fictif et ne représente aucun sanctuaire précis. Une partie du soleil lui manque : c'est volontaire, pour que le seuil reste lisible de loin.",
+      "anecdote": "Dans le récit, la première fleur éclairée n'est pas celle qui est la plus proche de la porte.",
+      "alt": "Deux montants supportent deux traverses relevées ; un demi-disque apparaît derrière.",
+      "paths": "M 7 28 24 31 50 32 76 31 93 28 88 37 74 40 26 40 12 37 Z M 18 51 82 51 M 30 39 29 61 24 87 32 87 37 60 39 40 M 61 40 63 60 68 87 76 87 71 60 70 39 M 29 29 Q 31 20 38 16 Q 50 8 62 16 Q 68 21 71 29 M 12 91 40 92 64 92 90 91",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "legacyName": "Soleil levant",
+      "focus": [
+        50,
+        8
+      ]
+    },
+    {
+      "name": "Le Dôme de la lettre blanche",
+      "latin": "Tholus Agrae",
+      "summary": "Un dôme prête sa courbe à une lettre sans destinataire.",
+      "visual": "Dôme central, deux minarets, petit canal perspectif.",
+      "region": "Jardin aux Marges Blanches",
+      "star": "Pointe-d’Ivoire",
+      "legend": "Un matin, la gardienne du jardin trouva une lettre si blanche que même l'adresse y disparaissait. Elle la rapprocha du canal : les tours s'inscrivirent sur le papier en lignes minces, puis un dôme ferma la composition comme une signature. La lettre, pourtant, ne disait encore rien. La gardienne écrivit dans le coin le nom de celle qui lui avait appris à lire. Le soir, le reflet conserva ce nom une seconde de plus que tous les autres traits.",
+      "trivia": "Le Taj Mahal est à Agra, au bord de la Yamuna. Shâh Jahân fit bâtir ce mausolée de marbre blanc pour garder la mémoire de Mumtaz Mahal.",
+      "anecdote": "Le reflet qui retient un nom à la fin de la nuit est une invention du récit.",
+      "alt": "Un grand dôme au-dessus d'un portique, deux tours minces et un canal en V.",
+      "paths": "M 26 75 26 50 35 50 31 44 Q 29 38 38 30 Q 48 24 50 15 Q 52 24 62 30 Q 71 38 69 44 L 65 50 74 50 74 75 Z M 42 75 42 60 Q 50 50 58 60 L 58 75 M 10 75 13 40 10 37 17 30 24 37 21 40 23 75 M 77 75 79 40 76 37 83 30 90 37 87 40 90 75 M 11 76 90 76 M 43 79 34 92 66 92 57 79",
+      "sources": [
+        {
+          "title": "UNESCO : Taj Mahal",
+          "url": "https://whc.unesco.org/fr/list/252/"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "legacyName": "Taj Mahal",
+      "focus": [
+        50,
+        15
+      ]
+    },
+    {
+      "name": "Les Îlots en équilibre",
+      "latin": "Insulae Halong",
+      "summary": "Trois pointes d'îles discutent avec un sillage.",
+      "visual": "Trois tours de karst irrégulières, vifs reflets horizontalisés.",
+      "region": "Baie des Pointes Flottantes",
+      "star": "Sommet-de-Cat-Ba",
+      "legend": "Les îles décidèrent un jour de se ranger par taille. La plus haute s'installa au milieu et le reste de la baie disparut derrière elle. Un pêcheur passa sans discuter en dessinant dans l'eau des traits de sa rame. À chaque trait, il laissait une place vide de la taille d'un îlot. Le lendemain, les îles s'étaient glissées dans les espaces. Rien n'était aligné, mais la baie avait retrouvé son horizon, et chaque pic disposait de sa propre fenêtre de ciel.",
+      "trivia": "Dans le nord-est du Vietnam, la baie d’Ha Long et l’archipel de Cat Ba réunissent de nombreux îlots de calcaire dont les parois s’élèvent au-dessus de la mer.",
+      "anecdote": "Dans le conte, les plus petits îlots prennent plus de temps que les grands à cesser de se balancer.",
+      "alt": "Trois îlots escarpés de hauteurs différentes et quatre traits d'eau courts.",
+      "paths": "M 5 69 12 62 15 46 22 40 27 44 31 57 36 66 32 71 Z M 30 68 41 59 44 33 51 16 58 22 61 35 65 58 70 65 62 71 Z M 66 69 76 60 81 47 87 47 90 52 94 65 97 70 Z M 8 78 21 77 32 80 M 34 85 51 82 63 84 M 62 76 78 78 92 76 M 75 88 83 85 92 86",
+      "sources": [
+        {
+          "title": "UNESCO : baie d’Ha Long, Cat Ba",
+          "url": "https://whc.unesco.org/fr/list/672/"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "focus": [
+        51,
+        16
+      ]
+    },
+    {
+      "name": "La Racine aux cinq seuils",
+      "latin": "Radix Angkori",
+      "summary": "Une racine choisit de retenir la pierre plutôt que de l'écarter.",
+      "visual": "Galerie basse et vagues de racine à embranchements.",
+      "region": "Galerie des Branches Basses",
+      "star": "Rosée-de-Pierre",
+      "legend": "À l'instant où la dernière lampe s'éteignit, une racine toucha un seuil de pierre. Elle aurait pu pousser de part en part ; elle choisit de faire le tour. À chaque ouverture, elle laissa assez d'espace pour qu'un petit rayon puisse passer. Les autres racines apprirent en l'observant. Quand la pierre se fendit, elles retinrent les bords comme deux mains gardent une page ouverte. Le rayon du lendemain traversa tout le passage, jusqu'à la seule dalle dont la couleur n'avait pas changé.",
+      "trivia": "Au Cambodge, le parc archéologique d’Angkor comprend des vestiges de capitales de l’Empire khmer, dont Angkor Vat et le Bayon. Le tracé n’en est pas un plan.",
+      "anecdote": "La racine principale du dessin est fictive, comme son souci de laisser passer un rayon de lumière.",
+      "alt": "Galerie en redans, grande racine contournant cinq ouvertures géométriques.",
+      "paths": "M 11 77 11 54 28 54 28 44 40 44 40 31 48 23 53 24 57 31 57 44 71 44 71 54 87 54 87 77 Z M 16 77 16 66 23 66 23 77 M 31 77 31 60 38 60 38 77 M 45 77 45 55 54 55 54 77 M 61 77 61 61 68 61 68 77 M 75 77 75 65 82 65 82 77 M 27 13 C 12 27 44 38 35 46 C 31 54 16 56 7 67 M 35 46 Q 58 44 63 36 L 73 25 86 23",
+      "sources": [
+        {
+          "title": "UNESCO : Angkor",
+          "url": "https://whc.unesco.org/fr/list/668/"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "focus": [
+        35,
+        46
+      ]
+    },
+    {
+      "name": "La Tuile du carrefour",
+      "latin": "Tegula Itinerum",
+      "summary": "Un fragment de losange conserve trois directions.",
+      "visual": "Grande tuile découpée et rosace incomplète à trois branches.",
+      "region": "Carrefour des Émaux",
+      "star": "Angle-Pervenche",
+      "legend": "Une voyageuse trouva un carreau au milieu du carrefour. Il était fêlé, mais les morceaux menaient encore à la même petite tache bleue. Elle essaya une des branches à pied et revint avec une idée de couleur qu'elle n'avait jamais vue. Son voisin suivit une autre branche et rapporta un mot étranger. Au lieu de réparer le carreau, ils ouvrirent doucement la fêlure. Au soir, tout le quartier savait qu'un passage peut commencer là où une chose n'est plus entière.",
+      "trivia": "La tuile vient du monde imaginaire, sans reprise de motif historique. Elle rappelle seulement, par son idée de carrefour, le rôle de Samarcande célébré sur la liste de l’UNESCO.",
+      "anecdote": "La fêlure du carreau fictif est repeinte en bleu une fois l'an, pour qu'on ne la confonde pas avec une faute.",
+      "alt": "Un carreau à quatre coins coupés, avec trois branches et une fêlure décalée.",
+      "paths": "M 12 27 28 12 70 12 88 28 90 68 72 88 28 87 10 71 Z M 17 25 34 34 50 29 50 14 M 50 29 61 42 53 55 37 50 34 34 M 53 55 60 73 54 87 M 61 42 77 36 88 28 M 60 73 73 75 84 72 M 15 63 34 55 37 50 M 61 12 57 24 68 28 64 36",
+      "sources": [
+        {
+          "title": "UNESCO : Samarcande, carrefour de cultures",
+          "url": "https://whc.unesco.org/en/list/603/"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "focus": [
+        50,
+        29
+      ]
+    },
+    {
+      "name": "La Rizière des escaliers de pluie",
+      "latin": "Gradus Imbrium",
+      "summary": "Chaque terrasse recueille une goutte avant de la confier à la suivante.",
+      "visual": "Quatre balcons courbes descendus en diagonale.",
+      "region": "Coteau des Vasques",
+      "star": "Écluse-Mince",
+      "legend": "Une goutte prétendait pouvoir traverser toute la pente sans s'arrêter. Une enfant lui posa devant les pieds une première vasque. La goutte y resta le temps de voir un ciel entier. Dans la suivante, elle rencontra une libellule ; dans la troisième, un reflet qu'elle crut être sa sœur. Lorsqu'elle parvint en bas, elle ne vantait plus sa vitesse. Elle avait apporté partout un morceau du ciel, et chaque vasque lui rendit à sa manière un petit espace de lumière.",
+      "trivia": "Les rizières en terrasses des Cordillères des Philippines sont un paysage culturel inscrit au patrimoine mondial. Elles offrent au récit l’idée d’un relief cultivé en étages.",
+      "anecdote": "La goutte qui prend son propre reflet pour sa sœur est un personnage inventé.",
+      "alt": "Courbes étagées ouvertes vers le bas et petite cascade en zigzag sur la droite.",
+      "paths": "M 10 75 Q 29 65 38 54 Q 51 42 68 41 L 75 46 M 8 82 Q 23 80 37 72 Q 49 64 61 58 Q 75 52 84 59 M 21 91 Q 41 87 53 81 Q 66 73 79 71 L 91 76 M 33 51 Q 43 45 47 38 Q 60 28 72 30 M 73 30 79 38 75 46 83 51 84 59 87 64 82 69 91 76 94 84",
+      "sources": [
+        {
+          "title": "UNESCO : rizières en terrasses des Cordillères",
+          "url": "https://whc.unesco.org/fr/list/722/"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "focus": [
+        75,
+        46
+      ]
+    },
+    {
+      "name": "La Tente du vent retourné",
+      "latin": "Tabernaculum Ventorum",
+      "summary": "Une tente de steppe fait tourner un souffle autour d'un cercle.",
+      "visual": "Toit bas sous faîtière éclairée, porte à deux panneaux, rafale.",
+      "region": "Steppe du Coussin de Vent",
+      "star": "Corde-Tendue",
+      "legend": "Le vent tournait si vite qu'il ne pouvait plus sortir de la tente. Son hôte aurait pu ouvrir la grande porte. Au lieu de cela, elle souleva un bord de tissu minuscule, dans le sens opposé au tourbillon. Le vent dut ralentir pour le trouver. Une fois dehors, il fit une révérence dans l'herbe et ne secoua plus le toit que de sa main la plus douce. On posa une lampe dans l'ouverture afin qu'il ne se perde pas en revenant.",
+      "trivia": "La tente du conte est dessinée librement, sans prétendre reproduire un habitat particulier. Le bord soulevé est le seul passage du vent personnifié, lequel n'existe que dans cette légende.",
+      "anecdote": "Un morceau de ruban attaché à la poignée du récit connaît la direction du vent, mais refuse de la dire.",
+      "alt": "Tente ronde à toit conique bas, petite porte et deux traits de vent.",
+      "paths": "M 14 56 23 43 37 37 47 26 53 26 65 37 80 43 89 56 87 77 75 82 25 82 13 76 Z M 14 56 37 59 62 58 89 56 M 42 81 42 60 56 60 56 81 M 48 60 48 79 M 28 44 43 47 60 46 76 43 M 11 31 22 26 33 27 M 62 21 78 19 89 25 94 31",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        53,
+        26
+      ]
+    },
+    {
+      "name": "Le Toit qui cisèle l'eau",
+      "latin": "Stilla Tecti",
+      "summary": "Quatre gouttes quittent un avant-toit par des chemins différents.",
+      "visual": "Avant-toit corégraphique, tuiles en éventail et gouttes anguleuses.",
+      "region": "Cour du Vernis de Pluie",
+      "star": "Goutte-des-Tuiles",
+      "legend": "Quatre gouttes voulurent sauter ensemble, mais le bord du toit n'avait pas partout la même hauteur. La première glissa très loin ; la dernière fut retenue par un petit creux. Une enfant plaça sous chacune un bol de taille différente. Le bruit de la chute devint une musique et le toit sembla se retourner pour mieux l'entendre. Quand la pluie s'arrêta, l'enfant déplaça les bols : elle recommença à composer en laissant son propre pas faire tomber les gouttes restantes.",
+      "trivia": "Dans cette cour imaginaire, les bols servent de petits instruments de pluie. On les range du plus profond au plus clair dans le récit, jamais par ordre de taille.",
+      "anecdote": "Le toit du conte répond par trois gouttes au lieu de parler ; sa quatrième goutte est sa signature.",
+      "alt": "Grand toit à extrémités retroussées, nervures obliques et quatre gouttes séparées.",
+      "paths": "M 5 45 Q 22 45 34 28 L 47 19 54 18 65 26 Q 76 43 95 43 L 91 50 76 53 60 50 41 48 23 52 9 50 Z M 34 28 23 51 M 43 23 38 49 M 53 19 56 48 M 64 27 72 51 M 19 55 15 64 18 69 22 65 Z M 38 52 34 68 37 73 41 68 Z M 63 54 60 65 63 71 67 66 Z M 81 55 77 67 81 74 85 68 Z",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        81,
+        74
+      ]
+    },
+    {
+      "name": "Le Calao à deux becs",
+      "latin": "Buceros Geminus",
+      "summary": "Un oiseau s'interroge sur le bec que porte son reflet.",
+      "visual": "Profil horizontal de calao, casque haut et branche fourchue.",
+      "region": "Canopée aux Profils Jumeaux",
+      "star": "Casque-de-Feuille",
+      "legend": "Le calao avait rendez-vous avec son reflet sur une branche qui penchait au-dessus de l'eau. Mais l'eau ne savait pas de quel côté placer le casque de l'oiseau et renvoya une silhouette qui semblait avoir deux becs. Le calao essaya de l'imiter, puis éclata de rire. Le bruit fit trembler la branche ; les deux becs se dessoudèrent. Il comprit alors que son reflet n'était pas un portrait à corriger, mais un oiseau de pluie qui venait lui tenir compagnie.",
+      "trivia": "Le reflet de ce calao de fiction change de forme chaque fois que la branche bouge. Ses deux becs sont un jeu visuel, pas le caractère d’une espèce.",
+      "anecdote": "Dans la légende, l'oiseau attend scrupuleusement le deuxième salut de l'eau avant de s'envoler.",
+      "alt": "Oiseau de profil au long bec courbe surmonté d'un casque épais, perché sur une fourche.",
+      "paths": "M 15 65 25 59 28 49 35 42 43 40 49 30 55 21 69 20 79 25 82 33 92 41 97 49 90 51 72 48 62 48 57 57 47 67 34 73 23 73 12 80 Z M 61 35 73 35 82 41 M 56 38 58 35 61 37 M 41 68 35 79 30 80 M 49 65 47 75 52 76 M 10 87 27 82 45 81 62 78 80 82 M 63 78 68 69 74 66",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        69,
+        20
+      ]
+    },
+    {
+      "name": "La Lanterne aux ruelles cousues",
+      "latin": "Lucerna Viarum",
+      "summary": "Une lanterne retrouve chaque ruelle qu'elle a effacée.",
+      "visual": "Lanterne en fuseau, côtes lumineuses et rubans dissymétriques.",
+      "region": "Passage des Écheveaux",
+      "star": "Mèche-Latérale",
+      "legend": "La marchande n'avait dessiné qu'une ruelle sur son papier et déjà la lanterne posée dessus lui cachait le chemin. Elle la tourna légèrement. Une côte de papier et son ombre firent apparaître une deuxième ruelle. À chaque rotation, la ville se recomposait sur le mur du fond. La marchande décida d'en tracer les contours sans jamais fermer les bouts. Les habitants du conte pouvaient ainsi sortir de leur propre plan et revenir avec une rue qu'ils avaient vue en rêve.",
+      "trivia": "Cette lanterne est un objet entièrement fictif. Elle sert de modèle réduit à une ville faite de passages imaginaires, sans reproduire une fête ni une tradition identifiable.",
+      "anecdote": "La ruelle du marchand de fils monte parfois au plafond de l'atelier dans le conte.",
+      "alt": "Lanterne de papier bombée, côtes internes et deux longs rubans en zigzag.",
+      "paths": "M 47 14 49 7 56 8 58 14 M 42 17 65 17 73 24 Q 90 41 72 61 L 64 67 44 67 32 62 Q 17 47 27 31 L 32 24 Z M 42 18 Q 26 42 44 66 M 54 18 54 65 M 65 18 Q 77 44 63 66 M 46 68 42 75 49 82 44 94 M 61 68 66 75 60 84 70 91",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        46,
+        68
+      ]
+    }
+  ]
+}

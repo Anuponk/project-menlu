@@ -1,0 +1,23 @@
+{
+  "title": "La Vie",
+  "identity": "Sur un noir de sous-bois, l’or des rameaux croise une lueur de feuille jeune. Les réseaux ne sont jamais décoratifs : racine, nervure, cicatrice et sillon donnent à chaque motif son propre sens de croissance.",
+  "colors": [
+    "#EAC674",
+    "#BCE1A4"
+  ],
+  "constellations": [
+    "C10-A03-K01",
+    "C10-A03-K02",
+    "C10-A03-K03",
+    "C10-A03-K04",
+    "C10-A03-K05",
+    "C10-A03-K06",
+    "C10-A03-K07",
+    "C10-A03-K08",
+    "C10-A03-K09",
+    "C10-A03-K10"
+  ],
+  "id": "C10-A03",
+  "order": 3,
+  "playOrder": 3
+}

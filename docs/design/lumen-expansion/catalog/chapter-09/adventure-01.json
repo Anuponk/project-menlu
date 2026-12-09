@@ -1,0 +1,211 @@
+{
+  "title": "Rêves d'enfants",
+  "identity": "Les angles de chambres deviennent des rivages ; gris de drap, poussière lilas et veilleuses à l'abricot. Une diagonale souple amorce chaque carte, comme un trait qu'un enfant aurait poursuivi hors de sa feuille.",
+  "colors": [
+    "#D2BAFF",
+    "#FFD1A5"
+  ],
+  "constellations": [
+    {
+      "name": "Marchand de sable",
+      "latin": "Mercator Harenae",
+      "region": "Porte des Paupières",
+      "star": "Dernier Grain",
+      "summary": "Un petit sablier à besace dépose du calme devant les chambres.",
+      "visual": "Silhouette de sablier porté en bandoulière, grains ponctuels ambrés.",
+      "alt": "Un sablier aux deux bords évasés, un cordon oblique et trois grains qui descendent à droite.",
+      "paths": "M29 15 L64 15 71 20 64 26 55 38 51 49 58 61 67 72 73 79 65 85 31 85 24 79 31 73 41 61 47 49 42 39 33 26 25 21 Z M33 26 L61 26 M34 73 L45 62 60 73 34 73 M70 20 Q86 33 82 48 L76 59 M82 48 L87 63 81 70",
+      "legend": "Il n'arrivait jamais par la cheminée : on l'entendait plutôt poser ses chaussures au bord d'un rêve. Un soir, sa besace n'avait plus qu'un grain. Deux enfants, de chaque côté d'une même rue, l'attendaient pourtant. Il suspendit le grain au fil de sa manche. La lueur se partagea dans les deux fenêtres. Depuis, son sablier garde une dernière étincelle en réserve pour les chambres qui doutent du matin.",
+      "trivia": "Dans cette fable, le sable du marchand ne ferme pas les paupières ; il change simplement la taille des bruits jusqu'à ce qu'ils deviennent assez petits pour tenir dans une main.",
+      "anecdote": "Deux fenêtres de la rue imaginaire portent encore le même numéro au revers des volets.",
+      "legacyName": "Marchand de sable",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        50,
+        49
+      ]
+    },
+    {
+      "name": "Ours à poche de lune",
+      "latin": "Ursulus Luniger",
+      "region": "Chambre aux Trois Plis",
+      "star": "Bouton Pâle",
+      "summary": "Un ours de tissu protège un éclat nocturne dans sa poche.",
+      "visual": "Tête ronde basse, deux oreilles séparées et ventre marqué d'une poche inclinée.",
+      "alt": "Deux oreilles rondes émergent d'une tête massive au-dessus d'un corps aux pattes ouvertes. Une poche en pointe contient un croissant.",
+      "paths": "M33 25 Q21 23 23 14 Q28 6 36 13 L42 21 Q51 18 61 22 Q69 9 77 17 Q82 26 71 30 Q80 41 72 51 L81 62 75 69 67 61 67 77 73 83 63 88 55 82 47 81 40 87 30 83 35 73 34 62 24 68 18 61 29 50 Q22 40 33 25 Z M45 58 L62 61 60 72 51 74 45 68 Z M53 60 Q57 52 62 54 Q58 55 58 61",
+      "legend": "L'ours cousu par une tante avait un bouton plus lourd que l'autre. On découvrit la raison en retournant sa poche : il y gardait un bout de lune, de la taille d'un ongle. Quand sa propriétaire changea de lit pour la première fois, le bouton éclaira la pièce juste assez pour reconnaître la poignée de la porte. Elle ne demanda pas à l'ours de parler. Tous deux avaient déjà dit ce qu'il fallait.",
+      "trivia": "Dans les ateliers du Ciel dormeur, un ours connaît toujours l'endroit où la lampe du couloir s'éteint. Sa poche est cousue du côté qui reste le plus longtemps dans l'ombre.",
+      "anecdote": "Le premier bouton avait été découpé dans une fausse carte de la Lune.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        58,
+        61
+      ]
+    },
+    {
+      "name": "Derby de pantoufle",
+      "latin": "Solea Vagans",
+      "region": "Couloir à Carreaux",
+      "star": "Talon de Velours",
+      "summary": "Une pantoufle s'échappe pour mesurer la maison à son pas.",
+      "visual": "Profil de chausson gonflé, languette retombante et semelle dentelée.",
+      "alt": "Une forme basse et couchée présente un bout rond à droite, un cou-de-pied pointu à gauche et une semelle à cinq crans.",
+      "paths": "M13 57 L20 48 30 48 38 28 45 24 52 30 53 41 62 50 77 48 Q92 50 94 61 L89 71 82 75 75 73 68 77 60 74 52 77 45 74 37 77 29 74 21 75 13 68 Z M21 48 Q20 39 30 38 L35 35 M40 30 Q44 43 52 43 M61 55 Q78 54 88 62",
+      "legend": "La pantoufle droite détestait qu'on la range parallèlement à l'autre. Une nuit, elle prit de biais le tapis du couloir et mesura chaque carreau en bâillant de sa couture. Elle trouva une marche qui n'existait que pour les petits pieds ; de l'autre côté, une boîte remplie de miettes brillait. Au retour, elle n'emporta qu'une miette. Le matin, le parquet sentait le pain grillé jusque sous le lit.",
+      "trivia": "Dans la chambre imaginaire, la pantoufle gauche reste gardienne du lit. La droite rapporte les indications de distance en plis : un pli au talon signifie un couloir entier.",
+      "anecdote": "Le troisième cran de la semelle a été aplati par une marche invisible.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        68,
+        77
+      ]
+    },
+    {
+      "name": "Fusée de couette",
+      "latin": "Sagitta Straguli",
+      "region": "Extrémité du Lit",
+      "star": "Nœud de Départ",
+      "summary": "Une couette nouée devient une fusée disposée à rentrer avant le réveil.",
+      "visual": "Pointe étroite, ailes asymétriques molles, souffle en trois rubans.",
+      "alt": "Une fusée inclinée, bosselée comme un tissu, porte un hublot en losange et trois traînées.",
+      "paths": "M52 11 Q64 24 64 39 L62 51 76 63 79 74 66 70 56 60 40 64 34 78 22 82 25 68 35 58 39 40 Q43 22 52 11 Z M51 30 L57 38 52 46 46 39 Z M42 65 L38 71 41 76 35 86 37 91 M49 64 L47 77 43 84 46 90 M55 64 L57 77 51 91",
+      "legend": "On pouvait construire cette fusée sans toucher à une boîte à outils. Il suffisait de tirer la couette par trois coins et de laisser dépasser un pied pour diriger. Le voyage du premier équipage dura presque toute la nuit. De ses lettres, il ne reste qu'un ajout au crayon : le plus beau paysage n'était pas la Lune mais la chambre, quand l'équipe la regarda revenir à travers le hublot.",
+      "trivia": "Le tissu fictif ne résiste pas aux bains de lumière du matin. On replie donc la fusée avant d'ouvrir les rideaux ; elle garde sa forme une fois la pièce dans l'ombre.",
+      "anecdote": "Une étoile de liaison apparaît dans le pli qui servait de tableau de bord.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        43,
+        72
+      ]
+    },
+    {
+      "name": "Château des draps bleus",
+      "latin": "Castrum Lintei",
+      "region": "Montagne du Matelas",
+      "star": "Pince Blanche",
+      "summary": "Trois coins de drap abritent un royaume entre deux chaises.",
+      "visual": "Trois tours de hauteurs différentes, tissu tendu et passage foncé sous la ligne du sol.",
+      "alt": "Des tours molles aux sommets irréguliers se raccordent par deux draps inclinés. Une ouverture basse marque l'entrée.",
+      "paths": "M10 73 L15 35 23 38 25 26 34 31 33 45 44 49 47 26 55 31 58 15 65 23 65 49 75 52 77 39 85 43 89 36 93 47 91 73 79 79 62 75 48 83 29 78 Z M26 73 L39 56 45 53 53 72 M58 71 L69 59 83 70 M18 36 L25 49 16 70",
+      "legend": "Une enfant posa deux chaises dos à dos et tendit un drap entre elles. Elle n'avait qu'une pince à linge, alors elle coinça le haut de la plus grande tour avec un livre. La nuit, le vent desserra la page et tout le royaume s'affaissa d'un côté. Les habitants en profitèrent pour installer une pente vers la rivière. Le matin, on trouva le livre ouvert au même dessin qu'en haut de leur château.",
+      "trivia": "Pour passer sous la porte du royaume de draps, il faut enlever sa couronne avant ses chaussures. Cette vieille règle empêchait surtout les épingles de rester accrochées au plafond.",
+      "anecdote": "Le Ciel dormeur conserve la pince comme unique pièce du trésor royal.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        25,
+        49
+      ]
+    },
+    {
+      "name": "Cerf-volant de plafond",
+      "latin": "Cometa Tecti",
+      "region": "Palier du Vent Plat",
+      "star": "Bride Ocre",
+      "summary": "Un cerf-volant vole à l'envers dans le courant d'air d'une chambre.",
+      "visual": "Losange incurvé dans une direction, queue de nœuds pliés et fil séparé.",
+      "alt": "Une voile en losange non symétrique déroule une longue queue qui tourne deux fois vers le bas.",
+      "paths": "M68 13 Q76 25 91 33 Q75 44 69 57 Q57 44 43 41 Q60 26 68 13 Z M68 13 L69 57 M43 41 L91 33 M69 57 Q61 64 51 63 Q34 60 39 73 Q47 84 26 88 L11 79 M50 64 L52 57 43 59 46 67 55 70 50 64 M35 83 L30 75 26 81 31 85 41 87 35 83",
+      "legend": "Le cerf-volant n'avait jamais vu le jardin. On l'avait construit pour une sortie annulée par la pluie, puis accroché à un clou du plafond. Un courant d'air passa sous la porte. La voile se dégagea et emporta le clou, qui devint la seule étoile du plafond à se déplacer. Dès lors, les ficelles des jouets accrochés apprirent à défaire leur propre nœud quand quelqu'un appelait le vent.",
+      "trivia": "Dans cette légende, les fenêtres communiquent avec les nuages seulement quand on ferme les yeux. Le cerf-volant connaît l'heure exacte au grincement du bois autour du clou.",
+      "anecdote": "La queue tourne à gauche : le fabricant était un enfant gaucher.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        69,
+        57
+      ]
+    },
+    {
+      "name": "Seau des marées de tapis",
+      "latin": "Situla Tapetis",
+      "region": "Baie entre les Coussins",
+      "star": "Écaille de Lin",
+      "summary": "Un petit seau garde l'eau d'un tapis devenu plage.",
+      "visual": "Seau trapu, anse haute en ellipse ouverte, filet vers une vague basse.",
+      "alt": "Une anse presque ronde domine un seau dont sort une vague. Un motif évoque le tissage au fond.",
+      "paths": "M32 43 Q22 13 43 11 Q67 10 69 42 M24 43 Q46 35 77 44 L71 51 65 77 52 83 37 79 30 63 27 52 Z M27 52 Q53 58 71 51 M34 67 L44 61 52 69 59 63 65 68 M69 50 Q83 48 90 60 Q83 55 81 65 Q87 74 95 73 L92 81 81 84 70 74",
+      "legend": "Dans le salon, le tapis à rayures devenait une plage dès qu'on passait l'aspirateur. Un enfant y posa son seau sous la troisième frange et dormit jusqu'au dîner. Quand il revint, il trouva dedans de l'eau assez peu profonde pour que les poissons touchent le fond debout. Il ouvrit les fenêtres au-dessus du tapis. Les petits poissons repartirent aussitôt sur les raies bleues, sans mouiller une seule fibre.",
+      "trivia": "Dans la baie fictive, la marée monte au bruit du goûter et redescend au claquement de la porte d'entrée. Les vagues les plus petites s'arrêtent aux chaussettes.",
+      "anecdote": "Le seau a conservé un reflet de lin à sa droite.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        70,
+        44
+      ]
+    },
+    {
+      "name": "Thé des poupées géantes",
+      "latin": "Infusio Puerorum",
+      "region": "Place du Goûter Long",
+      "star": "Miette au Bord",
+      "summary": "Des poupées démesurées partagent une tasse minuscule.",
+      "visual": "Tasse haute au pied bas, poignée prismatique et vapeur dont les boucles varient.",
+      "alt": "Une coupe sur pied, à anse presque angulaire, reçoit trois rubans de vapeur autour d'une table ronde vue de profil.",
+      "paths": "M21 43 Q41 36 66 41 L73 47 Q68 66 57 69 L55 77 66 82 37 86 28 80 43 76 43 69 Q26 63 21 43 Z M22 48 Q41 55 70 48 M73 47 L84 47 90 55 86 66 69 66 M30 35 Q21 27 34 19 L32 12 M44 36 Q53 30 43 23 Q36 17 45 9 M57 36 Q68 27 63 19 L68 13",
+      "legend": "Pour inviter les poupées, il fallait un napperon de quatre pas sur six. Mais une seule tasse suffisait : elles travaillaient à réduire leurs grandes mains dès qu'on leur versait du thé. Au premier goûter, l'une d'elles apprit à ouvrir un sucre avec seulement deux doigts. Au dernier, elle s'assit près d'une enfant pour l'aider à remettre le couvercle du sucrier. Quand elle partit, ses traces de pas sentaient le lait chaud.",
+      "trivia": "La tasse du conte n'a pas de fond ordinaire : le thé y descend d'une couche par tour de conversation. Toute la vapeur recommence à monter quand quelqu'un se tait.",
+      "anecdote": "La miette qui sert d'étoile principale est restée collée au napperon.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        58,
+        70
+      ]
+    },
+    {
+      "name": "Locomotive de crayons",
+      "latin": "Tractus Stili",
+      "region": "Gare de la Trousse",
+      "star": "Mine Noire",
+      "summary": "Un petit train avance sur les lignes qu'il dessine.",
+      "visual": "Train de profil, cheminée en crayon, roues carrées adoucies par la courbe.",
+      "alt": "Deux roues en facettes portent une locomotive basse dont une cheminée taillée en pointe laisse filer un trait.",
+      "paths": "M12 63 L21 54 26 44 41 42 48 34 64 34 68 45 74 46 78 30 84 20 89 31 87 48 93 55 90 65 76 67 65 71 50 65 44 72 31 68 19 70 Z M27 70 L34 78 33 86 23 87 19 78 27 70 M66 71 L76 77 76 86 67 91 60 84 60 77 Z M50 44 L61 43 62 53 53 55 Z M84 20 L78 14 66 17 62 12",
+      "legend": "Le crayon noir voulait quitter la trousse, mais il n'aimait pas être seul dans un tiroir. Il tailla sa mine en cheminée et partit chercher les crayons usés. À mesure que les bateaux, les fleurs et les maisons étaient terminés, il emportait ceux qui n'avaient plus la force de dessiner. Le train roulait sur leurs derniers traits. Chaque soir il leur faisait dessiner ensemble un tunnel, juste assez long pour disparaître.",
+      "trivia": "La locomotive imaginaire choisit ses gares d'après l'épaisseur des traits du cahier. En écriture fine, elle doit laisser une roue en l'air pour ne pas user trop vite le papier.",
+      "anecdote": "La première gare était dessinée au crayon vert, sur une gomme.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        84,
+        20
+      ]
+    },
+    {
+      "name": "Leçons de scintillement",
+      "latin": "Lucerna Manuum",
+      "region": "Canton du Premier Veilleur",
+      "star": "Petite Flamme",
+      "summary": "Une lumière d'ombre apprend les formes que dessinent deux mains.",
+      "visual": "Petite lampe ronde et silhouette de main ouverte avec doigts distincts de différentes longueurs.",
+      "alt": "Cinq doigts s'écartent en éventail à gauche d'une lampe au capuchon facetté. Leurs traits se rapprochent à la base.",
+      "paths": "M52 80 L43 67 30 55 20 56 16 51 23 43 37 49 26 28 29 22 36 25 47 43 42 17 47 12 52 17 56 42 63 24 69 24 71 31 65 50 78 42 84 48 74 58 67 71 61 83 Z M80 63 L90 64 94 73 91 81 83 83 77 75 Z M86 63 L86 55 91 50",
+      "legend": "Quand le courant s'arrêta, un enfant prit la lampe ronde et projeta ses mains sur la porte. Son petit frère vit d'abord un oiseau, puis une oreille de chien, puis des feuilles dans le vent. Ils gardèrent le chien collé au mur parce que la pièce leur semblait moins grande avec lui. Quand le courant reprit, ils éteignirent la lampe de la chambre eux-mêmes : la porte leur plaisait mieux dans ce noir apprivoisé.",
+      "trivia": "Les veilleurs du conte estiment qu'une ombre apprend un seul geste par nuit. Il vaut mieux lui enseigner une patte qu'un animal entier, pour qu'elle puisse bouger sans trembler.",
+      "anecdote": "La feuille au milieu de l'éventail se replie chaque fois qu'on dit merci.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        86,
+        63
+      ]
+    }
+  ]
+}

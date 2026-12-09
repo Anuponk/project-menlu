@@ -1,0 +1,23 @@
+{
+  "title": "Cinéma muet",
+  "identity": "Blanc d'écran et rouge de fauteuil. Tout se dit sans un mot : des cartons, des cercles qui se referment, de la pellicule qui tremble. Aucun acteur n'est représenté ; seuls restent les objets de la salle et les gags qui n'appartiennent à personne.",
+  "colors": [
+    "#EBDCCB",
+    "#FF6F6F"
+  ],
+  "constellations": [
+    "C06-A09-K01",
+    "C06-A09-K02",
+    "C06-A09-K03",
+    "C06-A09-K04",
+    "C06-A09-K05",
+    "C06-A09-K06",
+    "C06-A09-K07",
+    "C06-A09-K08",
+    "C06-A09-K09",
+    "C06-A09-K10"
+  ],
+  "id": "C06-A09",
+  "order": 9,
+  "playOrder": 1
+}

@@ -1,0 +1,210 @@
+{
+  "title": "Cuisine cosmique",
+  "identity": "Carte framboise et beurre doré, avec les grandes silhouettes d’une enseigne de nuit et des miettes en ponctuation.",
+  "colors": [
+    "#ffab79",
+    "#ff9ace"
+  ],
+  "constellations": [
+    {
+      "name": "Cornichon suprême",
+      "latin": "Cucumis Supremus",
+      "summary": "Un cornichon trône dans un bocal dont il n’a pas la clé.",
+      "visual": "Bocal vertical avec couronne, cornichon incurvé au centre et trois bulles de saumure.",
+      "region": "Cuisine des bocaux",
+      "star": "Graine Majestueuse",
+      "legend": "Le jour de son couronnement, le cornichon découvrit que son trône était un bocal. Les olives assistaient à la cérémonie depuis une petite coupelle et n'osaient pas lui dire qu'il n'avait pas la clé. Au lieu de gronder, il fit une liste de tout ce qu'il pouvait voir à travers le verre. Une lune grimaçante, trois torchons, une main venue prendre le goûter. La main ouvrit le couvercle. Le cornichon déclara alors que la foule pouvait venir pour le pique-nique, et pas seulement pour les discours.",
+      "trivia": "Dans cette cuisine imaginaire, un bocal reste royaume tant que personne ne pose de nappe. Ensuite, il redevient officiellement un plat d’accompagnement sans protocole.",
+      "anecdote": "La reine olive a prêté une très petite couronne qui tenait entre deux bulles.",
+      "alt": "Bocal vertical avec couronne, cornichon incurvé au centre et trois bulles de saumure.",
+      "paths": "M28 34 L32 26 70 26 77 35 79 82 Q78 91 69 92 L32 92 Q21 91 21 82 L23 42 Z M31 26 L27 11 39 15 49 7 59 16 73 10 69 26 M35 73 C39 58 47 45 63 42 Q75 43 67 52 Q56 59 55 74 Q53 85 43 84 Q31 83 35 73 M50 63 L54 59 M61 73 L63 73 M32 52 L35 51 M68 62 L71 62",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        49,
+        8
+      ]
+    },
+    {
+      "name": "Banane volante",
+      "latin": "Musa Alipeda",
+      "summary": "Une banane à ailes de pelure qui change de climat sans billet.",
+      "visual": "Croissant de banane pointé vers le haut, deux pans de pelure déployés et trainée courte.",
+      "region": "Couloir des marchés aériens",
+      "star": "Pointe Tropique",
+      "legend": "La banane s'était lassée de voyager dans le noir d'un panier. Sur le premier marché ouvert, elle écarta sa pelure comme deux ailes et décolla entre une orange et un poireau. Les habitants de la lune la regardèrent atterrir dans un seau de crème. Ils discutèrent longtemps : avion ou dessert ? La banane aborda la question avec pragmatisme. Elle fit deux tours de piste, laissa goûter un peu de crème et demanda seulement qu'on n'oublie pas de décoller avant la pluie.",
+      "trivia": "Sur ce marché fictif, les fruits choisissent un point cardinal selon le jour du dessert. Les bananes préfèrent le haut de l’étalage, sauf quand il est fermé.",
+      "anecdote": "Sa marque au sol est une virgule de crème, jamais un numéro.",
+      "alt": "Croissant de banane pointé vers le haut, deux pans de pelure déployés et trainée courte.",
+      "paths": "M13 29 Q27 55 47 54 Q69 55 85 32 L90 19 96 23 93 39 Q85 70 58 79 Q28 83 17 61 L8 39 Z M27 55 Q17 45 5 54 Q6 66 23 73 M58 79 Q64 92 81 93 Q87 90 81 81 L76 74 M39 49 L38 32 32 18 42 17 Q55 24 52 50 M12 82 L19 79 M18 89 L35 84",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        90,
+        19
+      ]
+    },
+    {
+      "name": "Patate royale",
+      "latin": "Solanum Coronatum",
+      "summary": "Une pomme de terre qui préfère présider en robe des champs.",
+      "visual": "Patate oblongue à couronne décentrée et plis de peau en quatre petits angles.",
+      "region": "Terrasse des tubercules",
+      "star": "Yeux Dorés",
+      "legend": "Tout le château connaissait la patate par son surnom, Son Altesse Cuite. Elle, qui n'avait jamais vu le four, prenait le titre très au sérieux. Elle invita les carottes à un bal en terre, proposa une danse immobile et fit tirer au sort le rayon du potager à arroser. À la fin de la saison, elle rendit sa couronne aux petits radis. Ils l'utilisèrent comme arrosoir, ce qui lui parut bien plus utile que de la garder sur la tête.",
+      "trivia": "Dans le potager inventé, les épluchures deviennent des manteaux de pluie très recherchés. On ne les coupe jamais à la taille : elles sèchent sur la corde et choisissent leur forme.",
+      "anecdote": "L’histoire de son nom a été réécrite après consultation de trois carottes.",
+      "alt": "Patate oblongue à couronne décentrée et plis de peau en quatre petits angles.",
+      "paths": "M19 54 Q20 31 37 32 Q47 23 58 33 Q75 28 88 47 Q94 61 85 73 Q84 88 64 92 Q45 96 30 88 Q10 83 19 54 Z M46 31 L33 14 47 17 53 6 63 18 76 12 70 35 M35 50 L41 46 46 50 M58 46 L65 43 69 49 M28 72 L32 69 35 71 M67 75 L72 70 77 71 M45 82 L49 79 54 80",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        53,
+        6
+      ]
+    },
+    {
+      "name": "Pizza carrée",
+      "latin": "Placenta Quadrata",
+      "summary": "Quatre coins, et toujours quelqu'un qui réclame la part ronde.",
+      "visual": "Carré de pâte posé de biais avec croûte double et garnitures toutes différentes.",
+      "region": "Four des paradoxes",
+      "star": "Quatrième Coin",
+      "legend": "Le patron du four servait une pizza carrée tous les vendredis. Un client demandait invariablement la part ronde. Après quelques semaines, le patron cessa d'essayer de la tailler. Il laissa la pizza entière et dessina une petite lune au milieu avec une olive. Le client demanda s’il pouvait manger uniquement l’ombre de la lune. Les deux hommes finirent par se partager la pizza en diagonale, sans jamais tomber d'accord sur la forme exacte du dernier morceau, resté longtemps dans l'assiette.",
+      "trivia": "Dans ce four imaginaire, la pâte a une boussole sous la croûte. Elle indique le coin qui cuit en dernier, jamais celui qui disparaît au premier service.",
+      "anecdote": "Le reçu porte deux additions et une déduction pour géométrie imprécise.",
+      "alt": "Carré de pâte posé de biais avec croûte double et garnitures toutes différentes.",
+      "paths": "M17 33 L70 12 91 24 96 71 33 93 16 77 Z M25 37 L70 20 83 29 88 66 35 84 24 74 Z M28 65 L80 34 M39 39 Q46 35 49 41 Q47 46 41 45 Z M67 54 L73 51 77 56 74 61 68 61 Z M39 70 L43 67 47 71 43 75 Z M57 30 L61 27 65 30",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        72,
+        20
+      ]
+    },
+    {
+      "name": "Croissant lunaire",
+      "latin": "Lunula Butyri",
+      "summary": "À l’aube, la lune laisse des miettes sur les toits.",
+      "visual": "Croissant de pâte texturé en trois plis dont les pointes s’enroulent vers le bas.",
+      "region": "Vitrine de l’aube",
+      "star": "Beurre d’Aube",
+      "legend": "La boulangère avait remarqué un fort courant d'air les matins où il manquait un croissant. Elle laissa une assiette vide sur le toit et surprit la lune, occupée à déplier la pâte avec ses doigts de brume. La lune se justifia en montrant son bord un peu maigre. La boulangère ne la réprimanda pas. Elle lui apprit à cuire sa propre livraison, et depuis les premières lueurs du jour sentent le beurre quand le ciel a passé trop longtemps devant le four.",
+      "trivia": "Dans la vitrine fictive, le premier croissant pèse moins quand il fait très beau. C’est le poids des miettes qui décide à quelle heure ouvre la cloche.",
+      "anecdote": "La boulangère a reçu une assiette en échange, décorée d’un vrai trou dans le ciel de l’histoire.",
+      "alt": "Croissant de pâte texturé en trois plis dont les pointes s’enroulent vers le bas.",
+      "paths": "M17 71 Q8 54 20 38 Q34 21 53 20 Q73 19 86 31 Q98 43 92 61 L82 77 74 71 Q76 60 70 57 Q52 48 34 61 Q23 69 17 71 Z M23 34 Q32 35 38 57 M39 24 Q50 31 48 54 M60 20 Q57 38 61 53 M76 26 Q75 37 69 56 M77 71 Q81 67 88 68 M29 73 L34 76 M42 67 L49 69 M54 76 L60 74",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        68,
+        53
+      ]
+    },
+    {
+      "name": "Spaghetti infini",
+      "latin": "Filum Altilium",
+      "summary": "Une nouille se rembobine chaque fois qu'on atteint son extrémité.",
+      "visual": "Nappe de boucles entrecroisées, fourchette inclinée à droite et grande anse au centre.",
+      "region": "Service à rallonge",
+      "star": "Dernier Fil",
+      "legend": "Le service commença à dix-neuf heures. À minuit, la même nouille pendait encore à la fourchette du premier convive. Une enfant remarqua qu'elle repliait son bout à chaque fois qu'on l'approchait. Elle attendit qu'elle s'immobilise, puis lui demanda très poliment si elle voulait bien finir l'assiette. La nouille accepta mais posa une condition : qu'on garde une longueur de table libre pour les suivants. Au matin, on découvrit que le restaurant avait fabriqué sa première nappe comestible sans vouloir ouvrir une mercerie.",
+      "trivia": "Les fourchettes du service fictif portent un numéro de chaise. Celle qui perd son numéro peut encore officier, mais uniquement pour servir les soupes sans nouilles.",
+      "anecdote": "Le chef annonce toujours « dernières portions » avec un petit air sceptique.",
+      "alt": "Nappe de boucles entrecroisées, fourchette inclinée à droite et grande anse au centre.",
+      "paths": "M12 41 C20 7 65 22 66 47 C67 70 27 77 23 58 C18 38 57 33 62 57 C65 77 51 90 29 83 C12 78 8 66 19 57 C30 48 89 48 92 32 C95 12 72 8 66 22 M84 42 L71 61 85 79 90 77 78 61 90 46 M86 41 L94 47 M84 45 L92 51 M11 90 Q52 99 84 88",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        71,
+        61
+      ]
+    },
+    {
+      "name": "Fromage chantant",
+      "latin": "Caseus Canorus",
+      "summary": "Une meule creuse qui ne joue que si on lui laisse sa croûte.",
+      "visual": "Quart de fromage à trous triangulaire, porte entaillée dans la croûte et portées en boucles.",
+      "region": "Cave des contrechants",
+      "star": "Croûte Soprano",
+      "legend": "Le fromager entendit pour la première fois une note sortir de sa cave. Il ouvrit la porte et trouva une meule qui essayait de répéter son solo. Chaque fois qu'il coupait une part, elle perdait une note ; alors il décida de la laisser entière. La nouvelle se répandit et les gens apportèrent leur pain, mais pas de couteau. La meule chanta tout l'hiver. Au printemps, elle se mit à ronfler, et tout le village comprit que le concert était terminé sans qu'il soit nécessaire d'applaudir.",
+      "trivia": "Dans la cave imaginaire, les trous du fromage ont chacun leur silence. Le plus grand ne sert pas au concert : c’est la sortie technique du courant d’air.",
+      "anecdote": "La croûte a choisi un poste à l’entrée pour faire payer les écouteurs imaginaires.",
+      "alt": "Quart de fromage à trous triangulaire, porte entaillée dans la croûte et portées en boucles.",
+      "paths": "M13 59 L65 28 91 50 91 77 18 89 13 59 Z M13 59 L91 50 M19 71 L88 62 M42 67 Q50 62 54 69 Q50 78 44 77 Z M66 60 L72 56 78 59 75 65 68 66 Z M25 77 L28 74 33 76 32 81 27 81 Z M57 24 Q71 11 82 22 Q88 28 83 33 M70 9 Q87 6 95 19",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        68,
+        62
+      ]
+    },
+    {
+      "name": "Œuf philosophe",
+      "latin": "Ovum Dubitans",
+      "summary": "Il se demande pourquoi il faudrait choisir entre la coquille et le monde.",
+      "visual": "Œuf incliné avec fissure en escalier, minuscule cadre de pensée à l’intérieur.",
+      "region": "Îlot des questions",
+      "star": "Fêlure Premise",
+      "legend": "Un œuf a demandé un matin : « Si je sors, à qui la coquille va-t-elle tenir lieu de maison ? » Les autres œufs, pressés d'aller déjeuner, lui conseillèrent de ne pas y penser. Le plus petit écouta néanmoins et proposa de garder une moitié pour les jours de vent. L'œuf se fendit légèrement, regarda dehors et trouva qu'il pouvait à la fois sortir et faire de la place à quelque chose d'autre. On n'a pas encore trouvé de meilleure réponse dans la cuisine.",
+      "trivia": "Les questions de l’îlot fictif s’écrivent au crayon gras, sur les coquilles les plus épaisses. Les réponses se prêtent sans garantie, même quand elles sont dentelées.",
+      "anecdote": "La moitié de coquille a abrité un timbre et un petit morceau de vent.",
+      "alt": "Œuf incliné avec fissure en escalier, minuscule cadre de pensée à l’intérieur.",
+      "paths": "M47 10 C66 8 80 37 85 58 C95 91 67 96 46 94 C23 92 14 77 18 60 C21 43 31 13 47 10 Z M19 56 L29 46 36 53 46 39 51 57 61 49 67 62 81 50 M42 69 Q38 65 44 63 Q54 61 55 68 Q54 71 49 74 L50 78 M49 84 L51 85",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        46,
+        39
+      ]
+    },
+    {
+      "name": "Soupe de comète",
+      "latin": "Ius Cometicum",
+      "summary": "Une soupe à servir avant qu'elle ne repasse derrière la table.",
+      "visual": "Bol profond au pied plat, grande traîne de vapeur oblique et cuillère très fine.",
+      "region": "Comptoir du retour",
+      "star": "Louchet Long",
+      "legend": "Le cuisinier versa la soupe dans un bol ébréché et vit le bol décoller. En traversant la salle, la soupe enroula trois filaments de vapeur autour d'une ampoule. Personne n'osa remettre le couvert avant de savoir si le bol reviendrait. Il revint avec une petite queue de carottes et une saucière accrochée à sa manche. Le cuisinier ajusta le service : le premier tour serait pour les enfants, le deuxième pour les grandes personnes, le dernier seulement pour l'ampoule.",
+      "trivia": "Au comptoir imaginaire, le menu marque les horaires de retour du bol. Les jours de bouillon lourd, il y a une marge de trois cuillères.",
+      "anecdote": "La louche appartient au vestiaire : elle revient toujours par sa propre orbite.",
+      "alt": "Bol profond au pied plat, grande traîne de vapeur oblique et cuillère très fine.",
+      "paths": "M12 51 Q49 42 88 50 Q90 58 68 60 Q48 63 19 58 Z M12 51 Q14 74 32 84 L68 84 Q85 73 88 50 M32 84 L34 91 64 91 68 84 M46 50 Q50 35 72 27 Q82 23 95 12 M54 51 Q62 43 74 41 L97 26 M65 51 Q80 47 92 43 M21 61 Q23 68 29 73 M76 48 L81 38 87 36",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        72,
+        27
+      ]
+    },
+    {
+      "name": "Biscuit indestructible",
+      "latin": "Crustulum Invictum",
+      "summary": "Le casse-noisette préfère prendre sa retraite plutôt que d'essayer encore.",
+      "visual": "Biscuit cranté à coin intact, anneaux de points et petite enclume fendue dans un angle.",
+      "region": "Boîte des goûters éternels",
+      "star": "Miette Impossible",
+      "legend": "On tenta d'abord de casser le biscuit avec les dents, puis avec la tranche de la main, puis avec une enclume très sûre d'elle. L'enclume se fendit et le biscuit ne perdit qu'un peu de farine. Il fut alors élu couvercle de la boîte, ce qui lui donna tout loisir d'observer les autres biscuits disparaître. Au bout d'un hiver, il avoua qu'il aurait préféré être mangé. La cuisinière lui tendit une tasse. Il se laissa enfin attendrir, mais seulement du côté qui trempait dans le thé.",
+      "trivia": "Une boîte fictive classe les miettes qui manquent à l’appel. Celles trouvées sous la table sont inscrites dans l’inventaire « voyages en dehors du goûter ».",
+      "anecdote": "L’enclume a été convertie en très excellente pince à papier.",
+      "alt": "Biscuit cranté à coin intact, anneaux de points et petite enclume fendue dans un angle.",
+      "paths": "M25 25 L32 20 42 24 52 18 61 23 70 19 78 24 76 33 82 43 76 51 82 60 73 68 75 77 66 82 58 78 49 84 40 77 30 80 24 72 27 65 20 54 24 46 18 37 Z M34 36 L39 39 35 43 Z M58 34 L64 34 63 40 Z M43 56 L48 52 51 57 46 61 Z M62 66 L65 69 60 72 Z M80 86 L95 86 91 90 88 92 94 96 93 99 75 98 77 94 82 92 Z",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        76,
+        87
+      ]
+    }
+  ]
+}
