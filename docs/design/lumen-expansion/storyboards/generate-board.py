@@ -10,7 +10,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 from PIL import Image
 BASE=Path(__file__).resolve().parent
 FRAMES=Path(os.environ.get("STORY_FRAMES_DIR","/tmp/lumen-story-frames"))
-SANS=Path("/usr/share/fonts/truetype/noto")
+SANS=Path(os.environ.get("LUMEN_FONT_DIR","/usr/share/fonts/truetype"))/"noto"
 for key,file in [("Noto","NotoSans-Regular.ttf"),("NotoBold","NotoSans-Bold.ttf"),("NotoSerif","NotoSerif-Regular.ttf")]:
     pdfmetrics.registerFont(TTFont(key,str(SANS/file)))
 W,H=1440,1010

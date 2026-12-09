@@ -117,7 +117,7 @@
       "trivia": "Le 13 mars 1781, William Herschel, musicien et astronome, observe avec un télescope de sa fabrication un astre qu'il prend d'abord pour une comète. C'est Uranus, première planète découverte depuis l'Antiquité.",
       "anecdote": "Anecdote imaginaire : Mrs Pennyworth fit ensuite poser une chaise dans le jardin du voisin, à son nom.",
       "alt": "Long tube incliné posé sur un chevalet triangulaire à traverse, petite échelle, sol, et planète ronde traversée d'un trait en haut à droite.",
-      "paths": "M20 78 L72 16 L80 22 L30 86 Z M8 92 L92 92 M14 92 L50 26 L88 92 M32 62 L70 62 M68 92 L64 62 M84 10 Q84 5 89 5 Q94 5 94 10 Q94 15 89 15 Q84 15 84 10 Z M89 1 L89 19",
+      "paths": "M20 78 L46 47 L72 16 L80 22 L55 54 L30 86 Z M8 92 L50 92 L92 92 M14 92 L32 59 L50 26 L69 59 L88 92 M32 62 L51 62 L70 62 M68 92 L66 77 L64 62 M60 77 L72 77 M84 10 Q84 5 89 5 Q94 5 94 10 Q94 15 89 15 Q84 15 84 10 Z M89 1 L89 19",
       "focus": [
         89,
         10

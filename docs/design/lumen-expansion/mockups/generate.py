@@ -9,7 +9,7 @@ from compile_figures import geometry
 data=json.loads((ROOT/'catalog/chapters.json').read_text(encoding='utf-8'))
 for chap in data:
     chap.update(examples=[])
-    for adv in range(1,9):
+    for adv in range(1,11):
         src=ROOT/f'catalog/chapter-{chap["number"]:02d}/adventure-{adv:02d}.json'
         if not src.exists(): raise SystemExit(f'Missing source for visual: {src}')
         examples=[]

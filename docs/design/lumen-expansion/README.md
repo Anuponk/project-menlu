@@ -34,7 +34,7 @@ OPENBLAS_NUM_THREADS=3 python3 scripts/validate.py --strict --documents
 Le build ne génère que les documents et figures fictives. Pour travailler sur
 une seule livraison, `compile_figures.py 3` et `render_atlas.py 3` isolent C03 ;
 `validate.py --chapter 3` vérifie les sorties intermédiaires. Le contrôle final
-strict exige 640 fiches et SVG. Avant de déplacer une fiche, figer ses identifiants
+strict exige 800 fiches et SVG (80 aventures, 8 000 étapes de révélation). Avant de déplacer une fiche, figer ses identifiants
 et éviter tout renommage après une éventuelle intégration future.
 
 ## Références historiques

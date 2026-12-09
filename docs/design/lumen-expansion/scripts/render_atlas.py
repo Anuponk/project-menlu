@@ -3,6 +3,7 @@ from collections import defaultdict
 from html import escape
 from pathlib import Path
 import math
+import os
 import random
 
 from reportlab.lib import colors
@@ -16,7 +17,7 @@ from reportlab.platypus import Paragraph
 
 from compile_figures import ROOT, read_compiled
 
-FONT=Path("/usr/share/fonts/truetype")
+FONT=Path(os.environ.get("LUMEN_FONT_DIR","/usr/share/fonts/truetype"))
 for key,file in {"Titel":"noto/NotoSerif-Regular.ttf","Note":"noto/NotoSans-Regular.ttf",
                  "Bold":"noto/NotoSans-Bold.ttf","It":"noto/NotoSerif-Italic.ttf"}.items():
     pdfmetrics.registerFont(TTFont(key,str(FONT/file)))

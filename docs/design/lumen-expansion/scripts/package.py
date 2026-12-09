@@ -19,7 +19,7 @@ if __name__=="__main__":
     dest=Path(sys.argv[1]) if len(sys.argv)>1 else ROOT/"atlas"
     for i in range(3,11):
         src=ROOT/f"chapters/chapter-{i:02}"
-        if len(list(src.rglob('*.svg')))!=80:raise ValueError(src)
+        if len(list(src.rglob('*.svg')))!=100:raise ValueError(src)
         pack(ROOT/f"atlas/vectors/Lumen-C{i:02}-JSON-SVG.zip",add_files(src))
     parts=[ROOT/"README.md",ROOT/"PROGRESS.md"]
     for direc in ("catalog","chapters","mockups","storyboards","specification","scripts","validation","atlas/html"):

@@ -92,7 +92,7 @@
       "trivia": "Sur ce chantier imaginaire, le fil à plomb a droit à un jour de repos par semaine. On le pend à un clou, à l'abri du vent, et personne ne construit ce jour-là.",
       "anecdote": "Dans le récit, l'encoche de la traverse est usée par trois générations de vérifications.",
       "alt": "Chevalet en forme de A posé sur une assise de pierre, traverse graduée, fil qui tombe du sommet et plomb pointu sous la traverse.",
-      "paths": "M50 8 L14 86 M50 8 L86 86 M28 56 L72 56 M50 8 L50 68 M45 68 L55 68 L50 82 Z M44 52 L44 60 M56 52 L56 60 M38 54 L38 58 M62 54 L62 58 M6 86 L94 86 L94 94 L6 94 Z",
+      "paths": "M50 8 L32 47 L14 86 M50 8 L68 47 L86 86 M28 56 L50 56 L72 56 M50 8 L50 38 L50 68 M45 68 L55 68 L50 82 Z M44 49 L44 63 M56 49 L56 63 M38 51 L38 61 M62 51 L62 61 M6 86 L50 86 L94 86 L94 94 L50 94 L6 94 Z",
       "focus": [
         50,
         82

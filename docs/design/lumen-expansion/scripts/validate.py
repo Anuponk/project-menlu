@@ -1,4 +1,4 @@
-"""Audit staging artifacts; --strict is the gate for a full 640-item edition."""
+"""Audit staging artifacts; --strict is the gate for a full 800-item edition."""
 import argparse
 from collections import Counter
 import html as h
@@ -34,13 +34,13 @@ def audit(catalog, strict, documents, visuals=True):
     def test(value,message):
         if not value: errors.append(message)
     for ch in catalog:
-        if strict and len(ch["adventures"])!=8:errors.append(f"{ch['key']} : {len(ch['adventures'])} aventures sur 8")
+        if strict and len(ch["adventures"])!=10:errors.append(f"{ch['key']} : {len(ch['adventures'])} aventures sur 10")
         for a in ch["adventures"]:
             counts["adventures"]+=1
             if len(a["constellations"])!=10:errors.append(f"{a['id']} : {len(a['constellations'])} constellations")
             for c in a["constellations"]:
                 i=c["id"];figs.append(c);g=c["figure"]; counts["constellations"]+=1
-                test(bool(re.fullmatch(r"C(?:0[3-9]|10)-A0[1-8]-K(?:0[1-9]|10)",i)), i+" malformed ID")
+                test(bool(re.fullmatch(r"C(?:0[3-9]|10)-A(?:0[1-9]|10)-K(?:0[1-9]|10)",i)), i+" malformed ID")
                 for f in ("name","latin","summary","visual","region","star","legend","trivia","anecdote","alt"):
                     test(bool(c.get(f)),i+" missing "+f)
                 for f in ("id","name","legend","trivia","anecdote"):
@@ -98,7 +98,7 @@ def audit(catalog, strict, documents, visuals=True):
                     errors.append(f"{i} invalid SVG: {err}")
                 counts["etoiles"]+=g["starCount"];counts["segments"]+=g["segmentCount"]
     if strict:
-        for field,n in (("adventures",64),("constellations",640),("fiches",640),("svg",640),("etapes",6400)):
+        for field,n in (("adventures",80),("constellations",800),("fiches",800),("svg",800),("etapes",8000)):
             test(counts[field]==n,f"Total {field} {counts[field]} attendu {n}")
     near=[]
     if visuals:
@@ -125,7 +125,7 @@ def audit(catalog, strict, documents, visuals=True):
     files={}
     if documents:
         htmlfile=ROOT/"atlas/html/Lumen-Atlas-Chapitres-03-10.html"
-        contents=htmlfile.read_text()
+        contents=htmlfile.read_text(encoding="utf-8")
         hg=json.loads(re.search(r'<script type="application/json" id="dataset">(.*?)</script>',contents,re.S).group(1))
         test(hg==catalog,"HTML embedded catalogue differs")
         idre=re.compile(r"\bC\d\d-A\d\d-K\d\d\b")
