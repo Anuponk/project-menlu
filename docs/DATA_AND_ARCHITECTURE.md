@@ -3026,7 +3026,16 @@ Three files decide whether these chapters exist for the players, and they move t
 - `content/generated/expansion-play.json`: their grids, one compact line each, read by `canonical-quests.js` through lazy properties (a grid is decoded when a screen reads `reg`, `sol`, `difficulty`…).
 - `content/catalogue/access-origins.json`: a catalogue revision that **extends** the previous one with whole chapters (`{ revision, extends, expansion: { chapters }, digest }`). `catalogue-origin.js` derives the quests of such a revision; earlier revisions are never rewritten.
 
-Today the first two hold no chapter and the history stops at revision 5: the three modules then build exactly the lists they built before (same digests for every grid revision). `canonical-quests.js` refuses to start if the three files do not name the same chapters.
+With the first two empty and the history stopped at revision 5, the three modules build exactly the lists they built before (same digests for every grid revision). `canonical-quests.js` refuses to start if the three files do not name the same chapters.
+
+**Grouped opening (#1266, PR #1283).** The three files now name the eight chapters and the history ends at revision 6 (9,880 quests). The opening migration `20261209200000_expansion_opening_1266.sql`, applied to production before the merge, is additive and idempotent:
+
+- catalogue origin 6 for a profile created from then on (origins 1 to 5 unchanged; `lumen.protect_catalogue_origin`);
+- profile ceiling raised from 2 MiB to 8 MiB on `lumen.profile_snapshots` and in every profile-writing function (`src/persistence/profile-size.js` follows): a profile that finished the 9,880 quests measures about 5.2 MB as JSONB;
+- support captures: 6 MiB and 30,000 facts per copy (`validate_support`, `src/persistence/support-capture.js`); the three copies, eight captures per account and the global budget do not move;
+- the compact contracts block of the 8,000 quests described above.
+
+No player row is read, rewritten or backfilled. The ceilings that do not move at the opening (`localStorage`, account-rights export) are tracked in #1279; no player reaches them at the opening, since everyone starts from at most 1,880 quests. In Mon ciel, the figures of a chapter arrive after the step that entered it: the redraw keeps the scroll position and gives keyboard focus back to the same control.
 
 `scripts/publish-expansion.mjs` is the only writer. `--check` states the current state; `--preview 3,4 --out DIR` writes the three files elsewhere for a test; `--write --open` is the grouped opening and only accepts the eight chapters together, each with audited staged grids. Access follows Chapter II (`premium`, no product, no price) and a chapter still enters a player's map only when the chapter before it is finished (`earnedChaptersMap`). Difficulty labels use the Chapter II scale (same generator, same measured score).
 
