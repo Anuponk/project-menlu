@@ -160,7 +160,9 @@ ${chapterValues};
  from (select format('expansion-c%s-p%s-k%s-q%s',lpad(c.chapter::text,2,'0'),lpad(p::text,2,'0'),lpad(k::text,2,'0'),lpad(n::text,2,'0')) as id,
    c.first_ordinal+(p-1)*100+(k-1)*10+(n-1) as ordinal,n as place,c.targets[(p-1)*100+(k-1)*10+n] as target
   from expansion_contract_chapters c,generate_series(1,10) p,generate_series(1,10) k,generate_series(1,10) n) q
- cross join lateral (select ((q.ordinal/6-1)%3)+1 as kind,55+((q.ordinal/6-1)/4)*10 as seconds) b;
+ cross join lateral (select ((q.ordinal/6-1)%3)+1 as kind,55+((q.ordinal/6-1)/4)*10 as seconds) b
+ -- A second run keeps the rows already there; the digest below still checks every one.
+ on conflict (quest_id) do nothing;
  insert into lumen.canonical_quest_allowlist
   select quest_id from lumen_commands.quest_rules where quest_id ~ ${SQL_QUEST} on conflict do nothing;
  insert into lumen_commands.ranking_groups(quest_id,constellation_id,adventure_id)
