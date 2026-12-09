@@ -100,6 +100,8 @@ if (!process.env.LUMEN_EXPANSION_PREVIEW) {
     canonicalCampaignQuestDecision,
     canonicalCampaignComplete,
     canonicalScopeProgress,
+    canonicalPackQuests,
+    canonicalConstellationQuests,
     realSkyQuestList,
   } = await import('../src/campaign/canonical-quests.js');
   const {
@@ -147,6 +149,29 @@ if (!process.env.LUMEN_EXPANSION_PREVIEW) {
       [10, null, 'expansion-c03-p01'],
     );
     assert.ok(tenth.rewards && Number.isInteger(tenth.rewards.stars));
+  });
+
+  test('the quests of an adventure or a constellation are those of the whole list, in order', () => {
+    // The screens read them from an index instead of filtering 9,880 quests per card.
+    const packs = new Set(quests.map((q) => q.packId));
+    const constellations = new Set(quests.map((q) => q.constellationId));
+    for (const id of packs)
+      assert.deepEqual(
+        canonicalPackQuests(id),
+        quests.filter((q) => q.packId === id),
+        id,
+      );
+    for (const id of constellations)
+      assert.deepEqual(
+        canonicalConstellationQuests(id),
+        quests.filter((q) => q.constellationId === id),
+        id,
+      );
+    assert.deepEqual(canonicalPackQuests('unknown'), []);
+    assert.deepEqual(canonicalConstellationQuests('unknown'), []);
+    const copy = canonicalPackQuests('expansion-c03-p01');
+    copy.length = 0;
+    assert.equal(canonicalPackQuests('expansion-c03-p01').length, 100, 'a copy, not the index');
   });
 
   test('every grid of a published chapter is the audited one, decoded on demand', () => {

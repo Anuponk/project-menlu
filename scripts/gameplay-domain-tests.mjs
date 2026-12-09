@@ -75,7 +75,7 @@ test('pending replay presentation never advertises an extra star or a confirmed 
   const ctx={t:createTranslator({locale}).t,pendingVictoryView:null,pendingNavigationEntries:[],lumenUser:{id:'a'},lumenSupabase:{},lumenProgress:{},questIsCompleted:()=>replay,
    attemptEngine:{snapshot:()=>({attemptId:'same-attempt'})},syncPresentation:{celebration(){},pending(){}},pauseGameClock(){},
    board:{classList:{add(){}}},document:{getElementById:node},shownPendingVictories:new Set(),launchWinStar:()=>stars++,
-   canonicalQuestList:()=>[quest],CONTENT_CONSTELLATIONS:[],readQuestView:()=>({badges:replay?{autonomy:true}:{}}),lastRewardState:null,
+   canonicalQuestList:()=>[quest],canonicalConstellationQuests:()=>[quest],CONTENT_CONSTELLATIONS:[],readQuestView:()=>({badges:replay?{autonomy:true}:{}}),lastRewardState:null,
    showSkyReveal:(...args)=>shown.push(args)};
   vm.createContext(ctx);vm.runInContext(functionSource(source,'presentPendingVictory'),ctx);ctx.presentPendingVictory('confirmed','op');
   assert.equal(stars,replay?0:1);assert.equal(node('successRewards').innerHTML.includes(locale==='fr'?'Étoile':'Star pending'),!replay);

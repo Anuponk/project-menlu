@@ -152,6 +152,9 @@ for(const q of all){
  if(!byPack.has(q.packId))byPack.set(q.packId,[]);byPack.get(q.packId).push(q);
  if(!byConstellation.has(q.constellationId))byConstellation.set(q.constellationId,[]);byConstellation.get(q.constellationId).push(q);
 }
+// Copies in catalogue order, as canonicalQuestList().filter(...) gave them.
+export function canonicalPackQuests(packId){return [...(byPack.get(packId)??[])]}
+export function canonicalConstellationQuests(constellationId){return [...(byConstellation.get(constellationId)??[])]}
 function scopeMembers(scope,quests){
  if(quests!==all)return quests.filter(q=>(!scope.constellationId||q.constellationId===scope.constellationId)&&(!scope.packId||q.packId===scope.packId));
  if(scope.constellationId){const members=byConstellation.get(scope.constellationId)??[];return scope.packId?members.filter(q=>q.packId===scope.packId):members}

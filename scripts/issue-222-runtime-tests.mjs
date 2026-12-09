@@ -49,7 +49,7 @@ const gameScreen=fs.readFileSync(new URL("../src/ui/game-screen.js",import.meta.
 assert.match(gameScreen,/const canonicalQuest=activeQuest\(\)/);
 assert.match(gameScreen,/const name=.*constellationDisplayName\(view\.constellationId,t,view\.constellationName\):view\.constellationName/);
 assert.match(gameScreen,/const canonicalNumber=view\.ordinal,ch=\{name\},range=\{count:view\.total\},pos=view\.position/);
-assert.match(gameScreen,/const canonicalQuest=activeQuest\(\),view=readQuestView\(canonicalQuest,lumenProgress,canonicalQuestList\(\),CONTENT_CONSTELLATIONS\)/);
+assert.match(gameScreen,/const canonicalQuest=activeQuest\(\),view=readQuestView\(canonicalQuest,lumenProgress,\(canonicalQuest\?canonicalConstellationQuests\(canonicalQuest\.constellationId\):\[\]\),CONTENT_CONSTELLATIONS\)/);
 assert.match(gameScreen,/for\(const adventure of adminCanonicalCatalogueTree\(\)\)/);
 assert.match(gameScreen,/ordinal:playedQuest\.ordinal,catalogueTotal:canonicalQuestList\(\)\.length/);
 for(const quest of [canonicalQuestForLegacy(295),quests.find(q=>q.legacyIndex===null)]){
@@ -70,7 +70,7 @@ assert.match(gameScreen,/button\.dataset\.questId=quest\.id/);
 assert.match(gameScreen,/function canonicalPerformanceBadges\(questId\)/);
 assert.match(gameScreen,/solved\?canonicalPerformanceBadges\(quest\.id\)/);
 assert.match(gameScreen,/const earnedLabels=\['speed','autonomy','noError','mastery'\]\s+\.filter\(key=>confirmedBadges\[key\]&&!priorBadges\[key\]&&committed\.profile\.canonicalQuestState\[q\.id\]\.badges\?\.\[key\]\)\s+\.map\(key=>t\('results\.'\+key\)\)/);
-assert.match(gameScreen,/const canonicalCards=canonicalQuestList\(\)\.filter\(q=>q\.constellationId===mappedConstellation\.id\)/);
+assert.match(gameScreen,/const canonicalCards=canonicalConstellationQuests\(mappedConstellation\.id\)/);
 assert.match(gameScreen,/puzzleGrid\.replaceChildren\(\)/);
 assert.match(gameScreen,/button\.disabled=!available/);
 // #695 owner decision: a completed tile opens its review; the review's Rejouer

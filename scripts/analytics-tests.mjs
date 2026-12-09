@@ -67,7 +67,7 @@ const cockpitMigration=fs.readFileSync('supabase/migrations/20261005_lumen_admin
 // the catalogue already advertises a different replacement revision.
 {
  const ctx={attemptEngine:{snapshot:()=>({gridRevision:2})},canonicalActiveQuest:{gridRevision:3},canonicalQuestForLegacy:()=>null,
-  readQuestView:()=>({id:'q',ordinal:1}),lumenProgress:{},canonicalQuestList:()=>[],CONTENT_CONSTELLATIONS:[],
+  readQuestView:()=>({id:'q',ordinal:1}),lumenProgress:{},canonicalQuestList:()=>[],canonicalConstellationQuests:()=>[],CONTENT_CONSTELLATIONS:[],
   attemptAnalyticsProperties:(_facts,extra)=>extra,canonicalScopeProgress:()=>({completed:0}),guidedErrorsEnabled:()=>false,
   document:{getElementById:()=>null},n:5,levelIndex:0,socialChallenge:null};
  vm.createContext(ctx);vm.runInContext(functionSource(fs.readFileSync('src/ui/game-screen.js','utf8'),'currentAttemptAnalytics'),ctx);
