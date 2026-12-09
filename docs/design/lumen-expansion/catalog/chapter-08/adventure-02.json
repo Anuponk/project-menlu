@@ -1,0 +1,237 @@
+{
+  "title": "Antiquité",
+  "identity": "Une encre bleu nuit fait ressortir les lignes de terre cuite et les incrustations de lapis. Les dessins alternent objets que l’on peut tenir et architectures basses, avec des intervalles laissés blancs comme entre des caractères gravés.",
+  "colors": [
+    "#F1A978",
+    "#8DBAD9"
+  ],
+  "constellations": [
+    {
+      "name": "L’Amphore des Deux Rives",
+      "latin": "Amphora Bipatris",
+      "summary": "Une jarre contient de l’eau et deux histoires qui ne se contredisent plus.",
+      "visual": "Col haut, anses arrondies et courbe lente vers un pied minuscule.",
+      "region": "Quai des Vases Clos",
+      "star": "Lèvre Bleue",
+      "legend": "Une vendeuse de terre préparait ses jarres en écoutant le port. L’anse de droite portait le récit du départ, que lui confiaient les voyageurs. L’anse de gauche conservait celui du retour, toujours un peu différent. Elle refusa d’en corriger un avec l’autre. Avant de mettre une amphore à l’eau, elle demanda aux deux groupes de boire ensemble. Ce n’était pas un miracle : à petites gorgées, ils s’entendirent mieux, et la jarre devint le seul endroit où les deux versions de l’histoire tenaient debout.",
+      "trivia": "Les salles grecques du British Museum présentent des amphores panathénaïques. Ces objets et la variété de leurs décors aident à observer la différence entre une forme de vase et les usages dont témoignent certains exemplaires.",
+      "anecdote": "L’anse droite de la version céleste se découvre après la première ligne de la panse, de façon à rendre son ajout très lisible.",
+      "alt": "Une amphore à pied étroit, large panse et anses symétriques ajourées.",
+      "paths": "M38 17 L62 17 64 22 58 26 58 37 Q72 41 75 54 Q72 72 56 85 L57 90 43 90 44 85 Q28 72 25 54 Q28 41 42 37 L42 26 36 22 Z M41 32 Q21 23 14 41 Q13 55 27 58 M59 32 Q79 23 86 41 Q87 55 73 58 M28 56 Q51 62 72 56 M36 70 L43 66 50 71 57 66 64 70",
+      "focus": [
+        49,
+        17
+      ],
+      "sources": [
+        {
+          "title": "British Museum · Classical Greece",
+          "url": "https://www.britishmuseum.org/sites/default/files/2019-09/british_museum_classical_greece.pdf#page=4"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Tablette à Trois Silences",
+      "latin": "Tabula Trifida",
+      "summary": "Une traductrice trouve un accord parce qu’elle ose laisser une place vide.",
+      "visual": "Surface trapue inclinée, trois zones d’inscription abstraites, coin supérieur manquant.",
+      "region": "Dépôt des Trois Écritures",
+      "star": "Trait du Milieu",
+      "legend": "À l’entrée d’une ville fictive, trois passages gardaient chacun le même message, mais aucun lecteur ne le formulait de la même façon. Une traductrice posa sa tablette devant les portes. Elle inscrivit d’abord ce qui revenait dans chaque récit, puis elle dessina, au milieu, trois petites bandes vides. Les voyageurs cherchèrent longtemps l’erreur. Quand elle leur dit que ces silences gardaient ce qu’elle ne connaissait pas encore, une vieille marchande compléta le texte et les trois passages purent rester ouverts.",
+      "trivia": "La pierre de Rosette porte un même décret sous trois formes d’écriture : hiéroglyphes égyptiens, démotique et grec. La tablette de Lumen n’en reproduit ni la forme ni l’inscription.",
+      "anecdote": "Les traits de la constellation ne sont pas un alphabet ancien ; ils laissent trois lignes par lesquelles suivre la lecture.",
+      "alt": "Une tablette ébréchée à trois registres d’incisions et une cassure en escalier.",
+      "paths": "M22 18 L46 12 52 21 62 19 77 28 80 67 72 86 28 83 16 66 18 42 Z M27 31 L33 34 39 29 44 35 51 31 63 36 M26 42 L71 45 M30 51 L38 50 43 56 51 49 58 55 67 53 M25 63 L72 66 M30 73 L35 69 44 76 52 71 59 77 67 71",
+      "focus": [
+        38,
+        50
+      ],
+      "sources": [
+        {
+          "title": "British Museum · Room 4 Touch Tour Guide",
+          "url": "https://www.britishmuseum.org/sites/default/files/2023-11/Room-4-Touch-Tour-Guide.pdf#page=17"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Voile cousue de Bronze",
+      "latin": "Velum Aeneum",
+      "summary": "Le bateau prend la mer grâce aux trous que ses propriétaires voulaient corriger.",
+      "visual": "Voile vaste et penchée, coque horizontale tendue, petites rames en faisceau.",
+      "region": "Cap des Avirons",
+      "star": "Lisière Haute",
+      "legend": "La maîtresse voilière rendit le bateau avec trois trous au bord du tissu. Le marchand se plaignit ; il avait payé pour que la voile fasse un beau triangle plein. Lors d’une traversée d’essai, la voile fila droit devant alors que les autres, gonflées sans retenue, se mirent à battre comme des mains perdues. La voilière affirma, pour le faire rire, que les trous donnaient une sortie au trop-plein de promesses. Le marchand lui demanda de n’en recoudre qu’un seul : il tenait à garder les deux autres pour promettre moins.",
+      "trivia": "Dans les récits du Cap des Avirons, on brode le nom du navire côté ciel. Son reflet sur l’eau n’a, lui, besoin d’aucune signature de propriétaire.",
+      "anecdote": "Les rames sont de simples accents dans la moitié inférieure ; l’identité du tracé vient de la large voile en surplomb.",
+      "alt": "Une voile triangulaire gonflée au-dessus d’une coque et de rames courtes.",
+      "paths": "M45 77 L50 18 57 10 M51 23 Q67 21 84 54 Q71 48 53 60 Z M51 30 Q62 39 74 48 M52 42 L61 44 68 51 M11 63 Q28 70 48 66 Q69 69 90 60 Q80 79 65 84 L31 84 Q17 78 11 63 Z M35 74 L27 89 M45 76 L38 92 M55 77 L51 94 M65 75 L63 91",
+      "focus": [
+        67,
+        21
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Scarabée à deux Portes",
+      "latin": "Scarabaeus Biforis",
+      "summary": "Un minuscule sceau fait de la place à un pacte invraisemblable.",
+      "visual": "Dos ovoïde gradué, pattes étagées et symétrie légèrement brisée par la tête.",
+      "region": "Douves du Petit Sceau",
+      "star": "Faïence",
+      "legend": "Dans la ville du conte, le gardien du quai gardait la porte haute, et sa sœur la porte basse. Leurs clefs ne se ressemblaient pas, et les vendeurs s’épuisaient à choisir à qui parler. Une enfant leur offrit un minuscule sceau en forme de scarabée, qu’on pouvait presser à deux sur une rondelle d’argile. Pour la première fois ils signèrent la même permission. Les habitants ajoutèrent plus tard des pattes au signe sur leurs enseignes, afin de rappeler qu’un accord doit finir par marcher.",
+      "trivia": "Un scarabée égyptien de la Basse Époque présenté au Metropolitan Museum associe faïence, glaçure bleu-vert et monture en or. Le petit sceau du récit est une création imaginaire indépendante.",
+      "anecdote": "Le trait médian coupe le dos en deux ailes, comme les deux portes de la légende ; aucun hiéroglyphe authentique n’est imité.",
+      "alt": "Un scarabée ovale séparé en deux ailes, avec six pattes et un anneau.",
+      "paths": "M47 25 L44 14 49 9 56 11 59 18 54 25 M50 24 Q69 21 76 45 Q81 70 60 84 Q50 89 40 84 Q21 70 24 48 Q29 24 50 24 Z M50 25 L50 42 50 62 50 86 M25 43 Q48 48 75 43 M30 38 L19 34 11 40 M25 53 L15 56 10 64 M29 69 L20 76 18 84 M70 38 L82 34 90 40 M76 52 L86 55 91 64 M71 72 L79 78 81 86",
+      "focus": [
+        50,
+        42
+      ],
+      "sources": [
+        {
+          "title": "Metropolitan Museum of Art · Scarab",
+          "url": "https://www.metmuseum.org/art/collection/search/555191"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "L’Heure du Gnomon",
+      "latin": "Hora Gnomonia",
+      "summary": "Une ombre volontairement incomplète donne rendez-vous à deux personnes pressées.",
+      "visual": "Arc inférieur ajouré, tige triangulaire nette et ensemble de rayons courts.",
+      "region": "Place du Petit Midi",
+      "star": "Ombre Courte",
+      "legend": "Deux voisins en retard décidèrent de suivre l’ombre au lieu de demander la même heure aux marchands. L’un l’observait à hauteur de fenêtre ; l’autre posait son front contre la dalle. Ils obtinrent deux indices et se disputèrent quand même, jusqu’à ce qu’un joueur trace au charbon un repère qu’ils pouvaient tous deux voir en passant. Le lendemain, ils ne lurent pas mieux l’heure, mais arrivèrent enfin ensemble. La place garde une ombre de travers, non parce qu’elle mesure mal, mais parce qu’elle sert à se rencontrer.",
+      "trivia": "Dans la ville fictive, le rendez-vous des réparateurs se tient quand l’ombre touche une fente de la place. Si les nuages arrivent, c’est le premier réparateur sur place qui choisit l’heure.",
+      "anecdote": "Une ligne brillante indique le gnomon ; les autres restent plus courtes pour que l’ombre oblique ne disparaisse pas dans la grille.",
+      "alt": "Un cadran de sol en demi-disque et un gnomon qui projette un rayon oblique.",
+      "paths": "M13 57 Q16 73 31 82 Q48 94 68 83 Q83 75 87 57 L13 57 Z M50 63 L50 32 67 57 50 63 M50 63 L29 78 M50 63 L41 86 M50 63 L58 87 M50 63 L71 79 M50 63 L82 67 M45 25 L50 17 55 25 M60 26 L67 25 69 20",
+      "focus": [
+        50,
+        63
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Mosaïque du Poisson distrait",
+      "latin": "Musivum Piscis",
+      "summary": "Le carreau manquant indique le chemin du poisson.",
+      "visual": "Corps en lentille, queue à angle vif et champ de carreaux volontairement incomplet.",
+      "region": "Cour des Petites Pierres",
+      "star": "Œil d’Émail",
+      "legend": "Au pied du bain, il manquait toujours un carreau sous le poisson. On pensait au début qu’un apprenti l’avait perdu. L’apprenti montra une autre mosaïque : là aussi une petite case vide faisait changement de direction, juste avant le seuil. On se mit à suivre le sol en regardant les intervalles plutôt que les couleurs. L’image conduisait jusqu’au banc où séchaient les serviettes oubliées. La ville en tira une règle qui n’a jamais existé hors du conte : quand un artisan laisse un blanc, commençons par lui demander où il conduit.",
+      "trivia": "Le Metropolitan Museum conserve un panneau de sol romain provenant de Daphne-Harbiye : l’objet présenté correspond à toute la partie décorée d’un pavement et non à un seul carreau.",
+      "anecdote": "Deux tesselles au-dessus du poisson, une seule dessous : cette différence protège l’orientation du motif dans la miniature.",
+      "alt": "Un poisson horizontal au milieu de quelques lignes de petites tesselles carrées.",
+      "paths": "M30 50 L14 34 15 65 30 55 Q45 31 65 37 Q79 39 87 51 Q73 66 55 65 Q40 64 30 55 M66 43 L70 43 72 46 69 49 66 47 Z M43 47 L52 41 61 46 52 53 43 47 M42 56 L49 53 57 58 51 62 M26 22 L36 22 36 30 26 30 Z M42 22 L52 22 52 30 42 30 Z M66 72 L76 72 76 80 66 80 Z",
+      "focus": [
+        66,
+        43
+      ],
+      "sources": [
+        {
+          "title": "Metropolitan Museum of Art · Mosaic floor panel",
+          "url": "https://www.metmuseum.org/art/collection/search/253565"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Couronne des Pharaons",
+      "latin": "Corona Pharaonica",
+      "summary": "Une pyramide sert de repère à un rendez-vous entre architectes et porteurs d’eau.",
+      "visual": "Volume triangulaire asymétrique, ligne de fuite à droite et marches d’approche latérales.",
+      "region": "Plateau des Deux Profils",
+      "star": "Arête d’Aube",
+      "legend": "On invitait les apprentis à dessiner le monument en traçant d’abord sa pointe. Une porteuse d’eau leur fit recommencer par le sol : quand on marche longtemps, dit-elle, les genoux savent reconnaître les longues pentes qui n’apparaissent pas depuis la cour. En remontant la route, les apprentis dessinèrent un mur et une deuxième face qu’ils n’avaient jamais remarqués. Plus tard, ils ajoutèrent au dessin ce petit chemin par lequel on venait du village. Le monument du conte devint plus facile à trouver, et moins difficile à partager.",
+      "trivia": "Le Plateau des Deux Profils est un lieu inventé. Pour en dessiner la pyramide, les voyageurs du temps se placent du côté où le chemin du village est encore visible.",
+      "anecdote": "Le tracé reprend le motif pyramidal du prototype, sans copier ni situer une pyramide réelle.",
+      "alt": "Une pyramide à arête oblique, entrée minuscule et chemin bas en biais.",
+      "paths": "M12 73 L55 16 90 65 74 82 12 73 Z M55 16 L57 77 M27 62 L49 65 51 75 M48 75 L47 68 39 68 39 74 M64 75 L64 65 72 62 74 69 74 80 M21 83 L31 85 43 87 54 88 M87 77 L91 71 94 77 90 84",
+      "focus": [
+        55,
+        16
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "legacyName": "Pharaons"
+    },
+    {
+      "name": "Le Bol de l’Arène",
+      "latin": "Arena Patera",
+      "summary": "Un vieil employé du théâtre refuse de confondre courage et spectacle.",
+      "visual": "Deux rails ovales étagés, trou d’entrée en bas avec cinq marches larges.",
+      "region": "Degré des Gradins",
+      "star": "Entrée du Vent",
+      "legend": "L’employé connaissait la plus petite sortie, celle qu’on bouchait d’habitude avec des sacs. Un soir, il la montra à deux musiciens qui avaient renoncé à jouer devant tout ce bruit. Ils sortirent par le bas de l’arène et finirent leur morceau dans la rue. Les vendeurs d’eau écoutèrent d’abord, puis les enfants. Le lendemain, plusieurs spectateurs reprirent le chemin vers l’extérieur au lieu de chercher une place plus haute. Depuis, le Bol de l’Arène dessine ses gradins autour d’une scène vide et garde une issue lumineuse.",
+      "trivia": "Ce récit inventé ne décrit aucun amphithéâtre précis. Il imagine une arène où la petite porte devient plus importante que le centre, précisément parce qu’elle autorise la sortie.",
+      "anecdote": "L’objet ne représente ni combat ni costume : les étoiles mettent en valeur le lieu et son seuil ouvert.",
+      "alt": "Une arène ovale vue de haut, avec gradins internes et accès central.",
+      "paths": "M11 45 Q13 31 32 22 Q50 16 70 22 Q89 29 90 45 Q90 64 70 75 Q50 84 30 74 Q11 63 11 45 Z M22 46 Q25 35 41 31 Q55 27 69 34 Q80 41 78 51 Q75 65 57 68 Q35 71 26 58 Z M45 70 L44 83 47 89 58 89 60 83 56 72 M15 55 L25 51 M75 52 L88 55 M31 24 L39 32 M67 24 L64 33 M48 79 L56 79 M48 84 L56 84",
+      "focus": [
+        49,
+        64
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "legacyName": "Gladiateurs"
+    },
+    {
+      "name": "L’Écluse des Roseaux",
+      "latin": "Clusa Harundinis",
+      "summary": "Un canal retrouve la direction qu’une jeune scribe lui a dessinée.",
+      "visual": "Grande diagonale ouverte, traverse courte d’écluse, brindilles lisibles et ondes en aval.",
+      "region": "Basse Plaine d’Argile",
+      "star": "Clé du Courant",
+      "legend": "Une jeune scribe barra sur l’argile le canal qui ne menait plus au verger. Ses collègues crurent qu’elle corrigeait la pluie et se moquèrent de sa petite marque. Elle leur fit remarquer qu’elle avait aussi ajouté une dérivation à côté d’un bouquet de roseaux. Le jardinier l’essaya par curiosité. Lorsque la première poignée d’eau atteignit les racines, personne ne parla de la dispute. La scribe demanda seulement qu’on conserve les deux traits, celui d’avant et celui d’après, pour que le prochain problème ait un début d’histoire.",
+      "trivia": "Le British Museum présente la tablette d’argile comme un support fréquent de l’écriture mésopotamienne. Le scribe pouvait y imprimer des signes cunéiformes au stylet avant de laisser durcir la tablette.",
+      "anecdote": "Les traits de roseaux ne sont ni des lettres cunéiformes ni des instructions de construction.",
+      "alt": "Deux rives en biais, un barrage perpendiculaire et des roseaux dressés à gauche.",
+      "paths": "M8 40 Q29 35 43 41 Q64 48 92 64 M9 62 Q28 52 44 57 Q64 65 89 81 M40 42 L43 34 58 41 57 65 47 68 45 58 M46 46 L52 53 56 56 M15 39 L16 29 10 23 M16 29 L19 18 M25 38 L24 23 29 16 M61 73 Q69 73 77 78 M53 77 Q61 77 70 84 M69 60 L75 62 78 65",
+      "focus": [
+        52,
+        53
+      ],
+      "sources": [
+        {
+          "title": "British Museum · Écrire en Mésopotamie",
+          "url": "https://www.britishmuseum.org/sites/default/files/2019-09/Visit_Mesopotamia_KS2b.pdf#page=5"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Balance du Marché Clair",
+      "latin": "Libra Forensis",
+      "summary": "La marchande compare le poids des objets et la valeur d’une promesse.",
+      "visual": "Triangle porteur central, chaînes obliques et coupelles à hauteurs différentes.",
+      "region": "Rue des Poids Convenus",
+      "star": "Point d’Équilibre",
+      "legend": "La balance d’Ada penchait à droite même lorsqu’elle s’ennuyait assez pour ne rien mettre dedans. Un client prit cela pour une ruse et alla chercher trois témoins. Ils trouvèrent une araignée qui avait attaché au pied du meuble un fil si mince qu’un seul regard ne suffisait pas. Au lieu de tuer l’animal pour rendre justice, Ada déplaça la table et recommença devant les témoins. Le client paya sa monnaie ; il revint le lendemain avec de quoi bâtir à l’araignée une étagère tranquille.",
+      "trivia": "Dans la Rue des Poids Convenus, la coutume fictive consiste à comparer d’abord les deux coupelles vides. Après cela seulement les voisins déposent ce qu’ils espèrent échanger.",
+      "anecdote": "Les plateaux n’ont pas la même hauteur : l’asymétrie raconte le problème, au lieu de produire un symbole réglementaire de pesage.",
+      "alt": "Une balance à fléau avec deux coupelles suspendues et un socle large.",
+      "paths": "M49 18 L56 28 49 36 42 28 Z M49 36 L49 79 36 86 64 86 49 79 M16 41 L49 36 82 43 M18 41 L10 64 28 64 18 41 M10 64 Q18 74 28 64 M81 43 L70 70 91 70 81 43 M70 70 Q80 78 91 70 M44 54 L54 54",
+      "focus": [
+        49,
+        36
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    }
+  ]
+}

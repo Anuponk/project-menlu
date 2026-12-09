@@ -1,0 +1,236 @@
+{
+  "title": "La Vie",
+  "identity": "Sur un noir de sous-bois, l’or des rameaux croise une lueur de feuille jeune. Les réseaux ne sont jamais décoratifs : racine, nervure, cicatrice et sillon donnent à chaque motif son propre sens de croissance.",
+  "colors": [
+    "#EAC674",
+    "#BCE1A4"
+  ],
+  "constellations": [
+    {
+      "name": "Arbre de vie",
+      "latin": "Arbor Vitae",
+      "summary": "Un grand arbre relie un monde de ramifications à un autre.",
+      "visual": "Tronc dédoublé, deux houppiers dissymétriques et racines en éventail.",
+      "region": "Canopée des Vivants",
+      "star": "Fourche",
+      "legend": "L’arbre était seul sur une colline jusqu’au jour où une enfant regarda la terre soulevée par la pluie. Sous les branches, elle découvrit des trajectoires qui s’ouvraient en sens inverse, là où le jour n’entrait pas. Elle dessina les deux arbres sur la même page, l’un au-dessus de l’autre. En revenant des années plus tard, elle put reconnaître le dessin dans une branche basse et dans une racine visible au bord du chemin. Elle n’avait pas découvert deux arbres, mais deux façons de lire leur naissance commune.",
+      "trivia": "Dans cette légende, l’arbre pousse une branche avant chaque question difficile. Sa racine correspondante ne débouche que lorsque quelqu’un accepte qu’elle puisse porter plus d’une réponse sans que le tronc se brise.",
+      "anecdote": "La toute première racine dessinée n’a pas de jumelle près du ciel ; c’est le seul trait que l’enfant a laissé seul.",
+      "alt": "Un arbre au tronc double étend une ramure irrégulière sur deux côtés ; une seconde ramification plus fine se déploie sous le sol.",
+      "paths": "M46 74 L43 55 38 43 23 30 16 22 9 23 M38 43 L35 26 29 18 29 9 M23 30 L14 34 8 30 M35 26 L42 17 45 9 M52 74 L54 55 66 44 79 38 86 31 94 32 M66 44 L66 24 72 16 77 9 M79 38 L82 23 91 17 M66 24 L61 13 61 5 M47 69 L48 50 51 35 48 22 M46 74 L32 83 21 86 10 92 M32 83 L30 93 23 97 M52 74 L68 82 76 90 91 93 M68 82 L80 83 89 79 M50 74 L49 86 55 95 M48 78 L42 89 41 98",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "legacyName": "Arbre de vie",
+      "focus": [
+        48,
+        50
+      ]
+    },
+    {
+      "name": "La Graine à crochets",
+      "latin": "Semen Hamulatum",
+      "summary": "Une petite graine s’offre le voyage d’un animal qui l’ignore.",
+      "visual": "Bogue ovale à crochets irréguliers et fragment de laine.",
+      "region": "Canopée des Vivants",
+      "star": "Premier crochet",
+      "legend": "Une graine attendait au bord du chemin sans trouver de détour. Un animal passa son flanc tout près ; à la nuit, la graine était déjà au-delà des trois collines qu’elle croyait former l’horizon. Elle n’avait emporté de sa plante ni feuille ni ombre, seulement un grand besoin de terre. Quand une pluie la fit tomber de son manteau, elle trouva un creux neuf entre deux pierres. Elle y poussa très loin de la première colline et pourtant, quand l’animal revint, il reconnut la forme du chemin.",
+      "trivia": "Les fruits crochus de la bardane peuvent s’accrocher au pelage des animaux. Les animaux les emportent en s’éloignant, ce qui aide les graines à se disperser loin de la plante mère.",
+      "anecdote": "Dans le conte, l’animal a oublié sa destination, mais il reprend chaque automne exactement la même courbe du chemin.",
+      "alt": "Une bogue ovale porte des crochets de formes inégales. Un petit ruban de laine, dans le coin droit, reste accroché à l’un d’entre eux.",
+      "paths": "M44 21 Q28 23 21 37 Q20 50 28 64 Q42 80 59 78 Q78 71 80 52 Q76 33 65 26 Z M33 26 L27 15 23 16 21 22 M45 21 L43 9 48 5 54 7 M58 25 L63 11 68 13 69 18 M71 31 L83 21 89 24 85 30 M77 44 L90 34 96 38 93 45 M80 52 L92 51 97 55 93 60 M74 63 L84 73 79 79 76 75 M60 78 L67 91 62 96 57 94 M46 76 L42 91 36 94 32 91 M29 66 L19 75 13 72 15 66 M22 52 L9 57 5 53 7 47 M23 38 L13 32 14 26 20 26 M44 39 L55 49 45 66 M54 37 L65 48 61 63",
+      "sources": [
+        {
+          "title": "Royal Botanic Gardens, Kew : la bardane",
+          "url": "https://www.kew.org/read-and-watch/what-is-biomimicry"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "focus": [
+        89,
+        24
+      ]
+    },
+    {
+      "name": "La Racine sur le tronc tombé",
+      "latin": "Radix in Trunco",
+      "summary": "Un arbre renversé devient le sol provisoire d’un autre.",
+      "visual": "Souche en biseau, anneaux incomplets et jeune tige au-dessus.",
+      "region": "Lisière des Retours",
+      "star": "Sol prêté",
+      "legend": "Lorsque le vieil arbre tomba, les habitants de la lisière crurent avoir perdu une partie de l’horizon. Un hiver plus tard, un tout petit arbre apparut sur son flanc. Il grandit près des endroits où le bois cessait de résister à la pluie. Ses racines descendirent ensuite de part et d’autre et touchèrent la terre. Longtemps après la disparition du vieux tronc, le plus jeune conserva entre ses pieds un espace vide. Les habitants apprirent à lire ce tunnel comme un ancien passage prêté, pas comme une absence.",
+      "trivia": "Dans certaines forêts humides, des troncs en décomposition servent de supports à des semis. L’US Forest Service décrit ce rôle pour l’épicéa de Sitka, dont de jeunes pousses peuvent mieux s’établir sur du bois pourrissant.",
+      "anecdote": "Le jeune arbre imaginaire ne comble jamais le tunnel, afin que les petites bêtes continuent d’y traverser la lisière.",
+      "alt": "Un tronc tombé forme une diagonale basse, avec ses cernes visibles à gauche. Un jeune arbre au-dessus enjambe le bois de ses racines.",
+      "paths": "M12 63 L73 48 87 54 96 60 88 71 78 73 23 87 Z M12 63 Q5 69 8 77 Q14 88 23 87 Q30 84 27 75 Q25 65 12 63 Z M14 69 Q9 73 15 80 Q22 86 22 78 Q23 71 14 69 Z M30 66 L60 59 75 60 M30 74 L67 67 83 66 M52 53 L52 32 55 16 60 9 M52 39 L43 31 38 20 M54 31 L63 24 66 17 M55 21 L49 15 47 7 M52 53 L40 66 35 80 35 94 26 98 M52 53 L65 64 68 80 77 98 88 97",
+      "sources": [
+        {
+          "title": "USDA Forest Service, Picea sitchensis",
+          "url": "https://research.fs.usda.gov/feis/species-reviews/picsit"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "focus": [
+        52,
+        53
+      ]
+    },
+    {
+      "name": "Le Lichen à deux voix",
+      "latin": "Lichen Duarum Vocum",
+      "summary": "Un dessin où deux organismes apprennent à s’étendre ensemble.",
+      "visual": "Plaques lobées deux par deux autour d’un noyau étoilé.",
+      "region": "Lisière des Retours",
+      "star": "Point commun",
+      "legend": "Une voyageuse trouva sur la pierre deux motifs, l’un sombre et l’autre clair. Un hiver, elle dessina séparément leurs deux contours et n’obtint aucune forme qui puisse tenir sur sa page. Elle revint au printemps pour relever seulement la bordure qu’ils partageaient. Le résultat ressemblait à une côte entourée d’îles. Le carnet passa de main en main, sans que personne ne décide à qui appartenait vraiment le premier trait. Toute la beauté de la carte se trouvait justement à l’endroit où l’on hésitait.",
+      "trivia": "Un lichen associe un champignon à un partenaire capable de capter l’énergie de la lumière, comme une algue verte ou une cyanobactérie. Cette association peut former les plaques visibles sur certaines roches.",
+      "anecdote": "La première voyageuse, qui ne savait pas lire les cartes, conservait le carnet à l’envers pour mieux comparer les deux bordures.",
+      "alt": "Une plaque lobée aux bords irréguliers s’organise autour de deux grappes distinctes. Leurs nervures se rencontrent au centre, près d’un petit espace vide.",
+      "paths": "M9 49 Q3 30 17 29 L20 21 32 26 41 12 Q48 8 57 16 L58 26 72 20 84 24 84 35 95 43 91 54 98 65 86 69 83 81 72 88 63 80 51 95 42 89 33 92 25 80 12 78 16 65 6 62 Z M12 43 Q22 42 31 49 L41 45 49 52 63 47 70 54 87 50 M19 29 L30 36 41 31 49 42 59 33 70 35 M16 65 L31 66 35 80 48 76 53 61 62 69 78 64 83 81 M31 49 L30 60 40 65 49 52 M63 47 L68 44 75 45",
+      "sources": [
+        {
+          "title": "US Geological Survey, lichens et biocroûtes",
+          "url": "https://www.usgs.gov/publications/lichens-and-microfungi-biocrusts-structure-and-function-now-and-future"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "focus": [
+        49,
+        52
+      ]
+    },
+    {
+      "name": "La Feuille aux petites fenêtres",
+      "latin": "Folium Fenestellatum",
+      "summary": "Une feuille ouvre des fenêtres si petites que le ciel doit se pencher.",
+      "visual": "Limbe oblong, nervures de longueurs distinctes et pores par paires.",
+      "region": "Canopée des Vivants",
+      "star": "Petite fenêtre",
+      "legend": "Un enfant qui restait derrière la vitre en hiver imaginait qu’une feuille faisait de même lorsqu’on l’observait trop près. Il en dessina une, grande comme le toit, puis lui ajouta des fenêtres qui ne donnaient chacune que sur un peu d’air. Le printemps venu, il transporta son dessin sous l’arbre sans tracer de cadre tout autour. Une rafale le souleva juste assez pour qu’il aperçoive le ciel à travers les premières feuilles. Il comprit enfin ce que le dessin ne pouvait pas contenir : le vent traversait le toit.",
+      "trivia": "Les stomates sont de minuscules ouvertures que les plantes peuvent ouvrir ou fermer. Leur fonctionnement permet notamment l’entrée du dioxyde de carbone et contribue à réguler la quantité d’eau qui s’échappe de la feuille.",
+      "anecdote": "L’image dessinée sous l’arbre n’a jamais été punaisée : elle a continué à flotter près du banc.",
+      "alt": "Une feuille pointue monte en diagonale ; des nervures inégales rejoignent la nervure centrale. Quatre petites fenêtres en losange occupent les zones libres.",
+      "paths": "M8 85 Q19 53 37 34 Q58 12 91 9 Q90 40 69 61 Q47 83 16 85 Z M8 85 L3 94 M13 82 Q47 55 91 9 M42 56 L39 39 M52 46 L46 29 M62 36 L60 21 M50 49 L63 53 74 53 M35 63 L48 69 57 68 M25 72 L36 77 46 77 M27 46 L32 43 34 47 31 51 Z M65 20 L70 17 73 20 69 24 Z M65 45 L71 42 74 45 71 48 Z M40 71 L44 67 48 70 44 74 Z",
+      "sources": [
+        {
+          "title": "New York Botanical Garden, glossaire des stomates",
+          "url": "https://sweetgum.nybg.org/science/glossary/glossary-details/?irn=3231"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "focus": [
+        71,
+        48
+      ]
+    },
+    {
+      "name": "L’Œuf à la ligne claire",
+      "latin": "Ovum Rimae Lucidae",
+      "summary": "Un œuf fendu révèle une ouverture avant de révéler un habitant.",
+      "visual": "Coquille piriforme en deux demi-formes et fil de clarté.",
+      "region": "Lisière des Retours",
+      "star": "Coin de coquille",
+      "legend": "L’œuf ne bougea presque pas pendant toute la saison froide. Une fissure claire apparut un matin, si fine qu’elle ressemblait à la ligne du soleil sur un mur fermé. La gardienne voulut élargir le passage mais, en l’observant sans y toucher, elle vit la fente se déplacer de quelques graines de sable. Elle alla chercher de la paille et la déposa au sol autour de l’œuf. À la nuit, elle ne vit toujours pas qui en sortait. Elle entendit seulement la paille qui craquait sous le premier pas.",
+      "trivia": "La coquille du conte ne révèle pas de nom avant que son habitant ait marché tout seul. Pour cette raison les gardiennes parlent d’une fissure ou d’un seuil, jamais d’un portrait tracé à l’avance.",
+      "anecdote": "Dans le nid imaginaire, la nuit suivante elle laissa la lumière derrière elle, pour que le nouveau venu choisisse où regarder.",
+      "alt": "Une coquille pointue s’ouvre par une fissure en zigzag. Un éclat émerge du côté droit, et des brins tracés à la base suggèrent un nid.",
+      "paths": "M47 8 Q27 17 18 38 Q9 54 16 72 Q24 92 47 94 Q68 97 81 76 Q89 60 81 42 Q69 17 54 9 Z M16 53 L28 54 34 45 43 56 50 49 56 59 63 51 69 62 84 55 M34 45 L30 33 38 24 M56 59 L57 74 66 77 M68 60 L76 66 88 64 92 54 98 48 M17 80 L8 89 21 92 M33 92 L25 99 42 96 M64 94 L72 98 85 90",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        34,
+        45
+      ]
+    },
+    {
+      "name": "La Chrysalide du large",
+      "latin": "Chrysallis Aperturae",
+      "summary": "Une enveloppe étroite laisse deviner la place de deux ailes.",
+      "visual": "Fuseau côtelé et dissymétrique, attache haute, rabat naturel.",
+      "region": "Canopée des Vivants",
+      "star": "Suture",
+      "legend": "Accrochée sous une branche, la chrysalide semblait une graine qui avait oublié de tomber. Une enfant la dessina chaque matin. Elle ne pouvait rien voir de l’intérieur ; elle modifia donc surtout la place du vent et des feuilles dans ses dessins. Le jour où l’enveloppe se fendit, ses pages se mirent à raconter une tout autre histoire : le petit espace qu’elle avait pris pour du vide était exactement celui dont il fallait disposer pour laisser les ailes s’ouvrir sans toucher la branche.",
+      "trivia": "Dans ce conte, la chrysalide ne demande jamais à connaître sa future couleur. Elle demande seulement qu’on lui laisse de l’espace aux alentours, même quand son enveloppe paraît ne plus rien avoir à cacher.",
+      "anecdote": "Le carnet est resté ouvert à la page qui contient le plus grand espace blanc.",
+      "alt": "Une chrysalide pend d’une branche décentrée. Des courbes étroites en sculptent la surface et une fente basse s’ouvre en deux petits pans.",
+      "paths": "M13 18 Q43 11 72 17 Q87 15 97 10 M52 15 L52 26 Q64 28 69 44 Q73 62 61 82 L52 92 42 86 Q31 75 32 56 Q32 35 48 28 Z M48 28 Q40 51 46 68 L52 92 M56 29 Q62 50 56 68 L52 92 M36 46 Q50 40 68 44 M32 58 Q47 54 70 57 M36 72 L43 69 50 73 57 70 65 74 M52 92 L64 96 72 87 70 79 M42 86 L37 93 31 95",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        52,
+        92
+      ]
+    },
+    {
+      "name": "Le Tardigrade en veille",
+      "latin": "Tardigradus Quiescens",
+      "summary": "Une petite forme se replie sans renoncer à traverser le monde.",
+      "visual": "Corps segmenté, quatre paires de membres trapus, grain de mousse.",
+      "region": "Fossés de Poussière Vive",
+      "star": "Griffe d’eau",
+      "legend": "La poussière du ciel avait gardé une cuvette assez profonde pour recueillir un filet d’eau. Dans cette cuvette, un animal si petit qu’on le compara à une ombre décida de rester immobile. Il attendit la longue saison sèche, puis le passage de la première goutte. Lorsque celle-ci arriva, il reprit le contour que son corps avait laissé sur la poussière. Une enfant passant près de la cuvette ne vit rien bouger ; elle continua de marcher et remarqua seulement qu’elle faisait désormais de plus petits pas.",
+      "trivia": "Le Smithsonian étudie les tardigrades, de minuscules animaux parfois surnommés oursons d’eau. Certaines espèces peuvent supporter la déshydratation en entrant dans un état de dormance, puis reprendre leur activité avec le retour de l’eau.",
+      "anecdote": "Notre ourson fictif ne reprend pas sa route pour aller plus vite ; il veut rejoindre un grain de mousse qu’il avait laissé hors de portée.",
+      "alt": "Un petit animal arrondi est rythmé par des segments. Huit membres courts bordent son ventre et deux brins de mousse attendent près de sa tête.",
+      "paths": "M6 48 Q9 31 25 28 Q38 19 51 23 Q66 17 78 30 Q94 31 95 48 Q98 57 86 62 L81 70 82 78 75 80 70 73 72 63 65 65 60 77 52 80 49 74 53 64 47 65 40 76 33 76 29 69 34 63 28 61 24 72 15 73 12 67 17 59 Q6 60 6 48 Z M21 30 Q30 43 28 61 M38 24 Q45 44 42 67 M56 24 Q65 44 61 70 M74 28 Q80 41 77 64 M81 43 L88 42 M87 52 L95 49 M41 60 L45 69 49 69 M64 63 L68 71 72 71 M10 85 L10 91 17 96 M10 91 L4 91 M29 83 L27 92 31 99 M27 92 L21 96",
+      "sources": [
+        {
+          "title": "Smithsonian, recherches sur la résilience des tardigrades",
+          "url": "https://resilience.si.edu/story/tardigrade-zoo-biology-breakthroughs"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "focus": [
+        75,
+        80
+      ]
+    },
+    {
+      "name": "La Main et l’Empreinte",
+      "latin": "Manus Vestigii",
+      "summary": "Une main quitte la terre et laisse à une autre main la place de la rejoindre.",
+      "visual": "Paume ouverte, cinq rayons différents et seconde empreinte fragmentaire.",
+      "region": "Fossés de Poussière Vive",
+      "star": "Pouce de terre",
+      "legend": "Au bord d’une mare asséchée, une personne posa la main sur l’argile pour se relever. La forme resta visible plusieurs jours. Une autre personne, arrivée plus tard, y posa sa main sans chercher à en remplir tous les doigts. Elle sentit sous sa paume une différence de température entre la terre nue et la terre creusée. Elle releva la main doucement et s’éloigna à son tour. Le conte ne dit pas ce que ces personnes se seraient raconté. Il raconte seulement l’espace où leurs deux gestes pouvaient tenir ensemble.",
+      "trivia": "Les empreintes de cette fable n’enregistrent pas ce que les personnes se disent. Elles gardent la différence entre un appui qui aide à repartir et une main qui vient s’arrêter un instant à côté.",
+      "anecdote": "La deuxième trace était plus petite, mais c’est elle qui a rendu visible le bout du premier pouce.",
+      "alt": "Une main ouverte en diagonale montre cinq doigts aux longueurs différentes. Une seconde empreinte fragmentaire se dessine plus bas sans recouvrir la première.",
+      "paths": "M17 81 L26 65 13 55 7 48 11 41 18 42 31 51 33 34 28 18 30 11 35 10 40 14 47 33 50 35 49 18 52 8 58 8 61 13 61 34 64 39 69 24 74 16 80 19 82 24 77 43 80 47 86 40 92 40 96 45 94 51 83 66 70 75 59 85 58 96 25 96 Z M32 61 L43 60 51 70 55 84 M46 59 L53 55 66 56 74 64 M73 88 L79 79 91 72 M79 94 L88 85 98 83",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        11,
+        41
+      ]
+    },
+    {
+      "name": "Le Fil des Migrants",
+      "latin": "Filum Migrantium",
+      "summary": "Un vol avance en confiant la tête du mouvement à divers oiseaux.",
+      "visual": "Quatre oiseaux à profils distincts et fil brisé de leurs routes.",
+      "region": "Routes du Dernier Horizon",
+      "star": "Relais",
+      "legend": "Les oiseaux du ciel de l’Éternité avaient décidé de ne pas confier leur retour à un seul guide. Le premier connaissait la vallée ; une autre reconnaissait les collines au reflet de l’eau. Le dernier ne savait voir aucun de ces signes, mais il entendait la plage avant de l’apercevoir. Ils changèrent de place lorsque la lumière leur montra que le vent avait tourné. Sur la carte conservée depuis, on ne trouve aucune ligne centrale : seulement des trajectoires qui se rapprochent sans jamais se recouvrir.",
+      "trivia": "Dans ce voyage inventé, l’oiseau en tête n’est pas nécessairement celui qui sait où aller. C’est celui qui sait reconnaître assez tôt la partie du trajet qu’il peut confier à quelqu’un d’autre.",
+      "anecdote": "Le dernier oiseau reconnut le bruit de la plage de son enfance sans jamais l’avoir entendue depuis le ciel.",
+      "alt": "Quatre oiseaux varient leur angle et leur taille dans une montée en diagonale. Leurs sillages brisés convergent puis s’écartent.",
+      "paths": "M5 67 L16 60 23 61 31 57 35 61 31 65 27 67 19 66 12 72 Z M31 49 L42 37 48 35 52 42 64 34 69 36 59 45 53 48 44 47 38 53 Z M58 30 L65 23 73 25 80 19 88 17 93 21 86 24 79 25 72 32 66 30 Z M82 15 L88 8 95 7 98 9 95 12 92 12 88 17 Z M7 83 L18 79 30 79 43 72 53 63 67 60 M14 91 L26 87 39 87 51 80 62 70 78 65",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        48,
+        35
+      ]
+    }
+  ]
+}

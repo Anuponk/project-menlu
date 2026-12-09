@@ -1,0 +1,260 @@
+{
+  "title": "Légendes de la musique",
+  "identity": "Encre violette, traits or pâle et roses de scène. Chaque hommage est un objet ou un geste inventé; les personnes réelles ne figurent que dans les notices sourcées, sans visage, enregistrement ni paroles.",
+  "colors": [
+    "#FFD3B8",
+    "#D19AFF"
+  ],
+  "constellations": [
+    {
+      "name": "Le Cerf-volant des syllabes",
+      "latin": "Draco Syllabarum",
+      "summary": "Un cerf-volant portant des syllabes sans dictionnaire.",
+      "visual": "Grand cerf-volant losange avec centre croisé et queue de papillons séparés; une trajectoire en pointes file vers la gauche.",
+      "region": "La Galerie des Voix · secteur Toile-d'Écoute (imaginaire)",
+      "star": "Toile-d'Écoute",
+      "legend": "À sa première répétition, une chanteuse du ciel perdit les paroles qu'elle avait apprises. Elle ne s'arrêta que le temps de voir un enfant faire monter son cerf-volant. Puis elle suivit sa queue avec la voix en choisissant les syllabes au moment où le vent tournait. Les spectateurs répétèrent le dernier bruit qu'ils avaient reconnu. Le cerf-volant changea de direction au lendemain du concert et la chanteuse laissa les syllabes changer aussi. Le ciel ne garda qu'un nœud de corde pour marquer leur premier rendez-vous.",
+      "trivia": "Ella Fitzgerald est connue notamment pour le scat, une forme d'improvisation vocale qui emploie des syllabes plutôt que des paroles ordinaires. Le Smithsonian met aussi en avant la précision de sa justesse et de son rythme.",
+      "anecdote": "Anecdote imaginaire : Sur le casier de la chanteuse, on a retrouvé un papillon de papier avec une note : « ne surtout pas relire avant demain ».",
+      "alt": "Grand cerf-volant losange avec centre croisé et queue de papillons séparés; une trajectoire en pointes file vers la gauche.",
+      "paths": "M54 10 L80 35 52 66 27 37 Z M54 10 L51 42 52 66 M27 37 L51 42 80 35 M52 66 Q52 72 45 76 Q40 80 44 86 L53 92 M42 76 L37 71 36 80 45 79 50 75 55 79 M43 86 L34 82 35 90 44 89 51 84 54 88 M24 26 L13 22 17 17 9 14 M26 55 L16 60 17 66 8 68",
+      "focus": [
+        51,
+        42
+      ],
+      "sources": [
+        {
+          "title": "Smithsonian Music · Ella Fitzgerald",
+          "url": "https://music.si.edu/spotlight/ella-fitzgerald"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Trompette du retour",
+      "latin": "Tuba Reditus",
+      "summary": "Une trompette garde une réserve d'air pour une deuxième voix.",
+      "visual": "Trompette horizontale, pavillon à droite et tube replié à gauche; trois pistons courts s'élèvent au-dessus de la tubulure.",
+      "region": "La Galerie des Voix · secteur Piston-Lune (imaginaire)",
+      "star": "Piston-Lune",
+      "legend": "Pendant un échange à la fenêtre, une voisine entendit une trompette jusqu'à ce qu'elle lui donne envie de répondre. À sa première tentative, elle prit trop d'air et sa note alla s'écraser au fond du rideau. La trompette reprit la phrase plus bas. Cette fois, la voisine garda un peu de souffle en réserve et tint un son derrière le premier, assez doux pour les distinguer tous les deux. Le public imaginaire jugea ce souffle partagé plus précieux que le dernier éclat de cuivre.",
+      "trivia": "Le Smithsonian conserve une trompette ayant appartenu à Louis Armstrong. Sa notice rappelle comment le sentiment de swing, les variations mélodiques et le jeu improvisé de ce musicien ont marqué la manière d'interpréter le jazz.",
+      "anecdote": "Anecdote imaginaire : On n'a jamais écrit de fanfare pour cette fenêtre : elle continuait de jouer seulement lorsqu'une seconde personne avait quelque chose à dire.",
+      "alt": "Trompette horizontale, pavillon à droite et tube replié à gauche; trois pistons courts s'élèvent au-dessus de la tubulure.",
+      "paths": "M11 45 L19 45 22 50 53 50 68 45 89 30 92 32 92 66 89 68 68 55 26 59 Q18 57 20 68 Q22 77 32 78 L53 78 Q68 78 68 66 L64 59 M26 59 Q23 62 25 68 Q26 72 34 72 L53 72 Q61 72 62 66 L62 61 M34 50 L34 37 31 37 31 33 40 33 40 37 37 37 37 50 M46 50 L46 33 43 33 43 29 52 29 52 33 49 33 49 50 M57 49 L57 38 54 38 54 34 63 34 63 38 60 38 60 48 M88 39 L88 59",
+      "focus": [
+        48,
+        38
+      ],
+      "sources": [
+        {
+          "title": "Smithsonian Music · Louis Armstrong",
+          "url": "https://music.si.edu/story/louis-armstrong"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "L'Estrade sans plafond",
+      "latin": "Tribuna Sub Caelo",
+      "summary": "Une tribune extérieure ouvre ses marches au premier rang.",
+      "visual": "Estrade ouverte, six marches dissymétriques, petit pupitre au sommet et faisceau en éventail qui s'élève librement.",
+      "region": "La Galerie des Voix · secteur Marche-Claire (imaginaire)",
+      "star": "Marche-Claire",
+      "legend": "La chanteuse du conte arriva devant une salle verrouillée. Elle passa la main sur la dernière marche et se rendit compte que, dans cette position, le ciel lui renvoyait sa voix au lieu de l'arrêter. Les gens s'approchèrent des deux côtés et laissèrent l'escalier assez libre pour que les passants puissent les rejoindre. Elle chanta en vers courts, sachant qu'une partie des auditeurs portait encore ses paniers. À la dernière note, personne ne chercha à refermer la porte qui aurait dû les séparer.",
+      "trivia": "En 1939, Marian Anderson chanta en plein air au Lincoln Memorial après s'être vu refuser une salle à Washington. Le Smithsonian documente ce concert et conserve un ensemble vestimentaire qui lui est associé.",
+      "anecdote": "Anecdote imaginaire : Le premier menuisier à demander un devis pour la tribune avait dessiné trois portes; les visiteurs conservèrent seulement les marches.",
+      "alt": "Estrade ouverte, six marches dissymétriques, petit pupitre au sommet et faisceau en éventail qui s'élève librement.",
+      "paths": "M13 86 L24 86 24 78 37 78 37 70 48 70 48 62 58 62 58 55 72 55 89 66 89 76 81 76 81 85 72 85 72 92 13 92 Z M24 78 L81 85 M37 70 L89 76 M48 62 L89 66 M55 54 L54 45 64 43 69 47 68 55 M51 37 L30 24 21 24 M62 35 L61 13 65 9 M72 36 L82 19 90 17",
+      "focus": [
+        51,
+        62
+      ],
+      "sources": [
+        {
+          "title": "Smithsonian · Marian Anderson and the Concert at the Lincoln Memorial",
+          "url": "https://music.si.edu/story/marian-anderson-and-concert-lincoln-memorial"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Pont des trois voix",
+      "latin": "Pons Trivocalis",
+      "summary": "Trois arches tendent une seule ligne au-dessus de l'eau.",
+      "visual": "Pont de profil à trois arches de tailles inégales, tablier oblique, piles hautes et trois ondes détachées en dessous.",
+      "region": "La Galerie des Voix · secteur Arche-Forte (imaginaire)",
+      "star": "Arche-Forte",
+      "legend": "Les chanteurs n'avaient pas la même route pour rentrer. Au pied du pont, l'un d'eux reprit la phrase très droite qu'il connaissait, et les deux autres la changèrent avant même d'avoir atteint l'autre rive. Le gardien crut d'abord qu'ils s'éloignaient les uns des autres parce que chaque arche renvoyait un son différent. Il s'assit au milieu du tablier et comprit qu'ils se donnaient seulement de la place. Au matin, il dessina le pont sans égaliser les arches, pour que l'on voie mieux où deux voix pouvaient soutenir la troisième.",
+      "trivia": "La Library of Congress présente Sister Rosetta Tharpe comme une grande interprète de gospel dont la manière de mêler notamment blues et jazz a influencé d'autres artistes, du gospel au rock.",
+      "anecdote": "Anecdote imaginaire : Après chaque fête, le gardien redessinait les petites vagues pour tenir compte des voix qu'il avait entendues passer.",
+      "alt": "Pont de profil à trois arches de tailles inégales, tablier oblique, piles hautes et trois ondes détachées en dessous.",
+      "paths": "M12 37 L39 33 65 36 88 31 90 44 76 47 65 49 39 47 13 53 Z M13 53 L17 72 25 71 Q30 49 43 51 Q54 55 55 72 L62 72 Q65 53 76 52 Q86 51 88 68 L94 68 90 44 M25 71 L25 79 M55 72 L55 79 M62 72 L62 80 M17 83 Q32 78 45 85 M49 84 Q60 81 69 86 M74 84 Q85 79 93 86",
+      "focus": [
+        48,
+        58
+      ],
+      "sources": [
+        {
+          "title": "Library of Congress · Women on the Recording Registry",
+          "url": "https://www.loc.gov/programs/national-recording-preservation-board/recording-registry/descriptions-and-essays/women-on-the-recording-registry/"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Les Deux roues du break",
+      "latin": "Gemina Rota",
+      "summary": "Deux roues ne tournent pas au même pas mais se répondent.",
+      "visual": "Deux plateaux obliques décalés sur une planche ouverte, chacun à sillon polygonal, reliés par une petite coulisse sous le centre.",
+      "region": "La Galerie des Voix · secteur Coulisse-Pouce (imaginaire)",
+      "star": "Coulisse-Pouce",
+      "legend": "La personne qui gardait la musique de la cour vit un danseur interrompre son mouvement juste avant son saut. Au lieu de rallonger le morceau entier, elle regarda les deux roues qui lui faisaient face et reprit la seule mesure où le danseur avait repris son élan. Au tour suivant, une autre personne entra déjà dans la figure. Leurs pieds ne se touchèrent jamais. La planche du dessin est restée ouverte sur un côté pour laisser passer ceux dont le mouvement n'a pas encore trouvé le bon moment.",
+      "trivia": "Le Smithsonian conserve une platine utilisée par Grandmaster Flash. Cet objet documente le travail d'un pionnier du hip-hop qui employait des disques et des platines comme outils de performance musicale, et non seulement pour écouter.",
+      "anecdote": "Anecdote imaginaire : Les deux roues n'ont pas la même ligne de sillon : on les avait dessinées pendant que les danseurs revenaient dans le cercle par des côtés différents.",
+      "alt": "Deux plateaux obliques décalés sur une planche ouverte, chacun à sillon polygonal, reliés par une petite coulisse sous le centre.",
+      "paths": "M11 46 L39 32 60 38 69 66 36 78 13 71 Z M23 46 L36 37 49 42 53 55 47 66 33 72 21 66 17 55 Z M28 49 L36 43 43 46 47 55 42 62 34 65 27 61 24 55 Z M55 37 L62 23 78 17 91 23 96 41 92 55 77 65 62 60 55 49 Z M64 37 L70 27 79 24 88 29 91 42 87 51 77 56 68 53 63 44 Z M49 75 L81 68 83 75 52 83 Z M59 77 L64 70 70 71 68 77 Z",
+      "focus": [
+        54,
+        56
+      ],
+      "sources": [
+        {
+          "title": "Smithsonian Music · Platine de Grandmaster Flash",
+          "url": "https://music.si.edu/object-day/turntable-used-grandmaster-flash"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Verre contre la vitre",
+      "latin": "Vitrum Contra Vitrum",
+      "summary": "Un verre s'écarte de la fenêtre jusqu'à renvoyer sa propre voix.",
+      "visual": "Fenêtre haute traversée par quatre traits sonores, verre à pied en diagonale détaché devant le cadre, lignes brisées sans éclats dangereux.",
+      "region": "La Galerie des Voix · secteur Point-d'Impact (imaginaire)",
+      "star": "Point-d'Impact",
+      "legend": "Dans la maison de verre, tout le monde se croyait à l'abri du dehors. Une joueuse plaça un verre devant la fenêtre plutôt que de tirer les rideaux. Elle n'en fit pas sortir une mélodie confortable : elle joua assez net pour que le reflet déserte les coussins et se montre du côté de la rue. Les personnes à l'intérieur se retournèrent. L'une alla ouvrir; une autre s'assit pour entendre la fin. Dans le ciel, on peut encore distinguer le petit écart où la voix cessa de revenir seulement à qui l'avait lancée.",
+      "trivia": "La Library of Congress conserve dans son registre national un enregistrement de Nina Simone paru en 1964. La notice montre comment une chanson peut dénoncer directement l'injustice raciale sans renoncer à un jeu musical construit.",
+      "anecdote": "Anecdote imaginaire : La fenêtre est restée sans rideau après la représentation, mais la joueuse a laissé le verre à la personne chargée du nettoyage.",
+      "alt": "Fenêtre haute traversée par quatre traits sonores, verre à pied en diagonale détaché devant le cadre, lignes brisées sans éclats dangereux.",
+      "paths": "M13 25 L55 17 67 70 22 80 Z M18 31 L51 24 59 65 25 73 Z M35 27 L43 70 M21 50 L54 44 M53 47 L67 34 82 37 79 49 71 56 66 57 69 73 79 76 80 79 64 84 62 81 66 74 61 58 57 54 Z M62 40 L61 30 71 23 M67 31 L77 20 85 21 M79 58 L91 52 96 55 M77 63 L91 65 95 70",
+      "focus": [
+        58,
+        46
+      ],
+      "sources": [
+        {
+          "title": "Library of Congress · Women on the Recording Registry",
+          "url": "https://www.loc.gov/programs/national-recording-preservation-board/recording-registry/descriptions-and-essays/women-on-the-recording-registry/"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Métier aux chemins croisés",
+      "latin": "Tela Itinerum",
+      "summary": "Quatre fils traversent un cadre et retiennent des histoires différentes.",
+      "visual": "Cadre de métier vertical irrégulier, quatre fils en zigzag, navette allongée en travers et trois franges pendantes.",
+      "region": "La Galerie des Voix · secteur Navette-Violette (imaginaire)",
+      "star": "Navette-Violette",
+      "legend": "La voisine chantait sur le pas de sa porte quand une tisseuse lui demanda si elle pouvait conserver le chemin de sa voix. Au lieu de lui faire recommencer, elle lança sa navette de travers et détendit un des fils. Le dessin ne ressembla pas à la voisine; il rappela la façon dont ses pas s'arrêtaient près de la maison avant de continuer. Chaque personne du voisinage ajouta un fil en racontant la route qu'elle faisait les jours de pluie. La tisseuse laissa les extrémités sortir pour que d'autres puissent en prendre une.",
+      "trivia": "Le Museo Violeta Parra documente et transmet le travail de l'artiste chilienne dans plusieurs domaines, notamment la broderie sur toile de jute, dite arpillera, la peinture à l'huile et la sculpture en argile.",
+      "anecdote": "Anecdote imaginaire : La seule frange interdite de coupe appartient au fil que le plus jeune voisin a oublié de terminer.",
+      "alt": "Cadre de métier vertical irrégulier, quatre fils en zigzag, navette allongée en travers et trois franges pendantes.",
+      "paths": "M16 19 L81 17 85 73 18 76 Z M22 23 L75 21 78 69 24 71 Z M30 22 L31 69 30 87 35 92 M43 22 L44 70 44 90 M56 21 L58 69 59 85 63 90 M69 21 L70 69 70 91 M23 28 L34 38 45 29 56 36 69 29 76 38 M24 48 L36 56 47 47 60 58 70 50 77 58 M38 45 L59 42 72 45 63 51 41 52 Z M48 46 L61 45",
+      "focus": [
+        60,
+        49
+      ],
+      "sources": [
+        {
+          "title": "Museo Violeta Parra · Mémoire du musée 2023",
+          "url": "https://www.museovioletaparra.cl/wp-content/uploads/2024/10/Memoria-Anual-2023.pdf#page=42"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Mouchoir de l'assemblée",
+      "latin": "Sudarium Audientiae",
+      "summary": "Un tissu en suspension dessine plusieurs places d'écoute.",
+      "visual": "Mouchoir souple aux quatre coins irréguliers, pli diagonal et trois franges, entouré de deux demi-arcs bas.",
+      "region": "La Galerie des Voix · secteur Coin-Plié (imaginaire)",
+      "star": "Coin-Plié",
+      "legend": "Après le départ des invités, un mouchoir resta près de la place la plus reculée. Une personne le déplia pour trouver des mots griffonnés au fond, puis découvrit que les plis formaient seulement les sièges où sa voisine avait changé de place pendant le chant. Elle suspendit le tissu devant la lumière pour que ces déplacements restent visibles sans étiquette. Au concert suivant, les auditeurs bougèrent encore lorsqu'une phrase se fit plus douce, et le tissu grandit sans que l'on ait à prendre de nouvelles mesures.",
+      "trivia": "L'Institut du monde arabe a consacré une exposition à Oum Kalsoum. Pour comprendre le rayonnement de la chanteuse, elle mettait en regard des extraits de concerts, des témoignages et les réactions du public.",
+      "anecdote": "Anecdote imaginaire : Le tissu a été lavé plusieurs fois sans que s'efface le premier pli de la dernière rangée.",
+      "alt": "Mouchoir souple aux quatre coins irréguliers, pli diagonal et trois franges, entouré de deux demi-arcs bas.",
+      "paths": "M18 29 Q41 28 56 17 Q64 27 80 34 L89 62 Q71 64 53 84 Q33 68 11 67 Z M19 30 Q31 43 48 58 Q56 66 53 84 M56 17 Q60 42 76 53 L89 62 M19 69 L24 77 M27 72 L33 80 M36 76 L43 85 M11 22 Q2 34 6 50 M89 31 Q98 45 95 57 M49 58 L59 52 67 58 61 66 Z",
+      "focus": [
+        47,
+        59
+      ],
+      "sources": [
+        {
+          "title": "Institut du monde arabe · Oum Kalsoum",
+          "url": "https://www.imarabe.org/fr/agenda/expositions-musee/oum-kalsoum"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Fil des mains à distance",
+      "latin": "Filum Manus Remotae",
+      "summary": "Deux mains en suspension dessinent une note de part et d'autre d'un fil.",
+      "visual": "Paume basse ouverte vers le haut et doigts verticaux venant d'en haut; un long fil dessine une sinusoïde oblique dans l'espace qui les sépare.",
+      "region": "La Galerie des Voix · secteur Creux-du-Geste (imaginaire)",
+      "star": "Creux-du-Geste",
+      "legend": "Dans la Galerie des Voix, on avait tendu un fil pour empêcher les mains de se rejoindre. Des visiteurs le prenaient pour une règle de silence. Une joueuse, pourtant, leva ses doigts de chaque côté et attendit que le fil dessine une petite vague à mi-hauteur. Les gens de la première rangée essayèrent ensuite de classer ces gestes de haut en bas; ils s'arrêtèrent quand ils constatèrent que les doigts les plus discrets produisaient la plus grande différence. Le ciel garda surtout l'espace entre eux, intact comme une note à jouer.",
+      "trivia": "Le Smithsonian conserve le programme d'un concert donné en 1941 à Columbia University par Paul Robeson et Clara Rockmore, qui y est présentée comme interprète du thérémine. Le tracé n'est pas une reproduction du programme.",
+      "anecdote": "Anecdote imaginaire : Un premier dessin reliait les doigts au fil; la joueuse demanda qu'on efface ces deux traits avant de l'accrocher.",
+      "alt": "Paume basse ouverte vers le haut et doigts verticaux venant d'en haut; un long fil dessine une sinusoïde oblique dans l'espace qui les sépare.",
+      "paths": "M10 73 L25 72 35 62 44 61 47 64 41 70 58 68 64 71 59 75 55 75 69 76 70 80 63 81 53 81 57 85 54 88 36 87 30 85 10 87 Z M73 10 L71 22 63 29 58 38 60 41 65 39 72 32 70 44 72 50 76 47 79 38 78 49 82 51 85 48 86 41 88 44 91 42 91 32 98 18 Z M13 56 Q24 40 37 51 Q48 61 55 46 Q59 35 46 30 Q34 24 44 15 M37 51 L37 53 M55 46 L57 46 M46 30 L44 31",
+      "focus": [
+        50,
+        51
+      ],
+      "sources": [
+        {
+          "title": "Smithsonian · Programme du concert de Paul Robeson et Clara Rockmore à Columbia",
+          "url": "https://americanhistory.si.edu/collections/object/nmah_667877"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Corolle des hauteurs",
+      "latin": "Corolla Altitudinum",
+      "summary": "Une corolle de voix s'ouvre en étages différents.",
+      "visual": "Fleur évasée à cinq pétales étagés au sommet, gorge profonde à deux plis et longue tige infléchie avec une feuille.",
+      "region": "La Galerie des Voix · secteur Pétale-Haut (imaginaire)",
+      "star": "Pétale-Haut",
+      "legend": "Pour atteindre le son le plus haut du morceau, la chanteuse du conte n'étira pas d'abord le cou. Elle laissa tomber chaque note basse sur un pétale dégagé, puis reprit du souffle pendant que les plus jeunes du premier rang comptaient les étages sur leurs doigts. En haut, le son se tint assez peu de temps pour que chacun puisse y poser un souvenir avant de le perdre. La fleur s'ouvrit entièrement à ce moment et ne se referma qu'en gardant trois hauteurs différentes jusque dans sa tige.",
+      "trivia": "Le Smithsonian conserve une photographie de la chanteuse péruvienne Yma Sumac lors d'une prestation au Constitution Hall de Washington. La corolle de l'atlas est un symbole inventé, sans reproduction de cette photographie ou de sa tenue.",
+      "anecdote": "Anecdote imaginaire : La jardinière de scène essaie encore de mesurer la plante avec un carnet à musique plutôt qu'avec une règle.",
+      "alt": "Fleur évasée à cinq pétales étagés au sommet, gorge profonde à deux plis et longue tige infléchie avec une feuille.",
+      "paths": "M49 73 Q53 58 41 51 Q26 44 23 33 Q37 31 42 39 Q35 24 42 12 Q50 18 53 32 Q54 20 63 15 Q69 26 65 38 Q74 32 83 38 Q79 48 65 54 Q55 58 55 73 Z M42 39 Q43 50 51 56 Q59 47 65 38 M53 32 Q53 40 51 56 M50 74 Q48 84 41 92 M52 79 Q62 70 72 77 Q67 87 48 87 Z M20 26 L14 19 16 15 M85 34 L92 29 94 24",
+      "focus": [
+        47,
+        33
+      ],
+      "sources": [
+        {
+          "title": "Smithsonian · Yma Sumac à Constitution Hall",
+          "url": "https://www.si.edu/object/archives/components/sova-nmai-ac-117-ref27"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    }
+  ]
+}

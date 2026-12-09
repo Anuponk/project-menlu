@@ -1,0 +1,103 @@
+# #1249 · Journal de reprise — chapitres III à X
+
+Ce journal permet de reprendre le chantier depuis un autre poste ou une autre session
+sans refaire ce qui est fait. Il est mis à jour avant chaque opération longue, après
+chaque merge et à la fin de chaque lot. Référence produit : EPIC
+[#1249](https://github.com/Anuponk/project-menlu/issues/1249), lots #1263 à #1269.
+
+Dernière mise à jour : **9 décembre 2026**, session 1.
+
+## État global
+
+| Lot | Issue | État | Branche / PR |
+|---|---|---|---|
+| 1 · Catalogue 80 aventures / 800 constellations | #1263 | **en cours** : 1 aventure nouvelle sur 16 rédigée et dessinée | `content/1263-catalogue-800` (poussée, sans PR) |
+| 2 · Validation artistique, éditoriale, droits | #1264 | pas commencé | — |
+| 3 · Célébrations | #1265 | pas commencé | — |
+| 4 · Intégration V2 | #1266 | pas commencé (analyse faite, voir « Points durs ») | — |
+| 5 · Générateur | #1267 | **en cours** : pilote écrit, candidats en préparation | `feat/1267-expansion-grids` (poussée, sans PR) |
+| 6 · Pilote chapitre III | #1268 | pas commencé | — |
+| 7 · Chapitres IV à X | #1269 | pas commencé | — |
+
+Rien n'est fusionné, rien n'est déployé, aucune migration appliquée. `main` au
+démarrage : `484e42c3`.
+
+## Décisions prises (session 1)
+
+- **Identifiants.** Les 64 aventures livrées gardent leurs identifiants (`Cxx-A01` à
+  `A08`). Les deux nouvelles de chaque chapitre sont `A09` et `A10`. L'ordre de jeu est
+  porté par `adventureOrder` dans `catalog/chapters.json`, pas par l'identifiant : une
+  aventure finale (« Grand n'importe quoi », « La Dernière Lumière », « Futur lointain »)
+  reste jouée en dernier.
+- **Nouvelles aventures.** C03 Transports farfelus, Météo capricieuse · C04 Voix et
+  chœurs, Bals et danses · C05 Soignants, Bâtisseurs · C06 Cinéma muet (jouée en
+  premier), Comédie musicale · C07 Montagnes et volcans, Mers et îles · C08 Siècle des
+  Lumières (après Renaissance), Ère numérique (après XXe siècle) · C09 Songes des bêtes,
+  Rêves éveillés · C10 La Mémoire, L'Harmonie (après Le Chaos).
+- **Textes de chapitre.** Les mentions « huit » aventures des textes d'introduction et de
+  finale sont passées à « dix ».
+- **Format des grilles.** 8×8 conservé (décision du propriétaire pour le chapitre II,
+  essai des formats du 3 décembre : cases de 20 px en 9×9 sur un écran de 320 px).
+- **Courbe de difficulté.** Score `lumen-logic-v1`. Chaque chapitre repart plus bas que
+  la fin du précédent puis remonte : niveau d'ouverture 150 (C03) à 157 (C10), +4,5 par
+  position d'aventure, pics plafonnés à 215 comme au chapitre II. Dernière aventure du
+  jeu : 197,5. Respirations internes inchangées (rythme #640).
+- **Seuils de diversité.** Ceux du chapitre II, inchangés (0,75 / 0,75, voisins 0,6).
+- **Position de jeu, pas identifiant.** Les grilles sont générées par chapitre et position
+  (1 à 10). L'assemblage dira quelle aventure occupe quelle position.
+
+## Outils et commandes
+
+Clone de travail : frais, `core.autocrlf=false`. Deux arbres : catalogue et générateur.
+
+```sh
+# Catalogue (Python 3.12, voir scripts/requirements.txt)
+cd docs/design/lumen-expansion
+python scripts/compile_figures.py            # 800 fiches JSON + SVG depuis catalog/
+python scripts/contact_sheets.py 3 9         # planche de contact d'une aventure
+python scripts/validate.py --strict          # contrôle structurel complet
+
+# Grilles (Node 22+), branche feat/1267-expansion-grids
+node scripts/expansion-grids.mjs warm --chapters 3-10 --jobs 6 --cache <dossier hors dépôt>
+node scripts/expansion-grids.mjs generate --chapter 3 --cache <même dossier>
+node scripts/expansion-grids.mjs status
+```
+
+- `warm` ne retient rien : il remplit un cache de lignées (mêmes graines, mêmes grilles)
+  pour que plusieurs processus préparent les candidats en parallèle.
+- `generate` fait autorité : séquentiel, chapitre après chapitre, chaque grille comparée
+  aux 1 880 grilles publiées et à toutes celles retenues avant elle. Un fichier par
+  position (`scripts/generated/expansion/chapter-NN/position-NN.json`) ; une position
+  déjà écrite n'est jamais refaite. Le résultat est le même avec ou sans cache.
+- Graine du chantier : **1249**. Graine d'une tentative :
+  `1249 × 10⁷ + aventure × 10⁵ + case × 100 + tentative`, aventure = `(chapitre − 1) × 10 + position − 1`.
+
+## Mesures
+
+- Position 1 du chapitre III, à blanc : 189 candidates pour 100 retenues, 200 s sur un
+  cœur (8 rejetées comme trop proches du Ciel réel ou du chapitre II).
+- Chapitre II pour mémoire : 156 s à 946 s par aventure selon le niveau visé.
+
+## Points durs repérés pour l'intégration (#1266)
+
+1. **Taille de la sauvegarde.** Mesure du 4 décembre : 822 Ko à 1 880 quêtes, plafond
+   serveur 2 Mio. À 9 880 quêtes, le format actuel dépasse le plafond. Un format
+   d'enregistrement plus compact par quête, ou un stockage découpé, est nécessaire avant
+   toute ouverture. À concevoir et tester avant la migration.
+2. **Chargement.** `canonical-quests.js` importe les grilles au démarrage (506 Ko pour le
+   chapitre II). Huit chapitres de plus demandent un chargement par chapitre, à la demande.
+3. **Contrats serveur.** Le chapitre II a demandé une migration de 473 Ko (règles de
+   quêtes, liste d'autorisation, classements, révision de catalogue). Huit fois plus ici.
+4. **Contrat astronomique.** `AGENTS.md` interdit d'inventer des coordonnées d'étoiles ;
+   les figures C03+ sont des dessins de fiction, comme celles du chapitre II. L'adaptateur
+   doit les distinguer explicitement du ciel réel.
+
+## Prochaines actions, dans l'ordre
+
+1. Rédiger et dessiner les 15 aventures nouvelles restantes (`catalog/chapter-NN/adventure-09.json`
+   et `-10.json`), planche de contact relue pour chacune.
+2. Adapter `validate.py`, `render_atlas.py`, `render_html.py`, les storyboards et les
+   maquettes à 10 aventures ; régénérer atlas, archives et rapport strict à 800.
+3. Quand `warm` est terminé : `generate --chapter 3`, puis audit indépendant et rapport du
+   chapitre III (commandes `audit` et `report` à écrire dans `expansion-grids.mjs`).
+4. Audit éditorial et juridique des 800 (#1264), registre des droits.

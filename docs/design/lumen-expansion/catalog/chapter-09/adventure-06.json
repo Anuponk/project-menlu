@@ -1,0 +1,210 @@
+{
+  "title": "Illusions",
+  "identity": "Le même fil se lit de deux manières. Les compositions font jouer le bord, le fond et les recouvrements ; lavande froide face au vert d'eau, étoiles principales généralement placées sur le point où le regard hésite.",
+  "colors": [
+    "#BEB6FA",
+    "#97DFC8"
+  ],
+  "constellations": [
+    {
+      "name": "Clef ou bec",
+      "latin": "Clavis Vel Rostrum",
+      "region": "Croisée des Lectures",
+      "star": "Demi-Dent",
+      "summary": "Une silhouette hésite entre un oiseau au repos et une vieille clé.",
+      "visual": "Bec triangulaire, œil relié au contour et dents libres sur le cannelage.",
+      "alt": "Une longue pointe droite surmonte deux dents carrées. De l'autre côté, une boucle ovale porte un petit angle en guise d'œil.",
+      "paths": "M12 41 Q17 22 33 21 Q48 20 57 34 L89 37 96 44 77 48 77 55 70 55 70 49 62 49 62 60 55 61 54 50 Q47 63 32 64 Q17 61 12 41 Z M24 40 Q36 30 43 40 L37 44 28 46 Z M20 51 L29 56 41 54 M65 42 L91 44",
+      "legend": "On posa la clef sur un rebord en pensant qu'elle rouillerait. Au bout d'une nuit, on commença à appeler l'oiseau qui se trouvait à sa place. La clef ne s'était pas déplacée ; un enfant avait seulement laissé sur elle un morceau de papier qui lui donna un regard. Le matin le vent retira le papier. On put de nouveau ouvrir la serrure, mais personne ne cessa de lui réserver des miettes.",
+      "trivia": "Le gardien de la croisée raconte qu'une demi-dent suffit à faire rentrer une clé à la maison. Un bec de même longueur, lui, peut encore picorer.",
+      "anecdote": "La petite ligne triangulaire du côté gauche change de rôle quand on tourne la main.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        64,
+        51
+      ]
+    },
+    {
+      "name": "Îlot de la tasse blanche",
+      "latin": "Insula Poculi",
+      "region": "Halte des Reflets",
+      "star": "Bord de Sel",
+      "summary": "Une tasse et une île se partagent la même ligne de rivage.",
+      "visual": "Double ligne en coupe, poignée en grotte et arbustes très bas.",
+      "alt": "Le contour d'une tasse penche vers la droite. Des rochers rejoignent son anse, et une ligne de végétation suit le bord opposé.",
+      "paths": "M12 45 L23 42 39 44 54 41 70 43 83 40 86 47 79 56 70 70 55 77 40 77 24 68 18 58 Z M83 40 Q98 29 99 42 Q99 55 85 60 L79 56 M18 51 L35 56 59 53 83 49 M28 42 L32 33 38 32 42 44 M47 43 L51 30 55 24 59 25 64 37 66 43 M30 70 L22 76 41 83 57 82 72 77 68 71",
+      "legend": "On leur demandait depuis toujours si la tasse avait sauvé les marins ou si les marins l'avaient inventée. Il y eut une seule personne pour répondre qu'elle avait attendu que l'eau monte pour distinguer l'anse. Juste avant, elle ne voyait qu'un passage entre deux pierres. Elle mit la tasse à sécher dehors et les deux histoires s'éloignèrent ensemble dans son odeur de sel. Elle n'essaya plus de les séparer en lavant la vaisselle.",
+      "trivia": "Dans cet îlot imaginaire, un bateau entre à marée basse en suivant l'anse. À marée haute il suit l'ombre qu'elle pose derrière elle jusqu'à la grotte.",
+      "anecdote": "Les rochers à fleur d'eau servaient autrefois à porter la tasse pleine.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        20,
+        59
+      ]
+    },
+    {
+      "name": "Ligne du roseau double",
+      "latin": "Arundo Duplex",
+      "region": "Berges du Plan Enchevêtré",
+      "star": "Tige en Retard",
+      "summary": "Deux roseaux semblent s'échanger leur tige au milieu d'un fil d'eau.",
+      "visual": "Deux longues tiges à feuilles étendues, croisements au sol dans une bande d'eau brisée.",
+      "alt": "Deux tiges penchées dans des directions opposées se croisent près de l'eau. De longues feuilles encadrent la jonction par paires décalées.",
+      "paths": "M27 81 L29 65 34 47 51 24 51 15 47 10 43 13 43 21 51 24 M62 84 L57 66 48 43 37 24 35 15 29 11 25 15 27 23 37 24 M34 47 Q25 35 12 31 L18 40 28 48 34 47 M48 43 Q56 37 74 31 L63 42 48 50 M29 65 Q19 55 12 55 L21 64 29 67 M57 66 Q65 53 84 54 L73 63 57 70 M11 83 L31 81 44 85 62 84 77 87 90 83",
+      "legend": "Une peintre de la rivière dessina d'abord les deux tiges, ensuite les feuilles. Elle hésita assez longtemps devant le second roseau pour que celui-ci se penche au vent. La peintre posa sa toile et se rendit compte qu'elle n'avait pas besoin de remettre les tiges à leur place. Elle pouvait suivre la feuille qu'elle connaissait et retrouver la continuité dans le dessin. Elle laissa la petite erreur comme marque de l'endroit où l'eau avait changé de côté.",
+      "trivia": "Les berges du récit empruntent des traits au pinceau quand il passe tout près. Les tiges ne changent pas de racine, mais leurs reflets peuvent s'en choisir d'autres.",
+      "anecdote": "Sur le dessin originaire, l'une des feuilles était simplement une correction.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        48,
+        42
+      ]
+    },
+    {
+      "name": "Papillon des deux visages",
+      "latin": "Papilio Vultuum",
+      "region": "Feuille des Profils",
+      "star": "Nez au Bord",
+      "summary": "Les deux ailes d'un papillon bordent chacune une figure de profil.",
+      "visual": "Ailes puissamment asymétriques, bords intérieurs en profils ouverts, petites antennes courtes.",
+      "alt": "Des ailes ouvertes s'écartent d'un corps étroit. Près de lui, deux lignes pointues peuvent se lire comme des profils tournés vers le vide.",
+      "paths": "M50 33 Q33 10 19 14 Q9 19 12 36 L23 47 Q14 53 20 67 L29 83 40 76 45 64 50 53 M52 32 Q69 12 85 18 Q94 26 88 39 L77 49 Q88 54 80 66 L75 78 66 85 59 76 54 66 51 53 M50 33 L47 45 51 53 52 43 52 32 57 23 M50 33 L45 25 M34 28 L38 35 35 41 43 45 39 49 42 54 38 58 41 67 M67 29 L62 39 66 44 58 48 62 51 59 55 65 60 64 69",
+      "legend": "Dans l'atelier des ailes, on demandait aux apprentis de connaître deux prénoms avant de finir le premier trait. L'un d'eux choisit des personnes qu'il n'avait jamais vues et dessina leurs profils sur deux morceaux de carton. La nuit le vent joignit les cartons sur le dos d'un papillon. Dès lors, il suffisait d'écarter les ailes pour que deux inconnus regardent ensemble un espace que personne n'avait voulu leur dessiner auparavant.",
+      "trivia": "Le papillon est imaginaire, mais sa règle dans le conte est précise : les visages disparaissent quand les ailes se touchent. Ils rentrent séparément derrière les antennes.",
+      "anecdote": "Les fragments de carton furent repliés à la tombée du jour.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        58,
+        48
+      ]
+    },
+    {
+      "name": "Toit devenu proue",
+      "latin": "Tectum Ad Proram",
+      "region": "Passage du Pignon",
+      "star": "Chevron d'Étrave",
+      "summary": "Un toit orienté vers le haut se transforme en bateau quand on redescend le regard.",
+      "visual": "Double triangle d'architecture, grande coque visuelle au-dessous du seuil.",
+      "alt": "Un pignon compose la partie supérieure. Trois facettes sous le seuil font lire une coque relevée sur la droite.",
+      "paths": "M8 53 L16 46 28 32 47 16 66 27 81 40 91 45 93 54 83 61 70 76 51 85 34 82 16 74 9 63 Z M16 46 L33 52 54 48 69 54 83 50 M8 53 L23 61 47 63 68 63 83 61 M28 32 L47 44 66 27 M33 52 L37 59 44 59 42 53 Z M23 61 L27 71 50 77 69 73 M70 76 L81 72 91 74",
+      "legend": "Le charpentier attendait la rivière depuis le premier clou. Il plaça les chevrons comme pour un pignon, puis laissa sous eux une coque que les ouvriers prirent pour un plancher. Quand les eaux s'installèrent autour de l'ouvrage, le toit ne se mouilla pas. Il se laissa seulement regarder autrement. On le vit filer au-dessus de la crue, avec le clou du pignon devant et les ouvriers qui s'échangeaient des planches comme des rames.",
+      "trivia": "Dans le quartier inventé, on installe parfois une marche au-dessus des toits. Elle sert de relai quand on a déjà aperçu la coque mais perdu la proue.",
+      "anecdote": "L'étoile principale marque le seul chevron qu'on n'a pas déplacé après la crue.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        48,
+        16
+      ]
+    },
+    {
+      "name": "Tunnel de craie",
+      "latin": "Canalis Cretae",
+      "region": "Trottoir des Sauts Courts",
+      "star": "Échappée Blanche",
+      "summary": "La surface d'un trottoir s'écarte devant une corde qu'un enfant a dessinée.",
+      "visual": "Lignes de fuite vers un petit motif carré et dalles irrégulières en trapèzes.",
+      "alt": "Une perspective en tranches étroites converge vers un petit carré. Trois traits du trottoir ressortent du cadre de gauche.",
+      "paths": "M12 86 L24 64 35 48 44 36 48 27 51 23 60 23 64 27 68 38 77 53 84 70 95 89 M24 64 L52 59 84 70 M35 48 L53 46 77 53 M44 36 L56 35 68 38 M48 27 L55 28 64 27 M51 23 L53 17 61 17 63 22 M12 86 L50 75 95 89 M5 60 L24 64 M20 47 L35 48 M33 37 L44 36",
+      "legend": "Sur le trottoir, une enfant dessina une corde droite entre deux dalles. Les autres lui dirent qu'elle était bien trop courte pour sauter. Mais à mesure qu'on se baissait, les dalles semblaient continuer vers un petit tunnel au fond du trait. Ils réussirent leur premier saut sans passer dans le dessin, en regardant l'endroit où leurs pieds quitteraient le sol. La craie resta là, prête pour des jambes à peine plus grandes.",
+      "trivia": "Différents sauts servent à mesurer le tunnel du récit. Ceux qui vont vers le carré clair sont dessinés par un trait de plus ; les autres courbent la corde.",
+      "anecdote": "L'échappée blanche reste visible à trois dalles du bout de corde.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        55,
+        24
+      ]
+    },
+    {
+      "name": "Entonnoir du contre-sens",
+      "latin": "Infundibulum Contrarium",
+      "region": "Galerie de la Profondeur",
+      "star": "Goulot Haut",
+      "summary": "On ne sait pas si ce grand entonnoir absorbe le ciel ou le rejette.",
+      "visual": "Entonnoir haut et biaisé, cercles ouverts de plus en plus petits autour d'un tube.",
+      "alt": "Une bouche elliptique se resserre en quatre arcs jusqu'à un tube incliné ; des traits sortent dans deux directions opposées.",
+      "paths": "M13 29 Q36 15 68 17 Q87 18 92 27 Q84 38 61 43 Q38 47 19 42 L13 29 M19 42 L31 53 43 59 51 69 54 78 61 84 69 80 63 72 60 61 65 51 77 40 92 27 M35 50 Q53 50 78 40 M43 59 Q53 60 65 51 M51 69 L60 61 M57 83 L53 92 M64 85 L64 96 M71 82 L77 88 M24 27 L34 24 51 23 68 24 80 28",
+      "legend": "Un observateur voulut écouter le premier bruit du ciel. Il installa devant sa fenêtre un gros entonnoir, mais ne sut pas dans quel sens l'orienter. La nuit les grands bruits y arrivèrent par le bord étroit ; les petits par le plus large. Il renonça à choisir entre l'écoute et la parole. Au matin, on put entendre depuis la rue les deux sons, mêlés juste assez pour aider un voisin à ouvrir sa fenêtre.",
+      "trivia": "La galerie imaginaire range les entonnoirs parmi les instruments à deux oreilles. Une oreille s'approche d'une extrémité et entend le souvenir de l'autre quand l'air se tasse.",
+      "anecdote": "Le goulot étroit incliné montre le sens que l'observateur essaya en dernier.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        68,
+        80
+      ]
+    },
+    {
+      "name": "Losanges qui se rencontrent",
+      "latin": "Rhombi Concordes",
+      "region": "Carrefour des Rainures",
+      "star": "Diagonale Pacifiée",
+      "summary": "Deux formes qui paraissent disjointes se recollent le long d'un trait oblique.",
+      "visual": "Figures imbriquées à bords interrompus, comme deux carreaux séparés par un chanfrein.",
+      "alt": "Deux losanges allongés se croisent en biais. Une mince trame les relie par de brefs décrochements plutôt que par une arête droite.",
+      "paths": "M10 55 L37 24 63 40 41 68 10 55 M34 26 L44 20 71 37 68 46 57 53 M41 68 L48 74 68 51 65 46 M32 63 L28 73 58 89 89 61 67 46 M58 89 L63 91 95 62 91 56 77 45 M48 74 L55 77 60 72 57 67 M68 51 L74 55 71 61 65 62 60 72 M42 43 L52 48 46 55 41 53 36 49 Z",
+      "legend": "Deux carreaux se disputaient le seul coin du carrefour où passait la lumière. Une apprentie tenta en vain de les coller bord à bord, puis elle détacha le petit rabot qu'elle portait à la ceinture. En changeant le biais de leur rainure, elle trouva un autre raccord. Quelques pas de côté suffirent pour le voir. Les carreaux gardèrent chacun leur coin au soleil, sans avoir besoin de garder le même bord au milieu.",
+      "trivia": "Le carrefour fictif fabrique ses angles à partir de la manière dont on le traverse. Une diagonale ne rejoint pas toujours une autre diagonale au même endroit.",
+      "anecdote": "Une trace de rabot demeure près du décrochement le plus étroit.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        63,
+        62
+      ]
+    },
+    {
+      "name": "Paravent des oiseaux semblables",
+      "latin": "Velarium Avium",
+      "region": "Atelier des Trois Pans",
+      "star": "Plume Mise de Côté",
+      "summary": "Trois oiseaux sont presque cachés par les pans d'un même paravent.",
+      "visual": "Paravent de trois panneaux vus de biais et trois silhouettes d'oiseaux de détail croissant.",
+      "alt": "Une rangée de cadres plissés cache trois profils d'oiseau, du plus petit à gauche au plus arrondi à droite.",
+      "paths": "M12 29 L34 39 51 27 73 38 89 29 91 75 72 86 50 72 33 84 12 74 Z M34 39 L33 84 M51 27 L50 72 M73 38 L72 86 M17 54 L21 49 25 50 29 47 28 53 25 56 19 58 M38 59 L43 52 46 51 50 47 48 55 45 59 38 62 M77 63 L81 52 85 51 88 55 84 58 88 60 86 65 80 68 M25 66 L29 68 26 72 M65 52 L67 58 64 63",
+      "legend": "L'oiseleur dessinait chaque jour le même profil avec un peu plus de place sous le bec. À la fin il ne sut plus lequel était son premier oiseau. Une amie lui offrit un paravent et il posa le même jour un dessin sur chaque pan. Debout d'un côté, on ne distinguait que deux oiseaux. Assis de l'autre, on pouvait suivre de près celui qui se cachait entre les cadres et ne ressemblait à rien de connu.",
+      "trivia": "Le troisième pan du paravent fictif s'ouvre plus lentement que les autres. L'oiseau qu'il porte choisit de montrer son œil seulement si les deux autres ont déjà bougé.",
+      "anecdote": "Une ligne de pli remplace la plume du milieu.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        65,
+        59
+      ]
+    },
+    {
+      "name": "Échelle pour poisson",
+      "latin": "Scala Piscium",
+      "region": "Atelier des Reflets à Marches",
+      "star": "Échelon de Nage",
+      "summary": "Des échelons glissent dans le reflet d'un poisson sans se mouiller.",
+      "visual": "Poisson oblique, corps long et échelons décalés vers le côté opposé.",
+      "alt": "Un poisson vu de profil croise une échelle en train de s'effacer. Les premières traverses restent droites, les dernières épousent sa courbe.",
+      "paths": "M20 53 L10 39 14 57 9 71 22 65 Q50 84 74 65 L88 58 94 52 86 45 Q55 30 31 44 Z M74 50 L77 48 80 50 77 53 Z M39 49 L47 39 52 35 60 37 M45 58 L51 61 55 56 60 60 64 55 M27 87 L30 73 35 66 42 60 50 56 59 52 64 44 65 32 69 23 M45 91 L48 80 51 72 56 65 59 61 M30 73 L51 72 M35 66 L56 65 M45 84 L28 82",
+      "legend": "Le menuisier posa son échelle au-dessus du bassin et quitta l'atelier. Un poisson prit les traverses réfléchies pour des sillages plus sûrs que l'eau noire près du fond. En suivant la première, il aperçut une petite ouverture dans la bâche, au niveau de son ancienne cachette. Le menuisier retrouva plus tard dans le reflet un trait qui n'avait pas de jambe droite. Il ne le répara pas : l'eau retrouvait ainsi le chemin du poisson.",
+      "trivia": "L'échelle de cette fable ne se monte qu'à reculons si l'on nage sous elle. Le premier échelon à franchir se trouve donc tout près de l'œil.",
+      "anecdote": "Une traverse a quitté complètement le bois pour rester sur la nageoire.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        42,
+        61
+      ]
+    }
+  ]
+}

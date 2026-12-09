@@ -1,0 +1,210 @@
+{
+  "title": "Objets improbables",
+  "identity": "Jaune électrique sur bleu de porcelaine. Coupes et profils familiers, avec un défaut à la place du détail attendu.",
+  "colors": [
+    "#ffd176",
+    "#82dbff"
+  ],
+  "constellations": [
+    {
+      "name": "Chaussette perdue",
+      "latin": "Caliga Fugitiva",
+      "summary": "Le témoin le mieux informé de tout ce qui disparaît au lavage.",
+      "visual": "Grande chaussette coudée ; pointillés de couture au talon et bord ondulé en haut.",
+      "region": "Buanderie sans gravité",
+      "star": "Maille du Duo",
+      "legend": "À la sortie de la machine, une seule chaussette revint. L'autre avait déposé une lettre entre deux boutons. Elle expliquait qu'elle voulait découvrir à quoi ressemblait un pied qui n'avait pas besoin d'aller travailler. On la retrouva sur une comète, en train de servir de poche à un galet. Sa jumelle lui envoya un mot pour réclamer son tour. Elles ont depuis inventé la garde alternée de la paire, ce qui explique pourquoi il y a toujours un pied nu à la maison.",
+      "trivia": "Les boutons fictifs de cette buanderie se rangent par vitesse de fuite. Le bouton lent a une selle en tissu pour les aiguilles fatiguées.",
+      "anecdote": "Une épingle a été décorée pour avoir livré la lettre sans piquer personne.",
+      "alt": "Grande chaussette coudée ; pointillés de couture au talon et bord ondulé en haut.",
+      "paths": "M24 13 Q41 7 59 13 L58 42 Q54 56 60 64 Q65 67 78 69 Q95 71 95 82 Q92 94 75 94 L49 91 Q37 89 28 77 L22 61 Q20 49 24 36 Z M26 23 Q39 19 57 24 M27 64 Q42 62 51 80 L48 90 M77 70 Q68 79 73 92 M30 28 L29 36 30 45",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        27,
+        64
+      ]
+    },
+    {
+      "name": "Grille-pain intergalactique",
+      "latin": "Tostator Intermundanus",
+      "summary": "À peine la tartine saute-t-elle qu'elle arrive dans le ciel suivant.",
+      "visual": "Grille-pain rectangulaire à fente inclinée, tartine bondissante et petit levier sur le flanc.",
+      "region": "Station du déjeuner",
+      "star": "Miette Zénith",
+      "legend": "Le premier grille-pain intergalactique fonctionnait exactement comme le vôtre, sauf que les tartines arrivaient avec une demi-journée de retard. Cela n'aurait dérangé personne si une exploratrice n'avait versé son miel sur une tartine envoyée par ses voisins du futur. Pour éviter les erreurs, le toaster reçut un levier supplémentaire. Désormais on peut choisir « peu doré », « très doré » ou « pas encore inventé ». Les deux premiers réglages sont testés ; le troisième vient avec un petit papier pour écrire la date du déjeuner.",
+      "trivia": "À la station fictive, une tartine qui revient sans beurre est considérée comme un courrier vide. Elle peut être renvoyée sans affranchir de nouveau.",
+      "anecdote": "L'équipe laisse un bol sous le toaster pour récupérer les miettes du futur.",
+      "alt": "Grille-pain rectangulaire à fente inclinée, tartine bondissante et petit levier sur le flanc.",
+      "paths": "M15 54 L28 44 73 44 89 52 91 77 Q91 86 81 88 L20 88 Q11 87 11 78 Z M23 55 L76 55 82 52 M88 58 L98 59 98 64 91 64 M20 88 L18 94 27 94 29 88 M75 88 L77 94 86 94 84 88 M38 38 L38 26 Q28 20 36 11 Q48 4 62 11 Q71 15 64 25 L64 38 Z M45 48 L51 46 59 47",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        48,
+        10
+      ]
+    },
+    {
+      "name": "Théière de l’apocalypse",
+      "latin": "Thearia Ultima",
+      "summary": "Un bec verseur qui annonce la fin du monde, puis se ravise si on remet de l'eau.",
+      "visual": "Corps rond de théière, bec brisé à gauche, poignée à droite et vapeur en zigzag.",
+      "region": "Antichambre du dernier goûter",
+      "star": "Sifflet Terminus",
+      "legend": "Le premier sifflement de la théière annonça un grand tremblement. Le plafond frémit. Le deuxième fit tomber une cuillère et deux visiteurs sous la table. À ce moment seulement, quelqu'un souleva le couvercle : plus d'eau. On remplit la théière, on expira et on servit tout le monde. Depuis, chaque nouveau propriétaire reçoit le même conseil dans la notice : si le ciel semble sur le point de finir, vérifiez d'abord le niveau. Il se peut que l'univers réclame simplement une autre tasse.",
+      "trivia": "L’antichambre est une invention. On y utilise les cuillères comme aiguilles d’horloge, mais uniquement lorsque le sucre ne risque pas de fondre et de retarder le service.",
+      "anecdote": "La tasse fêlée avait inscrit « fin du monde » sur la soucoupe, en tout petit.",
+      "alt": "Corps rond de théière, bec brisé à gauche, poignée à droite et vapeur en zigzag.",
+      "paths": "M29 56 Q40 40 66 47 Q81 53 81 72 Q76 91 48 92 Q28 88 25 73 L15 64 3 43 22 46 31 57 M80 54 Q99 49 98 67 Q95 80 79 80 M33 48 Q42 40 52 40 L55 34 61 35 63 41 68 47 M53 25 L43 19 55 15 49 8 62 4 M46 90 L45 96 68 96 69 89",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        58,
+        35
+      ]
+    },
+    {
+      "name": "Parapluie troué",
+      "latin": "Umbella Perforata",
+      "summary": "Il choisit une seule goutte et la laisse repartir vers le ciel.",
+      "visual": "Dôme de parapluie crénelé, mât courbe et ouverture en losange dans la toile.",
+      "region": "Averse de précision",
+      "star": "Goutte Franchise",
+      "legend": "Le marchand vendait son parapluie comme neuf avec « une ouverture de ventilation ». Le premier client déplia l'objet sous la pluie et resta sec partout, sauf sur le bout du nez. Il s'entêta, déplaça le manche de quelques doigts et recueillit la goutte dans un dé à coudre. Ainsi naquit le premier pluviomètre de poche du quartier. Le marchand remboursa le tissu manquant ; l'acheteur lui offrit un dé rempli à ras bord, daté, comme on remet un diplôme au hasard.",
+      "trivia": "Le pluviomètre fictif distingue la pluie fine de la pluie hésitante. Pour la seconde, la goutte pend au bord de la toile jusqu’à ce qu’on arrête de la regarder.",
+      "anecdote": "Le magasin a vendu des trous au détail pendant trois semaines.",
+      "alt": "Dôme de parapluie crénelé, mât courbe et ouverture en losange dans la toile.",
+      "paths": "M8 53 Q14 29 30 23 Q43 16 53 17 Q75 19 90 37 L96 55 Q78 43 68 54 Q56 44 48 55 Q34 43 25 55 Q15 47 8 53 Z M53 17 L53 10 M48 55 L48 80 Q50 94 62 89 Q69 87 68 79 M58 34 L64 27 72 34 65 40 Z M65 44 Q60 50 66 54 Q72 52 65 44",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        65,
+        34
+      ]
+    },
+    {
+      "name": "Réveil insomniaque",
+      "latin": "Horologium Pervigil",
+      "summary": "Il surveille le dormeur pour être sûr qu'il dort vraiment.",
+      "visual": "Réveil rond sur deux pieds obliques, deux cloches dissemblables et aiguille décalée.",
+      "region": "Veille des draps froissés",
+      "star": "Minute Blême",
+      "legend": "Ce réveil a commencé à se réveiller toutes les nuits avant son propriétaire. D'abord pour vérifier l'heure, ensuite pour vérifier que l'heure n'avait pas bougé pendant qu'il la vérifiait. Épuisé, le propriétaire dessina une fenêtre au-dessus du cadran. Il y peignit trois lunes et une phrase : « Si personne ne bouge, laisse venir le matin. » Le réveil hésita entre deux sonneries. Puis il se tut et écouta sa propre petite aiguille démarrer sa première vraie promenade dans le noir.",
+      "trivia": "Dans la veille fictive, le bouton d’arrêt prend des vacances quand on le presse trois fois. Une couette peut alors assurer l’intérim, mais seulement quelques minutes.",
+      "anecdote": "La grande cloche prétend avoir inventé le jour de congé pour objets bruyants.",
+      "alt": "Réveil rond sur deux pieds obliques, deux cloches dissemblables et aiguille décalée.",
+      "paths": "M24 64 Q19 35 47 28 Q78 26 83 56 Q86 78 65 85 Q38 93 24 64 Z M34 85 L25 96 17 94 26 78 M71 82 L79 94 90 94 81 74 M26 39 L16 31 Q18 16 34 13 L46 24 41 30 M70 32 L76 22 Q91 17 96 28 L84 41 M50 41 L51 59 68 67 M42 47 L35 48 M62 43 L65 43",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        51,
+        59
+      ]
+    },
+    {
+      "name": "Brosse à dents royale",
+      "latin": "Peniculus Regalis",
+      "summary": "Elle demande la révérence aux molaires avant de monter sur le lavabo.",
+      "visual": "Brosse diagonale, rangées de dents en peigne et petit manche orné d’une couronne.",
+      "region": "Salle des dentifrices",
+      "star": "Émail Premier",
+      "legend": "La brosse royale refusait de visiter la molaire du fond sans être présentée. Le dentiste engagea donc une petite cloche, deux gobelets et un miroir pour organiser les entrées. La première molaire fit une révérence, qui ne se voyait pas. La brosse joua le jeu et arriva jusque derrière, où une miette cherchait un appartement depuis jeudi. On chassa la miette avec beaucoup de dignité. Le soir, le souverain trouva devant sa porte un mot demandant simplement de se laisser faire deux minutes.",
+      "trivia": "Dans cette salle fictive, les bulles de dentifrice s'appellent des chambellans. Elles peuvent faire une annonce importante, mais repartent toujours avant que la réponse soit connue.",
+      "anecdote": "Le miroir est le seul à pouvoir dire qu'il a vu la révérence.",
+      "alt": "Brosse diagonale, rangées de dents en peigne et petit manche orné d’une couronne.",
+      "paths": "M17 81 L61 40 62 28 82 8 89 15 71 36 70 45 26 92 20 91 Z M63 29 L57 24 64 19 70 23 M69 22 L63 17 70 12 76 17 M75 16 L71 10 78 5 84 10 M24 73 L13 70 13 56 22 60 28 50 34 62 42 60 L36 68 M27 81 L51 58",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        26,
+        60
+      ]
+    },
+    {
+      "name": "Valise sans fond",
+      "latin": "Capsa Abyssea",
+      "summary": "Une valise qui conserve les voyages au lieu des vêtements.",
+      "visual": "Valise entrouverte à poignée, intérieur en terrasse et trois petits souvenirs suspendus.",
+      "region": "Gare des bagages profonds",
+      "star": "Clé du Quai",
+      "legend": "Un contrôleur demanda à un voyageur d'ouvrir sa valise. Sous trois chemises apparurent le quai où il avait pris le train, un chien qui aboyait depuis la veille et une pluie fine venue du mauvais dimanche. Le voyageur expliqua qu'il rapportait ses vacances à quelqu'un qui n'avait pas pu partir. Le contrôleur ne trouva aucune catégorie pour ce bagage. Il tamponna donc le billet à l'envers, ferma doucement la valise et conseilla de sortir d'abord le chien, qui avait besoin de courir.",
+      "trivia": "La gare fictive pèse les souvenirs sur une balance dont le plateau descend pour les oublis. Un souvenir lourd n’est pas nécessairement celui qui prend le plus de place.",
+      "anecdote": "La poignée du bagage a été retrouvée un soir à l'arrivée, bien avant la valise.",
+      "alt": "Valise entrouverte à poignée, intérieur en terrasse et trois petits souvenirs suspendus.",
+      "paths": "M12 52 L29 40 81 40 94 56 88 86 13 86 Z M12 52 L94 56 M29 40 L21 17 75 15 81 40 M39 16 L39 8 59 8 61 15 M25 63 L80 65 73 74 36 73 Z M36 73 L47 80 69 79 73 74 M22 84 L22 54 M85 84 L86 55 M55 27 L58 22 62 28 58 34 Z",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        56,
+        22
+      ]
+    },
+    {
+      "name": "Télécommande fugitive",
+      "latin": "Praeceptor Fugiens",
+      "summary": "Une petite télécommande caracole loin du canapé.",
+      "visual": "Télécommande fine en diagonale, trois touches, ailes arrière évoquant un départ précipité.",
+      "region": "Fossé des coussins",
+      "star": "Bouton Partir",
+      "legend": "Pendant des années, la télécommande avait regardé défiler des documentaires de voyage. Un soir, elle glissa du canapé, traversa le tapis et sauta dans une chaussure posée près de la porte. La famille chercha sous les coussins, derrière le poste et au milieu des chips. Le lendemain, on retrouva une carte écrite à la télécommande : « Soleil, beau temps, aucun programme. » Elle revient parfois pour les soirées cinéma, mais insiste pour qu'on lui laisse choisir l'heure de fin.",
+      "trivia": "Dans le fossé fictif, toutes les télécommandes sont invitées aux vacances une fois par an. Les coussins leur servent de frontières simplement administratives.",
+      "anecdote": "La chaussure a demandé à figurer au générique comme véhicule secondaire.",
+      "alt": "Télécommande fine en diagonale, trois touches, ailes arrière évoquant un départ précipité.",
+      "paths": "M28 66 L67 13 Q74 7 83 14 L89 21 Q93 26 87 36 L51 83 Q43 94 35 87 L26 79 Q22 75 28 66 Z M61 30 L72 21 81 27 72 38 Z M54 43 L59 42 64 47 59 53 52 50 Z M42 62 L47 55 53 59 49 66 Z M29 73 L14 60 8 65 19 81 M44 88 L34 98 22 91 27 84",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        71,
+        22
+      ]
+    },
+    {
+      "name": "Caddie volant",
+      "latin": "Carrus Aerius",
+      "summary": "Un panier à roulettes cherche un parking dans les nuages.",
+      "visual": "Caddie de profil, cadre incliné et roues en étoiles, voile en haut du panier.",
+      "region": "Parking des courants",
+      "star": "Roue d’Air",
+      "legend": "Un caddie s'échappa du supermarché grâce à un courant d'air entre deux portes automatiques. Sa roue tordue le fit tourner en rond jusqu'au dessus des nuages. Il y découvrit un parking aux lignes blanches qui bougeaient comme des poissons. Au lieu de pousser la poignée, on lui demanda de lâcher prise. Le caddie attend désormais que les jetons tombent de la pluie. Il en rend toujours un de plus, pour remercier les clients de ne pas l'attacher.",
+      "trivia": "Le parking fictif possède des places pour courants ascendants, mais pas pour les paniers trop chargés. On y resserre les bagages avec de la ficelle de nuage.",
+      "anecdote": "Une boîte de petits pois a exigé le poste de copilote.",
+      "alt": "Caddie de profil, cadre incliné et roues en étoiles, voile en haut du panier.",
+      "paths": "M12 33 L25 31 32 65 84 65 94 35 27 35 M31 60 L82 59 M39 35 L45 65 M58 35 L59 64 M76 35 L72 65 M33 65 L39 76 79 76 M41 77 L34 83 39 91 47 88 49 81 Z M75 77 L68 83 72 91 80 92 84 84 80 79 Z M45 33 Q40 19 54 9 Q78 7 83 22 Q59 18 61 33",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        60,
+        44
+      ]
+    },
+    {
+      "name": "Chaise à trois pieds",
+      "latin": "Sella Tripoda",
+      "summary": "Avec un pied en moins, elle refuse néanmoins de prendre parti.",
+      "visual": "Chaise vue de trois quarts, dossier à barreaux et trois pieds éloignés, quatrième coin dans le vide.",
+      "region": "Salon des équilibres",
+      "star": "Pied Du Large",
+      "legend": "Cette chaise avait perdu un pied pendant une discussion où chacun voulait avoir le dernier mot. Le menuisier la mesura puis renonça à la réparer : plus personne ne s'asseyait aussi prudemment sur les autres sièges. Les visiteurs commencèrent à y déposer leurs histoires embarrassantes. Elles restaient en équilibre au milieu de l'assise, même celles qui penchaient beaucoup du côté de l'exagération. La chaise servit ainsi toute une saison avant que le pied perdu ne revienne pour demander de ses nouvelles.",
+      "trivia": "Dans le salon fictif, laisser une chaise vide constitue un vrai choix de place. Il existe même des champions qui réussissent à ne pas la remplir de linge.",
+      "anecdote": "Le pied absent a remis une carte postale sans adresse de retour.",
+      "alt": "Chaise vue de trois quarts, dossier à barreaux et trois pieds éloignés, quatrième coin dans le vide.",
+      "paths": "M22 13 L68 11 75 49 90 59 73 72 33 69 15 58 21 13 Z M21 49 L73 49 M28 17 L27 47 M42 16 L42 47 M57 15 L62 48 M20 62 L18 86 11 89 10 84 16 58 M33 69 L36 94 30 96 27 68 M73 72 L78 94 84 92 80 66",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        33,
+        69
+      ]
+    }
+  ]
+}

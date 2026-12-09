@@ -1,0 +1,231 @@
+{
+  "title": "Personnalités historiques",
+  "identity": "Les tracés ont la patine de petits objets conservés : pièces frappées, traces d’imprimerie, fragments et actes publics. L’or désigne les objets transmis, pas les titres ni les visages.",
+  "colors": [
+    "#d9aa67",
+    "#ffe3a2"
+  ],
+  "constellations": [
+    {
+      "name": "La Monnaie sans effigie",
+      "latin": "Moneta Sine Vultu",
+      "summary": "Une pièce imaginaire en tranche conserve le dessin d’une vague.",
+      "visual": "Disque irrégulier en biais, bord inégal, entrelacs maritime au centre, aucun portrait.",
+      "region": "Cabinet des Monnaies",
+      "star": "Tranche-Mate",
+      "legend": "La petite monnaie aurait dû voyager dans la poche du marchand. Elle glissa dans le tablier du graveur, qui la retourna avant d’y inscrire par mégarde une vague au lieu du sceau attendu. Les habitants du port choisirent de la conserver pour raconter les passages du fleuve. Au bout d’une génération ils se disputaient encore le nom de celle à qui elle avait appartenu, mais chacun reconnaissait la courbe au milieu.",
+      "trivia": "L’Art Institute of Chicago conserve un tétradrachme antique à l’effigie de Cléopâtre VII. Le catalogue du musée rappelle qu’un portrait monétaire poursuit des objectifs qui ne se réduisent pas à la ressemblance.",
+      "anecdote": "La pièce de la légende est fictive, et sa vague ne reprend aucun dessin figurant sur cette monnaie réelle.",
+      "alt": "Un disque monétaire incliné à tranche épaisse montre une vague au milieu et plusieurs courts traits décoratifs en bordure.",
+      "paths": "M11 45 14 32 26 21 41 16 60 17 75 23 89 34 94 49 90 60 80 72 64 79 46 81 30 77 17 66 10 54Z M11 54 15 67 30 82 48 88 64 85 81 79 92 66 95 52 M25 48 Q39 34 48 46 Q60 63 72 41 Q76 35 81 38 M26 55 Q40 44 49 55 Q62 70 76 51 M21 33 25 39 M31 26 33 31 M50 23 51 27 M70 26 67 31 M81 32 78 36 M27 66 31 63 M49 71 49 67 M70 67 67 63",
+      "focus": [
+        48.0,
+        46.0
+      ],
+      "sources": [
+        {
+          "title": "Art Institute of Chicago, tétradrachme de Cléopâtre VII",
+          "url": "https://publications.artic.edu/roman/api/epub/480/510/print_view"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "legacyName": "Cléopâtre"
+    },
+    {
+      "name": "Les Terrasses du midi",
+      "latin": "Gradus Meridiei",
+      "summary": "Des terrasses étagées ménagent des passages jusqu’au soleil.",
+      "visual": "Trois terrasses asymétriques en perspective, vues sans sculpture, rampes claires en diagonale.",
+      "region": "Escalier des Maisons Hautes",
+      "star": "Angle-Ocre",
+      "legend": "Au milieu de l’édifice inachevé, les ouvrières s’aperçurent que leurs rampes donnaient sur le mur et privaient la cour de lumière. L’une posa un miroir au sol ; une autre y fit asseoir l’enfant qui gardait leurs outils. L’enfant indiqua un côté que les plans n’avaient pas prévu. Ils changèrent l’escalier, et pendant des années les visiteuses descendirent par le chemin même sur lequel on croyait qu’il fallait monter.",
+      "trivia": "Le Metropolitan Museum documente le temple funéraire d’Hatchepsout à Deir el-Bahari, en Égypte. Le sanctuaire central de sa terrasse supérieure était dédié au dieu Amon-Rê.",
+      "anecdote": "Le parcours et les ouvrières de la légende sont inventés ; les terrasses lumineuses ne reproduisent pas le plan du monument.",
+      "alt": "Trois terrasses superposées, décentrées vers le haut, sont reliées par des rampes obliques sans statues.",
+      "paths": "M7 64 49 40 95 54 95 69 55 90 7 76Z M7 64 55 78 95 54 M55 78 55 90 M24 49 47 28 79 36 87 45 52 65 24 56Z M24 49 52 58 87 45 M38 34 48 19 67 22 75 29 51 42 38 39Z M38 34 51 37 75 29 M35 70 48 54 51 40 59 34 M39 72 51 56 54 42 65 35 M13 73 32 78 M64 81 81 71",
+      "focus": [
+        52.0,
+        58.0
+      ],
+      "sources": [
+        {
+          "title": "Metropolitan Museum, notices du temple d’Hatchepsout et de son sanctuaire",
+          "url": "https://www.metmuseum.org/art/collection/search/544449"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Bloc d’un alphabet",
+      "latin": "Lapis Alphabeti",
+      "summary": "Un pupitre conserve de petites pièces à recomposer.",
+      "visual": "Pupitre en deux pans et pièces de forme irrégulière ; pas de caractères reproduits.",
+      "region": "Cour des Signes Partagés",
+      "star": "Pied-de-Laque",
+      "legend": "Au pied du pupitre, des apprentis mélangeaient les signes qu’on leur confiait. La personne chargée du tableau commençait toujours par reprendre les pièces. Un jour elle traça seulement un large espace vide. Les apprentis y cherchèrent des combinaisons par groupes, et leurs proches demandèrent à se mêler de la séance. Lorsque tout le monde partit, la grille initiale était devenue un grand nombre de lignes courtes. L’écritoire resta orientée vers la rue.",
+      "trivia": "L’UNESCO répertorie le manuscrit du Hunminjeongum, qui contient la promulgation en 1446 par le roi Sejong de l’alphabet coréen aujourd’hui appelé hangeul. Cette édition explique le système et donne des exemples.",
+      "anecdote": "Les pièces de la légende sont fictives et ne représentent pas des caractères hangeul.",
+      "alt": "Un pupitre évasé à deux pieds présente plusieurs pièces géométriques détachées, sans lettres identifiables.",
+      "paths": "M9 29 58 16 91 35 89 46 44 66 9 50Z M9 45 44 60 89 40 M26 55 25 74 17 87 28 88 36 74 33 61 M63 57 65 76 70 86 82 86 75 78 71 54 M19 30 29 27 35 33 30 40 21 36Z M43 25 52 23 60 29 54 34 45 32Z M55 41 64 34 74 34 77 38 68 45 61 47Z M35 48 46 41 53 46 44 53Z",
+      "focus": [
+        44.0,
+        60.0
+      ],
+      "sources": [
+        {
+          "title": "UNESCO, registre Mémoire du monde, manuscrit Hunminjeongum",
+          "url": "https://www.unesco.org/fr/memory-world/hunminjeongum-manuscript"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Quotidien à deux volets",
+      "latin": "Acta Bifolia",
+      "summary": "Un journal déplié se lit de part et d’autre d’une table.",
+      "visual": "Deux pans hauts, coin corné et lignes rythmiques non textuelles dégageant un vide au milieu.",
+      "region": "Grand Passage des Lectures",
+      "star": "Bord-ouvert",
+      "legend": "On avait disposé le journal pour qu’une seule personne le lise derrière le comptoir. La première lectrice entendit une question venue de l’autre côté ; elle replia la page en deux et annonça que le journal avait désormais deux façades. Pendant la pluie, une poignée de passants apprit à l’écouter sans s’abriter tout à fait. La meilleure question fut inscrite au bas de la page, à l’endroit où les premières gouttes avaient effacé la réponse prévue.",
+      "trivia": "L’écrivain abolitionniste Frederick Douglass fonda The North Star, son premier journal antiesclavagiste, en 1847. Des exemplaires numérisés et un dossier sur leur parution sont conservés par la Bibliothèque du Congrès.",
+      "anecdote": "Le journal du tracé est imaginaire : son dessin ne reprend pas la une de The North Star.",
+      "alt": "Un journal monté en deux grands volets montre des tracés de colonnes abstraites et un coin corné.",
+      "paths": "M8 24 43 15 50 21 61 18 89 19 94 34 90 78 56 83 50 80 44 83 9 72Z M43 15 45 39 44 58 50 80 M61 18 58 47 56 83 M16 32 36 27 M16 41 33 37 39 39 M17 51 31 47 38 48 M17 61 36 57 M65 30 79 30 87 36 M68 42 84 44 M63 51 83 49 M62 63 80 60 M71 72 90 61 77 61Z",
+      "focus": [
+        50.0,
+        21.0
+      ],
+      "sources": [
+        {
+          "title": "Library of Congress, collection des journaux de Frederick Douglass",
+          "url": "https://www.loc.gov/collections/frederick-douglass-newspapers/about-this-collection/"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Sceau fendu",
+      "latin": "Sigillum Scissum",
+      "summary": "Un sceau d’argile cassé laisse passer la lumière entre deux archives.",
+      "visual": "Deux morceaux ovales aux cassures en zigzag, fleur originale interrompue au centre.",
+      "region": "Chambre des Actes Relus",
+      "star": "Faîte-de-Cire",
+      "legend": "La copie de la décision avait dormi si longtemps qu’on ne voyait plus son numéro. Un archiviste souleva le sceau sans faire attention et en sépara deux morceaux. C’est en examinant le dos que sa collègue trouva la seconde empreinte, une forme plus ancienne que la première. Ils remirent les deux pièces dans des cases distinctes. Les visiteuses comprenaient enfin comment le document avait eu plusieurs vies sans cesser d’être le même objet.",
+      "trivia": "Le fragment et les empreintes sont inventés. Le dessin ne prélève aucun blason historique et laisse le passage du temps plus visible que les signes officiels.",
+      "anecdote": "Le jour de l’ouverture, une personne posa la question qui manquait dans le registre fictif : « Pourquoi casser ce qui était déjà fendu ? »",
+      "alt": "Un sceau ovale se sépare en deux éclats irréguliers ; une petite fleur stylisée s’interrompt à la cassure.",
+      "paths": "M10 34 20 24 39 17 57 16 68 21 60 27 65 35 54 42 58 52 49 59 53 69 44 76 34 85 19 79 11 67 7 52Z M67 24 79 26 89 35 94 47 93 61 85 71 70 78 48 84 53 78 60 72 57 63 67 57 63 47 75 38 70 31Z M24 48 31 41 36 45 40 39 48 45 43 52 47 59 39 64 33 58 28 60Z M69 51 76 49 81 55 76 61 70 58",
+      "focus": [
+        43.0,
+        52.0
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Registre des traversées",
+      "latin": "Acta Transitus",
+      "summary": "Un registre de passage pose des repères le long d’un port fictif.",
+      "visual": "Naissance d’une arche articulée, traits d’encoche, petit carnet suspendu ; silhouette haute.",
+      "region": "Bureau du Vieux Passeur",
+      "star": "Anneau-des-Jours",
+      "legend": "On entra au bureau pour demander combien de personnes le port avait reçues. Le registre ne donnait que les voyages terminés. La nouvelle gardienne reprit la feuille et ouvrit une colonne pour les retours incertains. Chaque famille apporta un objet qu’elle reconnaîtrait en passant près de la fenêtre. La liste resta incomplète ; elle devint pourtant le premier livre que les personnes du quai acceptèrent de laisser constamment ouvert, même quand les chiffres ne les rassuraient pas.",
+      "trivia": "Le port du récit est entièrement fictif. La colonne vide de son registre rend visible une information manquante plutôt que de compléter la liste au hasard.",
+      "anecdote": "En rangeant le bureau, la gardienne du conte suspendit les clefs sous l’arche pour libérer une place entière aux noms.",
+      "alt": "Une haute arche de guichet porte un carnet suspendu et plusieurs marques gravées sur son bord gauche.",
+      "paths": "M12 82 15 46 24 26 38 14 55 10 73 16 85 30 90 48 90 83 77 83 77 48 69 32 55 24 43 27 32 41 27 53 27 84Z M15 55 27 56 M13 65 27 66 M13 75 27 75 M55 24 55 38 66 43 67 67 42 67 41 46 55 38 M44 52 63 51 M45 58 62 57 M54 67 54 75 60 78 63 75 58 71",
+      "focus": [
+        55.0,
+        38.0
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Marche déplacée",
+      "latin": "Scala Mobilis",
+      "summary": "Une marche mobile change le seuil d’une assemblée.",
+      "visual": "Deux socles de taille opposée, dalle isolée au centre et emprise en perspective.",
+      "region": "Parvis des Entrées",
+      "star": "Dalle-de-Biais",
+      "legend": "Le conseil avait commandé des marches neuves pour qu’on puisse mieux voir les personnes qui parlaient devant. Lorsque les menuisiers arrivèrent, une vieille dame montra le banc d’où on ne voyait toujours rien. Ils tournèrent une marche vers le banc. Puis quelqu’un déplaça l’un des bancs devant le conseil. L’architecte annonça qu’il faudrait refaire le plan ; le quartier l’invita à s’asseoir pour recueillir les dimensions refusées par son dessin.",
+      "trivia": "Le parvis appartient à l’univers fictif et ne renvoie à aucune assemblée publique précise. La marche change de place pour interroger à qui le seuil rend service.",
+      "anecdote": "La première réunion de la légende se tient pendant que les menuisiers corrigent le plan, sans estrade.",
+      "alt": "Deux escaliers décalés encadrent une marche flottante en perspective et de courtes lignes de parvis.",
+      "paths": "M7 61 17 53 37 54 37 62 44 63 44 70 53 71 53 80 32 85 7 78Z M7 61 32 65 37 62 M7 69 32 74 44 70 M32 65 32 85 M59 44 71 38 92 41 97 49 88 56 64 53Z M64 53 64 59 87 63 97 56 97 49 M87 63 88 56 M55 66 67 62 91 65 98 72 90 79 67 76 55 74Z M90 79 90 86 67 85 55 81 55 74 M20 91 53 91 77 94",
+      "focus": [
+        71.0,
+        38.0
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Tissu des signatures",
+      "latin": "Textum Testium",
+      "summary": "Un tissu à trois plis garde des marques hors des mêmes cases.",
+      "visual": "Étoffe diagonale bordée, rectangles de points espacés et liserés libres.",
+      "region": "Archives des Témoins",
+      "star": "Ourlet-Mat",
+      "legend": "Derrière les portes, la scribe attendait que tout le monde signe au même endroit. On lui présenta trois noms qui ne rentraient pas sur sa ligne, puis l’empreinte d’un pouce, puis le récit de quelqu’un qui n’avait jamais tracé de lettre. Elle choisit d’allonger le support au lieu de réduire les noms. À l’exposition, le tissu n’entrait pas dans la vitrine. Le personnel déboulonna discrètement deux parois pour qu’il puisse respirer.",
+      "trivia": "Sur le tissu fictif, aucune marque ne prétend reproduire une personne réelle. La largeur du support raconte un accueil qui impose moins de contraintes aux témoins.",
+      "anecdote": "La nouvelle vitrine du récit possédait une ouverture assez large pour accueillir une autre signature à tout moment.",
+      "alt": "Un long tissu à plis obliques montre trois ensembles de coutures distincts, alignés sur des bords différents.",
+      "paths": "M12 45 38 28 57 23 82 11 89 17 93 39 89 57 66 71 48 76 27 90 17 83 15 64Z M38 28 45 44 49 59 48 76 M57 23 66 35 68 51 66 71 M12 45 23 48 30 59 27 77 27 90 M16 56 25 60 29 69 M27 66 36 62 43 64 M50 46 56 40 63 42 M51 55 58 51 63 53 M72 42 80 36 87 40 M76 48 84 45 89 48",
+      "focus": [
+        66.0,
+        35.0
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Balance des répliques",
+      "latin": "Libra Responsorum",
+      "summary": "Une balance inégale porte un fragment de lumière sur chaque plateau.",
+      "visual": "Fléau presque horizontal, deux paniers opposés et poids sans marque ; centre visuellement dégagé.",
+      "region": "Halle des Mesures Disputées",
+      "star": "Cran-Éthéré",
+      "legend": "Lorsqu’une personne vint demander une mesure, les poids ne portaient aucune inscription. Le marchand expliqua qu’il en reconnaissait le bord, mais la personne ne voulait pas se fier à sa seule mémoire. Ils échangèrent les deux paniers et demandèrent aux voisines de regarder. L’exactitude ne survint pas à leur premier essai. La foule resta pourtant longtemps, curieuse de savoir quelle place donner à la personne qui avait eu le courage de poser la question.",
+      "trivia": "Cette balance particulière fait partie de la fiction ; ses paniers n’illustrent pas un étalon. Le dessin donne la même place visuelle aux deux résultats.",
+      "anecdote": "Dès le lendemain, le marchand du conte accrocha à sa balance un carnet de réclamations deux fois plus large.",
+      "alt": "Une balance à fléau décentré porte deux paniers de formes distinctes ; le pied forme un arc concave.",
+      "paths": "M12 24 30 21 46 26 58 22 76 25 89 29 M46 26 49 36 45 54 45 69 35 81 24 84 24 89 67 89 68 84 58 80 51 69 52 49 52 34 58 22 M30 21 29 33 13 55 40 54 29 33 M13 55 15 62 25 66 33 64 40 54 M76 25 76 41 65 63 89 65 76 41 M65 63 69 71 82 74 89 65 M23 49 25 45 29 46 32 52 M71 61 73 55 79 56 83 62",
+      "focus": [
+        46.0,
+        26.0
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Banc des correspondances",
+      "latin": "Scamnum Conventus",
+      "summary": "Un banc devant une carte publique attend des personnes encore absentes.",
+      "visual": "Assise en L dessinée en perspective, dossier de travers et cadre public détaché.",
+      "region": "Square des Rendez-Vous",
+      "star": "Tenon-À-Deux",
+      "legend": "Dans la première cour, le banc avait été installé dos à toutes les affiches. Les personnes qui avaient le plus de mal à lire de loin devaient rester debout derrière les sièges. En le tournant, une menuisière se rendit compte qu’il fallait aussi élargir une partie du passage. Les habitants laissèrent les travaux visibles toute la semaine. Personne ne fut surpris de découvrir qu’un banc pouvait finir par valoir autant pour les absents que pour celles qui s’y trouvaient déjà.",
+      "trivia": "Le square historique de cette aventure est fictif. La place laissée libre près du banc rappelle que l’accès compte avant même de choisir un message.",
+      "anecdote": "Après la visite du quartier fictif, les enfants suggérèrent de déplacer aussi l’ombre de l’arbre. Les adultes plantèrent un second arbre.",
+      "alt": "Un banc en L aux lattes décalées fait face à un panneau d’affichage dépourvu de texte.",
+      "paths": "M10 51 27 38 67 40 72 49 51 62 25 61 10 70Z M10 51 25 53 50 54 67 40 M25 53 25 61 M10 70 10 81 16 83 19 64 M25 61 24 77 30 79 34 62 M51 62 50 74 57 76 60 56 M10 51 12 33 30 25 67 26 68 33 27 33 27 38 M70 15 86 9 95 15 96 53 81 57 72 49Z M81 57 82 73 78 78 M89 57 91 73",
+      "focus": [
+        51.0,
+        62.0
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    }
+  ]
+}

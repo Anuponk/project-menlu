@@ -1,0 +1,222 @@
+{
+  "title": "Jazz et blues",
+  "identity": "Bleu prune, fuchsia fumé et reflets cuivrés. Les motifs laissent des respirations entre leurs lignes, comme les intervalles entre deux réponses sur une petite scène.",
+  "colors": [
+    "#E997DC",
+    "#9F9CFF"
+  ],
+  "constellations": [
+    {
+      "name": "Saxophone",
+      "latin": "Saxophonum Curvatum",
+      "summary": "Un grand tube sinueux écoute avant de répondre.",
+      "visual": "Saxophone en J incliné, coude arrondi en bas, pavillon largement évasé à droite et plusieurs touches le long du tube.",
+      "region": "La Traverse des Souffles · secteur Pavillon-Clos (imaginaire)",
+      "star": "Pavillon-Clos",
+      "legend": "Le saxophoniste s'installa près de la bouche d'aération. Au lieu de couvrir le sifflement qui montait par la grille, il lui répondit une fois, deux fois, puis s'interrompit pour voir si le bâtiment avait quelque chose à ajouter. Un enfant jouait avec une feuille de papier juste en dessous. Chacun crut pendant quelques secondes que l'autre avait tout préparé. Quand ils se rencontrèrent dans l'escalier, ils décidèrent de garder le morceau exactement comme il s'était passé, sauf le bruit de la porte revenue trop fort.",
+      "trivia": "Dans cet atlas imaginaire, on distingue les pavillons qui écoutent à une petite lumière sur le bord opposé à la bouche. Elle s'éteint seulement quand une réponse extérieure a pu faire le tour entier du tube.",
+      "anecdote": "Anecdote imaginaire : Le jeune joueur de papier refusa le titre de second saxophone et choisit celui de premier courant d'air.",
+      "alt": "Saxophone en J incliné, coude arrondi en bas, pavillon largement évasé à droite et plusieurs touches le long du tube.",
+      "paths": "M52 13 L62 12 70 17 67 22 58 21 Q51 22 49 34 L50 65 Q52 80 61 74 Q68 70 68 60 L61 51 84 41 92 44 87 56 77 63 Q77 82 66 90 Q51 98 41 84 Q34 75 37 63 L39 33 Q40 17 52 13 Z M61 51 Q73 48 84 41 M48 40 L55 40 56 44 49 45 M49 50 L56 50 56 54 50 55 M50 60 L57 60 58 64 51 65",
+      "focus": [
+        70,
+        51
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "legacyName": "Saxophone"
+    },
+    {
+      "name": "Jazz éternel",
+      "latin": "Iazzum Perennis",
+      "summary": "Deux notes de lumière prennent des chemins qui se retrouvent.",
+      "visual": "Deux notes aux têtes ovales décalées, liées par deux barres obliques, et une petite trajectoire libre en dessous.",
+      "region": "La Traverse des Souffles · secteur Contretemps (imaginaire)",
+      "star": "Contretemps",
+      "legend": "Deux musiciennes avaient rendez-vous dans la même rue, mais chacune croyait que l'autre sortirait du métro. La première répéta sa phrase à la sortie du train. La seconde la reconnut quelques minutes plus tard en cherchant le trottoir. Elle la changea juste assez pour que l'on entende ses chaussures taper au milieu, puis la renvoya par la bouche d'aération. Ni la rame ni les feux rouges n'imposèrent la fin du morceau. La note qui les relie fait encore le chemin à pied.",
+      "trivia": "L'improvisation est une pratique importante dans le jazz, mais elle n'oblige pas à supprimer toute structure. L'histoire présentée par le Smithsonian montre aussi des rencontres avec la fugue et des expériences d'improvisation collective.",
+      "anecdote": "Anecdote imaginaire : La station a changé de nom trois fois; la note tardive continue d'indiquer le même escalier.",
+      "alt": "Deux notes aux têtes ovales décalées, liées par deux barres obliques, et une petite trajectoire libre en dessous.",
+      "paths": "M21 76 Q9 73 13 83 Q18 93 29 86 Q35 80 29 76 L21 76 Z M29 76 L29 37 78 21 78 29 29 45 M29 51 L78 36 M78 29 L78 67 Q67 63 63 71 Q60 81 72 83 Q82 83 84 76 L84 22 78 21 M37 73 Q47 58 54 66 Q61 74 52 83 M46 87 L52 88",
+      "focus": [
+        58,
+        28
+      ],
+      "sources": [
+        {
+          "title": "Smithsonian Music · Jazz",
+          "url": "https://music.si.edu/story/jazz/"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "legacyName": "Jazz éternel"
+    },
+    {
+      "name": "L'Harmonica à fenêtres",
+      "latin": "Harmonica Fenestrata",
+      "summary": "Un petit rectangle réserve chaque fenêtre à un souffle différent.",
+      "visual": "Boîtier d'harmonica allongé en perspective, huit alvéoles en façade et deux courbes de souffle à gauche.",
+      "region": "La Traverse des Souffles · secteur Troisième-Cavité (imaginaire)",
+      "star": "Troisième-Cavité",
+      "legend": "Le vieil harmonica avait une fenêtre de plus que le nombre de souvenirs de son propriétaire. Il essayait cette dernière case chaque matin mais n'en tirait qu'un courant d'air. Une voisine lui demanda de porter l'instrument à hauteur de table, puis joua une note en aspirant au lieu de souffler. Il vit réapparaître, très loin dans le rectangle, le quai de la gare où ils s'étaient quittés enfants. Ils décidèrent de ne pas refermer cette fenêtre avant d'avoir fini leur soupe.",
+      "trivia": "Dans cet atlas imaginaire, la troisième cavité ne produit pas un souvenir si on la choisit d'avance. Les joueurs la trouvent en avançant de proche en proche, comme on compte discrètement les tables d'un café.",
+      "anecdote": "Anecdote imaginaire : Le percussionniste a tenté d'ouvrir l'instrument avec sa clé d'appartement, persuadé d'en reconnaître la serrure.",
+      "alt": "Boîtier d'harmonica allongé en perspective, huit alvéoles en façade et deux courbes de souffle à gauche.",
+      "paths": "M23 45 L37 33 92 38 90 60 77 68 23 62 Z M23 45 L77 49 92 38 M77 49 L77 68 M29 48 L29 54 34 54 34 48 M39 49 L39 55 44 55 44 49 M49 50 L49 56 54 56 54 50 M59 50 L59 57 64 57 64 50 M69 51 L69 58 74 58 74 51 M19 45 Q7 40 5 31 M19 53 Q8 54 8 64",
+      "focus": [
+        45,
+        48
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Contrebasse d'angle",
+      "latin": "Contrabassum Anguli",
+      "summary": "Le poids de la basse repose sur une seule pointe.",
+      "visual": "Grande contrebasse à épaule descendante, caisse volumineuse et longue pique, présentée obliquement avec cordes et chevalet.",
+      "region": "La Traverse des Souffles · secteur Contre-Chevalet (imaginaire)",
+      "star": "Contre-Chevalet",
+      "legend": "Dans la salle de sous-sol, le bassiste ne trouvait pas de place assez stable pour poser la pique. Il la fit glisser de dalle en dalle jusqu'au coin où les serveurs venaient reprendre leur souffle. Son voisin repoussa une chaise; la musique commença juste là. Après le concert, les danseurs cherchèrent en vain à reproduire le son au milieu de la pièce. Ils finirent par comprendre que le coin n'était pas un problème de rangement : c'était un endroit d'où quelqu'un les écoutait depuis longtemps.",
+      "trivia": "Dans cet atlas imaginaire, la pointe ne doit pas toucher la première dalle disponible. Quand elle trouve la bonne, on sent depuis le dernier rang une vibration qui n'emprunte ni le mur ni le plafond.",
+      "anecdote": "Anecdote imaginaire : Une carte de la salle a conservé l'emplacement du coin sous la légende « place mineure ».",
+      "alt": "Grande contrebasse à épaule descendante, caisse volumineuse et longue pique, présentée obliquement avec cordes et chevalet.",
+      "paths": "M69 8 L77 11 76 17 63 35 Q78 39 73 52 Q70 61 77 68 Q86 78 75 88 Q61 97 38 87 Q20 78 27 66 Q31 59 39 55 Q42 52 40 44 Q42 32 54 34 Z M72 15 L62 35 43 77 M77 17 L66 36 49 76 M38 72 L53 79 M59 65 Q65 62 68 70 M35 58 Q29 60 30 66 M42 87 L37 96",
+      "focus": [
+        56,
+        65
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Un Balai sur caisse claire",
+      "latin": "Scopula Tactilis",
+      "summary": "Un geste de balayage laisse des rayons au-dessus d'un cercle.",
+      "visual": "Caisse claire elliptique et peu profonde; un manche oblique ouvre cinq fibres en éventail sur la peau.",
+      "region": "La Traverse des Souffles · secteur Fibre-Sept (imaginaire)",
+      "star": "Fibre-Sept",
+      "legend": "À la première mesure, le bébé du premier rang ouvrit les yeux. Le batteur posa sa baguette et passa un balai sur la caisse. L'enfant regarda bouger les fils sans sursauter. Au lieu de réclamer plus de lumière, la chanteuse se rapprocha pour capter ce petit frottement; les habitués l'imitèrent. On termina le morceau sans agrandir le geste. Après avoir pris son sommeil à son rythme, le bébé sourit dans la dernière fraction de silence, assez longtemps pour que le batteur n'enchaîne pas sur le morceau suivant.",
+      "trivia": "Dans cet atlas imaginaire, chaque fibre du balai dessine un trait différent sur la peau. On règle leur ouverture au moment où les spectateurs peuvent entendre le geste depuis leur chaise, sans même voir la main.",
+      "anecdote": "Anecdote imaginaire : Le premier balai a continué de tracer des cercles sur la table lorsqu'on l'a déposé au buffet.",
+      "alt": "Caisse claire elliptique et peu profonde; un manche oblique ouvre cinq fibres en éventail sur la peau.",
+      "paths": "M13 68 Q20 51 49 54 Q78 54 87 68 Q78 82 50 83 Q22 82 13 68 Z M13 68 L15 78 Q23 92 51 92 Q79 90 85 77 L87 68 M22 80 L25 86 M43 83 L45 91 M63 82 L66 89 M78 78 L81 85 M59 26 L81 9 85 14 65 34 Z M62 31 L30 57 M62 31 L40 59 M62 31 L52 63 M62 31 L64 59 M62 31 L72 53",
+      "focus": [
+        55,
+        36
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Trombone des retours",
+      "latin": "Trombonum Rediens",
+      "summary": "Deux tubes parallèles rentrent dans la même lumière.",
+      "visual": "Long trombone horizontal, gros pavillon à gauche et double coulisse arrondie à droite avec traverses visibles.",
+      "region": "La Traverse des Souffles · secteur Coulisse-Bleue (imaginaire)",
+      "star": "Coulisse-Bleue",
+      "legend": "Le tromboniste n'avait jamais vu son reflet plus loin que le creux d'un pavillon. Après le départ des autres, il fit avancer la coulisse jusqu'à la vitre, puis poussa encore un peu. Une note renvoyée par la rue traversa le kiosque derrière lui. Elle ressemblait presque à celle qu'il venait de jouer, sauf qu'une seconde voix chantait dessous. Il l'accueillit sans demander qui l'envoyait. Le lendemain, sa répétition regardait toujours vers la vitre, même lorsque tous ses voisins lui tournaient le dos.",
+      "trivia": "Dans cet atlas imaginaire, l'extrémité de la coulisse indique parfois le lieu où une autre main joue la même phrase. Entre deux mains, la note ressemble à un écho qui aurait choisi sa propre longueur.",
+      "anecdote": "Anecdote imaginaire : Le transporteur a demandé qu'on lui rende les trois centimètres d'écho collés au trombone avant fermeture.",
+      "alt": "Long trombone horizontal, gros pavillon à gauche et double coulisse arrondie à droite avec traverses visibles.",
+      "paths": "M15 31 L23 23 35 44 75 44 Q91 45 93 57 Q96 70 82 75 L37 75 Q26 75 25 62 L23 53 16 49 Z M30 47 L75 47 Q88 47 88 59 Q88 69 77 69 L38 69 36 60 31 56 Z M60 47 L60 69 M72 47 L72 69 M34 60 L20 60 13 56 10 57 10 62 20 64 34 64",
+      "focus": [
+        72,
+        64
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Chapeau du dernier set",
+      "latin": "Pileus Tardivus",
+      "summary": "Un chapeau cabossé couvre le bout de table.",
+      "visual": "Chapeau incliné à calotte creusée, large bord elliptique et ruban cassé qui remonte d'un côté.",
+      "region": "La Traverse des Souffles · secteur Bord-Tendu (imaginaire)",
+      "star": "Bord-Tendu",
+      "legend": "Une fois les lumières éteintes, la chanteuse revint chercher son chapeau. Deux personnes continuaient à discuter sous son bord, posé sur la table aussi bas qu'un toit de cabane. Elle n'osa pas déranger leur conversation et se joignit à elles sans le mettre. Il prit lentement l'odeur du café et, à un moment donné, devint assez large pour couvrir les trois tasses. À chaque fin de concert, on le dépose depuis sur la dernière table à laquelle personne ne souhaite encore se lever.",
+      "trivia": "Dans cet atlas imaginaire, la tache sombre près du ruban signale le premier café qu'un voisin a offert dans cette salle. C'est pour cette raison qu'on porte le chapeau légèrement penché, de peur de la laisser couler.",
+      "anecdote": "Anecdote imaginaire : La note de frais mentionne un chapeau pour trois chaises et une tache supplémentaire en terrasse.",
+      "alt": "Chapeau incliné à calotte creusée, large bord elliptique et ruban cassé qui remonte d'un côté.",
+      "paths": "M20 60 Q9 64 9 73 Q15 84 40 85 Q71 83 92 67 Q94 61 86 55 L72 53 M20 60 Q27 48 28 31 Q29 18 42 21 Q58 27 62 21 Q76 19 79 41 L82 55 Q68 69 41 71 Q25 71 20 60 Z M23 53 Q37 62 56 57 Q72 53 80 45 M35 28 Q44 36 59 33 L65 29 M53 60 L57 69 68 65 66 56 Z",
+      "focus": [
+        46,
+        53
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Lampe du blues",
+      "latin": "Lucerna Bluesis",
+      "summary": "Une lampe se penche au-dessus d'une chaise qui écoute.",
+      "visual": "Lampe de table, abat-jour conique strié, pied courbé en S, interrupteur pendant sur le côté et grande base ovale.",
+      "region": "La Traverse des Souffles · secteur Mèche-Lente (imaginaire)",
+      "star": "Mèche-Lente",
+      "legend": "La lampe du bistrot s'était toujours éteinte aux mêmes mots : « On ferme ». Le patron dit un soir « Tu peux rester », et l'abat-jour jeta un cercle assez grand pour deux chaises. Une personne assise seule dans le coin se rapprocha avec son verre. Elle expliqua ce qu'elle n'avait pas réussi à dire pendant le bruit du concert. Le patron l'écouta jusqu'au matin, la main posée sur l'interrupteur sans le tirer. C'est pour cela que son cordon fait semblant de ne pas descendre tout droit.",
+      "trivia": "Dans cet atlas imaginaire, le cordon connaît les horaires du café, mais n'obéit qu'aux départs consentis. On le laisse assez long pour que la lumière ne s'éteigne pas à la première porte fermée.",
+      "anecdote": "Anecdote imaginaire : Un lendemain de concert, un employé a gardé le verre de la dernière cliente sous l'abat-jour toute la journée.",
+      "alt": "Lampe de table, abat-jour conique strié, pied courbé en S, interrupteur pendant sur le côté et grande base ovale.",
+      "paths": "M19 54 L31 25 Q48 16 65 26 L77 54 Q54 67 19 54 Z M28 52 L38 27 M43 59 L46 24 M62 57 L57 26 M55 59 Q61 66 51 72 Q43 79 54 84 M75 55 L76 69 73 73 78 75 M34 86 Q50 78 66 85 Q76 94 52 93 Q21 94 34 86 Z",
+      "focus": [
+        47,
+        43
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Disque de pluie",
+      "latin": "Discus Pluvialis",
+      "summary": "Un disque joue la pluie emprisonnée dans l'un de ses sillons.",
+      "visual": "Disque aux sillons concentriques obliques, bras et aiguille posés à droite, avec trois traits de pluie qui sont laissés en haut.",
+      "region": "La Traverse des Souffles · secteur Griffe-Claire (imaginaire)",
+      "star": "Griffe-Claire",
+      "legend": "Un jour, le vendeur de disques ramassa dans le caniveau un disque qui n'avait plus d'étiquette. Il le sécha, silencia la boutique et posa l'aiguille. On entendit d'abord la petite pluie sur une tôle, puis un pied battant sous un abri. Une dame s'approcha : elle se souvenait de cet abri et savait à qui appartenait le pas. On n'écrivit jamais son nom sur le disque. À chaque pluie nouvelle, la boutique l'ouvre de nouveau, laisse l'aiguille rencontrer le silence, et guette doucement le même retour.",
+      "trivia": "Dans l'enregistrement acoustique ancien présenté par la Library of Congress, les musiciens jouaient face à un pavillon. Le son faisait vibrer une membrane; un stylet lié à celle-ci traçait alors un sillon sur de la cire en mouvement.",
+      "anecdote": "Anecdote imaginaire : On n'a jamais su pourquoi la pluie du disque ralentissait lorsqu'un parapluie mouillé entrait dans la boutique.",
+      "alt": "Disque aux sillons concentriques obliques, bras et aiguille posés à droite, avec trois traits de pluie qui sont laissés en haut.",
+      "paths": "M14 48 Q18 30 49 30 Q80 30 86 48 Q92 66 76 76 Q49 91 23 75 Q8 65 14 48 Z M23 51 Q27 39 49 39 Q71 39 77 52 Q83 64 66 72 Q48 80 29 69 Q20 63 23 51 Z M39 54 Q51 45 61 55 L58 63 48 66 41 62 Z M83 27 L93 28 93 40 68 52 61 63 57 62 62 49 83 37 Z M23 18 L21 25 M38 10 L34 20 M51 13 L47 22",
+      "focus": [
+        52,
+        56
+      ],
+      "sources": [
+        {
+          "title": "Library of Congress · Acoustical Recording",
+          "url": "https://www.loc.gov/collections/national-jukebox/articles-and-essays/acoustical-recording/"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Les Pas sur le quai",
+      "latin": "Vestigia Sub Pluvia",
+      "summary": "Quatre pas lumineux prennent un retard volontaire.",
+      "visual": "Deux empreintes obliques disjointes, chacune large aux orteils et étroite au talon; une bordure de quai progresse en zigzag derrière.",
+      "region": "La Traverse des Souffles · secteur Talonnade (imaginaire)",
+      "star": "Talonnade",
+      "legend": "Il restait assez de place sur le quai pour deux personnes, à condition de se tenir du même côté de la ligne. L'une tapait du talon en attendant le train; l'autre tapait de la pointe au moment où il entendait la première terminer. Au bout d'un quart d'heure, leurs pas s'étaient éloignés de plusieurs mètres sans que l'une ni l'autre s'en rende compte. Le train partit derrière eux. Ils rentrèrent à pied en suivant ce que leurs chaussures avaient commencé à écrire.",
+      "trivia": "Dans cet atlas imaginaire, les empreintes astrales ne gardent aucune information sur leur propriétaire. Elles retiennent uniquement l'intervalle laissé avant la réponse de l'autre pas, ce qui explique leurs écarts irréguliers.",
+      "anecdote": "Anecdote imaginaire : Le service des objets trouvés a récupéré leur retard, mais aucun des deux n'a voulu le réclamer.",
+      "alt": "Deux empreintes obliques disjointes, chacune large aux orteils et étroite au talon; une bordure de quai progresse en zigzag derrière.",
+      "paths": "M12 82 L36 73 41 65 61 59 66 50 91 36 M13 89 L35 83 43 73 65 66 71 57 95 43 M25 59 Q31 48 40 45 Q48 43 51 50 Q54 59 45 65 L36 69 28 66 Z M25 67 L32 72 25 77 18 73 Z M55 33 Q61 22 69 17 Q77 16 80 24 Q82 30 74 37 L66 43 58 41 Z M54 42 L61 47 54 53 48 48 Z",
+      "focus": [
+        42,
+        58
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    }
+  ]
+}

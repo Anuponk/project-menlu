@@ -1,0 +1,230 @@
+{
+  "title": "Les Éléments",
+  "identity": "Noir calcaire et bronze de fusion, avec des pointes ivoire réservées aux changements d’état. Les silhouettes opposent les masses droites de la pierre aux longues lignes de l’eau et du vent ; les croisements restent rares, même lors des grandes révélations.",
+  "colors": [
+    "#d2a15b",
+    "#f7ebd8"
+  ],
+  "constellations": [
+    {
+      "name": "La Flamme en contrebas",
+      "latin": "Flamma Submissa",
+      "summary": "Une flamme lovée monte au-dessus d’un foyer minuscule.",
+      "visual": "Grand contour vertical en goutte retournée, deux langues distinctes et un socle de pierres disjointes.",
+      "region": "Foyer des Chaleurs Douces",
+      "star": "Braise-Sous-Or",
+      "legend": "Au bord d’une nuit très froide, trois personnes trouvèrent un éclat rouge à peine visible sous des pierres. L’une posa son bol entre ses mains et remarqua que la chaleur arrivait déjà sans grand bruit. Le groupe attendait pourtant un feu immense pour commencer à se parler. Finalement une voix commença un récit à mi-hauteur, puis les autres laissèrent leur souffle suivre la même mesure. La flamme ne grandit pas ; leur cercle se rapprocha.",
+      "trivia": "Dans la légende, la flamme mesure surtout la distance entre les personnes. Ce tracé ne propose aucune manière d’allumer ni de manipuler un véritable feu.",
+      "anecdote": "Les veilleurs imaginaires demandent au conteur de marquer un silence avant de changer de personne autour du foyer.",
+      "alt": "Une grande flamme souple à deux pointes monte au-dessus de trois pierres de foyer espacées.",
+      "paths": "M18 67 Q15 54 28 43 Q38 34 31 25 Q42 31 44 43 Q54 35 50 25 Q46 16 59 7 Q54 21 65 32 Q80 47 74 59 Q71 64 77 69 Q79 77 72 83 Q53 89 33 83 Q21 80 18 67Z M39 75 Q31 70 39 61 Q48 58 51 49 Q59 58 56 65 Q68 62 65 74 Q60 80 49 81Z M11 87 20 85 27 89 23 95 14 95Z M35 91 47 93 58 91 66 93 M75 88 84 85 92 90 91 95 81 95Z",
+      "focus": [
+        51.0,
+        49.0
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Rivière sous les pierres",
+      "latin": "Flumen Occultum",
+      "summary": "Une eau discrète relie plusieurs trous entre les pierres.",
+      "visual": "Prismes de tailles variées séparés par un courant à trois courbes ; les rives se raréfient en aval.",
+      "region": "Bief des Infiltrations",
+      "star": "Reflet-sur-Grès",
+      "legend": "Tout le monde voyait la rivière arriver sur les pierres, mais personne ne savait de quel côté elle ressortait. Un petit garçon s’assit près des joncs et dessina une carte des bruits humides. Les adultes cherchèrent sous les grands rochers ; ils ne regardèrent pas les trois pierres moins larges où le fil d’eau changeait de voix. Avant le soir, le garçon les conduisit au bas de la carte. Très peu d’eau brillait, mais chaque personne se pencha au bon endroit.",
+      "trivia": "Les passages de cette rivière sont entièrement inventés. Le motif inverse l’ordre habituel du paysage : l’eau y forme le dessin principal, et les rochers en révèlent les interruptions.",
+      "anecdote": "Le garçon du récit laissa tous les sons les plus faibles sans légende pour que les visiteurs puissent s’arrêter à leur tour.",
+      "alt": "Un filet d’eau sinueux et interrompu passe entre quatre rochers de formes différentes, puis s’élargit vers le bas.",
+      "paths": "M4 36 10 25 24 21 33 29 30 43 18 48 7 44Z M35 20 47 13 59 16 67 24 58 34 42 32Z M63 42 77 33 92 36 97 49 90 57 74 58 63 50Z M23 61 39 54 51 61 55 74 47 84 29 82 18 74Z M3 55 Q16 50 33 51 Q57 49 57 40 Q52 34 40 34 M4 61 Q20 57 29 59 M58 50 Q67 60 59 70 Q54 83 65 88 Q80 93 96 87 M61 57 Q72 62 70 74 Q69 82 96 81 M61 77 65 80",
+      "focus": [
+        57.0,
+        40.0
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Manche d’air",
+      "latin": "Manica Ventosa",
+      "summary": "Une manche à air distendue rend le vent visible.",
+      "visual": "Anneau court vu en biais à gauche, triangle flottant en trois panneaux ; fines lignes d’écoulement discontinues.",
+      "region": "Balcon des Courants",
+      "star": "Anneau-d’Air",
+      "legend": "À l’extrémité du balcon, la manche d’air bougeait sans produire de bruit. Une réparatrice voulait l’attacher au garde-corps. La personne qui surveillait la plaine proposa au contraire de retirer un bout de fil pour qu’elle se retourne davantage. Lorsqu’un souffle arrivait de l’autre côté du bâtiment, la toile se pliait en deux avant de revenir vers la route. Les deux personnes réglèrent leur présence sur le mouvement du tissu, non sur la promesse du beau temps.",
+      "trivia": "La manche d’air de ce récit n’est rattachée à aucun dispositif réel. Sa partie plissée donne une forme au vent, sans prétendre en mesurer la vitesse.",
+      "anecdote": "La réparatrice de la légende exigea seulement que l’on conserve l’ourlet irrégulier qu’elle avait cousu pour s’en souvenir.",
+      "alt": "Une manche à air conique et divisée en trois panneaux s’étire vers la droite au bout d’un mât mince.",
+      "paths": "M21 19 29 17 34 22 33 35 28 44 22 43 17 36 17 25Z M21 19 41 22 57 33 76 34 95 39 96 45 76 48 58 46 43 42 31 44 28 44 M41 22 40 36 43 42 M57 33 55 41 58 46 M76 34 74 41 76 48 M23 44 22 65 23 85 16 92 31 92 26 86 26 64 27 44 M5 54 14 49 23 50 M34 58 46 64 63 66 82 61 M44 72 65 74 87 69",
+      "focus": [
+        33.0,
+        35.0
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Mosaïque de glaise",
+      "latin": "Argilla Rimae",
+      "summary": "Une terre craquelée garde plusieurs poches d’ombre.",
+      "visual": "Plaque profonde aux angles différents, grandes cellules fendues ; une seule très fine fissure traverse le milieu.",
+      "region": "Cour de la Terre Longue",
+      "star": "Craquelure-Pâle",
+      "legend": "Au premier jour de chaleur, la cour craqua par petites phrases. La personne qui l’entretenait voulut aplanir les fentes. Des enfants disposèrent des graines de conte sans essayer de remplir tous les intervalles. Quelques pousses vinrent au bord, et personne ne sut si elles attendaient la pluie depuis ce jour-là ou depuis plus longtemps. Ils gardèrent au milieu une grande pièce de terre sèche afin de se souvenir de la cour avant qu’elle ne devienne un jardin.",
+      "trivia": "Cette cour est imaginaire. Les polygones du dessin ne cherchent pas à reproduire une expérience de séchage : ils préservent un vide où quelqu’un peut encore imaginer planter.",
+      "anecdote": "Dans l’histoire, une seule plaque de terre sèche touche quatre pousses, mais personne ne l’emporte pour en faire un souvenir.",
+      "alt": "Une plaque de terre aux bords irréguliers se fissure en plusieurs cellules, dont une large cellule centrale ouverte.",
+      "paths": "M10 19 33 14 56 16 73 10 90 22 93 44 89 65 94 78 79 90 52 89 31 94 12 82 8 61 11 45Z M33 14 35 32 22 43 11 45 M56 16 49 36 35 32 M73 10 78 29 67 38 49 36 M90 22 78 29 M93 44 74 49 67 38 M22 43 26 56 19 70 12 82 M26 56 40 52 49 36 M74 49 61 55 61 69 75 78 89 65 M40 52 44 65 34 77 31 94 M44 65 61 69 M52 89 55 81 75 78 79 90",
+      "focus": [
+        49.0,
+        36.0
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "L’Iceberg aux reflets lourds",
+      "latin": "Glacies Bifrons",
+      "summary": "Un petit sommet flotte au-dessus d’une grande masse invisible.",
+      "visual": "Deux silhouettes au même niveau d’eau, sommet peu haut et quille dentelée décentrée.",
+      "region": "Ligne des Glaces Dérivantes",
+      "star": "Quille-d’Ivoire",
+      "legend": "Un enfant croyait qu’il pouvait dessiner la glace simplement en suivant le bord blanc qui sortait de l’eau. Par grand calme, il vit pourtant une seconde forme beaucoup plus vaste dans l’ombre sous la surface. Il ne put jamais en suivre toutes les dents avec le crayon. Dans son carnet il laissa le triangle d’en haut presque propre, et noircit longuement la place du dessous, où il avait dû accepter de ne pas savoir exactement.",
+      "trivia": "La glace d’eau flotte parce qu’elle est moins dense que l’eau liquide. C’est pourquoi une partie d’un iceberg reste hors de l’eau, tandis que la masse principale demeure sous la surface.",
+      "anecdote": "Dans le carnet imaginaire, la partie cachée ne fut jamais coloriée pareil deux jours de suite.",
+      "alt": "Un sommet d’iceberg étroit émerge au-dessus d’une longue ligne d’eau ; sa masse immergée descend beaucoup plus profondément.",
+      "paths": "M11 37 26 38 44 36 62 38 80 38 95 37 M26 38 34 28 40 29 52 13 58 15 68 27 79 37 M26 38 28 50 16 59 29 73 36 73 45 89 64 91 71 81 85 74 78 60 89 52 79 37 M52 13 48 27 60 29 64 37 M34 28 42 33 44 36 M44 36 42 54 54 62 55 76 64 91 M28 50 42 54 M54 62 68 60 78 60 M55 76 71 81",
+      "focus": [
+        44.0,
+        36.0
+      ],
+      "sources": [
+        {
+          "title": "National Oceanic and Atmospheric Administration, activité pédagogique sur la flottabilité des icebergs",
+          "url": "https://gml.noaa.gov/outreach/lesson_plans/Icebergs.pdf#page=1"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Les Orgues de basalte",
+      "latin": "Organa Basaltica",
+      "summary": "Des colonnes minérales forment un escalier aux surfaces irrégulières.",
+      "visual": "Ensemble de prismes polygonaux verticaux, lignes obliques seulement sur les coiffes et grandes zones noires dans la paroi.",
+      "region": "Escarpe des Pierres Sonores",
+      "star": "Arête-six",
+      "legend": "Dans le vallon, la roche semblait avoir préparé une marche pour chaque visiteur. Une personne grimpa à la première, puis les ombres se croisèrent et deux marches semblèrent n’en former qu’une. On cessa de les compter à haute voix et on se déplaça du côté du soleil. Chaque personne rapporta un nombre différent de colonnes visibles. Les habitants dressèrent une table commune de leurs dessins et laissèrent l’escargot du ravin habiter la plus petite colonne.",
+      "trivia": "En refroidissant, certaines laves épaisses de basalte se contractent et se fracturent. Ces fissures peuvent délimiter des colonnes à section fréquemment hexagonale, mais toutes les colonnes n’ont pas exactement six côtés.",
+      "anecdote": "Le vallon du conte et son escargot sont inventés ; le dessin ne reproduit aucun site géologique précis.",
+      "alt": "Cinq colonnes polygonales de hauteurs différentes forment un escalier rocheux qui descend vers la droite.",
+      "paths": "M8 42 15 34 28 33 38 39 40 45 31 52 17 52Z M8 42 8 79 17 85 31 86 40 81 40 45 M17 52 17 85 M31 52 31 86 M25 29 32 20 47 16 59 22 62 30 53 37 40 37 28 33 M40 37 40 78 M53 37 53 79 M59 22 64 19 76 26 83 33 78 42 63 44 54 39 M63 44 63 79 M78 42 78 79 M78 48 89 45 96 54 95 63 86 66 78 61 M86 66 86 86 M95 63 95 80 86 86 78 79 63 84 53 79 40 81",
+      "focus": [
+        53.0,
+        37.0
+      ],
+      "sources": [
+        {
+          "title": "USGS, refroidissement des laves et colonnes basaltiques",
+          "url": "https://www.usgs.gov/observatories/hvo/news/volcano-watch-columnar-jointing-provides-clues-cooling-history-lava-flows"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Sel des carreaux",
+      "latin": "Sal Quadratum",
+      "summary": "Deux cubes de sel à demi sourds brillent près d’une empreinte humide.",
+      "visual": "Grands cubes décalés l’un haut et l’autre bas ; petits fragments rectangulaires près d’un bord de marée.",
+      "region": "Marais des Surfaces Calmes",
+      "star": "Cube-Premier",
+      "legend": "Une gardienne du marais aperçut des grains brillants là où l’eau avait disparu. Elle en garda quelques-uns sur le bord de son bol, puis revint plus tard et trouva que l’empreinte au sol l’intéressait davantage. Le grain isolé pouvait se perdre dans sa poche ; la marque, elle, reliait la journée sèche au jour d’eau précédent. La gardienne dessina la place exacte où elle s’était arrêtée, sans relier tous les autres grains.",
+      "trivia": "La halite est le nom minéralogique du chlorure de sodium naturel. Elle se trouve notamment dans des dépôts dus à l’évaporation d’eaux salées et présente des directions de clivage cubique.",
+      "anecdote": "Dans le récit, le bol et l’empreinte sont fictifs ; la gardienne laisse sur place ce qu’elle n’a pas esquissé.",
+      "alt": "Deux cubes aux arêtes épaisses se dressent près de plusieurs petits fragments carrés et d’un trait de marée.",
+      "paths": "M12 35 37 21 61 32 67 55 43 68 17 56Z M12 35 37 46 61 32 M37 46 43 68 M62 59 81 48 96 54 94 74 76 85 61 78Z M62 59 77 65 96 54 M77 65 76 85 M17 75 28 69 38 75 37 84 27 90 18 84Z M17 75 27 80 38 75 M27 80 27 90 M7 92 21 94 41 89 58 93 72 90 M48 24 54 19 62 19 68 25",
+      "focus": [
+        37.0,
+        46.0
+      ],
+      "sources": [
+        {
+          "title": "USGS Spectroscopy Lab, notice sur la halite",
+          "url": "https://pubs.usgs.gov/of/2003/ofr-03-395/DESCRIPT/M/halite_hs433.html"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Rayon séparé",
+      "latin": "Radius Separatus",
+      "summary": "Un coin de verre dédouble un faisceau dessiné sans couleurs.",
+      "visual": "Prisme triangulaire à profondeur nette ; faisceau entrant court et cinq sorties distinctes étalées sur une moitié du dessin.",
+      "region": "Chambre des Rayons Épars",
+      "star": "Biseau-Transparent",
+      "legend": "La veilleuse voulait offrir exactement la même teinte à deux personnes. Elle plaça son verre contre l’entrée de la chambre et attendit que l’une se mette à gauche, l’autre à droite. Les deux demandèrent aussitôt si elles recevaient des couleurs différentes. La veilleuse déplaça seulement la table pour que chacune voie, en tournant la tête, comment l’autre regardait. Il ne resta qu’une seule lampe, mais on découvrit plusieurs façons de parler de sa lumière.",
+      "trivia": "Un arc-en-ciel apparaît lorsque la lumière est réfractée, réfléchie et répartie en couleurs par des gouttes d’eau. Le prisme fictif du dessin évoque la séparation des couleurs sans reproduire exactement un arc-en-ciel.",
+      "anecdote": "La lampe du conte n’a aucun nom de couleur dans le registre ; on dit seulement « de la place à côté ».",
+      "alt": "Un prisme triangulaire en perspective reçoit deux traits venant de gauche ; plusieurs traits incurvés s’écartent à droite.",
+      "paths": "M24 64 42 16 63 61Z M42 16 56 22 77 66 63 61 M24 64 35 72 77 66 M7 43 20 39 34 41 M7 52 19 48 31 48 M34 41 53 47 M31 48 55 52 M53 47 68 40 85 24 96 18 M55 52 71 48 86 40 98 37 M58 55 73 55 85 57 97 54 M61 59 75 62 86 72 96 76 M73 66 81 77 88 83",
+      "focus": [
+        55.0,
+        52.0
+      ],
+      "sources": [
+        {
+          "title": "NOAA, formation d’un arc-en-ciel",
+          "url": "https://www.nesdis.noaa.gov/about/k-12-education/optical-phenomena/what-causes-rainbow"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Dune aux envers",
+      "latin": "Duna Reversa",
+      "summary": "Une grande dune présente sa face douce et son revers abrupt.",
+      "visual": "Profil très asymétrique en deux lignes longues, grains détachés et cordons près du sol.",
+      "region": "Mer du Sable Lent",
+      "star": "Grain-au-Sommet",
+      "legend": "Au pied de la dune, une enfant dessina une pente si régulière que sa sœur proposa de marcher sur la feuille plutôt que sur le sable. Arrivées au sommet, elles virent que le vent rejetait quelques grains dans l’autre direction et que le derrière descendait plus vite. En rentrant, elles replièrent leur carte pour faire coïncider les deux bords. La carte devint trop petite pour être lue proprement. Elles gardèrent le pli comme preuve qu’elles avaient changé de côté.",
+      "trivia": "Cette dune et son profil sont inventés. Les deux versants du tracé portent le souvenir d’un aller et d’un retour, pas un relevé de terrain.",
+      "anecdote": "Le pli de la carte n’était pas exactement au milieu ; c’est le seul détail sur lequel les deux sœurs furent d’accord.",
+      "alt": "Une dune très basse monte sur un long versant jusqu’à une crête décentrée, puis redescend brutalement ; des grains volent à gauche.",
+      "paths": "M5 74 17 69 29 61 46 51 61 41 69 38 74 40 78 49 78 59 86 65 95 70 M8 80 22 77 41 71 58 61 72 54 78 49 M22 86 38 83 63 72 77 63 86 65 M10 88 20 89 44 91 64 86 82 77 95 77 M27 40 36 36 48 33 M17 46 27 45 32 44 M41 26 49 25 56 25 M55 33 66 32 74 40 M58 18 65 18 71 20",
+      "focus": [
+        74.0,
+        40.0
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "L’Éclair qui ne signe pas",
+      "latin": "Fulmen Sine Signo",
+      "summary": "Une longue branche lumineuse traverse un nuage sans en faire le tour.",
+      "visual": "Éclair très vertical qui part d’un plafond de nuage bas et se divise trois fois, sans aura circulaire.",
+      "region": "Corniche des Pluies Hautes",
+      "star": "Bifurcation-Brève",
+      "legend": "Il y eut dans la nuit un signe si rapide que personne ne dessina le même. Une enfant convaincue d’avoir tout vu demanda aux autres de finir son trait. L’une ajouta une branche au milieu, l’autre un bord qu’aucun éclair ne suivait. Au matin elles exposèrent les trois dessins sans choisir le vrai. Leurs proches reconnurent la peur, la surprise et le grand silence du retour, qui étaient les trois choses que personne n’avait vues exactement de la même façon.",
+      "trivia": "Dans cette fiction, la forme de l’éclair change parce que chacun en retient une partie. Les branches visibles ne sont ni une carte d’orage ni une indication pour s’en approcher.",
+      "anecdote": "Le cahier de la nuit imaginaire garde un dernier trait au crayon blanc réservé à la personne qui n’avait rien voulu dessiner.",
+      "alt": "Un plafond de nuage peu haut libère un éclair à trois branches très différentes qui s’allongent vers le bas.",
+      "paths": "M8 29 18 24 23 15 35 15 45 10 60 12 69 19 82 17 94 25 91 34 71 31 58 34 41 31 25 36 12 34Z M57 31 51 45 39 51 52 54 44 66 34 70 38 78 29 91 M57 31 66 41 65 50 73 55 70 62 83 69 89 80 M44 66 53 70 49 81 56 86 52 96 M39 51 31 45 23 47 M70 62 64 64 66 72 M12 53 13 58 M87 44 91 50",
+      "focus": [
+        44.0,
+        66.0
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    }
+  ]
+}

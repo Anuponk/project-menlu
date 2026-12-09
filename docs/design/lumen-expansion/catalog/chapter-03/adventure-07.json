@@ -1,0 +1,210 @@
+{
+  "title": "Sports loufoques",
+  "identity": "Bleu de terrain et orange de sifflet. Des cycles, des trajectoires et des buts incohérents dans des cadres tactiques aérés.",
+  "colors": [
+    "#8dd0ff",
+    "#ffd075"
+  ],
+  "constellations": [
+    {
+      "name": "Curling de météorites",
+      "latin": "Ludus Bolidorum",
+      "summary": "On balaie de petits cailloux célestes pour les faire arrêter exactement au mauvais endroit.",
+      "visual": "Une pierre de curling à poignée sur deux arcs de cible, balai incliné et trajectoire en pointes.",
+      "region": "Patinoire des pierres de feu",
+      "star": "Balai de Givre",
+      "legend": "Les équipes apportèrent chacune une météorite parfaitement polie. L'une des pierres était légère, la deuxième traînait un fragment de pluie et la troisième ne voulait pas s'arrêter. Les balayeuses ouvrirent devant elle un chemin si propre que la pierre fit le tour de la cible et revint au vestiaire. On ne la rejoua pas. L'équipe inventa un nouveau prix pour remercier les joueurs qui ramenaient le matériel. Cette météorite-là remporta tous les prix pendant trois hivers, sans jamais comprendre à quoi servait la cible.",
+      "trivia": "Dans la patinoire imaginaire, un balai est autorisé à poursuivre la pierre jusque dans le vestiaire, mais pas à répondre aux spectateurs depuis le placard.",
+      "anecdote": "Le manche du balai est courbé à l’endroit où la pierre le remercie de son travail.",
+      "alt": "Une pierre de curling à poignée sur deux arcs de cible, balai incliné et trajectoire en pointes.",
+      "paths": "M20 53 Q23 45 38 43 L59 44 Q73 45 76 54 L79 62 Q71 72 51 72 Q24 72 18 63 Z M37 43 L40 35 Q51 29 62 34 L63 39 48 39 48 43 M13 77 Q47 68 90 76 Q99 85 77 91 Q42 96 14 88 Q5 82 13 77 M27 84 Q46 78 71 83 M78 57 L92 17 96 20 85 63 M76 61 L84 62 93 66 91 71 75 68 M10 41 L18 37 25 43",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        45,
+        35
+      ]
+    },
+    {
+      "name": "Marathon immobile",
+      "latin": "Cursus Immotus",
+      "summary": "Les coureurs parcourent tout un récit sans franchir la ligne de départ.",
+      "visual": "Coureur en silhouette au-dessus d'un tapis court, poignée et flèches qui reviennent toutes au départ.",
+      "region": "Stade des kilomètres assis",
+      "star": "Minute d’Endurance",
+      "legend": "Les concurrents s'inscrivirent pour courir très loin sans quitter la place. Au coup de sifflet, personne ne bougea. Un garçon compta les respirations. Une dame observa le passage des ombres. Un autre concurrent raconta comment ses genoux avaient fait le tour du quartier à sa place. L'arbitre les écouta jusqu'à la fin et comprit qu'il fallait peut-être mesurer tout ce qui s'était déplacé autour d'eux. À la remise des prix, on fit porter le podium devant les gagnants pour respecter leur technique.",
+      "trivia": "Sur ce stade fictif, les foules ne font pas la vague. Elles laissent passer la minute en levant une seule main, juste assez pour que l’arbitre la voie.",
+      "anecdote": "La ligne d’arrivée porte le même nom que la ligne de départ : « Ici ». ",
+      "alt": "Coureur en silhouette au-dessus d'un tapis court, poignée et flèches qui reviennent toutes au départ.",
+      "paths": "M48 13 Q56 6 62 13 Q66 24 56 26 Q46 27 48 13 Z M49 30 L57 32 68 43 82 38 85 42 71 51 58 47 50 53 62 64 58 78 48 81 49 69 37 60 23 64 16 73 9 70 17 58 38 42 24 39 16 47 12 42 22 32 Z M12 83 L78 83 92 88 88 93 11 93 5 88 Z M78 83 L85 59 95 59 M26 96 L41 96 37 99 M56 98 L69 97 64 94",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        54,
+        13
+      ]
+    },
+    {
+      "name": "Tennis sans balle",
+      "latin": "Tenisia Vacua",
+      "summary": "Le plus beau point est donné à celui qui laisse bien passer le vide.",
+      "visual": "Deux raquettes en diagonale séparées par un filet court, espace central volontairement vide.",
+      "region": "Court du coup absent",
+      "star": "Cadre Sans Rebond",
+      "legend": "La balle n'arriva pas au tournoi. Plutôt que de rentrer, les joueuses saluèrent l'une en face de l'autre et commencèrent sans elle. Le premier échange fut si silencieux qu'un spectateur crut que le match n'avait pas démarré. Au deuxième, il entendit les chaussures et découvrit la précision du geste. Au bout d'une manche, les joueuses ne savaient plus qui menait. Elles décidèrent que le point allait à celle qui laissait le mieux de la place à l'autre, et reprirent leur match avec un filet très satisfait.",
+      "trivia": "Les filets de ce terrain inventé se tendent selon la longueur du silence souhaité. Pendant le double, on en garde un pan souple pour les conversations.",
+      "anecdote": "La balle s’est excusée par écrit. Elle avait assisté au match dans les tribunes.",
+      "alt": "Deux raquettes en diagonale séparées par un filet court, espace central volontairement vide.",
+      "paths": "M13 16 Q21 6 34 14 Q49 23 38 36 Q31 45 22 42 L11 52 6 48 15 37 Q5 28 13 16 Z M16 20 L34 34 M22 15 L39 26 M15 31 L29 17 M23 38 L39 25 M84 44 Q99 51 92 67 Q86 78 77 77 L64 90 59 86 69 72 Q62 64 69 54 Q74 45 84 44 Z M74 56 L85 71 M80 49 L91 63 M71 66 L85 51 M38 72 L53 62 77 66 M42 79 L78 75 M44 73 L44 79 M54 70 L54 78 M64 68 L64 76",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        30,
+        14
+      ]
+    },
+    {
+      "name": "Natation dans le vide",
+      "latin": "Natatio Vacuum",
+      "summary": "Un nageur de dos emprunte l’air du stade pour ne pas se perdre en longueur.",
+      "visual": "Nageur horizontal, ligne de dos en deux bras et trois bulles à l'intérieur d'un couloir vide.",
+      "region": "Piscine sans parois",
+      "star": "Bullée Sans Eau",
+      "legend": "Au premier plongeon, le nageur traversa sa ligne d’eau dans les airs, puis s’arrêta juste avant le fond qui n’existait pas. Les spectateurs eurent du mal à calculer la largeur du bassin. Une enfant tendit un fil entre deux poteaux pour faire un bord. Le nageur lui emprunta un peu de ruban et inventa la première longueur de retour : on l’attachait à sa ceinture pour vérifier qu'il retrouvait bien la tribune après avoir salué la dernière bouée.",
+      "trivia": "La piscine fictive décerne des bonnets translucides. On les montre avant de partir, car après le plongeon, personne n’est tout à fait certain qu’on les a gardés.",
+      "anecdote": "Le record du bassin est homologué à la fois sur deux voies et sur aucune.",
+      "alt": "Nageur horizontal, ligne de dos en deux bras et trois bulles à l'intérieur d'un couloir vide.",
+      "paths": "M9 35 L91 35 M10 80 L94 79 M15 33 L13 41 M26 34 L24 41 M81 32 L82 41 M17 77 L18 85 M86 77 L88 84 M25 63 Q38 65 51 57 Q59 48 72 53 Q82 57 75 65 Q61 70 43 69 L24 73 12 70 M45 58 L40 49 48 39 53 43 48 49 57 53 M72 61 L74 62 M85 61 L88 60 91 63 87 66 Z M90 48 L93 45 97 48 95 52 Z",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        72,
+        61
+      ]
+    },
+    {
+      "name": "Saut en profondeur",
+      "latin": "Saltus Profundus",
+      "summary": "On saute vers le bas pour battre un record qui oblige à remonter.",
+      "visual": "Tremplin vertical et acrobate inversé, échelle sur un bord et cupule de réception en bas.",
+      "region": "Fosse des podiums inversés",
+      "star": "Marche Inferne",
+      "legend": "La sauteuse se présenta en haut de la fosse avec un ruban sur chaque chaussure. On mesura son élan par le nombre de marches qu’elle avait acceptées pour remonter plus tard. Elle fit un saut très élégant dans le noir et, tout en bas, alluma sa bougie. Le public applaudit alors sa décision inattendue : ne pas se presser. Lorsqu'elle ressortit, tout le monde se souvenait de la lumière beaucoup mieux que de la distance. Le prochain concours eut donc lieu avec deux bougies et sans mètre.",
+      "trivia": "Dans cette fosse imaginaire, le podium est accroché au mur à mi-hauteur. Les applaudissements servent aussi à retrouver la première marche lorsqu’une mèche hésite.",
+      "anecdote": "Le troisième prix était un tabouret, pour que le dernier arrivé puisse s’asseoir le premier.",
+      "alt": "Tremplin vertical et acrobate inversé, échelle sur un bord et cupule de réception en bas.",
+      "paths": "M13 20 L69 20 72 25 13 27 Z M22 26 L22 84 M34 27 L34 84 M22 41 L34 41 M22 51 L34 51 M22 63 L34 63 M22 75 L34 75 M66 28 L76 32 83 45 77 52 70 46 62 52 58 62 M77 52 L71 62 75 68 M54 67 Q55 61 61 64 Q67 70 62 75 Q56 76 54 67 Z M11 87 Q51 96 93 85 M78 86 L79 73 82 67 85 73 86 85",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        59,
+        67
+      ]
+    },
+    {
+      "name": "Lancer de chaussette",
+      "latin": "Iactus Caligae",
+      "summary": "On vise un panier sans perdre de vue la jumelle de la chaussette en vol.",
+      "visual": "Chaussette repliée comme une balle, panier quadrillé à droite et grande trajectoire en pointillés.",
+      "region": "Gymnase du linge propre",
+      "star": "Pli du Grand Tir",
+      "legend": "Au championnat du linge propre, un lanceur voulut utiliser une chaussette célibataire. Le règlement interdisait les projectiles qui n'étaient pas attendus au retour. On demanda donc à une chaussette rayée de bien vouloir lui servir de jumelle. Elle accepta, à condition d'être repêchée si le panier tombait par terre. Le tir réussit du premier coup. La chaussette rayée ne célébra pas la victoire : elle attendit que l'autre soit repliée à ses côtés avant de monter, très droite, sur le bord du panier.",
+      "trivia": "Le gymnase fictif admet les chaussettes sans paire si elles donnent le nom d’un témoin. Les paniers loyaux se portent volontaires lorsque la liste est vide.",
+      "anecdote": "Le trophée est un pince-linge, jamais une médaille au risque d’accrocher une maille.",
+      "alt": "Chaussette repliée comme une balle, panier quadrillé à droite et grande trajectoire en pointillés.",
+      "paths": "M16 53 Q8 42 14 33 L29 30 Q31 40 27 47 L34 50 Q46 54 42 65 Q37 75 29 69 L19 62 Z M15 36 L28 34 M23 49 L27 51 M29 57 L37 58 M26 25 Q39 13 51 15 M58 18 L64 23 M67 28 L70 34 M61 52 Q76 46 91 52 L85 80 66 84 Z M61 52 Q75 58 91 52 M65 63 L88 64 M67 72 L86 72 M70 56 L73 82 M80 56 L79 83 M67 85 L64 90 89 87",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        27,
+        47
+      ]
+    },
+    {
+      "name": "Football à trois buts",
+      "latin": "Trifinium Pedestre",
+      "summary": "La seule règle claire : le ballon ne comprend rien à l’arbitrage.",
+      "visual": "Terrain en plan triangulaire avec trois buts rectangulaires et ballon près du centre.",
+      "region": "Stade à trois entrées",
+      "star": "Troisième Filet",
+      "legend": "Les équipes demandèrent d'abord de quel côté elles devaient marquer. L'arbitre leur montra trois buts et se rendit compte que sa feuille n'avait que deux colonnes. Elles commencèrent quand même. Au bout d'une minute, le ballon roula tout seul jusqu'au troisième filet, qui n'avait encore rien reçu. Tous les joueurs coururent pour le libérer, puis reprirent le match en décidant qu'il existait autant de scores que de services rendus au ballon. La tribune comprit enfin pourquoi les filets avaient été placés si près les uns des autres.",
+      "trivia": "Le stade inventé garde un troisième panneau d’affichage pour les surprises. Il affiche souvent « le ballon s’est perdu », suivi d’un remerciement pour ceux qui le retrouvent.",
+      "anecdote": "L'arbitre range son carton rouge dans un triangle et ne sait plus par quel coin le sortir.",
+      "alt": "Terrain en plan triangulaire avec trois buts rectangulaires et ballon près du centre.",
+      "paths": "M52 12 L93 77 8 77 Z M41 23 L42 13 52 5 64 21 M8 66 L2 65 4 87 24 86 24 78 M80 79 L80 87 98 86 99 65 89 63 M48 44 L57 41 64 48 61 57 52 60 43 55 42 48 Z M50 15 L51 34 M17 73 L36 62 M86 73 L67 62 M50 51 L57 44 M50 51 L60 55 M50 51 L45 55",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        50,
+        51
+      ]
+    },
+    {
+      "name": "Cyclisme carré",
+      "latin": "Birota Quadrata",
+      "summary": "Avec ses deux roues carrées, la bicyclette connaît chaque caillou par son prénom.",
+      "visual": "Deux roues carrées d’angles différents, cadre oblique classique et chemin en créneaux au-dessous.",
+      "region": "Velodrome des quatre bosses",
+      "star": "Angle Meneur",
+      "legend": "La bicyclette arriva au vélodrome sur deux carrés parfaitement fermes. Au premier virage, elle sauta de côté ; à la première ligne, elle donna un coup de sonnette en passant sur chacun de ses angles. Le pilote voulut d'abord changer les roues. Des enfants lui montrèrent alors une piste construite en bosses de taille exacte, où les angles roulaient mieux qu’un cercle. Le pilote fit un tour sans bondir. À la sortie, il refusa d’emprunter la route lisse, où personne ne pouvait entendre sa bicyclette passer.",
+      "trivia": "Ce vélodrome fictif récompense les roues qui font connaître le sol. Les cailloux les plus bavards ont une journée réservée pour poser des questions aux guidons.",
+      "anecdote": "Les chambres à air carrées se vendent dans de très petites boîtes rondes.",
+      "alt": "Deux roues carrées d’angles différents, cadre oblique classique et chemin en créneaux au-dessous.",
+      "paths": "M6 57 L26 48 36 70 14 79 Z M67 48 L88 52 90 75 67 76 Z M22 65 L46 68 39 43 22 65 M39 43 L65 43 46 68 M65 43 L78 62 68 33 78 31 84 35 M38 44 L34 38 43 37 M45 68 L52 75 56 73 M4 88 L13 82 25 86 36 80 47 86 59 81 72 86 83 80 96 84",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        76,
+        62
+      ]
+    },
+    {
+      "name": "Ski sur Saturne",
+      "latin": "Tabulae Saturniae",
+      "summary": "La descente s’enroule sur elle-même, si bien que le givre finit par gagner.",
+      "visual": "Skieur penché sur deux lignes traversant le bord d’un anneau planétaire, reliefs et piste dessinés en couches.",
+      "region": "Piste de l’anneau incliné",
+      "star": "Carre Orbitale",
+      "legend": "On avait tracé la descente avec de grands drapeaux plantés sur l'anneau. La première skieuse suivit les drapeaux, dépassa le point où elle aurait dû s'arrêter, puis revint au départ par le dessous. Elle demanda une carte plutôt qu'une médaille. Le gardien des pistes lui dessina deux lignes : celle qui descend et celle qui ramène. Il lui montra ensuite que certaines pistes pouvaient faire les deux au même moment. La skieuse invita les autres à descendre lentement afin de sentir l'instant précis où l'on commence à rentrer.",
+      "trivia": "Dans cette station imaginaire, on paie le forfait à l’aller, mais on le retrouve au retour accroché à un drapeau si on n’a pas trop pris de vitesse.",
+      "anecdote": "Le dernier drapeau est composé de deux manches, pour se planter des deux côtés de la piste.",
+      "alt": "Skieur penché sur deux lignes traversant le bord d’un anneau planétaire, reliefs et piste dessinés en couches.",
+      "paths": "M25 51 C31 21 68 13 81 42 Q94 65 72 80 Q55 91 35 79 M6 62 Q30 60 59 52 Q92 42 98 36 Q104 47 68 64 Q31 80 6 71 Z M23 63 L50 54 72 49 M18 72 L60 64 90 53 M46 21 Q48 12 55 15 Q63 19 57 25 Q49 28 46 21 Z M49 29 L57 34 67 29 M56 33 L50 40 58 44 66 42 M57 44 L47 49 M36 46 L53 40 M65 31 L72 47 M74 28 L75 21 83 23 76 28",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        54,
+        20
+      ]
+    },
+    {
+      "name": "Championnat de sieste",
+      "latin": "Certamen Somniale",
+      "summary": "Le vainqueur obtient le droit de ne pas se lever pour aller chercher son prix.",
+      "visual": "Deux hamacs en demi-lune entre des poteaux, oreiller suspendu et petite coupe laissée au sol.",
+      "region": "Arène des bâillements",
+      "star": "Coupe à l’Horizontal",
+      "legend": "Les finalistes choisirent leurs oreillers et s'installèrent au premier coup de cloche. Un concurrent avait répété son ronflement, l'autre avait apporté une couverture spécialement légère. Au bout de vingt minutes, la juge était la seule à être encore parfaitement réveillée. Elle appela les parents pour leur demander ce qu’on faisait d’habitude quand quelqu’un travaillait très bien à s’endormir. On lui conseilla de baisser la lumière. La remise des prix eut lieu le lendemain, pendant que tout le monde était d’accord pour être présent.",
+      "trivia": "À l’arène fictive, les spectateurs applaudissent en repliant leur couverture. Les bruits de scratch sont interdits, même quand les chaussons sont tout neufs.",
+      "anecdote": "Le champion précédent a gardé le podium toute la nuit faute de concurrent disposé à le reprendre.",
+      "alt": "Deux hamacs en demi-lune entre des poteaux, oreiller suspendu et petite coupe laissée au sol.",
+      "paths": "M14 15 L14 85 M84 14 L84 84 M14 29 Q48 75 84 29 M14 35 Q48 86 84 36 M19 29 Q27 31 34 42 Q39 48 49 50 L62 46 73 35 M25 37 Q31 34 38 38 Q44 43 40 48 M21 63 Q47 93 77 63 M16 81 L7 89 22 89 Z M84 82 L77 89 94 89 Z M46 77 L59 77 56 83 51 87 50 91 59 92 59 95 42 95 42 92 49 91 49 86 Z M59 79 Q67 76 66 82 Q63 86 55 85",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        32,
+        38
+      ]
+    }
+  ]
+}

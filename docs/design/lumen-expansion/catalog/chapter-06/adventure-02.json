@@ -1,0 +1,217 @@
+{
+  "title": "Science-fiction",
+  "identity": "Lueurs de néon corail, tubes glacés et cadrages inclinés : le rouge du chapitre devient couleur d’alarme, et le bleu marque tout ce qui laisse respirer le plan.",
+  "colors": [
+    "#FA758A",
+    "#8EDCE9"
+  ],
+  "constellations": [
+    {
+      "name": "Voyageur spatial",
+      "latin": "Vector Sideralis",
+      "summary": "Une fusée laisse derrière elle la trajectoire de son retour.",
+      "visual": "Corps fin, hublot en losange, deux panaches divergents.",
+      "region": "Orbites du Décor Mobile",
+      "star": "Dernière poussée",
+      "legend": "Le voyageur disait qu’il avait fermement choisi de ne pas revenir. Il avait chargé dans la fusée deux livres, une nappe et tout ce qui pouvait tenir dans une poche. Juste avant l’allumage, une voix demanda à travers le hublot si elle pouvait distribuer le courrier à son adresse. Il hocha la tête. Alors une route de retour apparut dans le ciel, plus claire que celle du départ. Le film ne montre jamais l’atterrissage ; il se termine sur une boîte aux lettres ouverte.",
+      "trivia": "Dans ce studio imaginaire, les départs se filmaient sous deux angles : l’un pour montrer où l’on allait et l’autre pour se souvenir d’où l’on venait. On montait rarement les deux.",
+      "anecdote": "Une lettre était adressée au hublot ; on la passa par la plus petite fente du décor.",
+      "alt": "Une fusée fine à trois ailettes monte en diagonale. Deux flammes s’ouvrent vers le bas et un hublot en losange éclaire le corps.",
+      "paths": "M27 67 L29 46 Q40 26 70 11 L81 8 81 20 Q73 51 58 65 L38 79 Z M29 46 L16 52 10 69 27 67 M57 64 L54 79 41 92 38 79 M49 40 L61 28 69 34 58 46 Z M26 73 Q14 80 7 95 Q24 92 30 82 M33 79 Q25 90 23 98 L36 86 M43 54 L54 57",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "legacyName": "Voyageur spatial",
+      "focus": [
+        38,
+        79
+      ]
+    },
+    {
+      "name": "Robot rebelle",
+      "latin": "Automaton Dissidens",
+      "summary": "Un automate s’arrête pour dessiner un autre chemin.",
+      "visual": "Tête oblique à trois antennes, bras à pinces très inégaux.",
+      "region": "Ateliers de l’Orbite Rouge",
+      "star": "Écart",
+      "legend": "Le robot reçu ce matin-là savait balayer sans réfléchir. Au premier gros plan, il vit que le tracé de la poussière expliquait mieux l’histoire que la flèche peinte sur le trottoir. Il suivit la poussière, dessina un couloir neuf et rangea son balai. L’équipe attendit, les mains sur les câbles. Quelqu’un appuya enfin sur la sonnette du décor, et le robot entrouvrit son petit coffre : il y avait gardé une craie pour chaque personne qui voudrait lui montrer un autre chemin.",
+      "trivia": "Le robot du film apprenait plus vite en raturant ses cartes qu’en les suivant. Le réalisateur ne comprit le principe qu’en trouvant les trois plans du balai dans la poubelle à idées.",
+      "anecdote": "Sa première craie a marqué un cercle autour du seul acteur qui ne jouait personne.",
+      "alt": "Une tête penche sur un torse pentagonal ; à gauche la pince est haute, à droite un bras traîne presque au sol.",
+      "paths": "M31 19 L54 13 67 21 70 41 61 47 35 47 26 41 Z M34 19 L28 8 24 11 M49 15 L49 4 M61 17 L71 7 M35 30 L43 28 46 32 M54 29 L60 28 62 32 M41 39 L45 41 59 38 M34 52 L61 51 69 63 64 79 54 84 39 81 30 69 Z M32 55 L16 49 12 35 4 29 6 22 13 27 17 20 23 24 22 31 16 34 M67 60 L79 67 84 83 92 86 98 82 97 91 89 94 82 90 M40 81 L38 93 29 95 M58 83 L64 96 73 96",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "legacyName": "Robot rebelle",
+      "focus": [
+        45,
+        41
+      ]
+    },
+    {
+      "name": "La Verrière orbitale",
+      "latin": "Vitrum in Orbe",
+      "summary": "Une baie d’observation assemble des horizons incompatibles.",
+      "visual": "Dôme de verre en facettes, courbe de sol et croisillons.",
+      "region": "Orbites du Décor Mobile",
+      "star": "Traverse",
+      "legend": "On construisit la verrière pour filmer l’attente. Dehors, chaque panneau reflétait un globe différent : une mer derrière le premier, une nuit blanche derrière le deuxième. Le protagoniste devait choisir devant quel reflet se tenir. Il plaça finalement une chaise entre deux panneaux, exactement au bord de leurs lumières. Sur la chaise, il laissa ses deux gants dépareillés ; l’un semblait appartenir à l’aube, l’autre au soir. La figurante suivante y posa un livre ouvert et personne n’eut le cœur de déplacer le décor.",
+      "trivia": "Le menuisier imaginaire savait copier la forme du verre en fermant les yeux. Il se souvenait des angles, non comme des nombres, mais comme des directions où s’échapper lorsque quelqu’un avait besoin de silence.",
+      "anecdote": "Au montage, l’horizon qui changeait le plus souvent était peint sur le dossier de la chaise.",
+      "alt": "Un grand dôme à facettes repose sur deux lignes courbes parallèles ; six montants forment des panneaux de tailles différentes.",
+      "paths": "M7 68 L18 40 34 20 57 11 76 18 91 37 96 64 Q76 82 48 85 Q23 82 7 68 Z M7 68 L14 78 Q33 91 53 94 Q78 91 94 74 L96 64 M18 40 L31 50 35 79 M34 20 L46 38 51 86 M57 11 L64 33 67 83 M76 18 L80 38 83 76 M31 50 L46 38 64 33 80 38 91 37 M26 66 L38 69 53 64 66 66 83 59",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        46,
+        38
+      ]
+    },
+    {
+      "name": "La Porte des mondes",
+      "latin": "Ianua Plurium",
+      "summary": "À travers une arête, un paysage s’ouvre dans un autre.",
+      "visual": "Trois chambranles irréguliers en perspective, seuil dédoublé.",
+      "region": "Au Bord du Contrechamp",
+      "star": "Bascule",
+      "legend": "Pour obtenir le plan, une peintre dessina le désert sur une porte et la pluie de l’autre côté. À chaque répétition, le même acteur oubliait son parapluie. Une nuit, il le posa en travers du seuil. Les deux décors cessèrent de s’opposer : le parapluie recueillait l’eau d’un côté et faisait une ombre de l’autre. On garda la porte entrouverte, si étroite dans sa première lumière qu’il fallait se pencher pour croire que deux routes partaient vraiment de la même pièce.",
+      "trivia": "Dans la fiction, un seuil ouvert de trois doigts suffit à mélanger la pluie et la chaleur. Le plan échoue si l’on ouvre grand : les deux météos perdent alors le bord commun où se rencontrer.",
+      "anecdote": "Le scénario originel disait de fermer la porte ; le vent, crédité au générique, n’a pas suivi cette direction.",
+      "alt": "Une grande porte vue en perspective entoure deux contours minces ; au sol, des arêtes s’ouvrent comme un passage entre des rues.",
+      "paths": "M14 87 L15 26 21 16 63 6 74 9 88 17 89 72 77 84 14 87 Z M25 82 L25 29 31 24 62 16 77 20 80 27 80 72 72 76 Z M38 79 L40 37 46 33 63 24 71 26 72 69 65 73 Z M14 87 L6 92 32 96 77 94 92 86 89 72 M25 82 L36 86 74 85 M38 79 L49 81 65 79 72 76 M62 25 L62 69",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        38,
+        79
+      ]
+    },
+    {
+      "name": "Le Blé de l’astéroïde",
+      "latin": "Seges Saxi",
+      "summary": "Un épi grandit dans la seule fissure visible à l’écran.",
+      "visual": "Bloc oblique, épi fin en diagonale et radicelles lumineuses.",
+      "region": "Ateliers de l’Orbite Rouge",
+      "star": "Germe",
+      "legend": "Il fallait un désert couleur de cendre, rien de plus. Mais entre deux prises, une machiniste remarqua un fil vert sous la pierre roulante du décor. Elle ralentit le rail ; à l’image, la pierre se retourna lentement et révéla l’épi. Le personnage venu pour annoncer la fin de la récolte rangea son discours dans une fente. Le lendemain, les techniciens plantèrent dans la loge une petite pancarte : ne pas réparer. La fissure venait de trouver le rôle qu’on n’avait confié à personne.",
+      "trivia": "Dans ce monde imaginaire, l’épi ne produit qu’un seul grain par saison, mais le grain conserve le bruit de toutes les semailles passées. Au moment où l’on pose l’oreille, on croit entendre avancer des charrues invisibles.",
+      "anecdote": "Sur la pancarte, la machiniste avait ajouté une heure d’arrosage en tout petit.",
+      "alt": "Un rocher cassé porte un épi penché vers la droite. Ses branches fines traversent le vide, tandis que des racines dessinent une fente dans la roche.",
+      "paths": "M8 67 L21 54 36 59 46 53 61 54 81 60 94 74 87 85 61 91 42 86 30 92 9 84 Z M46 53 L45 65 52 72 42 86 M45 65 L33 70 30 80 M52 72 L65 76 73 69 M46 53 Q51 39 61 29 Q67 18 72 6 M50 42 L42 34 42 23 51 32 Z M56 34 L49 22 52 13 58 25 Z M61 27 L62 16 67 12 67 22 Z M56 34 L67 34 75 28 70 38 Z M61 27 L77 20 82 21 74 30 Z M69 13 L77 6",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        46,
+        53
+      ]
+    },
+    {
+      "name": "La Sonde en accordéon",
+      "latin": "Exploratrix Plicata",
+      "summary": "Une sonde plie ses voiles pour écouter sa propre coque.",
+      "visual": "Fuselage arrondi, ailes plissées étagées, antenne oblique.",
+      "region": "Orbites du Décor Mobile",
+      "star": "Charnière",
+      "legend": "La sonde fut d’abord animée toutes voiles ouvertes. En regardant les répétitions, une monteuse fit remarquer qu’elle franchissait mieux un obstacle lorsqu’on la voyait se replier. Les mécaniciens lui firent des plis comme un vieux carnet de recettes. Au passage le plus étroit, le papier froissa et l’on entendit presque un soupir. La sonde réapparut de l’autre côté en laissant un dernier pli fermé : une carte qu’elle gardait pour retrouver, un jour, le chemin du retour.",
+      "trivia": "La fiction donne une note différente à chaque pli. Quand les deux ailes se rabattent ensemble, l’accord ressemble à celui qui sort d’une boîte à musique avant qu’on en relève entièrement le couvercle.",
+      "anecdote": "Le souffle entendu sur la bande venait d’un mécanicien qui dépliait enfin son carnet.",
+      "alt": "Le corps étroit de la sonde relie deux ailes en zigzag pliées comme des paravents. Une longue antenne s’ouvre en haut à gauche.",
+      "paths": "M41 25 L56 24 63 35 61 63 54 74 42 75 35 64 36 39 Z M38 35 L26 25 17 34 8 24 3 35 5 54 14 63 22 56 31 64 36 59 M26 25 L22 56 M17 34 L14 63 M8 24 L5 54 M61 36 L70 27 78 35 87 25 95 33 92 53 84 64 76 55 68 64 62 58 M70 27 L68 64 M78 35 L76 55 M87 25 L84 64 M43 25 L35 13 22 11 15 5 M47 76 L43 91 49 95 55 89 54 75",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        41,
+        25
+      ]
+    },
+    {
+      "name": "Le Cœur en gravité zéro",
+      "latin": "Cor Sine Pondere",
+      "summary": "Un organe de verre retient une goutte sans la toucher.",
+      "visual": "Lobes décentrés, chambre ouverte et deux veines suspendues.",
+      "region": "Ateliers de l’Orbite Rouge",
+      "star": "Pulsation",
+      "legend": "On demanda au personnage de poser le cœur artificiel sur la table. Il ne le posa jamais : une goutte de peinture s’échappa d’un tuyau, s’arrêta à quelques doigts de la coque et se mit à tourner. Toute l’équipe suivit sa ronde sans parler. Lorsque le plan prit fin, la goutte continuait, indifférente au bruit des pieds. On coupa la lampe avant qu’elle ne tombe pour laisser au spectateur une autre fin à imaginer, celle où elle avait choisi sa propre orbite.",
+      "trivia": "Dans cette fiction, la goutte de peinture reste à distance du cœur parce qu’elle écoute. L’unique fois où elle s’en approche, elle découvre que le moteur ne compte pas les secondes : il compte les attentes.",
+      "anecdote": "La petite goutte fut réalisée en papier brillant ; les assistants la baptisèrent cependant La Ronde.",
+      "alt": "Un cœur de verre asymétrique entoure deux canaux dans le lobe gauche. Au-dessus du cœur, une petite goutte est dessinée à distance.",
+      "paths": "M52 31 Q42 13 25 19 Q9 26 11 44 Q13 62 27 74 L49 92 66 79 Q91 60 93 41 Q93 23 78 20 Q62 16 52 31 Z M28 79 Q42 66 34 51 Q28 40 35 32 L44 31 M49 92 Q49 73 57 65 Q70 56 67 43 L59 36 M12 46 L27 43 34 51 45 52 52 45 62 48 67 43 78 44 92 42 M43 12 Q43 7 49 2 Q56 8 56 13 Q54 19 49 19 Q43 17 43 12 Z",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        49,
+        92
+      ]
+    },
+    {
+      "name": "La Ruche pressurisée",
+      "latin": "Alvearium Sigillatum",
+      "summary": "Une colonie habite les épaules d’un vaisseau.",
+      "visual": "Alvéoles décalées, joint double et tunnel d’accès.",
+      "region": "Orbites du Décor Mobile",
+      "star": "Sas",
+      "legend": "Pour éclairer chaque cabine, la troupe avait tendu des fils de couleurs dans la maquette. Une nuit, les petites lumières dessinèrent une suite inattendue : l’une s’allumait au moment où la voisine s’éteignait. Un figurant imagina des habitants qui se prêtaient une seule lampe par l’interstice d’une paroi. On découvrit que la minuterie était cassée ; le défaut fut conservé. Chaque fois que la ruche traverse l’écran, on peut guetter la dernière pause avant que quelqu’un laisse la clarté à son voisin.",
+      "trivia": "Les habitants fictifs n’essaient jamais de regarder dans toutes leurs fenêtres à la fois. Ils disent que la clarté fait un meilleur plan quand elle peut quitter un endroit et traverser doucement le suivant.",
+      "anecdote": "Au centre de la maquette, une fenêtre en moins indiquait la place d’un café qui n’a jamais été filmé.",
+      "alt": "Quatre alvéoles anguleuses se touchent avec des fenêtres fendues. Une passerelle basse conduit vers la coque, à droite.",
+      "paths": "M7 44 L17 27 34 27 44 44 34 59 17 59 Z M33 27 L45 10 62 10 72 26 62 43 44 44 M62 43 L72 59 62 77 44 77 34 59 M72 26 L88 27 98 43 89 60 72 59 M62 77 L65 84 84 84 89 76 89 60 M23 38 L29 38 32 44 29 48 22 48 19 44 Z M50 21 L58 21 62 28 58 32 49 32 45 27 Z M49 55 L57 53 62 59 57 66 49 66 Z M76 43 L86 43 88 48 79 50 75 47 Z M67 92 L86 92 95 79",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        62,
+        43
+      ]
+    },
+    {
+      "name": "Le Scaphandre aux deux soleils",
+      "latin": "Galea Duorum Solium",
+      "summary": "Deux reflets se disputent une grande visière dorée.",
+      "visual": "Demi-face bombée, col crénelé et deux éclats asymétriques.",
+      "region": "Ateliers de l’Orbite Rouge",
+      "star": "Visière",
+      "legend": "La pilote du scaphandre n’avait droit qu’à un regard : trois secondes avant de traverser le sas. La scène paraissait pauvre, jusqu’au moment où la lumière d’un projecteur se refléta à côté de la lampe du plafond. Les deux reflets glissèrent en sens contraire lorsque la pilote tourna la tête. On oublia les trois secondes et les consignes. Elle resta immobile assez longtemps pour vider la pièce de toutes ses voix ; quand le sas s’ouvrit, on comprit que ces deux lumières étaient tout ce qu’elle emportait du plateau.",
+      "trivia": "La combinaison de sortie spatiale décrite par la NASA possède une visière solaire dotée d’un revêtement doré. Ce revêtement agit comme des lunettes de soleil pour protéger les yeux de l’astronaute.",
+      "anecdote": "Dans le film imaginé ici, la seconde lumière tient aussi lieu de réplique du partenaire absent.",
+      "alt": "Un casque rond descend vers un col dentelé. La grande visière porte un long reflet oblique et un éclat plus bref, à droite.",
+      "paths": "M17 49 Q15 24 41 14 Q63 7 82 21 Q97 36 89 58 L82 70 76 73 76 81 65 81 65 89 55 89 54 81 44 81 44 87 33 86 33 77 23 70 Z M25 44 Q38 27 65 27 Q78 27 85 38 Q87 55 74 64 Q51 73 34 63 Q28 57 25 44 Z M35 46 L45 38 55 35 65 34 M66 52 L76 46 80 39 M16 49 L10 54 10 67 18 72 23 70 M32 76 L45 75 62 76 76 73",
+      "sources": [
+        {
+          "title": "NASA, Spacewalk Spacesuit Basics",
+          "url": "https://www.nasa.gov/centers-and-facilities/johnson/spacewalk-spacesuit-basics/"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "focus": [
+        55,
+        35
+      ]
+    },
+    {
+      "name": "Le Panneau de la nuit permanente",
+      "latin": "Tabula Noctis Continuae",
+      "summary": "Une aile de collecte se déplie vers une étoile absente.",
+      "visual": "Mosaïque rectangulaire en perspective, mât et flash isolé.",
+      "region": "Au Bord du Contrechamp",
+      "star": "Dernier reflet",
+      "legend": "La station connaissait depuis longtemps l’obscurité mais ses panneaux étaient restés ouverts, par habitude. Une éclairagiste trouva dessous une minuscule étoile en papier ; c’était le repère sur lequel la caméra avait fait la mise au point au premier jour. Elle l’enleva et beaucoup plus loin, un mécanicien la reconnut. Il avait découpé cette étoile dans le programme de la première séance. Pour l’ultime plan, la station approcha le panneau de la lampe de lecture du mécanicien. Ce qui lui manquait n’était pas un soleil entier.",
+      "trivia": "Les collecteurs de la station inventée ne stockent que les gestes visibles dans un reflet : un signe de tête, une main qui salue. Quand la lumière revient, ils les restituent à l’envers.",
+      "anecdote": "Le mécanicien avait annoté le programme avec le prénom de la salle où il avait vu son premier film.",
+      "alt": "Un déploiement de rectangles obliques s’étend depuis un bras coudé ; un éclat à quatre pointes flotte dans le vide au-dessus.",
+      "paths": "M13 44 L72 20 92 41 31 69 Z M25 39 L44 63 M39 34 L57 56 M53 28 L72 50 M66 23 L85 44 M21 54 L81 30 M26 60 L86 35 M49 61 L52 71 44 85 29 84 23 91 47 96 65 73 62 55 M12 20 L16 12 20 21 29 23 21 26 18 34 15 26 7 23 Z",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        20,
+        21
+      ]
+    }
+  ]
+}

@@ -1,0 +1,231 @@
+{
+  "title": "Le Temps",
+  "identity": "Sur un fond anthracite, l’or satiné révèle des suites d’espacements, de strates et de reprises. Les silhouettes doivent rendre les écarts perceptibles au premier regard, sans reprendre les horloges du chapitre loufoque ou des rêves.",
+  "colors": [
+    "#EAC58A",
+    "#F8E3B6"
+  ],
+  "constellations": [
+    {
+      "name": "Origine du temps",
+      "latin": "Origo Temporis",
+      "summary": "Un sillon d’or s’élargit sans montrer de premier bord.",
+      "visual": "Spirale irrégulière en trois bras, vide préservé au commencement.",
+      "region": "Seuil des Folios Muets",
+      "star": "Première mesure",
+      "legend": "On demanda au cartographe de dessiner l’instant où tout commençait. Il posa un point, puis le déplaça, convaincu qu’il manquait encore un avant. À force de reculer son crayon, il trouva un centre blanc où il n’avait jamais tracé de cercle. Il décida de commencer par une petite courbe qui ne fermait pas tout à fait la page. Ses successeurs prolongèrent cette courbe sans lui ajouter d’origine. On ne trouve dans son carnet aucune preuve du commencement, mais beaucoup de places où apprendre à compter.",
+      "trivia": "Le premier tour de cette spirale est une image littéraire, non une carte cosmologique. Le cartographe inventé laisse le milieu blanc pour que chacun puisse se demander ce qui est une question et ce qui est une réponse.",
+      "anecdote": "Le cartographe ne data pas sa première page. La seconde porte la mention « aussitôt après ».",
+      "alt": "Une spirale d’or irrégulière part d’un petit espace vide et s’élargit en trois branches. Les tours ne sont pas espacés régulièrement.",
+      "paths": "M52 49 Q59 41 65 48 Q74 56 65 64 Q54 73 42 65 Q27 57 33 42 Q41 24 61 24 Q80 22 91 40 Q101 58 89 76 Q70 98 43 94 Q15 90 6 65 M45 58 Q38 54 41 44 Q45 37 53 35 Q70 31 79 42 Q89 58 76 74 Q57 89 38 79 Q19 69 20 53 Q23 28 45 15 Q64 5 80 13 M57 57 L51 55 48 52 M34 70 L22 72 14 67 11 57",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "legacyName": "Origine du temps",
+      "focus": [
+        52,
+        49
+      ]
+    },
+    {
+      "name": "La Relève des ombres",
+      "latin": "Successio Umbrarum",
+      "summary": "Sur un sol nu, trois ombres se cèdent la même place.",
+      "visual": "Trois ombres triangulaires autour d’un repère élancé, sol en éventail.",
+      "region": "Dalles de la Dernière Heure",
+      "star": "Gnomon",
+      "legend": "La première ombre tombait jusqu’au muret. La seconde n’atteignit que la première pierre. La troisième voulait rentrer derrière le repère avant que la lumière ne parte. Une enfant les entoura de poussière et remarqua qu’elle n’avait jamais pensé à dessiner la même chose de temps en temps : ça lui paraissait pourtant différent. Le soir, elle plaça son carnet sur le sol et attendit. La seule ombre qu’elle n’avait encore tracée était celle de sa main, au moment où elle se penchait pour fermer le carnet.",
+      "trivia": "Dans cette fable, les ombres ne savent pas lire l’heure à voix haute. Elles se relaient en dessinant des pointes toujours plus discrètes, jusqu’à ce que quelqu’un arrive assez près pour les suivre sans les effacer.",
+      "anecdote": "L’enfant ne remplissait jamais l’intérieur des ombres ; son dessin devait laisser passer la lumière du lendemain.",
+      "alt": "Un repère vertical et effilé se dresse sur un sol en éventail. Trois ombres triangulaires s’en écartent, chacune d’une longueur différente.",
+      "paths": "M47 64 L47 15 52 10 54 62 Z M47 64 L10 82 22 88 51 67 Z M51 67 L29 96 43 95 54 67 Z M54 62 L89 72 97 66 54 62 M8 85 Q46 99 86 83 L99 72 M12 80 Q44 88 79 77 M15 71 L29 68 39 68 M64 81 L70 85 M78 72 L86 81",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        47,
+        15
+      ]
+    },
+    {
+      "name": "La Carotte des hivers anciens",
+      "latin": "Glacies Hiemum",
+      "summary": "Une coupe de glace laisse lire le passage des neiges et de l’air.",
+      "visual": "Colonne inclinée, quatre strates irrégulières et bulles intercalaires.",
+      "region": "Strates des Souvenirs",
+      "star": "Bulle ancienne",
+      "legend": "Un jour, la montagne confia un morceau de son silence à la fille qui lui demandait l’âge de la première neige. En plaçant le morceau dans une lampe, elle ne vit pas une couleur unique, mais des lits obliques et des petites bulles privées de parole. L’une d’elles reposait exactement où la glace semblait s’interrompre. La fille conserva dans son carnet la forme de cette place, certaine qu’une montagne a besoin de garder assez de silence pour laisser aussi parler ce qu’elle ne sait plus.",
+      "trivia": "Certains glaciers et calottes retiennent de fines particules et des bulles d’air dans leurs couches de glace. Les scientifiques étudient les carottes prélevées dans ces couches pour reconstruire les climats passés.",
+      "anecdote": "Dans ce conte, le seul souvenir intact de la montagne n’est pas rangé dans la couche la plus ancienne : il attend près de l’air enfermé.",
+      "alt": "Une colonne de glace penchée montre des couches irrégulières qui serpentent entre ses bords. Quelques bulles anguleuses interrompent les strates.",
+      "paths": "M29 10 Q44 5 65 10 L72 17 75 82 63 94 33 95 22 84 21 22 Z M21 22 Q45 32 72 17 M22 36 L39 39 47 35 58 39 73 33 M22 49 Q44 57 73 45 M22 63 L34 64 44 58 54 65 74 59 M22 78 Q45 87 75 75 M34 46 L39 43 42 47 38 51 Z M58 50 L64 47 69 52 64 55 Z M37 65 L44 67 47 72 40 77 36 73 Z M57 71 L61 68 64 71 60 76 Z M30 28 L33 31 30 34 M61 23 L64 26 60 28",
+      "sources": [
+        {
+          "title": "UCAR Center for Science Education, archives de glace",
+          "url": "https://scied.ucar.edu/learning-zone/how-climate-works/ice-cores-tell-story-climate"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "focus": [
+        44,
+        67
+      ]
+    },
+    {
+      "name": "Le Cercle des saisons discrètes",
+      "latin": "Annuli Temporum",
+      "summary": "Des cernes inégaux portent la trace de saisons que personne n’a comptées.",
+      "visual": "Coupe de bois à cœur désaxé, anneaux ouverts par une cicatrice.",
+      "region": "Strates des Souvenirs",
+      "star": "Cerne étroit",
+      "legend": "La bûche avait attendu devant une porte. Une enfant la retourna et vit que ses lignes ne traversaient pas toutes le milieu. Elle se mit à suivre la plus fine avec un doigt et découvrit la place d’une branche ancienne, dont le bois avait continué à prendre soin longtemps après sa chute. Personne chez elle ne se souvenait de la tempête, mais pendant longtemps elle appela ce petit pli « la saison du chemin libre ». Elle y glissait un doigt chaque fois qu’elle voulait se rappeler de ne pas écarter les choses très fines.",
+      "trivia": "Les chercheurs mesurent notamment la largeur ou la densité de cernes de croissance d’arbres. De telles séries, réunies dans l’archive internationale gérée par la NOAA, peuvent aider à étudier les conditions climatiques anciennes.",
+      "anecdote": "L’enfant ne compta jamais les plus petits cernes tout haut : elle donnait à chacun le nom d’un mois qu’elle aimait.",
+      "alt": "Une coupe de bois irrégulière entoure trois anneaux décentrés. Une cicatrice sombre ouvre un coin et rapproche les deux lignes du cœur.",
+      "paths": "M13 21 Q36 9 59 12 Q81 15 91 31 L97 55 91 73 Q76 94 51 95 Q24 95 11 74 L4 47 Z M20 28 Q36 17 58 21 Q79 24 86 39 L89 53 84 65 Q70 84 51 85 Q30 85 17 69 L11 48 Z M26 35 Q39 24 58 31 Q74 35 81 49 Q75 71 56 76 Q38 79 25 65 L19 49 Z M37 42 Q50 37 61 43 Q74 48 69 61 Q62 73 50 69 Q39 66 33 56 Z M49 50 L55 49 61 53 57 61 50 62 45 56 Z M91 31 L86 39 80 40 81 49 M97 55 L89 53 84 54 M79 43 L76 45 77 48",
+      "sources": [
+        {
+          "title": "NOAA NCEI, archives de cernes d’arbres",
+          "url": "https://www.ncei.noaa.gov/products/paleoclimatology/tree-ring"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "focus": [
+        55,
+        49
+      ]
+    },
+    {
+      "name": "La Nuée du césium",
+      "latin": "Nubes Caesii",
+      "summary": "Une ligne minuscule donne un rythme commun à des horloges éloignées.",
+      "visual": "Empreinte ondulée resserrée, deux boucles d’interférence et grains libres.",
+      "region": "Seuil des Folios Muets",
+      "star": "Note constante",
+      "legend": "Dans la cabane de l’horlogère, rien ne montrait l’heure. On entendait seulement un son si fin qu’on y reconnaissait davantage une attente qu’une note. Elle demanda successivement aux personnes réunies comment elles découperaient le jour. Chacune le fit d’une façon différente. Alors elle dessina une ligne régulière sur le papier et la laissa sous leurs esquisses, sans les effacer. En sortant, ils purent choisir une heure commune sans avoir à renoncer à leur manière d’attendre la pluie, le repas ou le dernier train.",
+      "trivia": "La seconde du Système international est définie à partir d’une fréquence précise liée à l’atome de césium 133 : la valeur fixée pour cette fréquence est 9 192 631 770 hertz.",
+      "anecdote": "La ligne tracée au milieu de la table n’avait pas d’aiguille. Elle permit seulement aux personnes présentes de prendre date.",
+      "alt": "Deux motifs ondulés étroits se quittent et se rejoignent près du milieu. Quelques petits losanges flottent au-dessus et dessous de leur point de rencontre.",
+      "paths": "M3 57 Q15 58 20 45 Q24 33 30 51 Q36 70 42 50 Q47 32 53 48 Q60 66 66 53 Q75 41 81 55 Q91 61 98 57 M4 47 Q12 46 21 55 Q30 65 34 48 Q39 30 46 49 Q52 68 58 49 Q63 36 70 48 Q77 59 86 48 L98 47 M24 22 L27 17 30 22 27 27 Z M43 22 L47 12 51 22 47 32 Z M59 81 L64 76 69 81 64 86 Z M76 76 L80 71 84 76 80 81 Z M3 52 L12 52 M88 52 L98 52",
+      "sources": [
+        {
+          "title": "NIST, définition de la seconde",
+          "url": "https://www.nist.gov/pml/owm/si-units-time"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "focus": [
+        53,
+        48
+      ]
+    },
+    {
+      "name": "L’Intervalle entre les éclipses",
+      "latin": "Intervallum Eclipsium",
+      "summary": "Deux orbes se croisent tout près d’un même fil sans coïncider chaque fois.",
+      "visual": "Orbites ouvertes en plans inclinés, croissant d’or et lacune centrale.",
+      "region": "Dalles de la Dernière Heure",
+      "star": "Nœud clair",
+      "legend": "Une dessinatrice avait noté sur un fil les nuits où elle rêvait que la lumière changerait pendant le jour. Quand le jour changea vraiment, elle suspendit le fil dehors et constata qu’il ne traversait pas tout à fait ses deux dessins. Elle tendit un second fil en biais. Les deux se croisèrent à l’endroit où elle avait voulu effacer une tache. Au lieu de gratter le papier, elle laissa ce point vivre avec ses deux lignes. Il avait attendu assez longtemps pour ne plus être une erreur.",
+      "trivia": "Une éclipse solaire n’accompagne pas chaque nouvelle lune : l’orbite de la Lune est inclinée par rapport au plan de l’orbite terrestre autour du Soleil. L’alignement nécessaire ne se produit donc que de temps en temps.",
+      "anecdote": "Dans cette fable, la dessinatrice n’a jamais touché au petit nœud qui reliait ses deux bouts de fil.",
+      "alt": "Deux orbites stylisées et ouvertes se croisent en biais. Un disque à gauche et un croissant pointu près du croisement indiquent la rencontre.",
+      "paths": "M3 57 Q13 42 38 41 Q67 42 96 58 Q79 70 55 68 Q28 66 11 63 M14 76 Q21 63 43 55 Q64 46 86 27 Q94 21 99 14 M15 80 Q36 76 51 69 Q78 57 91 42 L97 34 M7 32 Q13 19 29 22 Q42 28 37 40 Q31 52 16 47 Q6 45 7 32 Z M59 48 Q69 31 82 39 Q71 44 67 51 Q66 59 76 65 Q60 67 57 56 Z M43 55 L45 50 M43 55 L48 57",
+      "sources": [
+        {
+          "title": "NASA Science, géométrie des éclipses",
+          "url": "https://science.nasa.gov/eclipses/geometry/"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "focus": [
+        43,
+        55
+      ]
+    },
+    {
+      "name": "Le Tissage des retours",
+      "latin": "Textura Redituum",
+      "summary": "Des fils de longueurs différentes fabriquent une seule étoffe.",
+      "visual": "Peigne oblique, quatre passages en biais, bords volontairement ouverts.",
+      "region": "Seuil des Folios Muets",
+      "star": "Trame libre",
+      "legend": "Au début, la tisserande demandait aux autres de venir à la même heure. L’une arrivait toujours au milieu du repas, l’autre après que le feu était éteint. Elle laissa finalement un bout de fil attaché à la chaise de chacune. Les personnes qui rentraient tard ajoutèrent leur couleur jusqu’à l’endroit où elles pouvaient rester. Au matin, il n’y avait plus de trous dans la toile, seulement des écarts entre les angles. On put la tendre devant la fenêtre sans demander à personne de rentrer plus tôt.",
+      "trivia": "La toile de l’Éternité n’a pas de bord unique. Quand un retour prend plus de temps que prévu, on lui laisse un bout dépasser : une autre personne pourra le reprendre en arrivant après lui.",
+      "anecdote": "La trame la plus claire est celle que la tisserande n’attendait plus. Elle a laissé son nœud du côté de la fenêtre.",
+      "alt": "Un petit métier oblique retient quatre passages de trame. Les fils du bas s’arrêtent à des hauteurs variées et trois brins dépassent librement.",
+      "paths": "M15 16 L79 10 90 20 26 29 Z M22 27 L13 85 80 81 87 20 M14 85 L25 95 83 92 80 81 M31 27 L24 77 26 92 M42 25 L37 81 40 89 M54 23 L51 80 56 97 M65 22 L63 79 64 88 M77 20 L74 77 77 90 M23 40 L37 45 49 36 64 40 82 34 M20 55 L34 58 51 49 64 56 80 50 M18 70 L32 72 50 67 63 72 78 64",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        64,
+        40
+      ]
+    },
+    {
+      "name": "Le Sillon de la voix seconde",
+      "latin": "Sulcus Vocis Secundae",
+      "summary": "Un ruban enroulé restitue le silence entre deux voix.",
+      "visual": "Pavillon évasé à une extrémité, bras recourbé et plateau mince vu de profil.",
+      "region": "Strates des Souvenirs",
+      "star": "Trait d’écoute",
+      "legend": "La dernière voix du village avait été enregistrée sur un vieux disque. Autour de la table, les habitants cherchèrent son histoire et se mirent à parler par-dessus la machine. Une enfant leur demanda de rester tranquilles une minute. Dans l’intervalle entre deux phrases, elle distingua des pas et la chaise que quelqu’un rapprochait du micro. Après cela, on n’écouta plus le disque pour connaître seulement des mots. On l’écouta aussi pour savoir à quels endroits une autre personne s’était approchée sans demander la parole.",
+      "trivia": "Le plateau de l’Éternité conserve les silences aussi soigneusement que les paroles. Si une seconde voix promet de venir, le disque laisse une longue plage sans mots pour que l’on puisse entendre sa façon de s’asseoir.",
+      "anecdote": "La personne qui écouta le plus attentivement n’a jamais connu le nom de celle qui déplaçait la chaise.",
+      "alt": "Un gramophone de profil relie une fine platine à un large pavillon évasé. De petites ondes s’ouvrent au-delà de son bord.",
+      "paths": "M8 73 L57 69 72 75 71 87 15 91 8 85 Z M8 73 L14 79 72 75 M14 79 L15 91 M17 71 Q30 61 47 64 Q55 65 57 69 M34 67 L44 58 Q52 54 60 49 Q69 42 70 33 Q69 25 64 24 M64 24 Q50 18 42 12 Q31 4 22 8 Q15 12 23 22 Q35 32 56 34 L70 33 M22 8 Q27 17 42 23 Q54 28 64 24 M25 13 L22 18 M35 16 L33 23 M45 21 L44 27 M8 16 L3 14 2 9 M17 25 L9 26 6 22 M20 33 L13 38 7 37 M49 53 L52 57 48 61 M27 84 L35 83",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        42,
+        12
+      ]
+    },
+    {
+      "name": "Les Plis du lendemain",
+      "latin": "Plicae Diei Posteri",
+      "summary": "Une feuille en pliage cache une réserve de chemins possibles.",
+      "visual": "Huit plis angulaires partent de deux coins qui ne se touchent pas.",
+      "region": "Dalles de la Dernière Heure",
+      "star": "Coin de réserve",
+      "legend": "Une femme attendait le lendemain comme on attend une enveloppe qui n’a pas encore été confiée à la poste. Elle plia une feuille à plusieurs reprises. Sur le premier pli, elle dessina un banc ; sur le second, elle laissa une tache, au cas où il pleuvrait. Aucun des plis suivants ne la convainquit de choisir à l’avance. Alors elle n’écrivit pas d’adresse et posa la feuille dans sa poche. Au matin, le papier était un peu froissé ; il pouvait encore prendre bien d’autres formes, et elle aussi.",
+      "trivia": "Dans ce ciel de fiction, le lendemain ne se plie jamais nettement dans une seule direction. Quand un coin retombe mal, il se met à ressembler à un passage auquel personne n’avait pensé la veille.",
+      "anecdote": "La feuille ne contenait aucun mot à la fin de la journée. On pouvait pourtant y lire les décisions que la femme avait gardées ouvertes.",
+      "alt": "Une feuille très anguleuse s’ouvre en une série de plis rayonnants. Deux extrémités, en haut et en bas, restent disjointes.",
+      "paths": "M7 39 L26 28 48 9 60 20 68 17 84 29 97 55 83 61 79 73 65 69 53 92 43 89 26 97 14 72 8 68 Z M7 39 L34 55 53 92 M26 28 L34 55 14 72 M48 9 L45 44 34 55 38 67 26 97 M60 20 L58 42 45 44 M68 17 L64 47 70 57 79 73 M84 29 L72 42 64 47 58 42 53 55 38 67 M97 55 L70 57 65 69 53 55 M43 89 L46 79 53 76 58 69",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        48,
+        9
+      ]
+    },
+    {
+      "name": "Deux pas sous la neige",
+      "latin": "Bini Gradus in Nive",
+      "summary": "Deux empreintes semblent se répondre malgré les saisons qui les séparent.",
+      "visual": "Silhouettes de pas obliques inégales, neige en deux lignes ouvertes.",
+      "region": "Strates des Souvenirs",
+      "star": "Retrouvaille",
+      "legend": "La première empreinte fut retrouvée au bord d’une fenêtre, là où le toit avait abrité la neige. La seconde apparut plus loin, près d’un banc. Rien ne prouvait qu’elles racontaient la même promenade. Une personne de passage s’arrêta néanmoins entre les deux et observa le chemin qu’elles dessinaient ensemble. Elle effaça ses propres pas en repartant doucement sur le côté. Au printemps, la neige ne garda rien de ces trois passages. La personne se souvenait pourtant très bien du lieu où des traces espacées avaient pu faire compagnie.",
+      "trivia": "Dans cette histoire, les pas ne datent pas de la même neige. Ils se répondent parce qu’ils sont assez éloignés pour qu’une troisième personne puisse s’arrêter au milieu sans prendre la place de l’une des deux.",
+      "anecdote": "Le banc n’a gardé aucune marque de la promenade ; il en connaissait seulement le côté où s’asseoir à l’abri du vent.",
+      "alt": "Deux empreintes de chaussures en biais, de tailles différentes, laissent un large espace au centre. De petites hachures se répartissent sur les talons.",
+      "paths": "M11 68 Q16 50 28 48 Q39 48 43 59 L43 67 38 71 40 81 33 92 23 98 14 94 12 82 Z M16 70 L27 74 37 70 M17 79 L29 82 37 79 M21 89 L28 91 34 88 M59 31 Q65 15 77 10 Q91 7 96 20 Q101 34 91 44 L83 49 83 56 76 65 66 68 60 62 64 51 57 46 Z M64 38 L76 41 86 36 M66 49 L75 52 82 48 M66 59 L74 60 79 56 M5 43 L14 42 M42 85 L53 83 59 86 M43 20 L54 17 58 20 M82 84 L91 81 99 82",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        77,
+        10
+      ]
+    }
+  ]
+}

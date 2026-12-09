@@ -1,0 +1,231 @@
+{
+  "title": "Animation",
+  "identity": "Des rouges framboise aux accents de papier jaune, avec des lignes fines comme du fil de fer et des silhouettes coupées net. Le mouvement se devine dans la pose, pas dans un flou décoratif.",
+  "colors": [
+    "#FA89AA",
+    "#FFE08C"
+  ],
+  "constellations": [
+    {
+      "name": "Caméra éternelle",
+      "latin": "Camera Perennis",
+      "summary": "Une caméra à deux bobines attend le dernier mouvement d’un dessin.",
+      "visual": "Corps trapézoïdal, deux bobines de diamètre différent, objectif élargi.",
+      "region": "Atelier des Images Une à Une",
+      "star": "Objectif",
+      "legend": "Dans l’atelier, la caméra connaissait tous les dessins par leur numéro. Un soir, elle s’arrêta sur un cadre vide. Le jeune animateur chercha la feuille manquante, puis comprit que l’animal dessiné s’était simplement retourné trop tôt, laissant un espace où l’on aurait dû apercevoir la queue. Il ajouta une petite courbe au crayon. La caméra repartit. On a conservé le cadre vide une seconde de plus qu’il ne fallait : c’est le seul instant où l’on peut entendre tourner les deux bobines sans voir aucune image.",
+      "trivia": "Dans cette fiction, la caméra continue de tourner même lorsque le dessin manque. Elle fait confiance à la feuille suivante pour apporter un détail auquel son compteur, amidonné de chiffres, n’aurait jamais pensé.",
+      "anecdote": "Le dernier cadre était collé au plafond pour sécher : les bobines patientèrent là où personne ne les voyait.",
+      "alt": "Une caméra de profil porte deux bobines rondes asymétriques, un large objectif évasé à droite et un patin articulé sous le boîtier.",
+      "paths": "M13 44 L53 43 65 50 64 77 19 82 12 74 Z M65 55 L79 47 93 47 93 78 79 78 63 71 M79 47 L79 78 M13 44 Q3 35 13 24 Q24 17 35 25 Q42 35 33 44 M37 43 Q31 28 43 16 Q57 3 71 15 Q84 30 68 43 L59 46 M15 31 L29 37 M45 21 L64 35 M49 36 L64 21 M32 82 L28 94 46 94 50 79",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "legacyName": "Caméra éternelle",
+      "focus": [
+        79,
+        47
+      ]
+    },
+    {
+      "name": "La Marionnette sans fils",
+      "latin": "Pupa Liberata",
+      "summary": "Une marionnette reconnaît le moment de poser seule le pied.",
+      "visual": "Tronc étroit, articulations saillantes, bras suspendus très inégaux.",
+      "region": "Cabines de Papier",
+      "star": "Cheville",
+      "legend": "On avait déposé la marionnette sur un pied, juste à l’endroit où le décor représentait une flaque. Les fils avaient été retirés pour qu’on ne les voie pas. Au premier cliché, un genou se plia seulement d’un angle minuscule. L’animatrice attendit le cliché suivant au lieu de tendre la main. Le pied trouva lentement sa place au bord de la flaque. Dans la copie finale, ce pas ne dure presque rien ; quand on ferme les yeux, on croit encore entendre l’attente qui le précède.",
+      "trivia": "La marionnette inventée n’a pas besoin de fils pour se mouvoir dans la légende. Elle a besoin d’une image où elle ne bouge pas encore, afin de savoir à quel moment son mouvement commence.",
+      "anecdote": "Le pied a finalement pris le chemin sec. La flaque reste donc entière jusqu’au générique.",
+      "alt": "Une marionnette a deux bras écartés à hauteurs différentes et quatre articulations rondes. Un pied se lève au-dessus d’une ligne ondulée.",
+      "paths": "M45 10 Q57 6 62 17 L61 27 51 35 42 27 40 17 Z M51 35 L55 43 64 47 65 61 48 67 37 59 42 43 Z M42 43 L30 41 22 33 16 24 10 25 13 34 21 41 33 51 39 52 M64 47 L75 52 83 63 91 63 96 68 86 72 76 67 66 58 M48 67 L39 75 29 91 17 95 13 91 23 85 32 70 39 62 M55 64 L62 74 70 76 79 69 83 76 72 87 59 85 49 75 M60 93 Q77 88 93 93",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        62,
+        74
+      ]
+    },
+    {
+      "name": "Le Folioscope du lézard",
+      "latin": "Kineographum Lacertae",
+      "summary": "Un lézard passe d’une tranche de papier à l’autre.",
+      "visual": "Éventail de feuillets et queue longuement bouclée.",
+      "region": "Cabines de Papier",
+      "star": "Pouce",
+      "legend": "Dans le petit carnet, le lézard atteignait la fin de chaque page plus vite que le pouce ne la tournait. L’enfant qui avait fait le dessin ralentit les dernières lignes et lui donna un endroit où s’arrêter à l’ombre. Quand elle feuilleta le carnet à nouveau, l’animal semblait avoir changé de caractère : il ne courait plus pour sortir, il avançait pour prendre place. Elle le montra à deux voisins qui n’avaient encore jamais vu un dessin prendre son temps sur un banc.",
+      "trivia": "Un folioscope anime une suite de dessins lorsqu’on en fait défiler rapidement les feuilles. La Bibliothèque du Congrès propose cette expérience aux familles pour observer le mouvement image par image.",
+      "anecdote": "Dans notre fiction, le pouce qui feuillette est celui du voisin le plus patient, pas celui de l’animatrice.",
+      "alt": "Un carnet en éventail montre cinq tranches de papier. Sur la première page, un petit lézard avec quatre pattes et une longue queue se détache.",
+      "paths": "M5 45 L59 16 88 33 38 62 Z M38 62 L89 33 94 42 42 72 8 55 5 45 M94 42 L97 51 45 81 11 64 8 55 M97 51 L98 60 49 90 18 73 11 64 M98 60 L97 68 51 97 20 82 18 73 M26 39 Q20 31 30 29 Q36 30 37 36 L44 38 47 33 55 32 63 35 57 42 49 45 40 45 34 48 35 52 31 53 29 46 35 41 37 36 M47 34 L49 28 56 26 M49 45 L55 49 60 47",
+      "sources": [
+        {
+          "title": "Library of Congress, premiers pas en animation",
+          "url": "https://blogs.loc.gov/families/2021/08/exploring-the-early-days-of-animation-lets-start-with-stop-motion/"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "focus": [
+        20,
+        82
+      ]
+    },
+    {
+      "name": "Le Zootrope des grenouilles",
+      "latin": "Zoetropium Ranarum",
+      "summary": "Une roue fendue fait bondir un chœur de petites grenouilles.",
+      "visual": "Tambour à fentes et convention de sauts triangulaires sur le bord.",
+      "region": "Atelier des Images Une à Une",
+      "star": "Fente nord",
+      "legend": "Chaque grenouille du zootrope avait reçu une pose différente. La plus petite ne trouvait pas assez de place pour plier les pattes. L’enfant qui préparait les bandes dessina une case supplémentaire, vide. Quand on fit tourner le tambour, le saut de la grenouille sembla s’accélérer. Puis elle se retrouva sur le bord du dessin, prête à bondir ailleurs. L’enfant la laissa exactement là. Un animateur qui entra dans la pièce crut qu’on lui donnait une consigne : laisser une place libre au début de la prochaine boucle.",
+      "trivia": "Dans un zootrope, plusieurs personnes peuvent regarder simultanément à travers les fentes du tambour et voir une suite de dessins qui semble bouger. Le Science Museum Group conserve plusieurs exemplaires de ce jouet optique.",
+      "anecdote": "La grenouille du conte ne retomba pas tout de suite ; elle attendit que le tambour s’arrête.",
+      "alt": "Un tambour ovale présente six fentes et une bande de petites poses articulées. Un support étroit prolonge son axe sous le cylindre.",
+      "paths": "M10 26 Q21 12 50 12 Q79 12 91 27 Q78 41 50 42 Q21 41 10 26 Z M10 26 L13 69 Q24 82 50 83 Q76 81 89 69 L91 27 M17 35 L18 51 M29 39 L29 56 M42 42 L42 58 M56 42 L56 59 M70 39 L70 56 M82 34 L82 52 M17 64 L25 62 29 69 33 62 M37 67 L44 59 49 68 55 66 M59 67 L65 58 70 63 76 62 M50 83 L49 93 37 96 62 96 50 93",
+      "sources": [
+        {
+          "title": "Science Museum Group, collection des zootropes",
+          "url": "https://collection.sciencemuseumgroup.org.uk/objects/co18312/zoetrope"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "focus": [
+        56,
+        42
+      ]
+    },
+    {
+      "name": "L’Oiseau découpé",
+      "latin": "Avis Excisa",
+      "summary": "Un oiseau en morceaux recolle le vent autour de ses ailes.",
+      "visual": "Deux ailes asymétriques découpées, queue en bandelettes et œil rond.",
+      "region": "Cabines de Papier",
+      "star": "Plume détachée",
+      "legend": "La silhouette de l’oiseau se composait de six morceaux de papier. L’animatrice déplaça l’aile droite d’un centimètre de trop. Dans la lumière, on vit un filet d’air entre le corps et cette aile, qui semblait suspendue par elle seule. L’animatrice posa les ciseaux et dessina le reste du vol autour de ce filet. Il figure encore dans le ciel du dernier plan : un long espace laissé vide, qui fait comprendre le mouvement mieux que le dessin de n’importe quelle plume.",
+      "trivia": "Les figures de papier ou de photographie découpées et déplacées image par image constituent une technique d’animation par découpage. La Bibliothèque du Congrès en montre un principe en atelier.",
+      "anecdote": "Dans le conte, l’aile ne s’est pas perdue : elle laisse exprès un coin froid pour le passage du vent.",
+      "alt": "Un oiseau au long bec étend deux ailes très différentes, avec quelques plumes découpées. Une fente claire sépare le corps et l’aile haute.",
+      "paths": "M27 57 L40 42 54 43 63 35 70 36 78 39 96 34 79 44 72 51 61 53 53 66 37 73 17 79 6 74 17 67 Z M37 51 L20 50 11 41 16 36 28 40 36 37 45 43 M45 37 L48 24 60 10 67 6 65 16 79 8 74 21 83 19 77 29 69 31 M37 73 L31 86 19 92 20 83 M47 70 L43 85 36 93 30 93 M67 42 L71 42",
+      "sources": [
+        {
+          "title": "Library of Congress, animation par découpage",
+          "url": "https://blogs.loc.gov/families/2021/08/exploring-the-early-days-of-animation-lets-start-with-stop-motion/"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "focus": [
+        69,
+        31
+      ]
+    },
+    {
+      "name": "La Locomotive en pâte",
+      "latin": "Locomotiva Fictilis",
+      "summary": "Une locomotive déformée se souvient du visage de la personne qui l’anime.",
+      "visual": "Cheminée aplatie, roues en facettes, deux volutes mal ajustées.",
+      "region": "Atelier des Images Une à Une",
+      "star": "Cheminée",
+      "legend": "La locomotive se ramollissait sous les lampes. On aurait pu changer de matière, mais au premier essai une roue devint un peu ovale et prit l’air de sauter sur le rail. L’animatrice la laissa faire. Elle accentua la petite bosse sur la chaudière, puis la tasse de fumée qui refusait de monter droit. Lorsque le train s’arrêta pour le gros plan final, le mécanicien dit doucement qu’il reconnaissait sa vieille casquette dans la forme de la cheminée. La casquette n’avait jamais quitté sa tête.",
+      "trivia": "L’Academy Museum explique qu’en animation image par image, des figurines modelées et parfois soutenues par une armature peuvent être retouchées entre deux images. Photographiés à la suite, ces petits changements créent un mouvement.",
+      "anecdote": "Dans ce conte, la locomotive arrondit sa cheminée chaque fois que quelqu’un joue moins vite que prévu.",
+      "alt": "Une locomotive courte montre une chaudière étirée, une cabine carrée et trois roues dépareillées. De petites volutes montent depuis une cheminée aplatie.",
+      "paths": "M12 52 L20 50 23 40 34 37 45 39 57 39 60 28 80 27 85 35 85 68 77 76 29 76 17 70 8 68 Z M25 40 L22 30 30 28 32 39 M60 39 L67 34 76 35 77 49 64 50 Z M24 70 Q20 77 24 84 Q31 89 37 82 Q41 75 34 70 Z M43 71 Q38 83 49 89 Q60 88 63 79 Q61 72 54 70 Z M65 70 L73 68 82 73 82 83 74 87 66 82 64 76 Z M11 67 L6 79 16 79 M21 29 L16 20 26 17 24 11 31 6 M33 26 Q39 17 47 20 Q55 18 52 11",
+      "sources": [
+        {
+          "title": "Academy Museum, atelier d’animation en pâte",
+          "url": "https://www.academymuseum.org/en/programs/detail/drop-in-workshop-for-families-claymation-0197410e-6e05-d280-f1a1-5d59a0f86fee"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "focus": [
+        25,
+        28
+      ]
+    },
+    {
+      "name": "Le Lapin en contreforme",
+      "latin": "Lepus Interstitii",
+      "summary": "Un lapin se cache exactement là où le dessin manque.",
+      "visual": "Oreilles ménagées entre trois roseaux et silhouette volontairement ouverte.",
+      "region": "Cabines de Papier",
+      "star": "Entre-oreilles",
+      "legend": "Un illustrateur remplit le ciel de roseaux jusqu’à ne plus voir le décor. Sa voisine remarqua un espace laissé entre deux tiges et lui demanda si un animal pouvait tenir dedans. Ils écartèrent juste assez le papier pour apercevoir une oreille. Au lieu de dessiner l’autre, ils déplacèrent un roseau d’une moitié de pas à chaque photo. À la fin du rouleau, le lapin traversait tout le papier sans qu’on ait jamais ajouté de trait pour l’entourer complètement.",
+      "trivia": "Le lapin de cette petite fiction n’est pas blanc : il prend la couleur de ce qu’on place derrière le papier. Quand on pose le dessin sur une nappe à carreaux, on croit lui voir un gilet.",
+      "anecdote": "Dans la scène finale, le lapin n’est pas détouré au niveau de la queue. Le vide continue dans la marge.",
+      "alt": "Deux longues oreilles et un museau émergent des espaces entre trois roseaux. Le contour du dos est interrompu et se prolonge dans le fond.",
+      "paths": "M4 93 L9 42 16 18 23 14 21 42 27 74 29 92 Z M24 69 L30 55 32 42 30 23 32 9 40 7 46 16 49 41 53 42 54 21 57 8 65 10 69 23 66 43 76 48 82 58 78 67 68 71 65 81 57 89 43 90 35 85 M77 94 L84 75 85 49 92 25 99 23 97 51 97 74 94 95 Z M68 57 L73 56 M36 91 L32 97 21 99",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        49,
+        41
+      ]
+    },
+    {
+      "name": "L’Encrier des lignes fugueuses",
+      "latin": "Atramentarium Fugarum",
+      "summary": "Une tache s’échappe par la pointe d’une plume oubliée.",
+      "visual": "Flacon trapu, plume en diagonale et arabesque très fine.",
+      "region": "Atelier des Images Une à Une",
+      "star": "Goutte latérale",
+      "legend": "Sur la table, une tache d’encre avait pris la forme d’un petit escalier. L’animatrice voulut l’essuyer. En inclinant la lampe, elle vit qu’un trait fin reliait chaque marche à la suivante. Elle posa la plume derrière la bouteille et photographia l’ensemble avant d’attendre. À la seconde photo, une marche avait disparu et un arc s’était formé à la place. Cette fuite délicate devint le générique du film. Le reste de l’encre resta immobile, comme soulagé de ne pas devoir descendre avec elle.",
+      "trivia": "Dans cette fiction, les lignes d’encre ne fuient que vers un papier où personne n’a commencé l’histoire. Si un mot occupe déjà le coin droit, elles se contentent de tourner une fois autour du buvard.",
+      "anecdote": "L’encrier figurait au générique sous son propre nom, bien que la plume eût fait tout le travail.",
+      "alt": "Un flacon trapu laisse reposer une plume dentelée en diagonale. Trois détours d’encre forment une arabesque à droite, avec une goutte séparée.",
+      "paths": "M12 59 L20 49 23 37 48 35 51 49 58 56 60 86 16 88 Z M23 37 L19 30 24 24 47 23 51 28 48 35 M23 68 L48 65 49 78 24 80 Z M39 51 L63 29 74 13 88 6 94 9 87 21 79 26 71 25 77 31 67 39 60 38 58 45 47 47 Z M55 62 Q71 48 82 53 Q94 61 77 68 Q68 76 81 80 Q91 84 96 74 M90 91 L93 87 97 91 93 96 Z",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        93,
+        87
+      ]
+    },
+    {
+      "name": "La Grue d’origami",
+      "latin": "Grus Plicata",
+      "summary": "Une grue de papier garde visible un pli oublié.",
+      "visual": "Long bec, cou angulaire, grandes ailes triangulaires ouvertes.",
+      "region": "Cabines de Papier",
+      "star": "Pli du cou",
+      "legend": "L’enfant plia la grue comme on lui avait montré. À la troisième étape, elle retourna le papier dans le mauvais sens. Le résultat aurait dû être jeté, mais le grand pli se retrouva sous une aile et forma une place pour une petite ombre. Elle posa la grue près de la fenêtre et photographia l’ombre à chaque changement de lumière. L’oiseau ne bougea pas d’un millimètre. Dans le film achevé, on voit pourtant très bien ce qu’il fait : il apprend à planer sans cacher l’erreur qui le tient en équilibre.",
+      "trivia": "Dans la fiction, un pli oublié n’empêche pas la grue de voler. Il lui donne une direction où tourner quand le reste du papier voudrait à tout prix suivre la ligne droite.",
+      "anecdote": "L’enfant conserva la grue de travers comme modèle du chapitre suivant.",
+      "alt": "Une grue en papier présente un cou fin, un bec long et deux ailes triangulaires en plans différents. Des arêtes internes indiquent les plis.",
+      "paths": "M4 47 L41 54 34 42 21 8 47 26 56 47 73 38 96 21 86 54 75 72 53 84 38 73 25 62 17 54 Z M41 54 L56 47 53 84 M56 47 L75 72 M34 42 L46 40 47 26 M73 38 L86 54 M25 62 L42 65 53 84 M38 73 L47 88 64 94 72 92 64 86 60 80 M17 54 L10 42 14 37 24 39",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        56,
+        47
+      ]
+    },
+    {
+      "name": "L’Escalier des poses",
+      "latin": "Scala Habituum",
+      "summary": "Des poses immobiles font monter le regard sans déplacer le décor.",
+      "visual": "Marches en zigzag, trois petites figures et dernier palier tracé au trait nu.",
+      "region": "Atelier des Images Une à Une",
+      "star": "Repos",
+      "legend": "Pour faire monter la figurine, on avait prévu dix postures. Une épaule penchée, puis un pied levé, puis la main sur le rail. Au milieu, l’animatrice inséra une pose où la figurine ne faisait rien : elle regardait par-dessus la rampe et attendait quelqu’un qu’on ne voit jamais. L’enchaînement sembla immédiatement plus vivant. On garda cette pause dans le tableau de travail. C’était la seule case qui n’indiquait pas un mouvement, et personne ne réussissait à passer devant sans s’arrêter.",
+      "trivia": "Les animateurs de ce conte appellent la septième marche « repos » parce que le personnage a le droit d’y prendre le temps de voir un paysage. On ne la supprime que si l’escalier entier peut attendre.",
+      "anecdote": "Le dernier palier ne fut pas peint ; on voulait laisser les spectateurs monter par eux-mêmes.",
+      "alt": "Un escalier en zigzag monte de gauche à droite. Trois petites poses de levée puis d’attente occupent les marches avant le dernier palier vide.",
+      "paths": "M3 88 L20 88 20 77 37 77 37 66 55 66 55 54 72 54 72 42 85 42 85 28 99 28 M3 95 L22 95 25 86 39 86 42 74 57 74 60 63 74 63 77 52 90 52 92 40 99 40 M14 64 L17 58 22 59 23 65 19 70 16 68 Z M18 70 L20 77 15 86 M43 49 L47 44 52 45 54 49 51 54 46 54 Z M48 54 L46 62 55 66 M64 36 L68 31 73 32 74 37 71 41 66 41 Z M67 41 L65 50 72 54",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        72,
+        54
+      ]
+    }
+  ]
+}

@@ -1,0 +1,210 @@
+{
+  "title": "Inventions inutiles",
+  "identity": "Vert de laboratoire, encres lilas, brides apparentes. Chaque mode d’emploi dessiné révèle la contradiction de la machine.",
+  "colors": [
+    "#b6f092",
+    "#d2acf9"
+  ],
+  "constellations": [
+    {
+      "name": "Machine à plier l’eau",
+      "latin": "Machina Aquaplex",
+      "summary": "Elle emballe les vagues pour qu'elles tiennent sur une étagère.",
+      "visual": "Petit établi à mâchoires avec cascade en plis triangulaires sous une manivelle.",
+      "region": "Atelier du liquide administratif",
+      "star": "Pli Liquide",
+      "legend": "L'inventrice promettait qu'en pliant l'eau quatre fois, chacun pourrait apporter la mer en pique-nique. Elle posa le premier litre sur la machine. Le liquide glissa sous la presse, contourna l'établi et vint se loger dans sa chaussure. On recommença avec une cuillère, puis avec une vague plus patiente. Le seul résultat durable fut une grande habitude de prévoir une serviette. Un enfant remarqua alors qu'on pouvait plier la serviette, elle, et toute l'équipe décida d'ouvrir un magasin de linge.",
+      "trivia": "Dans l’atelier fictif, un litre récalcitrant peut demander un délai avant le pli suivant. Le formulaire ne prévoit pas de case permettant de verser le résultat.",
+      "anecdote": "La version de poche vendue par la suite ne contient que la serviette.",
+      "alt": "Petit établi à mâchoires avec cascade en plis triangulaires sous une manivelle.",
+      "paths": "M12 33 L84 33 84 45 12 45 Z M22 45 L21 85 30 85 30 45 M75 45 L76 85 85 85 84 45 M46 33 L46 18 62 18 62 33 M54 18 L54 9 69 9 75 15 M34 46 L42 58 53 52 62 66 69 57 M34 56 L45 71 55 65 63 80 70 72 M37 77 Q29 67 36 64",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        54,
+        18
+      ]
+    },
+    {
+      "name": "Ventilateur à vent",
+      "latin": "Flabellum Ventosum",
+      "summary": "Il emprunte du courant d'air pour rendre exactement le même courant d'air.",
+      "visual": "Ventilateur à trois pales et pied pointu, flèches en boucle tout autour.",
+      "region": "Bureau des courants rendus",
+      "star": "Pale Service",
+      "legend": "Le mode d'emploi précisait que le ventilateur ne fonctionnerait que les jours de vent. On l'essaya dans un couloir fermé : rien. On ouvrit une fenêtre : le ventilateur tourna avec une application remarquable et restitua exactement l'air qu'on venait d'admettre. Le contrôleur chercha une amélioration et proposa d'ouvrir une deuxième fenêtre. L'inventrice préféra laisser les portes telles quelles. On voyait alors mieux le vent faire un détour simplement pour voir le ventilateur travailler, ce qui avait tout de même un certain charme.",
+      "trivia": "Le bureau inventé tamponne chaque courant avant de lui rendre son angle. Une brise non déclarée peut s’échapper, à condition de ne pas froisser les documents.",
+      "anecdote": "Le comptable facture l’air par tour, mais les pales réclament une remise dès qu’il souffle.",
+      "alt": "Ventilateur à trois pales et pied pointu, flèches en boucle tout autour.",
+      "paths": "M48 22 Q74 15 82 39 Q89 62 69 76 Q40 93 24 69 Q9 48 28 29 Z M54 46 Q57 29 72 32 Q72 43 57 50 M54 50 Q69 57 62 69 Q49 70 49 55 M49 52 Q31 56 31 43 Q38 30 50 46 M47 76 L40 88 65 88 59 79 M14 41 Q5 20 28 11 L24 18 M86 65 Q100 73 90 91 L84 93",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        54,
+        46
+      ]
+    },
+    {
+      "name": "Réveil silencieux",
+      "latin": "Horologium Mutum",
+      "summary": "Il dessine l’heure du lever sans interrompre personne.",
+      "visual": "Petit réveil numérique rectangulaire, cadran fait de quatre traits et cloche barrée en bas.",
+      "region": "Pavillon aux réveils doux",
+      "star": "Signal Poli",
+      "legend": "Le réparateur promit un réveil qui ne dérangerait ni les voisins ni les oiseaux. À la première sonnerie, il leva la main pour vérifier ses effets. Personne ne bougea, et le réveil non plus. Au bout d'une semaine, les élèves en retard se réunirent sous la fenêtre du réparateur. Ils inventèrent un autre procédé : placer le réveil devant le soleil pour qu'il projette le dessin de l'heure sur le plafond. Ce jour-là, aucun élève n'arriva en avance, mais tout le monde se réveilla ensemble.",
+      "trivia": "Dans le pavillon fictif, le lever se dessine du côté opposé à l’oreiller pour qu’on puisse décider quand ouvrir les yeux. Le soleil attend une seconde seulement.",
+      "anecdote": "Les oiseaux ont félicité le réparateur pour son absence totale de recommandation.",
+      "alt": "Petit réveil numérique rectangulaire, cadran fait de quatre traits et cloche barrée en bas.",
+      "paths": "M14 30 L76 25 89 32 90 65 78 76 14 76 9 68 9 38 Z M21 41 L69 39 71 63 22 65 Z M27 60 L34 48 39 48 39 60 M49 50 L55 49 56 59 M61 50 L62 51 M61 57 L62 57 M26 76 L21 86 M73 76 L79 86 M58 86 Q63 81 66 86 L69 92 55 92 Z M53 84 L70 95",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        34,
+        48
+      ]
+    },
+    {
+      "name": "Lunettes pour taupe",
+      "latin": "Perspicilla Talpina",
+      "summary": "Elles éclairent des tunnels déjà très bien connus de leur propriétaire.",
+      "visual": "Monture ronde de mineur avec deux verres, une lampe centrale et un tunnel sommaire.",
+      "region": "Galerie des miroirs terreux",
+      "star": "Verre Sans Jour",
+      "legend": "La taupe reçut des lunettes pour faire de grandes découvertes. Dans le premier tunnel, elle découvrit son propre nez, qu'elle connaissait déjà. Dans le deuxième, elle vit trois cailloux qu'elle avait rangés la veille. Elle s'apprêtait à rendre le cadeau quand la lumière des verres se posa sur un ami qui s'était perdu. La taupe lui prêta la monture et reprit son chemin, sans lunettes. L'ami lui demanda ensuite comment elle pouvait retrouver l'entrée sans les porter. Elle répondit : « Par le bon bout. »",
+      "trivia": "Les verres fictifs ont une languette qui indique le sens du tunnel quand on la touche. Les miroirs y servent à retrouver les visiteurs, pas à regarder la propriétaire.",
+      "anecdote": "Le magasin a noté dans ses retours : usage principal, éclairer l’autrui.",
+      "alt": "Monture ronde de mineur avec deux verres, une lampe centrale et un tunnel sommaire.",
+      "paths": "M12 46 Q22 32 37 36 Q49 41 47 53 Q44 67 27 68 Q13 68 12 46 Z M52 45 Q60 31 76 35 Q91 37 91 52 Q87 68 73 69 Q56 67 52 45 Z M47 47 Q50 41 53 45 M12 48 L4 42 M91 49 L97 43 M43 28 L46 22 54 21 60 26 59 34 42 34 Z M15 85 L25 78 35 85 47 77 61 84 72 77 90 85",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        50,
+        45
+      ]
+    },
+    {
+      "name": "Échelle horizontale",
+      "latin": "Scala Iacens",
+      "summary": "Elle permet de monter à la même hauteur avec une rigueur totale.",
+      "visual": "Longue échelle de travers, six barreaux, support bas et flèche droite qui passe dessous.",
+      "region": "Hangar des sommets plats",
+      "star": "Premier Niveau",
+      "legend": "L'échelle était fabriquée pour ceux qu'un sommet fatiguait avant le départ. On la posa donc horizontalement. Un élève en parcourut tous les barreaux et déclara avoir conquis une hauteur exactement égale à celle du début. La nouvelle fit venir un professeur, qui voulut mesurer l'effort. Il s'aperçut que chacun avait franchi de très vrais obstacles : peur du vide, chaussure défaite, envie d'abandonner. L'équipe laissa l'échelle au même endroit et posa une petite cloche à l'autre bout, non pour l'altitude, mais pour l'arrivée.",
+      "trivia": "Dans le hangar imaginaire, le premier et le dernier barreau peuvent échanger leurs places sans débat. Le « haut » n’y est réservé à personne.",
+      "anecdote": "Un sommet local a demandé à changer son nom en « endroit où l’on a commencé ».",
+      "alt": "Longue échelle de travers, six barreaux, support bas et flèche droite qui passe dessous.",
+      "paths": "M9 49 L92 33 95 39 12 55 Z M9 65 L93 49 96 55 13 71 Z M19 52 L23 62 M31 50 L35 59 M43 47 L47 57 M55 45 L60 54 M67 42 L72 52 M80 39 L84 50 M14 71 L14 79 26 77 M88 57 L92 69 86 72 M32 84 L71 79 63 74 M71 79 L65 85",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        67,
+        42
+      ]
+    },
+    {
+      "name": "GPS pour poissons",
+      "latin": "Piscis Navigator",
+      "summary": "Il recalcule sans cesse tant que le poisson n’a pas retrouvé l’eau.",
+      "visual": "Écran oblique avec trajet en zigzag, poisson en flèche et ancre miniature au-dessous.",
+      "region": "Port des détours",
+      "star": "Point Bocal",
+      "legend": "Pour rejoindre le récif, le poisson tapa « prendre à droite ». Le GPS l'envoya vers une rue sans eau. Le poisson ne s'énerva pas. Il posa l'appareil derrière un coquillage et retrouva son chemin en suivant l'ombre du rocher. Au retour, il vit que le GPS avait recalculé tout seul et marqué « voie non accessible » sur le coquillage. Par bonté, le poisson lui apprit à dire « nager tout droit jusqu’au prochain courant ». Depuis, l'appareil ne se perd plus, sauf les jours de marée dans un sens imprévu.",
+      "trivia": "Dans ce port imaginaire, les panneaux changent d’adresse en suivant les vagues. Pour s’y retrouver, on demande à la seule ancre qui n’a jamais appris à nager.",
+      "anecdote": "L’ancre miniature au dos du GPS n’est pas à l’échelle. Le poisson lui a écrit pour s’excuser.",
+      "alt": "Écran oblique avec trajet en zigzag, poisson en flèche et ancre miniature au-dessous.",
+      "paths": "M20 20 L78 14 91 62 80 77 18 80 8 69 10 32 Z M20 30 L71 26 80 62 70 68 20 70 Z M28 57 L40 44 50 54 65 39 M68 46 L73 44 76 47 73 51 68 50 62 54 63 47 Z M70 47 L71 47 M42 79 L42 91 50 96 58 90 57 86 M50 89 L50 78",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        74,
+        47
+      ]
+    },
+    {
+      "name": "Aspirateur à nuages",
+      "latin": "Nubium Haustrum",
+      "summary": "Il voudrait nettoyer le ciel, mais recrache une météo en kit.",
+      "visual": "Cuve ronde à deux roues avec tuyau qui monte vers une bosse de nuage disloquée.",
+      "region": "Dépôt des ciels poussiéreux",
+      "star": "Embout Cirrus",
+      "legend": "Le gardien voulait débarrasser la rue des nuages. Il brancha son aspirateur et en avala un très petit. L'appareil fit deux bruits honnêtes puis rejeta une pluie à monter soi-même. Avec les gouttes, il sortit un morceau de brume à visser sous une aile et un arc-en-ciel sans la moitié de ses couleurs. Les voisins récupérèrent les pièces et en fabriquèrent un abri pour attendre ensemble la vraie pluie. Le gardien, lui, garda le manuel pour y sécher ses chaussures.",
+      "trivia": "Le dépôt imaginaire ne reprend pas les nuages sans emballage. S’ils deviennent trop difficiles à plier, on les laisse reprendre leur forme près de la sortie.",
+      "anecdote": "La roue avant s’est mise à prévoir la pluie sans savoir lire le baromètre.",
+      "alt": "Cuve ronde à deux roues avec tuyau qui monte vers une bosse de nuage disloquée.",
+      "paths": "M13 68 Q18 53 37 53 L56 57 Q65 62 63 73 L55 83 21 83 11 76 Z M23 83 L21 90 28 95 35 89 34 83 M47 83 L46 90 53 94 61 89 60 81 M55 57 Q62 38 75 38 Q91 38 92 26 L89 21 M88 20 Q84 14 77 19 Q73 8 63 13 Q56 15 55 22 Q46 20 43 25 Q40 31 49 33 L77 33 M4 55 L14 58 M27 64 L47 66 52 72",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        75,
+        38
+      ]
+    },
+    {
+      "name": "Imprimante à silence",
+      "latin": "Typographus Silentii",
+      "summary": "Elle produit des feuilles blanches pour ceux qui n'ont rien à déclarer.",
+      "visual": "Imprimante de bureau, page vierge inclinée, bouche réduite à un petit trait et pile au pied.",
+      "region": "Bureau des virgules muettes",
+      "star": "Page Retenue",
+      "legend": "Le bureau s'apprêtait à imprimer tout le rapport lorsqu'une collègue demanda une minute de silence. L'imprimante interpréta l'ordre avec précision : elle en sortit vingt pages, toutes impeccablement blanches. On voulut les jeter, puis chacun se souvint d'une phrase qu'il n'avait pas encore osé dire. À la fin de la journée, les pages portaient des croquis, une liste de choses à réparer et un très beau dessin de fenêtre. Le bureau commanda une cartouche de silence pour l'année suivante.",
+      "trivia": "Dans ce bureau fictif, le blanc se facture au nombre de choses qu’on entend autrement. La cartouche peut aussi imprimer une pause entre deux discussions compliquées.",
+      "anecdote": "La page la plus silencieuse a servi de support au concours de papier plié.",
+      "alt": "Imprimante de bureau, page vierge inclinée, bouche réduite à un petit trait et pile au pied.",
+      "paths": "M10 50 L23 42 77 42 91 51 91 72 82 79 14 79 10 72 Z M22 42 L22 16 65 9 77 19 77 42 M65 9 L65 20 77 19 M20 57 L80 57 M27 66 L73 66 77 89 30 95 27 66 M38 79 L68 76 M39 85 L67 82 M15 66 L18 66 M79 50 L85 50",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        65,
+        20
+      ]
+    },
+    {
+      "name": "Horloge sans heure",
+      "latin": "Horologium Sine Hora",
+      "summary": "Son cadran avance quand on cesse de lui demander l'heure.",
+      "visual": "Horloge murale à pendule et cadran presque vide, une ombre à la place des aiguilles.",
+      "region": "Chambre du bon moment",
+      "star": "Battement Libre",
+      "legend": "L'horloge avait douze places pour écrire les heures, mais personne n'avait apporté les chiffres. Le menuisier attendit une journée, puis une semaine, en espérant voir arriver le peintre. Il se rendit compte que le pendule continuait de battre. Une voisine entra, prit son temps pour nouer ses lacets et demanda si l'horloge savait quand partir. Le menuisier ouvrit la fenêtre. Elle partirait au premier nuage, pas avant. Pour la première fois, le pendule ne lui parut pas en avance sur elle.",
+      "trivia": "La chambre fictive marque les heures aux endroits où les gens se parlent. Les retards ne s’inscrivent pas sur le cadran, seulement à la craie sur la fenêtre.",
+      "anecdote": "Un chiffre huit a demandé sa réintégration pour pouvoir dormir allongé.",
+      "alt": "Horloge murale à pendule et cadran presque vide, une ombre à la place des aiguilles.",
+      "paths": "M26 26 Q31 11 51 9 Q73 11 79 27 L83 73 69 86 31 86 19 73 Z M32 37 Q33 20 50 20 Q66 18 70 35 Q75 50 59 57 Q39 62 32 48 Z M50 34 L52 41 M50 57 L50 70 M41 74 L48 69 59 72 63 78 48 82 Z M28 83 L21 94 M70 85 L77 94",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        50,
+        70
+      ]
+    },
+    {
+      "name": "Machine à perdre du temps",
+      "latin": "Machina Temporifuga",
+      "summary": "Un distributeur de minutes dépareillées incite à les dépenser en flânant.",
+      "visual": "Bâti vertical de sablier incliné, sortie en diverticule, pièces rondes qui tombent sur un marchepied.",
+      "region": "Remise des minutes égarées",
+      "star": "Dernier Jeton",
+      "legend": "Le grand inventeur avait annoncé une machine à gagner du temps. À la démonstration, il posa devant l'entrée une boîte pour y collecter les minutes économisées. Il n'avait pas pensé à l'autre côté. Un petit garçon y trouva cinq minutes longues, une courte et une minute qui semblait tout à fait inutile. Il dépensa cette dernière à regarder une fourmi traverser la salle. Comme c'était la seule chose dont il se souvenait le lendemain, le grand inventeur changea le titre de sa démonstration.",
+      "trivia": "La remise fictive conserve des minutes sans propriétaire sur une tablette. Le visiteur peut en prendre une, à condition de ne pas regarder sa montre en sortant.",
+      "anecdote": "Le brevet n’a pas été déposé : personne n’a eu le temps de finir le formulaire.",
+      "alt": "Bâti vertical de sablier incliné, sortie en diverticule, pièces rondes qui tombent sur un marchepied.",
+      "paths": "M14 20 L77 15 83 26 18 31 Z M21 31 L22 79 14 85 20 92 85 88 89 81 79 77 79 27 M31 34 Q35 50 49 52 Q39 58 33 74 L66 72 Q62 53 50 52 Q62 45 69 32 Z M43 62 L48 64 M48 68 L52 70 M79 57 L90 59 93 74 83 79 M91 82 Q98 82 98 88 Q95 93 90 90",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        49,
+        52
+      ]
+    }
+  ]
+}

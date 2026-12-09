@@ -1,0 +1,236 @@
+{
+  "title": "Révolution industrielle",
+  "identity": "Le fond de suie tient les points ambrés à distance : roues, engrenages et navettes sont reconnaissables sans noyer le cadre dans les détails. Des lignes plus froides indiquent les raccords et les chemins de travail plutôt que des machines héroïsées.",
+  "colors": [
+    "#F4A24F",
+    "#9EC5C7"
+  ],
+  "constellations": [
+    {
+      "name": "L’Engrenage du Dimanche",
+      "latin": "Rota Dominica",
+      "summary": "Une roue ralentit quand la ville a besoin de s’entendre.",
+      "visual": "Profil industriel rond denté, trois liaisons internes et vide autour du moyeu.",
+      "region": "Salle du Repos mécanique",
+      "star": "Dent Sage",
+      "legend": "L’horloger avait remplacé toutes les dents sauf une, et demandait qu’on lui laisse son dimanche pour finir. À l’atelier, on voulut utiliser une dent neuve, d’un blanc qui tranchait sur la roue sombre. Mais le propriétaire du café d’en face réclama le petit bruit qui annonçait depuis des années l’arrêt de la journée. L’horloger polit alors la vieille pièce et la remit en place. Dans la fiction, la roue tourna encore longtemps : elle ne perdait qu’une seconde, celle qui permettait à chacun de reconnaître le retour du silence.",
+      "trivia": "Les collections et expositions de la Smithsonian Libraries documentent l’essor de la mécanisation dans plusieurs domaines, dont les machines à vapeur, le travail du fer et l’industrie textile.",
+      "anecdote": "Le dessin emprunte sa couronne dentée au premier prototype puis redistribue les attaches du moyeu pour éviter une roue générique.",
+      "alt": "Une roue dentée irrégulière entourant un moyeu en losange.",
+      "paths": "M46 9 L56 9 59 19 70 23 78 19 85 26 81 35 86 43 94 45 93 56 84 60 81 70 85 78 77 86 69 81 60 86 55 94 44 94 40 85 31 82 22 86 15 79 19 70 14 60 5 56 6 46 14 42 19 32 15 25 24 17 33 22 42 18 Z M51 37 L66 50 51 65 36 51 51 37 Z M51 37 L52 18 M66 50 L84 60 M51 65 L44 94 M36 51 L14 42",
+      "focus": [
+        52,
+        18
+      ],
+      "sources": [
+        {
+          "title": "Smithsonian Libraries · Rise of the Machines",
+          "url": "https://library.si.edu/exhibition/fantastic-worlds/rise-of-the-machines"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "legacyName": "Révolution industrielle"
+    },
+    {
+      "name": "La Locomotive aux Reflets",
+      "latin": "Locomotiva Specularis",
+      "summary": "Une conductrice apprend à distinguer le train qu’elle conduit de celui qui court dans la pluie.",
+      "visual": "Longue chaudière basse, cabine verticale à gauche et roue dominante vers l’avant.",
+      "region": "Remise des Rails d’Eau",
+      "star": "Essieu d’Étain",
+      "legend": "La conductrice voyait deux trains dans la traversée des marais : le sien qui cahotait et son double renversé qui semblait courir tout droit. Elle prit l’habitude de regarder ce deuxième train pour s’assurer que l’eau ne montait pas jusque dans la voie. Un soir, le reflet disparut sans qu’aucun nuage n’approche. La passagère du premier rang ouvrit son parapluie près de la vitre : cette ombre toute banale troublait la comparaison. À partir du lendemain, la conductrice lisait le train réel et consultait le reflet seulement pour le plaisir.",
+      "trivia": "Le Science Museum Group conserve des éléments de la locomotive à vapeur Rocket. Sa notice indique une fabrication en 1829 à Newcastle upon Tyne par Robert Stephenson & Co.",
+      "anecdote": "Cette locomotive imaginaire n’est pas le modèle Rocket ; proportions, cheminée et cabine sont traitées comme un pictogramme original.",
+      "alt": "Une locomotive de profil avec cheminée, cabine et une grande roue motrice.",
+      "paths": "M13 57 L13 32 30 32 30 48 59 48 Q74 45 83 55 L87 63 78 68 13 68 13 57 Z M64 48 L65 31 60 28 62 23 74 23 76 29 71 32 70 47 M19 38 L25 38 25 46 19 46 Z M20 69 Q18 75 23 81 Q30 86 36 79 Q41 73 35 68 M49 71 Q49 61 62 60 Q75 61 75 73 Q74 85 62 88 Q49 84 49 71 Z M62 60 L62 88 M49 72 L75 72 M78 70 L91 71 94 76 82 76",
+      "focus": [
+        62,
+        70
+      ],
+      "sources": [
+        {
+          "title": "Science Museum Group · Rocket locomotive",
+          "url": "https://collection.sciencemuseumgroup.org.uk/objects/co26704/rocket-locomotive-steam-locomotive"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Carte qui Tisse",
+      "latin": "Charta Textrix",
+      "summary": "Une oubliée trouve son motif dans une série de trous.",
+      "visual": "Rubans anguleux à multiples ouvertures, navette fuselée au bas du dessin.",
+      "region": "Grenier du Métier continu",
+      "star": "Trou Décisif",
+      "legend": "Dans le grenier, le motif n’arrivait jamais au bon endroit. Les bandes de cartes se déroulaient correctement mais la jeune ouvrière remarqua qu’une perforation que l’on disait oubliée manquait toujours de la même façon. Elle laissa le trou absent et agença les cartes autour. L’endroit qui aurait dû répéter une fleur devint un petit carré de ciel. Avant de montrer son travail, elle prépara un second essai : si les autres y voyaient une erreur, elle voulait être en mesure de leur prouver qu’elle pouvait la refaire exactement.",
+      "trivia": "La Smithsonian explique que l’accessoire associé au métier de Jacquard pouvait utiliser des cartes perforées. Une suite de cartes commande la levée de certains fils et contribue à produire le motif.",
+      "anecdote": "Les ouvertures irrégulières de la constellation forment un ruban lisible plutôt qu’une carte historique exacte ou un code utilisable.",
+      "alt": "Deux bandes de cartes perforées se déploient en spirale autour d’une navette.",
+      "paths": "M12 32 L47 22 52 38 16 48 12 32 Z M16 48 L52 38 56 59 22 69 Z M52 38 L71 32 86 48 56 59 M56 59 L86 48 89 65 61 73 Z M23 34 L27 30 31 34 27 38 Z M37 29 L42 28 44 33 40 35 Z M32 52 L36 48 42 51 38 55 Z M44 52 L49 48 51 53 46 56 Z M67 52 L71 47 76 51 71 54 Z M27 84 L48 76 72 83 48 90 Z M44 83 L53 83",
+      "focus": [
+        46,
+        51
+      ],
+      "sources": [
+        {
+          "title": "Smithsonian Institution · Punch Cards",
+          "url": "https://www.si.edu/spotlight/punch-cards/punch-cards-before-tabulating-machines"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Lampe du Retour",
+      "latin": "Lucerna Reditus",
+      "summary": "Un repère au plafond aide les travailleurs d’une histoire à rentrer ensemble.",
+      "visual": "Motif vertical resserré, anneau supérieur, petite flamme protégée au milieu.",
+      "region": "Passage des Mines bleues",
+      "star": "Charnière de Feu",
+      "legend": "Les travailleurs du récit ne pouvaient pas promener une lumière chacun dans le passage étroit. Ils choisirent une lampe de réunion, attachée le long du mur à l’endroit déterminé par les personnes les plus petites du groupe. À chaque départ, celui qui marchait derrière demandait tout bas à qui appartenait aujourd’hui le dernier pas. La réponse changeait, et ils attendaient la personne qui la donnait. Quand les contes de Lumen replacent cette lampe dans les étoiles, elle éclaire surtout l’espace qu’on laisse au bout de la file.",
+      "trivia": "Le Science Museum Group conserve une lampe de sûreté liée à George Stephenson et décrit ses expériences menées en 1815. La lanterne fictive de Lumen n’en est pas un schéma.",
+      "anecdote": "Les deux petits éclats latéraux indiquent une faible lueur ; ils ne représentent pas une recommandation de sécurité.",
+      "alt": "Une lanterne suspendue à sommet conique, cage verticale et pied épais.",
+      "paths": "M46 20 Q38 9 48 6 Q56 2 61 10 Q64 17 56 21 Z M52 20 L35 35 29 40 74 40 68 34 Z M35 40 L32 71 70 71 68 40 M32 71 L27 77 30 85 72 85 75 77 70 71 M44 41 L44 71 M59 41 L59 71 M51 69 Q42 63 49 54 L51 46 Q59 58 57 64 Z M29 48 L22 49 18 55 M72 49 L79 48 84 54",
+      "focus": [
+        52,
+        20
+      ],
+      "sources": [
+        {
+          "title": "Science Museum Group · Stephenson’s Safety Lamp",
+          "url": "https://collection.sciencemuseumgroup.org.uk/objects/co43798/stephensons-safety-lamp-1839-1857"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Traverse de Fonte",
+      "latin": "Trabs Ferrifusa",
+      "summary": "Un pont refait ses comptes après avoir écouté ceux qui le traversent.",
+      "visual": "Silhouette horizontale, réseau de contreventements modéré et deux piles sobres.",
+      "region": "Vallée des Ateliers",
+      "star": "Rivet Mat",
+      "legend": "Les ouvrières avaient apporté le relevé des chariots, mais le contremaître ne cherchait à compter que les pesées inscrites à son bureau. Quand ils essayèrent ensemble de traverser le pont à pied, il vit où le passage leur imposait de lâcher un sac pour se croiser. Ils retournèrent aux plans, non pour y donner raison au plus élevé dans la hiérarchie, mais pour rendre le passage possible. Le pont du conte raconte ce déplacement : la pièce que son dessin montre d’abord n’est pas la plus légendaire, seulement celle qu’on ignorait.",
+      "trivia": "Dans la vallée fictive, le premier passage d’un pont achevé est réservé aux gens dont les gestes ont servi aux essais. Les grandes déclarations viennent quand le pont est déjà traversable.",
+      "anecdote": "Le réseau n’est pas une structure calculée : les triangles allument une ligne supplémentaire au-dessus du tablier.",
+      "alt": "Un grand pont à structure triangulée, avec tablier et supports verticaux.",
+      "paths": "M8 67 L92 67 92 74 8 74 Z M13 67 L28 42 50 30 72 42 88 67 M13 67 L28 54 50 42 72 54 88 67 M28 42 L36 67 50 42 64 67 72 42 M28 42 L28 54 M72 42 L72 54 M21 74 L21 85 32 85 32 74 M69 74 L69 85 80 85 80 74 M44 89 L57 90",
+      "focus": [
+        50,
+        42
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "L’Usine aux Trois Ombres",
+      "latin": "Officina Triplex",
+      "summary": "Un atelier dessine la fin du poste en regardant le trottoir plutôt que son cadran.",
+      "visual": "Ligne dentelée nette et trois ouvertures ; mince cheminée contrebalancée par le grand rectangle bas.",
+      "region": "Quartier de la Pause",
+      "star": "Fenêtre de Relais",
+      "legend": "À la fin de chaque journée, la cuisinière regardait si les ombres avaient dépassé le bord des trois fenêtres. Ce jour-là, aucun bras ne parut leur ouvrir la porte. Elle entra et découvrit la file des vêtements de travail encore suspendue : chacun attendait son voisin pour partir. Le maître de la halle crut à une grève silencieuse ; les travailleurs lui demandèrent de marcher à leur rythme au moins jusqu’à la rue. Dans cette histoire inventée, l’heure de sortie ne se définit plus selon ce qu’on peut encore demander, mais selon ce que l’on doit laisser aux autres.",
+      "trivia": "La halle ne désigne aucune usine réelle. Les jours de forte chaleur dans le conte, les gens dessinent à la craie la limite de l’ombre pour choisir où se retrouver.",
+      "anecdote": "Le profil régulier du toit s’arrête devant la cheminée afin que la petite constellation ne ressemble pas à une couronne.",
+      "alt": "Une halle à toiture en dents de scie, une haute cheminée et trois fenêtres.",
+      "paths": "M13 79 L13 52 33 37 33 52 53 37 53 52 70 41 70 29 83 27 86 79 Z M72 28 L73 18 82 17 83 27 M76 13 Q85 11 89 4 M20 60 L29 60 29 70 20 70 Z M39 59 L50 59 50 70 39 70 Z M57 57 L68 57 68 69 57 69 Z M78 79 L78 61 83 60",
+      "focus": [
+        62,
+        54
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "L’Aiguille de l’Appel",
+      "latin": "Acus Telegrammi",
+      "summary": "Un signal lointain fait comprendre une question dont on n’a pas entendu le début.",
+      "visual": "Panier mécanique bas, poignée ronde inclinée, quatre accents qui courent vers la droite.",
+      "region": "Chambre des Déclics",
+      "star": "Contact Clair",
+      "legend": "L’apprenti recevait le signal au moment où le soleil lui faisait des reflets sur le métal du ressort. Il manqua tout le début du message mais reconnut le geste qu’on lui demandait à la fin : recommencer. Il écrivit une demande courte, et l’autre opératrice renvoya le passage avec un silence entre deux phrases. On aurait pu croire que la distance s’était réduite ; c’était leur manière d’attendre qui avait trouvé une place sur la ligne. Dans la fiction, l’aiguille est dédiée aux personnes qui demandent de répéter au lieu de faire semblant d’avoir compris.",
+      "trivia": "Le signal du conte n’utilise aucun code officiel. Un point peut être une hésitation, une demande ou une reprise ; le dessin montre une attente plus qu’une information.",
+      "anecdote": "La poignée ronde et les contacts du levier sont soulignés avant les éclats de transmission, afin de lire la cause avant le signal.",
+      "alt": "Un manipulateur à levier et ressort, suivi d’un fil aux impulsions discontinues.",
+      "paths": "M13 76 L77 76 84 83 78 87 12 87 8 83 Z M29 76 L31 65 41 65 41 73 M57 76 L57 65 67 65 67 76 M23 67 L65 48 68 55 29 73 Z M65 48 Q66 39 75 38 Q85 42 79 49 Q73 55 68 55 M45 74 L48 70 52 71 54 65 M35 59 L35 52 30 48 M70 71 Q85 76 91 61 M85 52 L90 49 M92 43 L97 40",
+      "focus": [
+        54,
+        65
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Navette du Dernier Fil",
+      "latin": "Navicula Filaris",
+      "summary": "Une navette garde le dernier fil pour une réparation dont personne n’avait pensé à parler.",
+      "visual": "Lentille horizontale et faible contreforme centrale, fil sinueux au-dessus et à droite.",
+      "region": "Couloir des Bobines",
+      "star": "Fil Gris",
+      "legend": "À mesure que les bobines se vidaient, on comptait le fil comme on compte la monnaie à la caisse. Une tisseuse garda un bout de fil gris dans la navette au lieu de le rembobiner. Un jeune homme trouva le geste paresseux. Plus tard, une manche céda au moment de sortir par la porte humide ; la tisseuse prit le fil, renforça le bord et rendit le vêtement avant que son voisin ait froid. Cette navette garde sa boucle pour raconter qu’un reste peut être déjà réservé à un usage qu’on n’a pas encore nommé.",
+      "trivia": "La collection de machines textiles du Science Museum Group documente des métiers et leurs accessoires. Elle présente notamment un modèle de métier Jacquard accompagné d’une navette et d’autres éléments.",
+      "anecdote": "L’axe central de l’objet ne reproduit aucun mécanisme réel ; il aide à décrire le creux traversé par la bobine.",
+      "alt": "Une navette fuselée à bobine centrale, prolongée d’un fil en deux boucles.",
+      "paths": "M10 55 Q26 39 48 39 Q75 39 90 55 Q76 69 49 71 Q24 70 10 55 Z M30 55 L39 47 60 47 70 55 60 64 39 64 Z M39 47 L39 64 M60 47 L60 64 M45 49 L54 62 M48 48 L57 61 M54 47 L60 54 M60 50 Q67 40 62 29 Q56 18 47 24 Q40 32 47 36 Q53 39 57 34 M62 29 Q76 21 86 28 Q90 32 90 39",
+      "focus": [
+        52,
+        42
+      ],
+      "sources": [
+        {
+          "title": "Science Museum Group · Textiles Machinery",
+          "url": "https://collection.sciencemuseumgroup.org.uk/search/categories/textiles-machinery"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Grand Bi de l’Apprentie",
+      "latin": "Birota Asymmetra",
+      "summary": "Une apprentie se construit un parcours qui ménage sa peur de tomber.",
+      "visual": "Grand cercle central et petite roue à gauche, avec quelques rayons francs.",
+      "region": "Rue des Pavés clairs",
+      "star": "Rayon Premier",
+      "legend": "La route était pleine de gens certains de savoir comment on monte sur une grande roue. L’apprentie les pria de choisir chacun un seul conseil, puis elle les nota dans un autre ordre. Elle garda d’abord celui de la fille qui ne roulait jamais, mais qui savait où les pavés dérapaient sous les chaussures après la pluie. À la fin de sa première traversée, les adultes se disputaient encore la meilleure façon de faire. Elle riait déjà sur le trottoir sec, où la petite roue n’avait presque pas tremblé.",
+      "trivia": "Le parcours est fictif. La première boucle s’achève avant la descente dans la Rue des Pavés clairs ; l’apprentie préfère un cercle incomplet au risque d’une chute qu’elle n’a pas choisie.",
+      "anecdote": "Deux roues volontairement inégales suffisent à identifier la famille du grand bi dans l’illustration.",
+      "alt": "Un vélo à deux roues très inégales, selle et guidon haut, de profil.",
+      "paths": "M59 35 Q76 33 87 49 Q96 68 82 81 Q68 94 51 84 Q33 77 34 60 Q36 40 59 35 Z M62 60 L59 35 M62 60 L87 49 M62 60 L82 81 M62 60 L51 84 M62 60 L34 60 M10 71 Q18 63 27 70 Q35 80 26 88 Q15 94 8 83 Q6 76 10 71 Z M20 78 Q30 46 51 38 L60 60 M51 38 L48 28 62 24 71 27 M42 43 L34 36 27 38 M62 60 L70 60",
+      "focus": [
+        62,
+        60
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Cheminée qui Raccompagne",
+      "latin": "Caminus Redux",
+      "summary": "Une cheminée garde la trace des voix dont l’usine ne se souvient pas.",
+      "visual": "Colonne maçonnerie à deux retraits, volutes divergentes et masse basse détachée.",
+      "region": "Quais de la Vapeur",
+      "star": "Brique Haute",
+      "legend": "On plaçait sur un carnet les noms de ceux qui entraient, pas de ceux qui quittaient définitivement le quai. Une ancienne ouvrière demanda à y écrire le surnom qu’on lui avait donné pendant ses premières semaines. Les six personnes autour de la table en trouvèrent toujours un autre à ajouter. Lorsque la dernière souffleuse ferma l’atelier, ils allèrent dehors et regardèrent, dans la fiction, la petite vapeur se diviser au-dessus des briques. La cheminée resta muette : c’était à ceux qui s’en allaient de décider ce qu’ils emportaient.",
+      "trivia": "Les rubans du conte ne constituent ni symbole de progrès, ni mesure d’émission. L’intérêt est de garder les voix des personnes dans un paysage souvent raconté seulement par ses machines.",
+      "anecdote": "Le socle distant rappelle les silhouettes basses du quai ; il ne forme pas une nouvelle usine complète.",
+      "alt": "Une haute cheminée effilée et deux rubans de vapeur latéraux, sur un socle minuscule.",
+      "paths": "M31 88 L38 32 34 28 39 21 53 21 58 28 54 32 62 88 Z M31 88 L26 91 65 91 62 88 M35 68 L58 68 M36 55 L56 55 M38 42 L54 42 M45 19 Q35 14 42 8 Q47 2 59 8 Q69 12 73 4 M60 24 Q67 18 76 22 Q83 26 94 18 M66 78 L72 70 78 74 85 65 89 84 66 84",
+      "focus": [
+        44,
+        26
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    }
+  ]
+}

@@ -1,0 +1,223 @@
+{
+  "title": "Musique classique",
+  "identity": "Une salle de concert à ciel ouvert : velours d'aubergine, rubans rose poudré et étoiles blanches comme des repères de scène. Les contours laissent respirer le noir entre les pupitres.",
+  "colors": [
+    "#ECA7DF",
+    "#AE8FEE"
+  ],
+  "constellations": [
+    {
+      "name": "Violon",
+      "latin": "Violinum Vesperis",
+      "summary": "Un fil tendu entre deux épaules de bois.",
+      "visual": "Corps de violon à la taille étranglée, long manche dressé et archet oblique distinct à droite.",
+      "region": "La Salle des Nuits longues · secteur Chevelure (imaginaire)",
+      "star": "Chevelure",
+      "legend": "Dans la Salle des Nuits longues, un enfant montait chaque soir sur la pointe des pieds pour atteindre le violon que personne ne touchait. Un soir, son archet glissa sans bruit : la corde attendait qu'il cesse de chercher la bonne note. Alors, il joua celle qu'il avait dans la gorge en rentrant de l'école. Les sièges vides se tournèrent doucement vers lui. Depuis, l'instrument commence chaque concert par cette petite note qu'aucune partition n'a su écrire.",
+      "trivia": "Les deux ouvertures de la caisse du violon portent le nom d'ouïes. Leur forme évoque souvent un f. Si leur taille ou leur forme change, le timbre de l'instrument peut changer aussi.",
+      "anecdote": "Anecdote imaginaire : Un archet céleste fut retrouvé dans l'ourlet d'un rideau après trois concerts sans soliste.",
+      "alt": "Corps de violon à la taille étranglée, long manche dressé et archet oblique distinct à droite.",
+      "paths": "M41 14 Q40 7 47 7 Q54 7 54 15 L52 37 Q68 31 71 43 Q74 50 62 57 Q79 66 76 79 Q71 91 48 91 Q24 91 20 79 Q17 66 34 57 Q22 50 25 43 Q30 31 43 37 Z M47 16 L48 66 48 83 M36 65 Q30 67 34 74 M60 65 Q66 67 62 74 M75 50 L93 14 95 17 78 54 Z",
+      "focus": [
+        48,
+        66
+      ],
+      "sources": [
+        {
+          "title": "Yamaha · Les ouïes du violon",
+          "url": "https://www.yamaha.com/en/musical_instrument_guide/violin/trivia/trivia002.html"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "legacyName": "Violon"
+    },
+    {
+      "name": "Piano céleste",
+      "latin": "Pianum Nubis",
+      "summary": "Un piano à queue retient son souffle par trois pieds.",
+      "visual": "Piano à queue de profil, couvercle soulevé en diagonale, clavier étagé à gauche et pieds fins encerclés de roulettes.",
+      "region": "La Salle des Nuits longues · secteur Dessous-de-Touche (imaginaire)",
+      "star": "Dessous-de-Touche",
+      "legend": "À la première pluie de novembre, le piano avait les touches humides. La pianiste crut qu'il fuyait et sortit un mouchoir. Mais une des gouttes bondit jusqu'au couvercle et y laissa le son d'une toute petite cascade. Elle apprit vite à ne plus essuyer celui qui voulait jouer avec elle. Le couvercle, ouvert face au vent, accueillit bientôt la pluie de tout le quartier. Les auditeurs sortirent aussi secs qu'à l'entrée et persuadés d'avoir traversé un orage.",
+      "trivia": "Quand on enfonce une touche d'un piano acoustique, un mécanisme fait frapper les cordes par un marteau. Le plateau et les autres éléments de l'instrument transmettent ensuite la vibration et participent au son entendu.",
+      "anecdote": "Anecdote imaginaire : En ouvrant le couvercle à l'envers, l'accordeuse y découvrit la place exacte où une pluie se met au sec.",
+      "alt": "Piano à queue de profil, couvercle soulevé en diagonale, clavier étagé à gauche et pieds fins encerclés de roulettes.",
+      "paths": "M10 62 L10 54 36 54 40 43 69 43 Q87 44 91 55 L86 66 10 66 Z M29 54 L67 16 84 19 89 26 45 45 M61 43 L70 25 M15 67 L14 88 19 92 23 88 22 67 M70 67 L70 88 75 92 79 87 77 67 M10 60 L33 60 M17 54 L17 60 M23 54 L23 60 M28 54 L28 60",
+      "focus": [
+        23,
+        60
+      ],
+      "sources": [
+        {
+          "title": "Yamaha · Comment le piano produit un son",
+          "url": "https://www.yamaha.com/en/musical_instrument_guide/piano/mechanism/mechanism002.html"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "legacyName": "Piano céleste"
+    },
+    {
+      "name": "La Baguette d'aurore",
+      "latin": "Virga Aurorae",
+      "summary": "Un geste minuscule fait éclore un arc de musique.",
+      "visual": "Baguette fine en diagonale au-dessus d'un pupitre incliné, avec un grand arc et trois traits de mouvement vers le haut.",
+      "region": "La Salle des Nuits longues · secteur Coup-d'Envoi (imaginaire)",
+      "star": "Coup-d'Envoi",
+      "legend": "La cheffe avait oublié sa baguette et emprunta la branche sèche qu'une violoniste portait derrière l'oreille. Elle la leva timidement. Sur les balcons, chaque spectateur vit alors bouger la main de la personne assise auprès de lui : tous avaient cru, pour une seconde, devoir donner le départ. Ils commencèrent chacun à leur rythme. La cheffe dessina un arc assez grand pour réunir ces départs sans en effacer aucun. Le ciel garde la courbe parce qu'on y entend encore les hésitations.",
+      "trivia": "Dans cet atlas imaginaire, un geste de baguette qui dessine un angle trop fermé s'accroche au velours du fond. Les cheffes d'aurore gardent donc de la place au-dessus des pupitres pour arrondir leur mouvement.",
+      "anecdote": "Anecdote imaginaire : Dans les registres de la salle figure une baguette officiellement prêtée par un arbre absent.",
+      "alt": "Baguette fine en diagonale au-dessus d'un pupitre incliné, avec un grand arc et trois traits de mouvement vers le haut.",
+      "paths": "M15 76 L21 54 60 59 58 79 Z M33 79 L31 91 41 91 41 78 M25 63 L51 67 M45 47 L78 27 88 16 90 19 80 30 Z M35 45 Q24 20 47 12 Q72 2 85 12 M47 36 Q49 23 62 20 M63 42 Q77 34 83 32",
+      "focus": [
+        45,
+        47
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Cor de velours",
+      "latin": "Cornu Velutinum",
+      "summary": "Une boucle de cuivre parle moins fort que les rideaux.",
+      "visual": "Cor de profil : pavillon évasé à droite, tube en grande boucle, petite embouchure en haut à gauche et trois palettes intérieures.",
+      "region": "La Salle des Nuits longues · secteur Bord-du-Pavillon (imaginaire)",
+      "star": "Bord-du-Pavillon",
+      "legend": "Un soir de brouillard, la salle se retrouva condamnée à chuchoter. Le corniste glissa dans son instrument le bout d'un vieux rideau tombé de la scène. À la première phrase, le cor ne souffla pas plus fort, mais chaque personne eut l'impression d'être assise un peu plus près. Même la gardienne du vestiaire entendit la fin du concert derrière ses manteaux. Au matin, le rideau avait gardé trois plis ronds qu'aucun fer à repasser ne parvint jamais à défaire.",
+      "trivia": "Dans cet atlas imaginaire, la boucle de cuivre renvoie les messages confiés au pavillon. Si on souffle « je n'ose pas », le cor restitue seulement les mots assez doux pour arriver près du destinataire.",
+      "anecdote": "Anecdote imaginaire : La première corniste enregistra sa réponse sur une doublure de manteau, sous le nom de Pli trois.",
+      "alt": "Cor de profil : pavillon évasé à droite, tube en grande boucle, petite embouchure en haut à gauche et trois palettes intérieures.",
+      "paths": "M72 54 L88 37 94 43 91 76 86 82 72 65 Q60 76 42 79 Q16 81 15 57 Q14 39 36 33 Q52 28 62 41 L52 49 Q44 40 36 45 Q24 52 28 63 Q31 72 49 67 Q61 64 72 54 Z M36 33 Q27 17 12 22 L12 28 19 28 M45 45 L45 60 M52 49 L53 62 M58 50 L61 58",
+      "focus": [
+        72,
+        54
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Harpe du balcon",
+      "latin": "Harpa Maeniani",
+      "summary": "Une aile de bois suspend les cordes au-dessus des sièges.",
+      "visual": "Harpe haute, colonne verticale, encolure ondulée et cordes décroissantes qui rejoignent une caisse oblique.",
+      "region": "La Salle des Nuits longues · secteur Quatrième-Traverse (imaginaire)",
+      "star": "Quatrième-Traverse",
+      "legend": "Il fallait passer sous un balcon si bas pour atteindre la harpe que les musiciennes retiraient leur chapeau. La jeune régisseuse se penchait encore lorsqu'elle remarqua que le plafond dansait sur les cordes. Elle effleura la plus longue et vit les vis du balcon se desserrer d'un demi-tour. Avec la plus courte, elle le fit remonter d'un coup. Quand les portes s'ouvrirent, le public eut des places assez hautes pour voir l'instrumentiste et assez basses pour remarquer qu'elle jouait pieds nus.",
+      "trivia": "Dans cet atlas imaginaire, les cordes préfèrent les courants de balcon aux courants de couloir. On sait qu'elles vont bien quand leurs reflets tombent en biais, sans toucher le fauteuil réservé au silence.",
+      "anecdote": "Anecdote imaginaire : Le public a longtemps cru que le balcon montait grâce à des poulies cachées sous la robe de la harpiste.",
+      "alt": "Harpe haute, colonne verticale, encolure ondulée et cordes décroissantes qui rejoignent une caisse oblique.",
+      "paths": "M24 13 Q36 4 48 14 Q61 24 74 28 L85 28 Q92 38 86 44 L75 47 39 86 29 90 19 84 20 17 Z M26 20 L26 80 M35 14 L35 81 M46 17 L46 73 M56 22 L56 61 M65 25 L65 52 M75 29 L75 45 M38 86 L54 93 23 94 19 84",
+      "focus": [
+        56,
+        51
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Métronome indocile",
+      "latin": "Metronomum Vagans",
+      "summary": "Un pendule se déporte, décidé à laisser passer quelqu'un.",
+      "visual": "Boîtier trapézoïdal haut et étroit, ressorts en bas et balancier diagonal débordant à droite entre deux arcs de battement.",
+      "region": "La Salle des Nuits longues · secteur Temps-Faible (imaginaire)",
+      "star": "Temps-Faible",
+      "legend": "Un jour, le métronome ralentit entre le troisième et le quatrième battement. La classe se mit à compter à haute voix : elle voulait le ramener de force au rythme habituel. Seule une élève regarda dehors. Sur le trottoir, un vieux chien traversait la flaque en cherchant les pierres qui dépassaient. Elle attendit avec lui jusqu'à l'autre bord. Après son passage, le pendule repartit de lui-même. Désormais on entend au milieu de l'exercice un petit espace réservé aux traversées.",
+      "trivia": "Dans cet atlas imaginaire, les modèles indociles ont une encoche qui ne correspond à aucun chiffre. Elle sert à régler l'écart de temps entre le moment où l'on comprend une chose et le moment où l'on sourit.",
+      "anecdote": "Anecdote imaginaire : Une professeure lui a trouvé un retard exemplaire et l'a noté comme volontaire dans le carnet de la classe.",
+      "alt": "Boîtier trapézoïdal haut et étroit, ressorts en bas et balancier diagonal débordant à droite entre deux arcs de battement.",
+      "paths": "M39 17 L57 17 70 82 30 82 Z M30 82 L27 90 73 90 70 82 M40 71 L60 71 M44 77 L56 77 M51 76 L70 20 75 22 56 77 Z M64 33 L70 35 73 27 67 26 Z M69 17 Q79 14 86 24 M72 10 Q87 8 93 22",
+      "focus": [
+        67,
+        29
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Partition à volets",
+      "latin": "Partitura Fenestra",
+      "summary": "Une portée ouverte en deux donne sur la nuit.",
+      "visual": "Livre de musique ouvert, gouttière verticale, portées à gauche et à droite, coin droit relevé en triangle.",
+      "region": "La Salle des Nuits longues · secteur Page-Tournante (imaginaire)",
+      "star": "Page-Tournante",
+      "legend": "Tournant une page, l'apprenti eut un courant d'air dans la figure. Derrière la partition, au lieu du mur, il aperçut une fenêtre grande ouverte sur la salle de son enfance. Il reconnut la petite lampe qu'on laissait allumée près du fauteuil, mais pas le morceau que quelqu'un jouait derrière. Il travailla trois semaines pour en apprendre les deux premières mesures à l'oreille. Quand il ouvrit la page suivante, la fenêtre de papier donna sur son propre salon; au loin, quelqu'un apprenait ses notes.",
+      "trivia": "Dans cet atlas imaginaire, tourner deux pages à la fois donne sur une salle encore en travaux. Les portées y pendent comme du linge et l'on distingue parfois une équipe venue poser les silences du prochain morceau.",
+      "anecdote": "Anecdote imaginaire : Une archiviste range la partition à la verticale pour ne pas froisser les paysages situés entre les pages.",
+      "alt": "Livre de musique ouvert, gouttière verticale, portées à gauche et à droite, coin droit relevé en triangle.",
+      "paths": "M10 24 Q24 16 48 28 Q70 14 90 24 L90 70 80 80 Q64 74 48 84 Q25 75 10 83 Z M48 28 L48 84 M80 80 L80 69 90 70 M18 38 Q29 34 41 41 M18 47 Q29 43 41 50 M18 57 Q29 52 41 60 M55 40 Q68 34 82 37 M55 49 Q68 43 82 46 M55 58 Q68 52 78 55 M32 52 L32 36 37 38 M66 52 L66 35 72 34",
+      "focus": [
+        48,
+        28
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Basson des brumes",
+      "latin": "Fagotum Nebulae",
+      "summary": "Un long tube replié fait parler le bord du brouillard.",
+      "visual": "Basson oblique, double corps étroit, culasse en U et fin bocal crochu qui rejoint l'anche à droite.",
+      "region": "La Salle des Nuits longues · secteur Anche-de-Brume (imaginaire)",
+      "star": "Anche-de-Brume",
+      "legend": "Le bassoniste appelait toujours une personne perdue dans la brume avant de jouer. Il laissait la première note descendre aussi bas que possible, comme on tend une main à quelqu'un qui descend un escalier. Un matin, la note remonta avec une réponse. Une voisine, invisible sur le quai, cherchait non pas le bateau mais sa fille, montée dans la barque de devant. Ils jouèrent ensemble jusqu'au débarquement. Depuis, une boucle plus épaisse au bas du basson dessine l'endroit où la voix a fait demi-tour.",
+      "trivia": "Dans cet atlas imaginaire, la brume de la salle aime les sons repliés. Quand une note descend deux fois dans le tube, les gens du dernier rang sentent parfois un deuxième brouillard au bord de leurs sièges.",
+      "anecdote": "Anecdote imaginaire : Le premier gardien des quais s'est fait payer une répétition entière en feux de position.",
+      "alt": "Basson oblique, double corps étroit, culasse en U et fin bocal crochu qui rejoint l'anche à droite.",
+      "paths": "M31 80 Q28 90 38 93 Q45 95 49 86 L72 32 70 25 64 23 60 28 36 83 Q32 88 31 80 Z M46 82 L69 30 M62 26 Q56 18 61 12 Q64 8 76 15 L78 18 M57 42 L61 44 64 39 M52 54 L56 56 58 51 M48 65 L51 67 54 62",
+      "focus": [
+        65,
+        19
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Nuit de l'orgue",
+      "latin": "Organum Mediae Noctis",
+      "summary": "Des tuyaux étagés suspendent tout un bâtiment à une note.",
+      "visual": "Buffet d'orgue symétrique aux cinq tuyaux de tailles différentes et deux claviers stylisés sous l'ensemble.",
+      "region": "La Salle des Nuits longues · secteur Grand-Tuyau (imaginaire)",
+      "star": "Grand-Tuyau",
+      "legend": "La pluie a monté jusqu'aux marches de la chapelle. L'organiste aurait pu sauver ses partitions, mais elle posa plutôt son oreille sur la plus grosse marche : on y entendait déjà le niveau de l'eau. Elle étira un accord dont chaque note correspondait à une hauteur. Les gens du village purent évacuer sans quitter l'oreille des marches. Au lever du jour il ne resta qu'un tuyau allumé, le plus haut; pourtant la chapelle entière sonnait encore dans les flaques qui bordaient le seuil.",
+      "trivia": "Dans cet atlas imaginaire, le grand tuyau n'est pas le premier qui s'allume, mais celui que les petites lampes attendent pour s'éteindre. Ainsi les marches restent visibles jusqu'au départ du dernier spectateur.",
+      "anecdote": "Anecdote imaginaire : Le facteur d'orgues avait noté, sous un banc, que les flaques ne devaient jamais payer leur entrée.",
+      "alt": "Buffet d'orgue symétrique aux cinq tuyaux de tailles différentes et deux claviers stylisés sous l'ensemble.",
+      "paths": "M16 40 L24 33 32 40 32 75 16 75 Z M33 29 L41 20 49 29 49 75 33 75 Z M50 23 L58 12 66 23 66 75 50 75 Z M67 39 L75 30 83 39 83 75 67 75 Z M14 76 L86 76 90 87 10 87 Z M25 79 L75 79 M31 82 L69 82 M24 53 L24 70 M41 46 L41 70 M58 38 L58 70 M75 53 L75 70",
+      "focus": [
+        49,
+        14
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Orchestre des étoiles",
+      "latin": "Orchestra Siderum",
+      "summary": "Des pupitres en demi-cercle attendent le regard de la cheffe.",
+      "visual": "Deux rangs d'angles de pupitres entourent une cheffe debout, bras ouverts au-dessus d'une estrade trapézoïdale.",
+      "region": "La Salle des Nuits longues · secteur Premier-Regard (imaginaire)",
+      "star": "Premier-Regard",
+      "legend": "La cheffe se hissa sur la caisse qui servait d'estrade. Elle avait répété chaque entrée et dessiné chaque respiration, sauf celle du tout premier silence. Au moment où elle allait lever les bras, elle aperçut le jeune percussionniste qui regardait encore la porte. Elle attendit qu'un dernier spectateur vienne s'asseoir à côté du pupitre vide. Quand leurs regards se croisèrent, même les musiciens qui avaient suivi une autre répétition partirent ensemble. Ce soir-là, l'orchestre donna une place à celui qui arrive tard.",
+      "trivia": "Dans cet atlas imaginaire, le demi-cercle extérieur de pupitres avait été calculé pour que l'on voie les mains de ses voisins. Une place vide y demeure pour que le dernier arrivé puisse aussi voir la lumière.",
+      "anecdote": "Anecdote imaginaire : La caisse qui servit d'estrade contenait en réalité le programme du seul concert qu'on n'a jamais donné.",
+      "alt": "Deux rangs d'angles de pupitres entourent une cheffe debout, bras ouverts au-dessus d'une estrade trapézoïdale.",
+      "paths": "M49 32 L55 38 49 43 43 38 Z M49 43 L49 61 43 72 M49 61 L56 71 M49 48 L36 44 29 34 M49 48 L64 44 75 27 M27 77 L73 77 80 88 20 88 Z M10 52 L25 52 22 63 13 63 Z M75 52 L90 52 87 63 78 63 Z M18 21 L33 24 29 30 19 30 Z M68 24 L82 19 81 30 71 32 Z",
+      "focus": [
+        49,
+        43
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "legacyName": "Orchestre des étoiles"
+    }
+  ]
+}

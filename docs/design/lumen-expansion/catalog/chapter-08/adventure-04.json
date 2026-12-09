@@ -1,0 +1,226 @@
+{
+  "title": "Renaissance",
+  "identity": "Le cuivre devient rose et les lignes de construction passent à l’ivoire. Un même carnet accueille des diagonales de perspective, des réserves de papier et des arcs d’instrument ; il ne s’agit pas de reproduire des tableaux ou des plans existants.",
+  "colors": [
+    "#E79B83",
+    "#F1D2A0"
+  ],
+  "constellations": [
+    {
+      "name": "La Coupole des Mesures",
+      "latin": "Cupula Mensurata",
+      "summary": "Un apprenti bâtit d’abord l’espace où quelqu’un regardera la coupole.",
+      "visual": "Coiffe ample et striée, base horizontale, réserves internes aux ombres franches.",
+      "region": "Atelier des Échelles",
+      "star": "Sommet Provisoire",
+      "legend": "La personne qui dessinait la maquette fit venir une couturière, qui trouvait toute la coupole parfaite sauf son ombre. Elle expliqua qu’à cet endroit du marché personne ne se tient au milieu : on longe les étals et on regarde de gauche. L’apprenti déménagea son tabouret. La galerie devint soudain plus profonde, les ouvertures assez grandes pour laisser des gens se croiser. Il corrigea le carnet et conserva ce petit sommet dessiné trop tôt, afin de montrer qu’on peut apprendre par l’endroit où l’on s’assoit.",
+      "trivia": "Dans l’Atelier des Échelles, on est censé dessiner deux fois chaque bâtiment : une fois devant le maître, et une fois à la hauteur d’une personne qui le traverse.",
+      "anecdote": "Ce dôme ne reproduit aucun monument réel ; il prolonge le parti « arche et coupole » du prototype Renaissance.",
+      "alt": "Une coupole à degrés posée sur une galerie ouverte à trois colonnes.",
+      "paths": "M12 80 L88 80 88 86 12 86 Z M20 80 L20 61 80 61 80 80 M17 59 Q21 40 36 29 Q45 22 51 15 Q59 24 68 29 Q81 40 84 59 Z M51 15 Q40 31 39 59 M51 15 Q63 32 64 59 M31 80 L31 69 37 66 44 69 44 80 M56 80 L56 69 63 66 69 69 69 80 M48 62 L48 80",
+      "focus": [
+        51,
+        15
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "legacyName": "Renaissance"
+    },
+    {
+      "name": "La Presse aux Six Empreintes",
+      "latin": "Prelum Vestigiale",
+      "summary": "Une imprimeuse sauve le mot que l’on n’osait pas corriger.",
+      "visual": "Piliers francs et vis en zigzag ; la pile de papier entraîne l’œil vers la droite.",
+      "region": "Rue de l’Encre claire",
+      "star": "Vis de Gutenberg",
+      "legend": "On recommandait de ne jamais arrêter la presse pour une seule lettre. L’imprimeuse la retint pourtant de son bras lorsqu’un nom d’enfant devint, sous l’encre, un mot qui ne désignait plus personne. Le maître prévint qu’ils perdraient du temps ; elle répondit qu’ils pourraient en profiter pour mieux disposer les feuilles. Ils relurent alors quatre pages à haute voix et trouvèrent, dans chacune, un endroit que le travail trop rapide avait rendu invisible. La presse n’en était pas meilleure : les lecteurs s’étaient simplement remis à lire ensemble.",
+      "trivia": "La Bibliothèque du Congrès présente la Bible de Gutenberg comme le premier grand livre imprimé en Europe occidentale au moyen de caractères mobiles métalliques. La formulation ne vaut pas pour toutes les régions du monde.",
+      "anecdote": "La presse de la constellation n’est pas une restitution technique ; l’étoile nommée en hommage occupe la tête du mouvement vertical.",
+      "alt": "Une presse verticale avec traverse haute, vis oblique et feuilles en saillie à droite.",
+      "paths": "M22 16 L72 16 75 24 20 24 Z M24 24 L24 84 18 89 33 89 31 24 M64 24 L64 84 59 89 75 89 70 24 M36 32 L53 32 59 38 M48 32 L48 60 M41 39 L55 43 41 47 55 51 41 55 M34 60 L63 60 63 68 34 68 Z M30 73 L86 73 90 79 80 84 30 80",
+      "focus": [
+        48,
+        32
+      ],
+      "sources": [
+        {
+          "title": "Library of Congress · The Gutenberg Bible",
+          "url": "https://www.loc.gov/exhibits/bibles/the-gutenberg-bible.html"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Carte aux Bords blancs",
+      "latin": "Charta Marginis",
+      "summary": "Une carte refuse de prendre son bord pour la fin du monde.",
+      "visual": "Trois pans décalés et petits points de relevé ; le dernier pan reste largement vide.",
+      "region": "Arrière-Salle des Cartes",
+      "star": "Marge Claire",
+      "legend": "Le dessinateur remplit chaque feuille jusqu’à épuiser le bleu des mers. On lui demanda alors de ranger les couleurs : la carte de la salle d’à côté avait ajouté un fleuve qu’il avait oublié. Il aurait pu le tracer à la place de l’un de ses ornements. Il préféra laisser, au bord, une plage tout à fait blanche. Les voyageurs du conte y marquent encore les questions qu’ils rapportent sans réponse. Au retour, les cartes restent compatibles tant que personne n’efface la marge d’un autre.",
+      "trivia": "Le Museo Galileo présente plusieurs outils réunis en compendiums d’instruments, notamment des compas et des niveaux. Ces outils témoignent, entre autres, des besoins de la cartographie et de l’arpentage à la Renaissance.",
+      "anecdote": "Aucun contour de territoire connu n’est reproduit ; le quadrant vide est indispensable à l’idée du dessin.",
+      "alt": "Une carte dépliée en accordéon légèrement oblique, quadrillée seulement à gauche.",
+      "paths": "M10 28 L31 22 53 33 80 21 91 67 65 79 41 69 18 84 Z M31 22 L41 69 M53 33 L65 79 M15 50 L37 40 59 51 M18 70 L39 59 62 68 M25 29 L33 73 M45 29 L53 73 M22 48 L28 55 36 53 46 58 50 53 M76 66 L80 64 84 66 81 70 Z",
+      "focus": [
+        76,
+        66
+      ],
+      "sources": [
+        {
+          "title": "Museo Galileo · Mathematical Instruments",
+          "url": "https://catalogue.museogalileo.it/multimedia/MathematicalInstrumentsBis.html"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "L’Aile de l’Atelier",
+      "latin": "Ala Experimenta",
+      "summary": "Un modèle d’aile échoue si bien qu’il devient un oiseau de papier.",
+      "visual": "Contour de chauve-souris stylisé, grand triangle vide entre les deux nervures.",
+      "region": "Grenier des Essais légers",
+      "star": "Pli du Papier",
+      "legend": "Il n’avait demandé ni machine ni portrait : l’apprenti voulait voir dans quel sens l’air pliait un morceau de papier. Son aile bascula beaucoup trop tôt, rebondit sur un balcon et descendit, très droite cette fois, dans une cour où l’on faisait sécher du linge. Les enfants la firent repartir du sol sans lui demander le nom du dispositif. Il comprit que le jeu qu’il croyait avoir gâché avait juste changé de hauteur, d’âge et d’atelier. L’aile resta un modèle, pas la promesse d’un premier vol.",
+      "trivia": "L’atelier du conte conserve les prototypes qui ratent à peu de chose près. Les maîtres y cherchent non pas une invention perdue, mais la question qu’un échec a rendue possible.",
+      "anecdote": "Le dessin n’est dérivé d’aucun cahier de Léonard ; les nervures irrégulières et le papier qui tombe sont des motifs originaux.",
+      "alt": "Une aile ouverte en éventail, de cinq nervures inégales, avec pivot bas.",
+      "paths": "M12 45 Q33 20 54 37 Q69 29 90 40 Q81 45 76 57 Q66 52 62 67 Q50 58 46 72 Q32 57 25 65 Q22 50 12 45 Z M54 37 L25 65 M54 37 L46 72 M54 37 L62 67 M54 37 L76 57 M46 72 L53 83 63 90 M53 83 Q39 80 35 89",
+      "focus": [
+        54,
+        37
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Bain du Pigment",
+      "latin": "Pigmentum Balneare",
+      "summary": "Un atelier préfère recomposer une couleur plutôt que cacher un accident.",
+      "visual": "Fond courbe, pilon à tête ronde, diagonale forte décalée de deux éclats colorés.",
+      "region": "Table aux Couleurs lentes",
+      "star": "Goutte d’Outremer",
+      "legend": "Le bleu avait coulé dans un plat réservé aux couleurs pâles. La nouvelle venue crut qu’on lui demanderait de vider toute la coupelle. L’ancienne de l’atelier posa ses outils, ajouta une petite touche sur deux papiers différents et attendit. Le bleu n’avait pas sauvé le dessin prévu, mais il avait offert une couleur que personne n’avait demandée. Elles prirent des notes sur les papiers et non sur la robe qui avait reçu la tache. Dans l’invention de Lumen, c’est ainsi qu’une maladresse garde le droit d’être étudiée.",
+      "trivia": "La Couleur du jour n’est pas un échantillon de pigment historique. Les voyageurs l’imaginent tantôt bleue, tantôt verte, selon ce qu’ils espèrent réparer en posant leur pinceau.",
+      "anecdote": "Les petits éclats restent à gauche du pilon, pour ne pas brouiller le bord du bol à petite échelle.",
+      "alt": "Une coupelle large et un pilon oblique, avec deux gouttes et des échantillons angulaires.",
+      "paths": "M14 54 Q23 45 49 49 Q72 47 85 54 Q82 65 70 76 Q50 87 30 76 Q18 66 14 54 Z M15 54 Q46 59 83 54 M47 56 L69 20 Q73 14 79 16 Q85 19 83 26 L58 60 Q53 64 47 56 Z M22 33 L28 30 35 32 37 37 29 42 21 39 Z M38 22 L42 17 47 23 43 27 Z M63 83 L78 83 82 90 69 92 Z",
+      "focus": [
+        54,
+        50
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Sphère aux Anneaux libres",
+      "latin": "Armilla Soluta",
+      "summary": "En changeant de place, une observatrice remet des anneaux à leur juste distance.",
+      "visual": "Volume presque rond, grand axe oblique et petit socle en trapèze.",
+      "region": "Balcon des Modèles",
+      "star": "Axe d’Ivoire",
+      "legend": "Une observatrice ne savait pas quelle partie de la sphère toucher pour qu’elle représente mieux le ciel. Elle fit bouger un premier cercle, puis un autre, et vit toutes les directions se ressembler. Son amie proposa de tourner autour du modèle avant de le régler. Vue d’en bas, l’ellipse redevint presque une ligne ; vue de côté, son espace gagna tout le volume perdu. Dans la fiction du balcon, on ne règle la sphère qu’après s’être déplacé trois fois. Le centre que l’on croyait avoir trouvé au premier essai appartient parfois à ses propres chaussures.",
+      "trivia": "Le Museo Galileo distingue des sphères armillaires correspondant à des modèles différents : certaines représentent une vision géocentrique, d’autres un système dans lequel les anneaux se rapportent au Soleil.",
+      "anecdote": "Les anneaux célestes se croisent sur le papier sans nécessairement se toucher dans le modèle imaginaire.",
+      "alt": "Une sphère armillaire sur un pied, faite d’ellipses et d’une diagonale.",
+      "paths": "M50 14 Q75 15 83 38 Q90 59 75 73 Q53 88 34 76 Q13 67 14 46 Q16 22 37 16 Z M50 14 Q63 24 66 46 Q67 68 51 81 Q34 69 34 47 Q35 27 50 14 Z M14 46 Q27 32 52 36 Q74 38 86 51 Q73 64 50 65 Q28 65 14 46 Z M20 69 L80 20 M51 81 L51 88 37 94 65 94 51 88",
+      "focus": [
+        51,
+        49
+      ],
+      "sources": [
+        {
+          "title": "Museo Galileo · Armillary sphere",
+          "url": "https://catalogue.museogalileo.it/indepth/ArmillarySphere.html"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Crâne de l’Aube",
+      "latin": "Cranium Aurorae",
+      "summary": "Une étude de lumière devient le portrait de quelqu’un qu’on n’a jamais rencontré.",
+      "visual": "Contour frontal et mâchoire interrompue ; grand creux de l’œil à gauche.",
+      "region": "Cabinet des Contours",
+      "star": "Arc Sourd",
+      "legend": "Sur le rebord d’une fenêtre, on avait posé un modèle de crâne que personne n’osait déplacer, de peur d’interrompre l’étude de la lumière. Une jeune peintre attendit que l’ombre ait quitté l’orbite, puis le tourna doucement d’un quart. On aurait dit qu’un autre visage avait quitté la pièce. Elle dessina l’espace qui restait, ajouta une ligne de mâchoire, et conserva le grand trou clair à la place du regard. Son carnet ne prétend pas refaire un corps : il étudie l’instant où l’observateur invente une présence.",
+      "trivia": "Dans le Cabinet des Contours, les modèles utilisés par le récit sont en terre peinte. Aucun reste humain, aucune personne réelle ni forme médicale précise ne sont représentés.",
+      "anecdote": "Le contour inférieur n’est pas raccordé à l’orbite ; le vide rend la direction du visage plus lisible.",
+      "alt": "Un crâne de profil à front rond, orbite polygonale et mandibule détachée.",
+      "paths": "M29 24 Q42 13 61 17 Q79 22 83 42 Q85 59 74 66 L72 78 54 86 34 82 28 73 27 65 22 57 25 49 24 37 Z M34 45 L40 38 51 40 56 48 52 57 40 58 33 53 Z M28 62 L39 64 43 69 65 68 72 61 M37 74 L40 81 M48 74 L51 84 M60 74 L61 83",
+      "focus": [
+        51,
+        56
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Luth de l’Entretemps",
+      "latin": "Testudo Interhora",
+      "summary": "Un luth s’accroche entre deux refrains qui ne s’accordaient jamais.",
+      "visual": "Corps en poire couché de biais, manche fin et chevillier infléchi.",
+      "region": "Galerie des Quatre Cordes",
+      "star": "Point de Rosette",
+      "legend": "Au milieu d’une réception, deux groupes jouèrent des morceaux si différents que personne ne sut quand applaudir. Une luthiste entreprit de répéter une petite suite de quatre sons dans l’espace entre les deux airs. Le premier groupe changea sa fin ; l’autre allégea son début. Peu à peu, le passage devint la seule partie que le public attendait. La luthiste ne signa pas le morceau : elle préféra laisser le crochet de son instrument se dessiner là où il n’y avait encore qu’une attente.",
+      "trivia": "On n’entend aucune partition dans le récit de la galerie. La musique imaginaire sert à parler de l’écoute des autres, sans reproduire une chanson ou une composition existante.",
+      "anecdote": "Les deux lignes diagonales indiquent quelques cordes sans tenter d’en représenter le nombre réel.",
+      "alt": "Un luth au dos arrondi, long manche incliné et petite rosace interne.",
+      "paths": "M29 50 Q44 40 59 54 Q76 69 60 83 Q41 93 23 81 Q6 66 29 50 Z M50 52 L76 18 84 16 88 21 83 33 78 32 57 58 Z M44 58 L51 61 53 67 48 73 40 72 36 66 39 61 Z M39 77 L53 76 M48 68 L78 26 M44 70 L74 24",
+      "focus": [
+        44,
+        58
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "L’Œilleton du Peintre",
+      "latin": "Foramen Pictoris",
+      "summary": "Une fenêtre de carton apprend à une peintre à choisir un point de vue.",
+      "visual": "Perspective resserrée dans un quadrilatère imparfait ; deux lignes dépassent légèrement du cadre.",
+      "region": "Passage du Point de Fuite",
+      "star": "Angle Juste",
+      "legend": "La peinture finissait toujours par inclure toute la maison. Une voisine donna une fenêtre de carton à la jeune artiste et lui proposa d’enlever, cette fois, quelque chose qu’elle aimait beaucoup. L’artiste cacha l’escalier, puis les marches et enfin le panier posé sur la troisième marche. Il ne resta qu’une porte à peine ouverte à côté d’un rai. La première personne venue devant le tableau voulut regarder ce qui se trouvait derrière, alors qu’elle n’avait pas remarqué la porte dans la maison véritable.",
+      "trivia": "Dans le Passage du Point de Fuite, la fenêtre imaginaire sert surtout à choisir ce qu’on ne montrera pas. La plus petite ouverture rend parfois plus intéressant ce qu’elle dissimule.",
+      "anecdote": "Le cadre étoilé ne reproduit aucun dessin de perspective ancien ; le centre est volontairement éloigné du milieu du recto.",
+      "alt": "Un cadre incliné avec deux diagonales de perspective qui se rejoignent près du coin droit.",
+      "paths": "M13 25 L82 19 89 76 17 84 Z M17 84 L67 39 89 76 M13 25 L67 39 82 19 M33 58 L33 72 48 65 48 49 33 58 Z M68 39 L77 39 84 42 M21 90 L34 90 43 85 M59 32 L65 33 67 39 64 43 59 43",
+      "focus": [
+        67,
+        39
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Boîte de Nacre",
+      "latin": "Arca Nacrea",
+      "summary": "Un coffret garde un souvenir minuscule au milieu des cadeaux trop grands.",
+      "visual": "Double trapèze décalé, profondeur marquée à droite et marqueterie simple.",
+      "region": "Armoire des Petites Surprises",
+      "star": "Coin de Nacre",
+      "legend": "La sœur du marchand reçut un grand coffre sans rien dedans. Les autres invités pensèrent que ce vide était une provocation. Elle en sortit pourtant une petite boîte très plate, qu’ils n’avaient pas vue contre le fond. À l’intérieur, une simple bille leur rappela le jeu qui les réunissait au bord d’une marche, avant qu’ils sachent écrire leurs noms. La sœur rangea la bille avec les plus beaux cadeaux ouverts ce soir-là, puis donna le grand coffre à quelqu’un qui avait vraiment besoin de transporter des objets.",
+      "trivia": "Le récit invente cette marqueterie et son contenu. Dans l’armoire céleste, un cadeau vaut en partie selon l’espace qu’il libère quand on retire ses emballages inutiles.",
+      "anecdote": "Les deux losanges du couvercle ne reproduisent pas un coffret conservé ; le troisième, dans le fond, aide à montrer sa profondeur.",
+      "alt": "Un coffret ouvert, en perspective, dont le couvercle est orné de losanges.",
+      "paths": "M19 54 L48 43 83 55 56 70 19 54 19 72 56 88 83 73 83 55 M56 70 L56 88 M19 54 L13 32 43 20 78 30 83 55 M13 32 L48 43 M43 20 L48 43 M25 29 L33 25 43 29 35 33 25 29 Z M54 31 L61 27 70 31 63 36 54 31 Z M31 60 L42 55 53 60 43 66 31 60 Z M64 61 L70 53 76 57 70 61",
+      "focus": [
+        70,
+        53
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    }
+  ]
+}

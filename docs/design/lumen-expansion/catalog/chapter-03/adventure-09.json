@@ -1,0 +1,210 @@
+{
+  "title": "Transports farfelus",
+  "identity": "Violet de ticket poinçonné et jaune de phare. Des véhicules qui n'auraient jamais dû rouler, flotter ni voler, tous vus de profil, avec assez de vide devant eux pour qu'on devine la route.",
+  "colors": [
+    "#c7a6ff",
+    "#ffe27a"
+  ],
+  "constellations": [
+    {
+      "name": "Tapis volant en retard",
+      "latin": "Tapes Tardivolans",
+      "summary": "Un tapis qui décolle toujours après l'heure annoncée.",
+      "visual": "Tapis ondulé vu de trois quarts, franges aux deux bouts, losange central et deux traits de vitesse dessous.",
+      "region": "Aérogare des Franges",
+      "star": "Dernier-Appel",
+      "legend": "Le tapis volant avait un horaire, affiché en lettres dorées au-dessus du souk. Il ne l'a jamais respecté. Chaque matin, il se déroulait lentement, bâillait par les franges et réclamait qu'on le secoue encore un peu. Les voyageurs ont fini par s'asseoir dessus pour l'attendre. Ils y ont joué aux cartes, partagé des dattes, échangé des adresses. Quand le tapis a enfin décollé, personne ne voulait plus descendre. Depuis, on dit qu'un retard bien garni vaut mieux qu'une arrivée toute seule.",
+      "trivia": "Dans cette aérogare inventée, l'embarquement commence quand le tapis a fini de s'étirer. Le règlement précise qu'il est interdit de le chatouiller pour gagner du temps.",
+      "anecdote": "Le panneau des départs affiche une seule ligne : « bientôt ».",
+      "alt": "Tapis ondulé vu de trois quarts, franges aux deux bouts, losange central et deux traits de vitesse dessous.",
+      "paths": "M10 38 Q25 27 40 38 Q55 49 70 38 Q82 30 92 36 L87 54 Q78 48 66 55 Q51 66 36 55 Q21 45 6 55 Z M40 47 L49 42 58 47 49 53 Z M9 42 L3 41 M8 47 L2 48 M7 52 L1 54 M92 40 L98 39 M90 46 L96 46 M89 51 L95 53 M24 72 L50 72 M38 82 L70 82",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        49,
+        42
+      ]
+    },
+    {
+      "name": "Baignoire à voile",
+      "latin": "Balnea Velifera",
+      "summary": "Une baignoire à pieds de lion qui a pris la mer par le robinet.",
+      "visual": "Baignoire ancienne sur quatre pieds courbes, mât central, voile triangulaire gonflée et robinet à gauche.",
+      "region": "Détroit du Bouchon",
+      "star": "Bonde-Étoile",
+      "legend": "Un dimanche, la baignoire en eut assez de regarder le même carrelage. Elle attendit que quelqu'un oublie de fermer le robinet, puis elle se laissa porter jusqu'au couloir, jusqu'au jardin, jusqu'au canal. Un rideau de douche lui servit de voile et le porte-savon de vigie. Elle croisa des paquebots qui la saluèrent poliment, par égard pour ses pieds de lion. Elle revient parfois au port, mais jamais le dimanche : c'est le jour où elle fait le tour du monde en restant tiède.",
+      "trivia": "Selon le code maritime imaginaire du Détroit du Bouchon, un capitaine de baignoire doit connaître trois nœuds, deux chansons et l'emplacement exact de la bonde.",
+      "anecdote": "Son journal de bord est écrit au doigt sur la buée.",
+      "alt": "Baignoire ancienne sur quatre pieds courbes, mât central, voile triangulaire gonflée et robinet à gauche.",
+      "paths": "M10 58 L90 58 Q90 80 72 82 L28 82 Q10 80 10 58 Z M24 82 Q20 90 14 92 M76 82 Q80 90 86 92 M50 58 L50 8 M50 12 Q78 28 82 52 L50 52 M50 20 Q36 34 30 50 L50 50 M16 58 L16 46 Q16 40 22 40 L26 40 M6 58 L94 58",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        50,
+        8
+      ]
+    },
+    {
+      "name": "Trottinette à réaction",
+      "latin": "Trotinella Reactiva",
+      "summary": "Une trottinette qui freine avec les pieds et accélère avec les oreilles.",
+      "visual": "Trottinette de profil, guidon haut, deux petites roues, tuyère à l'arrière et flamme en trois langues.",
+      "region": "Boulevard des Étincelles",
+      "star": "Pleins-Gaz",
+      "legend": "Mademoiselle Pim voulait simplement arriver à l'heure à son cours de trombone. Elle vissa un réacteur de fusée sur sa trottinette, entre le garde-boue et le timbre. Le premier coup de pied la mena au bout de la rue, le deuxième au-dessus des toits, le troisième derrière la Lune. Elle arriva en avance de trois semaines. Son professeur, vexé, lui fit jouer la même gamme jusqu'à la bonne date. Depuis, elle garde une main sur le frein et l'autre sur son agenda.",
+      "trivia": "Dans ce boulevard inventé, les radars ne mesurent pas la vitesse mais l'enthousiasme. Au-delà de trois cris de joie par minute, on reçoit une contravention parfumée à la fraise.",
+      "anecdote": "Le timbre de la trottinette sonne après son passage, jamais avant.",
+      "alt": "Trottinette de profil, guidon haut, deux petites roues, tuyère à l'arrière et flamme en trois langues.",
+      "paths": "M62 14 L80 14 M71 14 L74 62 L78 74 M74 62 L66 70 L38 70 M70 74 Q70 66 78 66 Q86 66 86 74 Q86 82 78 82 Q70 82 70 74 Z M22 74 Q22 66 30 66 Q38 66 38 74 Q38 82 30 82 Q22 82 22 74 Z M26 52 L48 52 L48 62 L26 62 Z M42 62 L42 70 M26 52 L20 48 L20 66 L26 62 M20 50 L6 46 L12 55 L2 57 L12 60 L6 68 L20 64",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        71,
+        14
+      ]
+    },
+    {
+      "name": "Sous-marin de salon",
+      "latin": "Submarinus Domesticus",
+      "summary": "Un sous-marin qui ne plonge que dans les tapis à poils longs.",
+      "visual": "Coque ovale à trois hublots, kiosque coiffé d'un abat-jour, périscope coudé et hélice à l'arrière.",
+      "region": "Fosse du Canapé",
+      "star": "Hublot-du-Milieu",
+      "legend": "Le capitaine Édredon n'aimait pas l'eau froide. Il fit donc construire son sous-marin au milieu du salon, entre le canapé et la plante verte. À la place du projecteur, il posa un abat-jour. Chaque soir, l'équipage plonge sous la table basse et remonte du côté de la bibliothèque. On y a découvert un continent de miettes, une pantoufle fossile et trois télécommandes portées disparues. Le capitaine tient ses cartes à jour et refuse absolument qu'on passe l'aspirateur sur ses fonds marins.",
+      "trivia": "D'après le manuel fictif du bord, le périscope sert surtout à vérifier si quelqu'un a déjà pris le meilleur coussin. On remonte en surface à l'heure du thé.",
+      "anecdote": "L'alerte « plongée » se donne en éteignant le plafonnier.",
+      "alt": "Coque ovale à trois hublots, kiosque coiffé d'un abat-jour, périscope coudé et hélice à l'arrière.",
+      "paths": "M14 60 Q14 44 36 42 L70 42 Q92 46 92 60 Q92 74 70 78 L36 78 Q14 76 14 60 Z M42 42 L44 30 L62 30 L64 42 M40 30 L46 18 L60 18 L66 30 Z M53 18 L53 6 L62 6 M32 60 L38 54 L44 60 L38 66 Z M50 60 L56 54 L62 60 L56 66 Z M68 60 L74 54 L80 60 L74 66 Z M14 60 L6 50 M14 60 L6 70 M6 50 L6 70",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        56,
+        54
+      ]
+    },
+    {
+      "name": "Bus à pattes",
+      "latin": "Omnibus Pedatus",
+      "summary": "Un autobus qui a remplacé ses roues par six pattes très ponctuelles.",
+      "visual": "Autobus rectangulaire de profil, quatre fenêtres, porte à l'avant et six pattes pliées en marche.",
+      "region": "Ligne 12 bis du Zodiaque",
+      "star": "Terminus",
+      "legend": "Le jour où ses pneus ont pris leur retraite, le bus 12 bis a refusé de rester au dépôt. Il s'est fait pousser six pattes, trois de chaque côté, et il est reparti en trottinant. Il enjambe les embouteillages, contourne les flaques et s'accroupit aux arrêts pour que les grands-mères montent sans effort. Il ne klaxonne plus : il tape du pied. Les enfants de la ligne ont appris à reconnaître son pas de loin, un peu comme on reconnaît un ami qui arrive en retard mais de bonne humeur.",
+      "trivia": "Dans le règlement inventé de la ligne 12 bis, il est demandé de ne pas nourrir le bus entre les arrêts. Il adore pourtant les tickets à la confiture.",
+      "anecdote": "Au terminus, le bus s'étire les six pattes avant de repartir.",
+      "alt": "Autobus rectangulaire de profil, quatre fenêtres, porte à l'avant et six pattes pliées en marche.",
+      "paths": "M10 24 L84 24 Q92 26 92 36 L92 62 L10 62 Z M16 32 L28 32 28 46 16 46 Z M34 32 L46 32 46 46 34 46 Z M52 32 L64 32 64 46 52 46 Z M72 32 L84 32 84 62 M72 32 L72 62 M20 62 L14 74 L20 86 M32 62 L38 74 L32 86 M48 62 L42 74 L48 86 M60 62 L66 74 L60 86 M74 62 L68 74 L74 86 M86 62 L92 74 L86 86",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        92,
+        36
+      ]
+    },
+    {
+      "name": "Tandem à contresens",
+      "latin": "Bicyclus Contrarius",
+      "summary": "Un vélo à deux places dont les cyclistes ne sont jamais d'accord.",
+      "visual": "Tandem de profil à deux grandes roues, cadre long, deux selles au centre et deux guidons tournés vers les extrémités opposées.",
+      "region": "Carrefour des Désaccords",
+      "star": "Dos-à-Dos",
+      "legend": "Les jumeaux Vire et Volte ont reçu un tandem pour leur anniversaire. Vire voulait aller à la plage, Volte à la montagne. Le marchand, qui connaissait la famille, avait monté les deux guidons dos à dos. Ils pédalèrent tout l'été, de toutes leurs forces, sans bouger d'un centimètre. À l'automne, ils remarquèrent qu'ils étaient restés exactement devant le marchand de glaces. Ils en conclurent que c'était là qu'ils voulaient aller depuis le début, et commandèrent deux boules de plus.",
+      "trivia": "Au Carrefour des Désaccords, lieu parfaitement inventé, les panneaux indiquent toutes les directions à la fois. Les habitants s'y donnent rendez-vous pour être sûrs de se croiser.",
+      "anecdote": "La sonnette du tandem possède deux notes qui se coupent la parole.",
+      "alt": "Tandem de profil à deux grandes roues, cadre long, deux selles au centre et deux guidons tournés vers les extrémités opposées.",
+      "paths": "M8 68 Q8 54 22 54 Q36 54 36 68 Q36 82 22 82 Q8 82 8 68 Z M64 68 Q64 54 78 54 Q92 54 92 68 Q92 82 78 82 Q64 82 64 68 Z M22 68 L40 40 L60 40 L78 68 M40 40 L50 68 L60 40 M22 68 L50 68 L78 68 M40 40 L38 32 M33 32 L44 32 M60 40 L62 32 M56 32 L67 32 M22 68 L18 34 L8 30 M18 34 L26 30 M78 68 L82 34 L92 30 M82 34 L74 30",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        50,
+        68
+      ]
+    },
+    {
+      "name": "Brouette express",
+      "latin": "Vehiculum Unirota Celerrimum",
+      "summary": "La brouette la plus rapide du potager, championne des livraisons de citrouilles.",
+      "visual": "Brouette de profil, roue unique à l'avant, cuve trapézoïdale, deux bras longs, deux pieds et une petite aile sur le flanc.",
+      "region": "Rocade des Potagers",
+      "star": "Roue-Libre",
+      "legend": "Au potager, on livrait autrefois les citrouilles à la vitesse du jardinier, c'est-à-dire lentement et avec des pauses. Une brouette impatiente décida de changer cela. Elle se colla deux ailes en feuilles de rhubarbe, graissa sa roue au beurre et s'élança entre les rangs de poireaux. Elle livra si vite que les légumes arrivèrent avant d'avoir poussé. Il fallut les replanter et attendre. Depuis, elle roule au pas en saison et ne se permet un sprint que pour porter les arrosoirs un soir de grande chaleur.",
+      "trivia": "Le code de la route du potager, qui n'existe que dans cette histoire, donne la priorité aux escargots. Les brouettes doivent leur céder le passage et, si possible, les saluer.",
+      "anecdote": "Elle a gagné le Grand Prix des Courgettes avec une roue dégonflée.",
+      "alt": "Brouette de profil, roue unique à l'avant, cuve trapézoïdale, deux bras longs, deux pieds et une petite aile sur le flanc.",
+      "paths": "M10 70 Q10 60 20 60 Q30 60 30 70 Q30 80 20 80 Q10 80 10 70 Z M20 70 L40 60 M28 36 L82 36 L72 60 L40 60 Z M76 50 L97 42 M60 60 L64 84 M56 84 L74 84 M48 36 Q54 14 76 10 Q68 20 72 28 Q64 26 62 36 M0 60 L6 60 M0 76 L6 76",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        20,
+        70
+      ]
+    },
+    {
+      "name": "Soulier à moteur",
+      "latin": "Calceus Motorius",
+      "summary": "Une chaussure montée sur roues qui ne se gare qu'en double nœud.",
+      "visual": "Chaussure montante de profil sur deux roues, lacets croisés, languette haute, volant minuscule et pot d'échappement au talon.",
+      "region": "Parking des Paillassons",
+      "star": "Double-Nœud",
+      "legend": "Un cordonnier distrait posa un jour un soulier neuf sur un patin à roulettes pour faire sécher la colle. Le soulier y prit goût. Il réclama un volant, puis un klaxon, puis un permis. On le vit bientôt filer dans les rues, les lacets au vent, avec une semelle qui laissait des traces de pas à quatre-vingts à l'heure. Il ne transporte qu'un seul passager à la fois, un pied gauche de préférence, et il s'arrête net devant chaque flaque pour ne pas salir son cirage.",
+      "trivia": "Dans le Parking des Paillassons, pure invention, les places se paient en cirage. Un soulier bien lustré peut stationner jusqu'au lendemain matin sans être dérangé.",
+      "anecdote": "Son contrôle technique consiste à vérifier que les lacets font la même longueur.",
+      "alt": "Chaussure montante de profil sur deux roues, lacets croisés, languette haute, volant minuscule et pot d'échappement au talon.",
+      "paths": "M16 24 L34 20 L40 46 Q62 48 84 58 Q94 62 94 72 L12 72 L12 44 Z M14 80 Q14 72 22 72 Q30 72 30 80 Q30 88 22 88 Q14 88 14 80 Z M70 80 Q70 72 78 72 Q86 72 86 80 Q86 88 78 88 Q70 88 70 80 Z M38 30 L48 36 M39 38 L50 43 M41 46 L52 50 M34 20 L44 14 L50 18 M12 60 L4 60 L4 54 M2 48 L5 44 M12 72 L94 72",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        84,
+        58
+      ]
+    },
+    {
+      "name": "Luge à parasol",
+      "latin": "Traha Umbellata",
+      "summary": "Une luge d'été qui glisse sur les dunes en gardant son ombre.",
+      "visual": "Luge de profil sur deux patins recourbés, siège à lattes, parasol rayé planté au milieu et corde de traction à l'avant.",
+      "region": "Pente des Châteaux de Sable",
+      "star": "Coup-de-Soleil",
+      "legend": "La luge s'ennuyait onze mois sur douze, pendue à un clou dans la remise. Une année, elle n'a pas attendu la neige. Elle a emprunté un parasol, une serviette et des lunettes noires, puis elle a pris le train pour la mer. Sur la plus haute dune, elle s'est lancée. Le sable crissait comme de la poudreuse tiède. En bas, les baigneurs ont applaudi et lui ont offert un cornet à deux boules. Elle le porte encore à l'avant, en guise de phare, bien qu'il ait fondu depuis longtemps.",
+      "trivia": "Sur cette pente imaginaire, les pistes sont classées par couleur de glace : vanille pour les débutants, pistache pour les confirmés, réglisse pour ceux qui n'ont peur de rien.",
+      "anecdote": "Elle met de la crème solaire sur ses patins, par principe.",
+      "alt": "Luge de profil sur deux patins recourbés, siège à lattes, parasol rayé planté au milieu et corde de traction à l'avant.",
+      "paths": "M10 86 L78 86 Q92 86 92 72 Q92 66 86 66 M18 86 L22 70 M66 86 L62 70 M14 70 L72 70 M14 64 L72 64 L72 70 M14 64 L14 70 M44 64 L44 22 M12 30 Q44 -2 76 30 Z M28 30 Q34 16 44 12 M60 30 Q54 16 44 12 M86 66 Q94 56 98 60 M12 30 L76 30",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        44,
+        12
+      ]
+    },
+    {
+      "name": "Soucoupe à pédales",
+      "latin": "Patella Pedalis",
+      "summary": "Une soucoupe volante qui n'avance que si son pilote mouline.",
+      "visual": "Soucoupe lenticulaire à dôme, trois hublots ronds, pédalier suspendu dessous avec deux manivelles et trois rayons de lumière.",
+      "region": "Piste cyclable d'Orion-sur-Mer",
+      "star": "Coup-de-Pédale",
+      "legend": "Les habitants de la planète Zinzin ont tout inventé, sauf le moteur. Pour visiter la Terre, leur ambassadeur a donc pédalé pendant quatre cents ans, sans descendre de selle. Il est arrivé un mardi, très essoufflé, au-dessus d'un champ de colza. Il voulait prononcer un discours solennel ; il a seulement demandé un verre d'eau et une pompe à vélo. Les fermiers lui ont offert les deux, avec une part de tarte. Il est reparti le soir même, en roue libre, parce que le retour est en descente.",
+      "trivia": "Sur la planète Zinzin, entièrement fictive, la distance entre deux étoiles se mesure en mollets. Un mollet correspond à la fatigue ressentie après une montée sans dérailleur.",
+      "anecdote": "Les rayons de lumière sous la soucoupe sont en réalité des catadioptres.",
+      "alt": "Soucoupe lenticulaire à dôme, trois hublots ronds, pédalier suspendu dessous avec deux manivelles et trois rayons de lumière.",
+      "paths": "M4 48 Q50 24 96 48 Q50 66 4 48 Z M32 37 Q36 14 50 14 Q64 14 68 37 M26 47 L30 44 L34 47 L30 50 Z M46 49 L50 46 L54 49 L50 52 Z M66 47 L70 44 L74 47 L70 50 Z M50 57 L50 70 M44 70 Q44 64 50 64 Q56 64 56 70 Q56 76 50 76 Q44 76 44 70 Z M50 70 L40 62 L36 62 M50 70 L60 78 L64 78 M24 60 L16 84 M76 60 L84 84 M50 80 L50 94",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        50,
+        14
+      ]
+    }
+  ]
+}

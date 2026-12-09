@@ -1,0 +1,216 @@
+{
+  "title": "Western",
+  "identity": "Des horizons cinémascope en strates de garance, des accents de cuivre patiné et des points rares qui ponctuent des silences. Les silhouettes alternent entre décors très larges et accessoires de gros plan.",
+  "colors": [
+    "#F28D69",
+    "#F8CF95"
+  ],
+  "constellations": [
+    {
+      "name": "Cowboy solitaire",
+      "latin": "Solitarius Pileatus",
+      "summary": "Le chapeau d’un cavalier qui choisit de rester.",
+      "visual": "Bord biseauté et couronne échancrée, inclinaison basse.",
+      "region": "Plaines de la Bobine Rouge",
+      "star": "Revers",
+      "legend": "Le cavalier avait promis de passer avant la tombée du jour. Il arriva au moment où les lampes s’allumaient, mais personne ne le vit entrer : la caméra gardait obstinément la rue vide. Il posa son chapeau sur le banc, repartit chercher la jument d’une enfant, puis revint bien après le générique. Dans la copie qui nous est parvenue, le chapeau attend toujours sa tête. On distingue à peine un brin de foin dans le ruban.",
+      "trivia": "Dans ce studio imaginaire, un personnage pouvait être remplacé par un vêtement à condition de lui laisser une petite place vide dans le cadre. Le public jugeait souvent cette place plus émouvante qu’un dialogue.",
+      "anecdote": "Le banc revenait dans chaque film du studio. Le chapeau, lui, changeait de place.",
+      "alt": "Un large chapeau évasé à couronne creusée domine le dessin ; une bande traverse le bas et une fibre s’en échappe.",
+      "paths": "M5 63 Q17 51 27 53 L33 33 37 26 45 30 55 31 64 24 72 35 76 52 Q86 54 95 64 L82 72 67 76 41 76 22 73 Z M27 53 L37 58 54 60 68 57 76 52 M64 57 L69 51 80 46",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "legacyName": "Cowboy solitaire",
+      "focus": [
+        69,
+        51
+      ]
+    },
+    {
+      "name": "Le Saloon sans serrure",
+      "latin": "Hospitium Sine Clave",
+      "summary": "Des portes battantes qui ne retiennent personne.",
+      "visual": "Pignon haut, ailes symétriques et battants évidés.",
+      "region": "Plaines de la Bobine Rouge",
+      "star": "Gond",
+      "legend": "Le décorateur construisit deux portes mais oublia de dessiner la serrure. Le propriétaire de la rue prétendit que cela attirait les ennuis. La première à entrer fut une femme perdue avec son violon ; le suivant, un cheval qui avait suivi la musique. À la fin du tournage, ils étaient quarante à connaître le refrain. Quand la rue fut démontée, personne ne réclama la serrure : on récupéra plutôt les deux portes pour en faire une table.",
+      "trivia": "Sur cette pellicule imaginaire, les grincements des portes formaient une gamme à quatre notes. Une seule doublure savait les jouer sans les mains : elle tenait la poignée avec sa botte.",
+      "anecdote": "La dernière porte fut baptisée Sortie, mais on l’installa comme entrée.",
+      "alt": "Une façade triangulaire, deux portes dentelées et deux fenêtres encadrent une ouverture sombre.",
+      "paths": "M8 78 L8 50 22 44 22 34 39 34 39 24 51 13 63 24 63 34 78 34 78 44 92 50 92 78 Z M26 77 L26 51 37 49 50 58 50 71 38 66 26 68 M75 77 L75 52 64 49 54 57 54 71 65 66 75 68 M12 56 L20 56 20 64 12 64 Z M81 56 L89 56 89 64 81 64 Z",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        54,
+        57
+      ]
+    },
+    {
+      "name": "L’Éperon de minuit",
+      "latin": "Calcar Noctis",
+      "summary": "Un petit cliquetis fait taire toute une scène.",
+      "visual": "Courbe en U surmontée d’une molette irrégulière.",
+      "region": "Plaines de la Bobine Rouge",
+      "star": "Cliquet",
+      "legend": "La salle était pleine et personne ne respirait. On attendait le cri d’un héros ; à sa place, la bande sonore donna un bruit de métal minuscule. Un garçon au premier rang se retourna, persuadé qu’un cheval venait d’entrer derrière lui. À l’atelier, on retrouva l’éperon qui avait produit ce son, posé dans une tasse ébréchée. On ne sut jamais s’il avait servi au cavalier du film ou à la tasse qui réclamait enfin une soucoupe.",
+      "trivia": "L’éperon de ce tournage imaginaire marquait les heures sans aiguilles. On reconnaissait minuit au silence qui précédait son unique tintement, et non au bruit qu’il faisait ensuite.",
+      "anecdote": "Pour imiter le moindre faux pas, le bruiteur tournait la molette avec un grain de maïs.",
+      "alt": "Deux sangles courbes dessinent un U, prolongé à droite par une molette dentelée.",
+      "paths": "M8 31 Q18 18 27 24 L28 40 Q22 64 39 72 Q54 70 61 48 L65 30 74 31 Q72 62 57 78 Q34 95 19 75 Q9 59 13 42 Z M61 55 L76 55 81 47 85 51 93 48 94 56 100 59 93 63 93 72 86 69 81 75 78 67 70 65 75 59 Z M24 29 L16 52 20 64",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        93,
+        63
+      ]
+    },
+    {
+      "name": "Le Wagon du dernier plan",
+      "latin": "Currus Extremus",
+      "summary": "Une diligence trop pleine pour quitter l’écran.",
+      "visual": "Caisse bombée, ressorts en C, roues inégales.",
+      "region": "Lisière du Contrechamp",
+      "star": "Rai",
+      "legend": "Le dernier wagon emportait deux sacs de farine et les figurants qui n’avaient pas fini leur partie de cartes. La réalisatrice cria de le faire sortir du cadre ; il s’arrêta juste avant le bord. La roue avant était calée par le roi de carreau. Sans ce frein en papier, l’histoire finissait en poursuite. On conserva le plan immobile et les joueurs redemandèrent une prise, simplement parce que la nuit était douce et qu’ils voulaient finir ensemble la partie.",
+      "trivia": "La diligence fictive possédait un coffre où ranger les plans coupés. Quand son ressort grinçait, les personnages sacrifiés au montage demandaient si l’on pouvait rouvrir le coffre.",
+      "anecdote": "La monteuse a glissé le roi de carreau dans la boîte du générique.",
+      "alt": "Une grosse caisse ronde à fenêtres repose sur deux roues de tailles différentes et une petite flèche de timon.",
+      "paths": "M13 57 L17 37 Q26 20 50 23 Q75 20 87 36 L88 57 75 65 27 65 Z M20 37 L83 37 M30 41 L44 41 44 54 30 54 Z M54 41 L69 41 73 54 54 54 Z M30 64 Q18 64 18 76 Q18 88 30 88 Q42 88 42 76 Q42 64 30 64 Z M72 61 Q57 61 57 77 Q57 94 72 94 Q88 94 88 77 Q88 61 72 61 Z M72 61 L72 94 M57 77 L88 77 M87 59 L96 55 99 50",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        72,
+        77
+      ]
+    },
+    {
+      "name": "Le Duel des ombres",
+      "latin": "Umbrae in Platea",
+      "summary": "Deux silhouettes se disputent la dernière place au soleil.",
+      "visual": "Ombres obliques opposées autour d’un intervalle net.",
+      "region": "Plaines de la Bobine Rouge",
+      "star": "Intervalle",
+      "legend": "Il n’y eut pas de dispute entre les deux acteurs. Leurs ombres, en revanche, chacune voulait prendre le centre de la rue. On fit varier la lumière, on déplaça des réflecteurs et l’une des ombres se mit finalement à reculer. Une fillette du village protesta : l’ombre gagnante cachait sa craie. Les acteurs prirent alors chacun un bout de craie et tracèrent une marelle dans le vide entre eux. À l’écran, aucun coup n’était nécessaire.",
+      "trivia": "Dans ce western fictif, le véritable vainqueur n’était pas l’ombre la plus grande. Était déclaré gagnant celui ou celle qui laissait assez de lumière au milieu pour dessiner une case de marelle.",
+      "anecdote": "La marelle se prolongea sous la porte d’une roulotte ; le décor dut être déplacé.",
+      "alt": "Deux ombres longues partent des extrémités, avec des bras en biais ; trois petites cases restent dans l’espace central.",
+      "paths": "M3 62 L14 55 18 43 14 35 24 28 31 35 26 43 35 49 43 51 40 56 32 54 30 64 44 78 39 83 21 70 11 76 Z M97 67 L86 55 79 48 81 42 77 35 84 30 91 35 88 42 93 49 99 50 99 56 92 57 89 66 78 84 72 80 80 68 Z M48 73 L53 73 53 79 48 79 Z M45 82 L50 82 50 87 45 87 Z M52 82 L57 82 57 87 52 87 Z",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        48,
+        73
+      ]
+    },
+    {
+      "name": "Le Moulin de la piste haute",
+      "latin": "Mola Viae Altae",
+      "summary": "Au-dessus d’une piste, une roue indique l’heure du vent.",
+      "visual": "Rotor à six pales et pieds en fer légèrement désaxés.",
+      "region": "Lisière du Contrechamp",
+      "star": "Bourrasque",
+      "legend": "L’ingénieur du décor plaça le moulin au sommet d’une longue piste. Il devait se mettre à tourner lorsque la troupe arriverait. Le vent se leva beaucoup trop tôt : la roue se mit à tourner pendant les préparatifs, puis s’arrêta dès que le premier plan fut lancé. La preneuse de son enregistra le lendemain le vent seul. Cette fois, la roue ne bougea pas, mais les spectateurs jurèrent l’avoir vue repartir dans le verre de la cabine.",
+      "trivia": "Dans ce paysage inventé, l’heure du vent arrivait une seule fois après la fin des ombres. Le moulin comprenait qu’il pouvait enfin travailler lorsqu’on n’avait plus besoin de lui pour tourner une scène.",
+      "anecdote": "L’accessoiriste avait dessiné une septième pale, que le vent refusa de prendre.",
+      "alt": "Une roue étoilée à six pales surplombe deux montants évasés et une échelle en trois traverses.",
+      "paths": "M50 42 L42 19 46 10 54 10 56 19 Z M50 42 L65 22 75 20 80 29 73 35 Z M50 42 L75 46 82 54 76 62 66 59 Z M50 42 L59 64 55 72 46 72 43 64 Z M50 42 L34 62 24 62 19 54 26 47 Z M50 42 L27 35 20 27 26 19 35 23 Z M44 59 L33 94 M56 59 L69 94 M42 68 L59 68 M39 77 L62 77 M36 86 L66 86",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        50,
+        42
+      ]
+    },
+    {
+      "name": "Silhouette à cheval",
+      "latin": "Umbra Equina",
+      "summary": "Un cheval cambré emporte une silhouette hors du champ.",
+      "visual": "Encolure anguleuse, bride claire, jambes articulées.",
+      "region": "Lisière du Contrechamp",
+      "star": "Bride",
+      "legend": "Du haut de la crête, l’enfant chercha du regard la silhouette qui devait la saluer. Le cheval arriva bien à l’heure, mais le cavalier s’était penché vers un oiseau au sol et ne se voyait plus. L’enfant prit une branche, dessina un personnage dans la poussière et leva la main quand même. Le public crut assister aux adieux de deux vieux amis. Dans la marge du scénario, on retrouva un dessin minuscule : l’oiseau s’envolait vers le bas de la page.",
+      "trivia": "Ce cheval de fiction n’attendait aucun ordre parlé. Quand il voyait une main levée au loin, il arrêtait son galop juste assez longtemps pour que l’image devienne un souvenir plutôt qu’une poursuite.",
+      "anecdote": "L’oiseau était peint sur une pierre. La branche de l’enfant lui prêta le vent.",
+      "alt": "Le cheval de profil a le cou courbé, une queue haute et quatre jambes décalées ; un cavalier ramassé occupe le dos.",
+      "paths": "M10 60 L6 49 14 50 25 58 39 52 53 53 63 43 67 31 75 22 82 22 78 29 89 30 95 38 88 45 78 43 71 59 61 65 50 66 42 69 29 66 24 76 17 89 11 90 18 77 21 66 Z M29 66 L36 82 43 87 48 85 39 78 38 68 M54 65 L57 75 70 83 71 88 64 87 51 77 47 68 M61 65 L69 75 82 75 86 70 83 67 77 69 70 62 M39 52 L43 42 40 32 45 26 52 28 55 34 51 39 54 46 65 47 M39 31 L57 31 M78 37 L89 39",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        89,
+        39
+      ]
+    },
+    {
+      "name": "Le Télégraphe de la Lune rouge",
+      "latin": "Telegraphus Ruber",
+      "summary": "Deux fils pâles portent une invitation plutôt qu’un ordre.",
+      "visual": "Poteaux asymétriques, fils en pente douce, boîtier de Morse.",
+      "region": "Lisière du Contrechamp",
+      "star": "Point bref",
+      "legend": "Au bout de la ville, le télégraphe frappait des messages que la vieille gardienne recopiait sur des coupons. Une nuit, elle reçut une phrase sans expéditeur : « Viens voir la lumière. » Elle ne passa pas la porte ; elle ouvrit toutes les fenêtres. Les habitants prirent chacun une lampe et montèrent jusqu’au poteau. Au lever du jour on comprit que le message venait d’un enfant du quartier, seul dans la salle de projection, qui avait inventé sa propre rangée d’étoiles.",
+      "trivia": "Les opérateurs fictifs du film avaient donné un surnom à chaque silence. Le plus long s’appelait Banc des absents, car il laissait à chaque lecteur le temps d’imaginer l’auteur du message.",
+      "anecdote": "Le fil dessiné par l’enfant traversait trois pages du scénario et s’arrêtait à sa propre signature.",
+      "alt": "Deux poteaux à traverses relient des fils incurvés ; sous le plus haut, on voit un boîtier angulaire et une manette.",
+      "paths": "M25 92 L25 20 29 12 33 20 33 89 M14 29 L44 29 44 35 14 35 Z M20 46 L39 46 M71 85 L71 37 75 30 79 37 79 89 M64 43 L87 43 87 48 64 48 Z M43 29 Q59 50 87 43 M14 35 Q44 67 64 48 M37 73 L57 73 61 78 57 85 38 85 34 80 Z M45 74 L50 65 56 64 58 67 52 69",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        50,
+        65
+      ]
+    },
+    {
+      "name": "Le Canyon en panoramique",
+      "latin": "Fauces Panoramicae",
+      "summary": "La caméra longe des mesas et s’ouvre sur un passage.",
+      "visual": "Deux masses contrastées, rivière ondulée, grande trouée.",
+      "region": "Plaines de la Bobine Rouge",
+      "star": "Horizon",
+      "legend": "Pour trouver le passage, la troupe tourna la caméra très lentement. D’abord on ne vit que de la pierre, puis un peu de poussière et une ombre plus sombre que les autres. Le guide exclut que cette minute soit gardée : il ne s’y passait rien. La monteuse la plaça pourtant au début. Dès la première projection, les enfants du village dessinèrent tous un sentier dans le même coin de leurs programmes. Le guide promit d’aller voir si leurs dessins disaient vrai.",
+      "trivia": "Le BFI documente le rôle du paysage de Monument Valley dans le western de John Ford. Il relève notamment combien les buttes dominent la diligence et ses passagers dans La Chevauchée fantastique.",
+      "anecdote": "Dans la légende inventée, le guide n’emporte qu’un seul programme, celui qui a été tracé au pastel bleu.",
+      "alt": "Deux versants forment un canyon large : à gauche des paliers superposés, à droite une falaise abrupte, entre eux un ruban d’eau.",
+      "paths": "M2 62 L9 42 10 24 25 21 41 24 43 36 37 43 34 57 29 71 13 82 2 82 Z M97 80 L88 70 82 58 79 45 70 39 66 30 79 28 86 22 98 22 98 56 95 64 Z M12 36 L29 37 37 32 M22 48 L33 47 39 43 M78 44 L88 46 98 44 M51 49 Q59 55 51 63 Q38 72 44 80 Q50 88 32 96 M55 54 Q68 60 58 66 Q50 75 59 82 Q64 91 55 97",
+      "sources": [
+        {
+          "title": "BFI, Where to begin with John Ford",
+          "url": "https://www.bfi.org.uk/features/where-begin-with-john-ford"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "focus": [
+        50,
+        63
+      ]
+    },
+    {
+      "name": "La Botte des traces inversées",
+      "latin": "Caliga Aversa",
+      "summary": "Une botte à talon large dont les traces semblent revenir.",
+      "visual": "Tige oblique, pointe bombée, petits pas renversés.",
+      "region": "Plaines de la Bobine Rouge",
+      "star": "Talon",
+      "legend": "À force de répéter son entrée, la jeune doublure avait laissé trente empreintes dans la poussière. Elle retourna sa botte pour en chasser un caillou, et le vent couvrit toutes les marques sauf une. Cette dernière pointait franchement vers la sortie. Le chef de plateau demanda de la refaire dans l’autre sens. L’enfant chargée des accessoires, qui avait suivi toute la journée depuis la barrière, proposa une fin différente : plutôt que de partir, le personnage reviendrait sur ses pas. Le caillou eut le dernier mot.",
+      "trivia": "Pour lire les traces de la botte magique, les habitants de cette ville imaginaire s’allongeaient face au sol. À l’envers, même la fuite la plus rapide ressemblait à l’arrivée d’un ami.",
+      "anecdote": "Le caillou finit dans la poche du réalisateur. Il ressort au générique en guise de point final.",
+      "alt": "Une botte inclinée montre une tige à rabat, une grande semelle et un talon carré ; deux petites marques apparaissent devant la pointe.",
+      "paths": "M23 18 L46 13 56 20 55 41 53 53 57 61 64 62 78 66 Q91 72 91 81 L86 88 61 90 43 86 41 94 19 94 17 86 19 71 23 57 22 43 Z M23 25 L41 22 53 26 M22 47 L39 51 49 47 M19 80 L41 80 63 85 88 83 M60 34 L69 32 76 35 71 39 62 38 Z M75 47 L85 45 92 48 88 51 80 51 Z",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        41,
+        94
+      ]
+    }
+  ]
+}
