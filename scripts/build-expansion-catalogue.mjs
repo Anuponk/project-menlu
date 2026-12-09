@@ -226,6 +226,72 @@ export function buildExpansionNames(chapter, catalogue, root = DESIGN_ROOT) {
   return { schema: EXPANSION_NAMES_SCHEMA, status: 'staging-only', chapter, ...languages };
 }
 
+// English and Spanish cards, from catalog/i18n/cards/cNN-pNN.json (one file per
+// adventure in play order, ten cards per language). A translation carries the text
+// only: the identity, the Latin name, what is fact or fiction and the sources come
+// from the French card, the name from the translated names. Returns null while the
+// chapter is not translated whole in that language: a chapter is never half translated.
+export const EXPANSION_CARD_TRANSLATIONS = Object.freeze(['en', 'es']);
+const TRANSLATED_FIELDS = ['star', 'region', 'summary', 'legend', 'trivia', 'anecdote'];
+export function buildExpansionCardTranslation(chapter, language, cards, names, root = DESIGN_ROOT) {
+  const translated = [];
+  for (let position = 1; position <= 10; position++) {
+    const file = path.join(
+      root,
+      'catalog',
+      'i18n',
+      'cards',
+      `c${pad(chapter)}-p${pad(position)}.json`,
+    );
+    if (!fs.existsSync(file)) return null;
+    const source = readJson(file);
+    if (source.chapter !== chapter || source.position !== position)
+      throw Error(`i18n/cards/c${pad(chapter)}-p${pad(position)}.json: chapter or position`);
+    const list = source[language];
+    if (!list) return null;
+    if (!Array.isArray(list) || list.length !== 10)
+      throw Error(
+        `i18n/cards/c${pad(chapter)}-p${pad(position)}.json: ${language} needs ten cards`,
+      );
+    list.forEach((entry, k) => {
+      const id = expansionConstellationId(chapter, position, k + 1),
+        french = cards.cards.find((card) => card.id === id);
+      const keys = Object.keys(entry);
+      if (
+        keys.length !== TRANSLATED_FIELDS.length ||
+        TRANSLATED_FIELDS.some((field) => !keys.includes(field))
+      )
+        throw Error(`${id} (${language}): a translated card holds ${TRANSLATED_FIELDS.join(', ')}`);
+      const text = Object.fromEntries(
+        TRANSLATED_FIELDS.map((field) => [field, sentence(entry[field])]),
+      );
+      if (TRANSLATED_FIELDS.some((field) => !text[field]))
+        throw Error(`${id} (${language}): an empty text`);
+      translated.push({
+        id,
+        name: names[language].constellations[id],
+        latin: french.latin,
+        star: text.star,
+        region: text.region,
+        summary: text.summary,
+        legend: text.legend,
+        trivia: text.trivia,
+        triviaType: french.triviaType,
+        anecdote: text.anecdote,
+        anecdoteType: french.anecdoteType,
+        sources: french.sources,
+      });
+    });
+  }
+  return {
+    schema: EXPANSION_CARDS_SCHEMA,
+    status: 'staging-only',
+    chapter,
+    language,
+    cards: translated,
+  };
+}
+
 /** One entry per line: a readable diff when one card or one drawing changes. */
 export function serializeList(file, key) {
   const { [key]: list, ...head } = file;
@@ -238,21 +304,34 @@ export function serializeList(file, key) {
 
 export function expansionCatalogueFiles(root = DESIGN_ROOT) {
   const files = new Map();
+  // Chapters whose cards exist in each language (French: all of them).
+  const languages = { fr: [...EXPANSION_CHAPTERS] };
+  for (const language of EXPANSION_CARD_TRANSLATIONS) languages[language] = [];
   for (const chapter of EXPANSION_CHAPTERS) {
     const built = buildExpansionChapter(chapter, root),
-      name = `chapter-${pad(chapter)}`;
+      name = `chapter-${pad(chapter)}`,
+      names = buildExpansionNames(chapter, built.catalogue, root);
     files.set(`${name}.json`, JSON.stringify(built.catalogue, null, 1) + '\n');
     files.set(`${name}-cards.fr.json`, serializeList(built.cards, 'cards'));
+    for (const language of EXPANSION_CARD_TRANSLATIONS) {
+      const translated = buildExpansionCardTranslation(chapter, language, built.cards, names, root);
+      if (!translated) continue;
+      files.set(`${name}-cards.${language}.json`, serializeList(translated, 'cards'));
+      languages[language].push(chapter);
+    }
     files.set(`${name}-figures.json`, serializeList(built.figures, 'figures'));
-    files.set(
-      `${name}-names.json`,
-      JSON.stringify(buildExpansionNames(chapter, built.catalogue, root), null, 1) + '\n',
-    );
+    files.set(`${name}-names.json`, JSON.stringify(names, null, 1) + '\n');
     files.set(
       `${name}-celebrations.fr.json`,
       JSON.stringify(buildExpansionCelebrations(chapter, built.catalogue, root), null, 1) + '\n',
     );
   }
+  // Read by the game (src/campaign/expansion-card-store.js): the chapters that can be
+  // read in each language. Listed in the manifest like every other staged file.
+  files.set(
+    'cards-languages.json',
+    JSON.stringify({ schema: 'lumen-expansion-card-languages-v1', languages }) + '\n',
+  );
   const manifest = {
     schema: 'lumen-expansion-manifest-v1',
     status: 'staging-only',

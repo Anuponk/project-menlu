@@ -201,6 +201,11 @@
    "name": "chapter-10-celebrations.fr.json",
    "bytes": 8670,
    "sha256": "5a2f901d71918c43d5ea073e93e13718b7a9374aca0c911a1fc3b19e49621ff9"
+  },
+  {
+   "name": "cards-languages.json",
+   "bytes": 101,
+   "sha256": "6f20ef38b17b40cfc8fcaa281eb6e79a73b6933d00c8f83f5cffe99abbb78b5b"
   }
  ]
 }

@@ -21,16 +21,19 @@ const chapterFile = (chapter, language = 'fr') =>
   JSON.parse(fs.readFileSync(fileUrl(chapter, language), 'utf8'));
 const FIRST = 'expansion-c03-p01-k01';
 
-test('the eight staged chapters hold 800 whole cards, in every language announced', () => {
-  assert.ok(EXPANSION_CARD_LANGUAGES.includes('fr'), 'French is the language every card exists in');
-  for (const language of EXPANSION_CARD_LANGUAGES) {
-    const ids = new Set();
+test('every chapter announced in a language holds its 100 whole cards in it', () => {
+  assert.deepEqual(EXPANSION_CARD_LANGUAGES.fr, CHAPTERS, 'every card exists in French');
+  assert.deepEqual(Object.keys(EXPANSION_CARD_LANGUAGES), ['fr', 'en', 'es']);
+  const french = new Map();
+  for (const [language, chapters] of Object.entries(EXPANSION_CARD_LANGUAGES)) {
     let facts = 0;
     for (const chapter of CHAPTERS) {
+      // Announced exactly when the file is there: no chapter half translated.
+      assert.equal(fs.existsSync(fileUrl(chapter, language)), chapters.includes(chapter));
+      if (!chapters.includes(chapter)) continue;
       const cards = expansionCardIndex(chapterFile(chapter, language), chapter, language);
       assert.equal(cards.size, 100);
       for (const card of cards.values()) {
-        ids.add(card.id);
         assert.equal(card.language, language);
         if (card.triviaType === 'fact') {
           facts++;
@@ -38,10 +41,22 @@ test('the eight staged chapters hold 800 whole cards, in every language announce
         }
         // The little story and the legend are never presented as real.
         assert.equal(card.anecdoteType, 'fiction', card.id);
+        if (language === 'fr') french.set(card.id, card);
+        else {
+          // A translation changes the text only: same Latin name, same kind, same sources.
+          const original = french.get(card.id);
+          assert.equal(card.latin, original.latin, card.id);
+          assert.equal(card.triviaType, original.triviaType, card.id);
+          assert.deepEqual(card.sources, original.sources, card.id);
+          for (const field of ['summary', 'legend', 'trivia', 'anecdote'])
+            assert.notEqual(card[field], original[field], card.id + ' ' + field + ' is translated');
+        }
       }
     }
-    assert.equal(ids.size, 800);
-    assert.equal(facts, 198, 'the same sourced facts in every language');
+    if (language === 'fr') {
+      assert.equal(french.size, 800);
+      assert.equal(facts, 198, 'the sourced facts');
+    }
   }
 });
 
@@ -90,19 +105,25 @@ test('a published chapter is fetched once, on the first card opened', async () =
   assert.deepEqual(asked, ['3fr', '4fr']);
 });
 
-test('a language without cards reads the French ones, announced as French', async () => {
+test('a chapter is read in the player language when it exists in it, in French otherwise', async () => {
   const asked = [];
+  const relabel = (chapter, language) => ({ ...chapterFile(chapter), language });
   const store = createExpansionCardStore({
-    chapters: [3],
-    languages: ['fr'],
-    load: async (chapter, language) => (asked.push(chapter + language), chapterFile(chapter)),
+    chapters: [3, 4],
+    languages: { fr: [3, 4], en: [3], es: [] },
+    load: async (chapter, language) => (asked.push(chapter + language), relabel(chapter, language)),
   });
-  assert.equal(store.written('en'), 'fr');
-  assert.equal(store.written('fr'), 'fr');
-  const card = await store.card(FIRST, 'es');
-  assert.equal(card.language, 'fr');
-  await store.card(FIRST, 'en');
-  assert.deepEqual(asked, ['3fr'], 'one file serves the three languages');
+  assert.equal(store.written('en', 3), 'en');
+  assert.equal(store.written('en', 4), 'fr');
+  assert.equal(store.written('es', 3), 'fr');
+  assert.equal(store.written('fr', 3), 'fr');
+  assert.equal(store.written('de', 3), 'fr');
+  assert.equal(store.written('__proto__', 3), 'fr');
+  assert.equal((await store.card(FIRST, 'en')).language, 'en');
+  assert.equal((await store.card(FIRST, 'es')).language, 'fr');
+  assert.equal((await store.card(FIRST, 'fr')).language, 'fr');
+  assert.equal((await store.card('expansion-c04-p01-k01', 'en')).language, 'fr');
+  assert.deepEqual(asked, ['3en', '3fr', '4fr'], 'one file per chapter and language read');
 });
 
 test('a failed or malformed fetch leaves nothing behind and is tried again', async () => {
