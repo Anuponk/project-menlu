@@ -422,7 +422,9 @@ function recordGuidedDiagnostic(code,before,after){
   if(code==='guided_input_released')guidedDiagnosticTrace=null;
  }catch{}
 }
-function navigationProgress(){return pendingNavigationProfile(lumenProgress,pendingNavigationEntries,lumenUser?.id,canonicalQuestList())}
+// #1266: one list for every call, so that the view of the pending wins is indexed once.
+const navigationQuests=canonicalQuestList();
+function navigationProgress(){return pendingNavigationProfile(lumenProgress,pendingNavigationEntries,lumenUser?.id,navigationQuests)}
 // #962: bounded device storage health rides on each outbox observation (buckets and a
 // quota/storage category only). A local write failure re-sends the last observation.
 let localStorageError=null,lastOutboxObservation=null;
@@ -7083,7 +7085,9 @@ const skyNavigation=createSkyNavigation({onRanking:options=>groupRanking?.open(o
  getCanonicalSolved:q=>questIsCompleted(lumenProgress,q.id),
  getCanonicalAvailable:q=>mapQuestAccess(q).status==='ready',getCanonicalPackQuests:id=>canonicalQuestList().filter(q=>q.packId===id),
  getLit:entry=>canonicalScopeProgress(lumenProgress,{constellationId:entry.id}).completed,
- getShape:entry=>({...astronomicalDisplayShape(entry.shape||CONSTELLATIONS[entry.legacyIndex]),count:canonicalScopeProgress(lumenProgress,{constellationId:entry.id}).total}),
+ // #1266: a constellation of chapters III to X has no historical star shape, and the
+ // earlier map (still rendered under the V2 sky) draws nothing of it.
+ getShape:entry=>entry.expansion?null:({...astronomicalDisplayShape(entry.shape||CONSTELLATIONS[entry.legacyIndex]),count:canonicalScopeProgress(lumenProgress,{constellationId:entry.id}).total}),
  getMastered:entry=>canonicalScopeProgress(lumenProgress,{constellationId:entry.id}).mastered,
  getMastery:constellationMastery,takeMasteryPulse,getAdventureMastery:pack=>celestialScope(lumenProgress,canonicalQuestList().filter(q=>q.packId===pack.id)),
  getBadgeCounts:entry=>canonicalScopeProgress(lumenProgress,entry.constellations?{packId:entry.id}:{constellationId:entry.id}).badges,onConstellation:entry=>{if(entry.canonicalOnly){renderMap();return}if(mapConstellationRange(entry.legacyIndex)){mapConstellation=entry.legacyIndex;renderMap()}}});

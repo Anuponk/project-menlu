@@ -145,8 +145,20 @@ export function canonicalQuestForLegacy(index){return byLegacy.get(Number(index)
 export function canonicalQuestList(){return [...all]}
 // Presentation reads the same stable identities as access/completion. It never
 // derives counts from historical drawing slots or changes persisted rewards.
+// #1266: the quests of an adventure or of a constellation of the whole catalogue are
+// indexed once; the screens ask for them for every card they draw.
+const byPack=new Map(),byConstellation=new Map();
+for(const q of all){
+ if(!byPack.has(q.packId))byPack.set(q.packId,[]);byPack.get(q.packId).push(q);
+ if(!byConstellation.has(q.constellationId))byConstellation.set(q.constellationId,[]);byConstellation.get(q.constellationId).push(q);
+}
+function scopeMembers(scope,quests){
+ if(quests!==all)return quests.filter(q=>(!scope.constellationId||q.constellationId===scope.constellationId)&&(!scope.packId||q.packId===scope.packId));
+ if(scope.constellationId){const members=byConstellation.get(scope.constellationId)??[];return scope.packId?members.filter(q=>q.packId===scope.packId):members}
+ return scope.packId?byPack.get(scope.packId)??[]:all;
+}
 export function canonicalScopeProgress(progress={},scope={},quests=all){
- const members=quests.filter(q=>(!scope.constellationId||q.constellationId===scope.constellationId)&&(!scope.packId||q.packId===scope.packId));
+ const members=scopeMembers(scope,quests);
  const badges={autonomy:0,speed:0,noError:0,mastery:0};
  for(const quest of members){
   const record=quest.legacyIndex!==null?progress.performances?.[quest.legacyIndex]:progress.canonicalQuestState?.[quest.id];

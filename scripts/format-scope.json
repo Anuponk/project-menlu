@@ -60,6 +60,8 @@
   "scripts/expansion-figures-tests.mjs",
   "scripts/expansion-published-loader.mjs",
   "scripts/expansion-published-tests.mjs",
+  "scripts/expansion-sky-browser-tests.mjs",
+  "scripts/large-save-tests.mjs",
   "scripts/publish-expansion.mjs",
   "scripts/expansion-quests-tests.mjs",
   "scripts/chapter-ii-format-trial.mjs",

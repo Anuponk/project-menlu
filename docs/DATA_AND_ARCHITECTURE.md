@@ -2991,6 +2991,19 @@ The eight `content/catalogue/expansion/chapter-NN-figures.json` files (about 100
 
 Every screen draws a constellation through `astronomicalIllumination` and `astronomicalPrimarySvg` (`src/ui/astronomical-reference-svg.js`). For a constellation of these chapters they return `expansionDrawing(id, earned, total)`: the part of the drawing reached after `earned` solved quests out of ten (`visibleFigure`), projected in a square in the middle of the usual 290 x 115 frame (`EXPANSION_FRAME`; `figure.frame` is that square, which the Mon ciel card uses as its `viewBox` so that the first stars do not move when the others arrive). What is not earned is not in the returned figure, hence never in the page; every part shown is lit, the part revealed since `beforeEarned` carries `new-star` and `new-line`, the principal star has a ring (`sky-principal`), and no reward light is added. The markup is wrapped in `<g class="sky-drawing" data-figure="expansion">`: the styles hang on that marker (finer strokes, one glow for the group) and no rule of the real sky or of Chapter II changes. `verifiedAstronomicalFigure` still answers null for these constellations: the earlier V1 screens, which draw a whole figure with dim stars, draw nothing of them. The end of a chapter takes the complete drawings (`expansionDrawing(id, 10, 10)`).
 
+### Long saves and the earlier map under the V2 sky (#1266)
+
+With chapters III to X published a save can hold several thousand quests, and four reads that used to be done once per call were done once per quest, per adventure or per render. They are now tied to the identity of the object read, which is safe because the saved quest state is never changed in place (every write copies it):
+
+- `savedEntries` (`src/persistence/canonical-progress.js`) checks a store once (`checkedStores`, a `WeakSet`); a new store, even with the same content, is checked again, so an unknown or misplaced quest is still refused.
+- `hasPackAccess` (`src/campaign/content.js`) reads the adventures a save has started from `canonicalStartedPacks(rows)`, built once per store; the historical `started` lookup is skipped for an adventure without historical quest.
+- `pendingNavigationProfile` (`src/persistence/pending-navigation.js`) returns the profile itself when nothing is pending for the player, builds the view of the same pending wins once, and indexes the quest list once per list; `game-screen.js` passes it one list (`navigationQuests`).
+- `canonicalScopeProgress` (`src/campaign/canonical-quests.js`) reads the quests of an adventure or of a constellation from two indexes when it is asked about the whole catalogue (`scopeMembers`), and filters as before for any other list.
+
+None of these changes what is read or written: `scripts/large-save-tests.mjs` counts the work and compares the indexed results with the filtered ones.
+
+A constellation of chapters III to X carries `expansion: true` in the content model (`src/campaign/expansion-content.js`). It has no historical star shape, so `getShape` in `game-screen.js` answers `null` for it and the earlier map, still rendered under the V2 sky when a quest is opened, draws nothing of it instead of failing on a shape without points. `scripts/expansion-sky-browser-tests.mjs` plays a quest of Chapter III in the real page and fails on any page error.
+
 ### Publication switch of chapters III to X (#1266)
 
 Three files decide whether these chapters exist for the players, and they move together:
