@@ -199,3 +199,21 @@ Ordre de travail : grilles IV à X (en cours) → format compact et décodage �
 - **Grilles** : chapitre V en génération (7 aventures sur 10 à 11 h 40). Ensuite : rapport approfondi du chapitre V, puis `generate --chapters 6-10`.
 - **Choix d'interface pris seul, réversibles** : dans le menu des chapitres, seul le prochain chapitre à ouvrir est nommé ; les chapitres publiés plus lointains restent « Chapitre N · S'ouvre après le chapitre N-1 », sans leur nom.
 - **Reste pour #1266** : fiches (légende, anecdote) chargées par chapitre et versions EN/ES, boutique et Premium, compteurs et pourcentages entiers, performance à 9 880 quêtes, contrats serveur par chapitre, taille des sauvegardes, scénarios de recette, test navigateur sous aperçu publié, recette globale.
+
+## Point du 2026-12-09 (PR #1274 fusionnée, câblage et fiches)
+
+- **PR #1274 fusionnée** (squash `5d33e26a`, contrôles requis verts sur le SHA exact `433e99fc`) : interrupteur de publication fermé, tracés révélés, 1 000 grilles du chapitre IV.
+- **Branche `feat/1266-wiring`** (PR suivante) :
+  - fins de chapitre, d'aventure et de constellation branchées (`src/ui/chapter-ending.js`), relecture par chapitre, menu des chapitres à dix entrées ;
+  - **fiches** des constellations des chapitres III à X dans le ciel V2 (`src/campaign/expansion-card-store.js`, `src/ui/expansion-card-dialog.js`) : chargées par chapitre au premier appui, « Fait réel » sourcé ou « Imaginaire » ; en français pour l'instant, les joueurs EN et ES lisent la fiche française ;
+  - **longues sauvegardes** : quatre lectures faites une fois par objet au lieu d'une fois par quête (ouverture de Mon ciel : de 15 s à 2 s environ de script avec les chapitres en aperçu) ;
+  - défaut corrigé : l'ancienne carte, rendue sous le ciel V2, plantait sur une constellation des nouveaux chapitres ;
+  - test navigateur « comme publié » : `scripts/expansion-sky-browser-tests.mjs` (sert la page avec l'interrupteur en aperçu, sans rien publier).
+  - Gate Node rejouée en local : 298 suites, aucune en échec. Ne pas modifier le worktree pendant qu'une gate tourne : une suite lit `game-screen.js` par morceaux et échoue si le fichier change sous elle.
+- **Grilles** : chapitre V audité et committé sur `feat/1269-grids-c05-c10` (worktree `lumen-1249-grids`) : 1 000 grilles, 4 116 500 paires, 0 problème. Chapitres VI à X en génération (`generate --chapters 6-10`, chapitre VI aventure 4 sur 10 à 12 h 40).
+- **Contrats serveur (constats pour la PR d'ouverture)** :
+  - `node scripts/quest-command-fixtures.mjs --check` et `node scripts/ranking-groups-fixtures.mjs --check` (job `ledger-sql`) comparent les blocs des migrations au catalogue **publié** : la migration des contrats et l'ouverture de l'interrupteur partent donc dans la même PR, et ces deux scripts doivent apprendre la forme des chapitres III à X. Les workflows sont gelés (#1039) : on ne touche que les scripts.
+  - Le chapitre II a demandé 473 Ko de SQL pour 1 000 quêtes. Pour 8 000 quêtes aux identifiants réguliers, viser une migration compacte (`generate_series` + cibles de classement en tableaux + empreinte vérifiée dans la migration), produite et contrôlée par un générateur.
+  - Origine de catalogue 6 pour les profils créés après l'ouverture (`lumen.protect_catalogue_origin`).
+- **Taille des sauvegardes (mesure du 9 décembre)** : une quête résolue pèse environ 460 octets dans le profil ; 9 880 quêtes ≈ 4,6 Mo (JSONB ≈ 4,9 Mo ; les profils réels sont un cinquième plus gros). Plafond serveur actuel 2 Mio (`src/persistence/profile-size.js`, `20261204150000_profile_size_limit_2mib.sql`), atteint vers 3 600 à 4 300 quêtes résolues ; `localStorage` (environ 5,2 millions de caractères par origine) atteint vers 8 900 quêtes. À l'ouverture un joueur part d'au plus 1 880 quêtes. Prévu dans la PR d'ouverture : relèvement additif du plafond serveur. Le plafond local demande un changement de stockage à part, à ouvrir en ticket avec ces mesures.
+- **Reste pour #1266** : scénarios QA des nouveaux chapitres, contrats serveur et plafond de sauvegarde (PR d'ouverture), fiches EN et ES, mesure de performance avec les huit chapitres en aperçu, recette globale.
