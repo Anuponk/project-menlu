@@ -108,24 +108,24 @@
       ]
     },
     {
-      "name": "Horloge fondante",
-      "latin": "Horologium Fluens",
-      "region": "Vestibule des Heures Molles",
+      "name": "Pendule sans aiguilles",
+      "latin": "Horologium Caecum",
+      "region": "Vestibule des Heures Tues",
       "star": "Moitié de Minuit",
-      "summary": "Une horloge se plie autour du bord d'un meuble comme si elle était de cire.",
-      "visual": "Cadran incliné qui se détend en deux gouttes, sans reprise de composition d'un tableau existant.",
-      "alt": "Un cadran ouvert se plie en un ruban étroit qui descend à gauche. Deux aiguilles droites restent visibles au-dessus.",
-      "paths": "M18 45 Q28 27 50 23 Q74 20 86 30 L93 40 88 48 67 53 60 57 Q56 64 55 77 L52 88 Q46 91 45 82 L45 70 41 67 36 76 Q32 80 30 75 L30 63 24 63 Q14 58 18 45 Z M29 45 L40 38 46 41 56 36 64 41 76 37 M49 44 L52 40 66 46 M27 55 Q48 58 66 50",
-      "legend": "Quand le meuble parla, personne ne regarda l'heure. Pourtant, l'horloge n'avait jamais entendu quelqu'un dire qu'il fallait rester où il était. Son ressort se détendit sur le coin du bois ; une aiguille pendit dans le tiroir. La personne qui attendait que la nuit finisse remit les deux moitiés de cadran au même niveau. Elle ne pouvait réparer le ressort, mais elle pouvait s'accorder assez de temps pour ouvrir la fenêtre avant de recommencer.",
-      "trivia": "Dans ce vestibule inventé, il est recommandé de demander l'heure au meuble et non à la pendule. Le meuble a une meilleure mémoire depuis qu'il n'a plus de ressort.",
-      "anecdote": "Le tiroir n'a jamais rendu le petit bout d'aiguille.",
+      "summary": "Une grande pendule bat la mesure, mais son cadran ne montre plus rien.",
+      "visual": "Pendule de parquet vue de face : fronton arrondi, cadran rond sans aiguilles, quatre repères, balancier incliné dans sa fenêtre.",
+      "alt": "Une haute pendule de parquet vue de face. Son cadran rond ne porte que quatre petits repères, sans aiguilles. Dans la fenêtre du bas, le balancier penche à droite.",
+      "paths": "M36 14 L36 52 L36 88 L30 93 L50 93 L70 93 L64 88 L64 52 L64 14 M32 14 L41 9 L50 6 L59 9 L68 14 L50 14 L32 14 M50 19 L57 21 L61 27 L62 32 L60 38 L55 43 L50 44 L45 43 L40 38 L38 32 L39 27 L43 21 Z M50 21 L50 25 M60 32 L56 32 M50 42 L50 38 M40 32 L44 32 M42 52 L58 52 L58 68 L58 84 L42 84 L42 68 Z M50 52 L52 62 L55 73 M51 73 L59 72 L60 79 L53 80 Z M36 88 L50 88 L64 88",
+      "legend": "Dans le vestibule, la pendule battait toujours, mais ses aiguilles étaient parties pendant la nuit. Personne ne savait plus s'il était trop tôt pour se lever ou trop tard pour se rendormir. La personne qui attendait le matin posa l'oreille contre le bois. Le balancier ne mentait pas : il comptait, simplement, sans rien annoncer. Alors elle compta avec lui, soixante fois, puis encore soixante. Au bout d'un moment, la fenêtre pâlit. L'heure n'était toujours écrite nulle part, mais le jour, lui, savait très bien où il en était.",
+      "trivia": "Dans ce vestibule inventé, on ne demande jamais l'heure à la pendule. On lui demande seulement si le temps passe encore. Elle répond toujours oui, d'un coup de balancier.",
+      "anecdote": "Les deux aiguilles ont été retrouvées dans le porte-parapluies, croisées comme des bras.",
       "legacyName": "Horloge fondante",
       "sources": [],
       "triviaType": "fiction",
       "anecdoteType": "fiction",
       "focus": [
-        53,
-        44
+        50,
+        32
       ]
     },
     {

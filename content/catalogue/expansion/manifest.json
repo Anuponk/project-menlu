@@ -154,23 +154,23 @@
   },
   {
    "name": "chapter-09.json",
-   "bytes": 18530,
-   "sha256": "f363598533b31ab2faa708df016261ca61338fed0f090cd8465264832b572028"
+   "bytes": 18536,
+   "sha256": "21ae893e680f4ec2bb91d74f6471ee1aeaeb62462a0e242a2485cd288d2f6aa8"
   },
   {
    "name": "chapter-09-cards.fr.json",
-   "bytes": 115711,
-   "sha256": "4da9155ea01c9bef035eaecdaddf54618730df59f2bec1722ea87800009ba11d"
+   "bytes": 115891,
+   "sha256": "3a3f4f5d37e51aeaab183dfabffd5fed9c9f057844e0fd11fdc5a123361e84f8"
   },
   {
    "name": "chapter-09-figures.json",
-   "bytes": 93469,
-   "sha256": "32acce5ef1a8734c8a940f76e11cadf4a2037a3b58c2e5ee6d590051707209d8"
+   "bytes": 93556,
+   "sha256": "c14f7e8bb78483529c8ea0619dd480a271864ce76c2d5ba2d6f1b5b5a445b1bb"
   },
   {
    "name": "chapter-09-names.json",
-   "bytes": 11924,
-   "sha256": "00a77c78ae117ab3700bad471b1733f558d7f5c4b782c6704ec858a4a6c6486e"
+   "bytes": 11934,
+   "sha256": "2c9c9c7f76428509c844bf4027aeb1089c598b3e1fe1d7040a53b90cc5c5ef65"
   },
   {
    "name": "chapter-09-celebrations.fr.json",

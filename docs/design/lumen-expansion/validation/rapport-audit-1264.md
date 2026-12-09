@@ -33,3 +33,7 @@ Lisibles avec leur nom, mais moins évidents que les autres. À reprendre si le 
 - La relecture des faits ne remplace pas une vérification par une personne compétente avant commercialisation.
 - Aucun avis juridique professionnel. Un point laissé à l'arbitrage du propriétaire : C07-A06-K01 (voir le registre).
 - Les 30 liens UNESCO sont à ouvrir à la main.
+
+## Complément du 9 décembre 2026, après fusion
+
+- C09-A03-K06 « Horloge fondante » remplacée par « Pendule sans aiguilles » : motif trop proche d'un tableau protégé (voir le registre). Validation stricte rejouée : 0 erreur, 0 paire proche, 0 doublon.
