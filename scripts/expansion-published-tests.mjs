@@ -277,6 +277,37 @@ if (!process.env.LUMEN_EXPANSION_PREVIEW) {
     );
   });
 
+  test('titles and names are in the three languages, under the keys the screens already use', async () => {
+    const { locales } = await import('../src/ui/i18n.js');
+    const { constellationDisplayName } = await import('../src/campaign/constellation-facts.js');
+    const { adventureDisplayName } = await import('../src/ui/adventure-copy.js');
+    for (const language of ['fr', 'en', 'es']) {
+      const messages = locales[language].messages;
+      const t = (key) => messages[key];
+      for (const chapter of CHAPTERS.filter((entry) => entry.expansion)) {
+        assert.match(t(chapter.titleKey), / (III|IV|V|VI|VII|VIII|IX|X) · \S/);
+        assert.match(t(chapter.shortKey), / (III|IV|V|VI|VII|VIII|IX|X)$/);
+        assert.ok(t(chapter.titleKey + 'Finished').length > t(chapter.titleKey).length);
+      }
+      const names = new Set();
+      for (const pack of CONTENT_PACKS.filter((entry) => entry.id.startsWith('expansion-')))
+        names.add(adventureDisplayName(pack, t));
+      assert.equal(names.size, 10 * chapters.length, language);
+      const constellations = new Set(
+        CONTENT_CONSTELLATIONS.filter((entry) => entry.id.startsWith('expansion-')).map((entry) =>
+          constellationDisplayName(entry.id, t, null),
+        ),
+      );
+      assert.equal(constellations.size, 100 * chapters.length, language);
+      assert.equal(constellations.has(undefined) || constellations.has(null), false);
+    }
+    assert.equal(locales.en.messages['adventure.expansion-c03-p01'], 'Wacky Animals');
+    assert.equal(locales.fr.messages['chapter.chapter-03Short'], 'Chapitre III');
+    // The finished title of Chapter II exists: its end now announces Chapter III.
+    for (const language of ['fr', 'en', 'es'])
+      assert.ok(locales[language].messages['chapter.imaginarySkyFinished']);
+  });
+
   test('a profile of the previous catalogue stays valid and keeps its origin', () => {
     const veteran = { ...solvedAll(quests.slice(0, 1880)), catalogueOrigin: 5 };
     assert.equal(catalogueOrigin(veteran), 5);

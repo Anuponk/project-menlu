@@ -24,6 +24,33 @@ const need = (condition, code) => {
   if (!condition) throw Error('expansion-publication-' + code);
 };
 
+const ROMAN = Object.freeze({ 3: 'III', 4: 'IV', 5: 'V', 6: 'VI', 7: 'VII', 8: 'VIII', 9: 'IX', 10: 'X' });
+const fill = (template, values) =>
+  String(template).replace(/\{(\w+)\}/g, (whole, key) => values[key] ?? whole);
+
+// The messages of the published chapters for one language, under the keys the screens
+// already ask for: chapter titles (from the three templates of the locale files),
+// adventure names and constellation names. Nothing published: no message.
+export function expansionMessages(content, language, templates) {
+  const messages = {};
+  for (const chapter of content.chapters) {
+    const title = content.name(chapter.id, language) ?? chapter.title,
+      number = ROMAN[chapter.number];
+    messages[chapter.titleKey] = fill(templates['chapter.titled'], { number, title });
+    messages[chapter.shortKey] = fill(templates['chapter.numbered'], { number });
+    messages[chapter.titleKey + 'Finished'] = fill(templates['chapter.titledFinished'], {
+      number,
+      title,
+    });
+  }
+  for (const pack of content.packs)
+    messages['adventure.' + pack.id] = content.name(pack.id, language) ?? pack.displayName;
+  for (const entry of content.constellations)
+    messages['constellation.' + entry.id + '.name'] =
+      content.name(entry.id, language) ?? entry.label;
+  return messages;
+}
+
 // What the publication keeps of one staged chapter: its catalogue, its English and
 // Spanish names and its celebrations. Cards and drawings stay in their own files.
 export function buildExpansionPublication({ revision, chapters }) {
@@ -106,6 +133,9 @@ export function expansionContent(publication) {
         number,
         skyId,
         title: entry.title,
+        // Keys of the messages built by expansionMessages (same use as chapters I and II).
+        titleKey: 'chapter.' + id,
+        shortKey: 'chapter.' + id + 'Short',
         // A drawing of these chapters appears step by step, from the first victory.
         veiledUntilFirstWin: true,
         expansion: true,
