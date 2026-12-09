@@ -1,7 +1,7 @@
 // Quests of chapters III to X (#1266). Their identities are regular (eight chapters of
 // ten adventures of ten constellations of ten quests), so nothing lists them one by
 // one; their grids travel in a compact line each and are decoded only when read.
-// Pure: no player, no access, no reward.
+// Pure: no player, no access, no reward. Errors are codes, never sentences.
 export const EXPANSION_PLAY_SCHEMA = 'lumen-expansion-play-v1';
 export const EXPANSION_SHAPE = Object.freeze({
   chapters: Object.freeze([3, 4, 5, 6, 7, 8, 9, 10]),
@@ -22,7 +22,7 @@ const FAMILIES = Object.freeze({
 const RULES = Object.freeze({ g: 'group', l: 'locked', s: 'single' });
 const letterOf = (table, value, what) => {
   const found = Object.keys(table).find((letter) => table[letter] === value);
-  if (!found) throw Error('Expansion quest: unknown ' + what + ' ' + value);
+  if (!found) throw Error('expansion-quest-' + what + ':' + value);
   return found;
 };
 const two = (number) => String(number).padStart(2, '0');
@@ -40,7 +40,7 @@ export function expansionQuestIdentities(chapters = EXPANSION_SHAPE.chapters) {
   let before = 0;
   for (const chapter of chapters) {
     if (!EXPANSION_SHAPE.chapters.includes(chapter) || chapter <= before)
-      throw Error('Expansion chapters must be known and in order');
+      throw Error('expansion-chapters-order');
     before = chapter;
     for (let adventure = 1; adventure <= EXPANSION_SHAPE.adventures; adventure++)
       for (let k = 1; k <= EXPANSION_SHAPE.constellations; k++)
@@ -90,11 +90,11 @@ export function encodeExpansionQuest(quest) {
     sol?.length !== size ||
     [...reg.flat(), ...sol].some((value) => !Number.isInteger(value) || value < 0 || value >= size)
   )
-    throw Error('Expansion quest: not an 8 × 8 grid: ' + quest?.id);
+    throw Error('expansion-quest-grid:' + quest?.id);
   if (audit?.ok !== true || audit.solutions !== 1)
-    throw Error('Expansion quest: not audited: ' + quest.id);
+    throw Error('expansion-quest-unaudited:' + quest.id);
   if (logical?.version !== 'lumen-logic-v1' || logical.solved !== true)
-    throw Error('Expansion quest: not solved by logic: ' + quest.id);
+    throw Error('expansion-quest-unsolved:' + quest.id);
   const numbers = [
     logical.score,
     audit.proofSteps,
@@ -107,7 +107,7 @@ export function encodeExpansionQuest(quest) {
     numbers.slice(1).some((value) => !Number.isInteger(value)) ||
     Object.keys(audit.rules).length !== 3
   )
-    throw Error('Expansion quest: unexpected audit: ' + quest.id);
+    throw Error('expansion-quest-audit:' + quest.id);
   return (
     reg.flat().join('') +
     sol.join('') +
@@ -122,7 +122,7 @@ const LINE = /^([0-7]{64})([0-7]{8})([a-z])([a-z]);(\d+(?:\.\d+)?);(\d+);(\d+);(
 export function decodeExpansionQuest(line) {
   const match = LINE.exec(String(line));
   if (!match || !FAMILIES[match[3]] || !RULES[match[4]])
-    throw Error('Expansion quest: damaged grid line');
+    throw Error('expansion-quest-line');
   const size = EXPANSION_SHAPE.size;
   const cells = [...match[1]].map(Number);
   return {
@@ -152,7 +152,7 @@ export function buildExpansionPlay(chapters) {
         quests.length !== expected.length ||
         quests.some((quest, index) => quest.id !== expected[index].id)
       )
-        throw Error('Expansion play: chapter ' + chapter + ' is not complete and in order');
+        throw Error('expansion-play-incomplete:' + chapter);
       return { chapter, quests: quests.map(encodeExpansionQuest).join('\n') };
     }),
   };
@@ -162,18 +162,18 @@ export function buildExpansionPlay(chapters) {
 // grid at its first reading and keeps it. Throws on a file that is not whole.
 export function expansionPlayIndex(file) {
   if (file?.schema !== EXPANSION_PLAY_SCHEMA || !Array.isArray(file.chapters))
-    throw Error('Not an expansion play file');
+    throw Error('expansion-play-file');
   const chapters = file.chapters.map((entry) => entry.chapter);
   expansionQuestIdentities(chapters);
   const lines = new Map();
   for (const entry of file.chapters) {
-    if (typeof entry.quests !== 'string') throw Error('Expansion play: damaged chapter');
+    if (typeof entry.quests !== 'string') throw Error('expansion-play-chapter');
     let split = null;
     lines.set(entry.chapter, () => {
       if (!split) {
         split = entry.quests.split('\n');
         if (split.length !== QUESTS_PER_CHAPTER)
-          throw Error('Expansion play: chapter ' + entry.chapter + ' is not whole');
+          throw Error('expansion-play-short:' + entry.chapter);
       }
       return split;
     });

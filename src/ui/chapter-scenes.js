@@ -230,7 +230,7 @@ const SCENES = {
 // chapter celebration expects them.
 export function chapterSceneLayout(scene, { waves = [], aspect = 0.8, figure = 120 } = {}) {
   const build = SCENES[scene];
-  if (!build) throw Error('Unknown chapter scene: ' + scene);
+  if (!build) throw Error('chapter-scene:' + scene);
   const rows = waves.length,
     per = Math.max(1, ...waves),
     ratio = Math.min(1.25, Math.max(0.5, Number(aspect) || 0.8)),

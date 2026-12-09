@@ -30,37 +30,38 @@ export const CELEBRATION_SCENES = Object.freeze({
 
 const text = (value) => typeof value === 'string' && value.trim().length > 0;
 
-// The celebrations of one chapter, checked once. Throws on a damaged file: a chapter is
-// never published with a celebration that cannot be played.
+// The celebrations of one chapter, checked once. Throws on a damaged file (an error
+// code, never a sentence): a chapter is never published with a celebration that cannot
+// be played.
 export function expansionCelebrationIndex(file) {
   if (file?.schema !== EXPANSION_CELEBRATIONS_SCHEMA)
-    throw Error('Not an expansion celebrations file');
+    throw Error('expansion-celebrations-file');
   const chapter = Number(file.chapter);
   if (!Number.isInteger(chapter) || chapter < 3 || chapter > 10)
-    throw Error('Celebrations: chapter out of range');
+    throw Error('expansion-celebrations-chapter');
   const prefix = 'expansion-c' + String(chapter).padStart(2, '0') + '-';
   const end = file.chapterEnd;
   if (!end || CELEBRATION_SCENES[end.scene] !== end.sound)
-    throw Error('Celebrations: unknown scene or sound in chapter ' + chapter);
+    throw Error('expansion-celebrations-scene:' + chapter);
   for (const key of ['title', 'closing', 'next'])
-    if (!text(end[key])) throw Error('Celebrations: chapter ' + chapter + ' has no ' + key);
+    if (!text(end[key])) throw Error('expansion-celebrations-' + key + ':' + chapter);
   const finale = end.grandFinale ?? null;
   if (finale && !(text(finale.title) && text(finale.copy)))
-    throw Error('Celebrations: incomplete grand final');
+    throw Error('expansion-celebrations-finale');
   const adventures = new Map();
   for (const entry of file.adventures ?? []) {
     if (!String(entry?.id).startsWith(prefix) || adventures.has(entry.id))
-      throw Error('Celebrations: unexpected adventure ' + entry?.id);
+      throw Error('expansion-celebrations-adventure:' + entry?.id);
     if (!CELEBRATION_FRESCOES.includes(entry.fresco) || !text(entry.line))
-      throw Error('Celebrations: incomplete adventure ' + entry.id);
+      throw Error('expansion-celebrations-fresco:' + entry.id);
     adventures.set(entry.id, Object.freeze({ fresco: entry.fresco, line: entry.line }));
   }
   const constellations = new Map();
   for (const entry of file.constellations ?? []) {
     if (!adventures.has(String(entry?.id).slice(0, -4)) || constellations.has(entry.id))
-      throw Error('Celebrations: unexpected constellation ' + entry?.id);
+      throw Error('expansion-celebrations-constellation:' + entry?.id);
     if (!CELEBRATION_GESTURES.includes(entry.gesture))
-      throw Error('Celebrations: unknown gesture for ' + entry.id);
+      throw Error('expansion-celebrations-gesture:' + entry.id);
     constellations.set(entry.id, Object.freeze({ gesture: entry.gesture }));
   }
   return Object.freeze({

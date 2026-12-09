@@ -104,7 +104,7 @@ test('a scene places the hundred constellations once, in the frame, without over
       assert.ok(side >= 30, 'too small (' + side + '): ' + where);
       assert.match(layout.decor, /^(<path d="M[0-9. LM-]+"\/>|<ellipse [^>]+\/>)+$/, where);
     }
-  assert.throws(() => chapterSceneLayout('unknown', { waves }), /Unknown chapter scene/);
+  assert.throws(() => chapterSceneLayout('unknown', { waves }), /chapter-scene:unknown$/);
   // A shorter adventure keeps the first places of its row; nothing is invented.
   assert.equal(chapterSceneLayout('parade', { waves: [10, 7, 10] }).cells.length, 27);
   assert.equal(chapterSceneLayout('aube', { waves: [] }).cells.length, 0);

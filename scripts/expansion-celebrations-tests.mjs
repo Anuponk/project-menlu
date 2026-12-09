@@ -93,38 +93,38 @@ test('a damaged celebrations file is refused', () => {
     return () => expansionCelebrationIndex(copy);
   };
   assert.equal(good.schema, EXPANSION_CELEBRATIONS_SCHEMA);
-  assert.throws(() => expansionCelebrationIndex({}), /Not an expansion celebrations file/);
+  assert.throws(() => expansionCelebrationIndex({}), /expansion-celebrations-file$/);
   assert.throws(
     broken((copy) => (copy.chapter = 2)),
-    /out of range/,
+    /expansion-celebrations-chapter$/,
   );
   assert.throws(
     broken((copy) => (copy.chapterEnd.sound = 'choir')),
-    /unknown scene or sound/,
+    /expansion-celebrations-scene:3$/,
   );
   assert.throws(
     broken((copy) => (copy.chapterEnd.closing = ' ')),
-    /no closing/,
+    /expansion-celebrations-closing:3$/,
   );
   assert.throws(
     broken((copy) => (copy.adventures[0].fresco = 'mosaic')),
-    /incomplete adventure/,
+    /expansion-celebrations-fresco:expansion-c03-p01$/,
   );
   assert.throws(
     broken((copy) => copy.adventures.push(copy.adventures[0])),
-    /unexpected adventure/,
+    /expansion-celebrations-adventure:expansion-c03-p01$/,
   );
   assert.throws(
     broken((copy) => (copy.constellations[0].gesture = 'dance')),
-    /unknown gesture/,
+    /expansion-celebrations-gesture:expansion-c03-p01-k01$/,
   );
   assert.throws(
     broken((copy) => (copy.constellations[0].id = 'expansion-c04-p01-k01')),
-    /unexpected constellation/,
+    /expansion-celebrations-constellation:expansion-c04-p01-k01$/,
   );
   assert.throws(
     broken((copy) => (copy.chapterEnd.grandFinale = { title: 'x' })),
-    /incomplete grand final/,
+    /expansion-celebrations-finale$/,
   );
 });
 

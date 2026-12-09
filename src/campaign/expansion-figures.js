@@ -23,12 +23,12 @@ export function decodeExpansionFigure(entry) {
     !entry.stars.every(whole) ||
     !entry.segments.every(whole)
   )
-    throw Error('Invalid expansion figure');
+    throw Error('expansion-figure');
   const stars = [];
   for (let i = 0; i < entry.stars.length; i += 4) {
     const [x, y, size, step] = entry.stars.slice(i, i + 4);
     if (x < 0 || x > 1000 || y < 0 || y > 1000 || size <= 0 || step < 1 || step > REVEAL_STEPS)
-      throw Error('Invalid expansion figure star: ' + entry.id);
+      throw Error('expansion-figure-star:' + entry.id);
     stars.push(Object.freeze({ x, y, size: size / 100, step }));
   }
   const segments = [];
@@ -41,10 +41,10 @@ export function decodeExpansionFigure(entry) {
       step > REVEAL_STEPS ||
       step < Math.max(stars[from].step, stars[to].step)
     )
-      throw Error('Invalid expansion figure line: ' + entry.id);
+      throw Error('expansion-figure-line:' + entry.id);
     segments.push(Object.freeze({ from, to, step }));
   }
-  if (!stars[entry.principal]) throw Error('Invalid expansion figure principal: ' + entry.id);
+  if (!stars[entry.principal]) throw Error('expansion-figure-principal:' + entry.id);
   return Object.freeze({
     id: entry.id,
     principal: entry.principal,
@@ -114,8 +114,8 @@ export function projectFigure(visible, { width = 290, height = 115, padding = 12
 // The figures of one chapter file, by constellation id.
 export function expansionFigureIndex(file) {
   if (file?.schema !== EXPANSION_FIGURES_SCHEMA || !Array.isArray(file.figures))
-    throw Error('Invalid expansion figures file');
+    throw Error('expansion-figures-file');
   const index = new Map(file.figures.map((entry) => [entry.id, decodeExpansionFigure(entry)]));
-  if (index.size !== file.figures.length) throw Error('Duplicate expansion figure');
+  if (index.size !== file.figures.length) throw Error('expansion-figures-duplicate');
   return index;
 }

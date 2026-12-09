@@ -56,8 +56,8 @@ test('the 8 000 identities are regular, unique, in play order, and the ones of t
           ].id,
         );
   assert.equal(expansionQuestIdentities([4, 5]).length, 2000);
-  assert.throws(() => expansionQuestIdentities([4, 3]), /in order/);
-  assert.throws(() => expansionQuestIdentities([2]), /known/);
+  assert.throws(() => expansionQuestIdentities([4, 3]), /expansion-chapters-order$/);
+  assert.throws(() => expansionQuestIdentities([2]), /expansion-chapters-order$/);
   for (const id of [
     'expansion-c02-p01-k01-q01',
     'expansion-c11-p01-k01-q01',
@@ -101,22 +101,22 @@ test('nothing published is a valid file; damaged files and grids are refused', (
   const empty = expansionPlayIndex({ schema: EXPANSION_PLAY_SCHEMA, chapters: [] });
   assert.deepEqual([empty.chapters, empty.questCount], [[], 0]);
   assert.equal(empty.grid('expansion-c03-p01-k01-q01'), null);
-  assert.throws(() => expansionPlayIndex({ chapters: [] }), /Not an expansion play file/);
+  assert.throws(() => expansionPlayIndex({ chapters: [] }), /expansion-play-file$/);
   assert.throws(
     () =>
       expansionPlayIndex({ schema: EXPANSION_PLAY_SCHEMA, chapters: [{ chapter: 2, quests: '' }] }),
-    /known/,
+    /expansion-chapters-order$/,
   );
   const short = expansionPlayIndex({
     schema: EXPANSION_PLAY_SCHEMA,
     chapters: [{ chapter: 3, quests: 'x\ny' }],
   });
-  assert.throws(() => short.grid('expansion-c03-p01-k01-q01'), /not whole/);
+  assert.throws(() => short.grid('expansion-c03-p01-k01-q01'), /expansion-play-short:3$/);
   const quest = staged(3).quests[0];
   const line = encodeExpansionQuest(quest);
   assert.match(line, /^[0-7]{72}[a-z]{2};[\d.]+;\d+;\d+;\d+;\d+$/);
   for (const bad of [line.slice(1), line.replace(';', ','), '8' + line.slice(1), line + ';1'])
-    assert.throws(() => decodeExpansionQuest(bad), /damaged grid line/);
+    assert.throws(() => decodeExpansionQuest(bad), /expansion-quest-line$/);
   const broken = (change) => {
     const copy = JSON.parse(JSON.stringify(quest));
     change(copy);
@@ -124,26 +124,26 @@ test('nothing published is a valid file; damaged files and grids are refused', (
   };
   assert.throws(
     broken((copy) => (copy.audit.solutions = 2)),
-    /not audited/,
+    /expansion-quest-unaudited:/,
   );
   assert.throws(
     broken((copy) => (copy.logical.solved = false)),
-    /not solved by logic/,
+    /expansion-quest-unsolved:/,
   );
   assert.throws(
     broken((copy) => (copy.reg[0][0] = 8)),
-    /not an 8 × 8 grid/,
+    /expansion-quest-grid:/,
   );
   assert.throws(
     broken((copy) => (copy.family = 'spiral')),
-    /unknown family/,
+    /expansion-quest-family:spiral$/,
   );
   assert.throws(
     broken((copy) => (copy.audit.rules.other = 1)),
-    /unexpected audit/,
+    /expansion-quest-audit:/,
   );
   assert.throws(
     () => buildExpansionPlay([{ chapter: 3, quests: staged(3).quests.slice(1) }]),
-    /not complete and in order/,
+    /expansion-play-incomplete:3$/,
   );
 });

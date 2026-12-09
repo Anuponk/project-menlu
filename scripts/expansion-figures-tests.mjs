@@ -105,7 +105,10 @@ for (const broken of [
   { ...sample, principal: 4 },
   null,
 ])
-  assert.throws(() => decodeExpansionFigure(broken), /Invalid expansion figure/);
-assert.throws(() => expansionFigureIndex({ schema: 'other', figures: [] }), /Invalid/);
+  assert.throws(() => decodeExpansionFigure(broken), /expansion-figure/);
+assert.throws(
+  () => expansionFigureIndex({ schema: 'other', figures: [] }),
+  /expansion-figures-file$/,
+);
 
 console.log('expansion figures: 800 drawings revealed step by step, nothing shown early');
