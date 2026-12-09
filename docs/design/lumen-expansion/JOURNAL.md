@@ -101,3 +101,17 @@ node scripts/expansion-grids.mjs status
 3. Quand `warm` est terminé : `generate --chapter 3`, puis audit indépendant et rapport du
    chapitre III (commandes `audit` et `report` à écrire dans `expansion-grids.mjs`).
 4. Audit éditorial et juridique des 800 (#1264), registre des droits.
+
+## Point du 2026-12-09 (milieu de session)
+
+- Aventures nouvelles écrites, dessinées, planches relues : 12/16 (C03 A09-A10, C04 A09-A10, C05 A09-A10, C06 A09-A10, C07 A09-A10, C08 A09-A10). Restent C09 A09 « Songes des bêtes », C09 A10 « Rêves éveillés », C10 A09 « La Mémoire », C10 A10 « L'Harmonie ».
+- Sources : `whc.unesco.org` répond 403 à toute lecture automatique (curl et lecteur web). Les fiches nouvelles à faits utilisent des sources contrôlables (HTTP 200 vérifié). Les liens UNESCO (catalogue initial + C05-A10) ne sont pas vérifiables automatiquement : à traiter dans l'audit #1264 (contrôle manuel ou source de remplacement).
+- Grilles : préchauffe des candidats en cours (`warm`, cache hors dépôt), puis `generate --chapter 3` … `10` en séquence.
+
+## Mission suivante (demandée par le propriétaire le 2026-12-09)
+
+À démarrer seulement après finalisation ET merge du chantier EPIC #1249 : traiter tout le backlog `to-do` en autonomie, dans l'ordre
+1. P0 #876 — invités : progression conservée à l'inscription, pseudonyme temporaire, classements invités (défi du jour toujours réservé aux comptes), migration idempotente, Free-first Supabase, prérequis juridiques avant toute exposition publique ;
+2. P1 #1241 — mode découverte de Mon ciel (prochaine quête calculée dynamiquement, tooltip badges différé) ;
+3. P1 #1240 — boutique : diagnostic de l'achat impossible, aventures verrouillées avec la même structure que les déverrouillées ;
+4. autres tickets `to-do` par priorité. Une seule PR applicative active, V2 uniquement, pas de modification des prix, tickets issus d'une recette KO → `to-be-tested` après livraison. Bilan final attendu.

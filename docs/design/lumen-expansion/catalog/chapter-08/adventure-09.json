@@ -1,0 +1,260 @@
+{
+  "title": "Siècle des Lumières",
+  "identity": "Cuivre de chandelier et ivoire de papier vergé. Le XVIIIe siècle mesure, classe, publie et s'envole : chaque dessin est un instrument ou une page. Les dates et les noms sont sourcés ; les apprentis, les copistes et les voisins qui peuplent les récits sont inventés.",
+  "colors": [
+    "#EFA66B",
+    "#F3E3B5"
+  ],
+  "constellations": [
+    {
+      "name": "Le Ballon du Premier Envol",
+      "latin": "Globus Primi Volatus",
+      "summary": "Un grand ballon de papier et de toile qui emporte deux passagers au-dessus des toits.",
+      "visual": "Ballon en forme de poire à deux fuseaux et une ceinture, galerie étroite sous l'ouverture, petit foyer carré, deux fanions et ligne de sol.",
+      "region": "Pré des Cordes Lâchées",
+      "star": "Couronne du Ballon",
+      "legend": "Le jour de l'envol, tout le quartier tenait une corde. La lingère Toinette en avait une aussi, parce qu'il manquait des bras. On lui avait dit de lâcher au signal. Au signal, tout le monde lâcha, sauf elle : elle regardait en l'air. Le ballon l'emporta d'un demi-pied, puis elle ouvrit les mains. Elle retomba assise dans l'herbe. Jusqu'à la fin de sa vie, elle raconta qu'elle avait volé avant les deux messieurs de la nacelle. D'un demi-pied, précisait-elle, mais la première.",
+      "trivia": "Le 21 novembre 1783, à Paris, Pilâtre de Rozier et le marquis d'Arlandes réalisent le premier vol humain libre, à bord d'un ballon à air chaud conçu par les frères Montgolfier.",
+      "anecdote": "Anecdote imaginaire : Toinette garda de ce jour une marque de corde dans la paume, qu'elle montrait volontiers.",
+      "alt": "Ballon en forme de poire à deux fuseaux et une ceinture, galerie étroite sous l'ouverture, petit foyer carré, deux fanions et ligne de sol.",
+      "paths": "M50 6 Q80 6 82 36 Q82 54 60 70 L40 70 Q18 54 18 36 Q20 6 50 6 Z M50 6 Q38 36 44 70 M50 6 Q62 36 56 70 M19 30 Q50 40 81 30 M38 70 L36 78 L64 78 L62 70 M46 78 L46 86 L54 86 L54 78 M36 78 L27 73 M64 78 L73 73 M10 96 L90 96",
+      "focus": [
+        50,
+        6
+      ],
+      "sources": [
+        {
+          "title": "Wikipédia : Montgolfière",
+          "url": "https://fr.wikipedia.org/wiki/Montgolfi%C3%A8re"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Cerf-Volant à la Clef",
+      "latin": "Draco Clavem Ferens",
+      "summary": "Un cerf-volant sous l'orage, avec une clef au bout de sa ficelle.",
+      "visual": "Cerf-volant en losange à croisillon et queue en zigzag, ficelle courbe terminée par une clef à anneau, éclair brisé et nuage en haut à droite.",
+      "region": "Colline des Ciels Chargés",
+      "star": "Anneau de la Clef",
+      "legend": "Un serrurier avait un apprenti, Josué, qui posait trop de questions. D'où vient la foudre ? Pourquoi tombe-t-elle sur le clocher et jamais sur la mare ? Le serrurier, pour avoir la paix, lui dit d'aller le demander à l'orage. Josué prit un cerf-volant et y attacha la seule chose qu'il possédait : la clef de l'atelier. L'orage répondit, d'une petite étincelle au bout des doigts. Josué rentra trempé, ravi, sans la moindre brûlure. Le serrurier fit changer la serrure, mais il garda l'apprenti.",
+      "trivia": "Au milieu du XVIIIe siècle, Benjamin Franklin montre que la foudre est un phénomène électrique. Il propose de protéger les bâtiments par une tige de métal reliée au sol : le paratonnerre.",
+      "anecdote": "Anecdote imaginaire : la clef de Josué n'ouvrit plus jamais rien, mais elle attirait les épingles.",
+      "alt": "Cerf-volant en losange à croisillon et queue en zigzag, ficelle courbe terminée par une clef à anneau, éclair brisé et nuage en haut à droite.",
+      "paths": "M30 8 L48 24 L32 48 L14 26 Z M30 8 L32 48 M14 26 L48 24 M32 48 Q46 70 62 78 M61 81 Q61 76 66 76 Q71 76 71 81 Q71 86 66 86 Q61 86 61 81 Z M71 81 L90 81 M84 81 L84 88 M90 81 L90 88 M32 48 L25 58 L33 61 L26 71 M78 12 L66 30 L76 30 L62 52 M54 10 Q60 2 70 6 Q80 1 92 9",
+      "focus": [
+        66,
+        76
+      ],
+      "sources": [
+        {
+          "title": "Wikipédia : Paratonnerre",
+          "url": "https://fr.wikipedia.org/wiki/Paratonnerre"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Planche des Métiers",
+      "latin": "Tabula Artium",
+      "summary": "Un grand livre ouvert où les outils ont droit à leur portrait.",
+      "visual": "Livre ouvert aux pages bombées, quatre lignes de texte à gauche, planche à droite montrant un marteau, un compas et un losange, signet au bas du dos.",
+      "region": "Atelier des Pages Gravées",
+      "star": "Pointe du Compas",
+      "legend": "Le graveur devait dessiner, pour le grand dictionnaire, tous les outils du royaume. Il alla chez le tonnelier, la dentellière, le fondeur de cloches. Chacun lui montrait son outil préféré et taisait son tour de main. Une épinglière, Margot, fit autrement : elle lui mit l'outil dans les doigts. Il se piqua onze fois. Il comprit alors ce qu'aucune planche ne dirait jamais tout à fait. Il la grava quand même, de son mieux, et ajouta dans un coin, tout petit, un pouce bandé. Personne ne l'a remarqué.",
+      "trivia": "L'Encyclopédie, dirigée par Diderot et d'Alembert, paraît de 1751 à 1772. Elle réunit dix-sept volumes de texte et onze volumes de planches, où sont décrits notamment les outils et les gestes des métiers.",
+      "anecdote": "Anecdote imaginaire : Margot reçut un exemplaire de la planche et s'en servit pour ranger ses épingles.",
+      "alt": "Livre ouvert aux pages bombées, quatre lignes de texte à gauche, planche à droite montrant un marteau, un compas et un losange, signet au bas du dos.",
+      "paths": "M6 30 Q28 22 50 30 Q72 22 94 30 L94 82 Q72 74 50 82 Q28 74 6 82 Z M50 30 L50 82 M14 40 L42 38 M14 50 L42 48 M14 60 L42 58 M14 70 L34 69 M60 46 L72 58 M56 48 L63 41 M80 38 L74 62 M80 38 L86 62 M66 66 L70 70 L66 74 L62 70 Z M50 82 L46 95 L50 91 L54 95 Z",
+      "focus": [
+        80,
+        38
+      ],
+      "sources": [
+        {
+          "title": "Wikipédia : Encyclopédie ou Dictionnaire raisonné des sciences, des arts et des métiers",
+          "url": "https://fr.wikipedia.org/wiki/Encyclop%C3%A9die_ou_Dictionnaire_raisonn%C3%A9_des_sciences,_des_arts_et_des_m%C3%A9tiers"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Chaîne des Triangles",
+      "latin": "Catena Triangulorum",
+      "summary": "Une file de triangles tendue de clocher en clocher pour mesurer la Terre.",
+      "visual": "Chaîne de cinq triangles accolés à gauche, quart de cercle avec ses deux axes en haut à droite, règle graduée de quatre traits en bas.",
+      "region": "Route des Clochers Visés",
+      "star": "Pôle du Quart",
+      "legend": "Deux savants traversaient le pays en visant des clochers. Dans un village, le sonneur, Barnabé, les prit pour des espions et cacha la girouette. Ils expliquèrent : ils cherchaient une mesure qui serait la même pour tous, tirée de la Terre elle-même, et non du pied d'un roi. Barnabé réfléchit. Son aune n'était pas celle du village voisin, et il s'était fait voler au marché plus d'une fois. Il remit la girouette, monta lui-même tenir la lanterne, et demanda seulement que sa commune figure sur le triangle.",
+      "trivia": "De 1792 à 1798, les astronomes Delambre et Méchain mesurent par triangulation l'arc de méridien entre Dunkerque et Barcelone. Leur travail sert à définir le mètre : la dix-millionième partie du quart du méridien terrestre.",
+      "anecdote": "Anecdote imaginaire : Barnabé mesura ensuite son clocher en mètres et le trouva plus grand qu'en aunes.",
+      "alt": "Chaîne de cinq triangles accolés à gauche, quart de cercle avec ses deux axes en haut à droite, règle graduée de quatre traits en bas.",
+      "paths": "M14 26 L28 40 L12 52 L30 64 L14 78 L32 90 M14 26 L12 52 M28 40 L30 64 M12 52 L14 78 M30 64 L32 90 M50 8 Q88 12 92 50 M50 8 L50 50 L92 50 M42 72 L96 72 L96 84 L42 84 Z M53 72 L53 78 M64 72 L64 78 M75 72 L75 78 M86 72 L86 78",
+      "focus": [
+        50,
+        8
+      ],
+      "sources": [
+        {
+          "title": "Wikipédia : Mètre",
+          "url": "https://fr.wikipedia.org/wiki/M%C3%A8tre"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Lunette du Jardin",
+      "latin": "Tubus Hortensis",
+      "summary": "Un long télescope sur son échafaudage, pointé vers une planète que personne n'attendait.",
+      "visual": "Long tube incliné posé sur un chevalet triangulaire à traverse, petite échelle, sol, et planète ronde traversée d'un trait en haut à droite.",
+      "region": "Verger des Nuits Claires",
+      "star": "Astre Inattendu",
+      "legend": "Un musicien polissait des miroirs le jour et regardait le ciel la nuit, dans son jardin. Sa voisine, Mrs Pennyworth, se plaignait du bruit des outils. Une nuit de mars, il frappa à sa porte, hors de lui : il avait trouvé quelque chose qui n'était sur aucune carte. Elle vint voir en chemise de nuit. C'était un petit disque pâle, sans éclat. Elle le trouva décevant. Il lui dit que le ciel venait de s'agrandir du double. Elle convint que cela valait bien un peu de bruit.",
+      "trivia": "Le 13 mars 1781, William Herschel, musicien et astronome, observe avec un télescope de sa fabrication un astre qu'il prend d'abord pour une comète. C'est Uranus, première planète découverte depuis l'Antiquité.",
+      "anecdote": "Anecdote imaginaire : Mrs Pennyworth fit ensuite poser une chaise dans le jardin du voisin, à son nom.",
+      "alt": "Long tube incliné posé sur un chevalet triangulaire à traverse, petite échelle, sol, et planète ronde traversée d'un trait en haut à droite.",
+      "paths": "M20 78 L72 16 L80 22 L30 86 Z M8 92 L92 92 M14 92 L50 26 L88 92 M32 62 L70 62 M68 92 L64 62 M84 10 Q84 5 89 5 Q94 5 94 10 Q94 15 89 15 Q84 15 84 10 Z M89 1 L89 19",
+      "focus": [
+        89,
+        10
+      ],
+      "sources": [
+        {
+          "title": "Wikipédia : Uranus (planète)",
+          "url": "https://fr.wikipedia.org/wiki/Uranus_(plan%C3%A8te)"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Montre du Grand Large",
+      "latin": "Horologium Maris",
+      "summary": "Une grosse montre qui garde l'heure du port pendant que le navire s'en éloigne.",
+      "visual": "Grande montre ronde à couronne et anneau, deux aiguilles, trois repères, petit cadran des secondes, vague dessous et voilier en haut à droite.",
+      "region": "Pont des Heures Emportées",
+      "star": "Axe des Aiguilles",
+      "legend": "Le mousse Colin avait une seule tâche : ne jamais laisser la montre s'arrêter. Elle dormait dans une boîte capitonnée, mieux logée que le capitaine. Elle donnait l'heure de chez eux, alors que le soleil, au-dessus du navire, en disait une autre. La différence entre les deux, c'était le chemin parcouru. Une nuit de tempête, Colin la tint contre lui, sous sa chemise, pendant six heures. Au matin, elle battait toujours. Le capitaine fit le point et trouva l'île à l'endroit prévu. Colin eut double ration et le droit de la remonter lui-même.",
+      "trivia": "Au XVIIIe siècle, l'horloger anglais John Harrison construit des chronomètres assez précis pour conserver l'heure en mer. En comparant cette heure à celle du soleil, les navigateurs peuvent enfin calculer leur longitude.",
+      "anecdote": "Anecdote imaginaire : Colin apprit à lire l'heure avant d'apprendre à lire.",
+      "alt": "Grande montre ronde à couronne et anneau, deux aiguilles, trois repères, petit cadran des secondes, vague dessous et voilier en haut à droite.",
+      "paths": "M20 54 Q20 24 50 24 Q80 24 80 54 Q80 84 50 84 Q20 84 20 54 Z M46 24 L46 16 L54 16 L54 24 M44 16 Q50 4 56 16 M50 54 L50 34 M50 54 L64 62 M24 54 L29 54 M71 54 L76 54 M50 76 L50 80 M44 68 Q44 63 50 63 Q56 63 56 68 Q56 73 50 73 Q44 73 44 68 Z M4 94 Q16 88 28 94 Q40 99 52 94 Q64 88 76 94 Q86 98 96 94 M84 20 L96 20 L93 25 L87 25 Z M90 20 L90 9 L95 18 Z",
+      "focus": [
+        50,
+        54
+      ],
+      "sources": [
+        {
+          "title": "Wikipédia : John Harrison",
+          "url": "https://fr.wikipedia.org/wiki/John_Harrison"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Tour aux Bras Bavards",
+      "latin": "Turris Bracchiorum",
+      "summary": "Une tour qui fait des signes avec ses bras pour qu'une autre tour les répète.",
+      "visual": "Tour étroite à toit pointu et fenêtre, mât portant une grande barre inclinée terminée par deux bras coudés, seconde tour minuscule au loin à droite.",
+      "region": "Ligne des Collines Répétées",
+      "star": "Pivot du Mât",
+      "legend": "Le guetteur Anatole passait ses journées la lunette à l'œil. Quand la tour d'avant levait un bras, il levait le sien. Il ignorait le sens des signes : on ne le lui avait pas appris, par prudence. Les nouvelles du pays entier lui passaient par les mains sans qu'il en sût un mot. Un soir, un signe revint trois fois, lentement, hors du code. Il comprit que le guetteur voisin, par ennui, lui disait simplement bonsoir. Anatole répondit de même. Ce fut, de toute la ligne, le seul message qu'il comprit jamais.",
+      "trivia": "Le télégraphe optique de Claude Chappe transmet des messages au moyen de bras articulés placés sur des tours, observés à la lunette. La première ligne, entre Paris et Lille, entre en service en 1794.",
+      "anecdote": "Anecdote imaginaire : le bonsoir d'Anatole mit neuf minutes à atteindre la mer.",
+      "alt": "Tour étroite à toit pointu et fenêtre, mât portant une grande barre inclinée terminée par deux bras coudés, seconde tour minuscule au loin à droite.",
+      "paths": "M40 96 L44 56 L56 56 L60 96 M34 96 L66 96 M40 56 L50 48 L60 56 M50 48 L50 26 M26 38 L74 14 M26 38 L21 22 M74 14 L87 23 M47 68 L53 68 L53 80 L47 80 Z M84 96 L84 78 M77 76 L91 70 M77 76 L75 69 M91 70 L95 76 M74 96 L98 96",
+      "focus": [
+        50,
+        26
+      ],
+      "sources": [
+        {
+          "title": "Wikipédia : Télégraphe Chappe",
+          "url": "https://fr.wikipedia.org/wiki/T%C3%A9l%C3%A9graphe_Chappe"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Canard à Rouages",
+      "latin": "Anas Rotata",
+      "summary": "Un canard de cuivre perché sur sa boîte à mécanique, qui fait presque tout comme un vrai.",
+      "visual": "Canard de profil tourné vers la gauche, aile repliée, deux pattes posées sur un socle rectangulaire contenant un losange, manivelle à droite et grain en losange devant le bec.",
+      "region": "Cabinet des Mécaniques Curieuses",
+      "star": "Crête du Canard",
+      "legend": "On montrait le canard mécanique dans une salle louée, à la chandelle. Il battait des ailes, tendait le cou, avalait du grain. Une fermière, Perrine, venue vendre ses œufs en ville, paya pour le voir. Elle le regarda longtemps, puis déclara qu'il lui manquait l'essentiel. Le montreur se fâcha : tout y était, les plumes, le bec, quatre cents pièces par aile. Perrine répondit qu'un canard, quand on le regarde trop, s'en va. Celui-là restait. Le montreur ne trouva rien à répondre, et lui rendit sa pièce.",
+      "trivia": "En 1739, Jacques de Vaucanson présente à Paris un canard automate capable de battre des ailes, de boire et d'avaler du grain qu'il semblait digérer. L'original a aujourd'hui disparu.",
+      "anecdote": "Anecdote imaginaire : les canards de Perrine, eux, n'ont jamais voulu apprendre l'heure des repas.",
+      "alt": "Canard de profil tourné vers la gauche, aile repliée, deux pattes posées sur un socle rectangulaire contenant un losange, manivelle à droite et grain en losange devant le bec.",
+      "paths": "M28 50 Q30 34 50 34 Q68 34 76 44 L85 39 L80 52 Q70 62 50 62 Q32 62 28 50 Z M34 40 Q27 28 32 18 Q36 10 44 14 Q48 19 44 25 M32 18 L19 20 L31 23 M38 17 L40 17 M46 44 Q58 40 66 50 Q56 55 46 44 Z M46 62 L46 70 M58 62 L58 70 M22 70 L78 70 L78 94 L22 94 Z M50 76 L56 82 L50 88 L44 82 Z M78 84 L89 84 L89 75 M10 27 L12 30 L10 33 L8 30 Z",
+      "focus": [
+        44,
+        14
+      ],
+      "sources": [
+        {
+          "title": "Wikipédia : Canard de Vaucanson",
+          "url": "https://fr.wikipedia.org/wiki/Canard_de_Vaucanson"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "L'Herbier aux Deux Noms",
+      "latin": "Herbarium Binominale",
+      "summary": "Une plante séchée sur sa feuille, avec une étiquette où tout tient en deux mots.",
+      "visual": "Feuille rectangulaire portant une plante à tige courbe, deux feuilles opposées, fleur en losange à deux étamines, racines, bandelette et étiquette à deux lignes.",
+      "region": "Serre des Étiquettes Courtes",
+      "star": "Pétale du Haut",
+      "legend": "Avant, chaque plante portait un nom long comme une phrase, et chaque village en avait un autre. L'herboriste Ulrika, qui courait les marchés, en savait neuf pour la même petite fleur bleue. Un jour, elle lut qu'un savant proposait deux mots seulement, les mêmes pour tout le monde. Elle essaya. Elle écrivit les deux mots sur une étiquette, la colla sous la fleur, et envoya la feuille à un correspondant qu'elle n'avait jamais vu, très loin. Il répondit par retour : « Nous avons la même chez nous. » Ils s'écrivirent quarante ans.",
+      "trivia": "En 1753, dans son ouvrage Species plantarum, le naturaliste suédois Carl von Linné généralise la nomenclature binominale : chaque espèce reçoit un nom latin en deux mots. Ce système est toujours en usage.",
+      "anecdote": "Anecdote imaginaire : Ulrika et son correspondant ne se rencontrèrent jamais, mais leurs herbiers sont rangés côte à côte.",
+      "alt": "Feuille rectangulaire portant une plante à tige courbe, deux feuilles opposées, fleur en losange à deux étamines, racines, bandelette et étiquette à deux lignes.",
+      "paths": "M18 6 L82 6 L82 94 L18 94 Z M52 76 Q46 56 50 30 M49 62 Q36 58 32 46 Q44 48 49 58 M50 50 Q64 46 68 34 Q56 37 50 46 M50 30 L44 22 L50 14 L56 22 Z M44 22 L37 15 M56 22 L63 15 M52 76 L46 83 M52 76 L59 83 M42 68 L62 68 M26 80 L44 80 L44 90 L26 90 Z M29 84 L41 84 M29 87 L37 87",
+      "focus": [
+        50,
+        14
+      ],
+      "sources": [
+        {
+          "title": "Wikipédia : Carl von Linné",
+          "url": "https://fr.wikipedia.org/wiki/Carl_von_Linn%C3%A9"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Plume de l'Article Premier",
+      "latin": "Penna Primi Articuli",
+      "summary": "Une plume, un encrier et une grande feuille où la première ligne compte pour toutes.",
+      "visual": "Feuille à rouleau supérieur portant quatre lignes et un sceau en losange, grande plume oblique à deux barbes venue du coin droit, encrier trapézoïdal.",
+      "region": "Salle des Phrases Votées",
+      "star": "Pointe de la Plume",
+      "legend": "On avait chargé le copiste Fabien de mettre au propre le texte que l'assemblée venait de voter. Il avait recopié toute sa vie des contrats, des baux, des inventaires. Il commença de sa belle écriture, sans lire, comme toujours. À la première ligne, sa main s'arrêta. Il relut. Il était dit que les hommes naissaient libres et égaux. Fabien posa la plume, alla ouvrir la fenêtre, regarda la rue un moment. Puis il revint, reprit la plume et écrivit le reste plus gros qu'on ne le lui avait demandé.",
+      "trivia": "La Déclaration des droits de l'homme et du citoyen est adoptée en France le 26 août 1789. Son article premier affirme que les hommes naissent et demeurent libres et égaux en droits.",
+      "anecdote": "Anecdote imaginaire : la fenêtre de Fabien est restée ouverte, dit-on, jusqu'à l'hiver.",
+      "alt": "Feuille à rouleau supérieur portant quatre lignes et un sceau en losange, grande plume oblique à deux barbes venue du coin droit, encrier trapézoïdal.",
+      "paths": "M22 30 L70 30 L70 90 L22 90 Z M16 30 Q16 22 24 22 L72 22 Q78 22 78 30 Z M30 42 L62 42 M30 52 L60 52 M30 62 L58 62 M30 72 L48 72 M96 4 Q74 20 60 72 M96 4 Q95 30 70 44 M90 10 L79 19 M88 22 L75 29 M80 78 L94 78 L92 94 L82 94 Z M50 80 L54 84 L50 88 L46 84 Z",
+      "focus": [
+        60,
+        72
+      ],
+      "sources": [
+        {
+          "title": "Wikipédia : Déclaration des droits de l'homme et du citoyen de 1789",
+          "url": "https://fr.wikipedia.org/wiki/D%C3%A9claration_des_droits_de_l%27homme_et_du_citoyen_de_1789"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    }
+  ]
+}
