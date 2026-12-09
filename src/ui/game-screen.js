@@ -84,11 +84,12 @@ import {generatedQuestProgress} from "../campaign/generated-progression.js";
 import {adminCatalogueTree,adminCanonicalCatalogueTree} from "../campaign/admin-catalogue.js";
 import {mapConstellationRange,generatedMapSummary} from "../campaign/generated-map.js";
 import {installQaScenario,activeQaScenario,qaScenarioPremium} from "../campaign/qa-scenarios.js";
-import {CONTENT_CONSTELLATIONS,CONTENT_PACKS,contentMapModel,hasPackAccess,packForLegacyQuest,contentAccessForLegacyQuest,preserveStartedAdventureAccess,withPremiumPacks} from "../campaign/content.js";
+import {CONTENT_CONSTELLATIONS,CONTENT_PACKS,EXPANSION_CONTENT,contentMapModel,hasPackAccess,packForLegacyQuest,contentAccessForLegacyQuest,preserveStartedAdventureAccess,withPremiumPacks} from "../campaign/content.js";
 import {createSkyNavigation,skySelection} from "./sky-navigation.js";
 import {createV2Sky} from "./v2-sky.js";
 import {SKY_GUIDE_KEY,readSkyGuide,writeSkyGuide,skyGuideModel,renderSkyGuide} from "./v2-sky-guide.js";
-import {chapterTransitionDue,earnedChaptersMap,chapterSeenKey} from '../campaign/chapters.js';
+import {chapterTransitionDue,earnedChaptersMap,chapterSeenKey,chapterOfSky} from '../campaign/chapters.js';
+import {chapterEnding,celestialEnding} from './chapter-ending.js';
 import {chapterIIPreviewMap} from '../campaign/chapter-ii-staging.js';
 import {createChapterCelebration} from './chapter-celebration.js';
 import {createPlayInvitation,playInvitationContext,playInvitationMayAsk,markPlayInvitationAsked,markPlayInvitationAnswered,playInvitationPaused,playNativeReportDue,readPlayInvitation,reportPlayInvitationEvent} from './play-invitation.js';
@@ -6860,7 +6861,7 @@ function showCelestialVictory(){
  const vault=adventure?'<svg class="celestial-vault" viewBox="0 0 290 115" preserveAspectRatio="none" aria-hidden="true">'+milkyWaySvg('adventure:'+q.packId,1)+'</svg>':'';
  const art='<div class="celestial-scene'+(adventure?' celestial-panorama':'')+'" style="--celestial-columns:'+columns+';--celestial-shift-x:'+((columns-1)*50)+'%;--celestial-shift-y:'+((rows-1)*50)+'%">'+vault+ordered.map((entry,i)=>{
   const scope=celestialScope(lumenProgress,quests.filter(x=>x.constellationId===entry.id));
-  return '<figure class="celestial-figure" style="--celestial-order:'+i+';--celestial-cascade:'+(i/Math.max(1,ordered.length-1)*1)+'s"><svg viewBox="0 0 290 115" aria-hidden="true">'+milkyWaySvg(entry.id,.4)+astronomicalPrimarySvg(entry,scope.completed,scope.total,i===0?Math.max(0,scope.completed-1):scope.completed)+'</svg><figcaption>'+adminEsc(entry.label)+'</figcaption></figure>';
+  return '<figure class="celestial-figure" style="--celestial-order:'+i+';--celestial-cascade:'+(i/Math.max(1,ordered.length-1)*1)+'s"><svg viewBox="0 0 290 115" aria-hidden="true">'+milkyWaySvg(entry.id,.4)+astronomicalPrimarySvg(entry,scope.completed,scope.total,i===0?Math.max(0,scope.completed-1):scope.completed)+'</svg><figcaption>'+adminEsc(expansionFigures.chapterOf(entry.id)===null?entry.label:skyNavigation.displayName(entry))+'</figcaption></figure>';
  }).join('')+(mastery?Array.from({length:10},(_,i)=>'<i class="mastery-spark" aria-hidden="true" style="--spark-x:'+((i*37)%100)+'%;--spark-y:'+((i*61+17)%100)+'%;--spark-order:'+i+'"></i>').join(''):'')+'</div>';
  const leave=action=>()=>{closeUnifiedSkyReveal();hideSuccess();action()};
  const sky=()=>openJourneyMap(false,{constellationId:q.constellationId});
@@ -6873,10 +6874,14 @@ function showCelestialVictory(){
  const challenge=document.getElementById('successShare');
  const name=entry?skyNavigation.displayName(entry):q.constellationId;
  const narrative=(localePreference?.locale??'fr')==='fr'?pack?.narrative:null;
+ // #1265: the gesture of the constellation, the fresco and the line of the adventure,
+ // for chapters III to X only (nothing for a constellation of chapters I and II).
+ const ending=celestialEnding({celebration:EXPANSION_CONTENT.celebration(chapterOfSky(pack?.skyId)?.id),kind:event.kind,constellationId:q.constellationId,packId:q.packId,language:localePreference?.locale??'fr'});
  const titleKey=mastery?(campaign?'celebration.skyMastered':'celebration.adventureMastered'):campaign?'celebration.skyComplete':adventure?'celebration.adventureComplete':'celebration.constellationComplete';
  const shown=celestialCelebration.show({kind:event.kind,title:t(titleKey,{name}),
   // #886: mastery gets its own valorising message; detailed statistics stay below.
-  copy:mastery?t(campaign?'results.masteryCampaignCopy':'results.masteryAdventureCopy'):narrative||t(campaign?'celebration.skyCopy':adventure?'celebration.adventureCopy':'celebration.constellationCopy'),
+  gesture:ending.gesture??null,fresco:ending.fresco??null,
+  copy:mastery?t(campaign?'results.masteryCampaignCopy':'results.masteryAdventureCopy'):ending.line||narrative||t(campaign?'celebration.skyCopy':adventure?'celebration.adventureCopy':'celebration.constellationCopy'),
   summary:(campaign&&!mastery?t('celebration.skyBadges')+' ':'')+count+t('celebration.progress',summary)+' · '+badgeText,art,primary,
   // #705: no « Revoir mon aventure »: it duplicated the sky navigation below the fold.
   secondary:(filtered?filteredNext:next)?{label:t('results.mySky'),run:leave(sky)}:null,review:null,
@@ -6938,15 +6943,27 @@ const chapterMapModel=()=>mapCatalogueOverride||playerMapModel();
 // In a QA scenario the « seen » mark stays in the QA profile: the real account keeps its own.
 const chapterSeenStorageKey=(id,owner)=>(qaActive?'lumenQa':'')+chapterSeenKey(id,owner);
 function chapterSeen(id){try{return localStorage.getItem(chapterSeenStorageKey(id,lumenUser?.id))==='1'}catch(_){return false}}
+// #1266: the drawings of a chapter from III arrive on demand, and its scene would be
+// empty without them. True when they are there; otherwise they are asked for, `then`
+// runs when they land, and nothing is shown or marked as seen meanwhile.
+function chapterDrawingsReady(due,then){
+ const chapter=due.finished.expansion?due.finished.number:null;
+ if(chapter===null||expansionFigures.loaded(chapter))return true;
+ void expansionFigures.ensure(chapter).then(ready=>{if(ready)then()});
+ return false;
+}
 function showChapterTransition(due,preview=false,opening=null,replayOrigin=null){
  const owner=lumenUser?.id??null;
  // The real drawings of the finished constellations, one wave per adventure.
  const waves=due.packs.map(pack=>(pack.constellations??[]).map(entry=>{const figure=verifiedAstronomicalFigure(entry)??expansionDrawing(entry.id,REVEAL_STEPS,REVEAL_STEPS);return figure?{id:entry.id,pts:figure.pts,edges:figure.edges}:null}).filter(Boolean));
  const replay=!!replayOrigin;
  const done=()=>{if(!preview&&!replay)try{localStorage.setItem(chapterSeenStorageKey(due.finished.id,owner),'1')}catch(_){}};
+ // #1265: a chapter from III plays its own scene and its own words; chapters I and II
+ // keep theirs (no celebration entry, no theme).
+ const ending=chapterEnding({due,celebration:EXPANSION_CONTENT.celebration(due.finished.id),language:localePreference?.locale??'fr',t,replay,
+  adventureName:due.pack?adventureDisplayName(due.pack,t):''});
  return chapterCelebration.show({waves,opening,replay,returnFocus:replayOrigin??document.activeElement,
-  labels:{finished:t(due.finished.titleKey+'Finished'),next:t(due.next.titleKey),copy:t('chapter.transitionCopy'),
-   explore:t('chapter.explore',{name:adventureDisplayName(due.pack,t)}),later:t(replay?'fact.close':'chapter.later'),skip:t('chapter.skip')},
+  theme:ending.theme,labels:ending.labels,
   onLater:done,
   onExplore:()=>{done();
    const overlay=document.getElementById('endgameOverlay');if(overlay)overlay.hidden=true;
@@ -6965,17 +6982,23 @@ function maybeShowChapterTransition(lastVictory=null){
  // QA stays silent, except in a prepared scenario made to check this very announcement.
  if(chapterPreview||qaActive&&!qaScenario)return false;
  const due=chapterTransitionDue({model:chapterMapModel(),progress:lumenProgress,quests:canonicalQuestList(),seen:chapterSeen});
- return due?showChapterTransition(due,false,lastVictory):false;
+ if(!due)return false;
+ // Announced in Mon ciel as soon as the drawings land, if the player is still there.
+ if(!chapterDrawingsReady(due,()=>{if(!document.getElementById('mapModal').hidden)maybeShowChapterTransition(lastVictory)}))return false;
+ return showChapterTransition(due,false,lastVictory);
 }
 // #1228: consult the same scene from Mon ciel without consulting or recording
 // the first-announcement marker. A live, completed chapter remains the authority.
-function chapterReplayModel(){
- return chapterTransitionDue({model:chapterMapModel(),progress:lumenProgress,quests:canonicalQuestList()});
+// #1266: with more than two chapters the replay names the chapter chosen in the menu.
+function chapterReplayModel(chapterId=null){
+ return chapterTransitionDue({model:chapterMapModel(),progress:lumenProgress,quests:canonicalQuestList(),chapterId});
 }
-function replayChapterTransition(origin){
+function replayChapterTransition(origin,chapterId=null){
  if(chapterCelebration.active())return false;
- const due=chapterReplayModel();
- return due?showChapterTransition(due,false,null,origin):false;
+ const due=chapterReplayModel(chapterId);
+ if(!due)return false;
+ if(!chapterDrawingsReady(due,()=>replayChapterTransition(origin,chapterId)))return true;
+ return showChapterTransition(due,false,null,origin);
 }
 function previewChapterTransition(){
  if(celebrated||pendingVictoryView||chapterCelebration.active())return false;
@@ -7099,7 +7122,7 @@ function ensureV2Sky(){
  // #1241: « Bienvenue dans Mon ciel » points at the real quest 1 (then quest 2 once).
  v2Sky=createV2Sky({document,t,getModel:v2SkyModel,getProgress:()=>lumenProgress,
  adventureRank:id=>v2AdventurePosition.load(id),onRender:()=>v2Shell.render(),
- chapterComplete:()=>!!chapterReplayModel(),onChapterReplay:replayChapterTransition,
+ chapterComplete:chapterId=>!!chapterReplayModel(chapterId),onChapterReplay:replayChapterTransition,
  onRanking:(pack,origin)=>ensureV2Competition().open({mode:'rankings',adventureId:pack.id,origin}),
  getSelectedConstellationId:()=>skyNavigation.selectedConstellation()?.id,
  getSelectedPackId:()=>{

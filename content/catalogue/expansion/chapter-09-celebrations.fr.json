@@ -9,7 +9,7 @@
   "title": "Au-delà des rêves",
   "direction": "Le mobile : les dix ciels pendent à des fils, se balancent, puis s'immobilisent un à un.",
   "storyboard": "Les dix rêves se reflètent dans l’eau sans perdre leurs différences. Une dernière lueur attend, immobile, que le joueur décide de regarder ou de partir.",
-  "closing": "Vous pouvez ouvrir les yeux. Rien ne s'en ira.",
+  "closing": "Tu peux ouvrir les yeux. Rien ne s'en ira.",
   "next": "Approcher L’Éternité"
  },
  "adventures": [
@@ -21,7 +21,7 @@
   {
    "id": "expansion-c09-p02",
    "fresco": "ring",
-   "line": "L'escalier ne mène nulle part. Vous y êtes."
+   "line": "L'escalier ne mène nulle part. Tu y es."
   },
   {
    "id": "expansion-c09-p03",
@@ -41,7 +41,7 @@
   {
    "id": "expansion-c09-p06",
    "fresco": "weave",
-   "line": "Vous avez vu les deux. Les deux étaient vrais."
+   "line": "Tu as vu les deux. Les deux étaient vrais."
   },
   {
    "id": "expansion-c09-p07",

@@ -9,11 +9,11 @@
   "title": "L’Éternité",
   "direction": "Le grand final : les dix chapitres du jeu reviennent en dix anneaux, du Ciel réel à L'Éternité, puis l'aube monte et les réunit en un seul ciel.",
   "storyboard": "Les dix aventures s’illuminent, puis les dix chapitres se déposent autour de la première étoile. Le dessin final s’arrête sur une respiration, avec « Revoir la célébration », « Revenir à Mon ciel » et aucun achat.",
-  "closing": "Tout le ciel est rallumé. Il est à vous.",
+  "closing": "Tout le ciel est rallumé. Il est à toi.",
   "next": "Revenir à Mon ciel",
   "grandFinale": {
    "title": "Le ciel entier",
-   "copy": "Dix chapitres, cent aventures moins une, et pas une étoile en trop. Vous avez rallumé tout le ciel de Lumen. Il restera allumé.",
+   "copy": "Dix chapitres, cent aventures moins une, et pas une étoile en trop. Tu as rallumé tout le ciel de Lumen. Il restera allumé.",
    "rings": 10
   }
  },

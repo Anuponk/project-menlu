@@ -629,7 +629,12 @@ export function createV2Sky({
     const blocks = chapterBlocks(catalogue);
     const current = button.dataset.chapter;
     const list = el('ul', 'v2-chapter-list');
+    // #1266: one closed chapter is named, the next to open. Those after it keep their
+    // name for later and wait with the chapters still to come.
+    const nextClosed = blocks.findIndex((block) => !block.item);
+    const waiting = blocks.filter((block, index) => !block.item && index !== nextClosed && block.chapter);
     blocks.forEach(({ id, chapter, label, item }, index) => {
+      if (!item && index !== nextClosed) return;
       const row = el('li', 'v2-chapter-item');
       row.dataset.chapter = id;
       if (!item) {
@@ -659,8 +664,11 @@ export function createV2Sky({
       go.addEventListener('click', () => goChapter(id, item));
       row.append(go);
       // #1228: the celebration of a finished chapter can be seen again from here.
-      const followed = !!chapter && blocks.some((other) => other.item && other.chapter?.number === chapter.number + 1);
-      if (scope.complete && followed && chapterComplete()) {
+      // #1265: the last chapter has its grand finale and no chapter after it.
+      const followed =
+        !!chapter &&
+        (!!chapter.finale || blocks.some((other) => other.item && other.chapter?.number === chapter.number + 1));
+      if (scope.complete && followed && chapterComplete(chapter.id)) {
         // Its own column: a short label under the « Célébration » heading, the full
         // sentence for assistive technologies.
         const replay = el('button', 'v2-chapter-replay', '✦ ' + t('chapter.replayShort'));
@@ -669,7 +677,7 @@ export function createV2Sky({
         replay.setAttribute('aria-haspopup', 'dialog');
         replay.addEventListener('click', () => {
           openChapterMenu(false, { focus: false });
-          onChapterReplay(button);
+          onChapterReplay(button, chapter.id);
         });
         row.append(replay);
       }
@@ -689,13 +697,16 @@ export function createV2Sky({
     const label = premiumBanner();
     const future = el('ol', 'v2-future-chapters');
     future.setAttribute('aria-label', t('chapter.upcoming'));
-    for (let number = CHAPTERS.length + 1; number <= PLANNED_CHAPTERS; number++) {
+    const upcoming = (number, copy) => {
       const item = el('li', 'v2-future-chapter');
       const mark = el('span', 'v2-future-chapter-mark', '?');
       mark.setAttribute('aria-hidden', 'true');
-      item.append(mark, el('strong', '', t('chapter.numbered', { number: ROMAN[number] })), el('span', '', t('chapter.mystery')));
+      item.append(mark, el('strong', '', t('chapter.numbered', { number: ROMAN[number] })), el('span', '', copy));
       future.append(item);
-    }
+    };
+    for (const { chapter } of waiting)
+      upcoming(chapter.number, t('chapter.opensAfter', { number: ROMAN[chapter.number - 1] }));
+    for (let number = CHAPTERS.length + 1; number <= PLANNED_CHAPTERS; number++) upcoming(number, t('chapter.mystery'));
     if (future.childElementCount) menu.append(future);
     if (label)
       menu.append(bannerButton(label, () => {
