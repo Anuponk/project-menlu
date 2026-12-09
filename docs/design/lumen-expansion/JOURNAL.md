@@ -231,3 +231,16 @@ Ordre de travail : grilles IV à X (en cours) → format compact et décodage �
 - **Grilles** : chapitres VII à X en génération dans le worktree `lumen-1249-grids` (chapitre VII, aventure 5 sur 10 vers 15 h). Pour chaque chapitre terminé : `node scripts/expansion-grids.mjs report --chapter N --deep`, `node scripts/build-expansion-grids.mjs --chapter N`, commit, report sur la branche d'intégration.
 - **Reste pour #1266** : fiches EN et ES des chapitres V à X (58 aventures), PR d'ouverture (migration des contrats par `--write`, origine 6, plafond de taille de profil, tests « dix chapitres »), mesure de performance avec les huit chapitres en aperçu, recette globale.
 - **Reste pour #1269** : chapitres VII à X, rapport final, ouverture groupée.
+
+## Point du 2026-12-09 (PR #1277 fusionnée, chapitres V à VII traduits, grilles du chapitre VII)
+
+- **PR #1277 fusionnée** (squash `85b06c0a`, contrôles requis verts sur le SHA exact `59059fc9`) : chaîne de traduction des fiches, chapitres III et IV en anglais et en espagnol, grilles du chapitre VI.
+- **Branche `feat/1266-cards-c05-c10`** (PR suivante) :
+  - **chapitres V, VI et VII traduits en entier** (300 fiches × 2 langues) ; `cards-languages.json` annonce désormais les chapitres III à VII en anglais et en espagnol ;
+  - deux coquilles corrigées dans le texte français source : « crurent » (C05-A05-K02) et « la jardinière » (C06-A06-K09) ;
+  - contrôle croisé hors dépôt : les seuls signalements restants sont des résumés un peu plus courts que l'original (fidèles) et le groupement des milliers (« 2 430 » en français, « 2,430 » en anglais, « 2430 » en espagnol selon la norme de la RAE) ;
+  - **chapitre VII** : 1 000 grilles, 6 116 500 paires comparées, 0 problème (`docs/validation/expansion-grids/chapter-07.md`).
+- **Grilles** : chapitre VIII en génération dans le worktree `lumen-1249-grids`, puis IX et X.
+- **Traductions** : chapitre VIII commencé hors dépôt (aventures 1 à 4 prêtes), puis IX et X.
+- **Reste pour #1266** : fiches EN et ES des chapitres VIII à X, PR d'ouverture (migration des contrats par `--write`, origine 6, plafond de taille de profil, tests « dix chapitres »), mesure de performance avec les huit chapitres en aperçu, recette globale.
+- **Reste pour #1269** : chapitres VIII à X, rapport final, ouverture groupée.
