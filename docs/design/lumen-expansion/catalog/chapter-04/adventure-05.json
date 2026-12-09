@@ -35,7 +35,7 @@
       "region": "Le Studio de Minuit · secteur Antenne-Vive (imaginaire)",
       "star": "Antenne-Vive",
       "legend": "Le jeune musicien avait parié qu'il ne laisserait aucune empreinte pendant le concert. Il posa ses clefs loin du boîtier et joua en laissant flotter ses mains. À une note aiguë, il remarqua que la main de sa mère, au premier rang, reproduisait exactement le geste opposé. Sans se voir, elle avait commencé à jouer aussi. Il déplaça l'antenne pour donner de la place à cet accompagnement. Au salut, il montra ses paumes : il n'avait rien touché, mais il avait rencontré quelqu'un.",
-      "trivia": "Sur un thérémine comme le modèle présenté par Moog, les deux antennes n'ont pas le même rôle : la tige sert à régler la hauteur du son, tandis que la boucle sert à régler le volume. On les commande en approchant les mains sans les toucher.",
+      "trivia": "Sur un thérémine, les deux antennes n'ont pas le même rôle : la tige sert à régler la hauteur du son, tandis que la boucle sert à régler le volume. On les commande en approchant les mains sans les toucher.",
       "anecdote": "Anecdote imaginaire : Le câble de l'appareil a été déroulé seulement après le salut, comme s'il attendait son propre solo.",
       "alt": "Boîtier bas, antenne fine qui monte à droite, boucle basse à gauche et deux contours de mains en suspens.",
       "paths": "M21 57 L79 57 87 66 84 78 17 78 14 67 Z M19 68 L84 68 M73 57 L74 24 78 20 80 24 80 58 M21 58 Q3 51 9 40 Q16 35 23 44 L30 55 M45 29 L36 32 31 28 39 23 39 12 43 12 45 21 51 16 54 18 49 25 57 24 59 28 51 33 Z M57 46 L63 42 60 36 63 34 68 39 68 47 62 52",
@@ -45,8 +45,8 @@
       ],
       "sources": [
         {
-          "title": "Moog · Manuel du thérémine à deux antennes",
-          "url": "https://api.moogmusic.com/sites/default/files/2018-09/Etherwave_Plus_Manual_Full.pdf#page=2"
+          "title": "Wikipédia : Thérémine",
+          "url": "https://fr.wikipedia.org/wiki/Th%C3%A9r%C3%A9mine"
         }
       ],
       "triviaType": "fact",
@@ -154,7 +154,7 @@
     },
     {
       "name": "Le Pad des doigts froids",
-      "latin": "Tabula Tactilis",
+      "latin": "Tabula Digitorum",
       "summary": "Une surface inclinée prend tout le poids d'une main timide.",
       "visual": "Surface tactile en perspective aux quatre coins coupés, grille de neuf carrés, traces en éventail sur la droite et petit voyant en haut.",
       "region": "Le Studio de Minuit · secteur Paume-Tiède (imaginaire)",

@@ -6,12 +6,12 @@
   "region": "Galerie des Images Comptées",
   "star": "Œil Gauche",
   "legend": "Un père voulut montrer la photographie de son bébé à une machine. La machine ne savait pas regarder : elle savait compter. Il découpa donc l'image en petites cases et demanda, pour chacune, clair ou sombre ? La machine répondit case après case, patiemment. À la fin, elle rendit une image faite de carreaux. De près, on ne voyait qu'un damier. Le père recula de trois pas, et son fils apparut. La grand-mère, appelée pour admirer, trouva l'enfant ressemblant, mais un peu carré du menton.",
-  "trivia": "En 1957, l'ingénieur américain Russell Kirsch réalise l'une des premières images numérisées : une photographie de son fils, découpée en 176 points de côté. Ces points sont les ancêtres des pixels.",
+  "trivia": "En 1957, un ingénieur américain réalise l'une des premières images numérisées : une photographie de son fils, découpée en 176 points de côté. Ces points sont les ancêtres des pixels.",
   "anecdote": "Anecdote imaginaire : la grand-mère demanda si l'on pouvait refaire la photo avec des carreaux plus petits.",
   "alt": "Cadre carré quadrillé en seize cases, deux yeux en losange dans les cases du haut et un sourire en chevron dans les cases du bas.",
   "sources": [
     {
-      "title": "Wikipédia : Russell Kirsch",
+      "title": "Wikipédia : première image numérisée (1957)",
       "url": "https://fr.wikipedia.org/wiki/Russell_Kirsch"
     }
   ],

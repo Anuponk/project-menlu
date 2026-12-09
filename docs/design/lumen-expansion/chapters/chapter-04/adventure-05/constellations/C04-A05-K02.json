@@ -6,13 +6,13 @@
   "region": "Le Studio de Minuit · secteur Antenne-Vive (imaginaire)",
   "star": "Antenne-Vive",
   "legend": "Le jeune musicien avait parié qu'il ne laisserait aucune empreinte pendant le concert. Il posa ses clefs loin du boîtier et joua en laissant flotter ses mains. À une note aiguë, il remarqua que la main de sa mère, au premier rang, reproduisait exactement le geste opposé. Sans se voir, elle avait commencé à jouer aussi. Il déplaça l'antenne pour donner de la place à cet accompagnement. Au salut, il montra ses paumes : il n'avait rien touché, mais il avait rencontré quelqu'un.",
-  "trivia": "Sur un thérémine comme le modèle présenté par Moog, les deux antennes n'ont pas le même rôle : la tige sert à régler la hauteur du son, tandis que la boucle sert à régler le volume. On les commande en approchant les mains sans les toucher.",
+  "trivia": "Sur un thérémine, les deux antennes n'ont pas le même rôle : la tige sert à régler la hauteur du son, tandis que la boucle sert à régler le volume. On les commande en approchant les mains sans les toucher.",
   "anecdote": "Anecdote imaginaire : Le câble de l'appareil a été déroulé seulement après le salut, comme s'il attendait son propre solo.",
   "alt": "Boîtier bas, antenne fine qui monte à droite, boucle basse à gauche et deux contours de mains en suspens.",
   "sources": [
     {
-      "title": "Moog · Manuel du thérémine à deux antennes",
-      "url": "https://api.moogmusic.com/sites/default/files/2018-09/Etherwave_Plus_Manual_Full.pdf#page=2"
+      "title": "Wikipédia : Thérémine",
+      "url": "https://fr.wikipedia.org/wiki/Th%C3%A9r%C3%A9mine"
     }
   ],
   "triviaType": "fact",

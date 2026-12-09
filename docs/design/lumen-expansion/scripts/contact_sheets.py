@@ -4,6 +4,7 @@ Top band: the ten finished figures, large. Middle band: the same at 72 px, the s
 of a small phone card. Bottom band: the ten reveal steps of each figure, cumulative.
     python scripts/contact_sheets.py            every chapter
     python scripts/contact_sheets.py 3 9        chapter 3, adventure 9
+    python scripts/contact_sheets.py overview   one PNG per chapter, 100 figures side by side
 """
 import sys
 from pathlib import Path
@@ -78,7 +79,33 @@ def sheet(adventure):
     return target
 
 
+def overview(ch):
+    """Every figure of a chapter on one sheet: a row per adventure, to spot look-alikes."""
+    cell, pad, left = 150, 8, 54
+    W = left + 10 * (cell + pad) + pad
+    H = 40 + len(ch["adventures"]) * (cell + 22) + pad
+    im = Image.new("RGB", (W, H), BG)
+    d = ImageDraw.Draw(im)
+    d.text((pad, 10), f'C{ch["number"]:02} · {ch["title"]} · vue générale', font=font(20), fill=(250, 241, 226))
+    for row, adventure in enumerate(ch["adventures"]):
+        y = 40 + row * (cell + 22)
+        d.text((pad, y + 60), f'A{adventure["order"]:02}', font=font(15), fill=(150, 160, 190))
+        for i, c in enumerate(adventure["constellations"]):
+            x = left + i * (cell + pad)
+            d.rectangle((x, y, x + cell, y + cell), outline=(40, 52, 84))
+            draw_figure(d, c, x + 6, y + 6, cell - 12)
+            d.text((x + 3, y + cell + 2), c["name"][:24], font=font(11), fill=(170, 178, 205))
+    OUT.mkdir(parents=True, exist_ok=True)
+    target = OUT / f'C{ch["number"]:02}-vue-ensemble.png'
+    im.quantize(64).save(target, optimize=True)
+    return target
+
+
 if __name__ == "__main__":
+    if len(sys.argv) > 1 and sys.argv[1] == "overview":
+        for ch in read_compiled():
+            print(overview(ch))
+        sys.exit(0)
     chapter = int(sys.argv[1]) if len(sys.argv) > 1 else None
     number = int(sys.argv[2]) if len(sys.argv) > 2 else None
     for ch in read_compiled():

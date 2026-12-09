@@ -14,7 +14,7 @@
       "region": "Couloir des Portes Communicantes",
       "star": "Nœud du Centre",
       "legend": "Dans un grand laboratoire, les chercheurs perdaient leurs papiers. Chacun rangeait à sa façon, dans sa langue, sur sa machine. La secrétaire du troisième étage, Odile, passait ses journées à dire : « C'est chez Untel, bureau douze, deuxième tiroir. » Un jeune collègue l'écouta faire et nota que la réponse était toujours un chemin, jamais un lieu. Il imagina des pages où l'on mettrait le chemin dans le mot lui-même. On toucherait le mot, on arriverait. Odile trouva l'idée bonne, et demanda qui rangerait les chemins.",
-      "trivia": "En 1989, au CERN, près de Genève, l'informaticien britannique Tim Berners-Lee propose un système de documents reliés entre eux par des liens : le World Wide Web. En 1993, le CERN en verse la technologie dans le domaine public.",
+      "trivia": "Un lien hypertexte relie un mot ou une image à un autre document. L'idée d'un texte ainsi ramifié a été formulée dans les années 1960, bien avant la naissance du Web au CERN, en 1989.",
       "anecdote": "Anecdote imaginaire : le deuxième tiroir du bureau douze est resté vide, par principe.",
       "alt": "Toile à huit rayons partant du centre, un anneau octogonal intérieur fermé et un anneau extérieur en deux moitiés ouvertes.",
       "paths": "M50 50 L50 8 M50 50 L80 20 M50 50 L92 50 M50 50 L80 80 M50 50 L50 92 M50 50 L20 80 M50 50 L8 50 M50 50 L20 20 M50 30 L64 36 L70 50 L64 64 L50 70 L36 64 L30 50 L36 36 Z M50 14 L75 25 L86 50 L75 75 M50 86 L25 75 L14 50 L25 25",
@@ -24,8 +24,8 @@
       ],
       "sources": [
         {
-          "title": "Wikipédia : World Wide Web",
-          "url": "https://fr.wikipedia.org/wiki/World_Wide_Web"
+          "title": "Wikipédia : Hypertexte",
+          "url": "https://fr.wikipedia.org/wiki/Hypertexte"
         }
       ],
       "triviaType": "fact",
@@ -39,7 +39,7 @@
       "region": "Guichet des Lettres sans Timbre",
       "star": "Boucle Haute",
       "legend": "Le signe dormait sur le clavier depuis des années, entre deux touches utiles. Personne ne s'en servait. Les comptables l'avaient employé autrefois pour dire « à tel prix », puis l'avaient oublié. Un soir, un ingénieur chercha un caractère qui ne figurait dans aucun nom de personne, pour séparer le destinataire de sa machine. Son doigt s'arrêta sur le petit escargot. Le signe, réveillé en sursaut, se retrouva du jour au lendemain dans toutes les adresses du monde. Il n'a pas eu une minute de repos depuis.",
-      "trivia": "En 1971, l'ingénieur américain Ray Tomlinson envoie le premier courrier électronique entre deux ordinateurs reliés en réseau. Il choisit le signe @ pour séparer le nom de la personne de celui de sa machine.",
+      "trivia": "En 1971, un ingénieur américain envoie le premier courrier électronique entre deux ordinateurs reliés en réseau. Il choisit le signe @ pour séparer le nom de la personne de celui de sa machine.",
       "anecdote": "Anecdote imaginaire : les touches voisines, jalouses, se coincent un peu plus souvent.",
       "alt": "Grand signe arobase, rond central fermé et longue boucle qui l'entoure, deux petites boîtes carrées en bas reliées par quatre tirets.",
       "paths": "M40 44 Q40 34 50 34 Q60 34 60 44 Q60 54 50 54 Q40 54 40 44 Z M60 34 L60 52 Q62 58 68 56 Q78 52 78 40 Q78 14 50 14 Q22 14 22 44 Q22 72 50 72 Q64 72 72 66 M4 84 L16 84 L16 94 L4 94 Z M84 84 L96 84 L96 94 L84 94 Z M22 89 L32 89 M38 89 L48 89 M54 89 L64 89 M70 89 L80 89",
@@ -64,7 +64,7 @@
       "region": "Établi des Mains Guidées",
       "star": "Bout du Fil",
       "legend": "Le menuisier du laboratoire reçut un jour une commande étrange : une boîte de la taille d'une main, creuse, avec deux roulettes. On ne lui dit pas à quoi elle servirait. Il la fit en beau bois, bien poncé, parce qu'il ne savait pas travailler autrement. Quand les ingénieurs y ajoutèrent un fil, sa fille, Abigail, s'écria que cela ressemblait à une souris. Les ingénieurs cherchaient un nom sérieux. Ils n'en trouvèrent pas de meilleur. Le menuisier, lui, demanda seulement si l'on voulait qu'il fabrique aussi le chat.",
-      "trivia": "La première souris d'ordinateur, imaginée par Douglas Engelbart et construite par Bill English dans les années 1960, était un boîtier de bois monté sur deux roues. Elle fut présentée au public en 1968.",
+      "trivia": "La première souris d'ordinateur, conçue dans les années 1960 par une équipe de chercheurs américains, était un boîtier de bois monté sur deux roues. Elle fut présentée au public en 1968.",
       "anecdote": "Anecdote imaginaire : Abigail garda la chute de bois, qui avait la forme d'un morceau de fromage.",
       "alt": "Boîtier trapézoïdal vu de dessus avec un bouton carré et deux veines de bois, une roue dessous, une roue sur le côté et un long fil ondulant vers le haut.",
       "paths": "M24 40 L70 40 L76 72 L20 72 Z M60 44 L66 44 L67 51 L61 51 Z M30 56 L56 56 M28 64 L62 64 M26 72 Q26 82 34 82 Q42 82 42 72 M75 56 Q85 56 85 64 Q85 72 76 71 M46 40 Q40 28 50 22 Q62 16 54 5",
@@ -114,7 +114,7 @@
       "region": "Passage des Deux Réponses",
       "star": "Poignée du Levier",
       "legend": "Un gardien de phare, Octave, n'avait pour parler au continent qu'une lampe et un volet. Ouvert, fermé. Il crut d'abord qu'on ne pouvait rien dire avec si peu. Puis il s'aperçut qu'en posant bien ses questions, deux réponses suffisaient à tout : la tempête vient-elle ? Faut-il du pain ? L'enfant est-il né ? Il finit par envoyer ainsi des lettres entières, lentement, éclat après éclat. Sa femme, sur la côte, les lisait en tricotant. Elle répondait avec le volet de la cuisine. Ils ne se sont jamais dit autant de choses.",
-      "trivia": "En 1948, le mathématicien américain Claude Shannon publie une théorie mathématique de la communication. Il y emploie le mot « bit » pour désigner la plus petite unité d'information : un choix entre deux valeurs, notées 0 et 1.",
+      "trivia": "En 1948 paraît une théorie mathématique de la communication. Le mot « bit » y désigne la plus petite unité d'information : un choix entre deux valeurs, notées 0 et 1.",
       "anecdote": "Anecdote imaginaire : le volet de la cuisine grinçait, ce qui ajoutait une ponctuation.",
       "alt": "Grand zéro ovale à gauche, grand chiffre un sur son socle à droite, interrupteur à levier incliné au centre avec une poignée en losange, ligne de sol.",
       "paths": "M10 30 Q10 14 22 14 Q34 14 34 30 L34 62 Q34 78 22 78 Q10 78 10 62 Z M72 24 L84 14 L84 78 M74 78 L94 78 M42 56 L62 56 L62 70 L42 70 Z M52 60 L63 34 M60 30 L64 26 L68 30 L64 34 Z M6 90 L94 90",
@@ -139,7 +139,7 @@
       "region": "Armoire des Pannes Célèbres",
       "star": "Tête du Papillon",
       "legend": "La grande machine à calculer s'arrêta un soir sans raison. On vérifia les câbles, les lampes, les additions. Rien. Une technicienne, Winifred, eut l'idée d'ouvrir les armoires une à une et d'y regarder avec une lampe de poche. Dans la dix-septième, entre deux contacts, elle trouva le coupable : un papillon de nuit, attiré par la tiédeur. Elle le retira à la pince à épiler, avec les égards dus à un collègue. La machine repartit. On colla le papillon dans le cahier, à la date du jour, avec la mention de sa faute.",
-      "trivia": "Le 9 septembre 1947, l'équipe de l'informaticienne Grace Hopper trouve un papillon de nuit coincé dans un relais du calculateur Harvard Mark II. L'insecte fut collé dans le journal de bord de la machine.",
+      "trivia": "Le 9 septembre 1947, des informaticiens trouvent un papillon de nuit coincé dans un relais du calculateur Harvard Mark II. L'insecte fut collé dans le journal de bord de la machine.",
       "anecdote": "Anecdote imaginaire : Winifred laissa ensuite une veilleuse dehors, pour les papillons suivants.",
       "alt": "Page rectangulaire à quatre lignes d'écriture, papillon aux quatre ailes ouvertes et deux antennes au centre, bande de ruban adhésif en travers d'une aile.",
       "paths": "M12 8 L88 8 L88 92 L12 92 Z M20 20 L80 20 M20 29 L60 29 M20 77 L80 77 M20 85 L56 85 M50 42 L50 62 M50 47 L32 37 L28 52 L50 54 M50 47 L68 37 L72 52 L50 54 M50 55 L38 66 L50 61 M50 55 L62 66 L50 61 M50 42 L44 35 M50 42 L56 35 M54 38 L78 38 L78 46 L60 46",
@@ -199,8 +199,8 @@
       ],
       "sources": [
         {
-          "title": "Wikipédia : TAT-8",
-          "url": "https://fr.wikipedia.org/wiki/TAT-8"
+          "title": "Wikipedia : TAT-8",
+          "url": "https://en.wikipedia.org/wiki/TAT-8"
         }
       ],
       "triviaType": "fact",
@@ -214,7 +214,7 @@
       "region": "Galerie des Images Comptées",
       "star": "Œil Gauche",
       "legend": "Un père voulut montrer la photographie de son bébé à une machine. La machine ne savait pas regarder : elle savait compter. Il découpa donc l'image en petites cases et demanda, pour chacune, clair ou sombre ? La machine répondit case après case, patiemment. À la fin, elle rendit une image faite de carreaux. De près, on ne voyait qu'un damier. Le père recula de trois pas, et son fils apparut. La grand-mère, appelée pour admirer, trouva l'enfant ressemblant, mais un peu carré du menton.",
-      "trivia": "En 1957, l'ingénieur américain Russell Kirsch réalise l'une des premières images numérisées : une photographie de son fils, découpée en 176 points de côté. Ces points sont les ancêtres des pixels.",
+      "trivia": "En 1957, un ingénieur américain réalise l'une des premières images numérisées : une photographie de son fils, découpée en 176 points de côté. Ces points sont les ancêtres des pixels.",
       "anecdote": "Anecdote imaginaire : la grand-mère demanda si l'on pouvait refaire la photo avec des carreaux plus petits.",
       "alt": "Cadre carré quadrillé en seize cases, deux yeux en losange dans les cases du haut et un sourire en chevron dans les cases du bas.",
       "paths": "M14 14 L86 14 L86 86 L14 86 Z M32 14 L32 86 M50 14 L50 86 M68 14 L68 86 M14 32 L86 32 M14 50 L86 50 M14 68 L86 68 M41 37 L45 41 L41 45 L37 41 Z M59 37 L63 41 L59 45 L55 41 Z M36 56 L50 64 L64 56",
@@ -224,7 +224,7 @@
       ],
       "sources": [
         {
-          "title": "Wikipédia : Russell Kirsch",
+          "title": "Wikipédia : première image numérisée (1957)",
           "url": "https://fr.wikipedia.org/wiki/Russell_Kirsch"
         }
       ],
@@ -239,7 +239,7 @@
       "region": "Bureau des Mots à Naître",
       "star": "Rond du O",
       "legend": "Une machine était arrivée d'ailleurs avec un nom étranger que personne n'aimait. On écrivit à un vieux professeur de latin pour lui demander mieux. Il chercha longtemps dans ses livres. Il voulait un mot qui dise que la machine mettait de l'ordre, sans prétendre qu'elle pensait. Sa petite-fille, Clémence, jouait sous le bureau à ranger des boutons par couleur. Il la regarda faire. Il prit sa plume. Le mot tenait en quatre syllabes. Il le glissa dans l'enveloppe, s'excusa d'avance s'il ne plaisait pas, et retourna à ses boutons.",
-      "trivia": "Le mot « ordinateur » est proposé en 1955 par le latiniste Jacques Perret, professeur à la Sorbonne, à qui l'on avait demandé un équivalent français de l'anglais « computer ».",
+      "trivia": "Le mot « ordinateur » est proposé en 1955 par un professeur de lettres latines de la Sorbonne, à qui l'on avait demandé un équivalent français de l'anglais « computer ».",
       "anecdote": "Anecdote imaginaire : Clémence affirme encore que le mot vient d'elle, et des boutons bleus.",
       "alt": "Feuille dépassant d'une enveloppe ouverte, deux lignes d'écriture et un grand O rond sur la feuille, rabats de l'enveloppe en chevrons.",
       "paths": "M26 52 L26 8 L74 8 L74 52 M34 17 L66 17 M34 25 L66 25 M42 40 Q42 32 50 32 Q58 32 58 40 Q58 48 50 48 Q42 48 42 40 Z M10 52 L90 52 L90 92 L10 92 Z M10 52 L50 74 L90 52 M10 92 L38 68 M90 92 L62 68",

@@ -115,3 +115,11 @@ node scripts/expansion-grids.mjs status
 2. P1 #1241 — mode découverte de Mon ciel (prochaine quête calculée dynamiquement, tooltip badges différé) ;
 3. P1 #1240 — boutique : diagnostic de l'achat impossible, aventures verrouillées avec la même structure que les déverrouillées ;
 4. autres tickets `to-do` par priorité. Une seule PR applicative active, V2 uniquement, pas de modification des prix, tickets issus d'une recette KO → `to-be-tested` après livraison. Bilan final attendu.
+
+## Point du 2026-12-09 (fin du lot contenu)
+
+- **#1263** : 16/16 aventures nouvelles écrites et dessinées. 80 aventures, 800 constellations, 8 000 étapes. Outils portés à 10 aventures par chapitre. `validate.py --strict --documents` : 0 erreur, 0 paire proche.
+- **#1264** : audit fait. 34 fiches corrigées (31 pour la règle personnes/œuvres/marques, 3 doublons). Voir `validation/registre-droits.md` et `validation/rapport-audit-1264.md`. Vues d'ensemble par chapitre : `validation/planches/CNN-vue-ensemble.png` (`contact_sheets.py overview`).
+- Restes connus : 30 liens `whc.unesco.org` à contrôler à la main ; 4 tracés perfectibles ; storyboards et captures de maquettes pas encore régénérés à 800 ; atlas PDF/HTML et archives générés sur le poste mais ignorés par git (à joindre à une pré-version GitHub).
+- **Grilles (#1267)** : worktree `feat/1267-expansion-grids`. Préchauffe `warm` en cours, 17 aventures sur 80 traitées ; compter plusieurs heures. Ensuite `generate --chapter 3` à `10`, puis commandes `audit` et `report` à écrire.
+- Reste du chantier : #1265 moteur de célébrations, #1266 intégration V2 (format de sauvegarde, chargement par chapitre, contrats serveur, drapeau d'activation), #1268/#1269 grilles et recette, ouverture groupée.

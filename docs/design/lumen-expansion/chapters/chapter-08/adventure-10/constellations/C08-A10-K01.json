@@ -6,13 +6,13 @@
   "region": "Couloir des Portes Communicantes",
   "star": "Nœud du Centre",
   "legend": "Dans un grand laboratoire, les chercheurs perdaient leurs papiers. Chacun rangeait à sa façon, dans sa langue, sur sa machine. La secrétaire du troisième étage, Odile, passait ses journées à dire : « C'est chez Untel, bureau douze, deuxième tiroir. » Un jeune collègue l'écouta faire et nota que la réponse était toujours un chemin, jamais un lieu. Il imagina des pages où l'on mettrait le chemin dans le mot lui-même. On toucherait le mot, on arriverait. Odile trouva l'idée bonne, et demanda qui rangerait les chemins.",
-  "trivia": "En 1989, au CERN, près de Genève, l'informaticien britannique Tim Berners-Lee propose un système de documents reliés entre eux par des liens : le World Wide Web. En 1993, le CERN en verse la technologie dans le domaine public.",
+  "trivia": "Un lien hypertexte relie un mot ou une image à un autre document. L'idée d'un texte ainsi ramifié a été formulée dans les années 1960, bien avant la naissance du Web au CERN, en 1989.",
   "anecdote": "Anecdote imaginaire : le deuxième tiroir du bureau douze est resté vide, par principe.",
   "alt": "Toile à huit rayons partant du centre, un anneau octogonal intérieur fermé et un anneau extérieur en deux moitiés ouvertes.",
   "sources": [
     {
-      "title": "Wikipédia : World Wide Web",
-      "url": "https://fr.wikipedia.org/wiki/World_Wide_Web"
+      "title": "Wikipédia : Hypertexte",
+      "url": "https://fr.wikipedia.org/wiki/Hypertexte"
     }
   ],
   "triviaType": "fact",

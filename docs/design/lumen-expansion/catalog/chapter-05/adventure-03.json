@@ -40,8 +40,8 @@
       "region": "Théâtre des Gestes",
       "star": "Pause-Bronze",
       "legend": "Le tapis de l’usine de carton roulait trop vite. On proposa aux ouvriers de s’entraîner le dimanche, puis d’acheter des chaussures spéciales. Umé posa simplement sa clef au bout de la table et sortit manger sa soupe. La machine eut quelques secondes pour réaliser qu’elle ne pouvait pas continuer seule. Lorsque chacun reprit sa place, la clef resta en travers, comme un trait d’union entre le repas et le travail.",
-      "trivia": "Dans Les Temps modernes, le personnage joué par Charlie Chaplin est notamment confronté à une chaîne de travail au rythme éprouvant. La fiche du film décrit son métier de répétition : il doit serrer des boulons sur un tapis en mouvement.",
-      "anecdote": "Aucun personnage du film ne figure dans le dessin, qui imagine une autre machine et une autre histoire.",
+      "trivia": "Le travail à la chaîne répartit la fabrication en gestes simples, répétés par des ouvriers devant lesquels les pièces défilent. Il s’est généralisé dans l’industrie au début du XXe siècle.",
+      "anecdote": "Dans l’atelier fictif, la clef ne serre aucun boulon : elle sert seulement à remonter la pause de midi.",
       "alt": "Une chaîne inclinée à trois rouleaux et un outil en clef ouvert, suspendu au-dessus de son extrémité.",
       "paths": "M9 65 72 43 89 47 94 58 88 67 21 86 12 83 7 76Z M9 65 23 69 89 47 M23 69 27 76 88 58 M27 76 21 86 M43 62 47 70 45 80 M62 56 66 64 65 72 M23 21 31 18 38 22 37 29 30 27 27 32 31 37 38 36 42 29 60 43 65 41 65 36 45 21 41 14 29 12Z",
       "focus": [
@@ -50,8 +50,8 @@
       ],
       "sources": [
         {
-          "title": "Charlie Chaplin, synopsis officiel des Temps modernes",
-          "url": "https://charliechaplin.com/en/films/6-Modern-Times/articles/11-Modern-Times-Synopsis"
+          "title": "Wikipédia : Travail à la chaîne",
+          "url": "https://fr.wikipedia.org/wiki/Travail_%C3%A0_la_cha%C3%AEne"
         }
       ],
       "triviaType": "fact",
@@ -66,7 +66,7 @@
       "region": "Rue des Petites Scènes",
       "star": "Ruban-Haut",
       "legend": "Ina ne voulait pas danser devant tout le monde. Son camarade souleva le bas du rideau, assez pour montrer la trace de deux pas seulement. Ils répétèrent leur petit passage en laissant les chaussures parler. Le public aperçut une boucle, deux talons, puis du velours. Lorsque le rideau s’ouvrit enfin, ils ne dansaient plus : les deux pans prenaient le relais dans l’air tiède de la salle.",
-      "trivia": "Le National Museum of American History conserve une archive filmée intitulée Joséphine Baker à Paris, dans une collection documentant notamment la danse, le jazz et leurs lieux de représentation.",
+      "trivia": "Le music-hall est un spectacle de variétés mêlant chansons, danses et numéros visuels. À Paris, il a connu son âge d’or pendant l’entre-deux-guerres.",
       "anecdote": "L’invitation fictive promettait un spectacle pour velours, deux paires de chaussures et personne d’autre.",
       "alt": "Un rideau relevé à gauche et flottant à droite dégage une large piste de danse elliptique.",
       "paths": "M7 10 92 10 94 16 6 16Z M12 16 C15 38 33 37 26 51 Q17 63 13 83 L21 82 30 76 39 75 32 66 38 60 36 49 Q43 33 47 16 M47 16 Q57 26 69 29 Q80 39 82 49 L75 62 82 84 89 80 96 83 Q93 63 89 54 Q96 30 90 16 M25 52 36 49 37 55 29 58 25 52 M75 62 85 57 90 62 81 67Z M41 77 Q60 68 74 80 Q68 90 49 90 L40 85Z",
@@ -76,8 +76,8 @@
       ],
       "sources": [
         {
-          "title": "National Museum of American History, Joséphine Baker à Paris",
-          "url": "https://www.americanhistory.si.edu/ne/collections/archival-item/sova-nmah-ac-0491-ref3141"
+          "title": "Wikipédia : Music-hall",
+          "url": "https://fr.wikipedia.org/wiki/Music-hall"
         }
       ],
       "triviaType": "fact",

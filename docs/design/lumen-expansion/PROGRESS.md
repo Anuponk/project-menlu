@@ -27,3 +27,17 @@ Main observée au démarrage : `13c024ee17df4a62b631b461b0eb54a0a841a906` (non m
 - Relecture éditoriale et culturelle indépendante ; valider en particulier l’usage commercial des symboles rattachés à des personnes, bâtiments, genres ou œuvres. Aucun avis juridique ni autorisation de tiers n’est revendiqué.
 - Recette sur Android/iPhone physiques, lecteur d’écran et mouvement réduit en intégration réelle. Ce chantier n’a pas activé la navigation ou les célébrations dans Lumen.
 - Grilles, difficulté, modèle de récompenses réel, marketing, activation et prix : hors périmètre. Aucun changement de compte, base de données, droits Premium, progression, chapitre I/II, V1, merge ou déploiement.
+
+## Extension à 800 constellations (9 décembre 2026)
+
+Le tableau ci-dessus décrit l'état initial à 640. État actuel :
+
+| Jalon | État vérifié | Preuve |
+|---|---|---|
+| Catalogue | 80 aventures, 800 constellations, noms, noms latins et étoiles tous distincts | 10 fichiers d'aventure par chapitre ; 16 aventures nouvelles (A09 et A10 de chaque chapitre) |
+| Production | 800 fiches, 800 SVG, 8 000 étapes | `validate.py --strict --documents` : 0 erreur, 0 paire proche, 34 538 étoiles |
+| Atlas | 8 volumes, atlas global 394 pages, recueil 890 pages, HTML autonome | générés sur le poste, hors dépôt (voir `.gitignore`) |
+| Audit #1264 | 34 fiches corrigées, 198 rubriques factuelles relues | [rapport](validation/rapport-audit-1264.md), [registre des droits](validation/registre-droits.md) |
+| Revue visuelle | 80 planches d'aventure et 8 vues d'ensemble lues | `validation/planches/` |
+
+Non refait à 800 : storyboards et captures de maquettes ; test Chromium de l'atlas HTML.

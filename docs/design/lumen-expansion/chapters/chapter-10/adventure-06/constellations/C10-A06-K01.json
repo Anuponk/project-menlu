@@ -6,12 +6,12 @@
   "region": "Pli des Départs Si Proches",
   "star": "Écart-Premier",
   "legend": "Deux apprentis tirèrent chacun un fil sur la même grande table. La différence de départ tenait dans l’épaisseur d’un ongle. Au premier virage leurs fils semblaient n’en faire qu’un. Plusieurs virages plus loin, ils durent marcher vers des côtés différents pour retrouver leurs extrémités. L’un accusa la table ; l’autre mesura de nouveau le tout premier écart. Au lieu de réunir les fils, ils conservèrent leurs deux tracés pour montrer à quels moments il devenait de plus en plus difficile de deviner ce qui allait suivre.",
-  "trivia": "Le météorologue Edward Lorenz a montré que certains systèmes régis par des règles peuvent être très sensibles à de petits écarts de départ. Le tracé l’illustre sans reproduire une simulation.",
+  "trivia": "Dans les années 1960, un météorologue a montré que certains systèmes régis par des règles simples peuvent être très sensibles à de petits écarts de départ. Le tracé l’illustre sans reproduire une simulation.",
   "anecdote": "Les apprentis et leurs deux fils ne constituent pas une expérience scientifique ; ils appartiennent au conte.",
   "alt": "Deux courbes partent côte à côte puis se déploient en deux boucles nettement différentes.",
   "sources": [
     {
-      "title": "MIT : Edward Lorenz et la théorie du chaos",
+      "title": "MIT : aux origines de la théorie du chaos",
       "url": "https://news.mit.edu/2008/obit-lorenz-0416"
     }
   ],

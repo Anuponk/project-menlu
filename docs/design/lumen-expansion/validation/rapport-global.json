@@ -19,7 +19,7 @@
     "Lumen-Atlas-Chapitre-04.pdf": {
       "pages": 49,
       "IDs": 100,
-      "octets": 1220044
+      "octets": 1220069
     },
     "Lumen-Atlas-Chapitre-05.pdf": {
       "pages": 46,
@@ -29,7 +29,7 @@
     "Lumen-Atlas-Chapitre-06.pdf": {
       "pages": 53,
       "IDs": 100,
-      "octets": 1286326
+      "octets": 1286372
     },
     "Lumen-Atlas-Chapitre-07.pdf": {
       "pages": 47,
@@ -54,12 +54,12 @@
     "Lumen-Atlas-Complet-Chapitres-03-10.pdf": {
       "pages": 394,
       "IDs": 800,
-      "octets": 9244261
+      "octets": 9244325
     },
     "Lumen-Recueil-Fiches-Chapitres-03-10.pdf": {
       "pages": 890,
       "IDs": 800,
-      "octets": 15903276
+      "octets": 15901835
     }
   },
   "erreurs": [],

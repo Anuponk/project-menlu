@@ -14,7 +14,7 @@
       "region": "La Corniche des Amplis · secteur Chevalet-Rose (imaginaire)",
       "star": "Chevalet-Rose",
       "legend": "Dans la première loge, une sangle de guitare refusait de faire le tour d'une épaule. Le musicien approcha de la porte, prit appui sur le chambranle et présenta son instrument de biais. Le corps passa; le manche resta un instant sur le côté, d'où cette inclinaison que l'on reconnaît parmi les étoiles. Le public des deux premières rangées reçut la guitare sur les mains. Pour le remercier, il joua les deux notes qu'il n'avait encore jamais osé mettre dans sa chanson.",
-      "trivia": "Dans la collection du Smithsonian, le modèle Slingerland Songster témoigne des débuts de la guitare électrique de forme espagnole : un corps et un manche que l'on peut tenir devant soi, plutôt qu'à plat sur les genoux.",
+      "trivia": "La guitare électrique apparaît dans les années 1930. Des microphones placés sous les cordes transforment leurs vibrations en signal électrique, qu'un amplificateur rend ensuite audible.",
       "anecdote": "Anecdote imaginaire : La sangle tient maintenant avec un nœud que les voisins du premier rang apprennent à faire seuls.",
       "alt": "Guitare électrique générique en diagonale, deux cornes asymétriques, deux micros rectangulaires et long manche rayé de frettes.",
       "paths": "M10 73 Q7 60 17 52 L31 50 38 32 43 35 45 45 78 13 90 8 96 16 87 25 58 55 58 62 65 67 61 74 50 72 46 84 Q25 99 10 73 Z M22 65 L30 57 37 64 29 72 Z M31 72 L40 63 47 70 38 78 Z M46 51 L81 18 M64 33 L70 39 M71 26 L77 32 M78 20 L84 26",
@@ -24,8 +24,8 @@
       ],
       "sources": [
         {
-          "title": "Smithsonian · Slingerland Songster Electric Guitar",
-          "url": "https://www.americanhistory.si.edu/collections/object/nmah_608102"
+          "title": "Wikipédia : Guitare électrique",
+          "url": "https://fr.wikipedia.org/wiki/Guitare_%C3%A9lectrique"
         }
       ],
       "triviaType": "fact",
