@@ -51,6 +51,14 @@ try {
     await navigateAndWait({ send, evaluate }, 'Page.navigate', { url: 'http://127.0.0.1:' + appServer.address().port + '/' });
     await until(`!!window.lumenDiagnostics&&document.getElementById('mobileAuthStatus').textContent.includes('Progression synchronis')`, 'hydrated');
     await acknowledgeLearningMilestones(evaluate);
+    // The startup sync may still send one last save after « synchronisée » (seen on slow
+    // runners once chapters III to X are published): measure once writes have settled.
+    for (let last = -1, still = 0; still < 8; ) {
+      const now = await evaluate('window.__server.accounts.admin.writes');
+      still = now === last ? still + 1 : 0;
+      last = now;
+      await new Promise((r) => setTimeout(r, 250));
+    }
     const before = await evaluate(`({local:localStorage.getItem('lumenProgressV1'),writes:window.__server.accounts.admin.writes,attempt:localStorage.getItem('lumenActiveAttemptV1')})`);
     // Leftovers of a previous quest review, exactly as on the phone capture.
     await evaluate(`(()=>{document.getElementById('skyRevealTime').textContent='Pas encore de temps officiel sur cette version de la grille';document.getElementById('skyRevealPerformance').classList.add('victory-performance-ranked');const r=document.getElementById('skyRevealRank');r.hidden=false;r.innerHTML='<strong>Pas encore classé</strong>'})()`);
