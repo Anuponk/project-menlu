@@ -128,12 +128,26 @@ export function normalizeEntitlements(rows=[]){
   .map(String));
 }
 
+// #1266: the adventures a stable-quest store has started, read once per store. A store is
+// never changed in place (every write replaces it), and reading all of it again for each
+// adventure cost seconds once a save held a thousand quests.
+const startedPacks=new WeakMap();
+function canonicalStartedPacks(rows){
+ if(!rows||typeof rows!=="object")return new Set();
+ let packs=startedPacks.get(rows);
+ if(!packs){
+  packs=new Set();
+  for(const [id,value] of Object.entries(rows))if(value?.solved){const packId=cataloguePackForQuestId(id);if(packId)packs.add(packId)}
+  startedPacks.set(rows,packs);
+ }
+ return packs;
+}
 export function hasPackAccess(pack,entitlements=[],progress={},attempt=null){
  if(!pack)return false;
  if(pack.access==="included"||pack.kind==="base")return true;
  const questIndices=pack.questIndices||[];
- const started=Object.keys(progress.solved||{}).some(key=>progress.solved[key]&&questIndices.includes(Number(key)));
- const canonicalStarted=Object.entries(progress.canonicalQuestState??{}).some(([id,value])=>value?.solved&&cataloguePackForQuestId(id)===pack.id);
+ const started=questIndices.length>0&&Object.keys(progress.solved||{}).some(key=>progress.solved[key]&&questIndices.includes(Number(key)));
+ const canonicalStarted=canonicalStartedPacks(progress.canonicalQuestState).has(pack.id);
  const active=attempt?.startedAt&&attempt.mode!=="challenge"&&(questIndices.includes(Number(attempt.questId)-1)||cataloguePackForQuestId(attempt.questId)===pack.id);
  return normalizeEntitlements(entitlements).has(pack.id)||!!started||canonicalStarted||!!active||(Array.isArray(progress.legacyAdventureAccess)&&progress.legacyAdventureAccess.includes(pack.id));
 }

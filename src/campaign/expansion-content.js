@@ -173,6 +173,8 @@ export function expansionContent(publication) {
             questCount: EXPANSION_SHAPE.quests,
             questIndices: Object.freeze([]),
             canonicalOnly: true,
+            // Drawn step by step from its own file: it has no historical star shape.
+            expansion: true,
             displayOrder: k,
           }),
         );

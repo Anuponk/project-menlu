@@ -12,14 +12,20 @@ function copy(profile){
  if(!profile||typeof profile!=="object"||Array.isArray(profile))throw Error("Invalid profile");
  return structuredClone(profile);
 }
+// #1266: a store is checked once. Every write replaces the store by a new object
+// (copy on write, here and in quest-victory.js), so a store already checked has not
+// changed; checking all of it again for each quest read cost seconds on a long save.
+const checkedStores=new WeakSet();
 function savedEntries(profile){
  const rows=profile.canonicalQuestState??{};
  if(!rows||typeof rows!=="object"||Array.isArray(rows))throw Error("Invalid stable quest state");
+ if(checkedStores.has(rows))return rows;
  for(const id of Object.keys(rows)){
   const quest=canonicalQuestById(id);
   if(!quest)throw Error("Unknown stable quest state: "+id);
   if(quest.legacyIndex!==null)throw Error("Historic quest written into new stable store: "+id);
  }
+ checkedStores.add(rows);
  return rows;
 }
 export function questIsCompleted(profile,questId){
