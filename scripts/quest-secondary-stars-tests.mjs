@@ -7,6 +7,7 @@ import {astronomicalPrimarySvg,astronomicalIllumination} from '../src/ui/astrono
 import {verifiedAstronomicalFigure} from '../src/ui/astronomical-catalogue.js';
 import {secondaryStarPositions} from '../src/ui/quest-secondary-stars.js';
 import {readFileSync} from 'node:fs';
+import {expansionFigures} from '../src/campaign/expansion-figure-store.js';
 
 const small={id:'real-adventure-03-new-01'},large=CONTENT_CONSTELLATIONS.find(c=>verifiedAstronomicalFigure(c)?.iau==='Ori');
 test('no crowns and no unnecessary decorative stars when real points cover all victories',()=>{
@@ -24,12 +25,15 @@ test('no crowns and no unnecessary decorative stars when real points cover all v
   assert.equal(JSON.stringify(figure),before,'Real astronomical source must remain immutable');
  }
 });
-test('every victory changes the sky, with real stars first and only surplus secondary stars',()=>{
+test('every victory changes the sky, with real stars first and only surplus secondary stars',async()=>{
+ // #1266: the drawings of chapters III to X, once published, arrive one chapter at a time.
+ for(const chapter of [3,4,5,6,7,8,9,10])await expansionFigures.ensure(chapter);
  for(const entry of CONTENT_CONSTELLATIONS){
-  const figure=verifiedAstronomicalFigure(entry),total=canonicalQuestList().filter(q=>q.constellationId===entry.id).length;
+  const figure=verifiedAstronomicalFigure(entry)??{count:Infinity},total=canonicalQuestList().filter(q=>q.constellationId===entry.id).length;
   for(let earned=1;earned<=total;earned++){
    const svg=astronomicalPrimarySvg(entry,earned,total,earned-1);
-   assert.match(svg,/new-star|new-secondary/,entry.id+' each victory has a visible new light');
+   // A drawing of chapters III to X may close a shape: its new light can be a line.
+   assert.match(svg,entry.expansion?/new-star|new-secondary|new-line/:/new-star|new-secondary/,entry.id+' each victory has a visible new light');
    assert.doesNotMatch(astronomicalPrimarySvg(entry,earned,total,earned),/new-star|new-line|new-secondary/,'Replay adds nothing');
    if(figure.count>=total)assert.doesNotMatch(svg,/quest-secondary-star/,'Large figures need no decoration');
   }

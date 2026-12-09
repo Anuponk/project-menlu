@@ -44,15 +44,17 @@ for(let i=0;i<BASE_CONSTELLATIONS.length;i++){
  assert.ok(constellation.questIndices.every(q=>Number.isInteger(q)&&q>=0&&q<total));
 }
 assert.equal(new Set(BASE_CONSTELLATIONS.flatMap(c=>c.questIndices)).size,total);
-assert.equal(CONTENT_SKIES.length,2);
-assert.equal(CONTENT_PACKS.length,Math.ceil(constellations/ADVENTURE_SIZE)+16);
+// #1266: chapters III to X, once published, add 8 skies, 80 adventures and 8,000 quests.
+const expansionPacks=CONTENT_PACKS.filter(p=>p.id.startsWith("expansion-")).length;
+assert.equal(CONTENT_SKIES.length,2+expansionPacks/10);
+assert.equal(CONTENT_PACKS.length,Math.ceil(constellations/ADVENTURE_SIZE)+16+expansionPacks);
 assert.equal(CONTENT_PACKS[0].questCount,BASE_CONSTELLATIONS.slice(0,ADVENTURE_SIZE).reduce((sum,c)=>sum+c.questCount,0));
-assert.equal(CONTENT_PACKS.reduce((sum,p)=>sum+p.questCount,0),total+1580);
+assert.equal(CONTENT_PACKS.reduce((sum,p)=>sum+p.questCount,0),total+1580+expansionPacks*100);
 assert.deepEqual(CONTENT_PACKS.filter(p=>p.skyId==='real-sky').slice(0,-1).flatMap(p=>p.constellationIds).filter(id=>id.startsWith("real-")&&!id.includes("-new-")),BASE_CONSTELLATION_IDS);
 assert.equal(RESERVED_ADVENTURE_03_CONSTELLATIONS.length,6);
 assert.equal(CONTENT_PACKS[2].constellationIds.length,10);
 assert.equal(new Set(CONTENT_PACKS[2].constellationIds).size,10);
-assert.equal(CONTENT_CONSTELLATIONS.length,188);
+assert.equal(CONTENT_CONSTELLATIONS.length,188+expansionPacks*10);
 assert.equal(CONTENT_CONSTELLATIONS.filter(c=>c.skyId==='real-sky').length,88);
 for(const c of RESERVED_ADVENTURE_03_CONSTELLATIONS){
  assert.equal(c.questCount,10);

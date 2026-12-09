@@ -103,7 +103,8 @@ assert.match(deployScript,/\("push","workflow_dispatch","schedule"\)/,"Publisher
 // Admin access must not erase the current adventure or produce an empty sky.
 const adminEntitlements=CONTENT_PACKS.map(pack=>pack.id);
 const adminModel=contentMapModel(adminEntitlements,{progress:{solved:{},badges:{}}});
-assert.equal(adminModel.skies.length,2);
+// #1266: chapters III to X, once published, add one sky each.
+assert.equal(adminModel.skies.length,2+CONTENT_PACKS.filter(pack=>pack.id.startsWith("expansion-")).length/10);
 assert.equal(adminModel.skies.flatMap(sky=>sky.packs).length,CONTENT_PACKS.length);
 assert(adminModel.skies.every(sky=>sky.packs.length&&sky.packs.every(pack=>pack.accessible)));
 for(const pack of adminModel.skies[0].packs){

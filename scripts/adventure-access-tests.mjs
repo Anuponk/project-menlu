@@ -47,7 +47,8 @@ assert.deepEqual(vm.runInContext('adventureAccessEntitlements()',sandbox),['real
 // for this session only; nothing is added to the stored entitlements.
 sandbox.commerce.state.premium=true;
 assert.deepEqual([...vm.runInContext('adventureAccessEntitlements()',sandbox)].sort(),['real-adventure-02',...PREMIUM_PACK_IDS].sort(),'Premium opens the Premium adventures');
-assert.equal(PREMIUM_PACK_IDS.length,10);
+// #1266: chapters III to X, once published, belong to Premium too (80 adventures).
+assert.equal(PREMIUM_PACK_IDS.length,10+CONTENT_PACKS.filter(p=>p.id.startsWith('expansion-')).length);
 assert.deepEqual(sandbox.lumenEntitlements,['real-adventure-02'],'Premium never becomes a stored entitlement');
 sandbox.lumenUser=null;
 assert.deepEqual(vm.runInContext('adventureAccessEntitlements()',sandbox),['real-adventure-02'],'A guest holds no Premium adventure');

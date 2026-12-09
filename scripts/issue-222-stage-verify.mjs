@@ -36,11 +36,13 @@ for(const adventure of plan.adventures){
 }
 // #341: production, staging migration and admin cockpit must share one catalogue.
 const live=canonicalQuestList(),admin=adminCanonicalCatalogueTree();
-assert.equal(live.length,1880);
-assert.deepEqual(live.map(q=>q.ordinal),Array.from({length:1880},(_,i)=>i+1));
+// #1266: once published, chapters III to X add 80 adventures of 100 quests after Chapter II.
+const EXP=live.filter(q=>q.packId.startsWith("expansion-")).length/100;
+assert.equal(live.length,1880+EXP*100);
+assert.deepEqual(live.map(q=>q.ordinal),Array.from({length:1880+EXP*100},(_,i)=>i+1));
 assert.deepEqual(live.slice(0,plan.total).map(q=>q.id),canonical.map(q=>q.id),"Historical runtime and migration quest identities diverge");
 assert.deepEqual(live.slice(0,plan.total).map(q=>q.constellationId),canonical.map(q=>q.constellationId),"Historical runtime and migration constellation assignments diverge");
-assert.equal(admin.length,19);
+assert.equal(admin.length,19+EXP);
 for(const adventure of admin){
  assert.equal(adventure.questCount,adventure.constellations.length*10,adventure.id+" must contain 100 quests");
  assert.equal(adventure.constellations.length,adventure.id==='real-adventure-09'?8:10,adventure.id+" must contain 10 constellations");
