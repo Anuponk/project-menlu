@@ -83,7 +83,7 @@ import {generatedQuestReward,generatedAdventureRewards} from "../campaign/genera
 import {generatedQuestProgress} from "../campaign/generated-progression.js";
 import {adminCatalogueTree,adminCanonicalCatalogueTree} from "../campaign/admin-catalogue.js";
 import {mapConstellationRange,generatedMapSummary} from "../campaign/generated-map.js";
-import {installQaScenario,activeQaScenario,qaScenarioPremium} from "../campaign/qa-scenarios.js";
+import {installQaScenario,activeQaScenario,qaScenarioPremium,qaChapterScenarios,qaScenarioSeenChapters} from "../campaign/qa-scenarios.js";
 import {CONTENT_CONSTELLATIONS,CONTENT_PACKS,EXPANSION_CONTENT,contentMapModel,hasPackAccess,packForLegacyQuest,contentAccessForLegacyQuest,preserveStartedAdventureAccess,withPremiumPacks} from "../campaign/content.js";
 import {createSkyNavigation,skySelection} from "./sky-navigation.js";
 import {createV2Sky} from "./v2-sky.js";
@@ -1932,6 +1932,8 @@ function syncAdministrationMenu(){
  if(qaTools)qaTools.hidden=!(qaActive||authorized);
  // Prepared QA scenarios are offered to administrators only.
  for(const button of document.querySelectorAll("[data-qa-scenario]"))button.hidden=!authorized;
+ const chapterScenarios=document.getElementById("qaChapterScenarios");
+ if(chapterScenarios)chapterScenarios.hidden=!authorized;
  if(!visible&&panel)panel.hidden=true;
  if(toggle)toggle.setAttribute("aria-expanded",String(visible&&!!panel&&!panel.hidden));
 }
@@ -2362,6 +2364,27 @@ function setupMobileAuth(){
      if(v2Shell.active())adminAnalytics?.close();
      const url=new URL(location.href);
      url.searchParams.set("qa","new");url.searchParams.set("qaFresh","1");url.searchParams.set("qaScenario",id);
+     location.href=url.pathname+url.search+url.hash;
+   };
+ }
+ // #1266: one prepared moment per published chapter from II (start, end of a
+ // constellation, of an adventure, of the chapter), listed from the content model.
+ const chapterPick=document.getElementById("qaChapterScenario"),chapterRun=document.getElementById("qaChapterScenarioRun");
+ if(chapterPick&&chapterRun){
+   const numerals=['','I','II','III','IV','V','VI','VII','VIII','IX','X'];
+   chapterPick.replaceChildren(...qaChapterScenarios().map(scenario=>{
+     const option=document.createElement("option");
+     option.value=scenario.id;
+     option.textContent=t(scenario.moment==='start'?'admin.qaMoment.start':scenario.moment==='constellation'?'admin.qaMoment.constellation':scenario.moment==='adventure'?'admin.qaMoment.adventure':'admin.qaMoment.end',{number:numerals[scenario.chapter.number]});
+     option.selected=qaScenario===scenario.id;
+     return option;
+   }));
+   chapterRun.setAttribute("aria-pressed",String(!!qaScenario&&qaScenario===chapterPick.value));
+   chapterRun.onclick=()=>{
+     if(!chapterPick.value)return;
+     if(v2Shell.active())adminAnalytics?.close();
+     const url=new URL(location.href);
+     url.searchParams.set("qa","new");url.searchParams.set("qaFresh","1");url.searchParams.set("qaScenario",chapterPick.value);
      location.href=url.pathname+url.search+url.hash;
    };
  }
@@ -6945,7 +6968,9 @@ function playerMapModel(){return earnedChaptersMap(contentMapModel(adventureAcce
 const chapterMapModel=()=>mapCatalogueOverride||playerMapModel();
 // In a QA scenario the « seen » mark stays in the QA profile: the real account keeps its own.
 const chapterSeenStorageKey=(id,owner)=>(qaActive?'lumenQa':'')+chapterSeenKey(id,owner);
-function chapterSeen(id){try{return localStorage.getItem(chapterSeenStorageKey(id,lumenUser?.id))==='1'}catch(_){return false}}
+// #1266: a chapter scenario holds the endings of its earlier chapters as already shown.
+const qaSeenChapters=qaScenario?qaScenarioSeenChapters(qaScenario):[];
+function chapterSeen(id){if(qaSeenChapters.includes(id))return true;try{return localStorage.getItem(chapterSeenStorageKey(id,lumenUser?.id))==='1'}catch(_){return false}}
 // #1266: the drawings of a chapter from III arrive on demand, and its scene would be
 // empty without them. True when they are there; otherwise they are asked for, `then`
 // runs when they land, and nothing is shown or marked as seen meanwhile.

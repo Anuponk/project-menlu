@@ -3010,6 +3010,14 @@ A constellation of these chapters has a card instead of an astronomy sheet: Lati
 
 `src/ui/expansion-card-dialog.js` builds the button and the dialog (`#expansionCard`), created on the first card shown. `game-screen.js` gives it to the V2 sky as `factButton` for an entry with `expansion: true` and keeps the astronomy sheet for every other constellation; `v2-sky.js` labels the button `v2.storySheet` when it carries `data-sheet="story"`. The legend and the little story are always labelled imaginary; the « did you know? » is labelled as a true fact only when the card says so, and then names its sources by title (no outgoing link in the game). The dialog opens at once with a waiting line, is filled when the file lands, and says so when the card cannot be read (offline on a first visit); nothing is remembered of a failure.
 
+### Server contracts of chapters III to X (#1266)
+
+The server knows a quest through four things: its rule (`lumen_commands.quest_rules`: ordinal, stars, bonus), its place in the allowlist (`lumen.canonical_quest_allowlist`), its ranking group (`lumen_commands.ranking_groups`) and its designed ranking target (`ranking_reference_seconds`). For chapters I and II these are literal rows in the migrations (473 KB of SQL for the 1,000 quests of Chapter II), written and checked by `scripts/quest-command-fixtures.mjs`, `scripts/ranking-groups-fixtures.mjs` and `scripts/ranking-reference-fixtures.mjs`. Those three now stop at Chapter II.
+
+The 8,000 quests of chapters III to X are regular: `expansion-cNN-pNN-kNN-qNN`, consecutive ordinals in play order, three stars on the tenth quest of a constellation and two on the fifth, one bonus every sixth ordinal. `scripts/expansion-server-contract.mjs` therefore writes one compact block (about 6 KB per chapter) between `-- BEGIN EXPANSION CONTRACTS` and `-- END EXPANSION CONTRACTS`: the block builds the rows with `generate_series` from one line per chapter (first ordinal and the 1,000 targets), then recomputes an MD5 over every row it inserted (rule, bonus, target, group, allowlist) and raises unless it equals the digest the generator computed from the game's own model. A block that would build anything else aborts its transaction. `expansionContractRows` refuses, before any SQL is written, a quest that does not follow the rule the block relies on.
+
+`--check` compares the migrations with the published catalogue: no block while no chapter is published, exactly the generated block once they are. The migration that carries the block therefore lands with the opening of the publication switch, in the same pull request, and is applied to production before that pull request is merged. `--parity` prints a disposable-PostgreSQL script that compares every row, value by value, with the game's expectation, independently of the digest.
+
 ### Publication switch of chapters III to X (#1266)
 
 Three files decide whether these chapters exist for the players, and they move together:

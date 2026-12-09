@@ -6,11 +6,16 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { canonicalQuestList } from '../src/campaign/canonical-quests.js';
+import { EXPANSION_QUEST } from './expansion-server-contract.mjs';
 
 const START = '-- BEGIN RANKING GROUPS',
   END = '-- END RANKING GROUPS';
 const sql = (v) => "'" + String(v).replaceAll("'", "''") + "'";
-const groups = canonicalQuestList().map((q) => ({ quest: q.id, constellation: q.constellationId, adventure: q.packId }));
+// #1266: the groups of chapters III to X come with their compact contracts block
+// (scripts/expansion-server-contract.mjs); the literal rows stop at Chapter II.
+const groups = canonicalQuestList()
+  .filter((q) => !EXPANSION_QUEST.test(q.id))
+  .map((q) => ({ quest: q.id, constellation: q.constellationId, adventure: q.packId }));
 assert(groups.every((g) => g.quest && g.constellation && g.adventure), 'every quest has a constellation and an adventure');
 const line = (g) => `(${sql(g.quest)},${sql(g.constellation)},${sql(g.adventure)})`;
 const block = (rows) =>

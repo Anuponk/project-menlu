@@ -3134,6 +3134,25 @@ Les deux ont toutes les quêtes du Ciel réel résolues sauf la dernière de
 l’Aventure 9. Il reste à la jouer pour voir la victoire, l’annonce de fin de
 chapitre, puis le chapitre II (Premium simulé) ou l’offre Premium.
 
+**Moments d’un chapitre (#1266).** Sous ces deux boutons, la liste « QA Premium · un
+moment d’un chapitre » propose, pour chaque chapitre publié à partir du II, quatre
+profils préparés avec le Premium simulé (`src/campaign/qa-scenarios.js`,
+`qaChapterScenarios`) :
+
+- **début** (`chapter-NN-start`) : tous les chapitres précédents terminés, annonce
+  du chapitre encore à voir (elle s’affiche à l’ouverture de Mon ciel) ;
+- **fin d’une constellation** (`chapter-NN-constellation`) : neuf quêtes de la
+  première constellation résolues, la dixième reste à jouer ;
+- **fin d’une aventure** (`chapter-NN-adventure`) : la première aventure résolue sauf
+  sa dernière quête (fin de constellation, puis fin d’aventure) ;
+- **fin du chapitre** (`chapter-NN-end`) : tout le chapitre résolu sauf sa dernière
+  quête (fin de constellation, d’aventure, puis de chapitre ; grand final pour le
+  chapitre X).
+
+La liste se construit à partir des chapitres publiés : un chapitre fermé n’a aucun
+scénario, même en tapant son adresse. Les fins des chapitres déjà terminés sont
+tenues pour vues (`qaScenarioSeenChapters`), sans rien écrire.
+
 Ce sont des profils **locaux** du mode QA (`?qa=new`), pas des comptes : clés
 `lumenQa…` de l’appareil, aucune écriture serveur, aucun achat possible, profil
 réel intact. Chaque bascule réinstalle le scénario à neuf. « Revenir à mon profil
@@ -3164,6 +3183,8 @@ Run `node scripts/large-save-tests.mjs` after touching `savedEntries` in `src/pe
 `scripts/expansion-sky-browser-tests.mjs` (Chromium, #1265, #1266) shows chapters III to X in the real page as if they were published, without publishing anything: it runs itself again under `scripts/expansion-published-loader.mjs` with every staged chapter that has audited grids, and serves the page from a server of its own which answers the three files of the publication switch with that preview (`expansionPublicationFiles`). With the fixture backend at 390 x 844 it checks that a player who has finished Chapter II is shown the announcement of Chapter III and reaches its first adventure; that a drawing shows only what three, then ten, solved quests have earned; that the card of a constellation opens with its legend labelled imaginary and gives the focus back when closed; that the chapter menu names the open chapters and the next closed one and replays an ending; that the tenth quest of a constellation, played in QA mode, ends on the gesture of its celebration; and that the page raised no JavaScript error. Run it alone (`LUMEN_CDP_URL` pointing at a Chromium started with `--remote-debugging-port`); it needs no `LUMEN_TEST_URL`.
 
 Run `node scripts/expansion-cards-tests.mjs` after touching `src/campaign/expansion-card-store.js`, `src/ui/expansion-card-dialog.js` or a staged `chapter-NN-cards.<language>.json` (#1266). It proves that the eight staged chapters hold 800 whole cards in every language announced, with the same 198 sourced facts and no legend or little story presented as real; that a chapter that is not published is never fetched and that the game offers no card while the switch is closed; that a published chapter is fetched once, on the first card opened; that a language without cards reads the French ones; that a failed or malformed fetch leaves nothing behind and is tried again; and that a file is refused whole for a wrong chapter, language, text, kind or an unsourced fact. The card as a player sees it is checked in `scripts/expansion-sky-browser-tests.mjs`.
+
+Run `node scripts/expansion-server-contract-tests.mjs` after touching `scripts/expansion-server-contract.mjs`, the expansion part of `scripts/quest-command-fixtures.mjs`, `scripts/ranking-groups-fixtures.mjs` or `scripts/ranking-reference-fixtures.mjs`, `src/campaign/quest-rewards.js`, `bonusChallengeFor`, or a staged grids file (#1266). With the switch closed it proves that there is no contract to publish and that a migration holding a block would be refused; it then runs itself again under the preview loader and proves one regular row per published quest in play order, the refusal of a quest that leaves the rule (reward, ordinal, adventure, missing quest), a deterministic block that lists no quest and carries the digest of every row, the three answers of `--check` (no block, a different block, two blocks), and that the three literal generators still match the 1,880 quests of chapters I and II. `node scripts/expansion-server-contract.mjs --check` is the check itself. The SQL of the block is exercised on a disposable PostgreSQL, not in this suite: create the three tables as the migrations define them, run the output of `--print` in a transaction, then the output of `--parity`; a second run must stop on the first rule, and a block edited by hand must raise « expansion contracts differ from the catalogue » and insert nothing (done on 9 December 2026 with chapters III and IV previewed, PostgreSQL 17.5: 2,000 rows equal).
 
 Run `node scripts/expansion-published-tests.mjs` after touching `scripts/publish-expansion.mjs`, `src/campaign/catalogue-origin.js`, the expansion part of `src/campaign/canonical-quests.js` or `content.js`, or a staged grids file. It checks that the three files of the switch agree and that closing writes them identically, that a preview extends the current revision without rewriting an earlier one, and then runs itself again under the preview loader to exercise the real game model with every staged chapter published: quest order and count, each grid equal to its audited source, the content model, a chapter entering the map only after the previous one, the chapter announcement, Premium access and started-adventure access, a recorded victory, and a profile of the previous catalogue keeping its origin.
 

@@ -3456,3 +3456,7 @@ g[data-figure="expansion"] .sky-star.principal{fill:#ffe3a1}
 .expansion-card .expansion-card-kind[data-kind-value="fact"]{border-color:#3f8f6b;color:#a8efc9}
 .expansion-card [data-card-sources]{margin-top:6px}
 .expansion-card [data-card-status]{margin-top:12px}
+/* #1266: QA scenario of a chapter (administration menu). */
+#administrationPanel .qa-chapter-scenarios{display:grid;gap:6px;min-width:0}
+#administrationPanel .qa-chapter-scenarios label{font-size:12px;color:#86cfe5;text-align:left}
+#administrationPanel .qa-chapter-scenarios select{width:100%;min-height:40px;padding:6px 8px;border:1px solid #34516b;border-radius:8px;background:#10283b;color:inherit;font:inherit}

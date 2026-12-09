@@ -395,6 +395,66 @@ try {
     results.push(await afterChapter(premium, scenario));
   }
 
+  // #1266: a prepared moment of a chapter, chosen in the administration menu. The
+  // start of Chapter II holds Chapter I as finished and its ending as still to see.
+  await navigateAndWait({ send, evaluate }, 'Page.navigate', {
+    url: BASE + '?qa=new&qaFresh=1&qaScenario=chapter-02-start',
+  });
+  await until('!!window.lumenDiagnostics?.uxArrived?.()', 'arrival');
+  await sleep(1500);
+  await acknowledgeLearningMilestones(evaluate).catch(() => {});
+  const picker =
+    await evaluate(`(()=>{const box=document.getElementById('qaChapterScenarios'),pick=document.getElementById('qaChapterScenario');
+    return {hidden:box.hidden,options:[...pick.options].map(o=>o.value),selected:pick.value,first:pick.options[0].textContent,
+     run:document.getElementById('qaChapterScenarioRun').getAttribute('aria-pressed')}})()`);
+  assert.deepEqual(picker, {
+    hidden: false,
+    options: [
+      'chapter-02-start',
+      'chapter-02-constellation',
+      'chapter-02-adventure',
+      'chapter-02-end',
+    ],
+    selected: 'chapter-02-start',
+    first: 'Chapitre II · début (annonce du chapitre)',
+    run: 'true',
+  });
+  assert.equal(
+    await evaluate(
+      `(()=>{const p=lumenDiagnostics.snapshot().progress;return ${JSON.stringify(real.map((q) => q.id))}.every(id=>p.canonicalQuestState[id]?.solved||true)&&!p.canonicalQuestState[${JSON.stringify(firstNext.id)}]?.solved})()`,
+    ),
+    true,
+  );
+  await click('#v2Nav [data-v2-tab="sky"]');
+  await until(visible('chapterTransition'), 'the announcement of Chapter II');
+  assert.match(
+    String(await evaluate(`document.getElementById('chapterTransition').textContent`)),
+    /Chapitre II/,
+  );
+  await evaluate(chapterButton('Passer'));
+  await until(chapterButton('Plus tard'), 'the end of the announcement');
+  await until(`!${visible('chapterTransition')}`, 'the announcement closed');
+  // The tenth quest of a constellation is the one left to play.
+  await navigateAndWait({ send, evaluate }, 'Page.navigate', {
+    url: BASE + '?qa=new&qaFresh=1&qaScenario=chapter-02-constellation',
+  });
+  await until('!!window.lumenDiagnostics?.uxArrived?.()', 'arrival');
+  await sleep(1500);
+  const firstConstellation = canonicalQuestList().filter(
+    (q) => q.constellationId === firstNext.constellationId,
+  );
+  assert.deepEqual(
+    await evaluate(
+      `(()=>{const p=lumenDiagnostics.snapshot().progress;return ${JSON.stringify(firstConstellation.map((q) => q.id))}.map(id=>!!p.canonicalQuestState[id]?.solved)})()`,
+    ),
+    firstConstellation.map((_, index) => index < firstConstellation.length - 1),
+  );
+  assert.equal(
+    await evaluate(`document.getElementById('qaChapterScenario').value`),
+    'chapter-02-constellation',
+  );
+  results.push({ scenario: 'chapter-02-start', announced: true, picker: picker.options.length });
+
   // An ordinary player who types the address gets no simulated Premium and no button.
   await send('Page.removeScriptToEvaluateOnNewDocument', { identifier: admin.identifier });
   await send('Page.addScriptToEvaluateOnNewDocument', { source: account(false) });
@@ -407,6 +467,7 @@ try {
     await evaluate(`[...document.querySelectorAll('[data-qa-scenario]')].every(b=>b.hidden)`),
     true,
   );
+  assert.equal(await evaluate(`document.getElementById('qaChapterScenarios').hidden`), true);
   await evaluate(
     `(()=>{const b=[...document.querySelectorAll('button')].find(b=>/Passer|Plus tard/.test(b.textContent)&&b.getClientRects().length);if(b)b.click()})()`,
   );
