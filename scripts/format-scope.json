@@ -62,6 +62,8 @@
   "scripts/expansion-figures-tests.mjs",
   "scripts/expansion-published-loader.mjs",
   "scripts/expansion-published-tests.mjs",
+  "scripts/expansion-server-contract.mjs",
+  "scripts/expansion-server-contract-tests.mjs",
   "scripts/expansion-sky-browser-tests.mjs",
   "scripts/large-save-tests.mjs",
   "scripts/publish-expansion.mjs",

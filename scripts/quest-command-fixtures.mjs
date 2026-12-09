@@ -5,6 +5,7 @@ import {canonicalQuestList,canonicalQuestListForRevision} from '../src/campaign/
 import {questRewardDefinition} from '../src/campaign/quest-rewards.js';
 import {applyQuestVictory} from '../src/campaign/quest-victory.js';
 import {stageRevision,stageQuestIds,stageNewQuestIds} from './ledger-sql-stage.mjs';
+import {EXPANSION_QUEST} from './expansion-server-contract.mjs';
 const migration=process.argv[process.argv.indexOf('--write-seed')+1];
 const revisionIndex=process.argv.indexOf('--grid-revision');
 // --changed-only is the frozen mixed-grid parity job run immediately after the revision-2 SQL.
@@ -12,7 +13,9 @@ const revisionIndex=process.argv.indexOf('--grid-revision');
 const defaultRevision=process.argv.includes('--changed-only')?2:null;
 const gridRevision=revisionIndex<0?defaultRevision:Number(process.argv[revisionIndex+1]);
 const quests=gridRevision===null?canonicalQuestList():canonicalQuestListForRevision(gridRevision),quote=value=>"'"+JSON.stringify(value).replaceAll("'","''")+"'::jsonb";
-const rules=quests.map(q=>({questId:q.id,ordinal:q.ordinal,legacyIndex:q.legacyIndex,...questRewardDefinition(q)}));
+// #1266: the quests of chapters III to X have their own compact block
+// (scripts/expansion-server-contract.mjs); the literal rules stop at Chapter II.
+const rules=quests.filter(q=>!EXPANSION_QUEST.test(q.id)).map(q=>({questId:q.id,ordinal:q.ordinal,legacyIndex:q.legacyIndex,...questRewardDefinition(q)}));
 const seed=rules.map(q=>`insert into lumen_commands.quest_rules values ('${q.questId.replaceAll("'","''")}',${q.legacyIndex??'null'},${quote(q)});`+
  (q.legacyIndex===null?`\ninsert into lumen.canonical_quest_allowlist values ('${q.questId.replaceAll("'","''")}') on conflict do nothing;`:'')).join('\n');
 const start='-- BEGIN QUEST RULES',end='-- END QUEST RULES';
