@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {canonicalQuestList} from '../src/campaign/canonical-quests.js';
 import {CONTENT_CONSTELLATIONS,CONTENT_PACKS} from '../src/campaign/content.js';
+import {CHAPTERS} from '../src/campaign/chapters.js';
 import {verifiedAstronomicalFigure} from '../src/ui/astronomical-catalogue.js';
 import {navigateAndWait,acknowledgeLearningMilestones,openV2Constellation} from './cdp-client.mjs';
 
@@ -29,7 +30,8 @@ export async function verifySkyIssueRegressions({send,evaluate},url){
   if(sky.dataset.mode==='chapter'){const next=arrow();if(!next)return false;next.click()}
   await new Promise(r=>setTimeout(r,60));return true})()`,true);
  // #1175: a profile that finished everything has earned Chapter II, so its map holds both.
- const chapterOf=pack=>pack.skyId==='real-sky'?'Chapitre I':'Chapitre II';
+ // #1266: chapters III to X, once published, follow with one sky each.
+ const chapterOf=pack=>'Chapitre '+['I','II','III','IV','V','VI','VII','VIII','IX','X'][CHAPTERS.findIndex(c=>c.skyId===pack.skyId)];
  const placeOf=pack=>{const own=CONTENT_PACKS.filter(item=>item.skyId===pack.skyId);return 'Aventure '+(own.indexOf(pack)+1)+' / '+own.length};
  const completed=()=>({solved:Object.fromEntries(quests.filter(q=>q.legacyIndex!==null).map(q=>[q.legacyIndex,1])),canonicalQuestState:Object.fromEntries(quests.filter(q=>q.legacyIndex===null).map(q=>[q.id,{solved:true,badges:{}}])),xp:123,shards:7,badges:{}});
  for(const width of [320,360,390,430,1440]){
@@ -48,7 +50,7 @@ export async function verifySkyIssueRegressions({send,evaluate},url){
    assert.equal(view.notice,true,pack.id+' is browsable for a completed profile');
    assert(view.inside,'Complete adventure title: '+JSON.stringify({width,...view}));
    assert(view.overflow<=1,'No horizontal page overflow');
-   if(index)assert.notEqual(view.focused,null,'Stepping keeps keyboard focus on an arrow, even at the last adventure');
+   if(index)assert.notEqual(view.focused,null,'Stepping keeps keyboard focus on an arrow, even at the last adventure: '+JSON.stringify({width,id:pack.id,view}));
    results.push({width,id:pack.id,view});
   }
   assert.equal(await step(1),false,'› stops at the last adventure');

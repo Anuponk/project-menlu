@@ -14,6 +14,7 @@ import {
 import { fixture, BASE } from './v2-browser-fixture.mjs';
 import { canonicalQuestList } from '../src/campaign/canonical-quests.js';
 import { REAL_SKY_PACKS } from '../src/campaign/content.js';
+import { CHAPTERS } from '../src/campaign/chapters.js';
 
 const { send, evaluate, errors } = await connectBrowser();
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -46,7 +47,8 @@ const imaginaryPacks = [
   ...new Set(
     canonicalQuestList()
       .map((q) => q.packId)
-      .filter((id) => !realPacks.has(id)),
+      // #1266: Chapter II only; chapters III to X, once published, follow it.
+      .filter((id) => !realPacks.has(id) && !id.startsWith('expansion-')),
   ),
 ];
 const packOrder = [...realPacks, ...imaginaryPacks];
@@ -409,12 +411,11 @@ try {
      run:document.getElementById('qaChapterScenarioRun').getAttribute('aria-pressed')}})()`);
   assert.deepEqual(picker, {
     hidden: false,
-    options: [
-      'chapter-02-start',
-      'chapter-02-constellation',
-      'chapter-02-adventure',
-      'chapter-02-end',
-    ],
+    // #1266: one start, constellation, adventure and end scenario per chapter from II,
+    // through Chapter X once chapters III to X are published.
+    options: CHAPTERS.slice(1).flatMap(({ id }) =>
+      ['start', 'constellation', 'adventure', 'end'].map((step) => id + '-' + step),
+    ),
     selected: 'chapter-02-start',
     first: 'Chapitre II · début (annonce du chapitre)',
     run: 'true',
