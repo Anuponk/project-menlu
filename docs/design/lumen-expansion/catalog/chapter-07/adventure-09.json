@@ -1,0 +1,260 @@
+{
+  "title": "Montagnes et volcans",
+  "identity": "Bleu de roche froide et orange de lave. Dix reliefs réels, chacun reconnu par un détail qui n'appartient qu'à lui : un fil de drapeaux, un reflet, une nappe de nuage, un trépied de géomètre. Les altitudes sont sourcées ; les histoires, elles, sont inventées et le disent.",
+  "colors": [
+    "#B8C7E8",
+    "#FF9D5C"
+  ],
+  "constellations": [
+    {
+      "name": "Le Fil de drapeaux de l'Everest",
+      "latin": "Filum Vexillorum",
+      "summary": "Une guirlande de fanions tendue devant le plus haut sommet du monde.",
+      "visual": "Montagne à deux pointes avec un trait de neige, traversée par une corde courbe où pendent cinq fanions triangulaires.",
+      "region": "Col du Souffle Court",
+      "star": "Pointe-du-Ciel",
+      "legend": "Au pied de la grande montagne, une fillette nommée Pema tendait chaque printemps une corde de fanions entre deux rochers. Le vent les usait en une saison. Un alpiniste pressé lui demanda à quoi servait un travail que le vent défaisait. Pema répondit que c'était justement le vent qui faisait le travail : chaque fil arraché emportait un souhait plus haut que n'importe quel grimpeur. L'alpiniste monta, redescendit sans avoir vu le sommet, et trouva sur son sac un brin de tissu bleu. Il le garda toute sa vie.",
+      "trivia": "L'Everest, à la frontière du Népal et de la Chine, est le plus haut sommet de la Terre au-dessus du niveau de la mer. En décembre 2020, les deux pays ont annoncé ensemble une altitude de 8 848,86 mètres.",
+      "anecdote": "Anecdote imaginaire : la corde de Pema n'a jamais eu deux fois le même nombre de fanions.",
+      "alt": "Montagne à deux pointes avec un trait de neige, traversée par une corde courbe où pendent cinq fanions triangulaires.",
+      "paths": "M4 92 L40 30 L52 44 L64 22 L96 92 M4 92 L96 92 M30 47 L38 52 L44 44 M2 20 Q50 44 98 14 M14 26 L18 34 L22 28 M30 30 L34 38 L38 31 M46 32 L50 40 L54 31 M62 30 L66 37 L70 27 M78 24 L82 31 L86 20",
+      "focus": [
+        64,
+        22
+      ],
+      "sources": [
+        {
+          "title": "Wikipédia : Everest",
+          "url": "https://fr.wikipedia.org/wiki/Everest"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Reflet du mont Fuji",
+      "latin": "Imago Montis Fuji",
+      "summary": "Un cône coiffé de neige qui se regarde dans un lac.",
+      "visual": "Cône tronqué aux flancs courbes avec une coiffe de neige en zigzag, ligne d'eau, reflet en quatre traits de plus en plus courts et un nuage fin.",
+      "region": "Lac des Matins Lisses",
+      "star": "Bord-du-Cratère",
+      "legend": "Un pêcheur du lac prétendait que la montagne avait deux sommets : celui d'en haut, que tout le monde regardait, et celui d'en bas, dans l'eau, que lui seul fréquentait. Il jetait ses lignes dans le sommet d'en bas. Les jours de vent, la montagne de l'eau se froissait et il ne prenait rien. Les jours calmes, il remontait des poissons blancs comme la neige du cratère. On venait de loin lui acheter les poissons de la cime. Il n'a jamais gravi l'autre montagne. Il disait la connaître assez.",
+      "trivia": "Le mont Fuji, point culminant du Japon, s'élève à 3 776 mètres. C'est un volcan dont la dernière éruption remonte à 1707.",
+      "anecdote": "Anecdote imaginaire : le pêcheur rangeait sa barque exactement sur la ligne où les deux montagnes se touchent.",
+      "alt": "Cône tronqué aux flancs courbes avec une coiffe de neige en zigzag, ligne d'eau, reflet en quatre traits de plus en plus courts et un nuage fin.",
+      "paths": "M8 56 Q30 50 40 22 L60 22 Q70 50 92 56 M36 32 L42 38 L47 31 L53 38 L58 31 L64 33 M4 56 L96 56 M22 63 L78 63 M30 71 L70 71 M38 79 L62 79 M44 87 L56 87 M66 13 Q78 7 88 13",
+      "focus": [
+        50,
+        22
+      ],
+      "sources": [
+        {
+          "title": "Wikipédia : Mont Fuji",
+          "url": "https://fr.wikipedia.org/wiki/Mont_Fuji"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Condor de l'Aconcagua",
+      "latin": "Vultur Ante Montem",
+      "summary": "Un très grand oiseau qui plane sans battre des ailes devant le géant des Andes.",
+      "visual": "Massif à trois pointes strié de deux bandes de neige, grand oiseau planeur aux ailes en double arc et aux rémiges écartées, ligne de sol.",
+      "region": "Vallée des Vents Portants",
+      "star": "Cime-des-Andes",
+      "legend": "Un muletier nommé Ramiro montait les charges jusqu'au pied de la grande montagne. Il n'allait jamais plus haut ; ses mules non plus. Chaque jour, un condor passait au-dessus d'eux sans un battement d'ailes, porté par l'air chaud. Ramiro l'enviait. Un soir, l'oiseau se posa près du feu, fatigué. Il n'avait rien trouvé à manger là-haut, où tout est pierre et glace. Ramiro partagea son pain. Le condor repartit à l'aube. Le muletier cessa d'envier les sommets : il avait compris que même ceux qui volent redescendent pour dîner.",
+      "trivia": "L'Aconcagua, en Argentine, dans la cordillère des Andes, culmine à 6 961 mètres. C'est le plus haut sommet du continent américain, et le plus haut du monde hors d'Asie.",
+      "anecdote": "Anecdote imaginaire : les mules de Ramiro lèvent encore la tête quand une ombre passe.",
+      "alt": "Massif à trois pointes strié de deux bandes de neige, grand oiseau planeur aux ailes en double arc et aux rémiges écartées, ligne de sol.",
+      "paths": "M2 84 L20 60 L34 66 L52 34 L62 46 L70 40 L98 84 M2 84 L98 84 M44 48 L58 48 M38 58 L66 58 M8 20 Q24 8 38 20 Q52 8 68 20 M8 20 L4 27 M13 17 L9 25 M68 20 L72 27 M63 17 L67 25 M38 20 L38 27",
+      "focus": [
+        52,
+        34
+      ],
+      "sources": [
+        {
+          "title": "Wikipédia : Aconcagua",
+          "url": "https://fr.wikipedia.org/wiki/Aconcagua"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Les Coulées de l'Etna",
+      "latin": "Fluxus Aetnaei",
+      "summary": "Un volcan qui fume et laisse descendre deux rubans de lave vers une maison têtue.",
+      "visual": "Cône dissymétrique à cratère creusé, deux coulées sinueuses sur le flanc, deux volutes de fumée et une petite maison carrée au pied.",
+      "region": "Versant des Vignes Noires",
+      "star": "Lèvre-du-Cratère",
+      "legend": "Sur le flanc du volcan vivait une vigneronne, Nunzia, dont la maison avait été contournée trois fois par la lave. Chaque fois, la coulée s'était arrêtée au bout du jardin. Les voisins parlaient de miracle. Nunzia parlait de politesse. Elle laissait chaque automne, sur le muret, un verre de son vin pour la montagne. Le verre était vide au matin, bu par la chaleur ou par autre chose. Sa terre noire donnait le meilleur raisin de l'île. Elle disait que le volcan reprend parfois, mais qu'il rend toujours davantage.",
+      "trivia": "L'Etna, en Sicile, est le plus haut volcan actif d'Europe. Son altitude, voisine de 3 300 mètres, change au fil des éruptions qui construisent ou abîment ses cratères sommitaux.",
+      "anecdote": "Anecdote imaginaire : le muret de Nunzia est la seule frontière que la lave ait jamais respectée.",
+      "alt": "Cône dissymétrique à cratère creusé, deux coulées sinueuses sur le flanc, deux volutes de fumée et une petite maison carrée au pied.",
+      "paths": "M4 90 L38 34 Q42 39 46 34 L56 46 L62 42 L96 90 M4 90 L96 90 M44 40 Q39 50 46 58 Q52 66 46 78 M58 50 Q64 59 60 70 M42 30 Q34 22 42 16 Q52 10 48 3 M50 28 Q59 22 55 13 M76 90 L76 80 L84 80 L84 90",
+      "focus": [
+        42,
+        37
+      ],
+      "sources": [
+        {
+          "title": "Wikipédia : Etna",
+          "url": "https://fr.wikipedia.org/wiki/Etna"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Corne du Cervin",
+      "latin": "Cornu Cervinum",
+      "summary": "Une pyramide tordue dont la pointe accroche toujours un nuage.",
+      "visual": "Pic aigu et déjeté vers la droite, arêtes intérieures en éventail, nuage en bannière au sommet et petit chalet au pied à gauche.",
+      "region": "Vallée des Cordes Roulées",
+      "star": "Pointe-Penchée",
+      "legend": "On raconte au village que la montagne était droite autrefois. Un berger nommé Anselme s'y adossait chaque soir pour jouer du cor, et la montagne, pour mieux entendre, se pencha un peu vers la vallée. Un peu chaque soir, pendant soixante ans. Quand Anselme mourut, elle resta ainsi, tordue, l'oreille tendue. Les guides disent que cela rend l'ascension plus difficile d'un côté et plus belle de l'autre. Ils disent aussi qu'il ne faut jamais jouer de cor au sommet : la montagne se redresserait d'un coup pour écouter.",
+      "trivia": "Le Cervin culmine à 4 478 mètres, à la frontière de la Suisse et de l'Italie. Sa première ascension, le 14 juillet 1865, fut menée par Edward Whymper ; quatre des sept alpinistes périrent à la descente.",
+      "anecdote": "Anecdote imaginaire : le cor d'Anselme est accroché dans l'église, embouchure tournée vers le pic.",
+      "alt": "Pic aigu et déjeté vers la droite, arêtes intérieures en éventail, nuage en bannière au sommet et petit chalet au pied à gauche.",
+      "paths": "M6 92 L34 66 L52 10 L60 20 L58 36 L70 60 L94 92 M6 92 L94 92 M52 10 L50 44 L40 72 M50 44 L62 66 M60 20 Q74 13 90 20 M12 92 L12 84 L18 78 L24 84 L24 92",
+      "focus": [
+        52,
+        10
+      ],
+      "sources": [
+        {
+          "title": "Wikipédia : Cervin",
+          "url": "https://fr.wikipedia.org/wiki/Cervin"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Bouclier du Mauna Kea",
+      "latin": "Scutum Maunae Keae",
+      "summary": "Une montagne dont la plus grande partie se cache sous la mer.",
+      "visual": "Ligne de mer, bombement bas portant deux coupoles, flancs qui plongent jusqu'au fond, un poisson, deux traits de profondeur et un losange dans le ciel.",
+      "region": "Fosse des Racines Longues",
+      "star": "Veilleuse-des-Coupoles",
+      "legend": "Les montagnes se réunirent pour savoir laquelle était la plus grande. Les plus hautes parlaient fort. Une île basse et ronde attendait son tour sans rien dire. On se moqua d'elle : elle dépassait à peine les nuages. Elle demanda seulement que l'on mesure aussi ce qui ne se voit pas. Un poisson descendit le long de son flanc, longtemps, et remonta trois jours plus tard pour annoncer le résultat. Les grandes montagnes se turent. Depuis, on a posé sur l'île des coupoles pour regarder les étoiles, par égard.",
+      "trivia": "Le Mauna Kea, à Hawaï, atteint 4 207 mètres au-dessus de la mer. Mesuré depuis sa base, au fond de l'océan Pacifique, ce volcan dépasse 10 000 mètres. Son sommet accueille de grands observatoires astronomiques.",
+      "anecdote": "Anecdote imaginaire : le poisson-arpenteur n'a jamais voulu dire son chiffre exact, par discrétion.",
+      "alt": "Ligne de mer, bombement bas portant deux coupoles, flancs qui plongent jusqu'au fond, un poisson, deux traits de profondeur et un losange dans le ciel.",
+      "paths": "M2 50 L98 50 M14 50 Q50 26 86 50 M39 37 Q43 28 48 35 M52 35 Q57 27 62 37 M14 50 L2 92 M86 50 L98 92 M2 92 L98 92 M22 64 L31 64 M68 72 L78 72 M40 76 Q46 70 52 76 Q46 82 40 76 Z M52 76 L58 71 L58 81 Z M76 10 L79 14 L76 18 L73 14 Z",
+      "focus": [
+        76,
+        10
+      ],
+      "sources": [
+        {
+          "title": "Wikipédia : Mauna Kea",
+          "url": "https://fr.wikipedia.org/wiki/Mauna_Kea"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Ribambelle des Puys",
+      "latin": "Series Podiorum",
+      "summary": "Une file de vieux volcans assoupis sous une aile de toile.",
+      "visual": "Cinq dômes alignés sur une ligne de sol, deux avec cratère, le plus grand portant une antenne, et une voile de parapente au-dessus.",
+      "region": "Plateau des Dormeurs",
+      "star": "Mât-du-Grand-Dôme",
+      "legend": "Les volcans du plateau dorment depuis si longtemps que l'herbe a poussé dans leurs cratères. Une institutrice y menait sa classe chaque printemps. Elle faisait asseoir les enfants au fond d'un cratère et leur demandait de chuchoter, pour ne réveiller personne. Un garçon, Lucien, éternua. Tout le monde retint son souffle. Rien ne bougea, sauf une alouette. L'institutrice expliqua que les volcans ont le sommeil lourd, mais qu'il valait mieux rester poli. Les enfants repartirent sur la pointe des pieds, et certains marchent encore ainsi en montagne.",
+      "trivia": "En Auvergne, la chaîne des Puys aligne environ quatre-vingts volcans du nord au sud. Son point culminant, le puy de Dôme, atteint 1 465 mètres.",
+      "anecdote": "Anecdote imaginaire : Lucien, devenu grand, vole en parapente au-dessus des cratères sans jamais éternuer.",
+      "alt": "Cinq dômes alignés sur une ligne de sol, deux avec cratère, le plus grand portant une antenne, et une voile de parapente au-dessus.",
+      "paths": "M2 80 L98 80 M4 80 Q12 60 20 80 M18 80 L26 58 Q31 65 36 58 L44 80 M40 80 Q46 40 56 38 Q66 40 72 80 M56 38 L56 22 M52 27 L60 27 M68 80 L74 62 Q78 68 82 62 L88 80 M84 80 Q91 66 98 80 M14 22 Q24 11 34 22 M14 22 L24 36 M34 22 L24 36",
+      "focus": [
+        56,
+        22
+      ],
+      "sources": [
+        {
+          "title": "Wikipédia : Chaîne des Puys",
+          "url": "https://fr.wikipedia.org/wiki/Cha%C3%AEne_des_Puys"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Feu de nuit du Stromboli",
+      "latin": "Ignis Nocturnus Strongyles",
+      "summary": "Une île qui lance des étincelles à heure presque fixe, comme un phare.",
+      "visual": "Île conique posée sur la mer, cinq jets d'étincelles en éventail au sommet avec un losange, vagues en arcs et petit voilier à droite.",
+      "region": "Mer des Lanternes",
+      "star": "Étincelle-Haute",
+      "legend": "Les marins de l'archipel n'avaient pas de phare, et n'en voulaient pas. Ils avaient l'île. Toutes les quelques minutes, elle crachait une gerbe rouge que l'on voyait de très loin. Un capitaine étranger, méfiant, demanda qui payait le gardien. On lui répondit que le gardien se payait lui-même, en pierres. Il voulut savoir ce qui arriverait si le feu s'arrêtait. Les marins haussèrent les épaules : en deux mille ans, il n'avait pris aucun congé. Le capitaine régla sa montre sur l'île et la trouva en retard, sa montre.",
+      "trivia": "Le Stromboli, dans les îles Éoliennes au nord de la Sicile, connaît une activité explosive presque continue. Il a donné son nom à un type d'éruption : le type strombolien.",
+      "anecdote": "Anecdote imaginaire : le capitaine navigue depuis sans montre, mais jamais loin de l'île.",
+      "alt": "Île conique posée sur la mer, cinq jets d'étincelles en éventail au sommet avec un losange, vagues en arcs et petit voilier à droite.",
+      "paths": "M22 72 L46 30 L54 30 L78 72 M50 26 L50 11 M46 26 L38 12 M54 26 L62 12 M43 28 L30 20 M57 28 L70 20 M50 3 L52 7 L50 11 L48 7 Z M2 76 Q12 70 22 76 M78 76 Q88 70 98 76 M10 88 Q22 82 34 88 Q46 94 58 88 Q70 82 82 88 M80 64 L94 64 L91 69 L83 69 Z M87 64 L87 52 L93 62 Z",
+      "focus": [
+        50,
+        3
+      ],
+      "sources": [
+        {
+          "title": "Wikipédia : Stromboli",
+          "url": "https://fr.wikipedia.org/wiki/Stromboli"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Nappe de la montagne de la Table",
+      "latin": "Mappa Montis Mensae",
+      "summary": "Un sommet tout plat sur lequel le vent étend un nuage comme on met le couvert.",
+      "visual": "Montagne trapézoïdale à sommet plat, nuage bombé posé dessus, feston qui retombe sur le bord, câble oblique et cabine carrée.",
+      "region": "Cap du Couvert Mis",
+      "star": "Pli-de-la-Nappe",
+      "legend": "Le vent du sud-est avait une montagne plate et ne savait qu'en faire. Il essaya d'y poser des oiseaux : ils s'envolaient. De la pluie : elle coulait. Un jour il y étala un nuage, bien à plat, en laissant retomber les bords. Cela faisait une nappe. Toute la ville, en bas, leva la tête et se demanda qui venait dîner. Personne ne vint. Le vent remit la nappe le lendemain, et le jour suivant, par habitude. Les habitants ont fini par dresser leurs propres tables dehors, ces jours-là, pour ne pas le laisser seul.",
+      "trivia": "La montagne de la Table domine la ville du Cap, en Afrique du Sud, d'environ 1 085 mètres. Le nuage qui recouvre souvent son plateau sommital est surnommé « la nappe ».",
+      "anecdote": "Anecdote imaginaire : le vent n'a jamais trouvé de serviettes assorties.",
+      "alt": "Montagne trapézoïdale à sommet plat, nuage bombé posé dessus, feston qui retombe sur le bord, câble oblique et cabine carrée.",
+      "paths": "M4 90 L18 40 L82 40 L96 90 M4 90 L96 90 M12 40 Q14 29 26 31 Q38 24 50 30 Q62 24 74 31 Q86 29 88 40 M18 40 Q22 50 28 44 Q34 54 40 44 Q46 54 52 44 Q58 54 64 44 Q70 54 76 44 Q80 50 82 40 M24 86 L66 52 M42 66 L50 66 L50 75 L42 75 Z",
+      "focus": [
+        50,
+        30
+      ],
+      "sources": [
+        {
+          "title": "Wikipédia : Montagne de la Table",
+          "url": "https://fr.wikipedia.org/wiki/Montagne_de_la_Table"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Trépied du mont Blanc",
+      "latin": "Tripus Montis Albi",
+      "summary": "Un instrument de géomètre planté devant un dôme qui ne tient pas en place.",
+      "visual": "Grand dôme arrondi avec une épaule à droite et un fanion au sommet, trépied de visée au premier plan, lunette et deux traits pointillés vers la cime.",
+      "region": "Glacier des Mesures Refaites",
+      "star": "Fanion-de-Cime",
+      "legend": "La géomètre Héloïse montait tous les deux ans mesurer la montagne. Tous les deux ans, la montagne avait changé de taille : un peu plus, un peu moins, selon la neige. Héloïse notait le chiffre et redescendait. Son apprenti s'en agaçait. À quoi bon mesurer une chose qui ne se décide pas ? Elle lui répondit qu'on ne mesurait pas la montagne pour la connaître une fois pour toutes, mais pour prendre de ses nouvelles. L'apprenti monta l'année suivante, seul. Il redescendit avec un chiffre, et l'air de quelqu'un qui a rendu visite.",
+      "trivia": "Le mont Blanc est le plus haut sommet des Alpes. Des géomètres-experts mesurent régulièrement son altitude, qui varie avec l'épaisseur de neige et de glace : environ 4 806 mètres en 2023.",
+      "anecdote": "Anecdote imaginaire : le carnet d'Héloïse ne contient que des chiffres et, tout à la fin, le mot « bonjour ».",
+      "alt": "Grand dôme arrondi avec une épaule à droite et un fanion au sommet, trépied de visée au premier plan, lunette et deux traits pointillés vers la cime.",
+      "paths": "M2 72 Q20 62 34 40 Q50 22 66 40 Q80 62 98 72 M68 43 Q76 36 84 52 M16 66 L28 66 L28 74 L16 74 Z M28 70 L37 65 M22 74 L12 94 M22 74 L22 94 M22 74 L32 94 M40 62 L43 55 M46 47 L48 40 M50 31 L50 19 L58 22 L50 26",
+      "focus": [
+        50,
+        19
+      ],
+      "sources": [
+        {
+          "title": "Wikipédia : Mont Blanc",
+          "url": "https://fr.wikipedia.org/wiki/Mont_Blanc"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    }
+  ]
+}

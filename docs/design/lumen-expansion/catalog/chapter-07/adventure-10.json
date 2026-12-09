@@ -1,0 +1,260 @@
+{
+  "title": "Mers et îles",
+  "identity": "Turquoise de lagon et sable clair. Dix rivages réels, pris par leur détail le plus étrange : une île plus jeune que ses visiteurs, une mer sans côte, une marée haute comme une maison. Les faits sont sourcés ; les récits sont inventés et s'annoncent comme tels.",
+  "colors": [
+    "#7FD8E8",
+    "#FFE3A3"
+  ],
+  "constellations": [
+    {
+      "name": "L'Île nouvelle de Surtsey",
+      "latin": "Insula Recens",
+      "summary": "Une île sortie de la mer en fumant, encore toute neuve.",
+      "visual": "Ligne de mer, île basse à deux bosses, deux panaches de vapeur sinueux, un nuage, un oiseau en vol, conduit sous-marin et bulle en losange.",
+      "region": "Mer des Terres Fraîches",
+      "star": "Panache-Premier",
+      "legend": "Un matin, les pêcheurs virent la mer bouillir. Le lendemain, il y avait une île. Elle était noire, tiède, et ne figurait sur aucune carte. Le plus jeune matelot, Einar, voulut y poser le pied le premier. Le capitaine le retint : une terre qui vient de naître a besoin qu'on la laisse tranquille. Ils jetèrent l'ancre au large et regardèrent. Au bout de quelques semaines, un oiseau s'y posa, puis une graine, apportée par le vent. Einar comprit que l'île avait déjà ses premiers habitants et qu'il n'était pas invité.",
+      "trivia": "Surtsey est née d'une éruption sous-marine commencée en novembre 1963 au sud de l'Islande et achevée en 1967. L'accès en est réservé aux scientifiques, qui y observent l'arrivée naturelle des plantes et des animaux.",
+      "anecdote": "Anecdote imaginaire : Einar, devenu vieux, disait avoir le même âge que l'île, à quelques années près.",
+      "alt": "Ligne de mer, île basse à deux bosses, deux panaches de vapeur sinueux, un nuage, un oiseau en vol, conduit sous-marin et bulle en losange.",
+      "paths": "M2 66 L26 66 M74 66 L98 66 M26 66 Q36 44 50 50 Q62 42 74 66 M48 47 Q40 37 48 28 Q56 20 48 12 Q44 6 50 2 M56 45 Q66 35 60 24 M24 14 Q31 5 40 12 M74 22 Q79 16 84 22 Q89 16 94 22 M40 66 L46 94 M60 66 L54 94 M50 76 L52 80 L50 84 L48 80 Z",
+      "focus": [
+        50,
+        2
+      ],
+      "sources": [
+        {
+          "title": "Wikipédia : Surtsey",
+          "url": "https://fr.wikipedia.org/wiki/Surtsey"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Lecteur de la mer Morte",
+      "latin": "Lector Maris Salsi",
+      "summary": "Quelqu'un qui flotte sur le dos, un livre ouvert, sans faire le moindre effort.",
+      "visual": "Personnage allongé à la surface, tête ronde, genoux pliés, bras levés tenant un livre ouvert, soleil rond et trois cristaux en losange sous l'eau.",
+      "region": "Rivage du Sel Patient",
+      "star": "Pli-du-Livre",
+      "legend": "Un marchand qui ne savait pas nager arriva au bord de cette mer et y tomba par maladresse. Il s'attendait à couler. Il resta à la surface, comme un bouchon. Vexé, il essaya de s'enfoncer ; l'eau le remontait. Il finit par s'allonger et, n'ayant rien d'autre à faire, sortit de sa manche le livre de comptes qu'il n'avait jamais le temps de relire. Il le lut en entier. Il y trouva trois erreurs et une dette oubliée. On dit qu'il revint chaque année, avec des livres de plus en plus gros.",
+      "trivia": "La mer Morte est un lac salé dont la rive se trouve à plus de 430 mètres sous le niveau de la mer : le point le plus bas des terres émergées. Son eau, bien plus salée que celle des océans, porte les baigneurs.",
+      "anecdote": "Anecdote imaginaire : le marchand n'a jamais mouillé une seule page.",
+      "alt": "Personnage allongé à la surface, tête ronde, genoux pliés, bras levés tenant un livre ouvert, soleil rond et trois cristaux en losange sous l'eau.",
+      "paths": "M2 60 L14 60 M90 60 L98 60 M14 52 Q14 46 20 46 Q26 46 26 52 Q26 58 20 58 Q14 58 14 52 Z M26 54 Q44 47 60 58 Q44 65 26 58 Z M60 58 L72 44 L84 60 L89 52 M36 52 L42 38 M46 53 L52 38 M34 38 L46 34 L58 38 M34 38 L34 24 L46 20 L58 24 L58 38 M46 20 L46 34 M76 14 Q76 7 83 7 Q90 7 90 14 Q90 21 83 21 Q76 21 76 14 Z M20 78 L24 82 L20 86 L16 82 Z M50 74 L54 78 L50 82 L46 78 Z M78 78 L82 82 L78 86 L74 82 Z M10 94 L90 94",
+      "focus": [
+        46,
+        20
+      ],
+      "sources": [
+        {
+          "title": "Wikipédia : Mer Morte",
+          "url": "https://fr.wikipedia.org/wiki/Mer_Morte"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Gondole de la lagune",
+      "latin": "Cymba Lacunae",
+      "summary": "Une barque noire et fine, menée debout, entre des pieux rayés.",
+      "visual": "Longue barque en croissant à proue dentelée, rameur debout coiffé d'un chapeau plat, grande rame oblique, pieu d'amarrage rayé et vague dessous.",
+      "region": "Lagune des Rues Mouillées",
+      "star": "Fer-de-Proue",
+      "legend": "Le gondolier Tiziano connaissait la ville par ses reflets. Il ne levait jamais les yeux vers les palais : il les regardait dans l'eau, à l'envers, et disait qu'ils y étaient plus honnêtes. Un jour de brouillard, les autres bateliers se perdirent. Lui, non. Il suivait les façades tremblées sous sa coque, tournait au reflet d'un balcon, s'arrêtait au reflet d'une porte. Une passagère lui demanda s'il n'avait jamais envie de voir la vraie ville. Il répondit qu'il la verrait le jour où le canal serait à sec, et pas avant.",
+      "trivia": "Le centre historique de Venise, en Italie, est bâti dans une lagune sur plus d'une centaine d'îles reliées par environ quatre cents ponts. La gondole, barque à fond plat, y est menée à une seule rame.",
+      "anecdote": "Anecdote imaginaire : Tiziano saluait toujours les passants des ponts en regardant vers le bas.",
+      "alt": "Longue barque en croissant à proue dentelée, rameur debout coiffé d'un chapeau plat, grande rame oblique, pieu d'amarrage rayé et vague dessous.",
+      "paths": "M4 60 Q50 84 92 52 M4 60 L10 54 Q50 72 86 56 M92 52 L94 34 L88 38 M93 42 L88 44 M93 47 L88 49 M4 60 L2 46 M30 18 L44 86 M23 30 Q23 26 26.5 26 Q30 26 30 30 Q30 34 26.5 34 Q23 34 23 30 Z M26 34 L24 58 M26 40 L34 42 M19 26 L34 26 M72 12 L72 58 M69 22 L75 20 M69 31 L75 29 M69 40 L75 38 M10 92 Q22 86 34 92 Q46 98 58 92 Q70 86 82 92",
+      "focus": [
+        94,
+        34
+      ],
+      "sources": [
+        {
+          "title": "Wikipédia : Venise",
+          "url": "https://fr.wikipedia.org/wiki/Venise"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Lémur à la queue annelée",
+      "latin": "Lemur Anulatus",
+      "summary": "Un petit animal assis sur une branche, la queue dressée comme un point d'interrogation.",
+      "visual": "Lémurien assis de face sur une branche, oreilles pointues, deux yeux, longue queue relevée en S marquée de quatre anneaux.",
+      "region": "Forêt de la Grande Île",
+      "star": "Bout-de-Queue",
+      "legend": "Chaque matin, les lémurs de la forêt s'asseyaient face au soleil, les bras écartés, pour se réchauffer. Le plus petit, Tsiky, arrivait toujours en retard et trouvait les bonnes places prises. Il prit l'habitude de grimper plus haut que les autres, tout en haut d'un arbre épineux où personne n'osait aller. De là, il recevait le soleil avant tout le monde. Il vit aussi, un matin, la mer, que nul lémur n'avait vue. Il redescendit le raconter. On ne le crut pas. Il remonte chaque jour vérifier qu'elle y est encore.",
+      "trivia": "Madagascar, dans l'océan Indien, est la quatrième plus grande île du monde. Les lémuriens y sont endémiques : à l'état sauvage, on ne les trouve nulle part ailleurs.",
+      "anecdote": "Anecdote imaginaire : Tsiky compte les anneaux de sa queue chaque soir, par précaution.",
+      "alt": "Lémurien assis de face sur une branche, oreilles pointues, deux yeux, longue queue relevée en S marquée de quatre anneaux.",
+      "paths": "M40 86 Q30 70 38 56 Q44 48 52 52 Q62 58 60 74 L62 86 M38 56 L32 44 L36 34 L42 40 L48 34 L52 44 L48 52 M38 44 L40 44 M45 44 L47 44 M40 49 L44 49 M44 62 L38 72 M52 62 L54 74 M62 84 Q84 84 82 60 Q80 36 70 22 Q64 12 72 6 M78 70 L86 68 M77 54 L85 50 M72 38 L80 33 M66 24 L74 19 M14 86 L92 86 M40 86 L34 91 M62 86 L68 91",
+      "focus": [
+        72,
+        6
+      ],
+      "sources": [
+        {
+          "title": "Wikipédia : Lemuriformes",
+          "url": "https://fr.wikipedia.org/wiki/Lemuriformes"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Mer sans rivage des Sargasses",
+      "latin": "Mare Sine Litore",
+      "summary": "Une prairie d'algues flottantes sous laquelle passent des anguilles.",
+      "visual": "Tige d'algue ondulée portant cinq feuilles dressées et trois flotteurs en losange, grande anguille sinueuse dessous et deux petites au-dessus d'elle.",
+      "region": "Calme des Herbes Dérivantes",
+      "star": "Feuille-du-Milieu",
+      "legend": "Une jeune anguille demanda à sa mère où finissait la mer où elles étaient nées. La mère répondit qu'elle ne finissait pas : elle n'avait pas de bord, seulement des courants qui tournaient autour comme une clôture d'eau. La petite voulut voir un rivage, pour savoir. Elle nagea des mois, trouva un fleuve, le remonta, vécut vingt ans dans une mare tranquille. Puis quelque chose la rappela. Elle refit tout le chemin à l'envers, sans carte, jusqu'aux algues dorées. Elle n'avait rien oublié de la route. Elle ne sut jamais comment.",
+      "trivia": "La mer des Sargasses, dans l'Atlantique nord, est la seule mer sans côte : des courants marins en dessinent les limites. Elle doit son nom à des algues flottantes, et les anguilles d'Europe viennent s'y reproduire.",
+      "anecdote": "Anecdote imaginaire : la mare tranquille attend toujours, avec une place vide sous le nénuphar.",
+      "alt": "Tige d'algue ondulée portant cinq feuilles dressées et trois flotteurs en losange, grande anguille sinueuse dessous et deux petites au-dessus d'elle.",
+      "paths": "M6 40 Q20 30 34 40 Q48 50 62 40 Q76 30 94 40 M20 34 L16 22 M34 40 L32 26 M48 44 L50 30 M62 40 L64 26 M78 34 L82 22 M26 44 L29 48 L26 52 L23 48 Z M54 50 L57 54 L54 58 L51 54 Z M84 42 L87 46 L84 50 L81 46 Z M8 84 Q22 70 36 82 Q50 94 64 82 Q78 70 94 78 M88 75 L90 75 M18 66 Q24 61 30 66 M62 68 Q68 63 74 68",
+      "focus": [
+        50,
+        30
+      ],
+      "sources": [
+        {
+          "title": "Wikipédia : Mer des Sargasses",
+          "url": "https://fr.wikipedia.org/wiki/Mer_des_Sargasses"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "L'Anneau de l'atoll",
+      "latin": "Anulus Corallinus",
+      "summary": "Une île en forme de bague, vue du ciel, avec un bateau au milieu.",
+      "visual": "Anneau de corail anguleux vu de dessus, ouvert par une passe, lagon polygonal au centre avec un petit voilier, palmier en étoile sur l'anneau et deux îlots en losange.",
+      "region": "Archipel des Bagues Posées",
+      "star": "Cœur-de-Palme",
+      "legend": "On raconte que la mer, un jour, voulut se fiancer. Elle chercha une bague à sa taille et n'en trouva pas. De minuscules bêtes du fond, les coraux, proposèrent de lui en fabriquer une. Ils se mirent au travail, grain à grain, pendant des milliers d'années. La mer, entre-temps, avait oublié ses fiançailles. Mais la bague était faite, ronde, claire, avec un lagon en guise de pierre. Les coraux ne furent pas vexés. Ils en firent d'autres, par plaisir, et les posèrent çà et là sur l'eau comme sur une coiffeuse.",
+      "trivia": "Les Maldives, dans l'océan Indien, comptent environ 1 200 îles coralliennes regroupées en 26 atolls. C'est le pays le plus bas du monde : son sol naturel ne dépasse guère deux mètres d'altitude.",
+      "anecdote": "Anecdote imaginaire : la mer essaie parfois une bague à marée haute, puis la repose.",
+      "alt": "Anneau de corail anguleux vu de dessus, ouvert par une passe, lagon polygonal au centre avec un petit voilier, palmier en étoile sur l'anneau et deux îlots en losange.",
+      "paths": "M30 18 L66 14 L88 36 L84 66 L60 84 M48 86 L22 74 L12 46 L30 18 M38 32 L62 30 L74 44 L70 60 L54 70 L34 64 L28 46 Z M78 26 L84 19 M78 26 L87 28 M78 26 L80 35 M78 26 L71 21 M44 48 L56 48 L53 53 L47 53 Z M50 48 L50 38 L55 46 Z M8 12 L11 16 L8 20 L5 16 Z M92 86 L95 90 L92 94 L89 90 Z",
+      "focus": [
+        78,
+        26
+      ],
+      "sources": [
+        {
+          "title": "Wikipédia : Maldives",
+          "url": "https://fr.wikipedia.org/wiki/Maldives"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Spirale du maelström",
+      "latin": "Vertex Borealis",
+      "summary": "Un tourbillon de mer qui s'enroule, et un bateau prudent sur son bord.",
+      "visual": "Grande spirale à trois tours, voilier posé sur le tour extérieur en haut à droite, poisson en bas à gauche et rocher triangulaire en bas à droite.",
+      "region": "Passe des Courants Tordus",
+      "star": "Œil-du-Tourbillon",
+      "legend": "Les pêcheurs des îles savaient l'heure du tourbillon comme on sait l'heure de la soupe. Ils passaient avant, ou après, jamais pendant. Une étrangère, Solveig, arrivée pour épouser l'un d'eux, trouva cela bien craintif. Elle prit une barque à l'heure interdite. La mer se mit à tourner. Solveig ne rama pas contre : elle rama avec, en cercle, de plus en plus large, jusqu'à ce que le tourbillon la dépose de lui-même sur le bord. Elle rentra trempée. Les pêcheurs ne changèrent pas leurs horaires, mais ils lui demandèrent de leur apprendre.",
+      "trivia": "Le Moskstraumen est un puissant courant de marée des îles Lofoten, en Norvège, qui forme des tourbillons. Il est à l'origine du mot « maelström » et a nourri de nombreux récits de marins.",
+      "anecdote": "Anecdote imaginaire : Solveig n'a jamais su faire la soupe à l'heure.",
+      "alt": "Grande spirale à trois tours, voilier posé sur le tour extérieur en haut à droite, poisson en bas à gauche et rocher triangulaire en bas à droite.",
+      "paths": "M50 50 Q56 46 58 52 Q60 62 48 62 Q36 60 36 46 Q38 30 56 30 Q76 32 76 54 Q74 78 48 80 Q20 78 18 50 Q18 20 50 14 Q82 12 92 40 M70 16 L84 20 L80 26 L70 23 Z M77 18 L80 6 L84 18 M8 86 Q14 80 20 86 Q14 92 8 86 Z M20 86 L25 82 L25 90 Z M82 92 L89 78 L96 92",
+      "focus": [
+        50,
+        50
+      ],
+      "sources": [
+        {
+          "title": "Wikipédia : Moskstraumen",
+          "url": "https://fr.wikipedia.org/wiki/Moskstraumen"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Chapelle au bord de la caldeira",
+      "latin": "Sacellum Calderae",
+      "summary": "Une coupole et un moulin posés sur une falaise en escalier, au-dessus de la mer.",
+      "visual": "Falaise en trois terrasses, petite maison en bas, chapelle à coupole et croix au milieu, moulin à quatre ailes en haut à droite et vague au pied.",
+      "region": "Falaise du Volcan Noyé",
+      "star": "Croix-de-Coupole",
+      "legend": "Le village était bâti si près du vide que les habitants disaient vivre sur le rebord d'une tasse. Le sacristain, Manolis, repeignait la coupole chaque printemps. Un jour, penché sur son pinceau, il laissa tomber son pot de peinture dans l'abîme. Il regarda le pot descendre, longtemps, jusqu'à la mer. Il comprit alors la hauteur de ce qui manquait : toute une montagne, partie en une nuit, il y avait très longtemps. Depuis, il peint plus lentement, et il attache son pot avec une ficelle.",
+      "trivia": "Santorin, dans les Cyclades en Grèce, entoure une caldeira envahie par la mer. Elle s'est formée lors d'une immense éruption volcanique, vers 1600 avant notre ère, à l'âge du bronze.",
+      "anecdote": "Anecdote imaginaire : au fond de l'eau, sous le village, il y aurait une tache bleue qui ne s'efface pas.",
+      "alt": "Falaise en trois terrasses, petite maison en bas, chapelle à coupole et croix au milieu, moulin à quatre ailes en haut à droite et vague au pied.",
+      "paths": "M2 92 L14 60 L40 60 L46 44 L78 44 L84 30 L98 30 M50 44 L50 30 L68 30 L68 44 M50 30 Q59 14 68 30 M59 22 L59 10 M55 14 L63 14 M57 44 L57 37 L61 37 L61 44 M86 30 L86 22 L94 22 L94 30 M90 22 L90 2 M80 12 L98 12 M84 6 L96 18 M96 6 L84 18 M20 60 L20 50 L32 50 L32 60 M30 88 Q42 82 54 88 Q66 94 78 88 Q88 83 98 88",
+      "focus": [
+        59,
+        10
+      ],
+      "sources": [
+        {
+          "title": "Wikipédia : Santorin",
+          "url": "https://fr.wikipedia.org/wiki/Santorin"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "L'Échelle des grandes marées",
+      "latin": "Scala Aestuum",
+      "summary": "Un quai très haut, une échelle très longue, et un bateau qui attend la mer couché sur le fond.",
+      "visual": "Quai sur trois pilotis croisés, longue échelle à cinq barreaux, bateau échoué de travers avec son mât, pointillés de la haute mer et croissant de lune.",
+      "region": "Baie de l'Eau qui Monte",
+      "star": "Corne-de-Lune",
+      "legend": "Dans la baie, la mer partait si loin et revenait si haut que les enfants l'appelaient l'Invitée. Elle arrivait deux fois par jour, restait un moment, repartait. Le vieux Léandre, pêcheur, ne courait jamais après elle. Il laissait son bateau se coucher sur la vase et s'asseyait dedans avec son casse-croûte. Les touristes riaient de ce marin à sec. Six heures plus tard, ils le regardaient d'en bas, depuis le fond de l'échelle, flotter à la hauteur du quai. Léandre disait qu'il suffit, pour monter, de savoir attendre au bon endroit.",
+      "trivia": "La baie de Fundy, au Canada, entre le Nouveau-Brunswick et la Nouvelle-Écosse, connaît des marées parmi les plus hautes du monde : la différence entre basse et haute mer peut y atteindre environ seize mètres.",
+      "anecdote": "Anecdote imaginaire : Léandre règle son casse-croûte sur la lune, jamais sur sa montre.",
+      "alt": "Quai sur trois pilotis croisés, longue échelle à cinq barreaux, bateau échoué de travers avec son mât, pointillés de la haute mer et croissant de lune.",
+      "paths": "M38 24 L98 24 M46 24 L46 90 M70 24 L70 90 M92 24 L92 90 M46 40 L70 60 M70 40 L46 60 M40 24 L40 90 M40 36 L46 36 M40 48 L46 48 M40 60 L46 60 M40 72 L46 72 M40 84 L46 84 M2 90 L98 90 M6 84 L30 90 L27 78 L8 74 Z M17 76 L23 50 M2 34 L10 34 M16 34 L24 34 M28 34 L34 34 M14 4 Q3 12 14 21 Q9 12 14 4 Z",
+      "focus": [
+        14,
+        4
+      ],
+      "sources": [
+        {
+          "title": "Wikipédia : Baie de Fundy",
+          "url": "https://fr.wikipedia.org/wiki/Baie_de_Fundy"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Grand Lézard de Komodo",
+      "latin": "Lacerta Magna Insularis",
+      "summary": "Un lézard immense qui traverse sa plage sans se presser, la langue dehors.",
+      "visual": "Grand lézard de profil tourné vers la droite, longue queue, quatre pattes coudées, langue fourchue, trois écailles sur le dos, sol et îlot à palmier au loin.",
+      "region": "Plage des Pas Lourds",
+      "star": "Œil-de-Varan",
+      "legend": "Sur l'île, le grand lézard était le plus lent des animaux et le moins pressé. Les cerfs filaient, les oiseaux fusaient, lui posait une patte, puis réfléchissait. Un singe moqueur lui proposa une course jusqu'au cap. Le lézard accepta, à condition de partir tout de suite et d'arriver quand il arriverait. Le singe gagna, bien sûr, en une heure. Le lézard arriva le lendemain soir. Il trouva le cap désert, le coucher de soleil intact, et personne pour lui disputer la meilleure pierre chaude. Il estima avoir gagné aussi.",
+      "trivia": "Le dragon de Komodo vit sur quelques îles d'Indonésie, dont Komodo. C'est le plus grand lézard actuel : les adultes peuvent approcher trois mètres de long.",
+      "anecdote": "Anecdote imaginaire : la meilleure pierre chaude du cap porte l'empreinte de son ventre.",
+      "alt": "Grand lézard de profil tourné vers la droite, longue queue, quatre pattes coudées, langue fourchue, trois écailles sur le dos, sol et îlot à palmier au loin.",
+      "paths": "M2 72 Q16 54 36 50 Q58 44 76 50 L90 46 L96 52 L90 57 L78 58 M78 58 Q58 66 36 62 Q18 64 2 72 M68 60 L70 74 L78 76 M62 62 L60 76 L54 78 M34 62 L30 76 L22 78 M40 63 L42 78 L50 80 M87 50 L89 50 M96 52 L99 49 M96 52 L99 56 M40 54 L44 53 M52 52 L56 51 M64 52 L68 52 M4 86 L96 86 M12 30 Q28 16 44 30 M28 23 L28 12 M28 12 L22 8 M28 12 L34 8 M28 12 L28 4",
+      "focus": [
+        88,
+        50
+      ],
+      "sources": [
+        {
+          "title": "Wikipédia : Dragon de Komodo",
+          "url": "https://fr.wikipedia.org/wiki/Dragon_de_Komodo"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    }
+  ]
+}
