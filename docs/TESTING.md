@@ -3134,6 +3134,25 @@ Les deux ont toutes les quêtes du Ciel réel résolues sauf la dernière de
 l’Aventure 9. Il reste à la jouer pour voir la victoire, l’annonce de fin de
 chapitre, puis le chapitre II (Premium simulé) ou l’offre Premium.
 
+**Moments d’un chapitre (#1266).** Sous ces deux boutons, la liste « QA Premium · un
+moment d’un chapitre » propose, pour chaque chapitre publié à partir du II, quatre
+profils préparés avec le Premium simulé (`src/campaign/qa-scenarios.js`,
+`qaChapterScenarios`) :
+
+- **début** (`chapter-NN-start`) : tous les chapitres précédents terminés, annonce
+  du chapitre encore à voir (elle s’affiche à l’ouverture de Mon ciel) ;
+- **fin d’une constellation** (`chapter-NN-constellation`) : neuf quêtes de la
+  première constellation résolues, la dixième reste à jouer ;
+- **fin d’une aventure** (`chapter-NN-adventure`) : la première aventure résolue sauf
+  sa dernière quête (fin de constellation, puis fin d’aventure) ;
+- **fin du chapitre** (`chapter-NN-end`) : tout le chapitre résolu sauf sa dernière
+  quête (fin de constellation, d’aventure, puis de chapitre ; grand final pour le
+  chapitre X).
+
+La liste se construit à partir des chapitres publiés : un chapitre fermé n’a aucun
+scénario, même en tapant son adresse. Les fins des chapitres déjà terminés sont
+tenues pour vues (`qaScenarioSeenChapters`), sans rien écrire.
+
 Ce sont des profils **locaux** du mode QA (`?qa=new`), pas des comptes : clés
 `lumenQa…` de l’appareil, aucune écriture serveur, aucun achat possible, profil
 réel intact. Chaque bascule réinstalle le scénario à neuf. « Revenir à mon profil
