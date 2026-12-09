@@ -55,13 +55,13 @@ async function run(){
  await p.getByRole('button',{name:'Fermer'}).click();await p.getByRole('button',{name:'Aperçu des constellations'}).click();
  await p.locator('#app[data-screen="constellations"]').waitFor();assert.equal(await p.locator('.tile-figure line').count(),0);
  await go('aventures');
- await p.getByRole('button',{name:'Aventure suivante'}).click();assert.match(await p.locator('.hero .label').textContent(),/2 \/ 8/);
+ await p.getByRole('button',{name:'Aventure suivante'}).click();assert.match(await p.locator('.hero .label').textContent(),/2 \/ 10/);
  await p.locator('[data-swipe="a"]').evaluate(el=>{
   const start=new Touch({identifier:1,target:el,clientX:240,clientY:120});
   const end=new Touch({identifier:1,target:el,clientX:100,clientY:129});
   el.dispatchEvent(new TouchEvent('touchstart',{touches:[start],bubbles:true}));
   el.dispatchEvent(new TouchEvent('touchend',{changedTouches:[end],bubbles:true}));
- });assert.match(await p.locator('.hero .label').textContent(),/3 \/ 8/);
+ });assert.match(await p.locator('.hero .label').textContent(),/3 \/ 10/);
  assert.equal(errors.length,0,errors.join('; '));
  writeFileSync(join(out,'mesures.json'),JSON.stringify({history:history.filter(x=>!x.name.startsWith('C')),viewport:{width:393,height:852},checks:{offline:true,quêtes10:true,quest5:true,reveal6:true,reveal0:true,reveal10:true,replay:true,previewPremium:true,swipeAdventure:true,errors}},null,2)+'\n');
  console.log('Captured',history.length,'visual screens; overflow',history.filter(x=>x.pageHeight>852));
