@@ -74,9 +74,17 @@ test('a card of a chapter that is not published is never fetched', async () => {
   assert.deepEqual(asked, []);
 });
 
-test('with the switch closed the game offers no card', async () => {
-  assert.equal(expansionCards.has(FIRST), false);
-  assert.equal(await expansionCards.card(FIRST, 'fr'), null);
+test('the game offers the cards of chapters III to X only once the switch is open', async () => {
+  const open =
+    JSON.parse(
+      fs.readFileSync(
+        new URL('../content/catalogue/expansion-publication.json', import.meta.url),
+        'utf8',
+      ),
+    ).chapters.length > 0;
+  assert.equal(expansionCards.has(FIRST), open);
+  assert.equal(expansionCards.has('expansion-c10-p10-k10'), open);
+  if (!open) assert.equal(await expansionCards.card(FIRST, 'fr'), null);
 });
 
 test('a published chapter is fetched once, on the first card opened', async () => {

@@ -31,13 +31,23 @@ function migrations(files) {
 }
 
 if (!process.env.LUMEN_EXPANSION_PREVIEW) {
-  test('with the switch closed there is no contract, and no migration may hold one', () => {
+  test('the migrations hold the contracts of the published chapters: none while the switch is closed, one exact block once it is open', () => {
     const rows = expansionContractRows();
-    assert.deepEqual(rows, []);
-    assert.equal(expansionContractSql(rows), '');
-    assert.equal(expansionContractIssue(rows, path.join(root, 'supabase/migrations')), null);
+    const open = JSON.parse(
+      fs.readFileSync(path.join(root, 'content/catalogue/expansion-publication.json'), 'utf8'),
+    ).chapters.length;
     const early = migrations({ '20270101000000_early.sql': `begin;\n${START}\n${END}\ncommit;\n` });
-    assert.match(expansionContractIssue(rows, early), /no chapter is published/);
+    if (!open) {
+      assert.equal(rows.length, 0);
+      assert.equal(expansionContractSql(rows), '');
+      assert.equal(expansionContractIssue(rows, path.join(root, 'supabase/migrations')), null);
+      assert.match(expansionContractIssue(rows, early), /no chapter is published/);
+      return;
+    }
+    // The grouped opening: the 8,000 quests of chapters III to X, in one block.
+    assert.equal(rows.length, 8000);
+    assert.equal(expansionContractIssue(rows, path.join(root, 'supabase/migrations')), null);
+    assert.match(expansionContractIssue(rows, early), /differs from the published catalogue/);
   });
 
   test('the same checks with the staged chapters seen as published', () => {
@@ -150,10 +160,16 @@ if (!process.env.LUMEN_EXPANSION_PREVIEW) {
 
   test('the migrations must hold exactly that block once the chapters are published', () => {
     const sql = expansionContractSql(rows);
-    assert.match(
-      expansionContractIssue(rows, path.join(root, 'supabase/migrations')),
-      /exactly one contracts block, found 0/,
-    );
+    // Before the opening no migration holds a block; after it, the opening migration holds
+    // the block of the eight chapters, which only a preview of all eight matches.
+    const directory = path.join(root, 'supabase/migrations');
+    const held = fs
+      .readdirSync(directory)
+      .some((name) => fs.readFileSync(path.join(directory, name), 'utf8').includes(START));
+    const issue = expansionContractIssue(rows, directory);
+    if (!held) assert.match(issue, /exactly one contracts block, found 0/);
+    else if (chapters.length === 8) assert.equal(issue, null);
+    else assert.match(issue, /differs from the published catalogue/);
     const wrap = (block) => `begin;\n${block}\ncommit;\n`;
     assert.equal(
       expansionContractIssue(rows, migrations({ '20270101000000_a.sql': wrap(sql) })),

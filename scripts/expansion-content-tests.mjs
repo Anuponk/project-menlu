@@ -31,27 +31,49 @@ const publicationOf = (numbers, revision = 6) =>
   });
 const all = [3, 4, 5, 6, 7, 8, 9, 10];
 
-test('the switch is closed: no chapter III to X is published', () => {
+// Before the grouped opening nothing of chapters III to X is published; after it, the eight
+// chapters together. The two switches (chapters and grids) always move together.
+const OPEN = json('../content/catalogue/expansion-publication.json').chapters.length > 0;
+
+test('the switch is closed, or open on the eight chapters together', () => {
   const publication = json('../content/catalogue/expansion-publication.json');
   assert.equal(publication.schema, EXPANSION_PUBLICATION_SCHEMA);
   const content = expansionContent(publication);
-  assert.deepEqual(
-    [content.revision, content.numbers, content.chapters, content.skies, content.packs],
-    [null, [], [], [], []],
-  );
-  assert.equal(content.constellations.length, 0);
-  assert.equal(content.name('expansion-c03-p01', 'en'), null);
-  assert.equal(content.celebration('chapter-03'), null);
-  // The two switches move together: no grid without its chapter.
   const play = expansionPlayIndex(json('../content/generated/expansion-play.json'));
   assert.deepEqual(play.chapters, content.numbers);
-  assert.equal(play.questCount, 0);
-  // And nothing of these chapters is in the published content model.
-  for (const list of [CONTENT_SKIES, CONTENT_PACKS, CONTENT_CONSTELLATIONS])
-    assert.equal(
-      list.some((entry) => String(entry.id).startsWith('expansion-')),
-      false,
+  const inModel = (list) => list.filter((entry) => String(entry.id).startsWith('expansion-'));
+  if (!OPEN) {
+    assert.deepEqual(
+      [content.revision, content.numbers, content.chapters, content.skies, content.packs],
+      [null, [], [], [], []],
     );
+    assert.equal(content.constellations.length, 0);
+    assert.equal(content.name('expansion-c03-p01', 'en'), null);
+    assert.equal(content.celebration('chapter-03'), null);
+    assert.equal(play.questCount, 0);
+    // And nothing of these chapters is in the published content model.
+    for (const list of [CONTENT_SKIES, CONTENT_PACKS, CONTENT_CONSTELLATIONS])
+      assert.equal(inModel(list).length, 0);
+    return;
+  }
+  assert.equal(content.revision, 6);
+  assert.deepEqual(content.numbers, all);
+  assert.deepEqual(
+    [content.skies.length, content.packs.length, content.constellations.length],
+    [8, 80, 800],
+  );
+  assert.ok(content.name('expansion-c03-p01', 'en'));
+  assert.ok(content.celebration('chapter-03'));
+  assert.equal(play.questCount, 8000);
+  // The published content model holds the eight chapters, as the publication says.
+  assert.deepEqual(
+    [
+      inModel(CONTENT_SKIES).length,
+      inModel(CONTENT_PACKS).length,
+      inModel(CONTENT_CONSTELLATIONS).length,
+    ],
+    [8, 80, 800],
+  );
 });
 
 test('the eight staged chapters make a whole publication in the shapes of the content model', () => {
@@ -76,7 +98,11 @@ test('the eight staged chapters make a whole publication in the shapes of the co
     content.skies.map((sky) => sky.order),
     [2, 3, 4, 5, 6, 7, 8, 9],
   );
-  const lastPublished = Math.max(...CONTENT_PACKS.map((pack) => pack.order));
+  const lastPublished = Math.max(
+    ...CONTENT_PACKS.filter((pack) => !String(pack.id).startsWith('expansion-')).map(
+      (pack) => pack.order,
+    ),
+  );
   assert.deepEqual(
     content.packs.map((pack) => pack.order),
     Array.from({ length: 80 }, (_, index) => lastPublished + 1 + index),

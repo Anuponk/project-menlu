@@ -57,6 +57,11 @@ const published = () => contentMapModel([]);
 // What a player who has not finished Chapter I sees: the Real Sky alone.
 const realOnly = () => earnedChaptersMap(published(), {}, everyQuest);
 const preview = () => chapterIIPreviewMap(realOnly());
+// Chapters III to X once the grouped opening has published them (#1266): they follow
+// Chapter II and change nothing of chapters I and II.
+const EXPANSION_PACKS = CONTENT_PACKS.filter((pack) => String(pack.id).startsWith('expansion-'));
+const EXPANSION_NUMBERS = EXPANSION_PACKS.length ? [3, 4, 5, 6, 7, 8, 9, 10] : [];
+const two = (number) => String(number).padStart(2, '0');
 
 test('chapters are the skies of the content model, with stable ids', () => {
   assert.deepEqual(
@@ -64,6 +69,7 @@ test('chapters are the skies of the content model, with stable ids', () => {
     [
       ['chapter-01', 1, BASE_SKY_ID],
       ['chapter-02', 2, IMAGINARY_SKY_ID],
+      ...EXPANSION_NUMBERS.map((n) => ['chapter-' + two(n), n, 'expansion-sky-' + two(n)]),
     ],
   );
   assert.equal(chapterOfSky('real-sky').id, 'chapter-01');
@@ -87,19 +93,26 @@ test('the published catalogue holds both chapters, and Chapter II belongs to Pre
   const packs = CONTENT_PACKS.filter((pack) => pack.skyId === IMAGINARY_SKY_ID);
   assert.equal(packs.length, 10);
   assert.ok(packs.every((pack) => pack.access === 'premium'));
+  // Premium is Chapter II, then chapters III to X once they are published.
   assert.deepEqual(
     PREMIUM_PACK_IDS,
-    packs.map((pack) => pack.id),
+    [...packs, ...EXPANSION_PACKS].map((pack) => pack.id),
   );
+  assert.equal(EXPANSION_PACKS.length, EXPANSION_NUMBERS.length * 10);
   assert.equal(CONTENT_CONSTELLATIONS.filter((c) => c.skyId === IMAGINARY_SKY_ID).length, 100);
-  assert.equal(everyQuest.length - quests.length, 1000);
+  assert.equal(everyQuest.length - quests.length, 1000 + 1000 * EXPANSION_NUMBERS.length);
   assert.ok(
-    everyQuest.slice(quests.length).every((q) => q.packId.startsWith('imaginary-adventure-')),
+    everyQuest
+      .slice(quests.length, quests.length + 1000)
+      .every((q) => q.packId.startsWith('imaginary-adventure-')),
+  );
+  assert.ok(
+    everyQuest.slice(quests.length + 1000).every((q) => q.packId.startsWith('expansion-c')),
   );
   const model = published();
   assert.deepEqual(
     modelChapters(model).map((item) => item.chapter.id),
-    ['chapter-01', 'chapter-02'],
+    ['chapter-01', 'chapter-02', ...EXPANSION_NUMBERS.map((n) => 'chapter-' + two(n))],
   );
   // Without Premium the chapter is closed; Premium opens its ten adventures and nothing
   // else; an adventure already started stays open if Premium is lost.
@@ -109,7 +122,7 @@ test('the published catalogue holds both chapters, and Chapter II belongs to Pre
   assert.ok(packs.every((pack) => hasPackAccess(pack, withPremiumPacks([], true))));
   const owned = [{ entitlement: 'real-adventure-02', source: 'purchase' }];
   assert.equal(withPremiumPacks(owned, false), owned);
-  assert.equal(withPremiumPacks(owned, true).length, 11);
+  assert.equal(withPremiumPacks(owned, true).length, 11 + EXPANSION_PACKS.length);
   const started = { canonicalQuestState: { [everyQuest[quests.length].id]: { solved: true } } };
   assert.equal(hasPackAccess(first, [], started), true);
   assert.equal(hasPackAccess(packs[1], [], started), false);
@@ -204,7 +217,10 @@ test('the transition is due when the last real quest is solved, badges or not', 
 });
 
 test('Chapter II is in the player’s map only once every quest of Chapter I is solved, badges or not', () => {
-  const both = published();
+  // Chapters I and II only: chapters III to X, when published, are tested with their own
+  // rules in expansion-published-tests.mjs.
+  const whole = published();
+  const both = { ...whole, skies: whole.skies.slice(0, 2) };
   const real = { ...both, skies: both.skies.slice(0, 1) };
   const ids = (model) => model.skies.map((sky) => sky.id);
   // One chapter in the catalogue: nothing to hide, the very same model comes back.

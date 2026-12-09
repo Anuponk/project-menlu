@@ -28,22 +28,26 @@ for (const chapter of [3, 4, 5, 6, 7, 8, 9, 10]) {
 }
 
 if (!process.env.LUMEN_EXPANSION_PREVIEW) {
-  test('in the repository the switch is closed and its three files agree', () => {
-    assert.deepEqual(expansionPublicationState(), { open: false, chapters: [], revision: 5 });
-    // Closing again writes the same three files: the closed state is reproducible.
-    const closed = expansionPublicationFiles({ chapters: [] });
+  test('in the repository the switch is closed, or open on the eight chapters, and its three files agree', () => {
+    // Before the grouped opening nothing is published; after it, the eight chapters
+    // together and never some of them.
+    const state = expansionPublicationState();
+    const chapters = state.open ? [3, 4, 5, 6, 7, 8, 9, 10] : [];
+    assert.deepEqual(state, { open: state.open, chapters, revision: state.open ? 6 : 5 });
+    // Building the same state again writes the same three files: it is reproducible.
+    const built = expansionPublicationFiles({ chapters });
     for (const key of Object.keys(EXPANSION_FILES))
       assert.equal(
-        JSON.stringify(closed[key], null, 1) + '\n',
+        JSON.stringify(built[key], null, 1) + '\n',
         fs.readFileSync(new URL('../' + EXPANSION_FILES[key], import.meta.url), 'utf8'),
         EXPANSION_FILES[key],
       );
   });
 
   test('a preview extends the current revision and never rewrites an earlier one', () => {
-    const before = JSON.parse(
-      fs.readFileSync(new URL('../' + EXPANSION_FILES.history, import.meta.url), 'utf8'),
-    );
+    // A preview always starts from the closed history, whether the switch is open or not.
+    const before = expansionPublicationFiles({ chapters: [] }).history;
+    assert.equal(before.current, 5);
     const { history, publication, play } = expansionPublicationFiles({ chapters: ready });
     assert.equal(history.current, 6);
     assert.deepEqual(history.catalogues.slice(0, -1), before.catalogues);

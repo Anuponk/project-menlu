@@ -49,6 +49,13 @@ for (const [name, text] of built)
   );
 
 const read = (name) => JSON.parse(built.get(name));
+const OPEN =
+  JSON.parse(
+    fs.readFileSync(
+      new URL('../content/catalogue/expansion-publication.json', import.meta.url),
+      'utf8',
+    ),
+  ).chapters.length > 0;
 const pad = (value) => String(value).padStart(2, '0');
 const packs = new Set(),
   constellations = new Set(),
@@ -68,7 +75,9 @@ for (const chapter of EXPANSION_CHAPTERS) {
     assert.equal(file.chapter, chapter);
   }
   assert.equal(catalogue.number, chapter);
-  assert.ok(!published.has(catalogue.sky.id) && !published.has(catalogue.id));
+  // Published only by the grouped opening (#1266): all eight chapters, or none.
+  assert.equal(published.has(catalogue.sky.id), OPEN);
+  assert.equal(published.has(catalogue.id), false, 'the catalogue id is not a content id');
   assert.equal(catalogue.adventures.length, 10);
   const cardById = new Map(cards.cards.map((card) => [card.id, card])),
     figureById = new Map(figures.figures.map((figure) => [figure.id, figure]));
@@ -82,14 +91,16 @@ for (const chapter of EXPANSION_CHAPTERS) {
     // The commercial rule of Chapter II, unchanged: inside Premium, nothing to buy.
     assert.equal(adventure.access, 'premium');
     assert.equal(adventure.questsPerConstellation, 10);
-    assert.ok(!published.has(adventure.id) && !packs.has(adventure.id));
+    assert.equal(published.has(adventure.id), OPEN);
+    assert.ok(!packs.has(adventure.id));
     packs.add(adventure.id);
     assert.equal(adventure.constellations.length, 10);
     // The quests of the candidate grids belong to these constellations, in this order.
     const slots = slotTargets(adventureNumber(chapter, position), chapterPlan(chapter));
     adventure.constellations.forEach((entry, k) => {
       assert.equal(entry.id, expansionConstellationId(chapter, position, k + 1));
-      assert.ok(!published.has(entry.id) && !constellations.has(entry.id));
+      assert.equal(published.has(entry.id), OPEN);
+      assert.ok(!constellations.has(entry.id));
       constellations.add(entry.id);
       assert.ok(!names.has(entry.name), `${entry.name} is used twice`);
       names.add(entry.name);
