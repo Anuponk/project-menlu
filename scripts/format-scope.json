@@ -55,6 +55,7 @@
   "scripts/chapter-scenes-tests.mjs",
   "scripts/expansion-celebrations-tests.mjs",
   "scripts/expansion-content-tests.mjs",
+  "scripts/expansion-drawings-tests.mjs",
   "scripts/expansion-figures-tests.mjs",
   "scripts/expansion-published-loader.mjs",
   "scripts/expansion-published-tests.mjs",

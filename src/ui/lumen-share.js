@@ -231,7 +231,9 @@ function shareCardCanvas(document, model, url, copy = null) {
     const { figure, litIndices } = data;
     const scale = Math.min(510 / 290, 210 / 115);
     const point = ([x, y]) => [45 + x * scale, 108 + y * scale];
-    context.lineWidth = 3;
+    // #1266: a drawing of chapters III to X has many more stars, each with its own size.
+    const fine = !!figure.expansion;
+    context.lineWidth = fine ? 1.8 : 3;
     for (const [a, b] of figure.edges) {
       const on = litIndices.has(a) && litIndices.has(b);
       context.strokeStyle = on ? 'rgba(104,231,255,.85)' : 'rgba(169,191,208,.28)';
@@ -244,7 +246,7 @@ function shareCardCanvas(document, model, url, copy = null) {
       const on = litIndices.has(i);
       context.fillStyle = on ? '#ffe3a1' : '#4c6680';
       context.beginPath();
-      context.arc(...point(pt), on ? 7 : 4.5, 0, 2 * Math.PI);
+      context.arc(...point(pt), fine ? figure.sizes[i] * 1.9 : on ? 7 : 4.5, 0, 2 * Math.PI);
       context.fill();
     });
     return true;

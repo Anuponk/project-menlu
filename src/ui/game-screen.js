@@ -100,7 +100,9 @@ import {createV2Hints} from './v2-hints.js';
 import {installV2Dismiss} from "./v2-dismiss.js";
 import {astronomicalDisplayShape} from "./astronomical-shapes.js";
 import {verifiedAstronomicalFigure} from "./astronomical-catalogue.js";
-import {astronomicalReferenceSvg,astronomicalPrimarySvg} from "./astronomical-reference-svg.js";
+import {astronomicalReferenceSvg,astronomicalPrimarySvg,expansionDrawing} from "./astronomical-reference-svg.js";
+import {expansionFigures} from "../campaign/expansion-figure-store.js";
+import {REVEAL_STEPS} from "../campaign/expansion-figures.js";
 import {setSecondaryStarsLabel} from "./quest-secondary-stars.js";
 import {LUMEN_META,CAMPAIGN6_ORDER,CAMPAIGN_SIZE_SCHEDULE,SKY_TARGET,CONSTELLATIONS,CONSTELLATION_GRID_COUNTS,badgeDefs} from "../campaign/data.js";
 import {performanceEligibility,speedTargetSeconds,localCalendarDay,performanceAttempt,badgeCooldownRemaining,badgeCooldownLabel} from "../campaign/performance.js";
@@ -6939,7 +6941,7 @@ function chapterSeen(id){try{return localStorage.getItem(chapterSeenStorageKey(i
 function showChapterTransition(due,preview=false,opening=null,replayOrigin=null){
  const owner=lumenUser?.id??null;
  // The real drawings of the finished constellations, one wave per adventure.
- const waves=due.packs.map(pack=>(pack.constellations??[]).map(entry=>{const figure=verifiedAstronomicalFigure(entry);return figure?{id:entry.id,pts:figure.pts,edges:figure.edges}:null}).filter(Boolean));
+ const waves=due.packs.map(pack=>(pack.constellations??[]).map(entry=>{const figure=verifiedAstronomicalFigure(entry)??expansionDrawing(entry.id,REVEAL_STEPS,REVEAL_STEPS);return figure?{id:entry.id,pts:figure.pts,edges:figure.edges}:null}).filter(Boolean));
  const replay=!!replayOrigin;
  const done=()=>{if(!preview&&!replay)try{localStorage.setItem(chapterSeenStorageKey(due.finished.id,owner),'1')}catch(_){}};
  return chapterCelebration.show({waves,opening,replay,returnFocus:replayOrigin??document.activeElement,
@@ -7062,6 +7064,9 @@ const skyNavigation=createSkyNavigation({onRanking:options=>groupRanking?.open(o
  getMastered:entry=>canonicalScopeProgress(lumenProgress,{constellationId:entry.id}).mastered,
  getMastery:constellationMastery,takeMasteryPulse,getAdventureMastery:pack=>celestialScope(lumenProgress,canonicalQuestList().filter(q=>q.packId===pack.id)),
  getBadgeCounts:entry=>canonicalScopeProgress(lumenProgress,entry.constellations?{packId:entry.id}:{constellationId:entry.id}).badges,onConstellation:entry=>{if(entry.canonicalOnly){renderMap();return}if(mapConstellationRange(entry.legacyIndex)){mapConstellation=entry.legacyIndex;renderMap()}}});
+// #1266: the drawings of chapters III to X arrive one chapter at a time; the sky shown
+// when they land is drawn again, where the player was.
+expansionFigures.subscribe(()=>{if(!v2Sky||v2Sky.root.hidden)return;const top=v2Sky.root.scrollTop;v2Sky.render();v2Sky.root.scrollTop=top});
 // #1081 PR 2: the V2 Mon ciel overview (same model, progress and access decisions as V1).
 function ensureV2Sky(){
  if(v2Sky)return v2Sky;
