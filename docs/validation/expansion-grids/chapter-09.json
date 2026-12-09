@@ -1,0 +1,411 @@
+{
+ "schema": "lumen-expansion-report-v1",
+ "chapter": 9,
+ "builder": "lumen-independent-builder-v1",
+ "seed": 1249,
+ "planDigest": "8635cfdf8d66d58b",
+ "thresholds": {
+  "layout": 0.75,
+  "combined": 0.75,
+  "weights": {
+   "layout": 0.6,
+   "guardians": 0.25,
+   "profile": 0.15
+  }
+ },
+ "difficulty": {
+  "firstMedian": 156,
+  "stepPerAdventure": 4.5,
+  "span": 80,
+  "tolerance": 5,
+  "peakCeiling": 215
+ },
+ "quests": 1000,
+ "positions": [
+  {
+   "position": 1,
+   "adventure": 80,
+   "level": 156,
+   "quests": 100,
+   "shortfall": 0,
+   "median": 154.375,
+   "minimum": 98.75,
+   "maximum": 198.5,
+   "tiers": {
+    "0": 25,
+    "1": 7,
+    "2": 13,
+    "3": 55
+   },
+   "families": {
+    "classic": 20,
+    "hybrid": 19,
+    "serpentine": 20,
+    "mosaic": 20,
+    "balanced": 21
+   },
+   "meanAttempts": 2.59,
+   "maxAttempts": 14,
+   "candidates": 259,
+   "rejections": {
+    "close-to-chapter": 29,
+    "off-target": 76,
+    "no-playable-start": 37,
+    "close-to-real-sky": 6,
+    "guardian-layout-reused": 11
+   },
+   "closestPublished": 0.746,
+   "closestExpansion": 0.749,
+   "longestHardRun": 3,
+   "reliefs": 19
+  },
+  {
+   "position": 2,
+   "adventure": 81,
+   "level": 160.5,
+   "quests": 100,
+   "shortfall": 0,
+   "median": 160.375,
+   "minimum": 102,
+   "maximum": 203,
+   "tiers": {
+    "0": 15,
+    "1": 11,
+    "2": 15,
+    "3": 59
+   },
+   "families": {
+    "classic": 23,
+    "hybrid": 20,
+    "serpentine": 20,
+    "mosaic": 21,
+    "balanced": 16
+   },
+   "meanAttempts": 3.37,
+   "maxAttempts": 17,
+   "candidates": 337,
+   "rejections": {
+    "off-target": 95,
+    "close-to-chapter": 50,
+    "no-playable-start": 61,
+    "close-to-real-sky": 8,
+    "guardian-layout-reused": 20,
+    "close-to-neighbour": 3
+   },
+   "closestPublished": 0.738,
+   "closestExpansion": 0.75,
+   "longestHardRun": 3,
+   "reliefs": 19
+  },
+  {
+   "position": 3,
+   "adventure": 82,
+   "level": 165,
+   "quests": 100,
+   "shortfall": 0,
+   "median": 163.75,
+   "minimum": 108,
+   "maximum": 211.25,
+   "tiers": {
+    "0": 13,
+    "1": 7,
+    "2": 12,
+    "3": 68
+   },
+   "families": {
+    "classic": 26,
+    "hybrid": 18,
+    "serpentine": 20,
+    "mosaic": 17,
+    "balanced": 19
+   },
+   "meanAttempts": 3.83,
+   "maxAttempts": 23,
+   "candidates": 383,
+   "rejections": {
+    "close-to-chapter": 40,
+    "off-target": 143,
+    "no-playable-start": 66,
+    "close-to-neighbour": 4,
+    "close-to-real-sky": 16,
+    "guardian-layout-reused": 14
+   },
+   "closestPublished": 0.746,
+   "closestExpansion": 0.744,
+   "longestHardRun": 3,
+   "reliefs": 19
+  },
+  {
+   "position": 4,
+   "adventure": 83,
+   "level": 169.5,
+   "quests": 100,
+   "shortfall": 0,
+   "median": 168.5,
+   "minimum": 112.5,
+   "maximum": 210.5,
+   "tiers": {
+    "0": 10,
+    "1": 4,
+    "2": 9,
+    "3": 77
+   },
+   "families": {
+    "classic": 25,
+    "hybrid": 21,
+    "serpentine": 18,
+    "balanced": 17,
+    "mosaic": 19
+   },
+   "meanAttempts": 4.08,
+   "maxAttempts": 21,
+   "candidates": 408,
+   "rejections": {
+    "close-to-chapter": 35,
+    "off-target": 167,
+    "no-playable-start": 87,
+    "close-to-neighbour": 2,
+    "close-to-real-sky": 5,
+    "guardian-layout-reused": 12
+   },
+   "closestPublished": 0.741,
+   "closestExpansion": 0.748,
+   "longestHardRun": 3,
+   "reliefs": 19
+  },
+  {
+   "position": 5,
+   "adventure": 84,
+   "level": 174,
+   "quests": 100,
+   "shortfall": 0,
+   "median": 173.625,
+   "minimum": 116,
+   "maximum": 215.75,
+   "tiers": {
+    "0": 8,
+    "1": 1,
+    "2": 10,
+    "3": 81
+   },
+   "families": {
+    "classic": 23,
+    "hybrid": 19,
+    "serpentine": 22,
+    "mosaic": 16,
+    "balanced": 20
+   },
+   "meanAttempts": 3.56,
+   "maxAttempts": 28,
+   "candidates": 356,
+   "rejections": {
+    "off-target": 159,
+    "no-playable-start": 57,
+    "close-to-chapter": 20,
+    "close-to-real-sky": 13,
+    "guardian-layout-reused": 6,
+    "close-to-neighbour": 1
+   },
+   "closestPublished": 0.748,
+   "closestExpansion": 0.747,
+   "longestHardRun": 3,
+   "reliefs": 19
+  },
+  {
+   "position": 6,
+   "adventure": 85,
+   "level": 178.5,
+   "quests": 100,
+   "shortfall": 0,
+   "median": 176.75,
+   "minimum": 121.5,
+   "maximum": 217,
+   "tiers": {
+    "0": 4,
+    "1": 5,
+    "2": 5,
+    "3": 86
+   },
+   "families": {
+    "classic": 29,
+    "hybrid": 17,
+    "serpentine": 19,
+    "balanced": 17,
+    "mosaic": 18
+   },
+   "meanAttempts": 5.14,
+   "maxAttempts": 42,
+   "candidates": 514,
+   "rejections": {
+    "no-playable-start": 98,
+    "off-target": 242,
+    "guardian-layout-reused": 18,
+    "close-to-chapter": 42,
+    "close-to-real-sky": 8,
+    "close-to-neighbour": 6
+   },
+   "closestPublished": 0.75,
+   "closestExpansion": 0.749,
+   "longestHardRun": 3,
+   "reliefs": 19
+  },
+  {
+   "position": 7,
+   "adventure": 86,
+   "level": 183,
+   "quests": 100,
+   "shortfall": 0,
+   "median": 180.5,
+   "minimum": 124.25,
+   "maximum": 215.75,
+   "tiers": {
+    "0": 3,
+    "1": 1,
+    "2": 8,
+    "3": 88
+   },
+   "families": {
+    "classic": 27,
+    "hybrid": 21,
+    "serpentine": 17,
+    "balanced": 17,
+    "mosaic": 18
+   },
+   "meanAttempts": 4.86,
+   "maxAttempts": 28,
+   "candidates": 486,
+   "rejections": {
+    "off-target": 240,
+    "no-playable-start": 81,
+    "close-to-real-sky": 9,
+    "close-to-chapter": 42,
+    "guardian-layout-reused": 13,
+    "close-to-neighbour": 1
+   },
+   "closestPublished": 0.741,
+   "closestExpansion": 0.75,
+   "longestHardRun": 3,
+   "reliefs": 19
+  },
+  {
+   "position": 8,
+   "adventure": 87,
+   "level": 187.5,
+   "quests": 100,
+   "shortfall": 0,
+   "median": 185.25,
+   "minimum": 128,
+   "maximum": 219.75,
+   "tiers": {
+    "0": 1,
+    "1": 4,
+    "2": 5,
+    "3": 90
+   },
+   "families": {
+    "classic": 26,
+    "hybrid": 21,
+    "serpentine": 20,
+    "mosaic": 16,
+    "balanced": 17
+   },
+   "meanAttempts": 5.5,
+   "maxAttempts": 49,
+   "candidates": 550,
+   "rejections": {
+    "close-to-chapter": 39,
+    "off-target": 275,
+    "no-playable-start": 96,
+    "close-to-real-sky": 13,
+    "close-to-neighbour": 4,
+    "guardian-layout-reused": 23
+   },
+   "closestPublished": 0.748,
+   "closestExpansion": 0.749,
+   "longestHardRun": 3,
+   "reliefs": 19
+  },
+  {
+   "position": 9,
+   "adventure": 88,
+   "level": 192,
+   "quests": 100,
+   "shortfall": 0,
+   "median": 190,
+   "minimum": 134.25,
+   "maximum": 220,
+   "tiers": {
+    "1": 2,
+    "2": 4,
+    "3": 94
+   },
+   "families": {
+    "classic": 27,
+    "hybrid": 21,
+    "balanced": 16,
+    "mosaic": 18,
+    "serpentine": 18
+   },
+   "meanAttempts": 6.36,
+   "maxAttempts": 36,
+   "candidates": 636,
+   "rejections": {
+    "off-target": 376,
+    "close-to-chapter": 40,
+    "no-playable-start": 96,
+    "close-to-neighbour": 4,
+    "close-to-real-sky": 13,
+    "guardian-layout-reused": 7
+   },
+   "closestPublished": 0.748,
+   "closestExpansion": 0.749,
+   "longestHardRun": 3,
+   "reliefs": 19
+  },
+  {
+   "position": 10,
+   "adventure": 89,
+   "level": 196.5,
+   "quests": 100,
+   "shortfall": 0,
+   "median": 194.375,
+   "minimum": 136.25,
+   "maximum": 219.75,
+   "tiers": {
+    "1": 1,
+    "2": 4,
+    "3": 95
+   },
+   "families": {
+    "classic": 29,
+    "hybrid": 22,
+    "serpentine": 16,
+    "balanced": 16,
+    "mosaic": 17
+   },
+   "meanAttempts": 5,
+   "maxAttempts": 27,
+   "candidates": 500,
+   "rejections": {
+    "close-to-chapter": 38,
+    "off-target": 258,
+    "no-playable-start": 94,
+    "close-to-real-sky": 8,
+    "guardian-layout-reused": 2
+   },
+   "closestPublished": 0.74,
+   "closestExpansion": 0.75,
+   "longestHardRun": 3,
+   "reliefs": 15
+  }
+ ],
+ "audit": {
+  "chapter": 9,
+  "audited": true,
+  "quests": 1000,
+  "problems": [],
+  "pairs": 8116500,
+  "deep": true,
+  "published": 1880
+ }
+}
