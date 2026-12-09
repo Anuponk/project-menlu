@@ -3,15 +3,24 @@
 // none is part of the start-up graph, and a chapter that is not published is never
 // requested. Unlike the drawings, a card is only read on a tap, so reading is a promise.
 import { publishedExpansionChapters } from './catalogue-origin.js';
+import cardLanguages from '../../content/catalogue/expansion/cards-languages.json' with { type: 'json' };
 
 const CONSTELLATION = /^expansion-c(\d\d)-p\d\d-k\d\d$/;
 const CARDS_PER_CHAPTER = 100;
 const TEXT_FIELDS = ['name', 'latin', 'star', 'region', 'summary', 'legend', 'trivia', 'anecdote'];
 const KINDS = new Set(['fiction', 'fact']);
 
-// The languages the cards are written in. A player of another language reads the French
-// card, announced as French to assistive technology.
-export const EXPANSION_CARD_LANGUAGES = Object.freeze(['fr']);
+// The chapters whose cards are written in each language (French: all of them), as the
+// catalogue build lists them. A player whose language does not have a chapter yet reads
+// its French cards, announced as French to assistive technology.
+export const EXPANSION_CARD_LANGUAGES = Object.freeze(
+  Object.fromEntries(
+    Object.entries(cardLanguages.languages).map(([language, chapters]) => [
+      language,
+      Object.freeze([...chapters]),
+    ]),
+  ),
+);
 
 const two = (number) => String(number).padStart(2, '0');
 
@@ -78,8 +87,9 @@ export function createExpansionCardStore({
     return chapter !== null && published.has(chapter) ? chapter : null;
   }
 
-  // The language a player of `language` reads the cards in.
-  const written = (language) => (languages.includes(language) ? language : languages[0]);
+  // The language a player of `language` reads the cards of this chapter in.
+  const written = (language, chapter) =>
+    Object.hasOwn(languages, language) && languages[language].includes(chapter) ? language : 'fr';
 
   // A failure (offline, first visit) is not remembered: the next tap tries again.
   function ensure(chapter, language) {
@@ -114,7 +124,7 @@ export function createExpansionCardStore({
     async card(id, language) {
       const chapter = chapterOf(id);
       if (chapter === null) return null;
-      const cards = await ensure(chapter, written(language));
+      const cards = await ensure(chapter, written(language, chapter));
       return cards?.get(id) ?? null;
     },
   });

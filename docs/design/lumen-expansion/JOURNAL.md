@@ -217,3 +217,17 @@ Ordre de travail : grilles IV à X (en cours) → format compact et décodage �
   - Origine de catalogue 6 pour les profils créés après l'ouverture (`lumen.protect_catalogue_origin`).
 - **Taille des sauvegardes (mesure du 9 décembre)** : une quête résolue pèse environ 460 octets dans le profil ; 9 880 quêtes ≈ 4,6 Mo (JSONB ≈ 4,9 Mo ; les profils réels sont un cinquième plus gros). Plafond serveur actuel 2 Mio (`src/persistence/profile-size.js`, `20261204150000_profile_size_limit_2mib.sql`), atteint vers 3 600 à 4 300 quêtes résolues ; `localStorage` (environ 5,2 millions de caractères par origine) atteint vers 8 900 quêtes. À l'ouverture un joueur part d'au plus 1 880 quêtes. Prévu dans la PR d'ouverture : relèvement additif du plafond serveur. Le plafond local demande un changement de stockage à part, à ouvrir en ticket avec ces mesures.
 - **Reste pour #1266** : scénarios QA des nouveaux chapitres, contrats serveur et plafond de sauvegarde (PR d'ouverture), fiches EN et ES, mesure de performance avec les huit chapitres en aperçu, recette globale.
+
+## Point du 2026-12-09 (PR #1275 et #1276 fusionnées, traductions et chapitre VI)
+
+- **PR #1275 fusionnée** (squash `eef64372`) : fins de chapitre branchées, fiches dans le ciel V2, longues sauvegardes.
+- **PR #1276 fusionnée** (squash `edde2718`, contrôles requis verts sur le SHA exact `920b740a`) : scénarios QA par chapitre (`chapter-NN-start|constellation|adventure|end`, sélecteur réservé aux comptes autorisés), contrats serveur compacts (`scripts/expansion-server-contract.mjs`, environ 6 Ko de SQL par chapitre, validés sur PostgreSQL 17 local), 1 000 grilles du chapitre V.
+- **Branche `feat/1266-cards-i18n`** (PR suivante) :
+  - fiches traduites par chapitre et par langue : sources dans `docs/design/lumen-expansion/catalog/i18n/cards/cNN-pNN.json` (une aventure par fichier, anglais et espagnol), assemblées par `node scripts/build-expansion-catalogue.mjs` en `content/catalogue/expansion/chapter-NN-cards.<langue>.json` dès que les dix aventures d'un chapitre existent ; `cards-languages.json` dit quels chapitres sont écrits dans quelle langue, sinon la fiche française est servie avec son attribut `lang` ;
+  - **chapitres III et IV traduits en entier** (200 fiches × 2 langues), chapitre V commencé (aventures 1 et 2). Les mentions « (imaginaire) » et « Anecdote imaginaire : » du chapitre IV sont conservées dans chaque langue ; les faits sourcés sont traduits sans ajout ;
+  - contrôle croisé hors dépôt (champs vides, nombres, marqueurs, guillemets) : aucun écart ;
+  - **chapitre VI** : 1 000 grilles, 5 116 500 paires comparées, 0 problème (`docs/validation/expansion-grids/chapter-06.md`).
+  - Gate Node rejouée en local, suite navigateur `expansion-sky-browser-tests.mjs` verte.
+- **Grilles** : chapitres VII à X en génération dans le worktree `lumen-1249-grids` (chapitre VII, aventure 5 sur 10 vers 15 h). Pour chaque chapitre terminé : `node scripts/expansion-grids.mjs report --chapter N --deep`, `node scripts/build-expansion-grids.mjs --chapter N`, commit, report sur la branche d'intégration.
+- **Reste pour #1266** : fiches EN et ES des chapitres V à X (58 aventures), PR d'ouverture (migration des contrats par `--write`, origine 6, plafond de taille de profil, tests « dix chapitres »), mesure de performance avec les huit chapitres en aperçu, recette globale.
+- **Reste pour #1269** : chapitres VII à X, rapport final, ouverture groupée.

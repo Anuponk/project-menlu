@@ -20,7 +20,27 @@ import { CONTENT_CONSTELLATIONS, CONTENT_PACKS, CONTENT_SKIES } from '../src/cam
 
 // The committed files are exactly what the builder produces from the masters.
 const built = expansionCatalogueFiles();
-assert.equal(built.size, 41);
+// Five files per chapter, the index of the card languages and the manifest, plus one
+// file per chapter translated whole into English or Spanish (#1266).
+const translatedCards = [...built.keys()].filter((name) => /-cards\.(en|es)\.json$/.test(name));
+assert.equal(built.size, 42 + translatedCards.length);
+assert.deepEqual(
+  fs.readdirSync(CATALOGUE_ROOT).sort(),
+  [...built.keys()].sort(),
+  'no staged file outside what the builder produces',
+);
+const cardLanguages = JSON.parse(built.get('cards-languages.json')).languages;
+assert.deepEqual(cardLanguages.fr, [3, 4, 5, 6, 7, 8, 9, 10]);
+assert.deepEqual(
+  translatedCards.sort(),
+  ['en', 'es']
+    .flatMap((language) =>
+      cardLanguages[language].map(
+        (chapter) => 'chapter-' + String(chapter).padStart(2, '0') + '-cards.' + language + '.json',
+      ),
+    )
+    .sort(),
+);
 for (const [name, text] of built)
   assert.equal(
     fs.readFileSync(path.join(CATALOGUE_ROOT, name), 'utf8'),
