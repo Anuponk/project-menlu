@@ -112,7 +112,7 @@ import {qualifyingStartedAt,recordQualifyingStart,withQualifyingStart,abandonCon
 import {challengeAttemptClosed,challengeEligibility,challengeResumePlan,challengeSnapshot,createChallengeClient,normalizeChallengeName,validChallengeName} from "../campaign/social-challenge.js";
 import {challengeQuestLabel,resolveChallengeQuest} from "../campaign/canonical-challenges.js";
 import {createFriendsClient,escapeSocialHtml,friendErrorMessage,friendsOnly,renderFriendRows,renderFriendSearchRows,friendSearchQuery,friendSearchReady,FRIEND_SEARCH_PAGES} from '../campaign/social-friends.js';
-import {realSkyQuestList,canonicalDisplayForLegacy,canonicalScopeProgress,canonicalCampaignComplete,canonicalQuestMilestone,canonicalQuestList,canonicalAdventureSummary,canonicalQuestByOrdinal,canonicalQuestById,canonicalQuestForLegacy,canonicalNextUnsolved,canonicalCampaignQuestDecision,canonicalInsertedQuestDecision,unlockedAdventureProgress} from "../campaign/canonical-quests.js";
+import {realSkyQuestList,canonicalDisplayForLegacy,canonicalScopeProgress,canonicalCampaignComplete,canonicalQuestMilestone,canonicalQuestList,canonicalAdventureSummary,canonicalQuestByOrdinal,canonicalQuestById,canonicalPackQuests,canonicalConstellationQuests,canonicalQuestForLegacy,canonicalNextUnsolved,canonicalCampaignQuestDecision,canonicalInsertedQuestDecision,unlockedAdventureProgress} from "../campaign/canonical-quests.js";
 import {acknowledgeCanonicalVictory,questIsCompleted} from "../persistence/canonical-progress.js";
 import {loadCommittedCanonicalAttempt} from '../persistence/canonical-command.js';
 import {classifyCanonicalRecoveryError} from '../persistence/canonical-recovery-errors.js';
@@ -489,7 +489,7 @@ function presentPendingVictory(questId,operationId){
  document.getElementById('successNew').textContent=t('board.nextQuest');
  document.getElementById('successRetry').textContent=t('results.victory.retrySave');
  const quest=canonicalQuestList().find(q=>q.id===questId);
- let prior={};try{prior=quest?readQuestView(quest,lumenProgress,canonicalQuestList(),CONTENT_CONSTELLATIONS).badges||{}:{}}catch{}
+ let prior={};try{prior=quest?readQuestView(quest,lumenProgress,canonicalConstellationQuests(quest.constellationId),CONTENT_CONSTELLATIONS).badges||{}:{}}catch{}
  lastRewardState={stars:0,badges:{},qualifying:false,prior:{...prior},completed:replay,pending:true};
  const animationKey=lumenUser?.id+':'+operationId;
  if(!shownPendingVictories.has(animationKey)){shownPendingVictories.add(animationKey);if(!replay)launchWinStar(1,{pending:true})}
@@ -2019,7 +2019,7 @@ const v2Shell=createV2Shell({document,t,onRankings:()=>openV2Rankings(),
   if(socialChallenge?.daily)return {label:t(socialChallenge.training?'v2.compTraining':'daily.title')};
   const q=canonicalActiveQuest??canonicalQuestForLegacy(levelIndex);
   if(!q)return {label:t('v2.navPlay')};
-  const view=readQuestView(q,lumenProgress,canonicalQuestList(),CONTENT_CONSTELLATIONS);
+  const view=readQuestView(q,lumenProgress,(q?canonicalConstellationQuests(q.constellationId):[]),CONTENT_CONSTELLATIONS);
   const name=localePreference?.locale&&localePreference.locale!=='fr'?constellationDisplayName(view.constellationId,t,view.constellationName):view.constellationName;
   return {label:name+' · '+t('v2.playQuestOf',{position:view.position,total:view.total})};
  },
@@ -2032,7 +2032,7 @@ const v2Play=createV2Play({document,t,
   if(socialChallenge?.daily)return {title:t('daily.title'),kicker:t(socialChallenge.training?'v2.compTraining':'v2.compOfficial'),daily:true,date:dailyDate(socialChallenge.day)};
   if(socialChallenge)return null;
   const quest=canonicalActiveQuest??canonicalQuestForLegacy(levelIndex);if(!quest)return null;
-  const view=readQuestView(quest,lumenProgress,canonicalQuestList(),CONTENT_CONSTELLATIONS);
+  const view=readQuestView(quest,lumenProgress,(quest?canonicalConstellationQuests(quest.constellationId):[]),CONTENT_CONSTELLATIONS);
   const name=localePreference?.locale&&localePreference.locale!=='fr'?constellationDisplayName(view.constellationId,t,view.constellationName):view.constellationName;
   return {constellation:name,position:view.position,total:view.total};
  }});
@@ -2046,7 +2046,7 @@ function ensureV2Competition(){
   adventureName:pack=>adventureDisplayName(pack,t),getToday:()=>dailyQuestToday,
   loadToday:()=>discoverDailyToday(lumenUser?.id),header:()=>v2Shell.header(),
   loadDaily:day=>dailyClient.board(day),loadWeek:day=>dailyClient.week(day),loadPage:args=>readCompetitionPage(args),
-  questsOf:pack=>canonicalQuestList().filter(q=>q.packId===pack.id),
+  questsOf:pack=>canonicalPackQuests(pack.id),
   canReplay:q=>questIsCompleted(lumenProgress,q.id)&&reviewQuestAvailable(q)&&!liveAbandonableAttempt(),
   formatDuration,locale:()=>dailyLocale(),onPlay:(training,day)=>void openV2Daily(training,day),
   onCatchup:day=>void openV2Daily(false,day,true),onPremium:()=>openPremiumOffer('premium_feature'),
@@ -2085,7 +2085,7 @@ function v2PlayHomeState(){
  try{
   const q=canonicalActiveQuest??canonicalQuestForLegacy(levelIndex);
   if(q&&!socialChallenge){
-   const view=readQuestView(q,lumenProgress,canonicalQuestList(),CONTENT_CONSTELLATIONS);
+   const view=readQuestView(q,lumenProgress,(q?canonicalConstellationQuests(q.constellationId):[]),CONTENT_CONSTELLATIONS);
    const name=localePreference?.locale&&localePreference.locale!=='fr'?constellationDisplayName(view.constellationId,t,view.constellationName):view.constellationName;
    quest={title:name,meta:t('v2.homeQuestMeta',{ordinal:view.position,size:q.size??n})};
   }
@@ -2405,7 +2405,7 @@ const {lumenAnonymousId,lumenSessionId,trackLumenEvent,captureReferral,trackDisc
  audienceAllowed:audienceOn,platform:audiencePlatformNow,version:()=>appVersion()});
 function currentAttemptAnalytics(extra={}){
  const attempt=attemptEngine.snapshot(),quest=canonicalActiveQuest??canonicalQuestForLegacy(levelIndex);
- const view=readQuestView(quest,lumenProgress,canonicalQuestList(),CONTENT_CONSTELLATIONS);
+ const view=readQuestView(quest,lumenProgress,(quest?canonicalConstellationQuests(quest.constellationId):[]),CONTENT_CONSTELLATIONS);
  return attemptAnalyticsProperties({
   attempt,questIndex:view.legacyIndex,gridSize:n,constellationIndex:view.constellationIndex,constellationName:view.constellationName,
   solvedCount:canonicalScopeProgress(lumenProgress).completed,questAttemptNumber:view.attemptNumber,
@@ -2502,7 +2502,7 @@ for(const id of ["mySpaceShareLumen","inviteLumenFriends"]){const button=documen
 setTimeout(()=>void lumenShare.warmPromo(),8000);
 function showShareToast(t){let e=document.createElement("div");e.className="share-toast";e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),1800)}
 function successAchievement(){
- const canonicalQuest=activeQuest(),view=readQuestView(canonicalQuest,lumenProgress,canonicalQuestList(),CONTENT_CONSTELLATIONS);
+ const canonicalQuest=activeQuest(),view=readQuestView(canonicalQuest,lumenProgress,(canonicalQuest?canonicalConstellationQuests(canonicalQuest.constellationId):[]),CONTENT_CONSTELLATIONS);
  const name=(localePreference?.locale&&localePreference.locale!=='fr'?constellationDisplayName(view.constellationId,t,view.constellationName):view.constellationName)||t('results.achievement.unknown');
  const canonicalNumber=view.ordinal,ch={name},range={count:view.total},pos=view.position;
  const attempt=attemptEngine.snapshot(),secs=activeGameSeconds();
@@ -4107,7 +4107,15 @@ function maybeShowContextualLesson(){
   onboardingPreferences.markSeen(lesson[0]);learningTip=lesson[1];updateScriptedLearning();
  }
 }
-function activePerformanceEligibility(){return performanceEligibility(activeQuestOrdinal()-1,Math.max(canonicalScopeProgress(lumenProgress).completed,activeQuestOrdinal()))}
+function activePerformanceEligibility(display=false){return performanceEligibility(activeQuestOrdinal()-1,Math.max(display?displayedCompletedCount():canonicalScopeProgress(lumenProgress).completed,activeQuestOrdinal()))}
+// #1266: screens draw one badge row per quest card and the clock ticks; they share one
+// count of completed quests per synchronous turn instead of reading the whole catalogue
+// each time. Commands and rewards keep reading it fresh.
+let completedCountMemo=null;
+function displayedCompletedCount(){
+ if(completedCountMemo===null){completedCountMemo=canonicalScopeProgress(lumenProgress).completed;queueMicrotask(()=>{completedCountMemo=null})}
+ return completedCountMemo;
+}
 function learningQuestActive(){return (questLearningRules(activeQuestOrdinal()).scripted||learningReplayActive()&&activeQuestOrdinal()===2)&&!socialChallenge&&(!replayMode||learningReplayActive())}
 // #862: computed once per render; hidden after the tutorial was skipped or done.
 function territoryNumbersShown(){
@@ -4516,7 +4524,7 @@ function localizedChallenge(ch){
 }
 function renderCampaignBoardCopy(){
  const quest=canonicalActiveQuest??canonicalQuestForLegacy(levelIndex);
- const view=readQuestView(quest,lumenProgress,canonicalQuestList(),CONTENT_CONSTELLATIONS);
+ const view=readQuestView(quest,lumenProgress,(quest?canonicalConstellationQuests(quest.constellationId):[]),CONTENT_CONSTELLATIONS);
  const level=localizedDifficultyLabel();
  const difficulty=t('board.difficultyStatus',{level});
  const name=localePreference?.locale&&localePreference.locale!=='fr'
@@ -4575,7 +4583,7 @@ function clock(){
  document.getElementById("time").textContent=formatDuration(victoryClockFreeze?victoryClockFreeze.official:socialChallenge&&!socialChallenge.daily?s:attemptEngine.officialSeconds());
  const cd=document.getElementById("speedCountdown"),fill=document.getElementById("speedCountdownFill"),targetMs=speedTargetSeconds(activeQuestOrdinal()-1)*1000,visualWindowMs=30000;
  if(cd){
-  const remainingMs=targetMs-ms,show=!celebrated&&activePerformanceEligibility().speed&&remainingMs<=visualWindowMs&&remainingMs>0;
+  const remainingMs=targetMs-ms,show=!celebrated&&remainingMs<=visualWindowMs&&remainingMs>0&&activePerformanceEligibility(true).speed;
   cd.hidden=!show;cd.classList.toggle("speed-countdown-urgent",show&&remainingMs<=10000);
   // Jouer V2: the same remaining real seconds, read by the V2 « Rapidité · n s » line.
   const left=show?String(Math.ceil(remainingMs/1000)):'';if(cd.dataset.remaining!==left)cd.dataset.remaining=left;
@@ -4788,9 +4796,9 @@ function renderCanonicalJourneyPreview(){
  for(const adventure of canonicalAdventureSummary(lumenProgress)){
   const group=document.createElement("details"),heading=document.createElement("summary");
   heading.textContent=adventure.title+" · "+adventure.completed+"/"+adventure.quests+" quêtes";group.appendChild(heading);
-  const constellationIds=[...new Set(canonicalQuestList().filter(q=>q.packId===adventure.id).map(q=>q.constellationId))];
+  const constellationIds=[...new Set(canonicalPackQuests(adventure.id).map(q=>q.constellationId))];
   for(const id of constellationIds){
-   const quests=canonicalQuestList().filter(q=>q.constellationId===id),c=document.createElement("details"),label=document.createElement("summary");
+   const quests=canonicalConstellationQuests(id),c=document.createElement("details"),label=document.createElement("summary");
    label.textContent=(CONTENT_CONSTELLATIONS.find(x=>x.id===id)?.label||id)+" · "+quests.length+" quêtes";c.appendChild(label);
    const list=document.createElement("div");list.className="canonical-quest-list";
    for(const quest of quests){
@@ -5705,7 +5713,7 @@ async function celebrateSuccess(){
  trackAttemptEvent('attempt_completed',{outcome:'success',first_completion:firstCompletion,hint_uses:hintUsesThisGame,verify_uses:verifyUsesThisGame,auto_marking_used:!!autoUsedThisGame});
  trackLumenEvent('puzzle_complete',levelIndex+1,currentAttemptAnalytics({duration_seconds:facts.seconds,hint_used:!!usedHintThisGame,first_completion:firstCompletion}));
  celebrated=true;attemptEngine.complete();
- const playedPack=packForLegacyQuest(levelIndex),adventureQuests=playedPack?canonicalQuestList().filter(q=>q.packId===playedPack.id):[];
+ const playedPack=packForLegacyQuest(levelIndex),adventureQuests=playedPack?canonicalPackQuests(playedPack.id):[];
  adventurePending=firstCompletion&&playedPack&&!canonicalCampaignComplete(lumenProgress)&&adventureQuests.length>0&&adventureQuests.every(q=>questIsCompleted(lumenProgress,q.id))?playedPack:null;
  endgamePending=firstCompletion&&canonicalCampaignComplete(lumenProgress);
  configureVictoryChallenge({priorPerformance,run:savedPerformance.run,firstCompletion,cooldownMs:questCooldownRemaining(canonicalQuestForLegacy(levelIndex)),snapshot:challengeSnapshot({questIndex:levelIndex,gridRevision:attemptEngine.snapshot()?.gridRevision??0,seconds:facts.seconds,run:savedPerformance.run,assistanceUsed:!!attemptEngine.snapshot()?.assistanceUsed})});
@@ -6820,7 +6828,7 @@ async function maybeClaimMasteryUnlocks({retry=false}={}){
  if(unlocked.length&&lumenUser?.id===owner)await loadEntitlements();
 }
 const masteryPulses=new Map();
-function constellationMastery(entry){return celestialScope(lumenProgress,canonicalQuestList().filter(q=>q.constellationId===entry.id))}
+function constellationMastery(entry){return celestialScope(lumenProgress,canonicalConstellationQuests(entry.id))}
 function takeMasteryPulse(entry){
  const pulse=masteryPulses.get(entry.id);
  const current=constellationMastery(entry);
@@ -6858,7 +6866,7 @@ function previewAdventureMastery(){
  // #705: fill time, badges and the real board of this quest like a final
  // victory would, instead of inheriting a previous screen (review) state.
  victoryPresentation.clear();victoryCelebration.clear();rankingView.clear();
- const view=readQuestView(quest,lumenProgress,canonicalQuestList(),CONTENT_CONSTELLATIONS);
+ const view=readQuestView(quest,lumenProgress,(quest?canonicalConstellationQuests(quest.constellationId):[]),CONTENT_CONSTELLATIONS);
  const rankingExpected=fillSavedPerformance(quest,questReviewModel({quest,badges:view.badges,record:questPerformanceRecord(quest,lumenProgress),format:formatDuration,t}));
  const share=document.getElementById('successShare'),shareHidden=share?.hidden;
  celestialPending={kind:'adventure-mastery',quest,owner:lumenUser?.id??null,after:captureCelestialProgress(lumenProgress,quest,canonicalQuestList())};
@@ -7107,15 +7115,15 @@ window.addEventListener('online',()=>{
 });
 const skyNavigation=createSkyNavigation({onRanking:options=>groupRanking?.open(options),renderLockedOffer:renderAdventureOffer,onOfferOpen:onShopOpen,onOfferClose:()=>journal().closeVisit(),t,locale:()=>localePreference?.locale??"fr",document,getModel:()=>mapCatalogueOverride||playerMapModel(),getQuest:()=>currentQuestPosition(),
  getSolved:i=>!!lumenProgress.solved[i],
- getCanonicalQuests:id=>canonicalQuestList().filter(q=>q.constellationId===id),
+ getCanonicalQuests:id=>canonicalConstellationQuests(id),
  getCanonicalSolved:q=>questIsCompleted(lumenProgress,q.id),
- getCanonicalAvailable:q=>mapQuestAccess(q).status==='ready',getCanonicalPackQuests:id=>canonicalQuestList().filter(q=>q.packId===id),
+ getCanonicalAvailable:q=>mapQuestAccess(q).status==='ready',getCanonicalPackQuests:id=>canonicalPackQuests(id),
  getLit:entry=>canonicalScopeProgress(lumenProgress,{constellationId:entry.id}).completed,
  // #1266: a constellation of chapters III to X has no historical star shape, and the
  // earlier map (still rendered under the V2 sky) draws nothing of it.
  getShape:entry=>entry.expansion?null:({...astronomicalDisplayShape(entry.shape||CONSTELLATIONS[entry.legacyIndex]),count:canonicalScopeProgress(lumenProgress,{constellationId:entry.id}).total}),
  getMastered:entry=>canonicalScopeProgress(lumenProgress,{constellationId:entry.id}).mastered,
- getMastery:constellationMastery,takeMasteryPulse,getAdventureMastery:pack=>celestialScope(lumenProgress,canonicalQuestList().filter(q=>q.packId===pack.id)),
+ getMastery:constellationMastery,takeMasteryPulse,getAdventureMastery:pack=>celestialScope(lumenProgress,canonicalPackQuests(pack.id)),
  getBadgeCounts:entry=>canonicalScopeProgress(lumenProgress,entry.constellations?{packId:entry.id}:{constellationId:entry.id}).badges,onConstellation:entry=>{if(entry.canonicalOnly){renderMap();return}if(mapConstellationRange(entry.legacyIndex)){mapConstellation=entry.legacyIndex;renderMap()}}});
 // #1081 PR 2: the V2 Mon ciel overview (same model, progress and access decisions as V1).
 // #1266: the card of a constellation of chapters III to X, built on the first one shown.
@@ -7165,8 +7173,8 @@ function ensureV2Sky(){
   const next=nextCanonicalQuest(lumenProgress.solved,lumenProgress.canonicalQuestState,adventureAccessEntitlements(),lumenProgress,attemptEngine.snapshot());
   return next.status==='ready'?next.quest.packId:skySelection(v2SkyModel(),{},currentQuestPosition()).adventure?.id??null;
  },
- questsOf:entry=>canonicalQuestList().filter(q=>q.constellationId===entry.id),
- packQuests:pack=>canonicalQuestList().filter(q=>q.packId===pack.id),
+ questsOf:entry=>canonicalConstellationQuests(entry.id),
+ packQuests:pack=>canonicalPackQuests(pack.id),
  unlocked:(entry,pack)=>!!pack.accessible&&canonicalQuestList().some(q=>q.constellationId===entry.id&&(mapQuestAccess(q).status==='ready'||questIsCompleted(lumenProgress,q.id))),
  displayName:entry=>skyNavigation.displayName(entry),
  onConstellation:entry=>skyNavigation.open({detail:true,constellationId:entry.id}),
@@ -7257,7 +7265,7 @@ function starDisplayName(p,i){return p.stars&&p.stars[i]?p.stars[i]:t('map.star'
 // Each completed canonical quest awards one star; this is display-only progress.
 function renderCanonicalSky(entry){
  const el=document.getElementById("skyCard");if(!el)return;
- const quests=canonicalQuestList().filter(q=>q.constellationId===entry.id);
+ const quests=canonicalConstellationQuests(entry.id);
  const lit=quests.filter(q=>questIsCompleted(lumenProgress,q.id)).length,total=quests.length;
  el.replaceChildren();
  const head=document.createElement("div");head.className="sky-head";
@@ -7305,7 +7313,7 @@ function showSkyReveal(beforeEarned=null,checkpoint=null,canonical=null){
  if(crossed){let total=0;for(let i=0;i<CONSTELLATIONS.length;i++){total+=CONSTELLATIONS[i].count;if(beforeEarned<total&&after>=total)completed.push(i)}}
  const completedIndex=completed.length?completed[completed.length-1]:-1;
  const canonicalEntry=canonical?CONTENT_CONSTELLATIONS.find(entry=>entry.id===canonical.quest.constellationId):null;
- const canonicalQuests=canonical?canonicalQuestList().filter(quest=>quest.constellationId===canonical.quest.constellationId):[];
+ const canonicalQuests=canonical?canonicalConstellationQuests(canonical.quest.constellationId):[];
  const canonicalCompleted=canonicalQuests.filter(quest=>questIsCompleted(lumenProgress,quest.id)).length;
  // The awaited star is drawn but labelled as pending; nothing is credited.
  const pendingStar=syncPending&&canonical.newlyCompleted&&canonicalCompleted<canonicalQuests.length?1:0;
@@ -7480,9 +7488,9 @@ function setVictoryTime(text){
 function openQuestReview(quest,{playReview=false,filtered=false,competitionReturn=null}={}){
  if(!quest||!reviewQuestAvailable(quest))return false;
  victoryPresentation.clear();victoryCelebration.clear();celestialCelebration.clear();rankingView.clear();
- const quests=canonicalQuestList().filter(q=>q.constellationId===quest.constellationId);
+ const quests=canonicalConstellationQuests(quest.constellationId);
  const entry=CONTENT_CONSTELLATIONS.find(c=>c.id===quest.constellationId);
- const view=readQuestView(quest,lumenProgress,canonicalQuestList(),CONTENT_CONSTELLATIONS);
+ const view=readQuestView(quest,lumenProgress,(quest?canonicalConstellationQuests(quest.constellationId):[]),CONTENT_CONSTELLATIONS);
  const completed=questIsCompleted(lumenProgress,quest.id);
  const model=questReviewModel({quest,completed,badges:view.badges,record:questPerformanceRecord(quest,lumenProgress),lit:quests.filter(q=>questIsCompleted(lumenProgress,q.id)).length,count:quests.length,constellationName:entry?skyNavigation.displayName(entry):undefined,format:formatDuration,t});
  questReview={quest,model,owner:lumenUser?.id??null,competitionReturn,filtered};
@@ -7550,15 +7558,14 @@ updateHintButton();renderXP();if(!document.getElementById("mapModal").hidden)ren
 
 function performanceIcon(type){const icons={autonomy:'<span aria-hidden="true">🧠</span>',speed:'<span aria-hidden="true">⚡</span>',noError:'<span aria-hidden="true">✓</span>',mastery:'<span aria-hidden="true">✦</span>'};return icons[type]||""}
 function questPerformanceBadges(quest){
- const view=readQuestView(quest,lumenProgress,canonicalQuestList(),CONTENT_CONSTELLATIONS),earned=view.badges;
- const eligibility=performanceEligibility(view.ordinal-1,Math.max(canonicalScopeProgress(lumenProgress).completed,view.ordinal));
+ const view=readQuestView(quest,lumenProgress,quest?canonicalConstellationQuests(quest.constellationId):[],CONTENT_CONSTELLATIONS),earned=view.badges;
  const badges=[{cls:"autonomy",key:"autonomy",label:t('results.autonomy')},{cls:"speed",key:"speed",label:t('results.speed')},{cls:"no-error",key:"noError",label:t('results.noError')},{cls:"mastery",key:"mastery",label:t('results.mastery')}];
  const status="";
   return '<span class="performance-grid" aria-label="Performance">'+badges.map(x=>{const got=!!earned[x.key],label=t(got?'badge.obtained':'badge.missing',{badge:x.label});return '<span class="performance-slot '+x.cls+(got?' earned':'')+'" title="'+label+'" aria-label="'+label+'">'+performanceIcon(x.key)+'</span>'}).join("")+'</span>'+status
 }
 function performanceBadges(i){return questPerformanceBadges(canonicalQuestForLegacy(i))}
 function canonicalPerformanceBadges(questId){
- return questPerformanceBadges(canonicalQuestList().find(q=>q.id===questId));
+ return questPerformanceBadges(canonicalQuestById(questId)??undefined);
 }
 function launchReplay(i,filtered=false){if(!questIsAccessible(i))return;leavePendingVictoryForNavigation();if(["COMPLETED","ABANDONED"].includes(attemptEngine.snapshot()?.state))attemptEngine.clear();canonicalActiveQuest=null;levelIndex=i;replayMode=true;document.getElementById("mapModal").hidden=true;document.getElementById("undo").disabled=false;document.getElementById("hint").disabled=false;document.getElementById("autoCross").disabled=false;loadPuzzle(null,filtered);usedHintThisGame=false;refreshJourney()}
 function startReplay(i,filtered=false){
@@ -7627,7 +7634,7 @@ function renderMap(){if(typeof syncV2Hints==="function")Promise.resolve().then(s
  // omits inserted grids, which previously left Grande Ourse at only six cards.
  const mappedConstellation=skyNavigation.selectedConstellation()||CONTENT_CONSTELLATIONS[mapConstellation];
  if(mappedConstellation){
-  const canonicalCards=canonicalQuestList().filter(q=>q.constellationId===mappedConstellation.id);
+  const canonicalCards=canonicalConstellationQuests(mappedConstellation.id);
   if(canonicalCards.length){
    puzzleGrid.replaceChildren();
    for(const [offset,quest] of canonicalCards.entries()){
@@ -7677,7 +7684,7 @@ function renderMap(){if(typeof syncV2Hints==="function")Promise.resolve().then(s
 function refreshV2CooldownRows(){
  if(!v2Shell.active()||!v2Sky?.activeConstellation())return;
  const changed=[...document.querySelectorAll('#v2Sky .v2-quest-row')].some(row=>{
-  const quest=canonicalQuestList().find(q=>q.id===row.dataset.questId);
+  const quest=canonicalQuestById(row.dataset.questId);
   return quest&&(row.dataset.state==='solved'&&questCooldownRemaining(quest)>0)!==!!row.querySelector('.v2-quest-cooldown');
  });
  if(changed){const top=v2Sky.root.scrollTop;v2Sky.render();v2Sky.root.scrollTop=top}
