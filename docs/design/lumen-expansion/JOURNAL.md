@@ -146,3 +146,10 @@ node scripts/expansion-grids.mjs status
 4. Fiches EN et ES à produire.
 
 **Célébrations (#1265)** : `src/ui/chapter-celebration.js` est déjà piloté par des données (vagues de figures, libellés, sons). Piste retenue : lui ajouter un thème par chapitre et une variante de final, plutôt qu'un second moteur.
+
+## Point du 2026-12-09 (PR #1272 ouverte)
+
+- **PR #1272** (`feat/1268-expansion-c03`) : outil de grilles, 1 000 grilles du chapitre III (audit complet : 2 116 500 paires, 0 problème), catalogue du jeu en préparation, noms EN/ES, données des célébrations, remplacement de « Horloge fondante ». La PR #1271 a été fermée (ouverte par erreur sur un ancien état de branche) ; l'ancienne branche `feat/1267-expansion-grids` est supprimée.
+- **Calculs en cours sur le poste** : `warm` (40 aventures sur 80 à 09 h 05), `generate --chapters 4-5`. Suite : `generate` chapitre par chapitre dès que `warm` a fini le chapitre, puis pour chacun `report --chapter N --deep`, `node scripts/build-expansion-grids.mjs --chapter N`, tests, commit.
+- **Tests locaux** : sur ce poste (Node 26.13, Windows), `historical-rollout-tests.mjs` se bloque et `difficulty-canonical-test.mjs` et `premium-quota-tests.mjs` échouent, y compris sur une copie sans nos changements. La CI fait foi pour ces trois suites.
+- **À faire ensuite** : moteur de célébrations (#1265) à partir de `src/ui/chapter-celebration.js` et des fichiers `chapter-NN-celebrations.fr.json` ; intégration V2 (#1266) : publication du catalogue (révision 6) derrière un drapeau fermé, générateurs existants pour les contrats serveur (`scripts/quest-command-fixtures.mjs --write-seed`, `scripts/ranking-groups-fixtures.mjs`), format de sauvegarde à trancher avant activation ; fiches EN/ES.
