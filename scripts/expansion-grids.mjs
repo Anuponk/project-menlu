@@ -21,9 +21,23 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { SIMILARITY_THRESHOLDS } from './grid-similarity.mjs';
+import { rateLogicalDifficulty } from '../src/game/logical-difficulty.js';
+import { logicalDifficultyTier } from '../src/campaign/logical-difficulty-bands.js';
+import {
+  SIMILARITY_THRESHOLDS,
+  canonicalSignature,
+  compareGrids,
+  deductionProfile,
+  relabelTerritories,
+} from './grid-similarity.mjs';
 import { BUILDER_VERSION, buildLineage } from './independent-grid-builder.mjs';
-import { describeCurve, generateAdventure } from './chapter-ii-pilot.mjs';
+import {
+  auditCandidate,
+  describeCurve,
+  generateAdventure,
+  slotTargets,
+  solutionMotif,
+} from './chapter-ii-pilot.mjs';
 
 const pad = (value, width = 2) => String(value).padStart(width, '0');
 
@@ -306,6 +320,283 @@ export async function warmAdventure({ number, cache }) {
   return { number, ...result.stats, cache: store.stats, shortfall: result.shortfall.length };
 }
 
+// ---- independent audit ---------------------------------------------------------
+// Reads the written files only, and proves every grid again: nothing is taken from
+// what the generator recorded. `deep` also compares every pair of grids.
+const sameJson = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+export function auditQuest(quest, { chapter, position, index, plan }) {
+  const problems = [],
+    number = adventureNumber(chapter, position),
+    slot = slotTargets(number, plan)[index],
+    n = EXPANSION.size,
+    flag = (code, detail) => problems.push(detail === undefined ? code : `${code}: ${detail}`);
+  if (quest.id !== expansionQuestId(number, slot)) flag('id', quest.id);
+  if (quest.slot !== index) flag('slot', quest.slot);
+  for (const key of ['adventure', 'constellation', 'quest', 'intensity', 'target'])
+    if (quest[key] !== slot[key]) flag(key, quest[key]);
+  if (quest.seed !== plan.seed * 1e7 + number * 1e5 + index * 100 + quest.attempts - 1)
+    flag('seed', quest.seed);
+  if (!(quest.attempts >= 1 && quest.attempts <= plan.attemptsPerSlot))
+    flag('attempts', quest.attempts);
+  const square =
+    Array.isArray(quest.reg) &&
+    quest.reg.length === n &&
+    quest.reg.every(
+      (row) =>
+        Array.isArray(row) &&
+        row.length === n &&
+        row.every((cell) => Number.isInteger(cell) && cell >= 0 && cell < n),
+    );
+  if (!square) return [...problems, 'territories-shape'];
+  if (new Set(quest.reg.flat()).size !== n) flag('territory-count');
+  if (!sameJson(relabelTerritories(quest.reg), quest.reg)) flag('territory-labels');
+  const guardians =
+    Array.isArray(quest.sol) &&
+    quest.sol.length === n &&
+    new Set(quest.sol).size === n &&
+    quest.sol.every((column) => Number.isInteger(column) && column >= 0 && column < n);
+  if (!guardians) return [...problems, 'solution-shape'];
+  if (new Set(quest.sol.map((column, row) => quest.reg[row][column])).size !== n)
+    flag('solution-territories');
+  if (quest.sol.some((column, row) => row && Math.abs(column - quest.sol[row - 1]) <= 1))
+    flag('solution-touching');
+  const proof = auditCandidate({ reg: quest.reg, sol: quest.sol });
+  if (!proof.ok) flag('proof', proof.reason);
+  else if (!sameJson(proof, quest.audit)) flag('proof-record');
+  const rating = rateLogicalDifficulty(quest.reg, { trace: false });
+  if (!rating.solved) flag('rating-unsolved');
+  if (rating.score !== quest.logical?.score) flag('score-record', rating.score);
+  if (Math.abs(rating.score - slot.target) > plan.difficulty.tolerance)
+    flag('off-target', `${rating.score} for ${slot.target}`);
+  if (quest.tier !== logicalDifficultyTier(rating.score)) flag('tier', quest.tier);
+  return problems;
+}
+
+export async function auditChapters({
+  chapters,
+  root = EXPANSION_ROOT,
+  deep = false,
+  log = () => {},
+}) {
+  const reference = await referenceGrids(),
+    last = Math.max(...chapters),
+    signatures = new Map(reference.map((q) => [canonicalSignature(q.reg), q.id])),
+    ids = new Set(reference.map((q) => q.id)),
+    earlier = reference.filter((q) => q.reg.length === EXPANSION.size),
+    profiles = new Map(),
+    profile = (q) => {
+      if (!profiles.has(q)) profiles.set(q, deductionProfile(q.reg));
+      return profiles.get(q);
+    },
+    report = { deep, published: reference.length, chapters: [] };
+  for (const chapter of EXPANSION.chapters) {
+    if (chapter > last) break;
+    const plan = chapterPlan(chapter),
+      entry = { chapter, audited: chapters.includes(chapter), quests: 0, problems: [], pairs: 0 };
+    for (let position = 1; position <= EXPANSION.positions; position++) {
+      const data = readPosition(chapter, position, root),
+        number = adventureNumber(chapter, position),
+        where = `C${pad(chapter)} P${pad(position)}`;
+      if (!data) {
+        entry.problems.push(`${where}: missing file`);
+        continue;
+      }
+      if (data.shortfall.length || data.quests.length !== 100)
+        entry.problems.push(`${where}: ${data.quests.length} quests`);
+      const motifs = new Set();
+      data.quests.forEach((quest, index) => {
+        const problems = entry.audited ? auditQuest(quest, { chapter, position, index, plan }) : [];
+        if (ids.has(quest.id)) problems.push('id-reused');
+        ids.add(quest.id);
+        const signature = canonicalSignature(quest.reg);
+        if (signatures.has(signature)) problems.push(`same-grid-as ${signatures.get(signature)}`);
+        else signatures.set(signature, quest.id);
+        const motif = solutionMotif(quest.sol);
+        if (motifs.has(motif)) problems.push('guardian-layout-reused');
+        motifs.add(motif);
+        if (deep && entry.audited)
+          for (const other of earlier) {
+            entry.pairs++;
+            const result = compareGrids(quest, other, {
+              profileA: profile(quest),
+              profileB: profile(other),
+            });
+            const neighbour =
+              other.adventure === number &&
+              (other.constellation === quest.constellation || other.slot === index - 1);
+            if (result.kind !== 'distinct') problems.push(`${result.kind}-to ${other.id}`);
+            else if (neighbour && result.combined >= plan.neighbourCombined)
+              problems.push(`close-to-neighbour ${other.id}`);
+          }
+        earlier.push(quest);
+        for (const problem of problems) entry.problems.push(`${quest.id}: ${problem}`);
+      });
+      entry.quests += data.quests.length;
+      log(`${where}: ${data.quests.length} grids, ${entry.problems.length} problem(s) so far`);
+    }
+    report.chapters.push(entry);
+  }
+  report.ok = report.chapters.every((entry) => !entry.problems.length);
+  return report;
+}
+
+// ---- chapter report ------------------------------------------------------------
+const tally = (values) => {
+  const out = {};
+  for (const value of values) out[value] = (out[value] || 0) + 1;
+  return out;
+};
+const sum = (values) => values.reduce((a, b) => a + b, 0);
+
+export function chapterSummary(chapter, root = EXPANSION_ROOT) {
+  const plan = chapterPlan(chapter),
+    positions = [];
+  for (let position = 1; position <= EXPANSION.positions; position++) {
+    const data = readPosition(chapter, position, root);
+    if (!data) continue;
+    const scores = data.quests.map((q) => q.logical.score),
+      attempts = data.quests.map((q) => q.attempts),
+      closest = (key) => Math.max(0, ...data.quests.map((q) => q[key]?.combined ?? 0));
+    positions.push({
+      position,
+      adventure: data.adventure,
+      level:
+        plan.difficulty.firstMedian +
+        plan.difficulty.stepPerAdventure * (data.adventure - plan.firstAdventure),
+      quests: data.quests.length,
+      shortfall: data.shortfall.length,
+      median: data.curve.median,
+      minimum: Math.min(...scores),
+      maximum: Math.max(...scores),
+      tiers: tally(data.quests.map((q) => q.tier)),
+      families: tally(data.quests.map((q) => q.family)),
+      meanAttempts: Number((sum(attempts) / attempts.length).toFixed(2)),
+      maxAttempts: Math.max(...attempts),
+      candidates: data.stats.candidates,
+      rejections: data.stats.rejections,
+      closestPublished: Number(closest('closestReference').toFixed(3)),
+      closestExpansion: Number(closest('closestChapter').toFixed(3)),
+      longestHardRun: data.curve.longestHardRun,
+      reliefs: data.curve.reliefs.length,
+    });
+  }
+  return {
+    schema: 'lumen-expansion-report-v1',
+    chapter,
+    builder: BUILDER_VERSION,
+    seed: EXPANSION.seed,
+    planDigest: planDigest(chapter),
+    thresholds: SIMILARITY_THRESHOLDS,
+    difficulty: plan.difficulty,
+    quests: sum(positions.map((p) => p.quests)),
+    positions,
+  };
+}
+
+export function chapterMarkdown(summary, audit) {
+  const row = (cells) => `| ${cells.join(' | ')} |`,
+    pairs = (object) =>
+      Object.entries(object)
+        .map(([key, value]) => `${key} ${value}`)
+        .join(', ') || '—',
+    lines = [
+      `# Grilles candidates — chapitre ${summary.chapter}`,
+      '',
+      `Statut : candidates, non publiées. ${summary.quests} grilles 8×8 dans ` +
+        `${summary.positions.length} aventures. Graine ${summary.seed}, constructeur ` +
+        `\`${summary.builder}\`, plan \`${summary.planDigest}\`.`,
+      '',
+      '## Audit indépendant',
+      '',
+    ];
+  if (!audit) lines.push('Non exécuté pour ce rapport.');
+  else {
+    lines.push(
+      `Chaque grille est relue depuis son fichier : forme, identifiant, graine, solution ` +
+        `unique, résolution sans hypothèse par le moteur du jeu, score recalculé, écart à la ` +
+        `cible, doublon sous huit symétries contre les ${audit.published} grilles publiées et ` +
+        `toutes les grilles candidates précédentes.` +
+        (audit.deep
+          ? ` Comparaison complète paire à paire : ${audit.pairs} paires.`
+          : ' Comparaison paire à paire non rejouée (option `--deep`).'),
+      '',
+      audit.problems.length
+        ? `**${audit.problems.length} problème(s)** :`
+        : `**0 problème sur ${audit.quests} grilles.**`,
+      ...audit.problems.slice(0, 50).map((problem) => `- ${problem}`),
+    );
+  }
+  lines.push(
+    '',
+    '## Difficulté par aventure',
+    '',
+    row([
+      'Aventure',
+      'Niveau visé',
+      'Médiane',
+      'Min',
+      'Max',
+      'Paliers',
+      'Séries dures',
+      'Respirations',
+    ]),
+    row(Array(8).fill('---')),
+    ...summary.positions.map((p) =>
+      row([
+        p.position,
+        p.level,
+        p.median,
+        p.minimum,
+        p.maximum,
+        pairs(p.tiers),
+        p.longestHardRun,
+        p.reliefs,
+      ]),
+    ),
+    '',
+    `Tolérance autour de la cible : ±${summary.difficulty.tolerance}. Plafond des pics : ` +
+      `${summary.difficulty.peakCeiling}.`,
+    '',
+    '## Production',
+    '',
+    row([
+      'Aventure',
+      'Retenues',
+      'Manquantes',
+      'Candidates',
+      'Essais moyens',
+      'Essais max',
+      'Rejets',
+    ]),
+    row(Array(7).fill('---')),
+    ...summary.positions.map((p) =>
+      row([
+        p.position,
+        p.quests,
+        p.shortfall,
+        p.candidates,
+        p.meanAttempts,
+        p.maxAttempts,
+        pairs(p.rejections),
+      ]),
+    ),
+    '',
+    '## Proximité maximale',
+    '',
+    `Seuils : tracé ${summary.thresholds.layout}, combiné ${summary.thresholds.combined}. ` +
+      'Une grille au-dessus du seuil est rejetée à la génération.',
+    '',
+    row(['Aventure', 'Familles', 'Plus proche publiée', 'Plus proche candidate']),
+    row(Array(4).fill('---')),
+    ...summary.positions.map((p) =>
+      row([p.position, pairs(p.families), p.closestPublished, p.closestExpansion]),
+    ),
+    '',
+  );
+  return lines.join('\n');
+}
+
 function parseChapters(text) {
   const [first, last = first] = String(text).split('-').map(Number);
   return EXPANSION.chapters.filter((chapter) => chapter >= first && chapter <= last);
@@ -384,6 +675,43 @@ async function cli() {
       JSON.stringify(await warmAdventure({ number: Number(option('--adventure')), cache })),
     );
   } else if (command === 'status') status(option('--root', EXPANSION_ROOT));
-  else throw Error('Commands: generate, warm, status');
+  else if (command === 'audit' || command === 'report') {
+    const root = option('--root', EXPANSION_ROOT),
+      chapters = parseChapters(option('--chapter', option('--chapters', '3'))),
+      audit = await auditChapters({
+        chapters,
+        root,
+        deep: args.includes('--deep'),
+        log: console.error,
+      });
+    if (command === 'report') {
+      const out = option('--out', path.join(HERE, '..', 'docs', 'validation', 'expansion-grids'));
+      fs.mkdirSync(out, { recursive: true });
+      for (const chapter of chapters) {
+        const summary = chapterSummary(chapter, root),
+          entry = audit.chapters.find((item) => item.chapter === chapter),
+          own = { ...entry, deep: audit.deep, published: audit.published },
+          name = path.join(out, `chapter-${pad(chapter)}`);
+        fs.writeFileSync(name + '.md', chapterMarkdown(summary, own));
+        fs.writeFileSync(
+          name + '.json',
+          JSON.stringify({ ...summary, audit: own }, null, 1) + '\n',
+        );
+      }
+    }
+    console.log(
+      JSON.stringify(
+        audit.chapters.map(({ chapter, audited, quests, pairs, problems }) => ({
+          chapter,
+          audited,
+          quests,
+          pairs,
+          problems: problems.length,
+          first: problems.slice(0, 5),
+        })),
+      ),
+    );
+    if (!audit.ok) process.exitCode = 3;
+  } else throw Error('Commands: generate, warm, status, audit, report');
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await cli();

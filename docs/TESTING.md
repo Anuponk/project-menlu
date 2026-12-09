@@ -3144,3 +3144,5 @@ l’enregistrement serveur d’une victoire du chapitre II.
 
 Tests : `node scripts/qa-scenarios-tests.mjs`,
 `scripts/qa-scenarios-browser-tests.mjs`.
+
+Run `node scripts/expansion-grids-tests.mjs` after touching `scripts/expansion-grids.mjs`, the builder, the similarity thresholds or a file under `scripts/generated/expansion/`. It checks the numbering and the 8,000 identifiers, the difficulty plan of the eight chapters, the lineage cache, and, for every chapter whose ten files are committed: 1,000 grids distinct under symmetry, files identical to what the writer produces, one grid in ten proved again (one solution, proof replay, score, target, seed), a grid rebuilt from its seed, medians rising at every adventure, and that the audit reports a damaged grid. `node scripts/expansion-grids.mjs audit --chapters 3-10` proves all grids (`--deep` compares every pair; long) and stays offline, as do `warm` and `generate`.
