@@ -4,6 +4,8 @@ import generatedContentSnapshot from '../../content/generated/first-adventure.js
 import fifthAdventureConfig from '../../content/fifth-adventure-preview.json' with {type:'json'};
 import remainingAdventures from '../../content/catalogue/remaining-adventures.json' with {type:'json'};
 import chapterII from '../../content/catalogue/chapter-ii-staging.json' with {type:'json'};
+import expansionPublication from '../../content/catalogue/expansion-publication.json' with {type:'json'};
+import {expansionContent} from './expansion-content.js';
 
 export const CONTENT_MODEL_VERSION=1;
 export const BASE_SKY_ID="real-sky";
@@ -32,9 +34,13 @@ export function baseQuestId(index){
 export const IMAGINARY_SKY_ID="imaginary-sky";
 export const PREMIUM_PACK_ACCESS="premium";
 if(chapterII.schema!=='lumen-chapter-catalogue-v1'||chapterII.status!=='published'||chapterII.sky.id!==IMAGINARY_SKY_ID||chapterII.adventures.some(p=>p.skyId!==IMAGINARY_SKY_ID||p.access!==PREMIUM_PACK_ACCESS))throw Error('chapter-ii-staging.json');
+// #1266: chapters III to X, read from the publication switch. While it holds no chapter
+// (content/catalogue/expansion-publication.json), every list below is the one it was.
+export const EXPANSION_CONTENT=expansionContent(expansionPublication);
 export const CONTENT_SKIES=Object.freeze([
  Object.freeze({id:BASE_SKY_ID,kind:"real",label:"Le vrai ciel",order:0}),
- Object.freeze({id:chapterII.sky.id,kind:chapterII.sky.kind,label:chapterII.sky.label,order:chapterII.sky.order})
+ Object.freeze({id:chapterII.sky.id,kind:chapterII.sky.kind,label:chapterII.sky.label,order:chapterII.sky.order}),
+ ...EXPANSION_CONTENT.skies
 ]);
 
 const LEGACY_CONTENT_PACKS=Object.freeze(Array.from({length:Math.ceil(BASE_CONSTELLATIONS.length/ADVENTURE_SIZE)},(_,index)=>{
@@ -100,8 +106,8 @@ const chapterIIConstellations=chapterII.adventures.flatMap(p=>p.constellations.m
 })));
 export const CONTENT_PACKS=Object.freeze([...LEGACY_CONTENT_PACKS.map(pack=>pack.id==="real-adventure-03"
  ?Object.freeze({...pack,constellationIds:Object.freeze([...pack.constellationIds,...RESERVED_ADVENTURE_03_CONSTELLATIONS.map(c=>c.id)])})
- :pack),Object.freeze({...generatedManifest.pack,legacyQuestStart:generatedManifest.pack.questIndices[0]}),FIFTH_ADVENTURE_PACK,...completionPacks,...chapterIIPacks]);
-export const CONTENT_CONSTELLATIONS=Object.freeze([...BASE_CONSTELLATIONS,...GENERATED_CONSTELLATIONS,...RESERVED_ADVENTURE_03_CONSTELLATIONS,...FIFTH_ADVENTURE_CONSTELLATIONS,...completionConstellations,...chapterIIConstellations]);
+ :pack),Object.freeze({...generatedManifest.pack,legacyQuestStart:generatedManifest.pack.questIndices[0]}),FIFTH_ADVENTURE_PACK,...completionPacks,...chapterIIPacks,...EXPANSION_CONTENT.packs]);
+export const CONTENT_CONSTELLATIONS=Object.freeze([...BASE_CONSTELLATIONS,...GENERATED_CONSTELLATIONS,...RESERVED_ADVENTURE_03_CONSTELLATIONS,...FIFTH_ADVENTURE_CONSTELLATIONS,...completionConstellations,...chapterIIConstellations,...EXPANSION_CONTENT.constellations]);
 
 // #1175: what LUMEN Premium opens beyond the Real Sky. A Premium account holds these
 // adventures as long as it is Premium; one it has started stays open afterwards, like

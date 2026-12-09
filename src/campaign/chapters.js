@@ -1,7 +1,7 @@
 // Chapters (#1175, Jalon 1). A chapter is the product name of one sky of the content
 // model (#66): no parallel catalogue. Ids are stable and independent of the labels,
 // which live in the locale files. Nothing here grants access, progress or rewards.
-import { BASE_SKY_ID, CONTENT_PACKS } from './content.js';
+import { BASE_SKY_ID, CONTENT_PACKS, EXPANSION_CONTENT } from './content.js';
 import { questCompleted } from './catalogue-access.js';
 
 export const IMAGINARY_SKY_ID = 'imaginary-sky';
@@ -25,6 +25,10 @@ export const CHAPTERS = Object.freeze([
     // An imaginary drawing stays hidden until one quest of its constellation is won.
     veiledUntilFirstWin: true,
   }),
+  // #1266: chapters III to X, once published (none while the publication is empty).
+  // They carry their own title instead of a key of the locale files; the last one is
+  // marked `finale`.
+  ...EXPANSION_CONTENT.chapters,
 ]);
 
 export const chapterById = (id) => CHAPTERS.find((chapter) => chapter.id === id) ?? null;

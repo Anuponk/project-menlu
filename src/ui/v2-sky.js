@@ -391,6 +391,12 @@ export function createV2Sky({
     svg.setAttribute('class', 'v2-card-figure');
     svg.setAttribute('aria-hidden', 'true');
     svg.innerHTML = astronomicalPrimarySvg(entry, scope.completed, scope.total);
+    // #1266: a drawing revealed step by step keeps one frame, so that the first stars do
+    // not move when the others arrive.
+    if (projection.figure.frame) {
+      svg.setAttribute('viewBox', projection.figure.frame.join(' '));
+      return svg;
+    }
     // #1115: frame every drawn light, the source stars and the reward lights that fill a
     // shortfall, so none is cut by the drawing's edge.
     const pts = [...svg.querySelectorAll('circle')].map((c) => [

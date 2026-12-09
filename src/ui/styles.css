@@ -3437,3 +3437,12 @@ html[data-ux="v2"] #v2Sky[data-mode="compact"]:not([hidden]){display:flex;flex-d
 :is(#v2HeaderContext,#v2Sky) .v2-chapter-menu .v2-premium-banner{margin-top:4px}
 /* The ten lines may exceed a small screen: the list scrolls inside its frame. */
 #v2Sky .v2-chapter-menu{max-height:calc(100dvh - 190px);overflow:auto}
+
+/* #1266: drawings of chapters III to X. Far more stars and lines than a real figure:
+   finer strokes, and one glow for the whole drawing instead of one per star. */
+g[data-figure="expansion"]{filter:drop-shadow(0 0 1.4px #68e7ff)}
+g[data-figure="expansion"] .sky-line{stroke-width:1.05;stroke-linecap:round}
+g[data-figure="expansion"] .sky-line.on,g[data-figure="expansion"] .sky-star.on{filter:none}
+g[data-figure="expansion"] .sky-principal{fill:none;stroke:#ffd98a;stroke-width:.7;opacity:.8}
+g[data-figure="expansion"] .sky-star.principal{fill:#ffe3a1}
+.v2-card-figure g[data-figure="expansion"] .sky-line{vector-effect:non-scaling-stroke;stroke-width:1px}

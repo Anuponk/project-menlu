@@ -2979,6 +2979,26 @@ by position in play order), `expansion-cNN-pNN-kNN` (constellation) and
 
 `src/campaign/expansion-quests.js` holds what the game will read at publication. The 8,000 identities are regular (`expansion-cNN-pNN-kNN-qNN`: eight chapters of ten adventures of ten constellations of ten quests), so they are derived (`expansionQuestIdentities`), never listed. A grid travels as one line of about ninety characters (`encodeExpansionQuest`: 64 region digits, 8 solution digits, family, hardest rule, measured score, proof steps and rule counts) and is decoded at its first reading only (`expansionPlayIndex(file).grid(id)`): the eight chapters weigh about 800 KB instead of 4 MB, and decoding is synchronous, so no screen has to wait for a chapter. A play file with no chapter means that nothing is published. The module is pure and not yet imported by the game.
 
+### Drawings of chapters III to X on the screens (#1266)
+
+The eight `content/catalogue/expansion/chapter-NN-figures.json` files (about 100 KB each) are not part of the start-up graph. `src/campaign/expansion-figure-store.js` fetches one chapter with a dynamic JSON import the first time one of its drawings is asked, only when that chapter is published (`publishedExpansionChapters`); a chapter that is not published is never requested. Reading stays synchronous: `expansionFigures.figure(id)` returns null while the chapter is on its way and the listeners (`subscribe`) are told when it lands; `game-screen.js` then draws the visible V2 Mon ciel again, keeping its scroll. A failed fetch is not remembered. The service worker keeps the file like any other `/content/` response, so a chapter opened once is drawn offline.
+
+Every screen draws a constellation through `astronomicalIllumination` and `astronomicalPrimarySvg` (`src/ui/astronomical-reference-svg.js`). For a constellation of these chapters they return `expansionDrawing(id, earned, total)`: the part of the drawing reached after `earned` solved quests out of ten (`visibleFigure`), projected in a square in the middle of the usual 290 x 115 frame (`EXPANSION_FRAME`; `figure.frame` is that square, which the Mon ciel card uses as its `viewBox` so that the first stars do not move when the others arrive). What is not earned is not in the returned figure, hence never in the page; every part shown is lit, the part revealed since `beforeEarned` carries `new-star` and `new-line`, the principal star has a ring (`sky-principal`), and no reward light is added. The markup is wrapped in `<g class="sky-drawing" data-figure="expansion">`: the styles hang on that marker (finer strokes, one glow for the group) and no rule of the real sky or of Chapter II changes. `verifiedAstronomicalFigure` still answers null for these constellations: the earlier V1 screens, which draw a whole figure with dim stars, draw nothing of them. The end of a chapter takes the complete drawings (`expansionDrawing(id, 10, 10)`).
+
+### Publication switch of chapters III to X (#1266)
+
+Three files decide whether these chapters exist for the players, and they move together:
+
+- `content/catalogue/expansion-publication.json`: the published chapters with their adventures, constellations, English and Spanish names and celebrations. `src/campaign/expansion-content.js` checks it and turns it into the skies, adventures, constellations and chapters of the content model (`EXPANSION_CONTENT` in `content.js`, appended to `CONTENT_SKIES`, `CONTENT_PACKS`, `CONTENT_CONSTELLATIONS` and `CHAPTERS`).
+- `content/generated/expansion-play.json`: their grids, one compact line each, read by `canonical-quests.js` through lazy properties (a grid is decoded when a screen reads `reg`, `sol`, `difficulty`…).
+- `content/catalogue/access-origins.json`: a catalogue revision that **extends** the previous one with whole chapters (`{ revision, extends, expansion: { chapters }, digest }`). `catalogue-origin.js` derives the quests of such a revision; earlier revisions are never rewritten.
+
+Today the first two hold no chapter and the history stops at revision 5: the three modules then build exactly the lists they built before (same digests for every grid revision). `canonical-quests.js` refuses to start if the three files do not name the same chapters.
+
+`scripts/publish-expansion.mjs` is the only writer. `--check` states the current state; `--preview 3,4 --out DIR` writes the three files elsewhere for a test; `--write --open` is the grouped opening and only accepts the eight chapters together, each with audited staged grids. Access follows Chapter II (`premium`, no product, no price) and a chapter still enters a player's map only when the chapter before it is finished (`earnedChaptersMap`). Difficulty labels use the Chapter II scale (same generator, same measured score).
+
+`scripts/expansion-published-loader.mjs` is for tests only: `node --import ./scripts/expansion-published-loader.mjs …` answers the three files with a preview of the staged chapters, so the real game model can be exercised « as published » without changing the repository.
+
 ### Celebrations of chapters III to X (#1265)
 
 There is one celebration engine, not two. The three existing views take a name from the data and play a variant of what chapters I and II already show; without a name, or with a name the style sheet does not know, they play exactly what they played before.

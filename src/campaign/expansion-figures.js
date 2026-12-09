@@ -75,13 +75,21 @@ export function visibleFigure(figure, step) {
   figure.stars.forEach((star, index) => {
     if (star.step > reached) return;
     position.set(index, stars.length);
-    stars.push({ index, x: star.x, y: star.y, size: star.size, added: star.step === reached });
+    stars.push({
+      index,
+      x: star.x,
+      y: star.y,
+      size: star.size,
+      step: star.step,
+      added: star.step === reached,
+    });
   });
   const segments = figure.segments
     .filter((segment) => segment.step <= reached)
     .map((segment) => ({
       from: position.get(segment.from),
       to: position.get(segment.to),
+      step: segment.step,
       added: segment.step === reached,
     }));
   return {

@@ -128,6 +128,7 @@ export function localizedConstellationFact(fact,t){
 export function constellationDisplayName(id,t,fallback){
   const fact=constellationFactForId(id);
   // #1175: an imaginary constellation has no fact sheet, only a name in each language.
-  if(!fact&&/^imaginary-a[0-9]+-c[0-9]+$/.test(String(id)))return t('constellation.'+id+'.name');
+  // #1266: so do the constellations of chapters III to X (names come with the publication).
+  if(!fact&&/^(?:imaginary-a[0-9]+-c[0-9]+|expansion-c[0-9]{2}-p[0-9]{2}-k[0-9]{2})$/.test(String(id)))return t('constellation.'+id+'.name');
   return fact?t('constellation.'+fact.iau+'.name'):fallback;
 }
