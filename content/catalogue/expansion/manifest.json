@@ -48,6 +48,16 @@
    "sha256": "74a26547b3efb6ef6f3444403612121ee0c8c5018d3b8526b5f19f29436b15d2"
   },
   {
+   "name": "chapter-04-cards.en.json",
+   "bytes": 116001,
+   "sha256": "b5c79ef9c93d30f85fc94255d241788f49768a16eb1042388b02b5c169fd7bb5"
+  },
+  {
+   "name": "chapter-04-cards.es.json",
+   "bytes": 120414,
+   "sha256": "77c12d1c036bb5beb77b829d1c00495c7a387986916a4e2556fee18da1b3bae4"
+  },
+  {
    "name": "chapter-04-figures.json",
    "bytes": 99276,
    "sha256": "5b969b5e20529b758f0eb55325b715797c1854d6866381d2ca57c6c02d82008f"
@@ -214,8 +224,8 @@
   },
   {
    "name": "cards-languages.json",
-   "bytes": 103,
-   "sha256": "c456fb984c14f51c44d02146f6d424ed6551acf816f16684cd76ea9d98ec9033"
+   "bytes": 107,
+   "sha256": "c52dad259053508bdc30d737db365c7daccb00c9ff34a5f2f6f99f8f997c99fe"
   }
  ]
 }
