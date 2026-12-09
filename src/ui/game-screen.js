@@ -7064,9 +7064,6 @@ const skyNavigation=createSkyNavigation({onRanking:options=>groupRanking?.open(o
  getMastered:entry=>canonicalScopeProgress(lumenProgress,{constellationId:entry.id}).mastered,
  getMastery:constellationMastery,takeMasteryPulse,getAdventureMastery:pack=>celestialScope(lumenProgress,canonicalQuestList().filter(q=>q.packId===pack.id)),
  getBadgeCounts:entry=>canonicalScopeProgress(lumenProgress,entry.constellations?{packId:entry.id}:{constellationId:entry.id}).badges,onConstellation:entry=>{if(entry.canonicalOnly){renderMap();return}if(mapConstellationRange(entry.legacyIndex)){mapConstellation=entry.legacyIndex;renderMap()}}});
-// #1266: the drawings of chapters III to X arrive one chapter at a time; the sky shown
-// when they land is drawn again, where the player was.
-expansionFigures.subscribe(()=>{if(!v2Sky||v2Sky.root.hidden)return;const top=v2Sky.root.scrollTop;v2Sky.render();v2Sky.root.scrollTop=top});
 // #1081 PR 2: the V2 Mon ciel overview (same model, progress and access decisions as V1).
 function ensureV2Sky(){
  if(v2Sky)return v2Sky;
@@ -7148,6 +7145,9 @@ function ensureV2Sky(){
  renderGuide:guide=>renderSkyGuide(document,t,guide,{onDismiss:dismissSkyGuide}),
  // « Badges ⓘ » opens the existing rules panel; closing it returns focus to that button.
  onBadgeRules:origin=>openBadgeRules(origin)});
+ // #1266: the drawings of chapters III to X arrive one chapter at a time; the sky shown
+ // when they land is drawn again, where the player was.
+ expansionFigures.subscribe(()=>{if(v2Sky.root.hidden)return;const top=v2Sky.root.scrollTop;v2Sky.render();v2Sky.root.scrollTop=top});
  return v2Sky;
 }
 // #1241: inline Mon ciel help. Local device marker only (never progress, rewards or cloud).
