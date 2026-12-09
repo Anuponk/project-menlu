@@ -2947,3 +2947,22 @@ completion never enters its duration into the v0 mirror. Group scores still
 compare only times from the same revision and take one contribution per quest.
 The migration is rejected if the old group point rows would change on activation.
 No historical save, leaderboard time or badge is rewritten or reset.
+
+## Staged catalogue of chapters III to X (#1266)
+
+`content/catalogue/expansion/` holds the catalogue of the eight next chapters, built
+by `scripts/build-expansion-catalogue.mjs` from the design masters under
+`docs/design/lumen-expansion/`. Every file says `staging-only`; the game imports none
+of them and no player can see or reach this content.
+
+Per chapter: `chapter-NN.json` (chapter texts, sky, ten adventures in play order and
+their constellations), `chapter-NN-cards.fr.json` (the card of each constellation:
+legend, facts, sources) and `chapter-NN-figures.json` (stars, lines and the ten reveal
+steps, as whole numbers). The three are separate so that a chapter can later be loaded
+on demand, and its cards per language. `manifest.json` lists sizes and SHA-256.
+
+Identities are final: `chapter-NN`, `expansion-sky-NN`, `expansion-cNN-pNN` (adventure,
+by position in play order), `expansion-cNN-pNN-kNN` (constellation) and
+`expansion-cNN-pNN-kNN-qNN` (quest, see `docs/GRID_CATALOG.md`). The design identifier
+(`C08-A02-K04`) is kept as `designId` for traceability only. Access follows Chapter II:
+`premium`, with no product and no price of its own.

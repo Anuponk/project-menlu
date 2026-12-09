@@ -1,0 +1,695 @@
+{
+ "schema": "lumen-expansion-catalogue-v1",
+ "status": "staging-only",
+ "chapter": 6,
+ "note": "Built by scripts/build-expansion-catalogue.mjs from docs/design/lumen-expansion. Do not edit: change the design masters. Not published, not imported by the game.",
+ "id": "chapter-06",
+ "number": 6,
+ "title": "Le ciel fait son cinéma",
+ "eyebrow": "Les bobines de la nuit",
+ "intro": "Les films de ce ciel n’ont encore ni affiche ni acteur. Il n’y a qu’une salle obscure, des genres à explorer et ce moment avant le premier plan.",
+ "opening": "Un clap original ferme le cadre, et un rideau rouge découvre une galerie de dix bobines sans montrer leurs dessins.",
+ "finale": "Chaque genre retrouve un motif marquant dans un montage lent. Les images se rangent dans une pellicule verticale, puis le générique se fige sur les dix titres.",
+ "next": "Prendre la route du monde",
+ "colors": [
+  "#ff847e",
+  "#ffb5a5"
+ ],
+ "sky": {
+  "id": "expansion-sky-06",
+  "kind": "imaginary",
+  "label": "Le ciel fait son cinéma"
+ },
+ "adventures": [
+  {
+   "id": "expansion-c06-p01",
+   "designId": "C06-A09",
+   "skyId": "expansion-sky-06",
+   "kind": "addon",
+   "access": "premium",
+   "position": 1,
+   "displayName": "Cinéma muet",
+   "shortDescription": "Blanc d'écran et rouge de fauteuil. Tout se dit sans un mot : des cartons, des cercles qui se referment, de la pellicule qui tremble. Aucun acteur n'est représenté ; seuls restent les objets de la salle et les gags qui n'appartiennent à personne.",
+   "colors": [
+    "#EBDCCB",
+    "#FF6F6F"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c06-p01-k01",
+     "designId": "C06-A09-K01",
+     "name": "Le Carton des mots blancs"
+    },
+    {
+     "id": "expansion-c06-p01-k02",
+     "designId": "C06-A09-K02",
+     "name": "Le Piano sous l'écran"
+    },
+    {
+     "id": "expansion-c06-p01-k03",
+     "designId": "C06-A09-K03",
+     "name": "Le Projecteur à deux galettes"
+    },
+    {
+     "id": "expansion-c06-p01-k04",
+     "designId": "C06-A09-K04",
+     "name": "L'Iris qui se referme"
+    },
+    {
+     "id": "expansion-c06-p01-k05",
+     "designId": "C06-A09-K05",
+     "name": "La Peau de banane du trottoir"
+    },
+    {
+     "id": "expansion-c06-p01-k06",
+     "designId": "C06-A09-K06",
+     "name": "L'Arroseur surpris"
+    },
+    {
+     "id": "expansion-c06-p01-k07",
+     "designId": "C06-A09-K07",
+     "name": "La Pellicule qui saute"
+    },
+    {
+     "id": "expansion-c06-p01-k08",
+     "designId": "C06-A09-K08",
+     "name": "La Guérite aux billets"
+    },
+    {
+     "id": "expansion-c06-p01-k09",
+     "designId": "C06-A09-K09",
+     "name": "L'Écran de drap tendu"
+    },
+    {
+     "id": "expansion-c06-p01-k10",
+     "designId": "C06-A09-K10",
+     "name": "Le Pliant du metteur en scène"
+    }
+   ]
+  },
+  {
+   "id": "expansion-c06-p02",
+   "designId": "C06-A01",
+   "skyId": "expansion-sky-06",
+   "kind": "addon",
+   "access": "premium",
+   "position": 2,
+   "displayName": "Western",
+   "shortDescription": "Des horizons cinémascope en strates de garance, des accents de cuivre patiné et des points rares qui ponctuent des silences. Les silhouettes alternent entre décors très larges et accessoires de gros plan.",
+   "colors": [
+    "#F28D69",
+    "#F8CF95"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c06-p02-k01",
+     "designId": "C06-A01-K01",
+     "name": "Cowboy solitaire"
+    },
+    {
+     "id": "expansion-c06-p02-k02",
+     "designId": "C06-A01-K02",
+     "name": "Le Saloon sans serrure"
+    },
+    {
+     "id": "expansion-c06-p02-k03",
+     "designId": "C06-A01-K03",
+     "name": "L’Éperon de minuit"
+    },
+    {
+     "id": "expansion-c06-p02-k04",
+     "designId": "C06-A01-K04",
+     "name": "Le Wagon du dernier plan"
+    },
+    {
+     "id": "expansion-c06-p02-k05",
+     "designId": "C06-A01-K05",
+     "name": "Le Duel des ombres"
+    },
+    {
+     "id": "expansion-c06-p02-k06",
+     "designId": "C06-A01-K06",
+     "name": "Le Moulin de la piste haute"
+    },
+    {
+     "id": "expansion-c06-p02-k07",
+     "designId": "C06-A01-K07",
+     "name": "Silhouette à cheval"
+    },
+    {
+     "id": "expansion-c06-p02-k08",
+     "designId": "C06-A01-K08",
+     "name": "Le Télégraphe de la Lune rouge"
+    },
+    {
+     "id": "expansion-c06-p02-k09",
+     "designId": "C06-A01-K09",
+     "name": "Le Canyon en panoramique"
+    },
+    {
+     "id": "expansion-c06-p02-k10",
+     "designId": "C06-A01-K10",
+     "name": "La Botte des traces inversées"
+    }
+   ]
+  },
+  {
+   "id": "expansion-c06-p03",
+   "designId": "C06-A02",
+   "skyId": "expansion-sky-06",
+   "kind": "addon",
+   "access": "premium",
+   "position": 3,
+   "displayName": "Science-fiction",
+   "shortDescription": "Lueurs de néon corail, tubes glacés et cadrages inclinés : le rouge du chapitre devient couleur d’alarme, et le bleu marque tout ce qui laisse respirer le plan.",
+   "colors": [
+    "#FA758A",
+    "#8EDCE9"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c06-p03-k01",
+     "designId": "C06-A02-K01",
+     "name": "Voyageur spatial"
+    },
+    {
+     "id": "expansion-c06-p03-k02",
+     "designId": "C06-A02-K02",
+     "name": "Robot rebelle"
+    },
+    {
+     "id": "expansion-c06-p03-k03",
+     "designId": "C06-A02-K03",
+     "name": "La Verrière orbitale"
+    },
+    {
+     "id": "expansion-c06-p03-k04",
+     "designId": "C06-A02-K04",
+     "name": "La Porte des mondes"
+    },
+    {
+     "id": "expansion-c06-p03-k05",
+     "designId": "C06-A02-K05",
+     "name": "Le Blé de l’astéroïde"
+    },
+    {
+     "id": "expansion-c06-p03-k06",
+     "designId": "C06-A02-K06",
+     "name": "La Sonde en accordéon"
+    },
+    {
+     "id": "expansion-c06-p03-k07",
+     "designId": "C06-A02-K07",
+     "name": "Le Cœur en gravité zéro"
+    },
+    {
+     "id": "expansion-c06-p03-k08",
+     "designId": "C06-A02-K08",
+     "name": "La Ruche pressurisée"
+    },
+    {
+     "id": "expansion-c06-p03-k09",
+     "designId": "C06-A02-K09",
+     "name": "Le Scaphandre aux deux soleils"
+    },
+    {
+     "id": "expansion-c06-p03-k10",
+     "designId": "C06-A02-K10",
+     "name": "Le Panneau de la nuit permanente"
+    }
+   ]
+  },
+  {
+   "id": "expansion-c06-p04",
+   "designId": "C06-A03",
+   "skyId": "expansion-sky-06",
+   "kind": "addon",
+   "access": "premium",
+   "position": 4,
+   "displayName": "Aventure",
+   "shortDescription": "Le rouge devient cuivre de mousqueton. Des diagonales souples lient un premier plan concret à un ailleurs lointain, avec des silhouettes creusées par les trous de carte et les arches.",
+   "colors": [
+    "#E99764",
+    "#FFE0AA"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c06-p04-k01",
+     "designId": "C06-A03-K01",
+     "name": "Pirate maudit"
+    },
+    {
+     "id": "expansion-c06-p04-k02",
+     "designId": "C06-A03-K02",
+     "name": "Le Pont des quatre nœuds"
+    },
+    {
+     "id": "expansion-c06-p04-k03",
+     "designId": "C06-A03-K03",
+     "name": "Le Radeau sans rive"
+    },
+    {
+     "id": "expansion-c06-p04-k04",
+     "designId": "C06-A03-K04",
+     "name": "L’Idole du passage"
+    },
+    {
+     "id": "expansion-c06-p04-k05",
+     "designId": "C06-A03-K05",
+     "name": "La Carte à fenêtre"
+    },
+    {
+     "id": "expansion-c06-p04-k06",
+     "designId": "C06-A03-K06",
+     "name": "La Montgolfière des annonces"
+    },
+    {
+     "id": "expansion-c06-p04-k07",
+     "designId": "C06-A03-K07",
+     "name": "Le Piolet des deux prises"
+    },
+    {
+     "id": "expansion-c06-p04-k08",
+     "designId": "C06-A03-K08",
+     "name": "Le Puits du générique"
+    },
+    {
+     "id": "expansion-c06-p04-k09",
+     "designId": "C06-A03-K09",
+     "name": "Le Canoë des éclats"
+    },
+    {
+     "id": "expansion-c06-p04-k10",
+     "designId": "C06-A03-K10",
+     "name": "Le Phare de la salle vide"
+    }
+   ]
+  },
+  {
+   "id": "expansion-c06-p05",
+   "designId": "C06-A04",
+   "skyId": "expansion-sky-06",
+   "kind": "addon",
+   "access": "premium",
+   "position": 5,
+   "displayName": "Fantastique",
+   "shortDescription": "Grenat, lilas fumé et vieux verre : les silhouettes semblent s’allumer de l’intérieur. On cherche la part magique dans un détail discret et non dans une profusion d’étincelles.",
+   "colors": [
+    "#F18BC5",
+    "#F2C2FF"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c06-p05-k01",
+     "designId": "C06-A04-K01",
+     "name": "Monstre des profondeurs"
+    },
+    {
+     "id": "expansion-c06-p05-k02",
+     "designId": "C06-A04-K02",
+     "name": "La Cape de contrejour"
+    },
+    {
+     "id": "expansion-c06-p05-k03",
+     "designId": "C06-A04-K03",
+     "name": "La Chouette des raccords"
+    },
+    {
+     "id": "expansion-c06-p05-k04",
+     "designId": "C06-A04-K04",
+     "name": "Le Château sur coquille"
+    },
+    {
+     "id": "expansion-c06-p05-k05",
+     "designId": "C06-A04-K05",
+     "name": "Les Bottes de recul"
+    },
+    {
+     "id": "expansion-c06-p05-k06",
+     "designId": "C06-A04-K06",
+     "name": "Le Livre à charnière verte"
+    },
+    {
+     "id": "expansion-c06-p05-k07",
+     "designId": "C06-A04-K07",
+     "name": "La Lanterne aux lucioles"
+    },
+    {
+     "id": "expansion-c06-p05-k08",
+     "designId": "C06-A04-K08",
+     "name": "Le Cerf de papier noir"
+    },
+    {
+     "id": "expansion-c06-p05-k09",
+     "designId": "C06-A04-K09",
+     "name": "La Couronne des seconds rôles"
+    },
+    {
+     "id": "expansion-c06-p05-k10",
+     "designId": "C06-A04-K10",
+     "name": "Le Miroir de brouillard"
+    }
+   ]
+  },
+  {
+   "id": "expansion-c06-p06",
+   "designId": "C06-A05",
+   "skyId": "expansion-sky-06",
+   "kind": "addon",
+   "access": "premium",
+   "position": 6,
+   "displayName": "Horreur",
+   "shortDescription": "Carmin sourd et blanc de veilleuse. Le grand vide doit porter le suspense ; les détails s’allument près des bords et la peur se dénoue sans blessure ni images choquantes.",
+   "colors": [
+    "#FF6479",
+    "#D0B8C6"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c06-p06-k01",
+     "designId": "C06-A05-K01",
+     "name": "Grand Frisson"
+    },
+    {
+     "id": "expansion-c06-p06-k02",
+     "designId": "C06-A05-K02",
+     "name": "Le Corridor sans fin"
+    },
+    {
+     "id": "expansion-c06-p06-k03",
+     "designId": "C06-A05-K03",
+     "name": "La Main derrière le rideau"
+    },
+    {
+     "id": "expansion-c06-p06-k04",
+     "designId": "C06-A05-K04",
+     "name": "Le Lustre des craquements"
+    },
+    {
+     "id": "expansion-c06-p06-k05",
+     "designId": "C06-A05-K05",
+     "name": "Le Tiroir à souffle"
+    },
+    {
+     "id": "expansion-c06-p06-k06",
+     "designId": "C06-A05-K06",
+     "name": "Le Puits de serrure"
+    },
+    {
+     "id": "expansion-c06-p06-k07",
+     "designId": "C06-A05-K07",
+     "name": "Les Volets aux douze yeux"
+    },
+    {
+     "id": "expansion-c06-p06-k08",
+     "designId": "C06-A05-K08",
+     "name": "Le Tambour dans les murs"
+    },
+    {
+     "id": "expansion-c06-p06-k09",
+     "designId": "C06-A05-K09",
+     "name": "Le Drap de la dernière chaise"
+    },
+    {
+     "id": "expansion-c06-p06-k10",
+     "designId": "C06-A05-K10",
+     "name": "Le Grincement à ressort"
+    }
+   ]
+  },
+  {
+   "id": "expansion-c06-p07",
+   "designId": "C06-A06",
+   "skyId": "expansion-sky-06",
+   "kind": "addon",
+   "access": "premium",
+   "position": 7,
+   "displayName": "Comédie",
+   "shortDescription": "Corail vif sur encre aubergine, angles trop volontaires, ressorts et trous de silhouette. Chaque accessoire joue son propre gag avant même qu’on lise le titre.",
+   "colors": [
+    "#FF8D79",
+    "#FFE4B3"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c06-p07-k01",
+     "designId": "C06-A06-K01",
+     "name": "Clap"
+    },
+    {
+     "id": "expansion-c06-p07-k02",
+     "designId": "C06-A06-K02",
+     "name": "Le Pupitre à gags"
+    },
+    {
+     "id": "expansion-c06-p07-k03",
+     "designId": "C06-A06-K03",
+     "name": "La Tarte qui dévie"
+    },
+    {
+     "id": "expansion-c06-p07-k04",
+     "designId": "C06-A06-K04",
+     "name": "Le Banc trop court"
+    },
+    {
+     "id": "expansion-c06-p07-k05",
+     "designId": "C06-A06-K05",
+     "name": "Le Petit Vélo des chutes"
+    },
+    {
+     "id": "expansion-c06-p07-k06",
+     "designId": "C06-A06-K06",
+     "name": "Le Chien du plan raté"
+    },
+    {
+     "id": "expansion-c06-p07-k07",
+     "designId": "C06-A06-K07",
+     "name": "Le Chapeau à ressort"
+    },
+    {
+     "id": "expansion-c06-p07-k08",
+     "designId": "C06-A06-K08",
+     "name": "Le Parasol de travers"
+    },
+    {
+     "id": "expansion-c06-p07-k09",
+     "designId": "C06-A06-K09",
+     "name": "Le Pot de fleurs en retard"
+    },
+    {
+     "id": "expansion-c06-p07-k10",
+     "designId": "C06-A06-K10",
+     "name": "La Chaise que personne ne voit"
+    }
+   ]
+  },
+  {
+   "id": "expansion-c06-p08",
+   "designId": "C06-A10",
+   "skyId": "expansion-sky-06",
+   "kind": "addon",
+   "access": "premium",
+   "position": 8,
+   "displayName": "Comédie musicale",
+   "shortDescription": "Rose de projecteur et or de paillette. Des décors plus grands que nature, vus depuis l'orchestre : escaliers, frontons, accessoires qui attendent leur numéro. Aucun film ni aucune vedette n'est cité ; ce sont les coulisses d'un spectacle qui n'existe pas encore.",
+   "colors": [
+    "#FF8FA6",
+    "#FFD98A"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c06-p08-k01",
+     "designId": "C06-A10-K01",
+     "name": "Le Grand Escalier blanc"
+    },
+    {
+     "id": "expansion-c06-p08-k02",
+     "designId": "C06-A10-K02",
+     "name": "Le Chapeau claque du final"
+    },
+    {
+     "id": "expansion-c06-p08-k03",
+     "designId": "C06-A10-K03",
+     "name": "Les Fers des claquettes"
+    },
+    {
+     "id": "expansion-c06-p08-k04",
+     "designId": "C06-A10-K04",
+     "name": "Le Fronton des premières"
+    },
+    {
+     "id": "expansion-c06-p08-k05",
+     "designId": "C06-A10-K05",
+     "name": "La Poursuite lumineuse"
+    },
+    {
+     "id": "expansion-c06-p08-k06",
+     "designId": "C06-A10-K06",
+     "name": "La Malle des tournées"
+    },
+    {
+     "id": "expansion-c06-p08-k07",
+     "designId": "C06-A10-K07",
+     "name": "La Loge aux sept lampes"
+    },
+    {
+     "id": "expansion-c06-p08-k08",
+     "designId": "C06-A10-K08",
+     "name": "Le Bateau à roue du spectacle"
+    },
+    {
+     "id": "expansion-c06-p08-k09",
+     "designId": "C06-A10-K09",
+     "name": "Le Cheval de manège du duo"
+    },
+    {
+     "id": "expansion-c06-p08-k10",
+     "designId": "C06-A10-K10",
+     "name": "La Fontaine du numéro d'eau"
+    }
+   ]
+  },
+  {
+   "id": "expansion-c06-p09",
+   "designId": "C06-A07",
+   "skyId": "expansion-sky-06",
+   "kind": "addon",
+   "access": "premium",
+   "position": 9,
+   "displayName": "Animation",
+   "shortDescription": "Des rouges framboise aux accents de papier jaune, avec des lignes fines comme du fil de fer et des silhouettes coupées net. Le mouvement se devine dans la pose, pas dans un flou décoratif.",
+   "colors": [
+    "#FA89AA",
+    "#FFE08C"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c06-p09-k01",
+     "designId": "C06-A07-K01",
+     "name": "Caméra éternelle"
+    },
+    {
+     "id": "expansion-c06-p09-k02",
+     "designId": "C06-A07-K02",
+     "name": "La Marionnette sans fils"
+    },
+    {
+     "id": "expansion-c06-p09-k03",
+     "designId": "C06-A07-K03",
+     "name": "Le Folioscope du lézard"
+    },
+    {
+     "id": "expansion-c06-p09-k04",
+     "designId": "C06-A07-K04",
+     "name": "Le Zootrope des grenouilles"
+    },
+    {
+     "id": "expansion-c06-p09-k05",
+     "designId": "C06-A07-K05",
+     "name": "L’Oiseau découpé"
+    },
+    {
+     "id": "expansion-c06-p09-k06",
+     "designId": "C06-A07-K06",
+     "name": "La Locomotive en pâte"
+    },
+    {
+     "id": "expansion-c06-p09-k07",
+     "designId": "C06-A07-K07",
+     "name": "Le Lapin en contreforme"
+    },
+    {
+     "id": "expansion-c06-p09-k08",
+     "designId": "C06-A07-K08",
+     "name": "L’Encrier des lignes fugueuses"
+    },
+    {
+     "id": "expansion-c06-p09-k09",
+     "designId": "C06-A07-K09",
+     "name": "La Grue d’origami"
+    },
+    {
+     "id": "expansion-c06-p09-k10",
+     "designId": "C06-A07-K10",
+     "name": "L’Escalier des poses"
+    }
+   ]
+  },
+  {
+   "id": "expansion-c06-p10",
+   "designId": "C06-A08",
+   "skyId": "expansion-sky-06",
+   "kind": "addon",
+   "access": "premium",
+   "position": 10,
+   "displayName": "Espionnage",
+   "shortDescription": "Noir d’encre, feu rouge et éclairage bleu de quai. L’espace vide est une fausse piste : un détail argenté surgit seulement quand le regard revient sur le dessin.",
+   "colors": [
+    "#FC6A7E",
+    "#AFCBEB"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c06-p10-k01",
+     "designId": "C06-A08-K01",
+     "name": "Détective"
+    },
+    {
+     "id": "expansion-c06-p10-k02",
+     "designId": "C06-A08-K02",
+     "name": "La Clef pliée"
+    },
+    {
+     "id": "expansion-c06-p10-k03",
+     "designId": "C06-A08-K03",
+     "name": "Le Micro dans la broche"
+    },
+    {
+     "id": "expansion-c06-p10-k04",
+     "designId": "C06-A08-K04",
+     "name": "Les Jumelles du quai neuf"
+    },
+    {
+     "id": "expansion-c06-p10-k05",
+     "designId": "C06-A08-K05",
+     "name": "L’Enveloppe à double fond"
+    },
+    {
+     "id": "expansion-c06-p10-k06",
+     "designId": "C06-A08-K06",
+     "name": "La Valise des faux départs"
+    },
+    {
+     "id": "expansion-c06-p10-k07",
+     "designId": "C06-A08-K07",
+     "name": "La Pendule au message froid"
+    },
+    {
+     "id": "expansion-c06-p10-k08",
+     "designId": "C06-A08-K08",
+     "name": "La Bobine chuchotée"
+    },
+    {
+     "id": "expansion-c06-p10-k09",
+     "designId": "C06-A08-K09",
+     "name": "L’Escalier de secours"
+    },
+    {
+     "id": "expansion-c06-p10-k10",
+     "designId": "C06-A08-K10",
+     "name": "Le Signal aux trois fenêtres"
+    }
+   ]
+  }
+ ]
+}

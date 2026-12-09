@@ -49,6 +49,8 @@
   "scripts/chapter-ii-pilot-tests.mjs",
   "scripts/expansion-grids.mjs",
   "scripts/expansion-grids-tests.mjs",
+  "scripts/build-expansion-catalogue.mjs",
+  "scripts/expansion-catalogue-tests.mjs",
   "scripts/chapter-ii-format-trial.mjs",
   "scripts/chapters-tests.mjs",
   "scripts/chapter-ii-figures-tests.mjs",
