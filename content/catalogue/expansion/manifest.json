@@ -83,6 +83,16 @@
    "sha256": "0f0257c8ca8ef54392591957c13ae8b1e64ffb54a0a68c92d29147e4ad20a90e"
   },
   {
+   "name": "chapter-05-cards.en.json",
+   "bytes": 101919,
+   "sha256": "7ef311756840b4da1cbe119757dff6a598cddd28378fb3d83d2844abc884a02b"
+  },
+  {
+   "name": "chapter-05-cards.es.json",
+   "bytes": 105646,
+   "sha256": "1cc4566867c4b8482cbc12dd1693884c407d3420c5d6c80d63cb31731217f3d7"
+  },
+  {
    "name": "chapter-05-figures.json",
    "bytes": 93009,
    "sha256": "7a2bdaeac6bfab4e5c8fea2a4249e6b524551cf5a58102e7fff842d89c1fa957"
@@ -104,8 +114,18 @@
   },
   {
    "name": "chapter-06-cards.fr.json",
-   "bytes": 129020,
-   "sha256": "657ca8be5d29370bf3e4954d20cb3dd4d5eab2f754ad1f6cff3e52d13febfa40"
+   "bytes": 129022,
+   "sha256": "6d5c082e569730814fa3c8847e52ce5a496c3a121ed54e9928840a807f717f28"
+  },
+  {
+   "name": "chapter-06-cards.en.json",
+   "bytes": 107187,
+   "sha256": "e8032e0e6fc52d3595de9590c8d2f82a88a863ce7fc9b038a6d467f542f2dbc0"
+  },
+  {
+   "name": "chapter-06-cards.es.json",
+   "bytes": 112177,
+   "sha256": "bd1dfb11f544334116e62b9d360c9f9955766592af3a5666b8c8d6b0265453f3"
   },
   {
    "name": "chapter-06-figures.json",
@@ -131,6 +151,16 @@
    "name": "chapter-07-cards.fr.json",
    "bytes": 125340,
    "sha256": "83c467d7662a150d7d03977c8e05b2268f7aa63ff11db9c74bc767524162df86"
+  },
+  {
+   "name": "chapter-07-cards.en.json",
+   "bytes": 108152,
+   "sha256": "faf46ba4043265a5a0c2c5708baf9435d571ed5a9dba5575b7896bd6ab15da12"
+  },
+  {
+   "name": "chapter-07-cards.es.json",
+   "bytes": 112370,
+   "sha256": "defbde9f0e59bf2d2ff07ab9d411e7839b4b2772bf3952d3bfb5f458381b241f"
   },
   {
    "name": "chapter-07-figures.json",
@@ -224,8 +254,8 @@
   },
   {
    "name": "cards-languages.json",
-   "bytes": 107,
-   "sha256": "c52dad259053508bdc30d737db365c7daccb00c9ff34a5f2f6f99f8f997c99fe"
+   "bytes": 119,
+   "sha256": "edc358e0b9c752aedf961289036192968fb3f25d6aedc79bef7e2648306756eb"
   }
  ]
 }
