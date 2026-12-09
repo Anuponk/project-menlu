@@ -2979,6 +2979,20 @@ by position in play order), `expansion-cNN-pNN-kNN` (constellation) and
 
 `src/campaign/expansion-quests.js` holds what the game will read at publication. The 8,000 identities are regular (`expansion-cNN-pNN-kNN-qNN`: eight chapters of ten adventures of ten constellations of ten quests), so they are derived (`expansionQuestIdentities`), never listed. A grid travels as one line of about ninety characters (`encodeExpansionQuest`: 64 region digits, 8 solution digits, family, hardest rule, measured score, proof steps and rule counts) and is decoded at its first reading only (`expansionPlayIndex(file).grid(id)`): the eight chapters weigh about 800 KB instead of 4 MB, and decoding is synchronous, so no screen has to wait for a chapter. A play file with no chapter means that nothing is published. The module is pure and not yet imported by the game.
 
+### Publication switch of chapters III to X (#1266)
+
+Three files decide whether these chapters exist for the players, and they move together:
+
+- `content/catalogue/expansion-publication.json`: the published chapters with their adventures, constellations, English and Spanish names and celebrations. `src/campaign/expansion-content.js` checks it and turns it into the skies, adventures, constellations and chapters of the content model (`EXPANSION_CONTENT` in `content.js`, appended to `CONTENT_SKIES`, `CONTENT_PACKS`, `CONTENT_CONSTELLATIONS` and `CHAPTERS`).
+- `content/generated/expansion-play.json`: their grids, one compact line each, read by `canonical-quests.js` through lazy properties (a grid is decoded when a screen reads `reg`, `sol`, `difficulty`…).
+- `content/catalogue/access-origins.json`: a catalogue revision that **extends** the previous one with whole chapters (`{ revision, extends, expansion: { chapters }, digest }`). `catalogue-origin.js` derives the quests of such a revision; earlier revisions are never rewritten.
+
+Today the first two hold no chapter and the history stops at revision 5: the three modules then build exactly the lists they built before (same digests for every grid revision). `canonical-quests.js` refuses to start if the three files do not name the same chapters.
+
+`scripts/publish-expansion.mjs` is the only writer. `--check` states the current state; `--preview 3,4 --out DIR` writes the three files elsewhere for a test; `--write --open` is the grouped opening and only accepts the eight chapters together, each with audited staged grids. Access follows Chapter II (`premium`, no product, no price) and a chapter still enters a player's map only when the chapter before it is finished (`earnedChaptersMap`). Difficulty labels use the Chapter II scale (same generator, same measured score).
+
+`scripts/expansion-published-loader.mjs` is for tests only: `node --import ./scripts/expansion-published-loader.mjs …` answers the three files with a preview of the staged chapters, so the real game model can be exercised « as published » without changing the repository.
+
 ### Celebrations of chapters III to X (#1265)
 
 There is one celebration engine, not two. The three existing views take a name from the data and play a variant of what chapters I and II already show; without a name, or with a name the style sheet does not know, they play exactly what they played before.

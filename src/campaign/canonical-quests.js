@@ -10,13 +10,15 @@ import mixedReplacements from '../../content/generated/logical-grids-v2.json' wi
 import targetedRealSkyLot1 from '../../content/generated/targeted-diversity-lot-1.json' with {type:'json'};
 import petiteOurseReplacements from '../../content/generated/petite-ourse-grids-v3.json' with {type:'json'};
 import onboardingReplacements from '../../content/generated/onboarding-grids-650.json' with {type:'json'};
+import expansionPlay from '../../content/generated/expansion-play.json' with {type:'json'};
 const diverseById=new Map(diverse.puzzles.map(q=>[q.id,q]));
 if(diverse.schema!=="lumen-grid-overrides-v1"||diverseById.size!==diverse.puzzles.length)throw Error("Invalid diversity override manifest");
-import {CONTENT_PACKS,CONTENT_CONSTELLATIONS,REAL_SKY_PACKS,hasPackAccess} from "./content.js";
+import {CONTENT_PACKS,CONTENT_CONSTELLATIONS,EXPANSION_CONTENT,REAL_SKY_PACKS,hasPackAccess} from "./content.js";
 import {playableQuest,playableQuestCount} from "./playable-quests.js";
 import {qualifyDifficulty} from "./difficulty.js";
 import {constellationCatchupAvailable,catalogueQuestDecision,questCompleted} from "./catalogue-access.js";
-import {originQuests,pastCatalogues,publishedCatalogueQuests} from './catalogue-origin.js';
+import {originQuests,pastCatalogues,publishedCatalogueQuests,publishedExpansionChapters} from './catalogue-origin.js';
+import {expansionPlayIndex} from './expansion-quests.js';
 import {buildQuestDefinitions} from './quest-definition.js';
 import {questRewardDefinition} from './quest-rewards.js';
 
@@ -28,7 +30,22 @@ if(staged.status!=="staged-only"||fifth.status!=='staging-proof-audited'||comple
 // every quest with every other one (#1266).
 const constellationTotals=new Map();
 for(const slot of slots)constellationTotals.set(slot.constellationId,(constellationTotals.get(slot.constellationId)??0)+1);
+// #1266: chapters III to X. The catalogue revision, the content model and the grids
+// must name the same chapters (none today). A quest of these chapters is a full
+// catalogue entry from the start; its grid is decoded at its first reading only.
+const expansionGrids=expansionPlayIndex(expansionPlay);
+if(String(expansionGrids.chapters)!==String(publishedExpansionChapters)||String(EXPANSION_CONTENT.numbers)!==String(publishedExpansionChapters))throw Error('expansion-publication-mismatch');
+function expansionQuest(slot){
+ const read=()=>{const grid=expansionGrids.grid(slot.id);if(!grid)throw Error('expansion-grid-missing:'+slot.id);return grid};
+ let difficulty=null;
+ const lazy=key=>({enumerable:true,get:()=>read()[key]});
+ return Object.freeze(Object.defineProperties({...slot,rewards:questRewardDefinition(slot,{total:constellationTotals.get(slot.constellationId)})},{
+  size:lazy('size'),reg:lazy('reg'),sol:lazy('sol'),audit:lazy('audit'),logical:lazy('logical'),
+  difficulty:{enumerable:true,get:()=>difficulty??=qualifyDifficulty({packId:slot.packId,logical:read().logical})},
+  family:lazy('family')}));
+}
 const originalAll=Object.freeze(slots.map(slot=>{
+ if(slot.legacyIndex===null&&!added.has(slot.id)&&slot.id.startsWith('expansion-c'))return expansionQuest(slot);
  const original=slot.legacyIndex===null?added.get(slot.id):playableQuest(slot.legacyIndex);
  if(!original||original.id!==slot.id)throw Error("Missing canonical grid "+slot.id);
  if(slot.legacyIndex===null&&(!original.audit?.ok||original.audit.solutions!==1))throw Error("Unaudited grid "+slot.id);

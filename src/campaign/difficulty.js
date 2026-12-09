@@ -6,7 +6,8 @@ export function qualifyDifficulty(quest){
  if(quest?.logical?.version==='lumen-logic-v1'&&quest.logical.solved){
   const score=quest.logical.score;
   // #1175: the Imaginary Sky is read on its own scale (same measured score).
-  if(String(quest.packId??'').startsWith('imaginary-adventure-'))return Object.freeze({label:DIFFICULTY_LABELS[[2,4,5][chapterIIDifficultyTier(score)]],score,version:'lumen-logic-v1',scale:'chapter-02',calibrated:false});
+  // #1266: chapters III to X come from the same generator and are read on the same scale.
+  if(/^(?:imaginary-adventure-|expansion-c)/.test(String(quest.packId??'')))return Object.freeze({label:DIFFICULTY_LABELS[[2,4,5][chapterIIDifficultyTier(score)]],score,version:'lumen-logic-v1',scale:'chapter-02',calibrated:false});
   const tier=logicalDifficultyTier(score);
   if(quest.logicalTier!==undefined&&quest.logicalTier!==tier)throw Error('Logical tier does not match measured score');
   const label=['Intermédiaire','Avancé','Expert','Maître'][tier];
