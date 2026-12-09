@@ -53,6 +53,18 @@ begin
   insert into lumen.profile_snapshots(user_id,payload) values(old,'{"solved":{},"badges":{},"catalogueOrigin":7}');
   raise exception 'unknown origin accepted';
  exception when invalid_parameter_value then null;end;
+ -- Support captures: 30,000 facts per copy and 6 MiB, on the function and the table.
+ perform lumen_commands.validate_support(jsonb_build_object('code','manual','events','[]'::jsonb,'format',1,'version','unknown',
+  'copies',jsonb_build_array(jsonb_build_object('source','local','facts',
+   (select jsonb_agg(jsonb_build_object('quest',g,'metric','solved','value',true)) from generate_series(1,30000) g)))));
+ begin
+  perform lumen_commands.validate_support(jsonb_build_object('code','manual','events','[]'::jsonb,'format',1,'version','unknown',
+   'copies',jsonb_build_array(jsonb_build_object('source','local','facts',
+    (select jsonb_agg(jsonb_build_object('quest',g,'metric','solved','value',true)) from generate_series(1,30001) g)))));
+  raise exception 'too many support facts accepted';
+ exception when invalid_parameter_value then if sqlerrm<>'too many facts' then raise;end if;end;
+ assert (select pg_get_constraintdef(c.oid) like '%6291456%' from pg_constraint c
+  where c.conrelid='lumen_commands.support_captures'::regclass and c.conname='support_captures_bytes_check'),'support captures up to 6 MiB';
  -- A historical profile with a solved quest and no origin keeps the historical cohort.
  insert into lumen.profile_snapshots(user_id,payload) values(old,'{"solved":{"0":1},"badges":{}}');
  assert (select not (payload ? 'catalogueOrigin') from lumen.profile_snapshots where user_id=old),'no origin stamped on a played profile';

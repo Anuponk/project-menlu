@@ -10,7 +10,11 @@
 --      measured: 3,603,926 bytes); real profiles are about a fifth larger. Support
 --      captures (validate_support) and the storage gauge (record_outbox_health) keep
 --      their own bounds;
---   3. the server contracts of the 8,000 quests (rules, allowlist, ranking groups and
+--   3. support captures: 1 MiB -> 6 MiB and 6,000 -> 30,000 facts per copy. A profile
+--      that finished the 9,880 quests projects about 81,700 facts, about 4.2 MB as jsonb
+--      text, in at most three copies. The 3 copies, the 8 captures per account and the
+--      global 32 MiB budget do not move;
+--   4. the server contracts of the 8,000 quests (rules, allowlist, ranking groups and
 --      designed ranking targets) in one compact block generated from the published
 --      catalogue by scripts/expansion-server-contract.mjs, which checks its digest.
 -- Rollback: delete the rows whose quest_id starts with 'expansion-' from
@@ -88,6 +92,25 @@ begin
    and p.proname not in ('validate_support','record_outbox_health'))
  then raise exception 'profile size limit not fully raised';end if;
 end $$;
+
+-- Support capture ceiling (validate_support keeps its body, owner, grants and
+-- search_path: only the two numbers change).
+do $$
+declare f oid;src text;
+begin
+ select p.oid into f from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+  where n.nspname='lumen_commands' and p.proname='validate_support';
+ if f is null then raise exception 'validate_support not found';end if;
+ src:=pg_get_functiondef(f);
+ src:=replace(replace(src,'octet_length(p::text)>524288','octet_length(p::text)>6291456'),'octet_length(p::text)>1048576','octet_length(p::text)>6291456');
+ src:=replace(src,'jsonb_array_length(c->''facts'')>6000','jsonb_array_length(c->''facts'')>30000');
+ execute src;
+ if (select prosrc from pg_proc where oid=f) not like '%octet_length(p::text)>6291456%'
+  or (select prosrc from pg_proc where oid=f) not like '%jsonb_array_length(c->''facts'')>30000%' then
+  raise exception 'support capture limits not raised';end if;
+end $$;
+alter table lumen_commands.support_captures drop constraint if exists support_captures_bytes_check;
+alter table lumen_commands.support_captures add constraint support_captures_bytes_check check(bytes between 1 and 6291456);
 
 -- BEGIN EXPANSION CONTRACTS
 -- END EXPANSION CONTRACTS
