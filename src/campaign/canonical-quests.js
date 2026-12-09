@@ -24,6 +24,10 @@ const slots=buildQuestDefinitions(publishedCatalogueQuests(),CONTENT_PACKS,CONTE
 const added=new Map([...staged.quests,...fifth.quests,...completion.quests,...imaginary.quests].map(q=>[q.id,q]));
 if(imaginary.schema!=='lumen-chapter-ii-grids-v1'||imaginary.status!=='proof-audited'||imaginary.questCount!==imaginary.quests.length)throw Error('chapter-ii-grids.json');
 if(staged.status!=="staged-only"||fifth.status!=='staging-proof-audited'||completion.schema!=='lumen-iau-completion-grids-v1'||completion.status!=='proof-audited'||completion.questCount!==completion.quests.length||added.size!==staged.quests.length+fifth.quests.length+completion.quests.length+imaginary.quests.length)throw Error("Invalid staged content");
+// One pass each: the catalogue grows by whole chapters, so nothing below may compare
+// every quest with every other one (#1266).
+const constellationTotals=new Map();
+for(const slot of slots)constellationTotals.set(slot.constellationId,(constellationTotals.get(slot.constellationId)??0)+1);
 const originalAll=Object.freeze(slots.map(slot=>{
  const original=slot.legacyIndex===null?added.get(slot.id):playableQuest(slot.legacyIndex);
  if(!original||original.id!==slot.id)throw Error("Missing canonical grid "+slot.id);
@@ -31,18 +35,19 @@ const originalAll=Object.freeze(slots.map(slot=>{
  const replacement=diverseById.get(slot.id);
  if(replacement&&(replacement.packId!==slot.packId||replacement.ordinal!==slot.ordinal))throw Error("Invalid diversity override target "+slot.id);
  const grid=replacement||original;
- return Object.freeze({...slot,rewards:questRewardDefinition(slot,{total:slots.filter(q=>q.constellationId===slot.constellationId).length}),size:grid.size??grid.reg.length,reg:grid.reg,sol:grid.sol,audit:grid.audit??null,...(grid.logical?{logical:grid.logical}:{}),difficulty:qualifyDifficulty(grid),family:grid.family??null});
+ return Object.freeze({...slot,rewards:questRewardDefinition(slot,{total:constellationTotals.get(slot.constellationId)}),size:grid.size??grid.reg.length,reg:grid.reg,sol:grid.sol,audit:grid.audit??null,...(grid.logical?{logical:grid.logical}:{}),difficulty:qualifyDifficulty(grid),family:grid.family??null});
 }));
 // Gameplay revisions are separate from immutable membership/access origins.
 // Existing completion/rewards keep their stable IDs; only active boards expire.
+const originalIds=new Set(originalAll.map(q=>q.id));
 const logicalById=new Map(logicalReplacements.quests.map(q=>[q.id,q]));
-if(logicalReplacements.schema!=='lumen-logical-grid-replacements-v1'||logicalById.size!==logicalReplacements.quests.length||[...logicalById.keys()].some(id=>!originalAll.some(q=>q.id===id)))throw Error('Invalid logical grid revisions');
+if(logicalReplacements.schema!=='lumen-logical-grid-replacements-v1'||logicalById.size!==logicalReplacements.quests.length||[...logicalById.keys()].some(id=>!originalIds.has(id)))throw Error('Invalid logical grid revisions');
 // #650/#692: owner-approved onboarding boards for Adventure 1 quests 3-7. Soft
 // revision 1 keeps completion, badges, stars and times; revision 0 keeps the
 // original boards for historical links. The displayed label is unchanged.
 // Quest 7 (#692) is the only non-legacy entry; it is never in the v1/v2 layers.
 const onboardingById=new Map(onboardingReplacements.quests.map(q=>[q.id,q]));
-if(onboardingReplacements.schema!=='lumen-onboarding-grid-revision-v1'||onboardingById.size!==onboardingReplacements.quests.length||[...onboardingById.keys()].some(id=>logicalById.has(id)||!originalAll.some(q=>q.id===id)))throw Error('Invalid onboarding grid revision manifest');
+if(onboardingReplacements.schema!=='lumen-onboarding-grid-revision-v1'||onboardingById.size!==onboardingReplacements.quests.length||[...onboardingById.keys()].some(id=>logicalById.has(id)||!originalIds.has(id)))throw Error('Invalid onboarding grid revision manifest');
 function onboardingRevision(original){
  const replacement=onboardingById.get(original.id);if(!replacement)return original;
  if(replacement.legacyIndex!==original.legacyIndex||replacement.packId!==original.packId||replacement.constellationId!==original.constellationId||replacement.ordinal!==original.ordinal||replacement.size!==original.size||replacement.previousGridRevision!==0||replacement.gridRevision!==1)throw Error('Invalid onboarding replacement '+original.id);
@@ -55,7 +60,7 @@ const revisionOne=Object.freeze(originalAll.map(original=>{
  return Object.freeze({...grid,difficulty:qualifyDifficulty(grid)});
 }));
 const mixedById=new Map(mixedReplacements.quests.map(q=>[q.id,q]));
-if(mixedReplacements.schema!=='lumen-logical-grid-replacements-v2'||mixedById.size!==mixedReplacements.quests.length||[...mixedById.keys()].some(id=>!revisionOne.some(q=>q.id===id)))throw Error('Invalid mixed grid revision manifest');
+if(mixedReplacements.schema!=='lumen-logical-grid-replacements-v2'||mixedById.size!==mixedReplacements.quests.length||[...mixedById.keys()].some(id=>!originalIds.has(id)))throw Error('Invalid mixed grid revision manifest');
 const revisionTwo=Object.freeze(revisionOne.map(previous=>{
  const replacement=mixedById.get(previous.id);if(!replacement)return previous;
  if(replacement.packId!==previous.packId||replacement.constellationId!==previous.constellationId||replacement.ordinal!==previous.ordinal||replacement.previousGridRevision!==(previous.gridRevision??0)||!replacement.logical?.solved||replacement.gridRevision!==(replacement.gridHash===replacement.previousGridHash?replacement.previousGridRevision:2))throw Error('Invalid mixed replacement '+previous.id);
@@ -113,8 +118,8 @@ export function canonicalQuestAtGridRevision(id,revision){
 }
 // Audit/rollback tooling only: frozen original grid contracts remain verifiable.
 export function originalCanonicalQuestList(){return [...originalAll]}
-if(new Set(all.map(q=>q.id)).size!==all.length||all.filter(q=>q.legacyIndex!==null).length!==playableQuestCount()||[...added.keys()].some(id=>!all.some(q=>q.id===id))||[...diverseById.keys()].some(id=>!all.some(q=>q.id===id)))throw Error("Inconsistent canonical catalogue");
 const byId=new Map(all.map(q=>[q.id,q]));
+if(byId.size!==all.length||all.filter(q=>q.legacyIndex!==null).length!==playableQuestCount()||[...added.keys()].some(id=>!byId.has(id))||[...diverseById.keys()].some(id=>!byId.has(id)))throw Error("Inconsistent canonical catalogue");
 const byLegacy=new Map(all.filter(q=>q.legacyIndex!==null).map(q=>[q.legacyIndex,q]));
 export function canonicalQuestCount(){return all.length}
 export function canonicalQuestByOrdinal(number){return all[number-1]??null}
