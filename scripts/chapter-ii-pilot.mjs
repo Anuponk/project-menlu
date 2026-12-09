@@ -124,6 +124,8 @@ export function generateAdventure({
   chapter = [],
   plan = CHAPTER_II,
   onSlot = () => {},
+  // #1267: a caller may serve lineages from a cache; same arguments, same grid.
+  build = buildLineage,
 }) {
   const started = Date.now(),
     slots = slotTargets(adventureNumber, plan),
@@ -146,7 +148,7 @@ export function generateAdventure({
   const tryCandidate = (slot, index, attempt) => {
     const family = FAMILY_ORDER[(FAMILY_ORDER.indexOf(slot.family) + Math.floor(attempt / 8)) % 5],
       seed = plan.seed * 1e7 + adventureNumber * 1e5 + index * 100 + attempt,
-      grid = buildLineage({
+      grid = build({
         size,
         family,
         seed,
@@ -191,7 +193,9 @@ export function generateAdventure({
     }
     motifs.add(motif);
     return {
-      id: `chapter-ii-a${adventureNumber}-c${String(slot.constellation).padStart(2, '0')}-q${String(slot.quest).padStart(2, '0')}`,
+      id: plan.questId
+        ? plan.questId(adventureNumber, slot)
+        : `chapter-ii-a${adventureNumber}-c${String(slot.constellation).padStart(2, '0')}-q${String(slot.quest).padStart(2, '0')}`,
       slot: index,
       ...slot,
       family,
@@ -218,7 +222,7 @@ export function generateAdventure({
   });
   return {
     adventure: adventureNumber,
-    name: plan.adventures[adventureNumber - plan.firstAdventure],
+    name: plan.adventures?.[adventureNumber - plan.firstAdventure] ?? null,
     size,
     quests: retained,
     shortfall,
