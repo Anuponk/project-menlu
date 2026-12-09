@@ -14,6 +14,12 @@
 // Then the final screen: both titles, the copy and the two choices. « Passer » leads
 // to it at any time, and reduced motion shows it at once. Sounds follow the player's
 // sound setting; « Passer » and reduced motion play none.
+//
+// Chapters III to X (#1265) play the same sequence in a scene of their own (see
+// chapter-scenes.js): the constellations stand in the layout of the scene, appear in
+// play order, over a decor, with the colours and the voice of the chapter. The last
+// chapter has no next one: its final screen closes the game instead of opening a sky.
+import { chapterSceneLayout } from './chapter-scenes.js';
 
 export const CHAPTER_SEQUENCE = Object.freeze({
   opening: 3000,
@@ -26,6 +32,8 @@ export const CHAPTER_SEQUENCE = Object.freeze({
 
 const FIGURE_WIDTH = 290;
 const FIGURE_HEIGHT = 115;
+// The side of the square frame a figure is drawn in, in a themed scene.
+export const CHAPTER_SCENE_FIGURE = 120;
 const round = (value) => Math.round(value * 10) / 10;
 
 // Where each constellation sits in the sky: a deterministic, slightly jittered grid in
@@ -88,19 +96,38 @@ function shuffled(count, seed) {
 // last adventure opens, so that the sequence is the same at every showing.
 // skyWidth: the width of the sky on screen, in CSS pixels, so that lines and stars keep
 // the same size on a phone and on a large screen.
-export function chapterSkyScene({ waves = [], opening = null, aspect = 0.8, skyWidth = 360 } = {}) {
-  const figures = waves.flatMap((wave, waveIndex) =>
-    (wave ?? [])
-      .filter((figure) => figure?.id && figure.pts?.length && Array.isArray(figure.edges))
-      .map((figure) => ({ ...figure, wave: waveIndex })),
+// scene: the name of a themed scene (#1265). Its figures are drawn in a square frame
+// of CHAPTER_SCENE_FIGURE, stand where the scene puts them and appear in play order.
+export function chapterSkyScene({
+  waves = [],
+  opening = null,
+  aspect = 0.8,
+  skyWidth = 360,
+  scene = null,
+} = {}) {
+  const kept = waves.map((wave) =>
+    (wave ?? []).filter(
+      (figure) => figure?.id && figure.pts?.length && Array.isArray(figure.edges),
+    ),
   );
-  const layout = chapterSkyLayout(figures.length, aspect);
+  const figures = kept.flatMap((wave, waveIndex) =>
+    wave.map((figure) => ({ ...figure, wave: waveIndex })),
+  );
+  const layout = scene
+    ? chapterSceneLayout(scene, {
+        waves: kept.map((wave) => wave.length),
+        aspect,
+        figure: CHAPTER_SCENE_FIGURE,
+      })
+    : chapterSkyLayout(figures.length, aspect);
   const first = figures.find((figure) => figure.id === opening) ?? figures.at(-1) ?? null;
   const others = figures.filter((figure) => figure !== first);
   const rank = new Map();
-  shuffled(others.length, 1175 + others.length).forEach((from, position) =>
-    rank.set(others[from], position),
-  );
+  if (scene) others.forEach((figure, position) => rank.set(figure, position));
+  else
+    shuffled(others.length, 1175 + others.length).forEach((from, position) =>
+      rank.set(others[from], position),
+    );
   const span =
     CHAPTER_SEQUENCE.reconstruction - CHAPTER_SEQUENCE.opening - CHAPTER_SEQUENCE.figureDraw;
   const step = others.length > 1 ? span / (others.length - 1) : 0;
@@ -118,6 +145,16 @@ export function chapterSkyScene({ waves = [], opening = null, aspect = 0.8, skyW
       delay: isOpening ? 0 : Math.round(CHAPTER_SEQUENCE.opening + rank.get(figure) * step),
       pts: figure.pts,
       edges: figure.edges,
+      // Where the figure stands from the middle of the sky: some scenes bring it in
+      // from there.
+      ...(scene
+        ? {
+            fromCentre: [
+              round(cell.x + (CHAPTER_SCENE_FIGURE * cell.scale) / 2 - layout.width / 2),
+              round(cell.y + (CHAPTER_SCENE_FIGURE * cell.scale) / 2 - layout.height / 2),
+            ],
+          }
+        : {}),
     };
   });
   const focus = placed.find((figure) => figure.opening) ?? null;
@@ -162,7 +199,15 @@ export function chapterSkyScene({ waves = [], opening = null, aspect = 0.8, skyW
         }
       : { x: 50, y: 50 };
   const unit = layout.width / Math.min(2000, Math.max(280, Number(skyWidth) || 360));
-  return { width: layout.width, height: layout.height, placed, zoom, origin, unit: round(unit) };
+  return {
+    width: layout.width,
+    height: layout.height,
+    placed,
+    zoom,
+    origin,
+    unit: round(unit),
+    ...(scene ? { scene, decor: layout.decor } : {}),
+  };
 }
 
 const pathOf = (figure) =>
@@ -221,7 +266,15 @@ export function chapterSkySvg(scene, { still = false } = {}) {
         ') scale(' +
         figure.scale +
         ')"' +
-        (still ? '' : ' style="--delay:' + figure.delay + 'ms"') +
+        (still
+          ? ''
+          : ' style="--delay:' +
+            figure.delay +
+            'ms' +
+            (figure.fromCentre
+              ? ';--cx:' + figure.fromCentre[0] + 'px;--cy:' + figure.fromCentre[1] + 'px'
+              : '') +
+            '"') +
         '><path pathLength="1" stroke-width="' +
         round(strokes) +
         '" d="' +
@@ -234,12 +287,20 @@ export function chapterSkySvg(scene, { still = false } = {}) {
       );
     })
     .join('');
+  const decor = scene.decor
+    ? '<g class="chapter-decor" stroke-width="' +
+      round(0.5 * scene.unit) +
+      '">' +
+      scene.decor +
+      '</g>'
+    : '';
   return (
     '<svg class="chapter-figures" viewBox="0 0 ' +
     scene.width +
     ' ' +
     scene.height +
     '">' +
+    decor +
     groups +
     '</svg>'
   );
@@ -251,7 +312,8 @@ export function createChapterCelebration({
     !!document.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
   setTimer = (run, ms) => document.defaultView.setTimeout(run, ms),
   clearTimer = (id) => document.defaultView.clearTimeout(id),
-  // { opening(stars), pop(rank, count), complete(), abyss() }: each is optional.
+  // { opening(stars, voice), pop(rank, count, voice), complete(voice), abyss(voice) }:
+  // each is optional. `voice` is the sound of a themed scene, undefined otherwise.
   sounds = {},
   skyAspect = () => {
     const view = document.defaultView;
@@ -325,10 +387,13 @@ export function createChapterCelebration({
 
   // labels: { finished, next, copy, explore, later, skip }; waves: the finished
   // constellations by adventure, each { id, pts, edges }; opening: a constellation id.
+  // theme: { scene, sound, finale } for a themed chapter; without it the sequence is
+  // the one of #1175, unchanged. Without an `explore` label there is no first choice.
   function show({
     labels,
     waves = [],
     opening = null,
+    theme = null,
     onExplore = () => {},
     onLater = () => {},
     replay = false,
@@ -354,11 +419,15 @@ export function createChapterCelebration({
     root.setAttribute('aria-labelledby', 'chapterTransitionTitle');
     root.setAttribute('aria-describedby', 'chapterTransitionCopy');
 
+    const voice = theme?.sound || undefined;
+    if (theme?.scene) root.setAttribute('data-scene', theme.scene);
+    if (theme?.finale) root.setAttribute('data-finale', 'true');
     const picture = chapterSkyScene({
       waves,
       opening,
       aspect: skyAspect(),
       skyWidth: document.defaultView?.innerWidth,
+      scene: theme?.scene || null,
     });
     root.setAttribute('data-figures', String(picture.placed.length));
     root.setAttribute('data-opening', picture.placed.find((figure) => figure.opening)?.id ?? '');
@@ -390,7 +459,8 @@ export function createChapterCelebration({
     const later = el('button', 'chapter-later', labels.later);
     const skip = el('button', 'chapter-skip', labels.skip);
     for (const button of [explore, later, skip]) button.type = 'button';
-    if (!replay) actions.append(explore);
+    const offersExplore = !replay && !!labels.explore;
+    if (offersExplore) actions.append(explore);
     actions.append(later);
     card.append(title, copy, actions);
     root.append(scene, skip, card);
@@ -404,7 +474,7 @@ export function createChapterCelebration({
       root.classList.add('is-settled');
       skip.hidden = true;
       if (focusOnSkip || !root.contains(document.activeElement))
-        (replay ? later : explore).focus({ preventScroll: true });
+        (offersExplore ? explore : later).focus({ preventScroll: true });
     };
     const leave = (action) => () => {
       if (!clear()) return;
@@ -442,12 +512,12 @@ export function createChapterCelebration({
       };
       const first = picture.placed.find((figure) => figure.opening);
       const count = picture.placed.length - (first ? 1 : 0);
-      if (first && sounds.opening) cue(() => sounds.opening(first.pts.length), 0);
+      if (first && sounds.opening) cue(() => sounds.opening(first.pts.length, voice), 0);
       if (sounds.pop)
         for (const figure of picture.placed)
-          if (!figure.opening) cue(() => sounds.pop(figure.rank, count), figure.delay);
-      if (sounds.complete) cue(() => sounds.complete(), CHAPTER_SEQUENCE.reconstruction);
-      if (sounds.abyss) cue(() => sounds.abyss(), CHAPTER_SEQUENCE.complete);
+          if (!figure.opening) cue(() => sounds.pop(figure.rank, count, voice), figure.delay);
+      if (sounds.complete) cue(() => sounds.complete(voice), CHAPTER_SEQUENCE.reconstruction);
+      if (sounds.abyss) cue(() => sounds.abyss(voice), CHAPTER_SEQUENCE.complete);
     }
     return true;
   }

@@ -31,8 +31,8 @@ export const chapterById = (id) => CHAPTERS.find((chapter) => chapter.id === id)
 export const chapterOfSky = (skyId) => CHAPTERS.find((chapter) => chapter.skyId === skyId) ?? null;
 
 // Chapters that have at least one adventure in this map model, in play order.
-export function modelChapters(model) {
-  return CHAPTERS.map((chapter) => {
+export function modelChapters(model, chapters = CHAPTERS) {
+  return chapters.map((chapter) => {
     const sky = (model?.skies ?? []).find((item) => item.id === chapter.skyId);
     return sky?.packs?.length ? { chapter, sky, packs: sky.packs } : null;
   }).filter(Boolean);
@@ -108,24 +108,32 @@ export function earnedChaptersMap(model, progress, quests) {
 // The transition to announce, or null: a finished chapter directly followed, in this
 // model, by a chapter that has an adventure. `seen` answers for a chapter id.
 // `force` is for a preview: it skips the completion and « seen » checks only.
+// `chapterId` asks for one finished chapter only (a replay chosen in Mon ciel).
+// A chapter marked `finale` closes the game: once finished it is due with no next
+// chapter and no adventure to explore (#1265).
 export function chapterTransitionDue({
   model,
   progress,
   quests,
   seen = () => false,
   force = false,
+  chapterId = null,
+  chapters = CHAPTERS,
 }) {
-  const present = modelChapters(model);
-  for (let index = 0; index < present.length - 1; index++) {
+  const present = modelChapters(model, chapters);
+  for (let index = 0; index < present.length; index++) {
     const finished = present[index];
-    const next = present[index + 1];
-    if (next.chapter.number !== finished.chapter.number + 1) continue;
+    const next = present[index + 1] ?? null;
+    const finale = !next && !!finished.chapter.finale;
+    if (!finale && next?.chapter.number !== finished.chapter.number + 1) continue;
+    if (chapterId && finished.chapter.id !== chapterId) continue;
     if (!force && seen(finished.chapter.id)) continue;
     if (!force && !chapterScope(progress, finished.packs, quests).complete) continue;
     return {
       finished: finished.chapter,
-      next: next.chapter,
-      pack: next.packs[0],
+      next: finale ? null : next.chapter,
+      pack: finale ? null : next.packs[0],
+      finale,
       // The adventures of the finished chapter, in play order (one wave each).
       packs: finished.packs,
       constellations: finished.packs.reduce(

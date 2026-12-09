@@ -146,3 +146,41 @@ node scripts/expansion-grids.mjs status
 4. Fiches EN et ES à produire.
 
 **Célébrations (#1265)** : `src/ui/chapter-celebration.js` est déjà piloté par des données (vagues de figures, libellés, sons). Piste retenue : lui ajouter un thème par chapitre et une variante de final, plutôt qu'un second moteur.
+
+## Point du 2026-12-09 (PR #1272 ouverte)
+
+- **PR #1272** (`feat/1268-expansion-c03`) : outil de grilles, 1 000 grilles du chapitre III (audit complet : 2 116 500 paires, 0 problème), catalogue du jeu en préparation, noms EN/ES, données des célébrations, remplacement de « Horloge fondante ». La PR #1271 a été fermée (ouverte par erreur sur un ancien état de branche) ; l'ancienne branche `feat/1267-expansion-grids` est supprimée.
+- **Calculs en cours sur le poste** : `warm` (40 aventures sur 80 à 09 h 05), `generate --chapters 4-5`. Suite : `generate` chapitre par chapitre dès que `warm` a fini le chapitre, puis pour chacun `report --chapter N --deep`, `node scripts/build-expansion-grids.mjs --chapter N`, tests, commit.
+- **Tests locaux** : sur ce poste (Node 26.13, Windows), `historical-rollout-tests.mjs` se bloque et `difficulty-canonical-test.mjs` et `premium-quota-tests.mjs` échouent, y compris sur une copie sans nos changements. La CI fait foi pour ces trois suites.
+- **À faire ensuite** : moteur de célébrations (#1265) à partir de `src/ui/chapter-celebration.js` et des fichiers `chapter-NN-celebrations.fr.json` ; intégration V2 (#1266) : publication du catalogue (révision 6) derrière un drapeau fermé, générateurs existants pour les contrats serveur (`scripts/quest-command-fixtures.mjs --write-seed`, `scripts/ranking-groups-fixtures.mjs`), format de sauvegarde à trancher avant activation ; fiches EN/ES.
+
+## Point du 2026-12-09 (PR #1272 fusionnée, célébrations)
+
+- **PR #1272 fusionnée** (squash `a7ba017b`, 13 contrôles verts sur `3222333b`). #1267 et #1268 en `to-be-tested` avec preuves ; #1269 en `in-progress`.
+- **Branche `feat/1265-celebrations`** (même worktree `lumen-1249-grids`) : moteur de célébrations des chapitres III à X.
+  - Fin de chapitre : `src/ui/chapter-scenes.js` (huit scènes), thème passé à `createChapterCelebration().show({ theme })`, couleurs par `data-scene`, huit voix dans `src/ui/sound.js`, grand final du chapitre X (`finale`, sans chapitre suivant ni achat).
+  - Fin de constellation et d'aventure : `gesture` et `fresco` passés à `createCelestialCelebration().show()`, joués par la feuille de style.
+  - Index vérifié des données : `src/campaign/expansion-celebrations.js`. Tracés révélés par étapes : `src/campaign/expansion-figures.js`.
+  - Tests : `scripts/chapter-scenes-tests.mjs`, `scripts/expansion-celebrations-tests.mjs`, `scripts/expansion-figures-tests.mjs` ; `scripts/chapters-tests.mjs` prouve que les chapitres I et II sont inchangés.
+  - Rien n'est branché sur un chapitre publié : le câblage dans `src/ui/game-screen.js` se fait avec l'intégration (#1266), quand le catalogue est chargé.
+- **Aperçu local des scènes** (hors dépôt, poste du 9 décembre) : dossier `lumen-1249-cache/harness` du profil utilisateur (petit serveur + pages `scene.html` et `reveal.html`, captures par Chrome sans interface). À refaire ailleurs si besoin : la page importe `createChapterCelebration` et les tracés de `content/catalogue/expansion/`.
+- **Grilles** : `generate --chapters 4-5` et `warm` tournent toujours sur le poste (chapitre IV, aventure 6 sur 10 à 9 h 40).
+
+## Architecture retenue pour l'intégration (#1266), 2026-12-09
+
+Constats mesurés sur le code de `main` :
+- `src/persistence/canonical-progress.js` (`savedEntries`) **refuse** un profil qui contient une quête inconnue de `canonicalQuestById`. L'identité des 8 000 quêtes doit donc être connue dès le démarrage, pour tout le monde, dès la publication : on ne peut pas charger les identités « plus tard ».
+- La liste des quêtes se construisait en comparant chaque quête à toutes les autres : 909 ms pour 1 880 quêtes. Corrigé (274 ms, sortie identique à l'octet près pour les cinq révisions).
+- `content/catalogue/access-origins.json` pèse 1 Mo et répète la liste entière à chaque révision. Une révision 6 écrite de la même façon ajouterait environ 1,9 Mo pour tous les joueurs.
+- Une quête en préparation pèse environ 500 octets (grille, audit, score logique) : 4 Mo pour huit chapitres en import statique.
+- Le serveur plafonne déjà les numéros de quête à 10 000 (`20261005_lumen_remove_catalogue_ceilings.sql`) : 9 880 passe.
+
+Décisions :
+1. **Identités statiques, grilles compactes.** Les identités des quêtes des chapitres III à X sont régulières (`expansion-cNN-pNN-kNN-qNN`, 8 × 10 × 10 × 10) : la révision 6 les décrit par une règle (`extends: 5` + chapitres), développée au chargement, au lieu de 8 000 lignes. Les grilles sont livrées dans un format compact (environ 100 octets par quête, 800 Ko pour les huit chapitres) et **décodées à la demande, de façon synchrone**, quête par quête : aucun appel asynchrone à ajouter dans `src/ui/game-screen.js`. Les empreintes de grille restent dans les fichiers de grilles, lues par les outils.
+2. **Publication par un fichier-interrupteur.** Le jeu lit un index de publication des chapitres III à X qui est vide aujourd'hui : tant qu'il est vide, rien ne change pour personne, et la CI le prouve. L'ouverture groupée est un seul commit produit par un script (`publish`), après application des migrations serveur.
+3. **Contrats serveur** : une migration additive par chapitre, produite par les générateurs existants (`scripts/quest-command-fixtures.mjs`, `scripts/ranking-groups-fixtures.mjs`), appliquées en production seulement après une CI entièrement verte.
+4. **Taille des sauvegardes** : précédent `20261204150000_profile_size_limit_2mib.sql` (plafond relevé de façon additive pour le chapitre II). Environ 440 octets par quête : le plafond de 2 Mio est atteint vers 4 300 quêtes résolues, soit bien après l'ouverture (un joueur part d'au plus 1 880). À traiter avant l'ouverture malgré tout : relèvement additif du plafond serveur, et stockage local compacté seulement au-delà d'un seuil que les anciennes versions n'atteignent pas (pour rester réversible).
+5. **Célébrations** : moteur prêt (#1265), câblage dans `src/ui/game-screen.js` avec l'index de publication.
+
+Ordre de travail : grilles IV à X (en cours) → format compact et décodage → index de publication et modèle de contenu → Mon ciel (chapitres, tracés révélés, fiches) → contrats serveur → sauvegardes → recette → ouverture groupée.
+
