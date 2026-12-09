@@ -1,0 +1,35 @@
+{
+ "chapter": 9,
+ "en": {
+  "title": "Beyond Dreams",
+  "adventures": ["Children's Dreams", "Impossible Worlds", "Nightmares", "Miniature Worlds", "Enchanted Realms", "Illusions", "Parallel Worlds", "Dreams of the Animals", "Daydreams", "Forgotten Dreams"],
+  "names": [
+   ["Sandman", "Bear with a Moon Pocket", "Slipper Derby", "Duvet Rocket", "Castle of Blue Sheets", "Ceiling Kite", "Bucket of Carpet Tides", "Giant Dolls' Tea", "Pencil Locomotive", "Twinkling Lessons"],
+   ["Endless Staircase", "Floating Island", "Upside-Down Garden", "River Over the Bridge", "House with Four Ceilings", "Desert in a Bottle", "Well to the Solstice", "Sea with Square Corners", "Slanting Village", "Cave at High Noon"],
+   ["Mirror of Souls", "Breathing Coat", "Rumour Under the Bed", "Town Without a Handle", "Skates in the Mist", "Melting Clock", "Breach in the Drawing", "Midnight Curtain", "Chair at the End of the Corridor", "Whistle of the Lost Train"],
+   ["Village Under a Thimble", "Orchard on a Shell", "Party on the Blue Button", "Ant Railway Points", "Port of the Cork", "Café in the Seashell", "Ball of the Crumbs", "Matchbox Tower", "Letter on a Seed Wing", "Cistern in a Drop"],
+   ["Door of Dreams", "Distaff of the Dawns", "Fox with Frost Keys", "Stained Glass That Remembers", "Bakery of Warm Snow", "Boatman of the Heather", "Ceiling Narwhal", "Gloves of the Rain Tailor", "Attic of Blue Skylights", "Bell of Russet Leaves"],
+   ["Key or Beak", "Islet of the White Cup", "Line of the Double Reed", "Butterfly of Two Faces", "Roof Turned Prow", "Chalk Tunnel", "Funnel of the Wrong Way", "Diamonds That Meet", "Screen of Lookalike Birds", "Ladder for a Fish"],
+   ["Footbridge of Two Lunches", "Span of the Sister Moons", "Freshwater Twins", "Street of the Doubled Bench", "Clementine of Two Seasons", "Box with Two Shadows", "Twin Maps by the River", "Moulding with Two Falls", "Pocket-Night Window Recess", "Parapet of Crossed Sentences"],
+   ["Cat with the Moon Yarn", "Cloud-Chasing Dog", "Goldfish on the Ladder", "Bubble-Bearing Hedgehog", "Owl That Dreams of Day", "Snail Under Full Sail", "Bear in the Winter Hammock", "Bee and the Immense Flower", "Tortoise with Small Wings", "Whale Above the Rooftops"],
+   ["Window of the Last Hour", "Cloud That Thinks It Is an Elephant", "Margin of the Sums Book", "Swing at Its Highest Point", "Stop of the Winged Bus", "Window of the Country Train", "Puddle with the Sky Inside", "Sleepless Sleeper in the Meadow", "Pencil That Draws a Door", "Skimming Stones to the Far Shore"],
+   ["Forgotten Dream", "Suspended Time", "Flask of an Old Morning", "Postcard Without a Town", "Dawn Balance Bike", "Nest of the Distant Lapwing", "Keyboard That Loses a Name", "Parasol of the Empty Yard", "Brush with Two Last Strokes", "Thread Home"]
+  ]
+ },
+ "es": {
+  "title": "Más allá de los sueños",
+  "adventures": ["Sueños de niños", "Mundos imposibles", "Pesadillas", "Mundos en miniatura", "Universos encantados", "Ilusiones", "Mundos paralelos", "Sueños de los animales", "Sueños despiertos", "Sueños olvidados"],
+  "names": [
+   ["Hombre de arena", "Oso con bolsillo de luna", "Derbi de zapatilla", "Cohete de edredón", "Castillo de sábanas azules", "Cometa de techo", "Cubo de las mareas de alfombra", "Té de las muñecas gigantes", "Locomotora de lápices", "Lecciones de centelleo"],
+   ["Escalera infinita", "Isla flotante", "Jardín invertido", "Río por encima del Puente", "Casa de cuatro techos", "Desierto en botella", "Pozo hacia el Solsticio", "Mar de esquinas cuadradas", "Pueblo de lado", "Caverna a pleno mediodía"],
+   ["Espejo de las almas", "Abrigo que respira", "Rumor bajo la cama", "Ciudad sin pomo", "Patines en la bruma", "Reloj derretido", "Brecha en el dibujo", "Cortina de medianoche", "Silla al fondo del pasillo", "Silbato del tren perdido"],
+   ["Pueblo bajo un dedal", "Huerto sobre una concha", "Fiesta en el botón azul", "Cambio de agujas de hormigas", "Puerto del tapón de corcho", "Café en la caracola", "Baile de las migas", "Torre de la caja de cerillas", "Carta sobre ala de semilla", "Cisterna en una gota"],
+   ["Puerta de los sueños", "Rueca de las auroras", "Zorro con llaves de escarcha", "Vidriera que recuerda", "Panadería de nieve caliente", "Barquero de los brezos", "Narval de techo", "Guantes del sastre de lluvia", "Desván de las claraboyas azules", "Campana de hojas rojizas"],
+   ["Llave o pico", "Islote de la taza blanca", "Línea del junco doble", "Mariposa de las dos caras", "Tejado hecho proa", "Túnel de tiza", "Embudo del contrasentido", "Rombos que se encuentran", "Biombo de los pájaros parecidos", "Escalera para un pez"],
+   ["Pasarela de los dos almuerzos", "Distancia de las lunas hermanas", "Gemelas de agua dulce", "Calle del banco desdoblado", "Clementina de dos estaciones", "Caja de dos sombras", "Mapas gemelos junto al río", "Astrágalo de dos caídas", "Vano de noche de bolsillo", "Pretil de las frases cruzadas"],
+   ["Gato con el ovillo de luna", "Perro corredor de nubes", "Pez rojo en la escalera", "Erizo portador de burbujas", "Lechuza que sueña con el día", "Caracol a toda vela", "Oso en la hamaca de invierno", "Abeja y la flor inmensa", "Tortuga de alas pequeñas", "Ballena sobre los tejados"],
+   ["Ventana de la última hora", "Nube que se cree un elefante", "Margen del cuaderno de cuentas", "Columpio en el punto más alto", "Parada del autobús alado", "Ventanilla del tren de provincias", "Charco con el cielo dentro", "Durmiente del prado sin sueño", "Lápiz que traza una puerta", "Rebotes hasta la otra orilla"],
+   ["Sueño olvidado", "Tiempo suspendido", "Frasco de la mañana antigua", "Postal sin ciudad", "Draisiana del alba", "Nido de la avefría lejana", "Teclado que pierde un nombre", "Sombrilla del patio vacío", "Pincel de dos últimos trazos", "Hilo de regreso"]
+  ]
+ }
+}

@@ -2963,7 +2963,9 @@ on demand, and its cards per language. `chapter-NN-celebrations.fr.json` is pres
 data for #1265, built from `catalog/celebrations.json`: the scene that ends the chapter
 (one per chapter, and the grand finale of the game for Chapter X), a fresco and a
 sentence for the end of each adventure, a gesture for the end of each constellation.
-It grants nothing and no code reads it yet. `manifest.json` lists sizes and SHA-256.
+It grants nothing and no code reads it yet. `chapter-NN-names.json` holds the English and Spanish names of the chapter, its
+adventures and its constellations (masters: `catalog/i18n/`); cards exist in French only
+for now. `manifest.json` lists sizes and SHA-256.
 
 Identities are final: `chapter-NN`, `expansion-sky-NN`, `expansion-cNN-pNN` (adventure,
 by position in play order), `expansion-cNN-pNN-kNN` (constellation) and

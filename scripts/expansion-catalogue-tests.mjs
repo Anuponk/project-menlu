@@ -20,7 +20,7 @@ import { CONTENT_CONSTELLATIONS, CONTENT_PACKS, CONTENT_SKIES } from '../src/cam
 
 // The committed files are exactly what the builder produces from the masters.
 const built = expansionCatalogueFiles();
-assert.equal(built.size, 33);
+assert.equal(built.size, 41);
 for (const [name, text] of built)
   assert.equal(
     fs.readFileSync(path.join(CATALOGUE_ROOT, name), 'utf8'),
@@ -166,6 +166,33 @@ for (const chapter of EXPANSION_CHAPTERS) {
 }
 assert.equal(scenes.size, 8);
 assert.equal(lines.size, 80);
+
+// English and Spanish names: one per adventure and per constellation, none used twice
+// within a language.
+for (const language of ['en', 'es']) {
+  const used = new Set();
+  for (const chapter of EXPANSION_CHAPTERS) {
+    const catalogue = read(`chapter-${pad(chapter)}.json`),
+      file = read(`chapter-${pad(chapter)}-names.json`),
+      entry = file[language];
+    assert.equal(file.status, 'staging-only');
+    assert.ok(entry.title.length > 2);
+    assert.deepEqual(
+      Object.keys(entry.adventures),
+      catalogue.adventures.map((a) => a.id),
+    );
+    assert.deepEqual(
+      Object.keys(entry.constellations),
+      catalogue.adventures.flatMap((a) => a.constellations.map((c) => c.id)),
+    );
+    for (const [id, name] of Object.entries(entry.constellations)) {
+      assert.ok(name.length > 2 && name === name.trim(), id);
+      assert.ok(!used.has(name), `${language}: ${name} is used twice`);
+      used.add(name);
+    }
+  }
+  assert.equal(used.size, 800);
+}
 
 assert.equal(packs.size, 80);
 assert.equal(constellations.size, 800);

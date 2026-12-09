@@ -195,6 +195,37 @@ export function buildExpansionCelebrations(chapter, catalogue, root = DESIGN_ROO
   };
 }
 
+// English and Spanish names, from catalog/i18n/chapter-NN.json (play order). French
+// stays in the catalogue file itself.
+export const EXPANSION_NAMES_SCHEMA = 'lumen-expansion-names-v1';
+export function buildExpansionNames(chapter, catalogue, root = DESIGN_ROOT) {
+  const master = readJson(path.join(root, 'catalog', 'i18n', `chapter-${pad(chapter)}.json`));
+  if (master.chapter !== chapter) throw Error(`i18n/chapter-${pad(chapter)}.json: chapter`);
+  const languages = {};
+  for (const language of ['en', 'es']) {
+    const entry = master[language];
+    if (
+      !entry?.title ||
+      entry.adventures?.length !== 10 ||
+      entry.names?.length !== 10 ||
+      entry.names.some((row) => row.length !== 10)
+    )
+      throw Error(`i18n/chapter-${pad(chapter)}.json: ${language} is incomplete`);
+    languages[language] = {
+      title: sentence(entry.title),
+      adventures: Object.fromEntries(
+        catalogue.adventures.map((adventure, i) => [adventure.id, sentence(entry.adventures[i])]),
+      ),
+      constellations: Object.fromEntries(
+        catalogue.adventures.flatMap((adventure, i) =>
+          adventure.constellations.map((c, k) => [c.id, sentence(entry.names[i][k])]),
+        ),
+      ),
+    };
+  }
+  return { schema: EXPANSION_NAMES_SCHEMA, status: 'staging-only', chapter, ...languages };
+}
+
 /** One entry per line: a readable diff when one card or one drawing changes. */
 export function serializeList(file, key) {
   const { [key]: list, ...head } = file;
@@ -213,6 +244,10 @@ export function expansionCatalogueFiles(root = DESIGN_ROOT) {
     files.set(`${name}.json`, JSON.stringify(built.catalogue, null, 1) + '\n');
     files.set(`${name}-cards.fr.json`, serializeList(built.cards, 'cards'));
     files.set(`${name}-figures.json`, serializeList(built.figures, 'figures'));
+    files.set(
+      `${name}-names.json`,
+      JSON.stringify(buildExpansionNames(chapter, built.catalogue, root), null, 1) + '\n',
+    );
     files.set(
       `${name}-celebrations.fr.json`,
       JSON.stringify(buildExpansionCelebrations(chapter, built.catalogue, root), null, 1) + '\n',

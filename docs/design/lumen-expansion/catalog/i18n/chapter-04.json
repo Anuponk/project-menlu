@@ -1,0 +1,35 @@
+{
+ "chapter": 4,
+ "en": {
+  "title": "The Symphony of the Stars",
+  "adventures": ["Classical Music", "Rock", "Jazz and Blues", "Pop", "Electronic Music", "World Music", "Instruments", "Voices and Choirs", "Balls and Dances", "Legends of Music"],
+  "names": [
+   ["Violin", "Celestial Piano", "The Dawn Baton", "The Velvet Horn", "The Balcony Harp", "The Unruly Metronome", "The Score with Shutters", "The Bassoon of the Mists", "The Night of the Organ", "Orchestra of the Stars"],
+   ["Electric Guitar", "The Wall of Amps", "The Flashing Plectrum", "The Soundcheck Boot", "The Empty Mic Stand", "Setlist Origami", "The Storm Tambourine", "The Encore Cable", "The Flipped Badge", "The Shattered Stage"],
+   ["Saxophone", "Eternal Jazz", "The Harmonica with Windows", "The Corner Double Bass", "A Brush on the Snare", "The Trombone of Returns", "The Hat of the Last Set", "The Blues Lamp", "The Rain Record", "The Steps on the Platform"],
+   ["Cosmic Disco", "The Wandering Cassette", "The Sequinned Jacket", "The Hands of the Chorus", "The Window Radio", "The Shared Headphones", "The Video Balloon", "The Crumpled Ticket", "The Pocket Screen", "The Paper Crown"],
+   ["Synthesizer", "The Free-Hands Theremin", "The Oscilloscope with a Mouth", "The Domino Sequencer", "The Rosette of Sockets", "The Vocoder Mask", "The Loop Disc", "The Cold-Fingers Pad", "The Delay Conch", "The Bass Cube"],
+   ["The Kora of Two Shores", "The Resting Gamelan Gong", "The Mbira of the Waking Thumb", "The Shakuhachi of the Sunken Lane", "The Sitar of the Shutters", "The Steelpan Between Two Rains", "The Oud with Three Rosettes", "The Bandoneon of the Slanting Quays", "The Nyckelharpa of the Pale Morning", "The Angklung of Patient Fingers"],
+   ["Tuning Fork", "Drum", "The Triangle of the Interval", "The Dew Armonica", "The Flute of the Storeys", "The Palm Ocarina", "The Cabasa of Grains", "The Bouncing Jaw Harp", "The Saw in Curved Song", "The Left-Hand Bell"],
+   ["The Three Rows of the Choir", "The Stave of Swallows", "The Nightingale of the Top Balcony", "The Market Megaphone", "The Yodel of Two Slopes", "The Full-Throated Frog", "The Diva's Fan", "The Crescent Lullaby", "The Echo of the Cave", "The Serenade Balcony"],
+   ["The Pointe Shoe", "The Waltz Steps", "The Spinning-Top Tutu", "The Dance Card", "The Garland of Lanterns", "The Midnight Castanets", "The Twirling Dress", "The Bandstand", "The Ribbon Pole", "The Farandole on the Bridge"],
+   ["The Kite of Syllables", "The Trumpet of the Return", "The Stage Without a Ceiling", "The Bridge of Three Voices", "The Two Wheels of the Break", "The Glass Against the Pane", "The Loom of Crossed Paths", "The Handkerchief of the Assembly", "The Thread of Distant Hands", "The Corolla of the Heights"]
+  ]
+ },
+ "es": {
+  "title": "La sinfonía de las estrellas",
+  "adventures": ["Música clásica", "Rock", "Jazz y blues", "Pop", "Música electrónica", "Músicas del mundo", "Instrumentos", "Voces y coros", "Bailes y danzas", "Leyendas de la música"],
+  "names": [
+   ["Violín", "Piano celeste", "La Batuta de aurora", "La Trompa de terciopelo", "El Arpa del balcón", "El Metrónomo rebelde", "La Partitura con postigos", "El Fagot de las brumas", "La Noche del órgano", "Orquesta de las estrellas"],
+   ["Guitarra eléctrica", "El Muro de amplis", "La Púa destello", "La Bota de la prueba de sonido", "El Pie de micro vacío", "Origami de repertorio", "La Pandereta de la tormenta", "El Cable del bis", "La Chapa del revés", "El Escenario hecho añicos"],
+   ["Saxofón", "Jazz eterno", "La Armónica con ventanas", "El Contrabajo de rincón", "Una Escobilla sobre la caja", "El Trombón de los regresos", "El Sombrero del último pase", "La Lámpara del blues", "El Disco de lluvia", "Los Pasos en el andén"],
+   ["Disco cósmico", "El Casete de paseo", "La Chaqueta de lentejuelas", "Las Manos del estribillo", "La Radio de ventana", "Los Auriculares compartidos", "El Globo del videoclip", "La Entrada arrugada", "La Pantalla de bolsillo", "La Corona de papel"],
+   ["Sintetizador", "El Theremín de manos libres", "El Osciloscopio con boca", "El Secuenciador dominó", "El Rosetón de enchufes", "La Máscara del vocoder", "El Disco de bucle", "El Pad de los dedos fríos", "La Caracola del eco", "El Cubo de los graves"],
+   ["La Kora de las dos orillas", "El Gong del gamelán en reposo", "La Mbira del pulgar despierto", "El Shakuhachi del camino hondo", "El Sitar de las persianas", "El Steelpan entre dos lluvias", "El Laúd de tres rosetones", "El Bandoneón de los muelles oblicuos", "La Nyckelharpa de la mañana pálida", "El Angklung de los dedos pacientes"],
+   ["Diapasón", "Tambor", "El Triángulo del intervalo", "La Armónica de rocío", "La Flauta de los pisos", "La Ocarina de palma", "La Cabasa de los granos", "El Arpa de boca que rebota", "El Serrucho de canto curvo", "La Campana de mano izquierda"],
+   ["Las Tres Filas del coro", "El Pentagrama de las golondrinas", "El Ruiseñor del último palco", "El Megáfono del mercado", "El Yodel de las dos laderas", "La Rana a pleno pulmón", "El Abanico de la diva", "La Nana de la medialuna", "El Eco de la gruta", "El Balcón de la serenata"],
+   ["La Zapatilla de punta", "Los Pasos del vals", "El Tutú peonza", "El Carné de baile", "La Guirnalda de farolillos", "Las Castañuelas de medianoche", "El Vestido que gira", "El Quiosco de música", "El Palo de las cintas", "La Farándula del puente"],
+   ["La Cometa de las sílabas", "La Trompeta del regreso", "El Estrado sin techo", "El Puente de las tres voces", "Las Dos ruedas del break", "El Vaso contra el cristal", "El Telar de los caminos cruzados", "El Pañuelo de la asamblea", "El Hilo de las manos a distancia", "La Corola de las alturas"]
+  ]
+ }
+}

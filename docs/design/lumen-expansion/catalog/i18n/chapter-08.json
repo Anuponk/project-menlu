@@ -1,0 +1,35 @@
+{
+ "chapter": 8,
+ "en": {
+  "title": "The Time Travellers",
+  "adventures": ["Prehistory", "Antiquity", "Middle Ages", "Renaissance", "Age of Enlightenment", "Industrial Revolution", "20th Century", "Digital Age", "Near Future", "Distant Future"],
+  "names": [
+   ["First Fire", "The Ochre Hand", "The Memory Needle", "The Bison in Profile", "The Flint Flakes", "The Jurassic Track", "The Hanging Tooth", "The Reindeer of the Outward Way", "Flute Beneath the Rock", "The Listening Mammoth"],
+   ["The Amphora of Two Shores", "The Tablet of Three Silences", "The Sail Sewn with Bronze", "The Scarab with Two Gates", "The Hour of the Gnomon", "Mosaic of the Absent-Minded Fish", "The Crown of the Pharaohs", "The Bowl of the Arena", "The Lock of the Reeds", "The Scales of the Bright Market"],
+   ["The Oseberg Boat Dreamed", "The Knight Without a Plume", "The Bridge of Two Thresholds", "The Green Copper Astrolabe", "The Goldfinch of the Initial", "The Glass Nave", "The Mill That Holds the Wind", "The Bell of Early Mornings", "The Weaver's Clasp", "The Key to the High Gate"],
+   ["The Dome of Measures", "The Press of Six Imprints", "The Map with White Edges", "The Workshop Wing", "The Pigment Bath", "The Sphere with Free Rings", "The Skull of Dawn", "The Lute of the Meantime", "The Painter's Eyepiece", "The Mother-of-Pearl Box"],
+   ["The Balloon of the First Flight", "The Kite with the Key", "The Plate of Trades", "The Chain of Triangles", "The Garden Telescope", "The Watch of the Open Sea", "The Tower with Chatty Arms", "The Clockwork Duck", "The Herbarium of Two Names", "The Quill of Article One"],
+   ["The Sunday Gear", "The Locomotive of Reflections", "The Weaving Card", "The Lamp of the Return", "The Cast-Iron Beam", "The Factory of Three Shadows", "The Needle of the Call", "The Shuttle of the Last Thread", "The Apprentice's Penny-Farthing", "The Chimney That Walks You Home"],
+   ["Space Race: The Trace and the Return", "The Biplane of the Low Wave", "The Radio on the Balcony Opposite", "The Cassette of Reflections", "The Television of the Last Train", "The Branch of the First Link", "The Editing Scissors", "The Microphone of the Closed Studio", "The Armchair of the Distant Match", "The Passport of Both Sides"],
+   ["The Web of Linked Pages", "The At Sign of the First Mail", "The Wooden Mouse", "The Two Letters of the Network", "The Switch of Yes and No", "The Moth in the Logbook", "The Three Voices of the Sky", "The Cable Beneath the Ocean", "The Portrait in Small Squares", "The Letter of the New Word"],
+   ["The Gutter of Two Destinies", "The Bridge of Cool Shade", "The Workshop of the Second Screw", "The Tram of Gentle Stops", "The Vertical Garden of Pieces", "The Reef of the Sound Shelter", "The Short Delivery", "The Library of Rare Tools", "The Beacon of the Green Port", "The Bench of the Shared Watch"],
+   ["Year 3000: The City of Slanting Windows", "The Capsule of Three First Names", "The Ship with Seasonal Folds", "The Library in a Flint", "The Hourglass That Lends Its Day", "The Tree of Migrating Maps", "The Dust Tide Gauge", "The Garden in a Drum", "The Gondola That Takes the Offbeat", "The Clock Without a Witness"]
+  ]
+ },
+ "es": {
+  "title": "Los viajeros del tiempo",
+  "adventures": ["Prehistoria", "Antigüedad", "Edad Media", "Renacimiento", "Siglo de las Luces", "Revolución industrial", "Siglo XX", "Era digital", "Futuro cercano", "Futuro lejano"],
+  "names": [
+   ["Primer Fuego", "La Mano de Ocre", "La Aguja de la Memoria", "El Bisonte de Perfil", "Las Lascas del Sílex", "La Huella jurásica", "El Diente colgado", "El Reno de la Ida", "Flauta bajo la Roca", "El Mamut que Escucha"],
+   ["El Ánfora de las Dos Orillas", "La Tablilla de los Tres Silencios", "La Vela cosida con Bronce", "El Escarabajo de dos Puertas", "La Hora del Gnomon", "Mosaico del Pez distraído", "La Corona de los Faraones", "El Cuenco de la Arena", "La Esclusa de los Juncos", "La Balanza del Mercado Claro"],
+   ["La Barca de Oseberg soñada", "El Caballero sin Penacho", "El Puente de los Dos Umbrales", "El Astrolabio de Cobre verde", "El Jilguero de la Capitular", "La Nave de Vidrio", "El Molino que Retiene el Viento", "La Campana de las Madrugadas", "El Broche de la Tejedora", "La Llave de la Puerta Alta"],
+   ["La Cúpula de las Medidas", "La Prensa de las Seis Huellas", "El Mapa de Bordes blancos", "El Ala del Taller", "El Baño del Pigmento", "La Esfera de Anillos libres", "El Cráneo del Alba", "El Laúd del Entretanto", "La Mirilla del Pintor", "La Caja de Nácar"],
+   ["El Globo del Primer Vuelo", "La Cometa de la Llave", "La Lámina de los Oficios", "La Cadena de Triángulos", "El Telescopio del Jardín", "El Reloj de Alta Mar", "La Torre de Brazos Parlanchines", "El Pato de Engranajes", "El Herbario de los Dos Nombres", "La Pluma del Artículo Primero"],
+   ["El Engranaje del Domingo", "La Locomotora de los Reflejos", "La Tarjeta que Teje", "La Lámpara del Regreso", "La Viga de Hierro colado", "La Fábrica de las Tres Sombras", "La Aguja de la Llamada", "La Lanzadera del Último Hilo", "El Velocípedo de la Aprendiza", "La Chimenea que Acompaña"],
+   ["Carrera espacial: La Huella y el Regreso", "El Biplano de la Ola baja", "La Radio del Balcón de Enfrente", "El Casete de Reflejos", "El Televisor del Último Tren", "La Rama del Primer Enlace", "Las Tijeras de Montaje", "El Micrófono del Estudio cerrado", "El Sillón del Partido a Distancia", "El Pasaporte de los Dos Lados"],
+   ["La Red de Páginas Enlazadas", "La Arroba del Primer Correo", "El Ratón de Madera", "Las Dos Letras de la Red", "El Interruptor del Sí y del No", "La Polilla del Cuaderno de Bitácora", "Las Tres Voces del Cielo", "El Cable bajo el Océano", "El Retrato en Cuadraditos", "La Carta de la Palabra Nueva"],
+   ["El Canalón de los Dos Destinos", "El Puente de Sombra fresca", "El Taller del Segundo Tornillo", "El Tranvía de las Paradas suaves", "El Jardín Vertical de los Pedazos", "El Arrecife del Refugio Sonoro", "La Entrega Corta", "La Biblioteca de las Herramientas raras", "La Baliza del Puerto Vegetal", "El Banco de la Vigilia común"],
+   ["Año 3000: La Ciudad de Ventanas oblicuas", "La Cápsula de los Tres Nombres", "La Nave de Pliegues de Estación", "La Biblioteca en un Sílex", "El Reloj de arena que Presta su Día", "El Árbol de los Mapas migrantes", "El Mareógrafo de Polvo", "El Jardín en un Tambor", "La Barquilla que Toma el Contratiempo", "El Reloj sin Testigo"]
+  ]
+ }
+}

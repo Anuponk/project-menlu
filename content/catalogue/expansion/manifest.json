@@ -18,6 +18,11 @@
    "sha256": "7435bfda78cab0667a0191555150c22f1155dfd561b1a272b7a24b065c3de45f"
   },
   {
+   "name": "chapter-03-names.json",
+   "bytes": 10991,
+   "sha256": "f1a9496a2c07acaa402389246422ddd9fffa93c4b92793d6c753ec949eca6a3d"
+  },
+  {
    "name": "chapter-03-celebrations.fr.json",
    "bytes": 8497,
    "sha256": "6f9d28fccd413eccefefd0c9a01a14595aea8d5aa400c461012d95dc3f4cafa8"
@@ -36,6 +41,11 @@
    "name": "chapter-04-figures.json",
    "bytes": 99276,
    "sha256": "5b969b5e20529b758f0eb55325b715797c1854d6866381d2ca57c6c02d82008f"
+  },
+  {
+   "name": "chapter-04-names.json",
+   "bytes": 11821,
+   "sha256": "95184269d15800ab626bbc727734dc0c5ffe8f9a134e3c47786eea1645f60b33"
   },
   {
    "name": "chapter-04-celebrations.fr.json",
@@ -58,6 +68,11 @@
    "sha256": "7a2bdaeac6bfab4e5c8fea2a4249e6b524551cf5a58102e7fff842d89c1fa957"
   },
   {
+   "name": "chapter-05-names.json",
+   "bytes": 12069,
+   "sha256": "e730d2f8a13478edb8020b8f25998bbfe20ce642d11c03c5ac629517b300427c"
+  },
+  {
    "name": "chapter-05-celebrations.fr.json",
    "bytes": 8350,
    "sha256": "d196f0f426126aec7c2df5b638c3f3fe9688359531c41079794cc4196902f715"
@@ -76,6 +91,11 @@
    "name": "chapter-06-figures.json",
    "bytes": 104390,
    "sha256": "f5dd34075ae6df3b77eeeeeaca33d08563205b87e766b4e9e62c365097e4a7cd"
+  },
+  {
+   "name": "chapter-06-names.json",
+   "bytes": 11973,
+   "sha256": "e39e04295fe842f5ff0ce12b1d389ac892cefb8271e8861b237d71ed39491963"
   },
   {
    "name": "chapter-06-celebrations.fr.json",
@@ -98,6 +118,11 @@
    "sha256": "5a6dacba291598bddad95e02df0ec49ac960d87b3f4fdfdbcadfd54c5759fb88"
   },
   {
+   "name": "chapter-07-names.json",
+   "bytes": 12800,
+   "sha256": "597181e5bc1496deee10ee9e8f3e043bd61df4e0a823844c3c1d7806cf9ab1d3"
+  },
+  {
    "name": "chapter-07-celebrations.fr.json",
    "bytes": 8351,
    "sha256": "98be6a22c11bd3c3325d01d3302a7e00dcf6fe42b9fbbc0b3ef8085655ee01e9"
@@ -116,6 +141,11 @@
    "name": "chapter-08-figures.json",
    "bytes": 93989,
    "sha256": "da95bbd7ce08e6d1be94478f5852a02efcea3bad079478bbabb065a06b377935"
+  },
+  {
+   "name": "chapter-08-names.json",
+   "bytes": 12547,
+   "sha256": "6e4c5194e7ee616318ddf5c8b826122d9c4b9ad0ad72159fa71a39ad1449f87a"
   },
   {
    "name": "chapter-08-celebrations.fr.json",
@@ -138,6 +168,11 @@
    "sha256": "32acce5ef1a8734c8a940f76e11cadf4a2037a3b58c2e5ee6d590051707209d8"
   },
   {
+   "name": "chapter-09-names.json",
+   "bytes": 11924,
+   "sha256": "00a77c78ae117ab3700bad471b1733f558d7f5c4b782c6704ec858a4a6c6486e"
+  },
+  {
    "name": "chapter-09-celebrations.fr.json",
    "bytes": 8348,
    "sha256": "741b737c1e5bd2f7cea46ba098d82242c1307b46fe207d9afdaf5469c0624f1a"
@@ -156,6 +191,11 @@
    "name": "chapter-10-figures.json",
    "bytes": 104599,
    "sha256": "e9afff756e6a12c3265b20fd61e99551b7e2499e21a2c1d82a68431ef46eaa32"
+  },
+  {
+   "name": "chapter-10-names.json",
+   "bytes": 12337,
+   "sha256": "c58ecf9ac99b227e818e86cec1fb029589002b821c8031fef92264039dd345c2"
   },
   {
    "name": "chapter-10-celebrations.fr.json",
