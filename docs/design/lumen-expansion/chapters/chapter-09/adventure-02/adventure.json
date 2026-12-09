@@ -1,0 +1,23 @@
+{
+  "title": "Mondes impossibles",
+  "identity": "Le regard monte puis revient sur lui-même. Trames d'architecture ivoire flottant dans une encre violette, pointes de bleu électrique réservées aux raccords qui contredisent la gravité.",
+  "colors": [
+    "#BBB0FF",
+    "#74DBF5"
+  ],
+  "constellations": [
+    "C09-A02-K01",
+    "C09-A02-K02",
+    "C09-A02-K03",
+    "C09-A02-K04",
+    "C09-A02-K05",
+    "C09-A02-K06",
+    "C09-A02-K07",
+    "C09-A02-K08",
+    "C09-A02-K09",
+    "C09-A02-K10"
+  ],
+  "id": "C09-A02",
+  "order": 2,
+  "playOrder": 2
+}

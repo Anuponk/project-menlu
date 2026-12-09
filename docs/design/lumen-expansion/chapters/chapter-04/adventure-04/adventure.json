@@ -1,0 +1,23 @@
+{
+  "title": "Pop",
+  "identity": "Contrastes de rose bubble-gum et de lilas, étoiles rondes et grandes zones noires. L'aventure passe des objets de poche aux silhouettes collectives, comme une chanson passée de la chambre à une foule.",
+  "colors": [
+    "#FF84CF",
+    "#C9A6FF"
+  ],
+  "constellations": [
+    "C04-A04-K01",
+    "C04-A04-K02",
+    "C04-A04-K03",
+    "C04-A04-K04",
+    "C04-A04-K05",
+    "C04-A04-K06",
+    "C04-A04-K07",
+    "C04-A04-K08",
+    "C04-A04-K09",
+    "C04-A04-K10"
+  ],
+  "id": "C04-A04",
+  "order": 4,
+  "playOrder": 4
+}

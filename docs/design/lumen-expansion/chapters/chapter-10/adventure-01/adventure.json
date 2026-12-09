@@ -1,0 +1,23 @@
+{
+  "title": "Les Origines",
+  "identity": "Noir sans dégradé et or pâle, proche du métal poli sur un fond de velours. Commencer par une forme incomplète, élargir le récit à l’horizon, à la mesure et à ce que le regard transmet. Les détails tardifs répondent au premier trait sans le recouvrir.",
+  "colors": [
+    "#cfa259",
+    "#fff0c1"
+  ],
+  "constellations": [
+    "C10-A01-K01",
+    "C10-A01-K02",
+    "C10-A01-K03",
+    "C10-A01-K04",
+    "C10-A01-K05",
+    "C10-A01-K06",
+    "C10-A01-K07",
+    "C10-A01-K08",
+    "C10-A01-K09",
+    "C10-A01-K10"
+  ],
+  "id": "C10-A01",
+  "order": 1,
+  "playOrder": 1
+}

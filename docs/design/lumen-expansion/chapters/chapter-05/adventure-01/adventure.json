@@ -1,0 +1,23 @@
+{
+  "title": "Scientifiques",
+  "identity": "Instruments et indices flottent sur un bronze patiné. Les silhouettes laissent un vrai vide autour des petites étoiles d’observation ; les foyers sont ivoire chaud.",
+  "colors": [
+    "#dbae72",
+    "#ffe3a2"
+  ],
+  "constellations": [
+    "C05-A01-K01",
+    "C05-A01-K02",
+    "C05-A01-K03",
+    "C05-A01-K04",
+    "C05-A01-K05",
+    "C05-A01-K06",
+    "C05-A01-K07",
+    "C05-A01-K08",
+    "C05-A01-K09",
+    "C05-A01-K10"
+  ],
+  "id": "C05-A01",
+  "order": 1,
+  "playOrder": 1
+}

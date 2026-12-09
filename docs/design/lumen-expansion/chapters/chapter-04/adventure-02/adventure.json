@@ -1,0 +1,23 @@
+{
+  "title": "Rock",
+  "identity": "Scène basse aux retours visibles, violet aubergine et fuchsia franc. Les silhouettes sont anguleuses sans imiter des marques; les grands éclats restent hors des contours principaux.",
+  "colors": [
+    "#FF72C2",
+    "#A779FF"
+  ],
+  "constellations": [
+    "C04-A02-K01",
+    "C04-A02-K02",
+    "C04-A02-K03",
+    "C04-A02-K04",
+    "C04-A02-K05",
+    "C04-A02-K06",
+    "C04-A02-K07",
+    "C04-A02-K08",
+    "C04-A02-K09",
+    "C04-A02-K10"
+  ],
+  "id": "C04-A02",
+  "order": 2,
+  "playOrder": 2
+}

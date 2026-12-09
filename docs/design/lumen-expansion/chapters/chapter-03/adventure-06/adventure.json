@@ -1,0 +1,23 @@
+{
+  "title": "Métiers absurdes",
+  "identity": "Turquoise de bureau et pêche d’enseigne. Des accessoires de métier, des uniformes déconstruits et des rayons pour signaler le geste utile.",
+  "colors": [
+    "#80ebd7",
+    "#ffc49a"
+  ],
+  "constellations": [
+    "C03-A06-K01",
+    "C03-A06-K02",
+    "C03-A06-K03",
+    "C03-A06-K04",
+    "C03-A06-K05",
+    "C03-A06-K06",
+    "C03-A06-K07",
+    "C03-A06-K08",
+    "C03-A06-K09",
+    "C03-A06-K10"
+  ],
+  "id": "C03-A06",
+  "order": 6,
+  "playOrder": 6
+}

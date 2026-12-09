@@ -1,0 +1,23 @@
+{
+  "title": "Figures de la paix",
+  "identity": "Or léger et bronze rosé sur un fond crépusculaire. Les objets sont reliés par de grands espaces de rencontre : seuils franchissables, assises, file d’eau, arbre non monumental. Aucun insigne officiel.",
+  "colors": [
+    "#eabb82",
+    "#fff1cc"
+  ],
+  "constellations": [
+    "C05-A08-K01",
+    "C05-A08-K02",
+    "C05-A08-K03",
+    "C05-A08-K04",
+    "C05-A08-K05",
+    "C05-A08-K06",
+    "C05-A08-K07",
+    "C05-A08-K08",
+    "C05-A08-K09",
+    "C05-A08-K10"
+  ],
+  "id": "C05-A08",
+  "order": 8,
+  "playOrder": 10
+}

@@ -1,0 +1,23 @@
+{
+  "title": "La Dernière Lumière",
+  "identity": "L'or devient chaud et discret, puis se mêle à l'ivoire du matin. Les dernières cartes redistribuent la matière lumineuse du chapitre plutôt que de l'éteindre : le vide à droite invite au retour dans tous les ciels.",
+  "colors": [
+    "#EBD79C",
+    "#FFF0C0"
+  ],
+  "constellations": [
+    "C10-A08-K01",
+    "C10-A08-K02",
+    "C10-A08-K03",
+    "C10-A08-K04",
+    "C10-A08-K05",
+    "C10-A08-K06",
+    "C10-A08-K07",
+    "C10-A08-K08",
+    "C10-A08-K09",
+    "C10-A08-K10"
+  ],
+  "id": "C10-A08",
+  "order": 8,
+  "playOrder": 10
+}

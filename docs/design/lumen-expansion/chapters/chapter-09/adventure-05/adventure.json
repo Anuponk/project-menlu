@@ -1,0 +1,23 @@
+{
+  "title": "Univers enchantés",
+  "identity": "Brume lavande et poussière miel suspendues aux contours : une beauté de matière plutôt qu'un stock de baguettes. Les constellations ressemblent à des outils dont le geste change le paysage.",
+  "colors": [
+    "#CBBAFF",
+    "#F2CF9A"
+  ],
+  "constellations": [
+    "C09-A05-K01",
+    "C09-A05-K02",
+    "C09-A05-K03",
+    "C09-A05-K04",
+    "C09-A05-K05",
+    "C09-A05-K06",
+    "C09-A05-K07",
+    "C09-A05-K08",
+    "C09-A05-K09",
+    "C09-A05-K10"
+  ],
+  "id": "C09-A05",
+  "order": 5,
+  "playOrder": 5
+}

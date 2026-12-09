@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" role="img" aria-labelledby="C07-A02-K01-t C07-A02-K01-d">
+<title id="C07-A02-K01-t">Le Sablier de Gizeh</title>
+<desc id="C07-A02-K01-d">Trois pyramides accolées, nervures de perspective et petite ombre en diagonale.</desc>
+<g stroke="#7AE799" stroke-width="2.1" stroke-linecap="round" fill="none">
+<line id="e001" data-step="1" x1="25.6000" y1="205.2864" x2="98.6432" y2="67.9648"/>
+<line id="e002" data-step="2" x1="98.6432" y1="67.9648" x2="171.6864" y2="205.2864"/>
+<line id="e003" data-step="3" x1="171.6864" y1="205.2864" x2="25.6000" y2="205.2864"/>
+<line id="e004" data-step="4" x1="25.6000" y1="205.2864" x2="104.4864" y2="231.5840"/>
+<line id="e005" data-step="4" x1="104.4864" y1="231.5840" x2="171.6864" y2="205.2864"/>
+<line id="e006" data-step="5" x1="98.6432" y1="67.9648" x2="104.4864" y2="231.5840"/>
+<line id="e007" data-step="5" x1="104.4864" y1="231.5840" x2="171.6864" y2="225.7376"/>
+<line id="e008" data-step="6" x1="171.6864" y1="225.7376" x2="212.5920" y2="208.2080"/>
+<line id="e009" data-step="6" x1="127.8624" y1="202.3648" x2="192.1376" y2="123.4784"/>
+<line id="e010" data-step="7" x1="192.1376" y1="123.4784" x2="238.8864" y2="202.3648"/>
+<line id="e011" data-step="7" x1="238.8864" y1="202.3648" x2="171.6864" y2="225.7376"/>
+<line id="e012" data-step="8" x1="192.1376" y1="123.4784" x2="212.5920" y2="208.2080"/>
+<line id="e013" data-step="8" x1="221.3568" y1="202.3648" x2="253.4944" y2="155.6160"/>
+<line id="e014" data-step="9" x1="253.4944" y1="155.6160" x2="294.4000" y2="205.2864"/>
+<line id="e015" data-step="9" x1="294.4000" y1="205.2864" x2="273.9488" y2="222.8160"/>
+<line id="e016" data-step="9" x1="273.9488" y1="222.8160" x2="221.3568" y2="202.3648"/>
+<line id="e017" data-step="10" x1="253.4944" y1="155.6160" x2="273.9488" y2="222.8160"/>
+<line id="e018" data-step="10" x1="43.1296" y1="240.3488" x2="92.8000" y2="252.0352"/>
+<line id="e019" data-step="10" x1="92.8000" y1="252.0352" x2="145.3920" y2="246.1920"/>
+</g>
+<circle id="s001" data-step="1" cx="25.6000" cy="205.2864" r="3.117" fill="#faf1e2"/>
+<circle cx="98.6432" cy="67.9648" r="8" fill="none" stroke="#E9C077" opacity=".72" data-step="1"/>
+<circle id="s002" data-step="1" cx="98.6432" cy="67.9648" r="5.590" fill="#E9C077"/>
+<circle id="s003" data-step="2" cx="171.6864" cy="205.2864" r="3.117" fill="#faf1e2"/>
+<circle id="s004" data-step="4" cx="104.4864" cy="231.5840" r="3.117" fill="#faf1e2"/>
+<circle id="s005" data-step="5" cx="171.6864" cy="225.7376" r="3.117" fill="#faf1e2"/>
+<circle id="s006" data-step="6" cx="212.5920" cy="208.2080" r="2.322" fill="#faf1e2"/>
+<circle id="s007" data-step="6" cx="127.8624" cy="202.3648" r="2.236" fill="#faf1e2"/>
+<circle id="s008" data-step="6" cx="192.1376" cy="123.4784" r="3.117" fill="#faf1e2"/>
+<circle id="s009" data-step="7" cx="238.8864" cy="202.3648" r="2.666" fill="#faf1e2"/>
+<circle id="s010" data-step="8" cx="221.3568" cy="202.3648" r="2.580" fill="#faf1e2"/>
+<circle id="s011" data-step="8" cx="253.4944" cy="155.6160" r="3.117" fill="#faf1e2"/>
+<circle id="s012" data-step="9" cx="294.4000" cy="205.2864" r="2.408" fill="#faf1e2"/>
+<circle id="s013" data-step="9" cx="273.9488" cy="222.8160" r="3.117" fill="#faf1e2"/>
+<circle id="s014" data-step="10" cx="43.1296" cy="240.3488" r="2.236" fill="#faf1e2"/>
+<circle id="s015" data-step="10" cx="92.8000" cy="252.0352" r="2.150" fill="#faf1e2"/>
+<circle id="s016" data-step="10" cx="145.3920" cy="246.1920" r="2.666" fill="#faf1e2"/>
+</svg>

@@ -1,0 +1,23 @@
+{
+  "title": "Révolution industrielle",
+  "identity": "Le fond de suie tient les points ambrés à distance : roues, engrenages et navettes sont reconnaissables sans noyer le cadre dans les détails. Des lignes plus froides indiquent les raccords et les chemins de travail plutôt que des machines héroïsées.",
+  "colors": [
+    "#F4A24F",
+    "#9EC5C7"
+  ],
+  "constellations": [
+    "C08-A05-K01",
+    "C08-A05-K02",
+    "C08-A05-K03",
+    "C08-A05-K04",
+    "C08-A05-K05",
+    "C08-A05-K06",
+    "C08-A05-K07",
+    "C08-A05-K08",
+    "C08-A05-K09",
+    "C08-A05-K10"
+  ],
+  "id": "C08-A05",
+  "order": 5,
+  "playOrder": 6
+}

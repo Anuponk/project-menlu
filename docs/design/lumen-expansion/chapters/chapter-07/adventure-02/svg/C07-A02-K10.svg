@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" role="img" aria-labelledby="C07-A02-K10-t C07-A02-K10-d">
+<title id="C07-A02-K10-t">Le Tambour de la faille</title>
+<desc id="C07-A02-K10-d">Fût de tambour incliné avec ovales du haut et du bas, traversé par un court éclair.</desc>
+<g stroke="#7AE799" stroke-width="2.1" stroke-linecap="round" fill="none">
+<line id="e001" data-step="1" x1="137.8464" y1="154.9216" x2="158.5216" y2="175.6000"/>
+<line id="e002" data-step="1" x1="158.5216" y1="175.6000" x2="146.7072" y2="184.4608"/>
+<line id="e003" data-step="1" x1="146.7072" y1="184.4608" x2="185.1072" y2="211.0464"/>
+<line id="e004" data-step="1" x1="25.6000" y1="231.7216" x2="58.0928" y2="205.1392"/>
+<line id="e005" data-step="1" x1="58.0928" y1="205.1392" x2="66.9536" y2="222.8608"/>
+<line id="e006" data-step="2" x1="66.9536" y1="222.8608" x2="90.5856" y2="208.0928"/>
+<line id="e007" data-step="2" x1="241.2320" y1="202.1856" x2="267.8144" y2="181.5072"/>
+<line id="e008" data-step="2" x1="267.8144" y1="181.5072" x2="279.6320" y2="190.3680"/>
+<line id="e009" data-step="2" x1="279.6320" y1="190.3680" x2="294.4000" y2="169.6928"/>
+<line id="e010" data-step="2" x1="84.6784" y1="92.8928" x2="90.2560" y2="76.1536"/>
+<line id="e011" data-step="2" x1="90.2560" y1="76.1536" x2="106.9952" y2="65.3216"/>
+<line id="e012" data-step="2" x1="106.9952" y1="65.3216" x2="134.8928" y2="60.4000"/>
+<line id="e013" data-step="3" x1="134.8928" y1="60.4000" x2="162.7680" y2="58.7392"/>
+<line id="e014" data-step="3" x1="162.7680" y1="58.7392" x2="187.3216" y2="62.6144"/>
+<line id="e015" data-step="3" x1="187.3216" y1="62.6144" x2="208.5536" y2="72.0320"/>
+<line id="e016" data-step="3" x1="208.5536" y1="72.0320" x2="226.4608" y2="86.9856"/>
+<line id="e017" data-step="3" x1="226.4608" y1="86.9856" x2="225.1488" y2="104.7072"/>
+<line id="e018" data-step="4" x1="225.1488" y1="104.7072" x2="209.3952" y2="118.4928"/>
+<line id="e019" data-step="4" x1="209.3952" y1="118.4928" x2="179.2000" y2="128.3392"/>
+<line id="e020" data-step="4" x1="179.2000" y1="128.3392" x2="152.6144" y2="130.7392"/>
+<line id="e021" data-step="4" x1="152.6144" y1="130.7392" x2="128.9856" y2="129.0784"/>
+<line id="e022" data-step="4" x1="128.9856" y1="129.0784" x2="108.3072" y2="123.3536"/>
+<line id="e023" data-step="4" x1="108.3072" y1="123.3536" x2="90.5856" y2="113.5680"/>
+<line id="e024" data-step="5" x1="90.5856" y1="113.5680" x2="84.6784" y2="92.8928"/>
+<line id="e025" data-step="5" x1="90.5856" y1="113.5680" x2="105.3536" y2="216.9536"/>
+<line id="e026" data-step="5" x1="105.3536" y1="216.9536" x2="116.4320" y2="235.2320"/>
+<line id="e027" data-step="5" x1="116.4320" y1="235.2320" x2="131.9392" y2="248.7072"/>
+<line id="e028" data-step="6" x1="131.9392" y1="248.7072" x2="151.8784" y2="257.3856"/>
+<line id="e029" data-step="6" x1="151.8784" y1="257.3856" x2="176.2464" y2="261.2608"/>
+<line id="e030" data-step="6" x1="176.2464" y1="261.2608" x2="201.1904" y2="254.6976"/>
+<line id="e031" data-step="6" x1="201.1904" y1="254.6976" x2="220.8832" y2="242.8832"/>
+<line id="e032" data-step="6" x1="220.8832" y1="242.8832" x2="235.3216" y2="225.8144"/>
+<line id="e033" data-step="7" x1="235.3216" y1="225.8144" x2="226.4608" y2="101.7536"/>
+<line id="e034" data-step="7" x1="108.3072" y1="137.2000" x2="152.6144" y2="237.6320"/>
+<line id="e035" data-step="8" x1="152.6144" y1="237.6320" x2="179.2000" y2="131.2928"/>
+<line id="e036" data-step="9" x1="179.2000" y1="131.2928" x2="205.7856" y2="234.6784"/>
+<line id="e037" data-step="10" x1="205.7856" y1="234.6784" x2="220.5536" y2="125.3856"/>
+</g>
+<circle id="s001" data-step="2" cx="84.6784" cy="92.8928" r="2.150" fill="#faf1e2"/>
+<circle id="s002" data-step="2" cx="90.2560" cy="76.1536" r="2.666" fill="#faf1e2"/>
+<circle id="s003" data-step="2" cx="106.9952" cy="65.3216" r="2.580" fill="#faf1e2"/>
+<circle id="s004" data-step="2" cx="134.8928" cy="60.4000" r="2.494" fill="#faf1e2"/>
+<circle id="s005" data-step="3" cx="162.7680" cy="58.7392" r="2.408" fill="#faf1e2"/>
+<circle id="s006" data-step="3" cx="187.3216" cy="62.6144" r="2.322" fill="#faf1e2"/>
+<circle id="s007" data-step="3" cx="208.5536" cy="72.0320" r="2.236" fill="#faf1e2"/>
+<circle id="s008" data-step="3" cx="226.4608" cy="86.9856" r="2.150" fill="#faf1e2"/>
+<circle id="s009" data-step="3" cx="225.1488" cy="104.7072" r="2.666" fill="#faf1e2"/>
+<circle id="s010" data-step="4" cx="209.3952" cy="118.4928" r="2.580" fill="#faf1e2"/>
+<circle id="s011" data-step="4" cx="179.2000" cy="128.3392" r="2.494" fill="#faf1e2"/>
+<circle id="s012" data-step="4" cx="152.6144" cy="130.7392" r="2.408" fill="#faf1e2"/>
+<circle id="s013" data-step="4" cx="128.9856" cy="129.0784" r="2.322" fill="#faf1e2"/>
+<circle id="s014" data-step="4" cx="108.3072" cy="123.3536" r="2.236" fill="#faf1e2"/>
+<circle id="s015" data-step="4" cx="90.5856" cy="113.5680" r="3.117" fill="#faf1e2"/>
+<circle id="s016" data-step="5" cx="105.3536" cy="216.9536" r="2.666" fill="#faf1e2"/>
+<circle id="s017" data-step="5" cx="116.4320" cy="235.2320" r="2.580" fill="#faf1e2"/>
+<circle id="s018" data-step="5" cx="131.9392" cy="248.7072" r="2.494" fill="#faf1e2"/>
+<circle id="s019" data-step="6" cx="151.8784" cy="257.3856" r="2.408" fill="#faf1e2"/>
+<circle id="s020" data-step="6" cx="176.2464" cy="261.2608" r="2.322" fill="#faf1e2"/>
+<circle id="s021" data-step="6" cx="201.1904" cy="254.6976" r="2.236" fill="#faf1e2"/>
+<circle id="s022" data-step="6" cx="220.8832" cy="242.8832" r="2.150" fill="#faf1e2"/>
+<circle id="s023" data-step="6" cx="235.3216" cy="225.8144" r="2.666" fill="#faf1e2"/>
+<circle id="s024" data-step="7" cx="226.4608" cy="101.7536" r="2.580" fill="#faf1e2"/>
+<circle id="s025" data-step="7" cx="108.3072" cy="137.2000" r="2.494" fill="#faf1e2"/>
+<circle id="s026" data-step="7" cx="152.6144" cy="237.6320" r="2.408" fill="#faf1e2"/>
+<circle id="s027" data-step="8" cx="179.2000" cy="131.2928" r="2.322" fill="#faf1e2"/>
+<circle id="s028" data-step="9" cx="205.7856" cy="234.6784" r="2.236" fill="#faf1e2"/>
+<circle id="s029" data-step="10" cx="220.5536" cy="125.3856" r="2.150" fill="#faf1e2"/>
+<circle cx="137.8464" cy="154.9216" r="8" fill="none" stroke="#E9C077" opacity=".72" data-step="1"/>
+<circle id="s030" data-step="1" cx="137.8464" cy="154.9216" r="5.590" fill="#E9C077"/>
+<circle id="s031" data-step="1" cx="158.5216" cy="175.6000" r="2.580" fill="#faf1e2"/>
+<circle id="s032" data-step="1" cx="146.7072" cy="184.4608" r="2.494" fill="#faf1e2"/>
+<circle id="s033" data-step="1" cx="185.1072" cy="211.0464" r="2.408" fill="#faf1e2"/>
+<circle id="s034" data-step="1" cx="25.6000" cy="231.7216" r="2.322" fill="#faf1e2"/>
+<circle id="s035" data-step="1" cx="58.0928" cy="205.1392" r="2.236" fill="#faf1e2"/>
+<circle id="s036" data-step="1" cx="66.9536" cy="222.8608" r="2.150" fill="#faf1e2"/>
+<circle id="s037" data-step="2" cx="90.5856" cy="208.0928" r="2.666" fill="#faf1e2"/>
+<circle id="s038" data-step="2" cx="241.2320" cy="202.1856" r="2.580" fill="#faf1e2"/>
+<circle id="s039" data-step="2" cx="267.8144" cy="181.5072" r="2.494" fill="#faf1e2"/>
+<circle id="s040" data-step="2" cx="279.6320" cy="190.3680" r="2.408" fill="#faf1e2"/>
+<circle id="s041" data-step="2" cx="294.4000" cy="169.6928" r="2.322" fill="#faf1e2"/>
+</svg>

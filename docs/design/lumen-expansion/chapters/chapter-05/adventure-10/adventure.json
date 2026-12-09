@@ -1,0 +1,23 @@
+{
+  "title": "Bâtisseurs",
+  "identity": "Ocre de chantier et ivoire de pierre taillée. Des ouvrages vus de face, sans signature d'architecte : ce qui compte est la portée, l'appui, l'outil posé au pied du mur. Le foyer de chaque dessin marque l'endroit où la charge se transmet.",
+  "colors": [
+    "#d8a56e",
+    "#ffe9b5"
+  ],
+  "constellations": [
+    "C05-A10-K01",
+    "C05-A10-K02",
+    "C05-A10-K03",
+    "C05-A10-K04",
+    "C05-A10-K05",
+    "C05-A10-K06",
+    "C05-A10-K07",
+    "C05-A10-K08",
+    "C05-A10-K09",
+    "C05-A10-K10"
+  ],
+  "id": "C05-A10",
+  "order": 10,
+  "playOrder": 8
+}

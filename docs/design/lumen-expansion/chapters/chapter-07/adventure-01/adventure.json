@@ -1,0 +1,23 @@
+{
+  "title": "Europe",
+  "identity": "L'Europe de nuit se feuillette comme un atlas de poche : vert pin sur turquoise d'encre, laiton pâle sur les passages. Les arches et les reflets alternent avec des silhouettes subitement hautes ; aucun dessin n'est une carte politique.",
+  "colors": [
+    "#60E7BE",
+    "#B7E7DA"
+  ],
+  "constellations": [
+    "C07-A01-K01",
+    "C07-A01-K02",
+    "C07-A01-K03",
+    "C07-A01-K04",
+    "C07-A01-K05",
+    "C07-A01-K06",
+    "C07-A01-K07",
+    "C07-A01-K08",
+    "C07-A01-K09",
+    "C07-A01-K10"
+  ],
+  "id": "C07-A01",
+  "order": 1,
+  "playOrder": 1
+}

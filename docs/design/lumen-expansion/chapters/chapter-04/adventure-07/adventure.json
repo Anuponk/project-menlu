@@ -1,0 +1,23 @@
+{
+  "title": "Instruments",
+  "identity": "Une vitrine d'atelier sans vitre : contours d'acier lilas, éclats de verre rose et espaces nets autour des bords que la main joue. Les silhouettes montrent aussi le geste qui fait naître le son.",
+  "colors": [
+    "#F3A5DC",
+    "#9BA6FF"
+  ],
+  "constellations": [
+    "C04-A07-K01",
+    "C04-A07-K02",
+    "C04-A07-K03",
+    "C04-A07-K04",
+    "C04-A07-K05",
+    "C04-A07-K06",
+    "C04-A07-K07",
+    "C04-A07-K08",
+    "C04-A07-K09",
+    "C04-A07-K10"
+  ],
+  "id": "C04-A07",
+  "order": 7,
+  "playOrder": 7
+}

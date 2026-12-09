@@ -1,0 +1,23 @@
+{
+  "title": "Moyen Âge",
+  "identity": "Des aplats de bleu ardoise et de miel évoquent le papier sombre d’un carnet de route. Les formes dessinent des ouvertures, des routes et de petites pièces mobiles : on passe d’une nef à un fermoir, puis d’un pont à un outil tenu à la main.",
+  "colors": [
+    "#DF9C58",
+    "#AABFD6"
+  ],
+  "constellations": [
+    "C08-A03-K01",
+    "C08-A03-K02",
+    "C08-A03-K03",
+    "C08-A03-K04",
+    "C08-A03-K05",
+    "C08-A03-K06",
+    "C08-A03-K07",
+    "C08-A03-K08",
+    "C08-A03-K09",
+    "C08-A03-K10"
+  ],
+  "id": "C08-A03",
+  "order": 3,
+  "playOrder": 3
+}

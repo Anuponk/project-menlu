@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" role="img" aria-labelledby="C05-A10-K04-t C05-A10-K04-d">
+<title id="C05-A10-K04-t">Le Niveau en chevalet</title>
+<desc id="C05-A10-K04-d">Chevalet en forme de A posé sur une assise de pierre, traverse graduée, fil qui tombe du sommet et plomb pointu sous la traverse.</desc>
+<g stroke="#d8a56e" stroke-width="2.1" stroke-linecap="round" fill="none">
+<line id="e001" data-step="1" x1="175.2736" y1="211.9264" x2="160.0000" y2="254.6912"/>
+<line id="e002" data-step="1" x1="160.0000" y1="254.6912" x2="144.7264" y2="211.9264"/>
+<line id="e003" data-step="2" x1="141.6736" y1="163.0560" x2="141.6736" y2="187.4912"/>
+<line id="e004" data-step="2" x1="178.3264" y1="163.0560" x2="178.3264" y2="187.4912"/>
+<line id="e005" data-step="2" x1="123.3440" y1="169.1648" x2="123.3440" y2="181.3824"/>
+<line id="e006" data-step="3" x1="196.6560" y1="169.1648" x2="196.6560" y2="181.3824"/>
+<line id="e007" data-step="4" x1="25.6000" y1="266.9088" x2="294.4000" y2="266.9088"/>
+<line id="e008" data-step="5" x1="294.4000" y1="266.9088" x2="294.4000" y2="291.3440"/>
+<line id="e009" data-step="5" x1="294.4000" y1="291.3440" x2="25.6000" y2="291.3440"/>
+<line id="e010" data-step="6" x1="25.6000" y1="291.3440" x2="25.6000" y2="266.9088"/>
+<line id="e011" data-step="7" x1="160.0000" y1="28.6560" x2="50.0352" y2="266.9088"/>
+<line id="e012" data-step="8" x1="160.0000" y1="28.6560" x2="269.9648" y2="266.9088"/>
+<line id="e013" data-step="9" x1="92.8000" y1="175.2736" x2="227.2000" y2="175.2736"/>
+<line id="e014" data-step="10" x1="160.0000" y1="28.6560" x2="160.0000" y2="211.9264"/>
+<line id="e015" data-step="10" x1="144.7264" y1="211.9264" x2="175.2736" y2="211.9264"/>
+</g>
+<circle id="s001" data-step="7" cx="160.0000" cy="28.6560" r="3.117" fill="#faf1e2"/>
+<circle id="s002" data-step="7" cx="50.0352" cy="266.9088" r="2.666" fill="#faf1e2"/>
+<circle id="s003" data-step="8" cx="269.9648" cy="266.9088" r="2.580" fill="#faf1e2"/>
+<circle id="s004" data-step="9" cx="92.8000" cy="175.2736" r="2.494" fill="#faf1e2"/>
+<circle id="s005" data-step="9" cx="227.2000" cy="175.2736" r="2.408" fill="#faf1e2"/>
+<circle id="s006" data-step="10" cx="160.0000" cy="211.9264" r="2.322" fill="#faf1e2"/>
+<circle id="s007" data-step="1" cx="144.7264" cy="211.9264" r="2.236" fill="#faf1e2"/>
+<circle id="s008" data-step="1" cx="175.2736" cy="211.9264" r="2.150" fill="#faf1e2"/>
+<circle cx="160.0000" cy="254.6912" r="8" fill="none" stroke="#ffe9b5" opacity=".72" data-step="1"/>
+<circle id="s009" data-step="1" cx="160.0000" cy="254.6912" r="5.590" fill="#ffe9b5"/>
+<circle id="s010" data-step="2" cx="141.6736" cy="163.0560" r="2.580" fill="#faf1e2"/>
+<circle id="s011" data-step="2" cx="141.6736" cy="187.4912" r="2.494" fill="#faf1e2"/>
+<circle id="s012" data-step="2" cx="178.3264" cy="163.0560" r="2.408" fill="#faf1e2"/>
+<circle id="s013" data-step="2" cx="178.3264" cy="187.4912" r="2.322" fill="#faf1e2"/>
+<circle id="s014" data-step="2" cx="123.3440" cy="169.1648" r="2.236" fill="#faf1e2"/>
+<circle id="s015" data-step="2" cx="123.3440" cy="181.3824" r="2.150" fill="#faf1e2"/>
+<circle id="s016" data-step="3" cx="196.6560" cy="169.1648" r="2.666" fill="#faf1e2"/>
+<circle id="s017" data-step="3" cx="196.6560" cy="181.3824" r="2.580" fill="#faf1e2"/>
+<circle id="s018" data-step="4" cx="25.6000" cy="266.9088" r="2.494" fill="#faf1e2"/>
+<circle id="s019" data-step="4" cx="294.4000" cy="266.9088" r="2.408" fill="#faf1e2"/>
+<circle id="s020" data-step="5" cx="294.4000" cy="291.3440" r="2.322" fill="#faf1e2"/>
+<circle id="s021" data-step="5" cx="25.6000" cy="291.3440" r="2.236" fill="#faf1e2"/>
+</svg>

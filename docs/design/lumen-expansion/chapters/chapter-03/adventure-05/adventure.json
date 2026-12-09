@@ -1,0 +1,23 @@
+{
+  "title": "Monstres ridicules",
+  "identity": "Fuchsia et orange de veilleuse. Des gueules, des cornes et des manteaux, mais aucun gore ; la faiblesse du monstre se lit avant son inquiétante réputation.",
+  "colors": [
+    "#ff9ccd",
+    "#ffc786"
+  ],
+  "constellations": [
+    "C03-A05-K01",
+    "C03-A05-K02",
+    "C03-A05-K03",
+    "C03-A05-K04",
+    "C03-A05-K05",
+    "C03-A05-K06",
+    "C03-A05-K07",
+    "C03-A05-K08",
+    "C03-A05-K09",
+    "C03-A05-K10"
+  ],
+  "id": "C03-A05",
+  "order": 5,
+  "playOrder": 5
+}

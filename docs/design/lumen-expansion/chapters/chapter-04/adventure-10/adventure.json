@@ -1,0 +1,23 @@
+{
+  "title": "Bals et danses",
+  "identity": "Rose de joue après la polka et bleu de lampion. La musique se lit dans ce qu'elle met en mouvement : étoffes, pas comptés, rubans, planchers. Aucune silhouette de danseur célèbre, seulement des objets qui tournent encore un peu après la dernière mesure.",
+  "colors": [
+    "#FF9DB8",
+    "#A8B6FF"
+  ],
+  "constellations": [
+    "C04-A10-K01",
+    "C04-A10-K02",
+    "C04-A10-K03",
+    "C04-A10-K04",
+    "C04-A10-K05",
+    "C04-A10-K06",
+    "C04-A10-K07",
+    "C04-A10-K08",
+    "C04-A10-K09",
+    "C04-A10-K10"
+  ],
+  "id": "C04-A10",
+  "order": 10,
+  "playOrder": 9
+}

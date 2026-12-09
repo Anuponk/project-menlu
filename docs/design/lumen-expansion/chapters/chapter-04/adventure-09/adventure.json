@@ -1,0 +1,23 @@
+{
+  "title": "Voix et chœurs",
+  "identity": "Rose de joue chauffée et lavande de tenture. Ici l'instrument, c'est le souffle : des silhouettes ouvertes vers le haut, des arcs qui portent et beaucoup de noir entre deux phrases, pour qu'on entende la reprise d'air.",
+  "colors": [
+    "#F7A0C8",
+    "#B7A4FF"
+  ],
+  "constellations": [
+    "C04-A09-K01",
+    "C04-A09-K02",
+    "C04-A09-K03",
+    "C04-A09-K04",
+    "C04-A09-K05",
+    "C04-A09-K06",
+    "C04-A09-K07",
+    "C04-A09-K08",
+    "C04-A09-K09",
+    "C04-A09-K10"
+  ],
+  "id": "C04-A09",
+  "order": 9,
+  "playOrder": 8
+}
