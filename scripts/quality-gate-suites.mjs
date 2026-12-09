@@ -163,6 +163,7 @@ export const nodeSuites=[
  "chapter-scenes-tests.mjs",
  "expansion-celebrations-tests.mjs",
  "expansion-figures-tests.mjs",
+ "expansion-quests-tests.mjs",
  "diverse-adventure-integration-tests.mjs",
  "difficulty-audit.mjs",
  "campaign-tests.mjs",

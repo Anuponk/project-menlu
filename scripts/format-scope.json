@@ -55,6 +55,7 @@
   "scripts/chapter-scenes-tests.mjs",
   "scripts/expansion-celebrations-tests.mjs",
   "scripts/expansion-figures-tests.mjs",
+  "scripts/expansion-quests-tests.mjs",
   "scripts/chapter-ii-format-trial.mjs",
   "scripts/chapters-tests.mjs",
   "scripts/chapter-ii-figures-tests.mjs",

@@ -2975,6 +2975,10 @@ by position in play order), `expansion-cNN-pNN-kNN` (constellation) and
 
 `src/campaign/expansion-figures.js` decodes these drawings and returns only what a given reveal step may show (`visibleFigure`), so that a hidden part never reaches the DOM. The step is the unbroken run of solved quests of the constellation (`revealStep`). The module is pure and not yet imported by any screen.
 
+### Quests of chapters III to X (#1266)
+
+`src/campaign/expansion-quests.js` holds what the game will read at publication. The 8,000 identities are regular (`expansion-cNN-pNN-kNN-qNN`: eight chapters of ten adventures of ten constellations of ten quests), so they are derived (`expansionQuestIdentities`), never listed. A grid travels as one line of about ninety characters (`encodeExpansionQuest`: 64 region digits, 8 solution digits, family, hardest rule, measured score, proof steps and rule counts) and is decoded at its first reading only (`expansionPlayIndex(file).grid(id)`): the eight chapters weigh about 800 KB instead of 4 MB, and decoding is synchronous, so no screen has to wait for a chapter. A play file with no chapter means that nothing is published. The module is pure and not yet imported by the game.
+
 ### Celebrations of chapters III to X (#1265)
 
 There is one celebration engine, not two. The three existing views take a name from the data and play a variant of what chapters I and II already show; without a name, or with a name the style sheet does not know, they play exactly what they played before.
