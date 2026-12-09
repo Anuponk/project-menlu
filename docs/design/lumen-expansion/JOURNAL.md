@@ -259,3 +259,11 @@ Ordre de travail : grilles IV à X (en cours) → format compact et décodage �
 - **Mesure de la taille des profils (9 décembre, chapitres III à VII en aperçu)** : 1 880 quêtes terminées → 965 620 octets ; 6 880 → 3 603 926 octets, soit environ 528 octets par quête d'extension ; 9 880 ≈ 5,2 Mo. Les plafonds qui ne bougent pas à l'ouverture (`localStorage` vers 8 900 quêtes, capture de support vers 2 100 quêtes, export des droits du compte à 10 000 lignes ou 8 Mio) sont suivis dans #1279 : aucun n'est atteint à l'ouverture, où un joueur part d'au plus 1 880 quêtes.
 - **Reste pour #1266** : PR d'ouverture, mesure de performance avec les huit chapitres en aperçu, recette globale.
 - **Reste pour #1269** : grilles des chapitres IX et X, rapport final, ouverture groupée.
+
+## Point du 2026-12-09 (PR #1280 et #1281 fusionnées, grilles terminées)
+
+- **PR #1280 fusionnée** (squash `bb6414ae`) : les 800 fiches existent en français, en anglais et en espagnol ; grilles du chapitre VIII ; lien UNESCO de Paris corrigé ; maquettes et storyboards à dix aventures.
+- **PR #1281 fusionnée** (squash `d5f07386`) : lecture indexée des quêtes par aventure et constellation. Avec les chapitres III à VII en aperçu, le script de démarrage jusqu'à Mon ciel passe d'environ 815 ms à environ 350 ms (référence interrupteur fermé : environ 200 ms).
+- **Grilles terminées (#1269)** : chapitre IX (8 116 500 paires) et chapitre X (9 116 500 paires), 0 problème à l'audit approfondi. **Les 8 000 grilles des chapitres III à X sont générées et auditées**, synthèse dans `docs/validation/expansion-grids/README.md` (45 732 000 paires comparées au total, 0 problème, 0 manquante).
+- **Branche `feat/1266-opening`** (PR d'ouverture, à reprendre sur `main` après cette PR) : migration `20261209200000_expansion_opening_1266.sql` (origine de catalogue 6, plafond de profil relevé à 8 Mio, bloc de contrats idempotent), captures de support à 6 Mio. Restent l'interrupteur, les tests « dix chapitres » et la recette globale.
+- **Reste pour #1266** : PR d'ouverture, recette globale avec les huit chapitres, puis ouverture groupée sur décision du propriétaire.
