@@ -277,6 +277,63 @@ try {
     results.push({ stars: [starsAt(3), starsAt(10)] });
   });
 
+  await block('the card of a constellation: its legend, labelled imaginary', async () => {
+    await open({ solved: 3 });
+    await enterSky();
+    await until(
+      `[...document.querySelectorAll('#v2Sky .expansion-card-button')].some(b=>b.getClientRects().length>0)`,
+      'the card button',
+    );
+    const label =
+      await evaluate(`(()=>{const b=[...document.querySelectorAll('#v2Sky .expansion-card-button')].find(b=>b.getClientRects().length>0);
+      const out={id:b.dataset.cardId,text:b.textContent.trim(),name:b.getAttribute('aria-label')};b.focus();b.click();return out})()`);
+    assert.equal(label.id, FIRST);
+    assert.equal(label.text, t('v2.storySheet'));
+    const entry = CONTENT_CONSTELLATIONS.find((constellation) => constellation.id === FIRST);
+    assert.equal(label.name, t('card.open', { name: entry.label }));
+    await until(
+      `(()=>{const d=document.getElementById('expansionCard');return !!d&&d.open&&!d.querySelector('[data-card-body]').hidden})()`,
+      'the card',
+    );
+    const expected = JSON.parse(
+      fs.readFileSync(
+        path.join(root, 'content/catalogue/expansion/chapter-03-cards.fr.json'),
+        'utf8',
+      ),
+    ).cards.find((card) => card.id === FIRST);
+    const shown =
+      await evaluate(`(()=>{const d=document.getElementById('expansionCard'),q=s=>d.querySelector(s);
+      return {title:q('h2').textContent,latin:q('[data-card-latin]').textContent,star:q('[data-card-star]').textContent,
+       legend:q('[data-card-legend]').textContent,trivia:q('[data-card-trivia]').textContent,
+       kinds:[...d.querySelectorAll('.expansion-card-kind')].map(n=>n.textContent),
+       sources:q('[data-card-sources]').hidden,status:q('[data-card-status]').hidden,
+       lang:q('[data-card-body]').getAttribute('lang'),
+       fits:d.scrollWidth<=d.clientWidth+1&&d.getBoundingClientRect().right<=innerWidth,
+       focus:document.activeElement===q('[data-card-close]')}})()`);
+    assert.deepEqual(shown, {
+      title: entry.label,
+      latin: expected.latin,
+      star: expected.star,
+      legend: expected.legend,
+      trivia: expected.trivia,
+      kinds: [t('card.kindFiction'), t('card.kindFiction'), t('card.kindFiction')],
+      sources: true,
+      status: true,
+      lang: null,
+      fits: true,
+      focus: true,
+    });
+    await evaluate(`document.querySelector('#expansionCard [data-card-close]').click()`);
+    assert.equal(
+      await evaluate(
+        `!document.getElementById('expansionCard').open&&document.activeElement?.dataset.cardId`,
+      ),
+      FIRST,
+      'closing gives the focus back to the button',
+    );
+    results.push({ card: FIRST });
+  });
+
   await block(
     'the chapter menu: earned chapters, the next one named, the others unnamed',
     async () => {

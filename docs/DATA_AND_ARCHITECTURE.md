@@ -3004,6 +3004,12 @@ None of these changes what is read or written: `scripts/large-save-tests.mjs` co
 
 A constellation of chapters III to X carries `expansion: true` in the content model (`src/campaign/expansion-content.js`). It has no historical star shape, so `getShape` in `game-screen.js` answers `null` for it and the earlier map, still rendered under the V2 sky when a quest is opened, draws nothing of it instead of failing on a shape without points. `scripts/expansion-sky-browser-tests.mjs` plays a quest of Chapter III in the real page and fails on any page error.
 
+### Cards of chapters III to X in the V2 sky (#1266)
+
+A constellation of these chapters has a card instead of an astronomy sheet: Latin name, principal star, region, one-line summary, legend, « did you know? » and a little story (`content/catalogue/expansion/chapter-NN-cards.<language>.json`, about 120 KB per chapter and language). `src/campaign/expansion-card-store.js` fetches one chapter with a dynamic JSON import the first time one of its cards is opened, only when the chapter is published, and keeps a file whole or not at all (`expansionCardIndex`: a hundred cards of that chapter and language, every text present, a kind of `fiction` or `fact`, and a source for every `fact`). `EXPANSION_CARD_LANGUAGES` lists the languages the cards are written in; a player of another language reads the French card, and the dialog then carries `lang="fr"` on its text.
+
+`src/ui/expansion-card-dialog.js` builds the button and the dialog (`#expansionCard`), created on the first card shown. `game-screen.js` gives it to the V2 sky as `factButton` for an entry with `expansion: true` and keeps the astronomy sheet for every other constellation; `v2-sky.js` labels the button `v2.storySheet` when it carries `data-sheet="story"`. The legend and the little story are always labelled imaginary; the « did you know? » is labelled as a true fact only when the card says so, and then names its sources by title (no outgoing link in the game). The dialog opens at once with a waiting line, is filled when the file lands, and says so when the card cannot be read (offline on a first visit); nothing is remembered of a failure.
+
 ### Publication switch of chapters III to X (#1266)
 
 Three files decide whether these chapters exist for the players, and they move together:

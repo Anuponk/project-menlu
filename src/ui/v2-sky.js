@@ -1171,7 +1171,8 @@ export function createV2Sky({
       fact.classList.add('v2-detail-fact');
       const book = svgIcon('book');
       book.innerHTML = '<path d="M12 5c-3-2-6-2-9-1v15c3-1 6-1 9 1 3-2 6-2 9-1V4c-3-1-6-1-9 1Zm0 0v15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>';
-      fact.replaceChildren(book, t('v2.factSheet'));
+      // #1266: an invented constellation has a card and a legend, not an astronomy sheet.
+      fact.replaceChildren(book, t(fact.dataset.sheet === 'story' ? 'v2.storySheet' : 'v2.factSheet'));
     }
 
     const list = el('ol', 'v2-quest-rows');

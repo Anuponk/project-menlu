@@ -104,6 +104,7 @@ import {verifiedAstronomicalFigure} from "./astronomical-catalogue.js";
 import {astronomicalReferenceSvg,astronomicalPrimarySvg,expansionDrawing} from "./astronomical-reference-svg.js";
 import {expansionFigures} from "../campaign/expansion-figure-store.js";
 import {REVEAL_STEPS} from "../campaign/expansion-figures.js";
+import {createExpansionCardDialog} from "./expansion-card-dialog.js";
 import {setSecondaryStarsLabel} from "./quest-secondary-stars.js";
 import {LUMEN_META,CAMPAIGN6_ORDER,CAMPAIGN_SIZE_SCHEDULE,SKY_TARGET,CONSTELLATIONS,CONSTELLATION_GRID_COUNTS,badgeDefs} from "../campaign/data.js";
 import {performanceEligibility,speedTargetSeconds,localCalendarDay,performanceAttempt,badgeCooldownRemaining,badgeCooldownLabel} from "../campaign/performance.js";
@@ -7092,6 +7093,12 @@ const skyNavigation=createSkyNavigation({onRanking:options=>groupRanking?.open(o
  getMastery:constellationMastery,takeMasteryPulse,getAdventureMastery:pack=>celestialScope(lumenProgress,canonicalQuestList().filter(q=>q.packId===pack.id)),
  getBadgeCounts:entry=>canonicalScopeProgress(lumenProgress,entry.constellations?{packId:entry.id}:{constellationId:entry.id}).badges,onConstellation:entry=>{if(entry.canonicalOnly){renderMap();return}if(mapConstellationRange(entry.legacyIndex)){mapConstellation=entry.legacyIndex;renderMap()}}});
 // #1081 PR 2: the V2 Mon ciel overview (same model, progress and access decisions as V1).
+// #1266: the card of a constellation of chapters III to X, built on the first one shown.
+let expansionCardMaker=null;
+function expansionCardButton(entry){
+ expansionCardMaker??=createExpansionCardDialog(document,{t,locale:()=>localePreference?.locale||'fr',displayName:item=>skyNavigation.displayName(item)});
+ return expansionCardMaker(entry);
+}
 function ensureV2Sky(){
  if(v2Sky)return v2Sky;
  // #1101: personal quest places, one bounded read per constellation (5 min cache, never
@@ -7166,7 +7173,7 @@ function ensureV2Sky(){
   if(skyNavigation.selectedConstellation()?.id!==entry.id)skyNavigation.open({detail:true,constellationId:entry.id});
   document.querySelector('#puzzleGrid [data-quest-id="'+CSS.escape(quest.id)+'"]')?.click();
  },
- factButton:entry=>skyNavigation.createFactButton(entry),
+ factButton:entry=>entry.expansion?expansionCardButton(entry):skyNavigation.createFactButton(entry),
  guide:currentSkyGuide,
  chapterInHeader:skyChapterInHeader,
  renderGuide:guide=>renderSkyGuide(document,t,guide,{onDismiss:dismissSkyGuide}),
