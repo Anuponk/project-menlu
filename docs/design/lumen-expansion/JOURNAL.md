@@ -166,3 +166,21 @@ node scripts/expansion-grids.mjs status
 - **Aperçu local des scènes** (hors dépôt, poste du 9 décembre) : dossier `lumen-1249-cache/harness` du profil utilisateur (petit serveur + pages `scene.html` et `reveal.html`, captures par Chrome sans interface). À refaire ailleurs si besoin : la page importe `createChapterCelebration` et les tracés de `content/catalogue/expansion/`.
 - **Grilles** : `generate --chapters 4-5` et `warm` tournent toujours sur le poste (chapitre IV, aventure 6 sur 10 à 9 h 40).
 
+## Architecture retenue pour l'intégration (#1266), 2026-12-09
+
+Constats mesurés sur le code de `main` :
+- `src/persistence/canonical-progress.js` (`savedEntries`) **refuse** un profil qui contient une quête inconnue de `canonicalQuestById`. L'identité des 8 000 quêtes doit donc être connue dès le démarrage, pour tout le monde, dès la publication : on ne peut pas charger les identités « plus tard ».
+- La liste des quêtes se construisait en comparant chaque quête à toutes les autres : 909 ms pour 1 880 quêtes. Corrigé (274 ms, sortie identique à l'octet près pour les cinq révisions).
+- `content/catalogue/access-origins.json` pèse 1 Mo et répète la liste entière à chaque révision. Une révision 6 écrite de la même façon ajouterait environ 1,9 Mo pour tous les joueurs.
+- Une quête en préparation pèse environ 500 octets (grille, audit, score logique) : 4 Mo pour huit chapitres en import statique.
+- Le serveur plafonne déjà les numéros de quête à 10 000 (`20261005_lumen_remove_catalogue_ceilings.sql`) : 9 880 passe.
+
+Décisions :
+1. **Identités statiques, grilles compactes.** Les identités des quêtes des chapitres III à X sont régulières (`expansion-cNN-pNN-kNN-qNN`, 8 × 10 × 10 × 10) : la révision 6 les décrit par une règle (`extends: 5` + chapitres), développée au chargement, au lieu de 8 000 lignes. Les grilles sont livrées dans un format compact (environ 100 octets par quête, 800 Ko pour les huit chapitres) et **décodées à la demande, de façon synchrone**, quête par quête : aucun appel asynchrone à ajouter dans `src/ui/game-screen.js`. Les empreintes de grille restent dans les fichiers de grilles, lues par les outils.
+2. **Publication par un fichier-interrupteur.** Le jeu lit un index de publication des chapitres III à X qui est vide aujourd'hui : tant qu'il est vide, rien ne change pour personne, et la CI le prouve. L'ouverture groupée est un seul commit produit par un script (`publish`), après application des migrations serveur.
+3. **Contrats serveur** : une migration additive par chapitre, produite par les générateurs existants (`scripts/quest-command-fixtures.mjs`, `scripts/ranking-groups-fixtures.mjs`), appliquées en production seulement après une CI entièrement verte.
+4. **Taille des sauvegardes** : précédent `20261204150000_profile_size_limit_2mib.sql` (plafond relevé de façon additive pour le chapitre II). Environ 440 octets par quête : le plafond de 2 Mio est atteint vers 4 300 quêtes résolues, soit bien après l'ouverture (un joueur part d'au plus 1 880). À traiter avant l'ouverture malgré tout : relèvement additif du plafond serveur, et stockage local compacté seulement au-delà d'un seuil que les anciennes versions n'atteignent pas (pour rester réversible).
+5. **Célébrations** : moteur prêt (#1265), câblage dans `src/ui/game-screen.js` avec l'index de publication.
+
+Ordre de travail : grilles IV à X (en cours) → format compact et décodage → index de publication et modèle de contenu → Mon ciel (chapitres, tracés révélés, fiches) → contrats serveur → sauvegardes → recette → ouverture groupée.
+
