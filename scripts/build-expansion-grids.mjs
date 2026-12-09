@@ -7,10 +7,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import {
-  expansionConstellationId,
-  expansionPackId,
-} from './build-expansion-catalogue.mjs';
+import { expansionConstellationId, expansionPackId } from './build-expansion-catalogue.mjs';
 import { EXPANSION, EXPANSION_ROOT, readPosition } from './expansion-grids.mjs';
 
 export const EXPANSION_GRIDS_SCHEMA = 'lumen-expansion-grids-v1';
