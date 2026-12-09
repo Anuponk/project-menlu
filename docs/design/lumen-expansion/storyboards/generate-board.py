@@ -34,14 +34,14 @@ def paragraph(x,y,s,width,color="#CAD9E9",size=13):
     return y
 meta=json.loads((BASE.parent/'catalog/chapters.json').read_text(encoding="utf-8"))
 cue={
-3:("Le sifflet muet déclenche le premier point.","Trois formes colorées font pivoter le cadre du Grand Bazar.","La parade n’allume d’abord que quatre lanternes.","Les huit fenêtres recomposent le théâtre."),
-4:("Le silence précède un premier battement lumineux.","Le diapason trace les deux branches de l’invitation.","Quatre pupitres entrent ; le rythme reste lisible sans son.","Huit familles instrumentales partagent la mesure finale."),
+3:("Le sifflet muet déclenche le premier point.","Trois formes colorées font pivoter le cadre du Grand Bazar.","La parade n’allume d’abord que quatre lanternes.","Les dix fenêtres recomposent le théâtre."),
+4:("Le silence précède un premier battement lumineux.","Le diapason trace les deux branches de l’invitation.","Quatre pupitres entrent ; le rythme reste lisible sans son.","Dix familles instrumentales partagent la mesure finale."),
 5:("Une lampe se pose, pas de visage.","Les feuilles de musée font un tiroir de bronze.","Les premières vitrines se retournent vers le centre.","Le musée laisse une place vide pour le geste suivant."),
-6:("Un noir de projection annonce le clap.","Le clap original ouvre le cadre rouge.","Les premiers genres rejoignent un montage ralenti.","La pellicule s’arrête sur ses huit vignettes."),
+6:("Un noir de projection annonce le clap.","Le clap original ouvre le cadre rouge.","Les premiers genres rejoignent un montage ralenti.","La pellicule s’arrête sur ses dix vignettes."),
 7:("Le chemin précède la carte.","Le rivage turquoise tourne la première page.","Quatre feuillets se posent dans le carnet.","Aucun continent n’occupe le centre du carnet."),
 8:("Une première strate apparaît dans le noir.","Le cadran de cuivre donne l’orientation.","Les époques apparaissent par strates, sans mélanger leurs dates.","La frise conserve le présent comme repère ; futurs fictionnels."),
-9:("Une veilleuse ouvre le premier cadre.","La porte bleue reste lisible sans mouvement.","Les reflets deviennent visibles à hauteur d’eau.","Les huit rêves restent distincts; la dernière lueur attend."),
-10:("Un unique point d’or reste sans mouvement.","Les huit aventures trouvent leur place autour du point.","Les premières aventures rendent la dernière lumière au ciel.","Tous les chapitres reviennent autour de l’étoile initiale."),}
+9:("Une veilleuse ouvre le premier cadre.","La porte bleue reste lisible sans mouvement.","Les reflets deviennent visibles à hauteur d’eau.","Les dix rêves restent distincts; la dernière lueur attend."),
+10:("Un unique point d’or reste sans mouvement.","Les dix aventures trouvent leur place autour du point.","Les premières aventures rendent la dernière lumière au ciel.","Tous les chapitres reviennent autour de l’étoile initiale."),}
 for item in meta:
     ch=item['number'];color=item['colors'][0]
     c.bookmarkPage(f'C{ch:02}');c.addOutlineEntry(f"C{ch:02} · {item['title']}",f'C{ch:02}')

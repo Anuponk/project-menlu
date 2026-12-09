@@ -32,7 +32,7 @@ Lisibles avec leur nom, mais moins évidents que les autres. À reprendre si le 
 - La revue visuelle a été faite par Claude sur des planches rendues, pas sur un téléphone.
 - La relecture des faits ne remplace pas une vérification par une personne compétente avant commercialisation.
 - Aucun avis juridique professionnel. Un point laissé à l'arbitrage du propriétaire : C07-A06-K01 (voir le registre).
-- Les 30 liens UNESCO sont à ouvrir à la main.
+- Les 30 liens UNESCO ne s'ouvrent pas automatiquement (page anti-robot). Contrôle du 9 décembre 2026 par leur identifiant dans Wikidata (P757) : 29 liens conformes ; le lien de Paris (C07-A01-K01), qui menait à une page d'atlas, pointe désormais vers la fiche du bien 600.
 
 ## Complément du 9 décembre 2026, après fusion
 
