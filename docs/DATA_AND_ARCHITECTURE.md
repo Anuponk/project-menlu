@@ -2972,3 +2972,5 @@ by position in play order), `expansion-cNN-pNN-kNN` (constellation) and
 `expansion-cNN-pNN-kNN-qNN` (quest, see `docs/GRID_CATALOG.md`). The design identifier
 (`C08-A02-K04`) is kept as `designId` for traceability only. Access follows Chapter II:
 `premium`, with no product and no price of its own.
+
+`src/campaign/expansion-figures.js` decodes these drawings and returns only what a given reveal step may show (`visibleFigure`), so that a hidden part never reaches the DOM. The step is the unbroken run of solved quests of the constellation (`revealStep`). The module is pure and not yet imported by any screen.

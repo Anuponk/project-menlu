@@ -160,6 +160,7 @@ export const nodeSuites=[
  "chapter-ii-pilot-tests.mjs",
  "expansion-grids-tests.mjs",
  "expansion-catalogue-tests.mjs",
+ "expansion-figures-tests.mjs",
  "diverse-adventure-integration-tests.mjs",
  "difficulty-audit.mjs",
  "campaign-tests.mjs",

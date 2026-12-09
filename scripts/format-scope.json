@@ -52,6 +52,7 @@
   "scripts/build-expansion-catalogue.mjs",
   "scripts/build-expansion-grids.mjs",
   "scripts/expansion-catalogue-tests.mjs",
+  "scripts/expansion-figures-tests.mjs",
   "scripts/chapter-ii-format-trial.mjs",
   "scripts/chapters-tests.mjs",
   "scripts/chapter-ii-figures-tests.mjs",
