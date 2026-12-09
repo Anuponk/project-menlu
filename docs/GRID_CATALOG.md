@@ -512,5 +512,10 @@ previous one ended and the last adventure of Chapter X is the highest of the gam
   `docs/validation/expansion-grids/chapter-NN.md` and `.json`.
 - `status` prints what is on disk.
 
+`scripts/build-expansion-grids.mjs --chapter N` then turns a complete, audited chapter into
+`content/generated/expansion/chapter-NN-grids.json`: the same grids under the pack and
+constellation identities of the staged catalogue (`content/catalogue/expansion/`), marked
+`staging-only` and not imported by the game. `--check` fails if the file is out of date.
+
 Every file carries `status: candidate-not-published`. The catalogue, published
 identifiers, server contracts and saves are never written by this tool.

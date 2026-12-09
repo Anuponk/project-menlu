@@ -7,6 +7,13 @@ import path from 'node:path';
 import { canonicalSignature } from './grid-similarity.mjs';
 import { LINEAGE_FAMILIES, buildLineage } from './independent-grid-builder.mjs';
 import { slotTargets } from './chapter-ii-pilot.mjs';
+import { CATALOGUE_ROOT } from './build-expansion-catalogue.mjs';
+import {
+  EXPANSION_GRIDS_SCHEMA,
+  buildExpansionGrids,
+  serializeExpansionGrids,
+  stagedGridsFile,
+} from './build-expansion-grids.mjs';
 import {
   EXPANSION,
   adventureNumber,
@@ -150,6 +157,36 @@ for (const chapter of EXPANSION.chapters) {
     `chapter ${chapter}: medians rise at every adventure`,
   );
   assert.match(chapterMarkdown(summary, null), /Non exécuté/);
+}
+
+// Staged grids: for every chapter that has one, the file is what the builder makes of
+// the audited candidates, under the identities of the staged catalogue.
+for (const chapter of EXPANSION.chapters) {
+  const target = stagedGridsFile(chapter);
+  if (!fs.existsSync(target)) continue;
+  const text = fs.readFileSync(target, 'utf8');
+  assert.equal(text, serializeExpansionGrids(buildExpansionGrids(chapter)), target);
+  const staged = JSON.parse(text),
+    catalogue = JSON.parse(
+      fs.readFileSync(
+        path.join(CATALOGUE_ROOT, 'chapter-' + String(chapter).padStart(2, '0') + '.json'),
+        'utf8',
+      ),
+    ),
+    owner = new Map(catalogue.adventures.flatMap((a) => a.constellations.map((c) => [c.id, a.id])));
+  assert.equal(staged.schema, EXPANSION_GRIDS_SCHEMA);
+  assert.equal(staged.status, 'staging-only');
+  assert.equal(staged.questCount, 1000);
+  assert.equal(new Set(staged.quests.map((q) => q.id)).size, 1000);
+  for (const quest of staged.quests) {
+    assert.equal(owner.get(quest.constellationId), quest.packId, quest.id);
+    assert.ok(quest.id.startsWith(quest.constellationId + '-q'));
+    assert.ok(quest.audit.ok && quest.audit.solutions === 1 && quest.logical.solved);
+  }
+  // Ten quests per constellation, in play order.
+  staged.quests.forEach((quest, i) =>
+    assert.ok(quest.id.endsWith('-q' + String((i % 10) + 1).padStart(2, '0'))),
+  );
 }
 
 // A missing chapter is a problem, never a silent pass.
