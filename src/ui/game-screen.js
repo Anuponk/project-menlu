@@ -7214,7 +7214,13 @@ function ensureV2Sky(){
  onBadgeRules:origin=>openBadgeRules(origin)});
  // #1266: the drawings of chapters III to X arrive one chapter at a time; the sky shown
  // when they land is drawn again, where the player was.
- expansionFigures.subscribe(()=>{if(v2Sky.root.hidden)return;const top=v2Sky.root.scrollTop;v2Sky.render();v2Sky.root.scrollTop=top});
+ // #1266: figures of a chapter arrive after the step that entered it; the redraw keeps the
+ // scroll position and gives keyboard focus back to the same control (arrow, card, quest).
+ expansionFigures.subscribe(()=>{if(v2Sky.root.hidden)return;const top=v2Sky.root.scrollTop,active=document.activeElement,
+  attr=v2Sky.root.contains(active)?['data-v2-step','data-v2-constellation-step','data-constellation-id','data-quest-id','data-v2-chapter'].find(name=>active.hasAttribute(name)):null,
+  key=attr?'['+attr+'="'+CSS.escape(active.getAttribute(attr))+'"]':null;
+  v2Sky.render();v2Sky.root.scrollTop=top;
+  if(key&&!v2Sky.root.contains(document.activeElement))v2Sky.root.querySelector(key+':not(:disabled)')?.focus({preventScroll:true})});
  return v2Sky;
 }
 // #1241: inline Mon ciel help. Local device marker only (never progress, rewards or cloud).

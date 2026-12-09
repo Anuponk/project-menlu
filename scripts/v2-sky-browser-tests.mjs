@@ -537,7 +537,10 @@ try {
     false,
     'V2 startup never paints the playing grid',
   );
-  const realSky = canonicalQuestList().filter((q) => !q.packId.startsWith('imaginary-adventure-'));
+  // #1266: Chapter I only (chapters III to X, once published, come after Chapter II).
+  const realSky = canonicalQuestList().filter(
+    (q) => !q.packId.startsWith('imaginary-adventure-') && !q.packId.startsWith('expansion-'),
+  );
   const frontier = realSky.find((q) => q.packId === realSky.at(-1).packId);
   assert.match(
     await evaluate("v2Sky.querySelector('.v2-sky-page').textContent"),
@@ -768,7 +771,11 @@ try {
       });
       await sleep(100);
       // The single screen may fit entirely; the wheel scrolls it whenever it does not.
-      assert(await evaluate('v2Sky.scrollTop > 0 || v2Sky.scrollHeight <= v2Sky.clientHeight + 1'));
+      assert(
+        await evaluate('v2Sky.scrollTop > 0 || v2Sky.scrollHeight <= v2Sky.clientHeight + 1'),
+        'the wheel scrolls a screen that does not fit: ' +
+          JSON.stringify({ width, height, variant, ...(await evaluate('({top:v2Sky.scrollTop,scroll:v2Sky.scrollHeight,client:v2Sky.clientHeight,mode:v2Sky.dataset.mode})')) }),
+      );
 
       if (variant === 'mastered') {
         await evaluate("v2Sky.querySelector('.v2-sky-filter').click()");
@@ -1986,7 +1993,7 @@ try {
   await block("#1175 · Jalon 1: the chapter transition and the staged Chapter II, through the admin", async () => {
   const allPacks = [...new Set(canonicalQuestList().map((q) => q.packId))];
   const imaginaryPacks = allPacks.filter((id) => id.startsWith('imaginary-adventure-'));
-  const realPacks = allPacks.filter((id) => !imaginaryPacks.includes(id));
+  const realPacks = allPacks.filter((id) => !imaginaryPacks.includes(id) && !id.startsWith('expansion-'));
   const skyHead = () =>
     evaluate(`(()=>{const s=document.getElementById('v2Sky');return {map:!document.getElementById('mapModal').hidden,
       chapter:[...document.querySelectorAll('#v2ChapterButton :is(.v2-chapter-kicker,.v2-chapter-name)')].map(e=>e.textContent).join(' · '),adventure:s.querySelector('.v2-sky-adventure')?.textContent,

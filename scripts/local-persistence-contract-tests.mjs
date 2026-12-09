@@ -53,7 +53,10 @@ test('a changed source during archival cancels replacement and keeps both origin
 });
 test('cloud limit counts UTF-8 bytes, including JSONB separator overhead',()=>{
  assert.throws(()=>validateCloudProfile({...profile,padding:'é'.repeat(MAX_PROFILE_BYTES/2+10)}),/volumineuse/);
- assert.equal(MAX_PROFILE_BYTES,2097152,'Client and server share the 2 MiB profile ceiling');
+ assert.equal(MAX_PROFILE_BYTES,8388608,'Client and server share the 8 MiB profile ceiling');
+ // The latest migration that sets the table ceiling sets this very number.
+ const ceilings=fs.readdirSync('supabase/migrations').filter(f=>f.endsWith('.sql')).sort().flatMap(f=>[...fs.readFileSync('supabase/migrations/'+f,'utf8').matchAll(/octet_length\(payload::text\) <= (\d+)/g)].map(m=>Number(m[1])));
+ assert.equal(ceilings.at(-1),MAX_PROFILE_BYTES,'the table ceiling of the latest migration');
  const base={solved:{},badges:{}},json=JSON.stringify({...base,padding:''});
  // Three member colons and two commas add five bytes in JSONB text.
  const fits={...base,padding:'x'.repeat(MAX_PROFILE_BYTES-Buffer.byteLength(json)-5)};

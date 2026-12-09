@@ -6,6 +6,7 @@
 // the job has reached, unchanged; `--catalogue-revision 5` emits those of the published
 // catalogue, to run after 20261204190000_chapter_ii_publication_1175.sql.
 import history from '../content/catalogue/access-origins.json' with {type:'json'};
+import {revisionQuests} from './publish-expansion.mjs';
 
 export const LEDGER_SQL_CATALOGUE_REVISION=4;
 export function stageRevision(argv=process.argv){
@@ -15,10 +16,11 @@ export function stageRevision(argv=process.argv){
  return revision;
 }
 export function stageRevisions(revision){return history.catalogues.map(entry=>entry.revision).filter(r=>r<=revision)}
-export function stageQuestIds(revision){return new Set(history.catalogues.find(entry=>entry.revision===revision).quests.map(q=>q.id))}
+// #1266: revision 6 extends revision 5 with whole chapters instead of listing its quests.
+export function stageQuestIds(revision){return new Set(revisionQuests(history,revision).map(q=>q.id))}
 // Quests a revision added to the one before it.
 export function stageNewQuestIds(revision){
  const before=history.catalogues.filter(entry=>entry.revision<revision).at(-1);
- const known=new Set(before?before.quests.map(q=>q.id):[]);
+ const known=new Set(before?revisionQuests(history,before.revision).map(q=>q.id):[]);
  return new Set([...stageQuestIds(revision)].filter(id=>!known.has(id)));
 }

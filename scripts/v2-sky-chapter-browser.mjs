@@ -32,10 +32,12 @@ export async function verifySkyChapterNavigation({ open, send, evaluate, sleep }
     ...new Set(
       canonicalQuestList()
         .map((q) => q.packId)
-        .filter((id) => !realPacks.includes(id)),
+        // #1266: Chapter II only; chapters III to X, once published, follow it.
+        .filter((id) => !realPacks.includes(id) && !id.startsWith('expansion-')),
     ),
   ];
   const lastReal = realPacks.at(-1);
+  const published = CHAPTERS.length > 2;
   const prev = '#v2Sky [data-v2-constellation-step="-1"]';
   const next = '#v2Sky [data-v2-constellation-step="1"]';
   const click = (selector) =>
@@ -302,14 +304,18 @@ export async function verifySkyChapterNavigation({ open, send, evaluate, sleep }
     await evaluate(
       `[...v2ChapterMenu.querySelectorAll('.v2-future-chapter strong')].map(e=>e.textContent)`,
     ),
-    ['III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'].map((n) => 'Chapitre ' + n),
+    // #1266: once chapters III to X are published, Chapter III is the next chapter to
+    // open (named in the list) and IV to X wait for the chapter before them.
+    (published ? ['IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'] : ['III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X']).map(
+      (n) => 'Chapitre ' + n,
+    ),
   );
   assert.equal(
     await evaluate(
-      `v2ChapterMenu.querySelectorAll('.v2-future-chapter')[0].textContent.includes('Bientôt')`,
+      `v2ChapterMenu.querySelectorAll('.v2-future-chapter')[0].textContent.includes(${JSON.stringify(published ? 'S’ouvre après le chapitre III' : 'Bientôt')})`,
     ),
     true,
-    'names stay a mystery',
+    published ? 'a closed chapter waits for the one before it' : 'names stay a mystery',
   );
   assert.equal(
     await evaluate(

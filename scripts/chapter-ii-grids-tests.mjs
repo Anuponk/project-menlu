@@ -104,7 +104,12 @@ test('no grid is a copy, even turned or mirrored, of another one or of a Real Sk
   assert.equal(all.length, canonicalQuestCount());
   // Chapter II is published: its grids are compared with the Real Sky ones and with
   // one another, not with their own entry in the catalogue.
-  const published = all.filter((quest) => !quest.packId.startsWith('imaginary-adventure-'));
+  // Chapters III to X, once published, are compared with these by their own audit
+  // (docs/validation/expansion-grids).
+  const published = all.filter(
+    (quest) =>
+      !quest.packId.startsWith('imaginary-adventure-') && !quest.packId.startsWith('expansion-'),
+  );
   assert.equal(published.length, 880);
   const seen = new Map(published.map((quest) => [canonicalSignature(quest.reg), quest.id]));
   for (const quest of quests) {
@@ -120,9 +125,11 @@ test('no grid is a copy, even turned or mirrored, of another one or of a Real Sk
 });
 
 test('the chapter is published as catalogue revision 5, after the Real Sky and without touching it', () => {
-  assert.equal(currentCatalogueOrigin, 5);
   const history = read('../content/catalogue/access-origins.json');
-  const [before, after] = history.catalogues.slice(-2);
+  // Revision 6, the grouped opening of chapters III to X (#1266), only extends revision 5.
+  const opened = history.catalogues.at(-1).expansion ? 1 : 0;
+  assert.equal(currentCatalogueOrigin, 5 + opened);
+  const [before, after] = history.catalogues.slice(-2 - opened, history.catalogues.length - opened);
   assert.deepEqual([before.revision, after.revision], [4, 5]);
   assert.equal(before.quests.length, 880);
   assert.deepEqual(
@@ -139,7 +146,7 @@ test('the chapter is published as catalogue revision 5, after the Real Sky and w
     assert.deepEqual(quest.reg, file.quests[quest.ordinal - 881].reg, quest.id);
     assert.deepEqual(quest.sol, file.quests[quest.ordinal - 881].sol, quest.id);
   }
-  assert.equal(canonicalQuestCount(), 1880);
+  assert.equal(canonicalQuestCount(), 1880 + 8000 * opened);
 });
 
 test('the chapter has its own difficulty scale: Difficile, Expert, Maître', () => {

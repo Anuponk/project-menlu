@@ -91,16 +91,32 @@ if (!process.env.LUMEN_EXPANSION_PREVIEW) {
     assert.equal(broken.loaded(3), false);
   });
 
-  test('with the switch closed the screens draw no drawing of chapters III to X', async () => {
+  test('the screens draw the drawings of chapters III to X only once the switch is open', async () => {
     const { astronomicalIllumination, astronomicalPrimarySvg, expansionDrawing } = await import(
       '../src/ui/astronomical-reference-svg.js'
     );
     const { expansionFigures } = await import('../src/campaign/expansion-figure-store.js');
-    assert.equal(expansionFigures.chapterOf(CONSTELLATION), null);
-    assert.equal(await expansionFigures.ensure(3), false);
-    assert.equal(expansionDrawing(CONSTELLATION, 10, 10), null);
-    assert.equal(astronomicalIllumination({ id: CONSTELLATION }, 10, 10), null);
-    assert.equal(astronomicalPrimarySvg({ id: CONSTELLATION }, 10, 10), '');
+    const open =
+      JSON.parse(
+        fs.readFileSync(
+          new URL('../content/catalogue/expansion-publication.json', import.meta.url),
+          'utf8',
+        ),
+      ).chapters.length > 0;
+    if (open) {
+      // Open: the eight chapters are known, and a drawing waits for its chapter file.
+      assert.equal(expansionFigures.chapterOf(CONSTELLATION), 3);
+      assert.equal(expansionFigures.chapterOf('expansion-c10-p10-k10'), 10);
+      assert.equal(astronomicalPrimarySvg({ id: CONSTELLATION }, 10, 10), '');
+      assert.equal(await expansionFigures.ensure(3), true);
+      assert.notEqual(astronomicalPrimarySvg({ id: CONSTELLATION }, 10, 10), '');
+    } else {
+      assert.equal(expansionFigures.chapterOf(CONSTELLATION), null);
+      assert.equal(await expansionFigures.ensure(3), false);
+      assert.equal(expansionDrawing(CONSTELLATION, 10, 10), null);
+      assert.equal(astronomicalIllumination({ id: CONSTELLATION }, 10, 10), null);
+      assert.equal(astronomicalPrimarySvg({ id: CONSTELLATION }, 10, 10), '');
+    }
     // The real sky is drawn as before.
     assert.match(astronomicalPrimarySvg({ id: 'real-01' }, 3, 7), /^<line class="sky-line /);
   });

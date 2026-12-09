@@ -144,7 +144,11 @@ test('the 88 real constellations: 19 validated, 69 unchanged; the imaginary sky 
     }
   }
   assert.equal(validated, 19);
-  for (const entry of CONTENT_CONSTELLATIONS.filter((c) => !realSky.has(c.packId))) {
+  // Chapters III to X, once published, draw from their own figures fetched per chapter:
+  // expansion-drawings-tests.mjs covers them.
+  for (const entry of CONTENT_CONSTELLATIONS.filter(
+    (c) => !realSky.has(c.packId) && !c.expansion,
+  )) {
     const figure = verifiedAstronomicalFigure(entry);
     assert.equal(figure.imaginary, true, entry.id);
     assert.equal(figure.validated, undefined, entry.id);

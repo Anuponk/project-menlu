@@ -112,7 +112,10 @@ assert.equal(picture.join('').replace(/[^a-z]/g, '').length, 1, 'One differing c
 const baseline = JSON.parse(
   fs.readFileSync(new URL('../docs/validation/catalogue-diversity-1175.json', import.meta.url)),
 );
-const baselineQuests = canonicalQuestListForRevision(2);
+// Chapters III to X (#1266) came long after this baseline: they are left out of it.
+const baselineQuests = canonicalQuestListForRevision(2).filter(
+  (quest) => !quest.packId.startsWith('expansion-'),
+);
 const baselineById = new Map(baselineQuests.map((quest) => [quest.id, quest]));
 assert.equal(baseline.grids, baselineQuests.length);
 assert.deepEqual(baseline.thresholds, JSON.parse(JSON.stringify(SIMILARITY_THRESHOLDS)));

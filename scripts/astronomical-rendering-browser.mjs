@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {CONTENT_CONSTELLATIONS,CONTENT_PACKS} from '../src/campaign/content.js';
+// #1266: chapters I and II carry the astronomical and imaginary figures checked here;
+// chapters III to X, once published, are covered by expansion-drawings-tests.mjs.
+const HISTORICAL_PACKS=CONTENT_PACKS.filter(p=>!p.id.startsWith('expansion-'));
 import {canonicalQuestList} from '../src/campaign/canonical-quests.js';
 import {verifiedAstronomicalFigure} from '../src/ui/astronomical-catalogue.js';
 import {navigateAndWait,acknowledgeLearningMilestones,openV2Constellation} from './cdp-client.mjs';
@@ -49,7 +52,7 @@ export async function verifyAstronomicalRendering({send,evaluate},baseUrl){
   // First adventure, then one › step per adventure (all are started, hence accessible).
   await evaluate(`(async()=>{const wait=ms=>new Promise(r=>setTimeout(r,ms)),sky=document.getElementById('v2Sky');if(sky.dataset.mode==='detail'){sky.querySelector('.v2-detail-back').click();await wait(60)}
    for(let i=0;i<20;i++){const b=sky.querySelector('[data-v2-step="-1"]');if(!b||b.disabled)break;b.click();await wait(40)}})()`,true);
-  for(const [index,pack] of CONTENT_PACKS.entries()){
+  for(const [index,pack] of HISTORICAL_PACKS.entries()){
    if(index)await evaluate(`(async()=>{const next=()=>document.querySelector('#v2Sky [data-v2-step="1"]').click();
     next();if(document.getElementById('v2Sky').dataset.mode==='chapter')next();
     await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))})()`,true);
@@ -73,7 +76,7 @@ export async function verifyAstronomicalRendering({send,evaluate},baseUrl){
     checked.push({id:entry.id,iau:verifiedAstronomicalFigure(entry).iau,overview,detail});
    }
   }
-  assert.equal(checked.length,CONTENT_CONSTELLATIONS.length);
+  assert.equal(checked.length,CONTENT_CONSTELLATIONS.filter(c=>!c.expansion).length);
   results.push({width,height,checked});
  }
  assert.equal(await evaluate('JSON.stringify(lumenDiagnostics.snapshot().progress)'),before,'Astronomy browsing cannot change achievements or balances');
