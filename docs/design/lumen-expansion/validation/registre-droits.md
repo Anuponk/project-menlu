@@ -230,6 +230,10 @@ Chaque ligne donne le texte avant et après. Les noms de constellations n'ont pa
 - **sources** — avant : MIT : Edward Lorenz et la théorie du chaos <https://news.mit.edu/2008/obit-lorenz-0416>
 - **sources** — après : MIT : aux origines de la théorie du chaos <https://news.mit.edu/2008/obit-lorenz-0416>
 
+### C09-A03-K06 — Pendule sans aiguilles (remplace « Horloge fondante »)
+
+- **motif** : le nom, le résumé (« une horloge se plie autour du bord d'un meuble comme si elle était de cire ») et la région (« Heures Molles ») évoquaient de trop près un tableau du XXe siècle encore protégé. Constellation remplacée entièrement après la fusion de #1270 : nouveau nom, nouveau tracé (pendule de parquet au cadran vide), nouveaux textes. Le nom d'étoile « Moitié de Minuit » est conservé.
+
 ## 3. Provenance des sources factuelles
 
 199 liens pour 198 rubriques factuelles, tous en `https`. Principaux domaines : fr.wikipedia.org (52), whc.unesco.org (30), metmuseum.org (12), nobelprize.org (9), science.nasa.gov (9), collection.sciencemuseumgroup.org.uk (8), archeologie.culture.gouv.fr (6), loc.gov (4).

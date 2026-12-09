@@ -1,0 +1,36 @@
+{
+ "chapter": 3,
+ "note": "Noms traduits, dans l'ordre de jeu (adventureOrder). Dix aventures de dix constellations par langue.",
+ "en": {
+  "title": "The Completely Bonkers Sky",
+  "adventures": ["Wacky Animals", "Unlikely Objects", "Cosmic Kitchen", "Useless Inventions", "Ridiculous Monsters", "Absurd Jobs", "Silly Sports", "Zany Transport", "Moody Weather", "Utter Nonsense"],
+  "names": [
+   ["Cosmic Duck", "Gloomy Unicorn", "Moustached Octopus", "Astronaut Llama", "Penguin in Flip-Flops", "Supersonic Snail", "Folding Giraffe", "Prophet Hamster", "Vegetarian Crocodile", "Invisible Cat"],
+   ["Lost Sock", "Intergalactic Toaster", "Teapot of Doom", "Leaky Umbrella", "Sleepless Alarm Clock", "Royal Toothbrush", "Bottomless Suitcase", "Runaway Remote", "Flying Trolley", "Three-Legged Chair"],
+   ["Supreme Gherkin", "Flying Banana", "Royal Potato", "Square Pizza", "Lunar Croissant", "Endless Spaghetti", "Singing Cheese", "Philosopher Egg", "Comet Soup", "Indestructible Biscuit"],
+   ["Water-Folding Machine", "Wind-Powered Fan", "Silent Alarm Clock", "Glasses for Moles", "Horizontal Ladder", "Sat Nav for Fish", "Cloud Vacuum", "Silence Printer", "Clock Without Hours", "Time-Wasting Machine"],
+   ["Dragon with a Cold", "Toothless Vampire", "Shy Ghost", "Shivering Yeti", "Short-Sighted Cyclops", "Unravelled Mummy", "Tiny Ogre", "Bald Werewolf", "Kraken in a Rubber Ring", "Polite Troll"],
+   ["Comet Hairdresser", "Lunar Plumber", "Black Hole Postman", "Pebble Tamer", "Gardener of the Void", "Dream Accountant", "Thunder Tuner", "Night Painter", "Rainbow Repairer", "Nap Inspector"],
+   ["Meteorite Curling", "Motionless Marathon", "Ball-Free Tennis", "Swimming in the Void", "Deep Jump", "Sock Throw", "Three-Goal Football", "Square Cycling", "Skiing on Saturn", "Napping Championship"],
+   ["Late Flying Carpet", "Sailing Bathtub", "Jet Scooter", "Living-Room Submarine", "Bus on Legs", "Wrong-Way Tandem", "Express Wheelbarrow", "Motor Shoe", "Sledge with a Parasol", "Pedal Saucer"],
+   ["Cloud with Drawers", "Knotted Rainbow", "Shivering Thermometer", "Undecided Weathervane", "Square Snowflake", "Tornado in Slippers", "Sun in a Nightcap", "Storm in a Jar", "Lying Barometer", "Summer Snowman"],
+   ["King of Wednesday", "Republic of Cushions", "Cardboard Moon", "Cloud on Wheels", "Self-Governing Moustache", "Round Triangle", "Door Without a Wall", "Luminous Shadow", "End of the Beginning", "Grand Bazaar"]
+  ]
+ },
+ "es": {
+  "title": "El cielo completamente chiflado",
+  "adventures": ["Animales chiflados", "Objetos improbables", "Cocina cósmica", "Inventos inútiles", "Monstruos ridículos", "Oficios absurdos", "Deportes disparatados", "Transportes estrafalarios", "Tiempo caprichoso", "Puro disparate"],
+  "names": [
+   ["Pato cósmico", "Unicornio deprimido", "Pulpo con bigote", "Llama astronauta", "Pingüino en chanclas", "Caracol supersónico", "Jirafa plegable", "Hámster profeta", "Cocodrilo vegetariano", "Gato invisible"],
+   ["Calcetín perdido", "Tostadora intergaláctica", "Tetera del apocalipsis", "Paraguas agujereado", "Despertador insomne", "Cepillo de dientes real", "Maleta sin fondo", "Mando a distancia fugitivo", "Carrito volador", "Silla de tres patas"],
+   ["Pepinillo supremo", "Plátano volador", "Patata real", "Pizza cuadrada", "Cruasán lunar", "Espagueti infinito", "Queso cantarín", "Huevo filósofo", "Sopa de cometa", "Galleta indestructible"],
+   ["Máquina de doblar agua", "Ventilador de viento", "Despertador silencioso", "Gafas para topos", "Escalera horizontal", "GPS para peces", "Aspiradora de nubes", "Impresora de silencio", "Reloj sin hora", "Máquina de perder el tiempo"],
+   ["Dragón resfriado", "Vampiro sin dientes", "Fantasma tímido", "Yeti friolero", "Cíclope miope", "Momia desenrollada", "Ogro minúsculo", "Hombre lobo calvo", "Kraken con flotador", "Trol educado"],
+   ["Peluquero de cometas", "Fontanero lunar", "Cartero de agujeros negros", "Domador de piedras", "Jardinero del vacío", "Contable de sueños", "Afinador de truenos", "Pintor de noche", "Reparador de arcoíris", "Inspector de siestas"],
+   ["Curling de meteoritos", "Maratón inmóvil", "Tenis sin pelota", "Natación en el vacío", "Salto de profundidad", "Lanzamiento de calcetín", "Fútbol de tres porterías", "Ciclismo cuadrado", "Esquí en Saturno", "Campeonato de siesta"],
+   ["Alfombra voladora con retraso", "Bañera de vela", "Patinete a reacción", "Submarino de salón", "Autobús con patas", "Tándem a contramano", "Carretilla exprés", "Zapato a motor", "Trineo con sombrilla", "Platillo a pedales"],
+   ["Nube con cajones", "Arcoíris anudado", "Termómetro friolero", "Veleta indecisa", "Copo cuadrado", "Tornado en zapatillas", "Sol con gorro de dormir", "Tormenta en tarro", "Barómetro mentiroso", "Muñeco de nieve veraniego"],
+   ["Rey del miércoles", "República de los cojines", "Luna de cartón", "Nube con ruedas", "Bigote autónomo", "Triángulo redondo", "Puerta sin pared", "Sombra luminosa", "Fin del principio", "Gran Bazar"]
+  ]
+ }
+}

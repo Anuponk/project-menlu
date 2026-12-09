@@ -1,0 +1,206 @@
+{
+ "schema": "lumen-expansion-manifest-v1",
+ "status": "staging-only",
+ "files": [
+  {
+   "name": "chapter-03.json",
+   "bytes": 17480,
+   "sha256": "e80eb922c6d4d65721bc4de42df204900b11485deae343b865bc36163f7ac6c8"
+  },
+  {
+   "name": "chapter-03-cards.fr.json",
+   "bytes": 118007,
+   "sha256": "4d84b0b5c01e3040a7575dc5600121b291500a5048c3c116e106da5c7c41c6d5"
+  },
+  {
+   "name": "chapter-03-figures.json",
+   "bytes": 104005,
+   "sha256": "7435bfda78cab0667a0191555150c22f1155dfd561b1a272b7a24b065c3de45f"
+  },
+  {
+   "name": "chapter-03-names.json",
+   "bytes": 10991,
+   "sha256": "f1a9496a2c07acaa402389246422ddd9fffa93c4b92793d6c753ec949eca6a3d"
+  },
+  {
+   "name": "chapter-03-celebrations.fr.json",
+   "bytes": 8497,
+   "sha256": "6f9d28fccd413eccefefd0c9a01a14595aea8d5aa400c461012d95dc3f4cafa8"
+  },
+  {
+   "name": "chapter-04.json",
+   "bytes": 18336,
+   "sha256": "9844f3405ce9e3e0046cff6a8bea4f0236f1b885b1d36d053316181dac847384"
+  },
+  {
+   "name": "chapter-04-cards.fr.json",
+   "bytes": 135240,
+   "sha256": "74a26547b3efb6ef6f3444403612121ee0c8c5018d3b8526b5f19f29436b15d2"
+  },
+  {
+   "name": "chapter-04-figures.json",
+   "bytes": 99276,
+   "sha256": "5b969b5e20529b758f0eb55325b715797c1854d6866381d2ca57c6c02d82008f"
+  },
+  {
+   "name": "chapter-04-names.json",
+   "bytes": 11821,
+   "sha256": "95184269d15800ab626bbc727734dc0c5ffe8f9a134e3c47786eea1645f60b33"
+  },
+  {
+   "name": "chapter-04-celebrations.fr.json",
+   "bytes": 8450,
+   "sha256": "b1a8b69965e549308730aca7194799722acbf3cf6caa995bfb852d0acf5c9125"
+  },
+  {
+   "name": "chapter-05.json",
+   "bytes": 18298,
+   "sha256": "266ed72530181c68a2f1cdb4cfe3ed36db033d5c54841aca1f27a6239f3dc5b9"
+  },
+  {
+   "name": "chapter-05-cards.fr.json",
+   "bytes": 120340,
+   "sha256": "1cf2353a7e329ea74e14573e65707d372a145f31e8f952b3da111ea5e8f17d3f"
+  },
+  {
+   "name": "chapter-05-figures.json",
+   "bytes": 93009,
+   "sha256": "7a2bdaeac6bfab4e5c8fea2a4249e6b524551cf5a58102e7fff842d89c1fa957"
+  },
+  {
+   "name": "chapter-05-names.json",
+   "bytes": 12069,
+   "sha256": "e730d2f8a13478edb8020b8f25998bbfe20ce642d11c03c5ac629517b300427c"
+  },
+  {
+   "name": "chapter-05-celebrations.fr.json",
+   "bytes": 8350,
+   "sha256": "d196f0f426126aec7c2df5b638c3f3fe9688359531c41079794cc4196902f715"
+  },
+  {
+   "name": "chapter-06.json",
+   "bytes": 18285,
+   "sha256": "d1d6f3289ebe6be480d1a85bbef7d025b42fb5eced5c3f9a8a76e68a7e11ef9a"
+  },
+  {
+   "name": "chapter-06-cards.fr.json",
+   "bytes": 129020,
+   "sha256": "657ca8be5d29370bf3e4954d20cb3dd4d5eab2f754ad1f6cff3e52d13febfa40"
+  },
+  {
+   "name": "chapter-06-figures.json",
+   "bytes": 104390,
+   "sha256": "f5dd34075ae6df3b77eeeeeaca33d08563205b87e766b4e9e62c365097e4a7cd"
+  },
+  {
+   "name": "chapter-06-names.json",
+   "bytes": 11973,
+   "sha256": "e39e04295fe842f5ff0ce12b1d389ac892cefb8271e8861b237d71ed39491963"
+  },
+  {
+   "name": "chapter-06-celebrations.fr.json",
+   "bytes": 8391,
+   "sha256": "38c9dd6ab4e47e87039566d81282eacf9111ff0a01afb67c8c2ed93c53418c11"
+  },
+  {
+   "name": "chapter-07.json",
+   "bytes": 19304,
+   "sha256": "91b94d12bfe53016372c4ae4d05c72a22764a451970ac9e1578e6fc48622fe2e"
+  },
+  {
+   "name": "chapter-07-cards.fr.json",
+   "bytes": 125340,
+   "sha256": "83c467d7662a150d7d03977c8e05b2268f7aa63ff11db9c74bc767524162df86"
+  },
+  {
+   "name": "chapter-07-figures.json",
+   "bytes": 90581,
+   "sha256": "5a6dacba291598bddad95e02df0ec49ac960d87b3f4fdfdbcadfd54c5759fb88"
+  },
+  {
+   "name": "chapter-07-names.json",
+   "bytes": 12800,
+   "sha256": "597181e5bc1496deee10ee9e8f3e043bd61df4e0a823844c3c1d7806cf9ab1d3"
+  },
+  {
+   "name": "chapter-07-celebrations.fr.json",
+   "bytes": 8351,
+   "sha256": "98be6a22c11bd3c3325d01d3302a7e00dcf6fe42b9fbbc0b3ef8085655ee01e9"
+  },
+  {
+   "name": "chapter-08.json",
+   "bytes": 19224,
+   "sha256": "38a3c4e8ac8aa2791d1787f92d1a7f24363e792f742bf409dd751c0f62905e53"
+  },
+  {
+   "name": "chapter-08-cards.fr.json",
+   "bytes": 135476,
+   "sha256": "c80e4cd2cc1cf4f12a3483aaabf28fb0227050434bfa8c87af431ec9ced9ad87"
+  },
+  {
+   "name": "chapter-08-figures.json",
+   "bytes": 93989,
+   "sha256": "da95bbd7ce08e6d1be94478f5852a02efcea3bad079478bbabb065a06b377935"
+  },
+  {
+   "name": "chapter-08-names.json",
+   "bytes": 12547,
+   "sha256": "6e4c5194e7ee616318ddf5c8b826122d9c4b9ad0ad72159fa71a39ad1449f87a"
+  },
+  {
+   "name": "chapter-08-celebrations.fr.json",
+   "bytes": 8358,
+   "sha256": "6be9a09a76febf5c6e89726690c7b113da6ecf3f7a783572abbcc06d2891d926"
+  },
+  {
+   "name": "chapter-09.json",
+   "bytes": 18536,
+   "sha256": "21ae893e680f4ec2bb91d74f6471ee1aeaeb62462a0e242a2485cd288d2f6aa8"
+  },
+  {
+   "name": "chapter-09-cards.fr.json",
+   "bytes": 115891,
+   "sha256": "3a3f4f5d37e51aeaab183dfabffd5fed9c9f057844e0fd11fdc5a123361e84f8"
+  },
+  {
+   "name": "chapter-09-figures.json",
+   "bytes": 93556,
+   "sha256": "c14f7e8bb78483529c8ea0619dd480a271864ce76c2d5ba2d6f1b5b5a445b1bb"
+  },
+  {
+   "name": "chapter-09-names.json",
+   "bytes": 11934,
+   "sha256": "2c9c9c7f76428509c844bf4027aeb1089c598b3e1fe1d7040a53b90cc5c5ef65"
+  },
+  {
+   "name": "chapter-09-celebrations.fr.json",
+   "bytes": 8348,
+   "sha256": "741b737c1e5bd2f7cea46ba098d82242c1307b46fe207d9afdaf5469c0624f1a"
+  },
+  {
+   "name": "chapter-10.json",
+   "bytes": 19137,
+   "sha256": "63ec85e4f387e991b907059194b40d214884090f2609b57e554c90297a99a84a"
+  },
+  {
+   "name": "chapter-10-cards.fr.json",
+   "bytes": 129608,
+   "sha256": "5a3cb38becd2dd0f36322bdeae534db690035aec7bb783b7a768d114d7f4dc8e"
+  },
+  {
+   "name": "chapter-10-figures.json",
+   "bytes": 104599,
+   "sha256": "e9afff756e6a12c3265b20fd61e99551b7e2499e21a2c1d82a68431ef46eaa32"
+  },
+  {
+   "name": "chapter-10-names.json",
+   "bytes": 12337,
+   "sha256": "c58ecf9ac99b227e818e86cec1fb029589002b821c8031fef92264039dd345c2"
+  },
+  {
+   "name": "chapter-10-celebrations.fr.json",
+   "bytes": 8675,
+   "sha256": "caaa72884ea08b87d0f4121743c1d30960357cd918ebf46e646f3deecdcfdd50"
+  }
+ ]
+}

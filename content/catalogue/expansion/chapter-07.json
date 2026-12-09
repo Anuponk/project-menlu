@@ -1,0 +1,695 @@
+{
+ "schema": "lumen-expansion-catalogue-v1",
+ "status": "staging-only",
+ "chapter": 7,
+ "note": "Built by scripts/build-expansion-catalogue.mjs from docs/design/lumen-expansion. Do not edit: change the design masters. Not published, not imported by the game.",
+ "id": "chapter-07",
+ "number": 7,
+ "title": "Le tour du monde céleste",
+ "eyebrow": "Un carnet de routes sans frontières",
+ "intro": "La carte s’inspire de lieux bien réels, mais aucun pays n’est réduit à un symbole. Les histoires ajoutent au monde une seconde géographie, celle de la nuit.",
+ "opening": "Un trait turquoise suit un rivage abstrait et glisse vers un carnet ouvert. Les dix étapes sont des onglets lisibles plutôt qu’une carte politique.",
+ "finale": "Les dix feuillets se posent dans un carnet circulaire. Aucun continent n’occupe le centre : c’est la route qui relie les pages.",
+ "next": "Choisir une époque",
+ "colors": [
+  "#7ef0c2",
+  "#75d6ed"
+ ],
+ "sky": {
+  "id": "expansion-sky-07",
+  "kind": "imaginary",
+  "label": "Le tour du monde céleste"
+ },
+ "adventures": [
+  {
+   "id": "expansion-c07-p01",
+   "designId": "C07-A01",
+   "skyId": "expansion-sky-07",
+   "kind": "addon",
+   "access": "premium",
+   "position": 1,
+   "displayName": "Europe",
+   "shortDescription": "L'Europe de nuit se feuillette comme un atlas de poche : vert pin sur turquoise d'encre, laiton pâle sur les passages. Les arches et les reflets alternent avec des silhouettes subitement hautes ; aucun dessin n'est une carte politique.",
+   "colors": [
+    "#60E7BE",
+    "#B7E7DA"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c07-p01-k01",
+     "designId": "C07-A01-K01",
+     "name": "La Dame de fer"
+    },
+    {
+     "id": "expansion-c07-p01-k02",
+     "designId": "C07-A01-K02",
+     "name": "La Barque sans chaussée"
+    },
+    {
+     "id": "expansion-c07-p01-k03",
+     "designId": "C07-A01-K03",
+     "name": "Le Drakkar du sillage"
+    },
+    {
+     "id": "expansion-c07-p01-k04",
+     "designId": "C07-A01-K04",
+     "name": "Le Phare de basalte"
+    },
+    {
+     "id": "expansion-c07-p01-k05",
+     "designId": "C07-A01-K05",
+     "name": "La Serre en vitrail"
+    },
+    {
+     "id": "expansion-c07-p01-k06",
+     "designId": "C07-A01-K06",
+     "name": "Le Viaduc en lacet"
+    },
+    {
+     "id": "expansion-c07-p01-k07",
+     "designId": "C07-A01-K07",
+     "name": "L’Alpage aux quatre cloches"
+    },
+    {
+     "id": "expansion-c07-p01-k08",
+     "designId": "C07-A01-K08",
+     "name": "Le Moulin des Polders"
+    },
+    {
+     "id": "expansion-c07-p01-k09",
+     "designId": "C07-A01-K09",
+     "name": "La Dentelle du granit"
+    },
+    {
+     "id": "expansion-c07-p01-k10",
+     "designId": "C07-A01-K10",
+     "name": "Le Lion de la rose"
+    }
+   ]
+  },
+  {
+   "id": "expansion-c07-p02",
+   "designId": "C07-A02",
+   "skyId": "expansion-sky-07",
+   "kind": "addon",
+   "access": "premium",
+   "position": 2,
+   "displayName": "Afrique",
+   "shortDescription": "Vert feuille, jade sec et une lueur de cuivre sous les ombres. Les tracés mêlent eau, arbres, relief et architecture sans faire d'un continent un décor uniforme. Les repères géographiques dans les notes réelles restent distincts de la fiction.",
+   "colors": [
+    "#7AE799",
+    "#E9C077"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c07-p02-k01",
+     "designId": "C07-A02-K01",
+     "name": "Le Sablier de Gizeh"
+    },
+    {
+     "id": "expansion-c07-p02-k02",
+     "designId": "C07-A02-K02",
+     "name": "La Main de l'Okavango"
+    },
+    {
+     "id": "expansion-c07-p02-k03",
+     "designId": "C07-A02-K03",
+     "name": "L'Acacia qui partage"
+    },
+    {
+     "id": "expansion-c07-p02-k04",
+     "designId": "C07-A02-K04",
+     "name": "Le Toit aux pluies neuves"
+    },
+    {
+     "id": "expansion-c07-p02-k05",
+     "designId": "C07-A02-K05",
+     "name": "Le Baobab aux poches d'aube"
+    },
+    {
+     "id": "expansion-c07-p02-k06",
+     "designId": "C07-A02-K06",
+     "name": "Le Rideau de l'eau debout"
+    },
+    {
+     "id": "expansion-c07-p02-k07",
+     "designId": "C07-A02-K07",
+     "name": "L'Oiseau de la grande enceinte"
+    },
+    {
+     "id": "expansion-c07-p02-k08",
+     "designId": "C07-A02-K08",
+     "name": "Le Pont des dunes"
+    },
+    {
+     "id": "expansion-c07-p02-k09",
+     "designId": "C07-A02-K09",
+     "name": "La Voile aux clous"
+    },
+    {
+     "id": "expansion-c07-p02-k10",
+     "designId": "C07-A02-K10",
+     "name": "Le Tambour de la faille"
+    }
+   ]
+  },
+  {
+   "id": "expansion-c07-p03",
+   "designId": "C07-A03",
+   "skyId": "expansion-sky-07",
+   "kind": "addon",
+   "access": "premium",
+   "position": 3,
+   "displayName": "Asie",
+   "shortDescription": "Jade profond, turquoise laqué et une touche de pervenche. L'eau et l'ombre dessinent les trajets, mais les portes restent des objets singuliers, aux proportions propres ; l'aventure ne mélange pas les références de pays différents en un motif prétendument traditionnel.",
+   "colors": [
+    "#7EE9C9",
+    "#B3BEFF"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c07-p03-k01",
+     "designId": "C07-A03-K01",
+     "name": "La Porte du Soleil levant"
+    },
+    {
+     "id": "expansion-c07-p03-k02",
+     "designId": "C07-A03-K02",
+     "name": "Le Dôme de la lettre blanche"
+    },
+    {
+     "id": "expansion-c07-p03-k03",
+     "designId": "C07-A03-K03",
+     "name": "Les Îlots en équilibre"
+    },
+    {
+     "id": "expansion-c07-p03-k04",
+     "designId": "C07-A03-K04",
+     "name": "La Racine aux cinq seuils"
+    },
+    {
+     "id": "expansion-c07-p03-k05",
+     "designId": "C07-A03-K05",
+     "name": "La Tuile du carrefour"
+    },
+    {
+     "id": "expansion-c07-p03-k06",
+     "designId": "C07-A03-K06",
+     "name": "La Rizière des escaliers de pluie"
+    },
+    {
+     "id": "expansion-c07-p03-k07",
+     "designId": "C07-A03-K07",
+     "name": "La Tente du vent retourné"
+    },
+    {
+     "id": "expansion-c07-p03-k08",
+     "designId": "C07-A03-K08",
+     "name": "Le Toit qui cisèle l'eau"
+    },
+    {
+     "id": "expansion-c07-p03-k09",
+     "designId": "C07-A03-K09",
+     "name": "Le Calao à deux becs"
+    },
+    {
+     "id": "expansion-c07-p03-k10",
+     "designId": "C07-A03-K10",
+     "name": "La Lanterne aux ruelles cousues"
+    }
+   ]
+  },
+  {
+   "id": "expansion-c07-p04",
+   "designId": "C07-A04",
+   "skyId": "expansion-sky-07",
+   "kind": "addon",
+   "access": "premium",
+   "position": 4,
+   "displayName": "Amérique du Nord",
+   "shortDescription": "Bleu rivière, vert cèdre puis une pointe de terre rouge aux horizons ouverts. Les lignes fortes prennent souvent tout l'écran : vallées qui s'ouvrent, colonnes et profils décentrés. Les sources réelles disent où regarder, pas comment inventer des peuples.",
+   "colors": [
+    "#69DBCA",
+    "#F2A67E"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c07-p04-k01",
+     "designId": "C07-A04-K01",
+     "name": "Le Canyon des pages ouvertes"
+    },
+    {
+     "id": "expansion-c07-p04-k02",
+     "designId": "C07-A04-K02",
+     "name": "Le Geyser qui attend son tour"
+    },
+    {
+     "id": "expansion-c07-p04-k03",
+     "designId": "C07-A04-K03",
+     "name": "Le Séquoia de la fenêtre haute"
+    },
+    {
+     "id": "expansion-c07-p04-k04",
+     "designId": "C07-A04-K04",
+     "name": "Le Monarque aux deux rives"
+    },
+    {
+     "id": "expansion-c07-p04-k05",
+     "designId": "C07-A04-K05",
+     "name": "La Feuille aux nervures indociles"
+    },
+    {
+     "id": "expansion-c07-p04-k06",
+     "designId": "C07-A04-K06",
+     "name": "Le Cénote sous la paupière"
+    },
+    {
+     "id": "expansion-c07-p04-k07",
+     "designId": "C07-A04-K07",
+     "name": "Le Homard géomètre"
+    },
+    {
+     "id": "expansion-c07-p04-k08",
+     "designId": "C07-A04-K08",
+     "name": "Les Balcons au clairon muet"
+    },
+    {
+     "id": "expansion-c07-p04-k09",
+     "designId": "C07-A04-K09",
+     "name": "Le Colibri à l'épingle"
+    },
+    {
+     "id": "expansion-c07-p04-k10",
+     "designId": "C07-A04-K10",
+     "name": "L'Île du crabier"
+    }
+   ]
+  },
+  {
+   "id": "expansion-c07-p05",
+   "designId": "C07-A05",
+   "skyId": "expansion-sky-07",
+   "kind": "addon",
+   "access": "premium",
+   "position": 5,
+   "displayName": "Amérique du Sud",
+   "shortDescription": "Vert humide, turquoise de montagne et rose de sel. Les silhouettes alternent étagement, grands blancs graphiques et animaux de profil. La carte ne fait jamais d’un animal ou d’un monument le résumé d'un peuple.",
+   "colors": [
+    "#70E3A9",
+    "#F3A8C6"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c07-p05-k01",
+     "designId": "C07-A05-K01",
+     "name": "Les Degrés de Machu Picchu"
+    },
+    {
+     "id": "expansion-c07-p05-k02",
+     "designId": "C07-A05-K02",
+     "name": "Le Masque de la baie en fête"
+    },
+    {
+     "id": "expansion-c07-p05-k03",
+     "designId": "C07-A05-K03",
+     "name": "L'Araignée du désert blanc"
+    },
+    {
+     "id": "expansion-c07-p05-k04",
+     "designId": "C07-A05-K04",
+     "name": "La Tortue au dos de lave"
+    },
+    {
+     "id": "expansion-c07-p05-k05",
+     "designId": "C07-A05-K05",
+     "name": "Le Miroir de sel"
+    },
+    {
+     "id": "expansion-c07-p05-k06",
+     "designId": "C07-A05-K06",
+     "name": "La Grande Feuille de l'eau"
+    },
+    {
+     "id": "expansion-c07-p05-k07",
+     "designId": "C07-A05-K07",
+     "name": "La Lunette des nuits sèches"
+    },
+    {
+     "id": "expansion-c07-p05-k08",
+     "designId": "C07-A05-K08",
+     "name": "Le Funiculaire des toits bleus"
+    },
+    {
+     "id": "expansion-c07-p05-k09",
+     "designId": "C07-A05-K09",
+     "name": "Le Capybara à l'horizon bas"
+    },
+    {
+     "id": "expansion-c07-p05-k10",
+     "designId": "C07-A05-K10",
+     "name": "Le Collier des chutes d'Iguazú"
+    }
+   ]
+  },
+  {
+   "id": "expansion-c07-p06",
+   "designId": "C07-A06",
+   "skyId": "expansion-sky-07",
+   "kind": "addon",
+   "access": "premium",
+   "position": 6,
+   "displayName": "Océanie",
+   "shortDescription": "Écume pâle, jade limpide et indigo de navigation. On alterne coques minces, formes littorales courbes et profils animaux plus compacts. Les voyages inventés ne reproduisent pas les itinéraires ni les savoirs réservés de communautés réelles.",
+   "colors": [
+    "#6BEDD7",
+    "#D2F5EF"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c07-p06-k01",
+     "designId": "C07-A06-K01",
+     "name": "Les Coques du port de Sydney"
+    },
+    {
+     "id": "expansion-c07-p06-k02",
+     "designId": "C07-A06-K02",
+     "name": "Le Corail aux fenêtres bleues"
+    },
+    {
+     "id": "expansion-c07-p06-k03",
+     "designId": "C07-A06-K03",
+     "name": "Le Kiwi et la plume de nuit"
+    },
+    {
+     "id": "expansion-c07-p06-k04",
+     "designId": "C07-A06-K04",
+     "name": "La Fougère à spirale ouverte"
+    },
+    {
+     "id": "expansion-c07-p06-k05",
+     "designId": "C07-A06-K05",
+     "name": "Le Veilleur de l'îlot de pierre"
+    },
+    {
+     "id": "expansion-c07-p06-k06",
+     "designId": "C07-A06-K06",
+     "name": "Le Fjord de la barque-écho"
+    },
+    {
+     "id": "expansion-c07-p06-k07",
+     "designId": "C07-A06-K07",
+     "name": "L'Ornithorynque des petits remous"
+    },
+    {
+     "id": "expansion-c07-p06-k08",
+     "designId": "C07-A06-K08",
+     "name": "Le Balancier des étoiles basses"
+    },
+    {
+     "id": "expansion-c07-p06-k09",
+     "designId": "C07-A06-K09",
+     "name": "Les Dômes aux rayures de miel"
+    },
+    {
+     "id": "expansion-c07-p06-k10",
+     "designId": "C07-A06-K10",
+     "name": "Le Bénitier qui bâille"
+    }
+   ]
+  },
+  {
+   "id": "expansion-c07-p07",
+   "designId": "C07-A07",
+   "skyId": "expansion-sky-07",
+   "kind": "addon",
+   "access": "premium",
+   "position": 7,
+   "displayName": "Régions polaires",
+   "shortDescription": "Vert d’aurore sur blanc bleuté et presque toute la place laissée au noir. La limite eau-air est volontairement visible dans les dessins concernés ; les cinq repères arctiques et les cinq repères antarctiques du parcours ne sont pas présentés comme une carte.",
+   "colors": [
+    "#85F4DA",
+    "#ADCAFF"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c07-p07-k01",
+     "designId": "C07-A07-K01",
+     "name": "L’Aurore à l’ourlet pâle"
+    },
+    {
+     "id": "expansion-c07-p07-k02",
+     "designId": "C07-A07-K02",
+     "name": "Le Narval du trait unique"
+    },
+    {
+     "id": "expansion-c07-p07-k03",
+     "designId": "C07-A07-K03",
+     "name": "Le Versant caché de l'iceberg"
+    },
+    {
+     "id": "expansion-c07-p07-k04",
+     "designId": "C07-A07-K04",
+     "name": "Le Renard dans la neige oblique"
+    },
+    {
+     "id": "expansion-c07-p07-k05",
+     "designId": "C07-A07-K05",
+     "name": "Le Soleil à ras de banquise"
+    },
+    {
+     "id": "expansion-c07-p07-k06",
+     "designId": "C07-A07-K06",
+     "name": "Le Manchot de l'intervalle"
+    },
+    {
+     "id": "expansion-c07-p07-k07",
+     "designId": "C07-A07-K07",
+     "name": "La Carotte aux bulles anciennes"
+    },
+    {
+     "id": "expansion-c07-p07-k08",
+     "designId": "C07-A07-K08",
+     "name": "Le Pétrel dans le jour blanc"
+    },
+    {
+     "id": "expansion-c07-p07-k09",
+     "designId": "C07-A07-K09",
+     "name": "La Fente du dernier câble"
+    },
+    {
+     "id": "expansion-c07-p07-k10",
+     "designId": "C07-A07-K10",
+     "name": "Le Sous-glace aux marches d'ombre"
+    }
+   ]
+  },
+  {
+   "id": "expansion-c07-p08",
+   "designId": "C07-A09",
+   "skyId": "expansion-sky-07",
+   "kind": "addon",
+   "access": "premium",
+   "position": 8,
+   "displayName": "Montagnes et volcans",
+   "shortDescription": "Bleu de roche froide et orange de lave. Dix reliefs réels, chacun reconnu par un détail qui n'appartient qu'à lui : un fil de drapeaux, un reflet, une nappe de nuage, un trépied de géomètre. Les altitudes sont sourcées ; les histoires, elles, sont inventées et le disent.",
+   "colors": [
+    "#B8C7E8",
+    "#FF9D5C"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c07-p08-k01",
+     "designId": "C07-A09-K01",
+     "name": "Le Fil de drapeaux de l'Everest"
+    },
+    {
+     "id": "expansion-c07-p08-k02",
+     "designId": "C07-A09-K02",
+     "name": "Le Reflet du mont Fuji"
+    },
+    {
+     "id": "expansion-c07-p08-k03",
+     "designId": "C07-A09-K03",
+     "name": "Le Condor de l'Aconcagua"
+    },
+    {
+     "id": "expansion-c07-p08-k04",
+     "designId": "C07-A09-K04",
+     "name": "Les Coulées de l'Etna"
+    },
+    {
+     "id": "expansion-c07-p08-k05",
+     "designId": "C07-A09-K05",
+     "name": "La Corne du Cervin"
+    },
+    {
+     "id": "expansion-c07-p08-k06",
+     "designId": "C07-A09-K06",
+     "name": "Le Bouclier du Mauna Kea"
+    },
+    {
+     "id": "expansion-c07-p08-k07",
+     "designId": "C07-A09-K07",
+     "name": "La Ribambelle des Puys"
+    },
+    {
+     "id": "expansion-c07-p08-k08",
+     "designId": "C07-A09-K08",
+     "name": "Le Feu de nuit du Stromboli"
+    },
+    {
+     "id": "expansion-c07-p08-k09",
+     "designId": "C07-A09-K09",
+     "name": "La Nappe de la montagne de la Table"
+    },
+    {
+     "id": "expansion-c07-p08-k10",
+     "designId": "C07-A09-K10",
+     "name": "Le Trépied du mont Blanc"
+    }
+   ]
+  },
+  {
+   "id": "expansion-c07-p09",
+   "designId": "C07-A10",
+   "skyId": "expansion-sky-07",
+   "kind": "addon",
+   "access": "premium",
+   "position": 9,
+   "displayName": "Mers et îles",
+   "shortDescription": "Turquoise de lagon et sable clair. Dix rivages réels, pris par leur détail le plus étrange : une île plus jeune que ses visiteurs, une mer sans côte, une marée haute comme une maison. Les faits sont sourcés ; les récits sont inventés et s'annoncent comme tels.",
+   "colors": [
+    "#7FD8E8",
+    "#FFE3A3"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c07-p09-k01",
+     "designId": "C07-A10-K01",
+     "name": "L'Île nouvelle de Surtsey"
+    },
+    {
+     "id": "expansion-c07-p09-k02",
+     "designId": "C07-A10-K02",
+     "name": "Le Lecteur de la mer Morte"
+    },
+    {
+     "id": "expansion-c07-p09-k03",
+     "designId": "C07-A10-K03",
+     "name": "La Gondole de la lagune"
+    },
+    {
+     "id": "expansion-c07-p09-k04",
+     "designId": "C07-A10-K04",
+     "name": "Le Lémur à la queue annelée"
+    },
+    {
+     "id": "expansion-c07-p09-k05",
+     "designId": "C07-A10-K05",
+     "name": "La Mer sans rivage des Sargasses"
+    },
+    {
+     "id": "expansion-c07-p09-k06",
+     "designId": "C07-A10-K06",
+     "name": "L'Anneau de l'atoll"
+    },
+    {
+     "id": "expansion-c07-p09-k07",
+     "designId": "C07-A10-K07",
+     "name": "La Spirale du maelström"
+    },
+    {
+     "id": "expansion-c07-p09-k08",
+     "designId": "C07-A10-K08",
+     "name": "La Chapelle au bord de la caldeira"
+    },
+    {
+     "id": "expansion-c07-p09-k09",
+     "designId": "C07-A10-K09",
+     "name": "L'Échelle des grandes marées"
+    },
+    {
+     "id": "expansion-c07-p09-k10",
+     "designId": "C07-A10-K10",
+     "name": "Le Grand Lézard de Komodo"
+    }
+   ]
+  },
+  {
+   "id": "expansion-c07-p10",
+   "designId": "C07-A08",
+   "skyId": "expansion-sky-07",
+   "kind": "addon",
+   "access": "premium",
+   "position": 10,
+   "displayName": "Merveilles du monde",
+   "shortDescription": "Turquoise d’apparat et or patiné, sur fond presque noir. Profils architecturaux et vues de dessus alternent pour éviter une suite de façades. Chaque source nomme son lieu ; l'aventure ne revendique ni la liste des Sept Merveilles du monde antique ni un nouvel inventaire officiel.",
+   "colors": [
+    "#70E8CD",
+    "#E7CB82"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c07-p10-k01",
+     "designId": "C07-A08-K01",
+     "name": "La Chambre rose de Pétra"
+    },
+    {
+     "id": "expansion-c07-p10-k02",
+     "designId": "C07-A08-K02",
+     "name": "Le Clocher ajouré de Borobudur"
+    },
+    {
+     "id": "expansion-c07-p10-k03",
+     "designId": "C07-A08-K03",
+     "name": "Le Mur qui suit les crêtes"
+    },
+    {
+     "id": "expansion-c07-p10-k04",
+     "designId": "C07-A08-K04",
+     "name": "L’Anneau des linteaux manquants"
+    },
+    {
+     "id": "expansion-c07-p10-k05",
+     "designId": "C07-A08-K05",
+     "name": "L’Arène à la façade rompue"
+    },
+    {
+     "id": "expansion-c07-p10-k06",
+     "designId": "C07-A08-K06",
+     "name": "La Croix découpée dans la roche"
+    },
+    {
+     "id": "expansion-c07-p10-k07",
+     "designId": "C07-A08-K07",
+     "name": "Les Cheminées au chapeau de tuf"
+    },
+    {
+     "id": "expansion-c07-p10-k08",
+     "designId": "C07-A08-K08",
+     "name": "L’Escalier de l'ombre plissée"
+    },
+    {
+     "id": "expansion-c07-p10-k09",
+     "designId": "C07-A08-K09",
+     "name": "Les Écluses à hauteur de coque"
+    },
+    {
+     "id": "expansion-c07-p10-k10",
+     "designId": "C07-A08-K10",
+     "name": "Le Coffret des regards lointains"
+    }
+   ]
+  }
+ ]
+}

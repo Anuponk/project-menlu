@@ -1,0 +1,695 @@
+{
+ "schema": "lumen-expansion-catalogue-v1",
+ "status": "staging-only",
+ "chapter": 10,
+ "note": "Built by scripts/build-expansion-catalogue.mjs from docs/design/lumen-expansion. Do not edit: change the design masters. Not published, not imported by the game.",
+ "id": "chapter-10",
+ "number": 10,
+ "title": "L’Éternité",
+ "eyebrow": "La chambre de la dernière lumière",
+ "intro": "Le dernier ciel ne répond pas à tout. On y voit les choses naître, changer et laisser une lumière dont quelqu’un d’autre pourra se servir.",
+ "opening": "Un point or demeure seul longtemps assez pour être lu comme une invitation. Dix titres prennent place autour de lui, dans un noir calme.",
+ "finale": "Les dix aventures s’illuminent, puis les dix chapitres se déposent autour de la première étoile. Le dessin final s’arrête sur une respiration, avec « Revoir la célébration », « Revenir à Mon ciel » et aucun achat.",
+ "next": "Revenir à Mon ciel",
+ "colors": [
+  "#f8dd98",
+  "#dcad62"
+ ],
+ "sky": {
+  "id": "expansion-sky-10",
+  "kind": "imaginary",
+  "label": "L’Éternité"
+ },
+ "adventures": [
+  {
+   "id": "expansion-c10-p01",
+   "designId": "C10-A01",
+   "skyId": "expansion-sky-10",
+   "kind": "addon",
+   "access": "premium",
+   "position": 1,
+   "displayName": "Les Origines",
+   "shortDescription": "Noir sans dégradé et or pâle, proche du métal poli sur un fond de velours. Commencer par une forme incomplète, élargir le récit à l’horizon, à la mesure et à ce que le regard transmet. Les détails tardifs répondent au premier trait sans le recouvrir.",
+   "colors": [
+    "#cfa259",
+    "#fff0c1"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c10-p01-k01",
+     "designId": "C10-A01-K01",
+     "name": "L’Étincelle entrouverte"
+    },
+    {
+     "id": "expansion-c10-p01-k02",
+     "designId": "C10-A01-K02",
+     "name": "Le Pli de la création"
+    },
+    {
+     "id": "expansion-c10-p01-k03",
+     "designId": "C10-A01-K03",
+     "name": "L’Horizon tiré au cordeau"
+    },
+    {
+     "id": "expansion-c10-p01-k04",
+     "designId": "C10-A01-K04",
+     "name": "Le Voile qui s’éclaircit"
+    },
+    {
+     "id": "expansion-c10-p01-k05",
+     "designId": "C10-A01-K05",
+     "name": "Le Nid sans branche"
+    },
+    {
+     "id": "expansion-c10-p01-k06",
+     "designId": "C10-A01-K06",
+     "name": "La Première empreinte"
+    },
+    {
+     "id": "expansion-c10-p01-k07",
+     "designId": "C10-A01-K07",
+     "name": "L’Écho d’avant la voix"
+    },
+    {
+     "id": "expansion-c10-p01-k08",
+     "designId": "C10-A01-K08",
+     "name": "Le Nombre avant l’un"
+    },
+    {
+     "id": "expansion-c10-p01-k09",
+     "designId": "C10-A01-K09",
+     "name": "Le Seuil de la transparence"
+    },
+    {
+     "id": "expansion-c10-p01-k10",
+     "designId": "C10-A01-K10",
+     "name": "Le Point que l’on confie"
+    }
+   ]
+  },
+  {
+   "id": "expansion-c10-p02",
+   "designId": "C10-A02",
+   "skyId": "expansion-sky-10",
+   "kind": "addon",
+   "access": "premium",
+   "position": 2,
+   "displayName": "Les Éléments",
+   "shortDescription": "Noir calcaire et bronze de fusion, avec des pointes ivoire réservées aux changements d’état. Les silhouettes opposent les masses droites de la pierre aux longues lignes de l’eau et du vent ; les croisements restent rares, même lors des grandes révélations.",
+   "colors": [
+    "#d2a15b",
+    "#f7ebd8"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c10-p02-k01",
+     "designId": "C10-A02-K01",
+     "name": "La Flamme en contrebas"
+    },
+    {
+     "id": "expansion-c10-p02-k02",
+     "designId": "C10-A02-K02",
+     "name": "La Rivière sous les pierres"
+    },
+    {
+     "id": "expansion-c10-p02-k03",
+     "designId": "C10-A02-K03",
+     "name": "La Manche d’air"
+    },
+    {
+     "id": "expansion-c10-p02-k04",
+     "designId": "C10-A02-K04",
+     "name": "La Mosaïque de glaise"
+    },
+    {
+     "id": "expansion-c10-p02-k05",
+     "designId": "C10-A02-K05",
+     "name": "L’Iceberg aux reflets lourds"
+    },
+    {
+     "id": "expansion-c10-p02-k06",
+     "designId": "C10-A02-K06",
+     "name": "Les Orgues de basalte"
+    },
+    {
+     "id": "expansion-c10-p02-k07",
+     "designId": "C10-A02-K07",
+     "name": "Le Sel des carreaux"
+    },
+    {
+     "id": "expansion-c10-p02-k08",
+     "designId": "C10-A02-K08",
+     "name": "Le Rayon séparé"
+    },
+    {
+     "id": "expansion-c10-p02-k09",
+     "designId": "C10-A02-K09",
+     "name": "La Dune aux envers"
+    },
+    {
+     "id": "expansion-c10-p02-k10",
+     "designId": "C10-A02-K10",
+     "name": "L’Éclair qui ne signe pas"
+    }
+   ]
+  },
+  {
+   "id": "expansion-c10-p03",
+   "designId": "C10-A03",
+   "skyId": "expansion-sky-10",
+   "kind": "addon",
+   "access": "premium",
+   "position": 3,
+   "displayName": "La Vie",
+   "shortDescription": "Sur un noir de sous-bois, l’or des rameaux croise une lueur de feuille jeune. Les réseaux ne sont jamais décoratifs : racine, nervure, cicatrice et sillon donnent à chaque motif son propre sens de croissance.",
+   "colors": [
+    "#EAC674",
+    "#BCE1A4"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c10-p03-k01",
+     "designId": "C10-A03-K01",
+     "name": "Arbre de vie"
+    },
+    {
+     "id": "expansion-c10-p03-k02",
+     "designId": "C10-A03-K02",
+     "name": "La Graine à crochets"
+    },
+    {
+     "id": "expansion-c10-p03-k03",
+     "designId": "C10-A03-K03",
+     "name": "La Racine sur le tronc tombé"
+    },
+    {
+     "id": "expansion-c10-p03-k04",
+     "designId": "C10-A03-K04",
+     "name": "Le Lichen à deux voix"
+    },
+    {
+     "id": "expansion-c10-p03-k05",
+     "designId": "C10-A03-K05",
+     "name": "La Feuille aux petites fenêtres"
+    },
+    {
+     "id": "expansion-c10-p03-k06",
+     "designId": "C10-A03-K06",
+     "name": "L’Œuf à la ligne claire"
+    },
+    {
+     "id": "expansion-c10-p03-k07",
+     "designId": "C10-A03-K07",
+     "name": "La Chrysalide du large"
+    },
+    {
+     "id": "expansion-c10-p03-k08",
+     "designId": "C10-A03-K08",
+     "name": "Le Tardigrade en veille"
+    },
+    {
+     "id": "expansion-c10-p03-k09",
+     "designId": "C10-A03-K09",
+     "name": "La Main et l’Empreinte"
+    },
+    {
+     "id": "expansion-c10-p03-k10",
+     "designId": "C10-A03-K10",
+     "name": "Le Fil des Migrants"
+    }
+   ]
+  },
+  {
+   "id": "expansion-c10-p04",
+   "designId": "C10-A04",
+   "skyId": "expansion-sky-10",
+   "kind": "addon",
+   "access": "premium",
+   "position": 4,
+   "displayName": "Le Temps",
+   "shortDescription": "Sur un fond anthracite, l’or satiné révèle des suites d’espacements, de strates et de reprises. Les silhouettes doivent rendre les écarts perceptibles au premier regard, sans reprendre les horloges du chapitre loufoque ou des rêves.",
+   "colors": [
+    "#EAC58A",
+    "#F8E3B6"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c10-p04-k01",
+     "designId": "C10-A04-K01",
+     "name": "Origine du temps"
+    },
+    {
+     "id": "expansion-c10-p04-k02",
+     "designId": "C10-A04-K02",
+     "name": "La Relève des ombres"
+    },
+    {
+     "id": "expansion-c10-p04-k03",
+     "designId": "C10-A04-K03",
+     "name": "La Carotte des hivers anciens"
+    },
+    {
+     "id": "expansion-c10-p04-k04",
+     "designId": "C10-A04-K04",
+     "name": "Le Cercle des saisons discrètes"
+    },
+    {
+     "id": "expansion-c10-p04-k05",
+     "designId": "C10-A04-K05",
+     "name": "La Nuée du césium"
+    },
+    {
+     "id": "expansion-c10-p04-k06",
+     "designId": "C10-A04-K06",
+     "name": "L’Intervalle entre les éclipses"
+    },
+    {
+     "id": "expansion-c10-p04-k07",
+     "designId": "C10-A04-K07",
+     "name": "Le Tissage des retours"
+    },
+    {
+     "id": "expansion-c10-p04-k08",
+     "designId": "C10-A04-K08",
+     "name": "Le Sillon de la voix seconde"
+    },
+    {
+     "id": "expansion-c10-p04-k09",
+     "designId": "C10-A04-K09",
+     "name": "Les Plis du lendemain"
+    },
+    {
+     "id": "expansion-c10-p04-k10",
+     "designId": "C10-A04-K10",
+     "name": "Deux pas sous la neige"
+    }
+   ]
+  },
+  {
+   "id": "expansion-c10-p05",
+   "designId": "C10-A05",
+   "skyId": "expansion-sky-10",
+   "kind": "addon",
+   "access": "premium",
+   "position": 5,
+   "displayName": "L’Espace",
+   "shortDescription": "Or froid pour la lumière mesurée, ambre doux pour le récit et noir profond pour ce que la lumière ne montre pas. Chaque tableau fait respirer un principe différent : fenêtre cachée, axe, transit, réseau, queue ou voile. Aucun tracé ne se présente comme une carte du ciel.",
+   "colors": [
+    "#DFC480",
+    "#FFF1BE"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c10-p05-k01",
+     "designId": "C10-A05-K01",
+     "name": "La Galaxie aux bras dépareillés"
+    },
+    {
+     "id": "expansion-c10-p05-k02",
+     "designId": "C10-A05-K02",
+     "name": "L’Horizon sans message"
+    },
+    {
+     "id": "expansion-c10-p05-k03",
+     "designId": "C10-A05-K03",
+     "name": "La Nébuleuse des piliers creux"
+    },
+    {
+     "id": "expansion-c10-p05-k04",
+     "designId": "C10-A05-K04",
+     "name": "Le Phare à deux faisceaux"
+    },
+    {
+     "id": "expansion-c10-p05-k05",
+     "designId": "C10-A05-K05",
+     "name": "Le Transit à peine visible"
+    },
+    {
+     "id": "expansion-c10-p05-k06",
+     "designId": "C10-A05-K06",
+     "name": "Les Deux Soleils sans centre attitré"
+    },
+    {
+     "id": "expansion-c10-p05-k07",
+     "designId": "C10-A05-K07",
+     "name": "La Lentille à image brisée"
+    },
+    {
+     "id": "expansion-c10-p05-k08",
+     "designId": "C10-A05-K08",
+     "name": "La Queue qui refuse la route"
+    },
+    {
+     "id": "expansion-c10-p05-k09",
+     "designId": "C10-A05-K09",
+     "name": "La Voile aux grains de lumière"
+    },
+    {
+     "id": "expansion-c10-p05-k10",
+     "designId": "C10-A05-K10",
+     "name": "Le Néant qui laisse des bords"
+    }
+   ]
+  },
+  {
+   "id": "expansion-c10-p06",
+   "designId": "C10-A06",
+   "skyId": "expansion-sky-10",
+   "kind": "addon",
+   "access": "premium",
+   "position": 6,
+   "displayName": "Le Chaos",
+   "shortDescription": "Ambre incandescent sur or terne, contours ouverts plutôt que bris jetés au hasard. La composition s’organise autour d’un désaccord précis : deux trajectoires s’écartent, un nœud refuse de lâcher ou une symétrie se rompt. La dernière image laisse déjà entrevoir un ordre qu’on n’avait pas prévu.",
+   "colors": [
+    "#FFD583",
+    "#F2A35B"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c10-p06-k01",
+     "designId": "C10-A06-K01",
+     "name": "Le Chaos des chemins voisins"
+    },
+    {
+     "id": "expansion-c10-p06-k02",
+     "designId": "C10-A06-K02",
+     "name": "Le Pendule à la main libre"
+    },
+    {
+     "id": "expansion-c10-p06-k03",
+     "designId": "C10-A06-K03",
+     "name": "Le Tissage du nœud rétif"
+    },
+    {
+     "id": "expansion-c10-p06-k04",
+     "designId": "C10-A06-K04",
+     "name": "La Faille de la porcelaine noire"
+    },
+    {
+     "id": "expansion-c10-p06-k05",
+     "designId": "C10-A06-K05",
+     "name": "Les Dés aux faces divergentes"
+    },
+    {
+     "id": "expansion-c10-p06-k06",
+     "designId": "C10-A06-K06",
+     "name": "Le Tourbillon qui prête un bord"
+    },
+    {
+     "id": "expansion-c10-p06-k07",
+     "designId": "C10-A06-K07",
+     "name": "La Rosace qui perd un rai"
+    },
+    {
+     "id": "expansion-c10-p06-k08",
+     "designId": "C10-A06-K08",
+     "name": "L’Orbite à trois chandelles"
+    },
+    {
+     "id": "expansion-c10-p06-k09",
+     "designId": "C10-A06-K09",
+     "name": "Les Dominos qui ne se suivent plus"
+    },
+    {
+     "id": "expansion-c10-p06-k10",
+     "designId": "C10-A06-K10",
+     "name": "La Chambre des résidus d’ordre"
+    }
+   ]
+  },
+  {
+   "id": "expansion-c10-p07",
+   "designId": "C10-A10",
+   "skyId": "expansion-sky-10",
+   "kind": "addon",
+   "access": "premium",
+   "position": 7,
+   "displayName": "L’Harmonie",
+   "shortDescription": "Or clair et vert d'eau très pâle. Après le chaos, les choses s'accordent : non parce qu'elles se ressemblent, mais parce qu'elles se tiennent. Tout est inventé. Chaque dessin montre plusieurs pièces et ce qui les fait tenir ensemble.",
+   "colors": [
+    "#F0D28C",
+    "#CFE8D8"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c10-p07-k01",
+     "designId": "C10-A10-K01",
+     "name": "Le Diapason du premier la"
+    },
+    {
+     "id": "expansion-c10-p07-k02",
+     "designId": "C10-A10-K02",
+     "name": "Le Mobile en équilibre"
+    },
+    {
+     "id": "expansion-c10-p07-k03",
+     "designId": "C10-A10-K03",
+     "name": "La Ronde des cinq"
+    },
+    {
+     "id": "expansion-c10-p07-k04",
+     "designId": "C10-A10-K04",
+     "name": "L'Arche et sa clef de voûte"
+    },
+    {
+     "id": "expansion-c10-p07-k05",
+     "designId": "C10-A10-K05",
+     "name": "La Toile à deux fils"
+    },
+    {
+     "id": "expansion-c10-p07-k06",
+     "designId": "C10-A10-K06",
+     "name": "Le Canon à trois voix"
+    },
+    {
+     "id": "expansion-c10-p07-k07",
+     "designId": "C10-A10-K07",
+     "name": "Le Rayon aux cinq alvéoles"
+    },
+    {
+     "id": "expansion-c10-p07-k08",
+     "designId": "C10-A10-K08",
+     "name": "La Passerelle de corde"
+    },
+    {
+     "id": "expansion-c10-p07-k09",
+     "designId": "C10-A10-K09",
+     "name": "Le Vol en pointe"
+    },
+    {
+     "id": "expansion-c10-p07-k10",
+     "designId": "C10-A10-K10",
+     "name": "Le Cairn des passants"
+    }
+   ]
+  },
+  {
+   "id": "expansion-c10-p08",
+   "designId": "C10-A07",
+   "skyId": "expansion-sky-10",
+   "kind": "addon",
+   "access": "premium",
+   "position": 8,
+   "displayName": "L’Infini",
+   "shortDescription": "De grandes boucles noires respirent entre des raccords d'or pâle, platine et cuivre fané. Les très petits motifs ne représentent pas des limites : ils font ressentir à un autre endroit la dimension déjà amorcée.",
+   "colors": [
+    "#EBD396",
+    "#FAD99C"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c10-p08-k01",
+     "designId": "C10-A07-K01",
+     "name": "Infini"
+    },
+    {
+     "id": "expansion-c10-p08-k02",
+     "designId": "C10-A07-K02",
+     "name": "Ligne des horizons enroulés"
+    },
+    {
+     "id": "expansion-c10-p08-k03",
+     "designId": "C10-A07-K03",
+     "name": "Tour de l'écheveau vide"
+    },
+    {
+     "id": "expansion-c10-p08-k04",
+     "designId": "C10-A07-K04",
+     "name": "Cirque des pierres répétées"
+    },
+    {
+     "id": "expansion-c10-p08-k05",
+     "designId": "C10-A07-K05",
+     "name": "Fils des cartes sans bord"
+    },
+    {
+     "id": "expansion-c10-p08-k06",
+     "designId": "C10-A07-K06",
+     "name": "Coquille des retours lents"
+    },
+    {
+     "id": "expansion-c10-p08-k07",
+     "designId": "C10-A07-K07",
+     "name": "Métier du motif continu"
+    },
+    {
+     "id": "expansion-c10-p08-k08",
+     "designId": "C10-A07-K08",
+     "name": "Nécessaire des portes imbriquées"
+    },
+    {
+     "id": "expansion-c10-p08-k09",
+     "designId": "C10-A07-K09",
+     "name": "Remous au fond des doubles jours"
+    },
+    {
+     "id": "expansion-c10-p08-k10",
+     "designId": "C10-A07-K10",
+     "name": "Vélum des constellations repliées"
+    }
+   ]
+  },
+  {
+   "id": "expansion-c10-p09",
+   "designId": "C10-A09",
+   "skyId": "expansion-sky-10",
+   "kind": "addon",
+   "access": "premium",
+   "position": 9,
+   "displayName": "La Mémoire",
+   "shortDescription": "Or de vieux papier et ivoire de drap. Avant la dernière lumière, le ciel range ce qu'il veut garder : des objets de rien, un nœud, des billes, une marque au crayon sur une porte. Tout est inventé. Chaque dessin tient dans une main et contient plus grand que lui.",
+   "colors": [
+    "#E6C98A",
+    "#F6E7C8"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c10-p09-k01",
+     "designId": "C10-A09-K01",
+     "name": "Le Nœud au mouchoir"
+    },
+    {
+     "id": "expansion-c10-p09-k02",
+     "designId": "C10-A09-K02",
+     "name": "Le Bocal aux billes"
+    },
+    {
+     "id": "expansion-c10-p09-k03",
+     "designId": "C10-A09-K03",
+     "name": "L'Album aux deux images"
+    },
+    {
+     "id": "expansion-c10-p09-k04",
+     "designId": "C10-A09-K04",
+     "name": "La Souche qui repousse"
+    },
+    {
+     "id": "expansion-c10-p09-k05",
+     "designId": "C10-A09-K05",
+     "name": "La Clef sous le pot de fleurs"
+    },
+    {
+     "id": "expansion-c10-p09-k06",
+     "designId": "C10-A09-K06",
+     "name": "Les Lettres au ruban"
+    },
+    {
+     "id": "expansion-c10-p09-k07",
+     "designId": "C10-A09-K07",
+     "name": "Les Traits du chambranle"
+    },
+    {
+     "id": "expansion-c10-p09-k08",
+     "designId": "C10-A09-K08",
+     "name": "Le Coquillage à l'oreille"
+    },
+    {
+     "id": "expansion-c10-p09-k09",
+     "designId": "C10-A09-K09",
+     "name": "La Recette tachée"
+    },
+    {
+     "id": "expansion-c10-p09-k10",
+     "designId": "C10-A09-K10",
+     "name": "Le Sentier des cailloux blancs"
+    }
+   ]
+  },
+  {
+   "id": "expansion-c10-p10",
+   "designId": "C10-A08",
+   "skyId": "expansion-sky-10",
+   "kind": "addon",
+   "access": "premium",
+   "position": 10,
+   "displayName": "La Dernière Lumière",
+   "shortDescription": "L'or devient chaud et discret, puis se mêle à l'ivoire du matin. Les dernières cartes redistribuent la matière lumineuse du chapitre plutôt que de l'éteindre : le vide à droite invite au retour dans tous les ciels.",
+   "colors": [
+    "#EBD79C",
+    "#FFF0C0"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c10-p10-k01",
+     "designId": "C10-A08-K01",
+     "name": "Allumoir du dernier veilleur"
+    },
+    {
+     "id": "expansion-c10-p10-k02",
+     "designId": "C10-A08-K02",
+     "name": "Tesselle de l'aurore"
+    },
+    {
+     "id": "expansion-c10-p10-k03",
+     "designId": "C10-A08-K03",
+     "name": "Palme de braise froide"
+    },
+    {
+     "id": "expansion-c10-p10-k04",
+     "designId": "C10-A08-K04",
+     "name": "Clapotis d'or en lampe"
+    },
+    {
+     "id": "expansion-c10-p10-k05",
+     "designId": "C10-A08-K05",
+     "name": "La jonque des fins tranquilles"
+    },
+    {
+     "id": "expansion-c10-p10-k06",
+     "designId": "C10-A08-K06",
+     "name": "Récif des veilles accumulées"
+    },
+    {
+     "id": "expansion-c10-p10-k07",
+     "designId": "C10-A08-K07",
+     "name": "Lanterne en chemin creux"
+    },
+    {
+     "id": "expansion-c10-p10-k08",
+     "designId": "C10-A08-K08",
+     "name": "Vigie des pierres d'ambre"
+    },
+    {
+     "id": "expansion-c10-p10-k09",
+     "designId": "C10-A08-K09",
+     "name": "Volette des nuits confiées"
+    },
+    {
+     "id": "expansion-c10-p10-k10",
+     "designId": "C10-A08-K10",
+     "name": "Dernière Lumière"
+    }
+   ]
+  }
+ ]
+}

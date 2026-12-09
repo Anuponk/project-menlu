@@ -1,0 +1,695 @@
+{
+ "schema": "lumen-expansion-catalogue-v1",
+ "status": "staging-only",
+ "chapter": 8,
+ "note": "Built by scripts/build-expansion-catalogue.mjs from docs/design/lumen-expansion. Do not edit: change the design masters. Not published, not imported by the game.",
+ "id": "chapter-08",
+ "number": 8,
+ "title": "Les voyageurs du temps",
+ "eyebrow": "Les cadrans des âges possibles",
+ "intro": "Le temps se lit dans un éclat d’outil ou un bruit de machine. Les deux dernières époques ne prétendent pas prévoir l’avenir : elles le mettent en scène.",
+ "opening": "Un cadran de cuivre tourne d’un cran. Des strates s’alignent de la pierre au futur imaginé ; les dates et les images restent stables pour la lecture.",
+ "finale": "Dix strates s’empilent sans se dissoudre. La frise conserve le présent comme un repère, et les deux futurs gardent leur mention « fiction ».",
+ "next": "Franchir la porte des rêves",
+ "colors": [
+  "#ffb66d",
+  "#ee886b"
+ ],
+ "sky": {
+  "id": "expansion-sky-08",
+  "kind": "imaginary",
+  "label": "Les voyageurs du temps"
+ },
+ "adventures": [
+  {
+   "id": "expansion-c08-p01",
+   "designId": "C08-A01",
+   "skyId": "expansion-sky-08",
+   "kind": "addon",
+   "access": "premium",
+   "position": 1,
+   "displayName": "Préhistoire",
+   "shortDescription": "Des étoiles d’ocre tendre et de quartz doré émergent d’un fond de schiste. Les silhouettes alternent empreintes évasées, éclats aigus et gestes circulaires, comme une galerie dont les repères précèdent les premiers récits écrits.",
+   "colors": [
+    "#EEA365",
+    "#F6CE90"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c08-p01-k01",
+     "designId": "C08-A01-K01",
+     "name": "Premier Feu"
+    },
+    {
+     "id": "expansion-c08-p01-k02",
+     "designId": "C08-A01-K02",
+     "name": "La Main d’Ocre"
+    },
+    {
+     "id": "expansion-c08-p01-k03",
+     "designId": "C08-A01-K03",
+     "name": "L’Aiguille à Mémoire"
+    },
+    {
+     "id": "expansion-c08-p01-k04",
+     "designId": "C08-A01-K04",
+     "name": "Le Bison de Profil"
+    },
+    {
+     "id": "expansion-c08-p01-k05",
+     "designId": "C08-A01-K05",
+     "name": "Les Éclats du Silex"
+    },
+    {
+     "id": "expansion-c08-p01-k06",
+     "designId": "C08-A01-K06",
+     "name": "La Trace jurassique"
+    },
+    {
+     "id": "expansion-c08-p01-k07",
+     "designId": "C08-A01-K07",
+     "name": "La Dent suspendue"
+    },
+    {
+     "id": "expansion-c08-p01-k08",
+     "designId": "C08-A01-K08",
+     "name": "Le Renne de l’Aller"
+    },
+    {
+     "id": "expansion-c08-p01-k09",
+     "designId": "C08-A01-K09",
+     "name": "Flûte sous la Roche"
+    },
+    {
+     "id": "expansion-c08-p01-k10",
+     "designId": "C08-A01-K10",
+     "name": "Le Mammouth qui Écoute"
+    }
+   ]
+  },
+  {
+   "id": "expansion-c08-p02",
+   "designId": "C08-A02",
+   "skyId": "expansion-sky-08",
+   "kind": "addon",
+   "access": "premium",
+   "position": 2,
+   "displayName": "Antiquité",
+   "shortDescription": "Une encre bleu nuit fait ressortir les lignes de terre cuite et les incrustations de lapis. Les dessins alternent objets que l’on peut tenir et architectures basses, avec des intervalles laissés blancs comme entre des caractères gravés.",
+   "colors": [
+    "#F1A978",
+    "#8DBAD9"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c08-p02-k01",
+     "designId": "C08-A02-K01",
+     "name": "L’Amphore des Deux Rives"
+    },
+    {
+     "id": "expansion-c08-p02-k02",
+     "designId": "C08-A02-K02",
+     "name": "La Tablette à Trois Silences"
+    },
+    {
+     "id": "expansion-c08-p02-k03",
+     "designId": "C08-A02-K03",
+     "name": "La Voile cousue de Bronze"
+    },
+    {
+     "id": "expansion-c08-p02-k04",
+     "designId": "C08-A02-K04",
+     "name": "Le Scarabée à deux Portes"
+    },
+    {
+     "id": "expansion-c08-p02-k05",
+     "designId": "C08-A02-K05",
+     "name": "L’Heure du Gnomon"
+    },
+    {
+     "id": "expansion-c08-p02-k06",
+     "designId": "C08-A02-K06",
+     "name": "Mosaïque du Poisson distrait"
+    },
+    {
+     "id": "expansion-c08-p02-k07",
+     "designId": "C08-A02-K07",
+     "name": "La Couronne des Pharaons"
+    },
+    {
+     "id": "expansion-c08-p02-k08",
+     "designId": "C08-A02-K08",
+     "name": "Le Bol de l’Arène"
+    },
+    {
+     "id": "expansion-c08-p02-k09",
+     "designId": "C08-A02-K09",
+     "name": "L’Écluse des Roseaux"
+    },
+    {
+     "id": "expansion-c08-p02-k10",
+     "designId": "C08-A02-K10",
+     "name": "La Balance du Marché Clair"
+    }
+   ]
+  },
+  {
+   "id": "expansion-c08-p03",
+   "designId": "C08-A03",
+   "skyId": "expansion-sky-08",
+   "kind": "addon",
+   "access": "premium",
+   "position": 3,
+   "displayName": "Moyen Âge",
+   "shortDescription": "Des aplats de bleu ardoise et de miel évoquent le papier sombre d’un carnet de route. Les formes dessinent des ouvertures, des routes et de petites pièces mobiles : on passe d’une nef à un fermoir, puis d’un pont à un outil tenu à la main.",
+   "colors": [
+    "#DF9C58",
+    "#AABFD6"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c08-p03-k01",
+     "designId": "C08-A03-K01",
+     "name": "La Chaloupe d’Oseberg rêvée"
+    },
+    {
+     "id": "expansion-c08-p03-k02",
+     "designId": "C08-A03-K02",
+     "name": "Le Chevalier sans Panache"
+    },
+    {
+     "id": "expansion-c08-p03-k03",
+     "designId": "C08-A03-K03",
+     "name": "Le Pont des Deux Seuils"
+    },
+    {
+     "id": "expansion-c08-p03-k04",
+     "designId": "C08-A03-K04",
+     "name": "L’Astrolabe de Cuivre vert"
+    },
+    {
+     "id": "expansion-c08-p03-k05",
+     "designId": "C08-A03-K05",
+     "name": "Le Chardonneret de la Lettrine"
+    },
+    {
+     "id": "expansion-c08-p03-k06",
+     "designId": "C08-A03-K06",
+     "name": "La Nef de Verre"
+    },
+    {
+     "id": "expansion-c08-p03-k07",
+     "designId": "C08-A03-K07",
+     "name": "Le Moulin qui Retient le Vent"
+    },
+    {
+     "id": "expansion-c08-p03-k08",
+     "designId": "C08-A03-K08",
+     "name": "La Cloche des Petits Matins"
+    },
+    {
+     "id": "expansion-c08-p03-k09",
+     "designId": "C08-A03-K09",
+     "name": "Le Fermoir de la Tisserande"
+    },
+    {
+     "id": "expansion-c08-p03-k10",
+     "designId": "C08-A03-K10",
+     "name": "La Clef de la Porte Haute"
+    }
+   ]
+  },
+  {
+   "id": "expansion-c08-p04",
+   "designId": "C08-A04",
+   "skyId": "expansion-sky-08",
+   "kind": "addon",
+   "access": "premium",
+   "position": 4,
+   "displayName": "Renaissance",
+   "shortDescription": "Le cuivre devient rose et les lignes de construction passent à l’ivoire. Un même carnet accueille des diagonales de perspective, des réserves de papier et des arcs d’instrument ; il ne s’agit pas de reproduire des tableaux ou des plans existants.",
+   "colors": [
+    "#E79B83",
+    "#F1D2A0"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c08-p04-k01",
+     "designId": "C08-A04-K01",
+     "name": "La Coupole des Mesures"
+    },
+    {
+     "id": "expansion-c08-p04-k02",
+     "designId": "C08-A04-K02",
+     "name": "La Presse aux Six Empreintes"
+    },
+    {
+     "id": "expansion-c08-p04-k03",
+     "designId": "C08-A04-K03",
+     "name": "La Carte aux Bords blancs"
+    },
+    {
+     "id": "expansion-c08-p04-k04",
+     "designId": "C08-A04-K04",
+     "name": "L’Aile de l’Atelier"
+    },
+    {
+     "id": "expansion-c08-p04-k05",
+     "designId": "C08-A04-K05",
+     "name": "Le Bain du Pigment"
+    },
+    {
+     "id": "expansion-c08-p04-k06",
+     "designId": "C08-A04-K06",
+     "name": "La Sphère aux Anneaux libres"
+    },
+    {
+     "id": "expansion-c08-p04-k07",
+     "designId": "C08-A04-K07",
+     "name": "Le Crâne de l’Aube"
+    },
+    {
+     "id": "expansion-c08-p04-k08",
+     "designId": "C08-A04-K08",
+     "name": "Le Luth de l’Entretemps"
+    },
+    {
+     "id": "expansion-c08-p04-k09",
+     "designId": "C08-A04-K09",
+     "name": "L’Œilleton du Peintre"
+    },
+    {
+     "id": "expansion-c08-p04-k10",
+     "designId": "C08-A04-K10",
+     "name": "La Boîte de Nacre"
+    }
+   ]
+  },
+  {
+   "id": "expansion-c08-p05",
+   "designId": "C08-A09",
+   "skyId": "expansion-sky-08",
+   "kind": "addon",
+   "access": "premium",
+   "position": 5,
+   "displayName": "Siècle des Lumières",
+   "shortDescription": "Cuivre de chandelier et ivoire de papier vergé. Le XVIIIe siècle mesure, classe, publie et s'envole : chaque dessin est un instrument ou une page. Les dates et les noms sont sourcés ; les apprentis, les copistes et les voisins qui peuplent les récits sont inventés.",
+   "colors": [
+    "#EFA66B",
+    "#F3E3B5"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c08-p05-k01",
+     "designId": "C08-A09-K01",
+     "name": "Le Ballon du Premier Envol"
+    },
+    {
+     "id": "expansion-c08-p05-k02",
+     "designId": "C08-A09-K02",
+     "name": "Le Cerf-Volant à la Clef"
+    },
+    {
+     "id": "expansion-c08-p05-k03",
+     "designId": "C08-A09-K03",
+     "name": "La Planche des Métiers"
+    },
+    {
+     "id": "expansion-c08-p05-k04",
+     "designId": "C08-A09-K04",
+     "name": "La Chaîne des Triangles"
+    },
+    {
+     "id": "expansion-c08-p05-k05",
+     "designId": "C08-A09-K05",
+     "name": "La Lunette du Jardin"
+    },
+    {
+     "id": "expansion-c08-p05-k06",
+     "designId": "C08-A09-K06",
+     "name": "La Montre du Grand Large"
+    },
+    {
+     "id": "expansion-c08-p05-k07",
+     "designId": "C08-A09-K07",
+     "name": "La Tour aux Bras Bavards"
+    },
+    {
+     "id": "expansion-c08-p05-k08",
+     "designId": "C08-A09-K08",
+     "name": "Le Canard à Rouages"
+    },
+    {
+     "id": "expansion-c08-p05-k09",
+     "designId": "C08-A09-K09",
+     "name": "L'Herbier aux Deux Noms"
+    },
+    {
+     "id": "expansion-c08-p05-k10",
+     "designId": "C08-A09-K10",
+     "name": "La Plume de l'Article Premier"
+    }
+   ]
+  },
+  {
+   "id": "expansion-c08-p06",
+   "designId": "C08-A05",
+   "skyId": "expansion-sky-08",
+   "kind": "addon",
+   "access": "premium",
+   "position": 6,
+   "displayName": "Révolution industrielle",
+   "shortDescription": "Le fond de suie tient les points ambrés à distance : roues, engrenages et navettes sont reconnaissables sans noyer le cadre dans les détails. Des lignes plus froides indiquent les raccords et les chemins de travail plutôt que des machines héroïsées.",
+   "colors": [
+    "#F4A24F",
+    "#9EC5C7"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c08-p06-k01",
+     "designId": "C08-A05-K01",
+     "name": "L’Engrenage du Dimanche"
+    },
+    {
+     "id": "expansion-c08-p06-k02",
+     "designId": "C08-A05-K02",
+     "name": "La Locomotive aux Reflets"
+    },
+    {
+     "id": "expansion-c08-p06-k03",
+     "designId": "C08-A05-K03",
+     "name": "La Carte qui Tisse"
+    },
+    {
+     "id": "expansion-c08-p06-k04",
+     "designId": "C08-A05-K04",
+     "name": "La Lampe du Retour"
+    },
+    {
+     "id": "expansion-c08-p06-k05",
+     "designId": "C08-A05-K05",
+     "name": "La Traverse de Fonte"
+    },
+    {
+     "id": "expansion-c08-p06-k06",
+     "designId": "C08-A05-K06",
+     "name": "L’Usine aux Trois Ombres"
+    },
+    {
+     "id": "expansion-c08-p06-k07",
+     "designId": "C08-A05-K07",
+     "name": "L’Aiguille de l’Appel"
+    },
+    {
+     "id": "expansion-c08-p06-k08",
+     "designId": "C08-A05-K08",
+     "name": "La Navette du Dernier Fil"
+    },
+    {
+     "id": "expansion-c08-p06-k09",
+     "designId": "C08-A05-K09",
+     "name": "Le Grand Bi de l’Apprentie"
+    },
+    {
+     "id": "expansion-c08-p06-k10",
+     "designId": "C08-A05-K10",
+     "name": "La Cheminée qui Raccompagne"
+    }
+   ]
+  },
+  {
+   "id": "expansion-c08-p07",
+   "designId": "C08-A06",
+   "skyId": "expansion-sky-08",
+   "kind": "addon",
+   "access": "premium",
+   "position": 7,
+   "displayName": "XXe siècle",
+   "shortDescription": "Ambre photographique, argent de pellicule et petites ruptures de cadrage évoquent des archives de poche. Chaque image porte une scène individuelle avant de devenir événement : une fenêtre, une bobine, un siège ou un écran laissé vide.",
+   "colors": [
+    "#E9AA69",
+    "#B3D6D2"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c08-p07-k01",
+     "designId": "C08-A06-K01",
+     "name": "Conquête spatiale : La Trace et le Retour"
+    },
+    {
+     "id": "expansion-c08-p07-k02",
+     "designId": "C08-A06-K02",
+     "name": "Le Biplan de la Vague basse"
+    },
+    {
+     "id": "expansion-c08-p07-k03",
+     "designId": "C08-A06-K03",
+     "name": "La Radio du Balcon d’en Face"
+    },
+    {
+     "id": "expansion-c08-p07-k04",
+     "designId": "C08-A06-K04",
+     "name": "La Cassette à Reflets"
+    },
+    {
+     "id": "expansion-c08-p07-k05",
+     "designId": "C08-A06-K05",
+     "name": "Le Téléviseur du Dernier Train"
+    },
+    {
+     "id": "expansion-c08-p07-k06",
+     "designId": "C08-A06-K06",
+     "name": "La Branche du Premier Lien"
+    },
+    {
+     "id": "expansion-c08-p07-k07",
+     "designId": "C08-A06-K07",
+     "name": "Les Ciseaux de Montage"
+    },
+    {
+     "id": "expansion-c08-p07-k08",
+     "designId": "C08-A06-K08",
+     "name": "Le Micro du Studio fermé"
+    },
+    {
+     "id": "expansion-c08-p07-k09",
+     "designId": "C08-A06-K09",
+     "name": "Le Fauteuil du Match à Distance"
+    },
+    {
+     "id": "expansion-c08-p07-k10",
+     "designId": "C08-A06-K10",
+     "name": "Le Passeport des Deux Côtés"
+    }
+   ]
+  },
+  {
+   "id": "expansion-c08-p08",
+   "designId": "C08-A10",
+   "skyId": "expansion-sky-08",
+   "kind": "addon",
+   "access": "premium",
+   "position": 8,
+   "displayName": "Ère numérique",
+   "shortDescription": "Cuivre encore, mais traversé d'un cyan d'écran. L'époque où l'on apprend à tout écrire avec deux chiffres : chaque dessin part d'un objet modeste, une boîte en bois, un papillon, un câble. Aucune marque ni aucun produit n'est cité ; les faits sont sourcés, les récits inventés.",
+   "colors": [
+    "#F0A870",
+    "#7FD4E0"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c08-p08-k01",
+     "designId": "C08-A10-K01",
+     "name": "La Toile aux Pages Liées"
+    },
+    {
+     "id": "expansion-c08-p08-k02",
+     "designId": "C08-A10-K02",
+     "name": "L'Arobase du Premier Courrier"
+    },
+    {
+     "id": "expansion-c08-p08-k03",
+     "designId": "C08-A10-K03",
+     "name": "La Souris de Bois"
+    },
+    {
+     "id": "expansion-c08-p08-k04",
+     "designId": "C08-A10-K04",
+     "name": "Les Deux Lettres du Réseau"
+    },
+    {
+     "id": "expansion-c08-p08-k05",
+     "designId": "C08-A10-K05",
+     "name": "L'Interrupteur du Oui et du Non"
+    },
+    {
+     "id": "expansion-c08-p08-k06",
+     "designId": "C08-A10-K06",
+     "name": "Le Papillon du Journal de Bord"
+    },
+    {
+     "id": "expansion-c08-p08-k07",
+     "designId": "C08-A10-K07",
+     "name": "Les Trois Voix du Ciel"
+    },
+    {
+     "id": "expansion-c08-p08-k08",
+     "designId": "C08-A10-K08",
+     "name": "Le Câble sous l'Océan"
+    },
+    {
+     "id": "expansion-c08-p08-k09",
+     "designId": "C08-A10-K09",
+     "name": "Le Portrait en Petits Carreaux"
+    },
+    {
+     "id": "expansion-c08-p08-k10",
+     "designId": "C08-A10-K10",
+     "name": "La Lettre du Mot Nouveau"
+    }
+   ]
+  },
+  {
+   "id": "expansion-c08-p09",
+   "designId": "C08-A07",
+   "skyId": "expansion-sky-08",
+   "kind": "addon",
+   "access": "premium",
+   "position": 9,
+   "displayName": "Futur proche",
+   "shortDescription": "Le cuivre se fait satiné et les accents aquatiques apparaissent sur la récupération, l’entretien et les petites infrastructures. Les lignes montrent où poser la main, passer, réparer ou attendre ; aucun objet n’est présenté comme un produit annoncé.",
+   "colors": [
+    "#E9A46E",
+    "#6ACBD3"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c08-p09-k01",
+     "designId": "C08-A07-K01",
+     "name": "La Gouttière aux Deux Destins"
+    },
+    {
+     "id": "expansion-c08-p09-k02",
+     "designId": "C08-A07-K02",
+     "name": "Le Pont d’Ombre fraîche"
+    },
+    {
+     "id": "expansion-c08-p09-k03",
+     "designId": "C08-A07-K03",
+     "name": "L’Atelier de la Seconde Vis"
+    },
+    {
+     "id": "expansion-c08-p09-k04",
+     "designId": "C08-A07-K04",
+     "name": "Le Tram des Arrêts doux"
+    },
+    {
+     "id": "expansion-c08-p09-k05",
+     "designId": "C08-A07-K05",
+     "name": "Le Jardin Vertical des Morceaux"
+    },
+    {
+     "id": "expansion-c08-p09-k06",
+     "designId": "C08-A07-K06",
+     "name": "Le Récif de l’Abri Sonore"
+    },
+    {
+     "id": "expansion-c08-p09-k07",
+     "designId": "C08-A07-K07",
+     "name": "La Courte Livraison"
+    },
+    {
+     "id": "expansion-c08-p09-k08",
+     "designId": "C08-A07-K08",
+     "name": "La Bibliothèque des Outils rares"
+    },
+    {
+     "id": "expansion-c08-p09-k09",
+     "designId": "C08-A07-K09",
+     "name": "La Balise du Port Végétal"
+    },
+    {
+     "id": "expansion-c08-p09-k10",
+     "designId": "C08-A07-K10",
+     "name": "Le Banc de la Veille commune"
+    }
+   ]
+  },
+  {
+   "id": "expansion-c08-p10",
+   "designId": "C08-A08",
+   "skyId": "expansion-sky-08",
+   "kind": "addon",
+   "access": "premium",
+   "position": 10,
+   "displayName": "Futur lointain",
+   "shortDescription": "Cuivre pâle et indigo de bordure prolongent l’aventure historique sans prétendre à une Frise certaine. Les machines sont ouvertes, lacunaires, surdimensionnées ou silencieuses : leurs contreformes représentent les générations qui restent libres de modifier le dessin.",
+   "colors": [
+    "#F1AB74",
+    "#A9B4EF"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c08-p10-k01",
+     "designId": "C08-A08-K01",
+     "name": "An 3000 : La Ville aux Fenêtres obliques"
+    },
+    {
+     "id": "expansion-c08-p10-k02",
+     "designId": "C08-A08-K02",
+     "name": "La Capsule des Trois Prénoms"
+    },
+    {
+     "id": "expansion-c08-p10-k03",
+     "designId": "C08-A08-K03",
+     "name": "Le Vaisseau à Plis de Saison"
+    },
+    {
+     "id": "expansion-c08-p10-k04",
+     "designId": "C08-A08-K04",
+     "name": "La Bibliothèque dans un Silex"
+    },
+    {
+     "id": "expansion-c08-p10-k05",
+     "designId": "C08-A08-K05",
+     "name": "Le Sablier qui Prête son Jour"
+    },
+    {
+     "id": "expansion-c08-p10-k06",
+     "designId": "C08-A08-K06",
+     "name": "L’Arbre aux Cartes migrantes"
+    },
+    {
+     "id": "expansion-c08-p10-k07",
+     "designId": "C08-A08-K07",
+     "name": "Le Marégraphe de Poussière"
+    },
+    {
+     "id": "expansion-c08-p10-k08",
+     "designId": "C08-A08-K08",
+     "name": "Le Jardin dans un Tambour"
+    },
+    {
+     "id": "expansion-c08-p10-k09",
+     "designId": "C08-A08-K09",
+     "name": "La Nacelle qui Prend le Contretemps"
+    },
+    {
+     "id": "expansion-c08-p10-k10",
+     "designId": "C08-A08-K10",
+     "name": "L’Horloge sans Témoin"
+    }
+   ]
+  }
+ ]
+}

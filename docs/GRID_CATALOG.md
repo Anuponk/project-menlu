@@ -483,3 +483,39 @@ Appliquer `20261205001500_targeted_real_sky_grid_v4_1229.sql` avec la CI
 verte avant fusion et contrôle du déploiement. Conserver les anciens chronos
 sous leur révision et sans les comparer aux nouveaux. Aucun reset. Voir
 [le contrat de sauvegarde](DATA_AND_ARCHITECTURE.md#targeted-real-sky-revision-4-1229).
+
+## Candidate grids of chapters III to X (#1267)
+
+`scripts/expansion-grids.mjs` applies the same builder, the same slot pacing and the
+same unchanged `SIMILARITY_THRESHOLDS` to eight more chapters: 10 adventures of 100
+grids each, 8,000 grids, all 8×8. Adventures are numbered after Chapter II (20 to 99)
+and quest identifiers read `expansion-cNN-pNN-kNN-qNN`. The plan seed is 1249.
+
+Each chapter opens one point above the previous opening (150 for Chapter III, 157 for
+Chapter X) and climbs 4.5 points per adventure, so a new chapter starts lower than the
+previous one ended and the last adventure of Chapter X is the highest of the game
+(197.5). Peaks stop at 215 as in Chapter II.
+
+- `warm --cache DIR` builds the lineages of every adventure in parallel processes and
+  stores them in an append-only cache outside the repository. A cached lineage is the
+  exact answer of the builder for its arguments, so a cached run retains the same grids.
+- `generate --chapter N --cache DIR` fills the positions in play order and writes one
+  file per adventure under `scripts/generated/expansion/chapter-NN/`. It resumes at the
+  first missing file. A chapter needs every earlier chapter complete, because each grid
+  is compared with all published grids and all earlier candidates. A file built under
+  another plan is refused, never reused.
+- `audit --chapter N [--deep]` reads the files only and proves every grid again: shape,
+  identifier, seed, one solution, a full replay by the game's proof engine, recomputed
+  score against the target, and no grid equal to another under the eight symmetries.
+  `--deep` compares every pair again. Exit code 3 on any problem.
+- `report --chapter N` runs the audit and writes
+  `docs/validation/expansion-grids/chapter-NN.md` and `.json`.
+- `status` prints what is on disk.
+
+`scripts/build-expansion-grids.mjs --chapter N` then turns a complete, audited chapter into
+`content/generated/expansion/chapter-NN-grids.json`: the same grids under the pack and
+constellation identities of the staged catalogue (`content/catalogue/expansion/`), marked
+`staging-only` and not imported by the game. `--check` fails if the file is out of date.
+
+Every file carries `status: candidate-not-published`. The catalogue, published
+identifiers, server contracts and saves are never written by this tool.

@@ -1,0 +1,35 @@
+{
+ "chapter": 10,
+ "en": {
+  "title": "Eternity",
+  "adventures": ["Origins", "The Elements", "Life", "Time", "Space", "Chaos", "Harmony", "The Infinite", "Memory", "The Last Light"],
+  "names": [
+   ["The Half-Open Spark", "The Fold of Creation", "The Horizon Drawn with a Line", "The Veil That Clears", "The Nest Without a Branch", "The First Imprint", "The Echo Before the Voice", "The Number Before One", "The Threshold of Transparency", "The Point Entrusted"],
+   ["The Flame Down Below", "The River Under the Stones", "The Windsock", "The Clay Mosaic", "The Iceberg of Heavy Reflections", "The Basalt Organ Pipes", "The Salt of the Pans", "The Separated Ray", "The Dune Inside Out", "The Lightning That Leaves No Signature"],
+   ["Tree of Life", "The Hooked Seed", "The Root on the Fallen Trunk", "The Two-Voiced Lichen", "The Leaf with Small Windows", "The Egg with the Clear Line", "The Chrysalis of the Open Sea", "The Dormant Tardigrade", "The Hand and the Imprint", "The Thread of the Migrants"],
+   ["Origin of Time", "The Changing of the Shadows", "The Core of Ancient Winters", "The Circle of Quiet Seasons", "The Caesium Cloud", "The Interval Between Eclipses", "The Weaving of Returns", "The Groove of the Second Voice", "The Folds of Tomorrow", "Two Steps Under the Snow"],
+   ["The Galaxy with Mismatched Arms", "The Horizon Without a Message", "The Nebula of Hollow Pillars", "The Lighthouse with Two Beams", "The Barely Visible Transit", "The Two Suns with No Appointed Centre", "The Lens with the Broken Image", "The Tail That Refuses the Road", "The Sail of Grains of Light", "The Void That Leaves Edges"],
+   ["The Chaos of Neighbouring Paths", "The Free-Handed Pendulum", "The Weaving of the Stubborn Knot", "The Crack in the Black Porcelain", "The Dice with Diverging Faces", "The Whirl That Lends an Edge", "The Rosette That Loses a Spoke", "The Orbit of Three Candles", "The Dominoes That No Longer Follow", "The Chamber of Leftover Order"],
+   ["The Tuning Fork of the First A", "The Balanced Mobile", "The Round of Five", "The Arch and Its Keystone", "The Web of Two Threads", "The Three-Voice Canon", "The Comb of Five Cells", "The Rope Footbridge", "The Flight in Formation", "The Cairn of Passers-By"],
+   ["Infinity", "Line of Coiled Horizons", "Turn of the Empty Skein", "Circle of Repeated Stones", "Threads of the Borderless Maps", "Shell of Slow Returns", "Loom of the Continuous Pattern", "Kit of Nested Doors", "Eddy at the Bottom of Double Days", "Awning of Folded Constellations"],
+   ["The Knot in the Handkerchief", "The Jar of Marbles", "The Album of Two Pictures", "The Stump That Grows Again", "The Key Under the Flowerpot", "The Letters Tied with Ribbon", "The Marks on the Door Frame", "The Shell at the Ear", "The Stained Recipe", "The Path of White Pebbles"],
+   ["Lighter of the Last Watchman", "Tessera of the Dawn", "Palm of Cold Embers", "Golden Lapping in a Lamp", "The Junk of Quiet Endings", "Reef of Gathered Vigils", "Lantern in the Sunken Lane", "Lookout of Amber Stones", "Rack of Entrusted Nights", "Last Light"]
+  ]
+ },
+ "es": {
+  "title": "La Eternidad",
+  "adventures": ["Los Orígenes", "Los Elementos", "La Vida", "El Tiempo", "El Espacio", "El Caos", "La Armonía", "El Infinito", "La Memoria", "La Última Luz"],
+  "names": [
+   ["La Chispa entreabierta", "El Pliegue de la creación", "El Horizonte tirado a cordel", "El Velo que se aclara", "El Nido sin rama", "La Primera huella", "El Eco de antes de la voz", "El Número antes del uno", "El Umbral de la transparencia", "El Punto que se confía"],
+   ["La Llama de más abajo", "El Río bajo las piedras", "La Manga de viento", "El Mosaico de arcilla", "El Iceberg de reflejos pesados", "Los Órganos de basalto", "La Sal de las eras", "El Rayo separado", "La Duna del revés", "El Relámpago que no firma"],
+   ["Árbol de la vida", "La Semilla con ganchos", "La Raíz sobre el tronco caído", "El Liquen de dos voces", "La Hoja de pequeñas ventanas", "El Huevo de línea clara", "La Crisálida de alta mar", "El Tardígrado en espera", "La Mano y la Huella", "El Hilo de los Migrantes"],
+   ["Origen del tiempo", "El Relevo de las sombras", "El Testigo de los inviernos antiguos", "El Círculo de las estaciones discretas", "La Nube de cesio", "El Intervalo entre los eclipses", "El Tejido de los regresos", "El Surco de la segunda voz", "Los Pliegues del mañana", "Dos pasos bajo la nieve"],
+   ["La Galaxia de brazos desparejados", "El Horizonte sin mensaje", "La Nebulosa de los pilares huecos", "El Faro de dos haces", "El Tránsito apenas visible", "Los Dos Soles sin centro asignado", "La Lente de imagen rota", "La Cola que rechaza el camino", "La Vela de granos de luz", "La Nada que deja bordes"],
+   ["El Caos de los caminos vecinos", "El Péndulo de mano libre", "El Tejido del nudo rebelde", "La Grieta de la porcelana negra", "Los Dados de caras divergentes", "El Remolino que presta un borde", "El Rosetón que pierde un radio", "La Órbita de tres velas", "Los Dominós que ya no se siguen", "La Cámara de los restos de orden"],
+   ["El Diapasón del primer la", "El Móvil en equilibrio", "El Corro de los cinco", "El Arco y su clave", "La Tela de dos hilos", "El Canon a tres voces", "El Panal de cinco celdas", "La Pasarela de cuerda", "El Vuelo en punta", "El Hito de los caminantes"],
+   ["Infinito", "Línea de los horizontes enrollados", "Vuelta de la madeja vacía", "Circo de las piedras repetidas", "Hilos de los mapas sin borde", "Concha de los regresos lentos", "Telar del motivo continuo", "Estuche de las puertas encajadas", "Remolino al fondo de los días dobles", "Toldo de las constelaciones plegadas"],
+   ["El Nudo en el pañuelo", "El Tarro de canicas", "El Álbum de las dos imágenes", "El Tocón que rebrota", "La Llave bajo la maceta", "Las Cartas con cinta", "Las Marcas del marco de la puerta", "La Caracola en el oído", "La Receta manchada", "El Sendero de las piedrecitas blancas"],
+   ["Encendedor del último vigía", "Tesela de la aurora", "Palma de brasa fría", "Chapoteo de oro en lámpara", "El junco de los finales tranquilos", "Arrecife de las vigilias acumuladas", "Farol en camino hondo", "Atalaya de las piedras de ámbar", "Zarzo de las noches confiadas", "Última Luz"]
+  ]
+ }
+}

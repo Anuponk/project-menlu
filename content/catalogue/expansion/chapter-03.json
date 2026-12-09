@@ -1,0 +1,695 @@
+{
+ "schema": "lumen-expansion-catalogue-v1",
+ "status": "staging-only",
+ "chapter": 3,
+ "note": "Built by scripts/build-expansion-catalogue.mjs from docs/design/lumen-expansion. Do not edit: change the design masters. Not published, not imported by the game.",
+ "id": "chapter-03",
+ "number": 3,
+ "title": "Le ciel complètement barré",
+ "eyebrow": "Le grand cabinet des choses impossibles",
+ "intro": "Cette nuit, la logique garde ses règles. Tout le reste a pris un jour de congé. Au-dessus du premier nuage, un canard refuse obstinément de suivre la flèche.",
+ "opening": "Un sifflet muet traverse la carte, heurte une lune en carton et fait pivoter trois plaques de couleur. Une première étoile apparaît hors de la zone des silhouettes.",
+ "finale": "Le Grand Bazar défile comme une parade de lanternes. Les objets ratent d’abord leur entrée, puis dix fenêtres de couleur se mettent d’accord pour former un théâtre céleste.",
+ "next": "Prêter l’oreille au ciel",
+ "colors": [
+  "#ffc46d",
+  "#ff81ad"
+ ],
+ "sky": {
+  "id": "expansion-sky-03",
+  "kind": "imaginary",
+  "label": "Le ciel complètement barré"
+ },
+ "adventures": [
+  {
+   "id": "expansion-c03-p01",
+   "designId": "C03-A01",
+   "skyId": "expansion-sky-03",
+   "kind": "addon",
+   "access": "premium",
+   "position": 1,
+   "displayName": "Animaux déjantés",
+   "shortDescription": "Rose corail et menthe fraîche. Des bêtes de profil, des accessoires trop grands et des pauses qui laissent respirer chaque gag.",
+   "colors": [
+    "#ff9ea9",
+    "#9df4cf"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c03-p01-k01",
+     "designId": "C03-A01-K01",
+     "name": "Canard cosmique"
+    },
+    {
+     "id": "expansion-c03-p01-k02",
+     "designId": "C03-A01-K02",
+     "name": "Licorne dépressive"
+    },
+    {
+     "id": "expansion-c03-p01-k03",
+     "designId": "C03-A01-K03",
+     "name": "Poulpe à moustache"
+    },
+    {
+     "id": "expansion-c03-p01-k04",
+     "designId": "C03-A01-K04",
+     "name": "Lama astronaute"
+    },
+    {
+     "id": "expansion-c03-p01-k05",
+     "designId": "C03-A01-K05",
+     "name": "Pingouin en tongs"
+    },
+    {
+     "id": "expansion-c03-p01-k06",
+     "designId": "C03-A01-K06",
+     "name": "Escargot supersonique"
+    },
+    {
+     "id": "expansion-c03-p01-k07",
+     "designId": "C03-A01-K07",
+     "name": "Girafe pliable"
+    },
+    {
+     "id": "expansion-c03-p01-k08",
+     "designId": "C03-A01-K08",
+     "name": "Hamster prophète"
+    },
+    {
+     "id": "expansion-c03-p01-k09",
+     "designId": "C03-A01-K09",
+     "name": "Crocodile végétarien"
+    },
+    {
+     "id": "expansion-c03-p01-k10",
+     "designId": "C03-A01-K10",
+     "name": "Chat invisible"
+    }
+   ]
+  },
+  {
+   "id": "expansion-c03-p02",
+   "designId": "C03-A02",
+   "skyId": "expansion-sky-03",
+   "kind": "addon",
+   "access": "premium",
+   "position": 2,
+   "displayName": "Objets improbables",
+   "shortDescription": "Jaune électrique sur bleu de porcelaine. Coupes et profils familiers, avec un défaut à la place du détail attendu.",
+   "colors": [
+    "#ffd176",
+    "#82dbff"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c03-p02-k01",
+     "designId": "C03-A02-K01",
+     "name": "Chaussette perdue"
+    },
+    {
+     "id": "expansion-c03-p02-k02",
+     "designId": "C03-A02-K02",
+     "name": "Grille-pain intergalactique"
+    },
+    {
+     "id": "expansion-c03-p02-k03",
+     "designId": "C03-A02-K03",
+     "name": "Théière de l’apocalypse"
+    },
+    {
+     "id": "expansion-c03-p02-k04",
+     "designId": "C03-A02-K04",
+     "name": "Parapluie troué"
+    },
+    {
+     "id": "expansion-c03-p02-k05",
+     "designId": "C03-A02-K05",
+     "name": "Réveil insomniaque"
+    },
+    {
+     "id": "expansion-c03-p02-k06",
+     "designId": "C03-A02-K06",
+     "name": "Brosse à dents royale"
+    },
+    {
+     "id": "expansion-c03-p02-k07",
+     "designId": "C03-A02-K07",
+     "name": "Valise sans fond"
+    },
+    {
+     "id": "expansion-c03-p02-k08",
+     "designId": "C03-A02-K08",
+     "name": "Télécommande fugitive"
+    },
+    {
+     "id": "expansion-c03-p02-k09",
+     "designId": "C03-A02-K09",
+     "name": "Caddie volant"
+    },
+    {
+     "id": "expansion-c03-p02-k10",
+     "designId": "C03-A02-K10",
+     "name": "Chaise à trois pieds"
+    }
+   ]
+  },
+  {
+   "id": "expansion-c03-p03",
+   "designId": "C03-A03",
+   "skyId": "expansion-sky-03",
+   "kind": "addon",
+   "access": "premium",
+   "position": 3,
+   "displayName": "Cuisine cosmique",
+   "shortDescription": "Carte framboise et beurre doré, avec les grandes silhouettes d’une enseigne de nuit et des miettes en ponctuation.",
+   "colors": [
+    "#ffab79",
+    "#ff9ace"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c03-p03-k01",
+     "designId": "C03-A03-K01",
+     "name": "Cornichon suprême"
+    },
+    {
+     "id": "expansion-c03-p03-k02",
+     "designId": "C03-A03-K02",
+     "name": "Banane volante"
+    },
+    {
+     "id": "expansion-c03-p03-k03",
+     "designId": "C03-A03-K03",
+     "name": "Patate royale"
+    },
+    {
+     "id": "expansion-c03-p03-k04",
+     "designId": "C03-A03-K04",
+     "name": "Pizza carrée"
+    },
+    {
+     "id": "expansion-c03-p03-k05",
+     "designId": "C03-A03-K05",
+     "name": "Croissant lunaire"
+    },
+    {
+     "id": "expansion-c03-p03-k06",
+     "designId": "C03-A03-K06",
+     "name": "Spaghetti infini"
+    },
+    {
+     "id": "expansion-c03-p03-k07",
+     "designId": "C03-A03-K07",
+     "name": "Fromage chantant"
+    },
+    {
+     "id": "expansion-c03-p03-k08",
+     "designId": "C03-A03-K08",
+     "name": "Œuf philosophe"
+    },
+    {
+     "id": "expansion-c03-p03-k09",
+     "designId": "C03-A03-K09",
+     "name": "Soupe de comète"
+    },
+    {
+     "id": "expansion-c03-p03-k10",
+     "designId": "C03-A03-K10",
+     "name": "Biscuit indestructible"
+    }
+   ]
+  },
+  {
+   "id": "expansion-c03-p04",
+   "designId": "C03-A04",
+   "skyId": "expansion-sky-03",
+   "kind": "addon",
+   "access": "premium",
+   "position": 4,
+   "displayName": "Inventions inutiles",
+   "shortDescription": "Vert de laboratoire, encres lilas, brides apparentes. Chaque mode d’emploi dessiné révèle la contradiction de la machine.",
+   "colors": [
+    "#b6f092",
+    "#d2acf9"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c03-p04-k01",
+     "designId": "C03-A04-K01",
+     "name": "Machine à plier l’eau"
+    },
+    {
+     "id": "expansion-c03-p04-k02",
+     "designId": "C03-A04-K02",
+     "name": "Ventilateur à vent"
+    },
+    {
+     "id": "expansion-c03-p04-k03",
+     "designId": "C03-A04-K03",
+     "name": "Réveil silencieux"
+    },
+    {
+     "id": "expansion-c03-p04-k04",
+     "designId": "C03-A04-K04",
+     "name": "Lunettes pour taupe"
+    },
+    {
+     "id": "expansion-c03-p04-k05",
+     "designId": "C03-A04-K05",
+     "name": "Échelle horizontale"
+    },
+    {
+     "id": "expansion-c03-p04-k06",
+     "designId": "C03-A04-K06",
+     "name": "GPS pour poissons"
+    },
+    {
+     "id": "expansion-c03-p04-k07",
+     "designId": "C03-A04-K07",
+     "name": "Aspirateur à nuages"
+    },
+    {
+     "id": "expansion-c03-p04-k08",
+     "designId": "C03-A04-K08",
+     "name": "Imprimante à silence"
+    },
+    {
+     "id": "expansion-c03-p04-k09",
+     "designId": "C03-A04-K09",
+     "name": "Horloge sans heure"
+    },
+    {
+     "id": "expansion-c03-p04-k10",
+     "designId": "C03-A04-K10",
+     "name": "Machine à perdre du temps"
+    }
+   ]
+  },
+  {
+   "id": "expansion-c03-p05",
+   "designId": "C03-A05",
+   "skyId": "expansion-sky-03",
+   "kind": "addon",
+   "access": "premium",
+   "position": 5,
+   "displayName": "Monstres ridicules",
+   "shortDescription": "Fuchsia et orange de veilleuse. Des gueules, des cornes et des manteaux, mais aucun gore ; la faiblesse du monstre se lit avant son inquiétante réputation.",
+   "colors": [
+    "#ff9ccd",
+    "#ffc786"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c03-p05-k01",
+     "designId": "C03-A05-K01",
+     "name": "Dragon enrhumé"
+    },
+    {
+     "id": "expansion-c03-p05-k02",
+     "designId": "C03-A05-K02",
+     "name": "Vampire sans dents"
+    },
+    {
+     "id": "expansion-c03-p05-k03",
+     "designId": "C03-A05-K03",
+     "name": "Fantôme timide"
+    },
+    {
+     "id": "expansion-c03-p05-k04",
+     "designId": "C03-A05-K04",
+     "name": "Yéti frileux"
+    },
+    {
+     "id": "expansion-c03-p05-k05",
+     "designId": "C03-A05-K05",
+     "name": "Cyclope myope"
+    },
+    {
+     "id": "expansion-c03-p05-k06",
+     "designId": "C03-A05-K06",
+     "name": "Momie débandée"
+    },
+    {
+     "id": "expansion-c03-p05-k07",
+     "designId": "C03-A05-K07",
+     "name": "Ogre minuscule"
+    },
+    {
+     "id": "expansion-c03-p05-k08",
+     "designId": "C03-A05-K08",
+     "name": "Loup-garou chauve"
+    },
+    {
+     "id": "expansion-c03-p05-k09",
+     "designId": "C03-A05-K09",
+     "name": "Kraken en bouée"
+    },
+    {
+     "id": "expansion-c03-p05-k10",
+     "designId": "C03-A05-K10",
+     "name": "Troll poli"
+    }
+   ]
+  },
+  {
+   "id": "expansion-c03-p06",
+   "designId": "C03-A06",
+   "skyId": "expansion-sky-03",
+   "kind": "addon",
+   "access": "premium",
+   "position": 6,
+   "displayName": "Métiers absurdes",
+   "shortDescription": "Turquoise de bureau et pêche d’enseigne. Des accessoires de métier, des uniformes déconstruits et des rayons pour signaler le geste utile.",
+   "colors": [
+    "#80ebd7",
+    "#ffc49a"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c03-p06-k01",
+     "designId": "C03-A06-K01",
+     "name": "Coiffeur de comètes"
+    },
+    {
+     "id": "expansion-c03-p06-k02",
+     "designId": "C03-A06-K02",
+     "name": "Plombier lunaire"
+    },
+    {
+     "id": "expansion-c03-p06-k03",
+     "designId": "C03-A06-K03",
+     "name": "Facteur des trous noirs"
+    },
+    {
+     "id": "expansion-c03-p06-k04",
+     "designId": "C03-A06-K04",
+     "name": "Dresseur de cailloux"
+    },
+    {
+     "id": "expansion-c03-p06-k05",
+     "designId": "C03-A06-K05",
+     "name": "Jardinier du vide"
+    },
+    {
+     "id": "expansion-c03-p06-k06",
+     "designId": "C03-A06-K06",
+     "name": "Comptable des rêves"
+    },
+    {
+     "id": "expansion-c03-p06-k07",
+     "designId": "C03-A06-K07",
+     "name": "Accordeur de tonnerre"
+    },
+    {
+     "id": "expansion-c03-p06-k08",
+     "designId": "C03-A06-K08",
+     "name": "Peintre de nuit"
+    },
+    {
+     "id": "expansion-c03-p06-k09",
+     "designId": "C03-A06-K09",
+     "name": "Réparateur d’arc-en-ciel"
+    },
+    {
+     "id": "expansion-c03-p06-k10",
+     "designId": "C03-A06-K10",
+     "name": "Inspecteur des siestes"
+    }
+   ]
+  },
+  {
+   "id": "expansion-c03-p07",
+   "designId": "C03-A07",
+   "skyId": "expansion-sky-03",
+   "kind": "addon",
+   "access": "premium",
+   "position": 7,
+   "displayName": "Sports loufoques",
+   "shortDescription": "Bleu de terrain et orange de sifflet. Des cycles, des trajectoires et des buts incohérents dans des cadres tactiques aérés.",
+   "colors": [
+    "#8dd0ff",
+    "#ffd075"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c03-p07-k01",
+     "designId": "C03-A07-K01",
+     "name": "Curling de météorites"
+    },
+    {
+     "id": "expansion-c03-p07-k02",
+     "designId": "C03-A07-K02",
+     "name": "Marathon immobile"
+    },
+    {
+     "id": "expansion-c03-p07-k03",
+     "designId": "C03-A07-K03",
+     "name": "Tennis sans balle"
+    },
+    {
+     "id": "expansion-c03-p07-k04",
+     "designId": "C03-A07-K04",
+     "name": "Natation dans le vide"
+    },
+    {
+     "id": "expansion-c03-p07-k05",
+     "designId": "C03-A07-K05",
+     "name": "Saut en profondeur"
+    },
+    {
+     "id": "expansion-c03-p07-k06",
+     "designId": "C03-A07-K06",
+     "name": "Lancer de chaussette"
+    },
+    {
+     "id": "expansion-c03-p07-k07",
+     "designId": "C03-A07-K07",
+     "name": "Football à trois buts"
+    },
+    {
+     "id": "expansion-c03-p07-k08",
+     "designId": "C03-A07-K08",
+     "name": "Cyclisme carré"
+    },
+    {
+     "id": "expansion-c03-p07-k09",
+     "designId": "C03-A07-K09",
+     "name": "Ski sur Saturne"
+    },
+    {
+     "id": "expansion-c03-p07-k10",
+     "designId": "C03-A07-K10",
+     "name": "Championnat de sieste"
+    }
+   ]
+  },
+  {
+   "id": "expansion-c03-p08",
+   "designId": "C03-A09",
+   "skyId": "expansion-sky-03",
+   "kind": "addon",
+   "access": "premium",
+   "position": 8,
+   "displayName": "Transports farfelus",
+   "shortDescription": "Violet de ticket poinçonné et jaune de phare. Des véhicules qui n'auraient jamais dû rouler, flotter ni voler, tous vus de profil, avec assez de vide devant eux pour qu'on devine la route.",
+   "colors": [
+    "#c7a6ff",
+    "#ffe27a"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c03-p08-k01",
+     "designId": "C03-A09-K01",
+     "name": "Tapis volant en retard"
+    },
+    {
+     "id": "expansion-c03-p08-k02",
+     "designId": "C03-A09-K02",
+     "name": "Baignoire à voile"
+    },
+    {
+     "id": "expansion-c03-p08-k03",
+     "designId": "C03-A09-K03",
+     "name": "Trottinette à réaction"
+    },
+    {
+     "id": "expansion-c03-p08-k04",
+     "designId": "C03-A09-K04",
+     "name": "Sous-marin de salon"
+    },
+    {
+     "id": "expansion-c03-p08-k05",
+     "designId": "C03-A09-K05",
+     "name": "Bus à pattes"
+    },
+    {
+     "id": "expansion-c03-p08-k06",
+     "designId": "C03-A09-K06",
+     "name": "Tandem à contresens"
+    },
+    {
+     "id": "expansion-c03-p08-k07",
+     "designId": "C03-A09-K07",
+     "name": "Brouette express"
+    },
+    {
+     "id": "expansion-c03-p08-k08",
+     "designId": "C03-A09-K08",
+     "name": "Soulier à moteur"
+    },
+    {
+     "id": "expansion-c03-p08-k09",
+     "designId": "C03-A09-K09",
+     "name": "Luge à parasol"
+    },
+    {
+     "id": "expansion-c03-p08-k10",
+     "designId": "C03-A09-K10",
+     "name": "Soucoupe à pédales"
+    }
+   ]
+  },
+  {
+   "id": "expansion-c03-p09",
+   "designId": "C03-A10",
+   "skyId": "expansion-sky-03",
+   "kind": "addon",
+   "access": "premium",
+   "position": 9,
+   "displayName": "Météo capricieuse",
+   "shortDescription": "Bleu de bulletin et rose d'averse. Un ciel qui n'écoute aucune prévision : chaque phénomène porte un accessoire qu'il n'aurait jamais dû avoir, posé bien au centre comme sur une carte de présentatrice.",
+   "colors": [
+    "#9fc4ff",
+    "#ffa3c4"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c03-p09-k01",
+     "designId": "C03-A10-K01",
+     "name": "Nuage à tiroirs"
+    },
+    {
+     "id": "expansion-c03-p09-k02",
+     "designId": "C03-A10-K02",
+     "name": "Arc-en-ciel noué"
+    },
+    {
+     "id": "expansion-c03-p09-k03",
+     "designId": "C03-A10-K03",
+     "name": "Thermomètre frileux"
+    },
+    {
+     "id": "expansion-c03-p09-k04",
+     "designId": "C03-A10-K04",
+     "name": "Girouette indécise"
+    },
+    {
+     "id": "expansion-c03-p09-k05",
+     "designId": "C03-A10-K05",
+     "name": "Flocon carré"
+    },
+    {
+     "id": "expansion-c03-p09-k06",
+     "designId": "C03-A10-K06",
+     "name": "Tornade en pantoufles"
+    },
+    {
+     "id": "expansion-c03-p09-k07",
+     "designId": "C03-A10-K07",
+     "name": "Soleil en bonnet de nuit"
+    },
+    {
+     "id": "expansion-c03-p09-k08",
+     "designId": "C03-A10-K08",
+     "name": "Orage en bocal"
+    },
+    {
+     "id": "expansion-c03-p09-k09",
+     "designId": "C03-A10-K09",
+     "name": "Baromètre menteur"
+    },
+    {
+     "id": "expansion-c03-p09-k10",
+     "designId": "C03-A10-K10",
+     "name": "Bonhomme de neige estival"
+    }
+   ]
+  },
+  {
+   "id": "expansion-c03-p10",
+   "designId": "C03-A08",
+   "skyId": "expansion-sky-03",
+   "kind": "addon",
+   "access": "premium",
+   "position": 10,
+   "displayName": "Grand n’importe quoi",
+   "shortDescription": "Une fanfare de corail, lilas et or. Anomalies simples et grands vides avant une dernière page qui rassemble les gags sans rejouer leurs formes.",
+   "colors": [
+    "#ff9b9d",
+    "#ecd4a4"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c03-p10-k01",
+     "designId": "C03-A08-K01",
+     "name": "Roi du mercredi"
+    },
+    {
+     "id": "expansion-c03-p10-k02",
+     "designId": "C03-A08-K02",
+     "name": "République des coussins"
+    },
+    {
+     "id": "expansion-c03-p10-k03",
+     "designId": "C03-A08-K03",
+     "name": "Lune en carton"
+    },
+    {
+     "id": "expansion-c03-p10-k04",
+     "designId": "C03-A08-K04",
+     "name": "Nuage à roulettes"
+    },
+    {
+     "id": "expansion-c03-p10-k05",
+     "designId": "C03-A08-K05",
+     "name": "Moustache autonome"
+    },
+    {
+     "id": "expansion-c03-p10-k06",
+     "designId": "C03-A08-K06",
+     "name": "Triangle rond"
+    },
+    {
+     "id": "expansion-c03-p10-k07",
+     "designId": "C03-A08-K07",
+     "name": "Porte sans mur"
+    },
+    {
+     "id": "expansion-c03-p10-k08",
+     "designId": "C03-A08-K08",
+     "name": "Ombre lumineuse"
+    },
+    {
+     "id": "expansion-c03-p10-k09",
+     "designId": "C03-A08-K09",
+     "name": "Fin du début"
+    },
+    {
+     "id": "expansion-c03-p10-k10",
+     "designId": "C03-A08-K10",
+     "name": "Grand Bazar"
+    }
+   ]
+  }
+ ]
+}

@@ -123,3 +123,26 @@ node scripts/expansion-grids.mjs status
 - Restes connus : 30 liens `whc.unesco.org` à contrôler à la main ; 4 tracés perfectibles ; storyboards et captures de maquettes pas encore régénérés à 800 ; atlas PDF/HTML et archives générés sur le poste mais ignorés par git (à joindre à une pré-version GitHub).
 - **Grilles (#1267)** : worktree `feat/1267-expansion-grids`. Préchauffe `warm` en cours, 17 aventures sur 80 traitées ; compter plusieurs heures. Ensuite `generate --chapter 3` à `10`, puis commandes `audit` et `report` à écrire.
 - Reste du chantier : #1265 moteur de célébrations, #1266 intégration V2 (format de sauvegarde, chargement par chapitre, contrats serveur, drapeau d'activation), #1268/#1269 grilles et recette, ouverture groupée.
+
+## Point du 2026-12-09 (après fusion de #1270)
+
+**Sur `main`** : catalogue de conception des 800 constellations et audit (#1270, `dbf371c5`). #1263 et #1264 en `to-be-tested`.
+
+**Branche `feat/1267-expansion-grids`** (worktree `lumen-1249-grids`) :
+- `scripts/expansion-grids.mjs` : `warm`, `generate`, `audit [--deep]`, `report`, `status`. Tests : `scripts/expansion-grids-tests.mjs`.
+- `scripts/build-expansion-catalogue.mjs` : catalogue du jeu en préparation sous `content/catalogue/expansion/` (identités finales, fiches FR, tracés compacts). Tests : `scripts/expansion-catalogue-tests.mjs`.
+- `scripts/build-expansion-grids.mjs` : grilles en préparation sous `content/generated/expansion/chapter-NN-grids.json`, à lancer quand un chapitre est complet et audité.
+- Reprise des grilles : `node scripts/expansion-grids.mjs status`, puis `generate --chapter N --cache <cache>` dans l'ordre des chapitres, `report --chapter N --deep`, `node scripts/build-expansion-grids.mjs --chapter N`. Le cache de lignées est hors dépôt (poste du 9 décembre : `C:\Users\valen\lumen-1249-cache`) ; sans lui, tout se recalcule, plus lentement, avec le même résultat.
+
+**Décisions prises**
+- Identifiants finaux : `chapter-NN`, `expansion-sky-NN`, `expansion-cNN-pNN` (aventure, par position de jeu), `…-kNN` (constellation), `…-qNN` (quête).
+- Accès : comme le chapitre II, inclus dans Premium, sans produit ni prix propre. Aucune règle commerciale modifiée.
+- Difficulté : chaque chapitre ouvre un point plus haut que le précédent (150 à 157) et monte de 4,5 par aventure ; pics plafonnés à 215 ; seuils de similarité inchangés.
+
+**Points ouverts pour #1266** (détail sur l'EPIC #1249)
+1. Taille des sauvegardes : environ 440 octets par quête dans `canonicalQuestState` ; 9 880 quêtes ≈ 4,4 Mo, pour un plafond serveur de 2 Mio et un `localStorage` d'environ 5 Mo. Le serveur lit `canonicalQuestState` dans 15 migrations : un format compacté touche ces fonctions. À trancher et à prototyper avant l'ouverture.
+2. Chargement par chapitre (grilles ≈ 500 Ko par chapitre, fiches ≈ 125 Ko, tracés ≈ 100 Ko) et calcul quadratique à corriger dans `src/campaign/canonical-quests.js` (`slots.filter` par quête).
+3. Contrats serveur : une migration additive par chapitre (règles de quête, liste d'autorisation, groupes et cibles de classement), révision de catalogue 6.
+4. Fiches EN et ES à produire.
+
+**Célébrations (#1265)** : `src/ui/chapter-celebration.js` est déjà piloté par des données (vagues de figures, libellés, sons). Piste retenue : lui ajouter un thème par chapitre et une variante de final, plutôt qu'un second moteur.

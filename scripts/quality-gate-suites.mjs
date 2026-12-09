@@ -158,6 +158,8 @@ export const nodeSuites=[
  "generate-diverse-grids-tests.mjs",
  "grid-similarity-tests.mjs",
  "chapter-ii-pilot-tests.mjs",
+ "expansion-grids-tests.mjs",
+ "expansion-catalogue-tests.mjs",
  "diverse-adventure-integration-tests.mjs",
  "difficulty-audit.mjs",
  "campaign-tests.mjs",

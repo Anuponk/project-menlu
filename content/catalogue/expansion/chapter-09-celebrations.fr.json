@@ -1,0 +1,469 @@
+{
+ "schema": "lumen-expansion-celebrations-v1",
+ "status": "staging-only",
+ "chapter": 9,
+ "language": "fr",
+ "chapterEnd": {
+  "scene": "mobile",
+  "sound": "musicbox",
+  "title": "Au-delà des rêves",
+  "direction": "Le mobile : les dix ciels pendent à des fils, se balancent, puis s'immobilisent un à un.",
+  "storyboard": "Les dix rêves se reflètent dans l’eau sans perdre leurs différences. Une dernière lueur attend, immobile, que le joueur décide de regarder ou de partir.",
+  "closing": "Vous pouvez ouvrir les yeux. Rien ne s'en ira.",
+  "next": "Approcher L’Éternité"
+ },
+ "adventures": [
+  {
+   "id": "expansion-c09-p01",
+   "fresco": "weave",
+   "line": "La veilleuse reste. Le rêve aussi."
+  },
+  {
+   "id": "expansion-c09-p02",
+   "fresco": "ring",
+   "line": "L'escalier ne mène nulle part. Vous y êtes."
+  },
+  {
+   "id": "expansion-c09-p03",
+   "fresco": "procession",
+   "line": "Ce n'était qu'un manteau sur une chaise."
+  },
+  {
+   "id": "expansion-c09-p04",
+   "fresco": "spiral",
+   "line": "Tout un monde tenait dans la poche."
+  },
+  {
+   "id": "expansion-c09-p05",
+   "fresco": "stair",
+   "line": "La brume se lève. L'enchantement reste poli."
+  },
+  {
+   "id": "expansion-c09-p06",
+   "fresco": "weave",
+   "line": "Vous avez vu les deux. Les deux étaient vrais."
+  },
+  {
+   "id": "expansion-c09-p07",
+   "fresco": "ring",
+   "line": "Deux mondes se sont frôlés. Aucun n'a cédé."
+  },
+  {
+   "id": "expansion-c09-p08",
+   "fresco": "procession",
+   "line": "Ils dorment. Ne dites rien, ils courent encore."
+  },
+  {
+   "id": "expansion-c09-p09",
+   "fresco": "spiral",
+   "line": "La cloche sonne. Le rêve range ses affaires."
+  },
+  {
+   "id": "expansion-c09-p10",
+   "fresco": "stair",
+   "line": "Dix rêves retrouvés. On ne les perdra plus."
+  }
+ ],
+ "constellations": [
+  {
+   "id": "expansion-c09-p01-k01",
+   "gesture": "bloom"
+  },
+  {
+   "id": "expansion-c09-p01-k02",
+   "gesture": "echo"
+  },
+  {
+   "id": "expansion-c09-p01-k03",
+   "gesture": "orbit"
+  },
+  {
+   "id": "expansion-c09-p01-k04",
+   "gesture": "trace"
+  },
+  {
+   "id": "expansion-c09-p01-k05",
+   "gesture": "pulse"
+  },
+  {
+   "id": "expansion-c09-p01-k06",
+   "gesture": "cascade"
+  },
+  {
+   "id": "expansion-c09-p01-k07",
+   "gesture": "bloom"
+  },
+  {
+   "id": "expansion-c09-p01-k08",
+   "gesture": "echo"
+  },
+  {
+   "id": "expansion-c09-p01-k09",
+   "gesture": "orbit"
+  },
+  {
+   "id": "expansion-c09-p01-k10",
+   "gesture": "trace"
+  },
+  {
+   "id": "expansion-c09-p02-k01",
+   "gesture": "orbit"
+  },
+  {
+   "id": "expansion-c09-p02-k02",
+   "gesture": "trace"
+  },
+  {
+   "id": "expansion-c09-p02-k03",
+   "gesture": "pulse"
+  },
+  {
+   "id": "expansion-c09-p02-k04",
+   "gesture": "cascade"
+  },
+  {
+   "id": "expansion-c09-p02-k05",
+   "gesture": "bloom"
+  },
+  {
+   "id": "expansion-c09-p02-k06",
+   "gesture": "echo"
+  },
+  {
+   "id": "expansion-c09-p02-k07",
+   "gesture": "orbit"
+  },
+  {
+   "id": "expansion-c09-p02-k08",
+   "gesture": "trace"
+  },
+  {
+   "id": "expansion-c09-p02-k09",
+   "gesture": "pulse"
+  },
+  {
+   "id": "expansion-c09-p02-k10",
+   "gesture": "cascade"
+  },
+  {
+   "id": "expansion-c09-p03-k01",
+   "gesture": "pulse"
+  },
+  {
+   "id": "expansion-c09-p03-k02",
+   "gesture": "cascade"
+  },
+  {
+   "id": "expansion-c09-p03-k03",
+   "gesture": "bloom"
+  },
+  {
+   "id": "expansion-c09-p03-k04",
+   "gesture": "echo"
+  },
+  {
+   "id": "expansion-c09-p03-k05",
+   "gesture": "orbit"
+  },
+  {
+   "id": "expansion-c09-p03-k06",
+   "gesture": "trace"
+  },
+  {
+   "id": "expansion-c09-p03-k07",
+   "gesture": "pulse"
+  },
+  {
+   "id": "expansion-c09-p03-k08",
+   "gesture": "cascade"
+  },
+  {
+   "id": "expansion-c09-p03-k09",
+   "gesture": "bloom"
+  },
+  {
+   "id": "expansion-c09-p03-k10",
+   "gesture": "echo"
+  },
+  {
+   "id": "expansion-c09-p04-k01",
+   "gesture": "bloom"
+  },
+  {
+   "id": "expansion-c09-p04-k02",
+   "gesture": "echo"
+  },
+  {
+   "id": "expansion-c09-p04-k03",
+   "gesture": "orbit"
+  },
+  {
+   "id": "expansion-c09-p04-k04",
+   "gesture": "trace"
+  },
+  {
+   "id": "expansion-c09-p04-k05",
+   "gesture": "pulse"
+  },
+  {
+   "id": "expansion-c09-p04-k06",
+   "gesture": "cascade"
+  },
+  {
+   "id": "expansion-c09-p04-k07",
+   "gesture": "bloom"
+  },
+  {
+   "id": "expansion-c09-p04-k08",
+   "gesture": "echo"
+  },
+  {
+   "id": "expansion-c09-p04-k09",
+   "gesture": "orbit"
+  },
+  {
+   "id": "expansion-c09-p04-k10",
+   "gesture": "trace"
+  },
+  {
+   "id": "expansion-c09-p05-k01",
+   "gesture": "orbit"
+  },
+  {
+   "id": "expansion-c09-p05-k02",
+   "gesture": "trace"
+  },
+  {
+   "id": "expansion-c09-p05-k03",
+   "gesture": "pulse"
+  },
+  {
+   "id": "expansion-c09-p05-k04",
+   "gesture": "cascade"
+  },
+  {
+   "id": "expansion-c09-p05-k05",
+   "gesture": "bloom"
+  },
+  {
+   "id": "expansion-c09-p05-k06",
+   "gesture": "echo"
+  },
+  {
+   "id": "expansion-c09-p05-k07",
+   "gesture": "orbit"
+  },
+  {
+   "id": "expansion-c09-p05-k08",
+   "gesture": "trace"
+  },
+  {
+   "id": "expansion-c09-p05-k09",
+   "gesture": "pulse"
+  },
+  {
+   "id": "expansion-c09-p05-k10",
+   "gesture": "cascade"
+  },
+  {
+   "id": "expansion-c09-p06-k01",
+   "gesture": "pulse"
+  },
+  {
+   "id": "expansion-c09-p06-k02",
+   "gesture": "cascade"
+  },
+  {
+   "id": "expansion-c09-p06-k03",
+   "gesture": "bloom"
+  },
+  {
+   "id": "expansion-c09-p06-k04",
+   "gesture": "echo"
+  },
+  {
+   "id": "expansion-c09-p06-k05",
+   "gesture": "orbit"
+  },
+  {
+   "id": "expansion-c09-p06-k06",
+   "gesture": "trace"
+  },
+  {
+   "id": "expansion-c09-p06-k07",
+   "gesture": "pulse"
+  },
+  {
+   "id": "expansion-c09-p06-k08",
+   "gesture": "cascade"
+  },
+  {
+   "id": "expansion-c09-p06-k09",
+   "gesture": "bloom"
+  },
+  {
+   "id": "expansion-c09-p06-k10",
+   "gesture": "echo"
+  },
+  {
+   "id": "expansion-c09-p07-k01",
+   "gesture": "bloom"
+  },
+  {
+   "id": "expansion-c09-p07-k02",
+   "gesture": "echo"
+  },
+  {
+   "id": "expansion-c09-p07-k03",
+   "gesture": "orbit"
+  },
+  {
+   "id": "expansion-c09-p07-k04",
+   "gesture": "trace"
+  },
+  {
+   "id": "expansion-c09-p07-k05",
+   "gesture": "pulse"
+  },
+  {
+   "id": "expansion-c09-p07-k06",
+   "gesture": "cascade"
+  },
+  {
+   "id": "expansion-c09-p07-k07",
+   "gesture": "bloom"
+  },
+  {
+   "id": "expansion-c09-p07-k08",
+   "gesture": "echo"
+  },
+  {
+   "id": "expansion-c09-p07-k09",
+   "gesture": "orbit"
+  },
+  {
+   "id": "expansion-c09-p07-k10",
+   "gesture": "trace"
+  },
+  {
+   "id": "expansion-c09-p08-k01",
+   "gesture": "orbit"
+  },
+  {
+   "id": "expansion-c09-p08-k02",
+   "gesture": "trace"
+  },
+  {
+   "id": "expansion-c09-p08-k03",
+   "gesture": "pulse"
+  },
+  {
+   "id": "expansion-c09-p08-k04",
+   "gesture": "cascade"
+  },
+  {
+   "id": "expansion-c09-p08-k05",
+   "gesture": "bloom"
+  },
+  {
+   "id": "expansion-c09-p08-k06",
+   "gesture": "echo"
+  },
+  {
+   "id": "expansion-c09-p08-k07",
+   "gesture": "orbit"
+  },
+  {
+   "id": "expansion-c09-p08-k08",
+   "gesture": "trace"
+  },
+  {
+   "id": "expansion-c09-p08-k09",
+   "gesture": "pulse"
+  },
+  {
+   "id": "expansion-c09-p08-k10",
+   "gesture": "cascade"
+  },
+  {
+   "id": "expansion-c09-p09-k01",
+   "gesture": "pulse"
+  },
+  {
+   "id": "expansion-c09-p09-k02",
+   "gesture": "cascade"
+  },
+  {
+   "id": "expansion-c09-p09-k03",
+   "gesture": "bloom"
+  },
+  {
+   "id": "expansion-c09-p09-k04",
+   "gesture": "echo"
+  },
+  {
+   "id": "expansion-c09-p09-k05",
+   "gesture": "orbit"
+  },
+  {
+   "id": "expansion-c09-p09-k06",
+   "gesture": "trace"
+  },
+  {
+   "id": "expansion-c09-p09-k07",
+   "gesture": "pulse"
+  },
+  {
+   "id": "expansion-c09-p09-k08",
+   "gesture": "cascade"
+  },
+  {
+   "id": "expansion-c09-p09-k09",
+   "gesture": "bloom"
+  },
+  {
+   "id": "expansion-c09-p09-k10",
+   "gesture": "echo"
+  },
+  {
+   "id": "expansion-c09-p10-k01",
+   "gesture": "bloom"
+  },
+  {
+   "id": "expansion-c09-p10-k02",
+   "gesture": "echo"
+  },
+  {
+   "id": "expansion-c09-p10-k03",
+   "gesture": "orbit"
+  },
+  {
+   "id": "expansion-c09-p10-k04",
+   "gesture": "trace"
+  },
+  {
+   "id": "expansion-c09-p10-k05",
+   "gesture": "pulse"
+  },
+  {
+   "id": "expansion-c09-p10-k06",
+   "gesture": "cascade"
+  },
+  {
+   "id": "expansion-c09-p10-k07",
+   "gesture": "bloom"
+  },
+  {
+   "id": "expansion-c09-p10-k08",
+   "gesture": "echo"
+  },
+  {
+   "id": "expansion-c09-p10-k09",
+   "gesture": "orbit"
+  },
+  {
+   "id": "expansion-c09-p10-k10",
+   "gesture": "trace"
+  }
+ ]
+}
