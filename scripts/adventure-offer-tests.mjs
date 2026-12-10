@@ -6,7 +6,7 @@ import {CONTENT_PACKS} from '../src/campaign/content.js';
 import {canonicalQuestList} from '../src/campaign/canonical-quests.js';
 import {PERFORMANCE_BADGES} from '../src/campaign/performance.js';
 import {ADVENTURE_PRICE_CENTS,SKY_PRICE_CENTS,formatEuros} from '../src/campaign/store-catalogue.js';
-import {playUnavailableKey,adventureOfferModel,mainSkyOffer,masteryLine,purchaseProgressMessage,SUPPORT_LINE,SUPPORT_TEXT} from '../src/ui/adventure-offer.js';
+import {playUnavailableKey,mountPremiumOffer,adventureOfferModel,mainSkyOffer,masteryLine,purchaseProgressMessage,SUPPORT_LINE,SUPPORT_TEXT} from '../src/ui/adventure-offer.js';
 import {SKY_PRODUCT_ID,SKY_UPGRADE_PRODUCT_IDS} from '../src/campaign/store-catalogue.js';
 import {toPlayProductId} from '../src/persistence/play-billing.js';
 import {purchaseThanksModel} from '../src/ui/purchase-thanks.js';
@@ -93,7 +93,7 @@ assert.equal(english('store.restore'),'Restore my purchases');
 assert.match(offerSource,/restoreButton=el\('button',\{type:'button',className:'adventure-offer-restore'\},t\('store\.restore'\)\)/);
 const screen=fs.readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8').replace(/\r\n/g,'\n');
 assert.match(screen,/onRestorePlay:offer\.pricesRequired&&offer\.signedIn/);
-assert.match(screen,/function afterVerifiedHydration\(\)\{refreshAdventureOffer\?\.\('mastery'\);void maybeClaimMasteryUnlocks\(\);void maybeRestorePlayPurchases\(\);void preparePlayPurchaseAccount\(\);void refreshPaymentChannel\(\)\.finally\(\(\)=>handleStripeReturn\(\)\)\.finally\(\(\)=>void maybeRestoreStripePurchases\(\)\)\}/,'Automatic restore and checkout preparation after verified hydration');
+assert.match(screen,/function afterVerifiedHydration\(\)\{refreshAdventureOffer\?\.\('mastery'\);void maybeClaimMasteryUnlocks\(\);void maybeRestorePlayPurchases\(\);void preparePlayPurchaseAccount\(\);void refreshPaymentChannel\(\)\.finally\(\(\)=>handleStripeReturn\(\)\)\.finally\(\(\)=>void maybeRestoreStripePurchases\(\)\)\.finally\(\(\)=>resumePremiumAfterAccount\(\)\)\}/,'Automatic restore and checkout preparation after verified hydration, then the purchase started before the account (#1240)');
 assert.match(screen,/async function maybeRestoreStripePurchases\(\)\{\n if\(!lumenUser\|\|qaActive\|\|!cloudProfileReady\|\|!stripeAvailable\(\)\)return;/);
 assert.match(screen,/results\.some\(r=>r\.status==='paid'\)\)\{await loadEntitlements\(\)/,'Rights reloaded only after a server-confirmed purchase');
 console.log('adventure-offer-tests: prices, mastery path, wording and seed parity OK');
@@ -207,7 +207,7 @@ console.log('Adventure offer: clientAppUnavailable guidance localized');
  assert.ok(partial.mastery.missingBadges>0&&partial.mastery.missingBadges<partial.mastery.requiredBadges,'all badges but one quest: not complete');
  for(const locale of ['fr','en','es']){
   const {t}=createTranslator({locale});
-  for(const key of [...PREMIUM_BENEFITS,'premiumShop.subtitle','premiumShop.access','premiumShop.freeBadges','premiumShop.badgeProgress','premium.buy','premium.offerCopy']){
+  for(const key of [...PREMIUM_BENEFITS,'premiumShop.subtitle','premiumShop.access','premiumShop.freeBadges','premiumShop.badgeProgress','premium.buy','premium.offerCopy','premiumShop.accountFirst']){
    const text=t(key,{percent:12,rest:88,earned:3,required:40,price:'4,99 €'});
    assert.ok(text&&text!==key,locale+' '+key);
    assert.doesNotMatch(text,/ciel principal|main sky|cielo principal|ciel réel|real sky|cielo real/i,'whole-game copy: '+locale+' '+key);
@@ -216,4 +216,35 @@ console.log('Adventure offer: clientAppUnavailable guidance localized');
  }
  assert.match(createTranslator({locale:'fr'}).t('premium.buy',{price:'4,99 €'}),/^Tout débloquer/);
  console.log('Premium whole-game offer, access share and badge progress (#1240) passed');
+}
+
+// #1240 (owner's test, 9 December 2026): a visitor on the web could not buy, the shop said
+// « Le paiement n'est pas disponible ». Sales open: the button stays, says why an account
+// comes first, and asks for it; the payment step is never shown before.
+{
+ const made=[];
+ const node=tag=>{const n={tag,children:[],dataset:{},attrs:{},hidden:false,textContent:'',className:'',
+  append(...c){this.children.push(...c)},setAttribute(k,v){this.attrs[k]=v},replaceChildren(...c){this.children=c},focus(){}};made.push(n);return n};
+ globalThis.document={createElement:node,createTextNode:text=>({tag:'#text',textContent:text})};
+ const {t}=createTranslator({locale:'fr'});
+ const base={title:'LUMEN Premium',access:null,premium:{product:'lumen_premium',price:'4,99 €',priceKnown:true},purchasesAvailable:true,mastery:null};
+ let asked=0,bought=0;
+ mountPremiumOffer(node('div'),{...base,signedIn:false},{t,onSignIn:()=>asked++,onBuy:async()=>bought++});
+ const cta=made.find(n=>n.dataset.offer==='premium-start');
+ assert.ok(cta,'a visitor keeps the purchase button');
+ assert.ok(!made.some(n=>n.className==='premium-shop-unavailable'),'never « paiement indisponible » for a visitor while sales are open');
+ const why=made.find(n=>n.dataset.offerAccount==='');
+ assert.equal(why?.textContent,t('premiumShop.accountFirst'),'why an account comes first');
+ cta.onclick();
+ assert.equal(asked,1,'the button asks for an account');
+ assert.equal(bought,0,'no payment before the account');
+ assert.equal(made.find(n=>n.dataset.offerConsent==='').hidden,true,'the waiver waits for the account');
+ made.length=0;
+ mountPremiumOffer(node('div'),{...base,signedIn:true},{t});
+ assert.ok(!made.some(n=>n.dataset.offerAccount===''),'a signed-in player is not told about accounts');
+ made.length=0;
+ mountPremiumOffer(node('div'),{...base,signedIn:false,purchasesAvailable:false},{t});
+ assert.ok(made.some(n=>n.className==='premium-shop-unavailable'),'sales closed: still said honestly');
+ delete globalThis.document;
+ console.log('Premium offer for a visitor: account first, then purchase (#1240) passed');
 }

@@ -358,10 +358,10 @@ export async function verifySkyChapterNavigation({ open, send, evaluate, sleep }
   assert.equal(await evaluate('v2Sky.dataset.locked'), 'true');
   assert.equal(
     await evaluate(
-      "v2Sky.querySelectorAll('.v2-card').length>0&&!!v2Sky.querySelector('.v2-compact-rail')&&!v2Sky.querySelector('.v2-quest-row')",
+      "!v2Sky.querySelector('.v2-card')&&!!v2Sky.querySelector('.v2-compact-rail')&&!!v2Sky.querySelector('.v2-compact-panel[data-locked]')&&v2Sky.querySelectorAll('.v2-quest-row').length>0&&!v2Sky.querySelector('.v2-quest-row[data-state=ready]')",
     ),
     true,
-    'every constellation as tiles under the carousel, no quests',
+    'the same carousel and constellation sheet as an open adventure, every quest padlocked',
   );
   await capture('pixel-6-aventure-verrouillee');
   await slide('.v2-sky-summary', -1);

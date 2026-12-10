@@ -139,5 +139,6 @@ export default Object.freeze({
   'premiumShop.badgeProgress': "Badges: {earned} / {required}",
   'premiumShop.pay': "Confirm and pay · {price}",
   'premiumShop.unavailable': "Payment is not available right now.",
+  'premiumShop.accountFirst': "You need an account to buy: Premium is attached to it, and your progress is kept. You'll come back here right after.",
   'premiumShop.progress': "See my progress",
 });

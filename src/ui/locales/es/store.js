@@ -140,5 +140,6 @@ export default Object.freeze({
   'premiumShop.badgeProgress': "Insignias: {earned} / {required}",
   'premiumShop.pay': "Confirmar y pagar · {price}",
   'premiumShop.unavailable': "El pago no está disponible en este momento.",
+  'premiumShop.accountFirst': "Necesitas una cuenta para comprar: Premium queda vinculado a ella y tu progreso se conserva. Volverás aquí justo después.",
   'premiumShop.progress': "Ver mi progreso",
 });
