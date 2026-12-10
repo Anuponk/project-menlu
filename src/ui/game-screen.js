@@ -161,7 +161,7 @@ import {captureNativeVersion} from '../persistence/native-version.js';
 import {playMasteryPrelude} from './mastery-prelude.js';
 import {createMenuPause} from './menu-pause.js';
 import {PLAY_CHECKOUT_AVAILABLE,playCheckoutOpen,createForegroundRecovery,createPlayPriceLoader,getPlayPurchaseService,verifyPlayPurchase,buyWithPlay,restorePlayPurchases,toPlayProductId,findOwnedPlayPurchase,playOwnershipMessage,playOwnershipSummary} from '../persistence/play-billing.js';
-import {rememberPlayAppLaunch,isPlayDistributedApp,stripeCheckoutAvailable,startStripeCheckout,stripeSessionStatus,restoreStripePurchases,consumeCheckoutReturn,waitForStripeConfirmation,stripeMessage} from '../persistence/stripe-checkout.js';
+import {rememberPlayAppLaunch,isPlayDistributedApp,stripeCheckoutAvailable,stripeAccountRequired,startStripeCheckout,stripeSessionStatus,restoreStripePurchases,consumeCheckoutReturn,waitForStripeConfirmation,stripeMessage} from '../persistence/stripe-checkout.js';
 import {SKY_PRODUCT_ID,SKY_UPGRADE_PRODUCT_IDS,PREMIUM_PRODUCT_ID,isMainSkyProduct} from '../campaign/store-catalogue.js';
 import {setupToggletips,setupExclusiveSections} from "./toggletip.js";
 import {createBetaFeedback,buildFeedbackContext,feedbackSessionId,newClientRef} from "./beta-feedback.js";
@@ -6656,15 +6656,32 @@ setTimeout(()=>void autoMaintainRecoveryBackups(),20000);
 // accounts holding the server capability « stripe_test_checkout ». The server reads every
 // payment back from Stripe and records it (#728); a Stripe return URL never grants.
 // Server-decided web payment channel for the signed-in account ('live' | 'test' | 'off').
-let paymentChannel={owner:null,channel:'off'};
+// #1240: a visitor (owner null) is told whether web sales are open, so that the offer
+// asks for an account instead of saying the payment is unavailable.
+let paymentChannel={owner:null,channel:'off'},visitorChannelRequest=null;
 async function refreshPaymentChannel(){
- const client=lumenSupabase,owner=lumenUser?.id;
- if(!client||!owner||qaActive){paymentChannel={owner:null,channel:'off'};return}
+ const client=lumenSupabase,owner=lumenUser?.id??null;
+ if(!client||qaActive){paymentChannel={owner:null,channel:'off'};return}
  let channel='off';
  try{const {data,error}=await client.rpc('lumen_payment_channel');if(!error&&['live','test','off'].includes(data))channel=data}catch(_){}
- if(lumenUser?.id===owner)paymentChannel={owner,channel};
+ if((lumenUser?.id??null)===owner)paymentChannel={owner,channel};
 }
-function stripeAvailable(){return stripeCheckoutAvailable({channel:paymentChannel.owner===lumenUser?.id?paymentChannel.channel:'off',capabilities:lumenCapabilities,playApp:isPlayDistributedApp(window)||playPriceLoader.snapshot().playApp,playBilling,qaActive,signedIn:!!lumenUser})}
+function refreshVisitorPaymentChannel(){
+ if(lumenUser||qaActive||!lumenSupabase||authSessionPending)return;
+ if(paymentChannel.owner!==null)visitorChannelRequest=null;
+ visitorChannelRequest??=refreshPaymentChannel().then(()=>{if(!lumenUser)refreshAdventureOffer?.('channel')});
+}
+function visitorPurchaseAvailable(){
+ return stripeAccountRequired({channel:paymentChannel.owner===null&&!lumenUser?paymentChannel.channel:'off',playApp:isPlayDistributedApp(window)||playPriceLoader.snapshot().playApp,playBilling,qaActive,signedIn:!!lumenUser});
+}
+// #1240: a purchase started before having an account resumes once the account is ready
+// (same tab), with the progress the account kept (#876).
+const RESUME_PREMIUM_KEY='lumenResumePremiumOfferV1';
+function resumePremiumAfterAccount(){
+ let pending=null;try{pending=sessionStorage.getItem(RESUME_PREMIUM_KEY);sessionStorage.removeItem(RESUME_PREMIUM_KEY)}catch{}
+ if(pending&&lumenUser&&!qaActive&&!commerce.state.premium)openPremiumOffer('other');
+}
+function stripeAvailable(){return stripeCheckoutAvailable({channel:paymentChannel.owner===(lumenUser?.id??null)?paymentChannel.channel:'off',capabilities:lumenCapabilities,playApp:isPlayDistributedApp(window)||playPriceLoader.snapshot().playApp,playBilling,qaActive,signedIn:!!lumenUser})}
 async function stripeTransport(){
  const client=lumenSupabase,owner=lumenUser?.id;if(!client||!owner)return null;
  const {data}=await client.auth.getSession();
@@ -6729,7 +6746,7 @@ async function handleStripeReturn(){
 }
 // After a verified hydration: server-checked mastery unlocks (#728), automatic purchase
 // restore (Play #729, Stripe #730) and the Stripe return.
-function afterVerifiedHydration(){refreshAdventureOffer?.('mastery');void maybeClaimMasteryUnlocks();void maybeRestorePlayPurchases();void preparePlayPurchaseAccount();void refreshPaymentChannel().finally(()=>handleStripeReturn()).finally(()=>void maybeRestoreStripePurchases())}
+function afterVerifiedHydration(){refreshAdventureOffer?.('mastery');void maybeClaimMasteryUnlocks();void maybeRestorePlayPurchases();void preparePlayPurchaseAccount();void refreshPaymentChannel().finally(()=>handleStripeReturn()).finally(()=>void maybeRestoreStripePurchases()).finally(()=>resumePremiumAfterAccount())}
 window.addEventListener('online',()=>{
  if(isPlayDistributedApp(window)||playPriceLoader.snapshot().playApp)void maybeRestorePlayPurchases();
 });
@@ -6753,12 +6770,13 @@ function renderAdventureOffer(container,pack,{close}={}){
   const inPlay=isPlayDistributedApp(window)||playPriceLoader.snapshot().playApp;
   const masteryConfirmed=lumenEntitlementsState==='ready'&&lumenEntitlements.some(e=>e?.entitlement===pack.id&&e.source==='mastery');
   return adventureOfferModel({pack,packs,t,quests:canonicalQuestList(),progress:lumenProgress,signedIn:!!lumenUser&&!qaActive,accounts:!qaActive,masteryStatus,masteryConfirmed,
-   purchasesAvailable:(inPlay?playBoundCheckoutAvailable()&&!!playBilling:stripeAvailable())&&!qaActive,boughtSingle:lumenEntitlements.some(e=>e?.source==='purchase'),prices:playPriceLabels,
+   purchasesAvailable:(inPlay?playBoundCheckoutAvailable()&&!!playBilling:stripeAvailable()||visitorPurchaseAvailable())&&!qaActive,boughtSingle:lumenEntitlements.some(e=>e?.source==='purchase'),prices:playPriceLabels,
    skyProgress:mainSkyProgress.owner&&mainSkyProgress.owner===lumenUser?.id?mainSkyProgress.data:null,
    pricesRequired:inPlay,priceStatus:playPriceLoader.snapshot().status,priceErrors:playPriceLoader.snapshot().errors,
    premium:premiumOfferAvailable()&&!commerce.state.premium?{product:PREMIUM_PRODUCT_ID,priceCents:commerce.state.config.premiumPriceCents}:null});
  };
  // #1175: an adventure of Premium has no other offer; without one there is nothing to sell.
+ refreshVisitorPaymentChannel();
  const offer=readOffer();if(!offer||offer.premiumOnly&&!offer.premium)return false;
  const onContinue=()=>{close?.();skyNavigation.render()};
  const onClaim=async button=>{
@@ -6773,7 +6791,8 @@ function renderAdventureOffer(container,pack,{close}={}){
  };
  const mounted=mountAdventureOffer(container,offer,{t,locale:localePreference?.locale,
   onRetry:()=>{playBillingReady=playPriceLoader.load()},
-  onSignIn:()=>{close?.();openEmailAccountOffer('signup')},
+  // #1240: the purchase resumes after the account is ready (see resumePremiumAfterAccount).
+  onSignIn:()=>{try{sessionStorage.setItem(RESUME_PREMIUM_KEY,'1')}catch{}close?.();openEmailAccountOffer('signup')},
   playCheckoutPaused:offer.pricesRequired&&!playCheckoutOpen({released:PLAY_CHECKOUT_AVAILABLE,capabilities:lumenCapabilities}),
   // #863: the manual result stays inside the shop; a clean success is shown briefly.
   onRestorePlay:offer.pricesRequired&&offer.signedIn?async()=>{

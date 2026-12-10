@@ -757,6 +757,15 @@ all failures are listed in one pass (the suite still exits in failure). The same
 exports `skyDriver` (first constellation, constellation and adventure steps): new Mon ciel
 checks drive the screen through it instead of copying selectors.
 
+Guest purchase and locked adventures (#1240): `fixtures/visitor-payment-channel-1240.sql`
+(canonical-ledger CI) checks that a visitor reads `off`/`live` from the switch alone, that a
+signed-in player keeps the #730 channel and that checkout stays closed to anon.
+`stripe-checkout-client-tests.mjs` covers `stripeAccountRequired` and the visitor channel
+wiring; `adventure-offer-tests.mjs` the « account first » line of the offer and the resume
+after verification. `v2-sky-browser-tests.mjs`, `v2-sky-chapter-browser.mjs` and
+`sky-navigation-browser-tests.mjs` and `qa-scenarios-browser-tests.mjs` check that a locked adventure shows the same carousel and
+constellation sheet as an open one, every quest padlocked with its reason, no fact sheet.
+
 Replay hourglass on its quest (#1284): `abandon-attempt-browser-tests.mjs` (390 px and
 1440 px) checks that the hourglass of the running replay window sits on the upper edge of
 its own quest circle in Mon ciel V2, clear of the numeral, the four badge dots, the rank,

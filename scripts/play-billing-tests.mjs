@@ -108,7 +108,8 @@ assert.equal(purchaseProgressMessage(null),'','Neither provider price supplies a
 
 // Wiring: the Play offer exists only with Play Billing, outside QA; verification goes to the Edge Function.
 const screen=fs.readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
-assert.match(screen,/purchasesAvailable:\(inPlay\?playBoundCheckoutAvailable\(\)&&!!playBilling:stripeAvailable\(\)\)&&!qaActive,boughtSingle:lumenEntitlements\.some\(e=>e\?\.source==='purchase'\)/,'Play in the Play app, Stripe (#730) on the web only');
+// #1240: on the web, a visitor also sees the real offer while sales are live (account first).
+assert.match(screen,/purchasesAvailable:\(inPlay\?playBoundCheckoutAvailable\(\)&&!!playBilling:stripeAvailable\(\)\|\|visitorPurchaseAvailable\(\)\)&&!qaActive,boughtSingle:lumenEntitlements\.some\(e=>e\?\.source==='purchase'\)/,'Play in the Play app, Stripe (#730) on the web only');
 assert.match(screen,/'\/functions\/v1\/lumen-play-purchase'/);
 console.log('play-billing-tests: availability, verification, purchase, restore, prices and offer rule OK');
 
@@ -202,7 +203,7 @@ const delayedWin={...win,document:{referrer:'android-app://com.nopuna.lumen'},ge
 const host=new Node('div'),savedProgress={solved:{0:1}},saved=structuredClone(savedProgress);
 // #1044: the shop journal is measurement only (no effect on the purchase path).
 const journalStub={cta(){},checkoutStart(){},checkoutCancel(){},checkoutError(){},flush:async()=>({sent:0})};
-const context=vm.createContext({journal:()=>journalStub,t:createTranslator().t,adventureDisplayName,localePreference:undefined,PLAY_CHECKOUT_AVAILABLE,playCheckoutOpen,lumenCapabilities:[],window:delayedWin,console,createPlayPriceLoader,isPlayDistributedApp,CONTENT_PACKS,SKY_PRODUCT_ID,SKY_UPGRADE_PRODUCT_IDS,PREMIUM_PRODUCT_ID,premiumOfferAvailable:()=>false,commerce:{state:{premium:false,config:{premiumPriceCents:499}}},isMainSkyProduct,mainSkyOffer,mainSkyProgress:{owner:null,data:null},
+const context=vm.createContext({journal:()=>journalStub,refreshVisitorPaymentChannel:()=>{},visitorPurchaseAvailable:()=>false,t:createTranslator().t,adventureDisplayName,localePreference:undefined,PLAY_CHECKOUT_AVAILABLE,playCheckoutOpen,lumenCapabilities:[],window:delayedWin,console,createPlayPriceLoader,isPlayDistributedApp,CONTENT_PACKS,SKY_PRODUCT_ID,SKY_UPGRADE_PRODUCT_IDS,PREMIUM_PRODUCT_ID,premiumOfferAvailable:()=>false,commerce:{state:{premium:false,config:{premiumPriceCents:499}}},isMainSkyProduct,mainSkyOffer,mainSkyProgress:{owner:null,data:null},
  adventureOfferModel,mountAdventureOffer,purchaseProgressMessage,updateAdventureOfferMastery,canonicalQuestList,contentMapModel:()=>({skies:[{packs}]}),playerMapModel:()=>({skies:[{packs}]}),adventureAccessEntitlements:()=>[],adventureEntitlementsState:()=> 'ready',
  attemptEngine:{snapshot:()=>({})},lumenProgress:savedProgress,lumenUser:{id:'synthetic'},lumenEntitlements:[],qaActive:false,mapCatalogueOverride:null,refreshAdventureOffer:null,authSessionPending:false,cloudProfileReady:true,cloudProfileFailure:null,lumenEntitlementsState:'ready',navigator:{onLine:true},
  localStorage:{getItem:key=>key==='lumenCloudOwnerId'?'synthetic':null},

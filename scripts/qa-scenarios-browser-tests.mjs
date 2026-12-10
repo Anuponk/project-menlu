@@ -227,7 +227,13 @@ async function afterChapter(premium, scenario) {
     );
     await click('#adventureNoticeClose');
     assert.equal(await evaluate(chapterPage), imaginaryStart);
-    assert.equal(await evaluate("document.querySelectorAll('#v2Sky .v2-quest-row').length"), 0);
+    // #1240 (10/12): the locked adventure shows its sheet, every quest padlocked.
+    assert.equal(
+      await evaluate(
+        "document.querySelectorAll('#v2Sky .v2-quest-row').length>0&&!document.querySelector('#v2Sky .v2-quest-row[data-state=ready]')",
+      ),
+      true,
+    );
     await capture(scenario + '-offre-premium');
     await swipeBackToChapter();
     assert.equal(await evaluate(chapterPage), realEnd);

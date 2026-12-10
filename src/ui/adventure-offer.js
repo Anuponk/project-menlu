@@ -179,6 +179,8 @@ export function mountPremiumOffer(host,model,{onBuy=async()=>{},onCta=()=>{},onS
   // #1044: the « Passer à Premium » click is measured once per press (never a render).
   cta.onclick=()=>{onCta(model.premium.product);if(!model.signedIn){onSignIn();return}cta.hidden=true;consent.hidden=false;waiver.focus()};
   root.append(cta,consent);
+  // #1240: a visitor knows before pressing why an account comes first.
+  if(!model.signedIn){const why=el('p',{className:'premium-shop-account'},t('premiumShop.accountFirst'));why.dataset.offerAccount='';root.append(why)}
  }else{
   const reason=model.pricesRequired?(playCheckoutPaused?t('store.playPaused'):model.priceStatus==='loading'?t('store.playLoading'):t(playUnavailableKey(model.priceErrors))):t('premiumShop.unavailable');
   const message=el('p',{className:'premium-shop-unavailable'},reason);message.setAttribute('role','status');message.dataset.playPriceReason=(model.priceErrors||[]).map(e=>e.reason).join(',');
