@@ -213,7 +213,7 @@ inside the second Guardian's row) and « cercle » wording FR/EN/ES. `v2-sky-gui
 runs the shipped V2: FR/EN/ES welcome with the real 1 visible without scrolling at 390×844,
 reload, « Passer », voluntary replay from Aide, initiated player, 320×568 and 200 % zoom
 reachability, the real quest 1 (clock not started by the help, lesson order) and the return
-after victory with 2 pointed out and no stacked hint.
+after victory with 2 pointed out and no stacked hint. #1241 recette: `skyGuideModel` welcome on the next quest (`playNext`, quest behind the account wall included), `seen` shown once, known players skipped, no welcome past the first constellation; `campaign-resume-browser-tests.mjs` now measures the quest path once its rows are refitted after a resize; the browser suite plays a five-quest guest (welcome on 6, reload, « Passer », badges hint only after leaving Mon ciel and coming back) and a player who already knew Mon ciel (no welcome).
 
 Fluid onboarding (#569/#576): onboarding-fluid-tests.mjs executes direct ordinary
 victory navigation, the real quest-6 lesson and account-scoped local preferences.
@@ -765,3 +765,9 @@ wiring; `adventure-offer-tests.mjs` the « account first » line of the offer an
 after verification. `v2-sky-browser-tests.mjs`, `v2-sky-chapter-browser.mjs` and
 `sky-navigation-browser-tests.mjs` and `qa-scenarios-browser-tests.mjs` check that a locked adventure shows the same carousel and
 constellation sheet as an open one, every quest padlocked with its reason, no fact sheet.
+
+Replay hourglass on its quest (#1284): `abandon-attempt-browser-tests.mjs` (390 px and
+1440 px) checks that the hourglass of the running replay window sits on the upper edge of
+its own quest circle in Mon ciel V2, clear of the numeral, the four badge dots, the rank,
+the time and the neighbouring circles, then that it leaves the open sheet, with its minutes
+in the accessible label, when the window ends (no reload, no touch).

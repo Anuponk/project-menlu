@@ -2,7 +2,7 @@
 // victory used to set), persisted across reload, then expired.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {connectBrowser,closeBrowser,acknowledgeLearningMilestones,REPLAY_FROM_REVIEW,openV2Quest} from './cdp-client.mjs';
+import {connectBrowser,closeBrowser,acknowledgeLearningMilestones,REPLAY_FROM_REVIEW,openV2Quest,openV2Constellation} from './cdp-client.mjs';
 import {canonicalQuestList} from '../src/campaign/canonical-quests.js';
 const {send,evaluate,errors}=await connectBrowser(),results=[];
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -89,6 +89,18 @@ try{
   assert.equal(await evaluate(`document.querySelector('#v2Sky .v2-compact-panel')?.dataset.constellationId===document.querySelector('#v2Sky .v2-compact-slide[aria-current]')?.dataset.constellationId`),true,'Mon Ciel shows the quest constellation');
   assert.equal(await evaluate(`!!document.querySelector(${JSON.stringify(selector)}+' .v2-quest-cooldown')`),true,'#1122: the row shows the running window (hourglass)');
   assert.match(await evaluate(`document.querySelector(${JSON.stringify(selector)}).getAttribute('aria-label')`),/1[45] min/,'the hourglass is announced with its minutes');
+  // #1284: the hourglass sits on the upper edge of its own quest's circle, clear of the
+  // numeral, the four badge dots, the rank and the time, inside the page.
+  assert.deepEqual(await evaluate(`(()=>{const row=document.querySelector(${JSON.stringify(selector)}),circle=row.querySelector('.v2-quest-number'),glass=circle?.querySelector(':scope>.v2-quest-cooldown');
+   if(!glass)return null;const c=circle.getBoundingClientRect(),g=glass.getBoundingClientRect();
+   const hit=(a,b)=>a.left<b.right&&b.left<a.right&&a.top<b.bottom&&b.top<a.bottom;
+   const numeral={left:c.left+c.width*.3,right:c.right-c.width*.3,top:c.top+c.height*.3,bottom:c.bottom-c.height*.3};
+   return {touches:hit(c,g),upper:g.top<c.top+c.height/4,numeral:hit(numeral,g),
+    dots:[...circle.querySelectorAll('.v2-quest-badge')].some(d=>hit(d.getBoundingClientRect(),g)),
+    record:[...row.querySelectorAll('.v2-quest-rank,.v2-quest-time')].some(e=>e.getClientRects().length&&hit(e.getBoundingClientRect(),g)),
+    neighbour:[...document.querySelectorAll('#v2Sky .v2-quest-number')].filter(e=>e!==circle).some(e=>hit(e.getBoundingClientRect(),g)),
+    inPage:g.left>=0&&g.right<=innerWidth}})()`),
+   {touches:true,upper:true,numeral:false,dots:false,record:false,neighbour:false,inPage:true},'#1284: the hourglass belongs to its quest');
   assert.equal(await startOf(),new Date(live.startedAt).toISOString(),'the abandon does not reset the window');
 
   // 5. Replay within the window (T+seconds ≈ T+1 min): explicit warning, non-qualifying, no badge.
@@ -110,6 +122,15 @@ try{
   await openTarget();
   assert.equal(await evaluate(visible('replayCooldownModal')),true,'reload cannot bypass the window');
   await evaluate('document.getElementById("replayCooldownCancel").click()');
+
+  // #1284: with Mon ciel open and untouched, the hourglass leaves when the window ends.
+  await evaluate(`(()=>{const all=JSON.parse(localStorage.getItem('lumenQualifyingStartsV1'));all.qa[${JSON.stringify(target.id)}]=new Date(Date.now()-15*60000+12000).toISOString();localStorage.setItem('lumenQualifyingStartsV1',JSON.stringify(all))})()`);
+  await send('Page.reload',{ignoreCache:true});await until('!!window.lumenDiagnostics');await sleep(600);
+  assert.equal(await openV2Constellation(evaluate,{constellationId:'real-01'}),'detail');
+  assert.equal(await evaluate(`!!document.querySelector(${JSON.stringify(selector)}+' .v2-quest-cooldown')`),true,'the window is still running');
+  for(let i=0;i<50&&await evaluate(`!!document.querySelector(${JSON.stringify(selector)}+' .v2-quest-cooldown')`);i++)await sleep(500);
+  assert.equal(await evaluate(`!!document.querySelector(${JSON.stringify(selector)}+' .v2-quest-cooldown')`),false,'#1284: the hourglass leaves at the end of the window');
+  assert.doesNotMatch(await evaluate(`document.querySelector(${JSON.stringify(selector)}).getAttribute('aria-label')`),/\d+\s*min/,'its minutes leave the label too');
 
   // 7. T+16 min: a new qualifying run is possible.
   await evaluate(`(()=>{const all=JSON.parse(localStorage.getItem('lumenQualifyingStartsV1'));all.qa[${JSON.stringify(target.id)}]=new Date(Date.now()-16*60000).toISOString();localStorage.setItem('lumenQualifyingStartsV1',JSON.stringify(all))})()`);
