@@ -763,5 +763,5 @@ signed-in player keeps the #730 channel and that checkout stays closed to anon.
 `stripe-checkout-client-tests.mjs` covers `stripeAccountRequired` and the visitor channel
 wiring; `adventure-offer-tests.mjs` the « account first » line of the offer and the resume
 after verification. `v2-sky-browser-tests.mjs`, `v2-sky-chapter-browser.mjs` and
-`sky-navigation-browser-tests.mjs` check that a locked adventure shows the same carousel and
+`sky-navigation-browser-tests.mjs` and `qa-scenarios-browser-tests.mjs` check that a locked adventure shows the same carousel and
 constellation sheet as an open one, every quest padlocked with its reason, no fact sheet.
