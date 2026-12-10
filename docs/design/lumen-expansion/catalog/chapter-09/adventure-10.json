@@ -70,17 +70,17 @@
       "name": "Balançoire du plus haut point",
       "latin": "Oscillum Summi Puncti",
       "summary": "Une balançoire lancée si haut qu'elle s'arrête une seconde près d'une étoile.",
-      "visual": "Portique à deux chevalets et barre haute, balançoire lancée vers la gauche avec ses deux cordes et son siège, deux arcs de trajectoire et étoile en losange à droite.",
+      "visual": "Portique en A vu de côté, balançoire lancée tout en haut vers la gauche avec ses deux cordes et son siège, deux arcs de trajectoire et étoile en losange juste au-dessus du siège.",
       "region": "Square des Genoux Écorchés",
       "star": "Étoile du Bout de Course",
       "legend": "Sur la balançoire, il y a un instant que tous les enfants connaissent : tout en haut, quand on ne monte plus et qu'on ne redescend pas encore. Cela dure moins qu'un battement de cils. Capucine avait décidé d'y habiter. Elle se balançait de plus en plus fort pour allonger l'instant. Elle y rangea d'abord une pensée, puis deux, puis un goûter entier. Sa mère l'appelait pour rentrer. Capucine répondait qu'elle arrivait, dès qu'elle aurait fini là-haut. Elle descendit à la nuit, les poches pleines de temps.",
       "trivia": "Dans la légende, l'instant du plus haut point n'appartient à aucune heure. Les horloges du square le sautent poliment, sans le compter.",
       "anecdote": "Anecdote imaginaire : la balançoire voisine, vide, se balance un peu toute seule, par envie.",
-      "alt": "Portique à deux chevalets et barre haute, balançoire lancée vers la gauche avec ses deux cordes et son siège, deux arcs de trajectoire et étoile en losange à droite.",
-      "paths": "M10 94 L26 10 L42 94 M26 10 L74 10 M58 94 L74 10 L90 94 M40 10 L22 58 M56 10 L38 63 M18 57 L42 64 M30 61 L25 75 M26 82 Q35 88 45 89 M55 89 Q65 86 72 78 M90 22 L94 28 L90 34 L86 28 Z",
+      "alt": "Portique en A vu de côté, balançoire lancée tout en haut vers la gauche avec ses deux cordes et son siège, deux arcs de trajectoire et étoile en losange juste au-dessus du siège.",
+      "paths": "M 30 94 L 50 30 L 70 94 M 38 70 L 62 70 M 22 94 L 78 94 M 50 30 L 7 41 M 50 30 L 11 49 M 4 40 L 14 51 M 12 56 L 19 63 L 29 70 M 71 70 L 80 63 L 87 55 M 10 17 L 14 23 L 10 29 L 6 23 Z",
       "focus": [
-        90,
-        22
+        10,
+        17
       ],
       "sources": [],
       "triviaType": "fiction",

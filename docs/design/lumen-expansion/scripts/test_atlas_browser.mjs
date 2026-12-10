@@ -65,9 +65,9 @@ try {
   assert.ok(figures.length, 'atlas embeds at least one figure')
   if (!partial) {
     assert.deepEqual(chapters.map(x => x.number), [3, 4, 5, 6, 7, 8, 9, 10])
-    assert.equal(adventures.length, 64)
-    assert.equal(figures.length, 640)
-    assert.ok(chapters.every(x => x.adventures.length === 8))
+    assert.equal(adventures.length, 80)
+    assert.equal(figures.length, 800)
+    assert.ok(chapters.every(x => x.adventures.length === 10))
     assert.ok(adventures.every(x => x.constellations.length === 10))
   }
   assert.match(await loc('totals').innerText(), new RegExp(`^${figures.length} constellations`))

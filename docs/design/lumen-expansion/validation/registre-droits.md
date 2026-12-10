@@ -1,6 +1,6 @@
 # Registre des droits et substitutions — chapitres III à X (#1264)
 
-État au 9 décembre 2026. Périmètre : les 800 constellations de `catalog/chapter-03` à `chapter-10`.
+État au 10 décembre 2026. Périmètre : les 800 constellations de `catalog/chapter-03` à `chapter-10`.
 
 ## 1. Règle appliquée
 
@@ -10,7 +10,7 @@
 - Les noms et les tracés des constellations ne représentent jamais une personne réelle ; ce sont des objets, des lieux, des gestes ou des idées.
 - Aucune licence ni autorisation n'a été demandée, obtenue ou supposée. Tout contenu qui en aurait exigé une a été remplacé par un fait générique.
 - Les tracés sont des dessins originaux en segments, produits pour Lumen ; aucun n'est décalqué d'une œuvre, d'un logo ou d'une photographie.
-- Le champ `legacyName` (70 fiches) garde la trace éditoriale de l'ancien intitulé. Il n'est jamais compilé dans les fiches livrées (`chapters/`).
+- Le champ `legacyName` (69 fiches) garde la trace éditoriale de l'ancien intitulé. Il n'est jamais compilé dans les fiches livrées (`chapters/`).
 
 ## 2. Substitutions effectuées
 
@@ -234,6 +234,17 @@ Chaque ligne donne le texte avant et après. Les noms de constellations n'ont pa
 
 - **motif** : le nom, le résumé (« une horloge se plie autour du bord d'un meuble comme si elle était de cire ») et la région (« Heures Molles ») évoquaient de trop près un tableau du XXe siècle encore protégé. Constellation remplacée entièrement après la fusion de #1270 : nouveau nom, nouveau tracé (pendule de parquet au cadran vide), nouveaux textes. Le nom d'étoile « Moitié de Minuit » est conservé.
 
+### C07-A06-K01 — Le Koala de la fourche haute (remplace « Les Coques du port de Sydney »)
+
+- **motif** : le tracé reproduisait la silhouette d'un édifice réel dont le nom et l'image sont protégés comme marques par son exploitant, et la fiche citait le site de cet exploitant. Le risque, jugé faible le 9 décembre, a été levé le 10 décembre en appliquant l'arbitrage du propriétaire (remplacer en autonomie tout contenu incertain). La constellation est remplacée entièrement : nom, pseudo-latin, région, étoile, résumé, légende, fait, anecdote, texte alternatif, tracé et source. L'identifiant `C07-A06-K01` est conservé, donc les quêtes, grilles et progressions restent les mêmes.
+- **nouveau sujet** : un koala de profil, agrippé à un tronc d'eucalyptus. C'est un animal générique, sans marque ni savoir réservé, et il ne double aucun autre sujet du catalogue (une tortue existe déjà en C07-A05 et en C09).
+- **fait** : régime d'eucalyptus et long cæcum, d'après l'Australian Museum (<https://australian.museum/learn/animals/mammals/koala/>, HTTP 200 le 10 décembre 2026). Légende et anecdote de fiction.
+- **traductions** : nom, région, étoile, résumé, légende, fait et anecdote en anglais et en espagnol (`catalog/i18n/`).
+
+### C09-A10-K04 — Balançoire du plus haut point (tracé repris)
+
+- **motif** : lisibilité, sans question de droits. L'ancien tracé mêlait un portique vu de face et des cordes lancées vers l'avant, si bien que les cordes croisaient les pieds. Le nouveau tracé est vu de côté : un portique en A et une balançoire tout en haut, à gauche, sous l'étoile en losange, avec deux arcs de trajectoire. Les textes sont inchangés, sauf la description et le texte alternatif.
+
 ## 3. Provenance des sources factuelles
 
 199 liens pour 198 rubriques factuelles, tous en `https`. Principaux domaines : fr.wikipedia.org (52), whc.unesco.org (30), metmuseum.org (12), nobelprize.org (9), science.nasa.gov (9), collection.sciencemuseumgroup.org.uk (8), archeologie.culture.gouv.fr (6), loc.gov (4).
@@ -241,8 +252,8 @@ Chaque ligne donne le texte avant et après. Les noms de constellations n'ont pa
 Points d'attention :
 
 - **whc.unesco.org (30 liens)** : le site répond 403 à toute lecture automatisée. Ces liens n'ont pas pu être vérifiés par outil ; ils sont à ouvrir à la main dans un navigateur avant publication. Les faits correspondants ont été relus et ne contredisent pas les connaissances générales.
-- **Sites de marque utilisés comme source documentaire** : yamaha.com (2), sydneyoperahouse.com (1), pancanal.com (1). Le lien sert de référence ; aucune marque n'apparaît dans le texte du jeu.
-- **C07-A06-K01 « Les Coques du port de Sydney »** : le tracé évoque un bâtiment réel dont le nom et la silhouette sont protégés comme marques par son exploitant. Le nom officiel n'est pas employé et le tracé est une stylisation en segments. Risque jugé faible ; à arbitrer par le propriétaire s'il souhaite une prudence maximale (remplacement par un autre édifice).
+- **Sites de marque utilisés comme source documentaire** : yamaha.com (2), pancanal.com (1). Le site de l'exploitant de l'Opéra de Sydney n'est plus cité depuis le remplacement de C07-A06-K01. Le lien sert de référence ; aucune marque n'apparaît dans le texte du jeu.
+- **C07-A06-K01** : le risque de marque et de silhouette d'un bâtiment réel, laissé à l'arbitrage le 9 décembre, est levé le 10 décembre par le remplacement de la constellation (voir § 2). Recherche du 10 décembre, dans les noms, descriptions, faits et textes alternatifs des 800 fiches, des monuments connus pour des droits d'image ou de marque (Atomium, pyramide du Louvre, Grande Arche, Christ Rédempteur, gratte-ciel, stades, parcs à thème…) : aucun autre ne figure au catalogue. « La Dame de fer » montre une structure du domaine public, sans son éclairage nocturne. « Le Seuil de la transparence » est une arche de fiction.
 - Les fiches Wikipédia ajoutées pendant cette mission ont été vérifiées en HTTP 200 le 9 décembre 2026.
 
 ## 4. Ce qui n'a pas été fait
