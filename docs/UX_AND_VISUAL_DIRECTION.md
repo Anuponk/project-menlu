@@ -1222,6 +1222,11 @@ count and position comes from the map model (`skyPlace`, `neighbourConstellation
   adventure stays in place: its « Découvrir Premium » strip under the band (the
   only shop entry, as a dialog), the carousel, and every constellation as tiles
   (#1240). A temporarily unverifiable adventure keeps its existing notice.
+- **Replay hourglass (#1122, #1284).** While a replay cannot qualify for badges, a
+  small orange hourglass sits on the upper right edge of that quest's own circle (the
+  synchronisation mark of a held quest on the upper left edge), never on the path
+  between two circles, with or without « À compléter ». The minutes are in the quest's
+  accessible label; the sheet redraws when the window ends and the hourglass leaves.
 - **Winding quest path.** The quests of the constellation are circles
   on one path that snakes from row to row (left to right, then right to left), lit
   up to the last solved quest. The number of rows adapts to the free height so

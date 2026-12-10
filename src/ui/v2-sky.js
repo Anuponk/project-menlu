@@ -190,6 +190,8 @@ export function createV2Sky({
       if (!root.hidden) render();
     });
   let incompleteOnly = false;
+  // #1284: redraws the sheet when the soonest replay cooldown on it ends.
+  let cooldownTimer = null;
   const inlineLocked = (pack) =>
     !!lockedBanner && !!pack && !pack.accessible && !pack.lockReason && !pack.lockReasonKey && !!pack.id;
   function bannerButton(label, onClick) {
@@ -1177,6 +1179,10 @@ export function createV2Sky({
 
     const list = el('ol', 'v2-quest-rows');
     let shown = 0;
+    // #1284: the soonest end of a replay cooldown on this sheet; its hourglass leaves then.
+    let cooldownEnds = Infinity;
+    clearTimeout(cooldownTimer);
+    cooldownTimer = null;
     for (const [index, quest] of quests.entries()) {
       const mastered = !questNeedsCompletion(getProgress(), quest);
       if (incompleteOnly && mastered) continue;
@@ -1216,20 +1222,26 @@ export function createV2Sky({
       }
       circle.append(slots);
       row.append(circle);
-      // #1122: a small hourglass beside the quest circle while a replay cannot qualify.
+      // #1122: a small hourglass while a replay cannot qualify. #1284: anchored on the
+      // upper edge of this quest's circle, never on the path between two circles.
       const cooldown = info.state === 'solved' && info.cooldownMinutes > 0;
       if (cooldown) {
         const glass = el('span', 'v2-quest-cooldown');
+        glass.setAttribute('aria-hidden', 'true');
+        glass.title = t('v2.questCooldown', { minutes: info.cooldownMinutes });
         glass.append(svgIcon('hourglass'));
-        row.append(glass);
+        circle.append(glass);
+        cooldownEnds = Math.min(cooldownEnds, info.cooldownMs ?? info.cooldownMinutes * 60000);
       }
       // #537: a completed quest held while the account synchronises says so.
-      // Discreet: a small mark beside the circle; the reason is in the label and on touch.
+      // Discreet: a small mark on the circle's other upper edge; the reason is in the
+      // label and on touch.
       if (info.state === 'solved' && info.held) {
-        const mark = el('span', 'v2-quest-held', '↻');
+        // The glyph is drawn by CSS: the circle's text stays its quest number.
+        const mark = el('span', 'v2-quest-held');
         mark.title = t('v2.questSyncing');
         mark.setAttribute('aria-hidden', 'true');
-        row.append(mark);
+        circle.append(mark);
       }
       if (info.state !== 'solved') row.append(el('span', 'v2-quest-status', info.state === 'ready' ? '▶' : '🔒'));
       if (info.state === 'solved') {
@@ -1292,6 +1304,16 @@ export function createV2Sky({
       });
       list.append(item);
     }
+    if (Number.isFinite(cooldownEnds))
+      cooldownTimer = setTimeout(() => {
+        cooldownTimer = null;
+        if (root.hidden || host.closest('[hidden]')) return;
+        const scrollTop = root.scrollTop;
+        const focused = root.contains(document.activeElement) ? document.activeElement.dataset?.questId : null;
+        render();
+        root.scrollTop = scrollTop;
+        if (focused) root.querySelector(`[data-quest-id="${focused}"]`)?.focus({ preventScroll: true });
+      }, Math.max(1000, cooldownEnds + 250));
     const journey = el('div', 'v2-quest-journey');
     if (!shown) {
       const empty = el('div', 'v2-quest-empty');
