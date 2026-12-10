@@ -335,7 +335,7 @@ try {
   });
 
   await block(
-    'the chapter menu: earned chapters, the next one named, the others unnamed',
+    'the chapter menu: earned chapters, then every published chapter named behind its padlock',
     async () => {
       await open({ solved: 3 });
       await enterSky();
@@ -344,9 +344,12 @@ try {
       const menu = await evaluate(`(()=>{const m=document.getElementById('v2ChapterMenu');
       return {rows:[...m.querySelectorAll('.v2-chapter-item')].map(r=>r.dataset.chapter+':'+r.dataset.state),
        replays:[...m.querySelectorAll('.v2-chapter-item')].filter(r=>r.querySelector('.v2-chapter-replay')).map(r=>r.dataset.chapter),
+       closed:[...m.querySelectorAll('.v2-chapter-item[data-state=closed]')].map(r=>r.querySelector('strong').textContent+'|'+r.querySelector('small').textContent),
        future:[...m.querySelectorAll('.v2-future-chapter')].map(r=>r.querySelector('strong').textContent+'|'+r.querySelector('span:last-child').textContent),
        text:m.textContent,fits:m.scrollWidth<=m.clientWidth+1}})()`);
-      const named = published.length > 1 ? ['chapter-04:closed'] : [];
+      // #1266 (owner, 10 December 2026): every published chapter is named in the menu.
+      const later = published.filter((number) => number > 3).sort((a, b) => a - b);
+      const named = later.map((number) => 'chapter-' + String(number).padStart(2, '0') + ':closed');
       assert.deepEqual(menu.rows, [
         'chapter-01:open',
         'chapter-02:open',
@@ -355,19 +358,27 @@ try {
       ]);
       assert.deepEqual(menu.replays, ['chapter-01', 'chapter-02']);
       const roman = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
-      const expected = [];
-      for (let number = 4 + named.length; number <= 10; number++)
-        expected.push(
-          t('chapter.numbered', { number: roman[number] }) +
+      const title = (number) =>
+        preview.publication.chapters.find((chapter) => chapter.number === number);
+      assert.deepEqual(
+        menu.closed,
+        later.map(
+          (number, index) =>
+            t('chapter.numbered', { number: roman[number] }) +
+            ' · ' +
+            title(number).title +
             '|' +
-            (published.includes(number)
+            (index
               ? t('chapter.opensAfter', { number: roman[number - 1] })
-              : t('chapter.mystery')),
+              : t('v2.chapterClosed')),
+        ),
+      );
+      const expected = [];
+      for (let number = 4 + later.length; number <= 10; number++)
+        expected.push(
+          t('chapter.numbered', { number: roman[number] }) + '|' + t('chapter.mystery'),
         );
       assert.deepEqual(menu.future, expected);
-      // The name of a chapter that is not the next to open is nowhere in the menu.
-      for (const chapter of preview.publication.chapters.slice(2))
-        assert.ok(!menu.text.includes(chapter.title), chapter.title);
       assert.equal(menu.fits, true);
       // Seeing the end of Chapter II again plays its scene and records nothing.
       await evaluate(

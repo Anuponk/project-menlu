@@ -629,12 +629,10 @@ export function createV2Sky({
     const blocks = chapterBlocks(catalogue);
     const current = button.dataset.chapter;
     const list = el('ul', 'v2-chapter-list');
-    // #1266: one closed chapter is named, the next to open. Those after it keep their
-    // name for later and wait with the chapters still to come.
+    // #1266: every published chapter is named, closed ones behind a padlock. The next
+    // to open says what opens it; those after it say which chapter comes first.
     const nextClosed = blocks.findIndex((block) => !block.item);
-    const waiting = blocks.filter((block, index) => !block.item && index !== nextClosed && block.chapter);
     blocks.forEach(({ id, chapter, label, item }, index) => {
-      if (!item && index !== nextClosed) return;
       const row = el('li', 'v2-chapter-item');
       row.dataset.chapter = id;
       if (!item) {
@@ -642,7 +640,11 @@ export function createV2Sky({
         const lock = el('span', 'v2-chapter-mark', '🔒');
         lock.setAttribute('aria-hidden', 'true');
         const copy = el('div', 'v2-chapter-copy');
-        copy.append(el('strong', '', label), el('small', '', t(index ? 'v2.chapterClosed' : 'v2.stateLocked')));
+        const reason =
+          !index ? t('v2.stateLocked')
+          : index === nextClosed || !chapter ? t('v2.chapterClosed')
+          : t('chapter.opensAfter', { number: ROMAN[chapter.number - 1] });
+        copy.append(el('strong', '', label), el('small', '', reason));
         row.append(lock, copy);
         list.append(row);
         return;
@@ -692,8 +694,8 @@ export function createV2Sky({
       el('span', '', list.querySelector('.v2-chapter-replay') ? t('chapter.columnCelebration') : ''),
     );
     menu.append(columns, list);
-    // #1240: the chapters still to come (III to X), whose names stay a mystery until
-    // they are published, one line each, then the Premium strip.
+    // #1240: the chapters not yet published, whose names stay a mystery until they
+    // are, one line each, then the Premium strip.
     const label = premiumBanner();
     const future = el('ol', 'v2-future-chapters');
     future.setAttribute('aria-label', t('chapter.upcoming'));
@@ -704,8 +706,6 @@ export function createV2Sky({
       item.append(mark, el('strong', '', t('chapter.numbered', { number: ROMAN[number] })), el('span', '', copy));
       future.append(item);
     };
-    for (const { chapter } of waiting)
-      upcoming(chapter.number, t('chapter.opensAfter', { number: ROMAN[chapter.number - 1] }));
     for (let number = CHAPTERS.length + 1; number <= PLANNED_CHAPTERS; number++) upcoming(number, t('chapter.mystery'));
     if (future.childElementCount) menu.append(future);
     if (label)
