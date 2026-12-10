@@ -1996,7 +1996,8 @@ try {
        finished:r.querySelector('.chapter-finished').textContent,next:r.querySelector('.chapter-next').textContent,
        exploreLabel:r.querySelector('.chapter-explore').textContent,lights:r.querySelectorAll('.chapter-camera .chapter-figure').length,opening:r.dataset.opening,
        drawn:[...r.querySelectorAll('.chapter-camera .chapter-figure path')].filter(p=>parseFloat(getComputedStyle(p).strokeDashoffset)<0.05).length,
-       starsLit:[...r.querySelectorAll('.chapter-camera .chapter-figure:not(.is-opening) .chapter-stars')].filter(g=>[...g.querySelectorAll('circle')].every(c=>Number(getComputedStyle(c).opacity)>0.9)).length,
+       starsLit:[...r.querySelectorAll('.chapter-camera .chapter-figure:not(.is-opening) .chapter-stars')].filter(g=>getComputedStyle(g).visibility==='visible'&&[...g.querySelectorAll('circle')].every(c=>{const s=getComputedStyle(c);return Number(s.opacity)*Number(s.fillOpacity)>0.9})).length,
+       animations:document.getAnimations().length,
        shining:[...r.querySelectorAll('.chapter-camera .chapter-figure')].filter(g=>Number(getComputedStyle(g).opacity)>0.9).length,
        bursts:[...r.querySelectorAll('.chapter-camera .chapter-burst')].filter(c=>Number(getComputedStyle(c).opacity)>0.02).length,
        mirror:Number(getComputedStyle(r.querySelector('.chapter-mirror')).opacity),glow:Number(getComputedStyle(r.querySelector('.chapter-glow')).opacity),
@@ -2145,6 +2146,12 @@ try {
     assert.ok(
       rebuilding.starsLit > 20 && rebuilding.starsLit < 87,
       '3–16 s: constellations come one by one (' + rebuilding.starsLit + ')',
+    );
+    // A constellation is animated only while it appears: the whole sky, animated from the
+    // start, ran over a thousand animations at once and lagged on phones.
+    assert.ok(
+      rebuilding.animations < 300,
+      'only the newcomers are animated (' + rebuilding.animations + ' animations)',
     );
     assert.ok(
       rebuilding.shining >= 1 && rebuilding.shining <= 25,

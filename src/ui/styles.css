@@ -2899,7 +2899,18 @@ html[data-ux="v2"] #skyReveal.quest-review:not([data-celestial]) .sky-reveal-act
 .chapter-camera .chapter-figure{opacity:.7;animation:chapterShine 2.6s ease-out var(--delay) backwards}
 .chapter-figure path{fill:none;stroke:#9fd8f5;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:chapterDraw 1.2s ease-out calc(var(--delay) + .3s) forwards,chapterTint 2.4s ease-out var(--delay)}
 .chapter-stars{fill:#f4fbff}
-.chapter-camera .chapter-stars circle{opacity:0;animation:chapterText .42s ease-out calc(var(--delay) + var(--star)) forwards}
+/* Stars are hidden as a group until their constellation arrives, animated one by one
+   while it does (armed by the script), then still. A hidden group, unlike thousands of
+   transparent stars, costs the browser nothing at each frame. */
+.chapter-camera .chapter-stars{visibility:hidden}
+.chapter-camera :where(.chapter-figure.is-lit) .chapter-stars{visibility:visible}
+/* fill-opacity, not opacity: a transparent SVG element makes the browser rebuild its
+   layers at every frame, a fill only repaints the star. */
+.chapter-camera :where(.chapter-figure.is-lit:not(.is-done)) .chapter-stars circle{fill-opacity:0;animation:chapterStar .42s ease-out var(--star) forwards}
+/* The same for the whole drawing: no animation before its constellation arrives, none
+   once it is complete. Until then it is invisible (no line drawn, stars hidden). */
+.chapter-camera .chapter-figure:not(.is-lit),.chapter-camera .chapter-figure.is-done,.chapter-camera .chapter-figure:not(.is-lit) :is(path,.chapter-burst),.chapter-camera .chapter-figure.is-done :is(path,.chapter-burst){animation:none!important}
+.chapter-camera .chapter-figure.is-done path{stroke-dashoffset:0}
 .chapter-burst{fill:none;stroke:#eafaff;stroke-linecap:round;stroke-dasharray:.12 1.88;opacity:0;transform-box:fill-box;transform-origin:center;animation:chapterBurst 1s cubic-bezier(.15,.7,.3,1) calc(var(--delay) + .25s)}
 .chapter-camera .chapter-figure.is-opening{animation-duration:4.6s}
 .chapter-figure.is-opening path{animation-duration:2.5s,4.4s;animation-delay:.4s,0s}
@@ -2924,7 +2935,9 @@ html[data-ux="v2"] #skyReveal.quest-review:not([data-celestial]) .sky-reveal-act
 .chapter-transition button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .chapter-transition.is-settled .chapter-camera,.chapter-transition.is-settled .chapter-figure,.chapter-transition.is-settled .chapter-figure path,.chapter-transition.is-settled .chapter-figure circle,.chapter-transition.is-settled .chapter-mirror,.chapter-transition.is-settled .chapter-glow,.chapter-transition.is-settled .chapter-finished,.chapter-transition.is-settled .chapter-next{animation:none}
 .chapter-transition.is-settled .chapter-figure path{stroke-dashoffset:0}
-.chapter-transition.is-settled .chapter-stars circle,.chapter-transition.is-settled .chapter-finished,.chapter-transition.is-settled .chapter-next{opacity:1}
+.chapter-transition.is-settled .chapter-finished,.chapter-transition.is-settled .chapter-next{opacity:1}
+.chapter-transition.is-settled .chapter-stars circle{fill-opacity:1}
+.chapter-transition.is-settled .chapter-stars{visibility:visible}
 .chapter-transition.is-settled .chapter-mirror{opacity:.34}
 .chapter-transition.is-settled .chapter-glow{opacity:.85}
 .chapter-transition.is-settled .chapter-copy,.chapter-transition.is-settled .chapter-actions{visibility:visible}
@@ -2937,6 +2950,7 @@ html[data-ux="v2"] #skyReveal.quest-review:not([data-celestial]) .sky-reveal-act
 @keyframes chapterMirror{to{opacity:.34}}
 @keyframes chapterGlow{to{opacity:.85}}
 @keyframes chapterText{to{opacity:1}}
+@keyframes chapterStar{to{fill-opacity:1}}
 /* #1265 · Chapters III to X: the same sequence in a scene of its own. Every rule below
    needs data-scene, which the chapters of #1175 never carry: their screen is unchanged.
    A scene sets its colours; its figures come in with a move of their own (individual

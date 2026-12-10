@@ -30,6 +30,9 @@ export const CHAPTER_SEQUENCE = Object.freeze({
   total: 24000,
 });
 
+// How long the appearance of a constellation lasts, its longest animation included
+// (styles.css: chapterShine 4.6 s for the opening one, 2.6 s for the others).
+const FIGURE_ANIMATION = Object.freeze({ opening: 4700, other: 2700 });
 const FIGURE_WIDTH = 290;
 const FIGURE_HEIGHT = 115;
 // The side of the square frame a figure is drawn in, in a themed scene.
@@ -504,6 +507,23 @@ export function createChapterCelebration({
     else {
       skip.focus({ preventScroll: true });
       timers.push(setTimer(settle, CHAPTER_SEQUENCE.total));
+      // A constellation is animated only while it appears: armed when it arrives (its
+      // delays then count from that moment), still once its drawing is complete. A
+      // chapter holds a hundred constellations and thousands of stars; animated all at
+      // once from the start, they made a phone drop to a few frames a second.
+      const nodes = camera.querySelectorAll?.('.chapter-figure') ?? [];
+      picture.placed.forEach((figure, index) => {
+        const node = nodes[index];
+        if (!node) return;
+        const arm = () => {
+          node.style.setProperty('--delay', '0ms');
+          node.classList.add('is-lit');
+        };
+        if (figure.delay <= 0) arm();
+        else timers.push(setTimer(arm, figure.delay));
+        const lasts = figure.opening ? FIGURE_ANIMATION.opening : FIGURE_ANIMATION.other;
+        timers.push(setTimer(() => node.classList.add('is-done'), figure.delay + lasts));
+      });
       // Sounds are cues on the same clock; « Passer » clears those still to come.
       const cue = (run, ms) => {
         if (!run) return;
