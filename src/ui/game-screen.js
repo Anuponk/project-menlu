@@ -7214,7 +7214,9 @@ function ensureV2Sky(){
    held:solved&&access.status==='sync-required',
    heldReason:solved&&access.status==='sync-required'?canonicalQuestLockReason(quest,access):'',
    // #1122: minutes left before a replay can qualify again (0 when it already can).
-   cooldownMinutes:solved?Math.ceil(questCooldownRemaining(quest)/60000):0}},
+   cooldownMinutes:solved?Math.ceil(questCooldownRemaining(quest)/60000):0,
+   // #1284: the exact time left, so Mon ciel removes the hourglass when it ends.
+   cooldownMs:solved?questCooldownRemaining(quest):0}},
  questRank:quest=>{const place=questPlaces(quest.constellationId)?.places?.[quest.id];return Number.isInteger(place)?place:null},
  onQuest:(quest,entry)=>{
   leaveSkyGuideFor(quest);
