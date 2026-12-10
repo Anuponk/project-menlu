@@ -771,3 +771,12 @@ Replay hourglass on its quest (#1284): `abandon-attempt-browser-tests.mjs` (390 
 its own quest circle in Mon ciel V2, clear of the numeral, the four badge dots, the rank,
 the time and the neighbouring circles, then that it leaves the open sheet, with its minutes
 in the accessible label, when the window ends (no reload, no touch).
+
+Very large profiles (#1279): `packed-storage-tests.mjs` checks lossless packing (random
+text, Unicode, frozen dictionary, damaged or ill-formed input refused), the storage
+contract (plain below the threshold, packed key above, newest copy after a crash, quota
+errors keep the previous value), a finished 9,880-quest profile saved and reloaded through
+`createLocalPersistence` with two recovery copies inside a 5.2-million-character storage,
+and its support capture in full; `packed-storage-browser.mjs` has the shipped game read a packed profile, win a quest, save it packed again (no plain copy) and reload it. `fixtures/account-export-parts-1279.sql` (canonical-ledger
+CI) exports 12,050 rows in two parts from one snapshot, refuses parts past the end and bad
+bounds, matches the single export row for row on a small account and stays operator-only.
