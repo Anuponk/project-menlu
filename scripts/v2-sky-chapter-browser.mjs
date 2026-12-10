@@ -145,13 +145,16 @@ export async function verifySkyChapterNavigation({ open, send, evaluate, sleep }
     const block=s.querySelector('.v2-chapter-item[data-state=closed]');
     return {title:block?.querySelector('strong').textContent,copy:block?.querySelector('small').textContent,
       replay:!!s.querySelector('.v2-chapter-replay'),finished:/Chapitre I terminé/.test(s.textContent),
-      future:[...s.querySelectorAll('.v2-future-chapter strong')].map(e=>e.textContent)}})()`);
+      future:[...s.querySelectorAll('.v2-future-chapter strong')].map(e=>e.textContent),
+      named:[...s.querySelectorAll('.v2-chapter-item[data-state=closed] strong')].length}})()`);
   assert.deepEqual(closed, {
     title: 'Chapitre II · Le Ciel imaginaire',
     copy: 'S’ouvre quand toutes les quêtes du chapitre précédent sont terminées.',
     replay: false,
     finished: false,
-    future: ['III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'].map((n) => 'Chapitre ' + n),
+    // #1266: once published, chapters III to X are named too, each behind its padlock.
+    future: published ? [] : ['III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'].map((n) => 'Chapitre ' + n),
+    named: published ? CHAPTERS.length - 1 : 1,
   });
   await capture('pixel-6-liste-chapitre-incomplet');
   await key('Escape', 27);
@@ -304,18 +307,22 @@ export async function verifySkyChapterNavigation({ open, send, evaluate, sleep }
     await evaluate(
       `[...v2ChapterMenu.querySelectorAll('.v2-future-chapter strong')].map(e=>e.textContent)`,
     ),
-    // #1266: once chapters III to X are published, Chapter III is the next chapter to
-    // open (named in the list) and IV to X wait for the chapter before them.
-    (published ? ['IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'] : ['III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X']).map(
-      (n) => 'Chapitre ' + n,
-    ),
+    // #1266: once chapters III to X are published, each is named in the list behind its
+    // padlock: Chapter III opens after Chapter II, IV to X wait for the chapter before them.
+    published ? [] : ['III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'].map((n) => 'Chapitre ' + n),
   );
   assert.equal(
     await evaluate(
-      `v2ChapterMenu.querySelectorAll('.v2-future-chapter')[0].textContent.includes(${JSON.stringify(published ? 'S’ouvre après le chapitre III' : 'Bientôt')})`,
+      published
+        ? `[...v2ChapterMenu.querySelectorAll('.v2-chapter-item[data-state=closed]')].map(r=>r.textContent).join('|')`
+        : `v2ChapterMenu.querySelectorAll('.v2-future-chapter')[0].textContent`,
+    ).then((text) =>
+      published
+        ? text.includes(CHAPTERS[2].title ?? '') && text.includes('Chapitre X') && text.includes('S’ouvre après le chapitre IX')
+        : text.includes('Bientôt'),
     ),
     true,
-    published ? 'a closed chapter waits for the one before it' : 'names stay a mystery',
+    published ? 'every closed chapter is named and waits for the one before it' : 'names stay a mystery',
   );
   assert.equal(
     await evaluate(

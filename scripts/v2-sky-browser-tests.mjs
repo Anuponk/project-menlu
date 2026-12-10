@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { connectBrowser, navigateAndWait, acknowledgeLearningMilestones } from './cdp-client.mjs';
 import { canonicalQuestList } from '../src/campaign/canonical-quests.js';
+import { CHAPTERS } from '../src/campaign/chapters.js';
 import { verifySkyChapterNavigation } from './v2-sky-chapter-browser.mjs';
 
 const { send, evaluate, errors } = await connectBrowser();
@@ -266,14 +267,17 @@ try {
         return {expanded:button.getAttribute('aria-expanded'),open:!menu.hidden,carousel:!!v2Sky.querySelector('.v2-compact-carousel'),
         current:menu.querySelectorAll('.v2-chapter-go[aria-current=true]').length,
         focus:document.activeElement.matches('.v2-chapter-go[aria-current=true]'),
-        future:[...menu.querySelectorAll('.v2-future-chapter strong')].map(e=>e.textContent).join()}})()`),
+        future:[...menu.querySelectorAll('.v2-future-chapter strong')].map(e=>e.textContent).join(),
+        closed:[...menu.querySelectorAll('.v2-chapter-item[data-state=closed] strong')].map(e=>e.textContent.split(' · ')[0]).join()}})()`),
       {
         expanded: 'true',
         open: true,
         carousel: true,
         current: 1,
         focus: true,
-        future: ['III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'].map((n) => 'Chapitre ' + n).join(),
+        // #1266: every published chapter is named, closed ones behind their padlock.
+        future: CHAPTERS.length > 2 ? '' : ['III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'].map((n) => 'Chapitre ' + n).join(),
+        closed: ['II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'].slice(0, CHAPTERS.length - 1).map((n) => 'Chapitre ' + n).join(),
       },
     );
     await click('#v2ChapterMenu .v2-chapter-go[aria-current=true]');
