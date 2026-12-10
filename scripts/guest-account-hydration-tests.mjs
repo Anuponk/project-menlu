@@ -25,7 +25,7 @@ function serverAcquisitions(remote,local){
  for(const key of ['xp','skyScore'])if(Number.isSafeInteger(local[key]))p[key]=Math.max(local[key],Number(p[key]||0));
  return p;
 }
-function fixture({cloud=null,owner=null,offline=false,failVerification=false,switchDuringRead=false,advanceDuringHydration=false,modernClaim=false,local=guest,digestCas=false,walletRefusal=false,concurrentSpend=false,dailyRows=[],acquisitions=false,acquisitionsError=null,acquisitionsConcurrentSpend=false}={}){
+function fixture({cloud=null,owner=null,handoff=null,offline=false,failVerification=false,switchDuringRead=false,advanceDuringHydration=false,modernClaim=false,local=guest,digestCas=false,walletRefusal=false,concurrentSpend=false,dailyRows=[],acquisitions=false,acquisitionsError=null,acquisitionsConcurrentSpend=false}={}){
  const data=new Map([['lumenProgressV1',JSON.stringify(local)]]);
  if(owner)data.set('lumenCloudOwnerId',owner);
  const storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k),key:i=>[...data.keys()][i]??null,get length(){return data.size}};
@@ -33,6 +33,14 @@ function fixture({cloud=null,owner=null,offline=false,failVerification=false,swi
  const calls=[],events=[],noop=()=>{};
  const client={rpc:async(name,args)=>{
   calls.push(name);
+  // #876: the server makes the first profile from the signup handoff, once.
+  if(name==='lumen_initialize_profile_from_handoff'){
+   assert.equal(args.p_expected_user_id,'a');
+   if(!handoff)return {data:null};
+   const seed=handoff;handoff=null;
+   if(remote)return {data:null};
+   initialized++;remote=structuredClone(seed);return {data:structuredClone(remote)};
+  }
   if(name==='lumen_guest_claim_version')return modernClaim?{data:1}:{error:{code:'PGRST202'},status:404};
   if(offline)return {error:{code:'503'}};
   if(name==='lumen_claim_guest_profile'){
@@ -93,7 +101,7 @@ function fixture({cloud=null,owner=null,offline=false,failVerification=false,swi
   resumeCanonicalVictoryAfterHydration:noop,maybeShowStreakLoss:noop,afterVerifiedHydration:async()=>{},verifyLegacyProgressMirror:async()=>({ok:true,count:2}),
   document:{getElementById:()=>null},location:{reload:()=>reloads++},console:{warn:noop}
  });
- return {ctx,storage,data,calls,events,hook:vm.runInContext('(async()=>{'+source.slice(start,end)+'})',ctx),get remote(){return remote},get initialized(){return initialized},get reloads(){return reloads},get handoffs(){return handoffs}};
+ return {ctx,storage,data,calls,events,hook:vm.runInContext('(async()=>{'+source.slice(start,end)+'})',ctx),get remote(){return remote},get initialized(){return initialized},get reloads(){return reloads},get handoffs(){return handoffs},get handoff(){return handoff}};
 }
 {
  const cloud={...structuredClone(guest),solved:{},historyBackup:{},badges:{},performances:{},noHint:{},daily:{},walletRevision:4,xp:0,skyScore:0};
@@ -326,4 +334,38 @@ for(const backupFailed of [false,true]){
  const f=fixture({advanceDuringHydration:true});await f.hook();
  assert.equal(JSON.parse(f.storage.getItem('lumenProgressV1')).solved[2],1,'An achievement earned during hydration is not replaced by the earlier guest capture');
  assert.equal(f.storage.getItem('lumenCloudOwnerId'),null,'A later guest achievement remains pending until covered by the server');
+}
+
+// #876: the confirmation link opened in another browser (no guest progress there). The
+// account starts from the progress its signup carried, not from an empty profile.
+{
+ const seed={...structuredClone(guest),solved:{0:1,1:1,2:1,3:1,4:1,5:1},historyBackup:{0:1,1:1,2:1,3:1,4:1,5:1},xp:60};
+ const virgin={solved:{},historyBackup:{},badges:{},stars:{},performances:{},noHint:{},daily:{dates:{},rewards:{}},challenges:{},xp:0,skyScore:0,skyHistoryVersion:4,shards:3,catalogueOrigin:currentCatalogueOrigin};
+ for(const [label,options] of [['virgin browser',{local:virgin}],['another account\'s cache',{local:virgin,owner:'b'}]]){
+  const f=fixture({handoff:seed,...options});
+  await f.hook();
+  assert.deepEqual(f.remote,seed,label+': the account starts from the guest progress');
+  assert(!f.calls.includes('lumen_initialize_profile'),label+': no empty first profile');
+  assert.equal(JSON.parse(f.storage.getItem('lumenProgressV1')).xp,60,label+': the progress is installed here');
+  assert.equal(f.storage.getItem('lumenCloudOwnerId'),'a');
+  await f.hook();
+  assert.equal(f.ctx.cloudProfileReady,true,label+': the reload reaches ready');
+  assert.equal(f.initialized,1,label+': made once');
+ }
+ // Same browser as the guest: its own progress is used, the handoff is then forgotten.
+ const f=fixture({handoff:seed});
+ await f.hook();await f.hook();
+ assert.equal(f.ctx.cloudProfileReady,true,'the guest browser reaches ready');
+ assert.equal(f.remote.xp,guest.xp,'the local guest progress wins in its own browser');
+ assert.equal(f.calls.indexOf('lumen_initialize_profile_from_handoff')>f.calls.indexOf('lumen_initialize_profile'),true,'the handoff is only cleared after the profile exists');
+ // No handoff: unchanged path, an empty first profile for a virgin browser.
+ const none=fixture({local:virgin});
+ await none.hook();
+ assert(none.calls.includes('lumen_initialize_profile'));
+ assert.equal(none.remote.xp,0);
+ // An existing account never asks for a handoff.
+ const existing=fixture({cloud:{...structuredClone(guest),walletRevision:4},handoff:seed,local:virgin,owner:'a'});
+ await existing.hook();
+ assert(!existing.calls.includes('lumen_initialize_profile_from_handoff'));
+ console.log('Actual hydration #876: signup handoff in another browser, shared device, own browser, no handoff and existing account passed');
 }

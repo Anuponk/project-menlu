@@ -2,6 +2,7 @@
 // Requires Resend and Supabase service-role secrets; throttle uses private Postgres RPC. Deploy with JWT verification disabled
 // only after the dedicated server-side rate limits and end-to-end flows are validated.
 const HOST="https://lumen.nopuna.fr";
+const GUEST_SEED_LIMIT=2097152;
 const headers={"content-type":"application/json","cache-control":"no-store","access-control-allow-origin":HOST,"access-control-allow-headers":"content-type,apikey,authorization","access-control-allow-methods":"POST,OPTIONS","vary":"Origin"};
 const reply=(status:number,body:Record<string,unknown>={ok:false})=>{if(status>=500)console.error("[lumen-auth-mail] failure",{status,reason:typeof body.reason==="string"?body.reason:"upstream_mail_failure"});return new Response(JSON.stringify(body),{status,headers})};
 const accepted=()=>reply(200,{ok:true});
@@ -33,8 +34,12 @@ Deno.serve(async req=>{
  const service=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")||"";
  const base=Deno.env.get("SUPABASE_URL")||"";
  if(!key||!service||!base)return reply(503,{ok:false,reason:"server_configuration"});
- const raw=await req.text();if(raw.length>4096)return reply(413);
+ // #876: a signup may carry the guest's progress (at most 2 MiB); everything else stays small.
+ const raw=await req.text();if(raw.length>GUEST_SEED_LIMIT+4096)return reply(413);
  let input:Record<string,unknown>;try{input=JSON.parse(raw)}catch{return reply(400,{ok:false,reason:"invalid_json"})}
+ const guestSeed=input.type==="signup"&&input.guestSeed&&typeof input.guestSeed==="object"&&!Array.isArray(input.guestSeed)?input.guestSeed:null;
+ const seedLength=guestSeed?JSON.stringify(guestSeed).length:0;
+ if(seedLength>GUEST_SEED_LIMIT||raw.length-seedLength>4096)return reply(413);
  const email=typeof input.email==="string"?input.email.trim().toLowerCase():"";
  const type=input.type;
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return reply(400,{ok:false,reason:"invalid_email"});
@@ -100,6 +105,17 @@ Deno.serve(async req=>{
   }catch{
    // Email confirmation still works, and the original browser keeps the receipt.
   }
+ }
+ // #876: the confirmation link may open in another browser than the guest's. The
+ // account just prepared receives the guest's progress; its first profile is made
+ // from it. A failure only loses this help: the guest browser keeps its progress.
+ if(type==="signup"&&guestSeed&&typeof createdUser.id==="string"&&/^[a-f0-9-]{36}$/.test(createdUser.id)){
+  try{
+   await fetch(base.replace(/\/$/,"")+"/rest/v1/rpc/lumen_guest_handoff_bind",{
+    method:"POST",headers:{"apikey":service,"authorization":"Bearer "+service,"content-type":"application/json"},
+    body:JSON.stringify({p_owner:createdUser.id,p_seed:guestSeed})
+   });
+  }catch{}
  }
  const brandedLink=useBrandedLink
   ? HOST+"/?lumen_confirm="+encodeURIComponent(hashedToken)+"&type="+encodeURIComponent(confirmationType)+

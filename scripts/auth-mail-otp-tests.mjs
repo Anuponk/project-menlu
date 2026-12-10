@@ -15,6 +15,7 @@ async function scenario(settings={}) {
     console:{error:(...args)=>errors.push(args)},
     fetch:async(url,options)=>{
       calls.push({url,payload:JSON.parse(options.body)});
+      if(url.includes('lumen_guest_handoff_bind')){if(settings.handoffThrow)throw Error('simulated network error');return new Response('true',{status:200})}
       if(url.includes('lumen_daily_guest_bind_signup'))return new Response(JSON.stringify(settings.bound??true),{status:200});
       if(url.includes('/rpc/'))return new Response(JSON.stringify(settings.permitted??true),{status:settings.throttleStatus||200});
       if(url.includes('/generate_link'))return new Response(JSON.stringify(settings.nested?{properties:generated}:generated),{status:settings.authStatus||200});
@@ -62,6 +63,26 @@ async function scenario(settings={}) {
     assert.equal(r.calls[3].payload.html.includes('daily_signup=2026-12-01'),bound);
     assert(!r.calls[3].payload.html.includes(key),'possession secret stays out of the email');
   }
+  // #876: a signup carries the guest's progress to the account it prepares, whatever
+  // browser later opens the link. Only a signup may grow past 4 KiB, by its seed alone.
+  {
+    const id='00000000-0000-4000-8000-000000000876',guestSeed={solved:{0:1,1:1},badges:{},xp:40,shards:5,notes:'x'.repeat(8000)};
+    r=await scenario({generated:{id},input:{type:'signup',email:'fake@example.test',password:'a-valid-password',guestSeed}});
+    assert.equal(r.status,200);
+    assert.deepEqual(r.calls[2].payload,{p_owner:id,p_seed:guestSeed});
+    assert.equal(r.calls[3].url,'https://api.resend.com/emails');
+    assert(!r.calls[3].payload.html.includes('xxxx'),'the seed stays out of the email');
+    r=await scenario({generated:{id},handoffThrow:true,input:{type:'signup',email:'fake@example.test',password:'a-valid-password',guestSeed}});
+    assert.equal(r.status,200,'a failed handoff never blocks the signup');
+    r=await scenario({input:{type:'recovery',email:'fake@example.test',guestSeed}});
+    assert.equal(r.status,413,'only a signup may carry a seed');assert.equal(r.calls.length,0);
+    r=await scenario({input:{type:'signup',email:'fake@example.test',password:'a-valid-password',padding:'x'.repeat(5000)}});
+    assert.equal(r.status,413,'a large signup without a seed is refused');assert.equal(r.calls.length,0);
+    r=await scenario({input:{type:'signup',email:'fake@example.test',password:'a-valid-password',guestSeed:{solved:{},badges:{},notes:'x'.repeat(2097152)}}});
+    assert.equal(r.status,413,'a seed above 2 MiB is refused');assert.equal(r.calls.length,0);
+    r=await scenario({input:{type:'signup',email:'fake@example.test',password:'a-valid-password'}});
+    assert(!r.calls.some(call=>call.url.includes('lumen_guest_handoff_bind')),'no seed, no handoff');
+  }
   for(const [locale,lang,button] of [['es','es','Restablecer mi contraseña'],['en','en','Reset my password'],['de','fr','Réinitialiser mon mot de passe']]){
     r=await scenario({input:{type:'recovery',email:'fake@example.test',locale}});
     assert.equal(r.status,200);
@@ -69,5 +90,5 @@ async function scenario(settings={}) {
     assert(r.calls[2].payload.html.includes('lang="'+lang+'"'));
     assert(r.calls[2].payload.html.includes(button));
   }
-  console.log('Lumen mail regressions passed: signup/recovery, blocked passwordless login, rate limits, provider failures and brand isolation; all requests mocked.');
+  console.log('Lumen mail regressions passed: signup/recovery, guest progress handoff (#876), blocked passwordless login, rate limits, provider failures and brand isolation; all requests mocked.');
 })().catch(error=>{console.error(error);process.exitCode=1;});
