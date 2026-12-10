@@ -65,6 +65,8 @@ try{
    name:document.querySelector('#v2Sky .v2-detail-name')?.textContent,overflow:document.documentElement.scrollWidth-innerWidth}})()`);
  for(const viewport of [{width:390,height:844},{width:1440,height:900}]){
   await send('Emulation.setDeviceMetricsOverride',{...viewport,deviceScaleFactor:1,mobile:viewport.width<700});
+  // The quest path refits its rows after a resize (ResizeObserver): measure once settled.
+  await evaluate(`new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(done,120))))`,true);
   const layout=await detailLayout();
   assert.equal(layout.name,'Dauphin');assert(layout.drawing>=30,'The constellation drawing stays legible: '+JSON.stringify(layout));
   assert(layout.rows.some(r=>r.state==='locked'),'later quests are locked');assert(layout.rows.some(r=>r.state==='ready'),'the current quest is playable');
@@ -80,6 +82,7 @@ try{
  assert.equal(await openV2Constellation(evaluate,{constellationId:'real-24'}),'detail','Grand Chien keeps its detail');
  for(const {viewport,layout} of dauphinLayouts){
   await send('Emulation.setDeviceMetricsOverride',{...viewport,deviceScaleFactor:1,mobile:viewport.width<700});
+  await evaluate(`new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(done,120))))`,true);
   const reference=(await detailLayout()).rows[0];
   // Same row grid (a solved row also carries its time and badges, hence its height).
   assert(Math.abs(reference.width-layout.rows[0].width)<2,'Dauphin rows match Grand Chien: '+JSON.stringify({viewport,reference,row:layout.rows[0]}));

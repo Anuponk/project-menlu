@@ -76,6 +76,7 @@ export default Object.freeze({
   'skyGuide.copy': "Place des Gardiens pour résoudre des grilles et allumer tes constellations.",
   'skyGuide.path': "Aventure → Constellation → Quête",
   'skyGuide.play': "Touche le 1 pour jouer ta première quête.",
+  'skyGuide.playNext': "Touche le {number} pour jouer ta prochaine quête.",
   'skyGuide.next': "Ta première quête est terminée. Touche le 2 pour continuer cette constellation.",
   'skyGuide.skip': "Passer",
   'skyGuide.ok': "Compris",
