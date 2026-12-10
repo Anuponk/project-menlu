@@ -2667,6 +2667,7 @@ html[data-ux="v2"] #badgeRulesModal .badge-rules-card{max-height:calc(100dvh - 4
 #v2Sky .v2-quest-cooldown{position:absolute;top:-5px;right:-8px;display:grid;place-items:center;width:20px;height:20px;border:1px solid #ff9b36;border-radius:50%;background:#2a1a0b;color:#ffb35c;pointer-events:none}
 #v2Sky .v2-quest-cooldown .v2-icon{width:13px;height:13px}
 #v2Sky .v2-quest-held{position:absolute;top:-5px;left:-8px;display:grid;place-items:center;width:20px;height:20px;border:1px solid #f6c56b;border-radius:50%;background:#2a220b;color:#f6c56b;font-size:12px;line-height:1;pointer-events:none}
+#v2Sky .v2-quest-held::before{content:"↻"}
 .v2-empty-check{display:grid;place-items:center;width:40px;height:40px;border:1px solid #79cdb6;border-radius:50%;color:#bfeae1}
 
 

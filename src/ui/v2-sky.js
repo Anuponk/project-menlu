@@ -1237,7 +1237,8 @@ export function createV2Sky({
       // Discreet: a small mark on the circle's other upper edge; the reason is in the
       // label and on touch.
       if (info.state === 'solved' && info.held) {
-        const mark = el('span', 'v2-quest-held', '↻');
+        // The glyph is drawn by CSS: the circle's text stays its quest number.
+        const mark = el('span', 'v2-quest-held');
         mark.title = t('v2.questSyncing');
         mark.setAttribute('aria-hidden', 'true');
         circle.append(mark);
