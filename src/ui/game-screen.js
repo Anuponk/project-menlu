@@ -38,6 +38,8 @@ import {setupDailyRecaps} from './daily-recaps.js';
 import {setupDailyMorning} from './daily-morning.js';
 import {officialTimingSupported,refreshOfficialTimingSupport} from '../persistence/official-time.js';
 import {createRankingClient} from '../persistence/ranking.js';
+import {createGuestRanking,GUEST_AUTH_KEY} from '../persistence/guest-ranking.js';
+import {commitLegacyVictoryCommand as commitGuestLegacyVictory} from '../persistence/legacy-command.js';
 import {setupSocialHub} from './social-hub.js';
 import {renderAnalyticsEngagement} from './analytics-engagement.js';
 import {renderScreenAdoption,screenAdoptionDays} from './analytics-screens.js';
@@ -1527,6 +1529,10 @@ let lumenSupabase=null,lumenUser=offlineStartupUser(),lumenCloudReady=false,lume
 // reject a full but readable store and silently hide a valid saved session.
 // Token refresh/rotation, validation and the canonical storage key stay SDK-owned.
 try{if(!previewDay)lumenSupabase=window.supabase.createClient(LUMEN_SUPABASE_URL,LUMEN_SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,storage:localStorage}})}catch(e){console.warn("LUMEN cloud unavailable",e)}
+// #1294: a guest's ranking session, apart from the account session (own storage
+// key, never reads the sign-in URL). Inert while the server switch is closed.
+const guestRanking=lumenSupabase?createGuestRanking({publicClient:lumenSupabase,storage:localStorage,
+ createClient:()=>window.supabase.createClient(LUMEN_SUPABASE_URL,LUMEN_SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storage:localStorage,storageKey:GUEST_AUTH_KEY}})}):null;
 let lumenNickname="";
 
 let accountOfferSignInPending=false;
@@ -2076,9 +2082,9 @@ function ensureV2Competition(){
 }
 function openV2Rankings(){return ensureV2Competition().open({preserve:!!socialChallenge?.daily&&socialChallenge.training})}
 async function readCompetitionPage(args){
- const owner=lumenUser?.id,client=lumenSupabase;if(!owner||!client)throw Error('account_required');
+ const {owner,client}=rankingContext();if(!owner||!client)throw Error('account_required');
  const {data,error}=await client.rpc('lumen_competition_ranking',args);
- if(error||lumenUser?.id!==owner||lumenSupabase!==client)throw Error('ranking_unavailable');return data;
+ const now=rankingContext();if(error||now.owner!==owner||now.client!==client)throw Error('ranking_unavailable');return data;
 }
 const competitionLists=new WeakMap();
 function mountCompetitionList(target,args,initial=null){
@@ -2180,6 +2186,7 @@ function updateAuthUI(){
  }
  const authWasPending=authSessionPending;
  authSessionPending=false;
+ if(lumenUser)void claimGuestRanking();else if(authWasPending&&!qaActive)void guestRanking?.restore();
  // #828: a valid grid completed while the account was restoring is validated now.
  if(authWasPending&&!celebrated&&!pendingVictoryView&&!socialChallenge&&guardiansCompleteAndValid())queueMicrotask(()=>{if(!celebrated&&!pendingVictoryView&&guardiansCompleteAndValid())render()});
  const initialControls=document.getElementById("authSessionControls");if(initialControls)initialControls.hidden=false;
@@ -3671,7 +3678,8 @@ function closeAudienceAttempt(attempt,outcome){
 const attemptEngine=createAttemptEngine({storage:dailyAttemptStorage,onClose:closeAudienceAttempt,onChange:attempt=>{updateAttemptUI();const surface=attempt?attempt.attemptId+':'+(attempt.resetCount||0):null;if(surface!==penaltySurface){clearPenaltyIndicator();penaltySurface=surface}},onAssistanceUse:showPenaltyIndicator});
 Object.defineProperty(attemptEngine,'storageKey',{get:()=>dailyAttemptStorage.key()});
 function capturedTiming(){return qaActive||officialTimingSupported(lumenSupabase)?{timing:attemptTiming(attemptEngine.snapshot()??{})}:{}}
-const rankingContext=()=>({owner:lumenUser?.id,client:lumenSupabase,nickname:lumenNickname,qa:qaActive});
+function guestRankingSession(){return !lumenUser&&!qaActive&&!authSessionPending?guestRanking?.current()??null:null}
+const rankingContext=()=>{const g=guestRankingSession();return g?{owner:g.owner,client:g.client,nickname:'',qa:false,guest:true}:{owner:lumenUser?.id,client:lumenSupabase,nickname:lumenNickname,qa:qaActive}};
 const rankingClient=createRankingClient({storage:localStorage,getContext:rankingContext,currentGridRevision:id=>{const q=canonicalQuestById(id);return q?q.gridRevision??0:null}});
 let invalidateRevisedQuestStats=()=>{};
 const rankingView=createRankingView({client:rankingClient,getContext:rankingContext,format:seconds=>formatDuration(seconds),onUpdate:update=>{renderVictoryRank(update);if(update.state==='ready'&&!questReview&&inheritsQuestRecord(update.quest))invalidateRevisedQuestStats(update.quest.constellationId);if(questReview&&update.state==='ready')mountCompetitionList(rankingView.root,{p_kind:'quest',p_id:update.quest.id,p_grid_revision:update.quest.gridRevision??0,p_scope:'general'},update.data)},onGroups:(quest,origin)=>openGroupRanking(quest,origin),t});
@@ -3768,7 +3776,7 @@ async function refreshOfficialRecordLabel(){
 }
 // #851: the private record shown beside the best officially ranked time.
 function personalBestSeconds(quest){try{const best=questRecordTime(questPerformanceRecord(quest,lumenProgress),quest);return Number.isSafeInteger(best)?best:null}catch{return null}}
-function showRanking(){if(socialChallenge||learningReplayActive()||qaActive||!lumenUser)return;const a=attemptEngine.snapshot();rankingView.show(activeQuest(),attemptOperationId(a),{personalBest:personalBestSeconds(activeQuest())});rankingView.mount()}
+function showRanking(){if(socialChallenge||learningReplayActive()||qaActive||!rankingContext().owner)return;const a=attemptEngine.snapshot();rankingView.show(activeQuest(),attemptOperationId(a),{personalBest:personalBestSeconds(activeQuest())});rankingView.mount()}
 // #984: a failed send still counts for the shown victory (retrying, then failed).
 function refreshRankingQueue(options){return rankingClient.flush().then(r=>rankingView.refresh(r,options)).catch(error=>{if(error?.results?.length)return rankingView.refresh(error.results,options).then(()=>rankingView.noteFailure());rankingView.noteFailure()})}
 addEventListener('online',()=>{void refreshRankingQueue()});
@@ -3778,7 +3786,7 @@ document.getElementById('rankingWithdraw').onclick=async()=>{
  catch{if(rankingContext().owner===c.owner)document.getElementById('rankingAccountStatus').textContent='Retrait non confirmé. Réessaie.'}
  finally{button.disabled=false}
 };
-setInterval(()=>{if(lumenUser&&!qaActive)void refreshRankingQueue({background:true})},30000);
+setInterval(()=>{if(lumenUser&&!qaActive)void refreshRankingQueue({background:true});else if(guestRankingSession())void guestRanking.resume(commitGuestLegacyVictory).finally(()=>refreshRankingQueue({background:true}))},30000);
 new MutationObserver(()=>rankingView.mount()).observe(document.getElementById('skyReveal'),{attributes:true,attributeFilter:['hidden']});
 function attemptMode(){return socialChallenge?"challenge":replayMode?"replay":"campaign"}
 function activeQuest(){return canonicalActiveQuest??canonicalQuestForLegacy(levelIndex)}
@@ -3943,7 +3951,12 @@ function ensureAttemptStarted(){
  const started=attemptEngine.snapshot();
  recordQuotaAttempt(quotaGate,started);
  if(started?.qualifying&&!socialChallenge)recordQualifyingStart(localStorage,qualificationOwner(),activeQuest().id,started.startedAt);
- if(started?.rankingVersion===1&&!socialChallenge&&!learningReplayActive())void rankingClient.begin(activeQuest(),started).then(result=>{if(result?.eligible===false)demoteForServerWindow(started.attemptId)}).catch(()=>{});
+ if(started?.rankingVersion===1&&!socialChallenge&&!learningReplayActive()){
+  const quest=activeQuest(),begin=()=>rankingClient.begin(quest,started).then(result=>{if(result?.eligible===false)demoteForServerWindow(started.attemptId)}).catch(()=>{});
+  // #1294: a guest's ranked attempt opens its ranking session first (switch on only).
+  if(!lumenUser&&!qaActive&&guestRanking&&!canonicalActiveQuest&&activeQuestOrdinal()<=QUEST_MILESTONES.discovery)void guestRanking.ensure().then(g=>{if(g&&guestRankingSession())return begin()});
+  else void begin();
+ }
  trackAttemptEvent("attempt_started",{entry_point:attemptMode()});
  return true;
 }
@@ -5154,8 +5167,8 @@ function setupBetaFeedback(){
  myReports=createMyReports({document,storage:localStorage,t,
   rpc:(name,args)=>lumenSupabase?lumenSupabase.rpc(name,args):Promise.resolve({error:{offline:true}}),
   identity:()=>({userId:qaActive?null:lumenUser?.id||null,anonymousId:lumenAnonymousId,client:qaActive?null:lumenSupabase})});
- groupRanking=createGroupRanking({document,t,pageOwner:()=>lumenUser?.id,pageReader:(id,scope)=>(offset,limit)=>readCompetitionPage({p_kind:'adventure',p_id:id,p_scope:scope,p_offset:offset,p_limit:limit}),onClose:()=>{if(v2Shell.active()){v2Sky?.render();v2Sky?.root.querySelector('.v2-sky-ranking')?.focus({preventScroll:true})}},signedIn:()=>!!lumenUser&&!qaActive,nickname:()=>lumenNickname||'',locale:()=>localePreference?.locale??'fr',
-  rpc:(name,args)=>lumenSupabase?lumenSupabase.rpc(name,args):Promise.resolve({error:{offline:true}})});
+ groupRanking=createGroupRanking({document,t,pageOwner:()=>rankingContext().owner,pageReader:(id,scope)=>(offset,limit)=>readCompetitionPage({p_kind:'adventure',p_id:id,p_scope:scope,p_offset:offset,p_limit:limit}),onClose:()=>{if(v2Shell.active()){v2Sky?.render();v2Sky?.root.querySelector('.v2-sky-ranking')?.focus({preventScroll:true})}},signedIn:()=>!!rankingContext().owner&&!qaActive,nickname:()=>lumenNickname||'',locale:()=>localePreference?.locale??'fr',
+  rpc:(name,args)=>{const c=rankingContext().client;return c?c.rpc(name,args):Promise.resolve({error:{offline:true}})}});
 
  // #1030 lot 2: advanced statistics (Premium, or offered once the feature is met).
  premiumStats=createPremiumStats({document,t,owner:()=>lumenUser?.id,rpc:(name,args)=>lumenSupabase?lumenSupabase.rpc(name,args):Promise.resolve({error:new Error('cloud_unavailable')}),
@@ -5709,6 +5722,25 @@ async function captureLegacyCommandVictory(){
  }finally{clearTimeout(slowVictoryTimer);legacyCommandInFlight=false;legacyVictoryBusy=false;if(cloudProfileDirty)scheduleCloudProfile();void refreshCanonicalOutboxNotice(ownerId);canonicalRecovery.schedule()}
 }
 
+// #1294: a guest's win reaches the rankings through its own session: the server
+// receipt (same validation as an account) first, then the ranking capture.
+async function recordGuestRankedVictory(quest,attempt){
+ if(lumenUser||qaActive||!guestRanking||!quest||socialChallenge||learningReplayActive()||attempt?.rankingVersion!==1||!attempt.attemptId)return;
+ const facts={seconds:activeGameSeconds(),assistanceUsed:!!attempt.assistanceUsed,mistakeCommitted:!!attempt.mistakeCommitted,qualifying:!!attempt.qualifying,hintUsed:(attempt.helpUses?.hint||0)>0,challengeFailed:!!questFailed,qualifiedDay:localCalendarDay(),qualifiedAt:new Date(attempt.startedAt||Date.now()).toISOString(),...(officialTimingSupported(lumenSupabase)?{timing:attemptTiming(attempt)}:{})};
+ // The time is captured at the win, before any network wait.
+ const g=await guestRanking.ensure();
+ if(!g||!guestRankingSession())return;
+ try{rankingClient.stage(quest,attempt)}catch{}
+ try{await guestRanking.victory(quest.id,facts,attemptOperationId(attempt),commitGuestLegacyVictory)}catch{}
+ if(guestRankingSession())await refreshRankingQueue();
+}
+// Sign-in on this browser: the account claims the guest's ranked performances once.
+async function claimGuestRanking(){
+ const owner=lumenUser?.id,client=lumenSupabase;
+ if(!owner||!client||qaActive||!guestRanking)return;
+ const result=await guestRanking.merge(client).catch(()=>null);
+ if(result?.status==='merged'&&lumenUser?.id===owner)recordCloudDiagnostic('guest_ranking_merged',{scores:Number(result.scores)||0,kept:Number(result.kept)||0});
+}
 async function celebrateSuccess(){
  if(celebrated||pendingVictoryView)return;
  if(authSessionPending&&!qaActive){msg.textContent="Restauration du compte en cours. Ta grille est conservée.";return}
@@ -5727,6 +5759,7 @@ async function celebrateSuccess(){
  if(lumenUser&&!qaActive){const result=await captureLegacyCommandVictory();if(result.handled&&!result.saved)return;if(result.saved){commanded=result.outcome;confirmedFacts=result.facts;recoveredVictory=!!result.recovered}}
  const facts=confirmedFacts||{seconds:activeGameSeconds(),assistanceUsed:!!attemptEngine.snapshot()?.assistanceUsed,mistakeCommitted:!!attemptEngine.snapshot()?.mistakeCommitted,qualifying:!!attemptEngine.snapshot()?.qualifying,hintUsed:hintUsedInAttempt(),challengeFailed:!!questFailed,qualifiedDay:localCalendarDay(),qualifiedAt:new Date().toISOString(),...capturedTiming()};
  const outcome=commanded||applyLegacyVictory(lumenProgress,levelIndex,facts,{grantShards:false});
+ if(!commanded)void recordGuestRankedVictory(celestialQuest,attemptEngine.snapshot());
  const {firstCompletion,questPassed,skyEarnedBefore,priorPerformance,priorBadges,savedPerformance,dailyQualified}=outcome;
  const earnedThisRun=outcome.stars,generatedQuest=levelIndex>=campaignQuestCount(),ch=generatedQuest?null:bonusChallengeFor(levelIndex);
  trackAttemptEvent('attempt_completed',{outcome:'success',first_completion:firstCompletion,hint_uses:hintUsesThisGame,verify_uses:verifyUsesThisGame,auto_marking_used:!!autoUsedThisGame});
