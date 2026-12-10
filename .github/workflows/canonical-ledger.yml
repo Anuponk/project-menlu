@@ -909,4 +909,7 @@ jobs:
             -f supabase/migrations/20261210090000_guest_signup_handoff_876.sql \
             -f supabase/migrations/20261210090000_guest_signup_handoff_876.sql \
             -c "alter default privileges in schema public revoke execute on functions from anon,authenticated" \
-            -f scripts/fixtures/guest-signup-handoff-876.sql
+            -f supabase/migrations/20261210110000_guest_handoff_privacy_876.sql \
+            -f supabase/migrations/20261210110000_guest_handoff_privacy_876.sql \
+            -f scripts/fixtures/guest-signup-handoff-876.sql \
+            -f scripts/fixtures/guest-handoff-privacy-876.sql

@@ -561,7 +561,11 @@ first profile from it (`lumen_initialize_profile_from_handoff`, once, never for 
 anonymous session). In the guest's own browser the local progress is used as
 before and the handoff is then cleared. A handoff is deleted when used, when a
 profile already exists, after 30 days, or with the Auth user. Any failure falls
-back to the previous path; the guest browser keeps its progress.
+back to the previous path; the guest browser keeps its progress. The table is in
+the erasure policy (`20261210110000_guest_handoff_privacy_876.sql`: erased and
+exported with its account, erasure guard installed); this migration must follow
+`20261210090000`, otherwise `review_erasure` finds an uncovered Lumen table and
+stops every erasure and export.
 
 For an existing account, an unowned browser with no acquired guest facts must
 not compare its default three-shard reserve or current catalogue origin against
