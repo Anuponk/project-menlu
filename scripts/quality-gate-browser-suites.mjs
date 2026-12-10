@@ -245,6 +245,7 @@ export const browserSuites=[
   {"script":"v2-week-chrono-browser-tests.mjs","output":"ci-v2-week-chrono.json","port":9280},
   {"script":"v2-morning-recap-browser-tests.mjs","output":"ci-v2-morning-recap.json","port":9284},
   {"script":"v2-sky-guide-browser-tests.mjs","output":"ci-v2-sky-guide.json","port":9285},
+  {"script":"packed-storage-browser.mjs","output":"ci-packed-storage.json","port":9293},
   {"script":"quest-parity-browser-tests.mjs","output":"ci-quest-parity.json","port":9281},
   {"script":"qa-scenarios-browser-tests.mjs","output":"ci-qa-scenarios.json","port":9282},
   {"script":"cockpit-central-browser-tests.mjs","output":"ci-cockpit-central.json","port":9283},

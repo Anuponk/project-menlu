@@ -11,6 +11,8 @@ function backupIdentity(key){
  return checkpoint?{family:checkpoint[1],time:Number(checkpoint[2])}:null;
 }
 function category(key){
+ // #1279: a packed copy counts in the family of the key it holds.
+ key=key.replace(/^lumenPackedV1:/,'');
  if(backupIdentity(key)||/^lumen(?:Before|GuestBeforeAccount_|UnsyncedCloudBackup|LocalQuarantineV1:|(?:Canonical|Legacy)RecreatedCaptureArchiveV1:)/.test(key))return 'backups';
  if(/^lumenCloud(?:Diagnostics|Health)V1$/.test(key))return 'logs';
  if(/^(?:lumen|regalia).*Outbox/.test(key))return 'pending';
@@ -20,6 +22,8 @@ function category(key){
  return 'other';
 }
 export function measureLocalStorage(storage){
+ // #1279: the space actually used, packed copies included as they are stored.
+ storage=storage?.physicalStorage?.()??storage;
  const categories=Object.fromEntries(['progress','backups','pending','logs','auth','settings','other'].map(name=>[name,{entries:0,bytes:0}]));
  let entries=0,bytes=0;
  try{

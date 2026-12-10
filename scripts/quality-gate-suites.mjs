@@ -112,6 +112,7 @@ export const nodeSuites=[
  'guest-account-tests.mjs',
  'guest-account-hydration-tests.mjs',
  'guest-signup-seed-tests.mjs',
+ 'packed-storage-tests.mjs',
  'guided-undo-tests.mjs',
  'cloud-daily-session-tests.mjs',
  'cloud-wallet-command-tests.mjs',

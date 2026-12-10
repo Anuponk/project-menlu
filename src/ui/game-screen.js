@@ -176,6 +176,10 @@ import {guidedConflictCopy} from './guided-conflict-copy.js';
 import {adventureDisplayName} from './adventure-copy.js';
 import {constellationDisplayName} from '../campaign/constellation-facts.js';
 import {learningCopy,learningIntro,lessonText} from './learning-copy.js';
+import {createPackedStorage} from '../persistence/packed-storage.js';
+// #1279: every read and write of this module goes through the packed storage, which
+// returns the exact original text and packs only values too large for the browser.
+const localStorage=createPackedStorage(()=>globalThis.localStorage);
 // #1241: read before Mon ciel is first drawn (that draw marks its swipe hint as seen).
 // A player who already knew Mon ciel on this device (its swipe hint was shown before
 // the welcome existed) or on this account (badges hint seen) is not welcomed again.
@@ -271,7 +275,7 @@ const qaActive=qaMode==="new";
 // legacy browser harness (scripts/cdp-client.mjs) keeps the pre-release V1 shell.
 const qaFresh=qaActive&&qaParams.get("qaFresh")==="1";
 if(qaFresh){
- Object.keys(localStorage).filter(key=>key.startsWith("lumenQa")).forEach(key=>localStorage.removeItem(key));
+ Array.from({length:localStorage.length},(_,i)=>localStorage.key(i)).filter(key=>key?.startsWith("lumenQa")).forEach(key=>localStorage.removeItem(key));
  // A prepared scenario replaces the empty QA profile (src/campaign/qa-scenarios.js).
  installQaScenario(localStorage,qaParams.get("qaScenario"));
  history.replaceState(null,"",location.pathname+"?"+(()=>{const p=new URLSearchParams(location.search);p.delete("qaFresh");p.delete("qaScenario");return p.toString()})()+location.hash);
@@ -2406,7 +2410,7 @@ function setupMobileAuth(){
  if(qaReset){
    qaReset.hidden=!qaActive;
    qaReset.onclick=()=>lumenConfirm().open({title:t("admin.qaResetTitle"),copy:t("admin.qaResetCopy"),cancel:t("admin.qaResetKeep"),confirm:t("admin.qaResetYes"),tone:"danger",returnFocus:qaReset,onConfirm:()=>{
-     Object.keys(localStorage).filter(key=>key.startsWith("lumenQa")).forEach(key=>localStorage.removeItem(key));
+     Array.from({length:localStorage.length},(_,i)=>localStorage.key(i)).filter(key=>key?.startsWith("lumenQa")).forEach(key=>localStorage.removeItem(key));
      const url=new URL(location.href);url.searchParams.set("qa","new");location.href=url.pathname+url.search+url.hash;
    }});
  }
