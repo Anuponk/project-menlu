@@ -30,6 +30,10 @@ test('the first visit of Mon ciel points at the next quest to play, whatever was
   });
   assert.deepEqual(model({ stored: 'seen', target: eighth }).questId, 'q8', 'shown, then waiting for a choice');
   assert.equal(model({ target: null }), null, 'nothing to point at: no welcome');
+  // CI #1287: a player whose next quest is past the first constellation is no longer
+  // discovering Mon ciel (an advanced account that never saw the V2 swipe hint).
+  assert.equal(model({ target: { id: 'q12', constellationId: 'c2', number: 2 } }), null, 'past the first constellation');
+  assert.equal(model({ replay: true, target: { id: 'q12', constellationId: 'c2', number: 2 } }).questId, 'q12', 'the voluntary replay still points at it');
 });
 
 test('the welcome never returns once ended, nor for a player who already knew Mon ciel', () => {

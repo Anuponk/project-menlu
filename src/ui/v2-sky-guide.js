@@ -33,8 +33,9 @@ export function writeSkyGuide(storage, value, key = SKY_GUIDE_KEY) {
 // Which help, if any, Mon ciel shows now.
 // - replay: voluntary « Revoir l’accueil de Mon ciel » (Aide et support), any progress.
 // - welcome: on the first visit of Mon ciel (nothing stored, or shown and still waiting),
-//   whatever was played before, pointed at `target`, the next quest to play. Never for
-//   a player who already knew Mon ciel, nor before an account's profile is hydrated.
+//   whatever was played before, pointed at `target`, the next quest to play, while that
+//   quest is still in the first constellation (discovery). Never for a player who
+//   already knew Mon ciel, nor before an account's profile is hydrated.
 // - next: the welcome led to quest 1, quest 1 is completed and quest 2 is not.
 const welcome = (quest, extra = {}) => ({
   kind: 'welcome',
@@ -59,6 +60,7 @@ export function skyGuideModel({
   if (stored === 'started' && solved(first) && second && !solved(second))
     return { kind: 'next', questId: second.id, constellationId: second.constellationId };
   if ((stored && stored !== 'seen') || (known && !stored) || !target) return null;
+  if (target.constellationId !== first.constellationId) return null;
   return welcome(target, { first: target.id === first.id });
 }
 
