@@ -756,3 +756,9 @@ Independent blocks (#1257): `v2-sky-browser-tests.mjs` runs as named blocks thro
 all failures are listed in one pass (the suite still exits in failure). The same module
 exports `skyDriver` (first constellation, constellation and adventure steps): new Mon ciel
 checks drive the screen through it instead of copying selectors.
+
+Replay hourglass on its quest (#1284): `abandon-attempt-browser-tests.mjs` (390 px and
+1440 px) checks that the hourglass of the running replay window sits on the upper edge of
+its own quest circle in Mon ciel V2, clear of the numeral, the four badge dots, the rank,
+the time and the neighbouring circles, then that it leaves the open sheet, with its minutes
+in the accessible label, when the window ends (no reload, no touch).

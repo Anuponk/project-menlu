@@ -2663,11 +2663,10 @@ html[data-ux="v2"] #badgeRulesModal .badge-rules-card{max-height:calc(100dvh - 4
    Intrinsic rem rows grow with text; short screens scroll without shrinking targets. */
 [data-state="ready"]) .v2-quest-number {color:#e4f9ff;border-color:#8bd9ed;background:radial-gradient(circle,#275675,#173149);box-shadow:0 0 0 3px #12283b,0 0 0 4px #4f91ac,0 0 12px #72cee84d}
 /* #1122: hourglass beside the quest circle while a replay cannot qualify; #537 sync hold. */
-#v2Sky .v2-quest-row:has(.v2-quest-cooldown){position:relative}
-#v2Sky .v2-quest-cooldown{position:absolute;top:2px;left:calc(50% + 24px);display:grid;place-items:center;width:20px;height:20px;border:1px solid #ff9b36;border-radius:50%;background:#2a1a0b;color:#ffb35c;pointer-events:none}
+/* #1284: the hourglass and the held mark sit on the upper edges of their quest's circle. */
+#v2Sky .v2-quest-cooldown{position:absolute;top:-5px;right:-8px;display:grid;place-items:center;width:20px;height:20px;border:1px solid #ff9b36;border-radius:50%;background:#2a1a0b;color:#ffb35c;pointer-events:none}
 #v2Sky .v2-quest-cooldown .v2-icon{width:13px;height:13px}
-#v2Sky .v2-quest-row:has(.v2-quest-held){position:relative}
-#v2Sky .v2-quest-held{position:absolute;top:2px;right:calc(50% + 24px);display:grid;place-items:center;width:20px;height:20px;border:1px solid #f6c56b;border-radius:50%;background:#2a220b;color:#f6c56b;font-size:12px;line-height:1;pointer-events:none}
+#v2Sky .v2-quest-held{position:absolute;top:-5px;left:-8px;display:grid;place-items:center;width:20px;height:20px;border:1px solid #f6c56b;border-radius:50%;background:#2a220b;color:#f6c56b;font-size:12px;line-height:1;pointer-events:none}
 .v2-empty-check{display:grid;place-items:center;width:40px;height:40px;border:1px solid #79cdb6;border-radius:50%;color:#bfeae1}
 
 
@@ -3204,9 +3203,10 @@ html[data-ux="v2"] #v2Sky[data-mode="compact"]:not([hidden]) {
 .v2-compact-panel .v2-quest-rank {color:#b9e4f8}
 .v2-compact-panel .v2-quest-time .v2-icon {width:.68rem;height:.68rem}
 #v2Sky[data-mode="compact"] :is(.v2-quest-cooldown,.v2-quest-held) {
-  top:0;left:auto;right:0;width:14px;height:14px;font-size:.6rem;
+  top:-4px;width:14px;height:14px;font-size:.6rem;
 }
-#v2Sky[data-mode="compact"] .v2-quest-held {right:auto;left:0}
+#v2Sky[data-mode="compact"] .v2-quest-cooldown {left:auto;right:-6px}
+#v2Sky[data-mode="compact"] .v2-quest-held {right:auto;left:-6px}
 #v2Sky[data-mode="compact"] .v2-quest-cooldown .v2-icon {width:10px;height:10px}
 .v2-compact-panel .v2-quest-reason {margin:3px 1px;text-align:center;font-size:.67rem}
 .v2-compact-panel .v2-quest-empty {display:grid;justify-items:center;gap:6px;text-align:center}
