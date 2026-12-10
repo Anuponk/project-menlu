@@ -176,6 +176,10 @@ import {guidedConflictCopy} from './guided-conflict-copy.js';
 import {adventureDisplayName} from './adventure-copy.js';
 import {constellationDisplayName} from '../campaign/constellation-facts.js';
 import {learningCopy,learningIntro,lessonText} from './learning-copy.js';
+// #1241: read before Mon ciel is first drawn (that draw marks its swipe hint as seen).
+// A player who already knew Mon ciel on this device (its swipe hint was shown before
+// the welcome existed) or on this account (badges hint seen) is not welcomed again.
+const skyKnownAtBoot=(()=>{try{return localStorage.getItem('lumenV2SkySwipeSeen')==='1'}catch{return false}})();
 
 export function startGameScreen({localePreference,previewDay=null,t:initialTranslation=localePreference?.translator().t??createTranslator().t}={}){
 let badgeJourney=null;
@@ -2012,6 +2016,8 @@ const v2Shell=createV2Shell({document,t,onRankings:()=>openV2Rankings(),
  onTab:tab=>{
   if(tab==='rankings')v2Hints?.dismiss('daily');
   if(tab==='play')leaveSkyGuideForPlay();
+  // #1241: leaving Mon ciel ends the visit in which its help was closed.
+  if(tab!=='sky')skyGuideClosedThisVisit=false;
   if(questReview){closeQuestReview();hideSuccess()}
   else if(isV2StableReveal(document.getElementById('skyReveal'))){closeUnifiedSkyReveal();hideSuccess()}
   document.getElementById('dailyResultModal').hidden=true;
@@ -7254,23 +7260,36 @@ function ensureV2Sky(){
 // #1241: inline Mon ciel help. Local device marker only (never progress, rewards or cloud).
 let skyGuideReplay=false;
 function skyGuideKey(){return qaKey(SKY_GUIDE_KEY)}
-function skyGuideInitiated(){
- try{return [qaActive?"lumenQaTutorialSeen":"lumenTutorialSeen",qaKey("lumenTutorialCompletedV1"),qaKey("lumenSkipFirstGridTutorial")].some(key=>localStorage.getItem(key)==="1")}catch{return true}
+// The next quest to play: the first one, in campaign order, not yet completed. Only
+// pointed at when its button is open in Mon ciel (same rule as questInfo: a guest's
+// quest 7 opens the account offer); its number is the one on its button.
+function skyGuideTarget(quests){
+ const quest=quests.find(q=>!questIsCompleted(lumenProgress,q.id));
+ if(!quest||!['ready','auth-required'].includes(mapQuestAccess(quest).status))return null;
+ const number=canonicalConstellationQuests(quest.constellationId).findIndex(q=>q.id===quest.id)+1;
+ return number>0?{id:quest.id,constellationId:quest.constellationId,number}:null;
 }
 function currentSkyGuide(){
  if(!v2Shell?.active?.())return null;
  const quests=canonicalQuestList(),first=quests[0];if(!first)return null;
  const second=quests.find(q=>q!==first&&q.constellationId===first.constellationId)??null;
- const attempt=attemptEngine.snapshot();
- return skyGuideModel({stored:readSkyGuide(localStorage,skyGuideKey()),replay:skyGuideReplay,initiated:skyGuideInitiated(),
-  completed:quests.filter(q=>questIsCompleted(lumenProgress,q.id)).length+solvedCount(),
-  attemptStarted:!socialChallenge&&!!attempt&&attempt.state!==ATTEMPT_STATES.READY,
+ const stored=readSkyGuide(localStorage,skyGuideKey());
+ const guide=skyGuideModel({stored,replay:skyGuideReplay,
+  known:skyKnownAtBoot||!!lumenProgress?.badgesHintSeen,
   accountPending:authSessionPending||(!!lumenUser&&!cloudProfileReady),
-  first,second,solved:q=>questIsCompleted(lumenProgress,q.id)});
+  first,second,target:skyGuideTarget(quests),solved:q=>questIsCompleted(lumenProgress,q.id)});
+ // Shown once: it now waits for a choice and survives a reload, also as the swipe hint
+ // of Mon ciel is marked seen on this first visit.
+ if(guide?.kind==='welcome'&&!guide.replay&&!stored&&!document.getElementById('mapModal')?.hidden)writeSkyGuide(localStorage,'seen',skyGuideKey());
+ return guide;
 }
+// The badges hint waits until the discovery of Mon ciel is over: never with the help,
+// nor in the same visit once it is closed.
+let skyGuideClosedThisVisit=false;
 function dismissSkyGuide(guide){
  if(guide?.replay)skyGuideReplay=false;
  else writeSkyGuide(localStorage,guide?.kind==='next'?'done':'skipped',skyGuideKey());
+ skyGuideClosedThisVisit=true;
  v2Sky?.render();
  (document.querySelector('#v2Sky .v2-quest-row[data-quest-id="'+CSS.escape(guide?.questId||'')+'"]')??document.querySelector('#v2Sky .v2-quest-row'))?.focus({preventScroll:true});
 }
@@ -7280,10 +7299,11 @@ function leaveSkyGuideFor(quest){
  if(guide.replay){skyGuideReplay=false;return}
  writeSkyGuide(localStorage,guide.kind==='welcome'?'started':'done',skyGuideKey());
 }
-// The Jouer tab opens quest 1 too: the welcome then ends the same way.
+// The Jouer tab opens the pointed quest too: a welcome already seen then ends the same
+// way. Before the first visit of Mon ciel nothing is stored: the welcome waits for it.
 function leaveSkyGuideForPlay(){
  const guide=currentSkyGuide();
- if(guide?.kind==='welcome'&&!guide.replay&&!socialChallenge&&activeQuestOrdinal()===1&&!replayMode)writeSkyGuide(localStorage,'started',skyGuideKey());
+ if(guide?.kind==='welcome'&&!guide.replay&&!socialChallenge&&!replayMode&&activeQuest()?.id===guide.questId&&readSkyGuide(localStorage,skyGuideKey())==='seen')writeSkyGuide(localStorage,'started',skyGuideKey());
 }
 function replaySkyGuide(){
  const first=canonicalQuestList()[0];if(!first||!v2Shell?.active?.())return false;
@@ -7646,8 +7666,10 @@ function syncV2Hints(){
   const skyShown=!!map&&!map.hidden,homeShown=isV2Visible(home);
   const blocked=[...document.querySelectorAll('[role="dialog"],[role="alertdialog"]')].some(node=>node.id!=='mapModal'&&node.id!=='v2PlayHome'&&isV2Visible(node)&&node.getClientRects().length>0);
   const anySolved=solvedCount()>0||Object.values(lumenProgress?.canonicalQuestState||{}).some(q=>q?.solved);
-  // #1241: the Mon ciel help is never stacked with another hint.
-  if(skyShown&&document.getElementById('v2SkyGuide')){v2Hints.remove();return}
+  // #1241: the Mon ciel help is never stacked with another hint, and the badges hint
+  // waits for a later visit once the help is closed.
+  if(!skyShown)skyGuideClosedThisVisit=false;
+  if(skyShown&&(document.getElementById('v2SkyGuide')||skyGuideClosedThisVisit)){v2Hints.remove();return}
   const badgesButton=skyShown&&anySolved&&['detail','compact'].includes(sky?.dataset.mode)?sky.querySelector('.v2-detail-badges'):null;
   const dailyTab=skyShown||homeShown?document.querySelector('#v2Nav [data-v2-tab="rankings"].has-daily'):null;
   v2Hints.sync({badgesButton,dailyTab,blocked});

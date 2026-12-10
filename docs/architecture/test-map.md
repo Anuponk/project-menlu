@@ -213,7 +213,7 @@ inside the second Guardian's row) and « cercle » wording FR/EN/ES. `v2-sky-gui
 runs the shipped V2: FR/EN/ES welcome with the real 1 visible without scrolling at 390×844,
 reload, « Passer », voluntary replay from Aide, initiated player, 320×568 and 200 % zoom
 reachability, the real quest 1 (clock not started by the help, lesson order) and the return
-after victory with 2 pointed out and no stacked hint.
+after victory with 2 pointed out and no stacked hint. #1241 recette: `skyGuideModel` welcome on the next quest (`playNext`, quest behind the account wall included), `seen` shown once, known players skipped, no welcome past the first constellation; `campaign-resume-browser-tests.mjs` now measures the quest path once its rows are refitted after a resize; the browser suite plays a five-quest guest (welcome on 6, reload, « Passer », badges hint only after leaving Mon ciel and coming back) and a player who already knew Mon ciel (no welcome).
 
 Fluid onboarding (#569/#576): onboarding-fluid-tests.mjs executes direct ordinary
 victory navigation, the real quest-6 lesson and account-scoped local preferences.

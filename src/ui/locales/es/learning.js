@@ -77,6 +77,7 @@ export default Object.freeze({
   'skyGuide.copy': "Coloca Guardianes para resolver cuadrículas e iluminar tus constelaciones.",
   'skyGuide.path': "Aventura → Constelación → Misión",
   'skyGuide.play': "Toca el 1 para jugar tu primera misión.",
+  'skyGuide.playNext': "Toca el {number} para jugar tu próxima misión.",
   'skyGuide.next': "Tu primera misión está terminada. Toca el 2 para continuar esta constelación.",
   'skyGuide.skip': "Saltar",
   'skyGuide.ok': "Entendido",
