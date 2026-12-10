@@ -2191,6 +2191,7 @@ html[data-daily-boot] #localPersistenceStatus{visibility:visible}
 .premium-shop-consent{display:grid;gap:8px;width:100%;text-align:left}
 .premium-shop-mentions{margin:0;font-size:12px;color:#c9d6e6}
 .premium-shop-unavailable{margin:2px 0;font-size:13px;color:#ffd7a0}
+.premium-shop-account{margin:2px 0;font-size:12.5px;line-height:1.4;color:#c9dcef}
 .premium-shop-retry{min-height:36px;padding:0 16px;border-radius:999px;border:1px solid rgba(242,201,107,.6);background:transparent;color:#fff}
 .premium-shop-free{display:grid;justify-items:center;gap:2px;width:100%;margin-top:4px;padding-top:8px;border-top:1px solid rgba(159,179,200,.18);font-size:13px;color:#c9d6e6}
 .premium-shop-free p{margin:0}
@@ -3261,14 +3262,6 @@ html[data-ux="v2"] #v2Sky[data-mode="compact"]:not([hidden]) {
 #v2Sky .v2-future-chapter-mark{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle,#2a3a55,#121c2e);color:#7f93ad;font-size:18px;font-weight:800}
 .premium-shop-badges{font-weight:700;color:#bfe9ff;white-space:nowrap}
 .premium-shop-access{margin:0;font-size:14px;font-weight:700;color:#e8f0fb}
-/* #1240 · phone: a locked adventure previews every constellation as small tiles. */
-#v2Sky[data-mode="compact"][data-locked="true"] .v2-sky-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-#v2Sky[data-mode="compact"][data-locked="true"] .v2-card-slot{display:block}
-#v2Sky[data-mode="compact"][data-locked="true"] .v2-card-slot>:not(.v2-card){display:none}
-#v2Sky[data-mode="compact"][data-locked="true"] .v2-card{display:grid;grid-template:56px auto/minmax(0,1fr);justify-items:center;gap:2px;width:100%;min-height:0;padding:6px 4px 8px;border-radius:12px;background:linear-gradient(145deg,#1a2c3e,#0f1a29);text-align:center}
-#v2Sky[data-mode="compact"][data-locked="true"] .v2-card .v2-card-figure{grid-area:1/1;height:54px}
-#v2Sky[data-mode="compact"][data-locked="true"] .v2-card .v2-card-name{grid-area:2/1;font-size:12px;line-height:1.15}
-#v2Sky[data-mode="compact"][data-locked="true"] .v2-card :is(.v2-card-alias,.v2-card-quests,.v2-card-mastery){display:none}
 /* #1255 · Mon ciel V2: chapter drop-down list in the app header, adventure banner with
    its arrows, one continuous constellation carousel, four badge dots per quest circle. */
 :is(#v2HeaderContext,#v2Sky) .v2-chapter-select{position:relative;display:flex;min-width:0}
@@ -3304,7 +3297,6 @@ html[data-ux="v2"] #v2Sky[data-mode="compact"]:not([hidden]) {
 #v2Sky[data-mode="compact"] .v2-compact-rail .v2-sky-step{width:100%;min-height:44px;height:auto;padding:0;border:1px solid #6485b6;border-radius:10px;background:#0b213a;color:#f3f8ff;font-size:1.65rem;line-height:1}
 #v2Sky[data-mode="compact"] .v2-compact-rail .v2-sky-step:disabled{opacity:.3}
 #v2Sky .v2-compact-slide.is-other-adventure{border-style:dashed;opacity:.82}
-#v2Sky[data-mode="compact"][data-locked="true"] .v2-card[aria-current="true"]{border-color:#7ce6ff;box-shadow:0 0 6px #68dbff70}
 /* Quest circles: four dots on the lower arc of the outline, fixed and symmetrical
    (Rapidité, Autonomie, Sans erreur, Maîtrise). Gold = earned, grey = missing; an earned
    dot is also larger, so the state does not rest on colour alone. */

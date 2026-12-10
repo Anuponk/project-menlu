@@ -910,3 +910,12 @@ jobs:
             -f supabase/migrations/20261210090000_guest_signup_handoff_876.sql \
             -c "alter default privileges in schema public revoke execute on functions from anon,authenticated" \
             -f scripts/fixtures/guest-signup-handoff-876.sql
+      - name: Verify a visitor is told whether web sales are open (#1240)
+        env:
+          PGPASSWORD: isolated-test-only
+          LUMEN_SQL_FIXTURE: '1'
+        run: |
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 \
+            -f supabase/migrations/20261210100000_visitor_payment_channel_1240.sql \
+            -f supabase/migrations/20261210100000_visitor_payment_channel_1240.sql \
+            -f scripts/fixtures/visitor-payment-channel-1240.sql

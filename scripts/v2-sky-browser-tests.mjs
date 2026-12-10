@@ -413,15 +413,18 @@ try {
     for (let moves = 0; moves < 12 && (await caption()).adventure === adventure; moves++)
       await click('[data-v2-constellation-step="1"]');
     // #1240: the locked adventure is shown in place with its banner, never the shop dialog;
-    // #1255: the carousel crosses into it and its tiles list every constellation.
+    // #1255: the carousel crosses into it. #1240 (owner, 2026-12-10): the same carousel and
+    // constellation sheet as an open adventure, every quest padlocked, no fact sheet.
     assert.equal(await evaluate("document.querySelector('#adventureNotice').hidden"), true);
     assert.equal(await evaluate("!!document.querySelector('#v2Sky .v2-premium-banner')"), true);
     assert.notEqual((await caption()).adventure, adventure);
     assert.deepEqual(
-      await evaluate(`({locked:v2Sky.dataset.locked,rail:!!v2Sky.querySelector('.v2-compact-rail'),
-        quests:v2Sky.querySelectorAll('.v2-quest-row').length,tiles:v2Sky.querySelectorAll('.v2-card').length===+/(\\d+)$/.exec(v2Sky.querySelector('.v2-compact-carousel h3').textContent)[1],
-        current:v2Sky.querySelector('.v2-card[aria-current=true]')?.dataset.constellationId===v2Sky.querySelector('.v2-compact-slide[aria-current=true]').dataset.constellationId})`),
-      { locked: 'true', rail: true, quests: 0, tiles: true, current: true },
+      await evaluate(`(()=>{const rows=[...v2Sky.querySelectorAll('.v2-quest-row')];
+        return {locked:v2Sky.dataset.locked,rail:!!v2Sky.querySelector('.v2-compact-rail'),
+        sheet:v2Sky.querySelector('.v2-compact-panel')?.hasAttribute('data-locked')&&v2Sky.querySelector('.v2-compact-panel').dataset.constellationId===v2Sky.querySelector('.v2-compact-slide[aria-current=true]').dataset.constellationId,
+        quests:rows.length>0,padlocked:rows.every(r=>r.dataset.state!=='ready'),tiles:v2Sky.querySelectorAll('.v2-card').length,
+        fact:!!v2Sky.querySelector('.v2-detail-fact')}})()`),
+      { locked: 'true', rail: true, sheet: true, quests: true, padlocked: true, tiles: 0, fact: false },
     );
     await capturePortrait('aventure-verrouillee');
     await click('[data-v2-constellation-step="-1"]');
@@ -1030,13 +1033,19 @@ try {
   assert.equal(locked.inline, true, 'its « Découvrir Premium » strip sits under the banner');
   assert.ok(locked.cards > 0, 'its constellations stay visible');
   const touched =
-    await evaluate(`(()=>{const card=document.querySelector('#v2Sky .v2-card');card?.click();
+    await evaluate(`(()=>{const card=document.querySelector('#v2Sky .v2-compact-slide[aria-current=true]');card?.click();
     return {notice:!document.getElementById('adventureNotice').hidden,focus:!!document.activeElement?.classList.contains('v2-premium-banner')}})()`);
   assert.deepEqual(
     touched,
     { notice: false, focus: true },
     'a locked constellation points to the banner, no redirect',
   );
+  // #1240: a padlocked quest says why it is locked, in place; it never opens a grid.
+  const row = await evaluate(`(()=>{const row=document.querySelector('#v2Sky .v2-quest-row[data-state=locked]');row?.click();
+    return new Promise(done=>setTimeout(()=>{const id=row?.dataset.questId,reason=document.getElementById('v2Reason-'+id);
+      done({row:!!row,reason:!!reason&&!reason.hidden&&reason.textContent.trim().length>0,notice:!document.getElementById('adventureNotice').hidden,
+        game:!document.getElementById('v2Sky').closest('[hidden]')})},150))})()`, true);
+  assert.deepEqual(row, { row: true, reason: true, notice: false, game: true }, 'a padlocked quest explains itself');
   // Only the « Découvrir Premium » strip opens the shop, as a dialog over the adventure.
   await evaluate(`document.querySelector('#v2Sky .v2-premium-banner').click()`);
   await sleep(150);
@@ -1505,7 +1514,7 @@ try {
       },
     );
     // #1240: at the end of the adventure, the next (locked) adventure opens in place as
-    // an adventure page with its strip (never its quests, never the shop dialog).
+    // an adventure page with its strip (its quests padlocked, never the shop dialog).
     let inline = false;
     for (let i = 0; i < 10 && !inline; i++) {
       await evaluate(

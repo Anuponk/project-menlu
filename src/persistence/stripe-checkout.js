@@ -26,6 +26,13 @@ export function stripeCheckoutAvailable({channel='off',capabilities=[],playApp=f
  return capabilities.some(c=>(typeof c==='string'?c:c?.capability)===STRIPE_TEST_CAPABILITY);
 }
 
+// #1240: a visitor on the web while web sales are open. Paying needs an account (the
+// right is attached to it): the offer keeps its button, which first asks for an account,
+// instead of saying the payment is unavailable. Never in the Play app (Play billing).
+export function stripeAccountRequired({channel='off',playApp=false,playBilling=null,qaActive=false,signedIn=false}={}){
+ return !signedIn&&!qaActive&&!playApp&&!playBilling&&channel==='live';
+}
+
 async function call({fetchImpl=fetch,endpoint,apiKey,accessToken,body}){
  if(!accessToken)return {http:401,body:{error:'session'}};
  try{

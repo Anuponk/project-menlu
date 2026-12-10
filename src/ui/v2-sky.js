@@ -229,8 +229,8 @@ export function createV2Sky({
   // Keep the dialog origin connected through asynchronous rank refreshes.
   let badgeRulesButton = null;
   // Keep the click guard on the stable root, even when a swipe replaces its target.
-  // A swipe on the adventure banner steps the adventure; a swipe on the carousel, the
-  // quests or the tiles of a locked adventure steps the constellation. Both sequences
+  // A swipe on the adventure banner steps the adventure; a swipe on the carousel or the
+  // quests (padlocked in a locked adventure) steps the constellation. Both sequences
   // cross adventures and chapters (#1255).
   attachSwipe(root, (delta, target) => {
     if (target.closest('.v2-chapter-select')) return false;
@@ -889,46 +889,6 @@ export function createV2Sky({
     onRender();
   }
 
-  // The constellations of a locked adventure, as small tiles under the carousel (#1240).
-  function renderGrid(model, pack, current = null) {
-    const grid = el('div', 'v2-sky-grid');
-    for (const card of model.cards) {
-      if (incompleteOnly && celestialMastered(card.scope)) continue;
-      const button = el('button', 'v2-card');
-      button.type = 'button';
-      button.dataset.state = card.state;
-      button.dataset.constellationId = card.entry.id;
-      if (card.entry.id === current) button.setAttribute('aria-current', 'true');
-      if (card.veiled) button.dataset.veiled = '';
-      button.style.setProperty('--card-progress', card.percent + '%');
-      const name = displayName(card.entry);
-      const state = t(LABELS[card.state]);
-      button.setAttribute(
-        'aria-label',
-        t('v2.cardLabel', { name, state, completed: card.scope.completed, total: card.scope.total }) +
-          (card.veiled ? ', ' + t('chapter.traceHidden') : ''),
-      );
-      const [title, alias] = name.split(' · ');
-      button.append(figure(card.entry, card.scope), el('strong', 'v2-card-name', title));
-      if (alias) button.append(el('small', 'v2-card-alias', alias));
-      const line = el('span', 'v2-card-quests');
-      const mark = el('span', 'v2-card-mark', MARKS[card.state]);
-      mark.setAttribute('aria-hidden', 'true');
-      line.append(mark, ' ' + t('v2.questsCompleted', card.scope));
-      if (card.state === 'mastered' || card.state === 'locked')
-        line.append(el('span', 'v2-card-status-label', ' · ' + state));
-      button.append(line, el('span', 'v2-card-mastery', t('v2.constellationMastery')));
-      button.addEventListener('click', () => {
-        revealOffer(pack, button);
-      });
-      const slot = el('div', 'v2-card-slot');
-      slot.append(button, progressHelp('constellation-' + card.entry.id, card.scope, card.percent));
-      grid.append(slot);
-    }
-    if (!grid.childElementCount) grid.append(el('p', 'v2-sky-empty', t('v2.skyFilterEmpty')));
-    return grid;
-  }
-
   function slideModel(entry, pack) {
     const scope = celestialScope(getProgress(), questsOf(entry));
     return { entry, pack, scope, state: constellationState(scope, { accessible: !!pack.accessible }), percent: completionPercent(scope) };
@@ -1041,13 +1001,11 @@ export function createV2Sky({
     });
     rail.append(arrow(-1, previous), slides, arrow(1, next));
     carousel.append(rail);
-    if (offer) {
-      // #1240: a locked adventure previews every constellation as tiles, never its quests.
-      root.append(renderGrid(model, pack, current.id));
-      return;
-    }
+    // #1240: a locked adventure keeps the same carousel and constellation sheet as an open
+    // one; its quests are padlocked and the Premium banner above stays the only way in.
     const panel = el('section', 'v2-compact-panel');
     panel.dataset.constellationId = current.id;
+    if (offer) panel.dataset.locked = '';
     renderDetail(current, owner, panel);
     root.append(panel);
     fitQuestRows();
@@ -1166,7 +1124,8 @@ export function createV2Sky({
     counts.append(total, breakdown);
     heading.append(titleLine, counts);
     tools.append(heading);
-    const fact = factButton(entry);
+    // #1240: no fact sheet or legend before the adventure is unlocked (no spoiler).
+    const fact = pack.accessible === false ? null : factButton(entry);
     if (fact) {
       fact.classList.add('v2-detail-fact');
       const book = svgIcon('book');

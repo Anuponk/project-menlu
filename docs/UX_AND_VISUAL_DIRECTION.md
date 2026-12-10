@@ -1118,8 +1118,8 @@ rest of the game keeps its existing navigation.
   first-announcement marker. Gold on an adventure requires all its quests and all
   eligible badges.
 - **V2 touch portrait (#1235, #1255).** A horizontal swipe on the adventure band
-  changes adventure; on the constellation carousel, the quest panel and the tiles
-  of a locked adventure it steps the constellation carousel. Quests follow a
+  changes adventure; on the constellation carousel and the quest panel (padlocked
+  in a locked adventure) it steps the constellation carousel. Quests follow a
   winding path whose rows adapt to the free height so that nothing scrolls (see
   #1255 below). Quests, records and badge dots share one view. « Badges ⓘ » opens
   the rules dialog.
@@ -1220,8 +1220,9 @@ count and position comes from the map model (`skyPlace`, `neighbourConstellation
   the screen it steps the carousel. Browsing unlocks nothing.
 - **Locked adventures.** Reached by the arrows or the carousel, a catalogue
   adventure stays in place: its « Découvrir Premium » strip under the band (the
-  only shop entry, as a dialog), the carousel, and every constellation as tiles
-  (#1240). A temporarily unverifiable adventure keeps its existing notice.
+  only shop entry, as a dialog), then the same carousel and constellation sheet as
+  an open adventure: every quest padlocked (a touch shows why, in place), no fact
+  sheet or legend, nothing playable (#1240, revised 10/12). A temporarily unverifiable adventure keeps its existing notice.
 - **Winding quest path.** The quests of the constellation are circles
   on one path that snakes from row to row (left to right, then right to left), lit
   up to the last solved quest. The number of rows adapts to the free height so

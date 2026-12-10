@@ -172,7 +172,8 @@ try{
   await click('#v2Sky [data-v2-step="1"]');
   assert.equal(await evaluate('document.getElementById("adventureNotice").hidden'),true,'No redirect to the shop');
   assert.equal(await evaluate(`document.getElementById('v2Sky').dataset.locked`),'true');
-  assert.ok(await evaluate(`document.querySelectorAll('#v2Sky .v2-card').length`)>0,'its constellations stay visible');
+  assert.ok(await evaluate(`document.querySelectorAll('#v2Sky .v2-compact-slide').length`)>0,'its constellations stay visible');
+  assert.equal(await evaluate(`!!document.querySelector('#v2Sky .v2-compact-panel[data-locked]')&&!document.querySelector('#v2Sky .v2-quest-row[data-state=ready]')`),true,'its sheet shows padlocked quests');
   await click('#v2Sky .v2-premium-banner');
   assert.equal(await evaluate('document.getElementById("adventureNotice").hidden'),false);
   assert.equal(await evaluate('document.getElementById("adventureNotice").dataset.offerVisits'),'1');
