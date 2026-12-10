@@ -1,6 +1,7 @@
 // #1241 · Real page: « Bienvenue dans Mon ciel » for a new guest. The inline help sits
 // in the first constellation card above the quest numbers and points at the real 1;
-// « Passer », reload, an initiated player, the voluntary replay from Aide et support,
+// « Passer », reload, a first visit after several quests (next quest pointed at, badges
+// hint deferred), a player who knew Mon ciel, the voluntary replay from Aide et support,
 // the real quest 1 (row → column → corners order, help that never starts the clock),
 // then the return after victory with 2 pointed out once. FR/EN/ES, small screen, 200 %.
 import assert from 'node:assert/strict';
@@ -133,12 +134,46 @@ try {
   assert.equal(after.stored, 'skipped', 'The replay does not rewrite the stored choice');
   results.push({ replay: true });
 
-  // 4. An initiated player (tutorial already seen) never gets the welcome.
-  await open({ extra: "localStorage.setItem('lumenTutorialSeen','1');" });
-  assert.equal((await sky()).guide, null, 'An initiated player is not welcomed');
-  results.push({ initiated: true });
+  // 4. Owner's test (9 December 2026): the introduction leads straight to quest 1, and the
+  // first visit of Mon ciel may come after several quests played from Jouer. Mon ciel is
+  // explained there and the real button of the next quest (here 6) is pointed at.
+  const [, , , , , sixth] = canonicalQuestList().filter((q) => q.constellationId === first.constellationId);
+  const five = Object.fromEntries([0, 1, 2, 3, 4].map((i) => [i, 1]));
+  const played = JSON.stringify({ solved: five, historyBackup: five, badges: {}, stars: {}, performances: {}, noHint: {},
+    daily: { dates: {}, rewards: {} }, challenges: {}, xp: 50, skyScore: 5, skyHistoryVersion: 4, shards: 3 });
+  await open({ extra: `localStorage.setItem('lumenTutorialSeen','1');localStorage.setItem('lumenProgressV1',${JSON.stringify(played)});` });
+  let later = await sky();
+  assert.equal(later.guide, 'welcome', 'The first visit after five quests still explains Mon ciel');
+  assert.equal(later.title, COPY.fr.title);
+  assert.equal(later.action, 'Touche le 6 pour jouer ta prochaine quête.', 'The next quest is computed, not assumed to be 1');
+  assert.equal(later.guided, sixth.id, 'The real 6 is highlighted');
+  assert.equal(later.guidedCount, 1);
+  assert.equal(later.visible, true, 'The 6 shows without scrolling');
+  assert.equal(later.hint, null, 'The badges hint waits');
+  assert.equal(later.stored, 'seen');
+  await reload();
+  later = await sky();
+  assert.equal(later.guide, 'welcome', 'Shown but not chosen: it stays after a reload');
+  // « Passer », then the badges hint: never in the same visit, on a later one.
+  await evaluate("document.querySelector('#v2SkyGuide .v2-sky-guide-skip').click()");
+  await sleep(150);
+  later = await sky();
+  assert.equal(later.guide, null);
+  assert.equal(later.hint, null, 'No badges hint right after closing the welcome');
+  // Another tab, then Mon ciel again.
+  await evaluate("document.querySelector('#v2Nav [data-v2-tab=\"social\"]').click()");
+  await sleep(300);
+  await evaluate("document.querySelector('#v2Nav [data-v2-tab=\"sky\"]').click()");
+  for (let i = 0; i < 20 && !(await sky()).hint; i++) await sleep(100);
+  assert.equal((await sky()).hint, 'badges', 'The badges hint comes on a later visit of Mon ciel');
+  results.push({ firstVisitAfterQuests: sixth.id, badgesHintDeferred: true });
 
-  // 5. Small screen and 200 % zoom (half the CSS viewport): help and the real 1 stay reachable.
+  // 5. A player who already knew Mon ciel on this device, before this help, is not welcomed.
+  await open({ extra: `localStorage.setItem('lumenV2SkySwipeSeen','1');localStorage.setItem('lumenProgressV1',${JSON.stringify(played)});` });
+  assert.equal((await sky()).guide, null, 'Mon ciel already known: no welcome');
+  results.push({ knownPlayer: true });
+
+  // 6. Small screen and 200 % zoom (half the CSS viewport): help and the real 1 stay reachable.
   for (const view of [
     { width: 320, height: 568, mobile: true },
     { width: 640, height: 400, mobile: false, scale: 2 },
@@ -155,7 +190,7 @@ try {
   }
   results.push({ smallScreen: true, zoom200: true });
 
-  // 6. The real 1 opens the real quest 1. Reading the guided help never starts the clock;
+  // 7. The real 1 opens the real quest 1. Reading the guided help never starts the clock;
   // the first Guardian, then circles row → column → corners, then the lighter help.
   await open();
   await evaluate("document.querySelector('#v2Sky .v2-quest-row.is-guided').click()");
@@ -199,7 +234,7 @@ try {
   assert(copies.some((copy) => copy.includes('Place un cercle sur les autres cases de cette ligne : elle a déjà son Gardien.')));
   results.push({ quest1: true, phases });
 
-  // 7. Real victory, back in Mon ciel: 1 done, 2 pointed out, no welcome, no stacked hint.
+  // 8. Real victory, back in Mon ciel: 1 done, 2 pointed out, no welcome, no stacked hint.
   for (let i = 0; i < 200 && (await evaluate("document.getElementById('skyReveal').hidden")); i++) await sleep(50);
   await evaluate("(()=>{const h=document.getElementById('skyReveal');if(h?.dataset.victoryPhase==='celebration')h.click();document.getElementById('skyRevealSky').click()})()");
   await sleep(700);

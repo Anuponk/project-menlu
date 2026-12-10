@@ -76,6 +76,7 @@ export default Object.freeze({
   'skyGuide.copy': "Place Guardians to solve grids and light up your constellations.",
   'skyGuide.path': "Adventure → Constellation → Quest",
   'skyGuide.play': "Tap 1 to play your first quest.",
+  'skyGuide.playNext': "Tap {number} to play your next quest.",
   'skyGuide.next': "Your first quest is complete. Tap 2 to continue this constellation.",
   'skyGuide.skip': "Skip",
   'skyGuide.ok': "Got it",

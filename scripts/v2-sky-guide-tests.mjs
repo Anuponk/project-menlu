@@ -14,34 +14,44 @@ import es from '../src/ui/locales/es/learning.js';
 
 const first = { id: 'q1', constellationId: 'c1' };
 const second = { id: 'q2', constellationId: 'c1' };
-const model = (over = {}) => skyGuideModel({ first, second, ...over });
+const eighth = { id: 'q8', constellationId: 'c1', number: 8 };
+const model = (over = {}) => skyGuideModel({ first, second, target: { ...first, number: 1 }, ...over });
 
 test('a new guest is welcomed on the real quest 1 of the first constellation', () => {
-  assert.deepEqual(model(), { kind: 'welcome', questId: 'q1', constellationId: 'c1' });
+  assert.deepEqual(model(), { kind: 'welcome', questId: 'q1', constellationId: 'c1', number: 1, first: true });
   assert.equal(model({ first: null }), null);
 });
 
-test('the welcome never returns once ended, nor for an initiated or returning player', () => {
+test('the first visit of Mon ciel points at the next quest to play, whatever was played before', () => {
+  // Owner's test (9 December 2026): the introduction leads straight to quest 1, and
+  // Mon ciel may be opened for the first time after several quests (here 7).
+  assert.deepEqual(model({ target: eighth, solved: (q) => q === first || q === second }), {
+    kind: 'welcome', questId: 'q8', constellationId: 'c1', number: 8, first: false,
+  });
+  assert.deepEqual(model({ stored: 'seen', target: eighth }).questId, 'q8', 'shown, then waiting for a choice');
+  assert.equal(model({ target: null }), null, 'nothing to point at: no welcome');
+});
+
+test('the welcome never returns once ended, nor for a player who already knew Mon ciel', () => {
   for (const stored of ['skipped', 'started', 'done']) assert.equal(model({ stored }), null, stored);
-  assert.equal(model({ initiated: true }), null, 'tutorial already seen or skipped');
-  assert.equal(model({ completed: 3 }), null, 'existing progress (guest → account, other device)');
-  assert.equal(model({ attemptStarted: true }), null, 'a quest already started');
-  assert.equal(model({ solved: (q) => q === first }), null);
+  assert.equal(model({ known: true }), null, 'Mon ciel already visited before this help existed');
+  assert.equal(model({ known: true, stored: 'seen' }).kind, 'welcome', 'a welcome already shown stays until a choice');
   assert.equal(model({ accountPending: true }), null, 'an account is never treated as new before hydration');
 });
 
 test('after the first victory, 2 is pointed out once, then the help stays quiet', () => {
   const solved = (q) => q === first;
-  assert.deepEqual(model({ stored: 'started', solved, completed: 1 }), { kind: 'next', questId: 'q2', constellationId: 'c1' });
-  assert.equal(model({ stored: 'skipped', solved, completed: 1 }), null, '« Passer » also silences the follow-up');
-  assert.equal(model({ stored: 'done', solved, completed: 1 }), null);
-  assert.equal(model({ stored: 'started', solved: () => true, completed: 2 }), null);
-  assert.equal(model({ stored: 'started', completed: 0 }), null, 'quest 1 not won yet');
+  assert.deepEqual(model({ stored: 'started', solved, target: second }), { kind: 'next', questId: 'q2', constellationId: 'c1' });
+  assert.equal(model({ stored: 'skipped', solved, target: second }), null, '« Passer » also silences the follow-up');
+  assert.equal(model({ stored: 'done', solved, target: second }), null);
+  assert.equal(model({ stored: 'started', solved: () => true, target: eighth }), null);
+  assert.equal(model({ stored: 'started' }), null, 'quest 1 not won yet');
 });
 
 test('a voluntary replay shows the welcome whatever the progress', () => {
-  const replay = model({ replay: true, stored: 'done', initiated: true, completed: 40, solved: () => true });
-  assert.deepEqual(replay, { kind: 'welcome', questId: 'q1', constellationId: 'c1', replay: true });
+  const replay = model({ replay: true, stored: 'done', known: true, solved: () => true, target: null });
+  assert.deepEqual(replay, { kind: 'welcome', questId: 'q1', constellationId: 'c1', number: 1, replay: true, first: true });
+  assert.equal(model({ replay: true, target: eighth }).questId, 'q8', 'the replay points at the next quest too');
 });
 
 test('the device marker only stores known values and survives storage errors', () => {
@@ -94,6 +104,13 @@ test('the help has one control and points at the real button by its instruction'
     'Ta première quête est terminée. Touche le 2 pour continuer cette constellation.',
   );
   assert.equal(made.filter((n) => n.tag === 'button').length, 1);
+  // A first visit after quest 7: same welcome, the instruction names the real 8.
+  made.length = 0;
+  const say = (key, values = {}) => (fr[key] ?? key).replace(/\{(\w+)\}/g, (_, name) => values[name]);
+  renderSkyGuide({ createElement: node }, say, { kind: 'welcome', questId: 'q8', number: 8, first: false });
+  assert.equal(made.find((n) => n.id === 'v2SkyGuideAction').textContent, 'Touche le 8 pour jouer ta prochaine quête.');
+  assert(made.some((n) => n.textContent === 'Bienvenue dans Mon ciel'), 'Mon ciel is still explained');
+  for (const locale of [fr, en, es]) assert.match(locale['skyGuide.playNext'], /\{number\}/);
 });
 
 test('the welcome targets the catalogue quest 1 and its constellation neighbour', () => {
@@ -201,13 +218,14 @@ test('visible tutorial copy says circle, never cross, in FR/EN/ES', () => {
   }
 });
 
-test('Mon ciel wiring: the real row is highlighted, the hint is not stacked, replay lives in Aide', () => {
+test('Mon ciel wiring: the real row is highlighted, the badges hint waits for a later visit, replay lives in Aide', () => {
   const sky = readFileSync(new URL('../src/ui/v2-sky.js', import.meta.url), 'utf8');
   const ui = readFileSync(new URL('../src/ui/game-screen.js', import.meta.url), 'utf8');
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.match(sky, /row\.classList\.add\('is-guided'\)/);
   assert.match(sky, /row\.setAttribute\('aria-describedby', 'v2SkyGuideAction'\)/);
-  assert.match(ui, /if\(skyShown&&document\.getElementById\('v2SkyGuide'\)\)\{v2Hints\.remove\(\);return\}/);
+  assert.match(ui, /if\(skyShown&&\(document\.getElementById\('v2SkyGuide'\)\|\|skyGuideClosedThisVisit\)\)\{v2Hints\.remove\(\);return\}/);
+  assert.match(ui, /if\(!skyShown\)skyGuideClosedThisVisit=false;/, 'the badges hint may come back on a later visit');
   assert.match(ui, /onQuest:\(quest,entry\)=>\{\n  leaveSkyGuideFor\(quest\);/);
   assert.match(html, /id="replaySkyWelcome"[^>]*data-game-text="skyGuide\.replay"/);
 });

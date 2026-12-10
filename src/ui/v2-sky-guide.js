@@ -1,13 +1,16 @@
-// LUMEN V2 · « Bienvenue dans Mon ciel » (#1241). Inline help shown in the first
-// constellation card, just above the quest numbers, for a player who has never
-// started: it points at the real quest 1 button (no second call to action). After
-// the first victory it points at quest 2 once, then stays quiet.
+// LUMEN V2 · « Bienvenue dans Mon ciel » (#1241). Inline help shown on the first visit
+// of Mon ciel, in the card of the next quest to play, just above the quest numbers: it
+// says what Mon ciel is and points at the real button of that quest (no second call to
+// action). The first visit may come after several quests played from Jouer (owner's
+// test, 9 December 2026): the quest pointed at is computed, never assumed to be 1.
+// When the welcome led to quest 1, quest 2 is pointed out once after its victory.
 // Presentation only: a local device marker, never a reward, progress or cloud field.
 
 export const SKY_GUIDE_KEY = 'lumenSkyWelcomeV1';
-// started: quest 1 was opened from (or while) the welcome; skipped: « Passer »;
+// seen: the welcome was shown and waits for a choice (it stays until then);
+// started: the pointed quest was opened from (or while) the welcome; skipped: « Passer »;
 // done: the follow-up message was acknowledged or quest 2 was opened.
-const STATES = new Set(['started', 'skipped', 'done']);
+const STATES = new Set(['seen', 'started', 'skipped', 'done']);
 
 export function readSkyGuide(storage, key = SKY_GUIDE_KEY) {
   try {
@@ -29,27 +32,34 @@ export function writeSkyGuide(storage, value, key = SKY_GUIDE_KEY) {
 
 // Which help, if any, Mon ciel shows now.
 // - replay: voluntary « Revoir l’accueil de Mon ciel » (Aide et support), any progress.
-// - welcome: never stored, not initiated, no completed quest, no started attempt, and
-//   an account whose cloud profile is not hydrated yet is not treated as new.
+// - welcome: on the first visit of Mon ciel (nothing stored, or shown and still waiting),
+//   whatever was played before, pointed at `target`, the next quest to play. Never for
+//   a player who already knew Mon ciel, nor before an account's profile is hydrated.
 // - next: the welcome led to quest 1, quest 1 is completed and quest 2 is not.
+const welcome = (quest, extra = {}) => ({
+  kind: 'welcome',
+  questId: quest.id,
+  constellationId: quest.constellationId,
+  number: quest.number ?? 1,
+  ...extra,
+});
 export function skyGuideModel({
   stored = null,
   replay = false,
-  initiated = false,
-  completed = 0,
-  attemptStarted = false,
+  known = false,
   accountPending = false,
   first = null,
   second = null,
+  target = null,
   solved = () => false,
 } = {}) {
   if (!first) return null;
-  if (replay) return { kind: 'welcome', questId: first.id, constellationId: first.constellationId, replay: true };
+  if (replay) return welcome(target ?? first, { replay: true, first: (target ?? first).id === first.id });
   if (accountPending) return null;
   if (stored === 'started' && solved(first) && second && !solved(second))
     return { kind: 'next', questId: second.id, constellationId: second.constellationId };
-  if (stored || initiated || completed > 0 || attemptStarted || solved(first)) return null;
-  return { kind: 'welcome', questId: first.id, constellationId: first.constellationId };
+  if ((stored && stored !== 'seen') || (known && !stored) || !target) return null;
+  return welcome(target, { first: target.id === first.id });
 }
 
 export function renderSkyGuide(document, t, guide, { onDismiss = () => {} } = {}) {
@@ -76,7 +86,9 @@ export function renderSkyGuide(document, t, guide, { onDismiss = () => {} } = {}
   } else {
     const title = el('h4', 'v2-sky-guide-title', t('skyGuide.title'));
     title.id = 'v2SkyGuideTitle';
-    action.textContent = t('skyGuide.play');
+    // « ta première quête » only for the campaign's very first quest; otherwise the
+    // number on the real button of the next quest to play.
+    action.textContent = guide.first !== false ? t('skyGuide.play') : t('skyGuide.playNext', { number: guide.number ?? 1 });
     head.append(title, skip);
     box.append(head, el('p', 'v2-sky-guide-copy', t('skyGuide.copy')), el('p', 'v2-sky-guide-path', t('skyGuide.path')), action);
   }
