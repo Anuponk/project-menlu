@@ -145,32 +145,32 @@
   {
    "name": "chapter-07.json",
    "bytes": 19304,
-   "sha256": "91b94d12bfe53016372c4ae4d05c72a22764a451970ac9e1578e6fc48622fe2e"
+   "sha256": "f9fff39f97774e1b2e2843a1183870e19e97143db67e881f66791243c4c30fc5"
   },
   {
    "name": "chapter-07-cards.fr.json",
-   "bytes": 125322,
-   "sha256": "82bb167c6edac5b623824f648be9fba6182ab727031525ece3de96da48e413de"
+   "bytes": 125405,
+   "sha256": "ba5650d84c63efb2e84c41c06dd780647e580754c3155560300b2ce1b0d8e372"
   },
   {
    "name": "chapter-07-cards.en.json",
-   "bytes": 108134,
-   "sha256": "9be398ce2bd7727ae4620d26e2536ee97561af7cfee3a9ddd1fe7eac33b5da1d"
+   "bytes": 108200,
+   "sha256": "1021fbc48cb9689cb71788783e3dbaeddaba8d6a0118fd2ebbf99d1364f4d497"
   },
   {
    "name": "chapter-07-cards.es.json",
-   "bytes": 112352,
-   "sha256": "0be0cc5872814508a6f5556b2eafc1ca533a90645ee9d77979fb870a0f502735"
+   "bytes": 112425,
+   "sha256": "44d4d133ad178aecd882b927e893089f73651c7ae50d17389b520065cd5b0cd2"
   },
   {
    "name": "chapter-07-figures.json",
-   "bytes": 90581,
-   "sha256": "5a6dacba291598bddad95e02df0ec49ac960d87b3f4fdfdbcadfd54c5759fb88"
+   "bytes": 90727,
+   "sha256": "2090d9a2581cbc3701a38cca2cd8b5922e8965c0ea2b0bd2bb9a6d345cd50b69"
   },
   {
    "name": "chapter-07-names.json",
-   "bytes": 12800,
-   "sha256": "597181e5bc1496deee10ee9e8f3e043bd61df4e0a823844c3c1d7806cf9ab1d3"
+   "bytes": 12794,
+   "sha256": "6350815929ff0c4167013233b6b9fe3f13bee181fefc7abd4d1f903a783d7681"
   },
   {
    "name": "chapter-07-celebrations.fr.json",
@@ -219,8 +219,8 @@
   },
   {
    "name": "chapter-09-cards.fr.json",
-   "bytes": 115891,
-   "sha256": "3a3f4f5d37e51aeaab183dfabffd5fed9c9f057844e0fd11fdc5a123361e84f8"
+   "bytes": 115905,
+   "sha256": "aa0661386dea2c8350c705c7140fec11d37cdcc4e074de9515cd6fb464ea6cda"
   },
   {
    "name": "chapter-09-cards.en.json",
@@ -234,8 +234,8 @@
   },
   {
    "name": "chapter-09-figures.json",
-   "bytes": 93556,
-   "sha256": "c14f7e8bb78483529c8ea0619dd480a271864ce76c2d5ba2d6f1b5b5a445b1bb"
+   "bytes": 93450,
+   "sha256": "43ac6ccdd2c103602f44d482d5510e3b3dfcaf12f55f55c21101ad01ee43167f"
   },
   {
    "name": "chapter-09-names.json",

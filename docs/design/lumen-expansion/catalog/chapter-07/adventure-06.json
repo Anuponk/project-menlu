@@ -7,28 +7,27 @@
   ],
   "constellations": [
     {
-      "name": "Les Coques du port de Sydney",
-      "latin": "Testae Sydneyae",
-      "summary": "Quatre coques différentes partagent leur même horizon.",
-      "visual": "Éventail de coques anguleuses au-dessus d'un socle bas.",
-      "region": "Pointe aux Écailles Blanches",
-      "star": "Coque-du-Milieu",
-      "legend": "Une maquette de théâtre tomba dans le port. Elle n'était pas assez lourde pour couler et ses toits s'ouvrirent comme des coques. Une fille voulut en rapporter une au rivage. Elle s'aperçut que chacune avait conservé la courbe de la même balle imaginaire. À la place, elle recolla la maquette sur son socle et souffla doucement sur l'eau. L'écho du port fit plusieurs réponses distinctes : une pour chaque coque, mais toutes de la même voix.",
-      "trivia": "Les toits de l’Opéra de Sydney, inauguré en 1973, obéissent à une même géométrie : leurs différentes coques sont toutes découpées dans la surface d’une même sphère.",
-      "anecdote": "La maquette qui tombe à l'eau et retourne sur son socle est une invention de la légende.",
-      "alt": "Quatre grandes coques évasées sur une plateforme, avec brefs reflets de l'autre côté du quai.",
-      "paths": "M 7 76 17 74 28 76 50 74 76 75 94 75 94 83 7 83 Z M 13 74 Q 23 48 42 21 Q 50 42 51 74 M 35 75 Q 49 40 63 18 Q 69 36 70 72 M 60 74 Q 71 47 82 30 Q 89 47 88 73 M 77 74 89 55 96 73 M 20 68 33 60 47 63 M 42 70 57 57 68 62 M 64 68 75 60 86 63 M 16 90 35 88 48 90 M 59 89 73 91 89 89",
+      "name": "Le Koala de la fourche haute",
+      "latin": "Dormitor Eucalypti",
+      "summary": "Un petit dormeur serre son arbre et garde le nez tourné vers le vent.",
+      "visual": "Koala de profil agrippé à un tronc droit, grandes oreilles rondes et gros nez, sous une branche aux feuilles longues.",
+      "region": "Bosquet des Feuilles Lentes",
+      "star": "Truffe-Grise",
+      "legend": "Un koala avait choisi la fourche la plus haute de la forêt, parce que le vent y arrivait avant les autres. Chaque soir, il goûtait quelques feuilles et se rendormait sans se presser. Une chouette lui demanda comment il choisissait les bonnes. Il répondit qu'il ne les regardait pas : il les reniflait, et celles qui sentaient trop fort restaient sur la branche. La chouette essaya à son tour, ne sentit rien du tout et repartit en riant. Le koala s'endormit avant elle, le nez encore tourné vers le vent.",
+      "trivia": "Le koala ne mange que les feuilles de certaines espèces d'eucalyptus. Très riches en fibres, elles sont digérées avec l'aide d'un cæcum particulièrement long, une partie de son gros intestin.",
+      "anecdote": "La chouette qui essaie à son tour de renifler les feuilles est une invention de la légende.",
+      "alt": "Un koala de profil agrippé à un tronc, grandes oreilles rondes et gros nez, sous une branche aux longues feuilles.",
+      "paths": "M 38 23 Q 38 10 51 10 Q 64 10 64 23 Q 64 36 51 36 Q 38 36 38 23 M 41 15 Q 27 18 25 8 Q 25 -1 35 0 Q 44 2 44 12 M 58 12 Q 58 2 67 0 Q 77 -1 77 8 Q 75 18 61 15 M 47 18 Q 51 13 55 18 Q 57 27 51 29 Q 45 27 47 18 M 44 34 Q 26 43 28 65 Q 31 87 54 89 Q 70 89 76 79 M 57 41 Q 68 45 79 42 M 55 65 Q 67 69 79 67 M 79 4 L 81 100 M 80 30 Q 90 22 99 12 M 88 24 Q 94 32 92 43 Q 86 34 88 24 M 96 16 Q 101 24 100 34 Q 94 26 96 16",
       "sources": [
         {
-          "title": "Opéra de Sydney : The spherical solution",
-          "url": "https://www.sydneyoperahouse.com/our-story/the-spherical-solution"
+          "title": "Australian Museum : Koala",
+          "url": "https://australian.museum/learn/animals/mammals/koala/"
         }
       ],
       "triviaType": "fact",
       "anecdoteType": "fiction",
-      "legacyName": "Opéra de Sydney",
       "focus": [
-        63,
+        51,
         18
       ]
     },
