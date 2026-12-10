@@ -548,6 +548,21 @@ the session is usable on that particular browser/PWA.
 
 ## Guest registration preservation (#528)
 
+Email signup from another browser (#876): the confirmation link often opens in the
+mail app's browser, which holds no guest progress, so the account used to start
+empty. The signup request now carries the guest's progress (`guestSignupSeed`: a
+real, unowned guest with something earned, at most 2 MiB, no account authority).
+`lumen-auth-mail` hands it to the account it has just prepared
+(`lumen_guest_handoff_bind`, service role, unconfirmed email only, the newest
+signup wins) and keeps it in `lumen_commands.guest_signup_handoffs`. At the first
+hydration of that account, when no profile exists and this browser holds no earned
+guest progress, `initializeCloudProfileFromHandoff` asks the server to make the
+first profile from it (`lumen_initialize_profile_from_handoff`, once, never for an
+anonymous session). In the guest's own browser the local progress is used as
+before and the handoff is then cleared. A handoff is deleted when used, when a
+profile already exists, after 30 days, or with the Auth user. Any failure falls
+back to the previous path; the guest browser keeps its progress.
+
 For an existing account, an unowned browser with no acquired guest facts must
 not compare its default three-shard reserve or current catalogue origin against
 the account's confirmed wallet and historical origin. `guestNeedsReconciliation`

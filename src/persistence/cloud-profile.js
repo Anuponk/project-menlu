@@ -679,6 +679,21 @@ export async function initializeCloudProfile(supabase,localProfile,{userId,guest
  if(!sameCloudProfile(saved,verified))throw Error("Profil cloud initial non vérifié");
  return saved;
 }
+// #876: the first profile of an account created by an email signup that carried the
+// guest's progress. The server makes it from that handoff, once; null when there is no
+// handoff, when the server lacks the endpoint or when the reply is lost. The usual
+// initialization then runs, and it returns the stored profile if this one was made.
+export async function initializeCloudProfileFromHandoff(supabase,{userId,sessionValid=()=>true}={}){
+ let reply;
+ try{reply=await supabase.rpc('lumen_initialize_profile_from_handoff',{p_expected_user_id:userId})}catch{return null}
+ if(!sessionValid())throw Error('Initialisation suspendue : session modifiée');
+ if(reply?.error||!reply?.data||typeof reply.data!=='object'||Array.isArray(reply.data))return null;
+ const saved=validateCloudProfile(reply.data);
+ const verified=await confirmVerifiedProfile(supabase,{userId,candidates:[saved]});
+ if(!sessionValid())throw Error('Initialisation suspendue : session modifiée');
+ if(!sameCloudProfile(saved,verified))throw Error("Profil cloud initial non vérifié");
+ return saved;
+}
 // Clients whose server explicitly lacks the digest endpoint (PGRST202/404).
 const digestCasUnsupported=new WeakSet();
 export async function compareAndSwapCloudProfile(supabase,profile,expected,{userId}={}){

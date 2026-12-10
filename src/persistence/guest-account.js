@@ -61,3 +61,22 @@ export function guestAcquisitionRecoveryEligible(guest){
  return !!guest&&typeof guest==='object'&&!Array.isArray(guest)&&
   guest.walletRevision===undefined&&guest.legacyVictoryRevision===undefined;
 }
+
+// #876: the guest progress an email signup carries to the account it creates. Only a
+// real guest (no account owns this browser's save) with something earned hands it on;
+// a virgin browser sends nothing. At most 2 MiB, as the server accepts.
+export const GUEST_SIGNUP_SEED_LIMIT=2097152;
+export function guestSignupSeed(storage,{origin=currentCatalogueOrigin}={}){
+ try{
+  if(storage.getItem('lumenCloudOwnerId'))return null;
+  const raw=storage.getItem('lumenProgressV1');
+  if(!raw||raw.length>GUEST_SIGNUP_SEED_LIMIT)return null;
+  const guest=JSON.parse(raw);
+  if(!guestAcquisitionRecoveryEligible(guest))return null;
+  const empty={solved:{},historyBackup:{},badges:{},stars:{},performances:{},noHint:{},
+   daily:{dates:{},rewards:{}},challenges:{},xp:0,skyScore:0,skyHistoryVersion:4,shards:3,catalogueOrigin:origin};
+  if(!guestNeedsReconciliation(guest,empty))return null;
+  const seed=guestAccountSeed(guest,null,'signup',empty);
+  return JSON.stringify(seed).length<=GUEST_SIGNUP_SEED_LIMIT?seed:null;
+ }catch{return null}
+}
