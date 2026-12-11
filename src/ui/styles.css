@@ -677,6 +677,8 @@ body.daily-mode #board{box-shadow:0 0 0 3px var(--daily-accent),0 0 28px rgba(24
 .account-optin .account-auth-tabs button[aria-pressed="true"]{background:linear-gradient(110deg,#1264a8,#2355ad);color:#fff;box-shadow:inset 0 0 0 1px #61d7ff,0 0 13px #167ffb66}
 .account-optin .account-optin-actions{display:block!important;margin:0!important}
 .account-optin #accountOptinEnable{display:flex;align-items:center;justify-content:center;gap:13px;width:100%;min-height:51px;background:#f6f9ff!important;color:#172449!important;border:0!important;border-radius:16px;font-size:15px;font-weight:750}
+/* #876: Google's own button replaces this one while the direct sign-in is open. */
+.account-optin #accountOptinEnable[hidden]{display:none}
 .account-google-g{font-size:23px;font-weight:900;color:#4285f4;letter-spacing:-2px}
 /* #876: Google's own button, drawn by Google once the player asked for it. */
 .account-google-direct{display:grid;gap:10px;justify-items:center}.account-google-direct[hidden]{display:none}
