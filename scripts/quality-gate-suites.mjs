@@ -31,6 +31,7 @@ export const nodeSuites=[
  'daily-streak-pause-tests.mjs',
  'daily-push-ui-tests.mjs',
  'daily-push-dispatch-tests.mjs',
+ 'social-push-tests.mjs',
  'credits-tests.mjs',
  'adventure-access-tests.mjs',
  'qa-scenarios-tests.mjs',
