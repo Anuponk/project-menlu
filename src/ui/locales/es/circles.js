@@ -85,5 +85,9 @@ export default Object.freeze({
   'circles.error.circle_quest_invalid': "Esta misión no está disponible para la clasificación.",
   'circles.error.offline': "Sin conexión. Revisa tu conexión y vuelve a intentarlo.",
   'circles.error.generic': "Los círculos no están disponibles por el momento. Vuelve a intentarlo en un instante.",
+  'circles.error.circles_disabled': "Los círculos privados ya no están disponibles en Lumen.",
+  'circles.disabledTitle': "Círculos privados",
+  'circles.disabled': "Los círculos privados ya no están disponibles en Lumen. Tus amigos, los desafíos entre amigos, el Desafío del día y las clasificaciones siguen disponibles.",
+  'circles.disabledClose': "Entendido",
   'circles.linkManual': "Copia este enlace para enviarlo: {url}",
 });

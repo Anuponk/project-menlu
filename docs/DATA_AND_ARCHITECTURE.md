@@ -2301,6 +2301,37 @@ lists, an « accepted » notice keyed by an old name simply expires).
 
 ### Private circles (#929, EPIC #928 V1)
 
+**Switched off since #928 (owner's decision, 11 December 2026).** Circles are not
+offered to players any more; #930 (circle challenges) and #931 (seasons, trophies)
+are abandoned. Nothing was deleted: the four tables below, their rows and their
+erasure rules are as they were. Friends, direct challenges, the daily challenge and
+the public rankings do not use these functions and are unchanged.
+
+- **Server** (migration `20261212110000_private_circles_off_928.sql`, additive,
+  idempotent): `lumen_commands.feature_flags` `private_circles`, off; a missing row
+  reads as off. Every `public.lumen_circle_*` RPC identifies its caller through
+  `lumen.circle_caller()`, which refuses with `circles_disabled` before anything is
+  read: same answer for a member, an outsider or an account without nickname. The
+  switch planned by #929 had never been shipped: until this migration every account
+  could call these functions.
+- **Client** (`src/ui/circles.js`): `PRIVATE_CIRCLES_ENABLED = false`. « Mes cercles »
+  (hidden in the page itself), its invitation counter and every circle screen are
+  gone and no circle request is sent. An old `?circle=` link opens one message
+  (« Les cercles privés ne sont plus disponibles dans Lumen… »), for accounts and
+  guests alike, and is removed from the address. A client that still draws circles
+  (old cache) is refused by the server and shows the same message.
+- **State observed in production before the switch** (aggregates only, 11/12/2026):
+  1 circle, 3 memberships, 1 link, no pending invitation, nothing created or joined
+  since 22/11/2026, the day #929 shipped.
+- **Going back** (no data to restore): 1. `update lumen_commands.feature_flags set
+  enabled=true,updated_at=now() where name='private_circles';` 2. publish a client
+  with `PRIVATE_CIRCLES_ENABLED = true`. The CI step of #928 replays the whole #929
+  fixture with the switch on.
+- **Final removal** is a separate lot, not started: delete `src/ui/circles.js`, its
+  markup, styles, copy and suites, then drop the `lumen_circle_*` functions; the four
+  tables hold personal data (memberships, invitations) and need an owner's decision
+  on retention before any `drop` (destructive migration, explicit authorisation).
+
 Migration `20261122130000_private_circles_929.sql` (additive, idempotent).
 Accounts with a ready nickname only (`lumen.social_caller`). Privacy model as
 #35: every row has exactly one owner and there is no foreign key between Lumen

@@ -85,5 +85,9 @@ export default Object.freeze({
   'circles.error.circle_quest_invalid': "This quest is not available for the ranking.",
   'circles.error.offline': "No connection. Check your connection and try again.",
   'circles.error.generic': "Circles are temporarily unavailable. Try again in a moment.",
+  'circles.error.circles_disabled': "Private circles are no longer available in Lumen.",
+  'circles.disabledTitle': "Private circles",
+  'circles.disabled': "Private circles are no longer available in Lumen. Your friends, challenges between friends, the Daily Challenge and the rankings are still there.",
+  'circles.disabledClose': "Got it",
   'circles.linkManual': "Copy this link to send it: {url}",
 });

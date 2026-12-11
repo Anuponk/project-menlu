@@ -6,7 +6,7 @@ import {createAdventurePosition} from './adventure-position.js';
 import {createDailyPushClient,setupDailyPushSettings,pushContext,capturePushSettingsReturn,canOpenAppSettings} from './daily-push.js';
 import {setupAppUpdates} from './app-updates.js';
 import {createShareDialog,discoveryUrl,adventureShareMilestone,tryNativeShare,tryCopyShare} from './lumen-share.js';
-import {createCircleClient,setupCircles,readCircleToken} from './circles.js';
+import {createCircleClient,setupCircles,readCircleToken,privateCirclesEnabled} from './circles.js';
 import {createQuotaLedger,constellationOrdinals,discoveryQuestIds,activationReached,attemptQuotaKind,quotaDecision,quotasApply} from '../campaign/premium-quota.js';
 import {createCommerceClient,premiumSurfaceVisible} from '../persistence/commerce.js';
 import {createCommerceJournal,priceFromLabel} from '../analytics/commerce-journal.js';
@@ -8082,6 +8082,8 @@ socialHub=setupSocialHub({t,isSignedIn:()=>!!lumenUser,menuTitleKey:()=>'v2.navS
 document.getElementById("openFriends")?.addEventListener("click",()=>socialNotifications.markKindSeen("friend-accepted"));
 // #929 (EPIC #928 V1): private circles behind « Mes cercles ». The server owns
 // every rule; a ?circle= link stays in the URL until it is used or declined.
+// #928: circles are switched off. The entry stays hidden, no circle request is sent,
+// and an old ?circle= link says so once, then leaves the address.
 const circleClient=createCircleClient({rpc:(name,args)=>lumenSupabase?lumenSupabase.rpc(name,args):Promise.resolve({data:null,error:new Error('cloud_unavailable')})});
 function forgetCircleLink(){try{const url=new URL(location.href);if(url.searchParams.has('circle')){url.searchParams.delete('circle');history.replaceState(history.state,'',url.pathname+url.search+url.hash)}}catch{}}
 const circles=setupCircles({t,client:circleClient,isSignedIn:()=>!!lumenUser,formatDuration,
@@ -8089,8 +8091,8 @@ const circles=setupCircles({t,client:circleClient,isSignedIn:()=>!!lumenUser,for
  friends:async()=>friendsOnly(await friendsClient.list()).map(friend=>friend.nickname),
  share:async(url,name)=>{const data={title:t('circles.shareTitle',{name:name||''}),text:t('circles.shareTitle',{name:name||''}),url};
   if(await tryNativeShare(navigator,data)==='shared')return true;return await tryCopyShare(navigator,url)},
- confirm:options=>lumenConfirm().open(options),onSignIn:()=>openEmailAccountOffer("signup"),onLinkDone:forgetCircleLink});
-document.getElementById("openCircles")?.addEventListener("click",()=>void circles?.open());
+ confirm:options=>lumenConfirm().open(options),onSignIn:()=>openEmailAccountOffer("signup"),onLinkDone:forgetCircleLink,enabled:()=>privateCirclesEnabled(window)});
+{const entry=document.getElementById("openCircles");if(entry){entry.hidden=!privateCirclesEnabled(window);entry.addEventListener("click",()=>void circles?.open())}}
 {const link=readCircleToken(location.href);if(link)void circles?.open({link})}
 window.addEventListener("online",()=>{void socialNotifications.refresh({force:true})});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)void socialNotifications.refresh()});

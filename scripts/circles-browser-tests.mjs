@@ -34,9 +34,10 @@ const profile = {
   challenges: {},
 };
 
-function fixture({ signedIn, offline = false, locale = 'fr' }) {
+// `preview`: the dormant circle screens (#928 switched circles off for players).
+function fixture({ signedIn, offline = false, locale = 'fr', preview = true }) {
   return `
-  localStorage.clear();
+  localStorage.clear();${preview ? 'window.LUMEN_PRIVATE_CIRCLES_PREVIEW=true;' : ''}
   localStorage.setItem('lumenProgressV1',${JSON.stringify(JSON.stringify(profile))});
   for(const k of ['lumenTutorialSeen','lumenTutorialCompletedV1','lumenSkyTourSeen','lumenQaTutorialSeen','lumenQaTutorialCompletedV1'])localStorage.setItem(k,'1');
   localStorage.setItem('lumenPushChoice','off');localStorage.setItem('lumenSound','off');localStorage.setItem('lumen.locale',${JSON.stringify(locale)});
@@ -84,7 +85,14 @@ function fixture({ signedIn, offline = false, locale = 'fr' }) {
     return {data:[]};
    }})};`;
 }
-async function open({ width, signedIn, offline = false, query = '', locale = 'fr' }) {
+async function open({
+  width,
+  signedIn,
+  offline = false,
+  query = '',
+  locale = 'fr',
+  preview = true,
+}) {
   await send('Emulation.setDeviceMetricsOverride', {
     width,
     height: width < 700 ? 740 : 900,
@@ -92,7 +100,7 @@ async function open({ width, signedIn, offline = false, query = '', locale = 'fr
     deviceScaleFactor: 1,
   });
   const { identifier } = await send('Page.addScriptToEvaluateOnNewDocument', {
-    source: fixture({ signedIn, offline, locale }),
+    source: fixture({ signedIn, offline, locale, preview }),
   });
   const url = new URL(process.env.LUMEN_TEST_URL || 'http://127.0.0.1:8000/');
   url.search = query;
@@ -110,6 +118,122 @@ try {
   await send('Network.enable');
   await send('Network.setBlockedURLs', { urls: ['*supabase*'] });
 
+  // #928 (owner's decision, 11 December 2026): circles are switched off. Shipped state,
+  // without the preview mark: « Mes cercles », its counter and every circle screen are
+  // gone, nothing is asked of the server, also after a reload; friends and challenges
+  // between friends stay where they were.
+  const hub = () =>
+    evaluate(`(()=>{const shown=id=>{const e=document.getElementById(id);return !!e&&!e.hidden&&getComputedStyle(e).display!=='none'&&e.getClientRects().length>0};
+      return {hub:shown('socialHub'),circles:shown('openCircles'),badge:shown('circlesBadge'),friends:shown('openFriends'),challenges:shown('openMyChallenges'),
+        modal:shown('circlesModal'),calls:window.__circleCalls,items:[...document.querySelectorAll('#socialHub .social-hub-item')].filter(e=>e.getClientRects().length).map(e=>e.id)}})()`);
+  for (const width of [390, 1440]) {
+    await open({ width, signedIn: true, preview: false });
+    for (const pass of ['first load', 'after a reload']) {
+      await click('#v2Nav [data-v2-tab="social"]');
+      await until(`!document.getElementById('socialHub').hidden`, 'social hub ' + width);
+      await sleep(400);
+      const s = await hub();
+      assert.deepEqual(
+        [s.circles, s.badge, s.modal, s.calls],
+        [false, false, false, []],
+        width + ' ' + pass + ': no circle entry, counter, screen or request',
+      );
+      assert.deepEqual(
+        [s.friends, s.challenges],
+        [true, true],
+        width + ': friends and challenges stay',
+      );
+      assert.ok(
+        !s.items.includes('openCircles') && s.items.includes('openFriends'),
+        'the hub lists no circle entry',
+      );
+      if (pass === 'first load') {
+        // The same account reloads the page (the in-page server model is installed again).
+        const { identifier } = await send('Page.addScriptToEvaluateOnNewDocument', {
+          source: fixture({ signedIn: true, preview: false }),
+        });
+        await navigateAndWait({ send, evaluate }, 'Page.reload', {});
+        await send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
+        await acknowledgeLearningMilestones(evaluate);
+      }
+    }
+    // « Mes amis » still opens, with its friends, and still asks nothing about circles.
+    await click('#openFriends');
+    await until(
+      `/Ben929/.test(document.getElementById('friendsModal').textContent)`,
+      'friends ' + width,
+    );
+    assert.equal(await evaluate(`!document.getElementById('friendsModal').hidden`), true);
+    assert.deepEqual(
+      await evaluate('window.__circleCalls'),
+      [],
+      'friends never call a circle function',
+    );
+    assert.equal(await fits(), true, 'no horizontal scroll ' + width);
+  }
+  results.push({ kind: 'switched-off', entryHidden: true, friends: true, reload: true });
+
+  // An old invitation link says so, once, in the language shown, to an account and to
+  // a guest alike: no join screen, no sign-in prompt, no request; the link leaves the
+  // address and « Compris » closes.
+  for (const [signedIn, locale, title, copy, ok] of [
+    [
+      true,
+      'fr',
+      'Cercles privés',
+      /Les cercles privés ne sont plus disponibles dans Lumen\. Tes amis, tes défis entre amis, le Défi du jour et les classements restent accessibles\./,
+      'Compris',
+    ],
+    [
+      false,
+      'fr',
+      'Cercles privés',
+      /Les cercles privés ne sont plus disponibles dans Lumen\./,
+      'Compris',
+    ],
+    [true, 'en', 'Private circles', /Private circles are no longer available in Lumen\./, 'Got it'],
+    [
+      true,
+      'es',
+      'Círculos privados',
+      /Los círculos privados ya no están disponibles en Lumen\./,
+      'Entendido',
+    ],
+  ]) {
+    await open({ width: 390, signedIn, locale, preview: false, query: '?circle=' + TOKEN });
+    await until(`!document.getElementById('circlesModal').hidden`, 'old link message ' + locale);
+    await sleep(300);
+    assert.equal(await evaluate(`document.getElementById('circlesTitle').textContent`), title);
+    assert.match(await text(), copy);
+    assert.doesNotMatch(
+      await text(),
+      /Famille Lune|Rejoindre|Join|Unirse|réservés aux comptes|Ana929/,
+      'nothing of the circle, no join, no sign-in prompt',
+    );
+    assert.deepEqual(
+      await evaluate(
+        `[...document.querySelectorAll('#circlesBody button,#circlesBody input,#circlesBody form')].map(e=>e.textContent.trim())`,
+      ),
+      [ok],
+      'one button, to close',
+    );
+    assert.equal(
+      await evaluate(`new URL(location.href).searchParams.has('circle')`),
+      false,
+      'the link leaves the address',
+    );
+    assert.deepEqual(
+      await evaluate('window.__circleCalls'),
+      [],
+      'no circle request for an old link',
+    );
+    assert.equal(await fits(), true);
+    await click('#circlesBody [data-circle-action="close"]');
+    await until(`document.getElementById('circlesModal').hidden`, 'message closed');
+  }
+  results.push({ kind: 'switched-off-old-link', locales: ['fr', 'en', 'es'], guest: true });
+
+  // The dormant screens (preview mark set by this suite), kept working for a reactivation.
   // Guest: a clear explanation, no circle RPC.
   await open({ width: 390, signedIn: false });
   await click('#openCircles');
