@@ -71,9 +71,14 @@ pour les essais TWA sans barre d'adresse ; ne jamais conserver la clé CI.
 Preuves locales et limites de la première livraison : [EVIDENCE.md](EVIDENCE.md).
 
 [`release.properties`](release.properties) fixe l'identifiant Google Play
-`com.nopuna.lumen` et les valeurs `versionCode` et `versionName` utilisées par
-la CI. La version Android est indépendante de la version web. Pour préparer un
-nouvel AAB destiné à Google Play, suivre la
+`com.nopuna.lumen` ainsi que le `versionCode` et le `versionName` des builds de
+la CI ; `-PlumenVersionCode` et `-PlumenVersionName` les remplacent pour un
+build donné. La version Android est indépendante de la version web
+`1.11.1+<commit-count>`. Un AAB destiné à Google Play se produit avec le
+workflow
+[Android closed testing](SIGNING.md#générer-et-envoyer-un-aab-en-test-fermé-depuis-github),
+qui choisit lui-même le prochain `versionCode` à partir de Play (maximum
+Play : 2100000000). Hors de ce workflow, suivre la
 [checklist de version](PLAY.md#compte-et-configuration--propriétaire).
 
 ## Décision technique et compatibilité
