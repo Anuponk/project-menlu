@@ -74,15 +74,20 @@ const fakeHost = () => ({
   },
 });
 
-test('the switch ships off, and a recette device turns it on and off for itself', () => {
-  assert.equal(GOOGLE_DIRECT_DEFAULT, false, 'off for every player');
+test('direct sign-in ships on, with an explicit redirect override', () => {
+  assert.equal(GOOGLE_DIRECT_DEFAULT, true, 'on by default');
   const localStorage = storage();
-  assert.equal(googleDirectEnabled({ search: '', localStorage }), false);
-  assert.equal(googleDirectEnabled({ search: '?googleDirect=1', localStorage }), true);
-  assert.equal(googleDirectEnabled({ search: '', localStorage }), true, 'kept on that device');
+  assert.equal(googleDirectEnabled({ search: '', localStorage }), true);
   assert.equal(googleDirectEnabled({ search: '?googleDirect=0', localStorage }), false);
-  assert.equal(googleDirectEnabled({ search: '', localStorage }), false, 'and removed');
-  assert.equal(googleDirectEnabled({ search: '?googleDirect=yes', localStorage }), false);
+  assert.equal(googleDirectEnabled({ search: '', localStorage }), true, 'new page uses the default');
+  const off = (search, store = localStorage) =>
+    googleDirectEnabled({ search, localStorage: store, defaultOn: false });
+  assert.equal(off(''), false);
+  assert.equal(off('?googleDirect=1'), true);
+  assert.equal(off(''), true, 'kept on that device');
+  assert.equal(off('?googleDirect=0'), false);
+  assert.equal(off(''), false, 'and removed');
+  assert.equal(off('?googleDirect=yes'), false);
   const broken = {
     getItem() {
       throw Error('blocked');
@@ -91,13 +96,8 @@ test('the switch ships off, and a recette device turns it on and off for itself'
       throw Error('blocked');
     },
   };
-  assert.equal(googleDirectEnabled({ search: '', localStorage: broken }), false);
-  // A later general activation is one constant; a device can still opt out.
-  assert.equal(googleDirectEnabled({ search: '', localStorage, defaultOn: true }), true);
-  assert.equal(
-    googleDirectEnabled({ search: '?googleDirect=0', localStorage, defaultOn: true }),
-    false,
-  );
+  assert.equal(off('', broken), false);
+  assert.equal(googleDirectEnabled({ search: '', localStorage: broken }), true);
 });
 
 test('without Web Crypto the direct sign-in is not offered', () => {
