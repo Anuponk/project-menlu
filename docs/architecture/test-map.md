@@ -86,6 +86,10 @@ checks do not demonstrate permission prompts or receipt on a physical Android.
 The same UI suite retains
 explicit device consent, account changes and distinct service-worker tags;
 `daily-push-dispatch-tests.mjs` covers isolated job-authenticated test delivery.
+Friend-challenge push #1035 (shipped closed): `social-push-tests.mjs` covers the client, the
+hidden switch, the read marker, the dedicated worker and deep links, FR/EN/ES copy and the
+undeployed sender; `fixtures/friend-challenge-push-1035.sql` covers consent per category,
+quiet hours, read state, grouping, revocation and the untouched daily reminder.
 `fixtures/private-push-rehearsal-1034.sql` verifies hosted grants, capability expiry,
 enrollment, revocation and one-time test tickets with a synthetic HTTP transport.
 CI replays both historical push fixtures after the additive migration. Physical

@@ -1052,6 +1052,11 @@ one confirmed score, the original receipt and an unchanged player snapshot.
 ## Daily Challenge notification enrollment (#1032)
 
 `daily-push-ui-tests.mjs` verifies explicit browser permission, the separate
+(`social-push-tests.mjs` does the same for the friend-challenge push of #1035, with its
+own worker and a synthetic transport; run it and
+`scripts/fixtures/friend-challenge-push-1035.sql` after touching `src/ui/social-push.js`,
+`src/ui/social-push-worker.js`, `supabase/functions/_shared/lumen-friend-challenge-push.js`
+or the #1035 migration.)
 device registration, account change, dismissal, disabled rollout, expiry and
 the fixed deep link using synthetic browser APIs. `daily-push-dispatch-tests.mjs`
 covers job authorization, provider eligibility, expiry, failure and dispatch
