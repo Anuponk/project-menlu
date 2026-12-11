@@ -87,7 +87,7 @@ export default Object.freeze({
   'circles.error.generic': "Los círculos no están disponibles por el momento. Vuelve a intentarlo en un instante.",
   'circles.error.circles_disabled': "Los círculos privados ya no están disponibles en Lumen.",
   'circles.disabledTitle': "Círculos privados",
-  'circles.disabled': "Los círculos privados ya no están disponibles en Lumen. Tus amigos, los desafíos entre amigos, el Desafío del día y las clasificaciones siguen disponibles.",
+  'circles.disabled': "Los círculos privados ya no están disponibles en Lumen. Tus amigos, los desafíos entre amigos, el Reto del día y las clasificaciones siguen disponibles.",
   'circles.disabledClose': "Entendido",
   'circles.linkManual': "Copia este enlace para enviarlo: {url}",
 });
