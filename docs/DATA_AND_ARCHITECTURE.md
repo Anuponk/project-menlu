@@ -180,6 +180,14 @@ user-owned authority table and its private originals.
 - **Rollback:** `select cron.unschedule('lumen-cockpit-capacity-database');`. Readings and columns can stay.
 - **CI check:** the canonical-ledger job replays the chain in its own database, the migration twice, then `scripts/fixtures/cockpit-capacity-sources-1217.sql`.
 
+`20261212160000_cockpit_capacity_sources_2_1217.sql` (#1217, two more automatic readings) is functions only — no table, no column — administration-only and requires the migration above.
+
+- **Automatic storage reading:** `lumen_cockpit.collect_storage_capacity()` stores the sum of the object sizes of `storage.objects`, in MB, the SQL figure Supabase documents for that quota. Scope `project`; the Free ceiling of 1 GB is counted for the organization, which the note of the reading says. A manual reading less than 24 hours old (the whole organization, more complete) is not replaced. A failed read is an unavailable source, never a zero.
+- **One job:** `lumen_cockpit.collect_automatic_capacity()` runs both collectors; the pg_cron job `lumen-cockpit-capacity-database` and the cockpit button call it.
+- **Workflow reading:** `public.lumen_cockpit_store_actions_jobs_v1(date,numeric,integer,integer)`, service role only, stores the job duration of one closed UTC day (yesterday at the latest, a week at most) as the `actions_jobs` line: origin `automatic`, scope `repository`, no ceiling. Its only caller is the Edge function `lumen-cockpit-readings`, which verifies the GitHub OIDC identity of the workflow `cockpit-readings.yml` (signature against GitHub's public keys, numeric repository and owner ids, `main`, that workflow file, a GitHub-hosted runner). No secret is shared with GitHub; no player data is read or written.
+- **Rollback:** `select cron.schedule('lumen-cockpit-capacity-database','7 */6 * * *','select lumen_cockpit.collect_database_capacity();');` and disable the workflow. Readings can stay.
+- **CI check:** the canonical-ledger job replays the chain in its own database, the migration twice, then `scripts/fixtures/cockpit-capacity-sources-2-1217.sql`.
+
 `20261206190000_cockpit_explorer_1216.sql` (#1216) replaces only `lumen_cockpit.explore`, same signature. Campaign metrics accept the axes `plan` (right held when the attempt began, `premium_since`), `platform` and `version` (`native_days` of the attempt day; absence is `unknown`). The answer adds `coverage`, the known-dimension share of the current period (distinct accounts for unique players; null for date, heat and player axes). Read-only; rollback = reapply the function from `20261204200000`. Fixture: `scripts/fixtures/cockpit-explorer-1216.sql`, replayed by the canonical-ledger job in the #1209 database.
 
 `20261206210000_cockpit_explorer_suite_1252.sql` (#1252) is administration-only and requires the #1213 and #1216 migrations.

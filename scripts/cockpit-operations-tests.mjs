@@ -102,6 +102,26 @@ assert.equal(formatCost(4, 'GBP'), '—');
 assert.match(renderCapacity([missing], asOf), /Source indisponible/);
 assert.match(renderCapacity([], asOf), /Non mesuré/);
 assert.match(renderCapacity([], asOf), /SoldeZen/);
+// #1217: an unread line says where its reading is expected from, automatic or manual.
+{
+  const empty = renderCapacity([], asOf);
+  assert.equal(empty.split('Attendu : Automatique · Postgres, toutes les six heures').length - 1, 2);
+  assert.match(empty, /Attendu : Automatique · workflow du dépôt, chaque jour/);
+  assert.match(empty, /Attendu : Relevé manuel · GitHub, facturation du compte/);
+  assert.equal(
+    empty.split('Attendu : Relevé manuel · Console Supabase, usage de l’organisation').length - 1,
+    5,
+    'egress, both logs, Edge and MAU have no official API',
+  );
+  assert.match(empty, /exposés par aucune API officielle/);
+  // A line that has a reading shows that reading's own origin, not the expectation.
+  const read = renderCapacity(
+    [reading('storage', { origin: 'automatic', source: 'Postgres · storage.objects' })],
+    asOf,
+  );
+  assert.match(read, /Automatique · Postgres · storage\.objects/);
+  assert.equal(read.split('Attendu : Automatique · Postgres, toutes les six heures').length - 1, 1);
+}
 
 // Capacity form payloads mirror the server rules.
 const form = {
