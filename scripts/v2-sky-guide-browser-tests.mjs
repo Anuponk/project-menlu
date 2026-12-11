@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import { connectBrowser, navigateAndWait } from './cdp-client.mjs';
 import { learningStep } from '../src/game/learning.js';
 import { canonicalQuestList } from '../src/campaign/canonical-quests.js';
+import { chapterSeenKey } from '../src/campaign/chapters.js';
 
 const { send, evaluate, errors } = await connectBrowser();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -133,6 +134,119 @@ try {
   assert.equal(after.guide, null);
   assert.equal(after.stored, 'skipped', 'The replay does not rewrite the stored choice');
   results.push({ replay: true });
+
+  // 3b. Owner's test (11 December 2026): the replay names the next quest but must also go
+  // to it. Chapter I finished and four quests of « Les Abysses » played; the player looks
+  // at another adventure of another chapter (then at another constellation of the same
+  // adventure with the filter on, then at the very first adventure): the replay opens the
+  // chapter, the adventure and the constellation of quest 5 and highlights its real
+  // button. No board, no attempt, no clock.
+  const all = canonicalQuestList();
+  const abyss = all.filter((q) => q.packId === 'imaginary-adventure-10');
+  const abyssFirst = abyss.filter((q) => q.constellationId === abyss[0].constellationId);
+  const fifth = abyssFirst[4];
+  const far = { solved: {}, historyBackup: {}, badges: {}, stars: {}, performances: {}, noHint: {}, canonicalQuestState: {},
+    daily: { dates: {}, rewards: {} }, challenges: {}, xp: 100, skyScore: 10, skyHistoryVersion: 4, shards: 3, badgesHintSeen: true };
+  for (const q of all.slice(0, all.indexOf(fifth))) {
+    if (q.legacyIndex === null) far.canonicalQuestState[q.id] = { solved: true, version: 3, badges: {} };
+    else far.solved[q.legacyIndex] = 1;
+  }
+  far.historyBackup = { ...far.solved };
+  await open({
+    extra: `localStorage.setItem('lumenTutorialSeen','1');localStorage.setItem('lumenV2SkySwipeSeen','1');
+      localStorage.setItem('lumenProgressV1',${JSON.stringify(JSON.stringify(far))});
+      for(const key of ${JSON.stringify(['chapter-01', 'chapter-02'].map((id) => chapterSeenKey(id)))})localStorage.setItem(key,'1');`,
+  });
+  await sleep(600);
+  // This profile has no account: the account wall of quest 7 opens on arrival. « Explorer
+  // Mon ciel » leaves it; the sky is then browsed as by the account that owns such progress.
+  const leaveAccountWall = () =>
+    evaluate("(()=>{const box=document.getElementById('accountOptin');if(box&&!box.hidden)document.getElementById('accountOptinLater').click()})()");
+  await leaveAccountWall();
+  await sleep(200);
+  const place = () =>
+    evaluate(`(()=>{const s=document.getElementById('v2Sky');return {
+      chapter:[...document.querySelectorAll('#v2ChapterButton :is(.v2-chapter-kicker,.v2-chapter-name)')].map(e=>e.textContent).join(' · '),
+      adventure:s.querySelector('.v2-sky-summary')?.dataset.adventure??null,
+      constellation:s.querySelector('.v2-compact-panel')?.dataset.constellationId??null,
+      filter:s.querySelector('.v2-sky-filter')?.getAttribute('aria-pressed')??null,
+      board:document.getElementById('mapModal').hidden,attempt:localStorage.getItem('lumenActiveAttemptV1'),
+      level:lumenDiagnostics.snapshot().levelIndex,progress:JSON.stringify(lumenDiagnostics.snapshot().progress)}})()`);
+  const replayWelcome = async () => {
+    await evaluate("document.getElementById('tutorialHelp').click()");
+    await sleep(80);
+    await evaluate("document.getElementById('replaySkyWelcome').click()");
+    await sleep(350);
+  };
+  const expectTarget = async (from, label) => {
+    const [at, s] = [await place(), await sky()];
+    assert.equal(s.map, true, label + ': the replay stays in Mon ciel');
+    assert.equal(at.board, false, label + ': no board is opened');
+    assert.equal(at.adventure, 'imaginary-adventure-10', label + ': the adventure of the next quest is shown');
+    assert.match(at.chapter, /Chapitre II\b/, label + ': its chapter is the one in the header');
+    assert.equal(at.constellation, fifth.constellationId, label + ': its constellation is the one opened');
+    assert.equal(s.guide, 'welcome');
+    assert.equal(s.action, 'Touche le 5 pour jouer ta prochaine quête.');
+    assert.equal(s.guided, fifth.id, label + ': the real 5 of « Les Abysses » is highlighted');
+    assert.equal(s.guidedCount, 1);
+    assert.equal(s.visible, true, label + ': the 5 shows without scrolling');
+    assert.equal(s.reachable, true, label + ': the real 5 is not covered');
+    assert.equal(s.hint, null, label + ': no other help is stacked');
+    assert.equal(at.filter, 'false', label + ': every quest of the constellation is listed');
+    assert.equal(at.attempt, from.attempt, label + ': no attempt is created, the clock does not start');
+    assert.equal(at.level, from.level, label + ': the quest on the board is unchanged');
+    assert.equal(at.progress, from.progress, label + ': progress is unchanged');
+    assert.equal(
+      await evaluate("document.activeElement?.dataset.questId??null"),
+      fifth.id,
+      label + ': focus is on the real button',
+    );
+  };
+  // From the last adventure of Chapter I (one step back from « Les Abysses »).
+  await evaluate("document.querySelector('#v2Nav [data-v2-tab=\"sky\"]')?.click()");
+  await sleep(300);
+  assert.equal((await sky()).guide, null, 'A player who knew Mon ciel is not welcomed');
+  await evaluate("document.querySelector('#v2Sky .v2-sky-summary [data-v2-step=\"-1\"]:not(:disabled)').click()");
+  await sleep(200);
+  let from = await place();
+  assert.equal(from.adventure, 'real-adventure-09', 'Mon ciel shows another adventure');
+  assert.match(from.chapter, /Chapitre I\b/, 'of another chapter');
+  await replayWelcome();
+  await expectTarget(from, 'other chapter');
+  if (output) {
+    const shot = await send('Page.captureScreenshot');
+    fs.writeFileSync(output.replace(/\.json$/, '') + '-replay-abysses-390.png', Buffer.from(shot.data, 'base64'));
+  }
+  await evaluate("document.querySelector('#v2SkyGuide .v2-sky-guide-skip').click()");
+  await sleep(100);
+  assert.equal((await sky()).guide, null, '« Passer » closes the replayed help');
+  assert.equal((await sky()).stored, null, 'The replay stores nothing for a player who was never welcomed');
+  // From another constellation of the same adventure, filter « À compléter » on.
+  await evaluate("document.querySelector('#v2Sky [data-v2-constellation-step=\"1\"]:not(:disabled)').click()");
+  await sleep(150);
+  await evaluate("document.querySelector('#v2Sky .v2-sky-filter').click()");
+  await sleep(150);
+  from = await place();
+  assert.equal(from.adventure, 'imaginary-adventure-10');
+  assert.notEqual(from.constellation, fifth.constellationId, 'Another constellation of the same adventure');
+  await replayWelcome();
+  await expectTarget(from, 'other constellation');
+  // From the very first adventure of the sky, reached through the chapter list.
+  await evaluate("document.querySelector('#v2SkyGuide .v2-sky-guide-skip').click()");
+  for (let i = 0; i < 12 && (await place()).adventure !== 'base-real-sky'; i++) {
+    await evaluate("document.querySelector('#v2Sky .v2-sky-summary [data-v2-step=\"-1\"]:not(:disabled)')?.click()");
+    await sleep(60);
+  }
+  from = await place();
+  assert.equal(from.adventure, 'base-real-sky');
+  await replayWelcome();
+  await expectTarget(from, 'first adventure');
+  // The highlighted element is the real quest button of the sheet, not a second action.
+  assert.equal(
+    await evaluate("(()=>{const row=document.querySelector('#v2Sky .v2-quest-row.is-guided');return row.tagName+':'+row.closest('ol')?.className+':'+row.parentElement.value})()"),
+    'BUTTON:v2-quest-rows:5',
+  );
+  results.push({ replayNavigates: fifth.id });
 
   // 4. Owner's test (9 December 2026): the introduction leads straight to quest 1, and the
   // first visit of Mon ciel may come after several quests played from Jouer. Mon ciel is
