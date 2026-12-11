@@ -85,5 +85,9 @@ export default Object.freeze({
   'circles.error.circle_quest_invalid': "Cette quête n'est pas disponible pour le classement.",
   'circles.error.offline': "Connexion indisponible. Vérifie ta connexion puis réessaie.",
   'circles.error.generic': "Les cercles sont momentanément indisponibles. Réessaie dans un instant.",
+  'circles.error.circles_disabled': "Les cercles privés ne sont plus disponibles dans Lumen.",
+  'circles.disabledTitle': "Cercles privés",
+  'circles.disabled': "Les cercles privés ne sont plus disponibles dans Lumen. Tes amis, tes défis entre amis, le Défi du jour et les classements restent accessibles.",
+  'circles.disabledClose': "Compris",
   'circles.linkManual': "Copie ce lien pour l'envoyer : {url}",
 });

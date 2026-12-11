@@ -4,7 +4,20 @@ import { htmlDocument, createPodium, createMyPosition, createEmptyRanking } from
 // limits, links and the ranking (official scores, public tie rule). Only
 // nicknames are ever displayed; tokens are shown once and never stored here.
 
+// #928 (owner's decision, 11 December 2026): private circles are switched off. The
+// server refuses every circle operation (`private_circles` switch, error
+// `circles_disabled`); this constant hides the entry, its counter and every circle
+// screen, and sends no circle request at all. Nothing is deleted on either side.
+// To bring circles back: turn the server switch on, then publish with `true` here.
+export const PRIVATE_CIRCLES_ENABLED = false;
+// The browser suites of the dormant screens set the preview mark before the page
+// loads; it opens nothing on the server.
+export const privateCirclesEnabled = (scope = globalThis) =>
+  PRIVATE_CIRCLES_ENABLED || scope?.LUMEN_PRIVATE_CIRCLES_PREVIEW === true;
+
 const CODES = [
+  // #928: the server switch is off.
+  'circles_disabled',
   // #1030: creation is Premium once the commercial model is on (server gate).
   'circle_premium_required',
   'account_required',
@@ -159,6 +172,8 @@ export function setupCircles({
   onSignIn = null,
   onLinkDone = () => {},
   baseUrl = () => globalThis.location?.href || '',
+  // #928: false while circles are switched off. Nothing is asked of the server then.
+  enabled = () => true,
 } = {}) {
   const $ = (id) => doc.getElementById(id);
   const modal = $('circlesModal'),
@@ -174,7 +189,10 @@ export function setupCircles({
     token = null,
     returnFocus = null,
     waiting = null,
-    busy = false;
+    busy = false,
+    // #928: the server answered `circles_disabled` since this screen was opened.
+    refused = false;
+  const closed = () => refused || !enabled();
 
   const say = (key, params) => {
     if (status) status.textContent = key ? t(key, params) : '';
@@ -189,7 +207,11 @@ export function setupCircles({
     try {
       result = await task();
     } catch (error) {
-      say(circleErrorKey(error));
+      // #928: the server switch is off; every view then shows the one explicit message.
+      if (circleErrorKey(error) === 'circles.error.circles_disabled') {
+        refused = true;
+        renderDisabled();
+      } else say(circleErrorKey(error));
       return false;
     } finally {
       // Only the server call is exclusive; the follow-up may load another view.
@@ -242,6 +264,26 @@ export function setupCircles({
     );
   }
 
+  // #928: circles are switched off. One explicit message, also for an old invitation
+  // link (which is then forgotten); no sign-in prompt, no request to the server.
+  function renderDisabled() {
+    clearInterval(waiting);
+    view = 'list';
+    current = detail = quest = null;
+    if (token) {
+      token = null;
+      onLinkDone();
+    }
+    say('');
+    paint(
+      '<p class="circles-empty">' +
+        esc(t('circles.disabled')) +
+        '</p>' +
+        button('close', t('circles.disabledClose')),
+      t('circles.disabledTitle'),
+    );
+  }
+
   // Pending invitations, counted by the social hub's global badge.
   function setBadge(count) {
     const badge = $('circlesBadge');
@@ -250,7 +292,7 @@ export function setupCircles({
     badge.textContent = count ? String(count) : '';
   }
   async function refreshBadge() {
-    if (!isSignedIn()) return setBadge(0);
+    if (!enabled() || !isSignedIn()) return setBadge(0);
     try {
       const data = await client.list();
       setBadge(Array.isArray(data?.invitations) ? data.invitations.length : 0);
@@ -259,6 +301,7 @@ export function setupCircles({
     }
   }
   async function renderList() {
+    if (closed()) return renderDisabled();
     view = 'list';
     current = detail = null;
     if (!isSignedIn()) return renderSignedOut();
@@ -325,6 +368,7 @@ export function setupCircles({
         );
       },
     );
+    if (closed()) return renderDisabled();
     if (!ok)
       paint(
         '<p class="circles-empty">' +
@@ -336,6 +380,7 @@ export function setupCircles({
   }
 
   async function renderDetail(id) {
+    if (closed()) return renderDisabled();
     view = 'detail';
     current = id;
     const ok = await run(
@@ -489,6 +534,7 @@ export function setupCircles({
   }
 
   async function renderJoin() {
+    if (closed()) return renderDisabled();
     view = 'join';
     if (!isSignedIn()) return renderSignedOut();
     const ok = await run(
@@ -516,6 +562,7 @@ export function setupCircles({
         );
       },
     );
+    if (closed()) return renderDisabled();
     if (!ok) {
       token = null;
       onLinkDone();
@@ -540,6 +587,7 @@ export function setupCircles({
     });
   async function act(action, el) {
     const id = el.dataset.id;
+    if (action === 'close') return close();
     if (action === 'sign-in') return onSignIn?.();
     if (action === 'back' || action === 'retry') {
       if (token) {
@@ -660,6 +708,8 @@ export function setupCircles({
     returnFocus = doc.activeElement;
     modal.hidden = false;
     if (link) token = link;
+    refused = false;
+    if (closed()) return renderDisabled();
     return token ? renderJoin() : renderList();
   }
   return {

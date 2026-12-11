@@ -10,11 +10,15 @@ import {
   readCircleToken,
   circleBoardModel,
   renderCircleBoard,
+  setupCircles,
+  PRIVATE_CIRCLES_ENABLED,
+  privateCirclesEnabled,
 } from '../src/ui/circles.js';
 import { createTranslator } from '../src/ui/i18n.js';
 
 const fr = createTranslator({ locale: 'fr' }).t,
-  en = createTranslator({ locale: 'en' }).t;
+  en = createTranslator({ locale: 'en' }).t,
+  es = createTranslator({ locale: 'es' }).t;
 const token = 'a'.repeat(64);
 
 test('every RPC goes to an account-only server function with the expected arguments', async () => {
@@ -163,7 +167,8 @@ test('wiring: social hub entry, pause, learning filter, confirmations, deep link
   const html = fs.readFileSync('index.html', 'utf8');
   assert.match(
     html,
-    /<button id="openCircles" class="social-hub-item" type="button" data-social-leave>/,
+    /<button id="openCircles" class="social-hub-item" type="button" data-social-leave hidden>/,
+    '#928: the entry is hidden until the page knows circles are on',
   );
   assert.match(
     html,
@@ -185,5 +190,127 @@ test('wiring: social hub entry, pause, learning filter, confirmations, deep link
     game,
     /const link=readCircleToken\(location\.href\);if\(link\)void circles\?\.open\(\{link\}\)/,
   );
+  // #928: the entry and every circle request depend on the single switch.
+  assert.match(
+    game,
+    /onLinkDone:forgetCircleLink,enabled:\(\)=>privateCirclesEnabled\(window\)\}\)/,
+  );
+  assert.match(game, /entry\.hidden=!privateCirclesEnabled\(window\)/);
   assert.match(fs.readFileSync('src/ui/social-hub.js', 'utf8'), /\$\('circlesBadge'\)\]/);
+});
+
+// #928 (owner's decision, 11 December 2026): circles are switched off.
+function fakePage() {
+  const node = (id) => ({
+    id,
+    hidden: id === 'circlesModal' || id === 'circlesBadge',
+    textContent: '',
+    innerHTML: '',
+    listeners: {},
+    attributes: {},
+    addEventListener(type, fn) {
+      this.listeners[type] = fn;
+    },
+    setAttribute(name, value) {
+      this.attributes[name] = value;
+    },
+    removeAttribute(name) {
+      delete this.attributes[name];
+    },
+    querySelector: () => null,
+    contains: () => true,
+  });
+  const nodes = Object.fromEntries(
+    [
+      'circlesModal',
+      'circlesBody',
+      'circlesStatus',
+      'circlesTitle',
+      'circlesBack',
+      'circlesClose',
+      'circlesBadge',
+    ].map((id) => [id, node(id)]),
+  );
+  return { nodes, doc: { getElementById: (id) => nodes[id] ?? null, activeElement: null } };
+}
+
+test('#928: circles ship switched off; the preview mark is the only way to draw the dormant screens', () => {
+  assert.equal(PRIVATE_CIRCLES_ENABLED, false, 'the decision of 11 December 2026 is in force');
+  assert.equal(privateCirclesEnabled({}), false);
+  assert.equal(
+    privateCirclesEnabled({ LUMEN_PRIVATE_CIRCLES_PREVIEW: 'true' }),
+    false,
+    'only the exact mark',
+  );
+  assert.equal(privateCirclesEnabled({ LUMEN_PRIVATE_CIRCLES_PREVIEW: true }), true);
+  assert.equal(circleErrorKey({ message: 'circles_disabled' }), 'circles.error.circles_disabled');
+  for (const t of [fr, en, es])
+    for (const key of [
+      'circles.error.circles_disabled',
+      'circles.disabledTitle',
+      'circles.disabled',
+      'circles.disabledClose',
+    ])
+      assert.notEqual(t(key), key, key + ' is written');
+  assert.match(fr('circles.disabled'), /ne sont plus disponibles/);
+  assert.match(fr('circles.disabled'), /amis.*Défi du jour.*classements/, 'what stays is named');
+  // The server switch and the refusal the client explains.
+  const sql = fs.readFileSync(
+    'supabase/migrations/20261212110000_private_circles_off_928.sql',
+    'utf8',
+  );
+  assert.match(sql, /values\('private_circles',false\) on conflict\(name\) do nothing/);
+  assert.match(sql, /message='circles_disabled'/);
+  assert.doesNotMatch(sql, /\b(drop table|delete from|truncate)\b/i, 'nothing is deleted');
+});
+
+test('#928: switched off, the screens ask the server nothing and an old link says so once', async () => {
+  const calls = [];
+  const client = new Proxy({}, { get: (_, name) => async () => calls.push(name) });
+  const { nodes, doc } = fakePage();
+  let forgotten = 0;
+  let prompts = 0;
+  const circles = setupCircles({
+    doc,
+    t: fr,
+    client,
+    isSignedIn: () => true,
+    onSignIn: () => prompts++,
+    onLinkDone: () => forgotten++,
+    enabled: () => false,
+  });
+  await circles.refreshBadge();
+  assert.equal(nodes.circlesBadge.hidden, true, 'no circle counter');
+  await circles.open({ link: token });
+  assert.equal(nodes.circlesModal.hidden, false);
+  assert.equal(nodes.circlesTitle.textContent, 'Cercles privés');
+  assert.match(
+    nodes.circlesBody.innerHTML,
+    /Les cercles privés ne sont plus disponibles dans Lumen\./,
+  );
+  assert.match(nodes.circlesBody.innerHTML, /data-circle-action="close"[^>]*>Compris</);
+  assert.doesNotMatch(
+    nodes.circlesBody.innerHTML,
+    /<form|<input|data-circle-action="(?!close)/,
+    'no circle action is offered',
+  );
+  assert.equal(forgotten, 1, 'the old link leaves the address');
+  await circles.open();
+  assert.equal(forgotten, 1, 'and is not replayed');
+  await circles.refresh();
+  assert.deepEqual([calls, prompts], [[], 0], 'no request to the server, no sign-in prompt');
+  // « Compris » closes.
+  nodes.circlesBody.listeners.click({
+    target: { closest: () => ({ dataset: { circleAction: 'close' } }) },
+  });
+  assert.equal(nodes.circlesModal.hidden, true);
+});
+
+test('#928: a client still drawing circles is told by the server and shows the same message', async () => {
+  const client = { list: async () => Promise.reject({ message: 'circles_disabled' }) };
+  const { nodes, doc } = fakePage();
+  const circles = setupCircles({ doc, t: en, client, isSignedIn: () => true, enabled: () => true });
+  await circles.open();
+  assert.equal(nodes.circlesTitle.textContent, 'Private circles');
+  assert.match(nodes.circlesBody.innerHTML, /Private circles are no longer available in Lumen\./);
 });
