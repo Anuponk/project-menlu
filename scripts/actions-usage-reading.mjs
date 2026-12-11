@@ -92,14 +92,27 @@ async function main() {
   if (!/^[\w.-]+\/[\w.-]+$/.test(repository)) throw Error('invalid repository');
   const days = daysBetween(args.from, args.until ?? args.from);
   const maxRuns = Number(args['max-runs'] ?? 1500);
+  const reading = await readActionsUsage({ repository, days, maxRuns, token: token() });
+  console.log(JSON.stringify(reading, null, 2));
+}
+
+// Reads every run created on the given UTC days. `fetch` is injectable for the tests;
+// the unattended cockpit reading (scripts/cockpit-readings-send.mjs) reuses this.
+export async function readActionsUsage({
+  repository,
+  days,
+  maxRuns = 1500,
+  token: bearer,
+  fetch: load = fetch,
+}) {
   const headers = {
     Accept: 'application/vnd.github+json',
     'X-GitHub-Api-Version': '2022-11-28',
     'User-Agent': 'actions-usage-reading',
-    Authorization: 'Bearer ' + token(),
+    Authorization: 'Bearer ' + bearer,
   };
   const get = async (path) => {
-    const response = await fetch(API + path, { headers });
+    const response = await load(API + path, { headers });
     if (!response.ok) throw Error('GitHub API ' + response.status + ' on ' + path.split('?')[0]);
     return response.json();
   };
@@ -136,13 +149,12 @@ async function main() {
       }
     }),
   );
-  const reading = summarizeActionsUsage(runs, {
+  return summarizeActionsUsage(runs, {
     repository,
     from: days[0],
     until: days.at(-1),
     readAt: new Date().toISOString(),
   });
-  console.log(JSON.stringify(reading, null, 2));
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href)

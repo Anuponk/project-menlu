@@ -293,6 +293,7 @@ export const nodeSuites=[
  "cockpit-central-tests.mjs",
  "cockpit-operations-tests.mjs",
  "actions-usage-reading-tests.mjs",
+ "cockpit-readings-tests.mjs",
  "analytics-quota-players-tests.mjs",
  "analytics-screens-tests.mjs",
  "analytics-push-tests.mjs",

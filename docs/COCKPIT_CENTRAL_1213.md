@@ -175,29 +175,52 @@ plan Free (trois projets, dont le projet partagé Lumen–SoldeZen) :
 | Quota | Source | Origine | Périmètre |
 | --- | --- | --- | --- |
 | Base Postgres | somme de `pg_database_size`, la mesure que Supabase documente pour le plafond Free de 500 MB | automatique | projet partagé |
-| Egress, Log Query, Log Ingestion, Edge Functions, Auth / MAU, Storage | console Supabase, page d'usage de l'organisation | manuelle | organisation |
+| Storage | somme des tailles de `storage.objects`, la requête que Supabase documente pour ce quota | automatique | part du projet partagé, face au plafond de 1 GB de l'organisation |
+| Egress, Log Query, Log Ingestion, Edge Functions, Auth / MAU | console Supabase, page d'usage de l'organisation | manuelle | organisation |
 | GitHub Actions, minutes facturées | page de facturation du compte GitHub | manuelle | compte |
-| GitHub Actions, durée des jobs | API REST GitHub, via `scripts/actions-usage-reading.mjs` | manuelle assistée | dépôt |
+| GitHub Actions, durée des jobs | API REST GitHub, lue chaque jour par le workflow `cockpit-readings.yml` | automatique | dépôt |
 
 - **Base Postgres.** `lumen_cockpit.collect_database_capacity()` relit la taille
   toutes les six heures par pg_cron (`lumen-cockpit-capacity-database`) et à la
   demande par le bouton « Relire les sources automatiques ». Une lecture en
   échec est enregistrée comme source indisponible. Une saisie manuelle reste
   possible ; la lecture automatique suivante la remplace.
-- **Autres quotas Supabase.** Ils sont comptés pour toute l'organisation. La
-  base du projet n'en voit qu'une partie, et l'usage de l'organisation n'est
-  exposé que par la console ou par un jeton personnel de la Management API.
-  Ils restent donc manuels.
+- **Storage.** `lumen_cockpit.collect_storage_capacity()` additionne les tailles
+  des objets du projet, même tâche et même bouton que la base
+  (`collect_automatic_capacity`). Le plafond Free de 1 GB est compté pour
+  l'organisation : le relevé est la part de ce projet et le dit dans sa
+  remarque. Un relevé manuel frais de toute l'organisation, plus complet, n'est
+  pas remplacé ; au-delà de 24 heures, la lecture automatique reprend.
+- **Autres quotas Supabase** (Egress, Log Query, Log Ingestion, Edge Functions,
+  Auth / MAU). Ils sont comptés pour toute l'organisation et aucune API
+  officielle ne les expose : la Management API ne publie que des comptes de
+  requêtes par service (`usage.api-counts`), pas la consommation des quotas, et
+  la base du projet n'en voit rien de fiable (les MAU dépendent des
+  rafraîchissements de jeton et du cycle de facturation, absents de la base).
+  Ils restent manuels, relevés sur la page d'usage de l'organisation.
 - **GitHub Actions.** Le dépôt est public : ses runners standard ne sont pas
   facturés et ne consomment pas le quota du compte. Les minutes facturées se
-  lisent au périmètre du compte ; l'API de facturation exige le droit `user`,
-  absent du jeton du dépôt. La durée des jobs du dépôt est une information
+  lisent au périmètre du compte ; l'API de facturation du compte
+  (`/users/{compte}/settings/billing/usage`) refuse le jeton du dépôt et
+  demanderait un jeton personnel du propriétaire. La durée des jobs du dépôt est une information
   distincte, sans plafond ni seuil. Le script lit les runs d'une fenêtre de
   jours UTC, leurs jobs et leur `timing`. Relevé réel du 10/12/2026 : 145 runs,
   316 jobs, 788,78 minutes de jobs, 0 minute facturée.
-- **Collecte sans opérateur pour GitHub.** Elle demanderait de confier un secret
-  à GitHub ou à Supabase, ou de déployer une fonction qui vérifie le jeton OIDC
-  du workflow. Aucun des deux n'est en place.
+- **Collecte sans opérateur pour GitHub.** Le workflow `cockpit-readings.yml`
+  tourne chaque jour à 0 h 40 UTC, sur `main`. `scripts/cockpit-readings-send.mjs`
+  lit la journée UTC close de la veille avec le jeton du run, puis l'envoie à la
+  fonction `lumen-cockpit-readings`. Aucun secret n'est confié à GitHub ni à
+  Supabase : le run prouve son identité par le jeton OIDC que GitHub signe pour
+  lui. La fonction vérifie la signature avec les clés publiques de GitHub, puis
+  n'accepte que ce dépôt et son propriétaire (identifiants numériques), la
+  branche `main`, ce fichier de workflow, un runner hébergé par GitHub et les
+  événements `schedule` ou `workflow_dispatch`. Elle n'accepte qu'un relevé :
+  la durée des jobs d'une journée close, vieille d'une semaine au plus
+  (`lumen_cockpit_store_actions_jobs_v1`, réservée au service). Une lecture
+  incomplète n'envoie rien. Les minutes facturées du compte ne passent pas par
+  ce canal tant qu'aucun jeton personnel n'est fourni.
+- **Ligne jamais relevée.** La colonne « Origine et source » indique d'où le
+  relevé est attendu : automatique, ou manuel avec la console à consulter.
 
 Une donnée absente, indisponible ou de plus de 24 heures reste grise ; elle ne
 vaut jamais zéro. La tendance ne compare que deux relevés de même unité, de

@@ -1,6 +1,7 @@
 // #1217 · Capacité & coûts and Versions & exploitation. Pure models plus HTML
 // builders: every value comes from a timestamped reading (typed by an operator,
-// or taken by the database from its own Postgres size), the bounded cockpit
+// taken by the database from its own sizes, or sent daily by a repository
+// workflow that proves its identity), the bounded cockpit
 // RPCs or the public build-info.json. No provider, log or GitHub call.
 import { capacityNames, capacityStatus, fresh, number, percent } from './data.js';
 import { button, link, note, panel, row, stamp, stateBadge, table, text } from './presentation.js';
@@ -128,8 +129,21 @@ const stateCopy = {
   stale: 'Relevé de plus de 24 h',
 };
 
+// Where a line is read from, shown while it has no reading yet (#1217): the database
+// itself, the daily workflow of the repository, or the console an operator copies from.
+// The Supabase quotas counted for the organization are exposed by no official API.
+export const expectedSources = {
+  database: 'Automatique · Postgres, toutes les six heures',
+  storage: 'Automatique · Postgres, toutes les six heures',
+  actions_jobs: 'Automatique · workflow du dépôt, chaque jour',
+  actions: 'Relevé manuel · GitHub, facturation du compte',
+};
+const expectedSource = (metric) =>
+  expectedSources[metric] ?? 'Relevé manuel · Console Supabase, usage de l’organisation';
 const sourceCopy = (l) =>
-  l.state === 'missing' ? '—' : origins[l.origin] + ' · ' + (l.source ?? 'source non précisée');
+  l.state === 'missing'
+    ? 'Attendu : ' + expectedSource(l.metric)
+    : origins[l.origin] + ' · ' + (l.source ?? 'source non précisée');
 const realCopy = (l) => {
   if (l.state !== 'measured' && l.state !== 'stale') return stateCopy[l.state] ?? '—';
   const aged = l.state === 'stale' ? 'Périmé · ' : '';
@@ -234,7 +248,7 @@ export function renderCapacity(data, asOf = new Date().toISOString()) {
         : note('Aucun coût relevé sur un relevé frais.'),
     ) +
     note(
-      'Chaque relevé porte son origine, sa source, son périmètre et sa date. La taille de la base est relue automatiquement par Postgres toutes les six heures, face au plafond Free de 500 MB par projet ; les autres quotas Supabase et les minutes GitHub sont saisis depuis les consoles. Le projet Supabase et les quotas d’organisation sont partagés avec SoldeZen. Vert sous 70 %, orange de 70 à 80 % inclus, rouge au-delà de 80 %, seuils préventifs distincts des limites fournisseur. Un relevé absent, indisponible ou de plus de 24 h reste gris : il ne vaut jamais zéro.',
+      'Chaque relevé porte son origine, sa source, son périmètre et sa date. Trois relevés sont automatiques : la taille de la base et celle du stockage de ce projet, relues par Postgres toutes les six heures (plafonds Free de 500 MB par projet et de 1 GB pour l’organisation, dont ce projet n’est qu’une part), et la durée des jobs GitHub de la veille, envoyée chaque jour par un workflow du dépôt. Egress, logs, Edge Functions et Auth/MAU sont comptés pour l’organisation et ne sont exposés par aucune API officielle : ils se relèvent dans la console Supabase, comme les minutes facturées dans la facturation du compte GitHub. Un relevé manuel frais du stockage de toute l’organisation n’est pas remplacé par la part automatique du projet. Le projet Supabase et les quotas d’organisation sont partagés avec SoldeZen. Vert sous 70 %, orange de 70 à 80 % inclus, rouge au-delà de 80 %, seuils préventifs distincts des limites fournisseur. Un relevé absent, indisponible ou de plus de 24 h reste gris : il ne vaut jamais zéro.',
     ) +
     note(
       'GitHub Actions : les minutes facturées se lisent au périmètre du compte, face à son quota. La durée des jobs du dépôt est une information distincte, sans plafond : le dépôt étant public, ses runners standard ne consomment pas ce quota. La tendance ne compare que deux relevés de même périmètre et de même cycle.',
