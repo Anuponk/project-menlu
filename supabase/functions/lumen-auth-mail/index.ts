@@ -117,6 +117,17 @@ Deno.serve(async req=>{
    });
   }catch{}
  }
+ // #1294: the guest's ranking ticket follows the same path, so that the account claims
+ // the guest's performances at its first profile, whichever browser confirms.
+ const guestTicket=type==="signup"&&typeof input.guestTicket==="string"&&/^[0-9a-f]{64}$/.test(input.guestTicket)?input.guestTicket:null;
+ if(guestTicket&&typeof createdUser.id==="string"&&/^[a-f0-9-]{36}$/.test(createdUser.id)){
+  try{
+   await fetch(base.replace(/\/$/,"")+"/rest/v1/rpc/lumen_guest_signup_ticket_bind",{
+    method:"POST",headers:{"apikey":service,"authorization":"Bearer "+service,"content-type":"application/json"},
+    body:JSON.stringify({p_owner:createdUser.id,p_ticket:guestTicket})
+   });
+  }catch{}
+ }
  const brandedLink=useBrandedLink
   ? HOST+"/?lumen_confirm="+encodeURIComponent(hashedToken)+"&type="+encodeURIComponent(confirmationType)+
     (dailySignupDay?"&daily_signup="+encodeURIComponent(dailySignupDay):"")

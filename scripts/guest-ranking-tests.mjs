@@ -36,6 +36,7 @@ function world({open=true,anonymousError=null}={}){
 {
  const w=world({open:false}),storage=memory();w.bind(storage);
  const guest=createGuestRanking({publicClient:w.publicClient,createClient:w.createClient,storage});
+ assert.equal(guest.signupTicket(),null,'no guest, no ticket in a signup');
  assert.equal(await guest.ensure(),null,'closed switch: no guest session');
  assert.equal(w.state.signIns,0);assert.equal(storage.data.size,0,'closed switch: nothing written');
  assert.equal(await guest.restore(),null,'no stored session, nothing restored');
@@ -53,6 +54,7 @@ function world({open=true,anonymousError=null}={}){
  assert.deepEqual(w.state.profile,guestShadowProfile(),'the shadow profile starts empty');
  assert.deepEqual(JSON.parse(storage.getItem(GUEST_TICKET_KEY)),{owner:'guest-1',profile:true,ticket:ticket(1),at:1000});
  assert.deepEqual((await guest.identity()).pseudonym,'gardien-4821');
+ assert.equal(guest.signupTicket(),ticket(1),'a signup carries the live ticket');
  await guest.ensure();assert.equal(w.state.tickets,1,'a recent ticket is kept');
  clock+=GUEST_TICKET_REFRESH_MS;await guest.ensure();assert.equal(w.state.tickets,2,'an old ticket is renewed');
  assert.equal(w.calls.filter(c=>c[1]==='lumen_initialize_profile').length,1,'the profile is made once');

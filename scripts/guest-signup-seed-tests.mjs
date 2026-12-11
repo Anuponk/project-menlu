@@ -34,4 +34,10 @@ result=await cloud.emailPasswordAuth('player@example.test','a-valid-password','h
 assert.equal('guestSeed' in sent[1].body,false,'no seed, no field');
 await cloud.emailPasswordAuth('player@example.test','any','https://lumen.nopuna.fr/',{guestSeed:played});
 assert.equal(sent.length,2,'a login sends no mail request and no seed');
+// #1294: the guest's ranking ticket rides along with a signup only.
+await cloud.emailPasswordAuth('player@example.test','a-valid-password','https://lumen.nopuna.fr/',{createUser:true,guestTicket:'ab'.repeat(32)});
+assert.equal(sent[2].body.guestTicket,'ab'.repeat(32));
+assert.equal('guestTicket' in sent[1].body,false,'no ticket, no field');
+await cloud.emailPasswordAuth('player@example.test','any','https://lumen.nopuna.fr/',{guestTicket:'ab'.repeat(32)});
+assert.equal(sent.length,3,'a login sends no ticket');
 console.log('Guest signup seed (#876): virgin browser, guest progress, account cache, wallet cache, size limit and signup request passed');
