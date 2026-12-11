@@ -139,11 +139,13 @@ instantanées et Auth restent sans projection.
 ## Capacité & coûts et Versions & exploitation (#1217)
 
 Les deux vues sont rendues par `src/admin/operations.js`. Elles reposent sur
-des relevés manuels horodatés. Aucune API fournisseur, aucun appel de logs et
-aucun appel GitHub ne part du navigateur.
+des relevés horodatés, chacun avec son origine (automatique ou manuelle), sa
+source, son périmètre et son cycle. Aucune API fournisseur, aucun appel de
+logs et aucun appel GitHub ne part du navigateur.
 
-- **Capacité :** une ligne par quota Supabase et une pour les minutes GitHub
-  Actions, au périmètre du compte GitHub. Chaque ligne distingue le réel et la
+- **Capacité :** une ligne par quota Supabase, une pour les minutes GitHub
+  Actions facturées, au périmètre du compte GitHub, et une pour la durée des
+  jobs du dépôt, sans plafond. Chaque ligne distingue le réel et la
   projection de fin de cycle, avec les dates du cycle. Le périmètre affiché est
   le projet partagé Lumen–SoldeZen, l'organisation Supabase ou le compte GitHub.
   Une source peut être déclarée indisponible ; elle reste grise, sans valeur.
@@ -164,11 +166,43 @@ aucun appel GitHub ne part du navigateur.
   rouge si le Web sert un build en échec. Elle est grise si une source manque.
   La publication o2switch garde sa propre vérification du SHA servi.
 
-L'automatisation est différée tant que l'accès gratuit et la portée ne sont pas
-vérifiés. Les quotas Supabase passent par la Management API, avec un jeton
-d'organisation qui ne peut pas aller dans le navigateur. Les minutes Actions
-dépendent de la visibilité du dépôt (#1039). La Play Console exige un compte
-de service.
+### Sources des relevés (arbitrage du 11/12/2026)
+
+Une source n'est automatisée que si elle est officielle, gratuite, sans secret
+à confier et de périmètre vérifié. État au 11/12/2026, organisation Supabase en
+plan Free (trois projets, dont le projet partagé Lumen–SoldeZen) :
+
+| Quota | Source | Origine | Périmètre |
+| --- | --- | --- | --- |
+| Base Postgres | somme de `pg_database_size`, la mesure que Supabase documente pour le plafond Free de 500 MB | automatique | projet partagé |
+| Egress, Log Query, Log Ingestion, Edge Functions, Auth / MAU, Storage | console Supabase, page d'usage de l'organisation | manuelle | organisation |
+| GitHub Actions, minutes facturées | page de facturation du compte GitHub | manuelle | compte |
+| GitHub Actions, durée des jobs | API REST GitHub, via `scripts/actions-usage-reading.mjs` | manuelle assistée | dépôt |
+
+- **Base Postgres.** `lumen_cockpit.collect_database_capacity()` relit la taille
+  toutes les six heures par pg_cron (`lumen-cockpit-capacity-database`) et à la
+  demande par le bouton « Relire les sources automatiques ». Une lecture en
+  échec est enregistrée comme source indisponible. Une saisie manuelle reste
+  possible ; la lecture automatique suivante la remplace.
+- **Autres quotas Supabase.** Ils sont comptés pour toute l'organisation. La
+  base du projet n'en voit qu'une partie, et l'usage de l'organisation n'est
+  exposé que par la console ou par un jeton personnel de la Management API.
+  Ils restent donc manuels.
+- **GitHub Actions.** Le dépôt est public : ses runners standard ne sont pas
+  facturés et ne consomment pas le quota du compte. Les minutes facturées se
+  lisent au périmètre du compte ; l'API de facturation exige le droit `user`,
+  absent du jeton du dépôt. La durée des jobs du dépôt est une information
+  distincte, sans plafond ni seuil. Le script lit les runs d'une fenêtre de
+  jours UTC, leurs jobs et leur `timing`. Relevé réel du 10/12/2026 : 145 runs,
+  316 jobs, 788,78 minutes de jobs, 0 minute facturée.
+- **Collecte sans opérateur pour GitHub.** Elle demanderait de confier un secret
+  à GitHub ou à Supabase, ou de déployer une fonction qui vérifie le jeton OIDC
+  du workflow. Aucun des deux n'est en place.
+
+Une donnée absente, indisponible ou de plus de 24 heures reste grise ; elle ne
+vaut jamais zéro. La tendance ne compare que deux relevés de même unité, de
+même périmètre et de même cycle. La Play Console exige un compte de service :
+les pistes Play restent des relevés manuels.
 
 ## Accès et exploitation
 

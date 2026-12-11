@@ -587,7 +587,7 @@ LUMEN podium and Premium shop UI (#974/#1029/#1015, owner mock-up 27/11/2026): `
 
 ## Cockpit Central (#1213)
 
-`src/admin/*` owns the dedicated desktop shell at `/admin/`, closed-day reporting, player drilldown and Premium administration. Existing Analytics renderers supply business and health reports. `src/admin/operations.js` (#1217) renders Capacité & coûts and Versions & exploitation from timestamped operator readings (`20261206150000_cockpit_capacity_versions_1217.sql`). See [Cockpit Central](../COCKPIT_CENTRAL_1213.md).
+`src/admin/*` owns the dedicated desktop shell at `/admin/`, closed-day reporting, player drilldown and Premium administration. Existing Analytics renderers supply business and health reports. `src/admin/operations.js` (#1217) renders Capacité & coûts and Versions & exploitation from timestamped readings (`20261206150000_cockpit_capacity_versions_1217.sql`). Each capacity reading carries its origin and source; the database size is read automatically by Postgres (`20261212130000_cockpit_capacity_sources_1217.sql`), the other quotas stay manual. `scripts/actions-usage-reading.mjs` produces the sourced GitHub Actions reading (job duration and billed minutes) an operator types in. See [Cockpit Central](../COCKPIT_CENTRAL_1213.md).
 
 Joueurs 360° (#1209): `src/admin/views.js` (`playerHeaders`, `playerRows`, `sourceCoverage`, `playerDetail`) renders one row per account from `lumen_cockpit.players` (`20261206180000_cockpit_players_360_1209.sql`); `cockpit.js` adds the QA/admin inclusion filter. Audit of uncovered journeys and collection proposals: [ANALYTICS_1209](../ANALYTICS_1209.md). Tests: `cockpit-central-tests.mjs`, `cockpit-central-browser-tests.mjs`, `fixtures/cockpit-players-360.sql`.
 

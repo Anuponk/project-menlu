@@ -5,6 +5,7 @@ import { overviewCards, parisDate, periodFor } from '../src/admin/data.js';
 import {
   capacityModel,
   capacityPayload,
+  capacityTrend,
   costTotals,
   formatCost,
   releaseModel,
@@ -115,8 +116,16 @@ const form = {
   cost: '',
   currency: '',
   note: '',
+  source: 'Console Supabase · Usage de l’organisation',
 };
 assert.equal(capacityPayload(form, 'a').payload.p_unavailable, false);
+// A reading without its source is refused, available or not.
+assert.match(capacityPayload({ ...form, source: '' }, 'a').error, /source/);
+assert.match(
+  capacityPayload({ ...form, source: ' ', unavailable: 'on', consumed: '', quota: '' }, 'a').error,
+  /source/,
+);
+assert.equal(capacityPayload(form, 'a').payload.p_source, form.source);
 assert.ok(capacityPayload({ ...form, cost: '3', currency: 'EUR' }, 'a').error);
 assert.ok(capacityPayload({ ...form, cost: '3', ...cycle }, 'a').error);
 assert.equal(
@@ -135,8 +144,134 @@ assert.deepEqual(
 assert.ok(capacityPayload({ ...form, metric: 'actions' }, 'a').error);
 assert.equal(
   capacityPayload({ ...form, metric: 'actions', scope: 'account', unit: 'minutes' }, 'a').name,
-  'lumen_admin_cockpit_store_capacity_reading',
+  'lumen_admin_cockpit_store_capacity_v2',
 );
+// A Supabase quota never takes a GitHub scope.
+assert.ok(capacityPayload({ ...form, scope: 'account' }, 'a').error);
+assert.ok(capacityPayload({ ...form, scope: 'repository' }, 'a').error);
+// Job duration: repository scope, a window, no ceiling, no cost. Never the account quota.
+const jobsForm = {
+  ...form,
+  metric: 'actions_jobs',
+  scope: 'repository',
+  unit: 'minutes',
+  consumed: '1234.5',
+  quota: '',
+  ...cycle,
+  source: 'API GitHub · durée des jobs des runs',
+};
+const jobsPayload = capacityPayload(jobsForm, 'a').payload;
+assert.deepEqual([jobsPayload.p_consumed, jobsPayload.p_quota], [1234.5, null]);
+assert.match(capacityPayload({ ...jobsForm, quota: '2000' }, 'a').error, /sans plafond/);
+assert.match(capacityPayload({ ...jobsForm, scope: 'account' }, 'a').error, /dépôt/);
+assert.ok(capacityPayload({ ...jobsForm, cycle_from: '', cycle_until: '' }, 'a').error);
+assert.ok(capacityPayload({ ...jobsForm, cost: '1', currency: 'USD' }, 'a').error);
+assert.match(
+  capacityPayload({ ...jobsForm, metric: 'actions', quota: '2000' }, 'a').error,
+  /compte GitHub/,
+);
+
+// #1217 · A real sourced reading: database size read from production on 11/12/2026
+// with the SQL Supabase documents (234 786 993 bytes, Free ceiling 500 MB per project).
+const real = reading('database', {
+  unit: 'MB',
+  consumed: 223.91,
+  quota: 500,
+  origin: 'automatic',
+  source: 'Postgres · pg_database_size',
+  note: 'Plafond Free de 500 MB par projet',
+});
+const realLine = line([real], 'database');
+assert.equal(realLine.state, 'measured');
+assert.equal(realLine.origin, 'automatic');
+assert.equal(realLine.real.toFixed(2), '44.78');
+assert.equal(realLine.projection, null);
+assert.equal(realLine.color, 'green');
+const sourced = renderCapacity([real], asOf);
+assert.match(sourced, /Automatique · Postgres · pg_database_size/);
+assert.match(sourced, /223,91 \/ 500 MB · réel 44,78/);
+assert.match(sourced, /Origine et source/);
+assert.match(sourced, /data-action="capacity-refresh"/);
+// With one real reading and every other source unavailable, the KPI shows the
+// real ratio but stays grey: the perimeter is incomplete, nothing reads as zero.
+const others = supabase
+  .filter((m) => m !== 'database')
+  .map((m) => reading(m, { consumed: null, quota: null, unavailable: true, source: 'Console' }));
+const realTile = tile([real, ...others]);
+assert.equal(realTile.value.replace(/\s/g, ' '), '44,78 %');
+assert.equal(realTile.color, 'gray');
+assert.equal(realTile.status, 'Périmètre incomplet');
+assert.equal(realTile.detail, 'Base Postgres');
+const unavailableView = renderCapacity([real, ...others], asOf);
+assert.equal(unavailableView.match(/Source indisponible/g).length, 12);
+assert.doesNotMatch(unavailableView, /> ?0 \/|réel 0/);
+// 70/80 % thresholds on the same sourced quota: 350 MB and 400 MB are orange, above is red.
+const at = (consumed) => [{ ...real, consumed }, ...others];
+assert.deepEqual(
+  [349.99, 350, 400, 400.01].map((mb) => [line(at(mb), 'database').color, tile(at(mb)).color]),
+  [
+    ['green', 'gray'],
+    ['orange', 'orange'],
+    ['orange', 'orange'],
+    ['red', 'red'],
+  ],
+);
+// A stale automatic reading is flagged and leaves the KPI unmeasured: never zero, never green.
+const agedReal = { ...real, read_at: '2026-12-05T09:59:00Z' };
+assert.equal(line([agedReal], 'database').state, 'stale');
+assert.match(renderCapacity([agedReal], asOf), /Périmé · 223,91/);
+assert.equal(tile([agedReal]).value, '—');
+assert.equal(tile([agedReal]).color, 'gray');
+assert.equal(tile([]).value, '—');
+// A manual reading says so, even when the earlier Web revision stored no source.
+assert.match(renderCapacity([reading('egress')], asOf), /Manuel · source non précisée/);
+assert.equal(line([reading('egress', { origin: 'other' })], 'egress').origin, 'manual');
+
+// Trend: same unit, scope and cycle only.
+const before = { consumed: 1, quota: 5, unit: 'GB', scope: 'project', read_at: asOf };
+const flow = (extra, previous) => reading('egress', { ...cycle, ...extra, previous });
+assert.equal(line([flow({}, { ...before, ...cycle })], 'egress').trend.delta, 9);
+const otherCycle = { ...before, cycle_from: '2026-11-01', cycle_until: '2026-11-30' };
+assert.equal(line([flow({}, otherCycle)], 'egress').trend.delta, null);
+assert.match(renderCapacity([flow({}, otherCycle)], asOf), /Non comparable/);
+assert.equal(
+  line([flow({}, { ...before, ...cycle, scope: 'organization' })], 'egress').trend.delta,
+  null,
+);
+assert.equal(line([flow({}, { ...before, ...cycle, unit: 'MB' })], 'egress').trend.delta, null);
+assert.equal(line([flow({}, { ...before, unavailable: true })], 'egress').trend, null);
+assert.equal(line([flow({}, null)], 'egress').trend, null);
+// Readings without a cycle on both sides stay comparable (instantaneous ceilings).
+assert.equal(
+  capacityTrend({ unit: 'MB', scope: 'project', previous: { ...before, unit: 'MB' } }, 3).delta,
+  2,
+);
+// An earlier server answer without the previous scope keeps the unit and cycle rule.
+const legacyPrevious = { consumed: 1, unit: 'GB', read_at: asOf };
+assert.equal(capacityTrend({ unit: 'GB', scope: 'project', previous: legacyPrevious }, 3).delta, 2);
+
+// Job duration and billed minutes are two lines; the duration has no ceiling and no threshold.
+const jobs = reading('actions_jobs', {
+  scope: 'repository',
+  unit: 'minutes',
+  consumed: 99999,
+  quota: null,
+  ...cycle,
+  source: 'API GitHub · durée des jobs des runs',
+});
+const jobsLine = line([jobs], 'actions_jobs');
+assert.equal(jobsLine.informative, true);
+assert.equal(jobsLine.real, null);
+assert.equal(jobsLine.color, 'gray');
+assert.equal(capacityModel([jobs], asOf).status.limiting, undefined);
+assert.equal(capacityModel([jobs, minutes], asOf).status.limiting.metric, 'actions');
+const actionsView = renderCapacity([jobs, minutes], asOf);
+assert.match(actionsView, /GitHub Actions · minutes facturées · GitHub/);
+assert.match(actionsView, /GitHub Actions · durée des jobs · GitHub/);
+assert.match(actionsView, /99.999 minutes · sans plafond/);
+assert.match(actionsView, /Information, hors seuils/);
+assert.match(actionsView, /Dépôt Anuponk\/project-menlu/);
+assert.match(actionsView, /Compte GitHub/);
 
 // SHA verification at publication: exact 40-character equality only.
 const sha = 'a'.repeat(40);

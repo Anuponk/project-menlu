@@ -121,4 +121,4 @@ The `Cloud persistence contract` workflow runs on pull requests and PR descripti
 
 ## Cockpit Central (#1213)
 
-`/admin/` serves `src/admin/index.html` through the scoped Apache rewrite. The publisher stages that shell with the existing source archive and compares the HTTP response before accepting the release. Apply the additive cockpit migrations (including `20261206150000_cockpit_capacity_versions_1217.sql`, #1217) before publishing the frontend. Assign `premium_grants_write` to the verified operator during commissioning. See [Cockpit Central](COCKPIT_CENTRAL_1213.md).
+`/admin/` serves `src/admin/index.html` through the scoped Apache rewrite. The publisher stages that shell with the existing source archive and compares the HTTP response before accepting the release. Apply the additive cockpit migrations (including `20261206150000_cockpit_capacity_versions_1217.sql` and `20261212130000_cockpit_capacity_sources_1217.sql`, #1217) before publishing the frontend. Assign `premium_grants_write` to the verified operator during commissioning. See [Cockpit Central](COCKPIT_CENTRAL_1213.md).

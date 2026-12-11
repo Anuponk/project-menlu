@@ -25,7 +25,15 @@ const fixture = `(() => {
   const capacity = [
     { metric: 'egress', scope: 'project', unit: 'GB', consumed: 3.6, quota: 5, projected: 4.1, read_at: asOf,
       cycle_from: '2026-12-01', cycle_until: '2026-12-31', unavailable: false, cost: 0, currency: 'USD',
-      previous: { consumed: 3.1, unit: 'GB', read_at: '2026-12-01T09:00:00Z' } },
+      origin: 'manual', source: 'Console Supabase · Usage de l’organisation',
+      previous: { consumed: 3.1, unit: 'GB', scope: 'project', cycle_from: '2026-12-01',
+        cycle_until: '2026-12-31', read_at: '2026-12-01T09:00:00Z' } },
+    { metric: 'database', scope: 'project', unit: 'MB', consumed: 223.91, quota: 500, projected: null,
+      read_at: asOf, unavailable: false, origin: 'automatic', source: 'Postgres · pg_database_size',
+      note: 'Plafond Free de 500 MB par projet' },
+    { metric: 'storage', scope: 'organization', unit: 'GB', consumed: 0.2, quota: 1, projected: null,
+      read_at: asOf, unavailable: false, origin: 'manual', source: 'Console Supabase · Usage de l’organisation',
+      previous: { consumed: 0.1, unit: 'GB', scope: 'project', read_at: '2026-12-01T09:00:00Z' } },
     { metric: 'edge', scope: 'project', unit: 'requests', consumed: null, quota: null, projected: null,
       read_at: asOf, unavailable: true, note: 'Usage Edge non affiché' },
   ];
@@ -44,7 +52,11 @@ const fixture = `(() => {
       if (name === 'lumen_get_internal_capabilities') return respond([{ capability: 'analytics_cockpit' }]);
       if (name === 'lumen_admin_cockpit_overview') return respond({ asOf, capacity, activity: { days: [] } });
       if (name === 'lumen_admin_cockpit_capacity') return respond(capacity);
-      if (name === 'lumen_admin_cockpit_store_capacity_reading') return respond(capacity);
+      if (name === 'lumen_admin_cockpit_store_capacity_v2') return respond(capacity);
+      if (name === 'lumen_admin_cockpit_refresh_capacity') {
+        capacity.find((c) => c.metric === 'database').consumed = 224.5;
+        return respond(capacity);
+      }
       if (name === 'lumen_admin_cockpit_releases') return respond({ asOf, proofs,
         native: [{ version: '1.11.1+921', accounts: 4, lastDay: '2026-12-06' }],
         nativeFrom: '2026-11-30', nativeUntil: '2026-12-06' });
@@ -106,6 +118,14 @@ try {
     'Coûts relevés',
     '$US',
     'depuis le',
+    // #1217: origin, source and scope of each reading; no trend across scopes.
+    'Origine et source',
+    'Automatique · Postgres · pg_database_size',
+    'Manuel · Console Supabase · Usage de l’organisation',
+    '223,91 / 500 MB · réel 44,78',
+    'Non comparable (périmètre ou cycle différent)',
+    'GitHub Actions · minutes facturées',
+    'GitHub Actions · durée des jobs',
   ])
     assert.ok(
       await evaluate(
@@ -126,6 +146,12 @@ try {
     );
   }
 
+  // #1217: the operator re-reads the automatic source; the view reloads once with the new figure.
+  await click('[data-action="capacity-refresh"]');
+  await results('224,5 / 500 MB');
+  assert.equal((await calls('lumen_admin_cockpit_refresh_capacity')).length, 1);
+  assert.equal((await calls('lumen_admin_cockpit_capacity')).length, 2);
+
   await click('[data-action="capacity-form"]');
   await wait("!!document.querySelector('#drawer form[data-capacity-form]')");
   await fill({
@@ -136,10 +162,13 @@ try {
     quota: '2000',
   });
   await click('#drawer button[type=submit]');
-  assert.match(await alertText(), /GitHub Actions/);
-  assert.equal((await calls('lumen_admin_cockpit_store_capacity_reading')).length, 0);
+  assert.match(await alertText(), /compte GitHub/);
+  await fill({ scope: 'account' });
+  await click('#drawer button[type=submit]');
+  assert.match(await alertText(), /source du relevé/);
+  assert.equal((await calls('lumen_admin_cockpit_store_capacity_v2')).length, 0);
   await fill({
-    scope: 'account',
+    source: 'GitHub · facturation du compte',
     cycle_from: '2026-12-01',
     cycle_until: '2026-12-31',
     cost: '0',
@@ -147,11 +176,12 @@ try {
   });
   await click('#drawer button[type=submit]');
   await wait("!document.querySelector('#drawer').open");
-  const stored = (await calls('lumen_admin_cockpit_store_capacity_reading'))[0];
+  const stored = (await calls('lumen_admin_cockpit_store_capacity_v2'))[0];
   assert.deepEqual(
     [stored.p_metric, stored.p_scope, stored.p_unit, stored.p_consumed, stored.p_currency],
     ['actions', 'account', 'minutes', 1200, 'USD'],
   );
+  assert.equal(stored.p_source, 'GitHub · facturation du compte');
   assert.equal(stored.p_actor, 'fixture-operator');
 
   // Versions & exploitation: build, public Web SHA, Play track and observed versions.

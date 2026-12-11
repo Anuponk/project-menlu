@@ -1508,6 +1508,7 @@ function exportCsv() {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1200);
 }
+let refreshingCapacity = false;
 function capacityForm() {
   showDrawer('Relevé de capacité', capacityFormHtml());
 }
@@ -1713,6 +1714,32 @@ function activate(action, value) {
     case 'capacity-form':
       capacityForm();
       break;
+    case 'capacity-refresh': {
+      // #1217: the database re-reads its own automatic sources, then the view reloads.
+      if (refreshingCapacity) break;
+      const expected = owner;
+      refreshingCapacity = true;
+      message('Relecture des sources automatiques…');
+      rpc(
+        'lumen_admin_cockpit_refresh_capacity',
+        { p_actor: expected },
+        { cached: false, expected },
+      )
+        .then(() => {
+          if (expected !== owner) return;
+          cache.clear();
+          message('');
+          void load();
+        })
+        .catch(() => {
+          if (expected === owner)
+            message('Relecture automatique indisponible. Les relevés affichés restent inchangés.');
+        })
+        .finally(() => {
+          refreshingCapacity = false;
+        });
+      break;
+    }
     case 'release-form':
       releaseForm(value);
       break;
