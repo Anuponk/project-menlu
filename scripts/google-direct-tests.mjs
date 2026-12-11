@@ -79,7 +79,11 @@ test('direct sign-in ships on, with an explicit redirect override', () => {
   const localStorage = storage();
   assert.equal(googleDirectEnabled({ search: '', localStorage }), true);
   assert.equal(googleDirectEnabled({ search: '?googleDirect=0', localStorage }), false);
-  assert.equal(googleDirectEnabled({ search: '', localStorage }), true, 'new page uses the default');
+  assert.equal(
+    googleDirectEnabled({ search: '', localStorage }),
+    true,
+    'new page uses the default',
+  );
   const off = (search, store = localStorage) =>
     googleDirectEnabled({ search, localStorage: store, defaultOn: false });
   assert.equal(off(''), false);
