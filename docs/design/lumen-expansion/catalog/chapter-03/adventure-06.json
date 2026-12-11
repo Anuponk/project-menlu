@@ -1,0 +1,210 @@
+{
+  "title": "Métiers absurdes",
+  "identity": "Turquoise de bureau et pêche d’enseigne. Des accessoires de métier, des uniformes déconstruits et des rayons pour signaler le geste utile.",
+  "colors": [
+    "#80ebd7",
+    "#ffc49a"
+  ],
+  "constellations": [
+    {
+      "name": "Coiffeur de comètes",
+      "latin": "Tonsor Cometarum",
+      "summary": "Une paire de grands ciseaux essaie de couper une traîne qui repousse immédiatement.",
+      "visual": "Ciseaux ouverts en diagonale, deux anneaux et comète dont trois mèches s'allongent à gauche.",
+      "region": "Commune des queues folles",
+      "star": "Lame Frange",
+      "legend": "Le coiffeur donna rendez-vous à la comète entre deux passages. Elle arriva trente secondes trop tôt, avec une traîne si longue qu'elle ne pouvait entièrement entrer dans le salon. Il tenta une coupe droite, puis se rendit compte que la queue repoussait plus vite que le temps de faire demi-tour. Ils adoptèrent une autre solution : le coiffeur dessina une raie au milieu de l'espace et la comète choisit la frange qui lui plaisait. On la distingua longtemps par cette liberté de côté.",
+      "trivia": "Dans ce salon de fiction, la cape se ferme à l’arrière du ciel. Si elle est trop courte, les comètes attendent sans rien couvrir, très dignement.",
+      "anecdote": "Le miroir s’est fendu en deux parce qu’il essayait d’applaudir.",
+      "alt": "Ciseaux ouverts en diagonale, deux anneaux et comète dont trois mèches s'allongent à gauche.",
+      "paths": "M10 26 Q26 20 43 31 Q54 45 43 50 Q33 53 29 43 Q18 33 10 38 M9 13 Q33 8 43 26 M4 47 Q12 45 23 48 M50 64 L91 13 95 24 60 69 M50 64 L90 54 94 62 58 75 M50 64 Q30 57 31 75 Q41 87 54 72 M58 75 Q54 86 61 94 Q75 98 77 87 Q69 75 58 75",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        51,
+        65
+      ]
+    },
+    {
+      "name": "Plombier lunaire",
+      "latin": "Faber Lunarum",
+      "summary": "Il colmate les fuites de clair de lune avec un vieux bout de nuit.",
+      "visual": "Tuyau coudé à manchon et clé, trois gouttes au-dessus d'un croissant fin.",
+      "region": "Égouts de la Lune creuse",
+      "star": "Joint de Nuit",
+      "legend": "Une nappe de lune trempait la place chaque fois qu'on ouvrait le robinet de l'observatoire. Le plombier grimpa constater la fuite et réclama un joint de nuit, très difficile à trouver les jours de grand beau temps. La gardienne alla en chercher un sous le banc, là où l'éclairage ne passait jamais. On le posa avec précaution. Pour vérifier, le plombier demanda à tout le monde d'éteindre les lumières. Une seule goutte tomba, parce que la lune voulait garder une fenêtre ouverte.",
+      "trivia": "Au registre fictif des urgences, un clair de lune répandu compte comme inondation seulement s’il réveille les poissons. Les bottes sont alors obligatoires, même par temps sec.",
+      "anecdote": "Le joint se resserre à chaque compliment reçu par la gardienne.",
+      "alt": "Tuyau coudé à manchon et clé, trois gouttes au-dessus d'un croissant fin.",
+      "paths": "M19 11 L36 11 36 40 Q36 56 54 57 L81 57 81 73 49 73 Q16 73 17 42 Z M16 12 L14 5 41 5 40 13 M79 54 L88 53 88 77 80 77 M47 33 L56 25 69 31 63 37 59 37 54 43 57 54 50 55 46 43 Z M91 81 L94 87 91 91 87 87 Z M66 84 Q74 77 80 80 Q72 83 71 91 Q66 89 66 84",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        55,
+        56
+      ]
+    },
+    {
+      "name": "Facteur des trous noirs",
+      "latin": "Tabellarius Ater",
+      "summary": "Il livre des lettres dans une boîte dont personne ne vide le courrier.",
+      "visual": "Sac postal à rabat près d'un tourbillon sombre, enveloppe retenue sur le bord.",
+      "region": "Relais sans adresse",
+      "star": "Timbre Décisif",
+      "legend": "Un facteur reçut une lettre adressée simplement à « derrière ». Il chercha derrière le bureau, derrière la rue et finalement derrière le trou noir où les lettres semblaient s'évaporer. Pour éviter d'y perdre sa sacoche, il attacha une ficelle au timbre. Alors qu'il s'apprêtait à lâcher prise, la ficelle tira deux fois. Il repartit avec le sentiment que quelqu'un avait bien reçu le message. Le lendemain, il trouva dans la boîte une réponse sous forme de ficelle soigneusement nouée.",
+      "trivia": "Le relais imaginaire n’affranchit pas au kilomètre, mais au nombre de fois qu’on perd de vue l’enveloppe. Les ficelles reviennent en port payé.",
+      "anecdote": "Le premier timbre a été retrouvé collé au dernier nœud, exactement où il fallait.",
+      "alt": "Sac postal à rabat près d'un tourbillon sombre, enveloppe retenue sur le bord.",
+      "paths": "M12 43 L43 38 53 47 57 82 15 88 Z M12 43 L36 60 53 47 M22 40 Q22 22 35 25 Q46 27 43 39 M52 23 C70 4 98 20 93 43 C91 62 70 61 65 49 C59 35 74 24 83 33 C91 45 77 50 75 41 M62 67 L79 63 83 74 67 79 Z M62 67 L73 73 79 63 M53 55 Q63 54 67 66",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        67,
+        79
+      ]
+    },
+    {
+      "name": "Dresseur de cailloux",
+      "latin": "Lapidum Domitor",
+      "summary": "Il leur apprend à rester immobiles sur commande, parfois pendant des années.",
+      "visual": "Trois galets irréguliers sur un podium et un petit fouet remplacé par un sifflet suspendu.",
+      "region": "Cirque des pierres sages",
+      "star": "Gravier Docile",
+      "legend": "Le dresseur annonça le tour du caillou qui ne bougerait pas malgré de puissants ordres. Le public s'assit. Il cria « reste » et ne fut pas déçu du résultat. Au bout d'une heure, un autre caillou roula de son propre chef sous un banc. Le dresseur renonça à terminer son spectacle ; il écouta à la place le récit d'un enfant qui avait ramassé ce galet sur une plage. Il poursuivit sa tournée en changeant d'affiche : « Pierres immobiles, histoires en mouvement ».",
+      "trivia": "Dans ce cirque inventé, on vérifie d’abord que le caillou accepte d’être posé. Le premier mouvement du spectacle consiste généralement à déplacer le banc pour tout voir.",
+      "anecdote": "L’inspecteur du cirque n’a jamais surpris un galet en train de s’échapper, sauf quand lui-même a roulé dessus.",
+      "alt": "Trois galets irréguliers sur un podium et un petit fouet remplacé par un sifflet suspendu.",
+      "paths": "M10 79 L10 89 91 89 91 79 10 79 M15 78 L17 66 23 59 34 61 38 70 34 79 M41 78 L40 58 48 45 59 47 68 57 73 72 67 79 M74 78 L76 63 84 65 91 71 88 79 M41 32 L47 25 75 27 75 33 57 39 50 35 42 36 Z M73 27 Q78 16 85 19 Q93 23 88 29 M26 50 L20 44 M31 45 L30 37",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        46,
+        27
+      ]
+    },
+    {
+      "name": "Jardinier du vide",
+      "latin": "Hortulanus Vacui",
+      "summary": "Il arrose soigneusement un parterre où rien n'est censé pousser.",
+      "visual": "Arrosoir de travers, gouttes dans le vide au-dessus d’un pot rempli d’étoiles sans tige.",
+      "region": "Jardin sans terre",
+      "star": "Grain d’Absence",
+      "legend": "Le jardinier planta du rien suivant les instructions d'un voisin très sûr de lui. Il arrosa à la même heure toute la saison. Les passants applaudissaient la propreté du jardin, mais personne ne pouvait dire si quelque chose y poussait. Un soir, une enfant laissa sa chaise à côté de la plate-bande. Elle y revint regarder le ciel chaque nuit et finit par inviter ses voisins. Le jardinier écrivit dans son registre : récolte réussie, plusieurs places pour écouter sans se marcher dessus.",
+      "trivia": "Le jardin fictif se plante avec la place qu’on n’a pas utilisée. On laisse au moins un pas entre deux absences, pour que les visiteurs puissent s’asseoir.",
+      "anecdote": "Le premier concours de fleurs invisibles a été remporté par la seule jardinière qui n’avait rien apporté.",
+      "alt": "Arrosoir de travers, gouttes dans le vide au-dessus d’un pot rempli d’étoiles sans tige.",
+      "paths": "M27 27 L47 25 52 42 49 55 22 60 14 46 16 35 Z M16 35 Q1 34 6 48 Q10 57 16 52 M48 32 L63 27 69 30 62 35 53 42 M65 24 L72 21 75 28 70 30 M74 37 L77 44 M81 46 L82 52 M72 49 L72 56 M54 70 L93 69 87 89 63 91 Z M52 64 Q74 60 94 65 L93 70 54 70 M71 76 L77 79 81 74 M83 57 L85 59",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        77,
+        79
+      ]
+    },
+    {
+      "name": "Comptable des rêves",
+      "latin": "Ratiocinator Somnii",
+      "summary": "Il cherche l’écart entre ce qu’on a rêvé et ce qu’on s’en rappelle.",
+      "visual": "Registre ouvert avec lignes de compte asymétriques ; un croissant sert de marque-page.",
+      "region": "Caisse des réveils confus",
+      "star": "Solde Flottant",
+      "legend": "Le comptable demanda à sa première cliente combien de dragons elle avait rêvés. Six, disait-elle. Elle se rappelait aussi un jardin qui contenait un dragon de plus et un dragon de moins, selon la porte utilisée. Le comptable inscrivit six à gauche, puis passa sa soirée à examiner la colonne de droite. À la fin, il traça une ligne en travers de la page pour écrire le jardin. Les comptes n'étaient pas plus justes, mais il avait enfin la place de dessiner les arbres.",
+      "trivia": "Une caisse fictive n’inscrit les rêves en pièces entières que si le dormeur s’en souvient jusqu’au bout. Les morceaux restent dans une pochette « à retrouver ».",
+      "anecdote": "Pour le comptable, le dragon de trop est une dépense de sommeil autorisée.",
+      "alt": "Registre ouvert avec lignes de compte asymétriques ; un croissant sert de marque-page.",
+      "paths": "M12 35 Q30 24 48 39 Q66 24 89 31 L92 73 Q65 66 49 81 Q31 73 10 78 Z M48 39 L49 81 M16 45 Q32 38 41 47 M17 55 Q30 48 42 57 M16 66 Q30 61 42 68 M55 46 Q72 37 83 41 M56 57 Q76 47 85 53 M58 67 Q71 57 83 63 M77 19 Q83 11 93 17 Q84 19 85 28 Q78 25 77 19 M92 72 L95 83 89 91 82 83",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        48,
+        39
+      ]
+    },
+    {
+      "name": "Accordeur de tonnerre",
+      "latin": "Tonitrui Modulator",
+      "summary": "Il répare les orages qui se trompent de note quand ils éclatent.",
+      "visual": "Diapason incliné face à un éclair large et un petit marteau en bas.",
+      "region": "Atelier de la foudre de chambre",
+      "star": "Fourche Éclatante",
+      "legend": "L'accordeur ouvrit la fenêtre à l'heure prévue ; l'orage attendait de l'autre côté avec deux éclairs minuscules. Le premier sonnait clair, le second claquait comme une casserole. Il essaya de limer le bruit, mais le bruit s'enroula autour du diapason. Dans la rue, quelqu'un ouvrit une casserole pour se protéger de la pluie. L'accordeur se rendit alors compte qu'il n'avait pas à forcer les éclairs à chanter ensemble. Il les envoya jouer tantôt l'un, tantôt l'autre, ce qui fit battre la pluie comme un duo.",
+      "trivia": "À l’atelier fictif, on ne prête le diapason que lorsqu’il fait beau. Quand un nuage a besoin d’un accord urgent, la casserole reste le meilleur intermédiaire.",
+      "anecdote": "Le deuxième éclair a signé son contrat d’orchestre avec un grand bruit de tôle.",
+      "alt": "Diapason incliné face à un éclair large et un petit marteau en bas.",
+      "paths": "M18 14 L28 13 37 47 Q39 55 45 55 Q50 53 48 46 L38 11 47 8 59 45 Q61 59 57 64 L66 88 57 92 46 66 Q32 64 26 49 Z M74 17 L87 13 82 30 96 28 83 51 87 53 71 70 74 51 64 51 75 33 68 34 Z M9 70 L20 61 29 69 21 78 18 75 10 86 6 82 14 73 Z",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        83,
+        51
+      ]
+    },
+    {
+      "name": "Peintre de nuit",
+      "latin": "Pictor Noctis",
+      "summary": "Un peintre couvre les lampadaires pour laisser réapparaître les étoiles.",
+      "visual": "Chevalet de biais, palette au sol, pinceau en diagonale découvrant trois petits points.",
+      "region": "Faubourg des ombres patientes",
+      "star": "Pinceau de Minuit",
+      "legend": "Le peintre avait pour mission de remettre une nuit sous le ciel du faubourg. Il demanda à la mairie un grand pot de noir, mais le noir se voyait à peine à côté des lampadaires. Il essaya alors de ne peindre qu'une ombre, juste sous un banc. Dès que la peinture sécha, on y vit trois étoiles. Les voisins se mirent à discuter du nombre d'ombres nécessaires. On commença par préserver un petit espace où chacun pouvait venir voir le ciel sans courir au milieu de la route.",
+      "trivia": "Le faubourg imaginaire lave les pinceaux dans de l’eau qui semble sombre mais ne tache rien. Il les sèche sur le fil le plus éloigné du jour.",
+      "anecdote": "Le peintre reçut une médaille peinte sur le dos, pour qu’elle ne brille pas trop.",
+      "alt": "Chevalet de biais, palette au sol, pinceau en diagonale découvrant trois petits points.",
+      "paths": "M22 18 L70 23 67 63 20 60 Z M24 63 L16 89 8 92 M67 64 L76 91 83 92 M46 62 L47 91 M14 64 L73 67 M11 75 Q22 71 31 81 Q31 88 18 88 Q10 87 11 75 M26 79 L24 83 M56 52 L84 22 91 26 61 58 M84 22 L89 14 96 9 96 19 91 26 M32 26 L36 23 M38 39 L40 37 M58 30 L62 28",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        84,
+        22
+      ]
+    },
+    {
+      "name": "Réparateur d’arc-en-ciel",
+      "latin": "Iris Sartor",
+      "summary": "Il raccommode les arcs cassés avec une poignée de ratures de couleur.",
+      "visual": "Trois arcs décalés fendus au sommet, raccordés par un fil et une aiguille basse.",
+      "region": "Boutique des couleurs de rechange",
+      "star": "Ourlet Indigo",
+      "legend": "L'arc-en-ciel était fendu au milieu et laissait passer une couleur qu'on n'avait pas commandée. Le réparateur proposa un raccord invisible, mais une cliente remarqua que la fissure donnait enfin un endroit où suspendre les gouttes. On cousit donc le bord sans le recouvrir. Au premier gros orage, le ciel fit sécher ses gouttes sur l’ourlet et la ville leva la tête pour examiner ce petit travail. Le réparateur se mit à laisser un fil visible sur toutes ses réparations, afin qu'on sache qu'une seconde chance avait eu lieu.",
+      "trivia": "Dans la boutique fictive, la bobine indigo est vendue à l’ombre. Les autres couleurs paient moitié prix si elles viennent avec leur propre moyen de repartir.",
+      "anecdote": "Le fil de la première réparation traînait encore dans le tiroir des anciennes pluies.",
+      "alt": "Trois arcs décalés fendus au sommet, raccordés par un fil et une aiguille basse.",
+      "paths": "M9 73 Q15 23 42 16 L46 21 M56 16 Q85 17 95 73 M16 75 Q26 34 44 27 M58 29 Q80 32 87 75 M24 79 Q34 44 46 40 M58 42 Q73 46 80 80 M44 17 L56 23 47 29 58 33 47 40 57 43 M59 44 Q54 55 66 58 Q85 63 65 76 M64 76 L46 94 44 91 63 72 Z M48 89 L50 86",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        57,
+        33
+      ]
+    },
+    {
+      "name": "Inspecteur des siestes",
+      "latin": "Somniculorum Censor",
+      "summary": "Il contrôle qu'une sieste sait encore s'interrompre sans se fatiguer.",
+      "visual": "Petit carnet et loupe au-dessus d’un coussin bombé, crayon couché à côté.",
+      "region": "Dortoir des inspecteurs",
+      "star": "Tampon Paupière",
+      "legend": "L'inspecteur des siestes arriva à quatorze heures pour vérifier les coussins. Il posa son carnet, tâta la douceur du premier et s'allongea deux minutes afin de mesurer la durée réglementaire. À quinze heures, la secrétaire le trouva endormi au milieu du registre. Elle ne le réveilla pas. Elle tamponna le coussin « très conforme » et vérifia ensuite que la porte grinçait assez peu pour ne pas rappeler le travail. Le lendemain, l’inspecteur inscrivit une observation : les inspections réussies ne se racontent pas toutes en détail.",
+      "trivia": "Dans ce dortoir imaginaire, une sieste réussie ne dure pas plus longtemps que son souvenir. L’inspecteur commence par compter les coussins plutôt que les dormeurs.",
+      "anecdote": "Le crayon du registre est le seul outil qu’on range couché, par solidarité.",
+      "alt": "Petit carnet et loupe au-dessus d’un coussin bombé, crayon couché à côté.",
+      "paths": "M12 58 Q32 48 49 55 Q65 51 82 59 L87 66 91 81 Q76 91 61 85 L41 89 Q23 90 10 81 L16 68 Z M12 78 Q34 76 48 81 Q68 76 87 78 M53 15 L85 18 86 45 65 50 50 43 Z M58 23 L77 26 M57 30 L80 33 M58 39 L74 41 M19 30 Q19 21 28 20 Q40 17 45 26 Q51 39 39 45 Q28 49 21 42 Z M39 45 L53 60 59 56 45 39",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        28,
+        20
+      ]
+    }
+  ]
+}

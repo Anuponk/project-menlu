@@ -19,6 +19,13 @@ function restorable(e,now){
   (e.version==='unknown'||/^\d{1,3}\.\d{1,3}\.\d{1,3}\+\d{1,9}$/.test(e.version))&&
   Number.isFinite(Date.parse(e.at))&&Date.parse(e.at)>now-86400000&&Date.parse(e.at)<=now+300000;
 }
+export function saveFailureKind(errorCode){
+ const code=String(errorCode??'');
+ if(!code||/^unknown$/i.test(code))return null;
+ if(code==='CLOUD_NETWORK')return 'network';
+ if(code==='42501'||/^PGRST30[123]$/.test(code)||/AUTH|SESSION/.test(code))return 'auth';
+ return 'conflict';
+}
 export function mapCloudDiagnostic(event,details={}){
  if(event==='canonical_victory_failed'||event==='legacy_victory_pending'){
   const failure=classifyCanonicalRecoveryError({code:details.errorCode});
@@ -33,7 +40,10 @@ export function mapCloudDiagnostic(event,details={}){
   outbox_preservation_failed:'outbox_capture_failed'}[event];
  if(!code&&!(event==='hydration_reconciliation'&&details.result==='blocked'))return null;
  const reason=pick(kinds,details.kind,pick(kinds,details.reason,'unknown'));
- const kind=/quota/.test(String(details.reason||''))?'quota':/storage|backup|install/.test(String(details.reason||''))?'storage':/conflict|balance|ledger/.test(String(details.reason||''))?'conflict':reason;
+// #1010: a failed save carries a reliable error code: no answer (CLOUD_NETWORK),
+ // a session refusal or a server refusal. Keep that distinction instead of 'unknown'.
+ const writeKind=event==='flush_failed'?saveFailureKind(details.errorCode):null;
+ const kind=/quota/.test(String(details.reason||''))?'quota':/storage|backup|install/.test(String(details.reason||''))?'storage':/conflict|balance|ledger/.test(String(details.reason||''))?'conflict':writeKind||reason;
  return {code:code||'hydration_blocked',stage:pick(stages,details.stage,event.startsWith('flush_')?'sync_write':event.includes('outbox')?'outbox_retry':'reconciliation'),kind};
 }
 export function createDiagnosticReporter({storage,context,send,uuid=()=>crypto.randomUUID(),now=Date.now,
@@ -130,9 +140,25 @@ export function createDiagnosticReporter({storage,context,send,uuid=()=>crypto.r
  return {capture,flush,pending:()=>queue.length,refresh(){try{bind();arm()}catch{}},
   clear(){if(timer!==null)cancel(timer);timer=null;queue=[];muted=false;attempts=0;nextAt=0;seen.clear();persist()}};
 }
+// #962: runtime errors were all recorded as kind `unknown`; a full device storage
+// (production, 22/11) stayed invisible. Only the standard error name and a few fixed
+// browser network messages are read, and only the category leaves the device.
+const QUOTA_ERRORS=new Set(['QuotaExceededError','NS_ERROR_DOM_QUOTA_REACHED']);
+const STORAGE_ERRORS=new Set(['InvalidStateError','UnknownError','DataError','VersionError','DataCloneError','ReadOnlyError','TransactionInactiveError','NotReadableError']);
+const NETWORK_MESSAGES=new Set(['Failed to fetch','NetworkError when attempting to fetch resource.','Load failed','Network request failed']);
+export function diagnosticErrorKind(error){
+ try{
+  if(!error||typeof error!=='object')return 'unknown';
+  const name=typeof error.name==='string'?error.name:'';
+  if(QUOTA_ERRORS.has(name)||error.code===22||error.code===1014)return 'quota';
+  if(STORAGE_ERRORS.has(name))return 'storage';
+  if(name==='NetworkError'||(name==='TypeError'&&NETWORK_MESSAGES.has(error.message)))return 'network';
+ }catch{}
+ return 'unknown';
+}
 export function installDiagnosticListeners(target,reporter){
- const error=event=>{try{reporter.capture(event.target!==target&&['SCRIPT','LINK','IMG'].includes(event.target?.tagName)?'resource_failed':'runtime_exception',{stage:'runtime'})}catch{}};
- const rejection=()=>{try{reporter.capture('unhandled_rejection',{stage:'runtime'})}catch{}};
+ const error=event=>{try{const resource=event.target!==target&&['SCRIPT','LINK','IMG'].includes(event.target?.tagName);reporter.capture(resource?'resource_failed':'runtime_exception',resource?{stage:'runtime'}:{stage:'runtime',kind:diagnosticErrorKind(event.error)})}catch{}};
+ const rejection=event=>{try{reporter.capture('unhandled_rejection',{stage:'runtime',kind:diagnosticErrorKind(event?.reason)})}catch{}};
  target.addEventListener('error',error,true);target.addEventListener('unhandledrejection',rejection);
  const reconnect=()=>{try{reporter.refresh()}catch{}};target.addEventListener('online',reconnect);
  return ()=>{target.removeEventListener('error',error,true);target.removeEventListener('unhandledrejection',rejection);target.removeEventListener('online',reconnect)};

@@ -1,4 +1,5 @@
-import {playerSyncStatus} from './cockpit-dates.js';
+import {createTranslator} from './i18n.js';
+import {playerHealth} from './player-health.js';
 import {buildIncidentInvestigation} from './incident-investigation.js';
 import {registeredPlayers} from './cockpit-sessions.js';
 
@@ -6,6 +7,18 @@ const states=new WeakMap();
 const rows=value=>Array.isArray(value)?value:[];
 const record=value=>!!value&&typeof value==='object'&&!Array.isArray(value);
 const records=value=>rows(value).filter(record);
+// #962: bounded device storage health carried by outbox alerts (buckets and category only).
+const adminT=createTranslator().t;
+export function storageAlertLine(alert,t=adminT){
+ const kb=Number(alert?.storage_kb),ratio=Number(alert?.storage_ratio),error=alert?.storage_error;
+ const parts=[];
+ if(alert?.storage_kb!=null&&Number.isFinite(kb)){
+  const size=kb>=1024?t('admin.storage.mb',{value:(kb/1024).toFixed(1).replace('.',',')}):t('admin.storage.kb',{value:kb});
+  parts.push(alert?.storage_ratio!=null&&Number.isFinite(ratio)?t('admin.storage.sizeShare',{size,ratio}):t('admin.storage.size',{size}));
+ }
+ if(error==='quota')parts.push(t('admin.storage.quota'));else if(error==='storage')parts.push(t('admin.storage.failed'));
+ return parts.join(' · ');
+}
 export function observedCount(value){
  if(!['number','string'].includes(typeof value)||(typeof value==='string'&&!value.trim()))return null;
  const n=Number(value);return Number.isSafeInteger(n)&&n>=0?n:null;
@@ -57,8 +70,9 @@ export function buildAnalyticsDashboard({product=null,quests=null,health=null,pl
  }
  journey.sort((a,b)=>b.signals.length-a.signals.length||(b.started??-1)-(a.started??-1)||a.ordinal-b.ordinal);
  const population=rows(players).filter(p=>p?.player_type==='authenticated'&&typeof p.player_key==='string'&&p.player_key.startsWith('u:'));
- const playerStates=population.map(player=>{const status=playerSyncStatus(observations?.players?.[player.player_key],{now});return {key:player.player_key,label:player.display_name||player.player_label||'Joueur inscrit',state:status.state,icon:status.icon,statusLabel:status.label}});
- const priority=playerStates.filter(p=>['failure','pending'].includes(p.state)).sort((a,b)=>(a.state==='failure'?0:1)-(b.state==='failure'?0:1));
+ // #708: last known health per player (lumen_admin_player_health), freshness apart.
+ const playerStates=population.map(player=>{const status=playerHealth(observations?.players?.[player.player_key],{now});return {key:player.player_key,label:player.display_name||player.player_label||'Joueur inscrit',state:status.state,icon:status.icon,statusLabel:status.label,reason:status.reasons[0],freshness:status.freshness}});
+ const priority=playerStates.filter(p=>['trouble','pending'].includes(p.state)).sort((a,b)=>(a.state==='trouble'?0:1)-(b.state==='trouble'?0:1));
  const incidentModel=buildIncidentInvestigation(health?.diagnostics);
  return {
   days,healthDays:Math.min(90,Math.max(1,observedCount(days)??7)),now,productAvailable:!!product,questsAvailable:!!quests,healthAvailable:!!health,
@@ -68,7 +82,7 @@ export function buildAnalyticsDashboard({product=null,quests=null,health=null,pl
   milestones:records(quests?.funnel).map(row=>({label:String(row.label||'Jalon'),players:observedCount(row.players),uninstrumented:/tutoriel|apprentissage/i.test(row.label||'')})),
   daily:records(product?.daily).map(row=>({date:String(row.activity_date||''),players:observedCount(row.players)})).filter(row=>/^\d{4}-\d{2}-\d{2}$/.test(row.date)).sort((a,b)=>a.date.localeCompare(b.date)).slice(-30),
   technical:{affected:observedCount(health?.affected_players),stalled:observedCount(health?.stalled_players),pending:observedCount(health?.outbox?.pending_players),
-   critical:observedCount(health?.outbox?.critical_players),freshPending:observedCount(health?.outbox?.fresh_pending_players),freshCritical:observedCount(health?.outbox?.fresh_critical_players),failures:observedCount(health?.failures),conflicts:observedCount(health?.blocked),
+   critical:observedCount(health?.outbox?.critical_players),storagePressure:observedCount(health?.outbox?.storage_pressure_players),freshPending:observedCount(health?.outbox?.fresh_pending_players),freshCritical:observedCount(health?.outbox?.fresh_critical_players),failures:observedCount(health?.failures),conflicts:observedCount(health?.blocked),
    reasons:records(health?.by_reason).map(r=>({label:Object.hasOwn(reasons,r.reason)?reasons[r.reason]:'Autre cause',count:observedCount(r.count)})),
    versions:[...records(health?.by_version).reduce((map,r)=>{const label=version(r.version),count=observedCount(r.count);if(count!==null)map.set(label,(map.get(label)||0)+count);return map},new Map())].map(([label,count])=>({label,count})),
    signatures:incidentModel.signatures.slice().sort((a,b)=>b.occurrences-a.occurrences),priority,
@@ -173,6 +187,7 @@ export function renderAnalyticsDashboard(hosts,model,{authorized=()=>false,onAct
   card(metrics,'Joueurs avec hydratation non résolue > 15 min',model.technical.stalled,'État non résolu connu, même si son début est plus ancien.');
   card(metrics,'Joueurs signalant un risque local',model.technical.critical,'Signal critique de conservation locale ; perte non établie.');
   card(metrics,'Risques locaux signalés récemment',model.technical.freshCritical,'Dernier signal critique reçu depuis moins de 15 minutes.');
+  card(metrics,adminT('admin.storage.cardTitle'),model.technical.storagePressure,adminT('admin.storage.cardHint'));
   if(!model.healthAvailable)notice(technical,'Source technique indisponible : les zéros ne peuvent pas être supposés.','warning');
   notice(technical,'Hydratation : '+model.healthDays+' jour(s) glissants. Files : état connu hors filtre de période. Diagnostics facultatifs : '+Math.min(7,model.healthDays)+' jour(s) maximum, échantillon incomplet. Les populations se recoupent et ne s’additionnent pas.');
   const queues=group(technical,'Files nécessitant une vérification');
@@ -183,17 +198,18 @@ export function renderAnalyticsDashboard(hosts,model,{authorized=()=>false,onAct
    row.append(element(technical.ownerDocument,'small',alert.fresh===true?'Signal de moins de 15 minutes':'Signal ancien ou fraîcheur inconnue'));
    row.append(element(technical.ownerDocument,'strong',label+' · '+number(observedCount(alert.pending))+' opération(s)'),element(technical.ownerDocument,'span',version(alert.version)));
    const stamp=Date.parse(alert.since);
+   const storageLine=storageAlertLine(alert);if(storageLine)row.append(element(technical.ownerDocument,'span',storageLine));
    if(Number.isFinite(stamp)){const date=element(technical.ownerDocument,'time','Plus ancienne opération signalée : '+new Date(stamp).toLocaleString('fr-FR'));date.dateTime=new Date(stamp).toISOString();date.title=date.dateTime;row.append(date)}
    queues.append(row);
   }
   notice(queues,'État envoyé par les appareils, pouvant être ancien. Ces alertes ne donnent pas l’identité du compte ; aucun rapprochement avec un joueur n’est inventé.');
   const players=group(technical,'Joueurs à examiner');
   if(!model.technical.observationsAvailable)notice(players,'Les observations individuelles sont indisponibles.');
-  else if(!model.technical.priority.length)notice(players,'Aucun problème récent ou attente récente dans cet annuaire borné. Ce constat ne couvre pas tous les joueurs ni les appareils hors ligne.');
-  for(const player of model.technical.priority.slice(0,12))action(players,player.label+' · '+player.icon+' '+player.statusLabel,{type:'player',key:player.key},options);
-  notice(players,number(model.technical.observedPlayers)+' inscrit(s) dans l’annuaire chargé · '+number(model.technical.unknownPlayers)+' état(s) ancien(s) ou inconnu(s).');
+  else if(!model.technical.priority.length)notice(players,adminT('admin.dashboard.noPriority'));
+  for(const player of model.technical.priority.slice(0,12))action(players,adminT('admin.dashboard.priority',{label:player.label,icon:player.icon,state:player.statusLabel,reason:player.reason||'',freshness:player.freshness}),{type:'player',key:player.key},options);
+  notice(players,adminT('admin.dashboard.observed',{count:number(model.technical.observedPlayers),unknown:number(model.technical.unknownPlayers)}));
   action(players,'Voir les joueurs en attente',{type:'players',state:'pending'},options);
-  action(players,'Voir les problèmes signalés',{type:'players',state:'failure'},options);
+  action(players,adminT('admin.dashboard.trouble'),{type:'players',state:'trouble'},options);
   const split=element(technical.ownerDocument,'div',undefined,'analytics-columns');technical.append(split);
   bars(group(split,'Causes d’échec enregistrées'),model.technical.reasons,model.healthAvailable?'Aucune cause enregistrée dans la réponse disponible.':'Causes indisponibles.');
   bars(group(split,'Échecs enregistrés par version'),model.technical.versions,model.healthAvailable?'Aucune version renseignée dans la réponse disponible.':'Versions indisponibles.');

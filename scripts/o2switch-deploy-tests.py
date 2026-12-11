@@ -16,22 +16,38 @@ spec = importlib.util.spec_from_file_location("ci_status", ROOT / "scripts/o2swi
 ci = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(ci)
 SHA = "a" * 40
-PUBLIC_PAGES = ("mentions-legales.html", "confidentialite.html", "cgv.html", "supprimer-compte.html", "decouvrir.html", "comment-jouer.html", "apprendre-constellations.html", "robots.txt", "sitemap.xml")
+REPOSITORY_ID = 1401296378
+PUBLIC_PAGES = ("mentions-legales.html", "confidentialite.html", "cgv.html", "supprimer-compte.html", "legal-notice.html", "privacy-policy.html", "terms-of-sale.html", "delete-account.html", "decouvrir.html", "discover.html", "descubrir.html", "comment-jouer.html", "how-to-play.html", "como-jugar.html", "apprendre-constellations.html", "learn-constellations.html", "constellations/index.html", "constellations/en.html", "aviso-legal.html", "politica-privacidad.html", "condiciones-venta.html", "eliminar-cuenta.html", "aprender-constelaciones.html", "constellations/es.html", "manifest-en.webmanifest", "manifest-es.webmanifest", "robots.txt", "sitemap.xml")
 
 
 def runs():
     return [dict(id=i, path=".github/workflows/" + name, status="completed", conclusion="success",
                  head_sha=SHA, head_branch="main", event="push",
-                 head_repository={"full_name": "Anuponk/lumen"}) for i, name in enumerate(sorted(ci.REQUIRED), 1)]
+                 head_repository={"id": REPOSITORY_ID, "full_name": "Anuponk/project-menlu"}) for i, name in enumerate(sorted(ci.REQUIRED), 1)]
 
 
 class Gates(unittest.TestCase):
     def test_all_required(self):
         self.assertEqual(ci.check_runs(runs(), SHA)[0], 0)
 
+    def test_repository_identity_is_independent_of_its_name(self):
+        for name in ("Anuponk/lumen", "Anuponk/project-menlu", "Anuponk/renamed-again", None):
+            rows = runs()
+            for row in rows:
+                row["head_repository"]["full_name"] = name
+            self.assertEqual(ci.check_runs(rows, SHA)[0], 0)
+
+    def test_missing_or_wrong_repository_id_fails_closed(self):
+        for repository in (None, {}, {"full_name": "Anuponk/project-menlu"}, {"id": REPOSITORY_ID + 1}):
+            rows = runs()
+            rows[0]["head_repository"] = repository
+            self.assertEqual(ci.check_runs(rows, SHA)[0], 75)
+
     def test_status_check_authenticates_when_a_token_is_present(self):
         seen = []
         def refuse(request, timeout):
+            self.assertTrue(request.full_url.startswith(
+                f"https://api.github.com/repositories/{REPOSITORY_ID}/commits/"))
             seen.append(request.get_header("Authorization"))
             raise OSError("fixture stop")
         original, ci.urllib.request.urlopen = ci.urllib.request.urlopen, refuse
@@ -73,7 +89,7 @@ class Gates(unittest.TestCase):
 
     def test_reject_wrong_sha_pr_branch_or_fork(self):
         for key, value in (("head_sha", "b" * 40), ("head_branch", "dev"), ("event", "pull_request"),
-                           ("head_repository", {"full_name": "someone/lumen"})):
+                           ("head_repository", {"id": REPOSITORY_ID + 1, "full_name": "Anuponk/project-menlu"})):
             rows = runs()
             rows[0][key] = value
             self.assertNotEqual(ci.check_runs(rows, SHA)[0], 0)
@@ -88,30 +104,114 @@ class Gates(unittest.TestCase):
         base = "c" * 40
         merged = SHA
         pr = {"number": 663, "merged_at": "2026-11-12T20:00:00Z",
-              "merge_commit_sha": merged, "base": {"ref": "main", "sha": base},
-              "head": {"sha": head, "repo": {"full_name": ci.REPOSITORY}}}
+              "merge_commit_sha": merged, "base": {"ref": "main", "sha": base, "repo": {"id": REPOSITORY_ID}},
+              "head": {"sha": head, "repo": {"id": REPOSITORY_ID, "full_name": "Anuponk/project-menlu"}}}
+        trusted_run_repository = {"id": REPOSITORY_ID, "full_name": "Anuponk/renamed-again"}
+        run_repository = trusted_run_repository
+        names = {1: "ledger-sql", 3: "reconciliation", 5: "quality"}
+        verified_jobs = {run_id: [{"name": name, "status": "completed", "conclusion": "success"}]
+                         for run_id, name in names.items()}
+        jobs_by_run = verified_jobs.copy()
         def fetch(path):
             if path.endswith("/commits/" + merged):
                 return {"parents": [{"sha": base}]}
             if path.endswith("/commits/" + merged + "/pulls"):
                 return [pr]
+            if path.endswith("/attempts/1/jobs?per_page=100"):
+                run_id = int(path.split("/actions/runs/", 1)[1].split("/", 1)[0])
+                jobs = jobs_by_run[run_id]
+                return {"total_count": len(jobs), "jobs": jobs}
             if "actions/runs?" in path:
                 return {"workflow_runs": [
                     {"id": i, "path": ".github/workflows/" + name,
                      "status": "completed", "conclusion": "success",
                      "head_sha": head, "event": "pull_request",
-                     "head_repository": {"full_name": ci.REPOSITORY}}
+                     "head_repository": run_repository}
                     for i, name in enumerate(sorted(ci.PR_REQUIRED), 1)]}
             raise AssertionError(path)
         self.assertEqual(ci.validated_merged_pr(merged, fetch)[0], 0)
+        scope_skipped = {"name": "scope", "status": "completed", "conclusion": "skipped"}
+        for run_id, name in names.items():
+            for bad_jobs in (
+                [],
+                [{"name": name + "-deferred", "status": "completed", "conclusion": "skipped"}, scope_skipped],
+                [{"name": name, "status": "completed", "conclusion": "skipped"}, scope_skipped],
+                [{"name": name, "status": "completed", "conclusion": "failure"}],
+            ):
+                jobs_by_run[run_id] = bad_jobs
+                self.assertEqual(ci.validated_merged_pr(merged, fetch)[0], 1)
+            jobs_by_run[run_id] = verified_jobs[run_id]
+        # Historic presentation-only PRs skipped both suites after base classification.
+        scope_ok = {"name": "scope", "status": "completed", "conclusion": "success"}
+        for run_id in (1, 3):
+            jobs_by_run[run_id] = [scope_ok, {"name": names[run_id], "status": "completed", "conclusion": "skipped"}]
+        self.assertEqual(ci.validated_merged_pr(merged, fetch)[0], 0)
+        for run_repository in (None, {"full_name": "Anuponk/project-menlu"}, {"id": REPOSITORY_ID + 1}):
+            self.assertEqual(ci.validated_merged_pr(merged, fetch)[0], 75)
+        run_repository = trusted_run_repository
+        for field in ("base", "head"):
+            repo = pr[field]["repo"]
+            for bad_repo in (None, {}, {"id": REPOSITORY_ID + 1}):
+                pr[field]["repo"] = bad_repo
+                self.assertEqual(ci.validated_merged_pr(merged, fetch)[0], 1)
+            pr[field]["repo"] = repo
         pr["merge_commit_sha"] = "d" * 40
         self.assertEqual(ci.validated_merged_pr(merged, fetch)[0], 1)
+
+    def test_historical_pr_base_requires_exact_tested_tree_and_ancestry(self):
+        base, parent, head, tree = "c" * 40, "d" * 40, "b" * 40, "e" * 40
+        pr = {"number": 1062, "merged_at": "2026-11-27T09:40:52Z",
+              "merge_commit_sha": SHA, "base": {"ref": "main", "sha": base, "repo": {"id": REPOSITORY_ID}},
+              "head": {"sha": head, "repo": {"id": REPOSITORY_ID}}}
+        parents = [parent]
+        trees = {SHA: tree, head: tree}
+        ancestry = {(base, parent): "ahead", (parent, head): "ahead"}
+        conclusion = "success"
+        names = {1: "ledger-sql", 3: "reconciliation", 5: "quality"}
+        def fetch(path):
+            for commit_sha, commit_tree in trees.items():
+                if path.endswith("/commits/" + commit_sha):
+                    return {"parents": [{"sha": p} for p in parents], "commit": {"tree": {"sha": commit_tree}}}
+            if path.endswith("/commits/" + SHA + "/pulls"):
+                return [pr]
+            for pair, status in ancestry.items():
+                if path.endswith("/compare/" + "...".join(pair)):
+                    return {"status": status}
+            if path.endswith("/attempts/1/jobs?per_page=100"):
+                run_id = int(path.split("/actions/runs/", 1)[1].split("/", 1)[0])
+                return {"total_count": 1, "jobs": [{"name": names[run_id], "status": "completed", "conclusion": conclusion}]}
+            if "actions/runs?" in path:
+                return {"workflow_runs": [{"id": i, "path": ".github/workflows/" + name,
+                    "status": "completed", "conclusion": conclusion, "head_sha": head,
+                    "event": "pull_request", "head_repository": {"id": REPOSITORY_ID}}
+                    for i, name in enumerate(sorted(ci.PR_REQUIRED), 1)]}
+            raise AssertionError(path)
+        for shape in ([parent], [parent, head]):
+            parents[:] = shape
+            self.assertEqual(ci.validated_merged_pr(SHA, fetch)[0], 0)
+        for bad_tree in ("f" * 40, None, ""):
+            trees[head] = bad_tree
+            self.assertEqual(ci.validated_merged_pr(SHA, fetch)[0], 1)
+        trees[head] = tree
+        trees[SHA] = None
+        self.assertEqual(ci.validated_merged_pr(SHA, fetch)[0], 1)
+        trees[SHA] = tree
+        for pair in ancestry:
+            for bad_status in ("behind", "diverged", None):
+                ancestry[pair] = bad_status
+                self.assertEqual(ci.validated_merged_pr(SHA, fetch)[0], 1)
+            ancestry[pair] = "ahead"
+        parents[:] = [parent, "f" * 40]
+        self.assertEqual(ci.validated_merged_pr(SHA, fetch)[0], 1)
+        parents[:] = [parent]
+        conclusion = "failure"
+        self.assertEqual(ci.validated_merged_pr(SHA, fetch)[0], 1)
 
     def test_verified_regular_merge_reuses_green_pr_checks(self):
         base, head, merged = "c" * 40, "b" * 40, SHA
         pr = {"number": 808, "merged_at": "2026-11-18T20:08:07Z",
-              "merge_commit_sha": merged, "base": {"ref": "main", "sha": base},
-              "head": {"sha": head, "repo": {"full_name": ci.REPOSITORY}}}
+              "merge_commit_sha": merged, "base": {"ref": "main", "sha": base, "repo": {"id": REPOSITORY_ID}},
+              "head": {"sha": head, "repo": {"id": REPOSITORY_ID, "full_name": "Anuponk/project-menlu"}}}
         outcome = {"conclusion": "success"}
         parents = [base, head]
         def fetch(path):
@@ -119,12 +219,17 @@ class Gates(unittest.TestCase):
                 return {"parents": [{"sha": value} for value in parents]}
             if path.endswith("/commits/" + merged + "/pulls"):
                 return [pr]
+            if path.endswith("/attempts/1/jobs?per_page=100"):
+                run_id = int(path.split("/actions/runs/", 1)[1].split("/", 1)[0])
+                check = {1: "ledger-sql", 3: "reconciliation", 5: "quality"}[run_id]
+                return {"total_count": 1, "jobs": [
+                    {"name": check, "status": "completed", "conclusion": "success"}]}
             if "actions/runs?" in path:
                 return {"workflow_runs": [
                     {"id": i, "path": ".github/workflows/" + name,
                      "status": "completed", "conclusion": outcome["conclusion"],
                      "head_sha": head, "event": "pull_request",
-                     "head_repository": {"full_name": ci.REPOSITORY}}
+                     "head_repository": {"id": REPOSITORY_ID, "full_name": "Anuponk/project-menlu"}}
                     for i, name in enumerate(sorted(ci.PR_REQUIRED), 1)]}
             raise AssertionError(path)
         self.assertEqual(ci.validated_merged_pr(merged, fetch)[0], 0)
@@ -181,7 +286,9 @@ class Publisher(unittest.TestCase):
         self.git("commit", "-m", "baseline")
         self.old = self.git("rev-parse", "HEAD").strip()
         for name in PUBLIC_PAGES + ("internal-preview.html",):
-            (self.source / name).write_text("Reviewed page: " + name)
+            page = self.source / name
+            page.parent.mkdir(parents=True, exist_ok=True)
+            page.write_text("Reviewed page: " + name)
         (self.source / ".well-known").mkdir()
         self.debug_dal = [{"relation": ["delegate_permission/common.handle_all_urls"],
                            "target": {"namespace": "android_app", "package_name": "fr.nopuna.lumen.debug",
@@ -214,7 +321,10 @@ elif [[ "$endpoint" == *'/src/'* ]]; then
 elif [[ "$endpoint" == *'/admin/analytics?'* ]]; then
  [[ "${TEST_ADMIN_FORBIDDEN:-0}" != 1 ]] || exit 22
  cat "$HOME/lumen.nopuna.fr/index.html"
-elif [[ "$endpoint" == *'.html?'* || "$endpoint" == *'.txt?'* || "$endpoint" == *'.xml?'* ]]; then
+elif [[ "$endpoint" == *'/constellations?'* ]]; then
+ [[ "${TEST_CONSTELLATIONS_FORBIDDEN:-0}" != 1 ]] || exit 22
+ cat "$HOME/lumen.nopuna.fr/constellations/index.html"
+elif [[ "$endpoint" == *'.html?'* || "$endpoint" == *'.txt?'* || "$endpoint" == *'.xml?'* || "$endpoint" == *'.webmanifest?'* ]]; then
  [[ "${TEST_PAGE_FORBIDDEN:-0}" != 1 ]] || exit 22
  asset="${endpoint#https://lumen.nopuna.fr/}"
  cat "$HOME/lumen.nopuna.fr/${asset%%\\?*}"
@@ -270,6 +380,13 @@ fi
             self.assertEqual((self.target / name).stat().st_mode & 0o777, 0o644)
         self.assertFalse((self.target / "internal-preview.html").exists())
 
+    def test_directory_index_unavailable_at_public_route_rolls_back(self):
+        self.env["TEST_CONSTELLATIONS_FORBIDDEN"] = "1"
+        result = self.publish()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual((self.target / "index.html").read_text(), "original site")
+        self.assertFalse((self.target / "constellations").exists())
+
     def test_dal_published_with_correct_certificate_and_other_app_preserved(self):
         existing = [{"relation": ["delegate_permission/common.handle_all_urls"],
                      "target": {"namespace": "android_app", "package_name": "org.example.another",
@@ -301,7 +418,9 @@ fi
         # Unversioned static site: exercise activation, not the same-SHA no-op.
         (self.target / ".lumen-release-sha").unlink()
         for name in PUBLIC_PAGES:
-            (self.target / name).write_text("stale candidate")
+            page = self.target / name
+            page.parent.mkdir(parents=True, exist_ok=True)
+            page.write_text("stale candidate")
         self.env["TEST_HTTP_SHA"] = self.old
         result = self.publish(self.old)
         self.assertEqual(result.returncode, 0, result.stderr + result.stdout)

@@ -1,0 +1,210 @@
+{
+  "title": "Voix et chœurs",
+  "identity": "Rose de joue chauffée et lavande de tenture. Ici l'instrument, c'est le souffle : des silhouettes ouvertes vers le haut, des arcs qui portent et beaucoup de noir entre deux phrases, pour qu'on entende la reprise d'air.",
+  "colors": [
+    "#F7A0C8",
+    "#B7A4FF"
+  ],
+  "constellations": [
+    {
+      "name": "Les Trois Rangs du chœur",
+      "latin": "Chorus Triplex",
+      "summary": "Neuf silhouettes en gradins qui respirent au même moment.",
+      "visual": "Trois rangées étagées de choristes en robe triangulaire, quatre devant, trois au milieu, deux en haut, sur une ligne de scène.",
+      "region": "La Salle des Nuits longues · gradin des Souffles (imaginaire)",
+      "star": "Voix-du-Milieu",
+      "legend": "Le chœur comptait neuf chanteurs et aucun ne voulait se tenir derrière. On essaya une ligne droite : elle dépassait de la scène. On essaya un cercle : personne ne voyait la cheffe. Alors la plus jeune proposa les gradins, à condition de changer de rang à chaque morceau. Le soir du concert, ils montèrent et descendirent si souvent que le public crut à une danse. La dernière note fut tenue par celui du milieu, qui n'avait pas bougé et ne sut jamais pourquoi on l'applaudissait autant.",
+      "trivia": "Dans cet atlas imaginaire, un chœur est dit « accordé » quand ses neuf étoiles clignent ensemble. La cheffe d'aurore compte alors jusqu'à trois avant d'oser lever la main.",
+      "anecdote": "Anecdote imaginaire : le neuvième choriste chante toujours une syllabe en avance, par politesse.",
+      "alt": "Trois rangées étagées de choristes en robe triangulaire, quatre devant, trois au milieu, deux en haut, sur une ligne de scène.",
+      "paths": "M6 88 L94 88 M14 88 L22 72 L30 88 M22 72 L25 67 L22 62 L19 67 Z M32 88 L40 72 L48 88 M40 72 L43 67 L40 62 L37 67 Z M52 88 L60 72 L68 88 M60 72 L63 67 L60 62 L57 67 Z M70 88 L78 72 L86 88 M78 72 L81 67 L78 62 L75 67 Z M23 62 L31 46 L39 62 M31 46 L34 41 L31 36 L28 41 Z M42 62 L50 46 L58 62 M50 46 L53 41 L50 36 L47 41 Z M61 62 L69 46 L77 62 M69 46 L72 41 L69 36 L66 41 Z M32 36 L40 20 L48 36 M40 20 L43 15 L40 10 L37 15 Z M52 36 L60 20 L68 36 M60 20 L63 15 L60 10 L57 15 Z",
+      "focus": [
+        50,
+        36
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Portée des hirondelles",
+      "latin": "Hirundines in Lineis",
+      "summary": "Cinq fils, six oiseaux et une mélodie que personne n'a écrite.",
+      "visual": "Deux poteaux reliés par cinq fils légèrement détendus, six petits oiseaux perchés à des hauteurs différentes comme des notes.",
+      "region": "La Salle des Nuits longues · fil du Faubourg (imaginaire)",
+      "star": "Note-Perchée",
+      "legend": "Un accordeur de pianos rentrait chez lui quand il leva les yeux vers les fils du télégraphe. Six hirondelles s'y étaient posées, chacune sur un fil différent. Il sortit son carnet et recopia leur position comme on recopie une portée. Chez lui, il joua la phrase : elle était jolie, un peu bancale, et finissait en l'air. Le lendemain, les oiseaux avaient changé de place. Il revint chaque soir de septembre. On dit qu'il possède la seule symphonie dont la dernière page s'est envolée vers le sud.",
+      "trivia": "Dans la région imaginaire du Faubourg, on prétend qu'une hirondelle posée sur le fil du haut chante plus aigu. Les merles, jaloux, s'installent sur les gouttières pour faire les basses.",
+      "anecdote": "Anecdote imaginaire : la partition porte la mention « à jouer avant l'automne ».",
+      "alt": "Deux poteaux reliés par cinq fils légèrement détendus, six petits oiseaux perchés à des hauteurs différentes comme des notes.",
+      "paths": "M8 12 L8 94 M92 12 L92 94 M8 22 Q50 30 92 22 M8 34 Q50 42 92 34 M8 46 Q50 54 92 46 M8 58 Q50 66 92 58 M8 70 Q50 78 92 70 M20 25 Q24 16 28 25 L33 28 M34 49 Q38 40 42 49 L47 52 M48 38 Q52 29 56 38 L61 41 M60 61 Q64 52 68 61 L73 64 M72 25 Q76 16 80 25 L85 28 M26 73 Q30 64 34 73 L39 76 M2 94 L14 94 M86 94 L98 94",
+      "focus": [
+        52,
+        33
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Rossignol du dernier balcon",
+      "latin": "Luscinia Ultimi Podii",
+      "summary": "Un oiseau minuscule qui remplit la salle sans micro.",
+      "visual": "Petit oiseau de profil sur une branche, bec grand ouvert vers le haut, queue basse, aile repliée et deux notes qui s'échappent.",
+      "region": "La Salle des Nuits longues · poulailler du Paradis (imaginaire)",
+      "star": "Trille-Haute",
+      "legend": "Tout en haut du théâtre, là où les places sont les moins chères, un rossignol avait fait son nid dans un lustre éteint. Il écoutait les répétitions et retenait tout. Un soir, la soprano perdit sa voix au milieu du grand air. Le silence dura une mesure. Puis, du dernier balcon, la mélodie reprit, exacte, plus légère qu'avant. Personne ne vit le chanteur. La soprano salua quand même, la main tendue vers le plafond, et fit porter des graines dans le lustre jusqu'à la fin de la saison.",
+      "trivia": "Dans cette salle inventée, les spectateurs du dernier balcon ont un privilège : ils entendent la musique une seconde après tout le monde, et peuvent donc l'applaudir deux fois.",
+      "anecdote": "Anecdote imaginaire : le programme le mentionne sous le nom de « doublure, côté jardin ».",
+      "alt": "Petit oiseau de profil sur une branche, bec grand ouvert vers le haut, queue basse, aile repliée et deux notes qui s'échappent.",
+      "paths": "M30 62 Q26 44 44 40 Q52 28 62 32 L76 22 L67 35 L78 38 L64 42 Q68 58 48 66 Z M30 62 L10 80 L22 60 M40 50 Q50 45 57 54 Q48 61 40 56 M44 66 L43 76 M52 65 L54 76 M16 76 L86 76 M70 76 L82 66 M57 36 L60 36 M84 16 L84 5 L92 8 M84 16 L80 19 M94 32 L94 23",
+      "focus": [
+        60,
+        36
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Porte-voix du marché",
+      "latin": "Tuba Fori",
+      "summary": "Un cône de fer-blanc qui transforme les annonces en refrains.",
+      "visual": "Porte-voix conique tourné vers la droite, embouchure étroite, poignée dessous et deux arcs de son devant le pavillon.",
+      "region": "La Salle des Nuits longues · halle des Refrains (imaginaire)",
+      "star": "Criée-Claire",
+      "legend": "Au marché, la poissonnière criait ses prix dans un porte-voix cabossé. Un matin, le cône se mit à arranger ses phrases. « Trois sardines pour deux sous » en sortit sur un air de valse. La fromagère répondit, le fleuriste fit la tierce, et le boucher, qui avait une belle voix grave, tint la basse sans lâcher son couteau. Les clients n'achetaient plus rien : ils écoutaient. On dut convenir d'un entracte pour vendre les légumes, et d'un rappel, chaque samedi, pour les œufs.",
+      "trivia": "Dans la halle imaginaire des Refrains, les prix se donnent en notes. Un chou coûte une blanche ; pour un gigot, il faut chanter la gamme entière sans reprendre son souffle.",
+      "anecdote": "Anecdote imaginaire : le porte-voix refuse de transmettre les mauvaises nouvelles avant midi.",
+      "alt": "Porte-voix conique tourné vers la droite, embouchure étroite, poignée dessous et deux arcs de son devant le pavillon.",
+      "paths": "M10 44 L26 40 L76 16 L76 84 L26 60 L10 56 Z M26 40 L26 60 M76 16 Q66 50 76 84 M32 63 L36 82 L46 82 L43 68 M83 34 Q91 50 83 66 M89 24 Q100 50 89 76 M10 44 L4 42 L4 58 L10 56",
+      "focus": [
+        76,
+        16
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Yodel des deux versants",
+      "latin": "Iubilus Bimontanus",
+      "summary": "Un appel qui rebondit d'un sommet à l'autre et revient changé.",
+      "visual": "Deux pics enneigés séparés par une vallée en V, ligne brisée d'écho qui zigzague entre les sommets.",
+      "region": "La Salle des Nuits longues · col des Renvois (imaginaire)",
+      "star": "Premier-Écho",
+      "legend": "Deux bergers gardaient leurs bêtes sur deux montagnes face à face, trop loin pour se parler. L'un lança un appel, la voix cassée exprès entre le grave et l'aigu pour qu'elle porte. La montagne d'en face le renvoya, et l'autre berger y ajouta une note. L'appel revint avec trois notes, repartit avec quatre. Au soir, une chanson entière faisait la navette au-dessus de la vallée. Ils ne se sont jamais rencontrés. Mais chacun savait, à la façon dont l'écho rentrait, si l'autre avait passé une bonne journée.",
+      "trivia": "Au col imaginaire des Renvois, l'écho rend toujours une note de plus qu'il n'en a reçu. Les habitants évitent donc d'y crier leurs secrets, qui reviendraient complétés.",
+      "anecdote": "Anecdote imaginaire : les chèvres des deux versants bêlent en canon depuis ce jour.",
+      "alt": "Deux pics enneigés séparés par une vallée en V, ligne brisée d'écho qui zigzague entre les sommets.",
+      "paths": "M0 92 L22 36 L40 66 L50 82 L60 66 L78 28 L100 92 Z M15 54 L22 46 L29 53 M71 44 L78 38 L86 50 M24 30 L72 22 L30 14 L66 6 M40 66 L44 60 M60 66 L56 60",
+      "focus": [
+        22,
+        36
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Grenouille à gorge pleine",
+      "latin": "Rana Plenigula",
+      "summary": "Une soliste d'étang qui gonfle sa note avant de la lâcher.",
+      "visual": "Grenouille assise de profil sur une feuille, gros sac vocal rond sous le menton, patte arrière repliée et une note au-dessus.",
+      "region": "La Salle des Nuits longues · fosse des Nénuphars (imaginaire)",
+      "star": "Bulle-de-Ré",
+      "legend": "Les grenouilles de l'étang chantaient toutes ensemble et toutes faux, ce qui ne dérangeait personne. Une seule rêvait d'un solo. Elle s'entraîna la nuit, gonflant sa gorge comme on gonfle un ballon, jusqu'à tenir une note ronde et parfaite. Le soir du grand concert, elle prit sa respiration. La note sortit si pleine qu'elle fit des ronds dans l'eau jusqu'à l'autre rive. Les autres se turent, impressionnées. Puis elles reprirent, toujours aussi faux, mais cette fois autour d'elle.",
+      "trivia": "Dans la fosse imaginaire des Nénuphars, la justesse d'une note se vérifie en regardant l'eau. Si les ronds sont bien ronds, la grenouille peut saluer.",
+      "anecdote": "Anecdote imaginaire : son nénuphar est réservé à l'année, premier rang, côté roseaux.",
+      "alt": "Grenouille assise de profil sur une feuille, gros sac vocal rond sous le menton, patte arrière repliée et une note au-dessus.",
+      "paths": "M20 72 Q16 52 34 44 Q40 30 50 34 Q59 32 61 44 L64 47 M60 59 Q60 47 72 47 Q84 47 84 59 Q84 71 72 71 Q60 71 60 59 Z M66 70 L42 78 L20 72 M24 72 Q8 68 12 54 Q22 44 30 58 L27 78 L12 82 M50 75 L54 84 L63 84 M45 37 L49 37 M2 86 Q50 98 98 86 M90 34 L90 23 L97 26 M90 34 L86 37",
+      "focus": [
+        72,
+        47
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "L'Éventail de la diva",
+      "latin": "Flabellum Divae",
+      "summary": "Un éventail qui bat la mesure quand la voix se repose.",
+      "visual": "Éventail grand ouvert en demi-cercle, cinq brins qui rayonnent depuis le rivet, arc intérieur et deux fils de gland.",
+      "region": "La Salle des Nuits longues · loge des Grands Airs (imaginaire)",
+      "star": "Rivet-d'Or",
+      "legend": "La diva ne chantait jamais sans son éventail. On croyait à une coquetterie. En vérité, elle y avait fait peindre, brin après brin, les paroles qu'elle oubliait toujours. Un soir, un courant d'air le referma au milieu du troisième acte. Elle resta muette, puis improvisa une histoire de marin et de fromage qui n'avait rien à voir avec l'opéra. La salle pleura de rire, puis pleura tout court. Depuis, elle laisse l'éventail fermé un soir sur deux, pour voir ce que la mémoire invente.",
+      "trivia": "Dans la loge imaginaire des Grands Airs, un éventail ouvert d'un coup sec signifie « encore ». Ouvert lentement, il veut dire « le chef d'orchestre va trop vite ».",
+      "anecdote": "Anecdote imaginaire : le dernier brin porte seulement les mots « et ainsi de suite ».",
+      "alt": "Éventail grand ouvert en demi-cercle, cinq brins qui rayonnent depuis le rivet, arc intérieur et deux fils de gland.",
+      "paths": "M6 56 Q12 14 50 8 Q88 14 94 56 M50 86 L6 56 M50 86 L24 22 M50 86 L50 8 M50 86 L76 22 M50 86 L94 56 M28 71 Q34 50 50 46 Q66 50 72 71 M50 86 L45 98 M50 86 L55 98 M15 34 Q20 30 24 22 M76 22 Q80 30 85 34",
+      "focus": [
+        50,
+        86
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Berceuse au croissant",
+      "latin": "Nenia Lunulae",
+      "summary": "Un berceau qui se balance au rythme d'une chanson à mi-voix.",
+      "visual": "Croissant de lune en haut à gauche, berceau à capote sur patin courbe en bas à droite, un fil entre les deux et une petite étoile en losange.",
+      "region": "La Salle des Nuits longues · alcôve des Demi-Voix (imaginaire)",
+      "star": "Chut-d'Argent",
+      "legend": "La berceuse la plus ancienne du monde n'a que trois notes. Une grand-mère les chantait si bas que seule la lune les entendait vraiment. Pour mieux écouter, la lune descendit un peu chaque soir, jusqu'à pouvoir attacher un fil au berceau. Elle se mit à le balancer elle-même, à la bonne vitesse, ni trop ni trop peu. La grand-mère put enfin s'asseoir. Elles chantèrent à deux, l'une avec sa voix, l'autre avec sa lumière, et l'enfant dormit jusqu'au matin sans savoir laquelle avait commencé.",
+      "trivia": "Dans l'alcôve imaginaire des Demi-Voix, une berceuse réussie se reconnaît à ceci : celui qui la chante s'endort juste avant celui qui l'écoute.",
+      "anecdote": "Anecdote imaginaire : la troisième note est un bâillement, noté tel quel sur la partition.",
+      "alt": "Croissant de lune en haut à gauche, berceau à capote sur patin courbe en bas à droite, un fil entre les deux et une petite étoile en losange.",
+      "paths": "M46 4 Q6 14 16 50 Q22 64 38 64 Q22 34 46 4 Z M44 72 L86 72 L80 88 L50 88 Z M44 72 Q44 54 62 58 L62 72 M38 94 Q65 102 92 94 M50 88 L47 95 M80 88 L83 95 M38 64 L52 58 M78 28 L83 34 L78 40 L73 34 Z M92 50 L92 56",
+      "focus": [
+        78,
+        28
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "L'Écho de la grotte",
+      "latin": "Echo Speluncae",
+      "summary": "Une voûte de pierre qui garde les chansons et les rend plus tard.",
+      "visual": "Entrée de grotte en trois arches emboîtées, deux stalactites sous la voûte, sol plat et petite silhouette debout au centre.",
+      "region": "La Salle des Nuits longues · voûte des Reprises (imaginaire)",
+      "star": "Voix-Rendue",
+      "legend": "Une chanteuse entra dans la grotte pour s'abriter de la pluie et fredonna pour passer le temps. L'écho ne répondit pas. Vexée, elle chanta plus fort : toujours rien. Elle repartit au soleil. L'année suivante, un berger entendit, en passant devant la voûte, une voix de femme qui chantait un air inconnu. La grotte gardait les chansons un an avant de les rendre. Depuis, les gens du pays y déposent leurs airs préférés à l'automne, comme on met du vin en cave, et reviennent les écouter mûris.",
+      "trivia": "Sous cette voûte imaginaire, on reconnaît une bonne année à la tenue des notes longues. Les chansons de 1900 et quelques ont, paraît-il, un léger goût de noisette.",
+      "anecdote": "Anecdote imaginaire : une chanson à boire déposée par erreur est ressortie en cantique.",
+      "alt": "Entrée de grotte en trois arches emboîtées, deux stalactites sous la voûte, sol plat et petite silhouette debout au centre.",
+      "paths": "M0 92 L100 92 M6 92 Q6 18 50 12 Q94 18 94 92 M22 92 Q22 40 50 34 Q78 40 78 92 M38 92 Q38 62 50 58 Q62 62 62 92 M28 22 L32 36 L37 18 M62 15 L67 32 L71 19 M50 92 L50 78 M45 83 L55 83 M48 76 L50 72 L52 76 L50 78 Z",
+      "focus": [
+        50,
+        72
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Balcon de la sérénade",
+      "latin": "Maenianum Serenatae",
+      "summary": "Un balcon qui répond aux chansons en laissant tomber une fleur.",
+      "visual": "Fenêtre cintrée à meneau au-dessus d'un balcon à six balustres, deux consoles courbes dessous, une rose qui tombe et une note en bas à gauche.",
+      "region": "La Salle des Nuits longues · ruelle des Aubades (imaginaire)",
+      "star": "Rose-Lâchée",
+      "legend": "Chaque nuit, quelqu'un venait chanter sous ce balcon, et chaque nuit le balcon restait vide. Le chanteur ne se découragea pas. Il essaya l'opéra, la complainte, la chanson à répondre. Au bout d'un mois, une rose tomba. Il leva la tête : personne. Le rosier grimpant, lassé d'attendre lui aussi, avait décidé d'applaudir à sa manière. Le chanteur salua la plante, très bas. Il revient encore, dit-on, et le rosier fleurit maintenant en toute saison, ce qui étonne beaucoup les jardiniers et pas du tout les musiciens.",
+      "trivia": "Dans la ruelle imaginaire des Aubades, on juge une sérénade au nombre de fenêtres qui s'allument. Trois, c'est honorable ; sept, il faut songer à en faire son métier.",
+      "anecdote": "Anecdote imaginaire : les épines du rosier battent la mesure contre la rambarde.",
+      "alt": "Fenêtre cintrée à meneau au-dessus d'un balcon à six balustres, deux consoles courbes dessous, une rose qui tombe et une note en bas à gauche.",
+      "paths": "M34 38 L34 24 Q34 8 50 8 Q66 8 66 24 L66 38 M50 8 L50 38 M16 38 L84 38 M16 38 L16 54 M30 38 L30 54 M43 38 L43 54 M57 38 L57 54 M70 38 L70 54 M84 38 L84 54 M14 54 L86 54 L86 60 L14 60 Z M24 60 Q24 72 15 74 M76 60 Q76 72 85 74 M50 64 L50 76 M46 81 L50 76 L54 81 L50 88 Z M14 96 L14 84 L21 87 M14 96 L10 98",
+      "focus": [
+        50,
+        76
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    }
+  ]
+}

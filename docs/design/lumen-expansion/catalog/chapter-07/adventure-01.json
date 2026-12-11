@@ -1,0 +1,218 @@
+{
+  "title": "Europe",
+  "identity": "L'Europe de nuit se feuillette comme un atlas de poche : vert pin sur turquoise d'encre, laiton pâle sur les passages. Les arches et les reflets alternent avec des silhouettes subitement hautes ; aucun dessin n'est une carte politique.",
+  "colors": [
+    "#60E7BE",
+    "#B7E7DA"
+  ],
+  "constellations": [
+    {
+      "name": "La Dame de fer",
+      "latin": "Ferrata Sequana",
+      "summary": "Une tour qui apprend à rester droite dans une flaque.",
+      "visual": "Tour de treillis à pieds écartés, reflet oblique.",
+      "region": "Quai des Treillis",
+      "star": "Sommet-de-Seine",
+      "legend": "Une enfant découpa une tour dans le journal et la posa devant la vitre. Le papier pencha ; dans la rue, sa flaque pencha avec lui. Alors elle planta deux aiguilles dans le carton, exactement à la distance des pieds du dessin. Au premier coup de vent, les aiguilles se changèrent en deux points vifs. La flaque se redressa avant la tour. Depuis, lorsqu'une goutte tombe sur son reflet, le ciel déplace un étage plutôt que de perdre la pointe.",
+      "trivia": "La tour Eiffel en fer fut réalisée pour l’Exposition universelle de 1889. C’est depuis les rives de la Seine que l’UNESCO décrit son rôle dans le paysage architectural parisien.",
+      "anecdote": "Dans le récit, la première carte postale de la tour est livrée à la flaque et pas au monument.",
+      "alt": "Fine tour évasée, deux étages, arche ouverte et reflet brisé.",
+      "paths": "M 12 86 25 65 34 46 41 25 47 10 50 4 53 10 59 25 66 46 75 65 88 86 71 86 Q 62 68 50 65 Q 38 68 29 86 Z M 34 46 66 46 M 26 65 74 65 M 29 58 61 34 M 39 34 71 58 M 34 92 43 90 53 94 64 92",
+      "sources": [
+        {
+          "title": "UNESCO : Paris, rives de la Seine",
+          "url": "https://whc.unesco.org/fr/list/600/"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "legacyName": "Dame de fer",
+      "focus": [
+        50,
+        4
+      ]
+    },
+    {
+      "name": "La Barque sans chaussée",
+      "latin": "Linter Veneta",
+      "summary": "Un passage étroit entre deux rangées de portes claires.",
+      "visual": "Gondole de profil et reflets parallèles interrompus.",
+      "region": "Lagon des Échos",
+      "star": "Rame-Lente",
+      "legend": "Une petite barque transportait une clef, mais aucune adresse n'avait été écrite sur l'enveloppe. Elle suivit le chemin des portes éclairées en essayant chaque coup de rame comme on essaie un mot de passe. Au troisième silence, une porte coula à l'horizontale et s'ouvrit sous l'eau. La clef s'ajusta au ciel reflété. Le vrai ciel ne bougea pas ; la barque put enfin faire demi-tour dans la lumière sans cogner la moindre marche.",
+      "trivia": "Dans ce lagon inventé, les distances sont mesurées en coups de rame et non en pas. Le détour le plus court est parfois celui qui laisse finir une chanson.",
+      "anecdote": "Le gondolier fictif retourne sa rame pour lire son courrier ; le manche projette l'ombre d'une plume.",
+      "alt": "Coque basse aux deux extrémités relevées, longue rame inclinée sur l'eau.",
+      "paths": "M 5 54 12 61 25 65 43 65 65 60 82 54 90 44 95 39 94 53 84 67 72 73 47 77 25 74 12 68 Z M 61 45 45 75 40 85 34 87 M 13 83 21 86 31 86 M 57 84 70 82 84 78",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        40,
+        85
+      ]
+    },
+    {
+      "name": "Le Drakkar du sillage",
+      "latin": "Navis Borealis",
+      "summary": "Une petite voile traverse un sillage vert qui s'ouvre en deux.",
+      "visual": "Voile carrée asymétrique, proue recourbée, écume basse.",
+      "region": "Fjord des Deux Rames",
+      "star": "Nœud-du-Mât",
+      "legend": "L'équipage du navire n'avait pas de boussole, mais le tissu de la voile se souvenait de la dernière île. Une nuit où le vent soufflait en rond, une novice décousit un angle de la voile et montra l'ourlet aux étoiles. Un petit jour s'y ouvrit, comme entre deux feuilles. Les rameurs passèrent dans cette fente ; ils retrouvèrent leur île, qui n'avait pas bougé, et découvrirent que le vent tournait autour d'une bosse sur la carte.",
+      "trivia": "Les marins du conte composent leurs cartes de retour sur la doublure des voiles. Quand ils plient la toile, ils rapprochent les îles au lieu de ranger le voyage.",
+      "anecdote": "À bord de ce navire inventé, seule la proue prétend savoir lire ; elle lit toutes les cartes à l'envers.",
+      "alt": "Une proue en col recourbé, une voile large et deux sillages brisés.",
+      "paths": "M 6 69 16 75 34 77 59 76 77 71 88 61 91 49 87 43 83 46 84 54 77 62 56 65 35 65 17 61 10 57 10 67 6 69 M 45 67 45 18 43 13 M 45 23 Q 59 24 72 30 L 68 53 Q 50 49 34 57 L 28 35 Z M 12 86 29 89 44 86 M 54 89 66 86 82 84",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "legacyName": "Terres vikings",
+      "focus": [
+        45,
+        23
+      ]
+    },
+    {
+      "name": "Le Phare de basalte",
+      "latin": "Pharus Basalti",
+      "summary": "Un phare à la pointe d'un escalier de pierres volcaniques.",
+      "visual": "Terrasses à redans, tourelle fine et rayon court.",
+      "region": "Rivage des Marches Noires",
+      "star": "Mèche-Froide",
+      "legend": "Le phare n'arrivait plus à tourner : une pierre ronde s'était glissée sous sa lanterne. Une pêcheuse lui proposa d'éclairer un seul endroit à la fois, mais plus longtemps. La première nuit, il éclaira une chaussée de marches noires. Au matin, chaque marche portait une goutte de lumière dure et froide. Une semaine plus tard, le rivage entier brillait doucement sans lampe. La pêcheuse reprit la petite pierre ; devenue transparente, elle lui montrait sur son pouce les traces de toutes les marées imaginaires.",
+      "trivia": "Le gardien de ce phare de fiction ne règle pas son feu avec une molette. Il change son amplitude en montant ou descendant d'une marche dans le faisceau.",
+      "anecdote": "Dans le carnet du gardien, une marée est notée « trop haut pour ma tasse ».",
+      "alt": "Petites colonnes étagées sous un phare et trois traits de lumière.",
+      "paths": "M 5 81 17 81 17 71 27 71 27 62 38 62 38 75 47 75 47 68 61 68 M 5 81 5 91 30 92 52 89 73 91 90 86 M 63 77 66 43 64 34 71 28 78 34 76 43 80 77 71 74 63 77 M 66 43 76 43 M 81 37 94 32 M 82 40 96 40 M 81 43 94 47",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        71,
+        28
+      ]
+    },
+    {
+      "name": "La Serre en vitrail",
+      "latin": "Vitrea Hortus",
+      "summary": "Une serre abrite une pousse qui grandit en zigzag.",
+      "visual": "Verrière polygonale et tige en contreplongée.",
+      "region": "Jardin des Vitres Longues",
+      "star": "Pousse-Oblique",
+      "legend": "La jardinière disposait de neuf panneaux de verre et d'une graine qui avait peur du noir. Elle monta la serre de travers afin qu'un dernier rayon y reste après la fermeture du jardin. La graine grandit en zigzag pour garder sa tête dans ce rayon. Un matin, les panneaux s'ouvrirent comme un accordéon et la pousse découvrit la pluie. Elle n'en eut pas peur. La serre, elle, rougit de lui avoir décrit le ciel comme un objet fragile.",
+      "trivia": "La serre fictive a une vitre sans couleur pour que sa plante sache à quoi ressemble le dehors. Les autres vitres gardent les teintes des saisons qu’elle a manquées.",
+      "anecdote": "Une feuille retrousse son bord sous l'étoile principale comme pour essayer un parapluie.",
+      "alt": "Verrière à large toit, petits montants et pousse aux deux feuilles ouvertes.",
+      "paths": "M 13 83 13 52 24 35 45 24 56 24 77 36 87 52 87 83 Z M 13 52 87 52 M 33 31 33 83 M 67 31 67 83 M 56 24 56 52 M 50 83 50 70 55 60 M 50 70 41 61 35 61 40 70 50 70 M 52 65 60 58 67 58 61 65 Z",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        55,
+        60
+      ]
+    },
+    {
+      "name": "Le Viaduc en lacet",
+      "latin": "Arcus Lacetis",
+      "summary": "Un petit train franchit trois arches sans entraîner la montagne.",
+      "visual": "Pont à trois ouvertures et wagon décentré.",
+      "region": "Col des Rails Légers",
+      "star": "Rail-Haut",
+      "legend": "Le premier train du soir s'arrêta au bord du pont et refusa d'avancer : les fenêtres du wagon voyaient le vide sous chaque arcade. Une voyageuse tailla dans son ticket un chien minuscule. Elle le fit courir sur le rebord du viaduc, d'une arche à l'autre. Le train le suivit sans bruit et retrouva peu à peu sa vitesse. À la descente, le chien de papier dormit dans la poche du contrôleur et le train demanda un ticket pour lui.",
+      "trivia": "Les trois arches imaginaires ont chacune une ombre différente. Le train attend que toutes touchent le rail avant de donner un petit coup de sifflet.",
+      "anecdote": "Le contrôleur de fiction poinçonne les billets des chiens avec un trou en forme de patte.",
+      "alt": "Trois grandes arches soutiennent une rampe et un petit wagon aux deux roues.",
+      "paths": "M 7 47 24 45 45 43 69 39 93 35 M 11 49 11 84 19 84 19 71 Q 26 54 33 71 L 33 84 41 84 41 70 Q 49 52 57 70 L 57 84 65 84 65 67 Q 73 48 82 67 L 82 84 90 84 90 37 M 59 37 61 25 69 25 69 20 74 20 74 28 81 28 81 36 Z M 62 40 65 42 68 39 M 75 38 78 40 80 37",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        93,
+        35
+      ]
+    },
+    {
+      "name": "L’Alpage aux quatre cloches",
+      "latin": "Campana Alpina",
+      "summary": "Un battant de cloche attend la réponse d'un sommet.",
+      "visual": "Cloche évasée au-dessus de trois pentes inégales.",
+      "region": "Alpage des Accords",
+      "star": "Battant-d’Aube",
+      "legend": "Sur un alpage dont l'herbe poussait entre les nuages, personne ne savait laquelle des quatre cloches faisait se lever le jour. Un petit chamois écouta leurs voix de très près et découvrit que la plus grave se taisait quand les autres sonnaient. Il la poussa doucement contre une pierre. Cette fois, son battant répondit seul. L'aube ne se leva pas plus vite, mais l'ombre du chamois se décolla de ses sabots et alla paître à côté de lui.",
+      "trivia": "La cloche du dessin a un battant trop gros pour sa bouche. Elle joue donc, dans le conte, une note dont on ne peut entendre que le commencement.",
+      "anecdote": "L'ombre du chamois imaginaire préfère brouter les silhouettes des trèfles.",
+      "alt": "Une grande cloche ronde avec battant, au-dessus d'un horizon de trois crêtes.",
+      "paths": "M 11 80 25 67 36 79 48 67 60 80 76 70 90 80 M 22 89 34 85 45 87 56 85 M 39 30 Q 40 18 49 17 Q 57 17 62 28 L 65 45 75 55 71 58 30 58 26 55 34 46 Z M 46 17 Q 43 9 50 8 Q 59 9 55 18 M 49 58 49 64 55 65 57 61 54 58",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        55,
+        65
+      ]
+    },
+    {
+      "name": "Le Moulin des Polders",
+      "latin": "Mola Palustris",
+      "summary": "Des ailes arrêtées deviennent un repère pour les oiseaux.",
+      "visual": "Quatre ailes creuses autour d'un pivot bas et d'une digue.",
+      "region": "Plaine des Digues Douces",
+      "star": "Axe-d’Eau",
+      "legend": "Une tempête arracha le dernier fanion du moulin et les oiseaux cessèrent de savoir d'où venait le vent. La meunière desserra la roue et fit tourner les ailes d'un petit cran, juste assez pour découper dans le ciel une flèche. Les oiseaux comprirent, mais le canal réfléchit la flèche et l'inversa. Ils inventèrent donc une chorégraphie à deux lignes. Après le calme, elle persista, et le moulin devint le seul endroit où l'on pouvait regarder à la fois un départ et un retour.",
+      "trivia": "Ce moulin de fiction change de métier au coucher du soleil. Ses pales ne font plus tourner une meule : elles balayent des miettes de nuage loin de la digue.",
+      "anecdote": "On a prêté une manche à vent au moulin ; dans le conte, il l'utilise comme une écharpe.",
+      "alt": "Moulin aux quatre bras ajourés et au pied posé sur un niveau d'eau horizontal.",
+      "paths": "M 43 77 44 51 39 43 49 34 58 45 56 53 61 77 Z M 49 44 58 23 67 9 73 14 62 28 56 41 Z M 49 44 75 47 91 51 90 58 73 54 50 48 Z M 46 47 36 66 30 81 23 79 31 63 42 45 Z M 44 42 25 34 12 22 17 17 30 27 46 38 Z M 11 85 28 84 49 88 71 86 91 86",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        49,
+        44
+      ]
+    },
+    {
+      "name": "La Dentelle du granit",
+      "latin": "Sutura Graniti",
+      "summary": "Une île minuscule paraît fermer la mer comme un bouton.",
+      "visual": "Îlot pyramidal, contreforts et fil d'écume diagonal.",
+      "region": "Baie des Traversées",
+      "star": "Aiguille-de-Baie",
+      "legend": "Le sel avait mangé les boutonnières du manteau de la mer. Une couturière les refit autour d'un rocher qui sortait de l'eau au bon moment. Mais dès qu'elle voulait rentrer le dernier fil, la marée tirait dans l'autre sens. Elle décida de laisser le fil flotter. À chaque traversée, les promeneurs de la baie imaginaire ajoutèrent un petit nœud à la partie émergée. De loin on croirait une dentelle ; de près, c'est une carte de toutes les fois où quelqu'un a attendu.",
+      "trivia": "Dans cette baie inventée, le chemin se découd tous les soirs. Le lendemain, l'îlot retient au sommet le premier point du fil pour aider les marcheurs à le retrouver.",
+      "anecdote": "Dans la légende, la couturière juge sa marée réussie lorsque son aiguillée a fait trois reflets.",
+      "alt": "Île haute et pointue, murs étagés d'un côté, deux lacets d'eau au pied.",
+      "paths": "M 9 77 25 71 33 63 38 54 43 54 44 43 49 43 51 25 55 14 58 29 60 42 65 49 67 57 74 59 81 68 91 76 Z M 21 76 36 71 43 61 58 60 64 55 M 37 72 52 71 58 65 73 65 M 5 85 21 89 41 83 56 82 M 63 87 78 84 93 86",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        55,
+        14
+      ]
+    },
+    {
+      "name": "Le Lion de la rose",
+      "latin": "Leo Chartarum",
+      "summary": "Un lion de carte se réveille chaque fois qu'on inverse le nord.",
+      "visual": "Crinière ouverte, boussole à courte diagonale incrustée.",
+      "region": "Atelier du Nord Mobile",
+      "star": "Dent-de-Laiton",
+      "legend": "Sur une vieille carte d'école, un lion se tenait là où le nord devait être. Il ne le savait pas et regardait toujours vers la fenêtre. Un matin, on retourna la carte pour la recoller : le lion aperçut une pluie qui montait. Il rugit si fort que les points cardinaux changèrent de place. Une enfant prit le temps de dessiner une vraie boussole dans sa crinière. Le lion s'apaisa : désormais il pouvait regarder ailleurs sans perdre la carte.",
+      "trivia": "L'aiguille de cette boussole fictive ne pointe pas vers un lieu ; elle pointe vers la question oubliée par le voyageur. On l'appelle « Nord des pourquoi ».",
+      "anecdote": "Le cartographe de la légende taille ses crayons en griffes : le lion ne supporte que les pointes émoussées.",
+      "alt": "Tête de lion de profil, crinière échevelée et petite boussole à l'intérieur.",
+      "paths": "M 26 79 15 68 10 55 15 41 14 25 27 29 39 17 54 16 63 23 70 34 79 37 87 49 81 55 71 55 74 63 65 69 63 80 49 86 35 85 Z M 66 41 72 43 76 41 M 68 65 62 59 57 53 M 35 35 40 47 52 51 41 56 35 68 31 56 22 51 31 46 Z M 35 35 35 68",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "legacyName": "Rose des vents",
+      "focus": [
+        35,
+        35
+      ]
+    }
+  ]
+}

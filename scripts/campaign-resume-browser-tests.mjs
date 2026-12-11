@@ -5,9 +5,16 @@ const offlineReadyMarker=fs.readFileSync(new URL('../sw.js',import.meta.url),'ut
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import http from 'node:http';
-import {connectBrowser,navigateAndWait,acknowledgeLearningMilestones,PENDING_VICTORY_SHOWN} from './cdp-client.mjs';
+import {connectBrowser,navigateAndWait,acknowledgeLearningMilestones,PENDING_VICTORY_SHOWN,openV2Constellation,openV2Quest} from './cdp-client.mjs';
 import {canonicalQuestList} from '../src/campaign/canonical-quests.js';
 const {send,evaluate,errors}=await connectBrowser();
+// #1115: the shipped V2 Mon ciel; quest rows act through the same guards as the V1 tiles.
+const skyTab=()=>evaluate(`(async()=>{document.querySelector('#v2Nav [data-v2-tab="sky"]').click();await new Promise(r=>setTimeout(r,80))})()`,true);
+const playTab=()=>evaluate(`document.querySelector('#v2Nav [data-v2-tab="play"]').click()`);
+const skyBack=()=>evaluate(`(async()=>{document.querySelector('#v2Sky .v2-detail-back')?.click();await new Promise(r=>setTimeout(r,60))})()`,true);
+// #1255: one screen, the constellation is a slide of the carousel.
+const v2Card=id=>`#v2Sky .v2-compact-slide[data-constellation-id="${id}"]`;
+const v2Row=id=>`#v2Sky .v2-quest-row[data-quest-id="${id}"]`;
 let offlineAssets=false;
 const appRoot=path.resolve('.');
 const appServer=http.createServer((req,res)=>{
@@ -40,44 +47,49 @@ try{
  await evaluate(`document.getElementById('closeAccountSyncDiagnostic').click();document.getElementById('mobileAccount').click()`);
  assert.equal(await evaluate(`(async()=>{const client=window.supabase.createClient();const expected=structuredClone(window.__profile);expected.xp++;return (await client.rpc('lumen_cas_profile',{p_expected:expected,p_payload:structuredClone(window.__profile)})).data;})()`,true),false,'Fixture CAS must reject a stale baseline exactly as PostgreSQL does');
  assert.deepEqual(await evaluate('lumenDiagnostics.snapshot().puz.reg'),next.reg,'Verified startup resumes Dauphin directly');
- await evaluate(`document.getElementById('openSky').click()`);
+ await skyTab();
  const browsingBefore=await evaluate(`({snapshot:lumenDiagnostics.snapshot(),attempt:localStorage.getItem('lumenActiveAttemptV1')})`);
- await evaluate(`document.querySelector('#adventureRail [data-pack-id="${next.packId}"]').click();while(!document.querySelector('#sectorTabs [data-content-id="${next.constellationId}"]'))document.getElementById('constellationNext').click();document.querySelector('#sectorTabs [data-content-id="${next.constellationId}"]').click()`);
- await evaluate(`document.getElementById('constellationBack').click()`);
- assert.match(await evaluate(`document.querySelector('#sectorTabs [data-content-id="${next.constellationId}"]').getAttribute('aria-label')`),new RegExp('0/'+all.filter(q=>q.constellationId===next.constellationId).length+' étoiles'),'An unstarted canonical constellation has actual nonzero total');
- await evaluate(`document.querySelector('#sectorTabs [data-content-id="${next.constellationId}"]').click()`);
- const detailVisibility=()=>evaluate(`Object.fromEntries(['puzzleGrid','performanceLegend','skyCard'].map(id=>[id,document.getElementById(id).getClientRects().length>0]))`);
- assert.deepEqual(await detailVisibility(),{puzzleGrid:true,performanceLegend:true,skyCard:true},'Dauphin uses the standard quest grid, badge legend and constellation card');
- assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('#puzzleGrid [data-quest-id]'),b=>b.dataset.questId)`),all.filter(q=>q.constellationId===next.constellationId).map(q=>q.id),'Dauphin shows exactly its catalogue quests');
+ assert.equal(await openV2Constellation(evaluate,{constellationId:next.constellationId}),'detail');
+ await skyBack();
+ assert.equal(await evaluate(`document.querySelector(${JSON.stringify(v2Card(next.constellationId))}).dataset.state`),'new','An unstarted canonical constellation is « À découvrir »');
+ const dauphinIds=all.filter(q=>q.constellationId===next.constellationId).map(q=>q.id);
+ assert.equal(await openV2Constellation(evaluate,{constellationId:next.constellationId}),'detail');
+ const rowIds=()=>evaluate(`[...document.querySelectorAll('#v2Sky .v2-quest-row')].map(r=>r.dataset.questId)`);
+ assert.deepEqual(await rowIds(),dauphinIds,'Dauphin shows exactly its catalogue quests');
+ assert.match(await evaluate(`document.querySelector('#v2Sky .v2-detail-meta').textContent`),new RegExp('(?:^|\\D)0\\s?/\\s?'+dauphinIds.length+'\\b'),'An unstarted canonical constellation has its actual nonzero total');
  await evaluate('lumenDiagnostics.refreshSky()');
- assert.deepEqual(await detailVisibility(),{puzzleGrid:true,performanceLegend:true,skyCard:true},'Refresh retains the standard detail');
- assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('#puzzleGrid [data-quest-id]'),b=>b.dataset.questId)`),all.filter(q=>q.constellationId===next.constellationId).map(q=>q.id),'Refresh cannot substitute Grand Chien quests');
+ assert.deepEqual(await rowIds(),dauphinIds,'Refresh cannot substitute Grand Chien quests');
  const dauphinLayouts=[];
+ const detailLayout=()=>evaluate(`(()=>{const rows=[...document.querySelectorAll('#v2Sky .v2-quest-row')],svg=document.querySelector('#v2Sky .v2-compact-slide[aria-current] svg');
+  return {rows:rows.map(r=>{const b=r.getBoundingClientRect();return {width:b.width,height:b.height,state:r.dataset.state}}),drawing:svg?svg.getBoundingClientRect().height:0,
+   name:document.querySelector('#v2Sky .v2-detail-name')?.textContent,overflow:document.documentElement.scrollWidth-innerWidth}})()`);
  for(const viewport of [{width:390,height:844},{width:1440,height:900}]){
   await send('Emulation.setDeviceMetricsOverride',{...viewport,deviceScaleFactor:1,mobile:viewport.width<700});
-  const layout=await evaluate(`(()=>{const grid=document.getElementById('puzzleGrid'),cards=[...grid.querySelectorAll('.puzzle-card')];return {display:getComputedStyle(grid).display,cards:cards.map(b=>{const r=b.getBoundingClientRect();return {aspect:getComputedStyle(b).aspectRatio,width:r.width,height:r.height,inside:r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight}}),stars:document.querySelector('#skyCard .sky-name').textContent,diagram:document.querySelectorAll('#skyCard .sky-star').length,diagramHeight:document.querySelector('#skyCard .sky-svg').getBoundingClientRect().height,locked:cards.slice(1).every(b=>b.disabled&&!!b.querySelector('.puzzle-lock-only')),current:!!cards[0].querySelector('.puzzle-new-icon'),panels:['performanceLegend','skyCard','openMyChallenges'].map(id=>{const r=document.getElementById(id).getBoundingClientRect(),sheet=document.querySelector('#mapModal .map-sheet').getBoundingClientRect();return {id,height:r.height,inside:r.top>=sheet.top&&r.bottom<=sheet.bottom&&r.bottom<=innerHeight}})}})()`);
-  assert.equal(layout.display,'grid');assert(layout.cards.every(c=>c.inside),'Quest cards retain the standard layout inside the viewport: '+JSON.stringify(layout));
+  // The quest path refits its rows after a resize (ResizeObserver): measure once settled.
+  await evaluate(`new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(done,120))))`,true);
+  const layout=await detailLayout();
+  assert.equal(layout.name,'Dauphin');assert(layout.drawing>=30,'The constellation drawing stays legible: '+JSON.stringify(layout));
+  assert(layout.rows.some(r=>r.state==='locked'),'later quests are locked');assert(layout.rows.some(r=>r.state==='ready'),'the current quest is playable');
+  assert(layout.overflow<=1,'No horizontal overflow');
   dauphinLayouts.push({viewport,layout});
-  assert(layout.panels.every(p=>p.inside&&p.height>20),'Standard detail panels fit inside the sheet: '+JSON.stringify(layout.panels));
-  assert.equal(layout.stars,'Dauphin');assert(layout.diagram>0);assert(layout.diagramHeight>=80,'The constellation drawing stays legible');assert(layout.locked);assert(layout.current);
   const shot=await send('Page.captureScreenshot',{format:'png'});fs.writeFileSync(path.join(tmpdir(),'lumen-dauphin-detail-'+viewport.width+'.png'),Buffer.from(shot.data,'base64'));
  }
  await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
  assert.deepEqual(await evaluate(`({snapshot:lumenDiagnostics.snapshot(),attempt:localStorage.getItem('lumenActiveAttemptV1')})`),browsingBefore,'Browsing Dauphin must preserve the live board, progression and attempt');
- await evaluate(`document.getElementById('constellationBack').click()`);
- assert.equal(await evaluate(`document.getElementById('mapDetail').getClientRects().length`),0,'Overview hides both quest detail panels');
+ await skyBack();
+ assert.equal(await evaluate(`document.getElementById('v2Sky').dataset.mode`),'compact');
 
- await evaluate(`document.querySelector('#adventureRail [data-pack-id="real-adventure-03"]').click();document.querySelector('#sectorTabs [data-content-id="real-24"]').click()`);
- assert.deepEqual(await detailVisibility(),{puzzleGrid:true,performanceLegend:true,skyCard:true},'Returning to Grand Chien restores only its legacy detail');
+ assert.equal(await openV2Constellation(evaluate,{constellationId:'real-24'}),'detail','Grand Chien keeps its detail');
  for(const {viewport,layout} of dauphinLayouts){
   await send('Emulation.setDeviceMetricsOverride',{...viewport,deviceScaleFactor:1,mobile:viewport.width<700});
-  const reference=await evaluate(`(()=>{const r=document.querySelector('#puzzleGrid .puzzle-card').getBoundingClientRect();return {width:r.width,height:r.height,aspect:getComputedStyle(document.querySelector('#puzzleGrid .puzzle-card')).aspectRatio}})()`);
-  assert.equal(reference.aspect,layout.cards[0].aspect);
-  assert(Math.abs(reference.width-layout.cards[0].width)<2&&Math.abs(reference.height-layout.cards[0].height)<2,'Dauphin card dimensions match Grand Chien: '+JSON.stringify({viewport,reference,card:layout.cards[0]}));
+  await evaluate(`new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(done,120))))`,true);
+  const reference=(await detailLayout()).rows[0];
+  // Same row grid (a solved row also carries its time and badges, hence its height).
+  assert(Math.abs(reference.width-layout.rows[0].width)<2,'Dauphin rows match Grand Chien: '+JSON.stringify({viewport,reference,row:layout.rows[0]}));
  }
  await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
 
- await evaluate(`document.querySelector('#puzzleGrid [data-quest-id="${boundary.id}"]').click()`);
+ await evaluate(`document.querySelector(${JSON.stringify(v2Row(boundary.id))}).click()`);
  await acknowledgeLearningMilestones(evaluate);
  await revealVictoryResults(evaluate);
  await evaluate(`(document.getElementById('skyReveal').hidden?document.getElementById('successNew'):document.getElementById('skyRevealNext')).click()`);
@@ -112,7 +124,7 @@ try{
  await until(`document.getElementById('mobileAuthStatus').textContent.includes('Progression synchronis')`);
  // Account switching must isolate the old attempt; explicitly enter the target
  // canonical quest through the new owner's sky before testing victory/resume.
- await evaluate(`document.getElementById('openSky').click();document.querySelector('#adventureRail [data-pack-id="${next.packId}"]').click();while(!document.querySelector('#sectorTabs [data-content-id="${next.constellationId}"]')){const nextPage=document.getElementById('constellationNext');if(nextPage.disabled)throw Error('Canonical fixture constellation not found');nextPage.click()}document.querySelector('#sectorTabs [data-content-id="${next.constellationId}"]').click();document.querySelector('#puzzleGrid [data-quest-id="${next.id}"]').click()`);
+ assert.equal(await openV2Quest(evaluate,{constellationId:next.constellationId,questId:next.id}),'ok','Canonical fixture constellation not found');
  await acknowledgeLearningMilestones(evaluate);
  await evaluate(`document.getElementById('attemptMask').click()`);
  const beforeWin=await evaluate(`({xp:window.__profile.xp,legacy:JSON.stringify(window.__profile.solved),performances:JSON.stringify(window.__profile.performances),attempt:JSON.parse(localStorage.getItem('lumenActiveAttemptV1')).attemptId,questId:JSON.parse(localStorage.getItem('lumenActiveAttemptV1')).questId})`);
@@ -158,19 +170,19 @@ try{
  assert.equal(await evaluate(`!!window.__profile.canonicalQuestState[${JSON.stringify(following.id)}]?.solved`),false);
  // Earned canonical badges use the same four-slot cards; periodic legacy
  // cooldown refresh must never replace them with a dormant numeric quest.
- await evaluate(`document.getElementById('openSky').click();document.querySelector('#adventureRail [data-pack-id="${next.packId}"]').click();document.querySelector('#sectorTabs [data-content-id="${next.constellationId}"]').click()`);
+ assert.equal(await openV2Constellation(evaluate,{constellationId:next.constellationId}),'detail');
  const expectedBadges=await evaluate(`Object.values(window.__profile.canonicalQuestState[${JSON.stringify(next.id)}].badges).filter(Boolean).length`);
- const earnedCount=()=>evaluate(`document.querySelectorAll('#puzzleGrid [data-quest-id="${next.id}"] .performance-slot.earned').length`);
+ const earnedCount=()=>evaluate(`document.querySelectorAll(${JSON.stringify(v2Row(next.id)+' .v2-quest-badge.is-earned')}).length`);
  assert.equal(await earnedCount(),expectedBadges);assert(expectedBadges>0);
- assert.equal(await evaluate(`document.querySelectorAll('#puzzleGrid [data-quest-id="${next.id}"] .performance-slot').length`),4);
- assert.equal(await evaluate(`document.querySelector('#skyCard .sky-head').textContent.includes('1 / 10')`),true);
+ assert.equal(await evaluate(`document.querySelectorAll(${JSON.stringify(v2Row(next.id)+' .v2-quest-badge')}).length`),4);
+ assert.match(await evaluate(`document.querySelector('#v2Sky .v2-detail-meta').textContent`),/(?:^|\D)1\s?\/\s?10\b/);
  await new Promise(resolve=>setTimeout(resolve,16000));
  assert.equal(await earnedCount(),expectedBadges,'Cooldown refresh preserves canonical badges');
  assert.equal(await evaluate(`JSON.parse(localStorage.getItem('lumenActiveAttemptV1')).attemptId`),active.attemptId);
  const earnedShot=await send('Page.captureScreenshot',{format:'png'});fs.writeFileSync(path.join(tmpdir(),'lumen-dauphin-detail-earned.png'),Buffer.from(earnedShot.data,'base64'));
  // Actual app and worker, native Cache API/IndexedDB and network disconnection.
  // Auth and server receipts remain synthetic: this is not physical Android QA.
- await evaluate(`document.getElementById('closeMap').click()`);
+ await playTab();
  await until(`(async()=>{const r=await navigator.serviceWorker.ready;return !!navigator.serviceWorker.controller&&!!(await caches.match(${JSON.stringify(offlineReadyMarker)}))})()`);
  assert.equal(await evaluate(`!!localStorage.getItem('lumenOfflineVerifiedOwnerV1')`),true);
  assert.equal(await evaluate(`(async()=>!!(await caches.match(location.href)))()`,true),true,'Public document is prepared before disconnection');
@@ -234,19 +246,24 @@ try{
  // and refresh must preserve the running attempt and all reward balances.
  const completeGroup=all.filter(q=>q.constellationId===next.constellationId);
  const partialGroup=all.filter(q=>q.packId===next.packId&&q.constellationId!==next.constellationId&&q.legacyIndex===null).filter(q=>q.constellationId===all.find(q=>q.ordinal>completeGroup.at(-1).ordinal)?.constellationId);
- await evaluate(`(()=>{const p=JSON.parse(sessionStorage.getItem('grandChienFixture'));for(const q of ${JSON.stringify(completeGroup)})p.canonicalQuestState[q.id]={solved:true,stars:1,badges:{speed:true}};for(const q of ${JSON.stringify(partialGroup.slice(0,2))})p.canonicalQuestState[q.id]={solved:true,stars:1,badges:{speed:true}};sessionStorage.setItem('grandChienFixture',JSON.stringify(p));localStorage.setItem('lumenProgressV1',JSON.stringify(p))})()`);
+ await evaluate(`(()=>{const p=JSON.parse(sessionStorage.getItem('grandChienFixture'));for(const q of ${JSON.stringify(completeGroup)})p.canonicalQuestState[q.id]={solved:true,stars:1,badges:{speed:true}};for(const q of ${JSON.stringify(partialGroup.slice(0,2))})p.canonicalQuestState[q.id]={solved:true,stars:1,badges:{speed:true}};sessionStorage.setItem('grandChienFixture',JSON.stringify(p));sessionStorage.setItem('progressOnLoad',JSON.stringify(p))})()`);
+ // #1178: the fixture installs this progression in the reloaded document.
+ // Hydration moves a READY (never started) attempt off a quest the fixture just completed:
+ // measure once it targets a quest still to play, so only Mon ciel rendering is under test.
+ const readyAfterReload=`(()=>{const a=JSON.parse(localStorage.getItem('lumenActiveAttemptV1')||'null');return !!a&&!lumenDiagnostics.snapshot().progress.canonicalQuestState[a.questId]?.solved})()`;
  await navigateAndWait({send,evaluate},'Page.reload');
  await until(`document.getElementById('retryAccountSync').hidden`);
+ await until(`${readyAfterReload}&&!!window.lumenDiagnostics?.uxArrived?.()`);
  const preserved=await evaluate(`JSON.stringify({progress:lumenDiagnostics.snapshot().progress,attempt:localStorage.getItem('lumenActiveAttemptV1')})`);
  for(const viewport of [{width:390,height:844},{width:1440,height:900}]){
   await send('Emulation.setDeviceMetricsOverride',{...viewport,deviceScaleFactor:1,mobile:viewport.width<700});
-  await evaluate(`document.getElementById('openSky').click();document.querySelector('#adventureRail [data-pack-id="${next.packId}"]').click();while(!document.querySelector('#sectorTabs [data-content-id="${next.constellationId}"]'))document.getElementById('constellationNext').click()`);
-  const card=await evaluate(`(()=>{const c=document.querySelector('#sectorTabs [data-content-id="${next.constellationId}"]');return {label:c.getAttribute('aria-label'),complete:c.classList.contains('completed'),stars:c.querySelectorAll('.sky-star').length,lit:c.querySelectorAll('.sky-star.on').length,lines:c.querySelectorAll('.sky-line').length,litLines:c.querySelectorAll('.sky-line.on').length}})()`);
-  assert.match(card.label,new RegExp(completeGroup.length+'/'+completeGroup.length+' étoiles.*Terminée'));
-  assert.equal(card.complete,true);assert(card.stars>0);assert.equal(card.lit,card.stars);assert.equal(card.litLines,card.lines);
-  const partial=await evaluate(`document.querySelector('#sectorTabs [data-content-id="${partialGroup[0].constellationId}"]').getAttribute('aria-label')`);
-  assert.match(partial,new RegExp('2/'+partialGroup.length+' étoiles'));assert.doesNotMatch(partial,/Terminée/);
-  await evaluate(`lumenDiagnostics.refreshSky();document.getElementById('closeMap').click()`);
+  assert.equal(await openV2Constellation(evaluate,{constellationId:next.constellationId}),'detail');await skyBack();
+  const card=await evaluate(`(()=>{const c=document.querySelector(${JSON.stringify(v2Card(next.constellationId))});return {state:c.dataset.state,stars:c.querySelectorAll('.sky-star').length,lit:c.querySelectorAll('.sky-star.on').length,lines:c.querySelectorAll('.sky-line').length,litLines:c.querySelectorAll('.sky-line.on').length}})()`);
+  assert.equal(card.state,'complete','A completed canonical-only constellation is complete');
+  assert(card.stars>0);assert.equal(card.lit,card.stars);assert.equal(card.litLines,card.lines);
+  const partial=await evaluate(`document.querySelector(${JSON.stringify(v2Card(partialGroup[0].constellationId))}).dataset.state`);
+  assert.equal(partial,'active','A partly completed canonical-only constellation is in progress');
+  await evaluate('lumenDiagnostics.refreshSky()');await playTab();
  }
  assert.equal(await evaluate(`JSON.stringify({progress:lumenDiagnostics.snapshot().progress,attempt:localStorage.getItem('lumenActiveAttemptV1')})`),preserved,'Rendering cannot rewrite rewards or attempt data');
  assert.deepEqual(errors,[]);

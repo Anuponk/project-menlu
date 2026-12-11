@@ -104,7 +104,7 @@ export function createDurableCanonicalVictoryOutbox(storage,{fallback=browserSto
    if(!sessionValid())throw Error('Legacy archive session changed');
    assertRecreatedLegacyCapture(userId,entry,committed);
   }else{
-  let receipt=originalReceipt,reward=entry?.reward;
+  let receipt=originalReceipt,reward=entry?.reward,exactCommandFacts=false;
   const keys=(value,allowed)=>value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).every(key=>allowed.includes(key));
   if(receipt?.request?.version===2){
    const request=receipt.request,facts=request.facts,later=reward?.facts;
@@ -116,6 +116,9 @@ export function createDurableCanonicalVictoryOutbox(storage,{fallback=browserSto
     !factKeys.filter(key=>key!=='seconds').every(key=>later[key]===facts[key])||!sameCloudProfile(later.timing??null,facts.timing??null)||
     !Number.isSafeInteger(receipt.outcome?.attempts)||receipt.outcome.attempts<1||!(saved?.runPerformance?.attempts>=receipt.outcome.attempts)||
     (reward.stars!==undefined&&(!Number.isSafeInteger(reward.stars)||reward.stars<1)))throw Object.assign(Error('Recreated V2 capture proof unconfirmed'),{code:'CAPTURE_V2_PROOF_UNCONFIRMED'});
+   // The server awards badges from immutable V2 facts. For the exact command,
+   // a different local prediction is not evidence of another victory.
+   exactCommandFacts=sameCloudProfile(later,facts);
    const performance={seconds:facts.seconds,bestTime:facts.seconds,assisted:facts.assistanceUsed};
    receipt={version:1,operationId:request.operationId,questId:request.questId,newlyCompleted:receipt.outcome.firstCompletion,
     recordedAt:receipt.recordedAt,badges:receipt.outcome.savedPerformance?.badges,performance};
@@ -131,11 +134,11 @@ export function createDurableCanonicalVictoryOutbox(storage,{fallback=browserSto
    receipt.operationId!==entry.operationId||receipt.questId!==entry.questId||typeof receipt.newlyCompleted!=='boolean'||
    !Number.isFinite(Date.parse(receipt.recordedAt))||!saved?.solved||!validReward(reward)||!validReward(accepted)||
    !Object.keys(accepted.badges).every(key=>!accepted.badges[key]||saved.badges?.[key]===true||saved.badges?.[key]===1)||
-   !Object.keys(reward.badges).every(key=>!reward.badges[key]||(receipt.badges[key]===true&&(saved.badges?.[key]===true||saved.badges?.[key]===1)))||
+   (!exactCommandFacts&&!Object.keys(reward.badges).every(key=>!reward.badges[key]||(receipt.badges[key]===true&&(saved.badges?.[key]===true||saved.badges?.[key]===1))))||
    reward.performance.seconds<accepted.performance.seconds||
    (accepted.performance.assisted&&!reward.performance.assisted))throw Object.assign(Error('Recreated capture proof unconfirmed'),{code:'CAPTURE_RECEIPT_PROOF_UNCONFIRMED'});
   const normalize=value=>value&&typeof value==='object'?Object.fromEntries(Object.keys(value).sort().map(key=>[key,normalize(value[key])])):value;
-  const exact=JSON.stringify(normalize(reward))===JSON.stringify(normalize(accepted));
+  const exact=exactCommandFacts||JSON.stringify(normalize(reward))===JSON.stringify(normalize(accepted));
   if(!exact&&Date.parse(entry.createdAt)<Date.parse(receipt.recordedAt))throw Object.assign(Error('Capture predates committed receipt'),{code:'CAPTURE_RECEIPT_ORDER_CONFLICT'});
   }
   const inspection=await scan(userId),target=inspection.groups.find(copies=>copies[0].entry.operationId===entry.operationId&&copies[0].entry.questId===entry.questId);
@@ -154,11 +157,11 @@ export function createDurableCanonicalVictoryOutbox(storage,{fallback=browserSto
  }
  // Explicit operator reset revokes these intents. Archive original bytes before
  // retirement; this is never presented as a successful victory acknowledgement.
- async function retireQuestResets(userId,profile,{sessionValid=()=>true}={}){
+ async function retireQuestResets(userId,profile,{sessionValid=()=>true,gridRevisionForQuest=()=>undefined}={}){
   if(namespace!=='Canonical')throw Error('Quest reset requires canonical outbox');
   const inspection=await scan(userId);let count=0;
   for(const copies of inspection.groups){
-   const entry=copies[0].entry;if(!obsoleteQuestIntent(entry,profile))continue;
+   const entry=copies[0].entry;if(!obsoleteQuestIntent(entry,profile,gridRevisionForQuest(entry.questId)))continue;
    if(!inspection.complete||inspection.issues.length||!sessionValid())throw Error('Quest reset outbox inspection incomplete');
    const revision=questResetRevision(profile.canonicalQuestState[entry.questId]);
    const key='lumenQuestResetIntentArchiveV1:'+userId+':'+revision+':'+encodeURIComponent(copies[0].key);

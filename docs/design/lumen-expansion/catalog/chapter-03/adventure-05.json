@@ -1,0 +1,210 @@
+{
+  "title": "Monstres ridicules",
+  "identity": "Fuchsia et orange de veilleuse. Des gueules, des cornes et des manteaux, mais aucun gore ; la faiblesse du monstre se lit avant son inquiétante réputation.",
+  "colors": [
+    "#ff9ccd",
+    "#ffc786"
+  ],
+  "constellations": [
+    {
+      "name": "Dragon enrhumé",
+      "latin": "Draco Sternutans",
+      "summary": "Le dragon voudrait rugir, mais n'arrive qu'à éternuer des confettis.",
+      "visual": "Tête de dragon à corne, long museau et nuage d'éternuement à flocons anguleux.",
+      "region": "Grotte au papier multicolore",
+      "star": "Nez Volcan",
+      "legend": "Le dragon prépara un rugissement exemplaire devant la grotte, car trois chevaliers l'attendaient avec leurs boucliers polis. Il inspira, ouvrit grand la gueule et éternua trois confettis qui se collèrent au bouclier de gauche. Les chevaliers attendirent la suite. Elle arriva sous forme d'une pile de mouchoirs que le dragon demanda à quelqu'un de bien vouloir lui rapporter. Ce fut la fois où le village se souvint le mieux de sa visite : les confettis tombèrent pendant deux jours, et personne ne parla de bataille.",
+      "trivia": "À l’infirmerie fictive des dragons, un mouchoir se note en largeur de museau. Une boîte de taille adulte ne tient pas dans un couloir de château.",
+      "anecdote": "Le chevalier de gauche a gardé son premier confetti dans un livre de recettes.",
+      "alt": "Tête de dragon à corne, long museau et nuage d'éternuement à flocons anguleux.",
+      "paths": "M15 76 Q9 59 20 41 L29 37 25 16 41 29 49 23 54 34 68 35 73 43 90 44 94 52 89 58 76 56 70 61 85 61 83 68 58 70 51 84 39 85 37 71 29 82 Z M57 42 L61 42 M42 50 Q36 55 38 63 M88 28 L92 22 96 26 94 33 Z M78 18 L82 14 84 20 Z M96 70 L99 76 93 79 Z",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        89,
+        53
+      ]
+    },
+    {
+      "name": "Vampire sans dents",
+      "latin": "Vampyrus Edentulus",
+      "summary": "Un vampire reformule le menu après la chute de ses canines.",
+      "visual": "Cape de vampire évasée, visage étroit et sourire sans crocs au-dessus d'un verre.",
+      "region": "Salon des canines perdues",
+      "star": "Sourire Replié",
+      "legend": "Le vampire plia soigneusement la serviette avant de présenter ses excuses : il venait de perdre la dernière canine. Les autres invités, qui avaient apporté des plats terrifiants, ne savaient plus quoi dire. Une petite fille posa devant lui un verre de jus de betterave. Le vampire essaya, sourit et découvrit qu’on pouvait garder le teint et perdre l'essentiel des disputes. Quelques semaines plus tard, il rouvrit un salon avec des pailles pliantes. La première règle de la maison était de ranger les dents pointues en entrant.",
+      "trivia": "Le salon inventé fabrique ses pailles à partir de vieux rideaux raides. On les garde au sec, car elles se remettent à flotter au premier courant d’air.",
+      "anecdote": "La canine gagnante du concours de dessin était faite en betterave.",
+      "alt": "Cape de vampire évasée, visage étroit et sourire sans crocs au-dessus d'un verre.",
+      "paths": "M50 10 L62 20 Q73 23 69 44 L62 55 51 61 41 55 33 46 Q29 28 40 22 Z M39 49 Q50 56 64 48 M42 36 L45 37 M58 37 L61 36 M40 53 L20 37 13 54 23 64 8 88 30 81 49 94 66 83 91 89 77 63 86 43 63 54 M45 67 L58 67 55 79 48 79 Z M52 67 L56 61",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        50,
+        55
+      ]
+    },
+    {
+      "name": "Fantôme timide",
+      "latin": "Umbra Verecunda",
+      "summary": "Il se cache derrière un rideau et ne montre qu'un coin de drap.",
+      "visual": "Fantôme en petit contour ondulé qui sort d'un rideau suspendu, avec un seul œil.",
+      "region": "Palier qui grince",
+      "star": "Coin du Drap",
+      "legend": "Le fantôme prit une grande respiration pour traverser le salon. À la première latte qui grinça, il perdit tout son courage et s'abrita derrière le rideau. Une enfant, qui devait elle aussi prendre la parole le lendemain, s'assit près de lui sans rien demander. Ils répétèrent chacun un tout petit bruit. Le sien était « hou », le sien à elle commençait par bonjour. Quand ils se quittèrent, le rideau continuait à bouger juste un peu, comme le signe de quelqu'un qui n'a plus très peur d'être entendu.",
+      "trivia": "Au palier imaginaire, les rideaux ont deux côtés : celui qui abrite et celui qui encourage. On ne décide jamais de quel côté s’asseoir pour les autres.",
+      "anecdote": "Le fantôme a gardé le grincement de la troisième latte comme bruit de compagnie.",
+      "alt": "Fantôme en petit contour ondulé qui sort d'un rideau suspendu, avec un seul œil.",
+      "paths": "M13 13 L88 13 M17 15 Q20 38 34 49 L31 65 17 89 9 86 11 63 7 37 Z M34 49 Q44 29 60 33 Q78 37 82 56 L87 77 77 71 70 81 62 74 53 83 45 76 35 84 33 65 M55 48 L58 48 M63 54 L66 56 M12 30 L18 51 17 72 M87 21 L93 28 M87 30 L94 35",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        55,
+        48
+      ]
+    },
+    {
+      "name": "Yéti frileux",
+      "latin": "Nivicola Frigida",
+      "summary": "Le yéti de haute altitude réclame la plus longue écharpe de l'Himalune.",
+      "visual": "Yéti rond aux membres courts, col haut et écharpe en longue diagonale avec franges.",
+      "region": "Sommet des bonnets",
+      "star": "Maille des Cimes",
+      "legend": "Le yéti gardait une écharpe dans chaque main et une tasse chaude entre les deux. Il grelottait encore. Les passants pensaient que les yétis aimaient le froid ; ils ne posèrent donc pas tout de suite la question. À la fin, une randonneuse installa près de lui un gros bonnet qui servait aussi de petite tente. Le yéti l'invita au thé. La neige poursuivit calmement sa besogne autour d'eux, et les passants remarquèrent qu'une montagne n'oblige personne à trembler en silence.",
+      "trivia": "Dans cette station imaginaire, le sommet est chauffé par les phrases aimables dites à voix basse. Une écharpe perdue n’est jamais retirée des bancs avant le soir.",
+      "anecdote": "Le yéti gère à présent un vestiaire et n’y réclame aucun justificatif de froid.",
+      "alt": "Yéti rond aux membres courts, col haut et écharpe en longue diagonale avec franges.",
+      "paths": "M20 65 L12 50 21 41 22 33 31 26 28 20 41 18 42 13 57 16 63 12 70 21 78 21 81 34 89 43 83 62 92 69 87 81 76 80 70 92 54 91 51 79 45 79 39 91 23 90 27 79 17 79 Z M26 46 Q51 59 79 43 L82 53 Q56 68 27 56 Z M67 58 L80 81 70 88 57 67 M42 35 L45 36 M61 35 L64 35",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        68,
+        67
+      ]
+    },
+    {
+      "name": "Cyclope myope",
+      "latin": "Cyclops Brevis",
+      "summary": "Un seul œil, deux loupes et des lectures encore pleines de surprises.",
+      "visual": "Grand œil unique dans un visage, lorgnon à long manche décalé à droite.",
+      "region": "Bibliothèque des grosses lettres",
+      "star": "Pupille Courte",
+      "legend": "Le cyclope était chargé de lire le classement du concours de lanternes. Il confondit d'abord deux bougies avec un dragon, puis le nom du dragon avec celui du maire. Un enfant lui tendit une grande loupe. Le cyclope put alors lire parfaitement les noms, mais découvrit qu'il serrait la liste à l'envers. Le public applaudit lorsque tout fut dans le bon sens. Au concours suivant, le cyclope posa à l'entrée de l'amphithéâtre plusieurs loupes, pour éviter d'être le seul autorisé à en avoir besoin.",
+      "trivia": "Dans la bibliothèque fictive, la taille des lettres ne détermine pas leur importance. L’étiquette la plus petite indique seulement qu’une autre copie existe en grand.",
+      "anecdote": "Le dragon a gardé la deuxième place provisoire en souvenir de la confusion.",
+      "alt": "Grand œil unique dans un visage, lorgnon à long manche décalé à droite.",
+      "paths": "M20 56 Q14 39 20 26 Q35 9 57 12 Q77 16 80 38 Q85 70 65 84 Q47 93 31 81 Q20 74 20 56 Z M25 43 Q49 30 73 44 Q52 61 25 43 M45 45 Q46 35 54 37 Q61 42 55 49 Q48 53 45 45 M33 67 Q43 70 53 65 L66 66 M76 35 Q91 36 96 52 Q96 68 80 73 M91 67 L98 84 95 92 88 76",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        54,
+        46
+      ]
+    },
+    {
+      "name": "Momie débandée",
+      "latin": "Mumia Dissoluta",
+      "summary": "Ses bandelettes font des nœuds, sauf là où elles devraient tenir.",
+      "visual": "Momie étroite de face, bandes croisées et long ruban traînant au sol vers la droite.",
+      "region": "Couloir du linge antique",
+      "star": "Ourlet Royal",
+      "legend": "La momie se prépara pour le bal en s'enroulant dans des bandelettes toutes neuves. En arrivant, elle découvrit qu'un pan traînait jusque dans le vestibule. Deux invités marchèrent sur le tissu, un troisième lui proposa d’en faire une piste, et tout le bal se mit à suivre la ligne assez lentement pour ne rien défaire. Elle finit la nuit avec une écharpe seulement, mais c'était la plus grande danse à laquelle la salle avait jamais participé. On y nota le pas sous le nom de « dernier tour ». ",
+      "trivia": "Les tapis du couloir inventé sont posés par importance dans la conversation, pas par ancienneté. Les bandelettes préfèrent souvent s’allonger à l’entrée pour mieux entendre.",
+      "anecdote": "La momie a ajouté une petite boucle sur la notice, pour les gens très pressés.",
+      "alt": "Momie étroite de face, bandes croisées et long ruban traînant au sol vers la droite.",
+      "paths": "M41 16 Q51 7 63 17 Q70 28 63 40 L61 55 68 81 60 89 51 69 48 90 37 86 39 62 33 50 22 62 15 56 31 41 40 38 Q32 27 41 16 Z M34 27 L66 23 M40 36 L62 31 M34 45 L64 51 M38 55 L63 62 M39 67 L50 73 M53 77 L65 82 M67 52 Q81 57 78 68 Q71 79 83 85 Q90 91 96 84 L91 81",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        83,
+        85
+      ]
+    },
+    {
+      "name": "Ogre minuscule",
+      "latin": "Orcus Parvulus",
+      "summary": "Son appétit reste gigantesque, mais il déjeune dans un coquetier.",
+      "visual": "Coquetier à pied, énorme cuillère au-dessus d'un ogre de la taille d'un bouchon.",
+      "region": "Placard des grands appétits",
+      "star": "Croûton Colossal",
+      "legend": "À l'heure du déjeuner, l'ogre exigea qu'on lui serve une marmite entière. La cuisinière accéda à sa demande. Elle avait fabriqué la marmite avec une coquille de noix et relevé sa hauteur sur un dé. L'ogre se pencha, mangea avec une cuillère qui lui arrivait à l'épaule, puis expliqua qu'il manquerait trois croûtons. La cuisinière lui en fit un assez grand pour pouvoir s'y asseoir. Il partagea le repas avec une araignée qui passait, et le dîner fut reporté à la réunion suivante.",
+      "trivia": "Dans le placard fictif, les croûtons se vendent au nombre de personnes qu’ils peuvent asseoir. La cuisine en rachète un uniquement quand quelqu’un a tout mangé.",
+      "anecdote": "L’araignée posa quatre coudes sur la table et trouva pourtant assez de place.",
+      "alt": "Coquetier à pied, énorme cuillère au-dessus d'un ogre de la taille d'un bouchon.",
+      "paths": "M18 57 Q45 52 76 57 Q74 79 59 82 L59 89 73 93 73 96 23 96 24 92 39 88 39 82 Q23 76 18 57 Z M36 55 L32 44 38 40 36 32 45 35 49 28 56 36 66 34 64 41 70 49 61 55 M43 47 L45 46 M55 46 L57 47 M82 55 L89 21 Q84 9 94 8 Q102 10 99 20 L87 56 Z M28 64 Q42 69 67 65",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        49,
+        28
+      ]
+    },
+    {
+      "name": "Loup-garou chauve",
+      "latin": "Lupus Glaber",
+      "summary": "Sous la pleine lune, il se transforme en client très fidèle du rayon bonnets.",
+      "visual": "Loup de profil au sommet lisse, petites oreilles, museau ouvert et lune en fines couches.",
+      "region": "Marché nocturne des couvre-chefs",
+      "star": "Crâne de Lune",
+      "legend": "Au début de la pleine lune, la foule entendit le loup-garou hurler depuis sa fenêtre. Il ne criait pas par faim, mais parce que sa tête prenait froid depuis une semaine. Une chapelière osa monter pour le mesurer. Elle découpa une grande ouverture pour les oreilles et lui posa un grelot sur le bord, à sa demande. Les nuits suivantes, on entendit surtout le grelot. Lorsqu'il appela enfin la chapelière par son nom, elle venait de perdre son propre bonnet et partagea le sien pour rentrer.",
+      "trivia": "Le marché fictif ferme quand les bonnets commencent à marcher tout seuls. Pour en retrouver la paire, on demande aux grelots lequel a suivi la bonne oreille.",
+      "anecdote": "Le premier bonnet avait été essayé sur la lune et noté légèrement trop grand.",
+      "alt": "Loup de profil au sommet lisse, petites oreilles, museau ouvert et lune en fines couches.",
+      "paths": "M18 85 Q18 66 26 53 L25 36 30 21 42 28 49 23 54 10 65 22 66 39 89 45 95 56 87 62 79 56 72 61 85 70 80 77 58 73 57 87 Z M25 36 Q44 36 61 32 M61 40 L65 41 M50 23 Q34 19 24 25 M14 13 Q24 4 35 12 Q20 12 20 25 Q11 22 14 13 Z M64 75 Q71 89 80 91",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        54,
+        10
+      ]
+    },
+    {
+      "name": "Kraken en bouée",
+      "latin": "Kraken Natatrix",
+      "summary": "Un géant des profondeurs ne sait pas encore nager loin du bord.",
+      "visual": "Kraken souple dans une bouée en anneau, deux tentacules franchissent le bord et plongent dessous.",
+      "region": "Piscine du grand large",
+      "star": "Valve Marine",
+      "legend": "Au cours de natation, le kraken se présenta avec une bouée et huit brassards. Les petits poissons ricanèrent, puis remarquèrent leurs propres peurs quand le moniteur éteignit la lumière. Le kraken alluma une vieille veilleuse et montra comment s'éloigner du bord d'un bras à la fois. À la fin du cours, aucun poisson ne savait faire toutes les longueurs. Mais chacun avait réussi un geste qu'il n'avait pas fait en arrivant, et le kraken laissa sa bouée au vestiaire pour ceux du groupe suivant.",
+      "trivia": "Dans cette piscine imaginaire, les brassards se rangent par nombre de bras. Les moniteurs ont ajouté une case « plus de huit » pour une inscription qu’ils attendent encore.",
+      "anecdote": "La valve de la bouée a obtenu un diplôme avec le nom du kraken au dos.",
+      "alt": "Kraken souple dans une bouée en anneau, deux tentacules franchissent le bord et plongent dessous.",
+      "paths": "M34 47 C27 12 71 11 70 45 Q65 58 49 59 Q37 57 34 47 M8 61 C11 45 28 42 36 45 M69 44 C86 43 97 52 96 65 C94 79 73 84 49 84 C24 84 9 76 8 61 M14 61 C21 68 38 71 51 71 C73 72 86 67 91 58 M26 81 Q23 94 12 89 Q7 86 9 83 M47 82 Q53 98 67 91 Q72 87 67 84 M75 80 Q78 89 88 91 M43 44 L46 44 M57 43 L60 43",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        90,
+        57
+      ]
+    },
+    {
+      "name": "Troll poli",
+      "latin": "Troglus Urbanus",
+      "summary": "Le troll exige un « s'il vous plaît », même quand personne n'a rien demandé.",
+      "visual": "Troll trapezoïdal sous un pont, bras qui salue et chapeau petit devant des épaules larges.",
+      "region": "Pont des formules magiques",
+      "star": "Salut d’Arche",
+      "legend": "Le troll du pont avait reçu un manuel de politesse à la naissance. Il le lisait si sérieusement qu'il arrêtait même les passants pour leur tenir la porte, alors qu'il n'y avait pas de porte à son pont. Une dame lui demanda de l'accompagner au lieu de recommencer la formule de bienvenue. Il obéit. Sur l'autre rive, ils savaient chacun deux choses que l'autre avait envie de raconter. Le troll revint sous le pont et écrivit dans le manuel une page nouvelle, sur l'art de marcher à côté des gens.",
+      "trivia": "Sous ce pont imaginaire, toute porte invisible compte une poignée. La bonne manière consiste à la proposer, mais on ne vérifie pas si le passant l’a prise.",
+      "anecdote": "Le manuel s’ouvre désormais à la page « avec plaisir », juste après « vous d’abord ».",
+      "alt": "Troll trapezoïdal sous un pont, bras qui salue et chapeau petit devant des épaules larges.",
+      "paths": "M4 40 Q49 10 95 39 L92 48 Q74 38 58 38 Q30 37 7 49 Z M17 65 L32 56 36 47 52 46 61 52 67 64 77 58 85 46 93 50 86 64 73 73 61 71 61 90 48 94 43 78 36 94 25 89 29 74 18 75 Z M35 54 L57 52 M35 65 Q45 72 55 63 M36 58 L39 58 M51 58 L54 57 M44 44 L43 38 55 38 58 45",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        52,
+        52
+      ]
+    }
+  ]
+}

@@ -30,10 +30,14 @@ for(const replacement of manifest.puzzles){
 }
 // #650 boards replace the historical CAT board at revision 1; the CAT bridge
 // still serves their revision-0 board (audited by onboarding-grids-650-tests).
+// The #1229 replacement boards are likewise runtime-only revisions. The
+// immutable CAT bridge must still return its preceding board and solution.
 const onboardingIds=new Set(onboarding650.quests.map(x=>x.id)),revisionZero=new Map(canonicalQuestListForRevision(0).map(x=>[x.id,x]));
+const beforeTargetedLot=new Map(canonicalQuestListForRevision(3).map(x=>[x.id,x]));
 for(const current of all.filter(q=>q.legacyIndex!==null&&q.legacyIndex<196)){
- const q=onboardingIds.has(current.id)?revisionZero.get(current.id):current,game=playableQuest(q.legacyIndex);
+ const q=onboardingIds.has(current.id)?revisionZero.get(current.id):beforeTargetedLot.get(current.id),game=playableQuest(q.legacyIndex);
  assert.deepEqual(game.reg,q.reg,'Historical grid changed: '+q.id);
+ assert.deepEqual(game.sol,q.sol,'Historical solution changed: '+q.id);
 }
 assert.deepEqual(Object.entries(manifest.totals).map(([packId,count])=>[packId,manifest.puzzles.filter(p=>p.packId===packId).length]),Object.entries(manifest.totals));
 console.log('100 Adventure 3/4 overrides valid and historical puzzles preserved');

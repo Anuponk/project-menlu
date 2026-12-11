@@ -1,0 +1,23 @@
+{
+  "title": "Renaissance",
+  "identity": "Le cuivre devient rose et les lignes de construction passent à l’ivoire. Un même carnet accueille des diagonales de perspective, des réserves de papier et des arcs d’instrument ; il ne s’agit pas de reproduire des tableaux ou des plans existants.",
+  "colors": [
+    "#E79B83",
+    "#F1D2A0"
+  ],
+  "constellations": [
+    "C08-A04-K01",
+    "C08-A04-K02",
+    "C08-A04-K03",
+    "C08-A04-K04",
+    "C08-A04-K05",
+    "C08-A04-K06",
+    "C08-A04-K07",
+    "C08-A04-K08",
+    "C08-A04-K09",
+    "C08-A04-K10"
+  ],
+  "id": "C08-A04",
+  "order": 4,
+  "playOrder": 4
+}

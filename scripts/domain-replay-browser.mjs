@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {canonicalQuestList} from '../src/campaign/canonical-quests.js';
 import {questRewardDefinition} from '../src/campaign/quest-rewards.js';
-import {acknowledgeLearningMilestones,PENDING_VICTORY_SHOWN} from './cdp-client.mjs';
+import {acknowledgeLearningMilestones,openV2Constellation,PENDING_VICTORY_SHOWN} from './cdp-client.mjs';
 
 // Real DOM, storage, attempts and command capture; only Auth/RPC is synthetic.
 export async function verifyDomainReplay({send,evaluate,navigate,url}){
@@ -19,7 +19,7 @@ export async function verifyDomainReplay({send,evaluate,navigate,url}){
   const owner=${JSON.stringify(owner)},profile=${JSON.stringify(profile)};
   if(!sessionStorage.getItem('domainFixtureStarted')){
    localStorage.setItem('lumenCloudOwnerId',owner);localStorage.setItem('lumenProgressV1',JSON.stringify(profile));
-   localStorage.removeItem('lumenActiveAttemptV1');sessionStorage.setItem('domainFixtureStarted','1');
+   localStorage.removeItem('lumenActiveAttemptV1');localStorage.removeItem('lumenQualifyingStartsV1');sessionStorage.setItem('domainFixtureStarted','1');
   }
   for(const key of ['lumenTutorialSeen','lumenTutorialCompletedV1','lumenSkyTourSeen','lumenSound'])localStorage.setItem(key,key==='lumenSound'?'off':'1');
   window.__domainWrites=0;window.__domainCommandAttempts=0;window.__domainProfile={...structuredClone(profile),shards:7};
@@ -44,10 +44,11 @@ export async function verifyDomainReplay({send,evaluate,navigate,url}){
  async function start(quest){
   await acknowledgeLearningMilestones(evaluate);
   await evaluate(`if(!document.getElementById('questStart').hidden)document.getElementById('questGo').click()`);
-  if(await evaluate('document.getElementById("mapModal").hidden'))await touch('#openSky');await until('!document.getElementById("mapModal").hidden');
-  await touch('#adventureRail [data-pack-id="'+quest.packId+'"]');await touch('#sectorTabs [data-content-id="'+quest.constellationId+'"]');
-  const selector='#puzzleGrid [data-quest-id="'+quest.id+'"]';await until('!!document.querySelector('+JSON.stringify(selector)+')');
-  assert.equal(await evaluate('document.querySelector('+JSON.stringify(selector)+').disabled'),false,'A verified acquired replay is enabled');
+  // #1115: the shipped V2 Mon ciel (tab, adventure arrows, card, then the quest row).
+  if(await evaluate('document.getElementById("mapModal").hidden'))await touch('#v2Nav [data-v2-tab="sky"]');await until('!document.getElementById("mapModal").hidden');
+  assert.equal(await openV2Constellation(evaluate,{constellationId:quest.constellationId,enter:false,activate:touch}),'detail');
+  const selector='#v2Sky .v2-quest-row[data-quest-id="'+quest.id+'"]';await until('!!document.querySelector('+JSON.stringify(selector)+')');
+  assert.equal(await evaluate('document.querySelector('+JSON.stringify(selector)+').dataset.state==="solved"&&!document.querySelector('+JSON.stringify(selector+' .v2-quest-held')+')'),true,'A verified acquired replay is enabled');
   // #695: a completed quest opens its review; touching Rejouer starts the replay.
   await touch(selector);await until('!document.getElementById("skyReveal").hidden');
   await touch('#skyRevealRetry');await until('document.getElementById("mapModal").hidden');

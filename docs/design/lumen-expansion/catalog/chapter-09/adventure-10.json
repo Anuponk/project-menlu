@@ -1,0 +1,210 @@
+{
+  "title": "Rêves éveillés",
+  "identity": "Bleu de plein après-midi et jaune de craie. Les rêves que l'on fait les yeux ouverts : en classe, à l'arrêt du bus, le nez à la vitre. Tout est inventé. Chaque dessin part d'un objet très ordinaire et lui laisse une porte de sortie.",
+  "colors": [
+    "#BFD4FF",
+    "#FFE0A8"
+  ],
+  "constellations": [
+    {
+      "name": "Fenêtre de la dernière heure",
+      "latin": "Fenestra Horae Ultimae",
+      "summary": "Une fenêtre de classe entrouverte, par où s'en va un avion de papier.",
+      "visual": "Fenêtre à quatre carreaux dont un battant est ouvert vers la droite, avion de papier en haut à droite, deux tirets de trajectoire et bord de pupitre en bas.",
+      "region": "Troisième Rang côté Cour",
+      "star": "Nez de l'Avion",
+      "legend": "Pendant la dernière heure, celle où la craie grince, Basile regardait la fenêtre. Il n'écoutait plus. Il pliait dans sa tête un avion de papier, pli après pli, avec le soin qu'il ne mettait à rien d'autre. Il le lançait, toujours dans sa tête. L'avion passait par le battant ouvert, survolait la cour, le gymnase, la boulangerie. Il allait jusqu'à la mer, que Basile n'avait jamais vue. La maîtresse l'interrogea. Il répondit : « Il fait beau là-bas. » Elle regarda la fenêtre à son tour, un instant, et n'insista pas.",
+      "trivia": "Dans la légende, les avions de papier lancés en pensée volent plus loin que les autres. Ils n'ont à porter ni l'encre ni les fautes.",
+      "anecdote": "Anecdote imaginaire : la maîtresse a gardé, dans son tiroir, un avion qu'elle n'a jamais lancé.",
+      "alt": "Fenêtre à quatre carreaux dont un battant est ouvert vers la droite, avion de papier en haut à droite, deux tirets de trajectoire et bord de pupitre en bas.",
+      "paths": "M10 20 L60 20 L60 86 L10 86 Z M35 20 L35 86 M10 53 L60 53 M60 20 L78 30 L78 78 L60 86 M66 14 L96 4 L84 26 Z M96 4 L77 17 L84 26 M40 44 L46 38 M52 32 L58 26 M4 95 L72 95",
+      "focus": [
+        96,
+        4
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Nuage qui se prend pour un éléphant",
+      "latin": "Nubes Elephantina",
+      "summary": "Un nuage qui a une trompe, une oreille, et pas la moindre intention de pleuvoir.",
+      "visual": "Nuage bosselé à dos rond, trompe recourbée à gauche, grande oreille, œil, deux pattes carrées, petite queue et ligne d'herbe en bas.",
+      "region": "Pré du Dos dans l'Herbe",
+      "star": "Bosse du Front",
+      "legend": "Couchées dans le pré, deux sœurs regardaient passer les nuages. L'aînée voyait un éléphant. La cadette voyait une théière. Elles se disputèrent, comme toujours. Le nuage, là-haut, les entendit. Il était d'un naturel conciliant. Il allongea sa trompe pour l'une, puis l'arrondit en bec verseur pour l'autre, et resta un moment entre les deux, à hésiter. Les sœurs se turent, ébahies. Puis le vent le défit, et il devint un simple nuage. Elles tombèrent d'accord pour dire que c'était, de loin, le moins réussi des trois.",
+      "trivia": "Dans la légende, un nuage ne ressemble à quelque chose que si quelqu'un le regarde. Laissé seul, il se repose et ne ressemble à rien du tout.",
+      "anecdote": "Anecdote imaginaire : la théière, dit la cadette, avait quand même des défenses.",
+      "alt": "Nuage bosselé à dos rond, trompe recourbée à gauche, grande oreille, œil, deux pattes carrées, petite queue et ligne d'herbe en bas.",
+      "paths": "M20 60 Q8 60 10 48 Q10 36 24 38 Q28 22 46 26 Q58 14 72 26 Q88 26 88 42 Q96 50 88 60 Z M20 60 Q10 70 16 82 Q20 88 27 83 M56 34 Q46 44 58 52 Q66 46 62 36 M32 45 L34 45 M40 60 L40 73 L50 73 L50 60 M66 60 L66 73 L76 73 L76 60 M90 46 L96 40 M4 96 L96 96",
+      "focus": [
+        46,
+        26
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Marge du cahier de calcul",
+      "latin": "Margo Libelli",
+      "summary": "Une page bien lignée, et une marge où il se passe tout autre chose.",
+      "visual": "Page rectangulaire à marge verticale et cinq lignes, avec dans la marge une étoile en losange, une spirale, un petit voilier et une vague.",
+      "region": "Pupitre à l'Encrier Vide",
+      "star": "Étoile de la Marge",
+      "legend": "La page de Léonie était divisée en deux pays. À droite de la ligne rouge, le pays des opérations : droit, sérieux, plein de retenues. À gauche, la marge, où il était interdit d'écrire. Léonie n'y écrivait pas. Elle y dessinait. Une étoile d'abord, puis une spirale, puis un bateau qui descendait la page de ligne en ligne. Le maître ramassa le cahier. Il corrigea les opérations, toutes justes. Arrivé au bateau, il hésita, puis ajouta dessous, au crayon rouge, une petite vague, pour qu'il ne s'échoue pas.",
+      "trivia": "Dans la légende, la marge des cahiers est la seule terre qui n'appartient à personne. Tout ce qu'on y dessine a le droit d'y rester.",
+      "anecdote": "Anecdote imaginaire : la vague rouge a valu au bateau un demi-point de plus.",
+      "alt": "Page rectangulaire à marge verticale et cinq lignes, avec dans la marge une étoile en losange, une spirale, un petit voilier et une vague.",
+      "paths": "M14 6 L86 6 L86 94 L14 94 Z M36 6 L36 94 M42 20 L80 20 M42 34 L80 34 M42 48 L80 48 M42 62 L80 62 M42 76 L66 76 M25 12 L29 18 L25 24 L21 18 Z M25 44 Q29 40 29 46 Q29 52 23 50 Q18 46 22 38 Q28 33 32 42 M19 70 L31 70 L28 75 L22 75 Z M25 70 L25 61 L30 68 Z M18 84 Q21 80 25 84 Q28 88 32 84",
+      "focus": [
+        25,
+        12
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Balançoire du plus haut point",
+      "latin": "Oscillum Summi Puncti",
+      "summary": "Une balançoire lancée si haut qu'elle s'arrête une seconde près d'une étoile.",
+      "visual": "Portique en A vu de côté, balançoire lancée tout en haut vers la gauche avec ses deux cordes et son siège, deux arcs de trajectoire et étoile en losange juste au-dessus du siège.",
+      "region": "Square des Genoux Écorchés",
+      "star": "Étoile du Bout de Course",
+      "legend": "Sur la balançoire, il y a un instant que tous les enfants connaissent : tout en haut, quand on ne monte plus et qu'on ne redescend pas encore. Cela dure moins qu'un battement de cils. Capucine avait décidé d'y habiter. Elle se balançait de plus en plus fort pour allonger l'instant. Elle y rangea d'abord une pensée, puis deux, puis un goûter entier. Sa mère l'appelait pour rentrer. Capucine répondait qu'elle arrivait, dès qu'elle aurait fini là-haut. Elle descendit à la nuit, les poches pleines de temps.",
+      "trivia": "Dans la légende, l'instant du plus haut point n'appartient à aucune heure. Les horloges du square le sautent poliment, sans le compter.",
+      "anecdote": "Anecdote imaginaire : la balançoire voisine, vide, se balance un peu toute seule, par envie.",
+      "alt": "Portique en A vu de côté, balançoire lancée tout en haut vers la gauche avec ses deux cordes et son siège, deux arcs de trajectoire et étoile en losange juste au-dessus du siège.",
+      "paths": "M 30 94 L 50 30 L 70 94 M 38 70 L 62 70 M 22 94 L 78 94 M 50 30 L 7 41 M 50 30 L 11 49 M 4 40 L 14 51 M 12 56 L 19 63 L 29 70 M 71 70 L 80 63 L 87 55 M 10 17 L 14 23 L 10 29 L 6 23 Z",
+      "focus": [
+        10,
+        17
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Arrêt de l'autobus ailé",
+      "latin": "Statio Vehiculi Alati",
+      "summary": "Un abribus et son banc, d'où l'on voit passer un autobus qui ne roule pas.",
+      "visual": "Poteau à panneau rond, abri à toit plat et montant, banc à dossier sur deux pieds, sol, et petit autobus à deux ailes et deux fenêtres dans le ciel.",
+      "region": "Ligne Douze, Terminus",
+      "star": "Panneau de l'Arrêt",
+      "legend": "Le bus de sept heures quarante avait toujours du retard. Monsieur Armand, qui l'attendait depuis vingt ans, avait pris l'habitude d'en imaginer un autre. Celui-là arrivait à l'heure, par le haut. Il avait des ailes courtes, un chauffeur aimable, et ne s'arrêtait à aucun feu. Il déposait Monsieur Armand non pas au bureau, mais un peu plus loin, au bord d'un lac. Puis le vrai bus arrivait, en soufflant. Monsieur Armand montait. Il était, de tous les passagers, le seul à sourire, et le chauffeur se demandait pourquoi.",
+      "trivia": "Dans la légende, chaque arrêt de bus a un second horaire, invisible, pour les lignes qui passent par le ciel. Il suffit d'attendre sans regarder sa montre.",
+      "anecdote": "Anecdote imaginaire : le banc est un peu plus usé du côté d'où l'on voit les nuages.",
+      "alt": "Poteau à panneau rond, abri à toit plat et montant, banc à dossier sur deux pieds, sol, et petit autobus à deux ailes et deux fenêtres dans le ciel.",
+      "paths": "M18 96 L18 22 M10 14 Q10 6 18 6 Q26 6 26 14 Q26 22 18 22 Q10 22 10 14 Z M30 38 L84 38 L92 32 M84 38 L84 96 M38 60 L76 60 L76 72 L38 72 Z M42 72 L42 86 M72 72 L72 86 M6 96 L96 96 M52 12 L78 12 L78 23 L52 23 Z M57 23 L57 27 M73 23 L73 27 M59 12 L55 4 M71 12 L75 4 M57 16 L62 16 M68 16 L73 16",
+      "focus": [
+        18,
+        6
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Vitre du train de province",
+      "latin": "Vitrum Traminis",
+      "summary": "Une vitre de wagon où défilent une colline, un poteau, un soleil, toujours les mêmes.",
+      "visual": "Vitre aux coins arrondis contenant une ligne de collines, un poteau à traverse et un soleil en losange, rideau à gauche, tablette et rail à quatre traverses.",
+      "region": "Voiture Six, Place Fenêtre",
+      "star": "Soleil dans la Vitre",
+      "legend": "Le front contre la vitre, Hortense regardait courir le paysage. Elle avait remarqué une chose : les poteaux passaient vite, les collines lentement, et le soleil pas du tout. Il suivait le train. Elle en conclut qu'il l'accompagnait, elle, personnellement. Elle lui fit un petit signe. Elle imagina qu'il descendrait à la même gare, porterait sa valise et resterait pour les vacances. À l'arrivée, il était bien là, au-dessus du quai. Sa grand-mère lui demanda si elle avait fait bon voyage. Hortense répondit : « Nous, oui. »",
+      "trivia": "Dans la légende, le soleil ne suit qu'un seul voyageur par train, toujours assis côté fenêtre. Les autres le croient simplement immobile.",
+      "anecdote": "Anecdote imaginaire : la vitre a gardé, à hauteur de front, une petite buée ronde.",
+      "alt": "Vitre aux coins arrondis contenant une ligne de collines, un poteau à traverse et un soleil en losange, rideau à gauche, tablette et rail à quatre traverses.",
+      "paths": "M14 26 Q14 16 24 16 L76 16 Q86 16 86 26 L86 66 Q86 76 76 76 L24 76 Q14 76 14 66 Z M14 56 Q30 40 46 54 Q62 66 86 46 M70 24 L74 30 L70 36 L66 30 Z M32 48 L32 76 M26 54 L38 54 M14 16 L6 42 M22 85 L62 85 M4 94 L96 94 M20 91 L20 97 M40 91 L40 97 M60 91 L60 97 M80 91 L80 97",
+      "focus": [
+        70,
+        24
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Flaque au ciel dedans",
+      "latin": "Lacuna Caelifera",
+      "summary": "Deux bottes au bord d'une flaque où passe un nuage, plus bas que les pieds.",
+      "visual": "Flaque ovale contenant le reflet d'un nuage et d'un oiseau, deux bottes debout sur son bord, quatre traits de pluie autour.",
+      "region": "Trottoir d'après l'Averse",
+      "star": "Creux du Nuage",
+      "legend": "Après la pluie, il restait une flaque devant l'école, et dans la flaque, le ciel entier. Gaspard s'arrêta au bord, en bottes. Il y avait là-dessous des nuages, un oiseau, un bout de toit. Il se dit que s'il sautait, il tomberait vers le haut. Il passerait à travers les nuages et ressortirait dans un pays où il pleut en montant. Il réfléchit longtemps à ce qu'il emporterait. La cloche sonna. Il fit le tour de la flaque, prudemment, pour ne pas déranger le ciel. Les autres sautèrent dedans. Rien ne leur arriva.",
+      "trivia": "Dans la légende, une flaque garde le ciel qu'elle a vu tomber. Quand elle sèche, elle le rend, et c'est pourquoi il fait beau après.",
+      "anecdote": "Anecdote imaginaire : Gaspard a quand même laissé tomber un caillou, pour voir. Il n'est pas remonté.",
+      "alt": "Flaque ovale contenant le reflet d'un nuage et d'un oiseau, deux bottes debout sur son bord, quatre traits de pluie autour.",
+      "paths": "M8 72 Q50 52 92 72 Q50 94 8 72 Z M30 30 L30 60 L44 60 L44 54 L38 52 L38 30 Z M52 28 L52 58 L66 58 L66 52 L60 50 L60 28 Z M36 76 Q42 68 50 72 Q58 66 64 76 M68 72 Q71 69 74 72 Q77 69 80 72 M18 18 L18 25 M80 14 L80 21 M90 36 L90 43 M10 40 L10 47",
+      "focus": [
+        50,
+        72
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Dormeur du pré sans sommeil",
+      "latin": "Vigil In Prato",
+      "summary": "Quelqu'un allongé dans l'herbe, les jambes croisées, qui ne dort pas du tout.",
+      "visual": "Personnage couché sur le dos, tête ronde, jambes croisées en l'air, brin d'herbe aux lèvres, touffes d'herbe, sol, deux vols d'oiseaux et quart de soleil.",
+      "region": "Talus derrière la Gare",
+      "star": "Pointe du Brin",
+      "legend": "On reprochait à l'oncle Félicien de ne rien faire. Il s'allongeait dans le pré, un brin d'herbe aux dents, et regardait en l'air des heures durant. On le croyait endormi. Il ne dormait jamais. Il construisait. Une maison d'abord, pièce par pièce, puis un jardin, puis un pont pour aller chez le voisin. Le soir, tout était fini, et il se relevait content. Rien ne se voyait. Mais quand quelqu'un de la famille avait un souci, c'est chez l'oncle Félicien qu'il allait, parce qu'on y était bien logé.",
+      "trivia": "Dans la légende, le brin d'herbe qu'on mâchonne sert d'antenne. Sans lui, les rêveries captent mal et se mélangent à celles du voisin.",
+      "anecdote": "Anecdote imaginaire : l'herbe du talus pousse plus haut à l'endroit de sa tête.",
+      "alt": "Personnage couché sur le dos, tête ronde, jambes croisées en l'air, brin d'herbe aux lèvres, touffes d'herbe, sol, deux vols d'oiseaux et quart de soleil.",
+      "paths": "M12 74 Q12 68 18 68 Q24 68 24 74 Q24 80 18 80 Q12 80 12 74 Z M24 76 L52 80 M52 80 L66 60 L78 78 M60 68 L80 54 L85 58 M22 72 Q31 62 28 50 M38 90 L40 84 M43 90 L43 82 M48 90 L46 84 M84 90 L86 84 M89 90 L89 82 M4 90 L96 90 M40 22 Q44 16 48 22 Q52 16 56 22 M62 34 Q65 29 68 34 Q71 29 74 34 M86 4 Q78 7 80 15 Q85 21 95 18",
+      "focus": [
+        28,
+        50
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Crayon qui trace une porte",
+      "latin": "Stilus Ianuam Ducens",
+      "summary": "Un crayon en train de dessiner une porte, presque finie, avec déjà une étoile derrière.",
+      "visual": "Crayon oblique à pointe taillée et bague, tracé d'une porte cintrée qui s'arrête sous la pointe, poignée en losange, étoile dans l'embrasure, sol et copeau ondulé.",
+      "region": "Mur du Fond de la Chambre",
+      "star": "Pointe du Crayon",
+      "legend": "Punie dans sa chambre, Apolline n'avait qu'un crayon. Elle dessina sur le mur, tout en bas, une porte à sa taille. Elle fit le cintre, les gonds, la poignée. Elle s'appliqua sur la serrure. Il ne manquait qu'un trait pour la fermer. Elle hésita. Derrière le papier peint, quelque chose brillait déjà, comme une veilleuse. Sa mère monta lever la punition. Apolline cacha le crayon. La porte est toujours là, derrière l'armoire, à un trait d'être finie. Apolline, devenue grande, n'a jamais voulu vendre la maison.",
+      "trivia": "Dans la légende, une porte dessinée ne s'ouvre que si le trait se referme exactement sur lui-même. C'est pourquoi il faut toujours garder son crayon taillé.",
+      "anecdote": "Anecdote imaginaire : l'armoire, certains soirs, laisse passer un filet de lumière par en dessous.",
+      "alt": "Crayon oblique à pointe taillée et bague, tracé d'une porte cintrée qui s'arrête sous la pointe, poignée en losange, étoile dans l'embrasure, sol et copeau ondulé.",
+      "paths": "M72 8 L82 16 L50 62 L40 54 Z M40 54 L37 67 L50 62 M67 15 L77 23 M10 94 L10 46 Q10 32 23 32 Q36 32 36 46 L37 67 M16 68 L19 71 L16 74 L13 71 Z M23 46 L26 50 L23 54 L20 50 Z M4 94 L62 94 M64 80 Q68 75 72 80 Q76 85 80 80",
+      "focus": [
+        37,
+        67
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Ricochets jusqu'à l'autre rive",
+      "latin": "Saltus Lapilli",
+      "summary": "Un caillou plat qui rebondit sur l'eau et ne se décide pas à couler.",
+      "visual": "Quatre arcs de rebond de plus en plus courts, trois ronds dans l'eau, caillou en losange au bout, berge à gauche, collines au loin et deux roseaux.",
+      "region": "Étang des Cailloux Plats",
+      "star": "Caillou en Vol",
+      "legend": "Au bord de l'étang, Mathurin lançait des cailloux plats. Trois ricochets, quatre, parfois six. Entre deux lancers, il rêvait au caillou parfait : celui qui ne s'arrêterait pas. Il rebondirait jusqu'à l'autre rive, puis sur la route, sur les toits, par-dessus la colline. Il ferait le tour de la Terre en sautillant et reviendrait, un beau matin, lui retomber dans la main, tiède encore. Mathurin choisissait donc chaque caillou avec grand soin, au cas où. Il gardait toujours la main ouverte un moment après le lancer.",
+      "trivia": "Dans la légende, les ronds que laisse un ricochet sont des portes qui se referment. Un caillou assez rapide passe avant qu'elles ne claquent.",
+      "anecdote": "Anecdote imaginaire : le record de Mathurin est de neuf, plus un dixième que personne n'a vu.",
+      "alt": "Quatre arcs de rebond de plus en plus courts, trois ronds dans l'eau, caillou en losange au bout, berge à gauche, collines au loin et deux roseaux.",
+      "paths": "M6 60 Q18 30 30 66 Q40 44 50 66 Q58 50 66 66 Q72 56 78 64 M22 72 Q30 67 38 72 Q30 77 22 72 Z M44 72 Q50 68 56 72 Q50 76 44 72 Z M61 72 Q66 69 71 72 Q66 75 61 72 Z M84 58 L88 61 L84 64 L80 61 Z M2 64 L9 64 L13 74 M38 22 Q58 6 78 22 Q89 13 98 22 M90 92 L90 77 M94 92 L95 80",
+      "focus": [
+        84,
+        58
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    }
+  ]
+}

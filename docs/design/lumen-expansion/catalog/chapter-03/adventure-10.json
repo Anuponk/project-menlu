@@ -1,0 +1,210 @@
+{
+  "title": "Météo capricieuse",
+  "identity": "Bleu de bulletin et rose d'averse. Un ciel qui n'écoute aucune prévision : chaque phénomène porte un accessoire qu'il n'aurait jamais dû avoir, posé bien au centre comme sur une carte de présentatrice.",
+  "colors": [
+    "#9fc4ff",
+    "#ffa3c4"
+  ],
+  "constellations": [
+    {
+      "name": "Nuage à tiroirs",
+      "latin": "Nimbus Armarius",
+      "summary": "Un nuage qui range sa pluie par taille de gouttes.",
+      "visual": "Gros nuage bosselé posé sur une commode à trois tiroirs, boutons centrés et deux petits pieds.",
+      "region": "Garde-meuble des Cumulus",
+      "star": "Tiroir-du-Haut",
+      "legend": "Ce nuage détestait le désordre. Les autres laissaient tomber leur pluie n'importe où, n'importe comment. Lui s'est fait livrer une commode. Dans le premier tiroir, il range les bruines fines, pliées en quatre. Dans le deuxième, les averses de saison. Le troisième ferme à clé : c'est l'orage, qu'il ne sort que sur rendez-vous. Les jardiniers lui écrivent pour passer commande. Il répond toujours, mais il lui arrive de se tromper de tiroir, et c'est ainsi qu'il a grêlé un jour sur un mariage.",
+      "trivia": "Au Garde-meuble des Cumulus, lieu inventé, une étiquette précise que la pluie doit être rangée sèche. Personne n'a encore réussi à appliquer cette consigne.",
+      "anecdote": "La clé du troisième tiroir est cachée sous un arc-en-ciel.",
+      "alt": "Gros nuage bosselé posé sur une commode à trois tiroirs, boutons centrés et deux petits pieds.",
+      "paths": "M14 50 Q4 50 6 40 Q6 30 18 30 Q20 16 36 16 Q46 6 60 14 Q76 8 82 24 Q96 26 94 42 Q94 50 86 50 Z M20 50 L20 88 L80 88 L80 50 M20 63 L80 63 M20 76 L80 76 M46 56 L54 56 M46 69 L54 69 M46 82 L54 82 M26 88 L24 96 M74 88 L76 96",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        46,
+        56
+      ]
+    },
+    {
+      "name": "Arc-en-ciel noué",
+      "latin": "Iris Nodosa",
+      "summary": "Un arc-en-ciel qui s'est fait un nœud pour ne pas oublier quelque chose.",
+      "visual": "Grand arc double qui forme une boucle serrée en son sommet avant de redescendre, un petit nuage à chaque pied.",
+      "region": "Colline du Pense-Bête",
+      "star": "Nœud-de-Mouchoir",
+      "legend": "L'arc-en-ciel avait une chose très importante à dire au soleil. Pour s'en souvenir, il se fit un nœud au milieu, comme on en fait à un mouchoir. Le soleil arriva, la pluie s'en alla, et l'arc-en-ciel resta là, tout tordu, incapable de retrouver sa phrase. Les enfants de la colline grimpèrent sur le nœud pour l'aider à chercher. Ils proposèrent « bonjour », « merci » et « il reste du gâteau ». Ce n'était aucune des trois, mais l'arc-en-ciel les a gardées toutes.",
+      "trivia": "Sur cette colline imaginaire, on prétend qu'un arc-en-ciel noué compte huit couleurs. La huitième n'apparaît qu'à ceux qui ont eux-mêmes oublié quelque chose le matin.",
+      "anecdote": "Personne n'ose le dénouer : il paraît qu'il chatouille.",
+      "alt": "Grand arc double qui forme une boucle serrée en son sommet avant de redescendre, un petit nuage à chaque pied.",
+      "paths": "M8 84 Q10 32 40 28 Q62 26 60 44 Q58 58 46 52 Q36 46 46 34 Q58 20 76 34 Q92 48 92 84 M20 84 Q22 46 38 40 M80 84 Q80 58 68 46 M0 86 Q4 76 12 80 Q22 76 26 86 Z M74 86 Q78 76 88 80 Q96 76 100 86 Z",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        46,
+        52
+      ]
+    },
+    {
+      "name": "Thermomètre frileux",
+      "latin": "Thermometrum Algens",
+      "summary": "Un thermomètre qui refuse de descendre sous zéro sans son écharpe.",
+      "visual": "Thermomètre vertical à gros réservoir, graduations à droite, bonnet à pompon et écharpe dont les deux pans flottent à gauche.",
+      "region": "Rebord de la Fenêtre Nord",
+      "star": "Zéro-Tout-Rond",
+      "legend": "Accroché dehors depuis toujours, le thermomètre en avait assez d'annoncer le froid aux autres sans que personne ne s'inquiète du sien. Un soir de janvier, il a refusé de descendre. Il est resté bloqué sur douze degrés, les bras croisés, pendant que la mare gelait. La grand-mère de la maison a compris. Elle lui a tricoté un bonnet, une écharpe et une housse pour le réservoir. Depuis, il donne la température exacte, et il ajoute tout bas ce qu'il en pense.",
+      "trivia": "D'après une tradition inventée pour cette histoire, on ne tapote jamais un thermomètre frileux pour le faire bouger. On lui souffle dessus, et on attend qu'il se décide.",
+      "anecdote": "Son écharpe est graduée, elle aussi, mais en mailles.",
+      "alt": "Thermomètre vertical à gros réservoir, graduations à droite, bonnet à pompon et écharpe dont les deux pans flottent à gauche.",
+      "paths": "M44 18 L44 60 Q34 66 34 78 Q34 92 50 92 Q66 92 66 78 Q66 66 56 60 L56 18 M50 78 L50 40 M56 26 L63 26 M56 34 L63 34 M56 42 L63 42 M40 18 L60 18 L56 6 L44 6 Z M50 6 L50 1 M36 50 L64 46 L66 54 L38 58 Z M40 58 L28 76 L20 72 M37 54 L20 60 L16 54",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        50,
+        78
+      ]
+    },
+    {
+      "name": "Girouette indécise",
+      "latin": "Ventilogium Dubium",
+      "summary": "Une girouette qui montre deux directions pour ne vexer aucun vent.",
+      "visual": "Coq stylisé debout sur une flèche à deux pointes opposées, mât vertical, croix des vents fléchée et petit socle.",
+      "region": "Toit des Quatre Avis",
+      "star": "Crête-au-Vent",
+      "legend": "Le vent du nord et le vent du sud se disputaient le même clocher. Chacun exigeait que la girouette le désigne, lui et lui seul. Le coq de fer, qui avait bon cœur, fit forger une seconde pointe à sa flèche. Désormais il montre les deux à la fois, et le village ne sait plus jamais d'où vient la pluie. Les marins ont protesté, les lavandières aussi. Mais les deux vents, flattés, soufflent moins fort, et l'on fait sécher le linge sans pinces depuis ce jour.",
+      "trivia": "Sur le Toit des Quatre Avis, endroit fictif, les girouettes se réunissent le premier lundi du mois. Elles votent la direction du vent à main levée, c'est-à-dire à la majorité des ailes.",
+      "anecdote": "Elle grince en deux tons : un pour chaque vent.",
+      "alt": "Coq stylisé debout sur une flèche à deux pointes opposées, mât vertical, croix des vents fléchée et petit socle.",
+      "paths": "M16 34 L86 34 M16 34 L25 27 M16 34 L25 41 M86 34 L77 27 M86 34 L77 41 M50 34 L50 96 M40 96 L60 96 M30 72 L70 72 M30 72 L35 67 M30 72 L35 77 M70 72 L65 67 M70 72 L65 77 M42 34 Q38 22 48 18 L50 8 L55 14 L58 9 L60 17 Q68 16 68 24 L75 26 L68 28 Q66 34 60 34 M42 34 Q30 30 30 12 Q38 20 44 22",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        50,
+        8
+      ]
+    },
+    {
+      "name": "Flocon carré",
+      "latin": "Nix Quadrata",
+      "summary": "Le seul flocon du ciel à tomber bien droit, par souci de rangement.",
+      "visual": "Cristal à symétrie carrée : cœur carré, quatre branches droites terminées par un carré, quatre diagonales à petites barbes.",
+      "region": "Chambre froide du Zénith",
+      "star": "Coin-Givré",
+      "legend": "Tous les flocons ont six branches, sauf un. Celui-là est né un jour où le nuage rangeait ses affaires, et il a pris la forme de la boîte. Les autres se sont moqués : un flocon carré, cela ne tourbillonne pas, cela tombe comme une brique. Lui est descendu tout droit, sans se presser, et il s'est posé exactement au centre d'un carreau de fenêtre. Une petite fille l'a vu. Elle a cru que l'hiver lui envoyait un timbre, et elle a répondu par un dessin.",
+      "trivia": "Dans cette chambre froide imaginaire, les flocons carrés s'empilent sans laisser de vide. Il suffit de quatre pour faire un bonhomme de neige cubique, très stable et un peu sévère.",
+      "anecdote": "Il fond en gardant ses angles jusqu'au dernier moment.",
+      "alt": "Cristal à symétrie carrée : cœur carré, quatre branches droites terminées par un carré, quatre diagonales à petites barbes.",
+      "paths": "M40 40 L60 40 60 60 40 60 Z M50 40 L50 22 M44 10 L56 10 56 22 44 22 Z M50 60 L50 78 M44 78 L56 78 56 90 44 90 Z M40 50 L22 50 M10 44 L22 44 22 56 10 56 Z M60 50 L78 50 M78 44 L90 44 90 56 78 56 Z M40 40 L26 26 M26 26 L18 26 M26 26 L26 18 M60 40 L74 26 M74 26 L82 26 M74 26 L74 18 M40 60 L26 74 M26 74 L18 74 M26 74 L26 82 M60 60 L74 74 M74 74 L82 74 M74 74 L74 82",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        50,
+        40
+      ]
+    },
+    {
+      "name": "Tornade en pantoufles",
+      "latin": "Turbo Pantofolatus",
+      "summary": "Une tornade bien élevée qui s'essuie les pieds avant d'entrer.",
+      "visual": "Entonnoir en zigzag large en haut et étroit en bas, chaussé de deux pantoufles, deux brindilles emportées sur les côtés.",
+      "region": "Paillasson des Grandes Plaines",
+      "star": "Pointe-des-Pieds",
+      "legend": "Cette tornade-là voulait visiter les maisons sans les casser. Elle a donc enfilé des pantoufles. Elle frappe, elle attend qu'on lui ouvre, puis elle traverse le couloir sur la pointe des pieds en soulevant à peine les rideaux. Au passage, elle remet les cadres droits, retrouve les chaussettes dépareillées et dépoussière le dessus des armoires. Elle repart toujours avant le dessert. Dans la plaine, on laisse désormais une paire de chaussons devant la porte, à sa taille, c'est-à-dire très pointus.",
+      "trivia": "Sur ce paillasson inventé, on mesure la politesse des tornades sur une échelle de un à cinq napperons. Aucune n'a encore obtenu le cinquième, réservé à celles qui referment la porte.",
+      "anecdote": "Elle range ses pantoufles en spirale, par habitude.",
+      "alt": "Entonnoir en zigzag large en haut et étroit en bas, chaussé de deux pantoufles, deux brindilles emportées sur les côtés.",
+      "paths": "M10 12 L90 12 Q84 24 72 28 L22 24 Q28 36 64 40 L32 44 Q38 54 58 56 L40 60 Q44 70 54 72 L48 80 M32 86 Q32 80 42 80 L48 80 Q52 90 46 92 L34 92 Q32 90 32 86 M52 84 L62 80 Q72 80 72 88 Q72 92 66 92 L54 92 Q52 88 52 84 M84 42 L92 46 M88 52 L94 50 M8 48 L16 44 M10 58 L4 60",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        48,
+        80
+      ]
+    },
+    {
+      "name": "Soleil en bonnet de nuit",
+      "latin": "Sol Dormitans",
+      "summary": "Un soleil qui réclame cinq minutes de plus chaque matin.",
+      "visual": "Demi-soleil sur la ligne d'horizon, yeux fermés, quatre rayons courts, bonnet de nuit qui retombe à droite avec un pompom en losange et un Z à gauche.",
+      "region": "Horizon de la Grasse Matinée",
+      "star": "Pompon-d'Aube",
+      "legend": "Le soleil se lève tous les jours depuis si longtemps qu'il a fini par demander un bonnet. Les coqs s'égosillent, les boulangers s'impatientent, et lui remonte l'horizon sous son menton comme une couverture. « Cinq minutes », dit-il. Un matin, les cinq minutes ont duré jusqu'à midi. Les tournesols ont attrapé un torticolis, les ombres ne savaient plus de quel côté tomber. On a fini par lui offrir un réveil. Il l'a remercié, l'a glissé sous l'oreiller et s'est rendormi aussitôt.",
+      "trivia": "À l'Horizon de la Grasse Matinée, lieu qui n'existe pas, l'aube se négocie. Le record est tenu par une alouette qui a obtenu le lever du jour contre trois chansons.",
+      "anecdote": "Son bonnet a été tricoté dans un reste de crépuscule.",
+      "alt": "Demi-soleil sur la ligne d'horizon, yeux fermés, quatre rayons courts, bonnet de nuit qui retombe à droite avec un pompom en losange et un Z à gauche.",
+      "paths": "M4 80 L96 80 M22 80 Q22 48 50 48 Q78 48 78 80 M12 68 L4 64 M18 50 L11 43 M90 68 L97 64 M30 58 L66 52 M30 58 Q42 22 72 20 Q86 22 88 34 M66 52 Q72 36 72 20 M88 34 L93 39 L88 44 L83 39 Z M38 68 Q42 72 46 68 M56 68 Q60 72 64 68 M6 26 L16 26 L6 38 L16 38",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        88,
+        34
+      ]
+    },
+    {
+      "name": "Orage en bocal",
+      "latin": "Tempestas Conservata",
+      "summary": "Un petit orage mis en conserve pour les jours trop calmes.",
+      "visual": "Bocal à épaules rondes fermé par un couvercle, nuage à l'intérieur, éclair en zigzag et deux gouttes.",
+      "region": "Étagère des Confitures d'Août",
+      "star": "Étincelle-Captive",
+      "legend": "Tante Rosalie mettait tout en bocaux : les prunes, les cornichons, et un jour un orage qui traînait au-dessus du verger. Elle l'a attrapé avec une épuisette, l'a tassé avec une cuillère en bois et a vissé le couvercle. Depuis, il gronde doucement sur l'étagère, entre la gelée de coing et les mirabelles. Les soirs d'ennui, on entrouvre le bocal : un éclair miniature illumine la cuisine et il pleut trois gouttes dans l'évier. Il faut bien refermer, sinon le chat se cache sous le buffet jusqu'au matin.",
+      "trivia": "Selon la recette inventée de tante Rosalie, un orage se conserve deux hivers s'il est rangé loin des cuillères en métal. Il se bonifie, mais il devient susceptible.",
+      "anecdote": "L'étiquette indique simplement : « secouer avec prudence ».",
+      "alt": "Bocal à épaules rondes fermé par un couvercle, nuage à l'intérieur, éclair en zigzag et deux gouttes.",
+      "paths": "M28 24 L72 24 L72 30 Q84 36 84 50 L84 82 Q84 92 74 92 L26 92 Q16 92 16 82 L16 50 Q16 36 28 30 Z M24 14 L76 14 L76 24 M24 14 L24 24 L28 24 M30 54 Q24 44 36 43 Q40 34 50 38 Q60 34 64 43 Q76 44 70 54 Z M52 54 L43 68 L53 68 L46 84 M33 62 L31 69 M66 62 L64 69",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        53,
+        68
+      ]
+    },
+    {
+      "name": "Baromètre menteur",
+      "latin": "Barometrum Mendax",
+      "summary": "Un baromètre qui annonce le beau temps pour faire plaisir.",
+      "visual": "Cadran rond suspendu à un anneau, aiguille pointée en haut à droite, quatre repères et long nez pointu qui dépasse à droite.",
+      "region": "Vestibule des Bonnes Nouvelles",
+      "star": "Beau-Fixe",
+      "legend": "Le baromètre du vestibule n'aimait pas décevoir. Quand la famille préparait un pique-nique, il annonçait grand soleil, quoi qu'il sente venir. On partait en chemise, on rentrait trempés, et lui regardait ailleurs. À chaque mensonge, son nez s'allongeait d'un cran. Il finit par gêner le passage des manteaux. La famille aurait pu le décrocher. Elle a préféré s'en servir de patère et consulter le chat, qui se lave derrière l'oreille quand il va pleuvoir et ne ment jamais, lui, sauf pour le poisson.",
+      "trivia": "Dans ce vestibule imaginaire, le cadran du baromètre ne compte que trois mentions : « beau », « très beau » et « tu verras bien ».",
+      "anecdote": "Son aiguille rougit un peu quand il pleut.",
+      "alt": "Cadran rond suspendu à un anneau, aiguille pointée en haut à droite, quatre repères et long nez pointu qui dépasse à droite.",
+      "paths": "M12 54 Q12 22 44 22 Q76 22 76 54 Q76 86 44 86 Q12 86 12 54 Z M38 22 Q44 6 50 22 M44 54 L62 36 M41 54 L47 54 M44 28 L44 35 M18 54 L25 54 M26 36 L31 41 M44 80 L44 73 M75 48 L98 52 L75 60 M30 66 Q44 74 58 66",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        44,
+        54
+      ]
+    },
+    {
+      "name": "Bonhomme de neige estival",
+      "latin": "Nivalis Aestivus",
+      "summary": "Un bonhomme de neige qui a décidé de ne pas fondre avant septembre.",
+      "visual": "Bonhomme à deux boules, chapeau de paille à large bord, lunettes de soleil carrées, nez pointu, bras en branche à gauche et cornet de glace tenu à droite.",
+      "region": "Plage du Dernier Glaçon",
+      "star": "Boule-Vanille",
+      "legend": "Au dégel, les autres bonshommes de neige sont rentrés sagement dans la rivière. Celui-ci a tenu bon. Il voulait voir à quoi ressemblait l'été dont les hirondelles parlaient tant. Il a mis un chapeau de paille, des lunettes noires, et il a marché de nuit jusqu'à la plage, d'ombre en ombre. Le marchand de glaces l'a pris pour un collègue et lui a prêté un coin de congélateur. Il y dort le jour. Le soir, il sort regarder le coucher du soleil, de loin.",
+      "trivia": "Sur cette plage inventée, le maître-nageur compte les bonshommes de neige matin et soir. S'il en manque un, il vérifie d'abord les flaques, puis le stand de sorbets.",
+      "anecdote": "Son cornet est à la vanille : il ne mange pas ses cousins.",
+      "alt": "Bonhomme à deux boules, chapeau de paille à large bord, lunettes de soleil carrées, nez pointu, bras en branche à gauche et cornet de glace tenu à droite.",
+      "paths": "M24 70 Q24 48 46 48 Q68 48 68 70 Q68 92 46 92 Q24 92 24 70 Z M32 34 Q32 22 46 22 Q60 22 60 34 Q60 48 46 48 Q32 48 32 34 Z M22 22 L70 22 M36 22 L38 9 L54 9 L56 22 M36 29 L44 29 L44 35 L36 35 Z M48 29 L56 29 L56 35 L48 35 Z M44 31 L48 31 M46 38 L59 42 L46 43 M66 62 L84 60 M78 46 L90 46 L84 60 Z M78 46 Q84 32 90 46 M26 62 L10 52 M10 52 L6 44 M10 52 L3 55",
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "sources": [],
+      "focus": [
+        84,
+        60
+      ]
+    }
+  ]
+}

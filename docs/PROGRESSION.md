@@ -90,7 +90,8 @@ achievement is removed. Authenticated recovery resumes the retained solved board
 
 The approved convergence contract extends the existing numeric-quest rules to
 all quests: fifteen-minute badge qualification cooldown, the same first-win,
-autonomy/bonus and daily activity rules, and first-play social challenges.
+autonomy/bonus and daily activity rules, and social challenges from qualifying
+runs (#889, same cooldown as badges).
 Existing acquired rewards and Mastery remain preserved without retroactive
 credits. Persistence formats and historical URLs remain compatibility adapters.
 The owner authorised the server migrations on 23 October 2026; their schema and
@@ -109,6 +110,23 @@ Browsing another Adventure never changes gameplay state. Loading/continuation mu
 
 Authenticated internal administrators with the server-provided `analytics_cockpit` or `all_adventures_access` capability may browse and enter every catalogued Adventure, including locked packs, without creating a purchase entitlement or persisting access into player progress. QA guest sessions never receive this override. Ordinary players retain the existing access policy. This exception affects pack access only: sequential quest progression and rewards remain governed by their existing rules.
 
+### Google Play review navigation (#796)
+
+A specifically authorised review account can select any quest in an Adventure
+it can already access through **Mon ciel**. The server verifies the account's
+review grant on entry to the map and again on selection. An unavailable,
+expired or revoked grant leaves ordinary progression and replays in effect.
+The grant is independent of Adventure entitlements and internal capabilities.
+The first guided quest allows the same verified Mon ciel entry. Its guided
+board interactions and learning milestones follow the ordinary rules.
+
+Selection creates no completion, stars, badges, record, ranking or reward.
+The board uses the ordinary campaign or replay rules. An actual win is
+processed for the quest played, and skipped quests retain their existing
+completion state. A started attempt set aside through the review map stays
+available to the same account on the same device. An unstarted selection
+that required the grant does not become a resumable attempt.
+
 ## Admin Adventure grants (#724)
 
 An internal administrator (`analytics_cockpit`, checked by the server) can grant or revoke a locked Adventure for one player from Analytics › player detail › « Aventures débloquées ». The server RPC `lumen_admin_adventure_access` validates the capability, the player and the Adventure id (`real-adventure-NN`, never the included first Adventure), requires a reason, and writes `lumen.entitlements` with source `admin`; each actual change is recorded in `lumen_commands.adventure_access_audit`. Retries are idempotent and not re-audited. The player reads the new state through `lumen_get_entitlements` at the next app start or sign-in.
@@ -117,7 +135,7 @@ Revocation expires the entitlement (`expires_at`); it never deletes progress, st
 
 ## Purchases and mastery unlocks (#728)
 
-Adventure 1 stays free. The web catalogue offers each locked Adventure at €1 and « Tout le vrai ciel » at €5. Future skies are sold separately. The server grants all locked Adventures when the account reaches the existing 500-credit threshold. Web EUR purchases contribute their catalogue amounts. Eligible Google Play purchases in France keep their original credit per Adventure regardless of what Google charged. A verified whole-sky purchase grants the corresponding sky directly in any currency.
+Adventure 1 stays free. After the #728 migration, the server grants the rest of the main sky when the account has five distinct, confirmed unit Adventure purchases across Stripe and Google Play. Purchase amounts and currencies do not enter the count. A verified whole-sky purchase grants it directly. The signed-in offer reads the remaining count from `lumen_get_main_sky_purchase_progress` after entitlement hydration and displays it only after a successful read for the active account. The #819 migration depends on #728. Future skies are separate.
 
 Rights come only from the server, in `lumen.entitlements`:
 - `purchase`: converged from the confirmed purchase ledger by `lumen_commands.sync_purchase_entitlements`. A refund or dispute expires the row; progress, stars and badges are never touched. An Adventure already started stays playable (acquired access).
@@ -131,6 +149,30 @@ and preserved attempts retain their existing exceptions. Mastery is a way to ear
 ownership of the next Adventure, not a prerequisite for playing a purchased one.
 
 The locked-Adventure offer (#731, `ui/adventure-offer.js`) shows both paths. The « Le savais-tu ? » section (#811) counts the previous Adventure’s remaining quests and badges using the same criteria as the server claim. Counts refresh with the live profile and stay hidden while account ownership or hydration is unresolved. At 100%, the action checks the server. The offer confirms the free unlock only after a refreshed mastery entitlement. Purchases stay disabled until a provider is connected. Google Play supplies its localized prices (#729). During #823, new Play purchases are paused until Android can bind purchases to the Lumen account. Signed-in Play players can restore existing purchases from the offer or through automatic recovery after hydration. Rights update after server verification and entitlement read-back. The whole-sky purchase option is still hidden after the first unit purchase. The Play offer shows the provider’s prices and makes no promise about a fixed total. Stripe uses the web catalogue and is available only on the web/PWA. [STRIPE_730](STRIPE_730.md) A Stripe return never unlocks by itself: the server reads the payment back from Stripe, and a full refund or a lost dispute expires the `purchase` right without touching progress. The client only asks for a mastery unlock: after a verified hydration and when a local victory triggers an Adventure mastery. A victory still pending on the server is retried at the next launch.
+
+### Tout débloquer at an adjusted price (#865)
+
+While the main sky is not unlocked, the offer keeps two choices: **Choisir** (this
+Adventure) and **Tout débloquer**. The server picks the single whole-sky product from
+N = distinct confirmed unit purchases (`lumen_get_main_sky_purchase_progress.sky_offer`):
+N=0 `real-sky-all`; N=1..4 `real-sky-upgrade-N`; N≥5 or main sky owned: none. Only
+active catalogue products are offered; upgrades ship inactive until the owner validates
+prices and Play products. A confirmed upgrade grants the main sky directly
+(`store_products.kind='sky_upgrade'`), never synthetic unit purchases, and does not change
+N. Refunding it expires the extra rights and offers the same tier again; a unit refund
+lowers the tier. Free, mastery, admin, pending, refunded or duplicate rights never count.
+The player sees only the offer that applies, with the provider's price (Google Play) or
+the server catalogue price charged by Stripe. Stripe refuses another tier
+(`offer_changed`); on Play, an upgrade paid for an outdated tier is neither recorded nor
+acknowledged, so Google refunds it automatically. Runbook: [SHOP_865](SHOP_865.md).
+
+### LUMEN Premium (#1030, not yet active)
+
+A separate Premium right (no daily quota) is derived from the same purchase ledger:
+`lumen-premium`, `real-sky-all`, a sky upgrade or five distinct unit Adventures, or a
+traced administrative whole-sky grant. Mastery unlocks, badges and existing rights are
+unchanged; a mastery-only sky is not Premium. Daily quotas apply only after the
+threshold constellation, behind owner switches. See [PREMIUM_1030](PREMIUM_1030.md).
 
 ## Bonus quests
 After the reviewed historical-command migration, authenticated victories apply
@@ -187,7 +229,42 @@ All four badges are available from the first quest for guests and authenticated 
 
 A quest has a **15-minute qualification cooldown** based on `lastQualifiedAt`; replay during cooldown remains possible but cannot improve qualifying badges. Reset/restore must preserve attempt identity and qualification metadata. See `badgeCooldownRemaining` and `mergeEarnedBadges` in `src/campaign/performance.js`.
 
+**Abandon (#908).** The window runs from the **start** (first move) of the last qualifying run, whether it ends in victory, explicit abandon, reload or a device switch:
+- Before the first move (READY), leaving consumes nothing.
+- The first move of a qualifying run records its start, per player (`lumenQualifyingStartsV1`, `src/campaign/qualification-window.js`). Every cooldown reader uses the latest of `lastQualifiedAt` and that start, through `questCooldownRemaining`. This store can only delay qualification, never award anything.
+- On another device or after a reconnection, the server ranking window (`lumen_ranking_begin`, 15 minutes from the last eligible start) answers `eligible:false`; the live run is then demoted to non-qualifying (`attemptEngine.disqualify`). A run is never promoted after its first move.
+- « Abandonner » (after the first move, every mode except the scripted lesson) asks for confirmation: « Continuer la partie » leaves the attempt untouched; « Abandonner et revenir au ciel » sets `ABANDONED`, clears the resumable slot and opens Mon Ciel on the quest's constellation. The confirmation states the remaining window.
+- Social challenges and the Défi du jour keep their one-shot rules: the abandon is recorded by the server (`finishSocialChallenge('abandoned')`), with no second official attempt.
+
 Existing performance data must be migrated conservatively; never infer newly earned badges from an incompatible legacy record.
+
+### Badge completion in Mon ciel (#985)
+
+A quest played from the **To complete** filter keeps that navigation context
+through victory. Next Quest selects the next accessible quest that is unsolved
+or still missing acknowledged badges, in catalogue order within the current Adventure. The
+selection can cross constellations. At the end it opens Mon ciel with the
+filter still active. Replays use the regular cooldown confirmation and a
+pending victory retains its existing retry path. Filtering reads the current
+local progression and never grants a badge, unlocks a quest or reads Supabase.
+Turning the filter off restores normal navigation.
+
+Owner decision 24/11/2026: **4 badges per quest** (Autonomie, Rapidité, Sans
+erreur, Maîtrise; eligibility from `performanceEligibility`, never a hardcoded
+total), counted with `celestialScope` from the progress already loaded — no
+request, no table. Each constellation card keeps its « Badges n % »; under the
+Adventure summary a line shows « Badges earned/possible · % » for the selected
+Adventure, and its tooltip/accessible name gives **accessible Adventures** and the
+**whole catalogue** (880 quests × 4) as two separate, labelled figures. The
+single « À compléter » toggle in the V2 constellation heading filters both the
+constellations and their quests. It stays active across navigation, including swipes
+from the quest panel. Mastered constellations disappear and the view falls back to
+a visible selection in portrait or to the adventure overview on desktop. A fully
+mastered adventure shows an empty message, with the same toggle to restore all
+cards. Quest numbers, badge totals, review, replay cooldown and access checks
+still follow the full catalogue. Only acknowledged badges are counted: a pending
+navigation view is never serialized as a badge (cloud contract), so a victory
+still waiting for its server receipt is not counted yet.
 
 ## Progress integrity
 
@@ -345,3 +422,11 @@ restaurations ne rejouent pas une célébration acquise. Voir [CATALOGUE_88](CAT
 ## Maîtrise complète d’une aventure (#627)
 
 Toutes les quêtes et tous les badges actuellement éligibles sont nécessaires. Le statut « Maîtrisée » est une projection des preuves existantes, sans champ ni récompense ajouté. Le dernier badge peut être gagné en replay. Une seule priorité : maîtrise globale, fin globale, maîtrise d’aventure, fin d’aventure, fin de constellation. Restaurations et reçus retrouvés ne rejouent pas ces scènes ; un changement de catalogue ne fabrique pas de franchissement.
+
+
+Dans Mon ciel V2 (#1224), « Maîtrise » sur une constellation et « Progression
+globale » sur une aventure utilisent le même indicateur : une quête terminée
+vaut une unité, comme un badge éligible obtenu. Le pourcentage est la part
+obtenue sur l'ensemble des quêtes et badges possibles ; il est arrondi à
+l'entier inférieur et 100 % exige l'ensemble. Le compteur de quêtes reste
+distinct : toutes les quêtes peuvent être terminées sans maîtrise complète.

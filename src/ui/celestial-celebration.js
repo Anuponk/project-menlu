@@ -1,14 +1,17 @@
 // Presentation only: no timers/callbacks may validate a win or grant anything.
 export function createCelestialCelebration(document){
  let cleanup=()=>{};
- function clear(){cleanup();cleanup=()=>{};const host=document.getElementById('skyReveal');if(!host)return;delete host.dataset.celestial;host.removeAttribute('aria-describedby');host.classList.remove('celestial-still');host.querySelectorAll('[data-celestial-extra]').forEach(e=>e.remove())}
- function show({kind,title,copy,summary,art,primary,secondary,review,share}){
+ function clear(){cleanup();cleanup=()=>{};const host=document.getElementById('skyReveal');if(!host)return;delete host.dataset.celestial;delete host.dataset.gesture;delete host.dataset.fresco;host.removeAttribute('aria-describedby');host.classList.remove('celestial-still','mastery-prelude-playing');host.querySelectorAll('[data-celestial-extra]').forEach(e=>e.remove())}
+ // #1265: `gesture` (end of a constellation) and `fresco` (end of an adventure) name a
+ // variant of the same reveal, played by the style sheet alone. Without them, or with
+ // a name the style sheet does not know, the reveal is the one of chapters I and II.
+ function show({kind,title,copy,summary,art,primary,secondary,review,share,gesture=null,fresco=null}){
   clear();const host=document.getElementById('skyReveal'),card=host?.querySelector('.sky-reveal-card');
   if(!card)return false;
   const originals=['skyRevealResults','skyRevealContinue','skyRevealTime','skyRevealRewards','skyRevealFeedback','skyRevealChallengeReason','skyRevealNext','skyRevealSky','skyRevealRetry','skyRevealShare'].map(id=>{const e=document.getElementById(id);return {e,hidden:e.hidden,disabled:e.disabled,text:e.tagName==='BUTTON'?e.textContent:null,click:e.onclick}});
   const restore=()=>originals.forEach(({e,hidden,disabled,text,click})=>{e.hidden=hidden;e.disabled=disabled;if(text!==null)e.textContent=text;e.onclick=click});
   cleanup=restore;
-  host.dataset.celestial=kind;host.setAttribute('aria-labelledby','skyRevealTitle');host.setAttribute('aria-describedby','skyRevealName celestialSummary');
+  host.dataset.celestial=kind;if(gesture&&kind==='constellation')host.dataset.gesture=gesture;if(fresco&&kind!=='constellation')host.dataset.fresco=fresco;host.setAttribute('aria-labelledby','skyRevealTitle');host.setAttribute('aria-describedby','skyRevealName celestialSummary');
   document.getElementById('skyRevealKicker').textContent=kind==='adventure-mastery'?'UNE AVENTURE MAÎTRISÉE':kind==='constellation'?'UNE CONSTELLATION RÉVEILLÉE':'UN CIEL RALLUMÉ';
   document.getElementById('skyRevealTitle').textContent=title;
   document.getElementById('skyRevealName').textContent=copy;

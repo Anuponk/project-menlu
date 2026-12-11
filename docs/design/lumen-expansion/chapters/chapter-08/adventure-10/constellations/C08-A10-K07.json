@@ -1,0 +1,724 @@
+{
+  "name": "Les Trois Voix du Ciel",
+  "latin": "Tres Voces Caeli",
+  "summary": "Trois satellites qui s'accordent pour dire à quelqu'un où il se trouve.",
+  "visual": "Arc de globe en bas portant un repère en losange, trois satellites carrés à deux panneaux en haut, reliés chacun au repère par un trait droit.",
+  "region": "Carrefour des Positions Trouvées",
+  "star": "Repère au Sol",
+  "legend": "Une bergère s'était perdue dans le brouillard avec quarante brebis. Elle n'avait qu'un petit boîtier, cadeau de son neveu, auquel elle ne croyait guère. Elle l'alluma. Très haut, trois machines qui ne la connaissaient pas se mirent à lui répondre, chacune disant à quelle distance elle se trouvait. Une seule voix n'aurait rien appris à personne. Deux auraient hésité entre deux endroits. La troisième trancha. La bergère lut sa position, tourna à gauche et retrouva l'enclos. Elle remercia le ciel, comme autrefois, mais cette fois avec précision.",
+  "trivia": "Le système GPS repose sur une constellation d'au moins vingt-quatre satellites. Un récepteur calcule sa position en mesurant le temps que mettent à lui parvenir les signaux de plusieurs d'entre eux.",
+  "anecdote": "Anecdote imaginaire : les brebis, elles, connaissaient le chemin et n'avaient rien dit.",
+  "alt": "Arc de globe en bas portant un repère en losange, trois satellites carrés à deux panneaux en haut, reliés chacun au repère par un trait droit.",
+  "sources": [
+    {
+      "title": "Wikipédia : Global Positioning System",
+      "url": "https://fr.wikipedia.org/wiki/Global_Positioning_System"
+    }
+  ],
+  "triviaType": "fact",
+  "anecdoteType": "fiction",
+  "id": "C08-A10-K07",
+  "chapter": 8,
+  "chapterTitle": "Les voyageurs du temps",
+  "adventureId": "C08-A10",
+  "adventureTitle": "Ère numérique",
+  "order": 7,
+  "nature": "imaginaire",
+  "latinType": "pseudo-latin fictif",
+  "figureStatus": "concept-only",
+  "figure": {
+    "coordinateSystem": "normalized-fictional-y-down-v1",
+    "stars": [
+      {
+        "id": "s001",
+        "x": 0.13478,
+        "y": 0.92,
+        "size": 1.0,
+        "reveal": 8
+      },
+      {
+        "id": "s002",
+        "x": 0.20783,
+        "y": 0.86083,
+        "size": 1.24,
+        "reveal": 8
+      },
+      {
+        "id": "s003",
+        "x": 0.28087,
+        "y": 0.81482,
+        "size": 1.2,
+        "reveal": 8
+      },
+      {
+        "id": "s004",
+        "x": 0.35391,
+        "y": 0.78195,
+        "size": 1.16,
+        "reveal": 8
+      },
+      {
+        "id": "s005",
+        "x": 0.42696,
+        "y": 0.76223,
+        "size": 1.12,
+        "reveal": 8
+      },
+      {
+        "id": "s006",
+        "x": 0.5,
+        "y": 0.75565,
+        "size": 1.08,
+        "reveal": 9
+      },
+      {
+        "id": "s007",
+        "x": 0.57304,
+        "y": 0.76223,
+        "size": 1.04,
+        "reveal": 9
+      },
+      {
+        "id": "s008",
+        "x": 0.64609,
+        "y": 0.78195,
+        "size": 1.0,
+        "reveal": 9
+      },
+      {
+        "id": "s009",
+        "x": 0.71913,
+        "y": 0.81482,
+        "size": 1.24,
+        "reveal": 10
+      },
+      {
+        "id": "s010",
+        "x": 0.79217,
+        "y": 0.86083,
+        "size": 1.2,
+        "reveal": 10
+      },
+      {
+        "id": "s011",
+        "x": 0.86522,
+        "y": 0.92,
+        "size": 1.16,
+        "reveal": 10
+      },
+      {
+        "id": "s012",
+        "x": 0.5,
+        "y": 0.68261,
+        "size": 2.6,
+        "reveal": 1
+      },
+      {
+        "id": "s013",
+        "x": 0.53652,
+        "y": 0.73739,
+        "size": 1.08,
+        "reveal": 1
+      },
+      {
+        "id": "s014",
+        "x": 0.5,
+        "y": 0.79217,
+        "size": 1.04,
+        "reveal": 1
+      },
+      {
+        "id": "s015",
+        "x": 0.46348,
+        "y": 0.73739,
+        "size": 1.0,
+        "reveal": 1
+      },
+      {
+        "id": "s016",
+        "x": 0.15304,
+        "y": 0.20783,
+        "size": 1.24,
+        "reveal": 1
+      },
+      {
+        "id": "s017",
+        "x": 0.22609,
+        "y": 0.20783,
+        "size": 1.2,
+        "reveal": 1
+      },
+      {
+        "id": "s018",
+        "x": 0.22609,
+        "y": 0.28087,
+        "size": 1.16,
+        "reveal": 1
+      },
+      {
+        "id": "s019",
+        "x": 0.15304,
+        "y": 0.28087,
+        "size": 1.12,
+        "reveal": 2
+      },
+      {
+        "id": "s020",
+        "x": 0.08,
+        "y": 0.24435,
+        "size": 1.08,
+        "reveal": 2
+      },
+      {
+        "id": "s021",
+        "x": 0.15304,
+        "y": 0.24435,
+        "size": 1.04,
+        "reveal": 2
+      },
+      {
+        "id": "s022",
+        "x": 0.22609,
+        "y": 0.24435,
+        "size": 1.0,
+        "reveal": 2
+      },
+      {
+        "id": "s023",
+        "x": 0.29913,
+        "y": 0.24435,
+        "size": 1.24,
+        "reveal": 2
+      },
+      {
+        "id": "s024",
+        "x": 0.46348,
+        "y": 0.08,
+        "size": 1.2,
+        "reveal": 2
+      },
+      {
+        "id": "s025",
+        "x": 0.53652,
+        "y": 0.08,
+        "size": 1.16,
+        "reveal": 2
+      },
+      {
+        "id": "s026",
+        "x": 0.53652,
+        "y": 0.15304,
+        "size": 1.12,
+        "reveal": 2
+      },
+      {
+        "id": "s027",
+        "x": 0.46348,
+        "y": 0.15304,
+        "size": 1.08,
+        "reveal": 2
+      },
+      {
+        "id": "s028",
+        "x": 0.39043,
+        "y": 0.11652,
+        "size": 1.04,
+        "reveal": 3
+      },
+      {
+        "id": "s029",
+        "x": 0.46348,
+        "y": 0.11652,
+        "size": 1.0,
+        "reveal": 3
+      },
+      {
+        "id": "s030",
+        "x": 0.53652,
+        "y": 0.11652,
+        "size": 1.24,
+        "reveal": 3
+      },
+      {
+        "id": "s031",
+        "x": 0.60957,
+        "y": 0.11652,
+        "size": 1.2,
+        "reveal": 3
+      },
+      {
+        "id": "s032",
+        "x": 0.77391,
+        "y": 0.22609,
+        "size": 1.16,
+        "reveal": 3
+      },
+      {
+        "id": "s033",
+        "x": 0.84696,
+        "y": 0.22609,
+        "size": 1.12,
+        "reveal": 3
+      },
+      {
+        "id": "s034",
+        "x": 0.84696,
+        "y": 0.29913,
+        "size": 1.08,
+        "reveal": 4
+      },
+      {
+        "id": "s035",
+        "x": 0.77391,
+        "y": 0.29913,
+        "size": 1.04,
+        "reveal": 4
+      },
+      {
+        "id": "s036",
+        "x": 0.70087,
+        "y": 0.26261,
+        "size": 1.0,
+        "reveal": 4
+      },
+      {
+        "id": "s037",
+        "x": 0.77391,
+        "y": 0.26261,
+        "size": 1.24,
+        "reveal": 4
+      },
+      {
+        "id": "s038",
+        "x": 0.84696,
+        "y": 0.26261,
+        "size": 1.2,
+        "reveal": 4
+      },
+      {
+        "id": "s039",
+        "x": 0.92,
+        "y": 0.26261,
+        "size": 1.16,
+        "reveal": 4
+      },
+      {
+        "id": "s040",
+        "x": 0.20783,
+        "y": 0.28087,
+        "size": 1.12,
+        "reveal": 5
+      },
+      {
+        "id": "s041",
+        "x": 0.47261,
+        "y": 0.70087,
+        "size": 1.08,
+        "reveal": 5
+      },
+      {
+        "id": "s042",
+        "x": 0.5,
+        "y": 0.15304,
+        "size": 1.04,
+        "reveal": 6
+      },
+      {
+        "id": "s043",
+        "x": 0.79217,
+        "y": 0.29913,
+        "size": 1.0,
+        "reveal": 7
+      },
+      {
+        "id": "s044",
+        "x": 0.52739,
+        "y": 0.70087,
+        "size": 1.24,
+        "reveal": 7
+      }
+    ],
+    "segments": [
+      {
+        "id": "e001",
+        "from": "s012",
+        "to": "s013",
+        "reveal": 1
+      },
+      {
+        "id": "e002",
+        "from": "s013",
+        "to": "s014",
+        "reveal": 1
+      },
+      {
+        "id": "e003",
+        "from": "s014",
+        "to": "s015",
+        "reveal": 1
+      },
+      {
+        "id": "e004",
+        "from": "s015",
+        "to": "s012",
+        "reveal": 1
+      },
+      {
+        "id": "e005",
+        "from": "s016",
+        "to": "s017",
+        "reveal": 1
+      },
+      {
+        "id": "e006",
+        "from": "s017",
+        "to": "s018",
+        "reveal": 1
+      },
+      {
+        "id": "e007",
+        "from": "s018",
+        "to": "s019",
+        "reveal": 2
+      },
+      {
+        "id": "e008",
+        "from": "s019",
+        "to": "s016",
+        "reveal": 2
+      },
+      {
+        "id": "e009",
+        "from": "s020",
+        "to": "s021",
+        "reveal": 2
+      },
+      {
+        "id": "e010",
+        "from": "s022",
+        "to": "s023",
+        "reveal": 2
+      },
+      {
+        "id": "e011",
+        "from": "s024",
+        "to": "s025",
+        "reveal": 2
+      },
+      {
+        "id": "e012",
+        "from": "s025",
+        "to": "s026",
+        "reveal": 2
+      },
+      {
+        "id": "e013",
+        "from": "s026",
+        "to": "s027",
+        "reveal": 2
+      },
+      {
+        "id": "e014",
+        "from": "s027",
+        "to": "s024",
+        "reveal": 3
+      },
+      {
+        "id": "e015",
+        "from": "s028",
+        "to": "s029",
+        "reveal": 3
+      },
+      {
+        "id": "e016",
+        "from": "s030",
+        "to": "s031",
+        "reveal": 3
+      },
+      {
+        "id": "e017",
+        "from": "s032",
+        "to": "s033",
+        "reveal": 3
+      },
+      {
+        "id": "e018",
+        "from": "s033",
+        "to": "s034",
+        "reveal": 4
+      },
+      {
+        "id": "e019",
+        "from": "s034",
+        "to": "s035",
+        "reveal": 4
+      },
+      {
+        "id": "e020",
+        "from": "s035",
+        "to": "s032",
+        "reveal": 4
+      },
+      {
+        "id": "e021",
+        "from": "s036",
+        "to": "s037",
+        "reveal": 4
+      },
+      {
+        "id": "e022",
+        "from": "s038",
+        "to": "s039",
+        "reveal": 4
+      },
+      {
+        "id": "e023",
+        "from": "s040",
+        "to": "s041",
+        "reveal": 5
+      },
+      {
+        "id": "e024",
+        "from": "s042",
+        "to": "s012",
+        "reveal": 6
+      },
+      {
+        "id": "e025",
+        "from": "s043",
+        "to": "s044",
+        "reveal": 7
+      },
+      {
+        "id": "e026",
+        "from": "s001",
+        "to": "s002",
+        "reveal": 8
+      },
+      {
+        "id": "e027",
+        "from": "s002",
+        "to": "s003",
+        "reveal": 8
+      },
+      {
+        "id": "e028",
+        "from": "s003",
+        "to": "s004",
+        "reveal": 8
+      },
+      {
+        "id": "e029",
+        "from": "s004",
+        "to": "s005",
+        "reveal": 8
+      },
+      {
+        "id": "e030",
+        "from": "s005",
+        "to": "s006",
+        "reveal": 9
+      },
+      {
+        "id": "e031",
+        "from": "s006",
+        "to": "s007",
+        "reveal": 9
+      },
+      {
+        "id": "e032",
+        "from": "s007",
+        "to": "s008",
+        "reveal": 9
+      },
+      {
+        "id": "e033",
+        "from": "s008",
+        "to": "s009",
+        "reveal": 10
+      },
+      {
+        "id": "e034",
+        "from": "s009",
+        "to": "s010",
+        "reveal": 10
+      },
+      {
+        "id": "e035",
+        "from": "s010",
+        "to": "s011",
+        "reveal": 10
+      }
+    ],
+    "starCount": 44,
+    "segmentCount": 35,
+    "principal": "s012",
+    "colors": {
+      "ink": "#F0A870",
+      "accent": "#7FD4E0",
+      "background": "#0b1124"
+    },
+    "reveal": [
+      {
+        "step": 1,
+        "stars": [
+          "s012",
+          "s013",
+          "s014",
+          "s015",
+          "s016",
+          "s017",
+          "s018"
+        ],
+        "segments": [
+          "e001",
+          "e002",
+          "e003",
+          "e004",
+          "e005",
+          "e006"
+        ],
+        "inkShare": 0.10487
+      },
+      {
+        "step": 2,
+        "stars": [
+          "s019",
+          "s020",
+          "s021",
+          "s022",
+          "s023",
+          "s024",
+          "s025",
+          "s026",
+          "s027"
+        ],
+        "segments": [
+          "e007",
+          "e008",
+          "e009",
+          "e010",
+          "e011",
+          "e012",
+          "e013"
+        ],
+        "inkShare": 0.13096
+      },
+      {
+        "step": 3,
+        "stars": [
+          "s028",
+          "s029",
+          "s030",
+          "s031",
+          "s032",
+          "s033"
+        ],
+        "segments": [
+          "e014",
+          "e015",
+          "e016",
+          "e017"
+        ],
+        "inkShare": 0.07484
+      },
+      {
+        "step": 4,
+        "stars": [
+          "s034",
+          "s035",
+          "s036",
+          "s037",
+          "s038",
+          "s039"
+        ],
+        "segments": [
+          "e018",
+          "e019",
+          "e020",
+          "e021",
+          "e022"
+        ],
+        "inkShare": 0.09354
+      },
+      {
+        "step": 5,
+        "stars": [
+          "s040",
+          "s041"
+        ],
+        "segments": [
+          "e023"
+        ],
+        "inkShare": 0.12717
+      },
+      {
+        "step": 6,
+        "stars": [
+          "s042"
+        ],
+        "segments": [
+          "e024"
+        ],
+        "inkShare": 0.13564
+      },
+      {
+        "step": 7,
+        "stars": [
+          "s043",
+          "s044"
+        ],
+        "segments": [
+          "e025"
+        ],
+        "inkShare": 0.12324
+      },
+      {
+        "step": 8,
+        "stars": [
+          "s001",
+          "s002",
+          "s003",
+          "s004",
+          "s005"
+        ],
+        "segments": [
+          "e026",
+          "e027",
+          "e028",
+          "e029"
+        ],
+        "inkShare": 0.08608
+      },
+      {
+        "step": 9,
+        "stars": [
+          "s006",
+          "s007",
+          "s008"
+        ],
+        "segments": [
+          "e030",
+          "e031",
+          "e032"
+        ],
+        "inkShare": 0.05695
+      },
+      {
+        "step": 10,
+        "stars": [
+          "s009",
+          "s010",
+          "s011"
+        ],
+        "segments": [
+          "e033",
+          "e034",
+          "e035"
+        ],
+        "inkShare": 0.0667
+      }
+    ],
+    "svg": "svg/C08-A10-K07.svg"
+  }
+}

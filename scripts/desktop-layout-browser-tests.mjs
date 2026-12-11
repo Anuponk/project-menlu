@@ -1,4 +1,6 @@
 // #749: computers and tablets use the phone layout in a centered column.
+// #1165: the V2 Mon ciel overview alone uses the width (three cards a row, four on
+// large screens); the constellation detail and the board keep the column.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {connectBrowser,closeBrowser,navigateAndWait,acknowledgeLearningMilestones} from './cdp-client.mjs';
@@ -25,7 +27,7 @@ try{
  const fixture=await send('Page.addScriptToEvaluateOnNewDocument',{source:`if(!sessionStorage.getItem('fixtureDone')){localStorage.clear();localStorage.setItem('lumenQaProgressV1',${JSON.stringify(JSON.stringify(progress))});for(const k of ['lumenQaTutorialSeen','lumenQaTutorialCompletedV1','lumenTutorialSeen','lumenTutorialCompletedV1'])localStorage.setItem(k,'1');localStorage.setItem('lumenSound','off');localStorage.setItem('lumenPushChoice','later');localStorage.setItem('lumenInstallLater',String(Date.now()));localStorage.setItem('lumenWelcomeDayV1',new Date().toLocaleDateString('en-CA'));sessionStorage.setItem('fixtureDone','1')}`});
  const qa=new URL(base);qa.searchParams.set('qa','new');
  let phoneBoard=0;
- for(const [width,height] of [[390,844],[1024,768],[1440,900],[1920,1080]]){
+ for(const [width,height] of [[390,844],[720,900],[1024,768],[1280,720],[1440,900],[1920,1080]]){
   const mobile=width<=700;
   await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile});
   await navigateAndWait({send,evaluate},'Page.navigate',{url:qa.href});
@@ -33,9 +35,9 @@ try{
   await acknowledgeLearningMilestones(evaluate).catch(()=>{});
   await evaluate(`(()=>{for(const id of ['questGo','attemptMask'])if(!document.getElementById(id)?.hidden)document.getElementById(id)?.click();const t=document.getElementById('returnToast');if(t)t.hidden=true})()`);
   await sleep(500);
-  const m=await evaluate(`(()=>{const r=s=>document.querySelector(s)?.getBoundingClientRect(),app=r('.app'),board=r('#board'),actions=r('.actions'),journey=document.querySelector('.journey'),account=document.querySelector('.mobile-account');
+  const m=await evaluate(`(()=>{const r=s=>document.querySelector(s)?.getBoundingClientRect(),app=r('.app'),board=r('#board'),actions=r('.actions'),journey=[...document.querySelectorAll('#v2PlayHead,.journey')].find(e=>e.getClientRects().length),account=document.querySelector('.mobile-account');
    return {app:{left:app.left,right:innerWidth-app.right,width:app.width},board:{width:board.width,left:board.left,right:board.right},actionsBottom:actions.bottom,
-    journeyPosition:getComputedStyle(journey).position,journeyInside:r('.journey').left>=app.left-1&&r('.journey').right<=app.right+1,
+    journeyPosition:getComputedStyle(journey).position,journeyInside:journey.getBoundingClientRect().left>=app.left-1&&journey.getBoundingClientRect().right<=app.right+1,
     account:!!account&&getComputedStyle(account).display!=='none',overflowX:document.documentElement.scrollWidth>innerWidth,height:innerHeight}})()`);
   assert.equal(m.overflowX,false,'No horizontal overflow at '+width);
   assert.equal(m.account,true,'Phone header (account button) at '+width);
@@ -47,14 +49,54 @@ try{
    assert(Math.abs(m.app.left-m.app.right)<=2,'Column centered at '+width);
    // Short screens keep the existing compaction so the actions stay visible.
    if(height>=900)assert(m.board.width>phoneBoard,'Board larger than on a phone at '+width+': '+m.board.width+' vs '+phoneBoard);
-   else assert(m.board.width>=300,'Board stays playable at '+width+'×'+height);
+   // 1280×720 is here for Mon ciel (#1165); the board contract keeps its #749 sizes.
+   else if(height>=768)assert(m.board.width>=300,'Board stays playable at '+width+'×'+height);
    assert(m.actionsBottom<=m.height,'Actions visible without scrolling at '+width+'×'+height);
   }
-  // Mon ciel stays in the same column.
+  // Mon ciel (#1255, 8 December 2026): one screen on every device. Chapter, adventure
+  // banner, constellation carousel and quests share one centred column; no card grid and
+  // no separate detail screen.
   await evaluate("document.getElementById('openSky').click()");await until('!document.getElementById("mapModal").hidden','sky '+width);await sleep(400);
   const sheet=await evaluate(`(()=>{const r=document.querySelector('#mapModal .map-sheet').getBoundingClientRect();return {width:r.width,left:r.left,right:innerWidth-r.right}})()`);
-  if(!mobile){assert(sheet.width<=520,'Mon ciel width at '+width);assert(Math.abs(sheet.left-sheet.right)<=2,'Mon ciel centered at '+width)}
-  results.push({width,height,column:Math.round(m.app.width),board:Math.round(m.board.width),sky:Math.round(sheet.width)});
+  const sky=()=>evaluate(`(()=>{const q=s=>document.querySelector(s),r=s=>q(s).getBoundingClientRect(),sc=q('#v2Sky'),
+    summary=r('.v2-sky-summary'),rail=r('.v2-compact-rail'),panel=r('.v2-compact-panel'),filter=r('.v2-sky-filter'),nav=r('#v2Nav');
+   return {mode:sc.dataset.mode,slides:sc.querySelectorAll('.v2-compact-slide').length,shown:q('.v2-compact-slides').dataset.slides,
+    old:sc.querySelectorAll('.v2-card,.v2-detail-back,.v2-detail-top').length,rows:sc.querySelectorAll('.v2-quest-row').length,
+    summary:[summary.left,summary.right],rail:[rail.left,rail.right],panel:[panel.left,panel.right,panel.bottom],filterRight:filter.right,nav:[nav.left,nav.right,nav.top],
+    centre:(summary.left+summary.right)/2-innerWidth/2,scrollers:[...document.querySelectorAll('#mapModal *')].filter(e=>e.getClientRects().length&&/auto|scroll/.test(getComputedStyle(e).overflowY)&&e.scrollHeight>e.clientHeight+1).map(e=>e.id),
+    overflowX:document.documentElement.scrollWidth>innerWidth,
+    title:q('.v2-sky-adventure').textContent,pressed:q('.v2-sky-filter').getAttribute('aria-pressed')}})()`);
+  const near=(a,b,label,slack=1.5)=>assert(Math.abs(a-b)<=slack,label+' at '+width+': '+a+' vs '+b);
+  const o=await sky();
+  assert.equal(o.mode,'compact');assert.equal(o.old,0,'No card grid or detail screen at '+width);
+  assert.equal(o.overflowX,false,'Mon ciel: no horizontal overflow at '+width);
+  assert(o.rows>=1,'The quests of the constellation are on the same screen at '+width);
+  assert.equal(o.shown,width>=900?'5':'3','Carousel neighbours at '+width);
+  if(!mobile){
+   // A visible scrollbar takes a few pixels on one side.
+   near(o.centre,0,'Mon ciel centred',8);
+   near(o.summary[0],o.rail[0],'Banner and carousel share the left edge');near(o.summary[1],o.rail[1],'Banner and carousel share the right edge');
+   near(o.summary[0],o.panel[0],'Banner and quests share the left edge');near(o.summary[1],o.panel[1],'Banner and quests share the right edge');
+   near(o.filterRight,o.summary[1],'Filter and banner share the right edge',4);
+   assert(o.summary[1]-o.summary[0]<=740,'Readable column at '+width+': '+(o.summary[1]-o.summary[0]));
+   // One scroller at most, and the quests end above the bottom bar when nothing scrolls.
+   assert(o.scrollers.every(id=>id==='v2Sky'),'Single scroll area at '+width+': '+o.scrollers);
+   if(!o.scrollers.length)assert(o.panel[2]<=o.nav[2]+1,'Quests above the bottom bar at '+width+'×'+height);
+   // Filter and adventure arrows still work.
+   await evaluate("document.querySelector('.v2-sky-filter').click()");await sleep(200);
+   assert.notEqual(await evaluate("document.querySelector('.v2-sky-filter').getAttribute('aria-pressed')"),o.pressed,'Filter toggles at '+width);
+   await evaluate("document.querySelector('.v2-sky-filter').click()");await sleep(200);
+   await evaluate("[...document.querySelectorAll('#v2Sky .v2-sky-summary .v2-sky-step')].at(-1).click()");await sleep(300);
+   // This guest fixture has the next adventure locked: the arrow answers with its notice.
+   const arrow=await evaluate(`(()=>{const n=document.getElementById('adventureNotice'),next=document.querySelector('#v2Sky [data-v2-step="1"]');const out={enabled:!next.disabled,title:document.querySelector('.v2-sky-adventure').textContent,notice:!!n&&!n.hidden};document.getElementById('adventureNoticeClose')?.click();return out})()`);
+   // #1240: the locked adventure opens in place with its strip; the previous arrow returns.
+   assert.equal(arrow.notice,false,'No shop dialog while browsing at '+width);
+   assert.notEqual(arrow.title,o.title,'Next adventure arrow answers at '+width);
+   assert.equal(await evaluate("document.getElementById('v2Sky').dataset.locked==='true'&&!!document.querySelector('#v2Sky .v2-premium-banner')"),true,'Locked adventure shown with its banner at '+width);
+   await evaluate("document.querySelector('#v2Sky [data-v2-step=\"-1\"]').click()");
+   await sleep(200);assert.equal((await sky()).title,o.title,'Back from the locked adventure at '+width);
+  }
+  results.push({width,height,column:Math.round(m.app.width),board:Math.round(m.board.width),sky:Math.round(sheet.width),skySlides:+o.shown,skyColumn:Math.round(o.summary[1]-o.summary[0])});
  }
  await send('Page.removeScriptToEvaluateOnNewDocument',{identifier:fixture.identifier});
  assert.deepEqual(errors,[]);

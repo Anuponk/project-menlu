@@ -1,0 +1,211 @@
+{
+  "title": "La Dernière Lumière",
+  "identity": "L'or devient chaud et discret, puis se mêle à l'ivoire du matin. Les dernières cartes redistribuent la matière lumineuse du chapitre plutôt que de l'éteindre : le vide à droite invite au retour dans tous les ciels.",
+  "colors": [
+    "#EBD79C",
+    "#FFF0C0"
+  ],
+  "constellations": [
+    {
+      "name": "Allumoir du dernier veilleur",
+      "latin": "Ignitabulum Vigilis",
+      "region": "Ronde Avant l'Aube",
+      "star": "Manche Resté Chaud",
+      "summary": "Un veilleur transfère son dernier feu au bout d'un outil de cuivre à long manche.",
+      "visual": "Perche inclinée, cloche d'allumoir et petite flamme déportée vers la droite.",
+      "alt": "Un long manche remonte vers un capuchon triangulaire. Trois lignes courtes et un losange indiquent à droite la flamme capturée.",
+      "paths": "M14 82 L24 74 40 61 53 49 67 34 79 21 84 19 88 22 87 28 79 37 66 44 54 57 42 70 27 81 20 90 14 89 Z M66 36 L68 27 73 18 82 12 89 13 95 19 94 27 87 28 Z M72 24 L84 23 95 19 M90 34 L94 29 98 33 94 39 Z M89 42 L91 47 M82 38 L76 44",
+      "legend": "Le veilleur savait que la lampe du dernier carrefour serait la plus difficile à remettre en route. Il laissa les autres comme elles étaient et posa le long manche au milieu de l'escalier. Une personne qui rentrait plus tard ramassa l'allumoir. Elle ne chercha pas à rejoindre le veilleur, mais à rendre le chemin qu'elle avait elle-même pris plus facile à la personne suivante. Le manche resta chaud sans qu'aucune main ne soit obligée de le tenir toute la nuit.",
+      "trivia": "Dans cette ronde inventée, l'allumoir reçoit la première étincelle par le bord de son cuivre. La flamme ne s'ouvre que lorsque le veilleur relâche les deux mains.",
+      "anecdote": "Le manche fut réchauffé par la personne qui le rapporta au carrefour.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        89,
+        13
+      ]
+    },
+    {
+      "name": "Tesselle de l'aurore",
+      "latin": "Tessella Auroralis",
+      "region": "Fresque des Bords Dorés",
+      "star": "Triangle Hérité",
+      "summary": "La dernière pièce choisie pour la fresque laisse une entrée au jour plutôt que de la boucher.",
+      "visual": "Dalle de mosaïque à grand vide triangulaire ; tesselles fragmentées à droite sur une base d'or.",
+      "alt": "Une mosaïque très large présente un coin manquant. Les lignes brisées des tesselles l'éclairent et laissent dépasser une pièce triangulaire.",
+      "paths": "M10 34 L27 31 44 28 59 32 64 41 74 38 78 47 69 57 85 62 91 73 83 80 59 78 48 86 31 83 12 88 8 73 11 55 Z M10 34 L20 50 12 67 M27 31 L29 46 20 50 30 55 31 83 M44 28 L45 40 29 46 M45 40 L55 49 50 61 33 66 30 55 M50 61 L57 78 M55 49 L64 41 M50 61 L61 67 69 57 M61 67 L72 77 M77 27 L89 21 95 28 91 42 78 39 Z",
+      "legend": "Les mosaïstes cherchèrent longtemps la pièce qui devait compléter la fresque. Le jour où elle fut retrouvée, l'enfant qui la portait observa qu'elle cachait exactement la fente d'où venait la lumière. Il la retourna sur sa paume et traça sa pointe près du bord extérieur. La fresque fut terminée ainsi, avec une place visible pour l'air et le soleil. On y reconnut les mêmes histoires, rangées selon un ordre différent quand on passait sous l'aurore.",
+      "trivia": "La mosaïque du récit ne compte pas les pièces manquantes comme des erreurs. Certaines laissent au jour une adresse que même la tuile revenue ne devrait pas occuper.",
+      "anecdote": "La tesselle ne jouxte qu'une pièce ; le coin dégagé appartient désormais aux matins.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        89,
+        21
+      ]
+    },
+    {
+      "name": "Palme de braise froide",
+      "latin": "Palma Cineris",
+      "region": "Jardin des Feux Retirés",
+      "star": "Nervure Cendrée",
+      "summary": "Une feuille porte encore le dessin d'un feu qui a cessé de brûler.",
+      "visual": "Éventail de fougère cendrée, lignes courtes irrégulières et longue tige à gauche.",
+      "alt": "Une branche inclinée se termine en pointe en haut. Sept feuilles se recourbent de part et d'autre comme des sillons de cendre.",
+      "paths": "M12 85 Q27 77 43 63 Q63 44 78 15 M26 76 L21 64 15 56 13 49 22 51 31 62 33 70 M35 70 Q37 57 27 47 L21 39 28 38 39 44 45 63 M46 61 L43 46 36 33 40 31 52 38 54 51 M55 51 L54 34 50 23 57 25 65 33 64 40 M65 40 L67 25 66 16 70 12 75 13 M26 76 L39 81 48 80 53 73 47 72 35 71 M43 63 Q57 73 70 64 L68 58 54 56 M58 48 L77 55 86 47 78 43 69 42 M69 35 L87 37 93 29 84 26 74 26",
+      "legend": "Dans un jardin froid, la dernière feuille ne tombait pas. Son tronc avait oublié la chaleur mais se souvenait de l'ordre où ses nervures s'étaient allumées. Une femme la posa entre deux pages assez espacées pour que chaque frange garde sa courbe. Lorsqu'elle rouvrit le livre, elle ne trouva plus de feuille. Les phrases voisines s'étaient teintées par endroits, jusqu'au bord précis où elle aurait dû disparaître. Elle put relire le jardin sans chercher le feu.",
+      "trivia": "Une feuille de ce jardin imaginaire ne se change pas en cendre après l'hiver. C'est l'ombre du feu éteint qui quitte la nervure, donnant une autre teinte à la page.",
+      "anecdote": "La dernière frange s'est déposée sur un mot qu'on ne lisait plus.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        43,
+        46
+      ]
+    },
+    {
+      "name": "Clapotis d'or en lampe",
+      "latin": "Lucerna Undarum",
+      "region": "Bassin du Sentier Vide",
+      "star": "Mèche sur l'Eau",
+      "summary": "Une lampe se pose assez près de l'eau pour que ses reflets restent au moment de partir.",
+      "visual": "Petite lampe ronde au-dessus d'un bassin aux rides polygonales non concentriques.",
+      "alt": "Une lampe en coupe surmonte des rides horizontales irrégulières. Un trait de reflet descend puis bifurque au niveau de la mèche.",
+      "paths": "M33 42 L47 36 64 35 75 41 71 50 56 54 43 50 33 42 M47 36 L50 28 49 20 56 14 62 24 61 31 64 35 M75 41 L84 38 90 42 87 49 71 50 M16 57 L37 58 51 62 64 57 83 60 97 55 M8 67 L24 64 43 69 58 66 72 70 88 68 M15 79 L29 75 49 80 63 76 81 78 94 74 M27 87 L47 88 62 86 70 89 M55 54 L54 65 59 71 55 79 48 83",
+      "legend": "Une veilleuse reposait au-dessus du bassin depuis si longtemps que chacun la croyait plantée dans l'eau. Le jour du départ, la personne qui devait la ramasser prit le temps de voir son reflet s'aplatir sur chaque ride. Le chemin haussa ses pierres jusqu'à ce qu'elle trouve une place pour poser le pied. Quand la lampe fut enfin emportée, il resta dans l'eau trois traces stables où les promeneurs de nuit purent encore mesurer leur pas.",
+      "trivia": "Dans le bassin de la fable, le reflet se déplace moins vite que son objet. Les chemins proches attendent que toutes les rides aient rejoint la même rive avant d'oublier.",
+      "anecdote": "La mèche marque la seule ride que la lampe rattrapait en restant immobile.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        54,
+        65
+      ]
+    },
+    {
+      "name": "La jonque des fins tranquilles",
+      "latin": "Navis Quietis",
+      "region": "Ponton des Rives Blanches",
+      "star": "Balancier du Mât",
+      "summary": "Une embarcation reçoit trois passages de lumière comme trois voiles différentes.",
+      "visual": "Longue coque basse, trois voiles de taille croissante découpées de biais.",
+      "alt": "Une jonque présente deux grands voiles à lattes et une petite voile arrière. La coque remonte de chaque côté sous un pont presque plat.",
+      "paths": "M8 67 L18 70 42 72 68 69 91 63 96 53 95 68 87 77 71 85 43 87 25 83 15 75 Z M35 73 L35 23 36 14 44 25 54 39 55 61 39 64 33 63 20 59 23 47 27 37 35 23 M23 47 L49 45 55 47 M27 37 L45 32 M22 55 L54 58 M67 69 L66 24 68 14 77 24 83 40 82 52 69 60 59 57 60 38 66 24 M60 38 L83 40 M60 48 L82 49 M86 65 L87 43 92 44 95 51 M25 83 L41 82 59 84 85 77",
+      "legend": "La jonque ne prit à bord ni coffres ni paniers. Une personne lui avait confié trois manières d'apercevoir le matin : derrière un rideau, au travers de l'eau, puis entre les cordes du mât. Elle hisserait donc une voile pour chacune. En s'écartant du ponton, la plus petite toile se souleva la première. Personne n'appela le bateau en arrière. Dans les fenêtres de cette rive, trois ombres claires indiquaient encore la direction de la prochaine traversée.",
+      "trivia": "On raconte que les jonques de ce rivage fictif n'abaissent pas leurs grandes voiles à l'heure où les matins passent. Elles leur laissent le temps d'attendre sous la toile.",
+      "anecdote": "Le mât a gardé un balancier issu de la chaude lumière de la plus petite fenêtre.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        66,
+        24
+      ]
+    },
+    {
+      "name": "Récif des veilles accumulées",
+      "latin": "Scopulus Vigilantium",
+      "region": "Passage du Souvenir Marin",
+      "star": "Dent Sous le Jour",
+      "summary": "Un morceau de récif garde en lui plusieurs veilles dans des niches éclairées.",
+      "visual": "Récif hérissé de hauteurs inégales, cavités décentrées et eau à l'horizon.",
+      "alt": "Un récif aux pointes d'angles et de hauteurs variés s'étire sous un petit ciel. Trois niches y sont reliées de manière inégale.",
+      "paths": "M10 69 L17 50 29 55 33 36 45 38 53 20 65 31 62 46 76 42 80 61 94 64 91 78 76 82 61 76 42 88 26 83 13 84 Z M22 74 L27 65 35 64 40 70 35 77 26 77 Z M49 64 L46 52 55 47 65 55 60 64 55 69 Z M65 69 L71 62 81 65 83 74 77 80 M21 23 L29 18 41 20 M66 16 L72 15 84 23 M10 87 L31 89 58 85 78 90 96 87",
+      "legend": "Le récif gardait la place des gens qui s'étaient assis sur ses pierres pour attendre un bateau. On crut d'abord qu'il retenait leur image ; à chaque retour du jour une niche se laissait plutôt voir sans personne dedans. Une fille reconnut entre deux cavités la posture de ses genoux lorsqu'elle avait arrêté de compter les bateaux. Elle y déposa le petit bâton dont elle s'était servie pour compter. Les passages restèrent libres pour les prochaines veilles.",
+      "trivia": "Dans le récit, la veille s'indique par une niche que l'eau n'a pas remplie. Ce relief permet de porter un souvenir sans garder la personne au même endroit.",
+      "anecdote": "Une dent blanche subsiste du côté où le bâton a été laissé.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        49,
+        64
+      ]
+    },
+    {
+      "name": "Lanterne en chemin creux",
+      "latin": "Lucerna Vallis",
+      "region": "Racine des Chemins Bas",
+      "star": "Crochet Clair",
+      "summary": "Une lampe enfoncée dans un chemin protège de sa lumière la racine qui la tient.",
+      "visual": "Chemin en U irrégulier, lanterne en fort contraste et racines en grand angle.",
+      "alt": "Un talus forme une cavité ouverte à droite. Une lanterne en facettes est suspendue sous une racine dont deux branches encadrent la lueur.",
+      "paths": "M5 26 L19 35 28 51 36 68 50 78 66 79 84 73 96 58 M6 16 L18 23 32 23 41 45 55 57 68 56 86 45 94 31 M18 23 L22 14 38 12 48 18 53 31 47 38 42 36 M38 12 L49 10 60 17 58 30 53 31 M53 31 L55 40 51 45 M46 49 L51 45 58 49 62 55 57 59 46 59 43 54 Z M46 59 L47 69 54 70 58 65 57 59 M50 78 L53 83 65 86 81 82",
+      "legend": "Une personne suspendit sa lanterne à une racine par manque de crochet. Elle pensa revenir bientôt la prendre, mais dans la courbe du chemin d'autres personnes s'arrêtèrent, voyagèrent de nuit ou s'installèrent pour attendre. La racine avait allongé sa pointe de la largeur de leurs ombres. Lorsque la lampe fut retirée, le chemin continua à se lire par cette mince saillie. Un passant fit venir de l'air avec deux gestes qu'il avait appris en s'appuyant contre elle.",
+      "trivia": "La racine du conte ne s'enroule pas autour de sa lampe : elle s'allonge plutôt vers les ombres qu'il faut tenir. Le crochet s'ouvre lorsque le passage redevient visible.",
+      "anecdote": "Une bosse légère rappelle la place où la lanterne cognait contre le talus.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        53,
+        30
+      ]
+    },
+    {
+      "name": "Vigie des pierres d'ambre",
+      "latin": "Specula Succini",
+      "region": "Hauteur des Roches Partagées",
+      "star": "Fanal de Gond",
+      "summary": "Une vigie empile ses pierres en laissant s'écouler la lumière entre leurs joints.",
+      "visual": "Tour de guet en pierres empilées et fanal taillé en pointe sous abri oblique.",
+      "alt": "Une tour basse aux pierres inclinées porte un abri à toit asymétrique. Sur le côté, un petit arbre penche à la même hauteur que le fanal.",
+      "paths": "M18 88 L34 72 46 73 56 66 69 68 74 77 83 84 77 92 50 88 38 95 24 93 Z M33 72 L33 56 39 46 52 45 63 52 63 68 M33 56 L49 59 61 54 M39 46 L38 34 48 30 53 32 60 23 70 29 76 34 70 39 65 37 62 50 M38 34 L52 35 65 37 M47 40 L50 38 57 41 54 46 49 46 Z M78 72 L81 57 87 52 90 44 91 40 M87 52 L81 49 81 43 M81 57 L87 60 93 56",
+      "legend": "On empila les pierres de la vigie en plaçant leur meilleure face vers la vallée. On s'aperçut, au moment d'y monter le fanal, que la vallée n'avait pas besoin de cette face : elle voyait surtout les vides laissés entre deux pierres. Le gardien desserra un angle et reposa une pierre en biais. Les personnes du bas apprirent à lire le nombre de marches jusqu'à lui sans demander au phare de jeter toute sa lumière dehors.",
+      "trivia": "Dans la vigie imaginaire, les pierres d'ambre ne deviennent visibles que lorsqu'on voit entre elles une autre couleur. Une face trop bien polie referme la lumière sur son bord.",
+      "anecdote": "Le fanal de gond fut taillé dans un caillou que personne n'avait voulu retourner.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        50,
+        40
+      ]
+    },
+    {
+      "name": "Volette des nuits confiées",
+      "latin": "Fenestella Concreditarum",
+      "region": "Passage du Dernier Fenêtrier",
+      "star": "Dernier Entrait",
+      "summary": "Une petite ouverture laisse passer de nouveau les nuits que les chapitres ont connues.",
+      "visual": "Quatre pans de fenêtre couchée, mémoire de constellations réduites à de petites marques propres.",
+      "alt": "Une fenêtre ouverte de biais découvre sept marques au milieu d'un cadre. Son bord inférieur s'abaisse jusqu'au trajet du jour.",
+      "paths": "M10 36 L27 28 43 26 59 20 75 23 89 15 95 29 93 59 96 74 81 86 60 81 47 91 25 88 14 77 10 57 Z M27 28 L24 43 27 62 25 88 M59 20 L57 39 62 53 60 81 M89 15 L83 39 88 58 81 86 M24 43 L42 47 57 39 72 43 83 39 M27 62 L43 65 62 53 73 59 88 58 M33 35 L36 32 39 36 M47 53 L52 55 49 59 M72 31 L74 27 78 31 M69 67 L73 70 76 66",
+      "legend": "Avant de partir, le fenêtrier suspendit dans la dernière maison les portes de toutes les maisons qui avaient changé de place. Elles n'avaient plus la taille d'un passage, seulement celle d'un cadre qu'on pouvait poser sur une table. Il fit une fenêtre ouverte en y ajustant les coins sans tout récupérer. Les voisins traversèrent la pièce très lentement. Cette lumière en plusieurs morceaux n'était pas celle du début, mais tout le monde savait devant quelle porte s'arrêter pour lui faire de la place.",
+      "trivia": "Les volets de ce récit s'ouvrent de l'intérieur au moment où quelqu'un reconnaît la place d'une ancienne porte. Un point à côté du cadre correspond à un passage laissé libre.",
+      "anecdote": "Le dernier entrait porte le grain du bois de la première porte retrouvée.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        58,
+        81
+      ]
+    },
+    {
+      "name": "Dernière Lumière",
+      "latin": "Lux Ultima Abiens",
+      "region": "Seuil de Tous les Ciels",
+      "star": "Lueur Transmise",
+      "summary": "Un phare pose sa dernière lueur dans une main ; la lueur revient sous forme de chemin.",
+      "visual": "Petite tour de phare décentrée et deux mains stylisées en une ligne de transmission, halo ouvert.",
+      "alt": "Un phare s'élève à gauche. Des rayons éclairent une main ouverte à droite, où le trajet se prolonge en pointillé au bord du dessin.",
+      "paths": "M9 85 L13 70 21 67 29 47 27 33 24 27 30 16 40 14 48 22 48 31 43 37 40 56 46 70 53 76 51 83 39 91 21 88 Z M27 33 L36 35 43 37 M29 47 L38 43 41 46 M21 67 L34 64 44 69 M15 77 L28 77 34 73 51 78 M48 24 L62 18 77 16 M47 29 L64 27 80 29 M45 34 L60 39 71 38 M67 65 L62 62 61 55 66 53 70 57 73 51 78 52 81 46 85 48 88 43 93 45 92 51 84 58 80 70 72 76 69 84 63 80 68 72 Z M80 29 L83 35 M88 38 L92 38 M94 33 L99 31",
+      "legend": "La personne du phare fit tourner la lanterne une dernière fois pour repérer les chemins connus. Une autre personne, qui marchait sous les rais, ouvrit sa paume. Un filet de lumière s'éloigna du verre, assez fin pour qu'on ait d'abord cru voir la marque d'un doigt. Elle le confia aux passants comme un chemin qu'il était possible de prendre dans les deux sens. Le phare éteint n'avait rien annulé. Depuis la rive, les premiers ciels se voyaient de nouveau.",
+      "trivia": "Dans cette histoire, la dernière lumière est une place qu'on laisse dans sa main. Elle reste assez petite pour voyager sans chercher un phare plus haut que le premier.",
+      "anecdote": "Trois points au-delà de la main signifient que le chemin se poursuit hors de la page.",
+      "legacyName": "Dernière Lumière",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        84,
+        29
+      ]
+    }
+  ]
+}

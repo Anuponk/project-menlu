@@ -1,0 +1,23 @@
+{
+  "title": "Asie",
+  "identity": "Jade profond, turquoise laqué et une touche de pervenche. L'eau et l'ombre dessinent les trajets, mais les portes restent des objets singuliers, aux proportions propres ; l'aventure ne mélange pas les références de pays différents en un motif prétendument traditionnel.",
+  "colors": [
+    "#7EE9C9",
+    "#B3BEFF"
+  ],
+  "constellations": [
+    "C07-A03-K01",
+    "C07-A03-K02",
+    "C07-A03-K03",
+    "C07-A03-K04",
+    "C07-A03-K05",
+    "C07-A03-K06",
+    "C07-A03-K07",
+    "C07-A03-K08",
+    "C07-A03-K09",
+    "C07-A03-K10"
+  ],
+  "id": "C07-A03",
+  "order": 3,
+  "playOrder": 3
+}

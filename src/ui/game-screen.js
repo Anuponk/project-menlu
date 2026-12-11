@@ -1,26 +1,65 @@
+import {createPodium} from './podium.js';
+import {createV2Competition} from './v2-competition.js';
+import {createCompetitionRanking} from './competition-ranking.js';
+import {createDailyAttemptStorage} from '../persistence/daily-attempt-storage.js';
+import {createAdventurePosition} from './adventure-position.js';
+import {createDailyPushClient,setupDailyPushSettings,pushContext,capturePushSettingsReturn,canOpenAppSettings} from './daily-push.js';
+import {createSocialPushClient,setupSocialPushSettings,createInboxSeenMarker} from './social-push.js';
 import {setupAppUpdates} from './app-updates.js';
-import {consumeInstallRequest,isIosDevice,requestedInstallCopy} from './install-request.js';
+import {createShareDialog,discoveryUrl,adventureShareMilestone,tryNativeShare,tryCopyShare} from './lumen-share.js';
+import {createCircleClient,setupCircles,readCircleToken,privateCirclesEnabled} from './circles.js';
+import {createQuotaLedger,constellationOrdinals,discoveryQuestIds,activationReached,attemptQuotaKind,quotaDecision,quotasApply} from '../campaign/premium-quota.js';
+import {createCommerceClient,premiumSurfaceVisible} from '../persistence/commerce.js';
+import {createCommerceJournal,priceFromLabel} from '../analytics/commerce-journal.js';
+import {createScreenJournal,screenFor} from '../analytics/screen-journal.js';
+import {audienceOptedOut,setAudienceOptOut,audiencePlatform,attemptClosure} from '../analytics/audience.js';
+import {createPremiumStats} from './premium-stats.js';
+import {createSevenDays} from './seven-days.js';
+import {consumeInstallRequest,isIosDevice,requestedInstallCopy,installGuestWarning} from './install-request.js';
+import {pwaFirstOpenEligible,createPwaFirstOpen} from './pwa-first-open.js';
+import {readNativeAuthLinkResult,scrubNativeAuthLinkError,authLinkMessage} from '../persistence/auth-link-result.js';
+import {createPasswordRecoveryFlow,passwordRecoveryView} from './password-recovery.js';
 import {createAnalyticsNavigation} from './analytics-navigation.js';
 import {analyticsPlayers,buildAnalyticsDashboard,renderAnalyticsDashboard,revealAnalyticsQuest} from './analytics-dashboard.js';
 import {renderPlayerDirectory,renderPlayerSessions,rememberSessionExpansion} from './cockpit-sessions.js';
-import {qualifyDifficulty} from "../campaign/difficulty.js";
+import {DIFFICULTY_LABELS,qualifyDifficulty} from "../campaign/difficulty.js";
 import {readQuestView} from "../campaign/quest-view.js";
 import {QUEST_MILESTONES,questLearningRules,questPerformanceRecord,questBadgeQualification} from "../campaign/quest-rules.js";
 import {questRewardDefinition} from "../campaign/quest-rewards.js";
 import {applyQuestVictory} from "../campaign/quest-victory.js";
-import {recordLabel,renderRecordResult} from './personal-records.js';
+import {inheritsQuestRecord,questRecordLabel,questRecordTime,renderRecordResult} from './personal-records.js';
 import {questReviewModel} from './quest-review.js';
 import {reviewNeighbour,bindReviewNavigation} from './quest-review-navigation.js';
 import {attemptTiming,officialResult} from '../campaign/official-time.js';
-import {RANKING_PENALTIES} from '../campaign/ranking.js';
+import {RANKING_PENALTIES,rankedTime} from '../campaign/ranking.js';
+import {addDays,createDailyClient,dailyBounds,dailyQuest,parisDay} from '../campaign/daily-challenge.js';
+import {dailyErrorMessage,formatDailyDate,formatRemaining,renderDailyBoard,renderDailyWeek,formatWeekRange} from './daily-view.js';
+import {summarizeWeek,weekMonday,weekNavigation} from '../campaign/daily-week.js';
+import {setupDailyRecaps} from './daily-recaps.js';
+import {setupDailyMorning} from './daily-morning.js';
 import {officialTimingSupported,refreshOfficialTimingSupport} from '../persistence/official-time.js';
 import {createRankingClient} from '../persistence/ranking.js';
+import {createGuestRanking,GUEST_AUTH_KEY} from '../persistence/guest-ranking.js';
+import {commitLegacyVictoryCommand as commitGuestLegacyVictory} from '../persistence/legacy-command.js';
+import {setupSocialHub} from './social-hub.js';
+import {renderAnalyticsEngagement} from './analytics-engagement.js';
+import {renderScreenAdoption,screenAdoptionDays} from './analytics-screens.js';
+import {renderPushRetention} from './analytics-push.js';
+import {renderActivityCockpit,ACTIVITY_DEFAULTS,SIMULATED_QUOTAS} from './analytics-activity.js';
+import {renderQuotaPlayers,quotaPlayersArgs,quotaPlayersState,QUOTA_PLAYERS_DEFAULTS} from './analytics-quota-players.js';
+import {renderVersionHealth} from './analytics-versions.js';
+import {renderCriticalIncidents} from './critical-incidents.js';
+import {renderHealthCockpit} from './health-cockpit.js';
+import {createPerformanceSampler} from '../analytics/performance-sampler.js';
+import {duelFromChallenge,duelFromSentRow,renderDuelCard,renderMyChallenges,renderFriendReceived,renderFriendSent} from '../campaign/duel-view.js';
+import {createSocialNotifications} from './social-notifications.js';
 import {createRankingView} from './ranking.js';
 import {createVictoryPresentation} from './victory-presentation.js';
-import {createCelebration,rewardSlots,remarkableRewards,rankSummary,celebrationLevel} from './victory-celebration.js';
+import {CELEBRATION_CONFIG,createCelebration,rewardSlots,remarkableRewards,rankSummary,celebrationLevel} from './victory-celebration.js';
 import {streakVisual,lostStreak} from "../campaign/streak-visual.js";
 import {DAILY_LIGHT_STREAK_ENABLED} from "../campaign/feature-flags.js";
-import {learningStep, dragLearningStep, learningAllows, learningCopy} from "../game/learning.js";
+import {createV2Shell,setupV2MySpace,isV2Visible,isV2StableReveal} from "./v2-shell.js";
+import {learningStep, dragLearningStep, learningAllows, territoryNumbersVisible} from "../game/learning.js";
 import {createAnalytics,attemptAnalyticsProperties} from "../analytics/events.js";
 import {setupCredits} from "./credits.js";
 import {createHintTestSuite} from "../testing/hint-tests.js";
@@ -34,10 +73,10 @@ import {currentCatalogueOrigin} from '../campaign/catalogue-origin.js';
 import {canonicalAttemptToResume,nextCanonicalAtLegacyBoundary,preserveAttemptSnapshot} from '../campaign/campaign-resume.js';
 import {installVerifiedQuestResets} from '../persistence/quest-reset-install.js';
 import {createCloudPersistence} from "../persistence/cloud.js";
-import {guestAccountSeed,preserveGuestBeforeHydration,guestNeedsReconciliation} from '../persistence/guest-account.js';
-import {storageReport,archiveRecoveryBackups} from '../persistence/storage-maintenance.js';
+import {guestAccountSeed,preserveGuestBeforeHydration,guestNeedsReconciliation,guestAcquisitionRecoveryEligible,guestSignupSeed} from '../persistence/guest-account.js';
+import {storageReport,archiveRecoveryBackups,maintainRecoveryBackups,measureLocalStorage} from '../persistence/storage-maintenance.js';
 import {reconcileDailyIntoCloudProfile} from "../persistence/daily-hydration.js";
-import {preserveRecoverySnapshot,CLOUD_PROFILE_FIELDS,backupAndVerifyProfile,backupIfUnchanged,archiveCanonicalStartMetadata,loadVerifiedProfile,restoreIntoEmptyGuestStorage,restoreRicherCloudProfile,reconcileCloudAchievementsDurably,achievementRecoveryDiagnostic,reconciliationFailureDiagnostic,hydrationFailureDiagnostic,cloudSafelyCoversLocal,sameCloudProfile,initializeCloudProfile,compareAndSwapCloudProfile,installCloudProfileLocally,reconcileDominantLocalProfile,reconcileCompatibleCloudProfiles,reconcilePlayerAcquisitions} from "../persistence/cloud-profile.js";
+import {isNetworkFailure,preserveRecoverySnapshot,CLOUD_PROFILE_FIELDS,backupAndVerifyProfile,backupIfUnchanged,archiveCanonicalStartMetadata,loadVerifiedProfile,confirmVerifiedProfile,restoreIntoEmptyGuestStorage,restoreRicherCloudProfile,reconcileCloudAchievementsDurably,achievementRecoveryDiagnostic,reconciliationFailureDiagnostic,hydrationFailureDiagnostic,cloudSafelyCoversLocal,sameCloudProfile,initializeCloudProfile,initializeCloudProfileFromHandoff,compareAndSwapCloudProfile,installCloudProfileLocally,reconcileDominantLocalProfile,reconcileCompatibleCloudProfiles,reconcilePlayerAcquisitions} from "../persistence/cloud-profile.js";
 import {LUMEN_SUPABASE_URL,LUMEN_SUPABASE_KEY} from "../persistence/config.js";
 import {CAT,LEVELS} from "../campaign/catalogue.js";
 import {playableQuest,playableQuestCount} from "../campaign/playable-quests.js";
@@ -47,16 +86,36 @@ import {generatedQuestReward,generatedAdventureRewards} from "../campaign/genera
 import {generatedQuestProgress} from "../campaign/generated-progression.js";
 import {adminCatalogueTree,adminCanonicalCatalogueTree} from "../campaign/admin-catalogue.js";
 import {mapConstellationRange,generatedMapSummary} from "../campaign/generated-map.js";
-import {CONTENT_CONSTELLATIONS,CONTENT_PACKS,contentMapModel,packForLegacyQuest,contentAccessForLegacyQuest,preserveStartedAdventureAccess} from "../campaign/content.js";
-import {createSkyNavigation} from "./sky-navigation.js";
+import {installQaScenario,activeQaScenario,qaScenarioPremium,qaChapterScenarios,qaScenarioSeenChapters} from "../campaign/qa-scenarios.js";
+import {CONTENT_CONSTELLATIONS,CONTENT_PACKS,EXPANSION_CONTENT,contentMapModel,hasPackAccess,packForLegacyQuest,contentAccessForLegacyQuest,preserveStartedAdventureAccess,withPremiumPacks} from "../campaign/content.js";
+import {createSkyNavigation,skySelection} from "./sky-navigation.js";
+import {createV2Sky} from "./v2-sky.js";
+import {SKY_GUIDE_KEY,readSkyGuide,writeSkyGuide,skyGuideModel,renderSkyGuide} from "./v2-sky-guide.js";
+import {chapterTransitionDue,earnedChaptersMap,chapterSeenKey,chapterOfSky} from '../campaign/chapters.js';
+import {chapterEnding,celestialEnding} from './chapter-ending.js';
+import {chapterIIPreviewMap} from '../campaign/chapter-ii-staging.js';
+import {createChapterCelebration} from './chapter-celebration.js';
+import {createPlayInvitation,playInvitationContext,playInvitationMayAsk,markPlayInvitationAsked,markPlayInvitationAnswered,playInvitationPaused,playNativeReportDue,readPlayInvitation,reportPlayInvitationEvent} from './play-invitation.js';
+import {mountPlayInvitation} from './play-invitation-panel.js';
+import {createGoogleDirect,googleDirectEnabled,googleDirectSupported} from './google-direct.js';
+import {createV2Play} from "./v2-play.js";
+import {createV2PlayHome} from "./v2-play-home.js";
+import {createV2Hints} from './v2-hints.js';
+import {installV2Dismiss} from "./v2-dismiss.js";
 import {astronomicalDisplayShape} from "./astronomical-shapes.js";
 import {verifiedAstronomicalFigure} from "./astronomical-catalogue.js";
-import {astronomicalReferenceSvg,astronomicalPrimarySvg} from "./astronomical-reference-svg.js";
+import {astronomicalReferenceSvg,astronomicalPrimarySvg,expansionDrawing} from "./astronomical-reference-svg.js";
+import {expansionFigures} from "../campaign/expansion-figure-store.js";
+import {REVEAL_STEPS} from "../campaign/expansion-figures.js";
+import {createExpansionCardDialog} from "./expansion-card-dialog.js";
+import {setSecondaryStarsLabel} from "./quest-secondary-stars.js";
 import {LUMEN_META,CAMPAIGN6_ORDER,CAMPAIGN_SIZE_SCHEDULE,SKY_TARGET,CONSTELLATIONS,CONSTELLATION_GRID_COUNTS,badgeDefs} from "../campaign/data.js";
 import {performanceEligibility,speedTargetSeconds,localCalendarDay,performanceAttempt,badgeCooldownRemaining,badgeCooldownLabel} from "../campaign/performance.js";
-import {challengeEligibility,challengeSnapshot,compareChallenge,createChallengeClient,normalizeChallengeName,validChallengeName} from "../campaign/social-challenge.js";
-import {resolveChallengeQuest} from "../campaign/canonical-challenges.js";
-import {canonicalDisplayForLegacy,canonicalScopeProgress,canonicalCampaignComplete,canonicalQuestMilestone,canonicalQuestList,canonicalAdventureSummary,canonicalQuestByOrdinal,canonicalQuestById,canonicalQuestForLegacy,canonicalNextUnsolved,canonicalCampaignQuestDecision,canonicalInsertedQuestDecision,unlockedAdventureProgress} from "../campaign/canonical-quests.js";
+import {qualifyingStartedAt,recordQualifyingStart,withQualifyingStart,abandonConfirmModel,markQualifiedStart} from "../campaign/qualification-window.js";
+import {challengeAttemptClosed,challengeEligibility,challengeResumePlan,challengeSnapshot,createChallengeClient,normalizeChallengeName,validChallengeName} from "../campaign/social-challenge.js";
+import {challengeQuestLabel,resolveChallengeQuest} from "../campaign/canonical-challenges.js";
+import {createFriendsClient,escapeSocialHtml,friendErrorMessage,friendsOnly,renderFriendRows,renderFriendSearchRows,friendSearchQuery,friendSearchReady,FRIEND_SEARCH_PAGES} from '../campaign/social-friends.js';
+import {realSkyQuestList,canonicalDisplayForLegacy,canonicalScopeProgress,canonicalCampaignComplete,canonicalQuestMilestone,canonicalQuestList,canonicalAdventureSummary,canonicalQuestByOrdinal,canonicalQuestById,canonicalPackQuests,canonicalConstellationQuests,canonicalQuestForLegacy,canonicalNextUnsolved,canonicalCampaignQuestDecision,canonicalInsertedQuestDecision,unlockedAdventureProgress} from "../campaign/canonical-quests.js";
 import {acknowledgeCanonicalVictory,questIsCompleted} from "../persistence/canonical-progress.js";
 import {loadCommittedCanonicalAttempt} from '../persistence/canonical-command.js';
 import {classifyCanonicalRecoveryError} from '../persistence/canonical-recovery-errors.js';
@@ -64,23 +123,32 @@ import {replayCanonicalVictoryOutbox} from "../persistence/canonical-outbox.js";
 import {configureCommandSession,inspectCommandOutboxes,exportCommandStorage,createDurableCanonicalVictoryOutbox,commitCanonicalVictoryViaLedger as commitCanonicalVictory,commitLegacyVictoryCommand,submitWalletCommand} from '../persistence/coordinated-command-adapters.js';
 import {createCloudRetryScheduler} from "../persistence/cloud-retry-scheduler.js";
 import {legacyCommandsSupported,loadCommittedLegacyAttempt,replayLegacyVictoryOutbox} from "../persistence/legacy-command.js";
+import {rememberLegacyAck,findLegacyAck} from "../persistence/legacy-ack-memo.js";
 import {pendingNavigationProfile} from "../persistence/pending-navigation.js";
+import {createPlayReviewNavigation,hasPlayReviewAttempt,playReviewQuestDecision,switchPlayReviewAttempt} from "../persistence/play-review-navigation.js";
 import {rememberVerifiedOfflineOwner,clearVerifiedOfflineOwner,isVerifiedOfflineOwner,preparedOfflineUser} from '../persistence/offline-verified-owner.js';
 import {gridCellsAlongSegment} from './drag-grid-path.js';
 import {replayWalletCommand} from '../persistence/coordinated-command-adapters.js';
 import {gameplayDomainState} from '../persistence/gameplay-sync.js';
-import {createOutboxHealthReporter} from "../persistence/outbox-health.js";
-import {createDiagnosticReporter,mapCloudDiagnostic,installDiagnosticListeners} from '../persistence/diagnostic-reporter.js';
+import {createOutboxHealthReporter,LOCAL_STORAGE_LIMIT_BYTES} from "../persistence/outbox-health.js";
+import {buildReportSnapshot} from './report-snapshot.js';
+import {createMyReports} from './my-reports.js';
+import {createGroupRanking} from './group-ranking.js';
+import {mountFeedbackInbox} from './feedback-inbox.js';
+import {appendPlayerDates} from './cockpit-dates.js';
+import {playerHealth} from './player-health.js';
+import {createDiagnosticReporter,mapCloudDiagnostic,installDiagnosticListeners,diagnosticErrorKind} from '../persistence/diagnostic-reporter.js';
 import {createSyncPresentation} from "../persistence/sync-presentation.js";
 import {walletCommandsSupported,recoverWalletCacheDurably} from "../persistence/wallet-command.js";
 import {applyLegacyVictory} from "../campaign/legacy-victory.js";
 import {createCampaign,sequentialCount,campaignQuestCount,isCampaignFinalQuest,isCampaignComplete,constellationQuestIndices,constellationGridRange,chapterForGrid,milestoneFor,skyStarsForGrid,bonusChallengeFor,challengeFor,constellationCheckpoint,constellationStateForEarned,starsAwardedForGrid} from "../campaign/progression.js";
 import {createGameEngine} from "../game/engine.js";
-import {createAttemptEngine,ATTEMPT_STATES} from "../game/attempt-engine.js";
+import {createAttemptEngine,ATTEMPT_STATES,attemptOperationId} from "../game/attempt-engine.js";
+import {officialRecordTime} from '../campaign/official-time.js';
 import {localDateKey,dateOffsetKey,formatDuration} from "../ui/format.js";
 import {streakFromDates,dailyState,cycleDay,qualifiesDailyActivity,grantDaily} from "../campaign/daily-engagement.js";
 import {createOnboardingPreferences} from "./onboarding-preferences.js";
-import {celestialScope,captureCelestialProgress,celestialTransition} from './celestial-progress.js';
+import {celestialScope,captureCelestialProgress,celestialTransition,questHasMissingBadges,nextIncompleteBadgeQuest,firstQuestToPerfect} from './celestial-progress.js';
 import {milkyWaySvg} from './celestial-effects.js';
 import {createCelestialCelebration} from './celestial-celebration.js';
 import {createTutorial} from "./tutorial.js";
@@ -88,44 +156,172 @@ import {captureSupportCopy} from '../persistence/support-capture.js';
 import {mountSupportPanel,mountSupportDossier,mountSupportLookup} from './support-panel.js';
 import {mountAdventureAccess} from './adventure-access-panel.js';
 import {masteryUnlockCandidates,claimMasteryUnlocks} from './mastery-unlock.js';
-import {adventureOfferModel,mountAdventureOffer,updateAdventureOfferMastery} from './adventure-offer.js';
+import {adventureOfferModel,mountAdventureOffer,purchaseProgressMessage,updateAdventureOfferMastery,mainSkyOffer} from './adventure-offer.js';
 import {purchaseThanksModel,showPurchaseThanks} from './purchase-thanks.js';
-import {PLAY_CHECKOUT_AVAILABLE,createPlayPriceLoader,getPlayPurchaseService,verifyPlayPurchase,buyWithPlay,restorePlayPurchases,toPlayProductId} from '../persistence/play-billing.js';
-import {rememberPlayAppLaunch,isPlayDistributedApp,stripeCheckoutAvailable,startStripeCheckout,stripeSessionStatus,restoreStripePurchases,consumeCheckoutReturn,waitForStripeConfirmation,stripeMessage} from '../persistence/stripe-checkout.js';
-import {SKY_PRODUCT_ID} from '../campaign/store-catalogue.js';
+import {createLumenDialog} from './lumen-dialog.js';
+import {createSupportQuickSend} from './support-quick-send.js';
+import {captureNativeVersion} from '../persistence/native-version.js';
+import {playMasteryPrelude} from './mastery-prelude.js';
+import {createMenuPause} from './menu-pause.js';
+import {PLAY_CHECKOUT_AVAILABLE,playCheckoutOpen,createForegroundRecovery,createPlayPriceLoader,getPlayPurchaseService,verifyPlayPurchase,buyWithPlay,restorePlayPurchases,toPlayProductId,findOwnedPlayPurchase,playOwnershipMessage,playOwnershipSummary} from '../persistence/play-billing.js';
+import {rememberPlayAppLaunch,isPlayDistributedApp,stripeCheckoutAvailable,stripeAccountRequired,startStripeCheckout,stripeSessionStatus,restoreStripePurchases,consumeCheckoutReturn,waitForStripeConfirmation,stripeMessage} from '../persistence/stripe-checkout.js';
+import {SKY_PRODUCT_ID,SKY_UPGRADE_PRODUCT_IDS,PREMIUM_PRODUCT_ID,isMainSkyProduct} from '../campaign/store-catalogue.js';
+import {setupToggletips,setupExclusiveSections} from "./toggletip.js";
+import {createBetaFeedback,buildFeedbackContext,feedbackSessionId,newClientRef} from "./beta-feedback.js";
+import {buildFeedbackJournal,createAutoIncidentReporter} from "../persistence/feedback-journal.js";
 import {createSound} from "./sound.js";
 import {claimFirstWelcome,createFirstWelcome} from './first-welcome.js';
 
-export function startGameScreen(){
+import {civilDay, dailyPresentation, seasonalCopy, seasonalMessageKey} from '../campaign/seasonal-events.js';
+import {createDailyGuestClient} from '../acquisition/daily-guest.js';
+import {ACCOUNT_LOCALE_FIELD,createTranslator} from './i18n.js';
+import {guidedConflictCopy} from './guided-conflict-copy.js';
+import {adventureDisplayName} from './adventure-copy.js';
+import {constellationDisplayName} from '../campaign/constellation-facts.js';
+import {learningCopy,learningIntro,lessonText} from './learning-copy.js';
+import {createPackedStorage} from '../persistence/packed-storage.js';
+// #1279: every read and write of this module goes through the packed storage, which
+// returns the exact original text and packs only values too large for the browser.
+const localStorage=createPackedStorage(()=>globalThis.localStorage);
+// #1241: read before Mon ciel is first drawn (that draw marks its swipe hint as seen).
+// A player who already knew Mon ciel on this device (its swipe hint was shown before
+// the welcome existed) or on this account (badges hint seen) is not welcomed again.
+const skyKnownAtBoot=(()=>{try{return localStorage.getItem('lumenV2SkySwipeSeen')==='1'}catch{return false}})();
+
+export function startGameScreen({localePreference,previewDay=null,t:initialTranslation=localePreference?.translator().t??createTranslator().t}={}){
+let badgeJourney=null;
+let localeWrite=null;
+let translate=initialTranslation;
+let seasonalDay=previewDay??civilDay(),seasonalClockOffset=0;
+const t=(key,params,options)=>seasonalCopy(translate(key,params,options),key,seasonalDay,localePreference?.locale??'fr');
+function refreshSeasonalSkin(day=seasonalDay){
+ seasonalDay=day;
+ const presentation=dailyPresentation(day,localePreference?.locale??'fr');
+ const skin=presentation.event?.skin;
+ document.body.dataset.seasonal=skin?.id??'';
+ document.body.style.setProperty('--seasonal-accent',skin?.accent??'currentColor');
+ document.body.style.setProperty('--seasonal-decoration',JSON.stringify(skin?.decoration??''));
+ // Update only seasonal labels. A full translation pass would overwrite dynamic
+ // daily status (already played, pending result) with its fallback copy.
+ for(const [attribute,dataset,target] of [['data-game-text','gameText',null],['data-game-label','gameLabel','aria-label'],['data-game-title','gameTitle','title']]){
+  for(const node of document.querySelectorAll('['+attribute+']')){
+   const key=node.dataset[dataset];if(!seasonalMessageKey(key))continue;
+   if(target)node.setAttribute(target,t(key));else node.textContent=t(key);
+  }
+ }
+}
+// Local clock only, no additional daily discovery or Supabase requests. Server
+// discovery below supplies the authoritative day; an active run retains its day.
+let seasonalClockDay=civilDay();
+if(!previewDay){
+ setInterval(()=>{const day=civilDay(new Date(Date.now()+seasonalClockOffset));if(day!==seasonalClockDay){seasonalClockDay=day;refreshSeasonalSkin(day)}},60000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){seasonalClockDay=civilDay(new Date(Date.now()+seasonalClockOffset));refreshSeasonalSkin(seasonalClockDay)}});
+}
+function translateGameCopy(){
+ const manifest=document.querySelector('link[rel="manifest"]');
+ if(manifest){
+  const locale=localePreference?.locale;
+  const path=locale==='en'||locale==='es'?'/manifest-'+locale+'.webmanifest':'/manifest.webmanifest';
+  if(manifest.getAttribute('href')!==path)manifest.setAttribute('href',path);
+ }
+ if(localePreference)document.documentElement.lang=localePreference.locale;
+ for(const node of document.querySelectorAll("[data-game-text]"))node.textContent=t(node.dataset.gameText);
+ for(const node of document.querySelectorAll("[data-game-label]"))node.setAttribute("aria-label",t(node.dataset.gameLabel));
+ for(const node of document.querySelectorAll("[data-game-title]"))node.title=t(node.dataset.gameTitle);
+ for(const node of document.querySelectorAll("[data-game-placeholder]"))node.placeholder=t(node.dataset.gamePlaceholder);
+ // #945: the loaded build label (set first by build-version.js) follows the language.
+ const build=document.querySelector('meta[name="lumen-build"]')?.content.trim(),buildLabel=document.getElementById("lumenAccountVersion");
+ if(build&&buildLabel){buildLabel.textContent=t('app.buildVersion',{build});buildLabel.title=t('app.buildLoaded',{build})}
+ for(const link of document.querySelectorAll("[data-game-href-en]")){
+  link.dataset.gameHrefFr??=link.getAttribute('href');
+  const locale=localePreference?.locale;
+  link.href=locale==='en'?link.dataset.gameHrefEn:locale==='es'?(link.dataset.gameHrefEs??link.dataset.gameHrefEn):link.dataset.gameHrefFr;
+ }
+}
+translateGameCopy();refreshSeasonalSkin();
+document.getElementById('accountSwitchHold')?.classList.remove('localizing');
+setSecondaryStarsLabel((lit,count)=>t('sky.secondaryStars',{lit,count}));
 // #748: the presentation page links to /?install=1. Read once and removed from the URL
 // before anything else reads it, so the first-visit welcome still plays.
 const lumenInstallRequested=consumeInstallRequest(window);
+// #820: read a native e-mail link verdict before the Auth SDK consumes the URL.
+// A failed link's error parameters are removed; a verified recovery link opens
+// the password editor even if the SDK event arrives late.
+// #848: the Android launcher's native version (fragment), read once and removed from the URL.
+const LUMEN_NATIVE_VERSION=captureNativeVersion({location,history,storage:sessionStorage});
+// #1034: relaunched by the Android app from its notification settings.
+const PUSH_SETTINGS_RETURNED=capturePushSettingsReturn({location,history});
+const bootAuthLink=(()=>{try{
+ const result=readNativeAuthLinkResult(location.href);
+ if(result?.status==='error')scrubNativeAuthLinkError(window);
+ if(result?.status==='verified'&&result.kind==='recovery')sessionStorage.setItem('lumenPasswordRecoveryPending','1');
+ return result;
+}catch{return null}})();
+// #820 (field test 20/11): a native link opened in an already open Lumen window
+// (installed app or PWA link capturing) only changes the fragment, so the page
+// is not reloaded and neither Lumen nor the Auth SDK reads #access_token. Reload
+// once: the link is then handled exactly like a fresh opening.
+window.addEventListener('hashchange',()=>{try{if(readNativeAuthLinkResult(location.href))location.reload()}catch{}});
+// #820: a branded link (?lumen_confirm=…) is verified by cloud.js later; remember
+// its kind so a neutral « vérification » state is shown instead of the game.
+// Declared early: auth UI sync may run before the recovery helpers below.
+let authLinkWatchdog=null,passwordRecoveryFlowInstance=null;
+const bootBrandedLinkKind=(()=>{try{const params=new URL(location.href).searchParams;return params.get('lumen_confirm')?(params.get('type')==='recovery'?'recovery':'signup'):null}catch{return null}})();
 const firstWelcomeEligible=(()=>{try{return claimFirstWelcome(localStorage,new URL(location.href))}catch{return false}})();
 let firstWelcome=null;
 let adminAnalytics=null;
 const qaParams=new URL(location.href).searchParams;
 const qaMode=qaParams.get("qa")==="new"?"new":null;
 const qaActive=qaMode==="new";
+// #1109: the shipped interface is a delivery constant, never a network read. A slow,
+// failed or offline lumen_ux_v2_public read can no longer show V1. Only the local
+// legacy browser harness (scripts/cdp-client.mjs) keeps the pre-release V1 shell.
 const qaFresh=qaActive&&qaParams.get("qaFresh")==="1";
 if(qaFresh){
- Object.keys(localStorage).filter(key=>key.startsWith("lumenQa")).forEach(key=>localStorage.removeItem(key));
- history.replaceState(null,"",location.pathname+"?"+(()=>{const p=new URLSearchParams(location.search);p.delete("qaFresh");return p.toString()})()+location.hash);
+ Array.from({length:localStorage.length},(_,i)=>localStorage.key(i)).filter(key=>key?.startsWith("lumenQa")).forEach(key=>localStorage.removeItem(key));
+ // A prepared scenario replaces the empty QA profile (src/campaign/qa-scenarios.js).
+ installQaScenario(localStorage,qaParams.get("qaScenario"));
+ history.replaceState(null,"",location.pathname+"?"+(()=>{const p=new URLSearchParams(location.search);p.delete("qaFresh");p.delete("qaScenario");return p.toString()})()+location.hash);
 }
+const qaScenario=qaActive?activeQaScenario(localStorage):null;
 const qaKey=suffix=>qaActive?"lumenQa"+suffix:suffix;
 // #730: remember a Play app launch (no Stripe there) and take the Stripe return cue once.
 rememberPlayAppLaunch(window);
 let stripeCheckoutReturn=consumeCheckoutReturn(window);
 const {normalizeSequentialProgress,solvedCount,exactSkyScoreForSolvedPrefix,ensureSkyScore,skyStarsEarned,challengeRewardKeys,constellationProgress,constellationLitAt,awards,performanceRun,savePerformance}=createCampaign(()=>lumenProgress,()=>saveLumenProgress(),()=>({...capturedTiming(),activeGameSeconds,assistanceUsed:!!attemptEngine.snapshot()?.assistanceUsed,mistakeCommitted:!!attemptEngine.snapshot()?.mistakeCommitted,qualifying:!!attemptEngine.snapshot()?.qualifying}),()=>canonicalQuestList());
 let verifiedOfflineOwnerId=null;
+// #847: the backend can be unreachable while navigator.onLine stays true (Wi-Fi
+// without Internet, data without signal, TWA). Such a verified transport failure
+// counts as offline; it never authenticates anyone or bypasses the owner proof.
+let networkUnavailable=false,networkProbeTimer=null,networkReloadPending=false;
+// While set, this page reads navigator.onLine as false (instance property), so
+// every module applies its existing offline rules. The real browser value stays
+// readable through the prototype getter for the reconnection probe.
+function browserOnline(){
+ try{const getter=Object.getOwnPropertyDescriptor(Object.getPrototypeOf(navigator),'onLine')?.get;return getter?getter.call(navigator)!==false:true}catch{return true}
+}
+const unreachableOnLine=()=>false;
+function setNetworkUnavailable(value){
+ networkUnavailable=!!value;
+ try{
+  if(networkUnavailable)Object.defineProperty(navigator,'onLine',{configurable:true,get:unreachableOnLine});
+  else if(Object.getOwnPropertyDescriptor(navigator,'onLine')?.get===unreachableOnLine)delete navigator.onLine;
+ }catch{}
+}
 let refreshAdventureOffer=null;
+// #865: last server whole-sky progress/offer, scoped to its account.
+let mainSkyProgress={owner:null,data:null};
 let cloudProfileReady=false,cloudProfileTimer=null,cloudProfileBusy=false,cloudProfileDirty=false,cloudProfileBaseline=null,cloudProfileInFlight=null,cloudProfileFailure=null;
 let cloudHydrationGeneration=0;
 configureCommandSession(()=>({userId:lumenUser?.id,client:lumenSupabase,generation:cloudHydrationGeneration}),{onIssue:issue=>recordCloudDiagnostic('command_cache_storage',{reason:issue.kind})});
 let canonicalOutboxNotice=null;
+// #1010: true while an outbox still holds a retryable victory (set by refreshCanonicalOutboxNotice).
+let outboxRetryWanted=false;
 let legacyVictoryBusy=false,legacyCommandInFlight=false,legacyVictoryRetry=null;
 let pendingVictoryView=null;
 let pendingNavigationEntries=[],syncPresentationOwner=null;
 const shownPendingVictories=new Set();
+let autoIncidentReporter=null;
 let diagnosticEnabled=false,diagnosticOwner=null,diagnosticClient=null,diagnosticPending=false,guidedDiagnosticTrace=null;
 let supportSession=null;
 const diagnosticChoiceKey='lumenDiagnosticChoiceV1';
@@ -136,6 +332,34 @@ function diagnosticContext(){
   platform:/Android/i.test(ua)?(window.matchMedia?.('(display-mode: standalone)').matches?'android-pwa':'android-web'):/Windows|Macintosh|Linux/i.test(ua)?'desktop':'other',
   browser:/Firefox\//i.test(ua)?'firefox':/Chrome|Chromium|Edg\//i.test(ua)?'chromium':/Safari\//i.test(ua)?'safari':'other'};
 }
+const performanceChoiceKey='lumenPerformanceChoiceV1';
+function performanceChoice(userId){
+ try{return typeof userId==='string'&&localStorage.getItem(performanceChoiceKey)===userId}catch{return false}
+}
+function performanceContext(){
+ const base=diagnosticContext();
+ return {...base,enabled:base.enabled&&performanceChoice(base.userId)&&!['127.0.0.1','localhost','::1'].includes(location.hostname),
+  platform:base.platform==='android-web'&&document.referrer.startsWith('android-app://')?'android-twa':base.platform,
+  network:navigator.connection?.effectiveType||'unknown',version:appVersion()};
+}
+const performanceSampler=createPerformanceSampler({env:window,context:performanceContext,origin:LUMEN_SUPABASE_URL,
+ send:(owner,version,metrics)=>owner.client.rpc('lumen_record_performance_sample',{
+  p_version:version,p_platform:owner.platform,p_browser:owner.browser,p_network:owner.network,p_metrics:metrics
+ })});
+function renderPerformanceChoice(){
+ const input=document.getElementById('performanceConsent'),owner=diagnosticContext();
+ if(input){input.checked=owner.enabled&&performanceChoice(owner.userId);input.disabled=!owner.enabled;}
+ performanceSampler.refresh();
+}
+const performanceConsent=document.getElementById('performanceConsent');
+if(performanceConsent)performanceConsent.onchange=()=>{
+ const owner=diagnosticContext();
+ try{
+  if(performanceConsent.checked&&owner.enabled)localStorage.setItem(performanceChoiceKey,owner.userId);
+  else localStorage.removeItem(performanceChoiceKey);
+ }catch{}
+ renderPerformanceChoice();
+};
 const incidentReporter=createDiagnosticReporter({storage:localStorage,context:diagnosticContext,send:async(ctx,payload,signal)=>{
  let request=ctx.client.rpc('lumen_record_diagnostics',payload);
  if(typeof request.abortSignal==='function')request=request.abortSignal(signal);
@@ -145,9 +369,10 @@ installDiagnosticListeners(window,incidentReporter);
 function diagnosticChoice(){try{return JSON.parse(localStorage.getItem(diagnosticChoiceKey)||'null')}catch{return null}}
 function saveDiagnosticChoice(owner,enabled,pending=false){try{localStorage.setItem(diagnosticChoiceKey,JSON.stringify({owner,enabled,pending}))}catch{}}
 function renderDiagnosticPreference(message=''){
+ if(typeof renderPerformanceChoice==='function')renderPerformanceChoice();
  const input=document.getElementById('diagnosticConsent'),status=document.getElementById('diagnosticConsentStatus');
  if(input){input.checked=diagnosticEnabled;input.disabled=!lumenUser||qaActive||diagnosticPending}
- if(status)status.textContent=message||(!lumenUser?'Connecte-toi pour gérer ce choix.':diagnosticEnabled?'Partage des diagnostics détaillés activé.':'Partage des diagnostics détaillés désactivé.');
+ if(status)status.textContent=message||t(!lumenUser?'account.diagnosticSignIn':diagnosticEnabled?'account.diagnosticOn':'account.diagnosticOff');
 }
 async function requestDiagnosticPreference(client,enabled){
  const controller=new AbortController();let timer;
@@ -159,8 +384,17 @@ async function requestDiagnosticPreference(client,enabled){
   return result.data;
  }finally{clearTimeout(timer)}
 }
+// #999: Supabase emits SIGNED_IN on every focus/session check (about once a
+// minute in production) and each event re-read the assistance status and the
+// diagnostic preference: the top source of API logs. Re-read them on an
+// account change, a forced refresh (reconnection) or at most every 15 minutes.
+const DIAGNOSTIC_REFRESH_MS=15*60e3;let lastDiagnosticRefresh={owner:undefined,at:0};
 function queueDiagnosticPreferenceRefresh(force=false){
- try{supportSession?.changed();setTimeout(()=>{void supportSession?.refresh()},0)}catch{}
+ try{supportSession?.changed()}catch{}
+ const owner=lumenUser?.id||null,now=Date.now();
+ if(!force&&owner===lastDiagnosticRefresh.owner&&now-lastDiagnosticRefresh.at<DIAGNOSTIC_REFRESH_MS)return;
+ lastDiagnosticRefresh={owner,at:now};
+ try{setTimeout(()=>{void supportSession?.refresh()},0)}catch{}
  setTimeout(()=>{void refreshDiagnosticPreference(force)},0)
 }
 async function refreshDiagnosticPreference(force=false){
@@ -175,20 +409,20 @@ async function refreshDiagnosticPreference(force=false){
   const pref=await requestDiagnosticPreference(client,local?.owner===user&&local.pending?false:undefined);
   if(lumenUser?.id!==user||lumenSupabase!==client)return;
   diagnosticEnabled=pref.enabled;saveDiagnosticChoice(user,pref.enabled);incidentReporter.refresh();renderDiagnosticPreference();
- }catch{renderDiagnosticPreference('Choix serveur indisponible. Le jeu et les sauvegardes restent accessibles.')}
+ }catch{renderDiagnosticPreference(t('account.diagnosticUnavailable'))}
 }
 async function changeDiagnosticPreference(){
  const input=document.getElementById('diagnosticConsent'),user=lumenUser?.id,client=lumenSupabase;
  if(!input||!user||!client||diagnosticPending)return;
  const enabled=input.checked;diagnosticPending=true;
  if(!enabled){diagnosticEnabled=false;incidentReporter.clear();saveDiagnosticChoice(user,false,true)}
- renderDiagnosticPreference('Enregistrement du choix…');
+ renderDiagnosticPreference(t('account.diagnosticSaving'));
  try{
   const pref=await requestDiagnosticPreference(client,enabled);
   if(lumenUser?.id!==user||lumenSupabase!==client)return;
   diagnosticEnabled=pref.enabled;saveDiagnosticChoice(user,pref.enabled);incidentReporter.clear();incidentReporter.refresh();
-  renderDiagnosticPreference(pref.enabled?'Partage activé.':'Partage désactivé et diagnostics détaillés effacés côté serveur.');
- }catch{renderDiagnosticPreference(enabled?'Activation non confirmée ; aucun nouveau partage.':'Partage arrêté ici ; effacement serveur en attente de connexion.')}
+  renderDiagnosticPreference(t(pref.enabled?'account.diagnosticSharingOn':'account.diagnosticSharingOffErased'));
+ }catch{renderDiagnosticPreference(t(enabled?'account.diagnosticActivationUnconfirmed':'account.diagnosticStopPending'))}
  finally{diagnosticPending=false;const checkbox=document.getElementById('diagnosticConsent');if(checkbox){checkbox.checked=diagnosticEnabled;checkbox.disabled=!lumenUser||qaActive}}
 }
 window.addEventListener('online',()=>queueDiagnosticPreferenceRefresh(true));
@@ -200,32 +434,50 @@ function recordGuidedDiagnostic(code,before,after){
   if(code==='guided_input_released')guidedDiagnosticTrace=null;
  }catch{}
 }
-function navigationProgress(){return pendingNavigationProfile(lumenProgress,pendingNavigationEntries,lumenUser?.id,canonicalQuestList())}
+// #1266: one list for every call, so that the view of the pending wins is indexed once.
+const navigationQuests=canonicalQuestList();
+function navigationProgress(){return pendingNavigationProfile(lumenProgress,pendingNavigationEntries,lumenUser?.id,navigationQuests)}
+// #962: bounded device storage health rides on each outbox observation (buckets and a
+// quota/storage category only). A local write failure re-sends the last observation.
+let localStorageError=null,lastOutboxObservation=null;
+function outboxDeviceHealth(){const m=measureLocalStorage(localStorage);return {bytes:m.available?m.bytes:undefined,error:localStorageError}}
+function reportOutboxHealth(observation){lastOutboxObservation=observation;return outboxHealthReporter.report({...observation,device:outboxDeviceHealth(),nativeVersion:LUMEN_NATIVE_VERSION})}
+function noteLocalStorageError(kind){
+ if(kind!=='quota'&&kind!=='storage')return;
+ localStorageError=kind;
+ if(lastOutboxObservation&&lastOutboxObservation.userId===lumenUser?.id&&lastOutboxObservation.client===lumenSupabase&&!qaActive)void reportOutboxHealth(lastOutboxObservation);
+}
+window.addEventListener('error',event=>{try{noteLocalStorageError(diagnosticErrorKind(event.error))}catch{}},true);
+window.addEventListener('unhandledrejection',event=>{try{noteLocalStorageError(diagnosticErrorKind(event.reason))}catch{}});
 const outboxHealthReporter=createOutboxHealthReporter({storage:localStorage,send:async(client,payload)=>{
- const result=await client.rpc('lumen_record_outbox_health',payload);if(result.error)throw Error('Observation unavailable');
+ let result=await client.rpc('lumen_record_outbox_health',payload);
+ // #848: a server without the native-version overload keeps the 14-argument observation.
+ if(result.error?.code==='PGRST202'&&'p_native_version' in payload){const {p_native_version,...rest}=payload;result=await client.rpc('lumen_record_outbox_health',rest)}
+ if(result.error)throw Error('Observation unavailable');
 }});
 const syncPresentation=createSyncPresentation({onChange:view=>{
  renderSyncStatus(view);
  // Capture failure can make BOTH outbox stores unreadable. Report that risk
  // independently rather than rely on successful enumeration of pending work.
- if(view.status==='critical'&&lumenUser?.id&&!qaActive)void outboxHealthReporter.report({
+ if(view.status==='critical'&&lumenUser?.id&&!qaActive)void reportOutboxHealth({
   userId:lumenUser.id,client:lumenSupabase,version:document.getElementById('lumenAccountVersion')?.textContent||'unknown',
   state:'critical',pending:[],failures:view.failures
  });
 }});
-function renderSyncStatus(view){
+function renderSyncStatus(view,{announce=true}={}){
  let status=document.getElementById('cloudSyncStatus');
  if(!status){status=document.createElement('div');status.id='cloudSyncStatus';status.className='cloud-sync-status';(document.getElementById('authSessionControls')?.parentElement||document.body).append(status)}
  status.hidden=view.status==='confirmed';
  if(status.hidden){status.replaceChildren();delete status.dataset.message;return}
  status.setAttribute('role',view.alert?'alert':'status');
- const copy=view.status==='critical'?'Conservation locale non confirmée. Garde cette grille ouverte et réessaie.':view.status==='persistent'?'Sauvegarde à vérifier. Ta victoire reste conservée sur cet appareil.':'Sauvegarde en attente';
+ const copy=view.status==='critical'?t('sync.unprotected'):view.status==='persistent'?t('sync.checkSave'):t('sync.pending');
  if(status.dataset.message===copy)return;status.dataset.message=copy;status.replaceChildren(document.createTextNode(copy));
  if(view.status==='critical'||view.status==='persistent'){
-  const retry=document.createElement('button');retry.textContent='Réessayer';retry.onclick=()=>retryAccountCloudSync();status.append(' ',retry);
-  const exportButton=document.createElement('button');exportButton.textContent='Exporter ma sauvegarde';exportButton.onclick=()=>exportLumenRecoveryBundle().catch(()=>{});status.append(' ',exportButton);
+  const retry=document.createElement('button');retry.textContent=t('app.retry');retry.onclick=()=>retryAccountCloudSync();status.append(' ',retry);
+  const exportButton=document.createElement('button');exportButton.textContent=t('sync.exportSave');exportButton.onclick=()=>exportLumenRecoveryBundle().catch(()=>{});status.append(' ',exportButton);
+  status.append(' ',reportProblemButton('sync_'+view.status,'sync'));
  }
- if(view.alert&&view.status==='persistent')queueMicrotask(()=>syncPresentation.announced());
+ if(announce&&view.alert&&view.status==='persistent')queueMicrotask(()=>syncPresentation.announced());
 }
 function presentPendingVictory(questId,operationId){
  const record=document.getElementById('successRecord');if(record)record.hidden=true;
@@ -235,20 +487,20 @@ function presentPendingVictory(questId,operationId){
  const replay=questIsCompleted(lumenProgress,questId);
  syncPresentation.celebration(true);syncPresentation.pending({durable:true});
  pauseGameClock();board.classList.add('win');
- document.getElementById('successTitle').textContent='Quête résolue !';
- document.getElementById('successSub').textContent='Victoire conservée sur cet appareil · récompenses en attente de confirmation';
+ document.getElementById('successTitle').textContent=t('results.victory.pending');
+ document.getElementById('successSub').textContent=t('results.victory.pendingCopy');
  document.getElementById('successTime').textContent=document.getElementById('time').textContent;
- document.getElementById('successRewards').innerHTML=replay?'<span class="success-reward"><span>Performance en attente de confirmation</span></span>':'<span class="success-reward"><span>✦</span><span>Étoile en attente</span></span>';
+ document.getElementById('successRewards').innerHTML=replay?'<span class="success-reward"><span>'+t('results.victory.pendingPerformance')+'</span></span>':'<span class="success-reward"><span>✦</span><span>'+t('results.victory.pendingStar')+'</span></span>';
  document.getElementById('successRewards').hidden=false;
  for(const id of ['successAchievement','questResult']){const el=document.getElementById(id);if(el)el.hidden=true}
  // #682 (I): keep the five action/reward slots; a challenge waits for the server.
- const share=document.getElementById('successShare');if(share){share.hidden=false;share.disabled=true;share.title='Disponible après confirmation de la sauvegarde'}
+ const share=document.getElementById('successShare');if(share){share.hidden=false;share.disabled=true;share.title=t('results.victory.pendingShare')}
  // Never carry the previous victory's challenge explanation onto this pending one.
  const reason=document.getElementById('successChallengeReason');if(reason){reason.hidden=true;reason.textContent=''}
- document.getElementById('successNew').textContent='Quête suivante';
- document.getElementById('successRetry').textContent='Réessayer la sauvegarde';
+ document.getElementById('successNew').textContent=t('board.nextQuest');
+ document.getElementById('successRetry').textContent=t('results.victory.retrySave');
  const quest=canonicalQuestList().find(q=>q.id===questId);
- let prior={};try{prior=quest?readQuestView(quest,lumenProgress,canonicalQuestList(),CONTENT_CONSTELLATIONS).badges||{}:{}}catch{}
+ let prior={};try{prior=quest?readQuestView(quest,lumenProgress,canonicalConstellationQuests(quest.constellationId),CONTENT_CONSTELLATIONS).badges||{}:{}}catch{}
  lastRewardState={stars:0,badges:{},qualifying:false,prior:{...prior},completed:replay,pending:true};
  const animationKey=lumenUser?.id+':'+operationId;
  if(!shownPendingVictories.has(animationKey)){shownPendingVictories.add(animationKey);if(!replay)launchWinStar(1,{pending:true})}
@@ -267,11 +519,11 @@ function renderPendingSyncStatus(){
  if(!box){box=document.createElement('div');box.id='skyRevealSync';box.className='victory-sync-status';box.setAttribute('role','status');slot.append(box)}
  const offline=typeof navigator!=='undefined'&&navigator.onLine===false;
  const text=document.createElement('p');
- text.textContent=offline?'Hors ligne — victoire conservée sur cet appareil, synchronisation à la reconnexion.':'Victoire conservée sur cet appareil — confirmation cloud en attente.';
- const retry=document.createElement('button');retry.type='button';retry.id='skyRevealSyncRetry';retry.textContent='↻ Réessayer la sauvegarde';
+ text.textContent=t(offline?'victory.localPendingOffline':'victory.localPendingCloud');
+ const retry=document.createElement('button');retry.type='button';retry.id='skyRevealSyncRetry';retry.textContent=t('victory.retrySave');
  // The durable outbox stays the only retry source; a tap never sends twice.
  retry.onclick=()=>{if(retry.disabled)return;retry.disabled=true;retry.textContent='Sauvegarde en cours…';
-  Promise.resolve(retryPendingVictoryInPlace()).finally(()=>{if(retry.isConnected){retry.disabled=false;retry.textContent='↻ Réessayer la sauvegarde'}})};
+  Promise.resolve(retryPendingVictoryInPlace()).finally(()=>{if(retry.isConnected){retry.disabled=false;retry.textContent=t('victory.retrySave')}})};
  box.replaceChildren(text,retry);
 }
 let pendingVictoryRetryInFlight=null;
@@ -353,6 +605,8 @@ function confirmedReplayAllowed(quest){return !qaActive&&gameplaySyncState().con
 // Local-only, privacy-safe cloud diagnostics. Never log IDs, emails, tokens or save payloads.
 const cloudDiagKey="lumenCloudDiagnosticsV1";
 function recordCloudDiagnostic(event,details={}){
+ if(event==='local_preservation_failed')try{noteLocalStorageError('storage')}catch{}
+ try{autoIncidentReporter?.observe(event)}catch{}
  try{const detail=mapCloudDiagnostic(event,details);if(detail){incidentReporter.capture(detail.code,detail);supportSession?.incident(detail.code)}}catch{}
  try{
   const previous=JSON.parse(localStorage.getItem(cloudDiagKey)||"[]");
@@ -407,12 +661,13 @@ function cloudDiagnosticReport(){
  catch(_){return "Diagnostics indisponibles"}
 }
 function showAccountCloudDiagnostic(){
- try{renderDiagnosticPreference();queueDiagnosticPreferenceRefresh()}catch{}
+ try{renderDiagnosticPreference();queueDiagnosticPreferenceRefresh(true)}catch{}
  syncMobileAuthUI();
  const panel=document.getElementById("accountSyncDiagnosticPanel"),text=document.getElementById("accountSyncDiagnosticText"),copy=document.getElementById("copyAccountSyncDiagnostic");
  if(!panel||!text)return;
  text.value=cloudDiagnosticReport();panel.hidden=false;
- if(copy)copy.textContent="Copier le diagnostic";
+ const section=document.getElementById('mySpaceData');if(section)section.open=true;
+ if(copy)copy.textContent=t('account.copyDiagnostic');
  void refreshAccountStorage();
 }
 let storageRefreshVersion=0;
@@ -532,7 +787,7 @@ async function flushCloudProfile(){
    recordCloudDiagnostic("flush_failed",{kind:"write",errorCode:String(e?.code||e?.status||"unknown").slice(0,48),profileReady:cloudProfileReady});
    preserveUnsyncedCloudProgress("save-failed");
    try{
-    const remote=await loadVerifiedProfile(savingCloudClient,{userId:savingUserId});
+    const remote=await confirmVerifiedProfile(savingCloudClient,{userId:savingUserId,candidates:[current,cloudProfileBaseline]});
     if(!sameSavingSession())return false;
     if(remote && sameCloudProfile(remote,current)){
      // A matching snapshot does not prove that the secondary progress mirror
@@ -557,6 +812,10 @@ async function flushCloudProfile(){
   }finally{
    cloudProfileBusy=false;
    if(cloudProfileDirty){cloudProfileDirty=false;scheduleCloudProfile()}
+   // #1010: the replay scheduler stops when it is woken while a save is busy or
+   // dirty (nearly always during play), leaving a pending victory until reload.
+   // A settled save is the moment it can run again.
+   else try{if(outboxRetryWanted)canonicalRecovery.schedule()}catch{}
    try{syncMobileAuthUI()}catch{}
   }
  })();
@@ -684,6 +943,7 @@ async function recoverQueuedLegacyReceipt(ownerId,client,entry,sessionValid){
  if(!sessionValid()||!committed)return null;
  await legacyVictoryOutbox.archiveRecreatedCapture(ownerId,entry,committed,{sessionValid});
  if(!sessionValid())return null;
+ rememberLegacyAck(localStorage,ownerId,committed.receipt);
  recordCloudDiagnostic('legacy_queued_receipt_recovered',{count:1});
  return committed;
 }
@@ -700,7 +960,8 @@ async function retryPendingCanonicalOutboxOnReconnect(){
   if(!remaining.length)return;
   recordCloudDiagnostic('canonical_outbox_retry_started',{reason:'retry'});
   const confirmed=await replayCanonicalVictoryOutbox(canonicalVictoryOutbox,userId,
-   (questId,reward,options)=>commitCanonicalVictory(client,questId,reward,options),{sessionValid,recoverCommitted:entry=>recoverQueuedCanonicalReceipt(userId,client,entry,sessionValid),onIssue:issue=>recordCloudDiagnostic("canonical_outbox_recovery_pending",{reason:issue.kind})});
+   (questId,reward,options)=>commitCanonicalVictory(client,questId,reward,options),{sessionValid,recoverCommitted:entry=>recoverQueuedCanonicalReceipt(userId,client,entry,sessionValid),
+    onIssue:({kind,stage,errorCode})=>recordCloudDiagnostic("canonical_outbox_recovery_pending",{reason:kind,stage,errorCode})});
   if(!sessionValid())return;
   if(confirmed.length){
    recordCloudDiagnostic("canonical_outbox_reconnect_replayed",{count:confirmed.length});
@@ -740,12 +1001,15 @@ function reportLocalPersistence(result){
  if(!result.ok)recordCloudDiagnostic('local_preservation_failed',{reason:result.code});
 }
 const {loadLumenProgress,saveLumenProgress}=createLocalPersistence(localStorage,()=>lumenProgress,{progressKey:qaActive?"lumenQaProgressV1":"lumenProgressV1",onSave:result=>{reportLocalPersistence(result);scheduleCloudProfile();if(refreshAdventureOffer)queueMicrotask(()=>refreshAdventureOffer?.('mastery'))},onIssue:reportLocalPersistence});
+let dailyPushSettings;
+// #1035: optional push for a challenge received from a friend; apart from the reminder.
+let socialPushSettings,markChallengeInboxSeen=()=>{};
 const persistenceModel={
 get lumenSupabase(){return lumenSupabase},set lumenSupabase(value){if(lumenSupabase!==value){cloudHydrationGeneration++;canonicalRecoveryContext=null;canonicalRecovery.cancel()}lumenSupabase=value},
 get lumenEntitlements(){return lumenEntitlements},set lumenEntitlements(value){lumenEntitlements=Array.isArray(value)?value:[]},
 get lumenEntitlementsState(){return lumenEntitlementsState},set lumenEntitlementsState(value){lumenEntitlementsState=value;if(refreshAdventureOffer)queueMicrotask(()=>refreshAdventureOffer?.('mastery'))},
 get lumenCapabilities(){return lumenCapabilities},set lumenCapabilities(value){lumenCapabilities=Array.isArray(value)?value:[]},
-get lumenUser(){return lumenUser},set lumenUser(value){if(lumenUser?.id!==value?.id){cloudHydrationGeneration++;canonicalRecovery.cancel();canonicalRecoveryContext=null;canonicalOutboxNotice=null;verifiedOfflineOwnerId=null;if(value===null)clearVerifiedOfflineOwner(localStorage);cloudProfileReady=false;cloudProfileBaseline=null;cloudProfileFailure=null;lumenNickname="";lumenEntitlements=[];lumenEntitlementsState=value?'loading':'idle'}lumenUser=value},
+get lumenUser(){return lumenUser},set lumenUser(value){if(lumenUser?.id!==value?.id){badgeJourney=null;cloudHydrationGeneration++;canonicalRecovery.cancel();canonicalRecoveryContext=null;canonicalOutboxNotice=null;verifiedOfflineOwnerId=null;if(value===null)clearVerifiedOfflineOwner(localStorage);cloudProfileReady=false;cloudProfileBaseline=null;cloudProfileFailure=null;lumenNickname="";lumenEntitlements=[];lumenEntitlementsState=value?'loading':'idle';if(refreshAdventureOffer)queueMicrotask(()=>refreshAdventureOffer?.('mastery'))}lumenUser=value},
 get lumenCloudReady(){return lumenCloudReady},set lumenCloudReady(value){lumenCloudReady=value},
 get lumenNickname(){return lumenNickname},set lumenNickname(value){lumenNickname=value},
 get lumenProgress(){return lumenProgress},set lumenProgress(value){lumenProgress=value},
@@ -754,7 +1018,7 @@ get levelIndex(){return levelIndex},set levelIndex(value){levelIndex=value},
 get navigationLocked(){return !!socialChallenge},
 get usedHintThisGame(){return usedHintThisGame},set usedHintThisGame(value){usedHintThisGame=value}
 };
-const {loadLumenProfile,saveLumenNickname,loadEntitlements,loadInternalCapabilities,cloudSavePuzzle,verifyLegacyProgressMirror,cloudMergeProgress,initLumenCloud,cloudSaveDaily,cloudMergeDaily,cloudMergeHistoricalPerformance,signIn,emailPasswordAuth,setAccountPassword,requestPasswordRecovery,signOut,hydrateCloudProfile}=createCloudPersistence(persistenceModel,{activeGameSeconds:(...args)=>activeGameSeconds(...args),campaignQuestCount:()=>playableQuestCount(),exactSkyScoreForSolvedPrefix:(...args)=>exactSkyScoreForSolvedPrefix(...args),saveLumenProgress:(...args)=>saveLumenProgress(...args),refreshJourney:(...args)=>refreshJourney(...args),init:(...args)=>init(...args),onAccountChanged:(event)=>{queueMicrotask(()=>rankingView.mount());queueDiagnosticPreferenceRefresh();if(event?.authEvent)recordCloudDiagnostic("auth_state_changed",{authEvent:event.authEvent,signedIn:!!lumenUser});if(["SIGNED_IN","TOKEN_REFRESHED"].includes(event?.authEvent)){const ownerId=lumenUser?.id,client=lumenSupabase;setTimeout(()=>{void resumeCanonicalAfterAuthRefresh(ownerId,client);void resumeLegacyAfterAuthRefresh(ownerId,client);acquisitionRecoveryAttempts=0;void acquisitionRecovery.wake()},0)}if(event?.type==="restore_failed")cloudProfileFailure={reason:"restore_failed"};if(event?.type==="profile"){queueMicrotask(()=>void refreshRankingAccount());const input=document.getElementById("nicknameInput");if(input)input.value=lumenNickname}if(event?.type==="password_recovery")sessionStorage.setItem("lumenPasswordRecoveryPending","1");updateAuthUI();if(event?.type==="account"&&lumenUser)void refreshCanonicalOutboxNotice(lumenUser.id);if(event?.type==="account"&&navigator.onLine===false&&offlineQuestAccessContext().verifiedSession)void resumeOfflineAfterAuth(lumenUser?.id,lumenSupabase);if(event?.type==="password_recovery"){const editor=document.getElementById("accountProfileEditor");if(editor){editor.dataset.open="true";editor.hidden=false}const menu=document.getElementById("mobileAuthPopover");if(menu)menu.hidden=false;const password=document.getElementById("setPasswordPanel");if(password)password.hidden=false;document.getElementById("setPasswordValue")?.focus()}},renderDaily:(...args)=>renderDaily(...args),claimWalletDaily:(date,index)=>claimWalletDaily(date,index),afterAuthCloudSync:async()=>{
+const {loadLumenProfile,saveLumenNickname,loadEntitlements,loadInternalCapabilities,cloudSavePuzzle,verifyLegacyProgressMirror,cloudMergeProgress,initLumenCloud,cloudSaveDaily,cloudMergeDaily,cloudMergeHistoricalPerformance,signIn,signInWithGoogleToken,emailPasswordAuth,setAccountPassword,requestPasswordRecovery,signOut,hydrateCloudProfile}=createCloudPersistence(persistenceModel,{activeGameSeconds:(...args)=>activeGameSeconds(...args),campaignQuestCount:()=>playableQuestCount(),exactSkyScoreForSolvedPrefix:(...args)=>exactSkyScoreForSolvedPrefix(...args),saveLumenProgress:(...args)=>saveLumenProgress(...args),refreshJourney:(...args)=>refreshJourney(...args),init:(...args)=>init(...args),getLocale:()=>localePreference?.locale??"fr",isLocaleWriteAck:user=>localeWrite?.owner===user.id&&user.user_metadata?.[ACCOUNT_LOCALE_FIELD]?.at===localeWrite.choice.at&&user.user_metadata?.[ACCOUNT_LOCALE_FIELD]?.mode===localeWrite.choice.mode,onAccountChanged:(event)=>{if(event?.type==="account"||event?.type==="password_recovery")updateLocaleAccount(event.authEvent);queueMicrotask(()=>rankingView.mount());if(event?.type==="account")queueMicrotask(()=>{void refreshCommerce();void dailyRecaps?.wake();void refreshDailyEntry();dailyPushSettings?.ownerChanged();socialPushSettings?.ownerChanged()});queueDiagnosticPreferenceRefresh();if(event?.authEvent)recordCloudDiagnostic("auth_state_changed",{authEvent:event.authEvent,signedIn:!!lumenUser});if(["SIGNED_IN","TOKEN_REFRESHED"].includes(event?.authEvent)){const ownerId=lumenUser?.id,client=lumenSupabase;setTimeout(()=>{void resumeCanonicalAfterAuthRefresh(ownerId,client);void resumeLegacyAfterAuthRefresh(ownerId,client);acquisitionRecoveryAttempts=0;void acquisitionRecovery.wake()},0)}if(event?.type==="restore_failed"){cloudProfileFailure={reason:"restore_failed"};if(event.network)queueMicrotask(()=>enterNetworkUnavailable('auth'))}if(event?.type==="profile"){queueMicrotask(()=>void refreshRankingAccount());const input=document.getElementById("nicknameInput");if(input)input.value=lumenNickname}if(event?.type==="password_recovery")sessionStorage.setItem("lumenPasswordRecoveryPending","1");updateAuthUI();if(event?.type==="auth_link")showAuthLinkResult(event.result);if(event?.type==="account"&&lumenUser)void refreshCanonicalOutboxNotice(lumenUser.id);if(event?.type==="account"||event?.type==="profile")setTimeout(()=>void retryGuestClaims(),0);if(event?.type==="account"&&navigator.onLine===false&&offlineQuestAccessContext().verifiedSession)void resumeOfflineAfterAuth(lumenUser?.id,lumenSupabase);if(event?.type==="password_recovery")openPasswordRecovery()},renderDaily:(...args)=>renderDaily(...args),claimWalletDaily:(date,index)=>claimWalletDaily(date,index),afterAuthCloudSync:async()=>{
  if(qaActive||!lumenUser||!lumenSupabase)return;
  const priorAcquisitionRecovery=canonicalRecoveryContext;
  canonicalRecoveryContext=null;canonicalRecovery.cancel();
@@ -766,7 +1030,7 @@ const {loadLumenProfile,saveLumenNickname,loadEntitlements,loadInternalCapabilit
  const hydrationGeneration=++cloudHydrationGeneration;
  const sessionValid=()=>lumenUser?.id===accountId&&lumenSupabase===hydrationClient&&!qaActive&&cloudHydrationGeneration===hydrationGeneration;
  cloudProfileReady=false;cloudProfileBaseline=null;
- let hydrationStage="start";
+ let hydrationStage="start",guestRecovered=false;
  try{
   hydrationStage="local_read";
   const original=localStorage.getItem("lumenProgressV1");
@@ -776,16 +1040,30 @@ const {loadLumenProfile,saveLumenNickname,loadEntitlements,loadInternalCapabilit
   const currentOwner=localStorage.getItem(ownerKey);
   if(!currentOwner)preserveGuestBeforeHydration(localStorage,{accountId,currentOwner,sessionValid});
   hydrationStage="cloud_restore";
-  const existing=await loadVerifiedProfile(hydrationClient,{userId:accountId});
+  // #1000: this device's cache is usually the cloud profile; confirm it by digest.
+  let cached=null;if(currentOwner===accountId&&original){try{cached=JSON.parse(original)}catch{}}
+  const existing=await confirmVerifiedProfile(hydrationClient,{userId:accountId,candidates:[cached]});
   if(!sessionValid())return;
-  const fresh={solved:{},historyBackup:{},badges:{},stars:{},performances:{},noHint:{},xp:0,skyScore:0,shards:3,catalogueOrigin:currentCatalogueOrigin};
+  // Match the defaults installed by the game shell on the next load.
+  const fresh={solved:{},historyBackup:{},badges:{},stars:{},performances:{},noHint:{},
+   daily:{dates:{},rewards:{}},challenges:{},xp:0,skyScore:0,skyHistoryVersion:4,shards:3,catalogueOrigin:currentCatalogueOrigin};
   hydrationStage="cloud_initialize";
-  let cloud=existing||await initializeCloudProfile(hydrationClient,currentOwner===accountId?incoming:!currentOwner?guestAccountSeed(incoming,currentOwner,accountId,fresh):fresh,{userId:accountId,sessionValid,...(!currentOwner&&original!==null?{guestSource:{storage:localStorage,original}}:{})});
+  // #876: an account whose signup carried a guest's progress starts from it, unless
+  // this browser holds that guest's own progress (the usual path below then reads it,
+  // and the server forgets the handoff).
+  let localGuestEarned=false;
+  if(!currentOwner&&original!==null){try{localGuestEarned=guestNeedsReconciliation(incoming,fresh)}catch{localGuestEarned=true}}
+  const handed=!existing&&!localGuestEarned&&currentOwner!==accountId?await initializeCloudProfileFromHandoff(hydrationClient,{userId:accountId,sessionValid}):null;
   if(!sessionValid())return;
+  let cloud=existing||handed||await initializeCloudProfile(hydrationClient,currentOwner===accountId?incoming:!currentOwner?guestAccountSeed(incoming,currentOwner,accountId,fresh):fresh,{userId:accountId,sessionValid,...(!currentOwner&&original!==null?{guestSource:{storage:localStorage,original}}:{})});
+  if(!sessionValid())return;
+  if(!existing&&localGuestEarned)void hydrationClient.rpc('lumen_initialize_profile_from_handoff',{p_expected_user_id:accountId}).then(()=>{},()=>{});
+  // #1294: a new account claims the guest its signup carried, whichever browser confirmed.
+  if(!existing)void hydrationClient.rpc('lumen_guest_merge_signup').then(({data})=>{if(data?.status==='merged'&&!data.replay)recordCloudDiagnostic('guest_ranking_merged',{scores:Number(data.scores)||0,kept:Number(data.kept)||0,signup:true})},()=>{});
   // An existing account must cover the guest before its cache can be replaced.
   if(currentOwner===accountId&&Object.values(cloud.canonicalQuestState||{}).some(entry=>entry?.resetRevision>0)){
    hydrationStage='canonical_start_recovery';
-   await canonicalVictoryOutbox.retireQuestResets(accountId,cloud,{sessionValid});
+   await canonicalVictoryOutbox.retireQuestResets(accountId,cloud,{sessionValid,gridRevisionForQuest:id=>canonicalQuestById(id)?.gridRevision});
    if(!sessionValid())return;
    if(await installVerifiedQuestResets(localStorage,cloud,{userId:accountId,sessionValid})){
     location.reload();return;
@@ -803,7 +1081,27 @@ const {loadLumenProfile,saveLumenNickname,loadEntitlements,loadInternalCapabilit
    }
    if(!sessionValid())return;
    if(resolution.status==='reconciled'||resolution.status==='cloud_dominant')cloud=resolution.profile;
-   if(guestNeedsReconciliation(incoming,cloud)){
+   // #801: a historical guest whose shards/daily diverge from the verified
+   // wallet can never be written by the client. Hand the exact bytes to the
+   // server acquisition recovery, which unions positive achievements and keeps
+   // shards, walletRevision, daily and receipts. A cache that carries an
+   // account cursor without an owner is not a guest and stays held.
+   if(resolution.status==='blocked'&&guestNeedsReconciliation(incoming,cloud)&&guestAcquisitionRecoveryEligible(incoming)&&localStorage.getItem('lumenProgressV1')===original){
+    hydrationStage='guest_acquisition_recovery';
+    try{
+     const recovery=await reconcilePlayerAcquisitions(hydrationClient,localStorage,cloud,{userId:accountId,sessionValid});
+     if(!sessionValid()||recovery.interrupted)return;
+     if(recovery.status==='reconciled'){
+      cloud=recovery.profile;guestRecovered=true;
+      recordCloudDiagnostic('guest_acquisitions_recovered',{from:String(resolution.reason||'unknown').slice(0,48),domain:reconciliationFailureDiagnostic(resolution.reason).domain,memoryOnly:!!recovery.memoryOnly});
+     }
+    }catch(error){
+     if(!sessionValid())return;
+     recordCloudDiagnostic('acquisition_recovery_pending',hydrationFailureDiagnostic(error,hydrationStage));
+    }
+    hydrationStage='guest_reconciliation';
+   }
+   if(!guestRecovered&&guestNeedsReconciliation(incoming,cloud)){
     const fields=Array.isArray(resolution.fields)?[...new Set(resolution.fields.map(key=>Object.hasOwn(CLOUD_PROFILE_FIELDS,key)?key:'unknown_field'))].slice(0,8):[];
     const refusal=reconciliationFailureDiagnostic(resolution.reason,fields);
     recordCloudDiagnostic('hydration_reconciliation',{result:'blocked',reason:resolution.reason||'cloud_local_divergence',domain:refusal.domain,stage:hydrationStage,fields});
@@ -875,12 +1173,13 @@ const {loadLumenProfile,saveLumenNickname,loadEntitlements,loadInternalCapabilit
   try{await canonicalVictoryOutbox.resume(accountId,{kind:'auth'})}catch{recordCloudDiagnostic("canonical_outbox_resume_pending",{reason:"storage"})}
   if(!sessionValid())return;
   const recovered=await replayCanonicalVictoryOutbox(canonicalVictoryOutbox,accountId,
-   (questId,reward,options)=>commitCanonicalVictory(hydrationClient,questId,reward,options),{sessionValid,recoverCommitted:entry=>recoverQueuedCanonicalReceipt(accountId,hydrationClient,entry,sessionValid)});
+   (questId,reward,options)=>commitCanonicalVictory(hydrationClient,questId,reward,options),{sessionValid,recoverCommitted:entry=>recoverQueuedCanonicalReceipt(accountId,hydrationClient,entry,sessionValid),
+    onIssue:({kind,stage,errorCode})=>recordCloudDiagnostic("canonical_outbox_recovery_pending",{reason:kind,stage,errorCode})});
   if(!sessionValid())throw Error("Session changée pendant la reprise");
   hydrationStage="legacy_replay";
   try{await legacyVictoryOutbox.resume(accountId,{kind:'auth'})}catch{recordCloudDiagnostic('legacy_outbox_resume_pending',{reason:'storage'})}
   if(!sessionValid())return;
-  const legacyRecovered=await replayLegacyVictoryOutbox(legacyVictoryOutbox,accountId,(questId,facts,id,options)=>commitLegacyVictoryCommand(hydrationClient,questId,facts,id,options),{sessionValid,recoverCommitted:entry=>recoverQueuedLegacyReceipt(accountId,hydrationClient,entry,sessionValid)});
+  const legacyRecovered=await replayLegacyVictoryOutbox(legacyVictoryOutbox,accountId,(questId,facts,id,options)=>commitLegacyVictoryCommand(hydrationClient,questId,facts,id,options).then(c=>{rememberLegacyAck(localStorage,accountId,c?.receipt);return c}),{sessionValid,recoverCommitted:entry=>recoverQueuedLegacyReceipt(accountId,hydrationClient,entry,sessionValid)});
   if(!sessionValid())return;
   if(legacyRecovered.length)recordCloudDiagnostic('legacy_outbox_replayed',{count:legacyRecovered.length});
   if(recovered.length||legacyRecovered.length){
@@ -929,7 +1228,7 @@ const {loadLumenProfile,saveLumenNickname,loadEntitlements,loadInternalCapabilit
   }
   // Local play may advance while initialization/daily reads are in flight.
   // Recheck the latest bytes, not just the guest captured before those awaits.
-  if(switchingOwner&&!currentOwner&&currentLocal&&guestNeedsReconciliation(JSON.parse(currentLocal),cloud)){
+  if(switchingOwner&&!currentOwner&&currentLocal&&!(guestRecovered&&currentLocal===original)&&guestNeedsReconciliation(JSON.parse(currentLocal),cloud)){
    hydrationStage='guest_changed_during_hydration';
    throw Error('Progression invitée conservée : nouveaux acquis à synchroniser');
   }
@@ -1070,7 +1369,12 @@ const {loadLumenProfile,saveLumenNickname,loadEntitlements,loadInternalCapabilit
   }
   cloudProfileFailure=null;
   cloudProfileReady=true;
+  // #1101: a verified profile is the last condition of an idle sky; the closure
+  // pop-up and recaps may now be claimed (listener below, after module evaluation).
+  setTimeout(()=>globalThis.document?.dispatchEvent?.(new Event('lumen:profile-ready')));
   verifiedOfflineOwnerId=lumenUser?.id??null;
+  if(networkUnavailable)setNetworkUnavailable(false);
+  if(navigator.onLine!==false)rememberVerifiedOfflineOwner(localStorage,verifiedOfflineOwnerId,Date.now(),cloud);
   acquisitionRecoveryAttempts=0;
   // Resume the verified catalogue frontier after ownership handoff or from an
   // idle campaign selection. Started runs and replays retain their identity.
@@ -1101,12 +1405,15 @@ const {loadLumenProfile,saveLumenNickname,loadEntitlements,loadInternalCapabilit
   recordCloudDiagnostic("hydration_ready",{profileReady:true,legacyMirrorVerified:mirror.ok});
   renderDaily();
   refreshJourney();updateAuthUI();
+  // #1115: the V2 arrival is Mon ciel, already open before the account is ready;
+  // read the Play review grant now instead of waiting for Mon ciel to be reopened.
+  if(document.getElementById('mapModal')?.hidden===false)void refreshPlayReviewMap();
   resumeCanonicalVictoryAfterHydration(accountId,hydrationClient);
   if(favourableRecovery||acquisitionRetryContinuation)scheduleCloudProfile();
   maybeShowStreakLoss();
   const gate=document.getElementById("accountOptin");if(gate){const wasVisible=!gate.hidden;gate.hidden=true;if(wasVisible)showAccountSavedConfirmation()}
- }catch(e){if(!sessionValid())return;recordCloudDiagnostic("hydration_failed",{errorCode:String(e?.code||e?.status||"unknown").slice(0,48),errorName:String(e?.name||"unknown").slice(0,48),stage:String(e?.stage||hydrationStage).slice(0,48),reason:e?.message?.startsWith("Profil local divergent")?"local_divergence":e?.message?.startsWith("Daily history unavailable")?"daily_history":e?.message?.startsWith("Daily rewards unavailable")?"daily_rewards":e?.message?.startsWith("Impossible de restaurer le profil")?"cloud_restore":e?.message?.startsWith("Sauvegarde cloud impossible")?"cloud_cas":"other",kind:e?.code==="LOCAL_STORAGE_QUOTA"||e?.name==="QuotaExceededError"||e?.code===22?"local_quota":"other",...hydrationFailureDiagnostic(e,hydrationStage)});cloudProfileFailure={reason:"restore_failed"};updateAuthUI();console.warn("Lumen cloud-first auth synchronization failed; progress locked",e)}
-},holdLegacyMergeForFullRestore:async()=>true},{setTimeout,console,qaMode});
+ }catch(e){if(!sessionValid())return;recordCloudDiagnostic("hydration_failed",{errorCode:String(e?.code||e?.status||"unknown").slice(0,48),errorName:String(e?.name||"unknown").slice(0,48),stage:String(e?.stage||hydrationStage).slice(0,48),reason:e?.message?.startsWith("Profil local divergent")?"local_divergence":e?.message?.startsWith("Daily history unavailable")?"daily_history":e?.message?.startsWith("Daily rewards unavailable")?"daily_rewards":e?.message?.startsWith("Impossible de restaurer le profil")?"cloud_restore":e?.message?.startsWith("Sauvegarde cloud impossible")?"cloud_cas":"other",kind:e?.code==="LOCAL_STORAGE_QUOTA"||e?.name==="QuotaExceededError"||e?.code===22?"local_quota":"other",...hydrationFailureDiagnostic(e,hydrationStage)});cloudProfileFailure={reason:"restore_failed"};updateAuthUI();console.warn("Lumen cloud-first auth synchronization failed; progress locked",e);if(e?.network||isNetworkFailure(e))enterNetworkUnavailable('hydration')}
+},holdLegacyMergeForFullRestore:async()=>true},{setTimeout,console,qaMode,bootAuthLink});
 let skipFirstGridTutorial=false;
 try{skipFirstGridTutorial=localStorage.getItem(qaKey('lumenSkipFirstGridTutorial'))==='1'}catch(_){}
 function skipFirstGridGuidance(){
@@ -1226,7 +1533,11 @@ let lumenSupabase=null,lumenUser=offlineStartupUser(),lumenCloudReady=false,lume
 // Use the SDK's existing persistent store directly: its default write probe can
 // reject a full but readable store and silently hide a valid saved session.
 // Token refresh/rotation, validation and the canonical storage key stay SDK-owned.
-try{lumenSupabase=window.supabase.createClient(LUMEN_SUPABASE_URL,LUMEN_SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,storage:localStorage}})}catch(e){console.warn("LUMEN cloud unavailable",e)}
+try{if(!previewDay)lumenSupabase=window.supabase.createClient(LUMEN_SUPABASE_URL,LUMEN_SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,storage:localStorage}})}catch(e){console.warn("LUMEN cloud unavailable",e)}
+// #1294: a guest's ranking session, apart from the account session (own storage
+// key, never reads the sign-in URL). Inert while the server switch is closed.
+const guestRanking=lumenSupabase?createGuestRanking({publicClient:lumenSupabase,storage:localStorage,
+ createClient:()=>window.supabase.createClient(LUMEN_SUPABASE_URL,LUMEN_SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storage:localStorage,storageKey:GUEST_AUTH_KEY}})}):null;
 let lumenNickname="";
 
 let accountOfferSignInPending=false;
@@ -1234,7 +1545,7 @@ let accountEmailMode="signup";
 let accountSignupSubmitting=false;
 let accountSignupConfirmedPending=false;
 let accountOfferRevision=0;
-const accountRequestPendingCopy="Une demande est déjà en cours…";
+const accountRequestPendingCopy=()=>t('account.requestPending');
 function setSignupConfirmation(pending){
  accountSignupConfirmedPending=pending;
  const panel=document.getElementById("accountSignupConfirmation"),fields=document.getElementById("accountEmailAuth"),submit=document.getElementById("accountPasswordSubmit");
@@ -1244,7 +1555,7 @@ function setSignupConfirmation(pending){
  if(pending){
   const password=document.getElementById("accountPassword");if(password)password.value="";
   const status=document.getElementById("accountEmailStatus");
-  if(status)status.textContent="Demande de confirmation prise en compte. Vérifie ta boîte e-mail et les courriers indésirables.";
+  if(status)status.textContent=t('account.confirmationStatus');
  }
 }
 
@@ -1252,7 +1563,7 @@ let accountOfferResumeNext=false;
 function accountOfferKey(name){return qaKey("lumenAccountOffer"+name)}
 function showAccountSavedConfirmation(){const toast=document.getElementById("accountSavedToast");if(!toast)return;toast.hidden=false;setTimeout(()=>{toast.hidden=true},2200)}
 function accountOfferMilestone(){return QUEST_MILESTONES.discovery}
-function accountDiscoveryCopy(){return `Créez un compte gratuit pour poursuivre votre aventure et retrouver votre progression. Les ${QUEST_MILESTONES.discovery} premières quêtes se découvrent sans compte. Tes acquis sont conservés.`}
+function accountDiscoveryCopy(){return t('account.discovery',{count:QUEST_MILESTONES.discovery})}
 function accountRequired(){
  if(authSessionPending||qaActive||socialChallenge||lumenUser)return false;
  return canonicalQuestList().filter(q=>q.ordinal<=QUEST_MILESTONES.discovery).every(q=>questIsCompleted(lumenProgress,q.id));
@@ -1262,7 +1573,7 @@ function maybeOfferAccount(){
  const box=document.getElementById("accountOptin");
  if(!box||!box.hidden)return false;
  openEmailAccountOffer('signup',false);
- document.getElementById('accountOptinTitle').textContent='Un compte gratuit pour continuer';
+ document.getElementById('accountOptinTitle').textContent=t('account.freeToContinue');
  document.getElementById('accountSignupTab').focus();
  trackLumenEvent("account_offer_shown",null,{milestone:solvedCount(),source:"quest_milestone",qa:qaActive});
  return true;
@@ -1270,28 +1581,69 @@ function maybeOfferAccount(){
 function dismissAccountOffer(){
  const box=document.getElementById("accountOptin");if(!box)return;
  box.hidden=true;
+ dailyGuestEmailDay=null;
  accountOfferRevision++;
  trackLumenEvent("account_offer_dismissed",null,{milestone:solvedCount(),source:"quest_milestone",qa:qaActive});
  if(accountOfferResumeNext){accountOfferResumeNext=false;openJourneyMap()}
 }
-async function acceptAccountOffer(){const box=document.getElementById("accountOptin");if(box)box.hidden=true;accountOfferRevision++;const milestone=accountOfferMilestone();trackLumenEvent("account_offer_accept",null,{milestone,source:"constellation_complete",qa:qaActive});if(!lumenSupabase){trackLumenEvent("account_signin_failure",null,{milestone,reason:"cloud_unavailable",qa:qaActive});return}accountOfferSignInPending=true;try{sessionStorage.setItem("lumenAccountOfferSignInPending","1")}catch(_){}const result=await signIn(new URL("/", location.origin).toString());if(!result.ok){accountOfferSignInPending=false;try{sessionStorage.removeItem("lumenAccountOfferSignInPending")}catch(_){}trackLumenEvent("account_signin_failure",null,{milestone,reason:result.reason||"oauth",qa:qaActive})}}
+// #876: direct Google sign-in. Off unless the switch (or this recette device) turns it
+// on; then « Continuer avec Google » loads Google's script, at that moment only, and
+// shows Google's own button. Google's script missing or unusable: the redirect
+// sign-in below takes over. Leaving the dialog drops whatever Google answers later.
+const googleDirect=createGoogleDirect({window,document,signInWithToken:(token,nonce)=>signInWithGoogleToken(token,nonce),
+ stale:()=>googleDirectStale(),locale:()=>localePreference?.locale||'fr'});
+let googleDirectStale=()=>true,googleDirectRun=0;
+function resetGoogleDirect(){
+ const panel=document.getElementById("accountGoogleDirect"),button=document.getElementById("accountOptinEnable");
+ googleDirectRun++;googleDirectStale=()=>true;googleDirect.close(document.getElementById("accountGoogleButton"));
+ if(panel)panel.hidden=true;if(button){button.hidden=false;button.disabled=false}
+}
+async function openGoogleDirect(){
+ const panel=document.getElementById("accountGoogleDirect"),host=document.getElementById("accountGoogleButton");
+ const status=document.getElementById("accountGoogleStatus"),button=document.getElementById("accountOptinEnable");
+ if(!panel||!host||!status||!button||!lumenSupabase)return false;
+ accountOfferRevision++;
+ const run=++googleDirectRun,client=lumenSupabase,owner=lumenUser?.id||null,milestone=accountOfferMilestone();
+ const current=()=>run===googleDirectRun&&lumenSupabase===client&&(lumenUser?.id||null)===owner&&!document.getElementById("accountOptin")?.hidden;
+ googleDirectStale=()=>!current();
+ const pending=on=>{accountOfferSignInPending=on;try{on?sessionStorage.setItem("lumenAccountOfferSignInPending","1"):sessionStorage.removeItem("lumenAccountOfferSignInPending")}catch(_){}};
+ trackLumenEvent("account_offer_accept",null,{milestone,source:"constellation_complete",qa:qaActive});
+ button.disabled=true;panel.hidden=false;
+ const opened=await googleDirect.open(host,{
+  onState:state=>{if(!current())return;
+   if(state==="verifying")pending(true);
+   status.textContent=state==="loading"?t('account.googleLoading'):state==="verifying"?t('account.signingIn'):t('account.googleChoose')},
+  onResult:result=>{
+   if(result.ok){if(current()||lumenUser)status.textContent=t('account.connected');return}
+   pending(false);if(!current())return;
+   status.textContent=t('account.googleFailed');
+   trackLumenEvent("account_signin_failure",null,{milestone,reason:"google_direct",qa:qaActive});
+  }});
+ if(opened.ok){if(current())button.hidden=true;return true}
+ if(opened.reason==="busy")return true;
+ if(!current())return true;
+ // Google's script is unavailable here: the redirect sign-in takes over.
+ resetGoogleDirect();return false;
+}
+async function acceptAccountOffer(){if(googleDirectEnabled({search:location.search,localStorage})&&googleDirectSupported(window)&&await openGoogleDirect())return;return acceptAccountOfferByRedirect()}
+async function acceptAccountOfferByRedirect(){resetGoogleDirect();const box=document.getElementById("accountOptin");if(box)box.hidden=true;accountOfferRevision++;const milestone=accountOfferMilestone();trackLumenEvent("account_offer_accept",null,{milestone,source:"constellation_complete",qa:qaActive});if(!lumenSupabase){trackLumenEvent("account_signin_failure",null,{milestone,reason:"cloud_unavailable",qa:qaActive});return}accountOfferSignInPending=true;try{sessionStorage.setItem("lumenAccountOfferSignInPending","1")}catch(_){}const result=await signIn(new URL("/", location.origin).toString());if(!result.ok){accountOfferSignInPending=false;try{sessionStorage.removeItem("lumenAccountOfferSignInPending")}catch(_){}trackLumenEvent("account_signin_failure",null,{milestone,reason:result.reason||"oauth",qa:qaActive})}}
 function openEmailAccountOffer(mode="signup",userSelection=true){
  accountOfferRevision++;
  accountEmailMode=mode==="login"?"login":"signup";
  setSignupConfirmation(false);
  const login=accountEmailMode==="login";
  const offer=document.getElementById("accountOptin");if(offer)offer.hidden=false;
- const title=document.getElementById("accountOptinTitle");if(title)title.textContent=login?"Retrouve ton aventure":"Garde tes étoiles avec toi ✨";
- const description=document.getElementById("accountOptinDescription");if(description)description.textContent=login?"Connecte-toi pour retrouver ta progression, tes étoiles et tes constellations.":accountDiscoveryCopy();
- const later=document.getElementById('accountOptinLater');if(later)later.textContent=accountRequired()?'Explorer Mon ciel':'Retour au jeu';
+ const title=document.getElementById("accountOptinTitle");if(title)title.textContent=login?t('account.returnTitle'):t('account.keepStars');
+ const description=document.getElementById("accountOptinDescription");if(description)description.textContent=login?t('account.returnCopy'):accountDiscoveryCopy();
+ const later=document.getElementById('accountOptinLater');if(later)later.textContent=accountRequired()?t('account.exploreSky'):t('app.backToGame');
  const password=document.getElementById("accountPassword"),submit=document.getElementById("accountPasswordSubmit");
  if(password){password.autocomplete=login?"current-password":"new-password";password.minLength=login?1:12;}
- if(submit)submit.textContent=login?"Se connecter":"Créer un compte";
+ if(submit)submit.textContent=login?t('account.signIn'):t('account.create');
  const recover=document.getElementById("accountRecovery");if(recover)recover.hidden=!login;
  const signup=document.getElementById("accountSignupTab"),switcher=document.getElementById("accountAuthSwitch");
  if(signup)signup.setAttribute("aria-pressed",String(!login));
  if(switcher)switcher.setAttribute("aria-pressed",String(login));
- const status=document.getElementById("accountEmailStatus");if(status)status.textContent=accountSignupSubmitting?accountRequestPendingCopy:"";
+ const status=document.getElementById("accountEmailStatus");if(status)status.textContent=accountSignupSubmitting?accountRequestPendingCopy():"";
  const send=document.getElementById("accountEmailSend");if(send)send.hidden=true;
  const otp=document.getElementById("accountOtpStep");if(otp)otp.hidden=true;
  if(userSelection)document.getElementById("accountEmail")?.focus();
@@ -1304,40 +1656,86 @@ async function submitAccountPassword(){
  const status=document.getElementById("accountEmailStatus"),submit=document.getElementById("accountPasswordSubmit");
  const revision=accountOfferRevision,createUser=accountEmailMode==="signup";
  accountSignupSubmitting=true;if(submit)submit.disabled=true;
- if(status)status.textContent=createUser?"Envoi de la demande d’inscription…":"Connexion en cours…";
+ if(status)status.textContent=createUser?t('account.signingUp'):t('account.signingIn');
  accountOfferSignInPending=!createUser;
  try{if(accountOfferSignInPending)sessionStorage.setItem("lumenAccountOfferSignInPending","1")}catch(_){}
  try{
-  const result=await emailPasswordAuth(email,password,new URL("/",location.origin).toString(),{createUser});
+  const guestReceipt=createUser&&dailyGuestEmailDay?dailyGuest.signupReceipt(dailyGuestEmailDay):null;
+  const guestSeed=createUser?guestSignupSeed(localStorage):null;
+  // #1294: the guest's ranking ticket travels with the signup (see claimGuestRanking).
+  const guestTicket=createUser?guestRanking?.signupTicket()??null:null;
+  const result=await emailPasswordAuth(email,password,new URL("/",location.origin).toString(),{createUser,dailyGuest:guestReceipt,guestSeed,guestTicket});
   if(!result.ok){
    accountOfferSignInPending=false;try{sessionStorage.removeItem("lumenAccountOfferSignInPending")}catch(_){}
-   if(status&&revision===accountOfferRevision)status.textContent=result.reason==="email"?"Entre une adresse email valide."
-    :result.reason==="password"?"Utilise un mot de passe d'au moins 12 caractères."
-    :result.reason==="signup_rate_limited"?"Trop de demandes d’inscription. Attends un peu avant de réessayer."
-    :result.reason==="signup_unavailable"?"La demande d’inscription n’a pas pu être confirmée. Réessaie plus tard."
-    :!createUser?"Connexion impossible. Vérifie le mot de passe, ou crée un compte si cette adresse est nouvelle."
-    :"Inscription impossible. Vérifie cette adresse ou essaie de te connecter.";
+   if(status&&revision===accountOfferRevision)status.textContent=result.reason==="email"?t('account.invalidEmail')
+    :result.reason==="password"?t('account.signupPassword')
+    :result.reason==="signup_rate_limited"?t('account.signupRateLimit')
+    :result.reason==="signup_unavailable"?t('account.signupUnavailable')
+    :!createUser?t('account.signInFailed')
+    :t('account.signupFailed');
    return;
   }
   if(revision!==accountOfferRevision)return;
   if(result.pendingConfirmation)setSignupConfirmation(true);
-  else if(status)status.textContent="Compte connecté ✓";
+  else if(status)status.textContent=t('account.connected');
  }catch{
-  if(status&&revision===accountOfferRevision)status.textContent="Impossible de joindre le service d’authentification. Réessaie.";
+  if(status&&revision===accountOfferRevision)status.textContent=t('account.authUnreachable');
  }finally{
   accountSignupSubmitting=false;if(submit)submit.disabled=accountSignupConfirmedPending;
-  if(status?.textContent===accountRequestPendingCopy)status.textContent="";
+  if(status?.textContent===accountRequestPendingCopy())status.textContent="";
  }
 }
 document.getElementById("accountSignupBack")?.addEventListener("click",()=>{
  setSignupConfirmation(false);document.getElementById("accountPassword").value="";
  document.getElementById("accountEmail")?.focus();
 });
+let passwordRecoveryRequestPending=false;
 async function recoverAccountPassword(){
+ if(passwordRecoveryRequestPending)return;
  const email=document.getElementById("accountEmail")?.value;
- const status=document.getElementById("accountEmailStatus");
- const result=await requestPasswordRecovery(email);
- if(status)status.textContent=result.ok?"Si cette adresse est enregistrée, un lien de récupération a été envoyé.":result.reason==="email"?"Entre une adresse email valide.":"Récupération indisponible pour le moment.";
+ const status=document.getElementById("accountEmailStatus"),button=document.getElementById("accountRecovery");
+ passwordRecoveryRequestPending=true;if(button)button.disabled=true;
+ if(status)status.textContent="Envoi du lien de récupération…";
+ try{
+  const result=await requestPasswordRecovery(email);
+  // Same wording whether or not the address exists (#820, no enumeration).
+  if(status)status.textContent=passwordRecoveryCopy(result);
+ }finally{passwordRecoveryRequestPending=false;if(button)button.disabled=false}
+}
+function passwordRecoveryCopy(result){
+ if(result?.ok)return t('account.resetRequested');
+ return result?.reason==="email"?t('account.invalidEmail')
+  :result?.reason==="rate_limited"?t('account.resetRateLimit')
+  :result?.reason==="network"?t('account.requestNetwork')
+  :t('account.resetUnconfirmed');
+}
+// #820: one explicit verdict after an e-mail link, matched to the real session.
+let authLinkAction=null;
+function showAuthLinkResult(result){
+ clearTimeout(authLinkWatchdog);authLinkWatchdog=null;
+ const message=authLinkMessage(result,{signedIn:!!lumenUser});
+ const box=document.getElementById("authLinkResult");
+ trackLumenEvent("auth_link_result",null,{status:result?.status==='verified'?'verified':'error',kind:result?.kind||'unknown',reason:result?.reason||null,signedIn:!!lumenUser,qa:qaActive});
+ // A verified recovery link opens the password form only with its real session.
+ if(result?.status==='verified'&&result.kind==='recovery'){
+  if(lumenUser&&passwordRecoveryPending())openPasswordRecovery();else passwordRecoveryFlow().sessionMissing();
+  return;
+ }
+ if(result?.status==='error'&&passwordRecoveryFlow().state.phase==='verifying')passwordRecoveryFlow().close();
+ if(!box)return;
+ if(!message){box.hidden=true;return}
+ document.getElementById("authLinkResultTitle").textContent=message.title;
+ document.getElementById("authLinkResultText").textContent=message.text;
+ const action=document.getElementById("authLinkResultAction");action.textContent=message.label;action.hidden=false;
+ authLinkAction=message.action;box.hidden=false;action.focus();
+}
+function completeAuthLinkResult(){
+ const box=document.getElementById("authLinkResult");if(box)box.hidden=true;
+ const action=authLinkAction;authLinkAction=null;
+ if(action==="signin"||action==="recover"){
+  openEmailAccountOffer("login");
+  if(action==="recover"){const status=document.getElementById("accountEmailStatus");if(status)status.textContent=t('account.recoveryInstructions')}
+ }
 }
 // Bind the two exit actions before asynchronous game startup; both must always close the dialog.
 function setupAccountOfferDismiss(){
@@ -1345,13 +1743,96 @@ function setupAccountOfferDismiss(){
  for(const button of [close,later])if(button)button.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();dismissAccountOffer()},{capture:true});
 }
 setupAccountOfferDismiss();
+showPendingAuthLink();
 function openAccountFromMenu(){const menu=document.getElementById("mobileAuthPopover");if(menu)menu.hidden=true;openEmailAccountOffer("signup")} 
-async function saveExistingAccountPassword(){
- const password=document.getElementById("setPasswordValue")?.value;
- const status=document.getElementById("setPasswordStatus");
- const result=await setAccountPassword(password);
- if(status)status.textContent=result.ok?"Mot de passe défini ✓":result.reason==="password"?"Utilise au moins 12 caractères.":"Impossible de modifier le mot de passe. Une réauthentification peut être nécessaire.";
- if(result.ok){const input=document.getElementById("setPasswordValue");if(input)input.value="";sessionStorage.removeItem("lumenPasswordRecoveryPending");location.reload();}
+// #820: dedicated recovery screen. The form is bound to the account whose
+// recovery session opened it; success is shown only after Supabase confirmed
+// the update, and the page never reloads before the player reads it.
+function passwordRecoveryPending(){try{return sessionStorage.getItem('lumenPasswordRecoveryPending')==='1'}catch{return false}}
+function clearPasswordRecoveryPending(){try{sessionStorage.removeItem('lumenPasswordRecoveryPending')}catch{}}
+function passwordRecoveryFlow(){
+ return passwordRecoveryFlowInstance||=createPasswordRecoveryFlow({updatePassword:password=>setAccountPassword(password),currentUser:()=>lumenUser,render:renderPasswordRecovery,t});
+}
+function renderPasswordRecovery(state,view){
+ const box=document.getElementById('passwordRecovery');if(!box)return;
+ box.hidden=!view;document.body.classList.toggle('password-recovery-open',!!view);
+ if(!view)return;
+ document.getElementById('passwordRecoveryTitle').textContent=view.title;
+ document.getElementById('passwordRecoveryText').textContent=view.text;
+ const form=document.getElementById('passwordRecoveryForm');if(form)form.hidden=!view.form;
+ const error=document.getElementById('passwordRecoveryError');if(error){error.textContent=view.error||'';error.hidden=!view.error}
+ const save=document.getElementById('passwordRecoverySave');if(save){save.disabled=!!view.busy;save.textContent=view.submitLabel||''}
+ for(const id of ['passwordRecoveryNew','passwordRecoveryConfirm','passwordRecoveryLater']){const input=document.getElementById(id);if(input)input.disabled=!!view.busy}
+ const account=document.getElementById('passwordRecoveryAccount');if(account)account.value=state.email||'';
+ const action=document.getElementById('passwordRecoveryAction');
+ if(action){action.hidden=!view.action;action.textContent=view.label||'';if(view.action)action.focus()}
+}
+function openPasswordRecovery(){
+ const before=passwordRecoveryFlow().state.phase;
+ passwordRecoveryFlow().open();
+ if(before!=='form'&&passwordRecoveryFlow().state.phase==='form')document.getElementById('passwordRecoveryNew')?.focus();
+}
+async function submitPasswordRecovery(event){
+ event?.preventDefault?.();
+ const fresh=document.getElementById('passwordRecoveryNew'),confirmation=document.getElementById('passwordRecoveryConfirm');
+ const result=await passwordRecoveryFlow().submit(fresh?.value,confirmation?.value);
+ if(result.reason==='busy')return;
+ trackLumenEvent('password_recovery_result',null,{ok:result.ok,reason:result.ok?null:result.reason,qa:qaActive});
+ if(result.ok){if(fresh)fresh.value='';if(confirmation)confirmation.value='';clearPasswordRecoveryPending();return}
+ if(result.reason==='mismatch')confirmation?.focus();
+ else if(passwordRecoveryFlow().state.phase==='form')fresh?.focus();
+}
+function completePasswordRecovery(){
+ const action=passwordRecoveryView(passwordRecoveryFlow().state)?.action;
+ passwordRecoveryFlow().close();clearPasswordRecoveryPending();
+ // The recovery hold skipped profile hydration: a reload resumes it normally.
+ if(action==='continue'){location.reload();return}
+ if(action==='signin'||action==='recover'){
+  openEmailAccountOffer('login');
+  if(action==='recover'){const status=document.getElementById('accountEmailStatus');if(status)status.textContent='Entre ton adresse, puis touche « Créer ou réinitialiser mon mot de passe ».'}
+ }
+}
+function postponePasswordRecovery(){passwordRecoveryFlow().close();clearPasswordRecoveryPending();location.reload()}
+// A link being verified shows a neutral state, never the game or a sign-in form.
+function showPendingAuthLink(){
+ const recovery=bootBrandedLinkKind==='recovery'||(bootAuthLink?.status==='verified'&&bootAuthLink.kind==='recovery');
+ const signup=bootBrandedLinkKind==='signup'||(bootAuthLink?.status==='verified'&&bootAuthLink.kind==='signup');
+ if(!recovery&&!signup)return;
+ if(recovery)passwordRecoveryFlow().verifying();
+ else{
+  const box=document.getElementById('authLinkResult'),action=document.getElementById('authLinkResultAction');
+  if(box&&action){document.getElementById('authLinkResultTitle').textContent='Vérification de ton adresse…';document.getElementById('authLinkResultText').textContent='Un instant, nous confirmons ton adresse e-mail.';action.hidden=true;box.hidden=false}
+ }
+ // Never leave the neutral state forever when Auth cannot answer.
+ authLinkWatchdog=setTimeout(()=>{
+  authLinkWatchdog=null;
+  if(recovery&&passwordRecoveryFlow().state.phase==='verifying')passwordRecoveryFlow().unreachable();
+  if(signup&&document.getElementById('authLinkResultAction')?.hidden)showAuthLinkResult({status:'error',kind:'signup',reason:'network'});
+ },20000);
+}
+function renderMobileAuthCopy(){
+ const status=document.getElementById("mobileAuthStatus"),action=document.getElementById("mobileAuthAction"),icon=document.getElementById("mobileAccount");
+ if(!status||!action||!icon)return;
+ if(authSessionPending&&lumenSupabase&&!lumenUser){
+  status.textContent=t('account.checkingConnection');
+  const summary=document.getElementById("accountSyncDiagnosticSummary");if(summary)summary.textContent=status.textContent;
+  action.textContent=t('account.checking');action.disabled=true;action.title="";
+  icon.dataset.state="pending";icon.setAttribute("aria-label",t('mySpace.title')+" · "+t('account.connectionLabel'));
+  return;
+ }
+ const signedIn=Boolean(lumenUser);
+ const recovering=signedIn&&passwordRecoveryPending();
+ const pendingNotice=canonicalOutboxNotice==="attention"?t('sync.localKept'):canonicalOutboxNotice==="auth"?t('sync.renewSession'):canonicalOutboxNotice==="pending"?t('sync.victoryPending'):canonicalOutboxNotice==="checking"?t('sync.checkingPending'):canonicalOutboxNotice==="storage"?t('sync.storageUnavailable'):null;
+ const domainState=gameplaySyncState();
+ const syncMessage=(pendingNotice&&cloudProfileFailure?pendingNotice+" · "+cloudReconciliationMessage(cloudProfileFailure):pendingNotice)||(domainState.wallet==='review'&&domainState.confirmedReplayIds.length?t('sync.reviewHistory'):cloudProfileFailure?cloudReconciliationMessage(cloudProfileFailure):navigator.onLine===false?t('sync.accountOffline'):!cloudProfileReady?t('sync.accountSyncing'):cloudProfileBusy||cloudProfileDirty?t('sync.saving'):(lumenNickname?lumenNickname+" \u00b7 ":"")+t('sync.synced'));
+ status.textContent=recovering?t('account.passwordChoose'):signedIn?syncMessage:t('account.localProgress');
+ const summary=document.getElementById("accountSyncDiagnosticSummary");if(summary)summary.textContent=status.textContent;
+ action.textContent=signedIn?t('account.logout'):t('account.chooseSignIn');action.classList.toggle('primary',!signedIn);
+ icon.dataset.state=signedIn?(pendingNotice||cloudProfileFailure?"attention":"signed"):"guest";
+ icon.setAttribute("aria-label",t('mySpace.title')+" · "+(signedIn?t('account.connectedLabel'):t('account.guestLabel')));
+ action.disabled=!signedIn&&!lumenSupabase;
+ action.title=action.disabled?t('account.signInUnavailable'):"";
+ return pendingNotice;
 }
 function syncMobileAuthUI(){
  syncAdministrationMenu();
@@ -1360,34 +1841,32 @@ function syncMobileAuthUI(){
  // The SDK may still be restoring or refreshing the saved session on launch.
  // Do not offer a second sign-in or erase recovery state before it resolves.
  if(authSessionPending&&lumenSupabase&&!lumenUser){
-  status.textContent="Vérification de la connexion…";
-  const summary=document.getElementById("accountSyncDiagnosticSummary");if(summary)summary.textContent=status.textContent;
-  action.textContent="Vérification en cours…";action.disabled=true;action.title="";
-  icon.textContent="…";icon.setAttribute("aria-label","Vérification de la connexion");
+  renderMobileAuthCopy();
   const guest=document.getElementById("guestSaveExplainer");if(guest)guest.hidden=true;
   return;
  }
  const signedIn=Boolean(lumenUser);
  const recovering=signedIn&&sessionStorage.getItem("lumenPasswordRecoveryPending")==="1";
- document.getElementById("mobileAuthPopover")?.classList.toggle("password-recovery",recovering);
- if(recovering){const editor=document.getElementById("accountProfileEditor");if(editor)editor.dataset.open="true";const password=document.getElementById("setPasswordPanel");if(password)password.hidden=false;const menu=document.getElementById("mobileAuthPopover");if(menu)menu.hidden=false}
- if(!signedIn)sessionStorage.removeItem("lumenPasswordRecoveryPending");
+ if(recovering)openPasswordRecovery();
+ if(!signedIn){sessionStorage.removeItem("lumenPasswordRecoveryPending");if(["form","saving"].includes(passwordRecoveryFlow().state.phase))passwordRecoveryFlow().sessionMissing()}
  const show=(id,visible)=>{const el=document.getElementById(id);if(el)el.hidden=!visible};
  if(!signedIn){const editor=document.getElementById("accountProfileEditor");if(editor)editor.dataset.open="false"}
- show("editAccountProfile",signedIn);
+ show("editAccountProfile",signedIn);show("mySpaceAccount",signedIn||v2Shell.active());
+ // #1085: the recap belongs to an account; another account never sees the previous one's.
+ show("mySpaceSevenDays",signedIn);
+ if(v2Shell.active()){
+  const parent=signedIn?document.querySelector('#mySpaceAccount .my-space-body'):document.getElementById('mobileAuthPopover');
+  if(action.parentElement!==parent){
+   if(signedIn)parent.append(action);
+   else parent.insertBefore(action,document.getElementById('retryAccountSync'));
+  }
+  show("mySpaceGuestAccount",!signedIn);
+  show("mySpaceDeletion",signedIn);
+ }
  show("accountProfileEditor",signedIn&&document.getElementById("accountProfileEditor")?.dataset.open==="true");
  show("guestSaveExplainer",!signedIn);
- const pendingNotice=canonicalOutboxNotice==="attention"?"Sauvegarde à vérifier · données locales conservées":canonicalOutboxNotice==="auth"?"Session à renouveler · victoire conservée":canonicalOutboxNotice==="pending"?"Victoire en attente de synchronisation":canonicalOutboxNotice==="checking"?"Vérification des sauvegardes en attente":canonicalOutboxNotice==="storage"?"Enregistrement local indisponible":null;
- const domainState=gameplaySyncState();
- const syncMessage=(pendingNotice&&cloudProfileFailure?pendingNotice+" · "+cloudReconciliationMessage(cloudProfileFailure):pendingNotice)||(domainState.wallet==='review'&&domainState.confirmedReplayIds.length?'Quêtes confirmées · historique à vérifier':cloudProfileFailure?cloudReconciliationMessage(cloudProfileFailure):navigator.onLine===false?"Compte connect\u00e9 \u00b7 hors connexion":!cloudProfileReady?"Compte connect\u00e9 \u00b7 synchronisation en cours\u2026":cloudProfileBusy||cloudProfileDirty?"Enregistrement en cours\u2026":(lumenNickname?lumenNickname+" \u00b7 ":"")+"Progression synchronis\u00e9e");
- status.textContent=recovering?"Choisis ton nouveau mot de passe":signedIn?syncMessage:"Progression enregistr\u00e9e sur cet appareil";
- const summary=document.getElementById("accountSyncDiagnosticSummary");if(summary)summary.textContent=status.textContent;
+ const pendingNotice=renderMobileAuthCopy();
  show("retryAccountSync",signedIn&&(!!cloudProfileFailure||!!pendingNotice));
- action.textContent=signedIn?"Déconnexion":"Se connecter / Créer un compte";
- icon.textContent=signedIn?"●":"♙";
- icon.setAttribute("aria-label",signedIn?"Compte connecté":"Compte invité");
- action.disabled=!signedIn&&!lumenSupabase;
- action.title=action.disabled?"Connexion momentanément indisponible":"";
  updateAccountSwitchHold();
 }
 // #789: only expose the board while its owner is known. The early shell hold
@@ -1438,24 +1917,35 @@ function updateAccountSwitchHold(){
  }
  if(!pending)return;
  if(profileHoldTimer===null&&!profileHoldTimedOut)profileHoldTimer=setTimeout(()=>{
-  profileHoldTimedOut=true;updateAccountSwitchHold();
+  profileHoldTimer=null;
+  if(!accountSwitchPending()||profileHoldOwner!==(lumenUser?.id??null))return;
+  profileHoldTimedOut=true;
+  recordCloudDiagnostic('profile_hold_timeout',{signedIn:!!lumenUser,sessionPending:authSessionPending});
+  updateAccountSwitchHold();
  },15000);
  const offline=navigator.onLine===false,failed=!!cloudProfileFailure||profileHoldTimedOut;
  const walletReview=cloudProfileFailure?.reason==='partial_reconciliation'&&cloudProfileFailure.domain==='wallet';
- document.getElementById('accountSwitchHoldTitle').textContent=offline?'Vous êtes hors ligne':walletReview?'Historique à vérifier':failed?'Progression indisponible':'Chargement de votre ciel…';
+ document.getElementById('accountSwitchHoldTitle').textContent=offline?t('sync.offlineTitle'):walletReview?t('sync.historyTitle'):failed?t('sync.unavailableTitle'):t('account.syncLoading');
  document.getElementById('accountSwitchHoldText').textContent=offline
-  ?'Reconnectez-vous pour retrouver votre progression.'
-  :walletReview?'Les données de cet appareil sont conservées. Ouvrez le diagnostic avant de réessayer.'
-  :failed?'La progression de ce compte n’a pas pu être chargée. Vous pouvez réessayer.'
-  :'Récupération de votre progression.';
+  ?t('sync.offlineRestore')
+  :walletReview?t('sync.historyCopy')
+  :failed?t('sync.unavailableCopy')
+  :t('account.syncRestore');
  document.getElementById('accountSwitchHoldRetry').hidden=!(failed||offline);
+ // #1187: no sign-out on the loading screen; it stays the way out of a real failure.
+ document.getElementById('accountSwitchHoldSignout').hidden=!(failed||offline);
  document.getElementById('accountSwitchHoldDiagnostic').hidden=!(failed||offline);
 }
 
 function hasInternalCapability(name){return lumenCapabilities.some(x=>(typeof x==="string"?x:x?.capability)===name)}
 // Administrative catalogue access is transient: never persist it as a purchase or player entitlement.
+// #1175: Chapter II is part of LUMEN Premium. The server decides who is Premium
+// (commerce state); nothing is granted from a local claim alone.
+// A QA scenario may simulate Premium, for an administrator only and on this device only.
+function qaPremiumSimulated(){return qaActive&&qaScenarioPremium(qaScenario)&&hasInternalCapability("analytics_cockpit")}
+function premiumHeld(){try{return qaPremiumSimulated()||!!lumenUser&&!qaActive&&!!(commerce.state.premium||commerce.state.preview)}catch{return false}}
 function adventureAccessEntitlements(){
- if(!lumenUser||qaActive||!(hasInternalCapability("all_adventures_access")))return lumenEntitlements;
+ if(!lumenUser||qaActive||!(hasInternalCapability("all_adventures_access")))return withPremiumPacks(lumenEntitlements,premiumHeld());
  return [...new Set([...lumenEntitlements,...CONTENT_PACKS.map(pack=>pack.id)])];
 }
 function adventureEntitlementsState(){return qaActive||!lumenUser?'ready':lumenEntitlementsState==='idle'?'loading':lumenEntitlementsState}
@@ -1470,6 +1960,10 @@ function syncAdministrationMenu(){
  const visible=qaActive||authorized;
  if(entry)entry.hidden=!visible;
  if(qaTools)qaTools.hidden=!(qaActive||authorized);
+ // Prepared QA scenarios are offered to administrators only.
+ for(const button of document.querySelectorAll("[data-qa-scenario]"))button.hidden=!authorized;
+ const chapterScenarios=document.getElementById("qaChapterScenarios");
+ if(chapterScenarios)chapterScenarios.hidden=!authorized;
  if(!visible&&panel)panel.hidden=true;
  if(toggle)toggle.setAttribute("aria-expanded",String(visible&&!!panel&&!panel.hidden));
 }
@@ -1480,11 +1974,18 @@ function updateAdminTools(){
  const analytics=hasInternalCapability("analytics_cockpit");
  box.hidden=!(analytics||qaActive);
  if(qaTools)qaTools.hidden=!(analytics||qaActive);
+ // #708: Analytics is the single administration. For an administrator the test
+ // tools live in Support (same element and handlers); a QA profile without the
+ // capability keeps them in the menu so it can always return to the real profile.
+ const supportTools=document.getElementById("analyticsSupportTools"),toolsHome=analytics&&supportTools?supportTools:box;
+ if(qaTools&&toolsHome?.append&&qaTools.parentElement!==toolsHome)toolsHome.append(qaTools);
  if(cockpit)cockpit.hidden=!analytics;
+ const desktopCockpit=document.getElementById("adminDesktopCockpit");
+ if(desktopCockpit)desktopCockpit.hidden=!analytics;
  const adminModal=document.getElementById('adminCockpit');
  if(!analytics||(adminModal?.cockpitOwner&&adminModal.cockpitOwner!==lumenUser?.id)){
   adminAnalytics?.close({write:false});
-  for(const id of ['adminDiagnosticIncidents','adminPlayers','adminSupportLookup','adminTimeline','adminAccounts','adminCockpitKpis','adminDailyChart','adminRetention','adminFunnel','adminFriction','adminAlerts','adminFeedbacks','analyticsOverview','analyticsJourneys','analyticsTechnical'])document.getElementById(id)?.replaceChildren();
+  for(const id of ['adminDiagnosticIncidents','adminPlayers','adminSupportLookup','adminTimeline','adminAccounts','adminCockpitKpis','adminDailyChart','adminRetention','adminFunnel','adminFriction','adminAlerts','adminFeedbacks','analyticsOverview','analyticsJourneys','analyticsTechnical','analyticsEngagement','analyticsScreens','analyticsPush','analyticsVersions','analyticsCriticalIncidents','analyticsHealthCockpit'])document.getElementById(id)?.replaceChildren();
   const timeline=document.getElementById('adminTimeline');if(timeline){timeline.cockpitRequest=null;timeline.cockpitPlayer=null}
   const modal=document.getElementById('adminCockpit');if(modal){modal.hidden=true;modal.cockpitOwner=null}
  }
@@ -1492,15 +1993,199 @@ function updateAdminTools(){
 }
 function cloudReconciliationMessage(failure){
  if(failure?.reason==='partial_reconciliation'){
-  if(failure.detail==='storage_quota')return 'Espace de stockage de LUMEN insuffisant · données en attente conservées';
-  if(['storage_unavailable','storage_failed','backup_unverified','local_install_unverified'].includes(failure.detail))return 'Sauvegarde locale à vérifier · données en attente conservées';
-  if(failure.domain==='wallet')return 'Historique à vérifier · données en attente conservées';
-  if(failure.detail==='canonical_reward_conflict')return 'Récompenses à vérifier · données locales conservées';
-  return 'Compte connecté · sauvegarde à resynchroniser · données locales conservées';
+  if(failure.detail==='storage_quota')return t('sync.reconcileQuota');
+  if(['storage_unavailable','storage_failed','backup_unverified','local_install_unverified'].includes(failure.detail))return t('sync.reconcileLocal');
+  if(failure.domain==='wallet')return t('sync.reconcileHistory');
+  if(failure.detail==='canonical_reward_conflict')return t('sync.reconcileRewards');
+  return t('sync.reconcileLocalKept');
  }
- return 'Compte connecté · sauvegarde à resynchroniser';
+ return t('sync.reconcile');
+}
+function renderAuthUserCopy(node=document.getElementById('authUser')){
+ if(node)node.textContent=lumenUser?(lumenNickname||(cloudProfileReady&&!cloudProfileDirty&&!cloudProfileFailure&&!canonicalOutboxNotice?t('sync.synced'):t('sync.pending'))):t('account.localProgress');
+}
+let uxEntryReady=false,uxChangeQueued=false,v2Arrived=false,v2Sky=null,v2Rankings=null;
+const v2AdventurePosition=createAdventurePosition({
+ rpc:(name,args)=>lumenSupabase.rpc(name,args),
+ owner:()=>qaActive?null:lumenUser?.id,
+ enabled:()=>v2Shell.active()
+});
+// Public default (#1109) or private Lab: the exact same V2 chrome. Application
+// never rebuilds the board or a save. Defer a mode change until a safe entry;
+// a dedicated challenge may finish in its original interface.
+// #1115 lot 7: the V2 shell calls the social hub directly from its first render,
+// so the hub variable exists (null until set up) before the shell.
+let socialHub=null;
+// #1078: screens opened by the signed-in account, counted per day (created with the commerce journal).
+let screenJournal=null;
+const v2Shell=createV2Shell({document,t,onRankings:()=>openV2Rankings(),
+ onState:state=>{
+  if(!screenJournal)return;
+  screenJournal.use(commerceSignedIn()?lumenUser.id:null);
+  screenJournal.view(screenFor(state,{competitionMode:v2Rankings&&!v2Rankings.root.hidden?v2Rankings.state().mode:null,
+   accountOpen:isV2Visible(document.getElementById('mobileAuthPopover'))}));
+ },
+ // #1115 lot 7: functions instead of hidden V1 buttons.
+ onSupport:origin=>openBetaFeedback({surface:'menu',origin}),
+ soundSetting:{toggle:()=>toggleSound(),enabled:()=>soundOn()},social:{open:()=>socialHub?.open(),close:()=>socialHub?.close(),total:()=>socialHub?.total()},
+ onOpenSky:()=>openJourneyMap(true),onCloseMap:()=>closeMapOverlay(),dailyState:()=>dailyEntry,
+ // Final V2 navigation opens the existing normal board directly.
+ onTab:tab=>{
+  if(tab==='rankings')v2Hints?.dismiss('daily');
+  if(tab==='play')leaveSkyGuideForPlay();
+  // #1241: leaving Mon ciel ends the visit in which its help was closed.
+  if(tab!=='sky')skyGuideClosedThisVisit=false;
+  // #1303: and the guidance of « Compléter mon ciel »; its filter stays as it is.
+  if(tab!=='sky')v2Sky?.endCompletion();
+  if(questReview){closeQuestReview();hideSuccess()}
+  else if(isV2StableReveal(document.getElementById('skyReveal'))){closeUnifiedSkyReveal();hideSuccess()}
+  document.getElementById('dailyResultModal').hidden=true;
+  v2PlayHome?.show(false);
+  if(tab!=='play')pauseGameClock();
+  if(socialChallenge?.daily&&tab!=='rankings')suspendV2Daily();
+ },
+ getHeading:()=>{
+  if(isV2Visible(document.getElementById('skyReveal'))&&document.getElementById('skyReveal').classList.contains('quest-review')){
+   const back=document.getElementById('skyRevealSky');return {label:back.textContent,back:()=>back.click()};
+  }
+  if(isV2Visible(document.getElementById('socialHub')))return {label:t('v2.navSocial')};
+  if(!document.getElementById('mapModal').hidden)return {label:t('sky.title'),node:skyChapterInHeader()?v2Sky?.chapterSelector()??null:null};
+  if(socialChallenge?.daily)return {label:t(socialChallenge.training?'v2.compTraining':'daily.title')};
+  const q=canonicalActiveQuest??canonicalQuestForLegacy(levelIndex);
+  if(!q)return {label:t('v2.navPlay')};
+  const view=readQuestView(q,lumenProgress,(q?canonicalConstellationQuests(q.constellationId):[]),CONTENT_CONSTELLATIONS);
+  const name=localePreference?.locale&&localePreference.locale!=='fr'?constellationDisplayName(view.constellationId,t,view.constellationName):view.constellationName;
+  return {label:name+' · '+t('v2.playQuestOf',{position:view.position,total:view.total})};
+ },
+ // #1101: the bell counts the active notifications (declared later in this module).
+ notificationCount:()=>{try{socialNotifications.syncOwner();return ['ready','stale'].includes(socialNotifications.status())?socialNotifications.activeCount():null}catch{return null}},
+ canRememberTab:()=>!socialChallenge&&!firstWelcome?.active});
+const v2Play=createV2Play({document,t,
+ // Jouer V2: « Constellation · Quête x/y » from the quest view (the Défi du jour keeps its name).
+ getHeading:()=>{
+  if(socialChallenge?.daily)return {title:t('daily.title'),kicker:t(socialChallenge.training?'v2.compTraining':'v2.compOfficial'),daily:true,date:dailyDate(socialChallenge.day)};
+  if(socialChallenge)return null;
+  const quest=canonicalActiveQuest??canonicalQuestForLegacy(levelIndex);if(!quest)return null;
+  const view=readQuestView(quest,lumenProgress,(quest?canonicalConstellationQuests(quest.constellationId):[]),CONTENT_CONSTELLATIONS);
+  const name=localePreference?.locale&&localePreference.locale!=='fr'?constellationDisplayName(view.constellationId,t,view.constellationName):view.constellationName;
+  return {constellation:name,position:view.position,total:view.total};
+ }});
+installV2Dismiss({document,active:()=>v2Shell.active()});
+// #1081 / #1101 §8: Compétition reuses the official boards, catalogue and daily actions.
+function ensureV2Competition(){
+ if(v2Rankings)return v2Rankings;
+ const model=()=>mapCatalogueOverride||playerMapModel();
+ v2Rankings=createV2Competition({document,t,getContext:rankingContext,
+  getPacks:()=>(model().skies||[]).flatMap(sky=>sky.packs||[]),getPackId:()=>skySelection(model(),{},currentQuestPosition()).adventure?.id,
+  adventureName:pack=>adventureDisplayName(pack,t),getToday:()=>dailyQuestToday,
+  loadToday:()=>discoverDailyToday(lumenUser?.id),header:()=>v2Shell.header(),
+  loadDaily:day=>dailyClient.board(day),loadWeek:day=>dailyClient.week(day),loadPage:args=>readCompetitionPage(args),
+  questsOf:pack=>canonicalPackQuests(pack.id),
+  canReplay:q=>questIsCompleted(lumenProgress,q.id)&&reviewQuestAvailable(q)&&!liveAbandonableAttempt(),
+  formatDuration,locale:()=>dailyLocale(),onPlay:(training,day)=>void openV2Daily(training,day),
+  onCatchup:day=>void openV2Daily(false,day,true),onPremium:()=>openPremiumOffer('premium_feature'),
+  onBack:()=>v2Shell.go.sky(),
+  onReplay:q=>{v2Rankings.close();if(q.legacyIndex===null)startCanonicalQuest(q);else startReplay(q.legacyIndex)},onChange:()=>v2Shell.render(),
+  onClose:()=>{for(const id of ['dailyWeekModal','dailyResultModal'])document.getElementById(id).hidden=true;if(questReview?.competitionReturn){closeQuestReview();hideSuccess()}}
+ });return v2Rankings;
+}
+function openV2Rankings(){return ensureV2Competition().open({preserve:!!socialChallenge?.daily&&socialChallenge.training})}
+async function readCompetitionPage(args){
+ const {owner,client}=rankingContext();if(!owner||!client)throw Error('account_required');
+ const {data,error}=await client.rpc('lumen_competition_ranking',args);
+ const now=rankingContext();if(error||now.owner!==owner||now.client!==client)throw Error('ranking_unavailable');return data;
+}
+const competitionLists=new WeakMap();
+function mountCompetitionList(target,args,initial=null){
+ if(!v2Shell.active()||!target)return;
+ competitionLists.get(target)?.clear();
+ const view=createCompetitionRanking({document,t,owner:()=>lumenUser?.id,listOnly:true,value:row=>args.p_kind==='week'?t('daily.weekPoints',{count:row.points}):formatDuration(row.score),loadPage:(offset,limit)=>initial&&offset===3?Promise.resolve({...initial,rows:initial.rows.filter(r=>r.position>3)}):readCompetitionPage({...args,p_offset:offset,p_limit:limit}),onPage:data=>{if(competitionLists.get(target)!==view)return;if(args.p_kind==='daily'){const podium=target.querySelector(':scope > .lumen-podium');if(podium)podium.replaceWith(createPodium(document,data.top,{value:row=>formatDuration(row.score),t,label:t('ranking.top')}));const count=target.querySelector('.daily-board-count');if(count)count.textContent=t(args.p_scope==='friends'?'daily.friendsCount':'daily.participantCount',{count:data.participants})}for(const card of target.querySelectorAll('.lumen-my-position,.ranking-personal.ranking-mine'))card.hidden=data.rows.some(r=>r.mine)}});
+ competitionLists.set(target,view);target.append(view.root);void view.load();
+}
+// Jouer V2 home (option B): Défi du jour first, then the current quest. No request:
+// the daily state is the memoized read plus local played/started marks; the rank is
+// the last one shown on this device for that day and account, never estimated.
+const DAILY_STARTED_KEY='lumenDailyStartedV1',DAILY_RANK_KEY='lumenDailyRankV1';
+function dailyMark(key,day,owner){try{const v=JSON.parse(localStorage.getItem(key)||'null');return v?.day===day&&v?.owner===(owner||'guest')?v:null}catch{return null}}
+function rememberDailyMark(key,day,extra={}){try{if(day)localStorage.setItem(key,JSON.stringify({day,owner:lumenUser?.id||'guest',...extra}))}catch{}}
+function v2GameInProgress(){return !!(socialChallenge||attemptEngine.snapshot()?.state==='RUNNING'&&liveAbandonableAttempt())}
+function v2PlayHomeState(){
+ const today=dailyQuestToday,owner=lumenUser?.id;let daily=null;
+ if(today?.enabled&&!socialChallenge&&!qaActive){
+  const state=dailyChipState(today.day,owner)==='done'?'done':dailyMark(DAILY_STARTED_KEY,today.day,owner)?'started':'open';
+  daily={state,rank:state==='done'?dailyMark(DAILY_RANK_KEY,today.day,owner)?.rank:null,week:!!lumenUser};
+ }
+ let quest=null;
+ try{
+  const q=canonicalActiveQuest??canonicalQuestForLegacy(levelIndex);
+  if(q&&!socialChallenge){
+   const view=readQuestView(q,lumenProgress,(q?canonicalConstellationQuests(q.constellationId):[]),CONTENT_CONSTELLATIONS);
+   const name=localePreference?.locale&&localePreference.locale!=='fr'?constellationDisplayName(view.constellationId,t,view.constellationName):view.constellationName;
+   quest={title:name,meta:t('v2.homeQuestMeta',{ordinal:view.position,size:q.size??n})};
+  }
+ }catch{}
+ return {daily,quest};
+}
+function v2PlayHomeHasContent(){const s=v2PlayHomeState();return !!(s.daily||s.quest)}
+const v2PlayHome=createV2PlayHome({document,t,getState:v2PlayHomeState,
+ // The existing hand-off: intro (start / resume) or, once played, the result and the
+ // day's ranking. Nothing is begun from here.
+ onDaily:()=>{v2PlayHome.show(false);trackDaily('chip_opened');if(v2PlayHomeState().daily?.state==='done')void showDailyResultReadOnly();else handOffDaily()},
+ // The existing weekly screen, without creating or starting any attempt.
+ // #1151: « Ma semaine » consults the week in Défis, the only V2 ranking screen.
+ onWeek:()=>openChallengesAt(dailyQuestToday?.day,{weekly:true}),
+ onQuest:()=>v2PlayHome.show(false)});
+// #1151: Défis is the only V2 interface to consult a day or a week (Général / Mes amis).
+// It never starts an attempt; closing it returns where the player was.
+function openChallengesAt(day=null,{weekly=false}={}){
+ for(const id of ['dailyResultModal','dailyWeekModal'])document.getElementById(id).hidden=true;
+ return ensureV2Competition().open({day:weekly?null:day,week:weekly?day:null,origin:document.activeElement});
+}
+async function showDailyResultReadOnly(){const owner=lumenUser?.id,day=dailyQuestToday?.day;if(!day)return;if(v2Shell.active()){openChallengesAt(day);return}try{const board=await dailyClient.board(day);if(lumenUser?.id!==owner)return;if(['completed','abandoned'].includes(board?.my_run?.status)){showDailyResult({run:board.my_run,board});return}}catch{}ensureV2Competition().open()}
+// Tab-local presentation hint only: never grant V2 or store a board/clock.
+const V2_ATTEMPT_VIEW='lumenV2AttemptViewV1';
+// #1109: marker as found at load, before this document records its own view: only a
+// reload of the same tab keeps showing its paused grid instead of Mon ciel.
+const bootAttemptView=(()=>{try{return sessionStorage.getItem(V2_ATTEMPT_VIEW)}catch{return null}})();
+let hintedAttemptView;
+function attemptViewKey(attempt){
+ return JSON.stringify([lumenUser?.id??null,attempt.questId,attempt.attemptId]);
+}
+function rememberV2AttemptView(attempt){
+ if(!attempt||!v2Shell.active()||socialChallenge||authSessionPending||accountSwitchPending())return;
+ const key=attemptViewKey(attempt);
+ if(hintedAttemptView===key)return;
+ hintedAttemptView=key;
+ try{sessionStorage.setItem(V2_ATTEMPT_VIEW,key)}catch{}
+}
+// #1115 lot 4: V2 is the only interface; its chrome is on screen from boot. Only its
+// one-time arrival (Mon ciel when idle, D6) waits until a restored account is shown.
+function queueUxVariant(){
+ // toggle(…,true) leaves an existing class untouched: no mutation for the observers.
+ document.getElementById('accountSwitchHold').classList.toggle('opening-v2',true);
+ if(!uxEntryReady)return;
+ rememberV2AttemptView(liveAbandonableAttempt());
+ if(uxChangeQueued||v2Arrived)return;
+ uxChangeQueued=true;queueMicrotask(()=>{
+  uxChangeQueued=false;
+  if(!v2Arrived&&!accountSwitchPending())arriveV2();
+ });
+}
+function arriveV2(){
+ if(v2Arrived)return;
+ v2Arrived=true;
+ v2Sky?.reset();
+ const overlay=['pwaWelcome','skyReveal','successOverlay','tutorialOverlay','endgameOverlay','socialHub','groupRankingModal'].some(id=>isV2Visible(document.getElementById(id)));
+ // D6: Mon ciel is the arrival screen. A restored run is always paused (attempt engine),
+ // so it stays exactly as it was and resumes from Mon ciel or Jouer; a running run, a
+ // dated challenge or the same tab reloading its own paused view keep the board.
+ const live=liveAbandonableAttempt(),keepBoard=!!live&&(live.state!==ATTEMPT_STATES.PAUSED||bootAttemptView===attemptViewKey(live));
+ if(!socialChallenge&&!keepBoard&&!firstWelcome?.active&&!overlay&&document.getElementById('mapModal')?.hidden)openJourneyMap(true);
+ delete document.documentElement.dataset.v2Boot;
 }
 function updateAuthUI(){
+ queueUxVariant();
+
  const purchaseNotice=document.getElementById('purchaseStatus');
  if(purchaseNotice?.dataset?.purchaseOwner&&purchaseNotice.dataset.purchaseOwner!==lumenUser?.id)showPurchaseStatus('');
 
@@ -1508,20 +2193,26 @@ function updateAuthUI(){
   syncPresentationOwner=lumenUser?.id??null;pendingNavigationEntries=[];syncPresentation.reset();
   if(pendingVictoryView){pendingVictoryView=null;hideSuccess();if(pendingRevealOpen())closeUnifiedSkyReveal()}
  }
+ const authWasPending=authSessionPending;
  authSessionPending=false;
+ if(lumenUser)void claimGuestRanking();else if(authWasPending&&!qaActive)void guestRanking?.restore();
+ // #828: a valid grid completed while the account was restoring is validated now.
+ if(authWasPending&&!celebrated&&!pendingVictoryView&&!socialChallenge&&guardiansCompleteAndValid())queueMicrotask(()=>{if(!celebrated&&!pendingVictoryView&&guardiansCompleteAndValid())render()});
  const initialControls=document.getElementById("authSessionControls");if(initialControls)initialControls.hidden=false;
  const wasOfferPending=accountOfferSignInPending||(()=>{try{return sessionStorage.getItem("lumenAccountOfferSignInPending")==="1"}catch(_){return false}})();
  const u=document.getElementById("authUser"),login=document.getElementById("authLogin"),logout=document.getElementById("authLogout");
  if(!u||!login||!logout)return;
  if(lumenUser){
-   u.textContent=lumenNickname||(cloudProfileReady&&!cloudProfileDirty&&!cloudProfileFailure&&!canonicalOutboxNotice?"Progression synchronisée":"Sauvegarde en attente");
+   renderAuthUserCopy(u);
    login.hidden=true; logout.hidden=false;
  }else{
-   u.textContent="Progression enregistrée sur cet appareil";
+   renderAuthUserCopy(u);
    login.hidden=false; logout.hidden=true;
  }
  if(!lumenUser){showMandatoryNickname(false);showErasedAccountNotice(false)}
  refreshOnboardingPreferenceOwner();syncMobileAuthUI();updateAdminTools();
+ if(document.getElementById('mapModal')?.hidden===false&&document.getElementById('playReviewStatus')?.hidden===false&&
+    !playReviewNavigation.available())renderMap();
  if(!lumenUser&&accountRequired())maybeOfferAccount();
  if(lumenUser&&wasOfferPending){accountOfferSignInPending=false;try{sessionStorage.removeItem("lumenAccountOfferSignInPending")}catch(_){}trackLumenEvent("account_signin_success",null,{source:"account_offer",qa:qaActive});const box=document.getElementById("accountOptin");if(box)box.hidden=true}
 }
@@ -1534,18 +2225,113 @@ function setupQaMode(){
    const url=new URL(location.href);url.searchParams.delete("qa");location.href=url.pathname+url.search+url.hash;
  };
 }
+function setupGameLocaleSetting(){
+ if(!localePreference)return;
+ const select=document.getElementById("gameLocaleMode");
+ for(const {code,nativeName} of localePreference.options){
+  const option=document.createElement("option");
+  option.value=code;option.lang=code;option.textContent=nativeName;select.append(option);
+ }
+ select.value=localePreference.mode;
+ if(select.selectedIndex<0)select.value="";
+ document.getElementById("gameLocaleSetting").hidden=false;
+ select.addEventListener("change",()=>{
+  if(!localePreference.setMode(select.value))return;
+  refreshLocalePresentation();
+  void flushLocaleChoice();
+ });
+ window.addEventListener('online',()=>void flushLocaleChoice());
+}
+function updateLocaleAccount(event){
+ if(!localePreference?.setAccount||qaActive)return;
+ const before=localePreference.locale;
+ localePreference.setAccount(lumenUser);
+ const select=document.getElementById('gameLocaleMode');
+ select.value=localePreference.mode;
+ if(select.selectedIndex<0)select.value="";
+ if(before!==localePreference.locale)refreshLocalePresentation();
+ if(event!=='USER_UPDATED')setTimeout(()=>void flushLocaleChoice(),0);
+}
+// #1021: a session restored from storage carries the account data of its last token, so
+// a language chosen on another device (Pixel → PC) would wait for the next token renewal.
+// One fresh account read per launch applies it; a newer local choice still wins (at).
+async function refreshAccountLocale(){
+ const user=lumenUser,client=lumenSupabase;
+ if(!user||qaActive||!localePreference?.setAccount||!client?.auth?.getUser||navigator.onLine===false)return;
+ try{
+  const {data,error}=await client.auth.getUser();
+  if(error||data?.user?.id!==user.id||lumenUser?.id!==user.id||client!==lumenSupabase)return;
+  const before=localePreference.locale;
+  localePreference.setAccount(data.user);
+  const select=document.getElementById('gameLocaleMode');
+  if(select){select.value=localePreference.mode;if(select.selectedIndex<0)select.value=""}
+  if(before!==localePreference.locale)refreshLocalePresentation();
+ }catch{}
+}
+async function flushLocaleChoice(){
+ if(qaActive||authSessionPending||networkUnavailable||navigator.onLine===false||localeWrite)return;
+ const user=lumenUser,client=lumenSupabase,choice=localePreference?.pendingFor?.(user?.id);
+ if(!choice||!client?.auth?.updateUser)return;
+ const write={owner:user.id,choice};localeWrite=write;
+ try{
+  const {data,error}=await client.auth.updateUser({data:{[ACCOUNT_LOCALE_FIELD]:choice}});
+  if(!error&&data?.user?.id===user.id&&lumenUser?.id===user.id&&client===lumenSupabase){
+   localePreference.acknowledge(user.id,choice);
+  }
+ }catch{
+  // Pending choices remain local until the next sign-in or return of network.
+ }finally{
+  if(localeWrite===write)localeWrite=null;
+  const pending=localePreference.pendingFor(lumenUser?.id);
+  if(pending&&pending!==choice)void flushLocaleChoice();
+ }
+}
+function refreshLocalePresentation(){
+  translate=localePreference.translator().t;
+  dailyPushSettings?.refreshDevice();
+  translateGameCopy();
+  renderAuthUserCopy();renderMobileAuthCopy();betaFeedback?.refresh();
+  LEARNING_INTRO=learningIntro(t);
+  updateHintButton();updateVerifyButton();
+  if(!document.getElementById("hintCard")?.hidden)renderCurrentHint?.();
+  if(!document.getElementById("guidedCard").hidden)renderGuidedConflictCopy();
+  const syncStatus=document.getElementById('cloudSyncStatus');
+  if(syncStatus&&!syncStatus.hidden)renderSyncStatus({...syncPresentation.snapshot(),alert:syncStatus.getAttribute('role')==='alert'},{announce:false});
+  // #1023: the V2 screen already shown (Mon ciel, Défis) follows the new language at
+  // once, keeping its adventure, detail and tab; no detour through another tab.
+  if(v2Sky&&!v2Sky.root.hidden)v2Sky.render();
+  v2Rankings?.refresh();
+  if(v2Shell.active())v2Shell.render();
+  if(!state)return;
+  renderCampaignBoardCopy();updateBadgeQualificationStatus();
+  if(document.getElementById('successOverlay').classList.contains('show')&&!document.getElementById('successAchievement').hidden)renderSuccessAchievement();
+  updateAttemptUI();updateLiveReward();renderDailyBanner();
+  if(verifyPending)document.getElementById("verifyCopy").textContent=verificationErrorCopy(verifyPending);
+  for(const label of board.querySelectorAll(".learning-territory-number"))
+   label.setAttribute("aria-label",t("board.territory",{number:Number(label.textContent)}));
+  if(!document.getElementById("scriptedLearn").hidden){
+   coachLayout=null;
+   renderLearningCopy(scriptedLearningActive()?currentLearningStep():null);
+  }
+}
 function setupRulesHelp(){
  const open=document.getElementById("tutorialHelp"),modal=document.getElementById("rulesModal"),close=document.getElementById("closeRulesModal"),replay=document.getElementById("replayLearning");
  if(!open||!modal||!close)return;
- const hide=(restoreFocus=true)=>{modal.hidden=true;if(restoreFocus)open.focus()};
- open.onclick=()=>{modal.hidden=false;close.focus()};
+ // #959: help lives in Mon espace, which closes on open: focus returns to its button.
+ const hide=(restoreFocus=true)=>{modal.hidden=true;if(restoreFocus)(open.closest('[hidden]')?document.getElementById('mobileAccount'):open)?.focus()};
+ // #881 Lot 1: help stays readable during a challenge, but learning replays would
+ // swap the challenged grid and restart its clock, so they are not offered there.
+ open.onclick=()=>{for(const id of ['replayLearning','replayIntroduction','replaySkyWelcome']){const control=document.getElementById(id);if(control)control.hidden=!!socialChallenge}modal.hidden=false;close.focus()};
  close.onclick=()=>hide();
  modal.onclick=e=>{if(e.target===modal)hide()};
  modal.addEventListener("keydown",e=>{if(e.key==="Escape")hide()});
  if(replay)replay.onclick=()=>{hide(false);startLearningReplay()};
+ // #1241: the Mon ciel welcome is replayed in place; progress is not touched.
+ const skyWelcome=document.getElementById('replaySkyWelcome');
+ if(skyWelcome)skyWelcome.onclick=()=>{if(socialChallenge)return;hide(false);if(!replaySkyGuide())open.focus()};
  const story=document.getElementById('replayIntroduction');
  if(story)story.onclick=()=>{
-  if(!firstWelcome)return;
+  if(!firstWelcome||socialChallenge)return;
   hide(false);
   try{firstWelcome.replay()}catch{firstWelcome.cancel();open.focus()}
  };
@@ -1561,9 +2347,22 @@ function setupDailyInfo(){
 function setupMobileAuth(){
  const menu=document.getElementById("mobileAuthPopover"),account=document.getElementById("mobileAccount"),action=document.getElementById("mobileAuthAction");
  if(!menu||!account||!action)return;
- account.onclick=(e)=>{e.stopPropagation();const d=document.getElementById("dailyInfoPopover");if(d)d.hidden=true;menu.hidden=!menu.hidden};
- menu.onclick=(e)=>e.stopPropagation();
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')queueUxVariant()});
+ window.addEventListener('online',queueUxVariant);
+ const uxOverlays=new MutationObserver(queueUxVariant);
+ for(const id of ['accountSwitchHold','skyReveal','successOverlay','endgameOverlay','accountOptin','abandonConfirm']){
+  const overlay=document.getElementById(id);if(overlay)uxOverlays.observe(overlay,{attributes:true,attributeFilter:['hidden','class']});
+ }
+ account.onclick=(e)=>{e.stopPropagation();const d=document.getElementById("dailyInfoPopover");if(d)d.hidden=true;menu.hidden=!menu.hidden;account.setAttribute("aria-expanded",String(!menu.hidden));if(!menu.hidden){if(v2Shell.active())for(const section of menu.querySelectorAll("details.my-space-section[open]"))section.open=false;dailyPushSettings?.accountOpened();socialPushSettings?.accountOpened();void myReports?.check()}};
+ menu.onclick=(e)=>{if(e.target.closest("[data-closes-menu]")){menu.hidden=true;account.setAttribute("aria-expanded","false")}e.stopPropagation()};
+ // #959: Escape closes Mon espace (after any open tip) and returns focus to its button.
+ menu.addEventListener("keydown",e=>{if(e.key!=="Escape"||menu.hidden)return;menu.hidden=true;account.setAttribute("aria-expanded","false");account.focus()});
+ setupToggletips(document);setupExclusiveSections(menu);
  setupCredits(document);
+ const invite=document.getElementById("inviteLumenFriends");
+ // #932: « Partager Lumen » (header, Mon Ciel) and « Inviter des amis » share one
+ // path: same message, same destination (#933), same player_invite measure.
+ if(invite)invite.onclick=()=>shareLumen(invite);
  const editor=document.getElementById("accountProfileEditor");
  const edit=document.getElementById("editAccountProfile");if(edit)edit.onclick=()=>{if(!lumenUser||!editor)return;editor.dataset.open="true";syncMobileAuthUI();document.getElementById("nicknameInput")?.focus()};
  const closeProfile=document.getElementById("closeAccountProfile");if(closeProfile)closeProfile.onclick=()=>{if(!editor)return;editor.dataset.open="false";syncMobileAuthUI()};
@@ -1576,7 +2375,7 @@ function setupMobileAuth(){
   panel.hidden=!panel.hidden;
   adminToggle.setAttribute("aria-expanded",String(!panel.hidden));
  };
- document.addEventListener("click",()=>{if(!menu.hidden&&!menu.classList.contains("password-recovery"))menu.hidden=true});
+ document.addEventListener("click",()=>{if(!menu.hidden&&!menu.classList.contains("password-recovery")){menu.hidden=true;account.setAttribute("aria-expanded","false")}});
  action.onclick=async()=>{
    menu.hidden=true;
    if(authSessionPending||!lumenSupabase)return;
@@ -1588,29 +2387,65 @@ function setupMobileAuth(){
    qaSwitch.textContent=qaActive?"Revenir à mon profil réel":"Tester comme nouveau joueur";
    qaSwitch.onclick=()=>{
      const url=new URL(location.href);
-     if(qaActive){url.searchParams.delete("qa");url.searchParams.delete("qaFresh");}else{url.searchParams.set("qa","new");url.searchParams.set("qaFresh","1");}
+     if(qaActive){url.searchParams.delete("qa");url.searchParams.delete("qaFresh");url.searchParams.delete("qaScenario");}else{url.searchParams.set("qa","new");url.searchParams.set("qaFresh","1");}
+     location.href=url.pathname+url.search+url.hash;
+   };
+ }
+ for(const button of document.querySelectorAll("[data-qa-scenario]")){
+   const id=button.dataset.qaScenario;
+   button.setAttribute("aria-pressed",String(qaScenario===id));
+   button.onclick=()=>{
+     // Leave Analytics before restarting the app with its local QA profile.
+     if(v2Shell.active())adminAnalytics?.close();
+     const url=new URL(location.href);
+     url.searchParams.set("qa","new");url.searchParams.set("qaFresh","1");url.searchParams.set("qaScenario",id);
+     location.href=url.pathname+url.search+url.hash;
+   };
+ }
+ // #1266: one prepared moment per published chapter from II (start, end of a
+ // constellation, of an adventure, of the chapter), listed from the content model.
+ const chapterPick=document.getElementById("qaChapterScenario"),chapterRun=document.getElementById("qaChapterScenarioRun");
+ if(chapterPick&&chapterRun){
+   const numerals=['','I','II','III','IV','V','VI','VII','VIII','IX','X'];
+   chapterPick.replaceChildren(...qaChapterScenarios().map(scenario=>{
+     const option=document.createElement("option");
+     option.value=scenario.id;
+     option.textContent=t(scenario.moment==='start'?'admin.qaMoment.start':scenario.moment==='constellation'?'admin.qaMoment.constellation':scenario.moment==='adventure'?'admin.qaMoment.adventure':'admin.qaMoment.end',{number:numerals[scenario.chapter.number]});
+     option.selected=qaScenario===scenario.id;
+     return option;
+   }));
+   chapterRun.setAttribute("aria-pressed",String(!!qaScenario&&qaScenario===chapterPick.value));
+   chapterRun.onclick=()=>{
+     if(!chapterPick.value)return;
+     if(v2Shell.active())adminAnalytics?.close();
+     const url=new URL(location.href);
+     url.searchParams.set("qa","new");url.searchParams.set("qaFresh","1");url.searchParams.set("qaScenario",chapterPick.value);
      location.href=url.pathname+url.search+url.hash;
    };
  }
  if(qaReset){
    qaReset.hidden=!qaActive;
-   qaReset.onclick=()=>{
-     if(!confirm("Réinitialiser toute la progression de test QA et recommencer comme un nouveau joueur ?"))return;
-     Object.keys(localStorage).filter(key=>key.startsWith("lumenQa")).forEach(key=>localStorage.removeItem(key));
+   qaReset.onclick=()=>lumenConfirm().open({title:t("admin.qaResetTitle"),copy:t("admin.qaResetCopy"),cancel:t("admin.qaResetKeep"),confirm:t("admin.qaResetYes"),tone:"danger",returnFocus:qaReset,onConfirm:()=>{
+     Array.from({length:localStorage.length},(_,i)=>localStorage.key(i)).filter(key=>key?.startsWith("lumenQa")).forEach(key=>localStorage.removeItem(key));
      const url=new URL(location.href);url.searchParams.set("qa","new");location.href=url.pathname+url.search+url.hash;
-   };
+   }});
  }
 }
 
-const {lumenAnonymousId,lumenSessionId,trackLumenEvent,captureReferral}=createAnalytics(()=>lumenSupabase,{localStorage,crypto,location,console,qaMode});
+// #1251 audience measurement exempt from consent (docs/ANALYTICS_1251.md): signed-in
+// accounts only, unless this device objected in Mon espace.
+const audiencePlatformNow=()=>audiencePlatform(window,{native:!!LUMEN_NATIVE_VERSION});
+function audienceOn(){return commerceSignedIn()&&!audienceOptedOut()}
+const {lumenAnonymousId,lumenSessionId,trackLumenEvent,captureReferral,trackDiscoveryOpen,trackInviteClick}=createAnalytics(()=>lumenSupabase,{localStorage,crypto,location,console,qaMode,referrer:document.referrer,
+ audienceAllowed:audienceOn,platform:audiencePlatformNow,version:()=>appVersion()});
 function currentAttemptAnalytics(extra={}){
  const attempt=attemptEngine.snapshot(),quest=canonicalActiveQuest??canonicalQuestForLegacy(levelIndex);
- const view=readQuestView(quest,lumenProgress,canonicalQuestList(),CONTENT_CONSTELLATIONS);
+ const view=readQuestView(quest,lumenProgress,(quest?canonicalConstellationQuests(quest.constellationId):[]),CONTENT_CONSTELLATIONS);
  return attemptAnalyticsProperties({
   attempt,questIndex:view.legacyIndex,gridSize:n,constellationIndex:view.constellationIndex,constellationName:view.constellationName,
   solvedCount:canonicalScopeProgress(lumenProgress).completed,questAttemptNumber:view.attemptNumber,
   guidedEnabled:guidedErrorsEnabled(),autoMarkingEnabled:!!document.getElementById("autoCross")?.checked
- },{stable_quest_id:view.id,quest_ordinal:view.ordinal,pack_id:view.packId,constellation_id:view.constellationId,grid_revision:attempt?.gridRevision??quest.gridRevision??0,...extra});
+ },{stable_quest_id:view.id,quest_ordinal:view.ordinal,pack_id:view.packId,constellation_id:view.constellationId,grid_revision:attempt?.gridRevision??quest.gridRevision??0,...(socialChallenge?.daily?{daily_day:socialChallenge.day,daily_training:!!socialChallenge.training}:{}),...extra});
 }
 function trackAttemptEvent(name,extra={}){const quest=canonicalActiveQuest??canonicalQuestForLegacy(levelIndex);return trackLumenEvent(name,quest.legacyIndex===null?null:quest.legacyIndex+1,currentAttemptAnalytics(extra))}
 
@@ -1625,6 +2460,7 @@ function trackCurrentPuzzleStart(){
 const appVersion=()=>document.querySelector('meta[name="lumen-build"]')?.content||document.getElementById("lumenVersion")?.textContent||"unknown";
 const analyticsContext=()=>({app_version:appVersion(),device:innerWidth<=760?"mobile":"desktop",standalone:!!(window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches)});
 trackLumenEvent("session_start",null,analyticsContext());
+void trackDiscoveryOpen(analyticsContext());
 function lumenIsStandalone(){
  const display=window.matchMedia&&["standalone","fullscreen","minimal-ui"].some(mode=>window.matchMedia("(display-mode: "+mode+")").matches);
  return !!(display||navigator.standalone||document.referrer.startsWith("android-app://")||window.LUMEN_NATIVE_APP===true);
@@ -1646,6 +2482,19 @@ function applyRequestedInstallCopy(){
  if(!copy||!btn)return;
  const text=requestedInstallCopy({prompt:!!lumenInstallPrompt,ios:isIosDevice(navigator.userAgent)});
  copy.textContent=text.copy;btn.textContent=text.button;
+ applyInstallGuestWarning(isIosDevice(navigator.userAgent));
+}
+// #832: never block the install; only make the storage boundary explicit.
+function applyInstallGuestWarning(ios){
+ const warning=installGuestWarning({ios,guest:!lumenUser&&!qaActive});
+ const box=document.getElementById("installOptinWarning"),create=document.getElementById("installCreateAccount");
+ if(box){box.textContent=warning||"";box.hidden=!warning}
+ if(create)create.hidden=!warning;
+}
+function installCreateAccountFirst(){
+ const box=document.getElementById("installOptin");if(box)box.hidden=true;
+ trackLumenEvent("pwa_install_account_first",null,{qa:qaActive});
+ openEmailAccountOffer("signup");
 }
 // #748: the visitor explicitly asked to install from the presentation page, so the
 // "after quest 12" rule does not apply; an installed app is never asked again.
@@ -1670,27 +2519,47 @@ async function maybeOfferInstall(){
  if(!ios&&!lumenInstallPrompt)return;
  const instructions=requestedInstallCopy({prompt:!!lumenInstallPrompt,ios});
  copy.textContent=instructions.copy;btn.textContent=instructions.button;
+ applyInstallGuestWarning(ios);
  box.hidden=false;trackLumenEvent("pwa_install_offer",null,{ios,qa:qaActive});
 }
 
 async function installLumen(){const box=document.getElementById("installOptin"),ios=/iphone|ipad|ipod/i.test(navigator.userAgent);if(ios&&!lumenInstallPrompt){box.hidden=true;localStorage.setItem(qaKey("lumenInstallLater"),String(Date.now()));return}if(!lumenInstallPrompt){box.hidden=true;return}const p=lumenInstallPrompt;lumenInstallPrompt=null;await p.prompt();const choice=await p.userChoice;trackLumenEvent("pwa_install_choice",null,{outcome:choice.outcome,qa:qaActive});box.hidden=true;if(choice.outcome==="dismissed")localStorage.setItem(qaKey("lumenInstallLater"),String(Date.now()))}
-function lumenReferralCode(){return lumenUser?.id?("u"+lumenUser.id.replace(/-/g,"").slice(0,12)):("a"+lumenAnonymousId.replace(/-/g,"").slice(0,12))}
-function lumenShareUrl(){const u=new URL(location.origin+location.pathname);u.searchParams.set("ref",lumenReferralCode());return u.toString()}
+const lumenShare=createShareDialog(document,navigator,t,{locale:()=>localePreference?.locale??'fr',hold:()=>menuPause.hold()});
+function shareLumen(origin){void trackInviteClick();void lumenShare.invite(origin)}
+// Bound once for every mode (guest, signed in, QA); the social entry reuses it.
+// #1115: the V2 Mon espace row closes its menu on tap; its fallback dialog is anchored
+// to the still visible Mon espace button, which also gets the focus back.
+for(const id of ["mySpaceShareLumen","inviteLumenFriends"]){const button=document.getElementById(id);if(!button)continue;if(id!=="inviteLumenFriends")button.onclick=()=>shareLumen(id==="mySpaceShareLumen"?document.getElementById("mobileAccount"):button);
+ // #932 Lot C: fetch the promotional picture ahead of the click, never on load.
+ for(const event of ["pointerenter","focus","touchstart"])button.addEventListener(event,()=>void lumenShare.warmPromo(),{passive:true,once:true})}
+// One background fetch (~90 KB, current language) so the first Android tap can
+// already attach the picture; it never touches the game.
+setTimeout(()=>void lumenShare.warmPromo(),8000);
 function showShareToast(t){let e=document.createElement("div");e.className="share-toast";e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),1800)}
 function successAchievement(){
- const canonicalQuest=activeQuest(),view=readQuestView(canonicalQuest,lumenProgress,canonicalQuestList(),CONTENT_CONSTELLATIONS);
- const canonicalNumber=view.ordinal,ch={name:view.constellationName},range={count:view.total},pos=view.position;
+ const canonicalQuest=activeQuest(),view=readQuestView(canonicalQuest,lumenProgress,(canonicalQuest?canonicalConstellationQuests(canonicalQuest.constellationId):[]),CONTENT_CONSTELLATIONS);
+ const name=(localePreference?.locale&&localePreference.locale!=='fr'?constellationDisplayName(view.constellationId,t,view.constellationName):view.constellationName)||t('results.achievement.unknown');
+ const canonicalNumber=view.ordinal,ch={name},range={count:view.total},pos=view.position;
  const attempt=attemptEngine.snapshot(),secs=activeGameSeconds();
  const run={...performanceAttempt({questIndex:view.ordinal-1,seconds:secs,assistanceUsed:!!attempt?.assistanceUsed,
   mistakeCommitted:!!attempt?.mistakeCommitted,unlockedQuestCount:Math.max(view.ordinal,canonicalScopeProgress(lumenProgress).completed)}),qualifying:!!attempt?.qualifying};
  const {completed:solved,total:availableQuests}=unlockedAdventureProgress(lumenProgress,lumenEntitlements,attemptEngine.snapshot());
-  let kicker="QUÊTE "+canonicalNumber+" ACCOMPLIE",main=(ch?.name||"Constellation")+" · "+pos+"/"+range.count+" quêtes",detail=solved+"/"+availableQuests+" quêtes accomplies";
+ const quest=canonicalNumber,time=formatDuration(secs);
+ let kicker=t('results.achievement.quest',{quest});
+ let main=t('results.achievement.members',{name,position:pos,total:range.count});
+ let detail=t('results.achievement.progress',{solved,total:availableQuests});
  const milestone=canonicalQuestMilestone(canonicalQuest);
- if(milestone?.kind==="boss"&&canonicalScopeProgress(lumenProgress,{constellationId:canonicalQuest.constellationId}).complete){kicker="CONSTELLATION COMPLÉTÉE";main=ch.name;detail=solved+"/"+availableQuests+" quêtes accomplies"}
- else if(run.qualifying&&run.mastery){kicker="MAÎTRISE";main="Rapide, autonome et sans erreur";detail=(ch?.name||"Constellation")+" · Quête "+canonicalNumber+" · "+formatDuration(secs)}
- else if(run.qualifying&&run.noError){kicker="SANS ERREUR";main=(ch?.name||"Constellation")+" · Quête "+canonicalNumber;detail=formatDuration(secs)+" · résolution propre"}
- else if(run.qualifying&&run.speed){kicker="RAPIDITÉ";main="Quête "+canonicalNumber+" en "+formatDuration(secs);detail=(ch?.name||"Constellation")}
- else if(run.qualifying&&run.autonomy){kicker="AUTONOMIE";main=(ch?.name||"Constellation")+" · Quête "+canonicalNumber;detail=formatDuration(secs)+" · sans aide"}
+ if(milestone?.kind==="boss"&&canonicalScopeProgress(lumenProgress,{constellationId:canonicalQuest.constellationId}).complete){
+  kicker=t('results.achievement.constellation');main=name;
+ }else if(run.qualifying&&run.mastery){
+  kicker=t('results.achievement.mastery');main=t('results.achievement.masteryDetail');detail=t('results.achievement.masteryRun',{name,quest,time});
+ }else if(run.qualifying&&run.noError){
+  kicker=t('results.achievement.noError');main=t('results.achievement.questName',{name,quest});detail=t('results.achievement.cleanRun',{time});
+ }else if(run.qualifying&&run.speed){
+  kicker=t('results.achievement.speed');main=t('results.achievement.speedRun',{quest,time});detail=name;
+ }else if(run.qualifying&&run.autonomy){
+  kicker=t('results.achievement.autonomy');main=t('results.achievement.questName',{name,quest});detail=t('results.achievement.unaided',{time});
+ }
  return {kicker,main,detail,ch,pos,total:range.count,solved,run,secs,canonicalNumber,canonicalTotal:canonicalQuestList().length};
 }
 function renderSuccessAchievement(){
@@ -1698,36 +2567,6 @@ function renderSuccessAchievement(){
  if(k)k.textContent=a.kicker;if(m)m.textContent=a.main;if(d)d.textContent=a.detail;
 }
 
-function shareCardCanvas(a){
- const canvas=document.createElement("canvas");canvas.width=1080;canvas.height=1350;const x=canvas.getContext("2d"),cx=540;
- const bg=x.createLinearGradient(0,0,0,1350);bg.addColorStop(0,"#07111d");bg.addColorStop(1,"#10233a");x.fillStyle=bg;x.fillRect(0,0,1080,1350);
- // deterministic star field
- x.fillStyle="#dffaff";for(let i=0;i<70;i++){const sx=(i*173+71)%1040+20,sy=(i*257+53)%1280+20,r=i%9===0?3:1.5;x.globalAlpha=.25+(i%5)*.12;x.beginPath();x.arc(sx,sy,r,0,Math.PI*2);x.fill()}x.globalAlpha=1;
- x.textAlign="center";x.fillStyle="#68e7ff";x.font="900 52px Arial";x.fillText("L U M E N",cx,125);
- x.fillStyle="#ffe3a1";x.shadowColor="rgba(255,210,100,.8)";x.shadowBlur=25;x.font="900 120px Arial";x.fillText("★",cx,300);x.shadowBlur=0;
- x.fillStyle="#68e7ff";x.font="900 30px Arial";x.fillText(a.kicker,cx,410);
- x.fillStyle="#f2fbff";x.font="900 58px Arial";wrapCanvasText(x,a.main,cx,495,900,70);
- x.fillStyle="#a9bfd0";x.font="700 30px Arial";wrapCanvasText(x,a.detail,cx,660,900,42);
- x.strokeStyle="rgba(104,231,255,.35)";x.lineWidth=2;x.strokeRect(105,790,870,210);
- x.fillStyle="#f2fbff";x.font="900 44px Arial";x.fillText("Quête "+(a.canonicalNumber??levelIndex+1)+" / "+(a.canonicalTotal??campaignQuestCount()),cx,860);
- x.fillStyle="#68e7ff";x.font="800 32px Arial";x.fillText((a.ch?.name||"Constellation")+" · "+a.pos+"/"+a.total,cx,920);
- x.fillStyle="#a9bfd0";x.font="700 28px Arial";x.fillText("◷ "+formatDuration(a.secs)+(a.run.noHint?"   ·   Sans indice":""),cx,970);
- x.fillStyle="#eefaff";x.font="800 32px Arial";x.fillText("Peux-tu rallumer le ciel ?",cx,1120);
- x.fillStyle="#7891a5";x.font="700 24px Arial";x.fillText(location.host,cx,1190);
- return canvas;
-}
-function wrapCanvasText(ctx,text,x,y,maxWidth,lineHeight){const words=String(text).split(" ");let line="",yy=y;for(const w of words){const test=line?line+" "+w:w;if(ctx.measureText(test).width>maxWidth&&line){ctx.fillText(line,x,yy);line=w;yy+=lineHeight}else line=test}if(line)ctx.fillText(line,x,yy)}
-async function shareLumenResult(){
- const a=successAchievement(),url=lumenShareUrl(),text="✦ LUMEN · "+a.kicker+"\n"+a.main+"\n"+a.detail+"\n\nPeux-tu rallumer le ciel ?";
- let method="copy";
- try{
-  const canvas=shareCardCanvas(a),blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png")),file=blob?new File([blob],"lumen-quete-"+(a.canonicalNumber??levelIndex+1)+".png",{type:"image/png"}):null;
-  if(navigator.share&&file&&navigator.canShare?.({files:[file]})){await navigator.share({title:"Ma réussite LUMEN",text,url,files:[file]});method="native_image"}
-  else if(navigator.share){await navigator.share({title:"Ma réussite LUMEN",text,url});method="native"}
-  else{await navigator.clipboard.writeText(text+"\n"+url);showShareToast("Résultat copié — prêt à partager")}
- }catch(err){if(err?.name==="AbortError")return;try{await navigator.clipboard.writeText(text+"\n"+url);showShareToast("Résultat copié — prêt à partager")}catch(_){}}
- trackAttemptEvent("result_shared",{method,ref:lumenReferralCode(),achievement:a.kicker});
-}
 captureReferral();
 
 let lumenProgress=loadLumenProgress(),usedHintThisGame=false,questStarted=true,questFailed=false;
@@ -1825,8 +2664,8 @@ function maybeShowReturnWelcome(){
  localStorage.setItem(key,today);
  const toast=document.getElementById("returnToast"),copy=document.getElementById("returnToastCopy"),stars=document.getElementById("returnToastStars");if(!toast)return;
  const status=dailyState(lumenProgress.daily.dates,today),streak=status.streak,cycle=cycleDay(streak);
- if(!DAILY_LIGHT_STREAK_ENABLED){copy.textContent="Reprends ton exploration du ciel là où tu l’as laissée.";stars.hidden=true;toast.hidden=false;const close=()=>{toast.classList.add("hide");setTimeout(()=>toast.hidden=true,260)};setTimeout(close,5200);return}
- copy.textContent=status.done?"Ta progression est bien enregistrée.":status.grace?"Ta Série de lumière est protégée aujourd’hui. Joue pour la continuer.":"Reprends ton exploration du ciel là où tu l’as laissée.";
+ if(!DAILY_LIGHT_STREAK_ENABLED){copy.textContent=t('return.explore');stars.hidden=true;toast.hidden=false;const close=()=>{toast.classList.add("hide");setTimeout(()=>toast.hidden=true,260)};setTimeout(close,5200);return}
+ copy.textContent=t(status.done?'return.saved':status.grace?'return.protected':'return.explore');
  stars.textContent="✦".repeat(cycle)+"·".repeat(7-cycle);toast.hidden=false;
  const close=()=>{toast.classList.add("hide");setTimeout(()=>toast.hidden=true,260)};setTimeout(close,5200);
 }
@@ -1882,7 +2721,7 @@ async function pushApi(action,extra={}){
  }catch(e){console.warn("LUMEN push",e)}
 }
 async function enableLumenPush(){
- if(!("Notification"in window)||!("PushManager"in window)){showRewardToast("Rappels non disponibles sur cet appareil");return}
+ if(!("Notification"in window)||!("PushManager"in window)){showRewardToast(t('push.remindersUnsupported'));return}
  const optin=document.getElementById("pushOptin");
  // Close LUMEN's prompt before Android takes over, so it cannot reappear behind the system dialog.
  optin.hidden=true;
@@ -1892,8 +2731,8 @@ async function enableLumenPush(){
  try{
   const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
   if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushKey(LUMEN_PUSH_PUBLIC_KEY)});
-  await pushApi("subscribe",{subscription:sub.toJSON(),social_enabled:true});localStorage.setItem("lumenPushChoice","enabled");showRewardToast("Notifications LUMEN activées ✦");
- }catch(e){console.warn("LUMEN push subscribe",e);localStorage.removeItem("lumenPushChoice");showRewardToast("Impossible d’activer le rappel pour le moment")}
+  await pushApi("subscribe",{subscription:sub.toJSON(),social_enabled:true});localStorage.setItem("lumenPushChoice","enabled");showRewardToast(t('push.enabled'));
+ }catch(e){console.warn("LUMEN push subscribe",e);localStorage.removeItem("lumenPushChoice");showRewardToast(t('push.enableFailed'))}
 }
 async function markLumenSeen(){if(localStorage.getItem("lumenPushChoice")!=="enabled")return;const sub=await currentPushSubscription();if(sub){await pushApi("subscribe",{subscription:sub.toJSON(),social_enabled:true});pushApi("seen",{endpoint:sub.endpoint})}}
 function maybeOfferPush(){if(solvedCount()<3||localStorage.getItem("lumenPushChoice"))return;if(!("Notification"in window)||Notification.permission==="denied")return;document.getElementById("pushOptin").hidden=false}
@@ -1922,13 +2761,15 @@ function askChallengeName(){
  });
 }
 function socialChallengeUrl(id){const u=new URL(location.origin+location.pathname);u.searchParams.set("challenge",id);return u.toString()}
-function configureVictoryChallenge({priorPerformance,run,snapshot,firstCompletion,supported=true}){
+// #889: Défier follows the confirmed qualification of this run (first win or
+// replay); the snapshot records its provenance and never claims a first play.
+function configureVictoryChallenge({priorPerformance,run,snapshot,firstCompletion,supported=true,cooldownMs=0}){
  const socialEligibility=challengeEligibility({priorPerformance,run,firstCompletion});
- lastChallengeOffer=supported&&socialEligibility.canChallenge?{eligibility:socialEligibility,snapshot}:null;
+ lastChallengeOffer=supported&&socialEligibility.canChallenge?{eligibility:socialEligibility,snapshot:{...snapshot,firstPlay:socialEligibility.firstPlay,qualifying:true}}:null;
  const shareBtn=document.getElementById('successShare'),remarkable=document.getElementById('remarkableChallenge'),reason=document.getElementById('successChallengeReason');
- const explanation=!supported?'Les défis ne sont pas disponibles dans cette version.':!socialEligibility.canChallenge?'Un défi se crée uniquement après une première réussite, sans rejeu.':'';
+ const explanation=!supported?t('challenge.unsupported'):!socialEligibility.canChallenge?t('challenge.needsQualifying')+(cooldownMs>0?' '+localizedBadgeCooldown(cooldownMs)+'.':''):'';
  if(shareBtn){shareBtn.hidden=!socialEligibility.canChallenge;shareBtn.disabled=!supported;shareBtn.classList.toggle('remarkable',supported&&socialEligibility.remarkable);shareBtn.title=explanation}
- if(remarkable)remarkable.hidden=!supported||!socialEligibility.remarkable;
+ if(remarkable){remarkable.hidden=!supported||!socialEligibility.remarkable;const title=remarkable.querySelector?.('strong');if(title)title.textContent=socialEligibility.firstPlay?'✦ MAÎTRISE DU PREMIER COUP !':'✦ MAÎTRISE EN REJEU QUALIFIANT'}
  if(reason){reason.hidden=!explanation;reason.textContent=explanation}
 }
 let challengeCreationPending=false;
@@ -1939,59 +2780,88 @@ async function createSocialChallengeFromSuccess(){
   const name=await askChallengeName();if(!name||lastChallengeOffer!==offer)return;
   if(!offer.url){
    const created=await challengeClient.create(offer.snapshot),id=created?.challenge_id;if(!id)throw new Error("missing_challenge_id");
-   offer.url=socialChallengeUrl(id);trackLumenEvent("challenge_created",offer.snapshot.questId,{remarkable:!!offer.eligibility.remarkable});
+   offer.url=socialChallengeUrl(id);offer.challengeId=id;trackLumenEvent("challenge_created",offer.snapshot.questId,{remarkable:!!offer.eligibility.remarkable,run_kind:offer.snapshot.firstPlay===false?'replay':'first',stable_quest_id:offer.snapshot.stableQuestId??null,quest_ordinal:offer.snapshot.questOrdinal??null,grid_revision:offer.snapshot.gridRevision??0});
   }
   if(lastChallengeOffer!==offer)return;
-  pendingChallengeUrl=offer.url;
-  const copy=document.getElementById("challengeShareCopy");copy.textContent=offer.eligibility.remarkable?"✦ Maîtrise du premier coup. À ton ami de relever le défi !":"Ta première performance est figée. À ton ami de faire mieux en une tentative.";
+  pendingChallengeUrl=offer.url;pendingChallengeId=offer.challengeId||null;
+  const sendFriend=document.getElementById("challengeSendFriend");if(sendFriend)sendFriend.hidden=!lumenUser||!pendingChallengeId;
+  const copy=document.getElementById("challengeShareCopy");const firstPlay=offer.snapshot.firstPlay!==false;copy.textContent=offer.eligibility.remarkable?(firstPlay?"✦ Maîtrise du premier coup. À ton ami de relever le défi !":"✦ Maîtrise sur un rejeu qualifiant. À ton ami de relever le défi !"):(firstPlay?"Ta première performance est figée. À ton ami de faire mieux en une tentative.":"Ta performance de rejeu qualifiant est figée. À ton ami de faire mieux en une tentative.");
   const modal=document.getElementById("challengeShareModal");modal.hidden=false;
   const qr=document.getElementById("challengeQr");if(qr){qr.replaceChildren();if(typeof window.QRCode==="function")new window.QRCode(qr,{text:pendingChallengeUrl,width:220,height:220,correctLevel:window.QRCode.CorrectLevel.M});else qr.textContent="QR code indisponible : utilise Copier le lien.";}
   maybeOfferSocialPush();
- }catch(e){console.warn("challenge create",e);showRewardToast("Impossible de créer le défi pour le moment")}
+ }catch(e){console.warn("challenge create",e);showRewardToast(e?.message==='challenge_replay_unavailable'?"Défier depuis un rejeu sera possible après la mise à jour du serveur":"Impossible de créer le défi pour le moment")}
  finally{challengeCreationPending=false}
 }
 async function sharePendingChallenge(){
- if(!pendingChallengeUrl)return;const text="Je te défie sur LUMEN. Tu as une tentative pour faire mieux !";
- try{if(navigator.share){await navigator.share({title:"Défi LUMEN",text,url:pendingChallengeUrl});trackAttemptEvent("challenge_share_completed",{method:"native"})}else{await navigator.clipboard.writeText(text+"\n"+pendingChallengeUrl);showShareToast("Lien du défi copié")}}catch(e){if(e?.name!=="AbortError")console.warn("challenge share",e)}
+ if(!pendingChallengeUrl)return;const text=t("share.challengeText");
+ try{if(navigator.share){await navigator.share({title:t("share.challengeTitle"),text,url:pendingChallengeUrl});trackAttemptEvent("challenge_share_completed",{method:"native"})}else{await navigator.clipboard.writeText(text+"\n"+pendingChallengeUrl);showShareToast(t("share.challengeCopied"))}}catch(e){if(e?.name!=="AbortError")console.warn("challenge share",e)}
 }
-async function copyPendingChallenge(){if(!pendingChallengeUrl)return;await navigator.clipboard.writeText(pendingChallengeUrl);showShareToast("Lien du défi copié");trackAttemptEvent("challenge_share_completed",{method:"copy"})}
+async function copyPendingChallenge(){if(!pendingChallengeUrl)return;await navigator.clipboard.writeText(pendingChallengeUrl);showShareToast(t("share.challengeCopied"));trackAttemptEvent("challenge_share_completed",{method:"copy"})}
 function maybeOfferSocialPush(){
  if(localStorage.getItem("lumenPushChoice")==="enabled"||!("Notification"in window)||Notification.permission==="denied")return;
- const box=document.getElementById("pushOptin");if(!box)return;box.querySelector("h2").textContent="Préviens-moi quand mon défi est relevé";box.querySelector("p").textContent="Active les notifications pour découvrir quand quelqu’un termine ton défi.";box.hidden=false;
-}
-function challengePerformanceHtml(name,duration,autonomy,mastery){
- const badge=mastery?"✦ Maîtrise":autonomy?"🧠 Autonome":"Avec aide";return '<div class="challenge-result-player"><strong>'+escapeHtml(name)+'</strong><span>'+badge+' · '+formatDuration(Number(duration)||0)+'</span></div>';
+ const box=document.getElementById("pushOptin");if(!box)return;box.querySelector("h2").textContent=t('push.challengeTitle');box.querySelector("p").textContent=t('push.challengeCopy');box.hidden=false;
 }
 function escapeHtml(v){const d=document.createElement("div");d.textContent=String(v??"");return d.innerHTML}
+// #896 duel presentation (lists and detail card share one context).
+let myChallengeRows=[],lastFriendInbox=null,duelReturnFocus=null;const receivedDuels=new Map();
+function duelContext(extra={}){return {t,formatDuration,questLabel:row=>row?challengeQuestLabel(row):'',currentRevision:row=>{const id=row?.stable_quest_id;if(!id)return NaN;try{return canonicalQuestById(id)?.gridRevision??0}catch{return NaN}},...extra}}
+function showDuelCard(duel,{linkFlow=false}={}){
+ const modal=document.getElementById("challengeResultModal");if(!modal||!duel)return;
+ document.getElementById("challengeResultTitle").textContent=t("duel.result");
+ document.getElementById("challengeResultBody").innerHTML=renderDuelCard(duel,duelContext());
+ const close=document.getElementById("challengeResultClose"),copy=document.getElementById("challengeResultCopy"),home=document.getElementById("challengeResultHome");
+ if(home)home.hidden=!linkFlow;if(close)close.hidden=linkFlow;
+ if(copy){copy.hidden=duel.role!=='sender'||!duel.challengeId;copy.dataset.copyLink=duel.challengeId||''}
+ if(!linkFlow){const reshare=document.getElementById("challengeResultReshare");if(reshare)reshare.hidden=true}
+ duelReturnFocus=linkFlow?null:document.activeElement;
+ modal.hidden=false;(linkFlow?home:close)?.focus({preventScroll:true});
+}
+function closeDuelCard(){document.getElementById("challengeResultModal").hidden=true;duelReturnFocus?.focus?.({preventScroll:true});duelReturnFocus=null}
+async function copyDuelLink(id){
+ try{await navigator.clipboard.writeText(socialChallengeUrl(id));showShareToast(t("duel.linkCopied"))}
+ catch{void lumenShare.text({title:t("duel.copyLink"),text:"",url:socialChallengeUrl(id)})}
+}
+function handleDuelAction(event){
+ const open=event.target.closest("[data-duel-open]"),copy=event.target.closest("[data-copy-link]");
+ if(open){const [id,index]=open.dataset.duelOpen.split("|"),row=myChallengeRows.find(r=>r.challenge_id===id),p=row?.participants?.[Number(index)];if(row&&p)showDuelCard(duelFromSentRow(row,p));return}
+ if(copy)void copyDuelLink(copy.dataset.copyLink);
+}
 async function showSocialChallengeResult(data){
  if(!data)return;const modal=document.getElementById("challengeResultModal"),title=document.getElementById("challengeResultTitle"),body=document.getElementById("challengeResultBody");
- const participant={status:data.participant_status,duration_seconds:data.participant_duration_seconds,autonomy:data.participant_autonomy,speed:data.participant_speed,mastery:data.participant_mastery,assistance_used:data.participant_assistance_used};
- const source={duration_seconds:data.source_duration_seconds,autonomy:data.source_autonomy,speed:data.source_speed,mastery:data.source_mastery,assistance_used:data.source_assistance_used};
- const cmp=compareChallenge(source,participant);title.textContent=cmp?.headline||"Défi terminé";
- body.innerHTML='<div class="challenge-result-versus">'+challengePerformanceHtml(data.sender_display_name,source.duration_seconds,source.autonomy,source.mastery)+challengePerformanceHtml(data.participant_display_name||challengeDisplayName(),participant.duration_seconds,participant.autonomy,participant.mastery)+'</div><div class="challenge-result-detail">'+escapeHtml(cmp?.detail||"")+'</div>';
+ // #896: one duel card (verdict, both times, gap) with the existing #18 rule.
+ showDuelCard(duelFromChallenge({...data,participant_display_name:data.participant_display_name||challengeDisplayName()}),{linkFlow:true});
  const reshare=document.getElementById("challengeResultReshare"),canPass=data.participant_status==="completed"&&!data.previously_played;
  if(reshare){reshare.hidden=!canPass;if(canPass)reshare.classList.toggle("remarkable",!!data.participant_mastery)}
- if(canPass)lastChallengeOffer={eligibility:{firstPlay:true,remarkable:!!data.participant_mastery,canChallenge:true},snapshot:challengeSnapshot({quest:resolveChallengeQuest(data),seconds:data.participant_duration_seconds,run:{autonomy:data.participant_autonomy,speed:data.participant_speed,mastery:data.participant_mastery},assistanceUsed:data.participant_assistance_used})};
- modal.hidden=false;trackLumenEvent("challenge_result_viewed",data.puzzle_id,{status:data.participant_status});
+ if(canPass)lastChallengeOffer={eligibility:{firstPlay:true,remarkable:!!data.participant_mastery,canChallenge:true},snapshot:challengeSnapshot({quest:resolveChallengeQuest(data),seconds:data.participant_duration_seconds,run:{autonomy:data.participant_autonomy,speed:data.participant_speed,mastery:data.participant_mastery,qualifying:true},assistanceUsed:data.participant_assistance_used,firstPlay:true})};
+ trackLumenEvent("challenge_result_viewed",data.puzzle_id??null,{status:data.participant_status,stable_quest_id:data.stable_quest_id??null,grid_revision:data.grid_revision??0});
 }
 async function finishSocialChallenge(status){
+ if(socialChallenge?.daily)return finishDaily(status);
  const seconds=activeGameSeconds(),assisted=!!attemptEngine.snapshot()?.assistanceUsed,run=performanceAttempt({questIndex:activeQuestOrdinal()-1,seconds,assistanceUsed:assisted,mistakeCommitted:!!attemptEngine.snapshot()?.mistakeCommitted});
  try{await challengeClient.finish(socialChallenge.challenge_id,{status,durationSeconds:seconds,autonomy:run.autonomy,speed:run.speed,mastery:run.mastery,assistanceUsed:assisted,gridRevision:socialChallenge.grid_revision??0});await pushApi("challenge_result",{challenge_id:socialChallenge.challenge_id});socialChallenge=await challengeClient.get(socialChallenge.challenge_id);await showSocialChallengeResult(socialChallenge)}catch(e){console.warn("challenge finish",e);showRewardToast("Résultat enregistré localement ; synchronisation à réessayer")}
 }
 function celebrateSocialChallengeSuccess(){
- if(celebrated)return;trackAttemptEvent("attempt_completed",{outcome:"success",social_challenge:true,hint_uses:hintUsesThisGame,verify_uses:verifyUsesThisGame,auto_marking_used:!!autoUsedThisGame});celebrated=true;attemptEngine.complete();clearInterval(timer);clock();board.classList.add("win");trackAttemptEvent("challenge_completed",{duration_seconds:activeGameSeconds(),assisted:!!attemptEngine.snapshot()?.assistanceUsed});finishSocialChallenge("completed");
+ if(celebrated)return;
+ if(socialChallenge?.daily){celebrated=true;attemptEngine.complete();clearInterval(timer);clock();board.classList.add("win");finishSocialChallenge("completed");return}trackAttemptEvent("attempt_completed",{outcome:"success",social_challenge:true,hint_uses:hintUsesThisGame,verify_uses:verifyUsesThisGame,auto_marking_used:!!autoUsedThisGame});celebrated=true;attemptEngine.complete();clearInterval(timer);clock();board.classList.add("win");trackAttemptEvent("challenge_completed",{duration_seconds:activeGameSeconds(),assisted:!!attemptEngine.snapshot()?.assistanceUsed});finishSocialChallenge("completed");
 }
 async function loadMyChallenges(){
  try{
   const rows=await challengeClient.sent(),list=document.getElementById("myChallengesList"),badge=document.getElementById("challengeUnreadBadge");let unread=0;
-  list.innerHTML=(rows||[]).length?(rows||[]).map(row=>{unread+=Number(row.unread_count)||0;const parts=Array.isArray(row.participants)?row.participants:[];const source={duration_seconds:row.source_duration_seconds,autonomy:row.source_autonomy,mastery:row.source_mastery};return '<div class="challenge-list-item" data-challenge-id="'+row.challenge_id+'"><div class="challenge-list-head"><strong>Quête '+row.puzzle_id+'</strong><span>'+parts.length+' participant'+(parts.length>1?"s":"")+'</span></div><small>Ta référence · '+formatDuration(row.source_duration_seconds)+(row.source_mastery?" · ✦ Maîtrise":row.source_autonomy?" · 🧠 Autonomie":"")+'</small>'+parts.map(p=>{const cmp=compareChallenge(source,{status:p.status,duration_seconds:p.duration_seconds,autonomy:p.autonomy,mastery:p.mastery});const ownerOutcome=cmp?.winner==="source"?"🏆 Victoire":cmp?.winner==="participant"?"Défaite":"Égalité";return '<div class="challenge-participant"><span>'+escapeHtml(p.name)+'</span><span><strong>'+ownerOutcome+'</strong> · '+(p.status==="abandoned"?"abandon":formatDuration(p.duration_seconds)+(p.mastery?" · ✦":p.autonomy?" · 🧠":" · aide"))+'</span></div>'}).join("")+'</div>'}).join(""):'<p>Aucun défi envoyé pour le moment.</p>';
+  myChallengeRows=rows||[];for(const row of myChallengeRows)unread+=Number(row.unread_count)||0;
+  // #896: one duel row per participant (verdict, both times, gap).
+  list.innerHTML=renderMyChallenges(myChallengeRows,duelContext({canSendFriend:!!lumenUser}));
   if(badge){badge.hidden=!unread;badge.textContent=unread||""}
+  void refreshFriendsBadge();
   return rows||[];
  }catch(e){console.warn("challenge inbox",e);return []}
 }
-async function openMyChallenges(focusId=null){
- const rows=await loadMyChallenges();document.getElementById("myChallengesModal").hidden=false;
- if(focusId)document.querySelector('[data-challenge-id="'+CSS.escape(focusId)+'"]')?.scrollIntoView({block:"center"});
+async function openMyChallenges(focusId=null,{duel=false}={}){
+ // #925: the pause holds while the list loads, after the previous menu stepped aside.
+ const loaded=menuPause.hold();let rows;
+ try{rows=await loadMyChallenges();document.getElementById("myChallengesModal").hidden=false}finally{loaded()}
+ if(focusId)document.querySelector('#myChallengesList [data-challenge-id="'+CSS.escape(focusId)+'"]')?.scrollIntoView({block:"center"});
+ // #896: a result notification opens the latest finished duel of that challenge.
+ if(duel&&focusId){const row=(rows||[]).find(r=>r.challenge_id===focusId),index=(row?.participants||[]).findIndex(p=>["completed","abandoned"].includes(p?.status));if(index>=0)showDuelCard(duelFromSentRow(row,row.participants[index]))}
  const unread=(rows||[]).filter(r=>Number(r.unread_count)>0);for(const row of unread)await challengeClient.markRead(row.challenge_id);
  if(unread.length)loadMyChallenges();
 }
@@ -2001,16 +2871,804 @@ async function bootstrapSocialChallenge(){
   socialChallenge=await challengeClient.get(id);if(!socialChallenge)throw new Error("not_found");
   const quest=resolveChallengeQuest(socialChallenge);canonicalActiveQuest=quest.legacyIndex===null?quest:null;
   levelIndex=legacyIndexForActiveChallenge(socialChallenge);replayMode=false;
-  if(["COMPLETED","ABANDONED"].includes(socialChallenge.participant_status)){init();showSocialChallengeResult(socialChallenge);return false}
-  const intro=document.getElementById("challengeIntro"),copy=document.getElementById("challengeIntroCopy");copy.textContent=socialChallenge.sender_display_name+" te défie sur la quête "+quest.ordinal+". Sa performance sera révélée après ta tentative.";intro.hidden=false;
-  return await new Promise(resolve=>{document.getElementById("challengeStart").onclick=async()=>{const name=await askChallengeName();if(!name)return;try{const previouslyPlayed=questIsCompleted(lumenProgress,quest.id);await challengeClient.start(id,previouslyPlayed,socialChallenge.grid_revision??0);intro.hidden=true;trackAttemptEvent("challenge_started",{previously_played:previouslyPlayed});resolve(true)}catch(e){console.warn("challenge start",e);showRewardToast("Impossible de démarrer le défi")}};document.getElementById("challengeLeave").onclick=()=>{location.href=location.pathname}});
- }catch(e){console.warn("challenge load",e);showRewardToast("Ce défi n’est plus disponible");socialChallenge=null;return true}
+  if(challengeAttemptClosed(socialChallenge.participant_status)){init();showSocialChallengeResult(socialChallenge);return false}
+  const intro=document.getElementById("challengeIntro"),copy=document.getElementById("challengeIntroCopy"),startButton=document.getElementById("challengeStart");
+  // #888: an attempt already started never restarts from a blank clock.
+  const loadedAt=Date.now(),local=attemptEngine.peek();
+  const plan=challengeResumePlan({participantStatus:socialChallenge.participant_status,participantStartedAt:socialChallenge.participant_started_at,serverNow:socialChallenge.server_now,localAttempt:local?.mode==='challenge'&&local.challengeId===id});
+  let text=t('challengeIntro.copy',{name:socialChallenge.sender_display_name,quest:quest.ordinal});
+  if(socialChallenge.source_first_play===false)text+=" "+t('challengeIntro.replay');
+  startButton.hidden=false;startButton.textContent=t(plan.kind==='fresh'?'challengeIntro.start':'challengeIntro.resume');
+  if(plan.kind==='elapsed')text+=" "+t('challengeIntro.elapsed',{time:formatDuration(Math.floor(plan.elapsedMs/1000))});
+  if(plan.kind==='blocked'){text+=" "+t('challengeIntro.blocked');startButton.hidden=true}
+  copy.textContent=text;intro.hidden=false;
+  // A first visit through a challenge link explains the rules before the one-shot starts.
+  const rules=document.getElementById("challengeRules");if(rules){rules.hidden=tutorialCompletedProof();document.getElementById("challengeRulesOpen").onclick=()=>document.getElementById("tutorialHelp")?.click()}
+  return await new Promise(resolve=>{document.getElementById("challengeStart").onclick=async()=>{const name=await askChallengeName();if(!name)return;try{if(plan.kind==='elapsed')challengeResumeElapsedMs=plan.elapsedMs+Math.max(0,Date.now()-loadedAt);const previouslyPlayed=questIsCompleted(lumenProgress,quest.id);await challengeClient.start(id,previouslyPlayed,socialChallenge.grid_revision??0);intro.hidden=true;trackAttemptEvent("challenge_started",{previously_played:previouslyPlayed});resolve(true)}catch(e){console.warn("challenge start",e);showRewardToast("Impossible de démarrer le défi")}};document.getElementById("challengeLeave").onclick=()=>{location.href=location.pathname}});
+ }catch(e){console.warn("challenge load",e);showRewardToast(t('challengeIntro.unavailable'));socialChallenge=null;return true}
 }
 
 const COLORS=["#efb37e","#91b5ed","#b4a0db","#a9d692","#ff8267","#ddd9d2","#e5ef83","#bdb6a0","#a9d7d3"];
 const TERRITORY_COLORS=["#46c7e8","#6d8fe8","#8b70d7","#49b49b","#d38a54","#b55f86","#67a6bf","#7e9c69","#a8875b"];
 let n=6,puz,state,hist=[],start,timer,last={},hi=null,proofs={},hintStage=0,hintFocus=null,celebrated=false,hintUsesThisGame=0,mistakesThisGame=0,verifyUsesThisGame=0,verifyPending=null,autoUsedThisGame=false,replayMode=false,levelIndex=Math.min(sequentialSolvedCount,campaignQuestCount()-1),learningReplayReturn=null,endgamePending=false,adventurePending=null;
-let socialChallenge=null,lastChallengeOffer=null,pendingChallengeUrl="";
+let socialChallenge=null,lastChallengeOffer=null,pendingChallengeUrl="",pendingChallengeId=null,challengeResumeElapsedMs=0;
+
+// #882 Défi du jour. A daily run is an isolated challenge run (socialChallenge
+// with daily:true): it inherits every campaign/ranking/learning guard of #18.
+// Only the intro, the server submission and the official clock differ.
+const dailyClient=createDailyClient(lumenSupabase),DAILY_PENDING_KEY='lumenDailyPendingV1';
+// Recette +851 (PR #1111): the Défis dot follows the same official completion as the
+// Défis screen. A day board already read there (my_run finished or abandoned, never a
+// training) marks today as done for this account; no extra request.
+{const readBoard=dailyClient.board;dailyClient.board=day=>{const owner=lumenUser?.id;return readBoard(day).then(board=>{noteOfficialDaily(board,owner);return board})}}
+const dailyGuest=createDailyGuestClient(lumenSupabase,{storage:localStorage,locks:navigator.locks,crypto:window.crypto});
+let claimingDailyGuest=false;
+let dailyGuestEmailDay=null;
+const DAILY_GUEST_SIGNUP='lumenDailyGuestSignupV1';
+if(!previewDay){
+ const url=new URL(location.href), day=url.searchParams.get('daily_signup');
+ if(day&&/^\d{4}-\d{2}-\d{2}$/.test(day)&&url.searchParams.has('lumen_confirm')&&url.searchParams.get('type')==='signup'){
+  try{localStorage.setItem(DAILY_GUEST_SIGNUP,day)}catch{}
+  url.searchParams.delete('daily_signup');
+  history.replaceState(history.state,'',url.pathname+url.search+url.hash);
+ }
+}
+function beginGuestDaily(challenge=socialChallenge){
+ if(!challenge?.guestEligible||challenge.forfeited)return Promise.resolve(null);
+ return challenge.guestRun??=(dailyGuest.begin(challenge.day).then(result=>{
+  if(result?.status==='rollover'&&challenge===socialChallenge)location.reload();
+  return result;
+ }).catch(()=>null));
+}
+async function recordGuestDailyEvent(action,columns=null,challenge=socialChallenge){
+ if(!challenge?.guestEligible||challenge.forfeited)return null;
+ if((await beginGuestDaily(challenge))?.status!=='started')return null;
+ return dailyGuest.event(challenge.day,action,columns);
+}
+function guestDailyAssistance(kind,apply){
+ const challenge=socialChallenge;
+ if(!challenge?.guestEligible||challenge.forfeited)return false;
+ if(challenge.assistancePending)return true;
+ if(!ensureAttemptStarted())return true;
+ challenge.assistancePending=true;
+ const applyIfCurrent=()=>{if(challenge===socialChallenge&&!celebrated)apply()};
+ void recordGuestDailyEvent(kind,null,challenge).then(result=>{
+  if(result?.status!=='started'){challenge.forfeited=true;dailyGuest.forfeit(challenge.day)}
+  applyIfCurrent();
+ }).catch(()=>{
+  challenge.forfeited=true;
+  try{dailyGuest.forfeit(challenge.day)}catch{}
+  applyIfCurrent();
+ }).finally(()=>{challenge.assistancePending=false});
+ return true;
+}
+function guestDailyClock(action){
+ const challenge=socialChallenge;
+ if(!challenge?.guestEligible||challenge.forfeited)return;
+ void recordGuestDailyEvent(action,null,challenge).catch(()=>{
+  // Without an acknowledged pause/resume, the locally displayed time may not
+  // match the verified run. Keep the board available and avoid claiming it.
+  challenge.forfeited=true;
+  try{dailyGuest.forfeit(challenge.day)}catch{}
+ });
+}
+async function retryGuestClaims(){
+ const owner=lumenUser?.id;
+ if(!owner||!cloudProfileReady||authSessionPending||claimingDailyGuest||previewDay)return;
+ const isCurrent=()=>lumenUser?.id===owner&&!authSessionPending&&cloudProfileReady;
+ claimingDailyGuest=true;
+ try{
+  const bound=localStorage.getItem(DAILY_GUEST_SIGNUP);
+  const requested=dailyGuest.requestedClaims();
+  const days=bound?[...new Set([...requested,bound])].sort():requested;
+  for(const day of days){
+   let run=await dailyGuest.claim(day,owner,isCurrent);
+   if(!run&&day===bound&&isCurrent())run=await dailyGuest.claimBound(day);
+   if(!isCurrent())return;
+   if(day===bound&&run)localStorage.removeItem(DAILY_GUEST_SIGNUP);
+   if(run?.status==='completed'){
+    const board=await dailyClient.board(day).catch(()=>null);
+    if(isCurrent())showDailyResult({run,board});
+   }else if(run)showRewardToast(t(run.status==='already_played'?'daily.discoveryAlreadyPlayed':'daily.discoveryUnavailable'));
+  }
+ }catch{
+  // The request and account binding remain available for reconnection or
+  // nickname completion.
+ }finally{claimingDailyGuest=false}
+}
+let dailyRecaps=null,dailyMorning=null;
+// The morning recap (V2) goes first; the recap or Monday closure is woken once its
+// reads are over and again when it closes, so two pop-ups never stack.
+function wakeDailyPopups(){
+ if(!dailyMorning){void dailyRecaps?.wake();return}
+ void dailyMorning.wake().finally(()=>{if(!dailyMorning.open())void dailyRecaps?.wake()});
+}
+let dailyBannerTimer=null,dailyEntryRequest=0,dailyEntryTimer=null;
+// Measurement reuses the existing app_opened envelope (no new event name, no
+// new collection): surface=daily + daily_action. Disabled collection stays off.
+function trackDaily(action,extra={}){return trackLumenEvent('app_opened',null,{surface:'daily',daily_action:action,...extra})}
+const dailyLocale=()=>localePreference?.locale??'fr';
+const dailyDate=day=>formatDailyDate(day,dailyLocale());
+const dailyDuration=ms=>formatRemaining(ms,t);
+function dailyUrl(training=false,archive=null,catchup=null){const u=new URL(location.origin+location.pathname);u.searchParams.set('daily','1');if(training)u.searchParams.set('training','1');if(archive)u.searchParams.set('archive',archive);if(catchup)u.searchParams.set('catchup',catchup);u.searchParams.set('dailyScope','v2');return u.toString()}
+// #1003: one lumen_daily_today read per account and day (Free-first). The memo
+// lasts until the server's closing time, or 6 h while the challenge is closed.
+let dailyTodayMemo=null;
+function discoverDailyToday(owner){
+ const now=Date.now();
+ // An open challenge is the same for every account; a closed answer is re-read
+ // after sign-in because a preview capability may open it for that account.
+ if(dailyTodayMemo&&now<dailyTodayMemo.until&&(dailyTodayMemo.owner===owner||dailyTodayMemo.open||!dailyTodayMemo.settled))return dailyTodayMemo.promise;
+ const promise=dailyClient.discover();
+ const memo={owner,promise,until:now+6*3600e3};dailyTodayMemo=memo;
+ promise.then(today=>{
+  memo.settled=true;
+  const serverNow=Date.parse(today?.server_now);
+  const closesAt=today?.closes_at??(today?.day?dailyBounds(today.day).closesAt:null);
+  const left=Date.parse(closesAt)-serverNow;
+  if(Number.isFinite(left))memo.until=now+(left<=0?60_000:today.enabled?left:Math.min(left,6*3600e3));
+  if(today?.enabled&&left>0){memo.open=true;rememberDailyToday(today)}
+ },()=>{if(dailyTodayMemo===memo)dailyTodayMemo=null});
+ return promise;
+}
+// #1015: entering the daily reloads the page. An OPEN challenge is the same for
+// every account until its server closing time, so the answer just read in Mon
+// ciel / Social is reused for this tab (sessionStorage) instead of a sequential
+// lumen_daily_today before the board. The server stays the judge: begin/finish
+// check the day, and a closed, expired or missing entry falls back to the RPC.
+// Only an explicit hand-off (a tap on the chip / Mon ciel / Social entry less than
+// 30 s ago, consumed once) may reuse it; any other load reads the server.
+const DAILY_TODAY_KEY='lumenDailyTodayV1',DAILY_HANDOFF_KEY='lumenDailyHandoffV1',DAILY_TODAY_MARGIN_MS=60000,DAILY_HANDOFF_MS=30000;
+function handOffDaily(training=false,archive=null){
+ v2Rankings?.close();
+ if(previewDay){location.reload();return}
+ try{sessionStorage.setItem(DAILY_HANDOFF_KEY,String(Date.now()))}catch{}
+ // #1015 (recette 24/11 : 5-6 s par sens) : recharger la page relançait toute
+ // l'hydratation cloud (4-5 RPC de 1 à 2,5 s sur mobile). Le défi s'ouvre désormais
+ // dans la page, avec la session et le profil déjà vérifiés. Déjà dans un défi :
+ // le chemin historique (rechargement) est conservé.
+ if(socialChallenge||qaActive||typeof history?.pushState!=='function'){location.href=dailyUrl(training,archive);return}
+ void enterDailyInPage(training,archive);
+}
+let dailyTransition=false;
+let suspendedV2Daily=null;
+function suspendV2Daily(){
+ if(!socialChallenge?.daily)return;
+ pauseGameClock();
+ suspendedV2Daily={challenge:socialChallenge,quest:canonicalActiveQuest,index:levelIndex};
+ exitDailyMode();restoreCanonicalCampaignAttempt();init();refreshJourney();
+}
+async function openV2Daily(training=false,day=dailyQuestToday?.day,catchup=false){
+ v2Rankings?.conceal();
+ if(socialChallenge?.daily){
+  if(socialChallenge.day===day&&socialChallenge.training===training&&!!socialChallenge.catchup===catchup){updateAttemptUI();return}
+  suspendV2Daily();
+ }
+ pauseGameClock();menuPause?.release?.();pauseGameClock();
+ if(suspendedV2Daily&&suspendedV2Daily.challenge.attemptOwner!==lumenUser?.id)suspendedV2Daily=null;
+ if(suspendedV2Daily?.challenge.day===day&&suspendedV2Daily.challenge.training===training&&!!suspendedV2Daily.challenge.catchup===catchup){
+  const saved=suspendedV2Daily;suspendedV2Daily=null;
+  socialChallenge=saved.challenge;canonicalActiveQuest=saved.quest;levelIndex=saved.index;
+  document.body.classList.add('daily-mode');init();renderDailyBanner();refreshJourney();v2Shell.render();return;
+ }
+ const url=catchup?dailyUrl(false,null,day):dailyUrl(training,day&&day!==dailyQuestToday?.day?day:null);
+ history.pushState({lumenDaily:true},'',url);
+ // #1015/#1115: hand the challenge just read by Défis to the daily, as the V1 entry does,
+ // so a fresh lumen_daily_today is reused instead of read again.
+ try{sessionStorage.setItem(DAILY_HANDOFF_KEY,String(Date.now()))}catch{}
+ try{
+  const entered=await bootstrapDailyChallenge();
+  if(entered&&socialChallenge?.daily){init();renderDailyBanner();refreshJourney();v2Shell.render();return}
+ }catch{showRewardToast(t('daily.submitError'))}
+ if(socialChallenge?.daily)exitDailyMode();
+ restoreCanonicalCampaignAttempt();init();ensureV2Competition().open({preserve:true});
+}
+function returnV2DailyResult({preserve=false}={}){
+ const day=socialChallenge?.daily?socialChallenge.day:null;
+ if(socialChallenge?.daily&&!socialChallenge.training&&!socialChallenge.catchup)rememberDailyDone(socialChallenge.day);
+ exitDailyMode();restoreCanonicalCampaignAttempt();init();refreshJourney();
+ renderDailyChip(dailyQuestToday,lumenUser?.id);
+ suspendedV2Daily=null;
+ ensureV2Competition().invalidate();
+ ensureV2Competition().open({preserve,day:preserve?null:day});
+}
+async function enterDailyInPage(training=false,archive=null){
+ if(dailyTransition)return;
+ dailyTransition=true;
+ try{
+  pauseGameClock();menuPause?.release?.();pauseGameClock();clearInterval(timer);
+  const map=document.getElementById('mapModal');if(map&&!map.hidden){map.hidden=true;map.dataset.advanceOnClose=''}
+  history.pushState({lumenDaily:true},'',dailyUrl(training,archive));
+  const entered=await bootstrapDailyChallenge();
+  if(entered&&socialChallenge?.daily){restoreCanonicalCampaignAttempt();init();void refreshDailyEntry();void retryPendingDaily();refreshJourney();return}
+  // Unavailable or left from the intro: back to the campaign as a fresh boot would.
+  if(socialChallenge?.daily)exitDailyMode();else stripDailyUrl();
+  resumeCampaignAfterDaily();
+ }catch{if(socialChallenge?.daily)exitDailyMode();else stripDailyUrl();resumeCampaignAfterDaily();showRewardToast(t('v2.compAttemptSaveError'))}finally{dailyTransition=false}
+}
+function stripDailyUrl(){
+ const url=new URL(location.href);for(const key of ['daily','dailyLink','training','sky','archive','catchup','dailyScope'])url.searchParams.delete(key);
+ history.replaceState(null,'',url.pathname+url.search+url.hash);
+}
+// Leaves the daily mode exactly as the page restart used to: no daily state,
+// campaign quest chosen from progress, the stored attempt left to restore().
+function exitDailyMode(){
+ for(const id of ['dailyIntro','dailyResultModal','dailyWeekModal']){const el=document.getElementById(id);if(el)el.hidden=true}
+ dailyCelebration?.clear();
+ clearInterval(dailyBannerTimer);dailyBannerTimer=null;
+ const banner=document.getElementById('dailyBanner');if(banner)banner.hidden=true;
+ document.body.classList.remove('daily-mode');
+ socialChallenge=null;canonicalActiveQuest=null;replayMode=false;challengeResumeElapsedMs=0;
+ levelIndex=currentQuestPosition();
+ stripDailyUrl();
+}
+function resumeCampaignAfterDaily(){
+ restoreCanonicalCampaignAttempt();init();resumeHydratedCampaignSelection();
+ void refreshDailyEntry();refreshJourney();
+}
+function leaveDailyToSky(){
+ if(!socialChallenge?.daily){openJourneyMap(true);return}
+ exitDailyMode();resumeCampaignAfterDaily();openJourneyMap(true);
+}
+// Android/browser back from an in-page daily: leave it like the former page did.
+addEventListener('popstate',()=>{
+ const inDailyUrl=new URL(location.href).searchParams.has('daily');
+ if(inDailyUrl&&!socialChallenge?.daily){location.reload();return}
+ if(inDailyUrl||!socialChallenge?.daily)return;
+ const intro=document.getElementById('dailyIntro');
+ if(intro&&!intro.hidden){document.getElementById('dailyLeave')?.click();return}
+ exitDailyMode();resumeCampaignAfterDaily();
+});
+function rememberDailyToday(today){try{sessionStorage.setItem(DAILY_TODAY_KEY,JSON.stringify({today,receivedAt:Date.now()}))}catch{}}
+function cachedDailyToday(){
+ try{
+  const handoff=Date.now()-Number(sessionStorage.getItem(DAILY_HANDOFF_KEY));sessionStorage.removeItem(DAILY_HANDOFF_KEY);
+  if(!(handoff>=0&&handoff<DAILY_HANDOFF_MS))return null;
+  const cached=JSON.parse(sessionStorage.getItem(DAILY_TODAY_KEY)||'null'),today=cached?.today,age=Date.now()-Number(cached?.receivedAt);
+  if(!today?.enabled||!today.quest_id||!today.day||!(age>=0))return null;
+  const serverNow=Date.parse(today.server_now)+age;
+  if(!(Date.parse(today.closes_at)-serverNow>DAILY_TODAY_MARGIN_MS))return null;
+  return {...today,server_now:new Date(serverNow).toISOString()};
+ }catch{return null}
+}
+function seedDailyToday(today){
+ const left=Date.parse(today?.closes_at)-Date.parse(today?.server_now);
+ if(today?.enabled&&left>0)dailyTodayMemo={owner:lumenUser?.id,promise:Promise.resolve(today),until:Date.now()+left,open:true,settled:true};
+}
+// Local-only player state for the header chip: no extra RPC. The official run
+// itself stays server-owned; this only avoids inviting a finished player again.
+const DAILY_DONE_KEY='lumenDailyDoneV1';
+function dailyChipState(day,owner){
+ try{const done=JSON.parse(localStorage.getItem(DAILY_DONE_KEY)||'null');if(done?.day===day&&done?.owner===(owner||'guest'))return 'done'}catch{}
+ const pending=readPendingDaily();if(pending?.day===day)return 'done';
+ return 'open';
+}
+function rememberDailyDone(day){
+ try{if(day)localStorage.setItem(DAILY_DONE_KEY,JSON.stringify({day,owner:lumenUser?.id||'guest'}))}catch{}
+ // The header chip and the V2 Défis dot read the chip state: update it at once.
+ if(day&&dailyQuestToday?.day===day)renderDailyChip(dailyQuestToday,lumenUser?.id);
+}
+function noteOfficialDaily(board,owner){
+ const day=board?.day;
+ if(!day||!owner||owner!==lumenUser?.id||day!==dailyQuestToday?.day)return;
+ if(['completed','abandoned'].includes(board?.my_run?.status)&&dailyChipState(day,owner)!=='done')rememberDailyDone(day);
+}
+// Today's challenge as last read (memoized lumen_daily_today): the V2 Défis dot and
+// entry use it. #1115 lot 3: the V1 quest banner (#1049) is gone with the V1 interface.
+let dailyQuestToday=null;
+let dailyEntry=null;
+function renderDailyChip(today,owner){
+ if(today?.day){
+  const server=Date.parse(today.server_now);if(Number.isFinite(server))seasonalClockOffset=server-Date.now();
+  refreshSeasonalSkin(today.day);
+ }
+ // #1115 lot 7: no V1 header chip; the state feeds the Défis dot (D29) and the Jouer home.
+ const enabled=!!today?.enabled&&!socialChallenge;
+ if(!enabled){dailyEntry=null;v2Shell.render();return}
+ const state=dailyChipState(today.day,owner);
+ dailyEntry={hidden:false,state,day:today.day,label:t(state==='done'?'daily.chipDoneLabel':'daily.chipOpenLabel',{date:dailyDate(today.day)})};
+ v2Shell.render();
+}
+function refreshDailyDiscoveryIfVisible(){
+ if(document.visibilityState==='visible'&&navigator.onLine!==false)void refreshDailyEntry();
+}
+document.addEventListener('visibilitychange',refreshDailyDiscoveryIfVisible);
+window.addEventListener('pageshow',event=>{if(event.persisted)refreshDailyDiscoveryIfVisible()});
+window.addEventListener('online',refreshDailyDiscoveryIfVisible);
+async function refreshDailyEntry(){
+ clearTimeout(dailyEntryTimer);dailyEntryTimer=null;
+ const entry=document.getElementById('openDaily'),week=document.getElementById('openDailyWeek');
+ const request=++dailyEntryRequest,owner=lumenUser?.id;
+ if(!entry||socialChallenge)return;
+ const current=()=>request===dailyEntryRequest&&owner===lumenUser?.id&&!socialChallenge;
+ entry.onclick=()=>handOffDaily();
+ try{
+  const today=await discoverDailyToday(owner);
+  if(!current())return;
+  entry.hidden=!today?.enabled;
+  // #898/#1003: the same « already played » state in the header chip, Mon ciel and
+  // Social (which mirrors this text); no extra read, the daily screen stays the judge.
+  if(today?.enabled)document.getElementById('dailyEntryState').textContent=dailyChipState(today.day,owner)==='done'
+   ?t('daily.entryDone',{date:dailyDate(today.day)})
+   :t('daily.entryDate',{date:dailyDate(today.day),duration:dailyDuration(Date.parse(today.closes_at)-Date.parse(today.server_now))});
+  if(week){week.hidden=!today?.enabled||!lumenUser;week.onclick=()=>openDailyWeek(today.day,'quests')}
+  renderDailyChip(today,owner);
+  dailyQuestToday=today;
+  wakeDailyPopups();
+ }catch{if(current()){entry.hidden=true;if(week)week.hidden=true;renderDailyChip(null,owner);dailyQuestToday=null}}
+ finally{
+  if(current()){
+   const expiry=dailyTodayMemo?.until??Date.now()+60_000;
+   dailyEntryTimer=setTimeout(refreshDailyDiscoveryIfVisible,Math.max(1_000,expiry-Date.now()));
+  }
+ }
+}
+function renderDailyBanner(){
+ if(socialChallenge?.daily)refreshSeasonalSkin(socialChallenge.day);
+ const banner=document.getElementById('dailyBanner');if(!banner||!socialChallenge?.daily)return;
+ banner.hidden=false;
+ const presentation=dailyPresentation(socialChallenge.day,dailyLocale());
+ document.getElementById('dailyBannerDate').textContent=presentation.dayLabel||dailyDate(socialChallenge.day);
+ const left=Date.parse(socialChallenge.closes_at)-Date.now()-(socialChallenge.clockSkewMs||0);
+ const direct=socialChallenge.discovery;
+ document.getElementById('dailyBannerMeta').textContent=direct?'':socialChallenge.training?t('daily.trainingBanner'):t('daily.officialBanner',{duration:dailyDuration(left)});
+ const help=document.getElementById('dailyDiscoveryHelp');help.hidden=!direct;
+ help.onclick=()=>document.getElementById('tutorialHelp').click();
+}
+function showDailyBoardTab(board,scope,track=true){
+ if(track)trackDaily('board_viewed',{daily_day:board?.day||socialChallenge?.day||null,board_scope:scope,board_final:!!board?.final});
+ for(const [id,tab] of [['dailyTabGeneral','general'],['dailyTabFriends','friends']]){const b=document.getElementById(id);b.setAttribute('aria-selected',String(tab===scope))}
+ document.getElementById('dailyBoardPanel').innerHTML=renderDailyBoard(board?.[scope],{scope,formatDuration,t});
+ mountCompetitionList(document.getElementById('dailyBoardPanel'),{p_kind:'daily',p_day:board?.day||socialChallenge?.day,p_scope:scope});
+}
+let dailyCelebration=null;
+function showDailyResult({run=null,board=null,training=false,pending=false,official=null,offerReminders=false,discovery=false,victory=false,guestRun=null,guestPending=false}={}){
+ if(!training&&(pending||['completed','abandoned'].includes(run?.status)))rememberDailyDone(run?.day||socialChallenge?.day);
+ const modal=document.getElementById('dailyResultModal'),note=document.getElementById('dailyResultNote');
+ const status=run?.status,score=run?.score??guestRun?.score??official;
+ const resultDay=guestRun?.day??run?.day??socialChallenge?.day??seasonalDay;
+ const presentation=dailyPresentation(resultDay,dailyLocale());
+ const adventGuest=discovery&&!!presentation.event&&(victory||guestPending||guestRun?.status==='completed');
+ modal.classList.toggle('is-advent-guest',adventGuest);
+ document.getElementById('dailyResultTitle').textContent=t(discovery?'daily.discoveryVictory':training?'daily.trainingComplete':status==='abandoned'?'daily.abandoned':'daily.complete');
+ document.getElementById('dailyResultTitle').title=status==='completed'?dailyPresentation(run?.day??socialChallenge?.day??seasonalDay,dailyLocale()).celebration:'';
+ document.getElementById('dailyResultTime').textContent=status==='abandoned'?t('daily.unranked'):score!=null?formatDuration(score):'';
+ const adventDate=document.getElementById('dailyAdventDate'),timeLabel=document.getElementById('dailyAdventTimeLabel'),facebookHelp=document.getElementById('dailyFacebookHelp');
+ document.getElementById('dailyAdventBrand').hidden=!adventGuest;
+ adventDate.hidden=timeLabel.hidden=facebookHelp.hidden=!adventGuest;
+ note.hidden=adventGuest;
+ modal.querySelector('.daily-trophy').textContent=adventGuest?'✦':'🏆';
+ if(adventGuest){
+  document.querySelector('#dailyAdventBrand span').textContent=document.querySelector('.lumen-brand').textContent;
+  document.getElementById('dailyResultTitle').textContent=t('daily.adventVictory');
+  adventDate.textContent=presentation.title+' · '+dailyDate(resultDay);
+  timeLabel.textContent=t('daily.adventTime');facebookHelp.textContent=t('daily.adventFacebookHelp');
+ }
+ const claimable=discovery&&(!!previewDay||guestRun?.status==='completed');
+ note.textContent=discovery?t(claimable?'daily.discoverySave':guestPending?'daily.pendingNote':'daily.discoveryUnavailable'):training?t('daily.trainingNote'):pending?t('daily.pendingNote'):status==='completed'?t('daily.officialNote'):'';
+ const signup=document.getElementById('dailyDiscoverySignup'),login=document.getElementById('dailyDiscoveryLogin');
+ signup.hidden=login.hidden=adventGuest||!claimable;
+ const requestAccount=mode=>{
+  try{
+   if(previewDay||dailyGuest.requestClaim(guestRun.day)){
+    dailyGuestEmailDay=guestRun?.day??null;
+    openEmailAccountOffer(mode);
+   }
+  }
+  catch{showRewardToast(t('daily.submitError'))}
+ };
+ signup.onclick=()=>requestAccount('signup');login.onclick=()=>requestAccount('login');
+ const boards=document.getElementById('dailyBoards');boards.hidden=!board;
+ // Jouer V2 home: keep the place just shown for this day (never computed locally).
+ {const rank=board?.general?.me?.rank??board?.general?.top?.find?.(row=>row?.mine)?.rank;
+  if(!training&&!discovery&&Number.isInteger(rank)&&rank>0)rememberDailyMark(DAILY_RANK_KEY,run?.day||board?.day||socialChallenge?.day,{rank})}
+ if(board){showDailyBoardTab(board,'general',false);document.getElementById('dailyTabGeneral').onclick=()=>showDailyBoardTab(board,'general');document.getElementById('dailyTabFriends').onclick=()=>showDailyBoardTab(board,'friends')}
+ const closes=Date.parse(board?.closes_at||socialChallenge?.closes_at||'');
+ document.getElementById('dailyNext').textContent=Number.isFinite(closes)?t('daily.nextChallenge',{duration:dailyDuration(closes-Date.now())}):'';
+ if(adventGuest){
+  const next=addDays(resultDay,1),number=Math.round((Date.parse(next)-Date.parse(presentation.event.start))/864e5)+1;
+  document.getElementById('dailyNext').textContent=t(next<presentation.event.end?'daily.adventTomorrow':'daily.adventLast',{number});
+ }
+ document.getElementById('dailyRetrySubmit').hidden=!(pending||guestPending);
+ document.getElementById('dailyTrainAgain').hidden=discovery||pending||(!training&&!['completed','abandoned'].includes(status));
+ document.getElementById('dailyTrainAgain').onclick=()=>handOffDaily(true);
+ // #1013: the end of the Défi du jour leads to Mon ciel (the same daily for
+ // everyone: no daily-specific share), never to a campaign grid.
+ const continueButton=document.getElementById('dailyContinue');
+ continueButton.textContent=t(adventGuest?'daily.adventContinue':claimable?'daily.discoveryLater':'daily.mySky');
+ continueButton.onclick=adventGuest?()=>{if(!previewDay)window.open('https://lumen.nopuna.fr/','_blank','noopener,noreferrer')}:()=>leaveDailyToSky();
+ document.getElementById('dailyRetrySubmit').onclick=()=>guestPending?retryGuestFinish(socialChallenge?.day,true):retryPendingDaily(true);
+ const weekButton=document.getElementById('dailyWeekFromResult');weekButton.hidden=training||pending||!lumenUser;weekButton.onclick=()=>v2Shell.active()?openChallengesAt(socialChallenge?.day||board?.day,{weekly:true}):openDailyWeek(socialChallenge?.day||board?.day,'result');
+ if(board)trackDaily('board_viewed',{daily_day:board.day||socialChallenge?.day||null,board_scope:'general',board_final:!!board.final});
+ void dailyPushSettings?.presentResult(offerReminders&&status==='completed');
+ modal.hidden=false;(signup.hidden?continueButton:signup).focus({preventScroll:true});
+ if(victory){
+  const season=dailyPresentation(run?.day??socialChallenge?.day??seasonalDay,dailyLocale()).event;
+  const config=season?{...CELEBRATION_CONFIG,special:{extraParticles:12,palette:season.skin.celebrationColors}}:CELEBRATION_CONFIG;
+  dailyCelebration?.clear();dailyCelebration=createCelebration(modal.querySelector('.daily-card-theme'),{config});
+  dailyCelebration.start({level:2,special:season?.id});
+  victorySound();
+ }
+}
+// « Ta semaine dans les étoiles »: own days only, past weeks navigable.
+let dailyWeekRequest=0;
+// #1015 history: one board read per explicit tap on a day; a final (frozen)
+// board never changes, so it is kept for the session and never re-read.
+const dailyFinalBoards=new Map();let dailyDayRequest=0;
+function closeDailyDay(){
+ dailyDayRequest++;
+ const box=document.getElementById('dailyWeekBoard');if(box)box.hidden=true;
+ document.getElementById('dailyWeekModal')?.classList.remove('showing-day');
+ for(const b of document.querySelectorAll('#dailyWeekBody [data-daily-day],#dailyWeekRanking'))b.setAttribute('aria-pressed','false');
+}
+async function openDailyDay(day,button,weekly=false){
+ if(button?.getAttribute('aria-pressed')==='true'){closeDailyDay();return}
+ closeDailyDay();button?.setAttribute('aria-pressed','true');
+ for(const id of ['dailyWeekTabGeneral','dailyWeekTabFriends'])document.getElementById(id).hidden=false;
+ const owner=lumenUser?.id,cacheKey=owner+':'+(weekly?'week:':'day:')+day;
+ const request=++dailyDayRequest,box=document.getElementById('dailyWeekBoard'),panel=document.getElementById('dailyWeekBoardPanel'),status=document.getElementById('dailyWeekStatus');
+ document.getElementById('dailyWeekBoardTitle').textContent=weekly?t('daily.weekRanking'):t('daily.dayBoardTitle',{date:dailyDate(day)});
+ document.getElementById('dailyWeekModal').classList.add('showing-day');box.hidden=false;panel.innerHTML='';status.textContent=t('daily.load');
+ try{
+  const board=dailyFinalBoards.get(cacheKey)||await (weekly?dailyClient.weekBoard(day):dailyClient.board(day));
+  if(request!==dailyDayRequest||owner!==lumenUser?.id)return;
+  if(board?.final)dailyFinalBoards.set(cacheKey,board);
+  status.textContent='';
+  const show=scope=>{for(const [id,tab] of [['dailyWeekTabGeneral','general'],['dailyWeekTabFriends','friends']])document.getElementById(id).setAttribute('aria-selected',String(tab===scope));panel.innerHTML=weekly&&!board?.final?'<p class="daily-week-state">'+escapeSocialHtml(t('daily.weekPending'))+'</p>':renderDailyBoard(board?.[scope],{scope,formatDuration,t,weekly})+(board?.final?'':'<p class="daily-week-state">'+escapeSocialHtml(t('daily.provisional'))+'</p>')};
+  const appendReplay=()=>{
+   if(!weekly&&dailyWeekToday&&day<dailyWeekToday&&premiumSurfaceVisible({state:commerce.state,feature:'archives',activated:true})){
+    const replay=document.createElement('button');replay.type='button';replay.className='daily-archive-replay';replay.textContent=t('premium.archiveReplay');
+    replay.onclick=()=>{document.getElementById('dailyWeekClose')?.click();handOffDaily(true,day)};panel.append(replay);
+   }
+  };
+  const pagedShow=scope=>{
+   show(scope);
+   if(!weekly){
+    const detail=document.createElement('p');detail.className='v2-competition-status';
+    detail.textContent=board?.my_run?.status==='completed'?t('v2.compOfficialTime',{time:formatDuration(board.my_run.score)}):!board?.my_run?t('v2.compMissedCopy'):t('daily.resumeNote');panel.prepend(detail);
+   }
+   if(!weekly||board?.final)mountCompetitionList(panel,{p_kind:weekly?'week':'daily',p_day:day,p_scope:scope});
+   appendReplay();
+  };
+  document.getElementById('dailyWeekTabGeneral').onclick=()=>pagedShow('general');document.getElementById('dailyWeekTabFriends').onclick=()=>pagedShow('friends');
+  pagedShow('general');
+ }catch(e){if(request!==dailyDayRequest||owner!==lumenUser?.id)return;box.hidden=true;status.textContent=dailyErrorMessage(e,t)}
+}
+let dailyWeekToday=null;
+async function openDailyWeek(today,source='result',initialMonday=weekMonday(today),onReturn=null){
+ const modal=document.getElementById('dailyWeekModal');if(!modal||!today)return;
+ dailyWeekToday=today;
+ const current=weekMonday(today),close=document.getElementById('dailyWeekClose');
+ const opener=document.activeElement;
+ close.onclick=()=>{dailyWeekRequest++;closeDailyDay();modal.hidden=true;opener?.focus?.({preventScroll:true});onReturn?.()};
+ document.getElementById('dailyWeekBody').onclick=event=>{const b=event.target.closest('[data-daily-day]');if(!b)return;if(b.dataset.dailyFuture==='true'){closeDailyDay();b.setAttribute('aria-pressed','true');const box=document.getElementById('dailyWeekBoard'),panel=document.getElementById('dailyWeekBoardPanel');box.hidden=false;modal.classList.add('showing-day');document.getElementById('dailyWeekBoardTitle').textContent=dailyDate(b.dataset.dailyDay);panel.replaceChildren();const title=document.createElement('h3'),copy=document.createElement('p');title.textContent=t('v2.compFuture');copy.textContent=t('v2.compFutureCopy');panel.append(title,copy);for(const id of ['dailyWeekTabGeneral','dailyWeekTabFriends'])document.getElementById(id).hidden=true;return}void openDailyDay(b.dataset.dailyDay,b)};
+ const load=async monday=>{
+  const request=++dailyWeekRequest,owner=lumenUser?.id,status=document.getElementById('dailyWeekStatus'),body=document.getElementById('dailyWeekBody');
+  const nav=weekNavigation(monday,today),prev=document.getElementById('dailyWeekPrev'),next=document.getElementById('dailyWeekNext');
+  prev.disabled=!nav.previous;next.disabled=!nav.next;prev.onclick=()=>nav.previous&&load(nav.previous);next.onclick=()=>nav.next&&load(nav.next);
+  document.getElementById('dailyWeekRange').textContent=formatWeekRange(monday,addDays(monday,6),{t,locale:dailyLocale()});
+  document.getElementById('dailyWeekRanking').onclick=event=>void openDailyDay(monday,event.currentTarget,true);
+  closeDailyDay();status.textContent=t('daily.load');
+  try{
+   const week=await dailyClient.week(monday);if(request!==dailyWeekRequest||owner!==lumenUser?.id)return;
+   const summary=summarizeWeek(week);
+   body.innerHTML=renderDailyWeek(summary,{formatDuration,t,locale:dailyLocale(),allowFuture:true});status.textContent='';
+   trackDaily('week_viewed',{week_monday:monday,week_offset:Math.round((Date.parse(monday)-Date.parse(current))/604800000),week_participations:summary.participations,week_frozen:summary.frozen,source});
+  }catch(e){if(request!==dailyWeekRequest)return;body.innerHTML='';status.textContent=dailyErrorMessage(e,t)}
+ };
+ modal.hidden=false;close.focus({preventScroll:true});
+ await load(initialMonday);
+}
+function readPendingDaily(){try{return JSON.parse(localStorage.getItem(DAILY_PENDING_KEY)||'null')}catch{return null}}
+async function retryPendingDaily(show=false){
+ const pending=readPendingDaily();if(!pending)return;
+ try{const run=await dailyClient.finish(pending);localStorage.removeItem(DAILY_PENDING_KEY);if(show&&v2Shell.active()){openChallengesAt(pending.day);return}if(show){const board=await dailyClient.board(pending.day).catch(()=>null);showDailyResult({run,board,offerReminders:true})}}
+ catch(e){if(/run_not_found|operation_mismatch|invalid_/.test(e?.message||''))localStorage.removeItem(DAILY_PENDING_KEY);if(show)showRewardToast(t('daily.submitError'))}
+}
+window.addEventListener('online',()=>{void retryPendingDaily()});
+async function retryGuestFinish(day,show=false){
+ if(!day||lumenUser||previewDay)return;
+ try{
+  const receipt=await dailyGuest.begin(day);
+  if(show&&receipt?.status!=='started')showDailyResult({training:true,discovery:true,guestRun:receipt});
+ }catch{if(show)showRewardToast(t('daily.submitError'))}
+}
+window.addEventListener('online',()=>{
+ if(lumenUser)void retryGuestClaims();
+ else if(socialChallenge?.guestEligible&&celebrated)void retryGuestFinish(socialChallenge.day,!document.getElementById('dailyResultModal').hidden);
+});
+async function finishDaily(status){
+ const snap=attemptEngine.snapshot(),uses=snap?.helpUses||{},seconds=Math.max(0,Math.floor(attemptEngine.activeMs()/1000));
+ const official=rankedTime(seconds,{hint:uses.hint||0,verify:uses.verify||0,guided:uses.guided||0}).score;
+ if(socialChallenge.training){
+  if(!socialChallenge.discovery){returnV2DailyResult({preserve:true});return}
+  if(status==='completed'){
+   const challenge=socialChallenge;
+   showDailyResult({training:true,official,discovery:challenge.discovery,victory:true,guestPending:!!challenge.guestEligible&&!challenge.forfeited});
+   if(!challenge.guestEligible||challenge.forfeited)return;
+   let guestRun=null,guestPending=false;
+   try{guestRun=await recordGuestDailyEvent('finish',state.map(row=>row.indexOf(2)),challenge)}catch{guestPending=true}
+   if(challenge===socialChallenge&&!document.getElementById('dailyResultModal').hidden)
+    showDailyResult({training:true,official,discovery:challenge.discovery,guestRun,guestPending});
+  }else if(socialChallenge.discovery){
+   await recordGuestDailyEvent('abandon').catch(()=>null);
+   leaveDailyToSky();
+  }
+  else showDailyResult({training:true,official});
+  return
+ }
+ const payload={day:socialChallenge.day,operationId:socialChallenge.operation_id,status,seconds,hint:uses.hint||0,verify:uses.verify||0,guided:uses.guided||0};
+ try{await dailyClient.finish(payload);localStorage.removeItem(DAILY_PENDING_KEY);returnV2DailyResult()}
+ catch(e){
+  if(/invalid_|operation_mismatch|run_not_found/.test(e?.message||'')){showRewardToast(dailyErrorMessage(e,t));showDailyResult({run:null,board:null,official,training:false});return}
+  try{localStorage.setItem(DAILY_PENDING_KEY,JSON.stringify(payload))}catch{}
+  showDailyResult({pending:true,official});
+ }
+}
+// #1030 lot 2: a PAST official Défi du jour replayed by a Premium player. The server
+// returns only a past day's board identity; the run is a training run (no official
+// attempt, no ranking, no standing), exempt from daily quotas like every daily run.
+async function bootstrapDailyArchive(day){
+ const fail=key=>{showRewardToast(t(key));return false};
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(day||'')||!lumenSupabase)return fail('premium.archiveRequired');
+ // A cold reload on the archive URL may run before account hydration (same rule as the daily).
+ let attemptOwner=lumenUser?.id||'guest',signedIn=!!lumenUser;if(!signedIn){try{const user=(await lumenSupabase.auth?.getSession?.())?.data?.session?.user;signedIn=!!user;if(user)attemptOwner=user.id}catch{}}
+ if(!signedIn)return fail('premium.archiveRequired');
+ let archive;
+ try{const {data,error}=await lumenSupabase.rpc('lumen_daily_archive',{p_day:day});if(error)throw error;archive=data}
+ catch(e){return /premium_required/.test(e?.message||'')?fail('premium.archiveRequired'):(showRewardToast(dailyErrorMessage(e,t)),false)}
+ let quest;try{quest=dailyQuest({questId:archive.quest_id,gridRevision:archive.grid_revision})}catch{return fail('premium.archiveUnavailable')}
+ socialChallenge={daily:true,training:true,separateAttempt:true,attemptOwner,archive:true,challenge_id:'daily-'+archive.day+'-archive',day:archive.day,grid_revision:archive.grid_revision,closes_at:null,clockSkewMs:0};
+ canonicalActiveQuest=quest;levelIndex=quest.legacyIndex??0;replayMode=false;
+ trackDaily('opened',{daily_day:archive.day,daily_training:true});
+ document.body.classList.add('daily-mode');renderDailyBanner();
+ return true;
+}
+// #1101: Premium catch-up of a missed day of the current week. The read only
+// returns the pinned grid; the first gesture (startV2Official) engages the single
+// official attempt through lumen_daily_catchup_begin. The server enforces
+// Premium, the never-started day, unicity and the Monday 0 h (Paris) deadline.
+async function bootstrapDailyCatchup(day){
+ const fail=key=>{showRewardToast(t(key));return false};
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(day||'')||!lumenSupabase)return fail('daily.catchupUnavailable');
+ let attemptOwner=lumenUser?.id,signedIn=!!lumenUser;
+ if(!signedIn){try{const user=(await lumenSupabase.auth?.getSession?.())?.data?.session?.user;signedIn=!!user;if(user)attemptOwner=user.id}catch{}}
+ if(!signedIn)return fail('daily.catchupUnavailable');
+ let entry;
+ try{entry=await dailyClient.catchup(day)}
+ catch(e){return fail(/premium_required/.test(e?.message||'')?'daily.catchupPremium':'daily.catchupUnavailable')}
+ let quest;try{quest=dailyQuest({questId:entry.quest_id,gridRevision:entry.grid_revision})}catch{return fail('daily.catchupUnavailable')}
+ socialChallenge={daily:true,training:false,catchup:true,deferOfficial:true,separateAttempt:true,attemptOwner,challenge_id:'daily-'+entry.day,
+  day:entry.day,grid_revision:entry.grid_revision,closes_at:entry.closes_at,clockSkewMs:Date.now()-Date.parse(entry.server_now)};
+ if(entry.run?.status==='started')Object.assign(socialChallenge,{deferOfficial:false,operation_id:entry.run.operation_id,started_at:entry.run.started_at});
+ canonicalActiveQuest=quest;levelIndex=quest.legacyIndex??0;replayMode=false;
+ trackDaily('opened',{daily_day:entry.day,daily_training:false});
+ document.body.classList.add('daily-mode');renderDailyBanner();
+ return true;
+}
+function studioDailyToday(){
+ const quest=canonicalQuestForLegacy(0);
+ return {enabled:true,day:previewDay,quest_id:quest.id,grid_revision:quest.gridRevision??0,server_now:new Date().toISOString(),closes_at:new Date(Date.now()+8*3600e3).toISOString()};
+}
+// #1034: the presentation of the Daily Challenge is never shown for a fraction of a
+// second: whenever it appears (reminder, link, Défis) it stays readable before the board
+// or the result replaces it. A tap on it goes on at once. Nothing is started or written
+// meanwhile.
+const DAILY_INTRO_HOLD_MS=2500;
+// Only time during which the player really sees the presentation counts: page visible
+// and nothing drawn above it (opening cover, another screen).
+function dailyIntroSeen(intro){
+ if(intro.hidden||document.visibilityState==='hidden')return false;
+ const box=(intro.firstElementChild||intro).getBoundingClientRect();
+ const top=document.elementFromPoint(box.left+box.width/2,box.top+box.height/2);
+ return !!top&&intro.contains(top);
+}
+async function holdDailyIntro(){
+ const intro=document.getElementById('dailyIntro'),leave=document.getElementById('dailyLeave');
+ document.getElementById('dailyIntroStatus').textContent='';leave.hidden=true;
+ let seen=0,skipped=false;const skip=()=>{skipped=true};intro.addEventListener('click',skip);
+ const limit=Date.now()+30000;
+ while(!skipped&&!intro.hidden&&seen<DAILY_INTRO_HOLD_MS&&Date.now()<limit){
+  await new Promise(resolve=>setTimeout(resolve,100));
+  if(dailyIntroSeen(intro))seen+=100;
+ }
+ intro.removeEventListener('click',skip);leave.hidden=false;
+}
+async function bootstrapDailyChallenge(){
+ const params=new URL(location.href).searchParams;if(!params.has('daily')&&!previewDay)return false;
+ if(previewDay)params.delete('archive');
+ if(params.has('archive'))return bootstrapDailyArchive(params.get('archive'));
+ if(params.has('catchup')&&!previewDay)return bootstrapDailyCatchup(params.get('catchup'));
+ let today=previewDay?studioDailyToday():cachedDailyToday();
+ if(!today){try{today=await dailyClient.today();if(today?.enabled)rememberDailyToday(today)}catch{today=null}}
+ // The same answer feeds the header chip / Mon ciel entry: no second read.
+ if(today)seedDailyToday(today);
+ if(!today?.enabled||!today.quest_id){showRewardToast(dailyErrorMessage('daily_unavailable',t));return false}
+ let quest;try{quest=dailyQuest({questId:today.quest_id,gridRevision:today.grid_revision})}catch{showRewardToast(dailyErrorMessage('daily_unavailable',t));return false}
+ socialChallenge={daily:true,training:true,separateAttempt:true,attemptOwner:lumenUser?.id||'guest',challenge_id:'daily-'+today.day+'-training',day:today.day,grid_revision:today.grid_revision,closes_at:today.closes_at,clockSkewMs:Date.now()-Date.parse(today.server_now)};
+ canonicalActiveQuest=quest;levelIndex=quest.legacyIndex??0;replayMode=false;
+ const candidateDiscovery=(params.get('dailyLink')==='1'||!!previewDay)&&!params.has('training');
+ let signedIn=!!lumenUser;if(!signedIn&&candidateDiscovery&&!previewDay){try{const user=(await lumenSupabase?.auth?.getSession?.())?.data?.session?.user;signedIn=!!user;if(user)socialChallenge.attemptOwner=user.id}catch{}}
+ socialChallenge.discovery=!signedIn&&candidateDiscovery;
+ socialChallenge.guestEligible=socialChallenge.discovery&&!previewDay&&today.guest_eligible===true;
+ trackDaily('opened',{daily_day:today.day,daily_training:params.has('training')});
+ document.body.classList.add('daily-mode');renderDailyBanner();clearInterval(dailyBannerTimer);dailyBannerTimer=setInterval(renderDailyBanner,60000);
+ if(socialChallenge.discovery){
+  const receipt=socialChallenge.guestEligible&&dailyGuest.read(today.day);
+  if(receipt?.status==='completed')showDailyResult({training:true,discovery:true,guestRun:receipt});
+  return true;
+ }
+ if(!signedIn&&!candidateDiscovery){try{const user=(await lumenSupabase?.auth?.getSession?.())?.data?.session?.user;signedIn=!!user;if(user)socialChallenge.attemptOwner=user.id}catch{}}
+ // #1015: the intro appears immediately with a discreet loading line. #1034: never for
+ // a fraction of a second. Known as already played on this device, it is not shown at
+ // all; otherwise it stays long enough to be read.
+ const introShown=!params.has('training')&&!(signedIn&&dailyChipState(today.day,socialChallenge.attemptOwner)==='done');
+ if(!introShown)document.getElementById('dailyIntro').hidden=true;
+ else{const intro=document.getElementById('dailyIntro'),status=document.getElementById('dailyIntroStatus'),start=document.getElementById('dailyStart');
+  document.getElementById('dailyIntroDate').textContent=dailyDate(today.day);status.textContent=t('daily.load');start.hidden=true;
+  document.getElementById('dailyTraining').hidden=true;document.getElementById('dailyShowResult').hidden=true;intro.hidden=false}
+ let board=null,blocked=null;
+ if(signedIn){try{board=await dailyClient.board(today.day)}catch(e){blocked=e}}else blocked='account_required';
+ const run=board?.my_run||null,done=['completed','abandoned'].includes(run?.status);
+ if(run?.status==='started')rememberDailyMark(DAILY_STARTED_KEY,today.day);
+ // Training is offered to guests, players without nickname and after the official attempt only.
+ if(params.has('training')&&(blocked||done)){document.getElementById('dailyIntro').hidden=true;renderDailyBanner();return true}
+ if(params.has('training')){document.getElementById('dailyIntro').hidden=true;renderDailyBanner();return true}
+ if(signedIn&&!blocked){
+  if(introShown&&!previewDay)await holdDailyIntro();
+  document.getElementById('dailyIntro').hidden=true;
+  if(done){returnV2DailyResult();return false}
+  Object.assign(socialChallenge,{training:false,deferOfficial:true,challenge_id:'daily-'+today.day});
+  if(run?.status==='started'){
+   const resumed=await dailyClient.begin('daily-'+today.day+'-'+crypto.randomUUID());
+   if(resumed.status!=='started'){returnV2DailyResult();return false}
+   Object.assign(socialChallenge,{deferOfficial:false,operation_id:resumed.operation_id,started_at:resumed.started_at});
+   // #1115: a run started on another device resumes at its server elapsed time, as in V1;
+   // otherwise the official time would restart from zero.
+   const local=attemptEngine.peek(),hasLocal=local?.mode==='challenge'&&local.challengeId===socialChallenge.challenge_id;
+   if(!hasLocal&&resumed.resumed)challengeResumeElapsedMs=Math.max(0,Date.parse(resumed.server_now)-Date.parse(resumed.started_at));
+  }
+  renderDailyBanner();return true;
+ }
+ if(done){document.getElementById('dailyIntro').hidden=true;renderDailyBanner();showDailyResult({run,board});return true}
+ const intro=document.getElementById('dailyIntro'),status=document.getElementById('dailyIntroStatus'),start=document.getElementById('dailyStart'),training=document.getElementById('dailyTraining');
+ // #1015: « Ma semaine » lives in the Défi du jour space, before and after playing (signed-in only, no extra read).
+ {const week=document.getElementById('dailyWeekFromIntro');if(week){week.hidden=!signedIn;week.onclick=()=>void openDailyWeek(today.day,'intro')}}
+ document.getElementById('dailyIntroDate').textContent=dailyDate(today.day);
+ document.getElementById('dailyIntroRemaining').textContent=t('daily.endsIn',{duration:dailyDuration(Date.parse(today.closes_at)-Date.parse(today.server_now))});
+ status.textContent=blocked?dailyErrorMessage(blocked,t):run?.status==='started'?t('daily.resumeNote'):'';
+ start.hidden=!!blocked;start.textContent=t(run?.status==='started'?'daily.resume':'daily.start');
+ training.hidden=!blocked;document.getElementById('dailyShowResult').hidden=true;
+ intro.hidden=false;(blocked?training:start).focus({preventScroll:true});
+ return await new Promise(resolve=>{
+  document.getElementById('dailyLeave').onclick=()=>{exitDailyMode();resolve(false)};
+  training.onclick=()=>{intro.hidden=true;renderDailyBanner();resolve(true)};
+  start.onclick=async()=>{
+   start.disabled=true;
+   try{
+    const res=await dailyClient.begin('daily-'+today.day+'-'+(globalThis.crypto?.randomUUID?.()||Date.now().toString(36)).replace(/[^A-Za-z0-9._-]/g,''));
+    // The server day decides. An intro left open across midnight Paris must
+    // not play yesterday's grid against today's official attempt: reload on
+    // the server day (the attempt then resumes at its server elapsed time).
+    if(res.day&&res.day!==today.day){try{sessionStorage.removeItem(DAILY_TODAY_KEY)}catch{}status.textContent=t("board.dailyRollover");location.replace(dailyUrl());return}
+    if(res.status!=='started'){intro.hidden=true;showDailyResult({run:res,board:await dailyClient.board(today.day).catch(()=>null)});resolve(true);return}
+    Object.assign(socialChallenge,{training:false,challenge_id:'daily-'+today.day,operation_id:res.operation_id,started_at:res.started_at});
+    rememberDailyMark(DAILY_STARTED_KEY,today.day);
+    const local=attemptEngine.peek(),hasLocal=local?.mode==='challenge'&&local.challengeId===socialChallenge.challenge_id;
+    if(!hasLocal&&res.resumed)challengeResumeElapsedMs=Math.max(0,Date.parse(res.server_now)-Date.parse(res.started_at));
+    intro.hidden=true;renderDailyBanner();resolve(true);
+   }catch(e){status.textContent=dailyErrorMessage(e,t);start.disabled=false}
+  };
+ });
+}
+
+// #35 (EPIC #881 Lot 2): optional friends and direct challenges, accounts only.
+// Direct challenges reuse existing challenges (same engine, same #889 rule).
+const friendsClient=createFriendsClient(lumenSupabase);
+let friendsBadgeLoading=false;
+async function refreshFriendsBadge(){
+ const badge=document.getElementById("friendsBadge");if(!badge)return;
+ if(!lumenUser||friendsBadgeLoading){if(!lumenUser)badge.hidden=true;return}
+ friendsBadgeLoading=true;
+ try{const [list,inbox]=await Promise.all([friendsClient.list(),friendsClient.inbox()]);const count=list.filter(r=>r.state==='incoming').length+inbox.received.filter(r=>r.status==='pending').length;badge.hidden=!count;badge.textContent=count||""}
+ catch{badge.hidden=true}finally{friendsBadgeLoading=false}
+}
+async function refreshFriends(){
+ const guest=!lumenUser;
+ document.getElementById("friendsAccountRequired").hidden=!guest;document.getElementById("friendsBody").hidden=guest;
+ if(guest)return;
+ try{
+  const [list,inbox,mine]=await Promise.all([friendsClient.list(),friendsClient.inbox(),challengeClient.sent().catch(()=>myChallengeRows)]);
+  myChallengeRows=mine||[];lastFriendInbox=inbox;
+  // #1035: received challenges shown here are read for the push too (no later notification).
+  if(!document.getElementById("friendsModal").hidden&&inbox.received.some(r=>(r.status||'pending')==='pending'))void markChallengeInboxSeen();
+  document.getElementById("friendsList").innerHTML=renderFriendRows(list,t);
+  renderFriendDuels();
+  // #896: finished received duels need both performances (read-only get, cached).
+  for(const row of inbox.received.filter(r=>["completed","abandoned"].includes(r.status)&&!receivedDuels.has(r.challenge_id)).slice(0,12)){
+   receivedDuels.set(row.challenge_id,'loading');
+   challengeClient.get(row.challenge_id).then(data=>{receivedDuels.set(row.challenge_id,data||'error')}).catch(()=>{receivedDuels.set(row.challenge_id,'error')}).finally(renderFriendDuels);
+  }
+ }catch(e){document.getElementById("friendStatus").textContent=friendErrorMessage(e,t)}
+ void refreshFriendsBadge();
+}
+function renderFriendDuels(){
+ if(!lastFriendInbox)return;
+ document.getElementById("friendChallengesReceived").innerHTML=renderFriendReceived(lastFriendInbox.received,duelContext({details:receivedDuels}));
+ document.getElementById("friendChallengesSent").innerHTML=renderFriendSent(lastFriendInbox.sent,duelContext({listRows:myChallengeRows}));
+}
+// #972: explicit, bounded partial search. One RPC per submitted query and page;
+// an identical query is served from this modal's memory, and nothing is sent
+// below 3 letters/digits or while the same search is in flight.
+let friendSearch=null,friendSearchCache=new Map(),friendSearchFlight=null;
+function renderFriendSearch(){
+ const box=document.getElementById("friendSearchResults"),more=document.getElementById("friendSearchMore");
+ box.hidden=!friendSearch;more.hidden=!friendSearch?.more;
+ if(friendSearch)box.innerHTML=renderFriendSearchRows(friendSearch.rows,t);
+}
+function patchFriendSearch(nickname,state){
+ if(!friendSearch)return;const key=String(nickname).toLowerCase();
+ for(const row of friendSearch.rows)if(String(row.nickname).toLowerCase()===key)row.state=state;
+ friendSearchCache.clear();renderFriendSearch();
+}
+async function runFriendSearch(raw,page){
+ const status=document.getElementById("friendStatus"),query=friendSearchQuery(raw);
+ if(!friendSearchReady(query)){status.textContent=t('friends.error.query_too_short');return}
+ const key=query.toLowerCase()+'#'+page;if(friendSearchFlight===key)return;
+ const cached=friendSearchCache.get(key);
+ const apply=data=>{const rows=page>0&&friendSearch?.query===query?[...friendSearch.rows,...data.results]:data.results;friendSearch={query,page,rows,more:data.more&&page<FRIEND_SEARCH_PAGES-1};status.textContent="";renderFriendSearch()};
+ if(cached){apply(cached);return}
+ friendSearchFlight=key;status.textContent=t('friends.searching');
+ try{const data=await friendsClient.find(query,page);friendSearchCache.set(key,data);if(friendSearchFlight===key)apply(data)}
+ catch(e){status.textContent=friendErrorMessage(e,t)}
+ finally{if(friendSearchFlight===key)friendSearchFlight=null}
+}
+function openFriends(){friendSearch=null;friendSearchCache=new Map();renderFriendSearch();document.getElementById("friendStatus").textContent="";document.getElementById("friendsModal").hidden=false;void refreshFriends()}
+async function openFriendPicker(challengeId){
+ const modal=document.getElementById("friendPickerModal"),list=document.getElementById("friendPickerList"),status=document.getElementById("friendPickerStatus");
+ status.textContent="";list.innerHTML="";modal.hidden=false;modal.dataset.challengeId=challengeId;
+ try{
+  const friends=friendsOnly(await friendsClient.list());
+  list.innerHTML=friends.length?friends.map(f=>'<button type="button" data-pick-friend="'+escapeHtml(f.nickname)+'">'+escapeHtml(f.nickname)+'</button>').join(''):'<p class="social-note">Ajoute d’abord des amis dans « Amis et défis ».</p>';
+ }catch(e){status.textContent=friendErrorMessage(e,t)}
+}
+function setupFriends(){
+ const open=document.getElementById("openFriends");if(!open)return;
+ open.onclick=openFriends;
+ document.getElementById("friendsClose").onclick=()=>document.getElementById("friendsModal").hidden=true;
+ document.getElementById("friendsOpenMyChallenges").onclick=()=>{document.getElementById("friendsModal").hidden=true;openMyChallenges()};
+ document.getElementById("friendAddForm").onsubmit=async event=>{
+  event.preventDefault();void runFriendSearch(document.getElementById("friendNicknameInput").value,0);
+ };
+ document.getElementById("friendSearchMore").onclick=()=>{if(friendSearch?.more)void runFriendSearch(friendSearch.query,friendSearch.page+1)};
+ document.getElementById("friendsModal").addEventListener("click",async event=>{
+  const friendAction=event.target.closest("[data-friend-action]"),challengeAction=event.target.closest("[data-challenge-action]");
+  if(friendAction){
+   const nickname=friendAction.closest("[data-nickname]")?.dataset.nickname,action=friendAction.dataset.friendAction,status=document.getElementById("friendStatus");
+   // #921: in-game confirmation; nothing is removed unless the player confirms.
+   if(action==='remove'){lumenConfirm().open({title:t('social.removeFriendTitle',{name:nickname}),copy:t('social.removeFriendCopy',{name:nickname}),cancel:t('social.removeFriendKeep'),confirm:t('social.removeFriendYes'),tone:'danger',returnFocus:friendAction,
+    onConfirm:async()=>{try{await friendsClient.remove(nickname);status.textContent="";void refreshFriends()}catch(e){status.textContent=friendErrorMessage(e,t)}}});return}
+   try{
+    if(action==='add'){const state=await friendsClient.request(nickname);patchFriendSearch(nickname,state);status.textContent=t(state==='friends'?'friends.nowFriends':'friends.requestSent');void refreshFriends();return}
+    if(action==='accept'){await friendsClient.respond(nickname,true);patchFriendSearch(nickname,'friends')}else if(action==='decline')await friendsClient.respond(nickname,false);else{await friendsClient.remove(nickname);patchFriendSearch(nickname,'none')}
+    status.textContent="";void refreshFriends()}
+   catch(e){status.textContent=friendErrorMessage(e,t)}
+  }
+  if(challengeAction){const id=challengeAction.closest("[data-challenge-id]")?.dataset.challengeId,data=receivedDuels.get(id);
+   if(id&&challengeAction.dataset.challengeAction==='result'&&data&&typeof data==='object'){showDuelCard(duelFromChallenge(data));return}
+   if(id)location.href=socialChallengeUrl(id)}
+  handleDuelAction(event);
+ });
+ document.getElementById("myChallengesList")?.addEventListener("click",event=>{const send=event.target.closest("[data-send-friend]");if(send){openFriendPicker(send.dataset.sendFriend);return}handleDuelAction(event)});
+ const sendFriend=document.getElementById("challengeSendFriend");if(sendFriend)sendFriend.onclick=()=>{if(pendingChallengeId)openFriendPicker(pendingChallengeId)};
+ document.getElementById("friendPickerClose").onclick=()=>document.getElementById("friendPickerModal").hidden=true;
+ document.getElementById("friendPickerList").addEventListener("click",async event=>{
+  const pick=event.target.closest("[data-pick-friend]");if(!pick)return;
+  const modal=document.getElementById("friendPickerModal"),status=document.getElementById("friendPickerStatus");
+  try{const result=await friendsClient.sendChallenge(modal.dataset.challengeId,pick.dataset.pickFriend);status.textContent=result==='already_sent'?"Déjà envoyé à "+pick.dataset.pickFriend+".":"Défi envoyé à "+pick.dataset.pickFriend+" !";trackLumenEvent("challenge_sent_to_friend",null,{})}
+  catch(e){status.textContent=friendErrorMessage(e,t)}
+ });
+}
 let penaltySurface=null;
 function clearPenaltyIndicator(){const label=document.getElementById('timePenalty');if(label){clearTimeout(label.dismiss);label.getAnimations?.().forEach(a=>a.cancel());label.hidden=true}}
 function showPenaltyIndicator({kind,delta}){
@@ -2020,11 +3678,29 @@ function showPenaltyIndicator({kind,delta}){
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)label.animate([{opacity:1,transform:'translateY(0)'},{opacity:0,transform:'translateY(-8px)'}],{duration:1400});
  label.dismiss=setTimeout(()=>label.hidden=true,1400);
 }
-const attemptEngine=createAttemptEngine({onChange:attempt=>{updateAttemptUI();const surface=attempt?attempt.attemptId+':'+(attempt.resetCount||0):null;if(surface!==penaltySurface){clearPenaltyIndicator();penaltySurface=surface}},onAssistanceUse:showPenaltyIndicator});
+const dailyAttemptStorage=createDailyAttemptStorage(localStorage,()=>socialChallenge?.daily&&socialChallenge.separateAttempt?{owner:socialChallenge.attemptOwner,day:socialChallenge.day,archive:!!socialChallenge.archive,training:socialChallenge.training,challengeId:socialChallenge.challenge_id}:null);
+// #1251 P2: a non-won attempt is closed once, through the screen journal.
+function closeAudienceAttempt(attempt,outcome){
+ if(!screenJournal||!audienceOn())return;
+ screenJournal.use(lumenUser.id);
+ const item=attemptClosure(attempt,outcome,{platform:audiencePlatformNow(),version:appVersion()});
+ if(item)screenJournal.close(item);
+}
+const attemptEngine=createAttemptEngine({storage:dailyAttemptStorage,onClose:closeAudienceAttempt,onChange:attempt=>{updateAttemptUI();const surface=attempt?attempt.attemptId+':'+(attempt.resetCount||0):null;if(surface!==penaltySurface){clearPenaltyIndicator();penaltySurface=surface}},onAssistanceUse:showPenaltyIndicator});
+Object.defineProperty(attemptEngine,'storageKey',{get:()=>dailyAttemptStorage.key()});
 function capturedTiming(){return qaActive||officialTimingSupported(lumenSupabase)?{timing:attemptTiming(attemptEngine.snapshot()??{})}:{}}
-const rankingContext=()=>({owner:lumenUser?.id,client:lumenSupabase,nickname:lumenNickname,qa:qaActive});
+function guestRankingSession(){return !lumenUser&&!qaActive&&!authSessionPending?guestRanking?.current()??null:null}
+const rankingContext=()=>{const g=guestRankingSession();return g?{owner:g.owner,client:g.client,nickname:'',qa:false,guest:true}:{owner:lumenUser?.id,client:lumenSupabase,nickname:lumenNickname,qa:qaActive}};
 const rankingClient=createRankingClient({storage:localStorage,getContext:rankingContext,currentGridRevision:id=>{const q=canonicalQuestById(id);return q?q.gridRevision??0:null}});
-const rankingView=createRankingView({client:rankingClient,getContext:rankingContext,format:seconds=>formatDuration(seconds),onUpdate:update=>renderVictoryRank(update)});
+let invalidateRevisedQuestStats=()=>{};
+const rankingView=createRankingView({client:rankingClient,getContext:rankingContext,format:seconds=>formatDuration(seconds),onUpdate:update=>{renderVictoryRank(update);if(update.state==='ready'&&!questReview&&inheritsQuestRecord(update.quest))invalidateRevisedQuestStats(update.quest.constellationId);if(questReview&&update.state==='ready')mountCompetitionList(rankingView.root,{p_kind:'quest',p_id:update.quest.id,p_grid_revision:update.quest.gridRevision??0,p_scope:'general'},update.data)},onGroups:(quest,origin)=>openGroupRanking(quest,origin),t});
+// #974: the only general ranking exposed is the adventure ranking.
+let groupRanking=null,premiumStats=null,sevenDays=null;
+function openGroupRanking(quest,origin){
+ if(!quest?.packId)return;
+ const pack=CONTENT_PACKS.find(p=>p.id===quest.packId);
+ groupRanking?.open({adventureId:quest.packId,adventureName:pack?adventureDisplayName(pack,t):null,origin});
+}
 let nicknameOnboardingOwner=null;
 let nicknameOnboardingBusy=false;
 function showMandatoryNickname(required,owner=lumenUser?.id){
@@ -2106,11 +3782,14 @@ async function refreshOfficialRecordLabel(){
  if(qaActive||socialChallenge||!owner||!officialTimingSupported(client)||!questIsCompleted(lumenProgress,quest.id))return;
  try{const {data,error}=await client.rpc('lumen_get_official_records',{p_quest_id:quest.id,p_grid_revision:quest.gridRevision??0});
   if(error||lumenUser?.id!==owner||lumenSupabase!==client||activeQuest().id!==quest.id||socialChallenge)return;
-  const label=document.getElementById('personalRecord');label.textContent=recordLabel(data,formatDuration,quest.gridRevision??0);label.hidden=!label.textContent;
+  const label=document.getElementById('personalRecord');label.textContent=questRecordLabel(data,formatDuration,quest,t);label.hidden=!label.textContent;
  }catch{}
 }
-function showRanking(){if(socialChallenge||learningReplayActive()||qaActive||!lumenUser)return;const a=attemptEngine.snapshot();rankingView.show(activeQuest(),a.attemptId+'-reset-'+(a.resetCount||0));rankingView.mount()}
-function refreshRankingQueue(){return rankingClient.flush().then(r=>rankingView.refresh(r)).catch(error=>{if(error?.results?.length)return rankingView.refresh(error.results)})}
+// #851: the private record shown beside the best officially ranked time.
+function personalBestSeconds(quest){try{const best=questRecordTime(questPerformanceRecord(quest,lumenProgress),quest);return Number.isSafeInteger(best)?best:null}catch{return null}}
+function showRanking(){if(socialChallenge||learningReplayActive()||qaActive||!rankingContext().owner)return;const a=attemptEngine.snapshot();rankingView.show(activeQuest(),attemptOperationId(a),{personalBest:personalBestSeconds(activeQuest())});rankingView.mount()}
+// #984: a failed send still counts for the shown victory (retrying, then failed).
+function refreshRankingQueue(options){return rankingClient.flush().then(r=>rankingView.refresh(r,options)).catch(error=>{if(error?.results?.length)return rankingView.refresh(error.results,options).then(()=>rankingView.noteFailure());rankingView.noteFailure()})}
 addEventListener('online',()=>{void refreshRankingQueue()});
 document.getElementById('rankingWithdraw').onclick=async()=>{
  const c=rankingContext(),button=document.getElementById('rankingWithdraw');button.disabled=true;
@@ -2118,7 +3797,7 @@ document.getElementById('rankingWithdraw').onclick=async()=>{
  catch{if(rankingContext().owner===c.owner)document.getElementById('rankingAccountStatus').textContent='Retrait non confirmé. Réessaie.'}
  finally{button.disabled=false}
 };
-setInterval(()=>{if(lumenUser&&!qaActive)void refreshRankingQueue()},30000);
+setInterval(()=>{if(lumenUser&&!qaActive)void refreshRankingQueue({background:true});else if(guestRankingSession())void guestRanking.resume(commitGuestLegacyVictory).finally(()=>refreshRankingQueue({background:true}))},30000);
 new MutationObserver(()=>rankingView.mount()).observe(document.getElementById('skyReveal'),{attributes:true,attributeFilter:['hidden']});
 function attemptMode(){return socialChallenge?"challenge":replayMode?"replay":"campaign"}
 function activeQuest(){return canonicalActiveQuest??canonicalQuestForLegacy(levelIndex)}
@@ -2134,28 +3813,34 @@ function campaignAccessAttempt(){
  }catch{return null}
 }
 function updateAttemptUI(){
+ queueUxVariant();
  const a=attemptEngine.snapshot(),mask=document.getElementById("attemptMask"),pause=document.getElementById("attemptPause"),abandon=document.getElementById("attemptAbandon");
  if(!mask)return;
  const ready=a?.state===ATTEMPT_STATES.READY,paused=a?.state===ATTEMPT_STATES.PAUSED;
- mask.hidden=!(ready||paused)||(ready&&learningQuestActive());
- document.getElementById("attemptMaskTitle").textContent=paused?"Tentative en pause":"Touchez la grille pour commencer";
- document.getElementById("attemptMaskCopy").textContent=paused?"Reprendre pour continuer la même tentative.":"Le chrono démarrera au premier geste.";
+ mask.hidden=!(ready||paused)||(ready&&(learningQuestActive()||socialChallenge?.discovery));
+ // #925: a paused grid is out of reach for touch, keyboard and screen readers.
+ const grid=document.getElementById("board");if(grid)grid.inert=paused;
+ document.getElementById("attemptMaskTitle").textContent=t(paused?"board.paused":"board.ready");
+ document.getElementById("attemptMaskCopy").textContent=t(paused?"board.pausedCopy":"board.readyCopy");
  const record=document.getElementById('personalRecord'),quest=activeQuest();
- if(record){record.textContent=!socialChallenge&&questIsCompleted(lumenProgress,quest.id)?recordLabel(questPerformanceRecord(quest,lumenProgress),formatDuration,quest.gridRevision??0):'';record.hidden=!record.textContent}
- if(pause){pause.hidden=!a||![ATTEMPT_STATES.RUNNING,ATTEMPT_STATES.PAUSED].includes(a.state);pause.textContent=paused?"Reprendre":"Pause"}
- if(abandon)abandon.hidden=!a||attemptMode()==="campaign"||![ATTEMPT_STATES.RUNNING,ATTEMPT_STATES.PAUSED].includes(a.state);
+ if(record){record.textContent=!socialChallenge&&questIsCompleted(lumenProgress,quest.id)?questRecordLabel(questPerformanceRecord(quest,lumenProgress),formatDuration,quest,t):'';record.hidden=!record.textContent}
+ if(pause){pause.hidden=!a||![ATTEMPT_STATES.RUNNING,ATTEMPT_STATES.PAUSED].includes(a.state);pause.textContent=t(paused?"board.resume":"board.pause")}
+ // #908: after the first move every mode can abandon (except the scripted lesson).
+ if(abandon)abandon.hidden=!a||learningQuestActive()||![ATTEMPT_STATES.RUNNING,ATTEMPT_STATES.PAUSED].includes(a.state);
  const next=document.getElementById('completedQuestNext');
  if(next)next.hidden=!!socialChallenge||learningReplayActive()||celebrated||!!a&&a.state!==ATTEMPT_STATES.READY||!completedQuestSuccessor();
 }
 function completedQuestSuccessor(){
  const played=activeQuest(),quests=canonicalQuestList(),index=quests.findIndex(q=>q.id===played.id);
  if(index<0||!questIsCompleted(lumenProgress,played.id))return null;
+ if(inBadgeJourney())return nextBadgeJourneyQuest();
  const next=quests[index+1];
  return next&&(next.legacyIndex===null?canonicalQuestAvailable(next):questIsAccessible(next.legacyIndex))?next:null;
 }
 function advanceCompletedQuest(){
  const next=completedQuestSuccessor();
  if(!next||socialChallenge||learningReplayActive())return;
+ if(inBadgeJourney()){launchBadgeJourneyQuest(next);return}
  if(next.legacyIndex===null){startCanonicalQuest(next);return}
  if(questIsCompleted(lumenProgress,next.id)){startReplay(next.legacyIndex);return}
  canonicalActiveQuest=null;levelIndex=next.legacyIndex;replayMode=false;
@@ -2164,26 +3849,153 @@ function advanceCompletedQuest(){
 document.getElementById('completedQuestNext').onclick=advanceCompletedQuest;
 // #761: badge qualification (and therefore ranking facts.qualifying) is decided
 // when the run starts, like the server ranking cooldown, not when the grid opened.
-function currentBadgeQualification(){return !socialChallenge&&questBadgeQualification(activeQuest(),lumenProgress,Math.max(canonicalScopeProgress(lumenProgress).completed,activeQuestOrdinal()))}
+function currentBadgeQualification(){return !socialChallenge&&questBadgeQualification(activeQuest(),lumenProgress,Math.max(canonicalScopeProgress(lumenProgress).completed,activeQuestOrdinal()))&&questCooldownRemaining(activeQuest())===0}
+// #908: the 15-minute window runs from the start of the last qualifying run
+// (victory, abandon or not), per player; never from an abandon or a reload.
+function qualificationOwner(){return qaActive?'qa':lumenUser?.id||'guest'}
+function questCooldownRecord(quest){let started=null;try{started=qualifyingStartedAt(localStorage,qualificationOwner(),quest?.id)}catch{}return withQualifyingStart(questPerformanceRecord(quest,lumenProgress),started)}
+function questCooldownRemaining(quest){return badgeCooldownRemaining(questCooldownRecord(quest))}
+// Another device or a reconnection: the server ranking window only demotes.
+function demoteForServerWindow(attemptId){const before=attemptEngine.snapshot();if(!before?.qualifying)return;const after=attemptEngine.disqualify(attemptId);if(after&&!after.qualifying)updateBadgeQualificationStatus()}
+// #1030 LUMEN Premium daily quotas (docs/PREMIUM_1030.md). Inert unless the
+// commercial model is public or the account holds premium_preview. Checked only
+// at the first gesture of a new attempt identity: a reset, a resumed run or a run
+// in progress is never interrupted or counted again.
+const quotaLedgers=new Map();
+function quotaLedgerFor(owner){let ledger=quotaLedgers.get(owner);if(!ledger){ledger=createQuotaLedger({owner});quotaLedgers.set(owner,ledger)}return ledger}
+const commerce=createCommerceClient({rpc:(name,args)=>lumenSupabase?lumenSupabase.rpc(name,args):Promise.resolve({data:null,error:new Error('cloud_unavailable')}),
+ ledgerFor:quotaLedgerFor,onChange:()=>refreshPremiumBadge()});
+let questConstellationOrdinals=null;
+function commerceSignedIn(){return !!lumenUser&&!qaActive}
+async function refreshCommerce(force=false){
+ const owner=qualificationOwner(),signedIn=commerceSignedIn();
+ await commerce.refresh({owner,signedIn,previewCapability:signedIn&&hasInternalCapability('premium_preview'),force});
+ void commerce.sync({owner,signedIn});
+}
+function premiumQuotaGate(){
+ const st=commerce.state;if(!quotasApply(st))return null;
+ const quest=activeQuest();if(!quest)return null;
+ const ledger=quotaLedgerFor(qualificationOwner()),threshold=st.config.thresholdConstellation,quests=canonicalQuestList();
+ const ord=(questConstellationOrdinals??=constellationOrdinals(quests)).get(quest.id)??0;
+ const durable=!!ledger.snapshot().activatedAt;
+ const activated=durable||activationReached({quests,threshold,isCompleted:q=>questIsCompleted(lumenProgress,q.id)});
+ const decision=quotaDecision({config:st.config,premium:st.premium,preview:st.preview,activated,thresholdQuest:ord>=threshold,
+  exempt:!!socialChallenge||learningReplayActive()||scriptedLearningActive(),
+  kind:attemptQuotaKind({wonBefore:questIsCompleted(lumenProgress,quest.id)}),used:ledger.used()});
+ return {...decision,ledger,persistActivation:decision.counted&&!durable,questId:quest.id};
+}
+function recordQuotaAttempt(gate,started){
+ if(!gate?.counted||!started?.attemptId)return;
+ if(gate.persistActivation)gate.ledger.activate({at:started.startedAt,questId:gate.questId});
+ gate.ledger.record({attemptId:started.attemptId,questId:gate.questId,kind:gate.kind,startedAt:started.startedAt});
+ // Batched: one call when close to a limit or every few attempts, never per gesture.
+ if(gate.remaining===undefined||gate.remaining<=2||gate.ledger.pending().length>=3)void commerce.sync({owner:qualificationOwner(),signedIn:commerceSignedIn()});
+}
+// #1044 shop and limit journal (signed-in accounts only, aggregated in Analytics).
+const commerceJournal=createCommerceJournal({rpc:(name,args)=>lumenSupabase?lumenSupabase.rpc(name,args):Promise.resolve({data:null,error:new Error('cloud_unavailable')})});
+function journal(){commerceJournal.use(commerceSignedIn()?lumenUser.id:null);return commerceJournal}
+screenJournal=createScreenJournal({rpc:(name,args)=>lumenSupabase?lumenSupabase.rpc(name,args):Promise.resolve({data:null,error:new Error('cloud_unavailable')}),
+ platform:audiencePlatformNow,enabled:()=>!audienceOptedOut()});
+// #1251: per-device opposition to the audience measurement (Mon espace → Données).
+function renderAudienceChoice(){
+ const input=document.getElementById('audienceMeasure');if(!input)return;
+ const gpc=navigator.globalPrivacyControl===true;
+ input.checked=!audienceOptedOut();input.disabled=gpc;
+ const status=document.getElementById('audienceMeasureStatus');if(status)status.textContent=gpc?t('account.audienceGpc'):'';
+}
+{const input=document.getElementById('audienceMeasure');if(input)input.onchange=()=>{
+ setAudienceOptOut(!input.checked);
+ if(!input.checked)screenJournal.forget();
+ renderAudienceChoice();
+};renderAudienceChoice()}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){void journal().flush();void screenJournal.flush()}});
+let pendingShopOrigin=null;
+function journalChannel(){return isPlayDistributedApp(window)||playPriceLoader.snapshot().playApp?'play':'web'}
+function onShopOpen({pack,source,premium}){
+ const origin=pendingShopOrigin||source||'locked_adventure';pendingShopOrigin=null;
+ const channel=journalChannel(),product=premium?PREMIUM_PRODUCT_ID:pack?.id;
+ const price=channel==='play'?priceFromLabel(playPriceLabels[product]):premium&&Number.isInteger(commerce.state.config.premiumPriceCents)?{priceCents:commerce.state.config.premiumPriceCents,currency:'EUR'}:{};
+ journal().openVisit({origin,channel,product,...price});
+}
+function premiumOfferAvailable(){const st=commerce.state;return st.preview||!!(st.config.premiumEnabled&&st.config.shopPremium&&st.config.premiumProductActive)}
+function showQuotaLimit(gate){
+ const replay=gate.reason==='replay_limit',offer=premiumOfferAvailable();
+ lumenConfirm().open({title:t(replay?'premium.replayLimitTitle':'premium.newLimitTitle'),copy:t(replay?'premium.replayLimitCopy':'premium.newLimitCopy',{limit:gate.limit}),
+  cancel:t(offer?'premium.later':'premium.ok'),confirm:offer?t('premium.discover'):t('premium.ok'),onConfirm:()=>{if(offer)openPremiumOffer(replay?'quota_replay':'quota_new')}});
+ journal().limitShown(replay?'replay':'new');
+}
+// #1030 owner report 27/11: the limit dialog must land on the shop, not on Mon ciel.
+function openPremiumOffer(origin='other'){pendingShopOrigin=origin;openJourneyMap(true);if(!skyNavigation.showPremiumOffer?.(undefined,origin))pendingShopOrigin=null}
+// Premium-only entries: shown to Premium accounts, in QA preview, or once the free
+// player has reached the threshold (never during the discovery phase).
+function premiumActivated(){
+ const st=commerce.state,ledger=quotaLedgerFor(qualificationOwner());
+ return !!ledger.snapshot().activatedAt||activationReached({quests:canonicalQuestList(),threshold:st.config.thresholdConstellation,isCompleted:q=>questIsCompleted(lumenProgress,q.id)});
+}
+function premiumStatsOpen(origin){
+ const st=commerce.state;
+ if(st.premium||st.preview){void premiumStats?.open({origin});return}
+ const offer=premiumOfferAvailable();
+ lumenConfirm().open({title:t('premiumStats.title'),copy:t('premiumStats.required'),cancel:t(offer?'premium.later':'premium.ok'),confirm:offer?t('premium.discover'):t('premium.ok'),returnFocus:origin,onConfirm:()=>{if(offer)openPremiumOffer('premium_feature')}});
+}
+function refreshPremiumBadge(){
+ const stats=document.getElementById('premiumStatsBtn');
+ if(stats)stats.hidden=!lumenUser||qaActive||!premiumSurfaceVisible({state:commerce.state,feature:'stats',activated:premiumActivated()});
+ const el=document.getElementById('premiumBadge');if(!el)return;
+ const st=commerce.state,show=!!st.premium&&(st.config.premiumEnabled||st.preview);
+ el.hidden=!show;if(show){el.textContent=t('premium.badge');el.setAttribute('aria-label',t('premium.badgeLabel'))}
+}
 function ensureAttemptStarted(){
- let a=attemptEngine.snapshot();if(a?.state!==ATTEMPT_STATES.READY)return;
+ if(socialChallenge?.daily&&socialChallenge.deferOfficial){
+  void startV2Official();return false;
+ }
+ let a=attemptEngine.snapshot();if(a?.state!==ATTEMPT_STATES.READY)return true;
+ const quotaGate=premiumQuotaGate();
+ if(quotaGate&&!quotaGate.allowed){journal().limitBlock(quotaGate.reason==='replay_limit'?'replay':'new');showQuotaLimit(quotaGate);return false}
  // Promotion only: an already qualifying run is never demoted here.
  if(!a.qualifying&&!socialChallenge&&currentBadgeQualification()){a=attemptEngine.requalify(true);updateBadgeQualificationStatus()}
  if(a.qualifying&&!canonicalActiveQuest){
-  lumenProgress.performances=lumenProgress.performances||{};
-  const old=lumenProgress.performances[levelIndex]||{};
-  lumenProgress.performances[levelIndex]={...old,questIndex:levelIndex,lastQualifiedDay:localCalendarDay(),lastQualifiedAt:new Date().toISOString()};
-  saveLumenProgress();
+  if(markQualifiedStart(lumenProgress,levelIndex,{day:localCalendarDay(),at:new Date().toISOString()}))saveLumenProgress();
  }
  attemptEngine.start();
- if(attemptEngine.snapshot()?.rankingVersion===1&&!socialChallenge&&!learningReplayActive())void rankingClient.begin(activeQuest(),attemptEngine.snapshot()).catch(()=>{});
+ if(socialChallenge?.guestEligible)void beginGuestDaily();
+ const started=attemptEngine.snapshot();
+ recordQuotaAttempt(quotaGate,started);
+ if(started?.qualifying&&!socialChallenge)recordQualifyingStart(localStorage,qualificationOwner(),activeQuest().id,started.startedAt);
+ if(started?.rankingVersion===1&&!socialChallenge&&!learningReplayActive()){
+  const quest=activeQuest(),begin=()=>rankingClient.begin(quest,started).then(result=>{if(result?.eligible===false)demoteForServerWindow(started.attemptId)}).catch(()=>{});
+  // #1294: a guest's ranked attempt opens its ranking session first (switch on only).
+  if(!lumenUser&&!qaActive&&guestRanking&&!canonicalActiveQuest&&activeQuestOrdinal()<=QUEST_MILESTONES.discovery)void guestRanking.ensure().then(g=>{if(g&&guestRankingSession())return begin()});
+  else void begin();
+ }
  trackAttemptEvent("attempt_started",{entry_point:attemptMode()});
+ return true;
+}
+async function startV2Official(){
+ const challenge=socialChallenge;
+ if(!challenge?.deferOfficial||challenge.startPending)return;
+ challenge.startPending=true;
+ challenge.startOperation??='daily-'+challenge.day+'-'+crypto.randomUUID();
+ try{
+  const result=await(challenge.catchup?dailyClient.catchupBegin(challenge.day,challenge.startOperation):dailyClient.begin(challenge.startOperation));
+  if(socialChallenge!==challenge||challenge.attemptOwner!==lumenUser?.id)return;
+  if(result.day!==challenge.day||result.status!=='started'){
+   returnV2DailyResult();return;
+  }
+  Object.assign(challenge,{deferOfficial:false,operation_id:result.operation_id,started_at:result.started_at});
+  if(!challenge.catchup)rememberDailyMark(DAILY_STARTED_KEY,challenge.day);
+  if(ensureAttemptStarted()){document.getElementById('attemptMask').hidden=true;clock();updateAttemptUI()}
+ }catch{if(socialChallenge===challenge)showRewardToast(t('daily.submitError'))}
+ finally{challenge.startPending=false}
 }
 function persistAttemptBoard(){attemptEngine.updateBoard(state)}
 
 const board=document.getElementById("board"),msg=document.getElementById("msg");
 let hiCells=[];
-const {validateGuardians,key,solutions,isAutoCross,verificationErrors,guardianConflicts,conflictMessage,simpleForcedPlacement,proofEngine,directMissingCross,playerError,guardianOnlyState,guidedConflictForAction}=createGameEngine(()=>({n,puz,state}),()=>false);
+const {validateGuardians,key,solutions,isAutoCross,verificationErrors,guardianConflicts,conflictMessage,simpleForcedPlacement,proofEngine,directMissingCross,playerError,guardianOnlyState,guidedConflictForAction}=createGameEngine(()=>({n,puz,state}),()=>false,(key,params)=>()=>{
+ const {row,column}=params;
+ return t(key,row===undefined?params:{...params,cell:t("hint.cell",{row,column})});
+});
 function currentQuestLimit(){return extendedQuestLimit(lumenEntitlements,lumenProgress,attemptEngine.snapshot())}
 function currentQuestPosition(){return Math.min(extendedSequentialCount(lumenProgress.solved),currentQuestLimit()-1)}
 function legacyIndexForActiveChallenge(challenge){const quest=resolveChallengeQuest(challenge);return quest.legacyIndex??0}
@@ -2199,16 +4011,32 @@ function offlineQuestAccessContext(){
  return {offline:navigator.onLine===false,verifiedSession:!!lumenUser&&(verifiedOfflineOwnerId===lumenUser.id||isVerifiedOfflineOwner(localStorage,lumenUser.id,{offline:navigator.onLine===false}))};
 }
 function questIsAccessible(index){
+ return legacyQuestAccess(index).status==='ready';
+}
+function legacyQuestAccess(index){
  return canonicalCampaignQuestDecision(canonicalQuestForLegacy(index),navigationProgress(),{
   entitlements:adventureAccessEntitlements(),entitlementsState:adventureEntitlementsState(),attempt:campaignAccessAttempt(),signedIn:qaActive||!!lumenUser,cloudReady:qaActive||cloudProfileReady,confirmedReplay:confirmedReplayAllowed(canonicalQuestForLegacy(index)),...offlineQuestAccessContext()
- }).status==='ready';
+ });
 }
-function choose(){if(canonicalActiveQuest){puz={reg:canonicalActiveQuest.reg,sol:canonicalActiveQuest.sol,audit:canonicalActiveQuest.audit,difficulty:canonicalActiveQuest.difficulty};n=puz.reg.length;return}levelIndex=Math.max(0,Math.min(levelIndex,currentQuestLimit()-1));if(!socialChallenge&&!questIsAccessible(levelIndex)){while(levelIndex>0&&!questIsAccessible(levelIndex))levelIndex--;replayMode=!!lumenProgress.solved[levelIndex]}const resolved=playableQuest(levelIndex);if(!resolved)throw new Error("Missing campaign quest "+levelIndex);puz=resolved.source==="generated"?{reg:resolved.reg,sol:resolved.sol,audit:resolved.audit,difficulty:resolved.difficulty}:resolved.size===6?CAT["6"][CAMPAIGN6_ORDER[CAMPAIGN_SIZE_SCHEDULE[levelIndex][1]]]:CAT[String(resolved.size)][CAMPAIGN_SIZE_SCHEDULE[levelIndex][1]];
+function choose(playReviewQuestId=null){if(canonicalActiveQuest){puz={reg:canonicalActiveQuest.reg,sol:canonicalActiveQuest.sol,audit:canonicalActiveQuest.audit,difficulty:canonicalActiveQuest.difficulty};n=puz.reg.length;return}
+ // #883: a challenge pins one exact grid. The campaign bound would silently swap
+ // a locked Adventure's challenged quest for another one; access stays isolated
+ // because challenge attempts never open an Adventure (hasPackAccess).
+ levelIndex=socialChallenge?Math.max(0,levelIndex):Math.max(0,Math.min(levelIndex,currentQuestLimit()-1));
+ if(!socialChallenge&&canonicalQuestForLegacy(levelIndex)?.id!==playReviewQuestId&&!questIsAccessible(levelIndex)){
+  while(levelIndex>0&&!questIsAccessible(levelIndex))levelIndex--;
+  replayMode=!!lumenProgress.solved[levelIndex];
+ }
+ const resolved=playableQuest(levelIndex);if(!resolved)throw new Error("Missing campaign quest "+levelIndex);puz=resolved.source==="generated"?{reg:resolved.reg,sol:resolved.sol,audit:resolved.audit,difficulty:resolved.difficulty}:resolved.size===6?CAT["6"][CAMPAIGN6_ORDER[CAMPAIGN_SIZE_SCHEDULE[levelIndex][1]]]:CAT[String(resolved.size)][CAMPAIGN_SIZE_SCHEDULE[levelIndex][1]];
  // #650: an explicit legacy grid revision replaces the historical CAT board.
  const revised=canonicalQuestForLegacy(levelIndex);if(revised?.gridRevision&&revised.legacyIndex===levelIndex)puz={...puz,reg:revised.reg,sol:revised.sol};
  n=puz.reg.length;last[n]=levelIndex}
-function loadPuzzle(){init();}
+function loadPuzzle(playReviewQuestId=null,filtered=false){
+ badgeJourney=filtered?{questId:activeQuest().id}:null;
+ init(playReviewQuestId);
+}
 function startLearningReplay(){
+ if(socialChallenge)return;
  if(learningReplayReturn===null)learningReplayReturn={levelIndex,replayMode,canonicalQuest:canonicalActiveQuest};
  learningReplayReturn.active=true;canonicalActiveQuest=null;levelIndex=0;replayMode=true;loadPuzzle();
 }
@@ -2227,32 +4055,47 @@ function finishLearningReplay(){
  refreshJourney();
 }
 
-function updateHintButton(){const button=document.getElementById("hint");if(button){button.textContent="Indice · +15 s";button.title="Explique la prochaine déduction. Ajoute 15 secondes au chrono officiel."}}
-function updateVerifyButton(){const button=document.getElementById("verify");if(button){button.textContent="✓ Vérifier · +5 s";button.title="Vérifie les choix déjà marqués. Ajoute 5 secondes au chrono officiel."}}
+// #1008: one row of four two-line buttons (icon and cost above a short label).
+// The accessible name keeps the full wording, cost included.
+function renderActionButton(button,icon,cost,label,name,title){
+ if(!button)return;
+ const top=document.createElement('span');top.className='action-top';top.setAttribute('aria-hidden','true');top.append(icon+' ');
+ const small=document.createElement('small');small.textContent=cost;top.append(small);
+ const text=document.createElement('span');text.className='action-label';text.textContent=label;
+ button.replaceChildren(top,text);button.setAttribute('aria-label',name);button.title=title;
+}
+function updateHintButton(){renderActionButton(document.getElementById("hint"),'💡','+15 s',t("board.hintShort"),t("board.hint"),t("board.hintTitle"))}
+function updateVerifyButton(){renderActionButton(document.getElementById("verify"),'✓','+5 s',t("board.verifyShort"),t("board.verify"),t("board.verifyTitle"))}
 
 function verificationHappyCopy(){
  const q=state.flat().filter(v=>v===2).length;
- if(q<=2)return ["Bien parti !","Tous tes choix sont corrects. Continue comme ça."];
- if(q>=n-2)return ["Presque là !","Aucune erreur détectée. La constellation est presque complète."];
- return ["Excellent !","Tout est juste jusqu’ici. Ton raisonnement tient bon."];
+ if(q<=2)return t("board.checkStart");
+ if(q>=n-2)return t("board.checkAlmost");
+ return t("board.checkCorrect");
 }
 function showVerificationSuccess(){
- const [title,copy]=verificationHappyCopy(),overlay=document.getElementById("verifyCelebration");
+ const copy=verificationHappyCopy(),overlay=document.getElementById("verifyCelebration");
  board.classList.add("verify-ok");board.querySelectorAll(".cell .lumen-orb").forEach(o=>o.parentElement.classList.add("verify-ok"));
  overlay.innerHTML='<div class="verify-check">✓</div>'+[['-120px','-90px'],['120px','-75px'],['-135px','70px'],['135px','80px'],['0px','-130px']].map(([x,y])=>'<span class="verify-spark" style="--sx:'+x+';--sy:'+y+'">✦</span>').join("");
- overlay.hidden=false;msg.textContent="✓ "+title+" "+copy;
+ overlay.hidden=false;msg.textContent="✓ "+copy;
  setTimeout(()=>{overlay.hidden=true;overlay.innerHTML="";board.classList.remove("verify-ok");board.querySelectorAll(".cell").forEach(x=>x.classList.remove("verify-ok"))},1350);
+}
+function verificationErrorCopy(errors){
+ const guardians=errors.filter(error=>error.kind==="guardian").length, exclusions=errors.length-guardians;
+ const copy=[t("board.checkErrors",{count:errors.length})];
+ if(guardians)copy.push(t("board.checkGuardians",{count:guardians}));
+ if(exclusions)copy.push(t("board.checkExclusions",{count:exclusions}));
+ return copy.join(" ");
 }
 function showVerificationErrors(errors){
  verifyPending=errors;errors.forEach(e=>guidedCell(e.r,e.c)?.classList.add("verify-error"));
- const g=errors.filter(e=>e.kind==="guardian").length,x=errors.length-g;
- document.getElementById("verifyCopy").textContent=errors.length+" choix incorrect"+(errors.length>1?"s":"")+" détecté"+(errors.length>1?"s":"")+". "+(g?g+" Gardien"+(g>1?"s":"")+" mal placé"+(g>1?"s":"")+". ":"")+(x?x+" case"+(x>1?"s":"")+" écartée"+(x>1?"s":"")+" à tort.":"");
+ document.getElementById("verifyCopy").textContent=verificationErrorCopy(errors);
  document.getElementById("scriptedLearn").hidden=true;showAssistCard("verifyCard");board.setAttribute("aria-disabled","true");
 }
 function runVerification(){
  if(celebrated||guidedPending||verifyPending||scriptedLearningActive())return;
  clearHintDisplay();
- showLearningTip("verify","Vérifier tes choix","Vérifier examine les cases que tu as déjà marquées. Elle compte comme une aide et ajoute immédiatement 5 secondes au chrono.");
+ showLearningTip("verify",'tipVerify');
  verifyUsesThisGame++;
  attemptEngine.recordAssistanceUse('verify',verifyUsesThisGame);
  attemptEngine.markAssistance();
@@ -2264,17 +4107,10 @@ function runVerification(){
 function fixVerificationErrors(){
  if(!verifyPending)return;
  hist.push(state.map(x=>x.slice()));verifyPending.forEach(e=>state[e.r][e.c]=0);verifyPending=null;
- document.getElementById("verifyCard").hidden=true;document.getElementById("verify").focus({preventScroll:true});board.removeAttribute("aria-disabled");msg.textContent="Les choix incorrects ont été effacés.";render();
+ document.getElementById("verifyCard").hidden=true;document.getElementById("verify").focus({preventScroll:true});board.removeAttribute("aria-disabled");msg.textContent=t("board.checkCleared");render();
 }
 let learningStage="place",learningTip=null,learningTipSeen=new Set(),learningIntroStep=0;
-const LEARNING_INTRO=[
- {title:"Observe le plateau",copy:"La grille est découpée en plusieurs territoires colorés. Les numéros 1 à 5 t’aident à les distinguer : chaque couleur forme un territoire."},
- {title:"Ton objectif",copy:"Tu vas placer des Gardiens sur la grille. Pour réussir, tous les Gardiens doivent respecter les mêmes quatre règles. Dès cette quête, tu peux aussi gagner des badges de performance : Rapidité, Autonomie, Sans erreur et Maîtrise, selon ton essai."},
- {title:"Un par territoire",copy:"Chaque territoire coloré doit contenir exactement un Gardien."},
- {title:"Un par ligne et par colonne",copy:"Chaque ligne contient exactement un Gardien, et chaque colonne aussi."},
- {title:"Ils gardent leurs distances",copy:"Deux Gardiens ne peuvent jamais se toucher, même en diagonale."},
- {title:"Comment jouer",copy:"Un premier toucher marque la case d’un cercle. Un deuxième toucher sur la même case y pose un Gardien. Maintenant, essaie-le toi-même."}
-];
+let LEARNING_INTRO=learningIntro(t);
 const onboardingPreferences=createOnboardingPreferences({storage:localStorage,getOwner:()=>lumenUser?.id,prefix:qaKey('lumenOnboardingV1')});
 let onboardingPreferenceOwner=null;
 function refreshOnboardingPreferenceOwner(){
@@ -2298,7 +4134,7 @@ function maybeShowContextualLesson(){
  if(socialChallenge||replayMode||learningReplayActive())return;
  if(autoMarkingLessonRequired()){
   if(!document.getElementById('autoCross').checked){finishAutoMarkingLesson();return}
-  learningTip={title:'Essaie le marquage manuel',copy:'Décoche Marquage auto : sans aide, vise Autonomie, Sans erreur et Maîtrise. Tu peux le recocher aussitôt ; Rapidité reste possible.'};
+  learningTip='manual';
   document.getElementById('autoCrossWrap').classList.add('onboarding-control-focus');
   document.getElementById('autoCross').setAttribute('aria-describedby','scriptedLearnCopy');
   document.getElementById('board').setAttribute('aria-disabled','true');
@@ -2306,16 +4142,28 @@ function maybeShowContextualLesson(){
   updateScriptedLearning();return;
  }
  const lessons={
-  2:['drag','Va plus vite avec le glissé','Maintiens le doigt ou le clic et glisse sur les cases pour les écarter. Tu peux aussi les toucher une par une. Les marques restent entièrement manuelles.'],
-  4:['hold','Un raccourci facultatif','Un appui long pose un Gardien ; un nouvel appui long le retire. Tu peux garder le cycle habituel : cercle, Gardien, vide.']
+  2:['drag','tipDrag'],
+  4:['hold','tipHold']
  };
  const lesson=lessons[activeQuestOrdinal()];
  if(lesson&&!onboardingPreferences.seen(lesson[0])){
-  onboardingPreferences.markSeen(lesson[0]);learningTip={title:lesson[1],copy:lesson[2]};updateScriptedLearning();
+  onboardingPreferences.markSeen(lesson[0]);learningTip=lesson[1];updateScriptedLearning();
  }
 }
-function activePerformanceEligibility(){return performanceEligibility(activeQuestOrdinal()-1,Math.max(canonicalScopeProgress(lumenProgress).completed,activeQuestOrdinal()))}
+function activePerformanceEligibility(display=false){return performanceEligibility(activeQuestOrdinal()-1,Math.max(display?displayedCompletedCount():canonicalScopeProgress(lumenProgress).completed,activeQuestOrdinal()))}
+// #1266: screens draw one badge row per quest card and the clock ticks; they share one
+// count of completed quests per synchronous turn instead of reading the whole catalogue
+// each time. Commands and rewards keep reading it fresh.
+let completedCountMemo=null;
+function displayedCompletedCount(){
+ if(completedCountMemo===null){completedCountMemo=canonicalScopeProgress(lumenProgress).completed;queueMicrotask(()=>{completedCountMemo=null})}
+ return completedCountMemo;
+}
 function learningQuestActive(){return (questLearningRules(activeQuestOrdinal()).scripted||learningReplayActive()&&activeQuestOrdinal()===2)&&!socialChallenge&&(!replayMode||learningReplayActive())}
+// #862: computed once per render; hidden after the tutorial was skipped or done.
+function territoryNumbersShown(){
+ return territoryNumbersVisible({introActive:learningIntroActive(),scriptedActive:scriptedLearningActive()});
+}
 function learningIntroActive(){return activeQuestOrdinal()===1&&learningQuestActive()&&state&&state.flat().every(v=>v===0)&&learningIntroStep<LEARNING_INTRO.length}
 function currentLearningStep(){if(learningIntroActive())return {phase:"intro",introStep:learningIntroStep,cells:[],number:0};return activeQuestOrdinal()===2?dragLearningStep(puz,state):learningStep(puz,state)}
 function scriptedLearningActive(){return !(skipFirstGridTutorial&&!learningReplayActive())&&learningQuestActive()&&!!state&&currentLearningStep().phase!=="complete"}
@@ -2340,10 +4188,11 @@ function clearCoachAboveBoard(){
 function coachBoardSize(natural,overflow){return Math.floor(Math.min(natural,Math.max(COACH_MIN_BOARD,natural-Math.max(0,overflow))))}
 function coachLessonTexts(){
  const coarse=typeof matchMedia==="function"&&matchMedia("(pointer:coarse)").matches;
- if(activeQuestOrdinal()===2)return [[0],[1]].flatMap(v=>[learningCopy({dragLesson:true,phase:"place"},[v],coarse),learningCopy({dragLesson:true,phase:"drag"},[v],coarse)]).map(t=>({...t,next:false}));
+ if(activeQuestOrdinal()===2)return [[0],[1]].flatMap(v=>[learningCopy({dragLesson:true,phase:"place"},[v],coarse,t),learningCopy({dragLesson:true,phase:"drag"},[v],coarse,t)]).map(t=>({...t,next:false}));
  const texts=LEARNING_INTRO.map(t=>({...t,next:true}));
- for(const number of [1,2,3,4])for(const v of [0,1])texts.push({...learningCopy({phase:"place",number,target:[0,0]},[[v]],coarse),next:false});
- for(const phase of ["row","column","neighbors","territory","reuse","drag","practice"])texts.push({...learningCopy({phase},[[0]],coarse),next:false});
+ for(const number of [1,2,3,4])for(const v of [0,1])texts.push({...learningCopy({phase:"place",number,target:[0,0]},[[v]],coarse,t),next:false});
+ for(const phase of ["row","column","neighbors","territory","reuse","drag","practice"])texts.push({...learningCopy({phase},[[0]],coarse,t),next:false});
+ for(const group of ["row","column","neighbors","territory"])texts.push({...learningCopy({phase:"reuse",group},[[0]],coarse,t),next:false});
  return texts;
 }
 function measureCoachReserve(card){
@@ -2351,7 +4200,7 @@ function measureCoachReserve(card){
  const saved=[title.textContent,copy.textContent,next.hidden,next.textContent];
  let reserve=Math.ceil(card.getBoundingClientRect().height);
  for(const text of coachLessonTexts()){
-  title.textContent=text.title;copy.textContent=text.copy;next.hidden=!text.next;next.textContent="À moi de jouer";
+  title.textContent=text.title;copy.textContent=text.copy;next.hidden=!text.next;next.textContent=t('learning.play');
   reserve=Math.max(reserve,Math.ceil(card.getBoundingClientRect().height));
  }
  [title.textContent,copy.textContent,next.hidden,next.textContent]=saved;
@@ -2436,10 +4285,10 @@ gameLayoutObserver.observe(document.querySelector(".app"));
 gameLayoutObserver.observe(document.querySelector(".actions"));
 gameLayoutObserver.observe(document.querySelector(".game-core"));
 window.addEventListener("resize",()=>requestAnimationFrame(fitGameBoard));
-function showLearningTip(id,title,copy){
+function showLearningTip(id,lesson){
  if(socialChallenge||!((activeQuestOrdinal()===1&&learningQuestActive())||(activeQuestOrdinal()===2&&!replayMode))||learningTipSeen.has(id)||onboardingPreferences.seen('context:'+id))return;
  onboardingPreferences.markSeen('context:'+id);
- learningTipSeen.add(id);learningTip={title,copy};updateScriptedLearning();
+ learningTipSeen.add(id);learningTip=lesson;updateScriptedLearning();
 }
 function updateScriptedLearning(){
  const card=document.getElementById("scriptedLearn"),wrap=document.getElementById("learningBoardWrap");if(!card)return;
@@ -2470,12 +4319,19 @@ function updateScriptedLearning(){
  card.classList.toggle("learning-intro-panel",guided&&step?.phase==="intro");
  document.getElementById("learningCoachDismiss").hidden=guided||autoMarkingLessonRequired();
  const next=document.getElementById("learningCoachNext");
- if(next){next.hidden=!(guided&&step?.phase==="intro");next.textContent=step?.introStep===LEARNING_INTRO.length-1?"À moi de jouer":"Suivant"}
- if(skip){skip.hidden=!((activeQuestOrdinal()===1&&!skipFirstGridTutorial&&!socialChallenge)||(learningReplayActive()&&tutorialCompletedProof()));skip.textContent=activeQuestOrdinal()===1&&!skipFirstGridTutorial?"Passer le tutoriel":"Quitter le tutoriel";}
+ if(next)next.hidden=!(guided&&step?.phase==="intro");
+ if(skip)skip.hidden=!((activeQuestOrdinal()===1&&!skipFirstGridTutorial&&!socialChallenge)||(learningReplayActive()&&tutorialCompletedProof()));
  if(activeQuestOrdinal()<=QUEST_MILESTONES.skyTourAfter&&!socialChallenge)for(const id of ["undo","hint","verify"])document.getElementById(id).disabled=guided;
 
  if(card.hidden){clearCoachAboveBoard();return}
- const text=step?.phase==="intro"?LEARNING_INTRO[step.introStep]:step?learningCopy(step,state,matchMedia("(pointer:coarse)").matches):learningTip;
+ renderLearningCopy(step);
+}
+function renderLearningCopy(step){
+ document.getElementById("learningCoachDismiss").setAttribute("aria-label",t('learning.dismiss'));
+ const next=document.getElementById("learningCoachNext"),skip=document.getElementById("learningSkip");
+ if(next)next.textContent=step?.introStep===LEARNING_INTRO.length-1?t('learning.play'):t('learning.next');
+ if(skip)skip.textContent=activeQuestOrdinal()===1&&!skipFirstGridTutorial?t('learning.skip'):t('learning.exit');
+ const text=step?.phase==="intro"?LEARNING_INTRO[step.introStep]:step?learningCopy(step,state,matchMedia("(pointer:coarse)").matches,t):lessonText(t,learningTip);
  document.getElementById("scriptedLearnTitle").textContent=text.title;
  document.getElementById("scriptedLearnCopy").textContent=text.copy;
  requestAnimationFrame(positionLearningCoach);
@@ -2489,8 +4345,9 @@ function handleLearningTap(event){
  if(document.querySelector('#mapModal:not([hidden]),#rulesModal:not([hidden]),#feedbackModal:not([hidden]),#tutorialOverlay:not([hidden]),#badgeRulesModal:not([hidden])'))return;
  // Learning restrictions apply to gameplay, never to account dialogs or other controls
  // (#711: the full-screen signed-out and account-switch layers sit above the board).
- if(target.closest("#installOptin,#accountOptin,#signedOutScreen,#accountSwitchHold,#mandatoryNickname,#erasedAccountNotice,#mobileAuthPopover,#mobileAccount,#new,#tutorialHelp,#attemptPause,#attemptMask,#feedbackBtn,#learningCoachNext,#learningSkip"))return;
+ if(target.closest("#installOptin,#accountOptin,#signedOutScreen,#accountSwitchHold,#authLinkResult,#passwordRecovery,#pwaWelcome,#mandatoryNickname,#erasedAccountNotice,#mobileAuthPopover,#mobileAccount,#lumenShareDialog,#skyRevealShareResult,#dailyIntro,#dailyResultModal,#dailyWeekModal,#friendsModal,#friendPickerModal,#socialHub,#myChallengesModal,#new,#tutorialHelp,#attemptPause,#attemptMask,#feedbackBtn,#learningCoachNext,#learningSkip,#lumenConfirm,#abandonConfirm,#circlesModal,#openCircles"))return;
  if(target.closest("#board .cell"))return;
+ if(target.closest('#openSky')&&lumenUser&&!qaActive)void openPlayReviewMapFromLearning();
  event.preventDefault();event.stopImmediatePropagation();
 }
 
@@ -2504,11 +4361,23 @@ let guidedPending=null,guidedDeferred=null;
 
 function guidedCell(r,c){return board.querySelector('.cell[data-row="'+r+'"][data-col="'+c+'"]')}
 const assistCards=['guidedCard','hintCard','verifyCard'].map(id=>document.getElementById(id));
+// #1098: in V2 an open hint never blocks the board: the player's touch on the grid
+// closes it and is played in the same gesture (V1 keeps its explicit close).
+function hintBlocksBoard(){
+ const card=document.getElementById('hintCard');
+ if(!card||card.hidden)return false;
+ card.hidden=true;
+ return false;
+}
 function positionAssistCard(card){
  const viewport=window.visualViewport,visibleTop=viewport?.offsetTop??0,visibleLeft=viewport?.offsetLeft??0;
- const top=Math.max(board.getBoundingClientRect().bottom,visibleTop);
+ // #830: in the short-landscape two-column layout the grid fills the height;
+ // the card takes the command row's place (hidden meanwhile, #791) instead.
+ const commands=window.matchMedia?.('(orientation:landscape) and (max-height:500px)').matches?board.closest('.game-core')?.querySelector(':scope>.actions'):null;
+ const anchor=commands?.getBoundingClientRect();
+ const top=Math.max(anchor?anchor.top:board.getBoundingClientRect().bottom,visibleTop);
  const bottom=visibleTop+(viewport?.height??innerHeight);
- const bounds=board.closest('.game-core').getBoundingClientRect();
+ const bounds=anchor||board.closest('.game-core').getBoundingClientRect();
  const left=Math.max(bounds.left,visibleLeft);
  const right=Math.min(bounds.right,visibleLeft+(viewport?.width??innerWidth));
  card.style.setProperty('--assist-left',left+'px');
@@ -2542,13 +4411,22 @@ function drawGuidedLink(a,b){
  const x1=ra.left-br.left+ra.width/2,y1=ra.top-br.top+ra.height/2,x2=rb.left-br.left+rb.width/2,y2=rb.top-br.top+rb.height/2;
  const line=document.createElement("div");line.className="guided-link";line.style.left=x1+"px";line.style.top=y1+"px";line.style.width=Math.hypot(x2-x1,y2-y1)+"px";line.style.transform="rotate("+Math.atan2(y2-y1,x2-x1)+"rad)";board.appendChild(line);
 }
-function showGuidedConflict(r,c,info){
+function renderGuidedConflictCopy(){
+ if(!guidedPending)return;
+ const {r,c,info,introduceAssist}=guidedPending;
+ const {title,explanation}=guidedConflictCopy(info,t);
+ guidedCell(r,c)?.querySelector('.lumen-orb')?.setAttribute('aria-label',t('guided.attempt'));
+ document.getElementById('guidedTitle').textContent=title;
+ document.getElementById('guidedCopy').textContent=introduceAssist?t('guided.introduction',{explanation}):explanation;
+}
+function showGuidedConflict(r,c,info,guestAcknowledged=false){
+ if(!guestAcknowledged&&guestDailyAssistance('guided',()=>showGuidedConflict(r,c,info,true)))return;
  attemptEngine.markAssistance();
  attemptEngine.recordAssistanceUse('guided',(attemptEngine.snapshot()?.helpUses?.guided||0)+1);
  learningTip=null;document.getElementById("scriptedLearn").hidden=true;
  guidedPending={r,c,info};
  const attempt=guidedCell(r,c);if(!attempt)return;
- attempt.innerHTML='<span class="lumen-orb" aria-label="Gardien tenté"></span>';attempt.classList.add("guided-attempt");
+ attempt.innerHTML='<span class="lumen-orb"></span>';attempt.classList.add("guided-attempt");
  if(info.cause){
   const cause=guidedCell(info.cause[0],info.cause[1]);if(cause)cause.classList.add("guided-cause");
   if(info.type==="row"){for(let x=Math.min(c,info.cause[1]);x<=Math.max(c,info.cause[1]);x++)guidedCell(r,x)?.classList.add("guided-path")}
@@ -2556,10 +4434,9 @@ function showGuidedConflict(r,c,info){
   if(info.type==="region"){const g=puz.reg[r][c];for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(puz.reg[y][x]===g)guidedCell(y,x)?.classList.add("guided-region")}
   if(info.type==="touch")drawGuidedLink([r,c],info.cause);
  }
- document.getElementById("guidedTitle").textContent=info.title;
- const introduceAssist=activeQuestOrdinal()<=QUEST_MILESTONES.skyTourAfter&&!learningTipSeen.has("assist");
- if(introduceAssist)learningTipSeen.add("assist");
- document.getElementById("guidedCopy").textContent=info.copy+(introduceAssist?" Assist te prévient quand une action enfreint une règle. Corrige ton choix, puis continue.":"");
+ guidedPending.introduceAssist=activeQuestOrdinal()<=QUEST_MILESTONES.skyTourAfter&&!learningTipSeen.has("assist");
+ if(guidedPending.introduceAssist)learningTipSeen.add("assist");
+ renderGuidedConflictCopy();
  showAssistCard("guidedCard");
  board.setAttribute("aria-disabled","true");
  try{recordGuidedDiagnostic('guided_error','ready','blocked')}catch{}
@@ -2629,9 +4506,13 @@ function applyQuestRestrictions(){
   if(note){note.hidden=false;note.textContent=""}
  }
  if(q.type===2){
-  if(hint)hint.disabled=true;
-  if(note){note.hidden=false;note.textContent="Quête Esprit clair · aucun indice disponible pendant ce défi."}
+  // #1052: the button stays clickable; a click explains why no hint is given.
+  if(note){note.hidden=false;note.textContent=t('challenge.clearNote')}
  }
+}
+function clearMindHintBlocked(){
+ const q=activeBonusChallenge();
+ return !!(q&&q.type===2&&!lumenProgress.stars[q.id]);
 }
 function setGuidedPreference(enabled){
  const guided=document.getElementById("guidedErrors");if(guided){guided.checked=enabled;guided.disabled=false}
@@ -2660,24 +4541,65 @@ function maybeShowAutonomy(){
  if(activeQuestOrdinal()!==QUEST_MILESTONES.autonomy||lumenProgress.autonomySeen)return;
  const o=document.getElementById("autonomyOverlay");if(o){o.hidden=false;o.style.display="flex";pauseGameClock()}
 }
-function prepareQuestStart(){let q=activeBonusChallenge(),o=document.getElementById("questStart");questFailed=false;if(!q||lumenProgress.stars[q.id]){questStarted=true;o.hidden=true;return}questStarted=false;pauseGameClock();document.getElementById("questStartTitle").textContent=q.title+" · Difficulté : "+(puz.difficulty?.label??qualifyDifficulty(puz).label);document.getElementById("questStartRule").textContent=q.copy.replace(/\s*· Marquage auto interdite\./g,'')+" Récompense : +25 XP.";o.hidden=false}
+function prepareQuestStart(){let q=activeBonusChallenge(),o=document.getElementById("questStart");questFailed=false;if(!q||lumenProgress.stars[q.id]){questStarted=true;o.hidden=true;return}questStarted=false;pauseGameClock();const shown=localizedChallenge(q);document.getElementById("questStartTitle").textContent=t('challenge.startTitle',{title:shown.title,level:localizedDifficultyLabel()});document.getElementById("questStartRule").textContent=(q.type===1?t('challenge.flashCopy',{seconds:q.seconds}):shown.copy)+" "+t('challenge.reward');o.hidden=false}
 document.getElementById("questGo").onclick=()=>{document.getElementById("questStart").hidden=true;questStarted=true;clock();updateAttemptUI()};
-function init(){document.getElementById('successRetry').textContent='↻ Réessayer';if(!canonicalActiveQuest&&accountRequired())queueMicrotask(()=>maybeOfferAccount());setLearningReplaySuccessMode(false);document.getElementById("successNew").textContent="Quête suivante";updateLearningSuccessCTA();learningTip=null;learningTipSeen=new Set();learningStage="place";learningIntroStep=0;choose();configureLearningMode();applyQuestRestrictions();maybeShowBadgeMilestone();maybeShowAutoCrossUnlock();maybeShowAutonomy();let cl=document.getElementById("campaignMapLabel");if(cl){const quest=canonicalActiveQuest??canonicalQuestForLegacy(levelIndex),view=readQuestView(quest,lumenProgress,canonicalQuestList(),CONTENT_CONSTELLATIONS);cl.textContent=view.label+" · "+(puz.difficulty?.label??qualifyDifficulty(puz).label);cl.title="Difficulté : "+(puz.difficulty?.label??qualifyDifficulty(puz).label);}document.getElementById("difficulty").textContent=(n===7?"7 × 7":n===8?"8 × 8":n+" × "+n)+(" · Difficulté : "+(puz.difficulty?.label??qualifyDifficulty(puz).label));state=Array.from({length:n},()=>Array(n).fill(0));hist=[];hi=null;proofs={};halfRewardShown=false;lastPlacedCount=0;hintStage=0;hintFocus=null;hiCells=[];const hintCard=document.getElementById("hintCard");if(hintCard)hintCard.hidden=true;celebrated=false;hintUsesThisGame=0;mistakesThisGame=0;verifyUsesThisGame=0;verifyPending=null;guidedDeferred=null;autoUsedThisGame=!!document.getElementById("autoCross")?.checked;render();if(board.children.length!==n*n){console.error("LUMEN board render invariant failed",{n,cells:board.children.length});render()}updateHintButton();updateVerifyButton();document.getElementById("verifyCard").hidden=true;hideSuccess();start=Date.now();msg.textContent="";drawLevels();victoryClockFreeze=null;clearInterval(timer);timer=setInterval(clock,100);
- const restored=attemptEngine.restore({questId:canonicalActiveQuest?.id??levelIndex+1,mode:attemptMode(),gridRevision:activeQuest()?.gridRevision??0,questResetRevision:lumenProgress.canonicalQuestState?.[activeQuest()?.id]?.resetRevision??0});
+// #945: engine difficulty labels are French reference values; display translates them.
+function localizedDifficultyLabel(){return localizedDifficultyName(puz.difficulty?.label??qualifyDifficulty(puz).label)}
+function localizedDifficultyName(label){
+ const difficultyKey={
+  Facile:'board.difficultyEasy',Intermédiaire:'board.difficultyIntermediate',
+  Difficile:'board.difficultyHard',Avancé:'board.difficultyAdvanced',
+  Expert:'board.difficultyExpert',Maître:'board.difficultyMaster'
+ }[label];
+ return DIFFICULTY_LABELS.includes(label)?t(difficultyKey):label;
+}
+// #945: quest challenge copy rendered in the player's language from the
+// language-neutral fields (kind, type, seconds, noAuto); ids/rules unchanged.
+function localizedChallenge(ch){
+ if(!ch)return ch;
+ if(ch.kind==='boss'){const quest=canonicalActiveQuest??canonicalQuestForLegacy(levelIndex),fallback=String(ch.title||'').replace(/^✹ Défi final · /,'');
+  return {...ch,title:t('challenge.bossTitle',{name:constellationDisplayName(quest?.constellationId,t,fallback)}),copy:t('challenge.bossCopy')}}
+ if(ch.kind==='mid')return {...ch,title:t('challenge.midTitle'),copy:t('challenge.midCopy')};
+ if(ch.type===1)return {...ch,title:t('challenge.flashTitle'),copy:t(ch.noAuto?'challenge.flashCopyNoAuto':'challenge.flashCopy',{seconds:ch.seconds})};
+ if(ch.type===2)return {...ch,title:t('challenge.clearTitle'),copy:t('challenge.clearCopy')};
+ if(ch.type===3)return {...ch,title:t('challenge.celestialTitle'),copy:t('challenge.celestialCopy')};
+ return ch;
+}
+function renderCampaignBoardCopy(){
+ const quest=canonicalActiveQuest??canonicalQuestForLegacy(levelIndex);
+ const view=readQuestView(quest,lumenProgress,(quest?canonicalConstellationQuests(quest.constellationId):[]),CONTENT_CONSTELLATIONS);
+ const level=localizedDifficultyLabel();
+ const difficulty=t('board.difficultyStatus',{level});
+ const name=localePreference?.locale&&localePreference.locale!=='fr'
+  ?constellationDisplayName(view.constellationId,t,view.constellationName):view.constellationName;
+ const mapLabel=document.getElementById('campaignMapLabel');
+ if(mapLabel){
+  mapLabel.textContent=t('board.campaignTitle',{quest:view.ordinal,name,position:view.position,total:view.total,difficulty:level});
+  mapLabel.title=difficulty;
+ }
+ document.getElementById('difficulty').textContent=t('board.gridDifficulty',{size:n,difficulty});
+}
+function init(playReviewQuestId=null){document.getElementById('successRetry').textContent=t('board.retry');if(!canonicalActiveQuest&&accountRequired())queueMicrotask(()=>maybeOfferAccount());setLearningReplaySuccessMode(false);document.getElementById("successNew").textContent=t("board.nextQuest");updateLearningSuccessCTA();learningTip=null;learningTipSeen=new Set();learningStage="place";learningIntroStep=0;choose(playReviewQuestId);configureLearningMode();applyQuestRestrictions();maybeShowBadgeMilestone();maybeShowAutoCrossUnlock();maybeShowAutonomy();renderCampaignBoardCopy();state=Array.from({length:n},()=>Array(n).fill(0));hist=[];hi=null;proofs={};halfRewardShown=false;lastPlacedCount=0;hintStage=0;hintFocus=null;hiCells=[];const hintCard=document.getElementById("hintCard");if(hintCard)hintCard.hidden=true;celebrated=false;hintUsesThisGame=0;mistakesThisGame=0;verifyUsesThisGame=0;verifyPending=null;guidedDeferred=null;autoUsedThisGame=!!document.getElementById("autoCross")?.checked;render();if(board.children.length!==n*n){console.error("LUMEN board render invariant failed",{n,cells:board.children.length});render()}updateHintButton();updateVerifyButton();document.getElementById("verifyCard").hidden=true;hideSuccess();start=Date.now();msg.textContent="";drawLevels();victoryClockFreeze=null;clearInterval(timer);timer=setInterval(clock,100);
+ const restored=attemptEngine.restore({...(socialChallenge?{challengeId:socialChallenge.challenge_id}:{}),questId:canonicalActiveQuest?.id??levelIndex+1,mode:attemptMode(),gridRevision:activeQuest()?.gridRevision??0,questResetRevision:lumenProgress.canonicalQuestState?.[activeQuest()?.id]?.resetRevision??0});
  if(restored&&Array.isArray(restored.board)&&restored.board.length===n){state=restored.board.map(row=>row.slice());render()}else {
   const qualifying=currentBadgeQualification();
-  attemptEngine.create({questId:canonicalActiveQuest?.id??levelIndex+1,mode:attemptMode(),qualifying,challengeId:socialChallenge?.challenge_id||null,board:state,gridRevision:activeQuest()?.gridRevision??0,questResetRevision:lumenProgress.canonicalQuestState?.[activeQuest()?.id]?.resetRevision??0});
+  attemptEngine.create({...(socialChallenge&&challengeResumeElapsedMs?{activeDuration:challengeResumeElapsedMs}:{}),questId:canonicalActiveQuest?.id??levelIndex+1,mode:attemptMode(),qualifying,challengeId:socialChallenge?.challenge_id||null,board:state,gridRevision:activeQuest()?.gridRevision??0,questResetRevision:lumenProgress.canonicalQuestState?.[activeQuest()?.id]?.resetRevision??0,persistBeforeStart:playReviewQuestId===null});
  }
  hintUsesThisGame=attemptEngine.snapshot()?.helpUses?.hint||0;verifyUsesThisGame=attemptEngine.snapshot()?.helpUses?.verify||0;updateHintButton();updateVerifyButton();
  trackCurrentPuzzleStart();clock();prepareQuestStart();updateAttemptUI();void refreshOfficialRecordLabel();updateScriptedLearning();maybeShowContextualLesson();updateBadgeQualificationStatus()}
+function localizedBadgeCooldown(ms){
+ return ms>0?t('badges.retryIn',{minutes:Math.ceil(ms/60000)}):'';
+}
+function unqualifiedAttemptCopy(remaining){
+ return remaining?t('badges.unqualifiedWait',{wait:localizedBadgeCooldown(remaining)}):t('badges.unqualified');
+}
 function updateBadgeQualificationStatus(){
  const a=attemptEngine.snapshot(),label=document.getElementById('campaignMapLabel');
  if(!label||socialChallenge||!a)return;
- const remaining=badgeCooldownRemaining(questPerformanceRecord(activeQuest(),lumenProgress));
  const old=label.querySelector('.badge-qualification-status');if(old)old.remove();
  const status=document.createElement('span');status.className='badge-qualification-status';
  status.style.cssText='display:block;font-size:0.75em;line-height:1.3;white-space:normal';
- status.textContent=a.qualifying?' · Tentative qualifiante':' · Hors qualification badges'+(remaining?' — '+badgeCooldownLabel(remaining):'');
+ status.textContent=a.qualifying?t('badges.qualifying'):unqualifiedAttemptCopy(questCooldownRemaining(activeQuest()));
  label.appendChild(status);
 }
 function drawLevels(){let e=document.getElementById("levels");e.innerHTML="";LEVELS.forEach(([name,x])=>{let b=document.createElement("button");b.className="level"+(x===n?" active":"");b.innerHTML=name+"<small>"+x+" × "+x+"</small>";b.onclick=()=>{n=x;init()};e.appendChild(b)})}
@@ -2687,7 +4609,7 @@ let victoryClockFreeze=null;
 function freezeVictoryClock(){
  if(victoryClockFreeze)return;
  const ms=attemptEngine.activeMs();
- victoryClockFreeze={ms,official:socialChallenge?Math.max(0,Math.floor(ms/1000)):attemptEngine.officialSeconds()};
+ victoryClockFreeze={ms,official:socialChallenge&&!socialChallenge.daily?Math.max(0,Math.floor(ms/1000)):attemptEngine.officialSeconds()};
  clearInterval(timer);clock();
 }
 function thawVictoryClock(){if(!victoryClockFreeze)return;victoryClockFreeze=null;clearInterval(timer);timer=setInterval(clock,100);clock()}
@@ -2698,27 +4620,50 @@ function clock(){
   const label=document.querySelector("#campaignMapLabel .badge-qualification-status");
   // #761: a run not yet started becomes qualifying as soon as the cooldown ends.
   if(attemptEngine.snapshot()?.state===ATTEMPT_STATES.READY&&currentBadgeQualification()){attemptEngine.requalify(true);updateBadgeQualificationStatus()}
-  else if(label){const remaining=badgeCooldownRemaining(questPerformanceRecord(activeQuest(),lumenProgress));label.textContent=" · Hors qualification badges"+(remaining?" — "+badgeCooldownLabel(remaining):"")}
+  else if(label)label.textContent=unqualifiedAttemptCopy(questCooldownRemaining(activeQuest()));
  }
  const ms=activeGameMs(),s=Math.max(0,Math.floor(ms/1000));
- document.getElementById("time").textContent=formatDuration(victoryClockFreeze?victoryClockFreeze.official:socialChallenge?s:attemptEngine.officialSeconds());
+ document.getElementById("time").textContent=formatDuration(victoryClockFreeze?victoryClockFreeze.official:socialChallenge&&!socialChallenge.daily?s:attemptEngine.officialSeconds());
  const cd=document.getElementById("speedCountdown"),fill=document.getElementById("speedCountdownFill"),targetMs=speedTargetSeconds(activeQuestOrdinal()-1)*1000,visualWindowMs=30000;
  if(cd){
-  const remainingMs=targetMs-ms,show=!celebrated&&activePerformanceEligibility().speed&&remainingMs<=visualWindowMs&&remainingMs>0;
+  const remainingMs=targetMs-ms,show=!celebrated&&remainingMs<=visualWindowMs&&remainingMs>0&&activePerformanceEligibility(true).speed;
   cd.hidden=!show;cd.classList.toggle("speed-countdown-urgent",show&&remainingMs<=10000);
+  // Jouer V2: the same remaining real seconds, read by the V2 « Rapidité · n s » line.
+  const left=show?String(Math.ceil(remainingMs/1000)):'';if(cd.dataset.remaining!==left)cd.dataset.remaining=left;
   if(show&&fill)fill.style.transform="scaleX("+Math.max(0,Math.min(1,remainingMs/visualWindowMs))+")";else if(fill)fill.style.transform="scaleX(1)";
  }
  const q=activeBonusChallenge();
  if(q&&questStarted&&!lumenProgress.stars[q.id]){
   if(q.seconds!==null&&s>q.seconds)questFailed=true;
   if(q.type===2&&hintUsedInAttempt())questFailed=true;
-  const copy=document.getElementById("challengeCopy");if(copy&&questFailed)copy.textContent="Défi échoué · termine la quête à ton rythme.";
+  const copy=document.getElementById("challengeCopy");if(copy&&questFailed)copy.textContent=t('challenge.failed');
  }
 }
-function pauseGameClock(){attemptEngine.pause();clock()}
-function resumeGameClock(){attemptEngine.resume();clock()}
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")pauseGameClock();else loadMyChallenges()});
-window.addEventListener("pagehide",pauseGameClock);
+function pauseGameClock(){
+ const wasRunning=attemptEngine.snapshot()?.state===ATTEMPT_STATES.RUNNING;
+ attemptEngine.pause();clock();
+ if(wasRunning)guestDailyClock('pause');
+}
+function resumeGameClock(){
+ const wasPaused=attemptEngine.snapshot()?.state===ATTEMPT_STATES.PAUSED;
+ attemptEngine.resume();clock();
+ if(wasPaused)guestDailyClock('resume');
+}
+// #925: top menus and in-game dialogs reuse this same pause while they are open.
+// Mon ciel is a navigation destination, not a menu: its behaviour is unchanged.
+const menuPause=createMenuPause({document,
+ ids:['socialHub','friendsModal','friendPickerModal','myChallengesModal','circlesModal','mobileAuthPopover','dailyInfoPopover','rulesModal','feedbackModal','myReportsModal','groupRankingModal','lumenShareDialog','lumenConfirm','abandonConfirm'],
+ running:()=>attemptEngine.snapshot()?.state===ATTEMPT_STATES.RUNNING,
+ paused:()=>attemptEngine.snapshot()?.state===ATTEMPT_STATES.PAUSED,
+ attemptId:()=>attemptEngine.snapshot()?.attemptId??null,
+ pause:pauseGameClock,resume:resumeGameClock});
+// Backgrounding pauses; returning never silently resumes, even when a menu closes later.
+// #999: returning to the app re-reads challenges and friends at most every
+// 3 minutes per account (opening Social always reads them immediately).
+const SOCIAL_FOCUS_REFRESH_MS=3*60e3;let lastSocialFocusRefresh={owner:undefined,at:0};
+function refreshSocialOnFocus(){const owner=lumenUser?.id||null,now=Date.now();if(owner===lastSocialFocusRefresh.owner&&now-lastSocialFocusRefresh.at<SOCIAL_FOCUS_REFRESH_MS)return;lastSocialFocusRefresh={owner,at:now};loadMyChallenges()}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){pauseGameClock();menuPause.release()}else refreshSocialOnFocus()});
+window.addEventListener("pagehide",()=>{pauseGameClock();menuPause.release()});
 
 function displayedCellState(r,c){
  // 0 empty, 1 manual X, 2 diamond, 3 derived automatic X
@@ -2728,8 +4673,49 @@ function displayedCellState(r,c){
 }
 
 const LUMEN_APP_VERSION=appVersion();
-let feedbackKind="bug";
-function openBetaFeedback(){const modal=document.getElementById("feedbackModal"),status=document.getElementById("feedbackStatus");if(!modal)return;modal.hidden=false;if(status)status.textContent="";}
+let betaFeedback=null,myReports=null;
+function openBetaFeedback(options={}){betaFeedback?.open(options)}
+// #960: a « Report this problem » action for blocking errors, prefilled with the error code.
+function reportProblemButton(errorCode,surface='error'){const b=document.createElement('button');b.type='button';b.className='report-problem';b.textContent=t('feedback.reportThis');b.onclick=()=>openBetaFeedback({kind:'bug',surface,errorCode,origin:b});return b}
+// #1020/#960: the reports inbox (feedback-inbox.js) and the facts of the player table
+// (one bounded lumen_admin_player_health read), kept for the player's summary card.
+let adminInbox=null,adminHealth=null,adminPlayerNames=new Map();
+function adminFeedbackInbox(owner,client){
+ if(adminInbox?.owner===owner&&adminInbox.client===client)return adminInbox;
+ const authorized=()=>lumenUser?.id===owner&&lumenSupabase===client&&hasInternalCapability('analytics_cockpit');
+ const inbox=mountFeedbackInbox(document.getElementById('adminFeedbacks'),{rpc:(name,args)=>client.rpc(name,args),authorized,
+  days:()=>Math.max(30,Number(document.getElementById('adminCockpitDays')?.value||30)),
+  onPlayer:key=>{adminAnalytics?.navigate('players');void loadAdminTimeline(key);document.getElementById('adminTimeline')?.scrollIntoView({block:'nearest'})},
+  onDossier:(host,{target,reference})=>mountSupportDossier(host,{client,owner,target,reference,authorized}),t});
+ adminInbox={...inbox,owner,client};return adminInbox;
+}
+function showPlayerReports(key,label){
+ adminAnalytics?.navigate('support');
+ void adminInbox?.filterPlayer(key,label||adminPlayerNames.get(key)||key);
+ document.getElementById('adminFeedbacks')?.closest('details')?.setAttribute('open','');
+}
+// #708: compact summary first (health, last quest, versions, check), details folded.
+function renderAdminPlayerSummary(box,key){
+ const facts=adminHealth?.players?.[key];if(!box)return;
+ const model=playerHealth(facts,{t}),doc=box.ownerDocument,card=doc.createElement('section');card.className='admin-player-summary';card.dataset.health=model.state;
+ const title=doc.createElement('h4');title.textContent=(adminPlayerNames.get(key)||t('admin.summary.player'))+' — '+model.icon+' '+model.label;card.append(title);
+ const list=doc.createElement('ul');
+ const line=(label,value)=>{const li=doc.createElement('li');const strong=doc.createElement('strong');strong.textContent=t(label)+' : ';li.append(strong,value);list.append(li)};
+ const date=v=>v?new Date(v).toLocaleString(t('admin.dateLocale')):null;
+ line('admin.summary.state',model.reasons.join(' · '));
+ line('admin.summary.lastQuest',date(model.gameAt)||t('admin.summary.noQuest'));
+ line('admin.summary.sync',model.devices?(model.pending?t('admin.summary.pending',{count:model.pending}):t('admin.summary.noPending')):t('admin.summary.notObserved'));
+ line('admin.summary.web',model.web?t('admin.summary.seen',{version:model.web.version,date:date(model.web.at)}):t('admin.summary.unknown'));
+ line('admin.summary.android',model.android?t('admin.summary.seen',{version:model.android.version,date:date(model.android.at)}):t('admin.summary.noNative'));
+ line('admin.summary.check',model.observedAt?t('admin.summary.checkValue',{date:date(model.observedAt),freshness:model.freshness}):t('admin.summary.none'));
+ line('admin.summary.lastSignIn',date(facts?.auth_at)||t('admin.summary.unknown'));
+ card.append(list);
+ if(model.reports.total){const b=doc.createElement('button');b.type='button';b.textContent=t('admin.summary.reports',{open:model.reports.open,total:model.reports.total});b.onclick=()=>showPlayerReports(key);card.append(b)}
+ const details=doc.createElement('details');const summary=doc.createElement('summary');summary.textContent=t('admin.summary.details');details.append(summary);
+ const dates=doc.createElement('div');dates.className='admin-player-dates';appendPlayerDates(dates,{},facts||undefined);details.append(dates);
+ const devices=doc.createElement('pre');devices.textContent=JSON.stringify(facts?.devices||[],null,1);details.append(devices);card.append(details);
+ box.prepend(card);
+}
 function adminEsc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function adminNumber(v){return new Intl.NumberFormat("fr-FR").format(Number(v)||0)}
 function adminEventLabel(name){return ({session_start:"Ouverture",attempt_started:"Quête commencée",puzzle_start:"Quête commencée",attempt_completed:"Quête réussie",puzzle_complete:"Quête réussie",attempt_reset:"Réinitialisation",attempt_abandoned:"Abandon",hint_used:"Indice utilisé",verify_used:"Vérification",guided_intervention:"Contrôle guidé"}[name]||name)}
@@ -2746,8 +4732,10 @@ async function loadAdminTimeline(key){
  const {data,error}=response;
  if(error){box.innerHTML="<p>Timeline indisponible.</p>";return}
  renderPlayerSessions(box,data,{authorized,scope:owner+':'+key});
+ renderAdminPlayerSummary(box,key);
  void mountSupportDossier(box,{client,owner,target:key.slice(2),authorized});
  void mountAdventureAccess(box,{client,owner,target:key.slice(2),authorized,packs:CONTENT_PACKS});
+ void mountPlayInvitation(box,{client,owner,target:key.slice(2),authorized});
 }
 function adminAlerts(rows){
  const alerts=[];
@@ -2812,22 +4800,21 @@ function resumeCanonicalCampaignBoundary(){
  return quest?startCanonicalQuest(quest):false;
 }
 function canonicalQuestLockReason(quest,decision=canonicalQuestAccess(quest)){
- if(decision.status==='entitlements-loading')return 'Vérification des droits en cours…';
- if(decision.status==='entitlements-unavailable')return 'Droits indisponibles pour le moment. Réessaie en ligne.';
- if(decision.status==='pack-locked')return 'Cette Aventure n’est pas débloquée';
- if(decision.status==='auth-required')return 'Connecte-toi pour jouer cette quête';
- if(decision.status==='sync-required')return 'Synchronisation du compte requise';
- if(decision.status==='missing-content')return 'Contenu indisponible dans cette version';
- if(decision.status==='catalogue-incompatible')return 'Mets Lumen à jour pour ce catalogue';
+ if(decision.status==='entitlements-loading')return t('sky.accessLoadingCopy');
+ if(decision.status==='entitlements-unavailable')return t('sky.accessErrorCopy');
+ if(decision.status==='pack-locked')return t('map.notUnlocked');
+ if(decision.status==='auth-required')return t('map.needSignIn');
+ if(decision.status==='sync-required')return t('map.needSync');
+ if(decision.status==='missing-content')return t('map.missingContent');
+ if(decision.status==='catalogue-incompatible')return t('map.updateRequired');
  const prerequisite=canonicalQuestList().find(q=>q.id===decision.questId);
- return prerequisite?'Termine d’abord la quête '+prerequisite.ordinal:'Termine les quêtes précédentes';
+ return prerequisite?t('map.priorQuest',{number:prerequisite.ordinal}):t('map.priorQuests');
 }
-function startCanonicalQuest(quest,{confirmedCooldown=false}={}){
+function startCanonicalQuest(quest,{confirmedCooldown=false,filtered=false}={}){
  if(!canonicalQuestAvailable(quest))return false;
- if(skyTourActive())return false;
  const replay=questIsCompleted(lumenProgress,quest.id);
- if(replay&&!confirmedCooldown&&badgeCooldownRemaining(questPerformanceRecord(quest,lumenProgress))){
-  showReplayCooldown(quest,()=>startCanonicalQuest(quest,{confirmedCooldown:true}));return true;
+ if(replay&&!confirmedCooldown&&questCooldownRemaining(quest)){
+  showReplayCooldown(quest,()=>startCanonicalQuest(quest,{confirmedCooldown:true,filtered}));return true;
  }
  leavePendingVictoryForNavigation();
  canonicalActiveQuest=quest;
@@ -2837,7 +4824,7 @@ function startCanonicalQuest(quest,{confirmedCooldown=false}={}){
  if(['COMPLETED','ABANDONED'].includes(attemptEngine.snapshot()?.state))attemptEngine.clear();
  document.getElementById("mapModal").hidden=true;
  for(const id of ["undo","hint","autoCross"])document.getElementById(id).disabled=false;
- loadPuzzle();usedHintThisGame=false;refreshJourney();return true;
+ loadPuzzle(null,filtered);usedHintThisGame=false;refreshJourney();return true;
 }
 
 function renderCanonicalJourneyPreview(){
@@ -2852,9 +4839,9 @@ function renderCanonicalJourneyPreview(){
  for(const adventure of canonicalAdventureSummary(lumenProgress)){
   const group=document.createElement("details"),heading=document.createElement("summary");
   heading.textContent=adventure.title+" · "+adventure.completed+"/"+adventure.quests+" quêtes";group.appendChild(heading);
-  const constellationIds=[...new Set(canonicalQuestList().filter(q=>q.packId===adventure.id).map(q=>q.constellationId))];
+  const constellationIds=[...new Set(canonicalPackQuests(adventure.id).map(q=>q.constellationId))];
   for(const id of constellationIds){
-   const quests=canonicalQuestList().filter(q=>q.constellationId===id),c=document.createElement("details"),label=document.createElement("summary");
+   const quests=canonicalConstellationQuests(id),c=document.createElement("details"),label=document.createElement("summary");
    label.textContent=(CONTENT_CONSTELLATIONS.find(x=>x.id===id)?.label||id)+" · "+quests.length+" quêtes";c.appendChild(label);
    const list=document.createElement("div");list.className="canonical-quest-list";
    for(const quest of quests){
@@ -2919,21 +4906,37 @@ async function loadAdminCockpit(){
  mountSupportLookup(supportLookup,{client:requestClient,owner:requestUser,authorized});
  const status=document.getElementById("adminCockpitStatus"),days=Number(document.getElementById("adminCockpitDays")?.value||7);
  status.textContent="Actualisation…";
- const [cockpit,accounts,feedbacks,playerSnapshot,syncHealth,questMetrics]=await Promise.all([
+ const [cockpit,accounts,playerSnapshot,syncHealth,questMetrics,engagement,versionHealth,criticalIncidents,healthSnapshot]=await Promise.all([
    lumenSupabase.rpc("lumen_admin_cockpit",{p_days:days}),
    lumenSupabase.rpc("lumen_admin_accounts",{p_limit:250}),
-   lumenSupabase.rpc("lumen_admin_feedback",{p_days:days}),
    lumenSupabase.rpc("lumen_admin_recent_players",{p_limit:250}),
    lumenSupabase.rpc("lumen_admin_sync_health",{p_days:days}),
-   lumenSupabase.rpc("lumen_admin_quest_metrics",{p_days:days})
+   lumenSupabase.rpc("lumen_admin_quest_metrics",{p_days:days}),
+   lumenSupabase.rpc("lumen_admin_engagement",{p_days:days}),
+   lumenSupabase.rpc("lumen_admin_version_health",{p_days:days}),
+   lumenSupabase.rpc("lumen_admin_critical_incidents"),
+   lumenSupabase.rpc("lumen_admin_health_snapshot",{p_days:days})
  ].map(request=>Promise.resolve(request).catch(()=>({error:{message:'Service indisponible'}}))));
  if(!authorized())return;
+ // #708 Lot C: Acquisition & engagement (aggregates; a failed source is shown as unavailable).
+ renderAnalyticsEngagement(document.getElementById('analyticsEngagement'),engagement.error?null:engagement.data,{collectionEnabled:cockpit.data?.collection?.enabled===true,t});
+ // #708 Lot D: release comparison with exposure (a failed source is unavailable, not 0).
+ renderVersionHealth(document.getElementById('analyticsVersions'),versionHealth.error?null:versionHealth.data,{t});
+ renderHealthCockpit(document.getElementById('analyticsHealthCockpit'),healthSnapshot.error?null:healthSnapshot.data,{t});
+ renderCriticalIncidents(document.getElementById('analyticsCriticalIncidents'),criticalIncidents.error?null:criticalIncidents.data,{
+  t,acknowledge:async (signature,episode)=>{
+   if(!authorized())return false;
+   const result=await requestClient.rpc('lumen_admin_ack_critical_incident',{p_signature:signature,p_episode:episode});
+   return authorized()&&!result.error&&result.data===true;
+  }
+ });
  const receivedPlayers=new Map((cockpit.data?.service_activity?.players||[]).map(p=>[p.player_key,p]));
  const players=analyticsPlayers(playerSnapshot.error?[]:playerSnapshot.data,accounts.error?[]:accounts.data).map(x=>({...x,current_quest:Math.max(questMetrics.data?.current_players?.[x.player_key]||0,receivedPlayers.get(x.player_key)?.furthest_confirmed_quest||0)||null}));
  const playerError=playerSnapshot.error&&accounts.error;
- let observations;try{observations=await requestClient.rpc('lumen_admin_player_observations',{p_player_keys:players.map(p=>p.player_key)})}catch(_){observations={error:true}}
+ // #708: one bounded read gives the facts of the whole player table (replaces observations).
+ let observations;try{observations=await requestClient.rpc('lumen_admin_player_health',{p_player_keys:players.map(p=>p.player_key)})}catch(_){observations={error:true}}
  if(!authorized())return;
- const realFeedbacks=feedbacks.data||[];
+ adminHealth=observations.error?null:observations.data;adminPlayerNames=new Map(players.map(p=>[p.player_key,String(p.display_name||p.player_label||'Joueur')]));
  const d={...cockpit.data,friction:questMetrics.data?.friction||[],funnel:questMetrics.data?.funnel||[]},m=d.summary||{};
  document.getElementById("adminCockpitKpis").innerHTML=[
   ["Joueurs uniques",null],["Nouveaux",null],["Revenants",null],["DAU",null],["WAU",null],["Sessions",null],["Quêtes commencées",null],["Quêtes terminées",null],["Feedbacks reçus",m.feedback_count]
@@ -2952,7 +4955,7 @@ async function loadAdminCockpit(){
  const alerts=[...syncAlerts,...outboxAlerts.map(a=>'Sauvegarde '+a.state+' · '+a.pending+' opération(s) · '+a.platform+' · '+a.version),...detailAlerts.map(a=>a.text)];document.getElementById("adminAlerts").innerHTML=alerts.map(x=>'<div class="admin-alert"><strong>⚠</strong><span>'+adminEsc(x)+'</span></div>').join("")||"<p>Pas d’alerte dans les sources disponibles. La couverture reste partielle.</p>";
  const directory=document.getElementById('adminPlayers');
  if(playerError){directory.replaceChildren();const note=document.createElement('p');note.textContent='Activité récente indisponible.';directory.append(note)}
- else renderPlayerDirectory(directory,players,observations.error?undefined:observations.data,{authorized,onSelect:loadAdminTimeline});
+ else renderPlayerDirectory(directory,players,observations.error?undefined:observations.data,{authorized,onSelect:loadAdminTimeline,onReports:showPlayerReports,t});
  const timeline=document.getElementById('adminTimeline');
  if(timeline?.cockpitPlayer){
   if(players.some(p=>p.player_key===timeline.cockpitPlayer))loadAdminTimeline(timeline.cockpitPlayer);
@@ -2960,7 +4963,8 @@ async function loadAdminCockpit(){
  }
  const accountRows=document.getElementById("adminAccounts");
  if(accountRows)accountRows.innerHTML=accounts.error?'<tr><td colspan="6">Comptes indisponibles.</td></tr>':(accounts.data||[]).map(x=>'<tr><td>'+adminEsc(x.email||"—")+'</td><td>'+adminEsc(x.nickname||"—")+'</td><td>'+new Date(x.created_at).toLocaleString("fr-FR")+'</td><td>'+(x.last_sign_in_at?new Date(x.last_sign_in_at).toLocaleString("fr-FR"):"—")+'</td><td>'+(x.last_activity?new Date(x.last_activity).toLocaleString("fr-FR"):"—")+'</td><td>'+(questMetrics.data?.current_players?.['u:'+x.user_id]||"—")+'</td></tr>').join("")||'<tr><td colspan="6">Aucun compte.</td></tr>';
- document.getElementById("adminFeedbacks").innerHTML=feedbacks.error?"<p>Feedbacks indisponibles.</p>":realFeedbacks.map(x=>'<div class="admin-feedback"><strong>'+adminEsc(x.kind)+' · '+adminEsc(x.player_label)+(x.puzzle_id?" · Q"+x.puzzle_id:"")+'</strong><p>'+adminEsc(x.message||"Sans commentaire")+'</p><small>'+new Date(x.created_at).toLocaleString("fr-FR")+(x.app_version?" · "+adminEsc(x.app_version):"")+'</small></div>').join("");
+ // #1020: the inbox reads its own page (filters and counters kept across refreshes).
+ void adminFeedbackInbox(requestUser,requestClient).load();
  renderAnalyticsDashboard({overview:document.getElementById('analyticsOverview'),journeys:document.getElementById('analyticsJourneys'),technical:document.getElementById('analyticsTechnical')},
   buildAnalyticsDashboard({product:cockpit.error?null:cockpit.data,quests:questMetrics.error?null:questMetrics.data,health,players,observations:observations.error?null:observations.data,catalogue:adminCanonicalCatalogueTree(),days}),
   {authorized,scope:requestUser,onAction:action=>{
@@ -2970,9 +4974,9 @@ async function loadAdminCockpit(){
    adminAnalytics?.navigate(section);
    if(action.type==='quest')revealAnalyticsQuest(document.getElementById('analyticsJourneys'),action.key);
    if(['player','players'].includes(action.type)){
-    const directory=document.getElementById('adminPlayers'),search=directory.querySelector('input'),filter=directory.querySelector('[aria-label="Filtrer l’état observé"]');
+    const directory=document.getElementById('adminPlayers'),search=directory.querySelector('input[type=search]');
     if(search){search.value='';search.dispatchEvent(new Event('input'))}
-    if(filter){filter.value=action.state||'all';filter.dispatchEvent(new Event('change'))}
+    directory.querySelector('[data-health-filter="'+(action.state||'all')+'"]')?.click();
     if(action.type==='player')void loadAdminTimeline(action.key);
     reveal(document.getElementById(action.type==='player'?'adminTimeline':'adminPlayers'));
    }
@@ -2986,16 +4990,111 @@ async function loadAdminCockpit(){
  const missing=[[cockpit.error,'activité agrégée'],[questMetrics.error,'parcours'],[syncHealth.error,'santé technique'],[playerSnapshot.error,'activité analytique des joueurs'],[accounts.error,'métadonnées des comptes'],[observations.error,'états individuels']].filter(x=>x[0]).map(x=>x[1]);
  status.textContent='Actualisé à '+new Date().toLocaleTimeString('fr-FR')+(missing.length?' · Indisponible : '+missing.join(', '):' · Chaque indicateur précise son périmètre.');
 }
+// #1078 Écrans consultés: one aggregate read, only when Acquisition & engagement is
+// shown or its own filter changes (cached per request until « Actualiser »).
+let screenAdoptionInternal=false;const screenAdoptionCache=new Map();
+async function loadScreenAdoption({force=false}={}){
+ const host=document.getElementById('analyticsScreens');
+ if(!host||!lumenUser||!lumenSupabase||!hasInternalCapability('analytics_cockpit'))return;
+ if(force)screenAdoptionCache.clear();
+ const requestUser=lumenUser.id,client=lumenSupabase,request={};loadScreenAdoption.request=request;
+ const authorized=()=>lumenUser?.id===requestUser&&lumenSupabase===client&&hasInternalCapability('analytics_cockpit')&&loadScreenAdoption.request===request;
+ const args={p_days:screenAdoptionDays(document.getElementById('adminCockpitDays')?.value),p_include_internal:screenAdoptionInternal},key=JSON.stringify([requestUser,args]);
+ const view={includeInternal:screenAdoptionInternal,onInternal:value=>{screenAdoptionInternal=!!value;void loadScreenAdoption()},t,locale:localePreference?.locale??'fr'};
+ if(!screenAdoptionCache.has(key)){
+  renderScreenAdoption(host,{...view,loading:true});
+  const result=await Promise.resolve(client.rpc('lumen_admin_screen_adoption',args)).catch(()=>({error:true}));
+  if(!authorized())return;
+  if(result.error||!result.data){renderScreenAdoption(host,{...view,failed:true});return}
+  screenAdoptionCache.set(key,result.data);
+ }
+ renderScreenAdoption(host,{...view,data:screenAdoptionCache.get(key)});
+}
+// #1036 Notifications et rétention: one aggregate read, only when Acquisition &
+// engagement is shown or its own filter changes (cached until « Actualiser »).
+let pushRetentionInternal=false;const pushRetentionCache=new Map();
+async function loadPushRetention({force=false}={}){
+ const host=document.getElementById('analyticsPush');
+ if(!host||!lumenUser||!lumenSupabase||!hasInternalCapability('analytics_cockpit'))return;
+ if(force)pushRetentionCache.clear();
+ const requestUser=lumenUser.id,client=lumenSupabase,request={};loadPushRetention.request=request;
+ const authorized=()=>lumenUser?.id===requestUser&&lumenSupabase===client&&hasInternalCapability('analytics_cockpit')&&loadPushRetention.request===request;
+ const args={p_include_internal:pushRetentionInternal},key=JSON.stringify([requestUser,args]);
+ const view={includeInternal:pushRetentionInternal,onInternal:value=>{pushRetentionInternal=!!value;void loadPushRetention()},t,locale:localePreference?.locale??'fr'};
+ if(!pushRetentionCache.has(key)){
+  renderPushRetention(host,{...view,loading:true});
+  const result=await Promise.resolve(client.rpc('lumen_admin_push_retention',args)).catch(()=>({error:true}));
+  if(!authorized())return;
+  if(result.error||!result.data){renderPushRetention(host,{...view,failed:true});return}
+  pushRetentionCache.set(key,result.data);
+ }
+ renderPushRetention(host,{...view,data:pushRetentionCache.get(key)});
+}
+// #1044 Activité & Premium: three aggregate reads in one group, only when the section
+// is shown or a filter changes (cached per filter set until « Actualiser »).
+let activityFilters={...ACTIVITY_DEFAULTS},activityLoaded=null;
+// #1164: the per-player table is a fourth aggregate read of the same group; its own
+// view, filter and page changes read that one aggregate again (cached per request
+// until « Actualiser »), never on a timer.
+let quotaPlayersView={...QUOTA_PLAYERS_DEFAULTS};const quotaPlayersCache=new Map();
+async function loadActivityCockpit({force=false}={}){
+ const host=document.getElementById('analyticsActivity');
+ if(!host||!lumenUser||!lumenSupabase||!hasInternalCapability('analytics_cockpit'))return;
+ const filters={...activityFilters},key=JSON.stringify(filters);
+ if(!force&&activityLoaded===key)return;
+ activityLoaded=key;
+ if(force)quotaPlayersCache.clear();
+ const requestUser=lumenUser.id,client=lumenSupabase,request={};loadActivityCockpit.request=request;
+ const authorized=()=>lumenUser?.id===requestUser&&lumenSupabase===client&&hasInternalCapability('analytics_cockpit')&&loadActivityCockpit.request===request;
+ const onFilter=next=>{activityFilters=next;quotaPlayersView={...quotaPlayersView,offset:0};void loadActivityCockpit()};
+ const readQuotaPlayers=async state=>{
+  const args=quotaPlayersArgs(filters,state),cacheKey=JSON.stringify(args);
+  if(!quotaPlayersCache.has(cacheKey)){
+   const result=await Promise.resolve(client.rpc('lumen_admin_quota_players',args)).catch(()=>({error:true}));
+   if(result.error||!result.data)return null;
+   if(authorized())quotaPlayersCache.set(cacheKey,result.data);
+  }
+  return quotaPlayersCache.get(cacheKey)??null;
+ };
+ const onQuotaPlayers=async next=>{
+  if(!authorized())return;
+  const state=quotaPlayersState(next),target=host.querySelector('[data-quota-players]');quotaPlayersView=state;
+  const common={state,filters,onChange:onQuotaPlayers,...view};
+  renderQuotaPlayers(target,{...common,loading:true});
+  const data=await readQuotaPlayers(state);
+  if(!authorized()||quotaPlayersView!==state)return;
+  renderQuotaPlayers(host.querySelector('[data-quota-players]'),{...common,data,failed:!data});
+ };
+ const view={t,locale:localePreference?.locale??'fr'};
+ renderActivityCockpit(host,{filters,status:t('admin.activity.loading'),onFilter,...view});
+ const quests=canonicalQuestList(),threshold=Number(commerce.state.config.thresholdConstellation)||4;
+ const discovery=discoveryQuestIds(quests,threshold);
+ const safe=promise=>Promise.resolve(promise).catch(()=>({error:true}));
+ const playersState=quotaPlayersState(quotaPlayersView);
+ const [activity,conversion,simulation,players]=await Promise.all([
+  safe(client.rpc('lumen_admin_activity',{p_days:filters.days,p_include_internal:filters.includeInternal,p_segment:filters.segment,p_discovery_quests:discovery.length?discovery:null})),
+  safe(client.rpc('lumen_admin_conversion',{p_days:filters.days,p_include_internal:filters.includeInternal,p_channel:filters.channel,p_window_days:filters.windowDays})),
+  discovery.length?safe(client.rpc('lumen_admin_quota_simulation',{p_days:filters.days,p_discovery_quests:discovery,p_quotas:SIMULATED_QUOTAS,p_replay_quota:Number(commerce.state.config.replayDaily)||5})):{error:true},
+  readQuotaPlayers(playersState)]);
+ if(!authorized())return;
+ if(activity.error)activityLoaded=null;
+ renderActivityCockpit(host,{activity:activity.error?null:activity.data,conversion:conversion.error?null:conversion.data,simulation:simulation.error?null:simulation.data,filters,onFilter,
+  quotaPlayers:{data:players,failed:!players,state:playersState,onChange:onQuotaPlayers},
+  ...view,status:(()=>{const missing=[[activity.error,'admin.activity.srcActivity'],[conversion.error,'admin.activity.srcConversion'],[simulation.error,'admin.activity.srcSimulation']].filter(x=>x[0]).map(x=>t(x[1])).join(', ');
+   return t('admin.activity.refreshed',{time:new Date().toLocaleTimeString(view.locale==='en'?'en-GB':view.locale)})+(missing?t('admin.activity.unavailableList',{list:missing}):'')})()});
+}
 function setupAdminCockpit(){
  const open=document.getElementById("adminCockpitOpen"),modal=document.getElementById("adminCockpit"),close=document.getElementById("adminCockpitClose"),refresh=document.getElementById("adminCockpitRefresh"),days=document.getElementById("adminCockpitDays");
  if(!open||!modal)return;
  adminAnalytics=createAnalyticsNavigation({window,document,modal,
   allowed:()=>!!lumenUser&&!!lumenSupabase&&hasInternalCapability('analytics_cockpit'),
   onOpen:()=>{pauseGameClock();updateAttemptUI();renderAdminCatalogue();loadAdminCockpit()},
-  onPeriodChange:loadAdminCockpit
+  onPeriodChange:loadAdminCockpit,
+  onSection:section=>{if(section==='activity')void loadActivityCockpit();if(section==='acquisition'){void loadScreenAdoption();void loadPushRetention()}}
  });
  open.textContent='📊 Ouvrir Analytics';open.onclick=()=>adminAnalytics.open();
- close.onclick=()=>adminAnalytics.close();refresh.onclick=loadAdminCockpit;days.onchange=loadAdminCockpit;
+ close.onclick=()=>adminAnalytics.close();refresh.onclick=()=>{loadAdminCockpit();if(adminAnalytics.section()==='activity')void loadActivityCockpit({force:true});else activityLoaded=null;if(adminAnalytics.section()==='acquisition'){void loadScreenAdoption({force:true});void loadPushRetention({force:true})}else{screenAdoptionCache.clear();pushRetentionCache.clear()}};
+ days.onchange=()=>{loadAdminCockpit();if(adminAnalytics.section()==='acquisition')void loadScreenAdoption()};
  modal.onclick=e=>{if(e.target===modal)adminAnalytics.close()};
  adminAnalytics.syncAccess();
  const preview=document.getElementById('adminPreviewMastery');
@@ -3005,23 +5104,95 @@ function setupAdminCockpit(){
   if(previewAdventureMastery()){adminAnalytics.close();if(status)status.textContent=''}
   else if(status)status.textContent='Aperçu indisponible : ouvre d’abord une quête d’aventure, hors célébration en cours.';
  };
+ const chapter=document.getElementById('adminPreviewChapter');
+ if(chapter)chapter.onclick=()=>{
+  if(!hasInternalCapability('analytics_cockpit'))return;
+  const status=document.getElementById('adminPreviewStatus');
+  if(previewChapterTransition()){adminAnalytics.close();if(status)status.textContent=''}
+  else if(status)status.textContent=t('admin.previewChapterUnavailable');
+ };
 }
 setupAdminCockpit();
 
 function setupBetaFeedback(){
- const modal=document.getElementById("feedbackModal"),status=document.getElementById("feedbackStatus");
- document.getElementById("betaFeedbackBtn").onclick=openBetaFeedback;
- document.getElementById("feedbackCancel").onclick=()=>modal.hidden=true;
- modal.onclick=e=>{if(e.target===modal)modal.hidden=true};
- document.querySelector(".beta-kinds").addEventListener("click",e=>{const b=e.target.closest("button[data-kind]");if(!b)return;e.preventDefault();feedbackKind=b.dataset.kind;document.querySelectorAll(".beta-kinds button").forEach(x=>x.classList.toggle("selected",x===b));const labels={bug:"Bug",rule:"Règle / indice",difficulty:"Trop difficile",other:"Autre"};document.getElementById("feedbackChoice").textContent="Type sélectionné : "+labels[feedbackKind]});
- document.querySelector('.beta-kinds button[data-kind="bug"]').classList.add("selected");
- document.getElementById("feedbackSend").onclick=async()=>{
-  const btn=document.getElementById("feedbackSend");btn.disabled=true;status.textContent="Envoi…";
-  if(!lumenSupabase){status.textContent="Connexion indisponible.";btn.disabled=false;return}
-  const {error}=await lumenSupabase.rpc("lumen_send_feedback",{p_anonymous_id:lumenAnonymousId,p_kind:feedbackKind,p_message:document.getElementById("feedbackText").value,p_puzzle_id:activeQuest().legacyIndex===null?null:activeQuest().legacyIndex+1,p_board_state:{stable_quest_id:activeQuest().id,quest_ordinal:activeQuestOrdinal()},p_elapsed_seconds:activeGameSeconds(),p_hints_used:usedHintThisGame?1:0,p_app_version:LUMEN_APP_VERSION,p_user_agent:navigator.userAgent});
-  if(error){status.textContent="Envoi impossible. Réessaie.";console.warn("LUMEN feedback",error);btn.disabled=false;return}
-  trackLumenEvent("feedback_submitted",activeQuest().legacyIndex===null?null:activeQuest().legacyIndex+1,{...analyticsContext(),kind:feedbackKind});status.textContent="Merci, retour envoyé.";document.getElementById("feedbackText").value="";setTimeout(()=>{modal.hidden=true;btn.disabled=false},800);
+ // #960: compact report form (bug, question, suggestion) with a receipt, a kept
+ // draft and idempotent retries. The board is untouched: the modal pauses the clock.
+ const feedbackPlatform=()=>{const p=diagnosticContext().platform;return p==='android-web'&&document.referrer.startsWith('android-app://')?'android-twa':p};
+ const feedbackContext=({surface,errorCode}={})=>{
+   const q=activeQuest(),pack=q?CONTENT_PACKS.find(item=>item.id===q.packId):null;
+   return buildFeedbackContext({appVersion:LUMEN_APP_VERSION,locale:document.documentElement.lang,platform:feedbackPlatform(),
+    userAgent:navigator.userAgent,screen:innerWidth+'x'+innerHeight,standalone:lumenIsStandalone(),online:navigator.onLine,
+    quest:q?{id:q.id,ordinal:q.ordinal,puzzleId:q.legacyIndex===null?undefined:q.legacyIndex+1,inProgress:!!state&&!celebrated}:null,
+    adventure:pack?adventureDisplayName(pack,t):null,surface,errorCode,sessionId:feedbackSessionId(sessionStorage),androidVersion:LUMEN_NATIVE_VERSION});
  };
+ // #1010: the report carries the sync journal (v3); an older server keeps v2.
+ const sendFeedback=async({kind,message,context,clientRef,journal,snapshot=null,support=null})=>{
+  if(!lumenSupabase)throw Error('offline');
+  // #960: v4 also keeps the snapshot of the moment and the support references (bugs).
+  let {data,error,status}=await lumenSupabase.rpc("lumen_send_feedback_v4",{p_anonymous_id:lumenAnonymousId,p_kind:kind,p_message:message,p_context:context,p_client_ref:clientRef,p_journal:journal?.length?journal:null,
+   p_snapshot:snapshot||null,p_support_case_id:support?.caseId||null,p_support_capture_id:support?.captureId||null});
+  if(error?.code==='PGRST202'&&status===404)({data,error,status}=await lumenSupabase.rpc("lumen_send_feedback_v3",{p_anonymous_id:lumenAnonymousId,p_kind:kind,p_message:message,p_context:context,p_client_ref:clientRef,p_journal:journal?.length?journal:null}));
+  if(error?.code==='PGRST202'&&status===404)({data,error}=await lumenSupabase.rpc("lumen_send_feedback_v2",{p_anonymous_id:lumenAnonymousId,p_kind:kind,p_message:message,p_context:context,p_client_ref:clientRef}));
+  if(error){console.warn("LUMEN feedback",error);throw Error(error.message||'failed')}
+  return data;
+ };
+ // Players who share technical diagnostics send one report by themselves when
+ // the game is visibly stuck (hydration failure, repeated pending victories or
+ // saves); at most one per device every 6 hours. Never for guests or QA.
+ autoIncidentReporter=createAutoIncidentReporter({storage:localStorage,
+  enabled:()=>!!lumenUser&&!!lumenSupabase&&!qaActive&&diagnosticEnabled&&diagnosticOwner===lumenUser?.id,
+  send:({code,count,journal})=>sendFeedback({kind:'bug',message:'[auto] '+code+' x'+count,context:feedbackContext({surface:'auto',errorCode:code}),clientRef:newClientRef(),journal})});
+ // #960: the state at the moment of the report, from memory and local storage only.
+ const openSurface=()=>['rulesModal','socialHub','friendsModal','myChallengesModal','circlesModal','dailyInfoPopover','mobileAuthPopover','lumenShareDialog','myReportsModal']
+  .find(id=>{const node=document.getElementById(id);return node&&!node.hidden})||null;
+ const reportSnapshot=({surface}={})=>{
+  let outbox=null;
+  try{const summary=typeof lastOutboxDiagnosticFingerprint==='string'?JSON.parse(lastOutboxDiagnosticFingerprint):null;
+   if(summary&&lastOutboxDiagnosticOwner===lumenUser?.id)outbox={state:lastOutboxObservation?.state,canonical:summary.canonical?.pending,legacy:summary.legacy?.pending,wallet:summary.wallet?.pending}}catch{}
+  const q=activeQuest(),pack=q?CONTENT_PACKS.find(item=>item.id===q.packId):null,attempt=attemptEngine.snapshot(),device=outboxDeviceHealth();
+  return buildReportSnapshot({surface,menu:openSurface(),online:navigator.onLine,
+   hydration:{state:!lumenUser?'guest':cloudProfileReady?'ready':cloudProfileFailure?'failed':'pending',error:cloudProfileFailure?.reason},
+   outbox,journal:buildFeedbackJournal(localStorage),
+   storage:{ratio:Number.isFinite(device.bytes)?Math.round(device.bytes/LOCAL_STORAGE_LIMIT_BYTES*100):null,error:device.error},
+   quest:q?{id:q.id,adventure:pack?.id,ordinal:q.ordinal}:null,attempt:q&&attempt?attempt:null,
+   board:q&&Array.isArray(state)?state.map((row,r)=>row.map((_,c)=>displayedCellState(r,c))):null});
+ };
+ betaFeedback=createBetaFeedback({document,storage:localStorage,t,
+  context:feedbackContext,
+  journal:()=>buildFeedbackJournal(localStorage),
+  snapshot:reportSnapshot,
+  guest:()=>!lumenUser,
+  // #959: the complete account copy is never pre-ticked; it can be previewed here.
+  fullCopy:{available:()=>!!lumenUser&&!!lumenSupabase&&!qaActive&&!!supportSession,
+   prepare:()=>supportQuickSend.prepare(),
+   send:copy=>supportQuickSend.send(copy),
+   preview:()=>lumenUser?captureSupportCopy({storage:localStorage,owner:lumenUser.id,code:'manual',version:appVersion()}):null},
+  send:sendFeedback,
+  onSent:(receipt,{background}={})=>{
+   trackLumenEvent("feedback_submitted",activeQuest().legacyIndex===null?null:activeQuest().legacyIndex+1,analyticsContext());
+   myReports?.noteSent();
+   if(background)showRewardToast(t('feedback.sentLater',{id:String(receipt?.id??'—')}));
+  }
+ });
+ // #1020: « Mes signalements » (own reports, answers, one complementary reply).
+ myReports=createMyReports({document,storage:localStorage,t,
+  rpc:(name,args)=>lumenSupabase?lumenSupabase.rpc(name,args):Promise.resolve({error:{offline:true}}),
+  identity:()=>({userId:qaActive?null:lumenUser?.id||null,anonymousId:lumenAnonymousId,client:qaActive?null:lumenSupabase})});
+ groupRanking=createGroupRanking({document,t,pageOwner:()=>rankingContext().owner,pageReader:(id,scope)=>(offset,limit)=>readCompetitionPage({p_kind:'adventure',p_id:id,p_scope:scope,p_offset:offset,p_limit:limit}),onClose:()=>{if(v2Shell.active()){v2Sky?.render();v2Sky?.root.querySelector('.v2-sky-ranking')?.focus({preventScroll:true})}},signedIn:()=>!!rankingContext().owner&&!qaActive,nickname:()=>lumenNickname||'',locale:()=>localePreference?.locale??'fr',
+  rpc:(name,args)=>{const c=rankingContext().client;return c?c.rpc(name,args):Promise.resolve({error:{offline:true}})}});
+
+ // #1030 lot 2: advanced statistics (Premium, or offered once the feature is met).
+ premiumStats=createPremiumStats({document,t,owner:()=>lumenUser?.id,rpc:(name,args)=>lumenSupabase?lumenSupabase.rpc(name,args):Promise.resolve({error:new Error('cloud_unavailable')}),
+  questById:id=>canonicalQuestById(id),questName:q=>q?t('premiumStats.questLabel',{number:q.ordinal}):'',difficultyLabel:label=>localizedDifficultyName(label),formatDuration,locale:()=>localePreference?.locale??'fr'});
+ const statsButton=document.getElementById('premiumStatsBtn');
+ if(statsButton)statsButton.onclick=()=>premiumStatsOpen(statsButton);
+ const reportsButton=document.getElementById('myReportsBtn');
+ if(reportsButton)reportsButton.onclick=()=>myReports.open({origin:document.getElementById('mobileAccount')});
+ // One summary per session (count only), so a new answer shows as a discreet dot.
+ setTimeout(()=>{void myReports.check()},8000);
+ document.getElementById("betaFeedbackBtn").onclick=e=>openBetaFeedback({surface:'menu',origin:document.getElementById('mobileAccount')});
+ const fromHelp=document.getElementById("helpReportProblem");
+ if(fromHelp)fromHelp.onclick=()=>{document.getElementById("rulesModal").hidden=true;openBetaFeedback({kind:'bug',surface:'help',origin:document.getElementById('mobileAccount')})};
  document.querySelectorAll(".difficulty-choices button").forEach(b=>b.onclick=()=>{
   // Rating is the final action on the completion card: advance immediately.
   const rating=b.dataset.rating,puzzleId=levelIndex+1;
@@ -3044,14 +5215,14 @@ function configureSuccessFeedback(questPassed){
 
 function endgameSeenKey(){return "lumenEndgameSeen:"+canonicalQuestList().length}
 function endgameStats(){
- const quests=canonicalQuestList(),summary=canonicalScopeProgress(lumenProgress);
+ const quests=realSkyQuestList(),summary=canonicalScopeProgress(lumenProgress,{},quests);
  return {quests:summary.total,constellations:new Set(quests.map(q=>q.constellationId)).size,stars:summary.completed,...summary.badges};
 }
 function showEndgameCelebration(){
  if(!canonicalCampaignComplete(lumenProgress))return;
  const overlay=document.getElementById("endgameOverlay");if(!overlay)return;
  const stats=endgameStats();
- document.getElementById("endgameSummary").textContent=stats.quests+" quêtes · "+stats.constellations+" constellations · "+stats.stars+" étoiles";
+ document.getElementById("endgameSummary").textContent=t('endgame.summary',{quests:stats.quests,constellations:stats.constellations,stars:stats.stars});
  document.getElementById("endgameAutonomy").textContent=stats.autonomy;
  document.getElementById("endgameNoError").textContent=stats.noError;
  document.getElementById("endgameMastery").textContent=stats.mastery;
@@ -3080,10 +5251,10 @@ function setLearningReplaySuccessMode(active){
 }
 function celebrateLearningReplaySuccess(){
  celebrated=true;attemptEngine.complete();clearInterval(timer);board.classList.add("win");
- document.getElementById("successTitle").textContent=levelIndex===0?"Première étape terminée":"Apprentissage terminé";
- document.getElementById("successSub").textContent=levelIndex===0?"Continue avec la quête 2.":"Tu peux reprendre ta quête là où tu l’avais laissée.";
+ document.getElementById("successTitle").textContent=t(levelIndex===0?'success.learningFirstTitle':'success.learningDoneTitle');
+ document.getElementById("successSub").textContent=t(levelIndex===0?'success.learningFirstCopy':'success.learningDoneCopy');
  document.getElementById("successTime").textContent=document.getElementById("time").textContent;
- document.getElementById("successNew").textContent=levelIndex===0?"Continuer l’apprentissage":"Retour à ma quête";
+ document.getElementById("successNew").textContent=t(levelIndex===0?'success.learningContinue':'success.learningBack');
  setLearningReplaySuccessMode(true);document.getElementById("successOverlay").classList.add("show");
 }
 
@@ -3092,12 +5263,12 @@ function renderSuccessRewards(stars,savedPerformance,priorBadges={}){
  const el=document.getElementById("successRewards");if(!el)return;
  const earned=savedPerformance.badges||{},qualifying=savedPerformance.qualifying,rewards=[];
  lastRewardState={stars,badges:{...earned},qualifying:!!qualifying,prior:{...priorBadges},completed:true};
- if(stars>0)rewards.push({cls:"star",icon:"★",label:"+"+stars+" étoile"+(stars>1?"s":"")});
- for(const [key,cls,label] of [["autonomy","autonomy","Autonomie"],["speed","speed","Rapidité"],["noError","no-error","Sans erreur"],["mastery","mastery","Maîtrise"]]){
+ if(stars>0)rewards.push({cls:"star",icon:"★",label:t('results.starsEarned',{count:stars})});
+ for(const [key,cls] of [["autonomy","autonomy"],["speed","speed"],["noError","no-error"],["mastery","mastery"]]){
   if(!earned[key])continue;
   const previous=!!priorBadges[key],newAward=qualifying&&!previous;
   if(!previous&&!newAward)continue;
-  rewards.push({cls,icon:performanceIcon(key),label:label+(previous?" · déjà obtenu":""),previous});
+  rewards.push({cls,icon:performanceIcon(key),label:t('results.'+key)+(previous?t('results.statusOwned'):''),previous});
  }
  el.innerHTML=rewards.map((r,i)=>'<span class="success-reward '+r.cls+(r.previous?' previously-earned':'')+'" style="--reward-delay:'+(220+i*210)+'ms"><span>'+r.icon+'</span><span>'+r.label+'</span></span>').join("");
  el.classList.toggle("mastery-earned",!!qualifying&&!!earned.mastery&&!priorBadges.mastery);
@@ -3157,10 +5328,10 @@ async function refreshCanonicalOutboxNotice(ownerId){
   // An unreadable backend may contain older intents even if the other is empty.
   const view=typeof syncPresentation==='undefined'?{status:'confirmed',failures:0}:syncPresentation.snapshot();
   const platform=/Android/i.test(globalThis.navigator?.userAgent||'')?(matchMedia('(display-mode: standalone)').matches?'android-pwa':'android-web'):/Windows|Mac|Linux/i.test(globalThis.navigator?.userAgent||'')?'desktop':'other';
-  if(typeof outboxHealthReporter!=='undefined'&&!qaActive)void outboxHealthReporter.report({userId:ownerId,client:lumenSupabase,
+  if(typeof outboxHealthReporter!=='undefined'&&!qaActive)void reportOutboxHealth({userId:ownerId,client:lumenSupabase,
    platform,version:document.getElementById('lumenAccountVersion')?.textContent||'unknown',pending:state.pending,
    failures:view.failures,state:view.status==='critical'?'critical':canonicalOutboxNotice==='attention'?'review':state.authRequired?'auth':state.pending.length?'pending':state.complete?'confirmed':'review'});
-  updateAuthUI();return (state.retryable??state.pending).length||(state.complete===false?1:0);
+  updateAuthUI();const outstanding=(state.retryable??state.pending).length||(state.complete===false?1:0);outboxRetryWanted=outstanding>0;return outstanding;
  }catch(error){
   // #711: an account/session change during inspection is transient, not a
   // storage failure; the next refresh after hydration reads the right owner.
@@ -3179,7 +5350,7 @@ async function retryPendingLegacyOutboxOnReconnect(){
  canonicalOutboxRetryInFlight=true;
  try{
   const recovered=await replayLegacyVictoryOutbox(legacyVictoryOutbox,ownerId,
-   (id,facts,op,options)=>commitLegacyVictoryCommand(client,id,facts,op,options),
+   (id,facts,op,options)=>commitLegacyVictoryCommand(client,id,facts,op,options).then(c=>{rememberLegacyAck(localStorage,ownerId,c?.receipt);return c}),
    {sessionValid:sameSession,recoverCommitted:entry=>recoverQueuedLegacyReceipt(ownerId,client,entry,sameSession),onIssue:issue=>recordCloudDiagnostic('legacy_outbox_recovery_pending',{reason:issue.kind})});
   if(!sameSession()||!recovered.length)return false;
   if(cloudProfileReady){location.reload();return true}
@@ -3319,7 +5490,7 @@ async function celebrateCanonicalSuccess(){
    // awaiting readiness. Closing an offline PWA must not lose its sole intent.
    const ownerId=lumenUser.id;
    const ownerClient=lumenSupabase;
-   const operationId=attempt?.attemptId?attempt.attemptId+"-reset-"+(attempt.resetCount||0):undefined;
+   const operationId=attemptOperationId(attempt);
    victoryStage='pending_read';
    const existing=operationId?(await canonicalVictoryOutbox.pending(ownerId)).find(entry=>entry.operationId===operationId&&entry.questId===q.id):null;
    reusedVictory=!!existing;
@@ -3382,8 +5553,8 @@ async function celebrateCanonicalSuccess(){
    recordCloudDiagnostic("canonical_outbox_read_failed",{reason:"integrity"});
   }
   msg.textContent=locallySaved
-   ?"Victoire conservée sur cet appareil, en attente de synchronisation."+(classifyCanonicalRecoveryError(error).kind==='auth'?" Reconnecte-toi pour la synchroniser.":"")
-   :"Sauvegarde de la quête impossible : la conservation locale n'est pas confirmée. Ne quitte pas cette grille et réessaie.";
+   ?t('victory.localPendingSync')+(classifyCanonicalRecoveryError(error).kind==='auth'?" "+t('victory.reconnect'):"")
+   :t('victory.localUnconfirmed');
   if(!qaActive&&lumenUser)await refreshCanonicalOutboxNotice(lumenUser.id);
   updateAuthUI();
   if(locallySaved){presentPendingVictory(q.id,durableIntent.operationId);syncPresentation.failed({durable:true})}
@@ -3412,27 +5583,33 @@ async function celebrateCanonicalSuccess(){
  trackAttemptEvent("attempt_completed",{outcome:"success",canonical_id:q.id,first_completion:committed.newlyCompleted});
  celebrated=true;attemptEngine.complete();clearInterval(timer);pauseGameClock();clock();
  endgamePending=committed.newlyCompleted&&canonicalCampaignComplete(lumenProgress);
- const completedPack=contentMapModel(adventureAccessEntitlements(),{progress:lumenProgress,attempt:attemptEngine.snapshot(),entitlementsState:adventureEntitlementsState()}).skies.flatMap(s=>s.packs).find(pack=>pack.id===q.packId);
+ const completedPack=playerMapModel().skies.flatMap(s=>s.packs).find(pack=>pack.id===q.packId);
  adventurePending=committed.newlyCompleted&&!endgamePending&&canonicalScopeProgress(lumenProgress,{packId:q.packId}).complete?completedPack:null;
  board.classList.add("win");
- document.getElementById("successTitle").textContent="Quête "+q.ordinal+" accomplie !";
+ document.getElementById("successTitle").textContent=t('results.victory.title',{quest:q.ordinal});
  const confirmedRun=committed.outcome?.savedPerformance?.run??run;
  const referenceSeconds=committed.receipt?.request?.facts?.seconds??committed.receipt?.performance?.seconds??seconds;
  const referenceAssisted=committed.receipt?.request?.facts?.assistanceUsed??committed.receipt?.performance?.assisted??assisted;
- const earnedLabels=[["speed","Rapidité"],["autonomy","Autonomie"],["noError","Sans erreur"],["mastery","Maîtrise"]].filter(([key])=>confirmedBadges[key]&&!priorBadges[key]&&committed.profile.canonicalQuestState[q.id].badges?.[key]).map(([,label])=>label);
- document.getElementById("successSub").textContent=[committed.newlyCompleted?"+ "+(committed.outcome?(facts.hintUsed?10:15):(confirmedBadges.autonomy?15:10))+" XP · +"+reward.stars+" étoile":"Quête déjà réussie",...earnedLabels,"sauvegarde confirmée"].join(" · ");
+ const earnedLabels=['speed','autonomy','noError','mastery']
+  .filter(key=>confirmedBadges[key]&&!priorBadges[key]&&committed.profile.canonicalQuestState[q.id].badges?.[key])
+  .map(key=>t('results.'+key));
+ const rewardsCopy=committed.newlyCompleted?[
+  t('results.victory.xp',{xp:committed.outcome?(facts.hintUsed?10:15):(confirmedBadges.autonomy?15:10)}),
+  t('results.starsEarned',{count:reward.stars})
+ ]:[t('results.victory.alreadyWon')];
+ document.getElementById("successSub").textContent=[...rewardsCopy,...earnedLabels,t('results.victory.saved')].join(" · ");
  const referenceFacts=committed.receipt?.request?.facts??facts;
  document.getElementById("successTime").textContent=formatDuration(officialResult({...referenceFacts,...(!referenceFacts.timing&&!reusedVictory?{timing:attemptTiming(attempt)}:{})}).score);
- renderRecordResult(document.getElementById('successRecord'),committed.outcome?.priorPerformance??priorRecords,questPerformanceRecord(q,lumenProgress),referenceFacts,formatDuration,{reused:reusedVictory});
- configureVictoryChallenge({priorPerformance:committed.outcome?.priorPerformance,run:confirmedRun,firstCompletion:committed.newlyCompleted,
-  snapshot:challengeSnapshot({quest:q,seconds:referenceSeconds,run:confirmedRun,assistanceUsed:referenceAssisted})});
+ renderRecordResult(document.getElementById('successRecord'),committed.outcome?.priorPerformance??priorRecords,questPerformanceRecord(q,lumenProgress),referenceFacts,formatDuration,{reused:reusedVictory,t,quest:q});
+ configureVictoryChallenge({priorPerformance:committed.outcome?.priorPerformance,run:confirmedRun,firstCompletion:committed.newlyCompleted,cooldownMs:questCooldownRemaining(q),
+  snapshot:challengeSnapshot({quest:q,gridRevision:attemptEngine.snapshot()?.gridRevision??q.gridRevision??0,seconds:referenceSeconds,run:confirmedRun,assistanceUsed:referenceAssisted})});
  const achievements=document.getElementById("successAchievement");if(achievements){achievements.hidden=false;renderSuccessAchievement()}
  const verifiedBadges=Object.fromEntries(['autonomy','speed','noError','mastery'].map(key=>[key,!!committed.profile.canonicalQuestState[q.id].badges?.[key]]));
  renderSuccessRewards(committed.newlyCompleted?reward.stars:0,{run:confirmedRun,badges:verifiedBadges,qualifying:confirmedRun.qualifying},priorBadges);
  const rewards=document.getElementById("successRewards");if(rewards)rewards.hidden=false;
  const challenge=document.getElementById("questResult"),bonus=questRewardDefinition(q).bonus;
- if(challenge){challenge.hidden=!bonus;if(bonus){const passed=!!committed.outcome?.questPassed,owned=!!lumenProgress.stars?.[bonus.id];challenge.className='quest-result '+(passed||owned?'success':'fail');challenge.textContent=passed?'✦ Défi réussi ! +25 XP.':owned?'✦ Défi déjà accompli':'Défi échoué — la quête est tout de même accomplie.'}}
- document.getElementById("successNew").textContent="Quête suivante";
+ if(challenge){challenge.hidden=!bonus;if(bonus){const passed=!!committed.outcome?.questPassed,owned=!!lumenProgress.stars?.[bonus.id];challenge.className='quest-result '+(passed||owned?'success':'fail');challenge.textContent=t(passed?'results.victory.bonusWon':owned?'results.victory.bonusOwned':'results.victory.bonusLost')}}
+ document.getElementById("successNew").textContent=t('board.nextQuest');
  configureSuccessFeedback(false);
  refreshJourney();
  if(!celestialPending&&!upgradeInPlace)launchWinStar(committed.newlyCompleted?1:0);
@@ -3452,10 +5629,19 @@ async function captureLegacyCommandVictory(){
  legacyVictoryRetry=null;
  try{
   if(!quest||!attempt?.attemptId||!client)throw Error('Victory context unavailable');
-  const operationId=attemptId+'-reset-'+resetCount;
+  const operationId=attemptOperationId(attempt);
   const prior=(await legacyVictoryOutbox.pending(ownerId)).find(e=>e.operationId===operationId);
   if(!sameContext())return {handled:true};
   const facts=prior?.reward.facts||{seconds:activeGameSeconds(),assistanceUsed:!!attempt.assistanceUsed,mistakeCommitted:!!attempt.mistakeCommitted,qualifying:!!attempt.qualifying,hintUsed:hintUsedInAttempt(),challengeFailed:!!questFailed,qualifiedDay:localCalendarDay(),qualifiedAt:new Date(attempt.startedAt||Date.now()).toISOString(),...capturedTiming()};
+  // #1010: a cold start re-celebrates the restored, already-won board before the
+  // cloud profile is ready. A run the server already acknowledged is shown as
+  // saved instead of being captured, replayed and reloaded again.
+  const acknowledged=!prior&&findLegacyAck(localStorage,ownerId,operationId,quest.id);
+  if(acknowledged){
+   recordCloudDiagnostic('legacy_victory_already_acknowledged',{count:1});
+   pendingVictoryView=null;syncPresentation.acknowledged();syncPresentation.celebration(true);
+   return {handled:true,saved:true,outcome:acknowledged.outcome,facts:acknowledged.facts,recovered:true};
+  }
   if(!cloudProfileReady||(typeof navigator!=="undefined"&&navigator.onLine===false)){
    // A held replay needs only local durability. A capability read can hang
    // offline and must never delay the sole immutable capture of this run.
@@ -3477,6 +5663,7 @@ async function captureLegacyCommandVictory(){
    catch(error){capabilityFailure=error}
    if(!sameContext())return {handled:true};
    if(restored){
+    rememberLegacyAck(localStorage,ownerId,restored.receipt);
     if(!sameCloudProfile(before,lumenProgress)||!sameCloudProfile(before,restored.profile))throw Error('Restored victory requires reconciliation');
     pendingVictoryView=null;syncPresentation.acknowledged();syncPresentation.celebration(true);
     return {handled:true,saved:true,outcome:restored.receipt.outcome,facts:restored.receipt.request.facts,recovered:true};
@@ -3501,7 +5688,8 @@ async function captureLegacyCommandVictory(){
   if(cloudProfileTimer!==null){clearTimeout(cloudProfileTimer);cloudProfileTimer=null}
   legacyCommandInFlight=true;
   victoryStage='command';
-  const committed=await commitLegacyVictoryCommand(client,quest.id,intent.reward.facts,intent.operationId,{userId:ownerId,sessionValid:sameContext});
+  const committed=await commitLegacyVictoryCommand(client,quest.id,intent.reward.facts,intent.operationId,{userId:ownerId,sessionValid:sameContext,base:cloudProfileBaseline});
+  rememberLegacyAck(localStorage,ownerId,committed.receipt);
   if(!sameContext())return {handled:true};
   // An asynchronous hint/spend/preference edit must never be lost by installing
   // an older in-memory copy. Keep both the receipt and local evidence for review.
@@ -3524,8 +5712,8 @@ async function captureLegacyCommandVictory(){
  }catch(error){
   if(!sameContext())return {handled:true};
   if(intent){try{await legacyVictoryOutbox.pause(ownerId,intent,error)}catch{recordCloudDiagnostic('legacy_outbox_pause_pending',{reason:'storage'})}}
-  msg.textContent=intent?'Victoire conservée sur cet appareil, en attente de synchronisation.'+(classifyCanonicalRecoveryError(error).kind==='auth'?' Reconnecte-toi pour la synchroniser.':''):'Conservation locale non confirmée. Garde cette grille ouverte et réessaie.';
-  const retry=document.createElement('button');retry.textContent='Réessayer la sauvegarde';
+  msg.textContent=intent?t('victory.localPendingSync')+(classifyCanonicalRecoveryError(error).kind==='auth'?' '+t('victory.reconnect'):''):t('victory.localUnconfirmedShort');
+  const retry=document.createElement('button');retry.textContent=t('results.victory.retrySave');
   retry.onclick=async()=>{
    if(!sameContext()||retry.disabled)return;
    retry.disabled=true;
@@ -3536,6 +5724,8 @@ async function captureLegacyCommandVictory(){
     else{retry.remove();await celebrateSuccess()}
    }finally{retry.disabled=false}
   };msg.append(' ',retry);
+  // #960: the player can report a save that could not be confirmed.
+  if(typeof reportProblemButton==='function')msg.append(' ',reportProblemButton(intent?'victory_pending_sync':'victory_local_unconfirmed','victory'));
   recordCloudDiagnostic('legacy_victory_pending',{durable:!!intent,stage:victoryStage,errorCode:classifyCanonicalRecoveryError(error).code});
    if(intent){presentPendingVictory(quest.id,intent.operationId);syncPresentation.failed({durable:true})}else syncPresentation.failed({durable:false});
   if(intent)legacyVictoryRetry=async()=>{if(!sameContext()){legacyVictoryRetry=null;return}const state=await legacyVictoryOutbox.inspect(ownerId);if(state.retryable.some(e=>e.operationId===intent.operationId))await celebrateSuccess()};
@@ -3543,6 +5733,25 @@ async function captureLegacyCommandVictory(){
  }finally{clearTimeout(slowVictoryTimer);legacyCommandInFlight=false;legacyVictoryBusy=false;if(cloudProfileDirty)scheduleCloudProfile();void refreshCanonicalOutboxNotice(ownerId);canonicalRecovery.schedule()}
 }
 
+// #1294: a guest's win reaches the rankings through its own session: the server
+// receipt (same validation as an account) first, then the ranking capture.
+async function recordGuestRankedVictory(quest,attempt){
+ if(lumenUser||qaActive||!guestRanking||!quest||socialChallenge||learningReplayActive()||attempt?.rankingVersion!==1||!attempt.attemptId)return;
+ const facts={seconds:activeGameSeconds(),assistanceUsed:!!attempt.assistanceUsed,mistakeCommitted:!!attempt.mistakeCommitted,qualifying:!!attempt.qualifying,hintUsed:(attempt.helpUses?.hint||0)>0,challengeFailed:!!questFailed,qualifiedDay:localCalendarDay(),qualifiedAt:new Date(attempt.startedAt||Date.now()).toISOString(),...(officialTimingSupported(lumenSupabase)?{timing:attemptTiming(attempt)}:{})};
+ // The time is captured at the win, before any network wait.
+ const g=await guestRanking.ensure();
+ if(!g||!guestRankingSession())return;
+ try{rankingClient.stage(quest,attempt)}catch{}
+ try{await guestRanking.victory(quest.id,facts,attemptOperationId(attempt),commitGuestLegacyVictory)}catch{}
+ if(guestRankingSession())await refreshRankingQueue();
+}
+// Sign-in on this browser: the account claims the guest's ranked performances once.
+async function claimGuestRanking(){
+ const owner=lumenUser?.id,client=lumenSupabase;
+ if(!owner||!client||qaActive||!guestRanking)return;
+ const result=await guestRanking.merge(client).catch(()=>null);
+ if(result?.status==='merged'&&lumenUser?.id===owner)recordCloudDiagnostic('guest_ranking_merged',{scores:Number(result.scores)||0,kept:Number(result.kept)||0});
+}
 async function celebrateSuccess(){
  if(celebrated||pendingVictoryView)return;
  if(authSessionPending&&!qaActive){msg.textContent="Restauration du compte en cours. Ta grille est conservée.";return}
@@ -3561,18 +5770,19 @@ async function celebrateSuccess(){
  if(lumenUser&&!qaActive){const result=await captureLegacyCommandVictory();if(result.handled&&!result.saved)return;if(result.saved){commanded=result.outcome;confirmedFacts=result.facts;recoveredVictory=!!result.recovered}}
  const facts=confirmedFacts||{seconds:activeGameSeconds(),assistanceUsed:!!attemptEngine.snapshot()?.assistanceUsed,mistakeCommitted:!!attemptEngine.snapshot()?.mistakeCommitted,qualifying:!!attemptEngine.snapshot()?.qualifying,hintUsed:hintUsedInAttempt(),challengeFailed:!!questFailed,qualifiedDay:localCalendarDay(),qualifiedAt:new Date().toISOString(),...capturedTiming()};
  const outcome=commanded||applyLegacyVictory(lumenProgress,levelIndex,facts,{grantShards:false});
+ if(!commanded)void recordGuestRankedVictory(celestialQuest,attemptEngine.snapshot());
  const {firstCompletion,questPassed,skyEarnedBefore,priorPerformance,priorBadges,savedPerformance,dailyQualified}=outcome;
  const earnedThisRun=outcome.stars,generatedQuest=levelIndex>=campaignQuestCount(),ch=generatedQuest?null:bonusChallengeFor(levelIndex);
  trackAttemptEvent('attempt_completed',{outcome:'success',first_completion:firstCompletion,hint_uses:hintUsesThisGame,verify_uses:verifyUsesThisGame,auto_marking_used:!!autoUsedThisGame});
  trackLumenEvent('puzzle_complete',levelIndex+1,currentAttemptAnalytics({duration_seconds:facts.seconds,hint_used:!!usedHintThisGame,first_completion:firstCompletion}));
  celebrated=true;attemptEngine.complete();
- const playedPack=packForLegacyQuest(levelIndex),adventureQuests=playedPack?canonicalQuestList().filter(q=>q.packId===playedPack.id):[];
+ const playedPack=packForLegacyQuest(levelIndex),adventureQuests=playedPack?canonicalPackQuests(playedPack.id):[];
  adventurePending=firstCompletion&&playedPack&&!canonicalCampaignComplete(lumenProgress)&&adventureQuests.length>0&&adventureQuests.every(q=>questIsCompleted(lumenProgress,q.id))?playedPack:null;
  endgamePending=firstCompletion&&canonicalCampaignComplete(lumenProgress);
- configureVictoryChallenge({priorPerformance,run:savedPerformance.run,firstCompletion,snapshot:challengeSnapshot({questIndex:levelIndex,seconds:facts.seconds,run:savedPerformance.run,assistanceUsed:!!attemptEngine.snapshot()?.assistanceUsed})});
+ configureVictoryChallenge({priorPerformance,run:savedPerformance.run,firstCompletion,cooldownMs:questCooldownRemaining(canonicalQuestForLegacy(levelIndex)),snapshot:challengeSnapshot({questIndex:levelIndex,gridRevision:attemptEngine.snapshot()?.gridRevision??0,seconds:facts.seconds,run:savedPerformance.run,assistanceUsed:!!attemptEngine.snapshot()?.assistanceUsed})});
  if(dailyQualified&&!commanded)completeDaily();
  renderSuccessRewards(earnedThisRun,savedPerformance,priorBadges);renderSuccessAchievement();
- renderRecordResult(document.getElementById('successRecord'),priorPerformance,lumenProgress.performances[levelIndex],facts,formatDuration);
+ renderRecordResult(document.getElementById('successRecord'),priorPerformance,lumenProgress.performances[levelIndex],facts,formatDuration,{t});
  if(commanded){renderDaily()}
  else{
   saveLumenProgress();
@@ -3592,7 +5802,7 @@ async function celebrateSuccess(){
  board.querySelectorAll(".cell").forEach((cell,i)=>{cell.style.setProperty("--victory-delay",(i*18)+"ms");cell.classList.add("victory-wave")});
  setTimeout(()=>board.querySelectorAll(".cell").forEach(cell=>cell.classList.remove("victory-wave")),1500);
  document.getElementById("successTime").textContent=formatDuration(officialResult({...facts,...(!facts.timing&&!recoveredVictory?{timing:attemptTiming(attemptEngine.snapshot())}:{})}).score);
- const qr=document.getElementById("questResult");if(ch){qr.hidden=false;qr.className="quest-result "+(questPassed||lumenProgress.stars[ch.id]?"success":"fail");qr.textContent=questPassed?"✦ Défi réussi ! +25 XP.":lumenProgress.stars[ch.id]?"✦ Défi déjà accompli":"Défi échoué — la quête est tout de même accomplie."}else qr.hidden=true;
+ const qr=document.getElementById("questResult");if(ch){qr.hidden=false;qr.className="quest-result "+(questPassed||lumenProgress.stars[ch.id]?"success":"fail");qr.textContent=questPassed?t('results.victory.bonusWon'):lumenProgress.stars[ch.id]?t('results.victory.bonusOwned'):t('results.victory.bonusLost')}else qr.hidden=true;
  const m=canonicalQuestMilestone(canonicalQuestForLegacy(levelIndex)),sub=document.getElementById("successSub");if(sub)sub.textContent=m?(m.kind==="boss"?(canonicalScopeProgress(lumenProgress,{constellationId:canonicalQuestForLegacy(levelIndex).constellationId}).complete?"Défi final réussi · constellation complétée":"Dernière quête réussie · des quêtes restent à accomplir"):"Étape intermédiaire réussie"):(questPassed?"Quête réussie · +25 XP":"Ton ciel progresse");
  if(activeQuestOrdinal()===1&&sub)sub.textContent='Marquage manuel compris ! Continue avec les marques et le glissé.';
  if(levelIndex<=1)try{localStorage.setItem(qaActive?"lumenQaTutorialSeen":"lumenTutorialSeen","1")}catch(_){}
@@ -3608,18 +5818,18 @@ async function celebrateSuccess(){
 }
 
 function haptic(pattern){try{if("vibrate" in navigator)navigator.vibrate(pattern)}catch(_){}}
-const {audioContext,tone,guardianSound,errorSound,halfSound,victorySound,starArrivalSound,constellationSound,updateSoundToggle,setSoundEnabled}=createSound();
+const {audioContext,tone,guardianSound,errorSound,halfSound,victorySound,starArrivalSound,constellationSound,chapterOpeningSound,chapterPopSound,chapterCompleteSound,chapterAbyssSound,updateSoundToggle,setSoundEnabled,toggle:toggleSound,enabled:soundOn}=createSound({onChange:()=>v2Shell.render(),label:enabled=>t(enabled?"app.mute":"app.unmute")});
 let halfRewardShown=false,lastPlacedCount=0,rewardToastTimer=null;
 function updateLiveReward(q){
  const m=document.getElementById("masteryLive"),p=document.getElementById("progressLive");if(!m||!p)return;
  const eligibility=activePerformanceEligibility(),assisted=!!attemptEngine.snapshot()?.assistanceUsed,within=activeGameSeconds()<speedTargetSeconds(activeQuestOrdinal()-1),masteryVisible=eligibility.mastery&&!assisted&&within;
  // Never expose the hidden Sans erreur state during play: a committed mistake
  // must not change this live indicator before the result screen.
- m.textContent=!Object.values(eligibility).some(Boolean)?"Performances bientôt":eligibility.mastery?(masteryVisible?"✦ Maîtrise en cours":"○ Maîtrise à retenter"):"⚡ Rapidité disponible";m.classList.toggle("lost",eligibility.mastery&&!masteryVisible);
+ m.textContent=!Object.values(eligibility).some(Boolean)?t("board.performanceSoon"):eligibility.mastery?t(masteryVisible?"board.masteryActive":"board.masteryRetry"):t("board.speedAvailable");m.classList.toggle("lost",eligibility.mastery&&!masteryVisible);
  p.textContent="";
 }
-function showRewardToast(text){
- const t=document.getElementById("rewardToast");if(!t)return;t.textContent=text;t.classList.add("show");clearTimeout(rewardToastTimer);rewardToastTimer=setTimeout(()=>t.classList.remove("show"),1900);
+function showRewardToast(text,{progress=false}={}){
+ const t=document.getElementById("rewardToast");if(!t)return;t.textContent=text;t.classList.toggle('v2-progress',progress&&!!v2Play?.active());t.classList.add("show");v2Play?.fitProgressToast();clearTimeout(rewardToastTimer);rewardToastTimer=setTimeout(()=>t.classList.remove("show"),1900);
 }
 function rewardProgressPulse(q,{mutation=false}={}){
  // Rendering a restored board or opening a hint must not replay placement rewards.
@@ -3632,7 +5842,7 @@ function rewardProgressPulse(q,{mutation=false}={}){
   if(q>1&&q<n&&momentum>=3)showRewardToast(q>=n-1?"✦ Le ciel s'aligne…":"✦ Belle avancée");
  }
  const threshold=Math.ceil(n/2);
- if(!halfRewardShown&&mutation&&!celebrated&&lastPlacedCount<threshold&&q===threshold&&q<n){halfSound();board.classList.add("board-half");showRewardToast("✦ Mi-chemin · le ciel s’éveille");setTimeout(()=>board.classList.remove("board-half"),780)}
+ if(!halfRewardShown&&mutation&&!celebrated&&lastPlacedCount<threshold&&q===threshold&&q<n){halfSound();board.classList.add("board-half");showRewardToast("✦ Mi-chemin · le ciel s’éveille",{progress:true});setTimeout(()=>board.classList.remove("board-half"),780)}
  // Consuming the threshold on restore also prevents undo/repose from farming it.
  if(q>=threshold)halfRewardShown=true;
  lastPlacedCount=q;updateLiveReward(q);
@@ -3665,12 +5875,21 @@ function dragCrossCellAt(x,y){
  if(!el||!board.contains(el))return null;
  return [Number(el.dataset.row),Number(el.dataset.col)];
 }
+function appendCellMark(cell,shown){
+ if(shown!==1&&shown!==2&&shown!==3)return;
+ const mark=document.createElement("span");
+ mark.className=shown===2?"lumen-orb":"lumen-dim";
+ const key=shown===2?"board.placed":"board.excluded";
+ mark.dataset.gameLabel=key;
+ mark.setAttribute("aria-label",t(key));
+ cell.append(mark);
+}
 function paintCell(r,c){
  const d=board.querySelector('.cell[data-row="'+r+'"][data-col="'+c+'"]');if(!d)return;
  const shown=displayedCellState(r,c);
  if(d.dataset.shown===String(shown))return;
  d.dataset.shown=String(shown);
- d.innerHTML=shown===1||shown===3?'<span class="lumen-dim" aria-label="Emplacement assombri"></span>':shown===2?'<span class="lumen-orb" aria-label="Gardien positionné"></span>':"";
+ d.replaceChildren();appendCellMark(d,shown);
  d.classList.toggle("auto-x",shown===3);
 }
 function paintBoardState(){
@@ -3704,7 +5923,7 @@ function markDragCross(r,c){
  const next=dragCross?.mode==='erase'?0:1;
  if(!dragCross||dragCross.visited.has(r+","+c)||state[r]?.[c]!==1-next)return;
  if(dragCross.lesson&&!learningAllows(dragCross.lesson,r,c))return;
- if(!document.getElementById("hintCard").hidden)return;
+ if(hintBlocksBoard())return;
  dragCross.visited.add(r+","+c);
  if(attemptEngine.snapshot()?.wrongGuardianPending)attemptEngine.commitMistake();
  state[r][c]=next;dragCross.changed=true;paintCell(r,c);
@@ -3712,26 +5931,32 @@ function markDragCross(r,c){
 board.addEventListener("pointerdown",e=>{
  if(guardianLongPress.multiTouch()){dragCross=null;return}
  dragCrossSuppressClick=false;
- if(celebrated||guidedPending||verifyPending||!document.getElementById('hintCard').hidden)return;
+ if(celebrated||guidedPending||verifyPending||hintBlocksBoard())return;
  if(!learningDragAllowed())return;
  const cell=e.target.closest(".cell");if(!cell)return;
  if(scriptedLearningActive()&&currentLearningStep().phase==="intro")return;
  if(scriptedLearningActive()&&!learningMarkAllowed(Number(cell.dataset.row),Number(cell.dataset.col)))return;
  if(e.pointerType==="mouse"&&e.button!==0)return;
- ensureAttemptStarted();
+ if(!ensureAttemptStarted()){dragCross=null;return}
  // touch-action:none prevents scrolling while preserving the native tap/click cycle.
  const lesson=scriptedLearningActive()?currentLearningStep():null;
  const startState=state[Number(cell.dataset.row)][Number(cell.dataset.col)];
  dragCross={id:e.pointerId,startX:e.clientX,startY:e.clientY,lastX:e.clientX,lastY:e.clientY,dragging:false,changed:false,visited:new Set(),snapshot:state.map(x=>x.slice()),lesson,mode:!lesson&&startState!==0?'erase':'mark'};
 },{passive:false});
+function dragCellAt(x,y){const b=board.getBoundingClientRect();if(!b.width||!b.height)return null;return [Math.floor((y-b.top)/b.height*n),Math.floor((x-b.left)/b.width*n)]}
+function dragLeftStartCell(e){const from=dragCellAt(dragCross.startX,dragCross.startY),to=dragCellAt(e.clientX,e.clientY);return !from||!to||from[0]!==to[0]||from[1]!==to[1]}
 function moveDragCross(e){
  if(!dragCross||dragCross.id!==e.pointerId)return;
- e.preventDefault();
- if(!dragCross.dragging&&Math.hypot(e.clientX-dragCross.startX,e.clientY-dragCross.startY)>8){
+ // #994: a finger rolling a few pixels inside its own cell is still a tap (native
+ // click: cross -> Guardian -> empty). Android's tap slop exceeds 8 px, so a drag
+ // starts only once the pointer has also left the starting cell. No timer.
+ if(!dragCross.dragging&&Math.hypot(e.clientX-dragCross.startX,e.clientY-dragCross.startY)>8&&dragLeftStartCell(e)){
    dragCross.dragging=true;dragCrossSuppressClick=true;
    try{board.setPointerCapture?.(e.pointerId)}catch{}
  }
  if(!dragCross.dragging)return;
+ // Preserve the native click for a stationary tap.
+ e.preventDefault();
  const from=[dragCross.lastX??dragCross.startX,dragCross.lastY??dragCross.startY],to=[e.clientX,e.clientY];
  for(const [r,c] of gridCellsAlongSegment(from,to,board.getBoundingClientRect(),n))markDragCross(r,c);
  dragCross.lastX=e.clientX;dragCross.lastY=e.clientY;
@@ -3745,16 +5970,18 @@ function endDragCross(e){
  if(wasDragging){
    if(changed){hist.push(snapshot);persistAttemptBoard()}
    clearHintDisplay();msg.textContent="";
-   paintBoardState();updateScriptedLearning();if(scriptedLearningActive())finishManualLearningMarks();else if(levelIndex===1)showLearningTip("tools","Effacer les marques","Pars d’un rond rouge et glisse pour effacer les ronds traversés. Touche à nouveau un Gardien pour le retirer.");setTimeout(()=>{dragCrossSuppressClick=false},0);
+   paintBoardState();updateScriptedLearning();if(scriptedLearningActive())finishManualLearningMarks();else if(levelIndex===1)showLearningTip("tools",'tipTools');setTimeout(()=>{dragCrossSuppressClick=false},0);
  }
 }
 board.addEventListener("pointerup",endDragCross);
 board.addEventListener("pointercancel",endDragCross);
 
 function render(){
+ const perfMark=typeof performanceSampler==='undefined'?null:performanceSampler.start();
  board.dataset.size=String(n);
  board.classList.remove("scripted-board");
  board.style.gridTemplateColumns=`repeat(${n},minmax(0,1fr))`;board.style.gridTemplateRows=`repeat(${n},minmax(0,1fr))`;board.innerHTML="";
+ const showTerritoryNumbers=territoryNumbersShown();
  for(let r=0;r<n;r++)for(let c=0;c<n;c++){
   let d=document.createElement("div");
   let highlighted=(hi&&hi[0]===r&&hi[1]===c)||hiCells.some(q=>q[0]===r&&q[1]===c);
@@ -3768,16 +5995,20 @@ function render(){
   d.dataset.r=(c===n-1||puz.reg[r][c+1]!==g)?"1":"0";
   let shown=displayedCellState(r,c);
   d.dataset.shown=String(shown);
-  if(shown===1||shown===3)d.innerHTML='<span class="lumen-dim" aria-label="Emplacement assombri"></span>';
-  else if(shown===2)d.innerHTML='<span class="lumen-orb" aria-label="Gardien positionné"></span>';
-  else d.innerHTML="";
-  if(levelIndex===0&&learningIntroActive()&&shown===0){
+  appendCellMark(d,shown);
+  if(levelIndex===0&&shown===0&&showTerritoryNumbers){
    const flatIndex=r*n+c,firstIndex=puz.reg.flat().findIndex(region=>region===g);
-   if(flatIndex===firstIndex)d.innerHTML='<span class="learning-territory-number" aria-label="Territoire '+(g+1)+'">'+(g+1)+'</span>';
+   if(flatIndex===firstIndex){
+    const number=document.createElement("span");
+    number.className="learning-territory-number";
+    number.textContent=String(g+1);
+    number.setAttribute("aria-label",t("board.territory",{number:g+1}));
+    d.append(number);
+   }
   }
   if(shown===3)d.classList.add("auto-x");
   d.dataset.row=r;d.dataset.col=c;
-  d.onclick=async(event)=>{if(celebrated||dragCrossSuppressClick||guidedPending||verifyPending||!document.getElementById('hintCard').hidden)return;
+  d.onclick=async(event)=>{if(celebrated||dragCrossSuppressClick||guidedPending||verifyPending||hintBlocksBoard())return;
  const directGuardian=event?.type==='lumen-guardian-toggle';
  if(directGuardian&&!longPressGuardianAllowed(d))return;
  let shown=displayedCellState(r,c),next=directGuardian?(state[r][c]===2?0:2):shown===3?2:(state[r][c]+1)%3,currentGuardians=state.flat().filter(v=>v===2).length;
@@ -3789,7 +6020,7 @@ function render(){
   else if(learningMarkAllowed(r,c)){next=1}
   else return;
  }
- ensureAttemptStarted();
+ if(!ensureAttemptStarted())return;
  if(next===2&&state[r][c]!==2&&currentGuardians>=n)return;
  // Guided mode validates a Guardian only when the player commits to the next
  // action. This preserves the normal cross -> Guardian -> empty correction cycle.
@@ -3833,6 +6064,7 @@ function render(){
 };board.appendChild(d)
  d.addEventListener('lumen-guardian-toggle',d.onclick);
  }
+ if(perfMark)performanceSampler.end(perfMark,'grid_render');
  let q=state.flat().filter(v=>v===2).length;const countEl=document.getElementById("count");countEl.textContent=q+"/"+n;rewardProgressPulse(q);updateScriptedLearning();
  // A solved board edited again (e.g. victory not saved yet, reset) resumes its live clock.
  if(victoryClockFreeze&&q!==n&&!celebrated&&!pendingVictoryView)thawVictoryClock();
@@ -3854,29 +6086,39 @@ function render(){
  }
 }
 
+const hintCell=([row,column])=>t("hint.cell",{row:row+1,column:column+1});
+const hintAxis=(axis,plural=false)=>t(axis==="col"?(plural?"hint.columns":"hint.column"):(plural?"hint.rows":"hint.row"));
+let renderCurrentHint=null;
+
 function broadClue(h){
  if(!h||!h.detail)return null;
  let d=h.detail;
  if(d.rule==="single"){
   const cells=(d.source&&d.source.length?d.source:[h.cell]).map(cell=>cell.slice());
-  if(d.axis==="row")return {text:`Sur la ligne ${d.index+1}, il ne reste qu’une possibilité : la case surlignée.`,cells};
-  if(d.axis==="col")return {text:`Dans la colonne ${d.index+1}, il ne reste qu’une possibilité : la case surlignée.`,cells};
-  if(d.axis==="region")return {text:"Dans ce territoire, il ne reste qu’une possibilité : la case surlignée.",cells};
+  if(d.axis==="row")return {text:()=>t("hint.clueRow",{index:d.index+1}),cells};
+  if(d.axis==="col")return {text:()=>t("hint.clueColumn",{index:d.index+1}),cells};
+  if(d.axis==="region")return {text:()=>t("hint.clueTerritory"),cells};
  }
  return null;
 }
 function clearHintDisplay(){
  board.querySelectorAll('.hi').forEach(cell=>cell.classList.remove('hi','hint-source','hint-target'));
- hi=null;hiCells=[];hintStage=0;hintFocus=null;const card=document.getElementById("hintCard");if(card)card.hidden=true;
+ hi=null;hiCells=[];hintStage=0;hintFocus=null;const card=document.getElementById("hintCard");if(card)card.hidden=true;renderCurrentHint=null;
 }
-function showHintMessage(text){
+function showHintMessage(title,body,{penalized=true}={}){
  learningTip=null;document.getElementById("scriptedLearn").hidden=true;
- const raw=String(text||""),card=document.getElementById("hintCard"),title=document.getElementById("hintTitle"),copy=document.getElementById("hintCopy");
- if(!card||!title||!copy){msg.textContent=raw;return}
- let label="Indice Lumen",body=raw;
- const match=raw.match(/^(Piste|Indice final|Indice|À jouer|Marquage manquant|⚠️ Erreur)\s*:\s*(.*)$/s);
- if(match){label=match[1]==="⚠️ Erreur"?"À vérifier":match[1]==="Marquage manquant"?"Marquage à compléter":match[1];body=match[2]}
- title.textContent=label;copy.textContent=body+(activeQuestOrdinal()===2&&hintUsesThisGame===1?" Tu peux demander une explication plus précise si tu en as besoin.":"");showAssistCard("hintCard");msg.textContent="";
+ const card=document.getElementById("hintCard"),heading=document.getElementById("hintTitle"),copy=document.getElementById("hintCopy");
+ const offerMore=activeQuestOrdinal()===2&&hintUsesThisGame===1;
+ renderCurrentHint=()=>{
+  const text=body();
+  if(!card||!heading||!copy){msg.textContent=text;return}
+  heading.textContent=title();
+  copy.textContent=(offerMore?text+" "+t("hint.more"):text)
+   +(penalized&&v2Play?.active()?" · +"+RANKING_PENALTIES.hint+" s":"");
+ };
+ renderCurrentHint();
+ if(!card||!heading||!copy)return;
+ showAssistCard("hintCard");msg.textContent="";
 }
 function recordHintUse(){
  hintUsesThisGame++;
@@ -3884,9 +6126,29 @@ function recordHintUse(){
  attemptEngine.markAssistance();usedHintThisGame=true;
  trackAttemptEvent('hint_used',{hint_number:hintUsesThisGame});
 }
+// #828: a completed, valid constellation whose celebration was deferred (Auth
+// restoring) is a victory to validate, never a hint request or a solver failure.
+function guardiansCompleteAndValid(){
+ try{const {placed,rows,cols,regs,nonTouching}=validateGuardians();return placed.length===n&&rows.size===n&&cols.size===n&&regs.size===n&&nonTouching}catch{return false}
+}
 document.getElementById("hint").onclick=()=>{
  if(celebrated||guidedPending||verifyPending||scriptedLearningActive())return;
- if(activeQuestOrdinal()===2&&hintUsesThisGame===0)showLearningTip("hint-learning","Apprends avec les indices","Un indice t’explique une déduction logique plutôt que de jouer à ta place. Chaque indice ajoute 15 secondes au chrono officiel.");
+ if(clearMindHintBlocked()){
+  // No penalty, no assistance, no attempt start, no grid change: feedback line only.
+  msg.textContent=t("hint.clearMindBlocked");
+  return;
+ }
+ if(guardiansCompleteAndValid()){
+  // No hint is counted: nothing remains to deduce.
+  render();
+  if(!celebrated&&!pendingVictoryView)showHintMessage(()=>t("hint.title"),()=>t(authSessionPending?"hint.completePending":"hint.complete"),{penalized:false});
+  return;
+ }
+ if(!guestDailyAssistance('hint',applyHint))applyHint();
+};
+function applyHint(){
+ if(celebrated||guidedPending||verifyPending||guardiansCompleteAndValid())return;
+ if(activeQuestOrdinal()===2&&hintUsesThisGame===0)showLearningTip("hint-learning",'tipHint');
  recordHintUse();
  hi=null; hiCells=[];
 
@@ -3894,7 +6156,7 @@ document.getElementById("hint").onclick=()=>{
  let err=playerError();
  if(err){
   hi=err.cell; hintStage=0; hintFocus=null;
-  showHintMessage("⚠️ Erreur : "+err.text);
+  showHintMessage(()=>t("hint.review"),err.text);
   render(); return;
  }
 
@@ -3902,7 +6164,7 @@ document.getElementById("hint").onclick=()=>{
  let dx=directMissingCross();
  if(dx){
   hi=[dx[0],dx[1]]; hintStage=0; hintFocus=null;
-  showHintMessage("Marquage manquant : "+dx[2]+" Tu peux écarter la case surlignée.");
+  showHintMessage(()=>t("hint.missingMark"),()=>t("hint.markTarget",{reason:dx[2]()}));
   render(); return;
  }
 
@@ -3916,55 +6178,57 @@ document.getElementById("hint").onclick=()=>{
   if(d&&d.rule==="contradiction"){
    hi=h.cell;hiCells=[];
    if(hintStage===1){
-    showHintMessage(`Piste : teste mentalement la case L${h.cell[0]+1}C${h.cell[1]+1}. Suppose qu'elle accueille un Gardien et suis les contraintes : ligne, colonne, territoire et cases voisines.`);
+    showHintMessage(()=>t("hint.clue"),()=>t("hint.testCell",{cell:hintCell(h.cell)}));
     render();return;
    }
    if(hintStage===2){
-    showHintMessage(`Indice : cette hypothèse finit par rendre au moins une ligne, colonne ou territoire impossible à compléter. La case peut donc être éliminée sans choisir au hasard.`);
+    showHintMessage(()=>t("hint.explanation"),()=>t("hint.eliminationContradiction"));
     render();return;
    }
-   showHintMessage(`À jouer : tu peux écarter L${h.cell[0]+1}C${h.cell[1]+1}. C'est une élimination par contradiction.`);
+   showHintMessage(()=>t("hint.action"),()=>t("hint.excludeContradiction",{cell:hintCell(h.cell)}));
    render();return;
   }
 
   if(d&&d.rule==="group"){
    hi=h.cell;hiCells=d.source.slice();
-   let word=d.axis==="col"?"colonnes":"lignes";
-   let nums=d.indices.map(x=>x+1).join(" et ");
-   const action=`L${h.cell[0]+1}C${h.cell[1]+1} appartient à un autre territoire : tu peux l’écarter. La case à écarter est en doré plus lumineux.`;
+   const groupParams=()=>{
+    const list=new Intl.ListFormat(localePreference?.locale??"fr");
+    const numbers=new Intl.NumberFormat(localePreference?.locale??"fr");
+    return {count:d.regions.length,axis:hintAxis(d.axis),axes:hintAxis(d.axis,true),
+     indices:list.format(d.indices.map(index=>numbers.format(index+1))),action:t("hint.groupAction",{cell:hintCell(h.cell)})};
+   };
    if(hintStage===1){
-    showHintMessage(`Indice : ces ${d.regions.length} territoires surlignés réservent les ${word} ${nums}. ${action}`);
+    showHintMessage(()=>t("hint.explanation"),()=>t("hint.groupClue",groupParams()));
     render();return;
    }
    if(hintStage===2){
-    showHintMessage(`Indice : ces ${d.regions.length} territoires doivent placer ${d.regions.length} Gardiens dans exactement les ${word} ${nums}. Chaque ${d.axis==="col"?"colonne":"ligne"} n’accueille qu’un Gardien : elles sont entièrement réservées à ces territoires. ${action}`);
+    showHintMessage(()=>t("hint.explanation"),()=>t("hint.groupExplain",groupParams()));
     render();return;
    }
-   showHintMessage(`À jouer : les ${word} ${nums} sont réservées aux territoires surlignés. ${action}`);
+   showHintMessage(()=>t("hint.action"),()=>t("hint.groupNext",groupParams()));
    render();return;
   }
 
   if(d&&d.rule==="locked"){
    hiCells=d.source.slice();
-   let axisName=d.axis==="col"?"colonne":"ligne", num=d.index+1;
    if(hintStage===1){
-    showHintMessage(`Piste : observe les ${d.source.length} cases surlignées de ce territoire. Elles sont toutes sur la même ${axisName}. Qu'est-ce que cela implique pour le Gardien de ce territoire ?`);
+    showHintMessage(()=>t("hint.clue"),()=>t("hint.lockedClue",{count:d.source.length,axis:hintAxis(d.axis)}));
     render();return;
    }
    if(hintStage===2){
-    showHintMessage(`Indice : le Gardien de ce territoire sera forcément quelque part sur la ${axisName} ${num}. Comme une ${axisName} ne peut accueillir qu'un seul Gardien, aucune case de cette ${axisName} située hors du territoire ne peut en accueillir.`);
+    showHintMessage(()=>t("hint.explanation"),()=>t("hint.lockedExplain",{axis:hintAxis(d.axis),index:d.index+1}));
     render();return;
    }
    hiCells=d.source.concat([h.cell]);
-   showHintMessage(`À jouer : L${h.cell[0]+1}C${h.cell[1]+1} est hors de ce territoire mais sur la ${axisName} ${num}. Tu peux donc l’écarter.`);
+   showHintMessage(()=>t("hint.action"),()=>t("hint.lockedNext",{cell:hintCell(h.cell),axis:hintAxis(d.axis),index:d.index+1}));
    render();return;
   }
 
   hi=h.cell;hiCells=[];
   if(hintFocus!==id||hintStage<=1){
-   showHintMessage("Piste : regarde la case surlignée et la contrainte qui agit sur elle. Essaie d'identifier pourquoi elle ne peut pas accueillir de Gardien.");
+   showHintMessage(()=>t("hint.clue"),()=>t("hint.eliminateClue"));
   }else{
-   showHintMessage("Indice : "+h.text+` Tu peux donc écarter L${h.cell[0]+1}C${h.cell[1]+1}.`);
+   showHintMessage(()=>t("hint.explanation"),()=>t("hint.eliminateExplain",{reason:h.text(),cell:hintCell(h.cell)}));
   }
   render(); return;
  }
@@ -3975,14 +6239,14 @@ document.getElementById("hint").onclick=()=>{
    if(hintFocus!==id){hintFocus=id;hintStage=1}else hintStage++;
    hi=h.cell;hiCells=[];
    if(hintStage===1){
-    showHintMessage(`Piste : les déductions déjà faites réduisent fortement les configurations possibles. Regarde la case surlignée et vérifie ce qui se passe si tu essaies de l'éviter.`);
+    showHintMessage(()=>t("hint.clue"),()=>t("hint.placementClue"));
     render();return;
    }
    if(hintStage===2){
-    showHintMessage(`Indice : toutes les configurations encore compatibles imposent un Gardien sur cette case. Ce n'est pas un choix au hasard : l'alternative mène à une contradiction.`);
+    showHintMessage(()=>t("hint.explanation"),()=>t("hint.placementExplain"));
     render();return;
    }
-   showHintMessage(`À jouer : place un Gardien en L${h.cell[0]+1}C${h.cell[1]+1}.`);
+   showHintMessage(()=>t("hint.action"),()=>t("hint.placeNext",{cell:hintCell(h.cell)}));
    render();return;
   }
   let id=h.cell.join(",");
@@ -3993,28 +6257,31 @@ document.getElementById("hint").onclick=()=>{
    let clue=broadClue(h);
    if(!clue){
     hintStage=0;hintFocus=null;
-    showHintMessage("Indice refusé : le moteur connaît une case forcée mais ne possède pas une preuve pédagogique suffisante.");
+    showHintMessage(()=>t("hint.title"),()=>t("hint.noTeachingProof"));
     render();return;
    }
    hi=null;hiCells=clue.cells||[];
-   showHintMessage("Piste : "+clue.text);
+   showHintMessage(()=>t("hint.clue"),clue.text);
    render();return;
   }
   // 5. Second press: explain the logical rule, but don't say "place a diamond" yet.
   if(hintStage===2){
    hi=h.cell;hiCells=[];
-   showHintMessage("Indice : "+h.text+" Vérifie toi-même les autres possibilités avant de jouer.");
+   showHintMessage(()=>t("hint.explanation"),()=>t("hint.explainStep",{reason:h.text()}));
    render();return;
   }
   // 6. Third press: reveal the forced placement as last resort.
   hi=h.cell;hiCells=[];
-  showHintMessage(`Indice final : la case L${h.cell[0]+1}C${h.cell[1]+1} est forcée. Tu peux y placer un Gardien.`);
+  showHintMessage(()=>t("hint.final"),()=>t("hint.finalPlace",{cell:hintCell(h.cell)}));
   render();return;
  }
 
  hintStage=0;hintFocus=null;
- showHintMessage("Cette quête a échoué au solveur explicable. Elle ne devrait pas être dans le catalogue.");
-};
+ // #828: never expose an internal solver verdict to the player. The published
+ // catalogue is audited (hint-catalogue-audit-tests.mjs); keep a bounded trace.
+ recordCloudDiagnostic('hint_unavailable',{questId:String(activeQuest()?.id||'unknown').slice(0,64),placed:state.flat().filter(v=>v===2).length,size:n});
+ showHintMessage(()=>t("hint.title"),()=>t("hint.unavailable"));
+}
 
 const testModel={
 get n(){return n},set n(value){n=value},
@@ -4028,7 +6295,7 @@ get replayMode(){return replayMode},set replayMode(value){replayMode=value},
 get canonicalActiveQuest(){return canonicalActiveQuest},set canonicalActiveQuest(value){canonicalActiveQuest=value},
 get learningIntroStep(){return learningIntroStep},set learningIntroStep(value){learningIntroStep=value}
 };
-const runHintTests=createHintTestSuite(testModel,{getHintImplementation:()=>originalHintHandler,handleSuccessAdvance,getSkyTourSteps:()=>SKY_TOUR_STEPS,maybeShowAutoCrossUnlock,maybeShowBadgeMilestone,saveLumenNickname,maybeOfferInstall,lumenShareUrl,successAchievement,shareLumenResult,captureReferral,enableLumenPush,markLumenSeen,maybeOfferPush,board,key,simpleForcedPlacement,proofEngine,playerError,guidedConflictForAction,scriptedLearningActive,maybeShowManualCrossTip,showGuidedConflict,configureLearningMode,maybeShowAutonomy,hideSuccess,celebrateSuccess,paintCell,paintBoardState,moveDragCross,updateLiveReward,render,celebrateConstellationReveal,showSkyReveal,closeAutonomyOverlay,setupOutsideDefaults,openJourneyMap:()=>openJourneyMap,closeMapOverlay:()=>closeMapOverlay,renderMap:()=>renderMap,advanceToNextPuzzle,startReplay});
+const runHintTests=createHintTestSuite(testModel,{getHintImplementation:()=>originalHintHandler,handleSuccessAdvance,maybeShowAutoCrossUnlock,maybeShowBadgeMilestone,saveLumenNickname,maybeOfferInstall,discoveryUrl,successAchievement,captureReferral,enableLumenPush,markLumenSeen,maybeOfferPush,board,key,simpleForcedPlacement,proofEngine,playerError,guidedConflictForAction,scriptedLearningActive,maybeShowManualCrossTip,showGuidedConflict,configureLearningMode,maybeShowAutonomy,hideSuccess,celebrateSuccess,paintCell,paintBoardState,moveDragCross,updateLiveReward,render,celebrateConstellationReveal,showSkyReveal,closeAutonomyOverlay,setupOutsideDefaults,openJourneyMap:()=>openJourneyMap,closeMapOverlay:()=>closeMapOverlay,renderMap:()=>renderMap,advanceToNextPuzzle,startReplay});
 let runTestsButton=document.getElementById("runTests");
 if(runTestsButton)runTestsButton.onclick=runHintTests;
 
@@ -4083,42 +6350,42 @@ document.getElementById("successRetry").onclick=()=>{
  document.getElementById("undo").disabled=false;
  document.getElementById("hint").disabled=false;
  document.getElementById("autoCross").disabled=false;
- loadPuzzle();usedHintThisGame=false;refreshJourney();
+ loadPuzzle(null,inBadgeJourney());usedHintThisGame=false;refreshJourney();
 };
 document.getElementById("successSky").onclick=()=>{
  const played=activeQuest(),targetConstellationId=played.constellationId;
  const targetLegacyIndex=played.legacyIndex??CONTENT_CONSTELLATIONS.find(c=>c.id===targetConstellationId)?.questStart??levelIndex;
- hideSuccess();let learningTour=false;
- try{learningTour=learningSkyDiscoveryRequired()&&localStorage.getItem("lumenSkyTourSeen")!=="1"}catch(_){}
- openJourneyMap(true,{detail:true,advanceOnClose:true,learningTour,questIndex:targetLegacyIndex,constellationId:targetConstellationId});
+ hideSuccess();
+ openJourneyMap(true,{detail:true,advanceOnClose:!inBadgeJourney(),questIndex:targetLegacyIndex,constellationId:targetConstellationId});
 };
-function learningSkyDiscoveryRequired(){return false}
-function skyTourActive(){return document.getElementById('skyTour')?.hidden===false}
-function firstLearningSkyVisit(){return false}
 function updateLearningSuccessCTA(){
  const b=document.getElementById("successNew");if(!b)return;
- b.textContent=learningSkyDiscoveryRequired()?"✦ Découvrir Mon ciel":"Quête suivante";
-}
-function clearSkyTourFocus(){document.querySelectorAll(".sky-tour-focus").forEach(el=>el.classList.remove("sky-tour-focus"))}
-function renderSkyTourStep(){
- const tour=document.getElementById("skyTour");if(!tour||tour.hidden)return;
- const step=SKY_TOUR_STEPS[Math.min(skyTourStep,SKY_TOUR_STEPS.length-1)],target=document.getElementById(step.target);
- document.getElementById("mapModal").dataset.tourTarget=step.target;
- skyNavigation.setView(["skyNavigation","sectorTabs"].includes(step.target)?"overview":"detail");
- document.getElementById("closeMap").disabled=skyTourStep<SKY_TOUR_STEPS.length-1;
- clearSkyTourFocus();if(target){target.classList.add("sky-tour-focus");target.scrollIntoView({behavior:"smooth",block:"center"})}
- document.getElementById("skyTourTitle").textContent=step.title;
- document.getElementById("skyTourCopy").textContent=step.copy;
- const next=document.getElementById("skyTourNext");next.textContent=skyTourStep===SKY_TOUR_STEPS.length-1?(document.getElementById('mapModal').dataset.advanceOnClose==='1'?"Jouer la quête "+(QUEST_MILESTONES.skyTourAfter+1):"Revenir à ma quête"):"Suivant";
-}
-function advanceSkyTour(){
- if(skyTourStep<SKY_TOUR_STEPS.length-1){skyTourStep++;renderSkyTourStep();return}
- try{localStorage.setItem("lumenSkyTourSeen","1")}catch(_){}
- clearSkyTourFocus();closeMapOverlay();
+ b.textContent=t('board.nextQuest');
 }
 
+// #1238: Mon ciel V2 and the badge journey use the same filter.
+function badgeFilterActive(){return v2Shell.active()&&!!v2Sky?.missingOnly()}
+function inBadgeJourney(){
+ return !!badgeJourney&&!socialChallenge&&!learningReplayActive()&&badgeJourney.questId===activeQuest()?.id&&badgeFilterActive();
+}
+function nextBadgeJourneyQuest(){
+ return nextIncompleteBadgeQuest(canonicalQuestList(),activeQuest(),lumenProgress,celestialQuestAvailable);
+}
+function launchBadgeJourneyQuest(quest){
+ if(!celestialQuestAvailable(quest))return;
+ if(quest.legacyIndex===null){startCanonicalQuest(quest,{filtered:true});return}
+ if(questIsCompleted(lumenProgress,quest.id)){startReplay(quest.legacyIndex,true);return}
+ startCelestialQuest(quest,true);
+}
 function handleSuccessAdvance(){
  syncPresentation.celebration(false);
+ if(inBadgeJourney()){
+  const next=nextBadgeJourneyQuest();
+  hideSuccess();
+  if(next){launchBadgeJourneyQuest(next);return}
+  openJourneyMap(true,{detail:true,constellationId:activeQuest().constellationId});
+  return;
+ }
  if(pendingVictoryView){
   const current=canonicalActiveQuest??canonicalQuestForLegacy(levelIndex),next=current&&canonicalQuestByOrdinal(current.ordinal+1);
   if(next&&(next.legacyIndex===null?canonicalQuestAvailable(next):questIsAccessible(next.legacyIndex))){
@@ -4135,16 +6402,33 @@ function handleSuccessAdvance(){
   if(levelIndex===0){levelIndex=1;loadPuzzle()}else finishLearningReplay();
   return;
  }
- if(learningSkyDiscoveryRequired()){hideSuccess();openJourneyMap(true,{advanceOnClose:true,learningTour:true});return}
  advanceToNextPuzzle();
 }
 document.getElementById("successNew").onclick=handleSuccessAdvance;
 const attemptMask=document.getElementById("attemptMask");
-if(attemptMask)attemptMask.onclick=()=>{const a=attemptEngine.snapshot();if(a?.state===ATTEMPT_STATES.PAUSED)resumeGameClock();else if(a?.state===ATTEMPT_STATES.READY){ensureAttemptStarted();attemptMask.hidden=true}};
+if(attemptMask)attemptMask.onclick=()=>{const a=attemptEngine.snapshot();if(a?.state===ATTEMPT_STATES.PAUSED)resumeGameClock();else if(a?.state===ATTEMPT_STATES.READY){if(ensureAttemptStarted())attemptMask.hidden=true}};
 const attemptPause=document.getElementById("attemptPause");
 if(attemptPause)attemptPause.onclick=()=>{const a=attemptEngine.snapshot();if(a?.state===ATTEMPT_STATES.RUNNING)pauseGameClock();else if(a?.state===ATTEMPT_STATES.PAUSED)resumeGameClock()};
 const attemptAbandon=document.getElementById("attemptAbandon");
-if(attemptAbandon)attemptAbandon.onclick=async()=>{const a=attemptEngine.snapshot();if(!a)return;if(!confirm("Abandonner cette tentative ?"))return;trackAttemptEvent("attempt_abandoned",{reason:"explicit"});attemptEngine.abandon();if(socialChallenge){trackAttemptEvent("challenge_abandoned",{reason:"explicit"});await finishSocialChallenge("abandoned");return}attemptEngine.clear();init()};
+// #908: explicit confirmation; cancelling leaves the attempt untouched.
+function liveAbandonableAttempt(){const a=attemptEngine.snapshot();return a&&[ATTEMPT_STATES.RUNNING,ATTEMPT_STATES.PAUSED].includes(a.state)?a:null}
+let abandonDialog=null;
+function openAbandonConfirm(){
+ const a=liveAbandonableAttempt(),dialog=document.getElementById('abandonConfirm');if(!a||!dialog)return;
+ const model=abandonConfirmModel({mode:attemptMode(),daily:!!socialChallenge?.daily,qualifying:a.qualifying,startedAt:a.startedAt,cooldownMs:socialChallenge?0:questCooldownRemaining(activeQuest())},t);
+ // #921: shared Lumen dialog (focus, Escape, backdrop and Back cancel); same copy and rule.
+ abandonDialog??=createLumenDialog(dialog);
+ abandonDialog.open({title:model.title,copy:model.copy,confirm:model.confirm,cancel:model.cancel,tone:'danger',returnFocus:attemptAbandon,onConfirm:()=>void confirmAbandon(a.attemptId)});
+}
+async function confirmAbandon(expected){
+ const a=liveAbandonableAttempt();if(!a||a.attemptId!==expected)return;
+ trackAttemptEvent("attempt_abandoned",{reason:"explicit"});attemptEngine.abandon();
+ if(socialChallenge){trackAttemptEvent("challenge_abandoned",{reason:"explicit"});await finishSocialChallenge("abandoned");return}
+ // Campaign and replay: no resumable abandoned attempt, then Mon Ciel on its constellation.
+ const quest=activeQuest();attemptEngine.clear();init();
+ openJourneyMap(false,{constellationId:quest?.constellationId??null});
+}
+if(attemptAbandon)attemptAbandon.onclick=openAbandonConfirm;
 
 
 const celestialCelebration=createCelestialCelebration(document);
@@ -4163,7 +6447,7 @@ function renderVictoryRewards(slots){
   item.dataset.reward=slot.key;item.setAttribute('role','listitem');item.style.setProperty('--reward-delay',(220+i*160)+'ms');
   const icon=document.createElement('span');icon.className='victory-reward-icon';icon.setAttribute('aria-hidden','true');icon.textContent=slot.icon;
   const label=document.createElement('span');label.className='victory-reward-label';label.textContent=slot.label;
-  const state=document.createElement('span');state.className='visually-hidden';state.textContent=slot.state==='new'?' · obtenu':slot.state==='owned'?' · déjà obtenu':slot.state==='pending'?' · en attente de confirmation':' · non obtenu';
+  const state=document.createElement('span');state.className='visually-hidden';state.textContent=t(slot.state==='new'?'results.statusNew':slot.state==='owned'?'results.statusOwned':slot.state==='pending'?'results.statusPending':'results.statusMissing');
   item.append(icon,label,state);return item;
  }));
 }
@@ -4171,11 +6455,11 @@ function renderVictoryRank(update){
  const tile=document.getElementById('skyRevealRank');
  if(!tile||!victoryFacts||tile.hidden||document.getElementById('skyReveal')?.hidden)return;
  if(update?.quest?.id&&victoryFacts.questId&&update.quest.id!==victoryFacts.questId)return;
- if(update?.state!=='ready'){tile.className='victory-rank victory-rank-pending';tile.textContent=update?.state==='offline'?'Classement hors ligne':'Classement…';return}
- const data=update.data||{},summary=rankSummary({state:'ready',top:data.top??data.rows??[],personal:data.personal??data.rows?.find(r=>r.mine)??null});
+ if(update?.state!=='ready'){tile.className='victory-rank victory-rank-pending';tile.textContent=t(update?.state==='offline'?'ranking.shortOffline':'ranking.shortLoading');return}
+ const data=update.data||{},summary=rankSummary({state:'ready',top:data.top??data.rows??[],personal:data.personal??data.rows?.find(r=>r.mine)??null},t);
  tile.className='victory-rank'+(summary.rank&&summary.rank.position<=3?' victory-rank-podium victory-rank-'+summary.rank.position:'');
  tile.replaceChildren();
- const strong=document.createElement('strong');strong.textContent=summary.label||'Pas encore classé';tile.append(strong);
+ const strong=document.createElement('strong');strong.textContent=summary.label||t('ranking.notRanked');tile.append(strong);
  if(summary.lead){const lead=document.createElement('small');lead.textContent=summary.lead;tile.append(lead)}
  if(summary.rank&&!victoryFacts.review)victoryCelebration.amplify(celebrationLevel({...victoryFacts,rank:summary.rank}).level);
 }
@@ -4184,11 +6468,25 @@ let celestialPending=null;
 // every token (Edge Function lumen-play-purchase) and records it (#728); the client
 // never grants and never announces a purchase the server did not confirm.
 let playBilling=null,playPriceLabels={};
-const playPriceLoader=createPlayPriceLoader({win:window,playApp:isPlayDistributedApp(window),checkPayment:PLAY_CHECKOUT_AVAILABLE,
- ids:[...CONTENT_PACKS.filter(p=>p.access==='locked').map(p=>p.id),SKY_PRODUCT_ID],
- onChange:state=>{playBilling=state.status==='loading'?null:state.service;playPriceLabels=state.prices;refreshAdventureOffer?.()},
+const playPriceLoader=createPlayPriceLoader({win:window,playApp:isPlayDistributedApp(window),probeBinding:true,
+ ids:[...CONTENT_PACKS.filter(p=>p.access==='locked').map(p=>p.id),SKY_PRODUCT_ID],optionalIds:[...SKY_UPGRADE_PRODUCT_IDS,PREMIUM_PRODUCT_ID],
+ onChange:state=>{
+  playBilling=state.status==='loading'?null:state.service;
+  playPriceLabels=state.prices;
+  if(state.playApp&&state.status!=='loading'){
+   console.info('[Lumen Play billing]',{reason:'checkout_readiness',salesEnabled:PLAY_CHECKOUT_AVAILABLE,testCheckout:!PLAY_CHECKOUT_AVAILABLE&&playCheckoutOpen({released:PLAY_CHECKOUT_AVAILABLE,capabilities:lumenCapabilities}),
+    serviceAvailable:!!state.service,supportsBinding:state.supportsBinding,paymentSupported:state.paymentSupported,pricedProducts:Object.keys(state.prices).length});
+   if(playBoundCheckoutAvailable())void preparePlayPurchaseAccount();
+  }
+  refreshAdventureOffer?.();
+ },
  onDiagnostic:event=>{if(isPlayDistributedApp(window)||playPriceLoader.snapshot().playApp)console.info('[Lumen Play billing]',event)}
 });
+function playBoundCheckoutAvailable(){
+ const {supportsBinding,paymentSupported}=playPriceLoader.snapshot();
+ // #833: public release switch, or the owner-granted licence-test capability of this account.
+ return playCheckoutOpen({released:PLAY_CHECKOUT_AVAILABLE,capabilities:lumenCapabilities})&&supportsBinding&&paymentSupported;
+}
 let playBillingReady=playPriceLoader.load();
 async function playVerify(productId,purchaseToken,client,owner){
  const current=()=>lumenSupabase===client&&lumenUser?.id===owner;
@@ -4198,31 +6496,103 @@ async function playVerify(productId,purchaseToken,client,owner){
  if(!current()||data?.session?.user?.id!==owner)return {status:'error',reason:'session'};
  return verifyPlayPurchase({endpoint:LUMEN_SUPABASE_URL+'/functions/v1/lumen-play-purchase',apiKey:LUMEN_SUPABASE_KEY,accessToken:data.session.access_token,productId,purchaseToken});
 }
+// Register before Payment Request so a push arriving before the browser result
+// can find the player, and so the payment sheet keeps the original user gesture.
+let playPurchaseAccount=null;
+async function preparePlayPurchaseAccount(){
+ const owner=lumenUser?.id,client=lumenSupabase;
+ if(!playBoundCheckoutAvailable()||!owner||!client||qaActive)return;
+ if(playPurchaseAccount?.owner===owner&&playPurchaseAccount.client===client)return;
+ const account={owner,client,binding:null};
+ playPurchaseAccount=account;
+ try{
+  const {data,error}=await client.rpc('lumen_prepare_play_purchase',{p_expected_user_id:owner});
+  if(!error&&playPurchaseAccount===account&&lumenUser?.id===owner&&lumenSupabase===client
+    &&typeof data==='string'&&/^[0-9a-f]{64}$/.test(data))account.binding=data;
+ }catch{/* The checkout stays unavailable until preparation succeeds. */}
+ finally{
+  if(!account.binding&&playPurchaseAccount===account){
+   playPurchaseAccount=null;
+   if(lumenUser?.id===owner&&lumenSupabase===client)console.info('[Lumen Play billing]',{reason:'account_binding_unavailable'});
+  }
+ }
+}
 async function purchaseAdventure(productId,{setStatus,setBusy,waiver}){
  if(!lumenUser||qaActive)return;
  // #732: never open a payment (Play or Stripe) without the express immediate-access request and waiver.
  if(!waiver?.accepted)return;
  if(!playBilling&&stripeAvailable())return purchaseWithStripe(productId,{setStatus,setBusy,waiver});
- if(!PLAY_CHECKOUT_AVAILABLE)return;
+ if(!playBoundCheckoutAvailable())return;
  if(!playBilling||!playPriceLabels[productId]){setStatus('Prix Google Play indisponible. Réessaie depuis l’offre.');return}
- const owner=lumenUser.id,client=lumenSupabase;setBusy(true);setStatus('Ouverture du paiement Google Play…');
- const result=await buyWithPlay({productId:toPlayProductId(productId),verify:(sku,token)=>{
+ const owner=lumenUser.id,client=lumenSupabase,account=playPurchaseAccount;
+ if(!account?.binding||account.owner!==owner||account.client!==client){
+  setStatus('Google Play prépare le paiement pour ton compte. Réessaie dans un instant.');
+  void preparePlayPurchaseAccount();
+  return;
+ }
+ setBusy(true);
+ // #864: Google Play owns non-consumables per Google account. If this SKU is already
+ // held, verify that purchase for the signed-in Lumen account instead of opening a sheet
+ // that Google refuses (ITEM_ALREADY_OWNED). An unreadable list lets Play decide.
+ const sku=toPlayProductId(productId);
+ const before=await findOwnedPlayPurchase(playBilling,sku);
+ if(lumenUser?.id!==owner||lumenSupabase!==client)return;
+ if(before.status==='owned'){await settleOwnedPlayPurchase(productId,before.purchase,{setStatus,owner,client});setBusy(false);return}
+ setStatus('Ouverture du paiement Google Play…');
+ journal().checkoutStart({product:productId,channel:'play'});
+ const result=await buyWithPlay({productId:sku,obfuscatedAccountId:account.binding,verify:(sku,token)=>{
   setStatus('Vérification de l’achat Google Play…');
   return playVerify(sku,token,client,owner);
  }});
  if(lumenUser?.id!==owner||lumenSupabase!==client)return;
- if(result.status==='paid'){
-  await loadEntitlements();
+ if(result.status==='cancelled'||result.reason==='payment_unsupported'){
+  // The sheet may have closed on ITEM_ALREADY_OWNED (stale Play cache, other device).
+  const after=await findOwnedPlayPurchase(playBilling,sku);
   if(lumenUser?.id!==owner||lumenSupabase!==client)return;
-  if(lumenEntitlementsState==='ready'){setStatus('Achat confirmé ✓ Bonne exploration !');skyNavigation.render();thankForPurchase(productId)}
-  else setStatus('Paiement confirmé. Restaure tes achats pour actualiser tes droits.');
+  if(after.status==='owned'){await settleOwnedPlayPurchase(productId,after.purchase,{setStatus,owner,client});setBusy(false);return}
  }
- else if(result.status==='pending')setStatus('Paiement en attente de validation par Google : l’aventure se débloquera dès sa confirmation.');
+ // #1044: cancel/error of the sheet; the confirmed purchase comes from the server registry.
+ if(result.status==='cancelled')journal().checkoutCancel({product:productId,channel:'play'});
+ else if(result.status==='error')journal().checkoutError({product:productId,channel:'play'});
+ if(result.status==='paid')await confirmPlayPurchase(productId,{setStatus,owner,client});
+ else if(result.status==='pending'){setStatus('Google Play traite ton paiement. Tes droits seront actualisés après confirmation.');void maybeRestorePlayPurchases()}
  else if(result.status==='cancelled')setStatus('');
  else if(result.reason==='payment_unsupported'){console.info('[Lumen Play billing]',{reason:'payment_unsupported'});setStatus('Le paiement Google Play est indisponible sur cet appareil.');}
- else if(result.status==='owned_elsewhere')setStatus('Cet achat est déjà associé à un autre compte Lumen.');
- else setStatus('Vérification indisponible. Utilise « Restaurer mes achats » pour réessayer sans nouveau paiement.');
+ else if(result.status==='owned_elsewhere'||result.status==='account_unverified')setStatus(playOwnershipMessage(result.status,playProductTitle(productId),t));
+ else if(result.status==='offer_not_eligible'){setStatus(playOwnershipMessage(result.status,undefined,t));void refreshAdventureOffer?.('mastery')} // #865: Google refunds it
+ else if(result.status==='not_paid'){setStatus(t(result.reason==='invalid_purchase'?'store.playVerifyFailed':'store.playCancelled'));void maybeRestorePlayPurchases()}
+ else {setStatus(t('store.playVerifyFailed'));void maybeRestorePlayPurchases()}
  setBusy(false);
+}
+function playProductTitle(productId){
+ if(productId===PREMIUM_PRODUCT_ID)return t('premium.productTitle');
+ if(isMainSkyProduct(productId))return 'Tout le vrai ciel';
+ return adventureDisplayName(CONTENT_PACKS.find(pack=>pack.id===productId),t)||'';
+}
+function playProductFromSku(sku){return typeof sku==='string'?sku.replaceAll('_','-'):''}
+// Rights are announced only after the server confirmed and the entitlements were reread.
+function playEntitlementsConfirmed(productId){
+ const expected=isMainSkyProduct(productId)
+  ?CONTENT_PACKS.filter(pack=>pack.skyId==='real-sky'&&pack.access==='locked').map(pack=>pack.id)
+  :[productId];
+ return lumenEntitlementsState==='ready'&&expected.every(id=>lumenEntitlements.some(row=>row.entitlement===id));
+}
+async function confirmPlayPurchase(productId,{setStatus,owner,client}){
+ await loadEntitlements();
+ if(lumenUser?.id!==owner||lumenSupabase!==client)return;
+ if(playEntitlementsConfirmed(productId)){setStatus(t('store.playConfirmed'));skyNavigation.render();thankForPurchase(productId)}
+ else {setStatus(t('store.playRightsMissing'));void maybeRestorePlayPurchases()}
+}
+// #864: a purchase already held by Google Play is verified for this Lumen account only.
+// The server refuses a token bound to another account; nothing is ever transferred.
+async function settleOwnedPlayPurchase(productId,purchase,{setStatus,owner,client}){
+ setStatus(t('store.playAlreadyChecking'));
+ const result=await playVerify(purchase.itemId,purchase.purchaseToken,client,owner);
+ // Non-sensitive diagnostic: product and server state only, never a token or an account.
+ console.info('[Lumen Play billing]',{reason:'already_owned',productId,status:result.status});
+ if(lumenUser?.id!==owner||lumenSupabase!==client)return;
+ if(result.status==='paid'){await confirmPlayPurchase(productId,{setStatus,owner,client});return}
+ setStatus(result.status==='not_paid'&&!result.revoked?t(result.reason==='invalid_purchase'?'store.playVerifyFailed':'store.playCancelled'):playOwnershipMessage(result.status,playProductTitle(productId),t));
 }
 // Play recovery is independent of the price loader and never opens Payment Request.
 let playRestoreInFlight=null;
@@ -4241,7 +6611,9 @@ function restorePlayForCurrentAccount(){
   if(results.some(r=>r.status==='paid'||r.revoked)){
    await loadEntitlements();
    if(!current())return null;
-   if(lumenEntitlementsState!=='ready')return {results,rightsUnavailable:true};
+   if(lumenEntitlementsState!=='ready'||results.some(r=>r.status==='paid'&&!playEntitlementsConfirmed(playProductFromSku(r.itemId)))){
+    return {results,rightsUnavailable:true};
+   }
    skyNavigation.render();
   }
   return {results};
@@ -4249,30 +6621,57 @@ function restorePlayForCurrentAccount(){
  playRestoreInFlight=operation;
  return operation.promise;
 }
-function playRestoreMessage(outcome,{manual=false}={}){
+function playRestoreMessage(outcome,{manual=false,focus=null}={}){
  if(!outcome)return '';
  const {results,unavailable,rightsUnavailable}=outcome;
  const paid=results.some(r=>r.status==='paid');
- if(rightsUnavailable)return 'Google Play a répondu. Tes droits n’ont pas pu être actualisés. Réessaie la restauration.';
- if(results.some(r=>r.status==='account_unverified'))return 'Un achat doit être rapproché de ton compte Lumen. Contacte le support avec le numéro de commande Google Play.';
- if(results.some(r=>r.status==='owned_elsewhere'))return 'Un achat Google Play est associé à un autre compte Lumen.';
- if(unavailable||results.some(r=>r.status==='error'||(r.status==='paid'&&!r.acknowledged))){
-  if(!manual&&!isPlayDistributedApp(window)&&!playPriceLoader.snapshot().playApp)return '';
-  return paid?'Tes droits ont été actualisés. Réessaie la restauration pour terminer la vérification Google Play.'
-   :'Vérification Google Play indisponible. Réessaie avec « Restaurer mes achats », sans nouveau paiement.';
- }
- if(paid)return 'Achats Google Play vérifiés. Tes droits sont à jour.';
- if(results.some(r=>r.status==='pending'))return 'Google Play traite encore un paiement. Tu peux réessayer la restauration.';
- if(results.some(r=>r.status==='not_paid'))return 'Google Play ne confirme aucun droit pour cet achat.';
- return manual?'Aucun achat Google Play à restaurer.':'';
+ // Only a confirmed receipt for this account can create an unsolicited notice.
+ if(!manual)return paid&&rightsUnavailable?t('store.playRightsMissing'):'';
+ if(rightsUnavailable&&paid)return t('store.playRightsRetry');
+ if(unavailable||rightsUnavailable||results.some(r=>r.status==='error'))return t('store.playVerifyFailed');
+ if(paid)return t(results.some(r=>r.status==='paid'&&!r.acknowledged)?'store.playAcknowledgementPending':'store.playRestored');
+ if(results.some(r=>r.status==='pending'))return t('store.playPending');
+ const summary=playOwnershipSummary(results,sku=>playProductTitle(playProductFromSku(sku)),{focus,t,locale:localePreference?.locale??'fr'});
+ if(summary)return summary;
+ if(results.some(r=>r.status==='offer_not_eligible'))return playOwnershipMessage('offer_not_eligible',undefined,t);
+ if(results.some(r=>r.revoked))return t('store.playRevoked');
+ return t(results.length?'store.playNoConfirmedPurchases':'store.playNoPurchases');
 }
-async function maybeRestorePlayPurchases(){
+
+let playRestoreDiagnostic=null;
+function reportPlayRestore(outcome,owner,client){
+ if(!outcome)return;
+ const states=new Set(outcome.results.filter(r=>r.status!=='paid'||!r.acknowledged).map(r=>{
+  if(r.revoked)return 'revoked';
+  if(r.status==='not_paid'&&r.reason==='invalid_purchase')return 'invalid_purchase';
+  if(r.status==='error')return ['network','list','session','invalid_inventory_item'].includes(r.reason)?r.reason:'verify';
+  return r.status==='paid'?'acknowledgement_pending':r.status;
+ }));
+ if(outcome.rightsUnavailable)states.add('entitlements');
+ if(outcome.unavailable&&(isPlayDistributedApp(window)||playPriceLoader.snapshot().playApp))states.add('service_unavailable');
+ const reason=[...states].sort().join(',');
+ if(playRestoreDiagnostic?.owner===owner&&playRestoreDiagnostic.client===client&&playRestoreDiagnostic.reason===reason)return;
+ playRestoreDiagnostic={owner,client,reason};
+ if(reason)recordCloudDiagnostic('play_restore_check',{reason});
+}
+let playRecoveryTimer=null;
+async function maybeRestorePlayPurchases(attempt=0){
+ clearTimeout(playRecoveryTimer);
  if(!lumenUser||qaActive||!cloudProfileReady)return;
  const owner=lumenUser.id,client=lumenSupabase;
  const outcome=await restorePlayForCurrentAccount();
  if(lumenUser?.id!==owner||lumenSupabase!==client)return;
+ reportPlayRestore(outcome,owner,client);
  const message=playRestoreMessage(outcome);
- if(message)showPurchaseStatus(message,owner);
+ const unresolved=outcome&&(outcome.unavailable||outcome.rightsUnavailable||
+   outcome.results.some(result=>result.status==='pending'||result.status==='error'));
+ if(message||(outcome&&!unresolved))showPurchaseStatus(message,owner,'play-restore');
+ if(attempt<3&&unresolved&&!outcome.unavailable){
+  clearTimeout(playRecoveryTimer);
+  playRecoveryTimer=setTimeout(()=>{
+   if(lumenUser?.id===owner&&lumenSupabase===client)void maybeRestorePlayPurchases(attempt+1);
+  },15000*(attempt+1));
+ }
 }
 // #723: once per launch, silently move old account-switch copies (and identical
 // duplicates) to the verified IndexedDB archive, with the read-back rule of
@@ -4288,27 +6687,61 @@ async function autoArchiveAccountSwitchCopies(){
  if(result.interrupted)setTimeout(()=>void autoArchiveAccountSwitchCopies(),60000);
 }
 setTimeout(()=>void autoArchiveAccountSwitchCopies(),15000);
+// #962: every backup family once the local copies exceed 1 MiB (same verified archive
+// policy; nothing is purged, pending work is never touched).
+let backupMaintenanceTries=0;
+async function autoMaintainRecoveryBackups(){
+ if(qaActive||backupMaintenanceTries>=3)return;
+ if(authSessionPending){setTimeout(()=>void autoMaintainRecoveryBackups(),30000);return}
+ backupMaintenanceTries++;
+ const user=lumenUser,client=lumenSupabase;
+ const result=await maintainRecoveryBackups(localStorage,{sessionValid:()=>lumenUser===user&&lumenSupabase===client&&!authSessionPending}).catch(()=>({interrupted:true}));
+ if(result.ran)recordCloudDiagnostic('local_backups_maintained',{archived:result.archived,batches:result.batches,failed:!!result.failed,interrupted:!!result.interrupted});
+ if(result.interrupted)setTimeout(()=>void autoMaintainRecoveryBackups(),60000);
+}
+setTimeout(()=>void autoMaintainRecoveryBackups(),20000);
 // #730: Stripe Checkout on the web/PWA only, never in the Play app. TEST phase: only
 // accounts holding the server capability « stripe_test_checkout ». The server reads every
 // payment back from Stripe and records it (#728); a Stripe return URL never grants.
 // Server-decided web payment channel for the signed-in account ('live' | 'test' | 'off').
-let paymentChannel={owner:null,channel:'off'};
+// #1240: a visitor (owner null) is told whether web sales are open, so that the offer
+// asks for an account instead of saying the payment is unavailable.
+let paymentChannel={owner:null,channel:'off'},visitorChannelRequest=null;
 async function refreshPaymentChannel(){
- const client=lumenSupabase,owner=lumenUser?.id;
- if(!client||!owner||qaActive){paymentChannel={owner:null,channel:'off'};return}
+ const client=lumenSupabase,owner=lumenUser?.id??null;
+ if(!client||qaActive){paymentChannel={owner:null,channel:'off'};return}
  let channel='off';
  try{const {data,error}=await client.rpc('lumen_payment_channel');if(!error&&['live','test','off'].includes(data))channel=data}catch(_){}
- if(lumenUser?.id===owner)paymentChannel={owner,channel};
+ if((lumenUser?.id??null)===owner)paymentChannel={owner,channel};
 }
-function stripeAvailable(){return stripeCheckoutAvailable({channel:paymentChannel.owner===lumenUser?.id?paymentChannel.channel:'off',capabilities:lumenCapabilities,playApp:isPlayDistributedApp(window)||playPriceLoader.snapshot().playApp,playBilling,qaActive,signedIn:!!lumenUser})}
+function refreshVisitorPaymentChannel(){
+ if(lumenUser||qaActive||!lumenSupabase||authSessionPending)return;
+ if(paymentChannel.owner!==null)visitorChannelRequest=null;
+ visitorChannelRequest??=refreshPaymentChannel().then(()=>{if(!lumenUser)refreshAdventureOffer?.('channel')});
+}
+function visitorPurchaseAvailable(){
+ return stripeAccountRequired({channel:paymentChannel.owner===null&&!lumenUser?paymentChannel.channel:'off',playApp:isPlayDistributedApp(window)||playPriceLoader.snapshot().playApp,playBilling,qaActive,signedIn:!!lumenUser});
+}
+// #1240: a purchase started before having an account resumes once the account is ready
+// (same tab), with the progress the account kept (#876).
+const RESUME_PREMIUM_KEY='lumenResumePremiumOfferV1';
+function resumePremiumAfterAccount(){
+ let pending=null;try{pending=sessionStorage.getItem(RESUME_PREMIUM_KEY);sessionStorage.removeItem(RESUME_PREMIUM_KEY)}catch{}
+ if(pending&&lumenUser&&!qaActive&&!commerce.state.premium)openPremiumOffer('other');
+}
+function stripeAvailable(){return stripeCheckoutAvailable({channel:paymentChannel.owner===(lumenUser?.id??null)?paymentChannel.channel:'off',capabilities:lumenCapabilities,playApp:isPlayDistributedApp(window)||playPriceLoader.snapshot().playApp,playBilling,qaActive,signedIn:!!lumenUser})}
 async function stripeTransport(){
  const client=lumenSupabase,owner=lumenUser?.id;if(!client||!owner)return null;
  const {data}=await client.auth.getSession();
  if(data?.session?.user?.id!==owner)return null;
  return {endpoint:LUMEN_SUPABASE_URL+'/functions/v1/lumen-stripe-checkout',apiKey:LUMEN_SUPABASE_KEY,accessToken:data.session.access_token};
 }
-function showPurchaseStatus(text,owner){
+function showPurchaseStatus(text,owner,source=''){
  const el=document.getElementById('purchaseStatus');if(!el)return;
+ // #863: a source may only clear its own notice (an automatic success never hides an error).
+ if(source&&!el.hidden&&el.dataset.purchaseSource!==source&&(!text||source==='play-restore'))return;
+ if(el.textContent===(text||'')&&el.hidden===!text&&el.dataset.purchaseOwner===owner&&el.dataset.purchaseSource===(source||undefined))return;
+ if(source)el.dataset.purchaseSource=source;else delete el.dataset.purchaseSource;
  if(owner)el.dataset.purchaseOwner=owner;else delete el.dataset.purchaseOwner;
  el.textContent=text||'';el.hidden=!text;
 }
@@ -4316,10 +6749,13 @@ async function purchaseWithStripe(productId,{setStatus,setBusy,waiver}){
  // #732: never open a payment without the express immediate-access request and waiver.
  if(!lumenUser||qaActive||!waiver?.accepted)return;
  const owner=lumenUser.id;setBusy(true);setStatus(stripeMessage('redirecting'));
+ // #1044: the journal is sent before the page leaves for Stripe (never a payment proof).
+ journal().checkoutStart({product:productId,channel:'web'});await journal().flush();
  const transport=await stripeTransport();
- const result=transport?await startStripeCheckout({...transport,productId,waiver,navigate:url=>location.assign(url)}):{status:'session'};
+ const result=transport?await startStripeCheckout({...transport,productId,waiver,locale:localePreference?.locale,navigate:url=>location.assign(url)}):{status:'session'};
  if(lumenUser?.id!==owner)return;
  if(result.status==='redirecting')return; // the page leaves for Stripe; the buttons stay busy
+ journal().checkoutError({product:productId,channel:'web'});
  setStatus(stripeMessage(result.status));setBusy(false);
 }
 async function maybeRestoreStripePurchases(){
@@ -4331,9 +6767,11 @@ async function maybeRestoreStripePurchases(){
 // Thank-you screen, only after a server-confirmed purchase and reloaded rights.
 function thankForPurchase(productId){
  if(qaActive||!productId)return;
+ // #1030: a confirmed purchase can change the Premium right; reread it once.
+ void refreshCommerce(true);
  if(lumenEntitlementsState!=='ready')return;
  const first=canonicalQuestList().find(q=>q.packId===productId);
- showPurchaseThanks(document,purchaseThanksModel({productId,packs:CONTENT_PACKS}),{onExplore:()=>openJourneyMap(true,first?{constellationId:first.constellationId,detail:true}:{})});
+ showPurchaseThanks(document,purchaseThanksModel({productId,packs:CONTENT_PACKS,t}),{onExplore:()=>openJourneyMap(true,first?{constellationId:first.constellationId,detail:true}:{})});
 }
 // Back from Stripe: ask the server, which reads the payment back from Stripe. « Achat
 // confirmé » only after the server confirmed and the entitlements were reloaded.
@@ -4341,6 +6779,7 @@ let stripeReturnInFlight=false;
 async function handleStripeReturn(){
  const cue=stripeCheckoutReturn;if(!cue||stripeReturnInFlight||!lumenUser||qaActive)return;
  stripeCheckoutReturn=null;
+ if(cue.kind==='cancel')journal().checkoutCancel({channel:'web'});
  if(cue.kind==='cancel'||!cue.sessionId){showPurchaseStatus(stripeMessage(cue.kind==='cancel'?'cancel':'unknown'));return}
  stripeReturnInFlight=true;const owner=lumenUser.id;
  try{
@@ -4355,12 +6794,21 @@ async function handleStripeReturn(){
 }
 // After a verified hydration: server-checked mastery unlocks (#728), automatic purchase
 // restore (Play #729, Stripe #730) and the Stripe return.
-function afterVerifiedHydration(){refreshAdventureOffer?.('mastery');void maybeClaimMasteryUnlocks();void maybeRestorePlayPurchases();void refreshPaymentChannel().finally(()=>handleStripeReturn()).finally(()=>void maybeRestoreStripePurchases())}
+function afterVerifiedHydration(){refreshAdventureOffer?.('mastery');void maybeClaimMasteryUnlocks();void maybeRestorePlayPurchases();void preparePlayPurchaseAccount();void refreshPaymentChannel().finally(()=>handleStripeReturn()).finally(()=>void maybeRestoreStripePurchases()).finally(()=>resumePremiumAfterAccount())}
+window.addEventListener('online',()=>{
+ if(isPlayDistributedApp(window)||playPriceLoader.snapshot().playApp)void maybeRestorePlayPurchases();
+});
+// #823/#833: a purchase finished while Lumen was in the background (pending payment,
+// network lost after the Play sheet) is checked again on return, at most once a minute.
+const playForegroundRecovery=createForegroundRecovery({run:()=>void maybeRestorePlayPurchases()});
+document.addEventListener('visibilitychange',()=>{
+ if(document.visibilityState==='visible'&&lumenUser&&!qaActive&&(isPlayDistributedApp(window)||playPriceLoader.snapshot().playApp))playForegroundRecovery();
+});
 // #731: offer shown on a locked Adventure. Purchases stay disabled until a payment
 // provider is connected (#729/#730); the free path claims a server-verified mastery unlock.
 function renderAdventureOffer(container,pack,{close}={}){
  const readOffer=()=>{
-  const model=mapCatalogueOverride||contentMapModel(adventureAccessEntitlements(),{progress:lumenProgress,attempt:attemptEngine.snapshot(),entitlementsState:adventureEntitlementsState()});
+  const model=mapCatalogueOverride||playerMapModel();
   const packs=model.skies.flatMap(s=>s.packs);
   if(!packs.some(p=>p.id===pack.id))return null;
   let cachedAccount=false;
@@ -4369,11 +6817,15 @@ function renderAdventureOffer(container,pack,{close}={}){
   const masteryStatus=masteryPending?(cloudProfileFailure||navigator.onLine===false?'unavailable':'loading'):cachedAccount?'unavailable':'ready';
   const inPlay=isPlayDistributedApp(window)||playPriceLoader.snapshot().playApp;
   const masteryConfirmed=lumenEntitlementsState==='ready'&&lumenEntitlements.some(e=>e?.entitlement===pack.id&&e.source==='mastery');
-  return adventureOfferModel({pack,packs,quests:canonicalQuestList(),progress:lumenProgress,signedIn:!!lumenUser&&!qaActive,accounts:!qaActive,masteryStatus,masteryConfirmed,
-   purchasesAvailable:(inPlay?PLAY_CHECKOUT_AVAILABLE&&!!playBilling:stripeAvailable())&&!qaActive,boughtSingle:lumenEntitlements.some(e=>e?.source==='purchase'),prices:playPriceLabels,
-   pricesRequired:inPlay,priceStatus:playPriceLoader.snapshot().status,priceErrors:playPriceLoader.snapshot().errors});
+  return adventureOfferModel({pack,packs,t,quests:canonicalQuestList(),progress:lumenProgress,signedIn:!!lumenUser&&!qaActive,accounts:!qaActive,masteryStatus,masteryConfirmed,
+   purchasesAvailable:(inPlay?playBoundCheckoutAvailable()&&!!playBilling:stripeAvailable()||visitorPurchaseAvailable())&&!qaActive,boughtSingle:lumenEntitlements.some(e=>e?.source==='purchase'),prices:playPriceLabels,
+   skyProgress:mainSkyProgress.owner&&mainSkyProgress.owner===lumenUser?.id?mainSkyProgress.data:null,
+   pricesRequired:inPlay,priceStatus:playPriceLoader.snapshot().status,priceErrors:playPriceLoader.snapshot().errors,
+   premium:premiumOfferAvailable()&&!commerce.state.premium?{product:PREMIUM_PRODUCT_ID,priceCents:commerce.state.config.premiumPriceCents}:null});
  };
- const offer=readOffer();if(!offer)return false;
+ // #1175: an adventure of Premium has no other offer; without one there is nothing to sell.
+ refreshVisitorPaymentChannel();
+ const offer=readOffer();if(!offer||offer.premiumOnly&&!offer.premium)return false;
  const onContinue=()=>{close?.();skyNavigation.render()};
  const onClaim=async button=>{
   const owner=lumenUser?.id;
@@ -4385,23 +6837,60 @@ function renderAdventureOffer(container,pack,{close}={}){
   if(owned)onContinue();
   else{button.disabled=false;button.textContent='Réessayer la vérification'}
  };
- const mounted=mountAdventureOffer(container,offer,{
+ const mounted=mountAdventureOffer(container,offer,{t,locale:localePreference?.locale,
   onRetry:()=>{playBillingReady=playPriceLoader.load()},
-  onSignIn:()=>{close?.();openEmailAccountOffer('signup')},
-  playCheckoutPaused:offer.pricesRequired&&!PLAY_CHECKOUT_AVAILABLE,
+  // #1240: the purchase resumes after the account is ready (see resumePremiumAfterAccount).
+  onSignIn:()=>{try{sessionStorage.setItem(RESUME_PREMIUM_KEY,'1')}catch{}close?.();openEmailAccountOffer('signup')},
+  playCheckoutPaused:offer.pricesRequired&&!playCheckoutOpen({released:PLAY_CHECKOUT_AVAILABLE,capabilities:lumenCapabilities}),
+  // #863: the manual result stays inside the shop; a clean success is shown briefly.
   onRestorePlay:offer.pricesRequired&&offer.signedIn?async()=>{
-   const owner=lumenUser?.id;
-   const message=playRestoreMessage(await restorePlayForCurrentAccount(),{manual:true});
-   if(message)showPurchaseStatus(message,owner);
-   return message;
+   const owner=lumenUser?.id,client=lumenSupabase;
+   const outcome=await restorePlayForCurrentAccount();
+   if(lumenUser?.id!==owner||lumenSupabase!==client)return '';
+   reportPlayRestore(outcome,owner,client);
+   const text=playRestoreMessage(outcome,{manual:true,focus:toPlayProductId(pack.id)});
+   const clean=!!outcome&&!outcome.unavailable&&!outcome.rightsUnavailable&&outcome.results.some(r=>r.status==='paid')
+    &&!outcome.results.some(r=>['error','pending','owned_elsewhere','account_unverified','offer_not_eligible'].includes(r.status)||(r.status==='paid'&&!r.acknowledged));
+   const retry=!!outcome&&(!!outcome.unavailable||!!outcome.rightsUnavailable||outcome.results.some(r=>r.status==='error'));
+   return {text,transient:clean,retry};
   }:null,
-  onBuy:purchaseAdventure,onClaim,onContinue
+  onBuy:purchaseAdventure,onClaim,onContinue,onCta:product=>journal().cta({product})
  });
+ const progressLine=mounted.querySelector('[data-offer-purchase-progress]');
+ const offerCards=mounted.querySelector('[data-offer-cards]');
+ let progressRequest=0;
+ const refreshPurchaseProgress=async()=>{
+  // #1175: a Premium-only Adventure has no purchase count to show.
+  if(!progressLine||!offerCards)return;
+  const request=++progressRequest;
+  const owner=lumenUser?.id,client=lumenSupabase;
+  progressLine.textContent='';progressLine.hidden=true;offerCards.hidden=false;
+  const waiver=mounted.querySelector('[data-offer="waiver"]');
+  if(waiver?.parentElement)waiver.parentElement.hidden=false;
+  if(!owner||!client||qaActive||lumenEntitlementsState!=='ready')return;
+  try{
+   const {data,error}=await client.rpc('lumen_get_main_sky_purchase_progress',{p_expected_user_id:owner});
+   if(error||request!==progressRequest||lumenUser?.id!==owner||lumenSupabase!==client||container.firstElementChild!==mounted)return;
+   // #865: the server decides the whole-sky offer. Re-render once if it changes it.
+   const before=readOffer();
+   mainSkyProgress={owner,data};
+   const after=readOffer();
+   if(before&&after&&(before.showSky!==after.showSky||before.skyProduct!==after.skyProduct||before.skyPrice!==after.skyPrice)){renderAdventureOffer(container,pack,{close});return}
+   const message=purchaseProgressMessage(data,t);
+   progressLine.textContent=message;progressLine.hidden=!message;
+   if(message&&data.unlocked){
+    offerCards.hidden=true;
+    if(waiver?.parentElement)waiver.parentElement.hidden=true;
+   }
+  }catch{/* The server has not confirmed a count. */}
+ };
+ void refreshPurchaseProgress();
  refreshAdventureOffer=mode=>{
   if(!container.isConnected||container.firstElementChild!==mounted||container.closest('[hidden]'))return;
   if(mode==='mastery'){
    const current=readOffer();
-   if(current)updateAdventureOfferMastery(mounted.querySelector('[data-offer-mastery]'),current,{onClaim,onContinue});
+   if(current)updateAdventureOfferMastery(mounted.querySelector('[data-offer-mastery]'),current,{onClaim,onContinue,t});
+   void refreshPurchaseProgress();
   }else renderAdventureOffer(container,pack,{close});
  };
  return true;
@@ -4421,7 +6910,7 @@ async function maybeClaimMasteryUnlocks({retry=false}={}){
  if(unlocked.length&&lumenUser?.id===owner)await loadEntitlements();
 }
 const masteryPulses=new Map();
-function constellationMastery(entry){return celestialScope(lumenProgress,canonicalQuestList().filter(q=>q.constellationId===entry.id))}
+function constellationMastery(entry){return celestialScope(lumenProgress,canonicalConstellationQuests(entry.id))}
 function takeMasteryPulse(entry){
  const pulse=masteryPulses.get(entry.id);
  const current=constellationMastery(entry);
@@ -4440,7 +6929,7 @@ function prepareCelestialVictory(before,quest,firstCompletion,recovered=false){
  if(transition.pulse)masteryPulses.set(quest.constellationId,{...transition.pulse,owner:lumenUser?.id??null});
 }
 function celestialQuestAvailable(quest){return quest.legacyIndex===null?canonicalQuestAvailable(quest):questIsAccessible(quest.legacyIndex)}
-function startCelestialQuest(quest){
+function startCelestialQuest(quest,filtered=false){
  if(!celestialQuestAvailable(quest))return false;
  if(quest.legacyIndex===null)return startCanonicalQuest(quest);
  leavePendingVictoryForNavigation();
@@ -4448,7 +6937,7 @@ function startCelestialQuest(quest){
  canonicalActiveQuest=null;levelIndex=quest.legacyIndex;replayMode=false;socialChallenge=null;
  document.getElementById('mapModal').hidden=true;
  for(const id of ['undo','hint','autoCross'])document.getElementById(id).disabled=false;
- loadPuzzle();usedHintThisGame=false;refreshJourney();return true;
+ loadPuzzle(null,filtered);usedHintThisGame=false;refreshJourney();return true;
 }
 // #705 test aid (admin cockpit only): open the real adventure-mastery celebration
 // for the current quest's adventure. Presentation only: no progression, badge,
@@ -4459,8 +6948,8 @@ function previewAdventureMastery(){
  // #705: fill time, badges and the real board of this quest like a final
  // victory would, instead of inheriting a previous screen (review) state.
  victoryPresentation.clear();victoryCelebration.clear();rankingView.clear();
- const view=readQuestView(quest,lumenProgress,canonicalQuestList(),CONTENT_CONSTELLATIONS);
- const rankingExpected=fillSavedPerformance(quest,questReviewModel({quest,badges:view.badges,record:questPerformanceRecord(quest,lumenProgress),format:formatDuration}));
+ const view=readQuestView(quest,lumenProgress,(quest?canonicalConstellationQuests(quest.constellationId):[]),CONTENT_CONSTELLATIONS);
+ const rankingExpected=fillSavedPerformance(quest,questReviewModel({quest,badges:view.badges,record:questPerformanceRecord(quest,lumenProgress),format:formatDuration,t}));
  const share=document.getElementById('successShare'),shareHidden=share?.hidden;
  celestialPending={kind:'adventure-mastery',quest,owner:lumenUser?.id??null,after:captureCelestialProgress(lumenProgress,quest,canonicalQuestList())};
  let shown=false;
@@ -4475,67 +6964,454 @@ function showCelestialVictory(){
  const event=celestialPending;celestialPending=null;
  if(!event||event.owner!==(lumenUser?.id??null)||event.quest.id!==activeQuest().id)return false;
  const adventure=event.kind!=='constellation',campaign=event.kind==='campaign'||event.kind==='campaign-mastery',mastery=event.kind==='campaign-mastery'||event.kind==='adventure-mastery',q=event.quest,quests=canonicalQuestList();
- const model=contentMapModel(adventureAccessEntitlements(),{progress:lumenProgress,attempt:attemptEngine.snapshot(),entitlementsState:adventureEntitlementsState()});
+ const model=playerMapModel();
  const pack=model.skies.flatMap(s=>s.packs).find(p=>p.id===q.packId);
  const entries=adventure?CONTENT_CONSTELLATIONS.filter(c=>quests.some(x=>x.constellationId===c.id&&x.packId===q.packId)):CONTENT_CONSTELLATIONS.filter(c=>c.id===q.constellationId);
  const ordered=[...entries.filter(c=>c.id===q.constellationId),...entries.filter(c=>c.id!==q.constellationId)];
  const summary=campaign?event.after.campaign:adventure?event.after.adventure:event.after.constellation;
- const count=adventure?`${campaign?new Set(quests.map(x=>x.constellationId)).size:entries.length} constellations · `:'';
- const badgeText=Object.entries(summary.badges).map(([key,n])=>`${n} ${{autonomy:'Autonomie',speed:'Rapidité',noError:'Sans erreur',mastery:'Maîtrise'}[key]}`).join(' · ');
+ const constellationCount=campaign?new Set(quests.map(x=>x.constellationId)).size:entries.length;
+ const count=adventure?t('celebration.constellationCount',{count:constellationCount})+' · ':'';
+ const numbers=new Intl.NumberFormat(localePreference?.locale??'fr');
+ const badgeText=Object.entries(summary.badges).map(([key,n])=>numbers.format(n)+' '+t('results.'+key)).join(' · ');
  const columns=matchMedia('(max-width:600px) and (orientation:portrait)').matches?Math.min(3,Math.max(1,ordered.length)):Math.ceil(Math.sqrt(Math.max(1,ordered.length)*2)),rows=Math.ceil(ordered.length/columns);
  const vault=adventure?'<svg class="celestial-vault" viewBox="0 0 290 115" preserveAspectRatio="none" aria-hidden="true">'+milkyWaySvg('adventure:'+q.packId,1)+'</svg>':'';
  const art='<div class="celestial-scene'+(adventure?' celestial-panorama':'')+'" style="--celestial-columns:'+columns+';--celestial-shift-x:'+((columns-1)*50)+'%;--celestial-shift-y:'+((rows-1)*50)+'%">'+vault+ordered.map((entry,i)=>{
   const scope=celestialScope(lumenProgress,quests.filter(x=>x.constellationId===entry.id));
-  return '<figure class="celestial-figure" style="--celestial-order:'+i+';--celestial-cascade:'+(i/Math.max(1,ordered.length-1)*1)+'s"><svg viewBox="0 0 290 115" aria-hidden="true">'+milkyWaySvg(entry.id,.4)+astronomicalPrimarySvg(entry,scope.completed,scope.total,i===0?Math.max(0,scope.completed-1):scope.completed)+'</svg><figcaption>'+adminEsc(entry.label)+'</figcaption></figure>';
- }).join('')+'</div>';
+  return '<figure class="celestial-figure" style="--celestial-order:'+i+';--celestial-cascade:'+(i/Math.max(1,ordered.length-1)*1)+'s"><svg viewBox="0 0 290 115" aria-hidden="true">'+milkyWaySvg(entry.id,.4)+astronomicalPrimarySvg(entry,scope.completed,scope.total,i===0?Math.max(0,scope.completed-1):scope.completed)+'</svg><figcaption>'+adminEsc(expansionFigures.chapterOf(entry.id)===null?entry.label:skyNavigation.displayName(entry))+'</figcaption></figure>';
+ }).join('')+(mastery?Array.from({length:10},(_,i)=>'<i class="mastery-spark" aria-hidden="true" style="--spark-x:'+((i*37)%100)+'%;--spark-y:'+((i*61+17)%100)+'%;--spark-order:'+i+'"></i>').join(''):'')+'</div>';
  const leave=action=>()=>{closeUnifiedSkyReveal();hideSuccess();action()};
  const sky=()=>openJourneyMap(false,{constellationId:q.constellationId});
  const nextPack=pack&&model.skies.find(s=>s.id===pack.skyId)?.packs.find((p,i,list)=>list[i-1]?.id===pack.id);
  const packEntries=CONTENT_CONSTELLATIONS.filter(c=>c.packId===q.packId),following=packEntries.slice(packEntries.findIndex(c=>c.id===q.constellationId)+1);
  const next=adventure?nextPack?.accessible&&quests.find(x=>x.packId===nextPack.id&&!questIsCompleted(lumenProgress,x.id)&&celestialQuestAvailable(x)):following.flatMap(c=>quests.filter(x=>x.constellationId===c.id)).find(x=>!questIsCompleted(lumenProgress,x.id)&&celestialQuestAvailable(x));
- const primary=next?{label:adventure?'Découvrir l’aventure suivante':'Constellation suivante',run:leave(()=>startCelestialQuest(next))}:{label:adventure?'Admirer mon ciel':'Retour à Mon ciel',run:leave(sky)};
+ const filtered=inBadgeJourney(),filteredNext=filtered&&nextBadgeJourneyQuest();
+ const primary=filtered?{label:t(filteredNext?'victory.next':'results.mySky'),run:leave(handleSuccessAdvance)}:next?{label:t(adventure?'celebration.nextAdventure':'celebration.nextConstellation'),run:leave(()=>startCelestialQuest(next))}:{label:t(adventure?'celebration.viewSky':'sky.back'),run:leave(sky)};
  const entry=entries.find(c=>c.id===q.constellationId);
  const challenge=document.getElementById('successShare');
- const shown=celestialCelebration.show({kind:event.kind,title:mastery?(campaign?'Le ciel pleinement maîtrisé':'Une aventure pleinement maîtrisée'):campaign?'Le ciel est réuni':adventure?'Aventure accomplie':(entry?.label||q.constellationId)+' brille à nouveau !',
-  copy:campaign?(pack?.narrative||'Toutes les lumières du voyage se répondent désormais.'):adventure?(pack?.narrative||'Chaque étoile retrouvée a repoussé l’obscurité. Ensemble, elles ont redonné vie à ce ciel.'):'Une nouvelle lumière a retrouvé sa place dans le ciel.',
-  summary:(mastery?'Toutes les quêtes et tous les badges disponibles sont accomplis. ':campaign?'Toutes les quêtes sont terminées. Les badges restent à explorer. ':'')+count+`${summary.completed}/${summary.total} quêtes · ${summary.stars} étoiles · `+badgeText,art,primary,
+ const name=entry?skyNavigation.displayName(entry):q.constellationId;
+ const narrative=(localePreference?.locale??'fr')==='fr'?pack?.narrative:null;
+ // #1265: the gesture of the constellation, the fresco and the line of the adventure,
+ // for chapters III to X only (nothing for a constellation of chapters I and II).
+ const ending=celestialEnding({celebration:EXPANSION_CONTENT.celebration(chapterOfSky(pack?.skyId)?.id),kind:event.kind,constellationId:q.constellationId,packId:q.packId,language:localePreference?.locale??'fr'});
+ const titleKey=mastery?(campaign?'celebration.skyMastered':'celebration.adventureMastered'):campaign?'celebration.skyComplete':adventure?'celebration.adventureComplete':'celebration.constellationComplete';
+ const shown=celestialCelebration.show({kind:event.kind,title:t(titleKey,{name}),
+  // #886: mastery gets its own valorising message; detailed statistics stay below.
+  gesture:ending.gesture??null,fresco:ending.fresco??null,
+  copy:mastery?t(campaign?'results.masteryCampaignCopy':'results.masteryAdventureCopy'):ending.line||narrative||t(campaign?'celebration.skyCopy':adventure?'celebration.adventureCopy':'celebration.constellationCopy'),
+  summary:(campaign&&!mastery?t('celebration.skyBadges')+' ':'')+count+t('celebration.progress',summary)+' · '+badgeText,art,primary,
   // #705: no « Revoir mon aventure »: it duplicated the sky navigation below the fold.
-  secondary:next?{label:'✦ Mon ciel',run:leave(sky)}:null,review:null,
-  share:challenge&&!challenge.hidden?{label:'➤ Défier',disabled:challenge.disabled,remarkable:challenge.classList.contains('remarkable'),run:()=>challenge.click()}:null});
+  secondary:(filtered?filteredNext:next)?{label:t('results.mySky'),run:leave(sky)}:null,review:null,
+  share:challenge&&!challenge.hidden?{label:t('victory.challenge'),disabled:challenge.disabled,remarkable:challenge.classList.contains('remarkable'),run:()=>challenge.click()}:null});
+ // #886: first real mastery only (this event), never on refresh or consultation.
+ if(shown&&mastery){
+  const host=document.getElementById('skyReveal'),parade=entries.map(entry=>{const scope=celestialScope(lumenProgress,quests.filter(x=>x.constellationId===entry.id));
+   return {svg:'<svg viewBox="0 0 290 115" aria-hidden="true">'+astronomicalPrimarySvg(entry,scope.total,scope.total,scope.total)+'</svg>',label:adminEsc(entry.label)}});
+  playMasteryPrelude(host,{figures:parade,skipLabel:t('results.masterySkip'),reducedMotion:!!matchMedia('(prefers-reduced-motion: reduce)').matches});
+ }
  if(shown){adventurePending=null;endgamePending=false;if(event.kind==='campaign'){try{localStorage.setItem(endgameSeenKey(),'1')}catch(_){}trackLumenEvent('campaign_completed',null,{content_quests:summary.total,constellations:new Set(quests.map(x=>x.constellationId)).size,stars:summary.stars})}}
  return shown;
 }
-let mapConstellation=0,skyTourStep=0,mapCatalogueOverride=null;
-const skyNavigation=createSkyNavigation({renderLockedOffer:renderAdventureOffer,document,getModel:()=>mapCatalogueOverride||contentMapModel(adventureAccessEntitlements(),{progress:lumenProgress,attempt:attemptEngine.snapshot(),entitlementsState:adventureEntitlementsState()}),getQuest:()=>currentQuestPosition(),
+let mapConstellation=0,mapCatalogueOverride=null,playReviewReturn=null;
+// #1175 · Chapter transition. Announced once per device and account when a chapter is
+// finished and the next one is in the map; presentation only, nothing is written to
+// the progress. The admin preview shows the same screen and the staged Chapter II in
+// Mon ciel without the « seen » mark, a grid or a purchase.
+const chapterCelebration=createChapterCelebration({document,sounds:{opening:chapterOpeningSound,pop:chapterPopSound,complete:chapterCompleteSound,abyss:chapterAbyssSound}});
+// #1194: invitation to the Android application, for an account an administrator enabled
+// by hand. Asked at most once per Web session, with Mon ciel open (never over a grid),
+// and never blocking. Each of the three answers pauses it for three days: on the server
+// for the account, and on this device in case the answer did not reach the server.
+const playInvitation=createPlayInvitation({document});
+let playInvitationPending=false;
+const playInvitationOnline=()=>!networkUnavailable&&navigator.onLine!==false;
+async function maybeShowPlayInvitation(){
+ const owner=lumenUser?.id,client=lumenSupabase,map=document.getElementById('mapModal');
+ if(playInvitationPending||playInvitation.active()||chapterCelebration.active()||!cloudProfileReady||!client||!map||map.hidden)return;
+ const busy=!!socialChallenge||!!firstWelcome?.active||celebrated||!!pendingVictoryView||chapterPreview;
+ if(!playInvitationMayAsk({context:playInvitationContext(pushContext(window)),owner,qa:qaActive,busy,online:playInvitationOnline(),sessionStorage}))return;
+ playInvitationPending=true;markPlayInvitationAsked(sessionStorage);
+ let invite=false,since=null;try{({invite,since}=await readPlayInvitation(client))}finally{playInvitationPending=false}
+ if(invite&&playInvitationPaused({owner,since,localStorage}))return;
+ if(!invite||lumenUser?.id!==owner||lumenSupabase!==client||map.hidden||socialChallenge||chapterCelebration.active())return;
+ // #1192: the server keeps the funnel of invited accounts; the optional event stays.
+ const report=(name,action,extra={})=>{reportPlayInvitationEvent(client,action);trackLumenEvent(name,null,{surface:'play_invitation',...extra})};
+ // A tap is an answer, not a proof: whatever the link then does, the pause starts.
+ const answer=(name,action,extra)=>{markPlayInvitationAnswered({owner,since,localStorage});report(name,action,extra)};
+ report('pwa_install_offer','shown');
+ playInvitation.show({
+  labels:{title:t('playInvite.title'),copy:t('playInvite.copy'),install:t('playInvite.install'),open:t('playInvite.open'),stay:t('playInvite.stay')},
+  onInstall:()=>answer('pwa_install_choice','install',{choice:'install'}),
+  onOpen:()=>answer('pwa_install_choice','open_app',{choice:'open_app'}),
+  onStay:()=>answer('pwa_install_later','later')});
+}
+// A native session says so at most once a day: an invited account then stops being
+// invited on the Web. An account that is not invited leaves no trace on the server.
+function reportPlayNativeSession(){
+ const owner=lumenUser?.id;
+ if(!lumenSupabase||!playNativeReportDue({context:playInvitationContext(pushContext(window)),owner,qa:qaActive,online:playInvitationOnline(),localStorage,day:civilDay()}))return;
+ void readPlayInvitation(lumenSupabase,true);
+}
+let chapterPreview=false;
+// #1175: the one map model shown to the player. A chapter is in it only once the chapter
+// before it is finished (quests, not badges); the admin preview alone bypasses this.
+function playerMapModel(){return earnedChaptersMap(contentMapModel(adventureAccessEntitlements(),{progress:lumenProgress,attempt:attemptEngine.snapshot(),entitlementsState:adventureEntitlementsState()}),lumenProgress,canonicalQuestList())}
+const chapterMapModel=()=>mapCatalogueOverride||playerMapModel();
+// In a QA scenario the « seen » mark stays in the QA profile: the real account keeps its own.
+const chapterSeenStorageKey=(id,owner)=>(qaActive?'lumenQa':'')+chapterSeenKey(id,owner);
+// #1266: a chapter scenario holds the endings of its earlier chapters as already shown.
+const qaSeenChapters=qaScenario?qaScenarioSeenChapters(qaScenario):[];
+function chapterSeen(id){if(qaSeenChapters.includes(id))return true;try{return localStorage.getItem(chapterSeenStorageKey(id,lumenUser?.id))==='1'}catch(_){return false}}
+// #1266: the drawings of a chapter from III arrive on demand, and its scene would be
+// empty without them. True when they are there; otherwise they are asked for, `then`
+// runs when they land, and nothing is shown or marked as seen meanwhile.
+function chapterDrawingsReady(due,then){
+ const chapter=due.finished.expansion?due.finished.number:null;
+ if(chapter===null||expansionFigures.loaded(chapter))return true;
+ void expansionFigures.ensure(chapter).then(ready=>{if(ready)then()});
+ return false;
+}
+// #1303 « Compléter mon ciel »: the first solved quest, in catalogue order, with a badge
+// still to earn in an adventure the player can open. Its own choice of target: the
+// welcome help of Mon ciel (#1241) keeps its own.
+function skyCompletionTarget(){
+ const open=new Set((chapterMapModel().skies||[]).flatMap(sky=>sky.packs||[]).filter(pack=>pack.accessible).map(pack=>pack.id));
+ return firstQuestToPerfect(canonicalQuestList(),lumenProgress,quest=>open.has(quest.packId));
+}
+function showChapterTransition(due,preview=false,opening=null,replayOrigin=null){
+ const owner=lumenUser?.id??null;
+ // Never in the admin preview, whose sky is not the player's.
+ const completeTarget=preview?null:skyCompletionTarget();
+ // The real drawings of the finished constellations, one wave per adventure.
+ const waves=due.packs.map(pack=>(pack.constellations??[]).map(entry=>{const figure=verifiedAstronomicalFigure(entry)??expansionDrawing(entry.id,REVEAL_STEPS,REVEAL_STEPS);return figure?{id:entry.id,pts:figure.pts,edges:figure.edges}:null}).filter(Boolean));
+ const replay=!!replayOrigin;
+ const done=()=>{if(!preview&&!replay)try{localStorage.setItem(chapterSeenStorageKey(due.finished.id,owner),'1')}catch(_){}};
+ // #1265: a chapter from III plays its own scene and its own words; chapters I and II
+ // keep theirs (no celebration entry, no theme).
+ const ending=chapterEnding({due,celebration:EXPANSION_CONTENT.celebration(due.finished.id),language:localePreference?.locale??'fr',t,replay,completeSky:!!completeTarget,
+  adventureName:due.pack?adventureDisplayName(due.pack,t):''});
+ return chapterCelebration.show({waves,opening,replay,returnFocus:replayOrigin??document.activeElement,
+  theme:ending.theme,labels:ending.labels,
+  onLater:done,
+  // #1303: Mon ciel, filter « À compléter » on and explained, on the quest to complete
+  // first. The quest is highlighted, never opened: no board, no attempt, no timer.
+  onComplete:()=>{done();
+   const overlay=document.getElementById('endgameOverlay');if(overlay)overlay.hidden=true;
+   openJourneyMap(false);
+   // Read again: the progress may have moved while the celebration was open.
+   const target=skyCompletionTarget()??completeTarget,sky=ensureV2Sky();
+   if(!sky?.completeFrom({questId:target.id,constellationId:target.constellationId}))return;
+   syncV2Hints();
+   requestAnimationFrame(()=>{
+    const row=document.querySelector('#v2Sky .v2-quest-row[data-guided="complete"]');
+    document.getElementById('v2FilterHelp')?.scrollIntoView({block:'nearest'});
+    row?.scrollIntoView({block:'nearest'});row?.focus({preventScroll:true});
+   });
+  },
+  onExplore:()=>{done();
+   const overlay=document.getElementById('endgameOverlay');if(overlay)overlay.hidden=true;
+   if(preview){mapCatalogueOverride=chapterIIPreviewMap(chapterMapModel());chapterPreview=true}
+   openJourneyMap(false,{keepChapterPreview:preview});
+   ensureV2Sky()?.showAdventure(due.pack.id);
+   // Without the right to the next chapter, its offer follows at once: the player
+   // does not have to touch a locked constellation to learn how to enter.
+   const next=(chapterMapModel().skies||[]).flatMap(sky=>sky.packs||[]).find(pack=>pack.id===due.pack.id);
+   if(next&&!next.accessible)skyNavigation.showLocked(next,null,'chapter_transition');
+  }});
+}
+// lastVictory: the constellation of the quest just won, when the transition follows it.
+function maybeShowChapterTransition(lastVictory=null){
+ if(chapterCelebration.active())return true;
+ // QA stays silent, except in a prepared scenario made to check this very announcement.
+ if(chapterPreview||qaActive&&!qaScenario)return false;
+ const due=chapterTransitionDue({model:chapterMapModel(),progress:lumenProgress,quests:canonicalQuestList(),seen:chapterSeen});
+ if(!due)return false;
+ // Announced in Mon ciel as soon as the drawings land, if the player is still there.
+ if(!chapterDrawingsReady(due,()=>{if(!document.getElementById('mapModal').hidden)maybeShowChapterTransition(lastVictory)}))return false;
+ return showChapterTransition(due,false,lastVictory);
+}
+// #1228: consult the same scene from Mon ciel without consulting or recording
+// the first-announcement marker. A live, completed chapter remains the authority.
+// #1266: with more than two chapters the replay names the chapter chosen in the menu.
+function chapterReplayModel(chapterId=null){
+ return chapterTransitionDue({model:chapterMapModel(),progress:lumenProgress,quests:canonicalQuestList(),chapterId});
+}
+function replayChapterTransition(origin,chapterId=null){
+ if(chapterCelebration.active())return false;
+ const due=chapterReplayModel(chapterId);
+ if(!due)return false;
+ if(!chapterDrawingsReady(due,()=>replayChapterTransition(origin,chapterId)))return true;
+ return showChapterTransition(due,false,null,origin);
+}
+function previewChapterTransition(){
+ if(celebrated||pendingVictoryView||chapterCelebration.active())return false;
+ const due=chapterTransitionDue({model:chapterIIPreviewMap(chapterMapModel()),progress:lumenProgress,quests:canonicalQuestList(),force:true});
+ return due?showChapterTransition(due,true):false;
+}
+
+const playReviewNavigation=createPlayReviewNavigation(()=>{
+ if(qaActive||!cloudProfileReady||networkUnavailable||navigator.onLine===false||
+    !lumenUser||!lumenSupabase||adventureEntitlementsState()!=='ready'||socialChallenge||learningReplayActive()||
+    gameplaySyncState().profile!=='confirmed')return null;
+ return {owner:lumenUser.id,client:lumenSupabase,generation:cloudHydrationGeneration};
+});
+function playReviewAttemptId(quest){return quest.legacyIndex===null?quest.id:quest.legacyIndex+1}
+function mapQuestAccess(quest){
+ const access=quest.legacyIndex===null?canonicalQuestAccess(quest):legacyQuestAccess(quest.legacyIndex);
+ if(access.status!=='prerequisite'||!playReviewNavigation.available())return access;
+ const pack=CONTENT_PACKS.find(p=>p.id===quest.packId);
+ return playReviewQuestDecision(access,hasPackAccess(pack,adventureAccessEntitlements(),lumenProgress,campaignAccessAttempt()));
+}
+function renderPlayReviewStatus(message=''){
+ const status=document.getElementById('playReviewStatus');
+ status.hidden=!message&&!playReviewNavigation.available();
+ status.textContent=message||'Mode revue Play · Choisis une quête dans une Aventure accessible.';
+}
+async function refreshPlayReviewMap(){
+ const status=document.getElementById('playReviewStatus');
+ const wasVisible=!status.hidden,confirmed=await playReviewNavigation.refresh();
+ if((wasVisible||confirmed)&&!document.getElementById('mapModal').hidden)renderMap();
+}
+async function openPlayReviewMapFromLearning(){
+ if(await playReviewNavigation.refresh()&&playReviewNavigation.available())openJourneyMap(true);
+}
+async function openPlayReviewQuest(quest,{resume=false,replay=false,confirmedCooldown=false,filtered=false}={}){
+ const modal=document.getElementById('mapModal'),selected=skyNavigation.selectedConstellation();
+ const generation=cloudHydrationGeneration;
+ if(modal.hidden)return;
+ const confirmed=await playReviewNavigation.refresh();
+ if(modal.hidden||selected!==skyNavigation.selectedConstellation()||generation!==cloudHydrationGeneration)return;
+ if(!confirmed||!playReviewNavigation.available()){
+  renderMap();
+  if(navigator.onLine!==false)renderPlayReviewStatus('Mode revue Play indisponible. Ouvre de nouveau Mon ciel pour réessayer.');
+  return;
+ }
+ const access=mapQuestAccess(quest);
+ if(access.status!=='ready'||canonicalVictoryInFlight||legacyVictoryBusy)return;
+ const target=playReviewAttemptId(quest);
+ const attempt=attemptEngine.snapshot();
+ if(attempt?.questId===target&&attempt.startedAt&&['RUNNING','PAUSED'].includes(attempt.state)){
+  modal.dataset.advanceOnClose='';
+  closeMapOverlay();return;
+ }
+ const completed=questIsCompleted(lumenProgress,quest.id);
+ if(!resume&&!replay&&completed){openQuestReview(quest,{playReview:true,filtered});return}
+ if(replay&&completed&&!confirmedCooldown&&questCooldownRemaining(quest)){
+  showReplayCooldown(quest,()=>void openPlayReviewQuest(quest,{replay:true,confirmedCooldown:true,filtered}));return;
+ }
+ leavePendingVictoryForNavigation();
+ let selection;
+ try{selection=switchPlayReviewAttempt(localStorage,attemptEngine.storageKey,lumenUser.id,attemptEngine.snapshot(),target)}
+ catch{renderPlayReviewStatus('Changement de quête impossible. La tentative est conservée.');return}
+ canonicalActiveQuest=quest.legacyIndex===null?quest:null;
+ canonicalResumeOwner=canonicalActiveQuest?lumenUser.id:null;
+ levelIndex=quest.legacyIndex??Math.max(0,Math.min(currentQuestPosition(),currentQuestLimit()-1));
+ replayMode=selection.saved?selection.saved.mode==='replay':completed;
+ modal.hidden=true;modal.dataset.advanceOnClose='';
+ for(const id of ['undo','hint','autoCross'])document.getElementById(id).disabled=false;
+ loadPuzzle(access.reason==='play-review'?quest.id:null,filtered);usedHintThisGame=false;
+ playReviewReturn={questId:quest.id,generation};
+ selection.commit();
+}
+window.addEventListener('offline',()=>{
+ playReviewNavigation.clear();
+ if(!document.getElementById('mapModal').hidden&&!document.getElementById('playReviewStatus').hidden)renderMap();
+});
+window.addEventListener('online',()=>{
+ if(!document.getElementById('mapModal').hidden)void refreshPlayReviewMap();
+});
+const skyNavigation=createSkyNavigation({onRanking:options=>groupRanking?.open(options),renderLockedOffer:renderAdventureOffer,onOfferOpen:onShopOpen,onOfferClose:()=>journal().closeVisit(),t,locale:()=>localePreference?.locale??"fr",document,getModel:()=>mapCatalogueOverride||playerMapModel(),getQuest:()=>currentQuestPosition(),
  getSolved:i=>!!lumenProgress.solved[i],
- getCanonicalQuests:id=>canonicalQuestList().filter(q=>q.constellationId===id),
+ getCanonicalQuests:id=>canonicalConstellationQuests(id),
  getCanonicalSolved:q=>questIsCompleted(lumenProgress,q.id),
- getCanonicalAvailable:q=>q.legacyIndex!==null?questIsAccessible(q.legacyIndex):canonicalQuestAvailable(q),getCanonicalPackQuests:id=>canonicalQuestList().filter(q=>q.packId===id),
+ getCanonicalAvailable:q=>mapQuestAccess(q).status==='ready',getCanonicalPackQuests:id=>canonicalPackQuests(id),
  getLit:entry=>canonicalScopeProgress(lumenProgress,{constellationId:entry.id}).completed,
- getShape:entry=>({...astronomicalDisplayShape(entry.shape||CONSTELLATIONS[entry.legacyIndex]),count:canonicalScopeProgress(lumenProgress,{constellationId:entry.id}).total}),
+ // #1266: a constellation of chapters III to X has no historical star shape, and the
+ // earlier map (still rendered under the V2 sky) draws nothing of it.
+ getShape:entry=>entry.expansion?null:({...astronomicalDisplayShape(entry.shape||CONSTELLATIONS[entry.legacyIndex]),count:canonicalScopeProgress(lumenProgress,{constellationId:entry.id}).total}),
  getMastered:entry=>canonicalScopeProgress(lumenProgress,{constellationId:entry.id}).mastered,
- getMastery:constellationMastery,takeMasteryPulse,getAdventureMastery:pack=>celestialScope(lumenProgress,canonicalQuestList().filter(q=>q.packId===pack.id)),
+ getMastery:constellationMastery,takeMasteryPulse,getAdventureMastery:pack=>celestialScope(lumenProgress,canonicalPackQuests(pack.id)),
  getBadgeCounts:entry=>canonicalScopeProgress(lumenProgress,entry.constellations?{packId:entry.id}:{constellationId:entry.id}).badges,onConstellation:entry=>{if(entry.canonicalOnly){renderMap();return}if(mapConstellationRange(entry.legacyIndex)){mapConstellation=entry.legacyIndex;renderMap()}}});
-const SKY_TOUR_STEPS=[
- {target:"skyNavigation",title:"Ciels et Aventures",copy:"Choisis un Ciel, puis une Aventure. Les autres restent compactes ; un cadenas indique un contenu verrouillé. Consulter une autre Aventure ne change pas ta progression."},
- {target:"sectorTabs",title:"Tes constellations",copy:"Ton ciel est organisé en constellations. Elles se débloquent au fil de ton aventure."},
- {target:"puzzleGrid",title:"Tes quêtes",copy:"Chaque constellation regroupe ses quêtes. Ici tu vois celles qui sont réussies, celle à jouer et celles encore verrouillées."},
- {target:"performanceLegend",title:"Tes performances",copy:"Tu retrouveras tes badges ici. L’apprentissage te les présente lorsqu’ils deviennent accessibles. Tu pourras ensuite rejouer une quête réussie pour les améliorer."},
- {target:"skyCard",title:"Ta constellation",copy:"Chaque réussite allume ton ciel. Les étoiles réelles se révèlent d’abord ; une petite constellation reçoit ensuite de discrètes étoiles de lumière, sans modifier son tracé."}
-];
-function starDisplayName(p,i){return p.stars&&p.stars[i]?p.stars[i]:"Étoile "+(i+1)}
+// #1081 PR 2: the V2 Mon ciel overview (same model, progress and access decisions as V1).
+// #1266: the card of a constellation of chapters III to X, built on the first one shown.
+let expansionCardMaker=null;
+function expansionCardButton(entry){
+ expansionCardMaker??=createExpansionCardDialog(document,{t,locale:()=>localePreference?.locale||'fr',displayName:item=>skyNavigation.displayName(item)});
+ return expansionCardMaker(entry);
+}
+function ensureV2Sky(){
+ if(v2Sky)return v2Sky;
+ // #1101: personal quest places, one bounded read per constellation (5 min cache, never
+ // per row); missing server function or offline = empty places, nothing invented.
+ const placesCache=new Map();let placesUnavailable=false;
+ invalidateRevisedQuestStats=id=>placesCache.delete(lumenUser?.id+':'+id);
+ const questPlaces=constellationId=>{
+  const owner=lumenUser?.id,client=lumenSupabase;
+  if(!owner||!client||placesUnavailable||qaActive||navigator.onLine===false||!constellationId)return null;
+  const key=owner+':'+constellationId,hit=placesCache.get(key);
+  if(hit&&(hit.pending||Date.now()-hit.at<300000))return hit;
+  const entry={at:Date.now(),pending:true,places:hit?.places??null,records:hit?.records??null};placesCache.set(key,entry);
+  const args={p_constellation:constellationId};
+  const revised=canonicalQuestList().some(q=>q.constellationId===constellationId&&inheritsQuestRecord(q));
+  const read=async()=>{
+   if(revised){
+    const {data,error}=await client.rpc('lumen_my_revised_quest_stats',args);
+    if(!error&&data?.places&&data?.records)return {data:data.places,records:data.records};
+    if(error&&error.code!=='PGRST202'&&error.code!=='42883')return {error};
+   }
+   return client.rpc('lumen_my_quest_places',args);
+  };
+  read().then(({data,error,records}={})=>{
+   entry.pending=false;
+   if(error){if(error.code==='PGRST202'||error.code==='42883')placesUnavailable=true;return}
+   if(lumenUser?.id!==owner||!data||typeof data!=='object'||Array.isArray(data))return;
+   entry.places=data;entry.records=records??null;if(v2Sky?.activeConstellation()===constellationId)v2Sky.render();
+  }).catch(()=>{entry.pending=false});
+  return entry;
+ };
+ const v2SkyModel=()=>mapCatalogueOverride||playerMapModel();
+ // #1241: « Bienvenue dans Mon ciel » points at the real quest 1 (then quest 2 once).
+ v2Sky=createV2Sky({document,t,getModel:v2SkyModel,getProgress:()=>lumenProgress,
+ adventureRank:id=>v2AdventurePosition.load(id),onRender:()=>v2Shell.render(),
+ chapterComplete:chapterId=>!!chapterReplayModel(chapterId),onChapterReplay:replayChapterTransition,
+ onRanking:(pack,origin)=>ensureV2Competition().open({mode:'rankings',adventureId:pack.id,origin}),
+ getSelectedConstellationId:()=>skyNavigation.selectedConstellation()?.id,
+ getSelectedPackId:()=>{
+  const next=nextCanonicalQuest(lumenProgress.solved,lumenProgress.canonicalQuestState,adventureAccessEntitlements(),lumenProgress,attemptEngine.snapshot());
+  return next.status==='ready'?next.quest.packId:skySelection(v2SkyModel(),{},currentQuestPosition()).adventure?.id??null;
+ },
+ questsOf:entry=>canonicalConstellationQuests(entry.id),
+ packQuests:pack=>canonicalPackQuests(pack.id),
+ unlocked:(entry,pack)=>!!pack.accessible&&canonicalQuestList().some(q=>q.constellationId===entry.id&&(mapQuestAccess(q).status==='ready'||questIsCompleted(lumenProgress,q.id))),
+ displayName:entry=>skyNavigation.displayName(entry),
+ onConstellation:entry=>skyNavigation.open({detail:true,constellationId:entry.id}),
+ onLocked:(pack,origin,source='v2_sky')=>skyNavigation.showLocked(pack,origin,source),
+ // #1240: a locked adventure is shown in place under a « Découvrir Premium » banner;
+ // the banner (never the browsing itself) opens the shop dialog.
+ lockedBanner:()=>premiumOfferAvailable()&&!commerce.state.premium?t('premium.discover'):t('v2.lockedOffer'),
+ premiumBanner:()=>premiumOfferAvailable()&&!commerce.state.premium?t('premium.discover'):null,
+ onPremium:origin=>skyNavigation.showPremiumOffer(origin,'locked_adventure'),
+ // V2 detail (#1081): rows read the V1 access decision, lock reason and official record;
+ // playing or reviewing a quest clicks the V1 card, so its holds and guards still apply.
+ questInfo:quest=>{const access=mapQuestAccess(quest),solved=questIsCompleted(lumenProgress,quest.id);
+  const localBest=questRecordTime(questPerformanceRecord(quest,lumenProgress),quest)
+   ??officialRecordTime(lumenProgress.canonicalQuestState?.[quest.id],quest.gridRevision??0);
+  const remoteTimes=solved&&inheritsQuestRecord(quest)?questPlaces(quest.constellationId)?.records?.[quest.id]:null;
+  const remoteBest=remoteTimes?questRecordTime({officialTimes:remoteTimes},quest):undefined;
+  const best=Number.isFinite(remoteBest)?Math.min(localBest??Infinity,remoteBest):localBest;
+  const available=access.status==='ready'||access.status==='auth-required';
+  return {state:solved?'solved':available?'ready':'locked',
+   lockReason:solved?'':canonicalQuestLockReason(quest,access),time:solved&&Number.isFinite(best)?formatDuration(best):null,
+   // #537: a completed quest held while the account synchronises (same V1 guard and reason).
+   held:solved&&access.status==='sync-required',
+   heldReason:solved&&access.status==='sync-required'?canonicalQuestLockReason(quest,access):'',
+   // #1122: minutes left before a replay can qualify again (0 when it already can).
+   cooldownMinutes:solved?Math.ceil(questCooldownRemaining(quest)/60000):0,
+   // #1284: the exact time left, so Mon ciel removes the hourglass when it ends.
+   cooldownMs:solved?questCooldownRemaining(quest):0}},
+ questRank:quest=>{const place=questPlaces(quest.constellationId)?.places?.[quest.id];return Number.isInteger(place)?place:null},
+ onQuest:(quest,entry)=>{
+  leaveSkyGuideFor(quest);
+  if(skyNavigation.selectedConstellation()?.id!==entry.id)skyNavigation.open({detail:true,constellationId:entry.id});
+  document.querySelector('#puzzleGrid [data-quest-id="'+CSS.escape(quest.id)+'"]')?.click();
+ },
+ factButton:entry=>entry.expansion?expansionCardButton(entry):skyNavigation.createFactButton(entry),
+ guide:currentSkyGuide,
+ chapterInHeader:skyChapterInHeader,
+ renderGuide:guide=>renderSkyGuide(document,t,guide,{onDismiss:dismissSkyGuide}),
+ // « Badges ⓘ » opens the existing rules panel; closing it returns focus to that button.
+ onBadgeRules:origin=>openBadgeRules(origin)});
+ // #1266: the drawings of chapters III to X arrive one chapter at a time; the sky shown
+ // when they land is drawn again, where the player was.
+ // #1266: figures of a chapter arrive after the step that entered it; the redraw keeps the
+ // scroll position and gives keyboard focus back to the same control (arrow, card, quest).
+ expansionFigures.subscribe(()=>{if(v2Sky.root.hidden)return;const top=v2Sky.root.scrollTop,active=document.activeElement,
+  attr=v2Sky.root.contains(active)?['data-v2-step','data-v2-constellation-step','data-constellation-id','data-quest-id','data-v2-chapter'].find(name=>active.hasAttribute(name)):null,
+  key=attr?'['+attr+'="'+CSS.escape(active.getAttribute(attr))+'"]':null;
+  v2Sky.render();v2Sky.root.scrollTop=top;
+  if(key&&!v2Sky.root.contains(document.activeElement))v2Sky.root.querySelector(key+':not(:disabled)')?.focus({preventScroll:true})});
+ return v2Sky;
+}
+// #1241: inline Mon ciel help. Local device marker only (never progress, rewards or cloud).
+let skyGuideReplay=false;
+function skyGuideKey(){return qaKey(SKY_GUIDE_KEY)}
+// The next quest to play: the first one, in campaign order, not yet completed. Only
+// pointed at when its button is open in Mon ciel (same rule as questInfo: a guest's
+// quest 7 opens the account offer); its number is the one on its button.
+function skyGuideTarget(quests){
+ const quest=quests.find(q=>!questIsCompleted(lumenProgress,q.id));
+ if(!quest||!['ready','auth-required'].includes(mapQuestAccess(quest).status))return null;
+ const number=canonicalConstellationQuests(quest.constellationId).findIndex(q=>q.id===quest.id)+1;
+ return number>0?{id:quest.id,constellationId:quest.constellationId,number}:null;
+}
+function currentSkyGuide(){
+ if(!v2Shell?.active?.())return null;
+ const quests=canonicalQuestList(),first=quests[0];if(!first)return null;
+ const second=quests.find(q=>q!==first&&q.constellationId===first.constellationId)??null;
+ const stored=readSkyGuide(localStorage,skyGuideKey());
+ const guide=skyGuideModel({stored,replay:skyGuideReplay,
+  known:skyKnownAtBoot||!!lumenProgress?.badgesHintSeen,
+  accountPending:authSessionPending||(!!lumenUser&&!cloudProfileReady),
+  first,second,target:skyGuideTarget(quests),solved:q=>questIsCompleted(lumenProgress,q.id)});
+ // Shown once: it now waits for a choice and survives a reload, also as the swipe hint
+ // of Mon ciel is marked seen on this first visit.
+ if(guide?.kind==='welcome'&&!guide.replay&&!stored&&!document.getElementById('mapModal')?.hidden)writeSkyGuide(localStorage,'seen',skyGuideKey());
+ return guide;
+}
+// The badges hint waits until the discovery of Mon ciel is over: never with the help,
+// nor in the same visit once it is closed.
+let skyGuideClosedThisVisit=false;
+function dismissSkyGuide(guide){
+ if(guide?.replay)skyGuideReplay=false;
+ else writeSkyGuide(localStorage,guide?.kind==='next'?'done':'skipped',skyGuideKey());
+ skyGuideClosedThisVisit=true;
+ v2Sky?.render();
+ (document.querySelector('#v2Sky .v2-quest-row[data-quest-id="'+CSS.escape(guide?.questId||'')+'"]')??document.querySelector('#v2Sky .v2-quest-row'))?.focus({preventScroll:true});
+}
+// Launching the pointed quest ends the help: quest 1 opens the follow-up, quest 2 closes it.
+function leaveSkyGuideFor(quest){
+ const guide=currentSkyGuide();if(!guide||guide.questId!==quest?.id)return;
+ if(guide.replay){skyGuideReplay=false;return}
+ writeSkyGuide(localStorage,guide.kind==='welcome'?'started':'done',skyGuideKey());
+}
+// The Jouer tab opens the pointed quest too: a welcome already seen then ends the same
+// way. Before the first visit of Mon ciel nothing is stored: the welcome waits for it.
+function leaveSkyGuideForPlay(){
+ const guide=currentSkyGuide();
+ if(guide?.kind==='welcome'&&!guide.replay&&!socialChallenge&&!replayMode&&activeQuest()?.id===guide.questId&&readSkyGuide(localStorage,skyGuideKey())==='seen')writeSkyGuide(localStorage,'started',skyGuideKey());
+}
+// Owner's test (11 December 2026): the replay goes to the quest it names. Mon ciel opens
+// on the chapter, the adventure and the constellation of the next quest to play, wherever
+// the player was looking, and its real button is highlighted. Navigation only: no board
+// is opened, no attempt is created and the clock does not start.
+function replaySkyGuide(){
+ const first=canonicalQuestList()[0];if(!first||!v2Shell?.active?.())return false;
+ skyGuideReplay=true;
+ v2Shell.go.sky();
+ const guide=currentSkyGuide(),sky=ensureV2Sky();
+ if(!guide?.replay||!sky?.focusGuide(guide.constellationId)){skyGuideReplay=false;sky?.render();return false}
+ requestAnimationFrame(()=>{
+  document.getElementById('v2SkyGuide')?.scrollIntoView?.({block:'nearest'});
+  const row=document.querySelector('#v2Sky .v2-quest-row.is-guided');
+  row?.scrollIntoView?.({block:'nearest'});row?.focus({preventScroll:true});
+ });
+ return true;
+}
+function starDisplayName(p,i){return p.stars&&p.stars[i]?p.stars[i]:t('map.star',{number:i+1})}
 
 // All catalogue constellations use canonical reward totals and the licensed atlas.
 // Each completed canonical quest awards one star; this is display-only progress.
 function renderCanonicalSky(entry){
  const el=document.getElementById("skyCard");if(!el)return;
- const quests=canonicalQuestList().filter(q=>q.constellationId===entry.id);
+ const quests=canonicalConstellationQuests(entry.id);
  const lit=quests.filter(q=>questIsCompleted(lumenProgress,q.id)).length,total=quests.length;
  el.replaceChildren();
  const head=document.createElement("div");head.className="sky-head";
- const name=document.createElement("span");name.className="sky-name";name.textContent=entry.label;
- const count=document.createElement("span");count.textContent=lit+" / "+total+" \u00e9toiles";
- head.append(name,count);el.appendChild(head);
+ const name=document.createElement("span");name.className="sky-name";name.textContent=skyNavigation.displayName?.(entry)??entry.label;
+ const count=document.createElement("span");count.textContent=t('map.starCount',{lit,total});
+ const label=document.createElement("div");label.className="sky-fact-label";label.append(name);
+ const factButton=skyNavigation.createFactButton(entry);
+ if(factButton)label.append(factButton);
+ head.append(label,count);el.appendChild(head);
  const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
  svg.classList.add("sky-svg");svg.setAttribute("viewBox","0 0 290 115");
  svg.innerHTML=milkyWaySvg(entry.id,constellationMastery(entry).ratio,[0,0,290,115],takeMasteryPulse(entry))+astronomicalPrimarySvg(entry,lit,total);el.appendChild(svg);
@@ -4551,18 +7427,22 @@ function renderSky(index=mapConstellation){const entry=CONTENT_CONSTELLATIONS[in
 function celebrateConstellationReveal(){
  const o=document.getElementById("skyReveal"),card=o?.querySelector(".sky-reveal-card");if(!o||!card)return;
  o.classList.add("complete-celebration");
- const bravo=document.createElement("div");bravo.className="sky-bravo";bravo.textContent="BRAVO !";card.insertBefore(bravo,document.getElementById("skyRevealTitle"));
+ const bravo=document.createElement("div");bravo.className="sky-bravo";bravo.textContent=t('victory.bravo');card.insertBefore(bravo,document.getElementById("skyRevealTitle"));
  for(let i=0;i<28;i++){const s=document.createElement("span");s.className="sky-spark";s.textContent=i%3?"✦":"★";s.style.left=(8+(i*31)%84)+"vw";s.style.top=(28+(i*17)%55)+"vh";s.style.animationDelay=((i%8)*.08)+"s";document.body.appendChild(s);setTimeout(()=>s.remove(),2500)}
  setTimeout(()=>o.classList.remove("complete-celebration"),3800);
 }
 function showSkyReveal(beforeEarned=null,checkpoint=null,canonical=null){
+ if(typeof performanceSampler!=='undefined'&&!canonical?.pending)performanceSampler.victory();
  // #682 (I): a pending local victory and its later confirmation share this one
  // surface. The confirmation updates it in place: no intro replay, no restart.
  const syncPending=!!canonical?.pending,upgrading=!syncPending&&!!canonical?.quest&&pendingRevealOpen(canonical.quest.id);
  closeQuestReview();
  celestialCelebration.clear();
+ const shareResult=document.getElementById("skyRevealShareResult");
+ shareResult.hidden=true;shareResult.onclick=null;
  for(const id of ['skyRevealTime','skyRevealRewards','skyRevealFeedback'])document.getElementById(id).hidden=false;
- document.getElementById('skyRevealNext').textContent='Quête suivante →';document.getElementById('skyRevealSky').textContent='✦ Mon ciel';document.getElementById('skyRevealRetry').textContent='↻ Rejouer';document.getElementById('skyRevealShare').textContent='➤ Défier';
+ const filteredEnd=inBadgeJourney()&&!nextBadgeJourneyQuest();
+ document.getElementById('skyRevealNext').textContent=t(filteredEnd?'results.mySky':'victory.next');document.getElementById('skyRevealSky').textContent=t('results.mySky');document.getElementById('skyRevealRetry').textContent=t('results.replay');document.getElementById('skyRevealShare').textContent=t('victory.challenge');
  const after=skyStarsEarned(),crossed=beforeEarned!==null&&after>beforeEarned;
  const playedQuest=canonicalActiveQuest??canonicalQuestForLegacy(levelIndex);
  if(!canonical&&playedQuest)canonical={quest:playedQuest,newlyCompleted:crossed};
@@ -4570,40 +7450,40 @@ function showSkyReveal(beforeEarned=null,checkpoint=null,canonical=null){
  if(crossed){let total=0;for(let i=0;i<CONSTELLATIONS.length;i++){total+=CONSTELLATIONS[i].count;if(beforeEarned<total&&after>=total)completed.push(i)}}
  const completedIndex=completed.length?completed[completed.length-1]:-1;
  const canonicalEntry=canonical?CONTENT_CONSTELLATIONS.find(entry=>entry.id===canonical.quest.constellationId):null;
- const canonicalQuests=canonical?canonicalQuestList().filter(quest=>quest.constellationId===canonical.quest.constellationId):[];
+ const canonicalQuests=canonical?canonicalConstellationQuests(canonical.quest.constellationId):[];
  const canonicalCompleted=canonicalQuests.filter(quest=>questIsCompleted(lumenProgress,quest.id)).length;
  // The awaited star is drawn but labelled as pending; nothing is credited.
  const pendingStar=syncPending&&canonical.newlyCompleted&&canonicalCompleted<canonicalQuests.length?1:0;
  const canonicalLit=canonicalCompleted+pendingStar;
- const p=canonical?{name:canonicalEntry?.label||canonical.quest.constellationId,lit:canonicalLit,count:canonicalQuests.length,edges:[],pts:[]}:completedIndex>=0?{index:completedIndex,...CONSTELLATIONS[completedIndex],lit:CONSTELLATIONS[completedIndex].count}:checkpoint?{index:checkpoint.index,...CONSTELLATIONS[checkpoint.index],lit:checkpoint.lit}:constellationProgress();
- const idx=Math.max(0,p.lit-1),canvas=document.getElementById("skyRevealCanvas"),o=document.getElementById("skyReveal"),k=document.getElementById("skyRevealKicker"),t=document.getElementById("skyRevealTitle");
+ const p=canonical?{name:constellationDisplayName(canonical.quest.constellationId,t,canonicalEntry?.label||canonical.quest.constellationId),lit:canonicalLit,count:canonicalQuests.length,edges:[],pts:[]}:completedIndex>=0?{index:completedIndex,...CONSTELLATIONS[completedIndex],lit:CONSTELLATIONS[completedIndex].count}:checkpoint?{index:checkpoint.index,...CONSTELLATIONS[checkpoint.index],lit:checkpoint.lit}:constellationProgress();
+ const idx=Math.max(0,p.lit-1),canvas=document.getElementById("skyRevealCanvas"),o=document.getElementById("skyReveal"),k=document.getElementById("skyRevealKicker"),title=document.getElementById("skyRevealTitle");
  const newlyCompleted=canonical?canonical.newlyCompleted:crossed;
  const constellationCompleted=canonical?newlyCompleted&&p.lit===p.count&&!syncPending:completedIndex>=0;
  if(syncPending){
-   k.textContent="QUÊTE RÉSOLUE";
-   t.textContent=p.name;
-   document.getElementById("skyRevealName").textContent="Victoire conservée sur cet appareil";
+   k.textContent=t('victory.solved');
+   title.textContent=p.name;
+   document.getElementById("skyRevealName").textContent=t('victory.localPending');
  }else if(constellationCompleted){
-   k.textContent="CONSTELLATION COMPLÉTÉE";
-   t.textContent="✦ "+p.name.replace(" · Grand Chariot","");
-   document.getElementById("skyRevealName").textContent=completedIndex<CONSTELLATIONS.length-1?"La constellation suivante est maintenant à découvrir.":"Ton ciel est entièrement révélé.";
+   k.textContent=t('victory.constellationDone');
+   title.textContent="✦ "+p.name.replace(" · Grand Chariot","");
+   document.getElementById("skyRevealName").textContent=t(completedIndex<CONSTELLATIONS.length-1?'victory.nextConstellation':'victory.skyRevealed');
  }else if(checkpoint){
-   k.textContent=checkpoint.stage===1?"TON CIEL PREND FORME":"PRESQUE RÉVÉLÉE";
-   t.textContent="✦ "+p.name.replace(" · Grand Chariot","");
+   k.textContent=t(checkpoint.stage===1?'victory.takingShape':'victory.almost');
+   title.textContent="✦ "+p.name.replace(" · Grand Chariot","");
    const remaining=p.count-p.lit;
-   document.getElementById("skyRevealName").textContent=checkpoint.stage===1?"La constellation prend forme. Continue à l’illuminer.":remaining===1?"Plus qu’une étoile avant de la révéler.":"Plus que "+remaining+" étoiles avant de la révéler.";
+   document.getElementById("skyRevealName").textContent=checkpoint.stage===1?t('victory.shapeCopy'):t('victory.remaining',{count:remaining});
  }else if(!newlyCompleted){
-   k.textContent="QU\u00caTE ACCOMPLIE";
-   t.textContent=p.name;
-   document.getElementById("skyRevealName").textContent="Ta constellation et tes badges";
+   k.textContent=t('victory.questDone');
+   title.textContent=p.name;
+   document.getElementById("skyRevealName").textContent=t('victory.badges');
  }else{
-   k.textContent="NOUVELLE ÉTOILE";
-   t.textContent="Une nouvelle étoile s’allume";
+   k.textContent=t('victory.newStar');
+   title.textContent=t('victory.newStarTitle');
    document.getElementById("skyRevealName").textContent=starDisplayName(p,idx)+" · "+p.name;
  }
  let lines=p.edges.map(e=>{let on=e[0]<p.lit&&e[1]<p.lit,newLine=on&&(e[0]===idx||e[1]===idx);return '<line class="sky-line '+(on?'on ':'')+(newLine?'new-line':'')+'" x1="'+p.pts[e[0]][0]+'" y1="'+p.pts[e[0]][1]+'" x2="'+p.pts[e[1]][0]+'" y2="'+p.pts[e[1]][1]+'"/>'}).join("");
  let stars=p.pts.map((v,i)=>'<circle class="sky-star '+(i<p.lit?'on ':'')+(i===idx&&newlyCompleted?'new-star':'')+'" cx="'+v[0]+'" cy="'+v[1]+'" r="'+(i===idx?6:i<p.lit?4:3)+'"/>').join("");
- canvas.innerHTML='<svg class="sky-reveal-svg" viewBox="0 0 290 115">'+(astronomicalPrimarySvg({id:canonical?.quest.constellationId||CONTENT_CONSTELLATIONS[p.index]?.id},p.lit,p.count,newlyCompleted&&!upgrading?Math.max(0,p.lit-(canonical?1:after-beforeEarned)):p.lit)||lines+stars)+'</svg><div class="sky-reveal-progress">◔ '+p.lit+' / '+p.count+' étoiles'+(pendingStar?' · 1 en attente':'')+'</div>';o.hidden=false;
+ canvas.innerHTML='<svg class="sky-reveal-svg" viewBox="0 0 290 115">'+(astronomicalPrimarySvg({id:canonical?.quest.constellationId||CONTENT_CONSTELLATIONS[p.index]?.id},p.lit,p.count,newlyCompleted&&!upgrading?Math.max(0,p.lit-(canonical?1:after-beforeEarned)):p.lit)||lines+stars)+'</svg><div class="sky-reveal-progress">'+escapeSocialHtml(t('victory.progress',{lit:p.lit,count:p.count})+(pendingStar?' · '+t('victory.progressPending'):''))+'</div>';o.hidden=false;
  if(canonical?.quest.ordinal===1&&newlyCompleted)document.getElementById('skyRevealName').textContent=document.getElementById('successSub').textContent;
  const result=document.getElementById("skyRevealResults"),continueButton=document.getElementById("skyRevealContinue");
  const victory=document.getElementById("successOverlay");
@@ -4615,10 +7495,26 @@ function showSkyReveal(beforeEarned=null,checkpoint=null,canonical=null){
    setVictoryTime(document.getElementById("successTime")?.textContent||"");
    const record=document.getElementById('successRecord'),revealRecord=document.getElementById('skyRevealRecord');
    if(revealRecord){revealRecord.textContent=record?.textContent||'';revealRecord.hidden=record?.hidden!==false;revealRecord.classList.toggle('personal-record-new',!!record?.classList.contains('personal-record-new'))}
-   const slots=rewardSlots(lastRewardState||{});renderVictoryRewards(slots);
+   const slots=rewardSlots(lastRewardState||{},t);renderVictoryRewards(slots);
+   if(!syncPending&&playedQuest&&canonicalEntry&&!socialChallenge&&!learningReplayActive()){
+    const sharedVictory={
+     ordinal:playedQuest.ordinal,catalogueTotal:canonicalQuestList().length,constellation:canonicalEntry.label,
+     constellationId:canonicalEntry.id,lit:p.lit,count:p.count,adventure:adventureDisplayName(CONTENT_PACKS.find(pack=>pack.id===playedQuest.packId),t)||'',
+     time:document.getElementById("successTime").textContent,
+     badges:slots.filter(slot=>slot.key!=="star"&&slot.state==="new").map(slot=>slot.label)
+    };
+    // #932: ordinary quests keep « Défier »; « Partager ma réussite » is reserved
+    // for the victory that completes or fully masters an Adventure.
+    const achievement=adventureShareAchievement(playedQuest,{newlyCompleted,slots});
+    if(achievement){
+     const pack=CONTENT_PACKS.find(entry=>entry.id===playedQuest.packId);
+     shareResult.hidden=false;
+     shareResult.onclick=()=>lumenShare.result({...sharedVictory,milestone:achievement,constellations:pack?.constellationIds?.length||0,quests:canonicalScopeProgress(lumenProgress,{packId:playedQuest.packId}).total},shareResult);
+    }
+   }
    const rankingExpected=!(socialChallenge||learningReplayActive()||qaActive||!lumenUser);
    document.getElementById('skyRevealPerformance')?.classList.toggle('victory-performance-ranked',rankingExpected);
-   const rankTile=document.getElementById('skyRevealRank');if(rankTile){rankTile.hidden=!rankingExpected;rankTile.className='victory-rank victory-rank-pending';rankTile.textContent=rankingExpected?(syncPending?'Classement après confirmation':'Classement…'):''}
+   const rankTile=document.getElementById('skyRevealRank');if(rankTile){rankTile.hidden=!rankingExpected;rankTile.className='victory-rank victory-rank-pending';rankTile.textContent=rankingExpected?(t(syncPending?'ranking.afterConfirmation':'ranking.shortLoading')):''}
    // No rank, podium or rank reward before the server confirms the victory.
    if(syncPending)renderPendingSyncStatus();else document.getElementById('skyRevealSync')?.remove();
    victoryFacts={questId:activeQuest().id,newRecord:!!record?.classList.contains('personal-record-new'),remarkableBadges:remarkableRewards(slots),constellationCompleted};
@@ -4634,13 +7530,13 @@ function showSkyReveal(beforeEarned=null,checkpoint=null,canonical=null){
    }
    for(const [target,sourceId] of [["skyRevealNext","successNew"],["skyRevealSky","successSky"],["skyRevealShare","successShare"],["skyRevealRetry","successRetry"]]){
     const button=document.getElementById(target),original=document.getElementById(sourceId);
-    button.hidden=!!original?.hidden;
+    button.hidden=!!original?.hidden||(target==="skyRevealSky"&&filteredEnd);
     button.disabled=!!original?.disabled;button.title=original?.title||'';
     button.classList.toggle('remarkable',!!original?.classList.contains('remarkable'));
     button.onclick=()=>{if(target==="skyRevealShare"){original?.click();return}if(target==="skyRevealNext"&&adventurePending){const completed=adventurePending;adventurePending=null;closeUnifiedSkyReveal();original?.click();openJourneyMap();skyNavigation.showCompletion(completed);return}if(closeUnifiedSkyReveal())return;original?.click()};
    }
    // Pending: the same row stays in place; replay and challenge wait for the ACK.
-   if(syncPending)for(const id of ['skyRevealShare','skyRevealRetry']){const button=document.getElementById(id);button.disabled=true;button.title='Disponible après confirmation de la sauvegarde'}
+   if(syncPending)for(const id of ['skyRevealShare','skyRevealRetry']){const button=document.getElementById(id);button.disabled=true;button.title=t('results.victory.pendingShare')}
   }
  }
  if(!isNormalVictory)victoryFacts={questId:playedQuest?.id??null,newRecord:false,remarkableBadges:false,constellationCompleted};
@@ -4669,6 +7565,8 @@ function closeUnifiedSkyReveal(){
  o.querySelectorAll(".sky-bravo").forEach(x=>x.remove());
  document.querySelectorAll(".sky-spark").forEach(x=>x.remove());
  if(adventurePending){const completed=adventurePending;adventurePending=null;hideSuccess();openJourneyMap();skyNavigation.showCompletion(completed);return true}
+ // #1175: with a following chapter in the map, its announcement replaces « all available content finished ».
+ if(endgamePending&&maybeShowChapterTransition((canonicalActiveQuest??canonicalQuestForLegacy(levelIndex))?.constellationId??null)){endgamePending=false;return true}
  if(endgamePending){endgamePending=false;showEndgameCelebration();return true}
  return false;
 }
@@ -4684,8 +7582,9 @@ function navigateQuestReview(direction){
  if(!canBrowseQuestReview(host))return false;
  const current=questReview?.quest??canonicalQuestById(victoryFacts?.questId);
  if(!current||(questReview&&questReview.owner!==(lumenUser?.id??null)))return false;
- const target=reviewNeighbour(canonicalQuestList(),current.id,direction,reviewQuestAvailable);
- return !!target&&openQuestReview(target);
+ const competitionReturn=questReview?.competitionReturn??null;
+ const target=reviewNeighbour(canonicalQuestList(),current.id,direction,q=>reviewQuestAvailable(q)&&(!competitionReturn||questIsCompleted(lumenProgress,q.id)));
+ return !!target&&openQuestReview(target,{competitionReturn,filtered:questReview?.filtered??inBadgeJourney()});
 }
 bindReviewNavigation(document.getElementById('skyReveal'),{
  active:()=>canBrowseQuestReview(document.getElementById('skyReveal')),
@@ -4694,15 +7593,25 @@ bindReviewNavigation(document.getElementById('skyReveal'),{
 // Performance block of the shared victory surface filled from saved results only:
 // best time, saved badges and this quest's board (#695 review, #705 preview).
 // Every caller owns the whole block, never a previous screen's leftovers.
+// #932: from the confirmed progression only. Mastered: the Adventure is 100 %
+// mastered and this run just earned its quest's Maîtrise. Completed: the
+// Adventure is complete and this run is the quest's first completion.
+function adventureShareAchievement(quest,{newlyCompleted=false,slots=[]}={}){
+ if(!quest?.packId)return null;
+ return adventureShareMilestone(canonicalScopeProgress(lumenProgress,{packId:quest.packId}),{newlyCompleted,masteryNew:slots.some(slot=>slot.key==='mastery'&&slot.state==='new')});
+}
+function shareMilestone(celestial){return celestial==='constellation'?'constellation':/^(adventure|campaign)/.test(celestial||'')?'adventure':null}
 function fillSavedPerformance(quest,model){
+ const shareResult=document.getElementById('skyRevealShareResult');
+ shareResult.hidden=true;shareResult.onclick=null;
  document.getElementById('skyRevealResults').hidden=false;document.getElementById('skyRevealContinue').hidden=true;
  for(const id of ['skyRevealTime','skyRevealRewards'])document.getElementById(id).hidden=false;
  setVictoryTime(model.time);
- const record=document.getElementById('skyRevealRecord');if(record){record.textContent='';record.hidden=true;record.classList.remove('personal-record-new')}
+ const record=document.getElementById('skyRevealRecord');if(record){record.textContent=model.historicalTime||'';record.hidden=!record.textContent;record.classList.remove('personal-record-new')}
  renderVictoryRewards(model.slots);
  const rankingExpected=!(qaActive||!lumenUser);
  document.getElementById('skyRevealPerformance')?.classList.toggle('victory-performance-ranked',rankingExpected);
- const rankTile=document.getElementById('skyRevealRank');if(rankTile){rankTile.hidden=!rankingExpected;rankTile.className='victory-rank victory-rank-pending';rankTile.textContent=rankingExpected?'Classement…':''}
+ const rankTile=document.getElementById('skyRevealRank');if(rankTile){rankTile.hidden=!rankingExpected;rankTile.className='victory-rank victory-rank-pending';rankTile.textContent=rankingExpected?t('ranking.shortLoading'):''}
  victoryFacts={questId:quest.id,review:true,newRecord:false,remarkableBadges:false,constellationCompleted:false};
  const reason=document.getElementById('skyRevealChallengeReason');reason.hidden=true;reason.textContent='';
  document.getElementById('skyRevealFeedback').replaceChildren();
@@ -4713,30 +7622,36 @@ function setVictoryTime(text){
  const time=document.getElementById('skyRevealTime');if(!time)return;
  time.textContent=text;(time.closest('.sky-reveal-time')||time).classList.toggle('victory-time-note',!!text&&!/\d/.test(text));
 }
-function openQuestReview(quest){
- if(!quest||skyTourActive()||!reviewQuestAvailable(quest))return false;
+function openQuestReview(quest,{playReview=false,filtered=false,competitionReturn=null}={}){
+ if(!quest||!reviewQuestAvailable(quest))return false;
  victoryPresentation.clear();victoryCelebration.clear();celestialCelebration.clear();rankingView.clear();
- const quests=canonicalQuestList().filter(q=>q.constellationId===quest.constellationId);
+ const quests=canonicalConstellationQuests(quest.constellationId);
  const entry=CONTENT_CONSTELLATIONS.find(c=>c.id===quest.constellationId);
- const view=readQuestView(quest,lumenProgress,canonicalQuestList(),CONTENT_CONSTELLATIONS);
+ const view=readQuestView(quest,lumenProgress,(quest?canonicalConstellationQuests(quest.constellationId):[]),CONTENT_CONSTELLATIONS);
  const completed=questIsCompleted(lumenProgress,quest.id);
- const model=questReviewModel({quest,completed,badges:view.badges,record:questPerformanceRecord(quest,lumenProgress),lit:quests.filter(q=>questIsCompleted(lumenProgress,q.id)).length,count:quests.length,constellationName:entry?.label,format:formatDuration});
- questReview={quest,model,owner:lumenUser?.id??null};
+ const model=questReviewModel({quest,completed,badges:view.badges,record:questPerformanceRecord(quest,lumenProgress),lit:quests.filter(q=>questIsCompleted(lumenProgress,q.id)).length,count:quests.length,constellationName:entry?skyNavigation.displayName(entry):undefined,format:formatDuration,t});
+ questReview={quest,model,owner:lumenUser?.id??null,competitionReturn,filtered};
  const o=document.getElementById('skyReveal');
- document.getElementById('skyRevealKicker').textContent=model.kicker+' · '+(CONTENT_PACKS.find(p=>p.id===quest.packId)?.displayName||'');
+ document.getElementById('skyRevealKicker').textContent=model.kicker+' · '+(adventureDisplayName(CONTENT_PACKS.find(p=>p.id===quest.packId),t)||'');
  document.getElementById('skyRevealTitle').textContent=model.title;
  document.getElementById('skyRevealName').textContent=model.subtitle;
- document.getElementById('skyRevealCanvas').innerHTML='<svg class="sky-reveal-svg" viewBox="0 0 290 115">'+(astronomicalPrimarySvg({id:quest.constellationId},model.lit,model.count,model.lit)||'')+'</svg><div class="sky-reveal-progress">◔ '+model.lit+' / '+model.count+' étoiles</div>';
+ document.getElementById('skyRevealCanvas').innerHTML='<svg class="sky-reveal-svg" viewBox="0 0 290 115">'+(astronomicalPrimarySvg({id:quest.constellationId},model.lit,model.count,model.lit)||'')+'</svg><div class="sky-reveal-progress"></div>';
+ document.querySelector('#skyRevealCanvas .sky-reveal-progress').textContent=t('results.starProgress',{lit:model.lit,total:model.count});
  const rankingExpected=fillSavedPerformance(quest,model);
  // A challenge freezes a first success, so it is only offered after a victory.
  for(const id of ['skyRevealNext','skyRevealShare'])document.getElementById(id).hidden=true;
  const sky=document.getElementById('skyRevealSky'),retry=document.getElementById('skyRevealRetry');
- sky.hidden=false;sky.disabled=false;sky.textContent='✦ Mon ciel';sky.classList.remove('remarkable');sky.onclick=()=>{closeQuestReview();hideSuccess();openJourneyMap(false,{constellationId:quest.constellationId})};
- retry.hidden=false;retry.disabled=false;retry.textContent=completed?'↻ Rejouer':'Jouer →';retry.classList.remove('remarkable');
+ sky.hidden=false;sky.disabled=false;sky.textContent=t('results.mySky');sky.classList.remove('remarkable');sky.onclick=()=>{closeQuestReview();hideSuccess();openJourneyMap(false,{constellationId:quest.constellationId})};
+ retry.hidden=false;retry.disabled=false;retry.textContent=t(completed?'results.replay':'results.play');retry.classList.remove('remarkable');
  // Same replay entry as before #695, including the badge cooldown dialog.
- retry.onclick=()=>{if(!reviewQuestAvailable(quest))return;closeQuestReview();if(quest.legacyIndex===null)startCanonicalQuest(quest);else if(completed)startReplay(quest.legacyIndex);else startCelestialQuest(quest)};
+ retry.onclick=()=>{if(!reviewQuestAvailable(quest))return;if(competitionReturn)v2Rankings?.close();closeQuestReview();if(quest.legacyIndex===null)startCanonicalQuest(quest,{filtered});else if(completed)startReplay(quest.legacyIndex,filtered);else startCelestialQuest(quest,filtered)};
+ if(playReview)retry.onclick=()=>{
+  if(!reviewQuestAvailable(quest))return;
+  closeQuestReview();void openPlayReviewQuest(quest,{replay:true,filtered});
+ };
  o.classList.add('celestial-still','quest-review');o.dataset.victoryPhase='combined';o.hidden=false;o.tabIndex=-1;o.focus({preventScroll:true});
- if(rankingExpected){rankingView.show(quest,null,{review:true});rankingView.mount()}
+ if(competitionReturn){sky.textContent='‹ '+t('v2.compPickOther');sky.onclick=()=>{closeQuestReview();hideSuccess();competitionReturn()}}
+ if(rankingExpected){rankingView.show(quest,null,{review:true,readBoard:q=>readCompetitionPage({p_kind:'quest',p_id:q.id,p_grid_revision:q.gridRevision??0,p_scope:'general',p_offset:0,p_limit:13})});rankingView.mount()}
  if(completed)refreshReviewOfficialTime(quest);
  return true;
 }
@@ -4745,7 +7660,12 @@ async function refreshReviewOfficialTime(quest){
  if(qaActive||!owner||!officialTimingSupported(client))return;
  try{const {data,error}=await client.rpc('lumen_get_official_records',{p_quest_id:quest.id,p_grid_revision:quest.gridRevision??0});
   if(error||questReview!==review||lumenUser?.id!==owner||lumenSupabase!==client)return;
-  const label=recordLabel(data,formatDuration,quest.gridRevision??0);if(label)setVictoryTime(label);
+  const label=questRecordLabel(data,formatDuration,quest,t);if(label)setVictoryTime(label);
+  if(Number.isSafeInteger(quest.previousGridRevision)){
+   const historic=questReviewModel({quest,record:data,format:formatDuration,t}).historicalTime;
+   const record=document.getElementById('skyRevealRecord');
+   if(historic&&record){record.textContent=historic;record.hidden=false}
+  }
  }catch{}
 }
 function closeQuestReview(){
@@ -4758,10 +7678,10 @@ function closeQuestReview(){
 document.getElementById("skyRevealContinue").onclick=()=>{const completedReveal=document.getElementById("skyReveal").classList.contains("complete-celebration");if(closeUnifiedSkyReveal())return;document.getElementById("successOverlay").classList.add("show");if(completedReveal)setTimeout(maybeOfferAccount,450)};
 function renderXP(){
  const quest=canonicalActiveQuest??canonicalQuestForLegacy(levelIndex);
- const bonus=activeBonusChallenge(),milestone=canonicalQuestMilestone(quest),challenge=milestone||bonus;
+ const bonus=activeBonusChallenge(),milestone=canonicalQuestMilestone(quest),challenge=localizedChallenge(milestone||bonus);
  const box=document.getElementById("challengeBanner");if(!box)return;
  box.hidden=!challenge;
- if(challenge){const done=bonus&&lumenProgress.stars[bonus.id];document.getElementById("challengeTitle").textContent=challenge.title+(done?" · ★":"");document.getElementById("challengeCopy").textContent=done?"Bonus obtenu":challenge.copy}
+ if(challenge){const done=bonus&&lumenProgress.stars[bonus.id];document.getElementById("challengeTitle").textContent=challenge.title+(done?" · ★":"");document.getElementById("challengeCopy").textContent=done?t('challenge.bonusDone'):challenge.copy}
 }
 
 function refreshJourney(){awards();let sky=constellationProgress(),earned=skyStarsEarned(),completed=CONSTELLATIONS.slice(0,sky.index).length;
@@ -4770,35 +7690,34 @@ document.getElementById("progressText").textContent=completed+" constellation"+(
 let ss=document.getElementById("skySummary");if(ss)ss.textContent=sky.name.replace(" · Grand Chariot","")+" · "+sky.lit+"/"+sky.count+" ★";
 document.getElementById("journeyTitle").textContent=sky.name.replace(" · Grand Chariot","");
 document.getElementById("sectorProgress").textContent=sky.lit+"/"+sky.count+" étoiles · "+earned+"/"+SKY_TARGET+" dans le ciel";
-updateHintButton();renderXP();if(!document.getElementById("mapModal").hidden)skyNavigation.render();
+updateHintButton();renderXP();if(!document.getElementById("mapModal").hidden)renderMap();
 }
 
 function performanceIcon(type){const icons={autonomy:'<span aria-hidden="true">🧠</span>',speed:'<span aria-hidden="true">⚡</span>',noError:'<span aria-hidden="true">✓</span>',mastery:'<span aria-hidden="true">✦</span>'};return icons[type]||""}
 function questPerformanceBadges(quest){
- const view=readQuestView(quest,lumenProgress,canonicalQuestList(),CONTENT_CONSTELLATIONS),earned=view.badges;
- const eligibility=performanceEligibility(view.ordinal-1,Math.max(canonicalScopeProgress(lumenProgress).completed,view.ordinal));
- const badges=[{cls:"autonomy",key:"autonomy",label:"Autonomie"},{cls:"speed",key:"speed",label:"Rapidité"},{cls:"no-error",key:"noError",label:"Sans erreur"},{cls:"mastery",key:"mastery",label:"Maîtrise"}];
+ const view=readQuestView(quest,lumenProgress,quest?canonicalConstellationQuests(quest.constellationId):[],CONTENT_CONSTELLATIONS),earned=view.badges;
+ const badges=[{cls:"autonomy",key:"autonomy",label:t('results.autonomy')},{cls:"speed",key:"speed",label:t('results.speed')},{cls:"no-error",key:"noError",label:t('results.noError')},{cls:"mastery",key:"mastery",label:t('results.mastery')}];
  const status="";
-  return '<span class="performance-grid" aria-label="Performance">'+badges.map(x=>{const got=!!earned[x.key],state=got?" obtenu":" non obtenu";return '<span class="performance-slot '+x.cls+(got?' earned':'')+'" title="'+x.label+state+'" aria-label="'+x.label+state+'">'+(got?performanceIcon(x.key):'')+'</span>'}).join("")+'</span>'+status
+  return '<span class="performance-grid" aria-label="Performance">'+badges.map(x=>{const got=!!earned[x.key],label=t(got?'badge.obtained':'badge.missing',{badge:x.label});return '<span class="performance-slot '+x.cls+(got?' earned':'')+'" title="'+label+'" aria-label="'+label+'">'+performanceIcon(x.key)+'</span>'}).join("")+'</span>'+status
 }
 function performanceBadges(i){return questPerformanceBadges(canonicalQuestForLegacy(i))}
 function canonicalPerformanceBadges(questId){
- return questPerformanceBadges(canonicalQuestList().find(q=>q.id===questId));
+ return questPerformanceBadges(canonicalQuestById(questId)??undefined);
 }
-function launchReplay(i){if(skyTourActive()||!questIsAccessible(i))return;leavePendingVictoryForNavigation();if(["COMPLETED","ABANDONED"].includes(attemptEngine.snapshot()?.state))attemptEngine.clear();canonicalActiveQuest=null;levelIndex=i;replayMode=true;document.getElementById("mapModal").hidden=true;document.getElementById("undo").disabled=false;document.getElementById("hint").disabled=false;document.getElementById("autoCross").disabled=false;loadPuzzle();usedHintThisGame=false;refreshJourney()}
-function startReplay(i){
+function launchReplay(i,filtered=false){if(!questIsAccessible(i))return;leavePendingVictoryForNavigation();if(["COMPLETED","ABANDONED"].includes(attemptEngine.snapshot()?.state))attemptEngine.clear();canonicalActiveQuest=null;levelIndex=i;replayMode=true;document.getElementById("mapModal").hidden=true;document.getElementById("undo").disabled=false;document.getElementById("hint").disabled=false;document.getElementById("autoCross").disabled=false;loadPuzzle(null,filtered);usedHintThisGame=false;refreshJourney()}
+function startReplay(i,filtered=false){
  if(!lumenProgress.solved[i])return;
- const remaining=badgeCooldownRemaining(questPerformanceRecord(canonicalQuestForLegacy(i),lumenProgress));
- if(!remaining){launchReplay(i);return}
- showReplayCooldown(canonicalQuestForLegacy(i),()=>launchReplay(i));
+ const remaining=questCooldownRemaining(canonicalQuestForLegacy(i));
+ if(!remaining){launchReplay(i,filtered);return}
+ showReplayCooldown(canonicalQuestForLegacy(i),()=>launchReplay(i,filtered));
 }
 function showReplayCooldown(quest,launch){
- const remaining=badgeCooldownRemaining(questPerformanceRecord(quest,lumenProgress));
+ const remaining=questCooldownRemaining(quest);
  const modal=document.getElementById("replayCooldownModal");
  if(!modal)return;
  const cancel=document.getElementById("replayCooldownCancel"),play=document.getElementById("replayCooldownPlay");
  const delay=document.getElementById("replayCooldownDelay");
- delay.textContent=badgeCooldownLabel(remaining)+". Tu pourras alors tenter de gagner de nouveaux badges.";
+ delay.textContent=remaining?t('badges.replayDelay',{wait:localizedBadgeCooldown(remaining)}):t('badges.replayReady');
  const close=()=>{modal.hidden=true;document.removeEventListener("keydown",onKey);cancel.onclick=null;play.onclick=null};
  const onKey=e=>{if(e.key==="Escape"){e.preventDefault();close()}else if(e.key==="Tab"){const target=e.shiftKey?cancel:play;if(document.activeElement===(e.shiftKey?cancel:play)){e.preventDefault();(e.shiftKey?play:cancel).focus()}}};
  cancel.onclick=()=>{close();document.getElementById("closeMap")?.focus()};
@@ -4806,58 +7725,110 @@ function showReplayCooldown(quest,launch){
  document.addEventListener("keydown",onKey);
  modal.hidden=false;cancel.focus();
 }
-function renderMap(){
+function updateQuestBadgeCompletion(card,quest){
+ card.dataset.badgesComplete=String(!questHasMissingBadges(lumenProgress,quest));
+}
+// #1084: at most two contextual hints, once per account (intro flags), never over the
+// grid, a victory or a dialog; only Mon ciel (detail: badges) or Mon ciel / Jouer home
+// with today's challenge still to play (daily). Presentation only.
+const V2_HINT_FLAGS={badges:'badgesHintSeen',daily:'dailyHintSeen'};
+const v2Hints=createV2Hints({document,t,
+ seen:kind=>!!lumenProgress?.[V2_HINT_FLAGS[kind]],
+ markSeen:kind=>{if(!lumenProgress||lumenProgress[V2_HINT_FLAGS[kind]])return;lumenProgress[V2_HINT_FLAGS[kind]]=1;saveLumenProgress()}});
+let v2HintsQueued=false,v2HintNodes=new WeakSet();
+function observeForV2Hints(node,options){if(node&&!v2HintNodes.has(node)){v2HintNodes.add(node);new MutationObserver(syncV2Hints).observe(node,options)}}
+function syncV2Hints(){
+ // The bar and the V2 sky may be built after boot: observed on first sight.
+ observeForV2Hints(document.getElementById('v2Nav'),{subtree:true,attributes:true,attributeFilter:['class']});
+ observeForV2Hints(document.getElementById('v2Sky'),{attributes:true,attributeFilter:['data-mode','hidden']});
+ if(v2HintsQueued)return;v2HintsQueued=true;
+ requestAnimationFrame(()=>{
+  v2HintsQueued=false;
+  if(!v2Shell.active()){v2Hints.remove();return}
+  const map=document.getElementById('mapModal'),sky=document.getElementById('v2Sky'),home=document.getElementById('v2PlayHome');
+  const skyShown=!!map&&!map.hidden,homeShown=isV2Visible(home);
+  const blocked=[...document.querySelectorAll('[role="dialog"],[role="alertdialog"]')].some(node=>node.id!=='mapModal'&&node.id!=='v2PlayHome'&&isV2Visible(node)&&node.getClientRects().length>0);
+  const anySolved=solvedCount()>0||Object.values(lumenProgress?.canonicalQuestState||{}).some(q=>q?.solved);
+  // #1241: the Mon ciel help is never stacked with another hint, and the badges hint
+  // waits for a later visit once the help is closed.
+  if(!skyShown)skyGuideClosedThisVisit=false;
+  if(skyShown&&(document.getElementById('v2SkyGuide')||skyGuideClosedThisVisit)){v2Hints.remove();return}
+  // #1303: nor with the help of « Compléter mon ciel ».
+  if(skyShown&&v2Sky?.completing()){v2Hints.remove();return}
+  const badgesButton=skyShown&&anySolved&&['detail','compact'].includes(sky?.dataset.mode)?sky.querySelector('.v2-detail-badges'):null;
+  const dailyTab=skyShown||homeShown?document.querySelector('#v2Nav [data-v2-tab="rankings"].has-daily'):null;
+  v2Hints.sync({badgesButton,dailyTab,blocked});
+ });
+}
+function renderMap(){if(typeof syncV2Hints==="function")Promise.resolve().then(syncV2Hints);
  maybeShowStreakLoss();
  // Refresh the streak from the same live daily state used by its help dialog.
  // Previously this card retained the initial 0 until another daily event fired.
  renderDaily();
- skyNavigation.render();const puzzleGrid=document.getElementById("puzzleGrid");
- puzzleGrid.innerHTML="";let range=mapConstellationRange(mapConstellation)||constellationGridRange(mapConstellation);for(const [offset,i] of range.quests.entries()){let solved=!!lumenProgress.solved[i],current=i===currentQuestPosition()&&questIsAccessible(i),b=document.createElement("button"),pos=offset+1,meta=performanceBadges(i);b.className="puzzle-card"+(solved?" done":"")+(current?" current":"")+(!solved&&!current?" locked":"")+(solved&&badgeCooldownRemaining(lumenProgress.performances?.[i])?" badge-on-cooldown":"");b.innerHTML=solved?meta:(current?'<span class="puzzle-new-icon">✦</span><span class="puzzle-new-label">Nouvelle</span><span class="puzzle-new-number">Quête '+pos+'</span>':'<span class="puzzle-lock-only" aria-hidden="true">🔒</span>');b.title=solved?"Rejouer la quête "+pos+" pour améliorer ta performance":current?"Nouvelle quête disponible · quête "+pos:"Quête "+pos+" · verrouillée";b.onclick=()=>{if(solved&&questIsAccessible(i)){startReplay(i);return}if(!current)return;canonicalActiveQuest=null;levelIndex=i;replayMode=false;document.getElementById("mapModal").hidden=true;loadPuzzle();refreshJourney()};puzzleGrid.appendChild(b)}
+ renderPlayReviewStatus();
+ skyNavigation.render();
+ // #1081 PR 2: guarded so extracted test sandboxes without the V2 shell stay valid.
+ if(typeof v2Shell!=='undefined'&&v2Shell.active())ensureV2Sky()?.show(true);else if(typeof v2Sky!=='undefined')v2Sky?.show(false);
+ const puzzleGrid=document.getElementById("puzzleGrid");
+ puzzleGrid.innerHTML="";let range=mapConstellationRange(mapConstellation)||constellationGridRange(mapConstellation);for(const [offset,i] of range.quests.entries()){let solved=!!lumenProgress.solved[i],current=i===currentQuestPosition()&&questIsAccessible(i),b=document.createElement("button"),pos=offset+1,meta=performanceBadges(i);b.className="puzzle-card"+(solved?" done":"")+(current?" current":"")+(!solved&&!current?" locked":"")+(solved&&badgeCooldownRemaining(lumenProgress.performances?.[i])?" badge-on-cooldown":"");b.innerHTML=solved?meta:(current?'<span class="puzzle-new-icon">✦</span><span class="puzzle-new-label">'+t('map.new')+'</span><span class="puzzle-new-number">'+t('map.quest',{number:pos})+'</span>':'<span class="puzzle-lock-only" aria-hidden="true">🔒</span>');b.title=solved?t('map.replayQuest',{number:pos}):current?t('map.newQuest',{number:pos}):t('map.questStatus',{number:pos,status:t('map.locked')});b.onclick=()=>{if(solved&&questIsAccessible(i)){startReplay(i);return}if(!current)return;canonicalActiveQuest=null;levelIndex=i;replayMode=false;document.getElementById("mapModal").hidden=true;loadPuzzle();refreshJourney()};puzzleGrid.appendChild(b)}
  // Use the same canonical quest collection as the cockpit. Historic range.quests
  // omits inserted grids, which previously left Grande Ourse at only six cards.
  const mappedConstellation=skyNavigation.selectedConstellation()||CONTENT_CONSTELLATIONS[mapConstellation];
  if(mappedConstellation){
-  const canonicalCards=canonicalQuestList().filter(q=>q.constellationId===mappedConstellation.id);
+  const canonicalCards=canonicalConstellationQuests(mappedConstellation.id);
   if(canonicalCards.length){
    puzzleGrid.replaceChildren();
    for(const [offset,quest] of canonicalCards.entries()){
     const legacy=quest.legacyIndex;
     const solved=legacy!==null?!!lumenProgress.solved?.[legacy]:!!lumenProgress.canonicalQuestState?.[quest.id]?.solved;
-    const available=legacy===null?canonicalQuestAvailable(quest):questIsAccessible(legacy);
+    const access=mapQuestAccess(quest),available=access.status==='ready';
+    const review=available&&playReviewNavigation.available();
+    const resume=review&&hasPlayReviewAttempt(localStorage,attemptEngine.storageKey,lumenUser.id,playReviewAttemptId(quest));
     const button=document.createElement("button");
     button.type="button";
-    button.className="puzzle-card"+(solved?" done":"")+(available&&!solved?" current":"")+(!available&&!solved?" locked":"")+(solved&&badgeCooldownRemaining(questPerformanceRecord(quest,lumenProgress))?" badge-on-cooldown":"");
+    button.className="puzzle-card"+(solved?" done":"")+(available&&!solved?" current":"")+(!available&&!solved?" locked":"")+(solved&&questCooldownRemaining(quest)?" badge-on-cooldown":"");
     button.dataset.questId=quest.id;
-    const access=canonicalCampaignQuestDecision(quest,navigationProgress(),{
-     entitlements:adventureAccessEntitlements(),entitlementsState:adventureEntitlementsState(),attempt:campaignAccessAttempt(),signedIn:qaActive||!!lumenUser,cloudReady:qaActive||cloudProfileReady,...offlineQuestAccessContext()
-    });
+    button.dataset.questNumber=quest.ordinal;
+    updateQuestBadgeCompletion(button,quest);
     const lockReason=canonicalQuestLockReason(quest,access);
     // Completion is preserved evidence; a temporary action hold is not a lost win.
-    const status=solved?(available?'terminée, rejouable':'terminée · '+lockReason):available?'disponible':lockReason;
-    button.title='Quête '+quest.ordinal+' · '+status;
-     button.innerHTML=legacy!==null&&solved?performanceBadges(legacy):solved?canonicalPerformanceBadges(quest.id):available?'<span class="puzzle-new-icon">✦</span><span class="puzzle-new-label">Nouvelle</span><span class="puzzle-new-number">Quête '+quest.ordinal+'</span>' :'<span class="puzzle-lock-only" aria-hidden="true">🔒</span>';
-     button.setAttribute("aria-label",`Quête ${quest.ordinal} · ${status}`);
+    const status=resume?t('map.resumeStatus'):solved?(available?t('map.replayable'):t('map.completedWithReason',{reason:lockReason})):available?t('map.available'):lockReason;
+    button.title=t('map.questStatus',{number:quest.ordinal,status});
+     button.innerHTML=legacy!==null&&solved?performanceBadges(legacy):solved?canonicalPerformanceBadges(quest.id):available?'<span class="puzzle-new-icon">✦</span><span class="puzzle-new-label">'+(resume?t('map.resume'):t('map.new'))+'</span><span class="puzzle-new-number">' + t('map.quest',{number:quest.ordinal}) + '</span>' :'<span class="puzzle-lock-only" aria-hidden="true">🔒</span>';
+     button.setAttribute("aria-label",button.title);
     const needsAccount=access.status==='auth-required';
     button.disabled=!available&&!needsAccount;
     if(needsAccount){
      button.classList.add('account-required');
-     button.title+=' · Créer un compte gratuit pour continuer';
+     button.title+=' · '+t('map.accountRequired');
      button.setAttribute('aria-label',button.title);
      button.onclick=()=>maybeOfferAccount();
     }
     if(available)button.onclick=()=>{
-     if(skyTourActive())return;
-     if(solved){openQuestReview(quest);return}
-     if(legacy===null){startCanonicalQuest(quest);return}
+     const filtered=badgeFilterActive();
+     if(review){void openPlayReviewQuest(quest,{resume,filtered});return}
+     if(!celestialQuestAvailable(quest))return;
+     if(solved){openQuestReview(quest,{filtered});return}
+     if(legacy===null){startCanonicalQuest(quest,{filtered});return}
      canonicalActiveQuest=null;levelIndex=legacy;replayMode=false;
-     document.getElementById("mapModal").hidden=true;loadPuzzle();refreshJourney();
+     document.getElementById("mapModal").hidden=true;loadPuzzle(null,filtered);refreshJourney();
     };
     puzzleGrid.appendChild(button);
    }
   }
  }
+ skyNavigation.refreshQuestBadgeFilter();
  if(mappedConstellation&&verifiedAstronomicalFigure(mappedConstellation)){renderCanonicalSky(mappedConstellation);return}
- if(range.generated){const summary=generatedMapSummary(mapConstellation,lumenProgress.solved);const skyCard=document.getElementById("skyCard");if(skyCard&&summary)skyCard.textContent=summary.name+" · "+summary.completed+"/"+summary.total+" quêtes · "+generatedAdventureRewards(lumenProgress.solved).stars+" ★";}else renderSky(mapConstellation)
+ if(range.generated){const summary=generatedMapSummary(mapConstellation,lumenProgress.solved);const skyCard=document.getElementById("skyCard");if(skyCard&&summary)skyCard.textContent=t('map.summary',{name:summary.name,done:summary.completed,total:summary.total,stars:generatedAdventureRewards(lumenProgress.solved).stars});}else renderSky(mapConstellation)
+}
+// #1122: re-renders the V2 detail only when a row's hourglass state changed.
+function refreshV2CooldownRows(){
+ if(!v2Shell.active()||!v2Sky?.activeConstellation())return;
+ const changed=[...document.querySelectorAll('#v2Sky .v2-quest-row')].some(row=>{
+  const quest=canonicalQuestById(row.dataset.questId);
+  return quest&&(row.dataset.state==='solved'&&questCooldownRemaining(quest)>0)!==!!row.querySelector('.v2-quest-cooldown');
+ });
+ if(changed){const top=v2Sky.root.scrollTop;v2Sky.render();v2Sky.root.scrollTop=top}
 }
 // Refresh cooldown icons while Mon ciel is visible; no additional gameplay scroll.
 let badgeCooldownRefreshTimer=null;
@@ -4870,33 +7841,46 @@ function startBadgeCooldownRefresh(){
    const quest=quests.find(q=>q.id===card.dataset.questId);
    if(!quest)return;
    const view=readQuestView(quest,lumenProgress,quests,CONTENT_CONSTELLATIONS);
+   updateQuestBadgeCompletion(card,quest);
    if(!view.solved)return;
-   card.classList.toggle('badge-on-cooldown',badgeCooldownRemaining(questPerformanceRecord(quest,lumenProgress))>0);
+   card.classList.toggle('badge-on-cooldown',questCooldownRemaining(quest)>0);
    const html=view.legacyIndex===null?canonicalPerformanceBadges(view.id):performanceBadges(view.legacyIndex);
    if(card.innerHTML!==html)card.innerHTML=html;
   });
+  skyNavigation.refreshQuestBadgeFilter();
+  // #1122: the V2 rows show the same window (hourglass); re-rendered only when it changes.
+  if(typeof refreshV2CooldownRows==='function')refreshV2CooldownRows();
  },15000);
 }
-function openJourneyMap(focusSky=false,{detail=false,advanceOnClose=false,learningTour=false,questIndex=null,constellationId=null}={}){
- learningTour=learningTour||firstLearningSkyVisit();
- const explicitIndex=Number.isInteger(questIndex);
+// #1255: the chapter list sits in the V2 header, or at the top of Mon ciel when the header
+// is too narrow to show the chapter name, or covered by the QA banner.
+function skyChapterInHeader(){return !qaActive&&matchMedia('(min-width:600px)').matches}
+function openJourneyMap(focusSky=false,{detail=false,advanceOnClose=false,questIndex=null,constellationId=null,keepChapterPreview=false}={}){void refreshDailyEntry();
+ // #1175: the admin preview of Chapter II ends with the next ordinary opening of Mon ciel.
+ if(chapterPreview&&!keepChapterPreview){chapterPreview=false;mapCatalogueOverride=null}
+ const explicitIndex=Number.isInteger(questIndex),explicitConstellation=!!constellationId;
+ if(playReviewReturn&&!explicitIndex&&playReviewReturn.questId===activeQuest()?.id&&
+    playReviewReturn.generation===cloudHydrationGeneration)detail=true;
  if(!constellationId&&!explicitIndex)constellationId=activeQuest()?.constellationId??null;
  const skyQuestIndex=explicitIndex?questIndex:levelIndex;
  mapConstellation=constellationId?CONTENT_CONSTELLATIONS.findIndex(c=>c.id===constellationId):-1;
  if(mapConstellation<0)mapConstellation=CONTENT_CONSTELLATIONS.findIndex(c=>c.questIndices.includes(skyQuestIndex));
  if(mapConstellation<0)mapConstellation=chapterForGrid(skyQuestIndex);
  const modal=document.getElementById("mapModal");modal.hidden=false;
+ playReviewNavigation.clear();
  skyNavigation.open({detail,questIndex:skyQuestIndex,constellationId});
+ if(typeof v2Shell!=='undefined'&&v2Shell.active())ensureV2Sky()?.enter(skyNavigation.selectedConstellation()?.id??constellationId,{explicit:explicitConstellation||explicitIndex,detail});
  renderMap();startBadgeCooldownRefresh();
- const tour=document.getElementById("skyTour");document.getElementById("closeMap").disabled=learningTour;
- if(tour)tour.hidden=!learningTour;
- if(learningTour){skyTourStep=0;requestAnimationFrame(renderSkyTourStep)}else clearSkyTourFocus();
  modal.dataset.advanceOnClose=advanceOnClose&&!!lumenProgress.solved[levelIndex]?"1":"";
  const attemptMask=document.getElementById("attemptMask");if(attemptMask)attemptMask.hidden=true;
- document.getElementById(learningTour?"skyTourNext":"closeMap").focus();
+ document.getElementById("closeMap").focus();
+ void refreshPlayReviewMap();
+ // #1175: also reaches players who had finished the chapter before the next one existed.
+ maybeShowChapterTransition();
+ void maybeShowPlayInvitation();
 }
 
-const performanceLegend=document.getElementById("performanceLegend"),badgeRulesModal=document.getElementById("badgeRulesModal"),closeBadgeRules=document.getElementById("closeBadgeRules");function openBadgeRules(){if(badgeRulesModal){badgeRulesModal.hidden=false;closeBadgeRules&&closeBadgeRules.focus()}}function hideBadgeRules(){if(badgeRulesModal){badgeRulesModal.hidden=true;performanceLegend&&performanceLegend.focus()}}if(performanceLegend){performanceLegend.onclick=openBadgeRules;performanceLegend.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openBadgeRules()}}}if(closeBadgeRules)closeBadgeRules.onclick=hideBadgeRules;if(badgeRulesModal)badgeRulesModal.onclick=e=>{if(e.target===badgeRulesModal)hideBadgeRules()};document.addEventListener("keydown",e=>{if(e.key==="Escape"&&badgeRulesModal&&!badgeRulesModal.hidden)hideBadgeRules()});
+const performanceLegend=document.getElementById("performanceLegend"),badgeRulesModal=document.getElementById("badgeRulesModal"),closeBadgeRules=document.getElementById("closeBadgeRules");let badgeRulesReturn=null;function openBadgeRules(origin){v2Hints?.dismiss('badges');if(badgeRulesModal){badgeRulesReturn=origin instanceof Element?origin:null;badgeRulesModal.hidden=false;closeBadgeRules&&closeBadgeRules.focus()}}function hideBadgeRules(){if(badgeRulesModal){badgeRulesModal.hidden=true;const back=badgeRulesReturn?.isConnected?badgeRulesReturn:performanceLegend;badgeRulesReturn=null;back&&back.focus({preventScroll:true})}}if(performanceLegend){performanceLegend.onclick=openBadgeRules;performanceLegend.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openBadgeRules()}}}if(closeBadgeRules)closeBadgeRules.onclick=hideBadgeRules;if(badgeRulesModal)badgeRulesModal.onclick=e=>{if(e.target===badgeRulesModal)hideBadgeRules()};document.addEventListener("keydown",e=>{if(e.key==="Escape"&&badgeRulesModal&&!badgeRulesModal.hidden)hideBadgeRules()});
 function bindOutsideDefault(id,action){
  const o=document.getElementById(id);if(!o)return;
  o.addEventListener("click",e=>{if(e.target!==o)return;e.preventDefault();action()});
@@ -4906,10 +7890,10 @@ function dismissPushLater(){const o=document.getElementById("pushOptin");if(!o||
 function continueSkyReveal(){if(questReview){document.getElementById('skyRevealSky').click();return}document.getElementById("skyRevealContinue")?.click()}
 function startQuestFromOverlay(){document.getElementById("questGo")?.click()}
 function closeAutonomyOverlay(){finishAutonomyChoice(false);resumeGameClock()}
-function closeMapOverlay(){const o=document.getElementById("mapModal");if(!o)return;if(!document.getElementById("skyTour").hidden&&skyTourStep<SKY_TOUR_STEPS.length-1)return;const advance=o.dataset.advanceOnClose==="1";o.hidden=true;const tour=document.getElementById("skyTour");if(tour)tour.hidden=true;o.dataset.advanceOnClose="";if(advance){advanceToNextPuzzle();return}updateAttemptUI();document.getElementById("openSky").focus()}
+function closeMapOverlay(){const o=document.getElementById("mapModal");if(!o)return;const advance=o.dataset.advanceOnClose==="1";o.hidden=true;o.dataset.advanceOnClose="";if(advance){advanceToNextPuzzle();return}updateAttemptUI();document.getElementById("openSky").focus()}
 function setupOutsideDefaults(){
  const successOverlay=document.getElementById("successOverlay");
- if(successOverlay)successOverlay.addEventListener("click",e=>{if(e.target!==successOverlay)return;e.preventDefault();if(learningSkyDiscoveryRequired())return;handleSuccessAdvance()});
+ if(successOverlay)successOverlay.addEventListener("click",e=>{if(e.target!==successOverlay)return;e.preventDefault();handleSuccessAdvance()});
  bindOutsideDefault("skyReveal",continueSkyReveal);
  bindOutsideDefault("questStart",startQuestFromOverlay);
  bindOutsideDefault("autonomyOverlay",closeAutonomyOverlay);
@@ -4922,7 +7906,6 @@ function setupOutsideDefaults(){
  const tutorial=document.getElementById("tutorialOverlay");
  if(tutorial)tutorial.addEventListener("click",e=>{if(e.target!==tutorial)return;let seen=false;try{seen=localStorage.getItem(qaActive?"lumenQaTutorialSeen":"lumenTutorialSeen")==="1"}catch(_){}if(seen)closeTutorial(false)});
 }
-const skyTourNext=document.getElementById("skyTourNext");if(skyTourNext)skyTourNext.onclick=advanceSkyTour;
 const endgameBadges=document.getElementById("endgameBadges"),endgameSky=document.getElementById("endgameSky");
 if(endgameBadges)endgameBadges.onclick=()=>closeEndgameToSky(false);
 if(endgameSky)endgameSky.onclick=()=>closeEndgameToSky(true);
@@ -4937,56 +7920,140 @@ const badgeUnlockOk=document.getElementById("badgeUnlockOk");if(badgeUnlockOk)ba
 const autonomyTry=document.getElementById("autonomyTry"),autonomyKeep=document.getElementById("autonomyKeep");
 if(autonomyTry)autonomyTry.onclick=()=>{finishAutonomyChoice(false);resumeGameClock()};
 if(autonomyKeep)autonomyKeep.onclick=()=>{finishAutonomyChoice(true);resumeGameClock()};
+// #921: one shared Lumen confirmation for player decisions (created on first use).
+let lumenConfirmDialog=null;
+function lumenConfirm(){return lumenConfirmDialog??=createLumenDialog(document.getElementById("lumenConfirm"))}
 document.getElementById("new").onclick=()=>{
   if(celebrated)return;
-  if(!confirm(socialChallenge?"Réinitialiser la grille ? Dans un défi, le chrono, les aides et les erreurs restent comptabilisés.":"Réinitialiser la grille ? Tu repars sur un nouvel essai pour les badges : chrono, aides et erreurs sont remis à zéro."))return;
+  // #921: in-game confirmation instead of the native « lumen.nopuna.fr indique » box.
+  // Cancelling keeps the board untouched; the reset applies to the attempt shown now.
+  const shownQuest=activeQuest()?.id,shownAttempt=attemptEngine.snapshot()?.attemptId;
+  lumenConfirm().open({title:t("board.resetTitle"),copy:t("board.resetCopy"),cancel:t("board.resetKeep"),confirm:t("board.resetYes"),returnFocus:document.getElementById("new"),
+   onConfirm:()=>{if(celebrated||activeQuest()?.id!==shownQuest||attemptEngine.snapshot()?.attemptId!==shownAttempt)return;resetBoardMarks()}});
+};
+// #851 / #36: one rule in every mode. A new run is "Rejouer la quête".
+function resetBoardMarks(){
   hideSuccess();
-  const resetSnapshot=attemptEngine.snapshot();trackAttemptEvent("attempt_reset",{reason:"manual",next_run_index:(Number(resetSnapshot?.resetCount)||0)+2});
+  const resetSnapshot=attemptEngine.snapshot();trackAttemptEvent("attempt_reset",{reason:"manual",reset_index:(Number(resetSnapshot?.resetCount)||0)+1});
   halfRewardShown=false;lastPlacedCount=0;
   state=Array.from({length:n},()=>Array(n).fill(0));hist=[];clearHintDisplay();hintStage=0;hintFocus=null;msg.textContent="";
-  if(!socialChallenge){usedHintThisGame=false;hintUsesThisGame=0;mistakesThisGame=0;verifyUsesThisGame=0;verifyPending=null;questFailed=false;updateHintButton();updateVerifyButton()}
-  attemptEngine.reset(state,socialChallenge?{}:{qualifying:!!resetSnapshot?.qualifying||currentBadgeQualification()});updateBadgeQualificationStatus();
-  if(!socialChallenge)trackAttemptEvent("attempt_run_started",{trigger:"reset"});
+  if(!socialChallenge){verifyPending=null;updateHintButton();updateVerifyButton()}
+  attemptEngine.reset(state);updateBadgeQualificationStatus();
   render();clock();refreshJourney();
-};
+}
 document.getElementById("learningCoachDismiss").onclick=()=>{learningTip=null;updateScriptedLearning()};
 document.getElementById("learningCoachNext").onclick=advanceLearningIntro;
  const learningSkip=document.getElementById("learningSkip");if(learningSkip)learningSkip.onclick=()=>{if(learningReplayActive()&&tutorialCompletedProof())finishLearningReplay();else skipFirstGridGuidance()};
 document.addEventListener("click",handleLearningTap,true);
 // Start after campaign data are initialized. A deep-linked social challenge resolves its
 // server snapshot before the board is created so campaign progression is never mutated.
-setupMobileAuth();setupTutorial();setupOutsideDefaults();setupQaMode();
+setupMobileAuth();setupTutorial();setupOutsideDefaults();setupQaMode();setupGameLocaleSetting();
 async function bootGame(){
- await bootstrapSocialChallenge();restoreCanonicalCampaignAttempt();init();refreshJourney();
+ const loadingDaily=!!document.documentElement.dataset.dailyBoot;
+ const intro=document.getElementById('dailyIntro');
+ if(loadingDaily){
+  // #1034: a device that remembers a played challenge waits for the day's answer before
+  // showing the presentation, so that a challenge already played never flashes it.
+  let played=false;try{played=!!localStorage.getItem(DAILY_DONE_KEY)}catch{}
+  document.getElementById('dailyIntroStatus').textContent=t('daily.load');intro.hidden=played;
+  document.getElementById('dailyLeave').onclick=()=>{stripDailyUrl();location.reload()};
+ }
+ try{
+  const daily=await bootstrapDailyChallenge();
+  if(loadingDaily&&!daily&&(previewDay||new URL(location.href).searchParams.has('daily')))throw Error();
+  if(!daily)await bootstrapSocialChallenge();restoreCanonicalCampaignAttempt();init();void refreshDailyEntry();void retryPendingDaily();refreshJourney();
+ }catch(error){
+  if(!loadingDaily)throw error;
+  document.getElementById('dailyIntroStatus').textContent=t('daily.errorUnavailable');intro.hidden=false;
+  return;
+ }
+ if(loadingDaily){
+  if(socialChallenge?.discovery)intro.hidden=true;
+  document.querySelector('.app').inert=false;delete document.documentElement.dataset.dailyBoot;
+ }
+ if(previewDay){
+  window.lumenStudioView=view=>{
+   if(view==='sky'){leaveDailyToSky();return}
+   if(view!=='victory'||!socialChallenge?.discovery||celebrated)return;
+   activeQuest().sol.forEach((column,row)=>{state[row][column]=2});
+   render();
+   if(!celebrated)celebrateSocialChallengeSuccess();
+  };
+  window.lumenStudioView(new URL(location.href).searchParams.get('studioView'));
+  return;
+ }
  try{
   const first=canonicalQuestList()[0],entry=CONTENT_CONSTELLATIONS.find(c=>c.id===first.constellationId);
   const figureSvg=astronomicalReferenceSvg(entry);
   if(figureSvg){
-   firstWelcome=createFirstWelcome({document,window,figureSvg,
+   firstWelcome=createFirstWelcome({document,window,figureSvg,t,
     contextKey:()=>JSON.stringify([lumenUser?.id??null,activeQuest().id,attemptEngine.snapshot()?.attemptId]),
     onReplayStart:()=>pauseGameClock(),
     onReturn:({replay,origin})=>{
      updateAttemptUI();
-     if(replay){(origin?.isConnected&&!origin.closest('[hidden]')?origin:document.getElementById('tutorialHelp'))?.focus();return}
+     if(replay){(origin?.isConnected&&!origin.closest('[hidden]')?origin:document.getElementById('mobileAccount'))?.focus();return}
      const target=document.getElementById('learningCoachNext');
      if(target&&!target.hidden)target.focus();else document.getElementById('attemptMask')?.focus();
     }});
-   if(firstWelcomeEligible&&!socialChallenge&&!lumenUser&&activeQuest().id===first.id)firstWelcome.show();
+   if(firstWelcomeEligible&&!socialChallenge&&!lumenUser&&activeQuest().id===first.id){
+    // #832: an installed app opened on empty storage first asks whether the
+    // player already has a sky elsewhere, instead of a silent quest 1.
+    const pwaWelcome=pwaFirstOpenEligible({standalone:lumenIsStandalone(),firstVisit:true,signedIn:!!lumenUser,socialChallenge:!!socialChallenge})
+     ?createPwaFirstOpen({document,t,
+      onRecover:()=>{trackLumenEvent("pwa_first_open_choice",null,{choice:"recover",qa:qaActive});openEmailAccountOffer("login")},
+      onNewAdventure:()=>{trackLumenEvent("pwa_first_open_choice",null,{choice:"new",qa:qaActive});firstWelcome.show()}}):null;
+    if(pwaWelcome){pwaWelcome.show();trackLumenEvent("pwa_first_open_shown",null,{qa:qaActive})}
+    else firstWelcome.show();
+   }
   }
  }catch{firstWelcome?.cancel()}
  if(!firstWelcome?.active)maybeShowReturnWelcome();
- const focus=new URL(location.href).searchParams.get('myChallenges');if(focus)openMyChallenges(focus);else loadMyChallenges();
+ // #1035: a push « duel result » adds `duel=1` and opens the result of that challenge (#896).
+ const focus=new URL(location.href).searchParams.get('myChallenges');if(focus)openMyChallenges(focus,{duel:new URL(location.href).searchParams.get('duel')==='1'});else loadMyChallenges();
+ // #1035: a push « final ranking » or « weekly recap » opens that day or that week once,
+ // on the existing screens (Défis in V2). Nothing is opened for a visitor or a future date.
+ {const url=new URL(location.href),day=url.searchParams.get('dailyResult'),week=url.searchParams.get('dailyWeek'),target=day||week;
+  if(day!==null||week!==null){
+   url.searchParams.delete('dailyResult');url.searchParams.delete('dailyWeek');history.replaceState(history.state,'',url.pathname+url.search+url.hash);
+   if(lumenUser&&!socialChallenge&&!firstWelcome?.active&&/^20\d{2}-\d{2}-\d{2}$/.test(target||'')&&target<=parisDay()){
+    if(v2Shell.active())openChallengesAt(target,{weekly:!day});
+    else void openDailyWeek(parisDay(),'recap',weekMonday(target)).then(()=>day?openDailyDay(day):null);
+   }
+  }}
+ // #1035: a grouped push « several new challenges » opens the friends' challenges once.
+ {const url=new URL(location.href);if(url.searchParams.get('friends')==='challenges'){url.searchParams.delete('friends');history.replaceState(history.state,'',url.pathname+url.search+url.hash);if(lumenUser)openFriends()}}
+ // #1013: « Mon ciel » at the end of the Défi du jour opens Mon ciel once.
+ const bootUrl=new URL(location.href);
+ if(bootUrl.searchParams.get('sky')==='1'){bootUrl.searchParams.delete('sky');history.replaceState(history.state,'',bootUrl.pathname+bootUrl.search+bootUrl.hash);if(!socialChallenge&&!firstWelcome?.active)openJourneyMap(true)}
 }
-bootGame();
+// #1109: the shipped V2 chrome is on before the first board/quest render, so a
+// restored, paused or dated-link attempt is never shown in V1 first. Presentation
+// only: the board, attempt, clock and saves are untouched.
+v2Shell.apply(true);setupV2MySpace(document,t);
+sevenDays=createSevenDays({document,section:document.getElementById('mySpaceSevenDays'),t,owner:()=>lumenUser?.id,
+ rpc:(name,args)=>lumenSupabase?lumenSupabase.rpc(name,args):Promise.resolve({error:new Error('cloud_unavailable')})});
+document.addEventListener('lumen:profile-ready',()=>sevenDays.account(lumenUser?.id||null));v2Play?.apply(true);
+const gameBoot=bootGame();
+// Never delay dated links, offline play or teaching on the interface choice.
+void gameBoot.then(()=>{uxEntryReady=true;queueUxVariant()});
 
 setupBetaFeedback();
 const manualCrossTipOk=document.getElementById("manualCrossTipOk");if(manualCrossTipOk)manualCrossTipOk.onclick=closeManualCrossTip;
 const guidedAck=document.getElementById("guidedAck");if(guidedAck)guidedAck.onclick=closeGuidedConflict;
-const originalHintHandler=document.getElementById("hint").onclick;
-const verifyBtn=document.getElementById("verify");if(verifyBtn)verifyBtn.onclick=runVerification;const verifyFix=document.getElementById("verifyFix");if(verifyFix)verifyFix.onclick=fixVerificationErrors;
+const originalHintHandler=applyHint;
+const verifyBtn=document.getElementById("verify");
+if(verifyBtn)verifyBtn.onclick=()=>{
+ if(celebrated||guidedPending||verifyPending||scriptedLearningActive())return;
+ if(!guestDailyAssistance('verify',runVerification))runVerification();
+};
+const verifyFix=document.getElementById("verifyFix");if(verifyFix)verifyFix.onclick=fixVerificationErrors;
 const nicknameSave=document.getElementById("nicknameSave");if(nicknameSave)nicknameSave.onclick=async()=>{const input=document.getElementById("nicknameInput"),result=await saveLumenNickname(input?.value);if(result.ok)showRewardToast("Pseudo enregistré ✦");else showRewardToast(result.reason==="length"?"Pseudo : 3 à 20 caractères":result.reason==="unavailable"?"Ce pseudo est déjà utilisé":"Ce pseudo n’est pas valide")};
 const guidedErrors=document.getElementById("guidedErrors");if(guidedErrors)guidedErrors.onchange=()=>{if(questLearningRules(activeQuestOrdinal()).forcedGuided&&!replayMode){guidedErrors.checked=true;return}localStorage.setItem("lumenGuidedErrors",guidedErrors.checked?"on":"off")};
-const accountOptinEnable=document.getElementById("accountOptinEnable"),accountOptinLater=document.getElementById("accountOptinLater");if(accountOptinEnable)accountOptinEnable.onclick=acceptAccountOffer;if(accountOptinLater)accountOptinLater.onclick=dismissAccountOffer;const passwordSubmit=document.getElementById("accountPasswordSubmit");
+const accountOptinEnable=document.getElementById("accountOptinEnable"),accountOptinLater=document.getElementById("accountOptinLater");if(accountOptinEnable)accountOptinEnable.onclick=acceptAccountOffer;
+{const fallback=document.getElementById("accountGoogleFallback"),box=document.getElementById("accountOptin");
+ if(fallback)fallback.onclick=acceptAccountOfferByRedirect;
+ // Closing the dialog, by any path, ends the direct sign-in surface.
+ if(box&&typeof MutationObserver==="function")new MutationObserver(()=>{if(box.hidden)resetGoogleDirect()}).observe(box,{attributes:true,attributeFilter:["hidden"]})}if(accountOptinLater)accountOptinLater.onclick=dismissAccountOffer;const passwordSubmit=document.getElementById("accountPasswordSubmit");
 if(passwordSubmit)passwordSubmit.onclick=submitAccountPassword;
 const switcher=document.getElementById("accountAuthSwitch");if(switcher)switcher.onclick=()=>openEmailAccountOffer("login");const signupTab=document.getElementById("accountSignupTab");if(signupTab)signupTab.onclick=()=>openEmailAccountOffer("signup");const visibility=document.getElementById("accountPasswordVisibility");if(visibility)visibility.onclick=()=>{const input=document.getElementById("accountPassword");if(!input)return;input.type=input.type==="password"?"text":"password";visibility.setAttribute("aria-label",input.type==="password"?"Afficher le mot de passe":"Masquer le mot de passe");};
 const closeAccount=document.getElementById("accountOptinClose");if(closeAccount)closeAccount.onclick=dismissAccountOffer;
@@ -5008,6 +8075,9 @@ if(supportHost){
  // Local clock enforces expiry even while the phone stays offline.
  setInterval(()=>{supportSession.changed();const v=supportSession.view();if(v.dossier?.state==='active'&&Date.parse(v.dossier.expires_at)<=Date.now())void supportSession.refresh()},30000);
 }
+// #962/#959: the full account copy is now an option of « Signaler un problème »
+// (one help entry). Ticking it is the explicit consent; its text is shown first.
+const supportQuickSend=createSupportQuickSend({session:()=>supportSession,dialog:lumenConfirm,t,button:null,status:document.getElementById('feedbackFullCopyStatus')});
 const archiveAccountStorage=document.getElementById('archiveAccountStorage');if(archiveAccountStorage)archiveAccountStorage.onclick=compactAccountStorage;
 const exportAccountStorage=document.getElementById('exportAccountStorage');if(exportAccountStorage)exportAccountStorage.onclick=()=>exportLumenRecoveryBundle().catch(()=>{document.getElementById('accountStorageStatus').textContent='Export incomplet : les sauvegardes restent conservées.'});
 if(exportAccountStorage){
@@ -5034,40 +8104,212 @@ if(exportAccountStorage){
 }
 const copyAccountSyncDiagnostic=document.getElementById("copyAccountSyncDiagnostic");if(copyAccountSyncDiagnostic)copyAccountSyncDiagnostic.onclick=copyAccountCloudDiagnostic;
 const closeAccountSyncDiagnostic=document.getElementById("closeAccountSyncDiagnostic");if(closeAccountSyncDiagnostic)closeAccountSyncDiagnostic.onclick=()=>{document.getElementById("accountSyncDiagnosticPanel").hidden=true};
-const setPasswordSave=document.getElementById("setPasswordSave");if(setPasswordSave)setPasswordSave.onclick=saveExistingAccountPassword;
+const passwordRecoveryForm=document.getElementById("passwordRecoveryForm");if(passwordRecoveryForm)passwordRecoveryForm.addEventListener("submit",submitPasswordRecovery);
+const passwordRecoveryAction=document.getElementById("passwordRecoveryAction");if(passwordRecoveryAction)passwordRecoveryAction.onclick=completePasswordRecovery;
+const passwordRecoveryLater=document.getElementById("passwordRecoveryLater");if(passwordRecoveryLater)passwordRecoveryLater.onclick=postponePasswordRecovery;
 
 const recovery=document.getElementById("accountRecovery");if(recovery)recovery.onclick=recoverAccountPassword;
+const authLinkResultAction=document.getElementById("authLinkResultAction");if(authLinkResultAction)authLinkResultAction.onclick=completeAuthLinkResult;
 
-const installEnable=document.getElementById("installEnable"),installLater=document.getElementById("installLater");if(installEnable)installEnable.onclick=installLumen;if(installLater)installLater.onclick=dismissInstallLater;if(lumenInstallRequested)setTimeout(()=>void offerRequestedInstall(),1200);const successShare=document.getElementById("successShare");if(successShare)successShare.onclick=createSocialChallengeFromSuccess;
+const installEnable=document.getElementById("installEnable"),installLater=document.getElementById("installLater");if(installEnable)installEnable.onclick=installLumen;{const createFirst=document.getElementById("installCreateAccount");if(createFirst)createFirst.onclick=installCreateAccountFirst}if(installLater)installLater.onclick=dismissInstallLater;if(lumenInstallRequested)setTimeout(()=>void offerRequestedInstall(),1200);const successShare=document.getElementById("successShare");if(successShare)successShare.onclick=createSocialChallengeFromSuccess;
 const nativeChallengeShare=document.getElementById("challengeNativeShare"),copyChallengeLink=document.getElementById("challengeCopyLink"),closeChallengeShare=document.getElementById("challengeShareClose");if(nativeChallengeShare)nativeChallengeShare.onclick=sharePendingChallenge;if(copyChallengeLink)copyChallengeLink.onclick=copyPendingChallenge;if(closeChallengeShare)closeChallengeShare.onclick=()=>document.getElementById("challengeShareModal").hidden=true;
 const openChallenges=document.getElementById("openMyChallenges"),closeChallenges=document.getElementById("myChallengesClose");if(openChallenges)openChallenges.onclick=()=>openMyChallenges();if(closeChallenges)closeChallenges.onclick=()=>document.getElementById("myChallengesModal").hidden=true;
+setupFriends();
+// #898 Lot 4: single social entry point over the existing screens and counters.
+// #898 PR B: in-app notifications derived from the same reads (no push, no new server state).
+// (`socialHub` is declared before the V2 shell, which reads it from its first render.)
+const socialNotifications=createSocialNotifications({t,getOwner:()=>lumenUser?.id||null,
+ fetchFriends:()=>friendsClient.list(),fetchInbox:()=>friendsClient.inbox(),fetchSent:()=>challengeClient.sent(),
+ questLabel:row=>challengeQuestLabel(row),onChange:()=>{socialHub?.refresh();if(v2Shell.active())v2Shell.render()},
+ // #1101: V2 only — consulted or swiped notifications leave the active list and the bell.
+ dismissible:()=>v2Shell.active(),
+ open:event=>{if(event.target.type==='challenge')location.href=socialChallengeUrl(event.target.id);else if(event.target.type==='my-challenges')openMyChallenges(event.target.id,{duel:true});else document.getElementById("openFriends")?.click()}});
+socialHub=setupSocialHub({t,isSignedIn:()=>!!lumenUser,menuTitleKey:()=>'v2.navSocial',returnFocusFallback:()=>document.querySelector('#v2Nav [data-v2-tab="social"]'),onSignIn:()=>openEmailAccountOffer("signup"),notifications:socialNotifications,onOpen:()=>{void refreshFriendsBadge();void loadMyChallenges();void circles?.refreshBadge()}});
+document.getElementById("openFriends")?.addEventListener("click",()=>socialNotifications.markKindSeen("friend-accepted"));
+// #929 (EPIC #928 V1): private circles behind « Mes cercles ». The server owns
+// every rule; a ?circle= link stays in the URL until it is used or declined.
+// #928: circles are switched off. The entry stays hidden, no circle request is sent,
+// and an old ?circle= link says so once, then leaves the address.
+const circleClient=createCircleClient({rpc:(name,args)=>lumenSupabase?lumenSupabase.rpc(name,args):Promise.resolve({data:null,error:new Error('cloud_unavailable')})});
+function forgetCircleLink(){try{const url=new URL(location.href);if(url.searchParams.has('circle')){url.searchParams.delete('circle');history.replaceState(history.state,'',url.pathname+url.search+url.hash)}}catch{}}
+const circles=setupCircles({t,client:circleClient,isSignedIn:()=>!!lumenUser,formatDuration,
+ questLabel:(id,revision)=>challengeQuestLabel({stable_quest_id:id,grid_revision:revision}),
+ friends:async()=>friendsOnly(await friendsClient.list()).map(friend=>friend.nickname),
+ share:async(url,name)=>{const data={title:t('circles.shareTitle',{name:name||''}),text:t('circles.shareTitle',{name:name||''}),url};
+  if(await tryNativeShare(navigator,data)==='shared')return true;return await tryCopyShare(navigator,url)},
+ confirm:options=>lumenConfirm().open(options),onSignIn:()=>openEmailAccountOffer("signup"),onLinkDone:forgetCircleLink,enabled:()=>privateCirclesEnabled(window)});
+{const entry=document.getElementById("openCircles");if(entry){entry.hidden=!privateCirclesEnabled(window);entry.addEventListener("click",()=>void circles?.open())}}
+{const link=readCircleToken(location.href);if(link)void circles?.open({link})}
+window.addEventListener("online",()=>{void socialNotifications.refresh({force:true})});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)void socialNotifications.refresh()});
+void socialNotifications.refresh();
+document.getElementById("challengeResultClose")?.addEventListener("click",closeDuelCard);
+document.getElementById("challengeResultCopy")?.addEventListener("click",event=>void copyDuelLink(event.currentTarget.dataset.copyLink));
+document.getElementById("challengeResultModal")?.addEventListener("keydown",event=>{if(event.key==="Escape"&&!document.getElementById("challengeResultClose").hidden){event.stopPropagation();closeDuelCard()}});
 const challengeHome=document.getElementById("challengeResultHome"),challengeReshare=document.getElementById("challengeResultReshare");if(challengeHome)challengeHome.onclick=()=>{location.href=location.pathname};if(challengeReshare)challengeReshare.onclick=()=>{document.getElementById("challengeResultModal").hidden=true;createSocialChallengeFromSuccess()};
+dailyPushSettings=setupDailyPushSettings({document,t,context:()=>pushContext(window),storage:localStorage,
+ canOpenSettings:()=>canOpenAppSettings(pushContext(window),LUMEN_NATIVE_VERSION),
+ client:createDailyPushClient({
+ win:window,getOwner:()=>qaActive?null:lumenUser?.id,locale:dailyLocale,
+ rpc:(name,args)=>lumenSupabase?.rpc(name,args)||Promise.resolve({error:true}),
+})});
+// #1034: back from Android's notification switch: Mon espace opens on Notifications
+// #1034: back from the system or browser settings, the open panel or offer is re-read once.
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){dailyPushSettings.refreshDevice();dailyPushSettings.foreground()}});
+window.addEventListener('online',()=>dailyPushSettings.refreshDevice());
+// #1035 lot 1: one accord per category, off by default; hidden while the server keeps
+// the social push closed. The reminder above is not read or changed by it.
+{const socialPushClient=createSocialPushClient({win:window,getOwner:()=>qaActive?null:lumenUser?.id,locale:dailyLocale,
+  rpc:(name,args)=>lumenSupabase?.rpc(name,args)||Promise.resolve({error:true})});
+ socialPushSettings=setupSocialPushSettings({document,t,client:socialPushClient});
+ markChallengeInboxSeen=createInboxSeenMarker({client:socialPushClient,
+  rpc:(name,args)=>lumenSupabase?.rpc(name,args)||Promise.resolve({error:true})});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)socialPushSettings.refreshDevice()});}
 const pushEnable=document.getElementById("pushEnable"),pushLater=document.getElementById("pushLater");
 if(pushEnable)pushEnable.onclick=enableLumenPush;
 if(pushLater)pushLater.onclick=dismissPushLater;
 markLumenSeen();
 if(!qaActive)void cloudMergeHistoricalPerformance(lumenAnonymousId).catch(()=>recordCloudDiagnostic('historical_merge_pending',{reason:'network_or_storage'}));
 function initializeAccountSession(){
- const connect=()=>initLumenCloud().catch(error=>{recordCloudDiagnostic('auth_initialization_failed',{errorCode:String(error?.code||'unknown').slice(0,48)});cloudProfileFailure={reason:'restore_failed'};updateAuthUI();console.warn('Lumen session initialization failed',error)});
+ const connect=()=>initLumenCloud().catch(error=>{recordCloudDiagnostic('auth_initialization_failed',{errorCode:String(error?.code||'unknown').slice(0,48)});cloudProfileFailure={reason:'restore_failed'};updateAuthUI();if(isNetworkFailure(error))enterNetworkUnavailable('auth');console.warn('Lumen session initialization failed',error)});
  const offline=offlineStartupUser();
  if(navigator.onLine===false&&(offline||accountSwitchPending())){
   if(offline){
    // Continue the verified local profile while Auth is unavailable.
-   persistenceModel.lumenUser=offline;updateAuthUI();
+   persistenceModel.lumenUser=offline;updateLocaleAccount();updateAuthUI();
    void resumeOfflineAfterAuth(offline.id,lumenSupabase);
   }
   window.addEventListener('online',()=>void connect(),{once:true});
   return Promise.resolve();
  }
+ // #847: a hanging backend must not hold a verified owner on the neutral screen.
+ setTimeout(()=>void networkWatchdog(),15000);
  return connect();
 }
-void initializeAccountSession();
+async function backendReachable(timeout=8000){
+ if(!lumenSupabase)return false;
+ try{
+  const reply=await Promise.race([lumenSupabase.rpc('lumen_get_profile'),new Promise(resolve=>setTimeout(()=>resolve({timedOut:true}),timeout))]);
+  return !reply?.timedOut&&!isNetworkFailure(reply?.error,reply?.status);
+ }catch{return false}
+}
+function enterNetworkUnavailable(reason){
+ if(qaActive||cloudProfileReady)return false;
+ let owner=null;try{owner=localStorage.getItem('lumenCloudOwnerId')}catch{}
+ // Guests are never held; another identity never borrows this cache.
+ if(!owner||lumenUser&&lumenUser.id!==owner)return false;
+ if(!networkUnavailable)recordCloudDiagnostic('network_unavailable',{reason:String(reason||'unknown').slice(0,24)});
+ setNetworkUnavailable(true);
+ const verified=!document.getElementById('accountSwitchHold')?.dataset.unverifiedOwner&&hasLocalProfile()?preparedOfflineUser(localStorage,{offline:true}):null;
+ if(verified){
+  if(!lumenUser){persistenceModel.lumenUser=verified;updateLocaleAccount()}
+  cloudProfileFailure=null;
+  void resumeOfflineAfterAuth(verified.id,lumenSupabase);
+ }
+ scheduleNetworkProbe();updateAuthUI();refreshJourney();
+ return !!verified;
+}
+async function networkWatchdog(){
+ if(qaActive||cloudProfileReady||networkUnavailable||navigator.onLine===false)return;
+ let owner=null;try{owner=localStorage.getItem('lumenCloudOwnerId')}catch{}
+ if(!owner||!(lumenUser||authSessionPending||accountSwitchPending()))return;
+ // A slow but reachable server keeps the ordinary neutral screen and retry.
+ if(await backendReachable()||cloudProfileReady)return;
+ enterNetworkUnavailable('timeout');
+}
+function scheduleNetworkProbe(delay=30000){
+ if(networkProbeTimer||!networkUnavailable)return;
+ networkProbeTimer=setTimeout(async()=>{
+  networkProbeTimer=null;
+  if(!networkUnavailable)return;
+  if(browserOnline()&&await backendReachable()){
+   setNetworkUnavailable(false);recordCloudDiagnostic('network_restored',{});
+   reloadWhenSafe();return;
+  }
+  scheduleNetworkProbe(Math.min(delay*2,300000));
+ },delay);
+}
+// Restore the verified cloud path by the ordinary startup, never mid-move:
+// a running attempt is persisted and resumes after the reload.
+function reloadWhenSafe(){
+ if(attemptEngine.snapshot()?.state!==ATTEMPT_STATES.RUNNING||document.visibilityState==='hidden'){location.reload();return}
+ if(networkReloadPending)return;networkReloadPending=true;
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')location.reload()});
+ updateAuthUI();
+}
+window.addEventListener('online',()=>{if(!networkUnavailable)return;clearTimeout(networkProbeTimer);networkProbeTimer=null;scheduleNetworkProbe(1000)});
+// Idle Mon ciel: the only moment a daily pop-up (recap, closure, morning) may open.
+const dailyPopupSafe=()=>!qaActive&&cloudProfileReady&&!authSessionPending&&!socialChallenge&&
+  document.visibilityState==='visible'&&navigator.onLine!==false&&
+  document.getElementById('mapModal')?.hidden===false&&
+  !['RUNNING','PAUSED'].includes(attemptEngine.snapshot()?.state)&&
+  // #1101: #successOverlay is shown by its class, never by [hidden]: judge it as
+  // the V2 shell does, otherwise no recap or closure could ever appear.
+  ![...document.querySelectorAll('[role="dialog"]:not([hidden]),[role="alertdialog"]:not([hidden])')].some(node=>node.id!=='mapModal'&&isV2Visible(node));
+const playDailyFromPopup=()=>{trackDaily('chip_opened');if(v2PlayHomeState().daily?.state==='done')void showDailyResultReadOnly();else handOffDaily()};
+// V2 morning recap: yesterday's result and podium, the reminder band, then « Jouer ».
+// It opens before the Monday closure, which follows once it is closed.
+dailyMorning=setupDailyMorning({document,storage:localStorage,t,locale:dailyLocale,formatDuration,
+ readBoard:day=>dailyClient.board(day),pushOffer:dailyPushSettings,onPlay:playDailyFromPopup,
+ onClosed:()=>void dailyRecaps?.wake(),
+ context:()=>({owner:lumenUser?.id,client:lumenSupabase,day:dailyQuestToday?.day,
+  enabled:v2Shell.active()&&!!dailyQuestToday?.enabled&&dailyQuestToday?.day===parisDay(),
+  localToday:v2PlayHomeState().daily?.state??'open',safe:dailyPopupSafe()})});
+dailyRecaps=setupDailyRecaps({document,t,locale:dailyLocale,formatDuration,
+ // #1151: in V2 the only ranking pop-up is the week closure (#1124); a day or week
+ // board is consulted in Défis, never shown on its own during the week.
+ accept:recap=>!v2Shell.active()||recap.kind==='week_closure',
+ context:()=>({owner:lumenUser?.id,client:lumenSupabase,day:parisDay(),safe:dailyPopupSafe()}),
+ read:()=>dailyClient.recap(),celebrate:()=>victorySound(),
+ playDaily:playDailyFromPopup,onClosed:()=>void dailyMorning?.wake(),
+ ownerChanged:()=>{dailyWeekRequest++;dailyFinalBoards.clear();closeDailyDay();document.getElementById('dailyWeekModal').hidden=true},
+ openBoard:async recap=>{
+  await openDailyWeek(parisDay(),'recap',weekMonday(recap.day));
+  await openDailyDay(recap.day,null,recap.kind==='week');
+ }
+});
+observeForV2Hints(document.getElementById('mapModal'),{attributes:true,attributeFilter:['hidden']});
+observeForV2Hints(document.getElementById('v2PlayHome'),{attributes:true,attributeFilter:['hidden']});
+new MutationObserver(wakeDailyPopups).observe(document.getElementById('mapModal'),{attributes:true,attributeFilter:['hidden']});
+document.addEventListener('visibilitychange',wakeDailyPopups);
+document.addEventListener('lumen:profile-ready',wakeDailyPopups);
+// #1194: the invitation needs a verified profile; Mon ciel may have opened before it.
+document.addEventListener('lumen:profile-ready',()=>{reportPlayNativeSession();void maybeShowPlayInvitation()});
+wakeDailyPopups();
+const accountSessionStart=previewDay?null:initializeAccountSession();
+if(accountSessionStart)void accountSessionStart.then(async()=>{
+ await gameBoot;queueUxVariant();
+ void refreshAccountLocale();
+ // #1115: never leave the cold-start mask on, even if the arrival was skipped.
+ await Promise.resolve();
+ delete document.documentElement.dataset.v2Boot;
+ return retryGuestClaims();
+});
+else{authSessionPending=false;updateAuthUI()}
+// #1034: back from Android's notification switch, Mon espace opens on Notifications
+// once the account is known (the single account start, never a second one); the
+// player's own request then completes (daily-push.js).
+if(PUSH_SETTINGS_RETURNED&&accountSessionStart)void accountSessionStart.then(()=>{
+ const account=document.getElementById('mobileAuthPopover');
+ if(account?.hidden)document.getElementById('mobileAccount')?.click();
+ dailyPushSettings.returnFromSettings(PUSH_SETTINGS_RETURNED.android);
+ document.getElementById('dailyPushSettings')?.scrollIntoView?.({block:'center'});
+});
 
-setupAppUpdates({window,document,navigator,location,caches:window.caches,console,appVersion});
+function canReloadForAppUpdate(){
+ if(authSessionPending||accountSwitchPending()||passwordRecoveryPending()||
+    cloudProfileBusy||cloudProfileTimer!==null||canonicalVictoryInFlight||legacyVictoryBusy||
+    pendingVictoryView||stripeReturnInFlight||socialChallenge)return false;
+ if(liveAbandonableAttempt())return false;
+ return !Array.from(document.querySelectorAll('[role="dialog"]:not([hidden]), #successOverlay.show'))
+  .some(dialog=>dialog.getClientRects().length>0);
+}
+if(!previewDay)setupAppUpdates({window,document,navigator,location,caches:window.caches,console,appVersion,canReload:canReloadForAppUpdate});
 
 // Preserve the public browser testing entry points.
 wireLumenErasureControls();
 window.runHintTests=runHintTests;
-window.lumenDiagnostics=createDiagnostics(testModel,{init,runHintTests,setSoundEnabled,closeTutorial,hideSuccess,render});
-Object.assign(window.lumenDiagnostics,{skySnapshot:()=>skyNavigation.snapshot(),setSkyCatalogue:(model,{reset=true}={})=>{mapCatalogueOverride=model;if(reset)skyNavigation.open();else skyNavigation.render()},refreshSky:()=>skyNavigation.render()});
+window.lumenDiagnostics=createDiagnostics(testModel,{init,runHintTests,setSoundEnabled,closeTutorial,hideSuccess,render,
+ consumeArrival:()=>{v2Arrived=true;delete document.documentElement.dataset.v2Boot;if(!document.getElementById('mapModal').hidden)document.getElementById('closeMap')?.click()}});
+Object.assign(window.lumenDiagnostics,{uxArrived:()=>v2Arrived,previewChapter:()=>previewChapterTransition(),screens:()=>screenJournal?.snapshot()??null,dailyEntry:()=>dailyEntry?{...dailyEntry}:null,skySnapshot:()=>skyNavigation.snapshot(),setSkyCatalogue:(model,{reset=true}={})=>{mapCatalogueOverride=model;if(reset)skyNavigation.open();else skyNavigation.render()},refreshSky:()=>skyNavigation.render()});
 }

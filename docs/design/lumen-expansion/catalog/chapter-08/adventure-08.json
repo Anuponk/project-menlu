@@ -1,0 +1,211 @@
+{
+  "title": "Futur lointain",
+  "identity": "Cuivre pâle et indigo de bordure prolongent l’aventure historique sans prétendre à une Frise certaine. Les machines sont ouvertes, lacunaires, surdimensionnées ou silencieuses : leurs contreformes représentent les générations qui restent libres de modifier le dessin.",
+  "colors": [
+    "#F1AB74",
+    "#A9B4EF"
+  ],
+  "constellations": [
+    {
+      "name": "An 3000 : La Ville aux Fenêtres obliques",
+      "latin": "Urbs Obliqua",
+      "summary": "Dans une ville à plusieurs hauteurs, une fenêtre échappe à la vue depuis la tour la plus haute.",
+      "visual": "Profil urbain asymétrique : flèche, bloc étagé, balcon arrondi et petite ligne de marche.",
+      "region": "Boucle des Terrasses habitées",
+      "star": "Toit de Traverse",
+      "legend": "Un guide de la cité de l’An 3000 montrait toujours la tour la plus haute par un trou dans la toiture. Une enfant lui fit recommencer le trajet devant les petites portes, qui avaient été laissées sans nom entre deux terrasses. Au lieu de prendre l’ascenseur, ils suivirent la ligne d’un passage oblique et arrivèrent chez une personne qui ne voyait aucune des grandes tours depuis sa fenêtre. Le guide ajouta sa vue au plan. La ville du conte avait gagné un point de vue sans gagner la moindre hauteur.",
+      "trivia": "L’année 3000 est un repère de fiction, pas une prévision. Il sert à raconter comment plusieurs chemins peuvent faire partie d’un même quartier sans dépendre tous des bâtiments les plus hauts.",
+      "anecdote": "Le tracé adapte le motif de tours du prototype avec passerelle, terrasses aux angles inégaux et baies hors de l’axe.",
+      "alt": "Trois tours très différentes sur des terrasses et une passerelle oblique centrale.",
+      "paths": "M7 79 L7 51 24 48 28 79 M15 55 L16 60 21 59 20 53 Z M38 79 L35 32 54 18 64 32 68 79 M36 37 L61 37 M45 44 L55 40 56 48 46 52 Z M43 60 L63 53 73 60 M74 79 L73 51 Q73 40 85 39 Q92 42 94 52 L92 79 M80 49 L87 49 M80 57 L89 57 M7 79 L32 84 54 81 72 85 94 79 M52 18 L50 10 54 7 L58 12 54 18",
+      "focus": [
+        54,
+        18
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "legacyName": "An 3000"
+    },
+    {
+      "name": "La Capsule des Trois Prénoms",
+      "latin": "Capsula Nominum",
+      "summary": "Une capsule s’ouvre quand ses destinataires en ont envie, non quand le compteur le commande.",
+      "visual": "Deux coques courbes et grand vide au centre, avec une fermeture en losange.",
+      "region": "Galerie de l’Argile future",
+      "star": "Scellé Clair",
+      "legend": "Une famille préparait trois prénoms pour ceux qui ouvriraient un jour sa capsule. La personne qui les grava demanda si leurs destinataires sauraient au moins dans quel ordre les prononcer. Ils décidèrent plutôt de laisser trois emplacements vides et une phrase expliquant que des gens très anciens avaient pensé à eux, sans chercher à choisir à leur place. Dans l’invention de Lumen, les capsules n’ont aucune serrure qui se débloque d’elle-même. Elles gardent une possibilité jusqu’au jour où quelqu’un prend la peine de poser la bonne petite question.",
+      "trivia": "L’étui traverse les siècles seulement dans la légende. Il évoque un dépôt culturel ouvert, sans supposer qu’un matériau ou un encodage réel restera lisible aussi longtemps.",
+      "anecdote": "Les trois pieds et les deux anneaux donnent à la capsule un horizon stable ; l’extrémité n’est pas une tuyère.",
+      "alt": "Une capsule ovale à deux anneaux, fiches internes et support à trois pattes.",
+      "paths": "M15 49 Q25 26 45 26 L58 26 Q78 28 87 49 Q78 72 60 74 L37 74 Q22 69 15 49 Z M38 28 Q27 49 37 74 M64 27 Q76 49 64 73 M52 33 L61 39 52 46 44 39 Z M47 51 L43 60 49 64 56 60 61 65 64 55 56 51 Z M31 72 L24 84 33 87 39 75 M62 74 L66 87 75 84 69 71 M50 74 L50 88",
+      "focus": [
+        52,
+        39
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Vaisseau à Plis de Saison",
+      "latin": "Velarium Annum",
+      "summary": "Un vaisseau transporte un morceau d’hiver jusqu’à l’endroit qui a oublié la neige.",
+      "visual": "Coque étirée, mât oblique et plis souples en spirale, laissant la moitié droite ouverte.",
+      "region": "Détroit des Moissons suspendues",
+      "star": "Nœud des Saisons",
+      "legend": "Les navigateurs du conte emportaient une saison chaque fois qu’ils traversaient leur détroit. Ils préféraient la neige parce qu’elle pouvait montrer le dessin précis des mains avant de fondre. Un équipage reçut pourtant un été à moitié mouillé, plein de couleurs qui ne se ressemblaient plus. Ils plièrent leurs voiles dans un autre ordre pour garder ce mélange jusqu’au port. De l’autre côté, les habitants ne reconnurent aucun mois. Ils plantèrent plutôt deux arbres fictifs dont chacun avait besoin d’un peu des températures que la saison emportée avait réunies.",
+      "trivia": "Dans ce monde inventé, on dit « transporter une saison » quand on transmet un souvenir d’air, d’eau et de lumière. Aucune navigation réelle ne permet de transporter le temps d’un endroit.",
+      "anecdote": "Les quatre pans restent inégaux ; leur disposition évoque le mouvement des plis plutôt qu’une machine symétrique.",
+      "alt": "Un bateau central porte quatre voiles étagées et recourbées vers la gauche.",
+      "paths": "M19 70 Q40 64 65 64 Q77 64 92 56 Q85 74 66 81 Q41 87 28 82 Z M28 74 Q50 71 67 69 Q79 66 86 63 M51 66 L55 49 60 32 64 12 M64 12 Q43 12 33 23 Q46 21 59 31 M58 33 Q36 24 17 38 Q34 32 52 48 M51 49 Q26 40 9 57 Q24 49 46 64 M62 26 Q72 25 84 35 Q72 31 58 39 M76 82 Q83 84 92 79 M57 89 Q68 89 73 86",
+      "focus": [
+        51,
+        55
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Bibliothèque dans un Silex",
+      "latin": "Bibliotheca Lithora",
+      "summary": "Une bibliothèque refuse de se laisser ouvrir par un lecteur trop pressé.",
+      "visual": "Contour massif irrégulier, trappes angulaires et traits légers dans le coin.",
+      "region": "Désert des Petites Archives",
+      "star": "Faille de Lecture",
+      "legend": "L’inventaire disait qu’une bibliothèque entière couchait dans cette pierre. Un visiteur la secoua longtemps et ne put en tirer que de la poussière. La gardienne l’invita à s’asseoir dans la chaleur, à regarder lorsque la lumière descendrait, et à noter seulement ce qu’il reconnaissait sur la face inclinée. Il distingua un ordre de signes, puis des blancs nécessaires pour les séparer. Dans le futur lointain du conte, le silex ne conserve pas les livres comme des boîtes ; il apprend à retrouver assez de place et de temps pour pouvoir les rouvrir.",
+      "trivia": "La pierre d’archives est imaginaire. Cette fiche ne décrit aucune technologie de stockage réellement disponible ni une durée de conservation garantie.",
+      "anecdote": "Les fiches débordent par une fissure oblique, et non par le bas de la roche, ce qui distingue la bibliothèque d’un simple bloc minéral.",
+      "alt": "Un rocher à pans coupés avec une ouverture interne et trois fiches qui en sortent.",
+      "paths": "M18 61 L20 34 35 18 60 13 80 27 88 55 78 77 56 87 31 79 Z M35 18 L42 46 31 79 M60 13 L66 32 80 27 M42 46 L51 51 66 32 77 44 69 57 53 65 42 57 42 46 M51 51 L53 65 M69 57 L78 77 M51 51 L54 39 62 32 M31 37 L39 33 47 37 46 45 34 46 Z M12 60 L5 56 7 50 15 51 Z",
+      "focus": [
+        51,
+        51
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Sablier qui Prête son Jour",
+      "latin": "Clepsydra Mutua",
+      "summary": "Un minuteur inventé prête un temps de repos sans pouvoir compter les personnes.",
+      "visual": "Cadre oblique en rectangle, lames d’extrémité courtes, centre étranglé.",
+      "region": "Maison des Heures patientes",
+      "star": "Passage Mince",
+      "legend": "Une personne vint déposer de l’heure de repos, croyant que la suivante viendrait demander exactement la même quantité. La maison les laissa entrer ensemble, et le gardien s’aperçut que chacune avait besoin d’une pause à un moment différent. Le sablier inventé se pencha jusqu’à ce que sa petite fente laisse passer un grain de temps de plus, puis s’arrêta. Ils gardèrent le meuble de travers, non parce qu’il calculait bien mais parce qu’il rappelait qu’une durée identique ne vaut pas toujours le même repos pour deux personnes.",
+      "trivia": "Dans ce conte, on ne prête pas des heures à rembourser. On garde le jour assez ouvert pour que le besoin d’un autre puisse trouver une place sans compteur individuel.",
+      "anecdote": "La pente inhabituelle sépare cette figure des horloges droites ; les grains ici ne forment pas des quêtes à remplir.",
+      "alt": "Un sablier incliné dans un berceau, avec écoulement en pointillés et deux lits irréguliers.",
+      "paths": "M18 24 L64 13 68 20 21 31 Z M33 81 L79 68 82 75 36 88 Z M25 29 Q27 44 45 48 Q53 50 53 55 Q55 61 39 79 M63 21 Q68 39 55 47 Q50 50 53 55 Q55 63 76 69 M30 40 L61 33 M42 69 Q56 59 68 70 M49 52 L51 56 M53 60 L54 63 M11 34 L30 88 M73 22 L88 75",
+      "focus": [
+        49,
+        52
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "L’Arbre aux Cartes migrantes",
+      "latin": "Arbor Cartovaga",
+      "summary": "Un arbre reçoit des cartes envoyées de lieux qu’aucune génération n’a tous vus.",
+      "visual": "Branches fines avec trois quadrilatères accrochés à différentes hauteurs.",
+      "region": "Pépinière des Lieux absents",
+      "star": "Greffe d’Atlas",
+      "legend": "Une fille partageait la carte d’une île avec une tante qui ne l’avait jamais visitée. Elles savaient toutes les deux que le port avait fermé depuis longtemps, mais la fille dessinait encore l’endroit d’où l’on sentait la montée du vent. La tante plaça cette feuille sur l’arbre de la pépinière future, à côté de la carte d’un lieu perdu qu’elle aimait. La branche ne fit pas revenir les deux endroits. Elle procura une position nouvelle à leurs récits, et la prochaine personne y greffa ce qu’elle pouvait raconter sans les contredire.",
+      "trivia": "Les cartes migrantes n’indiquent pas des coordonnées utilisables. Ce sont des feuilles de mémoire fictives, dont les contours continuent de bouger à mesure que l’on échange les récits.",
+      "anecdote": "Quatre fragments de carte à formes inégales tiennent lieu de feuillage, plutôt qu’une couronne circulaire symétrique.",
+      "alt": "Un tronc ramifié et plusieurs feuilles angulaires en forme de petites cartes.",
+      "paths": "M41 88 Q51 74 52 51 L43 38 24 26 M52 51 L67 40 76 30 M52 51 L52 24 58 13 M42 88 L34 91 15 91 M42 88 L59 92 77 90 M24 26 L14 24 12 12 22 9 32 15 34 26 Z M19 15 L26 19 24 26 M58 13 L55 5 69 5 76 12 70 23 60 22 Z M63 13 L71 11 M76 30 L83 23 93 27 96 39 82 44 73 39 76 30 M83 27 L88 36 83 44 M43 38 L31 48 22 42 16 48 20 62 30 65 38 58",
+      "focus": [
+        52,
+        51
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Marégraphe de Poussière",
+      "latin": "Maregraphum Pulveris",
+      "summary": "Un appareil mesure un rivage invisible dont les grains se déplacent plus lentement que l’eau.",
+      "visual": "Grande jauge verticale et basse courbe, deux billes au pied de la règle.",
+      "region": "Observatoire des Sols voyageurs",
+      "star": "Flotteur Lent",
+      "legend": "Les relevés du marégraphe n’avançaient jamais comme ceux du port. Il fallait davantage de patience pour observer un bord de poussière pourtant aussi mobile que l’eau dans les rêves du conte. Une nouvelle observatrice voulut augmenter le nombre de mesures. Son amie lui proposa plutôt de revenir après un repas, puis après un mois, de façon à distinguer le moment où le fond paraît immobile du moment où la rive a réellement changé de place. Elles gardèrent les deux dessins et décidèrent d’indiquer à côté celui que chacune avait eu le temps de voir.",
+      "trivia": "Le marégraphe de poussière est un instrument fictif. Il pose une question d’observation : un mouvement discret peut être invisible à l’échelle de notre attente habituelle.",
+      "anecdote": "Les petits points denses sont des grains décoratifs ; l’instrument ne revendique aucune mesure de terrain.",
+      "alt": "Une règle verticale dans une cuve de grains, avec un bras oblique et trois courbes de niveau.",
+      "paths": "M25 14 L40 14 40 74 25 74 Z M25 24 L35 24 M25 35 L38 35 M25 46 L35 46 M25 57 L38 57 M25 69 L35 69 M9 65 L12 79 82 79 91 61 M9 65 Q24 58 38 65 Q55 71 68 65 Q79 61 91 61 M40 55 L52 57 65 48 75 48 M52 57 L51 63 47 67 43 63 44 58 52 57 M55 73 L58 71 61 73 58 75 Z M69 70 L72 69 75 71 72 73 Z",
+      "focus": [
+        52,
+        57
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Jardin dans un Tambour",
+      "latin": "Hortus Tympanicus",
+      "summary": "Une graine choisit sa direction pendant que la serre tourne autour d’elle.",
+      "visual": "Bords elliptiques inégaux du tambour et petits triangles de plantes qui poussent vers l’intérieur.",
+      "region": "Serre des Jours continus",
+      "star": "Porte Radiale",
+      "legend": "Les habitants voulaient faire pousser tout ce qu’ils avaient emporté jusqu’à la station. Cela remplissait la serre avant que la première graine ne puisse se retourner. Une jardinière proposa de garder un grand espace vide pendant la rotation, puis d’y mesurer la manière dont une seule plante se développait. Les premiers échantillons furent modestes et leur salade n’aurait pas nourri toute la table. Ils apprirent quand même à faire durer une feuille de plus. Dans cette serre imaginaire, l’accueil d’une plante nouvelle commence donc par la promesse de laisser de la place à celles qui sont déjà là.",
+      "trivia": "Lumen imagine une serre en rotation mais ne fournit pas de simulation de gravité ni de protocole de culture spatiale. Le dessin raconte une expérience patiente, pas un rendement.",
+      "anecdote": "Les pousses se tournent vers le vide du cylindre pour donner l’idée d’un monde orienté autrement.",
+      "alt": "Un cylindre transparent en perspective, planté sur trois secteurs intérieurs.",
+      "paths": "M20 22 Q8 28 9 49 Q8 69 19 76 L78 78 Q91 69 92 49 Q92 31 81 23 Z M20 22 Q32 27 32 50 Q32 68 19 76 M81 23 Q68 32 67 49 Q66 68 78 78 M13 49 L30 49 M68 49 L91 49 M35 59 L42 50 47 55 M44 52 L50 43 M55 59 L61 54 63 60 M59 56 L56 49 M34 68 L48 69 62 67 M42 29 L43 36 54 37 56 30 Z M82 41 L86 47 84 54 78 52 78 45 Z",
+      "focus": [
+        82,
+        48
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Nacelle qui Prend le Contretemps",
+      "latin": "Nacella Contraria",
+      "summary": "Une nacelle supporte de ne pas être la première, à condition de rester visible.",
+      "visual": "Sommet en deux ailes triangulaires asymétriques, boîte trapézoïdale sous le centre.",
+      "region": "Quai des Douze Vents",
+      "star": "Attache Libre",
+      "legend": "La nacelle du service express avait deux grandes voiles qu’il fallait gonfler selon une cadence exacte. Une personne chargée de partir surveilla plutôt le quai opposé, où les voyageurs les plus lents s’égaraient souvent dans le bruit des annonces. Elle laissa sa cabine flotter à l’entrée un moment de plus, simplement pour qu’on puisse la voir. Dans ce futur fictif, cette courte attente devient un des actes dont l’équipe est fière. Rien n’a accéléré : on a diminué le nombre de personnes qui croyaient arriver trop tard.",
+      "trivia": "Il ne s’agit pas d’un moyen de transport proposé. La nacelle de la légende existe pour expliquer qu’un temps d’arrêt peut rendre un service plus fiable aux personnes qui le cherchent.",
+      "anecdote": "Le dessin permet de repérer d’abord la cabine, ensuite les suspentes fines et finalement les deux ailes vivement déployées.",
+      "alt": "Une cabine légère sous deux grands cerfs-volants et trois suspentes.",
+      "paths": "M51 34 L18 16 7 40 29 47 51 34 Z M51 34 L76 10 90 18 97 40 67 47 51 34 Z M29 47 L35 63 44 68 M51 34 L52 35 51 66 M67 47 L64 64 61 68 M34 65 L69 65 73 77 66 87 39 87 31 77 Z M40 69 L50 69 50 77 39 77 Z M57 69 L65 69 68 76 57 76 Z M18 16 L29 47 M76 10 L67 47",
+      "focus": [
+        52,
+        35
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "L’Horloge sans Témoin",
+      "latin": "Horologium Solivagum",
+      "summary": "Une horloge cesse d’annoncer la durée des témoins, mais laisse une encoche pour leur retour.",
+      "visual": "Grand cercle incomplet, encoches espacées et longue diagonale traversant le vide inférieur.",
+      "region": "Passage des Archives fermées",
+      "star": "Dernière Encoche",
+      "legend": "À la fin de leur excursion, les voyageurs trouvèrent un cadran dont personne ne pouvait dire quand la dernière aiguille avait bougé. Plutôt que de le remettre à l’heure, ils placèrent une encoche près du grand vide. S’ils revenaient, ils sauraient où reprendre une histoire qu’ils n’avaient pas fini de raconter. La gardienne referma le volet sans regarder derrière elle. Dans ce futur entièrement inventé, l’horloge ne pouvait plus mesurer l’absence ; elle faisait simplement ce qu’elle pouvait encore faire, garder la place choisie avant le retour.",
+      "trivia": "Le cadran est fictif et ne mesure aucune heure. Sa grande ouverture représente ce dont une personne avançant dans le temps peut choisir de ne pas faire un calcul.",
+      "anecdote": "La dernière encoche oriente le regard vers l’expédition suivante sans imiter une carte du ciel réel.",
+      "alt": "Un arc de cadran brisé, deux aiguilles très différentes et un socle incliné.",
+      "paths": "M24 66 Q8 47 20 27 Q34 10 51 11 Q70 10 83 26 Q97 48 84 67 L74 74 M24 66 L38 78 49 80 M51 14 L51 23 M25 27 L32 33 M16 44 L25 45 M79 29 L73 34 M85 48 L76 48 M74 74 L69 67 M49 48 L48 27 M49 48 L61 70 72 85 M45 47 L49 43 54 47 52 53 47 54 Z M33 84 L54 91 71 90 M20 76 L24 72",
+      "focus": [
+        61,
+        70
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    }
+  ]
+}

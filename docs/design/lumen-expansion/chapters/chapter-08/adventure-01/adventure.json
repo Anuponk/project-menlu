@@ -1,0 +1,23 @@
+{
+  "title": "Préhistoire",
+  "identity": "Des étoiles d’ocre tendre et de quartz doré émergent d’un fond de schiste. Les silhouettes alternent empreintes évasées, éclats aigus et gestes circulaires, comme une galerie dont les repères précèdent les premiers récits écrits.",
+  "colors": [
+    "#EEA365",
+    "#F6CE90"
+  ],
+  "constellations": [
+    "C08-A01-K01",
+    "C08-A01-K02",
+    "C08-A01-K03",
+    "C08-A01-K04",
+    "C08-A01-K05",
+    "C08-A01-K06",
+    "C08-A01-K07",
+    "C08-A01-K08",
+    "C08-A01-K09",
+    "C08-A01-K10"
+  ],
+  "id": "C08-A01",
+  "order": 1,
+  "playOrder": 1
+}

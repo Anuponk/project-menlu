@@ -1,0 +1,23 @@
+{
+  "title": "Musiques électroniques",
+  "identity": "Le violet électrique structure les circuits, le rose ne souligne que les impulsions, et chaque appareil laisse quelques prises dans l'ombre pour suggérer un branchement possible, pas une coque de produit.",
+  "colors": [
+    "#FF6CBF",
+    "#8F86FF"
+  ],
+  "constellations": [
+    "C04-A05-K01",
+    "C04-A05-K02",
+    "C04-A05-K03",
+    "C04-A05-K04",
+    "C04-A05-K05",
+    "C04-A05-K06",
+    "C04-A05-K07",
+    "C04-A05-K08",
+    "C04-A05-K09",
+    "C04-A05-K10"
+  ],
+  "id": "C04-A05",
+  "order": 5,
+  "playOrder": 5
+}

@@ -1,0 +1,23 @@
+{
+  "title": "XXe siècle",
+  "identity": "Ambre photographique, argent de pellicule et petites ruptures de cadrage évoquent des archives de poche. Chaque image porte une scène individuelle avant de devenir événement : une fenêtre, une bobine, un siège ou un écran laissé vide.",
+  "colors": [
+    "#E9AA69",
+    "#B3D6D2"
+  ],
+  "constellations": [
+    "C08-A06-K01",
+    "C08-A06-K02",
+    "C08-A06-K03",
+    "C08-A06-K04",
+    "C08-A06-K05",
+    "C08-A06-K06",
+    "C08-A06-K07",
+    "C08-A06-K08",
+    "C08-A06-K09",
+    "C08-A06-K10"
+  ],
+  "id": "C08-A06",
+  "order": 6,
+  "playOrder": 7
+}

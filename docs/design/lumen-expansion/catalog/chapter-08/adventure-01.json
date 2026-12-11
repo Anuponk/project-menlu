@@ -1,0 +1,247 @@
+{
+  "title": "Préhistoire",
+  "identity": "Des étoiles d’ocre tendre et de quartz doré émergent d’un fond de schiste. Les silhouettes alternent empreintes évasées, éclats aigus et gestes circulaires, comme une galerie dont les repères précèdent les premiers récits écrits.",
+  "colors": [
+    "#EEA365",
+    "#F6CE90"
+  ],
+  "constellations": [
+    {
+      "name": "Premier Feu",
+      "latin": "Ignis Primulus",
+      "summary": "Une flamme est confiée à la personne qui n’a jamais veillé.",
+      "visual": "Flamme haute et irrégulière sur braises basses, sillage détaché à droite.",
+      "region": "Abri des Braises",
+      "star": "Charbon d’Aube",
+      "legend": "La pluie avait noyé tout ce qui brillait. Restait, dans un creux de pierre, un point si petit que deux doigts l’auraient caché. On chargea l’enfant du dernier tour de veille de lui faire de l’ombre, non de l’allumer. Il s’assit dos au vent et attendit. À l’aube, la première flamme lui chauffa la main avant de réchauffer ses voisins. Dans ce ciel, la braise figure donc sous le feu, à la place du commencement.",
+      "trivia": "Dans les récits de l’Abri des Braises, on ne dit pas « garder la flamme » mais « prêter son dos » : le premier abri fut celui d’un veilleur immobile.",
+      "anecdote": "L’étoile Charbon d’Aube occupe l’extrémité de la langue centrale ; jouer à suivre les pointes permet de retrouver la plus petite langue.",
+      "alt": "Une flamme évasée à trois pointes au-dessus de deux tisons croisés.",
+      "paths": "M50 14 Q66 27 61 46 Q76 44 80 28 Q90 53 73 70 Q63 81 49 76 Q23 81 16 62 Q13 49 25 36 Q25 52 35 53 Q46 50 50 14 Z M31 72 Q32 59 45 53 Q57 56 60 71 M17 83 L78 91 M24 92 L71 82 M85 42 L91 35 89 29",
+      "focus": [
+        50,
+        14
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "legacyName": "Premier feu"
+    },
+    {
+      "name": "La Main d’Ocre",
+      "latin": "Manus Ochrea",
+      "summary": "Une poignée invisible laisse un salut sur la roche.",
+      "visual": "Quatre doigts dressés et pouce oblique, réseau clairsemé autour du creux.",
+      "region": "Galerie des Souffles",
+      "star": "Paume Vive",
+      "legend": "Quand Maïa fit mine de saluer le fond de la caverne, sa sœur posa une main à plat contre la paroi. Le nuage d’ocre se déposa partout sauf sous ses doigts. On crut la marque effacée, puis on écarta la paume : le mur rendit le geste, comme si la pierre n’avait attendu qu’un exemple. Les deux sœurs appelèrent cela un bonjour sans bruit. Dans la fiction de Lumen, il voyage encore, de grotte en grotte et maintenant d’étoile en étoile.",
+      "trivia": "Les chercheurs qui étudient les peintures de Lascaux décrivent plusieurs outils et modes d’application : pigments, pierres de broyage, pinceaux et tampons, avec la main parfois employée comme réserve.",
+      "anecdote": "Dans la Galerie des Souffles, les petites étoiles à gauche figurent le pigment dispersé, et non un deuxième geste.",
+      "alt": "Une paume ouverte aux doigts inégaux et à la manchette courte.",
+      "paths": "M37 78 Q23 66 14 55 Q10 47 16 44 Q22 40 33 51 L29 19 Q30 12 35 16 L42 43 L41 9 Q45 3 48 10 L54 43 L61 10 Q68 8 68 18 L64 47 L75 24 Q82 21 82 30 L76 63 Q72 77 63 81 L61 92 L40 92 Z M41 68 Q48 57 63 56 M53 61 L56 73 M10 30 L15 24 22 25",
+      "focus": [
+        54,
+        61
+      ],
+      "sources": [
+        {
+          "title": "Ministère de la Culture · Les techniques de Lascaux",
+          "url": "https://archeologie.culture.gouv.fr/lascaux/fr/les-techniques-0"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "L’Aiguille à Mémoire",
+      "latin": "Acus Memorica",
+      "summary": "Une aiguille raccoude un vieux récit, pas seulement une manche.",
+      "visual": "Axe diagonal net du bas gauche au chas, puis fil lâche et ondulé.",
+      "region": "Couloir du Dernier Fil",
+      "star": "Chas Clair",
+      "legend": "Des générations avaient rapiécé cette manche. À chaque couture, quelqu’un ajoutait le nom de celle ou de celui qui avait porté le manteau avant lui. Un soir, le fil se prit dans un défaut de l’os et trois noms restèrent suspendus. Au lieu de tirer, Yana remonta très lentement jusqu’au nœud. Les noms reparurent, un à un. On dessine depuis lors l’aiguille avec son fil de travers : ce qui compte dans un souvenir n’est pas toujours de le rendre bien droit.",
+      "trivia": "L’étude des sols de Lascaux signale parmi les objets en os une aiguille munie d’un chas. Ce petit trou distingue l’objet d’une simple pointe d’os.",
+      "anecdote": "Le fil de la constellation repasse devant son propre raccord : suivre le contour de l’aiguille avant les boucles évite le faux départ.",
+      "alt": "Une aiguille oblique percée, prolongée d’un fil en deux boucles.",
+      "paths": "M15 83 L33 60 61 27 Q70 14 76 18 Q80 22 74 31 L48 57 15 83 Z M68 24 Q74 20 73 26 L67 31 Q66 28 68 24 Z M70 26 Q88 22 92 42 Q94 61 78 67 Q62 73 62 57 Q63 49 71 52 Q83 62 70 76 Q58 88 34 88 M34 88 L27 85",
+      "focus": [
+        70,
+        26
+      ],
+      "sources": [
+        {
+          "title": "Ministère de la Culture · Archéologie des sols de Lascaux",
+          "url": "https://archeologie.culture.gouv.fr/lascaux/en/archaeology-cave-floors"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Bison de Profil",
+      "latin": "Bison Umbrae",
+      "summary": "Un animal de pierre refuse de se laisser compter deux fois.",
+      "visual": "Profil lourd, dos très haut à gauche de la tête, cuisse ample et cornes dissymétriques.",
+      "region": "Paroi des Dédoublements",
+      "star": "Bosse Vive",
+      "legend": "Le conteur avait promis deux bisons. Il appliqua son doigt sur la bosse du premier, puis recommença sur celle du second. Les enfants furent les seuls à remarquer que ses doigts revenaient au même froid creux de la paroi. On lui demanda alors ce qui changeait. Il déplaça la lampe, et la longue cuisse avança d’un pas pendant que la corne paraissait se lever. Il n’y avait pas deux animaux : il y avait un animal et deux manières de le voir.",
+      "trivia": "Le site officiel distingue à Lascaux plusieurs procédés de représentation, notamment la gravure et la peinture. Une silhouette peut donc inviter à regarder la surface comme à lire son tracé.",
+      "anecdote": "La Bosse Vive sert de repère lorsque la tête, plus basse, se confond avec le premier angle du museau.",
+      "alt": "Un bison trapu à grosse bosse, tête cornue basse et queue levée.",
+      "paths": "M15 58 Q11 47 20 38 Q27 36 42 28 Q55 18 65 34 L76 40 82 51 84 58 76 64 67 62 62 77 53 79 53 64 42 68 36 80 28 77 30 63 18 60 Z M77 44 Q84 40 91 43 L87 49 M68 41 Q70 33 78 31 L79 38 M19 40 Q10 39 9 29 L16 27 M68 52 L73 52 75 54 72 56",
+      "focus": [
+        42,
+        28
+      ],
+      "sources": [
+        {
+          "title": "Ministère de la Culture · Les techniques de Lascaux",
+          "url": "https://archeologie.culture.gouv.fr/lascaux/fr/les-techniques-0"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Les Éclats du Silex",
+      "latin": "Silex Diffissus",
+      "summary": "Le fragment que personne ne ramasse est le plus utile du lot.",
+      "visual": "Crash de lignes obliques sans symétrie, grand éclat triangulé entre deux pièces courtes.",
+      "region": "Faille des Petits Bords",
+      "star": "Arête Nette",
+      "legend": "Tao taillait sa pierre au bord de l’eau et choisissait toujours les morceaux qui faisaient le plus de bruit en tombant. Une fille silencieuse ramassa l’éclat resté coincé dans une fissure. Elle dessina avec sa pointe une petite fenêtre dans une peau tendue. La fenêtre laissa passer juste assez de vent pour faire tourner la chose qu’ils prenaient jusque-là pour un jouet cassé. Tao retint la leçon : la forme d’un morceau ne se juge pas au bruit qu’il fait.",
+      "trivia": "Dans les collections issues de Lascaux, les préhistoriens distinguent entre autres des lames, des lamelles et des éclats de silex. Leur étude peut révéler des traces d’utilisation.",
+      "anecdote": "La constellation n’est pas une fiche de taille de pierre : les fentes internes du grand éclat désignent trois chemins de regard.",
+      "alt": "Trois éclats pointus : un grand au centre, un petit de chaque côté.",
+      "paths": "M31 26 L69 17 75 40 64 54 48 76 36 70 40 52 27 45 Z M31 26 L48 39 69 17 M48 39 L64 54 M48 39 L40 52 M48 39 L48 62 48 76 M9 64 L24 58 28 68 14 80 9 64 Z M82 51 L90 61 93 76 84 72 79 65 Z",
+      "focus": [
+        69,
+        17
+      ],
+      "sources": [
+        {
+          "title": "Ministère de la Culture · Le mobilier archéologique de Lascaux",
+          "url": "https://archeologie.culture.gouv.fr/lascaux/fr/le-mobilier-archeologique"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Trace jurassique",
+      "latin": "Vestigium Jurassum",
+      "summary": "Une empreinte porte un chemin plus loin que le dinosaure.",
+      "visual": "Piste diagonale et profond talon arrondi entre trois griffes évasées.",
+      "region": "Sables du Temps Profond",
+      "star": "Talon de Grès",
+      "legend": "La gardienne des passages ouvrit une fenêtre de millions d’années. Elle ne s’attendait à trouver que des os, mais le premier vestige ressemblait à son propre pas quand elle rentrait sous la pluie : la terre s’enfonçait sous un poids et l’eau gardait sa forme. Elle posa son carnet à côté de la grande trace et attendit le marcheur. Il ne revint évidemment pas. Une ligne d’empreintes arriva pourtant jusqu’au soir, et les enfants en jouèrent la cadence sans imiter une seule dent.",
+      "trivia": "Les paléontologues trouvent parfois des pistes de dinosaures même dans des couches où les ossements sont rares. Le National Park Service en cite pour le Jurassique ancien et moyen d’Amérique du Nord.",
+      "anecdote": "Le voyage fictif précède la Préhistoire humaine ; cette empreinte n’est jamais montrée à côté de pas humains de la même époque.",
+      "alt": "Une grosse empreinte à trois doigts avec un petit pas en haut à droite.",
+      "paths": "M27 67 Q26 57 9 47 L11 41 Q27 42 40 55 L43 23 48 17 53 25 55 55 Q68 45 82 35 L87 40 Q79 54 66 64 Q60 80 49 84 Q31 88 27 67 Z M27 67 Q44 65 49 84 M70 25 L74 15 80 24 88 20 87 28 80 35 73 33 70 25 M38 92 L44 94 52 91",
+      "focus": [
+        43,
+        78
+      ],
+      "sources": [
+        {
+          "title": "National Park Service · Jurassic dinosaurs",
+          "url": "https://www.nps.gov/subjects/fossils/jurassic-dinosaurs.htm"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "legacyName": "Jurassique"
+    },
+    {
+      "name": "La Dent suspendue",
+      "latin": "Dens Pendula",
+      "summary": "Un bijou ne vaut pas pour le nom qu’on lui donne.",
+      "visual": "Suspension haute très fine, dent asymétrique et trou clair entièrement fermé.",
+      "region": "Corniche des Parures",
+      "star": "Nœud de Peau",
+      "legend": "Quand le collier s’ouvrit, tout le monde se pencha. La dent glissa entre deux dalles, derrière une mousse épaisse. On se mit à lui inventer des histoires plus grandes à mesure qu’on ne voyait plus rien. « Elle venait d’un géant », décréta Iri. Mais la petite lanière réapparut seule, nouée en forme de courbe. Iri décida de la porter quand même. Il aimait l’histoire qui s’était formée tandis qu’ils cherchaient, et la dent avait déjà fait assez de travail.",
+      "trivia": "Dans ce monde imaginaire, les bijoux perdus n’appartiennent pas au premier qui les retrouve. Ils reviennent à la personne qui se souvient du jour où le nœud a été fait.",
+      "anecdote": "La dent et ses deux cordons ne se révèlent pas dans le même ordre : le joueur voit d’abord un nœud qui tient on ne sait quoi.",
+      "alt": "Une dent recourbée pend à une corde qui dessine un triangle noué.",
+      "paths": "M17 9 Q29 17 48 22 Q69 15 82 9 M17 9 Q23 48 45 52 Q66 47 82 9 M48 22 L57 30 49 35 41 29 48 22 M45 52 Q64 43 71 54 Q70 71 46 92 Q52 74 35 63 Q31 56 45 52 Z M48 56 Q54 55 55 60 Q51 64 46 62 Q45 57 48 56 Z",
+      "focus": [
+        48,
+        22
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Renne de l’Aller",
+      "latin": "Rangifer Vialis",
+      "summary": "Un guide mesure le printemps au bruit des sabots derrière lui.",
+      "visual": "Bois divergents en branches, joues courbes et petit museau inférieur.",
+      "region": "Passe des Bois Jumeaux",
+      "star": "Fourche de Neige",
+      "legend": "Chaque fois qu’on rallumait le cercle d’hiver, le renne revenait sur le versant où la neige avait reculé en premier. On ne savait jamais si cette année il allait franchir le passage. Une fois, il s’arrêta de l’autre côté du torrent et inclina la tête. Un éclat traversa ses bois comme une fenêtre. À partir de ce jour, les enfants du conte font semblant d’attendre ce faux signal pour commencer leurs longues marches. Le vrai signal, lui, vient des adultes qui prennent soin de les accompagner.",
+      "trivia": "Les inventaires de Lascaux mentionnent, à côté des aiguilles et des pointes, un bois de renne modifié. Une parure, un outil et une silhouette ne donnent pas les mêmes informations aux chercheurs.",
+      "anecdote": "Dans le parcours, on distingue le renne de la branche voisine grâce au museau, pas en comptant les fourches.",
+      "alt": "Deux bois ramifiés sur le front d’un renne au museau effilé.",
+      "paths": "M34 42 Q32 61 45 77 Q51 83 58 75 Q70 65 67 42 L55 49 47 49 Z M34 42 L28 33 23 29 17 14 M23 29 L12 26 10 20 M28 33 L29 22 34 16 M67 42 L71 31 76 23 85 11 M76 23 L73 13 65 16 M71 31 L88 31 92 24 M43 60 L47 61 M57 61 L61 60 M46 73 L56 73",
+      "focus": [
+        65,
+        16
+      ],
+      "sources": [
+        {
+          "title": "Ministère de la Culture · Archéologie des sols de Lascaux",
+          "url": "https://archeologie.culture.gouv.fr/lascaux/en/archaeology-cave-floors"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Flûte sous la Roche",
+      "latin": "Tibia Subsilica",
+      "summary": "Une musicienne compose la note exacte qui n’effraie pas le vent.",
+      "visual": "Tube à bords parallèles, trous espacés, onde aérienne séparée.",
+      "region": "Salle de l’Écho Court",
+      "star": "Embouchure",
+      "legend": "Mara jouait seule parce que chaque répétition faisait s’envoler les oiseaux près de l’entrée de l’abri. Pour les garder, elle coupa une note en deux respirations et attendit, entre elles, d’entendre une griffe bouger sur la pierre. La salle rendit un son presque différent. Les oiseaux, ramenés par le silence, finirent par s’approcher. Cette flûte n’est pas un instrument retrouvé : c’est un objet du conte, qui prête à un souffle le pouvoir très simple d’apprendre à se faire plus petit.",
+      "trivia": "La salle fictive ne rend jamais deux notes pareilles de suite. On reconnaît sa réponse à la manière dont la dernière vibration arrive de derrière l’épaule, même si les étoiles restent fixes.",
+      "anecdote": "L’onde au-dessus de l’embouchure compte comme un dessin secondaire : les trous dans le tube restent lisibles sans elle.",
+      "alt": "Une flûte oblique avec ses trous et un motif ondulé près de l’embouchure.",
+      "paths": "M16 24 L22 18 81 71 85 80 80 84 72 81 Z M21 22 L36 35 M37 39 L41 39 42 43 39 45 36 43 Z M48 49 L52 49 53 53 50 55 47 53 Z M60 61 L64 61 65 65 62 67 59 65 Z M9 18 Q14 8 22 10 Q25 11 28 7 M72 81 L77 74",
+      "focus": [
+        21,
+        22
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Mammouth qui Écoute",
+      "latin": "Mammuthus Auditus",
+      "summary": "Un géant écoute le plus petit bruit de la vallée.",
+      "visual": "Masse horizontale arrondie, longue trompe détachée vers la droite et petite oreille au cœur.",
+      "region": "Vallée des Graves",
+      "star": "Oreille Chaude",
+      "legend": "Dans le rêve de Luma, le mammouth gardait son oreille tournée vers une dalle blanche plutôt que vers le troupeau. On aurait cru qu’il préparait un départ sans les autres. Luma posa aussi l’oreille contre la dalle. Sous les pas de tous, il y avait un ruisseau qui passait sans être vu. Dès le matin, les promeneurs se mirent à marcher vers la sortie douce du vallon et laissèrent l’endroit tranquille. Pour une fois, la bête la plus lourde avait enseigné la délicatesse.",
+      "trivia": "Parmi les traces de culture matérielle relevées dans la grotte Chauvet, le ministère décrit une pointe biconique en ivoire de mammouth. L’objet renseigne sur une matière travaillée, pas sur un mammouth précis.",
+      "anecdote": "La première défense dessinée paraît prolonger la trompe. Le raccord final de l’oreille fait retrouver immédiatement le sens de la tête.",
+      "alt": "Un mammouth voûté, aux pattes courtes, à la trompe basse et aux défenses courbes.",
+      "paths": "M12 61 Q10 46 29 36 Q54 25 68 38 Q81 41 81 57 L80 72 Q81 84 91 83 Q94 82 96 76 Q98 88 88 90 Q75 91 72 76 L70 59 63 62 60 81 51 82 52 63 32 65 29 82 21 82 23 63 Z M68 57 Q81 70 91 62 Q87 78 77 70 M55 43 Q65 39 66 50 Q63 59 56 56 Q51 50 55 43 Z M74 50 L76 52 74 54",
+      "focus": [
+        56,
+        48
+      ],
+      "sources": [
+        {
+          "title": "Ministère de la Culture · Les vestiges de la culture matérielle à Chauvet",
+          "url": "https://archeologie.culture.gouv.fr/chauvet/fr/les-vestiges-de-la-culture-materielle"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    }
+  ]
+}

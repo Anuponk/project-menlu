@@ -1,0 +1,23 @@
+{
+  "title": "Montagnes et volcans",
+  "identity": "Bleu de roche froide et orange de lave. Dix reliefs réels, chacun reconnu par un détail qui n'appartient qu'à lui : un fil de drapeaux, un reflet, une nappe de nuage, un trépied de géomètre. Les altitudes sont sourcées ; les histoires, elles, sont inventées et le disent.",
+  "colors": [
+    "#B8C7E8",
+    "#FF9D5C"
+  ],
+  "constellations": [
+    "C07-A09-K01",
+    "C07-A09-K02",
+    "C07-A09-K03",
+    "C07-A09-K04",
+    "C07-A09-K05",
+    "C07-A09-K06",
+    "C07-A09-K07",
+    "C07-A09-K08",
+    "C07-A09-K09",
+    "C07-A09-K10"
+  ],
+  "id": "C07-A09",
+  "order": 9,
+  "playOrder": 8
+}

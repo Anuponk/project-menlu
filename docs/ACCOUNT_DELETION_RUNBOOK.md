@@ -75,7 +75,7 @@ processus opérateur ci-dessous a été exécuté ou validé.
 
 | Domaine | Données à couvrir / dépendance |
 |---|---|
-| Compte et progression Lumen | `users`, `profiles`, `progress`, `profile_snapshots`, `historical_performance`, `engagement_state`, `daily_progress`, `entitlements` |
+| Compte et progression Lumen | `users`, `profiles`, `progress`, `profile_snapshots`, `historical_performance`, `engagement_state`, `daily_progress`, `entitlements` ; `lumen_commands.guest_signup_handoffs` (#876, suppression en cascade avec l'utilisateur Auth, effacée dès la création du premier profil, 30 jours au plus ; dans la politique d'effacement et l'export depuis `20261210110000`) |
 | Transactions | `canonical_reward_events`, autorités et reçus `lumen_commands` : effacement Lumen demandé, sans exception financière inventée ; barrière distincte contre la résurrection |
 | Support et activité | `analytics_events`, `analytics_excluded_actors`, `feedback`, `difficulty_ratings`, copies/export de support |
 | Social | `social_challenges` : créateur désidentifié ; `social_challenge_participations` : participations du demandeur supprimées, autres joueurs préservés |

@@ -1,0 +1,210 @@
+{
+  "title": "Explorateurs",
+  "identity": "Le cuivre se mêle à des teintes d’aube ; les instruments regardent vers un horizon libre. Chaque profil laisse un accès, un abri ou une trace de retour, jamais un drapeau planté.",
+  "colors": [
+    "#d5a77f",
+    "#fff0c4"
+  ],
+  "constellations": [
+    {
+      "name": "Le Sondage des Hauts-Fonds",
+      "latin": "Sonda Vadis",
+      "summary": "Un plomb de sonde descend sous un petit canot.",
+      "visual": "Profil de coque ondulée, fil avec nœuds et fond marin en diagonale.",
+      "region": "Passe des Colonnes Basses",
+      "star": "Nœud-du-Port",
+      "legend": "Près du bout de l’île, le fond changeait sans bruit. Nadi avait préparé un grand récit de voyage, mais son premier arrêt consista à mesurer un trou dans le sable. La couturière du port monta à bord et lui montra comment prendre quelques marques sans s’éloigner des maisons. Six jours plus tard, la carte portait surtout ses points près du rivage. La foule vint apprendre où pousser les barques quand les enfants rentraient.",
+      "trivia": "Sur cette carte fictive, les marques profondes sont moins brillantes que les repères près des maisons. La lumière distingue des usages, pas des records.",
+      "anecdote": "À la première présentation, le plus jeune rameur apporta des biscuits pour les hauts-fonds qu’ils n’avaient pas dessinés.",
+      "alt": "Un canot vu de côté sur trois petites lignes d’eau projette un fil vertical vers le relief du fond.",
+      "paths": "M13 23 25 24 40 27 60 19 75 13 83 19 73 30 55 37 32 40 20 34Z M30 25 33 33 43 39 M61 23 61 39 61 49 62 61 61 75 65 82 59 86 55 81 58 76 61 75 M56 49 61 49 66 49 M56 61 62 61 69 61 M6 45 21 43 31 48 46 45 M72 43 83 44 95 39 M7 92 25 84 41 87 59 85 76 72 92 74",
+      "focus": [
+        61.0,
+        49.0
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "L’Abri du premier col",
+      "latin": "Tugurium Iugi",
+      "summary": "Deux toiles s’adossent à une falaise dans un col.",
+      "visual": "Toit oblique tendu, ancrages au sol et haute diagonale irrégulière de roche.",
+      "region": "Passage des Vents Courts",
+      "star": "Piquet-de-Quartz",
+      "legend": "Au premier col, la cheffe demanda que toute l’équipe s’arrête alors qu’on voyait le sommet. Trois personnes décidèrent de retourner les toiles contre la paroi ; une autre compta les gants mouillés. La dernière redescendit tranquillement chercher le carnet de celle qui ne pouvait plus tenir son crayon. Au matin, le sommet était encore là. La toile, elle, gardait comme une trace de leurs doigts de la veille.",
+      "trivia": "L’abri raconté tient dans un col fictif. Sur son plan, les pentes qui montent ne valent pas plus que les chemins qui rentrent.",
+      "anecdote": "L’expédition inventée baptisa le repli de tente d’après un gant perdu, et non d’après la cheffe.",
+      "alt": "Deux toiles inégales forment un abri adossé à une arête rocheuse, avec des haubans visibles.",
+      "paths": "M8 77 19 63 18 49 31 38 39 42 46 28 53 24 64 10 69 17 81 15 92 25 M12 79 30 65 49 52 68 64 84 82 62 87 29 85Z M30 65 28 82 M49 52 43 71 45 86 M43 71 56 74 62 87 M68 64 74 76 94 79 M29 85 19 91 8 88 M62 87 75 92 84 82",
+      "focus": [
+        49.0,
+        52.0
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Corde aux grottes",
+      "latin": "Funis Cavernarum",
+      "summary": "Une corde tressée descend dans deux chambres séparées.",
+      "visual": "Puits étroit serpentant puis grand vide horizontal ; courbes rocheuses ponctuées de fissures.",
+      "region": "Fente des Échos Doubles",
+      "star": "Nœud-de-Rappel",
+      "legend": "La première voix que les amis entendirent sous terre sembla leur dire de continuer. C’était pourtant le retour de leur propre appel. Ils marquèrent alors l’embranchement sur le carnet et firent entrer la seconde moitié de l’équipe avec une consigne simple : arriver à la même marque, sans suivre leurs pas. Deux lectures de la grotte émergèrent. Ils gardèrent les deux cartes et choisirent pour le retour celle qui comportait le plus d’hésitations.",
+      "trivia": "Les salles de ce récit n’ont aucun emplacement sur Terre. Les contrastes entre l’écho et la vraie réponse font partie de la fiction.",
+      "anecdote": "Une des cartes imaginaires décrit un couloir trop étroit par le mot « coude », qui contient l’autre carte.",
+      "alt": "Une corde sinueuse part d’une attache au-dessus d’un puits reliant deux chambres de cavité irrégulières.",
+      "paths": "M9 10 34 8 38 17 36 31 45 44 31 59 13 65 7 78 21 88 47 91 69 80 75 62 65 52 57 42 62 31 57 18 66 9 88 12 M18 17 25 14 33 19 M33 19 40 25 44 34 39 44 47 50 39 59 42 70 53 78 M13 65 27 69 33 77 47 91 M75 62 85 53 93 58 97 71 92 83 81 89 69 80 M86 63 90 72 85 82",
+      "focus": [
+        42.0,
+        70.0
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "L’Ombrelle des sables",
+      "latin": "Umbella Arenaria",
+      "summary": "Une ombrelle tressée donne un cercle d’ombre à des gourdes.",
+      "visual": "Arête d’ombre brisée dessous ; longue tige, trois courbes de voile et silhouette de dunes basses.",
+      "region": "Bord des Dunes Sonores",
+      "star": "Frange-Longue",
+      "legend": "Les marcheurs voulaient partir dès que l’ombre d’une pierre deviendrait assez courte. Un des enfants avait mieux à proposer : regarder l’endroit où l’ombre rejoindrait le sac d’eau. Les adultes s’assirent. On échangea des noix, un cordon déchiré et l’histoire de plusieurs cols. Lorsque la petite marche fut enfin possible, la personne qui racontait le moins connaissait déjà tous les prénoms. Elle donna son ombrelle à l’enfant avant le départ.",
+      "trivia": "Dans cette fiction, l’ombre n’est pas une horloge fiable. Elle fournit simplement un motif de pause à des voyageurs qui ne se connaissent pas.",
+      "anecdote": "L’ombrelle inventée avait un trou en bordure, cousu plus tard avec le cordon échangé.",
+      "alt": "Une ombrelle au mât oblique domine deux gourdes et des courbes de dunes très basses.",
+      "paths": "M6 48 19 32 36 19 56 12 74 17 89 28 97 40 81 40 69 45 54 43 38 49 24 47Z M56 12 Q45 28 38 49 M56 12 Q67 26 69 45 M53 43 51 59 47 78 M47 78 48 87 54 90 M22 70 26 66 32 69 32 75 38 81 33 87 20 86 17 81 22 75Z M70 66 74 65 78 68 78 73 86 80 81 86 66 87 61 82 69 73Z M4 91 24 90 38 93 63 91 90 90",
+      "focus": [
+        54.0,
+        43.0
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Cabane de dérive",
+      "latin": "Domus Derivans",
+      "summary": "Une cabane sur traîneau protège une carte de banquise fictive.",
+      "visual": "Deux grands patins, toit déporté et paroi de petites planches espacées.",
+      "region": "Plaine des Glaces Errantes",
+      "star": "Patin-Sourd",
+      "legend": "La cabane n’avait bougé que d’une longueur de table, mais les personnes du camp la cherchaient dans la direction du jour précédent. Une visiteuse dessina le déplacement du camp par rapport à la cabane ; aussitôt chacun discuta pour savoir lequel des deux avait vraiment bougé. Quand la soupe fut servie, ils joignirent leurs cartes par les coins et décidèrent que chaque point aurait le droit de porter au moins deux histoires.",
+      "trivia": "Le camp et la cabane du récit sont fictifs. La légende invite à repérer ce que l’on a pris comme point de référence.",
+      "anecdote": "Le traîneau inventé grinçait si peu que sa propriétaire l’appelait « la dispute silencieuse ».",
+      "alt": "Une cabane au toit dissymétrique repose sur deux patins recourbés, devant quelques lignes de glace.",
+      "paths": "M14 42 34 24 62 17 80 31 89 39 78 43 65 31 59 28 37 39 20 50Z M22 50 23 71 74 74 82 67 81 42 M43 41 55 42 55 56 43 56Z M27 70 27 77 34 79 M69 74 68 82 M10 73 8 79 14 84 70 84 87 79 95 72 M21 86 17 89 23 93 76 92 93 87 99 82 M35 61 64 62",
+      "focus": [
+        62.0,
+        17.0
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Ballon d’échantillons",
+      "latin": "Pila Exploratoria",
+      "summary": "Un ballon strié suspend une petite caisse d’humidité de fiction.",
+      "visual": "Enveloppe piriforme et nacelle très petite ; deux filets montants lisibles en portrait.",
+      "region": "Rue des Courants Hauts",
+      "star": "Fil-de-Mohaire",
+      "legend": "Le ciel de cette plaine était si lisse qu’un matelot jura qu’il n’y circulait rien. Il emprunta un ballon à la marchande pour le prouver. Au premier lancer la nacelle fila de côté ; à la seconde tentative elle se pencha visiblement. La marchande déroula des longueurs de fil différentes, et chaque voyage dessina un couloir dont le sol ignorait l’existence. Le matelot ne demanda jamais à être remboursé.",
+      "trivia": "Le ballon de cette aventure ne quitte qu’un petit quartier imaginaire. Ses lignes donnent à voir le vent par la différence de trois trajets.",
+      "anecdote": "Le matelot rédigea un reçu, non pour le ballon, mais pour les couloirs prêtés par le ciel.",
+      "alt": "Un grand ballon à stries verticales s’amincit vers une nacelle polygonale ; deux files de petits traits indiquent la dérive.",
+      "paths": "M22 37 Q17 22 34 12 Q54 3 72 15 Q86 25 78 44 Q73 57 61 64 L54 68 45 65 33 55Z M34 12 Q29 31 35 46 Q40 57 45 65 M54 10 Q66 27 62 45 Q60 58 54 68 M45 65 44 78 52 86 63 82 61 64 M42 80 64 79 62 90 50 93 43 89Z M7 44 14 41 20 43 M6 57 12 53 21 53 M76 48 89 45 97 48 M78 57 87 59 94 56",
+      "focus": [
+        54.0,
+        68.0
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Sandale des cartes",
+      "latin": "Caliga Itineris",
+      "summary": "Une sandale marque un chemin en pointillés de marche.",
+      "visual": "Semelle torsadée, trois brides visibles et petite carte comme pliée en quatre.",
+      "region": "Traversée des Routes Douces",
+      "star": "Bride-de-Retour",
+      "legend": "Iri fit lire la carte de la vallée à une enfant qui ne connaissait pas les lettres. Elle suivit les bosses du papier et choisit un chemin qu’Iri ne remarquait plus : celui de la rivière vers l’école. La sandale usée de l’enfant laissait des traces particulièrement nettes dans la boue. Le lendemain, Iri remplaça le nom des routes par des semelles de tailles différentes et relut autrement tous les usages de la vallée.",
+      "trivia": "Les traces de cette carte sont inventées, comme la vallée. Les enfants la lisent dans le sens de la marche, puis refont le chemin à l’envers.",
+      "anecdote": "La petite semelle a son propre coin dans les archives imaginaires ; l’adulte n’a jamais signé la carte.",
+      "alt": "Une sandale oblique, aux brides tressées, jouxte quatre empreintes et une petite carte angulaire.",
+      "paths": "M20 17 28 10 44 10 54 16 59 25 56 38 47 53 45 67 36 84 25 90 16 84 13 71 17 57 20 46 17 34Z M22 28 32 34 47 33 56 28 M20 46 28 42 36 44 47 53 M17 57 26 58 35 67 44 70 M23 73 27 80 33 76 M64 30 76 26 90 35 96 53 83 58 71 51 64 53Z M76 26 76 42 83 58 M63 68 68 69 70 74 M75 77 79 79 83 79 M85 85 91 86 95 91",
+      "focus": [
+        36.0,
+        44.0
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Pelle à fragments",
+      "latin": "Rutrum Vestigii",
+      "summary": "Un outil étroit relève une bribe de pierre près d’un quadrillage incomplet.",
+      "visual": "Grande pelle en diagonale, deux fragments non jointifs abaissés sous sa pointe.",
+      "region": "Chantier de la Rivière Basse",
+      "star": "Grain-au-Musée",
+      "legend": "Au chantier, tout le monde voulait trouver la pièce qui manquait à un grand fragment. L’élève qui n’avait encore rien trouvé dessina plutôt l’espace qui les séparait. On jugea son dessin inutile avant d’y poser la règle : le fragment tournait mal et personne ne remarquait le trait interrompu sur sa tranche. L’équipe ne recolla rien ce jour-là. Cela n’empêcha pas le cahier de devenir le premier objet exposé de leur saison.",
+      "trivia": "Dans la fouille inventée, le dessin du vide précède les rapprochements. On réserve un numéro séparé aux fragments, même lorsqu’ils semblent faits l’un pour l’autre.",
+      "anecdote": "On inscrivit le cahier fictif comme un objet dont l’auteur avait délibérément refusé de combler un trou.",
+      "alt": "Une pelle triangulaire à manche long survole deux fragments découpés ; des traits courts signalent un quadrillage de relevé.",
+      "paths": "M12 14 20 8 31 12 53 30 60 40 66 42 61 49 55 47 47 42 23 24 15 19Z M61 49 75 44 92 51 96 63 87 69 75 65 55 49 M15 60 26 62 30 69 26 73 15 72 9 78 4 70Z M35 73 49 70 59 78 53 87 38 87 31 80Z M8 89 23 92 38 91 M66 76 80 78 93 80 M71 70 70 80 74 91",
+      "focus": [
+        61.0,
+        49.0
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Girouette de l’autre rive",
+      "latin": "Versoria Ripae",
+      "summary": "Une girouette à queue fourchue pointe au-dessus de deux rives.",
+      "visual": "Silhouette mince et asymétrique, grande flèche oblique et deux façades basses séparées par un vide.",
+      "region": "Balcons de l’Autre Versant",
+      "star": "Axe-Sans-Nom",
+      "legend": "Tous les matins, la brume se levait un instant sur la ville d’en face. La girouette du toit paraissait alors toujours tournée dans la même direction. Son propriétaire voulut envoyer un grand récit sur le vent. Sa voisine proposa d’abord d’écrire pour demander ce qu’on voyait depuis l’autre rive. La réponse décrivait leurs toits comme des bateaux renversés. Ils cessèrent de parler de rive lointaine quand les lettres commencèrent à arriver chaque jeudi.",
+      "trivia": "La correspondance de cette constellation est fictive, comme les façades. La girouette ne fournit aucun relevé météorologique ; elle lance une conversation entre personnes voisines.",
+      "anecdote": "D’après le courrier de fiction, la première carte portait deux toits et aucun trait de frontière.",
+      "alt": "Une haute girouette à queue fourchue se détache au-dessus de deux façades basses, séparées par des ondulations d’eau.",
+      "paths": "M16 45 38 29 32 25 49 23 73 12 70 21 91 19 80 28 92 36 70 35 65 43 47 33 31 44 31 39Z M52 31 51 62 47 70 57 70 54 62 54 32 M7 73 18 58 31 68 39 64 42 79 9 81Z M56 80 61 66 74 66 82 56 93 66 97 82Z M20 80 20 73 27 72 27 79 M79 80 79 72 85 71 87 80 M5 91 27 87 43 92 62 89 78 90 96 87",
+      "focus": [
+        52.0,
+        31.0
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Carte qui continuait",
+      "latin": "Charta Incepta",
+      "summary": "Une carte mi-roulée s’étend vers plusieurs bords non achevés.",
+      "visual": "Rouleau haut à gauche, diagonales de pli et trois détours vers le bord libre.",
+      "region": "Salle des Cartes Ouvertes",
+      "star": "Marge-de-Lin",
+      "legend": "Après avoir lu les cartes d’expédition, les élèves demandèrent à découvrir le lieu qu’on leur disait « vide ». Une habitante l’entendit et apporta une carte couverte de récoltes et de rendez-vous. Elle ne s’offensa pas du manque d’encre ; elle montra plutôt comment les cartes se répondent sans se recouvrir. L’élève de service déroula davantage la feuille et s’arrêta juste avant le bout, laissant à l’habitante assez de place pour choisir son tracé.",
+      "trivia": "Les marges de cette carte imaginaire ne désignent jamais une région sans habitants. Elles représentent ce que l’illustratrice de la légende n’a pas encore appris.",
+      "anecdote": "Les élèves imprimèrent la même carte sur des feuilles inégales pour que les marges changent d’une maison à l’autre.",
+      "alt": "Une carte à rouleau détaché à gauche déroule trois chemins sinueux vers des bords laissés partiellement libres.",
+      "paths": "M8 28 15 19 30 14 34 20 29 28 28 72 34 79 44 82 64 79 78 85 94 81 96 29 82 24 68 30 49 23 34 20 M8 28 7 72 12 79 34 79 M14 30 13 71 M40 29 38 44 45 56 38 68 45 75 M68 30 65 43 69 51 77 56 80 70 94 74 M30 50 41 49 53 41 66 44 83 39 91 45 M45 56 53 62 66 62 71 70",
+      "focus": [
+        66.0,
+        44.0
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    }
+  ]
+}

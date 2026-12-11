@@ -1,0 +1,130 @@
+{
+  "history": [
+    {
+      "name": "01-choix-chapitre",
+      "screen": "selection",
+      "params": {},
+      "pageHeight": 852,
+      "viewport": 852
+    },
+    {
+      "name": "02-presentation",
+      "screen": "chapitre",
+      "params": {},
+      "pageHeight": 852,
+      "viewport": 852
+    },
+    {
+      "name": "03-aventures",
+      "screen": "aventures",
+      "params": {},
+      "pageHeight": 852,
+      "viewport": 852
+    },
+    {
+      "name": "04-constellations",
+      "screen": "constellations",
+      "params": {},
+      "pageHeight": 852,
+      "viewport": 852
+    },
+    {
+      "name": "05-quetes",
+      "screen": "quetes",
+      "params": {},
+      "pageHeight": 852,
+      "viewport": 852
+    },
+    {
+      "name": "06-fiche",
+      "screen": "fiche",
+      "params": {},
+      "pageHeight": 852,
+      "viewport": 852
+    },
+    {
+      "name": "07-revelation",
+      "screen": "revelation",
+      "params": {
+        "stage": 6
+      },
+      "pageHeight": 852,
+      "viewport": 852
+    },
+    {
+      "name": "08-fin-constellation",
+      "screen": "fin-constellation",
+      "params": {
+        "stage": 10
+      },
+      "pageHeight": 852,
+      "viewport": 852
+    },
+    {
+      "name": "09-fin-aventure",
+      "screen": "fin-aventure",
+      "params": {
+        "stage": 10,
+        "master": true
+      },
+      "pageHeight": 852,
+      "viewport": 852
+    },
+    {
+      "name": "10-fin-chapitre",
+      "screen": "fin-chapitre",
+      "params": {
+        "stage": 10
+      },
+      "pageHeight": 852,
+      "viewport": 852
+    },
+    {
+      "name": "11-finale-lumen",
+      "screen": "finale",
+      "params": {
+        "chapter": 10,
+        "stage": 10
+      },
+      "pageHeight": 852,
+      "viewport": 852
+    },
+    {
+      "name": "12-aventure-verrouillee",
+      "screen": "aventures",
+      "params": {
+        "chapter": 4,
+        "locked": true,
+        "stage": 0,
+        "adventure": 3
+      },
+      "pageHeight": 852,
+      "viewport": 852
+    },
+    {
+      "name": "13-avant-premiere-victoire",
+      "screen": "revelation",
+      "params": {
+        "stage": 0
+      },
+      "pageHeight": 852,
+      "viewport": 852
+    }
+  ],
+  "viewport": {
+    "width": 393,
+    "height": 852
+  },
+  "checks": {
+    "offline": true,
+    "quêtes10": true,
+    "quest5": true,
+    "reveal6": true,
+    "reveal0": true,
+    "reveal10": true,
+    "replay": true,
+    "previewPremium": true,
+    "swipeAdventure": true,
+    "errors": []
+  }
+}

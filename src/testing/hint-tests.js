@@ -1,3 +1,4 @@
+import {createTranslator} from '../ui/i18n.js';
 import {CAT} from "../campaign/catalogue.js";
 import {CAMPAIGN6_ORDER,CAMPAIGN_SIZE_SCHEDULE,SKY_TARGET,CONSTELLATIONS,CONSTELLATION_GRID_COUNTS} from "../campaign/data.js";
 import {chapterForGrid,campaignQuestCount,constellationGridRange,skyStarsForGrid} from "../campaign/progression.js";
@@ -13,9 +14,9 @@ for(const q of canonicalQuestList()){if(!canonicalBySize.has(q.size))canonicalBy
 const gridsForSize=size=>CAT[size]??canonicalBySize.get(Number(size))??[];
 
 export function createHintTestSuite(model,api){
-const {handleSuccessAdvance,getSkyTourSteps,maybeShowAutoCrossUnlock,maybeShowBadgeMilestone}=api;
+const {handleSuccessAdvance,maybeShowAutoCrossUnlock,maybeShowBadgeMilestone}=api;
 const hintImplementation=()=>api.getHintImplementation?.()??document.getElementById("hint").onclick;
-const {saveLumenNickname,maybeOfferInstall,lumenShareUrl,successAchievement,shareLumenResult,captureReferral,enableLumenPush,markLumenSeen,maybeOfferPush,board,key,simpleForcedPlacement,proofEngine,playerError,guidedConflictForAction,scriptedLearningActive,maybeShowManualCrossTip,showGuidedConflict,configureLearningMode,maybeShowAutonomy,hideSuccess,celebrateSuccess,paintCell,paintBoardState,moveDragCross,updateLiveReward,render,celebrateConstellationReveal,showSkyReveal,closeAutonomyOverlay,setupOutsideDefaults,openJourneyMap,closeMapOverlay,renderMap,advanceToNextPuzzle,startReplay}=api;
+const {saveLumenNickname,maybeOfferInstall,discoveryUrl,successAchievement,captureReferral,enableLumenPush,markLumenSeen,maybeOfferPush,board,key,simpleForcedPlacement,proofEngine,playerError,guidedConflictForAction,scriptedLearningActive,maybeShowManualCrossTip,showGuidedConflict,configureLearningMode,maybeShowAutonomy,hideSuccess,celebrateSuccess,paintCell,paintBoardState,moveDragCross,updateLiveReward,render,celebrateConstellationReveal,showSkyReveal,closeAutonomyOverlay,setupOutsideDefaults,openJourneyMap,closeMapOverlay,renderMap,advanceToNextPuzzle,startReplay}=api;
 function learningControlsAt(ordinal){
  const saved={levelIndex:model.levelIndex,replayMode:model.replayMode,canonicalActiveQuest:model.canonicalActiveQuest};
  const auto=document.getElementById('autoCross'),guided=document.getElementById('guidedErrors');
@@ -32,9 +33,13 @@ async function runHintTests(){
  test("PWA : proposition différée après le parcours d'accueil",()=>maybeOfferInstall.toString().includes("solvedCount()<12")&&document.getElementById("installEnable"));
  test("PWA : une installation existante bloque la proposition",()=>{const src=maybeOfferInstall.toString();return src.includes("lumenAlreadyInstalled()")&&!src.includes("!qaActive&&lumenIsStandalone()")});
  test("PWA : compte et préférences QA préservés",()=>{const src=maybeOfferInstall.toString();return src.includes("accountRequired()")&&src.includes('qaKey("lumenInstallLater")')});
- test("Partage : le résultat contient un lien de parrainage traçable",()=>lumenShareUrl().includes("ref=")&&shareLumenResult.toString().includes("result_shared"));
- test("Partage : la réussite met en avant quête et constellation",()=>typeof successAchievement==="function"&&document.getElementById("successAchievement")&&successAchievement.toString().includes("Quête "));
- test("Partage : une carte image est générée quand le téléphone le permet",()=>shareLumenResult.toString().includes("shareCardCanvas")&&shareLumenResult.toString().includes("canShare"));
+ test("Partage : le lien public mène à la découverte de Lumen",()=>discoveryUrl==="https://lumen.nopuna.fr/decouvrir.html");
+ test("Partage : la réussite met en avant quête et constellation",()=>{
+  const result=successAchievement();
+  return document.getElementById("successAchievement")&&Number.isSafeInteger(result.canonicalNumber)&&result.canonicalNumber>0
+   &&!!result.ch.name&&[result.main,result.detail].some(copy=>copy.includes(result.ch.name));
+ });
+ test("Partage : victoire et défi ont des actions distinctes",()=>!!document.getElementById("skyRevealShareResult")&&!!document.getElementById("skyRevealShare"));
  test("Referral : le paramètre ref est nettoyé avant analytics",()=>captureReferral.toString().includes("replace(/[^a-zA-Z0-9_-]/g"));
  test("Compte : le pseudo est stocké côté profil utilisateur",()=>typeof saveLumenNickname==="function"&&saveLumenNickname.toString().includes("lumen_set_nickname"));
  test("Rappel : la popup LUMEN disparaît avant la demande Android",()=>{
@@ -55,7 +60,6 @@ async function runHintTests(){
  test("Apprentissage : poser un Gardien utilise le vrai cycle à deux touchers",()=>{const src=render.toString();return src.includes("state[r][c]===0){next=1")&&src.includes("state[r][c]===1){next=2")&&!src.includes("scriptedAllowsGuardian(r,c)){if(!scriptedAllowsGuardian")});
  test("Apprentissage : la première quête enseigne le manuel puis laisse le choix",()=>[1,2,3,4,5].every(q=>learningControlsAt(q).autoDisabled&&!learningControlsAt(q).autoChecked));
  test("Apprentissage : la quête 6 reste manuelle malgré les anciennes préférences",()=>{const c=learningControlsAt(6);return c.autoDisabled&&!c.autoChecked});
- test("Apprentissage : après la quête 2 Mon ciel propose une visite contextuelle",()=>{const src=openJourneyMap().toString();return !!document.getElementById("skyTour")&&!!document.getElementById("skyTourNext")&&src.includes("learningTour")});
  test("Guidage : contrôle activable avec explication persistante",()=>!!document.getElementById("guidedErrors")&&!!document.getElementById("guidedCard")&&typeof guidedConflictForAction==="function"&&typeof showGuidedConflict==="function");
  test("Guidage : validation logique utilise le solveur",()=>guidedConflictForAction.toString().includes("solutions("));
  test("Guidage : une exclusion qui supprime toute solution est refusée",()=>{
@@ -63,14 +67,23 @@ async function runHintTests(){
    model.puz=p;model.state=Array.from({length:model.n},()=>Array(model.n).fill(0));
    const r=0,c=p.sol[0],conflict=guidedConflictForAction(r,c,1);
    model.puz=oldP;model.state=oldS;
-   return conflict?.type==="deadend"&&conflict.title.includes("exclusion");
+   return conflict?.type==="deadend"&&conflict.excluded===true;
  });
  test("Guidage : feedback visuel distingue ligne, colonne, territoire et contact",()=>["row","col","region","touch","deadend"].every(k=>guidedConflictForAction.toString().includes('"'+k+'"')));
  test("Rendu : le plateau contient n × n cellules après render",()=>{render();return board.children.length===model.n*model.n});
  test("Mobile : glisser assombrit plusieurs cases",()=>document.querySelector("#board")&&getComputedStyle(board).touchAction==="none"&&typeof moveDragCross==="function");
  test("Narratif : les pièces placées sont des Gardiens",()=>{
-   const src=render.toString(),rules=document.getElementById("rulesModal")?.textContent||"";
-   return src.includes('aria-label="Gardien positionné"')&&paintCell.toString().includes('aria-label="Gardien positionné"')&&document.getElementById("count").textContent.endsWith("/"+model.n)&&document.querySelectorAll("#count").length===1&&rules.includes("un Gardien par ligne")&&!rules.includes("source de lumière");
+   const rules=document.getElementById("rulesModal")?.textContent||"",saved=model.state;
+   const guardianLabel=()=>board.firstElementChild.querySelector(".lumen-orb")?.getAttribute("aria-label");
+   try{
+    model.state=Array.from({length:model.n},()=>Array(model.n).fill(0));
+    model.state[0][0]=2;render();
+    const labelAfterRender=guardianLabel();
+    model.state[0][0]=1;paintCell(0,0);
+    const labelAfterExclusion=board.firstElementChild.querySelector(".lumen-dim")?.getAttribute("aria-label");
+    model.state[0][0]=2;paintCell(0,0);
+    return labelAfterRender==="Gardien positionné"&&guardianLabel()===labelAfterRender&&labelAfterExclusion==="Emplacement assombri"&&document.getElementById("count").textContent.endsWith("/"+model.n)&&document.querySelectorAll("#count").length===1&&rules.includes("un Gardien par ligne")&&!rules.includes("source de lumière");
+   }finally{model.state=saved;render()}
  });
  test("Récompense : une constellation terminée déclenche une célébration dédiée",()=>{
    return showSkyReveal.toString().includes("showCelestialVictory()")&&!showSkyReveal.toString().includes("celebrateConstellationReveal()");
@@ -87,11 +100,11 @@ async function runHintTests(){
  });
  test("UX : Quête suivante est le CTA principal après réussite",()=>document.getElementById("successNew")?.classList.contains("success-primary")&&!document.getElementById("successShare")?.classList.contains("share-primary"));
  test("UX : fermer Mon ciel après réussite enchaîne sur la quête suivante",()=>openJourneyMap().toString().includes("advanceOnClose")&&closeMapOverlay().toString().includes("advanceToNextPuzzle"));
- test("UX : la prochaine quête débloquée est visible comme Nouvelle dans Mon ciel",()=>renderMap().toString().includes("puzzle-new-label")&&renderMap().toString().includes("Nouvelle quête disponible"));
+ test("UX : la prochaine quête débloquée est visible comme Nouvelle dans Mon ciel",()=>renderMap().toString().includes("puzzle-new-label")&&renderMap().toString().includes("map.newQuest"));
  test("UX : Mon ciel reste au-dessus du masque de tentative",()=>Number.parseInt(getComputedStyle(document.getElementById("mapModal")).zIndex,10)>Number.parseInt(getComputedStyle(document.getElementById("attemptMask")).zIndex,10));
  test("UX mobile : les contrôles de tentative ne recouvrent pas le raccourci Mon ciel",()=>{const controls=document.getElementById("attemptPause")?.parentElement,pause=document.getElementById("attemptPause"),abandon=document.getElementById("attemptAbandon");if(innerWidth>700||!controls)return true;const c=getComputedStyle(controls);return c.position!=="absolute"&&!!pause&&!!abandon});
  test("Navigation : Quête suivante après rejeu reste relative à la quête jouée",()=>advanceToNextPuzzle.toString().includes("const next=levelIndex+1")&&!advanceToNextPuzzle.toString().includes("replayMode?Math.min(sequentialSolvedCount"));
- test("Navigation : le rejeu conserve séparément la progression maximale",()=>startReplay.toString().includes("launchReplay(i)")&&startReplay.toString().includes("badgeCooldownRemaining")&&!startReplay.toString().includes("sequentialSolvedCount="));
+ test("Navigation : le rejeu conserve séparément la progression maximale",()=>startReplay.toString().includes("launchReplay(i,filtered)")&&startReplay.toString().includes("questCooldownRemaining")&&!startReplay.toString().includes("sequentialSolvedCount="));
  test("UX : les règles sont accessibles à la demande",()=>!!document.getElementById("tutorialHelp")&&!!document.getElementById("rulesModal")&&!!document.getElementById("replayLearning"));
  test("Vocabulaire : les indices n'utilisent plus l'ancien thème de l'eau",()=>!/Eau manquante|éteindre/.test(hintImplementation().toString()));
  test("Campagne : progression strictement séquentielle",()=>{
@@ -99,7 +112,7 @@ async function runHintTests(){
  });
 
  test("Campagne : Réinitialiser conserve la même quête",()=>{
-   return document.getElementById("new").textContent.trim()==="Réinitialiser";
+   const reset=document.getElementById("new");return reset?.getAttribute("title")==="Effacer tous les placements de la grille"&&!!reset.closest(".actions");
  });
  test("Campagne : seule une victoire permet d'avancer",()=>{
    return document.getElementById("successNew").textContent.trim()==="Quête suivante";
@@ -230,8 +243,10 @@ async function runHintTests(){
    return hintSrc.includes("simpleForcedPlacement()||proofEngine()")&&simpleSrc.includes('axis:"region"')&&simpleSrc.includes("Il ne reste qu’une seule case possible dans ce territoire");
  });
  test("Indice : les formulations générées restent grammaticalement correctes",()=>{
-   const src=proofEngine.toString()+hintImplementation().toString();
-   return !src.includes("cette territoire")&&!src.includes("territoires surlignées")&&src.includes("ce territoire");
+   const {t}=createTranslator();
+   const locked=t("hint.lockedExplain",{axis:t("hint.row"),index:2});
+   const group=t("hint.groupClue",{count:2,axes:t("hint.columns"),indices:"3 et 4",action:""});
+   return locked.includes("ce territoire")&&!locked.includes("cette territoire")&&group.includes("territoires surlignés")&&!group.includes("territoires surlignées");
  });
  test("Aucun indice 'place' sans preuve structurée",()=>{
   return gridsForSize(model.n).every(p=>{
@@ -277,9 +292,7 @@ async function runHintTests(){
    }finally{Object.assign(model,saved);render()}
  });
 
- test("Apprentissage : le ciel reste une action volontaire après la quête 2",()=>{const src=handleSuccessAdvance.toString()+setupOutsideDefaults.toString();return src.includes("learningSkyDiscoveryRequired")&&!src.includes('bindOutsideDefault("successOverlay"')&&document.getElementById("skyTourNext")});
 
- test("Apprentissage : le ciel est expliqué zone par zone",()=>{const steps=getSkyTourSteps();return steps.length>=4&&steps.some(s=>s.target==="sectorTabs")&&steps.some(s=>s.target==="puzzleGrid")&&steps.some(s=>s.target==="performanceLegend")&&steps.some(s=>s.target==="skyCard")});
  test("Apprentissage : aucun déblocage de marquage automatique ne bloque le jeu",()=>!maybeShowAutoCrossUnlock.toString().includes("pauseGameClock()")&&getComputedStyle(document.getElementById('autoCrossWrap')).display==='none');
  test("Apprentissage : les fenêtres de jalons cachées ne bloquent pas le plateau",()=>{
    return ["autoCrossUnlockOverlay","badgeUnlockOverlay"].every(id=>{
@@ -295,7 +308,7 @@ async function runHintTests(){
  test("Onboarding : les jalons de badges suivent l’éligibilité réelle",()=>{const firstEligible=badge=>{for(let i=0;i<100;i++)if(performanceEligibility(i)[badge])return i;return -1};return firstEligible("speed")===0&&firstEligible("autonomy")===0&&firstEligible("noError")===0&&firstEligible("mastery")===0});
  test("Badges : Sans erreur exige zéro assistance et zéro erreur confirmée",()=>{const clean=performanceAttempt({questIndex:5,seconds:59}),wrong=performanceAttempt({questIndex:5,seconds:59,mistakeCommitted:true}),assisted=performanceAttempt({questIndex:5,seconds:59,assistanceUsed:true});return clean.noError&&clean.mastery&&!wrong.noError&&!wrong.mastery&&!assisted.autonomy&&!assisted.noError&&!assisted.mastery});
  test("Badges : Maîtrise exige les trois badges sur le même essai",()=>{const fastClean=performanceAttempt({questIndex:5,seconds:59}),slowClean=performanceAttempt({questIndex:5,seconds:999}),fastWrong=performanceAttempt({questIndex:5,seconds:59,mistakeCommitted:true});return fastClean.autonomy&&fastClean.speed&&fastClean.noError&&fastClean.mastery&&slowClean.autonomy&&slowClean.noError&&!slowClean.speed&&!slowClean.mastery&&fastWrong.autonomy&&fastWrong.speed&&!fastWrong.noError&&!fastWrong.mastery});
- test("Tentative : reset campagne garde attemptId mais réinitialise chrono, aide et erreur",()=>{const mem=new Map(),storage={getItem:k=>mem.get(k)||null,setItem:(k,v)=>mem.set(k,v),removeItem:k=>mem.delete(k)};let t=0;const e=createAttemptEngine({storage,now:()=>1000+t,perfNow:()=>t});e.create({questId:6,mode:"campaign",board:[[0]]});const id=e.snapshot().attemptId;e.start();t=5000;e.markAssistance();e.setWrongGuardianPending("0,0");e.commitMistake();e.reset([[0]]);const a=e.snapshot();return a.attemptId===id&&a.resetCount===1&&a.activeDuration===0&&!a.assistanceUsed&&!a.mistakeCommitted&&!a.wrongGuardianPending});
+ test("Tentative : reset campagne garde la tentative, le chrono, les aides et les erreurs (#36, #851)",()=>{const mem=new Map(),storage={getItem:k=>mem.get(k)||null,setItem:(k,v)=>mem.set(k,v),removeItem:k=>mem.delete(k)};let t=0;const e=createAttemptEngine({storage,now:()=>1000+t,perfNow:()=>t});e.create({questId:6,mode:"campaign",board:[[0]]});const id=e.snapshot().attemptId;e.start();t=5000;e.markAssistance();e.setWrongGuardianPending("0,0");e.commitMistake();e.reset([[0]]);const a=e.snapshot();return a.attemptId===id&&a.resetCount===1&&a.activeDuration===5000&&a.assistanceUsed&&a.mistakeCommitted&&!a.wrongGuardianPending&&a.runSegment===0});
  test("Tentative : reset défi reste one-shot",()=>{const mem=new Map(),storage={getItem:k=>mem.get(k)||null,setItem:(k,v)=>mem.set(k,v),removeItem:k=>mem.delete(k)};let t=0;const e=createAttemptEngine({storage,now:()=>1000+t,perfNow:()=>t});e.create({questId:6,mode:"challenge",board:[[0]]});const id=e.snapshot().attemptId;e.start();t=5000;e.markAssistance();e.setWrongGuardianPending("0,0");e.commitMistake();e.reset([[0]]);const a=e.snapshot();return a.attemptId===id&&a.activeDuration>=5000&&a.assistanceUsed&&a.mistakeCommitted});
  test("UI badges : Mon ciel et les règles affichent Sans erreur",()=>{const legend=document.getElementById("performanceLegend"),rules=document.getElementById("badgeRulesModal");return legend?.textContent.includes("Sans erreur")&&rules?.textContent.includes("Sans erreur")&&rules?.textContent.includes("Autonomie, Rapidité et Sans erreur")});
  test("Sans erreur : l’état d’erreur reste invisible pendant la partie",()=>!updateLiveReward.toString().includes("mistakeCommitted")&&!updateLiveReward.toString().includes("noError"));

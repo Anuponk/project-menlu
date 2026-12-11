@@ -1,0 +1,291 @@
+{
+ "schema": "lumen-expansion-manifest-v1",
+ "status": "staging-only",
+ "files": [
+  {
+   "name": "chapter-03.json",
+   "bytes": 17480,
+   "sha256": "e80eb922c6d4d65721bc4de42df204900b11485deae343b865bc36163f7ac6c8"
+  },
+  {
+   "name": "chapter-03-cards.fr.json",
+   "bytes": 118007,
+   "sha256": "4d84b0b5c01e3040a7575dc5600121b291500a5048c3c116e106da5c7c41c6d5"
+  },
+  {
+   "name": "chapter-03-cards.en.json",
+   "bytes": 100481,
+   "sha256": "de68ee70340b1ea17a4ae9414b91e9587721fa5634d74cb1d2e56bda7076787b"
+  },
+  {
+   "name": "chapter-03-cards.es.json",
+   "bytes": 104795,
+   "sha256": "9ba370e3993338702a26558caf883fcf505327c6ef0407a403012418efaf824c"
+  },
+  {
+   "name": "chapter-03-figures.json",
+   "bytes": 104005,
+   "sha256": "7435bfda78cab0667a0191555150c22f1155dfd561b1a272b7a24b065c3de45f"
+  },
+  {
+   "name": "chapter-03-names.json",
+   "bytes": 10991,
+   "sha256": "f1a9496a2c07acaa402389246422ddd9fffa93c4b92793d6c753ec949eca6a3d"
+  },
+  {
+   "name": "chapter-03-celebrations.fr.json",
+   "bytes": 8497,
+   "sha256": "6f9d28fccd413eccefefd0c9a01a14595aea8d5aa400c461012d95dc3f4cafa8"
+  },
+  {
+   "name": "chapter-04.json",
+   "bytes": 18336,
+   "sha256": "9844f3405ce9e3e0046cff6a8bea4f0236f1b885b1d36d053316181dac847384"
+  },
+  {
+   "name": "chapter-04-cards.fr.json",
+   "bytes": 135240,
+   "sha256": "74a26547b3efb6ef6f3444403612121ee0c8c5018d3b8526b5f19f29436b15d2"
+  },
+  {
+   "name": "chapter-04-cards.en.json",
+   "bytes": 116001,
+   "sha256": "b5c79ef9c93d30f85fc94255d241788f49768a16eb1042388b02b5c169fd7bb5"
+  },
+  {
+   "name": "chapter-04-cards.es.json",
+   "bytes": 120414,
+   "sha256": "77c12d1c036bb5beb77b829d1c00495c7a387986916a4e2556fee18da1b3bae4"
+  },
+  {
+   "name": "chapter-04-figures.json",
+   "bytes": 99276,
+   "sha256": "5b969b5e20529b758f0eb55325b715797c1854d6866381d2ca57c6c02d82008f"
+  },
+  {
+   "name": "chapter-04-names.json",
+   "bytes": 11821,
+   "sha256": "95184269d15800ab626bbc727734dc0c5ffe8f9a134e3c47786eea1645f60b33"
+  },
+  {
+   "name": "chapter-04-celebrations.fr.json",
+   "bytes": 8450,
+   "sha256": "b1a8b69965e549308730aca7194799722acbf3cf6caa995bfb852d0acf5c9125"
+  },
+  {
+   "name": "chapter-05.json",
+   "bytes": 18298,
+   "sha256": "266ed72530181c68a2f1cdb4cfe3ed36db033d5c54841aca1f27a6239f3dc5b9"
+  },
+  {
+   "name": "chapter-05-cards.fr.json",
+   "bytes": 120343,
+   "sha256": "0f0257c8ca8ef54392591957c13ae8b1e64ffb54a0a68c92d29147e4ad20a90e"
+  },
+  {
+   "name": "chapter-05-cards.en.json",
+   "bytes": 101919,
+   "sha256": "7ef311756840b4da1cbe119757dff6a598cddd28378fb3d83d2844abc884a02b"
+  },
+  {
+   "name": "chapter-05-cards.es.json",
+   "bytes": 105646,
+   "sha256": "1cc4566867c4b8482cbc12dd1693884c407d3420c5d6c80d63cb31731217f3d7"
+  },
+  {
+   "name": "chapter-05-figures.json",
+   "bytes": 93009,
+   "sha256": "7a2bdaeac6bfab4e5c8fea2a4249e6b524551cf5a58102e7fff842d89c1fa957"
+  },
+  {
+   "name": "chapter-05-names.json",
+   "bytes": 12069,
+   "sha256": "e730d2f8a13478edb8020b8f25998bbfe20ce642d11c03c5ac629517b300427c"
+  },
+  {
+   "name": "chapter-05-celebrations.fr.json",
+   "bytes": 8350,
+   "sha256": "d196f0f426126aec7c2df5b638c3f3fe9688359531c41079794cc4196902f715"
+  },
+  {
+   "name": "chapter-06.json",
+   "bytes": 18285,
+   "sha256": "d1d6f3289ebe6be480d1a85bbef7d025b42fb5eced5c3f9a8a76e68a7e11ef9a"
+  },
+  {
+   "name": "chapter-06-cards.fr.json",
+   "bytes": 129022,
+   "sha256": "6d5c082e569730814fa3c8847e52ce5a496c3a121ed54e9928840a807f717f28"
+  },
+  {
+   "name": "chapter-06-cards.en.json",
+   "bytes": 107187,
+   "sha256": "e8032e0e6fc52d3595de9590c8d2f82a88a863ce7fc9b038a6d467f542f2dbc0"
+  },
+  {
+   "name": "chapter-06-cards.es.json",
+   "bytes": 112177,
+   "sha256": "bd1dfb11f544334116e62b9d360c9f9955766592af3a5666b8c8d6b0265453f3"
+  },
+  {
+   "name": "chapter-06-figures.json",
+   "bytes": 104390,
+   "sha256": "f5dd34075ae6df3b77eeeeeaca33d08563205b87e766b4e9e62c365097e4a7cd"
+  },
+  {
+   "name": "chapter-06-names.json",
+   "bytes": 11973,
+   "sha256": "e39e04295fe842f5ff0ce12b1d389ac892cefb8271e8861b237d71ed39491963"
+  },
+  {
+   "name": "chapter-06-celebrations.fr.json",
+   "bytes": 8390,
+   "sha256": "91cf2d05b3711a2fc66722cbd4f544fbdbf3c0a334cd04cafb0252f4345b2314"
+  },
+  {
+   "name": "chapter-07.json",
+   "bytes": 19304,
+   "sha256": "f9fff39f97774e1b2e2843a1183870e19e97143db67e881f66791243c4c30fc5"
+  },
+  {
+   "name": "chapter-07-cards.fr.json",
+   "bytes": 125405,
+   "sha256": "ba5650d84c63efb2e84c41c06dd780647e580754c3155560300b2ce1b0d8e372"
+  },
+  {
+   "name": "chapter-07-cards.en.json",
+   "bytes": 108200,
+   "sha256": "1021fbc48cb9689cb71788783e3dbaeddaba8d6a0118fd2ebbf99d1364f4d497"
+  },
+  {
+   "name": "chapter-07-cards.es.json",
+   "bytes": 112425,
+   "sha256": "44d4d133ad178aecd882b927e893089f73651c7ae50d17389b520065cd5b0cd2"
+  },
+  {
+   "name": "chapter-07-figures.json",
+   "bytes": 90727,
+   "sha256": "2090d9a2581cbc3701a38cca2cd8b5922e8965c0ea2b0bd2bb9a6d345cd50b69"
+  },
+  {
+   "name": "chapter-07-names.json",
+   "bytes": 12794,
+   "sha256": "6350815929ff0c4167013233b6b9fe3f13bee181fefc7abd4d1f903a783d7681"
+  },
+  {
+   "name": "chapter-07-celebrations.fr.json",
+   "bytes": 8348,
+   "sha256": "c77ecaae0a51c97f4ba656f0b65ab3c2f9ac6c3107a28cd3f256f39027626bd3"
+  },
+  {
+   "name": "chapter-08.json",
+   "bytes": 19224,
+   "sha256": "38a3c4e8ac8aa2791d1787f92d1a7f24363e792f742bf409dd751c0f62905e53"
+  },
+  {
+   "name": "chapter-08-cards.fr.json",
+   "bytes": 135476,
+   "sha256": "c80e4cd2cc1cf4f12a3483aaabf28fb0227050434bfa8c87af431ec9ced9ad87"
+  },
+  {
+   "name": "chapter-08-cards.en.json",
+   "bytes": 117119,
+   "sha256": "68bb459d1a3d957ee26118b2c6ae4c347d31eeb3f2ac7a59b2b73c9dcd8a2da2"
+  },
+  {
+   "name": "chapter-08-cards.es.json",
+   "bytes": 122141,
+   "sha256": "3de421853509c45309ed409542837569701ce11b10ca40e6222241bd8e22014e"
+  },
+  {
+   "name": "chapter-08-figures.json",
+   "bytes": 93989,
+   "sha256": "da95bbd7ce08e6d1be94478f5852a02efcea3bad079478bbabb065a06b377935"
+  },
+  {
+   "name": "chapter-08-names.json",
+   "bytes": 12547,
+   "sha256": "6e4c5194e7ee616318ddf5c8b826122d9c4b9ad0ad72159fa71a39ad1449f87a"
+  },
+  {
+   "name": "chapter-08-celebrations.fr.json",
+   "bytes": 8358,
+   "sha256": "6be9a09a76febf5c6e89726690c7b113da6ecf3f7a783572abbcc06d2891d926"
+  },
+  {
+   "name": "chapter-09.json",
+   "bytes": 18536,
+   "sha256": "21ae893e680f4ec2bb91d74f6471ee1aeaeb62462a0e242a2485cd288d2f6aa8"
+  },
+  {
+   "name": "chapter-09-cards.fr.json",
+   "bytes": 115905,
+   "sha256": "aa0661386dea2c8350c705c7140fec11d37cdcc4e074de9515cd6fb464ea6cda"
+  },
+  {
+   "name": "chapter-09-cards.en.json",
+   "bytes": 96217,
+   "sha256": "bcb8d06bd0c17bdfd0619391b297bb68a9a85e1d686eff57fae09d17db0caa9d"
+  },
+  {
+   "name": "chapter-09-cards.es.json",
+   "bytes": 99993,
+   "sha256": "d5e753961d1a3e0b157445e1cb6e6aba838bee29ecba00a02091c262bff8aab2"
+  },
+  {
+   "name": "chapter-09-figures.json",
+   "bytes": 93450,
+   "sha256": "43ac6ccdd2c103602f44d482d5510e3b3dfcaf12f55f55c21101ad01ee43167f"
+  },
+  {
+   "name": "chapter-09-names.json",
+   "bytes": 11934,
+   "sha256": "2c9c9c7f76428509c844bf4027aeb1089c598b3e1fe1d7040a53b90cc5c5ef65"
+  },
+  {
+   "name": "chapter-09-celebrations.fr.json",
+   "bytes": 8335,
+   "sha256": "513ee250193f0b2c2cf943dae6aa434b499d2380863c939e41faa8598d0260fe"
+  },
+  {
+   "name": "chapter-10.json",
+   "bytes": 19137,
+   "sha256": "63ec85e4f387e991b907059194b40d214884090f2609b57e554c90297a99a84a"
+  },
+  {
+   "name": "chapter-10-cards.fr.json",
+   "bytes": 129608,
+   "sha256": "5a3cb38becd2dd0f36322bdeae534db690035aec7bb783b7a768d114d7f4dc8e"
+  },
+  {
+   "name": "chapter-10-cards.en.json",
+   "bytes": 106896,
+   "sha256": "5973ff8657c17e45f1185c06e45ec70565a520e62cf98216b903f2d668dd1022"
+  },
+  {
+   "name": "chapter-10-cards.es.json",
+   "bytes": 110717,
+   "sha256": "b1f0f124137190697d177dafe99b08595a2a415e2ad26b3a117b6670a71d7579"
+  },
+  {
+   "name": "chapter-10-figures.json",
+   "bytes": 104599,
+   "sha256": "e9afff756e6a12c3265b20fd61e99551b7e2499e21a2c1d82a68431ef46eaa32"
+  },
+  {
+   "name": "chapter-10-names.json",
+   "bytes": 12337,
+   "sha256": "c58ecf9ac99b227e818e86cec1fb029589002b821c8031fef92264039dd345c2"
+  },
+  {
+   "name": "chapter-10-celebrations.fr.json",
+   "bytes": 8670,
+   "sha256": "5a2f901d71918c43d5ea073e93e13718b7a9374aca0c911a1fc3b19e49621ff9"
+  },
+  {
+   "name": "cards-languages.json",
+   "bytes": 133,
+   "sha256": "cbae6470a827d76d4536ccf5e7b56f10d9b59e4b0e28b0580c8c07c7ee79a31b"
+  }
+ ]
+}

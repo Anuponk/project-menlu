@@ -1,0 +1,211 @@
+{
+  "title": "Pop",
+  "identity": "Contrastes de rose bubble-gum et de lilas, étoiles rondes et grandes zones noires. L'aventure passe des objets de poche aux silhouettes collectives, comme une chanson passée de la chambre à une foule.",
+  "colors": [
+    "#FF84CF",
+    "#C9A6FF"
+  ],
+  "constellations": [
+    {
+      "name": "Disco cosmique",
+      "latin": "Discus Specularis",
+      "summary": "Une boule à facettes envoie la lumière dans les coins oubliés.",
+      "visual": "Boule à facettes sphérique suspendue au plafond, trois arcs croisés dessinent ses carreaux, quatre lueurs courtes rayonnent sur les côtés.",
+      "region": "Les Toits du Refrain · secteur Carreau-Sud (imaginaire)",
+      "star": "Carreau-Sud",
+      "legend": "Un soir, la régisseuse tourna la boule d'un quart de tour de plus qu'à l'habitude. Un éclat traversa la seule porte qu'on laissait fermée et éclaira une personne venue souffler loin des danseurs. Celle-ci leva le bras pour nous renvoyer le point de lumière, puis le garda ouvert. Les autres s'approchèrent par petits groupes. La régisseuse ne remit jamais le mécanisme à sa position officielle : le coin calme et la piste continuaient à s'envoyer des points jusque dans le vestiaire.",
+      "trivia": "Dans cet atlas imaginaire, cette boule à facettes possède un carreau qui ne renvoie pas le projecteur vers les danseurs. Il garde assez longtemps la lumière pour la transmettre à quelqu'un en train d'arriver.",
+      "anecdote": "Anecdote imaginaire : Les habitués reconnaissent le courage d'avoir quitté la piste au scintillement qui se forme derrière leurs chaussures.",
+      "alt": "Boule à facettes sphérique suspendue au plafond, trois arcs croisés dessinent ses carreaux, quatre lueurs courtes rayonnent sur les côtés.",
+      "paths": "M49 10 L49 25 M49 25 Q70 23 82 43 Q96 68 75 84 Q61 94 49 91 Q27 94 15 74 Q4 49 21 35 Q32 25 49 25 Z M19 40 Q46 52 81 41 M12 56 Q47 71 87 55 M15 71 Q49 84 81 75 M49 25 Q30 39 29 59 Q29 80 49 91 M49 25 Q67 40 68 60 Q67 81 49 91 M16 31 L10 23 11 17 M75 26 L87 17 92 19 M89 57 L96 55 M13 82 L8 89",
+      "focus": [
+        47,
+        43
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "legacyName": "Disco cosmique"
+    },
+    {
+      "name": "La Cassette en balade",
+      "latin": "Casseta Peregrina",
+      "summary": "Une cassette prête un refrain à qui la rembobine.",
+      "visual": "Rectangle de cassette aux coins coupés, deux bobines polygonales et petite bande sortie à droite en boucles libres.",
+      "region": "Les Toits du Refrain · secteur Boucle-Ivoirine (imaginaire)",
+      "star": "Boucle-Ivoirine",
+      "legend": "On s'était passé cette cassette de voisin en voisin sans jamais dire quel morceau on préférait. Un jour la bande sortit sur le trottoir. Un garçon posa son vélo et rembobina à la main. Il s'arrêta quand il découvrit entre deux chansons le bruit de son propre vélo, enregistré par quelqu'un qu'il ne connaissait pas. Au lieu de refermer aussitôt la cassette, il souffla un mot à l'oreille de cette personne invisible. Les prochains emprunteurs l'entendirent au creux du refrain.",
+      "trivia": "Dans cet atlas imaginaire, on conseille de conserver une petite boucle hors de la cassette. Sans elle, les paroles des gens qui n'ont pas encore emprunté la musique ne sauraient par où entrer.",
+      "anecdote": "Anecdote imaginaire : L'association de quartier l'a répertoriée sous les adresses de tous ses emprunteurs et n'a gardé aucun titre.",
+      "alt": "Rectangle de cassette aux coins coupés, deux bobines polygonales et petite bande sortie à droite en boucles libres.",
+      "paths": "M11 33 L67 33 74 40 74 70 68 76 9 76 5 71 5 39 Z M11 40 L66 40 66 64 11 64 Z M23 46 L31 46 36 51 31 56 23 56 19 51 Z M47 46 L55 46 60 51 55 56 47 56 43 51 Z M21 76 L27 67 52 67 61 76 M74 63 Q95 53 94 66 Q93 76 82 72 Q76 70 80 62 Q89 58 93 75 Q100 88 78 91",
+      "focus": [
+        32,
+        48
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Veste aux paillettes",
+      "latin": "Tunica Scintillans",
+      "summary": "Une veste de spectacle passe du corps du soliste à celui du public.",
+      "visual": "Veste courte à manches écartées, larges revers en diagonale, deux poches de poitrine et coutures des poignets.",
+      "region": "Les Toits du Refrain · secteur Épaulette-Nord (imaginaire)",
+      "star": "Épaulette-Nord",
+      "legend": "La veste fut prêtée à la chanteuse juste avant son entrée, parce que sa propre manche s'était déchirée. À la fin du spectacle, elle la rendit en corrigeant la couture qu'elle avait abîmée à son tour. Puis la personne qui l'avait prêtée remarqua qu'une paillette venait d'apparaître à cet endroit, comme une très petite invitation à recommencer. Elle prêta la veste à quelqu'un d'autre. Aujourd'hui les paillettes les plus brillantes se trouvent non pas aux épaules, mais le long des poignets reprisés.",
+      "trivia": "Dans cet atlas imaginaire, les paillettes neuves ont l'air ternes, même sous deux projecteurs. On attend qu'elles aient traversé un premier lavage, une manche, puis un autre bras pour les compter dans le dessin.",
+      "anecdote": "Anecdote imaginaire : La costumière tient une fiche de prêt par accroc plutôt que par personne.",
+      "alt": "Veste courte à manches écartées, larges revers en diagonale, deux poches de poitrine et coutures des poignets.",
+      "paths": "M36 21 L27 25 17 39 10 69 22 73 32 48 32 81 70 81 70 48 79 73 91 69 84 38 74 25 64 21 52 31 Z M36 21 L43 44 52 31 60 43 64 21 M43 44 L51 71 51 81 M61 55 L68 55 68 62 61 62 Z M35 55 L43 55 44 62 36 63 Z M12 64 L24 68 M77 67 L89 63",
+      "focus": [
+        31,
+        32
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Les Mains du refrain",
+      "latin": "Manus Refrainis",
+      "summary": "Deux mains s'approchent sans encore se toucher.",
+      "visual": "Deux mains de profil levées et opposées, doigts superposés de chaque côté et trois brefs rayons dans l'intervalle.",
+      "region": "Les Toits du Refrain · secteur Paume-Soleil (imaginaire)",
+      "star": "Paume-Soleil",
+      "legend": "Pendant la représentation, deux sœurs applaudissaient chacune de leur côté d'une colonne. Elles trouvèrent enfin un intervalle où leurs mains, au lieu de heurter la pierre, se rapprochaient sans se toucher. Une petite lumière jaillit entre leurs paumes. On entendit le refrain depuis la place où se trouvait la colonne, alors qu'il n'y avait là ni musicien ni haut-parleur. L'année suivante, on retira la colonne du programme imaginaire et l'on garda la lumière suspendue en souvenir de ce qui pouvait tenir entre deux mains.",
+      "trivia": "Dans cet atlas imaginaire, le refrain ne s'allume pas au choc des paumes. Il commence plus tôt, au moment où les deux mains se préparent à donner la place à celles des autres.",
+      "anecdote": "Anecdote imaginaire : Une des sœurs a plus tard monté des spectacles sans estrade, pour que chacun puisse venir battre la mesure à côté d'elle.",
+      "alt": "Deux mains de profil levées et opposées, doigts superposés de chaque côté et trois brefs rayons dans l'intervalle.",
+      "paths": "M12 71 L19 61 20 48 24 31 28 31 30 55 37 31 41 33 40 55 46 43 49 45 45 66 39 75 25 83 Z M88 73 L84 61 82 44 79 30 75 30 74 55 67 31 63 32 65 54 57 43 53 46 58 66 65 75 78 83 Z M50 24 L50 18 M45 21 L42 15 M55 21 L59 15",
+      "focus": [
+        53,
+        44
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Radio de fenêtre",
+      "latin": "Radiophonia Fenestra",
+      "summary": "Une petite radio de cuisine est braquée vers la rue.",
+      "visual": "Radio d'angle : cadre bas aux coins arrondis, grille horizontale, cadran rond et antenne télescopique traversant le haut.",
+      "region": "Les Toits du Refrain · secteur Aiguille-Lilas (imaginaire)",
+      "star": "Aiguille-Lilas",
+      "legend": "L'animateur annonça que le dernier morceau s'adressait à une personne qui n'aurait bientôt plus de fenêtre donnant sur cette rue. Aucun nom, aucune adresse. Dans l'immeuble, plusieurs voisins ouvrirent les leurs sans savoir que les autres allaient faire pareil. Les radios se mirent à présenter le même refrain avec de tout petits décalages. La voisine qui déménageait leva les yeux; la chanson se tenait quelque part entre les étages. Elle n'emporta pas la radio, mais garda l'habitude d'ouvrir en entendant ce refrain.",
+      "trivia": "Dans cet atlas imaginaire, l'aiguille paraît trembler quand deux fenêtres voisines s'ouvrent en même temps. Le cadran n'indique pourtant qu'une seule chose : l'endroit où l'on peut prêter quelques secondes de son attention.",
+      "anecdote": "Anecdote imaginaire : Le propriétaire du poste a juré n'avoir jamais réglé l'antenne sur autre chose que la fenêtre située au-dessus.",
+      "alt": "Radio d'angle : cadre bas aux coins arrondis, grille horizontale, cadran rond et antenne télescopique traversant le haut.",
+      "paths": "M14 42 L71 42 79 48 79 78 73 84 17 84 9 77 9 49 Z M17 51 L43 51 M17 56 L40 56 M17 61 L43 61 M17 66 L40 66 M17 71 L43 71 M57 57 L66 54 73 59 72 69 63 75 55 70 Z M63 66 L68 60 M22 42 L33 30 59 12 65 10 M31 32 L53 15",
+      "focus": [
+        31,
+        49
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Casque partageur",
+      "latin": "Capitis Sonus Duplex",
+      "summary": "Un casque trop grand devient assez large pour deux têtes.",
+      "visual": "Arceau de casque en U renversé, deux coussinets opposés aux coins coupés, doubles arcs et petit câble double à droite.",
+      "region": "Les Toits du Refrain · secteur Arceau-Mauve (imaginaire)",
+      "star": "Arceau-Mauve",
+      "legend": "Deux enfants partageaient leur casque dans un bus, en tenant chacun une oreillette. Ils connaissaient par cœur les passages où leur côté se taisait et hochaient malgré tout la tête au même moment. La conductrice se mit à suivre ce geste dans le rétroviseur. Au terminus, l'arceau s'ouvrit juste assez pour lui laisser sa place. Ils ne lui résumèrent pas la chanson : ils prirent tous les trois le bus du retour, et le casque tint sans que personne ne le retienne.",
+      "trivia": "Dans cet atlas imaginaire, un casque partageur peut s'ouvrir plus que le diamètre de deux têtes. Son arceau se règle à la distance entre deux personnes assises, pas au tour d'une seule tête.",
+      "anecdote": "Anecdote imaginaire : À la dernière station, le siège libre avait gardé le creux d'une oreillette.",
+      "alt": "Arceau de casque en U renversé, deux coussinets opposés aux coins coupés, doubles arcs et petit câble double à droite.",
+      "paths": "M15 63 Q10 26 36 17 Q53 11 69 21 Q87 31 85 61 L77 62 Q76 29 52 27 Q20 26 24 62 Z M14 62 L24 58 33 66 33 83 26 89 15 84 Z M76 61 L86 58 95 65 95 83 88 89 77 84 Z M24 64 L24 83 M86 65 L86 84 M83 89 Q80 96 71 95 M88 89 Q90 95 95 94",
+      "focus": [
+        51,
+        20
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Ballon du clip",
+      "latin": "Globulus Scaenicus",
+      "summary": "Un ballon s'échappe du plateau et fait suivre la caméra.",
+      "visual": "Ballon en losange arrondi penché à gauche, petit nœud triangulaire et ficelle ondulée qui dessine une boucle basse.",
+      "region": "Les Toits du Refrain · secteur Nœud-Cerise (imaginaire)",
+      "star": "Nœud-Cerise",
+      "legend": "À l'ultime prise, l'assistante au décor lâcha le ballon trop tôt. Au lieu de couper, la réalisatrice fit signe de le suivre jusque dans la rue. Le ballon s'arrêta au-dessus d'un marchand ambulant qui connaissait déjà le rythme du refrain et se mit à danser sans poser ses affaires. Au montage, ils gardèrent le moment où la caméra perdit brièvement la chanteuse et cadra les pieds du marchand. Jamais personne n'osa demander à quel fil invisible avait été accroché le ballon.",
+      "trivia": "Dans cet atlas imaginaire, le fil se divise discrètement s'il trouve deux bons endroits à filmer. Le vrai ballon s'éloigne, tandis que le fil dessiné laisse au second personnage assez de place pour bouger.",
+      "anecdote": "Anecdote imaginaire : Le ballon figure sur la feuille de service comme figurant imprévisible mais toujours à l'heure.",
+      "alt": "Ballon en losange arrondi penché à gauche, petit nœud triangulaire et ficelle ondulée qui dessine une boucle basse.",
+      "paths": "M48 13 Q75 8 79 34 Q80 56 57 65 Q28 70 21 48 Q13 22 48 13 Z M27 47 Q25 28 42 21 M53 64 L52 71 61 72 56 65 Z M56 72 Q64 77 57 81 Q44 84 51 90 Q59 96 73 91 M15 25 L9 23 6 18 M76 12 L83 7 87 8",
+      "focus": [
+        52,
+        61
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Ticket froissé",
+      "latin": "Tessera Plicata",
+      "summary": "Un ticket plie l'image du concert mais garde son chemin.",
+      "visual": "Ticket rectangulaire en perspective, bord dentelé à droite, pli zigzag dans le grand rectangle et petits traits rappelant un horaire.",
+      "region": "Les Toits du Refrain · secteur Angle-Déchiré (imaginaire)",
+      "star": "Angle-Déchiré",
+      "legend": "Un père avait réussi à garder son ticket de concert dans la poche de la veste qu'il prêtait à sa fille. Vingt ans plus tard, ne pouvant l'accompagner, il lui décrivit un recoin de la salle d'où l'on verrait à la fois la scène et la porte. Elle s'y plaça et trouva sur le mur une série de marques, toutes à hauteur de ses yeux. Au retour, elle froissa le ticket de cette soirée en suivant les bosses de l'ancien. Les deux pièces tenaient maintenant ensemble dans la poche.",
+      "trivia": "Dans cet atlas imaginaire, on remarque un ticket de retrouvailles à son coin déchiré : il reste toujours un morceau irrégulier où accrocher le récit de quelqu'un qui n'a pas franchi la porte en même temps.",
+      "anecdote": "Anecdote imaginaire : Le vestiaire a perdu le premier ticket sans perdre la première place.",
+      "alt": "Ticket rectangulaire en perspective, bord dentelé à droite, pli zigzag dans le grand rectangle et petits traits rappelant un horaire.",
+      "paths": "M12 43 Q19 35 13 29 L78 18 86 23 83 30 92 34 88 41 94 47 85 55 88 61 81 69 28 82 Q25 72 18 73 Z M65 22 L77 69 M67 31 L73 29 M70 42 L76 40 M74 52 L80 50 M27 48 L39 44 45 47 51 43 63 41 M32 57 L43 54 50 59 59 54 M30 65 L40 63",
+      "focus": [
+        71,
+        48
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "L'Écran de poche",
+      "latin": "Tabella Palmaria",
+      "summary": "Un petit écran se retourne pour ouvrir une conversation.",
+      "visual": "Appareil de poche incliné avec bord épais, écran renfoncé et cercle à quatre branches, petits rayons en dehors du coin supérieur.",
+      "region": "Les Toits du Refrain · secteur Pixel-Rose (imaginaire)",
+      "star": "Pixel-Rose",
+      "legend": "Pendant une présentation en plein air, tout le monde leva son petit écran. Une enfant retourna le sien pour donner à sa grand-mère une surface où tracer du doigt le motif de la chanson. Leurs deux silhouettes se reflétèrent dedans. Peu à peu, les personnes autour d'elles baissèrent aussi les bras; elles regardèrent quelqu'un prendre le temps de dessiner l'endroit où la musique s'interrompait. La foule conserva le souvenir du dessin, mais le seul enregistrement de l'enfant resta noir depuis le premier refrain.",
+      "trivia": "Dans cet atlas imaginaire, un écran retourné n'affiche aucun paysage à lui tout seul; il donne un espace où les reflets de deux personnes ne se recouvrent pas tout à fait, même quand elles sont proches.",
+      "anecdote": "Anecdote imaginaire : Une présentatrice avait prévu trois prises et conserva la seule où l'appareil n'enregistrait rien.",
+      "alt": "Appareil de poche incliné avec bord épais, écran renfoncé et cercle à quatre branches, petits rayons en dehors du coin supérieur.",
+      "paths": "M22 18 L67 10 76 17 89 75 84 85 37 94 29 88 16 28 Z M27 29 L67 21 78 73 38 82 Z M48 59 L52 45 60 51 65 39 69 54 61 63 57 69 Z M50 84 L70 80 M75 14 L84 8 90 10 M82 24 L92 20 98 21",
+      "focus": [
+        62,
+        42
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Couronne de papier",
+      "latin": "Corona Chartacea",
+      "summary": "Une couronne de papier passe de la scène à la salle.",
+      "visual": "Couronne de papier basse à six pointes inégales, bande inférieure perforée et languette pliée dépassant sur la droite.",
+      "region": "Les Toits du Refrain · secteur Pli-du-Rappel (imaginaire)",
+      "star": "Pli-du-Rappel",
+      "legend": "Dans une chambre trop petite pour répéter debout, trois amis découpèrent ensemble une couronne pour la personne qui connaissait déjà le refrain. Au moment du premier concert, celle-ci la porta moins longtemps que les autres ne le prévoyaient. Elle défit la languette et passa la couronne dans la salle jusqu'au fond, où quelqu'un avait trouvé assez de courage pour chanter un mot sans connaître toute la chanson. La couronne revient toujours à la scène, mais personne ne reconnaît le premier pli.",
+      "trivia": "Dans cet atlas imaginaire, les pointes n'ont pas toutes la même taille parce qu'on les a coupées dans la lumière de plusieurs fenêtres. La languette se replie pour adapter la couronne à qui souhaite la reprendre.",
+      "anecdote": "Anecdote imaginaire : Les premiers programmes ont laissé la ligne « couronnée » vide afin que personne n'hérite du titre avant d'entrer.",
+      "alt": "Couronne de papier basse à six pointes inégales, bande inférieure perforée et languette pliée dépassant sur la droite.",
+      "paths": "M12 36 L28 47 31 29 44 47 50 23 59 46 73 30 77 46 89 35 84 66 74 75 24 75 15 65 Z M16 61 L84 61 M23 68 L29 68 30 72 25 72 Z M39 66 L46 66 46 71 40 71 Z M57 66 L64 66 63 72 58 72 Z M84 66 L94 56 95 64 84 73",
+      "focus": [
+        48,
+        66
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    }
+  ]
+}

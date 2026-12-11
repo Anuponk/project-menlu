@@ -1,0 +1,35 @@
+{
+ "chapter": 7,
+ "en": {
+  "title": "The Celestial World Tour",
+  "adventures": ["Europe", "Africa", "Asia", "North America", "South America", "Oceania", "Polar Regions", "Mountains and Volcanoes", "Seas and Islands", "Wonders of the World"],
+  "names": [
+   ["The Iron Lady", "The Boat Without a Causeway", "The Longship in Its Wake", "The Basalt Lighthouse", "The Stained-Glass Greenhouse", "The Winding Viaduct", "The Pasture of Four Bells", "The Windmill of the Polders", "The Granite Lace", "The Lion of the Rose"],
+   ["The Hourglass of Giza", "The Hand of the Okavango", "The Sharing Acacia", "The Roof of New Rains", "The Baobab with Pockets of Dawn", "The Curtain of Standing Water", "The Bird of the Great Enclosure", "The Bridge of Dunes", "The Nailed Sail", "The Drum of the Rift"],
+   ["The Gate of the Rising Sun", "The Dome of the White Letter", "The Balancing Islets", "The Root with Five Thresholds", "The Crossroads Tile", "The Rice Field of Rain Stairs", "The Tent of the Turned Wind", "The Roof That Chisels Water", "The Two-Billed Hornbill", "The Lantern of Stitched Alleys"],
+   ["The Canyon of Open Pages", "The Geyser Waiting Its Turn", "The Sequoia of the High Window", "The Monarch of Two Shores", "The Leaf with Unruly Veins", "The Cenote Beneath the Eyelid", "The Geometer Lobster", "The Balconies of the Silent Bugle", "The Pinned Hummingbird", "The Island of the Heron"],
+   ["The Steps of Machu Picchu", "The Mask of the Festive Bay", "The Spider of the White Desert", "The Tortoise with a Lava Back", "The Salt Mirror", "The Great Leaf on the Water", "The Telescope of Dry Nights", "The Funicular of Blue Roofs", "The Capybara on the Low Horizon", "The Necklace of the Iguazú Falls"],
+   ["The Koala of the High Fork", "The Coral with Blue Windows", "The Kiwi and the Night Feather", "The Fern with the Open Spiral", "The Watcher of the Stone Islet", "The Fjord of the Echo Boat", "The Platypus of Small Eddies", "The Outrigger of the Low Stars", "The Honey-Striped Domes", "The Yawning Giant Clam"],
+   ["The Aurora with a Pale Hem", "The Single-Stroke Narwhal", "The Hidden Side of the Iceberg", "The Fox in the Slanting Snow", "The Sun Skimming the Pack Ice", "The Penguin of the Interval", "The Core of Ancient Bubbles", "The Petrel in the White Day", "The Slit of the Last Cable", "The Under-Ice with Steps of Shadow"],
+   ["The String of Flags on Everest", "The Reflection of Mount Fuji", "The Condor of Aconcagua", "The Lava Flows of Etna", "The Horn of the Matterhorn", "The Shield of Mauna Kea", "The String of the Puys", "The Night Fire of Stromboli", "The Tablecloth of Table Mountain", "The Tripod of Mont Blanc"],
+   ["The New Island of Surtsey", "The Reader of the Dead Sea", "The Gondola of the Lagoon", "The Ring-Tailed Lemur", "The Shoreless Sargasso Sea", "The Ring of the Atoll", "The Spiral of the Maelstrom", "The Chapel on the Caldera's Edge", "The Ladder of the Great Tides", "The Great Lizard of Komodo"],
+   ["The Rose Chamber of Petra", "The Openwork Bell of Borobudur", "The Wall That Follows the Ridges", "The Ring of Missing Lintels", "The Arena with the Broken Façade", "The Cross Cut into the Rock", "The Chimneys with Tuff Caps", "The Staircase of Pleated Shadow", "The Locks at Hull Height", "The Casket of Distant Gazes"]
+  ]
+ },
+ "es": {
+  "title": "La vuelta al mundo celeste",
+  "adventures": ["Europa", "África", "Asia", "América del Norte", "América del Sur", "Oceanía", "Regiones polares", "Montañas y volcanes", "Mares e islas", "Maravillas del mundo"],
+  "names": [
+   ["La Dama de hierro", "La Barca sin calzada", "El Drakkar de la estela", "El Faro de basalto", "El Invernadero de vidriera", "El Viaducto en zigzag", "El Prado de las cuatro campanas", "El Molino de los pólderes", "El Encaje del granito", "El León de la rosa"],
+   ["El Reloj de arena de Guiza", "La Mano del Okavango", "La Acacia que comparte", "El Tejado de las lluvias nuevas", "El Baobab con bolsillos de alba", "La Cortina de agua en pie", "El Pájaro del gran recinto", "El Puente de las dunas", "La Vela de clavos", "El Tambor de la falla"],
+   ["La Puerta del Sol naciente", "La Cúpula de la carta blanca", "Los Islotes en equilibrio", "La Raíz de los cinco umbrales", "La Teja del cruce", "El Arrozal de las escaleras de lluvia", "La Tienda del viento vuelto", "El Tejado que cincela el agua", "El Cálao de dos picos", "El Farol de las callejuelas cosidas"],
+   ["El Cañón de las páginas abiertas", "El Géiser que espera su turno", "La Secuoya de la ventana alta", "La Monarca de las dos orillas", "La Hoja de nervios rebeldes", "El Cenote bajo el párpado", "La Langosta geómetra", "Los Balcones del clarín mudo", "El Colibrí del alfiler", "La Isla de la garza"],
+   ["Los Peldaños de Machu Picchu", "La Máscara de la bahía en fiesta", "La Araña del desierto blanco", "La Tortuga de lomo de lava", "El Espejo de sal", "La Gran Hoja del agua", "El Telescopio de las noches secas", "El Funicular de los tejados azules", "El Capibara en el horizonte bajo", "El Collar de las cataratas del Iguazú"],
+   ["El Koala de la horquilla alta", "El Coral de ventanas azules", "El Kiwi y la pluma de noche", "El Helecho de espiral abierta", "El Vigía del islote de piedra", "El Fiordo de la barca eco", "El Ornitorrinco de los pequeños remolinos", "El Balancín de las estrellas bajas", "Las Cúpulas de rayas de miel", "La Almeja gigante que bosteza"],
+   ["La Aurora de dobladillo pálido", "El Narval de un solo trazo", "La Cara oculta del iceberg", "El Zorro en la nieve oblicua", "El Sol a ras de banquisa", "El Pingüino del intervalo", "El Testigo de burbujas antiguas", "El Petrel en el día blanco", "La Rendija del último cable", "El Bajo hielo con peldaños de sombra"],
+   ["El Hilo de banderas del Everest", "El Reflejo del monte Fuji", "El Cóndor del Aconcagua", "Las Coladas del Etna", "El Cuerno del Cervino", "El Escudo del Mauna Kea", "La Hilera de los Puys", "El Fuego nocturno del Estrómboli", "El Mantel de la Montaña de la Mesa", "El Trípode del Mont Blanc"],
+   ["La Isla nueva de Surtsey", "El Lector del mar Muerto", "La Góndola de la laguna", "El Lémur de cola anillada", "El Mar sin orillas de los Sargazos", "El Anillo del atolón", "La Espiral del maelstrom", "La Capilla al borde de la caldera", "La Escala de las grandes mareas", "El Gran Lagarto de Komodo"],
+   ["La Cámara rosa de Petra", "El Campanario calado de Borobudur", "El Muro que sigue las crestas", "El Anillo de los dinteles ausentes", "La Arena de la fachada rota", "La Cruz tallada en la roca", "Las Chimeneas con sombrero de toba", "La Escalera de la sombra plisada", "Las Esclusas a la altura del casco", "El Cofre de las miradas lejanas"]
+  ]
+ }
+}

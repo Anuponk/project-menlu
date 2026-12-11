@@ -1,0 +1,220 @@
+{
+  "title": "Écrivains",
+  "identity": "Tons d’encre sépia et bordures crémeuses. Le dessin ne contient aucun passage écrit ; le pli, les vibrations et les espaces expriment le geste de lire ou de raconter.",
+  "colors": [
+    "#e4b780",
+    "#fff1ce"
+  ],
+  "constellations": [
+    {
+      "name": "La Plume qui bifurque",
+      "latin": "Penna Divertens",
+      "summary": "Une plume taillée laisse derrière elle deux chemins d’encre.",
+      "visual": "Longue plume très effilée ; cinq barbes et deux fins de trait distinctes.",
+      "region": "Lisière des Brouillons",
+      "star": "Fente-de-Pointe",
+      "legend": "Safia avait prévu une phrase qui devait faire rentrer tout le monde à la maison. En coupant le bout de sa plume, elle ouvrit une fente de travers ; son trait se divisa en deux. Elle attribua le second chemin au personnage qui n’avait jamais quitté son fauteuil. Lors de la lecture, celui-ci resta bien assis, mais l’histoire finit dehors. Safia rendit sa plume au prêteur sans lui dire qu’elle l’avait réparée à l’envers.",
+      "trivia": "La plume fictive bifurque seulement à l’endroit où l’on hésite en écrivant. Les deux chemins survivent dans le carnet, sans que l’un efface l’autre.",
+      "anecdote": "Le prêteur choisit parfois de garder la plume tête en bas pour qu’elle se repose.",
+      "alt": "Une plume étroite monte vers la droite, avec des barbes obliques ; deux filets d’encre descendent de sa pointe.",
+      "paths": "M18 72 22 58 28 54 28 45 38 44 38 36 49 34 49 27 60 26 66 20 83 11 89 9 86 24 79 31 73 32 71 41 59 42 57 51 46 53 40 61 28 66Z M18 72 36 56 52 43 70 28 89 9 M18 72 12 78 9 86 17 89 26 83 M18 72 27 76 34 83 49 85",
+      "focus": [
+        52.0,
+        43.0
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Machine aux vingt-sept touches",
+      "latin": "Machina Clavium",
+      "summary": "Une machine à écrire fictive dispose d’une touche de trop.",
+      "visual": "Clavier en escalier, deux leviers et haut chariot avec feuille pliée.",
+      "region": "Bureau des Lettres Orphelines",
+      "star": "Touche-Muette",
+      "legend": "Les vingt-six touches répondaient comme prévu. La dernière resta muette, sauf le jour où une lettre de réclamation fut écrite au sujet de son silence. À partir de là, chaque phrase produisit un petit espace au bon endroit. Les lecteurs crurent comprendre qu’il s’agissait d’un nouveau signe de ponctuation. La machine grignota bien quelques rubans, mais débita désormais des pages que l’on n’avait plus besoin de lire à bout de souffle.",
+      "trivia": "L’appareil et sa touche supplémentaire sont inventés. Le dessin ne correspond ni à un modèle de machine précis, ni à une disposition normalisée.",
+      "anecdote": "La touche muette reçut un nom composé de deux blancs dans le manuel du récit.",
+      "alt": "Une machine à écrire trapue soulève une feuille chiffonnée au-dessus de trois rangées de touches figurées.",
+      "paths": "M10 58 19 43 77 43 89 54 94 78 86 88 12 87 5 78Z M18 48 32 48 32 56 22 57 M44 48 53 48 54 57 43 57Z M65 48 77 48 81 57 67 57Z M16 63 30 63 34 71 19 72Z M43 63 56 62 57 72 42 72Z M68 63 82 62 85 71 71 72Z M28 77 70 77 72 83 28 83Z M24 43 24 31 31 30 29 10 54 14 67 9 67 30 78 30 77 43 M68 32 88 30 92 25 96 24",
+      "focus": [
+        70.0,
+        77.0
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Lettre à deux adresses",
+      "latin": "Epistula Duplex",
+      "summary": "Une enveloppe est ouverte par deux bords différents.",
+      "visual": "Enveloppe en perspective décalée, double rabat de fermeture et timbre vide.",
+      "region": "Quai des Mots Prêtés",
+      "star": "Timbre-Crème",
+      "legend": "Le courrier était pour la fille du pont et le garçon de l’escalier, si l’on en croyait les deux lignes du devant. Après avoir administré le doute toute une semaine, la postière posa l’enveloppe sur la rambarde à l’heure où ils passaient. Ils l’ouvrirent en tirant chacun vers soi et le papier resta entier. Rien n’y était écrit : la postière avait proposé une place pour une lettre que les deux enfants ne pensaient jamais à commencer.",
+      "trivia": "Le courrier de la constellation n’a pas de timbre officiel. Les deux rabats figurent deux personnes qui s’écrivent au lieu d’en choisir une seule.",
+      "anecdote": "Les héros imaginaires conservèrent l’enveloppe pour y glisser leurs premiers désaccords.",
+      "alt": "Une enveloppe biaise laisse voir deux rabats opposés et une feuille étroite qui se déplie vers le haut.",
+      "paths": "M12 37 37 26 87 30 93 66 76 84 19 80 7 66Z M12 37 39 61 52 68 87 30 M7 66 37 65 52 68 76 84 M39 61 33 49 38 44 48 48 52 68 M33 26 35 13 61 11 68 17 66 29 M42 20 54 20 60 18 M74 43 82 42 86 55 77 58Z",
+      "focus": [
+        52.0,
+        68.0
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Signet aux deux nuits",
+      "latin": "Lacinia Nocturna",
+      "summary": "Un signet traverse les pages et se termine en deux franges.",
+      "visual": "Bande verticale fendue, reliure en contrebas et petits traits de pages ouverts vers la droite.",
+      "region": "Bibliothèque des Veillées",
+      "star": "Effiloche-Nacre",
+      "legend": "Un frère déposait le signet au chapitre qu’il espérait lire. Sa sœur le remettait au chapitre qu’ils avaient atteint ensemble. Ils commencèrent à plier deux extrémités, une pour chacune des nuits possibles. Quand leurs voix se froissèrent sur le même mot, ils choisirent de poser le signet entre les deux pages, juste à l’endroit où le papier formait une petite tente. Leur lecture continua à l’intérieur de cette tente pendant des années.",
+      "trivia": "Le signet du récit a deux pointes pour que les lecteurs gardent des places différentes. Les deux franges n’abîment aucune page dans ce livre imaginaire.",
+      "anecdote": "Les deux lecteurs se donnèrent un code : un pli au bord du signet voulait dire « sans ta voix, trop vite ».",
+      "alt": "Un ruban haut à deux pointes traverse une reliure inclinée, prolongée par des bouts de pages étagés.",
+      "paths": "M37 9 53 9 58 17 50 62 49 78 41 69 29 77 33 49 34 28 31 16Z M37 9 42 18 42 37 39 57 41 69 M15 33 27 42 33 49 M50 62 65 53 78 43 89 42 93 48 90 61 94 66 88 77 77 78 62 87 35 90 14 78 9 66 10 52 17 43 M15 66 33 77 46 80 63 77 84 64 M20 76 42 84 67 82 88 70",
+      "focus": [
+        41.0,
+        69.0
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "L’Encrier renversé",
+      "latin": "Atramentum Effusum",
+      "summary": "Une tache souple entraîne la silhouette d’un encrier de table.",
+      "visual": "Flacon rompu et grande flaque circulant vers le bas gauche, avec deux gouttes échappées.",
+      "region": "Canton des Pages Tachées",
+      "star": "Goutte-Déraillée",
+      "legend": "Maïna avait recopié trois fois une phrase et ne l’aimait toujours pas. L’encrier bascula. Une tache avala le milieu de la page, laissant deux mots tout au bord. Maïna les lut comme une première phrase, puis la montra à la personne qui avait renversé l’encrier. Cette personne s’attendait à être grondée ; on lui prêta un crayon sec et une page neuve pour le passage qui devait suivre.",
+      "trivia": "Sur la page fictive, la tache ne recouvre pas tout. Elle laisse un îlot de deux mots, dont l’identité change selon qui raconte.",
+      "anecdote": "Maïna trouva ensuite un bouchon pour l’encrier, sans savoir si l’autre personne avait envie d’autres suites.",
+      "alt": "Un encrier de biais verse une flaque à bords irréguliers qui se divise autour de deux éclaboussures.",
+      "paths": "M53 15 67 11 80 17 80 25 74 28 86 37 87 55 76 62 61 58 54 49 49 34 55 25 48 21Z M55 25 74 28 M57 36 77 42 82 48 71 51 57 46Z M61 58 49 67 50 74 37 74 30 84 21 81 12 89 7 80 14 73 13 65 23 62 33 64 43 58 54 49 M5 60 8 56 13 57 15 62 11 65Z M52 83 58 80 64 84 60 90 55 89Z",
+      "focus": [
+        61.0,
+        58.0
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Tablette au toucher",
+      "latin": "Tabula Tactilis",
+      "summary": "Un poinçon glisse près d’une tablette au bord cranté.",
+      "visual": "Tablette biaisée, charnière et poinçon en levier ; aucun faux mot présenté comme braille.",
+      "region": "Galerie des Lectures Plurielles",
+      "star": "Fenêtre-de-Relief",
+      "legend": "Dara aimait les pages que ses doigts pouvaient parcourir sans attendre la lampe de table. Elle plaça sa tablette sur le rebord et demanda à ses amis de repérer les coins avant la première ligne. L’un d’eux ne reconnut rien et voulut abandonner. Dara lui prêta le journal du lendemain, qu’elle avait écrit pour lui faire découvrir seulement le premier motif. Ils ne lurent pas au même rythme ; cela ne gâcha pas leur rendez-vous.",
+      "trivia": "Le braille est un code tactile en relief. La cellule classique offre six positions réparties en deux colonnes de trois, dont des combinaisons représentent notamment des lettres et d’autres signes.",
+      "anecdote": "La tablette et le récit sont fictifs ; le tracé n’est pas destiné à l’apprentissage du code braille.",
+      "alt": "Une tablette articulée aux fentes obliques est accompagnée d’un stylet large se terminant en pointe.",
+      "paths": "M10 22 22 14 65 20 74 28 74 78 64 83 13 75 7 66Z M13 30 63 35 64 70 14 64Z M17 33 23 38 23 43 17 42Z M32 35 39 40 39 45 33 44Z M49 38 56 43 56 49 49 48Z M18 51 25 56 25 61 18 59Z M32 52 39 57 39 63 33 61Z M49 55 56 60 56 66 50 65Z M79 29 87 23 93 29 92 41 87 57 82 63 84 53 87 37 83 35Z",
+      "focus": [
+        64.0,
+        70.0
+      ],
+      "sources": [
+        {
+          "title": "RNIB, les codes tactiles pour lire et écrire",
+          "url": "https://www.rnib.org.uk/living-with-sight-loss/education-and-learning/braille-tactile-codes/"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Jardin des abréviations",
+      "latin": "Hortus Notarum",
+      "summary": "Un journal à attaches s’ouvre sur des signes inventés.",
+      "visual": "Carnet étroit serré par trois rubans ; branches discrètes partant de la reliure.",
+      "region": "Allée des Journaux Secrets",
+      "star": "Ruban-Court",
+      "legend": "Devant une page trop petite, Léo remplaça le nom de sa promenade par le dessin d’une moustache. Ses amis reprirent le signe pour d’autres endroits ; au bout d’une saison tout le monde se perdit dans le journal. Ils y collèrent les plans de leurs rues, et personne ne revint aux noms complets. Le frère de Léo y ajouta une règle : on devait partager un signe avant d’en partager le secret.",
+      "trivia": "Le V&A conserve des journaux de Beatrix Potter dont certains passages sont écrits en code. Le musée décrit notamment la manière dont elle réutilisait certains chiffres et signes pour abréger des mots.",
+      "anecdote": "Le code de la légende est propre aux personnages inventés et ne copie aucun carnet de Potter.",
+      "alt": "Un carnet étroit à rubans laisse déborder des signes abstraits comme des branches.",
+      "paths": "M14 18 26 11 72 17 79 24 77 79 63 87 16 81 10 69Z M23 14 19 79 M28 25 49 27 47 37 28 37Z M34 46 43 40 52 48 48 54 38 56Z M27 66 39 61 42 68 51 64 57 69 M61 33 67 38 72 34 M61 47 69 50 64 58 M79 24 91 19 95 25 91 30 77 34 M77 64 85 69 92 66 97 71 94 78 77 74",
+      "focus": [
+        49.0,
+        54.0
+      ],
+      "sources": [
+        {
+          "title": "V&A, collection de Beatrix Potter et journal codé",
+          "url": "https://www.vam.ac.uk/articles/leslie-linder-and-the-beatrix-potter-collection"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Voyant de la conteuse",
+      "latin": "Lampas Fabulae",
+      "summary": "Une lampe de lecture ajuste son faisceau sur trois coussins.",
+      "visual": "Abat-jour oblique ajouré, tige flexible et trois coussins inégaux dans le rayon.",
+      "region": "Appartement des Chapitres Tardifs",
+      "star": "Frange-Une",
+      "legend": "Lorsque la conteuse s’approcha de la page, le visage le plus petit s’éloigna du rayon. Elle décala la lampe pour qu’elle n’éclaire plus que trois coussins, chacun d’une forme différente. À un moment de l’histoire, une personne choisit le coussin pointu et se glissa dessous. La conteuse ne continua pas ; elle attendit que le coussin parle. Le livre resta ouvert, mais cette fois le chapitre se mit à suivre la salle, et non l’inverse.",
+      "trivia": "Les trois coussins du récit prêtent trois voix à la même page. La lampe ne sert qu’à donner un lieu momentanément commun à ces voix.",
+      "anecdote": "Le coussin pointu exigea une fin différente avant d’accepter de ressortir de sous la table.",
+      "alt": "Une lampe penchée sur un pied sinueux projette un faisceau vers trois coussins de tailles différentes.",
+      "paths": "M20 17 38 11 51 26 49 34 26 45 13 39Z M13 39 26 39 43 31 49 34 M26 45 26 54 31 64 24 72 25 81 M16 82 24 77 38 79 42 86 34 90 14 89Z M49 34 93 56 M26 45 50 69 M51 76 57 67 67 71 73 81 62 86 50 84Z M70 64 80 57 89 60 93 71 85 77 72 73Z M78 81 86 77 93 79 96 86 89 90 78 88Z",
+      "focus": [
+        49.0,
+        34.0
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Serre-livres des saisons",
+      "latin": "Fimbria Temporum",
+      "summary": "Deux serre-livres gardent trois volumes à angles différents.",
+      "visual": "Masse de gauche ronde et masse droite facettée ; les trois dos dessinent des axes distincts.",
+      "region": "Rayon des Suites Inachevées",
+      "star": "Dos-Vert-de-Gris",
+      "legend": "La bibliothécaire avait oublié depuis quelle année l’étagère penchait. Elle plaça à gauche une pierre ronde trouvée sous le banc, et à droite le morceau d’une brique. Les livres cessèrent de tomber, mais leurs titres s’inclinèrent chacun dans une direction. Un enfant y vit des branches et déplaça l’un des gros volumes vers la fenêtre. La bibliothécaire ne rétablit jamais l’ordre prévu ; elle nota simplement la direction dans laquelle chaque lecture envoyait les visiteurs.",
+      "trivia": "La bibliothèque de l’histoire classe une étagère par directions de lecture et non par époque. Les couleurs des dos n’y disent jamais l’âge des livres.",
+      "anecdote": "L’enfant rentra avec l’exemplaire le plus lourd, puis revint le lendemain en le tenant tout autrement.",
+      "alt": "Trois livres aux dos inégaux se penchent entre une pierre ronde et une cale à pans plats.",
+      "paths": "M7 79 9 69 17 63 24 65 29 72 29 84 9 84Z M29 84 32 26 43 28 43 84Z M35 33 42 34 M35 41 42 41 M43 81 45 21 55 15 64 19 59 84Z M48 28 59 25 M48 36 59 33 M59 84 75 28 83 33 68 85Z M75 41 78 43 M72 50 76 52 M68 85 74 69 83 62 93 65 97 77 97 85Z",
+      "focus": [
+        55.0,
+        15.0
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Paragraphe en frise",
+      "latin": "Oratio Serpens",
+      "summary": "Un texte sans lettres s’enroule dans un rouleau de voyage.",
+      "visual": "Deux bobines différentes, frise diagonale et fil de fermeture suspendu en boucle.",
+      "region": "Terrasse des Récits Longs",
+      "star": "Cordon-à-Vœu",
+      "legend": "Entre deux maisons, une habitante avait raconté la première partie de son voyage sur un journal qui se déroulait à même le sol. La place était trop petite : le rouleau repartit autour du puits, puis revint vers les portes. À l’endroit où les pages se croisaient, chacun entendit en même temps le départ et le retour. La voyageuse garda le nœud du fil très lâche pour inviter d’autres personnes à dérouler une suite.",
+      "trivia": "Le rouleau est dessiné sans langue ni texte préexistant. Les chevrons sont uniquement des marques de cadence inventées pour cette constellation.",
+      "anecdote": "Le puits du récit porte la seule suite que personne ne pouvait lire en entier, puisqu’une page y restait pliée.",
+      "alt": "Un rouleau oblique s’ouvre entre deux bobines différentes, accompagné de ligatures abstraites et d’un fil recourbé.",
+      "paths": "M11 28 16 21 25 23 33 31 29 40 19 40 11 35Z M25 23 51 16 74 21 87 29 86 36 73 44 62 57 45 67 25 71 20 78 23 87 34 91 45 85 43 74 35 69 M45 85 65 78 78 68 89 58 94 45 93 32 87 29 M19 40 34 43 48 37 61 30 75 31 M31 52 46 50 59 46 69 38 M35 62 48 58 61 52 M59 77 Q70 92 82 89 Q93 82 88 77 Q82 71 81 78",
+      "focus": [
+        62.0,
+        57.0
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    }
+  ]
+}

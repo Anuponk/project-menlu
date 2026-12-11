@@ -26,6 +26,13 @@ les catégories ; absence de troncature et lecture seule restent obligatoires.
    locaux (par exemple `statement_timeout='60s'`, `lock_timeout='5s'`). Appeler
    `lumen_privacy.export_account(uid, acteurs_verifies)` et terminer la
    transaction. Ne pas enregistrer le résultat dans les logs ou le dépôt.
+   Compte très volumineux (#1279) : si l'export unique s'arrête sur
+   `LUMEN_EXPORT_BOUND_EXCEEDED_REVIEW_REQUIRED`, appeler dans **la même**
+   transaction `lumen_privacy.export_account_part(uid, acteurs_verifies, 0)`,
+   lire `parts`, puis les parties 1 à `parts - 1`. Vérifier que toutes portent le
+   même `snapshot` et les mêmes `counts`, et que le total des lignes égale `rows`.
+   Une partie trop lourde s'arrête sur la même erreur : rappeler avec moins de
+   lignes par partie (4e argument, par exemple 2000). Rien n'est jamais tronqué.
 4. L'export JSON couvre les 26 tables de données de la politique d'effacement,
    leurs seules lignes attribuées à ce demandeur et ses éventuelles empreintes
    anti-résurrection. Les règles partagées et la vue dérivée sont exclues.

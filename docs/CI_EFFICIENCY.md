@@ -1,5 +1,74 @@
 # CI and Codex efficiency — phase 3
 
+## Local-first validation and publication (#1039)
+
+Keep related commits on one branch. Before opening a PR for review, install
+locked dependencies with `npm ci --ignore-scripts --no-audit --no-fund`,
+run `npm run format:check` and `npm run test:affected` locally. Use Node 22
+to match CI. Run `npm run test:full` if the selection or product impact
+requires it, and run the relevant isolated SQL or release checks when those
+boundaries change. Use a draft for unfinished work that needs to be shared.
+Batch related corrections and push the tested revision. Mark the PR ready
+after local validation.
+
+Draft events defer the `quality`, `ledger-sql` and `reconciliation` workloads.
+Marking a PR ready for review schedules their required checks, and subsequent
+ready-PR revisions still receive the applicable suites. The cloud declaration
+and documentation checks keep their existing triggers. Landing-only PRs get
+a small confirmation job for each existing exemption. The base classifier
+must have passed and emitted `landing` for those exemptions to apply.
+
+Both main suites run in full on the exact merged SHA. The two scope jobs are
+PR-only, so a main push uses no runner for PR classification. The publisher
+verifies the required PR jobs in the exact workflow attempts as well as the
+reviewed head, merge ancestry and both exact-main workflows. A deferred draft
+cannot provide publication evidence. Older landing-only checks with a
+successful base classifier retain the #744 exemption.
+
+The automatic deployment is triggered by main ledger SQL completion. This
+normally avoids allocating a production runner while the slower SQL suite is
+still executing. The publisher still waits for both exact-main gates if their
+order changes. After a reconciliation-only recovery, the cron fallback and the
+normal guarded manual dispatch remain available. Keep the hosting-filter retries
+and public SHA verification.
+
+Measured CI reductions require counting runner minutes, including setup,
+cancelled runs, and repetitions, at comparable work and PR volume. A ready
+PR's checked runtime suite is still required for merge.
+
+## Remove duplicate PR execution (#1039)
+
+The PR Node quality job delegates ten identical suites to the existing required
+checks for the same revision. `cloud-contract` runs the isolated persistence
+regression, and `reconciliation` runs nine recovery and diagnostic suites.
+The PR declaration check still runs on edits. The four separate backup, matrix,
+guest transfer and OAuth steps in `quality.yml` remain distinct. The local
+quality gate and `test:full` retain the complete Node inventory. The shard
+regression verifies the exact overlap with the dedicated workflows and local
+coverage. SQL and exact-SHA publication gates are unaffected.
+
+For presentation-only PRs, CI schedules one browser job instead of scheduling
+two extra jobs without suites. Full PRs still use three jobs, and docs-only PRs
+skip the runtime jobs as before. Measure runner savings from CI job durations.
+
+### Thirty-day baseline (#1039)
+
+From 26 October through 24 November 2026 inclusive (Paris time), GitHub returned
+5,571 runs, including 4,284 triggered by PRs, 845 by pushes, 332 by other
+workflows, 88 scheduled and 22 manual. A stratified sample of 598 runs estimates
+10,253 cumulative runner minutes, including about 1,089 minutes already spent on
+564 cancelled runs. The 62 rerun attempts accounted for 427 measured minutes.
+These figures describe work done, not guaranteed savings from cancellation
+or deduplication.
+
+The 256 PRs merged into main and 232 distinct main SHAs with a successful o2switch
+Actions run imply about 40 runner minutes per merged PR and 44 per GitHub-verified
+delivery. Both ratios use the entire CI footprint as numerator. Cron-only
+publications are outside this denominator. Only 18 of the 4,284 PR-triggered runs
+carry a direct PR association in the collected payload, so these ratios do not
+attribute minutes to individual PRs or project work. An attribution audit needs
+head/branch history and exact-SHA matches, with unmatched runs reported separately.
+
 ## Browser sharding — November 2026 (#750)
 
 Base: `4316d09e2e542bac9f2cf079772a1eede54ce623`. Successful PR runs
@@ -18,7 +87,7 @@ browser results, or explicit documentation-only classification with both runtime
 jobs skipped. Matrix fail-fast is disabled so independent failures retain reports.
 Workflow identity, the final `quality` context, independent cloud/SQL checks,
 documentation classification and optional learning selection remain unchanged.
-Presentation-page scope (#744): `prepare` also exposes `scope` from the base copy of `scripts/ci-scope.mjs`. For a `landing` PR, the `node` job runs formatting, the release tests and `landing-seo-tests`. Browser shard 1 runs `landing-browser-tests` only, and shards 2 and 3 have no suite. `ledger-sql` and `reconciliation` are skipped. See [TESTING](TESTING.md#ci-scope-presentation-page-only-744).
+Presentation-page scope (#744): `prepare` also exposes `scope` from the base copy of `scripts/ci-scope.mjs`. For a `landing` PR, the `node` job runs formatting, the release tests and `landing-seo-tests`. Only browser shard 1 is scheduled and runs `landing-browser-tests`. The ledger and reconciliation suites are replaced by lightweight confirmations of the base classification for their required checks. See [TESTING](TESTING.md#ci-scope-presentation-page-only-744).
 The old schedule/main-only steps were unreachable under the PR-only trigger and
 are removed; no current validation is removed.
 

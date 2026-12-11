@@ -1,0 +1,695 @@
+{
+ "schema": "lumen-expansion-catalogue-v1",
+ "status": "staging-only",
+ "chapter": 5,
+ "note": "Built by scripts/build-expansion-catalogue.mjs from docs/design/lumen-expansion. Do not edit: change the design masters. Not published, not imported by the game.",
+ "id": "chapter-05",
+ "number": 5,
+ "title": "Les étoiles de l’humanité",
+ "eyebrow": "Une galerie de gestes et d’idées",
+ "intro": "Ce ne sont pas des portraits. Ce sont des traces : un outil, une question, un geste transmis à quelqu’un d’autre.",
+ "opening": "Des feuilles bronze se déplient comme les tiroirs d’un musée de nuit. Une lampe s’allume sur un premier symbole, sans montrer les silhouettes non gagnées.",
+ "finale": "Dix vitrines dispersées deviennent une table commune. Les symboles se tournent vers le centre et laissent une place vide pour le prochain geste.",
+ "next": "Entrer dans le ciel du cinéma",
+ "colors": [
+  "#ffe096",
+  "#d68a60"
+ ],
+ "sky": {
+  "id": "expansion-sky-05",
+  "kind": "imaginary",
+  "label": "Les étoiles de l’humanité"
+ },
+ "adventures": [
+  {
+   "id": "expansion-c05-p01",
+   "designId": "C05-A01",
+   "skyId": "expansion-sky-05",
+   "kind": "addon",
+   "access": "premium",
+   "position": 1,
+   "displayName": "Scientifiques",
+   "shortDescription": "Instruments et indices flottent sur un bronze patiné. Les silhouettes laissent un vrai vide autour des petites étoiles d’observation ; les foyers sont ivoire chaud.",
+   "colors": [
+    "#dbae72",
+    "#ffe3a2"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c05-p01-k01",
+     "designId": "C05-A01-K01",
+     "name": "La Lunette aux quatre lunes"
+    },
+    {
+     "id": "expansion-c05-p01-k02",
+     "designId": "C05-A01-K02",
+     "name": "Les Fioles jumelles"
+    },
+    {
+     "id": "expansion-c05-p01-k03",
+     "designId": "C05-A01-K03",
+     "name": "La Plaque qui répond"
+    },
+    {
+     "id": "expansion-c05-p01-k04",
+     "designId": "C05-A01-K04",
+     "name": "Le Carnet des fossiles"
+    },
+    {
+     "id": "expansion-c05-p01-k05",
+     "designId": "C05-A01-K05",
+     "name": "La Lamelle aux petits mondes"
+    },
+    {
+     "id": "expansion-c05-p01-k06",
+     "designId": "C05-A01-K06",
+     "name": "La Bobine mélodieuse"
+    },
+    {
+     "id": "expansion-c05-p01-k07",
+     "designId": "C05-A01-K07",
+     "name": "L’Herbier du revers"
+    },
+    {
+     "id": "expansion-c05-p01-k08",
+     "designId": "C05-A01-K08",
+     "name": "La Plaque du silence"
+    },
+    {
+     "id": "expansion-c05-p01-k09",
+     "designId": "C05-A01-K09",
+     "name": "Le Compas des nuages"
+    },
+    {
+     "id": "expansion-c05-p01-k10",
+     "designId": "C05-A01-K10",
+     "name": "Le Fil du balancier"
+    }
+   ]
+  },
+  {
+   "id": "expansion-c05-p02",
+   "designId": "C05-A02",
+   "skyId": "expansion-sky-05",
+   "kind": "addon",
+   "access": "premium",
+   "position": 2,
+   "displayName": "Inventeurs",
+   "shortDescription": "Des assemblages de cuivre clair sortent de la planche à dessin. La forme reste lisible de loin ; un mécanisme secondaire vient se loger dans un vide de la silhouette.",
+   "colors": [
+    "#e4a36a",
+    "#ffe2aa"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c05-p02-k01",
+     "designId": "C05-A02-K01",
+     "name": "L’Aile qui hésite"
+    },
+    {
+     "id": "expansion-c05-p02-k02",
+     "designId": "C05-A02-K02",
+     "name": "Le Métier aux nombres"
+    },
+    {
+     "id": "expansion-c05-p02-k03",
+     "designId": "C05-A02-K03",
+     "name": "Le Bec de la presse"
+    },
+    {
+     "id": "expansion-c05-p02-k04",
+     "designId": "C05-A02-K04",
+     "name": "La Lanterne pliable"
+    },
+    {
+     "id": "expansion-c05-p02-k05",
+     "designId": "C05-A02-K05",
+     "name": "La Roue des souvenirs"
+    },
+    {
+     "id": "expansion-c05-p02-k06",
+     "designId": "C05-A02-K06",
+     "name": "La Pince à distance"
+    },
+    {
+     "id": "expansion-c05-p02-k07",
+     "designId": "C05-A02-K07",
+     "name": "La Boîte à vent"
+    },
+    {
+     "id": "expansion-c05-p02-k08",
+     "designId": "C05-A02-K08",
+     "name": "Le Pont d’un tiroir"
+    },
+    {
+     "id": "expansion-c05-p02-k09",
+     "designId": "C05-A02-K09",
+     "name": "La Bouée à messages"
+    },
+    {
+     "id": "expansion-c05-p02-k10",
+     "designId": "C05-A02-K10",
+     "name": "L’Outil aux deux manches"
+    }
+   ]
+  },
+  {
+   "id": "expansion-c05-p03",
+   "designId": "C05-A03",
+   "skyId": "expansion-sky-05",
+   "kind": "addon",
+   "access": "premium",
+   "position": 3,
+   "displayName": "Artistes",
+   "shortDescription": "Le bronze passe du satiné au cuivre rouge selon l’outil. Les dessins privilégient un geste visible, tels une bande d’étoffe soulevée ou un bord d’argile déformé.",
+   "colors": [
+    "#e5a078",
+    "#ffe1be"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c05-p03-k01",
+     "designId": "C05-A03-K01",
+     "name": "La Partition aux marges"
+    },
+    {
+     "id": "expansion-c05-p03-k02",
+     "designId": "C05-A03-K02",
+     "name": "Le Tablier des plans"
+    },
+    {
+     "id": "expansion-c05-p03-k03",
+     "designId": "C05-A03-K03",
+     "name": "Le Rideau dansant"
+    },
+    {
+     "id": "expansion-c05-p03-k04",
+     "designId": "C05-A03-K04",
+     "name": "Le Pot de travers"
+    },
+    {
+     "id": "expansion-c05-p03-k05",
+     "designId": "C05-A03-K05",
+     "name": "L’Estampe de pluie"
+    },
+    {
+     "id": "expansion-c05-p03-k06",
+     "designId": "C05-A03-K06",
+     "name": "Le Bloc qui garde le vide"
+    },
+    {
+     "id": "expansion-c05-p03-k07",
+     "designId": "C05-A03-K07",
+     "name": "Le Ruban de l’acrobate"
+    },
+    {
+     "id": "expansion-c05-p03-k08",
+     "designId": "C05-A03-K08",
+     "name": "La Chambre aux couleurs"
+    },
+    {
+     "id": "expansion-c05-p03-k09",
+     "designId": "C05-A03-K09",
+     "name": "Le Métier aux marionnettes"
+    },
+    {
+     "id": "expansion-c05-p03-k10",
+     "designId": "C05-A03-K10",
+     "name": "Le Mosaïste du seuil"
+    }
+   ]
+  },
+  {
+   "id": "expansion-c05-p04",
+   "designId": "C05-A04",
+   "skyId": "expansion-sky-05",
+   "kind": "addon",
+   "access": "premium",
+   "position": 4,
+   "displayName": "Explorateurs",
+   "shortDescription": "Le cuivre se mêle à des teintes d’aube ; les instruments regardent vers un horizon libre. Chaque profil laisse un accès, un abri ou une trace de retour, jamais un drapeau planté.",
+   "colors": [
+    "#d5a77f",
+    "#fff0c4"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c05-p04-k01",
+     "designId": "C05-A04-K01",
+     "name": "Le Sondage des Hauts-Fonds"
+    },
+    {
+     "id": "expansion-c05-p04-k02",
+     "designId": "C05-A04-K02",
+     "name": "L’Abri du premier col"
+    },
+    {
+     "id": "expansion-c05-p04-k03",
+     "designId": "C05-A04-K03",
+     "name": "La Corde aux grottes"
+    },
+    {
+     "id": "expansion-c05-p04-k04",
+     "designId": "C05-A04-K04",
+     "name": "L’Ombrelle des sables"
+    },
+    {
+     "id": "expansion-c05-p04-k05",
+     "designId": "C05-A04-K05",
+     "name": "La Cabane de dérive"
+    },
+    {
+     "id": "expansion-c05-p04-k06",
+     "designId": "C05-A04-K06",
+     "name": "Le Ballon d’échantillons"
+    },
+    {
+     "id": "expansion-c05-p04-k07",
+     "designId": "C05-A04-K07",
+     "name": "La Sandale des cartes"
+    },
+    {
+     "id": "expansion-c05-p04-k08",
+     "designId": "C05-A04-K08",
+     "name": "La Pelle à fragments"
+    },
+    {
+     "id": "expansion-c05-p04-k09",
+     "designId": "C05-A04-K09",
+     "name": "La Girouette de l’autre rive"
+    },
+    {
+     "id": "expansion-c05-p04-k10",
+     "designId": "C05-A04-K10",
+     "name": "La Carte qui continuait"
+    }
+   ]
+  },
+  {
+   "id": "expansion-c05-p05",
+   "designId": "C05-A05",
+   "skyId": "expansion-sky-05",
+   "kind": "addon",
+   "access": "premium",
+   "position": 5,
+   "displayName": "Écrivains",
+   "shortDescription": "Tons d’encre sépia et bordures crémeuses. Le dessin ne contient aucun passage écrit ; le pli, les vibrations et les espaces expriment le geste de lire ou de raconter.",
+   "colors": [
+    "#e4b780",
+    "#fff1ce"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c05-p05-k01",
+     "designId": "C05-A05-K01",
+     "name": "La Plume qui bifurque"
+    },
+    {
+     "id": "expansion-c05-p05-k02",
+     "designId": "C05-A05-K02",
+     "name": "La Machine aux vingt-sept touches"
+    },
+    {
+     "id": "expansion-c05-p05-k03",
+     "designId": "C05-A05-K03",
+     "name": "La Lettre à deux adresses"
+    },
+    {
+     "id": "expansion-c05-p05-k04",
+     "designId": "C05-A05-K04",
+     "name": "Le Signet aux deux nuits"
+    },
+    {
+     "id": "expansion-c05-p05-k05",
+     "designId": "C05-A05-K05",
+     "name": "L’Encrier renversé"
+    },
+    {
+     "id": "expansion-c05-p05-k06",
+     "designId": "C05-A05-K06",
+     "name": "La Tablette au toucher"
+    },
+    {
+     "id": "expansion-c05-p05-k07",
+     "designId": "C05-A05-K07",
+     "name": "Le Jardin des abréviations"
+    },
+    {
+     "id": "expansion-c05-p05-k08",
+     "designId": "C05-A05-K08",
+     "name": "Le Voyant de la conteuse"
+    },
+    {
+     "id": "expansion-c05-p05-k09",
+     "designId": "C05-A05-K09",
+     "name": "Le Serre-livres des saisons"
+    },
+    {
+     "id": "expansion-c05-p05-k10",
+     "designId": "C05-A05-K10",
+     "name": "Le Paragraphe en frise"
+    }
+   ]
+  },
+  {
+   "id": "expansion-c05-p06",
+   "designId": "C05-A06",
+   "skyId": "expansion-sky-05",
+   "kind": "addon",
+   "access": "premium",
+   "position": 6,
+   "displayName": "Sportifs",
+   "shortDescription": "Des diagonales d’élan traversent un bronze presque sable. On lit des objets et des trajectoires, jamais un corps érigé en idéal ; l’entraide apparaît aussi souvent que l’effort.",
+   "colors": [
+    "#e9b888",
+    "#ffeaba"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c05-p06-k01",
+     "designId": "C05-A06-K01",
+     "name": "Le Témoin à deux vitesses"
+    },
+    {
+     "id": "expansion-c05-p06-k02",
+     "designId": "C05-A06-K02",
+     "name": "La Lame qui signe"
+    },
+    {
+     "id": "expansion-c05-p06-k03",
+     "designId": "C05-A06-K03",
+     "name": "La Prise déplacée"
+    },
+    {
+     "id": "expansion-c05-p06-k04",
+     "designId": "C05-A06-K04",
+     "name": "La Passe à grelots"
+    },
+    {
+     "id": "expansion-c05-p06-k05",
+     "designId": "C05-A06-K05",
+     "name": "L’Aviron des épaules"
+    },
+    {
+     "id": "expansion-c05-p06-k06",
+     "designId": "C05-A06-K06",
+     "name": "Le Filet des retours"
+    },
+    {
+     "id": "expansion-c05-p06-k07",
+     "designId": "C05-A06-K07",
+     "name": "La Planche du premier virage"
+    },
+    {
+     "id": "expansion-c05-p06-k08",
+     "designId": "C05-A06-K08",
+     "name": "L’Obstacle de travers"
+    },
+    {
+     "id": "expansion-c05-p06-k09",
+     "designId": "C05-A06-K09",
+     "name": "La Porte du courant doux"
+    },
+    {
+     "id": "expansion-c05-p06-k10",
+     "designId": "C05-A06-K10",
+     "name": "La Chaussure incertaine"
+    }
+   ]
+  },
+  {
+   "id": "expansion-c05-p07",
+   "designId": "C05-A09",
+   "skyId": "expansion-sky-05",
+   "kind": "addon",
+   "access": "premium",
+   "position": 7,
+   "displayName": "Soignants",
+   "shortDescription": "Bronze clair et ivoire de drap propre. Ni portraits ni blouses : seulement les objets qu'une main tend à une autre, dessinés à hauteur de chevet, avec un foyer de lumière là où l'attention se pose.",
+   "colors": [
+    "#dfb27a",
+    "#fff0d0"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c05-p07-k01",
+     "designId": "C05-A09-K01",
+     "name": "Le Stéthoscope à deux écoutes"
+    },
+    {
+     "id": "expansion-c05-p07-k02",
+     "designId": "C05-A09-K02",
+     "name": "La Lampe des veilles"
+    },
+    {
+     "id": "expansion-c05-p07-k03",
+     "designId": "C05-A09-K03",
+     "name": "La Plaque aux os clairs"
+    },
+    {
+     "id": "expansion-c05-p07-k04",
+     "designId": "C05-A09-K04",
+     "name": "La Moisissure bienvenue"
+    },
+    {
+     "id": "expansion-c05-p07-k05",
+     "designId": "C05-A09-K05",
+     "name": "L'Aiguille de la dernière fois"
+    },
+    {
+     "id": "expansion-c05-p07-k06",
+     "designId": "C05-A09-K06",
+     "name": "La Civière des deux camps"
+    },
+    {
+     "id": "expansion-c05-p07-k07",
+     "designId": "C05-A09-K07",
+     "name": "La Balance du nourrisson"
+    },
+    {
+     "id": "expansion-c05-p07-k08",
+     "designId": "C05-A09-K08",
+     "name": "Le Mortier de l'herboriste"
+    },
+    {
+     "id": "expansion-c05-p07-k09",
+     "designId": "C05-A09-K09",
+     "name": "Les Béquilles prêtées"
+    },
+    {
+     "id": "expansion-c05-p07-k10",
+     "designId": "C05-A09-K10",
+     "name": "Le Fauteuil des longs couloirs"
+    }
+   ]
+  },
+  {
+   "id": "expansion-c05-p08",
+   "designId": "C05-A10",
+   "skyId": "expansion-sky-05",
+   "kind": "addon",
+   "access": "premium",
+   "position": 8,
+   "displayName": "Bâtisseurs",
+   "shortDescription": "Ocre de chantier et ivoire de pierre taillée. Des ouvrages vus de face, sans signature d'architecte : ce qui compte est la portée, l'appui, l'outil posé au pied du mur. Le foyer de chaque dessin marque l'endroit où la charge se transmet.",
+   "colors": [
+    "#d8a56e",
+    "#ffe9b5"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c05-p08-k01",
+     "designId": "C05-A10-K01",
+     "name": "L'Aqueduc aux trois étages"
+    },
+    {
+     "id": "expansion-c05-p08-k02",
+     "designId": "C05-A10-K02",
+     "name": "Le Pont rendu à sa rivière"
+    },
+    {
+     "id": "expansion-c05-p08-k03",
+     "designId": "C05-A10-K03",
+     "name": "La Maison de terre crépie"
+    },
+    {
+     "id": "expansion-c05-p08-k04",
+     "designId": "C05-A10-K04",
+     "name": "Le Niveau en chevalet"
+    },
+    {
+     "id": "expansion-c05-p08-k05",
+     "designId": "C05-A10-K05",
+     "name": "La Truelle au premier rang"
+    },
+    {
+     "id": "expansion-c05-p08-k06",
+     "designId": "C05-A10-K06",
+     "name": "La Grue à grande roue"
+    },
+    {
+     "id": "expansion-c05-p08-k07",
+     "designId": "C05-A10-K07",
+     "name": "Le Cintre de la voûte"
+    },
+    {
+     "id": "expansion-c05-p08-k08",
+     "designId": "C05-A10-K08",
+     "name": "L'Échafaudage de bambou"
+    },
+    {
+     "id": "expansion-c05-p08-k09",
+     "designId": "C05-A10-K09",
+     "name": "La Charpente au bouquet"
+    },
+    {
+     "id": "expansion-c05-p08-k10",
+     "designId": "C05-A10-K10",
+     "name": "Le Plan déroulé"
+    }
+   ]
+  },
+  {
+   "id": "expansion-c05-p09",
+   "designId": "C05-A07",
+   "skyId": "expansion-sky-05",
+   "kind": "addon",
+   "access": "premium",
+   "position": 9,
+   "displayName": "Personnalités historiques",
+   "shortDescription": "Les tracés ont la patine de petits objets conservés : pièces frappées, traces d’imprimerie, fragments et actes publics. L’or désigne les objets transmis, pas les titres ni les visages.",
+   "colors": [
+    "#d9aa67",
+    "#ffe3a2"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c05-p09-k01",
+     "designId": "C05-A07-K01",
+     "name": "La Monnaie sans effigie"
+    },
+    {
+     "id": "expansion-c05-p09-k02",
+     "designId": "C05-A07-K02",
+     "name": "Les Terrasses du midi"
+    },
+    {
+     "id": "expansion-c05-p09-k03",
+     "designId": "C05-A07-K03",
+     "name": "Le Bloc d’un alphabet"
+    },
+    {
+     "id": "expansion-c05-p09-k04",
+     "designId": "C05-A07-K04",
+     "name": "Le Quotidien à deux volets"
+    },
+    {
+     "id": "expansion-c05-p09-k05",
+     "designId": "C05-A07-K05",
+     "name": "Le Sceau fendu"
+    },
+    {
+     "id": "expansion-c05-p09-k06",
+     "designId": "C05-A07-K06",
+     "name": "Le Registre des traversées"
+    },
+    {
+     "id": "expansion-c05-p09-k07",
+     "designId": "C05-A07-K07",
+     "name": "La Marche déplacée"
+    },
+    {
+     "id": "expansion-c05-p09-k08",
+     "designId": "C05-A07-K08",
+     "name": "Le Tissu des signatures"
+    },
+    {
+     "id": "expansion-c05-p09-k09",
+     "designId": "C05-A07-K09",
+     "name": "La Balance des répliques"
+    },
+    {
+     "id": "expansion-c05-p09-k10",
+     "designId": "C05-A07-K10",
+     "name": "Le Banc des correspondances"
+    }
+   ]
+  },
+  {
+   "id": "expansion-c05-p10",
+   "designId": "C05-A08",
+   "skyId": "expansion-sky-05",
+   "kind": "addon",
+   "access": "premium",
+   "position": 10,
+   "displayName": "Figures de la paix",
+   "shortDescription": "Or léger et bronze rosé sur un fond crépusculaire. Les objets sont reliés par de grands espaces de rencontre : seuils franchissables, assises, file d’eau, arbre non monumental. Aucun insigne officiel.",
+   "colors": [
+    "#eabb82",
+    "#fff1cc"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c05-p10-k01",
+     "designId": "C05-A08-K01",
+     "name": "La Table des portes ouvertes"
+    },
+    {
+     "id": "expansion-c05-p10-k02",
+     "designId": "C05-A08-K02",
+     "name": "Le Souffle de la pépinière"
+    },
+    {
+     "id": "expansion-c05-p10-k03",
+     "designId": "C05-A08-K03",
+     "name": "Le Cartable de l’autre côté"
+    },
+    {
+     "id": "expansion-c05-p10-k04",
+     "designId": "C05-A08-K04",
+     "name": "Le Billet de passage"
+    },
+    {
+     "id": "expansion-c05-p10-k05",
+     "designId": "C05-A08-K05",
+     "name": "La Place gardée"
+    },
+    {
+     "id": "expansion-c05-p10-k06",
+     "designId": "C05-A08-K06",
+     "name": "La Rampe d’entraide"
+    },
+    {
+     "id": "expansion-c05-p10-k07",
+     "designId": "C05-A08-K07",
+     "name": "La Cloche à jour commun"
+    },
+    {
+     "id": "expansion-c05-p10-k08",
+     "designId": "C05-A08-K08",
+     "name": "Le Panier des repas partagés"
+    },
+    {
+     "id": "expansion-c05-p10-k09",
+     "designId": "C05-A08-K09",
+     "name": "La Borne laissée blanche"
+    },
+    {
+     "id": "expansion-c05-p10-k10",
+     "designId": "C05-A08-K10",
+     "name": "L’Oiseau de l’ultime message"
+    }
+   ]
+  }
+ ]
+}

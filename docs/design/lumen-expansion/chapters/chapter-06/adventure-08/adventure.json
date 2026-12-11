@@ -1,0 +1,23 @@
+{
+  "title": "Espionnage",
+  "identity": "Noir d’encre, feu rouge et éclairage bleu de quai. L’espace vide est une fausse piste : un détail argenté surgit seulement quand le regard revient sur le dessin.",
+  "colors": [
+    "#FC6A7E",
+    "#AFCBEB"
+  ],
+  "constellations": [
+    "C06-A08-K01",
+    "C06-A08-K02",
+    "C06-A08-K03",
+    "C06-A08-K04",
+    "C06-A08-K05",
+    "C06-A08-K06",
+    "C06-A08-K07",
+    "C06-A08-K08",
+    "C06-A08-K09",
+    "C06-A08-K10"
+  ],
+  "id": "C06-A08",
+  "order": 8,
+  "playOrder": 10
+}

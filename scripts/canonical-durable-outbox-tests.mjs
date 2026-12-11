@@ -191,12 +191,14 @@ test('V2 recreated captures preserve the original receipt and reject changed fac
 // receipt; otherwise it stays pending forever although the cloud saved it.
 test('V2 recreated captures accept the official timing only when it matches the receipt',async()=>{
  const timing={version:1,gridRevision:1,helpUses:{hint:0,verify:0,guided:0}};
- for(const variant of ['same-capture','dominated','changed-timing','missing-timing','added-timing']){
+ for(const variant of ['same-capture','dominated','changed-timing','missing-timing','added-timing','unseen-badge']){
   // A dominated (slower) recapture is only archived when made after the receipt.
-  const storage=local(),fallback=indexed(),box=createDurableCanonicalVictoryOutbox(storage,{fallback,now:()=>variant==='dominated'?'2026-11-14T22:26:00Z':'2026-11-14T22:25:00Z'});
+  const laterCapture=['dominated','unseen-badge'].includes(variant);
+  const storage=local(),fallback=indexed(),box=createDurableCanonicalVictoryOutbox(storage,{fallback,now:()=>laterCapture?'2026-11-14T22:26:00Z':'2026-11-14T22:25:00Z'});
   const facts={seconds:42,assistanceUsed:false,mistakeCommitted:false,qualifying:true,hintUsed:false,challengeFailed:false,qualifiedDay:'2026-11-14',qualifiedAt:'2026-11-14T22:24:00Z',timing};
   const later={badges:{speed:true},performance:{bestTime:42,assisted:false,seconds:42},stars:1,facts:{...facts}};
-  if(variant==='dominated')Object.assign(later,{performance:{bestTime:50,assisted:false,seconds:50},facts:{...facts,seconds:50}});
+  if(laterCapture)Object.assign(later,{performance:{bestTime:50,assisted:false,seconds:50},facts:{...facts,seconds:50}});
+  if(variant==='unseen-badge')later.badges.autonomy=true;
   if(variant==='changed-timing')later.facts.timing={...timing,helpUses:{hint:1,verify:0,guided:0}};
   if(variant==='missing-timing')delete later.facts.timing;
   const requestFacts=variant==='added-timing'?(({timing:_,...rest})=>rest)(facts):facts;
@@ -209,22 +211,39 @@ test('V2 recreated captures accept the official timing only when it matches the 
    const archive=[...fallback.data].find(([key])=>key.startsWith('lumenCanonicalRecreatedCaptureArchiveV1:'));
    assert.deepEqual(JSON.parse(archive[1]).receipt,receipt);
   }else{
-   await assert.rejects(box.archiveRecreatedCapture('a',entry,committed),error=>error.code==='CAPTURE_V2_PROOF_UNCONFIRMED',variant);
+   const code=variant==='unseen-badge'?'CAPTURE_RECEIPT_PROOF_UNCONFIRMED':'CAPTURE_V2_PROOF_UNCONFIRMED';
+   await assert.rejects(box.archiveRecreatedCapture('a',entry,committed),error=>error.code===code,variant);
    assert.equal((await box.pending('a')).length,1,variant);
   }
  }
 });
 
-test('replay of a committed timed victory acknowledges it without resending the command',async()=>{
+test('replay uses the server badge verdict for an exact timed victory without resending the command',async()=>{
  const storage=local(),fallback=indexed(),box=createDurableCanonicalVictoryOutbox(storage,{fallback,now:()=> '2026-11-14T22:25:00Z'});
  const facts={seconds:42,assistanceUsed:false,mistakeCommitted:false,qualifying:true,hintUsed:false,challengeFailed:false,qualifiedDay:'2026-11-14',qualifiedAt:'2026-11-14T22:24:00Z',timing:{version:1,gridRevision:0,helpUses:{hint:0,verify:0,guided:0}}};
- const entry=await box.enqueue('a','q',{badges:{speed:true},performance:{bestTime:42,assisted:false,seconds:42},stars:1,facts},{operationId:'run-reset-0'});
+ const entry=await box.enqueue('a','q',{badges:{speed:true,autonomy:true},performance:{bestTime:42,assisted:false,seconds:42},stars:1,facts},{operationId:'run-reset-0'});
  const receipt={request:{version:2,operationId:entry.operationId,questId:'q',facts},outcome:{firstCompletion:true,attempts:1,savedPerformance:{badges:{speed:true}}},recordedAt:'2026-11-14T22:25:01Z'};
- const committed={userId:'a',receipt,profile:{canonicalQuestState:{q:{solved:true,badges:{speed:true},runPerformance:{attempts:1}}}}};
+ const committed={userId:'a',receipt,reward:{badges:{speed:true}},profile:{canonicalQuestState:{q:{solved:true,badges:{speed:true},runPerformance:{attempts:1}}}}};
  let commits=0;
  const confirmed=await replayCanonicalVictoryOutbox(box,'a',async()=>{commits++;throw Error('must not resend')},{recoverCommitted:async e=>{await box.archiveRecreatedCapture('a',e,committed);return committed}});
  assert.equal(confirmed.length,1);assert.equal(commits,0);
  assert.equal((await box.pending('a')).length,0,'A server-committed victory no longer stays pending');
+ const archive=[...fallback.data].find(([key])=>key.startsWith('lumenCanonicalRecreatedCaptureArchiveV1:'));
+ assert.deepEqual(JSON.parse(archive[1]).entry,entry);
+ assert.deepEqual(JSON.parse(archive[1]).receipt,receipt);
+});
+
+test('replay reports a safe receipt recovery failure and keeps the victory queued',async()=>{
+ const entry={questId:'q',operationId:'run-reset-0',reward:{}};
+ const issues=[];
+ const outbox={pending:()=>[entry],acknowledge:()=>assert.fail('Unverified operation')};
+ const confirmed=await replayCanonicalVictoryOutbox(outbox,'a',()=>assert.fail('Must not resend after a failed receipt check'),{
+  recoverCommitted:()=>{throw Object.assign(Error('private error details'),{code:'CAPTURE_V2_PROOF_UNCONFIRMED'})},
+  onIssue:issue=>issues.push(issue)
+ });
+ assert.deepEqual(confirmed,[]);
+ assert.deepEqual(issues,[{kind:'commit',stage:'receipt_recovery',errorCode:'CAPTURE_V2_PROOF_UNCONFIRMED'}]);
+ assert.deepEqual(outbox.pending(),[entry]);
 });
 
 test('archive failure codes reach diagnostics but never pause a victory',()=>{

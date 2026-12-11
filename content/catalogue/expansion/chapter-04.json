@@ -1,0 +1,695 @@
+{
+ "schema": "lumen-expansion-catalogue-v1",
+ "status": "staging-only",
+ "chapter": 4,
+ "note": "Built by scripts/build-expansion-catalogue.mjs from docs/design/lumen-expansion. Do not edit: change the design masters. Not published, not imported by the game.",
+ "id": "chapter-04",
+ "number": 4,
+ "title": "La symphonie des étoiles",
+ "eyebrow": "L’atlas des nuits qui résonnent",
+ "intro": "Le silence n’est pas vide : dix scènes restent à accorder. Ici, les étoiles battent la mesure même quand le son est coupé.",
+ "opening": "Un diapason violet tremble dans la marge. Ses deux branches deviennent un cadre de lumière, puis les points s’allument en un motif de pulsations visuelles.",
+ "finale": "Les dix scènes entrent comme des pupitres. Leurs couleurs tiennent chacune une dernière mesure, lisible sans audio, avant qu’une portée commune ne se dessine.",
+ "next": "Rencontrer les étoiles de l’humanité",
+ "colors": [
+  "#ff8bdf",
+  "#9c86ff"
+ ],
+ "sky": {
+  "id": "expansion-sky-04",
+  "kind": "imaginary",
+  "label": "La symphonie des étoiles"
+ },
+ "adventures": [
+  {
+   "id": "expansion-c04-p01",
+   "designId": "C04-A01",
+   "skyId": "expansion-sky-04",
+   "kind": "addon",
+   "access": "premium",
+   "position": 1,
+   "displayName": "Musique classique",
+   "shortDescription": "Une salle de concert à ciel ouvert : velours d'aubergine, rubans rose poudré et étoiles blanches comme des repères de scène. Les contours laissent respirer le noir entre les pupitres.",
+   "colors": [
+    "#ECA7DF",
+    "#AE8FEE"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c04-p01-k01",
+     "designId": "C04-A01-K01",
+     "name": "Violon"
+    },
+    {
+     "id": "expansion-c04-p01-k02",
+     "designId": "C04-A01-K02",
+     "name": "Piano céleste"
+    },
+    {
+     "id": "expansion-c04-p01-k03",
+     "designId": "C04-A01-K03",
+     "name": "La Baguette d'aurore"
+    },
+    {
+     "id": "expansion-c04-p01-k04",
+     "designId": "C04-A01-K04",
+     "name": "Le Cor de velours"
+    },
+    {
+     "id": "expansion-c04-p01-k05",
+     "designId": "C04-A01-K05",
+     "name": "La Harpe du balcon"
+    },
+    {
+     "id": "expansion-c04-p01-k06",
+     "designId": "C04-A01-K06",
+     "name": "Le Métronome indocile"
+    },
+    {
+     "id": "expansion-c04-p01-k07",
+     "designId": "C04-A01-K07",
+     "name": "La Partition à volets"
+    },
+    {
+     "id": "expansion-c04-p01-k08",
+     "designId": "C04-A01-K08",
+     "name": "Le Basson des brumes"
+    },
+    {
+     "id": "expansion-c04-p01-k09",
+     "designId": "C04-A01-K09",
+     "name": "La Nuit de l'orgue"
+    },
+    {
+     "id": "expansion-c04-p01-k10",
+     "designId": "C04-A01-K10",
+     "name": "Orchestre des étoiles"
+    }
+   ]
+  },
+  {
+   "id": "expansion-c04-p02",
+   "designId": "C04-A02",
+   "skyId": "expansion-sky-04",
+   "kind": "addon",
+   "access": "premium",
+   "position": 2,
+   "displayName": "Rock",
+   "shortDescription": "Scène basse aux retours visibles, violet aubergine et fuchsia franc. Les silhouettes sont anguleuses sans imiter des marques; les grands éclats restent hors des contours principaux.",
+   "colors": [
+    "#FF72C2",
+    "#A779FF"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c04-p02-k01",
+     "designId": "C04-A02-K01",
+     "name": "Guitare électrique"
+    },
+    {
+     "id": "expansion-c04-p02-k02",
+     "designId": "C04-A02-K02",
+     "name": "Le Mur d'amplis"
+    },
+    {
+     "id": "expansion-c04-p02-k03",
+     "designId": "C04-A02-K03",
+     "name": "Le Médiator éclat"
+    },
+    {
+     "id": "expansion-c04-p02-k04",
+     "designId": "C04-A02-K04",
+     "name": "La Botte de balance"
+    },
+    {
+     "id": "expansion-c04-p02-k05",
+     "designId": "C04-A02-K05",
+     "name": "Le Pied de micro vide"
+    },
+    {
+     "id": "expansion-c04-p02-k06",
+     "designId": "C04-A02-K06",
+     "name": "Origami de setlist"
+    },
+    {
+     "id": "expansion-c04-p02-k07",
+     "designId": "C04-A02-K07",
+     "name": "Le Tambourin à l'orage"
+    },
+    {
+     "id": "expansion-c04-p02-k08",
+     "designId": "C04-A02-K08",
+     "name": "Le Câble de rappel"
+    },
+    {
+     "id": "expansion-c04-p02-k09",
+     "designId": "C04-A02-K09",
+     "name": "Le Badge retourné"
+    },
+    {
+     "id": "expansion-c04-p02-k10",
+     "designId": "C04-A02-K10",
+     "name": "La Scène en éclats"
+    }
+   ]
+  },
+  {
+   "id": "expansion-c04-p03",
+   "designId": "C04-A03",
+   "skyId": "expansion-sky-04",
+   "kind": "addon",
+   "access": "premium",
+   "position": 3,
+   "displayName": "Jazz et blues",
+   "shortDescription": "Bleu prune, fuchsia fumé et reflets cuivrés. Les motifs laissent des respirations entre leurs lignes, comme les intervalles entre deux réponses sur une petite scène.",
+   "colors": [
+    "#E997DC",
+    "#9F9CFF"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c04-p03-k01",
+     "designId": "C04-A03-K01",
+     "name": "Saxophone"
+    },
+    {
+     "id": "expansion-c04-p03-k02",
+     "designId": "C04-A03-K02",
+     "name": "Jazz éternel"
+    },
+    {
+     "id": "expansion-c04-p03-k03",
+     "designId": "C04-A03-K03",
+     "name": "L'Harmonica à fenêtres"
+    },
+    {
+     "id": "expansion-c04-p03-k04",
+     "designId": "C04-A03-K04",
+     "name": "La Contrebasse d'angle"
+    },
+    {
+     "id": "expansion-c04-p03-k05",
+     "designId": "C04-A03-K05",
+     "name": "Un Balai sur caisse claire"
+    },
+    {
+     "id": "expansion-c04-p03-k06",
+     "designId": "C04-A03-K06",
+     "name": "Le Trombone des retours"
+    },
+    {
+     "id": "expansion-c04-p03-k07",
+     "designId": "C04-A03-K07",
+     "name": "Le Chapeau du dernier set"
+    },
+    {
+     "id": "expansion-c04-p03-k08",
+     "designId": "C04-A03-K08",
+     "name": "La Lampe du blues"
+    },
+    {
+     "id": "expansion-c04-p03-k09",
+     "designId": "C04-A03-K09",
+     "name": "Le Disque de pluie"
+    },
+    {
+     "id": "expansion-c04-p03-k10",
+     "designId": "C04-A03-K10",
+     "name": "Les Pas sur le quai"
+    }
+   ]
+  },
+  {
+   "id": "expansion-c04-p04",
+   "designId": "C04-A04",
+   "skyId": "expansion-sky-04",
+   "kind": "addon",
+   "access": "premium",
+   "position": 4,
+   "displayName": "Pop",
+   "shortDescription": "Contrastes de rose bubble-gum et de lilas, étoiles rondes et grandes zones noires. L'aventure passe des objets de poche aux silhouettes collectives, comme une chanson passée de la chambre à une foule.",
+   "colors": [
+    "#FF84CF",
+    "#C9A6FF"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c04-p04-k01",
+     "designId": "C04-A04-K01",
+     "name": "Disco cosmique"
+    },
+    {
+     "id": "expansion-c04-p04-k02",
+     "designId": "C04-A04-K02",
+     "name": "La Cassette en balade"
+    },
+    {
+     "id": "expansion-c04-p04-k03",
+     "designId": "C04-A04-K03",
+     "name": "La Veste aux paillettes"
+    },
+    {
+     "id": "expansion-c04-p04-k04",
+     "designId": "C04-A04-K04",
+     "name": "Les Mains du refrain"
+    },
+    {
+     "id": "expansion-c04-p04-k05",
+     "designId": "C04-A04-K05",
+     "name": "La Radio de fenêtre"
+    },
+    {
+     "id": "expansion-c04-p04-k06",
+     "designId": "C04-A04-K06",
+     "name": "Le Casque partageur"
+    },
+    {
+     "id": "expansion-c04-p04-k07",
+     "designId": "C04-A04-K07",
+     "name": "Le Ballon du clip"
+    },
+    {
+     "id": "expansion-c04-p04-k08",
+     "designId": "C04-A04-K08",
+     "name": "Le Ticket froissé"
+    },
+    {
+     "id": "expansion-c04-p04-k09",
+     "designId": "C04-A04-K09",
+     "name": "L'Écran de poche"
+    },
+    {
+     "id": "expansion-c04-p04-k10",
+     "designId": "C04-A04-K10",
+     "name": "La Couronne de papier"
+    }
+   ]
+  },
+  {
+   "id": "expansion-c04-p05",
+   "designId": "C04-A05",
+   "skyId": "expansion-sky-04",
+   "kind": "addon",
+   "access": "premium",
+   "position": 5,
+   "displayName": "Musiques électroniques",
+   "shortDescription": "Le violet électrique structure les circuits, le rose ne souligne que les impulsions, et chaque appareil laisse quelques prises dans l'ombre pour suggérer un branchement possible, pas une coque de produit.",
+   "colors": [
+    "#FF6CBF",
+    "#8F86FF"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c04-p05-k01",
+     "designId": "C04-A05-K01",
+     "name": "Synthétiseur"
+    },
+    {
+     "id": "expansion-c04-p05-k02",
+     "designId": "C04-A05-K02",
+     "name": "Le Thérémine des mains libres"
+    },
+    {
+     "id": "expansion-c04-p05-k03",
+     "designId": "C04-A05-K03",
+     "name": "L'Oscilloscope à bouche"
+    },
+    {
+     "id": "expansion-c04-p05-k04",
+     "designId": "C04-A05-K04",
+     "name": "Le Séquenceur domino"
+    },
+    {
+     "id": "expansion-c04-p05-k05",
+     "designId": "C04-A05-K05",
+     "name": "La Rosace des prises"
+    },
+    {
+     "id": "expansion-c04-p05-k06",
+     "designId": "C04-A05-K06",
+     "name": "Le Masque du vocodeur"
+    },
+    {
+     "id": "expansion-c04-p05-k07",
+     "designId": "C04-A05-K07",
+     "name": "Le Disque de boucle"
+    },
+    {
+     "id": "expansion-c04-p05-k08",
+     "designId": "C04-A05-K08",
+     "name": "Le Pad des doigts froids"
+    },
+    {
+     "id": "expansion-c04-p05-k09",
+     "designId": "C04-A05-K09",
+     "name": "La Conque de délai"
+    },
+    {
+     "id": "expansion-c04-p05-k10",
+     "designId": "C04-A05-K10",
+     "name": "Le Cube des basses"
+    }
+   ]
+  },
+  {
+   "id": "expansion-c04-p06",
+   "designId": "C04-A06",
+   "skyId": "expansion-sky-04",
+   "kind": "addon",
+   "access": "premium",
+   "position": 6,
+   "displayName": "Musiques du monde",
+   "shortDescription": "Grands ciels prune, fils mauves et touches de rose cuivre. Les instruments sont des rencontres situées et non des emblèmes interchangeables; chaque histoire indique son caractère fictif et laisse la notice réelle à une source culturelle.",
+   "colors": [
+    "#ECA786",
+    "#BD94FF"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c04-p06-k01",
+     "designId": "C04-A06-K01",
+     "name": "La Kora des deux rives"
+    },
+    {
+     "id": "expansion-c04-p06-k02",
+     "designId": "C04-A06-K02",
+     "name": "Le Gong du gamelan en repos"
+    },
+    {
+     "id": "expansion-c04-p06-k03",
+     "designId": "C04-A06-K03",
+     "name": "La Mbira au pouce éveillé"
+    },
+    {
+     "id": "expansion-c04-p06-k04",
+     "designId": "C04-A06-K04",
+     "name": "Le Shakuhachi du chemin creux"
+    },
+    {
+     "id": "expansion-c04-p06-k05",
+     "designId": "C04-A06-K05",
+     "name": "Le Sitar des persiennes"
+    },
+    {
+     "id": "expansion-c04-p06-k06",
+     "designId": "C04-A06-K06",
+     "name": "Le Steelpan entre deux pluies"
+    },
+    {
+     "id": "expansion-c04-p06-k07",
+     "designId": "C04-A06-K07",
+     "name": "L'Oud à trois rosaces"
+    },
+    {
+     "id": "expansion-c04-p06-k08",
+     "designId": "C04-A06-K08",
+     "name": "Le Bandoneon des quais obliques"
+    },
+    {
+     "id": "expansion-c04-p06-k09",
+     "designId": "C04-A06-K09",
+     "name": "Le Nyckelharpa du matin pâle"
+    },
+    {
+     "id": "expansion-c04-p06-k10",
+     "designId": "C04-A06-K10",
+     "name": "L'Angklung des doigts patients"
+    }
+   ]
+  },
+  {
+   "id": "expansion-c04-p07",
+   "designId": "C04-A07",
+   "skyId": "expansion-sky-04",
+   "kind": "addon",
+   "access": "premium",
+   "position": 7,
+   "displayName": "Instruments",
+   "shortDescription": "Une vitrine d'atelier sans vitre : contours d'acier lilas, éclats de verre rose et espaces nets autour des bords que la main joue. Les silhouettes montrent aussi le geste qui fait naître le son.",
+   "colors": [
+    "#F3A5DC",
+    "#9BA6FF"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c04-p07-k01",
+     "designId": "C04-A07-K01",
+     "name": "Diapason"
+    },
+    {
+     "id": "expansion-c04-p07-k02",
+     "designId": "C04-A07-K02",
+     "name": "Tambour"
+    },
+    {
+     "id": "expansion-c04-p07-k03",
+     "designId": "C04-A07-K03",
+     "name": "Le Triangle de l'intervalle"
+    },
+    {
+     "id": "expansion-c04-p07-k04",
+     "designId": "C04-A07-K04",
+     "name": "L'Armonica de rosée"
+    },
+    {
+     "id": "expansion-c04-p07-k05",
+     "designId": "C04-A07-K05",
+     "name": "La Flûte des étages"
+    },
+    {
+     "id": "expansion-c04-p07-k06",
+     "designId": "C04-A07-K06",
+     "name": "L'Ocarina de paume"
+    },
+    {
+     "id": "expansion-c04-p07-k07",
+     "designId": "C04-A07-K07",
+     "name": "La Cabasa des grains"
+    },
+    {
+     "id": "expansion-c04-p07-k08",
+     "designId": "C04-A07-K08",
+     "name": "La Guimbarde qui rebondit"
+    },
+    {
+     "id": "expansion-c04-p07-k09",
+     "designId": "C04-A07-K09",
+     "name": "La Scie en chant courbe"
+    },
+    {
+     "id": "expansion-c04-p07-k10",
+     "designId": "C04-A07-K10",
+     "name": "La Cloche à main gauche"
+    }
+   ]
+  },
+  {
+   "id": "expansion-c04-p08",
+   "designId": "C04-A09",
+   "skyId": "expansion-sky-04",
+   "kind": "addon",
+   "access": "premium",
+   "position": 8,
+   "displayName": "Voix et chœurs",
+   "shortDescription": "Rose de joue chauffée et lavande de tenture. Ici l'instrument, c'est le souffle : des silhouettes ouvertes vers le haut, des arcs qui portent et beaucoup de noir entre deux phrases, pour qu'on entende la reprise d'air.",
+   "colors": [
+    "#F7A0C8",
+    "#B7A4FF"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c04-p08-k01",
+     "designId": "C04-A09-K01",
+     "name": "Les Trois Rangs du chœur"
+    },
+    {
+     "id": "expansion-c04-p08-k02",
+     "designId": "C04-A09-K02",
+     "name": "La Portée des hirondelles"
+    },
+    {
+     "id": "expansion-c04-p08-k03",
+     "designId": "C04-A09-K03",
+     "name": "Le Rossignol du dernier balcon"
+    },
+    {
+     "id": "expansion-c04-p08-k04",
+     "designId": "C04-A09-K04",
+     "name": "Le Porte-voix du marché"
+    },
+    {
+     "id": "expansion-c04-p08-k05",
+     "designId": "C04-A09-K05",
+     "name": "Le Yodel des deux versants"
+    },
+    {
+     "id": "expansion-c04-p08-k06",
+     "designId": "C04-A09-K06",
+     "name": "La Grenouille à gorge pleine"
+    },
+    {
+     "id": "expansion-c04-p08-k07",
+     "designId": "C04-A09-K07",
+     "name": "L'Éventail de la diva"
+    },
+    {
+     "id": "expansion-c04-p08-k08",
+     "designId": "C04-A09-K08",
+     "name": "La Berceuse au croissant"
+    },
+    {
+     "id": "expansion-c04-p08-k09",
+     "designId": "C04-A09-K09",
+     "name": "L'Écho de la grotte"
+    },
+    {
+     "id": "expansion-c04-p08-k10",
+     "designId": "C04-A09-K10",
+     "name": "Le Balcon de la sérénade"
+    }
+   ]
+  },
+  {
+   "id": "expansion-c04-p09",
+   "designId": "C04-A10",
+   "skyId": "expansion-sky-04",
+   "kind": "addon",
+   "access": "premium",
+   "position": 9,
+   "displayName": "Bals et danses",
+   "shortDescription": "Rose de joue après la polka et bleu de lampion. La musique se lit dans ce qu'elle met en mouvement : étoffes, pas comptés, rubans, planchers. Aucune silhouette de danseur célèbre, seulement des objets qui tournent encore un peu après la dernière mesure.",
+   "colors": [
+    "#FF9DB8",
+    "#A8B6FF"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c04-p09-k01",
+     "designId": "C04-A10-K01",
+     "name": "Le Chausson de pointe"
+    },
+    {
+     "id": "expansion-c04-p09-k02",
+     "designId": "C04-A10-K02",
+     "name": "Les Pas de la valse"
+    },
+    {
+     "id": "expansion-c04-p09-k03",
+     "designId": "C04-A10-K03",
+     "name": "Le Tutu en toupie"
+    },
+    {
+     "id": "expansion-c04-p09-k04",
+     "designId": "C04-A10-K04",
+     "name": "Le Carnet de bal"
+    },
+    {
+     "id": "expansion-c04-p09-k05",
+     "designId": "C04-A10-K05",
+     "name": "La Guirlande des lampions"
+    },
+    {
+     "id": "expansion-c04-p09-k06",
+     "designId": "C04-A10-K06",
+     "name": "Les Castagnettes de minuit"
+    },
+    {
+     "id": "expansion-c04-p09-k07",
+     "designId": "C04-A10-K07",
+     "name": "La Robe qui tourne"
+    },
+    {
+     "id": "expansion-c04-p09-k08",
+     "designId": "C04-A10-K08",
+     "name": "Le Kiosque à musique"
+    },
+    {
+     "id": "expansion-c04-p09-k09",
+     "designId": "C04-A10-K09",
+     "name": "Le Mât aux rubans"
+    },
+    {
+     "id": "expansion-c04-p09-k10",
+     "designId": "C04-A10-K10",
+     "name": "La Farandole du pont"
+    }
+   ]
+  },
+  {
+   "id": "expansion-c04-p10",
+   "designId": "C04-A08",
+   "skyId": "expansion-sky-04",
+   "kind": "addon",
+   "access": "premium",
+   "position": 10,
+   "displayName": "Légendes de la musique",
+   "shortDescription": "Encre violette, traits or pâle et roses de scène. Chaque constellation est un objet ou un geste inventé ; aucune personne réelle n'est nommée ni représentée, et les notices ne citent ni enregistrement ni paroles.",
+   "colors": [
+    "#FFD3B8",
+    "#D19AFF"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c04-p10-k01",
+     "designId": "C04-A08-K01",
+     "name": "Le Cerf-volant des syllabes"
+    },
+    {
+     "id": "expansion-c04-p10-k02",
+     "designId": "C04-A08-K02",
+     "name": "La Trompette du retour"
+    },
+    {
+     "id": "expansion-c04-p10-k03",
+     "designId": "C04-A08-K03",
+     "name": "L'Estrade sans plafond"
+    },
+    {
+     "id": "expansion-c04-p10-k04",
+     "designId": "C04-A08-K04",
+     "name": "Le Pont des trois voix"
+    },
+    {
+     "id": "expansion-c04-p10-k05",
+     "designId": "C04-A08-K05",
+     "name": "Les Deux roues du break"
+    },
+    {
+     "id": "expansion-c04-p10-k06",
+     "designId": "C04-A08-K06",
+     "name": "Le Verre contre la vitre"
+    },
+    {
+     "id": "expansion-c04-p10-k07",
+     "designId": "C04-A08-K07",
+     "name": "Le Métier aux chemins croisés"
+    },
+    {
+     "id": "expansion-c04-p10-k08",
+     "designId": "C04-A08-K08",
+     "name": "Le Mouchoir de l'assemblée"
+    },
+    {
+     "id": "expansion-c04-p10-k09",
+     "designId": "C04-A08-K09",
+     "name": "Le Fil des mains à distance"
+    },
+    {
+     "id": "expansion-c04-p10-k10",
+     "designId": "C04-A08-K10",
+     "name": "La Corolle des hauteurs"
+    }
+   ]
+  }
+ ]
+}

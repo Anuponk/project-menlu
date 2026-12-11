@@ -2,6 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <application
         android:allowBackup="false"
         android:fullBackupContent="false"
@@ -12,8 +13,8 @@
         android:usesCleartextTraffic="false"
         android:theme="@style/Theme.Lumen">
         <meta-data android:name="asset_statements" android:resource="@string/asset_statements" />
-        <activity android:name="com.google.androidbrowserhelper.trusted.LauncherActivity"
-            android:exported="true">
+        <activity android:name=".LauncherActivity"
+            android:exported="false">
             <meta-data android:name="android.support.customtabs.trusted.DEFAULT_URL"
                 android:value="https://${lumenHost}/" />
             <meta-data android:name="android.support.customtabs.trusted.STATUS_BAR_COLOR"
@@ -30,6 +31,11 @@
                 android:value="300" />
             <meta-data android:name="android.support.customtabs.trusted.FILE_PROVIDER_AUTHORITY"
                 android:value="${applicationId}.fileprovider" />
+        </activity>
+        <!-- Keep the component used by existing home-screen icons and App Links. -->
+        <activity-alias android:name="com.google.androidbrowserhelper.trusted.LauncherActivity"
+            android:targetActivity=".LauncherActivity"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -40,7 +46,7 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="${lumenHost}" />
             </intent-filter>
-        </activity>
+        </activity-alias>
         <!-- Required by Android Browser Helper at every LauncherActivity startup.
              Without this declaration addSiteSettingsShortcut crashes with
              IllegalArgumentException: Component class ... does not exist. -->
@@ -59,13 +65,39 @@
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/filepaths" />
         </provider>
-        <!-- Web Push remains owned by the browser. No native permission/FCM claim. -->
+        <!-- #1034: « Autoriser les notifications » opens Android's notification switch for
+             Lumen, then relaunches the game on its notifications panel. -->
+        <activity
+            android:name=".NotificationSettingsActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <meta-data android:name="fr.nopuna.lumen.HOST" android:value="${lumenHost}" />
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="lumen-app" android:host="notifications" />
+            </intent-filter>
+        </activity>
+        <!-- Requested only by the browser after the explicit Web Push opt-in. #1034 (1.0.9):
+             Lumen's own copy of the helper activity, which never reports « blocked ». -->
+        <activity
+            android:name=".NotificationPermissionActivity"
+            android:exported="false"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
         <!-- #729: Google Play Billing for the web app (Digital Goods API + Payment Request).
              Purchases are verified by the server (lumen-play-purchase), never trusted here. -->
         <service
             android:name=".BillingDelegationService"
             android:exported="true"
             tools:ignore="ExportedService">
+            <!-- #1034 (1.0.10): a bitmap. The browser asks this service for the icon as a
+                 bitmap; a vector cannot be decoded that way and the browser's own logo
+                 was shown instead. Same « L » as the web badge. -->
+            <meta-data
+                android:name="android.support.customtabs.trusted.SMALL_ICON"
+                android:resource="@drawable/ic_notification" />
             <intent-filter>
                 <action android:name="android.support.customtabs.trusted.TRUSTED_WEB_ACTIVITY_SERVICE" />
                 <category android:name="android.intent.category.DEFAULT" />

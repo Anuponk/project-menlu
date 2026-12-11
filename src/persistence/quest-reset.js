@@ -31,8 +31,15 @@ export function installVerifiedQuestResets(storage,remote,{userId,sessionValid=(
  if(storage.getItem(key)!==next)throw Error('Quest reset cache unverified');
  return true;
 }
-export function obsoleteQuestIntent(entry,profile){
+export function obsoleteQuestIntent(entry,profile,liveGridRevision){
  const state=profile.canonicalQuestState?.[entry.questId],revision=questResetRevision(state);
- const prefix='qr'+revision+'.'+(state?.gridRevision>1?'gv'+state.gridRevision+'.':'');
- return revision>0&&!entry.operationId?.startsWith(prefix);
+ if(revision===0)return false;
+ const epoch='qr'+revision+'.';
+ // Until the first current-grid win is confirmed, the snapshot may describe
+ // the old board. Allow the same verified epoch on the current catalogue grid
+ // without newly retiring the stored version (which may still have a receipt).
+ if(Number.isSafeInteger(liveGridRevision)&&liveGridRevision>1&&liveGridRevision>(state?.gridRevision??0)&&
+    entry.operationId?.startsWith(epoch+'gv'+liveGridRevision+'.'))return false;
+ const prefix=epoch+(state?.gridRevision>1?'gv'+state.gridRevision+'.':'');
+ return !entry.operationId?.startsWith(prefix);
 }

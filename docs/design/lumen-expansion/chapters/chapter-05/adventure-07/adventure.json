@@ -1,0 +1,23 @@
+{
+  "title": "Personnalités historiques",
+  "identity": "Les tracés ont la patine de petits objets conservés : pièces frappées, traces d’imprimerie, fragments et actes publics. L’or désigne les objets transmis, pas les titres ni les visages.",
+  "colors": [
+    "#d9aa67",
+    "#ffe3a2"
+  ],
+  "constellations": [
+    "C05-A07-K01",
+    "C05-A07-K02",
+    "C05-A07-K03",
+    "C05-A07-K04",
+    "C05-A07-K05",
+    "C05-A07-K06",
+    "C05-A07-K07",
+    "C05-A07-K08",
+    "C05-A07-K09",
+    "C05-A07-K10"
+  ],
+  "id": "C05-A07",
+  "order": 7,
+  "playOrder": 9
+}

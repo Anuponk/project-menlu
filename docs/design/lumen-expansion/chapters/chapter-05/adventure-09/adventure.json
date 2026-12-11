@@ -1,0 +1,23 @@
+{
+  "title": "Soignants",
+  "identity": "Bronze clair et ivoire de drap propre. Ni portraits ni blouses : seulement les objets qu'une main tend à une autre, dessinés à hauteur de chevet, avec un foyer de lumière là où l'attention se pose.",
+  "colors": [
+    "#dfb27a",
+    "#fff0d0"
+  ],
+  "constellations": [
+    "C05-A09-K01",
+    "C05-A09-K02",
+    "C05-A09-K03",
+    "C05-A09-K04",
+    "C05-A09-K05",
+    "C05-A09-K06",
+    "C05-A09-K07",
+    "C05-A09-K08",
+    "C05-A09-K09",
+    "C05-A09-K10"
+  ],
+  "id": "C05-A09",
+  "order": 9,
+  "playOrder": 7
+}

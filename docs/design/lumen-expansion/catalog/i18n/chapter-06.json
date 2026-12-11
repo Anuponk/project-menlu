@@ -1,0 +1,35 @@
+{
+ "chapter": 6,
+ "en": {
+  "title": "The Sky Goes to the Movies",
+  "adventures": ["Silent Film", "Western", "Science Fiction", "Adventure", "Fantasy", "Horror", "Comedy", "Musical", "Animation", "Spy Film"],
+  "names": [
+   ["The Card of White Words", "The Piano Beneath the Screen", "The Two-Reel Projector", "The Closing Iris", "The Banana Skin on the Pavement", "The Sprinkler Surprised", "The Skipping Film", "The Ticket Booth", "The Stretched-Sheet Screen", "The Director's Folding Chair"],
+   ["Lone Cowboy", "The Saloon Without a Lock", "The Midnight Spur", "The Wagon of the Final Shot", "The Duel of Shadows", "The Windmill of the High Trail", "Rider in Silhouette", "The Telegraph of the Red Moon", "The Canyon in Panorama", "The Boot of Reversed Tracks"],
+   ["Space Traveller", "Rebel Robot", "The Orbital Canopy", "The Gate of Worlds", "The Asteroid Wheat", "The Concertina Probe", "The Heart in Zero Gravity", "The Pressurised Hive", "The Spacesuit of Two Suns", "The Panel of Permanent Night"],
+   ["Cursed Pirate", "The Bridge of Four Knots", "The Raft Without a Shore", "The Idol of the Passage", "The Map with a Window", "The Announcement Balloon", "The Ice Axe of Two Holds", "The Well of the Credits", "The Canoe of Sparks", "The Lighthouse of the Empty Hall"],
+   ["Monster of the Deep", "The Backlit Cape", "The Owl of the Cuts", "The Castle on a Shell", "The Recoil Boots", "The Book with the Green Hinge", "The Firefly Lantern", "The Black Paper Stag", "The Crown of Supporting Roles", "The Mirror of Fog"],
+   ["Great Shiver", "The Endless Corridor", "The Hand Behind the Curtain", "The Creaking Chandelier", "The Breathing Drawer", "The Keyhole Well", "The Shutters with Twelve Eyes", "The Drum in the Walls", "The Sheet on the Last Chair", "The Spring-Loaded Creak"],
+   ["Clapperboard", "The Gag Lectern", "The Swerving Pie", "The Bench Too Short", "The Little Bicycle of Tumbles", "The Dog of the Spoiled Take", "The Spring-Loaded Hat", "The Crooked Parasol", "The Late Flowerpot", "The Chair Nobody Sees"],
+   ["The Great White Staircase", "The Opera Hat of the Finale", "The Tap Plates", "The Façade of First Nights", "The Follow Spot", "The Touring Trunk", "The Dressing Room with Seven Lamps", "The Showboat", "The Carousel Horse of the Duet", "The Fountain of the Water Number"],
+   ["Eternal Camera", "The Puppet Without Strings", "The Lizard's Flip Book", "The Zoetrope of Frogs", "The Cut-Out Bird", "The Clay Locomotive", "The Rabbit in Negative Space", "The Inkwell of Runaway Lines", "The Origami Crane", "The Staircase of Poses"],
+   ["Detective", "The Folded Key", "The Microphone in the Brooch", "The Binoculars of the New Quay", "The Envelope with a False Bottom", "The Suitcase of False Departures", "The Clock with the Cold Message", "The Whispered Reel", "The Fire Escape", "The Signal in Three Windows"]
+  ]
+ },
+ "es": {
+  "title": "El cielo se va al cine",
+  "adventures": ["Cine mudo", "Wéstern", "Ciencia ficción", "Aventuras", "Fantasía", "Terror", "Comedia", "Musical", "Animación", "Espionaje"],
+  "names": [
+   ["El Rótulo de las palabras blancas", "El Piano bajo la pantalla", "El Proyector de dos bobinas", "El Iris que se cierra", "La Piel de plátano de la acera", "El Regador regado", "La Película que salta", "La Garita de las entradas", "La Pantalla de sábana tensa", "La Silla plegable del director"],
+   ["Vaquero solitario", "El Saloon sin cerradura", "La Espuela de medianoche", "El Vagón del último plano", "El Duelo de las sombras", "El Molino de la senda alta", "Silueta a caballo", "El Telégrafo de la Luna roja", "El Cañón en panorámica", "La Bota de las huellas invertidas"],
+   ["Viajero espacial", "Robot rebelde", "La Cúpula orbital", "La Puerta de los mundos", "El Trigo del asteroide", "La Sonda acordeón", "El Corazón en gravedad cero", "La Colmena presurizada", "La Escafandra de los dos soles", "El Panel de la noche permanente"],
+   ["Pirata maldito", "El Puente de los cuatro nudos", "La Balsa sin orilla", "El Ídolo del paso", "El Mapa con ventana", "El Globo de los anuncios", "El Piolet de las dos presas", "El Pozo de los créditos", "La Canoa de los destellos", "El Faro de la sala vacía"],
+   ["Monstruo de las profundidades", "La Capa a contraluz", "La Lechuza de los empalmes", "El Castillo sobre concha", "Las Botas de retroceso", "El Libro de bisagra verde", "El Farol de luciérnagas", "El Ciervo de papel negro", "La Corona de los secundarios", "El Espejo de niebla"],
+   ["Gran Escalofrío", "El Pasillo sin fin", "La Mano tras la cortina", "La Araña de los crujidos", "El Cajón que respira", "El Pozo de la cerradura", "Los Postigos de doce ojos", "El Tambor en las paredes", "La Sábana de la última silla", "El Chirrido de muelle"],
+   ["Claqueta", "El Atril de los gags", "La Tarta que se desvía", "El Banco demasiado corto", "La Bicicleta de las caídas", "El Perro de la toma fallida", "El Sombrero de muelle", "La Sombrilla torcida", "La Maceta que llega tarde", "La Silla que nadie ve"],
+   ["La Gran Escalera blanca", "La Chistera del final", "Las Chapas del claqué", "El Frontón de los estrenos", "El Cañón de seguimiento", "El Baúl de las giras", "El Camerino de las siete lámparas", "El Barco de ruedas del espectáculo", "El Caballo de tiovivo del dúo", "La Fuente del número de agua"],
+   ["Cámara eterna", "La Marioneta sin hilos", "El Folioscopio del lagarto", "El Zoótropo de las ranas", "El Pájaro recortado", "La Locomotora de plastilina", "El Conejo en contraforma", "El Tintero de las líneas fugitivas", "La Grulla de origami", "La Escalera de las poses"],
+   ["Detective", "La Llave plegada", "El Micrófono en el broche", "Los Prismáticos del muelle nuevo", "El Sobre de doble fondo", "La Maleta de las falsas partidas", "El Reloj del mensaje frío", "La Bobina susurrada", "La Escalera de incendios", "La Señal de las tres ventanas"]
+  ]
+ }
+}

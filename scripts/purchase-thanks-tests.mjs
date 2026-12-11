@@ -1,3 +1,4 @@
+import {createTranslator} from '../src/ui/i18n.js';
 // #730: thank-you screen after a server-confirmed purchase (synthetic DOM, no browser).
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -48,8 +49,18 @@ assert.equal(showPurchaseThanks(null,m),null);
 
 // Wiring: shown only after a server-confirmed purchase and reloaded rights (Play and Stripe).
 const screen=fs.readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8').replace(/\r\n/g,'\n');
-assert.match(screen,/if\(result\.status==='paid'\)\{\n  await loadEntitlements\(\);\n  if\(lumenUser\?\.id!==owner\|\|lumenSupabase!==client\)return;\n  if\(lumenEntitlementsState==='ready'\)\{[^\n]+thankForPurchase\(productId\)\}/,'Play confirms only after the active account’s rights are ready');
+// #864: Play paths (new sheet or purchase already held by Play) share confirmPlayPurchase.
+assert.match(screen,/if\(result\.status==='paid'\)await confirmPlayPurchase\(productId,\{setStatus,owner,client\}\);/);
+assert.match(screen,/function playEntitlementsConfirmed\(productId\)\{[\s\S]*?return lumenEntitlementsState==='ready'&&expected\.every\(id=>lumenEntitlements\.some\(row=>row\.entitlement===id\)\)/,'Confirmed means every expected right was read back');
+assert.match(screen,/async function confirmPlayPurchase\(productId,\{setStatus,owner,client\}\)\{\n await loadEntitlements\(\);\n if\(lumenUser\?\.id!==owner\|\|lumenSupabase!==client\)return;\n if\(playEntitlementsConfirmed\(productId\)\)\{[^\n]+thankForPurchase\(productId\)\}/,'Play confirms only after the active account’s expected rights are present');
 assert.match(screen,/if\(result\.status==='paid'\)thankForPurchase\(result\.productId\);/,'Stripe');
 assert.match(screen,/function thankForPurchase\(productId\)\{\n if\(qaActive\|\|!productId\)return;/);
 assert.ok(fs.readFileSync(new URL('../src/ui/styles.css',import.meta.url),'utf8').includes('.purchase-thanks-card{'));
 console.log('purchase-thanks-tests: model, dialog behaviour and server-confirmed wiring OK');
+
+{
+ const t=createTranslator({locale:'en'}).t;
+ const model=purchaseThanksModel({productId:locked.id,packs:CONTENT_PACKS,t});
+ assert.equal(model.lead,'“Distant Horizons” is now unlocked.');
+ assert.equal(model.explore,'Explore the adventure');
+}

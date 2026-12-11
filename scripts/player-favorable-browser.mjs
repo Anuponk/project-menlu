@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {playFromSky} from './cdp-client.mjs';
 import {canonicalQuestList} from '../src/campaign/canonical-quests.js';
 import {currentCatalogueOrigin} from '../src/campaign/catalogue-origin.js';
 import {learningStep} from '../src/game/learning.js';
@@ -31,7 +32,7 @@ export async function verifyPlayerFavorableRecovery({send,evaluate,navigate,url,
  // retry scheduler conserves active/paused attempts instead of hydrating over
  // them. Other variants exercise preservation of a genuinely started run.
  const initialAttempt=loseReply?null:JSON.stringify(ownedRun);
- await evaluate(`sessionStorage.removeItem('favorableServer');sessionStorage.removeItem('favorableLoads');localStorage.setItem('lumenCloudOwnerId',${JSON.stringify(owner)});localStorage.setItem('lumenProgressV1',${JSON.stringify(JSON.stringify(local))});localStorage.removeItem('lumenCloudDiagnosticsV1');${initialAttempt===null?"localStorage.removeItem('lumenActiveAttemptV1')":"localStorage.setItem('lumenActiveAttemptV1',"+JSON.stringify(initialAttempt)+")"}`);
+ await evaluate(`sessionStorage.removeItem('favorableServer');sessionStorage.removeItem('favorableLoads');localStorage.setItem('lumenCloudOwnerId',${JSON.stringify(owner)});localStorage.setItem('lumenProgressV1',${JSON.stringify(JSON.stringify(local))});localStorage.removeItem('lumenCloudDiagnosticsV1');${initialAttempt===null?"localStorage.removeItem('lumenActiveAttemptV1');localStorage.removeItem('lumenQualifyingStartsV1')":"localStorage.setItem('lumenActiveAttemptV1',"+JSON.stringify(initialAttempt)+")"}`);
  const fixture=`
   const owner=${JSON.stringify(owner)};
   localStorage.setItem('lumenOnboardingV1:guest',JSON.stringify({auto:true}));
@@ -106,6 +107,7 @@ export async function verifyPlayerFavorableRecovery({send,evaluate,navigate,url,
   let guestRaw,guestAttempt;
   if(guestStarted){
    await until(`typeof __favAuth==='function'&&!!window.lumenDiagnostics&&document.querySelectorAll('#board .cell').length>0`);
+   await playFromSky(evaluate); // #1115: V2 arrives in Mon ciel; play from the board
    for(let step=0;step<12&&await evaluate(`document.getElementById('board').dataset.learningStage==='intro'`);step++){
     await evaluate(`document.getElementById('learningCoachNext').click()`);
    }
@@ -113,10 +115,10 @@ export async function verifyPlayerFavorableRecovery({send,evaluate,navigate,url,
    const target=await evaluate(`(()=>{const cell=document.querySelector('#board .cell[data-row="${row}"][data-col="${col}"]');cell.scrollIntoView({block:'center'});const r=cell.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()`);
    await send('Input.dispatchMouseEvent',{type:'mousePressed',...target,button:'left',clickCount:1});
    await send('Input.dispatchMouseEvent',{type:'mouseReleased',...target,button:'left',clickCount:1});
-   await until(`Object.keys(JSON.parse(localStorage.getItem('lumenProgressV1')).performances||{}).length===1`);
+   await until(`JSON.parse(localStorage.getItem('lumenActiveAttemptV1')||'null')?.state==='RUNNING'`);
    guestRaw=await evaluate(`localStorage.getItem('lumenProgressV1')`);guestAttempt=await evaluate(`localStorage.getItem('lumenActiveAttemptV1')`);
-   const start=Object.values(JSON.parse(guestRaw).performances)[0];
-   assert.deepEqual(Object.keys(start).sort(),['lastQualifiedAt','lastQualifiedDay','questIndex']);
+   // #998: a first qualifying start creates no guarded performance entry.
+   assert.deepEqual(Object.keys(JSON.parse(guestRaw).performances||{}),[]);
    assert(guestAttempt,'The real first gesture persisted an active guest attempt');
    await evaluate(`sessionStorage.removeItem('favorableGuestStart');__favGuestStart=false;__favAuth('SIGNED_IN',{user:{id:${JSON.stringify(owner)}}})`);
   }

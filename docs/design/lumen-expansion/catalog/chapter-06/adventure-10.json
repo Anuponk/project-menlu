@@ -1,0 +1,210 @@
+{
+  "title": "Comédie musicale",
+  "identity": "Rose de projecteur et or de paillette. Des décors plus grands que nature, vus depuis l'orchestre : escaliers, frontons, accessoires qui attendent leur numéro. Aucun film ni aucune vedette n'est cité ; ce sont les coulisses d'un spectacle qui n'existe pas encore.",
+  "colors": [
+    "#FF8FA6",
+    "#FFD98A"
+  ],
+  "constellations": [
+    {
+      "name": "Le Grand Escalier blanc",
+      "latin": "Scalae Magnae Albae",
+      "summary": "Six marches qui rétrécissent vers une arche où quelqu'un va paraître.",
+      "visual": "Escalier vu de face dont les marches se resserrent vers le haut, arche au sommet avec un losange, deux faisceaux obliques depuis les coins supérieurs.",
+      "region": "Salle des Bobines · plateau des Grands Finals (imaginaire)",
+      "star": "Palier-d'Entrée",
+      "legend": "L'escalier avait été construit pour une seule scène : la vedette descendrait, lentement, sous les projecteurs. Le jour du tournage, elle eut le vertige. On ne pouvait pas attendre. La balayeuse du plateau, qui connaissait chaque marche pour les avoir cirées, proposa de montrer le chemin. Elle descendit en comptant tout haut, un balai à la main en guise de canne. La caméra tournait. Le réalisateur ne coupa pas. Dans le film fini, c'est elle que l'on voit, et la vedette, de bonne grâce, applaudit depuis la coulisse.",
+      "trivia": "Sur ce plateau imaginaire, on dit qu'un escalier de spectacle se descend toujours sans regarder ses pieds. Les marches, flattées, se chargent du reste.",
+      "anecdote": "Anecdote imaginaire : la sixième marche grince, et l'orchestre a fini par l'inscrire dans la partition.",
+      "alt": "Escalier vu de face dont les marches se resserrent vers le haut, arche au sommet avec un losange, deux faisceaux obliques depuis les coins supérieurs.",
+      "paths": "M6 90 L94 90 M12 78 L88 78 M18 66 L82 66 M24 54 L76 54 M30 42 L70 42 M36 30 L64 30 M6 90 L36 30 M94 90 L64 30 M36 30 L36 14 Q50 2 64 14 L64 30 M46 16 L50 11 L54 16 L50 21 Z M2 4 L26 36 M98 4 L74 36",
+      "focus": [
+        50,
+        11
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Chapeau claque du final",
+      "latin": "Petasus Plicatilis",
+      "summary": "Un haut-de-forme qui salue tout seul quand la musique s'arrête.",
+      "visual": "Haut-de-forme à large bord ovale et ruban, canne à pommeau courbe appuyée à droite et petit losange brillant à gauche.",
+      "region": "Salle des Bobines · vestiaire des Rappels (imaginaire)",
+      "star": "Bord-Luisant",
+      "legend": "Le chapeau claque avait un ressort, et le ressort avait du caractère. Il se dépliait quand on ne le lui demandait pas : pendant les répliques tristes, au milieu des baisers. Le danseur aurait dû le jeter. Il préféra l'écouter. Il remarqua que le chapeau claquait toujours sur le temps fort. Il régla donc ses pas dessus. À la première, le ressort partit au dernier accord, pile, et le chapeau s'ouvrit comme une fleur. Le public crut à un trucage. Le danseur salua, et le chapeau aussi, un peu après.",
+      "trivia": "Dans ce vestiaire imaginaire, les chapeaux claques sont rangés à plat, les uns sur les autres. La nuit, on les entend se déplier un par un, comme des applaudissements très lents.",
+      "anecdote": "Anecdote imaginaire : la canne, jalouse, a exigé son propre solo au deuxième acte.",
+      "alt": "Haut-de-forme à large bord ovale et ruban, canne à pommeau courbe appuyée à droite et petit losange brillant à gauche.",
+      "paths": "M10 66 Q42 52 74 66 Q42 80 10 66 Z M24 61 L26 24 Q42 16 58 24 L60 61 M25 48 Q42 42 59 48 M70 94 L88 24 Q90 12 82 12 Q75 12 76 21 M10 22 L14 28 L10 34 L6 28 Z",
+      "focus": [
+        42,
+        20
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Les Fers des claquettes",
+      "latin": "Ferramenta Crepitantia",
+      "summary": "Une semelle retournée qui montre d'où vient tout ce bruit joyeux.",
+      "visual": "Semelle de chaussure vue de dessous, grande plaque à l'avant et petite plaque au talon, trois vis, étincelles en traits de part et d'autre.",
+      "region": "Salle des Bobines · plancher des Contretemps (imaginaire)",
+      "star": "Fer-de-Pointe",
+      "legend": "Le cordonnier du studio posait les fers des claquettes comme un luthier pose une âme de violon. Il frappait la semelle, écoutait, déplaçait la plaque d'un cheveu. Chaque danseur avait sa note. Un jour, on lui apporta les souliers d'une débutante qui dansait trop doucement pour être entendue. Il lui vissa des fers plus minces, presque du papier. Sur le plancher, cela fit un bruit de pluie fine. Le réalisateur fit taire l'orchestre pour l'écouter. Ce fut le seul numéro du film sans musique, et celui dont on se souvient.",
+      "trivia": "Sur ce plancher imaginaire, on accorde les claquettes avant chaque prise. Le pied gauche donne le la ; le droit, par tradition, a le droit d'être un peu faux.",
+      "anecdote": "Anecdote imaginaire : le cordonnier garde une vis de chaque paire, dans un bocal qui tinte quand on passe.",
+      "alt": "Semelle de chaussure vue de dessous, grande plaque à l'avant et petite plaque au talon, trois vis, étincelles en traits de part et d'autre.",
+      "paths": "M40 6 Q22 8 22 34 Q24 50 34 58 L32 76 Q30 94 46 94 Q60 94 58 76 L56 58 Q68 48 68 30 Q66 6 40 6 Z M32 17 Q45 10 58 19 Q62 30 56 40 Q44 45 32 38 Q28 27 32 17 Z M37 72 L53 72 L54 87 Q46 91 38 87 Z M44 18 L47 18 M44 36 L47 36 M44 80 L47 80 M76 58 L87 52 M78 70 L92 70 M76 82 L87 88 M14 62 L5 57 M14 76 L5 81",
+      "focus": [
+        45,
+        13
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Fronton des premières",
+      "latin": "Frons Primarum Noctium",
+      "summary": "Une enseigne de théâtre qui s'allume lettre après lettre.",
+      "visual": "Façade de salle : panneau rectangulaire couronné d'une frise en dents, deux lignes d'affiche, auvent trapézoïdal et trois montants de portes dessous.",
+      "region": "Salle des Bobines · avenue des Lumières allumées (imaginaire)",
+      "star": "Ampoule-du-Milieu",
+      "legend": "L'électricien Fulbert changeait les ampoules du fronton, une à une, depuis une échelle trop courte. Il y en avait neuf cents. Le soir de la première, une seule refusa de s'allumer, au beau milieu du titre. Fulbert monta, la dévissa, souffla dessus, la revissa. Rien. La foule attendait. Il redescendit, prit dans sa poche la lampe de son vélo et la brancha à la place. Elle était plus jaune que les autres. Depuis, sur le fronton, une lettre brille différemment, et les habitués s'en servent pour se donner rendez-vous dessous.",
+      "trivia": "Sur cette avenue imaginaire, les frontons s'allument dans l'ordre des premières. Un passant attentif peut ainsi lire, d'un bout à l'autre, toute l'histoire de la saison.",
+      "anecdote": "Anecdote imaginaire : Fulbert rentre désormais à pied, les soirs de spectacle.",
+      "alt": "Façade de salle : panneau rectangulaire couronné d'une frise en dents, deux lignes d'affiche, auvent trapézoïdal et trois montants de portes dessous.",
+      "paths": "M22 40 L22 14 L78 14 L78 40 M22 14 L29 7 L36 14 L43 7 L50 14 L57 7 L64 14 L71 7 L78 14 M30 23 L70 23 M36 32 L64 32 M8 40 L92 40 L85 58 L15 58 Z M24 58 L24 92 M50 58 L50 92 M76 58 L76 92 M14 92 L86 92 M43 76 L46 76 M54 76 L57 76",
+      "focus": [
+        50,
+        14
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Poursuite lumineuse",
+      "latin": "Lumen Sequens",
+      "summary": "Un projecteur qui suit quelqu'un et dessine un rond où poser les pieds.",
+      "visual": "Projecteur cylindrique incliné sur un pied en haut à gauche, large faisceau oblique jusqu'à un ovale de lumière au sol, deux poussières dans le rayon.",
+      "region": "Salle des Bobines · passerelle des Éclairagistes (imaginaire)",
+      "star": "Rond-de-Lumière",
+      "legend": "Là-haut sur la passerelle, l'éclairagiste Zélie tenait la poursuite à deux mains. Son métier : garder la vedette dans le rond de lumière, quoi qu'elle fasse. Un soir, la vedette trébucha et sortit du cercle. Zélie, au lieu de la rattraper, laissa le rond où il était, vide, au milieu de la scène. Trois secondes. La salle regarda cette lumière qui n'éclairait personne. Puis la vedette y revint d'un pas, et ce retour fit plus d'effet que toutes les entrées. On demanda à Zélie de recommencer chaque soir.",
+      "trivia": "Sur cette passerelle imaginaire, les éclairagistes disent qu'un rond de lumière pèse exactement le poids de celui qui s'y tient. Un rond vide est donc très facile à déplacer.",
+      "anecdote": "Anecdote imaginaire : Zélie n'a jamais vu un spectacle de face.",
+      "alt": "Projecteur cylindrique incliné sur un pied en haut à gauche, large faisceau oblique jusqu'à un ovale de lumière au sol, deux poussières dans le rayon.",
+      "paths": "M8 18 L30 8 L37 23 L15 33 Z M8 18 L3 24 M24 30 L24 88 M10 88 L38 88 M33 12 L94 72 M36 24 L50 84 M48 82 Q72 64 96 74 Q78 98 48 82 Z M56 44 L59 49 M68 60 L73 60",
+      "focus": [
+        48,
+        82
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Malle des tournées",
+      "latin": "Arca Itinerum",
+      "summary": "Une malle bombée d'où dépasse toujours un bout de costume.",
+      "visual": "Malle à couvercle bombé, deux sangles verticales, serrure carrée, deux étiquettes, poignée latérale à gauche et boa ondulant qui s'échappe à droite.",
+      "region": "Salle des Bobines · quai des Troupes en route (imaginaire)",
+      "star": "Serrure-Ouverte",
+      "legend": "La malle avait fait quarante villes et ne fermait plus. Il en sortait toujours quelque chose : une manche, un boa, une perruque qui prenait l'air. À chaque gare, les porteurs la trouvaient plus lourde. La troupe jurait n'y avoir rien ajouté. C'est la costumière qui comprit. Dans chaque ville, un spectateur glissait un souvenir par l'entrebâillement : un gant, un programme, une fleur séchée. La malle gardait tout. Au dernier soir de la tournée, on l'ouvrit sur scène, devant le public, et l'on rendit à chacun ses applaudissements.",
+      "trivia": "Sur ce quai imaginaire, une malle de théâtre voyage toujours debout. Couchée, disent les habilleuses, elle se met à rêver, et les costumes en ressortent froissés.",
+      "anecdote": "Anecdote imaginaire : le boa a traversé trois frontières sans jamais être déclaré.",
+      "alt": "Malle à couvercle bombé, deux sangles verticales, serrure carrée, deux étiquettes, poignée latérale à gauche et boa ondulant qui s'échappe à droite.",
+      "paths": "M12 42 L88 42 L88 90 L12 90 Z M12 42 Q50 16 88 42 M30 32 L30 90 M70 32 L70 90 M46 42 L54 42 L54 52 L46 52 Z M38 62 L44 68 L38 74 L32 68 Z M56 60 L65 60 L65 70 L56 70 Z M12 58 Q3 64 12 70 M88 46 Q99 50 93 60 Q87 68 96 76 Q100 86 93 94",
+      "focus": [
+        46,
+        52
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Loge aux sept lampes",
+      "latin": "Cella Septem Lucernarum",
+      "summary": "Un miroir entouré de lumières où l'on devient quelqu'un d'autre.",
+      "visual": "Miroir rectangulaire bordé de sept lampes en losange, nœud papillon reflété au centre, tablette sur deux pieds portant une houppette et un tube.",
+      "region": "Salle des Bobines · couloir des Loges (imaginaire)",
+      "star": "Reflet-Noué",
+      "legend": "Dans la loge numéro trois, le miroir avait sept lampes, et le comédien Aurèle s'y maquillait depuis trente ans. Il entrait fatigué, voûté, en pardessus. Il en sortait prince, bandit ou jeune premier. Un soir, les sept lampes grillèrent ensemble. Aurèle dut se préparer dans le noir, au toucher. Sur scène, il joua sans savoir quel visage il portait. Il ne s'était jamais senti si libre. Les lampes furent changées le lendemain, mais il en dévisse une, depuis, avant chaque représentation, pour garder un coin d'ombre.",
+      "trivia": "Dans ce couloir imaginaire, on frappe trois coups à la porte d'une loge avant d'entrer. Si le miroir est allumé, on attend ; s'il est éteint, on peut apporter le café.",
+      "anecdote": "Anecdote imaginaire : la lampe dévissée est toujours la même, en haut à gauche.",
+      "alt": "Miroir rectangulaire bordé de sept lampes en losange, nœud papillon reflété au centre, tablette sur deux pieds portant une houppette et un tube.",
+      "paths": "M22 16 L78 16 L78 62 L22 62 Z M30 4 L33 8 L30 12 L27 8 Z M50 4 L53 8 L50 12 L47 8 Z M70 4 L73 8 L70 12 L67 8 Z M14 24 L17 28 L14 32 L11 28 Z M14 44 L17 48 L14 52 L11 48 Z M86 24 L89 28 L86 32 L83 28 Z M86 44 L89 48 L86 52 L83 48 Z M41 33 L41 45 L50 39 L59 33 L59 45 L50 39 Z M8 62 L92 62 L92 69 L8 69 Z M16 69 L16 94 M84 69 L84 94 M32 62 Q37 52 42 62 M58 62 L58 53 L63 53 L63 62",
+      "focus": [
+        50,
+        39
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Bateau à roue du spectacle",
+      "latin": "Navis Rotata Ludorum",
+      "summary": "Un théâtre flottant qui descend le fleuve en donnant la même pièce à chaque quai.",
+      "visual": "Bateau à deux ponts de profil, deux cheminées fumantes, trois hublots, grande roue à aubes à l'arrière et ligne de vagues dessous.",
+      "region": "Salle des Bobines · fleuve des Tournées lentes (imaginaire)",
+      "star": "Moyeu-d'Aubes",
+      "legend": "Le bateau-théâtre descendait le fleuve à la vitesse du courant. À chaque village, il accostait, déroulait sa passerelle et jouait la même comédie. Mais le fleuve est long, et la troupe vieillissait en route. La jeune première du départ jouait la mère à mi-parcours, puis la grand-mère près de l'embouchure. La pièce, elle, ne changeait pas d'un mot. Les riverains de l'aval n'ont jamais su que ceux de l'amont avaient vu les mêmes acteurs avec quarante ans de moins. Le fleuve, seul, a vu toute la distribution.",
+      "trivia": "Sur ce fleuve imaginaire, la roue à aubes bat la mesure pour l'orchestre. Quand le courant ralentit, les valses durent plus longtemps, et personne ne s'en plaint.",
+      "anecdote": "Anecdote imaginaire : le rideau de scène est une ancienne voile, reprisée à chaque escale.",
+      "alt": "Bateau à deux ponts de profil, deux cheminées fumantes, trois hublots, grande roue à aubes à l'arrière et ligne de vagues dessous.",
+      "paths": "M4 70 L72 70 M4 70 L12 84 L84 84 M14 70 L14 54 L70 54 L70 70 M20 54 L20 40 L62 40 L62 54 M72 62 Q72 50 84 50 Q96 50 96 62 Q96 74 84 74 Q72 74 72 62 Z M84 50 L84 74 M72 62 L96 62 M30 40 L30 20 L36 20 L36 40 M46 40 L46 25 L52 25 L52 40 M33 20 Q29 12 38 7 M49 25 Q47 17 56 13 M24 62 L31 62 M39 62 L46 62 M54 62 L61 62 M2 93 Q14 87 26 93 Q38 99 50 93 Q62 87 74 93 Q86 99 98 93",
+      "focus": [
+        84,
+        62
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Cheval de manège du duo",
+      "latin": "Equus Circumactus",
+      "summary": "Un cheval de bois qui monte et descend en mesure avec la chanson.",
+      "visual": "Cheval de manège de profil traversé par une barre verticale, encolure dressée, quatre jambes pliées au galop, queue en panache et feston de chapiteau en haut.",
+      "region": "Salle des Bobines · kermesse du Deuxième Acte (imaginaire)",
+      "star": "Oreille-Dressée",
+      "legend": "Au deuxième acte, les amoureux chantaient leur duo sur un manège. Lui montait un cheval blanc, elle un cheval gris, et le manège tournait de sorte qu'ils ne se rejoignaient jamais. C'était l'idée du décorateur. Mais le cheval gris, vieux et sentimental, se mit un soir à monter quand l'autre descendait, exactement à contretemps. À chaque tour, les deux visages se croisaient à la même hauteur, le temps d'une note. Le public pleura. On ne répara pas la mécanique, et l'on réécrivit la chanson autour de ce croisement.",
+      "trivia": "Dans cette kermesse imaginaire, les chevaux de bois choisissent leur cavalier. Il suffit de regarder lequel ralentit quand on s'approche.",
+      "anecdote": "Anecdote imaginaire : le cheval gris a une oreille recollée, et il entend mieux de celle-là.",
+      "alt": "Cheval de manège de profil traversé par une barre verticale, encolure dressée, quatre jambes pliées au galop, queue en panache et feston de chapiteau en haut.",
+      "paths": "M48 10 L48 96 M26 54 Q26 44 38 44 L60 44 Q70 44 70 54 Q70 63 60 63 L38 63 Q26 63 26 54 Z M60 44 L66 27 L74 20 L80 26 L85 37 L79 39 L72 32 L68 46 M72 21 L74 13 L77 22 M64 30 L58 31 M62 37 L56 39 M62 63 L70 73 L66 82 M58 63 L56 77 L60 84 M34 63 L26 73 L30 82 M38 63 L40 77 L36 84 M26 52 Q14 50 11 65 Q18 62 22 69 M40 44 Q48 51 56 44 M18 9 Q33 1 48 9 Q63 1 78 9",
+      "focus": [
+        74,
+        13
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Fontaine du numéro d'eau",
+      "latin": "Fons Saltationis",
+      "summary": "Une fontaine à deux vasques où tout le monde finit par danser les pieds mouillés.",
+      "visual": "Fontaine à deux vasques superposées sur une colonne, jet central surmonté d'une goutte, deux gerbes en arc, deux retombées latérales et bassin trapézoïdal.",
+      "region": "Salle des Bobines · square du Grand Numéro (imaginaire)",
+      "star": "Goutte-du-Sommet",
+      "legend": "Le scénario prévoyait une scène de dispute au bord d'une fontaine. L'acteur glissa et tomba dedans, tout habillé. L'actrice, au lieu de l'aider, ôta ses souliers et sauta à son tour. L'orchestre, qui répétait à côté, se mit à jouer pour rire. Les figurants suivirent, puis les machinistes, puis le garde du square. On tourna jusqu'au soir. Il ne restait rien de la dispute, mais on avait un numéro de danse dans l'eau jusqu'aux genoux, et un rhume pour toute l'équipe, que le générique remercie nommément.",
+      "trivia": "Dans ce square imaginaire, la fontaine s'arrête de couler à minuit. On peut alors y lire, au fond du bassin, les pas de danse de la journée, avant que l'eau du matin ne les efface.",
+      "anecdote": "Anecdote imaginaire : les souliers de l'actrice sont restés sur la margelle jusqu'à la fin du tournage.",
+      "alt": "Fontaine à deux vasques superposées sur une colonne, jet central surmonté d'une goutte, deux gerbes en arc, deux retombées latérales et bassin trapézoïdal.",
+      "paths": "M8 84 L92 84 M10 84 L16 95 L84 95 L90 84 M46 84 L46 72 M54 84 L54 72 M24 62 L76 62 Q64 72 50 72 Q36 72 24 62 Z M48 62 L48 50 M52 62 L52 50 M36 44 L64 44 Q57 50 50 50 Q43 50 36 44 Z M50 44 L50 20 M50 22 Q37 15 33 40 M50 22 Q63 15 67 40 M24 62 Q18 72 18 84 M76 62 Q82 72 82 84 M50 10 L53 15 L50 20 L47 15 Z",
+      "focus": [
+        50,
+        10
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    }
+  ]
+}

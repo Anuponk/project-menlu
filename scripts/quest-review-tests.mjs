@@ -1,10 +1,11 @@
+import {createTranslator} from '../src/ui/i18n.js';
 // #695: read-only review of a completed quest (model + ranking review mode).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import { questReviewModel, NO_OFFICIAL_TIME } from '../src/ui/quest-review.js';
-import { createRankingView } from '../src/ui/ranking.js';
+import { createRankingView, RANKING_QUICK_RETRY_MS } from '../src/ui/ranking.js';
 import { createRankingClient } from '../src/persistence/ranking.js';
 import {reviewNeighbour,bindReviewNavigation} from '../src/ui/quest-review-navigation.js';
 import {canonicalQuestList} from '../src/campaign/canonical-quests.js';
@@ -75,6 +76,7 @@ test('time is the official record of the current grid revision only', () => {
 function fakeDocument() {
   const make = (tag) => {
     const e = { tag, children: [], dataset: {}, hidden: false, className: '', textContent: '', attributes: {} };
+    e.classList = { add() {} };
     e.setAttribute = (k, v) => (e.attributes[k] = v);
     e.append = (...c) => e.children.push(...c);
     e.replaceChildren = (...c) => (e.children = [...c]);
@@ -113,9 +115,19 @@ test('ranking review mode reads the board only: no flush, neutral copy, no anima
 
 test('wiring: completed tiles open the review; replay keeps the cooldown entry', () => {
   const source = fs.readFileSync('src/ui/game-screen.js', 'utf8');
-  assert.equal(source.split('if(solved){openQuestReview(quest);return}').length - 1, 2, 'Both Mon ciel tile paths open the review');
+  assert.equal((source.match(/if\(solved\)\{openQuestReview\(quest(?:,\{filtered\})?\);return\}/g)||[]).length, 2, 'Both Mon ciel tile paths open the review');
   assert.doesNotMatch(source, /if\(solved\)\{startReplay\(legacy\);return\}/);
-  assert.match(source, /retry\.onclick=\(\)=>\{if\(!reviewQuestAvailable\(quest\)\)return;closeQuestReview\(\);if\(quest\.legacyIndex===null\)startCanonicalQuest\(quest\);else if\(completed\)startReplay\(quest\.legacyIndex\);else startCelestialQuest\(quest\)\}/);
+  const handler = source.match(/retry\.onclick=(\(\)=>\{[^\n]+\});/)[1];
+  for (const competition of [false, true]) for (const kind of ['canonical','replay','new','blocked']) {
+    const calls=[], q={legacyIndex:kind==='canonical'?null:3}, filtered=true;
+    const run=new Function('quest','reviewQuestAvailable','competitionReturn','v2Rankings','closeQuestReview','startCanonicalQuest','startReplay','startCelestialQuest','filtered','completed','return '+handler)(
+      q,()=>kind!=='blocked',competition?()=>{}:null,{close:()=>calls.push('competition')},()=>calls.push('close'),
+      (quest,options)=>{assert.equal(quest,q);assert.deepEqual(options,{filtered});calls.push('canonical')},
+      (index,filter)=>{assert.equal(index,3);assert.equal(filter,filtered);calls.push('replay')},
+      (quest,filter)=>{assert.equal(quest,q);assert.equal(filter,filtered);calls.push('new')},filtered,kind==='replay');
+    run();
+    assert.deepEqual(calls,kind==='blocked'?[]:[...(competition?['competition']:[]),'close',kind],`${kind}, Competition=${competition}: access guard and original entry stay authoritative`);
+  }
   assert.match(source, /if\(summary\.rank&&!victoryFacts\.review\)victoryCelebration\.amplify/);
   const review = source.slice(source.indexOf('function openQuestReview('), source.indexOf('function closeQuestReview('));
   assert.doesNotMatch(review, /victoryCelebration\.start|celestialCelebration\.start|showCelestialVictory|saveProgress|recordVictory|rankingClient\.stage/, 'A review starts no effect and writes nothing');
@@ -131,14 +143,17 @@ test('victory podium: failed or pending sync shows a pending state, ineligible i
   v1.show(quest, 'op-1');
   await tick();
   assert.equal(v1.root.dataset.state, 'pending');
-  assert.match(v1.root.children.at(-1).textContent, /synchronisation a échoué/);
+  assert.equal(v1.root.dataset.sync, 'retrying', '#984: a first failure is still syncing');
+  assert.match(v1.root.children.at(-1).textContent, /Synchronisation en cours… Ton résultat est conservé/);
+  assert.doesNotMatch(v1.root.children.at(-1).textContent, /échou|aboutit/);
   assert.deepEqual(calls, [], 'The stale board is not read as this victory result');
   const pending = { flush: async () => [{ status: 'pending' }], board: async () => (calls.push('board'), board), entries: () => [{ operationId: 'op-2' }] };
   const v2 = createRankingView({ client: pending, getContext: () => ({ owner: 'o', client: pending }), format, document: fakeDocument() });
   v2.show(quest, 'op-2');
   await tick();
   assert.equal(v2.root.dataset.state, 'pending');
-  assert.match(v2.root.children.at(-1).textContent, /attend la confirmation/);
+  assert.equal(v2.root.dataset.sync, 'syncing');
+  assert.match(v2.root.children.at(-1).textContent, /Synchronisation en cours/);
   assert.deepEqual(calls, []);
   const refused = { flush: async () => [], board: async () => board, entries: () => [], takeResult: () => ({ status: 'ineligible', questId: quest.id, improved: false }) };
   const v3 = createRankingView({ client: refused, getContext: () => ({ owner: 'o', client: refused }), format, document: fakeDocument() });
@@ -150,11 +165,16 @@ test('victory podium: failed or pending sync shows a pending state, ineligible i
   assert.match(text(v3.root), /record personnel est bien enregistré/);
 });
 
-test('wiring #761: badge/ranking qualification is re-evaluated at run start and reset', () => {
+test('wiring #761/#851: qualification is decided at run start; a reset keeps the run', () => {
   const source = fs.readFileSync('src/ui/game-screen.js', 'utf8');
   const start = source.slice(source.indexOf('function ensureAttemptStarted('), source.indexOf('attemptEngine.start();', source.indexOf('function ensureAttemptStarted(')));
   assert.match(start, /!a\.qualifying&&!socialChallenge&&currentBadgeQualification\(\)\)\{a=attemptEngine\.requalify\(true\)/);
-  assert.match(source, /attemptEngine\.reset\(state,socialChallenge\?\{\}:\{qualifying:!!resetSnapshot\?\.qualifying\|\|currentBadgeQualification\(\)\}\)/);
+  assert.match(source, /attemptEngine\.reset\(state\);/);
+  // #921: the reset is still always confirmed, now by the in-game Lumen dialog.
+  assert.match(source, /lumenConfirm\(\)\.open\(\{title:t\("board\.resetTitle"\),copy:t\("board\.resetCopy"\)/);
+  assert.doesNotMatch(source, /[^.\w]confirm\(t\(/);
+  assert.match(createTranslator().t("board.resetCopy"), /Tes marques seront effacées, mais le chrono continuera et les aides ou erreurs déjà comptées resteront prises en compte\./);
+  assert.doesNotMatch(source, /hintUsesThisGame=0;mistakesThisGame=0;verifyUsesThisGame=0;verifyPending=null;questFailed=false;updateHintButton/);
 });
 
 test('#784: immediate canonical neighbours cross constellations and owned adventures without writes',()=>{
@@ -243,7 +263,7 @@ test('#784: returning to the same quest still rejects an earlier official-record
  const source=fs.readFileSync('src/ui/game-screen.js','utf8');
  const fn=source.slice(source.indexOf('async function refreshReviewOfficialTime('),source.indexOf('function closeQuestReview('));
  const pending=[],shown=[],client={rpc:()=>new Promise(resolve=>pending.push(resolve))};
- const context=vm.createContext({lumenUser:{id:'owner'},lumenSupabase:client,qaActive:false,officialTimingSupported:()=>true,recordLabel:data=>data.label,formatDuration:format,setVictoryTime:text=>shown.push(text),questReview:{quest}});
+ const context=vm.createContext({lumenUser:{id:'owner'},lumenSupabase:client,qaActive:false,officialTimingSupported:()=>true,questRecordLabel:data=>data.label,t:createTranslator().t,formatDuration:format,setVictoryTime:text=>shown.push(text),questReview:{quest}});
  vm.runInContext(fn,context);
  const old=context.refreshReviewOfficialTime(quest);
  context.questReview={quest:{...quest,id:'other'}};
@@ -266,4 +286,147 @@ test('#784: a swipe consumes only its compatibility click, never the next tap',(
  pointer('pointermove',220,100);
  pointer('pointerup',215,100);
  events.click(click);assert.equal(consumed,4,'A captured drag under the navigation threshold cannot click the backdrop');
+});
+
+// #851: record personnel 0:54, podium 1:11. The current run's refusal is
+// explained by its proven cause, and the two times are shown side by side.
+async function rankedOutcome({begin,finish,qualifying=true}){
+  const data=new Map(),storage={get length(){return data.size},key:i=>[...data.keys()][i],getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)};
+  const connection={async rpc(name){
+    if(name==='lumen_ranking_begin')return {data:begin};
+    if(name==='lumen_ranking_finish')return {data:{questId:quest.id,...finish}};
+    if(name==='lumen_ranking_board')return {data:{top:[{position:1,place:1,nickname:'Anupon',score:58},{position:2,place:2,nickname:'Loutre',score:71,mine:true}],personal:{position:2,place:2,score:71,mine:true},participating:true}};
+    return {data:null};
+  }};
+  const context=()=>({owner:'owner',client:connection}),client=createRankingClient({storage,getContext:context});
+  client.stage(quest,{rankingVersion:1,startedAt:1,mode:'campaign',attemptId:'run',runSegment:0,resetCount:3,qualifying});
+  const view=createRankingView({client,getContext:context,format,document:fakeDocument()});
+  view.show(quest,'run-reset-0',{personalBest:54});await new Promise(r=>setTimeout(r,0));
+  const text=e=>[e.textContent,...(e.children||[]).map(text)].join(' ');
+  return text(view.root);
+}
+test('#851: a run begun inside the 15-minute window is explained, never shown as the podium result', async () => {
+  const shown=await rankedOutcome({begin:{eligible:false},finish:{status:'ineligible',improved:false}});
+  assert.match(shown,/Record personnel : 0:54/);
+  assert.match(shown,/Meilleur temps classé : 1:11/);
+  assert.match(shown,/15 min minimum entre deux essais classés/);
+});
+test('#851: a non-qualifying run names that cause, not the ranking window', async () => {
+  const shown=await rankedOutcome({begin:{eligible:true},finish:{status:'ineligible',improved:false},qualifying:false});
+  assert.match(shown,/n’était pas qualifiant/);
+  assert.doesNotMatch(shown,/15 min minimum entre deux essais classés/);
+});
+test('#851: a confirmed run that does not beat the ranked best says so', async () => {
+  const shown=await rankedOutcome({begin:{eligible:true},finish:{status:'confirmed',improved:false}});
+  assert.match(shown,/ne bat pas ton meilleur temps classé/);
+});
+test('#851: the client never invents a cause the server did not prove', async () => {
+  const {rankingReason}=await import('../src/persistence/ranking.js');
+  assert.equal(rankingReason({status:'ineligible'},{eligible:true},{qualifying:true}),'unknown');
+  assert.equal(rankingReason({status:'ineligible'},{eligible:false},{qualifying:false}),'cooldown');
+  assert.equal(rankingReason({status:'confirmed',improved:true},{eligible:true},{}),'improved');
+  assert.equal(rankingReason({status:'pending'},{eligible:true},{}),null);
+});
+
+test('#754 ranking and official records use English without changing player nicknames or results', async () => {
+  const t = createTranslator({ locale: 'en' }).t;
+  const nickname = 'Étoile du matin';
+  const personal = { position: 4, place: 4, score: 83, nickname, mine: true };
+  const client = { board: async () => ({ top: [{ position: 1, place: 1, score: 60, nickname, virtual: true }], personal, participating: true }) };
+  const view = createRankingView({ client, getContext: () => ({owner: 'o', client}), format, document: fakeDocument(), t });
+  view.show(quest, null, { review: true, personalBest: 78 });
+  assert.equal(view.root.children.at(-1).textContent, 'Loading leaderboard…');
+  await new Promise(resolve => setTimeout(resolve, 0));
+  const readText = element => [element.textContent, ...element.children.map(readText)].join(' ');
+  assert.equal(view.root.attributes['aria-label'], 'Puzzle leaderboard');
+  assert.match(readText(view.root), /Étoile du matin/);
+  assert.match(readText(view.root), /You: 4th/);
+  assert.match(readText(view.root), /Personal record: 1:18/);
+  const model = questReviewModel({ quest, record: { officialTimes: { 0: 200, 1: 83 } }, format, t });
+  assert.equal(model.time, 'Record: 1:23');
+  assert.equal(model.kicker, 'YOUR RESULTS · QUEST 4');
+  assert.deepEqual(model.slots.map(s => s.label), ['Star', 'Independence', 'Speed', 'Flawless', 'Mastery']);
+});
+
+test('#995: the 30 s background wake never re-reads a ready podium without a new receipt', async () => {
+  let boardReads = 0;
+  let board = async () => (boardReads++, { top: [{ position: 1, place: 1, nickname: 'A', score: 60, mine: true }], personal: { position: 1, place: 1, score: 60 }, participating: true });
+  const client = { flush: async () => [], entries: () => [], board: (...a) => board(...a) };
+  const view = createRankingView({ client, getContext: () => ({ owner: 'o', client }), format, document: fakeDocument() });
+  view.show(quest, 'op-1');
+  await new Promise((r) => setTimeout(r, 0));
+  assert.equal(view.root.dataset.state, 'ready');
+  assert.equal(boardReads, 1);
+  // Victory screen left open: every 30 s tick used to read the board again.
+  for (let i = 0; i < 4; i++) await view.refresh([], { background: true });
+  assert.equal(boardReads, 1, 'No board read while nothing changed');
+  // A settled capture in the same tick still refreshes the podium.
+  await view.refresh([{ operationId: 'op-2', status: 'confirmed', questId: quest.id, improved: true }], { background: true });
+  assert.equal(boardReads, 2);
+  // Reconnect or explicit refresh keeps reading the board.
+  await view.refresh([]);
+  assert.equal(boardReads, 3);
+  // A board that failed to load is retried by the background wake.
+  board = async () => { boardReads++; throw Error('down'); };
+  await view.refresh([]);
+  assert.notEqual(view.root.dataset.state, 'ready');
+  board = async () => (boardReads++, { top: [], participating: true });
+  await view.refresh([], { background: true });
+  assert.equal(view.root.dataset.state, 'ready', 'A non-ready podium is retried in the background');
+  assert.equal(boardReads, 5);
+});
+
+// #984: transient failures are « syncing », the podium appears by itself once the
+// server confirms, failed only after repeated failures, offline is distinct.
+test('victory podium #984: retrying, automatic refresh, persistent failure, offline', async () => {
+  const tick = () => new Promise((r) => setTimeout(r, 0));
+  const board = { top: [{ position: 1, place: 1, nickname: 'Moi', score: 18, mine: true }], personal: { position: 1, place: 1, score: 18 }, participating: true };
+  const make = (plan) => {
+    const timers = [], reads = [];
+    let outbox = [{ operationId: 'op' }];
+    const client = {
+      flush: async () => { const next = plan.shift(); if (next === 'fail') throw Error('Ranking unavailable'); outbox = []; return [{ operationId: 'op', status: 'confirmed', questId: quest.id }]; },
+      board: async () => (reads.push('board'), board),
+      entries: () => outbox,
+      takeResult: () => ({ status: 'confirmed', improved: true }),
+    };
+    const view = createRankingView({ client, getContext: () => ({ owner: 'o', client }), format, document: fakeDocument(), setTimer: (fn, ms) => timers.push({ fn, ms }) });
+    return { view, timers, reads };
+  };
+  const line = (v) => v.root.children.at(-1).textContent;
+  // Slow then confirmed: one early retry, then the podium replaces the waiting state.
+  const a = make(['fail', 'ok']);
+  a.view.show(quest, 'op');
+  await tick();
+  assert.equal(a.view.root.dataset.sync, 'retrying');
+  assert.deepEqual(a.reads, [], 'no board (no rank claim) before confirmation');
+  assert.deepEqual(a.timers.map((x) => x.ms), [RANKING_QUICK_RETRY_MS], 'exactly one quick retry, no polling');
+  a.timers[0].fn();
+  await tick(); await tick();
+  assert.equal(a.view.root.dataset.state, 'ready', 'confirmed later: podium refreshed automatically');
+  assert.equal(a.view.root.dataset.sync, undefined);
+  // Still failing: failed only after RANKING_FAILED_AFTER tries (quick retry + 30 s wake).
+  const b = make(['fail', 'fail']);
+  b.view.show(quest, 'op');
+  await tick();
+  b.timers[0].fn();
+  await tick(); await tick();
+  assert.equal(b.view.root.dataset.sync, 'retrying', 'second failure: still syncing');
+  b.view.noteFailure();
+  assert.equal(b.view.root.dataset.sync, 'failed');
+  assert.match(line(b.view), /aboutit pas encore.*conservé.*automatiquement/);
+  assert.equal(b.timers.length, 1, 'never more than one quick retry per victory');
+  // Offline: explicit waiting for the network, not a failure.
+  const online = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  Object.defineProperty(globalThis, 'navigator', { value: { onLine: false }, configurable: true });
+  try {
+    const c = make(['fail']);
+    c.view.show(quest, 'op');
+    await tick();
+    assert.equal(c.view.root.dataset.state, 'offline');
+    assert.equal(c.view.root.dataset.sync, 'offline');
+    assert.match(line(c.view), /Hors ligne.*sauvegardée/);
+  } finally {
+    if (online) Object.defineProperty(globalThis, 'navigator', online); else delete globalThis.navigator;
+  }
 });

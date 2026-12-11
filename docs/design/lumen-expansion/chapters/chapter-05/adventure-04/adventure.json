@@ -1,0 +1,23 @@
+{
+  "title": "Explorateurs",
+  "identity": "Le cuivre se mêle à des teintes d’aube ; les instruments regardent vers un horizon libre. Chaque profil laisse un accès, un abri ou une trace de retour, jamais un drapeau planté.",
+  "colors": [
+    "#d5a77f",
+    "#fff0c4"
+  ],
+  "constellations": [
+    "C05-A04-K01",
+    "C05-A04-K02",
+    "C05-A04-K03",
+    "C05-A04-K04",
+    "C05-A04-K05",
+    "C05-A04-K06",
+    "C05-A04-K07",
+    "C05-A04-K08",
+    "C05-A04-K09",
+    "C05-A04-K10"
+  ],
+  "id": "C05-A04",
+  "order": 4,
+  "playOrder": 4
+}

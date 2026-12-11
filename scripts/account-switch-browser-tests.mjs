@@ -21,7 +21,9 @@ const appServer = http.createServer((req, res) => {
   }
   const mime = { '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.html': 'text/html', '.css': 'text/css', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json' };
   res.writeHead(200, { 'Content-Type': mime[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
-  fs.createReadStream(file).pipe(res);
+  const stream = () => fs.createReadStream(file).pipe(res);
+  if (pathname === '/src/main.js' && req.headers.referer?.includes('coldLocale=1')) setTimeout(stream, 1500);
+  else stream();
 });
 const all = canonicalQuestList();
 function profileUpTo(ordinal, { xp, shards }) {
@@ -74,13 +76,29 @@ try {
   await send('Network.setBlockedURLs', { urls: ['*supabase.co*'] });
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
   await send('Page.addScriptToEvaluateOnNewDocument', { source: multiAccountFixture({ a: A, b: B }, 'a') + `
+const fixtureSessionOnReload=sessionStorage.getItem('fixtureSessionOnReload');
+if(fixtureSessionOnReload){
+  window.__server.session=JSON.parse(fixtureSessionOnReload);
+  sessionStorage.removeItem('fixtureSessionOnReload');
+  window.__saveServer();
+}
 if (!sessionStorage.getItem('coldAccountTest')) {
   sessionStorage.setItem('coldAccountTest','1');
+  localStorage.setItem('lumen.locale','es');
   localStorage.removeItem('lumenCloudOwnerId');
   localStorage.removeItem('lumenProgressV1');
   localStorage.setItem('sb-tjdjlavmusmncuszhsuw-auth-token', JSON.stringify(window.__server.session));
   window.__rpcDelay=800;
 }
+window.__coldLocale = null;
+const localeObserver = new MutationObserver(() => {
+  const title = document.getElementById('accountSwitchHoldTitle');
+  if (window.lumenDiagnostics || !title || title.closest('[hidden]') || getComputedStyle(title).visibility !== 'visible') return;
+  window.__coldLocale = [document.documentElement.lang, title.textContent, document.getElementById('accountSwitchHoldText').textContent, document.getElementById('accountSwitchHoldSignout').textContent];
+  localeObserver.disconnect();
+});
+localeObserver.observe(document,{attributes:true,childList:true,subtree:true});
+document.addEventListener('DOMContentLoaded',()=>localeObserver.disconnect(),{once:true});
 window.__bootHold = new Promise(resolve => {
   const observer = new MutationObserver(() => {
    const marker=document.querySelector('#accountSwitchHold + script');
@@ -91,9 +109,18 @@ window.__bootHold = new Promise(resolve => {
   observer.observe(document,{childList:true,subtree:true});
   document.addEventListener('DOMContentLoaded',()=>{resolve(!document.getElementById('accountSwitchHold').hidden);observer.disconnect()},{once:true});
 });` });
-  await navigateAndWait({ send, evaluate }, 'Page.navigate', { url: 'http://127.0.0.1:' + appServer.address().port + '/' });
+  await navigateAndWait({ send, evaluate }, 'Page.navigate', { url: 'http://127.0.0.1:' + appServer.address().port + '/?coldLocale=1' });
   assert.equal(await evaluate('window.__bootHold',true),true,'A stored session without a local profile gets the neutral screen at startup');
-  await until(`!!window.lumenDiagnostics&&document.getElementById('mobileAuthStatus').textContent.includes('Progression synchronis')`, 'A hydrated');
+  assert.deepEqual(await evaluate('window.__coldLocale'), ['es', 'Cargando tu cielo\u2026', 'Recuperando tu progreso.', 'Cerrar sesi\u00f3n'], '#971: the first visible hold is in the saved language, before the game loads');
+  await until("!!window.lumenDiagnostics&&document.getElementById('accountSwitchHold').hidden", 'A hydrated in Spanish');
+  // #960 report form: title, the checked kind label, the close button's accessible name and Send.
+  const feedback = "[document.getElementById('feedbackTitle').textContent,document.querySelector('input[name=feedbackKind]:checked+span').textContent,document.getElementById('feedbackCancel').getAttribute('aria-label'),document.getElementById('feedbackSend').textContent]";
+  await evaluate("document.getElementById('betaFeedbackBtn').click(); document.querySelector('input[name=feedbackKind][value=question]').click()");
+  assert.deepEqual(await evaluate(feedback),['Contactar con soporte','❓ Pregunta','Cerrar','Enviar']);
+  await evaluate("{const select=document.getElementById('gameLocaleMode'); select.value='fr'; select.dispatchEvent(new Event('change'));}");
+  await until("document.documentElement.lang==='fr'&&JSON.parse(localStorage.getItem('lumen.locale:a')).choice.mode==='fr'", 'language switches live and is persisted');
+  assert.deepEqual(await evaluate(feedback),['Contacter le support','❓ Question','Fermer','Envoyer']);
+  await evaluate("document.getElementById('feedbackCancel').click(); history.replaceState(null,'','/')");
   await acknowledgeLearningMilestones(evaluate);
   timeline.push({ step: 'A', local: await evaluate(local), server: await evaluate(server) });
   assert.deepEqual(timeline.at(-1).local, summary(A), 'A sees its own progress');
@@ -106,6 +133,8 @@ window.__bootHold = new Promise(resolve => {
   const pendingQuest = all.find((q) => q.ordinal === boundary.ordinal + 1 && q.legacyIndex === null);
   await evaluate(`(async()=>{const {createDurableCanonicalVictoryOutbox}=await import('/src/persistence/durable-canonical-outbox.js');await createDurableCanonicalVictoryOutbox(localStorage).enqueue('a',${JSON.stringify(pendingQuest.id)},{facts:{seconds:61,assistanceUsed:false,mistakeCommitted:false,qualifying:true,hintUsed:false,challengeFailed:false,qualifiedDay:'2026-11-15',qualifiedAt:'2026-11-15T08:00:00.000Z'}},{operationId:'switch-a-pending-reset-0'})})()`, true);
   await signOut();
+  assert.equal(await evaluate("document.documentElement.lang"),'es','Signing out restores the guest language');
+  await evaluate("localStorage.setItem('lumen.locale','fr')");
   const neutralCheck = "(()=>{const n=document.getElementById('signedOutScreen'),r=n.getBoundingClientRect();return {visible:n.hidden===false,cover:r.width>=innerWidth&&r.height>=innerHeight,top:document.elementFromPoint(innerWidth/2,innerHeight/2)?.closest('#signedOutScreen,#accountOptin')!==null}})()";
   timeline.push({ step: 'signed out after A', local: await evaluate(local), owner: await evaluate(`localStorage.getItem('lumenCloudOwnerId')`), neutral: await evaluate(neutralCheck) });
   assert.deepEqual(timeline.at(-1).neutral, { visible: true, cover: true, top: true }, '#711: after sign-out a neutral screen replaces the last account progress');
@@ -192,14 +221,23 @@ Object.defineProperty(navigator,'onLine',{get:()=>!window.__offline});
   await navigateAndWait({send,evaluate},'Page.reload');
   assert.equal(await evaluate("document.getElementById('accountSwitchHold').hidden"),true,'A verified offline cache opens for its own account');
   assert.deepEqual(await evaluate(local),summary(B),'Offline uses B’s known profile');
-  await evaluate("window.__server.session={user:{id:'a'}};window.__saveServer();localStorage.setItem('sb-tjdjlavmusmncuszhsuw-auth-token',JSON.stringify(window.__server.session))");
+  // The stored token is for the next document. The live B client has not switched.
+  await evaluate("(()=>{const next=JSON.stringify({user:{id:'a'}});sessionStorage.setItem('fixtureSessionOnReload',next);localStorage.setItem('lumen.locale','en');localStorage.setItem('sb-tjdjlavmusmncuszhsuw-auth-token',next)})()");
+  assert.equal(await evaluate("window.__server.session?.user?.id"),'b','The current document keeps B until reload');
   await navigateAndWait({send,evaluate},'Page.reload');
-  assert.equal(await evaluate("document.getElementById('accountSwitchHoldTitle').textContent"),'Vous êtes hors ligne','A different stored session must not display B’s offline cache');
+  assert.deepEqual(await evaluate("[document.documentElement.lang,document.getElementById('accountSwitchHoldTitle').textContent,document.getElementById('accountSwitchHoldSignout').textContent]"),['en','You\u2019re offline','Sign out'],'A different stored session stays covered and uses English offline');
   assert.deepEqual(await evaluate(local),summary(B),'The previous cache is preserved while unavailable');
   await evaluate("window.__offline=false;window.dispatchEvent(new Event('online'))");
   await until("localStorage.getItem('lumenCloudOwnerId')==='a'&&document.getElementById('accountSwitchHold').hidden",'A restores automatically after reconnect',250);
+  assert.equal(await evaluate("document.documentElement.lang"),'fr','Reconnecting restores the language saved for this account');
+  await evaluate("{const select=document.getElementById('gameLocaleMode'); select.value='en'; select.dispatchEvent(new Event('change'));}");
+  await evaluate("document.getElementById('betaFeedbackBtn').click()");
+  assert.deepEqual(await evaluate(feedback),['Contact support','🐞 Bug','Close','Send']);
+  await evaluate("document.getElementById('feedbackCancel').click()");
+  await evaluate("{const select=document.getElementById('gameLocaleMode'); select.value='fr'; select.dispatchEvent(new Event('change'));}");
   await send('Page.removeScriptToEvaluateOnNewDocument',{identifier:offline.identifier});
   await signOut();
+  await evaluate("{const select=document.getElementById('gameLocaleMode'); select.value='fr'; select.dispatchEvent(new Event('change'));}");
   await signIn('b');
   await signOut();
   const bRaw = await evaluate("localStorage.getItem('lumenProgressV1')");

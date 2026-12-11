@@ -1,0 +1,225 @@
+{
+  "title": "Bâtisseurs",
+  "identity": "Ocre de chantier et ivoire de pierre taillée. Des ouvrages vus de face, sans signature d'architecte : ce qui compte est la portée, l'appui, l'outil posé au pied du mur. Le foyer de chaque dessin marque l'endroit où la charge se transmet.",
+  "colors": [
+    "#d8a56e",
+    "#ffe9b5"
+  ],
+  "constellations": [
+    {
+      "name": "L'Aqueduc aux trois étages",
+      "latin": "Aquaeductus Trium Ordinum",
+      "summary": "Trois rangs d'arches pour faire franchir une vallée à un filet d'eau.",
+      "visual": "Pont-aqueduc de face : trois grandes arches en bas, quatre arches moyennes au milieu, six petites arches en haut, deux traits d'eau dessous.",
+      "region": "Chantier des Portées",
+      "star": "Conduit-Haut",
+      "legend": "Le tailleur de pierre Marcellin posa la première pierre sans savoir qui boirait l'eau. La ville était à deux jours de marche. Il tailla quand même, bloc après bloc, sans mortier, en comptant sur le poids pour tout tenir. Son fils monta le deuxième rang, sa petite-fille le troisième. Quand l'eau passa enfin, tout en haut, aucun des trois n'habitait la ville. On dit que la petite-fille monta sur le conduit, trempa un doigt dans le courant et le goûta, pour toute la famille.",
+      "trivia": "Le pont du Gard, dans le sud de la France, portait l'aqueduc romain de Nîmes au-dessus du Gardon. Haut de près de cinquante mètres, il compte trois niveaux d'arches.",
+      "anecdote": "Dans la légende, chaque bloc porte au revers la marque d'un outil différent.",
+      "alt": "Pont-aqueduc de face : trois grandes arches en bas, quatre arches moyennes au milieu, six petites arches en haut, deux traits d'eau dessous.",
+      "paths": "M4 92 L96 92 M4 62 L96 62 M8 36 L92 36 M8 24 L92 24 M8 24 L8 36 M92 24 L92 36 M8 92 L8 78 Q21 62 34 78 L34 92 M37 92 L37 78 Q50 62 63 78 L63 92 M66 92 L66 78 Q79 62 92 78 L92 92 M10 62 L10 50 Q19 38 28 50 L28 62 M31 62 L31 50 Q40 38 49 50 L49 62 M52 62 L52 50 Q61 38 70 50 L70 62 M73 62 L73 50 Q82 38 91 50 L91 62 M10 36 Q16 26 22 36 M24 36 Q30 26 36 36 M38 36 Q44 26 50 36 M52 36 Q58 26 64 36 M66 36 Q72 26 78 36 M80 36 Q86 26 92 36 M28 98 L44 98 M56 98 L72 98",
+      "focus": [
+        8,
+        24
+      ],
+      "sources": [
+        {
+          "title": "UNESCO : Pont du Gard (aqueduc romain)",
+          "url": "https://whc.unesco.org/en/list/344"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Pont rendu à sa rivière",
+      "latin": "Pons Redditus",
+      "summary": "Une arche de pierre refaite à l'identique par ceux qui la traversaient.",
+      "visual": "Pont à arche unique très haute, tablier en dos d'âne, une tour à toit pointu sur chaque rive et trois traits d'eau.",
+      "region": "Chantier des Portées",
+      "star": "Clé-Retrouvée",
+      "legend": "Quand le vieux pont tomba dans la rivière, la ville resta coupée en deux. Les enfants d'une rive ne connaissaient plus ceux de l'autre. Des plongeurs repêchèrent les pierres une à une. Les maçons réapprirent les gestes anciens : la même carrière, le même mortier, les mêmes crampons de fer. Il fallut des années. Le jour où l'arche se referma, une vieille femme la traversa la première, lentement, sans regarder l'eau. Au milieu, elle s'arrêta, frappa la pierre du plat de la main et dit seulement : « C'est bien lui. »",
+      "trivia": "Le Vieux Pont de Mostar, en Bosnie-Herzégovine, détruit en 1993, a été reconstruit et rouvert en 2004. Son quartier est inscrit au patrimoine mondial depuis 2005.",
+      "anecdote": "Dans le récit, une pierre repêchée trop abîmée a été posée sur la rive, pour s'asseoir.",
+      "alt": "Pont à arche unique très haute, tablier en dos d'âne, une tour à toit pointu sur chaque rive et trois traits d'eau.",
+      "paths": "M2 60 L20 56 L50 30 L80 56 L98 60 M22 86 Q22 40 50 38 Q78 40 78 86 M50 30 L50 38 M6 59 L6 32 L20 32 L20 56 M4 32 L13 20 L22 32 M80 56 L80 34 L94 34 L94 59 M78 34 L87 22 L96 34 M2 60 L2 86 L22 86 M78 86 L98 86 L98 60 M26 93 L40 93 M46 97 L62 97 M64 91 L74 91",
+      "focus": [
+        50,
+        30
+      ],
+      "sources": [
+        {
+          "title": "UNESCO : quartier du Vieux pont de la vieille ville de Mostar",
+          "url": "https://whc.unesco.org/en/list/946"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Maison de terre crépie",
+      "latin": "Domus Lutea",
+      "summary": "Une façade que tout le quartier vient recrépir après les pluies.",
+      "visual": "Façade rectangulaire en terre : cinq pinacles pointus au sommet, deux pilastres, porte centrale, deux fenêtres carrées et quatre bois qui dépassent du mur.",
+      "region": "Chantier des Portées",
+      "star": "Pinacle-du-Milieu",
+      "legend": "La maison d'Aïssata était faite de terre, de paille et d'eau, comme toutes celles de la ville. Chaque saison des pluies en emportait un doigt d'épaisseur. Alors, chaque année, le quartier entier revenait la crépir. Les hommes montaient par les bois plantés dans le mur, les enfants portaient la boue dans des paniers, les anciens donnaient leur avis. Aïssata disait que sa maison n'était jamais finie, et que c'était sa chance : une maison qu'on termine, on cesse d'y venir à plusieurs.",
+      "trivia": "Les villes anciennes de Djenné, au Mali, sont inscrites au patrimoine mondial depuis 1988. Leurs maisons traditionnelles, en terre, sont bâties sur des buttes qui les protègent des crues saisonnières.",
+      "anecdote": "Dans la légende, les bois du mur servent d'échelle, et les pigeons s'en servent de perchoir entre deux crépis.",
+      "alt": "Façade rectangulaire en terre : cinq pinacles pointus au sommet, deux pilastres, porte centrale, deux fenêtres carrées et quatre bois qui dépassent du mur.",
+      "paths": "M14 92 L14 34 L86 34 L86 92 M6 92 L94 92 M14 34 L18 22 L22 34 M30 34 L34 20 L38 34 M46 34 L50 12 L54 34 M62 34 L66 20 L70 34 M78 34 L82 22 L86 34 M38 34 L38 92 M62 34 L62 92 M44 92 L44 66 L56 66 L56 92 M21 50 L31 50 L31 60 L21 60 Z M69 50 L79 50 L79 60 L69 60 Z M38 46 L46 46 M54 46 L62 46 M38 56 L46 56 M54 56 L62 56",
+      "focus": [
+        50,
+        12
+      ],
+      "sources": [
+        {
+          "title": "UNESCO : villes anciennes de Djenné",
+          "url": "https://whc.unesco.org/en/list/116"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Niveau en chevalet",
+      "latin": "Libella Capreolata",
+      "summary": "Un triangle de bois et un fil qui disent si le monde est d'aplomb.",
+      "visual": "Chevalet en forme de A posé sur une assise de pierre, traverse graduée, fil qui tombe du sommet et plomb pointu sous la traverse.",
+      "region": "Chantier des Portées",
+      "star": "Plomb-Juste",
+      "legend": "Le maître maçon Ferréol ne croyait que son fil à plomb. Les seigneurs voulaient des tours plus hautes, les évêques des nefs plus larges ; lui posait son chevalet sur la pierre et attendait que le fil cesse de bouger. S'il tombait sur l'encoche, on continuait. Sinon, on démontait, quel que soit le rang de celui qui payait. Un apprenti lui demanda comment il avait appris la patience. Ferréol montra le plomb : « C'est lui qui est patient. Moi, j'ai seulement appris à ne pas le pousser. »",
+      "trivia": "Sur ce chantier imaginaire, le fil à plomb a droit à un jour de repos par semaine. On le pend à un clou, à l'abri du vent, et personne ne construit ce jour-là.",
+      "anecdote": "Dans le récit, l'encoche de la traverse est usée par trois générations de vérifications.",
+      "alt": "Chevalet en forme de A posé sur une assise de pierre, traverse graduée, fil qui tombe du sommet et plomb pointu sous la traverse.",
+      "paths": "M50 8 L32 47 L14 86 M50 8 L68 47 L86 86 M28 56 L50 56 L72 56 M50 8 L50 38 L50 68 M45 68 L55 68 L50 82 Z M44 49 L44 63 M56 49 L56 63 M38 51 L38 61 M62 51 L62 61 M6 86 L50 86 L94 86 L94 94 L50 94 L6 94 Z",
+      "focus": [
+        50,
+        82
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Truelle au premier rang",
+      "latin": "Trulla Primi Ordinis",
+      "summary": "Une truelle levée au-dessus d'un mur qui commence.",
+      "visual": "Trois rangs de briques décalées en bas, truelle triangulaire oblique au-dessus avec col coudé et manche, petit tas de mortier sur le mur.",
+      "region": "Chantier des Portées",
+      "star": "Pointe-de-Lame",
+      "legend": "Pour son premier mur, l'apprentie Maud avait tout préparé : le cordeau, le niveau, le mortier bien gras. Elle posa la première brique. Elle était de travers. Elle la reprit, la reposa ; de travers encore, mais de l'autre côté. Le compagnon qui la regardait ne dit rien. À la dixième brique, la main de Maud avait compris quelque chose que sa tête cherchait encore. Le soir, le rang était droit. Le compagnon désigna la première brique, toujours un peu de biais : « Celle-là, garde-la. C'est ta signature. »",
+      "trivia": "Sur ce chantier inventé, chaque maçon reconnaît sa truelle à l'usure de la lame. Une truelle neuve se prête ; une truelle faite ne se prête plus jamais.",
+      "anecdote": "Dans la légende, la brique de biais est toujours visible, au coin gauche du mur.",
+      "alt": "Trois rangs de briques décalées en bas, truelle triangulaire oblique au-dessus avec col coudé et manche, petit tas de mortier sur le mur.",
+      "paths": "M10 60 L90 60 M10 72 L90 72 M10 84 L90 84 M10 96 L90 96 M10 60 L10 96 M90 60 L90 96 M30 60 L30 72 M50 60 L50 72 M70 60 L70 72 M20 72 L20 84 M40 72 L40 84 M60 72 L60 84 M80 72 L80 84 M30 84 L30 96 M50 84 L50 96 M70 84 L70 96 M22 48 L58 24 L64 44 Z M61 34 L72 30 L72 20 M72 20 L90 6 L95 13 L77 26 M42 60 Q50 50 60 60",
+      "focus": [
+        22,
+        48
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Grue à grande roue",
+      "latin": "Machina Rotalis",
+      "summary": "Une roue où l'on marche pour faire monter les pierres.",
+      "visual": "Grande roue à rayons en bas à gauche, poteau vertical, flèche oblique vers le haut à droite, câble qui descend jusqu'à un bloc carré suspendu.",
+      "region": "Chantier des Portées",
+      "star": "Bout-de-Flèche",
+      "legend": "Dans la grande roue du chantier, deux hommes marchaient toute la journée sans avancer d'un pas. Chaque tour montait une pierre de la hauteur d'un genou. Le plus jeune, Gaspard, trouvait ce métier absurde : tant de chemin pour rester sur place. Le plus vieux lui fit lever la tête. Là-haut, la tour avait gagné trois assises depuis le printemps. « Tu vois, dit-il, on marche ici et on arrive là-bas. » Gaspard reprit son pas. Il compta ses journées non plus en lieues, mais en fenêtres.",
+      "trivia": "Sur ce chantier imaginaire, les marcheurs de la roue chantent pour garder la cadence. Une chanson lente pour les pierres d'angle, une plus vive pour les moellons.",
+      "anecdote": "Dans le récit, Gaspard a usé onze paires de sandales sans quitter le chantier.",
+      "alt": "Grande roue à rayons en bas à gauche, poteau vertical, flèche oblique vers le haut à droite, câble qui descend jusqu'à un bloc carré suspendu.",
+      "paths": "M8 66 Q8 44 30 44 Q52 44 52 66 Q52 88 30 88 Q8 88 8 66 Z M30 44 L30 88 M8 66 L52 66 M54 88 L54 30 M54 30 L88 10 M54 52 L76 17 M88 10 L88 58 M80 58 L96 58 L96 74 L80 74 Z M30 66 L54 30 M2 88 L98 88 M54 30 L46 25",
+      "focus": [
+        88,
+        10
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Cintre de la voûte",
+      "latin": "Formula Fornicis",
+      "summary": "Une charpente provisoire qui porte l'arche jusqu'à la dernière pierre.",
+      "visual": "Arche de pierre épaisse à joints rayonnants, charpente de bois dessous : entrait, poinçon, deux contrefiches et deux étais, sur une ligne de sol.",
+      "region": "Chantier des Portées",
+      "star": "Clé-de-Voûte",
+      "legend": "Tant que la clé n'est pas posée, une voûte ne tient pas debout : c'est le bois qui porte tout. Le charpentier Hilaire avait construit le cintre en sachant qu'on le brûlerait. Il y mit pourtant le même soin que pour un escalier. Le jour du décintrage, tout le chantier se tut. On retira les cales. La pierre descendit d'un cheveu, gémit, et resta. Hilaire ramassa un morceau de son cintre avant le feu. Il en fit un tabouret, sur lequel il s'assit, depuis, pour regarder les voûtes des autres.",
+      "trivia": "Sur ce chantier inventé, le décintrage se fait toujours à l'aube. Si la voûte tient jusqu'au chant du coq, on considère qu'elle tiendra jusqu'à la fin des temps, ou presque.",
+      "anecdote": "Dans la légende, le tabouret d'Hilaire a exactement la courbe de l'arche, à l'envers.",
+      "alt": "Arche de pierre épaisse à joints rayonnants, charpente de bois dessous : entrait, poinçon, deux contrefiches et deux étais, sur une ligne de sol.",
+      "paths": "M10 90 L10 56 Q10 14 50 14 Q90 14 90 56 L90 90 M24 90 L24 56 Q24 28 50 28 Q76 28 76 56 L76 90 M50 14 L50 28 M29 19 L36 32 M71 19 L64 32 M12 40 L26 46 M88 40 L74 46 M24 58 L76 58 M50 58 L50 28 M50 58 L33 36 M50 58 L67 36 M32 58 L32 90 M68 58 L68 90 M2 90 L98 90",
+      "focus": [
+        50,
+        14
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "L'Échafaudage de bambou",
+      "latin": "Tabulatum Arundineum",
+      "summary": "Une résille de tiges liées qui grimpe plus vite que le mur.",
+      "visual": "Trois montants légèrement penchés, quatre traverses, trois diagonales, une planche et un seau suspendu à une potence à droite.",
+      "region": "Chantier des Portées",
+      "star": "Nœud-du-Faîte",
+      "legend": "L'échafaudeuse Lian montait ses bambous sans un clou, avec des liens qu'elle nouait d'une seule main. Les ingénieurs venus de loin riaient de ses tiges. Puis vint le typhon. Les échafaudages d'acier du chantier voisin se couchèrent. Les siens plièrent, sifflèrent, et se redressèrent. Le lendemain, les ingénieurs vinrent compter les nœuds. Lian leur montra le plus important, tout en haut, celui qu'on fait en dernier. Elle ne leur dit pas qu'elle le défait chaque soir et le refait chaque matin, pour que la main n'oublie pas.",
+      "trivia": "Sur ce chantier imaginaire, on choisit les bambous à l'oreille. Une tige saine, frappée du doigt, répond d'une note claire ; on écarte celles qui toussent.",
+      "anecdote": "Dans le récit, le seau monte les outils le matin et redescend le thé l'après-midi.",
+      "alt": "Trois montants légèrement penchés, quatre traverses, trois diagonales, une planche et un seau suspendu à une potence à droite.",
+      "paths": "M20 96 L22 6 M50 96 L50 4 M80 96 L78 8 M14 80 L86 80 M14 58 L86 58 M16 36 L84 36 M18 16 L94 16 M20 80 L50 58 M50 58 L79 36 M22 36 L50 16 M26 53 L74 53 M91 16 L91 62 M85 62 L97 62 L95 76 L87 76 Z",
+      "focus": [
+        50,
+        4
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Charpente au bouquet",
+      "latin": "Contignatio Florida",
+      "summary": "Un toit dont le dernier chevron porte une branche en fleurs.",
+      "visual": "Ferme triangulaire de toit sur deux murs : entrait, poinçon, deux contrefiches, et petite branche à quatre rameaux plantée au faîte.",
+      "region": "Chantier des Portées",
+      "star": "Rameau-du-Faîte",
+      "legend": "Quand la dernière pièce de la charpente fut chevillée, les compagnons ne descendirent pas tout de suite. La plus jeune, Perrine, grimpa jusqu'au faîte avec une branche de pommier et l'y attacha. C'était la coutume : on remercie l'arbre d'être devenu maison. Le propriétaire, en bas, dut offrir à boire, et il le fit de bon cœur. La pluie vint dans la nuit, et pour la première fois elle ne toucha pas le sol de la grange. Au matin, la branche avait gardé ses fleurs. On la laissa jusqu'aux tuiles.",
+      "trivia": "Sur ce chantier inventé, une charpente sans bouquet porte malheur aux hirondelles. Les compagnons en posent donc un même sur les niches et les cabanes à outils.",
+      "anecdote": "Dans la légende, Perrine choisit toujours une branche de l'arbre le plus proche du chantier.",
+      "alt": "Ferme triangulaire de toit sur deux murs : entrait, poinçon, deux contrefiches, et petite branche à quatre rameaux plantée au faîte.",
+      "paths": "M4 76 L50 22 L96 76 Z M50 22 L50 76 M50 76 L27 49 M50 76 L73 49 M10 76 L10 96 M90 76 L90 96 M50 22 L50 6 M50 12 L43 7 M50 12 L57 7 M50 17 L44 14 M50 17 L56 14",
+      "focus": [
+        50,
+        6
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Plan déroulé",
+      "latin": "Forma Explicata",
+      "summary": "Une feuille où la maison existe déjà, à l'échelle d'une main.",
+      "visual": "Grande feuille tenue entre deux rouleaux, plan de trois pièces avec une porte en arc, petite tour ronde et barre d'échelle graduée.",
+      "region": "Chantier des Portées",
+      "star": "Seuil-Tracé",
+      "legend": "L'architecte Soledad dessinait des maisons pour des gens qui n'en avaient jamais eu. Avant de tracer un mur, elle demandait : où vous asseyez-vous le soir ? D'où voulez-vous voir venir vos enfants ? Elle marquait d'abord ces points-là, puis faisait passer les cloisons autour. Ses plans avaient l'air bancals aux yeux des géomètres. Mais dans ses maisons, disait-on, on n'avait jamais besoin de déplacer une chaise. Quand elle déroulait une feuille sur la table, les familles y posaient le doigt comme on entre, par la porte.",
+      "trivia": "Sur ce chantier imaginaire, un plan se déroule toujours de gauche à droite. Le dérouler dans l'autre sens, dit-on, fait ouvrir les portes vers l'extérieur.",
+      "anecdote": "Dans le récit, la barre d'échelle est graduée en pas d'enfant.",
+      "alt": "Grande feuille tenue entre deux rouleaux, plan de trois pièces avec une porte en arc, petite tour ronde et barre d'échelle graduée.",
+      "paths": "M14 20 L86 20 L86 80 L14 80 Z M14 20 Q5 20 5 28 L5 72 Q5 80 14 80 M86 20 Q95 20 95 28 L95 72 Q95 80 86 80 M24 32 L60 32 L60 68 L24 68 Z M42 32 L42 52 L24 52 M42 52 L60 52 M48 68 Q48 59 57 59 M66 40 Q66 34 72 34 Q78 34 78 40 Q78 46 72 46 Q66 46 66 40 Z M66 62 L80 62 M66 59 L66 65 M73 60 L73 64 M80 59 L80 65",
+      "focus": [
+        42,
+        52
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    }
+  ]
+}

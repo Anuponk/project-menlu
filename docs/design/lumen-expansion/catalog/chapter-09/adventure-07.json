@@ -1,0 +1,210 @@
+{
+  "title": "Mondes parallèles",
+  "identity": "Deux couleurs qui s'ignorent avant de se frôler. Cyan de nuit marine et violet de quartz dessinent des répliques décalées, des issues secondaires et des ponts originaux jamais réduits à des symétries automatiques.",
+  "colors": [
+    "#A6DDFB",
+    "#CDA4FF"
+  ],
+  "constellations": [
+    {
+      "name": "Passerelle des deux déjeuners",
+      "latin": "Pons Prandiorum",
+      "region": "Lotissement des Inconnus",
+      "star": "Tablier de Retour",
+      "summary": "Un pont réunit deux matins qui attendent la même nappe.",
+      "visual": "Petite liaison en trapèze, une tasse d'un côté, une assiette croisée de l'autre.",
+      "alt": "Deux tabliers obliques rejoignent un couvert différent de chaque côté. Une tasse arrondie fait face à un plat plus bas.",
+      "paths": "M9 35 L18 33 29 36 34 44 31 56 24 61 14 57 9 49 Z M34 44 Q44 36 45 45 Q46 53 31 56 M25 63 L39 62 45 51 60 49 69 55 74 66 M25 71 L40 69 49 60 62 58 70 63 77 73 M70 73 Q77 64 91 68 Q100 73 91 80 Q80 87 69 80 Z M78 72 L84 74 91 71 M44 59 L42 66 M62 58 L62 64",
+      "legend": "Une mère servit deux déjeuners avec la même nappe sans s'en apercevoir. D'un côté, la personne en retard ne prenait que du thé ; de l'autre, celle qui avait tout son temps ne quittait pas sa chaise. Sur le pont, des miettes s'accumulèrent assez lentement pour que les deux enfants s'y assoient sans renverser les autres. Ils choisirent de ne pas confondre les heures et se racontèrent ce qu'ils avaient mangé la veille.",
+      "trivia": "Le pont du conte ne prend appui sur la table que d'un côté. Les jaunes d'œuf reconnaissent seuls la direction d'arrivée, et les enfants enlèvent leur assiette pour les écouter.",
+      "anecdote": "Le tablier relie une tasse qui ne refroidit pas à une assiette toujours débarrassée.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        49,
+        60
+      ]
+    },
+    {
+      "name": "Entraxe des lunes sœurs",
+      "latin": "Axis Lunarum",
+      "region": "Chemin des Deux Hivers",
+      "star": "Goujon de Lever",
+      "summary": "Les deux mêmes lunes se lèvent à des minutes différentes suivant le chemin choisi.",
+      "visual": "Un croissant haut, un disque presque plein et un axe non rectiligne lié par un seul nœud.",
+      "alt": "Un croissant se tient bas à gauche, face à une lune presque circulaire. Un trait traversé d'encoches rejoint leurs contours.",
+      "paths": "M12 61 Q23 44 40 47 Q25 60 35 74 Q46 85 61 77 Q51 92 33 89 Q16 86 12 61 Z M52 42 L61 25 74 19 85 22 94 32 92 45 82 53 68 55 56 50 Z M52 42 L49 53 44 56 44 65 37 74 M47 57 L55 61 M42 68 L48 71 M64 29 L72 32 78 28 M81 43 L86 40 87 35",
+      "legend": "Deux sœurs décidèrent de suivre le même chemin vers des matins différents. Chacune crut reconnaître sa lune quand le ciel blanchit. Mais une montre indiqua qu'elles avaient laissé passer chaque minute d'une manière différente. Elles rentrèrent avec une seule lumière, posée derrière un volet en deux morceaux. Ce soir-là, la plus pressée ouvrit le sien en attendant que sa sœur ait fini la phrase qu'elle lisait depuis le haut du chemin.",
+      "trivia": "La marche fictive ne corrige jamais les horloges. Elle laisse les lunes ressortir à leur propre minute, ce qui rend toutes deux reconnaissables depuis le banc des sœurs.",
+      "anecdote": "Le goujon s'arrête précisément où le volet ne peut plus s'ouvrir.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        47,
+        57
+      ]
+    },
+    {
+      "name": "Jumelles d'eau douce",
+      "latin": "Specilla Aquae",
+      "region": "Deux Rives du Même Plateau",
+      "star": "Charnière d'Étang",
+      "summary": "Des jumelles rapprochent une rive ensoleillée et un étang de nuit.",
+      "visual": "Jumelles vues de dessus avec branches inégales, rivages esquissés dans leurs objectifs.",
+      "alt": "Deux objectifs de tailles différentes sont reliés par une charnière angulaire. Le trait d'eau se trouve dans l'un, les roseaux dans l'autre.",
+      "paths": "M8 62 L13 51 17 42 17 30 28 25 39 29 39 42 46 53 45 67 39 77 28 81 15 77 Z M57 57 L62 46 64 32 74 29 82 34 84 47 93 58 94 68 86 77 75 82 64 77 56 68 Z M43 54 L51 48 61 52 M45 63 L52 57 57 60 M17 64 Q27 58 38 63 M19 70 L28 67 37 70 M67 69 L68 59 64 54 M75 72 L75 59 80 54 M81 73 L84 65 88 62",
+      "legend": "Les jumelles avaient deux verres de teintes différentes. Dans le premier on voyait un étang avec les doigts de soleil sur le fond ; dans le second un oiseau venait de se poser dans la même eau sous une autre nuit. Un garçon les prêta à sa voisine, qui repéra la tache du premier flocon à la surface. Elle le montra à son ami, mais lui était encore en train de regarder la chaleur.",
+      "trivia": "Les verriers de ce village imaginaire enregistrent les saisons quand ils serrent leurs charnières. Dans un instrument bien réglé, les deux étangs peuvent avoir des couleurs différentes simultanément.",
+      "anecdote": "L'objectif dont on voit les roseaux a été gardé avec un verre neuf.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        51,
+        52
+      ]
+    },
+    {
+      "name": "Rue du banc dédoublé",
+      "latin": "Vicus Subselliorum",
+      "region": "Passage du Même Repos",
+      "star": "Vis de Traverse",
+      "summary": "Un banc laisse de la place à quelqu'un dans deux rues presque pareilles.",
+      "visual": "Banc de parc présenté en deux perspectives articulées, lattes et repose-bras différents.",
+      "alt": "Deux dossiers lilas se tournent de biais l’un vers l’autre. Chacun a trois lattes, un siège et deux pieds, joints seulement à la traverse centrale.",
+      "paths": "M9 55 L12 30 27 34 44 41 46 58 37 66 17 62 Z M12 35 L27 39 44 46 M10 44 L26 48 45 52 M9 55 L24 57 37 63 48 60 M17 62 L16 75 22 79 24 65 M37 66 L37 81 44 83 44 66 M46 58 L62 49 70 42 88 35 91 52 86 58 93 63 82 70 65 70 48 60 M62 49 L75 52 91 44 M67 52 L79 56 91 50 M62 59 L77 59 86 58 M65 70 L66 84 73 83 73 70 M88 67 L92 81 96 76 92 66",
+      "legend": "Pour se reposer, on s'asseyait à gauche de ce banc. Pour attendre quelqu'un, on allait à droite, où les passants entendaient une autre rue. En réparant une traverse, la gardienne apprit qu'il fallait tenir ensemble les deux morceaux lorsqu'elle enfonçait la vis. Elle demanda alors de l'aide à un enfant occupé à compter ses pas. Tous deux restèrent près du banc jusqu'à ce qu'à travers les deux bruits quelqu'un leur propose de s'asseoir.",
+      "trivia": "Les ouvriers de cette rue imaginaire changent une latte tout entière même lorsqu'un seul côté est abîmé. Le bout intact sert à retrouver l'ordre des bruits dans chacune des rues.",
+      "anecdote": "Il manque un tour complet à la vis qui dépasse le plus.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        62,
+        62
+      ]
+    },
+    {
+      "name": "Clémentine à deux saisons",
+      "latin": "Aurantium Duarum",
+      "region": "Virage des Deux Jardins",
+      "star": "Zeste au Biseau",
+      "summary": "Deux écorces d'un même fruit gardent le souvenir d'un été et d'un hiver.",
+      "visual": "Agrume partiellement déroulé, coupes radiales et deux fils de pelure contrastés.",
+      "alt": "Une clémentine cassée en deux montre cinq quartiers. À droite, son zeste forme une spirale ; à gauche, il s'allonge en ruban.",
+      "paths": "M15 50 L26 34 44 28 57 31 64 45 65 65 53 77 37 79 21 70 Z M42 54 L26 34 M42 54 L44 28 M42 54 L57 31 M42 54 L64 45 M42 54 L65 65 M42 54 L53 77 M42 54 L37 79 M42 54 L21 70 M42 54 L15 50 M21 70 Q13 79 8 71 Q5 59 15 52 M65 57 Q87 48 93 62 Q95 75 81 77 Q75 76 76 68 L83 65 M47 28 L47 19 57 12 62 17 55 24 Z",
+      "legend": "En hiver, une vieille marchande coupait les clémentines du stand d'été. Elle gardait de côté le morceau d'écorce qui restait froid. Une personne lui demanda un fruit entier et traversa aussitôt le marché vers sa deuxième saison. Avec la moitié chaude elle retrouva la marchande enfant ; avec l'autre elle reconnut le geste qu'elle faisait chaque jour pour vérifier son couteau. Les deux acheteuses partagèrent leurs quartiers sans se demander qui était arrivée la première.",
+      "trivia": "Dans le marché imaginaire, un fruit mûrit une moitié à la fois. Si les deux moitiés sont pelées par la même personne, elles ne trouvent plus leurs saisons.",
+      "anecdote": "Le trait qui descend vers le bas est le bord le plus froid.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        16,
+        69
+      ]
+    },
+    {
+      "name": "Boîte à deux ombres",
+      "latin": "Arca Umbrarum",
+      "region": "Atelier des Écrans Doubles",
+      "star": "Coin Décalé",
+      "summary": "Une boîte tient deux ombres de tailles différentes sous le même éclairage.",
+      "visual": "Volume cuboïde biseauté et ombres à angles inégaux déployées à droite et sous l'objet.",
+      "alt": "Une boîte en perspective haute projette deux formes pointues. Ses deux ombres semblent toucher le même coin par des chemins différents.",
+      "paths": "M12 47 L26 24 53 22 66 36 66 63 55 77 29 77 12 62 Z M12 47 L42 49 66 36 M42 49 L42 69 55 77 M26 24 L42 49 M66 52 L80 47 93 54 88 62 69 67 M55 77 L68 73 85 74 96 81 87 88 66 89 47 85 29 77 M34 50 L32 55 35 59 38 57 39 53 Z",
+      "legend": "On installa une lampe devant la boîte parce qu'il fallait montrer aux visiteurs comment une ombre se formait. On obtint deux ombres. Chaque visiteur désigna celle qu'il croyait la plus ressemblante, jusqu'à ce qu'une gardienne souleva la boîte des deux mains. Une ombre correspondit à son visage et l'autre à la table. On abandonna l'expérience pour attendre, tous ensemble, qu'elle remette en place le seul coin dont ils étaient sûrs avant de continuer.",
+      "trivia": "L'atelier du conte ne prévient pas quand deux ombres tombent du même côté. Les visiteurs le remarquent au temps qu'il leur faut pour replacer un angle connu.",
+      "anecdote": "La boîte sert aujourd'hui de support à la lampe, qui éclaire à l'opposé du banc.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        65,
+        61
+      ]
+    },
+    {
+      "name": "Cartes jumelles au fleuve",
+      "latin": "Chartae Fluminis",
+      "region": "Frontière des Embouchures",
+      "star": "Perforation Commune",
+      "summary": "Deux cartes cousues n'ont qu'une seule traversée de rivière en commun.",
+      "visual": "Feuilles irrégulières en oblique, reliefs de rive différents, pont visible de part et d'autre.",
+      "alt": "Deux lambeaux de cartes se retrouvent à une couture oblique. Les fleuves ont des coudes différents mais se rejoignent près du petit pont.",
+      "paths": "M11 18 L28 21 43 13 54 19 59 37 50 53 52 73 39 86 26 79 10 87 12 66 6 55 11 42 Z M54 19 L70 25 88 21 91 41 96 56 91 78 75 85 64 76 52 73 M20 21 L19 35 29 45 26 54 41 56 50 53 59 52 69 62 82 64 90 77 M27 47 L23 52 M39 49 L43 62 M54 47 L56 57 M65 52 L62 58 M67 38 L76 32 83 37",
+      "legend": "Deux navigateurs trouvèrent, à deux auberges éloignées, des cartes du même pays. L'une dessinait le fleuve à l'encre épaisse, l'autre à peine assez foncée pour le distinguer. En les retournant, ils comparèrent les trous laissés par l'aiguille qui les avait pliées. Un seul trou avait même adresse des deux côtés. Le pont qu'ils franchirent ce jour-là n'avait pas de rambarde, mais le tissu des cartes se rejoignait sur chaque rive.",
+      "trivia": "Les cartes du conte vieillissent au nombre de plis. L'eau ne change pas de direction si le pont reste dans la perforation qui a troué les deux papiers ensemble.",
+      "anecdote": "Une aurore a été dessinée sur le côté le plus sombre de la couture.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        52,
+        52
+      ]
+    },
+    {
+      "name": "Astragale à deux chutes",
+      "latin": "Talus Biformis",
+      "region": "Salle des Chutes Courtes",
+      "star": "Facette Non Tombée",
+      "summary": "Un dé à facettes montre en même temps ses deux résultats possibles.",
+      "visual": "Forme osseuse biseautée en suspension, deux petits socles d'arrivée inégaux et points connectés au relief.",
+      "alt": "Un dé irrégulier montre trois facettes. Deux trajectoires courtes rejoignent des socles différents au bas de l'image.",
+      "paths": "M21 25 L34 14 53 15 65 24 77 26 81 40 71 57 49 60 36 54 24 58 16 45 Z M21 25 L36 36 60 37 77 26 M36 36 L36 54 M60 37 L71 57 M44 26 L49 22 54 25 51 30 Z M59 44 L63 41 66 45 64 48 Z M24 58 L19 67 19 74 13 80 31 83 36 77 32 70 M58 60 L63 69 76 64 89 73 87 80 70 87 61 79 Z",
+      "legend": "Une joueuse lança l'astragale au-dessus d'un tapis en pensant à deux coups d'avance. Le dé sembla tomber sur les deux moitiés à la fois. Une personne choisit la facette claire pour poursuivre le jeu ; l'autre partit cuire le dîner et emporta le résultat sombre. À table, elles confrontèrent leurs histoires. Sans bouger de place, le dé avait appris à tenir ses deux réponses comme on garde un silence de plus dans une conversation.",
+      "trivia": "L'astragale de ce récit porte des marques connectées entre elles, comme les morceaux d'un bois fendu. Un joueur ne comprend sa chute qu'en retrouvant la marque dont elle partait.",
+      "anecdote": "La facette du milieu n'a pas touché le tapis au premier lancer.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        64,
+        43
+      ]
+    },
+    {
+      "name": "Embrasure de nuit de poche",
+      "latin": "Limina Noctis",
+      "region": "Balcons de l'Autre Jour",
+      "star": "Allumeur Latéral",
+      "summary": "Une fenêtre s'ouvre sur le soir qui passe derrière un midi trop clair.",
+      "visual": "Cadre à meneaux irréguliers, un volet lunaire contre un panneau à rayons, décalage d'étages.",
+      "alt": "Deux volets s'écartent d'un cadre haut. Le premier contient un croissant et le second de petits rayons qui pointent vers le jour.",
+      "paths": "M34 22 L68 15 71 79 37 87 34 22 M49 18 L51 83 M36 47 L70 42 M34 22 L19 25 10 32 13 77 28 83 37 87 M68 15 L81 10 94 19 96 66 83 72 71 79 M17 40 Q22 32 28 35 Q21 42 25 49 L30 52 24 56 18 51 Z M84 45 L80 42 80 37 87 33 91 36 91 42 87 45 Z M85 28 L86 24 M76 38 L72 36 M88 48 L89 53",
+      "legend": "Une enfant s'aperçut que son volet gauche gardait le soir dans un village dont elle ignorait le nom. Elle prit l'habitude de ne l'ouvrir qu'en déjeunant : la première nuit du village avait assez de temps pour s'installer. Quand elle dut à son tour veiller toute la nuit, elle laissa les deux panneaux ouverts au-dessus des passants. Les personnes qui promenaient leur lampe aperçurent une lueur d'heure chaude et rentrèrent chacune à son propre matin.",
+      "trivia": "La fenêtre du conte ne tolère pas qu'on ferme les deux volets à la même vitesse. Si l'on suivait le même temps des deux côtés, on perdrait leur embrasure commune.",
+      "anecdote": "L'allumeur latéral n'a jamais porté un rayon du même côté que le croissant.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        83,
+        34
+      ]
+    },
+    {
+      "name": "Parapet des phrases croisées",
+      "latin": "Murus Verborum",
+      "region": "Cours des Courants Contraires",
+      "star": "Joint de Phrase",
+      "summary": "Deux fenêtres confient leurs mots au même parapet mais dans des directions différentes.",
+      "visual": "Parapet bas, deux fenêtres en volumes, rubans comme deux phrases qui se recouvrent.",
+      "alt": "Deux fenêtres de hauteur différente laissent échapper deux traits en arches opposées. Leurs plateaux se rejoignent sous les courbes.",
+      "paths": "M10 73 L23 66 41 70 61 66 77 68 92 62 95 76 75 83 63 80 40 85 21 80 10 83 Z M19 67 L17 44 23 37 31 40 38 36 42 48 40 70 M28 39 L30 67 M66 68 L66 27 72 19 83 22 90 30 90 63 M67 43 L90 40 M78 21 L79 41 M28 45 Q46 19 62 37 Q69 45 83 43 M75 42 Q55 65 49 51 Q40 40 30 51",
+      "legend": "Les voix sautaient le parapet jusqu'au soir où deux fenêtres parlèrent ensemble. Les passants entendirent une seule phrase qui ne commençait ni d'un côté ni de l'autre. Une femme dessina au charbon les passages des deux voix et remit leurs débuts à leurs propriétaires. Personne n'eut envie d'en changer la fin. Les deux fenêtres continuèrent à parler ensemble de temps en temps, lorsqu'elles cherchaient à se raconter quelque chose qu'elles n'avaient pas encore compris.",
+      "trivia": "Dans cette cour imaginaire, les phrases peuvent continuer quelque temps le long d'un mur après le passage des voisins. On évite alors de repeindre le parapet avant l'aube.",
+      "anecdote": "Le joint principal se trouve à la hauteur du charbon de la passante.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        69,
+        45
+      ]
+    }
+  ]
+}

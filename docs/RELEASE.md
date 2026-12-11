@@ -25,7 +25,24 @@ purges/erasure, shared Auth changes, children or Google Play. Follow the
 [remaining-work checklist](PRIVACY_RELEASE_CHECKLIST.md) for those separate gates.
 
 For o2switch, `Deploy Lumen to o2switch` publishes the exact successful `main`
-revision after all three release gates pass, when `O2SWITCH_DEPLOY_ENABLED=true`.
+revision after all three release gates pass, when `O2SWITCH_DEPLOY_ENABLED=true`. The main ledger SQL workflow triggers
+publication after successful completion, so the deployment runner usually does
+not wait for the slow SQL suite. The verifier still requires both exact-main
+gates and the required `quality`, `ledger-sql` and `reconciliation` checks on the
+specific reviewed PR workflow attempts. A ready landing-only PR confirms the
+existing #744 exemption through its base classifier. A deferred draft provides
+no publication evidence.
+The verifier uses the stable GitHub repository ID for API lookups and matches it
+against the PR base, PR head and workflow runs. A rename keeps the same identity.
+GitHub can retain a PR's historical opening-base SHA after main advances. If the
+actual squash/merge parent differs, the verifier requires the merged tree to be
+identical to the reviewed PR head tree, the actual main parent to descend from
+the recorded base, and that parent to already be included in the tested head.
+A regular merge still requires the exact PR head as its second parent. Missing
+tree data, divergent ancestry, a changed merge resolution or failed/missing PR
+jobs refuse publication. This never replaces the exact-main gates or the
+required PR workflow/job evidence.
+A missing or different ID cannot satisfy a release gate.
 The server independently checks the gates and the published HTTP SHA, using
 the existing backup/restore and shared publish lock. An authenticated HTTPS
 receiver at `/lumen-release/` (HMAC-SHA256, five-minute expiry) avoids incoming
@@ -50,6 +67,18 @@ does not wait for its five-minute CI-poll cooldown.
 
 ## Version discipline
 There are multiple notions of version: Git commit SHA, branch head, UI/application version string and deployed Vercel commit. Always identify which one is being discussed. The deployed commit SHA is authoritative for answering “what code is in production?”
+
+While Lumen is visible and online, the client checks the public
+`/build-info.json` at startup, on foreground return and reconnection, and
+every five minutes. A different deployed version or commit triggers one
+reload when the player is outside a running or paused attempt, an active
+dialog, or an authentication or victory flow. The metadata check also detects
+releases that ship the same service worker. Existing documents gain this
+behavior after they load a version containing it.
+
+A start served from the pinned release (#1187) runs the previous commit until
+this same check sees the new one, then reloads once under the rule above; the
+worker drops the pin as soon as it reads a different published commit.
 
 ## Vercel
 The repository is connected to Vercel and deploys **only `main`**, as confirmed by the owner on 2026-10-04. Feature branches and pull requests do not produce Vercel previews; an ignored deployment on those branches is expected. Validate development changes locally and in GitHub CI. Deployment follows merging the reviewed change to `main`, then verify the deployment for that exact merge commit.
@@ -89,3 +118,7 @@ Deployment remains a separately authorized action for the P0 persistence lot.
 
 ## GitHub CI orchestration
 The `Cloud persistence contract` workflow runs on pull requests and PR description edits to validate the cloud-policy declaration and isolated regression. On `main`, the `Lumen quality gate` runs these same two checks as part of its existing push/manual/scheduled verification, without launching a second cloud workflow. Scheduled quality runs still skip full tests for a SHA previously validated on `main`. o2switch continues to require a successful quality workflow for the exact deployed SHA.
+
+## Cockpit Central (#1213)
+
+`/admin/` serves `src/admin/index.html` through the scoped Apache rewrite. The publisher stages that shell with the existing source archive and compares the HTTP response before accepting the release. Apply the additive cockpit migrations (including `20261206150000_cockpit_capacity_versions_1217.sql` and `20261212130000_cockpit_capacity_sources_1217.sql`, #1217) before publishing the frontend. Assign `premium_grants_write` to the verified operator during commissioning. See [Cockpit Central](COCKPIT_CENTRAL_1213.md).

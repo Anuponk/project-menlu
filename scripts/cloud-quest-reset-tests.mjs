@@ -3,6 +3,7 @@ import {cloudSafelyCoversLocal,restoreRicherCloudProfile} from '../src/persisten
 import {alignQuestResets,obsoleteQuestIntent} from '../src/persistence/quest-reset.js';
 import {installVerifiedQuestResets} from '../src/persistence/quest-reset-install.js';
 import {createDurableCanonicalVictoryOutbox} from '../src/persistence/durable-canonical-outbox.js';
+import {replayCanonicalVictoryOutbox} from '../src/persistence/canonical-outbox.js';
 import {createAttemptEngine} from '../src/game/attempt-engine.js';
 import {canonicalAttemptToResume} from '../src/campaign/campaign-resume.js';
 import {canonicalQuestList} from '../src/campaign/canonical-quests.js';
@@ -60,6 +61,41 @@ await blockedOutbox.enqueue('player','q',{facts:{seconds:1}},{operationId:'stale
 blockedIndexed.put=async()=>{throw Error('quota')};blockedStore.setItem=()=>{throw Error('quota')};
 await assert.rejects(blockedOutbox.retireQuestResets('player',remote),/quota/);
 assert.equal((await blockedOutbox.pending('player')).length,1,'no archive means no retirement');
+// A new catalogue grid is not a new account-reset epoch. The first replay
+// is queued with the live grid version while the cloud still shows the old win.
+const revisedQuest=canonicalQuestList().find(q=>q.id==='pack-real-adventure-09-q071');
+assert.equal(revisedQuest.gridRevision,3);
+const priorWin={solved:true,badges:{mastery:true},performance:{bestTime:42},gridRevision:2,resetRevision:2,resetAt:'2026-11-08T00:00:00Z'};
+const migratedCloud={canonicalQuestState:{[revisedQuest.id]:priorWin}};
+const liveGridRevision=id=>id===revisedQuest.id?revisedQuest.gridRevision:undefined;
+for(const unavailableRead of [false,true]){
+ const cache=memory(),disk=indexed(),queue=createDurableCanonicalVictoryOutbox(cache,{fallback:disk});
+ const victory=await queue.enqueue('player',revisedQuest.id,{facts:{seconds:60}},{operationId:'qr2.gv3.pending'});
+ const key='lumenCanonicalVictoryOutboxV2:player:qr2.gv3.pending';
+ cache.setItem(key,JSON.stringify(victory));
+ if(unavailableRead)disk.entries=async()=>{throw Error('Temporary IndexedDB read failure')};
+ assert.equal(await queue.retireQuestResets('player',migratedCloud,{gridRevisionForQuest:liveGridRevision}),0,
+  'The current grid victory must never be treated as revoked during hydration');
+ assert.deepEqual(await queue.pending('player'),[victory]);
+ assert.equal(cache.getItem(key),JSON.stringify(victory));
+ assert.equal([...disk.map.keys()].some(k=>k.startsWith('lumenQuestResetIntentArchiveV1:')),false);
+ // Manual retry unpauses the original intent, then the authoritative
+ // command can confirm the same immutable operation and retain its badges.
+ let sent=0;
+ const confirmed=await replayCanonicalVictoryOutbox(queue,'player',async (id,reward,options)=>{
+  assert.equal(id,revisedQuest.id);assert.equal(options.operationId,victory.operationId);
+  assert.deepEqual(reward,victory.reward);sent++;
+  return {profile:{canonicalQuestState:{[id]:{...priorWin,gridRevision:3}}}};
+ });
+ assert.equal(sent,1);assert.equal(confirmed.length,1);
+ assert.equal(confirmed[0].profile.canonicalQuestState[revisedQuest.id].performance.bestTime,42);
+ assert.equal(confirmed[0].profile.canonicalQuestState[revisedQuest.id].badges.mastery,true);
+}
+assert.equal(obsoleteQuestIntent({questId:revisedQuest.id,operationId:'qr1.gv3.old-reset'},migratedCloud,3),true);
+assert.equal(obsoleteQuestIntent({questId:revisedQuest.id,operationId:'qr2.gv2.previous-grid'},migratedCloud,3),false,'Earlier-grid receipt recovery is unchanged');
+assert.equal(obsoleteQuestIntent({questId:revisedQuest.id,operationId:'qr2.gv3.current'},migratedCloud,1),true,'stale client catalogue does not lower a cloud revision');
+assert.deepEqual(migratedCloud.canonicalQuestState[revisedQuest.id],priorWin);
+console.log('PASS current-grid win survives the previous-grid cloud state and can be replayed');
 const quest=canonicalQuestList().find(q=>q.legacyIndex===null),attemptStore=memory(),engine=createAttemptEngine({storage:attemptStore});
 const board=quest.reg.map(row=>row.map(()=>0)),oldAttempt=engine.create({questId:quest.id,board,gridRevision:quest.gridRevision??0});
 assert.equal(engine.restore({questId:quest.id,questResetRevision:1}),null);
@@ -89,8 +125,9 @@ for(const changeSession of [false,true]){
  context=vm.createContext({cloudHydrationGeneration:0,qaActive:false,lumenUser:{id:'player'},lumenSupabase:{},
   canonicalRecoveryContext:null,canonicalRecovery:{cancel(){}},sessionStorage:{getItem:()=>null},
   cloudProfileReady:false,cloudProfileBaseline:null,localStorage:cache,lumenProgress:local,
+  confirmVerifiedProfile:(...args)=>context.loadVerifiedProfile(...args),
   loadVerifiedProfile:async()=>{if(changeSession)context.lumenUser={id:'replacement'};return structuredClone(remote)},
-  currentCatalogueOrigin:{},canonicalVictoryOutbox:queue,installVerifiedQuestResets,
+  currentCatalogueOrigin:{},canonicalQuestById:id=>canonicalQuestList().find(q=>q.id===id),canonicalVictoryOutbox:queue,installVerifiedQuestResets,
   location:{reload:()=>reloads++},console:{warn:()=>assert.fail('Reset hydration unexpectedly failed')},
   recordCloudDiagnostic:()=>{},updateAuthUI:()=>assert.fail('Reset must reload before UI hydration')});
  await vm.runInContext('(async()=>{'+source.slice(start,end)+'})()',context);

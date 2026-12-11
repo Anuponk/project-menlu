@@ -1,0 +1,246 @@
+{
+ "schema": "lumen-v2-validated-lines-v1",
+ "issue": 1212,
+ "validatedOn": "2026-12-04",
+ "note": "Display selection of LUMEN V2 for 19 constellations of the Real Sky, validated by the owner on the comparison board of the 88. The 69 others keep Stellarium Western. Each line is a pair of Hipparcos identifiers, in the validated order.",
+ "sources": {
+  "modern": {
+   "label": "Stellarium · Modern (IAU)",
+   "license": "CC BY-SA 4.0",
+   "attribution": "Stellarium's team",
+   "url": "https://github.com/Stellarium/stellarium/blob/8149c83cd436133d50b093721e875d8027da50ad/skycultures/modern_iau/index.json",
+   "notice": "https://github.com/Stellarium/stellarium/blob/8149c83cd436133d50b093721e875d8027da50ad/skycultures/modern_iau/description.md"
+  },
+  "rey": {
+   "label": "Stellarium · H. A. Rey",
+   "license": "CC BY-SA 4.0",
+   "attribution": "Mike Richards, Georg Zotti (Stellarium), after H. A. Rey",
+   "url": "https://github.com/Stellarium/stellarium/blob/8149c83cd436133d50b093721e875d8027da50ad/skycultures/modern_rey/index.json",
+   "notice": "https://github.com/Stellarium/stellarium/blob/8149c83cd436133d50b093721e875d8027da50ad/skycultures/modern_rey/description.md"
+  },
+  "lumen": {
+   "label": "Proposition Lumen · Hipparcos II",
+   "license": "CC BY-SA 4.0",
+   "attribution": "Lumen, from the Stellarium Western figure and Hipparcos II positions",
+   "url": "https://github.com/Anuponk/project-menlu/issues/1212"
+  }
+ },
+ "constellations": [
+  {
+   "iau": "Men",
+   "source": "lumen",
+   "lines": [
+    [25918, 22871],
+    [22871, 21949],
+    [21949, 29271],
+    [29271, 25918]
+   ]
+  },
+  {
+   "iau": "Ant",
+   "source": "modern",
+   "lines": [
+    [53502, 51172],
+    [51172, 46515]
+   ]
+  },
+  {
+   "iau": "For",
+   "source": "modern",
+   "lines": [
+    [14879, 13147],
+    [13147, 9677]
+   ]
+  },
+  {
+   "iau": "Sex",
+   "source": "modern",
+   "lines": [
+    [48437, 49641],
+    [49641, 51437],
+    [51437, 51362]
+   ]
+  },
+  {
+   "iau": "Tel",
+   "source": "modern",
+   "lines": [
+    [89112, 90422],
+    [90422, 90568]
+   ]
+  },
+  {
+   "iau": "Aps",
+   "source": "modern",
+   "lines": [
+    [72370, 81065],
+    [80047, 81852],
+    [81852, 81065]
+   ]
+  },
+  {
+   "iau": "Cae",
+   "source": "modern",
+   "lines": [
+    [23595, 21861],
+    [21861, 21770],
+    [21770, 21060]
+   ]
+  },
+  {
+   "iau": "Cha",
+   "source": "modern",
+   "lines": [
+    [40702, 51839],
+    [51839, 52633],
+    [52633, 60000],
+    [60000, 58484],
+    [58484, 51839]
+   ]
+  },
+  {
+   "iau": "Hor",
+   "source": "modern",
+   "lines": [
+    [19747, 12653],
+    [12653, 12225],
+    [12225, 12484],
+    [12484, 14240],
+    [14240, 13884]
+   ]
+  },
+  {
+   "iau": "Pyx",
+   "source": "modern",
+   "lines": [
+    [39429, 42515],
+    [42515, 42828],
+    [42828, 43409]
+   ]
+  },
+  {
+   "iau": "Mic",
+   "source": "lumen",
+   "lines": [
+    [105140, 103738],
+    [103738, 102831],
+    [105140, 105382],
+    [105382, 103738]
+   ]
+  },
+  {
+   "iau": "Ind",
+   "source": "modern",
+   "lines": [
+    [103227, 102333],
+    [102333, 101772],
+    [101772, 105319],
+    [105319, 108431],
+    [108431, 103227]
+   ]
+  },
+  {
+   "iau": "Ari",
+   "source": "rey",
+   "lines": [
+    [14838, 13914],
+    [13914, 10306],
+    [10306, 8832],
+    [13914, 13209],
+    [13209, 13061],
+    [13061, 12719],
+    [12719, 13209],
+    [12719, 9884],
+    [9884, 9153],
+    [9153, 8903],
+    [8903, 9884],
+    [9884, 10306]
+   ]
+  },
+  {
+   "iau": "Cam",
+   "source": "modern",
+   "lines": [
+    [23040, 23522],
+    [23522, 22783],
+    [22783, 29997],
+    [29997, 33694],
+    [22783, 17959],
+    [17959, 17884],
+    [17884, 16228]
+   ]
+  },
+  {
+   "iau": "LMi",
+   "source": "modern",
+   "lines": [
+    [46952, 49593],
+    [49593, 51233],
+    [51233, 53229],
+    [53229, 51056],
+    [51056, 49593]
+   ]
+  },
+  {
+   "iau": "Nor",
+   "source": "modern",
+   "lines": [
+    [78639, 80000],
+    [80000, 80582],
+    [80582, 78914],
+    [78914, 78639]
+   ]
+  },
+  {
+   "iau": "Oph",
+   "source": "modern",
+   "lines": [
+    [86032, 83000],
+    [83000, 80883],
+    [80883, 79593],
+    [79593, 79882],
+    [79882, 80628],
+    [80628, 81377],
+    [83000, 81377],
+    [81377, 84012],
+    [84012, 86742],
+    [86742, 87108],
+    [87108, 88048],
+    [86742, 86032],
+    [84012, 84970],
+    [84970, 85423],
+    [81377, 80894],
+    [80894, 80569],
+    [80569, 80343],
+    [80343, 80473]
+   ]
+  },
+  {
+   "iau": "PsA",
+   "source": "modern",
+   "lines": [
+    [113368, 113246],
+    [113246, 112948],
+    [112948, 111188],
+    [111188, 109285],
+    [109285, 107380],
+    [107380, 107608],
+    [107608, 109285],
+    [109285, 111954],
+    [111954, 113368]
+   ]
+  },
+  {
+   "iau": "Tuc",
+   "source": "modern",
+   "lines": [
+    [2484, 1599],
+    [1599, 118322],
+    [118322, 110838],
+    [110838, 110130],
+    [110130, 114996],
+    [114996, 2484]
+   ]
+  }
+ ]
+}

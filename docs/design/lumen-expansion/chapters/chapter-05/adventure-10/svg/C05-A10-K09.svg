@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" role="img" aria-labelledby="C05-A10-K09-t C05-A10-K09-d">
+<title id="C05-A10-K09-t">La Charpente au bouquet</title>
+<desc id="C05-A10-K09-d">Ferme triangulaire de toit sur deux murs : entrait, poinçon, deux contrefiches, et petite branche à quatre rameaux plantée au faîte.</desc>
+<g stroke="#d8a56e" stroke-width="2.1" stroke-linecap="round" fill="none">
+<line id="e001" data-step="1" x1="160.0000" y1="75.2704" x2="160.0000" y2="28.5216"/>
+<line id="e002" data-step="1" x1="160.0000" y1="46.0512" x2="139.5488" y2="31.4432"/>
+<line id="e003" data-step="2" x1="160.0000" y1="46.0512" x2="180.4512" y2="31.4432"/>
+<line id="e004" data-step="2" x1="160.0000" y1="60.6624" x2="142.4704" y2="51.8944"/>
+<line id="e005" data-step="2" x1="160.0000" y1="60.6624" x2="177.5296" y2="51.8944"/>
+<line id="e006" data-step="3" x1="25.6000" y1="233.0432" x2="160.0000" y2="75.2704"/>
+<line id="e007" data-step="4" x1="160.0000" y1="75.2704" x2="294.4000" y2="233.0432"/>
+<line id="e008" data-step="5" x1="294.4000" y1="233.0432" x2="25.6000" y2="233.0432"/>
+<line id="e009" data-step="6" x1="160.0000" y1="75.2704" x2="160.0000" y2="233.0432"/>
+<line id="e010" data-step="7" x1="160.0000" y1="233.0432" x2="92.8000" y2="154.1568"/>
+<line id="e011" data-step="8" x1="160.0000" y1="233.0432" x2="227.2000" y2="154.1568"/>
+<line id="e012" data-step="9" x1="43.1296" y1="233.0432" x2="43.1296" y2="291.4784"/>
+<line id="e013" data-step="10" x1="276.8704" y1="233.0432" x2="276.8704" y2="291.4784"/>
+</g>
+<circle id="s001" data-step="3" cx="25.6000" cy="233.0432" r="2.150" fill="#faf1e2"/>
+<circle id="s002" data-step="1" cx="160.0000" cy="75.2704" r="3.117" fill="#faf1e2"/>
+<circle id="s003" data-step="4" cx="294.4000" cy="233.0432" r="2.580" fill="#faf1e2"/>
+<circle id="s004" data-step="6" cx="160.0000" cy="233.0432" r="3.117" fill="#faf1e2"/>
+<circle id="s005" data-step="7" cx="92.8000" cy="154.1568" r="2.408" fill="#faf1e2"/>
+<circle id="s006" data-step="8" cx="227.2000" cy="154.1568" r="2.322" fill="#faf1e2"/>
+<circle id="s007" data-step="9" cx="43.1296" cy="233.0432" r="2.236" fill="#faf1e2"/>
+<circle id="s008" data-step="9" cx="43.1296" cy="291.4784" r="2.150" fill="#faf1e2"/>
+<circle id="s009" data-step="10" cx="276.8704" cy="233.0432" r="2.666" fill="#faf1e2"/>
+<circle id="s010" data-step="10" cx="276.8704" cy="291.4784" r="2.580" fill="#faf1e2"/>
+<circle cx="160.0000" cy="28.5216" r="8" fill="none" stroke="#ffe9b5" opacity=".72" data-step="1"/>
+<circle id="s011" data-step="1" cx="160.0000" cy="28.5216" r="5.590" fill="#ffe9b5"/>
+<circle id="s012" data-step="1" cx="160.0000" cy="46.0512" r="2.408" fill="#faf1e2"/>
+<circle id="s013" data-step="1" cx="139.5488" cy="31.4432" r="2.322" fill="#faf1e2"/>
+<circle id="s014" data-step="2" cx="180.4512" cy="31.4432" r="2.236" fill="#faf1e2"/>
+<circle id="s015" data-step="2" cx="160.0000" cy="60.6624" r="2.150" fill="#faf1e2"/>
+<circle id="s016" data-step="2" cx="142.4704" cy="51.8944" r="2.666" fill="#faf1e2"/>
+<circle id="s017" data-step="2" cx="177.5296" cy="51.8944" r="2.580" fill="#faf1e2"/>
+</svg>

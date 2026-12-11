@@ -1,0 +1,23 @@
+{
+  "title": "Météo capricieuse",
+  "identity": "Bleu de bulletin et rose d'averse. Un ciel qui n'écoute aucune prévision : chaque phénomène porte un accessoire qu'il n'aurait jamais dû avoir, posé bien au centre comme sur une carte de présentatrice.",
+  "colors": [
+    "#9fc4ff",
+    "#ffa3c4"
+  ],
+  "constellations": [
+    "C03-A10-K01",
+    "C03-A10-K02",
+    "C03-A10-K03",
+    "C03-A10-K04",
+    "C03-A10-K05",
+    "C03-A10-K06",
+    "C03-A10-K07",
+    "C03-A10-K08",
+    "C03-A10-K09",
+    "C03-A10-K10"
+  ],
+  "id": "C03-A10",
+  "order": 10,
+  "playOrder": 9
+}

@@ -16,6 +16,87 @@ Keyboard disclosure checks and existing support/preview actions remain. The
 rule, learning step, badge eligibility, input gesture or player-facing gameplay
 navigation changes; onboarding adaptation is not required.
 
+## Localisation #754
+
+The optional introduction, installed-app welcome and coach for the first two quests read from `src/ui/locales/{fr,en}/`. The learning engine supplies steps and allowed cells, and `src/ui/learning-copy.js` supplies their text. Chrome fixtures exercise the English onboarding through the public game entry point. The installed-app welcome keeps matching French text in the HTML shell so its actions retain labels if HTML and JavaScript load from different releases. Board controls, attempt prompts, cell labels and the rules dialog also read from the FR/EN board catalogues. The rules dialog retains its French labels in the HTML shell. Its teaching sequence, gestures and assistance penalties are identical in both languages.
+
+To prepare an additional locale, use the French domain catalogue as a template, keep the same semantic keys and placeholder names, then register the canonical BCP 47 code, native name, availability, fallback and statically imported messages in `src/ui/i18n.js`. Use `t(key, params)` for complete messages and plural forms keyed by `Intl.PluralRules` categories with an `other` form. Use the translator’s number and date formatters for display. The French catalogue provides missing copy. Diagnostics report the key and locale. Player names and other user-provided values remain intact when inserted as parameters.
+
+The service worker follows the static imports to cache the French and English catalogues. The French introduction keeps its existing timing, entry choices and accessibility. Guarded teaching steps begin in the game after the introduction.
+
+The public discovery and rules pages, constellation guide and directory, legal
+pages, credits and install manifests have FR, EN and ES editions. The manifests
+share one application ID. The FR, EN and ES catalogues are available offline via
+the existing static import cache.
+
+The language selector in Mon espace changes the language without rebuilding the
+board or restarting the attempt. The choice saved to the Lumen account takes
+priority. With no explicit choice, Android 13+ uses the language selected for
+Lumen, then the first supported system language. Earlier versions pass the
+first supported system locale. Web and installed PWA use the ordered browser
+languages and fall back to French. The Android launcher passes its display hint
+in the URL fragment and preserves existing fragments. Detected languages only
+affect the local display.
+
+The Lumen signup and recovery function localises HTML, text and subjects. The
+Stripe Checkout function localises seller copy and receipts. Runtime activation
+follows the Edge deployment process. Play Console metadata is maintained
+independently of the web release.
+
+### Header and « Mon espace » (#959)
+
+- **V2 header** (#1177) places Contact support immediately before Sound, Notifications and My space. The shortcut opens the existing feedback form directly and restores focus to its button on close.
+- **My space** keeps session and sync status, sign-in and sync retry at the top. Account, Preferences, Help and support, Data and privacy, and About open exclusively and start folded on every visit. Share follows the sections. Administration and test tools retain their own access checks.
+- **Help and support** contains the same contact form, existing report tracking and the rules. Guests read replies on the device used to send their report.
+- **Explanations:** tips (`src/ui/toggletip.js`), never paragraphs next to actions.
+  - A tip opens by tap, Enter or Space and is announced as a status.
+  - Escape closes the tip first, then the menu; focus returns to the button that opened it.
+- **Help:** the rules come first; gestures and timer sit in a folded section; learning replays stay available.
+
+### Spanish (#945)
+
+`src/ui/locales/es/` mirrors every French domain (1 387 keys, same keys,
+placeholders and plural shapes; ordinals use the Spanish rule « 1.º »). Neutral
+international Spanish with « tú », Spanish punctuation (¿ ¡), no regional slang.
+The `es` registry entry stays `enabled: false` until the activation lot; while
+disabled, Spanish devices keep the French fallback. Player nicknames, IDs and
+protocol values (`SUPPRIMER` for account deletion) are never translated.
+
+| FR | EN | ES |
+|---|---|---|
+| Gardien | Guardian | Guardián |
+| territoire | territory | territorio |
+| case écartée / cercle (#1241, plus « croix ») | excluded cell / circle | casilla descartada / círculo |
+| Marquage auto | Auto-marking | Marcado automático |
+| quête | quest | misión |
+| aventure · constellation | adventure · constellation | aventura · constelación |
+| Mon ciel | My Sky | Mi cielo |
+| Indice · Vérifier · Contrôle guidé | Hint · Check · guided check | Pista · Comprobar · Control guiado |
+| chrono · temps officiel · pénalité | timer · official time · penalty | cronómetro · tiempo oficial · penalización |
+| tentative (qualifiante) | (qualifying) attempt | intento (clasificatorio) |
+| Autonomie · Rapidité · Sans erreur · Maîtrise | Independence · Speed · Flawless · Mastery | Autonomía · Rapidez · Sin errores · Maestría |
+| Éclats · Série de lumière | Shards · Light Streak | Fragmentos · Racha de luz |
+| défi · Défi du jour | challenge · Daily Challenge | reto · Reto del día |
+| classement · record | ranking · record | clasificación · récord |
+| ami · cercle · pseudo | friend · circle · nickname | amigo · círculo · apodo |
+| compte · boutique | account · shop | cuenta · tienda |
+
+Choices to confirm in acceptance: « misión » for quête (rather than « búsqueda »);
+« reto » rather than « desafío »; « apodo » rather than « seudónimo »; the masculine
+generic for « creador » / « amigo » where French uses inclusive « ·e » (Spanish
+neutral rewordings are used when natural); constellation names follow the usual
+Spanish IAU names (Escorpio, Ofiuco, Vulpécula, Can Mayor…).
+
+### Maintaining the translations
+
+Add or edit the French and English entries in the same PR. Keep messages complete and preserve the named variables in each plural form. Format the data at render time. Player nicknames, quest IDs, scores and reward state keep their existing meaning and ownership.
+
+Run `node scripts/i18n-audit.mjs --review <key>` after checking the pair in context. The record binds the review to both texts. Editing either catalogue invalidates the record for that key. Run `npm run i18n:check` before committing. The CI rejects missing keys, invalid plurals, inconsistent variables and visible copy newly detected outside a catalogue.
+
+Run `node scripts/i18n-audit.mjs --list` for the current migration inventory. The inventory scans the game HTML shell and JavaScript in the UI, game, campaign, privacy and landing modules. Migrate confirmed player copy to a semantic key and run `node scripts/i18n-audit.mjs --prune` to remove cleared entries. CI compares the historical inventory with the target branch to prevent it from growing.
+
+The scan follows common text destinations and can flag technical strings or miss text assembled at runtime. Exercise player journeys in both languages, including smaller screens. Static public pages, native resources, Play copy and server-generated e-mails and notifications need checks in their own release paths.
+
 ## Optional first welcome and story — #532
 
 A fresh local campaign opens a celestial welcome with the existing LUMEN brand,
@@ -279,7 +360,80 @@ The intended progression:
 
 Quest 1 uses the same board, cell marks, controls and input handlers as ordinary play. A compact contextual bubble stays outside the board and normal action buttons. Spotlight the central singleton for the first Guardian, then whole territories for subsequent deductions. Dim unrelated cells gently; ignore unrelated taps. Keep guidance through the fifth Guardian with increasingly shorter prompts, as requested for issue #57.
 
-The player marks exclusions manually. Row, column and diagonal neighbors are taught separately; introduce the real touch/mouse drag only after the second Guardian. There are no tutorial Next/Previous buttons or automated marking animations. Quest 2 guides a first singleton placement, then requires practicing the real mouse/touch drag across its first row before free play with dismissible advice at the first actual need and a short Mon ciel tour. The shared responsive board sizing on short mobile screens reserves room for advice while retaining visible controls and avoiding scroll. Reduced-motion preferences suppress coach transitions.
+The player marks exclusions manually. Row, column and corner neighbors are taught separately, in that order, for every Guardian (#1241; territory leftovers are a further separate step); introduce the real touch/mouse drag only after the second Guardian. There are no tutorial Next/Previous buttons or automated marking animations. Quest 2 guides a first singleton placement, then requires practicing the real mouse/touch drag across its first row before free play with dismissible advice at the first actual need and a short Mon ciel tour. The shared responsive board sizing on short mobile screens reserves room for advice while retaining visible controls and avoiding scroll. Reduced-motion preferences suppress coach transitions.
+
+## In-game confirmations — #921
+Player decisions never use the browser's native `alert`/`confirm`/`prompt` (on
+Android they read « lumen.nopuna.fr indique », often in the wrong language). They
+use the shared Lumen dialog (`src/ui/lumen-dialog.js`): a title asking the
+question, one sentence stating the consequence, a safe action that has focus
+(« Continuer à jouer », « Garder dans mes amis ») and an explicit action named
+after what happens (« Recommencer », « Retirer »). Escape, the backdrop and the
+system Back gesture cancel; Tab stays in the dialog; focus returns to the button
+that opened it. Copy speaks with « tu », never blames, and never hides a
+consequence (the grid reset still states that time, hints and mistakes count).
+
+Inventory (2026-11-21): grid reset, friend removal, QA progress reset (internal)
+and Abandonner (#908, same component, unchanged copy). No `alert`, `prompt` or
+`beforeunload` prompt exists. Information and real errors keep their inline
+status lines; Google Play « aucun droit pour cet achat » is a separate issue.
+## Contextual hints — #1084 (V2)
+Two hints at most, one at a time, never over the grid, a victory or a dialog, shown once
+per account (intro flags `badgesHintSeen`, `dailyHintSeen`, monotonic, no reward):
+1. **Badges**: in a constellation detail once a quest is solved, under « Badges ⓘ »;
+   closed by ✕ or by opening the badge rules.
+2. **Daily challenge**: on Mon ciel or the Jouer home while today's challenge is still to
+   play (the Défis dot), above the Défis tab; closed by ✕ or by touching Défis.
+A tip is non-modal: taps go through it to what it covers, only ✕ is interactive. The
+tutorial is unchanged.
+
+## Reward hierarchy — #1086 (V2)
+From strongest to most discreet: a mastered constellation is the only full-screen gold
+moment (#627); a new record is the only gold element of the result block, static (no
+animation of its own); a badge earned in this run pulses once (#682), already-held badges
+stay calm; a star lights in the constellation drawing and reads as progress (cyan, never
+gold); Mon ciel progress is cyan and its percentage turns gold only for a mastered
+constellation. One strong animation per screen, no blocking wait, and reduced motion
+replaces pulses with an instant state change.
+
+## Badges readable without colour — #1123
+The app declares its dark theme (`<meta name="color-scheme" content="dark">` before the
+stylesheets and `color-scheme: dark` on `:root`; `theme-color` unchanged) so browsers
+such as Samsung Internet with dark sites do not lighten it. This does not stop every
+forced recolouring, so in the V2 constellation detail the badge state never relies on
+colour: earned = filled medallion with a solid edge, missing = hollow medallion with a
+dotted edge, the pictogram readable in both, 22 px, four on one line from 320 px, same
+order and accessible labels. No user-agent detection, accessibility settings untouched.
+
+## Menus pause the quest — #925
+Opening a top menu (Social, Account, Help, Report, Share, their sub-panels including
+« Mes cercles ») or an
+in-game confirmation during a quest uses the Pause button's own mechanism: the
+grid disappears behind the opaque attempt mask and is inert, the official clock
+stops. Closing the last menu brings the grid back and restarts the clock once.
+A grid the player had paused stays paused; after leaving the app it waits for an
+explicit resume. One-shot challenges and the Défi du jour already allow the pause
+button, so no exception applies. Mon ciel is a navigation, not a menu: unchanged.
+In the shipped V2 (#1115), the bottom-bar tabs (Mon ciel, Défis, Social) are
+navigations: leaving Jouer pauses the quest and it waits for Reprendre. Mon espace,
+the ••• menu (Règles), Signaler and « Partager Lumen » stay menus with the single
+resume above; the Mon espace share falls back to a dialog anchored to Mon espace.
+
+## Private circles — #929 (EPIC #928 V1)
+« Mes cercles » sits in the social hub after « Mes amis » (no new header icon);
+pending invitations join the hub's badge. One modal: my circles and received
+invitations, then a circle's members, its private ranking (quest selector, podium
+of 3, my place, members without a time) and, for its owner, invitations (friends
+only), private links (7 days, revocable, shown once — with a manual copy when the
+device can neither share nor copy), renaming and deletion. Leaving, deleting and
+removing a member are confirmed with the Lumen dialog (#921) and state that
+official times never change. A `?circle=` link shows who invites, the circle name
+and size, and what members will see before joining; the token leaves the address
+once used or declined. Guests see why an account is needed. Empty states explain
+what to do next; offline errors offer a retry. Only nicknames are shown, never an
+e-mail. Minors: no free-text messaging, no public circle, invitations only from
+accepted friends or a private link, leave at any time, owner can remove a member.
+Opening circles during a quest pauses it (#925).
 
 ## Error UX
 No lives system. When guidance is active, illegal/conflicting Guardian reasoning should identify the relevant rule and source cells. A correction should be persistent enough to be understood rather than disappearing on an accidental outside tap.
@@ -297,6 +451,14 @@ Every constellation, including canonical-only entries such as Dauphin, uses the 
 
 Selecting an unlocked constellation opens its detail in the same sheet: quests, performance badges and stars, with a **Toutes les constellations** back button. Touching a completed quest opens its **bilan** (#695): the read-only review described under the victory screen. Its « ↻ Rejouer » keeps the previous replay behavior, including the badge cooldown dialog. Mes défis stays reachable from the main sheet. Keyboard navigation is contained in the modal, Escape closes the appropriate notice/sheet, and notices restore focus. Long current-quest labels truncate on mobile so Mon ciel remains reachable.
 
+Fiches des constellations (#853). An independent information button on each
+overview card and beside the constellation name in its detail opens the same
+modal. Closing with the explicit button or Escape returns keyboard focus to the
+trigger. The selector inside the modal gives offline access to all educational
+entries, including those in locked Adventures. Reading a fiche does not open a
+constellation or grant access to its quests. (#1115 lot 7: the dead introductory
+sky tour that used to hide these controls is gone.)
+
 Browsing and progression are separate: opening Mon ciel from a board or its victory returns to that played quest's Adventure, constellation and page. Its stable constellation identity takes priority over a dormant legacy index or an earlier browsing choice. Explicit teaching destinations remain supported. Consulting a previous Adventure does not change the board, current attempt, unlocked quest or rewards. A refreshed access model must invalidate an inaccessible viewed Adventure and return to an accessible view. Browsing preference is intentionally not persisted across reloads.
 
 The first guided visit after quest 2 now teaches five real zones in order: Ciels/Aventures, constellations, quests, performances, constellation drawing. Each step reveals the corresponding overview/detail pane. The first tour cannot be skipped by closing the sheet or touching the backdrop; only its final step offers **Jouer la quête 3**.
@@ -307,7 +469,7 @@ Finishing an Adventure shows a brief summary of its constellations, stars and ea
 Victory should feel meaningful: quest accomplishment, stars and constellation reveal/milestones. The sky/constellation is the long-term progress visualization, not a collection of legacy rank names.
 
 ## PWA/share friction
-Do not ask for installation before the player has experienced value. Current threshold (`maybeOfferInstall`) is after 12 solved quests, outside onboarding, the account gate and other dialogs, at most once a week after « Plus tard ». Exception (#748): a visitor who chose « Installer sur mon téléphone » or scanned the QR code on `decouvrir.html` arrives with `?install=1`. The request is removed from the URL before the first-visit welcome reads it. The sheet is offered once, right after that welcome, with the native prompt or the exact manual steps (iPhone: Partager → Sur l’écran d’accueil; otherwise menu ⋮). It stays tappable during the scripted tutorial. Do not re-prompt standalone installs. Share results should make the accomplishment understandable outside the app and retain referral attribution.
+Do not ask for installation before the player has experienced value. Current threshold (`maybeOfferInstall`) is after 12 solved quests, outside onboarding, the account gate and other dialogs, at most once a week after « Plus tard ». Exception (#748): a visitor who chose « Installer sur mon téléphone » or scanned the QR code on `decouvrir.html` arrives with `?install=1`. The request is removed from the URL before the first-visit welcome reads it. The sheet is offered once, right after that welcome, with the native prompt or the exact manual steps (iPhone: Partager → Sur l’écran d’accueil; otherwise menu ⋮). It stays tappable during the scripted tutorial. Do not re-prompt standalone installs. The account menu offers « Inviter des amis » to guests and signed-in players. « Partager ma réussite » is available on the confirmed victory screen alongside the separate challenge action. Both share the public discovery page, with a copy and manual selection fallback. They are optional and do not introduce a learning milestone. See the [sharing audit and release checks](marketing/PARTAGE_LUMEN.md).
 
 ## Performance perception
 Touch interaction should feel immediate. Full board rerenders during drag are specifically prohibited because they create unnecessary mobile work and visual instability. Performance tests around cell and board painting protect this.
@@ -321,7 +483,7 @@ Detailed rules are available through “? Revoir les règles” instead of a per
 
 ## One responsive game UI
 
-Lumen uses one game DOM, one game state and one set of gameplay handlers across phones, tablets and desktop. **Since #749 there is also one layout:** computers and tablets show the phone layout in a centered column of at most 520 px. The board grows up to the column width but leaves room for the header and actions on short screens; « Mon ciel » stays in the same column. There is no left journey workspace, no right message workspace, and no 3×2 constellation page. CSS keeps a single wide-screen block (`@media (min-width:701px)`, the #749 column). Phone width conditions apply at every width, except the rules for landscape phones. Do not reintroduce desktop-only layout rules without a product decision.
+Lumen uses one game DOM, one game state and one set of gameplay handlers across phones, tablets and desktop. **Since #749 there is also one layout:** computers and tablets show the phone layout in a centered column of at most 520 px. The board grows up to the column width but leaves room for the header and actions on short screens; « Mon ciel » stays in the same column, except its V2 overview (#1165, product decision): from about 750 px of window width the overview is one page-wide scroller whose banner, filter and cards share a centred column as wide as the bottom bar (three cards a row), wider on large screens (four cards from about 1 750 px); the constellation detail, the board and the phone layout are unchanged. There is no left journey workspace, no right message workspace, and no 3×2 constellation page. CSS keeps a single wide-screen block (`@media (min-width:701px)`, the #749 column). Phone width conditions apply at every width, except the rules for landscape phones. Do not reintroduce desktop-only layout rules without a product decision.
 
 JavaScript must not re-parent gameplay or progression components based on viewport width. A breakpoint may change presentation, but not which implementation is active. Interaction differences must be capability-driven: for example, drag-to-exclude is implemented with Pointer Events and ignores mouse pointers rather than assuming that a narrow viewport is touch-capable.
 
@@ -329,16 +491,90 @@ Do not introduce parallel `MobileX` / `DesktopX` gameplay components. If a compa
 
 ## Social challenge UX
 
+**Espace social (#898, Lot 4).** (V1 history: since #1115 lot 7 the V2 Social tab
+opens this panel directly and `#openSocial` is gone.) One 👥 icon at the top right of the game header
+(`#openSocial`, accessible name « Espace social », `aria-expanded`) opens a single
+panel with, in order: Défi du jour (only when #882 reports it available), Mes
+défis, Classements, Mes amis, Notifications, Inviter des amis. The panel only
+routes to existing screens; it never opens by itself and nothing animates. One
+global badge adds the two validated #35 counters (pending friend requests and
+received friend challenges; unread link-challenge results), which now sit inside
+the panel rows, so nothing is counted twice. « Classements » keeps the quest
+rankings (#638, opened from a completed quest in Mon ciel) apart from the Défi du
+jour rankings (général / mes amis). The Défi du jour keeps its direct entry in
+« Mes quêtes ». Guests keep link challenges and the invitation and read why
+friends and notifications need an account. Copy lives in the `social.*` domain
+(`src/ui/locales/{fr,en}/social.js`, reviewed by `i18n-audit.mjs`). Captures:
+`docs/validation/social-hub-*.png`.
+
+**Notifications (#898 PR B).** In-app only, no push, no toast, never during a
+grid: the « Notifications » row lists, newest first, a friend request received,
+a friend challenge received, a result available on one of my challenges and a
+friend request accepted. Each row opens its screen directly (Mes amis, the
+challenge link, or Mes défis focused on that challenge). Rows carry « Nouveau »
+until viewed (kept highlighted during that viewing) and « À traiter » while an
+action is pending. The global badge stays the #35 counters plus only the
+acceptances not seen yet, so nothing is counted twice. Offline, the last known
+list stays visible with a short notice; reconnection refreshes it.
+
+**Readable duels (#896).** Every finished duel shows, right in the list, « Défi
+contre {pseudo} », « Mon temps » and the opponent's time, then one verdict: « Tu
+as gagné ! », « {pseudo} a gagné » or « Égalité », with the gap (« 14 secondes
+d’avance / de retard ») or the autonomy reason. The verdict is the existing
+#18/#35 rule (autonomy first, then time) and is computed **only when both
+performances are terminal**; otherwise the row states « En attente de… », « …
+relève le défi », « À toi de jouer », « … a abandonné » or « Comparaison
+indisponible », never a winner. « Voir le duel » opens one card (verdict and both
+times first, two balanced players, a small crown on the winner, no animation)
+with « Fermer » and, for my own challenge, « Copier le lien ». Participation
+actions read « Relever le défi » / « Reprendre »; « Voir tous mes défis »
+replaces « Mes défis par lien ». Notes stay honest: qualifying-replay reference
+(#889), an opponent who already knew the grid, original grid version (#887).
+Copy: `duel.*` (FR/EN). Captures: `docs/validation/duel-*.png` (before:
+`duel-before-*`).
+
+**Compact « Mes défis » (#896, recette 21/11/2026).** The list is for scanning; the detail card (unchanged) is for reading.
+- The quest is named once per challenge. Each player gets one compact line: verdict icon and sentence, with « Voir le duel » as the only main action (44 px).
+- Below it, for a finished comparable duel, « Toi 1:24 · Loutre 1:38 · 14 s d’avance ». For an unfinished one, only my own time, never a `0:00`.
+- No reference line, participant count or context notes in the list (still in the card).
+- Sharing (« Copier le lien », « Envoyer à un ami ») sits behind a discreet « Partager ▾ » menu in the card head, available even for a pending challenge.
+- Implemented in `renderMyChallenges` only (`.challenge-compact` styles). `renderDuelRow` (shared with « Amis et défis ») and `renderDuelCard` are untouched.
+- Captures: `duel-list-{320,360,390,1440}`, `duel-list-multi-360`, `duel-list-share-360` (before: `duel-before-compact-list-*`).
+
+« Amis et défis » (#35, row « Mes amis » of the panel) stays an optional screen,
+never on the game screen and never inside a grid. Guests see why friends need an account and
+keep playing link challenges. Friends are found by full or partial nickname
+(#972: « Rechercher » or Enter, 3 letters/digits minimum, case and accents
+ignored, 8 compact rows with Ajouter / Accepter / Demande envoyée / Ami, « Voir
+plus » up to 24 results; one request per submitted search, never while typing); « Envoyer à un
+ami » appears in the challenge share dialog and on each « Mes défis » row. Statuses
+read « En attente / Commencé / Terminé / Abandonné ». The four intents stay
+distinct: Partager (show an achievement), Défier (play this grid), Inviter
+(discover Lumen), Ajouter un ami (persistent relation).
+
+The « Défi du jour » (#882) has its own recognisable skin — deep night-sky
+blue/violet background with static stars, a gold « Défi du jour · date ·
+1 tentative officielle » banner above the grid and a gold frame around it — while
+the grid itself (cells, Guardians, territories, marks, hints, errors) keeps the
+campaign look and meaning. No permanent animation, no badge promise in this mode,
+« Continuer » stays the primary action of its result. Details and captures:
+[DAILY_CHALLENGE.md](DAILY_CHALLENGE.md).
+
 Keep the challenge loop celestial and performance-led, not leaderboard-heavy. Before play, show who sent the challenge and the one-attempt rule, but hide the sender's time/badges. After play, reveal both performances side by side and describe differences factually.
 
-A remarkable first-play Mastery deserves stronger visual emphasis around “Défier”, while “Quête suivante” remains the primary campaign continuation for an ordinary first completion. Do not turn replay Mastery into a challenge CTA.
+A remarkable Mastery on a qualifying run deserves stronger visual emphasis around “Défier”, while “Quête suivante” remains the primary campaign continuation. Since #889 a qualifying replay may challenge; its wording never claims a first try (« Maîtrise en rejeu qualifiant ») and the reference shows « Rejeu qualifiant ».
 
 The current social RPC protocol supports historical numeric quest identities.
 For a first victory on a canonical-only quest, show the challenge action disabled
 with “Les défis sont disponibles uniquement sur les quêtes historiques.” This
 existing limit is explicit, not a Mastery requirement. Do not substitute the new
-visible ordinal for a historical grid identity. Replays hide the action and explain
-the first-success rule, including old saves without performance metadata.
+visible ordinal for a historical grid identity. A replay inside the qualification
+cooldown hides the action and explains it (« Défier demande une tentative
+qualifiante… Réessaie dans N min »); a qualifying replay, including an old save
+without performance metadata, may challenge (#889). On a constellation/Adventure scene at
+heights up to 700 px, « Partager ma réussite » shares the 38 px height of the other
+celestial actions and the card spacing tightens, so « Défier » + « Partager » still
+fit without scrolling at 360×640 (#705).
 Repeated activation while creating a link sends one request; reopening that
 victory's sharing flow reuses its link and never awards campaign rewards again.
 Sharing leaves the victory behind the dialog, including at an Adventure boundary;
@@ -351,7 +587,7 @@ Enter/Space retain native button activation. Long future labels wrap inside the
 rail rather than requiring smaller fonts. Opening Mon ciel keeps its existing
 destination based on the active quest.
 
-“Mes défis” belongs under Mon ciel. New results use a small unread indicator. Push permission must be requested contextually (“Préviens-moi quand quelqu'un relève mes défis”), never as an unexplained first-launch permission prompt.
+“Mes défis” belongs to the Espace social panel (#898). New results use a small unread indicator. Push permission must be requested contextually (“Préviens-moi quand quelqu'un relève mes défis”), never as an unexplained first-launch permission prompt.
 
 
 ### Fluid onboarding (#569 / #576, product decision 25 October 2026)
@@ -389,7 +625,9 @@ Milestone dialogs must respect `hidden` even when their visible layout uses `dis
 ### Sans erreur feedback rule
 Sans erreur must never become an implicit correctness assistant. A wrong Guardian may be tracked internally as pending, but the UI must not change its color, sound, message, haptics or badge-state indicator. If the player removes or immediately undoes that Guardian before another logical board mutation, the pending error disappears. Otherwise it becomes a committed error for that badge run.
 
-Campaign/replay Reset deliberately gives the player a fresh badge run and restarts its timer/assistance/error state. Social challenge Reset is different: the challenge remains the same one-shot attempt and keeps elapsed time, assistance and committed errors.
+Reset is a game action: a small ↺ icon button first in the command row under the grid (#858), narrower than Annuler, Vérifier and Indice, with the accessible name « Réinitialiser la grille »; the header keeps only technical controls. It only clears the placements, in every mode (#851): elapsed time, assistance and committed errors stay counted, as stated by its confirmation. « Rejouer » is the only fresh run. On the result screen, the private record and the best ranked time are shown side by side when they differ (« Record personnel : 0:54 · Meilleur temps classé : 1:11 »), with the current run's proven status: confirmed, not better than the ranked best, outside the 15-minute window, not qualifying, or pending. No cause is invented.
+
+On a short landscape screen (height ≤ 500 px, e.g. iPhone Safari with its bars) the game uses two columns: information and controls on the left, the grid on the right, sized to the real height (#830).
 
 
 ## End-of-campaign celebration
@@ -404,9 +642,52 @@ badges. No second finale opens after the player chooses an action.
 
 After the mail service accepts sign-up, announce the confirmation in the live status and tell the player to check their inbox and spam folder. A pending or rejected request keeps the form visible with its own feedback. Keep one submission in flight when the player changes tabs or closes the dialog. Confirmation does not imply mail delivery or a cloud save. A separate resend would need a dedicated provider operation under the existing server limits.
 
+### E-mail link verdict (#820)
+
+After an e-mail link, show one full-screen verdict. Success says « Adresse
+e-mail confirmée ! Ton compte Lumen est prêt. » with « Continuer mon aventure »
+when signed in, otherwise « Se connecter ». An expired, reused or invalid link
+says « Ce lien n’est plus valide » and offers sign-in or a new recovery link;
+it never mentions success. Recovery failures name the cause (rate limit,
+network, unconfirmed sending) with the same copy for unknown addresses.
+
+A recovery link opens its own full-screen step: « Choisis ton nouveau mot de
+passe », « Ton lien de réinitialisation a été vérifié », fields « Nouveau mot de
+passe » and « Confirmer le mot de passe », button « Enregistrer mon nouveau mot de
+passe » and a quiet « Plus tard ». Errors appear under the fields without
+clearing them. Success reads « Mot de passe modifié ! » and stays on screen until
+the player continues or signs in.
+
+### Installed app first opening (#832)
+
+An installed app opened on empty storage asks first: « J’ai déjà joué —
+Retrouver ma progression » (primary, sign-in) or « Commencer une nouvelle
+aventure » (secondary, confirmed by a second tap). A folded help explains the
+five steps for a Safari guest without promising automatic recovery. An iOS
+guest's install sheet warns to create an account and sync first, with « Créer
+un compte d’abord », never blocking the install. Loading copy is « Chargement
+de ton ciel… ».
+
 ### Adventure offer and progress (#811)
 
 Inside « Le savais-tu ? », give the 100% mastery rule and the remaining work on separate lines. Show only the measures that remain. If the profile is loading or unavailable, explain the status without showing counts. Once both measures reach zero, offer the existing sign-in or server verification action. A verified mastery entitlement confirms that free access is available. Keep the paid options separate and retain the existing height limit of the mobile notice.
+
+### Full adventure mastery celebration (#886)
+
+Only the first real crossing to full mastery (`adventure-mastery`,
+`campaign-mastery`; an adventure end reached at the same time is merged into it)
+plays the golden variant; refresh, review, sync and later visits never replay it.
+The admin preview uses the same scene. Sequence (≈ 6–8 s for ten constellations):
+each constellation of the adventure appears large and alone, its lines drawn in
+gold (step 260–700 ms, adapted to the count); the parade fades into the existing
+mosaic, which gathers with a golden wave and a few discrete sparks; title,
+valorising message (« Chaque étoile brille : tu as maîtrisé chaque quête, jusqu’au dernier badge. »),
+statistics, badges and podium are revealed in place, without layout jump. The
+recap keeps golden lines and labels (Mon ciel keeps its cyan lines, #519).
+A first tap/click accelerates; a second tap, « Passer », Escape or Enter skips.
+Reduced motion: no parade, final golden mosaic at once. Transform/opacity only,
+a single filtered SVG at a time for Android. No score, badge, record, ranking or
+synchronised data changes.
 
 ### Celestial milestones and progressive mastery (#575 / #519)
 
@@ -570,6 +851,13 @@ Le podium apparaît dès la fin de l’animation des badges (#794). Le toucher
 et le clavier peuvent accélérer cette transition. Les animations du ciel
 continuent dans le même écran. La lecture du classement peut commencer en
 parallèle. Si elle est encore en cours, l’emplacement indique son chargement.
+#984 : tant que la capture de la victoire attend le serveur, le même emplacement
+dit « Synchronisation en cours… Ton résultat est conservé » (`data-sync` =
+`syncing` ou `retrying`), sans rang. Hors ligne : attente du réseau (`offline`).
+« La synchronisation n’aboutit pas encore… » (`failed`) n’apparaît qu’après trois
+échecs consécutifs (une relance rapide à 5 s puis le réveil existant de 30 s,
+aucun nouveau polling). Le podium remplace l’attente dès la confirmation, sans
+réouvrir l’écran.
 Le rang personnel, le motif de non-classement et l’explication du défi suivent
 le podium dans le flux. La hauteur s’adapte aux textes longs et au zoom.
 Podium à trois marches 2–1–3 de hauteurs décroissantes 1 > 2 > 3 ; seule la
@@ -617,7 +905,7 @@ sa composition finale, mais en **lecture seule** et **sans aucun effet** :
 
 Seuls « ↻ Rejouer » (entrée de rejeu existante, délai des badges compris) et
 « ✦ Mon ciel » (refermer) sont proposés : ni « Quête suivante » ni « Défier »,
-puisqu'un défi fige une première réussite. Rien n'est écrit (`src/ui/quest-review.js`). Les égalités et l'ordre déterministe restent calculés sur tous
+puisqu'un défi naît d'une tentative qualifiante jouée, pas d'une consultation. Rien n'est écrit (`src/ui/quest-review.js`). Les égalités et l'ordre déterministe restent calculés sur tous
 les scores côté serveur. Aucun défilement de liste ou de page.
 
 Les profils « Écho … » portent toujours une mention « Écho virtuel » pour les lecteurs d’écran. Leurs temps fixes sont
@@ -682,12 +970,25 @@ colonnes ; podium, résultat et page ne défilent pas. Le choix de participation
 le pseudo unique se gèrent depuis Compte. L'étape Découvrir Mon ciel en quête 2
 et les enseignements des badges gardent leurs destinations et conditions.
 
-Changement de compte (#711) : tant que la progression du compte qui vient de se connecter n’est pas installée, un écran plein « Changement de compte — Chargement de la progression de ce compte… » remplace l’application ; on ne voit ni ne joue jamais la progression du compte précédent. Hors ligne ou en cas d’échec, il explique la situation et propose « Réessayer » et « Se déconnecter ». Animation coupée en mouvement réduit.
+Changement de compte (#711) : tant que la progression du compte qui vient de se connecter n’est pas installée, un écran plein « Changement de compte — Chargement de la progression de ce compte… » remplace l’application ; on ne voit ni ne joue jamais la progression du compte précédent. Hors ligne ou en cas d’échec, il explique la situation et propose « Réessayer » et « Se déconnecter ». Animation coupée en mouvement réduit. Écran de chargement V2 (#1187) : un ciel vivant sous le logo fixe (étoiles qui scintillent à des rythmes différents, points qui apparaissent et disparaissent, trois constellations qui se tracent puis s’estompent), en CSS seul, visible dès la première image, sans durée minimale, sans pourcentage ni texte technique ; en mouvement réduit le ciel est complet et immobile. Pendant un chargement normal, seul « Ton ciel s’éveille… » est affiché : « Se déconnecter » n’y figure plus (il reste dans Mon espace) et ne revient que dans l’état d’échec ou hors ligne, avec « Réessayer ».
 Après une déconnexion explicite, un écran neutre « Tu es déconnecté » (« Se connecter », « Créer un compte ») remplace la progression du dernier compte, y compris après un rechargement. La fenêtre de connexion s’ouvre au-dessus. Rien n’est effacé de l’appareil. Une session simplement expirée, le jeu hors ligne et un nouvel invité ne sont pas concernés. On ne propose pas de jouer en invité : ce mode utiliserait le même cache local que le compte précédent.
 
 Outil de test admin (#705) : le cockpit admin (« Outils de test ») propose « Aperçu : aventure pleinement maîtrisée ». Il ouvre la vraie célébration de maîtrise pour l’aventure de la quête en cours, sans défi proposé et sans rien écrire (progression, badges, tentative, sauvegarde). Il est refusé pendant une victoire ou une victoire en attente. Comme une vraie victoire finale, l’aperçu remplit lui-même le bloc de performance : meilleur temps enregistré de la quête en cours (ou « Pas encore de temps officiel… » en texte réduit), badges enregistrés et vrai classement de cette quête (podium compris), sans jamais reprendre l’état d’un écran précédent. Avec le podium, l’écran de maîtrise tient sans défilement en 360×640, 390×844 et 412×915 : sous 700 px de hauteur, podium compact (118 px), titre « Ta performance et ton classement » réservé aux lecteurs d’écran et panorama limité à 23 % de la hauteur.
 
-## Offre d'une aventure verrouillée (#731)
+## Offre d'une aventure verrouillée (#731, #1029)
+
+Le panneau présente « Tout le ciel » au-dessus de l’achat unitaire quand
+cette offre est disponible. Les quêtes, constellations et aventures
+supplémentaires sont calculées à partir des grilles livrées et des droits
+déjà acquis. Le prix affiché vient du catalogue Stripe ou de l’offre
+Google Play applicable. « Continuer gratuitement » ferme le panneau et
+ramène à Mon ciel. La voie de maîtrise, les CGV et la restauration Play
+restent accessibles.
+
+La progression d’achat utilise les achats confirmés existants. Le taux de
+conversion depuis la consultation de l’offre n’est pas mesurable avec les
+données actuelles, faute de mesure des consultations. La refonte ne
+déclenche aucune collecte supplémentaire.
 
 Dans la TWA Play, les prix viennent exclusivement de Google : « Chargement du
 prix… » pendant la requête, puis montant et devise localisés. Une erreur ou un
@@ -697,12 +998,12 @@ valide reste désactivé, y compris après le paiement d'une autre carte. Aucune
 redirection Stripe en cas d'échec Play. Voir le diagnostic dans `android/PLAY.md`.
 
 Toucher une aventure verrouillée (cadenas) dans Mon ciel ouvre la même fenêtre qu'avant, qui présente désormais l'offre au lieu de « déverrouillage annoncé plus tard » :
-- « Débloquer cette aventure · 1 € » et « Tout le vrai ciel · 5 € », avec « Tes achats à l'unité comptent : tu ne paieras jamais plus de 5 € au total ». Les boutons d'achat restent désactivés, avec la mention « Paiement bientôt disponible », jusqu'au branchement d'un fournisseur (#729, #730).
+- Les boutons d’achat restent désactivés si le fournisseur, le prix ou le contenu applicable est indisponible. Pour un compte qui possède déjà une partie du ciel, le serveur détermine l’offre qui reste disponible (#865).
 - Le chemin gratuit : « Gratuit : maîtrise « X » à 100 % (il te reste N quêtes et M badges) ». Ces chiffres viennent du catalogue et de `celestialScope`. Quand la maîtrise est atteinte, un bouton « Débloquer gratuitement » demande au serveur de vérifier (#728). Un invité est invité à se connecter.
 - « Sans pub, financé par les joueurs ✨ », avec « Pourquoi ? » qui déplie le texte du petit studio indépendant. La formulation exprime une intention, jamais une promesse d'absence de profit (#732).
 - Un verrou de constellation garde sa raison (quêtes précédentes) ; les sessions QA ne proposent jamais de créer un compte.
 - **Accord exprès avant de payer (#732)** : là où un achat peut démarrer (joueur connecté, paiement disponible), une case **jamais pré-cochée** « Je demande l’accès immédiat à mon achat et je renonce à mon droit de rétractation de 14 jours. » précède les boutons. Sans elle, toucher un bouton d’achat n’ouvre pas le paiement : un message invite à cocher la case et le focus y est placé. Un lien « Conditions générales de vente » (`/cgv.html`) reste visible sous l’offre dans tous les cas.
-- **Pas de bouton « Restaurer mes achats »** (décision du propriétaire, 17/11/2026, #730 ; remplace le bouton livré par #731). Un achat est un droit du compte : il réapparaît seul sur tout appareil connecté. Après chaque hydratation vérifiée, Lumen revérifie sans rien afficher les achats Google Play (dans l'application Play) et les paiements Stripe non encore réglés (sur le Web) ; les droits ne sont rechargés qu'après une confirmation du serveur.
+- **Restauration** : lors d’une hydratation vérifiée, Lumen revérifie les achats Google Play ou paiements Stripe en attente selon le canal. Les joueurs connectés dans l’application Play peuvent aussi demander une vérification depuis « Restaurer mes achats ». Les droits sont rechargés après confirmation du serveur.
 - **Remerciement après achat (#730)** : une fois l'achat confirmé par le serveur et les droits rechargés (jamais sur la seule URL de retour Stripe), une fenêtre « Merci pour ton soutien ✨ » nomme l'aventure débloquée (ou « Tout le vrai ciel »), rappelle que l'achat est lié au compte et retrouvé sur tous les appareils connectés, et explique en une phrase que les achats aident à financer l'hébergement et les prochaines aventures (une intention, jamais une promesse). Boutons « Explorer l'aventure » (ou « Explorer mon ciel ») et « Plus tard » ; Échap ou un toucher hors de la carte ferment la fenêtre.
 - **Entrée indépendante (#783)** : « Explorer l'aventure » ouvre le détail de sa première constellation. Une aventure possédée commence immédiatement ; ses propres quêtes restent séquentielles. Pendant le chargement des droits, Mon ciel indique « Vérification des droits… » ; une erreur indique des droits indisponibles, sans proposer un nouvel achat. L'apprentissage initial et les jalons existants restent inchangés.
 
@@ -734,3 +1035,243 @@ badges encore manquants de l’aventure précédente selon les règles de maîtr
 
 Impact onboarding : les apprentissages et leurs destinations restent valables ;
 la consultation latérale ajoute un raccourci sans changer les jalons ni les droits.
+
+## Boutique d'aventure (#863)
+
+Ordre : case d'accès immédiat / renonciation (avant les boutons, jamais pré-cochée),
+offres « Choisir » (aventure sélectionnée et son prix) puis « Tout débloquer » (une seule
+offre, celle du joueur, #865), état de l'achat, progression vers les 5 aventures, encart
+de déblocage gratuit, puis un pied compact : CGV et « Un achat n'apparaît pas ?
+Restaurer mes achats » (action secondaire, Google Play uniquement). Un clic sur un achat
+sans la case cochée n'ouvre aucun paiement : message rouge « Cochez cette case pour
+poursuivre votre achat. » sous la case (`role="alert"`, `aria-describedby`,
+`aria-invalid`, bordure en plus de la couleur), focus sur la case ; le message
+disparaît dès qu'elle est cochée. Aucun bandeau permanent de succès de restauration
+pendant le jeu.
+
+## Recette V2 du 30/11 : indice, fenêtres, son, langue, Défis
+- **Indice (#1098)** : en V2, un indice ouvert ne bloque plus la grille. Le premier appui
+  sur une case joue cette case et ferme l'indice dans le même geste, sans deuxième appui ni
+  déplacement de la grille ; règles et pénalités inchangées. La V1 garde sa fermeture
+  explicite.
+- **Fenêtres sous l'en-tête (#1094)** : en V2, les fenêtres `.social-overlay` (Mes amis,
+  défis, Ma semaine…) commencent sous l'en-tête fixe ; le titre et Fermer restent visibles.
+  Les confirmations, qui recouvrent l'en-tête, ne changent pas. La fermeture extérieure
+  reste celle de #1094.
+- **Menu ⋯ avant le premier geste (#1170)** : le menu de partie passe au-dessus du masque
+  « Touchez la grille pour commencer ». L'ouvrir, consulter « Aide et règles » ou le fermer
+  par un appui extérieur ne dévoile pas la grille et ne lance ni chrono ni tentative, y
+  compris sur une grille de Défi ; l'appui qui ferme le menu n'est pas transmis au masque.
+- **Son** : bouton dans l'en-tête V2, immédiatement à gauche de la cloche, sur tous les
+  écrans qui ont cet en-tête. Il pilote le réglage existant (`lumenSound`) ; l'icône montre
+  l'état et le libellé accessible l'action (« Couper les sons » / « Activer les sons »).
+- **Langue (#1021, #1023)** : un choix fait sur un autre appareil s'applique au lancement
+  suivant (une lecture fraîche du compte par lancement, sans interrogation répétée ; un
+  choix local plus récent l'emporte). Un changement de langue retraduit tout de suite
+  l'écran V2 ouvert (Mon ciel, Défis) sans perdre son état.
+- **Pastille Défis (PR #1111)** : elle repose sur la même complétion officielle que l'écran
+  Défis. Un résultat officiel lu dans Défis l'éteint aussitôt pour la journée, même s'il a
+  été obtenu sur un autre appareil ; un entraînement ne l'éteint jamais.
+- **Analytics (#1044)** : toucher, cliquer, survoler ou atteindre au clavier une barre d'un
+  graphique quotidien affiche sa date et sa valeur exacte sous le graphique.
+
+## Invitation to the Android application (#1194)
+
+A full-screen starry dialog over Mon ciel, for an account an administrator chose: title « Ton ciel t'attend dans l'application », one sentence telling to sign in with the same account, then three actions in this order: « Installer depuis Google Play » (gold, the closed-test opt-in page), « J'ai déjà l'application : l'ouvrir » (outlined), « Continuer sur le Web » (plain text, always present; Escape does the same). It never appears over a grid, never twice in a session, never on iOS, desktop, for a guest or inside the application, and it installs nothing by itself.
+
+## Validated figures of the Real Sky (#1212)
+
+Nineteen constellations of Chapter I are drawn with the figure the owner validated on
+4 December 2026 (board of the 88): Mensa, Antlia, Fornax, Sextans, Telescopium, Apus,
+Caelum, Chamaeleon, Horologium, Pyxis, Microscopium, Indus, Aries, Camelopardalis, Leo
+Minor, Norma, Ophiuchus, Piscis Austrinus and Tucana. The 69 others keep their figure.
+One choice serves every surface (`verifiedAstronomicalFigure`): the cards and the
+detail of Mon ciel, the quest reveal, the constellation, adventure and mastery
+celebrations, the end of Chapter I and the shared image.
+
+- The number of lights and the tiers still come from the quests won. A richer figure
+  shows more real stars and fewer decorative reward lights; the total is unchanged.
+- Stars the figure already had are lit first, so a returning player finds what they
+  knew; the added stars come next. Mensa: γ and μ first, then η, then α.
+- Nothing is animated differently: arrival, reduced motion and victory tiers are the
+  existing ones.
+- Sources and licences: `docs/ASTRONOMY_DATA_ATTRIBUTION.md`; credits in Mon espace.
+
+## Chapter II in Mon ciel and the chapter transition (#1175, Jalon 1)
+
+Until Chapter I is complete, the adventure index includes only the real sky.
+Mon ciel always names the chapter at the top of its header, for example « Chapitre I ·
+Le Ciel réel », with the adventure's place in that chapter (« Aventure 1 / 9 »). The
+rest of the game keeps its existing navigation.
+
+- **Mon ciel V2 (#1228, superseded by #1255).** There is no longer a chapter page
+  between adventures 9 and 10: the adventure arrows and the constellation carousel
+  continue from the end of Chapter I to the start of Chapter II when the map holds
+  it (see below). Until every canonical quest of Chapter I is complete, Chapter II
+  is absent from the map: the carousel ends there and the chapter list states the
+  access condition. After completion the chapter list offers to replay the
+  celebration on the finished chapter's row. Les Abysses is « Chapitre II · Aventure
+  1 / 10 » under the chapter selector and uses the existing Premium access and
+  offer. Direct access, resume and the first celebration's Explore action keep
+  their destinations. The voluntary replay starts from the opening scene. Skip,
+  Close, Escape and system Back return to Mon ciel, without updating the
+  first-announcement marker. Gold on an adventure requires all its quests and all
+  eligible badges.
+- **V2 touch portrait (#1235, #1255).** A horizontal swipe on the adventure band
+  changes adventure; on the constellation carousel and the quest panel (padlocked
+  in a locked adventure) it steps the constellation carousel. Quests follow a
+  winding path whose rows adapt to the free height so that nothing scrolls (see
+  #1255 below). Quests, records and badge dots share one view. « Badges ⓘ » opens
+  the rules dialog.
+- **V2 filter (#1238).** A single « À compléter » button at the right of the
+  constellation heading applies to both the constellations of the carousel (whole
+  sky) and the quest rows. Its pressed state follows the carousel.
+  « Quête suivante » uses the same completion criterion and existing access
+  checks. The adventure and constellation statistics use the full scope.
+- **« Compléter mon ciel » (#1303).** After the celebration of every chapter (and
+  when it is seen again), a second choice sits between « Explorer … » and « Plus tard »
+  (« Revenir à Mon ciel » for chapter X) as long as a solved quest of the open sky
+  lacks a badge. It opens Mon ciel on the first such quest in catalogue order, with
+  « À compléter » on, one amber line under the filter (« Le filtre « À compléter » est
+  activé. Touche-le pour revoir toutes tes quêtes. ») and the real quest button
+  highlighted. Nothing is launched. The line leaves when the filter is touched, a
+  quest is opened or Mon ciel is left; no other help is stacked with it. With no
+  badge left to earn the choice is absent.
+- **Imaginary cards** keep their name, state and percentage. The drawing is replaced
+  by a few dim lights until a first quest of that constellation is won; the card's
+  accessible name says « tracé à révéler ». Gold stays reserved to mastery.
+- **Transition.** A full-screen dialog of about 24 seconds (owner storyboard,
+  3 December 2026), whose high point is the real sky rebuilt with the real drawings
+  of the finished constellations, not dots:
+  - 0–3 s: the constellation of the last won quest is drawn star by star, close up;
+  - 3–16 s: the camera pulls back (whole sky in view by about 6 s) while the other
+    constellations appear one at a time, about every 130 ms, anywhere in the sky
+    and in no reading order (a fixed shuffle, the same at every showing). For each
+    one the stars fade in one after the other, in their own shuffled order, the
+    lines follow, a ring of sparks opens around it and the whole drawing shines
+    brighter than its neighbours for about a second before coming back to the
+    common brightness (owner request, 4 December 2026); a drawn constellation stays;
+  - 16–20 s: the complete sky, still, with « Chapitre I terminé · Le Ciel réel »;
+  - 20–24 s: the sky mirrors in the water and a first light appears under the
+    surface, with « Chapitre II · Le Ciel imaginaire »; no imaginary drawing.
+  Places: a deterministic jittered grid in play order, computed for the shape of
+  the screen (the repository holds each drawing but no celestial coordinates).
+  When the last victory is unknown (admin preview, chapter finished earlier), the
+  last constellation of the last adventure opens. « Passer l’animation » is
+  there from the first frame and leads straight to the final screen, where the two
+  choices appear.
+  « Explorer Les Abysses » opens adventure 10 in Mon ciel; « Plus tard » and Escape
+  close it and leave the player where they were.
+- **Sounds**, deep and aquatic, under the player's sound setting (owner, 4 December
+  2026: no high beeps). Everything goes through a low-pass filter and a long
+  reverberation, with slow attacks and bending pitches: a low swell and a few drops
+  for the opening constellation, a drop falling in the water (or a faint bubble) for
+  each constellation that appears, a deep wave with a warm low chord when the sky is
+  complete at 16 s, and a slow descent with rising bubbles at 20 s. « Passer
+  l’animation » cancels the sounds still to come.
+- **Reduced motion** shows the final screen at once, with no skip button and no sound.
+- **When.** After the victory screen of the last unsolved quest of the chapter, in
+  place of « Tu as terminé toute l’aventure disponible » ; and at the opening of
+  Mon ciel for a player who had finished earlier, or whose progress arrived by
+  synchronisation. Once per device and account.
+- **Admin preview.** Analytics → « Outils de test » → « Aperçu : fin du Chapitre I et
+  Chapitre II dans Mon ciel » plays the transition and, on « Explorer », shows the
+  staged adventure in Mon ciel until Mon ciel is opened again. Nothing is written.
+
+## Mon ciel V2 · chapter selector, continuous navigation and compact badges (#1255)
+
+Owner spec of 6 December 2026, reworked on 7 December after the owner's test of the
+first version (merged header + explorer, rejected: changing chapter was not
+discoverable) and validated on a mock-up before any interface change. Starts from
+the production V2 (no redesign from scratch; V1 unchanged). Hierarchy: chapter >
+adventure > constellation > quest, one level per line of the same screen; every
+count and position comes from the map model (`skyPlace`, `neighbourConstellation`).
+
+- **One screen on every device (owner's review of 8 December).** Phone, tablet and
+  computer show the same single screen: chapter list, adventure band, constellation
+  carousel, then the quests of the selected constellation. The former grid of
+  constellation cards and the separate constellation screen (with its « ‹ Mon
+  ciel » back) no longer exist; Mon ciel opens on the current constellation. On a
+  wide window the same column is centred (46 rem at most) and the carousel shows
+  two neighbours on each side instead of one. The adventure band keeps the look it
+  had on each device (narrow portrait window or not).
+
+- **Chapter selector.** In Mon ciel the app header shows, in place of the « Mon
+  ciel » title, a drop-down button with the current chapter (« Chapitre I » over
+  « Le Ciel réel », aria-expanded). Its list holds every published chapter: the
+  current one (✓), an open one (quests and integer %; one tap goes to the
+  adventure last seen there, otherwise its first), a closed one (lock and access
+  condition, not a button). The list has one line per chapter and two columns
+  (owner's mock-up, 8 December 2026): « Chapitre » (name and progress) and
+  « Célébration », where a finished chapter carries « ✦ Revoir » on its own line
+  (accessible name « Revoir la célébration · chapter »); the column heading is
+  shown only when a celebration can be seen again. The eight mystery chapters
+  III–X (#1240) follow, one dimmed line each, then the Premium strip closes the
+  list. On a small screen the list scrolls inside its frame. Escape, a tap outside and
+  a choice close it and return focus to the button. Under 600 px the header has no
+  room for the chapter name: the selector is then the first line of Mon ciel, on
+  one full-width line (also when the QA banner covers the header).
+- **Adventure band (as in production).** Adventure name, ‹ › arrows, « Chapitre I
+  · Aventure n / N », integer progress with its explanation, rank and ranking
+  link, quests and badges counters, « ✦ Maîtrisée »; page dots and the « Balaye
+  pour changer d’aventure » hint in portrait. The arrows now cross chapters: after
+  the last adventure of a chapter comes the first one of the next, and back. At
+  the last adventure of the map, › opens the chapter list when a published chapter
+  is still closed, and is disabled otherwise; ‹ is disabled on the first adventure.
+- **Constellation carousel (as in production, continuous).** In portrait, ‹ ›
+  around three slides step one constellation of one continuous sky: after the last
+  constellation of an adventure comes the first one of the next adventure, also
+  across chapters; symmetric backwards; disabled at both ends of the sky (no
+  wrap). A neighbour from another adventure has a dashed edge; landing in another
+  adventure or chapter replays a short transition of the band (none under reduced
+  motion), updates the chapter selector and is announced politely to assistive
+  technologies. A horizontal swipe on the band changes adventure; anywhere else on
+  the screen it steps the carousel. Browsing unlocks nothing.
+- **Locked adventures.** Reached by the arrows or the carousel, a catalogue
+  adventure stays in place: its « Découvrir Premium » strip under the band (the
+  only shop entry, as a dialog), then the same carousel and constellation sheet as
+  an open adventure: every quest padlocked (a touch shows why, in place), no fact
+  sheet or legend, nothing playable (#1240, revised 10/12). A temporarily unverifiable adventure keeps its existing notice.
+  Its band carries a small padlock right after the adventure name (#1302): a state
+  read with the name by screen readers (« Verrouillée »), never a control nor a way
+  to the shop. It takes no room, so the name and the arrows keep their place; an
+  open adventure shows none.
+- **Replay hourglass (#1122, #1284).** While a replay cannot qualify for badges, a
+  small orange hourglass sits on the upper right edge of that quest's own circle (the
+  synchronisation mark of a held quest on the upper left edge), never on the path
+  between two circles, with or without « À compléter ». The minutes are in the quest's
+  accessible label; the sheet redraws when the window ends and the hourglass leaves.
+- **Winding quest path.** The quests of the constellation are circles
+  on one path that snakes from row to row (left to right, then right to left), lit
+  up to the last solved quest. The number of rows adapts to the free height so
+  that the screen never scrolls when a shape fits: ten quests use 2 per row on a
+  tall screen, 4/3/3 at 390×844, 5/5 on a short one and, where the panel is wide
+  enough (a computer with little height, 1280×720), all ten on one row
+  (`questJourneyShapes`, `questJourneyRows`; the tallest shape that fits wins,
+  recomputed on resize).
+- **No scrolling by construction (owner's mock-up, 8 December 2026).** The screen
+  is a column whose quest panel takes the height that is left. On a phone-shaped
+  window (`data-band="compact"`) that runs short of height, the screen sheds
+  secondary content by tiers instead of scrolling. *Tight* (under 700 px high):
+  lower constellation tiles (drawing still at least 30 px), no badge legend, no
+  first-visit swipe hint, the « n/N quêtes » count left out of the panel title,
+  and « Fiche astronomique » as a book icon in place of the small drawing.
+  *Very small* (under 600 px high): the adventure band keeps its name, arrows and
+  progress bar (ranking link and counters left out), constellations are labels
+  without a drawing (two lines at most), « À compléter » is its icon, quest ranks
+  and times are left out. Touch targets keep their size, the adventure title is
+  never cut, every control keeps its accessible name. Scrolling remains the last
+  resort (very large text, an unusually long title), never a clipped screen.
+- **Position memory.** The selected constellation is kept between tabs and after a
+  quest; the filter skips mastered constellations everywhere. When it hides a whole
+  adventure, the arrows still reach the nearest visible constellations.
+- **Badge dots.** Each quest circle carries exactly four dots on its lower arc, at
+  fixed symmetrical positions, in the V2 order Rapidité, Autonomie, Sans erreur,
+  Maîtrise (the four categories of `PERFORMANCE_BADGES`). Gold filled = earned,
+  grey filled = missing; an earned dot is also larger and brighter, so the state
+  does not rest on colour (#1123). The circle is gold only at 4/4, blue for a
+  solved quest that is not mastered; ready and locked keep their look, and a lock
+  shows no record. Rank and best time stay under solved quests. The row's
+  accessible name gives « n badges sur 4 » and each badge's state. A discreet
+  legend follows the quests; « n/N badges ⓘ » opens the four real counters and the
+  dot order; « Badges ⓘ » keeps the rules dialog.

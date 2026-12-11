@@ -1,0 +1,23 @@
+{
+  "title": "Animation",
+  "identity": "Des rouges framboise aux accents de papier jaune, avec des lignes fines comme du fil de fer et des silhouettes coupées net. Le mouvement se devine dans la pose, pas dans un flou décoratif.",
+  "colors": [
+    "#FA89AA",
+    "#FFE08C"
+  ],
+  "constellations": [
+    "C06-A07-K01",
+    "C06-A07-K02",
+    "C06-A07-K03",
+    "C06-A07-K04",
+    "C06-A07-K05",
+    "C06-A07-K06",
+    "C06-A07-K07",
+    "C06-A07-K08",
+    "C06-A07-K09",
+    "C06-A07-K10"
+  ],
+  "id": "C06-A07",
+  "order": 7,
+  "playOrder": 9
+}

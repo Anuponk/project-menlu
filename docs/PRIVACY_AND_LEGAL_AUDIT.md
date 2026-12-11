@@ -39,6 +39,8 @@ n'a été effacée pour ces tests.
 |---|---|---|
 | Supabase Auth : identité email/fournisseur, sessions | Connexion et récupération, service demandé ; spécificités parent/enfant à valider | Projet partagé avec SoldeZen, région `eu-central-1` confirmée. Ne pas supprimer l'identité globale pour une simple demande Lumen |
 | `lumen.users`, `profiles`, `progress`, `profile_snapshots`, `historical_performance` | Profil et restauration des acquis ; exécution du service à examiner | Conservation fonctionnelle existante ; durée d'inactivité à définir et suppression à tester |
+| `lumen_commands.guest_signup_handoffs` (#876) | Progression de jeu de l'invité transmise à l'inscription par email au compte qu'elle crée (même contenu que le premier profil, aucune donnée nouvelle) | Effacée à la création du premier profil ; sinon 30 jours au plus ; supprimée avec l'utilisateur Auth ; incluse dans l'effacement et l'export des droits (politique `lumen_privacy.policy()`, garde d'effacement) |
+| `lumen_commands.guest_merge_tickets`, `guest_merges` ; pseudonyme invité dans `lumen.profiles` (#1294, interrupteur `guest_rankings` fermé) | Classements de campagne pour un invité (session anonyme Supabase) sous un pseudonyme temporaire donné par le serveur (« Gardien-4821 », non identifiant), puis rattachement de ses meilleurs scores au compte auquel il se connecte. Information préalable, retrait, conservation et validation confidentialité/mineurs **à obtenir avant toute ouverture** | Tickets : empreinte SHA-256 seulement, 5 par invité, 30 jours au plus ; reçu de rattachement (invité, compte, nombres de scores) ; tous deux supprimés avec l'utilisateur Auth et inclus dans l'effacement et l'export des droits (`lumen_privacy.policy()`, garde d'effacement). Retrait de l'invité : `ranking_membership(false)` efface ses scores. Purge des invités inactifs : délai à arbitrer (proposition 90 jours), lot 3. Navigateur (lot 2) : session invitée séparée `lumenGuestAuthV1`, ticket `lumenGuestMergeV1`, victoires en attente `lumenGuestVictoriesV1` ; profil cloud fantôme vide (la progression locale n'est pas envoyée), effacés du navigateur dès le rattachement. Lot 3 : une inscription email transmet aussi le ticket (`lumen_commands.guest_signup_tickets` : empreinte SHA-256, 1 par compte non confirmé, 30 jours, dans `lumen_privacy.policy()`), consommé au premier profil du compte quel que soit le navigateur. Conservation : purge quotidienne des identités invitées inactives depuis 90 jours (proposition **à valider**) ou rattachées depuis plus de 30 jours, par la politique d'effacement puis suppression Auth ; inactive tant que l'interrupteur est fermé |
 | `engagement_state`, `daily_progress`, `entitlements`, ledger et autorités/reçus dans `lumen_commands` | Progression, droits et idempotence nécessaires au service | Ne pas traiter les reçus comme de simples logs expirables. Exception de conservation après demande à justifier, pas inventée |
 | `analytics_events` : acteur, session, événements et propriétés de tentative | Mesure d'usage optionnelle ; pas d'exemption de consentement démontrée | La base contient des événements historiques ; pas de purge autorisée dans ce chantier. Nouveaux envois/statistiques et stockage session/referral bloqués par défaut dans cette branche |
 | `difficulty_ratings`, `feedback` : appréciation, message, contexte et user-agent | Retour volontaire/support ; minimisation et information à examiner | Le client envoie `p_board_state: null` ; audit existant du RPC le neutralise. Durée des messages et données historiques à définir |
@@ -137,6 +139,18 @@ une durée ou une suppression non exécutée. La page `supprimer-compte.html` es
 un canal de demande, pas une politique complète ni une preuve d'effacement.
 
 ## Droits et suppression
+
+Amis et défis directs (#35, préparé le 21/11/2026) : facultatif, réservé aux
+comptes, identité publique limitée au pseudonyme unique choisi (jamais l'email ni
+un identifiant). Recherche par pseudonyme exact ; depuis #972, aussi par fragment
+(au moins 3 caractères, 24 pseudonymes au plus par recherche, 60 recherches par
+heure et par compte, pseudonymes publics uniquement, pas d'email ni d'identifiant ;
+le compteur horaire est effacé avec le compte), refus
+silencieux avec délai de 30 jours, plafonds de demandes et d'envois. Les relations
+et invitations sont effacées avec le compte (politique d'effacement Lumen et
+cascade `auth.users`) ; l'export d'accès les inclut sous la revue « tiers »
+existante. Point à valider par le propriétaire : âge minimal / joueurs mineurs
+avant d'ouvrir les amis à tous les comptes.
 
 Contact utilisateur : accès, rectification, effacement, opposition et portabilité
 selon leur applicabilité. Préparer le traitement et la réponse dans les délais

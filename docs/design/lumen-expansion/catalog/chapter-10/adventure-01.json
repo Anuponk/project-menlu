@@ -1,0 +1,217 @@
+{
+  "title": "Les Origines",
+  "identity": "Noir sans dégradé et or pâle, proche du métal poli sur un fond de velours. Commencer par une forme incomplète, élargir le récit à l’horizon, à la mesure et à ce que le regard transmet. Les détails tardifs répondent au premier trait sans le recouvrir.",
+  "colors": [
+    "#cfa259",
+    "#fff0c1"
+  ],
+  "constellations": [
+    {
+      "name": "L’Étincelle entrouverte",
+      "latin": "Scintilla Patens",
+      "summary": "Un éclat irrégulier fend une coque au lieu de remplir le ciel.",
+      "visual": "Cœur étroit en éclair brisé et couronne externe interrompue ; les pointes longues ne rayonnent pas toutes du même centre.",
+      "region": "Marge du Premier Geste",
+      "star": "Fente-d’Or",
+      "legend": "La nuit gardait dans son poing une seule petite pointe. Elle l’ouvrit à peine, et la pointe eut de la place pour dessiner un autre bord. Alors l’or ne monta pas jusqu’au ciel : il trouva d’abord une fente où rester. Une enfant posa sa paume devant l’ouverture et découvrit que la lumière ne disparaissait pas ; elle changeait de main. Elle attendit un instant avant de la donner à quelqu’un d’autre.",
+      "trivia": "Cette étincelle relève du conte. Dans la constellation, le premier éclat est décentré, pour laisser une place visible à la nuit qui l’entoure.",
+      "anecdote": "On ne sait pas si la nuit a ouvert la main la première, ou si la pointe l’a seulement chatouillée.",
+      "alt": "Un éclair étroit et brisé est encadré par deux pans ouverts de pointes irrégulières et de courts éclats détachés.",
+      "paths": "M18 29 32 41 20 44 31 51 9 62 35 59 26 74 42 65 39 85 M51 10 54 28 68 19 65 40 85 35 77 48 94 58 68 57 74 76 58 66 54 89 M55 18 42 44 53 43 40 65 57 54 47 54 58 36 49 37Z M16 16 21 21 20 27 M83 24 90 19 95 19 M83 81 89 87 95 87",
+      "focus": [
+        53.0,
+        43.0
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "legacyName": "Étincelle"
+    },
+    {
+      "name": "Le Pli de la création",
+      "latin": "Plica Creatrix",
+      "summary": "Un pli de papier ouvre deux faces qui ne se ressemblent pas.",
+      "visual": "Grand pli en éventail presque cubiste ; une face est courte et l’autre se prolonge en languette.",
+      "region": "Miroiterie du Possible",
+      "star": "Vive-Arête",
+      "legend": "Sur une feuille sans épaisseur, une personne traçait des lignes pour ranger ses pensées. La feuille tomba du banc et se plia. La personne essaya de rendre le trait aussi plat qu’avant, puis regarda l’ombre prise entre les deux faces. Il y avait maintenant un endroit que le dessin ne pouvait pas montrer d’un seul coup. Elle choisit de ne pas l’aplatir. Le monde de l’histoire commença par ce petit refus de réparer.",
+      "trivia": "Dans ce conte, créer ne veut pas dire faire apparaître quelque chose à partir de rien. Cela peut simplement commencer par le fait de ne pas effacer un pli.",
+      "anecdote": "Le premier pli du récit était si mal ajusté qu’il ne rentra ni sous cadre ni dans un livre fermé.",
+      "alt": "Une grande feuille pliée s’ouvre en éventail, avec une ombre aiguë d’un côté et un petit repli de l’autre.",
+      "paths": "M8 37 35 27 70 11 88 16 81 32 95 44 77 56 70 79 48 93 29 70 18 61 24 54Z M35 27 48 46 70 11 M48 46 81 32 M48 46 77 56 70 79 M24 54 48 46 29 70 M48 46 48 67 48 93 M12 30 18 22 32 19 M79 67 87 66 90 62",
+      "focus": [
+        48.0,
+        46.0
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "legacyName": "Création"
+    },
+    {
+      "name": "L’Horizon tiré au cordeau",
+      "latin": "Linea Prima",
+      "summary": "Une longue corde découpe le début de l’horizon, au-dessus d’un arc bas.",
+      "visual": "Contours étalés comme une immense latitude, arc partiel non fermé et deux points d’ancrage étroits.",
+      "region": "Latitude sans Nord",
+      "star": "Ancrage-d’Aube",
+      "legend": "Les premières personnes qui guettaient le jour ne s’entendaient pas sur l’endroit où poser l’horizon. L’une gravit une marche et vit reculer le bord ; l’autre s’assit et le trouva plus haut. Une fillette tendit un fil entre leurs deux sièges et le laissa assez lâche pour qu’il tombe vers le sol au milieu. Le fil n’était pas un horizon exact. Il leur donna pourtant un endroit où regarder ensemble sans cesser de voir des choses différentes.",
+      "trivia": "Dans cette fiction, la ligne du cordeau sert de lieu de rencontre, pas d’instrument astronomique. Sa courbure ne représente ni la Terre ni sa mesure.",
+      "anecdote": "Les deux sièges du récit gardent presque la même hauteur ; le dessin exagère l’écart pour le rendre lisible.",
+      "alt": "Une corde à cinq inflexions relie deux ancrages au-dessus d’un large arc interrompu, ponctué de repères verticaux.",
+      "paths": "M5 38 16 37 31 44 48 50 62 50 80 39 94 37 M7 32 10 28 17 30 23 37 16 42 8 43Z M83 39 90 32 96 29 99 34 96 40 89 43Z M8 76 Q25 60 39 63 Q51 67 58 71 M66 72 Q80 68 91 61 M20 66 20 58 M33 63 35 55 M64 72 64 64 M81 66 84 58 M47 50 47 57",
+      "focus": [
+        48.0,
+        50.0
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Voile qui s’éclaircit",
+      "latin": "Velum Dilucens",
+      "summary": "Un écran opaque laisse une fente lumineuse traverser le dessin.",
+      "visual": "Deux nappes obliques de lignes se séparent dans une fente qui s’évase à droite. Pas de disque central.",
+      "region": "Corniche du Très Jeune Ciel",
+      "star": "Passage-Ivoire",
+      "legend": "Il y avait tant de plis dans le grand voile que chaque veilleuse crut d’abord voir un autre tissu derrière le premier. Elles reculèrent sans le toucher. Dans une fente, la lumière qui n’avait jamais accompagné personne parut s’étendre jusqu’au puits. En regardant de près, la plus petite n’y vit aucune silhouette. Elle se contenta de dire que l’espace entre les deux plis était assez grand pour que quelqu’un y attende.",
+      "trivia": "Le fond diffus cosmologique est un rayonnement fossile observé dans toutes les directions. Il a pu se propager librement quand l’Univers, âgé d’environ 380 000 ans, est devenu transparent à cette lumière.",
+      "anecdote": "Le voile est une métaphore inventée ; l’image ne représente ni une photographie scientifique ni un bord réel de l’Univers.",
+      "alt": "Deux éventails décalés délimitent une fente lumineuse et sinueuse, plus ouverte à droite qu’à gauche.",
+      "paths": "M5 19 25 12 41 15 68 13 93 23 97 30 87 36 70 35 57 31 39 36 23 40 11 40Z M13 24 30 21 52 24 70 20 89 26 M22 33 37 28 59 28 75 28 91 31 M7 64 23 53 41 49 56 55 73 58 93 54 97 62 80 72 55 77 31 74 13 80Z M14 70 37 61 56 65 74 65 89 61 M30 71 53 73 65 67 80 70 M19 46 32 45 45 42 60 45 76 48 94 43",
+      "focus": [
+        45.0,
+        42.0
+      ],
+      "sources": [
+        {
+          "title": "Agence spatiale européenne, Planck et le fond diffus cosmologique",
+          "url": "https://www.esa.int/cs/articles/about-us/directorates/science/planck/planck-and-the-cosmic-microwave-background"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Nid sans branche",
+      "latin": "Nidus Suspensus",
+      "summary": "Un nid suspendu attend des attaches qu’il ne connaît pas encore.",
+      "visual": "Corbeille sans arbre, grand vide supérieur et extrémités de brins soulevées vers des positions très différentes.",
+      "region": "Ciel des Appuis Inconnus",
+      "star": "Brin-Porteur",
+      "legend": "Avant de trouver un arbre, l’oiseau se mit à nouer des fils à ce qui passait à sa portée. L’un s’accrocha à un nuage qui n’était pas de la bonne saison. Un autre monta si haut que l’oiseau n’osa jamais le suivre. Au matin un nid tint sans qu’aucun des appuis promis soit en place. Il finit par se détacher ; la première personne qui le vit flotter choisit de marcher au-dessous plutôt que de le ramener à terre.",
+      "trivia": "Le nid suspendu ne décrit pas le comportement d’un véritable oiseau. Ses attaches inégales représentent les premiers essais dont on ne connaît pas d’avance la solidité.",
+      "anecdote": "La tradition fictive refuse de nommer l’oiseau avant la fin de sa construction, pour qu’il puisse encore en choisir la forme.",
+      "alt": "Un nid en forme de bol, composé de brins croisés, suspendu à trois hauteurs très différentes sans support visible.",
+      "paths": "M9 49 Q28 62 45 56 Q59 50 73 56 Q84 58 94 48 M9 49 17 68 28 80 45 87 68 86 83 77 94 48 M16 59 Q29 74 48 72 Q74 66 83 77 M19 70 34 68 46 80 61 75 77 77 M23 76 33 78 46 73 58 82 73 78 M19 55 18 37 13 27 11 14 M45 56 41 39 44 20 38 8 M75 57 78 44 89 35 90 23",
+      "focus": [
+        45.0,
+        56.0
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Première empreinte",
+      "latin": "Vestigium Initii",
+      "summary": "Une empreinte de main à peine complète signe une étendue lisse.",
+      "visual": "Paume irrégulière bordée de doigts de longueurs distinctes, un petit trait absent à l’index.",
+      "region": "Plaine sans Visites",
+      "star": "Creux-de-Paume",
+      "legend": "La première personne qui s’arrêta sur la plaine était fatiguée. Elle posa la main pour s’asseoir, sans intention de signer quoi que ce soit. La poussière bougea la nuit et emporta une partie de son empreinte. Plus tard, une autre personne combla le bout manquant avec son propre doigt. L’empreinte était désormais celle de deux personnes qui ne s’étaient jamais vues. C’est cette main inexacte, et non le premier geste seul, que l’histoire a gardée.",
+      "trivia": "Cette trace est une fiction. Elle propose une origine composée à plusieurs, où restituer ce qui manque ne signifie pas prétendre connaître la main précédente.",
+      "anecdote": "La légende ne précise pas qui a posé la main avant l’autre : sur la poussière, les deux marques se touchent sans signature.",
+      "alt": "Une main sans portrait est suggérée par un contour dissymétrique à cinq prolongements ; une brève lacune interrompt un doigt.",
+      "paths": "M36 88 31 76 24 67 16 62 11 54 14 48 20 49 29 53 32 48 29 38 30 26 34 21 38 24 42 40 45 44 48 36 M48 23 49 14 54 11 58 15 57 37 60 43 66 38 71 22 76 20 80 25 76 43 69 57 72 59 84 51 91 50 94 56 90 61 80 66 73 74 65 89 54 93Z M33 65 43 63 53 68 59 76 M42 56 49 58 62 56 69 57 M44 76 47 82 53 82 M55 27 54 31",
+      "focus": [
+        53.0,
+        68.0
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "L’Écho d’avant la voix",
+      "latin": "Echo Praevia",
+      "summary": "Deux parois de rocher renvoient un intervalle impossible à combler.",
+      "visual": "Deux grands pans en vis-à-vis, diagonales internes rares et trois échos de longueurs décroissantes.",
+      "region": "Faille des Appels",
+      "star": "Paroi-Sourde",
+      "legend": "Au fond d’un passage, le gardien attendait la première voix. Un son très court lui revint de la paroi d’en face, mais sa bouche n’avait pas bougé. Il essaya de le répéter ; le retour fut si déformé qu’il lui parut plus ancien que le bruit original. Il cessa de chercher lequel avait précédé l’autre. Avant de partir, il nota les deux intervalles sur des pages différentes et les relut quand son voisin arriva.",
+      "trivia": "L’écho qui précède un appel appartient au conte. La figure conserve deux parois espacées pour que la question d’un premier son reste visuellement ouverte.",
+      "anecdote": "Dans la légende, les gardiens annotent les silences ; ils laissent les voix sans numéros pour ne pas inventer de premier témoin.",
+      "alt": "Deux escarpements irréguliers se font face ; au centre, trois chevrons ouverts laissent du vide devant chaque paroi.",
+      "paths": "M8 11 26 18 33 31 25 42 30 54 23 70 26 84 13 94 M8 11 11 28 19 38 14 54 17 66 10 85 13 94 M92 10 75 18 68 29 74 40 67 51 72 63 62 76 71 90 M92 10 90 28 84 38 89 49 83 63 82 76 71 90 M36 39 46 32 56 34 65 39 M34 51 47 46 53 47 63 51 M38 62 46 58 56 60",
+      "focus": [
+        46.0,
+        58.0
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Nombre avant l’un",
+      "latin": "Numerus Praevus",
+      "summary": "Des petits jetons inégaux entourent un espace volontairement vide.",
+      "visual": "Cinq pièces non circulaires disposées selon une spirale discontinue, sans ligne de raccord généralisée.",
+      "region": "Table des Choses Comptées",
+      "star": "Jeton-Fêlé",
+      "legend": "L’habitante du premier village ramassa plusieurs pierres et les posa près du feu pour savoir combien ils seraient au repas du lendemain. Un jeton manquait quand elle s’arrêta. Elle ouvrit tous les tiroirs, puis comprit qu’une personne du village était encore en train de façonner sa pierre. Elle choisit de lui laisser une place dans la spirale, au lieu de décider que le total serait complet sans elle. Le premier nombre garda ainsi une place visible pour l’inconnu.",
+      "trivia": "Le nombre « avant l’un » n’est pas un concept mathématique défini ici. Le titre désigne la place que les personnages réservent avant de finir de compter.",
+      "anecdote": "Les personnes qui lisent le conte choisissent parfois un autre jeton pour symboliser l’inconnue ; l’espace vide ne change pas.",
+      "alt": "Cinq jetons de contours dissemblables tournent autour d’une place ouverte, comme les morceaux d’une spirale inachevée.",
+      "paths": "M16 20 27 13 42 15 49 27 44 36 31 39 18 34 12 28Z M62 12 76 13 86 22 83 32 71 35 60 27Z M77 44 89 45 98 54 92 69 79 73 70 65 70 53Z M52 69 65 72 70 81 64 91 50 94 39 88 41 78Z M15 55 27 51 36 59 37 69 27 78 15 75 9 67Z M21 29 29 24 37 27 M79 62 83 55 91 55 M50 85 58 82",
+      "focus": [
+        58.0,
+        82.0
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Seuil de la transparence",
+      "latin": "Limen Perspicuum",
+      "summary": "Une arche de verre est visible seulement par ses reflets déportés.",
+      "visual": "Grande arche ovale cassée en bas, eau horizontale et quelques iris détachés hors d’elle.",
+      "region": "Vestibule des Contours",
+      "star": "Angle-Invisible",
+      "legend": "Jusqu’alors, chacun croyait qu’il suffisait de dire « rien » lorsque le chemin semblait vide. Une personne arriva devant l’arche et s’arrêta parce que le reflet déplaçait le bout de ses chaussures. Elle passa la main au bord, où le verre coupait la lumière, puis appela les autres sans leur dire de traverser. Ils construisirent un second passage en laissant la première arche intacte. Depuis, leur itinéraire comporte deux débuts qu’on ne voit jamais du même côté.",
+      "trivia": "L’arche relève du récit. Ses reflets ne prétendent pas reproduire le trajet optique exact d’une paroi et servent à signaler ce que l’on n’aperçoit pas d’emblée.",
+      "anecdote": "La couturière de la porte fictive n’a jamais vendu de clef ; elle prêtait un morceau de ruban pour qu’on puisse repérer le bord.",
+      "alt": "Une arche partiellement ouverte à ses pieds se réfléchit en quelques lignes courtes et brisées sous une ligne d’eau.",
+      "paths": "M18 65 16 48 23 31 36 18 53 13 73 20 83 33 87 49 84 59 76 66 M28 64 27 49 34 37 44 27 54 26 64 31 72 41 75 55 69 65 M14 70 21 70 42 72 63 68 82 70 92 69 M26 76 36 81 48 81 54 86 64 86 76 79 M32 86 45 91 57 92 72 89 M59 32 67 44 69 52 M19 27 25 24 M84 29 90 30",
+      "focus": [
+        54.0,
+        26.0
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Point que l’on confie",
+      "latin": "Punctum Traditum",
+      "summary": "Une petite étoile passe au-dessus de deux paumes opposées.",
+      "visual": "Deux profils ouverts de mains sans portraits, segments interrompus autour d’un noyau facetté.",
+      "region": "Cours des Commencements",
+      "star": "Clarté-Prêtée",
+      "legend": "Le veilleur voulait marquer la fin de la première nuit. Il ramassa le seul point qui restait près du bord et tint sa main ouverte pour que quelqu’un d’autre le voie. Une enfant ouvrit la sienne à côté et n’osa pas saisir l’éclat. Ils le laissèrent suspendu entre leurs deux paumes. Au matin, ni l’un ni l’autre n’aurait pu dire où il l’avait trouvé ; chacun se souvenait pourtant exactement à qui il avait essayé de le confier.",
+      "trivia": "Le point de cette scène imaginaire n’indique pas de commencement cosmologique. C’est une image de transmission : personne n’a besoin de le posséder pour en observer la lumière.",
+      "anecdote": "La nuit d’après, le veilleur laissa deux chaises près du bord, parce qu’une main seule y tremblait trop.",
+      "alt": "Deux paumes se joignent sans se toucher, de part et d’autre d’une petite étoile facettée suspendue.",
+      "paths": "M7 64 15 54 19 40 25 31 31 30 33 36 27 47 37 44 45 49 43 55 35 58 33 71 23 82 11 79Z M15 54 20 62 22 69 18 76 M93 64 86 54 81 40 76 32 70 31 68 36 73 46 64 43 56 49 58 55 66 59 68 71 77 82 89 79Z M86 54 80 62 78 69 82 75 M44 25 49 23 52 15 55 23 61 27 55 31 52 39 48 31 42 29Z M43 32 38 36 M61 23 67 21",
+      "focus": [
+        52.0,
+        27.0
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    }
+  ]
+}

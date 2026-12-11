@@ -1,0 +1,23 @@
+{
+  "title": "Mers et îles",
+  "identity": "Turquoise de lagon et sable clair. Dix rivages réels, pris par leur détail le plus étrange : une île plus jeune que ses visiteurs, une mer sans côte, une marée haute comme une maison. Les faits sont sourcés ; les récits sont inventés et s'annoncent comme tels.",
+  "colors": [
+    "#7FD8E8",
+    "#FFE3A3"
+  ],
+  "constellations": [
+    "C07-A10-K01",
+    "C07-A10-K02",
+    "C07-A10-K03",
+    "C07-A10-K04",
+    "C07-A10-K05",
+    "C07-A10-K06",
+    "C07-A10-K07",
+    "C07-A10-K08",
+    "C07-A10-K09",
+    "C07-A10-K10"
+  ],
+  "id": "C07-A10",
+  "order": 10,
+  "playOrder": 9
+}

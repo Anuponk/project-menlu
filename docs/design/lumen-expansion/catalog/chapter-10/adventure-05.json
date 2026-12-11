@@ -1,0 +1,258 @@
+{
+  "title": "L’Espace",
+  "identity": "Or froid pour la lumière mesurée, ambre doux pour le récit et noir profond pour ce que la lumière ne montre pas. Chaque tableau fait respirer un principe différent : fenêtre cachée, axe, transit, réseau, queue ou voile. Aucun tracé ne se présente comme une carte du ciel.",
+  "colors": [
+    "#DFC480",
+    "#FFF1BE"
+  ],
+  "constellations": [
+    {
+      "name": "La Galaxie aux bras dépareillés",
+      "latin": "Galaxia Dispar",
+      "summary": "Deux bras d’or choisissent des courbes différentes autour du même noyau.",
+      "visual": "Spirale vue de face, grand bras ouvert et second plus court, noyau étroit.",
+      "region": "Mer des Bras Inégaux",
+      "star": "Noyau-d’Or",
+      "legend": "Au commencement de l’histoire, la galaxie s’aperçut que ses deux bras ne finissaient pas au même endroit. Elle essaya d’abord de les faire se toucher. Le plus long traversait déjà une nuit plus sombre, où personne ne savait le suivre. Le plus court éclairait une route que les petits voyageurs empruntaient souvent. La galaxie renonça à choisir. Elle laissa la courbe ouverte. Dans l’intervalle, un grain de lumière comprit qu’il pouvait grandir sans avoir à suivre exactement la direction du noyau.",
+      "trivia": "Certaines galaxies ont des bras en spirale, d’autres non. Les images du télescope Webb révèlent des détails de poussière et d’étoiles le long des bras de galaxies proches.",
+      "anecdote": "Le grain qui choisit de grandir est un personnage de fiction, pas un mécanisme de formation des étoiles.",
+      "alt": "Deux grands bras incurvés de longueurs différentes s’ouvrent autour d’un noyau oblong.",
+      "paths": "M 49 49 C 42 39 61 38 63 48 C 67 61 48 69 36 66 C 20 64 12 52 13 40 C 13 26 26 16 42 14 C 58 11 76 16 87 27 M 51 51 C 57 54 48 59 44 53 C 37 46 45 34 57 32 C 74 28 88 38 91 51 C 96 68 82 84 68 88 C 55 93 38 90 26 86 M 17 58 12 65 15 74 M 82 31 89 34 95 39",
+      "sources": [
+        {
+          "title": "NASA Webb : structure de galaxies spirales proches",
+          "url": "https://science.nasa.gov/missions/webb/nasas-webb-depicts-staggering-structure-in-19-nearby-spiral-galaxies/"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "legacyName": "Galaxie",
+      "focus": [
+        49,
+        49
+      ]
+    },
+    {
+      "name": "L’Horizon sans message",
+      "latin": "Limen Tacitum",
+      "summary": "Une bordure brillante entoure un centre qui ne répond plus.",
+      "visual": "Ovale bas croisé par un anneau haut et sombre central ; principal en bordure, jamais au centre.",
+      "region": "Rebord des Réponses Perdues",
+      "star": "Perle-du-Disque",
+      "legend": "Une porte sans battants gardait un endroit d’où aucune voix ne revenait. Le facteur avait pourtant le devoir d’indiquer jusqu’où le courrier pouvait voyager. Il posa ses petits repères loin du milieu et grava le nom de la porte sur le dernier. De nuit, des étoiles traversaient derrière lui, sans qu’il réussisse à dire de quel côté elles passaient. Il décida de laisser le milieu sans trait. Tout ce qu’il savait éclairait déjà assez bien le contour de ce qu’il ne pouvait pas recevoir.",
+      "trivia": "L’horizon des événements est la frontière au-delà de laquelle même la lumière ne peut plus s’échapper vers l’extérieur du trou noir. La bordure dessinée symbolise cette limite.",
+      "anecdote": "La perle principale est volontairement placée sur la matière lumineuse du dessin, et non dans la zone muette.",
+      "alt": "Un anneau redressé et un disque oblique entourent un large centre non dessiné.",
+      "paths": "M 7 63 C 26 50 62 37 87 37 Q 98 37 94 46 Q 88 58 65 65 Q 41 74 21 73 Q 10 71 7 63 M 18 58 C 20 37 34 24 48 22 C 64 20 76 27 81 39 M 29 69 Q 44 84 60 81 Q 73 79 82 62 M 15 69 Q 42 68 68 56 Q 81 51 88 44 M 33 34 Q 47 28 60 31 Q 70 33 75 40",
+      "sources": [
+        {
+          "title": "NASA : anatomie d’un trou noir",
+          "url": "https://science.nasa.gov/universe/black-holes/anatomy/"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "legacyName": "Trou noir",
+      "focus": [
+        65,
+        65
+      ]
+    },
+    {
+      "name": "La Nébuleuse des piliers creux",
+      "latin": "Nebula Columnaris",
+      "summary": "Des colonnes fragiles gardent quatre ouvertures sur le noir.",
+      "visual": "Piliers ramifiés et enveloppe diffuse aux bords discontinus.",
+      "region": "Chambre de la Poussière Haute",
+      "star": "Tête-de-Pilier",
+      "legend": "La souffleuse crut d’abord que cette chambre était vide. Elle y envoya une bulle si fine qu’elle n’annonça rien en entrant. La bulle s’accrocha à un premier pilier, grimpa, puis se brisa en plusieurs gouttes claires. Les gouttes dessinèrent les bords de colonnes qu’on n’avait jamais vues depuis la porte. La souffleuse en nomma une, puis s’arrêta. Elle avait découvert que quelque chose pouvait être encore en train de prendre forme, et que son nom n’avait aucune raison d’arriver avant lui.",
+      "trivia": "Les nébuleuses sont de vastes nuages de matière, souvent de gaz et de poussière. Certaines sont liées à la formation d’étoiles ; d’autres ont des origines différentes.",
+      "anecdote": "La bulle et la souffleuse appartiennent entièrement à la fiction.",
+      "alt": "Trois colonnes irrégulières et fendues montent dans une enveloppe de poussière aux bords interrompus.",
+      "paths": "M 8 85 17 73 20 56 26 48 23 37 28 27 35 25 41 31 39 40 33 46 36 58 38 68 43 82 M 34 90 43 75 46 66 44 52 51 47 53 38 60 38 64 46 61 53 63 62 67 68 71 89 M 65 84 74 73 77 63 74 53 79 48 84 49 88 56 86 66 89 70 94 84 M 7 39 10 24 24 16 39 14 50 9 M 61 12 77 17 90 26 96 37 M 23 70 29 67 31 57 M 52 66 55 57 59 54",
+      "sources": [
+        {
+          "title": "NASA : comprendre les nébuleuses",
+          "url": "https://science.nasa.gov/universe/stories/quick-reads/decoding-nebulae/"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "focus": [
+        28,
+        27
+      ]
+    },
+    {
+      "name": "Le Phare à deux faisceaux",
+      "latin": "Pharus Pulsans",
+      "summary": "Deux rayons opposés balaient le bord d’un anneau.",
+      "visual": "Axe fortement incliné, cônes faisceaux opposés et deux ellipses rompues.",
+      "region": "Avis de Passage des Pulsars",
+      "star": "Cœur-Oblique",
+      "legend": "Le veilleur voulait savoir si la petite lampe s’éteignait chaque fois qu’il clignait des yeux. Il posa un autre veilleur de l’autre côté du cercle. Leurs cahiers ne se ressemblaient pas : l’un voyait la lumière passer au moment où l’autre voyait la nuit. Ils comparèrent ensuite leurs relevés au lieu d’essayer d’avoir raison séparément. Derrière les éclats, ils reconnurent la lente main qui faisait pivoter la lampe dans le conte. Ils en gardèrent chacun l’angle, et ensemble ils gardèrent le mouvement.",
+      "trivia": "Un pulsar peut être une étoile à neutrons tournant très vite. On détecte des impulsions lorsque son faisceau périodique croise notre ligne de visée, comme un phare.",
+      "anecdote": "Les deux gardiens du récit sont séparés de part et d’autre d’un anneau que le dessin ne représente pas à l’échelle.",
+      "alt": "Petite croix centrale dans un anneau incomplet, avec deux jets évasés sur une grande diagonale.",
+      "paths": "M 46 56 50 49 55 44 57 46 53 53 49 57 Z M 50 49 62 36 68 24 75 11 81 7 M 55 48 68 42 75 33 86 22 95 18 M 49 57 37 68 31 80 20 91 11 95 M 44 55 30 61 24 69 13 80 6 83 M 16 39 Q 28 30 45 35 Q 57 38 63 45 M 58 58 Q 67 65 80 67 Q 91 67 93 59 M 21 49 Q 33 53 42 50 M 61 53 Q 74 47 80 52",
+      "sources": [
+        {
+          "title": "NASA Hubble : les pulsars",
+          "url": "https://science.nasa.gov/mission/hubble/science/science-behind-the-discoveries/hubble-pulsars/"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "focus": [
+        50,
+        49
+      ]
+    },
+    {
+      "name": "Le Transit à peine visible",
+      "latin": "Transitus Minutus",
+      "summary": "Un point effleure le bord d’un disque et infléchit une mesure.",
+      "visual": "Disque alvéolé à gauche, petit masque de passage puis courbe de lumière brisée.",
+      "region": "Pupitre des Mesures Fines",
+      "star": "Bord-du-Passage",
+      "legend": "Une apprentie regarda la même lampe assez longtemps pour s’ennuyer. Au moment où elle voulut changer de siège, l’éclat baissa un tout petit peu. Elle ne s’écria pas qu’elle avait vu un monde. Elle s’assit encore une nuit, puis plusieurs autres, et dessina les creux les uns sous les autres. Le jour où le même intervalle revint avec une ombre, un ami le remarqua sur le papier avant de le voir dans la lampe. Alors seulement ils se permirent de demander qui passait.",
+      "trivia": "Lors d’un transit, une planète passe devant son étoile du point de vue de l’observateur. Une petite baisse périodique de la lumière peut signaler sa présence.",
+      "anecdote": "L’apprentie du conte dessine la baisse comme un creux, sans prétendre avoir photographié directement la planète.",
+      "alt": "Grand disque de gauche traversé par un petit point ; une courbe lumineuse dessine un creux à droite.",
+      "paths": "M 42 50 C 42 62 34 70 23 70 C 11 70 5 62 5 50 C 5 39 13 31 24 31 C 35 31 42 38 42 50 M 8 49 20 51 30 50 43 50 M 23 47 27 50 24 54 21 51 Z M 47 40 56 39 65 39 70 45 73 60 78 64 84 64 88 60 91 45 95 40 98 40 M 51 71 51 77 63 77 76 77 90 77 M 76 74 76 81",
+      "sources": [
+        {
+          "title": "NASA : qu’est-ce qu’un transit ?",
+          "url": "https://science.nasa.gov/exoplanets/whats-a-transit/"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "focus": [
+        23,
+        47
+      ]
+    },
+    {
+      "name": "Les Deux Soleils sans centre attitré",
+      "latin": "Bina Sidera",
+      "summary": "Deux foyers éclairent un même espace sans s’y confondre.",
+      "visual": "Deux arcs d’orbite de rayons et orientations différents, foyers décalés.",
+      "region": "Traverse du Barycentre",
+      "star": "Premier-Foyer",
+      "legend": "Deux lampes partageaient une chambre. L’une braquait son reflet dans le miroir et croyait donc qu’elle en occupait le centre. La seconde voyait son propre reflet ailleurs et pensait exactement la même chose. Lorsqu’on décrocha le miroir, elles durent apprendre à se rapprocher et à s’éloigner sans s’ordonner autour d’une seule place. Elles trouvèrent enfin un milieu qui ne ressemblait à aucune des deux lampes. Dans le récit, c’est par cette place vide qu’un visiteur peut pénétrer sans bousculer les lumières.",
+      "trivia": "Un système binaire contient deux étoiles liées par la gravitation. Elles tournent autour d’un centre de masse commun ; ce point peut se trouver plus près de l’étoile la plus massive.",
+      "anecdote": "Le milieu n’est pas illuminé sur le tracé, pour le distinguer des deux étoiles figurées.",
+      "alt": "Deux étoiles décalées, chacune accompagnée d’une orbite fine et courbe ; un petit croisement joint les ensembles.",
+      "paths": "M 28 32 C 15 32 8 43 15 60 C 22 76 48 77 65 62 C 75 53 72 43 62 38 M 72 68 C 88 66 94 56 89 44 C 82 27 58 24 42 36 C 32 44 33 53 40 58 M 20 32 28 22 35 33 29 40 Z M 66 68 73 58 80 65 74 78 Z M 42 45 48 49 52 57 59 60 M 44 54 49 49 55 46",
+      "sources": [
+        {
+          "title": "NASA Goddard : étoiles binaires et centre de masse",
+          "url": "https://imagine.gsfc.nasa.gov/educators/lessons/time/binary_stars.html"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "focus": [
+        28,
+        22
+      ]
+    },
+    {
+      "name": "La Lentille à image brisée",
+      "latin": "Lens Gravissima",
+      "summary": "Deux arcs naissent d'une source qui n'a pas deux visages.",
+      "visual": "Rayons de convergence en éventail, deux arcs interrompus de part et d’autre d’un vide.",
+      "region": "Écran des Doubles Images",
+      "star": "Arc-Visible",
+      "legend": "La lumière arriva depuis une pièce si éloignée qu’on avait oublié sa couleur. Un massif invisible l’obligea à passer de part et d’autre de lui. Sur le mur de réception, deux arcs clairs se déclarèrent aussitôt chacun premier arrivé. Une dessinatrice refit le trajet dans le sens inverse, en gardant les deux arcs séparés. Après plusieurs essais, elle put les ramener à la même petite ouverture. Elle y posa une bougie, afin de se rappeler que deux images peuvent remonter à une seule histoire.",
+      "trivia": "La masse d’un objet peut dévier la lumière d’un objet lointain situé derrière lui. Selon l’alignement, l’effet peut déformer l’image, la multiplier ou produire un anneau.",
+      "anecdote": "L’histoire de la bougie est inventée ; elle ne décrit pas une méthode permettant de reconstruire quantitativement une image.",
+      "alt": "Deux arcs aux concavités opposées encadrent une zone sans dessin ; plusieurs rayons déviés les relient à un point à gauche.",
+      "paths": "M 8 46 17 44 27 31 39 24 53 22 M 8 46 18 48 29 64 42 73 57 75 M 53 22 Q 70 24 80 36 Q 87 44 90 48 M 57 75 Q 73 73 81 62 L 90 48 M 47 27 Q 37 31 34 42 Q 32 52 40 57 M 63 69 Q 76 64 80 54 Q 84 45 77 40 M 31 31 27 36 24 42 M 31 65 28 61 25 55 M 87 41 93 44 96 48 93 52 87 55",
+      "sources": [
+        {
+          "title": "NASA Hubble : lentilles gravitationnelles",
+          "url": "https://science.nasa.gov/asset/hubble/gravitational-lens-candidates/"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "focus": [
+        82,
+        64
+      ]
+    },
+    {
+      "name": "La Queue qui refuse la route",
+      "latin": "Cauda Aversa",
+      "summary": "Le sillage d'une comète ne se comporte pas comme les traces de patin.",
+      "visual": "Noyau anguleux très à gauche ; panaches en éventail et courbe orbitale distincte.",
+      "region": "Grand Coude des Comètes",
+      "star": "Noyau-Froid",
+      "legend": "La comète dessina sa trajectoire d’une main et sa queue de l’autre. On lui dit que les deux devaient s’aligner pour faire un bel objet. Elle essaya de les réunir au moment où elle passait près du grand feu. Les deux lignes s’écartèrent de nouveau : l’une indiquait le voisinage du feu et l’autre son passage d’un instant. Elle prit donc deux cartes bien distinctes, et les déplia l’une à côté de l’autre pour qu’aucun lecteur ne les confonde.",
+      "trivia": "Le gaz et la poussière libérés par une comète peuvent former des queues. Leur orientation dépend notamment du Soleil ; une queue n’est donc pas simplement la trace du chemin parcouru.",
+      "anecdote": "La comète qui dessine des cartes avec deux mains n’existe que dans le récit.",
+      "alt": "Un petit noyau est entouré de deux queues orientées vers la droite ; sa trajectoire courbe descend à gauche.",
+      "paths": "M 30 52 35 43 43 42 49 49 46 57 38 61 Z M 13 88 Q 13 68 23 60 Q 27 57 30 52 Q 28 39 21 29 L 11 24 M 47 46 Q 64 35 80 29 L 97 24 M 48 49 Q 64 43 76 42 L 92 43 M 46 57 Q 59 54 73 54 Q 84 55 97 62 M 57 31 69 23 82 17 M 58 67 73 70 84 76 M 87 51 94 51",
+      "sources": [
+        {
+          "title": "NASA : faits sur les comètes",
+          "url": "https://science.nasa.gov/solar-system/comets/facts/"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "focus": [
+        35,
+        43
+      ]
+    },
+    {
+      "name": "La Voile aux grains de lumière",
+      "latin": "Velum Photonum",
+      "summary": "Une membrane en losange apprend à traverser un vent invisible.",
+      "visual": "Structure de voile asymétrique en losange incliné et petit treillis central.",
+      "region": "Passage des Vents Rayonnants",
+      "star": "Pivot-de-Voile",
+      "legend": "La pilote avait oublié d’emporter du vent pour sa voile. Elle la déplia quand même, d’abord très lentement. Dans la longue attente, elle repéra que la lumière n’arrivait pas des quatre côtés à la fois. Elle inclina le grand losange et imagina chacun de ses grains venir lui toucher la main. Le navire n’avança pas comme une flèche. Il se laissa pousser longtemps, très peu à chaque fois, jusqu’à ce que sa destination ne soit plus cachée derrière le bord de la voile.",
+      "trivia": "Une voile solaire exploite la faible pression exercée par la lumière. Une grande surface légère peut accumuler l’effet de cette poussée sans utiliser un vent d’air.",
+      "anecdote": "Les grains qui touchent la main de la pilote forment une image poétique et ne sont pas dessinés à l’échelle.",
+      "alt": "Un losange allongé se découpe en quatre pans autour d’une nacelle ; à gauche, plusieurs rayons parallèles.",
+      "paths": "M 17 33 52 11 89 31 79 62 54 86 24 69 Z M 17 33 53 47 89 31 M 52 11 53 47 54 86 M 24 69 53 47 79 62 M 47 42 53 38 60 44 59 52 53 57 46 54 Z M 4 24 10 28 17 30 M 5 39 12 43 19 45 M 5 54 13 57 21 58 M 85 71 90 76 96 80",
+      "sources": [
+        {
+          "title": "NASA : Advanced Composite Solar Sail System",
+          "url": "https://www.nasa.gov/mission/acs3/"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "focus": [
+        53,
+        47
+      ]
+    },
+    {
+      "name": "Le Néant qui laisse des bords",
+      "latin": "Intervallum Inane",
+      "summary": "Un vide se lit dans les points qui refusent de l’occuper.",
+      "visual": "Grand espace central irrégulier entre des filaments courts aux nœuds distincts.",
+      "region": "Réserve des Espaces Non Peints",
+      "star": "Limite-Non-Fermée",
+      "legend": "La cartographe avait reçu une feuille dont on lui demandait de tout couvrir. Elle commença par trois petits points au bord et voulut élargir le dessin vers l’intérieur. En arrivant près du milieu elle remarqua que plusieurs chemins changeaient doucement de direction, sans être forcés par quoi que ce soit de visible. Elle choisit de ne pas y ajouter une fausse montagne. Le lendemain, quelqu’un fit le tour de ce vide en laissant sa paume passer au-dessus de la feuille. La carte lui avait montré quelque chose sans avoir eu besoin de lui donner une forme fermée.",
+      "trivia": "Le mot « néant » est ici poétique. Le dessin ne définit pas un vide cosmique et ne prétend pas montrer une zone réellement dépourvue de toute matière.",
+      "anecdote": "Dans le récit, la première carte complète a gardé un centre propre, parce que la cartographe ne voulait pas confondre absence de trait et absence de monde.",
+      "alt": "Quatre filaments en bordure entourent un vide irrégulier ; les segments ne traversent jamais la région sombre.",
+      "paths": "M 7 15 19 20 26 13 40 16 48 11 M 9 23 14 34 8 46 14 57 7 68 M 16 34 26 33 31 26 40 28 M 15 54 22 64 24 73 39 77 45 89 M 6 83 21 84 24 73 M 53 14 63 17 76 13 91 23 95 35 M 75 23 68 29 76 38 88 41 96 53 M 95 63 88 70 91 82 81 88 68 84 56 91 M 88 70 77 62 69 68",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "legacyName": "Néant",
+      "focus": [
+        39,
+        77
+      ]
+    }
+  ]
+}

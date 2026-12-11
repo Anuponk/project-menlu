@@ -1,0 +1,23 @@
+{
+  "title": "Songes des bêtes",
+  "identity": "Lavande de couverture et vert tendre de mousse. Dix animaux endormis et ce qu'ils voient les yeux fermés : rien n'est savant ici, tout est inventé. Chaque dessin montre à la fois le dormeur et un morceau de son rêve.",
+  "colors": [
+    "#C4B5F5",
+    "#A8E6B0"
+  ],
+  "constellations": [
+    "C09-A09-K01",
+    "C09-A09-K02",
+    "C09-A09-K03",
+    "C09-A09-K04",
+    "C09-A09-K05",
+    "C09-A09-K06",
+    "C09-A09-K07",
+    "C09-A09-K08",
+    "C09-A09-K09",
+    "C09-A09-K10"
+  ],
+  "id": "C09-A09",
+  "order": 9,
+  "playOrder": 8
+}

@@ -3,6 +3,7 @@ name: Lumen quality gate
 on:
   pull_request:
     branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
 
 permissions:
   contents: read
@@ -14,6 +15,7 @@ concurrency:
 
 jobs:
   prepare:
+    if: github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -116,7 +118,8 @@ jobs:
 
       - name: Validate o2switch release script syntax
         run: |
-          for script in scripts/o2switch-{safe-release,cron-publish,deploy-monitor,ssh-deploy,runner-firewall,webhook-worker,install-webhook}.sh; do bash -n "$script"; done
+          for script in scripts/o2switch-{safe-release,cron-publish,deploy-monitor,ssh-deploy,runner-firewall,webhook-worker,install-webhook,social-post}.sh; do bash -n "$script"; done
+          python3 -B scripts/lumen_social_post_tests.py
           python3 scripts/o2switch-deploy-tests.py
           php -l scripts/o2switch-deploy-hook.php
           python3 scripts/o2switch-https-tests.py
@@ -145,6 +148,8 @@ jobs:
 
       - name: Unified quality gate (Node)
         env:
+          LUMEN_PR_CLOUD_CHECKS: 'true'
+          LUMEN_I18N_BASE: ${{ github.event.pull_request.base.sha }}
           LUMEN_VALIDATION_DIR: ${{ runner.temp }}/lumen-validation
           LUMEN_QUALITY_SCOPE: ${{ needs.prepare.outputs.scope || 'full' }}
         run: node scripts/quality-gate.mjs --node-only
@@ -166,7 +171,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        shard: ${{ fromJSON(needs.prepare.outputs.scope == 'landing' && '[1]' || '[1,2,3]') }}
     steps:
       - name: Checkout PR
         uses: actions/checkout@v4
@@ -182,6 +187,7 @@ jobs:
         env:
           LUMEN_BROWSER_WORKERS: '2'
           LUMEN_VALIDATION_DIR: ${{ runner.temp }}/lumen-validation
+          LUMEN_FACT_SCREENSHOTS: ${{ runner.temp }}/lumen-validation
           LUMEN_RUN_LEARNING_BROWSER: ${{ needs.prepare.outputs.run_learning }}
           LUMEN_QUALITY_SCOPE: ${{ needs.prepare.outputs.scope || 'full' }}
         run: node scripts/quality-gate.mjs --browser-shard=${{ matrix.shard }}/3
@@ -190,13 +196,17 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: lumen-validation-browser-${{ matrix.shard }}
-          path: ${{ runner.temp }}/lumen-validation/ci-*.json
+          path: |
+            ${{ runner.temp }}/lumen-validation/ci-*.json
+            ${{ runner.temp }}/lumen-validation/ci-constellations-*.png
           retention-days: 14
           if-no-files-found: error
 
+  # A skipped job with the required name would count as success on GitHub.
   quality:
+    name: ${{ github.event.pull_request.draft == false && 'quality' || 'quality-deferred' }}
     needs: [prepare, node, browser]
-    if: always()
+    if: always() && github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

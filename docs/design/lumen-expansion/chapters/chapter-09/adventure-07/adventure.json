@@ -1,0 +1,23 @@
+{
+  "title": "Mondes parallèles",
+  "identity": "Deux couleurs qui s'ignorent avant de se frôler. Cyan de nuit marine et violet de quartz dessinent des répliques décalées, des issues secondaires et des ponts originaux jamais réduits à des symétries automatiques.",
+  "colors": [
+    "#A6DDFB",
+    "#CDA4FF"
+  ],
+  "constellations": [
+    "C09-A07-K01",
+    "C09-A07-K02",
+    "C09-A07-K03",
+    "C09-A07-K04",
+    "C09-A07-K05",
+    "C09-A07-K06",
+    "C09-A07-K07",
+    "C09-A07-K08",
+    "C09-A07-K09",
+    "C09-A07-K10"
+  ],
+  "id": "C09-A07",
+  "order": 7,
+  "playOrder": 7
+}

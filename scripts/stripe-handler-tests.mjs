@@ -75,6 +75,18 @@ test('a valid checkout is created server-side from the catalogue reservation, fo
  assert.match(p.get('invoice_creation[invoice_data][footer]'),/renonciation au droit de rétractation[^]*L221-28, 13°[^]*TVA non applicable, art\. 293 B du CGI/);
  const attach=f.calls.find(c=>c.name==='lumen_stripe_checkout_attach');assert.equal(attach.args.p_session_id,'cs_test_NEW');
 });
+test('checkout and the durable receipt use the selected language without changing the reservation',async()=>{
+ for(const [requested,locale,name] of [['en','en','Adventure'],['es','es','Aventura'],['xx','fr','Aventure']]){
+  const f=fixture();
+  const r=await f.checkout({body:{productId:'real-adventure-02',waiver:true,locale:requested}});
+  assert.equal(r.status,200);
+  const p=new URLSearchParams(f.calls.find(c=>c.path==='/v1/checkout/sessions'&&c.method==='POST').body);
+  assert.equal(p.get('locale'),locale);
+  assert.equal(p.get('line_items[0][price_data][product_data][name]'),'Lumen · '+name+' 2');
+  assert.equal(p.get('line_items[0][price_data][unit_amount]'),'100');
+  assert.match(p.get('invoice_creation[invoice_data][footer]'),/L221-28.*293 B/);
+ }
+});
 // 2. Unauthenticated
 test('unauthenticated or invalid sessions are refused before any reservation',async()=>{
  for(const [opts,status] of [[{token:null},401],[{},401]]){
@@ -93,7 +105,7 @@ test('unknown products, a missing waiver and malformed ids are refused; the body
  r=await f.checkout();assert.equal(r.status,503,'a non-positive server price is never sent to Stripe');assert(!f.calls.some(c=>c.kind==='stripe'));
 });
 test('ownership, eligibility, double clicks and abuse map to explicit refusals without a new Stripe session',async()=>{
- for(const [begin,status,body] of [[{result:'already_owned'},409,{error:'already_owned'}],[{result:'sky_after_single'},409,{error:'sky_after_single'}],
+ for(const [begin,status,body] of [[{result:'already_owned'},409,{error:'already_owned'}],[{result:'sky_after_single'},409,{error:'sky_after_single'}],[{result:'offer_changed'},409,{error:'offer_changed'}],
   [{result:'not_eligible'},403,{error:'not_eligible'}],[{result:'busy'},409,{error:'checkout_in_progress'}],[{result:'rate_limited'},429,{error:'rate_limited'}],
   [{result:'reuse',url:'https://checkout.stripe.com/c/pay/cs_test_OLD'},200,{url:'https://checkout.stripe.com/c/pay/cs_test_OLD',reused:true}]]){
   const f=fixture({begin});const r=await f.checkout();assert.equal(r.status,status);assert.deepEqual(await r.json(),body);

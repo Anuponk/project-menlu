@@ -1,0 +1,210 @@
+{
+  "title": "Futur proche",
+  "identity": "Le cuivre se fait satiné et les accents aquatiques apparaissent sur la récupération, l’entretien et les petites infrastructures. Les lignes montrent où poser la main, passer, réparer ou attendre ; aucun objet n’est présenté comme un produit annoncé.",
+  "colors": [
+    "#E9A46E",
+    "#6ACBD3"
+  ],
+  "constellations": [
+    {
+      "name": "La Gouttière aux Deux Destins",
+      "latin": "Canalis Duplex",
+      "summary": "La pluie de l’école trouve deux chemins de retour.",
+      "visual": "Grande pente supérieure, embranchement lisible et deux cuves de hauteurs différentes.",
+      "region": "Quartier des Toits poreux",
+      "star": "Bifurcation Claire",
+      "legend": "Quand la cour de l’école devint presque sèche en été, les élèves crurent qu’ils auraient besoin d’une machine très compliquée. Une classe observa simplement ce qui tombait chaque semaine du toit pendant les autres saisons. Deux élèves proposèrent de donner une partie de cette eau aux plantes et de réserver une partie à l’endroit où l’on jouait dans la poussière. Ils dessinèrent deux récipients différents sur la même feuille. Dans ce futur imaginé, la meilleure invention de l’atelier ne fut pas de recueillir l’eau mais de mieux décider ensemble où elle irait.",
+      "trivia": "Le quartier du récit n’annonce aucun dispositif réel. Sa règle est d’observer ce qui arrive sur un toit collectif avant de dessiner ce dont on pense avoir besoin.",
+      "anecdote": "Le branchement en Y figure deux destinations décidées ensemble, non un schéma de plomberie à reproduire.",
+      "alt": "Une gouttière sous un toit incliné, un raccord en Y et deux récipients sous les sorties.",
+      "paths": "M10 28 L64 21 82 32 M14 33 L65 25 64 36 51 41 51 47 M51 47 L34 57 29 66 M51 47 L66 56 70 70 M18 67 L39 67 37 84 21 84 Z M57 70 L84 70 80 91 61 91 Z M23 77 Q28 75 33 77 M63 83 Q70 79 78 83 M46 51 Q40 54 41 58 Q42 61 45 58 Z",
+      "focus": [
+        51,
+        47
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Pont d’Ombre fraîche",
+      "latin": "Pons Frigidula",
+      "summary": "Une traversée trop chaude devient une rue où l’on peut s’arrêter.",
+      "visual": "Silhouette horizontale, toiture de toile haute au centre et mobilier à peine souligné.",
+      "region": "Promenade des Midi Tempérés",
+      "star": "Clé de toile",
+      "legend": "Les premiers plans montraient bien le pont mais ne montraient pas à quelle heure les personnes qui l’empruntaient auraient besoin de ralentir. Des lycéens y installèrent des cubes de carton et s’assirent très longtemps d’un côté, puis de l’autre. Ils trouvèrent une place que la pente et le vent rendaient plus accueillante. La toile fut dessinée pour cette place avant qu’on parle de traversée. Dans ce monde hypothétique, deux inconnus peuvent enfin s’arrêter à mi-chemin et l’entretien des bancs compte autant que celui de la passerelle.",
+      "trivia": "Ce projet est fictif. La première règle de la promenade est de garder une place disponible au milieu, pas simplement d’ajouter des matériaux censés faire oublier la chaleur.",
+      "anecdote": "La toile crantée ne représente ni un bâtiment précis ni un système à copier. Les bancs discrets orientent le dessin.",
+      "alt": "Un tablier long sous un voile déployé en trois pointes, avec deux bancs bas.",
+      "paths": "M10 69 L90 69 90 76 10 76 Z M19 68 L20 45 38 29 50 39 61 18 79 42 79 68 M20 45 Q34 39 50 39 Q61 38 79 42 M38 29 L39 42 M61 18 L67 38 M25 66 L25 62 39 62 39 66 M60 66 L60 62 73 62 73 66 M23 76 L22 82 30 82 33 76 M68 76 L71 83 79 83 77 76",
+      "focus": [
+        50,
+        39
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "L’Atelier de la Seconde Vis",
+      "latin": "Cochlea Secunda",
+      "summary": "Deux voisins partagent une vis avant de partager un outil.",
+      "visual": "Diagonales contrastées, tête évidée et fût denté des deux côtés.",
+      "region": "Rue des Objets ouverts",
+      "star": "Filet d’Appui",
+      "legend": "Un voisin avait gardé le pied d’un meuble dont il ignorait le nom ; une autre avait gardé seulement l’étiquette qui disait où trouver les petites vis. Ils se croisèrent à l’atelier des réparations et furent surpris de n’avoir besoin ni d’un nouveau meuble ni d’un nouveau manuel. Ils déposèrent la vis en trop dans un tiroir transparent, avec un dessin du pied qui lui allait. Dans ce futur de fiction, le tiroir est devenu plus grand que le comptoir : les gens y cherchent de quoi faire durer un objet plutôt que de l’identifier à tout prix.",
+      "trivia": "L’atelier est une hypothèse narrative. Il ne distribue pas de pièces homologuées ; ses habitants imaginent des réserves communes pour comprendre ce qu’ils savent déjà remettre en service.",
+      "anecdote": "Le filet angulaire de la vis est un raccourci graphique ; l’outil ne donne ni dimensions ni recommandations de réparation.",
+      "alt": "Une très grande vis inclinée et un tournevis qui arrive en sens inverse.",
+      "paths": "M22 25 L34 14 49 18 54 29 46 39 33 42 22 25 Z M28 20 L47 34 M32 16 L51 30 M45 38 L48 46 44 48 52 51 49 54 58 57 55 60 62 63 60 66 69 68 67 71 75 75 78 73 77 66 71 64 72 61 66 58 67 55 61 52 62 48 55 45 57 41 49 36 M82 31 L87 23 95 25 96 33 89 40 77 48 73 45 Z M77 48 L65 58",
+      "focus": [
+        62,
+        63
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Tram des Arrêts doux",
+      "latin": "Tramus Lentus",
+      "summary": "Un tram gagne du temps en laissant les voyageurs monter sans eux se presser.",
+      "visual": "Véhicule horizontal à silhouette lisse, grand accès et pantographe fin.",
+      "region": "Anneau du Quartier proche",
+      "star": "Porte Sans Marche",
+      "legend": "Un panneau annonçait que le tram devait fermer les portes dix secondes plus tôt. Sur le quai, on remarqua pourtant que personne ne gagnait ces secondes lorsque tous devaient attendre de se croiser en biais. Une conductrice dessina le passage plutôt que le chiffre et demanda à des usagers très différents de le parcourir sans courir. Elle travailla ensuite avec eux pour déplacer deux obstacles. Dans la fiction du quartier, le tram retrouve la même heure avec moins de bruit autour des portes, parce que les voyageurs ont enfin le temps d’avancer ensemble.",
+      "trivia": "La ligne appartient à un futur fictif, non à un réseau proposé. Elle imagine des horaires construits à partir d’usages différents, notamment celui des personnes qui montent lentement.",
+      "anecdote": "L’intervalle entre voie et plancher n’est pas coté ; le dessin rend lisible l’accessibilité sans la revendiquer techniquement.",
+      "alt": "Un tram bas aux coins arrondis, deux portes centrales et ligne aérienne haute.",
+      "paths": "M12 46 Q13 39 21 37 L77 37 Q87 39 91 49 L91 65 Q86 73 77 74 L22 74 Q11 70 11 63 Z M38 43 L59 43 59 72 38 72 Z M48 43 L48 72 M18 46 L33 46 33 57 17 57 Z M64 46 L80 46 85 57 64 57 Z M44 37 L42 29 55 22 59 25 48 35 M16 20 L88 20 M24 74 L22 80 29 83 35 80 34 74 M66 74 L69 81 76 82 81 78 79 74",
+      "focus": [
+        53,
+        56
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Jardin Vertical des Morceaux",
+      "latin": "Hortus Fragmenta",
+      "summary": "Un mur vert reste vivant parce qu’une équipe garde le droit de dire non.",
+      "visual": "Petite façade en zigzag de trois pots décalés, silhouettes de feuilles sans symétrie.",
+      "region": "Angle du Mur vivant",
+      "star": "Feuille commune",
+      "legend": "Tout le quartier voulait une plante à lui dans le mur vert, au moins pour le jour de l’ouverture. L’entretien paraissait moins attirant. La petite association demanda d’abord très peu de pots, et refusa d’arroser ceux qui se trouvaient trop haut pour être contrôlés. Des voisins furent déçus, puis on leur montra les trois personnes qui avaient pu s’occuper du reste tout l’été. Au deuxième été, ils changèrent les règles au lieu de changer toutes les plantes. Dans ce futur fictif, le jardin pousse seulement quand l’organisation qui le soutient peut aussi grandir.",
+      "trivia": "Dans les récits du Mur vivant, une case vide ne marque pas un échec végétal ; elle indique que quelqu’un a réfléchi avant de promettre une action durable.",
+      "anecdote": "Le rack est un motif d’illustration, pas un plan de charge ou une recommandation pour végétaliser une façade réelle.",
+      "alt": "Un rack vertical à trois jardinières, avec des pousses en plusieurs directions.",
+      "paths": "M24 13 L24 86 M74 18 L74 86 M15 25 L59 25 54 38 20 38 Z M42 47 L87 47 82 60 46 60 Z M13 67 L60 67 56 82 18 82 Z M28 25 L28 18 19 10 M28 18 L34 11 M45 25 L46 17 52 14 M61 47 L63 38 58 32 M63 38 L70 32 M75 47 L79 38 85 34 M27 67 L28 59 20 54 M28 59 L35 51 M42 67 L44 58 51 54 M24 86 L74 86",
+      "focus": [
+        63,
+        38
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Récif de l’Abri Sonore",
+      "latin": "Scopulus Sonorus",
+      "summary": "Une cloison fait enfin entendre une phrase qui ne venait pas du fond de la classe.",
+      "visual": "Grandes courbes verticales légèrement décalées, trous rares et petites ondes latérales.",
+      "region": "École des Petits Silences",
+      "star": "Pore central",
+      "legend": "Dans la classe imaginaire, les élèves les plus proches du mur répétaient sans connaître le début de la question. Une élève proposa d’enlever plutôt qu’accroître une source de bruit. Elle plaça avec l’enseignant des formes irrégulières dans un recoin difficile et demanda aux autres de venir écouter. On obtint plusieurs avis, notamment celui d’une enfant qui n’avait jamais parlé face à tout le monde. À la fin, on garda la petite cloison et on supprima surtout l’obligation de répondre du fond de la pièce quand on n’avait pas encore entendu.",
+      "trivia": "La fiction ne comporte pas de modèle certifié d’absorption acoustique. Le récif inventé symbolise une expérience : commencer par interroger les auditeurs avant de parler de technologie.",
+      "anecdote": "Les ondes raccourcies après la paroi matérialisent l’idée d’atténuation sans annoncer une performance mesurée.",
+      "alt": "Un ensemble de trois panneaux ondulés perforés avec des ondes qui s’arrêtent devant eux.",
+      "paths": "M36 19 Q24 36 35 53 Q43 69 36 85 M46 16 Q35 35 47 54 Q54 69 46 87 M58 14 Q48 34 58 52 Q69 69 58 87 M70 17 Q59 37 71 54 Q81 67 70 85 M34 35 L45 35 M45 64 L56 66 M58 34 L69 33 M50 46 L57 49 53 53 47 49 Z M9 42 Q17 45 18 50 Q17 56 10 59 M17 35 Q27 40 28 48 Q29 58 18 65 M78 46 L84 45 M82 54 L88 54",
+      "focus": [
+        57,
+        49
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Courte Livraison",
+      "latin": "Capsa Vicinalis",
+      "summary": "Un colis devient plus facile à retrouver parce qu’il parcourt moins de chemins secrets.",
+      "visual": "Colonnes verticales, sacoche trapézoïdale et quelques traits diagonaux de déplacement.",
+      "region": "Parvis des Relais ouverts",
+      "star": "Sangle de partance",
+      "legend": "Un livre passa trois fois devant la maison qui l’attendait, chacun croyant le porter plus près. La personne du relais ouvrit enfin son registre et demanda qu’on choisisse un seul lieu où tout le monde pourrait le retrouver. Elle ne s’intéressait pas à savoir qui avait fait le trajet le plus court, mais si le livre avait encore le temps d’arriver chez sa lectrice. Lorsqu’on adopta le relais, les rues gardèrent leur longueur. Dans ce futur fictif, ce sont les allers-retours inutiles entre les portes qui diminuèrent.",
+      "trivia": "Le casier n’est pas un équipement vendu. Le récit met en scène un lieu clair et un créneau commun plutôt qu’une promesse de vitesse ou de suivi universel.",
+      "anecdote": "La sacoche au pied du casier forme un accent mobile : les cases fermées restent en arrière-plan.",
+      "alt": "Un casier incliné à quatre compartiments au-dessus d’une petite caisse à poignée.",
+      "paths": "M20 17 L66 17 77 24 77 73 20 73 Z M66 17 L66 73 M21 41 L66 41 M43 17 L43 73 M25 29 L37 29 M49 30 L61 30 M25 53 L37 53 M49 54 L61 54 M42 67 L74 67 82 78 77 90 45 90 41 83 Z M52 67 Q50 57 61 57 Q70 58 68 67 M12 79 L27 82 35 80 M13 85 L25 87",
+      "focus": [
+        53,
+        42
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Bibliothèque des Outils rares",
+      "latin": "Bibliotheca Instrumenta",
+      "summary": "Un outil prêté finit par rendre service à plusieurs personnes en même temps.",
+      "visual": "Quatre instruments minces partagent un même support en arc, comme les pages d’un livre.",
+      "region": "Halle des Emprunts lents",
+      "star": "Poinçon Ouvert",
+      "legend": "Tout le monde désirait l’outil spécialisé qui coupait exactement le petit morceau dont personne n’avait jamais besoin deux fois. Une étudiante en construisit une caisse et demanda à ceux qui le voulaient de venir expliquer son usage. Deux voisins se découvrirent des projets compatibles. Ils empruntèrent l’outil ensemble, puis rapportèrent à la bibliothèque non pas un autre objet, mais une manière plus simple de s’en servir. Dans la fiction, la liste finit par compter autant de gestes que de possessions et les enfants allaient la lire pour trouver ce qu’ils savaient apprendre avec quelqu’un.",
+      "trivia": "La halle ne prête que des accessoires fictifs. L’animation de son histoire sert à distinguer le partage d’un objet rare du partage d’un mode d’apprentissage.",
+      "anecdote": "Le support réunit les silhouettes sans en faire un outil multifonction réel ou des instructions d’usage.",
+      "alt": "Un porte-outils ouvert en éventail : clef, pince, petit maillet et règle.",
+      "paths": "M19 66 Q27 80 48 84 Q75 82 84 64 L75 62 Q65 72 49 74 Q31 72 25 64 Z M29 68 L22 49 15 45 11 34 17 31 21 40 27 38 24 30 29 28 35 36 32 46 38 69 M46 72 L44 46 40 41 42 34 48 42 53 34 56 42 52 46 53 73 M61 70 L70 41 62 36 68 25 84 31 82 42 75 43 67 67 M75 66 L90 51 95 56 81 71 M86 55 L91 60",
+      "focus": [
+        48,
+        64
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Balise du Port Végétal",
+      "latin": "Pharus Virentis",
+      "summary": "Une balise renonce à fixer la rive au même endroit toute l’année.",
+      "visual": "Triangle marin ajouré, anneau bas oscillant, trois traits végétaux verticaux.",
+      "region": "Anse des Rives mobiles",
+      "star": "Feu Sur l’Eau",
+      "legend": "Pendant toute l’année qui précédait l’essai, les cartes dessinaient la rive au même endroit. Les habitants la voyaient pourtant s’ouvrir ou se resserrer pendant leurs promenades, selon l’eau et le vent. La jeune gardienne plaça d’abord sa balise fictive au bord de la végétation, puis retourna la voir sans rien noter sur sa carte. Au prochain mouvement de l’eau, elle redessina seulement le chemin sûr pour revenir. Dans le futur du conte, le port apprend à déplacer un repère au lieu d’exiger que l’eau garde les arrêts prévus.",
+      "trivia": "La constellation n’est pas un balisage maritime réel. On y imagine une rive qui change et un signe de navigation qu’on consulte sans le prendre pour une frontière définitive.",
+      "anecdote": "La forme triangulaire est adoucie par les roseaux et les ondes, pour ne pas imiter une marque de navigation officielle.",
+      "alt": "Une bouée verticale à cadre triangulaire, avec un flotteur et des herbes longues.",
+      "paths": "M50 12 L60 27 40 27 Z M43 27 L39 53 61 53 57 27 M27 65 Q34 54 51 54 Q69 54 77 65 Q68 77 51 77 Q34 77 27 65 Z M28 65 L75 65 M13 83 Q29 78 49 85 Q71 91 90 82 M18 66 L15 56 20 49 M23 69 L23 57 28 49 M79 67 L85 56 90 55 M85 56 L84 46",
+      "focus": [
+        52,
+        27
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Banc de la Veille commune",
+      "latin": "Scamnum Commune",
+      "summary": "Une place vide devient le rendez-vous où chacun sait qu’il peut demander de l’aide.",
+      "visual": "Assise incurvée basse, trois supports courts et lampe décentrée près du bord.",
+      "region": "Place du Trajet court",
+      "star": "Place Libre",
+      "legend": "Le premier plan disposait une rangée de bancs et en réservait un à ceux qui n’osaient pas parler fort. Les personnes intéressées demandèrent que rien n’isole leur siège. On dessina plutôt un banc qui laissait une place vide au milieu, d’où une conversation pouvait commencer dans les deux sens. La nuit, un seul petit éclairage indiquait la place sans nommer les personnes venues s’y asseoir. Dans ce récit, la nouveauté n’est pas un assistant ou un capteur, mais le fait de savoir qu’une autre personne peut vous remarquer sans vous surveiller.",
+      "trivia": "Un banc vide ne recueille aucune donnée dans cette fiction. Il représente seulement l’espace que l’on décide de laisser à quelqu’un d’autre, même quand les places sont recherchées.",
+      "anecdote": "À gauche de la lampe, le vide au-dessus de l’assise évite que la figure se confonde avec un porche.",
+      "alt": "Un banc en quart de cercle, posé sous une petite lampe de quartier.",
+      "paths": "M15 66 Q36 50 66 57 Q77 59 87 66 L79 73 Q53 64 22 77 Z M22 76 L23 85 27 88 34 74 M66 71 L69 83 75 84 77 73 M15 66 L14 54 Q37 40 64 46 L66 57 M24 52 L25 62 M40 48 L41 56 M60 48 L61 55 M75 60 L75 26 Q75 18 82 18 L88 18 90 25 83 30 75 26 M84 32 L85 38 M93 31 L96 37",
+      "focus": [
+        52,
+        67
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    }
+  ]
+}

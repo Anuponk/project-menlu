@@ -71,6 +71,16 @@ export const browserSuites=[
     "port": 9257
   },
   {
+    "script": "landscape-layout-browser-tests.mjs",
+    "output": "ci-landscape-layout.json",
+    "port": 9267
+  },
+  {
+    "script": "offline-network-browser-tests.mjs",
+    "output": "ci-offline-network.json",
+    "port": 9266
+  },
+  {
     "script": "account-switch-browser-tests.mjs",
     "output": "ci-account-switch.json",
     "port": 9258
@@ -179,7 +189,69 @@ export const browserSuites=[
     "script": "owned-adventure-browser-tests.mjs",
     "output": "ci-owned-adventure.json",
     "port": 9265
-  }
+  },
+  {
+    "script": "play-review-navigation-browser-tests.mjs",
+    "output": "ci-play-review-navigation.json",
+    "port": 9268
+  },
+  {
+    "script": "abandon-attempt-browser-tests.mjs",
+    "output": "ci-abandon-attempt.json",
+    "port": 9269
+  },
+  {
+    "script": "lumen-dialog-browser-tests.mjs",
+    "output": "ci-lumen-dialog.json",
+    "port": 9270
+  },
+  {
+    "script": "menu-pause-browser-tests.mjs",
+    "output": "ci-menu-pause.json",
+    "port": 9271
+  },
+  {
+    "script": "circles-browser-tests.mjs",
+    "output": "ci-circles.json",
+    "port": 9272
+  },
+  {
+    "script": "es-journeys-browser-tests.mjs",
+    "output": "ci-es-journeys.json",
+    "port": 9273
+  },
+  {
+    "script": "my-space-browser-tests.mjs",
+    "output": "ci-my-space.json",
+    "port": 9274
+  },
+  {
+    "script": "beta-feedback-browser-tests.mjs",
+    "output": "ci-beta-feedback.json",
+    "port": 9275
+  },
+  {
+    "script": "tap-jitter-browser-tests.mjs",
+    "output": "ci-tap-jitter.json",
+    "port": 9276
+  },
+  {
+    "script": "v2-sky-browser-tests.mjs",
+    "output": "ci-v2-sky.json",
+    "port": 9277
+  },
+  {"script":"v2-competition-browser-tests.mjs","output":"ci-v2-competition.json","port":9278},
+  {"script":"v2-notifications-browser-tests.mjs","output":"ci-v2-notifications.json","port":9279},
+  {"script":"v2-week-chrono-browser-tests.mjs","output":"ci-v2-week-chrono.json","port":9280},
+  {"script":"v2-morning-recap-browser-tests.mjs","output":"ci-v2-morning-recap.json","port":9284},
+  {"script":"v2-sky-guide-browser-tests.mjs","output":"ci-v2-sky-guide.json","port":9285},
+  {"script":"packed-storage-browser.mjs","output":"ci-packed-storage.json","port":9293},
+  {"script":"quest-parity-browser-tests.mjs","output":"ci-quest-parity.json","port":9281},
+  {"script":"qa-scenarios-browser-tests.mjs","output":"ci-qa-scenarios.json","port":9282},
+  {"script":"cockpit-central-browser-tests.mjs","output":"ci-cockpit-central.json","port":9283},
+  {"script":"cockpit-operations-browser-tests.mjs","output":"ci-cockpit-operations.json","port":9291},
+  {"script":"expansion-sky-browser-tests.mjs","output":"ci-expansion-sky.json","port":9292},
+  {"script":"guest-ranking-browser.mjs","output":"ci-guest-ranking.json","port":9294}
 ];
 
 // #744: a presentation-page-only pull request (scripts/ci-scope.mjs) runs only the page

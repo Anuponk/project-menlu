@@ -1,7 +1,7 @@
 // #730: client Stripe Checkout module with synthetic windows and server answers.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {STRIPE_TEST_CAPABILITY,rememberPlayAppLaunch,isPlayDistributedApp,stripeCheckoutAvailable,startStripeCheckout,stripeSessionStatus,
+import {STRIPE_TEST_CAPABILITY,rememberPlayAppLaunch,isPlayDistributedApp,stripeCheckoutAvailable,stripeAccountRequired,startStripeCheckout,stripeSessionStatus,
  restoreStripePurchases,consumeCheckoutReturn,waitForStripeConfirmation,stripeMessage,STRIPE_MESSAGES} from '../src/persistence/stripe-checkout.js';
 
 // Web/PWA versus the Google Play app (TWA): Stripe is never offered in the Play app.
@@ -26,6 +26,19 @@ assert.equal(stripeCheckoutAvailable({capabilities:caps,signedIn:true,playApp:tr
 assert.equal(stripeCheckoutAvailable({capabilities:caps,signedIn:true,playBilling:{}}),false,'Play Billing wins');
 assert.equal(stripeCheckoutAvailable({capabilities:caps,signedIn:true,qaActive:true}),false);
 assert.equal(stripeCheckoutAvailable({capabilities:caps,signedIn:false}),false,'account required');
+// #1240: a visitor on the web while sales are open keeps the offer: its button asks for an
+// account first (never in the Play app, never while sales are closed or in QA).
+assert.equal(stripeAccountRequired({channel:'live',signedIn:false}),true,'visitor, sales open');
+assert.equal(stripeAccountRequired({channel:'off',signedIn:false}),false,'sales closed: unavailable');
+assert.equal(stripeAccountRequired({channel:'test',signedIn:false}),false,'test checkouts are never offered to visitors');
+assert.equal(stripeAccountRequired({channel:'live',signedIn:true}),false,'a player uses the checkout itself');
+assert.equal(stripeAccountRequired({channel:'live',signedIn:false,playApp:true}),false,'Play app: Play billing');
+assert.equal(stripeAccountRequired({channel:'live',signedIn:false,playBilling:{}}),false);
+assert.equal(stripeAccountRequired({channel:'live',signedIn:false,qaActive:true}),false);
+const screen1240=fs.readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
+assert.match(screen1240,/stripeAvailable\(\)\|\|visitorPurchaseAvailable\(\)/,'the web offer counts a visitor who can buy after signing in');
+assert.match(screen1240,/onSignIn:\(\)=>\{try\{sessionStorage\.setItem\(RESUME_PREMIUM_KEY,'1'\)\}catch\{\}/,'the purchase resumes after the account');
+assert.match(screen1240,/\.finally\(\(\)=>resumePremiumAfterAccount\(\)\)/);
 // Real sales: the server channel opens the web checkout to every signed-in player.
 assert.equal(stripeCheckoutAvailable({channel:'live',capabilities:[],signedIn:true}),true,'live: every signed-in player');
 assert.equal(stripeCheckoutAvailable({channel:'test',capabilities:[],signedIn:true}),true);
@@ -47,7 +60,7 @@ navigated=null;
 r=await startStripeCheckout({...transport(200,{url:'https://evil.example/pay'}),productId:'real-adventure-02',waiver,navigate:u=>{navigated=u}});
 assert.equal(r.status,'error');assert.equal(navigated,null,'only a Stripe Checkout URL is opened');
 assert.equal((await startStripeCheckout({...transport(200,{}),productId:'p',waiver:{accepted:false},navigate(){}})).status,'waiver','#732 waiver required');
-for(const [status,body,expected] of [[409,{error:'checkout_in_progress'},'busy'],[409,{error:'already_owned'},'already_owned'],[409,{error:'sky_after_single'},'sky_after_single'],
+for(const [status,body,expected] of [[409,{error:'checkout_in_progress'},'busy'],[409,{error:'already_owned'},'already_owned'],[409,{error:'sky_after_single'},'sky_after_single'],[409,{error:'offer_changed'},'offer_changed'],
  [403,{error:'not_eligible'},'not_eligible'],[429,{},'rate_limited'],[401,{},'session'],[503,{},'error'],[502,{},'error']])
  assert.equal((await startStripeCheckout({...transport(status,body),productId:'p',waiver,navigate(){}})).status,expected);
 assert.equal((await startStripeCheckout({fetchImpl:async()=>{throw Error('offline')},endpoint:'e',apiKey:'k',accessToken:'jwt',productId:'p',waiver,navigate(){}})).status,'error');
@@ -84,7 +97,7 @@ assert.deepEqual(await restoreStripePurchases(transport(200,{results:[{status:'p
 // Wiring in the game screen.
 const screen=fs.readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
 assert.match(screen,/'\/functions\/v1\/lumen-stripe-checkout'/);
-assert.match(screen,/stripeCheckoutAvailable\(\{channel:paymentChannel\.owner===lumenUser\?\.id\?paymentChannel\.channel:'off',capabilities:lumenCapabilities,playApp:isPlayDistributedApp\(window\)\|\|playPriceLoader\.snapshot\(\)\.playApp,playBilling,qaActive,signedIn:!!lumenUser\}\)/,'the channel is per account; a resolved Play context stays excluded during retries');
+assert.match(screen,/stripeCheckoutAvailable\(\{channel:paymentChannel\.owner===\(lumenUser\?\.id\?\?null\)\?paymentChannel\.channel:'off',capabilities:lumenCapabilities,playApp:isPlayDistributedApp\(window\)\|\|playPriceLoader\.snapshot\(\)\.playApp,playBilling,qaActive,signedIn:!!lumenUser\}\)/,'the channel is per account; a resolved Play context stays excluded during retries');
 assert.match(screen,/client\.rpc\('lumen_payment_channel'\)/);
 assert.match(screen,/if\(!playBilling&&stripeAvailable\(\)\)return purchaseWithStripe\(productId,\{setStatus,setBusy,waiver\}\);/);
 assert.match(screen,/showPurchaseStatus\(stripeMessage\(result\.status==='open'\?'pending':result\.status\)\);\r?\n *if\(result\.status==='paid'\)thankForPurchase\(result\.productId\);/,'thank-you only after server "paid"');

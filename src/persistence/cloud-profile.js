@@ -20,6 +20,8 @@ export const CLOUD_PROFILE_FIELDS=Object.freeze(Object.fromEntries(Object.entrie
  daily:["server","ledger"],challenges:["command","ledger"],
  autonomySeen:["device","intro"],fullBadgeIntroSeen:["device","intro"],
  autoCrossUnlockSeen:["device","intro"],speedBadgeIntroSeen:["device","intro"],
+ // #1084: contextual V2 hints, acknowledged once per account.
+ badgesHintSeen:["device","intro"],dailyHintSeen:["device","intro"],
  skyHistoryVersion:["migration","equal"]
 }).map(([field,[owner,reconcile]])=>[field,Object.freeze({owner,reconcile})])));
 const fieldsWithPolicy=(...policies)=>Object.keys(CLOUD_PROFILE_FIELDS).filter(field=>policies.includes(CLOUD_PROFILE_FIELDS[field].reconcile));
@@ -66,14 +68,80 @@ export async function backupIfUnchanged(supabase,profile,expectedRemote){
   return validateCloudProfile(profile);
 }
 
+// #847: true only for a failed transport (no HTTP answer), never for a refusal.
+export function isNetworkFailure(error,status){
+ if(!error)return false;
+ if(error.network===true||status===0||error.status===0)return true;
+ if(/AuthRetryableFetchError/.test(String(error.name||'')))return true;
+ return /failed to fetch|networkerror|network request failed|load failed|fetch failed|timed? ?out/i.test(String(error.message||''));
+}
 export async function loadVerifiedProfile(supabase,{userId}={}){
-  const {data,error}=await supabase.rpc("lumen_restore_profile",userId?{p_expected_user_id:userId}:undefined);
+  const {data,error,status}=await supabase.rpc("lumen_restore_profile",userId?{p_expected_user_id:userId}:undefined);
   if(error){
     const failure=Error("Impossible de restaurer le profil");
     if(typeof error.code==='string'&&/^[A-Z0-9]{5,12}$/.test(error.code))failure.code=error.code;
+    // #847: a transport failure (no HTTP answer) is not a server refusal.
+    if(isNetworkFailure(error,status))failure.network=true;
     throw failure;
   }
   return data==null?null:validateCloudProfile(data);
+}
+
+// #1000 lot 1: the server profile is usually one the client already holds
+// (its own write, its verified cache). Ask for its SHA-256 (~100 bytes) and
+// return the matching candidate; any doubt (no userId, no candidate, digest
+// unavailable, mismatch, unexpected answer) is the usual full verified read.
+// Equal digests mean identical jsonb text, a stricter test than sameCloudProfile.
+const profileDigestReadUnsupported=new WeakSet();
+export async function confirmVerifiedProfile(supabase,{userId,candidates=[]}={}){
+ const known=candidates.filter(c=>c&&typeof c==='object'&&!Array.isArray(c));
+ if(userId&&known.length&&!profileDigestReadUnsupported.has(supabase)){
+  let answer=null;
+  try{answer=await supabase.rpc('lumen_profile_digest',{p_expected_user_id:userId})}catch{}
+  if(answer?.error?.code==='PGRST202'&&answer.status===404)profileDigestReadUnsupported.add(supabase);
+  else if(!answer?.error&&answer?.data?.version===1&&typeof answer.data.sha256==='string'&&/^[0-9a-f]{64}$/.test(answer.data.sha256)){
+   for(const candidate of known){
+    let digest=null;try{digest=await jsonbDigest(candidate)}catch{}
+    if(digest===answer.data.sha256)return validateCloudProfile(structuredClone(candidate));
+   }
+  }
+ }
+ return loadVerifiedProfile(supabase,{userId});
+}
+
+// #1000 lot 2: after a command the server profile is the client's copy plus a
+// few changed entries. Upload the copy (free ingress), download only the delta
+// and the SHA-256 of the stored profile; install it only when the rebuilt
+// profile has exactly that digest. Any doubt is the usual full verified read.
+const profileDeltaUnsupported=new WeakSet();
+export function applyProfileDelta(base,patch){
+ if(!Array.isArray(patch))throw Error('Invalid profile delta');
+ const out=structuredClone(base);
+ for(const step of patch){
+  const path=step?.path;
+  if(!Array.isArray(path)||path.length<1||path.length>2||!path.every(k=>typeof k==='string'&&k.length<=200))throw Error('Invalid profile delta');
+  const [key,sub]=path;
+  if(step.op==='remove'){if(sub===undefined)delete out[key];else if(out[key]&&typeof out[key]==='object'&&!Array.isArray(out[key]))delete out[key][sub]}
+  else if(step.op==='set'&&Object.hasOwn(step,'value')){
+   if(sub===undefined)out[key]=structuredClone(step.value);
+   else{if(!out[key]||typeof out[key]!=='object'||Array.isArray(out[key]))out[key]={};out[key][sub]=structuredClone(step.value)}
+  }else throw Error('Invalid profile delta');
+ }
+ return out;
+}
+export async function loadVerifiedProfileFromBase(supabase,{userId,base}={}){
+ if(userId&&base&&typeof base==='object'&&!Array.isArray(base)&&!profileDeltaUnsupported.has(supabase)){
+  let answer=null;
+  try{answer=await supabase.rpc('lumen_profile_delta',{p_expected_user_id:userId,p_base:base})}catch{}
+  if(answer?.error?.code==='PGRST202'&&answer.status===404)profileDeltaUnsupported.add(supabase);
+  else if(!answer?.error&&answer?.data?.version===1&&typeof answer.data.sha256==='string'&&/^[0-9a-f]{64}$/.test(answer.data.sha256)&&Array.isArray(answer.data.patch)){
+   try{
+    const next=applyProfileDelta(base,answer.data.patch);
+    if(await jsonbDigest(next)===answer.data.sha256)return validateCloudProfile(next);
+   }catch{}
+  }
+ }
+ return loadVerifiedProfile(supabase,{userId});
 }
 
 export function restoreIntoEmptyGuestStorage(storage,remote){
@@ -282,7 +350,7 @@ export function reconciliationFailureDiagnostic(reason,fields=[]){
 export function hydrationFailureDiagnostic(error,stage){
  const detail=achievementRecoveryDiagnostic(error).reason;
  const storage=['storage_quota','storage_unavailable','storage_failed','backup_unverified','local_install_unverified'].includes(detail);
- const stages=['start','local_read','cloud_restore','cloud_initialize','guest_reconciliation','guest_changed_during_hydration','wallet_establish','wallet_pending_read','wallet_receipt_read','wallet_profile_read','wallet_cache_restore','wallet_acknowledge','canonical_start_recovery','canonical_replay','legacy_replay','daily_rpc','daily_reconcile','daily_cloud_commit','owner_backup','local_reconciliation','bidirectional_reconciliation','achievement_recovery','achievement_local_read','achievement_backup','achievement_install','achievement_rollback','local_install','mirror_readback'];
+ const stages=['start','local_read','cloud_restore','cloud_initialize','guest_reconciliation','guest_acquisition_recovery','guest_changed_during_hydration','wallet_establish','wallet_pending_read','wallet_receipt_read','wallet_profile_read','wallet_cache_restore','wallet_acknowledge','canonical_start_recovery','canonical_replay','legacy_replay','daily_rpc','daily_reconcile','daily_cloud_commit','owner_backup','local_reconciliation','bidirectional_reconciliation','achievement_recovery','achievement_local_read','achievement_backup','achievement_install','achievement_rollback','local_install','mirror_readback'];
  const knownStage=stages.includes(error?.stage)?error.stage:stages.includes(stage)?stage:'start';
  if(error?.code==='WALLET_COMMAND_REQUIRED')return {stage:knownStage,domain:'wallet',detail:'wallet_command_required',errorCode:error.code,errorName:'Error'};
  if(error?.code==='CLOUD_CAS_CONFLICT')return {stage:knownStage,domain:'cloud',detail:'cloud_local_divergence',errorCode:error.code,errorName:'Error'};
@@ -606,7 +674,22 @@ export async function initializeCloudProfile(supabase,localProfile,{userId,guest
   throw failure;
  }
  const saved=validateCloudProfile(data);
- const verified=await loadVerifiedProfile(supabase,{userId});
+ const verified=await confirmVerifiedProfile(supabase,{userId,candidates:[saved]});
+ if(!sessionValid())throw Error('Initialisation suspendue : session modifiée');
+ if(!sameCloudProfile(saved,verified))throw Error("Profil cloud initial non vérifié");
+ return saved;
+}
+// #876: the first profile of an account created by an email signup that carried the
+// guest's progress. The server makes it from that handoff, once; null when there is no
+// handoff, when the server lacks the endpoint or when the reply is lost. The usual
+// initialization then runs, and it returns the stored profile if this one was made.
+export async function initializeCloudProfileFromHandoff(supabase,{userId,sessionValid=()=>true}={}){
+ let reply;
+ try{reply=await supabase.rpc('lumen_initialize_profile_from_handoff',{p_expected_user_id:userId})}catch{return null}
+ if(!sessionValid())throw Error('Initialisation suspendue : session modifiée');
+ if(reply?.error||!reply?.data||typeof reply.data!=='object'||Array.isArray(reply.data))return null;
+ const saved=validateCloudProfile(reply.data);
+ const verified=await confirmVerifiedProfile(supabase,{userId,candidates:[saved]});
  if(!sessionValid())throw Error('Initialisation suspendue : session modifiée');
  if(!sameCloudProfile(saved,verified))throw Error("Profil cloud initial non vérifié");
  return saved;
@@ -842,7 +925,7 @@ export async function reconcileDominantLocalProfile(supabase,storage,remote,{use
    if(error.code==='WALLET_COMMAND_REQUIRED')return {status:'blocked',reason:'wallet_command_required'};
   throw error;
  }
- const verified=await loadVerifiedProfile(supabase,{userId});
+ const verified=await confirmVerifiedProfile(supabase,{userId,candidates:[written]});
  if(!sameCloudProfile(verified,written))throw Error("Reconciliation cloud non verifiee");
  return {status:"reconciled",profile:verified};
 }
@@ -1015,7 +1098,7 @@ export async function reconcileCompatibleCloudProfiles(supabase,storage,remote,{
    if(error.code==='WALLET_COMMAND_REQUIRED')return {status:'blocked',reason:'wallet_command_required'};
   throw error;
  }
- const verified=await loadVerifiedProfile(supabase,{userId});
+ const verified=await confirmVerifiedProfile(supabase,{userId,candidates:[updated]});
  if(!sameCloudProfile(updated,verified))throw Error("Reconciliation cloud non verifiee");
  return {status:"reconciled",profile:verified,playerFavouredBalances:differingBalances};
 }
@@ -1054,7 +1137,7 @@ export async function reconcilePlayerAcquisitions(supabase,storage,remote,{userI
   }
   if(data?.policy!=='positive-acquisitions-v1'||data.userId!==userId)throw Error('Acquisition recovery proof invalid');
   const profile=validateCloudProfile(data.profile);
-  const verified=await loadVerifiedProfile(supabase,{userId});
+  const verified=await confirmVerifiedProfile(supabase,{userId,candidates:[profile]});
   if(!current())return {interrupted:true};
   if(!sameCloudProfile(profile,verified))throw Error('Acquisition recovery readback mismatch');
   // Both copies are durable, the server transaction is re-read, and the owner

@@ -1,0 +1,211 @@
+{
+  "title": "L’Infini",
+  "identity": "De grandes boucles noires respirent entre des raccords d'or pâle, platine et cuivre fané. Les très petits motifs ne représentent pas des limites : ils font ressentir à un autre endroit la dimension déjà amorcée.",
+  "colors": [
+    "#EBD396",
+    "#FAD99C"
+  ],
+  "constellations": [
+    {
+      "name": "Infini",
+      "latin": "Infinitum Aperiens",
+      "region": "Boucles Sans Rivage",
+      "star": "Croisement Libre",
+      "summary": "La première boucle d'un chemin se laisse traverser, la suivante ouvre un nouveau bord.",
+      "visual": "Lemniscate inclinée au lobe gauche plus petit et croisement non jointif, comme une couture interrompue.",
+      "alt": "Deux boucles ovales de tailles différentes se croisent en biais sans se toucher. Un petit prolongement s'éloigne du point de rencontre.",
+      "paths": "M11 45 Q16 29 28 31 Q42 32 56 52 Q65 64 79 65 Q92 65 96 53 Q97 40 87 30 Q75 20 60 32 L52 41 M47 46 Q36 65 23 62 Q13 58 11 45 M54 54 L51 60 45 67 34 71 M59 50 L64 44 66 40",
+      "legend": "Une voyageuse traça deux boucles dans la poussière. Elle croyait disposer d'un chemin qui la ramènerait chez elle chaque fois qu'elle aurait terminé de marcher. Après la première traversée, quelqu'un sur la deuxième boucle déplaça un caillou du croisement et l'invita à passer. Elle reprit son pas vers l'endroit qu'elle connaissait déjà et remarqua que le même caillou manquant donnait accès à un autre relief. Le retour ne conclut jamais son voyage : il lui ouvrit simplement un bord.",
+      "trivia": "Les chemins de cette fable n'indiquent pas la longueur à parcourir. À la place, chaque croisement porte une marque que les prochains marcheurs peuvent déplacer vers des horizons différents.",
+      "anecdote": "Le caillou se trouve aujourd'hui très loin des traces peintes.",
+      "legacyName": "Infini",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        56,
+        52
+      ]
+    },
+    {
+      "name": "Ligne des horizons enroulés",
+      "latin": "Linea Horizontum",
+      "region": "Lointain du Drap Blanc",
+      "star": "Bord Dépris",
+      "summary": "Une immense étoffe entraîne les horizons qu'on déplie sur ses coutures.",
+      "visual": "Rideau enroulé, quatre filets d'horizon dissemblables et angle de tissu dressé.",
+      "alt": "Quatre lignes de paysage ondulent de plus en plus bas jusqu'à un ourlet qui s'enroule à droite. Une couture vacille au haut du tissu.",
+      "paths": "M8 28 L24 25 40 31 54 28 72 27 89 32 Q96 36 93 47 L86 53 73 51 71 42 79 38 86 41 85 47 M8 39 L19 35 33 41 44 39 61 43 72 42 M8 52 L22 48 32 53 49 49 57 53 78 53 M9 64 L29 58 43 66 62 60 74 64 86 60 M8 28 L8 64 14 73 25 74 32 83 48 84 54 89 M54 89 L49 79 44 77 48 71",
+      "legend": "On déroula l'étoffe en partant de la plus petite couture. Chaque fois que son bord rencontrait le sol, une ligne d'horizon se rangeait dans le pli précédent. Un enfant aperçut, au bout du troisième fil, la vieille maison que sa famille n'avait pas revue depuis longtemps. Il ne demanda pas à couper le tissu pour l'emporter. Il replia une seule lisière et rouvrit la suivante. La maison n'était plus cachée par aucun horizon, même quand les autres s'enroulèrent sous leurs pieds.",
+      "trivia": "Dans ce conte, le tissu change de largeur à chaque fois qu'il rencontre une maison déjà visitée. On laisse un pli de plus pour les maisons qui restent à voir.",
+      "anecdote": "Le bord dépris garde une couture reçue avant de connaître le jour.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        85,
+        47
+      ]
+    },
+    {
+      "name": "Tour de l'écheveau vide",
+      "latin": "Turris Orbis Vacui",
+      "region": "Atelier des Dimensions",
+      "star": "Palier Absent",
+      "summary": "Une structure en spirale laisse un palier vide qui grandit autant qu'elle.",
+      "visual": "Tour torsadée à cage étroite ; fils en alternance, grand vide oblique.",
+      "alt": "Une colonne de trois étages penche vers la droite. Ses lisses tournent en hélice autour d'un palier laissé sans plancher.",
+      "paths": "M15 81 L26 61 45 65 60 61 80 66 88 81 72 89 53 85 38 90 15 81 M26 61 L30 45 20 31 29 21 51 19 70 13 83 25 68 42 80 66 M20 31 L29 42 50 45 68 42 M28 50 L43 53 58 50 73 52 M25 63 L43 70 60 69 83 70 M51 19 L52 30 50 45 46 63 39 86 M70 13 L58 26 59 42 M60 69 L66 83 M36 25 L42 28 48 33",
+      "legend": "Des ouvrières montèrent une tour en laissant dans chaque étage un emplacement pour le prochain. Un jour elles furent assez haut pour ne plus apercevoir le premier palier. Elles hésitèrent à combler le vide : on aurait pu tomber dans la direction du ciel. Une apprentie tendit un fil depuis le pilier le plus bas et l'attacha dans les bras d'une visiteuse. Ensemble, elles apprirent que le vide ne demandait pas toujours à être rempli. Il donnait simplement de la place à celles qui arrivaient.",
+      "trivia": "Les fils de cette charpente imaginaire passent devant un étage, puis derrière l'autre. Leur nœud principal sert à reconnaître le plancher absent dans les dessins trop petits.",
+      "anecdote": "Le palier absent a souvent plus de vues qu'un étage complet.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        46,
+        63
+      ]
+    },
+    {
+      "name": "Cirque des pierres répétées",
+      "latin": "Circus Lapidum",
+      "region": "Couronne de la Répétition",
+      "star": "Galoche de Quartz",
+      "summary": "Un même relief se retrouve à des tailles différentes autour d'une urne sans fond.",
+      "visual": "Menhirs polygonaux en trois familles d'échelle autour d'une fosse interrompue.",
+      "alt": "Des pierres angulaires se resserrent au-dessus d'un arc large. Le centre reste sombre autour d'un petit polygone.",
+      "paths": "M10 58 L17 43 25 40 29 44 27 57 19 63 Z M30 40 L37 21 48 19 53 24 52 35 45 42 36 43 Z M58 33 L65 22 71 24 72 32 68 37 61 37 Z M78 37 L83 32 89 35 89 40 84 42 78 40 Z M10 65 L28 71 47 69 65 75 84 67 91 56 89 48 M26 78 L36 86 55 89 75 83 86 75 M48 59 L52 54 57 58 56 63 50 64 Z M23 65 L47 59 73 60",
+      "legend": "En rangeant les pierres du cirque, une géante reconnut le relief de son petit caillou préféré dans un bloc qu'elle ne pouvait pourtant pas soulever. Elle frotta la poussière autour du bloc, trouva la même figure dans trois éboulis, puis retrouva sous ses semelles une galoche de quartz. Rien n'était tout à fait de la même taille. Pour parvenir au centre elle dut poser son bout de caillou en bordure, suffisamment loin des autres pour qu'il ne fasse plus leur ombre.",
+      "trivia": "Les pierres du récit ne grandissent pas en répétant leurs dimensions. Elles gardent plutôt l'angle où la première attendait sa lumière, ce qui donne au cercle une allure reconnaissable.",
+      "anecdote": "Une poussière de galoche a tracé le petit creux d'au milieu.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        52,
+        54
+      ]
+    },
+    {
+      "name": "Fils des cartes sans bord",
+      "latin": "Fila Chartarum",
+      "region": "Hors-Champ du Plan",
+      "star": "Nervure du Lointain",
+      "summary": "Quatre plans se relient au-delà de leurs coins, plutôt qu'en essayant de fusionner.",
+      "visual": "Plaques ouvertes suspendues à un fil ramifié, sans symétrie ni cadre général.",
+      "alt": "Quatre formes de cartes aux coins ajourés sont réunies par une nervure en zigzag. Plusieurs filaments de carte dépassent de part et d'autre.",
+      "paths": "M10 26 L27 17 42 23 39 37 24 44 11 40 M58 12 L74 10 92 19 87 35 66 36 57 28 M79 58 L92 63 96 78 82 92 67 85 66 73 M10 67 L29 63 43 69 46 84 31 92 15 83 M11 40 L22 47 35 47 46 57 55 50 66 53 77 45 87 35 M35 47 L31 55 29 63 M46 57 L46 69 55 77 66 73 M55 50 L59 38 57 28 M26 22 L24 31 36 32 M72 16 L74 23 81 25 M72 79 L78 72 88 73 M17 78 L28 70 37 76",
+      "legend": "Quatre cartes pendirent d'un fil que les dessinateurs prenaient pour un bord. Un jour une personne qui ne savait pas lire leurs noms regarda comment les coins tombaient quand il pleuvait. Elle nomma la jointure d'après la vieille feuille dont elle disposait chez elle, qui aussi tombait ailleurs que sous son dessin. Le fil devint une nervure. On put ajouter des cartes plus loin sans couvrir les premiers noms qui avaient trouvé là leur bord.",
+      "trivia": "La place que ce plan fictif accorde à une carte se mesure par ce qu'elle laisse dépasser. Une nervure principale reconnaît les lieux avant que tous les fils soient attachés.",
+      "anecdote": "Un petit filament n'a jamais reçu le nom de sa feuille source.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        46,
+        57
+      ]
+    },
+    {
+      "name": "Coquille des retours lents",
+      "latin": "Concha Redituum",
+      "region": "Banc des Sillons",
+      "star": "Arête au Long Cours",
+      "summary": "Une coquille agrandit chaque retour au lieu de recommencer au même diamètre.",
+      "visual": "Spirale irrégulière fermant trois épaulements ivoire, bouche oblique en contact avec le sol.",
+      "alt": "Une coquille épaisse tourne autour de trois arcs qui ne se touchent pas. Une fente dentelée dégage la bouche en bas.",
+      "paths": "M9 61 Q10 37 32 22 Q55 8 77 20 Q98 30 92 55 L86 69 75 75 70 83 56 86 52 81 44 89 33 84 23 87 13 76 Z M23 62 Q23 42 48 33 Q67 27 79 42 Q85 55 75 62 Q64 70 55 62 Q50 55 57 49 Q61 46 67 51 M29 75 Q50 70 54 63 M30 49 L41 54 M56 33 L57 42 M78 28 L72 37 M86 69 L77 63",
+      "legend": "Une femme posa trois coquilles au-dessus de son lit pour retrouver au réveil la direction prise la nuit. La première lui racontait le même retour ; la deuxième, un détour si discret qu'elle ne l'entendait qu'en marchant pieds nus. Dans la dernière, le son changeait de largeur sans devenir plus fort. La femme la posa contre son oreille au fur et à mesure qu'elle revenait d'un long voyage, jusqu'à reconnaître un rivage qu'elle n'avait pas quitté.",
+      "trivia": "Les retours de cette légende avancent par sillons, pas par distances. Une coquille n'en garde qu'un par ouverture, même si le chemin passe plusieurs fois au même endroit.",
+      "anecdote": "Une arête est usée au niveau où la femme posait son pouce.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        54,
+        63
+      ]
+    },
+    {
+      "name": "Métier du motif continu",
+      "latin": "Tela Continuata",
+      "region": "Manufacture des Deux Bordures",
+      "star": "Navette de Côté",
+      "summary": "Un métier à tisser répète une figure sans lui imposer un début définitif.",
+      "visual": "Poutres trapézoïdes, lignes de trame en alternance et navette détachée de côté.",
+      "alt": "Deux montants inclinés supportent des fils verticaux. Le motif traverse trois lignes obliques et se prolonge sur une navette au bord droit.",
+      "paths": "M10 81 L18 22 28 19 27 83 10 81 M20 23 L77 16 84 24 83 30 75 89 65 91 73 30 26 37 M16 83 L15 92 29 90 27 83 M64 91 L67 96 82 94 76 88 M34 36 L31 79 M44 34 L42 79 M55 32 L54 79 M66 30 L64 78 M31 61 L43 49 55 57 65 44 M31 72 L43 61 54 69 64 55 M72 58 L80 52 86 47 96 49 99 53 92 58 84 60 Z",
+      "legend": "On demanda à une tisserande de trouver où commençait le tissu qu'on avait extrait d'une boîte. Elle déroula jusqu'à la largeur de la table sans rencontrer de lisière. Alors elle remonta les fils sur un métier et poursuivit le motif par le côté. Le premier dessin qu'elle vit achevé était celui qui s'agençait le mieux avec le regard de la personne assise dans la pièce. Elle remit la navette en route sans essayer de trouver enfin le début.",
+      "trivia": "Les étoffes de ce métier imaginaire obéissent moins au motif qu'au geste de la navette. Celle-ci change de bord au moment où quelqu'un arrive devant l'autre face.",
+      "anecdote": "Un trait au bout de la navette permettait de reconnaître sa direction sans la tache du bois.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        96,
+        49
+      ]
+    },
+    {
+      "name": "Nécessaire des portes imbriquées",
+      "latin": "Instrumenta Liminium",
+      "region": "Réserve des Seuils",
+      "star": "Double Cardan",
+      "summary": "Un jeu de clés ouvre des portes de tailles emboîtées, jusque dans la poignée.",
+      "visual": "Trois embrasures décentrées en relief, petite grappe de clés hors cadre.",
+      "alt": "Trois portes de tailles différentes s'emboîtent de biais. Une petite gerbe de clés descend du côté libre, à gauche.",
+      "paths": "M15 83 L16 29 23 21 71 17 80 28 80 86 62 90 47 84 29 89 Z M27 84 L28 34 56 30 63 40 62 90 M35 85 L35 47 53 43 54 82 M40 71 L46 61 51 69 47 75 Z M80 28 L89 26 91 38 83 44 M15 55 L8 58 8 66 14 70 M8 66 L5 75 10 82 9 89 M14 70 L12 79 18 83",
+      "legend": "Des habitants attendaient leur clé depuis toujours. Celle qui passa dans la grande serrure conduisit à un deuxième palier où l'on trouva une poignée assez petite pour tenir dans la paume. En l'ouvrant, ils revirent la rue par un encadrement plus bas que leurs yeux. Tous s'assirent sur la marche. Le gardien des clés descendit plus tard les rejoindre. Ils entrèrent dans la conversation par l'endroit qui leur convenait, sans forcer une seule porte de plus.",
+      "trivia": "Au-delà du troisième seuil de ce conte, les clés deviennent trop petites pour les serrures dessinées. Elles deviennent des points de repère entre deux tailles de passage.",
+      "anecdote": "Le double cardan se tient là où n'importe quel seuil exige qu'on s'arrête un instant.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        46,
+        61
+      ]
+    },
+    {
+      "name": "Remous au fond des doubles jours",
+      "latin": "Gyrus Dierum",
+      "region": "Cale du Retour Vaste",
+      "star": "Écume sans Délai",
+      "summary": "Plusieurs reflets d'une même vague prennent une profondeur inattendue dans la proue d'un bateau.",
+      "visual": "Remous en diagonale large, coque arrondie minuscule et arcs de largeur variable.",
+      "alt": "Cinq arcs d'écume convergent vers un angle. Une petite embarcation oblique se détache au point le plus large de l'ensemble.",
+      "paths": "M7 64 Q17 82 42 87 Q69 89 87 65 Q99 50 92 33 Q86 18 71 14 M12 56 Q24 72 43 75 Q60 72 71 61 Q81 48 75 35 Q70 28 61 28 M21 49 Q30 61 44 62 Q58 58 62 49 Q63 41 55 39 M31 44 Q44 51 51 47 M54 18 L67 21 82 18 81 24 74 28 63 28 54 18 M67 21 L66 10 73 14 72 20 M7 64 L16 66 M42 87 L49 92 65 88",
+      "legend": "Le remous prêta cinq mouvements à la même petite coque. Au premier, le bateau retrouva la grève où il avait attendu longtemps. Au dernier, son propriétaire savait qui il avait oublié de saluer avant de prendre le large. Il ne quitta pas le ponton jusqu'à ce qu'une voix qu'il connaissait frappe au bord du quai. Les cinq mouvements, toujours visibles autour de son bateau, ne l'empêchaient plus de choisir la direction où partirait sa rame.",
+      "trivia": "Le remous de cette cale imaginaire ne referme qu'une vague par retour du bateau. Un cercle trop court se défait au contact de l'amarre, retardant à peine le mouvement suivant.",
+      "anecdote": "L'écume principale fut choisie par la voix qui arrivait en retard.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        44,
+        62
+      ]
+    },
+    {
+      "name": "Vélum des constellations repliées",
+      "latin": "Velum Siderum",
+      "region": "Lisière des Ciels Étendus",
+      "star": "Agrafe du Dehors",
+      "summary": "Une grande voile se replie en conservant la place d'un ciel non découvert.",
+      "visual": "Velum haut, mécanique souple de pliage et trois angles ouverts plutôt qu'un cercle.",
+      "alt": "Une étoffe de théâtre se plie autour de trois cordons. Son revers laisse un triangle de vide, pris entre un angle bas et une agrafe haute.",
+      "paths": "M9 32 L18 19 32 17 44 25 55 17 64 16 76 22 83 12 93 20 92 40 83 49 85 68 76 83 58 79 47 88 31 82 16 87 14 70 20 46 9 32 M18 19 L27 38 34 49 36 67 31 82 M44 25 L43 41 52 54 55 67 47 88 M64 16 L67 31 65 42 76 55 78 69 76 83 M83 12 L85 29 92 40 M34 49 L52 54 65 42 M36 67 L47 60 55 67",
+      "legend": "On voulait rouler le ciel du théâtre sans changer l'ordre des petits trous que les machinistes y avaient percés. La première toile ne rentra pas dans sa caisse ; la deuxième y entra, mais cachait tous les trous que les spectateurs cherchaient à revoir. Une main s'arrêta alors près d'une agrafe, libéra un cordon, et la toile ne se ferma pas tout à fait. Les trous visibles par cette ouverture donnaient sur un ciel que personne n'avait prévu d'éclairer.",
+      "trivia": "Les machinistes du récit ne ferment pas leurs vélums par le même coin chaque soir. Ils laissent deux doigts de tissu là où une constellation pourrait encore passer.",
+      "anecdote": "L'agrafe du dehors détermine le seul coin qu'on ne ferme jamais.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        85,
+        29
+      ]
+    }
+  ]
+}

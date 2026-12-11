@@ -1,0 +1,23 @@
+{
+  "title": "Artistes",
+  "identity": "Le bronze passe du satiné au cuivre rouge selon l’outil. Les dessins privilégient un geste visible, tels une bande d’étoffe soulevée ou un bord d’argile déformé.",
+  "colors": [
+    "#e5a078",
+    "#ffe1be"
+  ],
+  "constellations": [
+    "C05-A03-K01",
+    "C05-A03-K02",
+    "C05-A03-K03",
+    "C05-A03-K04",
+    "C05-A03-K05",
+    "C05-A03-K06",
+    "C05-A03-K07",
+    "C05-A03-K08",
+    "C05-A03-K09",
+    "C05-A03-K10"
+  ],
+  "id": "C05-A03",
+  "order": 3,
+  "playOrder": 3
+}

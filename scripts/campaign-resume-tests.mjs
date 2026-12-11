@@ -98,11 +98,16 @@ test('starting Dauphin must not create a performance under the dormant legacy in
  const source=readFileSync('src/ui/game-screen.js','utf8');let starts=0,saves=0;
  const ctx={canonicalActiveQuest:next,levelIndex:198,lumenProgress:{performances:{}},
   ATTEMPT_STATES:{READY:'READY'},attemptEngine:{snapshot:()=>({state:'READY',qualifying:true}),start(){starts++}},
-  saveLumenProgress(){saves++},trackAttemptEvent(){},attemptMode:()=> 'campaign',localCalendarDay:()=> '2026-10-20'};
+  saveLumenProgress(){saves++},trackAttemptEvent(){},attemptMode:()=> 'campaign',localCalendarDay:()=> '2026-10-20',
+  socialChallenge:null,localStorage:null,qualificationOwner:()=>'guest',activeQuest:()=>next,recordQualifyingStart(){},premiumQuotaGate:()=>null,recordQuotaAttempt(){},markQualifiedStart:(await import('../src/campaign/qualification-window.js')).markQualifiedStart};
  vm.createContext(ctx);vm.runInContext(functionSource(source,'ensureAttemptStarted'),ctx);ctx.ensureAttemptStarted();
  assert.deepEqual(ctx.lumenProgress.performances,{});assert.equal(saves,0);assert.equal(starts,1);
  ctx.canonicalActiveQuest=null;ctx.ensureAttemptStarted();
- assert.equal(saves,1);assert.equal(starts,2);assert.equal(ctx.lumenProgress.performances[198].questIndex,198,'Legacy qualification remains unchanged');
+ // #998: a never-won legacy quest gets no guarded performance entry.
+ assert.deepEqual(ctx.lumenProgress.performances,{});assert.equal(saves,0);assert.equal(starts,2);
+ ctx.lumenProgress.performances[198]={version:3,questIndex:198,attempts:1};ctx.ensureAttemptStarted();
+ assert.equal(saves,1);assert.equal(starts,3);assert.equal(ctx.lumenProgress.performances[198].questIndex,198,'Legacy qualification remains unchanged');
+ assert.equal(ctx.lumenProgress.performances[198].lastQualifiedDay,'2026-10-20');
 });
 
 test('a canonical board never renders the dormant legacy challenge banner',async()=>{
@@ -111,7 +116,8 @@ test('a canonical board never renders the dormant legacy challenge banner',async
  const nodes={challengeBanner:{hidden:false},challengeTitle:{textContent:''},challengeCopy:{textContent:''}};
  const ctx={canonicalActiveQuest:next,levelIndex:198,lumenProgress:{stars:{}},document:{getElementById:id=>nodes[id]},
   activeBonusChallenge:()=>null,bonusChallengeFor:()=>null,canonicalQuestForLegacy:()=>({id:'historical-final'}),canonicalQuestMilestone:quest=>quest===next?null:({title:'Grand Chien',copy:'catalogue final'})};
- vm.createContext(ctx);vm.runInContext(functionSource(source,'renderXP'),ctx);ctx.renderXP();
+ ctx.t=(await import('./source-tools.mjs')).frenchT;ctx.constellationDisplayName=(await import('../src/campaign/constellation-facts.js')).constellationDisplayName;
+ vm.createContext(ctx);vm.runInContext(functionSource(source,'localizedChallenge'),ctx);vm.runInContext(functionSource(source,'renderXP'),ctx);ctx.renderXP();
  assert.equal(nodes.challengeBanner.hidden,true);assert.equal(nodes.challengeTitle.textContent,'');
  ctx.canonicalActiveQuest=null;ctx.renderXP();assert.equal(nodes.challengeBanner.hidden,false);assert.equal(nodes.challengeTitle.textContent,'Grand Chien');
 });

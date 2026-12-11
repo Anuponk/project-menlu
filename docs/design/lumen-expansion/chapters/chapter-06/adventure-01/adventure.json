@@ -1,0 +1,23 @@
+{
+  "title": "Western",
+  "identity": "Des horizons cinémascope en strates de garance, des accents de cuivre patiné et des points rares qui ponctuent des silences. Les silhouettes alternent entre décors très larges et accessoires de gros plan.",
+  "colors": [
+    "#F28D69",
+    "#F8CF95"
+  ],
+  "constellations": [
+    "C06-A01-K01",
+    "C06-A01-K02",
+    "C06-A01-K03",
+    "C06-A01-K04",
+    "C06-A01-K05",
+    "C06-A01-K06",
+    "C06-A01-K07",
+    "C06-A01-K08",
+    "C06-A01-K09",
+    "C06-A01-K10"
+  ],
+  "id": "C06-A01",
+  "order": 1,
+  "playOrder": 2
+}

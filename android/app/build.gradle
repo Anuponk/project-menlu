@@ -26,7 +26,11 @@ android {
     namespace 'fr.nopuna.lumen'
     compileSdk 36
     buildToolsVersion '35.0.0'
+    androidResources {
+        generateLocaleConfig true
+    }
     defaultConfig {
+        resourceConfigurations += ['fr', 'en', 'es']
         applicationId packageId
         minSdk 24
         targetSdk 36
@@ -66,5 +70,7 @@ android {
 dependencies {
     implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.7.3'
     // #729: Google Play Billing for the TWA (Digital Goods API).
-    implementation 'com.google.androidbrowserhelper:billing:1.2.0'
+    implementation project(':billing')
+    implementation 'com.google.android.play:app-update:2.1.0'
+    testImplementation 'junit:junit:4.13.2'
 }

@@ -1,5 +1,25 @@
 # Temporary assistance — #574
 
+## One-tap transmission (#962)
+
+> Chantier E (#959): the complete copy is now an option of « Signaler un problème » (never pre-ticked, local preview). Its dossier is activated first, so the report references the exact capture (`support_case_id`, `support_capture_id`). The panel in « Données et confidentialité » keeps consent, 24 h incident activation, retry of a failed copy, and deactivation with deletion; its separate send action and review were removed. See [assistance chantier E](ASSISTANCE_CHANTIER_E.md).
+
+The assistance panel sits three levels deep (Mon espace → Données et diagnostic →
+Diagnostic de synchronisation → Assistance) and needs a checkbox plus three buttons;
+on 22 November 2026 a player with a blocked board had never found it. Mon espace then
+showed « Transmettre mon diagnostic » to signed-in, non-QA players; since #959 (24/11) it
+is the « Joindre une copie complète de mon compte » option of « Signaler un problème »
+(one help entry), with the same consent text shown when ticked and the same flow. It opens the Lumen
+dialog stating what is sent (progress, badges, results, balance, incident codes,
+backup copies; no password or email), to whom (authorised Lumen support), for how
+long (24 h activation including incidents, seven days retention) and how to withdraw.
+Cancel sends nothing. Only « Accepter et transmettre » activates the existing dossier
+(or reuses an active one) and sends one manual capture through the same
+`lumen_support` path; the status shows the dossier reference only after the server
+receipt, reports offline/failed states honestly and never claims receipt otherwise.
+The detailed panel keeps the exact preview, withdrawal and erasure. No server,
+schema or permission change. Tests: `support-quick-send-tests.mjs`.
+
 ## Explicit sending and reference lookup (#776)
 
 The local diagnostic copy button only writes to the clipboard. Sharing that text
@@ -140,7 +160,8 @@ Verify provider access logs do not record request/response bodies before rollout
 
 ## Transport, revocation and limits
 
-One volatile copy, max 512 KiB serialized server JSON (whitespace may make the
+One volatile copy, max 1 MiB serialized server JSON (512 KiB before the publication
+of Chapter II, #1175) (whitespace may make the
 server bound stricter than compact client JSON), TTL one hour, five timed tries,
 stable UUID and immutable payload across retries. A lost successful response
 reuses the original receipt. Server confirmation is required before “Envoyé”.
@@ -227,8 +248,10 @@ quests produce 3,728 bytes for one copy / 11,052 for three; 100 quests produce
 bytes. Server JSON text sizes for those three-copy fixtures are respectively
 12,599, 122,315 and 499,265 bytes (measured in local PGlite), before disk/TOAST
 overhead.
-The 512 KiB server cap accommodates the full-catalogue synthetic projection
-with two checkpoints; larger/denser real profiles can still be refused explicitly.
+The server cap (512 KiB then, 1 MiB since #1175) accommodates the full-catalogue
+projection: about 812 KB for a profile that finished the 1,880 quests, so optional
+checkpoints rarely fit beside it; larger/denser real profiles can still be refused
+explicitly.
 At 100 cases/month × 3 captures × an assumed 40 KiB:
 about 11.7 MiB/month ingested and 2.7 MiB steady seven-day retained payload;
 one complete admin download/capture adds roughly the same monthly egress.

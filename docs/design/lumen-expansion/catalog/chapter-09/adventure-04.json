@@ -1,0 +1,210 @@
+{
+  "title": "Mondes miniatures",
+  "identity": "L'échelle est donnée par un objet quotidien hors grandeur. Rose dragée sur azur glacé, silhouettes bâties dans une grande plage vide et quelques détails d'outil très nets qui permettent de déchiffrer le monde à l'intérieur.",
+  "colors": [
+    "#9DDDEA",
+    "#F1BEE9"
+  ],
+  "constellations": [
+    {
+      "name": "Village sous dé à coudre",
+      "latin": "Vicus Digitabuli",
+      "region": "Défilé des Aiguillées",
+      "star": "Point de Métal",
+      "summary": "Un dé cabossé couvre les toits d'un village de couturières.",
+      "visual": "Dôme de dé à coudre parsemé de creux, mince arc d'accès en bas.",
+      "alt": "Une petite voûte bosselée coiffe deux toits triangulaires. Ses points intérieurs forment des rangées décalées.",
+      "paths": "M18 77 L22 55 27 35 34 22 46 16 62 17 74 25 81 37 83 56 88 77 78 84 32 86 Z M19 77 L33 79 79 76 88 77 M38 72 L38 61 48 53 57 59 57 74 M60 75 L60 65 68 59 77 63 77 75 M34 41 L40 37 45 42 39 46 Z M52 28 L58 26 63 30 55 34 Z M67 41 L73 39 75 45 70 48 Z",
+      "legend": "Une vieille couturière trouva un bruit de cloches dans son dé. Elle le posa sur un morceau de feutre pour que les habitants puissent sortir sans faire tinter le métal. Ce furent d'abord des moutons, puis les maisons, qu'on déménagea en les passant par le bord. La couturière fit un trou dans la doublure de son ouvrage. Les gens du dé y installèrent la place où ils avaient autrefois répété leurs cloches.",
+      "trivia": "Le dé du récit protège assez bien de la pluie, moins bien des orages de couture. Chaque fois qu'un fil casse, il faut annoncer le tonnerre aux clochettes.",
+      "anecdote": "Le toit de gauche possède un point cousu jusqu'au premier rang de creux.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        55,
+        29
+      ]
+    },
+    {
+      "name": "Verger sur coquille",
+      "latin": "Pomarium Testae",
+      "region": "Enclos des Œufs Vides",
+      "star": "Pépin de Porcelaine",
+      "summary": "Des arbres émigrent dans une moitié de coquille d'œuf.",
+      "visual": "Coque creuse en berceau brisé, trois troncs exposés et cimes à facettes.",
+      "alt": "Une coque aux bords dentelés contient trois petits arbres. L'un des troncs traverse un éclat retombé.",
+      "paths": "M12 47 L24 55 28 46 38 55 42 43 54 54 63 42 71 52 85 44 91 51 84 69 70 79 46 83 29 75 18 65 Z M30 51 L31 33 23 37 20 29 25 20 35 18 43 23 44 32 35 37 M52 52 L55 28 49 19 55 13 61 14 67 21 64 29 55 28 M76 48 L76 32 69 29 73 21 82 22 87 27 81 33",
+      "legend": "Quand la récolte fut mauvaise, les trois plus petits arbres quittèrent la colline. Ils se rangèrent dans la coquille du petit déjeuner, où un garçon les arrosa au bout d'une cuillère. Il observa les bords renforcer leurs dents à mesure que le bois se couvrait de petites fleurs. À la dernière chute de neige, un seul fruit resta suspendu juste au-dessus du pouce. Le garçon le laissa grossir, par peur que la coquille soit vide lorsque les arbres repartiraient.",
+      "trivia": "Dans le verger imaginaire, les arbres acceptent d'être transplantés seulement après avoir retrouvé leur chemin autour du bol. La coquille elle-même reconnaît le pépin au bruit qu'il fait.",
+      "anecdote": "Le fruit de l'arbre médian est resté blanc comme le bord de l'œuf.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        55,
+        28
+      ]
+    },
+    {
+      "name": "Fête au bouton bleu",
+      "latin": "Festum Circuli",
+      "region": "Place des Quatre Trous",
+      "star": "Rimette Bleue",
+      "summary": "Quatre trous de bouton deviennent des balcons au-dessus d'un bal.",
+      "visual": "Grand bouton aux trous non équidistants et fanions qui le débordent.",
+      "alt": "Un gros anneau contient quatre losanges. Des fanions font une guirlande qui traverse l'objet en biais.",
+      "paths": "M23 27 L38 15 58 13 75 19 87 29 91 51 87 69 75 81 58 88 36 84 21 74 13 56 15 39 Z M34 33 L42 28 48 37 41 43 Z M58 29 L65 26 71 32 64 39 Z M36 53 L44 52 49 59 42 65 35 61 Z M58 53 L65 49 72 56 66 64 60 63 Z M7 47 L23 42 38 49 54 43 70 49 93 39 M23 42 L27 51 32 44 M54 43 L59 54 63 46",
+      "legend": "Un bouton sauta d'un tablier à l'heure où la soupe devait être prête. Sous la table, quatre musiciens l'attendaient : ils l'avaient pris pour une place suffisamment grande pour danser. Les trous devinrent des balcons ; un dernier arrivant essaya de clouer une guirlande au bois. Au lieu de piquer le bord, il passa le fil par un trou. La fête put alors voyager jusqu'au tiroir où l'on pose les boutons qui attendent un nouveau manteau.",
+      "trivia": "Les danseurs du bouton fictif rentrent à reculons dans la danse pour éviter de trébucher dans les trous. Par habitude ils finissent tous au balcon de droite.",
+      "anecdote": "La guirlande a été volée à un crayon prêt pour la rentrée.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        58,
+        14
+      ]
+    },
+    {
+      "name": "Aiguillage de fourmis",
+      "latin": "Mutatio Formicarum",
+      "region": "Traverses de la Nappe",
+      "star": "Traverse du Sucre",
+      "summary": "De petites voyageuses dirigent deux routes vers un grain perdu.",
+      "visual": "Deux files de traverses bifurquent, ponctuées de petites silhouettes articulées.",
+      "alt": "Des rails courbes confluent puis se séparent au centre. Un groupe de formes à trois bosses suit la branche supérieure.",
+      "paths": "M6 60 L22 53 35 53 47 48 61 37 72 28 92 25 M6 68 L23 61 36 61 51 55 67 42 76 35 94 32 M46 49 L63 50 77 58 93 57 M51 56 L62 58 77 65 95 64 M20 51 L25 64 M30 51 L32 64 M64 34 L69 44 M78 24 L80 35 M68 48 L64 59 M83 56 L83 68 M55 23 L59 21 63 23 66 20 71 22 74 26",
+      "legend": "Dans cette version du premier aiguillage, les voyageuses n'avaient pas besoin de rails : elles savaient lire les vibrations d'une cuillère qu'on pose. Mais elles se disputaient le dernier grain. La cheffe dessina deux voies sur la nappe et leur fit suivre chacune une direction. Elles arrivèrent devant le même sucre avec des pattes différentes déjà fatiguées. La moitié monta sur la tablette ; les autres firent un détour pour leur préparer une descente douce.",
+      "trivia": "Dans le dessin fictif, le grain n'est pas marqué par la plus grosse étoile. C'est l'endroit où les rails changent de direction qui reçoit d'abord le signal.",
+      "anecdote": "Une des traverses a été posée à partir d'une frange de nappe.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        51,
+        55
+      ]
+    },
+    {
+      "name": "Port du bouchon de liège",
+      "latin": "Portus Suberinus",
+      "region": "Jetée de Bassine",
+      "star": "Amarre Rugueuse",
+      "summary": "Un bouchon s'attache au bord d'une bassine où circulent des embarcations légères.",
+      "visual": "Cylindre allongé, petite encoches de liège, jetée perpendiculaire et nacelles.",
+      "alt": "Un cylindre granuleux flotte en biais : à droite deux jetées courtes rejoignent une coque creuse et ses amarres.",
+      "paths": "M11 45 L26 29 44 23 54 30 55 39 40 56 25 64 13 60 Z M11 45 L18 51 33 47 48 36 54 30 M13 60 L22 57 33 47 M24 42 L31 38 34 41 M39 49 L42 44 46 45 M52 36 L68 39 76 44 87 44 87 49 73 51 61 46 47 47 M54 57 L65 58 73 65 88 65 89 71 73 74 63 67 48 66 M76 57 L79 60 84 61 88 57",
+      "legend": "Une bouchonnière plaça le plus gros bouchon au milieu de l'eau pour empêcher la petite flotte de dériver vers un bord de la bassine. Les passagers, qui vendaient des graines par bateau, se mirent à attacher leurs coques aux trous. Une nuit le bouchon tourna tout seul. Au réveil, leurs pontons regardaient un horizon neuf : il y avait une petite plage où les graines s'étaient rangées pendant la nuit sans faire de bruit.",
+      "trivia": "Le bouchon du conte ne peut pas rester très longtemps sans amarrer une petite barque. En tournant il défait certains nœuds, ce qui oblige à laisser des amarres souples.",
+      "anecdote": "Une graine sèche s'est logée dans un des plus grands trous du port.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        36,
+        48
+      ]
+    },
+    {
+      "name": "Café dans le coquillage",
+      "latin": "Coffea Conchae",
+      "region": "Terrasse de la Conque",
+      "star": "Une Goutte de Sel",
+      "summary": "Un café se cache sous les volutes d'une petite conque échouée.",
+      "visual": "Enroulement de coquillage surmontant une minuscule table à deux pieds.",
+      "alt": "La grande spirale dévale vers une ouverture dentelée. Une table et deux tasses sont indiquées sous cette ouverture.",
+      "paths": "M11 54 Q17 36 39 20 Q64 5 85 25 Q99 40 88 56 L83 57 79 65 73 63 68 70 61 60 53 55 41 60 27 63 14 59 Z M24 50 Q36 26 55 25 Q74 24 76 40 Q77 53 63 51 Q54 45 61 39 L65 41 M51 74 L75 76 84 73 M58 75 L57 87 54 91 M76 76 L77 88 81 90 M60 73 L61 67 65 67 65 73 M70 73 L70 68 74 68 77 71",
+      "legend": "Un coquillage avait gardé le goût de la première vague qu'il avait bue. La propriétaire du café s'en aperçut en reposant une tasse à l'entrée : sans y toucher, la boisson avait pris un peu de sel. Tous les matins elle servit donc le premier café sous la volute. Les pêcheuses s'installaient pour entendre non pas la mer entière, mais le clapotement discret du moment précis où elles avaient décidé de partir.",
+      "trivia": "Dans la conque imaginaire, un deuxième café doit se boire ailleurs. La coquille confond les premiers souvenirs si deux tasses restent chaudes au même endroit trop longtemps.",
+      "anecdote": "Le sel retrouvé sous un pied de table formait une petite marche.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        61,
+        42
+      ]
+    },
+    {
+      "name": "Bal des miettes",
+      "latin": "Saltatio Frustorum",
+      "region": "Parquet de la Planche",
+      "star": "Premier Éclat de Croûte",
+      "summary": "Douze miettes tournent autour d'un creux de planche.",
+      "visual": "Crête de croûte fracturée, trois arcs inégaux dispersent des miettes grosses ou petites.",
+      "alt": "Une croûte craquelée à gauche se désagrège en fragments qui tournent selon une grande courbe.",
+      "paths": "M19 54 L25 40 36 42 48 27 61 34 66 45 58 50 53 61 46 53 33 55 27 64 Z M23 55 L31 50 44 47 53 37 M34 57 Q45 66 56 62 Q71 56 76 41 Q78 32 70 25 M61 16 L67 10 72 14 67 20 63 19 Z M76 48 L85 44 93 50 88 58 81 57 Z M66 68 L78 72 74 83 68 79 60 81 57 73 Z M48 78 L53 88 46 91 40 85 Z M19 70 L22 76 17 80 12 77 Z",
+      "legend": "Une vieille planche n'avait jamais appris à danser. Le boulanger tenta de lui montrer en tapant doucement dans ses mains. Quand il retira le pain, les miettes qui restaient prirent le relais. Elles s'alignèrent sur une fente sans la combler ; les plus grosses tournèrent dans l'autre sens. En observant le jeu, le boulanger dessina une tranche assez fine pour devenir une porte entre deux pas. Cette nuit-là, personne n'eut envie de passer le balai.",
+      "trivia": "Une miette importante ne se distingue pas à son poids, dans le bal inventé. Elle tient simplement assez longtemps le premier rythme pour que les petites trouvent une suite.",
+      "anecdote": "On dit que l'éclat près du bord connaît deux mesures pour le même pas.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        54,
+        62
+      ]
+    },
+    {
+      "name": "Tour à la boîte d'allumettes",
+      "latin": "Turris Scatulae",
+      "region": "Étage des Bois Courts",
+      "star": "Chapeau d'Étincelle",
+      "summary": "Une boîte entrouverte sert de tour aux courtes baguettes qui l'habitent.",
+      "visual": "Boîte haute à fourreau oblique, quatre têtes étincelles, pas de feu.",
+      "alt": "Une boîte en perspective s'ouvre par le haut et montre quatre baguettes de hauteurs différentes. Une trame courte longe le côté droit.",
+      "paths": "M16 40 L43 29 72 34 88 45 85 78 63 89 23 81 17 62 Z M16 40 L58 48 88 45 M58 48 L63 89 M28 42 L27 26 31 16 37 16 41 22 40 34 M44 39 L45 24 47 17 52 17 57 23 56 44 M63 45 L61 23 64 11 70 10 76 19 75 43 M78 46 L80 33 85 27 90 28 93 35 89 45 M73 55 L83 54 M73 61 L83 60 M74 68 L83 67",
+      "legend": "On oublia la boîte ouverte sur le rebord d'une fenêtre. En escaladant le carton, les baguettes remarquèrent que chacune voyait la lumière à une hauteur différente. Elles en firent une tour qui ne devait rien allumer : sa mission consistait à surveiller le progrès du jour. Une baguette écrivait les heures sur la doublure à chaque changement de couleur. Quand la boîte fut enfin refermée, aucun de ses occupants n'avait oublié la forme du soleil.",
+      "trivia": "La première basse lumière arrive dans ce récit toujours par le côté où la boîte fut heurtée. Les têtes des baguettes sont trop petites pour lui barrer le passage.",
+      "anecdote": "On dispose encore un chapeau plus haut de ce côté-là.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        64,
+        11
+      ]
+    },
+    {
+      "name": "Lettre sur aile de graine",
+      "latin": "Epistula Alata",
+      "region": "Courrier des Samares",
+      "star": "Empreinte Légère",
+      "summary": "Une graine ailée porte le message le plus léger de la saison.",
+      "visual": "Silhouette hélice à double aile effilée et billet replié à la jointure.",
+      "alt": "Deux ailes asymétriques se joignent en bas d'une ligne de rotation. Un petit billet triangulaire est attaché au nœud.",
+      "paths": "M17 29 Q47 23 54 50 L49 57 42 56 41 49 Q29 43 17 29 Z M54 50 Q56 22 84 15 Q90 19 82 29 L74 45 66 51 54 54 M22 31 L33 34 40 41 49 52 M84 16 L72 29 62 43 54 50 M50 56 L41 65 47 77 59 71 63 60 55 54 M41 65 L51 66 59 71 M48 78 Q53 89 67 83 L78 72",
+      "legend": "Un enfant voulut poster un dessin sans que le vent le glisse dans un égout. Il réduisit son message à deux traits et l'attacha dans le creux d'une graine tombée dans son cartable. La graine descendit en tournant jusqu'à une terrasse où l'enfant n'était jamais monté. Des mois plus tard, une nouvelle feuille se forma près de la rambarde. Quiconque la voyait de biais pouvait lire les deux traits dans sa nervure.",
+      "trivia": "Les lettres du courrier fictif ne portent pas de nom sur l'enveloppe. Selon leur manière de tomber, elles choisissent une terrasse que leurs auteurs n'ont pas encore visitée.",
+      "anecdote": "La nervure a gardé le petit angle du second trait dessiné.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        51,
+        66
+      ]
+    },
+    {
+      "name": "Citerne en goutte",
+      "latin": "Cisterna Roris",
+      "region": "Ouvrage du Rosier",
+      "star": "Trait de Rosée",
+      "summary": "Une goutte du jardin ressemble au réservoir d'un hameau minuscule.",
+      "visual": "Goutte haute en pente et plates-formes à niveaux, reflets décalés vers le bord.",
+      "alt": "Une goutte se dessine autour d'une citerne à trois niveaux. Une goutte plus petite apparaît sur un échafaudage latéral.",
+      "paths": "M62 9 Q66 28 77 38 Q90 57 81 72 Q72 86 55 90 Q33 91 25 76 Q18 61 30 43 Q49 23 62 9 Z M33 58 L46 54 58 55 74 59 M29 69 L46 66 58 67 79 65 M38 79 L47 74 58 75 69 74 M46 54 L46 66 47 74 M58 55 L58 75 M86 49 L93 42 95 51 91 57 88 55 Z M80 59 L87 56 92 62",
+      "legend": "Un rosier resta longtemps couvert de gouttes après le passage des tondeuses. Les gens du dessous dressèrent des échelles pour remonter l'eau, mais ils durent changer leurs plates-formes après avoir compris que la goutte, seule, montait le long de la feuille. Au sommet, ils la laissèrent rejoindre un autre réservoir sur la branche. Les murs du hameau devinrent plus frais. Une citerne vide n'était pas en danger si la suivante savait l'attendre.",
+      "trivia": "Les bassins du conte écoutent la feuille vibrer après la pluie. Lorsqu'elle penche, ils ferment leurs échelles et laissent l'eau retrouver le chemin de la branche.",
+      "anecdote": "L'étoile principale figure la trace de rosée restée sèche au premier niveau.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        46,
+        54
+      ]
+    }
+  ]
+}

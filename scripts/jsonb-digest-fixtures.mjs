@@ -1,5 +1,5 @@
 // Prints SQL for disposable PostgreSQL: the client jsonb text/digest must equal
-// PostgreSQL's own jsonb output for tricky values and a full 880-quest profile.
+// PostgreSQL's own jsonb output for tricky values and a full-catalogue profile.
 // Never connects to a database.
 import { jsonbText, jsonbDigest } from '../src/persistence/jsonb-digest.js';
 import { canonicalQuestList } from '../src/campaign/canonical-quests.js';
@@ -15,7 +15,7 @@ export const SAMPLES = [
   { name: 'strings and escapes', value: { s: 'quote " back \\ slash / tab \t nl \n cr \r ff \f bs \b ctl \u0001 \u001f del \u007f é 漢字 😀  ' } },
   { name: 'numbers', value: { n: [0, -1, 1.5, 0.1, 0.30000000000000004, 1e21, 1.2e21, 1e-7, 1.5e-7, -2.5e-8, 123456789012, 9007199254740991] } },
   { name: 'nested arrays and nulls', value: { a: [null, true, false, [1, [2, []]], { k: null }], 'é': 'x' } },
-  { name: 'full 880-quest profile', value: complete },
+  { name: 'full-catalogue profile', value: complete },
 ];
 
 const literal = (value) => "'" + JSON.stringify(value).replaceAll("'", "''") + "'::jsonb";

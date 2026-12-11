@@ -31,7 +31,9 @@ test('audit rejects star/segment loss, shifted coordinates, wrong HIP IDs and fa
  for(const corrupt of cases){const changed=structuredClone(input);corrupt(changed);const report=auditAstronomicalFigures(changed);assert.equal(report.ok,false);assert(report.errors.length);}
 });
 test('every playable figure retains every real point and segment at all reward states',()=>{
- for(const entry of CONTENT_CONSTELLATIONS){
+ // #1266: chapters III to X draw invented figures, revealed in ten steps:
+ // expansion-drawings-tests.mjs covers them.
+ for(const entry of CONTENT_CONSTELLATIONS.filter(c=>!c.expansion)){
   const figure=verifiedAstronomicalFigure(entry);assert(figure,entry.id);
   const total=canonicalQuestList().filter(q=>q.constellationId===entry.id).length;
   for(const earned of [0,Math.floor(total/2),total]){

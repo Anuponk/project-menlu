@@ -1,0 +1,23 @@
+{
+  "title": "La Mémoire",
+  "identity": "Or de vieux papier et ivoire de drap. Avant la dernière lumière, le ciel range ce qu'il veut garder : des objets de rien, un nœud, des billes, une marque au crayon sur une porte. Tout est inventé. Chaque dessin tient dans une main et contient plus grand que lui.",
+  "colors": [
+    "#E6C98A",
+    "#F6E7C8"
+  ],
+  "constellations": [
+    "C10-A09-K01",
+    "C10-A09-K02",
+    "C10-A09-K03",
+    "C10-A09-K04",
+    "C10-A09-K05",
+    "C10-A09-K06",
+    "C10-A09-K07",
+    "C10-A09-K08",
+    "C10-A09-K09",
+    "C10-A09-K10"
+  ],
+  "id": "C10-A09",
+  "order": 9,
+  "playOrder": 9
+}

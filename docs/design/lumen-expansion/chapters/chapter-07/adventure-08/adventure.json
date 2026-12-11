@@ -1,0 +1,23 @@
+{
+  "title": "Merveilles du monde",
+  "identity": "Turquoise d’apparat et or patiné, sur fond presque noir. Profils architecturaux et vues de dessus alternent pour éviter une suite de façades. Chaque source nomme son lieu ; l'aventure ne revendique ni la liste des Sept Merveilles du monde antique ni un nouvel inventaire officiel.",
+  "colors": [
+    "#70E8CD",
+    "#E7CB82"
+  ],
+  "constellations": [
+    "C07-A08-K01",
+    "C07-A08-K02",
+    "C07-A08-K03",
+    "C07-A08-K04",
+    "C07-A08-K05",
+    "C07-A08-K06",
+    "C07-A08-K07",
+    "C07-A08-K08",
+    "C07-A08-K09",
+    "C07-A08-K10"
+  ],
+  "id": "C07-A08",
+  "order": 8,
+  "playOrder": 10
+}

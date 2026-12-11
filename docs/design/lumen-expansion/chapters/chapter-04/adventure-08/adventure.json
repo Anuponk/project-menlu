@@ -1,0 +1,23 @@
+{
+  "title": "Légendes de la musique",
+  "identity": "Encre violette, traits or pâle et roses de scène. Chaque constellation est un objet ou un geste inventé ; aucune personne réelle n'est nommée ni représentée, et les notices ne citent ni enregistrement ni paroles.",
+  "colors": [
+    "#FFD3B8",
+    "#D19AFF"
+  ],
+  "constellations": [
+    "C04-A08-K01",
+    "C04-A08-K02",
+    "C04-A08-K03",
+    "C04-A08-K04",
+    "C04-A08-K05",
+    "C04-A08-K06",
+    "C04-A08-K07",
+    "C04-A08-K08",
+    "C04-A08-K09",
+    "C04-A08-K10"
+  ],
+  "id": "C04-A08",
+  "order": 8,
+  "playOrder": 10
+}

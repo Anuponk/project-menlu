@@ -1,0 +1,23 @@
+{
+  "title": "Futur lointain",
+  "identity": "Cuivre pâle et indigo de bordure prolongent l’aventure historique sans prétendre à une Frise certaine. Les machines sont ouvertes, lacunaires, surdimensionnées ou silencieuses : leurs contreformes représentent les générations qui restent libres de modifier le dessin.",
+  "colors": [
+    "#F1AB74",
+    "#A9B4EF"
+  ],
+  "constellations": [
+    "C08-A08-K01",
+    "C08-A08-K02",
+    "C08-A08-K03",
+    "C08-A08-K04",
+    "C08-A08-K05",
+    "C08-A08-K06",
+    "C08-A08-K07",
+    "C08-A08-K08",
+    "C08-A08-K09",
+    "C08-A08-K10"
+  ],
+  "id": "C08-A08",
+  "order": 8,
+  "playOrder": 10
+}

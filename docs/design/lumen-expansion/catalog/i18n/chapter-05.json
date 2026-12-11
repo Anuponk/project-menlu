@@ -1,0 +1,35 @@
+{
+ "chapter": 5,
+ "en": {
+  "title": "The Stars of Humankind",
+  "adventures": ["Scientists", "Inventors", "Artists", "Explorers", "Writers", "Athletes", "Carers", "Builders", "Historical Figures", "Figures of Peace"],
+  "names": [
+   ["The Spyglass with Four Moons", "The Twin Vials", "The Plate That Answers", "The Fossil Notebook", "The Slide of Small Worlds", "The Melodious Coil", "The Herbarium of the Reverse Side", "The Plate of Silence", "The Compass of Clouds", "The Thread of the Pendulum"],
+   ["The Hesitant Wing", "The Loom of Numbers", "The Beak of the Press", "The Folding Lantern", "The Wheel of Memories", "The Remote Tongs", "The Wind Box", "The Drawer Bridge", "The Message Buoy", "The Two-Handled Tool"],
+   ["The Score with Margins", "The Apron of Plans", "The Dancing Curtain", "The Crooked Pot", "The Rain Print", "The Block That Keeps the Void", "The Acrobat's Ribbon", "The Room of Colours", "The Puppet Loom", "The Mosaicist of the Threshold"],
+   ["The Sounding of the Shallows", "The Shelter of the First Pass", "The Cave Rope", "The Parasol of the Sands", "The Drifting Hut", "The Sample Balloon", "The Sandal of Maps", "The Fragment Trowel", "The Weathervane of the Far Shore", "The Map That Went On"],
+   ["The Forking Quill", "The Machine with Twenty-Seven Keys", "The Letter with Two Addresses", "The Bookmark of Two Nights", "The Spilled Inkwell", "The Tablet to the Touch", "The Garden of Abbreviations", "The Storyteller's Lamp", "The Bookend of Seasons", "The Paragraph in a Frieze"],
+   ["The Two-Speed Baton", "The Blade That Signs", "The Shifted Hold", "The Jingling Pass", "The Oar of the Shoulders", "The Net of Returns", "The Board of the First Turn", "The Crooked Hurdle", "The Gate of the Gentle Current", "The Uncertain Shoe"],
+   ["The Stethoscope with Two Ears", "The Lamp of the Night Watches", "The Plate of Clear Bones", "The Welcome Mould", "The Needle of the Last Time", "The Stretcher of Both Camps", "The Infant Scale", "The Herbalist's Mortar", "The Borrowed Crutches", "The Chair of the Long Corridors"],
+   ["The Three-Tiered Aqueduct", "The Bridge Given Back to Its River", "The Rendered Earth House", "The Trestle Level", "The Trowel in the First Row", "The Great-Wheel Crane", "The Centring of the Vault", "The Bamboo Scaffold", "The Frame with the Bouquet", "The Unrolled Plan"],
+   ["The Coin Without a Portrait", "The Midday Terraces", "The Block of an Alphabet", "The Two-Leaf Daily", "The Split Seal", "The Register of Crossings", "The Moved Step", "The Cloth of Signatures", "The Scale of Replies", "The Bench of Correspondence"],
+   ["The Table of Open Doors", "The Breath of the Nursery", "The Schoolbag from the Other Side", "The Passage Ticket", "The Saved Seat", "The Ramp of Mutual Aid", "The Bell of the Shared Day", "The Basket of Shared Meals", "The Marker Left Blank", "The Bird of the Final Message"]
+  ]
+ },
+ "es": {
+  "title": "Las estrellas de la humanidad",
+  "adventures": ["Científicos", "Inventores", "Artistas", "Exploradores", "Escritores", "Deportistas", "Cuidadores", "Constructores", "Personajes históricos", "Figuras de la paz"],
+  "names": [
+   ["El Catalejo de las cuatro lunas", "Los Frascos gemelos", "La Placa que responde", "El Cuaderno de fósiles", "La Laminilla de los pequeños mundos", "La Bobina melodiosa", "El Herbario del reverso", "La Placa del silencio", "El Compás de las nubes", "El Hilo del péndulo"],
+   ["El Ala que duda", "El Telar de los números", "El Pico de la prensa", "El Farol plegable", "La Rueda de los recuerdos", "La Pinza a distancia", "La Caja de viento", "El Puente de un cajón", "La Boya de mensajes", "La Herramienta de dos mangos"],
+   ["La Partitura con márgenes", "El Delantal de los planos", "El Telón danzante", "La Vasija torcida", "La Estampa de lluvia", "El Bloque que guarda el vacío", "La Cinta del acróbata", "La Cámara de los colores", "El Telar de las marionetas", "El Mosaísta del umbral"],
+   ["El Sondeo de los bajíos", "El Refugio del primer collado", "La Cuerda de las grutas", "La Sombrilla de las arenas", "La Cabaña a la deriva", "El Globo de muestras", "La Sandalia de los mapas", "La Pala de fragmentos", "La Veleta de la otra orilla", "El Mapa que continuaba"],
+   ["La Pluma que se bifurca", "La Máquina de veintisiete teclas", "La Carta con dos direcciones", "El Marcapáginas de las dos noches", "El Tintero volcado", "La Tablilla al tacto", "El Jardín de las abreviaturas", "La Lámpara de la narradora", "El Sujetalibros de las estaciones", "El Párrafo en friso"],
+   ["El Testigo de dos velocidades", "La Hoja que firma", "La Presa desplazada", "El Pase con cascabeles", "El Remo de los hombros", "La Red de los regresos", "La Tabla del primer giro", "El Obstáculo torcido", "La Puerta de la corriente suave", "La Zapatilla incierta"],
+   ["El Estetoscopio de dos escuchas", "La Lámpara de las vigilias", "La Placa de los huesos claros", "El Moho bienvenido", "La Aguja de la última vez", "La Camilla de los dos bandos", "La Balanza del recién nacido", "El Mortero del herbolario", "Las Muletas prestadas", "El Sillón de los largos pasillos"],
+   ["El Acueducto de tres pisos", "El Puente devuelto a su río", "La Casa de tierra revocada", "El Nivel de caballete", "La Paleta de la primera hilada", "La Grúa de gran rueda", "La Cimbra de la bóveda", "El Andamio de bambú", "La Armadura con el ramo", "El Plano desenrollado"],
+   ["La Moneda sin efigie", "Las Terrazas del mediodía", "El Bloque de un alfabeto", "El Diario de dos hojas", "El Sello partido", "El Registro de las travesías", "El Peldaño desplazado", "La Tela de las firmas", "La Balanza de las réplicas", "El Banco de las correspondencias"],
+   ["La Mesa de las puertas abiertas", "El Soplo del vivero", "La Cartera del otro lado", "El Billete de paso", "El Sitio guardado", "La Rampa de ayuda mutua", "La Campana del día común", "La Cesta de las comidas compartidas", "El Mojón dejado en blanco", "El Pájaro del último mensaje"]
+  ]
+ }
+}
