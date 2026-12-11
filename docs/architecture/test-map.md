@@ -761,6 +761,12 @@ all failures are listed in one pass (the suite still exits in failure). The same
 exports `skyDriver` (first constellation, constellation and adventure steps): new Mon ciel
 checks drive the screen through it instead of copying selectors.
 
+Padlock of a locked adventure (#1302): `v2-sky-browser-tests.mjs` (block « #1302 ») walks
+the adventures at 320×568, 390×844 and 1280×800: no padlock on an open adventure, one in
+the band of the locked one (image named « Verrouillée » / « Locked » / « Bloqueada », not
+focusable, not a control), name and arrows measured at the same place with and without
+it, visible inside the band, clear of the arrows; touching it opens no shop and goes nowhere.
+
 Guest purchase and locked adventures (#1240): `fixtures/visitor-payment-channel-1240.sql`
 (canonical-ledger CI) checks that a visitor reads `off`/`live` from the switch alone, that a
 signed-in player keeps the #730 channel and that checkout stays closed to anon.

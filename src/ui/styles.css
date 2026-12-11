@@ -3308,6 +3308,11 @@ html[data-ux="v2"] #v2Sky[data-mode="compact"]:not([hidden]) {
 :is(#v2HeaderContext,#v2Sky) .v2-chapter-menu .v2-premium-banner{margin:0}
 :is(#v2HeaderContext,#v2Sky) .v2-chapter-menu .v2-future-chapters{margin:0}
 #v2Sky .v2-sky-head[data-crossed] .v2-sky-adventure{animation:v2SkyCross .55s ease-out}
+/* #1302: the padlock of a locked adventure, right after its name. Its box advances the
+   line by nothing (the right margin takes back the width and the gap): the name keeps
+   its place, also when centred, and so do the arrows. */
+#v2Sky .v2-sky-lock{display:inline-block;width:1.2em;margin:0 -1.5em 0 .3em;font-size:.7em;font-weight:400;line-height:1;text-align:left;vertical-align:.12em}
+#v2Sky .v2-sky-lock::before{content:"\1F512"}
 @keyframes v2SkyCross{from{opacity:.35;transform:translateX(10px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#v2Sky .v2-sky-head[data-crossed] .v2-sky-adventure{animation:none}}
 #v2SkyLive{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
