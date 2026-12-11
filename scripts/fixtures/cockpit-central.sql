@@ -12,10 +12,10 @@ insert into lumen.internal_capabilities values
  ('00000000-0000-0000-0000-000000000002','analytics_cockpit',null);
 insert into lumen_commands.ranking_groups values ('q1','orion','real-adventure-01');
 insert into lumen_commands.ranking_runs values
- ('00000000-0000-0000-0000-000000000003','old','q1',((now() at time zone 'Europe/Paris')::date-10) at time zone 'Europe/Paris'),
- ('00000000-0000-0000-0000-000000000003','run','q1',((now() at time zone 'Europe/Paris')::date-1) at time zone 'Europe/Paris'),
- ('00000000-0000-0000-0000-000000000003','run-reset-1','q1',((now() at time zone 'Europe/Paris')::date-1) at time zone 'Europe/Paris'+interval '1 minute'),
- ('00000000-0000-0000-0000-000000000001','qa-run','q1',((now() at time zone 'Europe/Paris')::date-1) at time zone 'Europe/Paris');
+ ('00000000-0000-0000-0000-000000000003','old','q1',((now() at time zone 'Europe/Paris')::date-10)::timestamp at time zone 'Europe/Paris'),
+ ('00000000-0000-0000-0000-000000000003','run','q1',((now() at time zone 'Europe/Paris')::date-1)::timestamp at time zone 'Europe/Paris'),
+ ('00000000-0000-0000-0000-000000000003','run-reset-1','q1',((now() at time zone 'Europe/Paris')::date-1)::timestamp at time zone 'Europe/Paris'+interval '1 minute'),
+ ('00000000-0000-0000-0000-000000000001','qa-run','q1',((now() at time zone 'Europe/Paris')::date-1)::timestamp at time zone 'Europe/Paris');
 insert into lumen_commands.canonical_receipts values
  ('00000000-0000-0000-0000-000000000003','run-reset-1','{"facts":{"seconds":120,"hintUsed":true,"mistakeCommitted":false}}','{"firstCompletion":false,"savedPerformance":{"badges":{"speed":true}},"priorBadges":{"speed":false}}');
 insert into lumen_commands.legacy_receipts values
