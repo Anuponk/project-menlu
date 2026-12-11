@@ -168,10 +168,12 @@ export const capacityNames = {
   edge: 'Edge Functions',
   auth: 'Auth / MAU',
   storage: 'Storage',
-  actions: 'GitHub Actions',
+  actions: 'GitHub Actions · minutes facturées',
+  actions_jobs: 'GitHub Actions · durée des jobs',
 };
-// Completeness stays on the Supabase quotas; GitHub minutes join the limiting
-// factor when a fresh reading exists (#1217). Unavailable sources never measure.
+// Completeness stays on the Supabase quotas; billed GitHub minutes join the
+// limiting factor when a fresh reading exists (#1217). Unavailable sources and
+// the job duration, which has no ceiling, never measure.
 export function capacityStatus(rows, asOf) {
   const current = (rows ?? []).filter((c) => !c.unavailable && fresh(c.read_at, asOf, 1440));
   const measured = current

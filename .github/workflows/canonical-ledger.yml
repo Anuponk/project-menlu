@@ -857,6 +857,19 @@ jobs:
             -f supabase/migrations/20261206150000_cockpit_capacity_versions_1217.sql \
             -f supabase/migrations/20261206150000_cockpit_capacity_versions_1217.sql \
             -f scripts/fixtures/cockpit-capacity-versions.sql
+      - name: Verify sourced capacity readings and the automatic database reading (#1217)
+        env:
+          PGPASSWORD: isolated-test-only
+        run: |
+          createdb -h localhost -U postgres cockpit_1217_sources_test
+          psql -h localhost -U postgres -d cockpit_1217_sources_test -v ON_ERROR_STOP=1 \
+            -f scripts/fixtures/cockpit-central-bootstrap.sql \
+            -f supabase/migrations/20261204200000_cockpit_central_1213.sql \
+            -f supabase/migrations/20261204201000_cockpit_health_rows_1213.sql \
+            -f supabase/migrations/20261206150000_cockpit_capacity_versions_1217.sql \
+            -f supabase/migrations/20261212130000_cockpit_capacity_sources_1217.sql \
+            -f supabase/migrations/20261212130000_cockpit_capacity_sources_1217.sql \
+            -f scripts/fixtures/cockpit-capacity-sources-1217.sql
       - name: Verify Cockpit Joueurs 360° (#1209)
         env:
           PGPASSWORD: isolated-test-only

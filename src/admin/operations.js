@@ -1,6 +1,7 @@
 // #1217 · Capacité & coûts and Versions & exploitation. Pure models plus HTML
-// builders: every value comes from a timestamped operator reading, the bounded
-// cockpit RPCs or the public build-info.json. No provider, log or GitHub call.
+// builders: every value comes from a timestamped reading (typed by an operator,
+// or taken by the database from its own Postgres size), the bounded cockpit
+// RPCs or the public build-info.json. No provider, log or GitHub call.
 import { capacityNames, capacityStatus, fresh, number, percent } from './data.js';
 import { button, link, note, panel, row, stamp, stateBadge, table, text } from './presentation.js';
 
@@ -8,12 +9,25 @@ const REPOSITORY = 'https://github.com/Anuponk/project-menlu';
 const FRESH_MINUTES = 1440;
 const SHA = /^[0-9a-f]{40}$/;
 const instant = ['database', 'storage', 'auth'];
-const providers = { actions: 'GitHub' };
+const providers = { actions: 'GitHub', actions_jobs: 'GitHub' };
+// A job duration has a window but no ceiling: informative, outside the thresholds.
+const informative = ['actions_jobs'];
 const scopes = {
   project: 'Projet partagé Lumen–SoldeZen',
   organization: 'Organisation Supabase',
   account: 'Compte GitHub',
+  repository: 'Dépôt Anuponk/project-menlu',
 };
+const metricScopes = { actions: ['account'], actions_jobs: ['repository'] };
+const origins = { automatic: 'Automatique', manual: 'Manuel' };
+// Official places a manual reading is copied from; « Autre » is detailed in the note.
+export const manualSources = [
+  'Console Supabase · Usage de l’organisation',
+  'Console Supabase · Rapports du projet',
+  'GitHub · facturation du compte',
+  'API GitHub · durée des jobs des runs',
+  'Autre source, précisée en remarque',
+];
 const units = { requests: 'requêtes', accounts: 'comptes', minutes: 'minutes' };
 const unitLabel = (unit) => units[unit] ?? unit ?? '';
 const ratio = (value, quota) =>
@@ -27,8 +41,26 @@ export function formatCost(amount, currency) {
   return new Intl.NumberFormat('fr-FR', { style: 'currency', currency }).format(amount);
 }
 
-// One row per known quota. A reading is « unavailable » when the operator
-// declared the source missing, « stale » after 24 h, « missing » if never read.
+const sameCycle = (a, b) =>
+  (a.cycle_from ?? null) === (b.cycle_from ?? null) &&
+  (a.cycle_until ?? null) === (b.cycle_until ?? null);
+// A trend only compares two readings of the same unit, scope and cycle: a new
+// cycle restarts a flow, another scope measures something else.
+export function capacityTrend(reading, consumed) {
+  const previous = reading.previous && !reading.previous.unavailable ? reading.previous : null;
+  if (!previous || consumed == null || previous.consumed == null) return null;
+  const comparable =
+    previous.unit === reading.unit &&
+    (previous.scope ?? reading.scope) === reading.scope &&
+    sameCycle(previous, reading);
+  return comparable
+    ? { delta: consumed - Number(previous.consumed), readAt: previous.read_at }
+    : { delta: null, readAt: previous.read_at };
+}
+
+// One row per known quota. A reading is « unavailable » when its source was
+// declared or found missing, « stale » after 24 h, « missing » if never read.
+// None of these states is ever turned into a zero.
 export function capacityModel(rows, asOf) {
   const list = Array.isArray(rows) ? rows : [];
   const lines = Object.entries(capacityNames).map(([metric, label]) => {
@@ -43,10 +75,12 @@ export function capacityModel(rows, asOf) {
     const projection = m.unavailable || instant.includes(metric) ? null : ratio(projected, quota);
     const decisive = real == null ? null : Math.max(real, projection ?? real);
     const state = m.unavailable ? 'unavailable' : stale ? 'stale' : 'measured';
-    const previous = m.previous && !m.previous.unavailable ? m.previous : null;
     return {
       ...base,
       state,
+      informative: informative.includes(metric),
+      origin: m.origin === 'automatic' ? 'automatic' : 'manual',
+      source: m.source ?? null,
       scope: m.scope,
       unit: m.unit,
       consumed,
@@ -62,10 +96,7 @@ export function capacityModel(rows, asOf) {
       currency: m.currency ?? null,
       note: m.note ?? null,
       readAt: m.read_at,
-      trend:
-        previous && consumed != null && previous.unit === m.unit
-          ? { delta: consumed - Number(previous.consumed), readAt: previous.read_at }
-          : null,
+      trend: m.unavailable ? null : capacityTrend(m, consumed),
     };
   });
   return { lines, status: capacityStatus(list, asOf) };
@@ -97,37 +128,59 @@ const stateCopy = {
   stale: 'Relevé de plus de 24 h',
 };
 
+const sourceCopy = (l) =>
+  l.state === 'missing' ? '—' : origins[l.origin] + ' · ' + (l.source ?? 'source non précisée');
+const realCopy = (l) => {
+  if (l.state !== 'measured' && l.state !== 'stale') return stateCopy[l.state] ?? '—';
+  const aged = l.state === 'stale' ? 'Périmé · ' : '';
+  if (l.informative) return aged + number(l.consumed) + ' ' + unitLabel(l.unit) + ' · sans plafond';
+  return (
+    aged +
+    number(l.consumed) +
+    ' / ' +
+    number(l.quota) +
+    ' ' +
+    unitLabel(l.unit) +
+    ' · réel ' +
+    percent(l.real)
+  );
+};
+const projectionCopy = (l) => {
+  if (l.projection != null)
+    return number(l.projected) + ' ' + unitLabel(l.unit) + ' · ' + percent(l.projection);
+  if (l.informative) return 'Sans objet (pas de plafond)';
+  return instant.includes(l.metric) ? 'Sans objet (plafond instantané)' : '—';
+};
+const thresholdCopy = (l) => {
+  if (l.state !== 'measured') return stateCopy[l.state] ?? '—';
+  return l.informative ? 'Information, hors seuils' : colorLabel[l.color];
+};
+const trendCopy = (l) => {
+  if (!l.trend) return '—';
+  if (l.trend.delta == null) return 'Non comparable (périmètre ou cycle différent)';
+  return (
+    (l.trend.delta >= 0 ? '+' : '') +
+    number(l.trend.delta) +
+    ' ' +
+    unitLabel(l.unit) +
+    ' depuis le ' +
+    stamp(l.trend.readAt)
+  );
+};
+
 export function renderCapacity(data, asOf = new Date().toISOString()) {
   const { lines, status } = capacityModel(data, asOf);
   const rows = lines.map((l) =>
     row(
       l.label + ' · ' + l.provider,
       l.scope ? scopes[l.scope] : '—',
-      l.state === 'measured' || l.state === 'stale'
-        ? number(l.consumed) +
-            ' / ' +
-            number(l.quota) +
-            ' ' +
-            unitLabel(l.unit) +
-            ' · réel ' +
-            percent(l.real)
-        : (stateCopy[l.state] ?? '—'),
-      l.projection == null
-        ? instant.includes(l.metric)
-          ? 'Sans objet (plafond instantané)'
-          : '—'
-        : number(l.projected) + ' ' + unitLabel(l.unit) + ' · ' + percent(l.projection),
-      l.state === 'measured' ? colorLabel[l.color] : (stateCopy[l.state] ?? '—'),
+      sourceCopy(l),
+      realCopy(l),
+      projectionCopy(l),
+      thresholdCopy(l),
       l.cycleFrom && l.cycleUntil ? l.cycleFrom + ' → ' + l.cycleUntil : '—',
       l.cost == null ? '—' : formatCost(l.cost, l.currency),
-      l.trend
-        ? (l.trend.delta >= 0 ? '+' : '') +
-            number(l.trend.delta) +
-            ' ' +
-            unitLabel(l.unit) +
-            ' depuis le ' +
-            stamp(l.trend.readAt)
-        : '—',
+      trendCopy(l),
       stamp(l.readAt) + (l.note ? ' · ' + l.note : ''),
     ),
   );
@@ -149,6 +202,7 @@ export function renderCapacity(data, asOf = new Date().toISOString()) {
           [
             'Quota',
             'Périmètre',
+            'Origine et source',
             'Réel',
             'Projection fin de cycle',
             'Seuil',
@@ -159,7 +213,8 @@ export function renderCapacity(data, asOf = new Date().toISOString()) {
           ],
           rows,
         ),
-      button('Saisir un relevé', 'capacity-form'),
+      button('Relire les sources automatiques', 'capacity-refresh') +
+        button('Saisir un relevé', 'capacity-form'),
     ) +
     panel(
       'Coûts relevés',
@@ -179,7 +234,10 @@ export function renderCapacity(data, asOf = new Date().toISOString()) {
         : note('Aucun coût relevé sur un relevé frais.'),
     ) +
     note(
-      'Relevés manuels horodatés depuis les consoles Supabase et GitHub. Le projet Supabase et ses quotas d’organisation sont partagés avec SoldeZen. Vert sous 70 %, orange de 70 à 80 % inclus, rouge au-delà de 80 %, seuils préventifs distincts des limites fournisseur. Un relevé indisponible ou de plus de 24 h reste gris.',
+      'Chaque relevé porte son origine, sa source, son périmètre et sa date. La taille de la base est relue automatiquement par Postgres toutes les six heures, face au plafond Free de 500 MB par projet ; les autres quotas Supabase et les minutes GitHub sont saisis depuis les consoles. Le projet Supabase et les quotas d’organisation sont partagés avec SoldeZen. Vert sous 70 %, orange de 70 à 80 % inclus, rouge au-delà de 80 %, seuils préventifs distincts des limites fournisseur. Un relevé absent, indisponible ou de plus de 24 h reste gris : il ne vaut jamais zéro.',
+    ) +
+    note(
+      'GitHub Actions : les minutes facturées se lisent au périmètre du compte, face à son quota. La durée des jobs du dépôt est une information distincte, sans plafond : le dépôt étant public, ses runners standard ne consomment pas ce quota. La tendance ne compare que deux relevés de même périmètre et de même cycle.',
     )
   );
 }
@@ -397,9 +455,13 @@ export function capacityFormHtml() {
       ['accounts', 'Comptes'],
       ['minutes', 'Minutes'],
     ]) +
+    choice('source', 'Source du relevé', [
+      ['', 'Choisir la source'],
+      ...manualSources.map((label) => [label, label]),
+    ]) +
     '<label><input name="unavailable" type="checkbox"> Source indisponible pour ce quota</label>' +
     field('consumed', 'Consommé', 'number', ' step="any" min="0"') +
-    field('quota', 'Plafond', 'number', ' step="any" min="0.0001"') +
+    field('quota', 'Plafond (vide pour la durée des jobs)', 'number', ' step="any" min="0.0001"') +
     field(
       'recent_usage',
       'Usage des 7 derniers jours clos (flux)',
@@ -429,24 +491,43 @@ export function capacityPayload(data, actor) {
   const currency = data.currency || null;
   const cycleFrom = data.cycle_from || null,
     cycleUntil = data.cycle_until || null;
-  const github = data.metric === 'actions';
-  if (github !== (data.scope === 'account') || github !== (data.unit === 'minutes'))
-    return { error: 'GitHub Actions se relève en minutes, au périmètre du compte GitHub.' };
+  const github = Object.hasOwn(metricScopes, data.metric);
+  const jobs = informative.includes(data.metric);
+  const source = (data.source ?? '').trim() || null;
+  if (github !== (data.unit === 'minutes'))
+    return { error: 'Seul GitHub Actions se relève en minutes.' };
+  if (!(metricScopes[data.metric] ?? ['project', 'organization']).includes(data.scope))
+    return {
+      error:
+        data.metric === 'actions'
+          ? 'Les minutes facturées se relèvent au périmètre du compte GitHub.'
+          : jobs
+            ? 'La durée des jobs se relève au périmètre du dépôt.'
+            : 'Un quota Supabase se relève au périmètre du projet ou de l’organisation.',
+    };
   if (!cycleFrom !== !cycleUntil) return { error: 'Indiquez les deux dates du cycle.' };
   if (unavailable && (data.consumed !== '' || data.quota !== '' || cost != null))
     return { error: 'Une source indisponible ne porte aucune valeur.' };
-  if (!unavailable && (data.consumed === '' || data.quota === ''))
+  if (!source) return { error: 'Indiquez la source du relevé.' };
+  if (!unavailable && jobs && (data.consumed === '' || data.quota !== '' || !cycleFrom))
+    return {
+      error:
+        'La durée des jobs se saisit avec sa fenêtre et sans plafond : ce n’est pas une consommation du quota.',
+    };
+  if (!unavailable && jobs && (cost != null || numberOrNull(data.recent_usage) != null))
+    return { error: 'La durée des jobs ne porte ni coût ni projection.' };
+  if (!unavailable && !jobs && (data.consumed === '' || data.quota === ''))
     return { error: 'Saisissez le consommé et le plafond, ou cochez « Source indisponible ».' };
   if ((cost == null) !== !currency || (cost != null && !cycleFrom))
     return { error: 'Un coût exige sa devise et les dates du cycle.' };
   return {
-    name: 'lumen_admin_cockpit_store_capacity_reading',
+    name: 'lumen_admin_cockpit_store_capacity_v2',
     payload: {
       p_actor: actor,
       p_metric: data.metric,
       p_scope: data.scope,
       p_consumed: unavailable ? null : Number(data.consumed),
-      p_quota: unavailable ? null : Number(data.quota),
+      p_quota: unavailable || jobs ? null : Number(data.quota),
       p_recent_usage: unavailable ? null : numberOrNull(data.recent_usage),
       p_unit: data.unit,
       p_cycle_from: cycleFrom,
@@ -455,6 +536,7 @@ export function capacityPayload(data, actor) {
       p_cost: unavailable ? null : cost,
       p_currency: unavailable ? null : currency,
       p_note: (data.note ?? '').trim() || null,
+      p_source: source,
     },
   };
 }
