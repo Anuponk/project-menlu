@@ -278,7 +278,7 @@ async function verifyIsolatedRecovery(){
 async function verifyGoogleDirect(){
  const earlier=await evaluate('JSON.stringify(window.__authCalls)');
  const state=()=>evaluate(`(()=>{const id=x=>document.getElementById(x);return {box:!id('accountOptin').hidden,panel:!id('accountGoogleDirect').hidden,
-  own:!id('accountOptinEnable').hidden,official:!!id('fakeGoogleButton'),status:id('accountGoogleStatus').textContent,
+  own:!id('accountOptinEnable').hidden,ownShown:getComputedStyle(id('accountOptinEnable')).display!=='none',official:!!id('fakeGoogleButton'),status:id('accountGoogleStatus').textContent,
   scripts:[...document.scripts].filter(x=>x.src.includes('google')).length,overflow:document.documentElement.scrollWidth>innerWidth,
   fits:!id('fakeGoogleButton')||id('fakeGoogleButton').getBoundingClientRect().bottom<=innerHeight}})()`);
  const ask=()=>evaluate(`document.getElementById('mobileAuthAction').click();document.getElementById('accountOptinEnable').click()`);
@@ -302,6 +302,7 @@ async function verifyGoogleDirect(){
  await until(`!!document.getElementById('fakeGoogleButton')`);
  let s=await state();
  assert.deepEqual([s.box,s.panel,s.own,s.official,s.scripts,s.overflow,s.fits],[true,true,false,true,0,false,true],JSON.stringify(s));
+ assert.equal(s.ownShown,false,"Lumen's own Google button is really out of sight while Google's button is shown");
  assert.match(s.status,/Touche le bouton Google/);
  const first=await evaluate('({nonce:window.__gis[0].nonce,client:window.__gis[0].client_id,auto:window.__gis[0].auto_select,text:window.__gisButton.text})');
  assert.match(first.nonce,/^[0-9a-f]{64}$/);
