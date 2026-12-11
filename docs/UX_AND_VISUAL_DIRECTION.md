@@ -1223,6 +1223,10 @@ count and position comes from the map model (`skyPlace`, `neighbourConstellation
   only shop entry, as a dialog), then the same carousel and constellation sheet as
   an open adventure: every quest padlocked (a touch shows why, in place), no fact
   sheet or legend, nothing playable (#1240, revised 10/12). A temporarily unverifiable adventure keeps its existing notice.
+  Its band carries a small padlock right after the adventure name (#1302): a state
+  read with the name by screen readers (« Verrouillée »), never a control nor a way
+  to the shop. It takes no room, so the name and the arrows keep their place; an
+  open adventure shows none.
 - **Replay hourglass (#1122, #1284).** While a replay cannot qualify for badges, a
   small orange hourglass sits on the upper right edge of that quest's own circle (the
   synchronisation mark of a held quest on the upper left edge), never on the path

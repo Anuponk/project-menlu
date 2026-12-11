@@ -763,7 +763,19 @@ export function createV2Sky({
     const summary = el('div', 'v2-sky-summary');
     summary.dataset.adventure = pack.id;
     const head = el('div', 'v2-sky-head');
-    head.append(el('h3', 'v2-sky-adventure', name));
+    const title = el('h3', 'v2-sky-adventure', name);
+    // #1302: a locked adventure says so beside its name, as its constellations and quests
+    // already do. A state read with the name by screen readers; never a control nor a way
+    // to the shop (the « Découvrir Premium » strip stays the only one). The glyph is drawn
+    // by the style sheet and takes no room: the heading text stays the name alone, and the
+    // name and the arrows stay where they are.
+    if (!pack.accessible) {
+      const lock = el('span', 'v2-sky-lock');
+      lock.setAttribute('role', 'img');
+      lock.setAttribute('aria-label', t(LABELS.locked));
+      title.append(lock);
+    }
+    head.append(title);
     const arrows = el('div', 'v2-sky-arrows');
     arrows.append(
       adventureArrow(-1, !!all[index - 1]),
