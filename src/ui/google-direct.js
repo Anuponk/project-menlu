@@ -12,12 +12,12 @@ export const GOOGLE_CLIENT_ID =
   '320681528631-q8ddauua52m3r4ue2v85lhp17v8ult53.apps.googleusercontent.com';
 export const GOOGLE_IDENTITY_SCRIPT = 'https://accounts.google.com/gsi/client';
 // Reversible switch. Off: « Continuer avec Google » behaves exactly as before.
-export const GOOGLE_DIRECT_DEFAULT = false;
+export const GOOGLE_DIRECT_DEFAULT = true;
 const DEVICE_KEY = 'lumenGoogleDirectV1';
 
-// The switch is off for everyone. A recette device turns it on for itself with
-// `?googleDirect=1` and off again with `?googleDirect=0`; the choice stays on that
-// device only. It changes the sign-in path, never who the player is.
+// A test device can force the direct path with `?googleDirect=1`. The
+// `?googleDirect=0` URL clears that preference and uses the redirect for this
+// page. The default changes the sign-in path, never who the player is.
 export function googleDirectEnabled({
   search = '',
   localStorage,
