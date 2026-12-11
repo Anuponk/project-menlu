@@ -278,7 +278,8 @@ export alongside both IndexedDB stores. These fixtures do not prove phone recove
 
 Player ergonomics (#791/#552/#566): `ux-lot-tests.mjs` (catalogue successor,
 live guards, unchanged rewards, replay ready/running states) and
-`ux-lot-browser-tests.mjs` (hint and 8×8 guided geometry, stable layout, dismissal
+`ux-lot-browser-tests.mjs` (hint and 8×8 guided geometry, stable layout, board,
+timer and controls anchored through 60 swipes on the 8×8 finale (#821), dismissal
 and restored touch commands, guest account explanation and
 retry, historical/inserted/constellation navigation by keyboard/mouse/touch).
 Both are mandatory quality-gate suites; browser evidence is emulation with
