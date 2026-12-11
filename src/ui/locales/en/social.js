@@ -61,4 +61,13 @@ export default Object.freeze({
   'socialPush.unsupported': "This device does not support these notifications.",
   'socialPush.working': "One moment…",
   'socialPush.error': "Not possible right now. Try again later.",
+  'socialPush.duelCopy': "A message when a friend finishes a challenge you sent them.",
+  'socialPush.duelDisable': "Stop notifying me about my duel results",
+  'socialPush.duelOn': "You are notified when a friend finishes your challenge.",
+  'socialPush.dailyCopy': "A message when the ranking of a Daily Challenge you played is final.",
+  'socialPush.dailyDisable': "Stop notifying me about Daily Challenge results",
+  'socialPush.dailyOn': "You are notified when the ranking of your Daily Challenge is final.",
+  'socialPush.weeklyCopy': "A message on Monday, when a week you played is over.",
+  'socialPush.weeklyDisable': "Stop sending me the weekly recap",
+  'socialPush.weeklyOn': "You receive the recap of the weeks you played.",
 });

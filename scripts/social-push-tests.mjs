@@ -1,21 +1,24 @@
-// #1035 lot 1: the optional push « a friend sent you a challenge ». Synthetic browser
-// APIs and a synthetic transport: no real subscription, no provider call.
+// #1035: the optional pushes of the friends' notifications — a challenge received from a
+// friend (lot 1), a duel result, a Défi du jour result, a weekly recap (lot 2). Synthetic
+// browser APIs and a synthetic transport: no real subscription, no provider call.
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
 import {createSocialPushClient,setupSocialPushSettings,createInboxSeenMarker} from '../src/ui/social-push.js';
 import {friendChallengePayload,friendChallengePushDispatcher} from '../supabase/functions/_shared/lumen-friend-challenge-push.js';
+import {socialResultPayload,socialResultPushDispatcher} from '../supabase/functions/_shared/lumen-social-result-push.js';
 
 const read=path=>readFileSync(new URL(path,import.meta.url),'utf8');
 const scope='https://lumen.example/src/ui/social-notifications/';
 const key=Buffer.alloc(65,4).toString('base64url');
 const DEVICE='00000000-0000-4000-8000-000000000001';
-function fixture({permission='default',grant='granted',available=true,supported=true,consented=false}={}){
+const ALL=['friend_challenge','duel_result','daily_result','weekly_recap'];
+function fixture({permission='default',grant='granted',available=true,supported=true,consented=false,offered=ALL,registered:known=false}={}){
  const data=new Map(),calls=[],names=[],local=[],owner={id:'account-a'},clock={zone:'Europe/Paris',now:Date.now()};
  let registered=false,sub=null,prompts=0,permissionState=permission;
- const categories=consented?{friend_challenge:true}:{};
- let deviceRegistered=false;
+ const categories=Object.fromEntries((consented===true?['friend_challenge']:consented||[]).map(category=>[category,true]));
+ let deviceRegistered=known;
  const registration={scope,active:{state:'activated',postMessage(message,[port]){
    assert.equal(message.type,'LUMEN_SOCIAL_PUSH_LOCAL');local.push(message.categories);port.postMessage(true);port.close()}},
   pushManager:{getSubscription:async()=>sub,subscribe:async options=>{
@@ -39,13 +42,13 @@ function fixture({permission='default',grant='granted',available=true,supported=
   assert.equal(args.p_expected_user_id,owner.id);
   calls.push(args);
   if(args.p_action==='enable'){categories[args.p_category]=true;deviceRegistered=true}
-  if(args.p_action==='disable'){delete categories[args.p_category];deviceRegistered=false}
-  return {data:{version:1,available,offered:['friend_challenge'],categories:{...categories},quietHours:{from:21,until:9},
+  if(args.p_action==='disable'){delete categories[args.p_category];if(!Object.keys(categories).length)deviceRegistered=false}
+  return {data:{version:1,available,offered,categories:{...categories},quietHours:{from:21,until:9},
    vapidPublicKey:available?key:null,deviceRegistered}};
  };
  const client=createSocialPushClient({win,getOwner:()=>owner.id,locale:()=>'fr',timeZone:()=>clock.zone,now:()=>clock.now,
   storage:{getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)},rpc});
- return {client,rpc,calls,names,local,owner,clock,data,prompts:()=>prompts,subscribed:()=>!!sub,
+ return {client,rpc,calls,names,local,owner,clock,data,categories,prompts:()=>prompts,subscribed:()=>!!sub,
   setPermission:value=>{permissionState=value}};
 }
 function screen(f){
@@ -194,7 +197,7 @@ test('the worker shows only an accepted, valid, unexpired message and opens the 
  const one={type:'friend-challenge',id,count:1,challengeId:challenge,expiresAt:Date.now()+100_000,
   title:'Nouveau défi ✦',body:'Alex te lance un défi. Relève-le dans Lumen.',url:'https://outside.example/'};
  await push(one);assert.equal(events.length,0,'no accord on this device: nothing shown');
- await mark(['weekly_recap']);await push(one);assert.equal(events.length,0,'a category of a later lot is not accepted');
+ await mark(['weekly_recap']);await push(one);assert.equal(events.length,0,'the accord of another category shows nothing');
  await mark(['friend_challenge']);
  for(const bad of [{...one,expiresAt:0},{...one,type:'daily-challenge'},{...one,id:'x'},{...one,count:0},{...one,count:1.5},
   {...one,title:''},{...one,body:'b'.repeat(201)}]){await push(bad)}
@@ -297,4 +300,234 @@ test('wiring: a hidden switch in Mon espace, apart from the reminder; nothing de
   for(const name of ['title','friendCopy','friendEnable','friendDisable','friendOn','friendOff','friendOtherDevice','blocked','unsupported','working','error'])
    assert.ok(words.includes("'socialPush."+name+"'"),language+' '+name);
  }
+});
+
+// ---- Lot 2: duel result, Défi du jour result, weekly recap ----
+
+test('settings: four switches, each on its own; a server that only knows lot 1 shows one',async()=>{
+ const old=fixture({offered:['friend_challenge']}),o=screen(old);
+ o.settings.accountOpened();await tick();
+ assert.equal(o.el('socialPushFriend').hidden,false);
+ for(const name of ['Duel','Daily','Weekly']){
+  assert.equal(o.el('socialPush'+name).hidden,true,name+' is not offered by an older server');
+  assert.equal(o.el('socialPush'+name+'Enable').hidden,true);
+ }
+ const f=fixture(),{settings,el}=screen(f);
+ settings.accountOpened();await tick();
+ for(const name of ['Friend','Duel','Daily','Weekly']){
+  assert.equal(el('socialPush'+name).hidden,false);
+  assert.equal(el('socialPush'+name+'Enable').hidden,false);
+  assert.equal(el('socialPush'+name+'Disable').hidden,true,'off by default');
+ }
+ assert.equal(el('socialPushDuelStatus').textContent,'socialPush.friendOff');
+ assert.equal(f.prompts(),0,'showing the switches asks nothing');
+ await el('socialPushDailyEnable').onclick();
+ assert.equal(f.calls.at(-2).p_action,'enable');
+ assert.equal(f.calls.at(-2).p_category,'daily_result');
+ assert.equal(f.calls.at(-2).p_confirm,true);
+ assert.deepEqual(f.categories,{daily_result:true},'one accord, one category');
+ assert.equal(el('socialPushDailyStatus').textContent,'socialPush.dailyOn');
+ assert.equal(el('socialPushDailyDisable').hidden,false);
+ for(const name of ['Friend','Duel','Weekly']){
+  assert.equal(el('socialPush'+name+'Disable').hidden,true,name+' stays off');
+  assert.equal(el('socialPush'+name+'Enable').hidden,false);
+ }
+ assert.deepEqual(f.local.at(-1),['daily_result']);
+ await el('socialPushWeeklyEnable').onclick();
+ assert.equal(el('socialPushWeeklyStatus').textContent,'socialPush.weeklyOn');
+ assert.deepEqual(f.local.at(-1),['daily_result','weekly_recap']);
+ await el('socialPushDuelEnable').onclick();
+ assert.equal(el('socialPushDuelStatus').textContent,'socialPush.duelOn');
+ // Ending one accord leaves the others and this device's subscription.
+ await el('socialPushDailyDisable').onclick();
+ assert.deepEqual(f.categories,{weekly_recap:true,duel_result:true});
+ assert.equal(f.subscribed(),true);
+ assert.deepEqual(f.local.at(-1),['duel_result','weekly_recap']);
+ assert.equal(el('socialPushDailyStatus').textContent,'socialPush.friendOff');
+ assert.equal(el('socialPushWeeklyStatus').textContent,'socialPush.weeklyOn');
+ await el('socialPushWeeklyDisable').onclick();
+ await el('socialPushDuelDisable').onclick();
+ assert.deepEqual(f.categories,{});
+ assert.equal(f.subscribed(),false,'no accord left: no subscription kept');
+ assert.deepEqual(f.local.at(-1),[]);
+ assert.ok(f.names.every(name=>name==='lumen_social_push_v1'),'the daily reminder is never called');
+});
+
+test('a category accepted from another device is delivered on a registered device, told once',async()=>{
+ const f=fixture();
+ await f.client.enable(await f.client.read(),'duel_result');
+ assert.deepEqual(f.local,[['duel_result']]);
+ await f.client.read({fresh:true});await tick();
+ assert.equal(f.local.length,1,'nothing changed: the worker is not told again');
+ // The weekly recap is accepted elsewhere on the same account.
+ f.categories.weekly_recap=true;
+ const state=await f.client.read({fresh:true});await tick();
+ assert.deepEqual(state.categories,{duel_result:true,weekly_recap:true});
+ assert.deepEqual(f.local.at(-1),['duel_result','weekly_recap']);
+ await f.client.read({fresh:true});await tick();
+ assert.equal(f.local.length,2);
+ // A device that never registered here is told nothing.
+ const other=fixture({consented:['weekly_recap'],permission:'granted'});
+ await other.client.read();await tick();
+ assert.deepEqual(other.local,[]);
+});
+
+test('the worker: each result message needs its own accord and opens its own screen',async()=>{
+ const handlers={},events=[],entries=new Map();
+ const context={
+  self:{location:{origin:'https://lumen.example'},addEventListener:(name,cb)=>{handlers[name]=cb},
+   registration:{showNotification:(...args)=>events.push(args)},clients:{openWindow:url=>events.push(url)}},
+  caches:{open:async()=>({put:(k,v)=>entries.set(k,v),match:k=>entries.get(k)?.clone(),delete:k=>entries.delete(k)})},
+  URL,Response,Date,JSON,Number,Array,Object
+ };
+ vm.createContext(context);
+ vm.runInContext(read('../src/ui/social-push-worker.js'),context);
+ const send=async(name,event)=>{let task;handlers[name]({...event,waitUntil:p=>{task=p}});await task};
+ const push=data=>send('push',{data:{json:()=>data}});
+ const mark=categories=>send('message',{data:{type:'LUMEN_SOCIAL_PUSH_LOCAL',categories},ports:[{postMessage(){}}]});
+ const click=async()=>{await send('notificationclick',{notification:{close(){},data:events.at(-1)[1].data}});return events.pop()};
+ const id='11111111-1111-4111-8111-111111111111',challenge='22222222-2222-4222-8222-222222222222';
+ const base={id,expiresAt:Date.now()+100_000,title:'Titre',body:'Texte',url:'https://outside.example/',path:'/?admin=1'};
+ const duel={...base,type:'duel-result',count:1,challengeId:challenge};
+ const daily={...base,type:'daily-result',day:'2026-12-14'};
+ const weekly={...base,type:'weekly-recap',monday:'2026-12-14'};
+ await mark(['friend_challenge']);
+ for(const message of [duel,daily,weekly])await push(message);
+ assert.equal(events.length,0,'the accord for friends’ challenges shows no result');
+ await mark(['duel_result']);
+ await push(daily);await push(weekly);
+ assert.equal(events.length,0,'one accord, one category');
+ await push(duel);
+ assert.equal(events[0][1].tag,'lumen-duel-result-'+id);
+ assert.equal(events[0][1].data.path,'/?myChallenges='+challenge+'&duel=1');
+ assert.equal(await click(),'https://lumen.example/?myChallenges='+challenge+'&duel=1','one duel opens its result');
+ events.length=0;
+ await push({...duel,count:3,challengeId:null});
+ assert.equal(events[0][1].data.path,'/?myChallenges=all');
+ assert.equal(await click(),'https://lumen.example/?myChallenges=all','several duels open « Mes défis »');
+ events.length=0;
+ for(const bad of [{...duel,count:0},{...duel,count:100},{...duel,expiresAt:Date.now()-1},{...duel,id:'x'},{...duel,title:'t'.repeat(81)}])await push(bad);
+ assert.equal(events.length,0);
+ // A single duel without a valid identifier falls back to the list, never to a free address.
+ await push({...duel,challengeId:'../../x'});
+ assert.equal(events[0][1].data.path,'/?myChallenges=all');
+ events.length=0;
+ await mark(['daily_result','weekly_recap']);
+ await push(duel);assert.equal(events.length,0);
+ await push(daily);
+ assert.equal(events[0][1].tag,'lumen-daily-result-'+id);
+ assert.equal(await click(),'https://lumen.example/?dailyResult=2026-12-14','the final ranking of that day');
+ events.length=0;
+ await push(weekly);
+ assert.equal(await click(),'https://lumen.example/?dailyWeek=2026-12-14','the week that closed');
+ events.length=0;
+ for(const bad of [{...daily,day:'2026-13-01'},{...daily,day:'1&admin=1'},{...daily,day:undefined},{...weekly,monday:'next'},{...weekly,monday:null}])await push(bad);
+ assert.equal(events.length,0,'a result without a valid date is dropped');
+ await mark([]);
+ for(const message of [duel,daily,weekly])await push(message);
+ assert.equal(events.length,0,'revoked on this device: nothing shown');
+});
+
+test('result messages of an authorized ticket, in three languages; anything else is refused',()=>{
+ const now=Date.parse('2026-12-15T12:00:00Z'),expiresAt='2026-12-15T20:00:00Z';
+ const reservationId='11111111-1111-4111-8111-111111111111',challengeId='22222222-2222-4222-8222-222222222222';
+ const duel={reservationId,category:'duel_result',count:1,detail:{challengeId,opponent:'Alex'},expiresAt,locale:'fr'};
+ assert.deepEqual(socialResultPayload(duel,now),{type:'duel-result',id:reservationId,expiresAt:Date.parse(expiresAt),count:1,
+  challengeId,title:'Résultat du duel ✦',body:'Alex a joué ton défi. Découvre le résultat.'});
+ assert.equal(socialResultPayload({...duel,locale:'en'},now).body,'Alex played your challenge. See the result.');
+ assert.equal(socialResultPayload({...duel,locale:'es'},now).body,'Alex ha jugado tu desafío. Descubre el resultado.');
+ const many=socialResultPayload({...duel,count:3,detail:null},now);
+ assert.equal(many.body,'3 duels sont terminés. Découvre les résultats.');
+ assert.equal(many.challengeId,null);
+ assert.equal(socialResultPayload({...duel,count:2,detail:null,locale:'en'},now).body,'2 duels are over. See the results.');
+ assert.equal(socialResultPayload({...duel,count:2,detail:null,locale:'es'},now).body,'2 duelos han terminado. Descubre los resultados.');
+
+ const daily={reservationId,category:'daily_result',count:1,detail:{day:'2026-12-14',rank:3,total:42},expiresAt,locale:'fr'};
+ assert.deepEqual(socialResultPayload(daily,now),{type:'daily-result',id:reservationId,expiresAt:Date.parse(expiresAt),
+  day:'2026-12-14',title:'Classement du Défi du jour ✦',body:'Le classement est définitif : tu es n° 3 sur 42.'});
+ assert.equal(socialResultPayload({...daily,locale:'en'},now).body,'The ranking is final: you are #3 of 42.');
+ assert.equal(socialResultPayload({...daily,locale:'es'},now).body,'La clasificación es definitiva: eres el n.º 3 de 42.');
+ assert.equal(socialResultPayload({...daily,locale:'es'},now).title,'Clasificación del Reto del día ✦');
+ // Outside the public ranking: no rank is invented.
+ for(const detail of [{day:'2026-12-14',rank:null,total:0},{day:'2026-12-14',rank:5,total:3},{day:'2026-12-14',rank:'1',total:9}])
+  assert.equal(socialResultPayload({...daily,detail},now).body,'Le classement est définitif. Découvre ton résultat.');
+ assert.notEqual(socialResultPayload(daily,now).title,'Défi du jour','not the wording of the daily reminder');
+
+ const weekly={reservationId,category:'weekly_recap',count:1,detail:{monday:'2026-12-14',rank:2,total:10},expiresAt,locale:'fr'};
+ assert.deepEqual(socialResultPayload(weekly,now),{type:'weekly-recap',id:reservationId,expiresAt:Date.parse(expiresAt),
+  monday:'2026-12-14',title:'Bilan de la semaine ✦',body:'La semaine est terminée : tu es n° 2 sur 10.'});
+ assert.equal(socialResultPayload({...weekly,locale:'en'},now).body,'The week is over: you are #2 of 10.');
+ assert.equal(socialResultPayload({...weekly,locale:'es'},now).body,'La semana ha terminado: eres el n.º 2 de 10.');
+ assert.equal(socialResultPayload({...weekly,detail:{monday:'2026-12-14',rank:null,total:null}},now).body,
+  'La semaine est terminée. Découvre le podium.');
+
+ for(const bad of [{...duel,category:'friend_challenge'},{...duel,category:'daily_reminder'},{...duel,count:0},{...duel,locale:'de'},
+  {...duel,detail:{challengeId,opponent:''}},{...duel,detail:{challengeId:'x',opponent:'Alex'}},{...duel,detail:null},
+  {...duel,expiresAt:'2026-12-15T11:59:00Z'},{...duel,reservationId:'x'},
+  {...daily,count:2},{...daily,detail:{day:'14/12/2026'}},{...daily,detail:null},
+  {...weekly,detail:{monday:'2026-12-15'}},{...weekly,count:2},{...weekly,detail:{}},null])
+  assert.equal(socialResultPayload(bad,now),null,JSON.stringify(bad));
+ // The lot 1 wording never delivers a result ticket, and conversely.
+ assert.equal(friendChallengePayload(duel,now),null);
+});
+
+test('the result sender (not deployed by this lot) reuses the job contract of lot 1',async()=>{
+ const secret='s'.repeat(40),now=Date.parse('2026-12-15T12:00:00Z');
+ const subscription={endpoint:'https://fcm.googleapis.com/fcm/send/x',keys:{p256dh:'p',auth:'a'}};
+ const tickets={
+  '11111111-1111-4111-8111-111111111111':{category:'duel_result',count:1,detail:{challengeId:'22222222-2222-4222-8222-222222222222',opponent:'Alex'}},
+  '33333333-3333-4333-8333-333333333333':{category:'daily_result',count:1,detail:{day:'2026-12-14',rank:3,total:42}},
+  '44444444-4444-4444-8444-444444444444':{category:'weekly_recap',count:1,detail:{monday:'2026-12-14',rank:null,total:null}},
+  // A ticket of lot 1 is not this sender's to deliver.
+  '55555555-5555-4555-8555-555555555555':{category:'friend_challenge',count:1,sender:'Alex',challengeId:'22222222-2222-4222-8222-222222222222'}
+ };
+ const sent=[],settled=[];
+ const handler=socialResultPushDispatcher({secret,configured:true,publicKey:key,now:()=>now,
+  reserve:async()=>[...Object.keys(tickets),'66666666-6666-4666-8666-666666666666'].map(reservationId=>({reservationId})),
+  // The last reservation is no longer authorized (read in Lumen, revoked, quiet hours).
+  start:async claim=>tickets[claim.reservationId]?{...tickets[claim.reservationId],reservationId:claim.reservationId,
+   expiresAt:'2026-12-15T20:00:00Z',locale:'fr',vapidPublicKey:key,subscription}:null,
+  send:async(target,payload,ttl)=>{sent.push({payload,ttl});return 201},
+  settle:async(claim,outcome)=>settled.push([claim.reservationId,outcome]),cleanup:async()=>{}});
+ const call=(headers={})=>handler(new Request('https://job.example/',{method:'POST',headers}));
+ assert.equal((await call()).status,401);
+ assert.equal(sent.length,0,'no call without the job secret');
+ const response=await call({Authorization:'Bearer '+secret});
+ assert.deepEqual(await response.json(),{reserved:5,sent:3,skipped:1,expired:0,rejected:1,ambiguous:0,failed:0});
+ assert.deepEqual(sent.map(s=>s.payload.type).sort(),['daily-result','duel-result','weekly-recap']);
+ assert.ok(sent.every(s=>s.ttl===8*3600),'the message ends with the evening of the device');
+ assert.ok(sent.every(s=>!('url' in s.payload)&&!('path' in s.payload)),'no address travels in a message');
+});
+
+test('wiring of lot 2: three more hidden switches, existing screens as targets, nothing deployed or scheduled',()=>{
+ const html=read('../index.html'),screenSource=read('../src/ui/game-screen.js');
+ for(const name of ['Duel','Daily','Weekly']){
+  assert.match(html,new RegExp('<div id="socialPush'+name+'" hidden>'));
+  assert.match(html,new RegExp('id="socialPush'+name+'Status" role="status"'));
+  assert.match(html,new RegExp('id="socialPush'+name+'Enable" type="button" hidden'));
+  assert.match(html,new RegExp('id="socialPush'+name+'Disable" type="button" hidden'));
+ }
+ assert.ok(html.indexOf('id="socialPushWeekly"')<html.indexOf('id="forceAppUpdate"'),'inside the friends’ notifications block');
+ // Targets: the duel result of #896, the day and the week of Défis (#1151).
+ assert.match(screenSource,/openMyChallenges\(focus,\{duel:new URL\(location\.href\)\.searchParams\.get\('duel'\)==='1'\}\)/);
+ assert.match(screenSource,/searchParams\.get\('dailyResult'\),week=url\.searchParams\.get\('dailyWeek'\)/);
+ assert.match(screenSource,/if\(v2Shell\.active\(\)\)openChallengesAt\(target,\{weekly:!day\}\)/);
+ const migration=read('../supabase/migrations/20261212140000_social_push_results_1035.sql'),code=migration.replace(/--.*$/gm,'');
+ assert.ok(!/cron\.schedule|net\.http_post/.test(code),'no scheduler, no sender call');
+ assert.ok(!/push_preferences|push_daily_dispatches|push_devices\b|daily_push_v1/.test(code.replace(/push_social_devices/g,'')),
+  'the reminder’s tables and functions are not referenced');
+ assert.ok(!/update\s+lumen_commands\.feature_flags|insert\s+into\s+lumen_commands\.feature_flags/.test(code),'the switch is not touched: it stays closed');
+ assert.match(code,/lumen_privacy\.install_guards\(\)/);
+ assert.match(code,/'push_social_result_dispatches','user_id'/,'erasure and export cover the new table');
+ // The read states are the existing ones.
+ for(const state of ['pp.sender_read_at is null','seen.day<s.day','seen.closure_monday<w.monday'])assert.ok(code.includes(state),state);
+ const sender=read('../supabase/functions/lumen-social-result-push/index.ts');
+ assert.match(sender,/NOT deployed and NOT scheduled/);
+ assert.ok(!sender.includes('friend_challenge_push_v1'));
+ for(const language of ['fr','en','es']){
+  const words=read('../src/ui/locales/'+language+'/social.js');
+  for(const name of ['duelCopy','duelDisable','duelOn','dailyCopy','dailyDisable','dailyOn','weeklyCopy','weeklyDisable','weeklyOn'])
+   assert.ok(words.includes("'socialPush."+name+"'"),language+' '+name);
+ }
+ assert.ok(!/Desafío del día/i.test(read('../src/ui/locales/es/social.js')+read('../supabase/functions/_shared/lumen-social-result-push.js')));
 });

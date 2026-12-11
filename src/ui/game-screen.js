@@ -8008,7 +8008,18 @@ async function bootGame(){
   }
  }catch{firstWelcome?.cancel()}
  if(!firstWelcome?.active)maybeShowReturnWelcome();
- const focus=new URL(location.href).searchParams.get('myChallenges');if(focus)openMyChallenges(focus);else loadMyChallenges();
+ // #1035: a push « duel result » adds `duel=1` and opens the result of that challenge (#896).
+ const focus=new URL(location.href).searchParams.get('myChallenges');if(focus)openMyChallenges(focus,{duel:new URL(location.href).searchParams.get('duel')==='1'});else loadMyChallenges();
+ // #1035: a push « final ranking » or « weekly recap » opens that day or that week once,
+ // on the existing screens (Défis in V2). Nothing is opened for a visitor or a future date.
+ {const url=new URL(location.href),day=url.searchParams.get('dailyResult'),week=url.searchParams.get('dailyWeek'),target=day||week;
+  if(day!==null||week!==null){
+   url.searchParams.delete('dailyResult');url.searchParams.delete('dailyWeek');history.replaceState(history.state,'',url.pathname+url.search+url.hash);
+   if(lumenUser&&!socialChallenge&&!firstWelcome?.active&&/^20\d{2}-\d{2}-\d{2}$/.test(target||'')&&target<=parisDay()){
+    if(v2Shell.active())openChallengesAt(target,{weekly:!day});
+    else void openDailyWeek(parisDay(),'recap',weekMonday(target)).then(()=>day?openDailyDay(day):null);
+   }
+  }}
  // #1035: a grouped push « several new challenges » opens the friends' challenges once.
  {const url=new URL(location.href);if(url.searchParams.get('friends')==='challenges'){url.searchParams.delete('friends');history.replaceState(history.state,'',url.pathname+url.search+url.hash);if(lumenUser)openFriends()}}
  // #1013: « Mon ciel » at the end of the Défi du jour opens Mon ciel once.

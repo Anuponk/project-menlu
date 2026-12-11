@@ -1,4 +1,5 @@
-// #1035 lot 1: the optional push « a friend sent you a challenge ».
+// #1035: the optional pushes of the friends' notifications — a challenge received from
+// a friend (lot 1), a duel result, a Défi du jour result, a weekly recap (lot 2).
 // One accord per category, absent by default, revocable on its own. This module never
 // touches the daily reminder (#1034): its own worker, scope, subscription and device
 // identifier. The server answers `available: false` until the owner opens the
@@ -10,8 +11,10 @@ const UNAVAILABLE_RETRY_MS=5*60_000;
 const DEVICE_RENEWAL_MS=30*24*60*60_000;
 const DEVICE_RETRY_MS=60*60_000;
 export const SOCIAL_PUSH_CATEGORY='friend_challenge';
+// Category -> the part of its element ids and wording keys in Mon espace.
+export const SOCIAL_PUSH_CATEGORIES={friend_challenge:'Friend',duel_result:'Duel',daily_result:'Daily',weekly_recap:'Weekly'};
 
-const accepted=state=>Object.keys(state?.categories??{}).filter(category=>state.categories[category]===true);
+const accepted=state=>Object.keys(state?.categories??{}).filter(category=>state.categories[category]===true).sort();
 
 export function createSocialPushClient({win,storage=win.localStorage,getOwner,rpc,locale,
  timeZone=()=>Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC',now=Date.now}){
@@ -54,6 +57,18 @@ export function createSocialPushClient({win,storage=win.localStorage,getOwner,rp
    registration.active.postMessage({type:'LUMEN_SOCIAL_PUSH_LOCAL',categories},[channels.port2]);
   });
  }
+ // A category accepted from another device of the account is delivered here too once
+ // this device is registered: the worker only shows what this page listed. One message
+ // to the worker, and only when the list changed.
+ async function syncLocalDelivery(state){
+  const device=readDevice(),list=accepted(state);
+  if(!supported||permission()!=='granted'||device?.owner!==state.owner||!state.deviceRegistered||!list.length||
+     JSON.stringify(device.categories??null)===JSON.stringify(list))return;
+  const registration=await existingRegistration();
+  if(!registration||state.owner!==getOwner())return;
+  await setLocalDelivery(registration,list);
+  if(readDevice()?.id===device.id)storage.setItem(DEVICE_KEY,JSON.stringify({...readDevice(),categories:list}));
+ }
  async function stopLocalDelivery(){
   if(!supported)return;
   const registration=await existingRegistration();
@@ -76,6 +91,7 @@ export function createSocialPushClient({win,storage=win.localStorage,getOwner,rp
    memo.promise=request(owner,'read',device?.owner===owner?{p_device_id:device.id}:{})
     .then(state=>{
      memo.until=state.available||accepted(state).length?Infinity:now()+UNAVAILABLE_RETRY_MS;
+     void syncLocalDelivery(state).catch(()=>{});
      return state;
     },()=>{
      memo.until=now()+UNAVAILABLE_RETRY_MS;
@@ -121,7 +137,7 @@ export function createSocialPushClient({win,storage=win.localStorage,getOwner,rp
     if(result.categories?.[category]!==true||!result.deviceRegistered)throw new Error('social_push_not_enabled');
     if(owner!==getOwner())throw new Error('social_push_account_changed');
     await setLocalDelivery(registration,accepted(result));
-    storage.setItem(DEVICE_KEY,JSON.stringify({...device,timezone,language,refreshedAt:now()}));
+    storage.setItem(DEVICE_KEY,JSON.stringify({...device,timezone,language,refreshedAt:now(),categories:accepted(result)}));
     discovery=null;
     return true;
    }catch(error){
@@ -137,8 +153,11 @@ export function createSocialPushClient({win,storage=win.localStorage,getOwner,rp
    discovery=null;
    if(!supported)return;
    const left=accepted(result);
-   if(!left.length)await stopLocalDelivery();
-   else await setLocalDelivery(await existingRegistration(),left);
+   if(!left.length){await stopLocalDelivery();return}
+   const registration=await existingRegistration(),device=readDevice();
+   if(!registration)return;
+   await setLocalDelivery(registration,left);
+   if(device?.owner===owner)storage.setItem(DEVICE_KEY,JSON.stringify({...device,categories:left}));
   },
   // Keeps the time zone and language of this device current (quiet hours, wording).
   async refreshDevice(){
@@ -167,34 +186,48 @@ export function createSocialPushClient({win,storage=win.localStorage,getOwner,rp
  };
 }
 
-// Mon espace → « Notifications des amis »: one switch for the challenges of friends.
-// Hidden while the service is closed and no accord exists.
+// Mon espace → « Notifications des amis »: one switch per category, each on its own.
+// A category is shown while the server offers it or an accord exists; the whole block
+// stays hidden while the service is closed and no accord exists.
 export function setupSocialPushSettings({client,document,t}){
  const element=id=>document.getElementById(id);
- const settings=element('socialPushSettings'),status=element('socialPushStatus');
- const enable=element('socialPushFriendEnable'),disable=element('socialPushFriendDisable');
- if(!settings||!status||!enable||!disable)return {accountOpened(){},refreshDevice(){},ownerChanged(){}};
- let state=null,requestId=0,working=false;
- function view(){
+ const settings=element('socialPushSettings');
+ // The friend's challenge keeps its lot 1 status element.
+ const rows=Object.entries(SOCIAL_PUSH_CATEGORIES).map(([category,name])=>({category,name,row:element('socialPush'+name),
+  status:element(category===SOCIAL_PUSH_CATEGORY?'socialPushStatus':'socialPush'+name+'Status'),
+  enable:element('socialPush'+name+'Enable'),disable:element('socialPush'+name+'Disable')}))
+  .filter(row=>row.status&&row.enable&&row.disable);
+ if(!settings||!rows.some(row=>row.category===SOCIAL_PUSH_CATEGORY))return {accountOpened(){},refreshDevice(){},ownerChanged(){}};
+ let state=null,requestId=0,working=null,notice=null;
+ const on=category=>state?.categories?.[category]===true;
+ // An accord is offered only while the service is open and the server knows the category.
+ const offered=category=>!!state?.available&&(state.offered??[]).includes(category);
+ function view(category){
   if(!state)return 'hidden';
-  const on=state.categories?.[SOCIAL_PUSH_CATEGORY]===true;
-  if(!state.available&&!on)return 'hidden';
+  const accepted=on(category);
+  if(!offered(category)&&!accepted)return 'hidden';
   const permission=client.permission();
-  if(permission==='unsupported')return on?'otherDevice':'unsupported';
-  if(on&&state.deviceRegistered&&permission==='granted')return 'on';
+  if(permission==='unsupported')return accepted?'otherDevice':'unsupported';
+  if(accepted&&state.deviceRegistered&&permission==='granted')return 'on';
   if(permission==='denied')return 'blocked';
-  return on?'otherDevice':'off';
+  return accepted?'otherDevice':'off';
  }
  function render(){
-  const current=view();
-  settings.hidden=current==='hidden';
-  // An accord is offered only while the service is open; ending one is always possible.
-  enable.hidden=!state?.available||!['off','otherDevice'].includes(current);
-  disable.hidden=state?.categories?.[SOCIAL_PUSH_CATEGORY]!==true;
-  enable.disabled=disable.disabled=working;
-  const copy=working?'socialPush.working':{on:'socialPush.friendOn',off:'socialPush.friendOff',
-   otherDevice:'socialPush.friendOtherDevice',blocked:'socialPush.blocked',unsupported:'socialPush.unsupported'}[current];
-  status.textContent=copy?t(copy):'';
+  let visible=false;
+  for(const row of rows){
+   const current=view(row.category);
+   visible||=current!=='hidden';
+   if(row.row)row.row.hidden=current==='hidden';
+   row.enable.hidden=!offered(row.category)||!['off','otherDevice'].includes(current);
+   // Ending an accord is always possible.
+   row.disable.hidden=!on(row.category);
+   row.enable.disabled=row.disable.disabled=!!working;
+   const copy=working===row.category?'socialPush.working':notice?.category===row.category?notice.key:
+    {on:'socialPush.'+row.name.toLowerCase()+'On',off:'socialPush.friendOff',
+     otherDevice:'socialPush.friendOtherDevice',blocked:'socialPush.blocked',unsupported:'socialPush.unsupported'}[current];
+   row.status.textContent=copy?t(copy):'';
+  }
+  settings.hidden=!visible;
  }
  async function refresh(options){
   const id=++requestId;
@@ -203,22 +236,25 @@ export function setupSocialPushSettings({client,document,t}){
   if(id!==requestId)return;
   state=next;render();
  }
- async function change(action){
+ async function change(action,category){
   if(working||!state)return;
-  working=true;render();
+  working=category;notice=null;render();
   let message='';
   try{
    if(action==='enable'){
-    const changed=await client.enable(state);
+    const changed=await client.enable(state,category);
     if(!changed)message=client.permission()==='denied'?'socialPush.blocked':'socialPush.error';
-   }else await client.disable(state);
+   }else await client.disable(state,category);
   }catch{message='socialPush.error'}
-  working=false;
+  working=null;
+  notice=message?{category,key:message}:null;
   await refresh({fresh:true});
-  if(message)status.textContent=t(message);
+  notice=null;
  }
- enable.onclick=()=>change('enable');
- disable.onclick=()=>change('disable');
+ for(const row of rows){
+  row.enable.onclick=()=>change('enable',row.category);
+  row.disable.onclick=()=>change('disable',row.category);
+ }
  settings.ontoggle=()=>{if(settings.open)void refresh()};
  render();
  return {

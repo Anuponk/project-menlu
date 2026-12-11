@@ -93,17 +93,20 @@ begin
  update lumen_commands.feature_flags set enabled=true where name='social_push';
  set local role authenticated;
  result:=public.lumen_social_push_v1(a,'read',null,a1);
- assert result->>'available'='true' and result->>'vapidPublicKey'=key and result->'offered'='["friend_challenge"]'::jsonb;
+ assert result->>'available'='true' and result->>'vapidPublicKey'=key and result->'offered' ? 'friend_challenge';
  -- Having accepted the daily reminder gives no accord here.
  assert result->'categories'='{}'::jsonb,'the reminder activates no other category';
  begin
   perform public.lumen_social_push_v1(a,'enable','friend_challenge',a1,null,sub1,'Europe/Paris','fr');
   raise exception 'implicit consent accepted';
  exception when invalid_parameter_value then assert sqlerrm='push_consent_required'; end;
- begin
-  perform public.lumen_social_push_v1(a,'enable','duel_result',a1,true,sub1,'Europe/Paris','fr');
-  raise exception 'a category of a later lot was accepted';
- exception when invalid_parameter_value then assert sqlerrm='push_category_unavailable'; end;
+ -- Until lot 2 is installed (20261212140000), the three other categories are refused.
+ if jsonb_array_length(result->'offered')=1 then
+  begin
+   perform public.lumen_social_push_v1(a,'enable','duel_result',a1,true,sub1,'Europe/Paris','fr');
+   raise exception 'a category of a later lot was accepted';
+  exception when invalid_parameter_value then assert sqlerrm='push_category_unavailable'; end;
+ end if;
  begin
   perform public.lumen_social_push_v1(a,'enable','everything',a1,true,sub1,'Europe/Paris','fr');
   raise exception 'unknown category accepted';
