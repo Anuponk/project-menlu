@@ -2126,6 +2126,8 @@ Any change to challenge behavior must additionally verify:
 
 #882 (Lot 3, PR A): see [DAILY_CHALLENGE.md §7](DAILY_CHALLENGE.md#7-tests-et-retour-arrière) — `daily-challenge-tests.mjs`, `fixtures/daily-challenge-882.sql`, `daily-concurrency.py` and the rollback rehearsal run in canonical-ledger CI. `fixtures/supabase-default-anon-grants.sql` reproduces Supabase's default `anon` grants before `20261122100000_daily_anon_revoke_882.sql`; `fixtures/daily-anon-revoke-882.sql` then asserts only `lumen_daily_today` stays guest-callable (also covers #889 `lumen_create_qualifying_challenge`).
 
+The canonical-ledger job runs its steps on one shared database, and `daily-concurrency.py` leaves its account there. A nickname a script leaves behind must not be able to match the searches of a later fixture: the script's random nickname holds letters only (with hexadecimal digits it once was `Concf97298`, found by the `972` search of `fixtures/friend-find-972.sql`, about one run in a thousand). That fixture now names any stray nickname matching its searches before counting results.
+
 #35 (Lot 2): `social-friends-tests.mjs` (client RPC names/arguments, French
 errors, statuses, escaped renderers without technical IDs), `friends-browser.mjs`
 (imported by the canonical replay suite: guest explanation without calls,

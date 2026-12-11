@@ -17,7 +17,13 @@ def query(sql):
 assert query("select current_database()='lumen_test' and to_regclass('auth.sessions') is null") == 't'
 uid = str(uuid.uuid4())
 query(f"insert into auth.users values ('{uid}');")
-query(f"insert into lumen.profiles(user_id,nickname) values ('{uid}','Conc{uid[:6]}');")
+# This profile stays in the shared test database for the fixtures that follow. Its
+# nickname is random so the script can be replayed, but holds letters only: with the
+# hexadecimal digits it once was 'Concf97298', which the friend search of #972 found
+# when it looked for '972' (about one CI run in a thousand).
+nickname = 'Conc' + uid[:6].translate(str.maketrans('0123456789', 'ghijklmnop'))
+assert nickname.isalpha() and len(nickname) == 10, nickname
+query(f"insert into lumen.profiles(user_id,nickname) values ('{uid}','{nickname}');")
 query("update lumen_commands.feature_flags set enabled=true where name='daily_challenge';")
 query("insert into lumen_commands.daily_puzzles(day,quest_id,grid_revision) select lumen_commands.daily_today(),quest_id,grid_revision "
       "from lumen_commands.quest_rules order by quest_id limit 1 on conflict(day) do nothing;")

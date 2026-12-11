@@ -12,6 +12,12 @@ declare
  spammer constant uuid:='00000000-0000-4000-8000-000000972007';
  x jsonb;names text[];i integer;star uuid;
 begin
+ -- The searches below count their results in a database shared with earlier tests. A
+ -- nickname left there that matches them is named here, instead of surfacing as a
+ -- wrong count (a random 'Concf97298' once did, about one CI run in a thousand).
+ assert not exists(select 1 from lumen.profiles where nickname ~* '972|bru'),
+  'a nickname left by another test matches the searches of this fixture: '
+  ||(select string_agg(nickname,', ') from lumen.profiles where nickname ~* '972|bru');
  insert into auth.users(id) values(alice),(bruno),(berenice),(hidden),(exact),(nonick),(spammer);
  insert into lumen.profiles(user_id,nickname,nickname_ready) values
   (alice,'Alice972',true),(bruno,'Bruno972',true),(berenice,'Bérénice972',true),
