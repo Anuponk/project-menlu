@@ -90,6 +90,11 @@ Friend-challenge push #1035 (shipped closed): `social-push-tests.mjs` covers the
 hidden switch, the read marker, the dedicated worker and deep links, FR/EN/ES copy and the
 undeployed sender; `fixtures/friend-challenge-push-1035.sql` covers consent per category,
 quiet hours, read state, grouping, revocation and the untouched daily reminder.
+Lot 2 (duel result, Défi du jour result, weekly recap; shipped closed): the same suite covers
+the four independent switches, the worker's per-type accord and deep links and the result
+sender; `fixtures/social-result-push-1035.sql` covers friends-only duels, participants only,
+final rankings only, the reused read states, the week standing for its Sunday and revocation
+of one category.
 `fixtures/private-push-rehearsal-1034.sql` verifies hosted grants, capability expiry,
 enrollment, revocation and one-time test tickets with a synthetic HTTP transport.
 CI replays both historical push fixtures after the additive migration. Physical

@@ -61,4 +61,13 @@ export default Object.freeze({
   'socialPush.unsupported': "Cet appareil ne prend pas en charge ces notifications.",
   'socialPush.working': "Un instant…",
   'socialPush.error': "Impossible pour le moment. Réessaie plus tard.",
+  'socialPush.duelCopy': "Un message quand un ami termine un défi que tu lui as envoyé.",
+  'socialPush.duelDisable': "Ne plus me prévenir des résultats de mes duels",
+  'socialPush.duelOn': "Tu es prévenu quand un ami termine ton défi.",
+  'socialPush.dailyCopy': "Un message quand le classement d’un Défi du jour que tu as joué est définitif.",
+  'socialPush.dailyDisable': "Ne plus me prévenir des résultats du Défi du jour",
+  'socialPush.dailyOn': "Tu es prévenu quand le classement de ton Défi du jour est définitif.",
+  'socialPush.weeklyCopy': "Un message le lundi, quand une semaine que tu as jouée est terminée.",
+  'socialPush.weeklyDisable': "Ne plus m’envoyer le bilan de la semaine",
+  'socialPush.weeklyOn': "Tu reçois le bilan des semaines que tu as jouées.",
 });

@@ -48,7 +48,10 @@ function accepts(header,secret){
  return actual.length===expected.length&&timingSafeEqual(actual,expected);
 }
 
-export function friendChallengePushDispatcher({secret,configured,publicKey,reserve,start,settle,cleanup,send,now=Date.now}){
+// `payload` turns an authorized ticket into a message; lot 2 reuses this dispatcher
+// with its own (lumen-social-result-push.js).
+export function friendChallengePushDispatcher({secret,configured,publicKey,reserve,start,settle,cleanup,send,now=Date.now,
+ payload:messageOf=friendChallengePayload}){
  return async request=>{
   if(request.method!=='POST')return reply(405,{status:'method_not_allowed'});
   if(!configured||typeof secret!=='string'||secret.length<32)return reply(503,{status:'unavailable'});
@@ -67,7 +70,7 @@ export function friendChallengePushDispatcher({secret,configured,publicKey,reser
      // Only a reservation that enters the sending state can make a provider call.
      const delivery=await start(claim);
      if(!delivery){counts.skipped++;return}
-     const payload=friendChallengePayload(delivery,now());
+     const payload=messageOf(delivery,now());
      if(!payload||delivery.reservationId!==claim.reservationId||delivery.vapidPublicKey!==publicKey||
         !approvedEndpoint(delivery.subscription?.endpoint))outcome='rejected';
      else{
