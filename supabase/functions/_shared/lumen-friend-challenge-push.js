@@ -47,15 +47,29 @@ function accepts(header,secret){
  const actual=encode.encode(header||''),expected=encode.encode('Bearer '+secret);
  return actual.length===expected.length&&timingSafeEqual(actual,expected);
 }
+// The token of a well-formed Bearer header, or null. Nothing else is ever forwarded.
+const BEARER=/^Bearer ([A-Za-z0-9_-]{32,128})$/;
+const bearerOf=header=>BEARER.exec(header||'')?.[1]??null;
 
 // `payload` turns an authorized ticket into a message; lot 2 reuses this dispatcher
 // with its own (lumen-social-result-push.js).
-export function friendChallengePushDispatcher({secret,configured,publicKey,reserve,start,settle,cleanup,send,now=Date.now,
+// The caller is the scheduled job. Either the function holds the job token (`secret`),
+// or it holds none and asks the database whether the token it received is the one of
+// the vault (`authorized`, the mode in service: the token never leaves the database).
+export function friendChallengePushDispatcher({secret,authorized,configured,publicKey,reserve,start,settle,cleanup,send,now=Date.now,
  payload:messageOf=friendChallengePayload}){
+ const fixed=typeof secret==='string'&&secret.length>=32;
  return async request=>{
   if(request.method!=='POST')return reply(405,{status:'method_not_allowed'});
-  if(!configured||typeof secret!=='string'||secret.length<32)return reply(503,{status:'unavailable'});
-  if(!accepts(request.headers.get('Authorization'),secret))return reply(401,{status:'unauthorized'});
+  if(!configured||(!fixed&&typeof authorized!=='function'))return reply(503,{status:'unavailable'});
+  const header=request.headers.get('Authorization');
+  let allowed=false;
+  if(fixed)allowed=accepts(header,secret);
+  else{
+   const token=bearerOf(header);
+   try{allowed=!!token&&await authorized(token)===true}catch{return reply(503,{status:'unavailable'})}
+  }
+  if(!allowed)return reply(401,{status:'unauthorized'});
   const params=new URL(request.url).searchParams;
   const cleanupOnly=params.get('action')==='cleanup';
   if(params.size&&(!cleanupOnly||params.size!==1))return reply(400,{status:'invalid_action'});

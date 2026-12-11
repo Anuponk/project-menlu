@@ -1,6 +1,11 @@
-// #1035 lot 2. NOT deployed and NOT scheduled by its PR: deploying it, creating its job
-// and opening the `social_push` switch are separate owner decisions.
-// Deploy with --no-verify-jwt. The job has its own Bearer secret and no user API.
+// #1035 lot 2: sender of the duel, daily-result and weekly-recap messages. Called by the
+// scheduled job `lumen-social-push-dispatch`, only when a message is due. The database
+// decides who is served: the public switch `social_push` (an owner decision), or the
+// private capability `social_push_preview` of a named test account.
+// Deploy with --no-verify-jwt. The job has its own Bearer token and no user API. The
+// token lives in the database vault: this function holds no copy and asks the database
+// whether the one it received matches (`LUMEN_SOCIAL_PUSH_JOB_TOKEN` is an optional
+// override, unset in service).
 // The Web Push keys are the ones of the daily reminder (same push_configuration row).
 import webpush from 'npm:web-push@3.6.7';
 import {socialResultPushDispatcher} from '../_shared/lumen-social-result-push.js';
@@ -28,6 +33,7 @@ type Subscription = {endpoint:string;keys:{p256dh:string;auth:string}};
 
 Deno.serve(socialResultPushDispatcher({
  secret,publicKey,configured:!!(endpoint&&serviceKey&&validKeys),
+ authorized:(token:string)=>rpc('lumen_social_push_job_v1',{p_token:token}),
  reserve:(limit:number)=>rpc('lumen_reserve_social_result_push_v1',{p_limit:limit}),
  start:(claim:Reservation)=>rpc('lumen_authorize_social_result_push_v1',{p_reservation_id:claim.reservationId}),
  settle:(claim:Reservation,outcome:string)=>rpc('lumen_finish_social_result_push_v1',{p_reservation_id:claim.reservationId,p_outcome:outcome}),

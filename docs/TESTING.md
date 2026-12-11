@@ -1059,7 +1059,11 @@ own worker and a synthetic transport; run it and
 or the #1035 migration. Lot 2 — duel result, Défi du jour result, weekly recap — is
 covered by the same suite and by `scripts/fixtures/social-result-push-1035.sql`; run both
 after touching `supabase/functions/_shared/lumen-social-result-push.js` or
-`20261212140000_social_push_results_1035.sql`.)
+`20261212140000_social_push_results_1035.sql`. The private commissioning — named test
+accounts served while the public switch stays closed, the job and its vault token — is
+covered by the same suite and by `scripts/fixtures/social-push-private-1035.sql`, which
+brings its own synthetic vault and transport; run the three fixtures after touching
+`20261212150000_social_push_private_1035.sql`.)
 device registration, account change, dismissal, disabled rollout, expiry and
 the fixed deep link using synthetic browser APIs. `daily-push-dispatch-tests.mjs`
 covers job authorization, provider eligibility, expiry, failure and dispatch

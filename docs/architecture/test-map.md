@@ -95,6 +95,10 @@ the four independent switches, the worker's per-type accord and deep links and t
 sender; `fixtures/social-result-push-1035.sql` covers friends-only duels, participants only,
 final rankings only, the reused read states, the week standing for its Sunday and revocation
 of one category.
+Private commissioning #1035 (public switch closed): the same suite covers the senders asking
+the database whether the job token matches; `fixtures/social-push-private-1035.sql` covers
+the named test account served alone, the job calling a sender only when a message is due,
+the vault token and the expired capability.
 `fixtures/private-push-rehearsal-1034.sql` verifies hosted grants, capability expiry,
 enrollment, revocation and one-time test tickets with a synthetic HTTP transport.
 CI replays both historical push fixtures after the additive migration. Physical

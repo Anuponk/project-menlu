@@ -240,7 +240,7 @@ test('the message of an authorized ticket, in three languages; anything else is 
   assert.equal(friendChallengePayload(bad,now),null);
 });
 
-test('the sender (not deployed by this lot) makes one provider call per authorized ticket and reports honestly',async()=>{
+test('the sender makes one provider call per authorized ticket and reports honestly',async()=>{
  const secret='s'.repeat(40),now=Date.parse('2027-06-15T12:00:00Z');
  const ticket=id=>({reservationId:id,category:'friend_challenge',count:1,sender:'Alex',
   challengeId:'22222222-2222-4222-8222-222222222222',expiresAt:'2027-06-15T19:00:00Z',locale:'fr',vapidPublicKey:key,
@@ -275,7 +275,7 @@ test('the sender (not deployed by this lot) makes one provider call per authoriz
  assert.equal((await off(new Request('https://job.example/',{method:'POST',headers:{Authorization:'Bearer '+secret}}))).status,503);
 });
 
-test('wiring: a hidden switch in Mon espace, apart from the reminder; nothing deployed or scheduled',()=>{
+test('wiring: a hidden switch in Mon espace, apart from the reminder; lot 1 schedules nothing',()=>{
  const html=read('../index.html'),screenSource=read('../src/ui/game-screen.js');
  assert.match(html,/<details id="socialPushSettings" hidden>/);
  assert.match(html,/id="socialPushFriendEnable" type="button" hidden/);
@@ -294,7 +294,7 @@ test('wiring: a hidden switch in Mon espace, apart from the reminder; nothing de
  assert.ok(!/push_preferences|push_daily_dispatches|daily_push_v1/.test(migration.replace(/--.*$/gm,'')),
   'the reminder’s tables and functions are not referenced');
  const sender=read('../supabase/functions/lumen-friend-challenge-push/index.ts');
- assert.match(sender,/NOT deployed and NOT scheduled/);
+ assert.match(sender,/authorized:\(token:string\)=>rpc\('lumen_social_push_job_v1',\{p_token:token\}\)/);
  for(const language of ['fr','en','es']){
   const words=read('../src/ui/locales/'+language+'/social.js');
   for(const name of ['title','friendCopy','friendEnable','friendDisable','friendOn','friendOff','friendOtherDevice','blocked','unsupported','working','error'])
@@ -471,7 +471,7 @@ test('result messages of an authorized ticket, in three languages; anything else
  assert.equal(friendChallengePayload(duel,now),null);
 });
 
-test('the result sender (not deployed by this lot) reuses the job contract of lot 1',async()=>{
+test('the result sender reuses the job contract of lot 1',async()=>{
  const secret='s'.repeat(40),now=Date.parse('2026-12-15T12:00:00Z');
  const subscription={endpoint:'https://fcm.googleapis.com/fcm/send/x',keys:{p256dh:'p',auth:'a'}};
  const tickets={
@@ -499,7 +499,7 @@ test('the result sender (not deployed by this lot) reuses the job contract of lo
  assert.ok(sent.every(s=>!('url' in s.payload)&&!('path' in s.payload)),'no address travels in a message');
 });
 
-test('wiring of lot 2: three more hidden switches, existing screens as targets, nothing deployed or scheduled',()=>{
+test('wiring of lot 2: three more hidden switches, existing screens as targets; lot 2 schedules nothing',()=>{
  const html=read('../index.html'),screenSource=read('../src/ui/game-screen.js');
  for(const name of ['Duel','Daily','Weekly']){
   assert.match(html,new RegExp('<div id="socialPush'+name+'" hidden>'));
@@ -522,7 +522,7 @@ test('wiring of lot 2: three more hidden switches, existing screens as targets, 
  // The read states are the existing ones.
  for(const state of ['pp.sender_read_at is null','seen.day<s.day','seen.closure_monday<w.monday'])assert.ok(code.includes(state),state);
  const sender=read('../supabase/functions/lumen-social-result-push/index.ts');
- assert.match(sender,/NOT deployed and NOT scheduled/);
+ assert.match(sender,/authorized:\(token:string\)=>rpc\('lumen_social_push_job_v1',\{p_token:token\}\)/);
  assert.ok(!sender.includes('friend_challenge_push_v1'));
  for(const language of ['fr','en','es']){
   const words=read('../src/ui/locales/'+language+'/social.js');
@@ -530,4 +530,57 @@ test('wiring of lot 2: three more hidden switches, existing screens as targets, 
    assert.ok(words.includes("'socialPush."+name+"'"),language+' '+name);
  }
  assert.ok(!/Desafío del día/i.test(read('../src/ui/locales/es/social.js')+read('../supabase/functions/_shared/lumen-social-result-push.js')));
+});
+
+// Private commissioning (#1035): the job token lives in the database vault only.
+test('in service the senders hold no job token: the database says whether the one received matches',async()=>{
+ const token='0123456789abcdef'.repeat(4),asked=[];
+ let down=false,reserved=0;
+ const options={configured:true,publicKey:key,
+  authorized:async value=>{asked.push(value);if(down)throw new Error('rpc');return value===token},
+  reserve:async()=>{reserved++;return []},start:async()=>null,settle:async()=>{},cleanup:async()=>{},send:async()=>201};
+ for(const dispatcher of [friendChallengePushDispatcher,socialResultPushDispatcher]){
+  asked.length=0;reserved=0;down=false;
+  const handler=dispatcher(options);
+  const call=(headers={})=>handler(new Request('https://job.example/',{method:'POST',headers}));
+  // Malformed or missing: refused here, the database is not even asked.
+  for(const header of [undefined,'Bearer short','Basic '+token,'Bearer '+token+' x','Bearer '+token+'!','bearer '+token])
+   assert.equal((await call(header===undefined?{}:{Authorization:header})).status,401,String(header));
+  assert.deepEqual(asked,[],'only a well-formed token is submitted');
+  assert.equal((await call({Authorization:'Bearer '+'f'.repeat(64)})).status,401);
+  assert.equal(reserved,0,'nothing is reserved for a token the vault does not know');
+  const response=await call({Authorization:'Bearer '+token});
+  assert.equal(response.status,200);
+  assert.deepEqual(asked,['f'.repeat(64),token]);
+  assert.equal(reserved,1);
+  // The database cannot answer: unavailable, never accepted.
+  down=true;
+  assert.equal((await call({Authorization:'Bearer '+token})).status,503);
+  assert.equal(reserved,1);
+ }
+ // Neither a held token nor a verifier: the function refuses to run.
+ const bare=friendChallengePushDispatcher({configured:true,publicKey:key});
+ assert.equal((await bare(new Request('https://job.example/',{method:'POST',headers:{Authorization:'Bearer '+token}}))).status,503);
+ // A verifier that answers anything but `true` accepts nobody.
+ const loose=friendChallengePushDispatcher({...options,authorized:async()=>'yes'});
+ assert.equal((await loose(new Request('https://job.example/',{method:'POST',headers:{Authorization:'Bearer '+token}}))).status,401);
+});
+
+test('wiring of the private commissioning: switch untouched, capability granted to nobody, one job that calls only when due',()=>{
+ const migration=read('../supabase/migrations/20261212150000_social_push_private_1035.sql'),code=migration.replace(/--.*$/gm,'');
+ assert.ok(!/update\s+lumen_commands\.feature_flags|insert\s+into\s+lumen_commands\.feature_flags/.test(code),'the public switch is not touched');
+ assert.ok(!/insert\s+into\s+lumen\.internal_capabilities/.test(code),'the private capability is granted to nobody');
+ assert.ok(!/create\s+table|alter\s+table/.test(code),'functions only');
+ assert.ok(!/push_preferences|push_daily_dispatches|push_devices\b|daily_push_v1|lumen_daily_push_job_token/.test(code.replace(/push_social_devices/g,'')),
+  'the reminder’s tables, functions and token are not referenced');
+ assert.match(code,/c\.capability='social_push_preview'\s+and \(c\.expires_at is null or c\.expires_at>statement_timestamp\(\)\)/);
+ // The job reads its token and calls a sender only after finding work.
+ const job=code.slice(code.indexOf('function lumen_commands.run_social_push_job'),code.indexOf('function lumen_commands.social_push_job_authorized'));
+ assert.ok(job.indexOf('if cardinality(v_due)=0 then return 0; end if;')<job.indexOf('vault.decrypted_secrets')
+  &&job.indexOf('vault.decrypted_secrets')<job.indexOf('net.http_post'),'nothing due: no token read, no call');
+ assert.equal((code.match(/cron\.schedule\(/g)||[]).length,2);
+ assert.match(code,/cron\.schedule\('lumen-social-push-dispatch','2-59\/5 \* \* \* \*'/);
+ // The token is drawn in the database and never written in the repository.
+ assert.match(code,/vault\.create_secret\(\s*replace\(gen_random_uuid\(\)::text\|\|gen_random_uuid\(\)::text,'-',''\)/);
+ assert.match(code,/grant execute on function public\.lumen_social_push_job_v1\(text\) to service_role;/);
 });

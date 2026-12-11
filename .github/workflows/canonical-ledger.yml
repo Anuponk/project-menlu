@@ -1013,3 +1013,16 @@ jobs:
             -f scripts/fixtures/social-result-push-1035.sql \
             -f scripts/fixtures/friend-challenge-push-1035.sql \
             -f scripts/fixtures/account-export-parts-1279.sql
+      - name: Verify the private commissioning of the social pushes serves named test accounts only, with the public switch closed (#1035)
+        env:
+          PGPASSWORD: isolated-test-only
+          LUMEN_SQL_FIXTURE: '1'
+        run: |
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 \
+            -c "alter default privileges in schema public grant execute on functions to anon,authenticated" \
+            -f supabase/migrations/20261212150000_social_push_private_1035.sql \
+            -f supabase/migrations/20261212150000_social_push_private_1035.sql \
+            -c "alter default privileges in schema public revoke execute on functions from anon,authenticated" \
+            -f scripts/fixtures/social-push-private-1035.sql \
+            -f scripts/fixtures/social-result-push-1035.sql \
+            -f scripts/fixtures/friend-challenge-push-1035.sql
