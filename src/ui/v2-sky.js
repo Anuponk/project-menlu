@@ -1308,6 +1308,22 @@ export function createV2Sky({
     if (fact) panel.append(fact);
   }
 
+  const openPackOf = (constellationId) =>
+    packs().find((item) => item.accessible && item.constellations?.some((c) => c.id === constellationId)) ?? null;
+  function showConstellation(constellationId) {
+    const pack = openPackOf(constellationId);
+    if (!pack) return false;
+    packId = pack.id;
+    compactId = constellationId;
+    revealed = null;
+    hintUntil = 0;
+    if (!root.hidden) {
+      render();
+      root.scrollTop = 0;
+    }
+    return true;
+  }
+
   return {
     render,
     openDetail,
@@ -1324,16 +1340,16 @@ export function createV2Sky({
       revealed = null;
     },
     missingOnly: () => incompleteOnly,
-    // #1241: show the inline help's constellation (voluntary replay from Aide et support).
+    // #1241: positions Mon ciel on one constellation of an open adventure, wherever the
+    // player was looking: its chapter (derived from the adventure), its adventure and its
+    // sheet. Navigation only: the filter is left as it is and no quest is opened.
+    showConstellation,
+    // #1241: show the inline help's constellation (voluntary replay from Aide et support),
+    // with every quest listed.
     focusGuide(constellationId) {
-      const pack = packs().find((item) => item.accessible && item.constellations?.some((c) => c.id === constellationId));
-      if (!pack) return false;
+      if (!openPackOf(constellationId)) return false;
       incompleteOnly = false;
-      packId = pack.id;
-      compactId = constellationId;
-      revealed = null;
-      if (!root.hidden) render();
-      return true;
+      return showConstellation(constellationId);
     },
     show(on) {
       root.hidden = !on;

@@ -7348,12 +7348,21 @@ function leaveSkyGuideForPlay(){
  const guide=currentSkyGuide();
  if(guide?.kind==='welcome'&&!guide.replay&&!socialChallenge&&!replayMode&&activeQuest()?.id===guide.questId&&readSkyGuide(localStorage,skyGuideKey())==='seen')writeSkyGuide(localStorage,'started',skyGuideKey());
 }
+// Owner's test (11 December 2026): the replay goes to the quest it names. Mon ciel opens
+// on the chapter, the adventure and the constellation of the next quest to play, wherever
+// the player was looking, and its real button is highlighted. Navigation only: no board
+// is opened, no attempt is created and the clock does not start.
 function replaySkyGuide(){
  const first=canonicalQuestList()[0];if(!first||!v2Shell?.active?.())return false;
  skyGuideReplay=true;
  v2Shell.go.sky();
- ensureV2Sky()?.focusGuide(first.constellationId);
- requestAnimationFrame(()=>{document.getElementById('v2SkyGuide')?.scrollIntoView?.({block:'nearest'});document.querySelector('#v2Sky .v2-quest-row.is-guided')?.focus({preventScroll:true})});
+ const guide=currentSkyGuide(),sky=ensureV2Sky();
+ if(!guide?.replay||!sky?.focusGuide(guide.constellationId)){skyGuideReplay=false;sky?.render();return false}
+ requestAnimationFrame(()=>{
+  document.getElementById('v2SkyGuide')?.scrollIntoView?.({block:'nearest'});
+  const row=document.querySelector('#v2Sky .v2-quest-row.is-guided');
+  row?.scrollIntoView?.({block:'nearest'});row?.focus({preventScroll:true});
+ });
  return true;
 }
 function starDisplayName(p,i){return p.stars&&p.stars[i]?p.stars[i]:t('map.star',{number:i+1})}

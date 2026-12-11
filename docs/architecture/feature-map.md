@@ -390,7 +390,7 @@ Mon ciel welcome (#1241): `ui/v2-sky-guide.js` owns the eligibility model, the l
 `lumenSkyWelcomeV1` marker and the inline help element; `ui/v2-sky.js::renderDetail` inserts it
 above the quest rows and highlights the real row (`guide`/`renderGuide` options, `focusGuide`);
 `game-screen.js` (`currentSkyGuide`, `leaveSkyGuideFor`, `replaySkyGuide`) wires « Passer », quest
-launch, the Jouer tab, the badges-hint suppression and « Revoir l’accueil de Mon ciel » in Aide. Recette #1241: `skyGuideTarget` picks the next playable quest (ready or behind the account wall), `skyKnownAtBoot` reads the swipe hint before the first draw, and `skyGuideClosedThisVisit` holds the badges hint until the next visit.
+launch, the Jouer tab, the badges-hint suppression and « Revoir l’accueil de Mon ciel » in Aide. Recette #1241: `skyGuideTarget` picks the next playable quest (ready or behind the account wall), `skyKnownAtBoot` reads the swipe hint before the first draw, and `skyGuideClosedThisVisit` holds the badges hint until the next visit. Recette du 11/12/2026 : `replaySkyGuide` navigates to the quest it names — `v2-sky.js::showConstellation` positions Mon ciel on the constellation of the next quest (chapter and adventure follow from it, filter untouched, no quest opened) and `focusGuide` adds the full quest list for the replay.
 `game/learning.js::learningStep` applies the row → column → corners → territory order to every
 Guardian (`EXCLUSION_ORDER`, step `group`); `ui/learning-copy.js` maps groups to `learning.next*`.
 

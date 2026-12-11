@@ -429,3 +429,17 @@ heading line box from 28 to 32 px on Windows Chrome; using only the event name
 keeps the same 17 px general-board overflow as the ordinary result in FR/EN/ES.
 
 Seasonal labels must refresh only seasonal message keys: a full translation pass after daily discovery overwrites the computed already-played state with fallback copy. The daily browser journey reproduces this and remains the regression. The daily browser cloud fixture now persists CAS payloads and returns their real digest, matching the server contract; immutable mock profiles caused a background full re-read during the no-rehydration handoff assertion. Production cloud persistence was not changed.
+
+## #1241 — « Revoir l’accueil de Mon ciel » nommait la prochaine quête sans y aller (11/12/2026)
+
+Symptôme (recette propriétaire, Pixel) : depuis une autre aventure, la relecture de
+l'accueil restait hors du contexte de la prochaine quête (« Les Abysses », quête 5) ;
+son vrai bouton n'était pas à l'écran. Cause prouvée par
+`v2-sky-guide-browser-tests.mjs` (scénario 3b, en échec avant correctif : aventure
+affichée `base-real-sky` au lieu de `imaginary-adventure-10`) : `replaySkyGuide`
+positionnait Mon ciel sur la constellation de la **première** quête de la campagne,
+alors que l'aide vise la prochaine quête à jouer. L'aide n'étant dessinée que dans la
+fiche de sa constellation, elle n'apparaissait que si le joueur y retournait lui-même.
+Correctif : la relecture lit la cible de l'aide (`currentSkyGuide`) et positionne Mon
+ciel sur sa constellation (`v2-sky.js::showConstellation`), puis donne le focus au vrai
+bouton. Navigation seule : aucune grille ouverte, aucune tentative créée.
