@@ -1,0 +1,215 @@
+{
+  "title": "Sportifs",
+  "identity": "Des diagonales d’élan traversent un bronze presque sable. On lit des objets et des trajectoires, jamais un corps érigé en idéal ; l’entraide apparaît aussi souvent que l’effort.",
+  "colors": [
+    "#e9b888",
+    "#ffeaba"
+  ],
+  "constellations": [
+    {
+      "name": "Le Témoin à deux vitesses",
+      "latin": "Baculum Concors",
+      "summary": "Un témoin relie deux courbes de piste décalées.",
+      "visual": "Bâton oblique facetté, larges couloirs décentrés et petites marques de rendez-vous.",
+      "region": "Piste des Passations",
+      "star": "Palier-Clair",
+      "legend": "Au relais de la cour, tout le monde chronométrait le départ. Nayel chronométra plutôt l’attente : c’était elle qui tremblait dans ses jambes. Sa partenaire proposa de courir d’abord à côté de lui, hors concours, et d’attendre le moment où leurs mains bougeraient de la même façon. Au deuxième tour ils n’allèrent pas plus vite, mais personne ne perdit le bâton. Au troisième passage, Nayel n’entendit plus le chiffre du chronomètre.",
+      "trivia": "Dans le relais fictif, les premières marques de piste fêtent une transmission réussie, pas un record. Elles ne décrivent aucune mesure réglementaire d’athlétisme.",
+      "anecdote": "La peinture des marques imaginaires était lavable : on la rinçait pour recommencer avec une autre équipe.",
+      "alt": "Un témoin oblique à bouts polis s’insère entre deux courbes de course, devant des marques de jonction.",
+      "paths": "M12 52 26 45 39 40 77 17 86 13 92 19 88 27 47 51 24 61 14 60Z M26 45 31 51 24 61 M65 24 70 30 67 40 M5 69 Q29 67 42 57 Q66 39 95 39 M6 77 Q29 77 55 60 Q69 49 97 48 M9 86 Q35 88 69 66 Q86 57 98 57 M24 70 25 78 M55 60 60 69 M81 50 86 59",
+      "focus": [
+        67.0,
+        40.0
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Lame qui signe",
+      "latin": "Lamina Glaciei",
+      "summary": "Un patin trace une virgule brillante au ras de la glace.",
+      "visual": "Bottine à col bas et lame en rocker ; trace séparée, plus longue que l’objet.",
+      "region": "Anneau des Virages",
+      "star": "Talon-de-Givre",
+      "legend": "La glace neuve n’avait encore reçu aucune rayure. Une patineuse débutante refusa d’entrer la première, de peur qu’on voie exactement où elle perdrait l’équilibre. L’entraîneuse fit un tour près du bord et grava exprès une courbe peu gracieuse. La débutante la suivit, puis l’allongea jusqu’au milieu. Quand on prépara une photographie pour le club, elles exigèrent toutes deux qu’on cadre la rayure et non leurs visages.",
+      "trivia": "Sur cette glace fictive, les courbes s’effacent à la fin de chaque journée. Le club conserve en revanche des dessins des empreintes les plus curieuses.",
+      "anecdote": "Le premier album du club inventé commence par une virgule sans phrase, choisie par la débutante.",
+      "alt": "Une bottine lacée repose sur une lame incurvée ; une longue trace se déroule à côté, près de la glace.",
+      "paths": "M29 12 49 14 52 23 48 36 52 44 66 48 82 48 90 55 89 63 76 66 34 66 23 59 23 42 28 28Z M31 22 46 27 31 33 47 38 32 44 52 46 M31 66 34 74 61 76 66 66 M79 66 76 77 88 77 96 71 94 82 83 87 27 84 17 77 20 73 34 74 M6 83 Q6 66 16 63 M5 85 Q22 94 51 91 Q75 91 89 94",
+      "focus": [
+        76.0,
+        77.0
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Prise déplacée",
+      "latin": "Prehensio Mutata",
+      "summary": "Un relief d’escalade s’illumine par les prises les moins hautes.",
+      "visual": "Paroi triangulaire irrégulière, prises triangulaires, osselets et amandes, disposées à distance.",
+      "region": "Mur des Voies Réécrites",
+      "star": "Appui-Sanguine",
+      "legend": "Au club, une voie avait été montée pour la personne la plus grande. Lina déplaça la première prise d’une largeur de main. Une grimpeuse plus âgée ajouta alors une aspérité basse au lieu de tendre davantage le bras. La voie devint reconnaissable à leurs hésitations et le constructeur annonça qu’elle serait plus facile. Après l’avoir essayée, il demanda seulement à celles qui l’avaient modifiée de lui apprendre comment y commencer.",
+      "trivia": "La paroi est inventée ; ses prises ne constituent pas une voie de grimpe à reproduire. Le dessin montre surtout que plusieurs appuis sont possibles.",
+      "anecdote": "La voie imaginaire reçut le nom de celle qui en avait déplacé la première prise, et resta au mur pendant tout l’hiver.",
+      "alt": "Une paroi en triangle cassé porte des prises de formes variées, réparties en biais de bas gauche à haut droite.",
+      "paths": "M14 87 8 68 19 57 19 41 36 33 41 19 63 12 81 20 91 41 88 54 94 71 85 91Z M20 76 28 71 36 73 35 81 23 83Z M39 57 46 49 54 53 53 62 45 64Z M27 43 33 39 40 42 36 48 28 49Z M60 37 66 33 75 37 72 43 64 44Z M71 23 77 20 82 24 80 29 73 29Z M61 73 71 67 78 71 74 79 63 81Z M57 50 62 59 74 62 81 58",
+      "focus": [
+        46.0,
+        49.0
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Passe à grelots",
+      "latin": "Pila Tintinnans",
+      "summary": "Un ballon sonore roule vers une cage largement ouverte.",
+      "visual": "Un cercle de ballon à découpe asymétrique et une cage très basse en perspective ; les petites ondes sont obliques.",
+      "region": "Gymnase des Écoutes",
+      "star": "Grelot-Proche",
+      "legend": "Avant le match, l’arbitre demanda aux spectateurs de ne pas applaudir tout de suite. Ils commencèrent par écouter le sol. Une joueuse lança une première fois, puis les grelots roulèrent derrière le poteau et cessèrent de tinter. Sarah n’avait pas vu ce déplacement, mais elle connaissait son bruit et se mit en place sur le retour. Le public put enfin crier : pendant un instant il s’était entraîné, lui aussi.",
+      "trivia": "Au goalball, les grelots situés dans le ballon aident les athlètes à déterminer sa direction. Le public se tait pendant les phases de jeu pour qu’ils entendent le ballon.",
+      "anecdote": "Le match de la légende est inventé et ne représente aucun athlète ni championnat réel.",
+      "alt": "Un ballon rond à trois petites ouvertures roule vers une cage basse, avec de courtes ondes sur sa gauche.",
+      "paths": "M18 45 26 35 40 32 51 37 58 47 57 61 50 72 36 77 24 72 16 61Z M30 46 36 42 41 48 36 51Z M24 59 29 56 33 60 29 65Z M44 58 50 56 52 62 47 67Z M62 29 81 24 95 28 96 57 83 63 62 58Z M81 24 83 63 M63 41 83 36 95 40 M63 51 83 47 95 51 M4 44 8 40 13 42 M4 53 10 54 13 58 M4 67 10 66 15 69",
+      "focus": [
+        40.0,
+        32.0
+      ],
+      "sources": [
+        {
+          "title": "Comité international paralympique, présentation du goalball",
+          "url": "https://www.paralympic.org/goalball"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "L’Aviron des épaules",
+      "latin": "Remus Geminus",
+      "summary": "Deux avirons décalés fendent l’eau autour d’une coque mince.",
+      "visual": "Vue oblique de dessus, fines diagonales traversantes et sillages ouverts.",
+      "region": "Bassin des Deux Cadences",
+      "star": "Sillage-Double",
+      "legend": "Au petit matin, deux voisines tiraient sur les rames chacune selon le bruit de sa montre. La barque avança en frôlant le quai plutôt qu’en brûlant les premières longueurs. Une des rameuses enleva sa montre et annonça seulement quand elle allait lever les épaules. L’autre comprit ce signal plus vite que le compte des secondes. En passant sous le pont, elles entendirent le remous revenir avec presque la même cadence.",
+      "trivia": "Dans cette fiction, la cadence du pont n’est pas un instrument de mesure. Le double sillage rappelle combien les rameuses interprètent aussi les mouvements de leur partenaire.",
+      "anecdote": "L’une des montres fut retrouvée intacte sous un gilet, toujours réglée sur un rythme qu’elles n’utilisaient plus.",
+      "alt": "Une coque longue et fuselée porte deux avirons inclinés au-dessus de trois sillages non parallèles.",
+      "paths": "M8 62 24 53 46 47 68 43 84 40 96 41 88 49 69 53 42 59 21 65Z M24 60 45 53 70 48 88 45 M29 59 20 40 10 29 8 20 16 17 25 34 34 55 M62 50 72 67 81 79 83 88 77 92 70 86 63 72 53 53 M8 73 26 73 46 68 65 64 M20 79 38 78 62 71 81 65 M44 86 55 85 66 82",
+      "focus": [
+        70.0,
+        48.0
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Filet des retours",
+      "latin": "Rete Reciprocatum",
+      "summary": "Une trajectoire de balle franchit un filet rabaissé.",
+      "visual": "Filet en perspective, quatre mailles inégales et deux courbes de balle disjointes.",
+      "region": "Cour des Échanges",
+      "star": "Rebond-Sucre",
+      "legend": "À l’entraînement, le meilleur échange se termina par une balle coincée dans le filet. Sa propriétaire voulut la reprendre tout de suite ; son adversaire lui demanda d’attendre que le filet cesse de trembler. Ils écoutèrent le dernier mouvement du cordage et rejouèrent plus lentement. À la fin du cours, les deux adversaires comptaient en silence combien de coups consécutifs ils avaient réussi à se rendre. Aucun n’avait gardé le score du match.",
+      "trivia": "Les lignes de ce court imaginaire racontent un échange, pas des dimensions officielles. La balle brillante marque le moment où les adversaires deviennent partenaires.",
+      "anecdote": "À la fin de la saison fictive, la balle du filet eut droit à une étiquette à son nom.",
+      "alt": "Un filet de jeu abaissé en perspective sépare une balle facettée de deux courbes de rebond.",
+      "paths": "M11 44 10 76 14 81 24 78 24 43 18 42Z M14 48 44 40 70 38 90 28 93 29 95 63 92 68 85 66 86 35 M24 53 44 49 70 47 89 39 M24 64 44 60 69 56 89 50 M24 73 46 68 69 65 89 60 M44 40 44 60 46 68 M70 38 70 47 69 65 M22 27 Q34 11 50 15 Q59 16 65 24 M64 17 69 13 75 16 77 22 71 26 65 24Z M71 26 Q75 33 72 36",
+      "focus": [
+        71.0,
+        26.0
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Planche du premier virage",
+      "latin": "Tabula Prima",
+      "summary": "Une petite planche à roulettes aborde une rampe en cuvette.",
+      "visual": "Plateau de biais, axes et roues dissymétriques, grande courbe ouverte au-dessus.",
+      "region": "Terrain des Essais",
+      "star": "Rouleau-Bas",
+      "legend": "Le plus jeune des patineurs promit à son frère de prendre la rampe dans toute sa hauteur. Il monta sur sa planche, dessina un virage tout au fond et revint au banc. Son frère crut qu’il renonçait. Alors le petit ajouta un second virage, un peu plus haut, et dessina leurs passages dans la poussière. Quand ils quittèrent le terrain, la rampe n’avait pas bougé ; leur carte, elle, se dressait beaucoup plus haut que midi.",
+      "trivia": "La rampe est imaginaire et ne représente aucun parcours réel. Les traces montrent des essais répétés plutôt qu’une figure à reproduire pour gagner des points.",
+      "anecdote": "Le grand frère effaça ses propres marques, puis prêta la craie à celui qui en avait dessiné le plus.",
+      "alt": "Un plateau de skate en biais avec deux roues écartées passe devant le creux d’une rampe.",
+      "paths": "M17 37 24 32 51 38 72 46 86 45 93 39 97 43 95 49 87 55 75 57 50 50 30 47 17 44Z M30 47 32 55 43 56 50 50 M65 54 67 63 80 64 86 55 M28 56 35 54 42 57 42 63 36 67 29 64Z M67 63 72 61 80 65 79 73 73 77 65 71Z M5 57 Q12 76 33 83 Q51 91 72 85 Q91 79 97 67 M8 66 Q14 88 39 94 Q63 98 84 88",
+      "focus": [
+        72.0,
+        46.0
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "L’Obstacle de travers",
+      "latin": "Claustrum Obliquum",
+      "summary": "Une barre mal rangée découvre les traces de trois sauts.",
+      "visual": "Deux montants de hauteurs différentes et bande flottante, trajectoires en trois arcs bas.",
+      "region": "Terrain des Sauts Courts",
+      "star": "Encoche-de-Lin",
+      "legend": "La barre ne tenait jamais dans les mêmes encoches. On proposa à Lémi de revenir le dimanche, lorsqu’elle serait réglée à sa taille. Lémi préféra poser ses chaussures au bord de la piste et dessiner des sauts au sol. Des personnes vinrent lui prêter des arcs, dont l’un ressemblait davantage à un plongeon qu’à un saut. Quand la barre fut réparée, elle choisit la hauteur à laquelle leur planche pleine de dessins pourrait passer dessous.",
+      "trivia": "Les sauts imaginaires sont des gestes dessinés à la craie. Le motif ne présente ni instruction d’entraînement ni mesure de sécurité pour un obstacle véritable.",
+      "anecdote": "Une petite main anonyme ajouta en dernier la courbe la plus courte, qui traversait toutes les autres.",
+      "alt": "Deux montants de hauteur différente encadrent une barre penchée ; trois arcs de saut sont tracés dessous.",
+      "paths": "M12 16 20 15 20 73 30 77 27 83 8 83 8 78 13 73Z M78 37 86 38 87 77 96 81 93 87 71 87 71 82 78 78Z M20 32 39 32 58 35 78 44 78 49 59 40 39 38 20 37Z M30 73 Q39 48 56 69 M39 78 Q49 55 68 72 M27 81 Q42 67 63 81 M23 29 33 29 35 33 M72 44 74 39 82 38",
+      "focus": [
+        39.0,
+        38.0
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Porte du courant doux",
+      "latin": "Porta Fluminis",
+      "summary": "Une paire de balises de slalom forme un passage dans le courant.",
+      "visual": "Deux longues balises suspendues au milieu de courbes obliques ; un petit bateau ne laisse voir que sa proue.",
+      "region": "Bras des Contre-Courants",
+      "star": "Mât-Amont",
+      "legend": "Les équipiers s’apprêtaient à remonter un bras du fleuve quand une rame glissa hors de la barque. Celui de devant ramena aussitôt sa pagaie vers l’autre côté ; celle de derrière regarda simplement comment la rame échappée tournait. Ils comprirent que le courant leur laisserait du temps à l’abri du premier méandre. Ils n’avaient rien remporté, mais le jour même ils décidèrent de réserver une séance entière à ne plus lutter contre le moindre mouvement d’eau.",
+      "trivia": "Le fleuve du récit est inventé et ne sert pas de guide de navigation. La rame emportée permet simplement de voir le courant.",
+      "anecdote": "L’équipe imaginaire a depuis conservé une rame dépareillée pour offrir un rappel de cette sortie.",
+      "alt": "Deux balises suspendues forment une porte très verticale au-dessus du courant. Une petite proue se présente en contrebas.",
+      "paths": "M13 18 Q43 11 67 15 Q82 20 95 18 M33 16 31 27 34 31 34 58 28 62 25 56 25 31 31 27 M64 15 67 25 71 28 70 56 66 59 61 55 61 27 67 25 M25 40 34 40 M25 48 34 48 M61 37 71 37 M61 47 70 47 M8 68 Q21 60 41 65 Q68 72 94 61 M5 79 Q20 73 42 76 Q64 83 92 73 M42 94 49 83 55 77 63 84 60 93 M49 83 54 88 60 91",
+      "focus": [
+        55.0,
+        77.0
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Chaussure incertaine",
+      "latin": "Calceus Gradatus",
+      "summary": "Une chaussure de course trace plusieurs départs depuis le même sol.",
+      "visual": "Grande semelle dentée, lacets en triangle et quatre repères espacés derrière le talon.",
+      "region": "Tour du Lac à Pied",
+      "star": "Lacet-Souple",
+      "legend": "Tao s’arrêtait toujours au même banc en croyant perdre contre son propre temps. Un jour la personne qui mesurait la boucle s’aperçut que le banc se trouvait exactement au milieu d’un joli point de vue. Elle déplaça le départ et lui montra ses premières marques sur le sol. Le banc resta à la même place, mais Tao osa maintenant y attendre les autres. Ils choisirent enfin une boucle qui ne commençait pas par une obligation.",
+      "trivia": "Dans cette course fictive, les marques près du talon indiquent plusieurs départs possibles. Personne n’a de distance à effectuer pour avoir le droit de s’arrêter.",
+      "anecdote": "Le banc du récit finit par devenir ligne d’arrivée pour la personne qui courait le moins souvent.",
+      "alt": "Une chaussure à lacets au profil bas et à semelle crantée ; plusieurs petites marques s’allongent derrière son talon.",
+      "paths": "M12 44 20 34 39 36 48 29 58 35 63 46 73 49 88 50 96 58 93 65 97 71 90 77 18 81 8 75 7 61Z M12 56 18 59 30 57 36 50 43 46 49 49 60 46 M46 38 55 41 48 45 61 48 M8 72 16 72 24 76 34 73 46 77 55 73 65 77 75 72 85 75 93 68 M7 39 11 34 M7 31 13 28 M14 23 21 21 28 22",
+      "focus": [
+        48.0,
+        29.0
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    }
+  ]
+}

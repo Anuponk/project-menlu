@@ -1,0 +1,23 @@
+{
+  "title": "L’Infini",
+  "identity": "De grandes boucles noires respirent entre des raccords d'or pâle, platine et cuivre fané. Les très petits motifs ne représentent pas des limites : ils font ressentir à un autre endroit la dimension déjà amorcée.",
+  "colors": [
+    "#EBD396",
+    "#FAD99C"
+  ],
+  "constellations": [
+    "C10-A07-K01",
+    "C10-A07-K02",
+    "C10-A07-K03",
+    "C10-A07-K04",
+    "C10-A07-K05",
+    "C10-A07-K06",
+    "C10-A07-K07",
+    "C10-A07-K08",
+    "C10-A07-K09",
+    "C10-A07-K10"
+  ],
+  "id": "C10-A07",
+  "order": 7,
+  "playOrder": 8
+}

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {canonicalQuestList} from '../src/campaign/canonical-quests.js';
-import {navigateAndWait,acknowledgeLearningMilestones} from './cdp-client.mjs';
+import {navigateAndWait,acknowledgeLearningMilestones,playFromSky} from './cdp-client.mjs';
 import {currentCatalogueOrigin} from '../src/campaign/catalogue-origin.js';
 
 // Real app/control state with synthetic QA saves; never a player's profile.
@@ -16,10 +16,10 @@ export async function verifyQuestPolicy(browser,baseUrl){
    speedBadgeIntroSeen:ordinal>3?1:0,fullBadgeIntroSeen:ordinal>6?1:0,autonomySeen:0};
   const fixture=await send('Page.addScriptToEvaluateOnNewDocument',{source:`
    localStorage.setItem('lumenQaProgressV1',${JSON.stringify(JSON.stringify(progress))});
-   localStorage.removeItem('lumenActiveAttemptV1');localStorage.removeItem('lumenQaActiveAttemptV1');
+   localStorage.removeItem('lumenActiveAttemptV1');localStorage.removeItem('lumenQualifyingStartsV1');localStorage.removeItem('lumenQaActiveAttemptV1');
    localStorage.setItem('lumenSound','off');localStorage.setItem('lumenSkyTourSeen','1');localStorage.removeItem('lumenGuidedErrors');localStorage.removeItem('lumenQalumenOnboardingV1:guest');
   `});
-  await navigateAndWait(browser,'Page.navigate',{url:String(url)});
+  await navigateAndWait(browser,'Page.navigate',{url:String(url)});await playFromSky(browser.evaluate);
   await send('Page.removeScriptToEvaluateOnNewDocument',{identifier:fixture.identifier});
   if(target.legacyIndex===null){
    await acknowledgeLearningMilestones(evaluate);
@@ -27,7 +27,7 @@ export async function verifyQuestPolicy(browser,baseUrl){
   }
   const state=await evaluate(`(()=>{const auto=document.getElementById('autoCross'),guided=document.getElementById('guidedErrors'),badge=document.getElementById('badgeUnlockOverlay');return {
    label:document.getElementById('campaignMapLabel').textContent,autoDisabled:auto.disabled,autoChecked:auto.checked,guidedDisabled:guided.disabled,guidedChecked:guided.checked,
-   badge:!badge.hidden?badge.dataset.kind:null,autonomy:!document.getElementById('autonomyOverlay').hidden,hint:document.getElementById('hint').textContent}})()`);
+   badge:!badge.hidden?badge.dataset.kind:null,autonomy:!document.getElementById('autonomyOverlay').hidden,hint:document.getElementById('hint').getAttribute('aria-label')}})()`);
   assert(state.label.startsWith('Quête '+ordinal+' -'),JSON.stringify(state));
   assert.equal(state.autoDisabled,true,'Retired auto-marking stays disabled at quest '+ordinal);
   assert.equal(state.autoChecked,false);assert.equal(state.guidedDisabled,ordinal<6);assert.equal(state.guidedChecked,ordinal<11);

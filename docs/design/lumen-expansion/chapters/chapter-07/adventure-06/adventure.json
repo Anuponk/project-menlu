@@ -1,0 +1,23 @@
+{
+  "title": "Océanie",
+  "identity": "Écume pâle, jade limpide et indigo de navigation. On alterne coques minces, formes littorales courbes et profils animaux plus compacts. Les voyages inventés ne reproduisent pas les itinéraires ni les savoirs réservés de communautés réelles.",
+  "colors": [
+    "#6BEDD7",
+    "#D2F5EF"
+  ],
+  "constellations": [
+    "C07-A06-K01",
+    "C07-A06-K02",
+    "C07-A06-K03",
+    "C07-A06-K04",
+    "C07-A06-K05",
+    "C07-A06-K06",
+    "C07-A06-K07",
+    "C07-A06-K08",
+    "C07-A06-K09",
+    "C07-A06-K10"
+  ],
+  "id": "C07-A06",
+  "order": 6,
+  "playOrder": 6
+}

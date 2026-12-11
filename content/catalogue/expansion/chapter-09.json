@@ -1,0 +1,695 @@
+{
+ "schema": "lumen-expansion-catalogue-v1",
+ "status": "staging-only",
+ "chapter": 9,
+ "note": "Built by scripts/build-expansion-catalogue.mjs from docs/design/lumen-expansion. Do not edit: change the design masters. Not published, not imported by the game.",
+ "id": "chapter-09",
+ "number": 9,
+ "title": "Au-delà des rêves",
+ "eyebrow": "Un atlas pour les nuits sans carte",
+ "intro": "Au réveil, les rêves perdent leurs adresses. Lumen en conserve les portes, les petits escaliers et les îles qu’on n’atteint que les yeux fermés.",
+ "opening": "Une veilleuse ouvre un rectangle bleu dans la carte. Le cadre semble monter, mais la carte peut aussi apparaître directement en mode mouvement réduit.",
+ "finale": "Les dix rêves se reflètent dans l’eau sans perdre leurs différences. Une dernière lueur attend, immobile, que le joueur décide de regarder ou de partir.",
+ "next": "Approcher L’Éternité",
+ "colors": [
+  "#a5cbff",
+  "#caabff"
+ ],
+ "sky": {
+  "id": "expansion-sky-09",
+  "kind": "imaginary",
+  "label": "Au-delà des rêves"
+ },
+ "adventures": [
+  {
+   "id": "expansion-c09-p01",
+   "designId": "C09-A01",
+   "skyId": "expansion-sky-09",
+   "kind": "addon",
+   "access": "premium",
+   "position": 1,
+   "displayName": "Rêves d’enfants",
+   "shortDescription": "Les angles de chambres deviennent des rivages ; gris de drap, poussière lilas et veilleuses à l'abricot. Une diagonale souple amorce chaque carte, comme un trait qu'un enfant aurait poursuivi hors de sa feuille.",
+   "colors": [
+    "#D2BAFF",
+    "#FFD1A5"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c09-p01-k01",
+     "designId": "C09-A01-K01",
+     "name": "Marchand de sable"
+    },
+    {
+     "id": "expansion-c09-p01-k02",
+     "designId": "C09-A01-K02",
+     "name": "Ours à poche de lune"
+    },
+    {
+     "id": "expansion-c09-p01-k03",
+     "designId": "C09-A01-K03",
+     "name": "Derby de pantoufle"
+    },
+    {
+     "id": "expansion-c09-p01-k04",
+     "designId": "C09-A01-K04",
+     "name": "Fusée de couette"
+    },
+    {
+     "id": "expansion-c09-p01-k05",
+     "designId": "C09-A01-K05",
+     "name": "Château des draps bleus"
+    },
+    {
+     "id": "expansion-c09-p01-k06",
+     "designId": "C09-A01-K06",
+     "name": "Cerf-volant de plafond"
+    },
+    {
+     "id": "expansion-c09-p01-k07",
+     "designId": "C09-A01-K07",
+     "name": "Seau des marées de tapis"
+    },
+    {
+     "id": "expansion-c09-p01-k08",
+     "designId": "C09-A01-K08",
+     "name": "Thé des poupées géantes"
+    },
+    {
+     "id": "expansion-c09-p01-k09",
+     "designId": "C09-A01-K09",
+     "name": "Locomotive de crayons"
+    },
+    {
+     "id": "expansion-c09-p01-k10",
+     "designId": "C09-A01-K10",
+     "name": "Leçons de scintillement"
+    }
+   ]
+  },
+  {
+   "id": "expansion-c09-p02",
+   "designId": "C09-A02",
+   "skyId": "expansion-sky-09",
+   "kind": "addon",
+   "access": "premium",
+   "position": 2,
+   "displayName": "Mondes impossibles",
+   "shortDescription": "Le regard monte puis revient sur lui-même. Trames d'architecture ivoire flottant dans une encre violette, pointes de bleu électrique réservées aux raccords qui contredisent la gravité.",
+   "colors": [
+    "#BBB0FF",
+    "#74DBF5"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c09-p02-k01",
+     "designId": "C09-A02-K01",
+     "name": "Escalier infini"
+    },
+    {
+     "id": "expansion-c09-p02-k02",
+     "designId": "C09-A02-K02",
+     "name": "Île flottante"
+    },
+    {
+     "id": "expansion-c09-p02-k03",
+     "designId": "C09-A02-K03",
+     "name": "Jardin inversé"
+    },
+    {
+     "id": "expansion-c09-p02-k04",
+     "designId": "C09-A02-K04",
+     "name": "Rivière par-dessus le Pont"
+    },
+    {
+     "id": "expansion-c09-p02-k05",
+     "designId": "C09-A02-K05",
+     "name": "Maison aux quatre plafonds"
+    },
+    {
+     "id": "expansion-c09-p02-k06",
+     "designId": "C09-A02-K06",
+     "name": "Désert en bouteille"
+    },
+    {
+     "id": "expansion-c09-p02-k07",
+     "designId": "C09-A02-K07",
+     "name": "Puits vers le Solstice"
+    },
+    {
+     "id": "expansion-c09-p02-k08",
+     "designId": "C09-A02-K08",
+     "name": "Mer aux coins carrés"
+    },
+    {
+     "id": "expansion-c09-p02-k09",
+     "designId": "C09-A02-K09",
+     "name": "Village de biais"
+    },
+    {
+     "id": "expansion-c09-p02-k10",
+     "designId": "C09-A02-K10",
+     "name": "Caverne en plein midi"
+    }
+   ]
+  },
+  {
+   "id": "expansion-c09-p03",
+   "designId": "C09-A03",
+   "skyId": "expansion-sky-09",
+   "kind": "addon",
+   "access": "premium",
+   "position": 3,
+   "displayName": "Cauchemars",
+   "shortDescription": "Les masses sont indiquées par des interruptions plutôt qu'un noir uniforme. Lilas orage et rose de veilleuse dessinent la menace jeune public comme un pli mal compris, qui s'ouvre durant les dernières étapes.",
+   "colors": [
+    "#AD9DFF",
+    "#FFA9BC"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c09-p03-k01",
+     "designId": "C09-A03-K01",
+     "name": "Miroir des âmes"
+    },
+    {
+     "id": "expansion-c09-p03-k02",
+     "designId": "C09-A03-K02",
+     "name": "Manteau qui respire"
+    },
+    {
+     "id": "expansion-c09-p03-k03",
+     "designId": "C09-A03-K03",
+     "name": "Rumeur sous le lit"
+    },
+    {
+     "id": "expansion-c09-p03-k04",
+     "designId": "C09-A03-K04",
+     "name": "Ville sans poignée"
+    },
+    {
+     "id": "expansion-c09-p03-k05",
+     "designId": "C09-A03-K05",
+     "name": "Patins dans la brume"
+    },
+    {
+     "id": "expansion-c09-p03-k06",
+     "designId": "C09-A03-K06",
+     "name": "Pendule sans aiguilles"
+    },
+    {
+     "id": "expansion-c09-p03-k07",
+     "designId": "C09-A03-K07",
+     "name": "Brèche dans le dessin"
+    },
+    {
+     "id": "expansion-c09-p03-k08",
+     "designId": "C09-A03-K08",
+     "name": "Rideau de minuit"
+    },
+    {
+     "id": "expansion-c09-p03-k09",
+     "designId": "C09-A03-K09",
+     "name": "Chaise au bout du couloir"
+    },
+    {
+     "id": "expansion-c09-p03-k10",
+     "designId": "C09-A03-K10",
+     "name": "Sifflet du train perdu"
+    }
+   ]
+  },
+  {
+   "id": "expansion-c09-p04",
+   "designId": "C09-A04",
+   "skyId": "expansion-sky-09",
+   "kind": "addon",
+   "access": "premium",
+   "position": 4,
+   "displayName": "Mondes miniatures",
+   "shortDescription": "L'échelle est donnée par un objet quotidien hors grandeur. Rose dragée sur azur glacé, silhouettes bâties dans une grande plage vide et quelques détails d'outil très nets qui permettent de déchiffrer le monde à l'intérieur.",
+   "colors": [
+    "#9DDDEA",
+    "#F1BEE9"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c09-p04-k01",
+     "designId": "C09-A04-K01",
+     "name": "Village sous dé à coudre"
+    },
+    {
+     "id": "expansion-c09-p04-k02",
+     "designId": "C09-A04-K02",
+     "name": "Verger sur coquille"
+    },
+    {
+     "id": "expansion-c09-p04-k03",
+     "designId": "C09-A04-K03",
+     "name": "Fête au bouton bleu"
+    },
+    {
+     "id": "expansion-c09-p04-k04",
+     "designId": "C09-A04-K04",
+     "name": "Aiguillage de fourmis"
+    },
+    {
+     "id": "expansion-c09-p04-k05",
+     "designId": "C09-A04-K05",
+     "name": "Port du bouchon de liège"
+    },
+    {
+     "id": "expansion-c09-p04-k06",
+     "designId": "C09-A04-K06",
+     "name": "Café dans le coquillage"
+    },
+    {
+     "id": "expansion-c09-p04-k07",
+     "designId": "C09-A04-K07",
+     "name": "Bal des miettes"
+    },
+    {
+     "id": "expansion-c09-p04-k08",
+     "designId": "C09-A04-K08",
+     "name": "Tour à la boîte d'allumettes"
+    },
+    {
+     "id": "expansion-c09-p04-k09",
+     "designId": "C09-A04-K09",
+     "name": "Lettre sur aile de graine"
+    },
+    {
+     "id": "expansion-c09-p04-k10",
+     "designId": "C09-A04-K10",
+     "name": "Citerne en goutte"
+    }
+   ]
+  },
+  {
+   "id": "expansion-c09-p05",
+   "designId": "C09-A05",
+   "skyId": "expansion-sky-09",
+   "kind": "addon",
+   "access": "premium",
+   "position": 5,
+   "displayName": "Univers enchantés",
+   "shortDescription": "Brume lavande et poussière miel suspendues aux contours : une beauté de matière plutôt qu'un stock de baguettes. Les constellations ressemblent à des outils dont le geste change le paysage.",
+   "colors": [
+    "#CBBAFF",
+    "#F2CF9A"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c09-p05-k01",
+     "designId": "C09-A05-K01",
+     "name": "Porte des songes"
+    },
+    {
+     "id": "expansion-c09-p05-k02",
+     "designId": "C09-A05-K02",
+     "name": "Quenouille des aurores"
+    },
+    {
+     "id": "expansion-c09-p05-k03",
+     "designId": "C09-A05-K03",
+     "name": "Renard à clés de givre"
+    },
+    {
+     "id": "expansion-c09-p05-k04",
+     "designId": "C09-A05-K04",
+     "name": "Vitrail qui se souvient"
+    },
+    {
+     "id": "expansion-c09-p05-k05",
+     "designId": "C09-A05-K05",
+     "name": "Boulangerie de neige chaude"
+    },
+    {
+     "id": "expansion-c09-p05-k06",
+     "designId": "C09-A05-K06",
+     "name": "Batelier des bruyères"
+    },
+    {
+     "id": "expansion-c09-p05-k07",
+     "designId": "C09-A05-K07",
+     "name": "Narval de plafond"
+    },
+    {
+     "id": "expansion-c09-p05-k08",
+     "designId": "C09-A05-K08",
+     "name": "Gants du tailleur de pluie"
+    },
+    {
+     "id": "expansion-c09-p05-k09",
+     "designId": "C09-A05-K09",
+     "name": "Grenier des lucarnes bleues"
+    },
+    {
+     "id": "expansion-c09-p05-k10",
+     "designId": "C09-A05-K10",
+     "name": "Cloche de feuilles rousses"
+    }
+   ]
+  },
+  {
+   "id": "expansion-c09-p06",
+   "designId": "C09-A06",
+   "skyId": "expansion-sky-09",
+   "kind": "addon",
+   "access": "premium",
+   "position": 6,
+   "displayName": "Illusions",
+   "shortDescription": "Le même fil se lit de deux manières. Les compositions font jouer le bord, le fond et les recouvrements ; lavande froide face au vert d'eau, étoiles principales généralement placées sur le point où le regard hésite.",
+   "colors": [
+    "#BEB6FA",
+    "#97DFC8"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c09-p06-k01",
+     "designId": "C09-A06-K01",
+     "name": "Clef ou bec"
+    },
+    {
+     "id": "expansion-c09-p06-k02",
+     "designId": "C09-A06-K02",
+     "name": "Îlot de la tasse blanche"
+    },
+    {
+     "id": "expansion-c09-p06-k03",
+     "designId": "C09-A06-K03",
+     "name": "Ligne du roseau double"
+    },
+    {
+     "id": "expansion-c09-p06-k04",
+     "designId": "C09-A06-K04",
+     "name": "Papillon des deux visages"
+    },
+    {
+     "id": "expansion-c09-p06-k05",
+     "designId": "C09-A06-K05",
+     "name": "Toit devenu proue"
+    },
+    {
+     "id": "expansion-c09-p06-k06",
+     "designId": "C09-A06-K06",
+     "name": "Tunnel de craie"
+    },
+    {
+     "id": "expansion-c09-p06-k07",
+     "designId": "C09-A06-K07",
+     "name": "Entonnoir du contre-sens"
+    },
+    {
+     "id": "expansion-c09-p06-k08",
+     "designId": "C09-A06-K08",
+     "name": "Losanges qui se rencontrent"
+    },
+    {
+     "id": "expansion-c09-p06-k09",
+     "designId": "C09-A06-K09",
+     "name": "Paravent des oiseaux semblables"
+    },
+    {
+     "id": "expansion-c09-p06-k10",
+     "designId": "C09-A06-K10",
+     "name": "Échelle pour poisson"
+    }
+   ]
+  },
+  {
+   "id": "expansion-c09-p07",
+   "designId": "C09-A07",
+   "skyId": "expansion-sky-09",
+   "kind": "addon",
+   "access": "premium",
+   "position": 7,
+   "displayName": "Mondes parallèles",
+   "shortDescription": "Deux couleurs qui s'ignorent avant de se frôler. Cyan de nuit marine et violet de quartz dessinent des répliques décalées, des issues secondaires et des ponts originaux jamais réduits à des symétries automatiques.",
+   "colors": [
+    "#A6DDFB",
+    "#CDA4FF"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c09-p07-k01",
+     "designId": "C09-A07-K01",
+     "name": "Passerelle des deux déjeuners"
+    },
+    {
+     "id": "expansion-c09-p07-k02",
+     "designId": "C09-A07-K02",
+     "name": "Entraxe des lunes sœurs"
+    },
+    {
+     "id": "expansion-c09-p07-k03",
+     "designId": "C09-A07-K03",
+     "name": "Jumelles d'eau douce"
+    },
+    {
+     "id": "expansion-c09-p07-k04",
+     "designId": "C09-A07-K04",
+     "name": "Rue du banc dédoublé"
+    },
+    {
+     "id": "expansion-c09-p07-k05",
+     "designId": "C09-A07-K05",
+     "name": "Clémentine à deux saisons"
+    },
+    {
+     "id": "expansion-c09-p07-k06",
+     "designId": "C09-A07-K06",
+     "name": "Boîte à deux ombres"
+    },
+    {
+     "id": "expansion-c09-p07-k07",
+     "designId": "C09-A07-K07",
+     "name": "Cartes jumelles au fleuve"
+    },
+    {
+     "id": "expansion-c09-p07-k08",
+     "designId": "C09-A07-K08",
+     "name": "Astragale à deux chutes"
+    },
+    {
+     "id": "expansion-c09-p07-k09",
+     "designId": "C09-A07-K09",
+     "name": "Embrasure de nuit de poche"
+    },
+    {
+     "id": "expansion-c09-p07-k10",
+     "designId": "C09-A07-K10",
+     "name": "Parapet des phrases croisées"
+    }
+   ]
+  },
+  {
+   "id": "expansion-c09-p08",
+   "designId": "C09-A09",
+   "skyId": "expansion-sky-09",
+   "kind": "addon",
+   "access": "premium",
+   "position": 8,
+   "displayName": "Songes des bêtes",
+   "shortDescription": "Lavande de couverture et vert tendre de mousse. Dix animaux endormis et ce qu'ils voient les yeux fermés : rien n'est savant ici, tout est inventé. Chaque dessin montre à la fois le dormeur et un morceau de son rêve.",
+   "colors": [
+    "#C4B5F5",
+    "#A8E6B0"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c09-p08-k01",
+     "designId": "C09-A09-K01",
+     "name": "Chat à la pelote de lune"
+    },
+    {
+     "id": "expansion-c09-p08-k02",
+     "designId": "C09-A09-K02",
+     "name": "Chien coureur de nuages"
+    },
+    {
+     "id": "expansion-c09-p08-k03",
+     "designId": "C09-A09-K03",
+     "name": "Poisson rouge à l'échelle"
+    },
+    {
+     "id": "expansion-c09-p08-k04",
+     "designId": "C09-A09-K04",
+     "name": "Hérisson porteur de bulles"
+    },
+    {
+     "id": "expansion-c09-p08-k05",
+     "designId": "C09-A09-K05",
+     "name": "Chouette qui rêve du jour"
+    },
+    {
+     "id": "expansion-c09-p08-k06",
+     "designId": "C09-A09-K06",
+     "name": "Escargot toutes voiles dehors"
+    },
+    {
+     "id": "expansion-c09-p08-k07",
+     "designId": "C09-A09-K07",
+     "name": "Ours au hamac d'hiver"
+    },
+    {
+     "id": "expansion-c09-p08-k08",
+     "designId": "C09-A09-K08",
+     "name": "Abeille et la fleur immense"
+    },
+    {
+     "id": "expansion-c09-p08-k09",
+     "designId": "C09-A09-K09",
+     "name": "Tortue aux petites ailes"
+    },
+    {
+     "id": "expansion-c09-p08-k10",
+     "designId": "C09-A09-K10",
+     "name": "Baleine au-dessus des toits"
+    }
+   ]
+  },
+  {
+   "id": "expansion-c09-p09",
+   "designId": "C09-A10",
+   "skyId": "expansion-sky-09",
+   "kind": "addon",
+   "access": "premium",
+   "position": 9,
+   "displayName": "Rêves éveillés",
+   "shortDescription": "Bleu de plein après-midi et jaune de craie. Les rêves que l'on fait les yeux ouverts : en classe, à l'arrêt du bus, le nez à la vitre. Tout est inventé. Chaque dessin part d'un objet très ordinaire et lui laisse une porte de sortie.",
+   "colors": [
+    "#BFD4FF",
+    "#FFE0A8"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c09-p09-k01",
+     "designId": "C09-A10-K01",
+     "name": "Fenêtre de la dernière heure"
+    },
+    {
+     "id": "expansion-c09-p09-k02",
+     "designId": "C09-A10-K02",
+     "name": "Nuage qui se prend pour un éléphant"
+    },
+    {
+     "id": "expansion-c09-p09-k03",
+     "designId": "C09-A10-K03",
+     "name": "Marge du cahier de calcul"
+    },
+    {
+     "id": "expansion-c09-p09-k04",
+     "designId": "C09-A10-K04",
+     "name": "Balançoire du plus haut point"
+    },
+    {
+     "id": "expansion-c09-p09-k05",
+     "designId": "C09-A10-K05",
+     "name": "Arrêt de l'autobus ailé"
+    },
+    {
+     "id": "expansion-c09-p09-k06",
+     "designId": "C09-A10-K06",
+     "name": "Vitre du train de province"
+    },
+    {
+     "id": "expansion-c09-p09-k07",
+     "designId": "C09-A10-K07",
+     "name": "Flaque au ciel dedans"
+    },
+    {
+     "id": "expansion-c09-p09-k08",
+     "designId": "C09-A10-K08",
+     "name": "Dormeur du pré sans sommeil"
+    },
+    {
+     "id": "expansion-c09-p09-k09",
+     "designId": "C09-A10-K09",
+     "name": "Crayon qui trace une porte"
+    },
+    {
+     "id": "expansion-c09-p09-k10",
+     "designId": "C09-A10-K10",
+     "name": "Ricochets jusqu'à l'autre rive"
+    }
+   ]
+  },
+  {
+   "id": "expansion-c09-p10",
+   "designId": "C09-A08",
+   "skyId": "expansion-sky-09",
+   "kind": "addon",
+   "access": "premium",
+   "position": 10,
+   "displayName": "Rêves oubliés",
+   "shortDescription": "Brume de lait, violet de lavande fanée et minces points d'ambre comme des marques d'objets oubliés. Le dessin final de l'aventure n'est pas le plus grand : il laisse une place vide au prochain rêve.",
+   "colors": [
+    "#C9CFFB",
+    "#EAD2A8"
+   ],
+   "questsPerConstellation": 10,
+   "constellations": [
+    {
+     "id": "expansion-c09-p10-k01",
+     "designId": "C09-A08-K01",
+     "name": "Rêve oublié"
+    },
+    {
+     "id": "expansion-c09-p10-k02",
+     "designId": "C09-A08-K02",
+     "name": "Temps suspendu"
+    },
+    {
+     "id": "expansion-c09-p10-k03",
+     "designId": "C09-A08-K03",
+     "name": "Flacon du matin ancien"
+    },
+    {
+     "id": "expansion-c09-p10-k04",
+     "designId": "C09-A08-K04",
+     "name": "Carte postale sans ville"
+    },
+    {
+     "id": "expansion-c09-p10-k05",
+     "designId": "C09-A08-K05",
+     "name": "Draisienne de l'aube"
+    },
+    {
+     "id": "expansion-c09-p10-k06",
+     "designId": "C09-A08-K06",
+     "name": "Nid du vanneau lointain"
+    },
+    {
+     "id": "expansion-c09-p10-k07",
+     "designId": "C09-A08-K07",
+     "name": "Clavier qui perd un nom"
+    },
+    {
+     "id": "expansion-c09-p10-k08",
+     "designId": "C09-A08-K08",
+     "name": "Parasol de la cour vide"
+    },
+    {
+     "id": "expansion-c09-p10-k09",
+     "designId": "C09-A08-K09",
+     "name": "Pinceau à deux derniers traits"
+    },
+    {
+     "id": "expansion-c09-p10-k10",
+     "designId": "C09-A08-K10",
+     "name": "Fil de retour"
+    }
+   ]
+  }
+ ]
+}

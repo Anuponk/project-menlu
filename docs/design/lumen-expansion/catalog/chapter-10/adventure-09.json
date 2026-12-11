@@ -1,0 +1,210 @@
+{
+  "title": "La Mémoire",
+  "identity": "Or de vieux papier et ivoire de drap. Avant la dernière lumière, le ciel range ce qu'il veut garder : des objets de rien, un nœud, des billes, une marque au crayon sur une porte. Tout est inventé. Chaque dessin tient dans une main et contient plus grand que lui.",
+  "colors": [
+    "#E6C98A",
+    "#F6E7C8"
+  ],
+  "constellations": [
+    {
+      "name": "Le Nœud au mouchoir",
+      "latin": "Nodus Sudarii",
+      "summary": "Un mouchoir noué pour ne pas oublier quelque chose, on ne sait plus quoi.",
+      "visual": "Carré de tissu drapé à deux plis, initiale en losange, coin resserré par un nœud rond d'où pendent deux pointes.",
+      "region": "Poche du Tablier",
+      "star": "Cœur du Nœud",
+      "legend": "La vieille Honorine faisait un nœud à son mouchoir pour chaque chose à ne pas oublier. À la fin de sa vie, le mouchoir n'était plus qu'une grappe de nœuds, et elle ne savait plus ce que chacun voulait dire. Elle ne les défaisait pas pour autant. Le soir, elle les faisait rouler entre ses doigts, un par un, comme on égrène. Celui-ci était peut-être un anniversaire. Celui-là, du pain. Peu importait. Elle disait que l'oubli n'emporte que les détails, et que le nœud, lui, garde qu'on a tenu à quelque chose.",
+      "trivia": "Dans ce ciel inventé, un nœud de mouchoir pèse exactement le poids de ce qu'il retient. Les plus légers sont les promesses ; les plus lourds, les prénoms.",
+      "anecdote": "Anecdote imaginaire : le dernier nœud d'Honorine était si serré que personne n'a voulu l'ouvrir.",
+      "alt": "Carré de tissu drapé à deux plis, initiale en losange, coin resserré par un nœud rond d'où pendent deux pointes.",
+      "paths": "M14 20 L70 14 L86 58 L60 66 M14 20 L24 70 L50 66 M50 66 Q46 75 54 77 Q64 76 60 66 M52 77 L44 94 L55 89 M58 76 L68 93 L61 88 M30 30 L48 60 M62 24 L58 58 M40 38 L44 42 L40 46 L36 42 Z",
+      "focus": [
+        54,
+        77
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Bocal aux billes",
+      "latin": "Vas Globulorum",
+      "summary": "Un bocal où dorment des billes gagnées il y a très longtemps.",
+      "visual": "Bocal à épaules rondes et couvercle plat contenant quatre billes dont une marquée d'un arc, cinquième bille posée dehors à droite.",
+      "region": "Étagère du Haut de l'Armoire",
+      "star": "Bille du Dessus",
+      "legend": "Dans le bocal, il y avait quarante billes, et le grand-père savait d'où venait chacune. La bleue, gagnée à Marcel, sous le préau, un jour de pluie. L'agate, échangée contre un canif. La toute petite, trouvée dans le sable. Il ne se rappelait plus ce qu'il avait mangé la veille, mais il se rappelait Marcel. Son petit-fils demanda s'il pouvait jouer avec. Le grand-père hésita, puis renversa le bocal sur le tapis. Il en perdit six, cet après-midi-là, sous le préau du salon. Il dit que c'était de bonne guerre.",
+      "trivia": "Dans ce ciel inventé, les billes gardent la chaleur de la dernière main qui les a lancées. On reconnaît ainsi, au toucher, celles qui n'ont pas joué depuis longtemps.",
+      "anecdote": "Anecdote imaginaire : la bleue de Marcel a changé de propriétaire, mais pas de nom.",
+      "alt": "Bocal à épaules rondes et couvercle plat contenant quatre billes dont une marquée d'un arc, cinquième bille posée dehors à droite.",
+      "paths": "M28 14 L72 14 L72 20 L28 20 Z M32 20 L32 28 Q20 34 20 48 L20 82 Q20 92 30 92 L70 92 Q80 92 80 82 L80 48 Q80 34 68 28 L68 20 M29 80 Q29 73 36 73 Q43 73 43 80 Q43 87 36 87 Q29 87 29 80 Z M47 82 Q47 75 54 75 Q61 75 61 82 Q61 89 54 89 Q47 89 47 82 Z M62 74 Q62 68 68 68 Q74 68 74 74 Q74 80 68 80 Q62 80 62 74 Z M40 65 Q40 59 46 59 Q52 59 52 65 Q52 71 46 71 Q40 71 40 65 Z M43 65 Q46 62 49 65 M86 87 Q86 82 91 82 Q96 82 96 87 Q96 92 91 92 Q86 92 86 87 Z",
+      "focus": [
+        46,
+        59
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "L'Album aux deux images",
+      "latin": "Liber Imaginum",
+      "summary": "Un album ouvert sur deux photographies, et deux lignes écrites dessous.",
+      "visual": "Album ouvert aux pages légèrement relevées, à gauche une image de maison, à droite une image avec un soleil en losange et deux silhouettes, légende sous chacune.",
+      "region": "Tiroir du Buffet",
+      "star": "Faîte de la Maison",
+      "legend": "Il ne restait dans l'album que deux photographies. Les autres s'étaient perdues dans les déménagements. Sur la première, une maison. Sur la seconde, deux personnes au soleil, trop petites pour qu'on les reconnaisse. La famille se disputait depuis toujours pour savoir qui c'était. Chacun y voyait les siens : ses parents, ses grands-parents, lui-même enfant. Une cousine proposa de faire agrandir l'image, pour en avoir le cœur net. Personne ne voulut. On comprit qu'il valait mieux une photographie où tout le monde pouvait se trouver.",
+      "trivia": "Dans ce ciel inventé, une photographie pâlit un peu chaque fois qu'on la regarde sans tendresse, et reprend ses contrastes dans le cas contraire.",
+      "anecdote": "Anecdote imaginaire : sous la seconde image, quelqu'un a écrit « nous », et rien d'autre.",
+      "alt": "Album ouvert aux pages légèrement relevées, à gauche une image de maison, à droite une image avec un soleil en losange et deux silhouettes, légende sous chacune.",
+      "paths": "M6 26 L50 30 L94 26 L94 80 L50 84 L6 80 Z M50 30 L50 84 M14 38 L40 40 L40 62 L14 60 Z M20 57 L20 49 L27 43 L34 49 L34 58 M60 40 L86 38 L86 60 L60 62 Z M78 42 L81 46 L78 50 L75 46 Z M66 59 L66 50 M71 59 L71 52 M16 70 L36 71 M62 71 L84 70",
+      "focus": [
+        27,
+        43
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Souche qui repousse",
+      "latin": "Stirps Renascens",
+      "summary": "Une souche dont on peut compter les années, et d'où sort une feuille neuve.",
+      "visual": "Souche vue de trois quarts, dessus ovale marqué de deux cernes, flancs à deux stries, racines écartées et jeune pousse à une feuille sur le bord droit.",
+      "region": "Lisière des Arbres Comptés",
+      "star": "Feuille Nouvelle",
+      "legend": "Quand on coupa le vieux chêne, les enfants vinrent compter ses cernes. Il y en avait cent douze. Le bûcheron leur montra les années maigres, serrées, et les années de pluie, larges comme un doigt. Il posa l'ongle sur l'été de la grande sécheresse, puis sur l'hiver où son propre père était né. Tout y était écrit, sans un mot. Un enfant demanda où s'inscrirait l'année en cours, maintenant. Le bûcheron ne sut pas répondre. Au printemps, la souche répondit pour lui : elle fit une feuille.",
+      "trivia": "Dans ce ciel inventé, les arbres n'écrivent que ce qu'ils ont vécu eux-mêmes. Leurs cernes ne contiennent ni rumeurs ni ouï-dire.",
+      "anecdote": "Anecdote imaginaire : la feuille a été comptée comme le cent treizième cerne, à l'unanimité.",
+      "alt": "Souche vue de trois quarts, dessus ovale marqué de deux cernes, flancs à deux stries, racines écartées et jeune pousse à une feuille sur le bord droit.",
+      "paths": "M14 40 Q50 18 86 40 Q50 62 14 40 Z M28 40 Q50 28 72 40 Q50 52 28 40 Z M40 40 Q50 35 60 40 Q50 45 40 40 Z M14 40 L12 78 M86 40 L88 78 M12 78 L2 91 M88 78 L98 91 M12 78 Q50 93 88 78 M30 63 L30 80 M66 65 L68 81 M74 34 L76 18 M76 18 Q85 13 88 22 Q81 27 76 23",
+      "focus": [
+        76,
+        18
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Clef sous le pot de fleurs",
+      "latin": "Clavis Sub Vase",
+      "summary": "Un pot de fleurs sur un seuil, et la clef que tout le monde sait où trouver.",
+      "visual": "Pot trapézoïdal à rebord portant une tige à deux feuilles et une fleur en losange, posé sur une marche, clef à anneau rond couchée dessous.",
+      "region": "Seuil de la Maison d'Été",
+      "star": "Fleur du Pot",
+      "legend": "La clef de la maison était sous le pot de géranium. Tout le village le savait, les voleurs aussi, et personne n'était jamais entré. Ce n'était pas une cachette : c'était une confiance. Les enfants devenus grands, partis loin, mariés ailleurs, savaient qu'ils pouvaient revenir à n'importe quelle heure, soulever le pot, ouvrir. Ils ne le firent presque jamais. Mais ils y pensaient, dans les villes, les soirs difficiles. La mère, elle, changeait la terre du géranium chaque printemps, et remettait la clef bien à plat, dents vers la porte.",
+      "trivia": "Dans ce ciel inventé, une clef laissée sous un pot ne rouille pas tant que quelqu'un, quelque part, se souvient de l'endroit.",
+      "anecdote": "Anecdote imaginaire : le pot a été cassé deux fois et remplacé par le même, exactement.",
+      "alt": "Pot trapézoïdal à rebord portant une tige à deux feuilles et une fleur en losange, posé sur une marche, clef à anneau rond couchée dessous.",
+      "paths": "M26 32 L74 32 L74 40 L26 40 Z M30 40 L36 76 L64 76 L70 40 M50 32 L50 14 M50 26 L38 16 M50 22 L62 12 M50 4 L54 9 L50 14 L46 9 Z M14 76 L86 76 L86 84 L14 84 Z M18 92 Q18 88 22 88 Q26 88 26 92 Q26 96 22 96 Q18 96 18 92 Z M26 92 L48 92 M42 92 L42 97 M48 92 L48 97",
+      "focus": [
+        50,
+        4
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Les Lettres au ruban",
+      "latin": "Epistulae Vinctae",
+      "summary": "Un paquet de lettres attachées ensemble, qu'on ne relit pas mais qu'on ne jette pas.",
+      "visual": "Trois enveloppes empilées en décalé, rabat triangulaire sur celle du dessus, ruban en croix noué d'une cocarde à deux boucles, timbre carré.",
+      "region": "Fond de la Malle Bleue",
+      "star": "Nœud du Ruban",
+      "legend": "Au fond d'une malle, il y avait un paquet de lettres tenu par un ruban. La petite-fille qui le trouva voulut les lire. Elle défit le nœud. Puis elle s'arrêta. L'écriture était celle de sa grand-mère, jeune, penchée, pressée. Les lettres commençaient toutes par le même prénom, qui n'était pas celui du grand-père. Elle n'alla pas plus loin que le premier mot. Elle refit le nœud, exactement comme il était, et remit le paquet au fond. Elle sut seulement que sa grand-mère avait eu vingt ans, et cela suffisait.",
+      "trivia": "Dans ce ciel inventé, un ruban noué deux fois par des mains différentes garde les deux plis. Les lettres savent ainsi qu'on est venu, et qu'on les a laissées.",
+      "anecdote": "Anecdote imaginaire : le prénom était court, et commençait par la même lettre que le sien.",
+      "alt": "Trois enveloppes empilées en décalé, rabat triangulaire sur celle du dessus, ruban en croix noué d'une cocarde à deux boucles, timbre carré.",
+      "paths": "M10 42 L82 42 L82 86 L10 86 Z M10 42 L46 62 L82 42 M14 42 L14 35 L87 35 L87 80 L82 80 M19 35 L19 28 L92 28 L92 73 L87 73 M34 53 L34 86 M10 72 L82 72 M34 72 L24 63 L22 74 Z M34 72 L44 63 L46 74 Z M34 72 L29 83 M34 72 L40 83 M66 60 L76 60 L76 70 L66 70 Z",
+      "focus": [
+        34,
+        72
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Les Traits du chambranle",
+      "latin": "Notae Postis",
+      "summary": "Un montant de porte couvert de traits de crayon, un par anniversaire.",
+      "visual": "Montant de porte vertical marqué de cinq traits horizontaux, le plus haut terminé par un losange, enfant debout bien droit avec un livre sur la tête, sol.",
+      "region": "Porte de la Cuisine",
+      "star": "Trait le plus Haut",
+      "legend": "Sur le montant de la porte, il y avait des traits de crayon, avec des dates. Chaque année, à l'anniversaire, on posait un livre sur la tête de l'enfant et l'on tirait un trait. L'enfant trichait un peu, sur la pointe des pieds. Les traits montaient. Un jour, ils s'arrêtèrent : l'enfant était parti vivre sa vie. Quand il fallut repeindre la cuisine, le père peignit tout, les murs, le plafond, la porte. Il contourna le montant, au pinceau fin, sans rien dire. La mère fit semblant de ne pas le remarquer.",
+      "trivia": "Dans ce ciel inventé, les traits de crayon sur un chambranle continuent de monter tout seuls, d'un cheveu par an, tant que la maison est habitée.",
+      "anecdote": "Anecdote imaginaire : il y a aussi, tout en bas, un trait pour le chat, daté et contesté.",
+      "alt": "Montant de porte vertical marqué de cinq traits horizontaux, le plus haut terminé par un losange, enfant debout bien droit avec un livre sur la tête, sol.",
+      "paths": "M20 96 L20 6 L34 6 L34 96 M34 82 L46 82 M34 70 L48 70 M34 58 L44 58 M34 46 L50 46 M34 28 L46 28 M50 24 L54 28 L50 32 L46 28 Z M62 54 Q62 48 68 48 Q74 48 74 54 Q74 60 68 60 Q62 60 62 54 Z M60 46 L76 46 M68 60 L68 80 M68 80 L62 96 M68 80 L74 96 M68 66 L60 74 M68 66 L78 72 M10 96 L92 96",
+      "focus": [
+        50,
+        24
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Coquillage à l'oreille",
+      "latin": "Concha Ad Aurem",
+      "summary": "Un coquillage qui a gardé le bruit de la mer, ou celui de quelqu'un qui écoute.",
+      "visual": "Coquillage renflé à pointe tournée vers la gauche, deux lignes de spire, ouverture ovale, deux arcs sonores en bas à droite et petite vague en bas à gauche.",
+      "region": "Rebord de la Fenêtre Nord",
+      "star": "Pointe du Coquillage",
+      "legend": "Un enfant des montagnes reçut un coquillage. On lui dit d'écouter : c'était la mer. Il n'avait jamais vu la mer. Il entendit un souffle, long, régulier, et décida que c'était cela. Il grandit, voyagea, vit enfin l'océan. Le bruit n'était pas le même. Il fut déçu une seconde, puis comprit. Ce qu'il avait écouté toute son enfance, c'était le bruit de sa propre attention, collée contre une chose creuse. Il rapporta le coquillage à la maison. Il l'écoute encore, pour entendre l'enfant.",
+      "trivia": "Dans ce ciel inventé, chaque coquillage garde un seul bruit : celui du premier qui l'a porté à son oreille. Les suivants entendent toujours quelqu'un d'autre.",
+      "anecdote": "Anecdote imaginaire : la mer, interrogée, dit ne pas reconnaître sa voix dans celui-là.",
+      "alt": "Coquillage renflé à pointe tournée vers la gauche, deux lignes de spire, ouverture ovale, deux arcs sonores en bas à droite et petite vague en bas à gauche.",
+      "paths": "M20 60 Q16 36 40 24 Q66 14 82 34 Q92 50 78 66 Q62 80 40 78 Q26 76 20 60 Z M40 24 Q47 44 34 62 M60 20 Q66 40 50 52 M52 52 Q66 46 72 58 Q62 69 52 62 Z M20 60 L7 66 M84 78 Q90 84 86 92 M90 72 Q98 83 92 95 M6 88 Q14 82 22 88 Q30 94 38 88",
+      "focus": [
+        7,
+        66
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Recette tachée",
+      "latin": "Praeceptum Maculatum",
+      "summary": "Une fiche de cuisine avec une tache ronde, et la cuillère en bois qui va avec.",
+      "visual": "Fiche rectangulaire portant un titre, trois lignes, une tache ronde et un losange dans le coin, cuillère en bois à long manche posée dessous.",
+      "region": "Tiroir aux Ficelles",
+      "star": "Coin de la Fiche",
+      "legend": "La recette du gâteau tenait sur une fiche, écrite à l'encre violette, avec une tache de beurre au milieu. La tache cachait un mot. Personne ne savait lequel : une quantité, sans doute, ou un ingrédient. Trois générations avaient fait le gâteau en devinant. Il n'était jamais deux fois le même, et toujours bon. Un neveu chimiste proposa d'analyser la fiche pour retrouver le mot. La tante la lui reprit des mains. Elle dit que le mot manquant était justement la recette : il fallait y mettre ce qu'on avait.",
+      "trivia": "Dans ce ciel inventé, une recette recopiée au propre perd un tiers de son goût. Il faut reporter aussi les taches, à la bonne place.",
+      "anecdote": "Anecdote imaginaire : la cuillère en bois est fendue, et l'on jure que cela compte.",
+      "alt": "Fiche rectangulaire portant un titre, trois lignes, une tache ronde et un losange dans le coin, cuillère en bois à long manche posée dessous.",
+      "paths": "M16 12 L84 12 L84 68 L16 68 Z M24 22 L54 22 M24 34 L76 34 M24 44 L76 44 M24 54 L56 54 M62 55 Q62 49 68 49 Q74 49 74 55 Q74 61 68 61 Q62 61 62 55 Z M74 17 L78 21 L74 25 L70 21 Z M10 86 Q10 78 20 78 Q30 78 30 86 Q30 94 20 94 Q10 94 10 86 Z M30 86 L84 86",
+      "focus": [
+        74,
+        17
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Sentier des cailloux blancs",
+      "latin": "Semita Lapillorum",
+      "summary": "Un chemin qui serpente vers une maison, balisé de petits cailloux pour le retour.",
+      "visual": "Sentier sinueux montant de bas en haut, cinq cailloux en losange posés le long, deux sapins triangulaires et petite maison à porte tout en haut à droite.",
+      "region": "Bois du Chemin Retrouvé",
+      "star": "Toit au Bout du Chemin",
+      "legend": "Quand on part, on sème des cailloux pour retrouver la route : c'est une vieille ruse. Une voyageuse, Mélisande, en sema toute sa vie. Un dans chaque ville, sur un rebord, au pied d'un banc. Elle ne revint jamais sur ses pas. À la fin, quelqu'un lui demanda à quoi avaient servi tous ces cailloux, puisqu'elle n'était pas rentrée. Elle répondit qu'ils n'étaient pas pour elle. Ils étaient pour ceux qui viendraient après, et qui auraient besoin de savoir que quelqu'un était passé par là, et que le chemin tenait.",
+      "trivia": "Dans ce ciel inventé, les cailloux blancs luisent un peu les nuits sans lune. Ils n'éclairent pas le chemin : ils le rappellent.",
+      "anecdote": "Anecdote imaginaire : le premier caillou de Mélisande est toujours sur le seuil d'où elle est partie.",
+      "alt": "Sentier sinueux montant de bas en haut, cinq cailloux en losange posés le long, deux sapins triangulaires et petite maison à porte tout en haut à droite.",
+      "paths": "M10 94 Q30 80 22 64 Q14 48 40 44 Q64 40 56 26 Q52 18 72 20 M6 82 L9 85 L6 88 L3 85 Z M32 68 L35 71 L32 74 L29 71 Z M12 52 L15 55 L12 58 L9 55 Z M50 50 L53 53 L50 56 L47 53 Z M46 26 L49 29 L46 32 L43 29 Z M72 20 L72 10 L80 3 L88 10 L88 20 Z M78 20 L78 14 L82 14 L82 20 M70 74 L78 54 L86 74 Z M78 74 L78 82 M40 86 L46 70 L52 86 Z M46 86 L46 93",
+      "focus": [
+        80,
+        3
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    }
+  ]
+}

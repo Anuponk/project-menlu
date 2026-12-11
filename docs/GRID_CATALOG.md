@@ -224,13 +224,186 @@ The 22 replacements (11 per size) were selected from 1,970 candidates. The 7x7 r
 
 ## Pedagogical topology validation (#57)
 
-The opening catalogue data is unchanged. Its existing center singleton and connected territories already produce the requested lesson: forced placements (2,2), (4,3), (3,0), (0,1), (1,4), after real row/column/adjacency/territory eliminations. `scripts/learning-tests.mjs` verifies each placement has exactly one remaining candidate in its territory, and the full catalogue audit still checks mathematical uniqueness and explainable proof replay. The second Guardian reserves adjacent cells (4,0) and (4,1) to introduce the real drag gesture.
+The opening catalogue data is unchanged. Its existing center singleton and connected territories already produce the requested lesson: forced placements (2,2), (4,3), (3,0), (0,1), (1,4), after real row/column/adjacency/territory eliminations. `scripts/learning-tests.mjs` verifies each placement has exactly one remaining candidate in its territory, and the full catalogue audit still checks mathematical uniqueness and explainable proof replay. The second Guardian reserves adjacent cells (4,0) and (4,1) to introduce the real drag gesture, right after the other cells of its row (#1241 order: row, column, corners, territory).
 
 ## Diverse offline candidates (#340)
 
 `node scripts/generate-diverse-grids.mjs --size 8 --family serpentine --count 5 --seed 340 --attempts 10000 --out /tmp/lumen-candidates.json` proposes **new** candidates without touching `CAT` or saved progress. Supported experimental profiles: `classic`, `serpentine`, `mosaic`, `balanced`, `hybrid`. Use `--minimum-score` to filter by explainable proof score. The output contains reproducible source seed, unique puzzles, proof-derived metadata, geometry metrics and a shortfall field. Nonzero exit on shortfall. These are **candidates, not automatically published quests**; reviewers must still visually inspect them and schedule them through the catalogue contract. Scores are heuristics, not calibrated human difficulty or measured chain depth. Avoid making a claim about Expert difficulty from score alone.
 
 Run `node scripts/generate-diverse-grids-tests.mjs` as a dedicated check and then the full quality gate before integrating content. Generated JSON never overwrites campaign grids. A later enhancement should model dependency chains, catalogue-level similarity and empirical player calibration.
+## Catalogue-level similarity (#1175)
+
+`scripts/grid-similarity.mjs` is the catalogue-level similarity called for at the
+end of the #340 section. It keeps the canonical D4 signature (`canonicalSignature`
+returns the same value as `signature()` in `generate-diverse-grids.mjs`) and adds a
+comparison of two same-size grids after the best alignment among the eight square
+symmetries and the best one-to-one pairing of territories, so that colours and
+identifiers carry no weight. `compareGrids` reports the number of cells that would
+have to change territory, the guardians standing on the same cell and the
+similarity of the logic-v1 deduction profiles (techniques, deductions before the
+first Guardian, first-placement depth, longest chain) read on the canonical
+orientation, and classifies the pair as `exact`, `symmetric`, `near` or `distinct`.
+
+`SIMILARITY_THRESHOLDS` are explicit: a pair is a near-duplicate when the layout
+alone keeps 75 % of its cells, or when `0.6 × layout + 0.25 × guardians + 0.15 ×
+profile` reaches 0.75. They were placed in the gap that separates derived grids
+from independently built ones in the published 8×8 boards and apply unchanged to
+new packs, among themselves and against the Real Sky. Do not relax them to fill a
+quota.
+
+`node scripts/catalogue-diversity-audit.mjs` compares every pair of the canonical
+catalogue (about 25 s, offline, read-only); `--write` refreshes the
+[baseline report](validation/catalogue-diversity-1175.md) and its JSON. The Real
+Sky is the reference and is **not** modified: 54 grids are a rotation or mirror of
+another one (all in Adventures 1–3), 697 of 880 have at least one near-duplicate
+and 183 have none. The former "six cells between signatures" check (#640)
+compared relabelled signatures position by position and let 578 pairs closer than
+six cells through. `node scripts/grid-similarity-tests.mjs` covers mirrors,
+rotations, recolouring, a moved boundary and the committed baseline.
+
+## Independent lineages and the Abysses pilot (#1175)
+
+The #640 search reached high logic-v1 scores by mutating a shared pool of parent
+grids, which is where the near-duplicates of Adventures 5–9 come from.
+`scripts/independent-grid-builder.mjs` (`lumen-independent-builder-v1`) builds
+**one grid per lineage** instead: a random layout from one of the five #340 growth
+profiles, repaired to a single solution (`makeUnique` moves a cell of a rival
+solution into a neighbouring territory, which puts two of its Guardians together),
+then shaped alone, one boundary cell at a time, towards a target score. A move is
+kept only when the grid stays **finishable by deduction alone**: `hintSolvable` is
+the fixed point of the rules `proofEngine` explains (single remaining cell, a
+territory confined to one line, two or three territories confined to as many
+lines). Those eliminations are sound, so reaching a full placement also proves the
+solution unique; no speculative placement or contradiction branch is ever used.
+The check agrees with a real `proofEngine` replay on every tested grid and the
+pipeline still replays the real engine and recounts solutions on each retained
+grid. Scores are read under the territory names the grid is stored with, because
+the logic-v1 replay scans territories in name order. Each family caps how far one
+territory may spread so that silhouettes differ.
+
+`scripts/chapter-ii-pilot.mjs` fills the 10 × 10 slots of an adventure in play
+order. Each slot has a target score: the #640 constellation pacing (opening, peak,
+relief, final peak) around the adventure's level (150 for Adventure 10, +5 per
+adventure), with a zigzag between constellations; nothing is sorted globally.
+Targets stop at 215 (`peakCeiling`): the typical level keeps rising to 195 in
+Adventure 19, but peaks no longer climb to 241, which 8×8 grids finished by
+deduction alone almost never reach. Adventure 10 has no target above 196, so the
+committed pilot is unchanged. A
+candidate is rejected when it misses its target by more than 5 points, reuses a
+Guardian layout of the adventure (up to symmetry), is not `distinct` from a Real
+Sky grid or from a retained grid under the unchanged `SIMILARITY_THRESHOLDS`, or
+scores 0.6 or more against a quest of its constellation or the previous quest.
+Seeds derive from the plan seed, the adventure, the slot and the attempt, so a
+slot can be rebuilt alone. The output is a candidate file and a report; the
+catalogue, published IDs and saves are never written.
+## Dry run at the scale of the chapter (#1175, Jalon 2 point 6)
+
+The [dry run report](validation/chapter-ii-dry-run.md)
+(`scripts/generated/chapter-ii/dry-run-1000.json`, status
+`candidate-not-published`) holds the ten adventures 10 to 19 built in one pass,
+about 75 minutes on one core: 1,000 8×8 candidates from 3,123 lineages, each with
+one solution and finished by deduction alone, no symmetric copy and no
+near-duplicate among them or against the 880 Real Sky grids. The median rises at
+every adventure, from 149.75 to 193.75, with 17 to 19 measured reliefs per
+adventure. Its first adventure is the committed pilot, grid for grid.
+
+What the first pass with the original plan (peaks up to 241, 40 attempts per
+slot) showed, and what was changed:
+
+| | Peaks up to 241 | Peaks capped at 215 |
+|---|---|---|
+| Retained | 997 of 1,000 | 1,000 of 1,000 |
+| Duration | 2 h 13 | 1 h 15 |
+| Adventure 19 alone | 99 grids, 39 min | 100 grids, 14 min |
+| Lineages missing their target | 1,574 | 1,376 |
+
+The bottleneck was never diversity (68 and 66 rejections for closeness) but the highest targets: a slot at 210 or more needs 8 attempts on average
+against 1.7 below 170. One peak slot of Adventure 18 was only reached at the 55th
+attempt, so `attemptsPerSlot` is 80. Guardian layouts are unique within an
+adventure, not across the chapter: 528 different layouts for 1,000 grids.
+
+These candidates are not a catalogue: IDs are slot labels, nothing is published.
+Human play of rise → peak → relief sequences was the acceptance step planned before
+any integration; the owner asked for the integration on 4 December 2026 (below).
+
+### Integration and publication (#1175)
+
+`node scripts/build-chapter-ii-grids.mjs` turns these 1,000 candidates into
+`content/generated/chapter-ii-grids.json`, one quest per line, with
+the final identities: `pack-imaginary-adventure-NN-qXXX` (XXX from 001 to 100 in
+play order), on the staged adventures and constellations
+(`imaginary-aNN-cNN`, ten quests each). `src/campaign/chapter-ii-grids.js` exposes
+them as `CHAPTER_II_STAGING_QUESTS` and refuses a file that does not match the
+catalogue description. Since the publication (4 December 2026, catalogue revision
+5) the game imports them: they are the grids of the 1,000 quests of Chapter II, and
+`docs/validation/catalogue-diversity-1175.md` audits the 1,880 published grids
+together.
+
+`chapter-ii-grids-tests.mjs` checks all 1,000 grids again, independently of the run
+that produced them: one solution, finished by deduction alone with no forced branch,
+replayed by the game's proof engine, measured level equal to the stored one, no copy
+(even turned or mirrored) among them or of a Real Sky grid.
+
+Left for publication, each needing its own decision: published ordinals and catalogue
+revision, server contracts and access.
+
+Difficulty label (owner decision, 4 December 2026): the Imaginary Sky is read on its
+own scale, calibrated on these 1,000 grids, because the Real Sky cut-offs (133.5,
+140, 149.25) would name 756 of them « Maître ». Same measured score, three labels:
+« Difficile » below 155 (301 grids), « Expert » from 155 (339), « Maître » from 185
+(360). The first adventure holds 57 / 33 / 10 of them, the last 8 / 32 / 60. The
+scale follows the sky (`CHAPTER_II_DIFFICULTY_THRESHOLDS`,
+`qualifyDifficulty` on `imaginary-adventure-*` packs), never one adventure; the
+Real Sky is unchanged.
+
+Access (owner decision, same day): no new shop product; the chapter is included in
+Premium.
+
+## Larger formats tried, not adopted (#1175, Jalon 2 point 5)
+
+8×8 is the largest published format. `scripts/chapter-ii-format-trial.mjs` builds
+15 independent grids per size (8×8, 9×9, 10×10) for three targets of the Chapter
+II plan (150, 195, 235) with the same builder and the same independent checks as
+the pilot; the result is in the
+[format trial report](validation/chapter-ii-format-trial.md)
+(`scripts/generated/chapter-ii/format-trial.json`, status `trial-not-published`).
+
+- The solver, the fast deduction check and the game's proof engine handle 9×9 and
+  10×10 unchanged: no grid reached by the builder was refused by the proof replay.
+- Size is not difficulty: at 150 and 195 the three formats reach the target about
+  as often. Only the highest target separates them (235: 0, 1 and 4 grids out of
+  15), so a larger board mainly makes the planned peaks reachable.
+- A proof always takes one step per cell, so the same logical score costs 27 %
+  more marks at 9×9 and 56 % more at 10×10.
+- The board has nine territory colours: 9×9 fits, a tenth territory would reuse a
+  colour, so 10×10 needs an interface change before it can be considered.
+- On short screens the board is limited by the height. Measured cell sides run
+  from 22.9 px (320×568) to 49 px (412×915) at 8×8, and are 11 % smaller at 9×9
+  and 20 % smaller at 10×10.
+
+Owner decision (2 December 2026): Chapter II stays 8×8 and its peaks are lowered
+instead (`peakCeiling`, above). 9×9 remains available to the tooling for a later
+chapter; its measured case was limited to the peaks of the last adventures, at
+the cost of smaller cells on short phones.
+
+An attempt to widen silhouettes by capping the share of the largest territory was
+measured and dropped: with a cap of 20 % applied to the starting layout, 14 of 15
+lineages found no start that deduction alone can finish. Even layouts leave too
+few forced cells for this rule set, which is why `équilibrée` grids stay rare.
+
+The committed [Abysses pilot](validation/chapter-ii-abysses-pilot.md)
+(`scripts/generated/chapter-ii/abysses-pilot.json`, status
+`candidate-not-published`) holds 100 8×8 candidates built in under five minutes
+from 198 lineages: no symmetric copy, no near-duplicate among them or against the
+880 Real Sky grids, 100 different Guardian layouts, median score 149.75 (93.5 to
+200.5) and 19 measured reliefs after a peak. Its IDs are slot labels, not catalogue
+identities. Human play of a few rise → peak → relief sequences remains a separate
+acceptance step, as does the choice of the chapter's starting level.
+
+Formats: published boards stop at 8×8; `TERRITORY_COLORS` holds nine colours, so
+9×9 is the largest size the board can currently colour and 10×10 would first need
+a tenth colour. Larger formats are not retained here.
+
 ## Aventure 5 — candidat de publication (#598 / #599)
 
 « Les chemins du firmament » ajoute 100 quêtes canoniques, numérotées 401–500,
@@ -252,3 +425,97 @@ La migration candidate `20261104191554_adventure_05_catalogue.sql` ajoute les
 profils, droits, badges ou monnaie. Sa préparation n’autorise pas son activation.
 La publication exige CI, recette, décision serveur distincte et read-back du
 déploiement ; ne pas annoncer l’aventure disponible sur la seule génération.
+
+## Petite Ourse : remplacement ciblé en révision 3 (#1226)
+
+Livraison versionnée : appliquer la migration avant de fusionner le client, après validation sur une base de test et précontrôles en lecture seule. Seules les dix quêtes de la Petite Ourse (871–880) changent
+de plateau. Les mêmes identifiants, ordre, accès, récompenses et badges acquis
+sont conservés ; aucun reset ni backfill joueur. Les dix placements de
+gardiens sont distincts même après rotation ou miroir, les profils de déduction
+diffèrent et les niveaux Maître suivent une progression avec respirations.
+`petite-ourse-grids-v3.json` conserve les identifiants des grilles, les preuves,
+les familles du générateur et les graines choisies. `petite-ourse-grid-tests.mjs`
+vérifie ces propriétés et reconstitue les deux versions sans serveur.
+
+La révision 2 reste disponible pour les défis et les grilles du jour qui la
+référencent. Le bilan conserve un seul record personnel pour la Petite Ourse :
+le chrono acquis reste le record tant qu’un rejeu ne fait pas mieux. Les
+badges restent acquis. Le serveur conserve les temps officiels par version,
+sans les recopier dans le classement de la nouvelle grille.
+
+La migration `20261204223000_petite_ourse_grid_v3_1226.sql` ne réécrit aucun
+profil ni score. Elle accepte une projection 2 strictement inchangée lors d’une
+synchronisation. Les commandes v2 en attente restent rejouables si leur identité
+et leurs faits portent la même révision. Un ancien départ classé déjà validé peut
+se terminer sur la révision 2 ; les nouveaux départs classés utilisent la
+révision 3. Pour les totaux de constellation et d’aventure, on classe chaque
+révision séparément et conserve la meilleure contribution par quête, sans
+comparer ni recopier les temps des deux grilles. Le contrôle transactionnel
+annule l’activation si les points existants changent pendant la bascule.
+
+Avant publication, valider la sauvegarde et le rejeu avec un profil historique
+sur une base isolée, relire les comptes et révisions en lecture seule, appliquer
+la migration puis vérifier la version web exacte. Ne jamais utiliser
+`reset_replaced_quests`. En cas de retour arrière, garder les deux preuves et ne
+pas repasser les règles en 2 tant que des retours de parties v3 peuvent arriver.
+
+Les fixtures historiques de la migration mixte (`--changed-only`) et les
+scores de comparaison enregistrés du pilote des Abysses restent épinglés à
+la révision 2. Les tests de la Petite Ourse valident séparément la révision 3
+et la résolution des anciens liens ; aucune assertion n’est supprimée.
+
+## Ciel réel : remplacement ciblé en révision 4 (#1229)
+
+Ce lot remplace 16 grilles : Lyre (Q2, Q3, Q4, Q7), Gémeaux (Q3, Q4, Q6–Q8)
+et Poisson austral (Q1, Q4–Q9). La sélection couvre 48 paires d’origine qui
+avaient les mêmes placements de Gardiens à symétrie près et des territoires
+proches. Aucun autre plateau ne change ; les anciennes versions (0 ou 2)
+restent accessibles pour les défis et les grilles du jour existants.
+
+`node scripts/real-sky-diversity-independent-proof.mjs` recompte les solutions,
+puis rejoue les déductions du jeu sans essai. `node scripts/real-sky-diversity-lot-1-tests.mjs`
+vérifie la portée, le maintien des anciens liens et chronos, l’unicité par
+symétrie et les 48 paires éliminées. Les tailles, numéros, droits, progression,
+récompenses, badges et niveaux affichés des quêtes historiques sont préservés.
+
+La validation de la Petite Ourse #1226 précède la migration version 4.
+Appliquer `20261205001500_targeted_real_sky_grid_v4_1229.sql` avec la CI
+verte avant fusion et contrôle du déploiement. Conserver les anciens chronos
+sous leur révision et sans les comparer aux nouveaux. Aucun reset. Voir
+[le contrat de sauvegarde](DATA_AND_ARCHITECTURE.md#targeted-real-sky-revision-4-1229).
+
+## Candidate grids of chapters III to X (#1267)
+
+`scripts/expansion-grids.mjs` applies the same builder, the same slot pacing and the
+same unchanged `SIMILARITY_THRESHOLDS` to eight more chapters: 10 adventures of 100
+grids each, 8,000 grids, all 8×8. Adventures are numbered after Chapter II (20 to 99)
+and quest identifiers read `expansion-cNN-pNN-kNN-qNN`. The plan seed is 1249.
+
+Each chapter opens one point above the previous opening (150 for Chapter III, 157 for
+Chapter X) and climbs 4.5 points per adventure, so a new chapter starts lower than the
+previous one ended and the last adventure of Chapter X is the highest of the game
+(197.5). Peaks stop at 215 as in Chapter II.
+
+- `warm --cache DIR` builds the lineages of every adventure in parallel processes and
+  stores them in an append-only cache outside the repository. A cached lineage is the
+  exact answer of the builder for its arguments, so a cached run retains the same grids.
+- `generate --chapter N --cache DIR` fills the positions in play order and writes one
+  file per adventure under `scripts/generated/expansion/chapter-NN/`. It resumes at the
+  first missing file. A chapter needs every earlier chapter complete, because each grid
+  is compared with all published grids and all earlier candidates. A file built under
+  another plan is refused, never reused.
+- `audit --chapter N [--deep]` reads the files only and proves every grid again: shape,
+  identifier, seed, one solution, a full replay by the game's proof engine, recomputed
+  score against the target, and no grid equal to another under the eight symmetries.
+  `--deep` compares every pair again. Exit code 3 on any problem.
+- `report --chapter N` runs the audit and writes
+  `docs/validation/expansion-grids/chapter-NN.md` and `.json`.
+- `status` prints what is on disk.
+
+`scripts/build-expansion-grids.mjs --chapter N` then turns a complete, audited chapter into
+`content/generated/expansion/chapter-NN-grids.json`: the same grids under the pack and
+constellation identities of the staged catalogue (`content/catalogue/expansion/`), marked
+`staging-only` and not imported by the game. `--check` fails if the file is out of date.
+
+Every file carries `status: candidate-not-published`. The catalogue, published
+identifiers, server contracts and saves are never written by this tool.

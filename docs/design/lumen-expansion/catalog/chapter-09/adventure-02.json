@@ -1,0 +1,213 @@
+{
+  "title": "Mondes impossibles",
+  "identity": "Le regard monte puis revient sur lui-même. Trames d'architecture ivoire flottant dans une encre violette, pointes de bleu électrique réservées aux raccords qui contredisent la gravité.",
+  "colors": [
+    "#BBB0FF",
+    "#74DBF5"
+  ],
+  "constellations": [
+    {
+      "name": "Escalier infini",
+      "latin": "Scala Rediens",
+      "region": "Boucle des Quatre Marches",
+      "star": "Marche Sans Niveau",
+      "summary": "Un escalier ramène le marcheur sous la semelle qu'il vient de lever.",
+      "visual": "Escalier en ruban pseudo-isométrique avec retour qui brouille la hauteur.",
+      "alt": "Quatre files de marches en dents se rejoignent autour d'un trou central en losange.",
+      "paths": "M10 55 L20 50 20 44 31 39 31 33 42 27 42 21 55 15 87 30 88 42 78 47 78 53 67 58 67 64 58 69 57 77 44 83 11 67 Z M10 55 L44 71 57 65 58 57 67 52 67 46 78 40 78 34 87 30 M44 71 L44 83 M24 53 L52 40 66 46 M55 15 L54 27 78 40",
+      "legend": "Une architecte posa le premier degré au sol et le dernier dans un endroit qu'elle ne retrouvait pas. Les habitants déménagèrent aussitôt leur marché sur le palier. On y vendait des pommes à l'aller, des poires au retour. Pour rentrer, il suffisait de dire qu'on descendait, même en posant le pied plus haut. Une fillette comprit l'astuce la première : elle tourna la face de sa montre vers le mur et compta les poignées, pas les marches.",
+      "trivia": "Le plan fictif se dessine autour d'une réserve blanche. Le quadrillage cesse à cet endroit, pour éviter de tracer l'adresse où les marches se contredisent.",
+      "anecdote": "On distingue un trait de craie à la troisième poignée.",
+      "legacyName": "Escalier infini",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        55,
+        15
+      ]
+    },
+    {
+      "name": "Île flottante",
+      "latin": "Insula Pendula",
+      "region": "Archipel Sans Ancre",
+      "star": "Racine en Suspens",
+      "summary": "Une île n'est retenue au ciel que par le souvenir d'une ancre.",
+      "visual": "Motte en pointe irrégulière, petit relief à gauche et racines pendantes.",
+      "alt": "Le rivage s'incline à droite au-dessus d'une pointe de roche profonde d'où pendent deux racines.",
+      "paths": "M12 43 Q22 40 29 32 L38 35 45 23 54 28 62 34 75 32 91 37 94 43 84 47 75 58 65 56 60 68 48 73 43 84 36 73 29 67 27 57 18 53 Z M15 44 L42 47 64 44 88 43 M42 47 L44 63 48 73 M58 71 Q67 74 66 84 L70 92 M34 70 L29 82 35 87 M67 36 L72 25 78 35",
+      "legend": "L'île avait déchiré trop de filets en restant au fond de la mer. Personne n'avait trouvé comment la retenir, jusqu'à ce qu'on la laisse partir. Une seule femme garda son vieux bateau et attendit que l'herbe se plie au-dessus des toits. Par temps calme l'île lui jetait des pommes de terre, qu'elle remettait au-dessus d'elle dans un panier. C'est pour cette ficelle suspendue que les cartes dessinent encore un mouillage là-haut.",
+      "trivia": "Dans l'archipel imaginaire, les îles s'alourdissent quand elles oublient leur nom. Les enfants le chantent du coude de la rivière jusqu'à ce qu'elles se remettent à flotter.",
+      "anecdote": "Le mouillage s'appelait Retour, d'après le bateau de la femme.",
+      "legacyName": "Île flottante",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        49,
+        73
+      ]
+    },
+    {
+      "name": "Jardin inversé",
+      "latin": "Hortus Inversus",
+      "region": "Verrière du Dessous",
+      "star": "Bulbe d'En Haut",
+      "summary": "Les tulipes s'ouvrent sous le dallage dans une terre que personne ne voit.",
+      "visual": "Arche de serre rigide au-dessus d'un bouquet aux tiges renversées.",
+      "alt": "Une verrière trapue coiffe le sol. Trois feuilles pendent à l'envers entre des tulipes aux corolles pointues.",
+      "paths": "M14 48 L19 35 31 23 47 18 60 19 75 26 86 39 90 49 14 48 M27 47 L30 36 40 26 47 18 M75 26 L71 37 73 48 M24 48 Q18 64 29 68 L34 79 41 74 44 65 34 69 29 68 M52 49 L50 65 Q45 76 52 81 L56 90 63 84 66 75 57 78 52 81 M74 51 Q83 61 74 71 L80 81 89 76 87 66 82 70 Z M38 55 L46 54 43 62",
+      "legend": "La première jardinière n'obtint que des tiges. Elle avait semé les graines dans le plafond, en croyant suivre la direction du jour. Quand elle déplaça l'arrosoir de l'autre côté des vitres, une tulipe apparut sous le bord d'une dalle. Elle s'agenouilla longtemps pour la voir. Ses petits-enfants se souviennent d'elle à l'envers dans le verre de la serre : c'était la seule image de leur grand-mère qui ne portait pas de chapeau.",
+      "trivia": "Les râteaux de cette verrière sont retournés après chaque pluie. Selon le récit, si les dents restent en l'air, les nuages prennent les allées pour de nouveaux sillons.",
+      "anecdote": "Le premier bulbe avait pris racine dans le joint d'une dalle cassée.",
+      "legacyName": "Jardin inversé",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        52,
+        81
+      ]
+    },
+    {
+      "name": "Rivière par-dessus le Pont",
+      "latin": "Flumen Supra Pontem",
+      "region": "Bifurcation des Courants",
+      "star": "Eau d'Arche",
+      "summary": "Une rivière enjambe le pont censé la franchir.",
+      "visual": "Tablier en arches sous un ruban d'eau qui serpente et change d'épaisseur.",
+      "alt": "Deux arches passent sous des berges rectilignes. Un courant surélevé dessine un S long, plus large à droite.",
+      "paths": "M8 62 L20 55 40 53 58 56 80 54 91 61 87 67 75 66 72 77 64 83 52 80 45 69 38 68 33 79 21 84 12 78 12 68 Z M20 55 L25 62 38 60 49 62 58 63 70 60 80 60 M6 45 Q24 38 33 43 Q52 48 65 30 Q73 19 92 20 L96 26 Q82 30 75 39 Q67 57 52 54 Q30 47 15 53",
+      "legend": "Le maire inaugura le pont à l'aube, pendant que la rivière dormait. Lorsqu'elle se réveilla, on entendit les cailloux bouger comme des meubles. L'eau passa par-dessus la rambarde sans mouiller les gens, courba son dos et retomba de l'autre côté. Plus tard, une petite école vint écouter le vide qui restait dans les arches. Les enseignants avaient prévu du bruit. Les enfants n'y entendirent que leurs manches, servies au vent comme des voiles.",
+      "trivia": "Une mesure de la rivière ne compte que si elle est prise en marchant dessous. Les habitants du conte notent ainsi sa hauteur avec les traces sèches de leurs parapluies.",
+      "anecdote": "Les arches sèches servent désormais d'aquarium pour des poissons imaginés.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        64,
+        83
+      ]
+    },
+    {
+      "name": "Maison aux quatre plafonds",
+      "latin": "Domus Quattuor",
+      "region": "Quartier des Coins",
+      "star": "Angle du Midi",
+      "summary": "On choisit sa pesanteur en changeant de coin dans la pièce.",
+      "visual": "Carré d'architecture vu de biais, portes inclinées dans quatre sens.",
+      "alt": "Un contour facetté entoure quatre petits passages orientés vers les quatre bords, joints par un plancher en biais.",
+      "paths": "M10 37 L25 18 43 19 57 11 84 24 92 43 85 61 89 75 68 92 49 88 34 93 13 78 17 58 Z M25 18 L31 31 37 41 45 43 46 35 41 30 37 31 M84 24 L69 35 58 40 61 47 68 49 71 44 69 40 M89 75 L72 69 59 59 53 64 57 73 64 74 64 70 M13 78 L30 65 47 57 43 50 34 51 31 56 34 60",
+      "legend": "On donna une maison à quatre cousines. Personne ne voulait du même plafond, ce qui résolut une difficulté qu'elles avaient depuis l'enfance. Elles choisirent les quatre murs, puis installèrent une table près du coin où leurs pieds s'arrêtaient tous. Un jour la plus jeune fit tomber une tasse : chacune bondit selon sa direction. Elles rattrapèrent quatre fragments différents, qu'elles gardèrent pour savoir dans quel sens l'autre voyait la lumière.",
+      "trivia": "Le plan des cousines marque chaque plafond d'une couleur. Quand elles changent de pièce, elles emportent la couleur de leur mur sur la semelle, comme un morceau de tapis.",
+      "anecdote": "Une chaise de cette maison a ses quatre pieds dans quatre directions.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        59,
+        59
+      ]
+    },
+    {
+      "name": "Désert en bouteille",
+      "latin": "Desertum Vitreum",
+      "region": "Dune du Verre Clos",
+      "star": "Bouchon de Silence",
+      "summary": "Un désert entier se retourne dans un récipient un peu fêlé.",
+      "visual": "Bouteille penchée au col long, dune épaisse et fissure à angle aigu.",
+      "alt": "Une bouteille inclinée renferme une ligne de dunes. Une fissure angulaire fend le bord inférieur.",
+      "paths": "M54 12 L74 23 70 30 66 29 59 44 63 56 53 75 41 90 32 91 16 80 14 71 25 51 38 42 44 38 51 25 48 23 Z M50 23 L70 30 M19 71 Q32 60 42 62 Q49 62 57 55 M19 76 L29 67 33 74 43 74 45 83 41 90 M26 73 Q39 78 54 70",
+      "legend": "Un voyageur gardait dans son bagage une bouteille renversée. Ses amis crurent longtemps qu'elle contenait du thé. Quand il enleva le bouchon, un désert se leva autour de leurs chaussures ; les cactus, minuscules au départ, grattèrent bientôt la toile de la tente. Au milieu, on trouva le banc où il avait attendu jadis une personne qui n'était jamais venue. Ses amis s'assirent avec lui. Ils n'eurent plus envie de refermer la bouteille.",
+      "trivia": "Le verre du récit ne se dépoussière pas. Les grains restés dans les fissures font office de bornes pour retrouver le chemin quand on a déjà marché trop longtemps.",
+      "anecdote": "Le bouchon faisait aussi fonction de banc avant le grand dépliage.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        58,
+        22
+      ]
+    },
+    {
+      "name": "Puits vers le Solstice",
+      "latin": "Puteus Solis",
+      "region": "Faubourg de l'Été Vertical",
+      "star": "Corde Rouge",
+      "summary": "Le seau d'un puits remonte plein d'heure d'été.",
+      "visual": "Puits de pierre vu de trois quarts, treuil sous une couronne de rayons discontinus.",
+      "alt": "Un ovale de margelle soutient deux montants, un treuil et une corde verticale jusqu'au seau. Un rayon dépasse à droite.",
+      "paths": "M15 61 Q43 49 77 59 Q94 65 79 75 Q50 88 16 75 Q6 66 15 61 Z M12 71 L17 83 Q53 95 83 80 L88 69 M22 58 L22 25 28 21 82 24 82 58 M28 21 L35 15 77 18 82 24 M29 34 L49 35 57 27 63 35 76 35 M54 37 L53 62 48 66 49 72 59 73 62 66 Z M82 27 L93 20 M84 36 L96 36 M84 43 L94 49",
+      "legend": "L'hiver avançait dans le village et on attendait une lettre dont le facteur avait perdu l'adresse. Une grand-mère, fatiguée de tourner près du feu, alla au puits. Son seau remonta rempli d'une chaleur ténue qui sentait les figues. Les voisins se relayèrent jusqu'au printemps. Quand la lettre arriva, tout le monde l'avait déjà imaginée : il y avait dedans exactement la quantité de soleil qu'ils avaient laissée aux autres.",
+      "trivia": "Le puits du conte ne retient jamais l'eau mais reconnaît les saisons à la température du fer. Une corde froide descend plus doucement, même si on la lâche d'un coup.",
+      "anecdote": "Un trait au niveau du treuil indique l'ancien solstice.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        55,
+        68
+      ]
+    },
+    {
+      "name": "Mer aux coins carrés",
+      "latin": "Mare Angulare",
+      "region": "Quadrant des Récifs",
+      "star": "Crête à Angle Droit",
+      "summary": "Une seule mer se loge de travers dans un coin parfaitement carré.",
+      "visual": "Cadre polygonal incomplet, vagues orthogonales et îlot fissuré.",
+      "alt": "Deux bords en angle encadrent des lames carrées de tailles croissantes. Un îlot dessiné en zigzag ferme le coin.",
+      "paths": "M10 25 L18 25 18 34 29 34 29 43 40 43 40 51 51 51 51 63 67 63 67 70 82 70 82 82 93 82 93 91 10 91 Z M21 80 L30 80 30 71 43 71 43 84 60 84 M46 42 L61 42 61 33 70 33 70 21 79 21 79 29 89 29 89 43 77 43 77 52 63 52 M45 56 L49 59 44 65 35 64",
+      "legend": "Une mer chercha longtemps sa plage. Elle se coulait dans les vallées mais débordait toujours d'un côté, jusqu'à la découverte d'une vieille caisse vide, carrée, où on rangeait les cartes. L'eau s'y rangea à son tour. Les poissons s'habituèrent à virer aux angles. Un petit bateau, embêté de les suivre, se tailla une proue neuve dans la dernière page du cahier. Elle n'était pas droite, ce qui lui donna de l'avance.",
+      "trivia": "Dans la caisse imaginaire, les vagues comptent les angles pour savoir quand se casser. Quand l'une se trompe, les poissons redressent sa crête avant que le bois se mouille.",
+      "anecdote": "Un angle à l'intérieur du trait est chauffé par le petit bateau.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        70,
+        21
+      ]
+    },
+    {
+      "name": "Village de biais",
+      "latin": "Vicus Obliquus",
+      "region": "Versant du Fil à Plomb",
+      "star": "Fenêtre Traverse",
+      "summary": "Les toits restent droits dans un village dont toute la rue penche.",
+      "visual": "Trois façades reliées par une grande pente et par des marches à fenêtres.",
+      "alt": "Une ligne de sol descend fortement. Trois maisons restent verticales, avec des marches qui franchissent les écarts.",
+      "paths": "M7 56 L24 61 44 67 62 73 79 82 94 85 M14 57 L14 39 10 38 27 18 40 37 37 39 37 64 M20 43 L28 43 28 51 20 51 Z M43 67 L43 49 41 47 55 36 66 47 64 50 64 74 M49 53 L57 53 57 62 49 62 Z M69 77 L69 63 66 60 78 45 94 59 92 62 92 84 M77 66 L85 66 85 75 77 75 Z",
+      "legend": "Trois maisons refusèrent de s'asseoir de travers quand la colline glissa. On dut reconstruire les escaliers, mais on découvrit entre deux niveaux des marches assez larges pour servir de bancs. Les gens qui d'habitude rentraient vite y restèrent discuter jusqu'à ce que le boulanger remonte de la rivière. Une maison oublia qu'elle était debout sur une pente. Sa fenêtre s'ouvrit d'un coup vers l'épaule d'un voisin qui n'y avait jamais frappé.",
+      "trivia": "Dans le village penché, la place du marché se mesure en bancs intermédiaires plutôt qu'en mètres. Le plan du soir compte parfois une marche de plus lorsque quelqu'un s'attarde.",
+      "anecdote": "La fenêtre principale a été repeinte de l'intérieur un jour de grand vent.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        56,
+        60
+      ]
+    },
+    {
+      "name": "Caverne en plein midi",
+      "latin": "Caverna Meridiei",
+      "region": "Corniche de la Clarté",
+      "star": "Rayon Bas",
+      "summary": "Une grotte renvoie l'ombre du soleil au-dehors.",
+      "visual": "Grande ouverture taillée en facettes, chevrons clairs concentrés dans l'entrée.",
+      "alt": "Un arc rocheux entoure un passage triangulaire, avec des rayons qui pointent vers le fond et deux reflets au sol.",
+      "paths": "M7 74 L17 58 25 53 32 34 48 21 57 23 63 31 76 37 83 53 93 63 95 77 75 81 59 79 41 85 25 82 13 83 Z M27 78 L34 61 42 51 54 46 64 51 70 62 76 80 M44 65 L38 61 M57 61 L60 55 M61 73 L69 74 M43 77 L51 74 57 80",
+      "legend": "Des voyageurs vinrent se mettre à l'ombre dans cette caverne un jour trop chaud. À l'intérieur, la terre renvoyait une lumière douce, tandis que dehors le rocher gardait toute l'ombre. Ils avancèrent sans torche jusqu'à un angle d'où l'on ne voyait plus le ciel. Là, la lumière changea de côté comme une personne qui cède le passage. Aucun d'eux ne put expliquer ce salut, mais tous saluèrent à leur tour.",
+      "trivia": "Dans cette grotte inventée, le soleil laisse une enveloppe noire à l'extérieur des parois. Les petites flaques du fond ne renvoient que la lumière qu'il n'a pas emportée.",
+      "anecdote": "Le rayon principal s'interrompt au-dessus de la pierre où le groupe salua.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        59,
+        61
+      ]
+    }
+  ]
+}

@@ -9,10 +9,10 @@ LOCK="${HOME}/.lumen-cron-publish.lock"
 MODE="${1:---deploy}"
 REQUESTED_SHA="${2:-}"
 # Closed list: historical revisions may predate these public pages.
-PUBLIC_PAGES=(mentions-legales.html confidentialite.html cgv.html supprimer-compte.html decouvrir.html comment-jouer.html apprendre-constellations.html robots.txt sitemap.xml)
+PUBLIC_PAGES=(mentions-legales.html confidentialite.html cgv.html supprimer-compte.html legal-notice.html privacy-policy.html terms-of-sale.html delete-account.html decouvrir.html discover.html descubrir.html comment-jouer.html how-to-play.html como-jugar.html apprendre-constellations.html learn-constellations.html constellations/index.html constellations/en.html aviso-legal.html politica-privacidad.html condiciones-venta.html eliminar-cuenta.html aprender-constelaciones.html constellations/es.html manifest-en.webmanifest manifest-es.webmanifest robots.txt sitemap.xml)
 [[ $# -le 2 && ( "$MODE" == "--deploy" || "$MODE" == "--dry-run" ) ]] || { echo "Usage: $0 [--deploy|--dry-run] [SHA]"; exit 2; }
 [[ -z "$REQUESTED_SHA" || "$REQUESTED_SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "Invalid requested SHA" >&2; exit 2; }
-for cmd in git python3 flock cp tar mktemp curl cmp; do command -v "$cmd" >/dev/null || { echo "Missing $cmd" >&2; exit 1; }; done
+for cmd in git python3 flock cp tar mktemp curl cmp install; do command -v "$cmd" >/dev/null || { echo "Missing $cmd" >&2; exit 1; }; done
 exec 9>"$LOCK"
 if [[ -n "$REQUESTED_SHA" ]]; then
  flock -w 120 9 || { echo "Publish lock timed out" >&2; exit 1; }
@@ -135,6 +135,7 @@ if [[ ! -d "$RELEASE" ]]; then
  done
  for page in "${PUBLIC_PAGES[@]}"; do
    if git cat-file -e "$SHA:$page" 2>/dev/null; then
+     mkdir -p -- "$(dirname "$TMP/$page")"
      git show "$SHA:$page" > "$TMP/$page"
    fi
  done
@@ -147,6 +148,11 @@ if [[ ! -d "$RELEASE" ]]; then
    git cat-file -e "$SHA:$dir" || { echo "Missing verified directory $dir"; exit 1; }
    git archive "$SHA" "$dir" | tar -xf - -C "$TMP"
  done
+ # #1057: public mini-puzzle pages; older revisions omit them.
+ for dir in mini d studio; do
+   if git cat-file -e "$SHA:$dir" 2>/dev/null; then git archive "$SHA" "$dir" | tar -xf - -C "$TMP"; fi
+ done
+ rm -f -- "$TMP/content/generated/daily-schedule.json" "$TMP/content/social/"official-????-??-??.jpg
  # Stamp the immutable release version in the staged HTML only.
  # Narrow administration rewrite, independent of the root hosting configuration.
  if git cat-file -e "$SHA:admin/.htaccess" 2>/dev/null; then
@@ -198,6 +204,18 @@ for dir in src content; do
  # explicitly public 755/644 release modes rather than inheriting that mask.
  cp -Rp "$RELEASE/$dir" "$TARGET/$dir"
 done
+# #1057: the public mini-puzzle pages follow the release (absent in older ones).
+[[ ! -L "$TARGET/mini" ]] || { echo "Refusing symlinked mini" >&2; false; }
+rm -rf -- "$TARGET/mini"
+if [[ -d "$RELEASE/mini" ]]; then cp -Rp "$RELEASE/mini" "$TARGET/mini"; fi
+# Dated links and the static Studio are reviewed public assets, never server scripts.
+for dir in d studio; do
+ [[ ! -L "$TARGET/$dir" ]] || { echo "Refusing symlinked $dir" >&2; false; }
+ if [[ -d "$RELEASE/$dir" ]]; then
+  rm -rf -- "$TARGET/$dir"
+  cp -Rp "$RELEASE/$dir" "$TARGET/$dir"
+ fi
+done
 for file in index.html build-info.json sw.js manifest.webmanifest icon.svg icon-maskable.svg; do
  cp -p "$RELEASE/$file" "$TARGET/$file"
 done
@@ -208,10 +226,16 @@ if [[ -f "$RELEASE/admin/.htaccess" ]]; then
  cp -p "$RELEASE/admin/.htaccess" "$TARGET/admin/.htaccess"
 fi
 for page in "${PUBLIC_PAGES[@]}"; do
+ if [[ "$page" == */* ]]; then
+  page_dir="${page%/*}"
+  [[ ! -L "$TARGET/$page_dir" && ! -L "$TARGET/$page" ]] || { echo "Refusing symlinked public page $page" >&2; false; }
+ fi
  if [[ -f "$RELEASE/$page" ]]; then
+  if [[ "$page" == */* ]]; then install -d -m 755 "$TARGET/$page_dir"; fi
   cp -p "$RELEASE/$page" "$TARGET/$page"
  else
   rm -f -- "$TARGET/$page"
+  if [[ "$page" == */* && -d "$TARGET/$page_dir" ]]; then rmdir -- "$TARGET/$page_dir" 2>/dev/null || true; fi
  fi
 done
 # Publish DAL without deleting other applications' existing associations.
@@ -237,9 +261,20 @@ done
 if [[ -f "$RELEASE/admin/.htaccess" ]]; then
  curl -fsS --connect-timeout 5 --max-time 20 "https://lumen.nopuna.fr/admin/analytics?release=$SHA" | cmp -s - "$RELEASE/index.html"
 fi
+if [[ -f "$RELEASE/src/admin/index.html" ]]; then
+ curl -fsS --connect-timeout 5 --max-time 20 "https://lumen.nopuna.fr/admin/?release=$SHA" | cmp -s - "$RELEASE/src/admin/index.html"
+fi
+if [[ -f "$RELEASE/mini/index.html" ]]; then
+ curl -fsSL --max-redirs 2 --connect-timeout 5 --max-time 20 "https://lumen.nopuna.fr/mini/?release=$SHA" | cmp -s - "$RELEASE/mini/index.html"
+fi
 for page in "${PUBLIC_PAGES[@]}"; do
  if [[ -f "$RELEASE/$page" ]]; then
-  curl -fsS --connect-timeout 5 --max-time 20 "https://lumen.nopuna.fr/$page?release=$SHA" | cmp -s - "$RELEASE/$page"
+  if [[ "$page" == */index.html ]]; then
+   public_url="${page%/index.html}"
+   curl -fsSL --max-redirs 2 --connect-timeout 5 --max-time 20 "https://lumen.nopuna.fr/$public_url?release=$SHA" | cmp -s - "$RELEASE/$page"
+  else
+   curl -fsS --connect-timeout 5 --max-time 20 "https://lumen.nopuna.fr/$page?release=$SHA" | cmp -s - "$RELEASE/$page"
+  fi
  fi
 done
 # A broken/forbidden DAL must roll back the publication, not strand a CCT fallback.

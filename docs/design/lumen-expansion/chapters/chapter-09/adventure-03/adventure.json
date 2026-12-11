@@ -1,0 +1,23 @@
+{
+  "title": "Cauchemars",
+  "identity": "Les masses sont indiquées par des interruptions plutôt qu'un noir uniforme. Lilas orage et rose de veilleuse dessinent la menace jeune public comme un pli mal compris, qui s'ouvre durant les dernières étapes.",
+  "colors": [
+    "#AD9DFF",
+    "#FFA9BC"
+  ],
+  "constellations": [
+    "C09-A03-K01",
+    "C09-A03-K02",
+    "C09-A03-K03",
+    "C09-A03-K04",
+    "C09-A03-K05",
+    "C09-A03-K06",
+    "C09-A03-K07",
+    "C09-A03-K08",
+    "C09-A03-K09",
+    "C09-A03-K10"
+  ],
+  "id": "C09-A03",
+  "order": 3,
+  "playOrder": 3
+}

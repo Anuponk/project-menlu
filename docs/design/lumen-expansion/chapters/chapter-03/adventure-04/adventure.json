@@ -1,0 +1,23 @@
+{
+  "title": "Inventions inutiles",
+  "identity": "Vert de laboratoire, encres lilas, brides apparentes. Chaque mode d’emploi dessiné révèle la contradiction de la machine.",
+  "colors": [
+    "#b6f092",
+    "#d2acf9"
+  ],
+  "constellations": [
+    "C03-A04-K01",
+    "C03-A04-K02",
+    "C03-A04-K03",
+    "C03-A04-K04",
+    "C03-A04-K05",
+    "C03-A04-K06",
+    "C03-A04-K07",
+    "C03-A04-K08",
+    "C03-A04-K09",
+    "C03-A04-K10"
+  ],
+  "id": "C03-A04",
+  "order": 4,
+  "playOrder": 4
+}

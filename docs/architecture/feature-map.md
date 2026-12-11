@@ -1,5 +1,70 @@
 # Feature map
 
+Shipped V2 (#1109, #1115 lots 1 and 4): the V2 interface renders for every player
+from the first frame, the Video Studio preview (#1070) included; the
+`UX_V2_RELEASED` constant, the V1 branches and the local V1 test harness are gone; the former LUMEN Lab (`ui/ux-lab.js`, #1087)
+is removed from the client, while `lumen_ux_v2_access()` stays on the server for
+cached clients and the Compétition guard. `account-switch-boot.js` sets
+`data-v2-boot` on a plain cold start so the board and map stay unpainted until
+`game-screen.js::applyUxVariant` arrives in Mon ciel. `ui/v2-shell.js` (#1081 PR 1) renders the V2
+chrome: bottom bar (Jouer, Mon ciel, Défis, Social) and header kept on
+every screen, the board included (D44), bell on the social counter, Défi dot on
+Défis, sounds and « Partager Lumen » in Mon espace. Tabs reach existing screens by their ids; the board, attempts and
+saves are untouched. `game-screen.js::applyUxVariant` arrives once in Mon ciel
+after the entry context. In V2, `ui/v2-sky.js` (#1081 PR 2) replaces the Mon ciel
+overview pages and its constellation detail with one screen on every device (#1255): a chapter drop-down list (`chapterSelector`, `openChapterMenu`; in the app header through `getHeading().node`, or the first line of Mon ciel under 600 px and under the QA banner, `game-screen.js::skyChapterInHeader`; replay of the finished chapter, Premium strip and mystery chapters in its list), the adventure band (`renderSummary`, `skyPlace`; arrows across chapters, `stepAdventure`), the constellation carousel over the continuous sky (`renderCompact`, `neighbourConstellation`; three slides, five on a wide window) and the quests of the selected constellation (`renderDetail`: official time and four badge dots on the circle, `questDots`; a locked row reveals its V1 lock reason; a row clicks the hidden V1 quest card, so access guards and holds are unchanged). A locked adventure is shown in place under a « Découvrir Premium » strip that opens the shop, with its constellations as tiles (#1240). The learning tour keeps V1.
+The carousel crosses adventures and chapters without wrapping at the ends of the sky;
+a swipe on the adventure band changes adventure, anywhere else it steps the carousel.
+The quests follow a winding path whose rows adapt to the free height
+(`questJourneyShapes`, `fitQuestRows`). On a portrait touch screen up to 700 px (#1235)
+the adventure band takes its compact look. The
+portrait view uses the same quest access, record and badge projections.
+Weekly chrono ranking, Premium catch-up and closure pop-up (#1101): `daily-week.js::weekBoardState`, `v2-competition.js`, `daily-recaps.js::createWeekClosure`, server `20261130120000_daily_week_chrono_catchup_1101.sql` (see `docs/DAILY_CHALLENGE.md`).
+The V2 Défis tab (`ui/v2-competition.js`, #1101 §11) owns the in-place day/week
+selection, launch/result and expanded ranking. First gesture defers the existing
+begin request until the board is used; campaign and daily attempts keep separate
+storage. The adventure link in Mon ciel opens the existing adventure/quest flow.
+`ui/competition-ranking.js` reads bounded real-player pages through
+`lumen_competition_ranking` (adventure/quest/daily/final week); no per-player query.
+The existing review trophy uses the same paged source through an optional V2
+reader in `group-ranking.js`; V1 keeps its original reader.
+It reuses the shared podium, separates position from tied rank, and excludes podium
+and visible personal duplicates. V1 keeps its existing ranking services and Echoes.
+The V2 constellation
+detail (#1101) numbers rows 1–10, shows the local official record of the current grid
+revision and the caller's place from `lumen_my_quest_places(p_constellation)` (one
+bounded read per constellation, 5 min cache, never per row). Its two-column star
+journey keeps catalogue/keyboard order. In Mon ciel V2 (#1238), the single
+« À compléter » button hides mastered constellations and mastered quests. The quest
+list and Next Quest share `celestial-progress.js::questNeedsCompletion`. V2 notifications (`social-notifications.js`, `dismissible`) leave the
+active list when opened or swiped, without acting on their object; the bell counts
+the active ones and turns neutral at zero. Social groups its entries under headings. Mon espace uses five exclusive sections
+in `v2-shell.js`; its support row and the header shortcut open the same feedback form. The V2 game screen (`ui/v2-play.js`,
+#1081 PR 3) adds a quest line constellation / quest · Pause, labels the
+official clock and Guardians, adds « Règles » beside Contrôle guidé and moves the
+mastery line under the commands; every control clicks its V1 counterpart.
+Jouer V2 opens the existing normal quest grid directly, with local quest numbering
+in the compact header. `ui/v2-play-home.js` remains dormant in the final navigation.
+The V2 constellation detail (`ui/v2-sky.js`, #1101 §6) leads with
+the enlarged drawing, one pair of arrows (`neighbourConstellation`, crossing into the
+neighbouring accessible adventure), « Badges ⓘ » (existing `#badgeRulesModal`) and the
+« À compléter » filter. `ui/v2-play.js` now moves the V1 clock (with its speed
+countdown), guardian counter, Contrôle guidé and feedback line, by id, into the V2
+head, bar, ⋯ menu and a fixed zone under the commands (hint, mastery line, `#msg`),
+and puts them back for V1; the board component is untouched. On V2
+navigation screens the header icons (bell, Mon espace) stay fixed above them.
+`ui/v2-dismiss.js` (#1094) closes listed non full-screen V2 dialogs on a backdrop
+tap or Escape through their own close control; confirmations, unsaved input,
+results and celebrations are excluded. `ui/v2-swipe.js` (D45) maps a horizontal
+swipe to the arrows: adventure (Mon ciel, Classements), constellation (detail);
+quest-to-quest swipe in the review already exists (unchanged); never on the board. See [LUMEN V2 QA](../LUMEN_V2_QA.md). `ui/seven-days.js` (#1085) is the personal recap of Mon espace: six counts over the last seven days, read on demand from `lumen_my_seven_days`. `ui/google-direct.js` (#876) is the direct Google sign-in behind a switch that ships off: nonce, on-demand Google script, official button, late-answer guard; the redirect sign-in stays the fallback. `ui/play-invitation.js` and `ui/play-invitation-panel.js` (#1194) invite one administrator-chosen account from the Android Web to the Android application, without blocking the Web. `campaign/chapters.js` (#1175) names the skies of the content model as chapters and decides when a chapter transition is due; `campaign/chapter-ii-staging.js` holds the unpublished Chapter II for previews; `ui/chapter-celebration.js` is the transition dialog (presentation only).
+
+Google Play review #796: `game-screen.js` uses the standard catalogue
+decisions in Mon ciel and rechecks `play-review-navigation.js` before direct
+selection. The private review events and account-scoped RPC own the right.
+The attempt engine restores actual runs and keeps unstarted direct selections
+out of storage.
+
 Owned Adventure entry #783: `catalogue-access.js` scopes quest frontiers to the
 target pack; `playable-navigation.js` selects unfinished owned content;
 `extended-boundary.js` supplies the numeric runtime bound without a contiguous
@@ -23,7 +88,7 @@ or persisted gameplay state. See PRODUCT_ANALYTICS and TESTING.
 
 Maintenance #59/#60/#62: `package.json` owns locked development commands;
 `scripts/format.mjs` checks reviewed `format-scope.json` with syntax comparison.
-`ui/app-updates.js` owns registration/controller changes and manual asset refresh,
+`ui/app-updates.js` owns release detection, deferred reload and manual asset refresh,
 composed once by `game-screen.js` with the live version getter. Current topology
 heads DATA_AND_ARCHITECTURE; October counts remain historical. See TESTING.
 
@@ -57,6 +122,17 @@ to audit tooling. `attempt-engine.js` and `campaign-resume.js` reject obsolete
 active boards. Offline search, independent acceptance and distribution:
 `scripts/regenerate-logical-grids.mjs`, `logical-difficulty-tests.mjs`,
 `logical-grid-tests.mjs`; see [GRID_CATALOG](../GRID_CATALOG.md).
+
+Grid similarity #1175 (offline only): `scripts/grid-similarity.mjs` owns the
+canonical signature, the aligned comparison and the near-duplicate thresholds;
+`scripts/catalogue-diversity-audit.mjs` produces the all-pairs baseline;
+`grid-similarity-tests.mjs`. No runtime module imports them.
+
+Chapter II candidates #1175 (offline only): `scripts/independent-grid-builder.mjs`
+builds one deduction-only grid per lineage; `scripts/chapter-ii-pilot.mjs` owns the
+difficulty plan, slot filling and report; candidates live in
+`scripts/generated/chapter-ii/` and are not catalogue content;
+`chapter-ii-pilot-tests.mjs`.
 
 Support size boundary: `support-capture.js` budgets the complete current
 projection and optional checkpoints using server `jsonb::text` bytes. No profile,
@@ -99,6 +175,14 @@ hydration or a local Adventure mastery, wired in `game-screen.js::maybeClaimMast
 server `record_purchase` (service_role), `sync_purchase_entitlements`,
 `claim_mastery_unlock`; store seed from `scripts/adventure-store-seed.mjs`. See
 [PROGRESSION](../PROGRESSION.md#purchases-and-mastery-unlocks-728).
+
+Critical monitoring (#947): the independent GitHub runner checks public availability and supplies the incident state machine, which reads #398 observations. The existing analytics sync pane acknowledges incidents through the capability-gated RPC. See [critical alerts](../OBSERVABILITY_946.md#alertes-critiques-947).
+
+Health cockpit and digest (#949): `src/ui/health-cockpit.js` presents the capability-gated service view inside the existing sync pane. The o2switch mail worker uses the service-role RPC to queue the digest for the previous local day. See [cockpit and digest](../OBSERVABILITY_946.md#cockpit-de-santé-et-bilan-quotidien-949).
+
+Performance monitoring (#948): `src/analytics/performance-sampler.js` collects bounded optional timing metrics. `lumen_admin_performance_health` presents grouped comparison data, and the existing external monitor queues P1 notifications. See [performance monitoring](../OBSERVABILITY_946.md#détection-des-régressions-948).
+
+Admin activity notifications (#950): the private activity-mail queue reads verified Auth membership and the purchase ledger. The cPanel worker started by `scripts/o2switch-activity-mail.sh` dispatches the shared queue through Brevo. See [supervision](../OBSERVABILITY_946.md).
 
 Payment providers: Google Play #729 `persistence/play-billing.js` → Edge
 `lumen-play-purchase` → Google Orders API → `lumen_record_play_purchase`; Stripe web/PWA TEST #730 `persistence/stripe-checkout.js` →
@@ -278,7 +362,22 @@ snapshot, bounded scope, manual review before sharing. Procedure:
 
 Privacy entry points: `supprimer-compte.html` prepares a request only;
 Install from the presentation page (#748): `src/ui/install-request.js` (`consumeInstallRequest`, `requestedInstallCopy`) read by `game-screen.js::offerRequestedInstall`; `src/landing/install-qr.svg` is generated by `scripts/landing-qr.mjs` from the vendored encoder.
-Presentation and search (#736): `decouvrir.html` (static, no executable script, `VideoGame` JSON-LD), `comment-jouer.html` (#758, rules and a worked example of quest 1, `HowTo` JSON-LD, illustrations from `scripts/how-to-play.mjs`), `apprendre-constellations.html` (#769, learning the real figures through play, first-Adventure constellations from the catalogue, sky-finding notes), `src/landing/` (style and visuals regenerated by `scripts/landing-assets.mjs` from the real app), `robots.txt`, `sitemap.xml`, and the description and Open Graph tags in `index.html`. All are published through the closed public-page lists of `o2switch-cron-publish.sh` and `o2switch-safe-release.sh`.
+Constellation facts (#856, #853, #855): `src/campaign/constellation-facts.js`
+owns identity, sources and metrics for `src/ui/constellation-fact-dialog.js`
+(Mon ciel) and `scripts/render-constellations.mjs` (static FR/EN public guide).
+`src/ui/locales/{fr,en}/constellations.js` owns names and editorial text. The game
+loads both catalogues through the offline shell graph. Guide search filters the
+existing HTML. See [sources and editorial review](../ASTRONOMY_DATA_ATTRIBUTION.md#fiches-culturelles-des-constellations).
+
+Acquisition (#708): `analytics/acquisition.js` validates the same-origin discovery referrer and the fixed UTM pairs. `analytics/events.js` uses the existing optional event transport for invite intent and attributed quest 1. The read-only aggregate is documented in PRODUCT_ANALYTICS.
+
+Public invitation and confirmed result sharing (#779/#759): `ui/lumen-share.js` owns the public payload, image and native/copy dialog. `game-screen.js` binds the account menu and confirmed victory. The social challenge keeps its own action and opaque link.
+
+Native seasonal events and organic acquisition (#1056/#1057/#1064): campaign/seasonal-events.js supplies game labels, private push titles, Studio and posts. acquisition/daily-link.js routes dated and legacy links to the real daily with honest date states. studio/ uses the native screen on an isolated initiation grid. marketing/private-daily-plan.mjs stages the private date-to-board assignment used for the full initial JPEGs. marketing/social-posts.mjs produces captions and CSV; Meta publication remains disabled. acquisition/daily-guest.js holds the temporary receipt for optional claim into the existing rankings. The seasonal presentation itself requires no Supabase queries. See [seasonal events](../marketing/EVENEMENTS_SAISONNIERS.md).
+
+Locale foundation (#754) lives in `src/ui/i18n.js` with domain catalogues in `src/ui/locales/`. `src/ui/first-welcome.js`, `src/ui/pwa-first-open.js` and `src/ui/learning-copy.js` render onboarding from semantic keys. `src/ui/game-screen.js` uses the board catalogues for the controls, attempt prompts, cell labels and rules dialog. The public entry point, `src/main.js`, initializes the device language preference. The rules dialog can switch the translated surfaces while preserving the board. The remaining player-facing surfaces are tracked in #754. See the [locale rollout and catalogue guide](../UX_AND_VISUAL_DIRECTION.md#localisation-754).
+
+Presentation and search (#736/#754): `decouvrir.html` and `discover.html` (static FR/EN discovery with reciprocal language links, `VideoGame` JSON-LD and localized social previews), `comment-jouer.html` (#758, rules and a worked example of quest 1, `HowTo` JSON-LD, illustrations from `scripts/how-to-play.mjs`), `apprendre-constellations.html` (#769, learning the real figures through play, first-Adventure constellations from the catalogue, sky-finding notes), `src/landing/` (style and visuals regenerated by `scripts/landing-assets.mjs` from the real app), `robots.txt`, `sitemap.xml`, and the description and Open Graph tags in `index.html`. All are published through the closed public-page lists of `o2switch-cron-publish.sh` and `o2switch-safe-release.sh`.
 `mentions-legales.html` and `confidentialite.html` are explicitly unapproved
 HTML candidates, linked from `index.html`, using `src/privacy/pages.css` without
 SDK/login. Owning legal text: `docs/legal/`; vendor evidence:
@@ -287,6 +386,20 @@ Fluid onboarding (#569/#576): `ui/onboarding-preferences.js` owns local scoped
 auto choice/tip history; `game-screen.js` reuses the real coach/checkbox, existing
 `autoCrossUnlockSeen` acknowledgement and ordinary victory navigation. Quest 1
 remains constrained; quests 2–5 have optional advice. No new cloud writer.
+Mon ciel welcome (#1241): `ui/v2-sky-guide.js` owns the eligibility model, the local
+`lumenSkyWelcomeV1` marker and the inline help element; `ui/v2-sky.js::renderDetail` inserts it
+above the quest rows and highlights the real row (`guide`/`renderGuide` options, `focusGuide`);
+`game-screen.js` (`currentSkyGuide`, `leaveSkyGuideFor`, `replaySkyGuide`) wires « Passer », quest
+launch, the Jouer tab, the badges-hint suppression and « Revoir l’accueil de Mon ciel » in Aide. Recette #1241: `skyGuideTarget` picks the next playable quest (ready or behind the account wall), `skyKnownAtBoot` reads the swipe hint before the first draw, and `skyGuideClosedThisVisit` holds the badges hint until the next visit. Recette du 11/12/2026 : `replaySkyGuide` navigates to the quest it names — `v2-sky.js::showConstellation` positions Mon ciel on the constellation of the next quest (chapter and adventure follow from it, filter untouched, no quest opened) and `focusGuide` adds the full quest list for the replay.
+« Compléter mon ciel » (#1303): `ui/celestial-progress.js::firstQuestToPerfect` picks the first
+solved quest lacking a badge in the open sky; `ui/chapter-ending.js` (`completeSky` →
+`labels.complete`) and `ui/chapter-celebration.js` (`.chapter-complete`, `onComplete`) offer it
+after every chapter and in a replay; `ui/v2-sky.js` (`completeFrom`, `completing`,
+`endCompletion`, `#v2FilterHelp`) turns « À compléter » on, explains it and highlights the real
+quest button without opening it; `game-screen.js` (`skyCompletionTarget`,
+`showChapterTransition`) wires both. Separate from the welcome help of #1241.
+`game/learning.js::learningStep` applies the row → column → corners → territory order to every
+Guardian (`EXCLUSION_ORDER`, step `group`); `ui/learning-copy.js` maps groups to `learning.next*`.
 
 Hydration #536: `cloud-profile.js` fixed-domain/stage diagnostic helpers retain
 wallet refusals separately from partial reward recovery. The game-screen hook
@@ -342,6 +455,7 @@ content size plus CSS square-board budgets in `styles.css`.
 |---|---|---|
 | Browser dependencies | `src/vendor/`; `content/legal/browser-dependencies.json`; `scripts/browser-dependency-tests.mjs` | Exact local SDK/QR assets and hashes/license copies; no CDN scripts at startup. Updates documented in vendor README; Families review remains open |
 | Play preparation / privacy | `src/analytics/events.js`: `analyticsAllowed`; `src/privacy/account-deletion.js`; `supprimer-compte.html`; `scripts/play-readiness.mjs`; `content/legal/publisher.json` | Optional product analytics defaults off; user explicitly sends a prepared deletion-request email. No automatic deletion or Play submission. Evidence and open gates in `docs/PLAY_STORE_READINESS.md` |
+| Android closed-test delivery | `.github/workflows/android-signed-aab.yml`, `android/tools/sign-aab.sh`, `android/tools/play-closed-release.py` | Maintainer dispatch, version selection from Play, isolated build and signing, then a single configured closed track. See [Android signing](../../android/SIGNING.md#générer-et-envoyer-un-aab-en-test-fermé-depuis-github) |
 | Private Android recipe preview | `docs/ISOLATED_VALIDATION_PREVIEW.md`; source is the existing private Sites project, with a dated archive under `docs/validation/isolated-preview-20261022/` | Reusable isolated UI/PWA/storage validation with synthetic Auth/RPC; v2 verifies uncached HTTP before simulated acknowledgement. Not live account/cloud proof |
 | P0 wallet and offline recovery | `src/persistence/wallet-command.js`, `pending-navigation.js`, `sync-presentation.js`, `outbox-health.js`; UI `afterAuthCloudSync`, `presentPendingVictory`, `refreshCanonicalOutboxNotice` | Wallet durable domain, immutable receipt and current cursor for historical operations. New player aids record time through the attempt engine. Pending navigation grants no reward or access. Runbook in `docs/CLOUD_RECOVERY_391.md` |
 | Persistent Auth storage | UI `window.supabase.createClient` initialization | Explicit persistent localStorage and automatic renewal; SDK retains token/key/rotation authority. Readable existing sessions survive the SDK writable-probe failure; no quota-write or revoked-session bypass |
@@ -353,12 +467,29 @@ content size plus CSS square-board budgets in `styles.css`.
 | Canonical command receipts | `src/persistence/canonical-command.js`: `canonicalCommandsSupported`, `commitCanonicalCommand`; `supabase/migrations/20261018153436_canonical_command_receipts.sql` | Protocol-1 V2 operation identity → private immutable receipt + existing ledger in one transaction → account-scoped receipt lookup and verified current profile. Additive migration requires separate reviewed application; V1/old servers retain existing ledger |
 | Canonical victories/retry | `src/persistence/canonical-progress.js`: `commitCanonicalVictoryViaLedger`, `acknowledgeCanonicalVictory`; `src/persistence/durable-canonical-outbox.js`, `indexed-outbox-store.js`: async V1/V2 intent storage and retry sidecars; `canonical-recovery-errors.js`: structured refusal classification; `canonical-outbox.js`: `replayCanonicalVictoryOutbox`; `cloud-retry-scheduler.js`: bounded retry; UI: `celebrateCanonicalSuccess`, `canReplayCanonicalOutbox`, `retryPendingCanonicalOutboxOnReconnect`, `resumeCanonicalAfterAuthRefresh`, `retryAccountCloudSync` | Stable quest ID → ledger RPC → read-back; immutable per-run evidence, IndexedDB/localStorage, old intents preserved; auth holds require verified session reads, review holds allow independent quests; verified legacy conflict permits session-bound background replay without replacing local progress; see `docs/CLOUD_RECOVERY_391.md` for remaining authority cutover |
 | Local/guest/offline | `src/persistence/local.js`: `createLocalPersistence`; `src/game/attempt-engine.js`: `createAttemptEngine`; `src/persistence/guest-transfer.js`: `exportGuestSave`, `importGuestSave`; `sw.js` | Guest `lumenProgressV1`; attempt `lumenActiveAttemptV1`; authenticated local data is cache/staging, not proof of server acknowledgement |
-| Auth/account switching | `src/persistence/cloud.js`: `initLumenCloud`, `confirmBrandedAuthLink`, `signIn`, `emailPasswordAuth`, `requestPasswordRecovery`, `setAccountPassword`, `signOut`; UI: `account-switch-boot.js`, `updateAccountSwitchHold`, `updateAuthUI`, `setupMobileAuth` | Stored sessions and auth returns open a neutral hold before first paint. Verified offline cache can continue. Google, email/password and local guest preserve recovery and confirmation flows. The signup notice (#814) appears only after the dedicated mail request is accepted |
+| Auth/account switching | `src/persistence/cloud.js`: `initLumenCloud`, `confirmBrandedAuthLink`, `signIn`, `emailPasswordAuth`, `requestPasswordRecovery`, `setAccountPassword`, `signOut`; UI: `password-recovery.js` (#820 recovery screen), `account-switch-boot.js`, `updateAccountSwitchHold`, `updateAuthUI`, `setupMobileAuth` | Stored sessions and auth returns open a neutral hold before first paint. Verified offline cache can continue. Google, email/password and local guest preserve recovery and confirmation flows. The signup notice (#814) appears only after the dedicated mail request is accepted. `auth-link-result.js` reads/classifies e-mail link verdicts (#820); `pwa-first-open.js` owns the installed-app first choice (#832) |
 | Auth mail routing | `src/auth/email-brand-routing.js`, `src/auth/email-delivery-plan.js`; `supabase/functions/lumen-auth-mail/index.ts`, `supabase/functions/lumen-soldezen-auth-email/index.ts` | Dedicated mail functions and shared-project isolation; see `docs/AUTH_APP_SEPARATION.md` |
 | Badges/replay | `src/campaign/performance.js`: `performanceEligibility`, `performanceAttempt`, `mergeEarnedBadges`, `badgeCooldownRemaining`; `src/campaign/progression.js`: `createCampaign` → `performanceRun`, `savePerformance`; UI: `celebrateSuccess`, `celebrateCanonicalSuccess`, `performanceBadges`, `canonicalPerformanceBadges` | Attempt evidence → eligible single run → awards. Legacy: `performances[index]`; new canonical: `canonicalQuestState[id].badges`. Profile-level `badges` is distinct |
 | Progression/access | `src/campaign/content.js`: `CONTENT_PACKS`, `CONTENT_CONSTELLATIONS`, `hasPackAccess`, `preserveStartedAdventureAccess`, `contentMapModel`; `src/campaign/canonical-quests.js`: `canonicalQuestList`, `canonicalNextUnsolved`, `unlockedAdventureProgress`; `src/campaign/playable-navigation.js`: `resolveCanonicalQuest`, `nextCanonicalQuest` | Catalogue owns membership/order; included pack, entitlements or preserved started access own availability. READY alone and challenge play do not grant access |
 | Catalogue/rewards | `src/campaign/data.js`, `src/campaign/catalogue.js`, `src/campaign/playable-quests.js`, `src/campaign/generated-rewards.js`, `src/campaign/generated-progression.js`; `content/generated/first-adventure.json`, `content/generated/issue-222-additions.json`, `content/generated/diverse-adventures-3-4.json` | Legacy schedule/audited grids plus generated manifests; `canonical-quests.js` composes stable identities. No fixed total replaces these relationships |
-| Social challenges | `src/campaign/social-challenge.js`: `challengeEligibility`, `challengeSnapshot`, `createChallengeClient`; `src/campaign/canonical-challenges.js`: `resolveChallengeQuest`; UI: `bootstrapSocialChallenge`, `finishSocialChallenge` | `?challenge=` → RPCs → isolated challenge attempt; first play only, no campaign grants |
+| Social challenges | `src/campaign/social-challenge.js`: `challengeEligibility`, `challengeSnapshot`, `createChallengeClient`; `src/campaign/canonical-challenges.js`: `resolveChallengeQuest`; UI: `bootstrapSocialChallenge`, `finishSocialChallenge` | `?challenge=` → RPCs → isolated challenge attempt; any qualifying run (#889), no campaign grants |
+| Daily challenge (#882, #1015) | `src/campaign/daily-challenge.js`, `src/ui/daily-view.js`, `src/ui/daily-recaps.js`; `scripts/daily-schedule.mjs`, `content/generated/daily-schedule.json`; SQL `20261122090000_daily_challenge_882.sql` and `20261126161419_daily_weekly_recaps_1015.sql` | Server day → pinned grid → one official run → general/friends boards → frozen weekly points and account recaps ([contract](../DAILY_CHALLENGE.md)) |
+| V2 morning recap | `src/ui/daily-morning.js`; wired in `game-screen.js::wakeDailyPopups`; band from `daily-push.js::morningOffer` | First Paris-day opening → today's run? → yesterday's board → own result, podium, reminder band, « Jouer » ([contract](../DAILY_CHALLENGE.md)) |
+| Friend-challenge push (#1035, closed to the public) | `src/ui/social-push.js` (client, hidden switch in Mon espace, read marker), `src/ui/social-push-worker.js`; wired in `game-screen.js`; server `lumen_social_push_v1`, sender `supabase/functions/lumen-friend-challenge-push` (serves named test accounts only: private capability `social_push_preview`, job `lumen-social-push-dispatch`) | Accord per category → quiet hours → read state → one grouped message → `/?challenge=<id>` or `/?friends=challenges` | `social-push-tests.mjs`, `fixtures/friend-challenge-push-1035.sql` |
+| Result pushes (#1035 lot 2, closed to the public): duel result, Défi du jour result, weekly recap | Same client, switch block and worker; boot deep links in `game-screen.js`; server `lumen_*_social_result_push_v1`, sender `supabase/functions/lumen-social-result-push` (same private commissioning and job) | Accord per category → quiet hours → existing read state (`sender_read_at`, `daily_recap_seen`) → one message → `/?myChallenges=<id>&duel=1`, `/?dailyResult=<day>` or `/?dailyWeek=<monday>` | `social-push-tests.mjs`, `fixtures/social-result-push-1035.sql` |
+| Abandon and qualification window (#908) | `src/campaign/qualification-window.js` (`recordQualifyingStart`, `withQualifyingStart`, `abandonConfirmModel`); `attemptEngine.disqualify`; UI `openAbandonConfirm`, `confirmAbandon`, `questCooldownRemaining`, `demoteForServerWindow`; dialog `#abandonConfirm` | The 15-minute window runs from the qualifying start; abandon returns to Mon Ciel; challenges and Défi du jour unchanged |
+| In-game confirmations (#921) | `src/ui/lumen-dialog.js` (`createLumenDialog`); dialogs `#lumenConfirm` (grid reset, friend removal, QA reset) and `#abandonConfirm`; UI `lumenConfirm()`, `resetBoardMarks`, `openAbandonConfirm`; copy in `src/ui/locales/{fr,en}/{board,social,admin}.js` | Presentation only; the caller keeps its business rule |
+| Mastery celebration (#886) | `src/ui/mastery-prelude.js` (`playMasteryPrelude`, `masteryPreludeTiming`); UI `showCelestialVictory` (mastery branch); styles `#886` block in `src/ui/styles.css`; copy `results.mastery*` | Presentation only; one-shot `celestialPending` event |
+| Menu pause (#925) | `src/ui/menu-pause.js` (`createMenuPause`); UI `menuPause` beside `pauseGameClock`/`resumeGameClock`, `updateAttemptUI` (opaque mask, inert board), `openMyChallenges` (`hold`) | Reuses the attempt-engine pause; Mon ciel unchanged |
+| Private circles (#929, **switched off by #928**) | Switch: `PRIVATE_CIRCLES_ENABLED`/`privateCirclesEnabled` (client) and `feature_flags` `private_circles` + `lumen.circle_caller()` (migration `20261212110000_private_circles_off_928.sql`). `src/ui/circles.js` (`createCircleClient`, `setupCircles`, `readCircleToken`, `renderCircleBoard`); `#openCircles`/`#circlesModal`; RPCs `public.lumen_circle_*` (migration `20261122130000_private_circles_929.sql`); copy `src/ui/locales/{fr,en}/circles.js` | Server owns rules; official scores only |
+| Analytics release comparison (#708 D) | `src/ui/analytics-versions.js` (`buildVersionModel`, `renderVersionHealth`); RPC `lumen_admin_version_health` (`20261121170000_admin_version_health_708.sql`); host `#analyticsVersions` in the sync section | Failure rate per version with exposure and sample-size guard |
+| Analytics acquisition & engagement (#708 C) | `src/ui/analytics-engagement.js` (`buildEngagementModel`, `renderAnalyticsEngagement`); RPC `lumen_admin_engagement` (`20261121160000_admin_engagement_708.sql`); section `acquisition` in `analytics-navigation.js` | Aggregates only, admin capability, honest unavailable / not measurable states ([contract](../PRODUCT_ANALYTICS.md#mesure-dacquisition-708)) |
+| Friend duels presentation (#896) | `src/campaign/duel-view.js` (`duelOutcome`, `renderDuelRow`, `renderDuelCard`, list renderers); `showDuelCard` in `game-screen.js` | « Mes défis » / « Amis et défis » rows and the result card from existing #18/#35/#889 reads ([UX](../UX_AND_VISUAL_DIRECTION.md#social-challenge-ux)) |
+| Espace social (#898) | `src/ui/social-hub.js` (`setupSocialHub`, `badgeCount`); markup `#openSocial`/`#socialHub` in `index.html`; wired after `setupFriends()` in `game-screen.js` | Header icon → panel → existing screens (#35 friends, #18 Mes défis, #779 invite, #882 daily, #638 rankings); global badge = sum of #35 counters + unseen acceptances; notifications feed in `src/ui/social-notifications.js` (derived, local read state) ([UX](../UX_AND_VISUAL_DIRECTION.md#social-challenge-ux)) |
+| Adventure ranking (#974, decision 27/11) | `ui/group-ranking.js`, `ui/ranking.js`, `ui/sky-navigation.js`; `lumen_group_ranking`; migration `20261127051221_adventure_ranking_score_974.sql` | Official qualifying quest time + durable badge authorities → 20/50/30 quest points → adventure total. Adventure-only UI, top 3 + personal position, cached remainder pages. [Contract](../HIGHSCORE_ROLLOUT.md#classement-général-par-aventure-974) |
+| Daily push consent (#1032) | `lumen_daily_push_v1`, `lumen_commands.push_preferences`, `push_devices`, `push_configuration` | Verified Lumen account and fresh consent record, optional device registration, server revision, default-off flag. [Contract](../DAILY_PUSH_1032.md) |
+| Daily push dispatch (#1034) | `lumen_reserve_daily_push_v1`, `lumen_authorize_daily_push_v1`, `lumen_finish_daily_push_v1`, `lumen_cleanup_daily_push_v1`; private QA `lumen_daily_push_test_v1` | Service role dispatch, account-bound preview capability, device-local reminder window, separate one-time test tickets, provider result and bounded cleanup. [Contract](../DAILY_PUSH_1032.md) |
+| Friends and direct challenges (#35) | `src/campaign/social-friends.js`: `createFriendsClient`, renderers, `renderFriendSearchRows`; UI: `setupFriends`, `runFriendSearch` (#972), `openFriendPicker` in `game-screen.js`; SQL `20261121100000_friends_direct_challenges_35.sql`, `20261124100000_friend_find_972.sql` (`lumen_friend_find`) | « Amis et défis » → friend RPCs (nickname only) → existing challenge link |
 | Daily engagement | `src/campaign/daily-engagement.js`: `grantDaily`, `grantAutonomyMilestone`; `src/persistence/daily-hydration.js`: `reconcileDailyIntoCloudProfile`; `src/persistence/cloud.js`: `cloudMergeDaily`, `cloudSaveDaily` | Daily/engagement reads and profile hydration; independent of social challenge rewards |
 | Rules/attempts/learning | `src/game/engine.js`: `createGameEngine`; `src/game/attempt-engine.js`: `createAttemptEngine`; `src/game/learning.js`; `src/ui/tutorial.js` | Live board → rules/proofs → attempt evidence. Campaign reset/replay differs from one-shot social attempts |
 | Sky UI/astronomy | `src/ui/sky-navigation.js`: `createSkyNavigation`; `src/ui/astronomical-projection.js`, `src/ui/astronomical-catalogue.js`, `src/ui/astronomical-reference-svg.js` | Content/canonical view → sky rendering; licensed reference geometry |
@@ -433,3 +564,32 @@ slots. Web prices remain in `campaign/store-catalogue.js`; Play labels and safe
 diagnostics come from `persistence/play-billing.js::createPlayPriceLoader`.
 `game-screen.js::renderAdventureOffer` refreshes the active card on loading/retry;
 Play never substitutes a catalogue price when the provider is unavailable.
+
+### Mises à jour du wrapper Android (#845)
+
+`android/app/src/main/java/fr/nopuna/lumen/LauncherActivity.java` vérifie
+l’éligibilité Play au démarrage à froid avant la TWA. La politique
+`src/android-update-policy.json` fixe le minimum Android indépendamment du
+service worker. Voir [publication Android](../../android/PLAY.md#mises-à-jour-natives-android-845).
+
+Assistance loop (chantier E #959/#960/#1020): `ui/beta-feedback.js` (single report entry, required minimal diagnostic for bugs, optional complete copy), `ui/report-snapshot.js` (moment snapshot, memory only), `ui/my-reports.js` (« Mes signalements »), `ui/feedback-inbox.js` (admin inbox), migration `20261126200000`. Player health (#708): `ui/player-health.js` + `ui/cockpit-sessions.js::renderPlayerDirectory` (dense table). Native version (#848): `persistence/native-version.js`, Android `NativeVersion.java`. Rankings (#974): `ui/group-ranking.js`, migration `20261126200100`, `scripts/ranking-groups-fixtures.mjs`. Daily quest banner (#1049): `game-screen.js::renderDailyQuestBanner`. See [ASSISTANCE_CHANTIER_E](../ASSISTANCE_CHANTIER_E.md), [HIGHSCORE_ROLLOUT](../HIGHSCORE_ROLLOUT.md#classements-constellation-et-aventure-974) and [DAILY_CHALLENGE](../DAILY_CHALLENGE.md).
+
+LUMEN Premium (#1030): `campaign/premium-quota.js` owns the daily quota rules and the per-owner local ledger; `persistence/commerce.js` the cached switches, Premium state and batched `lumen_quota_sync`; `game-screen.js::ensureAttemptStarted` is the only gate (first gesture of a new attempt identity). `adventure-offer.js` shows the single Premium offer behind `shop_premium`. Server: `20261127200000_premium_foundation_1030.sql`. All off by default. See [PREMIUM_1030](../PREMIUM_1030.md).
+
+Notifications and retention (#1036): `ui/analytics-push.js` renders one admin-only aggregate read (`lumen_admin_push_retention`) loaded by `game-screen.js` when Acquisition & engagement is shown; no write, no new measurement ([ANALYTICS_1036](../ANALYTICS_1036.md)).
+
+Screens opened (#1078): `analytics/screen-journal.js` counts, for the signed-in account, each screen of the V2 navigation per Paris day with the screen it came from, fed by `v2-shell.js` (`onState`) through `game-screen.js`; written by `lumen_track_screens` (idempotent batches), read by `lumen_admin_screen_adoption` and rendered by `ui/analytics-screens.js` in Acquisition & engagement, loaded only when that section is shown. Counters only, no timeline, shop excluded. See [ANALYTICS_1078](../ANALYTICS_1078.md).
+
+Audience measurement (#1251, [contract](../ANALYTICS_1251.md)): `analytics/audience.js` owns the opposition (`audienceOptedOut`, per device, GPC), the platform (`audiencePlatform`), the reduced P1 properties and the P2 closure item; `analytics/events.js` sends `attempt_started`/`attempt_abandoned` for a signed-in account that did not object; `game/attempt-engine.js` reports non-won attempts through `onClose`; `analytics/screen-journal.js` stores closures and sends them with the screen counters and the platform (`lumen_track_screens`, 4 arguments). Opposition switch: `#audienceMeasure` in Mon espace (`game-screen.js`). Server: `20261206200000_audience_measurement_1251.sql`; read `lumen_admin_audience_1251`.
+
+Analytics activité & Premium (#1044): `ui/analytics-activity.js` renders the cockpit section `activity` (charts, funnels, simulation) from `lumen_admin_activity`, `lumen_admin_conversion` and `lumen_admin_quota_simulation`, loaded together by `game-screen.js::loadActivityCockpit` only when the section is shown. `ui/analytics-quota-players.js` (#1164) renders the per-player, per-day table of limit blocks and shop openings inside the Quotas block from `lumen_admin_quota_players` (same group read, then one read per view, filter or page; no new collection). `analytics/commerce-journal.js` is the only writer of the shop/limit journal (`lumen_track_commerce`), fed by `sky-navigation.js` (`onOfferOpen`/`onOfferClose`, one visit per display), `adventure-offer.js` (`onCta`), the Stripe/Play purchase paths and `ensureAttemptStarted`/`showQuotaLimit`. Server: `20261128120000_admin_activity_1044.sql`. See [ANALYTICS_1044](../ANALYTICS_1044.md).
+
+LUMEN podium and Premium shop UI (#974/#1029/#1015, owner mock-up 27/11/2026): `ui/podium.js` owns the shared leaderboard components (2 – 1 – 3 podium with celestial medallions, cyan « Ta position » card, rank rows, empty state, window around the player) for DOM and HTML strings; used by `group-ranking.js` (adventure), `ranking.js` (quest and victory podium, historical step geometry kept), `daily-view.js::renderDailyBoard` (Défi du jour global/friends, history, week, seasonal days, recaps) and `circles.js::renderCircleBoard`. `adventure-offer.js::mountPremiumOffer` renders the compact Premium offer when the shop switch is on. « Ma semaine » lives in the daily intro (`#dailyWeekFromIntro`); the Mon ciel element is the hidden Social trigger.
+
+## Cockpit Central (#1213)
+
+`src/admin/*` owns the dedicated desktop shell at `/admin/`, closed-day reporting, player drilldown and Premium administration. Existing Analytics renderers supply business and health reports. `src/admin/operations.js` (#1217) renders Capacité & coûts and Versions & exploitation from timestamped readings (`20261206150000_cockpit_capacity_versions_1217.sql`). Each capacity reading carries its origin and source; the database size is read automatically by Postgres (`20261212130000_cockpit_capacity_sources_1217.sql`), the other quotas stay manual. `scripts/actions-usage-reading.mjs` produces the sourced GitHub Actions reading (job duration and billed minutes) an operator types in. See [Cockpit Central](../COCKPIT_CENTRAL_1213.md). Two more readings are automatic (`20261212160000_cockpit_capacity_sources_2_1217.sql`): the storage size of the project, read by Postgres with the database size, and the job duration of the repository, sent daily by `.github/workflows/cockpit-readings.yml` (`scripts/cockpit-readings-send.mjs`) to the Edge function `supabase/functions/lumen-cockpit-readings`, which verifies the OIDC identity of the run; an unread line shows where its reading is expected from.
+
+Joueurs 360° (#1209): `src/admin/views.js` (`playerHeaders`, `playerRows`, `sourceCoverage`, `playerDetail`) renders one row per account from `lumen_cockpit.players` (`20261206180000_cockpit_players_360_1209.sql`); `cockpit.js` adds the QA/admin inclusion filter. Audit of uncovered journeys and collection proposals: [ANALYTICS_1209](../ANALYTICS_1209.md). Tests: `cockpit-central-tests.mjs`, `cockpit-central-browser-tests.mjs`, `fixtures/cockpit-players-360.sql`.
+
+Explorer (#1216): `src/admin/data.js` owns the metric/axis matrix (`metrics`, `dimensions`, `compatibility`), favourite sanitising (`favoriteValues`, `sanitizeFavorites`) and export naming; `cockpit.js::renderExplorer` shows applied filters and axis coverage from `lumen_cockpit.explore` (`20261206190000_cockpit_explorer_1216.sql`: plan, platform and version axes, `coverage`). Fixture: `fixtures/cockpit-explorer-1216.sql`.

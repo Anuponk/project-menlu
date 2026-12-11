@@ -1,0 +1,211 @@
+{
+  "title": "Espionnage",
+  "identity": "Noir d’encre, feu rouge et éclairage bleu de quai. L’espace vide est une fausse piste : un détail argenté surgit seulement quand le regard revient sur le dessin.",
+  "colors": [
+    "#FC6A7E",
+    "#AFCBEB"
+  ],
+  "constellations": [
+    {
+      "name": "Détective",
+      "latin": "Detectiva Vitrea",
+      "summary": "Une loupe met à jour celui ou celle qui avait dessiné la piste.",
+      "visual": "Grande lentille octogonale, courte poignée en biais et reflet fendu.",
+      "region": "Quais du Contrechamp",
+      "star": "Réfraction",
+      "legend": "À force d’examiner les miettes à la loupe, la détective oublia de regarder la nappe. Une enfant lui montra le dessin qui courait tout autour des assiettes : il reliait un grain à l’autre sans jamais passer par le centre. La détective retourna la loupe vers la fillette. Au lieu de devenir plus grande, son image sembla se rapprocher. Le premier nom qu’on inscrivit dans le dossier ne fut donc pas celui d’une personne recherchée, mais celui de celle qui avait su regarder ailleurs.",
+      "trivia": "Dans cette fiction, la loupe grossit davantage les espaces entre deux indices que les indices eux-mêmes. On apprend très tôt à la tenir assez loin pour voir quelqu’un expliquer ce qu’on a manqué.",
+      "anecdote": "La silhouette du ruban de nappe est restée entière dans le tout dernier plan.",
+      "alt": "Une grande lentille octogonale dédoublée se termine sur une poignée inclinée. Deux reflets courts traversent le verre à gauche.",
+      "paths": "M16 19 L32 9 56 10 72 22 80 46 72 63 55 74 31 73 13 61 7 38 Z M24 26 L36 18 53 18 65 29 70 46 64 58 51 65 34 64 21 55 16 39 Z M68 65 L79 73 77 79 90 90 98 85 91 76 81 67 75 60 M23 49 L29 37 40 28 M30 54 L37 47 44 43",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "legacyName": "Détective",
+      "focus": [
+        37,
+        47
+      ]
+    },
+    {
+      "name": "La Clef pliée",
+      "latin": "Clavis Plicata",
+      "summary": "Une clé de théâtre se replie pour rentrer dans la poche du bon rôle.",
+      "visual": "Crochet cranté, anneau oblique et charnière nettement visible.",
+      "region": "Cabines des Indices Perdus",
+      "star": "Rivet-de-Pliure",
+      "legend": "La reine devait remettre la clé à un messager. Elle vit que ses poches avaient été cousues, pour que son costume tombe droit. Le messager plia soigneusement la clé de théâtre puis la posa dans sa paume. En observant le mouvement, la scripte remarqua que la scène ressemblait moins à une remise d’objet qu’à un accord entre deux personnes. Elle demanda de refaire la prise sans cacher les mains. Quand elles se séparèrent, la clé resta pliée ; personne ne chercha plus de serrure.",
+      "trivia": "Les artisans du film inventé marquent la clé après l’essai du costume, jamais avant. Si elle doit rester visible, ils ouvrent la charnière ; si seuls les personnages doivent connaître sa forme, ils la replient.",
+      "anecdote": "Le messager conserva la clé pliée dans un gant retourné, finalement plus pratique que sa poche.",
+      "alt": "Une clé à anneau asymétrique se plie autour d’une charnière ronde. Deux dents crénelées se serrent près de la branche la plus courte.",
+      "paths": "M14 51 Q7 35 17 20 Q31 7 45 18 Q59 31 48 45 Q39 54 28 54 Z M21 42 Q15 33 23 25 Q32 17 40 25 Q49 34 41 41 Q32 49 21 42 Z M39 49 L50 59 59 52 63 55 54 64 Q55 71 63 76 L77 88 86 82 90 86 95 81 91 77 95 72 89 68 84 73 78 69 70 62 64 59 M50 59 L52 67 58 72 65 70 69 63",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        54,
+        64
+      ]
+    },
+    {
+      "name": "Le Micro dans la broche",
+      "latin": "Microphonum Fibulae",
+      "summary": "Une broche amplifie le compliment qui devait être silencieux.",
+      "visual": "Broche en feuille ajourée, pastille argentée et épingle ouverte.",
+      "region": "Quais du Contrechamp",
+      "star": "Pastille",
+      "legend": "L’héroïne du film reçut une broche au moment le plus solennel. Elle l’ajusta, se pencha vers une figurante et murmura que sa coiffure lui allait très bien. Toute la salle entendit la phrase. La figurante se retourna, surprise d’occuper enfin le centre du plan, et oublia d’avancer. Personne n’osa la lui rappeler. On garda le silence qui suivait, ponctué d’un petit clic de l’épingle : le compliment n’avait pas déplacé le micro, il avait déplacé l’histoire tout entière.",
+      "trivia": "La broche de cette histoire est une invention de plateau qui ne fonctionne qu’en présence d’un compliment sincère. Le reste du temps, elle ne transmet rien de plus qu’un battement de tissu.",
+      "anecdote": "La figurante refusa aimablement qu’on lui redessine la coiffure pour les plans suivants.",
+      "alt": "Une broche en feuille oblique porte une pastille ronde près de sa nervure ; une épingle ouverte forme un second triangle à droite.",
+      "paths": "M15 64 Q17 45 37 29 Q59 12 88 9 Q89 34 72 51 Q50 75 29 76 Z M18 66 L36 56 52 43 70 27 88 9 M35 58 L31 45 38 36 M51 44 L46 33 57 23 M52 43 L59 51 72 49 M66 30 L72 37 81 33 M43 60 Q48 53 55 58 Q56 64 48 68 Q42 67 43 60 Z M27 77 L38 88 68 88 82 72 95 69 91 62 85 65 82 72",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        48,
+        53
+      ]
+    },
+    {
+      "name": "Les Jumelles du quai neuf",
+      "latin": "Binoculum Nonae Ripa",
+      "summary": "Sur un quai, deux vues finissent enfin par s’accorder.",
+      "visual": "Deux fûts décentrés et une molette qui rapproche leurs axes.",
+      "region": "Quais du Contrechamp",
+      "star": "Molette",
+      "legend": "La guetteuse attendait un bateau qu’elle devait reconnaître à sa seule cheminée. Un vitrage sale divisait le feu de rive en deux points. Elle pensa d’abord que deux navires entraient au port, mais un enfant lui demanda les jumelles et regarda simplement l’espace entre les deux points. Il y vit un grand vide qui ne bougeait pas. La guetteuse attendit encore, puis laissa le bateau arriver sans le nommer. Une fois au quai, la cheminée se révéla être la manche d’un marin qui agitait sa veste.",
+      "trivia": "Les jumelles imaginaires jouent un tour aux personnages trop sûrs d’eux. Leurs deux fûts regardent dans des directions presque identiques, mais une très petite erreur suffit pour inventer un deuxième bateau à quai.",
+      "anecdote": "La guetteuse a reconnu la couleur de la veste longtemps avant d’en reconnaître le propriétaire.",
+      "alt": "Deux tubes évasés, l’un légèrement plus haut que l’autre, sont reliés par une molette. Une sangle en U descend sous les lentilles.",
+      "paths": "M9 49 L16 29 28 20 40 27 44 49 43 72 28 81 11 76 6 65 Z M9 49 Q25 40 44 49 M11 76 Q25 63 43 72 M56 53 L62 32 74 19 86 27 91 48 96 64 90 77 72 86 57 80 Z M56 53 Q72 43 91 48 M57 80 Q73 66 96 64 M43 49 L48 41 57 40 58 50 55 57 45 57 Z M11 76 Q18 93 45 97 Q67 97 82 83 M16 29 L19 37 31 40 40 27 M64 30 L67 40 83 40 86 27",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        48,
+        41
+      ]
+    },
+    {
+      "name": "L’Enveloppe à double fond",
+      "latin": "Involucrum Duplex",
+      "summary": "Une enveloppe livre d’abord les mots que l’on n’osait pas envoyer.",
+      "visual": "Deux rabats décalés, papier saillant et joint en diagonale.",
+      "region": "Cabines des Indices Perdus",
+      "star": "Pli étranger",
+      "legend": "Dans la première enveloppe, l’agent trouva un petit dessin de chaise. Il pensa qu’on lui indiquait où s’asseoir. En soulevant le rabat du fond, il aperçut des mots beaucoup plus simples : « Garde-moi une place près de toi. » Il glissa le dessin dans sa poche et se rendit dans la salle d’attente. La personne qu’il cherchait n’y était pas encore. Il vérifia donc les chaises et en rapprocha tranquillement deux, en laissant assez d’espace devant pour qu’elle arrive sans traverser tout le quai.",
+      "trivia": "La deuxième poche de cette enveloppe imaginaire ne retient jamais les messages urgents. Elle retient plutôt ceux à qui le destinataire doit faire un peu de place avant de les ouvrir pour de bon.",
+      "anecdote": "On ne saura jamais si la chaise dessinée représente celle de gauche ou celle de droite.",
+      "alt": "Une enveloppe ouverte montre deux rabats en angles différents et un petit papier dépassant du coin supérieur. Les plis convergent au bas du centre.",
+      "paths": "M8 37 L25 13 78 16 96 33 93 82 80 90 14 92 8 79 Z M8 37 L49 66 96 33 M14 92 L40 66 M93 82 L59 63 M20 47 L30 25 72 28 84 44 M30 25 L31 10 64 8 69 29 M36 32 L47 34 61 31 M39 42 L61 40 70 43 M28 89 L34 85 40 86 M47 90 L57 84 63 87",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        40,
+        66
+      ]
+    },
+    {
+      "name": "La Valise des faux départs",
+      "latin": "Cista Discessuum Falsorum",
+      "summary": "Une valise se ferme avec un bruit différent quand le départ est joué.",
+      "visual": "Poignée décentrée, angles protégé et attaches dissemblables.",
+      "region": "Quais du Contrechamp",
+      "star": "Boucle de rappel",
+      "legend": "Au guichet, deux voyageurs échangèrent sans le vouloir leurs valises. L’un devait partir avant la dernière séance ; l’autre n’avait aucune destination. La valise du voyageur pressé fermait mal, à cause d’une écharpe coincée dans la boucle. En la récupérant, ils entamèrent une longue conversation sur les écharpes qu’ils avaient empruntées, prêtées et rendues en retard. Le train finit par partir sans eux. La caméra resta dans le hall, avec deux valises fermées de travers et deux personnes disposées à attendre le prochain départ.",
+      "trivia": "Les bagagistes fictifs savent entendre un faux départ. La boucle qui ferme en premier tinte sans écho, comme si elle savait qu’elle devra de toute façon rouvrir dans quelques minutes pour rendre une écharpe.",
+      "anecdote": "Les deux valises n’avaient pas changé de propriétaire : il n’y avait que les écharpes qui avaient trouvé une autre place.",
+      "alt": "Une valise à deux coins renforcés et une poignée décentrée présente deux boucles différentes. Une bande de tissu s’échappe du côté droit.",
+      "paths": "M10 40 L20 30 88 34 96 45 94 79 85 91 18 88 8 75 Z M21 30 L23 42 13 48 M88 34 L85 46 94 52 M18 88 L23 77 9 70 M94 79 L84 78 83 90 M36 32 L36 22 43 16 57 17 63 23 63 33 M36 26 L51 24 61 27 M12 56 L95 58 M30 51 L39 51 39 64 29 65 Z M62 52 L74 53 72 65 63 64 Z M72 63 Q87 64 85 72 Q80 79 91 84 L99 88",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        74,
+        53
+      ]
+    },
+    {
+      "name": "La Pendule au message froid",
+      "latin": "Horologium Frigidum",
+      "summary": "Une pendule met son balancier en travers de la meilleure excuse.",
+      "visual": "Cadran étroit, chiffres absents et balancier dessiné hors axe.",
+      "region": "Cabines des Indices Perdus",
+      "star": "Aiguille froide",
+      "legend": "Quand on ouvrit le cadran, les aiguilles étaient arrêtées sur une heure que personne ne connaissait. L’enquêtrice posa sa main sur le verre : il était froid seulement du côté gauche. Elle attendit que le chauffage du café fasse disparaître la buée. Peu à peu apparurent quelques mots écrits à l’avance, demandant de ne pas réveiller la personne qui dormait à côté de la pendule. L’enquêtrice referma la boîte, prit une chaise près de la porte et attendit que celle-ci s’ouvre toute seule.",
+      "trivia": "L’horloge du conte se dérègle lorsqu’elle indique l’heure à quelqu’un qui a besoin de dormir. Son message ne change pas les heures : il change seulement la façon dont les personnages choisissent de s’en servir.",
+      "anecdote": "Pour le film, les aiguilles pointaient vers deux tasses placées juste hors de l’image.",
+      "alt": "Une pendule verticale à fronton cintré contient un cadran sans chiffres. Le balancier penche à gauche derrière une fenêtre longue.",
+      "paths": "M23 27 Q34 15 50 13 Q71 15 82 26 L80 91 25 93 Z M29 29 Q49 20 75 29 M41 31 Q55 25 67 37 Q72 50 58 55 Q44 59 36 48 Q32 39 41 31 Z M53 42 L50 33 M53 42 L63 44 M37 62 L68 61 67 84 38 86 Z M53 61 L48 73 41 77 40 83 47 85 53 80 48 73 M25 93 L20 97 84 97 80 91",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        50,
+        33
+      ]
+    },
+    {
+      "name": "La Bobine chuchotée",
+      "latin": "Volumen Susurrans",
+      "summary": "Une bobine sans titre restitue des pas plutôt qu’un aveu.",
+      "visual": "Roue à quatre lumières, amorce dentée et petite boucle terminale.",
+      "region": "Quais du Contrechamp",
+      "star": "Amorce",
+      "legend": "Au fond d’un tiroir attendait une bobine sans titre. L’enquêtrice se souvint que le projectionniste laissait volontiers des messages sans les écrire. La salle projeta une image toute noire ; on entendit deux pas, puis un troisième qui s’arrêta juste avant le silence. Dans la rue, cette nuit-là, l’enquêtrice suivit avec sa main les pavés où elle pensait entendre les pas. Elle ne retrouva ni mot ni visage, seulement un enfant qui rentrait chez lui en essayant de ne pas réveiller le voisin.",
+      "trivia": "La bobine de la fable ne se souvient pas du plus gros bruit de la journée mais du premier bruit assez faible pour qu’on le manque. Elle le garde dans la boucle qui se défait en dernier.",
+      "anecdote": "Le pas qui hésite n’est pas absent de la copie : il commence juste après la dernière image projetée.",
+      "alt": "Une bobine circulaire comporte quatre ouvertures et un centre en étoile. Le ruban se déroule vers la droite en formant une boucle.",
+      "paths": "M39 10 Q62 9 74 27 Q83 48 70 65 Q56 83 33 79 Q12 76 7 57 Q2 34 17 19 Q24 12 39 10 Z M39 38 L48 42 47 51 38 55 31 48 33 40 Z M31 17 L44 16 48 29 38 33 26 28 Z M55 24 L67 31 68 44 55 43 51 34 Z M45 58 L55 49 65 55 56 67 42 71 Z M11 45 L21 36 28 43 25 56 16 60 Z M69 66 L84 69 Q98 78 90 87 Q82 97 70 88 L66 81 M61 77 L71 74 82 79 82 86 74 88 M73 71 L75 76 M85 75 L87 81",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        75,
+        76
+      ]
+    },
+    {
+      "name": "L’Escalier de secours",
+      "latin": "Scala Subitaria",
+      "summary": "Un escalier jaillit d’une façade lorsqu’on renonce à fuir.",
+      "visual": "Paliers croisés et diagonales très lisibles dans le ciel vide.",
+      "region": "Cabines des Indices Perdus",
+      "star": "Garde-corps",
+      "legend": "La poursuivante croyait trouver son adversaire au sommet de l’escalier. Quand elle monta jusqu’au palier, elle découvrit la personne chargée de laver les rideaux, assise à reprendre son souffle. En redescendant, elle remarqua que les marches commençaient loin de la première porte. Quelqu’un avait dû lui ouvrir le passage sans se faire remarquer. Elle poursuivit son chemin de l’autre côté du bâtiment et laissa l’escalier libre. Le dernier plan montre la laveuse qui reprend place au soleil, derrière un garde-corps rouge.",
+      "trivia": "Les escaliers de ce quartier imaginaire ne conduisent pas toujours plus loin : certains s’ouvrent seulement pour laisser une personne s’arrêter à un étage qui n’était pas sur la route prévue.",
+      "anecdote": "La couleur rouge du garde-corps a été choisie à cause de la manche de la laveuse.",
+      "alt": "Des volées d’escalier en zigzag relient des paliers contre une façade verticale. Deux cadres de fenêtres irréguliers restent visibles derrière les marches.",
+      "paths": "M11 92 L11 8 43 10 44 93 M26 13 L25 32 38 33 39 16 Z M23 48 L23 70 37 71 38 49 Z M44 92 L67 92 67 87 73 87 73 80 79 80 79 75 85 75 85 68 91 68 91 61 63 61 63 56 58 56 58 49 53 49 53 44 47 44 47 36 44 36 M44 36 L68 36 68 30 74 30 74 25 80 25 80 19 86 19 87 13 94 13 M42 87 L65 87 88 57 M46 31 L67 31 91 9 M90 61 L95 43 M44 36 L42 21",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        91,
+        61
+      ]
+    },
+    {
+      "name": "Le Signal aux trois fenêtres",
+      "latin": "Signum Fenestrarum Trium",
+      "summary": "Trois fenêtres donnent vers la même personne, à des moments différents.",
+      "visual": "Façade asymétrique et faisceaux incomplets par trios espacés.",
+      "region": "Quais du Contrechamp",
+      "star": "Fenêtre de reprise",
+      "legend": "La veille, on s’était entendu sur un signal en trois fenêtres. La première lumière s’alluma trop tôt, la deuxième trop tard ; on crut que la troisième ne viendrait pas. L’enfant qui regardait le bâtiment se rendit alors compte qu’une seule personne passait d’une fenêtre à l’autre, avec sa lampe, pour éviter de réveiller les autres. Au lieu de surveiller l’ordre des lumières, elle leva la main. Le signal devint salutation. La lampe resta un instant sur le dernier bord avant de suivre la personne vers l’intérieur.",
+      "trivia": "Les fenêtres fictives ont autant d’histoires que de lumières allumées. Le signal ne se comprend vraiment que lorsqu’on observe le temps nécessaire pour marcher de l’une à l’autre, plutôt que leur seule position.",
+      "anecdote": "La dernière lampe s’est éteinte une fois le générique commencé. On distingue encore la main en dehors de son halo.",
+      "alt": "Une façade basse supporte trois fenêtres de hauteurs différentes. Trois éclats lancent des rayons distincts, laissant de larges intervalles vides.",
+      "paths": "M7 82 L7 38 22 32 23 22 41 22 46 32 60 32 67 18 78 15 87 25 89 43 96 49 96 82 Z M16 52 L30 48 30 65 17 68 Z M41 43 L55 41 56 56 41 61 Z M72 31 L82 34 83 49 71 46 Z M20 58 L4 47 M24 57 L18 40 M48 49 L48 11 M50 48 L56 24 M76 39 L89 8 M80 39 L99 27 M6 82 L12 90 87 91 96 82 M33 81 L35 69 43 69 44 82",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        76,
+        39
+      ]
+    }
+  ]
+}

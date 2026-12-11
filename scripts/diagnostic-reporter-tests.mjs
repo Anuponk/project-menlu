@@ -115,3 +115,46 @@ test('cloud/outbox mapping keeps retry and acknowledgement chronology without ar
  await f.reporter.flush();assert.deepEqual(f.sent[0].p_events.map(e=>e.code),['sync_write_failed','sync_retry','outbox_retried','outbox_acknowledged']);
  assert.equal(new Set(f.sent[0].p_events.map(e=>e.trace)).size,1);assert(!JSON.stringify(f.sent).includes('secret'));
 });
+
+// #962: runtime errors carry a category (quota/storage/network) from the error name only.
+test('runtime errors are classified by name, never by private text',async()=>{
+ const {installDiagnosticListeners,diagnosticErrorKind}=await load();
+ const quota=Object.assign(new Error('secret@example.invalid'),{name:'QuotaExceededError'});
+ assert.equal(diagnosticErrorKind(quota),'quota');
+ assert.equal(diagnosticErrorKind({name:'Error',code:22,message:'secret'}),'quota');
+ assert.equal(diagnosticErrorKind({name:'InvalidStateError',message:'secret'}),'storage');
+ assert.equal(diagnosticErrorKind(new TypeError('Failed to fetch')),'network');
+ assert.equal(diagnosticErrorKind(new TypeError('secret Failed to fetch')),'unknown','only exact browser messages');
+ assert.equal(diagnosticErrorKind(new TypeError('x is undefined')),'unknown');
+ for(const value of [null,undefined,'QuotaExceededError',42,{get name(){throw Error('trap')}}])assert.equal(diagnosticErrorKind(value),'unknown');
+ const listeners={},seen=[];const target={addEventListener:(name,fn)=>{listeners[name]=fn},removeEventListener:()=>{}};
+ installDiagnosticListeners(target,{capture:(...args)=>seen.push(args)});
+ listeners.error({error:quota,message:'secret',target});
+ listeners.unhandledrejection({reason:new TypeError('Failed to fetch')});
+ listeners.unhandledrejection({reason:{token:'secret'}});
+ assert.deepEqual(seen.map(([code,details])=>[code,details.kind]),[['runtime_exception','quota'],['unhandled_rejection','network'],['unhandled_rejection','unknown']]);
+ assert(!JSON.stringify(seen).includes('secret'));
+ const f=await fixture();f.reporter.capture('runtime_exception',{stage:'runtime',kind:'quota'});await f.reporter.flush();
+ assert.equal(f.sent[0].p_events[0].kind,'quota','the accepted server category is transmitted');
+});
+
+// #1010: a failed save says whether the server answered (refusal, session) or not (network).
+test('save failures keep the network / session / server-refusal distinction', async () => {
+ const {mapCloudDiagnostic:map,saveFailureKind}=await import('../src/persistence/diagnostic-reporter.js');
+ const kind=code=>map('flush_failed',{kind:'write',errorCode:code}).kind;
+ assert.equal(kind('CLOUD_NETWORK'),'network','no answer is a network failure');
+ assert.equal(kind('LEGACY_COMMAND_REQUIRED'),'conflict','a guard refusal is a server refusal, never network');
+ assert.equal(kind('CLOUD_CAS_CONFLICT'),'conflict');
+ assert.equal(kind('CLOUD_WRITE_REFUSED'),'conflict');
+ assert.equal(kind('42501'),'auth');
+ assert.equal(kind('unknown'),'unknown');assert.equal(kind(undefined),'unknown');
+ assert.equal(saveFailureKind('PGRST301'),'auth');
+ assert.equal(map('flush_failed',{kind:'write',errorCode:'CLOUD_NETWORK'}).code,'sync_write_failed');
+});
+
+// #1010: a pending victory is retried as soon as a save settles, not only after a reload.
+test('a settled save wakes the outbox replay scheduler while a victory is pending', () => {
+ const src = readFileSync(new URL('../src/ui/game-screen.js', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+ assert.ok(src.includes('   else try{if(outboxRetryWanted)canonicalRecovery.schedule()}catch{}'), 'flush finally wakes the scheduler');
+ assert.ok(src.includes('outboxRetryWanted=outstanding>0;return outstanding;'), 'the notice tracks outstanding victories');
+});

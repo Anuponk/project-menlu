@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" role="img" aria-labelledby="C08-A04-K09-t C08-A04-K09-d">
+<title id="C08-A04-K09-t">L’Œilleton du Peintre</title>
+<desc id="C08-A04-K09-d">Un cadre incliné avec deux diagonales de perspective qui se rejoignent près du coin droit.</desc>
+<g stroke="#E79B83" stroke-width="2.1" stroke-linecap="round" fill="none">
+<line id="e001" data-step="1" x1="39.7472" y1="264.3360" x2="216.5888" y2="105.1776"/>
+<line id="e002" data-step="2" x1="216.5888" y1="105.1776" x2="294.4000" y2="236.0416"/>
+<line id="e003" data-step="3" x1="25.6000" y1="55.6640" x2="216.5888" y2="105.1776"/>
+<line id="e004" data-step="4" x1="216.5888" y1="105.1776" x2="269.6416" y2="34.4416"/>
+<line id="e005" data-step="4" x1="96.3360" y1="172.3776" x2="96.3360" y2="221.8944"/>
+<line id="e006" data-step="4" x1="96.3360" y1="221.8944" x2="149.3888" y2="197.1360"/>
+<line id="e007" data-step="5" x1="149.3888" y1="197.1360" x2="149.3888" y2="140.5472"/>
+<line id="e008" data-step="5" x1="149.3888" y1="140.5472" x2="96.3360" y2="172.3776"/>
+<line id="e009" data-step="5" x1="220.1248" y1="105.1776" x2="251.9584" y2="105.1776"/>
+<line id="e010" data-step="5" x1="251.9584" y1="105.1776" x2="276.7168" y2="115.7888"/>
+<line id="e011" data-step="6" x1="53.8944" y1="285.5584" x2="99.8752" y2="285.5584"/>
+<line id="e012" data-step="6" x1="99.8752" y1="285.5584" x2="131.7056" y2="267.8752"/>
+<line id="e013" data-step="6" x1="188.2944" y1="80.4224" x2="209.5168" y2="83.9584"/>
+<line id="e014" data-step="6" x1="209.5168" y1="83.9584" x2="216.5888" y2="105.1776"/>
+<line id="e015" data-step="6" x1="216.5888" y1="105.1776" x2="205.9776" y2="119.3248"/>
+<line id="e016" data-step="6" x1="205.9776" y1="119.3248" x2="188.2944" y2="119.3248"/>
+<line id="e017" data-step="7" x1="25.6000" y1="55.6640" x2="269.6416" y2="34.4416"/>
+<line id="e018" data-step="8" x1="269.6416" y1="34.4416" x2="294.4000" y2="236.0416"/>
+<line id="e019" data-step="9" x1="294.4000" y1="236.0416" x2="39.7472" y2="264.3360"/>
+<line id="e020" data-step="10" x1="39.7472" y1="264.3360" x2="25.6000" y2="55.6640"/>
+</g>
+<circle id="s001" data-step="3" cx="25.6000" cy="55.6640" r="3.117" fill="#faf1e2"/>
+<circle id="s002" data-step="4" cx="269.6416" cy="34.4416" r="3.117" fill="#faf1e2"/>
+<circle id="s003" data-step="2" cx="294.4000" cy="236.0416" r="3.117" fill="#faf1e2"/>
+<circle id="s004" data-step="1" cx="39.7472" cy="264.3360" r="3.117" fill="#faf1e2"/>
+<circle cx="216.5888" cy="105.1776" r="8" fill="none" stroke="#F1D2A0" opacity=".72" data-step="1"/>
+<circle id="s005" data-step="1" cx="216.5888" cy="105.1776" r="5.590" fill="#F1D2A0"/>
+<circle id="s006" data-step="4" cx="96.3360" cy="172.3776" r="2.322" fill="#faf1e2"/>
+<circle id="s007" data-step="4" cx="96.3360" cy="221.8944" r="2.236" fill="#faf1e2"/>
+<circle id="s008" data-step="4" cx="149.3888" cy="197.1360" r="2.150" fill="#faf1e2"/>
+<circle id="s009" data-step="5" cx="149.3888" cy="140.5472" r="2.666" fill="#faf1e2"/>
+<circle id="s010" data-step="5" cx="220.1248" cy="105.1776" r="2.580" fill="#faf1e2"/>
+<circle id="s011" data-step="5" cx="251.9584" cy="105.1776" r="2.494" fill="#faf1e2"/>
+<circle id="s012" data-step="5" cx="276.7168" cy="115.7888" r="2.408" fill="#faf1e2"/>
+<circle id="s013" data-step="6" cx="53.8944" cy="285.5584" r="2.322" fill="#faf1e2"/>
+<circle id="s014" data-step="6" cx="99.8752" cy="285.5584" r="2.236" fill="#faf1e2"/>
+<circle id="s015" data-step="6" cx="131.7056" cy="267.8752" r="2.150" fill="#faf1e2"/>
+<circle id="s016" data-step="6" cx="188.2944" cy="80.4224" r="2.666" fill="#faf1e2"/>
+<circle id="s017" data-step="6" cx="209.5168" cy="83.9584" r="2.580" fill="#faf1e2"/>
+<circle id="s018" data-step="6" cx="205.9776" cy="119.3248" r="2.494" fill="#faf1e2"/>
+<circle id="s019" data-step="6" cx="188.2944" cy="119.3248" r="2.408" fill="#faf1e2"/>
+</svg>

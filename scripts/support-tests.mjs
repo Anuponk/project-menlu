@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {captureSupportCopy,validateSupportCapture,projectSupportProfile} from '../src/persistence/support-capture.js';
+import {captureSupportCopy,validateSupportCapture,projectSupportProfile,SUPPORT_MAX_BYTES} from '../src/persistence/support-capture.js';
 import {createSupportSession} from '../src/persistence/support-session.js';
 import {canonicalQuestList} from '../src/campaign/canonical-quests.js';
 const owner='00000000-0000-0000-0000-000000000001';
@@ -30,32 +30,33 @@ test('a progressed catalogue account can share its complete current projection w
  // PostgreSQL jsonb's separator spaces for these integer-only facts.
  copy.events=Array(20).fill('guided_input_blocked');
  for(const metric of ['pendingCanonical','pendingLegacy','pendingWallet'])copy.copies[0].facts.push({quest:0,metric,value:1000000000000});
- assert.ok(Buffer.byteLength(JSON.stringify(copy).replace(/[:,]/g,'$& '))<=524288);
+ assert.ok(Buffer.byteLength(JSON.stringify(copy).replace(/[:,]/g,'$& '))<=SUPPORT_MAX_BYTES);
  assert.ok(copy.copies.length>=1&&copy.copies.length<=3);
  assert.equal(JSON.stringify([...store.map]),before,'Never prune or mutate originals to prepare a support copy');
 });
 
 test('compact JSON below the limit must still be refused when PostgreSQL jsonb text exceeds it',()=>{
- const facts=Array.from({length:3750},()=>({quest:9999999,metric:'pendingCanonical',value:1000000000000}));
- const copy={...packet(),copies:[{source:'local',facts},{source:'checkpoint',facts}]};
- assert.ok(Buffer.byteLength(JSON.stringify(copy))<=524288);
- assert.ok(Buffer.byteLength(JSON.stringify(copy).replace(/[:,]/g,'$& '))>524288);
+ const facts=Array.from({length:29500},()=>({quest:9999999,metric:'pendingCanonical',value:1000000000000}));
+ const copy={...packet(),copies:[{source:'local',facts},{source:'checkpoint',facts},{source:'checkpoint',facts}]};
+ assert.ok(Buffer.byteLength(JSON.stringify(copy))<=SUPPORT_MAX_BYTES);
+ assert.ok(Buffer.byteLength(JSON.stringify(copy).replace(/[:,]/g,'$& '))>SUPPORT_MAX_BYTES);
  assert.throws(()=>validateSupportCapture(copy),/SUPPORT_SIZE/);
 });
 
 test('numeric exponents use the server decimal size rather than their short JSON notation',()=>{
- const facts=Array.from({length:1600},()=>({quest:1,metric:'time',value:1e-100}));
+ const facts=Array.from({length:20000},()=>({quest:1,metric:'time',value:1e-100}));
  const copy={...packet(),copies:[{source:'local',facts}]};
  assert.doesNotThrow(()=>validateSupportCapture(copy));
  copy.copies.push({source:'checkpoint',facts},{source:'checkpoint',facts});
- assert.ok(Buffer.byteLength(JSON.stringify(copy))<524288);
+ assert.ok(Buffer.byteLength(JSON.stringify(copy))<SUPPORT_MAX_BYTES);
  assert.throws(()=>validateSupportCapture(copy),/SUPPORT_SIZE/);
 });
 
 test('an oversized optional checkpoint cannot prevent delivery or evict a smaller recent one',()=>{
  const store=storage();
  const huge={solved:{},performances:{}};
- const many=Array.from({length:1000},(_,i)=>({id:'q'+i,ordinal:i+1,legacyIndex:i}));
+ // 4,000 historical quests project 36,000 facts: over the 30,000 facts of one copy.
+ const many=Array.from({length:4000},(_,i)=>({id:'q'+i,ordinal:i+1,legacyIndex:i}));
  for(const q of many){huge.solved[q.legacyIndex]=1;huge.performances[q.legacyIndex]={bestTime:1,time:2,attempts:3,version:2,badges:{autonomy:true,speed:true,noError:true,mastery:true}};}
  store.setItem('lumenUnsyncedCloudBackupV2:'+owner+':9',JSON.stringify({progress:huge}));
  store.setItem('lumenUnsyncedCloudBackupV2:'+owner+':8',JSON.stringify({progress:profile}));
@@ -81,7 +82,7 @@ test('typed capture excludes nested secrets and foreign/unowned originals withou
 test('closed schema rejects forged nested fields, strings, null, oversized values and copies',()=>{
  for(const p of [{...packet(),token:'secret'},{...packet(),copies:[{source:'local',facts:[{quest:1,metric:'shards',value:'FAKE_SECRET'}]}]},{...packet(),copies:[{source:'local',facts:[{quest:1,metric:'shards',value:null}]}]},{...packet(),copies:Array(4).fill(packet().copies[0])}])assert.throws(()=>validateSupportCapture(p));
  assert.deepEqual(projectSupportProfile({solved:{0:'FAKE'},performances:{0:{badges:{mastery:{secret:123}}}}},quests),[]);
- assert.throws(()=>validateSupportCapture({...packet(),copies:[{source:'local',facts:Array(6001).fill({quest:1,metric:'solved',value:true})}]}));
+ assert.throws(()=>validateSupportCapture({...packet(),copies:[{source:'local',facts:Array(30001).fill({quest:1,metric:'solved',value:true})}]}));
 });
 test('no consent means no activation/capture; guests cannot activate',async()=>{
  const f=fixture();await f.s.send();await f.s.activate(false);assert.equal(f.calls.length,0);f.switch();await f.s.send();assert.equal(f.calls.length,0);

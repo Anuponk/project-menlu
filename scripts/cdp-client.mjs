@@ -32,6 +32,100 @@ export async function navigateAndWait({send,evaluate},method,params={}) {
  throw Error('Navigation timed out: '+method);
 }
 
+// #1115: the shipped V2 arrives once in Mon ciel (D6). A suite exercising the board
+// waits for that arrival, then returns to the board through the Jouer tab like a
+// player. No-op on the legacy V1 shell or when the arrival kept the board.
+export async function playFromSky(evaluate){
+ for(let i=0;i<100&&!(await evaluate('!!window.lumenDiagnostics?.uxArrived?.()'));i++)await new Promise(resolve=>setTimeout(resolve,50));
+ return evaluate(`(()=>{const map=document.getElementById('mapModal'),tab=document.querySelector('#v2Nav [data-v2-tab="play"]');
+  if(document.documentElement.dataset.ux!=='v2'||!map||map.hidden||!tab)return false;tab.click();return map.hidden})()`);
+}
+
+// Follow the shipped Mon ciel controls to a constellation, then verify its detail
+// is displayed. The portrait carousel keeps the detail inline with the adventure.
+export async function openV2Constellation(evaluate, { constellationId, enter = true, activate }){
+ // #1255: Mon ciel is one screen and its carousel crosses the whole sky. The adventure
+ // arrows first reach the adventure of a catalogue constellation, so that the walk through
+ // the carousel stays within one adventure (a synthetic catalogue keeps the full walk).
+ const {CONTENT_CONSTELLATIONS,CONTENT_PACKS}=await import('../src/campaign/content.js');
+ const packOrder=CONTENT_PACKS.map(pack=>pack.id),packTarget=CONTENT_CONSTELLATIONS.find(entry=>entry.id===constellationId)?.packId??null;
+ const target = await evaluate(`(async()=>{
+  const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+  if(${enter}){document.querySelector('#v2Nav [data-v2-tab="sky"]').click();await wait(80)}
+  const sky=document.getElementById('v2Sky');
+  if(!sky||sky.closest('[hidden]'))return null;
+  if(sky.dataset.mode==='detail'){sky.querySelector('.v2-detail-back').click();await wait(60)}
+  const compact=sky.dataset.mode==='compact';
+  const id=${JSON.stringify(constellationId)};
+  const selector='#v2Sky '+(compact?'.v2-compact-slide':'.v2-card')+'[data-constellation-id="'+CSS.escape(id)+'"]';
+  const card=()=>document.querySelector(selector);
+  const step=(attribute,dir)=>sky.querySelector('['+attribute+'="'+dir+'"]:not(:disabled)');
+  const adventure=()=>sky.querySelector('.v2-sky-summary')?.dataset.adventure;
+  const order=${JSON.stringify(packOrder)},wanted=${JSON.stringify(packTarget)};
+  for(let i=0;wanted&&i<order.length&&!card();i++){
+   const at=order.indexOf(adventure()),to=order.indexOf(wanted);
+   if(at<0||at===to)break;
+   const arrow=step('data-v2-step',to>at?1:-1);
+   if(!arrow)break;
+   arrow.click();
+   const notice=document.getElementById('adventureNotice');
+   if(notice&&!notice.hidden){document.getElementById('adventureNoticeClose').click();break}
+  }
+  function findInAdventure(){
+   if(!compact)return card();
+   const home=adventure();
+   for(const dir of [-1,1]){
+    const visited=new Set();
+    while(!card()){
+     const selected=sky.querySelector('.v2-compact-slide[aria-current]')?.dataset.constellationId;
+     const arrow=step('data-v2-constellation-step',dir);
+     if(!arrow||visited.has(selected))break;
+     visited.add(selected);
+     arrow.click();
+     // The carousel left the adventure: come back and try the other way.
+     if(adventure()!==home&&!card()){step('data-v2-constellation-step',-dir)?.click();break}
+    }
+   }
+   return card();
+  }
+  if(!findInAdventure())for(const dir of [-1,1]){
+   const visited=new Set();
+   while(!card()){
+    const page=sky.querySelector('.v2-sky-page')?.textContent;
+    const arrow=step('data-v2-step',dir);
+    if(!arrow||visited.has(page))break;
+    visited.add(page);
+    arrow.click();
+    const notice=document.getElementById('adventureNotice');
+    if(notice&&!notice.hidden){document.getElementById('adventureNoticeClose').click();break}
+    if(findInAdventure())break;
+   }
+  }
+  return card()?{selector,compact}:null;
+ })()`,true);
+ if(!target)return 'no card';
+ if(activate)await activate(target.selector);
+ else await evaluate(`document.querySelector(${JSON.stringify(target.selector)}).click()`);
+ return evaluate(`(async()=>{
+  await new Promise(resolve=>setTimeout(resolve,80));
+  const sky=document.getElementById('v2Sky');
+  if(${target.compact})return sky.querySelector('.v2-compact-panel')?.dataset.constellationId===${JSON.stringify(constellationId)}?'detail':sky.dataset.mode;
+  return sky.dataset.mode;
+ })()`,true);
+}
+
+export async function openV2Quest(evaluate,{constellationId,questId}){
+ const detail=await openV2Constellation(evaluate,{constellationId});
+ if(detail!=='detail')return detail==='no card'?detail:'no row';
+ return evaluate(`(async()=>{
+  const row=document.querySelector('#v2Sky .v2-quest-row[data-quest-id="'+CSS.escape(${JSON.stringify(questId)})+'"]');
+  if(!row)return 'no row';
+  row.click();
+  await new Promise(resolve=>setTimeout(resolve,60));
+  return 'ok';
+ })()`,true);
+}
+
 // Test fixtures enter quests directly. Acknowledge teaching milestones through
 // their real buttons before exercising the board or opening another modal.
 export async function acknowledgeLearningMilestones(evaluate){
@@ -45,6 +139,9 @@ export async function acknowledgeLearningMilestones(evaluate){
  })()`);
 }
 
+// #962: the production Supabase host, blocked for every browser test unless a run
+// explicitly opts in (LUMEN_TEST_ALLOW_PRODUCTION=1, never set in CI).
+export const PRODUCTION_SUPABASE_BLOCK=process.env.LUMEN_TEST_ALLOW_PRODUCTION==='1'?null:'*://tjdjlavmusmncuszhsuw.supabase.co/*';
 export async function connectBrowser(){
  const endpoint=process.env.LUMEN_CDP_URL||'http://127.0.0.1:9222';
  let page=null;
@@ -65,7 +162,16 @@ export async function connectBrowser(){
   else if(message.method==='Runtime.exceptionThrown')errors.push(message.params.exceptionDetails);
   else if(message.method==='Runtime.consoleAPICalled'){const values=(message.params.args||[]).map(a=>a.value??a.description);if(values.some(v=>String(v).startsWith('lumen-init:')))console.log(...values)}
  };
- function send(method,params={}){return new Promise((resolve,reject)=>{const key=++id;const timeout=setTimeout(()=>{pending.delete(key);reject(Error("CDP timeout after 15s: "+method))},15000);pending.set(key,message=>{clearTimeout(timeout);message.error?reject(Error(JSON.stringify(message.error))):resolve(message.result)});ws.send(JSON.stringify({id:key,method,params}))})}
+ function send(method,params={}){return new Promise((resolve,reject)=>{const key=++id;const timeout=setTimeout(()=>{pending.delete(key);reject(Error("CDP timeout after 15s: "+method+(params.expression?" · "+String(params.expression).slice(0,240):"")))},15000);pending.set(key,message=>{clearTimeout(timeout);message.error?reject(Error(JSON.stringify(message.error))):resolve(message.result)});ws.send(JSON.stringify({id:key,method,params}))})}
  async function evaluate(expression,awaitPromise=false){const result=await send('Runtime.evaluate',{expression,awaitPromise,returnByValue:true});if(result.exceptionDetails)throw Error(result.exceptionDetails.exception?.description||JSON.stringify(result.exceptionDetails));return result.result.value}
+ // #962: browser tests never reach the production Supabase project (they sent ~65k
+ // anonymous reads a day to it). Every blocked-URL list a suite sets keeps this host.
+ if(PRODUCTION_SUPABASE_BLOCK){
+  const raw=send;
+  send=(method,params={})=>raw(method,method==='Network.setBlockedURLs'?{...params,urls:[...new Set([...(params.urls||[]),PRODUCTION_SUPABASE_BLOCK])]}:params);
+  await send('Network.enable');
+  await send('Network.setBlockedURLs',{urls:[]});
+ }
+ // #1109/#1115: production ships V2 and so does every suite (the V1 test harness is gone).
  return {send,evaluate,errors};
 }

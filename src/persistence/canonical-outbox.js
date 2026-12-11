@@ -56,9 +56,9 @@ export function createCanonicalVictoryOutbox(storage){
 export async function replayCanonicalVictoryOutbox(outbox,userId,commit,{sessionValid=()=>true,onIssue=()=>{},recoverCommitted}={}){
  const confirmed=[];
  const blockedQuests=new Set();
- const report=kind=>{try{onIssue({kind})}catch{}};
+ const report=(kind,stage,errorCode)=>{try{onIssue({kind,stage,errorCode})}catch{}};
  const state=outbox.inspect?await outbox.inspect(userId):{pending:await outbox.pending(userId)};
- if(state.authRequired){report('auth');return confirmed}
+ if(state.authRequired){report('auth','outbox_read');return confirmed}
  const paused=new Map((state.paused||[]).map(entry=>[JSON.stringify([entry.questId,entry.operationId??null]),entry]));
  for(const entry of state.pending){
   if(!sessionValid())break;
@@ -66,26 +66,29 @@ export async function replayCanonicalVictoryOutbox(outbox,userId,commit,{session
   const hold=paused.get(JSON.stringify([entry.questId,entry.operationId??null]));
   if(hold&&!(recoverCommitted&&entry.operationId&&hold.kind==='review'&&hold.code==='22023')){blockedQuests.add(versionKey);continue}
   if(blockedQuests.has(versionKey))continue;
+  let stage='receipt_recovery';
   try{
    const recovered=entry.operationId&&recoverCommitted?await recoverCommitted(entry):null;
    if(!sessionValid())break;
    if(hold&&!recovered){blockedQuests.add(versionKey);continue}
+   stage='command';
    const result=recovered||await commit(entry.questId,entry.reward,{operationId:entry.operationId,userId,sessionValid});
    if(!sessionValid())break;
    const saved=result?.profile?.canonicalQuestState?.[entry.questId];
    const badges=['autonomy','speed','noError','mastery'];
-   if(!saved?.solved||!badges.every(key=>!entry.reward?.badges?.[key]||saved.badges?.[key]===true||saved.badges?.[key]===1)){
-    blockedQuests.add(versionKey);report('unverified');continue;
+   const expectedBadges=recovered?.reward?.badges??entry.reward?.badges;
+   if(!saved?.solved||!badges.every(key=>!expectedBadges?.[key]||saved.badges?.[key]===true||saved.badges?.[key]===1)){
+    blockedQuests.add(versionKey);report('unverified','verification');continue;
    }
    confirmed.push(result);
    // A failed local cleanup cannot undo a verified server acknowledgement.
    // Its retained intent is safe to retry through the idempotent ledger.
-   if(!recovered)try{await outbox.acknowledge(userId,entry.questId,entry.reward,entry.operationId)}catch{report('cleanup')}
+   if(!recovered)try{await outbox.acknowledge(userId,entry.questId,entry.reward,entry.operationId)}catch(error){report('cleanup','acknowledge',classifyCanonicalRecoveryError(error).code)}
   }catch(error){
    if(!sessionValid())break;
    const classification=classifyCanonicalRecoveryError(error);
-   blockedQuests.add(versionKey);report(classification.kind==='retry'?'commit':classification.kind);
-   if(classification.kind!=='retry'&&outbox.pause){try{await outbox.pause(userId,entry,error)}catch{report('pause_storage')}}
+   blockedQuests.add(versionKey);report(classification.kind==='retry'?'commit':classification.kind,stage,classification.code);
+   if(classification.kind!=='retry'&&outbox.pause){try{await outbox.pause(userId,entry,error)}catch{report('pause_storage','outbox_write')}}
    if(classification.kind==='auth'||error?.retryScope==='session')break;
    // Preserve same-board order while allowing another content version to recover.
   }

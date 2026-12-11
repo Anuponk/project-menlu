@@ -1,0 +1,210 @@
+{
+  "title": "Cinéma muet",
+  "identity": "Blanc d'écran et rouge de fauteuil. Tout se dit sans un mot : des cartons, des cercles qui se referment, de la pellicule qui tremble. Aucun acteur n'est représenté ; seuls restent les objets de la salle et les gags qui n'appartiennent à personne.",
+  "colors": [
+    "#EBDCCB",
+    "#FF6F6F"
+  ],
+  "constellations": [
+    {
+      "name": "Le Carton des mots blancs",
+      "latin": "Tabula Verborum Alborum",
+      "summary": "Un rectangle noir où les personnages déposent ce qu'ils n'ont pas pu dire.",
+      "visual": "Double cadre rectangulaire à coins ornés, trois lignes de texte au centre et une petite volute dessous.",
+      "region": "Salle des Bobines · balcon du Silence (imaginaire)",
+      "star": "Ligne-du-Milieu",
+      "legend": "Dans le film, l'héroïne ouvrait la bouche et rien ne venait. Alors l'image s'effaçait, et un carton prenait sa place, avec ses mots en lettres blanches. Le peintre de cartons, Honoré, écrivait vite et faisait des fautes. Un soir, au lieu de « Je vous attendais », il peignit « Je vous entendais ». La salle retint son souffle. La phrase était plus belle que la vraie. Le réalisateur voulut corriger ; la monteuse cacha le pinceau. On garda le carton, et Honoré une réputation de poète qu'il ne comprit jamais.",
+      "trivia": "Dans cette salle imaginaire, les spectateurs lisent les cartons à voix haute, tous ensemble. Le dernier rang, plus lent, fait un écho que l'on trouve très émouvant.",
+      "anecdote": "Anecdote imaginaire : le carton fautif est exposé dans le hall, sous une vitre, sans explication.",
+      "alt": "Double cadre rectangulaire à coins ornés, trois lignes de texte au centre et une petite volute dessous.",
+      "paths": "M8 18 L92 18 L92 82 L8 82 Z M15 25 L85 25 L85 75 L15 75 Z M15 34 L24 25 M76 25 L85 34 M15 66 L24 75 M76 75 L85 66 M28 39 L72 39 M34 49 L66 49 M28 59 L72 59 M40 69 Q50 62 60 69",
+      "focus": [
+        34,
+        49
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Piano sous l'écran",
+      "latin": "Clavile Sub Velo",
+      "summary": "Un piano droit qui invente la musique à mesure que l'image avance.",
+      "visual": "Piano droit de profil avec clavier en saillie et pupitre, tabouret à un pied à droite, bande d'écran rectangulaire au-dessus.",
+      "region": "Salle des Bobines · fosse du Pianiste (imaginaire)",
+      "star": "Touche-Suivante",
+      "legend": "La pianiste Léontine n'avait jamais vu les films à l'avance. Elle jouait le nez levé vers l'écran, et ses mains suivaient. Une poursuite : elle galopait. Un baiser : elle ralentissait, par discrétion. Un soir, le projectionniste monta les bobines dans le désordre. La noce arriva avant la rencontre, le naufrage après le sauvetage. Léontine ne s'arrêta pas. Elle improvisa une musique qui rendait tout cela logique, et la salle sortit persuadée d'avoir vu un chef-d'œuvre très moderne.",
+      "trivia": "Dans cette fosse imaginaire, le piano possède une touche que l'on ne joue jamais. Elle est réservée au mot « Fin », et la pianiste la frôle seulement.",
+      "anecdote": "Anecdote imaginaire : le tabouret est réglé un peu trop bas, pour obliger à lever les yeux.",
+      "alt": "Piano droit de profil avec clavier en saillie et pupitre, tabouret à un pied à droite, bande d'écran rectangulaire au-dessus.",
+      "paths": "M22 32 L48 32 L48 54 L66 54 L66 61 L48 61 L48 90 L22 90 Z M48 61 L60 90 M22 90 L18 95 M48 90 L52 95 M48 46 L58 38 M72 70 L90 70 M81 70 L81 92 M74 92 L88 92 M8 4 L92 4 L92 22 L8 22 Z M30 10 L70 10 M40 16 L60 16 M35 32 L35 25 M32 25 L38 25",
+      "focus": [
+        66,
+        54
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Projecteur à deux galettes",
+      "latin": "Proiector Birotatus",
+      "summary": "Une machine qui change de la pellicule en lumière, tour après tour.",
+      "visual": "Projecteur sur trépied : deux bobines rondes en haut, boîtier carré, objectif à droite d'où part un faisceau évasé, manivelle à gauche.",
+      "region": "Salle des Bobines · cabine du Faisceau (imaginaire)",
+      "star": "Œil-de-Verre",
+      "legend": "Dans la cabine, il faisait chaud et l'on n'entendait que le cliquetis. Le projectionniste Basile tournait la manivelle à la main, seize images par seconde, sans montre. Il avait appris la cadence en comptant les pas de sa mère dans l'escalier. S'il tournait trop vite, les amoureux se quittaient en courant ; trop lentement, les chevaux nageaient. Certains soirs, par gentillesse, il ralentissait un peu sur les adieux. Personne dans la salle ne le savait. On trouvait seulement que les films, chez lui, duraient ce qu'il fallait.",
+      "trivia": "Dans cette cabine imaginaire, la bobine du haut s'appelle « demain » et celle du bas « hier ». Le film, entre les deux, n'a qu'une image de présent à la fois.",
+      "anecdote": "Anecdote imaginaire : Basile a le bras droit plus fort que le gauche, et il en est fier.",
+      "alt": "Projecteur sur trépied : deux bobines rondes en haut, boîtier carré, objectif à droite d'où part un faisceau évasé, manivelle à gauche.",
+      "paths": "M18 24 Q18 10 32 10 Q46 10 46 24 Q46 38 32 38 Q18 38 18 24 Z M32 10 L32 38 M18 24 L46 24 M52 20 Q52 10 62 10 Q72 10 72 20 Q72 30 62 30 Q52 30 52 20 Z M24 40 L66 40 L66 64 L24 64 Z M32 38 L32 40 M62 30 L62 40 M66 46 L76 44 L76 60 L66 58 M76 46 L98 32 M76 58 L98 72 M32 64 L20 94 M58 64 L70 94 M45 64 L45 94 M24 52 L14 52 L14 61",
+      "focus": [
+        76,
+        44
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "L'Iris qui se referme",
+      "latin": "Iris Claudens",
+      "summary": "Un cercle noir qui se resserre sur la dernière chose à regarder.",
+      "visual": "Cadre carré, grand cercle, petit cercle intérieur, quatre lames obliques entre les deux et un cœur au centre.",
+      "region": "Salle des Bobines · coulisse des Fondus (imaginaire)",
+      "star": "Dernier-Regard",
+      "legend": "À la fin des films, un cercle noir se refermait sur l'image, comme une paupière. L'opérateur choisissait ce qui resterait visible en dernier : un visage, une main, une valise sur un quai. Le vieux Symphorien, lui, finissait toujours sur un détail que personne n'avait remarqué. Un chien endormi. Une fenêtre éclairée au fond. Les spectateurs rentraient chez eux en y pensant. Ils se demandaient ce que devenait le chien. Symphorien disait qu'un film réussi, c'est une question qu'on emporte dans sa poche.",
+      "trivia": "Dans cette coulisse imaginaire, on ne rouvre jamais un iris refermé. Si le public réclame, on recommence le film depuis le début, et tout le monde reste.",
+      "anecdote": "Anecdote imaginaire : le chien endormi a reçu plus de courrier que la vedette.",
+      "alt": "Cadre carré, grand cercle, petit cercle intérieur, quatre lames obliques entre les deux et un cœur au centre.",
+      "paths": "M8 8 L92 8 L92 92 L8 92 Z M16 50 Q16 16 50 16 Q84 16 84 50 Q84 84 50 84 Q16 84 16 50 Z M32 50 Q32 32 50 32 Q68 32 68 50 Q68 68 50 68 Q32 68 32 50 Z M50 16 L63 37 M84 50 L63 63 M50 84 L37 63 M16 50 L37 37 M50 59 L42 49 Q42 42 46 42 Q50 42 50 47 Q50 42 54 42 Q58 42 58 49 Z",
+      "focus": [
+        50,
+        59
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Peau de banane du trottoir",
+      "latin": "Cortex Lubricus",
+      "summary": "Le plus vieux gag du monde attend patiemment son prochain passant.",
+      "visual": "Peau de banane posée au sol à quatre lanières écartées, queue dressée, soulier en l'air en haut et traits de glissade à droite.",
+      "region": "Salle des Bobines · trottoir des Chutes (imaginaire)",
+      "star": "Queue-Dressée",
+      "legend": "Une peau de banane attendait sur le trottoir depuis le premier jour du cinéma. Elle avait fait tomber des gendarmes, des mariés, un évêque et deux fanfares. Un matin, un petit homme pressé posa le pied dessus et ne tomba pas. Il glissa, tourna sur lui-même, rattrapa son chapeau et salua. La peau de banane en resta plate d'étonnement. Elle comprit qu'elle n'était pas un piège, mais une partenaire. Depuis, elle choisit ses passants, et ne fait tomber que ceux qui sauront se relever avec élégance.",
+      "trivia": "Sur ce trottoir imaginaire, la peau de banane est balayée chaque soir et reposée chaque matin, exactement au même endroit, par respect pour la tradition.",
+      "anecdote": "Anecdote imaginaire : elle refuse de travailler avec des oranges.",
+      "alt": "Peau de banane posée au sol à quatre lanières écartées, queue dressée, soulier en l'air en haut et traits de glissade à droite.",
+      "paths": "M50 42 L50 31 L55 28 M50 42 Q28 44 12 62 Q32 60 46 52 M46 52 Q36 66 34 84 Q46 72 50 56 M50 56 Q56 72 68 84 Q64 66 54 52 M54 52 Q70 60 88 62 Q72 44 50 42 M4 88 L96 88 M70 22 Q84 26 92 40 M60 12 L74 6 L79 13 L65 18 Z M82 8 L90 6 M86 18 L95 17",
+      "focus": [
+        50,
+        31
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "L'Arroseur surpris",
+      "latin": "Irrigator Deceptus",
+      "summary": "Un tuyau d'arrosage qui garde son eau pour le meilleur moment.",
+      "visual": "Tuyau enroulé en spirale à gauche, qui serpente vers une lance dressée d'où jaillit un éventail de cinq jets, deux gouttes en losange et une botte posée sur le tuyau.",
+      "region": "Salle des Bobines · jardin du Premier Gag (imaginaire)",
+      "star": "Jet-du-Milieu",
+      "legend": "Le jardinier arrosait ses salades quand l'eau s'arrêta. Il regarda dans la lance. Rien. Derrière lui, un gamin avait posé le pied sur le tuyau. Le gamin leva le pied ; le jardinier fut trempé. Toute la rue rit, et le jardinier aussi, après coup. Le lendemain, il revint avec le même tuyau et attendit. Le gamin revint. Ils rejouèrent la scène, puis l'inversèrent, puis invitèrent le voisin. À la fin de l'été, les salades étaient magnifiques, et personne dans le quartier n'était vraiment sec.",
+      "trivia": "Dans ce jardin imaginaire, les tuyaux sont livrés avec un mode d'emploi d'une seule ligne : « Ne regardez jamais dedans. » Tout le monde regarde.",
+      "anecdote": "Anecdote imaginaire : la botte posée sur le tuyau n'a jamais retrouvé sa jumelle.",
+      "alt": "Tuyau enroulé en spirale à gauche, qui serpente vers une lance dressée d'où jaillit un éventail de cinq jets, deux gouttes en losange et une botte posée sur le tuyau.",
+      "paths": "M30 76 Q30 66 20 66 Q8 66 8 78 Q8 92 22 92 Q38 92 38 76 Q38 58 20 58 M38 78 Q56 90 66 72 Q72 58 70 46 M66 46 L74 46 L72 33 L68 33 Z M70 33 L70 16 M68 31 L58 15 M72 31 L82 15 M67 24 L62 10 M73 24 L78 10 M50 20 L53 25 L50 30 L47 25 Z M88 24 L91 29 L88 34 L85 29 Z M46 58 L46 82 L62 82 L62 77 L54 75 L54 58 Z",
+      "focus": [
+        70,
+        16
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Pellicule qui saute",
+      "latin": "Taenia Saliens",
+      "summary": "Un ruban d'images qui tressaille et laisse tomber un photogramme.",
+      "visual": "Ruban de film ondulé à cinq séparations d'images, un photogramme détaché qui tombe dessous et deux étincelles à gauche.",
+      "region": "Salle des Bobines · table de Montage (imaginaire)",
+      "star": "Image-Manquante",
+      "legend": "Il manquait une image au milieu du film. Une seule, sur des milliers. À chaque projection, l'héroïne tressaillait à cet endroit, comme si quelqu'un lui avait touché l'épaule. La monteuse chercha l'image tombée sous la table, dans les chutes, dans ses poches. Elle ne la retrouva pas. Elle aurait pu recoller, raccourcir, tricher. Elle laissa le saut. Le public croyait que l'actrice, à cette seconde, venait de se souvenir de quelque chose. Les critiques écrivirent que c'était le plus beau moment du film.",
+      "trivia": "Sur cette table imaginaire, les images tombées sont rangées dans une boîte à biscuits. On raconte qu'en les projetant à la suite, on obtient un film que personne n'a tourné.",
+      "anecdote": "Anecdote imaginaire : l'image manquante sert de marque-page à la monteuse, qui n'a jamais regardé ce qu'il y a dessus.",
+      "alt": "Ruban de film ondulé à cinq séparations d'images, un photogramme détaché qui tombe dessous et deux étincelles à gauche.",
+      "paths": "M6 30 Q30 8 50 30 Q70 52 94 30 M6 56 Q30 34 50 56 Q70 78 94 56 M6 30 L6 56 M94 30 L94 56 M20 21 L20 47 M35 20 L35 46 M50 30 L50 56 M65 40 L65 66 M80 39 L80 65 M38 74 L52 70 L56 86 L42 90 Z M45 78 L51 76 M20 72 L25 79 M12 80 L19 82",
+      "focus": [
+        50,
+        30
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Guérite aux billets",
+      "latin": "Tesserarium",
+      "summary": "Une cabine à coupole où l'on échange quelques sous contre une heure d'ailleurs.",
+      "visual": "Guérite étroite coiffée d'une coupole à flèche, guichet cintré à deux barreaux, tablette en saillie et petit billet dessous.",
+      "region": "Salle des Bobines · parvis des Séances (imaginaire)",
+      "star": "Flèche-du-Guichet",
+      "legend": "La caissière Rosemonde vendait les billets depuis une guérite si étroite qu'elle y tricotait debout. Elle n'avait jamais vu un film : il fallait quelqu'un à la caisse. Mais elle entendait les rires à travers le mur, les silences, les pianos. Elle regardait surtout les visages à la sortie. À force, elle savait raconter chaque film mieux que ceux qui l'avaient vu. Les clients s'attardaient au guichet pour l'écouter. On finit par vendre deux séances : celle de la salle, et celle de Rosemonde, qui était gratuite.",
+      "trivia": "Dans cette guérite imaginaire, les billets sont découpés dans un grand rouleau. Le dernier de la journée, toujours un peu de travers, porte bonheur à qui le garde.",
+      "anecdote": "Anecdote imaginaire : son tricot, commencé à l'ouverture, fait aujourd'hui le tour de la guérite.",
+      "alt": "Guérite étroite coiffée d'une coupole à flèche, guichet cintré à deux barreaux, tablette en saillie et petit billet dessous.",
+      "paths": "M26 92 L26 30 L74 30 L74 92 M20 30 Q50 0 80 30 Z M50 15 L50 4 M36 70 L36 50 Q36 40 50 40 Q64 40 64 50 L64 70 M44 41 L44 70 M56 41 L56 70 M30 70 L70 70 L70 76 L30 76 Z M44 80 L58 80 L58 88 L44 88 Z M14 92 L86 92",
+      "focus": [
+        50,
+        4
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "L'Écran de drap tendu",
+      "latin": "Velum Extentum",
+      "summary": "Un drap entre deux perches, et le village entier assis devant.",
+      "visual": "Drap légèrement bombé tendu entre deux perches haubanées, petit losange lumineux au centre, cinq têtes de spectateurs en arc au premier plan.",
+      "region": "Salle des Bobines · pré du Cinéma ambulant (imaginaire)",
+      "star": "Tache-de-Lumière",
+      "legend": "Le cinéma arriva au village sur une charrette. Il n'y avait pas de salle : on tendit un drap de lit entre deux perches, dans le pré du meunier. Les enfants s'assirent devant, les vieux apportèrent leurs chaises. Quand le vent soufflait, les images ondulaient, et les acteurs avaient l'air de respirer. De l'autre côté du drap, ceux qui n'avaient pas payé voyaient le film à l'envers. Ils juraient qu'il était meilleur ainsi. Le forain, bon prince, fit payer demi-tarif les soirs de grand vent.",
+      "trivia": "Dans ce pré imaginaire, le drap est lavé entre deux séances. Il sèche sur le fil du meunier, et l'on prétend y deviner encore, à contre-jour, la poursuite de la veille.",
+      "anecdote": "Anecdote imaginaire : le drap porte dans un coin les initiales brodées de la grand-mère du forain.",
+      "alt": "Drap légèrement bombé tendu entre deux perches haubanées, petit losange lumineux au centre, cinq têtes de spectateurs en arc au premier plan.",
+      "paths": "M12 6 L12 70 M88 6 L88 70 M12 12 Q50 19 88 12 L88 56 Q50 49 12 56 Z M12 70 L5 78 M88 70 L95 78 M43 34 L50 27 L57 34 L50 41 Z M8 94 Q15 80 22 94 M25 94 Q32 80 39 94 M42 94 Q49 80 56 94 M59 94 Q66 80 73 94 M76 94 Q83 80 90 94",
+      "focus": [
+        50,
+        27
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Pliant du metteur en scène",
+      "latin": "Sella Plicatilis",
+      "summary": "Un fauteuil de toile qui reste debout quand tout le plateau est parti.",
+      "visual": "Fauteuil pliant de face : pieds croisés en X, assise droite, deux accoudoirs, dossier de toile entre deux montants avec un petit losange au centre.",
+      "region": "Salle des Bobines · plateau des Dernières Prises (imaginaire)",
+      "star": "Toile-du-Dossier",
+      "legend": "Sur le plateau, un seul fauteuil : celui du metteur en scène, qui ne s'y asseyait jamais. Il courait, criait, mimait toutes les scènes lui-même. Le fauteuil servait donc à tout le monde. Le chien savant y dormait entre deux prises, la costumière y posait ses épingles, les figurants s'y relayaient pour les crampes. À la fin du tournage, la toile avait pris la forme de trente personnes différentes. Le metteur en scène, épuisé, s'y assit enfin. Il s'y trouva bien, et comprit que son film avait été fait par eux tous.",
+      "trivia": "Sur ce plateau imaginaire, s'asseoir dans le pliant donne le droit de dire « Coupez ». Le chien savant en a profité une fois, au meilleur moment.",
+      "anecdote": "Anecdote imaginaire : aucun nom n'est peint au dos du fauteuil, seulement un losange.",
+      "alt": "Fauteuil pliant de face : pieds croisés en X, assise droite, deux accoudoirs, dossier de toile entre deux montants avec un petit losange au centre.",
+      "paths": "M24 94 L72 50 M76 94 L28 50 M28 50 L72 50 M28 50 L28 10 M72 50 L72 10 M20 34 L36 34 M64 34 L80 34 M28 12 L72 12 L72 27 L28 27 Z M46 19 L50 14 L54 19 L50 24 Z M18 94 L30 94 M70 94 L82 94",
+      "focus": [
+        50,
+        14
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    }
+  ]
+}

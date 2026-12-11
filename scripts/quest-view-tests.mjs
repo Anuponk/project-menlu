@@ -8,26 +8,45 @@ import {CONTENT_CONSTELLATIONS} from '../src/campaign/content.js';
 import {CONSTELLATIONS} from '../src/campaign/data.js';
 import {chapterForGrid} from '../src/campaign/progression.js';
 import {attemptAnalyticsProperties} from '../src/analytics/events.js';
+import {createTranslator} from '../src/ui/i18n.js';
+import {constellationDisplayName} from '../src/campaign/constellation-facts.js';
 import {readQuestView} from '../src/campaign/quest-view.js';
-import {performanceAttempt,badgeCooldownRemaining} from '../src/campaign/performance.js';
+import {PERFORMANCE_BADGES,performanceAttempt,badgeCooldownRemaining} from '../src/campaign/performance.js';
+import {celestialScope,questHasMissingBadges} from '../src/ui/celestial-progress.js';
 import {questPerformanceRecord} from '../src/campaign/quest-rules.js';
+import {discoveryUrl,resultShareData} from '../src/ui/lumen-share.js';
 
 const source=readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
+const shareSource=readFileSync(new URL('../src/ui/lumen-share.js',import.meta.url),'utf8');
 test('actual victory/share recap uses active stable performance and membership at any numeric frontier',()=>{
  const quest=canonical.canonicalQuestList().find(q=>q.legacyIndex===null),progress={solved:{0:1},canonicalQuestState:{}};
- const ctx={...canonical,CONTENT_CONSTELLATIONS,readQuestView,performanceAttempt,activeQuest:()=>quest,levelIndex:0,lumenProgress:progress,
+ const ctx={...canonical,t:createTranslator().t,localePreference:{locale:'fr'},constellationDisplayName,CONTENT_CONSTELLATIONS,readQuestView,performanceAttempt,activeQuest:()=>quest,levelIndex:0,lumenProgress:progress,
   lumenEntitlements:[],activeGameSeconds:()=>20,formatDuration:s=>s+'s',attemptEngine:{snapshot:()=>({qualifying:true})}};
  vm.createContext(ctx);vm.runInContext(functionSource(source,'successAchievement'),ctx);
  const before=JSON.stringify(progress),a=ctx.successAchievement();ctx.levelIndex=70;const b=ctx.successAchievement();
  assert.deepEqual(a,b);assert.equal(a.canonicalNumber,quest.ordinal);assert(a.run.mastery&&a.run.qualifying);
  assert.equal(a.total,canonical.canonicalQuestList().filter(q=>q.constellationId===quest.constellationId).length);
  assert.equal(a.canonicalTotal,canonical.canonicalQuestList().length,'Sharing uses the current campaign, not the numeric namespace total');
+ const model={ordinal:quest.ordinal,catalogueTotal:a.canonicalTotal,constellation:a.ch.name,time:'0:20',badges:['Maîtrise']};
+ assert.match(resultShareData(model).text,new RegExp('Quête '+quest.ordinal+' réussie'));
+ assert(resultShareData(model).text.includes(a.ch.name));
  const drawn=[];
- ctx.document={createElement:()=>({getContext:()=>({createLinearGradient:()=>({addColorStop(){}}),fillRect(){},beginPath(){},arc(){},fill(){},strokeRect(){},fillText:text=>drawn.push(text)})})};
- ctx.wrapCanvasText=()=>{};ctx.location={host:'fixture'};ctx.campaignQuestCount=()=>196;
- vm.runInContext(functionSource(source,'shareCardCanvas'),ctx);
- ctx.shareCardCanvas({...a,canonicalNumber:401,canonicalTotal:407});
- assert(drawn.includes('Quête 401 / 407'),'Exported bitmap follows supplied catalogue growth');
+ const document={createElement:()=>({
+  getContext:()=>({fillRect(){},beginPath(){},arc(){},fill(){},fillText:text=>drawn.push(text)}),
+  toBlob:callback=>callback(null),
+ })};
+ vm.runInContext(functionSource(shareSource,'shareCardCanvas'),ctx);
+ ctx.shareCardCanvas(document,{...model,ordinal:401,catalogueTotal:407},discoveryUrl);
+ assert(drawn.includes('QUÊTE 401 / 407 RÉUSSIE'),'Exported bitmap follows supplied catalogue growth');
+ assert(drawn.includes(a.ch.name),'Exported bitmap carries the stable quest constellation');
+ assert(drawn.includes('Temps final 0:20'),'Exported bitmap displays the confirmed time');
+ ctx.t=createTranslator({locale:'en'}).t;ctx.localePreference.locale='en';
+ const english=ctx.successAchievement();
+ assert.equal(english.kicker,'MASTERY');
+ assert.equal(english.main,'Fast, unaided and error-free');
+ assert.match(english.detail,new RegExp(' · Quest '+quest.ordinal+' · 20s$'));
+ assert.equal(english.ch.name,constellationDisplayName(quest.constellationId,ctx.t));
+ assert.deepEqual(english.run,a.run);
  assert.equal(JSON.stringify(progress),before);
 });
 test('live sky badge refresh follows stable card IDs after insertion, reorder and progress replacement',()=>{
@@ -35,22 +54,24 @@ test('live sky badge refresh follows stable card IDs after insertion, reorder an
  const legacy=quests.find(q=>q.constellationId===inserted.constellationId&&q.legacyIndex!==null);
  const cards=[inserted,legacy].map(q=>{const card={dataset:{questId:q.id},innerHTML:'initial',paused:false};card.classList={toggle:(_,on)=>{card.paused=on}};return card});
  cards.push({dataset:{questId:'removed-content'},innerHTML:'untouched'});
- let refresh,stopped=false;
- const ctx={...canonical,CONTENT_CONSTELLATIONS,readQuestView,questPerformanceRecord,badgeCooldownRemaining,lumenProgress:{},
+ let refresh,stopped=false,filterRefreshes=0;
+ const ctx={...canonical,CONTENT_CONSTELLATIONS,readQuestView,questPerformanceRecord,badgeCooldownRemaining,celestialScope,questHasMissingBadges,questCooldownRemaining:q=>badgeCooldownRemaining(questPerformanceRecord(q,ctx.lumenProgress)),lumenProgress:{},
   badgeCooldownRefreshTimer:null,setInterval:fn=>(refresh=fn,1),clearInterval:()=>{stopped=true},
   document:{getElementById:()=>({hidden:false}),querySelectorAll:()=>cards},
-  skyNavigation:{selectedConstellation:()=>({canonicalOnly:false})},mapConstellation:0,
+  skyNavigation:{selectedConstellation:()=>({canonicalOnly:false}),refreshQuestBadgeFilter:()=>filterRefreshes++},mapConstellation:0,
   mapConstellationRange:()=>({quests:[legacy.legacyIndex]}),
   performanceBadges:i=>'numeric:'+i,canonicalPerformanceBadges:id=>'stable:'+id};
- vm.createContext(ctx);vm.runInContext(functionSource(source,'startBadgeCooldownRefresh'),ctx);
+ vm.createContext(ctx);vm.runInContext(functionSource(source,'updateQuestBadgeCompletion')+'\n'+functionSource(source,'startBadgeCooldownRefresh'),ctx);
  ctx.startBadgeCooldownRefresh();
  refresh();assert(cards.every(c=>c.innerHTML==='initial'||c.innerHTML==='untouched'),'Unsolved cards keep their existing availability UI');
  const stamp=new Date(Date.now()+300000).toISOString();
- ctx.lumenProgress={solved:{[legacy.legacyIndex]:1},performances:{[legacy.legacyIndex]:{lastQualifiedAt:stamp}},canonicalQuestState:{[inserted.id]:{solved:true,runPerformance:{lastQualifiedAt:stamp}}}};
+ ctx.lumenProgress={solved:{[legacy.legacyIndex]:1},performances:{[legacy.legacyIndex]:{lastQualifiedAt:stamp}},canonicalQuestState:{[inserted.id]:{solved:true,runPerformance:{lastQualifiedAt:stamp},badges:Object.fromEntries(PERFORMANCE_BADGES.map(key=>[key,true]))}}};
  const before=JSON.stringify(ctx.lumenProgress);refresh();
  assert.equal(cards[0].innerHTML,'stable:'+inserted.id,'Inserted card must never borrow the numeric card at its offset');
  assert.equal(cards[1].innerHTML,'numeric:'+legacy.legacyIndex);
  assert(cards[0].paused&&cards[1].paused,'Both saved formats expose the same cooldown state');
+ assert.equal(cards[0].dataset.badgesComplete,'true');assert.equal(cards[1].dataset.badgesComplete,'false');
+ assert.equal(filterRefreshes,2,'the open filter updates from the live awarded badges');
  assert.equal(cards[2].innerHTML,'untouched');
  cards.reverse();refresh();assert.equal(cards[1].innerHTML,'numeric:'+legacy.legacyIndex);
  ctx.skyNavigation.selectedConstellation=()=>({canonicalOnly:true});
@@ -67,7 +88,7 @@ test('inserted quest telemetry belongs to its stable identity, independently of 
   canonicalActiveQuest:quest,levelIndex:0,n:quest.size,lumenProgress:progress,
   attemptEngine:{snapshot:()=>({attemptId:'one-run',resetCount:0})},solvedCount:()=>1,
   guidedErrorsEnabled:()=>false,document:{getElementById:()=>({checked:false})},
-  trackLumenEvent:(name,id,props)=>payloads.push({name,id,props})};
+  socialChallenge:null,trackLumenEvent:(name,id,props)=>payloads.push({name,id,props})};
  vm.createContext(ctx);vm.runInContext(functionSource(source,'currentAttemptAnalytics')+'\n'+functionSource(source,'trackAttemptEvent'),ctx);
  const first=ctx.currentAttemptAnalytics();
  assert.equal(first.stable_quest_id,quest.id);assert.equal(first.quest_ordinal,quest.ordinal);

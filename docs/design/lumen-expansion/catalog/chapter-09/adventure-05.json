@@ -1,0 +1,212 @@
+{
+  "title": "Univers enchantés",
+  "identity": "Brume lavande et poussière miel suspendues aux contours : une beauté de matière plutôt qu'un stock de baguettes. Les constellations ressemblent à des outils dont le geste change le paysage.",
+  "colors": [
+    "#CBBAFF",
+    "#F2CF9A"
+  ],
+  "constellations": [
+    {
+      "name": "Porte des songes",
+      "latin": "Porta Somniorum",
+      "region": "Enceinte des Rêves Vifs",
+      "star": "Heurtoir de Craie",
+      "summary": "Une porte en deux jambages s'ouvre quand quelqu'un ose changer de rêve.",
+      "visual": "Porte trilobée, fente centrale inclinée et poignée asymétrique.",
+      "alt": "Une porte haute porte trois lobes sur son fronton et une fente qui s'élargit vers le bas. Le heurtoir est à droite.",
+      "paths": "M22 87 L22 49 26 36 28 24 38 20 44 14 55 15 63 21 73 22 79 32 82 50 80 87 58 89 42 91 22 87 M35 86 L34 46 37 37 44 32 49 34 55 31 64 37 68 45 67 86 M49 34 L49 53 53 68 55 89 M57 61 L62 58 64 63 61 67 57 65 Z M16 90 L30 88 37 94 58 92 66 91 87 89",
+      "legend": "La porte avait deux battants et aucun mur. On pouvait en faire le tour mille fois sans voir ce qu'elle gardait. Une dessinatrice frappa avec de la craie au lieu d'utiliser le heurtoir. Un des battants suivit le mouvement de sa main et glissa sur le sol. Derrière, elle trouva le rêve qu'elle avait déjà commencé, mais avec assez de place pour en changer la fin. Elle laissa la craie au milieu du passage.",
+      "trivia": "La porte du récit n'ouvre pas le même rêve selon qu'on la pousse de l'épaule ou du bout d'un doigt. On entre plus loin en poussant moins fort.",
+      "anecdote": "Le point de craie le plus bas n'a jamais disparu.",
+      "legacyName": "Porte des songes",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        61,
+        59
+      ]
+    },
+    {
+      "name": "Quenouille des aurores",
+      "latin": "Colus Aurorae",
+      "region": "Moulin des Fils Clairs",
+      "star": "Lisière Délacée",
+      "summary": "Une quenouille déroule la première lumière le long d'un fil en biais.",
+      "visual": "Tige haute et fil spiralé qui s'échappe vers le bas droit.",
+      "alt": "Une bobine effilée enserre une tige diagonale. Un fil se détache en trois grands mouvements jusque sur le bord opposé.",
+      "paths": "M26 23 L28 13 34 10 43 18 42 28 70 84 68 91 62 91 32 32 Z M24 44 L31 33 46 31 56 41 61 53 58 63 52 66 39 61 29 54 Z M27 47 L46 38 58 47 M32 55 L50 47 61 54 M40 62 L58 54 M52 66 Q65 74 75 58 Q84 43 96 53 Q97 64 88 75 L92 87",
+      "legend": "Une fileuse trouvait chaque matin un nouveau fil enroulé sur sa quenouille. Le premier hiver, elle en fit des rideaux clairs. Le deuxième, elle n'en tissa rien parce qu'une bergère avait vu à travers la brume un horizon que personne ne pouvait plus dessiner. Elle déroula alors le fil dans la pente, depuis une pierre jusqu'à la main de la bergère. La montagne reprit l'habitude de traverser le paysage à l'aube.",
+      "trivia": "L'aurore fictive ne se tisse qu'avec un seul fil à la fois. Si deux lumières se croisent, on attend qu'elles trouvent leurs couleurs avant de tirer.",
+      "anecdote": "La lisière dépasse du fil au point où la fileuse lâcha son ouvrage.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        50,
+        56
+      ]
+    },
+    {
+      "name": "Renard à clés de givre",
+      "latin": "Vulpes Clavium",
+      "region": "Traverse des Serrures",
+      "star": "Clef à Museau",
+      "summary": "Un renard porte une petite clé au bout d'une longue queue.",
+      "visual": "Profil de renard à oreilles en dents, grande queue ouverte en deux lignes, clé basse.",
+      "alt": "La tête est triangulaire et tournée vers la droite. Une queue beaucoup plus longue rejoint une petite clé aux dents carrées.",
+      "paths": "M76 33 L71 14 64 26 55 16 53 37 44 46 28 48 19 42 10 48 16 56 29 59 39 61 40 77 48 80 51 74 47 65 62 63 66 77 74 78 71 69 70 58 74 49 88 45 94 39 Z M10 48 Q18 64 34 61 M12 56 L11 70 18 74 18 80 26 80 25 86 13 87 9 78 11 70 M67 39 L70 36 72 39",
+      "legend": "Le renard n'utilisait ses clés que pour les rivières. Chaque fois que l'eau durcissait, il approchait sa queue d'une fente et écoutait le ressort. Un soir, il perdit la clé de la petite source en la prêtant à un oiseau. La source coula tout l'hiver, assez doucement pour que les gens retrouvent le chemin de l'eau même quand il gelait. Le renard ne chercha plus la clé : il s'assit près de l'oiseau qui l'avait gardée.",
+      "trivia": "Les serrures de givre n'ont pas toutes des portes dans cette légende. La plupart ferment seulement une direction ; après, l'eau doit choisir où elle trouve son passage.",
+      "anecdote": "Une dent de la petite clé est moins longue que les deux autres.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        26,
+        84
+      ]
+    },
+    {
+      "name": "Vitrail qui se souvient",
+      "latin": "Fenestra Memor",
+      "region": "Galerie des Couleurs Déliées",
+      "star": "Panneau Repris",
+      "summary": "Un vitrail garde une image devant laquelle une personne s'est arrêtée.",
+      "visual": "Arc gothique large, fenêtres lobées et quadrillage volontairement décentré, sans motif religieux.",
+      "alt": "Un arc en pointe coiffe trois fenêtres. Les rayons d'une cellule décentrée se rejoignent près du sol.",
+      "paths": "M15 81 L18 51 23 38 32 28 42 22 50 12 58 19 68 28 77 40 84 52 84 78 71 83 55 81 39 86 21 85 Z M25 78 L25 57 32 43 38 39 45 45 48 58 48 83 M46 46 L49 32 58 26 67 36 70 49 67 79 M70 49 L75 52 78 61 77 78 M25 62 L37 65 47 58 58 63 69 58 78 61 M48 59 L56 73 66 65",
+      "legend": "Le verre du vitrail changeait d'image quand la galerie était vide. On s'en aperçut le jour où une étudiante revint chercher la serrure qu'elle avait dessinée ; il n'y avait plus de serrure, mais le bras de son voisin de table. Elle reconnut sur sa manche deux traces de bleu. En reprenant son croquis, elle ajouta l'espace laissé par ce bras. La fenêtre garda l'image ce jour-là, comme si elle avait enfin été regardée avec ses bords.",
+      "trivia": "Les panneaux du récit ne se souviennent pas seulement de ce qu'ils reflétaient. Ils retiennent ce que les personnes agrandissent ou rapetissent en regardant dehors par chaque couleur.",
+      "anecdote": "La cellule principale se trouve là où la manche touchait le banc.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        55,
+        74
+      ]
+    },
+    {
+      "name": "Boulangerie de neige chaude",
+      "latin": "Pistrinum Niveum",
+      "region": "Bord des Toits Tièdes",
+      "star": "Souffle de Sole",
+      "summary": "Un four rend aux flocons assez de chaleur pour qu'ils gardent leur forme.",
+      "visual": "Four en cloche de maçonnerie, grande bouche triangulaire et étoile de neige à part.",
+      "alt": "Une construction basse en arc abrite une bouche profonde. Une grande forme à six branches descend au-dessus du toit.",
+      "paths": "M9 85 L14 67 26 55 43 53 49 41 59 38 76 41 80 52 93 58 94 75 89 84 75 89 41 84 Z M25 79 L29 68 43 62 55 63 65 73 64 85 M30 76 L43 73 61 77 M50 15 L49 34 M39 21 L61 29 M41 32 L59 18 M49 20 L44 16 M54 25 L60 23 M48 28 L46 33 M32 50 L25 48 M69 25 L75 20",
+      "legend": "Le four n'avait plus de farine, alors la boulangère choisit un flocon resté sur le seuil. Elle lui offrit juste assez de braise pour qu'il ne tremble plus. Il remonta le conduit et se posa aussitôt sur un toit où quelqu'un avait froid. Toute la nuit, les flocons passèrent l'un après l'autre. Le matin le quartier ne connaissait pas l'origine de cette tiédeur, mais chaque porte avait gardé sa couleur sous la neige.",
+      "trivia": "Dans cette boulangerie inventée, le four accueille les flocons un par un. Les plus grands retiennent leur chaleur par les extrémités, qu'on n'apprend pas à rouler en boule.",
+      "anecdote": "Le premier flocon froissa la brique où se trouve l'étoile principale.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        49,
+        33
+      ]
+    },
+    {
+      "name": "Batelier des bruyères",
+      "latin": "Portitor Ericarum",
+      "region": "Rive du Lac Violet",
+      "star": "Écope de Suie",
+      "summary": "Un bateau tire des poignées de fleurs d'une eau trop sombre.",
+      "visual": "Petite coque à proue raide, tige ligneuse sur la gauche et rame diagonale.",
+      "alt": "Une barque en croissant repose sous une rame longue. Un bouquet à trois tiges se dresse près de la proue.",
+      "paths": "M10 58 L28 64 49 65 68 57 88 56 94 49 91 63 75 77 56 82 35 81 18 70 Z M18 70 L39 75 66 72 83 64 M34 64 L29 49 26 31 32 22 38 24 39 34 33 38 29 49 M28 42 L20 37 13 35 13 29 19 26 25 32 M32 46 L40 39 47 39 51 34 49 29 42 32 40 39 M52 76 L51 60 60 48 68 33 81 22 84 29 73 38 66 52 57 62 Z",
+      "legend": "Un batelier ne voyait plus les deux rives sous la suie déposée sur l'eau. Il étendit sa rame pour chercher un quai et remonta une bruyère. À chaque traversée, il en prit une poignée qu'il posa hors de l'eau. Une personne reconnut enfin au loin les fleurs de son propre jardin ; elle suivit les bouquets sous le vent et retrouva le chemin sans que le bateau ait encore besoin de sa rame.",
+      "trivia": "Le batelier du récit s'approche d'une rive en comptant les couleurs et non les mètres. Au troisième violet il sait où le courant froisse les premiers cailloux.",
+      "anecdote": "L'écope garde la poussière de suie qui permettait de reconnaître sa vieille coque.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        53,
+        72
+      ]
+    },
+    {
+      "name": "Narval de plafond",
+      "latin": "Monodon Laquearis",
+      "region": "Lagon des Toitures",
+      "star": "Corne de Marée",
+      "summary": "Un narval renversé nage dans les flaques de pluie qui pendent au plafond.",
+      "visual": "Corne longue en diagonale, baleinidé compact et queue croisée, motif distinct des nuages.",
+      "alt": "Un narval oblique présente une corne fine à gauche, un ventre courbe et une queue en deux lobes pourvus d'encoches.",
+      "paths": "M38 40 L10 24 15 32 36 47 Q25 61 43 71 Q56 78 68 64 L76 55 87 56 94 49 87 44 96 34 87 32 76 39 70 48 Q55 37 38 40 Z M46 46 L43 49 47 51 M55 66 L56 76 64 74 69 63 M26 83 L40 83 50 87 72 84 M75 80 L82 82 91 78",
+      "legend": "Une nuit de pluie, le plafond du grenier devint un lagon. Une enfant n'osa pas déplacer les seaux : chaque fois qu'une goutte tombait, un narval changeait de direction. Il traçait sous les ardoises la ligne que les vents n'avaient pas suivie. Après l'averse il resta un dernier reflet en haut du mur. L'enfant déplaça alors un seau de la largeur de sa main, juste assez pour lui rendre la mer.",
+      "trivia": "Le lagon de ce récit possède sa propre marée. Elle ne monte pas suivant le vent, mais au bruit des seaux déplacés trop vite sous la charpente.",
+      "anecdote": "La corne s'achève près de la toute dernière goutte du grenier.",
+      "legacyName": "Baleine des nuages",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        11,
+        24
+      ]
+    },
+    {
+      "name": "Gants du tailleur de pluie",
+      "latin": "Chirotheca Pluviae",
+      "region": "Rue des Averses Fines",
+      "star": "Pouce de Brume",
+      "summary": "Deux gants découpent entre les gouttes l'espace où deux marcheurs peuvent parler.",
+      "visual": "Deux paumes arquées dont trois doigts se chevauchent pour ménager un passage vide.",
+      "alt": "Deux gants presque dos à dos font une trouée au milieu. Les doigts sont plus longs sur la gauche et l'un des pouces reste plié.",
+      "paths": "M12 69 L13 48 20 41 22 26 27 23 31 30 30 41 37 28 43 30 44 38 39 50 45 45 50 48 46 58 39 67 39 84 19 84 Z M53 39 L58 27 64 19 71 21 72 28 69 40 78 25 84 26 86 33 84 50 91 43 96 49 90 60 80 67 78 85 60 87 57 74 52 63 55 54 62 49 Z M19 75 L39 74 M62 75 L78 73",
+      "legend": "Un tailleur coupa le premier orage à la largeur d'un trottoir. Il se rendit compte que les marcheurs n'avaient plus besoin de parapluie, mais se pressaient quand même les uns contre les autres. Alors il transforma ses ciseaux en gants et détacha de l'averse un peu de silence. On put y parler sans rester au sec partout. Le premier client partagea le silence avec le passager qu'il rejoignait ; il oublia de demander le prix.",
+      "trivia": "Les gants de ce conte servent à séparer les bruits de pluie sans déplacer les gouttes. Leur trouée laisse juste assez d'eau pour que le sol change d'odeur.",
+      "anecdote": "Un des pouces resta plié d'avoir gardé trop longtemps une conversation.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        41,
+        70
+      ]
+    },
+    {
+      "name": "Grenier des lucarnes bleues",
+      "latin": "Horrea Fenestrarum",
+      "region": "Rue du Toit Ouvert",
+      "star": "Vitrette Ovale",
+      "summary": "Une cabine de toit recueille les petites lumières que les voyageurs laissent derrière eux.",
+      "visual": "Toiture basse en éventail, trois lucarnes dissemblables et une courte échelle biaisée.",
+      "alt": "Un toit large et bas porte trois lucarnes éloignées, l’une avec un carreau presque ovale. Une courte échelle se devine sous l’égout gauche.",
+      "paths": "M8 62 L21 48 41 44 49 37 72 43 85 51 93 65 88 73 57 69 36 75 13 76 Z M10 63 L35 63 55 57 73 63 92 65 M23 56 L23 44 21 41 30 31 40 38 42 52 M27 47 L36 45 36 51 27 53 Z M47 54 L50 39 61 23 72 30 77 47 M56 44 L62 35 70 41 67 48 61 51 56 44 Z M79 57 L81 45 88 39 94 46 94 59 M85 48 L90 48 90 53 85 53 Z M16 69 L13 91 22 88 25 73 M15 78 L24 77 M14 84 L23 83",
+      "legend": "Le grenier n'avait plus de clés depuis longtemps. Un soir, des voyageurs se rendirent compte que leurs lampes, toutes éteintes, faisaient encore des points bleus sur l'ardoise. Ils en escaladèrent l'ombre pour voir s'il y restait de la lumière. Rien ne bougeait à l'intérieur, mais chaque lucarne réglait une direction, comme un doigt posé sur une carte. Les voyageurs laissèrent leurs lampes sur l'échelle afin que le grenier continue de reconnaître le chemin.",
+      "trivia": "Une lucarne de ce grenier inventé ne s'ouvre qu'à moitié. Lorsqu'elle reconnaît la lumière d'un passant, elle garde l'autre moitié pour retrouver la même direction le lendemain.",
+      "anecdote": "La vitrette ovale fut taillée dans la lampe du dernier voyageur.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        61,
+        51
+      ]
+    },
+    {
+      "name": "Cloche de feuilles rousses",
+      "latin": "Campana Foliorum",
+      "region": "Orée du Bois Sourd",
+      "star": "Fil de Sève",
+      "summary": "Une cloche végétale ne sonne qu'en changeant la couleur de ses feuilles.",
+      "visual": "Forme de cloche composée de feuilles allongées qui s'écartent ; battant en fruit.",
+      "alt": "Quatre feuilles convergent au même sommet puis s'ouvrent en cloche. Un fruit en losange sert de battant.",
+      "paths": "M49 10 L42 19 30 29 22 47 16 61 23 69 36 67 48 70 63 68 78 63 85 57 79 45 68 29 58 19 Z M49 10 L45 31 33 52 36 67 M49 10 L51 32 52 49 48 70 M58 19 L63 36 68 47 63 68 M22 47 L33 52 25 57 M68 47 L76 54 79 45 M49 70 L48 78 41 84 46 91 54 88 58 81 54 76 Z",
+      "legend": "Une vieille cloche s'ennuyait de ne jamais être entendue par les enfants qui dormaient avant son heure. Un jardinier en sculpta une dans des feuilles et l'accrocha à l'orée. Elle ne produisit pas de son, mais ses couleurs changèrent au passage des veilleurs. Les enfants la trouvèrent au matin et apprirent à lire les heures par nuances : l'aube s'était enroulée près du battant sans faire reculer la nuit dans les buissons.",
+      "trivia": "Le battant végétal du conte expire la couleur qu'il a retenue toute la veille. Les feuilles voisines répondent suivant la lumière qui reste à leurs extrémités.",
+      "anecdote": "Le fil qui joint la cloche à l'arbre n'a pas besoin de métal.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        49,
+        79
+      ]
+    }
+  ]
+}

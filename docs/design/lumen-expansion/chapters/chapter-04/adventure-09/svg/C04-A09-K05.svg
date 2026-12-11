@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" role="img" aria-labelledby="C04-A09-K05-t C04-A09-K05-d">
+<title id="C04-A09-K05-t">Le Yodel des deux versants</title>
+<desc id="C04-A09-K05-d">Deux pics enneigés séparés par une vallée en V, ligne brisée d&#x27;écho qui zigzague entre les sommets.</desc>
+<g stroke="#F7A0C8" stroke-width="2.1" stroke-linecap="round" fill="none">
+<line id="e001" data-step="1" x1="25.6000" y1="275.5840" x2="84.7360" y2="125.0560"/>
+<line id="e002" data-step="2" x1="84.7360" y1="125.0560" x2="133.1200" y2="205.6960"/>
+<line id="e003" data-step="2" x1="133.1200" y1="205.6960" x2="160.0000" y2="248.7040"/>
+<line id="e004" data-step="2" x1="160.0000" y1="248.7040" x2="186.8800" y2="205.6960"/>
+<line id="e005" data-step="3" x1="186.8800" y1="205.6960" x2="235.2640" y2="103.5520"/>
+<line id="e006" data-step="4" x1="235.2640" y1="103.5520" x2="294.4000" y2="275.5840"/>
+<line id="e007" data-step="5" x1="294.4000" y1="275.5840" x2="25.6000" y2="275.5840"/>
+<line id="e008" data-step="6" x1="65.9200" y1="173.4400" x2="84.7360" y2="151.9360"/>
+<line id="e009" data-step="6" x1="84.7360" y1="151.9360" x2="103.5520" y2="170.7520"/>
+<line id="e010" data-step="7" x1="216.4480" y1="146.5600" x2="235.2640" y2="130.4320"/>
+<line id="e011" data-step="7" x1="235.2640" y1="130.4320" x2="256.7680" y2="162.6880"/>
+<line id="e012" data-step="8" x1="90.1120" y1="108.9280" x2="219.1360" y2="87.4240"/>
+<line id="e013" data-step="9" x1="219.1360" y1="87.4240" x2="106.2400" y2="65.9200"/>
+<line id="e014" data-step="10" x1="106.2400" y1="65.9200" x2="203.0080" y2="44.4160"/>
+<line id="e015" data-step="10" x1="133.1200" y1="205.6960" x2="143.8720" y2="189.5680"/>
+<line id="e016" data-step="10" x1="186.8800" y1="205.6960" x2="176.1280" y2="189.5680"/>
+</g>
+<circle id="s001" data-step="1" cx="25.6000" cy="275.5840" r="2.150" fill="#faf1e2"/>
+<circle cx="84.7360" cy="125.0560" r="8" fill="none" stroke="#B7A4FF" opacity=".72" data-step="1"/>
+<circle id="s002" data-step="1" cx="84.7360" cy="125.0560" r="5.590" fill="#B7A4FF"/>
+<circle id="s003" data-step="2" cx="133.1200" cy="205.6960" r="3.117" fill="#faf1e2"/>
+<circle id="s004" data-step="2" cx="160.0000" cy="248.7040" r="2.494" fill="#faf1e2"/>
+<circle id="s005" data-step="2" cx="186.8800" cy="205.6960" r="3.117" fill="#faf1e2"/>
+<circle id="s006" data-step="3" cx="235.2640" cy="103.5520" r="2.322" fill="#faf1e2"/>
+<circle id="s007" data-step="4" cx="294.4000" cy="275.5840" r="2.236" fill="#faf1e2"/>
+<circle id="s008" data-step="6" cx="65.9200" cy="173.4400" r="2.150" fill="#faf1e2"/>
+<circle id="s009" data-step="6" cx="84.7360" cy="151.9360" r="2.666" fill="#faf1e2"/>
+<circle id="s010" data-step="6" cx="103.5520" cy="170.7520" r="2.580" fill="#faf1e2"/>
+<circle id="s011" data-step="7" cx="216.4480" cy="146.5600" r="2.494" fill="#faf1e2"/>
+<circle id="s012" data-step="7" cx="235.2640" cy="130.4320" r="2.408" fill="#faf1e2"/>
+<circle id="s013" data-step="7" cx="256.7680" cy="162.6880" r="2.322" fill="#faf1e2"/>
+<circle id="s014" data-step="8" cx="90.1120" cy="108.9280" r="2.236" fill="#faf1e2"/>
+<circle id="s015" data-step="8" cx="219.1360" cy="87.4240" r="2.150" fill="#faf1e2"/>
+<circle id="s016" data-step="9" cx="106.2400" cy="65.9200" r="2.666" fill="#faf1e2"/>
+<circle id="s017" data-step="10" cx="203.0080" cy="44.4160" r="2.580" fill="#faf1e2"/>
+<circle id="s018" data-step="10" cx="143.8720" cy="189.5680" r="2.494" fill="#faf1e2"/>
+<circle id="s019" data-step="10" cx="176.1280" cy="189.5680" r="2.408" fill="#faf1e2"/>
+</svg>

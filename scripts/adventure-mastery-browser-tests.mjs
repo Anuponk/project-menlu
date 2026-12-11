@@ -6,12 +6,14 @@ import {CONTENT_PACKS,CONTENT_CONSTELLATIONS} from '../src/campaign/content.js';
 import {CONSTELLATIONS_PER_PAGE} from '../src/ui/sky-navigation.js';
 import {connectBrowser,navigateAndWait,acknowledgeLearningMilestones} from './cdp-client.mjs';
 const {send,evaluate,errors}=await connectBrowser(),all=canonicalQuestList(),results=[];
+// #1175: the adventure rail lists one sky at a time; this suite masters the first and the last adventure of the Real Sky.
+const REAL_SKY_PACKS=CONTENT_PACKS.filter(pack=>pack.skyId==='real-sky');
 const url=new URL(process.env.LUMEN_TEST_URL||'http://127.0.0.1:8000/');url.searchParams.set('qa','new');
 async function until(expr){for(let i=0;i<160;i++){if(await evaluate(expr))return;await new Promise(r=>setTimeout(r,80))}throw Error('Timed out '+expr)}
 try{
  await send('Page.enable');await send('Runtime.enable');
  // #705: target phone sizes 360x640 and 390x844 must fit without vertical scroll.
- for(const [width,height] of [[320,568],[360,640],[390,844],[1440,900]])for(const pack of [CONTENT_PACKS[0],CONTENT_PACKS.at(-1)]){
+ for(const [width,height] of [[320,568],[360,640],[390,844],[1440,900]])for(const pack of [REAL_SKY_PACKS[0],REAL_SKY_PACKS.at(-1)]){
   await send('Emulation.setDeviceMetricsOverride',{width,height,mobile:width<600,deviceScaleFactor:1});
   const reduced=width===390;await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:reduced?'reduce':'no-preference'}]});
   const q=all.filter(q=>q.packId===pack.id).at(-1),p={catalogueOrigin:3,badges:{},stars:{},challenges:{},solved:{},performances:{},canonicalQuestState:{},shards:7,xp:123,legacyAdventureAccess:CONTENT_PACKS.map(p=>p.id),autoCrossUnlockSeen:1,fullBadgeIntroSeen:1};
@@ -29,6 +31,29 @@ try{
   assert.equal(await evaluate("document.querySelectorAll('.celestial-figure').length"),entries.length);
   assert.match(await evaluate("document.getElementById('skyRevealTitle').textContent"),/aventure pleinement maîtrisée/);
   assert.equal(await evaluate("document.getElementById('skyReveal').classList.contains('celestial-still')"),reduced);
+  // #886: large golden parade of every constellation, then the gathered mosaic.
+  const prelude=await evaluate(`(()=>{const o=document.getElementById('skyReveal'),p=o.querySelector('.mastery-prelude'),solo=p?.querySelector('.mastery-solo svg')?.getBoundingClientRect(),tile=o.querySelector('.celestial-figure svg').getBoundingClientRect();return {present:!!p,solos:p?p.querySelectorAll('.mastery-solo').length:0,playing:o.classList.contains('mastery-prelude-playing'),resultsHidden:getComputedStyle(document.getElementById('skyRevealResults')).opacity==='0',larger:solo?solo.width>tile.width*1.5:false,skip:p?.querySelector('.mastery-skip')?.textContent,gold:getComputedStyle(o.querySelector('.celestial-figure .sky-line.on')).stroke,copy:document.getElementById('skyRevealName').textContent,summary:document.getElementById('celestialSummary').textContent}})()`);
+  assert.equal(prelude.gold,'rgb(244, 207, 120)','golden signature on the recap mosaic');
+  assert.match(prelude.copy,/maîtrisé chaque quête, jusqu’au dernier badge/,'valorising main message');
+  assert.match(prelude.summary,new RegExp(entries.length+' constellations · [0-9]+/[0-9]+ quêtes'),'detailed statistics kept');
+  if(reduced)assert.deepEqual([prelude.present,prelude.playing],[false,false],'reduced motion: no parade, final mosaic at once');
+  else{
+   assert.equal(prelude.present,true);assert.equal(prelude.solos,entries.length,'every constellation is paraded');
+   assert.equal(prelude.playing,true);assert.equal(prelude.resultsHidden,true,'badges and podium wait in place');
+   assert.equal(prelude.larger,true,'the parade is large format');assert.equal(prelude.skip,'Passer');
+   if(width===1440&&pack===CONTENT_PACKS[0]){
+    const started=Date.now();
+    await until("!document.querySelector('#skyReveal .mastery-prelude')");
+    const elapsed=Date.now()-started;assert(elapsed<8000,'the parade ends by itself within 8 s: '+elapsed);
+   }else{
+    await evaluate("document.querySelector('#skyReveal .mastery-prelude-stage').click()");
+    assert.equal(await evaluate("document.getElementById('skyReveal').classList.contains('mastery-prelude-playing')"),true,'a first tap accelerates');
+    await evaluate("document.querySelector('#skyReveal .mastery-skip').click()");
+    await until("!document.querySelector('#skyReveal .mastery-prelude')");
+   }
+   assert.equal(await evaluate("document.getElementById('skyReveal').classList.contains('mastery-prelude-playing')"),false);
+   await until("getComputedStyle(document.getElementById('skyRevealResults')).opacity==='1'");
+  }
   assert.equal(await evaluate("document.documentElement.scrollWidth<=innerWidth"),true);
   const fit=await evaluate(`(()=>{const o=document.getElementById('skyReveal'),card=o.querySelector('.sky-reveal-card'),buttons=[...card.querySelectorAll('button')].filter(b=>!b.hidden&&b.getClientRects().length);return {labels:buttons.map(b=>b.textContent.trim()),hostScroll:o.scrollHeight-o.clientHeight,cardScroll:card.scrollHeight-card.clientHeight,lowest:Math.max(...buttons.map(b=>Math.round(b.getBoundingClientRect().bottom))),height:innerHeight}})()`);
   assert(!fit.labels.some(l=>/Revoir mon aventure/.test(l)),'#705: no redundant review CTA '+JSON.stringify(fit));

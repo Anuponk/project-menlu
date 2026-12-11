@@ -1,5 +1,7 @@
 import {LUMEN_SUPABASE_URL,LUMEN_SUPABASE_KEY} from "./config.js";
 import {baseCampaignQuestCount} from "../campaign/content.js";
+import {classifyAuthLinkError} from "./auth-link-result.js";
+import {isNetworkFailure} from "./cloud-profile.js";
 export function createCloudPersistence(model,hooks,environment){
 const {activeGameSeconds,exactSkyScoreForSolvedPrefix,saveLumenProgress,refreshJourney,init,onAccountChanged=()=>{},renderDaily}=hooks;
 const campaignQuestCount=()=>Math.max(0,Number(hooks.campaignQuestCount?.()??baseCampaignQuestCount()));
@@ -130,16 +132,18 @@ async function confirmBrandedAuthLink(){
  url.searchParams.delete("lumen_confirm");
  url.searchParams.delete("type");
  window.history.replaceState(window.history.state,"",url.pathname+url.search+url.hash);
- if(!/^[a-f0-9]{64}$/i.test(hash)||!["signup","recovery"].includes(type||""))return;
- const {error}=await model.lumenSupabase.auth.verifyOtp({
-  token_hash:hash,type
- });
+ const kind=type==="recovery"?"recovery":"signup";
+ if(!/^[a-f0-9]{64}$/i.test(hash)||!["signup","recovery"].includes(type||""))return {result:{status:"error",kind,reason:"invalid"}};
+ // #820: report the real verdict. An expired/reused link never revokes an
+ // otherwise valid session, and success is only stated after verifyOtp.
+ let data,error;
+ try{({data,error}=await model.lumenSupabase.auth.verifyOtp({token_hash:hash,type}))}catch(thrown){error=thrown}
  if(error){
-  console.warn("LUMEN confirmation link could not be validated",error.message);
-  // An expired/reused link must not revoke an otherwise valid session.
-  onAccountChanged({type:"confirmation_failed"});
-  return;
+  const reason=classifyAuthLinkError(error.code||error.status,error.message);
+  console.warn("LUMEN confirmation link could not be validated",reason);
+  return {result:{status:"error",kind,reason}};
  }
+ return {result:{status:"verified",kind},signupSession:kind==="signup"?data?.session:null};
 }
 async function initLumenCloud(){
  if(!model.lumenSupabase){onAccountChanged({type:"account"});return}
@@ -148,7 +152,12 @@ async function initLumenCloud(){
  // events can arrive while those requests are still in flight.
  model.lumenSupabase.auth.onAuthStateChange((event,session)=>{
    revision++;
-   const previous=model.lumenUser?.id; model.lumenUser=session?.user||null; onAccountChanged({type:event==="PASSWORD_RECOVERY"?"password_recovery":"account",authEvent:event});
+   const previous=model.lumenUser?.id, next=session?.user||null;
+   model.lumenUser=next;
+   // The local language selector already rendered this choice. Do not refresh
+   // profile, daily or capability data for its own metadata acknowledgement.
+   if(event==="USER_UPDATED"&&next&&previous===next.id&&hooks.isLocaleWriteAck?.(next))return;
+   onAccountChanged({type:event==="PASSWORD_RECOVERY"?"password_recovery":"account",authEvent:event});
    // Wait for confirmation before restoring/reloading the profile. Recovery
    // must have time to open its password editor, even with an existing session.
    if(booting)return;
@@ -159,13 +168,24 @@ async function initLumenCloud(){
     setTimeout(()=>loadInternalCapabilities().catch(error=>console.warn("LUMEN capabilities refresh",error)),0);
    }else if(!model.lumenUser){model.lumenEntitlements=[];model.lumenCapabilities=[];refreshJourney();onAccountChanged({type:"account"})}
  });
- await confirmBrandedAuthLink();
+ const verificationRevision=revision;
+ const confirmation=await confirmBrandedAuthLink();
+ const linkResult=confirmation?.result||environment.bootAuthLink||null;
+ const signupSession=confirmation?.signupSession;
+ // verifyOtp has already installed the signup session. A second Auth read can
+ // strand a confirmed account before profile restore. Respect any newer owner.
+ const useSignupSession=!!signupSession?.user?.id&&
+  (revision===verificationRevision||model.lumenUser?.id===signupSession.user.id);
  const snapshotRevision=revision;
- const {data,error}=await model.lumenSupabase.auth.getSession();
+ const {data,error}=useSignupSession?{data:{session:signupSession}}:await model.lumenSupabase.auth.getSession();
  // A late startup snapshot must never undo a more recent auth event.
  booting=false;
- if(snapshotRevision===revision&&!error){model.lumenUser=data.session?.user||null;onAccountChanged({type:"account"})}
- if(error){console.warn("LUMEN session restore",error);onAccountChanged({type:"restore_failed"});return}
+ if(snapshotRevision===revision&&!error&&(!useSignupSession||model.lumenUser?.id!==signupSession.user.id)){
+  model.lumenUser=data.session?.user||null;onAccountChanged({type:"account"});
+ }
+ // One verdict per opened link, once the real session is known.
+ if(linkResult)onAccountChanged({type:"auth_link",result:linkResult});
+ if(error){console.warn("LUMEN session restore",error);onAccountChanged({type:"restore_failed",network:isNetworkFailure(error,error?.status)});return}
  const accountId=model.lumenUser?.id;
  if(model.lumenUser){await registerLumenUser();await loadLumenProfile();await loadEntitlements();await loadInternalCapabilities();if(model.lumenUser?.id!==accountId)return;if(!cloudWritesDisabled() && !(await hooks.holdLegacyMergeForFullRestore?.())){await cloudMergeProgress();await cloudMergeDaily();}await hooks.afterAuthCloudSync?.();}else {model.lumenEntitlements=[];model.lumenCapabilities=[];}
 }
@@ -239,18 +259,37 @@ async function signIn(redirectTo){
  const {error}=await model.lumenSupabase.auth.signInWithOAuth({provider:"google",options:{redirectTo:target}});
  return error?{ok:false,reason:"oauth",error}:{ok:true};
 }
-async function requestLumenAuthMail(type,email,password){
+// #876: Google Identity Services handed an identity token to this page. Supabase
+// checks its signature, its audience (the OAuth client) and the nonce, then finds
+// the account of that Google identity: the same one the redirect sign-in finds.
+// The token is passed on and nothing else: no log, and only a bounded reason back.
+async function signInWithGoogleToken(token,nonce){
+ const client=model.lumenSupabase;
+ if(!client)return {ok:false,reason:"unavailable"};
+ if(typeof token!=="string"||!token||typeof nonce!=="string"||!nonce)return {ok:false,reason:"token"};
+ try{const {error}=await client.auth.signInWithIdToken({provider:"google",token,nonce});return error?{ok:false,reason:"id_token"}:{ok:true}}
+ catch{return {ok:false,reason:"network"}}
+}
+async function requestLumenAuthMail(type,email,password,dailyGuest,guestSeed,guestTicket){
  return fetch(LUMEN_SUPABASE_URL+"/functions/v1/lumen-auth-mail",{
   method:"POST",headers:{"content-type":"application/json","apikey":LUMEN_SUPABASE_KEY},
-  body:JSON.stringify({type,email,...(type==="signup"?{password}:{})})
+  body:JSON.stringify({type,email,locale:hooks.getLocale?.()??"fr",...(type==="signup"?{password,...(dailyGuest?{dailyGuest}:{}),...(guestSeed?{guestSeed}:{}),...(guestTicket?{guestTicket}:{})}:{})})
  });
 }
 async function requestPasswordRecovery(email){
  const normalized=String(email||"").trim().toLowerCase();
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized))return {ok:false,reason:"email"};
- try{return {ok:(await requestLumenAuthMail("recovery",normalized)).ok}}catch{return {ok:false,reason:"unavailable"}}
+ // #820: HTTP 200 alone is not proof. Only the endpoint's {ok:true} contract
+ // counts; its reply stays identical for unknown addresses (no enumeration).
+ let response;
+ try{response=await requestLumenAuthMail("recovery",normalized)}catch{return {ok:false,reason:"network"}}
+ if(response.status===429)return {ok:false,reason:"rate_limited"};
+ if(!response.ok)return {ok:false,reason:"unavailable"};
+ try{return (await response.json())?.ok===true?{ok:true}:{ok:false,reason:"unavailable"}}catch{return {ok:false,reason:"unavailable"}}
 }
-async function emailPasswordAuth(email,password,redirectTo,{createUser=false}={}){
+// #876: guestSeed is this browser's guest progress. The new account starts from it
+// even when its confirmation link opens in another browser.
+async function emailPasswordAuth(email,password,redirectTo,{createUser=false,dailyGuest=null,guestSeed=null,guestTicket=null}={}){
  if(!model.lumenSupabase)return {ok:false,reason:"unavailable"};
  const normalized=String(email||"").trim().toLowerCase();
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized))return {ok:false,reason:"email"};
@@ -259,7 +298,7 @@ async function emailPasswordAuth(email,password,redirectTo,{createUser=false}={}
  if(!callback)return {ok:false,reason:"redirect"};
  if(createUser){
   try{
-   const response=await requestLumenAuthMail("signup",normalized,password);
+   const response=await requestLumenAuthMail("signup",normalized,password,dailyGuest,guestSeed,guestTicket);
    if(response.status===429)return {ok:false,reason:"signup_rate_limited"};
    if(!response.ok)return {ok:false,reason:response.status>=500?"signup_unavailable":"signup"};
    return (await response.json())?.ok===true?{ok:true,pendingConfirmation:true}:{ok:false,reason:"signup_unavailable"};
@@ -272,8 +311,16 @@ async function emailPasswordAuth(email,password,redirectTo,{createUser=false}={}
 async function setAccountPassword(password){
  if(!model.lumenSupabase||!model.lumenUser)return {ok:false,reason:"signed_out"};
  if(typeof password!=="string"||password.length<12)return {ok:false,reason:"password"};
- const {error}=await model.lumenSupabase.auth.updateUser({password});
- return error?{ok:false,reason:"password_update",error}:{ok:true};
+ let error;
+ try{({error}=await model.lumenSupabase.auth.updateUser({password}))}catch{return {ok:false,reason:"network"}}
+ if(!error)return {ok:true};
+ // Bounded reasons only: the provider message is never shown or logged.
+ const code=String(error.code||"");
+ if(code==="same_password")return {ok:false,reason:"same_password"};
+ if(code==="weak_password")return {ok:false,reason:"weak_password"};
+ if([401,403].includes(error.status)||/session|jwt|reauthentication/i.test(code))return {ok:false,reason:"session_expired"};
+ if(error.name==="AuthRetryableFetchError")return {ok:false,reason:"network"};
+ return {ok:false,reason:"password_update"};
 }
 async function signOut(){
  if(!model.lumenSupabase)return {ok:false,reason:"unavailable"};
@@ -282,6 +329,6 @@ async function signOut(){
  model.lumenUser=null;model.lumenEntitlements=[];model.lumenCapabilities=[];model.lumenCloudReady=false;
  onAccountChanged({type:"account"});refreshJourney();return {ok:true};
 }
-return {registerLumenUser,loadLumenProfile,saveLumenNickname,loadEntitlements,loadInternalCapabilities,cloudSavePuzzle,verifyLegacyProgressMirror,cloudMergeProgress,initLumenCloud,cloudSaveDaily,cloudMergeDaily,cloudMergeHistoricalPerformance,signIn,emailPasswordAuth,setAccountPassword,requestPasswordRecovery,signOut,
+return {registerLumenUser,loadLumenProfile,saveLumenNickname,loadEntitlements,loadInternalCapabilities,cloudSavePuzzle,verifyLegacyProgressMirror,cloudMergeProgress,initLumenCloud,cloudSaveDaily,cloudMergeDaily,cloudMergeHistoricalPerformance,signIn,signInWithGoogleToken,emailPasswordAuth,setAccountPassword,requestPasswordRecovery,signOut,
  hydrateCloudProfile:()=>hooks.afterAuthCloudSync?.()};
 }

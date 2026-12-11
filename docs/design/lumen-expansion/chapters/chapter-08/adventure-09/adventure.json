@@ -1,0 +1,23 @@
+{
+  "title": "Siècle des Lumières",
+  "identity": "Cuivre de chandelier et ivoire de papier vergé. Le XVIIIe siècle mesure, classe, publie et s'envole : chaque dessin est un instrument ou une page. Les dates et les noms sont sourcés ; les apprentis, les copistes et les voisins qui peuplent les récits sont inventés.",
+  "colors": [
+    "#EFA66B",
+    "#F3E3B5"
+  ],
+  "constellations": [
+    "C08-A09-K01",
+    "C08-A09-K02",
+    "C08-A09-K03",
+    "C08-A09-K04",
+    "C08-A09-K05",
+    "C08-A09-K06",
+    "C08-A09-K07",
+    "C08-A09-K08",
+    "C08-A09-K09",
+    "C08-A09-K10"
+  ],
+  "id": "C08-A09",
+  "order": 9,
+  "playOrder": 5
+}

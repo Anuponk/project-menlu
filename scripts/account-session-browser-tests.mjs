@@ -11,7 +11,7 @@ import {verifyTransactionalCommandCache} from './transactional-command-cache-bro
 import {verifyDomainReplay} from './domain-replay-browser.mjs';
 import {verifyHistoricalClaim} from './historical-claim-browser.mjs';
 import {verifyPlayerFavorableRecovery} from './player-favorable-browser.mjs';
-import {connectBrowser,navigateAndWait,acknowledgeLearningMilestones} from './cdp-client.mjs';
+import {connectBrowser,navigateAndWait,acknowledgeLearningMilestones,openV2Quest} from './cdp-client.mjs';
 const {send,evaluate,errors}=await connectBrowser();
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const navigate=(method,params)=>navigateAndWait({send,evaluate},method,params);
@@ -28,6 +28,7 @@ window.__diagnosticRows=JSON.parse(sessionStorage.getItem('fixtureDiagnosticRows
 window.__fixtureCommandReceipts=new Map();
 window.__fixtureLegacyReceipts=new Map();window.__fixtureLegacyWrites=0;window.__fixtureLegacyAttempts=0;
 const isolatedRecovery=sessionStorage.getItem('fixtureIsolatedRecovery')==='1';
+const confirmedSignup=sessionStorage.getItem('fixtureSignupSnapshotUnavailable')==='1';
 window.__fixtureProfile={solved:{},historyBackup:{},badges:{},stars:{},noHint:{},performances:{},canonicalQuestState:{},daily:{},challenges:{},shards:3,xp:0,skyScore:0,skyHistoryVersion:4,legacyReceipt:'cloud'};
 const savedRetryServer=JSON.parse(sessionStorage.getItem('fixtureRetryServer')||'null');
 if(savedRetryServer){
@@ -72,6 +73,15 @@ window.supabase={createClient(url,key,options){
    return {data:{disabled:!allowed,accepted:allowed?args.p_events.map(e=>e.id):[]},error:null};
   }
   if(name==='lumen_wallet_command_version')return {error:{code:'PGRST202'},status:404};
+  if(confirmedSignup&&args?.p_expected_user_id==='fixture-signup'){
+   if(name==='lumen_restore_profile')return {data:JSON.parse(sessionStorage.getItem('fixtureSignupProfile')),error:null};
+   if(name==='lumen_initialize_profile'){
+    const count=Number(sessionStorage.getItem('fixtureSignupInitializations')||0)+1;
+    sessionStorage.setItem('fixtureSignupInitializations',String(count));
+    if(!sessionStorage.getItem('fixtureSignupProfile'))sessionStorage.setItem('fixtureSignupProfile',JSON.stringify(args.p_payload));
+    return {data:JSON.parse(sessionStorage.getItem('fixtureSignupProfile')),error:null};
+   }
+  }
   if(!isolatedRecovery)return name==='lumen_restore_profile'?{data:null,error:{message:'simulated restore outage'}}:{data:[],error:null};
   if(name==='lumen_restore_profile')return {data:structuredClone(window.__fixtureProfile),error:null};
   if(name==='lumen_reconcile_acquisitions')return {error:{code:'PGRST202'},status:404};
@@ -134,15 +144,26 @@ window.supabase={createClient(url,key,options){
   return {data:[],error:null};
  },auth:{
  getSession:async()=>{
-  if(sessionStorage.getItem('fixtureDelaySessionRestore')==='1'){
+  if(sessionStorage.getItem('fixtureDelaySessionRestore')==='1'||
+     (confirmedSignup&&window.__authCalls.includes('signup'))){
    window.__sessionRestoreWaiting=true;
    await new Promise(resolve=>{window.__completeSessionRestore=resolve});
   }
   return {data:{session}};
  },onAuthStateChange(fn){callback=fn},
+ // #876: the direct Google sign-in hands an identity token and a nonce to Supabase.
+ signInWithIdToken:async(args)=>{(window.__idTokenCalls??=[]).push({provider:args.provider,token:args.token,nonce:args.nonce,keys:Object.keys(args).sort().join()});
+  if(sessionStorage.getItem('fixtureIdTokenRefused')==='1')return {data:{session:null},error:{message:'refused',status:400}};
+  window.__authCalls.push('id_token');set('SIGNED_IN',{user:{id:'fixture-player'}});return {data:{session},error:null}},
+ signInWithOAuth:async(args)=>{window.__authCalls.push('oauth:'+args.provider);return {error:null}},
  signInWithPassword:async()=>{window.__authCalls.push('password');set('SIGNED_IN',{user:{id:'fixture-player'}});return {data:{session},error:null}},
- verifyOtp:async()=>{window.__authCalls.push('recovery');set('PASSWORD_RECOVERY',{user:{id:'fixture-player'}});return {error:null}},
- updateUser:async(value)=>{window.__authCalls.push('password_update');return {error:null}},
+ verifyOtp:async(args)=>{
+  if(sessionStorage.getItem('fixtureVerifyExpired')==='1'){window.__authCalls.push('expired');return {error:{code:'otp_expired',message:'Email link is invalid or has expired',status:403}}}
+  if(args?.type==='signup'){window.__authCalls.push('signup');set('SIGNED_IN',{user:{id:confirmedSignup?'fixture-signup':'fixture-player'}});return {data:{session},error:null}}
+  window.__authCalls.push('recovery');set('PASSWORD_RECOVERY',{user:{id:'fixture-player'}});return {error:null}},
+ updateUser:async(value)=>{
+  if(sessionStorage.getItem('fixtureUpdateFailOnce')==='1'){sessionStorage.removeItem('fixtureUpdateFailOnce');window.__authCalls.push('password_update_failed');return {error:{name:'AuthRetryableFetchError',status:0}}}
+  window.__authCalls.push('password_update');return {error:null}},
  signOut:async(options)=>{window.__authCalls.push(options.scope);set('SIGNED_OUT',null);return {error:null}}
  }};
 }};
@@ -252,6 +273,87 @@ async function verifyIsolatedRecovery(){
  await evaluate(`sessionStorage.removeItem('fixtureIsolatedRecovery');localStorage.removeItem('fixtureAuthSession');sessionStorage.removeItem('fixtureRetryPersist');sessionStorage.removeItem('fixtureRetryServer');`);
  return true;
 }
+// #876: direct Google sign-in in the real page, as a guest. Google's script is replaced
+// by a stand-in that records what Lumen asks of it; no request leaves for Google.
+async function verifyGoogleDirect(){
+ const earlier=await evaluate('JSON.stringify(window.__authCalls)');
+ const state=()=>evaluate(`(()=>{const id=x=>document.getElementById(x);return {box:!id('accountOptin').hidden,panel:!id('accountGoogleDirect').hidden,
+  own:!id('accountOptinEnable').hidden,ownShown:getComputedStyle(id('accountOptinEnable')).display!=='none',official:!!id('fakeGoogleButton'),status:id('accountGoogleStatus').textContent,
+  scripts:[...document.scripts].filter(x=>x.src.includes('google')).length,overflow:document.documentElement.scrollWidth>innerWidth,
+  fits:!id('fakeGoogleButton')||id('fakeGoogleButton').getBoundingClientRect().bottom<=innerHeight}})()`);
+ const ask=()=>evaluate(`document.getElementById('mobileAuthAction').click();document.getElementById('accountOptinEnable').click()`);
+ const answer=token=>evaluate(`window.__gis.at(-1).callback({credential:${JSON.stringify(token)}})`,true);
+ await evaluate(`delete window.__idTokenCalls;window.__authCalls.length=0;window.__gis=[];window.__gisCancelled=0;
+  window.google={accounts:{id:{initialize(o){window.__gis.push(o)},cancel(){window.__gisCancelled++},
+   renderButton(host,o){const b=document.createElement('div');b.id='fakeGoogleButton';b.style.cssText='height:44px;width:'+o.width+'px';host.append(b);window.__gisButton=o}}}}`);
+ // Explicit fallback (`?googleDirect=0` on this page): the usual redirect sign-in,
+ // nothing asked of Google.
+ const original=await evaluate(`(()=>{const here=location.href,off=new URL(here);off.searchParams.set('googleDirect','0');history.replaceState(history.state,'',off);return here})()`);
+ assert.equal(new URL(original).searchParams.has('googleDirect'),false,'the page under test carries no flag of its own');
+ await ask();
+ await until(`window.__authCalls.includes('oauth:google')`);
+ assert.equal(await evaluate('window.__gis.length'),0,'?googleDirect=0: Google Identity Services is never initialised');
+ assert.equal((await state()).box,false,'the redirect path closes the dialog as before');
+ // Back to the original address, without the device preference of a test.
+ await evaluate(`history.replaceState(history.state,'',${JSON.stringify(original)});window.__authCalls.length=0;sessionStorage.removeItem('lumenAccountOfferSignInPending');localStorage.removeItem('lumenGoogleDirectV1')`);
+ assert.deepEqual(await evaluate(`[location.href,new URLSearchParams(location.search).has('googleDirect'),localStorage.getItem('lumenGoogleDirectV1')]`),[original,false,null]);
+ // Neither flag nor preference (the shipped default): Google's own button appears after the tap.
+ await ask();
+ await until(`!!document.getElementById('fakeGoogleButton')`);
+ let s=await state();
+ assert.deepEqual([s.box,s.panel,s.own,s.official,s.scripts,s.overflow,s.fits],[true,true,false,true,0,false,true],JSON.stringify(s));
+ assert.equal(s.ownShown,false,"Lumen's own Google button is really out of sight while Google's button is shown");
+ assert.match(s.status,/Touche le bouton Google/);
+ const first=await evaluate('({nonce:window.__gis[0].nonce,client:window.__gis[0].client_id,auto:window.__gis[0].auto_select,text:window.__gisButton.text})');
+ assert.match(first.nonce,/^[0-9a-f]{64}$/);
+ assert.match(first.client,/apps[.]googleusercontent[.]com$/);
+ assert.deepEqual([first.auto,first.text],[false,'continue_with']);
+ assert.deepEqual(await evaluate('window.__authCalls'),[],'no sign-in before Google answers');
+ // The player closes the dialog: a late answer from Google signs nobody in.
+ await evaluate(`document.getElementById('accountOptinClose').click()`);
+ await until(`document.getElementById('accountGoogleDirect').hidden`);
+ s=await state();
+ assert.deepEqual([s.box,s.own,s.official],[false,true,false],'the surface is gone and the usual button is back');
+ assert.equal(await evaluate('window.__gisCancelled')>=1,true);
+ await answer('late-token');await sleep(150);
+ assert.equal(await evaluate('window.__idTokenCalls??null'),null,'a late token is not sent');
+ // Supabase refuses: clear message, new nonce, still a guest.
+ await evaluate(`sessionStorage.setItem('fixtureIdTokenRefused','1')`);
+ await ask();
+ await until(`!!document.getElementById('fakeGoogleButton')&&window.__gis.length===2`);
+ await answer('token-refused');
+ await until(`document.getElementById('accountGoogleStatus').textContent.includes('Connexion Google impossible')`);
+ const refused=await evaluate(`(async()=>{const c=window.__idTokenCalls[0],h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(c.nonce));
+  return {...c,hashed:[...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join(''),asked:window.__gis[1].nonce,next:window.__gis.length,nextNonce:window.__gis.at(-1).nonce}})()`,true);
+ assert.deepEqual([refused.provider,refused.token,refused.keys],['google','token-refused','nonce,provider,token']);
+ assert.equal(refused.hashed,refused.asked,'Supabase gets the raw nonce whose SHA-256 Google got');
+ assert.notEqual(refused.asked,first.nonce,'a new nonce for a new attempt');
+ assert.equal(refused.next,3,'the refused attempt is replaced by a fresh one');
+ assert.notEqual(refused.nextNonce,refused.asked);
+ assert.deepEqual(await evaluate('window.__authCalls'),[],'still a guest');
+ assert.equal(await evaluate(`sessionStorage.getItem('lumenAccountOfferSignInPending')`),null);
+ // The other Google sign-in stays one tap away.
+ await evaluate(`document.getElementById('accountGoogleFallback').click()`);
+ await until(`window.__authCalls.includes('oauth:google')`);
+ assert.equal((await state()).box,false);
+ // Success: one identity-token sign-in, the account arrives without a reload.
+ await evaluate(`sessionStorage.removeItem('fixtureIdTokenRefused');sessionStorage.removeItem('lumenAccountOfferSignInPending');window.__authCalls.length=0;window.__idTokenCalls.length=0`);
+ const armed=await evaluate('window.__gis.length');
+ await ask();
+ await until(`!!document.getElementById('fakeGoogleButton')&&window.__gis.length>${armed}`);
+ await answer('token-accepted');
+ await until(`document.getElementById('mobileAuthAction').textContent==='Déconnexion'`);
+ await until(`document.getElementById('accountOptin').hidden`);
+ assert.deepEqual(await evaluate('window.__authCalls'),['id_token']);
+ assert.deepEqual(await evaluate('window.__idTokenCalls.map(c=>c.token)'),['token-accepted']);
+ await answer('token-accepted');await sleep(100);
+ assert.equal(await evaluate('window.__idTokenCalls.length'),1,'the same answer twice signs in once');
+ // Leave the page as it was found: guest, no device preference, no stand-in.
+ await evaluate(`document.getElementById('mobileAuthAction').click()`);
+ await until(`document.getElementById('mobileAuthAction').textContent.includes('Se connecter')`);
+ await evaluate(`localStorage.removeItem('lumenGoogleDirectV1');delete window.google;window.__authCalls.splice(0,Infinity,...${earlier})`);
+ return true;
+}
 try{
  await send('Page.enable');await send('Runtime.enable');await send('Network.enable');
  // Keep both the real SDK and project APIs out of the isolated fixture.
@@ -279,7 +381,7 @@ try{
     // Seed after the outgoing document's pagehide has persisted its live attempt.
     // Cold resume now correctly preserves that attempt; it must not replace this
     // independent six-quest discovery fixture.
-    const discoveryFixture=await send('Page.addScriptToEvaluateOnNewDocument',{source:`localStorage.setItem('lumenProgressV1',JSON.stringify({solved:{0:1,1:1,2:1,3:1,4:1},badges:{historical:1}}));localStorage.removeItem('lumenActiveAttemptV1');localStorage.removeItem('lumenAccountOfferNextMilestone');localStorage.setItem('lumenTutorialSeen','1');localStorage.setItem('lumenTutorialCompletedV1','1')`});
+    const discoveryFixture=await send('Page.addScriptToEvaluateOnNewDocument',{source:`localStorage.setItem('lumenProgressV1',JSON.stringify({solved:{0:1,1:1,2:1,3:1,4:1},badges:{historical:1}}));localStorage.removeItem('lumenActiveAttemptV1');localStorage.removeItem('lumenQualifyingStartsV1');localStorage.removeItem('lumenAccountOfferNextMilestone');localStorage.setItem('lumenTutorialSeen','1');localStorage.setItem('lumenTutorialCompletedV1','1')`});
    await navigate('Page.reload');
    await send('Page.removeScriptToEvaluateOnNewDocument',{identifier:discoveryFixture.identifier});
    await acknowledgeLearningMilestones(evaluate);
@@ -297,8 +399,9 @@ try{
     // #552: an account-locked card is actionable to explain the gate again;
     // it must still refuse to start the quest or change the retained attempt.
     const attemptBeforeAccountRetry=await evaluate(`localStorage.getItem('lumenActiveAttemptV1')`);
-    assert.equal(await evaluate(`document.querySelector('#puzzleGrid [data-quest-id="planned-real-01-q07"]').disabled`),false);
-    await evaluate(`document.querySelector('#puzzleGrid [data-quest-id="planned-real-01-q07"]').click();${REPLAY_FROM_REVIEW}`);
+    // #1115: the same gate reached from the shipped V2 Mon ciel row.
+    assert.equal(await openV2Quest(evaluate,{constellationId:'real-01',questId:'planned-real-01-q07'}),'ok');
+    await evaluate(REPLAY_FROM_REVIEW);
     assert.equal(await evaluate(`document.getElementById('accountOptin').hidden`),false,'A blocked continuation explicitly explains the account requirement');
     assert.equal(await evaluate('lumenDiagnostics.snapshot().levelIndex'),5,'The discovery guard still refuses the next quest');
     assert.equal(await evaluate(`localStorage.getItem('lumenActiveAttemptV1')`),attemptBeforeAccountRetry,'Explaining the gate cannot create or replace an attempt');
@@ -329,7 +432,7 @@ try{
    assert.deepEqual(await evaluate(`lumenDiagnostics.snapshot().state`),solved);
    assert.deepEqual(await evaluate('window.__authCalls'),[]);
   }
-  await evaluate(`localStorage.setItem('lumenProgressV1',${JSON.stringify(originalGuest)});${guestOwner===null?"localStorage.removeItem('lumenCloudOwnerId')":`localStorage.setItem('lumenCloudOwnerId',${JSON.stringify(guestOwner)})`};localStorage.removeItem('lumenActiveAttemptV1');localStorage.removeItem('lumenAccountOfferNextMilestone')`);
+  await evaluate(`localStorage.setItem('lumenProgressV1',${JSON.stringify(originalGuest)});${guestOwner===null?"localStorage.removeItem('lumenCloudOwnerId')":`localStorage.setItem('lumenCloudOwnerId',${JSON.stringify(guestOwner)})`};localStorage.removeItem('lumenActiveAttemptV1');localStorage.removeItem('lumenQualifyingStartsV1');localStorage.removeItem('lumenAccountOfferNextMilestone')`);
   await navigate('Page.reload');
   // #356: both dismissal actions work repeatedly from signup and login,
   // preserving guest achievements and avoiding any Auth call.
@@ -475,18 +578,91 @@ try{
   await evaluate(`sessionStorage.removeItem('fixtureAuthQuota')`);
   const recovery=new URL(url);recovery.searchParams.set('lumen_confirm','a'.repeat(64));recovery.searchParams.set('type','recovery');
   await navigate('Page.navigate',{url:recovery.href});await until(`window.__authCalls?.includes('recovery')`);
-  await until(`document.getElementById('accountProfileEditor').hidden===false`);
-  await until(`document.getElementById('setPasswordValue').getClientRects().length>0`);
+  // #820 (20/11 field test): a dedicated screen, not the sign-in form nor the account menu.
+  await until(`document.getElementById('passwordRecoveryNew').getClientRects().length>0`);
+  assert.equal(await evaluate(`document.getElementById('passwordRecoveryTitle').textContent`),'Choisis ton nouveau mot de passe');
+  assert.match(await evaluate(`document.getElementById('passwordRecoveryText').textContent`),/Ton lien de réinitialisation a été vérifié/);
+  assert.equal(await evaluate(`document.getElementById('passwordRecoveryConfirm').getClientRects().length>0`),true);
+  assert.equal(await evaluate(`document.getElementById('accountOptin').hidden&&document.getElementById('mobileAuthPopover').hidden`),true,'Neither sign-in nor the account menu is shown');
   assert.equal(await evaluate(`location.search.includes('lumen_confirm')`),false);
   await navigate('Page.reload');
-  assert.equal(await evaluate(`document.getElementById('setPasswordValue').getClientRects().length>0`),true);
-  await evaluate(`document.getElementById('setPasswordValue').value='new-test-password';document.getElementById('setPasswordSave').click()`);
-  await until(`sessionStorage.getItem('lumenPasswordRecoveryPending')===null`);
+  await until(`document.getElementById('passwordRecoveryNew').getClientRects().length>0`);
+  const fill=(a,b)=>evaluate(`document.getElementById('passwordRecoveryNew').value='${a}';document.getElementById('passwordRecoveryConfirm').value='${b}';document.getElementById('passwordRecoverySave').click()`);
+  // Different entries: clear error, form kept, provider untouched.
+  await fill('new-test-password','other-test-password');
+  await until(`document.getElementById('passwordRecoveryError').hidden===false`);
+  assert.match(await evaluate(`document.getElementById('passwordRecoveryError').textContent`),/ne correspondent pas/);
+  assert.equal(await evaluate(`window.__authCalls.some(c=>c.startsWith('password_update'))`),false);
+  // A first network failure keeps the form; the retry succeeds and the verdict stays readable.
+  await evaluate(`sessionStorage.setItem('fixtureUpdateFailOnce','1');window.__recoveryNoReload=true`);
+  await fill('new-test-password','new-test-password');
+  await until(`window.__authCalls.includes('password_update_failed')&&document.getElementById('passwordRecoverySave').disabled===false`);
+  assert.match(await evaluate(`document.getElementById('passwordRecoveryError').textContent`),/n’a pas été modifié/);
+  assert.equal(await evaluate(`sessionStorage.getItem('lumenPasswordRecoveryPending')`),'1');
+  await fill('new-test-password','new-test-password');
+  await until(`document.getElementById('passwordRecoveryTitle').textContent==='Mot de passe modifié !'`);
+  await new Promise(resolve=>setTimeout(resolve,400));
+  assert.equal(await evaluate(`window.__recoveryNoReload===true&&document.getElementById('passwordRecovery').hidden===false`),true,'No reload hides the success');
+  assert.equal(await evaluate(`window.__authCalls.filter(c=>c==='password_update').length`),1);
+  assert.equal(await evaluate(`document.getElementById('passwordRecoveryAction').textContent`),'Continuer mon aventure');
+  assert.equal(await evaluate(`sessionStorage.getItem('lumenPasswordRecoveryPending')`),null);
+  // Continue reloads. The signed-in button already exists in the old document:
+  // wait for the new, fully loaded page before delivering the next native link.
+  const continuedAt=await evaluate('performance.timeOrigin');
+  await evaluate(`document.getElementById('passwordRecoveryAction').click()`);
+  await until(`performance.timeOrigin!==${continuedAt}&&document.readyState==='complete'`);
+  await until(`document.getElementById('mobileAuthAction').textContent==='Déconnexion'`);
+  assert.equal(await evaluate(`document.getElementById('passwordRecovery').hidden`),true);
+  // #820: a native link captured by the already open window changes only the
+  // fragment; the page reloads so the recovery is handled like a fresh opening.
+  const openedAt=await evaluate('performance.timeOrigin');
+  await evaluate(`location.hash='access_token=t&refresh_token=r&type=recovery'`);
+  await until(`performance.timeOrigin!==${openedAt}&&document.readyState==='complete'`);
+  await until(`sessionStorage.getItem('lumenPasswordRecoveryPending')==='1'`);
+  await until(`document.getElementById('passwordRecovery').hidden===false`);
+  await evaluate(`sessionStorage.removeItem('lumenPasswordRecoveryPending')`);
+  await navigate('Page.navigate',{url:url.href});
+  await until(`document.getElementById('mobileAuthAction').textContent==='Déconnexion'`);
+  // #820/#1037: confirmation supplies the session even when a second Auth
+  // snapshot cannot complete. The sky opens without a manual restart.
+  const signupLink=new URL(url);signupLink.searchParams.set('lumen_confirm','b'.repeat(64));signupLink.searchParams.set('type','signup');
+  // The preceding scenarios keep a historical profile. Give it an explicit
+  // owner so it cannot be mistaken for transferable guest progress.
+  await evaluate(`sessionStorage.setItem('fixtureSignupSnapshotUnavailable','1');localStorage.removeItem('fixtureAuthSession');localStorage.setItem('lumenCloudOwnerId','fixture-previous')`);
+  await navigate('Page.navigate',{url:signupLink.href});
+  await until(`localStorage.getItem('lumenCloudOwnerId')==='fixture-signup'&&document.getElementById('accountSwitchHold').hidden&&document.getElementById('mobileAuthStatus').textContent.includes('Progression synchronis')`);
+  assert.equal(await evaluate(`sessionStorage.getItem('fixtureSignupInitializations')`),'1','The newly confirmed profile is initialized once');
+  assert.equal(await evaluate(`location.search.includes('lumen_confirm')`),false,'The token hash leaves the address bar');
+  await evaluate(`for(const key of ['fixtureSignupSnapshotUnavailable','fixtureSignupProfile','fixtureSignupInitializations'])sessionStorage.removeItem(key)`);
+  // #820: separately exercise the verdict in a document that stays open.
+  await navigate('Page.navigate',{url:signupLink.href});await until(`window.__authCalls?.includes('signup')`);
+  await until(`document.getElementById('authLinkResult').hidden===false`);
+  assert.equal(await evaluate(`document.getElementById('authLinkResultTitle').textContent`),'Adresse e-mail confirmée !');
+  assert.equal(await evaluate(`document.getElementById('authLinkResultText').textContent`),'Ton compte Lumen est prêt.');
+  assert.equal(await evaluate(`document.getElementById('authLinkResultAction').textContent`),'Continuer mon aventure');
+  assert.equal(await evaluate(`location.search.includes('lumen_confirm')`),false,'The token hash leaves the address bar');
+  await evaluate(`document.getElementById('authLinkResultAction').click()`);
+  assert.equal(await evaluate(`document.getElementById('authLinkResult').hidden`),true);
+  // An expired or reused link never claims success.
+  await evaluate(`sessionStorage.setItem('fixtureVerifyExpired','1')`);
+  await navigate('Page.navigate',{url:signupLink.href});await until(`window.__authCalls?.includes('expired')`);
+  await until(`document.getElementById('authLinkResult').hidden===false`);
+  assert.equal(await evaluate(`document.getElementById('authLinkResultTitle').textContent`),'Ce lien n’est plus valide');
+  assert.equal(await evaluate(`document.getElementById('authLinkResult').textContent.includes('confirmée')`),false);
+  await evaluate(`sessionStorage.removeItem('fixtureVerifyExpired');document.getElementById('authLinkResultAction').click()`);
+  // Supabase's native redirect error: same verdict, error parameters removed.
+  const nativeExpired=new URL(url);nativeExpired.searchParams.set('from','mail');nativeExpired.hash='error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired';
+  await navigate('Page.navigate',{url:nativeExpired.href});
+  await until(`document.getElementById('authLinkResult').hidden===false`);
+  assert.equal(await evaluate(`document.getElementById('authLinkResultTitle').textContent`),'Ce lien n’est plus valide');
+  assert.equal(await evaluate(`location.hash.includes('error')`),false,'The provider error leaves the address bar');
+  await evaluate(`document.getElementById('authLinkResultAction').click()`);
   await until(`document.getElementById('mobileAuthAction').textContent==='Déconnexion'`);
   await evaluate(`document.getElementById('mobileAuthAction').click()`);
   await until(`document.getElementById('mobileAuthAction').textContent.includes('Se connecter')`);
+  const googleDirect=await verifyGoogleDirect();
   const isolatedCanonicalRecovery=await verifyIsolatedRecovery();
-  results.push({viewport,guestDismiss:true,automaticOfferDismiss:true,repeatedSignupLoginDismiss:true,passwordLogin:true,reload:true,readableSessionWithQuota:true,recoveryVisible:true,recoveryReload:true,passwordSet:true,restoreFailureVisible:true,isolatedCanonicalRecovery,isolatedLegacyRecovery:true,optionalDiagnostics:{defaultOff:true,sanitised:true,offlineRestartReconnect:true,withdrawalErases:true,profilePreserved:true}});
+  results.push({viewport,googleDirect,guestDismiss:true,automaticOfferDismiss:true,repeatedSignupLoginDismiss:true,passwordLogin:true,reload:true,readableSessionWithQuota:true,recoveryVisible:true,recoveryReload:true,passwordSet:true,recoveryMismatch:true,recoveryRetry:true,recoveryVerdictReadable:true,signupLinkVerdict:true,expiredLinkVerdict:true,nativeErrorVerdict:true,restoreFailureVisible:true,isolatedCanonicalRecovery,isolatedLegacyRecovery:true,optionalDiagnostics:{defaultOff:true,sanitised:true,offlineRestartReconnect:true,withdrawalErases:true,profilePreserved:true}});
  }
  await send('Page.removeScriptToEvaluateOnNewDocument',{identifier:authFixtureId});
  const walletFlow=await verifyWalletAndOfflineFlow({send,evaluate,navigate,url});

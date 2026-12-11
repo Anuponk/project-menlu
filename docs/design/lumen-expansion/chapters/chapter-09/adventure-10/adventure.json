@@ -1,0 +1,23 @@
+{
+  "title": "Rêves éveillés",
+  "identity": "Bleu de plein après-midi et jaune de craie. Les rêves que l'on fait les yeux ouverts : en classe, à l'arrêt du bus, le nez à la vitre. Tout est inventé. Chaque dessin part d'un objet très ordinaire et lui laisse une porte de sortie.",
+  "colors": [
+    "#BFD4FF",
+    "#FFE0A8"
+  ],
+  "constellations": [
+    "C09-A10-K01",
+    "C09-A10-K02",
+    "C09-A10-K03",
+    "C09-A10-K04",
+    "C09-A10-K05",
+    "C09-A10-K06",
+    "C09-A10-K07",
+    "C09-A10-K08",
+    "C09-A10-K09",
+    "C09-A10-K10"
+  ],
+  "id": "C09-A10",
+  "order": 10,
+  "playOrder": 9
+}

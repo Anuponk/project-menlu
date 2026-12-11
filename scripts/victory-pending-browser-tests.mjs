@@ -76,6 +76,7 @@ try {
   await until(PENDING_VICTORY_SHOWN);
   const pending = await evaluate(`({zones:${ZONES},slots:${SLOTS},rank:document.getElementById('skyRevealRank').textContent,status:document.getElementById('skyRevealSync').textContent,
     kicker:document.getElementById('skyRevealKicker').textContent,progress:document.querySelector('.sky-reveal-progress').textContent,
+    publicShareHidden:document.getElementById('skyRevealShareResult').hidden,
     disabled:['skyRevealShare','skyRevealRetry'].map(id=>document.getElementById(id).disabled),nextEnabled:!document.getElementById('skyRevealNext').disabled,
     saved:!!window.__profile.canonicalQuestState[${JSON.stringify(next.id)}]?.solved,grants:window.__canonicalGrants})`);
   assert.equal(pending.saved, false, 'The pending screen appears before any server acknowledgement');
@@ -87,6 +88,7 @@ try {
   assert.deepEqual(pending.slots, ['star:victory-reward-pending', 'autonomy:victory-reward-pending', 'speed:victory-reward-pending', 'noError:victory-reward-pending', 'mastery:victory-reward-pending']);
   assert.deepEqual(pending.disabled, [true, true], 'Challenge and replay wait for the server');
   assert.equal(pending.nextEnabled, true, 'The player can keep playing');
+  assert.equal(pending.publicShareHidden,true,'A pending result reserves space with no public share action');
   // The server confirms: the same screen is updated in place.
   await until(`(()=>{const o=document.getElementById('skyReveal');return !o.hidden&&!o.dataset.sync&&!document.getElementById('skyRevealSync')})()`, 120);
   const confirmed = await evaluate(`({zones:${ZONES},slots:${SLOTS},saved:!!window.__profile.canonicalQuestState[${JSON.stringify(next.id)}]?.solved,grants:window.__canonicalGrants,
@@ -95,8 +97,13 @@ try {
   assert.equal(confirmed.saved, true);
   assert.equal(confirmed.grants, 1, 'Exactly one server grant');
   assert.equal(confirmed.slots[0], 'star:victory-reward-new', 'The confirmed first win earns its star');
+  // #1086: a star reads as progress (cyan, never gold); a new record has no animation of its own.
+  assert.deepEqual(await evaluate(`(()=>{const star=document.querySelector('#skyRevealRewards .victory-reward.star'),record=document.querySelector('.personal-record-new');
+    const [r,g,b]=getComputedStyle(star).color.match(/[0-9]+/g).map(Number);return {gold:r>230&&b<190,recordStill:!record||getComputedStyle(record).animationName==='none'}})()`), { gold: false, recordStill: true }, '#1086 reward hierarchy');
   assert.notEqual(confirmed.rank, 'Classement après confirmation');
   assert.equal(confirmed.retry, false, 'Replay becomes available after confirmation');
+  // #932: a confirmed ordinary first win offers « Défier », never « Partager ma réussite ».
+  assert.equal(await evaluate("document.getElementById('skyRevealShareResult').hidden"),true,'No result share for an ordinary quest, even after confirmation');
   assert(confirmed.diagnostics.includes('victory_pending_shown') && confirmed.diagnostics.includes('victory_pending_upgraded'));
   for (const zone of Object.keys(pending.zones))
     assert(

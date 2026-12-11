@@ -1,6 +1,7 @@
 name: Canonical ledger SQL regression
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
   push:
     branches: [main]
 permissions:
@@ -9,9 +10,9 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
-  # #744: a presentation-page-only pull request skips this job; a skipped required
-  # job reports success. Pushes to main and any ambiguity keep the full job.
+  # Main always runs the full suite and needs no pull request classification.
   scope:
+    if: github.event_name == 'pull_request' && github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     outputs:
       scope: ${{ steps.scope.outputs.scope }}
@@ -40,9 +41,32 @@ jobs:
           else
             echo "Scope classifier absent from the base; running the full gate"
           fi
+  # The two routes can publish the required check name only when eligible.
+  landing-check:
+    needs: scope
+    name: >-
+      ${{ (github.event_name == 'pull_request' && github.event.pull_request.draft == false &&
+      needs.scope.result == 'success' && needs.scope.outputs.scope == 'landing') &&
+      'ledger-sql' || 'ledger-sql-landing-deferred' }}
+    if: >-
+      ${{ !cancelled() && (github.event_name == 'pull_request' && github.event.pull_request.draft == false &&
+      needs.scope.result == 'success' && needs.scope.outputs.scope == 'landing') }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Confirm the reviewed presentation-only scope
+        run: echo 'The base classifier confirmed a presentation-only pull request.'
+
   ledger-sql:
     needs: scope
-    if: needs.scope.outputs.scope != 'landing'
+    name: >-
+      ${{ (github.event_name == 'push' ||
+      (github.event_name == 'pull_request' && github.event.pull_request.draft == false &&
+      (needs.scope.result != 'success' || needs.scope.outputs.scope != 'landing'))) &&
+      'ledger-sql' || 'ledger-sql-deferred' }}
+    if: >-
+      ${{ !cancelled() && (github.event_name == 'push' ||
+      (github.event_name == 'pull_request' && github.event.pull_request.draft == false &&
+      (needs.scope.result != 'success' || needs.scope.outputs.scope != 'landing'))) }}
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -75,6 +99,16 @@ jobs:
           -f scripts/fixtures/sync-health-incidents.sql
           -f supabase/migrations/20261018153436_canonical_command_receipts.sql
           -f scripts/fixtures/canonical-command-receipts.sql
+      - name: Test bounded Competition ranking pages in disposable PostgreSQL
+        env:
+          PGPASSWORD: isolated-test-only
+        run: |
+          createdb -h localhost -U postgres lumen_competition_test
+          psql -h localhost -U postgres -d lumen_competition_test -v ON_ERROR_STOP=1 \
+            -f scripts/fixtures/competition-ranking-bootstrap.sql \
+            -f supabase/migrations/20261128150200_lumen_ux_v2_lab_1087.sql \
+            -f supabase/migrations/20261129120420_competition_paged_rankings_v2.sql \
+            -f scripts/fixtures/competition-ranking.sql
       - name: Verify concurrent immutable commands in disposable PostgreSQL
         env:
           PGPASSWORD: isolated-test-only
@@ -187,7 +221,11 @@ jobs:
             -f scripts/fixtures/mixed-grid-before-activation.sql \
             -f /tmp/lumen-mixed-grid-activation.sql \
             -f scripts/fixtures/mixed-grid-revision.sql \
-            -f /tmp/lumen-mixed-quest-parity.sql
+            -f /tmp/lumen-mixed-quest-parity.sql \
+            -f scripts/fixtures/challenge-rpc-matrix.sql \
+            -f supabase/migrations/20261121090000_qualifying_challenges_889_888.sql \
+            -f scripts/fixtures/challenge-qualifying-889.sql \
+            -f scripts/fixtures/challenge-rpc-matrix.sql
 
       - name: Verify Lumen-only erasure, private access and concurrent stale writers
         env:
@@ -222,6 +260,13 @@ jobs:
             -f scripts/fixtures/technical-retention.sql \
             -f scripts/fixtures/technical-retention-readonly.sql
           LUMEN_SQL_TEST_DB=lumen_privacy_test python3 scripts/technical-retention-concurrency.py
+      - name: Verify that only exact duplicate analytics indexes are dropped (#995)
+        env:
+          PGPASSWORD: isolated-test-only
+          LUMEN_SQL_FIXTURE: '1'
+        run: |
+          psql -h localhost -U postgres -d lumen_privacy_test -v ON_ERROR_STOP=1 \
+            -f scripts/fixtures/analytics-duplicate-indexes.sql
 
       - name: Verify current schema erasure, export and support isolation
         env:
@@ -269,6 +314,8 @@ jobs:
           psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 \
             -f supabase/migrations/20261111133853_official_attempt_time.sql \
             -f supabase/migrations/20261111133853_official_attempt_time.sql \
+            -f supabase/migrations/20261123000000_ranking_finish_reason_962.sql \
+            -f supabase/migrations/20261123000000_ranking_finish_reason_962.sql \
             -f scripts/fixtures/official-time.sql
           python3 scripts/official-time-concurrency.py
       - name: Verify the 1 MiB profile ceiling and preserved function definitions
@@ -283,7 +330,7 @@ jobs:
           LUMEN_SQL_FIXTURE: '1'
         run: |
           node scripts/jsonb-digest-fixtures.mjs > /tmp/lumen-jsonb-digest.sql
-          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1             -f /tmp/lumen-jsonb-digest.sql             -f supabase/migrations/20261115140000_profile_digest_cas.sql             -f scripts/fixtures/profile-digest-cas.sql
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1             -f /tmp/lumen-jsonb-digest.sql             -f supabase/migrations/20261115140000_profile_digest_cas.sql             -f scripts/fixtures/profile-digest-cas.sql             -f supabase/migrations/20261123070000_profile_digest_read_1000.sql             -f scripts/fixtures/profile-digest-read.sql             -f supabase/migrations/20261124090000_profile_delta_read_1000.sql             -f scripts/fixtures/profile-delta-read.sql
       - name: Verify bounded hydration stage diagnostics
         env:
           PGPASSWORD: isolated-test-only
@@ -309,6 +356,10 @@ jobs:
           LUMEN_SQL_FIXTURE: '1'
         run: |
           psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 -f scripts/fixtures/reliable-analytics.sql
+          # #962: admin cockpit indexes (exact cockpit_events predicates, unchanged results).
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 -f scripts/fixtures/admin-cockpit-indexes-962.sql
+          # #962: bounded device storage health in outbox_health (overload, summary, bounds, privileges).
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 -f scripts/fixtures/outbox-storage-health-962.sql
       - name: Verify purchases, the 5 EUR cap, refunds and mastery unlocks (#728)
         env:
           PGPASSWORD: isolated-test-only
@@ -395,6 +446,12 @@ jobs:
             -f supabase/migrations/20261119092413_play_acknowledgement_833.sql \
             -f supabase/migrations/20261119092413_play_acknowledgement_833.sql \
             -f scripts/fixtures/play-acknowledgement.sql \
+            -f supabase/migrations/20261123060000_play_ack_cron_guard_995.sql \
+            -f supabase/migrations/20261123060000_play_ack_cron_guard_995.sql \
+            -f scripts/fixtures/play-ack-cron-guard.sql \
+            -f supabase/migrations/20261123061000_cron_run_details_retention_995.sql \
+            -f supabase/migrations/20261123061000_cron_run_details_retention_995.sql \
+            -f scripts/fixtures/cron-run-details-retention.sql \
             -f supabase/migrations/20261119092419_distinct_adventures_728.sql \
             -f supabase/migrations/20261119092419_distinct_adventures_728.sql \
             -f scripts/fixtures/distinct-adventures.sql
@@ -416,3 +473,570 @@ jobs:
             -f supabase/migrations/20261119095750_play_account_bindings_729.sql \
             -f supabase/migrations/20261119095750_play_account_bindings_729.sql \
             -f scripts/fixtures/play-account-bindings.sql
+      - name: Verify the adjusted whole-sky offers (#865)
+        env:
+          PGPASSWORD: isolated-test-only
+          LUMEN_SQL_FIXTURE: '1'
+        run: |
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 \
+            -f supabase/migrations/20261120120000_sky_upgrade_offers_865.sql \
+            -f supabase/migrations/20261120120000_sky_upgrade_offers_865.sql \
+            -f scripts/fixtures/sky-upgrade-offers.sql
+      - name: Verify Play review grants, expiry, revocation and account isolation (#796)
+        env:
+          PGPASSWORD: isolated-test-only
+        run: |
+          psql -h localhost -U postgres -d lumen_privacy_test -v ON_ERROR_STOP=1 \
+            -f supabase/migrations/20261120135416_play_review_navigation_796.sql \
+            -f scripts/fixtures/play-review-navigation.sql
+      - name: Verify friends, direct challenges, privacy and erasure (#35)
+        env:
+          PGPASSWORD: isolated-test-only
+        run: |
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 \
+            -f supabase/migrations/20261121100000_friends_direct_challenges_35.sql \
+            -f supabase/migrations/20261121100000_friends_direct_challenges_35.sql \
+            -f scripts/fixtures/friends-direct-challenges-35.sql \
+            -f scripts/fixtures/friends-rollback-35.sql
+      - name: Verify the daily challenge, one official attempt, both rankings and erasure (#882)
+        env:
+          PGPASSWORD: isolated-test-only
+          LUMEN_SQL_FIXTURE: '1'
+        run: |
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 \
+            -f supabase/migrations/20261122090000_daily_challenge_882.sql \
+            -f supabase/migrations/20261122090000_daily_challenge_882.sql \
+            -f scripts/fixtures/daily-challenge-882.sql
+          python3 scripts/daily-concurrency.py
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 -f scripts/fixtures/daily-rollback-882.sql
+          # Supabase grants anon EXECUTE on new public functions by default.
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 \
+            -f scripts/fixtures/supabase-default-anon-grants.sql \
+            -f supabase/migrations/20261122100000_daily_anon_revoke_882.sql \
+            -f supabase/migrations/20261122100000_daily_anon_revoke_882.sql \
+            -f scripts/fixtures/daily-anon-revoke-882.sql
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 \
+            -f supabase/migrations/20261128090001_daily_guest_acquisition.sql \
+            -f scripts/fixtures/daily-guest-acquisition.sql
+      - name: Verify challenges stay pinned to the board their sender played (#887)
+        env:
+          PGPASSWORD: isolated-test-only
+          LUMEN_SQL_FIXTURE: '1'
+        run: |
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 \
+            -f scripts/fixtures/supabase-default-anon-grants.sql \
+            -f supabase/migrations/20261122110000_challenge_grid_revision_887.sql \
+            -f supabase/migrations/20261122110000_challenge_grid_revision_887.sql \
+            -f scripts/fixtures/challenge-grid-revision-887.sql \
+            -f scripts/fixtures/challenge-rpc-matrix.sql
+      - name: Verify current nicknames in every challenge view (#927)
+        env:
+          PGPASSWORD: isolated-test-only
+          LUMEN_SQL_FIXTURE: '1'
+        run: |
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 \
+            -f supabase/migrations/20261122120000_current_nicknames_927.sql \
+            -f supabase/migrations/20261122120000_current_nicknames_927.sql \
+            -f scripts/fixtures/current-nicknames-927.sql \
+            -f scripts/fixtures/challenge-grid-revision-887.sql \
+            -f scripts/fixtures/challenge-rpc-matrix.sql
+      - name: Verify private circles, invitations, rankings, privacy and erasure (#929)
+        env:
+          PGPASSWORD: isolated-test-only
+          LUMEN_SQL_FIXTURE: '1'
+        run: |
+          # Hosted Supabase grants anon EXECUTE on new public functions by default:
+          # reproduce it so the migration's explicit revokes are really exercised.
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 \
+            -c "alter default privileges in schema public grant execute on functions to anon,authenticated" \
+            -f supabase/migrations/20261122130000_private_circles_929.sql \
+            -f supabase/migrations/20261122130000_private_circles_929.sql \
+            -c "alter default privileges in schema public revoke execute on functions from anon,authenticated" \
+            -f scripts/fixtures/private-circles-929.sql
+      - name: Verify partial friend search, privacy, rate limit and erasure (#972)
+        env:
+          PGPASSWORD: isolated-test-only
+          LUMEN_SQL_FIXTURE: '1'
+        run: |
+          # Hosted Supabase grants anon EXECUTE on new public functions by default:
+          # reproduce it so the migration's explicit revoke is really exercised.
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1             -c "alter default privileges in schema public grant execute on functions to anon,authenticated"             -f supabase/migrations/20261124100000_friend_find_972.sql             -f supabase/migrations/20261124100000_friend_find_972.sql             -c "alter default privileges in schema public revoke execute on functions from anon,authenticated"             -f scripts/fixtures/friend-find-972.sql             -f scripts/fixtures/friends-direct-challenges-35.sql
+      - name: Verify beta reports v2, validation, idempotency, rate limit and admin access (#960)
+        env:
+          PGPASSWORD: isolated-test-only
+          LUMEN_SQL_FIXTURE: '1'
+        run: |
+          # Same hosted-default grants as #929, so explicit revokes are exercised.
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 \
+            -c "alter default privileges in schema public grant execute on functions to anon,authenticated" \
+            -f scripts/fixtures/beta-feedback-960-bootstrap.sql \
+            -f supabase/migrations/20261122240000_beta_feedback_v2_960.sql \
+            -f supabase/migrations/20261123080000_feedback_journal_960.sql \
+            -f supabase/migrations/20261123080000_feedback_journal_960.sql \
+            -c "alter default privileges in schema public revoke execute on functions from anon,authenticated" \
+            -f scripts/fixtures/beta-feedback-960.sql \
+            -f scripts/fixtures/feedback-journal-960.sql
+      - name: Verify the assistance loop, linked diagnostics, player health and native versions (chantier E)
+        env:
+          PGPASSWORD: isolated-test-only
+          LUMEN_SQL_FIXTURE: '1'
+        run: |
+          # #959 #960 #1020 #708 #848: applies the migration twice, then RPC access,
+          # cross-account refusal, idempotency, read state, capture references and versions.
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 -f scripts/fixtures/assistance-loop-chantier-e.sql
+      - name: Verify Analytics acquisition & engagement aggregates and their access (#708)
+        env:
+          PGPASSWORD: isolated-test-only
+          LUMEN_SQL_FIXTURE: '1'
+        run: |
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 -f scripts/fixtures/admin-engagement-708.sql
+      - name: Verify Analytics release comparison with exposure and its access (#708)
+        env:
+          PGPASSWORD: isolated-test-only
+          LUMEN_SQL_FIXTURE: '1'
+        run: |
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 -f scripts/fixtures/admin-version-health-708.sql
+      - name: Verify daily push consent, isolation and hosted grants (#1032)
+        env:
+          PGPASSWORD: isolated-test-only
+        run: |
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 \
+            -f scripts/fixtures/daily-push-1032-bootstrap.sql \
+            -c "alter default privileges in schema public grant execute on functions to anon,authenticated" \
+            -f supabase/migrations/20261124191048_lumen_push_preferences_1032.sql \
+            -f supabase/migrations/20261124191048_lumen_push_preferences_1032.sql \
+            -c "alter default privileges in schema public revoke execute on functions from anon,authenticated" \
+            -f scripts/fixtures/daily-push-1032.sql
+      - name: Verify bounded Daily Challenge dispatch and cleanup (#1034)
+        env:
+          PGPASSWORD: isolated-test-only
+        run: |
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 \
+            -c "alter default privileges in schema public grant execute on functions to anon,authenticated" \
+            -f supabase/migrations/20261124193316_lumen_daily_push_dispatch_1034.sql \
+            -f supabase/migrations/20261124193316_lumen_daily_push_dispatch_1034.sql \
+            -c "alter default privileges in schema public revoke execute on functions from anon,authenticated" \
+            -f scripts/fixtures/daily-push-dispatch-1034.sql
+      - name: Verify isolated push rehearsal and one-time test delivery (#1034)
+        env:
+          PGPASSWORD: isolated-test-only
+        run: |
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 \
+            -c "alter default privileges in schema public grant execute on functions to anon,authenticated" \
+            -f supabase/migrations/20261127033748_private_push_rehearsal_1034.sql \
+            -f supabase/migrations/20261127033748_private_push_rehearsal_1034.sql \
+            -c "alter default privileges in schema public revoke execute on functions from anon,authenticated" \
+            -f scripts/fixtures/daily-push-1032.sql \
+            -f scripts/fixtures/daily-push-dispatch-1034.sql \
+            -f scripts/fixtures/private-push-rehearsal-1034.sql
+      - name: Verify frozen weekly points, private recaps and erasure (#1015)
+        env:
+          PGPASSWORD: isolated-test-only
+        run: |
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 \
+            -f supabase/migrations/20261126161419_daily_weekly_recaps_1015.sql \
+            -f supabase/migrations/20261126161419_daily_weekly_recaps_1015.sql \
+            -f scripts/fixtures/daily-weekly-recaps-1015.sql
+      - name: Verify constellation and adventure rankings in production order, after #1015 (#974)
+        env:
+          PGPASSWORD: isolated-test-only
+          LUMEN_SQL_FIXTURE: '1'
+        run: |
+          node scripts/ranking-groups-fixtures.mjs --check
+          # Production order: #1015 is already installed when #974 wraps the erasure policy.
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 -At -c "do \$\$begin
+            if to_regprocedure('lumen_privacy.policy_before_daily_recaps_1015()') is null then raise exception '#1015 must be installed before #974'; end if;
+            if to_regprocedure('lumen_privacy.policy_before_rankings_974()') is not null then raise exception '#974 must not be installed yet'; end if;
+          end \$\$"
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 \
+            -f supabase/migrations/20261126200100_constellation_rankings_974.sql \
+            -f supabase/migrations/20261126200100_constellation_rankings_974.sql \
+            -f scripts/fixtures/rankings-974.sql
+          python3 scripts/rankings-concurrency.py
+          # The #974 wrapper sits on top of the #1015 policy and keeps its rules.
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 -At -c "do \$\$begin
+            if (select count(*) from lumen_privacy.policy_before_rankings_974() where rel in ('daily_week_finalized','daily_week_standings','daily_week_friends','daily_recap_seen'))<>4 then raise exception '#974 must wrap the #1015 erasure policy'; end if;
+            if (select count(*) from lumen_privacy.policy() where rel in ('daily_week_finalized','daily_week_standings','daily_week_friends','daily_recap_seen'))<>4 then raise exception '#1015 erasure rules lost'; end if;
+            if (select count(*) from lumen_privacy.policy() where rel in ('ranking_groups','ranking_quest_points','ranking_constellation_totals','ranking_adventure_totals'))<>4 then raise exception '#974 erasure rules missing'; end if;
+          end \$\$"
+          # #1015 keeps working once the #974 triggers are installed.
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 -f scripts/fixtures/daily-weekly-recaps-1015.sql
+      - name: Verify adventure 20/50/30 scoring, durable badges and historical upgrade (#974)
+        env:
+          PGPASSWORD: isolated-test-only
+          LUMEN_SQL_FIXTURE: '1'
+        run: |
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 \
+            -f scripts/fixtures/rankings-974-score-bootstrap.sql \
+            -f supabase/migrations/20261127051221_adventure_ranking_score_974.sql \
+            -f supabase/migrations/20261127051221_adventure_ranking_score_974.sql \
+            -f scripts/fixtures/rankings-974-score.sql
+          python3 scripts/rankings-score-concurrency.py
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 -f scripts/fixtures/daily-weekly-recaps-1015.sql
+      - name: Verify the Premium foundation, quota ledger and historical rights, all off by default (#1030)
+        env:
+          PGPASSWORD: isolated-test-only
+          LUMEN_SQL_FIXTURE: '1'
+        run: |
+          # Same hosted-default grants as #929, so explicit revokes are exercised.
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 \
+            -c "alter default privileges in schema public grant execute on functions to anon,authenticated" \
+            -f supabase/migrations/20261127200000_premium_foundation_1030.sql \
+            -f supabase/migrations/20261127200000_premium_foundation_1030.sql \
+            -c "alter default privileges in schema public revoke execute on functions from anon,authenticated" \
+            -f scripts/fixtures/premium-foundation-1030.sql \
+            -f scripts/fixtures/private-circles-929.sql \
+            -f scripts/fixtures/sky-upgrade-offers.sql
+      - name: Verify adventure ranking pages on a fresh connection (#974 hotfix)
+        env:
+          PGPASSWORD: isolated-test-only
+          LUMEN_SQL_FIXTURE: '1'
+        run: |
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 \
+            -f supabase/migrations/20261127230000_ranking_page_fix_974.sql \
+            -f supabase/migrations/20261127230000_ranking_page_fix_974.sql
+          # Separate session: the page is the first ranking call (fresh plan), as in production.
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 -f scripts/fixtures/ranking-page-fix-974.sql
+      - name: Verify the owner rule for mixed administrative whole skies (#1030)
+        env:
+          PGPASSWORD: isolated-test-only
+          LUMEN_SQL_FIXTURE: '1'
+        run: |
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 \
+            -f supabase/migrations/20261128090000_premium_mixed_sky_1030.sql \
+            -f supabase/migrations/20261128090000_premium_mixed_sky_1030.sql \
+            -f scripts/fixtures/premium-mixed-sky-1030.sql
+      - name: Verify historical records proven on the current grid join the rankings (#974)
+        env:
+          PGPASSWORD: isolated-test-only
+          LUMEN_SQL_FIXTURE: '1'
+        run: |
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 \
+            -f supabase/migrations/20261127240000_ranking_reset_proven_records_974.sql \
+            -f supabase/migrations/20261127240000_ranking_reset_proven_records_974.sql \
+            -f scripts/fixtures/ranking-reset-proven-974.sql
+      - name: Verify the activity, Premium limits and shop conversion cockpit (#1044)
+        env:
+          PGPASSWORD: isolated-test-only
+          LUMEN_SQL_FIXTURE: '1'
+        run: |
+          # Same hosted-default grants as #929, so explicit revokes are exercised.
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 \
+            -c "alter default privileges in schema public grant execute on functions to anon,authenticated" \
+            -f supabase/migrations/20261128120000_admin_activity_1044.sql \
+            -f supabase/migrations/20261128120000_admin_activity_1044.sql \
+            -c "alter default privileges in schema public revoke execute on functions from anon,authenticated" \
+            -f scripts/fixtures/admin-activity-1044.sql
+      - name: Verify every certain resolution scores in the adventure ranking (#1077)
+        env:
+          PGPASSWORD: isolated-test-only
+          LUMEN_SQL_FIXTURE: '1'
+        run: |
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 \
+            -f supabase/migrations/20261128150000_ranking_participation_1077.sql \
+            -f supabase/migrations/20261128150000_ranking_participation_1077.sql \
+            -f scripts/fixtures/ranking-participation-1077.sql
+      - name: Verify the bounded personal quest places of one constellation (#1101)
+        env:
+          PGPASSWORD: isolated-test-only
+          LUMEN_SQL_FIXTURE: '1'
+        run: |
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1             -f supabase/migrations/20261129100000_quest_personal_places_1101.sql             -f supabase/migrations/20261129100000_quest_personal_places_1101.sql             -f scripts/fixtures/quest-personal-places-1101.sql
+      - name: Verify activity phases, replay distribution and distinct quests (#1044)
+        env:
+          PGPASSWORD: isolated-test-only
+          LUMEN_SQL_FIXTURE: '1'
+        run: |
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 \
+            -c "alter default privileges in schema public grant execute on functions to anon,authenticated" \
+            -f supabase/migrations/20261128150100_admin_activity_phases_1044.sql \
+            -f supabase/migrations/20261128150100_admin_activity_phases_1044.sql \
+            -c "alter default privileges in schema public revoke execute on functions from anon,authenticated" \
+            -f scripts/fixtures/admin-activity-phases-1044.sql
+      - name: Verify limit blocks and shop openings per player and per day (#1164)
+        env:
+          PGPASSWORD: isolated-test-only
+          LUMEN_SQL_FIXTURE: '1'
+        run: |
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1             -c "alter default privileges in schema public grant execute on functions to anon,authenticated"             -f supabase/migrations/20261201150000_admin_quota_players_1164.sql             -f supabase/migrations/20261201150000_admin_quota_players_1164.sql             -c "alter default privileges in schema public revoke execute on functions from anon,authenticated"             -f scripts/fixtures/admin-quota-players-1164.sql
+      - name: Verify screens opened per account and day and their aggregated adoption (#1078)
+        env:
+          PGPASSWORD: isolated-test-only
+          LUMEN_SQL_FIXTURE: '1'
+        run: |
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 \
+            -c "alter default privileges in schema public grant execute on functions to anon,authenticated" \
+            -f supabase/migrations/20261201160000_screen_views_1078.sql \
+            -f supabase/migrations/20261201160000_screen_views_1078.sql \
+            -c "alter default privileges in schema public revoke execute on functions from anon,authenticated" \
+            -f scripts/fixtures/screen-views-1078.sql
+      - name: Verify the weekly chrono ranking, Premium catch-up and closure pop-up (#1101)
+        env:
+          PGPASSWORD: isolated-test-only
+          LUMEN_SQL_FIXTURE: '1'
+        run: |
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1             -c "alter default privileges in schema public grant execute on functions to anon,authenticated"             -f supabase/migrations/20261130120000_daily_week_chrono_catchup_1101.sql             -f supabase/migrations/20261130120000_daily_week_chrono_catchup_1101.sql             -c "alter default privileges in schema public revoke execute on functions from anon,authenticated"             -f scripts/fixtures/daily-week-chrono-1101.sql
+      - name: Verify the Défis rankings without the V2 switch (#1115 lot 5)
+        env:
+          PGPASSWORD: isolated-test-only
+          LUMEN_SQL_FIXTURE: '1'
+        run: |
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1             -f supabase/migrations/20261201120000_competition_account_guard_1115.sql             -f supabase/migrations/20261201120000_competition_account_guard_1115.sql             -f scripts/fixtures/competition-account-guard-1115.sql
+      - name: Verify the individual Android invitation, its global switch and its audit (#1194)
+        env:
+          PGPASSWORD: isolated-test-only
+          LUMEN_SQL_FIXTURE: '1'
+        run: |
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 \
+            -c "alter default privileges in schema public grant execute on functions to anon,authenticated" \
+            -f supabase/migrations/20261203190000_play_invitation_1194.sql \
+            -f supabase/migrations/20261203190000_play_invitation_1194.sql \
+            -c "alter default privileges in schema public revoke execute on functions from anon,authenticated" \
+            -f scripts/fixtures/play-invitation-1194.sql
+      - name: Verify carry-forward of the 26 revised quest acquisitions (#1226 and #1229)
+        env:
+          PGPASSWORD: isolated-test-only
+        run: |
+          # Load just the audited mapping, not the production catalogue activation.
+          sed -n '/^create or replace function lumen_commands.petite_ourse_previous_grid(/,/^\$\$;/p' \
+            supabase/migrations/20261205001500_targeted_real_sky_grid_v4_1229.sql \
+            | psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1
+          # The implementation is in lumen_test; the published wrapper was
+          # loaded only into lumen_competition_test by the earlier fixture.
+          sed -n '/^create or replace function public.lumen_competition_ranking(/,/^\$\$;/p' \
+            supabase/migrations/20261129120420_competition_paged_rankings_v2.sql \
+            | psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 \
+            -f supabase/migrations/20261205130000_retain_revised_quest_acquisitions.sql \
+            -f supabase/migrations/20261205130000_retain_revised_quest_acquisitions.sql \
+            -f scripts/fixtures/revised-quest-acquisitions.sql
+      - name: Verify the days of use of the Android application and the invitation funnel (#1192)
+        env:
+          PGPASSWORD: isolated-test-only
+          LUMEN_SQL_FIXTURE: '1'
+        run: |
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 \
+            -c "alter default privileges in schema public grant execute on functions to anon,authenticated" \
+            -f supabase/migrations/20261204090000_play_campaign_measures_1192.sql \
+            -f supabase/migrations/20261204090000_play_campaign_measures_1192.sql \
+            -c "alter default privileges in schema public revoke execute on functions from anon,authenticated" \
+            -f scripts/fixtures/play-campaign-1192.sql
+      - name: Verify the 2 MiB profile ceiling on the table and in the functions (#1175)
+        env:
+          PGPASSWORD: isolated-test-only
+          LUMEN_SQL_FIXTURE: '1'
+        run: |
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 \
+            -f supabase/migrations/20261204150000_profile_size_limit_2mib.sql \
+            -f supabase/migrations/20261204150000_profile_size_limit_2mib.sql \
+            -f scripts/fixtures/profile-size-limit-2mib.sql
+      - name: Verify Cockpit Central access, aggregates, Premium journal (#1213) and 24 h availability (#1215)
+        env:
+          PGPASSWORD: isolated-test-only
+        run: |
+          createdb -h localhost -U postgres cockpit_1213_test
+          psql -h localhost -U postgres -d cockpit_1213_test -v ON_ERROR_STOP=1 \
+            -f scripts/fixtures/cockpit-central-bootstrap.sql \
+            -f supabase/migrations/20261204200000_cockpit_central_1213.sql \
+            -f supabase/migrations/20261204200000_cockpit_central_1213.sql \
+            -f supabase/migrations/20261204201000_cockpit_health_rows_1213.sql \
+            -f supabase/migrations/20261204201000_cockpit_health_rows_1213.sql \
+            -f scripts/fixtures/cockpit-central.sql \
+            -f supabase/migrations/20261206160000_cockpit_availability_1215.sql \
+            -f supabase/migrations/20261206160000_cockpit_availability_1215.sql \
+            -f scripts/fixtures/cockpit-availability-1215.sql
+      - name: Verify Cockpit capacity readings and release proofs (#1217)
+        env:
+          PGPASSWORD: isolated-test-only
+        run: |
+          createdb -h localhost -U postgres cockpit_1217_test
+          psql -h localhost -U postgres -d cockpit_1217_test -v ON_ERROR_STOP=1 \
+            -f scripts/fixtures/cockpit-central-bootstrap.sql \
+            -f supabase/migrations/20261204200000_cockpit_central_1213.sql \
+            -f supabase/migrations/20261204201000_cockpit_health_rows_1213.sql \
+            -f supabase/migrations/20261206150000_cockpit_capacity_versions_1217.sql \
+            -f supabase/migrations/20261206150000_cockpit_capacity_versions_1217.sql \
+            -f scripts/fixtures/cockpit-capacity-versions.sql
+      - name: Verify sourced capacity readings and the automatic database reading (#1217)
+        env:
+          PGPASSWORD: isolated-test-only
+        run: |
+          createdb -h localhost -U postgres cockpit_1217_sources_test
+          psql -h localhost -U postgres -d cockpit_1217_sources_test -v ON_ERROR_STOP=1 \
+            -f scripts/fixtures/cockpit-central-bootstrap.sql \
+            -f supabase/migrations/20261204200000_cockpit_central_1213.sql \
+            -f supabase/migrations/20261204201000_cockpit_health_rows_1213.sql \
+            -f supabase/migrations/20261206150000_cockpit_capacity_versions_1217.sql \
+            -f supabase/migrations/20261212130000_cockpit_capacity_sources_1217.sql \
+            -f supabase/migrations/20261212130000_cockpit_capacity_sources_1217.sql \
+            -f scripts/fixtures/cockpit-capacity-sources-1217.sql
+      - name: Verify the automatic storage reading and the workflow reading of job duration (#1217)
+        env:
+          PGPASSWORD: isolated-test-only
+        run: |
+          createdb -h localhost -U postgres cockpit_1217_sources_2_test
+          psql -h localhost -U postgres -d cockpit_1217_sources_2_test -v ON_ERROR_STOP=1 \
+            -f scripts/fixtures/cockpit-central-bootstrap.sql \
+            -f supabase/migrations/20261204200000_cockpit_central_1213.sql \
+            -f supabase/migrations/20261204201000_cockpit_health_rows_1213.sql \
+            -f supabase/migrations/20261206150000_cockpit_capacity_versions_1217.sql \
+            -f supabase/migrations/20261212130000_cockpit_capacity_sources_1217.sql \
+            -f supabase/migrations/20261212160000_cockpit_capacity_sources_2_1217.sql \
+            -f supabase/migrations/20261212160000_cockpit_capacity_sources_2_1217.sql \
+            -f scripts/fixtures/cockpit-capacity-sources-2-1217.sql
+      - name: Verify Cockpit Joueurs 360° (#1209)
+        env:
+          PGPASSWORD: isolated-test-only
+        run: |
+          createdb -h localhost -U postgres cockpit_1209_test
+          psql -h localhost -U postgres -d cockpit_1209_test -v ON_ERROR_STOP=1 \
+            -f scripts/fixtures/cockpit-central-bootstrap.sql \
+            -f supabase/migrations/20261204200000_cockpit_central_1213.sql \
+            -f supabase/migrations/20261204201000_cockpit_health_rows_1213.sql \
+            -f scripts/fixtures/cockpit-central.sql \
+            -f supabase/migrations/20261204210000_cockpit_players_window_1213.sql \
+            -f scripts/fixtures/cockpit-players-window.sql \
+            -f supabase/migrations/20261206180000_cockpit_players_360_1209.sql \
+            -f supabase/migrations/20261206180000_cockpit_players_360_1209.sql \
+            -f scripts/fixtures/cockpit-players-360.sql
+      - name: Verify Cockpit explorer axes and coverage (#1216)
+        env:
+          PGPASSWORD: isolated-test-only
+        run: |
+          psql -h localhost -U postgres -d cockpit_1209_test -v ON_ERROR_STOP=1 \
+            -f supabase/migrations/20261206190000_cockpit_explorer_1216.sql \
+            -f supabase/migrations/20261206190000_cockpit_explorer_1216.sql \
+            -f scripts/fixtures/cockpit-explorer-1216.sql
+      - name: Verify Cockpit explorer crossings, series, screen and reminder measures and favourites (#1252)
+        env:
+          PGPASSWORD: isolated-test-only
+        run: |
+          psql -h localhost -U postgres -d cockpit_1209_test -v ON_ERROR_STOP=1 \
+            -f supabase/migrations/20261206210000_cockpit_explorer_suite_1252.sql \
+            -f supabase/migrations/20261206210000_cockpit_explorer_suite_1252.sql \
+            -f scripts/fixtures/cockpit-explorer-1252.sql
+      - name: Verify the audience measurement, attempt closures and screen platforms (#1251)
+        env:
+          PGPASSWORD: isolated-test-only
+          LUMEN_SQL_FIXTURE: '1'
+        run: |
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 \
+            -c "alter default privileges in schema public grant execute on functions to anon,authenticated" \
+            -f supabase/migrations/20261206200000_audience_measurement_1251.sql \
+            -f supabase/migrations/20261206200000_audience_measurement_1251.sql \
+            -c "alter default privileges in schema public revoke execute on functions from anon,authenticated" \
+            -f scripts/fixtures/audience-measurement-1251.sql
+      - name: Verify the guest progress handed to the account its email signup prepares (#876)
+        env:
+          PGPASSWORD: isolated-test-only
+          LUMEN_SQL_FIXTURE: '1'
+        run: |
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 \
+            -c "alter default privileges in schema public grant execute on functions to anon,authenticated" \
+            -f supabase/migrations/20261210090000_guest_signup_handoff_876.sql \
+            -f supabase/migrations/20261210090000_guest_signup_handoff_876.sql \
+            -c "alter default privileges in schema public revoke execute on functions from anon,authenticated" \
+            -f supabase/migrations/20261210110000_guest_handoff_privacy_876.sql \
+            -f supabase/migrations/20261210110000_guest_handoff_privacy_876.sql \
+            -f scripts/fixtures/guest-signup-handoff-876.sql \
+            -f scripts/fixtures/guest-handoff-privacy-876.sql
+      - name: Verify a visitor is told whether web sales are open (#1240)
+        env:
+          PGPASSWORD: isolated-test-only
+          LUMEN_SQL_FIXTURE: '1'
+        run: |
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 \
+            -f supabase/migrations/20261210100000_visitor_payment_channel_1240.sql \
+            -f supabase/migrations/20261210100000_visitor_payment_channel_1240.sql \
+            -f scripts/fixtures/visitor-payment-channel-1240.sql
+      - name: Verify the account-rights export of a very large account, in parts (#1279)
+        env:
+          PGPASSWORD: isolated-test-only
+          LUMEN_SQL_FIXTURE: '1'
+        run: |
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 \
+            -f supabase/migrations/20261210120000_account_export_parts_1279.sql \
+            -f supabase/migrations/20261210120000_account_export_parts_1279.sql \
+            -f scripts/fixtures/account-export-parts-1279.sql
+      - name: Verify guests in the campaign rankings and the carrying over of their performances (#1294)
+        env:
+          PGPASSWORD: isolated-test-only
+          LUMEN_SQL_FIXTURE: '1'
+        run: |
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 \
+            -c "alter default privileges in schema public grant execute on functions to anon,authenticated" \
+            -f supabase/migrations/20261211090000_guest_rankings_1294.sql \
+            -f supabase/migrations/20261211090000_guest_rankings_1294.sql \
+            -c "alter default privileges in schema public revoke execute on functions from anon,authenticated" \
+            -f scripts/fixtures/guest-rankings-1294.sql
+      - name: Verify a guest's ticket carried by an email signup reaches the account in any browser (#1294)
+        env:
+          PGPASSWORD: isolated-test-only
+          LUMEN_SQL_FIXTURE: '1'
+        run: |
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 \
+            -c "alter default privileges in schema public grant execute on functions to anon,authenticated" \
+            -f supabase/migrations/20261212090000_guest_signup_merge_1294.sql \
+            -f supabase/migrations/20261212090000_guest_signup_merge_1294.sql \
+            -c "alter default privileges in schema public revoke execute on functions from anon,authenticated" \
+            -f scripts/fixtures/guest-signup-merge-1294.sql \
+            -f scripts/fixtures/guest-rankings-1294.sql
+      - name: Verify inactive and claimed guests are erased only while guests are ranked (#1294)
+        env:
+          PGPASSWORD: isolated-test-only
+          LUMEN_SQL_FIXTURE: '1'
+        run: |
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 \
+            -f supabase/migrations/20261212100000_guest_purge_1294.sql \
+            -f supabase/migrations/20261212100000_guest_purge_1294.sql \
+            -f scripts/fixtures/guest-purge-1294.sql
+      - name: Verify private circles are switched off on the server, kept intact and reversible (#928)
+        env:
+          PGPASSWORD: isolated-test-only
+          LUMEN_SQL_FIXTURE: '1'
+        run: |
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 \
+            -f supabase/migrations/20261212110000_private_circles_off_928.sql \
+            -f supabase/migrations/20261212110000_private_circles_off_928.sql \
+            -f scripts/fixtures/private-circles-off-928.sql \
+            -c "update lumen_commands.feature_flags set enabled=true where name='private_circles'" \
+            -f scripts/fixtures/private-circles-929.sql \
+            -c "update lumen_commands.feature_flags set enabled=false where name='private_circles'"
+      - name: Verify the friend-challenge push stays closed, consented per category, quiet at night and never duplicated (#1035)
+        env:
+          PGPASSWORD: isolated-test-only
+          LUMEN_SQL_FIXTURE: '1'
+        run: |
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 \
+            -c "alter default privileges in schema public grant execute on functions to anon,authenticated" \
+            -f supabase/migrations/20261212120000_friend_challenge_push_1035.sql \
+            -f supabase/migrations/20261212120000_friend_challenge_push_1035.sql \
+            -c "alter default privileges in schema public revoke execute on functions from anon,authenticated" \
+            -f scripts/fixtures/friend-challenge-push-1035.sql \
+            -f scripts/fixtures/account-export-parts-1279.sql
+      - name: Verify the duel, daily-result and weekly-recap pushes stay closed, consented per category, quiet at night and never duplicated (#1035)
+        env:
+          PGPASSWORD: isolated-test-only
+          LUMEN_SQL_FIXTURE: '1'
+        run: |
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 \
+            -c "alter default privileges in schema public grant execute on functions to anon,authenticated" \
+            -f supabase/migrations/20261212140000_social_push_results_1035.sql \
+            -f supabase/migrations/20261212140000_social_push_results_1035.sql \
+            -c "alter default privileges in schema public revoke execute on functions from anon,authenticated" \
+            -f scripts/fixtures/social-result-push-1035.sql \
+            -f scripts/fixtures/friend-challenge-push-1035.sql \
+            -f scripts/fixtures/account-export-parts-1279.sql
+      - name: Verify the private commissioning of the social pushes serves named test accounts only, with the public switch closed (#1035)
+        env:
+          PGPASSWORD: isolated-test-only
+          LUMEN_SQL_FIXTURE: '1'
+        run: |
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 \
+            -c "alter default privileges in schema public grant execute on functions to anon,authenticated" \
+            -f supabase/migrations/20261212150000_social_push_private_1035.sql \
+            -f supabase/migrations/20261212150000_social_push_private_1035.sql \
+            -c "alter default privileges in schema public revoke execute on functions from anon,authenticated" \
+            -f scripts/fixtures/social-push-private-1035.sql \
+            -f scripts/fixtures/social-result-push-1035.sql \
+            -f scripts/fixtures/friend-challenge-push-1035.sql

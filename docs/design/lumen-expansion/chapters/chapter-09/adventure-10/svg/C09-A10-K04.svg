@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" role="img" aria-labelledby="C09-A10-K04-t C09-A10-K04-d">
+<title id="C09-A10-K04-t">Balançoire du plus haut point</title>
+<desc id="C09-A10-K04-d">Portique en A vu de côté, balançoire lancée tout en haut vers la gauche avec ses deux cordes et son siège, deux arcs de trajectoire et étoile en losange juste au-dessus du siège.</desc>
+<g stroke="#BFD4FF" stroke-width="2.1" stroke-linecap="round" fill="none">
+<line id="e001" data-step="1" x1="45.0304" y1="35.3152" x2="57.9840" y2="54.7456"/>
+<line id="e002" data-step="1" x1="57.9840" y1="54.7456" x2="45.0304" y2="74.1792"/>
+<line id="e003" data-step="1" x1="45.0304" y1="74.1792" x2="32.0768" y2="54.7456"/>
+<line id="e004" data-step="1" x1="32.0768" y1="54.7456" x2="45.0304" y2="35.3152"/>
+<line id="e005" data-step="2" x1="109.8016" y1="284.6848" x2="174.5728" y2="77.4176"/>
+<line id="e006" data-step="3" x1="174.5728" y1="77.4176" x2="239.3440" y2="284.6848"/>
+<line id="e007" data-step="4" x1="135.7120" y1="206.9600" x2="213.4368" y2="206.9600"/>
+<line id="e008" data-step="5" x1="83.8944" y1="284.6848" x2="265.2544" y2="284.6848"/>
+<line id="e009" data-step="6" x1="174.5728" y1="77.4176" x2="35.3152" y2="113.0400"/>
+<line id="e010" data-step="7" x1="174.5728" y1="77.4176" x2="48.2688" y2="138.9504"/>
+<line id="e011" data-step="8" x1="25.6000" y1="109.8016" x2="57.9840" y2="145.4272"/>
+<line id="e012" data-step="9" x1="51.5072" y1="161.6192" x2="74.1792" y2="184.2880"/>
+<line id="e013" data-step="9" x1="74.1792" y1="184.2880" x2="106.5632" y2="206.9600"/>
+<line id="e014" data-step="10" x1="242.5824" y1="206.9600" x2="271.7312" y2="184.2880"/>
+<line id="e015" data-step="10" x1="271.7312" y1="184.2880" x2="294.4000" y2="158.3808"/>
+</g>
+<circle id="s001" data-step="2" cx="109.8016" cy="284.6848" r="2.150" fill="#faf1e2"/>
+<circle id="s002" data-step="2" cx="174.5728" cy="77.4176" r="3.117" fill="#faf1e2"/>
+<circle id="s003" data-step="3" cx="239.3440" cy="284.6848" r="2.580" fill="#faf1e2"/>
+<circle id="s004" data-step="4" cx="135.7120" cy="206.9600" r="2.494" fill="#faf1e2"/>
+<circle id="s005" data-step="4" cx="213.4368" cy="206.9600" r="2.408" fill="#faf1e2"/>
+<circle id="s006" data-step="5" cx="83.8944" cy="284.6848" r="2.322" fill="#faf1e2"/>
+<circle id="s007" data-step="5" cx="265.2544" cy="284.6848" r="2.236" fill="#faf1e2"/>
+<circle id="s008" data-step="6" cx="35.3152" cy="113.0400" r="2.150" fill="#faf1e2"/>
+<circle id="s009" data-step="7" cx="48.2688" cy="138.9504" r="2.666" fill="#faf1e2"/>
+<circle id="s010" data-step="8" cx="25.6000" cy="109.8016" r="2.580" fill="#faf1e2"/>
+<circle id="s011" data-step="8" cx="57.9840" cy="145.4272" r="2.494" fill="#faf1e2"/>
+<circle id="s012" data-step="9" cx="51.5072" cy="161.6192" r="2.408" fill="#faf1e2"/>
+<circle id="s013" data-step="9" cx="74.1792" cy="184.2880" r="2.322" fill="#faf1e2"/>
+<circle id="s014" data-step="9" cx="106.5632" cy="206.9600" r="2.236" fill="#faf1e2"/>
+<circle id="s015" data-step="10" cx="242.5824" cy="206.9600" r="2.150" fill="#faf1e2"/>
+<circle id="s016" data-step="10" cx="271.7312" cy="184.2880" r="2.666" fill="#faf1e2"/>
+<circle id="s017" data-step="10" cx="294.4000" cy="158.3808" r="2.580" fill="#faf1e2"/>
+<circle cx="45.0304" cy="35.3152" r="8" fill="none" stroke="#FFE0A8" opacity=".72" data-step="1"/>
+<circle id="s018" data-step="1" cx="45.0304" cy="35.3152" r="5.590" fill="#FFE0A8"/>
+<circle id="s019" data-step="1" cx="57.9840" cy="54.7456" r="2.408" fill="#faf1e2"/>
+<circle id="s020" data-step="1" cx="45.0304" cy="74.1792" r="2.322" fill="#faf1e2"/>
+<circle id="s021" data-step="1" cx="32.0768" cy="54.7456" r="2.236" fill="#faf1e2"/>
+</svg>

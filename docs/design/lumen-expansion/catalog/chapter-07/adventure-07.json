@@ -1,0 +1,240 @@
+{
+  "title": "Régions polaires",
+  "identity": "Vert d’aurore sur blanc bleuté et presque toute la place laissée au noir. La limite eau-air est volontairement visible dans les dessins concernés ; les cinq repères arctiques et les cinq repères antarctiques du parcours ne sont pas présentés comme une carte.",
+  "colors": [
+    "#85F4DA",
+    "#ADCAFF"
+  ],
+  "constellations": [
+    {
+      "name": "L’Aurore à l’ourlet pâle",
+      "latin": "Aurora Limbi",
+      "summary": "Le ciel soulève un rideau et en laisse traîner l'ourlet.",
+      "visual": "Rideau d'aurore en S, plis de longueurs changeantes.",
+      "region": "Grand Drap Magnétique",
+      "star": "Pli-Vert",
+      "legend": "Une enfant changeait l'ourlet d'un rideau lorsqu'un morceau de fil glissa par la fenêtre. Elle le regarda monter au-dessus des toits, puis revenir à l'horizon sous la forme d'un pli très clair. Le rideau en perdit sa dernière ligne. Elle aurait pu la refaire tout de suite, mais elle garda un coin ouvert pour voir le ciel bouger. Au matin, le fil n'était plus visible. Il avait rendu au rideau sa souplesse, mais la fenêtre savait désormais s'ouvrir toute seule.",
+      "trivia": "Les aurores apparaissent lorsque des particules énergétiques interagissent avec la haute atmosphère. La nature du gaz et l’altitude comptent dans la formation des différentes teintes que l’on voit.",
+      "anecdote": "Dans la légende seulement, un fil domestique devient un ruban d'aurore après avoir traversé une fenêtre.",
+      "alt": "Trois rubans ondulent en diagonale, reliés par une poignée de plis verts.",
+      "paths": "M 6 59 Q 22 22 43 40 Q 62 54 72 33 Q 82 15 95 18 M 9 68 Q 24 33 44 49 Q 60 59 76 41 Q 88 25 96 25 M 13 81 Q 29 44 47 57 Q 64 66 78 52 Q 91 33 97 38 M 20 48 24 57 29 61 M 31 37 31 47 35 54 M 43 40 44 49 47 57 M 54 47 54 54 57 62 M 67 41 67 50 68 59 M 79 24 81 34 85 43 M 91 18 92 25 94 36",
+      "sources": [
+        {
+          "title": "NASA : aurores et magnétosphère",
+          "url": "https://science.nasa.gov/sun/auroras/"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "focus": [
+        47,
+        57
+      ]
+    },
+    {
+      "name": "Le Narval du trait unique",
+      "latin": "Monodon Lineae",
+      "summary": "Une défense prolonge le geste d'un animal déjà lancé.",
+      "visual": "Profil de baleine arctique et longue défense droite.",
+      "region": "Passe du Trait Blanc",
+      "star": "Dent-Longue",
+      "legend": "Le narval avait tracé une ligne sur l'eau avec le bout de sa défense. Un autre le vit et lui conseilla d'ajouter un deuxième trait pour être sûr qu'on le remarque. Le narval essaya, mais les deux lignes se refermèrent sur une petite île de glace. Il en ouvrit une avec sa nageoire pour rendre sa liberté à l'îlot. Le lendemain, l'îlot flottait déjà loin. Sur le grand trait qui restait, une lumière courait toute seule : c'était tout ce qu'il voulait dessiner.",
+      "trivia": "La défense du narval est une dent allongée. Chez la plupart des mâles, c’est la dent supérieure gauche qui se développe en défense visible, avec une forme spiralée.",
+      "anecdote": "La ligne laissée sur l'eau et l'îlot qui y reste pris sont des images fictives.",
+      "alt": "Narval de profil, corps long et effilé, défense fine et queue horizontale.",
+      "paths": "M 10 54 17 45 32 41 49 40 63 44 76 51 84 54 91 48 97 47 94 54 98 62 91 63 84 58 76 58 64 64 50 68 34 66 20 63 10 58 Z M 13 51 4 43 2 38 17 49 M 3 39 5 41 M 6 43 7 45 M 18 51 22 50 24 52 M 33 65 40 76 48 73 47 67 M 13 76 31 78 46 77 M 55 77 71 74 87 76",
+      "sources": [
+        {
+          "title": "NOAA Ocean Exploration : qu’est-ce qu’un narval ?",
+          "url": "https://oceanexplorer.noaa.gov/ocean-fact/narwhal/"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "focus": [
+        2,
+        38
+      ]
+    },
+    {
+      "name": "Le Versant caché de l'iceberg",
+      "latin": "Mons Natans",
+      "summary": "Une montagne flottante découvre son visage sous l'eau.",
+      "visual": "Bloc compact au-dessus de la ligne, masse immergée large et facettée.",
+      "region": "Front des Vases Bleues",
+      "star": "Coin-Sous-Marin",
+      "legend": "L'iceberg se crut très petit parce qu'il ne voyait que sa crête dans le miroir de la mer. Une pie de lumière se posa au-dessus de lui et lui proposa de regarder l'eau depuis dessous. Il ne pouvait pas s'y retourner, mais il pouvait inviter une raie à dessiner ses contours. La raie le fit en nageant tout autour. Lorsque l'iceberg vit le dessin de sa partie invisible, il se sentit plus grand et beaucoup moins seul : d'autres poissons l'avaient connu depuis toujours par ce côté-là.",
+      "trivia": "Un iceberg est un bloc de glace détaché d’un glacier ou d’une plateforme glaciaire et qui flotte librement. Le tracé montre une partie émergée et une partie immergée.",
+      "anecdote": "La raie du conte dessine avec des reflets, pas avec de l’encre.",
+      "alt": "Petite crête sur la ligne d'eau et grand volume anguleux dessous à trois belles faces.",
+      "paths": "M 8 37 91 37 M 20 37 29 27 42 21 50 10 58 19 75 29 81 37 M 20 37 17 49 29 62 31 76 47 90 61 85 71 73 75 63 85 50 81 37 M 29 27 38 36 34 54 47 90 M 50 10 54 36 63 53 61 85 M 34 54 49 59 63 53 85 50 M 49 59 47 74 61 85",
+      "sources": [
+        {
+          "title": "NOAA : Qu’est-ce qu’un iceberg ?",
+          "url": "https://oceanservice.noaa.gov/facts/iceberg.html"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "focus": [
+        47,
+        90
+      ]
+    },
+    {
+      "name": "Le Renard dans la neige oblique",
+      "latin": "Vulpes Frigoris",
+      "summary": "Une très grande queue s'enroule autour du petit animal qui la porte.",
+      "visual": "Renard compact sur la pente, queue ouverte et oreilles réduites.",
+      "region": "Combe des Pattes Courtes",
+      "star": "Oreille-des-Flocons",
+      "legend": "Le petit renard voulait raconter comment il avait vaincu la tempête, mais son récit ne contenait que des phrases qui tremblaient. Il s'assit un moment, posa sa queue autour de lui et recommença plus lentement. Cette fois, la tempête devint, dans sa bouche, un ciel qui marchait de biais. Il écouta son propre récit jusqu'au bout. Au matin, ses traces continuaient droit vers l'abri, et les marques laissées par le vent partaient obliquement comme un chemin qu'il n'avait pas été obligé de prendre.",
+      "trivia": "Le renard de la légende utilise sa queue comme une ponctuation. Le flocon en diagonale du dessin marque le moment où son histoire cesse de trembler.",
+      "anecdote": "Dans le récit, le renard bâille avant la dernière phrase, pour vérifier qu'il n'en est plus effrayé.",
+      "alt": "Renard de profil, oreilles courtes et large queue ramenée vers le ventre.",
+      "paths": "M 8 65 15 54 22 51 26 40 31 29 37 39 42 38 49 30 54 44 61 50 73 47 86 43 95 50 95 61 90 72 80 77 67 75 54 73 43 79 31 79 29 73 35 68 26 66 15 68 Z M 61 50 77 56 85 64 80 71 71 72 59 67 46 72 M 22 54 25 54 M 6 33 16 28 24 25 M 70 29 81 22 94 17 M 64 87 81 82 94 75",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        31,
+        29
+      ]
+    },
+    {
+      "name": "Le Soleil à ras de banquise",
+      "latin": "Sol Marginis",
+      "summary": "Le soleil frotte une mince ligne de lumière sur l'horizon.",
+      "visual": "Trajectoire ovale tronquée, glace plane craquelée.",
+      "region": "Lisière du Jour Bas",
+      "star": "Disque-Étiré",
+      "legend": "Le jour eut envie de voir à quoi ressemblait le sol de très près. Il effleura le bord de la glace au lieu de prendre de la hauteur. Chaque cassure prit alors une teinte que le jour ne connaissait pas. Il passa plusieurs fois sur la même petite plaque, et chaque fois une couleur différente apparut. La glace ne dit rien pour ne pas l'interrompre. Quand la lumière s'écarta enfin, les cassures gardèrent toutes un trait plus clair, comme après un passage de craie.",
+      "trivia": "Le soleil du récit se comporte comme un crayon fictif. La ligne basse est un choix de composition, et les couleurs imaginées par la glace ne sont pas des données d’observation.",
+      "anecdote": "Une salve de craie manque à la boîte du jour dans le conte : la dernière couleur est restée sur la glace.",
+      "alt": "Disque aplati près d'un horizon droit, au-dessus de trois plaques de glace craquelées.",
+      "paths": "M 4 57 28 57 54 56 77 57 96 56 M 32 55 Q 27 48 36 43 Q 52 38 68 43 Q 79 48 73 55 M 24 50 10 50 M 79 49 93 47 M 36 32 47 36 M 62 35 70 29 M 17 65 29 69 34 80 45 85 M 29 69 46 66 59 73 72 66 86 69 95 79 M 46 66 50 79 45 85 54 92 73 92 84 88 95 79 M 59 73 50 79",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        68,
+        43
+      ]
+    },
+    {
+      "name": "Le Manchot de l'intervalle",
+      "latin": "Aptenodytes Intervallum",
+      "summary": "Un manchot garde une étroite place entre lui et l'autre.",
+      "visual": "Manchot empereur de trois quarts à ailes courtes, pas dessinés.",
+      "region": "Rassemblement des Souffles",
+      "star": "Poitrine-de-Neige",
+      "legend": "Un manchot voulait entrer dans le groupe sans déranger personne. Il prit de très petits pas, puis découvrit que les autres se poussaient eux aussi, un tout petit peu, à mesure qu'il approchait. L'espace nécessaire n'appartenait donc à personne en particulier. Il resta debout dans cet intervalle et ne chercha plus à remplir toute la place. Au matin, des traces dans la neige montraient combien de pas minuscules il avait fallu pour parvenir à ce grand calme.",
+      "trivia": "Les manchots empereurs se reproduisent en colonies autour de l’Antarctique. La plupart de celles qui sont connues se trouvent sur de la glace de mer rattachée à la côte.",
+      "anecdote": "Les petits pas du récit sont une scène inventée ; ils ne décrivent pas une colonie observée.",
+      "alt": "Un manchot debout de trois quarts, deux pieds courts et une aile écartée, avec des traces derrière.",
+      "paths": "M 48 11 56 9 64 15 67 22 77 25 69 29 63 27 61 34 68 42 72 58 70 76 65 85 56 88 46 87 35 82 29 72 30 54 34 41 42 31 39 24 42 17 Z M 34 42 25 54 20 70 27 67 36 58 M 67 44 77 56 81 68 75 66 71 59 M 34 77 42 74 48 63 54 48 61 38 M 46 87 39 94 49 94 55 88 M 57 88 58 94 69 94 64 86 M 9 85 17 83 M 12 93 21 91",
+      "sources": [
+        {
+          "title": "Australian Antarctic Program : repérer les colonies de manchots empereurs",
+          "url": "https://www.antarctica.gov.au/about-antarctica/animals/penguins/emperor-penguin/finding-emperor-penguin-colonies/"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "focus": [
+        56,
+        88
+      ]
+    },
+    {
+      "name": "La Carotte aux bulles anciennes",
+      "latin": "Glacies Memorans",
+      "summary": "Une carotte de glace conserve de petites poches d'air.",
+      "visual": "Cylindre scientifique incliné, ellipses aux extrémités, bulles irrégulières.",
+      "region": "Salle des Échantillons Calmes",
+      "star": "Bulle-Profonde",
+      "legend": "La chercheuse entendit claquer le couvercle d'une boîte et crut que la carotte de glace avait parlé. Elle la regarda plus longtemps et vit des bulles minuscules dont les ombres avançaient quand elle tournait l'échantillon. Certaines avaient attendu beaucoup plus longtemps que toutes les personnes qu'elle connaissait. Elle dessina chaque ombre sur une feuille différente. Au dernier croquis, une bulle s'ouvrit ; elle ne raconta rien, mais le blanc qu'elle laissa ressemblait à l'espace qu'on garde après un mot important.",
+      "trivia": "Les couches d’une carotte de glace peuvent renfermer des bulles de l’air d’autrefois. L’analyse de ces bulles permet d’étudier comment la composition de l’atmosphère a changé.",
+      "anecdote": "La bulle n'est pas une personne du passé et sa prétendue voix relève de la légende.",
+      "alt": "Carotte cylindrique inclinée et translucide, surlignée par trois strates et petites bulles.",
+      "paths": "M 18 65 65 23 M 34 81 81 39 M 18 65 Q 15 73 22 79 Q 29 85 34 81 Q 38 75 31 69 Q 23 62 18 65 M 65 23 Q 72 19 79 25 Q 85 32 81 39 M 29 55 36 58 47 70 M 43 44 51 49 59 58 M 57 31 64 37 72 47 M 43 57 46 54 49 57 46 61 Z M 57 48 60 46 62 49 60 52 Z M 65 37 68 34 71 37 68 40 Z M 22 87 36 92 54 92",
+      "sources": [
+        {
+          "title": "Australian Antarctic Program : carottes de glace",
+          "url": "https://www.antarctica.gov.au/about-antarctica/weather-and-climate/climate-change/ice-cores/"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "focus": [
+        60,
+        46
+      ]
+    },
+    {
+      "name": "Le Pétrel dans le jour blanc",
+      "latin": "Procellaria Alba",
+      "summary": "Un oiseau clair apprend à rester visible sans changer de couleur.",
+      "visual": "Longues ailes obliques, queue étroite, petites encoches de neige.",
+      "region": "Col de la Page Blanche",
+      "star": "Bout-d’Aile",
+      "legend": "Le pétrel se couvrit de neige et se rendit compte qu'il n'arrivait plus à voir ses propres ailes. Un souffle les sépara du ciel le temps d'un battement. Il comprit qu'il ne lui fallait pas devenir plus sombre : un petit espace correctement placé suffirait. Il vola dès lors sur le côté du vent au lieu de le suivre en face. Dans la blancheur du col, une enfant dessina l'oiseau en oubliant le corps. Elle laissa simplement le papier blanc entre deux longues lignes.",
+      "trivia": "Le pétrel des neiges fait partie des oiseaux recensés parmi la faune antarctique par le British Antarctic Survey. La silhouette met en scène un individu fictif dans un jour blanc.",
+      "anecdote": "Dans le récit, le dessin préféré de l'enfant est celui dans lequel la plus petite ligne ne figure pas.",
+      "alt": "Oiseau de face, ailes longues et effilées de hauteur différente, brièvement sillonnées de stries.",
+      "paths": "M 48 53 42 48 34 44 22 33 5 21 8 30 18 42 33 54 42 60 46 65 44 76 51 80 56 76 54 65 59 59 71 53 83 44 94 35 96 29 86 30 73 35 61 43 53 50 52 44 49 41 47 44 48 53 M 17 31 26 40 38 49 M 62 49 77 42 89 36 M 49 69 51 77 M 13 64 22 61 M 80 65 90 59",
+      "sources": [
+        {
+          "title": "British Antarctic Survey : faune antarctique",
+          "url": "https://www.bas.ac.uk/about/education-and-schools/antarctic-wildlife/"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "focus": [
+        96,
+        29
+      ]
+    },
+    {
+      "name": "La Fente du dernier câble",
+      "latin": "Fissura Funis",
+      "summary": "Une corde colorée souligne un étroit passage qu'on n'apercevait pas.",
+      "visual": "Crevasse en diagonale bordée de petites cassures, câble et deux balises.",
+      "region": "Balisage du Passage Bleu",
+      "star": "Nœud-Pâle",
+      "legend": "Le dernier câble de la station paraissait trop vif dans tout ce blanc. On hésita à le ranger pour que le paysage redevienne silencieux. Une personne regarda plus longtemps et remarqua que la bordure de la fente n'avait jamais été aussi visible. Le câble ne comblait pas le vide, il avertissait seulement qu'il existait. L'équipe laissa le câble orange bien à vue. Quand la tempête revint, chacun retrouva la fente grâce à une seule couleur, sans que personne ait eu besoin de rendre la glace plus épaisse.",
+      "trivia": "Les balises, la corde et leur placement appartiennent au conte. Le dessin ne définit aucune manière sûre de s’approcher d’une crevasse ni de traverser un glacier.",
+      "anecdote": "Dans le récit, le câble orange vient d'un manteau qui avait perdu sa fermeture.",
+      "alt": "Deux bords de glace anguleux et distants ; un câble souple relie des repères bas hors de la fente.",
+      "paths": "M 8 24 20 36 30 37 38 47 49 42 60 57 64 66 79 64 93 81 M 10 14 25 27 35 28 43 35 51 31 67 48 71 58 84 56 97 70 M 21 43 21 58 16 53 21 43 26 54 21 58 M 78 40 78 51 72 48 78 40 84 48 78 51 M 21 48 Q 33 52 44 52 Q 62 50 78 44 M 48 49 50 56 M 69 47 68 54 M 14 77 31 82 45 77 M 55 90 72 86 90 90",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        44,
+        52
+      ]
+    },
+    {
+      "name": "Le Sous-glace aux marches d'ombre",
+      "latin": "Umbrae Infra Glaciem",
+      "summary": "Une petite cloche flotte sous l'ombre d'une plateforme blanche.",
+      "visual": "Plateforme massive haute, courtes pendeloques et cloche sous-marine.",
+      "region": "Voûte Bleue du Sud",
+      "star": "Cloche-de-Retour",
+      "legend": "Une petite cloche d'exploration flottait sous l'immense plateforme. Quand elle essaya d'en compter les angles, elle ne put voir ceux qui se cachaient derrière les bosses. Elle éteignit alors son grand phare et alluma une toute petite veilleuse dirigée vers le haut. Les ombres revinrent une par une, dans un ordre auquel personne ne s'attendait. Au retour, l'équipe ne dessina que les ombres sur la carte. La cloche avait appris à montrer le plafond sans chercher à éclairer toute la mer.",
+      "trivia": "La cloche et son trajet sont inventés. Le dessin rend lisible l’idée d’une plateforme de glace en préservant un grand intervalle sombre en dessous, où passe le véhicule imaginaire.",
+      "anecdote": "On surnomme le petit phare « l'interrupteur du silence » dans l'équipage fictif.",
+      "alt": "Plafond de glace vu de côté, quatre pointes et petite cloche dessinée dans le vide sous la plateforme.",
+      "paths": "M 5 23 22 19 41 20  60 18 78 22 95 20 94 42 82 39 73 49 64 42 54 44 43 37 32 46 23 43 15 48 6 38 Z M 8 33 33 31 52 34 74 32 88 32 M 32 46 29 54 23 43 M 73 49 75 58 82 39 M 39 76 41 65 Q 50 58 59 66 L 64 76 58 81 45 81 Z M 48 82 46 88 54 88 57 81 M 49 67 50 62 55 61 M 30 92 45 92 61 92 74 89",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        55,
+        61
+      ]
+    }
+  ]
+}

@@ -37,9 +37,9 @@ test('DAL merging preserves other apps and relations without broadening their tr
   assert.deepEqual(result[2].relation, ['delegate_permission/common.handle_all_urls']);
   assert.throws(() => mergeStatements({}, statement('fr.nopuna.lumen', [first])));
 });
-test('launcher opens only HTTPS Lumen links and grants only Internet permission', () => {
+test('launcher opens only HTTPS Lumen links and declares only Internet and notification permissions', () => {
   const manifest = read('app/src/main/AndroidManifest.xml');
-  assert.deepEqual([...manifest.matchAll(/<uses-permission android:name="([^"]+)"/g)].map(x => x[1]), ['android.permission.INTERNET']);
+  assert.deepEqual([...manifest.matchAll(/<uses-permission android:name="([^"]+)"/g)].map(x => x[1]), ['android.permission.INTERNET','android.permission.POST_NOTIFICATIONS']);
   assert.match(manifest, /android:autoVerify="true"/);
   assert.match(manifest, /android:scheme="https" android:host="\$\{lumenHost\}"/);
   assert.match(manifest, /android:usesCleartextTraffic="false"/);
@@ -47,11 +47,53 @@ test('launcher opens only HTTPS Lumen links and grants only Internet permission'
   assert.match(read('app/build.gradle'), /lumenHost: 'lumen\.nopuna\.fr'/);
   assert.match(read('app/src/main/res/values/strings.xml'), /https:\/\/lumen\.nopuna\.fr/);
 });
+test('web permission requests can reach the non-exported Android notification activity', () => {
+  const manifest = read('app/src/main/AndroidManifest.xml');
+  // #1034 (1.0.9): Lumen's own permission activity, which never reports « blocked ».
+  assert.match(manifest, /<activity\s+android:name="\.NotificationPermissionActivity"\s+android:exported="false"/);
+  assert.doesNotMatch(manifest, /trusted\.NotificationPermissionRequestActivity/);
+  const service=manifest.match(/<service\s+android:name="\.BillingDelegationService"[\s\S]*?<\/service>/)?.[0];
+  assert.ok(service);
+  assert.match(service,/android\.support\.customtabs\.trusted\.SMALL_ICON/);
+  // #1034 (1.0.10): the notification icon is a bitmap (a vector cannot be handed to the
+  // browser as a bitmap), byte for byte the web badge: white « L » on transparent.
+  assert.ok(service.includes('@drawable/ic_notification'));
+  const badge=readFileSync(root + 'app/src/main/res/drawable-nodpi/ic_notification.png');
+  assert.equal(badge.subarray(1,4).toString(),'PNG');
+  assert.equal(badge.readUInt32BE(16),96);assert.equal(badge.readUInt32BE(20),96);
+  assert.equal(badge[25],6,'the status bar icon needs its alpha channel');
+  assert.deepEqual(badge,readFileSync(new URL('../../src/ui/notification-badge.png',import.meta.url)));
+  const delegation=read('app/src/main/java/fr/nopuna/lumen/BillingDelegationService.java');
+  assert.match(delegation,/extends DelegationService/);
+  assert.match(delegation,/NotificationDelegation\.handles\(commandName\)/);
+  assert.match(delegation,/NotificationPermissionActivity\.pendingIntent/);
+  assert.match(read('app/src/main/java/fr/nopuna/lumen/NotificationDelegation.java'),/return enabled \? ALLOW : ASK;/);
+  assert.match(read('app/src/main/java/fr/nopuna/lumen/NotificationSettingsActivity.java'),/PushSettingsReturn\.returnFragment\(NotificationManagerCompat\.from\(this\)\.areNotificationsEnabled\(\)\)/);
+});
+test('Play updates retain the public launcher component and use a separate native policy', () => {
+  const manifest = read('app/src/main/AndroidManifest.xml');
+  assert.match(manifest, /<activity android:name="\.LauncherActivity"\s+android:exported="false">/);
+  assert.match(manifest, /<activity-alias android:name="com\.google\.androidbrowserhelper\.trusted\.LauncherActivity"\s+android:targetActivity="\.LauncherActivity"\s+android:exported="true">/);
+  assert.match(read('app/build.gradle'), /com\.google\.android\.play:app-update:2\.1\.0/);
+  const policy = JSON.parse(read('../src/android-update-policy.json'));
+  assert.deepEqual(Object.keys(policy), ['minimumVersionCode']);
+  assert.ok(Number.isInteger(policy.minimumVersionCode));
+  assert.ok(policy.minimumVersionCode >= 1 && policy.minimumVersionCode <= 2_100_000_000);
+  assert.match(read('app/src/main/java/fr/nopuna/lumen/MinimumAndroidVersion.java'),
+    /https:\/\/lumen\.nopuna\.fr\/src\/android-update-policy\.json/);
+});
+
 test('ABH ManageDataLauncherActivity is declared so the launcher cannot crash at startup', () => {
   const manifest = read('app/src/main/AndroidManifest.xml');
   assert.match(manifest, /android:name="com\.google\.androidbrowserhelper\.trusted\.ManageDataLauncherActivity"/);
   assert.match(manifest, /android:name="android\.support\.customtabs\.trusted\.MANAGE_SPACE_URL"/);
   assert.match(manifest, /android:value="https:\/\/\$\{lumenHost\}\/"/);
+});
+
+test('closed-test release provisions the Android SDK before invoking sdkmanager', () => {
+  const workflow = read('../.github/workflows/android-signed-aab.yml');
+  const buildJob = workflow.split(/\r?\n  build:\r?\n/)[1]?.split(/\r?\n  publish:\r?\n/)[0] ?? '';
+  assert.match(buildJob, /uses: android-actions\/setup-android@v3[\s\S]*?sdkmanager 'platforms;android-36' 'build-tools;35\.0\.0'/);
 });
 
 test('Android dependencies, SDK and toolchain are explicit; release never uses debug signer', () => {

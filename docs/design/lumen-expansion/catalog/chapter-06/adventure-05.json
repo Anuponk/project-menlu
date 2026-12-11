@@ -1,0 +1,211 @@
+{
+  "title": "Horreur",
+  "identity": "Carmin sourd et blanc de veilleuse. Le grand vide doit porter le suspense ; les détails s’allument près des bords et la peur se dénoue sans blessure ni images choquantes.",
+  "colors": [
+    "#FF6479",
+    "#D0B8C6"
+  ],
+  "constellations": [
+    {
+      "name": "Grand Frisson",
+      "latin": "Tremor Maximus",
+      "summary": "Un masque sévère s’avère difficile à porter quand on rit.",
+      "visual": "Front plissé, joues découpées, bouche entrouverte et fente au menton.",
+      "region": "Galerie des Rideaux Clos",
+      "star": "Fêlure",
+      "legend": "Personne n’osait soulever le masque accroché derrière le piano. Une nuit, il éternua. Le veilleur approcha une lampe et découvrit que la bouche, à force de rester ouverte, avait pris la poussière. Il souffla avec douceur entre les dents. Le masque eut l’air de rire ; le veilleur aussi. Lorsque le théâtre rouvrit, on plaça l’objet face au public au lieu de le cacher. Tout spectateur qui le regardait assez longtemps croyait entendre le début exact du fou rire qu’il n’avait jamais osé faire en salle.",
+      "trivia": "Les masques de cette fiction finissent par ressembler aux personnes qui les regardent de trop près. Celui qui prend peur le premier doit reculer d’un pas et vérifier si les yeux n’ont pas disparu dans l’ombre.",
+      "anecdote": "Dans le velours qui doublait l’objet, on retrouva une correction : remplacer le cri par un rire étranglé.",
+      "alt": "Une tête masquée dessine un grand front plissé, deux yeux étroits et une bouche basse. La pointe du menton présente une fêlure en V.",
+      "paths": "M14 30 L22 18 Q43 8 61 12 Q79 13 87 27 L93 47 88 60 81 68 75 84 60 93 51 84 43 93 28 84 20 69 11 59 8 45 Z M17 35 L31 33 44 41 36 49 24 48 Z M56 40 L70 32 84 33 79 46 66 49 Z M45 53 L52 64 58 54 M33 72 Q52 65 70 72 L65 80 38 80 Z M28 20 L44 24 55 18 70 24",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "legacyName": "Grand Frisson",
+      "focus": [
+        51,
+        84
+      ]
+    },
+    {
+      "name": "Le Corridor sans fin",
+      "latin": "Andron Interminabilis",
+      "summary": "L’angle du couloir recule d’un pas à chaque ouverture.",
+      "visual": "Trapèzes emboîtés excentrés, portes sur un mur seulement.",
+      "region": "Galerie des Rideaux Clos",
+      "star": "Fuite oblique",
+      "legend": "La costumière avait laissé une écharpe au bout du couloir quand les lampes s’éteignirent. À chaque porte ouverte, sa forme reculait dans le même coin sombre. Plutôt que de courir après, elle se mit à marcher vers la première porte. L’écharpe l’y attendait, doucement posée sur une poignée. Le lendemain, on repeignit uniquement ce coin du décor. Le reste du couloir est resté très long, mais aucun membre de l’équipe n’a plus juré qu’il était incapable de trouver le retour.",
+      "trivia": "Dans la légende du corridor, l’angle de fuite recule seulement si on lui tourne le dos trop vite. Poser une main sur le mur et compter trois respirations suffit à retrouver la première porte.",
+      "anecdote": "Le plan de sortie se filme sans travelling ; seule l’écharpe change de profondeur.",
+      "alt": "Des murs convergent vers un angle décentré, avec trois portes étroites à droite. Des lignes au sol prolongent la perspective.",
+      "paths": "M4 13 L53 32 73 38 95 25 M4 92 L51 71 74 64 95 82 M4 13 L4 92 M95 25 L95 82 M53 32 L51 71 M73 38 L74 64 M81 33 L83 68 88 71 86 31 Z M64 35 L65 66 68 65 67 37 Z M24 82 L43 66 56 60 M22 22 L37 37 52 45 M95 82 L77 84 59 77 M51 71 L48 86 44 98",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        53,
+        32
+      ]
+    },
+    {
+      "name": "La Main derrière le rideau",
+      "latin": "Manus Velata",
+      "summary": "Une main au bord du rideau ne réclame qu’un petit salut.",
+      "visual": "Doigts arqués, tissu en escaliers doux et poignet caché.",
+      "region": "Galerie des Rideaux Clos",
+      "star": "Dernier doigt",
+      "legend": "Le rideau de scène remuait sans raison depuis le départ du dernier spectateur. Le machiniste vit quatre ombres très fines apparaître, puis un pouce plus rond. Il prit peur parce que la main s’arrêtait toujours au même endroit et ne traversait pas tout le rideau. Il agita enfin sa propre main. L’autre répondit et disparut. À l’ouverture suivante, il trouva une enfant endormie entre deux chaises. Elle avait salué la salle jusqu’à ce que sa mère se souvienne de rentrer par le bon couloir.",
+      "trivia": "Dans ce théâtre de fiction, un rideau garde parfois le dernier geste qu’il a filtré. Il le répète poliment jusqu’à ce que quelqu’un prenne le temps de répondre, puis retombe sans faire de bruit.",
+      "anecdote": "Le pouce a été éclairé par une petite veilleuse empruntée au vestiaire.",
+      "alt": "Cinq doigts sortent à droite de plis verticaux. Le pouce se courbe en dessous et le poignet disparaît derrière le textile.",
+      "paths": "M14 8 Q20 31 15 50 Q12 69 18 94 M29 7 Q35 27 30 47 Q25 71 31 94 M44 7 Q43 30 43 47 L44 66 47 94 M42 47 L52 40 56 30 61 24 65 25 65 30 64 42 71 36 79 27 84 27 86 31 82 37 75 46 87 40 94 40 98 44 95 49 81 56 87 55 94 56 95 61 91 65 74 68 65 73 57 70 49 63 44 66 M60 56 L56 61 57 70",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        98,
+        44
+      ]
+    },
+    {
+      "name": "Le Lustre des craquements",
+      "latin": "Lychnus Crepitans",
+      "summary": "Un lustre répond aux pas légers avec ses bras de verre.",
+      "visual": "Arcs suspendus, gouttes inégales, chaîne courte articulée.",
+      "region": "Galerie des Rideaux Clos",
+      "star": "Pendeloque",
+      "legend": "À la première extinction, on entendit craquer le verre, puis une dernière note monta jusque sous le plafond. La petite ouvreuse attendit que le lustre tombe. Rien ne bougea. Elle fit un pas : une note bien plus basse répondit. Les pas de tout le monde n’avaient pas le même son et la grande salle finit par jouer un accord de départ. Le lustre ne perdit aucune de ses gouttes cette nuit-là ; les seules choses tombées furent deux pièces d’un spectateur, que la petite ouvreuse rendit à l’entracte suivant.",
+      "trivia": "Dans les histoires du théâtre, le lustre ne sonne jamais pour appeler le dernier public. Il joue seulement quand quelqu’un a peur de faire du bruit, et baisse sa note si cette personne s’approche.",
+      "anecdote": "La note la plus claire venait de la goutte qui paraissait la plus terne dans la vitrine.",
+      "alt": "Une chaîne porte six bras arrondis, avec des breloques polygonales de hauteurs différentes. La pointe centrale descend plus bas que toutes les autres.",
+      "paths": "M47 6 L53 7 47 12 53 17 47 23 53 29 50 42 M18 48 Q18 74 37 64 Q50 58 50 42 M31 43 Q30 64 42 60 Q51 55 50 42 M82 46 Q81 72 65 63 Q52 57 50 42 M70 41 Q71 61 59 58 Q52 53 50 42 M18 48 L12 43 17 35 23 43 Z M31 43 L28 37 33 31 38 36 Z M82 46 L77 40 83 32 90 40 Z M70 41 L67 34 71 27 75 34 Z M50 42 L49 66 42 77 50 93 58 77 49 66 M37 64 L34 78 38 85 M65 63 L69 74 65 79",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        50,
+        93
+      ]
+    },
+    {
+      "name": "Le Tiroir à souffle",
+      "latin": "Loculus Halitus",
+      "summary": "Un tiroir fuit dans un souffle lorsqu’on l’ouvre trop vite.",
+      "visual": "Caisse coulissante déboîtée, spirale flottante loin de la poignée.",
+      "region": "Armoire des Bruitages",
+      "star": "Bouton frais",
+      "legend": "Sous la scène, on avait rangé les bruits d’hiver dans des tiroirs, à en croire la personne chargée du vestiaire. Le bruit qu’elle cherchait ressemblait au souffle d’une bouche sur une vitre. Elle tira la poignée, sentit un froid sur son poignet et recula. Puis elle plaça sa main devant la fente. Une petite vapeur y dessina les contours d’une lettre qu’elle attendait. Elle referma doucement, sans chercher à se réchauffer tout de suite : la lettre en train de s’écrire n’était pas encore finie.",
+      "trivia": "Dans cette fiction, les bruits sont entreposés dans du bois sec. Un tiroir à souffle gonflé par la pluie peut tout de même fonctionner si on l’ouvre lentement pour ne pas effacer l’image de buée.",
+      "anecdote": "Le mot écrit dans la buée ne reste visible que pendant le dernier accord de la scène.",
+      "alt": "Un petit meuble en perspective laisse dépasser un tiroir. Son bouton rond et une volute de souffle font saillie dans l’espace à droite.",
+      "paths": "M13 30 L42 19 71 26 73 69 44 82 14 74 Z M13 30 L44 38 71 26 M44 38 L44 54 M15 50 L44 58 72 46 M15 60 L42 66 52 87 20 88 5 72 Z M5 72 L36 73 52 87 M28 79 Q32 74 36 79 Q36 85 31 86 Q27 85 28 79 Z M48 65 L78 54 89 59 96 53 93 46 83 45 79 36 90 29 98 34",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        36,
+        79
+      ]
+    },
+    {
+      "name": "Le Puits de serrure",
+      "latin": "Foramen Profundum",
+      "summary": "Une serrure trop profonde n’ouvre que lorsqu’on la regarde autrement.",
+      "visual": "Clef en négatif dans une plaque ovalisée et décentrée.",
+      "region": "Armoire des Bruitages",
+      "star": "Fente",
+      "legend": "La maison ne retenait personne, mais le dernier visiteur restait penché devant la serrure. Il croyait voir une pièce derrière le trou. On lui apporta toutes les clés et aucune ne convenait. Il ouvrit enfin l’œil gauche qu’il gardait fermé et découvrit qu’il regardait le reflet d’un autre couloir dans la plaque de cuivre. Derrière lui, une porte sans verrou était entrouverte depuis le début. Il choisit de la laisser dans la même position pour le prochain visiteur.",
+      "trivia": "Les artisans du village inventé percent ce genre de serrure sans y ajouter de mécanisme. Ils disent qu’une petite ouverture aide surtout à imaginer la disposition d’une pièce que l’on n’ose pas encore visiter.",
+      "anecdote": "Dans la copie positive du film, la chambre lointaine reste uniquement visible en reflet.",
+      "alt": "Dans une plaque de serrure haute et ovale, un cercle se prolonge par un trapèze étroit. Quatre petites vis encadrent la fente.",
+      "paths": "M48 9 Q71 9 81 22 Q94 44 90 62 Q85 89 63 94 Q44 97 25 88 Q10 75 10 54 Q11 31 21 20 Q31 11 48 9 Z M48 27 Q34 29 36 43 Q37 50 44 54 L37 73 63 75 56 53 Q65 49 65 40 Q62 27 48 27 Z M16 43 L22 42 26 48 21 53 16 50 Z M73 42 L80 42 84 47 80 53 74 51 Z M43 15 L49 19 56 15 M44 86 L50 90 57 86",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        65,
+        40
+      ]
+    },
+    {
+      "name": "Les Volets aux douze yeux",
+      "latin": "Fenestra Duodecim Oculorum",
+      "summary": "Deux volets s’ouvrent sur des points qui n’ont rien à surveiller.",
+      "visual": "Rectangle renversé, lames obliques et fentes par groupes.",
+      "region": "Faubourg de l’Écran Noir",
+      "star": "Entre-lame",
+      "legend": "Les voisins prétendaient que les volets suivaient du regard toute personne passant dans la rue. Une fillette les examina les jours de grand vent et découvrit que les trous ne bougeaient jamais. Derrière eux, en revanche, une bande de chats somnolaient au chaud. On ne voyait leurs yeux que lorsqu’ils se réveillaient par deux ou par trois au bruit des roues. La fillette s’installa sur la marche la plus éloignée. Le soir, elle s’endormit aussi, au point exact où elle avait d’abord cru qu’on la surveillait.",
+      "trivia": "Les douze yeux du conte ne regardent jamais tous la même personne. Quand la rue se vide, les chats se réveillent un par un et regardent ce que les pas avaient empêché d’entendre.",
+      "anecdote": "Les chats sont dessinés par paires d’étincelles, jamais dans la partie éclairée de la fenêtre.",
+      "alt": "Un encadrement large sépare deux volets obliques. Trois rangées de couples de fentes apparaissent sur leurs lames.",
+      "paths": "M32 13 L71 15 72 83 34 89 Z M32 13 L9 23 7 93 34 89 M71 15 L95 27 96 90 72 83 M16 38 L22 34 28 36 M14 55 L20 52 27 53 M13 72 L20 68 28 70 M80 35 L86 37 92 38 M79 50 L85 53 92 53 M80 67 L86 71 93 72 M43 27 L58 27 61 68 44 71 Z M42 41 L59 42 M43 55 L60 55 M44 71 L52 80 60 77",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        86,
+        53
+      ]
+    },
+    {
+      "name": "Le Tambour dans les murs",
+      "latin": "Tympanum Parietis",
+      "summary": "Un tambour invisible apprend à jouer plus doucement.",
+      "visual": "Membrane oblique, cordes en losanges et rythme en cassures.",
+      "region": "Armoire des Bruitages",
+      "star": "Peau",
+      "legend": "Tous les soirs, un coup régulier traversait le mur du théâtre. Un musicien pensa d’abord que quelqu’un remontait le vieux bâtiment pièce par pièce. Il ouvrit une trappe et trouva un petit tambour parcouru de pattes d’araignée. Chaque goutte d’eau qui tombait près de l’instrument provoquait le même écho. Il déplaça l’objet de quelques doigts et obtint un son plus doux. À la prochaine averse, l’araignée vint s’abriter sous le cercle de cuivre ; le musicien attendit la fin de la pluie pour jouer par-dessus.",
+      "trivia": "Dans les archives fictives, les bruiteurs avaient noté sur la peau l’ordre des gouttes entendues. Le premier rythme porte le nom de celle qui tomba sans toucher le tambour : une pause bien placée compte aussi.",
+      "anecdote": "Aux essais, la baguette principale n’était qu’un clou très lourd fixé au bout d’un fil.",
+      "alt": "Un tambour couché montre sa peau ovale et des cordes en losange. Deux traits brisés, l’un haut et l’autre bas, figurent l’écho.",
+      "paths": "M21 43 Q25 27 48 24 Q68 27 74 42 Q75 59 53 64 Q29 65 21 52 Z M21 43 L30 73 Q53 89 73 68 L84 47 74 42 M30 73 L35 62 47 78 53 64 62 77 68 59 73 68 75 53 81 54 M21 43 Q47 37 74 42 M8 18 L14 24 20 20 26 27 34 18 M75 82 L81 85 88 77 97 81",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        48,
+        24
+      ]
+    },
+    {
+      "name": "Le Drap de la dernière chaise",
+      "latin": "Linteum Ultimae Sellae",
+      "summary": "Une chaise protégée de la poussière se révèle à la dernière lumière.",
+      "visual": "Drap décentré, dossier saillant et pieds à demi visibles.",
+      "region": "Faubourg de l’Écran Noir",
+      "star": "Pointe du dossier",
+      "legend": "Après la dernière séance, un drap cachait une chaise que personne ne rangeait jamais. On disait qu’il ne fallait pas s’y asseoir. L’ouvreuse souleva le tissu pour le laver et trouva une petite étiquette cousue au dossier : Réservé à la première personne arrivée. À la réouverture, elle retira la pancarte et déposa le drap sur ses propres genoux. Une jeune fille qui n’était encore jamais allée au cinéma s’assit à côté d’elle. Quand les lampes baissèrent, on entendit la chaise grincer comme pour leur souhaiter la bienvenue.",
+      "trivia": "Dans le théâtre du conte, le dernier siège n’est pas condamné. Il garde assez longtemps la forme du dernier spectateur pour l’offrir au suivant sans lui faire payer une place supplémentaire.",
+      "anecdote": "La poussière accumulée avait dessiné un deuxième siège sur le tissu.",
+      "alt": "Un drap oblique recouvre un dossier haut et une assise courte. Deux pieds anguleux sortent du tissu comme de petites branches.",
+      "paths": "M17 65 L21 54 Q31 44 34 29 L36 18 54 14 64 23 66 45 Q74 44 81 52 L92 67 86 78 69 80 54 74 42 83 26 79 16 81 Z M31 48 Q40 52 42 83 M56 19 Q51 40 54 74 M64 48 Q69 61 69 80 M26 79 L27 94 35 94 38 82 M77 80 L83 95 90 93 85 78 M13 84 L7 89 25 93",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        36,
+        18
+      ]
+    },
+    {
+      "name": "Le Grincement à ressort",
+      "latin": "Stridor Spiralis",
+      "summary": "Un ressort oublié allonge le grincement d’une porte imaginaire.",
+      "visual": "Spirale claire au milieu d’un mécanisme à mâchoires séparées.",
+      "region": "Faubourg de l’Écran Noir",
+      "star": "Tour serré",
+      "legend": "Ce grincement devait durer le temps d’un regard. La manivelle refusa de s’arrêter et l’on entendit vingt notes successives, de plus en plus proches d’un rire. Le bruiteur coupa le fil qui retenait le ressort. Le bruit s’arrêta un battement avant l’ouverture de la porte. Dans le silence qui suivit, même le réalisateur se mit à sourire. On ne remonta jamais le mécanisme de la même façon : la pièce défectueuse avait enfin appris au plateau qu’une porte inquiète peut encore avoir le sens de la plaisanterie.",
+      "trivia": "Le ressort fictif n’a pas toujours la même longueur. Quand quelqu’un ferme la porte pour ne pas déranger, il se détend assez pour que l’on entende davantage la poignée que le bois qui travaille.",
+      "anecdote": "La deuxième note était en retard ; elle apparaît dans le film après le sourire.",
+      "alt": "Une spirale à quatre tours relie deux mâchoires différentes. Une patte remonte vers un écrou à gauche et une manivelle sort à droite.",
+      "paths": "M11 45 L4 34 9 23 25 24 31 32 27 41 18 41 17 48 24 54 17 62 6 59 5 50 Z M18 49 L31 51 Q36 68 56 62 Q76 54 72 40 Q67 27 52 30 Q36 33 38 46 Q39 55 53 55 Q63 53 64 44 Q63 38 56 38 Q48 37 47 45 Q48 50 55 48 M72 40 L86 38 94 45 90 59 79 62 74 72 86 78 97 72 M8 23 L15 16 27 15 34 21 M10 59 L15 78 28 84",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        55,
+        48
+      ]
+    }
+  ]
+}

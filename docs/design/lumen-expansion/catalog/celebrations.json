@@ -1,0 +1,46 @@
+{
+ "schema": "lumen-expansion-celebrations-master-v1",
+ "note": "Les dix phrases d'aventure de chaque chapitre sont dans l'ordre de jeu (adventureOrder de chapters.json). Maître des célébrations des chapitres III à X. Trois niveaux : fin de constellation (une variante de geste parmi six, attribuée par le constructeur), fin d'aventure (une fresque des dix constellations et une phrase), fin de chapitre (une scène propre à chaque chapitre). Présentation seulement : aucune célébration n'accorde ni ne retire quoi que ce soit.",
+ "constellationGestures": [
+  {"id": "trace", "label": "Le tracé se redessine d'un seul trait, dans l'ordre des dix révélations."},
+  {"id": "pulse", "label": "Une onde part de l'étoile principale et allume les autres par distance."},
+  {"id": "cascade", "label": "Les étoiles tombent en place du haut vers le bas, les lignes suivent."},
+  {"id": "bloom", "label": "Le dessin s'ouvre depuis son centre, comme une fleur."},
+  {"id": "echo", "label": "Le tracé apparaît, puis un double plus pâle s'en écarte et s'efface."},
+  {"id": "orbit", "label": "Une étoile fait le tour du dessin et allume chaque point à son passage."}
+ ],
+ "adventureFrescoes": [
+  {"id": "ring", "label": "Les dix constellations en couronne autour du titre."},
+  {"id": "procession", "label": "Les dix constellations défilent en file, de gauche à droite."},
+  {"id": "spiral", "label": "Les dix constellations s'enroulent en spirale vers le centre."},
+  {"id": "stair", "label": "Les dix constellations montent en escalier, deux par marche."},
+  {"id": "weave", "label": "Deux rangs de cinq se croisent comme une tresse."}
+ ],
+ "chapters": [
+  {"number": 3, "scene": "parade", "sound": "kazoo", "sceneLabel": "La parade des lanternes : chaque aventure entre en ratant son entrée, puis dix fenêtres de couleur s'alignent en théâtre.",
+   "closing": "Le ciel a ri. Maintenant, il écoute.",
+   "adventures": ["Les bêtes ont salué. Aucune dans le bon sens.", "Dix objets rangés. Aucun à sa place, tous à la bonne.", "L'addition est servie : dix étoiles, pourboire compris.", "Aucune ne sert à rien. Toutes ont fonctionné.", "Ils voulaient faire peur. Ils ont fait signe.", "Dix métiers, zéro fiche de poste, un ciel bien tenu.", "Score final : personne ne sait. Tout le monde a gagné.", "Terminus. Tout le monde descend, sauf le terminus.", "Bulletin du soir : ciel dégagé, par pure distraction.", "Le n'importe quoi a pris sa place. Elle lui va très bien."]},
+  {"number": 4, "scene": "portee", "sound": "strings", "sceneLabel": "La portée : cinq lignes traversent le ciel, les dix aventures s'y posent comme des notes et battent ensemble.",
+   "closing": "La dernière note tient encore. Quelqu'un l'a entendue.",
+   "adventures": ["Le chef a posé sa baguette. Le silence applaudit.", "Les amplis refroidissent. Le ciel bourdonne encore.", "Dernière mesure, dernière fumée, la note bleue reste.", "Le refrain est fini. Il reviendra tout seul.", "Le signal s'éteint. La pulsation continue.", "Dix instruments, dix chemins, une seule veillée.", "L'atelier ferme. Chaque instrument sait sa place.", "Les voix se taisent. Le souffle est resté en l'air.", "La piste se vide. Les pas, eux, sont restés.", "Dix gestes que la musique n'oubliera pas."]},
+  {"number": 5, "scene": "galerie", "sound": "bronze", "sceneLabel": "La galerie : dix médaillons de bronze s'allument l'un après l'autre, reliés par un fil d'or.",
+   "closing": "Dix manières d'être utile. Le ciel en garde la trace.",
+   "adventures": ["Une question de plus a trouvé sa lampe.", "Dix idées qui tenaient debout. Elles tiennent encore.", "Le geste est parti. La trace est là.", "L'horizon a reculé de dix pas.", "Le dernier mot est posé. La page reste ouverte.", "La ligne est franchie. L'élan continue.", "Dix veilles tenues jusqu'au matin.", "Pierre après pierre, le ciel a pris de la hauteur.", "Dix objets, dix époques, une même patine.", "Dix mains tendues. Aucune n'a lâché."]},
+  {"number": 6, "scene": "generique", "sound": "projector", "sceneLabel": "Le générique : une pellicule traverse l'écran, dix photogrammes s'arrêtent tour à tour dans le faisceau.",
+   "closing": "Fin de la séance. La lumière se rallume dehors.",
+   "adventures": ["Rideau. Pas un mot, tout était dit.", "Le soleil se couche. Le cheval connaît le chemin.", "Transmission terminée. Quelqu'un a répondu.", "La carte est repliée. Elle a pris l'eau, elle a servi.", "La porte se referme. La lueur passe dessous.", "La veilleuse a tenu. Toi aussi.", "La dernière tarte a trouvé sa cible.", "Dernier accord, dernière pose, salut général.", "Vingt-quatre dessins plus tard, tout bouge encore.", "Mission accomplie. Personne n'a rien vu."]},
+  {"number": 7, "scene": "planisphere", "sound": "wind", "sceneLabel": "Le planisphère : les dix ciels se posent autour d'un globe qui tourne, une route les relie d'un trait.",
+   "closing": "Le tour est bouclé. La valise sent encore le sel.",
+   "adventures": ["L'atlas de poche se referme sur dix pages cornées.", "Dix haltes, de l'eau, de l'ombre, des routes.", "Le dernier pont est passé. La brume le garde.", "Des forêts aux canyons, l'horizon est resté ouvert.", "Des sommets au sel, dix étages de ciel.", "Dix escales. La pirogue connaît les étoiles.", "Le froid a gardé dix lumières intactes.", "Dix sommets. Le dernier fume encore un peu.", "Dix rivages. La marée a tout rendu.", "Dix merveilles. Elles t'ont vu passer."]},
+  {"number": 8, "scene": "frise", "sound": "clock", "sceneLabel": "La frise : une aiguille balaie le ciel, les dix époques glissent en file et s'arrêtent à leur heure.",
+   "closing": "Toutes les époques sont à l'heure. La vôtre aussi.",
+   "adventures": ["Le feu est gardé. La paroi se souvient.", "Les amphores sont pleines. Le port peut dormir.", "La cloche a sonné. Le pont est baissé.", "Le carnet est plein de traits justes.", "Tout est mesuré, classé, publié. On respire.", "La vapeur retombe. Les roues ont tenu.", "Le siècle est développé. La photo est nette.", "Message envoyé. Accusé de réception : les étoiles.", "Demain est réparé avant d'avoir servi.", "Si loin devant, quelqu'un allume encore."]},
+  {"number": 9, "scene": "mobile", "sound": "musicbox", "sceneLabel": "Le mobile : les dix ciels pendent à des fils, se balancent, puis s'immobilisent un à un.",
+   "closing": "Tu peux ouvrir les yeux. Rien ne s'en ira.",
+   "adventures": ["La veilleuse reste. Le rêve aussi.", "L'escalier ne mène nulle part. Tu y es.", "Ce n'était qu'un manteau sur une chaise.", "Tout un monde tenait dans la poche.", "La brume se lève. L'enchantement reste poli.", "Tu as vu les deux. Les deux étaient vrais.", "Deux mondes se sont frôlés. Aucun n'a cédé.", "Ils dorment. Ne dites rien, ils courent encore.", "La cloche sonne. Le rêve range ses affaires.", "Dix rêves retrouvés. On ne les perdra plus."]},
+  {"number": 10, "scene": "aube", "sound": "choir", "sceneLabel": "Le grand final : les dix chapitres du jeu reviennent en dix anneaux, du Ciel réel à L'Éternité, puis l'aube monte et les réunit en un seul ciel.",
+   "closing": "Tout le ciel est rallumé. Il est à toi.",
+   "grandFinale": {"title": "Le ciel entier", "copy": "Dix chapitres, cent aventures moins une, et pas une étoile en trop. Tu as rallumé tout le ciel de Lumen. Il restera allumé.", "rings": 10},
+   "adventures": ["Il y a eu un premier point. C'était celui-ci.", "Feu, eau, sel, sable : tout est à sa place.", "Dix façons de pousser. Aucune ne s'arrête.", "Le temps a passé. Il n'a rien emporté.", "Si loin, et pourtant la lumière est arrivée.", "Le désordre a fini par dessiner quelque chose.", "Rien n'est pareil. Tout s'accorde.", "La boucle est bouclée. Elle recommence.", "Ce qu'il fallait garder est gardé.", "La dernière lumière n'éteint rien. Elle passe le relais."]}
+ ]
+}

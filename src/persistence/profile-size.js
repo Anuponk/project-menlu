@@ -1,5 +1,8 @@
-// 1 MiB since 15/11/2026 (largest real profile 322 KB at 584/880 quests); server functions match.
-export const MAX_PROFILE_BYTES=1048576;
+// 8 MiB from the opening of chapters III to X (#1266): a profile that finished the 9,880
+// quests measures about 5.2 MB as JSONB text with official times (6,880 quests: 3,603,926
+// bytes); real profiles are about a fifth larger. Before: 2 MiB (#1175). The server
+// functions and the table match (20261209200000_expansion_opening_1266.sql).
+export const MAX_PROFILE_BYTES=8388608;
 const encoder=new TextEncoder();
 // JSONB text adds a space after each structural comma/colon. Punctuation inside
 // strings must not count as structure, including escaped quotes/backslashes.

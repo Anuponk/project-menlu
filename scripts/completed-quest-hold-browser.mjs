@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {canonicalQuestList} from '../src/campaign/canonical-quests.js';
-import {acknowledgeLearningMilestones} from './cdp-client.mjs';
+import {acknowledgeLearningMilestones,openV2Constellation} from './cdp-client.mjs';
 
 // Native app/DOM and real browser storage; Auth/RPC and all player facts synthetic.
 export async function verifyCompletedQuestHold({send,evaluate,navigate,url}){
@@ -15,7 +15,7 @@ export async function verifyCompletedQuestHold({send,evaluate,navigate,url}){
  const fixture=`
  const owner=${JSON.stringify(owner)},profile=${JSON.stringify(profile)};
  localStorage.setItem('lumenCloudOwnerId',owner);localStorage.setItem('lumenProgressV1',JSON.stringify(profile));
- localStorage.removeItem('lumenActiveAttemptV1');
+ localStorage.removeItem('lumenActiveAttemptV1');localStorage.removeItem('lumenQualifyingStartsV1');
  for(const key of ['lumenTutorialSeen','lumenTutorialCompletedV1','lumenSkyTourSeen','lumenSound'])localStorage.setItem(key,key==='lumenSound'?'off':'1');
  window.__questProfile=structuredClone(profile);window.__questHold=true;window.__questWaiting=false;window.__questWrites=0;
  window.supabase={createClient:()=>({auth:{
@@ -36,7 +36,7 @@ export async function verifyCompletedQuestHold({send,evaluate,navigate,url}){
  const {identifier}=await send('Page.addScriptToEvaluateOnNewDocument',{source:fixture});
  const until=async expression=>{
   for(let i=0;i<150;i++){if(await evaluate(expression))return;await new Promise(r=>setTimeout(r,100))}
-  const blocked=await evaluate(`(()=>{const e=document.getElementById('openSky'),r=e.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {hit:hit?.id,parent:hit?.parentElement?.id,dialogs:[...document.querySelectorAll('[role="dialog"]')].filter(e=>!e.hidden&&getComputedStyle(e).display!=='none').map(e=>e.id)}})()`);
+  const blocked=await evaluate(`(()=>{const e=document.querySelector('#v2Nav [data-v2-tab="sky"]'),r=e.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {hit:hit?.id,parent:hit?.parentElement?.id,dialogs:[...document.querySelectorAll('[role="dialog"]')].filter(e=>!e.hidden&&getComputedStyle(e).display!=='none').map(e=>e.id)}})()`);
   throw Error('Quest hold browser timeout: '+expression+' '+JSON.stringify(blocked));
  };
  async function touch(selector){
@@ -47,13 +47,13 @@ export async function verifyCompletedQuestHold({send,evaluate,navigate,url}){
   await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
   await new Promise(r=>setTimeout(r,50));
  }
- const cardSelector='#puzzleGrid [data-quest-id="'+quest.id+'"]';
+ // #1115: the shipped V2 Mon ciel row (#537 sync mark and reason on the row).
+ const cardSelector='#v2Sky .v2-quest-row[data-quest-id="'+quest.id+'"]';
  async function openDetail(){
   await acknowledgeLearningMilestones(evaluate);
   await evaluate(`if(!document.getElementById('questStart').hidden)document.getElementById('questGo').click()`);
-  await touch('#openSky');await until('!document.getElementById("mapModal").hidden');
-  await touch('#adventureRail [data-pack-id="'+quest.packId+'"]');
-  await touch('#sectorTabs [data-content-id="'+quest.constellationId+'"]');
+  await touch('#v2Nav [data-v2-tab="sky"]');await until('!document.getElementById("mapModal").hidden');
+  assert.equal(await openV2Constellation(evaluate,{constellationId:quest.constellationId,enter:false,activate:touch}),'detail');
   await until('!!document.querySelector('+JSON.stringify(cardSelector)+')');
  }
  try{
@@ -67,22 +67,23 @@ export async function verifyCompletedQuestHold({send,evaluate,navigate,url}){
   await until('window.__questWaiting');
   await openDetail();
   const before=await evaluate('JSON.stringify(lumenDiagnostics.snapshot().progress)');
-  const held=await evaluate(`(()=>{const c=document.querySelector(${JSON.stringify(cardSelector)}),n=document.querySelector('#skyCard .sky-note');return {done:c.classList.contains('done'),locked:c.classList.contains('locked'),disabled:c.disabled,label:c.getAttribute('aria-label'),title:c.title,note:n.textContent,badges:c.innerHTML}})()`);
-  assert(held.done&&!held.locked&&held.disabled);assert.match(held.label,/terminée.*synchronisation/i);
-  assert.match(held.title,/terminée.*synchronisation/i);assert.match(held.note,/quêtes terminées conservées.*synchronisation/i);
+  const held=await evaluate(`(()=>{const c=document.querySelector(${JSON.stringify(cardSelector)});return {state:c.dataset.state,mark:!!c.querySelector('.v2-quest-held'),label:c.getAttribute('aria-label'),badges:c.querySelector('.v2-quest-badges')?.innerHTML}})()`);
+  assert.equal(held.state,'solved','the completed quest stays completed while held');
+  assert.equal(held.mark,true,'#537: a discreet sync mark beside the circle');
+  assert.match(held.label,/synchronisation/i,'#537: the row label gives the reason');
   const attemptBefore=await evaluate("localStorage.getItem('lumenActiveAttemptV1')");
   await touch(cardSelector);
+  assert.match(await evaluate(`document.getElementById('v2Reason-${quest.id}')?.hidden===false?document.getElementById('v2Reason-${quest.id}').textContent:''`),/synchronisation/i,'touching the held row shows the reason');
   assert.equal(await evaluate("localStorage.getItem('lumenActiveAttemptV1')"),attemptBefore,'Disabled replay cannot start an attempt');
   assert.equal(await evaluate('JSON.stringify(lumenDiagnostics.snapshot().progress)'),before,'Browsing/touch cannot grant rewards');
   assert.equal(await evaluate('__questWrites'),0,'Pending hydration has not written a snapshot');
   await evaluate('__questHold=false;__releaseQuestRead()');
   await until(`JSON.parse(localStorage.getItem('lumenCloudDiagnosticsV1')||'[]').some(e=>e.event==='hydration_ready')`);
-  await evaluate(`document.getElementById('closeMap').click()`);await openDetail();
-  await until(`!document.querySelector(${JSON.stringify(cardSelector)}).disabled`);
-  const ready=await evaluate(`(()=>{const c=document.querySelector(${JSON.stringify(cardSelector)});return {label:c.getAttribute('aria-label'),badges:c.innerHTML,solved:lumenDiagnostics.snapshot().progress.canonicalQuestState[${JSON.stringify(quest.id)}]}})()`);
-  assert.match(ready.label,/terminée, rejouable/i);assert.equal(ready.badges,held.badges);
+  await evaluate(`document.querySelector('#v2Nav [data-v2-tab="play"]').click()`);await openDetail();
+  await until(`!document.querySelector(${JSON.stringify(cardSelector)}+' .v2-quest-held')`);
+  const ready=await evaluate(`(()=>{const c=document.querySelector(${JSON.stringify(cardSelector)});return {label:c.getAttribute('aria-label'),badges:c.querySelector('.v2-quest-badges')?.innerHTML,solved:lumenDiagnostics.snapshot().progress.canonicalQuestState[${JSON.stringify(quest.id)}]}})()`);
+  assert.doesNotMatch(ready.label,/synchronisation/i,'released: no sync reason any more');assert.equal(ready.badges,held.badges);
   assert.deepEqual(ready.solved,profile.canonicalQuestState[quest.id]);
-  assert.doesNotMatch(await evaluate(`document.querySelector('#skyCard .sky-note').textContent`),/synchronisation/i);
   // #695: a completed quest opens its review; touching Rejouer starts the replay.
   await touch(cardSelector);await until('!document.getElementById("skyReveal").hidden');
   await touch('#skyRevealRetry');await until('document.getElementById("mapModal").hidden');

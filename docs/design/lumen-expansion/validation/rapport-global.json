@@ -1,0 +1,72 @@
+{
+  "edition": "complète",
+  "totaux": {
+    "adventures": 80,
+    "constellations": 800,
+    "fiches": 800,
+    "etapes": 8000,
+    "svg": 800,
+    "etoiles": 34543,
+    "segments": 31649,
+    "rubriquesFactuelles": 198
+  },
+  "pdf": {
+    "Lumen-Atlas-Chapitre-03.pdf": {
+      "pages": 53,
+      "IDs": 100,
+      "octets": 1296488
+    },
+    "Lumen-Atlas-Chapitre-04.pdf": {
+      "pages": 49,
+      "IDs": 100,
+      "octets": 1220069
+    },
+    "Lumen-Atlas-Chapitre-05.pdf": {
+      "pages": 46,
+      "IDs": 100,
+      "octets": 1144188
+    },
+    "Lumen-Atlas-Chapitre-06.pdf": {
+      "pages": 53,
+      "IDs": 100,
+      "octets": 1286372
+    },
+    "Lumen-Atlas-Chapitre-07.pdf": {
+      "pages": 47,
+      "IDs": 100,
+      "octets": 1145449
+    },
+    "Lumen-Atlas-Chapitre-08.pdf": {
+      "pages": 49,
+      "IDs": 100,
+      "octets": 1193667
+    },
+    "Lumen-Atlas-Chapitre-09.pdf": {
+      "pages": 45,
+      "IDs": 100,
+      "octets": 1132370
+    },
+    "Lumen-Atlas-Chapitre-10.pdf": {
+      "pages": 58,
+      "IDs": 100,
+      "octets": 1355085
+    },
+    "Lumen-Atlas-Complet-Chapitres-03-10.pdf": {
+      "pages": 394,
+      "IDs": 800,
+      "octets": 9244922
+    },
+    "Lumen-Recueil-Fiches-Chapitres-03-10.pdf": {
+      "pages": 890,
+      "IDs": 800,
+      "octets": 15902584
+    }
+  },
+  "erreurs": [],
+  "pairesVisuellesAExaminer": [],
+  "limites": [
+    "Le recouvrement pixellisé sous huit symétries signale la proximité ; il ne valide pas la qualité du dessin.",
+    "La présence d’une URL ne certifie pas l’exactitude d’une affirmation. Relecture de chaque repère factuel avant commercialisation.",
+    "Les longueurs visibles et identifiants sont vérifiés ; la qualité mobile et éditoriale dépend aussi de la revue visuelle."
+  ]
+}

@@ -1,0 +1,32 @@
+name: Cockpit readings
+# #1217: one unattended reading a day for the cockpit, from the official GitHub REST API.
+# No repository secret is used. The run proves who it is with its OIDC token, which the
+# receiving function verifies; only this file, on main, is accepted there.
+on:
+  schedule:
+    - cron: '40 0 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+  id-token: write
+
+concurrency:
+  group: cockpit-readings
+  cancel-in-progress: false
+
+jobs:
+  actions-jobs-duration:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Read yesterday's job duration and send it to the cockpit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/cockpit-readings-send.mjs

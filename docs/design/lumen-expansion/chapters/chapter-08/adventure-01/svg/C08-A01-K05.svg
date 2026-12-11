@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" role="img" aria-labelledby="C08-A01-K05-t C08-A01-K05-d">
+<title id="C08-A01-K05-t">Les Éclats du Silex</title>
+<desc id="C08-A01-K05-d">Trois éclats pointus : un grand au centre, un petit de chaque côté.</desc>
+<g stroke="#EEA365" stroke-width="2.1" stroke-linecap="round" fill="none">
+<line id="e001" data-step="1" x1="96.0000" y1="88.0000" x2="217.6000" y2="59.2000"/>
+<line id="e002" data-step="2" x1="217.6000" y1="59.2000" x2="236.8000" y2="132.8000"/>
+<line id="e003" data-step="2" x1="236.8000" y1="132.8000" x2="201.6000" y2="177.6000"/>
+<line id="e004" data-step="3" x1="201.6000" y1="177.6000" x2="150.4000" y2="248.0000"/>
+<line id="e005" data-step="3" x1="150.4000" y1="248.0000" x2="112.0000" y2="228.8000"/>
+<line id="e006" data-step="4" x1="112.0000" y1="228.8000" x2="124.8000" y2="171.2000"/>
+<line id="e007" data-step="4" x1="124.8000" y1="171.2000" x2="83.2000" y2="148.8000"/>
+<line id="e008" data-step="4" x1="83.2000" y1="148.8000" x2="96.0000" y2="88.0000"/>
+<line id="e009" data-step="5" x1="96.0000" y1="88.0000" x2="150.4000" y2="129.6000"/>
+<line id="e010" data-step="5" x1="150.4000" y1="129.6000" x2="217.6000" y2="59.2000"/>
+<line id="e011" data-step="6" x1="150.4000" y1="129.6000" x2="201.6000" y2="177.6000"/>
+<line id="e012" data-step="6" x1="150.4000" y1="129.6000" x2="124.8000" y2="171.2000"/>
+<line id="e013" data-step="7" x1="150.4000" y1="129.6000" x2="150.4000" y2="203.2000"/>
+<line id="e014" data-step="7" x1="150.4000" y1="203.2000" x2="150.4000" y2="248.0000"/>
+<line id="e015" data-step="7" x1="25.6000" y1="209.6000" x2="73.6000" y2="190.4000"/>
+<line id="e016" data-step="8" x1="73.6000" y1="190.4000" x2="86.4000" y2="222.4000"/>
+<line id="e017" data-step="8" x1="86.4000" y1="222.4000" x2="41.6000" y2="260.8000"/>
+<line id="e018" data-step="8" x1="41.6000" y1="260.8000" x2="25.6000" y2="209.6000"/>
+<line id="e019" data-step="9" x1="259.2000" y1="168.0000" x2="284.8000" y2="200.0000"/>
+<line id="e020" data-step="9" x1="284.8000" y1="200.0000" x2="294.4000" y2="248.0000"/>
+<line id="e021" data-step="10" x1="294.4000" y1="248.0000" x2="265.6000" y2="235.2000"/>
+<line id="e022" data-step="10" x1="265.6000" y1="235.2000" x2="249.6000" y2="212.8000"/>
+<line id="e023" data-step="10" x1="249.6000" y1="212.8000" x2="259.2000" y2="168.0000"/>
+</g>
+<circle id="s001" data-step="1" cx="96.0000" cy="88.0000" r="3.117" fill="#faf1e2"/>
+<circle cx="217.6000" cy="59.2000" r="8" fill="none" stroke="#F6CE90" opacity=".72" data-step="1"/>
+<circle id="s002" data-step="1" cx="217.6000" cy="59.2000" r="5.590" fill="#F6CE90"/>
+<circle id="s003" data-step="2" cx="236.8000" cy="132.8000" r="2.580" fill="#faf1e2"/>
+<circle id="s004" data-step="2" cx="201.6000" cy="177.6000" r="3.117" fill="#faf1e2"/>
+<circle id="s005" data-step="3" cx="150.4000" cy="248.0000" r="3.117" fill="#faf1e2"/>
+<circle id="s006" data-step="3" cx="112.0000" cy="228.8000" r="2.322" fill="#faf1e2"/>
+<circle id="s007" data-step="4" cx="124.8000" cy="171.2000" r="3.117" fill="#faf1e2"/>
+<circle id="s008" data-step="4" cx="83.2000" cy="148.8000" r="2.150" fill="#faf1e2"/>
+<circle id="s009" data-step="5" cx="150.4000" cy="129.6000" r="3.117" fill="#faf1e2"/>
+<circle id="s010" data-step="7" cx="150.4000" cy="203.2000" r="2.580" fill="#faf1e2"/>
+<circle id="s011" data-step="7" cx="25.6000" cy="209.6000" r="2.494" fill="#faf1e2"/>
+<circle id="s012" data-step="7" cx="73.6000" cy="190.4000" r="2.408" fill="#faf1e2"/>
+<circle id="s013" data-step="8" cx="86.4000" cy="222.4000" r="2.322" fill="#faf1e2"/>
+<circle id="s014" data-step="8" cx="41.6000" cy="260.8000" r="2.236" fill="#faf1e2"/>
+<circle id="s015" data-step="9" cx="259.2000" cy="168.0000" r="2.150" fill="#faf1e2"/>
+<circle id="s016" data-step="9" cx="284.8000" cy="200.0000" r="2.666" fill="#faf1e2"/>
+<circle id="s017" data-step="9" cx="294.4000" cy="248.0000" r="2.580" fill="#faf1e2"/>
+<circle id="s018" data-step="10" cx="265.6000" cy="235.2000" r="2.494" fill="#faf1e2"/>
+<circle id="s019" data-step="10" cx="249.6000" cy="212.8000" r="2.408" fill="#faf1e2"/>
+</svg>

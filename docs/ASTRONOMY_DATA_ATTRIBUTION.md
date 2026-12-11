@@ -12,11 +12,85 @@ Les étoiles allumées et les récompenses restent gouvernées par la progressio
 
 La version des fichiers astronomiques est liée au résultat validé du workflow GitHub Actions 38136873670 (691 étoiles HIP, 88 figures complètes, 40/40 identités Lumen).
 
+## Tracés validés du Ciel réel — #1212 (4 décembre 2026)
+
+Dix-neuf des 88 constellations du Chapitre I prennent dans LUMEN V2 un tracé validé
+par le propriétaire sur la planche comparative des 88 ; les 69 autres gardent
+Stellarium Western. L’atlas Western (`stellarium-western-figures.json`) n’est pas
+modifié et reste vérifié par l’audit #508 ci-dessous : la sélection V2 est un fichier
+séparé, `src/data/astronomy/v2-validated-figures.json`.
+
+| Référentiel | Constellations | Licence |
+|---|---|---|
+| [Stellarium · Modern (IAU)](https://github.com/Stellarium/stellarium/blob/8149c83cd436133d50b093721e875d8027da50ad/skycultures/modern_iau/index.json), équipe Stellarium | Ant, For, Sex, Tel, Aps, Cae, Cha, Hor, Pyx, Ind, Cam, LMi, Nor, Oph, PsA, Tuc | [CC BY-SA 4.0](https://github.com/Stellarium/stellarium/blob/8149c83cd436133d50b093721e875d8027da50ad/skycultures/modern_iau/description.md) |
+| [Stellarium · H. A. Rey](https://github.com/Stellarium/stellarium/blob/8149c83cd436133d50b093721e875d8027da50ad/skycultures/modern_rey/index.json), Mike Richards et Georg Zotti d’après H. A. Rey | Ari | [CC BY-SA 4.0](https://github.com/Stellarium/stellarium/blob/8149c83cd436133d50b093721e875d8027da50ad/skycultures/modern_rey/description.md) |
+| Proposition Lumen · Hipparcos II | Men (γ, μ, η, α Mensae), Mic (figure Western et θ¹ Microscopii) | CC BY-SA 4.0 (dérivé de Western) |
+
+- **Liaisons** : `scripts/fixtures/astronomy/v2-validated-lines.json`, paires HIP dans
+  l’ordre validé (issue #1212). Les 17 figures Stellarium ont été comparées le
+  4 décembre 2026 aux fichiers `index.json` du commit cité : mêmes segments, sans
+  ajout ni retrait.
+- **Positions** : les 47 étoiles absentes des 691 coordonnées de l’atlas sont dans
+  `scripts/fixtures/astronomy/hipparcos-v2-validated-coordinates.json` (VizieR
+  `I/311/hip2`, colonnes `RArad`/`DErad` déjà en degrés, ICRS J1991.25, requête du
+  4 décembre 2026 sur le miroir `vizier.cfa.harvard.edu`, le site de Strasbourg étant
+  indisponible). Deux étoiles témoins de la même requête (HIP 25918 et 21949) sont
+  identiques à la fixture existante au dernier chiffre.
+- **Transformation** : `node scripts/build-v2-validated-figures.mjs --write` projette
+  chaque figure avec le moteur de l’atlas (`astronomical-projection.js`) ; `--check`
+  échoue si le fichier livré diffère de ses sources. Une étoile sans position
+  Hipparcos II arrête la construction : aucune étoile fictive n’est dessinée.
+- **Ordre d’illumination** : les étoiles déjà présentes dans la figure Western
+  s’allument d’abord, dans l’ordre où elles s’allumaient ; les étoiles ajoutées
+  suivent, dans l’ordre des segments validés. Pour une même progression, aucune
+  étoile que le joueur voyait allumée ne s’éteint. Cinq figures perdent une ou deux
+  étoiles du tracé Western (Ant, Cam, Nor, Oph, PsA), conformément à la planche.
+- **Bilan** : +41 étoiles et +49 segments ; 736 étoiles par figure cumulées et 723
+  segments dans le Ciel réel de la V2.
+- **Portée** : affichage seulement. Identifiants, grilles, quêtes, compteurs, paliers,
+  badges, récompenses et sauvegardes ne changent pas ; les 100 constellations du
+  Chapitre II ne sont pas concernées.
+- **Hipparcos II** : le catalogue est diffusé par le CDS. Sa
+  [notice](https://vizier.cfa.harvard.edu/ftp/cats/I/311/ReadMe) ne porte pas de
+  clause de licence propre ; Lumen cite le catalogue et son auteur (F. van Leeuwen,
+  2007) comme pour les 691 étoiles déjà livrées. La confirmation des conditions de
+  réutilisation commerciale demandée par l’issue relève du propriétaire.
+- **Attribution** : crédits de l’app (paragraphe et deux liens ajoutés), pages
+  `/decouvrir.html`, `/discover.html`, `/descubrir.html`, `NOTICE.md`. Les mentions
+  légales, dont le texte est figé par empreinte (validation juridique), ne sont pas
+  modifiées : elles citent toujours Stellarium et Hipparcos II sans détailler les
+  référentiels.
+
 ## Attribution visible dans l’app — #740
 
 - **Menu du compte → « Crédits et sources »** (`src/ui/credits.js`, `#creditsPanel` dans `index.html`), accessible aux invités comme aux comptes connectés, **pas dans Mon ciel** (décision du 15/11/2026). Il reprend l’attribution exacte ci-dessus, précise que les figures dérivées restent sous CC BY-SA (pas le jeu) et renvoie vers la notice Stellarium, la licence Creative Commons BY-SA, Hipparcos II et ce document. La notice Stellarium ne précise pas de version : le lien de licence pointe vers la CC BY-SA 4.0.
 - **Notice à côté des données** : `src/data/astronomy/NOTICE.md`.
 - La page `/decouvrir.html` et les mentions légales portent déjà l’attribution. Restent à faire hors code : la fiche Google Play (#676) et les pages constellations (#738).
+
+## Fiches culturelles des constellations
+
+Les fiches #856 associent chacune des 88 abréviations officielles à l’identifiant
+stable de Lumen. Le [référentiel éditorial](../src/campaign/constellation-facts.js)
+alimente Mon ciel et le répertoire public en [français](../constellations/index.html)
+et en [anglais](../constellations/en.html).
+Chaque fiche conserve les liens documentaires qui étayent son origine et son
+anecdote. Les [textes français](../src/ui/locales/fr/constellations.js) et les
+[textes anglais](../src/ui/locales/en/constellations.js) utilisent les mêmes identifiants. Les tracés, illustrations et coordonnées stellaires existants
+restent soumis à leur attribution ci-dessus.
+
+- [Union astronomique internationale](https://www.iau.org/IAU/Astronomy-FAQs/Constellations.aspx)
+  pour les identités et la définition des régions du ciel.
+- [All Skies Encyclopaedia](https://ase.exopla.net/index.php/Category:88_IAU-Constellations)
+  pour l’histoire des constellations et la bibliographie.
+- [A. E. Levin, _Areas of the Constellations_ (1934)](https://webspace.science.uu.nl/~gent0113/downloads/wgsn/levin_1934.pdf)
+  et [Space Centre](https://www.spacecentre.nz/resources/faq/constellations/sizes.html)
+  pour les surfaces angulaires. Le classement utilise les valeurs avant arrondi,
+  ce qui donne Dorade 72e, Couronne boréale 73e, Triangle 78e et Caméléon 79e.
+
+Pour modifier le texte d’une fiche, mettre à jour les deux catalogues, exécuter
+`node scripts/render-constellations.mjs`, puis relancer les tests des fiches et
+de la page statique. Consulter la [recette](TESTING.md#fiches-des-88-constellations-856)
+avant publication.
 
 ## Audit #508 — 21 octobre 2026
 

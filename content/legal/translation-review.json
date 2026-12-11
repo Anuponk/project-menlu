@@ -1,0 +1,22 @@
+{
+  "legal-notice.html": {
+    "mentions-legales.html": "5ad2ec45aa598c1447f1460e6b9789811a039d450370afafb676556c233c3fbe",
+    "legal-notice.html": "146159d6aec0cba3221f8ae61ecbbe52ab852166838e2fadebdb3a4de851d4ff",
+    "aviso-legal.html": "9bce4436234de3e0224976b48c2be3110db10f852122a167f9f5eea92c810ffc"
+  },
+  "privacy-policy.html": {
+    "confidentialite.html": "2d69959ee3bb3d813a4ef17c92efd9541243c67a9034bb19c3696df515b0abe7",
+    "privacy-policy.html": "54454d89a6412bb38b53071bdd9cc59e8cbc51a73c6c5c030cfebe4d63f8b14c",
+    "politica-privacidad.html": "d55db27c46d46cdfc0a47fc528c8182fa8bf63639a87d9869fd6c295aef7b2d2"
+  },
+  "terms-of-sale.html": {
+    "cgv.html": "d9097b2d2d7f084da376fb722d6c74278714b0f86e39dbc8c4039a66c376d24e",
+    "terms-of-sale.html": "339e19b2f4ea50a14401bd51ca49ca887f87576dae621f0df949d4569352057a",
+    "condiciones-venta.html": "bf51fc6052d45d29b40b3b791b575b1ca55cca5e3380c6d70a8d2f8f175362c0"
+  },
+  "delete-account.html": {
+    "supprimer-compte.html": "4234a7c953c1a75b8788d8d15a1dc3380ad6a61d851900ccedf55dac1a79ce3c",
+    "delete-account.html": "d947a49a50ec4bdc6a2e11c6985e103cbc3cd8c3213cef142b6ce6d9215aca2f",
+    "eliminar-cuenta.html": "a60516170a9222319ca4689f0a873e5b76d8c8852a77149074e81fcf73ee0070"
+  }
+}

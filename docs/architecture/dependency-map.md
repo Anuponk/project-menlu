@@ -1,5 +1,32 @@
 # Dependencies and data flow
 
+Compétition V2 #1101 §8: existing adventure totals / exact-revision quest scores /
+daily runs / frozen week standings → one authenticated read-only bounded RPC →
+`competition-ranking.js` → shared podium + full paginated list. Owner/client and
+view generations reject late replies. `daily-attempt-storage.js` maps the unchanged
+attempt engine to owner/day/official-training-archive slots for V2 daily play;
+`game-screen.js` supplies the captured scope and keeps campaign evidence intact.
+V1 keeps its existing slot and sources. The offline worker crawls the new imports.
+
+Adventure ranking #974: current eligible `ranking_scores` + server durable badge
+projections (`quest_run_authority` / indexed `legacy_authority`, reset first) →
+quest-scoped 20/50/30 points → adventure totals → one adventure read, then pages
+after the cached podium. Source statements coalesce affected quests; adventure
+locks protect shared totals. The new UI never reads constellation aggregates.
+Chronometric quest podiums and Daily Challenge keep their existing pipelines.
+
+Push rehearsal #1034: verified account session → server `daily_push_preview`
+capability → available account settings → explicit device consent → separate
+`push_test_dispatches` ticket → Vault/pg_net → job-authenticated Edge worker →
+one-time service authorization → provider. No client secret or automatic test send.
+The scheduled reminder uses the same account gate with its own daily ledger.
+
+Google Play review #796: private grant/revoke events → account-bound
+`lumen_can_use_play_review` → `play-review-navigation.js` → Mon ciel quest
+selection. The catalogue and existing entitlement access remain required.
+Suspended attempts are local to the account and restore through the normal
+attempt engine.
+
 Owned entry #783: account/client-scoped `lumen_get_entitlements` response →
 transient verification state + `contentMapModel` → Mon ciel rail/cards. Pack access
 → within-pack `catalogueQuestDecision` → map/start/resume; `extendedQuestLimit`
@@ -23,7 +50,7 @@ Capability/owner change → close and clear sensitive hosts → guarded fresh re
 rollback. No new edge to saves, rewards or collection.
 
 Worker updates: `game-screen.js` injects browser APIs and live `appVersion` into
-`app-updates.js` → worker registration / bounded controller reload / public asset
+`app-updates.js` → worker registration / deployed build metadata / deferred reload / public asset
 caches only. No edge to player storage, Auth or cloud writers. Welcome and
 OAuth-return guards remain in the same listener.
 
@@ -247,9 +274,11 @@ grant access nor migrate saved rewards; old writers remain in their own domains.
 | P0 commands / presentation | Wallet durable intent → expected-account RPC → immutable receipt → account-bound current profile → verified cache → acknowledgement; victory intents → ephemeral `pending-navigation.js` view | Wallet, Canonical and Legacy namespaces remain isolated. Snapshot guards preserve server currency authority; pending navigation cannot serialize rewards. `sync-presentation.js` defers recoverable warnings during celebration; `outbox-health.js` emits bounded private counts, never save payloads |
 | Catalogue origin / acquired access | Immutable `content/catalogue/access-origins.json` → `catalogue-origin.js` / `catalogue-access.js` → canonical adapter → map/start/navigation; local creation + guarded profile JSON | Pack ownership remains independent. Server cohort cannot be deleted/relabelled; explicit conflicts hold. Origin metadata never awards completion, changes attempts or invokes reward RPCs |
 | Historical command | UI `captureLegacyCommandVictory` → Legacy durable outbox → `legacy-command.js` → locked profile, private rules/receipt/authority and existing daily/mirror RPCs | First accepted command protects legacy reward projection/revision against old snapshots. Guests/explicitly older unmigrated servers use `legacy-victory.js`; no ambiguous fallback |
+| Android native updates | Launcher icon → Android task and Play install check → Play Core + `src/android-update-policy.json` → TWA | Play owns track eligibility. The launcher applies the minimum before browser startup. App Links and existing tasks retain the Android Browser Helper flow. |
 | Bootstrap | `index.html` → `src/main.js` → `src/ui/game-screen.js` → injected factories | UI owns live progress/board; async callbacks must read current account/model |
 | Auth | `src/persistence/cloud.js` → `src/persistence/config.js` + CDN Supabase client; `initLumenCloud` subscribes before confirmation / `getSession` | User, entitlements and capabilities change; deferred restore checks identity. Logout uses local scope. Mail functions are separate from progression RPCs |
 | Catalogue | `src/campaign/data.js` / `src/campaign/catalogue.js` + generated JSON → `src/campaign/playable-quests.js` → `src/campaign/canonical-quests.js`; `src/campaign/content.js` supplies packs/access | Distinguish zero-based legacy index, one-based ordinal/RPC puzzle ID and stable canonical ID. `legacyIndex === null` identifies new canonical content |
+| Constellation facts | Catalogue ID → shared facts → Mon ciel dialog and generated public guide | Read-only and independent of Adventure access; no player state or remote data required |
 | Campaign presentation | Canonical membership + existing legacy/canonical completion and badge records → `canonicalScopeProgress`, `canonicalCampaignComplete`, `canonicalQuestMilestone` → sky cards, banners and victory/endgame UI | Read-only projection; astronomical geometry never supplies a quest total. Historical reward calculations and saved balances remain unchanged |
 | Access/UI | `src/campaign/content.js`: `hasPackAccess` → `contentMapModel`; `src/campaign/canonical-quests.js`: `unlockedAdventureProgress`; `src/campaign/playable-navigation.js` → UI / `src/ui/sky-navigation.js` | Entitlements, solved membership, started non-challenge attempt and `legacyAdventureAccess` affect access. `sky-navigation.selectedConstellation()` supplies the stable viewed ID to the shared game-screen quest-card renderer. Browsing cannot mutate progress; visible totals include accessible adventures |
 | Legacy win | `src/game/engine.js` + `src/game/attempt-engine.js` → UI `celebrateSuccess` → `src/campaign/progression.js` / `src/campaign/performance.js` → local save + scheduled snapshot flush/mirror | Completion, performance, currency and daily effects share orchestration. `cloudSavePuzzle` / `verifyLegacyProgressMirror` in `src/persistence/cloud.js` use numeric legacy RPCs |
@@ -299,3 +328,9 @@ review model → generation-guarded ranking/record reads. The gesture never ente
 persistence or starts a board. Offer counts join delivered canonical grids with
 current pack accessibility and the real-sky product scope; entitlement loading
 keeps counts unknown. No purchase/restore or server contract changes.
+
+Native seasonal presentation (#1056/#1057/#1064): static campaign/seasonal-events.js -> game labels and private push title; same module -> initial-grid creative -> dated OG pages + native post plan -> Metricool CSV. Marketing Studio imports the pinned native module. No reverse dependency from Metricool, no new profile field, query or competition.
+
+## Cockpit Central (#1213)
+
+Existing Supabase session -> internal capability -> private `lumen_cockpit` projections -> desktop views. Premium writes additionally require `premium_grants_write` and use the existing grants and journal. Existing monitors -> source-labelled probe history. See [contract](../COCKPIT_CENTRAL_1213.md).

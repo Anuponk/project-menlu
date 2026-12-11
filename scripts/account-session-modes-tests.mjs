@@ -1,3 +1,4 @@
+import {createTranslator} from '../src/ui/i18n.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {createCloudPersistence} from '../src/persistence/cloud.js';
@@ -40,7 +41,8 @@ assert.doesNotMatch(cloud,/sendEmailOtp|verifyEmailOtp|requestLumenAuthMail\("ma
 assert.doesNotMatch(html,/id="account(?:LegacyOtp|Otp|EmailSend)/);
 assert.match(html,/id="accountOptinLater"[^>]*>Retour au jeu/);assert.match(html,/Continuer avec Google/);
 assert.match(cloud,/signInWithPassword/);assert.match(ui,/requestPasswordRecovery\(email\)/);
-assert.match(ui,/editor\.dataset\.open="true";editor\.hidden=false/);
+// #820: recovery opens the dedicated password screen (no longer the account editor).
+assert.match(ui,/if\(event\?\.type==="password_recovery"\)openPasswordRecovery\(\)/);
 assert.match(ui,/renderDaily\(\);\s*refreshJourney\(\);updateAuthUI\(\)/);
 console.log('Account session regressions passed: startup race, sign-out before deferred restore, recovery, failed-link preservation, local-only logout and two public modes.');
 
@@ -51,22 +53,63 @@ const {gameplayDomainState}=await import('../src/persistence/gameplay-sync.js');
 const authNodes=new Map();
 for(const id of ['mobileAuthStatus','mobileAuthAction','mobileAccount','mobileAuthPopover','guestSaveExplainer','accountProfileEditor','editAccountProfile','retryAccountSync'])authNodes.set(id,{textContent:'',disabled:false,hidden:false,dataset:{},classList:{toggle(){}},setAttribute(){}});
 const recoveryState=new Map([['lumenPasswordRecoveryPending','1']]);
-const menuContext=vm.createContext({document:{getElementById:id=>authNodes.get(id)},sessionStorage:{getItem:k=>recoveryState.get(k)??null,removeItem:k=>recoveryState.delete(k)},
+// #1177: the same session action moves between the guest header and the account section.
+const menuHeader=authNodes.get('mobileAuthPopover'),sessionAction=authNodes.get('mobileAuthAction');
+const accountBody={append(node){node.parentElement=this}};
+menuHeader.insertBefore=function(node,before){assert.equal(before,authNodes.get('retryAccountSync'));node.parentElement=this};
+sessionAction.parentElement=menuHeader;
+const menuContext=vm.createContext({t:createTranslator().t,v2Shell:{active:()=>true},document:{getElementById:id=>authNodes.get(id),querySelector:selector=>{assert.equal(selector,'#mySpaceAccount .my-space-body');return accountBody}},sessionStorage:{getItem:k=>recoveryState.get(k)??null,removeItem:k=>recoveryState.delete(k)},
  gameplayDomainState,qaActive:false,cloudHydrationGeneration:0,canonicalRecoveryContext:null,
  syncAdministrationMenu(){},lumenUser:null,lumenSupabase:{},authSessionPending:true,canonicalOutboxNotice:null,cloudProfileReady:false,cloudProfileFailure:null,lumenNickname:'',cloudProfileBusy:false,cloudProfileDirty:false,navigator:{onLine:true}});
 vm.runInContext(functionSource(ui,'cloudReconciliationMessage'),menuContext);
 vm.runInContext(functionSource(ui,'gameplaySyncState'),menuContext);
 menuContext.updateAccountSwitchHold=()=>{};
-vm.runInContext(functionSource(ui,'syncMobileAuthUI'),menuContext);menuContext.syncMobileAuthUI();
+const recoveryScreen={opened:0,missing:0,phase:'idle'};
+menuContext.openPasswordRecovery=()=>{recoveryScreen.opened++};
+menuContext.passwordRecoveryFlow=()=>({state:{phase:recoveryScreen.phase},sessionMissing(){recoveryScreen.missing++}});
+for(const name of ['passwordRecoveryPending','renderMobileAuthCopy','syncMobileAuthUI'])vm.runInContext(functionSource(ui,name),menuContext);menuContext.syncMobileAuthUI();
 assert.equal(authNodes.get('mobileAuthAction').disabled,true,'No sign-in prompt while an existing session is still loading');
 assert(!authNodes.get('mobileAuthAction').textContent.includes('Se connecter'));
 assert.equal(authNodes.get('guestSaveExplainer').hidden,true);
 assert.equal(recoveryState.get('lumenPasswordRecoveryPending'),'1','Pending restore must not clear password-recovery state');
+assert.equal(recoveryScreen.opened,0,'No recovery screen before the session is known');
 menuContext.authSessionPending=false;menuContext.lumenUser={id:'restored-player'};menuContext.syncMobileAuthUI();
+assert.equal(sessionAction.parentElement,accountBody,'Restored account offers sign-out inside Account');
+assert.equal(recoveryScreen.opened,1,'A restored recovery session reopens the dedicated screen');
 assert.equal(authNodes.get('mobileAuthAction').disabled,false);assert(!authNodes.get('mobileAuthAction').textContent.includes('Se connecter'));
-menuContext.lumenUser=null;menuContext.syncMobileAuthUI();
+recoveryScreen.phase='form';menuContext.lumenUser=null;menuContext.syncMobileAuthUI();
+assert.equal(sessionAction.parentElement,menuHeader,'Sign-in returns to the guest header');
+assert.equal(recoveryScreen.missing,1,'Losing the session ends an open recovery form');recoveryScreen.phase='idle';
 assert.equal(authNodes.get('mobileAuthAction').disabled,false);assert(authNodes.get('mobileAuthAction').textContent.includes('Se connecter'));
 console.log('The mobile account menu distinguishes pending restoration, a restored account and a confirmed guest');
+
+// A hung restore keeps the previous account covered and exposes a single retry
+// diagnostic, even when the UI is refreshed by other account events.
+{
+ const nodes=new Map(),observed=[];
+ let fire,scheduled=0;
+ const holdContext=vm.createContext({t:createTranslator().t,
+  document:{body:{classList:{toggle(){}}},getElementById:id=>{
+   if(!nodes.has(id))nodes.set(id,{});
+   return nodes.get(id);
+  }},
+  navigator:{onLine:true},sessionStorage:{setItem(){},removeItem(){}},
+  profileHoldOwner:undefined,profileHoldTimer:null,profileHoldTimedOut:false,
+  lumenUser:{id:'confirmed'},authSessionPending:false,cloudProfileFailure:null,
+  refreshAdventureOffer:null,updateSignedOutScreen(){},accountSwitchPending:()=>true,
+  setTimeout(fn,ms){assert.equal(ms,15000);fire=fn;return ++scheduled},clearTimeout(){},
+  recordCloudDiagnostic:(event,detail)=>observed.push({event,...detail})});
+ vm.runInContext(functionSource(ui,'updateAccountSwitchHold'),holdContext);
+ holdContext.updateAccountSwitchHold();holdContext.updateAccountSwitchHold();
+ assert.equal(nodes.get('accountSwitchHold').hidden,false);
+ assert.equal(nodes.get('accountSwitchHoldRetry').hidden,true);
+ assert.equal(scheduled,1);
+ fire();holdContext.updateAccountSwitchHold();
+ assert.equal(nodes.get('accountSwitchHold').hidden,false);
+ assert.equal(nodes.get('accountSwitchHoldRetry').hidden,false);
+ assert.equal(scheduled,1);
+ assert.deepEqual(observed,[{event:'profile_hold_timeout',signedIn:true,sessionPending:false}]);
+}
 
 // A nickname must never replace the actual sync verdict.
 recoveryState.clear();menuContext.lumenUser={id:'restored-player'};menuContext.lumenNickname='Anupon';menuContext.cloudProfileReady=true;

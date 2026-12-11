@@ -1,10 +1,18 @@
 import {REPLAY_FROM_REVIEW} from './cdp-client.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {connectBrowser,acknowledgeLearningMilestones,navigateAndWait} from './cdp-client.mjs';
+import {connectBrowser,acknowledgeLearningMilestones,navigateAndWait,openV2Constellation} from './cdp-client.mjs';
 import {canonicalQuestList} from '../src/campaign/canonical-quests.js';
 import {verifyVictoryChallenge} from './victory-challenge-browser.mjs';
+import {verifyChallengeRecipient} from './challenge-recipient-browser.mjs';
+import {verifyFriends} from './friends-browser.mjs';
+import {verifyDailyChallenge,verifyGuestAcquisition,verifySeasonalDaily,verifySeasonalVictory,verifyChallengesSingleInterface,verifyPlayInvitation} from './daily-challenge-browser.mjs';
+import {verifySocialHub} from './social-hub-browser.mjs';
+import {verifyDuels} from './duel-browser.mjs';
 const {send,evaluate,errors}=await connectBrowser();
+// #1115: the shipped V2 Mon ciel; quest rows act through the same guards as the V1 tiles.
+const row=id=>`#v2Sky .v2-quest-row[data-quest-id="${id}"]`;
+const rowState=id=>evaluate(`document.querySelector(${JSON.stringify(row(id))})?.dataset.state`);
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function until(expression){for(let i=0;i<150;i++){if(await evaluate(expression))return;await sleep(100)}throw Error('Timed out: '+expression)}
 const quests=canonicalQuestList().filter(q=>q.constellationId==='real-01');
@@ -79,8 +87,7 @@ async function verifyLegacyDurability(){
 }
 async function openDetail(){
  await evaluate(`lumenDiagnostics.setupQuest(${quests.filter(q=>q.legacyIndex!==null).at(-1).legacyIndex})`);await acknowledgeLearningMilestones(evaluate);
- await evaluate('document.getElementById("openSky").click()');
- await evaluate('document.querySelector(\'#sectorTabs [data-content-id="real-01"]\').click()');
+ assert.equal(await openV2Constellation(evaluate,{constellationId:'real-01'}),'detail');
 }
 async function verifyHistoricalCatalogue(viewport){
  const all=canonicalQuestList(),packId='real-adventure-03';
@@ -92,24 +99,18 @@ async function verifyHistoricalCatalogue(viewport){
  await evaluate(`localStorage.setItem('lumenQaProgressV1',${JSON.stringify(JSON.stringify(progress))});localStorage.removeItem('lumenQaActiveAttemptV1');localStorage.removeItem('lumenActiveAttemptV1')`);
  await navigateAndWait({send,evaluate},'Page.reload');await acknowledgeLearningMilestones(evaluate);
  const before=await evaluate('JSON.stringify(lumenDiagnostics.snapshot().progress)');
- await evaluate('document.getElementById("openSky").click()');
- await evaluate(`document.querySelector('#adventureRail [data-pack-id="${packId}"]').click()`);
  for(const group of groups){
   const id=group[0].constellationId;
-  let visible=await evaluate(`!!document.querySelector('#sectorTabs [data-content-id="${id}"]')`);
-  if(!visible){await evaluate('document.getElementById("constellationNext").click()');visible=await evaluate(`!!document.querySelector('#sectorTabs [data-content-id="${id}"]')`)}
-  assert.ok(visible);
-  assert.equal(await evaluate(`document.querySelector('#sectorTabs [data-content-id="${id}"]').classList.contains('locked')`),false,'New constellation is acquired through the completed historical adventure');
-  await evaluate(`document.querySelector('#sectorTabs [data-content-id="${id}"]').click()`);
-  assert.equal(await evaluate(`document.querySelector('#puzzleGrid [data-quest-id="${group[0].id}"]').disabled`),false);
-  for(const quest of group.slice(1))assert.equal(await evaluate(`document.querySelector('#puzzleGrid [data-quest-id="${quest.id}"]').disabled`),true,'Only the first new quest is initially available');
+  assert.equal(await openV2Constellation(evaluate,{constellationId:id}),'detail','New constellation is acquired through the completed historical adventure');
+  assert.equal(await rowState(group[0].id),'ready');
+  for(const quest of group.slice(1))assert.equal(await rowState(quest.id),'locked','Only the first new quest is initially available');
   const decision=await evaluate(`(async()=>{const {canonicalInsertedQuestDecision}=await import('/src/campaign/canonical-quests.js');return canonicalInsertedQuestDecision(${JSON.stringify(group[0])},lumenDiagnostics.snapshot().progress).status})()`,true);
   assert.equal(decision,'ready','The rendered detail and shared runtime policy agree');
-  await evaluate('document.getElementById("constellationBack").click()');
  }
  assert.equal(await evaluate('JSON.stringify(lumenDiagnostics.snapshot().progress)'),before,'Browsing grants neither completion nor rewards');
  const first=groups.at(-1)[0];
- await evaluate(`document.querySelector('#sectorTabs [data-content-id="${first.constellationId}"]').click();document.querySelector('#puzzleGrid [data-quest-id="${first.id}"]').click()`);
+ assert.equal(await openV2Constellation(evaluate,{constellationId:first.constellationId}),'detail');
+ await evaluate(`document.querySelector(${JSON.stringify(row(first.id))}).click()`);
  await acknowledgeLearningMilestones(evaluate);
  assert.deepEqual(await evaluate('lumenDiagnostics.snapshot().puz.reg'),first.reg,'The enabled card launches the actual stable-ID puzzle');
  assert.equal(await evaluate('JSON.stringify(lumenDiagnostics.snapshot().progress)'),before,'Starting the added quest grants no rewards');
@@ -159,8 +160,8 @@ try{
   await verifyPersistedRetryHold();
   for(const q of targets){
    await openDetail();
-   const selector=`#puzzleGrid [data-quest-id="${q.id}"]`;
-   assert.equal(await evaluate(`document.querySelector(${JSON.stringify(selector)}).disabled`),false);
+   const selector=row(q.id);
+   assert.equal(await rowState(q.id),'solved');
    // #695: a completed quest opens its review; Rejouer keeps the replay entry.
    await evaluate(`document.querySelector(${JSON.stringify(selector)}).click();${REPLAY_FROM_REVIEW}`);
    await acknowledgeLearningMilestones(evaluate);
@@ -181,7 +182,7 @@ try{
    assert.deepEqual(restored.canonicalQuestState[q.id],saved,'reload preserves upgraded badges');
    assert.equal(restored.xp,progress.xp);assert.equal(restored.shards,progress.shards);
    await openDetail();
-   assert.equal(await evaluate(`document.querySelectorAll(${JSON.stringify(selector+' .performance-slot.earned')}).length`),4,'Mon ciel shows all four badges');
+   assert.equal(await evaluate(`document.querySelectorAll(${JSON.stringify(selector+' .v2-quest-badge.is-earned')}).length`),4,'Mon ciel shows all four badges');
    // #695: a completed quest opens its review; Rejouer keeps the replay entry.
    await evaluate(`document.querySelector(${JSON.stringify(selector)}).click();${REPLAY_FROM_REVIEW}`);
    await acknowledgeLearningMilestones(evaluate);
@@ -198,10 +199,12 @@ try{
   }
   // First completion must reveal its actual constellation and one confirmed star.
   const first=targets[0];
-  await evaluate(`(()=>{const progress=JSON.parse(localStorage.getItem('lumenQaProgressV1'));delete progress.canonicalQuestState[${JSON.stringify(first.id)}];localStorage.setItem('lumenQaProgressV1',JSON.stringify(progress))})()`);
+  await evaluate(`(()=>{const progress=JSON.parse(localStorage.getItem('lumenQaProgressV1'));delete progress.canonicalQuestState[${JSON.stringify(first.id)}];localStorage.setItem('lumenQaProgressV1',JSON.stringify(progress));
+   // #908: a never-played quest also has no qualifying start inside the 15-minute window.
+   localStorage.removeItem('lumenQualifyingStartsV1')})()`);
   await navigateAndWait({send,evaluate},'Page.reload');await until('!!window.lumenDiagnostics');await sleep(500);
   await openDetail();
-  await evaluate(`document.querySelector('#puzzleGrid [data-quest-id="${first.id}"]').click()`);
+  await evaluate(`document.querySelector(${JSON.stringify(row(first.id))}).click()`);
   await acknowledgeLearningMilestones(evaluate);
   await evaluate('document.getElementById("attemptMask").click()');
   await evaluate('(()=>{const s=lumenDiagnostics.snapshot();lumenDiagnostics.setBoard(s.puz.sol.map(c=>Array.from({length:s.n},(_,i)=>i===c?2:0)))})()');
@@ -217,6 +220,15 @@ try{
   await verifyHistoricalCatalogue(viewport);
  }
  results.push({victoryChallenges:await verifyVictoryChallenge({send,evaluate},url)});
+ results.push({challengeRecipients:await verifyChallengeRecipient({send,evaluate},url)});
+ results.push({friends:await verifyFriends({send,evaluate},url)});
+ results.push({dailyChallenge:await verifyDailyChallenge({send,evaluate},url)});
+ results.push({challengesSingleInterface:await verifyChallengesSingleInterface({send,evaluate},url)}); results.push({seasonal:await verifySeasonalDaily({send,evaluate},url)});
+ results.push({guestAcquisition:await verifyGuestAcquisition({send,evaluate},url)});
+ results.push({seasonalVictory:await verifySeasonalVictory({send,evaluate},url)});
+ results.push({socialHub:await verifySocialHub({send,evaluate},url)});
+ results.push({duels:await verifyDuels({send,evaluate},url)});
+ results.push(await verifyPlayInvitation({send,evaluate},url));
  assert.deepEqual(errors,[]);
  if(process.argv[2])fs.writeFileSync(process.argv[2],JSON.stringify({results,uncaughtErrors:errors},null,2));
  console.log(JSON.stringify(results));

@@ -1,0 +1,23 @@
+{
+  "title": "Transports farfelus",
+  "identity": "Violet de ticket poinçonné et jaune de phare. Des véhicules qui n'auraient jamais dû rouler, flotter ni voler, tous vus de profil, avec assez de vide devant eux pour qu'on devine la route.",
+  "colors": [
+    "#c7a6ff",
+    "#ffe27a"
+  ],
+  "constellations": [
+    "C03-A09-K01",
+    "C03-A09-K02",
+    "C03-A09-K03",
+    "C03-A09-K04",
+    "C03-A09-K05",
+    "C03-A09-K06",
+    "C03-A09-K07",
+    "C03-A09-K08",
+    "C03-A09-K09",
+    "C03-A09-K10"
+  ],
+  "id": "C03-A09",
+  "order": 9,
+  "playOrder": 8
+}

@@ -1,0 +1,23 @@
+{
+  "title": "Musiques du monde",
+  "identity": "Grands ciels prune, fils mauves et touches de rose cuivre. Les instruments sont des rencontres situées et non des emblèmes interchangeables; chaque histoire indique son caractère fictif et laisse la notice réelle à une source culturelle.",
+  "colors": [
+    "#ECA786",
+    "#BD94FF"
+  ],
+  "constellations": [
+    "C04-A06-K01",
+    "C04-A06-K02",
+    "C04-A06-K03",
+    "C04-A06-K04",
+    "C04-A06-K05",
+    "C04-A06-K06",
+    "C04-A06-K07",
+    "C04-A06-K08",
+    "C04-A06-K09",
+    "C04-A06-K10"
+  ],
+  "id": "C04-A06",
+  "order": 6,
+  "playOrder": 6
+}

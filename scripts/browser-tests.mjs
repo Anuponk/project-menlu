@@ -1,9 +1,10 @@
 // Requires a local static server and an isolated Chrome debugging profile.
 import fs from 'node:fs';
-import {connectBrowser,closeBrowser,acknowledgeLearningMilestones,navigateAndWait} from './cdp-client.mjs';
+import {connectBrowser,closeBrowser,acknowledgeLearningMilestones,navigateAndWait,playFromSky} from './cdp-client.mjs';
 import {verifyFinaleResponsive} from './finale-responsive-browser.mjs';
 import {verifyBoardFeedback} from './board-feedback-browser.mjs';
 import {verifyQuestPolicy} from './quest-policy-browser.mjs';
+import {verifyClearMindHint} from './clear-mind-hint-browser.mjs';
 import {verifyGuidedUndo} from './guided-undo-browser.mjs';
 import {verifyLongPressGuardian} from './long-press-guardian-browser.mjs';
 import {verifyTouchInput} from './touch-input-browser.mjs';
@@ -17,7 +18,7 @@ try{
  await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
  await send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1});
  const fixture=await send('Page.addScriptToEvaluateOnNewDocument',{source:'localStorage.setItem("lumenProgressV1",JSON.stringify({solved:{0:1,1:1},badges:{}}));localStorage.setItem("lumenSound","off");localStorage.setItem("lumenInstallLater",String(Date.now()));localStorage.setItem("lumenPushChoice","later");'});
- await navigateAndWait({send,evaluate},'Page.navigate',{url});
+ await navigateAndWait({send,evaluate},'Page.navigate',{url});await playFromSky(evaluate);
  if(fixture.identifier)await send('Page.removeScriptToEvaluateOnNewDocument',{identifier:fixture.identifier}).catch(error=>{if(!String(error).includes('Script not found'))throw error});
  await sleep(1500);
  console.log('browser-test: embedded-regressions:start');
@@ -86,13 +87,13 @@ try{
  console.log('browser-test: drag-scroll-check:start');assert(await evaluate('scrollY')===scroll,'Board scrolled during drag');console.log('browser-test: drag-scroll-check:done');
  console.log('browser-test: drag-rebuild-check:start');assert(await evaluate('!window.lumenBoardRebuilt'),'Drag rebuilt the board');console.log('browser-test: drag-rebuild-check:done');
  console.log('browser-test: observer-disconnect:start');await evaluate('lumenBoardObserver.disconnect()');console.log('browser-test: observer-disconnect:done');
- console.log('browser-test: reset-click:start');await send('Page.handleJavaScriptDialog',{accept:true}).catch(()=>{});await evaluate('window.confirm=()=>true;document.getElementById("new").click()');console.log('browser-test: reset-click:done');
+ console.log('browser-test: reset-click:start');await evaluate('document.getElementById("new").click();document.getElementById("lumenConfirmYes").click()');console.log('browser-test: reset-click:done');
  console.log('browser-test: reset-snapshot:start');const resetSnapshot=await snapshot();console.log('browser-test: reset-snapshot:done');assert(resetSnapshot.levelIndex===2&&resetSnapshot.state.flat().every(v=>v===0),'Reset changed quest');
  const progressBefore=await evaluate('localStorage.getItem("lumenProgressV1")');
  await send('Page.reload',{ignoreCache:true});await sleep(1500);
  assert(await evaluate('localStorage.getItem("lumenProgressV1")')===progressBefore,'Progress lost on reload');
  // Chrome's ignoreCache reload bypasses the controller; test normal navigation too.
- await send('Page.reload',{ignoreCache:false});await sleep(1500);
+ await send('Page.reload',{ignoreCache:false});await sleep(1500);await playFromSky(evaluate);
  console.log('browser-test: pwa:start');
  const pwa=await evaluate(`(async()=>{
   const registration=await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>setTimeout(()=>reject(Error('Service worker not ready')),5000))]);
@@ -107,11 +108,12 @@ try{
  const finaleResponsive=await verifyFinaleResponsive({send,evaluate},url);
  const boardFeedback=await verifyBoardFeedback({send,evaluate});
  const questPolicy=await verifyQuestPolicy({send,evaluate},url);
+ const clearMindHint=await verifyClearMindHint({send,evaluate},url);
  const guidedUndo=await verifyGuidedUndo({send,evaluate});
  const longPressGuardian=await verifyLongPressGuardian({send,evaluate});
  const touchInput=await verifyTouchInput({send,evaluate});
  assert(errors.length===0,'Uncaught browser errors: '+JSON.stringify(errors));
- const report={suites,mobile:{tapCycle:[1,2,0],drag:true,guardianPreserved:true,noScroll:true,reset:true},guestReload:true,pwa,finaleResponsive,boardFeedback,questPolicy,guidedUndo,longPressGuardian,touchInput,uncaughtErrors:errors};
+ const report={suites,mobile:{tapCycle:[1,2,0],drag:true,guardianPreserved:true,noScroll:true,reset:true},guestReload:true,pwa,finaleResponsive,boardFeedback,questPolicy,clearMindHint,guidedUndo,longPressGuardian,touchInput,uncaughtErrors:errors};
  if(output)fs.writeFileSync(output,JSON.stringify(report,null,2)+'\n');
  console.log(JSON.stringify(report));
 }finally{await closeBrowser(send)}

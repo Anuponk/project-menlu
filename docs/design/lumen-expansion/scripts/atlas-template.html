@@ -1,0 +1,95 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>Lumen · Atlas des ciels imaginaires</title>
+<style>
+:root{color-scheme:dark;--bg:#090e1e;--card:#111b34;--text:#fff3dd;--dim:#b3c2de;--ink:#ffcb98;--line:#364566}*{box-sizing:border-box}
+body{margin:0;color:var(--text);background:radial-gradient(ellipse at 75% -6%,#263057 0,transparent 45rem),var(--bg);font:16px/1.48 system-ui,sans-serif}
+main{width:min(96%,1240px);margin:0 auto 3rem}header{padding:2.4rem 1rem 1.15rem;border-bottom:1px solid var(--line);margin-bottom:1.2rem}
+h1,h2,h3{font:500 1.85rem/1.12 Georgia,serif;margin:.45rem 0}h1{font-size:clamp(2rem,4.4vw,4.5rem)}h3{font-size:1.22rem}
+small,.muted{color:var(--dim)}.tag{font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ink);font-weight:700}
+.filter,.tabs,.nav{display:flex;flex-wrap:wrap;gap:.45rem;align-items:flex-end}
+label{display:grid;font-size:.81rem;gap:.25rem;color:var(--dim)} label.grow{flex:1}
+button,input,select{font:inherit;color:var(--text);background:#15213c;border:1px solid var(--line);border-radius:.7rem;min-height:44px;padding:.52rem .7rem}
+button{cursor:pointer}button[aria-pressed=true],button[aria-current=true]{border-color:var(--ink);color:var(--ink);background:#252941}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid #fff4bc;outline-offset:3px}
+a{color:#bde6ff;text-underline-offset:.2em}.layout{display:grid;grid-template-columns: minmax(0,1.35fr) minmax(300px,.85fr);gap:1rem;margin-top:1rem}
+#tiles,.compare{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:.5rem;align-items:start}
+.tile,.panel{background:var(--card);border-radius:1rem;border:1px solid var(--line);padding:.8rem;min-width:0}.tile{text-align:left}
+.tile span{display:block}.tile svg{width:100%;height:auto;max-height:160px}.panel{padding:1rem}.panel svg.big{height:min(64vw,300px);width:100%;display:block}
+input[type=range]{width:100%;accent-color:var(--ink);min-height:44px;padding:0}
+.compare{margin:.8rem 0}.compare:empty{display:none}.hide{display:none!important}.count{margin:.45rem 0}.foot{padding:1rem 0;color:var(--dim)}
+.panel dl{display:grid;grid-template-columns:8rem 1fr;gap:.2rem .55rem;font-size:.84rem}
+dt{color:var(--dim)}dd{margin:0}.rule{margin:1rem 0;border:0;border-top:1px solid var(--line)}
+@media(max-width:740px){.layout{grid-template-columns:1fr}#panel{grid-row:1}header{padding:1.45rem .45rem .75rem}.filter label:first-child{width:100%}.filter label{flex:1;min-width:0}.filter select,.filter input{width:100%}}
+</style></head>
+<body><main><header><div class="tag">Lumen / Édition de conception · Chapitres 03–10</div><h1>Des ciels à inventer</h1><p class="muted" id="totals">Catalogue local</p></header>
+<div class="filter"><label>Chapitre<select id="chapter"></select></label><label>Aventure<select id="adventure"></select></label><label class="grow">Rechercher un nom, une étoile ou un identifiant<input id="search" type="search" placeholder="Ex. chapiteau, C03-A01"></label><label>Densité<select id="density"><option value="">Tous les tracés</option><option value="airy">Moins de 30 étoiles</option><option value="dense">30 étoiles ou plus</option></select></label></div>
+<p class="count muted" id="count" aria-live="polite"></p><div class="nav"><button type="button" id="compareToggle" aria-pressed="false">Comparer les silhouettes</button><button type="button" id="clear" class="hide">Vider la comparaison</button></div><div class="compare" id="comparison"></div>
+<div class="layout"><section id="tiles" aria-label="Constellations"></section><section id="panel" class="panel" aria-label="Fiche et tracé"><p>Sélectionne une figure.</p></section></div>
+<p class="foot">Tous les astres de cet atlas sont fictifs. Les repères du monde réel portent une source. Aucun compte, réseau, suivi, achat ou génération de grille.</p></main>
+<script type="application/json" id="dataset">__DATA__</script>
+<script>
+'use strict';
+const data=JSON.parse(document.getElementById('dataset').textContent), $=i=>document.getElementById(i);
+const all=data.flatMap(c=>c.adventures.flatMap(a=>a.constellations));
+const byId=new Map(all.map(c=>[c.id,c]));
+const txt=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const term=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+let selected=null,step=10,view='figure',compare=false,comp=[];
+function option(select,val,label){const x=document.createElement('option');x.value=val;x.textContent=label;select.append(x)}
+function setAdventure(){ $('adventure').replaceChildren(); option($('adventure'),'','Toutes les aventures');
+ const ch=data.find(c=>String(c.number)===$('chapter').value);
+ const visible=ch?[ch]:data;
+ for(const c of visible)for(const a of c.adventures)option($('adventure'),a.id,(ch?'':c.key+' · ')+a.title);
+ if(ch?.adventures.length)$('adventure').value=ch.adventures[0].id;
+}
+function svg(item,n,klass=''){const g=item.figure,color=g.colors;const points=new Map(g.stars.map(p=>[p.id,p]));
+ const ink=g.segments.filter(e=>e.reveal<=n).map(e=>{const a=points.get(e.from),b=points.get(e.to);return '<line x1="'+a.x*320+'" y1="'+a.y*320+'" x2="'+b.x*320+'" y2="'+b.y*320+'"/>'}).join('');
+ const stars=g.stars.filter(p=>p.reveal<=n).map(p=>{const x=p.x*320,y=p.y*320,k=p.id===g.principal;return (k?'<circle cx="'+x+'" cy="'+y+'" r="8" fill="none" stroke="'+color.accent+'"/>':'')+'<circle cx="'+x+'" cy="'+y+'" r="'+p.size*2.15+'" fill="'+(k?color.accent:'#fff3df')+'"/>'}).join('');
+ return '<svg class="'+klass+'" viewBox="0 0 320 320" role="img" aria-label="'+txt(n===0?'Aucun tracé révélé':n===10?item.alt:'Tracé partiel, étape '+n)+'"><g stroke="'+color.ink+'" stroke-width="2.1" stroke-linecap="round">'+ink+'</g>'+stars+'</svg>';
+}
+function filtered(){
+ const a=$('adventure').value,ch=$('chapter').value,key=term($('search').value.trim()),d=$('density').value;
+ return all.filter(c=>(!a||c.adventureId===a)&&(!ch||String(c.chapter)===ch)&&
+  (!key||term([c.name,c.id,c.summary,c.star,c.adventureTitle,c.latin].join(' ')).includes(key))&&
+  (!d||(d==='dense'?c.figure.starCount>=30:c.figure.starCount<30)));
+}
+function drawTiles(){
+ const items=filtered();$('count').textContent=items.length+' constellation'+(items.length===1?'':'s')+' sur '+all.length;
+ $('tiles').innerHTML=items.map(c=>'<button type="button" class="tile" data-id="'+c.id+'" aria-pressed="'+(compare?comp.includes(c.id):selected===c.id)+'">'+svg(c,10)+'<span class="tag">'+c.id+'</span><span>'+txt(c.name)+'</span></button>').join('');
+ if(!items.length)$('tiles').textContent='Aucun résultat.';
+}
+function drawCompare(){
+ $('comparison').innerHTML=comp.map(id=>{const c=byId.get(id);return '<article class="panel">'+svg(c,10)+'<h3>'+txt(c.name)+'</h3><span class="muted">'+c.figure.starCount+' étoiles · '+c.figure.segmentCount+' segments</span></article>'}).join('');
+ $('clear').classList.toggle('hide',!comp.length);
+}
+function graph(){const c=byId.get(selected);if(!c||!$('graph'))return;
+ $('graph').innerHTML=svg(c,step,'big');$('stepLabel').textContent=step===0?'0 / 10 · aucun tracé':'Étape '+step+' / 10 · '+c.figure.stars.filter(x=>x.reveal<=step).length+' étoiles visibles';
+}
+function detail(){
+ const c=byId.get(selected);if(!c){$('panel').innerHTML='<p>Sélectionne une figure.</p>';return;}
+ const g=c.figure;
+ $('panel').innerHTML='<div class="tag">'+c.id+' · '+txt(c.adventureTitle)+'</div><h2>'+txt(c.name)+'</h2><p class="muted">'+txt(c.summary)+'</p>'+
+ '<div class="tabs"><button id="figureTab" aria-pressed="'+(view==='figure')+'">Tracé et dévoilement</button><button id="storyTab" aria-pressed="'+(view==='story')+'">Fiche complète</button></div>'+
+ (view==='figure'?'<div id="graph"></div><label><span id="stepLabel"></span><input id="step" type="range" min="0" max="10" value="'+step+'" aria-label="Étape de révélation"></label><div class="nav"><button id="zero">Avant victoire</button><button id="ten">Tracé complet</button></div>':
+ '<dl><dt>Pseudo-latin</dt><dd>'+txt(c.latin)+'</dd><dt>Nature</dt><dd>Imaginaire</dd><dt>Région fictive</dt><dd>'+txt(c.region)+'</dd><dt>Étoile principale</dt><dd>'+txt(c.star)+'</dd><dt>Tracé</dt><dd>'+g.starCount+' étoiles · '+g.segmentCount+' segments</dd></dl>'+
+ '<h3>Légende</h3><p>'+txt(c.legend)+'</p><h3>Le savais-tu ?</h3><small>'+(c.triviaType==='fact'?'Repère factuel':'Fiction')+'</small><p>'+txt(c.trivia)+'</p><h3>Anecdote</h3><small>'+(c.anecdoteType==='fact'?'Repère factuel':'Fiction')+'</small><p>'+txt(c.anecdote)+'</p><h3>Description du tracé</h3><p>'+txt(c.alt)+'</p>'+
+ (c.sources.length?'<h3>Sources</h3><ul>'+c.sources.map(s=>'<li><a href="'+txt(s.url)+'" target="_blank" rel="noopener noreferrer">'+txt(s.title)+'</a></li>').join('')+'</ul>':''));
+ $('figureTab').onclick=()=>{view='figure';detail();$('figureTab').focus()};
+ $('storyTab').onclick=()=>{view='story';detail();$('storyTab').focus()};
+ if(view==='figure'){
+ graph();$('step').oninput=e=>{step=+e.target.value;graph()};
+ for(const [id,n] of [['zero',0],['ten',10]])$(id).onclick=()=>{step=n;$('step').value=n;graph()};
+ }
+}
+function filterUpdate(){const items=filtered();if(!items.find(c=>c.id===selected)){selected=items[0]?.id;step=10;detail()}drawTiles()}
+option($('chapter'),'','Tous les chapitres');
+for(const c of data)if(c.adventures.length)option($('chapter'),String(c.number),c.number+' · '+c.title);
+$('chapter').value=String(data.find(c=>c.adventures.length)?.number??'');
+setAdventure();filterUpdate();
+$('totals').textContent=all.length+' constellations · '+data.reduce((n,c)=>n+c.adventures.length,0)+' aventures · histoires et tracés hors ligne';
+$('chapter').onchange=()=>{setAdventure();filterUpdate()};$('adventure').onchange=filterUpdate;$('search').oninput=filterUpdate;$('density').onchange=filterUpdate;
+$('tiles').onclick=e=>{const id=e.target.closest('button[data-id]')?.dataset.id;if(!id)return;
+ if(compare){comp=comp.includes(id)?comp.filter(x=>x!==id):[...comp.slice(-2),id];drawCompare();drawTiles();$('tiles').querySelector('[data-id="'+id+'"]')?.focus();return;}
+ selected=id;view='figure';step=10;detail();drawTiles();$('panel').scrollIntoView({block:'nearest'});$('figureTab').focus({preventScroll:true});};
+$('compareToggle').onclick=()=>{compare=!compare;$('compareToggle').setAttribute('aria-pressed',compare);drawTiles()};
+$('clear').onclick=()=>{comp=[];drawCompare();drawTiles();$('compareToggle').focus()};
+</script></body></html>

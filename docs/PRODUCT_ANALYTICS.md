@@ -133,6 +133,14 @@ retirement of the historical entry and production activation are not claimed.
 Onboarding impact: only the privileged administrative destination changes; no
 player rule, teaching milestone or gameplay destination changes.
 
+## Analytics unification design (#708, lot A)
+
+The [read-only cockpit audit and migration proposal](ANALYTICS_708.md) inventories
+existing tools, data sources, KPI limitations and the proposed single admin entry
+at `/admin/analytics`. It is a design proposal only: collection stays disabled
+without the existing permission provider, and no route, schema or save contract
+changes in lot A. Implementation of later lots requires separate approval.
+
 ## Administrative registered-player view
 
 The recent-player directory shows registered identities only, by key/type,
@@ -166,6 +174,104 @@ day/row limits do not limit catalogue size. Feedback captures stable identity
 in metadata and never substitutes a dormant quest's numeric ID.
 
 Issue #65 measures campaign lifetime and friction without logging cell-by-cell play.
+
+## Notifications et rétention #1036
+
+Depuis le 04/12/2026, Acquisition & engagement affiche les comptes ayant activé le rappel du Défi du jour, l’issue des rappels des 7 derniers jours et le retour à J+1, J+7 et J+30 par date d’activation, à côté d’un groupe de référence. Lecture agrégée réservée aux administrateurs, sans nouvelle collecte ni écriture. Contrat complet : [ANALYTICS_1036](ANALYTICS_1036.md).
+
+## Écrans consultés #1078
+
+Depuis le 01/12/2026, la consultation des écrans de la V2 est mesurée par compteur pour les comptes connectés, sans chronologie ni session, et affichée dans Acquisition & engagement. Contrat complet : [ANALYTICS_1078](ANALYTICS_1078.md). Cette mesure est distincte de la collecte produit publique (`lumen.analytics_events`), qui reste désactivée.
+
+## Mesure d’acquisition #708
+
+L’administration existante présente déjà les parcours, la difficulté, l’activité
+issue des reçus et la santé de synchronisation. Pour l’acquisition, les reçus
+prouvent l’enregistrement d’une victoire mais ne connaissent ni sa campagne ni
+les visiteurs de la page de découverte. Le module d’acquisition réutilise la
+table privée `lumen.analytics_events`, sans nouvelle politique, RPC, vue,
+identité, durée de conservation ou interface d’administration.
+
+| Indicateur | Signal et unité |
+| --- | --- |
+| Clics « Inviter des amis » | Événement existant `share_result` avec `share_action=invite_clicked`. Compte des clics observés, annulations comprises. Ce sous-type conserve la règle de purge à 90 jours des interactions de partage. |
+| Découverte | La page conserve son HTML statique sans télémétrie. Si les logs o2switch existants conservent la query string, compter les requêtes GET 200/304 vers `/decouvrir.html` ou `/discover.html` avec une paire UTM permise. Ce volume inclut potentiellement des aperçus de robots et des rechargements. En l’absence de ces logs, la mesure est indisponible. |
+| Ouverture du jeu | `app_opened` avec `acquisition_channel` uniquement quand le navigateur transmet le référent de découverte FR ou EN de la même origine, UTM permis inclus. Unité du rapport : session de navigateur pseudonyme et canal. |
+| Début et réussite de la quête 1 | `attempt_started` et `attempt_completed` du catalogue en mode campagne, dans la session et le canal de l’ouverture observée et dans les 30 minutes suivantes. Une réussite n’est comptée qu’après un début observé et avec `first_completion=true`. |
+
+Paires permises : `player_share/referral` (Partager un résultat),
+`player_invite/referral` (Inviter des amis), `youtube_shorts/social`,
+`instagram_reels/social` et `tiktok/social`. Le partage natif d’un résultat
+utilise la première paire, l’invitation native la deuxième (#881 Lot 1), pour
+ne pas mélanger Partager et Inviter dans le tunnel. Défier n’ajoute aucun UTM :
+quand un destinataire quitte un lien de défi (« Continuer sur Lumen » ou
+« Retour à Lumen »), le jeu reçoit ce lien de même origine en référent et
+l’ouverture porte le canal `challenge_link`, jamais l’identifiant opaque du
+défi. La tentative de défi elle-même reste hors tunnel. La copie simple garde l’URL canonique sans paramètre. Seul le
+nom de canal issu de la liste est transmis. Le référent, ses autres paramètres
+et les URLs complètes ne partent jamais dans les événements d’acquisition.
+Les liens statiques de changement de langue mènent aux URL canoniques. Une campagne arrivée sur une page puis passée par ce lien ne garde pas ses paramètres.
+L’attribution reste dans le document du jeu qui reçoit le référent, sans
+identifiant de campagne persistant, rapprochement par compte ni suivi entre
+appareils. Les débuts de défi, rejeux, autres quêtes et affichages de grille
+n’entrent pas dans le tunnel.
+
+**Lacunes et compléments #759 (21/11/2026)** :
+- défis acceptés et joués : comptés en agrégats serveur à partir des tables #18/#35 existantes (dernière requête du fichier), sans canal ni identifiant ;
+- rétention J+7 par canal : non mesurable, faute d'identifiant de campagne persistant (choix de confidentialité maintenu) ;
+- Reddit, Show HN, Mastodon : pas de paire UTM ajoutée sans décision #708, donc bilan qualitatif et logs o2switch agrégés ;
+- toutes les mesures d'événements restent soumises à l'activation de la collecte publique par le propriétaire.
+
+Plan de diffusion : [COMMUNAUTES_LUMEN.md](marketing/COMMUNAUTES_LUMEN.md).
+
+**Vue Analytics (#708, Lot C)** : la section *Acquisition & engagement* d'Analytics affiche ces agrégats via `lumen_admin_engagement(p_days)`.
+
+| KPI | Définition | Source | Unité / dénominateur | Limite |
+|---|---|---|---|---|
+| Trafic par type | Identifiants vus dans la période, priorité tests automatisés > QA > humain > non déterminé | `analytics_events` | identifiants (≠ personnes) | collecte publique désactivée : trafic consenti ou de test seulement |
+| Ouvertures / quête 1 / première réussite par canal | Même contrat que la requête manuelle ci-dessous (même session, 30 min, QA et tests exclus) | `analytics_events` | sessions avec ouverture attribuée ; activation = réussites / ouvertures, avec n | « Non mesurable » tant que la collecte est désactivée |
+| Défis créés, envoyés, acceptés, terminés, abandonnés | Défis et participations commencées dans la période | tables serveur #18/#35 | défis ; participations (taux de défis terminés) | aucune |
+| Défi du jour | Tentatives officielles commencées (une par compte et par jour), état du drapeau | `lumen_commands.daily_runs` | tentatives (taux de tentatives terminées) | masqué au public : données de recette |
+| Rétention J+1 / J+7 par canal | — | — | — | **Non mesurable** : aucun identifiant de campagne persistant |
+
+**Comparaison des versions (#708, Lot D)** : `lumen_admin_version_health(p_days)` dans *Synchronisation & incidents*.
+- Taux d'échec par version = `hydration_failed` ÷ (`hydration_ready` + `hydration_failed`) de cette version (`lumen_sync_health`), affiché avec n.
+- Le tableau indique aussi les réconciliations bloquées et les appareils dont l'outbox attend (`outbox_health`).
+- « à examiner » seulement si n ≥ 20 et taux ≥ max(2 × global, global + 5 points).
+- Version absente = « version inconnue ». Une attente n'est pas une perte. Recommandation sur la collecte publique : [ANALYTICS_COLLECTE_RECOMMANDATION](ANALYTICS_COLLECTE_RECOMMANDATION.md).
+
+[Requêtes d’agrégation en lecture seule](marketing/acquisition-agregats.sql)
+pour une connexion d’administration autorisée, sur sept jours glissants. Elles
+n’affichent aucun identifiant. Elles exigent le marquage `human`, écartent le
+trafic inconnu et excluent tout identifiant de navigateur observé aussi en QA
+ou automatisation pendant la même période. Les propriétés des événements de quête suivent la durée de conservation
+existante des événements de quête. Les clics et les ouvertures suivent la purge
+à 90 jours. Elles fournissent des volumes observés et gardent une période
+sans signal distincte d’une mesure complète à zéro. Les clics envoyés, les
+visiteurs uniques, l’ouverture depuis une installation Google Play ou le
+passage Web vers Play ne peuvent pas être déduits de ces sources. Un référent
+absent, une copie canonique, le blocage de télémétrie, un passage dans une autre
+application, un transport en échec ou un événement livré hors ordre peuvent
+faire manquer une étape. Les visites Apache et les sessions Analytics ont des
+unités différentes et ne forment pas un taux de conversion fiable.
+
+La collecte produit est toujours désactivée dans l’interface publique. Les
+indicateurs Analytics de ce lot restent indisponibles jusqu’à validation et
+fourniture explicite de l’autorisation existante. Pour la recette, utiliser
+les événements de test injectés et une connexion SQL de test, ou activer la
+collecte sur un environnement approuvé. Vérifier T1–T4 de l’[audit partage](marketing/PARTAGE_LUMEN.md#recette-après-publication),
+puis ouvrir un lien UTM en Chromium, lancer la quête 1 et la terminer dans la
+même session. Attendre un clic facultatif côté émetteur et, côté destinataire,
+une ouverture, un début et une réussite. Refaire en refusant la télémétrie et
+vérifier l’absence d’événement et le jeu toujours disponible.
+
+Défi du jour (#882, Lot 3 PR C) : aucun nouvel événement. Les vues du défi
+réutilisent `app_opened` avec `surface=daily` et `daily_action`
+(`opened`, `board_viewed`, `week_viewed`, et `chip_opened` pour la pastille d'en-tête #1003), sans `acquisition_channel`.
+Le rapport d'acquisition, qui ne compte que les ouvertures portant un canal,
+les exclut donc. Les tentatives quotidiennes gardent `attempt_mode=challenge`
+et ajoutent `daily_day` et `daily_training`. Détail :
+[DAILY_CHALLENGE §6 ter](DAILY_CHALLENGE.md).
 
 ## Identity and privacy
 - #316/#170 preparation: optional product analytics defaults to disabled. Every
@@ -211,8 +317,8 @@ Active duration comes from the attempt engine, not wall-clock tab time.
 
 ## Events
 - `attempt_started`: first real board action.
-- `attempt_run_started`: fresh campaign/replay run after Reset.
-- `attempt_reset`: closes the current run and gives `next_run_index`.
+- `attempt_run_started`: emitted by releases before #851 for the fresh run after a Reset. Since #851 (20/11/2026) a Reset continues the same run, so this event is no longer emitted; historical rows remain.
+- `attempt_reset`: the player cleared the placements; since #851 the run continues and the event carries `reset_index` (formerly `next_run_index`).
 - `attempt_completed`: successful solve.
 - `attempt_abandoned`: explicit abandon.
 - `hint_used`, `verify_used`, `guided_intervention`, `auto_marking_enabled`: assistance detail.
@@ -314,3 +420,7 @@ content or filter values. No RPC, schema, collection or aggregate changes.
 
 ### Shared Supabase auth isolation (#112)
 Lumen shares the SoldeZen Supabase project but not application membership. `lumen.users` is the source of truth for authenticated accounts that actually used Lumen; the admin directory joins `auth.users` through that registry, so SoldeZen-only accounts are excluded. Existing membership is backfilled only from Lumen-owned profile, progress, or authenticated analytics data. Google sign-in initiated by Lumen uses the canonical production return URL `https://lumen-xi-seven.vercel.app/` at both sign-in entry points.
+
+## Player health and observed versions (#708, #848 — chantier E)
+
+`lumen_admin_player_health` (one bounded read) feeds the dense player table: health is the last known state of each device, freshness is a separate column, and last activity is the last completed quest receipt. The stopped analytics collection and the oldest-device rule are no longer used for it. The Web version comes from `outbox_health.app_version`; the Android native version comes only from the launcher fragment (`native_version`). Definitions, limits and tests: [assistance chantier E](ASSISTANCE_CHANTIER_E.md#3-cockpit--santé-des-joueurs-708-tests-3-et-4).

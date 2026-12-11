@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumen · Maquettes de Mon ciel</title>
+<style>
+:root{color-scheme:dark;--accent:#ff8bdf;--alt:#9c86ff;--gold:#ffda8d;--night:#071321;--header:#101b2b;--panel:#10243e;--panel2:#0e1e33;--soft:#aabed2;--line:#32506b;--ink:#f2f7ff}
+*{box-sizing:border-box}html{height:100%;background:#030b15}body{margin:0;color:var(--ink);font:500 15px/1.35 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,select{font:inherit;color:inherit}button{cursor:pointer}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:3px}button:hover,select:hover{border-color:#8ba5c6}button[disabled]{opacity:.47;cursor:not-allowed}.phone{margin:auto;min-height:100dvh;max-width:480px;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 12%,#132641 0%,transparent 42%),var(--night);position:relative;isolation:isolate}.top{min-height:63px;padding:12px 15px;display:flex;gap:11px;align-items:center;background:var(--header);border-bottom:1px solid #253a51}.logo{height:36px;width:36px;flex-shrink:0;border-radius:10px;background:#08203a;border:1px solid #235071;display:grid;place-items:center}.logo svg{width:24px;height:24px}.titlebar{font-size:20px;font-weight:800;flex:1}.tiny{height:34px;width:34px;border-radius:50%;border:1px solid var(--line);background:#102239;text-align:center;padding:0;display:grid;place-items:center;font-size:16px}.tiny svg,.nav svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}.toolbar{display:flex;gap:7px}.main{padding:14px 14px 16px;flex:1;min-width:0}.nav{padding:5px 8px 8px;margin-top:auto;display:grid;grid-template-columns:repeat(4,1fr);background:#0b1524;border-top:1px solid #2e465d}.nav button{display:grid;justify-items:center;gap:3px;color:#a6bfd3;border:0;background:#0b1524;padding:7px 3px 4px;line-height:1;font-size:12px;min-height:44px}.nav button.current{color:var(--gold)}.nav button:not(.current){cursor:default}.nav svg{height:20px;width:20px}.label{margin:0 0 7px;letter-spacing:.13em;text-transform:uppercase;font-size:10px;font-weight:850;color:var(--accent)}.heading{font-family:Georgia,serif;font-weight:400;font-size:34px;line-height:1.07;letter-spacing:-.032em;margin:0 0 10px}.h2{font-size:18px;font-weight:800;line-height:1.12;margin:0 0 8px}.h3{font-size:15px;line-height:1.18;margin:0 0 5px;font-weight:780}.soft{color:var(--soft)}.fine{font-size:11px}.copy{font-size:13px;color:#d4e0ed;max-width:38ch;line-height:1.5;margin:6px 0 12px}.small{font-size:12px}.badge{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border:1px solid #43607c;border-radius:999px;font-size:11px;white-space:nowrap;color:#c5d7e8}.badge.gold{border-color:#a78643;color:var(--gold);background:#3a2f1e}.row{display:flex;align-items:center;gap:8px}.space{justify-content:space-between}.panel{padding:13px 14px;background:linear-gradient(145deg,#172e4a,var(--panel));border:1px solid var(--line);border-radius:16px;margin-bottom:11px}.quiet{background:var(--panel2)}.choice,.side,.secondary,.primary,.link{border:1px solid var(--line);background:#11263d;border-radius:12px;padding:9px 11px;font-weight:720;font-size:13px;min-height:41px}.primary{background:var(--accent);border-color:var(--accent);color:#141523;font-weight:850}.full{display:block;width:100%;text-align:center}.side{width:36px;min-width:36px;padding:0;font-size:23px;line-height:1}.secondary.wide,.primary.wide{width:100%;margin-top:7px;min-height:41px}.link{border:0;background:transparent;color:#bfd6ec;min-height:36px;text-decoration:underline}.chapter-link{background:#102338;border:1px solid var(--line);border-radius:11px;color:#d8e6f4;padding:7px 10px;display:flex;align-items:center;justify-content:space-between;width:100%;margin-bottom:10px;font-size:12px;text-align:left;min-height:38px}.navtrail{display:flex;gap:8px;align-items:center;margin-bottom:12px}.dots{display:flex;gap:6px;justify-content:center;margin:10px 0 0}.dot{display:block;width:7px;height:7px;border-radius:50%;background:#416280}.dot.on{background:var(--accent)}.bar{background:#203854;height:4px;border-radius:20px;margin:9px 0 5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--accent);border-radius:20px}.controls{margin-top:8px}.screen-id{border:1px solid #48627e;background:#0b172a;color:#acbdd2;font-size:9px;letter-spacing:.08em;text-transform:uppercase;padding:2px 6px;border-radius:5px;margin-left:auto;white-space:nowrap}.back{background:#102132;border:1px solid #39536c;border-radius:10px;padding:5px 9px;min-height:34px;min-width:42px}
+.list{display:grid;gap:6px;margin:11px 0}.chapter-row{display:flex;align-items:center;text-align:left;gap:9px;padding:7px 11px;width:100%;min-height:45px;border-radius:10px;background:#101f32;border:1px solid #284860;color:#dbe8f6}.chapter-row .prefix{width:23px;flex:0 0 23px;text-align:center;color:var(--row,#a3b8c8);font-weight:800;font-size:13px}.chapter-row.selected{border-color:var(--accent);background:#1b2440}.chapter-row .name{flex:1;font-size:13px;line-height:1.15;font-weight:780}.chapter-row .state{font-size:10px;color:#b8c9da;text-align:right}.chapter-row .state.done{color:#93e5dc}.chapter-row .state.master{color:var(--gold)}
+.hero{padding:16px 15px 13px;border:1px solid color-mix(in srgb,var(--accent) 45%,#294960);border-radius:18px;background:radial-gradient(ellipse at 68% 15%,color-mix(in srgb,var(--alt) 20%,transparent),transparent 60%),linear-gradient(155deg,#192942,#102135);position:relative;margin:0 0 11px;overflow:hidden}.hero.intro{min-height:419px}.hero .art{height:155px;margin-bottom:8px}.hero .heading{font-size:39px;max-width:8.5em;margin:0 0 9px}.hero .copy{margin-bottom:5px}.art svg,.large-figure svg,.tile-figure svg{width:100%;height:100%;display:block}.art-note{color:#b4c6da;font-size:11px;padding-top:6px;border-top:1px solid #3c526d;margin-top:8px}.chap-foot{margin:10px 0;display:flex;gap:7px;flex-wrap:wrap}.textsolo{text-align:center}.art-center{margin:auto}.gallery{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:9px 0 0}.thumb{display:flex;align-items:center;justify-content:center;flex-direction:column;min-height:112px;background:#102942;color:#f0f8ff;text-align:center;padding:5px;border:1px solid #406580;border-radius:12px;font-size:12px;font-weight:800}.thumb.selected{background:#122c46;border-color:var(--accent);box-shadow:0 0 18px color-mix(in srgb,var(--accent) 18%,transparent)}.thumb .tile-figure{height:59px;width:85px}.unknown{height:60px;width:100%;display:grid;place-items:center;color:#8aa7c2;font-size:24px}.tour{display:flex;align-items:center;gap:6px}.tour .gallery{flex:1;min-width:0}.motif{border:1px solid #405772;border-radius:12px;padding:11px;min-height:74px;background:#10243c}
+.quest-card{padding:13px 10px}.quest-card .row{padding:0 4px}.quest-line{margin:8px 0 3px;border-top:1px solid #2a4967;padding-top:9px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px 5px;justify-items:center}.quest{width:100%;min-width:0;min-height:43px;background:#11263d;border:1px solid #40637f;border-radius:11px;display:flex;align-items:center;justify-content:center;gap:4px;font-weight:800;font-size:12px;padding:0}.quest.qwon{background:#143748;border-color:#5ebcae}.quest.qnext{border-color:var(--accent);background:#202b4a}.quest.qlocked{border-color:#38536c;color:#939fb4;opacity:1}.quest .check{font-size:11px;color:#a6ebdf}.quest .lock{display:inline-block;width:7px;height:6px;border:1px solid #9aacc2;border-radius:1px;position:relative}.quest .lock:before{content:'';position:absolute;left:1px;bottom:4px;width:3px;height:3px;border:1px solid #9aacc2;border-bottom:none;border-radius:2px 2px 0 0}.next-quest{margin:7px 0;display:flex;max-width:100%;align-items:center;gap:8px}.lock-offer{color:#c6d6e7;font-size:12px;line-height:1.4;padding-top:10px;border-top:1px solid #304e67;margin-top:10px}.filter{color:#c5d4e3;background:#132745;border:1px solid #35516c;border-radius:999px;min-height:35px;font-size:11px;padding:5px 9px}.count{font-size:12px;color:#c6dbec}.large-figure{height:220px;max-width:310px;margin:10px auto 8px;background:radial-gradient(ellipse at center,color-mix(in srgb,var(--alt) 13%,transparent),transparent 72%);border-radius:14px;border:1px solid #294961;padding:18px}.large-figure .unknown{height:100%}.progress-input{width:100%;accent-color:var(--accent);height:34px;margin:1px 0}.factline{padding-top:8px;border-top:1px solid #33516c;font-size:12px;color:#cbdbec}.tagline{font-size:12px;margin:6px 0;color:#a9bdd4}
+.finish-art{height:222px;border:1px solid #324c68;border-radius:14px;background:radial-gradient(circle,color-mix(in srgb,var(--alt) 17%,transparent),transparent 67%);display:grid;place-items:center;margin:10px 0}.finish-art svg{width:90%;height:90%}.finish-art.mosaic{display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(2, 1fr);gap:8px;padding:12px}.finish-art.mosaic.ten{grid-template-columns:repeat(5,1fr)}
+.finish-art.mosaic.c3{background:radial-gradient(ellipse at 50% 65%,#59416d,#181d35 75%);border-top:5px solid var(--accent)}
+.finish-art.mosaic.c3 .mini-chart:nth-child(3n){border-color:#b392e0;transform:rotate(3deg)}
+.finish-art.mosaic.c3 .mini-chart:nth-child(3n+1){border-color:#c99564;transform:rotate(-3deg)}
+.finish-art.mosaic.c4{background:repeating-linear-gradient(0deg,#17263e 0 1px,#121f36 1px 9px)}
+.finish-art.mosaic.c4 .mini-chart{border-bottom:3px solid #735389}
+.finish-art.mosaic.c5{background:radial-gradient(ellipse at center,#674832,#201d32 74%);border-color:#735943}
+.finish-art.mosaic.c5 .mini-chart{border-color:#947658;background:#30293a;border-top:3px solid #be9368}
+.finish-art.mosaic.c6{background:radial-gradient(ellipse at center,#662f40,#251a31 72%);border-block:3px dotted #e99e9d}
+.finish-art.mosaic.c6 .mini-chart{border-radius:1px;border-color:#ad6d74;background:#241d2a}
+.finish-art.mosaic.c7{background:radial-gradient(circle,#286357,#112b3c 75%);border-radius:50% / 28%;padding:12px 20px}
+.finish-art.mosaic.c7 .mini-chart{border-color:#4f9e99;transform:rotate(-2deg)}
+.finish-art.mosaic.c8{background:repeating-linear-gradient(-15deg,#342737 0 14px,#432d40 14px 26px,#522f44 26px 37px)}
+.finish-art.mosaic.c8 .mini-chart:nth-child(-n+4){transform:translateY(-3px)}
+.finish-art.mosaic.c8 .mini-chart:nth-child(n+5){transform:translateY(3px);border-color:#ac7b68}
+.finish-art.mosaic.c9{background:linear-gradient(180deg,#1d294f,#3e4666 49%,#202e54 51%,#283e6b)}
+.finish-art.mosaic.c9 .mini-chart:nth-child(n+5){background:#23314c;opacity:.8;border-color:#657fb0}
+.finish-art.mosaic.c10{background:radial-gradient(circle,#463826,#111326 79%);border-color:#927b52}
+.finish-art.mosaic.c10 .mini-chart{border-radius:50% / 34%;border-color:#9c9062}
+#app[data-screen="selection"] .chapter-row{min-height:43px}#app[data-screen="selection"] .list{gap:6px}
+#app[data-screen="fin-chapitre"] .finish-art{height:191px}
+#app[data-screen="fin-chapitre"] .hero .copy{max-width:49ch;margin-bottom:4px;line-height:1.41}
+#app[data-screen="fin-chapitre"] .hero .soundnote{margin-bottom:1px}
+#app[data-screen="aventures"] .panel.locked .art{height:44px!important;margin-bottom:6px}
+#app[data-screen="aventures"] .panel.locked .lock-offer p{margin:6px 0 8px}.mini-chart{height:100%;min-width:0;padding:5px;border-radius:7px;background:#101b32;border:1px solid #415b75;display:grid;place-items:center}.mini-chart svg{width:100%;height:100%;min-height:32px}.mini-chart span{font-size:10px;color:#aabed2}.soundnote{border-top:1px solid #3b526e;padding-top:9px;font-size:11px;color:#b6cadd}.master{color:var(--gold)}.hero.master-hero{border-color:#b89141;background:radial-gradient(ellipse at 65% 3%,#775027,transparent 58%),#261d2e}.master-hero .heading{color:#fff3d4}.prototype-disclosure{font-size:11px;color:#b7c8da;line-height:1.33;margin:6px 0 0}.panel .copy:last-child{margin-bottom:0}.no-scroll-note{font-size:11px;color:#afc4db;margin:4px 0 10px}
+@media(min-height:800px){.main{padding-top:17px}.hero.intro{min-height:444px}.hero .art{height:178px}.list{gap:7px}}
+@media(max-height:730px){.main{padding-top:9px}.list{gap:4px}.chapter-row{min-height:40px}.hero .art{height:119px}.hero.intro{min-height:345px}.large-figure{height:183px}.finish-art{height:181px}.quest-line{gap:6px 5px}}
+@media(prefers-reduced-motion:no-preference){.mosaic[data-animate] .mini-chart{animation:appear .38s both;animation-delay:calc(var(--n) * .32s)}@keyframes appear{from{opacity:0;translate:0 5px}to{opacity:1;translate:0 0}}.opening-art[data-animate] svg{animation:appear .8s both}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body><div class="phone" id="app"></div>
+<script id="data" type="application/json">@@JSON@@</script>
+<script>
+'use strict';
+const data=JSON.parse(document.getElementById('data').textContent);
+const params=new URLSearchParams(location.search);
+const screens=['selection','chapitre','aventures','constellations','quetes','fiche','revelation','fin-constellation','fin-aventure','fin-chapitre','finale'];
+const chMax=Number(params.get('unlocked')||5);
+let state={screen:screens.includes(params.get('screen'))?params.get('screen'):'selection',chapter:Math.min(10,Math.max(3,Number(params.get('chapter')||4))),a:Math.min(9,Math.max(0,Number(params.get('adventure')||0))),k:0,stage:Math.min(10,Math.max(0,params.has('stage')?Number(params.get('stage')):4)),phase:Math.min(3,Number(params.get('phase')||3)),master:params.get('master')==='true',locked:params.get('locked')==='true',filter:false};
+const e=s=>String(s??'').replace(/[<>&"']/g,x=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'})[x]);
+const ch=()=>data.find(c=>c.number===state.chapter);
+const examples=()=>ch().examples[state.a]||[];
+const isLock=()=>state.locked||state.chapter>chMax||state.a>2;
+const avatar=()=>examples()[state.k]||{name:'Constellation '+(state.k+1),summary:'Accès à la première quête requis.',legend:'',latin:'',alt:'',stars:[],segments:[]};
+const names={selection:'Choix du chapitre',chapitre:'Présentation du chapitre',aventures:'Navigation aventures',constellations:'Navigation constellations',quetes:'Parcours des quêtes',fiche:'Fiche astronomique',revelation:'Révélation progressive','fin-constellation':'Fin de constellation','fin-aventure':'Fin d’aventure','fin-chapitre':'Fin de chapitre',finale:'Célébration finale'};
+const ico={
+play:'<path d="M5 3l14 9-14 9z"/>',sky:'<path d="M12 2c1 6 4 9 10 10-6 1-9 4-10 10-1-6-4-9-10-10 6-1 9-4 10-10z"/>',
+cup:'<path d="M6 4h12v5a6 6 0 01-12 0V4zM6 6H2v3c0 3 2 4 5 4m11-7h4v3c0 3-2 4-5 4m-5 2v5m-4 1h8"/>',
+people:'<circle cx="9" cy="8" r="3"/><path d="M3 21v-3a6 6 0 0112 0v3M16 5a3 3 0 010 6m2 3a5 5 0 013 4v3"/>',
+chat:'<path d="M3 4h18v13H9l-5 4v-4H3zM7 8h10M7 12h6"/>',
+sound:'<path d="M3 9h4l5-4v14l-5-4H3zM16 9l5 6m0-6l-5 6"/>',
+bell:'<path d="M4 17h16l-2-3V9a6 6 0 00-12 0v5zM10 20c1 2 3 2 4 0"/>',
+profile:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/>',
+};
+const icon=(name)=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+ico[name]+'</svg>';
+const btn=(label,action,cl='secondary',more='')=>'<button class="'+cl+'" data-act="'+e(action)+'" type="button" '+more+'>'+e(label)+'</button>';
+const row=(s,cl='')=>'<div class="row '+cl+'">'+s+'</div>';
+const panels=(s,cl='')=>'<section class="panel '+cl+'">'+s+'</section>';
+const small=(s)=>'<span class="badge">'+e(s)+'</span>';
+const dots=(n,i)=>'<div class="dots" aria-hidden="true">'+Array.from({length:n},(_,j)=>'<i class="dot '+(i===j?'on':'')+'"></i>').join('')+'</div>';
+const badge=(s)=>'<span class="badge">'+e(s)+'</span>';
+const percent=(n)=>Math.round(n)+' %';
+const goto=(s)=>{state.screen=s;render();};
+const back={
+chapitre:'selection',aventures:'chapitre',constellations:'aventures',quetes:'constellations',fiche:'quetes',revelation:'quetes','fin-constellation':'revelation','fin-aventure':'quetes','fin-chapitre':'aventures',finale:'selection'};
+const trail=(text)=>'<div class="navtrail">'+(back[state.screen]?btn('‹ Retour','back','back'):'')+
+  '<span class="tagline">'+e(text)+'</span><span class="screen-id">Maquette</span></div>';
+const label=(s)=>'<p class="label">'+e(s)+'</p>';
+const bar=(n)=>'<div class="bar" role="progressbar" aria-valuenow="'+n+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+n+'%"></i></div>';
+const options=()=>'<button class="chapter-link" data-act="selection" type="button"><b>Chapitre '+ch().number+' · '+e(ch().title)+'</b><span aria-hidden="true">⌄</span></button>';
+const frame=(content)=>'<header class="top"><div class="logo" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M12 31L18 8M12 31l20-4" stroke="#90d5ff" stroke-width="2"/><path d="M18 3l1 4 4 1-4 1-1 4-1-4-4-1 4-1zM12 25l1 4 5 1-5 2-1 5-2-5-4-1 4-2z" fill="#ffda8d"/><circle cx="32" cy="27" r="2" fill="#b9ddff"/></svg></div><div class="titlebar">Mon ciel</div><div class="toolbar" aria-label="Raccourcis affichés à titre d’aperçu">'+['chat','sound','bell','profile'].map((m,i)=>'<span class="tiny" title="'+['Support','Son coupé','Notifications','Mon espace'][i]+'">'+icon(m)+'</span>').join('')+'</div></header><main class="main">'+content+'</main><nav class="nav" aria-label="Navigation V2"><button type="button" disabled>'+icon('play')+'Jouer</button><button type="button" data-act="selection" class="current" aria-current="page">'+icon('sky')+'Mon ciel</button><button type="button" disabled>'+icon('cup')+'Défis</button><button type="button" disabled>'+icon('people')+'Social</button></nav>';
+function figure(v,n=10){
+const point=new Map(v.stars?.map(p=>[p.id,p]));
+if(n<1||!v.stars?.length)return '<div class="unknown" aria-label="Tracé caché">✦</div>';
+const l=v.segments.filter(k=>k.reveal<=n).map(k=>{const a=point.get(k.from),b=point.get(k.to);return '<line x1="'+a.x*200+'" y1="'+a.y*200+'" x2="'+b.x*200+'" y2="'+b.y*200+'"/>';}).join('');
+const p=v.stars.filter(p=>p.reveal<=n).map(p=>'<circle cx="'+p.x*200+'" cy="'+p.y*200+'" r="'+(p.id===v.principal?4.3:Math.min(2.2,p.size*1.35))+'" fill="'+(p.id===v.principal?'var(--accent)':'#fff3fc')+'"/>').join('');
+return '<svg viewBox="0 0 200 200" role="img" aria-label="'+e(n===10?v.alt:'Tracé partiellement révélé')+'"><g fill="none" stroke="var(--accent)" stroke-width="1.45" stroke-linecap="round">'+l+'</g>'+p+'</svg>';
+}
+const decorations={
+3:'M34 99 L58 74 75 82 66 103 41 110 Z M81 83 L99 61 114 75 116 96 86 103 Z M128 79 L160 59 176 69 151 82 168 104 131 103 Z M205 73 L224 74 237 101 220 122 199 106 Z M35 123 L63 124 78 146 M119 59 L113 48 129 38 M192 55 L209 47 218 55 M238 66 L250 55',
+4:'M82 34 L94 34 94 79 Q96 106 124 106 Q151 106 153 79 L153 34 165 34 165 82 Q163 108 135 118 L135 146 141 155 108 155 114 146 114 118 Q84 112 82 82 Z M63 48 Q47 67 62 92 M70 53 Q60 66 69 80 M177 48 Q192 67 179 92 M172 54 Q180 67 173 81 M46 109 L59 109 69 101 M189 109 L200 109 213 98',
+5:'M45 79 L119 55 206 71 213 125 130 151 45 131 Z M45 79 L130 91 206 71 M130 91 L130 151 M53 91 L120 103 120 124 53 114 Z M144 94 L194 78 194 106 145 121 Z M76 61 L120 44 179 52 M95 111 L104 114 110 113 M160 101 L175 96 183 97',
+6:'M39 79 L178 79 178 140 39 140 Z M39 79 L161 31 173 51 46 99 Z M67 68 L78 85 M98 56 L108 75 M130 44 L141 62 M54 110 L158 110 M54 123 L97 123 M190 87 L221 76 235 85 235 130 221 139 190 130 Z M198 98 L224 98 M198 115 L224 115',
+7:'M33 87 Q80 57 124 86 Q169 48 219 71 L224 134 Q173 110 125 140 Q79 110 30 134 Z M124 86 L125 140 M45 83 L59 71 74 74 81 64 M50 111 Q68 97 82 98 Q98 100 109 108 M150 108 Q170 97 185 97 Q201 97 213 105 M153 75 L168 80 177 73 192 74',
+8:'M119 23 L136 25 153 35 164 55 168 73 163 94 150 109 131 120 110 122 90 114 72 98 65 79 66 61 76 42 94 28 Z M118 38 L118 47 M82 64 L91 68 M151 55 L143 59 M119 98 L119 109 M120 72 L101 50 M120 72 L142 77 M50 134 L226 134 M38 145 L214 145 M57 155 L239 155',
+9:'M81 139 L81 74 Q81 38 119 35 Q154 34 157 74 L157 139 Z M92 140 L92 75 Q92 50 119 47 Q146 47 146 74 L146 139 M130 92 L136 91 M81 139 L54 154 174 154 157 139 M53 59 Q42 54 39 43 Q45 37 44 26 M174 91 Q191 72 208 81 Q215 83 221 90 M172 103 Q192 92 213 105',
+10:'M124 66 L129 79 143 84 129 90 124 105 119 91 104 84 119 79 Z M28 84 Q61 43 124 42 Q190 42 225 84 Q192 126 124 128 Q58 126 28 84 Z M124 24 L124 31 M124 137 L124 145 M188 35 L182 41 M182 126 L188 132 M66 123 L61 130 M61 42 L69 46'
+};
+function chapterArt(chapter,phase){
+const stars=[[23,48],[55,25],[79,45],[93,21],[114,30],[139,18],[164,36],[194,27],[225,36],[235,115],[33,104],[53,137],[208,124],[67,146],[195,147],[159,135],[100,143],[121,160],[232,136],[25,135]];
+return '<svg viewBox="0 0 250 168" role="img" aria-label="Motif d’ambiance du chapitre, sans silhouette de quête"><defs><radialGradient id="glow"><stop stop-color="var(--alt)" stop-opacity=".27"/><stop offset="1" stop-color="var(--alt)" stop-opacity="0"/></radialGradient></defs><ellipse cx="126" cy="84" rx="120" ry="78" fill="url(#glow)"/>'+stars.slice(0,phase===0?8:stars.length).map(([x,y],i)=>'<circle cx="'+x+'" cy="'+y+'" r="'+(i%5===0?1.6:.8)+'" fill="'+(i%4?'#dadefb':'var(--accent)')+'" opacity="'+(.43+(i%5)/10)+'"/>').join('')+(phase===0?'<path d="M121 72L124 81L133 84L124 87L121 97L118 87L109 84L118 81Z" fill="var(--accent)"/>':'<path d="'+decorations[chapter.number]+'" fill="none" stroke="var(--accent)" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>')+'</svg>';
+}
+function mosaic(chapter,phase,adventure=false){
+ const charts=adventure?(chapter.examples[state.a]||[]):chapter.adventures.map((a,i)=>chapter.examples[i]?.[0]);
+ const n=phase===0?2:phase===1?4:charts.length;
+ return '<div class="finish-art mosaic '+(adventure?'ten':'c'+chapter.number)+'" data-animate>'+charts.map((a,i)=>'<div class="mini-chart" style="--n:'+i+'">'+(i<n?(a?figure(a):chapterArt(chapter,1)):'<span>✦</span>')+'</div>').join('')+'</div>';
+}
+function finalSky(){
+ const all=['#80bfff','#b7abff',...data.map(c=>c.colors[0])];
+ const spoke=all.map((c,i)=>{const a=(i-.5)*Math.PI*2/10,b=i*Math.PI*2/10,x=125+79*Math.cos(a),y=84+60*Math.sin(a),s=125+45*Math.cos(b),z=84+35*Math.sin(b);return '<g stroke="'+c+'" color="'+c+'"><path d="M125 84L'+s+' '+z+'L'+x+' '+y+'" fill="none" stroke-opacity=".46"/><circle cx="'+x+'" cy="'+y+'" r="3" fill="currentColor"/><circle cx="'+s+'" cy="'+z+'" r="1.25" fill="currentColor"/><text x="'+(125+97*Math.cos(a))+'" y="'+(88+71*Math.sin(a))+'" stroke="none" fill="currentColor" text-anchor="middle" font-family="system-ui" font-size="9">'+(i+1)+'</text></g>';}).join('');
+ return '<svg viewBox="0 0 250 168" role="img" aria-label="Dix chapitres en orbite autour de la première étoile">'+spoke+'<ellipse cx="125" cy="84" rx="79" ry="60" fill="none" stroke="#c29855" stroke-dasharray="2 7" opacity=".58"/><path d="M125 66L129 79L143 84L129 89L125 103L121 89L107 84L121 79Z" fill="#ffe4a0"/></svg>';
+}
+function selectScreen(){
+ const prior=[{number:1,title:'Le Ciel réel',colors:['#8ccfff']},{number:2,title:'Le Ciel imaginaire',colors:['#a597ff']}];
+ return trail('Les dix chapitres')+label('Le grand ciel de Lumen')+'<h1 class="heading">Choisir un chapitre</h1><p class="copy">Chaque chapitre ouvre dix aventures et un ciel à découvrir.</p>'+
+    '<div class="list">'+[...prior,...data].map(c=>{
+      const unlocked=c.number<=chMax, active=c.number===state.chapter;
+      const label=c.number<=2?'Existant':unlocked?(active?'En cours':'Ouvert'):'Verrouillé';
+      return '<button class="chapter-row '+(active?'selected':'')+'" style="--row:'+e(c.colors[0])+'" data-act="ch:'+c.number+'" '+(c.number<3?'disabled':'')+' type="button"><span class="prefix">'+String(c.number).padStart(2,'0')+'</span><span class="name">'+e(c.title)+'</span><span class="state">'+label+'</span></button>';
+    }).join('')+'</div><p class="fine soft">Les chapitres existants restent accessibles par leur parcours habituel.</p>';
+}
+function chapterScreen(){
+ const current=ch(),lock=state.chapter>chMax;
+ return trail('Chapitre '+current.number+' / 10')+'<section class="hero intro"><div class="art opening-art" data-animate>'+chapterArt(current,state.phase)+'</div>'+label(current.eyebrow)+'<h1 class="heading">'+e(current.title)+'</h1><p class="copy">'+e(current.intro)+'</p><div class="chap-foot">'+small('10 aventures')+small('100 constellations')+small(lock?'À débloquer':'Chapitre ouvert')+'</div><p class="art-note">'+(state.phase===0?'L’ambiance s’installe. Aucun tracé de quête n’est dévoilé.':'Explore le chapitre à ton rythme. Les tracés restent masqués avant la première victoire.')+'</p></section>'+
+    btn(lock?'Voir les aventures verrouillées':'Explorer les aventures','aventures','primary full')+btn('Revoir l’introduction','replay-intro','secondary wide');
+}
+function adventureCard(){
+ const current=ch(),lock=state.locked||state.chapter>chMax||state.a>2;
+ return '<section class="hero" data-swipe="a">'+label('Aventure '+(state.a+1)+' / 10')+row(btn('‹','prev-a','side','aria-label="Aventure précédente" '+(state.a===0?'disabled':''))+'<h2 class="h2" style="flex:1;margin:0">'+e(current.adventures[state.a])+'</h2>'+btn('›','next-a','side','aria-label="Aventure suivante" '+(state.a===9?'disabled':'')),'space')+
+   bar(lock?0:14)+row('<span class="count">'+(lock?'0':'14')+' %</span>'+small((lock?'0':'14')+'/100 quêtes')+small(lock?'Verrouillée':'Accessible'),'space')+dots(10,state.a)+'</section>';
+}
+function lockedOffer(){return '<div class="lock-offer"><b>Cette aventure reste visible</b><p>Découvre son titre et ses constellations. Débloque l’accès avec Premium ou les badges requis de l’aventure précédente, selon les règles de Lumen.</p>'+btn('Voir les options Premium','info-premium','secondary full')+'</div>'}
+function adventuresScreen(){
+ const current=ch(),lock=state.locked||state.chapter>chMax||state.a>2;
+ return trail('Mon ciel · Aventures')+options()+adventureCard()+'<p class="no-scroll-note textsolo">Balaye la carte ou utilise les flèches.</p>'+
+    panels('<div class="art" style="height:143px">'+chapterArt(current,2)+'</div>'+label('Itinéraire céleste')+'<h2 class="h2">Dix constellations à découvrir</h2><p class="copy">Leurs noms restent visibles. Le tracé se révèle après la première victoire.</p>'+
+      (lock?btn('Aperçu des constellations','constellations','secondary full')+lockedOffer():btn('Voir les constellations','constellations','primary full')),lock?'quiet locked':'quiet')+(!lock?btn('Simuler une aventure verrouillée','show-locked','link full'):btn('Revenir à la version accessible','clear-lock','link full'));
+}
+function constellationTiles(){
+const list=examples(),cur=avatar(),next=list[(state.k+1)%10]||{name:'Constellation suivante'};
+return '<div class="tour" data-swipe="k">'+btn('‹','prev-k','side','aria-label="Constellation précédente" '+(state.k===0?'disabled':''))+'<div class="gallery"><button type="button" class="thumb selected" data-act="'+(isLock()?'fiche':'quetes')+'"><div class="tile-figure">'+figure(cur,isLock()?0:state.stage)+'</div>'+e(cur.name)+' <span class="fine soft">'+(isLock()?0:state.stage)+'/10</span></button><button type="button" class="thumb" data-act="next-k"><div class="unknown" aria-label="Tracé caché">✦</div>'+e(next.name)+' <span class="fine soft">À découvrir</span></button></div>'+btn('›','next-k','side','aria-label="Constellation suivante" '+(state.k===9?'disabled':''))+'</div>';
+}
+function constellationsScreen(){
+return trail('Mon ciel · Constellations')+options()+adventureCard()+row('<h2 class="h2" style="margin:0">Constellation '+(state.k+1)+' / 10</h2>'+btn(state.filter?'✓ À compléter':'À compléter','filter','filter'),'space')+constellationTiles()+
+   '<p class="no-scroll-note textsolo">Balaye la carte pour passer à la constellation suivante.</p>'+
+   panels(label('Constellation sélectionnée')+'<h2 class="h2">'+e(avatar().name)+'</h2><p class="copy">'+e(avatar().summary)+'</p>'+(isLock()?lockedOffer():btn('Voir les quêtes','quetes','primary full'))+btn('Fiche astronomique','fiche','secondary wide'),'quiet');
+}
+function questsScreen(){
+ const lock=state.locked||state.chapter>chMax||state.a>2;
+return trail('Mon ciel · Quêtes')+options()+adventureCard()+constellationTiles()+
+    panels('<div class="row space"><strong>'+e(avatar().name)+'</strong><span class="count">'+state.stage+'/10 · '+percent(state.stage*10)+'</span></div>'+
+      '<div class="row space"><span class="fine soft">10 quêtes</span>'+btn('Badges ⓘ','info-badges','link')+'</div>'+
+      '<div class="quest-line">'+Array.from({length:10},(_,i)=>'<button type="button" aria-label="Quête '+(i+1)+(i<state.stage?' gagnée':!lock&&i===state.stage?' à jouer':' verrouillée')+'" class="quest '+(i<state.stage?'qwon':!lock&&i===state.stage?'qnext':'qlocked')+'" '+(lock?'disabled':i<=state.stage?'data-act="q:'+(i+1)+'"':'disabled')+'>'+(i+1)+(i<state.stage?'<span class="check" aria-hidden="true">✓</span>':!lock&&i===state.stage?'<span class="fine" aria-hidden="true">▶</span>':'<span class="lock" aria-hidden="true"></span>')+'</button>').join('')+'</div>'+
+      btn('Fiche astronomique','fiche','secondary wide')+(lock?lockedOffer():''),'quest-card quiet');
+}
+function ficheScreen(){
+ const v=avatar();
+return trail('Fiche astronomique')+panels(label('Constellation imaginaire')+'<h1 class="heading" style="font-size:29px">'+e(v.name)+'</h1><p class="tagline">'+e(v.latin)+' · pseudo-latin fictif</p>'+
+ '<div class="large-figure">'+figure(v,isLock()?0:state.stage)+'</div>'+row(small((isLock()?0:state.stage)+'/10 étapes')+small('Ciel fictif'),'space')+
+ '<p class="copy">'+e(!isLock()&&state.stage===10?v.legend:v.summary||'Le tracé apparaît après la première quête gagnée.')+'</p>'+
+ '<p class="factline">'+(!isLock()&&state.stage===10?'Étoile principale : '+e(v.star):'Révélation suivante après la prochaine victoire. La légende complète se débloque à la dixième quête.')+'</p>'+(isLock()?'':btn('Voir la révélation','revelation','secondary full')));
+}
+function revelationScreen(){
+ const v=avatar();
+ return trail('Révélation · Démonstration')+panels(label('Une quête, plusieurs étoiles')+'<h1 class="heading" style="font-size:30px">'+e(v.name)+'</h1><div class="large-figure">'+figure(v,state.stage)+'</div>'+
+  row(btn('‹','stage-back','side','aria-label="Étape précédente"')+'<div style="text-align:center;flex:1"><strong>'+state.stage+' / 10</strong><br><span class="fine soft">Quêtes gagnées</span></div>'+btn('›','stage-next','side','aria-label="Étape suivante"'),'space')+
+  '<label for="stage" class="fine soft">Simuler la révélation</label><input id="stage" class="progress-input" type="range" min="0" max="10" value="'+state.stage+'" aria-label="Étapes de révélation">'+
+  '<p class="copy">'+(state.stage===0?'Aucun segment visible avant la première victoire.':state.stage===10?'Dernière étape : le dessin est entier, la légende complète s’ouvre.':'Ce qui est apparu reste en place. La prochaine victoire ajoutera un nouveau détail.')+'</p>'+
+  btn(state.stage===10?'Voir la fin de la constellation':'Revenir aux quêtes',state.stage===10?'fin-constellation':'quetes','primary full'));
+}
+function finaleScreen(kind){
+ const current=ch(),v=avatar(),ass=state.screen==='finale';
+ const h={'fin-constellation':'Constellation terminée','fin-aventure':'Aventure terminée','fin-chapitre':'Chapitre terminé',finale:'La Dernière Lumière'};
+ const ti={'fin-constellation':v.name,'fin-aventure':current.adventures[state.a],'fin-chapitre':current.title,finale:'Le ciel de Lumen'};
+ const x={'fin-constellation':'10 quêtes gagnées','fin-aventure':'10 constellations terminées','fin-chapitre':'10 aventures terminées',finale:'10 chapitres terminés'};
+ const next={'fin-constellation':'Quête suivante','fin-aventure':'Aventure suivante','fin-chapitre':current.next,finale:'Revenir à Mon ciel'};
+ const nextTo={'fin-constellation':'quetes','fin-aventure':'next-av-fini','fin-chapitre':current.number===10?'finale':'next-chapter',finale:'selection'};
+ return trail((ass?'Célébration finale':'Célébration')+' · Démo')+
+ '<section class="hero '+(state.master?'master-hero':'')+'">'+label(h[kind])+'<h1 class="heading" style="font-size:36px">'+e(ti[kind])+'</h1>'+
+   '<div class="row">'+small(x[kind])+(state.master?'<span class="badge gold">✦ 100 % maîtrisée</span>':'')+'</div>'+
+   (kind==='fin-constellation'?'<div class="finish-art">'+figure(v,10)+'</div>':kind==='fin-aventure'?mosaic(current,state.phase,true):ass?
+    '<div class="finish-art">'+finalSky()+'</div>':mosaic(current,state.phase))+
+ '<p class="copy">'+e(kind==='fin-constellation'?'Tu as révélé le dessin entier et gagné la légende. Les badges restent à compléter s’il en manque.':kind==='fin-aventure'?'Les dix tracés rejoignent leur aventure. Tu peux reprendre les badges sans perdre tes acquis.':ass?'Les dix chapitres se déposent autour de la première étoile. Tu peux te recueillir, relancer la scène ou retourner jouer.':current.finale)+'</p>'+
+ '<p class="soundnote">Pas d’achat. Les animations peuvent être passées ou revues.</p></section>'+
+ btn(next[kind],nextTo[kind],'primary full')+btn('Revoir la célébration','replay-finale','secondary wide')+(ass?'':btn('Plus tard · Mon ciel','selection','link full'));
+}
+function render(){
+ document.documentElement.style.setProperty('--accent',ch().colors[0]);
+ document.documentElement.style.setProperty('--alt',ch().colors[1]);
+ const funcs={selection:selectScreen,chapitre:chapterScreen,aventures:adventuresScreen,constellations:constellationsScreen,quetes:questsScreen,fiche:ficheScreen,revelation:revelationScreen};
+ const app=document.getElementById('app');
+ app.innerHTML=frame(funcs[state.screen]?funcs[state.screen]():finaleScreen(state.screen));
+ app.dataset.screen=state.screen;app.dataset.stage=state.stage;
+ document.title='Lumen · '+names[state.screen];
+}
+function move(prop,dir,max){
+ state[prop]=Math.min(max,Math.max(0,state[prop]+dir));
+ if(prop==='a'||prop==='k'){if(prop==='a'){state.k=0;state.locked=false;}state.stage=0;}
+ render();
+}
+document.getElementById('app').addEventListener('click',ev=>{
+ const b=ev.target.closest('button[data-act]');if(!b)return;
+ const t=b.dataset.act;
+ if(t.startsWith('ch:')){
+ const n=Number(t.split(':')[1]); if(n<3)return; state={...state,chapter:n,a:0,k:0,stage:0,phase:3,master:false,locked:false,filter:false};goto('chapitre');
+ }else if(t==='back'){goto(back[state.screen]||'selection');}
+ else if(t==='prev-a')move('a',-1,9);else if(t==='next-a')move('a',1,9);
+ else if(t==='prev-k')move('k',-1,9);else if(t==='next-k')move('k',1,9);
+ else if(t==='stage-back')move('stage',-1,10);else if(t==='stage-next')move('stage',1,10);
+ else if(t==='next-av-fini'){move('a',1,9);goto('aventures');}
+ else if(t==='next-chapter'){state.chapter=Math.min(10,state.chapter+1);state.a=0;state.k=0;state.stage=0;goto('chapitre');}
+ else if(t.startsWith('q:')){state.stage=Math.max(state.stage,Number(t.slice(2)));goto('revelation');}
+ else if(t==='show-locked'){state.locked=true;state.stage=0;render();}
+ else if(t==='clear-lock'){state.locked=false;render();}
+ else if(t==='filter'){state.filter=!state.filter;render();}
+ else if(t==='replay-intro'||t==='replay-finale'){const s=state.screen;state.phase=0;render();if(!matchMedia('(prefers-reduced-motion: reduce)').matches){setTimeout(()=>{if(s===state.screen){state.phase=1;render();}},750);setTimeout(()=>{if(s===state.screen){state.phase=3;render();}},1750);}else{state.phase=3;render();}}
+ else if(t==='info-premium'||t==='info-badges'){
+   const dialog=document.createElement('dialog');
+   dialog.style.cssText='max-width:min(330px,90%);border:1px solid #42627e;border-radius:16px;padding:20px;color:#f2f7ff;background:#152845';
+   dialog.innerHTML='<form method="dialog"><h2 class="h2">'+(t==='info-premium'?'Accès Premium':'Les badges')+'</h2><p class="copy">'+(t==='info-premium'?'Dans Lumen, l’offre se consulte depuis l’aventure. Cette maquette ne change aucun droit et ne permet pas d’achat.':'Les badges marquent la rapidité, le jeu sans assistance, sans erreur et la maîtrise. L’or est réservé à la maîtrise complète.')+'</p><button class="secondary full">Fermer</button></form>';
+   document.body.append(dialog);dialog.addEventListener('close',()=>dialog.remove());dialog.showModal();
+ }
+ else if(screens.includes(t))goto(t);
+});
+document.addEventListener('change',ev=>{if(ev.target.id==='stage'){const v=ev.target;state.stage=Number(v.value);render();document.getElementById('stage')?.focus();}});
+let sx=null,sy=null,sw=null;
+document.addEventListener('touchstart',ev=>{const card=ev.target.closest('[data-swipe]');if(card&&ev.touches.length===1){const p=ev.touches[0];sx=p.clientX;sy=p.clientY;sw=card.dataset.swipe;}},{passive:true});
+document.addEventListener('touchend',ev=>{if(sw&&ev.changedTouches.length){const p=ev.changedTouches[0],x=p.clientX-sx,y=p.clientY-sy;if(Math.abs(x)>46&&Math.abs(x)>Math.abs(y)*1.45)move(sw,x<0?1:-1,9);}sw=null;},{passive:true});
+render();
+</script>
+</body></html>

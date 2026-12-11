@@ -1,0 +1,212 @@
+{
+  "title": "Cauchemars",
+  "identity": "Les masses sont indiquées par des interruptions plutôt qu'un noir uniforme. Lilas orage et rose de veilleuse dessinent la menace jeune public comme un pli mal compris, qui s'ouvre durant les dernières étapes.",
+  "colors": [
+    "#AD9DFF",
+    "#FFA9BC"
+  ],
+  "constellations": [
+    {
+      "name": "Miroir des âmes",
+      "latin": "Speculum Animi",
+      "region": "Couloir du Repli",
+      "star": "Verre Dormant",
+      "summary": "Un miroir refuse de renvoyer les craintes sous la forme qu'elles prennent dans sa pièce.",
+      "visual": "Miroir haut et déformé, cadre festonné et deux profils qui s'ouvrent dans des sens opposés.",
+      "alt": "Un cadre vertical évasé à ses extrémités contient deux profils courbes. Un éclat descend au centre sans toucher le socle.",
+      "paths": "M47 10 L64 13 74 26 72 43 75 58 69 70 61 74 64 85 48 89 35 86 39 74 30 68 23 54 28 41 25 29 34 15 Z M41 23 Q35 32 41 39 L35 45 42 46 39 51 46 56 48 65 M58 25 Q65 35 57 42 L61 49 55 50 58 54 51 62 M47 10 L45 20 M51 73 L53 83",
+      "legend": "Le miroir semblait vide quand on lui demandait ce qu'il voyait. C'était un miroir ordinaire jusqu'au soir où une enfant chercha une personne qui puisse avoir peur à sa place. Derrière le verre, son profil secoua la tête puis lui fit un signe vers la poignée de la chambre. Elle ouvrit la porte. Dans le couloir, son frère attendait également qu'on lui tienne la main. Le reflet avait envoyé chacun chercher l'autre.",
+      "trivia": "Dans l'atelier des miroirs fictifs, on dessine le reflet en commençant par les mains ; le portrait prend du retard tant que les doigts serrent encore trop fort le bord.",
+      "anecdote": "Le profil droit ne s'est plus refermé depuis cet échange.",
+      "legacyName": "Miroir des âmes",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        46,
+        23
+      ]
+    },
+    {
+      "name": "Manteau qui respire",
+      "latin": "Pallium Spirans",
+      "region": "Patère du Couloir",
+      "star": "Couture Respirable",
+      "summary": "Un manteau pendu paraît prendre une longue respiration.",
+      "visual": "Cintre angulaire à centre haut, pans pendants torsadés par le souffle.",
+      "alt": "Un cintre en crochet porte deux manches étroites. Un pan de tissu s'enroule vers l'intérieur autour d'une ligne de couture.",
+      "paths": "M45 25 L44 18 Q61 16 53 9 Q45 6 42 13 M45 25 L20 37 31 39 19 67 22 77 30 74 36 58 34 82 45 91 56 85 67 89 70 61 79 74 88 69 72 38 62 35 Z M45 25 L43 48 52 60 49 75 M62 35 L58 50 52 60 M56 85 Q65 77 62 69",
+      "legend": "Une enfant compta trois respirations près de sa porte. Elle savait que le chat dormait dans la cuisine et que la fenêtre était fermée. Alors elle s'approcha du crochet, prête à courir. Sa propre écharpe s'était enroulée sous l'un des pans. En la retirant, elle sentit le poids du manteau tomber contre son épaule. Le bruit venait du bois qui pliait. Elle posa le crochet plus bas pour le rassurer, lui aussi.",
+      "trivia": "Un manteau de ce quartier imaginaire conserve un soupir chaque fois qu'on rentre mouillé. On ne remarque qu'ils s'échappent qu'en fermant les autres portes de la maison.",
+      "anecdote": "Le crochet cassé a été réutilisé pour suspendre un parapluie de poupée.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        52,
+        60
+      ]
+    },
+    {
+      "name": "Rumeur sous le lit",
+      "latin": "Susurrus Sub Lecto",
+      "region": "Pente du Parquet",
+      "star": "Petite Echarde",
+      "summary": "Un bruit loge sous les lattes mais ne sait pas monter jusqu'au matelas.",
+      "visual": "Lit de profil, couette accidentée et son en petites griffures descendantes, jamais en créature.",
+      "alt": "Un lit long sur quatre pieds abrège les dents d'une ligne ondulante ; quelques éclats se dissipent sous le matelas.",
+      "paths": "M11 70 L13 31 18 27 23 33 23 57 35 55 40 48 47 54 56 46 63 55 81 53 91 59 91 73 84 78 82 88 77 88 76 77 27 77 24 88 18 87 18 73 Z M23 64 L40 68 59 64 89 65 M37 79 L40 83 46 82 48 88 57 83 M59 77 L64 80 66 87 71 86",
+      "legend": "Le bruit ne voulait pas rester sous le lit mais il était trop petit pour atteindre le tapis. Un garçon l'entendit un soir remuer au-dessus d'une latte. Il posa par terre un livre ouvert, comme une rampe. Le matin le livre était fermé. Le soir suivant, le bruit voyageait dans une autre chambre, chaque fois que quelqu'un tournait la page qu'il avait enfin réussi à atteindre. Il s'était trouvé un endroit où faire du bruit sans surprendre personne.",
+      "trivia": "Les bruits minuscules sont pesés dans ce conte avec une balance à ressorts très large. Celui sous le lit pesait moins qu'une virgule mais était plus difficile à porter.",
+      "anecdote": "On l'entend parfois en ouvrant le livre par la fin.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        46,
+        82
+      ]
+    },
+    {
+      "name": "Ville sans poignée",
+      "latin": "Urbs Sine Ansa",
+      "region": "Impasse des Boutons",
+      "star": "Clou de Porte",
+      "summary": "Trois façades perdent leurs poignées le soir, sauf une porte au sol.",
+      "visual": "Façade étroite de ville et porte déjà couchée au premier plan.",
+      "alt": "Quatre surplombs rectangulaires dominent des portes sans point central. La seule poignée est sur une porte oblique en bas.",
+      "paths": "M9 73 L11 48 19 47 19 27 34 27 34 19 50 19 50 40 58 40 60 31 77 33 77 43 90 43 92 70 81 74 65 72 44 76 31 73 Z M23 61 L25 51 34 51 36 71 M47 74 L45 56 53 55 57 74 M72 72 L73 51 82 53 84 73 M29 83 L48 78 74 84 63 93 38 93 Z M55 84 L59 85 57 88 53 87 Z",
+      "legend": "Les façades semblaient accueillantes de loin. En approchant, la petite passante comprit que pas une porte n'avait de poignée. Elle frappa doucement et quelqu'un répondit derrière le bas du trottoir. Debout sur la vraie porte, elle n'avait pas pensé à regarder ses pieds. Elle se poussa, souleva le bois à deux mains et trouva sur la marche un voisin qui avait perdu la direction du haut. Ils remontèrent ensemble en comptant les étages à l'oreille.",
+      "trivia": "Les habitants fictifs gardent les poignées basses pendant l'heure où les rues se souviennent d'être du papier. Cela évite de déchirer les façades trop près des fenêtres.",
+      "anecdote": "Le clou principal se trouve au-dessus du voisin retourné.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        59,
+        85
+      ]
+    },
+    {
+      "name": "Patins dans la brume",
+      "latin": "Soleae Nebularum",
+      "region": "Patinoire Muette",
+      "star": "Fente de Givre",
+      "summary": "Un patin sans paire dessine une rive autour du bord de la glace.",
+      "visual": "Bottine à lacets torsadés et lame fine prolongée d'une trace ouverte.",
+      "alt": "Un patin vu de côté se prolonge en deux traits fins. Les pointes et les lacets sont marqués en zigzags.",
+      "paths": "M35 21 L54 19 61 25 58 39 63 50 77 55 Q91 55 93 63 L87 69 66 70 53 66 34 70 25 66 27 55 34 45 Z M35 31 L57 35 35 41 60 46 31 51 65 53 M31 69 L35 77 78 75 84 69 M22 76 L32 84 50 85 73 82 88 84 94 79 M51 85 Q62 92 76 91",
+      "legend": "On n'entendait plus la foule autour de la patinoire. Un enfant avait défait son lacet et laissé l'autre patin sur le banc. Il suivit sur une seule lame une ligne qui semblait s'enfoncer dans la brume. Arrivé au mur, il toucha la rambarde du bout de l'index. Le brouillard se leva assez pour qu'une main apparaisse près de lui. Quelqu'un cherchait aussi le banc ; ensemble ils n'eurent plus besoin de voir la rive.",
+      "trivia": "Le patin du conte trace souvent une ligne de plus que son compagnon. Il attend que la glace retrouve son bruit pour rentrer avant le reste des paires.",
+      "anecdote": "Le lacet externe n'a jamais été remis exactement à sa place.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        49,
+        85
+      ]
+    },
+    {
+      "name": "Pendule sans aiguilles",
+      "latin": "Horologium Caecum",
+      "region": "Vestibule des Heures Tues",
+      "star": "Moitié de Minuit",
+      "summary": "Une grande pendule bat la mesure, mais son cadran ne montre plus rien.",
+      "visual": "Pendule de parquet vue de face : fronton arrondi, cadran rond sans aiguilles, quatre repères, balancier incliné dans sa fenêtre.",
+      "alt": "Une haute pendule de parquet vue de face. Son cadran rond ne porte que quatre petits repères, sans aiguilles. Dans la fenêtre du bas, le balancier penche à droite.",
+      "paths": "M36 14 L36 52 L36 88 L30 93 L50 93 L70 93 L64 88 L64 52 L64 14 M32 14 L41 9 L50 6 L59 9 L68 14 L50 14 L32 14 M50 19 L57 21 L61 27 L62 32 L60 38 L55 43 L50 44 L45 43 L40 38 L38 32 L39 27 L43 21 Z M50 21 L50 25 M60 32 L56 32 M50 42 L50 38 M40 32 L44 32 M42 52 L58 52 L58 68 L58 84 L42 84 L42 68 Z M50 52 L52 62 L55 73 M51 73 L59 72 L60 79 L53 80 Z M36 88 L50 88 L64 88",
+      "legend": "Dans le vestibule, la pendule battait toujours, mais ses aiguilles étaient parties pendant la nuit. Personne ne savait plus s'il était trop tôt pour se lever ou trop tard pour se rendormir. La personne qui attendait le matin posa l'oreille contre le bois. Le balancier ne mentait pas : il comptait, simplement, sans rien annoncer. Alors elle compta avec lui, soixante fois, puis encore soixante. Au bout d'un moment, la fenêtre pâlit. L'heure n'était toujours écrite nulle part, mais le jour, lui, savait très bien où il en était.",
+      "trivia": "Dans ce vestibule inventé, on ne demande jamais l'heure à la pendule. On lui demande seulement si le temps passe encore. Elle répond toujours oui, d'un coup de balancier.",
+      "anecdote": "Les deux aiguilles ont été retrouvées dans le porte-parapluies, croisées comme des bras.",
+      "legacyName": "Horloge fondante",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        50,
+        32
+      ]
+    },
+    {
+      "name": "Brèche dans le dessin",
+      "latin": "Rima Chartae",
+      "region": "Atelier des Bords",
+      "star": "Plume Ajointe",
+      "summary": "Une déchirure de papier offre deux sorties au même rêve.",
+      "visual": "Feuille large déchirée sur un biais descendant, trois points de couture sans fermer l’ouverture.",
+      "alt": "Un papier large, vu de biais, est brisé en deux au milieu. Trois traits recousent les zigzags qui s’ouvrent vers le bas.",
+      "paths": "M11 28 L29 23 48 20 57 16 79 17 89 21 93 42 73 38 59 51 44 43 31 58 16 51 Z M16 51 L25 64 29 62 37 74 42 70 52 83 63 77 68 82 80 67 83 59 92 50 M44 43 L50 53 53 51 58 61 66 54 68 61 M29 62 L42 58 48 63 M62 75 L72 70 78 73 M59 51 L65 64 63 77 M79 29 L84 31 81 36",
+      "legend": "Le dessin avait été accroché trop près du radiateur. Il se déchira en plein milieu du passage, entre deux personnages qui n'avaient pas encore fini de se parler. L'un d'eux se rendit compte qu'il pouvait descendre au dos de la feuille. L'autre prit le bord opposé. Ils se retrouvèrent en marge, où personne ne leur avait dessiné de bouche. Longtemps après, le regard apprend à lire les trois traits qu'ils tracèrent ensemble.",
+      "trivia": "Une feuille dans cet atelier fictif ne perd rien quand on la coupe. En revanche elle gagne deux bords, et chacun pourra décider de la suite.",
+      "anecdote": "Le premier trait de couture cache un morceau de plume.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        53,
+        49
+      ]
+    },
+    {
+      "name": "Rideau de minuit",
+      "latin": "Velum Nocturnum",
+      "region": "Fenêtre de l'Entrée",
+      "star": "Œillet Clair",
+      "summary": "Un rideau aux plis immenses fatigue la peur au lieu de l'arrêter.",
+      "visual": "Haut asymétrique sur tringle basse, plis de rideau aux profondeurs variées.",
+      "alt": "Un rideau en pente descend de cinq anneaux. Une ouverture verticale s'incurve avec un point lumineux à sa base.",
+      "paths": "M10 22 L25 20 46 22 66 19 84 20 94 17 M17 21 L20 29 16 47 19 63 15 79 22 85 31 80 42 85 51 77 61 81 70 70 79 74 88 65 85 54 88 37 84 29 84 20 M29 20 L31 33 26 51 27 66 31 80 M44 22 L48 38 44 56 48 64 42 85 M63 20 Q73 39 62 52 Q57 62 63 72 L61 81 M76 21 L76 32 72 48",
+      "legend": "Une personne voyait derrière le rideau une forme de la taille de toute la fenêtre. Elle hésita si longtemps à l'ouvrir que la peur elle-même finit par bâiller. Une fois la tringle sur le sol, il ne resta rien que cinq anneaux et une nappe de tissu. La personne accrocha le rideau au soleil le lendemain. Dans chaque pli, elle trouva un reflet et put choisir celui qui serait sa nouvelle fenêtre.",
+      "trivia": "Les fenêtres du récit acceptent d'être remplacées par un seul pli, à condition de le plier vers le jour. Un pli tourné vers l'intérieur ne voit que des murs.",
+      "anecdote": "L'un des anneaux a gardé le bruit du rideau qui a lâché.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        61,
+        81
+      ]
+    },
+    {
+      "name": "Chaise au bout du couloir",
+      "latin": "Sella Ad Finem",
+      "region": "Cul-de-sac de la Veille",
+      "star": "Cannelure Forte",
+      "summary": "Une chaise dépareillée attend qu'on s'assoie pour faire une pause.",
+      "visual": "Siège très étroit, dossier haut en barreaux et pieds de longueurs jouées.",
+      "alt": "Une chaise de trois quarts montre un dossier étroit et trois traverses. Le pied gauche se décale nettement.",
+      "paths": "M31 49 L25 19 29 12 53 15 63 10 67 18 68 44 79 56 75 63 73 85 67 89 63 82 63 69 49 72 45 91 39 93 35 87 35 68 23 64 20 56 Z M31 49 L43 51 66 45 M29 20 L46 24 66 19 M33 29 L39 41 M45 28 L49 40 M58 26 L58 38 M23 56 L40 60 56 58 79 56",
+      "legend": "La chaise attendait au fond d'un couloir où personne n'aimait s'avancer. Un soir, quelqu'un lui apporta un roman pour occuper l'attente. La lecture demanda de passer par des pages qui n'allaient pas droit au but. De temps en temps, la chaise faisait craquer son pied court. L'enfant lut jusqu'au matin et, à la dernière phrase, comprit que les coins sombres du couloir n'avaient rien fait d'autre que rester assis avec lui.",
+      "trivia": "Dans le bâtiment imaginaire, les chaises choisissent les lecteurs qui acceptent un pied plus court. Pour aller vite, il faut passer debout, mais on n'entendra pas toute l'histoire.",
+      "anecdote": "Le pied principal a pris la forme d'un coin de page.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        45,
+        91
+      ]
+    },
+    {
+      "name": "Sifflet du train perdu",
+      "latin": "Sibilus Errans",
+      "region": "Quai de Dernier Retour",
+      "star": "Trou d'Alerte",
+      "summary": "Un sifflet isolé aide à retrouver la rame qu'on croyait partie.",
+      "visual": "Sifflet en trapèze profilé, anneau brisé et vagues de son vers la gauche.",
+      "alt": "Un sifflet incliné possède un anneau rond à deux traits et une ouverture en losange. Des courbes vers la gauche figurent le son.",
+      "paths": "M27 62 L42 47 59 37 66 25 78 30 89 44 89 56 76 69 64 70 52 67 45 75 34 74 Z M49 54 L57 46 68 50 59 60 Z M79 29 Q89 17 96 24 Q100 32 89 44 M27 62 Q20 68 11 67 M31 52 Q21 54 15 47 M38 46 Q30 40 28 32",
+      "legend": "Quand le train passa sans s'arrêter, un enfant eut d'abord honte d'avoir quitté son siège. Il longea le quai jusqu'au casier des objets perdus, où dormait un petit sifflet. Son appel ne ramena pas le train : il donna aux personnes qui le cherchaient une direction. Trois voix se répondirent au bout de la station. On rentra en prenant le suivant, et le sifflet resta au casier pour ceux qui auraient besoin d'un détour.",
+      "trivia": "Les garde-quais du conte comptent les réponses, et non les départs. Le dernier sifflet de la nuit permet surtout de signaler qu'une personne attend encore une autre personne.",
+      "anecdote": "Le trou d'alerte porte la trace en biais d'une petite dent.",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        63,
+        50
+      ]
+    }
+  ]
+}

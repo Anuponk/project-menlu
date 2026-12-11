@@ -45,7 +45,7 @@ additionalTests.push(
  "Onboarding : les jalons de badges suivent l’éligibilité réelle",
  "Badges : Sans erreur exige zéro assistance et zéro erreur confirmée",
  "Badges : Maîtrise exige les trois badges sur le même essai",
- "Tentative : reset campagne garde attemptId mais réinitialise chrono, aide et erreur",
+ "Tentative : reset campagne garde la tentative, le chrono, les aides et les erreurs (#36, #851)",
  "Tentative : reset défi reste one-shot",
  "UI badges : Mon ciel et les règles affichent Sans erreur",
  "Sans erreur : l’état d’erreur reste invisible pendant la partie",
@@ -62,6 +62,10 @@ const fluidRenames=new Map([
  ["Apprentissage : Rapidité est introduit exactement à la quête 3","Apprentissage : les badges ne bloquent pas la quête 3"]
 ]);
 for(let i=0;i<additionalTests.length;i++)additionalTests[i]=fluidRenames.get(additionalTests[i])||additionalTests[i];
+// #1115 lot 7: the dead V1 sky tour left with its three learning cases (no
+// learning step opens Mon ciel any more; V2 has no guided sky tour).
+const retiredSkyTour=new Set(["Apprentissage : après la quête 2 Mon ciel propose une visite contextuelle","Apprentissage : le ciel reste une action volontaire après la quête 2","Apprentissage : le ciel est expliqué zone par zone"]);
+for(let i=additionalTests.length-1;i>=0;i--)if(retiredSkyTour.has(additionalTests[i]))additionalTests.splice(i,1);
 assert.equal(originalTests.length,66);
 assert.equal(tests.length,originalTests.length+additionalTests.length);
 const intentionalRenames=new Map([["PWA : installation proposée seulement après 3 quêtes","PWA : proposition différée après le parcours d'accueil"],["PWA : le mode standalone empêche de reproposer l’installation","PWA : une installation existante bloque la proposition"],["Tutoriel joué : quêtes 1 et 2 n’enseignent que les Gardiens","Apprentissage : les deux premières quêtes guident les actions réelles"],["Tutoriel joué : le glisser des exclusions est bloqué pendant le scénario","Apprentissage : le glissé utilise le plateau normal dans les étapes autorisées"],["Indice : bouton Revoir la quête présent","Indice : fermeture contextuelle remplace Revoir la quête"],["Tutoriel joué : Marquage auto verrouillée sur les deux premières quêtes","Tutoriel joué : Marquage auto verrouillé pendant les cinq premières quêtes"]]);
@@ -69,6 +73,9 @@ intentionalRenames.set("Campagne : 100 quêtes réparties sur 12 constellations"
 intentionalRenames.set("Campagne : le ciel contient exactement 150 étoiles","Campagne : les récompenses couvrent toutes les étoiles du catalogue");
 intentionalRenames.set("Tutoriel joué : Marquage auto verrouillée sur les deux premières quêtes","Tutoriel joué : le marquage reste manuel à toutes les étapes");
 intentionalRenames.set("Tip exclusions : apparaît au premier arrêt de le Marquage auto","Marquage retiré : une ancienne commande ne peut pas le réactiver");
+// #779/#759 replaces the old player-derived URL and restores a real result action.
+intentionalRenames.set("Partage : le résultat contient un lien de parrainage traçable","Partage : le lien public mène à la découverte de Lumen");
+intentionalRenames.set("Partage : une carte image est générée quand le téléphone le permet","Partage : victoire et défi ont des actions distinctes");
 const normalizedTests=tests.filter(label=>!additionalTests.includes(label)).map(label=>[...intentionalRenames].find(([,next])=>next===label)?.[0]||label);
 assert.deepEqual(normalizedTests,originalTests,'Regression cases removed or renamed');
 assert.deepEqual(tests.filter(label=>additionalTests.includes(label)).sort(),[...additionalTests].sort(),'UX regression cases missing');

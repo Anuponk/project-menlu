@@ -1,0 +1,230 @@
+{
+  "title": "Océanie",
+  "identity": "Écume pâle, jade limpide et indigo de navigation. On alterne coques minces, formes littorales courbes et profils animaux plus compacts. Les voyages inventés ne reproduisent pas les itinéraires ni les savoirs réservés de communautés réelles.",
+  "colors": [
+    "#6BEDD7",
+    "#D2F5EF"
+  ],
+  "constellations": [
+    {
+      "name": "Le Koala de la fourche haute",
+      "latin": "Dormitor Eucalypti",
+      "summary": "Un petit dormeur serre son arbre et garde le nez tourné vers le vent.",
+      "visual": "Koala de profil agrippé à un tronc droit, grandes oreilles rondes et gros nez, sous une branche aux feuilles longues.",
+      "region": "Bosquet des Feuilles Lentes",
+      "star": "Truffe-Grise",
+      "legend": "Un koala avait choisi la fourche la plus haute de la forêt, parce que le vent y arrivait avant les autres. Chaque soir, il goûtait quelques feuilles et se rendormait sans se presser. Une chouette lui demanda comment il choisissait les bonnes. Il répondit qu'il ne les regardait pas : il les reniflait, et celles qui sentaient trop fort restaient sur la branche. La chouette essaya à son tour, ne sentit rien du tout et repartit en riant. Le koala s'endormit avant elle, le nez encore tourné vers le vent.",
+      "trivia": "Le koala ne mange que les feuilles de certaines espèces d'eucalyptus. Très riches en fibres, elles sont digérées avec l'aide d'un cæcum particulièrement long, une partie de son gros intestin.",
+      "anecdote": "La chouette qui essaie à son tour de renifler les feuilles est une invention de la légende.",
+      "alt": "Un koala de profil agrippé à un tronc, grandes oreilles rondes et gros nez, sous une branche aux longues feuilles.",
+      "paths": "M 38 23 Q 38 10 51 10 Q 64 10 64 23 Q 64 36 51 36 Q 38 36 38 23 M 41 15 Q 27 18 25 8 Q 25 -1 35 0 Q 44 2 44 12 M 58 12 Q 58 2 67 0 Q 77 -1 77 8 Q 75 18 61 15 M 47 18 Q 51 13 55 18 Q 57 27 51 29 Q 45 27 47 18 M 44 34 Q 26 43 28 65 Q 31 87 54 89 Q 70 89 76 79 M 57 41 Q 68 45 79 42 M 55 65 Q 67 69 79 67 M 79 4 L 81 100 M 80 30 Q 90 22 99 12 M 88 24 Q 94 32 92 43 Q 86 34 88 24 M 96 16 Q 101 24 100 34 Q 94 26 96 16",
+      "sources": [
+        {
+          "title": "Australian Museum : Koala",
+          "url": "https://australian.museum/learn/animals/mammals/koala/"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "focus": [
+        51,
+        18
+      ]
+    },
+    {
+      "name": "Le Corail aux fenêtres bleues",
+      "latin": "Corallium Fenestra",
+      "summary": "Un petit récif fait de la place à un poisson pressé.",
+      "visual": "Couronne de branches de corail à espacements délibérés.",
+      "region": "Jardin des Fenêtres d’Eau",
+      "star": "Bouton-Rosé",
+      "legend": "Un petit poisson croisa une branche qui le poursuivait partout où il voulait passer. Il pensa d'abord que le corail se moquait de sa vitesse. Quand il ralentit, il s'aperçut que la branche ne bougeait pas : loin derrière elle, son ombre le suivant dans l'eau donnait l'illusion de courir. Le poisson traversa alors une fenêtre entre deux branches et invita l'ombre à en emprunter une autre. Le soir, le récif avait toujours le même dessin, mais le poisson connaissait deux chemins.",
+      "trivia": "La Grande Barrière de corail, au large de l’Australie, est protégée au titre du patrimoine mondial. Le petit récif du dessin n’est rattaché à aucun emplacement précis.",
+      "anecdote": "Dans la légende, le poisson continue de laisser assez de place à son ombre lorsqu'il dessine une carte.",
+      "alt": "Plusieurs branches de corail bifurquent, ménageant une ouverture centrale traversée par un poisson.",
+      "paths": "M 49 91 48 77 43 67 34 61 24 61 11 53 M 24 61 19 49 11 44 M 34 61 32 49 25 42 23 30 M 48 77 57 69 64 58 76 56 85 48 92 48 M 64 58 61 49 63 39 61 34 M 76 56 80 66 91 64 M 43 67 47 58 43 50 45 38 41 30 43 16 M 45 38 51 32 52 24 M 54 46 58 43 61 44 58 47 Z M 8 91 25 87 43 91 65 88 90 90",
+      "sources": [
+        {
+          "title": "UNESCO : Grande Barrière de corail",
+          "url": "https://whc.unesco.org/fr/list/154/"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "focus": [
+        43,
+        16
+      ]
+    },
+    {
+      "name": "Le Kiwi et la plume de nuit",
+      "latin": "Apteryx Noctis",
+      "summary": "Un petit oiseau transporte une ombre beaucoup plus grande que lui.",
+      "visual": "Volumétrie du kiwi au dos rond, bec long et deux pieds larges.",
+      "region": "Fourré des Pas Feutrés",
+      "star": "Bec-de-Nuit",
+      "legend": "Le kiwi rentrait au fourré avec une plume trouvée sur le chemin. Elle était si grande que son ombre lui donnait une silhouette de géant. En entendant un froissement, les voisins se cachèrent tous avant de découvrir le petit oiseau. Celui-ci n'était pas vexé. Il posa la plume devant son logis et attendit que l'ombre se retire jusqu'à son bec. Le lendemain, ses voisins lui prêtèrent une autre plume ; cette fois, ils voulaient voir jusqu'où son ombre pourrait leur montrer le sentier.",
+      "trivia": "Le kiwi de cette légende transporte une plume pour jouer avec les tailles. Son corps arrondi et son bec fin restent visibles même lorsque l'ombre de la plume se confond avec le sentier.",
+      "anecdote": "Le kiwi du récit préfère une plume qui a déjà fait au moins deux voyages.",
+      "alt": "Oiseau trapu et sans grandes ailes visibles, deux pieds courts, long bec abaissé.",
+      "paths": "M 10 63 18 48 28 39 42 35 56 39 64 46 68 40 76 39 84 44 96 49 84 52 76 50 67 55 64 68 57 75 41 78 28 75 16 69 Z M 36 76 32 85 27 88 40 88 M 57 75 59 82 68 85 57 85 M 76 44 78 45 M 18 31 Q 23 18 33 10 Q 43 19 40 28 L 34 35 29 38 M 26 39 32 27 33 18",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        84,
+        44
+      ]
+    },
+    {
+      "name": "La Fougère à spirale ouverte",
+      "latin": "Filix Reserata",
+      "summary": "Une jeune fougère déroule une boucle et garde le dernier tour.",
+      "visual": "Spirale serrée au sommet, trois paires de folioles en dessous.",
+      "region": "Vallon de la Crosse Souple",
+      "star": "Fil-de-Crosse",
+      "legend": "Le jardinier voulut pousser du doigt le bout de la fougère encore roulée. Il le tira un peu, vit que la spirale perdait son équilibre, puis la reposa. La nuit suivante, il accrocha une petite lanterne au-dessus du sentier. La fougère se déroula d'elle-même, sans jamais atteindre la lampe. Il comprit qu'il n'avait pas besoin de lui donner une destination : l'éclairage suffisait à montrer la place qu'elle avait pour s'ouvrir. À la fin du printemps, un petit escargot dormit dans le dernier tour de la spirale.",
+      "trivia": "Dans ce vallon fictif, le dernier tour de la fronde reste en place pour accueillir son visiteur. La spirale n'est ni un emblème ni un motif emprunté.",
+      "anecdote": "Le jardinier du conte allume la lanterne derrière lui pour éviter de réveiller l'escargot.",
+      "alt": "Fronde dressée, sommet en spirale et petites folioles alternées de plus en plus larges.",
+      "paths": "M 32 95 39 82 43 67 48 54 55 45 Q 70 36 73 25 Q 73 12 61 10 Q 48 7 43 18 Q 40 28 49 33 Q 59 37 63 27 Q 65 21 59 19 L 54 22 M 39 82 26 77 15 64 26 67 40 76 M 43 67 32 59 27 50 40 56 46 63 M 43 67 60 61 74 62 64 68 46 72 M 50 52 63 47 75 49 67 55 53 56",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        54,
+        22
+      ]
+    },
+    {
+      "name": "Le Veilleur de l'îlot de pierre",
+      "latin": "Custos Lapideus",
+      "summary": "Un bloc de pierre veille sur la ligne de mer sans bouger.",
+      "visual": "Silhouette de pierre massive, front long et base courte, sans portrait réaliste.",
+      "region": "Îlot des Profils Lents",
+      "star": "Frange-de-Roche",
+      "legend": "Le veilleur fut taillé à la lisière d'une falaise imaginaire avec une bouche qui ne pouvait pas parler. Tous les matins, il regardait la mer et tous les soirs il se demandait si elle avait changé. Une fois, il se concentra non sur les vagues, mais sur le petit espace sans bruit juste avant qu'elles arrivent. Il y trouva une réponse. Quand des enfants lui demandèrent plus tard ce qu'il observait, ils virent que son regard ne pointait ni en mer ni vers eux, mais exactement entre les deux.",
+      "trivia": "À Rapa Nui, le parc national protège notamment des moai, grandes sculptures en pierre de l’île. Le Veilleur du jeu ne reproduit aucune sculpture particulière.",
+      "anecdote": "L'intervalle de silence que le veilleur recherche est une invention narrative, pas une explication de la fonction des moai.",
+      "alt": "Grand profil de pierre au nez anguleux, socle très bas et deux lignes de niveau marin.",
+      "paths": "M 30 85 30 72 35 70 34 55 33 38 34 19 45 15 63 18 70 26 72 37 69 42 75 52 68 57 65 57 68 66 63 72 65 84 Z M 40 45 50 42 62 45 M 46 65 54 63 62 65 M 29 84 18 85 16 90 79 90 78 86 66 84 M 7 77 17 76 24 78 M 76 78 86 77 94 79",
+      "sources": [
+        {
+          "title": "UNESCO : parc national de Rapa Nui",
+          "url": "https://whc.unesco.org/en/list/715/"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "focus": [
+        45,
+        15
+      ]
+    },
+    {
+      "name": "Le Fjord de la barque-écho",
+      "latin": "Sinus Resonans",
+      "summary": "Une barque glisse entre deux murs qui ne répondent pas en même temps.",
+      "visual": "Deux massifs coupés en falaises, barque minuscule au tiers inférieur.",
+      "region": "Rio des Deux Voix",
+      "star": "Case-du-Sillon",
+      "legend": "La barque chanta un seul mot entre les deux parois. D'un côté, la montagne répondit aussitôt ; de l'autre, la voix mit le temps de faire cinq petits détours. À la deuxième tentative, la barque laissa entre les deux réponses assez d'espace pour entendre une troisième voix. Ce n'était pas une montagne mais un tout petit oiseau qui avait pris son élan au pied de la falaise. La barque comprit alors que le fjord ne renvoyait pas toujours ce qu'on lui avait donné.",
+      "trivia": "Dans ce fjord imaginaire, les réponses de l'écho sont traitées comme des voix distinctes. Les falaises et le chenal servent de scène à cette rencontre, pas de carte.",
+      "anecdote": "La barque fictive garde dans sa coque le premier mot qu'une falaise n'a pas renvoyé.",
+      "alt": "Deux falaises très hautes bordent un chenal étroit ; une mince barque laisse un trait d'eau.",
+      "paths": "M 4 28 12 22 17 13 23 16 29 31 37 43 39 60 44 69 M 4 59 19 56 28 59 33 68 44 69 M 95 16 87 29 80 22 73 29 69 46 63 62 52 69 M 96 56 84 50 77 52 70 60 66 71 52 69 M 27 83 45 81 56 79 71 78 M 39 76 48 77 57 73 54 78 47 80 41 79 Z M 31 88 47 90 63 86 78 85",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        48,
+        77
+      ]
+    },
+    {
+      "name": "L'Ornithorynque des petits remous",
+      "latin": "Ornithorhynchus Undulans",
+      "summary": "Une grande queue plate écoute l'eau derrière elle.",
+      "visual": "Ornithorynque vu de dessus, queue oblongue et bec arrondi.",
+      "region": "Bras de l’Eau Pensive",
+      "star": "Palette-du-Bec",
+      "legend": "L'ornithorynque trouva une question écrite dans l'eau derrière lui. Il se retourna trop vivement et effaça toutes les petites vagues. Alors il avança à rebours, aussi délicatement que si sa queue était un doigt posé sur une page. Les vagues revinrent vers lui ligne après ligne. Quand il eut enfin compris la question, il répondit avec un remous à peine plus grand. Une grenouille qui l'observait ne vit ni l'échange ni son sens ; elle remarqua seulement qu'il se mit soudain à sourire de tout son bec.",
+      "trivia": "Le texte écrit en remous est une invention. Le dessin sépare nettement la queue plate du bec large pour qu'on ne confonde pas les deux extrémités de l'animal.",
+      "anecdote": "Dans le récit, la grenouille lit ses propres remous de travers et reçoit donc un tout autre message.",
+      "alt": "Animal de dessus : long corps souple, queue large, quatre pattes ouvertes et grand bec bas.",
+      "paths": "M 30 60 18 58 10 52 11 46 17 39 33 38 44 33 58 34 73 38 82 37 90 41 95 48 91 54 77 57 73 64 60 70 45 70 34 64 Z M 42 36 40 24 32 19 31 16 43 17 51 32 M 63 36 68 25 77 24 73 34 M 43 67 39 78 30 84 39 87 49 71 M 63 68 67 78 78 82 77 74 73 62 M 77 44 82 43 M 77 52 83 53 M 18 62 24 66 34 68",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        95,
+        48
+      ]
+    },
+    {
+      "name": "Le Balancier des étoiles basses",
+      "latin": "Trabs Stellarum",
+      "summary": "Une pirogue s'appuie sur le poids minuscule de son balancier.",
+      "visual": "Pirogue à balancier vue à trois quarts, traverses asymétriques.",
+      "region": "Passe des Étoiles Basses",
+      "star": "Traverse-Légère",
+      "legend": "Une pirogue avança contre le vent jusqu'à une passe où les étoiles paraissaient tout près de l'eau. Sa passagère voulut en prendre une et déplaça tout son poids d'un seul bord. Le balancier s'enfonça doucement jusqu'à la lumière. Rien ne fut cueilli ; l'étoile continua de briller juste sous le flotteur. La passagère s'assit de nouveau au milieu. À son retour, elle raconta que rester en équilibre n'était pas refuser de se pencher, mais savoir quel appui répondrait.",
+      "trivia": "La navigation de cette pirogue relève de la fiction. Le dessin montre le principe visuel d’un flotteur latéral sans reconstituer une embarcation ni savoir nautique d’une communauté particulière.",
+      "anecdote": "Dans le récit, l'étoile qui sert d'appui ne bouge pas, même lorsque la mer paraît le faire.",
+      "alt": "Coque fuselée et flotteur séparé reliés par deux longues traverses ; petite traînée dans l'eau.",
+      "paths": "M 11 61 23 63 37 64 61 59 78 53 93 47 88 58 69 66 45 72 27 73 15 68 Z M 32 65 30 47 28 31 37 26 M 63 60 62 40 60 25 67 20 M 18 33 30 30 53 25 69 20 79 19 73 25 55 30 36 35 23 37 Z M 37 64 50 60 54 58 46 56 39 57 Z M 14 82 29 83 48 79 M 55 77 68 75 82 69",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        30,
+        30
+      ]
+    },
+    {
+      "name": "Les Dômes aux rayures de miel",
+      "latin": "Tholi Mellitae",
+      "summary": "Des collines gardent les couleurs que le vent leur laisse.",
+      "visual": "Trois dômes bas arrondis aux rayures disjointes et vallons serrés.",
+      "region": "Vallon du Vent Mielleux",
+      "star": "Rayure-d’Ambre",
+      "legend": "Un vent mal organisé déposait toutes les couleurs au même endroit entre deux vallons. Une rainette lui demanda d'essayer plusieurs bandes fines au lieu d'une seule grande. De loin, les collines prirent des couleurs nouvelles ; de près, on pouvait suivre avec le doigt la place où chaque souffle s'était arrêté. La rainette trouva une bande inachevée et n'en dit rien. Elle s'y installe tous les soirs pour écouter l'unique couleur que le vent a choisi de ne pas déposer.",
+      "trivia": "Le parc national de Purnululu, en Australie, protège les dômes de grès rayés de la chaîne des Bungle Bungle. La peinture par le vent est une invention.",
+      "anecdote": "La rainette de la légende n'aime que la bande restée blanche, afin de ne pas tacher ses pieds.",
+      "alt": "Trois dômes de grès bas de hauteur inégale ; plusieurs arcs intérieurs en suivent les bosses.",
+      "paths": "M 5 79 Q 9 50 20 38 Q 31 22 42 40 L 49 56 M 34 76 Q 39 53 50 43 Q 59 36 66 50 L 74 67 M 65 78 Q 72 52 82 49 Q 91 48 96 75 M 10 66 Q 25 59 43 65 M 11 58 Q 29 49 39 53 M 17 48 Q 28 40 36 44 M 42 58 Q 57 51 66 56 M 39 67 Q 58 61 70 65 M 72 67 Q 84 59 93 67 M 8 80 24 81 43 79 66 80 91 79",
+      "sources": [
+        {
+          "title": "UNESCO : parc national de Purnululu",
+          "url": "https://whc.unesco.org/en/list/1094/"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "focus": [
+        50,
+        43
+      ]
+    },
+    {
+      "name": "Le Bénitier qui bâille",
+      "latin": "Tridacna Hiatus",
+      "summary": "Une coquille garde au bord de ses plis le reste d'un bâillement.",
+      "visual": "Grande coquille dentelée, profond espace libre et langue dessinée par un pli.",
+      "region": "Tombant des Grands Plis",
+      "star": "Charnière-de-Jade",
+      "legend": "Le bénitier ouvrit sa coquille au moment où le jour renonçait à entrer dans l'eau. Son bâillement fut si large que deux rayons en franchirent la première dentelle, puis s'immobilisèrent juste au-dessus de la charnière. Un petit poisson passa entre eux ; ils se séparèrent sans jamais toucher les bords. Le bénitier, qui essayait de s'endormir, les laissa faire. Au matin, ses plis ne contenaient plus qu'un peu de lumière, assez pour montrer un endroit où l'eau ne voulait jamais cesser de respirer.",
+      "trivia": "Les deux traits à l'intérieur de la coquille représentent des rayons dans le conte. Ils ne sont pas un détail anatomique du bénitier qui a inspiré la silhouette.",
+      "anecdote": "Le poisson de la légende emprunte la même ouverture que la lumière pour ne pas réveiller la coquille.",
+      "alt": "Mollusque à deux valves ondulées, charnière inclinée, large ouverture et plis rayonnants.",
+      "paths": "M 12 58 17 49 18 42 27 43 31 36 41 41 47 33 55 40 63 31 71 37 77 30 84 38 94 38 95 47 92 53 82 55 86 62 76 63 74 71 62 68 58 77 47 73 40 81 30 75 23 76 24 69 16 66 Z M 16 64 Q 37 56 52 57 Q 72 56 91 48 M 25 68 35 63 38 58 M 41 73 46 67 49 58 M 59 68 61 63 63 56 M 71 62 72 58 76 55 M 30 56 32 47 M 55 55 59 45 M 69 53 75 43",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        16,
+        64
+      ]
+    }
+  ]
+}

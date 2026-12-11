@@ -1,0 +1,23 @@
+{
+  "title": "Amérique du Nord",
+  "identity": "Bleu rivière, vert cèdre puis une pointe de terre rouge aux horizons ouverts. Les lignes fortes prennent souvent tout l'écran : vallées qui s'ouvrent, colonnes et profils décentrés. Les sources réelles disent où regarder, pas comment inventer des peuples.",
+  "colors": [
+    "#69DBCA",
+    "#F2A67E"
+  ],
+  "constellations": [
+    "C07-A04-K01",
+    "C07-A04-K02",
+    "C07-A04-K03",
+    "C07-A04-K04",
+    "C07-A04-K05",
+    "C07-A04-K06",
+    "C07-A04-K07",
+    "C07-A04-K08",
+    "C07-A04-K09",
+    "C07-A04-K10"
+  ],
+  "id": "C07-A04",
+  "order": 4,
+  "playOrder": 4
+}

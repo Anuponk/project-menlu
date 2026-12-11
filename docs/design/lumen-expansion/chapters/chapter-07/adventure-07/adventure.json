@@ -1,0 +1,23 @@
+{
+  "title": "Régions polaires",
+  "identity": "Vert d’aurore sur blanc bleuté et presque toute la place laissée au noir. La limite eau-air est volontairement visible dans les dessins concernés ; les cinq repères arctiques et les cinq repères antarctiques du parcours ne sont pas présentés comme une carte.",
+  "colors": [
+    "#85F4DA",
+    "#ADCAFF"
+  ],
+  "constellations": [
+    "C07-A07-K01",
+    "C07-A07-K02",
+    "C07-A07-K03",
+    "C07-A07-K04",
+    "C07-A07-K05",
+    "C07-A07-K06",
+    "C07-A07-K07",
+    "C07-A07-K08",
+    "C07-A07-K09",
+    "C07-A07-K10"
+  ],
+  "id": "C07-A07",
+  "order": 7,
+  "playOrder": 7
+}

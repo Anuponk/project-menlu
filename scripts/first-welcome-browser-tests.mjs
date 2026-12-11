@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import {connectBrowser,navigateAndWait} from './cdp-client.mjs';
+import {connectBrowser,navigateAndWait,acknowledgeLearningMilestones} from './cdp-client.mjs';
 const {send,evaluate,errors}=await connectBrowser();
 const url=process.env.LUMEN_TEST_URL||'http://127.0.0.1:8000/';
 const output=process.argv[2],results=[];
@@ -36,6 +36,63 @@ try{
  assert.equal(await evaluate('document.activeElement.id'),'learningCoachNext');
  results.push('fresh welcome → direct real learning board; unchanged gameplay');
  await navigateAndWait({send,evaluate},'Page.reload');assert.equal(await visible(),false);results.push('reload does not repeat');
+
+ const englishBefore=await state();
+ const english=await evaluate(`(async()=>{
+  const {createFirstWelcome}=await import('/src/ui/first-welcome.js');
+  const {createTranslator}=await import('/src/ui/i18n.js');
+  const intro=createFirstWelcome({document,window,figureSvg:'',contextKey:()=>'',t:createTranslator({locale:'en'}).t});
+  try{
+   intro.show();
+   const root=document.querySelector('.first-welcome:not([hidden])');
+   const watch=root.querySelector('.intro-story');
+   const play=root.querySelector('.intro-play');
+   const labels=[root.getAttribute('aria-label'),watch.textContent,play.textContent];
+   const fits=[watch,play].every(button=>button.scrollWidth<=button.clientWidth);
+   intro.cancel();
+   intro.replay();
+   return {labels,fits,caption:root.querySelector('.intro-caption').textContent,
+    transcript:root.querySelector('.intro-transcript summary').textContent,
+    skip:root.querySelector('.intro-skip').getAttribute('aria-label')};
+  }finally{intro.destroy()}
+ })()`,true);
+ assert.deepEqual(english,{labels:['Lumen — The sky awakens','Watch the intro','Go straight to the adventure'],
+  fits:true,caption:'The sky has grown dark.',transcript:'Read the story',skip:'Skip the introduction'});
+ assert.equal(await state(),englishBefore,'Localized introduction preserves board, progress and attempt');
+ results.push('English welcome fixture at 360px: controls, caption, transcript and unchanged game state');
+
+ await fresh("localStorage.setItem('lumenSkyTourSeen','1');localStorage.setItem('lumenTutorialCompletedV1','1');localStorage.setItem('lumenProgressV1',JSON.stringify({solved:{0:1,1:1},badges:{}}));");
+ await acknowledgeLearningMilestones(evaluate);
+ await evaluate("document.getElementById('tutorialHelp').click()");
+ const beforeLanguageSwitch=await state();
+ await evaluate("(()=>{const select=document.getElementById('gameLocaleMode');select.value='en';select.dispatchEvent(new Event('change',{bubbles:true}));})()");
+ assert.equal(await state(),beforeLanguageSwitch,'Changing language preserves the current attempt and progress');
+ assert.match(await evaluate("document.getElementById('campaignMapLabel').textContent"),/^Quest 3 - Ursa Major/);
+ assert.match(await evaluate("document.getElementById('difficulty').textContent"),/Difficulty: (Easy|Intermediate|Hard|Advanced|Expert|Master)$/);
+ assert.equal(await evaluate("document.getElementById('accountDeletionRequestLink').getAttribute('href')"),'/delete-account.html');
+ assert.equal(await evaluate("document.getElementById('accountEmail').placeholder"),'you@example.com');
+ assert.equal(await evaluate("document.getElementById('mobileAuthAction').textContent"),'Sign in / Create an account');
+ await evaluate("document.getElementById('closeRulesModal').click();document.getElementById('openSky').click()");
+ assert.equal(await evaluate("document.getElementById('mapModal').hidden"),false,'The real My Sky control opens the map');
+ assert.equal(await evaluate("document.getElementById('monCielTitle').textContent"),'My Sky');
+ assert.equal(await evaluate("document.getElementById('constellationPrevious').getAttribute('aria-label')"),'Previous constellations');
+ assert.match(await evaluate("document.getElementById('adventureSummary').textContent"),/First Light.*constellations · In progress/);
+ await evaluate('document.querySelector(\'.constellation-fact-button[data-fact-id="real-01"]\').click()');
+ assert.equal(await evaluate("document.getElementById('constellationFact').open"),true);
+ assert.equal(await evaluate("document.getElementById('constellationFactTitle').textContent"),'Ursa Major');
+ assert.match(await evaluate("document.querySelector('[data-fact-origin]').textContent"),/Callisto/);
+ assert.match(await evaluate("document.querySelector('[data-fact-anecdote]').textContent"),/Polaris/);
+ assert.equal(await evaluate("document.querySelector('[data-fact-rank]').textContent"),'3rd of 88');
+ await evaluate("document.querySelector('#constellationFact button').click()");
+ assert.equal(await evaluate("document.getElementById('performanceLegend').getAttribute('aria-label')"),'Read the detailed badge rules');
+ await evaluate("document.getElementById('performanceLegend').click()");
+ assert.equal(await evaluate("document.getElementById('badgeRulesModal').hidden"),false);
+ assert.equal(await evaluate("document.getElementById('badgeRulesTitle').textContent"),'How do I earn badges?');
+ assert.match(await evaluate("document.querySelector('.badge-rule.mastery p').textContent"),/same qualifying attempt/);
+ await evaluate("document.getElementById('closeBadgeRules').click()");
+ await evaluate("document.getElementById('closeMap').click();document.getElementById('accountAuthSwitch').click()");
+ assert.equal(await evaluate("document.getElementById('accountPasswordSubmit').textContent"),'Sign in');
+ results.push('English account shell, real My Sky overview and sign-in after switching languages during the game');
 
  await fresh(audioProbe+"localStorage.setItem('lumenSound','on');");const narrativeBefore=await state();
  assert.equal(await evaluate('window.__introAudio.length'),0,'No audio before explicit story action');
@@ -88,7 +145,8 @@ try{
  assert.equal(await visible(),true);const replayBefore=await state();
  await sleep(200);await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape'});await send('Input.dispatchKeyEvent',{type:'keyUp',key:'Escape',code:'Escape'});
  assert.equal(await visible(),false);assert.equal(await state(),replayBefore,'Replay preserves paused attempt, cells and profile');
- assert.equal(await evaluate('document.activeElement.id'),'tutorialHelp');results.push('Aide replay, pause, Escape and focus return');
+ // #959: help lives in Mon espace (closed on open): focus returns to its button.
+ assert.equal(await evaluate('document.activeElement.id'),'mobileAccount');results.push('Aide replay, pause, Escape and focus return');
 
  for(const [width,height] of [[320,568],[360,640],[640,360],[1440,900]]){
   await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<700});

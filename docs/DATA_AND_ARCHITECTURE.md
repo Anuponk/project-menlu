@@ -9,6 +9,24 @@ The repeatable migration adds functions and receipt-time indexes only; no player
 row, save, reward, receipt, entitlement, wallet or consent preference is changed.
 Cloud merge/restore and the existing regression matrix need no rule changes.
 
+Analytics #708 Lot C: `lumen_admin_engagement(p_days)`
+(`20261121160000_admin_engagement_708.sql`) is a read-only, `analytics_cockpit`-only
+aggregate reader. It reads `analytics_events`, the #18/#35 challenge tables and the
+#882 `daily_runs`, and returns counts only (no identifier, nickname or URL). It
+writes nothing and needs no cloud merge, restore or consent change. Contract:
+[PRODUCT_ANALYTICS](PRODUCT_ANALYTICS.md#mesure-dacquisition-708).
+Lot D adds `lumen_admin_version_health(p_days)` (`20261121170000_admin_version_health_708.sql`),
+the same kind of read-only admin aggregate over `lumen_sync_health` and `outbox_health`, per app version.
+#962: the client sends `outbox_health` the build as `X.Y.Z+N sha` (`outboxHealthVersion`), the only
+format `record_outbox_health` accepts; the visible label "Version … · sha" was stored as `unknown`.
+#962 storage health (`20261123020000_outbox_storage_health_962.sql`): each outbox observation also
+carries the local storage size rounded up to 256 KB, its share of the ~10 MB origin limit
+rounded to 5 %, and `quota`/`storage` for the last local write failure (runtime error name or
+`local_preservation_failed`). A 14-argument overload keeps the 11-argument call for older
+clients; `outbox_health_summary` adds `storage_pressure_players` (≥ 80 %, ≥ 6 MB or an error
+within 7 days) and storage fields on alerts. No key, content, message or stack; same
+legitimate-interest tier, retention and erasure as `outbox_health` (privacy policy updated).
+
 ## Current architecture
 
 Lumen is a static PWA using native ES modules, with no application build step.
@@ -130,6 +148,65 @@ Rollback must retain the epoch/guards; reinstalling an old save would undo the
 requested reset. Existing privacy export/erasure includes this already inventoried
 user-owned authority table and its private originals.
 
+## Cockpit Central player window (#1213)
+
+`20261204210000_cockpit_players_window_1213.sql` replaces `lumen_cockpit.players` and its `public.lumen_admin_cockpit_players` wrapper with a signature that adds `p_active` and `p_live`, both `false` by default. It is read-only and still requires `analytics_cockpit`.
+
+- **`p_live`:** the window ends now and covers as many 24-hour days as the closed period asked. Without it, the window keeps whole Europe/Paris days.
+- **`p_active`:** the list keeps accounts that began a campaign attempt or started a daily challenge in the window.
+- **`real_player`:** an account that holds an internal capability stays hidden from the player list unless it also holds this capability in `lumen.internal_capabilities`. The capability grants nothing else.
+- **CI check:** `scripts/fixtures/cockpit-players-window.sql` is replayed by the canonical-ledger Joueurs 360° step (#1209).
+
+`20261206180000_cockpit_players_360_1209.sql` (#1209) replaces only `lumen_cockpit.players`, same signature. Each listed row adds `days` (J−6…J0 minutes), `daily`, `commerce` and `android`; the detail adds quests, screens and quota attempts; the answer adds `sources` (first Paris day of each journal, so absence of measure stays null). Read-only, no table or collection; rollback = reapply `20261204210000`. Fixture: `scripts/fixtures/cockpit-players-360.sql`, replayed by the canonical-ledger job after the #1213 chain and `cockpit-players-window.sql`. Contract: [ANALYTICS_1209](ANALYTICS_1209.md).
+
+## Cockpit capacity readings and release proofs (#1217)
+
+`20261206150000_cockpit_capacity_versions_1217.sql` is additive and administration-only. It requires the #1213 migration.
+
+- **`lumen_cockpit.capacity`:** accepts `actions` (GitHub Actions minutes, scope `account`, unit `minutes`), an explicit `unavailable` source without values, an optional cycle `cost` with `currency` (`EUR`/`USD`, cycle dates required) and a short `note`.
+- **`lumen_cockpit.capacity_history`:** the twelve latest readings per quota, for the trend only. No identity.
+- **`lumen_cockpit.release_proofs`:** operator readings of the GitHub build on `main` (full 40-character SHA, run id, conclusion) and of each Google Play track (version, versionCode, state). No identity.
+- **RPCs:** `lumen_admin_cockpit_store_capacity_reading`, `lumen_admin_cockpit_releases` (proofs plus a bounded aggregate of #1192 `native_days`, external accounts, seven days, 20 versions at most) and `lumen_admin_cockpit_store_release`. All require `analytics_cockpit`. The #1213 `store_capacity` signature delegates to the new writer.
+- **Privacy:** both new tables are declared `retain-rule` in `lumen_privacy.policy()`.
+- **CI check:** the canonical-ledger job replays the migration twice and runs `scripts/fixtures/cockpit-capacity-versions.sql`.
+
+`20261212130000_cockpit_capacity_sources_1217.sql` (#1217, sourced readings) is additive, administration-only and requires the migration above.
+
+- **Origin and source:** `capacity` and `capacity_history` gain `origin` (`manual` or `automatic`) and `source` (120 characters at most). `lumen_cockpit.write_capacity` is the single writer; it is closed to every client role.
+- **Automatic database reading:** `lumen_cockpit.collect_database_capacity()` stores the sum of `pg_database_size` over the cluster, in MB, against the Free ceiling of 500 MB per project documented by Supabase. Scope `project`, shared by Lumen and SoldeZen. It runs from pg_cron (`lumen-cockpit-capacity-database`, every six hours) and on demand through `lumen_admin_cockpit_refresh_capacity`. A failed read is stored as an unavailable source, never as zero. No secret, no provider API, no outbound call.
+- **Manual readings:** `lumen_admin_cockpit_store_capacity_v2` adds `p_source`. The two earlier entry points keep their signatures and delegate to it with no source.
+- **GitHub Actions:** `actions` stays the minutes billed against the account quota. `actions_jobs` is the job duration of the repository (scope `repository`): a window, no ceiling, no cost, hence no ratio and no threshold.
+- **Trend:** `capacity_read` returns the scope and the cycle of the previous reading; the view only compares two readings of the same unit, scope and cycle.
+- **Rollback:** `select cron.unschedule('lumen-cockpit-capacity-database');`. Readings and columns can stay.
+- **CI check:** the canonical-ledger job replays the chain in its own database, the migration twice, then `scripts/fixtures/cockpit-capacity-sources-1217.sql`.
+
+`20261212160000_cockpit_capacity_sources_2_1217.sql` (#1217, two more automatic readings) is functions only — no table, no column — administration-only and requires the migration above.
+
+- **Automatic storage reading:** `lumen_cockpit.collect_storage_capacity()` stores the sum of the object sizes of `storage.objects`, in MB, the SQL figure Supabase documents for that quota. Scope `project`; the Free ceiling of 1 GB is counted for the organization, which the note of the reading says. A manual reading less than 24 hours old (the whole organization, more complete) is not replaced. A failed read is an unavailable source, never a zero.
+- **One job:** `lumen_cockpit.collect_automatic_capacity()` runs both collectors; the pg_cron job `lumen-cockpit-capacity-database` and the cockpit button call it.
+- **Workflow reading:** `public.lumen_cockpit_store_actions_jobs_v1(date,numeric,integer,integer)`, service role only, stores the job duration of one closed UTC day (yesterday at the latest, a week at most) as the `actions_jobs` line: origin `automatic`, scope `repository`, no ceiling. Its only caller is the Edge function `lumen-cockpit-readings`, which verifies the GitHub OIDC identity of the workflow `cockpit-readings.yml` (signature against GitHub's public keys, numeric repository and owner ids, `main`, that workflow file, a GitHub-hosted runner). No secret is shared with GitHub; no player data is read or written.
+- **Rollback:** `select cron.schedule('lumen-cockpit-capacity-database','7 */6 * * *','select lumen_cockpit.collect_database_capacity();');` and disable the workflow. Readings can stay.
+- **CI check:** the canonical-ledger job replays the chain in its own database, the migration twice, then `scripts/fixtures/cockpit-capacity-sources-2-1217.sql`.
+
+`20261206190000_cockpit_explorer_1216.sql` (#1216) replaces only `lumen_cockpit.explore`, same signature. Campaign metrics accept the axes `plan` (right held when the attempt began, `premium_since`), `platform` and `version` (`native_days` of the attempt day; absence is `unknown`). The answer adds `coverage`, the known-dimension share of the current period (distinct accounts for unique players; null for date, heat and player axes). Read-only; rollback = reapply the function from `20261204200000`. Fixture: `scripts/fixtures/cockpit-explorer-1216.sql`, replayed by the canonical-ledger job in the #1209 database.
+
+`20261206210000_cockpit_explorer_suite_1252.sql` (#1252) is administration-only and requires the #1213 and #1216 migrations.
+
+- **`lumen_cockpit.explore`:** gains `p_filters` (an object of up to three dimension = value pairs, AND, never date, player, the axis or the series) and `p_series` (a second dimension, top eight series by current period). The public entry keeps its named parameters, so #1216 calls stay valid. The answer adds `filters`, `series` (key and independent total) and `seriesCount`. New indicators read existing journals only, internal accounts excluded: `screens` and `screen_visitors` (`screen_views`, #1078), `reminders` and `reminded` (`push_daily_dispatches`, `daily_runs`, #1036). `lumen_cockpit.explorer_axes` holds the compatibility matrix.
+- **`lumen_cockpit.favorites`:** one row per saved analysis, owner administrator, name and validated configuration (`lumen_cockpit.favorite_config` refuses any other key and account-shaped values), twelve per owner, unique per configuration. RLS on, no client grant. Read and written only through `lumen_admin_cockpit_favorites`.
+- **Privacy:** `favorites` is declared `delete` on `owner_id` in `lumen_privacy.policy()` and cascades from `auth.users`.
+- **Rollback:** reapply `lumen_cockpit.explore` from `20261206190000`, the public entry from `20261204200000`, then drop the favourites table and functions.
+- **CI check:** the canonical-ledger job replays the migration twice and runs `scripts/fixtures/cockpit-explorer-1252.sql` in the #1209 database.
+
+## Admin cockpit indexes (#962)
+
+On 22 November 2026, `lumen_admin_cockpit`, `lumen_admin_quest_metrics` and `lumen_admin_recent_players` took 9.7 s, 7.9 s and 7.3 s when measured one at a time in production. Together they exceeded the 8 s `authenticated` statement timeout, which returned HTTP 500 and SQLSTATE 57014.
+
+- **Cause:** all three read `lumen_commands.cockpit_events`. Because of its `SET search_path`, that function cannot be inlined, so it runs a generic plan. The plan scans the 163,742 analytics events sequentially and decodes `properties` on each one, only to keep 5,287 human, non-QA rows. It also reads every account-linked row in full to find anonymous owners.
+- **Fix:** `20261123010000_admin_cockpit_indexes_962.sql` adds two indexes that match those exact predicates: `analytics_events_human_occurred_idx`, partial on human, non-QA events, and `analytics_events_user_anonymous_idx`, covering owners. It also makes the `owners` CTE of `cockpit_events` `MATERIALIZED`. Results, permissions and timeouts are unchanged.
+- **Production lesson:** the indexes alone made the RPCs slower (9.0 to 9.5 s). The planner underestimates the human rows and re-aggregated the inlined `owners` once per event (5,287 loops, 3.7 M heap fetches). Computed once, the full history needs 26,809 buffers instead of 2.2 M.
+- **CI check:** `scripts/fixtures/admin-cockpit-indexes-962.sql` checks the predicates, that the planner can use both indexes, and that `cockpit_events` returns the same attribution.
+
 ## Prepared technical retention (#316)
 
 `20261022192259_lumen_technical_retention.sql` adds operator-only bounded
@@ -142,6 +219,24 @@ functional historical analytics, accounts, receipts, recovery and unresolved
 incidents. No production migration, cron or cleanup is enabled. Procedure and
 rollback limits: [runbook](TECHNICAL_RETENTION_RUNBOOK.md).
 
+## Beta reports v2 — #960
+
+`20261122240000_beta_feedback_v2_960.sql` is additive. It only touches `lumen.feedback` (no gameplay table), and v1 (`lumen_send_feedback`, `lumen_admin_feedback`) stays as it was.
+
+- **Kinds:** `feedback_kind_check` keeps every existing kind and adds `question` and `idea`.
+- **New columns:**
+  - `context jsonb` holds an allowlisted technical context: version, platform, browser family, screen, locale, quest, adventure, surface, error code and a per-tab session id. It never holds tokens, emails, the board or the raw user agent.
+  - `client_ref` is the draft reference. It is unique per reporter, so a retry or a concurrent send returns the same receipt.
+- **`lumen_send_feedback_v2`** (anon and authenticated) validates the kind (`bug`, `question`, `idea`), the message and the reference. It limits each device or account to 10 reports per hour and returns `{id, status, duplicate}`.
+- **`lumen_send_feedback_v3`** (#960 follow-up, #1010; migration `20261123080000_feedback_journal_960.sql`) keeps the v2 contract and stores the device's sync journal in `lumen.feedback.journal`: `lumen_commands.sanitize_feedback_journal` keeps at most 60 entries of event names, timestamps, codes and counters (scalar values matching `[A-Za-z0-9_:.+ -]{0,64}`, one nested level for outbox summaries), drops everything else and refuses more than 64 KiB. A duplicate reference never rewrites it. Administrators read it on demand with `lumen_admin_feedback_journal` (`analytics_cockpit`). The client (`src/persistence/feedback-journal.js`) attaches it to every report, shown under « Informations techniques jointes », and, for players who share technical diagnostics, sends one automatic `[auto] <code>` report when the game is visibly stuck (hydration failure, repeated pending victories, repeated failed or conflicting saves), at most once per device every 6 hours (`lumenAutoIncidentV1`). No profile, save, message, email or token is part of the journal.
+- **Administrators** read reports with `lumen_admin_feedback_v2` and set `new` → `reviewed` → `fixed` → `closed` with `lumen_admin_feedback_set_status`. Both require `analytics_cockpit`.
+  - Closing starts the existing 180-day technical retention.
+- **Erasure and rights export** cover the new columns, because reports stay owned by `user_id` / `anonymous_id`.
+- **Client:** `src/ui/beta-feedback.js`.
+- **`lumen_send_feedback_v4`** (chantier E, migration `20261126200000_assistance_loop_chantier_e.sql`) keeps the v3 contract; for bugs only it also stores the bounded snapshot of the moment and references (never copies) to the full support capture. The same row holds the player/admin exchange (`thread`), `answered_at` and `player_read_at`; status gains `answered`. Player reads: `lumen_my_feedback`, `lumen_feedback_reply`; administrators: `lumen_admin_feedback_inbox`, `lumen_admin_feedback_detail`, `lumen_admin_feedback_reply`. See [assistance chantier E](ASSISTANCE_CHANTIER_E.md).
+  - The draft is kept in `lumenFeedbackDraftV1`, and the per-tab session id in `sessionStorage`.
+  - Reporting never touches the board: the modal pauses the attempt like any menu.
+
 ## Prepared operator access and portability (#316)
 
 `20261022184145_lumen_account_rights_export.sql` adds only a private SECURITY
@@ -152,6 +247,10 @@ No writes, restore path, new persistence or gameplay effects. Manual review and
 secure delivery are mandatory; see [procedure](ACCOUNT_RIGHTS_RUNBOOK.md).
 Production migration remains unauthorized; PR stays draft. Proposed retention
 criteria are [separate from implemented behavior](PRIVACY_RETENTION_PROPOSAL.md).
+## Défis weekly chrono and Premium catch-up — #1101
+
+Migration `20261130120000_daily_week_chrono_catchup_1101.sql` (#1101, additive) adds `daily_runs.catchup` (default false) and `daily_recap_seen.closure_monday`, plus private tables `daily_week_chrono_finalized` (rule) and `daily_week_chrono_standings` / `daily_week_chrono_friends` (player-owned, erased with the account, same guards as #1015). The weekly chrono ranking is derived from completed official runs; the historical points tables are left untouched. A Premium catch-up writes the same unique `(user_id, day)` official row, only through `lumen_daily_catchup_begin`. Nothing changes in progression, wallet, rewards or entitlements. Rules: `docs/DAILY_CHALLENGE.md` « Semaine au chrono et rattrapage ».
+
 ## Paused Série de lumière — #752
 
 Migration `20261116090000_pause_daily_light_streak_752.sql` (idempotent; production application by the owner) adds the private table `lumen_commands.feature_flags` (no player access) with `daily_light_streak=false`, and redefines `lumen_commands.claim_quest_daily` — the single server route used by `lumen_claim_daily`, the wallet command, `commit_quest` and the legacy victory command. While the flag is off it still records the day in `lumen.daily_progress` but never credits `lumen.engagement_state`. Rule details: [PROGRESSION](PROGRESSION.md#série-de-lumière-en-pause-752). The flag table holds no player data and is classified `retain-rule` in `lumen_privacy.policy()` by the fix `20261116195500_feature_flags_privacy_752.sql`; without it, `review_erasure` refused every account erasure. Fixture: `scripts/fixtures/daily-streak-pause.sql`.
@@ -163,8 +262,8 @@ Full runbook and owner steps: [STRIPE_730](STRIPE_730.md).
 - **Edge Function `lumen-stripe-webhook`** (deployed with `--no-verify-jwt`): verifies `Stripe-Signature` on the raw body (5-minute tolerance), refuses live events, then re-reads the Checkout Session (expanded payment intent and charge, disputes) instead of trusting the event. 5xx on Stripe/database failures so Stripe retries.
 - **Migration** `20261117120000_stripe_checkout_test_730.sql`: private `lumen_commands.stripe_checkout_sessions` (`livemode` constrained to false; erased with the account, `delete` by `user_id` in `lumen_privacy.policy()`), `lumen_stripe_*` service-role functions, and `stripe_record_session`, whose monotonic rank (pending < failed/expired < paid < open dispute < closed dispute < refunded) makes duplicates and reordering harmless before calling `record_purchase('stripe', <cs_test_…>, …)` (#728). TEST payments (`cs_test_%`) are never archived as accounting records (#732 trigger) and `lumen_commands.stripe_test_reset(uuid)` removes them.
 - **Secrets:** `STRIPE_SECRET_KEY` (`sk_`/`rk_`, test or live: the key decides the mode), `STRIPE_WEBHOOK_SECRET` (destination of the same mode; surrounding spaces ignored).
-- **Real-sales switch** (migration `20261117180000_stripe_live_switch_730.sql`): `lumen_commands.feature_flags` `stripe_live`, off by default. Live checkouts are reserved only when it is on; test checkouts stay reserved to `stripe_test_checkout` accounts. `stripe_checkout_sessions.livemode` must match the session id prefix and is part of the identity checked by `stripe_record_session`. `public.lumen_payment_channel()` (authenticated) returns `live`, `test` or `off` for the client. Each checkout creates a Stripe invoice whose footer carries the waiver and the VAT exemption (CGV §6).
-- **Client** (`persistence/stripe-checkout.js`): offered only on the web/PWA (never with a resolved Play Billing service, `LUMEN_NATIVE_APP` or an `android-app://` launch; the mere presence of `getDigitalGoodsService` is not a signal, Chrome Android exposes it outside the Play app) and only to accounts holding the test capability. The return URL is consumed once; success is shown only after the server reports `paid` and entitlements are reloaded, followed by the thank-you dialog (`ui/purchase-thanks.js`). The `restore` mode re-reads only unsettled sessions (open, superseded, pending); settled ones follow the webhook.
+- **Real-sales switch** (migration `20261117180000_stripe_live_switch_730.sql`): `lumen_commands.feature_flags` `stripe_live`, off by default. Live checkouts are reserved only when it is on; test checkouts stay reserved to `stripe_test_checkout` accounts. `stripe_checkout_sessions.livemode` must match the session id prefix and is part of the identity checked by `stripe_record_session`. `public.lumen_payment_channel()` (authenticated) returns `live`, `test` or `off` for the client. #1240 (`20261210100000_visitor_payment_channel_1240.sql`, additive): a visitor (anon) may read it too and gets `live` or `off` from the switch alone; the entry point now runs as its owner (security definer, one word, no table) so anon needs no access to `lumen_commands`. Checkout stays service-role only and still requires an account. Each checkout creates a Stripe invoice whose footer carries the waiver and the VAT exemption (CGV §6).
+- **Client** (`persistence/stripe-checkout.js`): offered only on the web/PWA (never with a resolved Play Billing service, `LUMEN_NATIVE_APP` or an `android-app://` launch; the mere presence of `getDigitalGoodsService` is not a signal, Chrome Android exposes it outside the Play app) and only to accounts holding the test capability. #1240: when web sales are live, a visitor sees the real offer; the purchase button asks for an account first (`stripeAccountRequired`, « Un compte est nécessaire pour acheter… ») and the offer reopens once the account is verified (`sessionStorage` `lumenResumePremiumOfferV1`, consumed once). No payment is ever started without a session. The return URL is consumed once; success is shown only after the server reports `paid` and entitlements are reloaded, followed by the thank-you dialog (`ui/purchase-thanks.js`). The `restore` mode re-reads only unsettled sessions (open, superseded, pending); settled ones follow the webhook.
 
 ## Google Play purchases — #729
 
@@ -173,11 +272,18 @@ Full runbook and owner steps: [STRIPE_730](STRIPE_730.md).
   - `voided` mode (`x-lumen-cron` secret): replays `voidedpurchases` as refunds with the original identity from `lumen_purchase_by_ref`. A restore can also expire a recorded right when Google reports cancellation or a matching order reports a full refund. Started Adventure access and original progress follow the existing rules.
   - `POST /rtdn` verifies the Google OIDC signature and the configured subscription before processing one-time events. It rereads the Developer API and uses the same purchase and refund paths. A new paid token uses the binding that the Auth-scoped `lumen_prepare_play_purchase` registered before checkout. Only the service can resolve an identifier back to an account. Account erasure deletes the binding. A transient failure or a refund arriving before its receipt is deferred for redelivery. Pub/Sub receives 204 once processing is complete or the purchase acknowledgement job is durable. See the [Android setup](../android/PLAY.md#notifications-google-play-rtdn).
   - The settled amount and currency are archived with the receipt. The legacy credit is kept for receipt compatibility. After migration `20261119092419_distinct_adventures_728.sql`, the server counts five distinct confirmed unit purchases, across Stripe and Play, for the main-sky unlock. An active full-sky receipt grants it directly. Refunds recalculate the count without changing progression, mastery or manual entitlements.
+  - `readiness` mode (`x-lumen-cron` secret, #833): read-only pre-activation probe. It mints a Google token, calls `purchases.products.get` and `orders.get` with synthetic identifiers (400/404 = reachable, 401/403 = missing permission), lists one voided purchase, reads the ledger RPC and reports whether RTDN is configured. It records, acknowledges and returns no purchase data, token or secret. Licence-test purchases skip `orders.get`, so this probe is the only check of that permission before a real sale.
+  - Client gate (#833): the Play checkout opens when `PLAY_CHECKOUT_AVAILABLE` is true, or for an account holding the server capability `play_test_checkout` (`lumen.internal_capabilities`, read through `lumen_get_internal_capabilities`). This lets a licence tester run the end-to-end acceptance while public sales stay closed. It grants nothing; every token follows the same verification. Signed-in Play apps also recheck purchases on return to the foreground (throttled to once a minute), in addition to hydration, `online` and after a purchase.
   - Migration `20261119092413_play_acknowledgement_833.sql` records the verified purchase, purchase entitlement and acknowledgement task atomically. The service-only worker leases due tasks, confirms the state with Google, and retries with a capped delay. The private queue retains its temporary token only until acknowledgement, cancellation, erasure or expiry. See the [operations and test checklist](../android/PLAY.md#récupération-et-déploiement-google-play-823).
+  - Free-first (#995): the pg_cron job `lumen-play-acknowledge` runs every 2 minutes. Its command calls the worker only when `lumen_commands.play_acknowledgement_due()` finds a token whose lease has expired or that is older than 4 days (claim or prune work), per `20261123060000_play_ack_cron_guard_995.sql`. The inline acknowledgement at purchase time is unchanged. `20261123061000_cron_run_details_retention_995.sql` keeps 7 days of `cron.job_run_details`, plus the latest run of every job. See [Free-first observability](OBSERVABILITY_946.md#sobriété-supabase-free-first-995).
+  - Whole-sky upgrades (#865): Play SKUs `real_sky_upgrade_1..4` ↔ ledger `real-sky-upgrade-1..4` (`kind='sky_upgrade'`, tier = confirmed unit purchases). `verify` calls the service-only `lumen_sky_upgrade_eligible` before recording a new upgrade token; an outdated tier answers 409 `offer_not_eligible` without recording or acknowledging. Upgrades never feed the historical € credit. The Android wrapper (`PaymentActivity`) accepts the same SKU list. See [SHOP_865](SHOP_865.md).
+  - Already-owned items (#864): Google Play owns a non-consumable per **Google account**, not per Lumen account. Before opening the Play sheet, and again after a sheet that failed or was cancelled, the client reads `listPurchases()` for that SKU (`findOwnedPlayPurchase`). A held token is sent to `verify` for the signed-in Lumen account only; no sheet opens. `paid` rereads entitlements; `owned_elsewhere` asks the player to sign in to the original Lumen account; `account_unverified` (purchase without account binding, e.g. before 19/11/2026 10:41 UTC) points to support; `not_paid` explains a cancellation. A token already **refunded** in the ledger answers `not_paid` for every account, even when another account held it (#878), never `owned_elsewhere`. A manual restore that finds several such purchases shows one sentence per state, naming the items, with the open offer's adventure first (`playOwnershipSummary`, #878). Nothing is ever transferred between Lumen accounts.
 - **Secrets** (Edge Function secrets only): `LUMEN_PLAY_SERVICE_ACCOUNT`, `LUMEN_PLAY_PACKAGE`, `LUMEN_PLAY_CRON_SECRET`, optional `LUMEN_PLAY_RECOVERY_ORDERS`. The recovery map contains independently verified order-to-Auth-UUID associations. It cannot grant an entitlement without the server verifying the Google purchase. See [Android release and recovery](../android/PLAY.md#récupération-et-déploiement-google-play-823).
 - **Migration** `20261115220000_play_purchase_gateway_729.sql`: `public.lumen_store_price`, `lumen_record_purchase` and `lumen_purchase_by_ref`, executable by `service_role` only. Migration `20261118212000_play_regional_receipts_729.sql` adds the Play-only gateway and nullable settled amount and currency on the private ledger and accounting archive. Apply the migration before deploying the Edge Function. Old rows keep their original values.
-- **Client** (`persistence/play-billing.js`): after verified hydration, on reconnect or via « Vérifier mes achats Google Play » in the Play offer, Digital Goods lists existing purchases without opening payment. Unresolved payments or entitlement reads retry with bounded delays scoped to that account and client. Paid or revoked receipts trigger a read of server entitlements and a refresh of Mon ciel. Stripe retains its automatic web restore.
-- **New Play purchases paused (#823):** checkout requires the release switch and a capability response from the Android wrapper. The vendored Billing adapter forwards the account binding for whitelisted single purchases and accepts authenticated TWA callers. Older installations lack the capability reply and retain price and purchase recovery reads. Verify the candidate on a signed Play installation before switching checkout on.
+- Notices (#863/#885): Digital Goods inventory alone cannot establish a purchase for the signed-in Lumen account. Automatic checks display a game notice only when verification confirms payment for that account and the entitlement read-back cannot verify access. Empty inventory, stale or revoked items, unbound or foreign purchases, pending provider replies and temporary failures stay quiet in the background. Distinct failure states are recorded locally as `play_restore_check` when the result changes, without account IDs, SKUs or tokens. A temporary verifier failure does not clear an existing notice for a confirmed payment. Automatic Play notices can neither replace nor clear a separate checkout notice. The explicit shop restore reports empty inventory, confirmed access, or the relevant actionable result in FR/EN. A clean success clears itself after about 3 s.
+- **Client** (`persistence/play-billing.js`): after verified hydration, on reconnect or via the secondary « Restaurer mes achats » action in the Play offer footer (#863), Digital Goods lists existing purchases without opening payment. Unresolved payments or entitlement reads retry with bounded delays scoped to that account and client. Paid or revoked receipts trigger a read of server entitlements and a refresh of Mon ciel. Digital Goods enumerates Play purchases independently of the signed-in Lumen account. The server verifies ownership against the Auth UUID. An unverified or foreign receipt alone produces no automatic notice, and a manual check explains that no purchase could be associated with the current account. Stripe retains its automatic web restore.
+- Unreachable delegation (#962): when Chrome cannot reach the app's `BillingDelegationService` (`OperationError: clientAppUnavailable`, seen after a Play reinstall), prices and the binding probe report `client_app_unavailable`; checkout stays blocked and the offer asks the player to fully close Lumen and Chrome, then reopen Lumen.
+- **Play checkout release switch (#833):** checkout requires the release switch, the exact capability response from the installed Android wrapper, a validated price for the product, positive Payment Request readiness and a current account binding registered before opening the sheet. Price, binding probe and Payment Request diagnostics run during the pause, independently of purchase restoration. The vendored Billing adapter forwards the binding for supported single purchases. Follow the [server and installed-wrapper acceptance checklist](../android/PLAY.md#recette-du-wrapper-101-2-et-réactivation-833-pr-837) for rollout and functional acceptance.
 
 ## Purchases, store seed and mastery unlocks — #728
 
@@ -226,6 +332,14 @@ an older dossier rather than the latest one for its owner. The prepared
 only, preserving ownership, locks, audit, revocation and retention; it requires
 separate production authorization. No game writer, save format or ChatGPT
 retrieval channel is added. See SUPPORT_574 for the transport and acceptance limits.
+#962: Mon espace adds « Transmettre mon diagnostic » (`ui/support-quick-send.js`): the Lumen
+dialog asks explicit consent, then the same session activates the dossier and sends one
+manual capture; the reference appears only after the server receipt.
+#959 (24/11): a single help entry. The button left Mon espace; « Signaler un problème »
+offers « Joindre une copie complète de mon compte » to signed-in, non-QA players (ticked
+by default when sync needs attention). Ticking shows the same consent text
+(`support.quickCopy`) and is the explicit consent; the copy is sent through the same
+session only after the report is confirmed, its status shown on the receipt screen.
 No game writer, save mutation or reconciliation change; originals remain local.
 The migration/control are prepared and disabled pending explicit production
 authorization. A volatile one-hour queue deliberately does not survive page
@@ -247,6 +361,9 @@ for installation order, actual SQL evidence and outstanding physical gates.
 outbox state, fifteen-minute alert and capability; add a private companion
 detail stream, not another backlog/repair engine. `diagnostic-reporter.js` maps
 fixed cloud/outbox/runtime codes and #533 blocked/Undo/released transitions.
+#962: runtime exceptions and rejections carry `kind` `quota`/`storage`/`network` from the
+standard error name (or exact browser network messages) only; messages, stacks and
+URLs never leave the device. Before this, a full device storage stayed `unknown`.
 `lumen_record_diagnostics` derives Auth identity and checks the expected account;
 the same `lumen_admin_sync_health` response adds a bounded diagnostic sample,
 without profile/account joins. Public RPC wrappers are invokers; privileged
@@ -316,6 +433,13 @@ originals that were previously omitted from its local prefix selection.
 once the session has settled), the game runs the same archival for the
 `AccountSwitch` and `AccountSwitchAttempt` families only, without any player
 action or message. A changed session interrupts it; it retries at most twice.
+**All families above 1 MiB (#962).** Twenty seconds after launch, when the local
+recovery copies exceed 1 MiB, `maintainRecoveryBackups` runs the same archival for
+**every** family, in up to eight 50-copy batches, stopping on any interruption or
+unverified archive. Production, 22 November 2026: one account held 172 copies
+(8.4 MB of the ~10 MB origin limit), saves failed with `LOCAL_WRITE_FAILED` and only
+the manual « Libérer l’espace » button could recover. The run is logged locally as
+`local_backups_maintained`; pending outboxes and the current profile are never touched.
 In every family, retention now keeps the two most recent **distinct** copies:
 an identical copy (same content, another timestamp) is archived once under the
 `localStorage:<key>` of its most recent twin, with the same read-back rule, so
@@ -442,6 +566,85 @@ the session is usable on that particular browser/PWA.
 
 ## Guest registration preservation (#528)
 
+Email signup from another browser (#876): the confirmation link often opens in the
+mail app's browser, which holds no guest progress, so the account used to start
+empty. The signup request now carries the guest's progress (`guestSignupSeed`: a
+real, unowned guest with something earned, at most 2 MiB, no account authority).
+`lumen-auth-mail` hands it to the account it has just prepared
+(`lumen_guest_handoff_bind`, service role, unconfirmed email only, the newest
+signup wins) and keeps it in `lumen_commands.guest_signup_handoffs`. At the first
+hydration of that account, when no profile exists and this browser holds no earned
+guest progress, `initializeCloudProfileFromHandoff` asks the server to make the
+first profile from it (`lumen_initialize_profile_from_handoff`, once, never for an
+anonymous session). In the guest's own browser the local progress is used as
+before and the handoff is then cleared. A handoff is deleted when used, when a
+profile already exists, after 30 days, or with the Auth user. Any failure falls
+back to the previous path; the guest browser keeps its progress. The table is in
+the erasure policy (`20261210110000_guest_handoff_privacy_876.sql`: erased and
+exported with its account, erasure guard installed); this migration must follow
+`20261210090000`, otherwise `review_erasure` finds an uncovered Lumen table and
+stops every erasure and export.
+
+Guests in the campaign rankings (#1294, lot 1, server only, switch `guest_rankings`
+in `lumen_commands.feature_flags`, closed). A guest is an anonymous Supabase Auth
+session (`auth.jwt()->>'is_anonymous'`). Whatever the switch, such a session cannot
+choose a nickname (`set_nickname`) nor play the official daily challenge
+(`daily_caller`); with the switch closed it neither joins nor reads any ranking
+(`ranking_auto`, `ranking_membership`, `competition_ranking`, `group_ranking`,
+`group_ranking_friends`, `ranking_board`). With the switch open, its first ranked run
+gives it a pseudonym chosen by the server (`guest_pseudonym`: one of ten words and
+four digits, derived from its id, unique in `lumen.profiles`); that shape is refused to
+every account by the nickname guard, so no one can pass for a guest. It is ranked with
+the same qualification as an account and reads the quest and adventure rankings, never
+the daily ones. Carrying over: the guest session asks `lumen_guest_merge_ticket` (a
+64-hex ticket, only its SHA-256 kept, five at most, 30 days); the account it signs in
+to presents it to `lumen_guest_merge`, which keeps the better of the two scores per
+quest in `ranking_scores` (points and totals follow through its triggers), lists the
+account under its own nickname, removes the guest from the rankings for good, releases
+its pseudonym and writes a receipt (`guest_merges`) that makes a replay harmless and
+refuses any other account. An account that withdrew from the rankings receives nothing.
+Both tables are in the erasure policy (`20261211090000_guest_rankings_1294.sql`).
+
+Guests in the rankings, client (#1294, lot 2, `src/persistence/guest-ranking.js`).
+The guest session is a second Supabase client with its own storage key
+(`lumenGuestAuthV1`, `detectSessionInUrl: false`), so it never touches the account
+session nor consumes a sign-in link. Nothing happens while `lumen_guest_rankings_open`
+answers false (asked at most once a minute). With the switch open, a guest's ranked
+attempt on the discovery quests opens it: anonymous sign-in, an empty shadow profile
+(never the local progress, which stays on the device and reaches an account through
+the #876 handoff) and a merge ticket (`lumenGuestMergeV1`, renewed after 7 days). Each
+win is first committed as the usual legacy victory command (same server validation as
+an account), queued in `lumenGuestVictoriesV1` until the server holds its receipt (24
+wins, 20 tries at most), then staged and sent through the ordinary ranking queue under
+the guest's id. The rankings screens read through whichever session ranks the player.
+When an account signs in on the browser, it presents the ticket; a settled answer
+signs the guest out locally and removes its session, ticket, queued wins and ranking
+captures (a guest win not yet confirmed by the server is not carried over).
+
+Guest ticket across browsers (#1294, lot 3, `20261212090000_guest_signup_merge_1294.sql`).
+An email signup made from a guest's browser also carries the guest's ticket
+(`guestTicket`). `lumen-auth-mail` hands it, like the #876 progress seed, to the
+account it has just prepared (`lumen_guest_signup_ticket_bind`, service role only:
+unconfirmed account, live ticket, only its SHA-256 kept in `guest_signup_tickets`,
+the newest per account, forgotten after 30 days). When that account creates its first
+profile, in whichever browser confirmed, it calls `lumen_guest_merge_signup`, which
+consumes the row and runs the lot 1 merge (`guest_merge_digest`, shared with
+`guest_merge`, same answers). The guest browser's own claim and this one meet on the
+same receipt, so either order gives one merge.
+
+Guest retention (#1294, lot 3, `20261212100000_guest_purge_1294.sql`). A daily pg_cron
+pass (`lumen-guest-purge`, 04:23 UTC, 25 identities at most) erases anonymous Auth
+identities inactive for 90 days (latest of creation, sign-in and ranked run) or
+claimed by an account more than 30 days ago: Lumen data through
+`lumen_privacy.erase_account` (same actor inference as `lumen_self_erase`), then the
+Auth user. An identity the erasure review refuses is skipped with a warning and left
+for a person. Accounts are never selected. The Supabase project is shared with other
+applications, so the pass only considers identities Lumen knows
+(`lumen_commands.guest_identity_known`: a cloud profile, a pseudonym, a ranked run or
+score, a ticket or a merge receipt); an anonymous identity with nothing in Lumen is
+never erased, whatever its age. The pass does nothing while
+`guest_rankings` is closed; the 90 days are a proposal to validate before opening.
+
 For an existing account, an unowned browser with no acquired guest facts must
 not compare its default three-shard reserve or current catalogue origin against
 the account's confirmed wallet and historical origin. `guestNeedsReconciliation`
@@ -466,7 +669,7 @@ known field names (otherwise `unknown_field`), without profile contents.
 
 `guest-account.js` distinguishes an unowned guest from a signed-out account cache. Before first authenticated I/O, preserve and read back the exact guest snapshot under `lumenGuestBeforeAccount_<accountId>` (additional versions retain subsequent offline play). Initialize a missing cloud profile from the whole validated guest snapshot, including net currency, earned badges and compatibility access; use a fresh seed only for another account’s cache. Existing cloud achievements must cover the guest, or the existing conservative reconciler must succeed before installation. Recheck the latest local bytes immediately before installation: achievements earned during initialization/daily I/O must also be covered, or remain pending with the live attempt preserved. Conflicting receipts/balances stay pending with both originals preserved; never infer money, copy another account, or erase guest achievements. Initial creation remains atomic and read-back verified; no duplicate victory commands are emitted. Failed backup, offline initialization, read-back or account switch cannot install an empty profile.
 
-Profile loading and account switch on one device (#711, #789): `updateAccountSwitchHold` covers the game with « Chargement de votre ciel… » until the current account’s profile is installed. This covers both a different local owner and a missing cache on a fresh device. Once Auth resolves to the stored owner, a valid cache can remain visible while normal synchronization continues. Offline, continuation additionally requires the existing verified offline owner record. Without that cache, the hold displays the offline state. After a failure or a 15-second wait, the hold offers « Réessayer » through the existing retry path and « Diagnostic ». The timeout changes the display while the current hydration may still finish. After an explicit sign-out (`signOutExplicitly`, flag `lumenSignedOutNeutralV1`, cleared at the next sign-in), a neutral « Tu es déconnecté » screen replaces the last account's cache view, which stays stored and is never erased. Expired sessions, offline play and first-time guests are not flagged. A failed hydration now reports to `lumen_record_sync_health` its fine reason (fixed vocabulary, e.g. `storage_quota`, `backup_unverified`) and its stage in `outcome` (fixed stage list, migration `20261115160000_sync_health_stage_outcome.sql`); anything else is stored as `unknown`, never free text. The account switch hold offers « Diagnostic » after a failure, opening the existing local diagnostic above it. While a switch is pending, `lumenAccountSwitchHoldV1` (sessionStorage) keeps the hold up across a reload (« Réessayer »): the external `account-switch-boot.js` at the top of `<body>` shows it from the first paint for a pending switch, stored session or recognized auth return, so the previous account's grid never flashes. The mark is cleared when the account is installed or on explicit sign-out. A guest becoming an account (no previous owner) keeps its existing claim and backup flow behind the loading screen. An outbox inspection interrupted by the session change (`SESSION_CHANGED`) is transient and no longer reported as a local storage failure. Reproduction (synthetic multi-account server, 800 ms per RPC): before the fix, B saw A's progress for about 5 s, and indefinitely if B's load failed; data never crossed accounts and A's pending victory stayed durable and was credited to A only. Before installing the new owner, the previous local profile (`lumenBeforeAccountSwitch_<time>`) and board (`lumenBeforeAccountSwitchAttempt_<time>`) are preserved through `preserveRecoverySnapshot`: an identical verified copy is reused, and when the localStorage quota is full the copy is written and read back in the IndexedDB store `lumenCloudRecoveryV1` instead; if neither can be verified the switch stays held. Older copies are never deleted automatically (player-controlled archiving only). The hold's « Diagnostic » shows the copyable report inside the hold card.
+Profile loading and account switch on one device (#711, #789): `updateAccountSwitchHold` covers the game with « Chargement de ton ciel… » until the current account’s profile is installed. This covers both a different local owner and a missing cache on a fresh device. Once Auth resolves to the stored owner, a valid cache can remain visible while normal synchronization continues. Offline, continuation additionally requires the existing verified offline owner record. Without that cache, the hold displays the offline state. After a failure or a 15-second wait, the hold offers « Réessayer » through the existing retry path and « Diagnostic ». The timeout changes the display while the current hydration may still finish. After an explicit sign-out (`signOutExplicitly`, flag `lumenSignedOutNeutralV1`, cleared at the next sign-in), a neutral « Tu es déconnecté » screen replaces the last account's cache view, which stays stored and is never erased. Expired sessions, offline play and first-time guests are not flagged. A failed hydration now reports to `lumen_record_sync_health` its fine reason (fixed vocabulary, e.g. `storage_quota`, `backup_unverified`) and its stage in `outcome` (fixed stage list, migration `20261115160000_sync_health_stage_outcome.sql`); anything else is stored as `unknown`, never free text. The account switch hold offers « Diagnostic » after a failure, opening the existing local diagnostic above it. While a switch is pending, `lumenAccountSwitchHoldV1` (sessionStorage) keeps the hold up across a reload (« Réessayer »): the external `account-switch-boot.js` at the top of `<body>` shows it from the first paint for a pending switch, stored session or recognized auth return, so the previous account's grid never flashes. The mark is cleared when the account is installed or on explicit sign-out. A guest becoming an account (no previous owner) keeps its existing claim and backup flow behind the loading screen. An outbox inspection interrupted by the session change (`SESSION_CHANGED`) is transient and no longer reported as a local storage failure. Reproduction (synthetic multi-account server, 800 ms per RPC): before the fix, B saw A's progress for about 5 s, and indefinitely if B's load failed; data never crossed accounts and A's pending victory stayed durable and was credited to A only. Before installing the new owner, the previous local profile (`lumenBeforeAccountSwitch_<time>`) and board (`lumenBeforeAccountSwitchAttempt_<time>`) are preserved through `preserveRecoverySnapshot`: an identical verified copy is reused, and when the localStorage quota is full the copy is written and read back in the IndexedDB store `lumenCloudRecoveryV1` instead; if neither can be verified the switch stays held. Older copies are never deleted automatically (player-controlled archiving only). The hold's « Diagnostic » shows the copyable report inside the hold card.
 
 ### Signup confirmation and the mail service (#814)
 
@@ -479,7 +682,163 @@ view changes. Acceptance creates no client session and does not authorize
 progression writes. The existing server limiter governs mail requests.
 
 
+## LUMEN V2 shell behind LUMEN Lab (#1081, #1087)
+
+The V2 shell (`ui/v2-shell.js`) is presentation only. It renders under a fresh
+`lumen_ux_v2_access()` grant and the account-scoped Lab preference
+(`lumenUxVariantV1:<owner>`, local storage, no cloud field). It never writes
+progress, rewards, entitlements or attempts; its tabs click the existing V1 entry
+points. Capability holders re-read the grant at safe points (boot, Mon espace,
+return to the foreground) at most every 5 minutes; other accounts make no request.
+A denial, sign-out, account change or offline event renders V1 again. The V2 Mon
+ciel overview (`ui/v2-sky.js`) reads the same catalogue model, `celestialScope`
+progress and access decisions as V1 and writes nothing. Compétition V2 (#1101 §8, `20261129120420_competition_paged_rankings_v2.sql`)
+reads existing adventure totals, exact-revision quest scores, daily runs and final
+weekly standings through the additive authenticated `lumen_competition_ranking`
+RPC. Since #1115 lot 5 (`20261201120000_competition_account_guard_1115.sql`) it only
+requires a signed-in, non-anonymous Auth session: the former `lumen_ux_v2_access()`
+authority (`ux_v2_public` switch or private capability) no longer gates rankings, so
+turning that switch off cannot cut them for everyone. Browser preference and user
+metadata still grant nothing; an anonymous session is denied (`42501`). #1115 lot 6
+(`20261201130000_ux_v2_switch_frozen_1115.sql`) then freezes the two legacy RPCs kept
+for cached clients: `lumen_ux_v2_public()` always answers true and
+`lumen_ux_v2_access()` only checks a signed-in, non-anonymous session; the
+`ux_v2_public` / `ux_preview` flags and the `ux_v2_preview` capability are inert
+(kept, never read). No cohort or existing V1 RPC is modified. Then at most 50 real
+participants per page, accepted friends only where supported,
+no player IDs or private profiles, no score/progression/reward writer. Podium,
+personal position and full pages share this source, including the existing trophy
+entry. Historical general ranks and the caller's friends rank retain their frozen
+authority; pagination positions remain distinct. V1 keeps its original sources
+and Echoes. The earlier adventure-friends RPC remains bounded to 50 rows for V1.
+The V2 constellation detail (#1101,
+`20261129100000_quest_personal_places_1101.sql`) reads the caller's own `place`
+from `ranking_quest_points` for one constellation: `{questId: place}`, at most 50
+entries, never another player, `authenticated` only, once per constellation and
+5 minutes; the best time shown beside it is the local official record of the current
+grid revision, so both can differ. V2 notifications store the ids set aside in the
+existing local key `lumenSocialNotificationsV1:<owner>` (`dismissed`, bounded,
+pruned to live events); no server state, and the underlying requests or
+challenges are left untouched.
+The Jouer V2 home adds two local, per-account and per-day marks next to
+`lumenDailyDoneV1`: `lumenDailyStartedV1` and `lumenDailyRankV1` (the general-board
+place last shown with the result). They are presentation hints only, never sent,
+and the daily screens keep reading the server for the official attempt.
+
+
+V2 daily play adapts the unchanged attempt engine to local owner/day/mode slots:
+`lumenActiveAttemptV1:daily:<owner>:<day>:official|training|archive`. The owner is
+captured before play; a read-back verifies isolated writes. Official, training
+and Premium historical replay cannot replace the paused campaign's original
+`lumenActiveAttemptV1` evidence. The existing erasure prefix covers these slots;
+no cloud profile field or save migration is added. `dailyScope=v2` restores the
+same isolation after reload without granting a Lab capability. Read-only visits
+to a result/week/ranking never hand off or start an attempt. See the
+[Compétition daily contract](DAILY_CHALLENGE.md#compétition-v2--1081--1101-8).
+
+## Account language preference (#1021)
+
+The Lumen locale selector keeps guest choices in the existing device key
+`lumen.locale`. Once signed in, a selected mode is cached by account ID and
+synchronised in Supabase Auth user metadata under `lumen_locale`. The metadata
+has a supported mode and a logical timestamp derived from the device clock.
+The automatic mode follows each device independently. An older session value
+cannot replace a newer local pending choice, and an account transition reads
+only the active owner's cache. Existing unsynchronised device choices remain
+the local fallback for accounts without a recorded choice.
+
+Reads use the existing Auth session, with no new RPC, poll, table or migration.
+Explicit changes use one Auth update per saved choice, with consecutive pending
+choices coalesced and failed offline changes retried at a network or Auth event.
+The metadata is user-editable and serves only as presentation data. It conveys no
+authorization and is separate from progress, profile reconciliation and receipts.
+Clock skew can affect conflict ordering if two offline devices edit the same
+preference before reconnecting. The selector remains available to restore the
+desired choice.
+
 ## Cloud persistence contract
+
+V2 is the shipped interface (#1109): it is selected before the first frame (since
+#1115 lot 4 without any constant, the Video Studio preview included), for guests and
+accounts, online or offline. The client no longer reads `lumen_ux_v2_public()`; the
+operator flag `ux_v2_public` still feeds only the server-owned authenticated ranking
+gate (`lumen_ux_v2_access`), and anonymous sessions gain no ranking permission. A
+return to V1 is an exact-SHA restoration of an earlier build, never a
+network or flag consequence. Selection stores nothing in saves or the cloud profile.
+The tab-local `lumenV2AttemptViewV1` marker stores only owner/quest/attempt identity
+to retain presentation for that same paused run (private Lab path only); it contains
+no board, clock, progress, reward or receipt and never authorizes access. A run
+created before the update opens unchanged (same attempt, board, clock, pause) in V2. See [activation and rollback](LUMEN_V2_QA.md#mise-en-service-publique-1109).
+
+The dated acquisition flow keeps its guest challenge receipt outside the
+cloud profile and adventure progress. The existing authentication hydration
+still verifies the destination owner before trying a claim. A branded signup
+may resume through a server-side binding to the new confirmed account.
+The guest receipt can write only the daily ranking row, after verification
+and under its account and date locks. See
+[guest Daily Challenge attempts](DAILY_CHALLENGE.md#tentative-invitée-depuis-un-lien-daté).
+
+Adventure ranking #974 uses the owner-approved 20/50/30 scale. Derived quest
+points read the existing official time and durable badge authorities, including
+reset precedence; no snapshot, receipt, badge, currency or entitlement is rewritten.
+The additive score migration rebuilds only private ranking aggregates and keeps
+their existing erasure/export rules. [Ranking provenance and rollout](HIGHSCORE_ROLLOUT.md#classement-général-par-aventure-974)
+defines legacy/canonical badge sources, unknown history, concurrent updates and
+rollback. Restoration and pending command rules remain unchanged.
+
+Private push rehearsal (#1034) stores only separate delivery reservations in
+`lumen_commands.push_test_dispatches`, with RLS, account erasure and seven-day
+retention. The server-only `daily_push_preview` capability gates enrollment and
+is revalidated with consent before test/reminder delivery. A test never consumes
+the reminder ledger or writes campaign, wallet, purchases or entitlements.
+The [push contract](DAILY_PUSH_1032.md) defines the one-time authorization and
+owner-only commissioning procedure; global availability remains off by default.
+
+Daily-challenge weekly aggregates and recap watermarks (#1015) live in private
+`lumen_commands.daily_week_standings`, `daily_week_friends`, `daily_week_finalized`
+and `daily_recap_seen`. They derive from official daily results and grant no
+campaign rewards. The erasure policy removes both ownership and membership in
+weekly friends rows. Their materialization and once-per-account claim follow
+the [daily challenge contract](DAILY_CHALLENGE.md#6-quater-classement-à-points-et-récapitulatifs-1015).
+
+The [critical-alert contract](OBSERVABILITY_946.md#alertes-critiques-947) reads existing sync observations and the payment access projection, and records only operational incident summaries.
+
+The [health cockpit and digest contract](OBSERVABILITY_946.md#cockpit-de-santé-et-bilan-quotidien-949) defines a capability-gated read projection and a daily entry in the existing delivery queue. The reporting reads authoritative account and payment data without mutating profiles, purchases or entitlements.
+
+The [performance monitoring contract](OBSERVABILITY_946.md#détection-des-régressions-948) documents a separate opt-in measurement store, retention, and aggregated administration. It uses no save or purchase write paths.
+
+Monitoring thresholds (#947/#948, migration `20261124130000_monitor_settings_947_948.sql`) live in the single-row table `lumen_ops.monitor_settings` (hydration active window, performance floor, ratio and recent period, CHECK-bounded), readable and partially updatable only through the capability-gated `lumen_admin_monitor_settings()` / `lumen_admin_set_monitor_settings(...)`. It holds no player data and is not part of erasure. Observation keeps reading the same sources; performance is compared by period with a confidence level ([runbook](OBSERVABILITY_946.md#réglages-sans-redéploiement-947948)).
+
+The [admin activity mail contract](OBSERVABILITY_946.md#notifications-dactivité-950) describes the read-only projection of Auth and commerce events and its separate delivery queue.
+
+### Ranking finish diagnostics (#962)
+
+`lumen_commands.ranking_finish` keeps SQLSTATE `22023` for its existing
+invalid-input and evidence gates. Fixed reason messages identify the guard
+without exposing arguments, player IDs or scores. A missing victory receipt
+still returns `pending`. Only the existing receipt-backed admission path can
+publish a score. Timing, assistance, idempotence and revision checks are
+unchanged. Use the new reason distribution to investigate client behavior.
+### Google Play review navigation (#796)
+
+`lumen_commands.play_review_access_events` is private. A database operator
+appends a grant with an expiry or a revocation for an Auth user. The latest
+event is authoritative. Each event records the database role and time.
+Lumen account erasure removes the event history for that user and prevents a
+later grant from resurrecting it. See [Play operations](../android/PLAY.md#accès-à-la-revue-google-play-796).
+
+`lumen_can_use_play_review` compares the expected account with `auth.uid()`
+and returns one boolean. The map reads it online, after profile and entitlement
+verification, and again on selection. It discards responses from an earlier
+account, client or hydration generation. The grant stays in memory and affects
+only quest prerequisites in the map. It never participates in a profile
+snapshot, entitlement, command receipt or merge.
+
+Locally suspended review attempts retain the existing attempt envelope in
+account- and quest-scoped storage. They carry game state only and use the
+normal grid and reset-revision checks on resume. Local Lumen erasure removes
+those attempts. Navigation-only boards stay in memory until a real attempt
+starts. Victory and ranking use the existing paths.
 
 ### Historical guest hydration and Wallet authority (#801)
 
@@ -499,6 +858,71 @@ The exact Wallet command refusal (SQLSTATE `22023`) has a fixed diagnostic
 distinct from stale CAS. Recovery of an owned cache still uses the existing
 operation ID, exact receipt and current-profile read-back rules. Account
 ownership and readiness require the existing verified installation.
+
+Guest acquisition recovery (#801, diagnostic +665). When the conservative
+guest merge is held (`mutable_balance`, `wallet_daily_divergence`,
+`wallet_command_required`, CAS conflict, reward conflict), hydration hands the
+unchanged guest bytes to the existing `lumen_reconcile_acquisitions` RPC
+(`positive-acquisitions-v1`). The server unions badges, stars, completed quests
+and records, keeps the XP maximum, and leaves `shards`, `walletRevision`,
+`daily`, receipts and command cursors exactly as stored. It archives both
+sources by digest. The client sends no balance and no CAS on this path. It
+installs only the re-read server profile, then takes ownership. Local balances
+and daily dates the server does not adopt stay in `lumenGuestBeforeAccount_*`,
+`lumenBeforeCloudReconcileLocal_*` and the server source archive. An ownerless
+cache that carries `walletRevision` or `legacyVictoryRevision` belonged to an
+account and is never merged into another one; it stays held. A refused or
+unavailable recovery keeps every copy, records `acquisition_recovery_pending`
+and keeps « Historique à vérifier ». No migration is involved.
+
+### E-mail links and password recovery (#820)
+
+A native Supabase redirect (`#access_token…&type=…` or `#error…`) is read
+before the Auth SDK starts; its error parameters are removed from the address.
+A branded `lumen_confirm` link is removed before `verifyOtp`. One verdict is
+emitted once Auth is known: success only after verification, and the action
+follows the real session. A verified sign-up uses the session supplied by
+`verifyOtp` to start normal profile hydration unless a newer Auth event has
+changed the account (#1037). The neutral hold exposes its usual retry after
+15 seconds and records one local `profile_hold_timeout` with session state flags.
+A fresh account profile carries the current sky-history version and empty
+daily and challenge records. The first load uses the same defaults.
+A verified recovery link marks the recovery
+pending, which keeps hydration paused until the new password is saved. The
+recovery request counts as sent only on the endpoint's `{ok:true}` contract;
+429, 5xx, invalid JSON and network failures have their own copy, identical for
+known and unknown addresses. Password update errors map to bounded reasons and
+never show the provider message. Tokens and addresses never enter diagnostics.
+
+A recovery link opens a dedicated screen (`ui/password-recovery.js`, dialog
+`#passwordRecovery`), never the sign-in form or the account menu. While the
+link is checked it shows a neutral « Vérification de ton lien… » state (20 s
+watchdog, then « Vérification impossible »). The form is bound to the account
+whose recovery session opened it: no session, an account change or an expired
+session (`session_expired`, 401/403) ends on « Ce lien n’est plus actif » with a
+new-link action, and `updateUser` is not called for another account. Mismatched
+entries and provider rules (weak/same password, network) keep the form.
+Submission is single-flight. « Mot de passe modifié ! » appears only after
+`updateUser` succeeded; the page does not reload until the player chooses
+« Continuer mon aventure » (reload resumes the hydration held by recovery) or
+« Se connecter » when no session remains. The 20/11/2026 field test (three
+recovery sessions in three minutes, then a password sign-in) matched the former
+immediate `location.reload()` that hid the success.
+
+A native link captured by an already open Lumen window (installed app, PWA link
+capturing) changes only the fragment: no navigation happens, so neither the boot
+reader nor the SDK sees `#access_token`. A `hashchange` carrying an auth result
+reloads the page once, which then follows the normal native-link path.
+
+### Installed app first opening (#832)
+
+iOS can give the home-screen app storage separate from Safari. When an installed
+app opens on storage with no progress, owner, session or recovery copy (the
+first-visit claim), it first offers « J’ai déjà joué — Retrouver ma progression »
+(sign-in) and « Commencer une nouvelle aventure » (confirmed, then the usual
+welcome). No anonymous Safari data is imported or promised. An iOS guest sees a
+non-blocking warning before installing. Progress ownership and hydration rules
+are unchanged.
 
 ### Retirement of player currency (#803, #806)
 
@@ -557,6 +981,22 @@ show an old board while that view's capture remains pending. Version-1 attempts
 derive `hintUsed` from their own persisted hint counter, never a previous grid's
 UI flag; old unversioned attempts retain their historical fallback. Existing
 inconsistent receipts are preserved, not repaired or requalified by the client.
+
+Permanent ranking refusals (#962) apply when `lumen_ranking_finish` returns a #977 reason that describes the stored receipt itself:
+- `invalid_counts`, `retry_counts_mismatch`;
+- `quest_mismatch`, `facts_missing`, `started_at_mismatch`;
+- `hint_flag_mismatch`, `assistance_flag_mismatch`;
+- `invalid_official_timing`, `official_counts_mismatch`.
+
+Such a capture is moved to `lumenRankingObsoleteV1:` (kept, never deleted) and is no longer replayed at every sync. The view treats it like `ineligible`.
+
+`seconds_out_of_range`, `run_missing` and network errors stay pending as before. Server validation is unchanged.
+
+Production evidence (22 November 2026): one capture from 15 November, recorded before #777, carried `hintUsed=true` while its official timing counted zero hints. Its account was refused 250 times a day with `hint_flag_mismatch`.
+
+Captures for a non-participating account (#962) are archived when `lumen_ranking_finish` answers `membership_required`, as withdrawal already does. Before this, they stayed pending and were resent at every 30-second queue refresh. On 22 November 2026 one such account replayed 133 captures, about 4.4 finish calls a second, 33,935 calls in 16 hours.
+
+Both terminal answers are also remembered for the page lifetime (#962). On 22 November 2026 a device on the fixed build still resent its refused capture at every refresh although the client logic was verified with the real supabase-js error; the archive write most likely failed on that device (e.g. storage full). The refusal is now sent at most once per page load; the capture stays pending in storage and is never deleted.
 
 `lumen.profiles` owns the canonical unique nickname and durable ranking opposition;
 `ranking_members` owns public participation. Automatic participation is server-gated
@@ -1010,14 +1450,43 @@ missing endpoint or unexpected answer writes nothing and falls back to the full 
 so the outcome is always the full comparison's. A matched digest that the guarded
 CAS refuses is a conflict, never a second write.
 
-Cloud profile limits use 1048576 UTF-8 bytes (1 MiB since 15 November 2026,
+Profile read-back by digest (#1000 lot 1, migration
+`20261123070000_profile_digest_read_1000.sql`): `lumen_profile_digest` returns only
+the SHA-256 of the stored profile text (account guard, read-only). The client's
+`confirmVerifiedProfile` returns a copy of a profile it already holds when the
+digests match: the device cache at hydration, its own write after a failed save,
+initialization and reconciliation read-backs. Any mismatch, malformed answer, error,
+missing endpoint, absent profile or missing account guard runs the usual
+`lumen_restore_profile` read, so no unverified profile is ever installed. This
+replaces most ~43 KB full reads by a ~100-byte answer (Supabase Free egress).
+Command read-backs still download the full profile (lot 2).
+
+Profile read-back by delta (#1000 lot 2, migration
+`20261124090000_profile_delta_read_1000.sql`): Supabase Free bills outgoing traffic
+only, so after a legacy victory command the client uploads its pre-command copy
+(`cloudProfileBaseline`) to `lumen_profile_delta` and downloads only the changed
+top-level or second-level entries plus the SHA-256 of the stored profile text
+(`lumen_commands.profile_delta`, private). `loadVerifiedProfileFromBase` applies the
+delta to a copy and installs it only if its `jsonbDigest` equals the server digest;
+a wrong digest, malformed delta, error, missing endpoint or missing base runs the
+usual full read. The canonical quest command still returns the full profile from
+its combined receipt read (`lumen_get_quest_command_verified`).
+
+Cloud profile limits use 2097152 UTF-8 bytes (2 MiB since 4 December 2026,
+migration `20261204150000_profile_size_limit_2mib.sql`): the same number in the
+client (`MAX_PROFILE_BYTES`), in every profile-writing function and in the CHECK of
+`lumen.profile_snapshots.payload`. The 1 MiB step of 15 November had changed the
+functions only; in production the table still refused more than 524288 bytes while
+the largest real profile had reached 421523. Previously: Cloud profile limits use 1048576 UTF-8 bytes (1 MiB since 15 November 2026,
 migration `20261115120000_profile_size_limit_1mib.sql`; previously 524288) with
 JSONB structural-space and scientific-number expansion reserve, rather than
 JavaScript character count. The client (`MAX_PROFILE_BYTES`) and every
 profile-writing server function share this ceiling; validation fails before a
 new RPC. Measured then: the largest real profile was 322 KB at 584/880 quests,
 about 485 KB projected at 880 before replays, resets and future packs. Support
-captures (`validate_support`, `SUPPORT_MAX_BYTES`) keep their separate 512 KiB cap.
+captures (`validate_support`, `SUPPORT_MAX_BYTES`) have their own cap: 512 KiB until
+the publication of Chapter II, 1 MiB since (#1175, migration
+`20261204190000_chapter_ii_publication_1175.sql`).
 
 Existing command envelopes retain their domain/version, captured expected owner,
 operation identity and immutable request. Durable acceptance, remote commit,
@@ -1250,6 +1719,34 @@ explicit successful-response copy for network-failure fallback. HTTP refusals
 are returned, never cached or disguised as offline success. Cache-write failure
 does not block a valid network response. Provider/private requests are excluded.
 
+Release pin (#1187, worker v24): the network-first rule above made every start
+re-download the whole module graph (256 files, about 1.27 MB compressed, one
+request each) before the first screen. Once a page has loaded a release and its
+own `/build-info.json` check agrees, it posts `PIN_RELEASE` with its build
+label. The worker pins the cache only when three things agree: the published
+commit, the build label of the page and the build label of the cached `/`
+document. It completes the cache by walking the module graph from the cached
+shell, then re-reads the published commit before writing the pin; a missing
+module, a refused response or a deployment landing meanwhile leaves the cache
+unpinned. Under a pin, the public shell document is served from the cache and
+the document it opens (tracked by client id) reads its modules cache-first, so
+one start uses one coherent release and no asset request. Each pinned start
+re-reads `/build-info.json` in the background: a different commit drops the pin
+at once, the page's existing update check reloads it, and that reload is fully
+network-first again. An unreachable check keeps the pin, which is also what
+lets a pinned start open offline. Worker installation drops the pin before
+refilling the cache. Private documents (authentication returns) are never
+served from the cache; they are fetched fresh and may read pinned modules only
+when the release check they wait for confirms the pinned commit. Anything
+outside these cases (no `build-info.json`, local runs, an unknown client, a
+cache miss) keeps the network-first path unchanged. While a pin stands, that
+path may add a missing file to the cache but never replaces an existing one,
+so a document outside the pin cannot mix another release into it. The pin concerns static
+files only: profile hydration, synchronization, entitlements and their waits
+(#1000, #1178) are untouched, and no Supabase request is added or removed.
+The remaining cost of a pinned start is parsing and running the modules
+(6.6 MB of source), which this change does not reduce.
+
 Worker activation retires only old `lumen-assets-*` caches and claims the client;
 the existing controller-change reload installs the new modules. It never clears
 localStorage, IndexedDB, attempts, receipts or pending operations. This addresses
@@ -1298,7 +1795,7 @@ validator, transaction ledger or permission to bypass a server guard.
 | `shards` | Verified wallet projection; unexplained scalar differences preserve both originals and hold |
 | `xp`, `skyScore` | Cumulative/derived compatibility policy; never evidence of a reconstructed spending history |
 | `daily`, `challenges` | Existing server/command ledgers; contradictory receipts hold |
-| `autonomySeen`, `fullBadgeIntroSeen`, `autoCrossUnlockSeen`, `speedBadgeIntroSeen` | Device acknowledgements; valid seen state is monotonic and grants no reward |
+| `autonomySeen`, `fullBadgeIntroSeen`, `autoCrossUnlockSeen`, `speedBadgeIntroSeen`, `badgesHintSeen`, `dailyHintSeen` (#1084) | Device acknowledgements; valid seen state is monotonic and grants no reward |
 | `skyHistoryVersion` | Coupled score-migration marker; equal-only during reconciliation, no generic version maximum |
 
 The audit reproduced two tutorial failures: coverage could accept a cloud copy
@@ -1419,11 +1916,18 @@ public invoker RPCs call private definers with empty search paths and auth check
 
 Legacy intents use disjoint `lumenLegacyVictoryOutboxV2:` and
 `lumenLegacyVictoryRetryV1:` keys in the existing IndexedDB/localStorage adapter.
+#1010: `lumenLegacyAcknowledgedV1` (`src/persistence/legacy-ack-memo.js`, 30 runs
+per account) remembers server receipts only. On a cold start, before the cloud
+profile is ready, the restored already-won board of an acknowledged run is shown
+with its receipt outcome instead of being captured, replayed and reloaded twice.
+It never grants, acknowledges an intent or replaces the server receipt.
 Canonical clients cannot replay/acknowledge them. Exact same-account receipt and
 current completion, requested badges and attempt counter precede acknowledgement.
 Duplicates retain the initial outcome and return current state. Startup replays
 before installation; background replay avoids active legacy attempts, while a
-pending current win retries frozen evidence. Concurrent local edits prevent UI
+pending current win retries frozen evidence. #1010: the replay scheduler is also
+woken after every settled save while a victory is outstanding, so a pending win
+leaves at the first quiet moment instead of only after a reload. Concurrent local edits prevent UI
 installation. New victories still require verified hydration and preflush of
 unrelated changes; removing that gameplay gate remains a later phase.
 
@@ -1456,6 +1960,8 @@ Delivery boundaries, durable intent ownership, V1/V2 compatibility and the write
 cutover still required for #391 are documented in [Cloud recovery](CLOUD_RECOVERY_391.md).
 
 Canonical outbox inspection distinguishes an empty readable queue from an incomplete read of its stores. A temporarily inaccessible backend retains a visible pending check and bounded retry; readable independent intentions may still recover. The replay guard is acquired before asynchronous enumeration, and cancelled scheduled work rechecks its generation before starting. Neither an unreadable record nor a missing badge is an acknowledgement.
+
+An exact V2 command recovered by owner, operation, quest and immutable facts uses the badge verdict in the verified server receipt and current profile. A difference in the original local badge prediction does not keep that command pending. The device archives both the local intent and original receipt before retiring the queue entry. A recreated capture with different facts still needs proof that the server result covers it. The startup and reconnect journals record only the recovery stage and classified error code when replay fails.
 
 Canonical retry policy is local metadata, separate from immutable victory evidence. `lumenCanonicalVictoryRetryV1:<user>:v2-<operation>` (or `v1-<encoded quest>` for old intentions) records only `version`, `userId`, `questId`, `operationId`, `intentCreatedAt`, `kind` and a sanitized error `code` in the existing IndexedDB store or localStorage fallback. It grants nothing and is not uploaded to the cloud profile. Unknown/transient failures retain bounded retry; an unconfirmed authentication failure pauses the account queue until a successful authenticated profile read, and an explicit request/permission/validation refusal pauses that quest for review while independent quests continue. A refusal is not proof that the reward is invalid: nothing is discarded. Verified server evidence takes precedence over either a returned error or a thrown/lost response. Classification uses status and structured codes, not provider message text; see [PostgREST error contracts](https://docs.postgrest.org/en/stable/references/errors.html).
 
@@ -1696,6 +2202,10 @@ refresh only deletes `lumen-assets-*` caches, never player localStorage/IndexedD
 
 Push support should not be considered complete merely because subscription/server code exists: service-worker receipt/display and end-to-end delivery must be verified.
 
+The [daily push foundation](DAILY_PUSH_1032.md) adds account-level consent and
+separately enrolled devices, gated off by default and independent from the
+legacy transport. It adds no profile, progress, rewards or entitlement writes.
+
 ## Security
 The public Supabase client key in browser code must be treated as public. Security must rely on RLS/RPC authorization, not secrecy of browser credentials. Never add service-role keys or other server secrets to this repository.
 
@@ -1733,6 +2243,8 @@ Timed play is owned by `src/game/attempt-engine.js`, not by screen-open time. A 
 
 A newly displayed board starts in READY behind a protective mask. The first intentional board gesture starts the attempt. Backgrounding pauses a running attempt; returning never silently resumes it. Reload restoration also returns a previously running attempt as PAUSED. Board state, accumulated duration, assistance and reset count are persisted with the attempt.
 
+Menus and in-game dialogs (#925: Social, Account, Help, Report, Share, friends/challenges panels, confirmations) use this same pause through `src/ui/menu-pause.js`: a RUNNING attempt is paused when the first opens (opaque mask, inert board) and resumed once when the last closes, after a 150 ms grace period that covers chained menus. An attempt already paused stays paused; backgrounding while a menu is open releases the pending resume. Mon ciel is a navigation destination and keeps its prior behaviour. The badge/ranking cooldown is wall-clock time from the qualifying start and is not affected by any pause.
+
 Reset clears the board while retaining attempt identity, elapsed active time and assistance history. Campaign, replay and challenge share this lifecycle; badge eligibility (#30) and challenge one-shot business rules (#18) remain owned by their respective features rather than duplicated in the engine.
 
 ## Social challenge architecture (#18)
@@ -1740,7 +2252,7 @@ Reset clears the board while retaining attempt identity, elapsed active time and
 Social challenges use the existing static/PWA client plus Supabase RPCs. `src/campaign/social-challenge.js` owns the domain rules and RPC adapter; `game-screen.js` only orchestrates UI/gameplay. The normal board, rule engine and attempt engine are reused: there is no duplicate challenge gameplay implementation.
 
 Backend objects:
-- `lumen.social_challenges`: immutable sender snapshot (quest, first-play performance, sender identity/display name);
+- `lumen.social_challenges`: immutable sender snapshot (quest, qualifying-run performance and its `source_first_play` provenance, sender identity/display name);
 - `lumen.social_challenge_participations`: one row per challenge + participant identity, with started/completed/abandoned state, performance and sender read/push state;
 - `public.lumen_push_subscriptions`: existing PWA subscription store, extended with authenticated/anonymous ownership and a social-notification preference.
 
@@ -1753,6 +2265,247 @@ Challenge writes go through SECURITY DEFINER RPCs while both social tables keep 
 The existing `lumen-push` Edge Function also owns challenge-result delivery. A completed participation triggers a server-verified challenge-result notification to subscriptions owned by the sender. Push payloads reveal only that a result exists, not the result itself, and deep-link to `?myChallenges=<challenge-id>`. Notification tags are challenge-scoped so repeated results for the same shared link collapse instead of flooding the device.
 
 One challenge link may have many independent participants. “Mes défis” is therefore sender-centric and shows participant count, unread results and each terminal result. This data model intentionally leaves sender/recipient account links compatible with the later Social V2 issue without requiring an internal friends/inbox system now.
+
+### RPC routing matrix and recipient invariants (#883, audited 2026-11-20)
+
+The client routes on the challenge's **stored grid revision**, not on whether a
+numeric ID exists. Public `lumen_start_social_challenge` /
+`lumen_finish_social_challenge` are wrappers (20261108061843) that only refuse
+`grid_revision<>0`, then delegate to the private one-shot implementations in
+schema `lumen`; a stable revision-0 challenge is therefore valid on them.
+
+| Challenge kind | Snapshot identity | create | get / Mes défis | start / finish |
+|---|---|---|---|---|
+| Historical number (legacy index, incl. #650/#692 soft revision 1 of quests 3–7) | `questId`=legacy+1 + `gridRevision` played (#887) | `lumen_create_qualifying_challenge` (played revision) | `lumen_get_quest_challenge_v2` / `lumen_list_quest_challenges_v2` | revision 0: `lumen_start/finish_social_challenge`; revision > 0: `lumen_start/finish_quest_challenge_v2` |
+| Stable ID, grid revision 0 | `stableQuestId`, `puzzle_id` null | `lumen_create_quest_challenge` (rev 0) | same v2 reads | `lumen_start/finish_social_challenge` |
+| Stable ID, grid revision > 0 | `stableQuestId` + `gridRevision` | `lumen_create_quest_challenge_v2` | same v2 reads | `lumen_start/finish_quest_challenge_v2` |
+
+Reads fall back to `lumen_get_quest_challenge` then `lumen_get_social_challenge`
+only on `PGRST202` (older server).
+
+#887 (migration `20261122110000_challenge_grid_revision_887.sql`, additive,
+idempotent): a challenge is pinned to the board its sender **played**. The
+client sends the attempt's `gridRevision` on the numbered path too; the writer
+accepts 0 or the quest's registered revision. An older client that still sends
+0 on a revised quest is corrected from the sender's own official run on that
+quest (`lumen_commands.ranking_runs`, started ≤ 30 min before), the same
+evidence rule as the one-time repair `lumen.repair_challenge_grid_revisions_887`
+(private). Production audit 2026-11-21 (aggregates only): 5 numbered challenges
+on quests 3–7; the one from 2026-10-04 is revision 0 (correct); the 4 from
+2026-11-18/20 had a sender run on revision 1 started 0–2 min before and are
+repaired to revision 1. Recipients resolve revision 0 with the original board
+and revision 1 with the onboarding board (`resolveChallengeQuest`). Results that
+were already played on the other board keep every value and get
+`social_challenge_participations.board_mismatch=true`; `get_v2` exposes
+`participant_board_mismatch`, `list_v2` exposes `participants[].board_mismatch`,
+and `duelOutcome` returns `different-board` (both times shown, no winner).
+Limit: a guest on a stale client has no server run, so its declared revision 0
+is kept. Old clients cannot open repaired links (v1 readers and start/finish
+wrappers refuse revision > 0: `challenge_grid_update_required`).
+
+#927 (migration `20261122120000_current_nicknames_927.sql`): **one account =
+its current nickname everywhere**. Rankings, the daily board, the challenge
+inbox and friends already read `lumen.profiles`; the challenge readers
+`lumen_get_social_challenge` (sender and caller names),
+`lumen_list_social_challenges` and `lumen_list_quest_challenges_v2`
+(participant names) now resolve, at read time, the ready nickname of the
+account ID through the private `lumen.public_nickname(user, fallback)`. The
+stored snapshot is only a fallback: guests/anonymous players (never matched by
+an equal name) and accounts without a ready nickname keep it; erased senders
+are already anonymized (« Compte supprimé »), erased participants removed.
+Snapshots stay in the database. No time, rank, badge, status, link or owner
+changes; no client cache holds names (notifications are rebuilt from current
+lists, an « accepted » notice keyed by an old name simply expires).
+
+### Private circles (#929, EPIC #928 V1)
+
+**Switched off since #928 (owner's decision, 11 December 2026).** Circles are not
+offered to players any more; #930 (circle challenges) and #931 (seasons, trophies)
+are abandoned. Nothing was deleted: the four tables below, their rows and their
+erasure rules are as they were. Friends, direct challenges, the daily challenge and
+the public rankings do not use these functions and are unchanged.
+
+- **Server** (migration `20261212110000_private_circles_off_928.sql`, additive,
+  idempotent): `lumen_commands.feature_flags` `private_circles`, off; a missing row
+  reads as off. Every `public.lumen_circle_*` RPC identifies its caller through
+  `lumen.circle_caller()`, which refuses with `circles_disabled` before anything is
+  read: same answer for a member, an outsider or an account without nickname. The
+  switch planned by #929 had never been shipped: until this migration every account
+  could call these functions.
+- **Client** (`src/ui/circles.js`): `PRIVATE_CIRCLES_ENABLED = false`. « Mes cercles »
+  (hidden in the page itself), its invitation counter and every circle screen are
+  gone and no circle request is sent. An old `?circle=` link opens one message
+  (« Les cercles privés ne sont plus disponibles dans Lumen… »), for accounts and
+  guests alike, and is removed from the address. A client that still draws circles
+  (old cache) is refused by the server and shows the same message.
+- **State observed in production before the switch** (aggregates only, 11/12/2026):
+  1 circle, 3 memberships, 1 link, no pending invitation, nothing created or joined
+  since 22/11/2026, the day #929 shipped.
+- **Going back** (no data to restore): 1. `update lumen_commands.feature_flags set
+  enabled=true,updated_at=now() where name='private_circles';` 2. publish a client
+  with `PRIVATE_CIRCLES_ENABLED = true`. The CI step of #928 replays the whole #929
+  fixture with the switch on.
+- **Final removal** is a separate lot, not started: delete `src/ui/circles.js`, its
+  markup, styles, copy and suites, then drop the `lumen_circle_*` functions; the four
+  tables hold personal data (memberships, invitations) and need an owner's decision
+  on retention before any `drop` (destructive migration, explicit authorisation).
+
+Migration `20261122130000_private_circles_929.sql` (additive, idempotent).
+Accounts with a ready nickname only (`lumen.social_caller`). Privacy model as
+#35: every row has exactly one owner and there is no foreign key between Lumen
+tables, so Lumen erasure (`lumen_privacy.policy()`, registered here) removes a
+player's rows only; triggers keep circles consistent.
+
+| Table | Owner (erasure) | Notes |
+|---|---|---|
+| `lumen.circles` | `owner_user_id` | name 2–30 chars, nickname character rule + apostrophes |
+| `lumen.circle_members` | `user_id` | role `owner`/`member`, one owner per circle |
+| `lumen.circle_invites` | `recipient_user_id` | friend invitations; `declined_at` drives the 24 h cooldown |
+| `lumen.circle_links` | `created_by` | only `sha256(token)`; 7-day expiry; revocable |
+
+Triggers: a member leaving (or erased) makes the oldest remaining member owner;
+the last member leaving deletes the circle; deleting a circle deletes its
+members, invitations and links. Tables have RLS and no direct grant; the
+`public.lumen_circle_*` RPCs (`list`, `create`, `rename`, `delete`, `leave`,
+`remove_member`, `detail`, `invite_friend`, `respond`, `link_create`,
+`link_revoke`, `link_preview`, `link_join`, `board`) are `SECURITY DEFINER`,
+granted to `authenticated` only (anon revoked explicitly, since hosted
+Supabase grants it by default). Owner-only: rename, delete, invitations, links,
+removal. A non-member gets the same `circle_not_found` as for an unknown circle;
+an unknown, expired or revoked link the same `circle_link_invalid`. A valid
+link preview shows only the circle name, its owner's nickname and its size.
+Owner decision (2026-11-21): 20 members per circle, 10 circles per player
+(owned or joined), 3 active links per circle, 20 pending friend invitations per
+circle, 24 h before re-inviting after a refusal.
+
+Private ranking (`lumen_circle_board`): the official ranked score
+(`lumen_commands.ranking_scores`, seconds + penalties) of members for one quest
+and grid revision, the public tie rule (`rank() over(order by score)`), no
+virtual players, public filters (participating, ready nickname, not opted out of
+the ranking); members without a time are only counted. The public board is
+unchanged. Out of scope (#930/#931): collective challenges, seasons, points,
+notifications, rewards.
+
+Recipient invariants (`challenge-recipient-browser.mjs`,
+`fixtures/challenge-rpc-matrix.sql`):
+- the challenged grid is played even from a locked Adventure: `choose()` does not
+  apply the campaign quest bound while `socialChallenge` is active, and challenge
+  attempts never open an Adventure (`hasPackAccess` ignores `mode: challenge`);
+- a challenge victory branches before every campaign mutation (no progress,
+  reward, badge or entitlement);
+- the server stores lowercase `started|completed|abandoned`;
+  `challengeAttemptClosed` shows the result of a finished link instead of a new
+  attempt, and the server never rewrites a terminal result;
+- “Mes défis” labels rows with `challengeQuestLabel` (canonical visible ordinal),
+  because `puzzle_id` is a frozen legacy index and is null for stable-only quests;
+- `challenge_created` / `challenge_result_viewed` carry `stable_quest_id` and
+  `grid_revision` so stable-only challenges stay measurable (#708);
+- (#881 Lot 1) a recipient who has not completed the tutorial
+  (`tutorialCompletedProof`) sees a rules summary and « Voir les règles » in the
+  intro; reading them starts no attempt. During a challenge the rules help hides
+  « Rejouer l'apprentissage » / « Revoir l'introduction », and
+  `startLearningReplay` / the introduction replay refuse to run: both would
+  have replaced the challenged grid by quest 1 and restarted its clock.
+
+#889 / #888 (migration `20261121090000_qualifying_challenges_889_888.sql`,
+additive): the `check(source_first_play)` constraint is dropped and the
+versioned writer `lumen_create_qualifying_challenge` serves every kind
+(historical number, stable revision 0 or registered revision). It refuses
+`p_qualifying=false` and stores `p_first_play` as declared; the older writers keep
+their first-play contract for older clients. The client falls back to them only
+for a first win when the new writer is missing (PGRST202) and refuses a replay
+rather than mislabel it. `lumen_get_quest_challenge_v2` / `lumen_list_quest_challenges_v2`
+add `source_first_play`; the get also returns the caller's own
+`participant_started_at` and `server_now` (never another participant's). The
+client derives the resume plan with `challengeResumePlan`; a challenge attempt is
+restored only for its own `challengeId` and a cross-device resume seeds
+`activeDuration` with the server-measured elapsed time. Qualification itself is
+declared by the client as for victory commands (the server echoes
+`facts.qualifying`); the server cannot prove a guest's cooldown, exactly as it
+could not prove a first play before.
+
+Known limits: durations stay client-declared; a cross-device resume counts the
+wall-clock time since the server start, pauses included. Old cached clients without these
+fixes still show the previous behaviour until they update.
+
+### Daily challenge (#882, EPIC #881 Lot 3)
+
+Server contracts, data model, rules, anti-cheat limits and rollback are owned by
+[DAILY_CHALLENGE.md](DAILY_CHALLENGE.md). Summary: one official ranked attempt per
+account and Europe/Paris day (`lumen_commands.daily_runs`, primary key
+`(user_id, day)`), pinned grid per day (`daily_puzzles`, seeded from
+`content/generated/daily-schedule.json`), general and friends rankings computed
+from the same rows, ranks frozen in `daily_standings` after close + 6 h, disabled
+by the `daily_challenge` feature flag until the gates of #882 are validated.
+Client (PR B): a daily run is an isolated challenge run in `game-screen.js`
+(`socialChallenge.daily`), started from `/?daily=1`; see DAILY_CHALLENGE.md §6 bis.
+Privileges: hosted Supabase grants `EXECUTE` to `anon` on every new `public`
+function, so revoking `PUBLIC` is not enough. `20261122100000_daily_anon_revoke_882.sql`
+revokes `anon` explicitly; only `lumen_daily_today` stays guest-callable. New
+account-only RPCs must revoke `anon` explicitly too.
+
+### Friends and direct challenges (#35, EPIC #881 Lot 2)
+
+Optional, accounts only; a guest still plays any challenge link without an
+account. The public identity is the existing unique nickname
+(`lumen.profiles.nickname`, `nickname_ready`); RPCs take and return
+nicknames only, never an email or a user ID. Migration
+`20261121100000_friends_direct_challenges_35.sql` (additive, idempotent):
+
+- `lumen.social_friend_edges`: one directed edge per player
+  (`outgoing` / `incoming` / `friends` / `declined`), so each row has one
+  owner and Lumen erasure never touches another player's row. A trigger on
+  `lumen.profiles` deletion removes the other players' edges towards an erased
+  profile; account deletion cascades through `auth.users`.
+- `lumen.social_challenge_invites`: owned by the recipient, keyed by an existing
+  challenge ID **without** a foreign key or a new column on
+  `lumen.social_challenges` (the erasure review only accepts the participation
+  FK and a fixed anonymizable column list). The sender is the challenge's own,
+  anonymizable `sender_user_id`; it is never copied.
+- RPCs (`authenticated` only, SECURITY DEFINER, RLS on, no table grant):
+  `lumen_friend_search` (exact case-insensitive nickname, no enumeration),
+  `lumen_friend_find` (#972, migration `20261124100000_friend_find_972.sql`:
+  partial, case- and accent-insensitive search over ready public nicknames;
+  self excluded; ≥ 3 letters/digits, ≤ 20 chars; 8 per page, 3 pages max;
+  60 searches per account per rolling hour in `lumen.social_search_budget`,
+  one row per account, erased with the account; returns nickname + the
+  caller's own relation only; exact > prefix > contains),
+  `lumen_friend_request` (idempotent; crossing requests accept; limits: 30
+  pending, 10 per day, 30-day wait after a quiet decline), `lumen_friend_respond`,
+  `lumen_friend_remove`, `lumen_friend_list`,
+  `lumen_challenge_send_to_friend` (own challenge, accepted friend, one invite per
+  challenge and friend, 30 per day), `lumen_challenge_inbox` (received with the
+  caller's own status, reference hidden; sent with each friend's status and the
+  finished time).
+- Both tables are registered in `lumen_privacy.policy()` with
+  `lumen_erasure_guard` (same pattern as #729/#796). The rights export lists the
+  rows, including the friend's technical ID, under its existing
+  `thirdPartyReviewRequired` operator review.
+
+A direct challenge is an existing challenge (created by the #889 qualifying-run
+writer) delivered to a friend; the one-shot participation, resume (#888),
+comparison and campaign isolation are those of the link challenge. The client
+module is `src/campaign/social-friends.js`; the screen is « Amis et défis »
+(`#friendsModal`), with « Envoyer à un ami » from the challenge share dialog and
+from « Mes défis ». Duel presentation (#896, `src/campaign/duel-view.js`) reads the
+same contracts: « Mes défis » rows (`source_*`, `participants[].name/status/
+duration_seconds/autonomy/mastery/previously_played/completed_at`), the friend
+inbox joined to them by `challenge_id` (participant matched by name, else by a
+unique identical time), and, for a finished received challenge, the read-only
+`lumen_get_quest_challenge_v2` (cached per session). No migration. No push or in-app notification beyond a small counter of
+pending requests and received challenges on the entry button. Since #898 the
+entry buttons (`#openFriends`, `#openMyChallenges`, `#inviteLumenFriends`) and
+their counters live in the Espace social panel (`src/ui/social-hub.js`), keeping
+their ids so the #35 code binds them unchanged. In-app notifications
+(`src/ui/social-notifications.js`, PR B) are derived from the same reads
+(`lumen_friend_list`, `lumen_challenge_inbox`, `lumen_list_quest_challenges_v2`);
+no table, RPC or migration is added and nothing is pushed. The only state is
+local, per account and device: `localStorage['lumenSocialNotificationsV1:<user id>']`
+= `{version, baseline, outgoing[], accepted[], seen[]}` (lower-case nicknames of
+pending outgoing requests to notice an acceptance, acceptances kept 30 days
+while the friendship exists, ids already read; bounded, ids of vanished items
+forgotten). The first observation on a device is a silent baseline (no flood of
+old acceptances). Guests store nothing.
 
 ### Security-advisor note
 Supabase reports the two social tables as `rls_enabled_no_policy` and the anonymous social RPCs as callable SECURITY DEFINER functions. For #18 this is intentional: guests are a product requirement, direct table access is denied by RLS, and the narrow RPCs enforce the ownership/one-attempt contract. These warnings are not a claim that the whole project is security-clean; unrelated existing advisor warnings remain and must be reviewed separately.
@@ -1778,6 +2531,8 @@ No new profile field, RPC, table, outbox or cloud reconciliation rule is added.
 ## Current learning controller (#57)
 
 `src/game/learning.js` is a pure, read-only lesson planner over the canonical board. It produces the expected cell actions and context-specific copy, using the audited opening grid and its `learnOrder`. `game-screen.js` enforces the interaction gate and presents the coach. It does not keep a second teaching board or persist a parallel lesson cursor; refresh resumes by deriving the step from the restored attempt board. Later placements spotlight the territory instead of the solution cell. Quest 2 is free play with optional drag advice. Explicit learning replay can still derive the historical gesture lesson from the same board using `dragLearningStep`. The transient pointer gesture freezes its permitted cells until release so completing the row mid-drag cannot mark unrelated cells. The older stage #25 descriptions above record the historical extraction, not the current learning behavior.
+
+The temporary territory numbers of the quest-1 introduction are decided by the pure `territoryNumbersVisible` (#862), computed once per render: an intro step (`learningIntroActive`) of an active scripted lesson (`scriptedLearningActive`, which honours `lumenSkipFirstGridTutorial` and explicit replays). The in-memory intro cursor resets on reload, so it alone could not hide them after a skipped tutorial.
 
 Validation: `scripts/learning-tests.mjs` proves the five forced deductions and requested exclusions; `scripts/learning-browser-tests.mjs` exercises real touch/mouse actions, ignored taps, reload, drag, complete quest 1, free quest 2, direct ordinary continuation and optional Mon ciel navigation on 320x568, 360x640, 390x844, 768x1024 and 1440x900 viewports. Both are part of the CI gate.
 ### Server incident age and alert scope (#398)
@@ -1821,6 +2576,21 @@ board/attempt, durable victory intentions and all earned profile fields remain
 untouched. A successful archive reloads once to install coherent memory; the
 recognized record no longer exists on the next pass. This is not generic
 reconciliation or deletion of uncertain achievements, and never writes cloud.
+
+The reset epoch comes from the verified profile, but its stored grid version
+can lag behind the current catalogue until the first new-grid victory is
+confirmed. Reset retirement leaves a current-catalogue win in the queue when
+its reset epoch matches the verified profile. This does not retire previous-grid
+intents or relax server validation.
+
+The 26 replacement boards from #1226 and #1229 preserve quest acquisitions.
+Records show the best official time across the two registered versions, and the
+quest leaderboard uses one best scored result per eligible player across those
+versions. Mon ciel and the victory/review board read the same ranking. Existing
+score rows retain their exact provenance and membership rules still apply. The
+existing best-contribution projection for adventure points and badge ledgers
+is not replaced. Other revisions, explicit player resets and daily/social
+challenge rules are outside this compatibility policy.
 
 Canonical victory capture is serialized for the exact account/client, stable
 quest, attempt and reset while its asynchronous write/read-back is in flight.
@@ -1987,7 +2757,9 @@ Une copie d’assistance d’un compte avancé peut dépasser les 6000 faits par
 bloc. Le client utilise alors plusieurs blocs `source: local` du protocole
 existant : tous les faits courants sont conservés dans l’ordre, et les trois
 compteurs de file gardent leur réserve dans le premier bloc. Le plafond de
-trois blocs/524288 octets JSONB reste inchangé. Les checkpoints facultatifs
+trois blocs reste inchangé ; celui de taille est de 1048576 octets JSONB depuis la
+publication du chapitre II (#1175 ; 524288 auparavant), un profil ayant terminé les
+1 880 quêtes projetant environ 16 000 faits, soit 812 Ko. Les checkpoints facultatifs
 s’ajoutent seulement s’ils tiennent ; les originaux restent sur l’appareil.
 Un échec de taille ne tronque ni sauvegarde ni opération en attente.
 
@@ -2059,3 +2831,367 @@ Cause confirmée de l'incident : depuis le chrono officiel (#653), les faits V2 
 Une écriture CAS du profil qui échoue sans code fournisseur avec un message de transport (`Failed to fetch`, `Load failed`, abandon/délai) est étiquetée `CLOUD_NETWORK` au lieu de `CLOUD_WRITE_REFUSED`. Le traitement ne change pas : la progression non synchronisée est préservée et la lecture de vérification existante s'applique. Côté victoire, le chrono affiché et les secondes capturées sont figés à la détection locale ; si la commande d'une victoire déjà capturée durablement dépasse 2,5 s, la carte « victoire en attente » s'affiche pendant que la commande continue, sans aucun crédit local, puis devient la célébration confirmée après l'accusé serveur. Les événements `victory_pending_shown`, `victory_pending_upgraded` et `victory_sync_timing` (durée en ms, sans identifiant) alimentent les mesures avant/après.
 
 **Play Console product identifiers (2026-11):** Google Play requires underscores in the external SKU (`real_adventure_02` … `real_adventure_09`, `real_sky_all`). The application converts canonical internal pack/catalogue IDs (`real-adventure-02` … `real-adventure-09`, `real-sky-all`) only at the Play API boundary. The Edge Function validates the external SKU and maps it back to the internal catalogue ID before granting any rights; no existing purchase or entitlement IDs are renamed. The Play package is `com.nopuna.lumen`.
+
+### Offline start and unreachable backend (#847)
+
+The owner-bound offline proof (`lumenOfflineVerifiedOwnerV1`) is written as soon
+as an online hydration is verified. Before #847 it was written only as a side
+effect of an access decision; #807 removed the hint-spend path that triggered it,
+so a signed-in player could stay on « Tu es hors ligne » in airplane mode.
+A transport failure while `navigator.onLine` is still true (Auth refresh or RPC
+without HTTP answer, or a backend silent for 15 s plus an 8 s probe) is treated
+as offline: the page reads `navigator.onLine` as false through an instance
+property, so every existing offline rule applies unchanged. Only the stored
+owner, with a valid proof and no pending identity change, plays its local cache;
+otherwise the explicit offline screen stays. A probe every 30 s (backoff to
+5 min, immediate on `online`) reloads once the backend answers, deferred while
+an attempt is running. No data is deleted and no write is sent while unreachable.
+
+### Attempt run identity and ranking verdict (#851)
+
+`attemptOperationId(attempt)` (`attemptId-reset-<runSegment>`) identifies a run
+for the victory receipt and the ranking capture, which `ranking_finish` matches
+by this exact id. New attempts start at `runSegment: 0` and keep it across
+resets; an attempt restored from an older release takes `runSegment = resetCount`;
+challenges keep their historical per-reset id. The client keeps the
+`ranking_begin` verdict and the run's qualification to state a refusal:
+`cooldown` (begin refused, the only begin refusal), `not_qualifying`,
+`not_better` (confirmed, ranked best unchanged), `unknown` otherwise. No SQL
+change and no historical ranking modification.
+
+## LUMEN Premium foundation (#1030)
+
+Migration `20261127200000_premium_foundation_1030.sql`, additive and idempotent, all
+switches off. Premium is a server right derived from the confirmed purchase ledger
+(`lumen_commands.premium_status`) or a traced grant (`premium_grants`), distinct from
+`lumen.entitlements` and mastery; a paid `lumen-premium` owns the main sky through the
+existing entitlement path. Daily quotas keep a local per-owner ledger
+(`src/campaign/premium-quota.js`) reconciled in batches with `quota_attempts`
+(dedup by attempt identity, imputed to the local start day); `src/persistence/commerce.js`
+reads the public switches with a 6 h cache and the account state only when the
+commercial model or the QA preview applies. A failed read never revokes a confirmed
+right. Player tables are erased with the account. Contract, offline compromises,
+costs and activation/rollback: [PREMIUM_1030](PREMIUM_1030.md).
+
+#974 hotfix: `20261127230000_ranking_page_fix_974.sql` replaces `lumen_commands.group_ranking` with the same read-only body using scalar variables, so a ranking page never reads an unassigned record. See [HIGHSCORE_ROLLOUT](HIGHSCORE_ROLLOUT.md).
+
+#1030 lot 2: `20261128090000_premium_mixed_sky_1030.sql` adds the `admin_mixed_full_sky` grant source (owner decision 27/11: whole main sky from administrative grants plus confirmed unit purchases, no mastery) to the traced backfill; nothing is granted by the migration. Advanced statistics (`src/ui/premium-stats.js`) and playable archives read `lumen_premium_stats` / `lumen_daily_archive` on demand only; an archive replay is a training run and writes no daily run, standing or ranking. See [PREMIUM_1030](PREMIUM_1030.md).
+
+#1030 (28/11): `persistence/commerce.js` keeps the public commerce config cached for 6 h, but re-reads a signed-in account's Premium state once per page session when Premium is live or cached, so a refunded or revoked Premium is no longer displayed at the next opening (owner report, Anup14). Local cache only; no new persisted field.
+
+## « Mes 7 derniers jours », a personal recap on demand (#1085)
+
+Migration `20261204170000_seven_days_recap_1085.sql`: **one read-only function, no table, no column, no new collection**. `public.lumen_my_seven_days(p_expected_user_id)` (`STABLE`, `SECURITY DEFINER`, signed-in caller only, closed to `anon`, refused for another account) counts rows that already exist for the caller over the last seven Paris days, today included, using server dates only:
+
+- `quests`: victory receipts (`lumen_commands.canonical_receipts` and `legacy_receipts`, `recorded_at`); `new_quests`: those with `outcome.firstCompletion`;
+- `badges`: badges held after a victory and not before (`outcome.savedPerformance.badges` against `outcome.priorBadges`);
+- `records`: replays whose time beats the earlier best (`request.facts.seconds` below `outcome.priorPerformance.bestTime`); an unreadable time is never a record;
+- `dailies`: Daily Challenge attempts started (`daily_runs.started_at`, catch-ups included);
+- `days`: distinct Paris days with a victory or a Daily Challenge attempt.
+
+It returns the window (`from`, `to`) and these six counts: no identifier, no rank, no comparison, no streak. Client: `src/ui/seven-days.js`, a section of Mon espace shown to signed-in accounts only (free). The read happens when the player opens the section, at most once per five minutes and account, never in the background; nothing is stored on the device. A week without play shows « Une quête pour reprendre ? » and nothing else; an indicator the server does not return is omitted, never shown as zero; an error shows « Bilan indisponible pour le moment. ». A change of account empties the section. Ma semaine (#1101) and the Premium statistics (#1030) are unchanged and not duplicated.
+
+CI: `scripts/fixtures/seven-days-recap-1085.sql` is **not yet a step of the `ledger-sql` job** (workflows are frozen during this chantier, #1039); it was run on a local PostgreSQL 17 after the whole job, with the migration applied twice and Supabase's default anon grants reproduced.
+## Direct Google sign-in, behind a switch that ships off (#876)
+
+Option C of #850. `src/ui/google-direct.js` and `signInWithGoogleToken` in `src/persistence/cloud.js`. No migration, no new table, no new stored field; the vendored Supabase client already has `signInWithIdToken`.
+
+- **Switch**: `GOOGLE_DIRECT_DEFAULT = true` since #1301 (owner decision of 11/12/2026, after the Chrome desktop recette): without a flag nor a device preference, « Continuer avec Google » opens the direct path. The unchanged `signInWithOAuth` redirect stays as the fallback: automatic when Google Identity Services is unavailable or unsupported, one tap away (« Utiliser l'autre connexion Google »), and explicit with `?googleDirect=0`, which uses the redirect for that page and clears the device preference, with nothing asked of Google by the page. `?googleDirect=1` still forces the direct path on a test device (kept in `lumenGoogleDirectV1`, local, not synchronised). A sign-in happens before any account is known, so the switch is the same for every device. Going back is the same constant set to `false` in a reviewed PR.
+- **Path**: the tap on « Continuer avec Google » loads `https://accounts.google.com/gsi/client` (never before), creates a nonce of 256 random bits, gives its SHA-256 to `google.accounts.id.initialize` with the public Web client identifier already used by Supabase, and lets Google draw its own button in the dialog. The token Google returns goes to `auth.signInWithIdToken({provider:'google', token, nonce})` with the raw nonce; Supabase checks signature, audience and nonce, then finds the account of that Google identity (`provider = google`, same `sub`): the one the redirect path finds. No `signUp`, no `linkIdentity`, no merge is called by Lumen. The account then arrives through the existing `onAuthStateChange` restoration, as after an e-mail sign-in.
+- **One nonce per attempt**: an answered attempt, accepted or refused, is replaced by a new `initialize` with a new nonce; a repeated answer is ignored.
+- **Fallback**: script blocked, missing, slow (8 s) or incomplete, or no Web Crypto: the redirect path runs at once. The dialog also offers « Utiliser l'autre connexion Google ». Closing Google's window sends nothing and forces nothing.
+- **Late answers**: closing the dialog, another account arriving, or another client make the surface stale; a token arriving afterwards is dropped without being sent.
+- **Token hygiene**: the token is an argument of one function and is never stored, logged or put in a diagnostic or an analytics event; failures return bounded reasons (`id_token`, `network`, `credential`, `stale`, `script`), never the provider's message. No secret is in the client: the client identifier is public.
+- **Unchanged**: PKCE, `state` and the redirect allowlist of the fallback, the existing OAuth client and its redirect URI, account switch (#711), recovery (#820), guest to account, the account offer.
+- **Owner setting before any recette** (not done by this change): Google Cloud → OAuth Web client → add `https://lumen.nopuna.fr` to the authorised JavaScript origins; Supabase → Auth → Google: same client identifier, « Skip nonce check » off. Until then Google refuses the direct path on the recette device and the fallback is used.
+
+## Android invitation, one account at a time (#1194)
+
+Migration `20261203190000_play_invitation_1194.sql`, additive and idempotent. New player-owned tables `lumen_commands.play_invitations` (one row per account an administrator invited: `active`, `native_seen_at`) and `lumen_commands.play_invitation_audit` (enable / disable, actor, date), both without client access and erased with the account (privacy policy chain). New feature flag `play_invitation` (ships **on**; it is the global safety switch, and invites nobody because no account is enabled by the migration). `public.lumen_admin_play_invitation(p_expected_user_id, p_action, p_target_user_id)` (`analytics_cockpit` checked on the server): `list`, `enable`, `disable` for one account, `suspend` / `resume` for the campaign; a repeated action changes nothing; there is no collective action. `public.lumen_play_invitation(p_native)` is the player's own answer `{invite}`: true only for an enabled account, campaign on, no native session observed; called with `p_native=true` from the Android application it records the first native session of an **invited** account and never invites. An account that is not invited leaves no row. `native_seen_at` is what the application reports about itself: it is not a proof of Google Play enrolment or origin.
+
+Client: `src/ui/play-invitation.js` (who may ask, pause, screen) and `src/ui/play-invitation-panel.js` (administration, in the player panel beside Adventure access). The question is asked at most once per Web session, on Android outside the application, signed in, with Mon ciel open and a verified profile, never over a grid, a Daily Challenge, a celebration or the first welcome; « Continuer sur le Web » pauses it for 3 days on that device (`lumenPlayInvitationLaterV1:<account>`, local, not synchronised). A native session reports at most once per civil day (`lumenPlayNativeReportedV1:<account>`). Measurement reuses the existing consent-gated events with `surface: 'play_invitation'`: `pwa_install_offer` (shown), `pwa_install_choice` (`choice: install | open_app`), `pwa_install_later`. A click is not an enrolment. No progress, badge, right or synchronisation is read or written by this feature.
+
+## Closed-test campaign measurements (#1192)
+
+Owner decision of 03/12/2026, because the optional analytics events are empty and the application was only known by its last observation per device. Migration `20261204090000_play_campaign_measures_1192.sql`, additive and idempotent.
+
+- `lumen_commands.native_days` (account, Europe/Paris day, package version): one row per day on which the Android application declared its version. Fed by a trigger on the existing `outbox_health` observation (`native_observed_at`); the client sends nothing new. No time of day, no session, no count; 90 days; erased with the account. It is what the application says about itself, not a proof of a Google Play installation or enrolment.
+- `lumen_commands.play_invitations` gains the funnel of **invited accounts only**: `first_shown_at`, `last_shown_at`, `shown_count`, `install_clicked_at`, `open_clicked_at`, `later_at`, written by `public.lumen_play_invitation_event(p_action)` (`shown`, `install`, `open_app`, `later`). An account that is not invited leaves no trace. Enabling an account again clears its funnel. A tap is not an enrolment.
+- `public.lumen_admin_play_invitation` also returns the funnel and `native_days_14` of the account; `public.lumen_admin_play_campaign(p_expected_user_id, p_days)` (`analytics_cockpit`, 1 to 90 days) returns aggregates only: per day the external and internal accounts seen in the application (`covered=false` before the first measured day: unknown, not zero), external accounts over the period and those seen on 3 days or more, and the invitation totals. No account identifier.
+
+## Android invitation: three-day pause after any answer (#1194, 4 December 2026)
+
+Owner's recette of 04/12/2026: after « J'ai déjà l'application : l'ouvrir », a new Web connection could show the invitation again at once. Migration `20261204160000_play_invitation_pause_1194.sql`, additive and idempotent (one nullable column, three functions replaced with the same signatures; `active` is never written, so no individual targeting changes).
+
+- `lumen_commands.play_invitations.paused_at`: latest answer of the account. `public.lumen_play_invitation_event` sets it for `install`, `open_app` and `later` alike (`shown` is not an answer); the funnel columns of #1192 keep their meaning. Answers recorded before the migration pause from their own date.
+- `public.lumen_play_invitation(false)` answers `{invite:false}` during the three days that follow `paused_at` (`lumen_commands.play_invitation_pause()`), so the pause holds for the account on every browser and across reconnections. With an invitation it answers `{invite:true, since}`, where `since` is the instant of the current activation; every other answer is unchanged.
+- A tap is not a proof of migration: only `native_seen_at` (a native session reported by the application) ends the invitations, whatever the pause.
+- `lumen_admin_play_invitation`: `enable` after `disable` clears `paused_at` together with the native observation and the funnel, for that account only, and the answer carries `paused_until` (null outside a pause), which the panel reads as « en pause jusqu'au … ».
+- Client (`src/ui/play-invitation.js`): the three answers also write `lumenPlayInvitationLaterV1:<account>` = `{at, since}` on the device, in case the answer never reached the server. That local pause counts only for the same account and the same `since`: a new activation by the administrator makes the device forget it. The device asks the server once per Web session and decides afterwards; the earlier bare-date value of that key is ignored.
+- Limit, by design: a native session is reported at most once per civil day and device, so an account reactivated and opened in the application the same day is seen as native again from the next day only.
+- CI: the fixture `scripts/fixtures/play-invitation-pause-1194.sql` is **not yet a step of the `ledger-sql` job**, because workflows are frozen during this chantier (CI changes belong to #1039). It was run on a local PostgreSQL 17 after the whole job (migration applied twice, then this fixture and the two earlier invitation fixtures). The step to add is the #1192 step with the new migration and fixture.
+
+## Notifications and retention read (#1036)
+
+Migration `20261204180000_push_retention_1036.sql`, additive and idempotent: one `stable security definer` function, `public.lumen_admin_push_retention(boolean)`, executable by `authenticated` and refused without the `analytics_cockpit` capability. No table, no write, no new measurement. It aggregates `push_preferences`, `push_devices`, `push_daily_dispatches` (kept 7 days), victory receipts and `daily_runs`, and returns counts only. Contract: [ANALYTICS_1036](ANALYTICS_1036.md). Rollback: drop the function.
+
+Social push, lot 1 (#1035) — see [SOCIAL_PUSH_1035.md](SOCIAL_PUSH_1035.md). Migration `20261212120000_friend_challenge_push_1035.sql`, additive and idempotent, prepares an optional push for a challenge received from a friend and ships it closed (`feature_flags.social_push = false`, no sender deployed, no job). It is kept apart from the daily reminder: `lumen_commands.push_social_consents` (one dated accord per category, none by default), `push_social_devices` (a registration of its own) and `push_friend_challenge_dispatches` (one row per received challenge and device) follow their account in `lumen_privacy.policy`; the account exports redact the new delivery secrets. `lumen.social_challenge_invites.seen_at` is the server read state of a received challenge, set by `public.lumen_challenge_inbox_seen()`. `public.lumen_social_push_v1` is the account command (read, enable, disable, refresh, unlink); `lumen_reserve/authorize/finish/cleanup_friend_challenge_push_v1` belong to the service role and re-read consent, quiet hours (21:00–09:00 on the device), read state and friendship at authorization. Client: `src/ui/social-push.js`, worker `src/ui/social-push-worker.js`; sender (not deployed) `supabase/functions/lumen-friend-challenge-push`.
+
+Social push, lot 2 (#1035). Migration `20261212140000_social_push_results_1035.sql`, additive and idempotent, prepares the three other categories — `duel_result`, `daily_result`, `weekly_recap` — and ships them closed too (the `social_push` flag is not touched, no sender deployed, no job). `lumen_commands.push_social_result_dispatches` (one row per announced event and device; `event_key` is the participation id, the day or the Monday; no foreign key into a player's table) follows its account in `lumen_privacy.policy`. `lumen_commands.social_push_v1` now offers the four categories. Eligibility reuses the existing read states and frozen results, and writes none of them: `social_challenge_participations.sender_read_at` (a friend's finished duel on a challenge the account sent), `daily_standings` + `daily_finalized` with `daily_recap_seen.day` (participants of a final day), `daily_week_chrono_finalized` with `daily_recap_seen.closure_monday` (players of a closed week). `lumen_reserve/authorize/finish/cleanup_social_result_push_v1` belong to the service role; with the flag open and an accord given, the reservation first freezes yesterday's ranking and last week's with the existing `daily_finalize` / `daily_week_chrono_finalize` (the sender is then their first reader), and does nothing otherwise. Sender (not deployed) `supabase/functions/lumen-social-result-push`; deep links `/?myChallenges=<id>&duel=1`, `/?dailyResult=<day>`, `/?dailyWeek=<monday>` open existing screens.
+
+Social push, private commissioning (#1035). Migration `20261212150000_social_push_private_1035.sql`, functions only (no table, no column), idempotent. The public `social_push` flag is not touched and stays closed; like the private rehearsal of the reminder (#1034), the service also answers for an account holding the capability `social_push_preview` in `lumen.internal_capabilities`, valid and not expired (`lumen_commands.social_push_available`). The migration grants it to nobody. It patches in place the three readers of the flag (`social_push_v1`, `eligible_friend_challenge_push`, `social_push_ready_devices`) and `prepare_social_result_push`, so every other rule of lots 1 and 2 is carried over. Job: `lumen-social-push-dispatch` (pg_cron, every 5 minutes) runs `run_social_push_job`, which first asks `social_push_due` (same exclusions as the reservations) and, only when a message is due, queues one pg_net call per sender concerned; `lumen-social-push-cleanup` runs daily in SQL. Job token: drawn in the database and stored only in Vault (`lumen_social_push_job_token`); the senders hold no copy and ask `public.lumen_social_push_job_v1(text)` (service role only, digest comparison) whether the token they received matches. No new data, so no change to erasure or export.
+
+## Audience measurement exempt from consent (#1251)
+
+Migration `20261206200000_audience_measurement_1251.sql`, idempotent; contract [ANALYTICS_1251](ANALYTICS_1251.md). `public.lumen_track_event` keeps its signature and historical path; rows marked `properties.basis='audience'` (`attempt_started`, `attempt_abandoned`) require an account, a closed list of properties, a platform and ≤ 2 KB, are unique per account, event and attempt (partial unique index) and are purged after 13 months (partial index on `occurred_at`). New player-owned table `lumen_commands.attempt_closures` (one row per non-won attempt, primary key `(user_id, attempt_id)`, RLS without client access, erased and exported through `lumen_privacy.policy()` → `policy_before_audience_1251`, 13 months). `lumen_commands.screen_views` gains `platform` (`unknown` before, then `web`/`android_app`/`ios_pwa`) in its primary key. `public.lumen_track_screens(text,jsonb)` is replaced by `(text,jsonb,text default null,jsonb default null)`: same counters, plus the platform and ≤ 10 closures handled before the batch deduplication, and bounded purges for every account. Aggregated read `public.lumen_admin_audience_1251(integer,boolean)` (`analytics_cockpit`).
+
+## Screens opened (#1078)
+
+Migration `20261201160000_screen_views_1078.sql`, additive and idempotent. New player-owned tables `lumen_commands.screen_views` (one counter per account, Europe/Paris day, screen and previous screen; closed list of seven screens) and `lumen_commands.screen_view_batches` (batch identifiers already applied, 8 days), both under RLS without client access and erased with the account through `lumen_privacy.policy()`. Writer `public.lumen_track_screens(p_batch_id, p_views)`: authenticated, at most 20 counters per call, idempotent per batch identifier, days from today back to seven days, 500 openings per account and day, purge at 90 days. Reader `public.lumen_admin_screen_adoption(p_days, p_include_internal)`: `analytics_cockpit` capability, aggregates only. No progression, reward, entitlement or save field is involved; counters stay in memory while the player navigates; only a batch whose sending failed is kept under its own local storage key (`lumenScreenJournalV1:<owner>`), which never enters a game save. Rollback: drop the two functions and the two tables, restore `lumen_privacy.policy()` from `policy_before_screen_views_1078`. Contract: [ANALYTICS_1078](ANALYTICS_1078.md).
+
+## Analytics activity, Premium limits and shop conversion (#1044)
+
+#1164 (01/12): `20261201150000_admin_quota_players_1164.sql`, additive and idempotent, adds one read, `public.lumen_admin_quota_players(p_days, p_include_internal, p_view, p_filter, p_channel, p_offset, p_limit)`: limit blocks (`limit_block`) or shop openings (`shop_open`) per account and per Europe/Paris day over the existing `commerce_events` journal. `stable security definer`, `analytics_cockpit` capability checked on the server, `anon` revoked, bounded parameters (1–90 days, 1–100 rows). The answer carries position, nickname (null when the account has none), counts and totals only: no account identifier, e-mail or raw event. No table, index, writer or player data changes; rollback = drop the function. Contract: [ANALYTICS_1044 §7](ANALYTICS_1044.md).
+
+#1044 (28/11, updated description): `20261128150100_admin_activity_phases_1044.sql` replaces `lumen_admin_activity` by a 4-argument version (`p_discovery_quests` from the client catalogue order, like the #1030 simulation): replay distribution, behaviour per phase (free discovery / free past the threshold / Premium) and distinct quests per day, still one bounded aggregate read.
+
+## Adventure ranking exhaustiveness (#1077 with #974)
+
+Migration `20261128150000_ranking_participation_1077.sql`. A **certain resolution** (canonical projection solved, or legacy projection solved without an overriding scoped reset) of a participating player now always scores in `ranking_quest_points`: a timed result keeps the #974 scale; without a usable official time on the current grid, a **participation** row (place null, 20 completion + durable badges 15/15, no time, timed participants unchanged). History is re-imported through `import_ranking_history` (batch `10770000-0000-4000-8000-000000001077`, `ranking_import_backup`) and on every join through `import_ranking_history_user`; projection triggers also react to solved changes; `ranking_coverage_audit()` / `lumen_admin_ranking_coverage()` report resolutions without points, absent player-adventures and totals mismatches (aggregates only). No source record, receipt, progression, badge or entitlement is changed. Rollback: re-apply `20261127051221` then `ranking_rebuild()`, and `rollback_ranking_history(batch)`.
+
+Migration `20261128120000_admin_activity_1044.sql`, additive and idempotent. New player-owned table `lumen_commands.commerce_events` (shop visit/close, Premium call to action, checkout start/cancel/error, blocked first gesture, limit dialog shown; no payment data), written only through `public.lumen_track_commerce` (authenticated, batches of 20, event-id idempotence, 300 rows/account/24 h, purge after 90 days, erased with the account via `lumen_privacy.policy()`). It is **not** part of the cloud save: no restore/merge, no device-to-device ownership, nothing read back by the client. Reads are three cockpit aggregates (`lumen_admin_activity`, `lumen_admin_conversion`, `lumen_admin_quota_simulation`) behind `analytics_cockpit`. The migration also declares the #974 view `ranking_reset_proven_candidates` as a derived view in the erasure inventory. See [ANALYTICS_1044](ANALYTICS_1044.md).
+
+#1029 fix: `play-billing.js::toPlayProductId` maps `lumen-premium` to the Play SKU `lumen_premium` (Play Console forbids hyphens), like the historical Adventure and sky products; the Edge verifier and the Android wrapper already accept it (#1030). No persisted data changes.
+
+#974 records fix: `20261127240000_ranking_reset_proven_records_974.sql` imports historical best times excluded as « ambiguous_revision » when the projection proves them on the current grid (scoped reset to the current revision, best time qualified after the reset): same guards as the 11/11 import, no penalty, better scores kept, backup in `ranking_import_backup`, idempotent; adventure points follow through the existing trigger.
+
+## Chapters and Chapter II (#1175)
+
+A chapter is the product name of one sky of the content model (#66); there is no
+second catalogue. `src/campaign/chapters.js` lists them with stable ids that do not
+depend on any label: `chapter-01` is `real-sky`, `chapter-02` is `imaginary-sky`.
+Titles live in the locale files (`chapter.realSky`, `chapter.imaginarySky`).
+
+- **Published state: Chapters I and II** (catalogue revision 5, 1,880 quests, 19
+  adventures, 188 constellations). Chapter II is part of LUMEN Premium: its ten packs
+  have access `premium` (`PREMIUM_PACK_ACCESS`), no store product, no price and no
+  mastery unlock. `withPremiumPacks` adds them to the entitlements of an account whose
+  Premium right is held (`premiumHeld` in `game-screen.js`: signed in, server state
+  `premium` or preview); the offer of a Premium-only adventure (`premiumOnly` in
+  `adventure-offer.js`) only ever proposes Premium. Without Premium the chapter is
+  visible once earned (see below) and stays locked. The store seed
+  (`adventure-store-seed.mjs`) leaves these packs out: the server store tables keep
+  the Real Sky only.
+- **Server contracts** (migration `20261204190000_chapter_ii_publication_1175.sql`,
+  additive): catalogue origin 5 for profiles created from now on (origins 1 to 4
+  unchanged, no backfill), the 1,000 quest rules and allowlist entries, their ranking
+  groups and designed ranking targets, and the support capture ceiling (1 MiB). It
+  must be applied before the client is deployed: a client of revision 5 writes
+  `catalogueOrigin: 5`, which the previous guard refuses.
+- **Catalogue description.** `content/catalogue/chapter-ii-staging.json` (status `published`) describes
+  the sky and its ten adventures (Jalon 3): packs `imaginary-adventure-10` to `19`,
+  orders 9 to 18, constellations `imaginary-aNN-c01` to `c10`. The ids are final; the
+  100 names and silhouettes were validated by the owner on 4 December 2026. English
+  and Spanish names live in the locale catalogues (`adventure.<pack id>` and
+  `constellation.<id>.name`, French there being the staging name word for word) and
+  are read by `adventureDisplayName` and `constellationDisplayName` like the real
+  sky; an imaginary constellation has a name but no fact sheet.
+- **Grids.** `content/generated/chapter-ii-grids.json` holds the 1,000 grids under
+  their final quest ids (`pack-imaginary-adventure-NN-qXXX`); `chapter-ii-grids.js`
+  attaches them to the constellations (see GRID_CATALOG.md).
+- **When a chapter appears (owner rule, 4 December 2026).** A chapter is in the
+  player's map only once every quest of the chapter before it is solved, whatever
+  the badges: `earnedChaptersMap` removes the later skies from the map model, so
+  there is no page in Mon ciel, no lock and no offer until then. Every map model
+  the game shows goes through it (`playerMapModel` in `game-screen.js`); only the
+  admin preview bypasses it.
+- **Silhouettes.** `content/catalogue/chapter-ii-figures.json` holds the 100 hand-drawn
+  figures as polylines on a 29 × 11 grid, independent of the puzzles.
+  `chapter-ii-figures.js` projects them into the frame of the real-sky figures
+  (290 × 115, 12 px padding) and `verifiedAstronomicalFigure` returns them for an
+  `imaginary-` id, so Mon ciel, the constellation screen and the reveal draw them with
+  the code of the real sky. `scripts/chapter-ii-figures-tests.mjs` checks ids and
+  names against the staging, the frame, the spacing of the stars, that every star is
+  linked, and that no figure repeats another one or a real constellation. `chapter-ii-staging.js` refuses to load if an id collides
+  with the published registries, and `chapterIIPreviewMap(model)` returns a copy of a
+  map model followed by that sky. The staged adventure has no quest: it can be
+  browsed, never played or bought.
+- **Chapter completion** counts solved quests, never badges (`chapterScope`).
+  `chapterTransitionDue` answers only when a finished chapter is directly followed, in
+  the given map, by a chapter that has an adventure.
+- **« Seen » mark.** `lumenChapterTransitionSeen:<chapter id>:<account id or guest>`
+  in local storage, written when the player leaves the transition by either button
+  or Escape. It is not a save and is not synchronised: on another device, or after
+  the storage is cleared, the transition is shown once more. It never changes
+  progress, badges, rights or records. An interruption before a choice leaves the
+  mark unset, so the transition comes back at the next opening of Mon ciel.
+
+Chapter II was published on 4 December 2026 on the owner's decision (#1175).
+
+## Cockpit Central (#1213)
+
+The dedicated desktop shell at `/admin/` reuses the Lumen session and capability
+checks. Private `lumen_cockpit` projections read authoritative ledgers and existing
+operations sources, with bounded closed reporting windows and server pagination.
+The additional capacity readings and probe buckets have no player identity.
+Premium grant operations reuse the existing grants and events, adding actor,
+reason and idempotency identity under the separate `premium_grants_write`
+capability. Their transaction re-reads effective purchase-backed access.
+The privacy policy removes target events and clears actor references through the
+existing erasure mechanism. See [Cockpit Central](COCKPIT_CENTRAL_1213.md).
+
+24 h availability (#1215): `20261206160000_cockpit_availability_1215.sql` adds the
+read-only `lumen_cockpit.availability_at` and the capability-checked
+`lumen_cockpit.availability`, and replaces only the public overview wrapper so its
+`availability` key comes from them. The ratio counts o2switch buckets; GitHub is a
+separate supplement. No table, column, player data or new collection. See
+[availability](COCKPIT_CENTRAL_1213.md#disponibilité-24-h-1215).
+
+
+### Petite Ourse: revision switch without a player reset (#1226)
+
+The ten Petite Ourse quest identities remain unchanged. Revision 3 retains
+revision 2 data and proven receipts. An unchanged saved revision-2 projection
+is accepted on snapshot updates; the authority checks for badge and performance
+values still apply. New and historical commands require matching operation and
+timing grid revisions. Their official times remain in separate keys, even when
+a delayed revision-2 command follows a revision-3 replay. The group ranking
+counts one contribution per quest, using the higher point result from separate
+revision cohorts; the activation rolls back if any existing points change.
+No player-profile, entitlement, reward, or ranking-score backfill is performed.
+The snapshot guard accepts a registered previous-to-current grid transition
+only when the verified command stamped the matching authority projection.
+Other first-completion fields, including unknown metadata, and all prior
+badges are still protected. A pending replay refused before this patch may
+be resent using the existing manual sync retry, without recreating the run.
+The Petite Ourse UI shows the faster personal time across both versions;
+competitive timing cohorts are unchanged.
+See [the catalogue rollout](GRID_CATALOG.md#petite-ourse--remplacement-ciblé-en-révision-3-1226).
+
+### Targeted Real Sky revision 4 (#1229)
+
+The private previous-grid map adds seven stable revision-2 and nine numeric
+revision-0 quests, all with the same stable IDs. The revision-3 Petite Ourse
+scope is unchanged. Existing receipts still return their original outcome.
+New commands require an operation matching their timing grid. Pending old
+commands and an already-authorized ranked attempt keep their own revision.
+The original numeric best is imported only through the existing historical
+record checks. The numeric completion mirror is retained, but a new v4
+completion never enters its duration into the v0 mirror. Group scores still
+compare only times from the same revision and take one contribution per quest.
+The migration is rejected if the old group point rows would change on activation.
+No historical save, leaderboard time or badge is rewritten or reset.
+
+## Staged catalogue of chapters III to X (#1266)
+
+`content/catalogue/expansion/` holds the catalogue of the eight next chapters, built
+by `scripts/build-expansion-catalogue.mjs` from the design masters under
+`docs/design/lumen-expansion/`. Every file says `staging-only`; the game imports none
+of them and no player can see or reach this content.
+
+Per chapter: `chapter-NN.json` (chapter texts, sky, ten adventures in play order and
+their constellations), `chapter-NN-cards.fr.json` (the card of each constellation:
+legend, facts, sources) and `chapter-NN-figures.json` (stars, lines and the ten reveal
+steps, as whole numbers). The three are separate so that a chapter can later be loaded
+on demand, and its cards per language. `chapter-NN-celebrations.fr.json` is presentation
+data for #1265, built from `catalog/celebrations.json`: the scene that ends the chapter
+(one per chapter, and the grand finale of the game for Chapter X), a fresco and a
+sentence for the end of each adventure, a gesture for the end of each constellation.
+It grants nothing; `src/campaign/expansion-celebrations.js` checks and indexes it (see below). `chapter-NN-names.json` holds the English and Spanish names of the chapter, its
+adventures and its constellations (masters: `catalog/i18n/`); cards exist in French only
+for now. `manifest.json` lists sizes and SHA-256.
+
+Identities are final: `chapter-NN`, `expansion-sky-NN`, `expansion-cNN-pNN` (adventure,
+by position in play order), `expansion-cNN-pNN-kNN` (constellation) and
+`expansion-cNN-pNN-kNN-qNN` (quest, see `docs/GRID_CATALOG.md`). The design identifier
+(`C08-A02-K04`) is kept as `designId` for traceability only. Access follows Chapter II:
+`premium`, with no product and no price of its own.
+
+`src/campaign/expansion-figures.js` decodes these drawings and returns only what a given reveal step may show (`visibleFigure`), so that a hidden part never reaches the DOM. The step is the unbroken run of solved quests of the constellation (`revealStep`). The module is pure and not yet imported by any screen.
+
+### Quests of chapters III to X (#1266)
+
+`src/campaign/expansion-quests.js` holds what the game will read at publication. The 8,000 identities are regular (`expansion-cNN-pNN-kNN-qNN`: eight chapters of ten adventures of ten constellations of ten quests), so they are derived (`expansionQuestIdentities`), never listed. A grid travels as one line of about ninety characters (`encodeExpansionQuest`: 64 region digits, 8 solution digits, family, hardest rule, measured score, proof steps and rule counts) and is decoded at its first reading only (`expansionPlayIndex(file).grid(id)`): the eight chapters weigh about 800 KB instead of 4 MB, and decoding is synchronous, so no screen has to wait for a chapter. A play file with no chapter means that nothing is published. The module is pure and not yet imported by the game.
+
+### Endings of chapters III to X in the game screen (#1265, #1266)
+
+`src/ui/chapter-ending.js` is the one place that decides what an ending says and plays; it is pure and grants nothing. `chapterEnding({ due, celebration, language, t, replay, adventureName })` returns the theme and the labels of the chapter scene: without a celebration entry (chapters I and II) there is no theme and the labels are the ones of #1175, except that the sentence about the real sky stays the one of Chapter I and Chapter II now closes on `chapter.endCopy`; with an entry (`EXPANSION_CONTENT.celebration(chapterId)`) the scene and the voice are the chapter's, the closing sentence is the one written for it in French and `chapter.endCopy` in English and Spanish. A transition marked `finale` (the last chapter, no next one) has no « Explorer » and ends on `chapter.backToSky`: nothing is offered for sale there. `celestialEnding` gives the gesture of a constellation and the fresco and line of an adventure; it returns nothing for chapters I and II and for mastery.
+
+« Compléter mon ciel » (#1303) is a third, optional choice of the chapter scene. `game-screen.js::skyCompletionTarget` asks `celestial-progress.js::firstQuestToPerfect(quests, progress, accessible)` for the first quest, in catalogue order, that is already solved, still lacks a badge and sits in an adventure the player can open; an unsolved quest and a locked adventure are never pointed at. With a target, `chapterEnding({ …, completeSky: true })` adds `labels.complete` (`chapter.completeSky`) and `chapter-celebration.js` draws `.chapter-complete` between « Explorer » and « Plus tard » — for every chapter, for the last one beside `chapter.backToSky`, and in a replay beside « Fermer »; without a target the labels and the screen are exactly the former ones, and the admin preview never offers it. The choice calls `v2-sky.js::completeFrom({ questId, constellationId })`: it turns the existing « À compléter » filter on, draws one line of help under it (`#v2FilterHelp`, `v2.filterCompleteHelp`: the filter is on, touch it to see every quest again), reuses the navigation of #1241 (`openPackOf`, `showConstellation`) and highlights the real button of the quest (`is-guided`, `data-guided="complete"`), which takes the focus. Nothing is launched: no board, no attempt, no clock. The guidance ends when the filter is touched, a quest is opened or Mon ciel is left (`endCompletion`); the filter then stays as the player left it. It is presentation only: nothing is stored, no cloud writer, and the target choice is separate from `skyGuideTarget`, whose replay still resets the filter.
+
+`showChapterTransition` passes that theme to the one celebration engine. The drawings of the finished chapter come from the lazy store: `chapterDrawingsReady` asks for them when they are missing, shows nothing and marks nothing as seen meanwhile, and runs the announcement (if Mon ciel is still open) or the replay when they land. The replay of the chapter menu names its chapter (`chapterComplete(chapterId)`, `onChapterReplay(origin, chapterId)`, `chapterTransitionDue({ chapterId })`), and the last chapter offers its replay although no chapter follows it. In the menu every published chapter is named, closed ones behind a padlock (owner's decision, 10 December 2026): the next to open says it opens once the chapter before it is complete (`v2.chapterClosed`), those after it name the chapter they wait for (`chapter.opensAfter`); only chapters not yet published stay numbered and unnamed (`chapter.mystery`).
+
+### Drawings of chapters III to X on the screens (#1266)
+
+The eight `content/catalogue/expansion/chapter-NN-figures.json` files (about 100 KB each) are not part of the start-up graph. `src/campaign/expansion-figure-store.js` fetches one chapter with a dynamic JSON import the first time one of its drawings is asked, only when that chapter is published (`publishedExpansionChapters`); a chapter that is not published is never requested. Reading stays synchronous: `expansionFigures.figure(id)` returns null while the chapter is on its way and the listeners (`subscribe`) are told when it lands; `game-screen.js` then draws the visible V2 Mon ciel again, keeping its scroll. A failed fetch is not remembered. The service worker keeps the file like any other `/content/` response, so a chapter opened once is drawn offline.
+
+Every screen draws a constellation through `astronomicalIllumination` and `astronomicalPrimarySvg` (`src/ui/astronomical-reference-svg.js`). For a constellation of these chapters they return `expansionDrawing(id, earned, total)`: the part of the drawing reached after `earned` solved quests out of ten (`visibleFigure`), projected in a square in the middle of the usual 290 x 115 frame (`EXPANSION_FRAME`; `figure.frame` is that square, which the Mon ciel card uses as its `viewBox` so that the first stars do not move when the others arrive). What is not earned is not in the returned figure, hence never in the page; every part shown is lit, the part revealed since `beforeEarned` carries `new-star` and `new-line`, the principal star has a ring (`sky-principal`), and no reward light is added. The markup is wrapped in `<g class="sky-drawing" data-figure="expansion">`: the styles hang on that marker (finer strokes, one glow for the group) and no rule of the real sky or of Chapter II changes. `verifiedAstronomicalFigure` still answers null for these constellations: the earlier V1 screens, which draw a whole figure with dim stars, draw nothing of them. The end of a chapter takes the complete drawings (`expansionDrawing(id, 10, 10)`).
+
+### Long saves and the earlier map under the V2 sky (#1266)
+
+With chapters III to X published a save can hold several thousand quests, and four reads that used to be done once per call were done once per quest, per adventure or per render. They are now tied to the identity of the object read, which is safe because the saved quest state is never changed in place (every write copies it):
+
+- `savedEntries` (`src/persistence/canonical-progress.js`) checks a store once (`checkedStores`, a `WeakSet`); a new store, even with the same content, is checked again, so an unknown or misplaced quest is still refused.
+- `hasPackAccess` (`src/campaign/content.js`) reads the adventures a save has started from `canonicalStartedPacks(rows)`, built once per store; the historical `started` lookup is skipped for an adventure without historical quest.
+- `pendingNavigationProfile` (`src/persistence/pending-navigation.js`) returns the profile itself when nothing is pending for the player, builds the view of the same pending wins once, and indexes the quest list once per list; `game-screen.js` passes it one list (`navigationQuests`).
+- `canonicalScopeProgress` (`src/campaign/canonical-quests.js`) reads the quests of an adventure or of a constellation from two indexes when it is asked about the whole catalogue (`scopeMembers`), and filters as before for any other list.
+
+None of these changes what is read or written: `scripts/large-save-tests.mjs` counts the work and compares the indexed results with the filtered ones.
+
+A constellation of chapters III to X carries `expansion: true` in the content model (`src/campaign/expansion-content.js`). It has no historical star shape, so `getShape` in `game-screen.js` answers `null` for it and the earlier map, still rendered under the V2 sky when a quest is opened, draws nothing of it instead of failing on a shape without points. `scripts/expansion-sky-browser-tests.mjs` plays a quest of Chapter III in the real page and fails on any page error.
+
+### Cards of chapters III to X in the V2 sky (#1266)
+
+A constellation of these chapters has a card instead of an astronomy sheet: Latin name, principal star, region, one-line summary, legend, « did you know? » and a little story (`content/catalogue/expansion/chapter-NN-cards.<language>.json`, about 120 KB per chapter and language). `src/campaign/expansion-card-store.js` fetches one chapter with a dynamic JSON import the first time one of its cards is opened, only when the chapter is published, and keeps a file whole or not at all (`expansionCardIndex`: a hundred cards of that chapter and language, every text present, a kind of `fiction` or `fact`, and a source for every `fact`). `EXPANSION_CARD_LANGUAGES` gives, for each language, the chapters whose cards are written in it; it is read from `content/catalogue/expansion/cards-languages.json`, which the catalogue build writes. A player whose language does not have a chapter yet reads its French cards, and the dialog then carries `lang="fr"` on its text. The English and Spanish texts live in `docs/design/lumen-expansion/catalog/i18n/cards/cNN-pNN.json`, one file per adventure in play order with ten cards per language (`star`, `region`, `summary`, `legend`, `trivia`, `anecdote`); `buildExpansionCardTranslation` (`scripts/build-expansion-catalogue.mjs`) assembles `chapter-NN-cards.en.json` and `chapter-NN-cards.es.json` only when the ten adventures of the chapter are translated in that language, so a chapter is never half translated. A translation carries text only: the identity, the Latin name, what is fact or fiction and the sources come from the French card, the name from the translated names.
+
+`src/ui/expansion-card-dialog.js` builds the button and the dialog (`#expansionCard`), created on the first card shown. `game-screen.js` gives it to the V2 sky as `factButton` for an entry with `expansion: true` and keeps the astronomy sheet for every other constellation; `v2-sky.js` labels the button `v2.storySheet` when it carries `data-sheet="story"`. The legend and the little story are always labelled imaginary; the « did you know? » is labelled as a true fact only when the card says so, and then names its sources by title (no outgoing link in the game). The dialog opens at once with a waiting line, is filled when the file lands, and says so when the card cannot be read (offline on a first visit); nothing is remembered of a failure.
+
+### Server contracts of chapters III to X (#1266)
+
+The server knows a quest through four things: its rule (`lumen_commands.quest_rules`: ordinal, stars, bonus), its place in the allowlist (`lumen.canonical_quest_allowlist`), its ranking group (`lumen_commands.ranking_groups`) and its designed ranking target (`ranking_reference_seconds`). For chapters I and II these are literal rows in the migrations (473 KB of SQL for the 1,000 quests of Chapter II), written and checked by `scripts/quest-command-fixtures.mjs`, `scripts/ranking-groups-fixtures.mjs` and `scripts/ranking-reference-fixtures.mjs`. Those three now stop at Chapter II.
+
+The 8,000 quests of chapters III to X are regular: `expansion-cNN-pNN-kNN-qNN`, consecutive ordinals in play order, three stars on the tenth quest of a constellation and two on the fifth, one bonus every sixth ordinal. `scripts/expansion-server-contract.mjs` therefore writes one compact block (about 6 KB per chapter) between `-- BEGIN EXPANSION CONTRACTS` and `-- END EXPANSION CONTRACTS`: the block builds the rows with `generate_series` from one line per chapter (first ordinal and the 1,000 targets), then recomputes an MD5 over every row it inserted (rule, bonus, target, group, allowlist) and raises unless it equals the digest the generator computed from the game's own model. A block that would build anything else aborts its transaction. `expansionContractRows` refuses, before any SQL is written, a quest that does not follow the rule the block relies on.
+
+`--check` compares the migrations with the published catalogue: no block while no chapter is published, exactly the generated block once they are. The migration that carries the block therefore lands with the opening of the publication switch, in the same pull request, and is applied to production before that pull request is merged. `--parity` prints a disposable-PostgreSQL script that compares every row, value by value, with the game's expectation, independently of the digest.
+
+### Publication switch of chapters III to X (#1266)
+
+Three files decide whether these chapters exist for the players, and they move together:
+
+- `content/catalogue/expansion-publication.json`: the published chapters with their adventures, constellations, English and Spanish names and celebrations. `src/campaign/expansion-content.js` checks it and turns it into the skies, adventures, constellations and chapters of the content model (`EXPANSION_CONTENT` in `content.js`, appended to `CONTENT_SKIES`, `CONTENT_PACKS`, `CONTENT_CONSTELLATIONS` and `CHAPTERS`).
+- `content/generated/expansion-play.json`: their grids, one compact line each, read by `canonical-quests.js` through lazy properties (a grid is decoded when a screen reads `reg`, `sol`, `difficulty`…).
+- `content/catalogue/access-origins.json`: a catalogue revision that **extends** the previous one with whole chapters (`{ revision, extends, expansion: { chapters }, digest }`). `catalogue-origin.js` derives the quests of such a revision; earlier revisions are never rewritten.
+
+With the first two empty and the history stopped at revision 5, the three modules build exactly the lists they built before (same digests for every grid revision). `canonical-quests.js` refuses to start if the three files do not name the same chapters.
+
+**Grouped opening (#1266, PR #1283).** The three files now name the eight chapters and the history ends at revision 6 (9,880 quests). The opening migration `20261209200000_expansion_opening_1266.sql`, applied to production before the merge, is additive and idempotent:
+
+- catalogue origin 6 for a profile created from then on (origins 1 to 5 unchanged; `lumen.protect_catalogue_origin`);
+- profile ceiling raised from 2 MiB to 8 MiB on `lumen.profile_snapshots` and in every profile-writing function (`src/persistence/profile-size.js` follows): a profile that finished the 9,880 quests measures about 5.2 MB as JSONB;
+- support captures: 6 MiB and 30,000 facts per copy (`validate_support`, `src/persistence/support-capture.js`); the three copies, eight captures per account and the global budget do not move;
+- the compact contracts block of the 8,000 quests described above.
+
+No player row is read, rewritten or backfilled. The ceilings that did not move at the opening (`localStorage`, account-rights export) are handled by #1279 (below); no player reaches them at the opening, since everyone starts from at most 1,880 quests. In Mon ciel, the figures of a chapter arrive after the step that entered it: the redraw keeps the scroll position and gives keyboard focus back to the same control.
+
+`scripts/publish-expansion.mjs` is the only writer. `--check` states the current state; `--preview 3,4 --out DIR` writes the three files elsewhere for a test; `--write --open` is the grouped opening and only accepts the eight chapters together, each with audited staged grids. Access follows Chapter II (`premium`, no product, no price) and a chapter still enters a player's map only when the chapter before it is finished (`earnedChaptersMap`). Difficulty labels use the Chapter II scale (same generator, same measured score).
+
+`scripts/expansion-published-loader.mjs` is for tests only: `node --import ./scripts/expansion-published-loader.mjs …` answers the three files with a preview of the staged chapters, so the real game model can be exercised « as published » without changing the repository.
+
+### Very large profiles (#1279)
+
+Measured on a synthetic account that finished the 9,880 quests with varied times, badges and days (`scripts/packed-storage-tests.mjs`): 4.58 million characters of profile JSON, against about 5.2 million characters of `localStorage` per origin in browsers; one recovery copy no longer fits.
+
+- **Local storage** (`src/persistence/packed-storage.js`): `game-screen.js` reads and writes through `createPackedStorage(() => globalThis.localStorage)`, which shadows `localStorage` in that module and is handed to every persistence module. A value over 1,500,000 characters (about 3,200 finished quests; today's players start from at most 1,880) is stored packed under `lumenPackedV1:<key>` and the plain key is removed; every reader gets the exact original text back (lossless LZW over UTF-8, one 15-bit code per character, length and FNV-1a check). The finished profile packs to about 256,000 characters, three copies to about 770,000. A key stays packed until removed, so a crash between the two writes of a switch leaves the newest copy under the packed key. An older version reads no plain key and starts like a new device (the account hydrates from the cloud); it never parses packed text. A damaged packed copy is ignored (the plain value, if any, is read). Space measurements (`measureLocalStorage`) count the physical, packed size.
+- **Support capture**: unchanged protocol and #1283 limits; the finished profile projects about 70,000 facts, captured in full in three copies (test above).
+- **Account-rights export**: migration `20261210120000_account_export_parts_1279.sql` (additive) adds `lumen_privacy.export_account_part(uid, actors, part, rows_per_part default 10000)`, operator session only. Same tables, same order and same redactions as `export_account`, cut every `rows_per_part` rows; each part carries `snapshot`, `capturedAt`, `parts`, `rows` and the row count of every table, to be called for every part in one `REPEATABLE READ READ ONLY` transaction. A part over 8 MiB stops with `LUMEN_EXPORT_BOUND_EXCEEDED_REVIEW_REQUIRED` (fewer rows per part): nothing is ever cut. The single export is unchanged.
+
+### Celebrations of chapters III to X (#1265)
+
+There is one celebration engine, not two. The three existing views take a name from the data and play a variant of what chapters I and II already show; without a name, or with a name the style sheet does not know, they play exactly what they played before.
+
+- **End of a constellation** (800): `createCelestialCelebration().show({ gesture })` sets `data-gesture` on the reveal. Six gestures: `trace` (the plain reveal), `pulse`, `cascade`, `bloom`, `echo`, `orbit`.
+- **End of an adventure** (80): `show({ fresco })` sets `data-fresco`. Five frescoes (`ring`, `procession`, `spiral`, `stair`, `weave`) change how the constellations of the adventure come together, with one closing sentence per adventure.
+- **End of a chapter** (8): `createChapterCelebration().show({ theme: { scene, sound, finale } })` plays the 24-second sequence of #1175 in a scene of its own. `src/ui/chapter-scenes.js` lays out the hundred constellations and the decor of each scene (`parade`, `portee`, `galerie`, `generique`, `planisphere`, `frise`, `mobile`, `aube`); the constellations appear in play order instead of a shuffled one; the colours come from `data-scene` in the style sheet; `sound.js` gives each scene a voice (`kazoo`, `strings`, `bronze`, `projector`, `wind`, `clock`, `musicbox`, `choir`) on the same cues.
+- **Grand final** (Chapter X): a chapter marked `finale` in `CHAPTERS` is due with no next chapter (`chapterTransitionDue` returns `next: null`, `pack: null`, `finale: true`). The screen then offers no « Explorer » and nothing to buy: the ten rings of the whole game light up, dawn rises, and the only choice leads back to Mon ciel.
+
+Rules kept from #1175 and #886: the views validate no win and write no progress; « Passer » leads to the final screen at any time; reduced motion shows the final screen at once and plays no sound; a replay from Mon ciel never reads or writes the « seen » mark (`chapterTransitionDue({ chapterId })` asks for one chapter). Since a celebration grants nothing, replaying it cannot grant anything twice. `expansionCelebrationIndex(file)` refuses a file with an unknown scene, voice, fresco or gesture, so a chapter cannot be published with a celebration that cannot be played. Nothing of this is wired to a published chapter yet: chapters III to X are not in the game.

@@ -1,0 +1,216 @@
+{
+  "title": "Comédie",
+  "identity": "Corail vif sur encre aubergine, angles trop volontaires, ressorts et trous de silhouette. Chaque accessoire joue son propre gag avant même qu’on lise le titre.",
+  "colors": [
+    "#FF8D79",
+    "#FFE4B3"
+  ],
+  "constellations": [
+    {
+      "name": "Clap",
+      "latin": "Tabella Sonans",
+      "summary": "Un clap en avance attend que la scène le rattrape.",
+      "visual": "Clap ouvert à barre oblique, petit tableau à cases écartées.",
+      "region": "Plateau du Contretemps",
+      "star": "Charnière",
+      "legend": "Le clap claqua avant que les acteurs n’entrent. Le machiniste dit que personne ne pouvait bien se passer du premier bruit d’une scène ; l’ouvreuse lui demanda de l’écouter à nouveau sans regarder. On y distinguait une deuxième détonation minuscule : la craie avait heurté le plancher. Un acteur la ramassa, se retourna et écrivit « à bientôt » sur le tableau. La scène commença exactement à cet instant. On ne refit jamais la prise, car il aurait fallu engager la même craie pour jouer la doublure.",
+      "trivia": "Le claquement visible et audible sert à recaler une image et un son enregistrés séparément. Le Science Museum Group explique que sur pellicule, on pouvait ensuite numéroter les bords des deux bandes pour garder ce calage au montage.",
+      "anecdote": "La doublure imaginaire de la craie n’arrivait jamais à se casser au bon moment.",
+      "alt": "Un large clap ouvert présente une barre en diagonale au-dessus d’un tableau rectangulaire. Des marques de craie restent sous le bord articulé.",
+      "paths": "M15 42 L91 42 91 86 15 86 Z M15 42 L9 28 79 9 84 23 15 42 Z M23 25 L35 35 M40 20 L52 32 M57 15 L69 27 M73 10 L83 20 M24 53 L82 53 M25 66 L47 66 47 77 25 77 Z M58 66 L78 66 M58 76 L78 76",
+      "sources": [
+        {
+          "title": "Science Museum Group, appareil de numérotation des bords",
+          "url": "https://collection.sciencemuseumgroup.org.uk/objects/co8180375/acmade-16mm-film-edge-numbering-machine-film-editing-equipment"
+        }
+      ],
+      "triviaType": "fact",
+      "anecdoteType": "fiction",
+      "legacyName": "Clap",
+      "focus": [
+        15,
+        42
+      ]
+    },
+    {
+      "name": "Le Pupitre à gags",
+      "latin": "Pulpitum Iocorum",
+      "summary": "Un pupitre troué laisse tomber seulement les mauvaises blagues.",
+      "visual": "Trépied décalé, feuillet plié et détails qui chutent à droite.",
+      "region": "Quartier du Faux Départ",
+      "star": "Réplique tombée",
+      "legend": "Le comédien posa son texte sur le pupitre. Il lisait depuis deux minutes quand une feuille passa à travers le bois et se mit à descendre lentement comme une mouette. Il la suivit des yeux et reprit la phrase exactement au moment où elle se posa sur le pied d’un spectateur. Toute la salle éclata de rire. Le comédien vérifia ensuite les feuilles restées en place : les blagues qu’il avait écrites lui semblaient brusquement trop lourdes pour traverser le trou.",
+      "trivia": "Le menuisier du conte laissait les trous des pupitres de tailles différentes. Les petites plaisanteries tombaient vite ; les plus compliquées mettaient assez longtemps pour que le comédien se souvienne de les avoir rédigées.",
+      "anecdote": "À la deuxième séance, le spectateur apporta un filet à papillons, sans dire pour quoi faire.",
+      "alt": "Deux feuilles inclinées reposent sur un pupitre à trois pieds. À droite, trois petits papiers descendent par tailles décroissantes.",
+      "paths": "M16 21 L48 24 83 16 79 57 45 63 13 54 Z M48 24 L45 63 M22 32 L38 32 M21 41 L36 40 M58 33 L74 29 M56 43 L71 41 M45 63 L45 80 28 94 M45 80 L58 95 M45 80 L43 97 M78 57 L86 60 83 67 77 64 Z M87 72 L94 74 90 81 85 77 Z M95 85 L99 88 96 93 92 89 Z",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        87,
+        72
+      ]
+    },
+    {
+      "name": "La Tarte qui dévie",
+      "latin": "Placenta Devia",
+      "summary": "Une tarte en vol prend le chemin du réfrigérateur.",
+      "visual": "Plat elliptique bombé, treillis brisé et trajectoire cassée.",
+      "region": "Quartier du Faux Départ",
+      "star": "Bord de pâte",
+      "legend": "La tarte devait passer juste au-dessus du chapeau, puis se poser sur un coussin hors champ. Elle dévia vers le réfrigérateur. Personne n’avait remarqué qu’un élastique du décor accrochait encore son plat. Le comédien secoua la tête, ouvrit le réfrigérateur et demanda à la tarte quand elle comptait repartir. La monteuse garda cet échange, bien qu’aucune réponse ne figure sur la bande sonore. Depuis, à chaque projection, une petite voix dans la salle lui prête un ton très sérieux.",
+      "trivia": "Le studio imaginaire range les tartes par sens de l’humour, non par parfum. Celles qui dévient le plus longtemps sont aussi celles qui doivent attendre le générique avant d’être mangées.",
+      "anecdote": "La tarte de cette scène fut pesée avant le tournage et après le goûter. La deuxième mesure est introuvable.",
+      "alt": "Un plat ovale présente une croûte épaisse et un treillis de quatre traits. Deux traces de vol bifurquent au-dessus de la tarte.",
+      "paths": "M9 55 Q25 35 58 34 Q82 36 94 48 Q97 59 82 66 Q52 80 23 69 Q12 65 9 55 Z M9 55 Q18 81 50 83 Q78 80 86 72 L94 48 M23 48 L68 64 M35 42 L82 57 M32 66 L67 40 M48 70 L80 47 M8 37 Q21 19 39 15 L51 23 M62 15 L75 21 86 12 96 17",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        68,
+        64
+      ]
+    },
+    {
+      "name": "Le Banc trop court",
+      "latin": "Scamnum Brevissimum",
+      "summary": "Un banc minimise son assise quand les invités arrivent.",
+      "visual": "Lattes horizontales à longueurs différentes, pieds qui s’écartent.",
+      "region": "Décor du Dernier Rire",
+      "star": "Dernière latte",
+      "legend": "Trois comédiens répétaient un adieu sur un banc prévu pour deux. Toute la journée, ils essayèrent diverses façons de s’asseoir sans que le troisième doive rester debout. La nuit tomba, et l’accessoiriste posa une caisse à côté du banc. Le troisième s’y installa, reconnut l’odeur de poire sur le bois et demanda à ses partenaires s’ils avaient faim. L’adieu devint un pique-nique improvisé. Le réalisateur ne leur demanda plus de se lever et comprit que le banc n’avait jamais été trop court pour la bonne scène.",
+      "trivia": "Dans cette fiction, le banc rétrécit lorsqu’on compte ceux qui ont le droit de s’y asseoir. Il ne rallonge pas plus tard : quelqu’un doit poser autre chose à côté pour accueillir le prochain invité.",
+      "anecdote": "La caisse sentait réellement la poire dans la légende ; aucun figurant ne s’accorda sur la variété.",
+      "alt": "Un banc à trois lattes s’allonge vers la droite. Ses pieds s’écartent vers le sol et une petite caisse indépendante attend sous le bord.",
+      "paths": "M8 22 L82 25 82 32 8 29 Z M13 37 L83 39 81 46 12 44 Z M17 54 L67 55 65 64 18 64 Z M25 29 L23 54 M61 32 L60 55 M19 64 L14 89 25 90 33 65 M55 64 L67 86 72 83 63 64 M76 61 L90 58 99 64 98 88 79 93 74 81 Z M76 61 L82 69 99 64 M82 69 L79 93",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        67,
+        55
+      ]
+    },
+    {
+      "name": "Le Petit Vélo des chutes",
+      "latin": "Birota Risibilis",
+      "summary": "Un vélo minuscule sait se redresser mais préfère s’incliner.",
+      "visual": "Une grande roue, une petite roue et un cadre en marches.",
+      "region": "Quartier du Faux Départ",
+      "star": "Pédale haute",
+      "legend": "Le vélo de la doublure était petit au point de tenir sous la table du café. L’acteur devait pédaler droit devant ; au premier tour, le pédalier tourna d’un coup et le vélo se pencha. L’acteur posa un pied, regarda le guidon et dit qu’il suffisait peut-être de lui demander son avis. Il pencha volontairement la tête du même côté. La chute n’eut jamais lieu. Au montage, l’accord entre ces deux inclinaisons produisait exactement le rire que devait provoquer le bruit d’un vélo mis à terre.",
+      "trivia": "Les mécaniciens imaginaires règlent le vélo avec une vis qui agit sur le moment où l’on change d’avis. Ils ne l’ajustent jamais avant d’avoir laissé deux fois la personne essayer de pédaler.",
+      "anecdote": "Le seul bruit gardé de la chute a été celui d’une cuillère posée sur une tasse.",
+      "alt": "Deux roues rondes de tailles inégales encadrent un cadre en triangle cassé. Le guidon et la selle décalés inclinent le vélo vers l’avant.",
+      "paths": "M6 60 Q10 43 27 44 Q44 46 45 62 Q43 79 26 81 Q8 80 6 60 Z M72 65 Q75 52 88 54 Q99 56 99 68 Q97 80 85 80 Q73 78 72 65 Z M26 62 L42 40 56 62 26 62 M56 62 L64 44 86 66 56 62 M64 44 L62 32 74 28 80 31 M42 40 L37 29 28 29 27 25 43 26 M56 62 L53 73 60 75 M11 76 L6 84 2 82",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        53,
+        73
+      ]
+    },
+    {
+      "name": "Le Chien du plan raté",
+      "latin": "Canis Erroris",
+      "summary": "Un chien traverse la scène pour rapporter une réplique oubliée.",
+      "visual": "Museau à gauche, queue en arc et oreilles inégales.",
+      "region": "Décor du Dernier Rire",
+      "star": "Truffe",
+      "legend": "Le chien devait attendre que le dernier acteur passe la porte. Au contraire, il entra par l’autre côté et rapporta une carte couverte de mots. La seule phrase lisible était une réplique que l’actrice avait oubliée à la répétition. Elle la lut sans lever les yeux. Le chien se coucha au lieu de sortir. Plus personne ne demanda à refaire la scène : la monteuse avait déjà repéré l’instant où l’animal regarde le public comme pour vérifier que sa réplique était claire.",
+      "trivia": "On raconte dans ce studio de fiction que le chien ne lit jamais un texte entier. Il choisit le mot qu’on a mâchonné et le rapporte, très propre, entre deux bouts de bâton.",
+      "anecdote": "Son nom apparut au générique dans la liste des personnes qui rendent les répliques perdues.",
+      "alt": "Un petit chien de profil à oreilles différentes tient une carte dans son museau. Sa queue se courbe haut et ses quatre pattes font une pose de trot.",
+      "paths": "M9 45 L19 37 26 24 33 27 34 39 46 53 60 50 74 55 84 50 93 35 98 36 92 53 84 61 80 71 75 82 66 83 67 77 70 68 59 67 46 72 43 83 35 86 30 82 36 76 35 65 23 60 11 57 5 51 Z M25 40 L29 46 26 53 M33 29 L42 30 43 41 37 47 34 39 M15 51 L20 51 M10 55 L4 65 15 72 22 63 M59 67 L61 77 56 84 49 84",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        5,
+        51
+      ]
+    },
+    {
+      "name": "Le Chapeau à ressort",
+      "latin": "Pileus Elateris",
+      "summary": "Un haut-de-forme ne se décide à tomber qu’au deuxième salut.",
+      "visual": "Cylindre courbe, ressort en zigzag et visière débordante.",
+      "region": "Quartier du Faux Départ",
+      "star": "Ressort de salut",
+      "legend": "Chaque soir, l’acteur saluait avec son haut-de-forme. Le premier salut ne faisait jamais tomber le chapeau ; le second le projetait sur l’orchestre. La costumière ouvrit le feutre, trouva un petit ressort et s’apprêta à le retirer. L’acteur demanda une dernière répétition. Il salua une fois, puis resta longtemps penché sans terminer le mouvement. Dans la salle, chacun retint sa respiration. Il redressa finalement le chapeau de la main : le public rit avant que le ressort ait eu quoi que ce soit à faire.",
+      "trivia": "Dans la légende, le ressort choisit lui-même l’intensité du salut. Lorsque l’acteur lève seulement un sourcil, il s’étire d’un tour et demi, juste assez pour lui donner l’air de retirer un deuxième chapeau invisible.",
+      "anecdote": "La costumière a gardé le ressort de secours dans sa poche pendant toute la saison.",
+      "alt": "Un haut-de-forme aux côtés incurvés s’élève au-dessus d’un ressort visible, qui jaillit d’une visière ovale.",
+      "paths": "M24 13 Q51 4 77 13 Q80 17 74 21 Q48 26 24 20 Z M25 20 L29 42 33 56 Q51 62 69 56 L75 22 M30 43 Q48 50 71 43 M34 56 L37 63 62 63 69 56 M36 63 L60 67 39 72 63 77 42 80 M12 79 Q49 69 90 79 Q97 89 80 93 Q45 99 12 91 Q6 85 12 79 Z",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        39,
+        72
+      ]
+    },
+    {
+      "name": "Le Parasol de travers",
+      "latin": "Umbella Obliqua",
+      "summary": "Un parasol cherche à protéger un seul et même rayon.",
+      "visual": "Demi-dôme asymétrique, manche déporté et six baleines.",
+      "region": "Décor du Dernier Rire",
+      "star": "Baleine de coin",
+      "legend": "Le décor exigeait un parasol bien vertical sur la place. Mais toute la matinée, son ombre pointa vers celui qui jouait l’acteur ruisselant de chaleur, même quand on déplaçait le parasol. À midi, la costumière se glissa dessous pour retoucher sa veste. Pour la première fois, le parasol pencha franchement, puis resta dans cette position comme une personne qui écoute. Le réalisateur laissa la caméra tourner encore un peu : l’acteur n’avait plus à simuler qu’il cherchait l’ombre, puisque l’ombre ressemblait maintenant à sa chaise.",
+      "trivia": "Les parasols de cette fiction protègent d’abord le rayon le plus timide. Ils s’inclinent de biais et le ramènent sous la toile, pour qu’il ne soit pas perdu lorsqu’une grande fenêtre s’éteint.",
+      "anecdote": "La chaise destinée à l’acteur fut réutilisée par la costumière, qui en connaissait le seul pied stable.",
+      "alt": "Une toile asymétrique en arc ondule entre six baleines. Sa tige inclinée descend vers un petit crochet à gauche.",
+      "paths": "M5 51 Q22 22 47 17 Q77 16 94 43 Q88 41 80 48 Q70 45 63 52 Q54 45 45 55 Q34 47 25 54 Q16 47 5 51 Z M47 17 Q24 32 25 54 M47 17 Q39 34 45 55 M47 17 Q62 31 63 52 M47 17 Q78 30 80 48 M47 17 L44 10 M51 51 L39 83 Q37 94 29 93 Q22 89 25 84",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        80,
+        48
+      ]
+    },
+    {
+      "name": "Le Pot de fleurs en retard",
+      "latin": "Vas Florum Tardum",
+      "summary": "Un pot reprend son entrée par le mauvais côté.",
+      "visual": "Pot évasé à une anse, tiges bouclées et motte en suspens.",
+      "region": "Quartier du Faux Départ",
+      "star": "Anse",
+      "legend": "Le pot de fleurs devait tomber juste après que l’acteur refermerait la fenêtre. La fenêtre se ferma, mais personne n’avait pensé à retirer le tabouret sur lequel était posé le pot. Au beau milieu du silence, la jardinière de la place entra dans le champ et reprit calmement son tabouret ; le pot glissa jusqu’à sa main. Le réalisateur hurla « coupez », sans se douter que les gens assis derrière lui allaient tous se retourner pour voir si la jardinière sortirait à nouveau avec une fleur.",
+      "trivia": "Dans les comédies du théâtre inventé, les plantes attendent que les objets principaux oublient leur entrée. Elles avancent alors une tige à la fois, sans se presser, à la seule vitesse qui leur permette de rester droites.",
+      "anecdote": "La jardinière n’a pas récupéré le tabouret après la projection : quelqu’un y avait déjà posé une plante.",
+      "alt": "Un pot trapézoïdal muni d’une anse se penche ; trois tiges s’écartent au-dessus et trois grains tombent au-dessous du coin droit.",
+      "paths": "M17 53 Q42 47 71 49 L82 55 76 63 20 65 Z M20 65 L31 85 66 90 76 63 M76 66 L88 63 94 71 91 81 75 81 M37 51 L36 35 Q26 32 23 24 Q23 19 29 19 L38 22 41 33 M50 50 L53 31 48 22 50 12 60 8 67 18 62 31 Z M64 51 L70 36 84 27 86 20 81 17 74 24 70 36 M38 46 L31 43 23 45 31 48 M66 92 L69 98 M76 88 L79 92 M86 88 L90 94",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        94,
+        71
+      ]
+    },
+    {
+      "name": "La Chaise que personne ne voit",
+      "latin": "Sella Invisa",
+      "summary": "Une simple chaise disparaît uniquement quand on la cherche.",
+      "visual": "Structure en fil coudé, assise à facettes et ombre détachée.",
+      "region": "Décor du Dernier Rire",
+      "star": "Carré vide",
+      "legend": "L’actrice entra au café et chercha la chaise vide. Tout le monde la voyait sauf elle. Un garçon au premier rang montra la place, convaincu qu’elle l’avait manquée. L’actrice déplaça alors très lentement la nappe et regarda la chaise dans son reflet sur la cuillère. Le garçon ferma la bouche et sourit : dans ce reflet, la chaise avait pour dossier une fenêtre toute petite. Elle s’assit enfin, le dos tourné à ses partenaires, pour que chacun puisse encore apercevoir le coin de rue derrière elle.",
+      "trivia": "La chaise de cette fiction n’est pas invisible lorsqu’on cesse de la regarder. Elle devient invisible quand le regard s’attache exactement à sa place et n’aperçoit plus le reste de la table.",
+      "anecdote": "Sur le plateau imaginaire, la cuillère recevait une prime à chaque gros plan, mais pas la chaise.",
+      "alt": "Une chaise vue en biais dessine trois traverses incomplètes et une assise transparente. Une ombre géométrique se tient à bonne distance du pied arrière.",
+      "paths": "M29 22 L53 15 55 40 52 56 25 62 22 41 Z M29 29 L46 24 M27 39 L47 34 M52 56 L76 65 48 73 25 62 M25 62 L25 84 19 88 M48 73 L49 95 43 96 M76 65 L77 84 72 88 M52 56 L54 76 M57 93 L78 90 91 96 80 99 66 98 Z M8 42 L18 37 M8 52 L18 47",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        52,
+        56
+      ]
+    }
+  ]
+}

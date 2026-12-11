@@ -2,9 +2,22 @@
 // the shared victory surface, from the real Mon ciel tiles, at portrait sizes.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { connectBrowser, closeBrowser, navigateAndWait, acknowledgeLearningMilestones } from './cdp-client.mjs';
+import { connectBrowser, closeBrowser, navigateAndWait, acknowledgeLearningMilestones, openV2Quest } from './cdp-client.mjs';
 import { multiAccountFixture } from './fixtures/multi-account-browser.mjs';
 const { send, evaluate, errors } = await connectBrowser();
+// #1115: quests open from their rows in the shipped V2 Mon ciel (same guards as the V1 tiles).
+const openQuest = async (questId) => {
+  for (let i = 0; i < 100 && !(await evaluate('!!window.lumenDiagnostics?.uxArrived?.()')); i++) await sleep(50);
+  return openV2Quest(evaluate, { constellationId: 'real-01', questId });
+};
+// A locked adventure is reached with the V2 « next adventure » arrow and opens its offer (D18).
+const openLockedAdventure = () => evaluate(`(async()=>{const wait=ms=>new Promise(r=>setTimeout(r,ms));
+  document.querySelector('#v2Nav [data-v2-tab="sky"]').click();await wait(80);const sky=document.getElementById('v2Sky');
+  if(sky.dataset.mode==='detail'){sky.querySelector('.v2-detail-back')?.click();await wait(60)}
+  // #1240: a locked adventure opens in place; its « Découvrir Premium » strip opens the shop.
+  for(let i=0;i<12&&sky.dataset.locked!=='true';i++){const b=sky.querySelector('[data-v2-step="1"]');if(!b||b.disabled)break;b.click();await wait(60)}
+  if(!document.getElementById('adventureNotice').hidden)throw Error('#1240: browsing must never open the shop');
+  sky.querySelector('.v2-premium-banner')?.click();await wait(60)})()`, true);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function until(expr) {
   for (let i = 0; i < 100; i++) {
@@ -42,14 +55,9 @@ try {
     await send('Page.navigate', { url: process.env.LUMEN_TEST_URL || 'http://127.0.0.1:8000/' });
     await until('!!window.lumenDiagnostics&&document.readyState==="complete"');
     await sleep(600);
-    const open = `(()=>{for(const id of ['questStart','rulesModal','manualCrossTip'])document.getElementById(id)&&(document.getElementById(id).hidden=true);
-      document.getElementById('openSky').click();
-      document.querySelector('#adventureRail [data-pack-id="base-real-sky"]')?.click();
-      for(let page=0;!document.querySelector('#sectorTabs [data-content-id="real-01"]')&&page<12;page++)document.getElementById('constellationPrevious').click();
-      document.querySelector('#sectorTabs [data-content-id="real-01"]')?.click();
-      const card=document.querySelector('#puzzleGrid .puzzle-card[data-quest-id="base-q003"]');if(!card)return 'no card';card.click();return 'ok'})()`;
+    await evaluate(`for(const id of ['questStart','rulesModal','manualCrossTip'])document.getElementById(id)&&(document.getElementById(id).hidden=true)`);
     const before = await evaluate(`localStorage.getItem('lumenProgressV1')`);
-    assert.equal(await evaluate(open), 'ok', 'Completed quest card found in Mon ciel');
+    assert.equal(await openQuest('base-q003'), 'ok', 'Completed quest row found in Mon ciel');
     await until(`!document.getElementById('skyReveal').hidden`);
     await sleep(300);
     const view = await evaluate(`(()=>{const q=id=>document.getElementById(id),inView=e=>{const r=e.getBoundingClientRect();return !e.hidden&&r.width>0&&r.top>=0&&r.bottom<=innerHeight+1&&r.left>=0&&r.right<=innerWidth+1};
@@ -99,20 +107,21 @@ try {
     assert.equal(await evaluate(`!document.getElementById('mapModal').hidden`), true, 'Back to Mon ciel');
     assert.equal(await evaluate(`localStorage.getItem('lumenProgressV1')`), before, 'Opening a review writes nothing');
     // Rejouer keeps the former replay entry.
-    await evaluate(`document.querySelector('#puzzleGrid .puzzle-card[data-quest-id="base-q003"]').click()`);
+    assert.equal(await openQuest('base-q003'), 'ok');
     await until(`!document.getElementById('skyReveal').hidden`);
     await evaluate(`document.getElementById('skyRevealRetry').click()`);
     await until(`document.getElementById('skyReveal').hidden&&document.getElementById('mapModal').hidden`);
     const replay = await evaluate(`(()=>{const s=lumenDiagnostics.snapshot();return {replay:s.replayMode,level:s.levelIndex}})()`);
     assert.deepEqual(replay, { replay: true, level: 2 }, 'Rejouer starts the usual replay of quest 3');
-    await evaluate(`(()=>{document.getElementById('openSky').click();document.querySelector('#puzzleGrid [data-quest-id="base-q004"]').click();document.getElementById('skyReveal').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}))})()`);
+    assert.equal(await openQuest('base-q004'), 'ok');
+    await evaluate(`document.getElementById('skyReveal').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}))`);
     assert.equal(await evaluate(`document.getElementById('skyRevealRetry').textContent`),'Jouer →');
     await evaluate(`document.getElementById('skyRevealRetry').click()`);
     assert.deepEqual(await evaluate(`(()=>{const s=lumenDiagnostics.snapshot();return {level:s.levelIndex,replay:s.replayMode,solved:!!s.progress.solved[4],review:!document.getElementById('skyReveal').hidden}})()`),{level:4,replay:false,solved:false,review:false},'Only explicit Jouer starts the unfinished target, without completing it');
     results.push({ width, height, ...view });
   }
   // A quest that is not completed still starts directly (unchanged).
-  await evaluate(`(()=>{document.getElementById('openSky').click();document.querySelector('#sectorTabs [data-content-id="real-01"]')?.click();document.querySelector('#puzzleGrid .puzzle-card[data-quest-id="base-q005"]')?.click()})()`);
+  assert.equal(await openQuest('base-q005'), 'ok');
   await sleep(300);
   assert.equal(await evaluate(`document.getElementById('skyReveal').hidden`), true, 'An unfinished quest opens no review');
   // Browse directly from a new victory, then return to the target's sky, never
@@ -126,11 +135,12 @@ try {
   // #786: real locked-Adventure surface, canonical prices and delivered counts.
   for(const [width,height] of [[360,640],[1440,900]]){
     await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<600});
-    await evaluate(`(()=>{document.getElementById('openSky').click();document.querySelector('#adventureRail .adventure-chip.locked').click()})()`);
+    await openLockedAdventure();
     await until(`!!document.querySelector('[data-offer="unit"]')`);
     const offer=await evaluate(`(()=>{const e=document.querySelector('.adventure-offer');return {text:e.textContent,unit:e.querySelector('[data-offer-count="unit"]').textContent,sky:e.querySelector('[data-offer-count="sky"]').textContent,prices:[...e.querySelectorAll('.adventure-offer-price')].map(x=>x.textContent),overflow:e.scrollWidth>e.clientWidth+1}})()`);
     assert.match(offer.unit,/\+ \d+ nouvelles quêtes/);assert.match(offer.sky,/\+ \d+ nouvelles grilles/);
-    assert.deepEqual(offer.prices,['1 €','5 €']);assert.match(offer.text,/Le savais-tu/);assert.equal(offer.overflow,false);
+    // The V2 offer formats « 5,00 € »: compare amounts and currency, not spacing.
+    assert.deepEqual(offer.prices.map(p=>p.replace(',00','').replace(/[^\d€]/g,'')),['5€','1€'],'whole-sky first, with prices preserved for both offers');assert.match(offer.text,/Le savais-tu/);assert.equal(offer.overflow,false);
     if(process.env.LUMEN_UX_CAPTURE_DIR){const shot=await send('Page.captureScreenshot',{format:'png'});fs.writeFileSync(process.env.LUMEN_UX_CAPTURE_DIR+'/store-'+width+'.png',Buffer.from(shot.data,'base64'))}
     await evaluate(`(async()=>{const {adventureOfferModel,mountAdventureOffer}=await import('/src/ui/adventure-offer.js');const {CONTENT_PACKS,contentMapModel}=await import('/src/campaign/content.js');const {canonicalQuestList}=await import('/src/campaign/canonical-quests.js');const packs=contentMapModel([],{progress:lumenDiagnostics.snapshot().progress}).skies.flatMap(s=>s.packs);const pack=packs.find(p=>p.accessible===false);const model=adventureOfferModel({pack,packs,quests:canonicalQuestList(),progress:lumenDiagnostics.snapshot().progress,signedIn:true,purchasesAvailable:true});window.__offerCalls=[];mountAdventureOffer(document.getElementById('adventureNoticeOffer'),model,{onBuy:(id)=>window.__offerCalls.push(id)});document.querySelector('[data-offer="unit"]').click()})()`,true);
     assert.equal(await evaluate(`window.__offerCalls.length`),0,'Consent gate preserved on the real offer DOM');
@@ -170,7 +180,7 @@ try {
     await until(`typeof window.__playResolve==='function'&&window.__playLoader.snapshot().status==='loading'`);
     await evaluate(`window.__playResolve();window.__playLoader.load()`,true);
     assert.equal(await evaluate(`document.querySelector('[data-offer="unit"]').disabled`),false);
-    assert.match(await evaluate(`document.querySelector('.adventure-offer-price').textContent`),/1,00\s€/);
+    assert.match(await evaluate(`document.querySelector('.adventure-offer-card--unit .adventure-offer-price').textContent`),/1,00\s€/);
     assert.equal(await evaluate(`window.__playShows`),0);
     assert.equal(await evaluate(`(()=>{const e=document.querySelector('.adventure-offer');return e.scrollWidth>e.clientWidth+1})()`),false);
     await evaluate(`document.getElementById('adventureNoticeClose').click()`);
@@ -183,14 +193,19 @@ try {
   const rankedProfile = { ...progress, historyBackup: progress.solved, canonicalQuestState: {}, daily: { dates: {}, rewards: {} }, challenges: {}, stars: {}, noHint: {}, xp: 1000, shards: 7, walletRevision: 1, skyHistoryVersion: 4 };
   const rankedFixture = multiAccountFixture({ 'ranking-fixture': rankedProfile }, 'ranking-fixture').replace(
     'const a=account();',
-    "if(name==='lumen_ranking_board')return window.__fixtureRankingBoard(args.p_quest_id);if(name==='lumen_get_profile')return {data:[{nickname:'Fixture'}]};if(name==='lumen_ranking_account')return {data:{participating:true,nicknameRequired:false}};const a=account();",
+    "if(name==='lumen_ranking_board')return window.__fixtureRankingBoard(args.p_quest_id);if(name==='lumen_competition_ranking'&&args?.p_kind==='quest')return window.__fixtureRankingBoard(args.p_id);if(name==='lumen_get_profile')return {data:[{nickname:'Fixture'}]};if(name==='lumen_ranking_account')return {data:{participating:true,nicknameRequired:false}};const a=account();",
   );
   const rankedSource = "localStorage.clear();sessionStorage.clear();localStorage.setItem('lumenInstallLater',String(Date.now()));localStorage.setItem('lumenPushChoice','later');" + rankedFixture + String.raw`
 window.__rankingReply=null;
 window.__nextRankingReply=null;
+window.__boardSize=8;
 window.__fixtureRankingBoard=id=>{
-  const position=id==='base-q004'?7:2;
-  const board={data:{participating:true,realParticipants:8,top:[1,2,3].map(place=>({position:place,place,nickname:id+' / '+place,score:place*30,mine:place===position})),personal:{position,place:position,score:position*30}}};
+  const size=window.__boardSize,position=Math.min(id==='base-q004'?7:2,size);
+  const row=place=>({position:place,place,nickname:id+' / '+place,score:place*30,mine:place===position});
+  const top=[1,2,3].filter(place=>place<=size).map(row);
+  const rows=Array.from({length:Math.min(13,size)},(_,i)=>row(i+1));
+  const board={data:{scoringVersion:2,participating:true,participants:size,realParticipants:size,top,rows,more:size>13,
+    personal:position?{position,place:position,score:position*30}:null}};
   if(id==='base-q003'&&!window.__rankingReply)return new Promise(resolve=>window.__rankingReply=()=>resolve(board));
   if(id==='base-q004'&&!window.__nextRankingReply)return new Promise(resolve=>window.__nextRankingReply=()=>resolve(board));
   return Promise.resolve(board);
@@ -202,12 +217,7 @@ window.__fixtureRankingBoard=id=>{
     await navigateAndWait({ send, evaluate }, 'Page.navigate', { url: process.env.LUMEN_TEST_URL || 'http://127.0.0.1:8000/' });
     await until("!!window.lumenDiagnostics&&document.getElementById('mobileAuthStatus').textContent.includes('Progression synchronis')");
     await acknowledgeLearningMilestones(evaluate);
-    await evaluate(`(()=>{document.getElementById('openSky').click();
-      document.querySelector('#adventureRail [data-pack-id="base-real-sky"]').click();
-      for(let page=0;!document.querySelector('#sectorTabs [data-content-id="real-01"]')&&page<12;page++)document.getElementById('constellationPrevious').click();
-      document.querySelector('#sectorTabs [data-content-id="real-01"]').click();
-      document.querySelector('#puzzleGrid [data-quest-id="base-q003"]').click();
-    })()`);
+    assert.equal(await openQuest('base-q003'), 'ok');
     await until("!!window.__rankingReply&&!!document.querySelector('#skyRevealPodium .ranking-step-skeleton.ranking-step-1')");
     const profileBefore = await evaluate("localStorage.getItem('lumenProgressV1')");
     const attemptBefore = await evaluate("JSON.stringify(lumenDiagnostics.snapshot())");
@@ -251,6 +261,9 @@ window.__fixtureRankingBoard=id=>{
       await podiumReady('base-q003');
     };
     const skeleton = '#skyRevealPodium .ranking-step-skeleton.ranking-step-1';
+    // #1143: the actions are anchored at the bottom; on a short screen the player scrolls the
+    // podium into view above them, as these gestures do.
+    const podiumScroll = await evaluate("(()=>{document.getElementById('skyRevealPodium').scrollIntoView({block:'start'});return document.querySelector('#skyReveal .sky-reveal-card').scrollTop})()");
     await evaluate("document.getElementById('skyRevealPodium').addEventListener('click',event=>{if(event.isTrusted)window.__podiumTaps=(window.__podiumTaps||0)+1})");
     await tap(skeleton);
     await until('window.__podiumTaps===1');
@@ -282,7 +295,7 @@ window.__fixtureRankingBoard=id=>{
     await drag(await hitPoint(crown), 102, -18);
     assert.match(await kicker(), /QUÊTE 3/, 'A swipe in the other direction starts directly on a ranked row');
     await podiumReady('base-q003');
-    assert.equal(await evaluate("document.querySelector('#skyReveal .sky-reveal-card').scrollTop"), 0, 'Horizontal swipes do not scroll the review');
+    assert.equal(await evaluate("document.querySelector('#skyReveal .sky-reveal-card').scrollTop"), podiumScroll, 'Horizontal swipes do not scroll the review');
     await drag(await hitPoint(crown), -15, -70);
     assert.match(await kicker(), /QUÊTE 3/, 'A vertical drag cannot browse');
     // Browser history gestures are native at the edge. Give both directions
@@ -300,6 +313,49 @@ window.__fixtureRankingBoard=id=>{
     await tap('#skyRevealSky');
     await until("document.getElementById('skyReveal').hidden&&!document.getElementById('mapModal').hidden");
     results.push({ width, height, rankedTouch: true, motion });
+  }
+  // #1143: Rejouer and Mon ciel are anchored at the bottom of the review from the start.
+  // Neither a delayed ranking with places 4-13, nor an empty ranking, nor browsing to the
+  // next quest moves them; only the content above scrolls and the last row stays reachable.
+  const actions = () => evaluate(`(()=>{const r=id=>{const b=document.getElementById(id).getBoundingClientRect();return [Math.round(b.left),Math.round(b.top),Math.round(b.bottom)]};
+    return {retry:r('skyRevealRetry'),sky:r('skyRevealSky'),inside:document.getElementById('skyRevealSky').getBoundingClientRect().bottom<=innerHeight&&document.getElementById('skyRevealRetry').getBoundingClientRect().bottom<=innerHeight}})()`);
+  const lastRow = () => evaluate(`(()=>{const card=document.querySelector('#skyReveal .sky-reveal-card');card.scrollTop=card.scrollHeight;
+    const rows=[...document.querySelectorAll('#skyRevealPodium .v2-competition-board li, #skyRevealPodium .v2-competition-board .ranking-row')].filter(e=>e.getClientRects().length);
+    const last=rows.at(-1);if(!last)return {rows:0};const r=last.getBoundingClientRect(),a=document.querySelector('#skyReveal .sky-reveal-actions').getBoundingClientRect();
+    const hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);const text=last.textContent;card.scrollTop=0;
+    return {rows:rows.length,text,aboveActions:r.bottom<=a.top+1,visible:r.top>=0&&r.bottom<=innerHeight,hit:last===hit||last.contains(hit)}})()`);
+  for (const [width, height] of [[360, 640], [360, 560]]) {
+    await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: true });
+    for (const size of [20, 0]) {
+      await navigateAndWait({ send, evaluate }, 'Page.navigate', { url: process.env.LUMEN_TEST_URL || 'http://127.0.0.1:8000/' });
+      await until("!!window.lumenDiagnostics&&document.getElementById('mobileAuthStatus').textContent.includes('Progression synchronis')");
+      await acknowledgeLearningMilestones(evaluate);
+      await evaluate(`window.__boardSize=${size}`);
+      assert.equal(await openQuest('base-q003'), 'ok');
+      await until("!!window.__rankingReply&&!document.getElementById('skyReveal').hidden");
+      await sleep(250);
+      const before = await actions();
+      assert.equal(before.inside, true, 'actions on screen before the ranking at ' + width + 'x' + height);
+      await evaluate('window.__rankingReply()');
+      await until(size ? "document.querySelectorAll('#skyRevealPodium .v2-competition-board li, #skyRevealPodium .v2-competition-board .ranking-row').length>=10" : "document.querySelector('#skyRevealPodium .ranking')?.dataset.state==='ready'");
+      await sleep(250);
+      const after = await actions();
+      assert.deepEqual(after, before, 'the ranking (' + size + ' participants) never moves Rejouer or Mon ciel at ' + width + 'x' + height);
+      if (size) {
+        const last = await lastRow();
+        assert.match(last.text, /13/, 'the 13th place is listed');
+        assert.equal(last.aboveActions && last.visible && last.hit, true, 'the last row is reachable above the actions: ' + JSON.stringify(last));
+        // Browsing to the next quest (its ranking arrives later) keeps the actions in place.
+        await evaluate("document.getElementById('skyReveal').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}))");
+        await until("!!window.__nextRankingReply&&/QUÊTE 4/.test(document.getElementById('skyRevealKicker').textContent)");
+        assert.deepEqual(await actions(), before, 'browsing keeps the actions in place');
+        await evaluate('window.__nextRankingReply()');
+        await until("document.querySelectorAll('#skyRevealPodium .v2-competition-board li, #skyRevealPodium .v2-competition-board .ranking-row').length>=10");
+        await sleep(250);
+        assert.deepEqual(await actions(), before, 'the next quest ranking keeps the actions in place');
+      }
+      results.push({ width, height, size, anchored: true });
+    }
   }
 
   assert.deepEqual(errors, []);

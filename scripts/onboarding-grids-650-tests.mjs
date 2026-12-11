@@ -19,7 +19,7 @@ const hash=q=>createHash('sha256').update(JSON.stringify({reg:q.reg,sol:q.sol}))
 const ids=['base-q003','base-q004','base-q005','base-q006','planned-real-01-q07'];
 const legacyIds=ids.slice(0,4);
 const revisionZero=new Map(canonicalQuestListForRevision(0).map(q=>[q.id,q]));
-const current=canonicalQuestList();
+const current=canonicalQuestListForRevision(3); // Frozen pre-lot-1229 scope.
 
 // 1. Exact scope: four legacy quests and quest 7, soft revision 0 -> 1.
 assert.equal(manifest.schema,'lumen-onboarding-grid-revision-v1');

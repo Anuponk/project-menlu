@@ -1,0 +1,23 @@
+{
+  "title": "Aventure",
+  "identity": "Le rouge devient cuivre de mousqueton. Des diagonales souples lient un premier plan concret à un ailleurs lointain, avec des silhouettes creusées par les trous de carte et les arches.",
+  "colors": [
+    "#E99764",
+    "#FFE0AA"
+  ],
+  "constellations": [
+    "C06-A03-K01",
+    "C06-A03-K02",
+    "C06-A03-K03",
+    "C06-A03-K04",
+    "C06-A03-K05",
+    "C06-A03-K06",
+    "C06-A03-K07",
+    "C06-A03-K08",
+    "C06-A03-K09",
+    "C06-A03-K10"
+  ],
+  "id": "C06-A03",
+  "order": 3,
+  "playOrder": 4
+}

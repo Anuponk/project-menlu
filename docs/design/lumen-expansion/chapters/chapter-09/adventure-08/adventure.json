@@ -1,0 +1,23 @@
+{
+  "title": "Rêves oubliés",
+  "identity": "Brume de lait, violet de lavande fanée et minces points d'ambre comme des marques d'objets oubliés. Le dessin final de l'aventure n'est pas le plus grand : il laisse une place vide au prochain rêve.",
+  "colors": [
+    "#C9CFFB",
+    "#EAD2A8"
+  ],
+  "constellations": [
+    "C09-A08-K01",
+    "C09-A08-K02",
+    "C09-A08-K03",
+    "C09-A08-K04",
+    "C09-A08-K05",
+    "C09-A08-K06",
+    "C09-A08-K07",
+    "C09-A08-K08",
+    "C09-A08-K09",
+    "C09-A08-K10"
+  ],
+  "id": "C09-A08",
+  "order": 8,
+  "playOrder": 10
+}

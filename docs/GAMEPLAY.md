@@ -66,7 +66,7 @@ The stored board uses three user-visible states: empty, excluded, Guardian. Inte
 Correcting the offending Guardian in guided mode consumes only that correction
 gesture. The next separate tap is immediately available, without a global delay.
 
-A wrong intermediate Guardian is allowed to exist long enough for the player to reason/correct it. Guided assistance may explain a direct row/column/territory/touch conflict or a dead end, but the first tap is an exclusion and must not be treated as an attempted Guardian.
+A wrong intermediate Guardian is allowed to exist long enough for the player to reason/correct it. Guided assistance may explain a direct row/column/territory/touch conflict or a dead end, but the first tap is an exclusion and must not be treated as an attempted Guardian. The explanation and the attempted Guardian’s accessible label follow the selected language. Changing language during an intervention keeps the same correction and penalty.
 
 The tap handler checks guided Guardian conflicts on the second tap, when the next state is Guardian. Rejecting the intermediate exclusion on a required solution cell would make the two-tap placement cycle impossible. The engine can still diagnose an exclusion dead end, and Verify/hints can explain an incorrect exclusion; that diagnostic must not block the first half of a tap placement.
 
@@ -74,17 +74,21 @@ The tap handler checks guided Guardian conflicts on the second tap, when the nex
 There is no separate Validate action. Reaching N Guardians triggers evaluation. A correct set of Guardians wins even if unrelated exclusion marks remain. An invalid complete placement must not count as a mistake merely because it temporarily contains N Guardians.
 
 ## Learning curve
-- Quest 1: first observe the five temporarily numbered territories and read the six SEE -> UNDERSTAND introduction steps, then play the normal board with a contextual coach. Intro navigation leaves the board untouched and numbers disappear before ACT. Only the expected cell actions are allowed during guided steps; unrelated taps are ignored without errors or starting the attempt. Help, pause, account and reset remain available.
+- Quest 1: first observe the five temporarily numbered territories and read the six SEE -> UNDERSTAND introduction steps, then play the normal board with a contextual coach. Intro navigation leaves the board untouched and numbers disappear before ACT. The numbers belong to that introduction only (`territoryNumbersVisible`, #862): they are drawn only while an intro step of an active lesson is on screen. Once the tutorial is skipped, or outside the lesson (ordinary replay, later visit to quest 1), they never return, including after reload or account change; an explicit tutorial replay shows them again. Only the expected cell actions are allowed during guided steps; unrelated taps are ignored without errors or starting the attempt. Help, pause, account and reset remain available.
 - Quests 2–5: free play, with optional drag, badges and long-press advice in that order.
 - All quests: manual marking; old automatic-marking preferences remain stored but are ignored (#647).
 - Quest 6: no automatic-marking lesson or blocking checkbox. Guided control remains forced through 5 and optional from 6.
 - Quest 11: autonomy choice is presented; playing without guided control is a valid/default dismissal path.
 
-Quest 1 retains the audited 5x5 grid with its deliberate singleton at (2,2), using zero-based coordinates. The pedagogical sequence is verified against the actual topology: Guardian (2,2), manual row exclusions, column exclusions, adjacent/diagonal exclusions, forced Guardian (4,3), reuse of the rules, drag across (4,0) and (4,1), then Guardian (3,0), followed by lighter guided practice for (0,1) and (1,4). The user requested guidance through the end of quest 1, so the later bubbles remain short and spotlight a territory rather than revealing a target cell.
+Quest 1 retains the audited 5x5 grid with its deliberate singleton at (2,2), using zero-based coordinates. The pedagogical sequence is verified against the actual topology: Guardian (2,2), manual row exclusions, column exclusions, adjacent/diagonal exclusions, forced Guardian (4,3), reuse of the rules, drag across (4,0) and (4,1), then Guardian (3,0), followed by lighter guided practice for (0,1) and (1,4). Since #1241 every Guardian keeps the same order, one group at a time: its row, its column, the cells touching it by a corner (never the whole diagonal), then any leftover cells of its territory as a separate step; empty groups are skipped and existing marks are never requested again. On the second Guardian the drag across (4,0) and (4,1) follows the rest of its row. The visible copy calls the mark a circle (FR « cercle », ES « círculo »), as rendered. The user requested guidance through the end of quest 1, so the later bubbles remain short and spotlight a territory rather than revealing a target cell.
+
+The coach translates the existing learning steps at render time. Its displayed language does not change the allowed actions, coordinates or unlock milestones.
 
 Every Guardian uses the real empty -> exclusion -> Guardian cycle. All exclusions are made by the player. The first row/column/neighbors use individual taps; drag is introduced after the second Guardian with the exact same input handler as free play. Individual taps remain available as an accessible alternative to the drag. Next advances only the pre-action introduction; after ACT, no Next/Previous button replaces player actions. There are no automatic actions, alternative cell marks or tutorial-specific board styling. Only the temporary spotlight/dimming and coach bubble differ from ordinary gameplay.
 
 The lesson is derived from canonical board state by `src/game/learning.js`. Reload restores the same attempt and half-completed tap cycle; pause/background restoration still requires explicit resume. Reset returns to the first deduction without changing attempt identity, elapsed time, assistance or campaign progression. Ordinary replay and social challenges do not activate the constrained lesson; explicit learning replay does.
+
+#1241 · Mon ciel welcome (V2): a player who has never started (no stored choice, no tutorial marker, no completed quest, no started attempt, and for an account only after its cloud profile is hydrated) sees « Bienvenue dans Mon ciel » inline in the first constellation card, above the quest numbers, with the real quest 1 button highlighted and only a « Passer » control. Opening quest 1 (from that button or the Jouer tab) or « Passer » ends it for this device (`lumenSkyWelcomeV1`, a local presentation marker, never progress or cloud data). After a first victory reached through it, quest 2 is pointed out once (« Ta première quête est terminée. Touche le 2 pour continuer cette constellation. ») until 2 is opened or acknowledged; the badges hint waits meanwhile. Mon espace → Aide et support → Aide et règles → « Revoir l’accueil de Mon ciel » shows it again without touching progress or the stored choice. Reading the welcome and the quest 1 introduction never starts the attempt clock (the attempt still starts on the first board action). #1241 recette (10/12): the welcome no longer depends on the intro tutorial marker (the intro had marked it seen, so only the badges tooltip appeared). A guest who already played some quests on this device, but never saw Mon ciel, is welcomed on their next quest (« Touche le 6 pour jouer ta prochaine quête. »; quest 7 behind the account wall still counts as next), as long as that next quest is in the first constellation: a player already further on is not discovering Mon ciel and is not welcomed (the voluntary replay from Aide still points at their next quest). The stored choice gains `seen` (shown once, then quiet); a player who already knew Mon ciel (swipe hint or badges hint seen) is not welcomed. The badges hint never shows on top of the welcome, nor during the visit where « Passer » closed it: it waits for the next visit to Mon ciel.
 
 Quest 1 and ordinary quest victories share the existing result and explicit Quête suivante / Mon ciel actions. No mandatory tour precedes quest 3. All badges are eligible from quest 1; the objective names them and the optional quest-3 advice explains them. Quest 6 keeps optional guided assistance, without a retired marking lesson. The guest registration boundary remains six visible quests; success navigation cannot bypass it.
 
@@ -100,7 +104,8 @@ short click. Exclusions remain manual throughout play. A hold
 fires once and consumes its release click; short taps retain empty → excluded →
 Guardian → empty. Mouse/keyboard click behavior remains unchanged.
 
-Movement over 8 px transfers to the existing exclusion drag and cancels the hold.
+Movement over 8 px cancels the hold; the exclusion drag itself starts once the
+pointer also leaves the starting cell (#994), otherwise the release is a tap.
 Multitouch, pointer cancellation, blur/background and a detached/replaced cell
 cancel it. Permissions are checked again at activation: no action while paused,
 loading, victorious, guided/verification-blocked or inside constrained learning.
@@ -116,7 +121,15 @@ Dragging a finger over cells marks exclusions. It must:
 - avoid full `render()` calls during pointermove.
 
 ## Reset/navigation
-The main reset action is **Réinitialiser**, not “Nouvelle grille”. It resets the current quest only. The player cannot choose another unsolved quest. “Quête suivante” is available after victory. Solved quests may be reopened from the campaign map.
+The main reset action is **Réinitialiser** (the small ↺ button first in the command row under the grid, labelled « Réinitialiser la grille » for assistive technologies), not “Nouvelle grille”. It clears the placements of the current quest only and asks for confirmation: « Réinitialiser la grille ? Tes placements seront effacés, mais le chrono, les aides et les erreurs resteront comptabilisés. » The attempt, its official time, aids, errors and qualification continue (#851, #36); only « Rejouer » starts a new attempt. The campaign map applies the [progression and Adventure access rules](PROGRESSION.md#adventures-and-access-96). “Quête suivante” is available after victory. Solved quests may be reopened from the campaign map.
+
+**Abandonner (#908).** After the first move, « Abandonner » asks for confirmation (« Continuer la partie » / « Abandonner et revenir au ciel ») and states the remaining qualification window. Confirming closes the attempt (`ABANDONED`, no resumable attempt) and opens Mon Ciel on the quest's constellation. The 15-minute badge/record window keeps running from the start of that attempt, so a replay within it is non-qualifying. Leaving before the first move consumes nothing. Challenges and the Défi du jour keep their one-shot abandon. Details: [PROGRESSION](PROGRESSION.md#performance-badges).
+
+**Measurement only (#1251).** The attempt engine reports, once, a started campaign/replay attempt that ends without a win — explicitly abandoned, or replaced when another attempt really overwrites its slot — to the audience measurement ([ANALYTICS_1251](ANALYTICS_1251.md)). This callback never changes the attempt, its time, qualification or rewards; a victory or a `clear()` reports nothing.
+
+The [Google Play review grant](PROGRESSION.md#google-play-review-navigation-796)
+opens direct selection in Mon ciel for the authorised account. The ordinary
+board, tutorial, attempt and victory rules apply to every quest played.
 
 ## Hints and verification
 Hints are pedagogical: first draw attention, then explain the rule, then reveal the forced action as last resort. A placement hint must have a structured explainable proof; an opaque brute-force answer is not acceptable.
@@ -124,13 +137,14 @@ Hints are pedagogical: first draw attention, then explain the rule, then reveal 
 Group eliminations identify the reserved rows/columns and a certain exclusion
 from the first request. Further requests explain the same proof. Golden source
 cells show its premises; a brighter golden target names the cell to exclude.
-Neither deductions nor hint costs change (#516/#521).
+Neither deductions nor hint costs change (#516/#521). The active hint, including the rule, target coordinates and row or column list, follows the game’s FR/EN setting. Switching language re-renders the same deduction without recording another use.
 
 Halfway encouragement measures placed Guardians / board size without checking
 hidden correctness. It fires on a real placement crossing `ceil(size / 2)`,
 once per board run, before the terminal state. Rendering, hints, undo and
 restoration never trigger it. Restore at/past halfway consumes the crossing
-silently; reset/replay starts a fresh run (#515).
+silently; a reset clears the board (the encouragement may fire again), and
+only a replay starts a fresh run (#851).
 
 The only cost for an available aid is official time. Each hint adds 15 seconds,
 each verification adds 5 seconds and each guided intervention adds 5 seconds.
@@ -163,21 +177,26 @@ unchanged; paid help is refused until the Wallet is ready.
 
 Informational overlays should have sensible outside-tap behavior. Corrective overlays (guided conflict and verification correction) deliberately require explicit acknowledgement/action so a correction is not dismissed accidentally.
 
-## Social challenges — first-performance contract
+## Social challenges — qualifying-run contract
 
-A social challenge is a competition around a **first play**, not a replay leaderboard. A fixed LUMEN grid becomes easier once its solution has been seen or memorized, so a challenge may be created only from the sender's first play on that quest. The recipient gets one challenge attempt. Mistakes do not end that attempt: the player may correct marks and Guardians until the grid is solved or the attempt is explicitly abandoned.
+**#889 (owner decision 2026-11-20) supersedes the 2026-10-04 first-play-only rule.** A challenge may be created from any **qualifying** run of the sender: a first win or a replay played outside the shared 15-minute qualification cooldown, exactly as for badges and ranking (`attempt.qualifying`). A replay inside the cooldown cannot create a challenge and the victory explains the remaining wait. Help or an error does not remove qualification (it affects badges and the comparison); a grid reset keeps the run's qualification. Because a fixed grid is easier once seen, the reference always shows its provenance — « Première résolution » or « Rejeu qualifiant » — before the attempt, in the result and in « Mes défis ». A new qualifying run creates a new, independent challenge; it never modifies an earlier one. The recipient gets one challenge attempt. Mistakes do not end that attempt: the player may correct marks and Guardians until the grid is solved or the attempt is explicitly abandoned.
 
-LUMEN guarantees the sender-side condition (the shared snapshot comes from the sender's first play). It deliberately does **not** claim that the recipient has never seen the grid. A recipient may already have passed that quest in campaign; blocking such players would make challenges unusable between players at different progression points. The backend records `previously_played` for analysis, not as a V1 eligibility gate.
+LUMEN states the sender-side provenance honestly (first play or qualifying replay). It deliberately does **not** claim that the recipient has never seen the grid. A recipient may already have passed that quest in campaign; blocking such players would make challenges unusable between players at different progression points. The backend records `previously_played` for analysis, not as a V1 eligibility gate.
 
 The sender's time and badges stay hidden before the recipient finishes, so the reference does not become a target during solving. At the end, comparison is factual across time, Autonomy and Mastery; there is no composite score that pretends an assisted faster run is objectively better than an autonomous slower run.
 
-**Remarkable performance** has one exact social definition: **Mastery earned on the sender's first play of that quest**. Every first play may be challenged, but this case receives stronger celebration and a more prominent “Défier un ami” CTA. Mastery earned on replay is never a remarkable social performance and cannot create a challenge.
+**Remarkable performance** means **Mastery on a qualifying run**. It receives stronger emphasis on “Défier”; the wording is « Maîtrise du premier coup » only for a first play and « Maîtrise en rejeu qualifiant » otherwise.
+
+**Resuming a started challenge (#888).** The same browser restores the same attempt and its accumulated time. On another device or browser, the clock resumes at the time elapsed since the server recorded the participation start (pauses included), and the intro says so; if the server cannot provide that start, the resume is refused (« Termine-le là-bas ») rather than restarted from zero. The participation stays unique and the first terminal result is kept.
 
 
 ## Continuité des glissements (#632)
 
 Un glissé depuis une case vide pose des marques. Depuis un rond rouge ou un
 Gardien, le glissé efface uniquement les ronds rouges traversés. Retouche un
-Gardien pour le retirer. Le seuil de 8 px sépare le toucher du glissé. La capture
+Gardien pour le retirer. Un glissé commence au-delà de 8 px **et** hors de la case
+de départ (#994) : un doigt qui roule de quelques pixels dans sa case reste un
+toucher (rond → Gardien → vide), comme sur Android où la tolérance d'un toucher
+dépasse 8 px. La capture
 du pointeur traite les cases traversées même lorsque les déplacements sont
 groupés. Les contraintes pédagogiques s’appliquent et Annuler restaure le geste.

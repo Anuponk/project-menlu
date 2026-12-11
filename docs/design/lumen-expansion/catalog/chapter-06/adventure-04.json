@@ -1,0 +1,212 @@
+{
+  "title": "Fantastique",
+  "identity": "Grenat, lilas fumé et vieux verre : les silhouettes semblent s’allumer de l’intérieur. On cherche la part magique dans un détail discret et non dans une profusion d’étincelles.",
+  "colors": [
+    "#F18BC5",
+    "#F2C2FF"
+  ],
+  "constellations": [
+    {
+      "name": "Monstre des profondeurs",
+      "latin": "Bellua Liminaria",
+      "summary": "Sous la surface, une masse à branchies protège une porte.",
+      "visual": "Mâchoire en berceau et yeux en fentes, queue en crochet.",
+      "region": "Fosse des Objectifs",
+      "star": "Branchie",
+      "legend": "On suivait depuis une heure la masse qui remuait sous la surface. Le dernier plan devait montrer ce qu’elle cachait. Une plongeuse découvrit la porte coincée sous sa queue et fit le signe convenu. Le monstre se détourna, découvrant dans la vase les lettres du nom de la maison. Les acteurs cessèrent de reculer. Deux d’entre eux haussèrent la porte : la masse nagea alors à travers l’ouverture, aussi légèrement qu’un nuage se glisse entre deux pans de toit.",
+      "trivia": "Dans le monde inventé, l’animal croise une seule fois les yeux d’une personne qui a perdu sa maison. Si elle lui fait signe, il escorte jusqu’à la rive ce qui lui reste de son ancienne adresse.",
+      "anecdote": "Le petit crochet en fin de queue servait à ramener les clés tombées au fond.",
+      "alt": "Un animal à grande tête se recourbe en virgule. Deux yeux étroits et trois branchies encadrent une mâchoire basse en berceau.",
+      "paths": "M12 43 Q22 17 45 16 Q71 17 85 34 L94 47 88 64 79 74 68 78 57 74 50 62 37 71 23 68 12 57 Z M12 43 L6 49 9 59 12 57 M87 64 Q97 73 97 82 Q94 95 78 94 L72 89 83 87 85 79 M28 42 L36 40 44 43 M62 43 L70 41 78 45 M22 52 L29 56 34 61 M29 50 L37 53 42 57 M35 48 L43 50 50 54 M49 58 Q63 68 78 63",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "legacyName": "Monstre des profondeurs",
+      "focus": [
+        43,
+        50
+      ]
+    },
+    {
+      "name": "La Cape de contrejour",
+      "latin": "Pallium Contralucis",
+      "summary": "Une cape vide signale la présence de quelqu’un qu’on ne voit plus.",
+      "visual": "Drapé large, encolure ajourée et ourlet en deux pans.",
+      "region": "Couloir du Contrejour",
+      "star": "Pan levant",
+      "legend": "Dans la petite cité, personne ne reconnaissait la gardienne sans sa cape. Un soir, elle la suspendit au milieu d’un passage pour qu’on ne l’attende pas. Une femme tira le tissu de côté et aperçut, loin derrière, un élève qui répétait maladroitement son premier salut. Le passage resta ouvert longtemps. Quand la gardienne revint, elle ne demanda pas à reprendre la cape : elle donna au jeune acteur le morceau de lumière qui dépassait encore du bord de la porte.",
+      "trivia": "Dans ce conte, la cape gagne en éclat lorsqu’on aide quelqu’un à entrer en scène. Si on la porte pour s’annoncer soi-même, elle devient ordinaire et les étoiles perdent le nom que leur avait donné le public.",
+      "anecdote": "On ne lui ajouta aucun emblème ; l’encolure vide est restée son signe distinctif.",
+      "alt": "Deux pans asymétriques partent d’une encolure évidée. Des courbes intérieures suivent la torsion du tissu et le côté droit remonte.",
+      "paths": "M40 23 L48 20 57 23 64 18 Q75 30 88 44 L98 67 Q86 76 74 71 L69 90 Q50 94 43 82 Q31 88 17 83 L21 69 6 62 Q23 45 32 29 Z M42 24 Q50 34 58 26 L64 18 M40 29 Q33 53 21 69 M54 31 Q54 55 43 82 M62 30 Q73 51 74 71 M69 30 L81 47 86 55",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "legacyName": "Super-héros",
+      "focus": [
+        74,
+        71
+      ]
+    },
+    {
+      "name": "La Chouette des raccords",
+      "latin": "Noctua Connexa",
+      "summary": "Un rapace redresse les éléments déplacés entre deux prises.",
+      "visual": "Aigrettes obliques, grands yeux brisés, aile repliée.",
+      "region": "Cabines du Passage",
+      "star": "Iris de reprise",
+      "legend": "Au-dessus du plateau, la chouette gardait le souvenir précis de toutes les prises. Quelqu’un déplaça un vase après la scène où il se cassait : elle poussa un cri. Personne ne réagit. Au second cri, elle laissa tomber une plume sur l’endroit où le vase aurait dû se trouver. La réalisatrice arrêta la répétition et examina les morceaux. Ils dessinaient une route qu’aucun personnage n’avait encore remarquée. La chouette avait attendu ce moment, non pour corriger l’erreur, mais pour montrer le chemin qu’elle dessinait.",
+      "trivia": "Dans ce conte, la chouette ne se souvient des objets que par la place qu’ils ont laissée. Elle reconnaît un vase cassé au vide plus large qu’il ouvre quand on regarde la table de loin.",
+      "anecdote": "Au générique, la plume fut inscrite comme accessoire du premier cri.",
+      "alt": "Une chouette de face présente deux aigrettes, deux grands yeux anguleux et une aile repliée sur le côté droit. Les serres s’accrochent à trois petites arêtes.",
+      "paths": "M19 48 L15 24 11 13 34 25 48 22 63 26 84 11 82 30 90 44 87 62 74 72 69 86 56 92 42 91 29 82 24 67 Z M19 48 L27 36 42 34 51 44 42 56 28 57 Z M51 44 L61 34 75 37 82 48 72 57 59 55 Z M45 56 L51 63 57 55 M58 69 Q77 65 74 78 L69 86 M34 86 L28 95 40 94 44 89 M57 91 L55 97 67 96 M33 46 L39 46 M65 46 L70 47",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        33,
+        46
+      ]
+    },
+    {
+      "name": "Le Château sur coquille",
+      "latin": "Arx in Testa",
+      "summary": "Une forteresse entière se déplace au rythme d’un escargot.",
+      "visual": "Remparts irréguliers posés sur une spirale basse et large.",
+      "region": "Cabines du Passage",
+      "star": "Tour portative",
+      "legend": "La princesse croyait que le château avait toujours fait face à la vallée. Ce matin-là, la fenêtre de sa chambre donna sur la forêt. Elle descendit compter les marches, fit le tour de la cour et découvrit des traces argentées dans le gravier. Le château s’était déplacé pour éviter un nid tombé dans l’allée. Plutôt que de le ramener à sa place, la princesse fit tracer le nouveau chemin jusqu’au pont. Le château se remit en marche après le déjeuner, avec son ombre légèrement de travers.",
+      "trivia": "Dans cette fiction, la puissance du château ne se mesure pas au nombre de ses tours mais à sa lenteur. Plus il avance doucement, plus les habitants ont le temps de voir ce qui se trouve à ras du sol.",
+      "anecdote": "On raconte que la première tour remonte au premier brin d’herbe qu’il n’a pas écrasé.",
+      "alt": "Deux petites tours à créneaux dominent une grande coquille spiralée. Le corps de l’escargot s’étend sous l’ensemble et deux antennes se lèvent à droite.",
+      "paths": "M15 80 Q16 54 41 48 Q70 44 79 63 Q84 83 63 89 Q40 93 35 81 Q29 67 45 62 Q60 57 66 70 Q69 80 54 82 Q47 81 50 73 M26 55 L26 32 20 32 20 20 27 20 27 25 33 25 33 20 40 20 40 32 36 32 36 49 M41 48 L42 39 59 39 59 37 58 14 64 14 64 20 71 20 71 14 79 14 79 30 75 34 75 53 M15 80 L7 87 14 94 63 96 87 93 94 86 93 78 85 78 80 83 70 87 M87 78 L84 67 80 64 M91 77 L96 64 100 61",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        64,
+        14
+      ]
+    },
+    {
+      "name": "Les Bottes de recul",
+      "latin": "Caligae Retrogradae",
+      "summary": "Deux bottes effacent les passages qu’on traverse trop vite.",
+      "visual": "Paire de silhouettes en opposition, petits rubans derrière les semelles.",
+      "region": "Fosse des Objectifs",
+      "star": "Contre-pas",
+      "legend": "L’apprenti magicien enfila les bottes et partit dans un grand élan. Au bout de trois pas, il comprit qu’il n’avait avancé que dans ses souvenirs. Il retrouva une porte qu’il avait claquée, un repas terminé trop tôt et la caresse qu’il avait oubliée en quittant son chien. Il retira les bottes pour rentrer autrement. Le chien reconnut ses pas nus de très loin, avant même que la maison et le jardin réapparaissent sur le chemin.",
+      "trivia": "Les bottes reculantes sont des chaussures de fiction qu’on noue différemment selon le souvenir. Pour retrouver un lieu précis, on fait un nœud lâche ; pour y retrouver quelqu’un, on laisse dépasser un bout de lacet.",
+      "anecdote": "La première semelle n’a gardé aucune empreinte, seulement une petite trace en forme d’oreille.",
+      "alt": "Deux bottes courtes se tournent le dos ; leurs talons se touchent presque. De petits rubans prolongent les semelles vers l’extérieur.",
+      "paths": "M22 20 L36 21 44 16 48 28 44 46 43 63 37 74 36 87 15 89 8 85 8 77 19 75 24 66 22 46 Z M22 29 L43 35 M22 38 L44 42 M9 82 L20 84 35 80 M61 14 L73 18 84 15 85 32 81 47 83 65 88 74 98 77 98 85 90 88 66 85 64 75 58 64 60 41 Z M62 24 L83 30 M62 34 L82 38 M66 81 L84 83 97 82 M5 68 L2 62 6 60 8 64 12 62 M97 68 L94 61 98 58",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        43,
+        63
+      ]
+    },
+    {
+      "name": "Le Livre à charnière verte",
+      "latin": "Liber Cardinis Viridis",
+      "summary": "Un vieux livre dissimule une charnière d’où pousse un jardin.",
+      "visual": "Couverture ouverte en chevron, pousses franchissant le pli.",
+      "region": "Cabines du Passage",
+      "star": "Charnière verte",
+      "legend": "Dans la bibliothèque, personne ne rangeait ce livre près des fenêtres. La lumière faisait remuer sa couverture, et la bibliothécaire craignait de perdre des lettres. Une nuit d’orage, une lectrice l’ouvrit par le milieu et vit que les lettres n’avaient pas disparu : elles avaient formé de fines racines qui longeaient la charnière. Elle dessina le premier mot en l’air. Une tige passa entre ses doigts. On comprend alors pourquoi les pages restaient parfaitement blanches à la fin de chaque relecture.",
+      "trivia": "Dans cette bibliothèque inventée, le livre peut perdre une phrase seulement si quelqu’un l’a bien comprise. Ce qui pousse à la place lui appartient pour une saison, à condition de n’en arracher aucune feuille.",
+      "anecdote": "La lectrice remplaça le marque-page en tissu par une brindille trouvée sous sa chaise.",
+      "alt": "Un livre ouvert en V montre ses couvertures et ses pages décalées. Des racines traversent le pli et finissent en feuilles au-dessus.",
+      "paths": "M8 37 Q25 27 49 43 Q73 25 94 36 L92 75 Q68 72 49 88 Q28 75 7 78 Z M10 44 Q30 37 49 51 Q71 35 93 43 M49 43 L49 88 M13 67 Q30 61 46 74 M52 74 Q73 62 89 67 M49 55 L39 43 35 29 44 16 48 7 M35 30 L27 23 18 25 24 31 Z M42 19 L44 10 54 5 54 13 Z M49 55 L58 42 60 32 73 26 81 11 M60 32 L53 28 48 22 55 21 Z M74 26 L83 28 90 23 84 21 Z",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        49,
+        55
+      ]
+    },
+    {
+      "name": "La Lanterne aux lucioles",
+      "latin": "Lanterna Igniculorum",
+      "summary": "Une lanterne ouverte laisse son essaim choisir le chemin.",
+      "visual": "Cage en trapèze irrégulier et envol en trois bonds lumineux.",
+      "region": "Couloir du Contrejour",
+      "star": "Première fugue",
+      "legend": "La gardienne arriva à la porte du théâtre lorsque la pluie avait déjà fait taire les lucioles. Il lui restait une lanterne presque éteinte. Elle leva la main pour fermer le volet et vit un point lumineux passer dehors. Les points suivants se posèrent le long du mur comme des personnes qui trouvent leur siège dans le noir. La gardienne suivit ce ruban et découvrit une petite porte dont personne ne lui avait jamais donné la clé. Cette porte était ouverte depuis le premier soir.",
+      "trivia": "Les lucioles imaginaires n’accourent pas à la voix la plus forte. Elles se placent dans l’ordre où elles lisent la patience d’un geste, depuis les doigts les plus fermés jusqu’aux mains entièrement ouvertes.",
+      "anecdote": "La lanterne n’avait aucun mécanisme de verrouillage. Le verrou était dessiné au feutre sur une vitre.",
+      "alt": "Une lanterne à poignée ovale penche vers la droite. Sa porte est entrouverte et trois lucioles éparses s’éloignent en haut.",
+      "paths": "M14 39 L33 31 51 33 64 43 61 85 48 92 26 92 13 83 Z M15 43 L29 47 50 45 63 44 M26 92 L25 51 M48 92 L51 46 M15 78 L27 81 48 81 60 76 M27 31 Q19 21 31 14 Q46 10 53 19 L51 33 M62 43 L80 47 82 81 63 84 M83 27 L88 21 94 25 89 29 Z M70 20 L76 16 80 19 75 23 Z M57 17 L64 8 70 12 65 16 Z M67 55 Q76 45 86 46",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        64,
+        8
+      ]
+    },
+    {
+      "name": "Le Cerf de papier noir",
+      "latin": "Cervus Papyraceus",
+      "summary": "L’animal traverse la clarté parce que l’ombre ne lui suffit plus.",
+      "visual": "Ramure dense et corps en longues coupes de papier.",
+      "region": "Couloir du Contrejour",
+      "star": "Andouiller",
+      "legend": "L’illusionniste découpait chaque soir un cerf dans la même feuille noire. Les bois se laissaient faire, les pattes aussi, mais le dernier coup de ciseaux glissait toujours entre deux fibres et laissait une fente. À la fin de l’hiver, un peu de lumière passa dans cette fente. Le cerf traversa l’écran d’ombres, poussa un souffle en silence et prit le chemin du dehors. L’illusionniste conserva la feuille vide : il pouvait encore y glisser un doigt pour vérifier que l’animal n’avait pas simplement changé de pli.",
+      "trivia": "Le cerf fictif change de nombre d’andouillers selon le point de vue du public. Il ne retrouve jamais la ramure du premier soir, qu’il a laissée derrière lui dans les ciseaux de l’illusionniste.",
+      "anecdote": "La fente est restée visible : il n’existe aucun obstacle dessiné à l’endroit où il a quitté le cadre.",
+      "alt": "Un cerf de profil a le museau levé, le dos long et une haute ramure en branches inégales ; ses quatre pattes suivent des angles distincts.",
+      "paths": "M11 68 L5 60 12 62 23 53 45 54 58 49 65 35 74 29 85 27 94 30 90 36 77 38 71 54 65 65 51 68 37 67 29 76 18 89 12 91 15 83 18 72 Z M39 67 L43 82 53 87 49 91 38 86 33 77 M58 67 L60 75 71 87 76 87 73 92 66 90 55 80 M64 65 L72 74 80 73 84 65 88 67 84 77 74 80 65 74 M74 29 L70 18 66 8 M70 18 L62 18 58 12 M67 21 L61 21 54 16 M82 28 L85 17 83 8 M85 17 L92 14 96 8 M85 17 L90 22 98 20",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        85,
+        17
+      ]
+    },
+    {
+      "name": "La Couronne des seconds rôles",
+      "latin": "Corona Personarum Secundarum",
+      "summary": "Une couronne sans devant accueille tous les porteurs.",
+      "visual": "Diadème à pointes inégales et rangée de gemmes en arc.",
+      "region": "Cabines du Passage",
+      "star": "Pointe basse",
+      "legend": "Le jeune prince demanda pourquoi sa couronne ne comportait pas de pointe centrale. L’orfèvre lui montra une autre bague sous le métal : c’était la marque des dix personnes qui avaient essayé l’objet à sa place pendant l’ajustement. Chacune avait choisi un bord différent pour le devant. Le prince ramena la couronne dans l’atelier. Il n’eut pas besoin de la porter le soir de la fête : une personne différente la traversait des yeux à chaque fois qu’une lampe s’approchait.",
+      "trivia": "La couronne du conte ne possède aucun côté officiel. Le milieu change selon la position des invités, et les enfants du fond de salle la reconnaissent à la plus petite pointe, qu’ils appellent la leur.",
+      "anecdote": "L’orfèvre refusa de lisser la pointe tordue qui avait servi à la première essayeuse.",
+      "alt": "Une couronne dentelée aux pointes inégales repose sur un double arc. Trois gemmes anguleuses apparaissent le long du bas.",
+      "paths": "M6 39 L24 50 27 25 45 41 53 14 66 40 82 26 85 53 96 42 89 68 85 78 Q54 90 16 77 L11 62 Z M11 62 Q50 74 89 68 M16 77 Q51 82 85 78 M28 57 L35 51 41 58 35 64 Z M50 62 L56 55 63 61 56 68 Z M72 59 L78 54 84 60 79 65 Z M27 25 L30 19 M53 14 L51 8",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        50,
+        62
+      ]
+    },
+    {
+      "name": "Le Miroir de brouillard",
+      "latin": "Speculum Nebulae",
+      "summary": "Un miroir ne réfléchit que les gestes encore possibles.",
+      "visual": "Cadre rocaille asymétrique et signes réfléchis incomplets.",
+      "region": "Fosse des Objectifs",
+      "star": "Buée",
+      "legend": "Le miroir ne montrait jamais ce que la personne en face était en train de faire. Il laissait voir une main au bord de se lever ou une épaule juste avant de se retourner. Une vieille actrice y chercha son salut d’adieu. Elle découvrit seulement son bras qui soulevait un rideau et sa main qui faisait signe à quelqu’un d’entrer. Elle essuya la buée avec une manche et laissa le miroir contre la porte, à hauteur des gens qu’on ne regardait jamais prendre leur premier rôle.",
+      "trivia": "Dans le conte, le brouillard du miroir ne disparaît pas quand on le frotte. Il se déplace à l’endroit où le prochain geste pourrait changer quelque chose, même si ce geste paraît tout petit.",
+      "anecdote": "Pour jouer le reflet, l’actrice demanda à sa doublure de ne pas reproduire ses mouvements.",
+      "alt": "Un miroir de forme ovale est entouré de volutes inégales. À l’intérieur, deux petits traits obliques se font face sans se toucher.",
+      "paths": "M47 13 Q31 10 20 20 Q12 30 14 43 L9 49 Q7 57 16 64 Q15 83 33 89 Q44 97 57 89 Q76 90 85 74 Q93 66 88 54 Q99 42 89 29 Q84 21 73 19 Q68 9 58 10 Z M28 26 Q43 18 63 22 Q83 26 82 48 Q82 70 63 82 Q42 90 28 74 Q17 60 21 42 Z M34 55 L40 45 48 39 M52 66 L56 58 64 50 70 48 M26 16 L23 9 16 12 M81 22 L91 17 95 21",
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction",
+      "focus": [
+        52,
+        66
+      ]
+    }
+  ]
+}

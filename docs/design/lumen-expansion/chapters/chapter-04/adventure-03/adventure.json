@@ -1,0 +1,23 @@
+{
+  "title": "Jazz et blues",
+  "identity": "Bleu prune, fuchsia fumé et reflets cuivrés. Les motifs laissent des respirations entre leurs lignes, comme les intervalles entre deux réponses sur une petite scène.",
+  "colors": [
+    "#E997DC",
+    "#9F9CFF"
+  ],
+  "constellations": [
+    "C04-A03-K01",
+    "C04-A03-K02",
+    "C04-A03-K03",
+    "C04-A03-K04",
+    "C04-A03-K05",
+    "C04-A03-K06",
+    "C04-A03-K07",
+    "C04-A03-K08",
+    "C04-A03-K09",
+    "C04-A03-K10"
+  ],
+  "id": "C04-A03",
+  "order": 3,
+  "playOrder": 3
+}

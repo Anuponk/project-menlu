@@ -1,5 +1,16 @@
 # Testing and quality gate
 
+## Carry-forward for revised Chapter I boards — #1226 and #1229
+
+The existing Petite Ourse and targeted diversity suites check the carried
+personal record and badge presentation. In canonical-ledger CI,
+`fixtures/revised-quest-acquisitions.sql` exercises the real competition RPC
+and the 26-quest revision mapping in disposable PostgreSQL. It checks an
+original-only result, slower and faster replays, ties and penalties, opt-out,
+single-entry ranking, both record views and the absence of writes on read.
+Physical-device acceptance remains separate; compare Mon ciel, the quest
+review and victory for Petite Ourse, then a revised Lyre or Gémeaux quest.
+
 ## KPI reliability correction — #708
 
 `analytics-dashboard-tests.mjs` reproduces disabled-collection false zeroes and
@@ -204,6 +215,15 @@ The eighth check verifies the existing confirmation describes irreversible
 progress loss in Lumen without infrastructure details. No real account deletion,
 server deployment or physical acceptance is claimed.
 
+Admin cockpit indexes (#962): `scripts/fixtures/admin-cockpit-indexes-962.sql` (canonical-ledger CI, #708 step) applies the migration twice. It checks the exact partial-index predicates, that the planner uses both indexes for the `cockpit_events` filters, and that `cockpit_events` keeps returning only human, non-QA events with the same owner attribution.
+Device storage health (#962): `scripts/fixtures/outbox-storage-health-962.sql` (same step) applies the migration twice and checks the 14-argument observation, the unchanged 11-argument call, stale packets, bounds (no free text), identity, the summary count and anonymous alert fields, 7-day expiry, privileges and erasure registration. Client buckets: `cloud-outbox-health-tests.mjs`; admin rendering: `analytics-dashboard-tests.mjs`.
+
+Production isolation (#962): `scripts/cdp-client.mjs::connectBrowser` blocks the production Supabase host (`tjdjlavmusmncuszhsuw.supabase.co`) for every browser suite. Any blocked-URL list a suite sets later keeps this host, so a suite can never reach production by replacing the list.
+
+On 22 November 2026, the production logs showed about 65,000 anonymous reads a day from HeadlessChrome with the referer `http://127.0.0.1:8000/`. They came from GitHub Actions runners and local runs: 32,288 `lumen_daily_today`, 23,873 `lumen_list_quest_challenges_v2` and 9,087 `lumen_get_historical_performance`.
+
+Set `LUMEN_TEST_ALLOW_PRODUCTION=1` only for a deliberate, documented production check; CI never sets it. `production-isolation-tests.mjs` checks the guard.
+
 Browser shutdown: `scripts/cdp-client.mjs::closeBrowser` extends the exact
 Browser.close acknowledgement-timeout policy already used by the sky suite to
 the remaining unguarded core suites. The quality runner still owns process
@@ -327,6 +347,58 @@ strict catalogue suites remain required.
 
 ## Optional first welcome/story — #532
 
+Discovery (#754) uses `landing-seo-tests.mjs` for reciprocal language metadata,
+local links, catalogue counts, social images and the publication lists.
+`landing-browser-tests.mjs` checks mobile and desktop layout, language link
+focus and campaign attribution from both localized pages. The same browser suite covers the rules and constellation learning guides in both languages at 360, 390 and 1440 px, including their shared artwork and keyboard-focusable language links. `acquisition-tests.mjs`
+keeps the existing origin, consent and UTM restrictions.
+
+`node scripts/locale-tests.mjs` covers ordered device languages, explicit and
+automatic preferences, restricted storage, missing keys and placeholders, and
+number, currency, date and plural formatting, including a partial German fixture.
+`node --test scripts/i18n-es-tests.mjs` (#945) checks that the Spanish catalogue has exactly the French keys, the same placeholders and plural shapes, Spanish ¿/¡ punctuation, no French or raw-key leftovers, no string left identical to French outside a reviewed allowlist (units, symbols, identical words), consistent glossary terms, the untranslated protocol value `SUPPRIMER`, and that French/English are unchanged while `es` is offered in the selector.
+
+`node scripts/es-journeys-browser-tests.mjs` (#945, browser gate) runs the main journeys (first launch, tutorial, account creation, challenge received by link, board, rules, account, social, friends, my challenges, circles, badge rules, sky, share, shop, quest review, victory) once in French and once in Spanish at 360 px and 1440 px, and fails on any visible text or accessible label (aria-label, title, placeholder) identical in both runs outside a short allowlist (nicknames, brand, version, numbers and symbols). It also requires no missing-translation warning, no horizontal scroll, language switching that keeps the attempt and the board, and automatic mode on an `es-MX` browser opening in Spanish.
+
+`node scripts/my-space-browser-tests.mjs` (#959, browser gate) checks, at 360, 390 and 1440 px, for guests and signed-in players:
+- the header has exactly four actions (sound, share, social, Mon espace) with one colour, one size (≥ 36 px), no colour emoji and an accessible name;
+- sound toggles in one gesture;
+- Mon espace holds language, help and report, shows the account section only when signed in and makes sign-in primary for guests;
+- no first-level text longer than 80 characters, no scrolling, 44 px rows, only one section open at a time;
+- a tip opens on tap as a status region inside the screen; Escape closes the tip, then the menu, and focus returns to Mon espace;
+- help opens from Mon espace with gestures and timer folded, and focus returns on close;
+- the English labels follow the language chosen in Mon espace.
+
+`node --test scripts/beta-feedback-tests.mjs` (#960) checks:
+- the report context holds only allowlisted technical fields (version, platform, browser family, screen, locale, quest, adventure, surface, error code, per-tab session id), never the raw user agent;
+- error classes (offline, rate limited, message required) and kept drafts whose reference matches the server rule;
+- that blocking errors, the quest help and Mon espace offer a report entry, with no floating bubble;
+- that the migration is additive.
+
+`node scripts/beta-feedback-browser-tests.mjs` (#960, browser gate) reports during a quest from Mon espace and from the help, at 360 and 390 px, as a guest and signed in. It checks:
+- the attempt is paused and then unchanged;
+- the draft survives closing;
+- a too-short message is refused locally;
+- network and rate-limit failures keep the message, and every retry reuses the same reference;
+- the confirmation shows the receipt number and the sent payload carries no user agent, token or email;
+- Escape returns focus, and the English labels.
+
+`scripts/fixtures/beta-feedback-960.sql` (canonical-ledger CI) checks:
+- validation, the allowlisted context and bounded strings;
+- idempotent retries and the 10-per-hour limit across devices of one account;
+- that legacy kinds still work;
+- that guests can report while only `analytics_cockpit` holders read and triage.
+`node scripts/onboarding-locale-tests.mjs` checks French and English catalogue parity
+and the English copy for the actual pre-action, placement and drag steps. The
+coach-placement browser suite runs the English first-open-to-tutorial path from the public game entry point in
+an installed-app fixture at 320px and 360px, checking complete text, stable board
+geometry, and preserved progress and attempt state.
+The welcome browser suite exercises English controls, accessibility and copy at
+360px while checking the live board, progress and attempt. The service worker
+suite checks that the production module graph includes the welcome, learning and board catalogues in both languages. The locale suite verifies board and rules keys and placeholders against their render sites. The coach-placement browser suite checks localized controls and territory labels, opening and closing help, and preservation of the board, progress and attempt. It also changes the language in both directions during an active lesson while offline, with assertions for DOM identity, saved board and attempt, and the localized lesson and cell label. It then reloads with an English browser preference and verifies that the explicitly selected French mode stays active. The general browser gate uses a French Chrome profile for French wording assertions. The Daily Challenge browser scenario also drives the public game in English at 360 px, covering the dated intro, both boards, weekly recap, share preview and the unchanged official attempt. The ranking browser suite also exercises the English podium and personal row at 360 px while preserving nicknames and the rank supplied by the fixture. Verification wording tests cover mixed singular and plural mistakes in both languages.
+
+The Node quality gate runs `npm run i18n:check` to check the FR/EN catalogue, text review records and newly detected hardcoded copy. The guided-check producer and render functions reject unkeyed copy even when the same string exists in the historical inventory. The mobile Chromium guided-undo scenario changes the language while a conflict is visible and checks the translated title, explanation and accessible Guardian label, the board lock and the unchanged penalty count. `i18n-audit-tests.mjs` verifies that changing French copy makes a review stale, placeholder drift is rejected, and extra occurrences of unkeyed copy fail the comparison. The [maintenance guide](UX_AND_VISUAL_DIRECTION.md#maintaining-the-translations) describes the review and inventory commands. The first-welcome browser suite switches the running game to English and checks My Sky, accessible navigation labels the localized constellation facts, badge rules, quest title, difficulty and account form while preserving the live attempt. The landing suites check the 88 cards, language metadata and localized search in the public directory. The privacy tests check both versions of the public legal pages and the localized deletion form with a captured mail draft. After reviewing changes to both versions, run `node scripts/privacy-readiness-tests.mjs --review-legal-translations` to update their review record. Node tests exercise translated password recovery, offer plurals, Adventure titles, purchase confirmation and achievement copy from the same live quest and performance state. The service worker contract requires the FR/EN catalogues in the offline module graph. The board feedback browser regression switches a visible logical hint to English and back, checks its coordinates and reserved columns, and verifies that the board, target and active attempt are preserved.
+
 `node scripts/first-welcome-tests.mjs` covers fresh/returning/owned contexts,
 deep links, denied/unverified presentation storage, exact texts, scene boundaries,
 30-second completion, excluded background time and cancellation. It is mandatory
@@ -381,6 +453,14 @@ reload. Resuming an ordinary restored board requires the real attempt-mask gestu
 same-run Maîtrise, cooldown, grandfathered rewards and variable future groups.
 It also covers durable partial recovery of a protected V2 replay summary while
 preserving first-win performance and rejecting unknown badge-field changes.
+`quest-parity-matrix-tests.mjs` (#522) compares a historical quest, the latest canonical
+quest and an artificial quest appended in a fixture: rewards equal published data for
+all quests, same badges/XP/replay/access rules, storage keys only via the adapter.
+`quest-parity-browser-tests.mjs` (#522) plays the same real-page journey for one
+historical and one stable-ID quest of the same constellation, grid size and reward
+definition, with the synthetic authenticated fixture: interrupted attempt, reload and
+resume, confirmed first victory, next quest, reload. Player-visible snapshots must be
+strictly equal; only the storage zone differs.
 Authenticated acquired/started replay access remains held beyond discovery
 while cloud restoration is incomplete; guests retain their acquired access.
 The badge UI regression also reads the actual rules dialog: four badges from
@@ -399,6 +479,19 @@ read equals both independent reads, never writes, keeps the account guard
 and denies `anon`.
 Admin recent-player tests execute the actual metrics/timeline renderers.
 
+Delta profile read (#1000 lot 2): `profile-delta-read-tests.mjs` covers applying the
+delta, the digest gate and every fallback; `fixtures/profile-delta-read.sql` checks the
+server delta (additions, removals, type changes, unchanged entries omitted), the
+account guard and grants.
+
+Digest profile read (#1000): `node --test scripts/profile-digest-read-tests.mjs` covers
+`confirmVerifiedProfile`: a matching digest returns a copy of the known profile with
+no download; mismatch, malformed answer, error, missing endpoint (remembered), no
+profile, no userId or no candidate all keep the full verified read. In
+`canonical-ledger`, `scripts/fixtures/profile-digest-read.sql` checks that
+`lumen_profile_digest` hashes the exact `lumen_restore_profile` text and its account
+guard and grants.
+
 Digest profile CAS: `node --test scripts/profile-digest-cas-tests.mjs` covers the
 jsonb text rules, an exact digest (single call, expected profile not uploaded), the
 fallback to the full CAS on mismatch, missing endpoint or unexpected answer, a
@@ -409,14 +502,18 @@ profile), then `scripts/fixtures/profile-digest-cas.sql` checks mismatch without
 write, stale digest refusal, account guard, size guard and grants.
 `victory-pending-browser-tests.mjs` asserts profile writes use the digest path.
 
-Profile size ceiling (1 MiB): `scripts/fixtures/profile-size-limit.sql` runs in
+Profile size ceiling (2 MiB since #1175): `scripts/fixtures/profile-size-limit-2mib.sql`
+checks the functions and the table constraint (a 1.5 MB profile stored, 2.2 MB refused by
+both). The earlier 1 MiB step: `scripts/fixtures/profile-size-limit.sql` runs in
 `canonical-ledger` after applying `20261115120000_profile_size_limit_1mib.sql` twice.
 It checks that no profile function keeps the 512 KiB ceiling, that SECURITY DEFINER
 and grants are preserved, that a 700 KB profile is accepted and that 1.1 MB is refused
 unchanged; support captures keep their own limit. `local-persistence-contract-tests`
 checks the exact client boundary against `MAX_PROFILE_BYTES`.
 
-Account switch (#711): `account-switch-browser-tests.mjs` uses `scripts/fixtures/multi-account-browser.mjs` (per-account profiles, receipts and wallet; any RPC naming another account than the session is refused and recorded). With 800 ms per RPC it plays A → sign out → B → sign out → A: B is never shown A's progress during its load (screen held), B gets its own next quest, A's pending victory stays durable under B and is credited to A only, no call targets another account, and a failed B load stays held until « Réessayer » installs B. After an explicit sign-out, the neutral screen covers the app (also after reload), with the sign-in dialog opening above it and nothing erased locally.
+Cold account recovery (#971): the account-switch browser fixture delays the game entry point, restores an explicit Spanish preference and checks the first visible title, message and sign-out control. It also covers switching to French and recovery in English through an offline reload and reconnection. It opens beta feedback in all three languages and checks the active category and both actions, including a live language change while the dialog is open.
+
+Account switch (#711): `account-switch-browser-tests.mjs` uses `scripts/fixtures/multi-account-browser.mjs` (per-account profiles, receipts and wallet; an RPC naming a different account from the session at dispatch is refused and recorded, even if the session changes while the request is in transit). With 800 ms per RPC it plays A → sign out → B → sign out → A: B is never shown A's progress during its load (screen held), B gets its own next quest, A's pending victory stays durable under B and is credited to A only, no call targets another account, and a failed B load stays held until « Réessayer » installs B. After an explicit sign-out, the neutral screen covers the app (also after reload), with the sign-in dialog opening above it and nothing erased locally.
 
 Test aids and diagnostics: `node --test scripts/test-tools-tests.mjs` covers the admin adventure-mastery preview (#705: real celebration, no challenge, nothing written, refused during a victory or outside an adventure) and the bounded hydration-failure telemetry (#711: fine reason and stage). `admin-preview-browser-tests.mjs` opens the preview from the admin cockpit at 360×640, 390×844 and 412×915, starting from a previous review's leftover performance state, and requires the real quest board (rank + 3-step podium), the 5 badges and no vertical scroll, with a single CTA and no local or server write. In `canonical-ledger`, `scripts/fixtures/sync-health-stage.sql` checks that a stage from the fixed list is stored and free text becomes unknown.
 
@@ -534,7 +631,7 @@ Four assertions fail before the final session guard, while the unchanged-session
 positive control passes. Two further RED cases cover mirror promise rejection
 after the same account/client switches; the current-session rejection remains
 an explicit failure. No obsolete success/failure may be published for the
-new session. Both suites run in the quality gate and Cloud reconciliation matrix.
+new session. Both suites run in the complete local quality gate and in CI under Cloud reconciliation matrix.
 See [the #536 report](validation/2026-10-23-hydration-536.md); physical Android
 and Rachel's actual reward divergence still require separate non-destructive
 verification. All prior cloud, wallet, canonical and SQL regressions are retained.
@@ -551,7 +648,7 @@ Storage inventory/retention: `node scripts/storage-maintenance-tests.mjs` covers
 fixed-category privacy-safe sizes, unavailable stores, independent browser quota,
 read-only existing IndexedDB inventory, exact archival, keep-two retention,
 idempotence, failed open/write/read/commit, conflicting archives and session,
-owner, live-profile and source races. It is mandatory in quality/reconciliation.
+owner, live-profile and source races. It runs in the full local quality gate and under the required reconciliation check in CI.
 The account browser suite exercises the diagnostic and native archival at
 390/1440 pixels, using actual mobile touch and scroll visibility at 390. The
 quota fixture also archives an old original when real localStorage is full.
@@ -654,6 +751,49 @@ QA profile makes every constellation accessible; browsing must preserve it.
 No real account, remote write, changed quest ID or source geometry is involved.
 Mobile screenshots are captured for the Horizons overview and Antlia detail.
 
+## Validated figures of the Real Sky (#1212)
+
+`node --test scripts/v2-validated-figures-tests.mjs` (Node gate, under a second)
+checks the display selection of LUMEN V2:
+
+- `v2-validated-figures.json` equals what `build-v2-validated-figures.mjs` builds
+  from the validated HIP pairs and the Hipparcos II positions; the 19 figures have
+  the validated star and segment counts (41 more stars, 49 more segments in all);
+- every star has a Hipparcos II position and every segment is a validated pair; a
+  missing position or an unknown constellation stops the build (no invented star);
+- the Western atlas still passes the #508 audit, the 69 other constellations draw
+  exactly its figures, and no imaginary constellation is concerned;
+- stars already in a figure are lit first, in their former order; for each of the 88
+  constellations and each progress from zero to complete, the lit set only grows,
+  the count shown stays the number of quests won, and no star that the Western
+  figure showed lit for that progress is unlit in the validated one;
+- the drawing of a resumed or pending victory is the same picture as the confirmed
+  one (it is a pure function of the two counts), and only the arriving star is marked;
+- Mon ciel, the constellation screen, the reveal, the celebrations, the end of
+  Chapter I and the shared image read no atlas themselves: they all go through
+  `verifiedAstronomicalFigure`.
+
+`astronomical-rendering-browser.mjs` (sky-navigation browser suite) already draws
+every real card and detail at 320×568, 390×844 and 1440×900 and compares each point
+and segment with `verifiedAstronomicalFigure`: it now measures the validated
+figures, including bounds and clipping. `credits-tests.mjs` and
+`credits-browser-tests.mjs` check the added credit and its two licence links.
+
+Measured on 4 December 2026 in headless Chrome, synthetic QA profile, Mon ciel
+(`docs/validation/traces-1212-mesures.json`, captures `traces-1212-*.png`): Mensa,
+Aries, Ophiuchus, Horologium and Piscis Austrinus, complete, at 320×568 and 390×844,
+card and detail; Mensa at 0, 2 and 3 quests out of 10. Every star is inside the
+screen in the 23 measures. Smallest gap between two star centres: Mensa 21 px on the
+card and 34 px in the detail; Aries 8 and 10 px; Piscis Austrinus 5 and 8 px;
+Horologium 4 and 6 px; Ophiuchus 1.6 and 2.2 px (ψ, ω and neighbours at its foot,
+which touch at this size; the Western atlas already has such pairs, 1.5 units in
+Hydra against 3.0 here in the 290-unit frame). Mensa lights γ and μ at 2/10 with no
+segment yet, two segments at 3/10, the closed figure at 4/10.
+
+Not tested: no physical device, and the look of each figure is judged by the owner
+on the board, not by a test. Reduced motion changes how a star arrives, never which
+stars are lit; that path is the existing one and is not re-measured per figure.
+
 ## Cards, finale, quest rewards and guest dismissal (#475/#315/#504/#356)
 
 - `sky-navigation-browser-tests.mjs` measures actual text ranges inside every
@@ -698,6 +838,10 @@ account or RPC is involved. This does not establish real-phone recovery or a
 fully atomic offline application release. Existing eight browser suites remain.
 
 ## Local affected tests (phase 2)
+
+Before marking a PR ready for review, run the applicable checks locally
+and group related corrections in one push. See the
+[local-first workflow](CI_EFFICIENCY.md#local-first-validation-and-publication-1039).
 
 Requires Node 22+ and Git on PATH. No npm install or third-party test dependency:
 `npm run test:affected` aliases `node scripts/test-affected.mjs`.
@@ -901,7 +1045,99 @@ Every change affecting content, progression, shop, sky navigation or saved state
 - Historical fixed quest numbers remain test fixtures only, not current campaign endpoints.
 Tests should assert relationships derived from the content registry rather than a specific future total. Documentation alone is not proof of runtime coverage.
 
+The ranking guard assertions in `scripts/fixtures/official-time.sql` require the
+fixed #962 reason for an absent run, invalid counters, a hint-flag mismatch, a
+versioned assistance mismatch and a changed replay. The same fixture verifies
+one confirmed score, the original receipt and an unchanged player snapshot.
+## Daily Challenge notification enrollment (#1032)
+
+`daily-push-ui-tests.mjs` verifies explicit browser permission, the separate
+(`social-push-tests.mjs` does the same for the friend-challenge push of #1035, with its
+own worker and a synthetic transport; run it and
+`scripts/fixtures/friend-challenge-push-1035.sql` after touching `src/ui/social-push.js`,
+`src/ui/social-push-worker.js`, `supabase/functions/_shared/lumen-friend-challenge-push.js`
+or the #1035 migration. Lot 2 — duel result, Défi du jour result, weekly recap — is
+covered by the same suite and by `scripts/fixtures/social-result-push-1035.sql`; run both
+after touching `supabase/functions/_shared/lumen-social-result-push.js` or
+`20261212140000_social_push_results_1035.sql`. The private commissioning — named test
+accounts served while the public switch stays closed, the job and its vault token — is
+covered by the same suite and by `scripts/fixtures/social-push-private-1035.sql`, which
+brings its own synthetic vault and transport; run the three fixtures after touching
+`20261212150000_social_push_private_1035.sql`.)
+device registration, account change, dismissal, disabled rollout, expiry and
+the fixed deep link using synthetic browser APIs. `daily-push-dispatch-tests.mjs`
+covers job authorization, provider eligibility, expiry, failure and dispatch
+deduplication without contacting providers. The Daily Challenge journey
+continues to exercise the ordinary experience while the rollout is unavailable.
+See [the delivery checklist](DAILY_PUSH_1032.md#étapes-de-livraison) for physical
+device acceptance and publication requirements.
+
+## Foreground refresh and background releases
+
+`app-updates-tests.mjs` covers first installation, public metadata validation,
+the five-minute check, foreground checks, deferred reload and OAuth protection.
+`service-worker-update-browser-tests.mjs` verifies an identical-worker release
+in a retained Chromium tab, deferral while busy and preservation of local
+progress, the attempt and the pending IndexedDB intent through an offline reload.
+`daily-challenge-browser.mjs` simulates an expired Paris day with the server
+mocked and asserts the header switches from played to available in the same page.
+
+## Progression and language acceptance (#985, #1021–#1023)
+
+- `sky-navigation-tests.mjs` and `sky-navigation-browser-tests.mjs` cover
+  acknowledged badge counts, filtered replay, cross-constellation progression
+  and the last result returning to Mon ciel. Keep the strict catalogue audit
+  and embedded hints tests for this navigation change.
+- `locale-tests.mjs` and `es-journeys-browser-tests.mjs` cover ordered browser
+  fallback, per-account choice, offline retry, switching without a new attempt
+  and no repeated locale write when Auth refreshes the session. Browser fixtures
+  simulate Auth and use local test state.
+- Landing SEO, landing browser and privacy readiness cover the public pages.
+  Auth mail and Stripe fixtures verify FR/EN/ES requests with simulated providers.
+- On Android Play TWA (Android 13+ and earlier), Safari iPhone and installed
+  iOS PWA, verify first launch, an existing account, switching while playing
+  and offline relaunch. Follow a challenge link from a player in a different
+  language and restore a test purchase. Check Spanish victory, account, social
+  and store controls on a narrow screen.
+- The Lumen Auth mail flow uses Resend. A web release cannot publish Auth mail
+  or Stripe Checkout Edge functions. Record their hosted deployment and isolated
+  FR/EN/ES checks separately. Shared Supabase Auth templates, Brevo operator
+  mail and Play Console listings are external. The listing drafts are under
+  `docs/google-play/`.
+
 ## Cloud persistence regression matrix
+
+Adventure ranking #974's 27/11 score upgrade is tested with
+`rankings-974-score-bootstrap.sql` (old materialized data), two applications of
+`20261127051221_adventure_ranking_score_974.sql`, then `rankings-974-score.sql`
+and `rankings-score-concurrency.py` on disposable `lumen_test` only. This verifies
+source time preservation, two durable badge authorities, unknown historical
+badges, resets, abandoned/unranked attempts, ties, N=1/large N, 1,000-player
+statement updates and shared adventure totals under concurrency. The #1015 SQL
+recap fixture runs again after the upgrade. The UI/browser contract lives in
+`group-ranking-tests.mjs` and `assistance-browser.mjs`, including FR/EN/ES mobile
+expansion, collapse and cached pagination. Physical mobile acceptance stays separate.
+
+Weekly daily-challenge results (#1015) use the isolated SQL fixture
+`scripts/fixtures/daily-weekly-recaps-1015.sql` for frozen points, ties, friends,
+one recap per account and erasure. `daily-recaps-tests.mjs` checks bounded reads
+and old-account responses. The daily browser journey exercises the recap dialog
+in FR/EN/ES on a narrow viewport, with keyboard focus and an explicit board link.
+Physical multi-device acceptance, real week closure and migration deployment
+remain separate from these simulated browser and isolated database tests.
+
+Critical alert tests run the production migration against disposable PostgreSQL and simulate interrupted transport, replayed observations, one affected account and unauthorized acknowledgements. The public probe test also rejects maintenance HTML with HTTP 200.
+
+The [admin activity mail tests](OBSERVABILITY_946.md#configuration-et-recette-opérateur) cover deduplication and role grants in disposable PostgreSQL and capture mail with a simulated provider.
+
+Review navigation (#796) uses `play-review-navigation-tests.mjs` for catalogue,
+normal guard preservation, stale account responses and attempt backup.
+`play-review-navigation-browser-tests.mjs` exercises Mon ciel on a mobile
+viewport with synthetic Auth, entitlements and victory receipts.
+`scripts/fixtures/play-review-navigation.sql` checks the real RPC, table
+privileges, audit history, expiry, revocation and the account erasure policy
+in disposable PostgreSQL. The [Android checklist](../android/TESTING.md#recette-du-compte-de-revue-play-796)
+covers acceptance on a Play-installed build.
 
 Signup confirmation (#814) is exercised by `account-email-login-tests.mjs`
 and the account-session browser suite on mobile and desktop. Mail responses are
@@ -958,6 +1194,62 @@ opens the real UI in Chrome with synthetic Auth and RPCs and covers both a
 fresh storage profile and a historical profile against the Wallet guard.
 Wallet command and outbox suites retain their existing receipt and replay
 checks. Production data and migrations are outside these tests.
+
+The same suite simulates the `lumen_reconcile_acquisitions` server contract
+for the +665 diagnostic: divergent `shards` and `daily`, empty outboxes,
+achievements recovered, wallet and daily unchanged, no client CAS, reload
+without a second recovery. It also covers a concurrent spend (one controlled
+retry), a refused (`22023`) or unavailable recovery (everything preserved) and
+an ownerless cache with an account cursor (never merged).
+
+### E-mail links, recovery and installed app (#820, #832)
+
+`auth-link-recovery-tests.mjs` covers native and branded link verdicts, expired,
+reused, malformed and network failures, the recovery request contract (200 with
+and without `{ok:true}`, 429, 5xx, network, invalid address) and password
+update classification. `pwa-first-open-tests.mjs` covers eligibility, the
+existing-data guard, the confirmed new adventure and the iOS guest warning.
+The same suite covers the recovery screen state machine (`ui/password-recovery.js`):
+mismatch, double submission, network failure then retry, provider rules,
+expired session, account change, missing session and no password in state.
+In Chrome, `account-session-browser-tests.mjs` checks the sign-up verdict,
+an expired branded link, a native error redirect and the recovery screen
+(dedicated dialog, reload, mismatch, first network failure then success,
+readable verdict without reload).
+For #1037, the unit suite simulates a successful sign-up confirmation followed
+by a failed second Auth read and checks that a competing sign-out or account
+change wins. The browser suite delays that second read indefinitely and checks
+that the confirmed account's profile is initialized once and its sky becomes
+ready without a manual restart on mobile and desktop. With a QA account, check Android,
+Safari on iPhone and an installed PWA, including slow network and background
+resume.
+`install-request-browser-tests.mjs` checks the iPhone guest warning and the
+installed app's first opening, with an emulated iPhone user agent. WebKit and
+a real home-screen app are not exercised: Chrome cannot reproduce iOS storage
+separation, and no live e-mail is sent.
+
+Manual acceptance (dedicated QA account, no personal data in reports):
+
+1. PC Chrome, historical #801 profile, storage intact: sign in. The game opens
+   with its quests, badges, XP and records, without « Historique à vérifier ».
+   Reload, sign out/in, compare on a second device. Diagnostics show
+   `guest_acquisitions_recovered` once.
+2. iPhone Safari, guest with a few quests: open the install sheet. The
+   warning appears and installing stays possible. Install, open the app:
+   the « J’ai déjà joué » screen appears instead of quest 1.
+3. Same iPhone: create an account in Safari, wait for « Progression
+   synchronisée », open the app, choose « J’ai déjà joué », sign in. Progress
+   matches Safari. Reopen the app: no repeat of the choice.
+4. Android Chrome and installed app: same as 2–3. The storage is normally
+   shared, so the choice may not appear when progress exists.
+5. Sign-up link (branded and native): « Adresse e-mail confirmée ! Ton compte
+   Lumen est prêt. », action matching the session. Reopen the same link:
+   « Ce lien n’est plus valide », never a success.
+6. Forgotten password: request, receive the e-mail (inbox/spam), open the link
+   on PC and Android, set a 12+ character password. The new password signs in,
+   the old one is refused, progress and purchases are unchanged. Repeat with
+   an unknown address (same message), five quick requests (rate-limit
+   message) and an older link (expired message).
 
 After the approved web release, confirm the deployed version in the account
 menu on the original Chrome profile. Keep localStorage and IndexedDB intact.
@@ -1448,7 +1740,7 @@ CAS/read-back failures, invalid shapes and protected command refusal with an
 unchanged pending intent. It checks detected JS/SQL fields against the shared
 contract and runs guest victory output across the actual catalogue.
 
-This gate runs in both the unified quality gate and Cloud reconciliation matrix.
+This gate runs in the full local quality gate and under Cloud reconciliation matrix in CI.
 Its RPC/storage fixtures and bounded source scanners do not replace real SQL,
 real Auth/account-switch/PWA coverage or production-device confirmation. The
 mock projection guard tests client refusal handling, not PostgreSQL equivalence.
@@ -1659,7 +1951,7 @@ catalogue size, sequentially and awaiting victory/reveal behavior. Coverage incl
 - cell cycle;
 - guided conflicts and solver use;
 - N x N board rendering;
-- mobile drag exclusions;
+- mobile drag exclusions, including the #805 real Chrome swipe, a stationary tap whose pointer release remains uncancelled, and one-step undo in `ux-lot-browser-tests.mjs` (since HeadlessChrome 157 a synthesized CDP drag loses its page `touchend`, so one neutral tap outside the board resets the synthetic gesture before the asserted tap; real-device Android check: tap a Guardian right after a swipe);
 - Guardian terminology;
 - constellation/reward celebrations;
 - replay and reset/navigation;
@@ -1764,7 +2056,7 @@ node scripts/browser-tests.mjs docs/validation/refactor-26.json
 
 The runner closes that isolated browser. It seeds the first two solved quests so its victory fixture has a valid continuous prefix, then removes the fixture script before testing guest reload. It runs 69 cases for each of four sizes (276 total, including all 264 original checks), actual touch cycle, drag without board reconstruction/scroll/Guardian overwrite, reset on the same quest and guest persistence. It checks active/controlling service worker after normal navigation, manifest, icon/module asset responses and uncaught exceptions. An additional forced reload bypasses cache to verify persistence independently of service-worker caching. `LUMEN_TEST_URL` and `LUMEN_CDP_URL` override server/debug endpoints.
 
-To reproduce render equivalence, temporarily save the same baseline as `.refactor-baseline.html` in the server root, launch a fresh isolated debugging browser and run `node scripts/ui-equivalence.mjs`. Remove the temporary baseline afterwards. This compares full board DOM, geometry/colors/borders and control states on 12 quest/viewport combinations, both empty and marked.
+To reproduce render equivalence, temporarily save the same baseline as `.refactor-baseline.html` in the server root (since #1115 the app renders the shipped V2, so the baseline must come from a V2 build), launch a fresh isolated debugging browser and run `node scripts/ui-equivalence.mjs`. Remove the temporary baseline afterwards. This compares full board DOM, geometry/colors/borders and control states on 12 quest/viewport combinations, both empty and marked.
 
 ### Local modular-refactor results
 
@@ -1799,7 +2091,9 @@ Never claim “all tests pass” if only static/source inspection was performed.
 Run `node scripts/social-challenge-tests.mjs` for the pure challenge contract. It must remain in the CI static/data gate.
 
 Any change to challenge behavior must additionally verify:
-- first play can challenge; replay cannot;
+- any qualifying run (first win or replay outside the 15-minute cooldown) can challenge; a run inside the cooldown cannot and explains the wait (#889);
+- the reference states « Première résolution » / « Rejeu qualifiant »; a replay is never sent as `p_first_play=true`;
+- a started challenge resumes with its own time in the same browser, at the server-measured elapsed time elsewhere, or is refused without proof (#888);
 - first play + Mastery is the only “remarkable performance” condition;
 - recipient prior campaign exposure does not block participation;
 - source performance is hidden until terminal result;
@@ -1810,7 +2104,71 @@ Any change to challenge behavior must additionally verify:
 - guest display name validation and no PII in deep links;
 - QR/native/copy share all point to the same opaque challenge;
 - push refusal never blocks gameplay, push result deep-links correctly, and repeated results are grouped;
-- RPC idempotency/concurrency and RLS/direct-write boundaries.
+- RPC idempotency/concurrency and RLS/direct-write boundaries;
+- the recipient plays the exact challenged grid, including a locked Adventure, without gaining access to it;
+- a finished link reopens on its result (lowercase server status), never on a second attempt;
+- “Mes défis” shows canonical visible quest numbers for historical, stable and revised challenges.
+
+#908 Abandon: `abandon-attempt-908-tests.mjs` covers the window from the start (T+1 / T+15), the latest of victory and start, per-player isolation, pruning, corrupt or denied storage, reload, the terminal abandon, server demotion only (never promotion, never for challenges), FR/EN copy per mode and the game-screen wiring. `abandon-attempt-browser-tests.mjs` (390 / 1440) plays a real canonical replay: before the first move, cancel and Escape, confirm then Mon Ciel on the constellation, a replay inside the window (non-qualifying, no badge), reload, then expiry at T+16.
+
+#921 In-game confirmations: `lumen-dialog-tests.mjs` forbids any native `alert`/`confirm`/`prompt` in the game sources, checks the wiring of every confirmation (grid reset, friend removal, QA reset, abandon) and the FR/EN copy, which keeps the consequences explicit. `lumen-dialog-browser-tests.mjs` (360×640 FR, 390×844 EN, 1440×900 FR) opens the grid reset after a real tap: Lumen copy, `alertdialog`, safe default focus, Tab trapped, ≥44 px targets, no scroll; Cancel, Escape, backdrop and Back (`history.back()`) keep the marks and the attempt; confirming clears only the marks and keeps the run, its time, aids and qualification; no native dialog is opened. Physical Android/iOS Back is manual acceptance.
+#925 Menu pause: `menu-pause-tests.mjs` drives the real attempt engine with a fake clock: one pause and one resume per menu session, no time counted while open and none lost, chained menus and a loading menu (`hold`) keep the pause, an already paused grid or a backgrounded app never resumes, another attempt is never resumed. `menu-pause-browser-tests.mjs` (360×640, 1440×900) opens Social, Account, Help (Escape), Report and Share during a running quest: paused state, frozen `activeDuration`, opaque inert mask covering the board, one resume on close; chained Help → Account samples never expose the grid; manual pause, background and the Abandonner dialog are covered. Physical Android Back, lock screen and network resume are manual acceptance.
+
+#708 Lot D: `analytics-versions-tests.mjs` (rates with exposure, small samples never flagged, unknown version, unavailable source, escaping); `scripts/fixtures/admin-version-health-708.sql` in canonical-ledger CI (access, per-version hydrations/failures/blocked/players/waiting devices, period window, ordering, no identifier, bounds); `analytics-admin-browser-tests.mjs` checks the release comparison in Synchronisation & incidents.
+
+#708 Lot C: `analytics-engagement-tests.mjs` (missing data never shown as 0, rates only with a denominator and n, « Non mesurable » while public collection is disabled, unavailable source, escaping, EN copy); `scripts/fixtures/admin-engagement-708.sql` in canonical-ledger CI (guest/player/anon refused, traffic classes by priority, QA and CI excluded from the funnel, challenge and daily counters, no identifier, period bounds); `analytics-admin-browser-tests.mjs` opens the sixth section at 320/390/1440 and writes `docs/validation/analytics-acquisition-*.png` with `LUMEN_ANALYTICS_CAPTURES`.
+
+#759 kit: `video-kit-tests.mjs` checks the six video scenes against the catalogue solutions (no invented Guardian, no cross on a solution cell, A/C scenes complete the grid, 15–30 s, CTA, FR/EN SRT); `scripts/marketing/record-video-kit.mjs` (not in CI) records them from the real game.
+
+#759: `lumen-share-tests.mjs` also checks the English invitation, result text and card copy (`inviteShare`, `resultShareData(model,t)`, `shareCardCopy`), that private fields never leak, and that the dialog’s native share keeps a specific link (challenge) while generic discovery shares get `player_share`.
+
+#896 compact list (recette 21/11): `duel-view-tests.mjs` also checks the quest named once, one line per player (none hidden), every state without an invented verdict or `0:00`, the autonomy rule, share actions collapsed but with their `data-*` attributes, escaping and long names, EN copy, and pins a SHA-256 of `renderDuelCard()` output (validated card unchanged). `duel-browser.mjs` runs « Mes défis » at 320/360/390/1440 with a three-player challenge: no horizontal scroll, card heights, 44 px targets, untruncated verdicts, share menu, copy link, detail card, Escape and focus return.
+
+#896: `duel-view-tests.mjs` covers verdicts from both roles, the autonomy rule, every non-comparable state (pending, playing, abandoned either side, missing time), gap wording, notes (#887/#889), escaping, contract builders, recipient matching and the three lists; `duel-browser.mjs` (canonical replay suite) checks « Mes défis » at 360/1440 (won/lost/tied/playing/abandoned), the detail card (verdict and both times on screen, one winner, Escape and focus return, copy link), « Amis et défis » received/sent, the result notification opening the duel and English copy, and writes `docs/validation/duel-*.png` when `LUMEN_DUEL_CAPTURES` is set.
+
+#898 (Lot 4, PR A): `social-hub-tests.mjs` checks the global badge sum, that each moved entry/counter id exists once inside the panel and the section order; `social-hub-browser.mjs` (canonical replay suite) covers the guest at 360×640, signed-in 390/1440, keyboard opening, focus trap, Escape with focus restoration, #35 counters feeding the badge, the rankings split, the daily route and writes `docs/validation/social-hub-*.png` when `LUMEN_SOCIAL_CAPTURES` is set. `credits-browser-tests.mjs` opens the panel before focusing the invitation. PR B: `social-notifications-tests.mjs` covers storage per account and corruption, silent baseline, acceptance detection, 30-day expiry, removed friend, deduplication, ordering, read state, extra badge units, French/English copy, guest, throttling, offline (last list kept) and account switch; `social-hub-browser.mjs` checks the feed (4 events, « Nouveau », nicknames only), reading on viewing (badge 4 → 3), opening Mes défis (badge → 2), no ghost after reading, offline notice, `online` refresh and the received challenge link.
+
+#882 (Lot 3, PR A): see [DAILY_CHALLENGE.md §7](DAILY_CHALLENGE.md#7-tests-et-retour-arrière) — `daily-challenge-tests.mjs`, `fixtures/daily-challenge-882.sql`, `daily-concurrency.py` and the rollback rehearsal run in canonical-ledger CI. `fixtures/supabase-default-anon-grants.sql` reproduces Supabase's default `anon` grants before `20261122100000_daily_anon_revoke_882.sql`; `fixtures/daily-anon-revoke-882.sql` then asserts only `lumen_daily_today` stays guest-callable (also covers #889 `lumen_create_qualifying_challenge`).
+
+The canonical-ledger job runs its steps on one shared database, and `daily-concurrency.py` leaves its account there. A nickname a script leaves behind must not be able to match the searches of a later fixture: the script's random nickname holds letters only (with hexadecimal digits it once was `Concf97298`, found by the `972` search of `fixtures/friend-find-972.sql`, about one run in a thousand). That fixture now names any stray nickname matching its searches before counting results.
+
+#35 (Lot 2): `social-friends-tests.mjs` (client RPC names/arguments, French
+errors, statuses, escaped renderers without technical IDs), `friends-browser.mjs`
+(imported by the canonical replay suite: guest explanation without calls,
+account add/refuse/accept, received challenge with provenance, send to a friend
+from « Mes défis », link opening, 390/1440 px) and
+`fixtures/friends-direct-challenges-35.sql` in canonical-ledger CI (account and
+nickname required, exact search, idempotent request, quiet decline + cooldown,
+crossing requests, daily limit, direct challenge ownership/friendship, one
+participation, inbox privacy, removal, privileges, Lumen erasure of both sides).
+`fixtures/friends-rollback-35.sql` rehearses the documented production rollback of
+PR #893 in a rolled-back transaction (tables and RPCs removed, erasure policy chain
+restored, erasure review still passing, #892 writer untouched).
+
+#887: `scripts/fixtures/challenge-grid-revision-887.sql` (canonical-ledger CI, after the migration applied twice) seeds numbered challenges as production stored them and replays the private repair: only the challenge with a sender run on revision 1 within 30 min is repaired; pre-switch, revision-0-run and stale-evidence rows keep revision 0; re-run changes nothing; old-board results keep status/time/badges and are flagged; get_v2/list_v2 expose the flag only to the participant and the sender; v1 reader/start refuse the repaired link; a v2 result on the pinned board is comparable; the writer pins revision 1 on the numbered path, refuses unknown revisions and corrects a stale client from its own run; helpers stay private. `challenge-rpc-contract-tests.mjs` now requires the same board and pinned revision for historical numbers too; `duel-view-tests.mjs` checks the `different-board` state (no winner, both times) and `social-challenge-tests.mjs` the played revision and the refusal on an old server.
+
+#927: `scripts/fixtures/current-nicknames-927.sql` (canonical-ledger CI, migration applied twice, then the #887 fixture and RPC matrix re-run) renames a sender and a participant through `lumen_set_nickname`: old links, the participant's own result, the sender's history and the v1 reader show the current nicknames; a guest who typed the same name and an account without a ready nickname keep their snapshot; a guest sender keeps its stored name; times, statuses, order and the challenge row are identical before/after; snapshots stay stored; no user ID or email in the output; no foreign listing; an erased sender stays « Compte supprimé »; the resolver is private. `challenge-rpc-contract-tests.mjs` requires every challenge reader to resolve names by account ID.
+
+#928 (circles switched off): `scripts/fixtures/private-circles-off-928.sql` (canonical-ledger CI, migration applied twice) checks that the switch ships off and that a missing row is off too; that the fourteen `lumen_circle_*` RPCs all go through `lumen.circle_caller()`; that each of them answers `circles_disabled` to the owner, a member, an invited friend, an outsider and an account without nickname; that circles, members, invitations and links are byte-identical afterwards; that the friend list is unchanged; and that switching on again finds the same circle and link. The same step then replays the whole #929 fixture with the switch on. `circles-tests.mjs` covers the client switch, the copy FR/EN/ES and the screens that ask the server nothing; `circles-browser-tests.mjs` runs the shipped page (no entry, counter, screen or request at 390 and 1440 px, also after a reload; friends still open; old link message for an account and a guest in FR/EN/ES) before the dormant screens under the preview mark.
+
+#929: `scripts/fixtures/private-circles-929.sql` (canonical-ledger CI, with Supabase default anon grants reproduced before the migration, applied twice) covers guests and nickname-less accounts refused; no anon EXECUTE and no direct table access; name rules; an outsider gets nothing (detail, board, rename, link, leave: same `circle_not_found` as an unknown circle); friends-only invitations, idempotent re-invite, foreign answer refused; member vs owner permissions; refusal and 24 h cooldown; 7-day hashed links, preview without members, join, revoked/expired/unknown links indistinguishable and useless; 3 active links; ranking of members only with official scores (penalties included), ties, members without time, no virtual player, public board unchanged; removal; 20 members and 10 circles limits; ownership transfer on leave, deletion of an empty circle with its links/invitations; owner deletion; Lumen erasure transferring ownership; no e-mail or user ID in outputs. `circles-tests.mjs` checks the RPC contract, error copy FR/EN, link format and ranking view model; `circles-browser-tests.mjs` (360, 390, 1440; FR/EN) drives the real page with an in-page model of that contract: guest, empty state, invalid name, creation, friend invitation, link with manual copy fallback, leave confirmation, invitation acceptance and private ranking, Escape, deep-link join and invalid link, offline retry.
+
+#883 (Lot 0): `challenge-rpc-contract-tests.mjs` checks, for historical, #650
+soft-revision, stable revision-0 and revised challenges, that each create/get/
+start/finish/list RPC chosen by the client exists in the migrations with
+compatible parameters and guest grants, and that the start/finish wrappers only
+refuse revised rows. `scripts/fixtures/challenge-rpc-matrix.sql` runs the same
+matrix on the real migrated schema in canonical-ledger CI (create, hidden
+reference, one participation across reloads, wrong-route refusal, immutable
+terminal result, second signed-in profile abandoning, sender inbox/read,
+privacy, no campaign write). `challenge-recipient-browser.mjs`, imported by
+`canonical-replay-browser-tests.mjs`, opens real `?challenge=` links as a guest
+without Adventures at 390/1440 px against an in-page model of that contract (#881
+Lot 1 adds: a newcomer sees the rules summary and opens the rules without
+starting the attempt, with « Relever le défi » visible without scrolling; the
+help never offers a learning replay and a forced one cannot swap the grid). The
+RPC transport is simulated there: real-device and live-backend acceptance stay
+manual.
 
 Challenge changes are gameplay-adjacent and therefore still require the complete browser `runHintTests()` suite and strict all-grid catalogue audit before delivery.
 
@@ -1885,6 +2243,14 @@ Never authorize admin/tester tools from a browser email comparison or localStora
 ## Issue #340 — diverse generator regression
 
 Run `node scripts/generate-diverse-grids-tests.mjs` to cover seeded determinism, all five geometry profiles, connected regions, Guardian constraints, symmetry signatures, exhaustive uniqueness (for accepted candidates) and replay. New grids remain offline and unscheduled until reviewed; no player-save mutation. This focused contract supplements, and does not replace, `node scripts/quality-gate.mjs` and `node scripts/audit-catalogue.mjs`. A full quality gate is required before merge. Do not label the heuristic score as a validated human-difficulty metric.
+
+## Issue #1175 — grid similarity
+
+Run `node scripts/grid-similarity-tests.mjs` after touching `scripts/grid-similarity.mjs`, its thresholds or the catalogue grids. It checks that the eight square symmetries, a recolouring and one moved boundary cell are recognised as the same grid, that an independent grid stays distinct, and that the closest pairs recorded in `docs/validation/catalogue-diversity-1175.json` still compare the same way. The all-pairs audit (`node scripts/catalogue-diversity-audit.mjs --write`, about 25 s) is run offline when the catalogue or the thresholds change, not in the repeated gate.
+
+## Issue #1175 — independent builder and Abysses pilot
+
+Run `node scripts/chapter-ii-pilot-tests.mjs` after touching `scripts/independent-grid-builder.mjs`, `scripts/chapter-ii-pilot.mjs`, the similarity thresholds or `src/game/engine.js` proof rules. It checks that the fast deduction check answers like a `proofEngine` replay on repaired random grids, that a lineage is reproducible from its seed and reaches its target, the shape of the difficulty plan (rising chapter, reliefs to the end, no global sort), and the committed pilot: 100 candidates, each with one solution and a complete proof replay, all `distinct` from one another and from their closest Real Sky grid, with two slots rebuilt from their seed. Regenerating the pilot (`node scripts/chapter-ii-pilot.mjs --from 10 --to 10 --out scripts/generated/chapter-ii/abysses-pilot.json --report docs/validation/chapter-ii-abysses-pilot.md`, about five minutes) and the 1,000-grid dry run stay offline. The same suite covers the format trial: a 9×9 cell is reproducible from its seed, no grid reached by the builder is refused by the proof replay, the tenth territory is reported as reusing a colour, and the committed `format-trial.json` is coherent. Rerun the trial itself offline (`node scripts/chapter-ii-format-trial.mjs --out … --report …`, about four minutes; `--render <json>` rewrites the report without building). It also checks the committed dry run (`dry-run-1000.json`): 1,000 candidates with unique IDs, one solution each, finished by deduction alone, on target and under the peak ceiling, no adventure short of a slot, medians rising at every adventure, and a first adventure identical to the pilot. Regenerating it (`node scripts/chapter-ii-pilot.mjs --from 10 --to 19 --out … --report …`) takes about 75 minutes and stays offline.
 
 ## Administrative Adventure access regression contract
 
@@ -2067,7 +2433,7 @@ progress. Do not cache OAuth callbacks, private responses or cloud APIs.
 
 ## Android APK startup smoke (#170 / PR #621)
 
-The Android packaging workflow now builds a debug APK, installs it on a Google APIs Android 35 emulator and launches `com.google.androidbrowserhelper.trusted.LauncherActivity`. It collects `android-startup-logcat.txt` as a downloadable artifact on success or failure, and fails when a fatal startup exception is detected. Consult `android/TESTING.md` for the physical-device matrix. This automated smoke is **not** proof of TWA rendering, Digital Asset Links verification, OAuth, real-phone functionality or production readiness; inspect Logcat before attributing any crash to missing asset links.
+The Android packaging workflow builds a debug APK, installs it on a Google APIs Android 35 emulator and launches the existing `com.google.androidbrowserhelper.trusted.LauncherActivity` component. Since #845, that component is an alias for Lumen’s native launcher. It collects `android-startup-logcat.txt` as a downloadable artifact on success or failure, and fails when a fatal startup exception is detected. Consult `android/TESTING.md` for the physical-device matrix. This automated smoke is **not** proof of TWA rendering, Digital Asset Links verification, OAuth, real-phone functionality or production readiness; inspect Logcat before attributing any crash to missing asset links.
 
 ## Offline full catalogue foundation (#597)
 
@@ -2133,6 +2499,119 @@ count. Reconnection repairs the assets and synchronizes the same operations.
 Worker v14 readiness validates the recorded asset manifest after eviction;
 redirects never enter public caches. Both network and offline fallback responses
 use no-store HTTP headers, while Cache API retains the explicit offline copies.
+## « Mes 7 derniers jours » (#1085)
+
+`node --test scripts/seven-days-tests.mjs`: the model (absent or unreadable indicators omitted, at most seven days, empty week), one read at opening and none before, the five-minute cache, empty week and three kinds of error without any invented number, guest without read, an answer arriving after an account change not shown, wording without streak, rank or loss in three languages, and the migration read-only. Real page: `my-space-browser-tests.mjs` at 360 × 640 and 1440 × 900 (section offered and closed, nothing read before opening, the six lines, one read, inside the screen, no dialog, reopened without a second read), empty week, error, English, Spanish, guest; captures `docs/validation/seven-days-{360,1440,empty-360}.png` with `LUMEN_SEVEN_DAYS_CAPTURES`. SQL `scripts/fixtures/seven-days-recap-1085.sql`: rights, anonymous and foreign reads refused, six zeros, new quest, badges added only, improved record, unreadable time, both receipt tables, the Paris bounds of the seventh day, Daily Challenge days, another account's week, counts only, nothing written. Run locally (PostgreSQL 17); not yet a CI step (#1039). Not covered: a real device, real production data of a player.
+## Direct Google sign-in (#876)
+
+`node --test scripts/google-direct-tests.mjs` (Google and Supabase simulated): the switch ships off and a device opts in and out; nonce of 256 bits, SHA-256 to Google and raw value to Supabase; Google's script requested on demand only, once, with error, timeout and empty load as failures; the official button and its options; success; empty answer; refusal by Supabase and by exception with a bounded reason and a new nonce; script unavailable → fallback; double tap; account changed, dialog closed and close during loading; the identity token absent from console output, results, states and analytics calls, and the sources checked for it; the redirect call unchanged; three languages. Real page: `verifyGoogleDirect` in `account-session-browser-tests.mjs` (390 and 1440 px, stand-in for Google's object, no request to Google): switch off → redirect path and no Google initialisation; switch on → Google's button in the dialog, no Google script in the page, late answer dropped after closing, refusal message and new nonce, « other sign-in » link, success without reload, repeated answer ignored. Not covered: Google's real window, the real verification by Supabase, the same Google account reaching the same Lumen account in production, a real Android device.
+
+## Android invitation (#1194)
+
+`node --test scripts/play-invitation-tests.mjs`: who may ask (Android Web only, signed in, idle, online), one question per session, the 3-day pause per account, the daily native report, the screen (three actions, each once, Escape continues on the Web), the four administrator states and the three languages. Real page: `verifyPlayInvitation` in `scripts/daily-challenge-browser.mjs` (run by `canonical-replay-browser-tests.mjs`) shows the invitation to an invited account at 390 and 320 px, then refusal, pause, an account that is not invited, desktop and a native session; `scripts/play-invitation-browser.mjs` (run by `incident-investigation-browser-tests.mjs`) drives the administration panel against a synthetic server. SQL: `scripts/fixtures/play-invitation-1194.sql` in the `ledger-sql` job (A enabled without effect on B, revocation, global switch, native observation, audit, erasure, rights). Not covered: a real Android device, the Play opt-in page itself, iOS hardware.
+
+### Three-day pause after any answer (#1194, 4 December 2026)
+
+`play-invitation-tests.mjs`: one question per Web session whatever the answer (reconnection included), the device pause per account and per activation (`since`), its end after three days, the earlier bare-date value ignored, unreadable storage, the server answer `{invite, since}` and the fifth administrator state (`paused`). `verifyPlayInvitation`: each of the three buttons closes the screen over Mon ciel without touching progress, writes the pause and reports its event (links are not followed); a new session during the pause asks the server and shows nothing, nor reports « shown »; the screen comes back after three days, after a new activation, and is not hidden by another account's pause. `play-invitation-browser.mjs`: the administrator reads « en pause jusqu'au … » and a new activation clears it. SQL `scripts/fixtures/play-invitation-pause-1194.sql`: the three answers pause the account, « shown » does not, the bound at three days, account isolation, targeting untouched, reset on a new activation (pause, native observation, new `since`), native session winning over an expired pause, global switch, backfill rule, rights. That fixture is run locally (PostgreSQL 17, after the whole `ledger-sql` job) and is not yet a CI step: workflows are frozen during this chantier (#1039). Not covered: a real Android device, what Chrome does with the `intent://` link, a real wait of three days.
+
+## Closed-test campaign measurements (#1192)
+
+`scripts/fixtures/play-campaign-1192.sql` (`ledger-sql` job): a Web health report leaves no day, a declared package version leaves exactly one row per day, purge beyond 90 days, funnel only for an invited account, aggregated read without identifier (external / internal, unmeasured day versus zero), clean funnel on a new invitation, rights and erasure. `play-invitation-tests.mjs` covers the best-effort report, the funnel lines and the campaign model; the two browser scenarios of #1194 also check the reported events and the follow-up table. Not covered: a real Android device.
+
+## Chapters and the chapter transition (#1175, Jalon 1)
+
+`node --test scripts/chapters-tests.mjs` checks that the published catalogue holds
+Chapter I only (no heading, no transition even with every quest solved), that the
+preview map adds the ten imaginary adventures after adventure 9 without touching the model it was
+given, that an imaginary drawing is hidden until a first won quest and is never
+shown as mastered for it, that the transition is due on the last solved real quest
+whatever the badges, never once seen, and that the view can be skipped, shows its
+final screen at once with reduced motion, closes on Escape and runs each action once.
+For the 24-second sequence it checks the layout (88 drawings in the frame, none
+overlapping, at four screen shapes), the timeline (the last victory alone before 3 s,
+nine staggered and overlapping waves, everything drawn by 16 s, four still seconds, one
+24 s timer), the deterministic opening when the last victory is unknown, and that the
+picture holds every line of every real constellation.
+
+`node --test scripts/chapter-ii-grids-tests.mjs` (Jalon 3, about 7 s) checks the 1,000
+grids of Chapter II one by one (see GRID_CATALOG.md, « Integration and publication »), and
+`chapters-tests.mjs` the rule that hides a chapter until the one before is finished.
+
+Publication of Chapter II (#1175), server side. `quest-command-fixtures.mjs --check`,
+`ranking-groups-fixtures.mjs --check`, `adventure-store-seed.mjs --check` and
+`catalogue-compatibility-tests.mjs` compare the migrations with the 1,880-quest
+catalogue, in the node suites and in the `ledger-sql` job. That job replays an explicit
+list of migrations, which stops before `20261204190000_chapter_ii_publication_1175.sql`
+(workflows are frozen until #1039): its generated fixtures therefore stay those of
+catalogue revision 4, byte for byte (`scripts/ledger-sql-stage.mjs`). The migration
+itself was replayed on a local PostgreSQL 17 after the 63 steps of the job, then
+`scripts/fixtures/chapter-ii-publication.sql`,
+`catalogue-origin-fixtures.mjs --catalogue-revision 5` and
+`quest-command-fixtures.mjs --catalogue-revision 5 --new-only` (2,002 victory parity
+scenarios on the 1,000 new quests): all passed, and a second run of the migration stops
+on the first quest rule without changing anything. Not run in CI: wiring these steps
+into the job belongs to #1039.
+
+`node --test scripts/chapter-ii-figures-tests.mjs` (Jalon 3) checks the 100 hand-drawn
+silhouettes: ids and names equal to the staging, every figure inside the frame, stars
+at least one grid step apart and all linked, no shape used twice nor copied from a
+real constellation, and the real-sky drawing code lighting an imaginary figure with
+progress while real figures are unchanged.
+
+`v2-sky-browser-tests.mjs` drives the real page at 390×844 and 320×568 through the
+admin preview (`lumenDiagnostics.previewChapter()`): once at 360×640 the whole
+sequence unskipped, with the state of each phase and its measured duration (about
+24 s, recorded as `chapterSequenceMs`); then the transition playing then skipped,
+both choices without scroll, « Explorer Les Abysses » landing on
+« Chapitre II · Aventure 10 / 19 »
+with ten named cards and no drawing, the arrows back to adventure 9 and forward
+again, nothing written to local storage, « Plus tard », the return to the published
+catalogue at the next ordinary opening, reduced motion and Escape.
+
+The unskipped run also requires, at 10 s, that only the newcomers shine brighter
+than the others and that their bursts are visible, and at 18.5 s that every
+constellation is back to the common brightness with no burst left.
+`chapters-tests.mjs` checks the shuffled order (one at a time, not in reading order,
+adventures mixed, the same at every showing), the stars lit one by one, and the sound
+cues: one per constellation at its instant, the bouquet at 16 s, the water at 20 s,
+all cancelled by « Passer », none in reduced motion.
+
+Not tested: no physical device, and the sounds themselves: no test
+listens to them. The whole 24 s were rendered once in Chrome (offline audio context)
+to check that they run and do not clip (peak 0.26), which says nothing of how they
+sound.
+
+## Startup release pin and opening screen (#1187)
+
+- `node scripts/service-worker-cache-tests.mjs`: a pinned start serves the
+  document and its modules without any asset request, still opens offline,
+  ends the pin when a newer commit is published (the discovering document keeps
+  one coherent release, the next one is fully fresh), refuses to pin when the
+  cache, the page and the published build disagree or when a module is
+  missing, keeps authentication returns on the network, and drops the pin when
+  the worker is reinstalled.
+- `node scripts/app-updates-tests.mjs`: the page requests the pin only for the
+  build it runs, never while a reload is pending.
+- `node scripts/my-space-browser-tests.mjs`: the V2 opening shows no sign-out
+  button and no progress dots while loading.
+
+Local startup model, 2 December 2026 (headless Chrome, guest, until Mon ciel is
+interactive; local static server adding 80 ms per request, link limited to
+1.6 Mbps with 150 ms latency, CPU slowed four times). These figures compare
+before and after on one machine; they are not field measurements.
+
+| Start | Before | After |
+| --- | --- | --- |
+| First visit (no worker) | 13.1 s | 14.1 s |
+| Return visits before the pin | 6.1 to 6.7 s, 265 to 268 server requests | 6.7 and 7.5 s |
+| Return visit once pinned | not available | 3.3 s, 8 server requests |
+
+Without throttling the same machine starts in about 1.4 s (first visit) and
+1.5 s (return) in both versions. The pin takes effect from the second or third
+controlled start. Not measured: a signed-in account, a real Android or iPhone
+device, the installed PWA and the production network (the host rate-limits
+repeated probes).
+
 ## Records personnels (#600)
 
 - `node scripts/personal-records-tests.mjs` : deux générations de quêtes,
@@ -2205,9 +2684,11 @@ des preuves complémentaires.
 
 `offline-wallet-ui-tests.mjs` reproduit le refus avec solde 80 et panne réseau malgré le signal en ligne ; conserve les refus Auth/métier et sans preuve. `offline-wallet-tests.mjs` couvre concurrence, quota, identité et file en revue. `drag-grid-path-tests.mjs` exécute le vrai gestionnaire avec événements espacés (RED avant correctif). `celestial-ux-tests.mjs` vérifie le dernier badge d’aventure et les priorités (RED avant correctif).
 
-La quality gate ajoute `offline-hint-purchase-browser-tests.mjs`, `offline-hint-network-browser-tests.mjs`, `drag-cascade-browser-tests.mjs`, `adventure-mastery-browser-tests.mjs`. Profils et RPC sont synthétiques ; Chromium exerce les vrais boutons, le stockage durable, la reconnexion, les gestes tactiles et les scènes mobiles/bureau. Rapports CI : `ci-offline-hint.json`, `ci-offline-hint-network.json`, `ci-drag-cascade.json`, `ci-adventure-mastery.json`.
+La quality gate ajoute `tap-jitter-browser-tests.mjs` (#994 : appui avec 0–14 px de roulis dans la case, simple et double, 360/412 px), `offline-hint-purchase-browser-tests.mjs`, `offline-hint-network-browser-tests.mjs`, `drag-cascade-browser-tests.mjs`, `adventure-mastery-browser-tests.mjs`. Profils et RPC sont synthétiques ; Chromium exerce les vrais boutons, le stockage durable, la reconnexion, les gestes tactiles et les scènes mobiles/bureau. Rapports CI : `ci-offline-hint.json`, `ci-offline-hint-network.json`, `ci-drag-cascade.json`, `ci-adventure-mastery.json`.
 
 `adventure-mastery-browser-tests.mjs` couvre aussi 360×640 et 390×844 (#705) : aucun CTA « Revoir mon aventure », aucun défilement vertical de la carte, et le dernier bouton reste dans la hauteur utile. Il vérifie aussi le libellé « Maîtrisée » visible dans la barre d’aventures et le fond rempli distinct, conservé lorsque la sélection change. La navigation et le rechargement conservent les acquis sans récompense ajoutée.
+
+#886 : `adventure-mastery-browser-tests.mjs` vérifie aussi le défilé grand format (une figure par constellation, plus grande que la tuile de mosaïque), les résultats masqués sur place pendant le défilé, l’accélération au premier tap puis « Passer », la fin naturelle en moins de 8 s (1440×900), l’absence de défilé en mouvement réduit (390×844), le tracé doré du récapitulatif, le message valorisant et les statistiques conservées ; le rechargement ne rejoue rien. `mastery-prelude-tests.mjs` borne la durée pour 1 à 20 constellations et vérifie le câblage (événement consommé une fois, aucune persistance). Recette Android/iOS physique : manuelle.
 
 Recette physique restante : indice avec 80 Éclats en mode avion puis reconnexion ; glissement pendant scintillement avec/sans marquage automatique ; dernier badge d’aventure puis réouverture de Mon ciel, avec fond doré et libellé de maîtrise lisibles. Ces tests simulés ne valent pas recette sur téléphone. Les issues restent ouvertes « To be tested » jusqu’à acceptation.
 
@@ -2268,7 +2749,14 @@ The full quality suite runs on pull requests. After a squash merge, the publishe
 - `scripts/mastery-unlock-tests.mjs` (Node, quality gate): client candidates (next Adventure only, owned rows, a missing badge, legacy version < 2), server calls (only confirmed unlocks, failures never throw, an account change stops the claims), wiring guards in `game-screen.js`, and store seed drift.
 - SQL (`ledger-sql`): `adventure-store-seed.mjs --check`, the migration and its completion fix each applied twice, then `scripts/fixtures/purchases-mastery.sql`. The fixture includes an Adventure 1 canonical quest in the production shape (a won run without `solved`). It covers private ledger and grants, idempotency, identity conflicts, validation, the €5 cap, refund/dispute/won dispute, whole-sky product, non-EUR purchases, preserved admin and mastery rights, real legacy and canonical mastery of Adventure 1 (a missing badge, legacy version 1), idempotent and audited claims, one Adventure at a time, and the erasure policy.
 
-## Locked Adventure offer (#731, #811)
+## Locked Adventure offer (#731, #811, #1029)
+
+`adventure-offer-tests.mjs` checks distinct delivered quests, constellations
+and Adventures for the featured offer, including previously acquired content.
+`sky-navigation-browser-tests.mjs` verifies offer order, terms, the free
+return at mobile and desktop widths, and the badge filter at both levels
+including catalogue order, returning to detail and the completed empty state.
+Payment and restore scenarios use the existing synthetic provider checks.
 
 For #811, `adventure-offer-tests.mjs` covers both counters, each zero case,
 historical canonical wins and strict badge evidence. The synthetic screen
@@ -2289,13 +2777,33 @@ The #728 SQL fixture remains the grant and persistence contract.
 - `android/tools/packaging.test.mjs`: billing delegation service, `PaymentActivity`/`PaymentService` and the `billing:1.2.0` dependency stay declared.
 - SQL (`ledger-sql`): `scripts/fixtures/play-purchase-gateway.sql` covers the original server-only gateway and refund lookup. `scripts/fixtures/play-regional-receipts.sql` covers restricted writes, the exact provider amount, EUR credit isolation, replay at a changed price, cross-account refusal, refund protection and receipt retention. The migrations run twice on disposable PostgreSQL. For Play acceptance use test and real-order provider evidence separately. Verify the Orders API permission, missing products and localization without submitting payment unless explicitly authorized.
 
+For #885, the client replay uses the actual restoration and shop status handlers. It reproduces the old unsolicited notice from an invalid Digital Goods entry on an account with zero Lumen purchases. The regression checks empty inventory for fresh and progressed accounts, repeated automatic checks, bounded diagnostics for verifier errors, revoked rights, foreign accounts, and a paid receipt whose access is missing even after a successful entitlement response. Manual restore distinguishes empty inventory from verification errors, offers retry without paying again and confirms access only after a successful read-back. It checks both FR and EN, and tests source isolation with a Stripe notice. Installed Android and regular Chrome/PWA acceptance is tracked in #885.
+
 For #823, the handler fixtures cover an absent RPC, lost acknowledgement, unbound and mismatched accounts, a privately reconciled legacy order, pending and cancelled purchases, and verified refund replay. The client fixture exercises the real restore action with a synthetic Play list on a second device, an unavailable verifier then a successful retry, immediate entitlement read-back, account handoff, and unchanged progress, stars, badges and currency. The Play restore fixture has no Payment Request API. The PostgreSQL ledger fixtures cover service-only grants, duplicate and refund replay, and exact regional settlement. See the [Android recovery checklist](../android/PLAY.md#récupération-et-déploiement-google-play-823) for live acceptance.
+
+#833 finalisation: `play-billing-tests.mjs` checks the `play_test_checkout` gate (only that capability opens the bound checkout while `PLAY_CHECKOUT_AVAILABLE` is false; the tester sees the unticked waiver and no pause notice; revocation closes it again; other capabilities never open Play) and the throttled foreground recovery and its wiring. `play-purchase-handler-tests.mjs` adds the operator `readiness` probe (secret required, no record, acknowledgement, token or secret in the reply; 403 on `orders` or `products` and missing RTDN configuration make it not ready), two deliveries of the same purchase (one identity, no repricing, no refund, no second acknowledgement) and a recorded token presented for another product (refused, nothing recorded). These are synthetic boundaries: they do not simulate a real Google Play purchase.
+
+The #833 wrapper 1.0.1 (2) regression in `play-billing-tests.mjs` exercises
+the mounted Play offer with the release switch off and on. It covers native
+marker validation, absent/rejected marker, Payment Request readiness,
+validated prices, restoration without Payment Request, unchecked consent
+before an eligible purchase, and confirmation only after entitlement
+read-back. Automatic Play restoration stays silent for unverified purchases
+and purchases owned by another account. A manual check shows an account-specific
+result in the offer, and a separate unverified purchase cannot hide a confirmed right. The Play Console, authenticated RTDN delivery, both cron HTTP
+responses and the real installed wrapper remain in the
+[Android acceptance checklist](../android/PLAY.md#recette-du-wrapper-101-2-et-réactivation-833-pr-837).
 
 For #833, the same handler mocks verify scheduling before acknowledgement and
 retry without a live client. The canonical ledger gate replays both migrations
 and verifies retry leases, account erasure, mixed-provider distinct Adventure
 counting, refunds, and preservation of mastery and admin rights.
 
+For #962, `play-purchase-handler-tests.mjs` proves that an independently
+reconciled unbound order can be restored by RTDN, after Google settlement and
+identity proof. An unresolved owner remains retryable without any ledger
+write. The tests distinguish provider failure from missing ownership and
+verify that redelivery uses the same redacted diagnostic key.
 For #729 RTDN, the handler mocks prove the expected Google identity checks,
 bound registration without a browser session, pending redelivery, and verified
 refunds and duplicates. The SQL fixture covers binding preparation, lookup
@@ -2334,7 +2842,25 @@ denial. The shop displays no count while the server response is unavailable.
 - `scripts/landing-browser-tests.mjs` (browser inventory, report `ci-landing.json`) runs `scripts/landing-browser.mjs` at 360, 390 and 1440 px on the three pages (`/decouvrir.html`, `/comment-jouer.html`, `/apprendre-constellations.html`): images load, the « Jouer » button is reachable (and keyboard-focusable on the how-to page), nothing overflows horizontally, no executable script runs, and the structured data parses.
 - How-to illustrations: `node scripts/how-to-play.mjs` regenerates `src/landing/how-to-play-*.svg` from the catalogue; `--check` fails when they are stale.
 - Visuals: `node scripts/landing-assets.mjs` with a served app and `LUMEN_CDP_URL` (QA mode, synthetic progress).
+- Social previews (#932): `node scripts/promo-og-assets.mjs` composes `src/landing/og.jpg` / `og-en.jpg` (1200×630) from `board.webp` and the official Ursa Major figure. `PROMO_PREVIEW_DIR=docs/validation` also writes the messenger-like previews `og-promo-{fr,en}-small.png`. `lumen-share-tests.mjs` covers attaching the picture to « Partager Lumen ». `social-hub-browser` checks the real `og.jpg` bytes in the native share payload.
 - Owner after deployment: Google Search Console (sitemap), the Rich Results Test and the Open Graph preview.
+
+## Fiches des 88 constellations (#856)
+
+- `node scripts/constellation-facts-tests.mjs` vérifie la couverture, les
+  identifiants IAU et catalogue, les sources et les surfaces et rangs.
+- `node scripts/render-constellations.mjs --check` vérifie que le HTML statique
+  correspond à la source commune. Les suites landing vérifient le SEO, le
+  parcours sans JavaScript, la recherche et les formats mobile et ordinateur.
+- La suite navigateur Mon ciel vérifie l’indépendance des boutons, le contenu
+  identique depuis les deux vues, le focus, Échap et une consultation sans
+  réseau avec le cache du service worker. Les captures de revue se trouvent
+  dans l’artefact navigateur quand `LUMEN_FACT_SCREENSHOTS` est défini.
+- Recette physique avant publication. Ouvrir une même fiche depuis les deux
+  vues, consulter plusieurs fiches en mode avion, vérifier Safari iPhone et la
+  PWA installée, puis essayer la recherche publique et le lien vers le jeu.
+  Relire en priorité la Grande Ourse, la Croix du Sud, Orion, le Réticule et le
+  Peintre.
 
 ## CI scope: presentation page only (#744)
 
@@ -2348,17 +2874,22 @@ denial. The shop displays no count while the server response is unavailable.
 | `landing` | `decouvrir.html`, `comment-jouer.html`, `apprendre-constellations.html`, `robots.txt`, `sitemap.xml`, `src/landing/*`, the `scripts/landing-*.mjs` files, `scripts/how-to-play.mjs`, with or without docs | Formatting and o2switch release tests; `landing-seo-tests`; `landing-browser-tests` on shard 1 |
 | `full` | Anything else, e.g. `index.html`, `sw.js`, `src/` outside `landing`, release scripts, workflows, `ci-scope.mjs` | Everything |
 
-**What `landing` skips:** the other Node suites, the cloud steps, browser shards 2 and 3, and the `ledger-sql` and `reconciliation` jobs.
+**What `landing` skips:** the other Node suites, the cloud steps, browser shards 2 and 3, and the ledger and reconciliation suites. The latter two required checks confirm the successful base classification.
 
 **Mechanics:**
 - `prepare` (`quality.yml`) exposes `scope`, and `LUMEN_QUALITY_SCOPE` reaches `quality-gate.mjs` in both the `node` and `browser` jobs.
-- `selectQualityPlan` (`quality-gate-browser-suites.mjs`) puts the page suite alone on shard 1. It rejects unknown scopes.
-- `canonical-ledger.yml` and `cloud-reconciliation-matrix.yml` each have a `scope` job. Their required job is skipped for `landing`; a skipped required job reports success.
-- Pushes to `main` always run everything.
+- The browser matrix schedules only shard 1 for `landing`. `selectQualityPlan` (`quality-gate-browser-suites.mjs`) runs the page suite there and rejects unknown scopes.
+- `canonical-ledger.yml` and `cloud-reconciliation-matrix.yml` classify ready PRs in `scope`. A successful `landing` result runs a confirmation under the required check name. Missing or failed classification takes the full route.
+- Drafts defer these suites. The required names are reported by the eligible jobs after readiness.
+- Pushes to `main` run both full suites on the exact commit. PR classification is omitted.
 
 **Tests:**
 - `scripts/ci-scope-tests.mjs` (quality gate): classification, fail-closed CLI and wiring.
 - `quality-gate-shards-tests.mjs`: the landing plan.
+
+For full PRs, ten Node suites run in their required cloud workflows only. The
+complete local quality inventory still includes them. See
+[CI efficiency](CI_EFFICIENCY.md#remove-duplicate-pr-execution-1039).
 
 ## Private repository: authenticated deployment checks (#742)
 
@@ -2404,6 +2935,8 @@ Not testable here: the real private repository. The owner checks a deployment af
   - a real tap on « Plus tard » closes it during the tutorial;
   - no repeat after reload, and a plain visit is unchanged.
 - `scripts/landing-browser.mjs`: on phones the install link is shown and the QR is hidden; on computers (≥ 900 px with a fine pointer) the QR is shown and loads, and the link is hidden.
+- Acquisition (#708) : `node scripts/acquisition-tests.mjs` vérifie la liste UTM, le référent de même origine, l’absence de collecte sans autorisation, les seules transitions de campagne en quête 1 et la tolérance aux échecs du transport ; #881 Lot 1 y ajoute la paire `player_invite` (Inviter distinct de Partager) et le canal `challenge_link` d’un document ouvert depuis un lien de défi, jamais sur la tentative elle-même. La suite Chromium de la page publique clique sur « Jouer » depuis un lien UTM et vérifie le référent reçu dans le jeu. Voir le [contrat de mesure](PRODUCT_ANALYTICS.md#mesure-dacquisition-708).
+- Partage (#779/#759) : `node scripts/lumen-share-tests.mjs` couvre le contenu des payloads publics (dont les libellés « Constellation rallumée » / « Aventure accomplie » de #881 Lot 1 et les URL de campagne distinctes Inviter/Partager), l’annulation native et Clipboard. `victory-challenge-browser.mjs` vérifie en fin d’aventure le titre et le texte du partage, sans lien de défi. `credits-browser-tests.mjs` vérifie le menu invité au clavier en portrait, la copie desktop, la sélection manuelle et la conservation de la grille. `victory-layout-browser-tests.mjs` vérifie le partage du texte et du PNG après une vraie victoire QA. `quest-view-tests.mjs` et `late-game-tests.mjs` conservent la parité du contenu exporté après croissance du catalogue. `victory-pending-browser-tests.mjs` vérifie que l’action reste inaccessible jusqu’à confirmation et que la révélation garde ses dimensions. [Recette de publication](marketing/PARTAGE_LUMEN.md#recette-après-publication).
 - QR: `node scripts/landing-qr.mjs` regenerates it, and `--check` verifies it. It was decoded once with an external reader during review; the test itself has no decoder dependency.
 - Owner: scan the QR with an Android phone and an iPhone, and install from both.
 
@@ -2415,7 +2948,7 @@ Not testable here: the real private repository. The owner checks a deployment af
 - the only wide-screen block left is the `@media (min-width:701px)` column block;
 - no phone width condition (700/900/1100 px) remains, except the rules for landscape phones.
 
-**Browser check at 390×844, 1024×768, 1440×900 and 1920×1080 (QA player past the tutorial):**
+**Browser check at 390×844, 720×900, 1024×768, 1280×720, 1440×900 and 1920×1080 (QA player past the tutorial; 1280×720 covers Mon ciel only, the board contract keeps its #749 sizes):**
 - no horizontal overflow;
 - the phone header (account button) is present;
 - there is no fixed side panel, and the quest banner and board stay inside the column.
@@ -2424,7 +2957,9 @@ From 701 px wide, it also checks that:
 - the column is at most 520 px wide and centered;
 - the board is larger than on a phone when the screen is at least 900 px tall, and at least 300 px otherwise;
 - the actions are visible without scrolling;
-- « Mon ciel » stays in the same 520 px column.
+- the V2 Mon ciel overview (#1165) is centred, with banner, filter and cards on the same edges: two cards a row and the 520 px column under about 750 px of window width, three from there (content as wide as the bottom bar at 1280 and 1440 px), four at 1920 px, cards between 230 and 280 px wide;
+- that overview has a single scroll area; the wheel (also beside the column) and keyboard focus bring the last card fully above the bottom bar, at 1280×720 included; the filter and the adventure arrow still answer;
+- the constellation detail stays in the 520 px column.
 
 Phones keep exactly their previous rules: the transformation only removed desktop-only blocks and widened the phone conditions. All existing browser suites passed locally with the new layout.
 
@@ -2452,3 +2987,229 @@ An offer with no delivered additions is disabled and never claims ownership of
 future or unavailable content.
 Physical PWA/TWA native back gestures and live provider purchases remain separate
 acceptance checks; browser fixtures do not demonstrate a real transaction.
+
+## Android native update acceptance (#845)
+
+See [the physical Play update matrix](../android/TESTING.md#recette-google-play-845)
+for Play eligibility, the required and flexible flows and preserving session,
+attempt and pending commands across an in-place update. The native JVM policy
+tests and debug launcher smoke run in Android packaging CI. Web updates remain
+covered by `scripts/app-updates-tests.mjs`. Android launcher copy is displayed
+before the TWA and has no impact on onboarding steps or gameplay.
+
+### Chantier 3 — offline, performances, mobile (#847, #851, #828, #830, #829)
+
+- `offline-network-browser-tests.mjs` (Chrome, synthetic accounts): verified
+  hydration writes the offline proof; airplane cold start and second restart;
+  Auth refresh, RPC failure and silent backend while `navigator.onLine` is true;
+  reconnection; another stored identity and a missing proof stay on the explicit
+  offline screen with data untouched; no server write while unreachable.
+- `attempt-engine-tests.mjs`, `official-time-tests.mjs`, `quest-review-tests.mjs`
+  and the in-app `runHintTests()` case: reset keeps time, aids, errors,
+  qualification and run identity; legacy attempts keep their begun id; refusal
+  causes and the record/ranked comparison on the result screen.
+- `hint-catalogue-audit-tests.mjs`: all published quests solved by the hint
+  engine from empty, with and without automatic marking; quest 23 completed
+  grid; no internal solver message.
+- `landscape-layout-browser-tests.mjs`: 844×340, 844×390, 667×320, 932×430
+  landscape, plus portrait and desktop: whole grid and controls visible, no
+  overlap, no page scroll.
+- `webkit-smoke-tests.mjs` (Playwright WebKit, non-blocking workflow
+  `webkit-smoke.yml`, manual + nightly, about 4 s of tests locally): portrait
+  quest, tap, hint, both landscapes, offline guest reload when a service worker
+  is available. Not a substitute for Safari on a real iPhone.
+
+Manual acceptance:
+1. Android (Chrome or Play app), signed in: play online until « Progression
+   synchronisée », airplane mode, close and reopen: the game opens (« hors
+   connexion »), play and win a quest, reopen still offline, reconnect: the
+   victory syncs once. Diagnostic: account menu → Diagnostic de synchronisation.
+2. Wi-Fi without Internet (router unplugged): same as 1, the screen must not stay
+   on « Chargement de ton ciel… » beyond about 25 s.
+3. Reset: start a quest, use a hint, reset (read the confirmation), finish: the
+   time and the +15 s remain; the result shows the ranked verdict. Replay after
+   15 min: new run, ranked if better.
+4. Quest 23 on iPhone: finish the grid while the account restores, then press
+   Indice: the victory is validated, never a technical message.
+5. iPhone Safari portrait then landscape (bars visible), quest 36: grid and the
+   three buttons visible, no overlap; rotate twice.
+6. Android edge gesture (#821): swipe from each screen edge on a running quest,
+   inside the grid, on the ranking podium and between results. Record whether
+   the system Back preview appears (Android setting « Navigation par gestes »).
+
+
+### Supervision des performances (#948)
+
+Run `node scripts/performance-sampler-tests.mjs` for opt-in, closed metric payload, owner switching, timers, and bounded animation sampling. The **Performance monitoring tests** workflow uses PostgreSQL 17 with `scripts/fixtures/performance-monitor*.sql` after the activity and incident migrations. It checks permission boundaries, separated cohorts, the sample floor, a simulated slowdown and a hydration failure-rate increase, stable notification keys, retention and revocation. The deployment smoke check and real mailbox receipt remain separate.
+
+
+### Réglages de supervision et cadence (#947/#948, 24/11/2026)
+
+`scripts/fixtures/monitor-settings-947-948.sql` runs after the #950/#947/#948 migrations and `20261124130000_monitor_settings_947_948.sql` (applied twice) in the **Performance monitoring tests** workflow; the critical-incident and health-cockpit workflows replay the same migration. It covers the default thresholds, a stale versus a recent hydration failure, the window setting, one recovery notice per episode, monotonic millisecond samples, the performance floor (4/4 silent, 5/5 alerts with medium confidence), pooled builds per period, the floor setting, capability-gated settings RPCs, CHECK bounds and privileges. `performance-monitor.sql` keeps its 19-versus-20 boundary by setting the floor to 20. `python -B scripts/lumen_critical_monitor_tests.py` checks millisecond samples, the hourly performance gate and that the host cron observes before draining without blocking it; `lumen_activity_mail_tests.py` checks the confidence line and that the recommended `LUMEN_ACTIVITY_KINDS` never claims signups (#950). `analytics-admin-browser-tests.mjs` checks the observation age and the confidence label. On Windows, run the Python suites with an interpreter that has `tzdata` (Europe/Paris digest).
+
+### Cockpit et bilan quotidien (#949)
+
+The `health-cockpit.yml` PostgreSQL job runs `scripts/fixtures/health-cockpit.sql` with the preceding observability migrations. It covers capability checks, verified signup and purchase sources, currency totals, timezone date bounds, outage state, aggregate privacy and one digest per local date. `python -B scripts/lumen_critical_monitor_tests.py` exercises local time and separate recipient routing with a synthetic transport. `analytics-admin-browser-tests.mjs` checks the health panel and filters through the real cockpit at 320, 390 and 1440 pixels, using mock Auth and database responses.
+
+
+### External monitor deployment configuration (#946)
+
+Run `python -B scripts/lumen_critical_monitor_tests.py` and `python -B scripts/lumen_activity_mail_tests.py` with their synthetic RPCs and transport. When changing `.github/workflows/lumen-external-monitor.yml`, verify that a manual run with the default input executes only the public probe without secrets. The observation job requires `main` and its activation flag and runs from the schedule or an explicit `record_observation=true` manual dispatch. Check both manual modes and the next schedule after deployment. The job shares the web release's `Production` environment and uses its secrets without creating a deployment record. Verify the environment's main-only policy before adding operational secrets. A real receipt test still requires approved access to SoldeZen and Brevo and a test mailbox.
+
+`lumen-mail-receipt.yml` exercises the four scenarios and replay in disposable PostgreSQL on PRs and manual runs using a simulated transport. The o2switch receipt command checks the SoldeZen API schema read-only and submits four synthetic previews to Brevo. Verify provider acceptance and mailbox receipt separately. The monitor uses the observation RPCs without Brevo or mail claiming. Worker tests assert that the o2switch cron queues the previous local day at or after 08:15 and continues processing ordinary notices if the digest RPC fails.
+
+## Chantier E and transverse UX (#959 #960 #1020 #708 #848 #974 #1049)
+
+- SQL (canonical-ledger CI, migrations applied twice):
+  - `scripts/fixtures/assistance-loop-chantier-e.sql`;
+  - `scripts/fixtures/rankings-974.sql`, `scripts/rankings-concurrency.py`;
+  - production order: the #974 step runs after the #1015 step, asserts that #974 wraps the #1015 erasure policy and keeps its four rules, then replays `scripts/fixtures/daily-weekly-recaps-1015.sql` with the #974 triggers installed;
+  - `node scripts/ranking-groups-fixtures.mjs --check`.
+- Unit suites: `native-version-tests`, `report-snapshot-tests`, `player-health-tests`, `group-ranking-tests`, `beta-feedback-tests`, `cockpit-dates-tests`, `analytics-dashboard-tests`, `admin-recent-players-tests`.
+- Browser suites:
+  - `beta-feedback-browser-tests`: required diagnostic, never pre-ticked copy, offline queue, snapshot;
+  - `incident-investigation-browser-tests`, through `cockpit-browser` (dense health table), `support-browser` and `assistance-browser` (reports inbox, « Mes signalements », rankings dialog);
+  - `daily-challenge-browser` (#1049 banner fit, board size unchanged, hidden once played).
+- Android: `NativeVersionTest`.
+- Real-device acceptance still required: TWA with the new AAB, Safari iPhone, offline PWA.
+
+## Organic acquisition (#1056 #1057)
+
+- Node: `organic-acquisition-tests.mjs` (quality gate) runs `scripts/mini-calendar.mjs --check` and `scripts/marketing/social-posts.mjs --check`, retains archived mini helper solver tests, and checks real-daily landing pages, copy, campaign links, the post plan, committed CSV exports and release packaging.
+- Browser: `mini-browser.mjs`, called by `landing-browser-tests.mjs` at 360/390/1440 px (dated and legacy links to the real daily, future/expired states, FR/EN/ES, no separate board or local completion write, isolated skin preview). The former public mini-game contract is superseded by #1057; pure legacy mini helper tests remain.
+- Python: `python3 -B scripts/lumen_social_post_tests.py` in the o2switch step of `quality.yml` (publisher modes, kill switch, Paris window, idempotence, ambiguity, retries, dry-run, validation, access-log counts). The o2switch scripts stay compatible with Python 3.6, the server's `python3`: the Paris clock follows the EU summer-time rule without `zoneinfo`, and the suite parses them with the 3.6 grammar.
+- Not automated: Facebook in-app browser, real Page post, Open Graph preview in the sharing debugger, cron mail alert. See the acceptance table in [acquisition organique](marketing/ACQUISITION_ORGANIQUE.md#recette-à-faire).
+
+## Native seasonal events - #1056 / #1057 / #1064
+
+Run node scripts/seasonal-events-tests.mjs, node scripts/organic-acquisition-tests.mjs, daily view/challenge and push-dispatch tests. The canonical replay journey includes seasonal dates in three languages for guests and accounts; the landing journey covers dated and legacy links plus the isolated Studio preview. See [the owning contract](marketing/EVENEMENTS_SAISONNIERS.md). Android installed, iPhone PWA and Facebook in-app remain physical acceptance scenarios; Chrome simulation is not that evidence.
+
+## LUMEN Premium foundation (#1030)
+
+- `scripts/premium-quota-tests.mjs` (Node): commerce defaults off, catalogue threshold
+  (4th constellation = `base-q021`), new/replay kinds, decisions and exemptions, one
+  count per attempt identity, midnight imputation, time-zone guard against a double
+  reset, DST, offline and multi-device reconciliation, monotonic activation, bounded
+  storage, Free-first client (no account read or sync while off, failed read keeps
+  rights) and the `ensureAttemptStarted` wiring.
+- `scripts/fixtures/premium-foundation-1030.sql` (canonical-ledger CI, migration applied
+  twice with hosted default grants): privileges, typed settings and the undecided
+  quota gate, Premium derivation and refunds, traced backfill of administrative whole
+  skies only, quota ledger validation and dedup, Stripe Premium guard, Premium circle
+  creation with free joining, archives limited to past days, paginated statistics,
+  calibration access and erasure. The step then replays the #929 and #865 fixtures.
+- Recette: [PREMIUM_1030 § 10](PREMIUM_1030.md#10-recette).
+
+#974 hotfix: `scripts/fixtures/ranking-page-fix-974.sql` (canonical-ledger CI, own psql session) calls an adventure ranking page as the first call of a fresh connection, then checks the last page, ties and that every rank appears once.
+
+#1030 lot 2: `premium-quota-tests.mjs` also covers the advanced statistics model and chart and the archive wiring (past days only, training run); `scripts/fixtures/premium-mixed-sky-1030.sql` covers the owner rule for mixed administrative whole skies (mastery excluded, idempotent, traced).
+
+## Analytics activity and Premium conversion (#1044)
+
+- `scripts/fixtures/admin-activity-phases-1044.sql`: phases (discovery / past the threshold / Premium), replay distribution, attempts vs distinct quests vs wins, single function signature.
+- `scripts/fixtures/screen-views-1078.sql` (#1078, canonical-ledger CI, hosted-default grants, synthetic accounts): access (anonymous, player, admin), bounded batch, increments, idempotent resend, per-account batch identifiers, skipped invalid items (unknown screen or origin, future or old day, zero), 500 openings per day, purge, openers versus players versus grids only, visitors and visitor-days, transitions, coverage versus zero, internal accounts, no identifier, erasure with the account.
+- `scripts/screen-journal-tests.mjs` and `scripts/analytics-screens-tests.mjs` (#1078, Node): one opening per arrival, Paris day across midnight, signed-in accounts only, same batch identifier after a failure and no retry loop, bounded queue, per-account queues; cockpit model, « non mesuré » never 0, honest states, FR/EN/ES. `v2-sky-browser-tests.mjs` counts a real navigation (Mon ciel, constellation, Défis, Social, Mon espace).
+- `scripts/audience-1251-tests.mjs` (#1251, Node): opposition per device and GPC, platform (web / android_app / ios_pwa), closed list of P1 properties, P1 only for a signed-in account that did not object and once per attempt, closures stored once and sent with the screen counters (≤ 10, alone when no counter is due, kept offline and across a restart, forgotten on opposition, kept for an old server), attempt engine `onClose` (abandoned, replaced only when the slot is overwritten, never a victory or a `clear()`, pause excluded), wiring and legal pages. `scripts/fixtures/audience-measurement-1251.sql` (canonical-ledger CI, after #1216 on `lumen_test`, migration replayed twice): guest refusal, unchanged historical path, reduced properties, uniqueness and rejections, 13-month purge, closures (bounds, verified time, idempotent resend), platform in the key, legacy #1078 call, global purges, aggregated read, erasure review and cascade. `v2-sky-browser-tests.mjs` checks the Mon espace opposition.
+- `scripts/analytics-push-tests.mjs` (#1036, Node): notifications and retention block: a rate names its denominator, nobody due is « Non mesuré » and never 0 %, fewer than ten accounts show counts without a percentage, honest loading/unavailable/no-reminder states, FR/EN/ES, on-demand read, read-only migration. `analytics-admin-browser-tests.mjs` covers the block at 320, 390 and 1440 px (one read with the section, internal accounts on request, cached answer reused). `scripts/fixtures/push-retention-1036.sql` (disposable PostgreSQL, synthetic accounts; not yet a CI step, #1039): access, internal accounts, finished days only, J+30 not reached, reference group, no identifier.
+- `scripts/fixtures/admin-quota-players-1164.sql` (#1164, canonical-ledger CI, hosted-default grants, synthetic accounts): admin-only access and bounded parameters; repeats in a day and over several days; both block kinds; shop openings with and without a block; a real reopening versus a double report; origins including one not reported; midnight in Paris; measured zero versus day not covered; internal accounts; paging without truncated totals; no identifier in the answer; same totals as `lumen_admin_conversion` on the same perimeter.
+- `scripts/analytics-quota-players-tests.mjs` (#1164, Node): closed request values, nickname and counts only, « non mesuré » never 0, current day flagged, pager, honest loading/unavailable/empty states, FR/EN/ES; `analytics-admin-browser-tests.mjs` covers the table at 320, 390 and 1440 px (nickname and total stay in place while the days scroll, one read per view, filter or page, cached answers reused).
+- `scripts/fixtures/ranking-participation-1077.sql` (#1077): legacy resolution without time → participation (20 + durable badge, no place, no invented time) while the timed player is unchanged; opted-out and scoped-reset cases excluded; late resolution through the trigger; a later official time replaces the participation row (no double points); history imported on joining (traced); withdrawal and rejoin; idempotent rebuild; audit at 0 and detecting a resolution without points; cockpit access.
+- `daily-challenge-browser.mjs` (#1076): the launch window shows the single rule line and no bullet list.
+
+- `scripts/fixtures/admin-activity-1044.sql` (canonical-ledger CI, hosted-default grants): permissions and bounds; reset = same attempt; receipts deduplicated; replay after the first win; 10 + 20 + 30 min = 60 min and 20 min per timed player; midnight start day; internal accounts excluded/included; Premium segment from the purchase instant; quota reached from the effective settings history; journal validation, idempotent retries, future/invalid events skipped, daily budget; blocked vs shown; funnels in chronological order; same-day vs 7-day attribution; channel filter; J+1/J+7 retention with complete follow-up only; aggregates only.
+- `scripts/commerce-journal-tests.mjs` (Node): one visit per display, CTA/close attached to the visit, batching (20), retry after a network error, settled on 22023, per-account queues, bounded offline queue, price parsing.
+- `scripts/analytics-activity-tests.mjs` (Node): unmeasured days never 0, incomplete day, measured denominators, funnel rates, simulation highlighting the quota in force, escaping, unavailable sources.
+- `scripts/clear-mind-hint-browser.mjs` (inside `browser-tests.mjs`, #1052): FR/EN/ES message in the feedback line, no attempt start, no grid/layout change, no dialog; normal quest keeps its hints.
+- `sky-navigation-browser-tests.mjs`: two voluntary displays of a locked offer = two visits (`data-offer-visits`).
+
+#974/#1029/#1015 UI refonte: `group-ranking-tests.mjs` covers the mock-up states (podium 2 – 1 – 3, cyan position, 20th → ranks 15–25, blocks of 10 to both bounds, podium/unranked from rank 4, end-of-board window, small/empty/old backends, retry, stale pages, folding without reads); `daily-view-tests.mjs`, `circles-tests.mjs` and `daily-challenge-browser.mjs` check the shared podium in the daily and circle boards; `sales-terms-tests.mjs` checks the compact Premium offer (one CTA, sign-in at purchase, waiver at the purchase moment, no disabled CTA); `adventure-offer-tests.mjs` the `lumen_premium` Play SKU mapping. Captures: lumen-marketing `captures/2026-11-27-ui/`.
+
+#974 records fix: `scripts/fixtures/ranking-reset-proven-974.sql` (canonical-ledger CI) checks proven records imported, times before the reset, other revisions and opted-out players excluded, better scores kept, worse improved, backup and idempotency. #1030: `premium-quota-tests.mjs` checks that « Découvrir Premium » opens the shop on the first locked Adventure.
+
+## Cockpit Central (#1213)
+
+Run `node scripts/cockpit-central-tests.mjs` and the registered Chromium suite `cockpit-central-browser-tests.mjs`. The existing canonical-ledger job creates an isolated database, applies the cockpit migration twice and runs `fixtures/cockpit-central.sql`, then applies `20261206160000_cockpit_availability_1215.sql` twice and runs `fixtures/cockpit-availability-1215.sql` (#1215: repetition, six-minute delay, sample older than 20 minutes, unknown source, one row per slot whatever the arrival order, 288-slot sliding window and its edges, empty slots, 99.9 %/99 % counts, GitHub supplement kept outside the ratio, seven-day retention, index range read, wrapper rights). All accounts are synthetic. See [Cockpit Central](COCKPIT_CENTRAL_1213.md).
+
+Capacity and release proofs (#1217): run `node scripts/cockpit-operations-tests.mjs` and the registered Chromium suite `cockpit-operations-browser-tests.mjs`. The canonical-ledger job replays `20261206150000_cockpit_capacity_versions_1217.sql` twice in its own database and runs `fixtures/cockpit-capacity-versions.sql`.
+
+Sourced readings (#1217): the same two suites cover origin and source, the real database reading of 11/12/2026 (223.91 MB of 500 MB) on the KPI and its 70/80 % thresholds, an unavailable and a stale source that never read as zero, the trend limited to one scope and cycle, and job duration kept apart from billed minutes. `node scripts/actions-usage-reading-tests.mjs` covers the GitHub Actions reading script. The canonical-ledger job replays `20261212130000_cockpit_capacity_sources_1217.sql` twice in its own database and runs `fixtures/cockpit-capacity-sources-1217.sql` (closed collector, automatic reading, on-demand refresh, manual fallback, job duration without ceiling, earlier entry points).
+
+Automatic storage and workflow readings (#1217): `node scripts/cockpit-readings-tests.mjs` covers the GitHub OIDC identity check (another repository, branch, workflow file, runner, audience, a forged or tampered token are all refused), the bounded reading of one closed UTC day, the receiver and the sender with a synthetic transport; `scripts/fixtures/cockpit-capacity-sources-2-1217.sql` covers the storage reading (unavailable without Storage, the share of the project, a fresh manual reading of the organization kept) and the workflow reading. Run both after touching `supabase/functions/_shared/lumen-cockpit-readings.js`, `scripts/cockpit-readings-send.mjs`, `.github/workflows/cockpit-readings.yml` or `20261212160000_cockpit_capacity_sources_2_1217.sql`; `cockpit-operations-tests.mjs` covers where an unread line is expected from.
+
+Joueurs 360° (#1209): `cockpit-central-tests.mjs` and `cockpit-central-browser-tests.mjs` cover the 29 columns, J0 incomplete, not measured versus zero, email kept out of the list and the QA/admin filter. The canonical-ledger job replays the #1213 chain, `cockpit-players-window.sql`, then `20261206180000_cockpit_players_360_1209.sql` twice and `fixtures/cockpit-players-360.sql` (refusal, canonical-over-legacy deduplication, unresolved attempt never called an abandon, detail absent from the list).
+
+Explorer (#1216): the same suites cover the compatibility matrix, favourites without chart selection or account (tampered entries cleaned), export name, autumn time change, platform axis with coverage and removable filter chips. The canonical-ledger job then replays `20261206190000_cockpit_explorer_1216.sql` twice and `fixtures/cockpit-explorer-1216.sql` (refusal, right at attempt start, unknown platform ≠ Web, period uniques not summed, incompatible crossing refused).
+
+The sky navigation regression suite waits for the replacement document after each reload or navigation through the existing CDP helper. This avoids reading the previous document during a slow CI reload. Evaluation failures include the synthetic expression context.
+## Scénarios QA du menu Administration
+
+Compte → Administration → « Tests et simulation » propose à un administrateur
+(capacité `analytics_cockpit`) deux profils préparés, en plus de « Tester comme
+nouveau joueur » :
+
+- **QA Premium · fin du chapitre I** (`chapter-end-premium`) ;
+- **QA sans Premium · fin du chapitre I** (`chapter-end-standard`).
+
+Les deux ont toutes les quêtes du Ciel réel résolues sauf la dernière de
+l’Aventure 9. Il reste à la jouer pour voir la victoire, l’annonce de fin de
+chapitre, puis le chapitre II (Premium simulé) ou l’offre Premium.
+
+**Moments d’un chapitre (#1266).** Sous ces deux boutons, la liste « QA Premium · un
+moment d’un chapitre » propose, pour chaque chapitre publié à partir du II, quatre
+profils préparés avec le Premium simulé (`src/campaign/qa-scenarios.js`,
+`qaChapterScenarios`) :
+
+- **début** (`chapter-NN-start`) : tous les chapitres précédents terminés, annonce
+  du chapitre encore à voir (elle s’affiche à l’ouverture de Mon ciel) ;
+- **fin d’une constellation** (`chapter-NN-constellation`) : neuf quêtes de la
+  première constellation résolues, la dixième reste à jouer ;
+- **fin d’une aventure** (`chapter-NN-adventure`) : la première aventure résolue sauf
+  sa dernière quête (fin de constellation, puis fin d’aventure) ;
+- **fin du chapitre** (`chapter-NN-end`) : tout le chapitre résolu sauf sa dernière
+  quête (fin de constellation, d’aventure, puis de chapitre ; grand final pour le
+  chapitre X).
+
+La liste se construit à partir des chapitres publiés : un chapitre fermé n’a aucun
+scénario, même en tapant son adresse. Les fins des chapitres déjà terminés sont
+tenues pour vues (`qaScenarioSeenChapters`), sans rien écrire.
+
+Ce sont des profils **locaux** du mode QA (`?qa=new`), pas des comptes : clés
+`lumenQa…` de l’appareil, aucune écriture serveur, aucun achat possible, profil
+réel intact. Chaque bascule réinstalle le scénario à neuf. « Revenir à mon profil
+réel » en sort. Le Premium simulé et les boutons exigent la capacité
+d’administration ; l’annonce de chapitre garde sa marque « déjà vue » dans le
+profil QA. Ces scénarios ne vérifient donc ni la synchronisation cloud ni
+l’enregistrement serveur d’une victoire du chapitre II.
+
+Tests : `node scripts/qa-scenarios-tests.mjs`,
+`scripts/qa-scenarios-browser-tests.mjs`.
+
+Run `node scripts/expansion-grids-tests.mjs` after touching `scripts/expansion-grids.mjs`, the builder, the similarity thresholds or a file under `scripts/generated/expansion/`. It checks the numbering and the 8,000 identifiers, the difficulty plan of the eight chapters, the lineage cache, and, for every chapter whose ten files are committed: 1,000 grids distinct under symmetry, files identical to what the writer produces, one grid in ten proved again (one solution, proof replay, score, target, seed), a grid rebuilt from its seed, medians rising at every adventure, and that the audit reports a damaged grid. `node scripts/expansion-grids.mjs audit --chapters 3-10` proves all grids (`--deep` compares every pair; long) and stays offline, as do `warm` and `generate`.
+
+Run `node scripts/expansion-catalogue-tests.mjs` after touching a design master under `docs/design/lumen-expansion/`, `scripts/build-expansion-catalogue.mjs` or a file under `content/catalogue/expansion/`. It checks that the committed staged files are exactly what the builder produces, the 8 chapters, 80 adventures and 800 constellations with final identities distinct from every published one, the Premium access rule of Chapter II left unchanged, the match between constellations and the quest identifiers of the candidate grids, a sourced `https` link for every fact, and every drawing: whole coordinates inside the frame, ten reveal steps that each show something, no line before its two stars. Rebuild with `node scripts/build-expansion-catalogue.mjs` (`--check` compares only).
+
+Run `node scripts/expansion-figures-tests.mjs` after touching `src/campaign/expansion-figures.js` or a figures file under `content/catalogue/expansion/`. Over the 800 staged drawings it checks that nothing is returned before the first victory, that each of the ten steps adds something and removes nothing, that a line is never returned without its two stars and that no hidden star leaves the function, that the reveal step is the unbroken run of solved quests, that a projected drawing stays inside its frame at the same place at every step, and that damaged entries are refused.
+
+Run `node scripts/expansion-quests-tests.mjs` after touching `src/campaign/expansion-quests.js` or a staged grids file under `content/generated/expansion/`. It checks that the 8,000 derived identities are unique, in play order and the ones the grid tool wrote; that the compact line of every staged grid gives back the audited grid exactly (regions, solution, family, score, proof); that an empty play file is valid and means « nothing published »; and that damaged lines, incomplete chapters and unaudited grids are refused.
+
+Run `node scripts/expansion-content-tests.mjs` after touching `src/campaign/expansion-content.js`, `content/catalogue/expansion-publication.json` or a staged catalogue file. It proves that the switch is closed (no chapter, no grid, nothing named `expansion-` in the content model), that the eight staged chapters form a whole publication in the shapes of the content model (order, Premium access without product or price, names unique in English and Spanish, celebrations), and that an incomplete publication is refused.
+
+Run `node scripts/chapter-ending-tests.mjs` after touching `src/ui/chapter-ending.js`, `showChapterTransition`, `replayChapterTransition` or the celebration part of `showCelestialVictory` in `src/ui/game-screen.js`, the chapter menu of `src/ui/v2-sky.js`, or a staged `chapter-NN-celebrations.fr.json` (#1265, #1266). It proves that the end of Chapter I keeps its labels and has no theme in the three languages; that a chapter from III plays its scene with its French closing sentence, and the translated catalogue sentence in English and Spanish; that the last chapter ends on the grand finale (no next chapter, nothing to explore, « Revenir à Mon ciel »); that no sentence of a celebration addresses the player formally; that each constellation gives its gesture and each adventure its fresco and line (mastery and unknown ids add nothing); and that the screens are wired to these decisions (replay per chapter, scene waiting for the drawings of its chapter). It then runs itself under the preview loader with the staged chapters published: Chapter II opens Chapter III with its own sentence (not the one of the real sky), Chapter I can still be seen again alone, a published chapter that is followed ends with its scene, the chapter still being played is not announced, and every constellation and adventure of a published chapter has its ending.
+
+Run `node scripts/expansion-drawings-tests.mjs` after touching `src/campaign/expansion-figure-store.js`, the expansion part of `src/ui/astronomical-reference-svg.js` or a staged `chapter-NN-figures.json` (#1266). It proves that a chapter that is not published is never fetched, that a published one is fetched once on the first drawing asked and announced to the listeners, that a failed or malformed fetch leaves nothing behind and is tried again, and that with the switch closed the screens draw nothing of chapters III to X while the real sky is drawn as before. It then runs itself under the preview loader with Chapter III published: nothing is drawn before the chapter arrives, each solved quest adds its stars and lines and only those (the coordinates of a hidden star are absent from the markup at every step, for the ten steps), the stars already shown never move, the part a victory has just revealed is the one animated, the principal star is marked once visible, no reward light is added around these drawings, and the hundred drawings of the chapter render at every step.
+
+Run `node scripts/large-save-tests.mjs` after touching `savedEntries` in `src/persistence/canonical-progress.js`, `hasPackAccess` or `canonicalStartedPacks` in `src/campaign/content.js`, `src/persistence/pending-navigation.js` or `canonicalScopeProgress` in `src/campaign/canonical-quests.js` (#1266). It proves that a store is checked once whatever the number of quests read, and checked again when it is another object, so that an unknown or misplaced quest is still refused; that the adventures a save has started are read once per store; that with nothing pending the navigation view is the profile itself, and that the view of the same pending wins is built once and never touches the profile; and that the indexed scope of an adventure or of a constellation equals the filtered one.
+
+`scripts/expansion-sky-browser-tests.mjs` (Chromium, #1265, #1266) shows chapters III to X in the real page as if they were published, without publishing anything: it runs itself again under `scripts/expansion-published-loader.mjs` with every staged chapter that has audited grids, and serves the page from a server of its own which answers the three files of the publication switch with that preview (`expansionPublicationFiles`). With the fixture backend at 390 x 844 it checks that a player who has finished Chapter II is shown the announcement of Chapter III and reaches its first adventure; that a drawing shows only what three, then ten, solved quests have earned; that the card of a constellation opens with its legend labelled imaginary and gives the focus back when closed; that the chapter menu names the open chapters and the next closed one and replays an ending; that the tenth quest of a constellation, played in QA mode, ends on the gesture of its celebration; and that the page raised no JavaScript error. Run it alone (`LUMEN_CDP_URL` pointing at a Chromium started with `--remote-debugging-port`); it needs no `LUMEN_TEST_URL`.
+
+The same suite covers « Compléter mon ciel » (#1303) with the Real Sky solved and the first quests of the catalogue holding every badge: after Chapter II the scene offers « Explorer », « Compléter mon ciel », « Plus tard » at 390 × 844 and 320 × 568 (all three on screen, 44 px, keyboard Tab then Enter); the choice lands in Chapter I on the adventure and constellation of the first solved quest lacking a badge, « À compléter » pressed and described by its help, the real button highlighted, visible and focused, no welcome help, no badges hint, no board, attempt and progress unchanged; touching the filter removes the help and lists every quest again. It also checks the replay from the chapter list (« Compléter mon ciel » beside « Fermer », nothing recorded, guidance ended on leaving Mon ciel), the case with no badge left (no third choice) and the last chapter (beside « Revenir à Mon ciel »). `chapter-ending-tests.mjs` holds the labels FR/EN/ES, `chapters-tests.mjs` the order and single run of the three buttons, `sky-navigation-tests.mjs` the choice of the target (`firstQuestToPerfect`). Run them after touching `showChapterTransition`, `skyCompletionTarget`, `completeFrom` or the « À compléter » filter.
+
+Run `node scripts/expansion-cards-tests.mjs` after touching `src/campaign/expansion-card-store.js`, `src/ui/expansion-card-dialog.js` or a staged `chapter-NN-cards.<language>.json` (#1266). It proves that every chapter announced in a language holds its 100 whole cards in it and is announced exactly when its file is there, that the 800 French cards carry 198 sourced facts and no legend or little story presented as real, that a translation changes the text only (same Latin name, same kind, same sources); that a chapter that is not published is never fetched and that the game offers no card while the switch is closed; that a published chapter is fetched once, on the first card opened; that a chapter is read in the player's language when it exists in it and in French otherwise; that a failed or malformed fetch leaves nothing behind and is tried again; and that a file is refused whole for a wrong chapter, language, text, kind or an unsourced fact. The card as a player sees it is checked in `scripts/expansion-sky-browser-tests.mjs`.
+
+Run `node scripts/expansion-server-contract-tests.mjs` after touching `scripts/expansion-server-contract.mjs`, the expansion part of `scripts/quest-command-fixtures.mjs`, `scripts/ranking-groups-fixtures.mjs` or `scripts/ranking-reference-fixtures.mjs`, `src/campaign/quest-rewards.js`, `bonusChallengeFor`, or a staged grids file (#1266). With the switch closed it proves that there is no contract to publish and that a migration holding a block would be refused; it then runs itself again under the preview loader and proves one regular row per published quest in play order, the refusal of a quest that leaves the rule (reward, ordinal, adventure, missing quest), a deterministic block that lists no quest and carries the digest of every row, the three answers of `--check` (no block, a different block, two blocks), and that the three literal generators still match the 1,880 quests of chapters I and II. `node scripts/expansion-server-contract.mjs --check` is the check itself. The SQL of the block is exercised on a disposable PostgreSQL, not in this suite: create the three tables as the migrations define them, run the output of `--print` in a transaction, then the output of `--parity`; a second run must stop on the first rule, and a block edited by hand must raise « expansion contracts differ from the catalogue » and insert nothing (done on 9 December 2026 with chapters III and IV previewed, PostgreSQL 17.5: 2,000 rows equal).
+
+Run `node scripts/expansion-published-tests.mjs` after touching `scripts/publish-expansion.mjs`, `src/campaign/catalogue-origin.js`, the expansion part of `src/campaign/canonical-quests.js` or `content.js`, or a staged grids file. It checks that the three files of the switch agree and that closing writes them identically, that a preview extends the current revision without rewriting an earlier one, and then runs itself again under the preview loader to exercise the real game model with every staged chapter published: quest order and count, each grid equal to its audited source, the content model, a chapter entering the map only after the previous one, the chapter announcement, Premium access and started-adventure access, a recorded victory, and a profile of the previous catalogue keeping its origin.
+
+Run `node scripts/chapter-scenes-tests.mjs` after touching `src/ui/chapter-scenes.js`, the themed part of `src/ui/chapter-celebration.js`, the chapter voices of `src/ui/sound.js` or `chapterTransitionDue`. It checks that each of the eight scenes places the hundred constellations once, in the frame, without overlap and at a readable size from a narrow phone to a wide screen; that in a scene the sequence keeps its 24-second clock, plays the constellations in play order and mirrors the decor; that every cue carries the voice of the chapter; that the grand final offers no next chapter and no purchase, and is shown at once under reduced motion; and that the transition rule answers for one chapter on request and closes the game after a chapter marked `finale`. `node scripts/chapters-tests.mjs` keeps proving that the sequence of chapters I and II is unchanged.
+
+Run `node scripts/expansion-celebrations-tests.mjs` after touching `src/campaign/expansion-celebrations.js`, `src/ui/celestial-celebration.js`, the `data-gesture`, `data-fresco` or `data-scene` rules of `src/ui/styles.css`, or a celebrations file under `content/catalogue/expansion/`. It counts the 800 constellation ends, 80 adventure ends and 8 chapter ends, checks that every scene, voice, gesture and fresco named by the data exists in the views, that each new rule needs its marker (so chapters I and II are untouched), that damaged files are refused, and that the reveal forgets its gesture and fresco when it closes.

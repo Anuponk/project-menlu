@@ -1,5 +1,24 @@
 # Verified historical causes
 
+## Release #1062 — historical PR base blocked a reviewed squash
+
+The reviewed head and merged main had identical trees, and all required CI jobs
+passed. GitHub retained the opening base c1914936 while the actual main parent
+was bbd8b7b0; the verifier rejected that legitimate advancement. The new regression
+fails before the fix and permits it only with identical merged/tested trees and
+proof that main contains the historical base and the tested head contains main.
+Wrong parents, divergent or missing ancestry, missing trees and failed jobs stay
+blocked. Windows runs the pure gate tests; disposable Linux publication tests
+still run in CI. No player, Supabase, app or marketing behavior changes.
+
+#974 mobile expansion: the full-list request started at offset 0 after rendering
+the first three entries as a podium, so those entries appeared twice. Regression
+tests fail against the previous controller and pass when expansion starts after
+the cached podium. Collapsing/reopening keeps loaded pages without new reads;
+real-DOM mobile coverage retains personal highlighting and three podium colors.
+The concurrent owner decision changes general rankings to adventure-only and
+20/50/30; that is a product evolution, separate from the duplicated-row defect.
+
 Analytics #708, reproduced at `d4d914b`: the collector permission defaults off
 and the UI supplies no provider, so a successful empty RPC was rendered as zero
 player activity. Receipt-only activity is independent evidence. Node regressions
@@ -311,3 +330,116 @@ minimale de 65 % pour toute la carte, dues à l’animation de navigation de
 (réserve de 140 px pour 143 px de contenu). Le bilan change sur place et réserve
 une ligne de rang personnel dès le chargement. Le test vérifie l’ancrage et
 l’opacité à 360×640 et 390×844.
+
+### #801 — profil Chrome historique bloqué après #802
+
+Diagnostic +665 : `guest_reconciliation` refusait à chaque connexion un profil
+invité sans propriétaire dont `shards` et `daily` divergeaient du Wallet vérifié.
+Contrairement à la branche propriétaire, cette branche n’essayait jamais
+`lumen_reconcile_acquisitions`. Régression reproduite par
+`guest-account-hydration-tests.mjs` (rouge sur `208cb61`). La branche invitée
+utilise désormais cette RPC serveur, qui conserve le Wallet. Leçon : un garde
+de sécurité sans voie de reprise devient un blocage permanent.
+
+### #820 — boutons d’un nouveau calque bloqués pendant l’apprentissage
+
+Le test Chrome du verdict de lien a montré que `handleLearningTap` (capture)
+bloque les clics hors de sa liste blanche pendant la quête 1. Tout nouveau
+calque plein écran doit y être ajouté (`#authLinkResult`, `#pwaWelcome`).
+Récidive le 20/11/2026 avec l'écran `#passwordRecovery` : même un bouton neuf
+n'y recevait aucun clic. Ajouté à la liste ; garde statique dans
+`auth-link-recovery-tests.mjs`.
+
+### #820 — lien natif reçu par une fenêtre Lumen déjà ouverte
+
+Recette du 20/11 après #869 : le lien de réinitialisation menait à l'écran
+habituel. Reproduit avec le vrai SDK (réseau Supabase simulé) : un passage de
+`/` à `/#access_token=…&type=recovery` dans le même document n'est lu ni par
+`bootAuthLink` ni par le SDK. Un chargement complet fonctionnait. Correctif :
+rechargement sur `hashchange` portant un résultat d'authentification.
+
+### #847 — joueur connecté bloqué hors ligne
+
+Reproduit sur `0516c42` (`offline-network-browser-tests.mjs`, rouge) : après une
+hydratation vérifiée, la preuve hors ligne n'était jamais écrite ; elle l'était
+avant #807 par le chemin de dépense d'indice. Mode avion → « Tu es hors ligne »
+indéfiniment. Corrigé à l'hydratation, plus le cas d'un serveur injoignable
+alors que `navigator.onLine` reste vrai.
+
+### #851 — record personnel hors podium
+
+`ranking_begin` refuse un essai commencé moins de 15 min après le précédent
+essai éligible. L'ancien reset ouvrait un nouvel essai (`-reset-N`) avec un
+chrono neuf : le 0:54 après reset était légitimement non classé. Le bilan
+l'attribuait toujours au délai, même pour un essai non qualifiant. Décision du
+20/11/2026 : le reset conserve l'essai (#36).
+
+### #828 — message « solveur explicable » sur la quête 23
+
+Le catalogue est valide (audit : 880 quêtes résolues par les indices). Une
+grille complète dont la victoire était différée pendant la restauration Auth
+partait au solveur, qui n'a plus rien à déduire. L'indice valide désormais la
+victoire et la fin de la restauration la relance.
+
+### #864 — « Article déjà possédé » sur un compte Lumen neuf
+
+Un produit non consommable Google Play appartient au **compte Google Play** de
+l'appareil, pas au compte Lumen. Constat en lecture seule (20/11/2026) :
+`real-adventure-03` est enregistré au registre pour un compte Lumen antérieur
+(`owned_elsewhere` pour tout autre compte) ; `real-adventure-02` a été payé le
+19/11 à 05:04 UTC, avant la liaison `obfuscatedExternalAccountId` (migration
+appliquée à 10:41 UTC), et reste donc `purchase_account_unverified` : le serveur
+ne devine jamais son propriétaire. Le client ouvrait pourtant la feuille Play
+(refus `ITEM_ALREADY_OWNED`) et la restauration résumait les deux refus en un
+message vague. Correctif : `findOwnedPlayPurchase` lit `listPurchases()` avant et
+après la feuille, fait vérifier le jeton pour le seul compte Lumen connecté et
+`playOwnershipMessage` explique chaque cas. Aucun transfert entre comptes Lumen.
+
+**Suite #878 (recette 20/11/2026)** : avec quatre achats détenus par le même
+compte Google Play, la restauration manuelle concaténait quatre longues phrases
+(`.join(' ')`), et `real_sky_all`, remboursé sans révocation, était présenté
+comme « rattaché à un autre compte » parce que `verify()` testait le
+propriétaire avant l'état `refunded`. Correctif : `playOwnershipSummary` groupe
+par état ; l'Edge répond `not_paid` pour un jeton remboursé d'un autre compte,
+sans écriture ni accusé de réception.
+
+### #994 — Appuis Android lents ou sans effet (24/11/2026)
+
+Symptôme : sur Android, un deuxième appui sur une case paraissait ignoré ou
+effaçait la croix. Cause prouvée par `tap-jitter-browser-tests.mjs` (vrais
+événements tactiles CDP) : tout déplacement > 8 px, même à l'intérieur de la case
+de départ, transformait l'appui en glissé ; le clic natif était supprimé et le
+mode effacement retirait la croix (1 → 0) au lieu de poser le Gardien ; sur un
+Gardien, rien ne se passait. Avec 11 px de roulis sur une case de 53 px, la
+séquence attendue [1, 2, 0] donnait [1, 0, 1]. Correctif : le glissé ne commence
+qu'une fois sorti de la case de départ (aucune temporisation). Latence mesurée
+appui → rendu : 20–45 ms en émulation (pas de délai intrinsèque). Les blocages
+pendant un conflit guidé actif restent voulus (#533) ; validation sur appareil
+Android réel à faire en recette.
+
+
+## #1056 / #1057 / #1064 - Native seasonal event source
+
+At 360×640, appending the full seasonal celebration to the victory heading
+added 56 px of scroll in FR/EN/ES. Keep the event name in the short heading and
+the celebration in its tooltip. verifySeasonalVictory compares themed and
+ordinary results with the same pinned grid and one begin/finish; it fails on
+the long-heading implementation before the fix. A success glyph also grew the
+heading line box from 28 to 32 px on Windows Chrome; using only the event name
+keeps the same 17 px general-board overflow as the ordinary result in FR/EN/ES.
+
+Seasonal labels must refresh only seasonal message keys: a full translation pass after daily discovery overwrites the computed already-played state with fallback copy. The daily browser journey reproduces this and remains the regression. The daily browser cloud fixture now persists CAS payloads and returns their real digest, matching the server contract; immutable mock profiles caused a background full re-read during the no-rehydration handoff assertion. Production cloud persistence was not changed.
+
+## #1241 — « Revoir l’accueil de Mon ciel » nommait la prochaine quête sans y aller (11/12/2026)
+
+Symptôme (recette propriétaire, Pixel) : depuis une autre aventure, la relecture de
+l'accueil restait hors du contexte de la prochaine quête (« Les Abysses », quête 5) ;
+son vrai bouton n'était pas à l'écran. Cause prouvée par
+`v2-sky-guide-browser-tests.mjs` (scénario 3b, en échec avant correctif : aventure
+affichée `base-real-sky` au lieu de `imaginary-adventure-10`) : `replaySkyGuide`
+positionnait Mon ciel sur la constellation de la **première** quête de la campagne,
+alors que l'aide vise la prochaine quête à jouer. L'aide n'étant dessinée que dans la
+fiche de sa constellation, elle n'apparaissait que si le joueur y retournait lui-même.
+Correctif : la relecture lit la cible de l'aide (`currentSkyGuide`) et positionne Mon
+ciel sur sa constellation (`v2-sky.js::showConstellation`), puis donne le focus au vrai
+bouton. Navigation seule : aucune grille ouverte, aucune tentative créée.

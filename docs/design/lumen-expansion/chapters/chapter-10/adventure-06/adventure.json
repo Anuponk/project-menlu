@@ -1,0 +1,23 @@
+{
+  "title": "Le Chaos",
+  "identity": "Ambre incandescent sur or terne, contours ouverts plutôt que bris jetés au hasard. La composition s’organise autour d’un désaccord précis : deux trajectoires s’écartent, un nœud refuse de lâcher ou une symétrie se rompt. La dernière image laisse déjà entrevoir un ordre qu’on n’avait pas prévu.",
+  "colors": [
+    "#FFD583",
+    "#F2A35B"
+  ],
+  "constellations": [
+    "C10-A06-K01",
+    "C10-A06-K02",
+    "C10-A06-K03",
+    "C10-A06-K04",
+    "C10-A06-K05",
+    "C10-A06-K06",
+    "C10-A06-K07",
+    "C10-A06-K08",
+    "C10-A06-K09",
+    "C10-A06-K10"
+  ],
+  "id": "C10-A06",
+  "order": 6,
+  "playOrder": 6
+}

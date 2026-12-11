@@ -99,13 +99,18 @@ Description longue (maximum Console 4 000 caractères) :
 > Avec son univers de lumière et ses règles accessibles, Lumen invite à
 > prendre le temps de réfléchir, seul ou en famille.
 >
-> Découvre gratuitement les 100 premières quêtes de Lumen, sans publicité.
+> LUMEN Gratuit — Jouez chaque jour. Les 100 premières quêtes, le Défi du jour,
+> les duels entre amis et les badges sont gratuits, sans publicité.
+>
+> LUMEN Premium — Jouez sans limites. Un achat unique, sans abonnement : tout
+> le ciel principal, aucune limite quotidienne de quêtes, des statistiques
+> avancées, les anciens défis à rejouer et la création de cercles privés.
 
-La dernière phrase reprend les 100 quêtes gratuites de l'Aventure 1 décidées
-le 4 novembre (#170). La TWA affiche les tarifs localisés de Google Play
-pour les aventures 2 à 9 et « Tout le vrai ciel ». Après un achat unitaire,
-l’offre globale est masquée. Le seuil historique de déblocage côté serveur
-est indépendant du montant facturé par Play.
+Mise à jour #1030 (27/11/2026) : la fiche décrit l'offre Gratuit / Premium. La
+TWA affiche le prix localisé Google Play du produit `lumen_premium` ; les ventes
+d'aventures à l'unité et de « Tout le vrai ciel » sont arrêtées (produits
+conservés dans la Console pour les restaurations et remboursements). Description
+courte inchangée.
 Les droits acquis des joueurs restent protégés.
 Avant soumission, accorder la fiche aux fonctions réellement actives et au prix
 localisé fourni par le canal de paiement. Play Billing, droits serveur et
@@ -249,6 +254,135 @@ migration et organiser le traitement des tâches restantes avant de réactiver
 le parcours. Le polling couvre les remboursements connus du registre et
 sert de filet de sécurité pour RTDN.
 
+### Recette du wrapper 1.0.1 (2) et réactivation (#833, PR #837)
+
+Le 19 novembre 2026, le propriétaire a autorisé l'ouverture Web après la
+recette USB positive de 1.0.1 (2), avant la fin de la recette serveur en
+conditions réelles. Le premier passage du cron de remboursements et la
+recette d'un achat de licence sans débit, avec liaison, acknowledgement et
+RTDN, restent à documenter. Aucun AAB ni paiement réel dans ce déploiement.
+Pour suspendre les nouveaux achats, republier le Web avec
+`PLAY_CHECKOUT_AVAILABLE=false`. La restauration reste disponible.
+
+
+Le code 2 inclut le module natif #837. Le site reconnaît la TWA via le
+referrer Android, son marqueur de session ou le marqueur natif, puis accepte
+aussi un service Digital Goods résolu comme preuve de contexte Play. La carte
+ne bascule jamais sur Stripe dans ce contexte. Sur Chrome Android hors TWA,
+la présence de `getDigitalGoodsService` sans service résolu laisse Stripe suivre
+sa propre éligibilité.
+
+1. Depuis la piste interne, ouvrir Lumen 1.0.1 (2) sur un vrai appareil, relever
+   la version Android, le navigateur hôte et le SHA web. Sans payer, ouvrir une
+   aventure et vérifier la restauration, puis lire `checkout_readiness` dans
+   la console Chrome distante (filtre `[Lumen Play billing]`). Pendant la
+   suspension, attendre `salesEnabled: false`, un service résolu et une
+   réponse exacte à `lumen_internal_bound_checkout_v1`. Vérifier les prix de
+   chaque référence utilisée ainsi que `paymentSupported: true`. Avec zéro
+   prix valide, le contrôle Payment Request pour un produit ne s'exécute pas.
+2. Avant d'ouvrir les ventes publiques, vérifier l'Edge déployée, les RPC et la
+   configuration Google décrites dans ce runbook. Contrôler les réponses
+   HTTP des deux modes cron et la livraison authentifiée RTDN (test Pub/Sub).
+   Une exécution réussie par pg_cron peut seulement confirmer l'envoi du POST.
+3. En environnement de recette Play isolé, avec l'activation réservée à cet
+   environnement, utiliser le wrapper installé et les moyens de test de
+   licence Google. Avant tout paiement, le consentement est visible et
+   décoché. Sans consentement, aucune feuille ne s'ouvre. Avec consentement,
+   vérifier le produit et le prix dans la feuille, puis annuler. Pour valider
+   la chaîne serveur par la suite, utiliser uniquement le moyen de test Google
+   sans débit. Contrôler la vérification du token auprès de Google, la liaison
+   au compte signé, le refus sur un autre compte, l'accusé de réception et le
+   droit relu par le client. Rejouer la notification et la restauration sur un
+   second appareil, puis vérifier le remboursement de test et le retrait du
+   droit sans perte de progression. Attendre un seul reçu et aucune attribution
+   en double.
+   **Activation réservée au testeur (#833).** Les ventes publiques ont été
+   ouvertes le 19/11/2026 (#843). Si `PLAY_CHECKOUT_AVAILABLE` est refermé
+   (incident, nouvelle version), la recette reste possible sans rouvrir les
+   ventes : accorder la capacité `play_test_checkout` au seul compte Lumen de
+   recette, de préférence avec une expiration :
+
+   ```sql
+   insert into lumen.internal_capabilities(user_id,capability,source,expires_at)
+   values ('<uuid-du-compte-de-recette>','play_test_checkout','manual',now()+interval '2 days')
+   on conflict (user_id,capability) do update set expires_at=excluded.expires_at;
+   -- Retrait après la recette :
+   delete from lumen.internal_capabilities where user_id='<uuid>' and capability='play_test_checkout';
+   ```
+
+   Recharger Lumen après l'octroi. La console `checkout_readiness` affiche
+   alors `testCheckout: true`. Les autres comptes voient toujours la suspension.
+   La capacité n'accorde aucun droit : chaque jeton suit la même vérification.
+   Le compte Google de l'appareil doit être déclaré testeur de licence pour
+   obtenir un achat de test sans débit. Sinon, la feuille Play facture réellement.
+
+   **Sonde avant activation (#833).** Un achat de test de licence n'appelle
+   jamais `orders.get`. Avant la première vente réelle, appeler la sonde en
+   lecture seule (aucun achat, aucune écriture, aucun jeton renvoyé) :
+
+   ```sh
+   curl -s -X POST "$SUPABASE_URL/functions/v1/lumen-play-purchase" \
+     -H 'content-type: application/json' -H "x-lumen-cron: $LUMEN_PLAY_CRON_SECRET" \
+     -d '{"mode":"readiness"}'
+   ```
+
+   La réponse attendue est `ready: true`, avec `googleAuth: true`, `products`
+   et `orders` à 400 ou 404, `voided: 200`, `ledger: true` et
+   `rtdnConfigured: true`. Une valeur 401 ou 403 signale une permission Play
+   Console manquante : « Afficher les données financières » pour `orders`,
+   accès à l'application pour `products`. La sonde nécessite le déploiement de
+   l'Edge Function de cette PR.
+4. Une fois ces contrôles validés, ouvrir les ventes dans
+   `src/persistence/play-billing.js` via `PLAY_CHECKOUT_AVAILABLE` et publier
+   le Web. L'AAB 1.0.1 (2) suffit si l'installation renvoie le marqueur attendu
+   et accepte Payment Request. Si le binaire installé ne contient pas le pont
+   natif #837, il faut installer une version qui le contient ou publier un AAB
+   corrigé avec un nouveau code. Une sonde en échec ou un prix manquant appelle
+   d'abord un diagnostic du service, de Chrome et du catalogue Play.
+
+Pendant la suspension, « Restaurer mes achats » (pied de la boutique, #863) reste disponible
+pour les joueurs connectés. Le message de suspension désigne le commutateur
+de vente. `binding_probe_unsupported` désigne un marqueur absent ou inattendu,
+`binding_probe_failed` un rejet ou délai dépassé de la requête de sonde,
+`payment_unsupported` l'impossibilité de confirmer Payment Request et
+`account_binding_unavailable` une préparation de compte refusée ou indisponible.
+`client_app_unavailable` (#962) : Chrome n'atteint plus le service de délégation de
+l'app (`OperationError: clientAppUnavailable`, journal Chrome « Unable to execute
+getDetails »). Observé le 22/11/2026 après une réinstallation par le Play Store :
+aucun prix, aucune connexion au `BillingDelegationService`. Fermer complètement
+Lumen et Chrome puis rouvrir Lumen rétablit le lien ; l'offre affiche cette consigne.
+Les états de diagnostic sont éphémères et ne contiennent ni compte, ni jeton,
+ni détail brut du fournisseur.
+
+### Article déjà possédé et comptes Lumen multiples (#864)
+
+Un achat Google Play non consommable reste détenu par le **compte Google Play**
+du téléphone, quel que soit le compte Lumen connecté. Avant d'ouvrir la feuille
+Play (et après une feuille fermée en erreur ou annulée), Lumen lit
+`listPurchases()` pour le SKU choisi et fait vérifier ce jeton par
+`lumen-play-purchase` **pour le compte Lumen connecté seulement** :
+
+| Réponse serveur | Affichage | Action du joueur |
+|---|---|---|
+| `paid` | « Achat confirmé » après relecture des droits | aucune |
+| `owned_elsewhere` | achat rattaché à un autre compte Lumen | se reconnecter au compte Lumen d'origine |
+| `account_unverified` | achat Play non rattaché à un compte vérifiable (achats antérieurs à la liaison du 19/11/2026) | contacter l'assistance |
+| `not_paid` | achat annulé ou remboursé, y compris quand un autre compte Lumen le détenait (#878) | aucune : il ne donne plus accès |
+
+La restauration manuelle regroupe les achats par état, une seule consigne par
+état, en commençant par l'aventure de l'offre ouverte (#878).
+
+Jamais de nouvelle feuille de paiement pour un SKU détenu, jamais de transfert
+entre comptes Lumen. Rattachement d'un achat **réel** non lié : vérifier la
+commande dans Play Console puis l'ajouter à `LUMEN_PLAY_RECOVERY_ORDERS`
+(commande → UUID Auth) ; ce secours ne s'applique pas aux achats de test.
+**Campagnes de recette multi-comptes** : utiliser un compte Google Play testeur
+par compte Lumen, ou rembourser **et révoquer** la commande de test dans Play
+Console (Gestion des commandes) avant de rejouer un SKU. Rembourser **sans**
+révoquer laisse le SKU détenu par le compte Google Play (cas de `real_sky_all`
+le 19/11/2026). Ne jamais révoquer une
+commande réelle ni modifier un droit pour débloquer un test.
+
 ### Notifications Google Play (RTDN)
 
 Appliquer `20261119095750_play_account_bindings_729.sql` après les migrations
@@ -289,6 +423,28 @@ remboursement reçu avant son reçu sera réessayé. Un achat dépourvu de
 liaison vérifiée peut nécessiter un rapprochement privé. Le registre
 rejette une réactivation après remboursement.
 
+#962 : un achat payé sans compte vérifié reste à traiter dans Pub/Sub. Pour un
+achat historique sans liaison, seule la correspondance opérateur
+`LUMEN_PLAY_RECOVERY_ORDERS` permet à RTDN de poursuivre après vérification du
+règlement, de l'identité de la commande, du jeton et du SKU auprès de Google.
+Vérifier la rétention, l'abonnement de récupération du topic d'échec et l'âge
+du plus ancien message avant de livrer cette version Edge. La catégorie
+`owner_unverified` est une demande de rapprochement. Les catégories
+`provider_pending` et `refund_receipt_pending` décrivent des traitements
+différés. Le journal n'inclut que des raisons prédéfinies et, après
+authentification du push, une empreinte de l'identifiant de livraison Pub/Sub.
+L'empreinte déduplique les redélivraisons dans les compteurs.
+
+Le 22 novembre 2026, la version Edge 10 (#975) a attribué les 503 RTDN observés
+depuis le 21/11 à 11 h 06 UTC à une seule cause : `refund_receipt_pending`.
+Google redélivrait toutes les 7 à 10 minutes une annulation pour un achat
+jamais enregistré dans le registre Lumen. Rien n'avait été accordé.
+
+Désormais, sans reçu, la livraison n'est close (204, raison journalisée
+`refund_without_receipt`) que si `orders.get` confirme que cette commande, avec
+ce jeton, est `REFUNDED` ou `CANCELED`. Un contrôle d'achat ultérieur
+n'accorderait alors rien. Dans tous les autres cas (commande en attente,
+introuvable, autre jeton, erreur Google), la notification reste redélivrable.
 [Configurer RTDN](https://developer.android.com/google/play/billing/getting-ready#configure-rtdn).
 [Authentifier l'abonnement push](https://docs.cloud.google.com/pubsub/docs/authenticate-push-subscriptions).
 
@@ -541,3 +697,110 @@ Références officielles consultées le 18/11/2026 :
 [TWA Billing et vérification serveur](https://developer.chrome.com/docs/android/trusted-web-activity/receive-payments-play-billing),
 [produits, options, activation et régions](https://support.google.com/googleplay/android-developer/answer/16430488),
 [testeurs de licence](https://support.google.com/googleplay/android-developer/answer/6062777).
+
+## Accès à la revue Google Play (#796)
+
+Après application autorisée de la migration, préparer un compte joueur dédié
+avec ses droits d’Aventure habituels. Vérifier qu’il se connecte avec une
+adresse et un mot de passe réutilisables. Un opérateur PostgreSQL ajoute un
+événement dans le schéma privé, avec l’UUID Auth vérifié dans l’environnement
+cible et une échéance couvrant la période de revue.
+
+```sql
+insert into lumen_commands.play_review_access_events(user_id, action, expires_at)
+values ('<AUTH_USER_UUID>'::uuid, 'grant', '<EXPIRY_UTC>'::timestamptz);
+```
+
+Après la revue, l’opérateur ajoute un événement de révocation. Les droits
+d’Aventure et les parties légitimes restent disponibles selon les règles
+habituelles. Garder les valeurs réelles et l’historique dans l’environnement
+privé.
+
+```sql
+insert into lumen_commands.play_review_access_events(user_id, action)
+values ('<AUTH_USER_UUID>'::uuid, 'revoke');
+```
+
+Dans Play Console, ouvrir **App content → Sign-in details** et remplir les
+champs privés avec le compte vérifié. Les consignes sont à fournir en anglais.
+Voir [les exigences Google Play pour les comptes de revue](https://support.google.com/googleplay/android-developer/answer/15748846?hl=en)
+et [les étapes Play Console](https://support.google.com/googleplay/android-developer/answer/9859455?hl=en).
+
+> Open LUMEN while connected to the internet. On the welcome screen select
+> “J’ai déjà joué — Retrouver ma progression” to sign in, or use the account menu. Sign in with the
+> email and password supplied in this form. Open “Mon ciel”, choose an
+> Adventure, then a constellation and a quest. “Mode revue Play” confirms
+> that direct quest selection is available for this review account. Return
+> to “Mon ciel” to choose another quest or select “Reprendre” to continue
+> an attempt you started on this device. Play the first quest for the
+> tutorial, or choose a later quest to inspect its board, help and results.
+> The account already has Adventure access. No purchase is needed for
+> the review. In ordinary play, quests unlock through progression.
+
+Vérifier ces étapes sur une installation Play avec la
+[checklist Android](TESTING.md#recette-du-compte-de-revue-play-796).
+
+## Mises à jour natives Android (#845)
+
+La TWA affiche le site dans le navigateur. Le service worker gère la version
+web. Le lanceur Android utilise [Play In-App Updates](https://developer.android.com/guide/playcore/in-app-updates/kotlin-java)
+2.1.0 pour interroger Google Play pour le paquet installé, le compte Play et
+l’appareil concernés. Le composant public du lanceur et ses App Links sont
+conservés par un alias Android. La délégation Digital Goods reste dans le
+service Billing existant.
+
+Depuis l’icône Lumen, la vérification se fait avant l’ouverture du navigateur,
+sur une tâche Android neuve et uniquement si Google Play est l’installateur.
+Les reprises, les autres tâches Lumen actives et les liens profonds, notamment
+les retours OAuth, passent par le parcours habituel d’Android Browser Helper.
+Cette limite préserve une partie ou un paiement déjà en cours. Le lanceur
+impose un délai maximum de deux secondes à la vérification. Sans réseau
+validé, il laisse démarrer la TWA immédiatement.
+
+- **Recommandée.** Si Play propose un versionCode supérieur, « Mettre à jour »
+  ouvre le parcours flexible. Le téléchargement peut continuer pendant le jeu.
+  « Installer » est proposé au prochain démarrage à froid où Play confirme le
+  téléchargement. « Plus tard » reporte l’invitation de 24 h pour cette version.
+  Un refus dans la feuille Google Play masque l’offre pour ce versionCode.
+- **Obligatoire.** La politique publique [android-update-policy.json](../src/android-update-policy.json)
+  fixe le `minimumVersionCode` Android, initialement **2**. Seul un démarrage
+  à froid avec un code installé inférieur et une version admissible confirmée
+  par Play qui atteint ce minimum est bloqué. L’utilisateur peut lancer le
+  parcours immédiat ou quitter. Après annulation, il peut ouvrir la fiche Play
+  sans relance automatique de la feuille. Un flux immédiat déjà engagé peut
+  reprendre au prochain démarrage sûr si la version reste incompatible.
+- **Repli.** Si Play confirme l’offre mais que le flux intégré est indisponible,
+  le bouton ouvre la fiche du paquet dans Google Play, avec lien HTTPS de
+  secours. Si la politique confirme l’incompatibilité mais que Play ne répond
+  pas, l’accès reste possible et la fiche peut être proposée sans promesse de
+  disponibilité. Si la piste n’a pas encore reçu de version compatible, le
+  lanceur laisse ouvrir Lumen. Sans politique valide, le minimum embarqué 2
+  s’applique, sans réutiliser une ancienne politique distante.
+
+### Préparer et recetter la diffusion
+
+1. Le code **2 / 1.0.1** ne contient pas cette fonctionnalité. Construire un
+   **nouvel AAB signé**, avec un `versionCode` strictement supérieur au dernier
+   code utilisé dans Play Console, puis le publier sur la piste retenue. Le
+   passage initial depuis le code 2 se fait via Google Play. Pour la recette,
+   installer un **premier** code qui contient #845, puis proposer un
+   **second** code supérieur sur Play. Vérifier la signature de l’application
+   et le paquet `com.nopuna.lumen` sur les deux versions. Voir
+   [les prérequis de test Google Play](https://developer.android.com/guide/playcore/in-app-updates/test).
+2. Répéter sur un compte de piste **interne** et un compte de piste **fermée**,
+   avec leurs inscriptions réelles et un compte témoin non éligible à la
+   nouvelle offre. Vérifier sur le téléphone que Play la propose avant de
+   conclure sur le wrapper. Le partage interne peut accélérer un essai du
+   flux, mais la recette des pistes utilise leurs inscriptions réelles.
+3. N’augmenter le minimum qu’après avoir confirmé que toutes les pistes et
+   populations visées disposent d’un paquet compatible. Déployer uniquement
+   le changement de politique web et vérifier sa valeur via HTTPS sur
+   `/src/android-update-policy.json` avec le SHA de publication. Restaurer le
+   minimum précédent pour lever le blocage lors du prochain démarrage connecté.
+   Les déploiements web ordinaires ne changent ni ce seuil ni le code Android.
+4. Exécuter [la matrice Android](TESTING.md#recette-google-play-845). Pour le
+   support, relever le tag Logcat `LumenPlayUpdate` avec
+   `adb logcat -d -s LumenPlayUpdate:I`. Les lignes contiennent l’événement,
+   les codes installé/minimal/proposé et des états structurels pour Play et
+   la politique. Ce journal local exclut identifiants, jetons, URLs de session,
+   données de jeu et achats. Le code proposé vaut 0 en l’absence d’offre.

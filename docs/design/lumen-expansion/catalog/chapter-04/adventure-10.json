@@ -1,0 +1,210 @@
+{
+  "title": "Bals et danses",
+  "identity": "Rose de joue après la polka et bleu de lampion. La musique se lit dans ce qu'elle met en mouvement : étoffes, pas comptés, rubans, planchers. Aucune silhouette de danseur célèbre, seulement des objets qui tournent encore un peu après la dernière mesure.",
+  "colors": [
+    "#FF9DB8",
+    "#A8B6FF"
+  ],
+  "constellations": [
+    {
+      "name": "Le Chausson de pointe",
+      "latin": "Calceolus Apicis",
+      "summary": "Un chausson dressé sur sa pointe qui attend le premier accord.",
+      "visual": "Chausson de danse vertical en équilibre sur la pointe, rubans croisés sur la cheville, un ruban libre à droite et un éclat près du sol.",
+      "region": "La Salle des Nuits longues · parquet des Équilibres (imaginaire)",
+      "star": "Pointe-Tenue",
+      "legend": "Le chausson gauche de la petite Ilse avait disparu la veille du gala. On le retrouva debout au milieu de la scène, tout seul, en équilibre sur sa pointe. Il refusait de retomber. Les machinistes soufflèrent dessus, le régisseur tapa du pied : rien. Alors Ilse enfila le droit et vint se placer à côté de lui, sur une jambe. Ils tinrent ensemble huit mesures. À la neuvième, le chausson se laissa enfin chausser. Il avait seulement voulu savoir ce que cela faisait, de danser sans personne.",
+      "trivia": "Sur ce parquet imaginaire, un chausson qui tient debout tout seul porte bonheur à la troupe. On le contourne sans le toucher, comme une flaque où se reflète la lune.",
+      "anecdote": "Anecdote imaginaire : le chausson droit, depuis, réclame lui aussi sa minute de solo.",
+      "alt": "Chausson de danse vertical en équilibre sur la pointe, rubans croisés sur la cheville, un ruban libre à droite et un éclat près du sol.",
+      "paths": "M40 90 L46 90 Q56 72 60 54 Q64 38 60 26 Q52 20 44 26 Q42 42 40 58 Q36 76 40 90 Z M44 26 Q52 33 60 26 M46 24 L44 4 M58 24 L60 4 M44 18 L60 10 M58 18 L44 10 M60 10 Q78 8 82 22 Q84 34 74 38 M18 90 L72 90 M76 68 L81 74 L76 80 L71 74 Z",
+      "focus": [
+        40,
+        90
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Les Pas de la valse",
+      "latin": "Vestigia Valsae",
+      "summary": "Six empreintes et quatre flèches : le plan d'un tour complet.",
+      "visual": "Schéma de pas en carré : six empreintes en losange aux angles, quatre flèches qui tournent dans le sens des aiguilles et un petit losange au centre.",
+      "region": "La Salle des Nuits longues · salon des Trois Temps (imaginaire)",
+      "star": "Un-Deux-Trois",
+      "legend": "Le maître de danse en avait assez de répéter. Il prit un pot de peinture blanche et dessina les pas de la valse directement sur le plancher, avec des flèches. Ses élèves suivirent le tracé toute la nuit. Au matin, le tracé avait tourné d'un quart : les empreintes s'étaient déplacées avec les danseurs. Le maître recommença, la peinture tourna encore. Il comprit qu'une valse ne se laisse pas fixer au sol. Il jeta le pinceau, tendit la main à la concierge et lui apprit les pas à l'ancienne, en comptant.",
+      "trivia": "Dans le salon imaginaire des Trois Temps, les horloges ne sonnent que trois coups. On y arrive donc toujours à l'heure, pourvu qu'on entre en tournant.",
+      "anecdote": "Anecdote imaginaire : la sixième empreinte appartient à quelqu'un qui ne savait pas danser et qui est resté.",
+      "alt": "Schéma de pas en carré : six empreintes en losange aux angles, quatre flèches qui tournent dans le sens des aiguilles et un petit losange au centre.",
+      "paths": "M22 71 L27 80 L22 89 L17 80 Z M36 71 L41 80 L36 89 L31 80 Z M26 15 L31 24 L26 33 L21 24 Z M64 15 L69 24 L64 33 L59 24 Z M78 15 L83 24 L78 33 L73 24 Z M74 71 L79 80 L74 89 L69 80 Z M28 66 L28 40 M28 40 L24 46 M28 40 L32 46 M36 24 L54 24 M54 24 L48 20 M54 24 L48 28 M72 38 L72 64 M72 64 L68 58 M72 64 L76 58 M64 80 L46 80 M46 80 L52 76 M46 80 L52 84 M50 46 L55 52 L50 58 L45 52 Z",
+      "focus": [
+        50,
+        46
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Tutu en toupie",
+      "latin": "Tutulus Turbinatus",
+      "summary": "Un tutu qui continue de tourner quand la danseuse s'arrête.",
+      "visual": "Disque de tulle ovale à deux épaisseurs, petit corsage à bretelles au-dessus, pointe effilée dessous comme une toupie et deux arcs de rotation.",
+      "region": "La Salle des Nuits longues · coulisse des Pirouettes (imaginaire)",
+      "star": "Axe-de-Tulle",
+      "legend": "La costumière avait cousu trente-deux épaisseurs de tulle, une de trop. Au premier tour, le tutu prit de la vitesse. Au deuxième, il se détacha de la danseuse et fila tout seul vers l'orchestre, en ronflant comme une toupie. Il traversa les violons, souleva les partitions, fit un salut au timbalier et revint se poser exactement où il était parti. Le public crut que c'était prévu. On garda le numéro. La danseuse, désormais, se contente de le lancer, et salue pendant qu'il travaille.",
+      "trivia": "Dans la coulisse imaginaire des Pirouettes, on compte les tours d'un tutu au bruit qu'il fait. À partir de trente, il siffle ; à quarante, il réclame une pause.",
+      "anecdote": "Anecdote imaginaire : la trente-deuxième épaisseur a été retirée, puis remise, à la demande générale.",
+      "alt": "Disque de tulle ovale à deux épaisseurs, petit corsage à bretelles au-dessus, pointe effilée dessous comme une toupie et deux arcs de rotation.",
+      "paths": "M6 50 Q50 28 94 50 Q50 72 6 50 Z M14 54 Q50 82 86 54 M42 41 L44 22 L56 22 L58 41 M44 22 L50 13 L56 22 M46 62 L50 94 L54 62 M2 72 Q12 86 30 88 M98 72 Q88 86 70 88",
+      "focus": [
+        50,
+        94
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Carnet de bal",
+      "latin": "Libellus Saltationum",
+      "summary": "Un petit carnet où toutes les danses sont déjà promises, sauf une.",
+      "visual": "Carnet rectangulaire incliné à dos marqué, quatre lignes d'écriture, cordon qui part du coin supérieur et petit crayon suspendu à droite.",
+      "region": "La Salle des Nuits longues · vestiaire des Promesses (imaginaire)",
+      "star": "Ligne-Vide",
+      "legend": "Dans le carnet de bal de mademoiselle Aube, chaque ligne portait un nom : la polka pour le notaire, le quadrille pour le cousin, la mazurka pour un lieutenant qui marchait sur les pieds. Seule la dernière valse restait blanche. Elle la gardait pour quelqu'un qui ne viendrait peut-être pas. À minuit, l'orchestre attaqua. Personne ne se présenta. Alors elle écrivit son propre nom sur la ligne et dansa seule, les yeux fermés, au milieu de la piste. Ce fut, de l'avis général, la plus belle valse de la soirée.",
+      "trivia": "Au vestiaire imaginaire des Promesses, un carnet rempli jusqu'en bas se rend à l'entrée. On vous en donne un neuf, plus petit, avec une seule ligne.",
+      "anecdote": "Anecdote imaginaire : le crayon est si court qu'on ne peut y écrire que des prénoms.",
+      "alt": "Carnet rectangulaire incliné à dos marqué, quatre lignes d'écriture, cordon qui part du coin supérieur et petit crayon suspendu à droite.",
+      "paths": "M22 24 L62 14 L76 72 L36 82 Z M29 22 L43 80 M40 33 L61 28 M42 43 L63 38 M45 53 L66 48 M47 63 L68 58 M62 14 Q88 8 88 32 L86 58 M83 58 L89 58 L88 84 L86 92 L84 84 Z M22 24 Q10 18 14 8 Q24 4 27 22",
+      "focus": [
+        86,
+        92
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Guirlande des lampions",
+      "latin": "Sertum Lampadum",
+      "summary": "Cinq lanternes de papier qui se balancent en mesure au-dessus de la piste.",
+      "visual": "Corde détendue entre deux mâts, cinq lampions à pans suspendus à des hauteurs décroissantes puis croissantes, ligne de sol.",
+      "region": "La Salle des Nuits longues · guinguette du Bord de l'eau (imaginaire)",
+      "star": "Lampion-du-Milieu",
+      "legend": "À la guinguette, l'orchestre était parti dîner et les danseurs s'ennuyaient. Le vent se leva. Les cinq lampions se mirent à osciller, chacun à sa vitesse, et leurs ombres dessinaient des pas sur le plancher. Une vieille dame reconnut une java. Elle se leva, son mari aussi, puis les voisins. On dansa une heure sur une musique que personne n'entendait, en suivant les lumières. Quand les musiciens revinrent, la bouche pleine, on leur fit signe de se taire : le vent n'avait pas fini son morceau.",
+      "trivia": "À la guinguette imaginaire du Bord de l'eau, on règle le tempo en raccourcissant la ficelle des lampions. Courte pour la polka, longue pour le slow, très longue pour ceux qui veulent seulement parler.",
+      "anecdote": "Anecdote imaginaire : le lampion du milieu est toujours en retard d'un temps, et tout le monde l'attend.",
+      "alt": "Corde détendue entre deux mâts, cinq lampions à pans suspendus à des hauteurs décroissantes puis croissantes, ligne de sol.",
+      "paths": "M6 14 L6 94 M94 14 L94 94 M6 16 Q50 44 94 16 M20 24 L20 28 M15 28 L25 28 L27 36 L25 44 L15 44 L13 36 Z M35 28 L35 32 M30 32 L40 32 L42 40 L40 48 L30 48 L28 40 Z M50 30 L50 34 M45 34 L55 34 L57 42 L55 50 L45 50 L43 42 Z M65 28 L65 32 M60 32 L70 32 L72 40 L70 48 L60 48 L58 40 Z M80 24 L80 28 M75 28 L85 28 L87 36 L85 44 L75 44 L73 36 Z M50 50 L50 57 M0 94 L100 94",
+      "focus": [
+        50,
+        34
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Les Castagnettes de minuit",
+      "latin": "Crotala Mediae Noctis",
+      "summary": "Deux coquilles de bois qui se répondent quand tout le monde dort.",
+      "visual": "Deux coquilles arrondies face à face, reliées en haut par un cordon en arche, creux marqués à l'intérieur et trois éclats de son dessous.",
+      "region": "La Salle des Nuits longues · patio des Doigts vifs (imaginaire)",
+      "star": "Clac-Premier",
+      "legend": "Rangées dans leur boîte, les castagnettes continuaient de claquer. D'abord tout bas, puis franchement, vers minuit, quand la maison dormait. La danseuse crut à des souris. Elle ouvrit la boîte : les deux coquilles se disputaient le rythme d'un fandango, l'une voulant presser, l'autre retenir. Elle les prit en main sans rien dire et dansa en chemise dans le patio jusqu'à ce qu'elles tombent d'accord. Les voisins ouvrirent leurs volets. Personne ne se plaignit, et quelqu'un, au deuxième, descendit avec une guitare.",
+      "trivia": "Dans le patio imaginaire des Doigts vifs, on dit que la castagnette de droite pose les questions et que celle de gauche répond. Une danseuse gauchère provoque donc des discussions à l'envers.",
+      "anecdote": "Anecdote imaginaire : la boîte est désormais doublée de velours, pour les nuits où la danseuse est fatiguée.",
+      "alt": "Deux coquilles arrondies face à face, reliées en haut par un cordon en arche, creux marqués à l'intérieur et trois éclats de son dessous.",
+      "paths": "M30 30 Q8 40 14 66 Q22 88 42 80 Q54 66 44 40 Q40 30 30 30 Z M70 30 Q92 40 86 66 Q78 88 58 80 Q46 66 56 40 Q60 30 70 30 Z M30 30 Q50 4 70 30 M44 15 Q50 24 56 15 M24 48 Q27 64 38 69 M76 48 Q73 64 62 69 M50 86 L50 96 M44 88 L39 95 M56 88 L61 95",
+      "focus": [
+        50,
+        17
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Robe qui tourne",
+      "latin": "Vestis Gyrans",
+      "summary": "Une robe à volants qui se souvient de chaque tour qu'elle a fait.",
+      "visual": "Petit corsage à bretelles, grande jupe évasée dont l'ourlet ondule en cinq vagues, deux plis courbes qui descendent de la taille.",
+      "region": "La Salle des Nuits longues · tablao des Volants (imaginaire)",
+      "star": "Taille-Haute",
+      "legend": "La couturière avait prévenu : cette robe-là compte. À chaque tour de sa danseuse, elle gagne un volant. La première année, elle en eut douze. La deuxième, quarante. Bientôt la jupe occupa toute la piste, puis toute la place, et les danseurs du village durent apprendre à tourner dessous comme sous un chapiteau. Un soir, la danseuse tourna dans l'autre sens, par distraction. La robe perdit un volant. Elle sut alors comment revenir chez elle : cent huit tours à l'envers, sans se presser, en saluant chacun.",
+      "trivia": "Au tablao imaginaire des Volants, l'âge d'une robe se lit comme celui d'un arbre. On compte les rangs depuis la taille, et l'on s'étonne toujours du chiffre.",
+      "anecdote": "Anecdote imaginaire : le dernier volant est cousu à la main par la danseuse elle-même, la nuit de ses adieux.",
+      "alt": "Petit corsage à bretelles, grande jupe évasée dont l'ourlet ondule en cinq vagues, deux plis courbes qui descendent de la taille.",
+      "paths": "M44 10 L56 10 L58 28 L42 28 Z M44 10 L46 3 M56 10 L54 3 M42 28 Q14 48 4 80 Q16 72 24 86 Q34 74 44 90 Q54 76 64 90 Q74 74 84 86 Q90 74 96 80 Q88 46 58 28 M46 36 Q30 54 26 74 M54 36 Q68 54 74 76 M50 30 L50 60",
+      "focus": [
+        42,
+        28
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Kiosque à musique",
+      "latin": "Aedicula Musica",
+      "summary": "Un petit toit rond sous lequel les dimanches se donnent rendez-vous.",
+      "visual": "Kiosque de face : toit pointu surmonté d'une flèche, quatre colonnes fines, rambarde croisillonnée, socle évasé à trois marches et pupitre au centre.",
+      "region": "La Salle des Nuits longues · square des Dimanches (imaginaire)",
+      "star": "Flèche-du-Square",
+      "legend": "Le kiosque du square n'avait plus de fanfare depuis longtemps. Il s'ennuyait entre les pigeons et les feuilles mortes. Un dimanche, une fillette y monta avec un harmonica à deux sous. Elle joua trois notes. Le kiosque, ravi, les amplifia de son mieux, et tout le quartier leva la tête. Un monsieur revint avec un tuba, une dame avec des cuillères. À cinq heures, ils étaient vingt. On dansa sur le gravier jusqu'à la nuit. Le lundi, le kiosque avait des fleurs à sa rambarde, et la mairie n'y était pour rien.",
+      "trivia": "Au square imaginaire des Dimanches, le kiosque sert aussi d'abri quand il pleut. Les musiciens jouent alors plus lentement, pour laisser aux gouttes le temps de tomber entre les notes.",
+      "anecdote": "Anecdote imaginaire : les pigeons du toit roucoulent en si bémol depuis la fanfare de 1900 et quelques.",
+      "alt": "Kiosque de face : toit pointu surmonté d'une flèche, quatre colonnes fines, rambarde croisillonnée, socle évasé à trois marches et pupitre au centre.",
+      "paths": "M8 40 L50 12 L92 40 Z M50 12 L50 3 M18 40 L18 76 M38 40 L38 76 M62 40 L62 76 M82 40 L82 76 M18 62 L38 62 M62 62 L82 62 M18 62 L38 76 M38 62 L18 76 M62 62 L82 76 M82 62 L62 76 M10 76 L90 76 L94 86 L6 86 Z M42 86 L42 95 L58 95 L58 86 M50 76 L50 54 M44 54 L56 54 L54 46 L46 46 Z",
+      "focus": [
+        50,
+        3
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "Le Mât aux rubans",
+      "latin": "Malus Vittatus",
+      "summary": "Un mât de fête dont les rubans se tressent tout seuls quand on tourne autour.",
+      "visual": "Mât vertical couronné d'un anneau, six rubans courbes qui descendent en éventail vers le sol, trois de chaque côté.",
+      "region": "La Salle des Nuits longues · pré de la Fête de mai (imaginaire)",
+      "star": "Couronne-du-Mât",
+      "legend": "Chaque printemps, les enfants du village prenaient un ruban et tournaient autour du mât, la moitié dans un sens, la moitié dans l'autre. Les rubans se tressaient en descendant. Une année, un garçon distrait partit du mauvais côté. La tresse fit un nœud, la ronde s'arrêta, tout le monde le regarda. Il rougit, puis se mit à sautiller sur place en attendant. Les autres l'imitèrent. On inventa ce jour-là le pas sauté, que l'on danse encore, et le nœud est resté au milieu du mât, en souvenir.",
+      "trivia": "Au pré imaginaire de la Fête de mai, on laisse la tresse sur le mât jusqu'à l'été. Les hirondelles y prélèvent des fils de couleur pour leurs nids, et le village porte bonheur toute l'année.",
+      "anecdote": "Anecdote imaginaire : le garçon distrait est devenu maître de danse, spécialité demi-tours.",
+      "alt": "Mât vertical couronné d'un anneau, six rubans courbes qui descendent en éventail vers le sol, trois de chaque côté.",
+      "paths": "M50 22 L50 92 M40 14 Q40 6 50 6 Q60 6 60 14 Q60 22 50 22 Q40 22 40 14 Z M41 18 Q18 40 6 84 M44 21 Q32 50 24 88 M48 22 Q44 56 38 90 M59 18 Q82 40 94 84 M56 21 Q68 50 76 88 M52 22 Q56 56 62 90 M2 92 L98 92 M6 84 L2 78 M94 84 L98 78",
+      "focus": [
+        50,
+        6
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    },
+    {
+      "name": "La Farandole du pont",
+      "latin": "Chorea Pontis",
+      "summary": "Cinq danseurs main dans la main traversent un pont qui danse avec eux.",
+      "visual": "Pont bombé à deux arches, cinq petites silhouettes debout sur le tablier, reliées par une ligne de bras en zigzag.",
+      "region": "La Salle des Nuits longues · rive des Enchaînés (imaginaire)",
+      "star": "Main-du-Milieu",
+      "legend": "La farandole partit de la place, tourna devant l'église et s'engagea sur le vieux pont. Elle était si longue que le premier danseur arrivait sur l'autre rive quand le dernier quittait à peine la fontaine. Au milieu du pont, les pierres se mirent à suivre la mesure. Le tablier montait et descendait comme un dos de chat. Personne ne lâcha la main de personne. Quand la musique cessa, le pont reprit sa place, un peu plus bombé qu'avant. Les mariniers disent qu'il s'est redressé pour mieux voir passer la prochaine.",
+      "trivia": "Sur la rive imaginaire des Enchaînés, une farandole ne s'arrête que lorsque le premier danseur rattrape le dernier. Il faut pour cela un village rond, ou beaucoup de patience.",
+      "anecdote": "Anecdote imaginaire : le danseur du milieu ne sait jamais s'il mène ou s'il suit, et il s'en moque.",
+      "alt": "Pont bombé à deux arches, cinq petites silhouettes debout sur le tablier, reliées par une ligne de bras en zigzag.",
+      "paths": "M4 92 L4 70 Q50 44 96 70 L96 92 Z M16 92 Q30 64 44 92 M56 92 Q70 64 84 92 M18 63 L18 49 M18 49 L21 46 L18 43 L15 46 Z M34 59 L34 45 M34 45 L37 42 L34 39 L31 42 Z M50 57 L50 43 M50 43 L53 40 L50 37 L47 40 Z M66 59 L66 45 M66 45 L69 42 L66 39 L63 42 Z M82 63 L82 49 M82 49 L85 46 L82 43 L79 46 Z M18 55 L26 50 L34 52 L42 46 L50 50 L58 46 L66 52 L74 50 L82 55",
+      "focus": [
+        50,
+        37
+      ],
+      "sources": [],
+      "triviaType": "fiction",
+      "anecdoteType": "fiction"
+    }
+  ]
+}
