@@ -7,10 +7,29 @@
 -- review before the switch opens. Until then the purge does nothing: it only runs
 -- while guest_rankings is open, so no identity is ever erased by this migration.
 --
--- Additive and idempotent: one function and one daily pg_cron job (when pg_cron is
+-- The Supabase project is shared with other applications, and an anonymous Auth
+-- identity carries no mark of the application that made it. The purge therefore only
+-- considers identities Lumen knows: a cloud profile, a pseudonym, a ranked run or
+-- score, a ticket or a merge receipt. An anonymous identity without any of them is
+-- not Lumen's to erase and is left alone, whatever its age.
+--
+-- Additive and idempotent: two functions and one daily pg_cron job (when pg_cron is
 -- installed, as for the daily-guest retention of #1003). No row is touched here.
--- Rollback: unschedule 'lumen-guest-purge' and drop the function.
+-- Rollback: unschedule 'lumen-guest-purge' and drop the two functions.
 begin;
+
+-- Whether Lumen holds anything for this identity: what makes it a Lumen guest.
+create or replace function lumen_commands.guest_identity_known(p_user uuid) returns boolean
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  return exists(select 1 from lumen.profile_snapshots s where s.user_id = p_user)
+      or exists(select 1 from lumen.profiles p where p.user_id = p_user)
+      or exists(select 1 from lumen_commands.ranking_runs x where x.user_id = p_user)
+      or exists(select 1 from lumen_commands.ranking_scores x where x.user_id = p_user)
+      or exists(select 1 from lumen_commands.guest_merge_tickets t where t.guest = p_user)
+      or exists(select 1 from lumen_commands.guest_merges m where m.guest = p_user);
+end $$;
+revoke all on function lumen_commands.guest_identity_known(uuid) from public, anon, authenticated, service_role;
 
 create or replace function lumen_commands.purge_inactive_guests(p_limit integer default 25) returns integer
 language plpgsql security definer set search_path = '' as $$
@@ -20,6 +39,7 @@ begin
   for r in
     select u.id from auth.users u
     where coalesce(u.is_anonymous, false)
+      and lumen_commands.guest_identity_known(u.id)
       and (exists(select 1 from lumen_commands.guest_merges m
                   where m.guest = u.id and m.merged_at < clock_timestamp() - interval '30 days')
         or coalesce(greatest(u.created_at, u.last_sign_in_at,

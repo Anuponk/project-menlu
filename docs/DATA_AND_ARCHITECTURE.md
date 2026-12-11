@@ -620,7 +620,11 @@ identities inactive for 90 days (latest of creation, sign-in and ranked run) or
 claimed by an account more than 30 days ago: Lumen data through
 `lumen_privacy.erase_account` (same actor inference as `lumen_self_erase`), then the
 Auth user. An identity the erasure review refuses is skipped with a warning and left
-for a person. Accounts are never selected. The pass does nothing while
+for a person. Accounts are never selected. The Supabase project is shared with other
+applications, so the pass only considers identities Lumen knows
+(`lumen_commands.guest_identity_known`: a cloud profile, a pseudonym, a ranked run or
+score, a ticket or a merge receipt); an anonymous identity with nothing in Lumen is
+never erased, whatever its age. The pass does nothing while
 `guest_rankings` is closed; the 90 days are a proposal to validate before opening.
 
 For an existing account, an unowned browser with no acquired guest facts must
