@@ -190,6 +190,9 @@ export function createV2Sky({
       if (!root.hidden) render();
     });
   let incompleteOnly = false;
+  // #1303 « Compléter mon ciel »: the quest pointed at ({ questId, constellationId })
+  // while the filter this path turned on is still on. Presentation only.
+  let completion = null;
   // #1284: redraws the sheet when the soonest replay cooldown on it ends.
   let cooldownTimer = null;
   const inlineLocked = (pack) =>
@@ -741,13 +744,25 @@ export function createV2Sky({
     toggle.setAttribute('aria-pressed', String(incompleteOnly));
     toggle.addEventListener('click', () => {
       incompleteOnly = !incompleteOnly;
+      // #1303: the help said how to leave the filter; touching it ends that guidance.
+      completion = null;
       const scrollTop = root.scrollTop;
       render();
       root.scrollTop = scrollTop;
       root.querySelector('.v2-sky-filter')?.focus({ preventScroll: true });
     });
     heading.append(el('h3', titleClass, label), toggle);
+    if (completion && incompleteOnly) toggle.setAttribute('aria-describedby', 'v2FilterHelp');
     return heading;
+  }
+
+  // #1303: one short line under the filter this path turned on: it is on, and how to
+  // see every quest again. No other help is drawn with it.
+  function filterHelp() {
+    if (!completion || !incompleteOnly) return null;
+    const help = el('p', 'v2-filter-help', t('v2.filterCompleteHelp'));
+    help.id = 'v2FilterHelp';
+    return help;
   }
 
   // The adventure banner, as shipped before #1255: arrows on both sides, the adventure's
@@ -849,7 +864,16 @@ export function createV2Sky({
     if (focused?.isConnected) focused.focus({ preventScroll: true });
   }
 
+  // #1303: the quest pointed at by « Compléter mon ciel » keeps the keyboard focus
+  // through a redraw (a place loaded late, a drawing that lands).
   function render() {
+    const held = !!completion && document.activeElement?.dataset?.guided === 'complete';
+    paint();
+    if (held) guidedRow()?.focus({ preventScroll: true });
+  }
+  const guidedRow = () => root.querySelector('.v2-quest-row[data-guided="complete"]');
+
+  function paint() {
     const navFocus = chapterNav?.contains(document.activeElement) ? document.activeElement : null;
     closeExplanation();
     rowObserver.disconnect();
@@ -940,6 +964,8 @@ export function createV2Sky({
     carousel.append(constellationHeading(current
       ? t('v2.constellationPage', { position: position + 1, total: owner.constellations.length })
       : t('v2.constellations')));
+    const filterNote = filterHelp();
+    if (filterNote) carousel.append(filterNote);
     root.append(carousel);
     const arrow = (delta, target) => {
       const button = el('button', 'v2-sky-step', delta < 0 ? '‹' : '›');
@@ -1058,7 +1084,7 @@ export function createV2Sky({
     const quests = questsOf(entry);
     const scope = celestialScope(getProgress(), quests);
     const state = constellationState(scope, { accessible: !!pack.accessible });
-    const help = pack.accessible !== false ? guide() : null;
+    const help = !completion && pack.accessible !== false ? guide() : null;
     const guided = help && help.constellationId === entry.id && renderGuide ? help : null;
 
     const hero = el('div', 'v2-detail-hero');
@@ -1181,6 +1207,12 @@ export function createV2Sky({
         row.classList.add('is-guided');
         row.setAttribute('aria-describedby', 'v2SkyGuideAction');
       }
+      // #1303: the solved quest to complete first, on its real button.
+      if (completion && incompleteOnly && completion.questId === quest.id) {
+        row.classList.add('is-guided');
+        row.dataset.guided = 'complete';
+        row.setAttribute('aria-describedby', 'v2FilterHelp');
+      }
       // Four dots on the lower arc of the circle, fixed order, gold earned / grey missing.
       const circle = el('strong', 'v2-quest-number', String(number));
       const slots = el('span', 'v2-quest-badges');
@@ -1271,7 +1303,11 @@ export function createV2Sky({
         item.append(reason);
       } else row.addEventListener('click', () => {
         if (!pack.accessible) revealOffer(pack, row);
-        else onQuest(quest, entry);
+        else {
+          // #1303: the quest is opened by the player: the guidance has done its work.
+          completion = null;
+          onQuest(quest, entry);
+        }
       });
       list.append(item);
     }
@@ -1361,10 +1397,30 @@ export function createV2Sky({
     focusGuide(constellationId) {
       if (!openPackOf(constellationId)) return false;
       incompleteOnly = false;
+      completion = null;
       return showConstellation(constellationId);
+    },
+    // #1303 « Compléter mon ciel »: turns the existing « À compléter » filter on, says so
+    // beside it, and goes to the quest the caller chose, highlighted on its real button.
+    // The quest is not opened. Any touch of the filter, or leaving Mon ciel, ends it.
+    completeFrom({ questId, constellationId }) {
+      if (!openPackOf(constellationId)) return false;
+      incompleteOnly = true;
+      completion = { questId, constellationId };
+      if (!showConstellation(constellationId)) return false;
+      guidedRow()?.focus({ preventScroll: true });
+      return true;
+    },
+    completing: () => !!completion && incompleteOnly,
+    endCompletion() {
+      if (!completion) return;
+      completion = null;
+      if (!root.hidden) render();
     },
     show(on) {
       root.hidden = !on;
+      // #1303: leaving Mon ciel ends the guidance; the filter stays as the player left it.
+      if (!on) completion = null;
       if (on) render();
     },
     reset() {

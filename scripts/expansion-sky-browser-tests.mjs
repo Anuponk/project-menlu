@@ -123,21 +123,40 @@ const starsAt = (step) => {
 
 // Real Sky and Chapter II finished, Premium active; `solved` quests of the first
 // constellation of Chapter III; `seen` chapters whose announcement was already shown.
-async function open({ solved = 0, seen = ['chapter-01', 'chapter-02'] } = {}) {
+// #1303: `finished` is the last chapter wholly solved (II by default); the first `perfect`
+// quests of the catalogue hold their four badges, the others none.
+async function open({
+  solved = 0,
+  seen = ['chapter-01', 'chapter-02'],
+  finished = 2,
+  perfect = 0,
+  viewport = [390, 844],
+} = {}) {
   const done = [
-    ...quests.filter((quest) => quest.legacyIndex === null && chapterOf(quest).number === 2),
+    ...quests.filter(
+      (quest) =>
+        quest.legacyIndex === null &&
+        chapterOf(quest).number >= 2 &&
+        chapterOf(quest).number <= finished,
+    ),
     ...firstQuests.slice(0, solved),
   ].map((quest) => quest.id);
+  const held = quests.slice(0, perfect).map((quest) => [quest.id, quest.legacyIndex]);
   const extra = `{
     localStorage.setItem('lumenSound','off');
     const p=JSON.parse(localStorage.getItem('lumenProgressV1'));
     for(const id of ${JSON.stringify(done)})p.canonicalQuestState[id]={solved:true,version:3,badges:{}};
+    const all={autonomy:true,speed:true,noError:true,mastery:true};p.performances??={};
+    for(const [id,legacy] of ${JSON.stringify(held)}){
+      if(legacy===null){if(p.canonicalQuestState[id])p.canonicalQuestState[id].badges=all}
+      else if(p.solved[legacy])p.performances[legacy]={...p.performances[legacy],version:3,badges:all};
+    }
     localStorage.setItem('lumenProgressV1',JSON.stringify(p));
     for(const key of ${JSON.stringify(seen.map((id) => chapterSeenKey(id, OWNER)))})localStorage.setItem(key,'1');
   }`;
   await send('Emulation.setDeviceMetricsOverride', {
-    width: 390,
-    height: 844,
+    width: viewport[0],
+    height: viewport[1],
     mobile: true,
     deviceScaleFactor: 1,
   });
@@ -504,6 +523,271 @@ try {
       results.push({ quest: last.id, gesture: celebration.gesture });
     },
   );
+
+  // #1303 « Compléter mon ciel ». The quest to complete first: the Real Sky is solved,
+  // its first adventure and the start of the second one hold every badge, so the target
+  // is the third quest of the second constellation of the second adventure of Chapter I.
+  const secondPack = [...new Set(quests.map((quest) => quest.packId))][1];
+  const secondConstellation = [
+    ...new Set(
+      quests.filter((quest) => quest.packId === secondPack).map((quest) => quest.constellationId),
+    ),
+  ][1];
+  const lacking = quests.filter((quest) => quest.constellationId === secondConstellation)[2];
+  const perfect = quests.indexOf(lacking);
+  const choices = () =>
+    evaluate(`(()=>{const r=document.getElementById('chapterTransition');if(!r||r.hidden)return null;
+      const seen=e=>{const b=e.getBoundingClientRect();return getComputedStyle(e).visibility==='visible'&&b.width>0&&b.top>=0&&b.left>=0&&b.right<=innerWidth+1&&b.bottom<=innerHeight+1};
+      const list=[...r.querySelectorAll('.chapter-actions button')];
+      return {labels:list.map(b=>b.textContent),names:list.map(b=>b.className),shown:list.every(seen),
+       tall:list.every(b=>b.getBoundingClientRect().height>=44),
+       apart:list.every((b,i)=>!i||b.getBoundingClientRect().top>=list[i-1].getBoundingClientRect().bottom),
+       focus:document.activeElement?.className??null}})()`);
+  const place = () =>
+    evaluate(`(()=>{const s=document.getElementById('v2Sky'),f=s.querySelector('.v2-sky-filter'),h=document.getElementById('v2FilterHelp');
+      const inside=e=>{if(!e)return null;const b=e.getBoundingClientRect();return b.width>0&&b.top>=0&&b.left>=0&&b.right<=innerWidth+1&&b.bottom<=innerHeight+1};
+      const rows=[...s.querySelectorAll('.v2-quest-row')];
+      return {map:!document.getElementById('mapModal').hidden&&!s.hidden,
+       transition:(()=>{const r=document.getElementById('chapterTransition');return !!r&&!r.hidden})(),
+       chapter:[...document.querySelectorAll('#v2ChapterButton :is(.v2-chapter-kicker,.v2-chapter-name)')].map(e=>e.textContent).join(' · '),
+       adventure:s.querySelector('.v2-sky-summary')?.dataset.adventure??null,
+       constellation:s.querySelector('.v2-compact-panel')?.dataset.constellationId??null,
+       pressed:f?.getAttribute('aria-pressed')??null,described:f?.getAttribute('aria-describedby')??null,
+       filterSeen:inside(f),help:h?.textContent??null,helpSeen:inside(h),
+       rows:rows.map(r=>r.dataset.questId),
+       guided:rows.filter(r=>r.classList.contains('is-guided')).map(r=>({id:r.dataset.questId,tag:r.tagName,kind:r.dataset.guided??null,
+        described:r.getAttribute('aria-describedby'),seen:inside(r),focused:document.activeElement===r,disabled:r.disabled})),
+       welcome:!!document.getElementById('v2SkyGuide'),hint:!!document.querySelector('.v2-hint'),
+       attempt:localStorage.getItem('lumenActiveAttemptV1'),level:lumenDiagnostics.snapshot().levelIndex,
+       progress:JSON.stringify(lumenDiagnostics.snapshot().progress)}})()`);
+  const announced = async () => {
+    await until(
+      `(()=>{const r=document.getElementById('chapterTransition');return !!r&&!r.hidden})()`,
+      'the celebration',
+    );
+    if (
+      !(await evaluate(
+        `document.getElementById('chapterTransition').classList.contains('is-settled')`,
+      ))
+    )
+      await evaluate(`document.querySelector('#chapterTransition .chapter-skip').click()`);
+    await until(
+      `document.getElementById('chapterTransition').classList.contains('is-settled')`,
+      'the final screen',
+    );
+  };
+  // Mon ciel on the quest to complete: filter on and explained, the real button
+  // highlighted, nothing launched.
+  const expectCompletion = async (before, label) => {
+    await until(`!!document.getElementById('v2FilterHelp')`, label + ': the help of the filter');
+    await sleep(250);
+    const at = await place();
+    assert.equal(at.transition, false, label + ': the celebration is closed');
+    assert.equal(at.map, true, label + ': Mon ciel is shown');
+    assert.match(at.chapter, /^Chapitre I\b/, label);
+    assert.equal(at.adventure, lacking.packId, label + ': the adventure of the quest');
+    assert.equal(at.constellation, lacking.constellationId, label + ': its constellation');
+    assert.equal(at.pressed, 'true', label + ': « À compléter » is on');
+    assert.equal(at.described, 'v2FilterHelp', label);
+    assert.equal(at.help, t('v2.filterCompleteHelp'), label);
+    assert.equal(at.filterSeen, true, label + ': the filter is shown');
+    assert.equal(at.helpSeen, true, label + ': its help is shown');
+    // The two quests before hold every badge: the filter hides them.
+    assert.equal(at.rows[0], lacking.id, label + ': the first quest listed');
+    assert.deepEqual(
+      at.guided,
+      [
+        {
+          id: lacking.id,
+          tag: 'BUTTON',
+          kind: 'complete',
+          described: 'v2FilterHelp',
+          seen: true,
+          focused: true,
+          disabled: false,
+        },
+      ],
+      label + ': the real button of the quest, highlighted, shown and focused',
+    );
+    assert.equal(at.welcome, false, label + ': no other help of Mon ciel');
+    assert.equal(at.hint, false, label + ': no badges hint over it');
+    assert.equal(at.attempt, before.attempt, label + ': no attempt started');
+    assert.equal(at.level, before.level, label + ': no grid opened');
+    assert.equal(at.progress, before.progress, label + ': progress untouched');
+    return at;
+  };
+
+  await block(
+    '#1303: after a chapter, « Compléter mon ciel » turns « À compléter » on and points at the first solved quest lacking a badge',
+    async () => {
+      const inConstellation = quests.filter(
+        (quest) => quest.constellationId === lacking.constellationId,
+      );
+      for (const viewport of [
+        [390, 844],
+        [320, 568],
+      ]) {
+        const label = viewport.join('x');
+        await open({ seen: ['chapter-01'], perfect, viewport });
+        await enterSky();
+        await announced();
+        const before = await place();
+        assert.notEqual(before.adventure, lacking.packId, 'the sky is elsewhere before');
+        const offered = await choices();
+        assert.match(offered.labels[0], /^Explorer \S/, label);
+        assert.deepEqual(offered.labels.slice(1), ['Compléter mon ciel', 'Plus tard'], label);
+        assert.deepEqual(offered.names, ['chapter-explore', 'chapter-complete', 'chapter-later']);
+        assert.equal(offered.shown, true, label + ': the three choices fit the screen');
+        assert.equal(offered.tall, true, label + ': touch targets');
+        assert.equal(offered.apart, true, label + ': no overlap');
+        assert.equal(offered.focus, 'chapter-explore', 'the main choice keeps the focus');
+        if (viewport[0] === 320) {
+          // Keyboard: Tab reaches the new choice, Enter takes it.
+          await send('Input.dispatchKeyEvent', {
+            type: 'keyDown',
+            key: 'Tab',
+            code: 'Tab',
+            windowsVirtualKeyCode: 9,
+          });
+          await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab' });
+          assert.equal((await choices()).focus, 'chapter-complete');
+          await send('Input.dispatchKeyEvent', {
+            type: 'keyDown',
+            key: 'Enter',
+            code: 'Enter',
+            windowsVirtualKeyCode: 13,
+            text: '\r',
+          });
+          await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter' });
+        } else
+          await evaluate(`document.querySelector('#chapterTransition .chapter-complete').click()`);
+        await expectCompletion(before, label);
+        assert.equal(
+          await evaluate(
+            `localStorage.getItem(${JSON.stringify(chapterSeenKey('chapter-02', OWNER))})`,
+          ),
+          '1',
+          'the celebration is answered: it does not come back',
+        );
+        // Touching the filter removes it, as the help says: every quest again, no help.
+        await evaluate(`document.querySelector('#v2Sky .v2-sky-filter').click()`);
+        await sleep(150);
+        const off = await place();
+        assert.equal(off.pressed, 'false', label);
+        assert.equal(off.described, null);
+        assert.equal(off.help, null, label + ': the help leaves with the filter');
+        assert.deepEqual(off.guided, [], label + ': nothing stays highlighted');
+        assert.equal(off.constellation, lacking.constellationId, label + ': same place');
+        assert.deepEqual(
+          off.rows,
+          inConstellation.map((quest) => quest.id),
+          label + ': every quest of the constellation',
+        );
+        // Turned on again by hand, it is the plain filter of before.
+        await evaluate(`document.querySelector('#v2Sky .v2-sky-filter').click()`);
+        await sleep(150);
+        const again = await place();
+        assert.equal(again.pressed, 'true');
+        assert.equal(again.help, null);
+        assert.deepEqual(again.guided, []);
+        assert.equal(again.progress, before.progress);
+      }
+      // Opened again: no celebration, no help, the filter as on any arrival.
+      await open({ perfect });
+      await enterSky();
+      await sleep(600);
+      assert.equal(await transition(), null);
+      const later = await place();
+      assert.equal(later.help, null);
+      assert.equal(later.pressed, 'false');
+      results.push({ completeSky: lacking.id });
+    },
+  );
+
+  await block(
+    '#1303: seen again from the chapter list, the celebration still offers « Compléter mon ciel »',
+    async () => {
+      // Reduced motion: a replay shows its final screen at once.
+      await send('Emulation.setEmulatedMedia', {
+        features: [{ name: 'prefers-reduced-motion', value: 'reduce' }],
+      });
+      try {
+        await open({ solved: 3, perfect });
+        await enterSky();
+        const before = await place();
+        const seenBefore = await evaluate(
+          `JSON.stringify(Object.keys(localStorage).filter(k=>k.startsWith('lumenChapterTransitionSeen')).sort())`,
+        );
+        await evaluate(`document.getElementById('v2ChapterButton').click()`);
+        await until(`!document.getElementById('v2ChapterMenu').hidden`, 'the chapter menu');
+        await evaluate(
+          `document.querySelector('.v2-chapter-item[data-chapter="chapter-02"] .v2-chapter-replay').click()`,
+        );
+        await announced();
+        const offered = await choices();
+        assert.deepEqual(offered.labels, ['Compléter mon ciel', t('fact.close')]);
+        assert.equal(offered.shown, true);
+        await evaluate(`document.querySelector('#chapterTransition .chapter-complete').click()`);
+        await expectCompletion(before, 'replay');
+        assert.equal(
+          await evaluate(
+            `JSON.stringify(Object.keys(localStorage).filter(k=>k.startsWith('lumenChapterTransitionSeen')).sort())`,
+          ),
+          seenBefore,
+          'a replay records nothing',
+        );
+        // Leaving Mon ciel ends the guidance; the filter stays as the player left it.
+        await evaluate(`document.querySelector('#v2Nav [data-v2-tab="play"]').click()`);
+        await sleep(200);
+        await enterSky();
+        const back = await place();
+        assert.equal(back.help, null);
+        assert.deepEqual(back.guided, []);
+        assert.equal(back.pressed, 'true');
+      } finally {
+        await send('Emulation.setEmulatedMedia', { features: [] });
+      }
+    },
+  );
+
+  await block(
+    '#1303: no badge left to earn, no « Compléter mon ciel »; the usual choices stay',
+    async () => {
+      await open({ seen: ['chapter-01'], perfect: quests.length });
+      await enterSky();
+      await announced();
+      const offered = await choices();
+      assert.match(offered.labels[0], /^Explorer \S/);
+      assert.deepEqual(offered.labels.slice(1), ['Plus tard']);
+      assert.equal(offered.shown, true);
+      await evaluate(`document.querySelector('#chapterTransition .chapter-later').click()`);
+      await sleep(200);
+      const at = await place();
+      assert.equal(at.help, null);
+      assert.equal(at.pressed, 'false');
+    },
+  );
+
+  if (published.includes(10))
+    await block(
+      '#1303: the last chapter offers « Compléter mon ciel » beside « Revenir à Mon ciel »',
+      async () => {
+        await open({
+          finished: 10,
+          seen: CHAPTERS.filter((chapter) => chapter.number < 10).map((chapter) => chapter.id),
+          perfect,
+        });
+        await enterSky();
+        await announced();
+        const before = await place();
+        const offered = await choices();
+        assert.deepEqual(offered.labels, ['Compléter mon ciel', 'Revenir à Mon ciel']);
+        assert.equal(offered.shown, true);
+        assert.equal((await transition()).finale, 'true');
+        await evaluate(`document.querySelector('#chapterTransition .chapter-complete').click()`);
+        await expectCompletion(before, 'chapter X');
+      },
+    );
 
   await block('no JavaScript error on the page', async () => assert.deepEqual(errors, []));
   report();

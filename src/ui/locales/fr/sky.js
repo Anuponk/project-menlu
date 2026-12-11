@@ -29,6 +29,8 @@ export default Object.freeze({
   'chapter.finaleTitle': "Le ciel entier",
   'chapter.finaleCopy': "Dix chapitres, et pas une étoile en trop. Tu as rallumé tout le ciel de Lumen. Il restera allumé.",
   'chapter.backToSky': "Revenir à Mon ciel",
+  'chapter.completeSky': "Compléter mon ciel",
+  'v2.filterCompleteHelp': "Le filtre « À compléter » est activé. Touche-le pour revoir toutes tes quêtes.",
   'v2.storySheet': "Fiche et légende",
   'card.open': "Lire la fiche de {name}",
   'card.star': "Étoile principale",

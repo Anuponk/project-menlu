@@ -388,16 +388,19 @@ export function createChapterCelebration({
     return true;
   }
 
-  // labels: { finished, next, copy, explore, later, skip }; waves: the finished
+  // labels: { finished, next, copy, explore, complete, later, skip }; waves: the finished
   // constellations by adventure, each { id, pts, edges }; opening: a constellation id.
   // theme: { scene, sound, finale } for a themed chapter; without it the sequence is
   // the one of #1175, unchanged. Without an `explore` label there is no first choice.
+  // #1303: a `complete` label adds « Compléter mon ciel » beside the usual choices,
+  // in a replay too; the usual choices and their order of focus are unchanged.
   function show({
     labels,
     waves = [],
     opening = null,
     theme = null,
     onExplore = () => {},
+    onComplete = () => {},
     onLater = () => {},
     replay = false,
     returnFocus = document.activeElement,
@@ -459,11 +462,13 @@ export function createChapterCelebration({
     copy.id = 'chapterTransitionCopy';
     const actions = el('div', 'chapter-actions');
     const explore = el('button', 'chapter-explore', labels.explore);
+    const complete = el('button', 'chapter-complete', labels.complete ?? '');
     const later = el('button', 'chapter-later', labels.later);
     const skip = el('button', 'chapter-skip', labels.skip);
-    for (const button of [explore, later, skip]) button.type = 'button';
+    for (const button of [explore, complete, later, skip]) button.type = 'button';
     const offersExplore = !replay && !!labels.explore;
     if (offersExplore) actions.append(explore);
+    if (labels.complete) actions.append(complete);
     actions.append(later);
     card.append(title, copy, actions);
     root.append(scene, skip, card);
@@ -484,6 +489,7 @@ export function createChapterCelebration({
       action();
     };
     explore.addEventListener('click', leave(onExplore));
+    complete.addEventListener('click', leave(onComplete));
     later.addEventListener('click', leave(onLater));
     skip.addEventListener('click', replay ? leave(onLater) : settle);
     root.addEventListener('keydown', (event) => {

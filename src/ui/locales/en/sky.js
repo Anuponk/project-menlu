@@ -29,6 +29,8 @@ export default Object.freeze({
   'chapter.finaleTitle': "The whole sky",
   'chapter.finaleCopy': "Ten chapters, and not one star too many. You have relit the whole sky of Lumen. It will stay lit.",
   'chapter.backToSky': "Back to My Sky",
+  'chapter.completeSky': "Complete my sky",
+  'v2.filterCompleteHelp': "The “To complete” filter is on. Tap it to see all your quests again.",
   'v2.storySheet': "Card and legend",
   'card.open': "Read the card of {name}",
   'card.star': "Principal star",

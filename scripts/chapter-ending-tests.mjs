@@ -51,6 +51,53 @@ if (!process.env.LUMEN_EXPANSION_PREVIEW) {
     assert.deepEqual(celestialEnding({ kind: 'adventure', packId: 'base-real-sky' }), {});
   });
 
+  test('#1303: « Compléter mon ciel » joins the usual choices when a badge is still to earn', () => {
+    const words = { fr: 'Compléter mon ciel', en: 'Complete my sky', es: 'Completar mi cielo' };
+    const first = { finished: CHAPTERS[0], next: CHAPTERS[1], pack: {}, finale: false };
+    const third = {
+      finished: { titleKey: 'chapter.realSky', number: 3, expansion: true },
+      next: { titleKey: 'chapter.imaginarySky' },
+      pack: {},
+      finale: false,
+    };
+    const last = {
+      finished: { titleKey: 'chapter.realSky', number: 10, expansion: true, finale: true },
+      next: null,
+      pack: null,
+      finale: true,
+    };
+    for (const language of ['fr', 'en', 'es']) {
+      const t = translator(language);
+      const ask = (due, chapter, more = {}) =>
+        chapterEnding({
+          due,
+          t,
+          language,
+          adventureName: 'A',
+          celebration: chapter ? celebrations(chapter) : undefined,
+          ...more,
+        }).labels;
+      for (const [due, chapter] of [
+        [first, 0],
+        [third, 3],
+        [last, 10],
+      ]) {
+        // Nothing to complete: the choices are the ones of before, no third key.
+        assert.equal('complete' in ask(due, chapter), false);
+        assert.equal('complete' in ask(due, chapter, { completeSky: false }), false);
+        const offered = ask(due, chapter, { completeSky: true });
+        assert.equal(offered.complete, words[language]);
+        // The usual choices stay: the next chapter, or « Revenir à Mon ciel » at the end.
+        assert.equal(offered.explore, due.finale ? null : t('chapter.explore', { name: 'A' }));
+        assert.equal(offered.later, t(due.finale ? 'chapter.backToSky' : 'chapter.later'));
+        // Seen again: still offered, beside « Fermer ».
+        const again = ask(due, chapter, { completeSky: true, replay: true });
+        assert.equal(again.complete, words[language]);
+        assert.equal(again.later, t('fact.close'));
+      }
+    }
+  });
+
   test('a chapter from III plays its scene and its words, written in French', () => {
     for (const chapter of [3, 4, 5, 6, 7, 8, 9]) {
       const celebration = celebrations(chapter);

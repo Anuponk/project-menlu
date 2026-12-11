@@ -13,8 +13,12 @@ export function chapterEnding({
   t,
   replay = false,
   adventureName = '',
+  // #1303: a solved quest of the open sky still lacks a badge.
+  completeSky = false,
 }) {
   const finale = !!due.finale;
+  // Offered beside the usual choices of every chapter, the last one and the replay too.
+  const complete = completeSky ? t('chapter.completeSky') : null;
   const finished = t(due.finished.titleKey + 'Finished');
   const later = t(replay ? 'fact.close' : finale ? 'chapter.backToSky' : 'chapter.later');
   const skip = t('chapter.skip');
@@ -33,6 +37,7 @@ export function chapterEnding({
               : 'chapter.endCopy',
         ),
         explore: finale ? null : t('chapter.explore', { name: adventureName }),
+        ...(complete ? { complete } : {}),
         later,
         skip,
       },
@@ -48,6 +53,7 @@ export function chapterEnding({
         : (written?.closing ?? t('chapter.endCopy')),
       // The last chapter opens nothing: no adventure to explore, no offer.
       explore: finale ? null : t('chapter.explore', { name: adventureName }),
+      ...(complete ? { complete } : {}),
       later,
       skip,
     },

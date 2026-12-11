@@ -147,7 +147,7 @@ import {officialRecordTime} from '../campaign/official-time.js';
 import {localDateKey,dateOffsetKey,formatDuration} from "../ui/format.js";
 import {streakFromDates,dailyState,cycleDay,qualifiesDailyActivity,grantDaily} from "../campaign/daily-engagement.js";
 import {createOnboardingPreferences} from "./onboarding-preferences.js";
-import {celestialScope,captureCelestialProgress,celestialTransition,questHasMissingBadges,nextIncompleteBadgeQuest} from './celestial-progress.js';
+import {celestialScope,captureCelestialProgress,celestialTransition,questHasMissingBadges,nextIncompleteBadgeQuest,firstQuestToPerfect} from './celestial-progress.js';
 import {milkyWaySvg} from './celestial-effects.js';
 import {createCelestialCelebration} from './celestial-celebration.js';
 import {createTutorial} from "./tutorial.js";
@@ -2032,6 +2032,8 @@ const v2Shell=createV2Shell({document,t,onRankings:()=>openV2Rankings(),
   if(tab==='play')leaveSkyGuideForPlay();
   // #1241: leaving Mon ciel ends the visit in which its help was closed.
   if(tab!=='sky')skyGuideClosedThisVisit=false;
+  // #1303: and the guidance of « Compléter mon ciel »; its filter stays as it is.
+  if(tab!=='sky')v2Sky?.endCompletion();
   if(questReview){closeQuestReview();hideSuccess()}
   else if(isV2StableReveal(document.getElementById('skyReveal'))){closeUnifiedSkyReveal();hideSuccess()}
   document.getElementById('dailyResultModal').hidden=true;
@@ -7063,19 +7065,43 @@ function chapterDrawingsReady(due,then){
  void expansionFigures.ensure(chapter).then(ready=>{if(ready)then()});
  return false;
 }
+// #1303 « Compléter mon ciel »: the first solved quest, in catalogue order, with a badge
+// still to earn in an adventure the player can open. Its own choice of target: the
+// welcome help of Mon ciel (#1241) keeps its own.
+function skyCompletionTarget(){
+ const open=new Set((chapterMapModel().skies||[]).flatMap(sky=>sky.packs||[]).filter(pack=>pack.accessible).map(pack=>pack.id));
+ return firstQuestToPerfect(canonicalQuestList(),lumenProgress,quest=>open.has(quest.packId));
+}
 function showChapterTransition(due,preview=false,opening=null,replayOrigin=null){
  const owner=lumenUser?.id??null;
+ // Never in the admin preview, whose sky is not the player's.
+ const completeTarget=preview?null:skyCompletionTarget();
  // The real drawings of the finished constellations, one wave per adventure.
  const waves=due.packs.map(pack=>(pack.constellations??[]).map(entry=>{const figure=verifiedAstronomicalFigure(entry)??expansionDrawing(entry.id,REVEAL_STEPS,REVEAL_STEPS);return figure?{id:entry.id,pts:figure.pts,edges:figure.edges}:null}).filter(Boolean));
  const replay=!!replayOrigin;
  const done=()=>{if(!preview&&!replay)try{localStorage.setItem(chapterSeenStorageKey(due.finished.id,owner),'1')}catch(_){}};
  // #1265: a chapter from III plays its own scene and its own words; chapters I and II
  // keep theirs (no celebration entry, no theme).
- const ending=chapterEnding({due,celebration:EXPANSION_CONTENT.celebration(due.finished.id),language:localePreference?.locale??'fr',t,replay,
+ const ending=chapterEnding({due,celebration:EXPANSION_CONTENT.celebration(due.finished.id),language:localePreference?.locale??'fr',t,replay,completeSky:!!completeTarget,
   adventureName:due.pack?adventureDisplayName(due.pack,t):''});
  return chapterCelebration.show({waves,opening,replay,returnFocus:replayOrigin??document.activeElement,
   theme:ending.theme,labels:ending.labels,
   onLater:done,
+  // #1303: Mon ciel, filter « À compléter » on and explained, on the quest to complete
+  // first. The quest is highlighted, never opened: no board, no attempt, no timer.
+  onComplete:()=>{done();
+   const overlay=document.getElementById('endgameOverlay');if(overlay)overlay.hidden=true;
+   openJourneyMap(false);
+   // Read again: the progress may have moved while the celebration was open.
+   const target=skyCompletionTarget()??completeTarget,sky=ensureV2Sky();
+   if(!sky?.completeFrom({questId:target.id,constellationId:target.constellationId}))return;
+   syncV2Hints();
+   requestAnimationFrame(()=>{
+    const row=document.querySelector('#v2Sky .v2-quest-row[data-guided="complete"]');
+    document.getElementById('v2FilterHelp')?.scrollIntoView({block:'nearest'});
+    row?.scrollIntoView({block:'nearest'});row?.focus({preventScroll:true});
+   });
+  },
   onExplore:()=>{done();
    const overlay=document.getElementById('endgameOverlay');if(overlay)overlay.hidden=true;
    if(preview){mapCatalogueOverride=chapterIIPreviewMap(chapterMapModel());chapterPreview=true}
@@ -7722,6 +7748,8 @@ function syncV2Hints(){
   // waits for a later visit once the help is closed.
   if(!skyShown)skyGuideClosedThisVisit=false;
   if(skyShown&&(document.getElementById('v2SkyGuide')||skyGuideClosedThisVisit)){v2Hints.remove();return}
+  // #1303: nor with the help of « Compléter mon ciel ».
+  if(skyShown&&v2Sky?.completing()){v2Hints.remove();return}
   const badgesButton=skyShown&&anySolved&&['detail','compact'].includes(sky?.dataset.mode)?sky.querySelector('.v2-detail-badges'):null;
   const dailyTab=skyShown||homeShown?document.querySelector('#v2Nav [data-v2-tab="rankings"].has-daily'):null;
   v2Hints.sync({badgesButton,dailyTab,blocked});
