@@ -75,7 +75,7 @@ export async function verifySocialHub({send,evaluate},url,{captureDir=process.en
  await evaluate(`document.querySelector('#v2Nav [data-v2-tab="social"]').focus()`);
  await key(send,'Enter','Enter',13);
  await until(evaluate,`!document.getElementById('socialHub').hidden`,'keyboard opens the panel');
- assert.deepEqual(await evaluate(visibleItems),['Mes défis','Classements','Mes amis','Mes cercles','Notifications','Inviter des amis'],'Daily row hidden while the daily challenge is unavailable (#929: Mes cercles after Mes amis)');
+ assert.deepEqual(await evaluate(visibleItems),['Mes défis','Classements','Mes amis','Notifications','Inviter des amis'],'Daily row hidden while the daily challenge is unavailable (#928: no Mes cercles row while circles are off)');
  assert.equal(await evaluate(`!document.getElementById('socialGuestNote').hidden&&!document.getElementById('socialSignIn').hidden`),true,'Guests learn what needs an account');
  const fit=await evaluate(`(()=>{const c=document.querySelector('#socialHub .social-card').getBoundingClientRect();return {inside:c.top>=0&&c.bottom<=innerHeight&&c.left>=0&&c.right<=innerWidth,noHScroll:document.documentElement.scrollWidth<=innerWidth}})()`);
  assert.deepEqual(fit,{inside:true,noHScroll:true},'Panel fits a 360×640 screen');
@@ -132,7 +132,7 @@ export async function verifySocialHub({send,evaluate},url,{captureDir=process.en
   assert.equal(await evaluate(`document.getElementById('friendsBadge').textContent+'/'+document.getElementById('challengeUnreadBadge').textContent`),'2/1','#35 counters unchanged');
   assert.equal(await evaluate(`document.querySelector('#v2Bell .v2-bell-count').textContent`),'4','the bell carries the same count');
   await until(evaluate,"!document.getElementById('socialDaily').hidden",'authorized daily preview '+width);
-  assert.deepEqual(await evaluate(visibleItems),['Défi du jour','Mes défis','Classements','Mes amis','Mes cercles','Notifications','Inviter des amis'],'Seven sections in the agreed order (#929)');
+  assert.deepEqual(await evaluate(visibleItems),['Défi du jour','Mes défis','Classements','Mes amis','Notifications','Inviter des amis'],'Six sections in the agreed order (#929), Mes cercles withheld while circles are off (#928)');
   assert.match(await evaluate(`document.getElementById('socialDailyState').textContent`),/fin dans/,'Daily state mirrors « Mes quêtes »');
   assert.equal(await evaluate(`document.getElementById('socialGuestNote').hidden`),true);
   assert.equal(await evaluate(`document.documentElement.scrollWidth<=innerWidth`),true,'No horizontal scroll at '+width);
