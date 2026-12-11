@@ -83,6 +83,21 @@ async function scenario(settings={}) {
     r=await scenario({input:{type:'signup',email:'fake@example.test',password:'a-valid-password'}});
     assert(!r.calls.some(call=>call.url.includes('lumen_guest_handoff_bind')),'no seed, no handoff');
   }
+  // #1294: the guest's ranking ticket is handed the same way, signup only, well-formed only.
+  {
+    const id='00000000-0000-4000-8000-000000001294',guestTicket='ab'.repeat(32);
+    let r=await scenario({generated:{id},input:{type:'signup',email:'fake@example.test',password:'a-valid-password',guestTicket}});
+    assert.equal(r.status,200);
+    const bind=r.calls.find(call=>call.url.includes('lumen_guest_signup_ticket_bind'));
+    assert.deepEqual(bind.payload,{p_owner:id,p_ticket:guestTicket});
+    assert(!r.calls.at(-1).payload.html.includes(guestTicket),'the ticket stays out of the email');
+    for(const bad of ['AB'.repeat(32),'ab'.repeat(31),{ticket:guestTicket}]){
+      r=await scenario({generated:{id},input:{type:'signup',email:'fake@example.test',password:'a-valid-password',guestTicket:bad}});
+      assert(!r.calls.some(call=>call.url.includes('lumen_guest_signup_ticket_bind')),'a malformed ticket is not handed');
+    }
+    r=await scenario({input:{type:'recovery',email:'fake@example.test',guestTicket}});
+    assert(!r.calls.some(call=>call.url.includes('lumen_guest_signup_ticket_bind')),'a recovery hands no ticket');
+  }
   for(const [locale,lang,button] of [['es','es','Restablecer mi contraseña'],['en','en','Reset my password'],['de','fr','Réinitialiser mon mot de passe']]){
     r=await scenario({input:{type:'recovery',email:'fake@example.test',locale}});
     assert.equal(r.status,200);

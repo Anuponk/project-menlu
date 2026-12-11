@@ -1055,6 +1055,8 @@ const {loadLumenProfile,saveLumenNickname,loadEntitlements,loadInternalCapabilit
   let cloud=existing||handed||await initializeCloudProfile(hydrationClient,currentOwner===accountId?incoming:!currentOwner?guestAccountSeed(incoming,currentOwner,accountId,fresh):fresh,{userId:accountId,sessionValid,...(!currentOwner&&original!==null?{guestSource:{storage:localStorage,original}}:{})});
   if(!sessionValid())return;
   if(!existing&&localGuestEarned)void hydrationClient.rpc('lumen_initialize_profile_from_handoff',{p_expected_user_id:accountId}).then(()=>{},()=>{});
+  // #1294: a new account claims the guest its signup carried, whichever browser confirmed.
+  if(!existing)void hydrationClient.rpc('lumen_guest_merge_signup').then(({data})=>{if(data?.status==='merged'&&!data.replay)recordCloudDiagnostic('guest_ranking_merged',{scores:Number(data.scores)||0,kept:Number(data.kept)||0,signup:true})},()=>{});
   // An existing account must cover the guest before its cache can be replaced.
   if(currentOwner===accountId&&Object.values(cloud.canonicalQuestState||{}).some(entry=>entry?.resetRevision>0)){
    hydrationStage='canonical_start_recovery';
@@ -1657,7 +1659,9 @@ async function submitAccountPassword(){
  try{
   const guestReceipt=createUser&&dailyGuestEmailDay?dailyGuest.signupReceipt(dailyGuestEmailDay):null;
   const guestSeed=createUser?guestSignupSeed(localStorage):null;
-  const result=await emailPasswordAuth(email,password,new URL("/",location.origin).toString(),{createUser,dailyGuest:guestReceipt,guestSeed});
+  // #1294: the guest's ranking ticket travels with the signup (see claimGuestRanking).
+  const guestTicket=createUser?guestRanking?.signupTicket()??null:null;
+  const result=await emailPasswordAuth(email,password,new URL("/",location.origin).toString(),{createUser,dailyGuest:guestReceipt,guestSeed,guestTicket});
   if(!result.ok){
    accountOfferSignInPending=false;try{sessionStorage.removeItem("lumenAccountOfferSignInPending")}catch(_){}
    if(status&&revision===accountOfferRevision)status.textContent=result.reason==="email"?t('account.invalidEmail')

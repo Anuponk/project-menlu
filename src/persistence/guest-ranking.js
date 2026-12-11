@@ -115,6 +115,9 @@ export function createGuestRanking({publicClient,createClient,storage,now=()=>Da
  }
  return {
   open,restore,current,forget,resume,
+  // The ticket an email signup carries, so that the account claims this guest even
+  // when the confirmation opens in another browser. Never sent outside a signup.
+  signupTicket(){const t=readTicket();return typeof t?.ticket==='string'&&/^[0-9a-f]{64}$/.test(t.ticket)?t.ticket:null},
   async victory(questId,facts,operationId,commit){
    const c=current();if(!c)return 0;
    const list=readVictories().filter(e=>e.owner===c.owner&&e.operationId!==operationId);

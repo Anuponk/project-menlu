@@ -603,6 +603,30 @@ When an account signs in on the browser, it presents the ticket; a settled answe
 signs the guest out locally and removes its session, ticket, queued wins and ranking
 captures (a guest win not yet confirmed by the server is not carried over).
 
+Guest ticket across browsers (#1294, lot 3, `20261212090000_guest_signup_merge_1294.sql`).
+An email signup made from a guest's browser also carries the guest's ticket
+(`guestTicket`). `lumen-auth-mail` hands it, like the #876 progress seed, to the
+account it has just prepared (`lumen_guest_signup_ticket_bind`, service role only:
+unconfirmed account, live ticket, only its SHA-256 kept in `guest_signup_tickets`,
+the newest per account, forgotten after 30 days). When that account creates its first
+profile, in whichever browser confirmed, it calls `lumen_guest_merge_signup`, which
+consumes the row and runs the lot 1 merge (`guest_merge_digest`, shared with
+`guest_merge`, same answers). The guest browser's own claim and this one meet on the
+same receipt, so either order gives one merge.
+
+Guest retention (#1294, lot 3, `20261212100000_guest_purge_1294.sql`). A daily pg_cron
+pass (`lumen-guest-purge`, 04:23 UTC, 25 identities at most) erases anonymous Auth
+identities inactive for 90 days (latest of creation, sign-in and ranked run) or
+claimed by an account more than 30 days ago: Lumen data through
+`lumen_privacy.erase_account` (same actor inference as `lumen_self_erase`), then the
+Auth user. An identity the erasure review refuses is skipped with a warning and left
+for a person. Accounts are never selected. The Supabase project is shared with other
+applications, so the pass only considers identities Lumen knows
+(`lumen_commands.guest_identity_known`: a cloud profile, a pseudonym, a ranked run or
+score, a ticket or a merge receipt); an anonymous identity with nothing in Lumen is
+never erased, whatever its age. The pass does nothing while
+`guest_rankings` is closed; the 90 days are a proposal to validate before opening.
+
 For an existing account, an unowned browser with no acquired guest facts must
 not compare its default three-shard reserve or current catalogue origin against
 the account's confirmed wallet and historical origin. `guestNeedsReconciliation`

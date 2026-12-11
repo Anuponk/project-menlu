@@ -270,10 +270,10 @@ async function signInWithGoogleToken(token,nonce){
  try{const {error}=await client.auth.signInWithIdToken({provider:"google",token,nonce});return error?{ok:false,reason:"id_token"}:{ok:true}}
  catch{return {ok:false,reason:"network"}}
 }
-async function requestLumenAuthMail(type,email,password,dailyGuest,guestSeed){
+async function requestLumenAuthMail(type,email,password,dailyGuest,guestSeed,guestTicket){
  return fetch(LUMEN_SUPABASE_URL+"/functions/v1/lumen-auth-mail",{
   method:"POST",headers:{"content-type":"application/json","apikey":LUMEN_SUPABASE_KEY},
-  body:JSON.stringify({type,email,locale:hooks.getLocale?.()??"fr",...(type==="signup"?{password,...(dailyGuest?{dailyGuest}:{}),...(guestSeed?{guestSeed}:{})}:{})})
+  body:JSON.stringify({type,email,locale:hooks.getLocale?.()??"fr",...(type==="signup"?{password,...(dailyGuest?{dailyGuest}:{}),...(guestSeed?{guestSeed}:{}),...(guestTicket?{guestTicket}:{})}:{})})
  });
 }
 async function requestPasswordRecovery(email){
@@ -289,7 +289,7 @@ async function requestPasswordRecovery(email){
 }
 // #876: guestSeed is this browser's guest progress. The new account starts from it
 // even when its confirmation link opens in another browser.
-async function emailPasswordAuth(email,password,redirectTo,{createUser=false,dailyGuest=null,guestSeed=null}={}){
+async function emailPasswordAuth(email,password,redirectTo,{createUser=false,dailyGuest=null,guestSeed=null,guestTicket=null}={}){
  if(!model.lumenSupabase)return {ok:false,reason:"unavailable"};
  const normalized=String(email||"").trim().toLowerCase();
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized))return {ok:false,reason:"email"};
@@ -298,7 +298,7 @@ async function emailPasswordAuth(email,password,redirectTo,{createUser=false,dai
  if(!callback)return {ok:false,reason:"redirect"};
  if(createUser){
   try{
-   const response=await requestLumenAuthMail("signup",normalized,password,dailyGuest,guestSeed);
+   const response=await requestLumenAuthMail("signup",normalized,password,dailyGuest,guestSeed,guestTicket);
    if(response.status===429)return {ok:false,reason:"signup_rate_limited"};
    if(!response.ok)return {ok:false,reason:response.status>=500?"signup_unavailable":"signup"};
    return (await response.json())?.ok===true?{ok:true,pendingConfirmation:true}:{ok:false,reason:"signup_unavailable"};
