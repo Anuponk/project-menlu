@@ -258,6 +258,7 @@ function fakeDocument() {
       children: [],
       parent: null,
       hidden: false,
+      dataset: {},
       attributes: {},
       listeners: {},
       style: {
@@ -590,6 +591,73 @@ test('reduced motion shows the final screen at once; « Plus tard » and Escape 
   find(again, 'chapter-later').click();
   assert.deepEqual(calls, ['later', 'later']);
   assert.equal(view.active(), false);
+});
+
+test('#1303: « Compléter mon ciel » sits between the two usual choices, runs once, and is kept in a replay', () => {
+  const document = fakeDocument();
+  const calls = [];
+  const view = createChapterCelebration({
+    document,
+    reducedMotion: () => true,
+    setTimer: () => 0,
+    clearTimer: () => {},
+  });
+  const choices = (root) =>
+    root
+      .all()
+      .filter((n) =>
+        ['chapter-explore', 'chapter-complete', 'chapter-later'].some((name) =>
+          n.classes.has(name),
+        ),
+      )
+      .map((n) => n.textContent);
+  const show = (more = {}) => {
+    view.show({
+      labels: { ...labels, complete: 'Compléter mon ciel' },
+      waves: realWaves(),
+      onExplore: () => calls.push('explore'),
+      onComplete: () => calls.push('complete'),
+      onLater: () => calls.push('later'),
+      ...more,
+    });
+    return document.body.children.at(-1);
+  };
+  // Without the label the screen is the one of before.
+  view.show({ labels, waves: realWaves() });
+  assert.deepEqual(choices(document.body.children.at(-1)), ['Explorer Les Abysses', 'Plus tard']);
+  find(document.body.children.at(-1), 'chapter-later').click();
+  const root = show();
+  assert.deepEqual(choices(root), ['Explorer Les Abysses', 'Compléter mon ciel', 'Plus tard']);
+  // The main choice keeps the focus it had.
+  assert.equal(document.activeElement, find(root, 'chapter-explore'));
+  find(root, 'chapter-complete').click();
+  find(root, 'chapter-complete').click();
+  assert.deepEqual(calls, ['complete']);
+  assert.equal(view.active(), false);
+  // The last chapter: nothing to explore, « Compléter mon ciel » then the way back.
+  const last = show({
+    labels: {
+      ...labels,
+      explore: null,
+      complete: 'Compléter mon ciel',
+      later: 'Revenir à Mon ciel',
+    },
+  });
+  assert.deepEqual(choices(last), ['Compléter mon ciel', 'Revenir à Mon ciel']);
+  assert.equal(document.activeElement, find(last, 'chapter-later'));
+  find(last, 'chapter-later').click();
+  // Seen again: no exploring, the completion stays offered, Escape still closes.
+  const again = show({ replay: true });
+  assert.deepEqual(choices(again), ['Compléter mon ciel', 'Plus tard']);
+  find(again, 'chapter-complete').click();
+  assert.deepEqual(calls, ['complete', 'later', 'complete']);
+  show({ replay: true }).dispatch('keydown', {
+    key: 'Escape',
+    preventDefault() {},
+    stopPropagation() {},
+  });
+  assert.deepEqual(calls, ['complete', 'later', 'complete', 'later']);
+  assert.equal(document.body.children.length, 0);
 });
 
 test('the animation settles by itself', () => {

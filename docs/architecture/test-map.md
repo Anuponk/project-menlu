@@ -215,6 +215,14 @@ reload, « Passer », voluntary replay from Aide, initiated player, 320×568 and
 reachability, the real quest 1 (clock not started by the help, lesson order) and the return
 after victory with 2 pointed out and no stacked hint. #1241 recette: `skyGuideModel` welcome on the next quest (`playNext`, quest behind the account wall included), `seen` shown once, known players skipped, no welcome past the first constellation; `campaign-resume-browser-tests.mjs` now measures the quest path once its rows are refitted after a resize; the browser suite plays a five-quest guest (welcome on 6, reload, « Passer », badges hint only after leaving Mon ciel and coming back) and a player who already knew Mon ciel (no welcome). Recette du 11/12/2026 (relecture) : Chapter I finished and four quests of « Les Abysses » played, the replay is asked from another chapter, from another constellation of the same adventure with the filter on, and from the first adventure of the sky; each time Mon ciel shows Chapter II, « Les Abysses », its first constellation and the real 5 highlighted, visible and focused, with no board, no attempt and unchanged progress.
 
+« Compléter mon ciel » (#1303): `sky-navigation-tests.mjs` (target: first solved quest lacking a
+badge, catalogue order, locked adventures skipped, none when nothing is missing),
+`chapter-ending-tests.mjs` (label FR/EN/ES for chapters I, III+, the last one and a replay; former
+labels untouched without it), `chapters-tests.mjs` (button order, single run, replay, Escape) and
+`expansion-sky-browser-tests.mjs` (real page: three choices at 390×844 and 320×568, keyboard,
+filter on and explained, real button highlighted and focused, no board, filter off again, replay,
+no missing badge, chapter X).
+
 Fluid onboarding (#569/#576): onboarding-fluid-tests.mjs executes direct ordinary
 victory navigation, the real quest-6 lesson and account-scoped local preferences.
 learning-browser-tests.mjs covers manual quest 1 (and no territory numbers after a skipped tutorial, also after reload, #862), free 2–5, voluntary sky, reload,

@@ -55,6 +55,21 @@ export function questNeedsCompletion(progress, quest) {
   return !questCompleted(quest, progress) || questHasMissingBadges(progress, quest);
 }
 
+// #1303 « Compléter mon ciel »: the first quest, in catalogue order, already solved and
+// with a badge still to earn, inside the sky the player can open (`accessible`). A quest
+// never solved belongs to the campaign, not to this path; a locked adventure or chapter
+// is never pointed at. Null when no solved quest lacks a badge.
+export function firstQuestToPerfect(quests, progress, accessible = () => true) {
+  return (
+    quests.find(
+      (quest) =>
+        accessible(quest) &&
+        questCompleted(quest, progress) &&
+        questHasMissingBadges(progress, quest),
+    ) ?? null
+  );
+}
+
 export function nextIncompleteBadgeQuest(quests, played, progress, available) {
   return quests.find(
     (quest) =>

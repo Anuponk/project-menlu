@@ -293,6 +293,10 @@ export async function verifySkyChapterNavigation({ open, send, evaluate, sleep }
     true,
   );
   assert.equal(await evaluate('document.activeElement.textContent'), 'Fermer');
+  // #1303: this profile still lacks badges, so the replay also offers « Compléter mon
+  // ciel »; Tab stays inside the two choices.
+  await key('Tab', 9);
+  assert.equal(await evaluate('document.activeElement.textContent'), 'Compléter mon ciel');
   await key('Tab', 9);
   assert.equal(await evaluate('document.activeElement.textContent'), 'Fermer');
   await key('Escape', 27);

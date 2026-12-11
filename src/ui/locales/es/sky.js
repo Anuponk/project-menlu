@@ -30,6 +30,8 @@ export default Object.freeze({
   'chapter.finaleTitle': "El cielo entero",
   'chapter.finaleCopy': "Diez capítulos, y ni una estrella de más. Has vuelto a encender todo el cielo de Lumen. Seguirá encendido.",
   'chapter.backToSky': "Volver a Mi cielo",
+  'chapter.completeSky': "Completar mi cielo",
+  'v2.filterCompleteHelp': "El filtro «Por completar» está activado. Tócalo para volver a ver todas tus misiones.",
   'v2.storySheet': "Ficha y leyenda",
   'card.open': "Leer la ficha de {name}",
   'card.star': "Estrella principal",

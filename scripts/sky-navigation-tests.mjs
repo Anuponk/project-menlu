@@ -1,6 +1,6 @@
 import {readFileSync} from "node:fs";
 import assert from 'node:assert/strict';
-import {nextIncompleteBadgeQuest} from '../src/ui/celestial-progress.js';
+import {nextIncompleteBadgeQuest,firstQuestToPerfect} from '../src/ui/celestial-progress.js';
 import {CONTENT_PACKS,BASE_PACK_ID,BASE_CONSTELLATIONS,contentMapModel,hasPackAccess,preserveStartedAdventureAccess} from '../src/campaign/content.js';
 import {skySelection,constellationUnlocked,skyPickerVisible,swipeAdventureTarget,swipeConstellationTarget} from '../src/ui/sky-navigation.js';
 // Two skies since Chapter II is published (#1175).
@@ -116,6 +116,35 @@ const normalModel=contentMapModel([],{progress:{solved:{},badges:{}}});
 assert.equal(skySelection(normalModel,{},0).adventure.id,BASE_PACK_ID);
 assert(skySelection(normalModel,{},0).entries.length>0);
 assert.equal(skySelection({skies:[]},{},0).adventure,null);
+
+// #1303 « Compléter mon ciel »: the first quest already solved and lacking a badge, in
+// catalogue order, inside the sky the player can open. Never an unsolved quest, never a
+// locked adventure, and nothing when no solved quest lacks a badge.
+{
+ const every={autonomy:true,speed:true,noError:true,mastery:true};
+ const list=[1,2,3,4,5,6].map(ordinal=>({id:'q'+ordinal,ordinal,legacyIndex:ordinal<4?ordinal-1:null,packId:ordinal<3?'open':ordinal<5?'locked':'later',constellationId:'k'+ordinal}));
+ const q=n=>list[n-1];
+ const state={solved:{},performances:{},canonicalQuestState:{}};
+ assert.equal(firstQuestToPerfect(list,state),null,'nothing solved: nothing to complete');
+ // Quest 1 solved with every badge, quest 2 never solved, quests 3 to 6 solved, 4 and 6 lacking a badge.
+ state.solved[0]=1;state.performances[0]={version:3,badges:every};
+ state.solved[2]=1;state.performances[2]={version:3,badges:every};
+ state.canonicalQuestState.q4={solved:true,version:3,badges:{autonomy:true}};
+ state.canonicalQuestState.q5={solved:true,version:3,badges:every};
+ state.canonicalQuestState.q6={solved:true,version:3,badges:{}};
+ assert.equal(firstQuestToPerfect(list,state),q(4),'the unsolved quest 2 is not a quest to complete');
+ assert.equal(firstQuestToPerfect(list,state,quest=>quest.packId!=='locked'),q(6),'a locked adventure is never pointed at');
+ assert.equal(firstQuestToPerfect(list,state,()=>false),null);
+ // An old record without verified badges counts as lacking them, as everywhere else.
+ state.performances[0]={version:1,badges:every};
+ assert.equal(firstQuestToPerfect(list,state),q(1));
+ state.performances[0]={version:3,badges:every};
+ state.canonicalQuestState.q4.badges=every;state.canonicalQuestState.q6.badges=every;
+ assert.equal(firstQuestToPerfect(list,state),null,'every solved quest has its badges: nothing offered');
+ // Catalogue order, not the order of the progress record.
+ state.canonicalQuestState.q6.badges={};state.performances[2]={version:3,badges:{speed:true}};
+ assert.equal(firstQuestToPerfect(list,state),q(3));
+}
 
 const badgeQuests=[2,3,4,5,8,9,10].map(ordinal=>({
  id:'quest-'+ordinal,ordinal,legacyIndex:ordinal-1,packId:ordinal===10?'other':'base',constellationId:ordinal<8?'first':'second',

@@ -1128,6 +1128,15 @@ rest of the game keeps its existing navigation.
   sky) and the quest rows. Its pressed state follows the carousel.
   « Quête suivante » uses the same completion criterion and existing access
   checks. The adventure and constellation statistics use the full scope.
+- **« Compléter mon ciel » (#1303).** After the celebration of every chapter (and
+  when it is seen again), a second choice sits between « Explorer … » and « Plus tard »
+  (« Revenir à Mon ciel » for chapter X) as long as a solved quest of the open sky
+  lacks a badge. It opens Mon ciel on the first such quest in catalogue order, with
+  « À compléter » on, one amber line under the filter (« Le filtre « À compléter » est
+  activé. Touche-le pour revoir toutes tes quêtes. ») and the real quest button
+  highlighted. Nothing is launched. The line leaves when the filter is touched, a
+  quest is opened or Mon ciel is left; no other help is stacked with it. With no
+  badge left to earn the choice is absent.
 - **Imaginary cards** keep their name, state and percentage. The drawing is replaced
   by a few dim lights until a first quest of that constellation is won; the card's
   accessible name says « tracé à révéler ». Gold stays reserved to mastery.
