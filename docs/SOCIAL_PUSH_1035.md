@@ -9,11 +9,12 @@ Quatre messages facultatifs, chacun avec son propre accord :
 | `daily_result` | 2 | le classement d'un Défi du jour que j'ai joué est définitif |
 | `weekly_recap` | 2 | une semaine que j'ai jouée est terminée |
 
-**État livré : préparé, fermé.** Le drapeau serveur `social_push` est créé fermé, la
-fonction d'envoi n'est pas déployée et aucune tâche planifiée n'existe. Tant que le
-propriétaire n'ouvre pas le drapeau, aucun joueur ne voit le réglage, aucun accord ne
-peut être donné et rien ne peut partir. Le rappel quotidien (#1032/#1034) n'est ni lu
-ni modifié.
+**État : fermé au public, mise en service privée.** Le drapeau serveur `social_push`
+reste fermé : aucun joueur ne voit le réglage, aucun accord ne peut être donné et rien
+ne peut partir. Seuls les comptes de recette nommés, porteurs de la capacité privée
+`social_push_preview`, sont servis (section « Mise en service privée »). L'ouverture
+du drapeau est une décision distincte du propriétaire. Le rappel quotidien
+(#1032/#1034) n'est ni lu ni modifié.
 
 ## Audit du 11 décembre 2026
 
@@ -101,22 +102,61 @@ ne propose pas encore reste masquée. Un accord existant reste visible pour pouv
 être retiré, même service fermé. Notifications bloquées par l'appareil : le texte le dit, sans
 bouton inopérant.
 
-## Mise en service (propriétaire, hors de ce lot)
+## Mise en service privée
 
-Rien de ce qui suit n'est fait par la PR. Dans l'ordre :
+Même principe que la recette privée du rappel (#1034) : le service répond pour un
+compte si le drapeau public est ouvert **ou** si ce compte porte la capacité privée
+`social_push_preview`, valide et non expirée (`lumen_commands.social_push_available`).
+Les trois lecteurs du drapeau (réglage, défis reçus, résultats) posent désormais cette
+question pour le compte servi ; toutes les autres règles sont inchangées. Le figement
+des classements par l'envoi ne se fait que pour l'accord d'un compte servi.
 
-1. Appliquer les migrations `20261212120000_friend_challenge_push_1035.sql` puis
-   `20261212140000_social_push_results_1035.sql`.
+La migration `20261212150000_social_push_private_1035.sql` (fonctions seulement, sans
+table ni colonne, rejouable) ne touche pas au drapeau et n'accorde la capacité à
+personne. Elle installe, au repos tant qu'aucun compte n'est servi :
+
+- **Le jeton de tâche**, tiré dans la base et rangé dans le coffre
+  (`lumen_social_push_job_token`). Il n'est écrit nulle part ailleurs : ni dans le
+  dépôt, ni dans les secrets des fonctions. Une fonction d'envoi qui reçoit un jeton
+  demande à la base s'il correspond (`lumen_social_push_job_v1`, réservée au service) ;
+  seules les empreintes sont comparées. `LUMEN_SOCIAL_PUSH_JOB_TOKEN` reste une
+  surcharge possible, non définie en service.
+- **Une tâche d'envoi**, `lumen-social-push-dispatch`, toutes les 5 minutes
+  (`run_social_push_job`). Elle cherche d'abord s'il y a un message à réserver
+  (`social_push_due`, mêmes exclusions que les réservations) ; sinon elle ne lit pas le
+  jeton et n'appelle rien. Sinon elle met en file un appel par fonction concernée, qui
+  part après la validation de sa transaction.
+- **Un nettoyage quotidien**, `lumen-social-push-cleanup`, entièrement en SQL.
+
+Ordre de mise en service, après fusion et CI verte :
+
+1. Appliquer la migration (les deux précédentes le sont déjà).
 2. Déployer `supabase/functions/lumen-friend-challenge-push` et
-   `supabase/functions/lumen-social-result-push` (`--no-verify-jwt`) avec un jeton de
-   tâche propre (`LUMEN_SOCIAL_PUSH_JOB_TOKEN`) ; les clés d'envoi sont celles du rappel.
-3. Créer pour chacune les deux tâches planifiées (envoi toutes les 5 minutes, nettoyage
-   quotidien `?action=cleanup`), sur le modèle de `lumen-daily-push-dispatch`.
-4. Recette privée, puis ouvrir le drapeau :
-   `update lumen_commands.feature_flags set enabled=true where name='social_push';`
+   `supabase/functions/lumen-social-result-push` sans vérification de JWT (elles
+   vérifient elles-mêmes le jeton de tâche). Les clés d'envoi sont celles du rappel.
+3. Accorder la capacité aux seuls comptes de recette, avec une échéance :
+   `insert into lumen.internal_capabilities(user_id,capability,source,expires_at)
+   values('<compte>','social_push_preview','<autorisation>',now()+interval '14 days');`
+4. Recette : le compte de recette voit « Notifications des amis » dans Mon espace,
+   accepte une catégorie sur son appareil, puis provoque l'événement (un ami lui envoie
+   un défi, un ami termine un de ses défis, etc.) entre 9 h et 21 h. L'ami n'a pas besoin
+   d'être un compte de recette : seul le destinataire doit être servi.
 
-Retour arrière : refermer le drapeau. Aucun envoi n'est alors possible ; les accords
-déjà donnés restent révocables.
+Impact Free-first : sans message dû, la tâche ne fait qu'une lecture SQL, aucun appel
+Edge. Avec un message dû : un appel Edge par fonction concernée et par passage, un appel
+au fournisseur par message.
+
+Retour arrière : retirer la capacité (`delete from lumen.internal_capabilities where
+capability='social_push_preview'`), les accords déjà donnés restant révocables ; et, pour
+tout arrêter, `select cron.unschedule('lumen-social-push-dispatch')`.
+
+## Ouverture au public (propriétaire)
+
+Décision distincte, après la recette privée :
+`update lumen_commands.feature_flags set enabled=true where name='social_push';`
+
+Retour arrière : refermer le drapeau. Aucun envoi n'est alors possible hors comptes de
+recette ; les accords déjà donnés restent révocables.
 
 ## Vérification automatisée
 
@@ -142,8 +182,19 @@ déjà donnés restent révocables.
   (un accord par type de message, bon écran, date invalide refusée), textes FR/EN/ES,
   expéditeur des résultats.
 
+- `scripts/fixtures/social-push-private-1035.sql` (CI SQL, migration rejouée deux
+  fois) : drapeau public fermé et capacité accordée à personne à la livraison, compte de
+  recette seul servi, autre joueur refusé même avec des accords, tâche sans jeton en
+  échec visible, aucun appel sans message dû ni pendant les heures silencieuses, un seul
+  appel vers la bonne fonction, jeton accepté seulement s'il est celui du coffre,
+  classement figé seulement pour l'accord d'un compte servi, capacité expirée, accords
+  toujours révocables, rappel quotidien inchangé.
+- `scripts/social-push-tests.mjs`, mise en service privée : jeton mal formé refusé sans
+  interroger la base, jeton inconnu refusé sans rien réserver, base indisponible jamais
+  lue comme un accord, migration sans table, sans drapeau et sans capacité accordée.
+
 ## Reste à faire
 
-- Recette physique Android et PWA, par plateforme, une fois le service ouvert en privé.
-- Mise en service des quatre catégories (section ci-dessus) : décision du propriétaire.
+- Recette physique Android et PWA, par plateforme, avec un compte de recette.
+- Ouverture au public des quatre catégories : décision du propriétaire.
 - Retrait de l'ancienne fonction `lumen-push` et rotation de ses secrets : lot dédié.
