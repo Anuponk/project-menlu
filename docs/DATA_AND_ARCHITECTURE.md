@@ -567,6 +567,26 @@ exported with its account, erasure guard installed); this migration must follow
 `20261210090000`, otherwise `review_erasure` finds an uncovered Lumen table and
 stops every erasure and export.
 
+Guests in the campaign rankings (#1294, lot 1, server only, switch `guest_rankings`
+in `lumen_commands.feature_flags`, closed). A guest is an anonymous Supabase Auth
+session (`auth.jwt()->>'is_anonymous'`). Whatever the switch, such a session cannot
+choose a nickname (`set_nickname`) nor play the official daily challenge
+(`daily_caller`); with the switch closed it neither joins nor reads any ranking
+(`ranking_auto`, `ranking_membership`, `competition_ranking`, `group_ranking`,
+`group_ranking_friends`, `ranking_board`). With the switch open, its first ranked run
+gives it a pseudonym chosen by the server (`guest_pseudonym`: one of ten words and
+four digits, derived from its id, unique in `lumen.profiles`); that shape is refused to
+every account by the nickname guard, so no one can pass for a guest. It is ranked with
+the same qualification as an account and reads the quest and adventure rankings, never
+the daily ones. Carrying over: the guest session asks `lumen_guest_merge_ticket` (a
+64-hex ticket, only its SHA-256 kept, five at most, 30 days); the account it signs in
+to presents it to `lumen_guest_merge`, which keeps the better of the two scores per
+quest in `ranking_scores` (points and totals follow through its triggers), lists the
+account under its own nickname, removes the guest from the rankings for good, releases
+its pseudonym and writes a receipt (`guest_merges`) that makes a replay harmless and
+refuses any other account. An account that withdrew from the rankings receives nothing.
+Both tables are in the erasure policy (`20261211090000_guest_rankings_1294.sql`).
+
 For an existing account, an unowned browser with no acquired guest facts must
 not compare its default three-shard reserve or current catalogue origin against
 the account's confirmed wallet and historical origin. `guestNeedsReconciliation`
