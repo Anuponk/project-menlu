@@ -286,13 +286,18 @@ async function verifyGoogleDirect(){
  await evaluate(`delete window.__idTokenCalls;window.__authCalls.length=0;window.__gis=[];window.__gisCancelled=0;
   window.google={accounts:{id:{initialize(o){window.__gis.push(o)},cancel(){window.__gisCancelled++},
    renderButton(host,o){const b=document.createElement('div');b.id='fakeGoogleButton';b.style.cssText='height:44px;width:'+o.width+'px';host.append(b);window.__gisButton=o}}}}`);
- // Switch off (the shipped state): the usual redirect sign-in, nothing asked of Google.
+ // Explicit fallback (`?googleDirect=0` on this page): the usual redirect sign-in,
+ // nothing asked of Google.
+ const original=await evaluate(`(()=>{const here=location.href,off=new URL(here);off.searchParams.set('googleDirect','0');history.replaceState(history.state,'',off);return here})()`);
+ assert.equal(new URL(original).searchParams.has('googleDirect'),false,'the page under test carries no flag of its own');
  await ask();
  await until(`window.__authCalls.includes('oauth:google')`);
- assert.equal(await evaluate('window.__gis.length'),0,'switch off: Google Identity Services is never initialised');
+ assert.equal(await evaluate('window.__gis.length'),0,'?googleDirect=0: Google Identity Services is never initialised');
  assert.equal((await state()).box,false,'the redirect path closes the dialog as before');
- await evaluate(`window.__authCalls.length=0;sessionStorage.removeItem('lumenAccountOfferSignInPending');localStorage.setItem('lumenGoogleDirectV1','1')`);
- // Switch on for this device: Google's own button appears after the tap.
+ // Back to the original address, without the device preference of a test.
+ await evaluate(`history.replaceState(history.state,'',${JSON.stringify(original)});window.__authCalls.length=0;sessionStorage.removeItem('lumenAccountOfferSignInPending');localStorage.removeItem('lumenGoogleDirectV1')`);
+ assert.deepEqual(await evaluate(`[location.href,new URLSearchParams(location.search).has('googleDirect'),localStorage.getItem('lumenGoogleDirectV1')]`),[original,false,null]);
+ // Neither flag nor preference (the shipped default): Google's own button appears after the tap.
  await ask();
  await until(`!!document.getElementById('fakeGoogleButton')`);
  let s=await state();
@@ -342,7 +347,7 @@ async function verifyGoogleDirect(){
  assert.deepEqual(await evaluate('window.__idTokenCalls.map(c=>c.token)'),['token-accepted']);
  await answer('token-accepted');await sleep(100);
  assert.equal(await evaluate('window.__idTokenCalls.length'),1,'the same answer twice signs in once');
- // Leave the page as it was found: guest, switch off, no stand-in.
+ // Leave the page as it was found: guest, no device preference, no stand-in.
  await evaluate(`document.getElementById('mobileAuthAction').click()`);
  await until(`document.getElementById('mobileAuthAction').textContent.includes('Se connecter')`);
  await evaluate(`localStorage.removeItem('lumenGoogleDirectV1');delete window.google;window.__authCalls.splice(0,Infinity,...${earlier})`);
