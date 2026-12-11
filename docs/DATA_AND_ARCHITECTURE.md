@@ -587,6 +587,22 @@ its pseudonym and writes a receipt (`guest_merges`) that makes a replay harmless
 refuses any other account. An account that withdrew from the rankings receives nothing.
 Both tables are in the erasure policy (`20261211090000_guest_rankings_1294.sql`).
 
+Guests in the rankings, client (#1294, lot 2, `src/persistence/guest-ranking.js`).
+The guest session is a second Supabase client with its own storage key
+(`lumenGuestAuthV1`, `detectSessionInUrl: false`), so it never touches the account
+session nor consumes a sign-in link. Nothing happens while `lumen_guest_rankings_open`
+answers false (asked at most once a minute). With the switch open, a guest's ranked
+attempt on the discovery quests opens it: anonymous sign-in, an empty shadow profile
+(never the local progress, which stays on the device and reaches an account through
+the #876 handoff) and a merge ticket (`lumenGuestMergeV1`, renewed after 7 days). Each
+win is first committed as the usual legacy victory command (same server validation as
+an account), queued in `lumenGuestVictoriesV1` until the server holds its receipt (24
+wins, 20 tries at most), then staged and sent through the ordinary ranking queue under
+the guest's id. The rankings screens read through whichever session ranks the player.
+When an account signs in on the browser, it presents the ticket; a settled answer
+signs the guest out locally and removes its session, ticket, queued wins and ranking
+captures (a guest win not yet confirmed by the server is not carried over).
+
 For an existing account, an unowned browser with no acquired guest facts must
 not compare its default three-shard reserve or current catalogue origin against
 the account's confirmed wallet and historical origin. `guestNeedsReconciliation`
