@@ -2162,19 +2162,19 @@ try {
   const realPacks = allPacks.filter((id) => !imaginaryPacks.includes(id) && !id.startsWith('expansion-'));
   const skyHead = () =>
     evaluate(`(()=>{const s=document.getElementById('v2Sky');return {map:!document.getElementById('mapModal').hidden,
-      chapter:[...document.querySelectorAll('#v2ChapterButton :is(.v2-chapter-kicker,.v2-chapter-name)')].map(e=>e.textContent).join(' · '),adventure:s.querySelector('.v2-sky-adventure')?.textContent,
-      page:s.querySelector('.v2-sky-page')?.textContent,cards:Number(s.querySelector('.v2-compact-carousel h3')?.textContent.split('/')[1]),
-      slides:s.querySelectorAll('.v2-compact-slide:not(.is-other-adventure)').length,
-      veiled:s.querySelectorAll('.v2-compact-slide:not(.is-other-adventure) svg.is-veiled').length,lines:s.querySelectorAll('.v2-compact-slide:not(.is-other-adventure) :is(line,path)').length,
-      names:[...s.querySelectorAll('.v2-compact-slide:not(.is-other-adventure) strong')].filter(n=>n.textContent.trim()).length,
+      chapter:s.querySelector('.v2-sky-back-chapter')?.textContent??null,adventure:s.querySelector('.v2-sky-back-adventure')?.textContent??null,
+      id:s.querySelector('.v2-sky-back')?.dataset.adventure??null,cards:Number(s.querySelector('.v2-compact-carousel h3')?.textContent.split('/')[1]),
+      slides:s.querySelectorAll('.v2-compact-slide').length,
+      veiled:s.querySelectorAll('.v2-compact-slide svg.is-veiled').length,lines:s.querySelectorAll('.v2-compact-slide :is(line,path)').length,
+      names:[...s.querySelectorAll('.v2-detail-name')].filter(n=>n.textContent.trim()).length,
       seen:Object.keys(localStorage).filter(k=>k.startsWith('lumenChapterTransitionSeen')).length}})()`);
   for (const [width, height] of [
     [390, 844],
     [320, 568],
   ]) {
     await open({ width, height, variant: 'frontier' });
-    // #1255: the chapter always stays at the top of the merged header.
-    assert.equal((await skyHead()).chapter, 'Chapitre I · Le Ciel réel');
+    // #1315: the chapter stays at the top of Mon ciel, on the line that leads to the list.
+    assert.equal((await skyHead()).chapter, 'Chapitre I');
     assert.equal(await evaluate('lumenDiagnostics.previewChapter()'), true);
     const playing = await chapter();
     assert.deepEqual(
@@ -2247,9 +2247,9 @@ try {
       abysses,
       {
         map: true,
-        chapter: 'Chapitre II · Le Ciel imaginaire',
+        chapter: 'Chapitre II',
         adventure: 'Les Abysses',
-        page: 'Chapitre II · Aventure 1 / ' + imaginaryPacks.length,
+        id: imaginaryPacks[0],
         cards: 10,
         slides: abysses.slides,
         veiled: abysses.slides,
@@ -2259,20 +2259,28 @@ try {
       },
       'Les Abysses follows adventure 9: ten constellations, named, every drawing hidden, nothing recorded',
     );
-    assert(abysses.slides >= 2, 'its constellations are in the carousel');
-    // #1255: no chapter page; one step of the adventure arrows crosses the chapters.
-    await go(`document.querySelector('#v2Sky [data-v2-step="-1"]').click()`);
+    assert.equal(abysses.slides, 1, 'one constellation at a time');
+    // #1315: no chapter page; the last adventure of Chapter I is the card before it, in
+    // the chapter before, on « Chapitres et aventures ».
+    assert.equal(await monCiel.stepAdventure(-1, 150), true);
     const real = await skyHead();
-    assert.equal(real.chapter, 'Chapitre I · Le Ciel réel');
-    assert.equal(real.page, `Chapitre I · Aventure ${realPacks.length} / ${realPacks.length}`);
+    assert.deepEqual([real.chapter, real.id], ['Chapitre I', realPacks.at(-1)]);
     assert.equal(real.veiled, 0, 'real drawings stay visible');
     assert.equal(await evaluate("!!document.querySelector('#v2Sky .v2-chapter-page')"), false);
-    await go(`document.querySelector('#v2Sky [data-v2-step="1"]').click()`);
-    assert.equal((await skyHead()).adventure, 'Les Abysses', 'the same arrow leads back');
-    // The chapter list reaches Chapter I directly, on the adventure last seen there.
-    await go(`document.getElementById('v2ChapterButton').click();document.querySelector('#v2ChapterMenu [data-v2-chapter="chapter-01"]').click()`);
-    assert.equal((await skyHead()).page, real.page, 'the chapter list returns to the adventure last seen');
-    await go(`document.getElementById('v2ChapterButton').click();document.querySelector('#v2ChapterMenu [data-v2-chapter="chapter-02"]').click()`);
+    assert.equal(await monCiel.stepAdventure(1, 150), true);
+    assert.equal((await skyHead()).adventure, 'Les Abysses', 'the next card leads back');
+    // The list opens on the chapter of the adventure shown, one chapter at a time, and
+    // reaches any adventure of Chapter I directly.
+    await monCiel.showChapters(100);
+    const list = () =>
+      evaluate(`({open:[...v2Sky.querySelectorAll('.v2-chapter-row[data-open=true]')].map(r=>r.dataset.chapter).join(),
+        current:v2Sky.querySelector('.v2-adventure-card[data-current=true]')?.dataset.adventure??null,cards:v2Sky.querySelectorAll('.v2-adventure-card').length})`);
+    assert.deepEqual(await list(), { open: 'chapter-02', current: imaginaryPacks[0], cards: imaginaryPacks.length });
+    await go(`document.querySelector('#v2Sky .v2-chapter-row[data-chapter="chapter-01"] .v2-chapter-line').click()`);
+    assert.deepEqual(await list(), { open: 'chapter-01', current: null, cards: realPacks.length });
+    assert.equal(await monCiel.openAdventure(realPacks.at(-1), 150), true);
+    assert.equal((await skyHead()).id, real.id, 'a card of Chapter I opens its adventure');
+    assert.equal(await monCiel.openAdventure(imaginaryPacks[0], 150), true);
     assert.equal((await skyHead()).adventure, 'Les Abysses');
   }
   });
@@ -2368,13 +2376,13 @@ try {
   assert.equal(await chapter(), null);
   await go(`document.querySelector('#v2Nav [data-v2-tab="rankings"]').click()`);
   await go(`document.querySelector('#v2Nav [data-v2-tab="sky"]').click()`);
+  await monCiel.showChapters(100);
   assert.equal(
-    await evaluate(`(()=>{const button=document.getElementById('v2ChapterButton');button.click();
-      const closed=!!document.querySelector('#v2ChapterMenu .v2-chapter-item[data-state=closed]');
-      button.click();return closed})()`),
-    true,
+    await evaluate(`v2Sky.querySelector('.v2-chapter-row[data-chapter="chapter-02"]')?.dataset.state`),
+    'locked',
     'an ordinary opening of Mon ciel shows the published catalogue again (Chapter II closed)',
   );
+  await evaluate(`v2Sky.querySelector('.v2-adventure-card[data-current=true] .v2-adventure-open').click()`);
   // Reduced motion: the final picture at once.
   await send('Emulation.setEmulatedMedia', {
     features: [{ name: 'prefers-reduced-motion', value: 'reduce' }],
