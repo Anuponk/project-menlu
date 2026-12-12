@@ -1879,7 +1879,8 @@ try {
       await evaluate(
         `document.querySelector('#v2Sky .v2-quest-row[data-state="ready"] .v2-quest-status').textContent`,
       ),
-      '▶',
+      // #1315: « Jouer » is attached to the quest to play.
+      'Jouer',
     );
     assert.equal(
       await evaluate(`v2Sky.scrollHeight<=v2Sky.clientHeight+1`),
@@ -1961,7 +1962,7 @@ try {
     const tier = () =>
       evaluate(`JSON.stringify({over:v2Sky.scrollHeight-v2Sky.clientHeight,legend:!!v2Sky.querySelector('.v2-quest-legend')?.getClientRects().length,
         figures:[...v2Sky.querySelectorAll('.v2-compact-slide .v2-card-figure')].some(e=>e.getClientRects().length),
-        ranking:!!v2Sky.querySelector('.v2-sky-ranking')?.getClientRects().length,fact:!!v2Sky.querySelector('.v2-compact-panel .constellation-fact-button')?.getClientRects().length,
+        ranking:!!v2Sky.querySelector('.v2-constellation-ranking')?.getClientRects().length,fact:!!v2Sky.querySelector('.v2-constellation-tools .constellation-fact-button')?.getClientRects().length,
         rows:v2Sky.querySelectorAll('.v2-quest-row').length,parts:[...v2Sky.children].map(e=>e.className.split(' ')[0]+':'+Math.round(e.getBoundingClientRect().height))})`).then(JSON.parse);
     await sleep(250);
     const tight = await tier();
@@ -1979,10 +1980,12 @@ try {
     await sleep(250);
     await capture('very-small-320');
     const small = await tier();
+    // #1315: the smallest phone keeps the drawing, the rank of the constellation and its
+    // sheet; only the legend and the hint line go.
     assert.deepEqual(
       { over: small.over <= 1, legend: small.legend, figures: small.figures, ranking: small.ranking, fact: small.fact, rows: small.rows },
-      { over: true, legend: false, figures: false, ranking: false, fact: true, rows: 10 },
-      'very small tier at 320 × 568: nothing scrolls, labels and a bare band: ' + JSON.stringify(small),
+      { over: true, legend: false, figures: true, ranking: true, fact: true, rows: 10 },
+      'very small tier at 320 × 568: nothing scrolls, the drawing and its ranking stay: ' + JSON.stringify(small),
     );
     await send('Emulation.setDeviceMetricsOverride', {
       width: 360,
@@ -2003,9 +2006,9 @@ try {
       'enlarged root text keeps scrolling',
     );
     await capture('text-150-360');
-    for (const [locale, , badges, filterLabel] of [
-      ['en', 'Play', 'Badges', 'To complete'],
-      ['es', 'Jugar', 'Insignias', 'Por completar'],
+    for (const [locale, play, badges, filterLabel] of [
+      ['en', 'Play', 'Mastery', 'To master'],
+      ['es', 'Jugar', 'Dominio', 'Por dominar'],
     ]) {
       await open({ width: 360, height: 640, variant: 'journey', locale });
       await monCiel.firstConstellation();
@@ -2014,7 +2017,7 @@ try {
         await evaluate(
           `document.querySelector('#v2Sky .v2-quest-row[data-state="ready"] .v2-quest-status').textContent`,
         ),
-        '▶',
+        play,
       );
       assert.match(
         await evaluate(`document.querySelector('#v2Sky .v2-detail-badges').textContent`),

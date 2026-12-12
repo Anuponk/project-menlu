@@ -3210,7 +3210,7 @@ g[data-figure="expansion"] .sky-star.principal{fill:#ffe3a1}
   #v2Sky[data-mode="compact"] .v2-quest-number{width:2.1rem}
 }
 @media (max-height:600px){
-  #v2Sky[data-mode="compact"]{--v2-trace-min:3rem}
+  #v2Sky[data-mode="compact"]{--v2-trace-min:2.7rem}
   #v2Sky[data-mode="compact"] .v2-detail-hint{display:none}
   #v2Sky .v2-detail-subline{justify-content:flex-end}
 }
