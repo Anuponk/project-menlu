@@ -327,7 +327,7 @@ tourner en V2, garder sa couverture métier, puis retirer son recours au banc.
    - Les contrôles de mise en page purement V1 sont partis avec la V1 : pages de six cartes, rail d’aventures, carte du ciel V1, géométrie de l’en-tête V1, fenêtres V1 de résultat et de semaine du joueur connecté. Leurs équivalents V2 sont couverts par les suites `v2-*`.
    - Défauts V2 corrigés en chemin :
      - mode revue Play à l’arrivée ;
-     - parcours « À compléter » ;
+     - parcours « À maîtriser » (« À compléter » avant #1319) ;
      - lumières de récompense rognées ;
      - flèches d’aventure (point de départ et focus) ;
      - chrono d’une tentative officielle reprise sur un autre appareil ;

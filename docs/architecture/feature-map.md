@@ -391,11 +391,19 @@ Mon ciel welcome (#1241): `ui/v2-sky-guide.js` owns the eligibility model, the l
 above the quest rows and highlights the real row (`guide`/`renderGuide` options, `focusGuide`);
 `game-screen.js` (`currentSkyGuide`, `leaveSkyGuideFor`, `replaySkyGuide`) wires « Passer », quest
 launch, the Jouer tab, the badges-hint suppression and « Revoir l’accueil de Mon ciel » in Aide. Recette #1241: `skyGuideTarget` picks the next playable quest (ready or behind the account wall), `skyKnownAtBoot` reads the swipe hint before the first draw, and `skyGuideClosedThisVisit` holds the badges hint until the next visit. Recette du 11/12/2026 : `replaySkyGuide` navigates to the quest it names — `v2-sky.js::showConstellation` positions Mon ciel on the constellation of the next quest (chapter and adventure follow from it, filter untouched, no quest opened) and `focusGuide` adds the full quest list for the replay.
-« Compléter mon ciel » (#1303): `ui/celestial-progress.js::firstQuestToPerfect` picks the first
+Mon ciel by chapters and mastery in the foreground (#1315 · #1318 · #1319): `ui/v2-sky.js` holds the
+two views of Mon ciel (`data-view`: `sky`, one adventure under its « ‹ Chapitre · Aventure » landmark;
+`chapters`, « Chapitres et aventures ») and the pure models `chapterPercent`, `adventureCardPlace`,
+`questMark` and the two counters; `ui/group-ranking.js` reads the constellation or the adventure
+perimeter of the same bounded ranking; `ui/mastery-attempt.js` (`masteryAttemptSummary`,
+`masteryAttemptLine`, `masteryAttemptNote`, `masteryConditionLabel`) reads the attempt that just
+ended from `campaign/performance.js` for the victory line and the « Conditions de maîtrise » dialog
+of `game-screen.js`. No writer, no table, no rule.
+« Maîtriser mon ciel » (#1303, renamed by #1319): `ui/celestial-progress.js::firstQuestToPerfect` picks the first
 solved quest lacking a badge in the open sky; `ui/chapter-ending.js` (`completeSky` →
 `labels.complete`) and `ui/chapter-celebration.js` (`.chapter-complete`, `onComplete`) offer it
 after every chapter and in a replay; `ui/v2-sky.js` (`completeFrom`, `completing`,
-`endCompletion`, `#v2FilterHelp`) turns « À compléter » on, explains it and highlights the real
+`endCompletion`, `#v2FilterHelp`) turns « À maîtriser » on, explains it and highlights the real
 quest button without opening it; `game-screen.js` (`skyCompletionTarget`,
 `showChapterTransition`) wires both. Separate from the welcome help of #1241.
 `game/learning.js::learningStep` applies the row → column → corners → territory order to every

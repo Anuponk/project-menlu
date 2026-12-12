@@ -3219,10 +3219,12 @@ g[data-figure="expansion"] .sky-star.principal{fill:#ffe3a1}
 .sky-reveal .victory-attempt{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:26px;margin:0;padding:2px 8px;border:1px solid #2c4660;border-radius:10px;background:#0f2033;color:#cfe9f5;font:inherit;font-size:12px;font-weight:700;line-height:1.25;text-align:center;cursor:pointer}
 .sky-reveal .victory-attempt[hidden]{display:none}
 /* A comfortable touch target without taking more height from the victory. */
-.sky-reveal .victory-attempt::after{content:"";position:absolute;inset:-9px 0}
+.sky-reveal .victory-attempt::after{content:"";position:absolute;inset:-10px 0}
 /* On a screen without spare height, the line takes its 32 px from the drawing, never
    from « Quête suivante »: the drawing is scaled down, nothing else moves. */
 @media (max-height:860px){.sky-reveal[data-victory-phase="combined"] .sky-reveal-card:has(.victory-attempt:not([hidden])) .sky-reveal-svg{height:clamp(72px,calc(17dvh - 32px),118px)}}
+/* The smallest phones: a review or a pending victory has no attempt to read, so the bare link to the conditions (also in Mon ciel) gives its row back and nothing scrolls. */
+@media (max-height:600px){.sky-reveal .victory-attempt[data-state="rules"]{display:none}.sky-reveal[data-victory-phase="combined"] .sky-reveal-card:has(.victory-attempt[data-state="rules"]:not([hidden])) .sky-reveal-svg{height:clamp(96px,17dvh,150px)}}
 .sky-reveal .victory-attempt[data-state="mastered"]{border-color:#8a7a56;color:#dcc394}
 .sky-reveal .victory-attempt[data-state="rules"]{border-color:transparent;background:none;color:#9fc4d8;font-weight:600}
 .sky-reveal .victory-attempt-more{flex:none;color:#9fc4d8;font-size:14px;line-height:1}
@@ -3248,7 +3250,8 @@ g[data-figure="expansion"] .sky-star.principal{fill:#ffe3a1}
 #v2Sky .v2-sky-back:focus-visible{outline:2px solid var(--v2-cyan);outline-offset:2px}
 #v2Sky .v2-sky-back-arrow{flex:none;font-size:1.5rem;line-height:1;margin-top:-.12em}
 #v2Sky .v2-sky-back-chapter,#v2Sky .v2-sky-back-dot{flex:none;white-space:nowrap}
-#v2Sky .v2-sky-back-adventure{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* #514: the adventure's name is never cut. A long one takes a second line, inside the 44 px of the line. */
+#v2Sky .v2-sky-back-adventure{min-width:0;overflow-wrap:anywhere}
 #v2Sky .v2-sky-back .v2-sky-lock{flex:none;margin:0 0 0 .2em}
 #v2Sky{position:relative}
 html[data-ux="v2"] #v2Sky[data-mode="compact"][data-view="chapters"]:not([hidden]){gap:8px}

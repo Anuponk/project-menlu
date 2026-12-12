@@ -117,7 +117,7 @@ assert.equal(skySelection(normalModel,{},0).adventure.id,BASE_PACK_ID);
 assert(skySelection(normalModel,{},0).entries.length>0);
 assert.equal(skySelection({skies:[]},{},0).adventure,null);
 
-// #1303 « Compléter mon ciel »: the first quest already solved and lacking a badge, in
+// #1303 « Maîtriser mon ciel »: the first quest already solved and lacking a badge, in
 // catalogue order, inside the sky the player can open. Never an unsolved quest, never a
 // locked adventure, and nothing when no solved quest lacks a badge.
 {

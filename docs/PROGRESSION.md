@@ -256,7 +256,7 @@ request, no table. Each constellation card keeps its « Badges n % »; under the
 Adventure summary a line shows « Badges earned/possible · % » for the selected
 Adventure, and its tooltip/accessible name gives **accessible Adventures** and the
 **whole catalogue** (880 quests × 4) as two separate, labelled figures. The
-single « À compléter » toggle in the V2 constellation heading filters both the
+single « À maîtriser » toggle of the V2 constellation (« À compléter » before #1319) filters both the
 constellations and their quests. It stays active across navigation, including swipes
 from the quest panel. Mastered constellations disappear and the view falls back to
 a visible selection in portrait or to the adventure overview on desktop. A fully

@@ -255,8 +255,18 @@ try {
     true,
     'a new unplayed day restores the dot',
   );
+  // #1315: the ranking of an adventure opens from its card of « Chapitres et aventures ».
+  const skyView = () => evaluate("document.getElementById('v2Sky').dataset.view");
+  const currentCard = '#v2Sky .v2-adventure-card[data-current="true"]';
+  const adventureRanking = async () => {
+    if ((await skyView()) !== 'chapters') await click('#v2Sky .v2-sky-back');
+    await click(currentCard + ' .v2-adventure-ranking');
+  };
+  const adventureSky = async () => {
+    if ((await skyView()) === 'chapters') await click(currentCard + ' .v2-adventure-open');
+  };
   await click('#v2Nav [data-v2-tab="sky"]');
-  await click('.v2-sky-ranking');
+  await adventureRanking();
   await settled();
   await capture('06-adventure-390');
   await assertPages('#v2Competition .v2-competition-board', 27);
@@ -315,13 +325,10 @@ try {
     for (const destination of ['play', 'sky', 'rankings', 'social']) {
       await click('#v2Nav [data-v2-tab="sky"]');
       if (origin === 'sky') {
-        if (await evaluate("document.getElementById('v2Sky').dataset.mode==='overview'"))
-          await click('#v2Sky .v2-card');
+        await adventureSky();
         await click('#v2Sky .v2-quest-row[data-state="solved"]');
       } else {
-        if (await evaluate("document.getElementById('v2Sky').dataset.mode==='detail'"))
-          await click('.v2-detail-back');
-        await click('.v2-sky-ranking');
+        await adventureRanking();
         await settled();
         await click('[data-competition-view="quest"]');
         await settled();

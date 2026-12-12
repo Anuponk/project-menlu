@@ -783,6 +783,17 @@ all failures are listed in one pass (the suite still exits in failure). The same
 exports `skyDriver` (first constellation, constellation and adventure steps): new Mon ciel
 checks drive the screen through it instead of copying selectors.
 
+Mon ciel by chapters (#1315 · #1318 · #1319): `v2-sky-tests.mjs` (counters, `chapterPercent`,
+`adventureCardPlace`, `questMark`, `mastery-attempt.js` on the real rule), `v2-sky-browser-tests.mjs`
+with `v2-sky-chapter-browser.mjs` (landmark, chapter lines, adventure cards, two ranking perimeters,
+four states, « À maîtriser »), `group-ranking-tests.mjs` (perimeter read), `chapter-ending-tests.mjs`
+and `chapters-tests.mjs` (« Maîtriser mon ciel » FR/EN/ES), `victory-layout-browser-tests.mjs` (the
+mastery line of the victory screen at three phone sizes and its detail). The driver reaches an adventure through its card
+(`skyDriver.openAdventure`, `SKY_NAV`); where the paragraphs below speak of the adventure band or of
+its arrows, the same checks now run on the landmark and the cards. Fictitious states and the local
+demo: `fixtures/mastery-states.mjs`, `serve-mastery-demo.mjs`. See
+[TESTING](../TESTING.md#mon-ciel-by-chapters-mastery-in-the-foreground-and--à-maîtriser--1315--1318--1319).
+
 Padlock of a locked adventure (#1302): `v2-sky-browser-tests.mjs` (block « #1302 ») walks
 the adventures at 320×568, 390×844 and 1280×800: no padlock on an open adventure, one in
 the band of the locked one (image named « Verrouillée » / « Locked » / « Bloqueada », not

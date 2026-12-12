@@ -4,18 +4,20 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { connectBrowser, closeBrowser, navigateAndWait, acknowledgeLearningMilestones, openV2Quest } from './cdp-client.mjs';
 import { multiAccountFixture } from './fixtures/multi-account-browser.mjs';
+import { SKY_NAV } from './v2-sky-driver.mjs';
 const { send, evaluate, errors } = await connectBrowser();
 // #1115: quests open from their rows in the shipped V2 Mon ciel (same guards as the V1 tiles).
 const openQuest = async (questId) => {
   for (let i = 0; i < 100 && !(await evaluate('!!window.lumenDiagnostics?.uxArrived?.()')); i++) await sleep(50);
   return openV2Quest(evaluate, { constellationId: 'real-01', questId });
 };
-// A locked adventure is reached with the V2 « next adventure » arrow and opens its offer (D18).
+// A locked adventure is reached from its card of « Chapitres et aventures » (#1315) and
+// opens its offer from its Premium strip (#1240).
 const openLockedAdventure = () => evaluate(`(async()=>{const wait=ms=>new Promise(r=>setTimeout(r,ms));
   document.querySelector('#v2Nav [data-v2-tab="sky"]').click();await wait(80);const sky=document.getElementById('v2Sky');
   if(sky.dataset.mode==='detail'){sky.querySelector('.v2-detail-back')?.click();await wait(60)}
   // #1240: a locked adventure opens in place; its « Découvrir Premium » strip opens the shop.
-  for(let i=0;i<12&&sky.dataset.locked!=='true';i++){const b=sky.querySelector('[data-v2-step="1"]');if(!b||b.disabled)break;b.click();await wait(60)}
+  ${SKY_NAV}for(let i=0;i<12&&sky.dataset.locked!=='true';i++){if(!skyNav.step(1))break;await wait(60)}
   if(!document.getElementById('adventureNotice').hidden)throw Error('#1240: browsing must never open the shop');
   sky.querySelector('.v2-premium-banner')?.click();await wait(60)})()`, true);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

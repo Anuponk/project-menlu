@@ -1155,8 +1155,9 @@ export function createV2Sky({
       book.innerHTML = '<path d="M12 5c-3-2-6-2-9-1v15c3-1 6-1 9 1 3-2 6-2 9-1V4c-3-1-6-1-9 1Zm0 0v15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>';
       // #1266: an invented constellation has a card and a legend, not an astronomy sheet.
       const sheet = t(fact.dataset.sheet === 'story' ? 'v2.storySheet' : 'v2.factSheet');
+      // The button keeps the accessible name its own component gave it (it names the
+      // constellation); the short label only says which kind of sheet it is.
       fact.replaceChildren(book, el('span', 'v2-detail-fact-label', sheet));
-      fact.setAttribute('aria-label', sheet + ' · ' + name);
     }
     const tools = el('div', 'v2-constellation-tools');
     if ((owner.constellations?.length ?? 0) > 1) tools.append(mapButton(owner, current));

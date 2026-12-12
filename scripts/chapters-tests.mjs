@@ -593,7 +593,7 @@ test('reduced motion shows the final screen at once; « Plus tard » and Escape 
   assert.equal(view.active(), false);
 });
 
-test('#1303: « Compléter mon ciel » sits between the two usual choices, runs once, and is kept in a replay', () => {
+test('#1303 · #1319: « Maîtriser mon ciel » sits between the two usual choices, runs once, and is kept in a replay', () => {
   const document = fakeDocument();
   const calls = [];
   const view = createChapterCelebration({
@@ -613,7 +613,7 @@ test('#1303: « Compléter mon ciel » sits between the two usual choices, runs 
       .map((n) => n.textContent);
   const show = (more = {}) => {
     view.show({
-      labels: { ...labels, complete: 'Compléter mon ciel' },
+      labels: { ...labels, complete: 'Maîtriser mon ciel' },
       waves: realWaves(),
       onExplore: () => calls.push('explore'),
       onComplete: () => calls.push('complete'),
@@ -627,28 +627,28 @@ test('#1303: « Compléter mon ciel » sits between the two usual choices, runs 
   assert.deepEqual(choices(document.body.children.at(-1)), ['Explorer Les Abysses', 'Plus tard']);
   find(document.body.children.at(-1), 'chapter-later').click();
   const root = show();
-  assert.deepEqual(choices(root), ['Explorer Les Abysses', 'Compléter mon ciel', 'Plus tard']);
+  assert.deepEqual(choices(root), ['Explorer Les Abysses', 'Maîtriser mon ciel', 'Plus tard']);
   // The main choice keeps the focus it had.
   assert.equal(document.activeElement, find(root, 'chapter-explore'));
   find(root, 'chapter-complete').click();
   find(root, 'chapter-complete').click();
   assert.deepEqual(calls, ['complete']);
   assert.equal(view.active(), false);
-  // The last chapter: nothing to explore, « Compléter mon ciel » then the way back.
+  // The last chapter: nothing to explore, « Maîtriser mon ciel » then the way back.
   const last = show({
     labels: {
       ...labels,
       explore: null,
-      complete: 'Compléter mon ciel',
+      complete: 'Maîtriser mon ciel',
       later: 'Revenir à Mon ciel',
     },
   });
-  assert.deepEqual(choices(last), ['Compléter mon ciel', 'Revenir à Mon ciel']);
+  assert.deepEqual(choices(last), ['Maîtriser mon ciel', 'Revenir à Mon ciel']);
   assert.equal(document.activeElement, find(last, 'chapter-later'));
   find(last, 'chapter-later').click();
   // Seen again: no exploring, the completion stays offered, Escape still closes.
   const again = show({ replay: true });
-  assert.deepEqual(choices(again), ['Compléter mon ciel', 'Plus tard']);
+  assert.deepEqual(choices(again), ['Maîtriser mon ciel', 'Plus tard']);
   find(again, 'chapter-complete').click();
   assert.deepEqual(calls, ['complete', 'later', 'complete']);
   show({ replay: true }).dispatch('keydown', {

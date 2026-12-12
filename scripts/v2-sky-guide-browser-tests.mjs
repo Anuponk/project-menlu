@@ -7,6 +7,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { connectBrowser, navigateAndWait } from './cdp-client.mjs';
+import { skyDriver } from './v2-sky-driver.mjs';
 import { learningStep } from '../src/game/learning.js';
 import { canonicalQuestList } from '../src/campaign/canonical-quests.js';
 import { chapterSeenKey } from '../src/campaign/chapters.js';
@@ -166,8 +167,8 @@ try {
   await sleep(200);
   const place = () =>
     evaluate(`(()=>{const s=document.getElementById('v2Sky');return {
-      chapter:[...document.querySelectorAll('#v2ChapterButton :is(.v2-chapter-kicker,.v2-chapter-name)')].map(e=>e.textContent).join(' · '),
-      adventure:s.querySelector('.v2-sky-summary')?.dataset.adventure??null,
+      chapter:s.querySelector('.v2-sky-back-chapter')?.textContent??'',
+      adventure:s.querySelector('.v2-sky-back')?.dataset.adventure??null,
       constellation:s.querySelector('.v2-compact-panel')?.dataset.constellationId??null,
       filter:s.querySelector('.v2-sky-filter')?.getAttribute('aria-pressed')??null,
       board:document.getElementById('mapModal').hidden,attempt:localStorage.getItem('lumenActiveAttemptV1'),
@@ -206,8 +207,8 @@ try {
   await evaluate("document.querySelector('#v2Nav [data-v2-tab=\"sky\"]')?.click()");
   await sleep(300);
   assert.equal((await sky()).guide, null, 'A player who knew Mon ciel is not welcomed');
-  await evaluate("document.querySelector('#v2Sky .v2-sky-summary [data-v2-step=\"-1\"]:not(:disabled)').click()");
-  await sleep(200);
+  const nav = skyDriver({ evaluate, sleep });
+  assert.equal(await nav.stepAdventure(-1, 200), true, 'the card before « Les Abysses »');
   let from = await place();
   assert.equal(from.adventure, 'real-adventure-09', 'Mon ciel shows another adventure');
   assert.match(from.chapter, /Chapitre I\b/, 'of another chapter');
@@ -221,7 +222,7 @@ try {
   await sleep(100);
   assert.equal((await sky()).guide, null, '« Passer » closes the replayed help');
   assert.equal((await sky()).stored, null, 'The replay stores nothing for a player who was never welcomed');
-  // From another constellation of the same adventure, filter « À compléter » on.
+  // From another constellation of the same adventure, filter « À maîtriser » on.
   await evaluate("document.querySelector('#v2Sky [data-v2-constellation-step=\"1\"]:not(:disabled)').click()");
   await sleep(150);
   await evaluate("document.querySelector('#v2Sky .v2-sky-filter').click()");
@@ -231,12 +232,9 @@ try {
   assert.notEqual(from.constellation, fifth.constellationId, 'Another constellation of the same adventure');
   await replayWelcome();
   await expectTarget(from, 'other constellation');
-  // From the very first adventure of the sky, reached through the chapter list.
+  // From the very first adventure of the sky, reached from its card (#1315).
   await evaluate("document.querySelector('#v2SkyGuide .v2-sky-guide-skip').click()");
-  for (let i = 0; i < 12 && (await place()).adventure !== 'base-real-sky'; i++) {
-    await evaluate("document.querySelector('#v2Sky .v2-sky-summary [data-v2-step=\"-1\"]:not(:disabled)')?.click()");
-    await sleep(60);
-  }
+  assert.equal(await nav.openAdventure('base-real-sky', 100), true);
   from = await place();
   assert.equal(from.adventure, 'base-real-sky');
   await replayWelcome();

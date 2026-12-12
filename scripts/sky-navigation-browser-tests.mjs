@@ -9,11 +9,12 @@ import path from 'node:path';
 import {connectBrowser,closeBrowser,acknowledgeLearningMilestones,navigateAndWait} from './cdp-client.mjs';
 import {CONTENT_CONSTELLATIONS,CONTENT_PACKS} from '../src/campaign/content.js';
 // #1175: until Chapter I is finished the player's map holds its nine adventures only.
-const REAL_SKY_PACKS=CONTENT_PACKS.filter(pack=>pack.skyId==='real-sky').length;
+const REAL_SKY=CONTENT_PACKS.filter(pack=>pack.skyId==='real-sky').map(pack=>pack.id);
 import {canonicalQuestList} from '../src/campaign/canonical-quests.js';
 import {PERFORMANCE_BADGES} from '../src/campaign/performance.js';
 import {verifyAstronomicalRendering} from './astronomical-rendering-browser.mjs';
 import {verifySkyIssueRegressions} from './sky-issue-513-514-browser.mjs';
+import {skyDriver} from './v2-sky-driver.mjs';
 const {send,evaluate:rawEvaluate,errors}=await connectBrowser(),sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function evaluate(expression,awaitPromise=false){
  try{return await rawEvaluate(expression,awaitPromise)}
@@ -66,7 +67,11 @@ async function constellationCards(mode,total){
  }
  return ids;
 }
-const adventurePage=()=>evaluate(`document.querySelector('#v2Sky .v2-sky-page')?.textContent`);
+// #1315: Mon ciel shows one adventure, named on the line that leads back to « Chapitres et
+// aventures »; another one is chosen on its card.
+const adventurePage=()=>evaluate(`document.querySelector('#v2Sky .v2-sky-back')?.dataset.adventure??null`);
+const skyNav=skyDriver({evaluate,sleep});
+async function stepAdventure(delta){assert.equal(await skyNav.stepAdventure(delta,80),true,'adventure card '+delta)}
 const rows='[...document.querySelectorAll("#v2Sky .v2-quest-row")]';
 const victory='(()=>{const s=lumenDiagnostics.snapshot();lumenDiagnostics.setBoard(s.puz.sol.map(c=>Array.from({length:s.n},(_,i)=>i===c?2:0)))})()';
 async function reseed(progress){
@@ -85,7 +90,7 @@ try{
   const fixture=await send('Page.addScriptToEvaluateOnNewDocument',{source:'localStorage.clear();localStorage.setItem("lumenQaProgressV1",JSON.stringify({solved:{0:1,1:1},badges:{historical:1},performances:{0:{version:3,badges:{autonomy:true,speed:true,noError:true,mastery:true}}}}));localStorage.setItem("lumenSound","off");localStorage.setItem("lumenTutorialSeen","1");localStorage.setItem("lumenQaTutorialSeen","1");localStorage.setItem("lumenQaTutorialCompletedV1","1");localStorage.setItem("lumenWelcomeDayV1",new Date().toLocaleDateString("en-CA"));localStorage.setItem("lumenInstallLater",String(Date.now()));localStorage.setItem("lumenPushChoice","later");'});
   await navigateAndWait({send,evaluate},'Page.navigate',{url:url.href});await ready(true);await sleep(1500);await ready();await send('Page.removeScriptToEvaluateOnNewDocument',{identifier:fixture.identifier});await acknowledgeLearningMilestones(evaluate);
   await overview(overviewMode);const original=await snapshot();
-  // #985: « À compléter » keeps only constellations still missing a quest or a badge.
+  // #985 · #1319: « À maîtriser » keeps only constellations still missing a quest or a badge.
   await click('#v2Sky .v2-sky-filter');
   assert.equal(await evaluate(`document.querySelector('#v2Sky .v2-sky-filter').getAttribute('aria-pressed')`),'true');
   assert.equal(await evaluate(`document.documentElement.scrollWidth<=innerWidth`),true,'no horizontal scroll with the filter');
@@ -130,7 +135,7 @@ try{
   }
   assert.deepEqual((await snapshot()).progress,beforeFact.progress,'Reading facts cannot edit player progress or badges');
 
-  // Detail « À compléter »: only quests still missing a badge, in catalogue order.
+  // Detail « À maîtriser »: only quests still missing a badge, in catalogue order.
   const detailBefore=await evaluate(rows+'.map(row=>({id:row.dataset.questId,full:row.classList.contains("is-mastered")}))');
   assert(detailBefore.some(row=>row.full),'fixture includes a completed quest with all badges');
   assert(detailBefore.some(row=>!row.full),'fixture includes quests with missing badges');
@@ -169,7 +174,7 @@ try{
   // #731/#819/#1044/#1240: the locked next adventure opens in place with a « Découvrir
   // Premium » strip; only a tap on the strip opens the shop, once per voluntary display.
   await overview(overviewMode);
-  await click('#v2Sky [data-v2-step="1"]');
+  await stepAdventure(1);
   assert.equal(await evaluate('document.getElementById("adventureNotice").hidden'),true,'No redirect to the shop');
   assert.equal(await evaluate(`document.getElementById('v2Sky').dataset.locked`),'true');
   assert.ok(await evaluate(`document.querySelectorAll('#v2Sky .v2-compact-slide').length`)>0,'its constellations stay visible');
@@ -200,14 +205,14 @@ try{
   assert.equal(await evaluate(`(()=>{const d=document.querySelector('#adventureNotice>div'),r=d.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&document.documentElement.scrollWidth<=innerWidth})()`),true,'The offer never overflows horizontally');
   await click('#adventureNoticeClose');
   assert.equal(await evaluate('document.getElementById("adventureNotice").hidden'),true);
-  assert.equal(await adventurePage(),'Chapitre I · Aventure 2 / '+REAL_SKY_PACKS,'the locked adventure stays shown');
+  assert.equal(await adventurePage(),REAL_SKY[1],'the locked adventure stays shown');
   await click('#v2Sky .v2-premium-banner');
   assert.equal(await evaluate('document.getElementById("adventureNotice").dataset.offerVisits'),'2','a second voluntary display is a second visit');
   await press('Escape');
   assert.equal(await evaluate('document.getElementById("adventureNotice").hidden'),true);
   assert.equal(await evaluate(`document.getElementById('v2Sky').dataset.locked`),'true','Escape closes only the offer');
-  await click('#v2Sky [data-v2-step="-1"]');
-  assert.equal(await adventurePage(),'Chapitre I · Aventure 1 / '+REAL_SKY_PACKS);
+  await stepAdventure(-1);
+  assert.equal(await adventurePage(),REAL_SKY[0]);
 
   if(viewport.width===360){
    // « Quête suivante » follows the detail filter, then offers Mon ciel at its end.
@@ -248,9 +253,9 @@ try{
   await reseed({solved:Object.fromEntries(Array.from({length:100},(_,i)=>[i,1])),badges:{historical:1}});
   await overview(overviewMode);
   const restored=await snapshot();assert.equal(restored.levelIndex,100);
-  assert.equal(await adventurePage(),'Chapitre I · Aventure 2 / '+REAL_SKY_PACKS,'Mon ciel opens on the current adventure');
-  await click('#v2Sky [data-v2-step="-1"]');
-  assert.equal(await adventurePage(),'Chapitre I · Aventure 1 / '+REAL_SKY_PACKS,'the previous adventure stays browsable');
+  assert.equal(await adventurePage(),REAL_SKY[1],'Mon ciel opens on the current adventure');
+  await stepAdventure(-1);
+  assert.equal(await adventurePage(),REAL_SKY[0],'the previous adventure stays browsable');
   assert.deepEqual(await snapshot(),restored,'Browsing adventures cannot mutate progression');
   // A synthetic catalogue: every constellation of the adventure is one card, nothing paged.
   for(const count of [1,7,103]){
@@ -258,21 +263,25 @@ try{
    model.skies[0].packs[0].legacyQuestStart=0;model.skies[0].packs[0].questCount=1000;
    await evaluate(`lumenDiagnostics.setSkyCatalogue(${JSON.stringify(model)})`);
    await overview(overviewMode);
-   while(await evaluate(`!document.querySelector('#v2Sky [data-v2-step="-1"]').disabled`))await click('#v2Sky [data-v2-step="-1"]');
+   assert.equal(await skyNav.openAdventure('fixture-0',80),true);
    assert.deepEqual(await constellationCards(overviewMode,count),model.skies[0].packs[0].constellations.map(c=>c.id),'one card per synthetic constellation, in catalogue order');
    assert.equal(await evaluate(`document.documentElement.scrollWidth<=innerWidth`),true);
-   await click('#v2Sky [data-v2-step="1"]');assert.equal(await adventurePage(),'Aventure 2 / 3');
+   await stepAdventure(1);assert.equal(await adventurePage(),'fixture-1');
    // #1240: the locked synthetic adventure opens in place with its offer, no dialog.
-   await click('#v2Sky [data-v2-step="1"]');assert.equal(await evaluate('document.getElementById("adventureNotice").hidden'),true,'no shop dialog');
-   assert.equal(await adventurePage(),'Aventure 3 / 3');assert.equal(await evaluate(`document.getElementById('v2Sky').dataset.locked`),'true','the locked synthetic adventure is shown with its offer');
-   await click('#v2Sky [data-v2-step="-1"]');assert.equal(await adventurePage(),'Aventure 2 / 3');
-   // #1255 (portrait): the carousel continues from the last constellation of adventure 2
-   // into the locked adventure 3, and never past the last one of the sky.
+   await stepAdventure(1);assert.equal(await evaluate('document.getElementById("adventureNotice").hidden'),true,'no shop dialog');
+   assert.equal(await adventurePage(),'fixture-2');assert.equal(await evaluate(`document.getElementById('v2Sky').dataset.locked`),'true','the locked synthetic adventure is shown with its offer');
+   await stepAdventure(-1);assert.equal(await adventurePage(),'fixture-1');
+   // #1315 (was #1255): the carousel ends with its adventure. It never enters the locked
+   // adventure 3, which is opened from its card, and never wraps.
    if(overviewMode==='compact'){
-    for(let i=0;i<=count&&await adventurePage()==='Aventure 2 / 3';i++)await click('#v2Sky [data-v2-constellation-step="1"]');
-    assert.equal(await adventurePage(),'Aventure 3 / 3','the carousel crosses into the next adventure');
-    for(let i=0;i<=count&&await evaluate(`!document.querySelector('#v2Sky [data-v2-constellation-step="1"]').disabled`);i++)await click('#v2Sky [data-v2-constellation-step="1"]');
-    assert.equal(await adventurePage(),'Aventure 3 / 3','no wrap at the end of the sky');
+    const nextOpen=()=>evaluate(`!document.querySelector('#v2Sky [data-v2-constellation-step="1"]').disabled`);
+    for(let i=0;i<=count&&await nextOpen();i++)await click('#v2Sky [data-v2-constellation-step="1"]');
+    assert.equal(await nextOpen(),false,'the arrow stops at the last constellation of the adventure');
+    assert.equal(await adventurePage(),'fixture-1','the carousel stays in its adventure');
+    await stepAdventure(1);
+    for(let i=0;i<=count&&await nextOpen();i++)await click('#v2Sky [data-v2-constellation-step="1"]');
+    assert.equal(await adventurePage(),'fixture-2','no wrap at the end of the sky');
+    await stepAdventure(-1);
    }
    assert.deepEqual((await snapshot()).progress,restored.progress,'Synthetic browsing cannot mutate real progression');
   }

@@ -192,8 +192,8 @@ const transition = () =>
 const sky = () =>
   evaluate(`(()=>{const s=document.getElementById('v2Sky');
     const cards=[...s.querySelectorAll('.v2-compact-slide,.v2-card')];
-    return {adventure:s.querySelector('.v2-sky-summary')?.dataset.adventure??null,
-     chapter:[...document.querySelectorAll('#v2ChapterButton :is(.v2-chapter-kicker,.v2-chapter-name)')].map(e=>e.textContent).join(' · '),
+    return {adventure:s.querySelector('.v2-sky-back')?.dataset.adventure??null,
+     chapter:s.querySelector('.v2-sky-back-chapter')?.textContent??'',
      cards:cards.map(c=>c.dataset.constellationId),
      veiled:cards.filter(c=>c.querySelector('.v2-card-figure.is-veiled')).length,
      drawings:document.querySelectorAll('[data-figure="expansion"]').length,
@@ -230,7 +230,7 @@ try {
     );
     await evaluate(`document.querySelector('#chapterTransition .chapter-explore').click()`);
     await until(
-      `document.getElementById('v2Sky').querySelector('.v2-sky-summary')?.dataset.adventure===${JSON.stringify(FIRST_PACK)}`,
+      `document.getElementById('v2Sky').querySelector('.v2-sky-back')?.dataset.adventure===${JSON.stringify(FIRST_PACK)}`,
       'the first adventure of Chapter III',
     );
     assert.equal(
@@ -241,10 +241,10 @@ try {
     );
     const shown = await sky();
     assert.match(shown.chapter, /^Chapitre III/);
-    // The portrait carousel shows the constellation, the one before and the one after.
+    // #1315: Mon ciel shows one constellation at a time, the first one of the adventure.
     const third = CONTENT_CONSTELLATIONS.filter((entry) => entry.packId === FIRST_PACK);
-    assert.deepEqual(shown.cards.slice(-2), [third[0].id, third[1].id]);
-    assert.equal(shown.veiled, 2, 'no drawing before the first victory');
+    assert.deepEqual(shown.cards, [third[0].id]);
+    assert.equal(shown.veiled, 1, 'no drawing before the first victory');
     assert.equal(shown.drawings, 0);
     // Opened again, the announcement does not come back.
     await open();
@@ -258,9 +258,14 @@ try {
     for (const solved of [3, 10]) {
       await open({ solved });
       await enterSky();
+      // Mon ciel opens on the constellation to play next: the first one is shown on request.
+      assert.equal(
+        await openV2Constellation(evaluate, { constellationId: FIRST, enter: false }),
+        'detail',
+      );
       await until(
         `document.querySelectorAll('[data-figure="expansion"]').length>0`,
-        'the drawings of the chapter',
+        'the drawing of the constellation',
       );
       const shown = await sky();
       assert.equal(shown.adventure, FIRST_PACK);
@@ -277,11 +282,11 @@ try {
         dim: 0,
         box: true,
       });
-      // One constellation started: the next one stays veiled, and the page holds no
-      // star of a part still to reveal (the card and the detail draw the same part).
-      assert.equal(shown.veiled, 1);
-      assert.equal(shown.drawings, 2);
-      assert.equal(shown.stars, 2 * starsAt(solved));
+      // #1315: the constellation is drawn once, and the page holds no star of a part still
+      // to reveal.
+      assert.equal(shown.veiled, 0);
+      assert.equal(shown.drawings, 1);
+      assert.equal(shown.stars, starsAt(solved));
       assert.equal(
         await evaluate(
           `[...document.querySelectorAll('[data-figure="expansion"]')].every(g=>g.dataset.step===${JSON.stringify(String(solved))})`,
@@ -291,6 +296,13 @@ try {
       assert.ok(
         shown.text.includes(CONTENT_CONSTELLATIONS.find((entry) => entry.id === FIRST).label),
       );
+      // The next constellation, not started, stays veiled.
+      await evaluate(`document.querySelector('#v2Sky [data-v2-constellation-step="1"]').click()`);
+      await sleep(150);
+      const next = await sky();
+      assert.notDeepEqual(next.cards, [FIRST]);
+      assert.equal(next.veiled, 1, 'nothing of a constellation before its first victory');
+      assert.equal(next.drawings, 0);
     }
     assert.ok(starsAt(3) < starsAt(10));
     results.push({ stars: [starsAt(3), starsAt(10)] });
@@ -354,42 +366,47 @@ try {
   });
 
   await block(
-    'the chapter menu: earned chapters, then every published chapter named behind its padlock',
+    '« Chapitres et aventures »: earned chapters, then every published chapter named behind its padlock',
     async () => {
       await open({ solved: 3 });
       await enterSky();
-      await evaluate(`document.getElementById('v2ChapterButton').click()`);
-      await until(`!document.getElementById('v2ChapterMenu').hidden`, 'the chapter menu');
-      const menu = await evaluate(`(()=>{const m=document.getElementById('v2ChapterMenu');
-      return {rows:[...m.querySelectorAll('.v2-chapter-item')].map(r=>r.dataset.chapter+':'+r.dataset.state),
-       replays:[...m.querySelectorAll('.v2-chapter-item')].filter(r=>r.querySelector('.v2-chapter-replay')).map(r=>r.dataset.chapter),
-       closed:[...m.querySelectorAll('.v2-chapter-item[data-state=closed]')].map(r=>r.querySelector('strong').textContent+'|'+r.querySelector('small').textContent),
-       future:[...m.querySelectorAll('.v2-future-chapter')].map(r=>r.querySelector('strong').textContent+'|'+r.querySelector('span:last-child').textContent),
-       text:m.textContent,fits:m.scrollWidth<=m.clientWidth+1}})()`);
-      // #1266 (owner, 10 December 2026): every published chapter is named in the menu.
+      await evaluate(`document.querySelector('#v2Sky .v2-sky-back').click()`);
+      await until(
+        `document.getElementById('v2Sky').dataset.view==='chapters'`,
+        'the list of chapters',
+      );
+      const row = (id) => `document.querySelector('#v2Sky .v2-chapter-row[data-chapter="${id}"]')`;
+      const unfold = async (id) => {
+        await evaluate(
+          `(()=>{const r=${row(id)};if(r.dataset.open!=='true')r.querySelector('.v2-chapter-line').click()})()`,
+        );
+        await until(`${row(id)}.dataset.open==='true'`, id + ' unfolded');
+      };
+      const menu =
+        await evaluate(`(()=>{const s=document.getElementById('v2Sky'),rows=[...s.querySelectorAll('.v2-chapter-row')];
+      return {rows:rows.filter(r=>r.dataset.chapter).map(r=>r.dataset.chapter+':'+r.dataset.state),
+       open:rows.filter(r=>r.dataset.open==='true').map(r=>r.dataset.chapter),
+       closed:rows.filter(r=>r.dataset.chapter&&r.dataset.state==='locked').map(r=>r.querySelector('.v2-chapter-numeral').textContent+'|'+r.querySelector('.v2-chapter-title').textContent+'|'+r.querySelector('.v2-chapter-state').textContent),
+       future:rows.filter(r=>r.dataset.state==='upcoming').map(r=>r.querySelector('strong').textContent+'|'+r.querySelector('small').textContent),
+       fits:s.scrollWidth<=s.clientWidth+1}})()`);
+      // #1266 (owner, 10 December 2026): every published chapter is named in the list.
       const later = published.filter((number) => number > 3).sort((a, b) => a - b);
-      const named = later.map((number) => 'chapter-' + String(number).padStart(2, '0') + ':closed');
+      const code = (number) => 'chapter-' + String(number).padStart(2, '0');
       assert.deepEqual(menu.rows, [
-        'chapter-01:open',
-        'chapter-02:open',
-        'chapter-03:current',
-        ...named,
+        'chapter-01:complete',
+        'chapter-02:complete',
+        'chapter-03:active',
+        ...later.map((number) => code(number) + ':locked'),
       ]);
-      assert.deepEqual(menu.replays, ['chapter-01', 'chapter-02']);
+      // #1315: the list opens on the chapter of the adventure that was on screen.
+      assert.deepEqual(menu.open, ['chapter-03']);
       const roman = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
       const title = (number) =>
         preview.publication.chapters.find((chapter) => chapter.number === number);
       assert.deepEqual(
         menu.closed,
         later.map(
-          (number, index) =>
-            t('chapter.numbered', { number: roman[number] }) +
-            ' · ' +
-            title(number).title +
-            '|' +
-            (index
-              ? t('chapter.opensAfter', { number: roman[number - 1] })
-              : t('v2.chapterClosed')),
+          (number) => roman[number] + '|' + title(number).title + '|' + t('v2.chapterLocked'),
         ),
       );
       const expected = [];
@@ -399,10 +416,37 @@ try {
         );
       assert.deepEqual(menu.future, expected);
       assert.equal(menu.fits, true);
+      // A closed chapter says what opens it once its line is touched, and shows no card.
+      for (const [index, number] of later.entries()) {
+        await unfold(code(number));
+        assert.deepEqual(
+          await evaluate(
+            `({reason:${row(code(number))}.querySelector('.v2-chapter-reason')?.textContent??null,cards:document.querySelectorAll('#v2Sky .v2-adventure-card').length})`,
+          ),
+          {
+            reason: index
+              ? t('chapter.opensAfter', { number: roman[number - 1] })
+              : t('v2.chapterClosed'),
+            cards: 0,
+          },
+        );
+      }
+      // The celebration of a finished chapter is seen again from its unfolded group.
+      const replays = [];
+      for (const id of ['chapter-01', 'chapter-02', 'chapter-03']) {
+        await unfold(id);
+        if (await evaluate(`!!${row(id)}.querySelector('.v2-chapter-replay')`)) replays.push(id);
+        assert.equal(
+          await evaluate(
+            `document.querySelectorAll('#v2Sky .v2-chapter-row[data-open=true]').length`,
+          ),
+          1,
+        );
+      }
+      assert.deepEqual(replays, ['chapter-01', 'chapter-02']);
+      await unfold('chapter-02');
       // Seeing the end of Chapter II again plays its scene and records nothing.
-      await evaluate(
-        `document.querySelector('.v2-chapter-item[data-chapter="chapter-02"] .v2-chapter-replay').click()`,
-      );
+      await evaluate(`${row('chapter-02')}.querySelector('.v2-chapter-replay').click()`);
       await until(
         `(()=>{const r=document.getElementById('chapterTransition');return !!r&&!r.hidden})()`,
         'the replay',
@@ -524,7 +568,7 @@ try {
     },
   );
 
-  // #1303 « Compléter mon ciel ». The quest to complete first: the Real Sky is solved,
+  // #1303 · #1319 « Maîtriser mon ciel ». The quest to complete first: the Real Sky is solved,
   // its first adventure and the start of the second one hold every badge, so the target
   // is the third quest of the second constellation of the second adventure of Chapter I.
   const secondPack = [...new Set(quests.map((quest) => quest.packId))][1];
@@ -549,8 +593,8 @@ try {
       const rows=[...s.querySelectorAll('.v2-quest-row')];
       return {map:!document.getElementById('mapModal').hidden&&!s.hidden,
        transition:(()=>{const r=document.getElementById('chapterTransition');return !!r&&!r.hidden})(),
-       chapter:[...document.querySelectorAll('#v2ChapterButton :is(.v2-chapter-kicker,.v2-chapter-name)')].map(e=>e.textContent).join(' · '),
-       adventure:s.querySelector('.v2-sky-summary')?.dataset.adventure??null,
+       chapter:s.querySelector('.v2-sky-back-chapter')?.textContent??'',
+       adventure:s.querySelector('.v2-sky-back')?.dataset.adventure??null,
        constellation:s.querySelector('.v2-compact-panel')?.dataset.constellationId??null,
        pressed:f?.getAttribute('aria-pressed')??null,described:f?.getAttribute('aria-describedby')??null,
        filterSeen:inside(f),help:h?.textContent??null,helpSeen:inside(h),
@@ -587,7 +631,7 @@ try {
     assert.match(at.chapter, /^Chapitre I\b/, label);
     assert.equal(at.adventure, lacking.packId, label + ': the adventure of the quest');
     assert.equal(at.constellation, lacking.constellationId, label + ': its constellation');
-    assert.equal(at.pressed, 'true', label + ': « À compléter » is on');
+    assert.equal(at.pressed, 'true', label + ': « À maîtriser » is on');
     assert.equal(at.described, 'v2FilterHelp', label);
     assert.equal(at.help, t('v2.filterCompleteHelp'), label);
     assert.equal(at.filterSeen, true, label + ': the filter is shown');
@@ -618,7 +662,7 @@ try {
   };
 
   await block(
-    '#1303: after a chapter, « Compléter mon ciel » turns « À compléter » on and points at the first solved quest lacking a badge',
+    '#1303: after a chapter, « Maîtriser mon ciel » turns « À maîtriser » on and points at the first solved quest lacking a badge',
     async () => {
       const inConstellation = quests.filter(
         (quest) => quest.constellationId === lacking.constellationId,
@@ -635,7 +679,7 @@ try {
         assert.notEqual(before.adventure, lacking.packId, 'the sky is elsewhere before');
         const offered = await choices();
         assert.match(offered.labels[0], /^Explorer \S/, label);
-        assert.deepEqual(offered.labels.slice(1), ['Compléter mon ciel', 'Plus tard'], label);
+        assert.deepEqual(offered.labels.slice(1), ['Maîtriser mon ciel', 'Plus tard'], label);
         assert.deepEqual(offered.names, ['chapter-explore', 'chapter-complete', 'chapter-later']);
         assert.equal(offered.shown, true, label + ': the three choices fit the screen');
         assert.equal(offered.tall, true, label + ': touch targets');
@@ -705,7 +749,7 @@ try {
   );
 
   await block(
-    '#1303: seen again from the chapter list, the celebration still offers « Compléter mon ciel »',
+    '#1303: seen again from the chapter list, the celebration still offers « Maîtriser mon ciel »',
     async () => {
       // Reduced motion: a replay shows its final screen at once.
       await send('Emulation.setEmulatedMedia', {
@@ -718,14 +762,20 @@ try {
         const seenBefore = await evaluate(
           `JSON.stringify(Object.keys(localStorage).filter(k=>k.startsWith('lumenChapterTransitionSeen')).sort())`,
         );
-        await evaluate(`document.getElementById('v2ChapterButton').click()`);
-        await until(`!document.getElementById('v2ChapterMenu').hidden`, 'the chapter menu');
+        await evaluate(`document.querySelector('#v2Sky .v2-sky-back').click()`);
+        await until(
+          `document.getElementById('v2Sky').dataset.view==='chapters'`,
+          'the list of chapters',
+        );
         await evaluate(
-          `document.querySelector('.v2-chapter-item[data-chapter="chapter-02"] .v2-chapter-replay').click()`,
+          `(()=>{const r=document.querySelector('#v2Sky .v2-chapter-row[data-chapter="chapter-02"]');if(r.dataset.open!=='true')r.querySelector('.v2-chapter-line').click()})()`,
+        );
+        await evaluate(
+          `document.querySelector('#v2Sky .v2-chapter-row[data-chapter="chapter-02"] .v2-chapter-replay').click()`,
         );
         await announced();
         const offered = await choices();
-        assert.deepEqual(offered.labels, ['Compléter mon ciel', t('fact.close')]);
+        assert.deepEqual(offered.labels, ['Maîtriser mon ciel', t('fact.close')]);
         assert.equal(offered.shown, true);
         await evaluate(`document.querySelector('#chapterTransition .chapter-complete').click()`);
         await expectCompletion(before, 'replay');
@@ -751,7 +801,7 @@ try {
   );
 
   await block(
-    '#1303: no badge left to earn, no « Compléter mon ciel »; the usual choices stay',
+    '#1303: no badge left to earn, no « Maîtriser mon ciel »; the usual choices stay',
     async () => {
       await open({ seen: ['chapter-01'], perfect: quests.length });
       await enterSky();
@@ -770,7 +820,7 @@ try {
 
   if (published.includes(10))
     await block(
-      '#1303: the last chapter offers « Compléter mon ciel » beside « Revenir à Mon ciel »',
+      '#1303: the last chapter offers « Maîtriser mon ciel » beside « Revenir à Mon ciel »',
       async () => {
         await open({
           finished: 10,
@@ -781,7 +831,7 @@ try {
         await announced();
         const before = await place();
         const offered = await choices();
-        assert.deepEqual(offered.labels, ['Compléter mon ciel', 'Revenir à Mon ciel']);
+        assert.deepEqual(offered.labels, ['Maîtriser mon ciel', 'Revenir à Mon ciel']);
         assert.equal(offered.shown, true);
         assert.equal((await transition()).finale, 'true');
         await evaluate(`document.querySelector('#chapterTransition .chapter-complete').click()`);
