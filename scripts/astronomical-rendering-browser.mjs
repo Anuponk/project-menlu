@@ -7,6 +7,7 @@ const HISTORICAL_PACKS=CONTENT_PACKS.filter(p=>!p.id.startsWith('expansion-'));
 import {canonicalQuestList} from '../src/campaign/canonical-quests.js';
 import {verifiedAstronomicalFigure} from '../src/ui/astronomical-catalogue.js';
 import {navigateAndWait,acknowledgeLearningMilestones,openV2Constellation} from './cdp-client.mjs';
+import {SKY_NAV} from './v2-sky-driver.mjs';
 
 // Actual Mon ciel UI, synthetic completed QA profile, no authenticated account.
 export async function verifyAstronomicalRendering({send,evaluate},baseUrl){
@@ -49,29 +50,23 @@ export async function verifyAstronomicalRendering({send,evaluate},baseUrl){
   await send('Emulation.setTouchEmulationEnabled',{enabled:mobile,maxTouchPoints:1});
   await new Promise(resolve=>setTimeout(resolve,150));
   const checked=[];
-  // First adventure, then one › step per adventure (all are started, hence accessible).
-  await evaluate(`(async()=>{const wait=ms=>new Promise(r=>setTimeout(r,ms)),sky=document.getElementById('v2Sky');if(sky.dataset.mode==='detail'){sky.querySelector('.v2-detail-back').click();await wait(60)}
-   for(let i=0;i<20;i++){const b=sky.querySelector('[data-v2-step="-1"]');if(!b||b.disabled)break;b.click();await wait(40)}})()`,true);
-  for(const [index,pack] of HISTORICAL_PACKS.entries()){
-   if(index)await evaluate(`(async()=>{const next=()=>document.querySelector('#v2Sky [data-v2-step="1"]').click();
-    next();if(document.getElementById('v2Sky').dataset.mode==='chapter')next();
-    await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))})()`,true);
+  // #1315: each adventure is opened from its card of « Chapitres et aventures » (all are
+  // started, hence accessible).
+  for(const pack of HISTORICAL_PACKS){
+   assert.equal(await evaluate(`(async()=>{${SKY_NAV}const opened=skyNav.open(${JSON.stringify(pack.id)});
+    await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));return opened})()`,true),true,pack.id+' has a card');
    assert.equal(await evaluate(`document.getElementById('adventureNotice').hidden`),true,pack.id+' is accessible to the completed profile');
    for(const entry of CONTENT_CONSTELLATIONS.filter(c=>c.packId===pack.id)){
-    // #1255: one screen on every device, the carousel slide then the panel under it.
+    // #1255 · #1315: one screen on every device and one drawing of the constellation, on
+    // its slide between the two arrows.
     const card=`#v2Sky .v2-compact-slide[data-constellation-id="${entry.id}"]`;
     assert.equal(await openV2Constellation(evaluate,{constellationId:entry.id,enter:false}),'detail');
-    // On a short phone the screen sheds drawings instead of scrolling (tiers under 700 and
-    // 600 px high): a drawing that is not shown there is not measured, its label is.
     const shown=selector=>evaluate(`(()=>{const e=document.querySelector(${JSON.stringify(selector)});return !!e&&e.getClientRects().length>0&&getComputedStyle(e).visibility!=='hidden'})()`);
-    const labelled=()=>evaluate(`!!document.querySelector(${JSON.stringify(card+' strong')})?.textContent.trim()`);
-    const tile=await shown(card+' svg');
-    if(!tile)assert(height<600&&await labelled(),entry.id+' keeps its label where the tile drawing is left out');
-    const overview=tile?await inspect(card+' svg',entry):null;
+    assert(await shown(card+' svg.v2-detail-figure'),entry.id+' keeps its drawing at '+width+'×'+height);
+    const overview=await inspect(card+' svg.v2-detail-figure',entry);
     if(entry.id==='iau-ant'&&width===390){const shot=await send('Page.captureScreenshot',{format:'png'});fs.writeFileSync('docs/validation/issue508-horizons-390.png',Buffer.from(shot.data,'base64'));}
-    const figure=await shown('#v2Sky .v2-compact-panel svg.v2-detail-figure');
-    if(!figure)assert(height<700,entry.id+' panel drawing is only left out on a short phone');
-    const detail=figure?await inspect('#v2Sky .v2-compact-panel svg.v2-detail-figure',entry):null;
+    assert.equal(await evaluate("document.querySelectorAll('#v2Sky svg.v2-detail-figure').length"),1,entry.id+' is drawn once');
+    const detail=overview;
     if(entry.id==='iau-ant'&&width===390){const shot=await send('Page.captureScreenshot',{format:'png'});fs.writeFileSync('docs/validation/issue508-antlia-390.png',Buffer.from(shot.data,'base64'));}
     checked.push({id:entry.id,iau:verifiedAstronomicalFigure(entry).iau,overview,detail});
    }

@@ -1,5 +1,6 @@
 // The existing summary RPC returns the official personal place and at most three podium rows.
-export function createAdventurePosition({ rpc, owner, enabled, now = Date.now }) {
+// #1315: the same read gives the place on one constellation (`kind: 'constellation'`).
+export function createAdventurePosition({ rpc, owner, enabled, now = Date.now, kind = 'adventure' }) {
   const entries = new Map();
   function load(adventure) {
     const user = owner();
@@ -11,7 +12,7 @@ export function createAdventurePosition({ rpc, owner, enabled, now = Date.now })
     entry.promise = Promise.resolve()
       .then(() =>
         rpc('lumen_group_ranking', {
-          p_kind: 'adventure',
+          p_kind: kind,
           p_id: adventure,
           p_offset: 0,
           p_limit: 0,

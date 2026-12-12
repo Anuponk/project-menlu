@@ -85,6 +85,27 @@ export function astronomicalPrimarySvg(entry,earned=0,total=0,beforeEarned=null)
  return lines+stars+questSecondaryStarsSvg(entry,earned,total,beforeEarned);
 }
 
+// #1315: the step (the count of solved quests, from 1) at which each element drawn by
+// astronomicalPrimarySvg is revealed, in the order it emits them; 0 for an element not
+// revealed yet. A line appears with the later of its two stars. Read-only: the drawing
+// itself, the progress and the rewards are untouched.
+export function astronomicalRevealSteps(entry,earned,total){
+ const data=astronomicalIllumination(entry,earned,total);
+ if(!data)return null;
+ const {figure,slotCount,displayCount}=data;
+ if(figure.expansion){
+  const quest=step=>slotCount===REVEAL_STEPS?step:Math.ceil(step*slotCount/REVEAL_STEPS);
+  return {lines:figure.edgeSteps.map(quest),stars:figure.starSteps.map(quest),secondary:[]};
+ }
+ const stars=figure.pts.map(()=>0);
+ for(let step=1;step<=displayCount;step++)
+  for(const i of astronomicalIllumination(entry,step,total).litIndices)if(!stars[i])stars[i]=step;
+ const lines=figure.edges.map(([a,b])=>stars[a]&&stars[b]?Math.max(stars[a],stars[b]):0);
+ const extra=Math.max(0,slotCount-figure.count);
+ const secondary=Array.from({length:extra},(_,i)=>figure.count+i+1<=displayCount?figure.count+i+1:0);
+ return {lines,stars,secondary};
+}
+
 // Decorative lights are distinct from HIP points, unlinked, and only fill a
 // shortfall. Source geometry and saved rewards are never modified.
 export function questSecondaryStarsSvg(entry,earned,total,beforeEarned=null){

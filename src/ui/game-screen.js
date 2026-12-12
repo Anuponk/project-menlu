@@ -56,6 +56,7 @@ import {createSocialNotifications} from './social-notifications.js';
 import {createRankingView} from './ranking.js';
 import {createVictoryPresentation} from './victory-presentation.js';
 import {CELEBRATION_CONFIG,createCelebration,rewardSlots,remarkableRewards,rankSummary,celebrationLevel} from './victory-celebration.js';
+import {masteryAttemptSummary,masteryAttemptLine,masteryAttemptNote,masteryConditionLabel} from './mastery-attempt.js';
 import {streakVisual,lostStreak} from "../campaign/streak-visual.js";
 import {DAILY_LIGHT_STREAK_ENABLED} from "../campaign/feature-flags.js";
 import {createV2Shell,setupV2MySpace,isV2Visible,isV2StableReveal} from "./v2-shell.js";
@@ -2010,6 +2011,13 @@ const v2AdventurePosition=createAdventurePosition({
  owner:()=>qaActive?null:lumenUser?.id,
  enabled:()=>v2Shell.active()
 });
+// #1315: the personal place on one constellation, from the same bounded summary read.
+const v2ConstellationPosition=createAdventurePosition({
+ kind:'constellation',
+ rpc:(name,args)=>lumenSupabase.rpc(name,args),
+ owner:()=>qaActive?null:lumenUser?.id,
+ enabled:()=>v2Shell.active()
+});
 // Public default (#1109) or private Lab: the exact same V2 chrome. Application
 // never rebuilds the board or a save. Defer a mode change until a safe entry;
 // a dedicated challenge may finish in its original interface.
@@ -2049,7 +2057,7 @@ const v2Shell=createV2Shell({document,t,onRankings:()=>openV2Rankings(),
    const back=document.getElementById('skyRevealSky');return {label:back.textContent,back:()=>back.click()};
   }
   if(isV2Visible(document.getElementById('socialHub')))return {label:t('v2.navSocial')};
-  if(!document.getElementById('mapModal').hidden)return {label:t('sky.title'),node:skyChapterInHeader()?v2Sky?.chapterSelector()??null:null};
+  if(!document.getElementById('mapModal').hidden)return {label:t('sky.title')};
   if(socialChallenge?.daily)return {label:t(socialChallenge.training?'v2.compTraining':'daily.title')};
   const q=canonicalActiveQuest??canonicalQuestForLegacy(levelIndex);
   if(!q)return {label:t('v2.navPlay')};
@@ -5178,7 +5186,7 @@ function setupBetaFeedback(){
  myReports=createMyReports({document,storage:localStorage,t,
   rpc:(name,args)=>lumenSupabase?lumenSupabase.rpc(name,args):Promise.resolve({error:{offline:true}}),
   identity:()=>({userId:qaActive?null:lumenUser?.id||null,anonymousId:lumenAnonymousId,client:qaActive?null:lumenSupabase})});
- groupRanking=createGroupRanking({document,t,pageOwner:()=>rankingContext().owner,pageReader:(id,scope)=>(offset,limit)=>readCompetitionPage({p_kind:'adventure',p_id:id,p_scope:scope,p_offset:offset,p_limit:limit}),onClose:()=>{if(v2Shell.active()){v2Sky?.render();v2Sky?.root.querySelector('.v2-sky-ranking')?.focus({preventScroll:true})}},signedIn:()=>!!rankingContext().owner&&!qaActive,nickname:()=>lumenNickname||'',locale:()=>localePreference?.locale??'fr',
+ groupRanking=createGroupRanking({document,t,pageOwner:()=>rankingContext().owner,pageReader:(id,scope)=>(offset,limit)=>readCompetitionPage({p_kind:'adventure',p_id:id,p_scope:scope,p_offset:offset,p_limit:limit}),onClose:kind=>{if(v2Shell.active()){v2Sky?.render();v2Sky?.root.querySelector(kind==='constellation'?'.v2-constellation-ranking':'.v2-adventure-ranking')?.focus({preventScroll:true})}},signedIn:()=>!!rankingContext().owner&&!qaActive,nickname:()=>lumenNickname||'',locale:()=>localePreference?.locale??'fr',
   rpc:(name,args)=>{const c=rankingContext().client;return c?c.rpc(name,args):Promise.resolve({error:{offline:true}})}});
 
  // #1030 lot 2: advanced statistics (Premium, or offered once the feature is met).
@@ -5260,10 +5268,11 @@ function celebrateLearningReplaySuccess(){
 }
 
 let lastRewardState=null;
-function renderSuccessRewards(stars,savedPerformance,priorBadges={}){
+function renderSuccessRewards(stars,savedPerformance,priorBadges={},cooldownMs=0){
  const el=document.getElementById("successRewards");if(!el)return;
  const earned=savedPerformance.badges||{},qualifying=savedPerformance.qualifying,rewards=[];
- lastRewardState={stars,badges:{...earned},qualifying:!!qualifying,prior:{...priorBadges},completed:true};
+ // #1318: keep the run the rules evaluated, to explain this attempt and no other.
+ lastRewardState={stars,badges:{...earned},qualifying:!!qualifying,prior:{...priorBadges},completed:true,run:savedPerformance.run?{...savedPerformance.run}:null,cooldownMs};
  if(stars>0)rewards.push({cls:"star",icon:"★",label:t('results.starsEarned',{count:stars})});
  for(const [key,cls] of [["autonomy","autonomy"],["speed","speed"],["noError","no-error"],["mastery","mastery"]]){
   if(!earned[key])continue;
@@ -5606,7 +5615,7 @@ async function celebrateCanonicalSuccess(){
   snapshot:challengeSnapshot({quest:q,gridRevision:attemptEngine.snapshot()?.gridRevision??q.gridRevision??0,seconds:referenceSeconds,run:confirmedRun,assistanceUsed:referenceAssisted})});
  const achievements=document.getElementById("successAchievement");if(achievements){achievements.hidden=false;renderSuccessAchievement()}
  const verifiedBadges=Object.fromEntries(['autonomy','speed','noError','mastery'].map(key=>[key,!!committed.profile.canonicalQuestState[q.id].badges?.[key]]));
- renderSuccessRewards(committed.newlyCompleted?reward.stars:0,{run:confirmedRun,badges:verifiedBadges,qualifying:confirmedRun.qualifying},priorBadges);
+ renderSuccessRewards(committed.newlyCompleted?reward.stars:0,{run:confirmedRun,badges:verifiedBadges,qualifying:confirmedRun.qualifying},priorBadges,questCooldownRemaining(q));
  const rewards=document.getElementById("successRewards");if(rewards)rewards.hidden=false;
  const challenge=document.getElementById("questResult"),bonus=questRewardDefinition(q).bonus;
  if(challenge){challenge.hidden=!bonus;if(bonus){const passed=!!committed.outcome?.questPassed,owned=!!lumenProgress.stars?.[bonus.id];challenge.className='quest-result '+(passed||owned?'success':'fail');challenge.textContent=t(passed?'results.victory.bonusWon':owned?'results.victory.bonusOwned':'results.victory.bonusLost')}}
@@ -5782,7 +5791,7 @@ async function celebrateSuccess(){
  endgamePending=firstCompletion&&canonicalCampaignComplete(lumenProgress);
  configureVictoryChallenge({priorPerformance,run:savedPerformance.run,firstCompletion,cooldownMs:questCooldownRemaining(canonicalQuestForLegacy(levelIndex)),snapshot:challengeSnapshot({questIndex:levelIndex,gridRevision:attemptEngine.snapshot()?.gridRevision??0,seconds:facts.seconds,run:savedPerformance.run,assistanceUsed:!!attemptEngine.snapshot()?.assistanceUsed})});
  if(dailyQualified&&!commanded)completeDaily();
- renderSuccessRewards(earnedThisRun,savedPerformance,priorBadges);renderSuccessAchievement();
+ renderSuccessRewards(earnedThisRun,savedPerformance,priorBadges,questCooldownRemaining(canonicalQuestForLegacy(levelIndex)));renderSuccessAchievement();
  renderRecordResult(document.getElementById('successRecord'),priorPerformance,lumenProgress.performances[levelIndex],facts,formatDuration,{t});
  if(commanded){renderDaily()}
  else{
@@ -6472,6 +6481,27 @@ function renderVictoryRewards(slots){
   const state=document.createElement('span');state.className='visually-hidden';state.textContent=t(slot.state==='new'?'results.statusNew':slot.state==='owned'?'results.statusOwned':slot.state==='pending'?'results.statusPending':'results.statusMissing');
   item.append(icon,label,state);return item;
  }));
+}
+// #1318: one line under the rewards says what this attempt met of the mastery
+// conditions; its detail opens in the rules dialog. A review and a preview have no
+// evaluated attempt: no line (the conditions stay one tap away in Mon ciel). A victory
+// still awaiting the server keeps the place of the line, empty, so that nothing moves
+// when the confirmation brings it.
+function renderVictoryAttempt(state){
+ const el=document.getElementById('skyRevealAttempt');if(!el)return;
+ const summary=state&&!state.pending&&state.run?masteryAttemptSummary({run:state.run,qualifying:state.qualifying,prior:state.prior,cooldownMs:state.cooldownMs}):null;
+ if(!summary){
+  const reserved=!!state?.pending;
+  el.hidden=!reserved;el.disabled=reserved;el.replaceChildren();el.removeAttribute('aria-label');el.onclick=null;
+  if(reserved){el.dataset.state='pending';el.setAttribute('aria-hidden','true')}else{delete el.dataset.state;el.removeAttribute('aria-hidden')}
+  return;
+ }
+ el.hidden=false;el.disabled=false;el.removeAttribute('aria-hidden');el.dataset.state=!summary.admissible?'not-admissible':summary.mastered?'mastered':summary.kept?'kept':'missing';
+ const text=document.createElement('span');text.className='victory-attempt-text';text.textContent=masteryAttemptLine(summary,t);
+ const more=document.createElement('span');more.className='victory-attempt-more';more.setAttribute('aria-hidden','true');more.textContent='ⓘ';
+ el.replaceChildren(text,more);
+ el.setAttribute('aria-label',text.textContent+' — '+t('mastery.rulesLink'));
+ el.onclick=()=>openBadgeRules(el,summary);
 }
 function renderVictoryRank(update){
  const tile=document.getElementById('skyRevealRank');
@@ -7294,6 +7324,9 @@ function ensureV2Sky(){
  // #1241: « Bienvenue dans Mon ciel » points at the real quest 1 (then quest 2 once).
  v2Sky=createV2Sky({document,t,getModel:v2SkyModel,getProgress:()=>lumenProgress,
  adventureRank:id=>v2AdventurePosition.load(id),onRender:()=>v2Shell.render(),
+ // #1315: the constellation's own rank and ranking (#974 totals, same eligibility).
+ constellationRank:id=>v2ConstellationPosition.load(id),
+ onConstellationRanking:(entry,origin)=>groupRanking?.open({constellationId:entry.id,constellationName:skyNavigation.displayName(entry),origin}),
  chapterComplete:chapterId=>!!chapterReplayModel(chapterId),onChapterReplay:replayChapterTransition,
  onRanking:(pack,origin)=>ensureV2Competition().open({mode:'rankings',adventureId:pack.id,origin}),
  getSelectedConstellationId:()=>skyNavigation.selectedConstellation()?.id,
@@ -7329,7 +7362,9 @@ function ensureV2Sky(){
    // #1122: minutes left before a replay can qualify again (0 when it already can).
    cooldownMinutes:solved?Math.ceil(questCooldownRemaining(quest)/60000):0,
    // #1284: the exact time left, so Mon ciel removes the hourglass when it ends.
-   cooldownMs:solved?questCooldownRemaining(quest):0}},
+   cooldownMs:solved?questCooldownRemaining(quest):0,
+   // #1315: an attempt of this quest is in progress (« Reprendre » on its own circle).
+   resume:!socialChallenge&&!!liveAbandonableAttempt()&&activeQuest()?.id===quest.id}},
  questRank:quest=>{const place=questPlaces(quest.constellationId)?.places?.[quest.id];return Number.isInteger(place)?place:null},
  onQuest:(quest,entry)=>{
   leaveSkyGuideFor(quest);
@@ -7338,7 +7373,6 @@ function ensureV2Sky(){
  },
  factButton:entry=>entry.expansion?expansionCardButton(entry):skyNavigation.createFactButton(entry),
  guide:currentSkyGuide,
- chapterInHeader:skyChapterInHeader,
  renderGuide:guide=>renderSkyGuide(document,t,guide,{onDismiss:dismissSkyGuide}),
  // « Badges ⓘ » opens the existing rules panel; closing it returns focus to that button.
  onBadgeRules:origin=>openBadgeRules(origin)});
@@ -7347,7 +7381,7 @@ function ensureV2Sky(){
  // #1266: figures of a chapter arrive after the step that entered it; the redraw keeps the
  // scroll position and gives keyboard focus back to the same control (arrow, card, quest).
  expansionFigures.subscribe(()=>{if(v2Sky.root.hidden)return;const top=v2Sky.root.scrollTop,active=document.activeElement,
-  attr=v2Sky.root.contains(active)?['data-v2-step','data-v2-constellation-step','data-constellation-id','data-quest-id','data-v2-chapter'].find(name=>active.hasAttribute(name)):null,
+  attr=v2Sky.root.contains(active)?['data-v2-constellation-step','data-constellation-id','data-quest-id','data-adventure'].find(name=>active.hasAttribute(name)):null,
   key=attr?'['+attr+'="'+CSS.escape(active.getAttribute(attr))+'"]':null;
   v2Sky.render();v2Sky.root.scrollTop=top;
   if(key&&!v2Sky.root.contains(document.activeElement))v2Sky.root.querySelector(key+':not(:disabled)')?.focus({preventScroll:true})});
@@ -7517,7 +7551,7 @@ function showSkyReveal(beforeEarned=null,checkpoint=null,canonical=null){
    setVictoryTime(document.getElementById("successTime")?.textContent||"");
    const record=document.getElementById('successRecord'),revealRecord=document.getElementById('skyRevealRecord');
    if(revealRecord){revealRecord.textContent=record?.textContent||'';revealRecord.hidden=record?.hidden!==false;revealRecord.classList.toggle('personal-record-new',!!record?.classList.contains('personal-record-new'))}
-   const slots=rewardSlots(lastRewardState||{},t);renderVictoryRewards(slots);
+   const slots=rewardSlots(lastRewardState||{},t);renderVictoryRewards(slots);renderVictoryAttempt(lastRewardState);
    if(!syncPending&&playedQuest&&canonicalEntry&&!socialChallenge&&!learningReplayActive()){
     const sharedVictory={
      ordinal:playedQuest.ordinal,catalogueTotal:canonicalQuestList().length,constellation:canonicalEntry.label,
@@ -7631,7 +7665,7 @@ function fillSavedPerformance(quest,model){
  for(const id of ['skyRevealTime','skyRevealRewards'])document.getElementById(id).hidden=false;
  setVictoryTime(model.time);
  const record=document.getElementById('skyRevealRecord');if(record){record.textContent=model.historicalTime||'';record.hidden=!record.textContent;record.classList.remove('personal-record-new')}
- renderVictoryRewards(model.slots);
+ renderVictoryRewards(model.slots);renderVictoryAttempt(null);
  const rankingExpected=!(qaActive||!lumenUser);
  document.getElementById('skyRevealPerformance')?.classList.toggle('victory-performance-ranked',rankingExpected);
  const rankTile=document.getElementById('skyRevealRank');if(rankTile){rankTile.hidden=!rankingExpected;rankTile.className='victory-rank victory-rank-pending';rankTile.textContent=rankingExpected?t('ranking.shortLoading'):''}
@@ -7877,7 +7911,6 @@ function startBadgeCooldownRefresh(){
 }
 // #1255: the chapter list sits in the V2 header, or at the top of Mon ciel when the header
 // is too narrow to show the chapter name, or covered by the QA banner.
-function skyChapterInHeader(){return !qaActive&&matchMedia('(min-width:600px)').matches}
 function openJourneyMap(focusSky=false,{detail=false,advanceOnClose=false,questIndex=null,constellationId=null,keepChapterPreview=false}={}){void refreshDailyEntry();
  // #1175: the admin preview of Chapter II ends with the next ordinary opening of Mon ciel.
  if(chapterPreview&&!keepChapterPreview){chapterPreview=false;mapCatalogueOverride=null}
@@ -7903,7 +7936,8 @@ function openJourneyMap(focusSky=false,{detail=false,advanceOnClose=false,questI
  void maybeShowPlayInvitation();
 }
 
-const performanceLegend=document.getElementById("performanceLegend"),badgeRulesModal=document.getElementById("badgeRulesModal"),closeBadgeRules=document.getElementById("closeBadgeRules");let badgeRulesReturn=null;function openBadgeRules(origin){v2Hints?.dismiss('badges');if(badgeRulesModal){badgeRulesReturn=origin instanceof Element?origin:null;badgeRulesModal.hidden=false;closeBadgeRules&&closeBadgeRules.focus()}}function hideBadgeRules(){if(badgeRulesModal){badgeRulesModal.hidden=true;const back=badgeRulesReturn?.isConnected?badgeRulesReturn:performanceLegend;badgeRulesReturn=null;back&&back.focus({preventScroll:true})}}if(performanceLegend){performanceLegend.onclick=openBadgeRules;performanceLegend.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openBadgeRules()}}}if(closeBadgeRules)closeBadgeRules.onclick=hideBadgeRules;if(badgeRulesModal)badgeRulesModal.onclick=e=>{if(e.target===badgeRulesModal)hideBadgeRules()};document.addEventListener("keydown",e=>{if(e.key==="Escape"&&badgeRulesModal&&!badgeRulesModal.hidden)hideBadgeRules()});
+const performanceLegend=document.getElementById("performanceLegend"),badgeRulesModal=document.getElementById("badgeRulesModal"),closeBadgeRules=document.getElementById("closeBadgeRules");let badgeRulesReturn=null;function fillBadgeRulesAttempt(summary){const box=document.getElementById('badgeRulesAttempt');if(!box)return;box.hidden=!summary;if(!summary)return;box.dataset.state=!summary.admissible?'not-admissible':summary.mastered?'mastered':'missing';document.getElementById('badgeRulesAttemptList').replaceChildren(...summary.conditions.map(condition=>{const item=document.createElement('li');item.dataset.met=String(condition.met);const mark=document.createElement('span');mark.className='badge-rules-condition-mark';mark.setAttribute('aria-hidden','true');mark.textContent=condition.met?'✓':'✗';const label=document.createElement('span');label.textContent=masteryConditionLabel(condition.key,summary,t);const state=document.createElement('span');state.className='visually-hidden';state.textContent=' : '+t(condition.met?'mastery.met':'mastery.unmet');item.append(mark,label,state);return item}));document.getElementById('badgeRulesAttemptNote').textContent=masteryAttemptNote(summary,t)}
+function openBadgeRules(origin,attempt=null){v2Hints?.dismiss('badges');if(badgeRulesModal){fillBadgeRulesAttempt(attempt);badgeRulesReturn=origin instanceof Element?origin:null;badgeRulesModal.hidden=false;closeBadgeRules&&closeBadgeRules.focus()}}function hideBadgeRules(){if(badgeRulesModal){badgeRulesModal.hidden=true;const back=badgeRulesReturn?.isConnected?badgeRulesReturn:performanceLegend;badgeRulesReturn=null;back&&back.focus({preventScroll:true})}}if(performanceLegend){performanceLegend.onclick=openBadgeRules;performanceLegend.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openBadgeRules()}}}if(closeBadgeRules)closeBadgeRules.onclick=hideBadgeRules;if(badgeRulesModal)badgeRulesModal.onclick=e=>{if(e.target===badgeRulesModal)hideBadgeRules()};document.addEventListener("keydown",e=>{if(e.key==="Escape"&&badgeRulesModal&&!badgeRulesModal.hidden)hideBadgeRules()});
 function bindOutsideDefault(id,action){
  const o=document.getElementById(id);if(!o)return;
  o.addEventListener("click",e=>{if(e.target!==o)return;e.preventDefault();action()});

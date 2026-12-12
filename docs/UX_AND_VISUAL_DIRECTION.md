@@ -1117,6 +1117,11 @@ Mon ciel always names the chapter at the top of its header, for example « Chapi
 Le Ciel réel », with the adventure's place in that chapter (« Aventure 1 / 9 »). The
 rest of the game keeps its existing navigation.
 
+- **Since #1315 (12 December 2026)** the chapter is chosen on « Chapitres et aventures »
+  and Mon ciel shows one adventure: where the three items below speak of the adventure
+  band, of its arrows or of the chapter list in the header, read the section
+  « Chapitres et aventures » further down. The celebration, its replay and its choices
+  are unchanged.
 - **Mon ciel V2 (#1228, superseded by #1255).** There is no longer a chapter page
   between adventures 9 and 10: the adventure arrows and the constellation carousel
   continue from the end of Chapter I to the start of Chapter II when the map holds
@@ -1136,16 +1141,16 @@ rest of the game keeps its existing navigation.
   winding path whose rows adapt to the free height so that nothing scrolls (see
   #1255 below). Quests, records and badge dots share one view. « Badges ⓘ » opens
   the rules dialog.
-- **V2 filter (#1238).** A single « À compléter » button at the right of the
-  constellation heading applies to both the constellations of the carousel (whole
-  sky) and the quest rows. Its pressed state follows the carousel.
+- **V2 filter (#1238, named « À maîtriser » since #1319).** A single button, with the
+  quests it filters, applies to both the constellations of the carousel and the quest
+  rows. Its pressed state follows the carousel.
   « Quête suivante » uses the same completion criterion and existing access
   checks. The adventure and constellation statistics use the full scope.
-- **« Compléter mon ciel » (#1303).** After the celebration of every chapter (and
+- **« Maîtriser mon ciel » (#1303, renamed by #1319).** After the celebration of every chapter (and
   when it is seen again), a second choice sits between « Explorer … » and « Plus tard »
   (« Revenir à Mon ciel » for chapter X) as long as a solved quest of the open sky
   lacks a badge. It opens Mon ciel on the first such quest in catalogue order, with
-  « À compléter » on, one amber line under the filter (« Le filtre « À compléter » est
+  « À maîtriser » on, one amber line under the filter (« Le filtre « À maîtriser » est
   activé. Touche-le pour revoir toutes tes quêtes. ») and the real quest button
   highlighted. Nothing is launched. The line leaves when the filter is touched, a
   quest is opened or Mon ciel is left; no other help is stacked with it. With no
@@ -1190,6 +1195,83 @@ rest of the game keeps its existing navigation.
 - **Admin preview.** Analytics → « Outils de test » → « Aperçu : fin du Chapitre I et
   Chapitre II dans Mon ciel » plays the transition and, on « Explorer », shows the
   staged adventure in Mon ciel until Mon ciel is opened again. Nothing is written.
+
+## Mon ciel V2 · « Chapitres et aventures », two counters and « À maîtriser » (#1315 · #1318 · #1319)
+
+Owner board of the four mastery states and navigation spec revised on 12 December 2026.
+V2 only. No rule, acquired badge, score, clock, unlocking or Premium right changes, and
+no grid or stored data is touched: everything below is presentation of the progress
+as it is. In the #1255 section that follows, the chapter drop-down, the adventure band
+and the crossing of adventures by the arrows and the carousel are superseded; one
+screen on every device, the winding path, the height tiers and the position memory stay.
+
+- **Mon ciel shows one adventure.** One landmark at the top, a button « ‹ Chapitre II ·
+  Les Abysses » (accessible name « Retour à Chapitres et aventures, … »): the chapter's
+  numeral and the adventure's name. The name alone turns champagne once every quest of
+  the adventure is mastered, and says so to assistive technologies; a locked adventure
+  keeps its small padlock there (#1302). Then, named once: « Constellation n / N » with
+  « Carte » and the fact sheet, the constellation's name with **its own rank**, the
+  drawing between two arrows, the two counters, the filter, « Maîtrise ⓘ » and the
+  quest path. The arrows and a horizontal swipe step the constellations of the
+  adventure shown and stop at its ends (no wrap, no other adventure). « Carte » lists
+  the constellations of the adventure to go straight to one of them; it never opens a
+  quest, and a constellation hidden by the filter cannot be chosen there.
+- **« Chapitres et aventures ».** Reached from the landmark. Ten sober lines, one per
+  chapter (numeral, name, state « Terminé », « En cours », « À jouer », « Verrouillé »
+  or « Maîtrisé »), each with the whole percentage of **solved quests** of the chapter
+  (`chapterPercent`): badges take no part in it and it says 100 only once every quest
+  is solved. A tap unfolds, under the line, the illustrated cards of the chapter's
+  adventures on a two-column path (01 02 / 04 03 / …, `adventureCardPlace`); a second
+  tap folds them; opening another chapter closes the previous one. A closed chapter
+  says how it opens instead. A card shows the adventure's number, the drawing of its
+  first constellation as the player has revealed it (a few dim lights when locked), its
+  name and its state. **The adventure's rank and the link to its ranking stay on the
+  card** (read only when the adventure holds a solved quest; « Voir le classement »
+  without a rank, never an invented place); the ranking closes back on the list where
+  it was. The celebration of a finished chapter is replayed from its unfolded group
+  (« ✦ Revoir la célébration », #1228) and the Premium strip closes the list (#1240).
+- **Opening an adventure** from its card shows Mon ciel on it and never starts a quest:
+  the adventure just left comes back on the constellation it was left on, another one
+  on the constellation to resume or the next one to play. A locked adventure opens in
+  place under its Premium strip (#1240), every quest padlocked.
+- **Coming back** unfolds the chapter that was left; the card of the adventure says
+  « Aventure actuelle » inside a thin cyan outline. A card that is off screen is
+  scrolled just enough to be seen; a visible one does not move.
+- **Two ranks, two perimeters.** The constellation's rank (beside its name) opens
+  « Classement de la constellation »; the adventure's rank (on its card) opens
+  « Classement de l’aventure ». Each reads its own perimeter of the existing bounded
+  ranking and returns to where it was opened, constellation and filter kept.
+- **Four states, in the foreground (#1318).** A quest shows one state on the path:
+  « Maîtrisée » (✦, gold), « Résolue » (✓, blue), to play (« Jouer » or « Reprendre »,
+  attached to the quest it starts) or locked. The constellation shows two separate
+  counters, « n/N résolues » and « n/N maîtrisées », never a composite percentage; a
+  mastered quest also counts among the solved ones. Touching the counters opens what
+  stays available without leading: the adventure's counters, the four badge counters
+  with their legend and, on the circles, the badge dots, the personal place and the
+  best time.
+- **Gold is mastery only.** The path between two mastered quests stays neutral; each
+  mastered quest colours the stars and lines its own step revealed, nothing else; the
+  constellation's name turns champagne once all its quests are mastered.
+- **Mastery conditions before and after playing (#1318).** « Maîtrise ⓘ », beside the
+  quests, opens « Conditions de maîtrise »: without help, without error and under 60
+  seconds, on one admissible attempt; badges earned on different attempts do not make a
+  mastery; a weaker replay never removes anything. On the victory screen one line under
+  the result reads the attempt that just ended (« ✦ Quête maîtrisée sur cette
+  tentative », « Maîtrise : il manque … », « Déjà maîtrisée : ce rejeu ne retire rien »,
+  « Tentative non admissible : badges inchangés ») and opens the same dialog on « Cette
+  tentative »: the three conditions, met or not, and what to do next time. The line is
+  read from the real rule (`performanceAttempt`, `mergeEarnedBadges`, the replay
+  cooldown) by `ui/mastery-attempt.js`; nothing is computed apart from it.
+- **« À maîtriser » (#1319).** The filter and its help, accessible name and empty states
+  speak of mastery in FR/EN/ES (« À maîtriser », "To master", « Por dominar »); what it
+  keeps is unchanged (the quests not played yet and the solved ones still lacking a
+  badge). The celebrations offer « Maîtriser mon ciel »: it turns the filter on, explains
+  it and highlights the first accessible solved quest lacking a badge, without opening a
+  grid or starting the clock. « Quête suivante » follows the filter.
+- **Small portrait screens.** At 320 × 568 the screen still fits without scrolling (the
+  drawing keeps a lower minimum height there). On the victory screen the drawing gives
+  32 px to the mastery line under 860 px of height, so that « Quête suivante » keeps its
+  place.
 
 ## Mon ciel V2 · chapter selector, continuous navigation and compact badges (#1255)
 

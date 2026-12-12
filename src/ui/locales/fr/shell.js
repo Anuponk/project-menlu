@@ -228,6 +228,7 @@ export default Object.freeze({
   'groupRanking.less': "Replier",
   'groupRanking.cap': "{quests} quêtes · {max} points maximum",
   'groupRanking.title': "Classement de l’aventure",
+  'groupRanking.constellationTitle': "Classement de la constellation",
   'groupRanking.open': "🏆 Classement",
   'groupRanking.scale': "Par quête officiellement classée : 20 points de complétion, de 0 à 50 selon ta place relative, 15 pour Sans assistance et 15 pour Sans erreur. Les badges acquis sont conservés, sans bonus supplémentaire pour Rapidité ou Maîtrise. Maximum 100 par quête ; non classée : 0. Les égalités partagent la même place. Les points évoluent avec les participants et leurs records.",
   'groupRanking.constellation': "Constellation",

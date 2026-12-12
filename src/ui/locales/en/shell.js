@@ -228,6 +228,7 @@ export default Object.freeze({
   'groupRanking.less': "Collapse",
   'groupRanking.cap': "{quests} quests · {max} points maximum",
   'groupRanking.title': "Adventure ranking",
+  'groupRanking.constellationTitle': "Constellation ranking",
   'groupRanking.open': "🏆 Ranking",
   'groupRanking.scale': "Per officially ranked quest: 20 completion points, 0 to 50 for your relative place, 15 for Unassisted and 15 for No error. Earned badges are kept, with no extra bonus for Speed or Mastery. Maximum 100 per quest; unranked: 0. Ties share the same place. Points change with participants and their records.",
   'groupRanking.constellation': "Constellation",

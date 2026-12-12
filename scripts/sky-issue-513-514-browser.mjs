@@ -5,9 +5,10 @@ import {CONTENT_CONSTELLATIONS,CONTENT_PACKS} from '../src/campaign/content.js';
 import {CHAPTERS} from '../src/campaign/chapters.js';
 import {verifiedAstronomicalFigure} from '../src/ui/astronomical-catalogue.js';
 import {navigateAndWait,acknowledgeLearningMilestones,openV2Constellation} from './cdp-client.mjs';
+import {SKY_NAV} from './v2-sky-driver.mjs';
 
-// #513/#514 on the shipped V2 Mon ciel (#1115): adventures are browsed with the ‹ ›
-// arrows (the V1 adventure rail is gone), and a partly completed constellation lights
+// #513/#514 on the shipped V2 Mon ciel (#1115 · #1315): adventures are browsed from their
+// cards of « Chapitres et aventures », and a partly completed constellation lights
 // exactly its earned source stars in the detail drawing.
 export async function verifySkyIssueRegressions({send,evaluate},url){
  const quests=canonicalQuestList(),results=[];
@@ -22,17 +23,14 @@ export async function verifySkyIssueRegressions({send,evaluate},url){
  }
  const openSky=()=>evaluate(`(async()=>{const wait=ms=>new Promise(r=>setTimeout(r,ms));document.querySelector('#v2Nav [data-v2-tab="sky"]').click();await wait(80);
   const sky=document.getElementById('v2Sky');if(sky.dataset.mode==='detail'){sky.querySelector('.v2-detail-back').click();await wait(60)}})()`,true);
- const page=()=>evaluate(`document.querySelector('#v2Sky .v2-sky-page')?.textContent`);
- const step=delta=>evaluate(`(async()=>{const sky=document.getElementById('v2Sky');
-  const arrow=()=>sky.querySelector('[data-v2-step="${delta}"]:not(:disabled)');
-  const button=arrow();if(!button)return false;
-  button.focus();button.click();
-  if(sky.dataset.mode==='chapter'){const next=arrow();if(!next)return false;next.click()}
-  await new Promise(r=>setTimeout(r,60));return true})()`,true);
+ const page=()=>evaluate(`document.querySelector('#v2Sky .v2-sky-back')?.dataset.adventure??null`);
+ const step=delta=>evaluate(`(async()=>{${SKY_NAV}const moved=skyNav.step(${delta});
+  await new Promise(r=>setTimeout(r,60));return moved})()`,true);
+ const first=()=>evaluate(`(async()=>{${SKY_NAV}const opened=skyNav.open(${JSON.stringify(CONTENT_PACKS[0].id)});
+  await new Promise(r=>setTimeout(r,60));return opened})()`,true);
  // #1175: a profile that finished everything has earned Chapter II, so its map holds both.
  // #1266: chapters III to X, once published, follow with one sky each.
  const chapterOf=pack=>'Chapitre '+['I','II','III','IV','V','VI','VII','VIII','IX','X'][CHAPTERS.findIndex(c=>c.skyId===pack.skyId)];
- const placeOf=pack=>{const own=CONTENT_PACKS.filter(item=>item.skyId===pack.skyId);return 'Aventure '+(own.indexOf(pack)+1)+' / '+own.length};
  const completed=()=>({solved:Object.fromEntries(quests.filter(q=>q.legacyIndex!==null).map(q=>[q.legacyIndex,1])),canonicalQuestState:Object.fromEntries(quests.filter(q=>q.legacyIndex===null).map(q=>[q.id,{solved:true,badges:{}}])),xp:123,shards:7,badges:{}});
  for(const width of [320,360,390,430,1440]){
   await send('Emulation.setDeviceMetricsOverride',{width,height:width===320?568:900,deviceScaleFactor:1,mobile:width<700});
@@ -40,25 +38,26 @@ export async function verifySkyIssueRegressions({send,evaluate},url){
   await load(completed());
   const reopenDestination=await page();
   const before=await evaluate('JSON.stringify(lumenDiagnostics.snapshot().progress)');
-  while(await step(-1));
+  assert.equal(await first(),true);
   for(const [index,pack] of CONTENT_PACKS.entries()){
-   if(index)assert.equal(await step(1),true,'› reaches '+pack.id);
-   const view=await evaluate(`(()=>{const head=document.querySelector('#v2Sky .v2-sky-adventure'),r=head.getBoundingClientRect(),range=document.createRange();range.selectNodeContents(head);const text=range.getBoundingClientRect();
-    return {page:document.querySelector('#v2Sky .v2-sky-page').textContent,inside:text.left>=-1&&text.right<=innerWidth+1,overflow:document.documentElement.scrollWidth-innerWidth,focused:document.activeElement?.dataset.v2Step??null,notice:document.getElementById('adventureNotice').hidden}})()`);
-   // #1255: the position is counted within the chapter of the adventure.
-   assert.equal(view.page,chapterOf(pack)+' · '+placeOf(pack));
+   if(index)assert.equal(await step(1),true,'the next card reaches '+pack.id);
+   const view=await evaluate(`(()=>{const back=document.querySelector('#v2Sky .v2-sky-back'),head=back.querySelector('.v2-sky-back-adventure'),range=document.createRange();range.selectNodeContents(head);const text=range.getBoundingClientRect();
+    return {page:back.dataset.adventure,chapter:back.querySelector('.v2-sky-back-chapter').textContent,inside:text.left>=-1&&text.right<=innerWidth+1,overflow:document.documentElement.scrollWidth-innerWidth,focused:document.activeElement===back?'back':null,notice:document.getElementById('adventureNotice').hidden}})()`);
+   // #1315: the line at the top names the chapter and the adventure shown.
+   assert.equal(view.page,pack.id);assert.equal(view.chapter,chapterOf(pack));
    assert.equal(view.notice,true,pack.id+' is browsable for a completed profile');
    assert(view.inside,'Complete adventure title: '+JSON.stringify({width,...view}));
    assert(view.overflow<=1,'No horizontal page overflow');
-   if(index)assert.notEqual(view.focused,null,'Stepping keeps keyboard focus on an arrow, even at the last adventure: '+JSON.stringify({width,id:pack.id,view}));
+   if(index)assert.equal(view.focused,'back','Opening an adventure moves keyboard focus to the way back, even at the last adventure: '+JSON.stringify({width,id:pack.id,view}));
    results.push({width,id:pack.id,view});
   }
-  assert.equal(await step(1),false,'› stops at the last adventure');
+  assert.equal(await step(1),false,'no card after the last adventure');
+  assert.equal(await page(),CONTENT_PACKS.at(-1).id,'Mon ciel stays on the last adventure');
   assert.equal(await evaluate('JSON.stringify(lumenDiagnostics.snapshot().progress)'),before,'Adventure browsing never mutates progress');
   // D2/D10/D14: Mon ciel keeps the browsed adventure between tabs; a new start returns
   // to the active quest's adventure.
   await evaluate(`document.querySelector('#v2Nav [data-v2-tab="play"]').click()`);await openSky();
-  assert.equal(await page(),chapterOf(CONTENT_PACKS.at(-1))+' · '+placeOf(CONTENT_PACKS.at(-1)),'Mon ciel keeps the browsed adventure between tabs');
+  assert.equal(await page(),CONTENT_PACKS.at(-1).id,'Mon ciel keeps the browsed adventure between tabs');
   await navigateAndWait({send,evaluate},'Page.reload',{ignoreCache:true});
   for(let i=0;i<100&&!(await evaluate('!!window.lumenDiagnostics?.uxArrived?.()'));i++)await sleep(50);
   await openSky();
@@ -77,7 +76,7 @@ export async function verifySkyIssueRegressions({send,evaluate},url){
    await load(progress);
    const before=await evaluate('JSON.stringify(lumenDiagnostics.snapshot().progress)');
    assert.equal(await openV2Constellation(evaluate,{constellationId:entry.id}),'detail','Missing card '+entry.id);
-   const drawing=await evaluate(`(()=>{const svg=document.querySelector('#v2Sky[data-mode="detail"] svg.v2-card-figure,#v2Sky .v2-compact-panel svg.v2-detail-figure'),r=svg?.getBoundingClientRect();return {size:r&&[r.width,r.height],points:svg?.querySelectorAll('.sky-star').length,lines:svg?.querySelectorAll('.sky-line').length,lit:svg?.querySelectorAll('.sky-star.on').length,secondary:svg?.querySelectorAll('.quest-secondary-star.on').length,visible:!!svg&&!svg.closest('[hidden]')&&getComputedStyle(svg).opacity!=='0'}})()`);
+   const drawing=await evaluate(`(()=>{const svg=document.querySelector('#v2Sky .v2-compact-slide svg.v2-detail-figure'),r=svg?.getBoundingClientRect();return {size:r&&[r.width,r.height],points:svg?.querySelectorAll('.sky-star').length,lines:svg?.querySelectorAll('.sky-line').length,lit:svg?.querySelectorAll('.sky-star.on').length,secondary:svg?.querySelectorAll('.quest-secondary-star.on').length,visible:!!svg&&!svg.closest('[hidden]')&&getComputedStyle(svg).opacity!=='0'}})()`);
    assert(drawing.visible&&Math.min(...drawing.size)>=24,'Actual drawing visible '+entry.id+' '+width);
    assert.equal(drawing.points,figure.count);assert.equal(drawing.lines,figure.edges.length);
    assert.equal(drawing.lit,figure.count>=group.length?Math.floor(earned*figure.count/group.length):Math.min(earned,figure.count));

@@ -44,8 +44,12 @@ export function createGroupRanking({
   if (!modal) return { open() {}, close() {} };
   const body = $('groupRankingBody'),
     status = $('groupRankingStatus'),
-    name = $('groupRankingName');
-  let adventure = null,
+    name = $('groupRankingName'),
+    title = $('groupRankingTitle');
+  // #1315: the same dialog shows the ranking of one constellation (#974 totals). Its
+  // friends board and its paged V2 reader exist for adventures only.
+  let kind = 'adventure',
+    adventure = null,
     scope = 'general',
     expandedByDefault = false,
     generation = 0,
@@ -163,7 +167,7 @@ export function createGroupRanking({
         id = adventure;
       try {
         const { data: page, error } = await rpc('lumen_group_ranking', {
-          p_kind: 'adventure',
+          p_kind: kind,
           p_id: id,
           p_offset: offset,
           p_limit: limit,
@@ -235,7 +239,7 @@ export function createGroupRanking({
     const token = ++generation,
       id = adventure;
     const expanded = expandedByDefault && scope === 'general';
-    const params = { p_kind: 'adventure', p_id: id };
+    const params = { p_kind: kind, p_id: id };
     body.replaceChildren();
     if (!signedIn()) {
       status.textContent = t('groupRanking.signIn');
@@ -245,7 +249,7 @@ export function createGroupRanking({
       status.textContent = t('ranking.offline');
       return;
     }
-    const readPage = pageReader?.(id, scope);
+    const readPage = kind === 'adventure' ? pageReader?.(id, scope) : null;
     if (readPage) {
       status.textContent = '';
       const tabs = el('div', 'v2-ranking-tabs');
@@ -302,16 +306,28 @@ export function createGroupRanking({
   function open({
     adventureId,
     adventureName,
+    constellationId,
+    constellationName,
     origin,
     scope: wanted = 'general',
     expandedByDefault: expand = false,
   } = {}) {
-    if (!adventureId) return;
+    if (!adventureId && !constellationId) return;
     if (modal.hidden) opener = origin || document.activeElement;
-    adventure = adventureId;
-    scope = wanted === 'friends' ? 'friends' : 'general';
+    // An adventure asked for stays an adventure ranking, as before #1315: the
+    // constellation perimeter is read only when it is the one perimeter named.
+    kind = adventureId ? 'adventure' : 'constellation';
+    adventure = adventureId || constellationId;
+    scope = kind === 'adventure' && wanted === 'friends' ? 'friends' : 'general';
     expandedByDefault = expand;
-    name.textContent = adventureName || t('groupRanking.adventure');
+    if (title)
+      title.textContent = t(
+        kind === 'constellation' ? 'groupRanking.constellationTitle' : 'groupRanking.title',
+      );
+    name.textContent =
+      kind === 'constellation'
+        ? constellationName || t('groupRanking.constellation')
+        : adventureName || t('groupRanking.adventure');
     modal.hidden = false;
     onOpen();
     void load();
@@ -323,7 +339,7 @@ export function createGroupRanking({
     generation++;
     pageView?.clear();
     pageView = null;
-    onClose();
+    onClose(kind);
     if (opener?.isConnected) opener.focus?.();
   }
   $('groupRankingClose')?.addEventListener('click', close);

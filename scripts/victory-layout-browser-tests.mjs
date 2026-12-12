@@ -16,6 +16,16 @@ async function until(expr) {
 }
 const ZONES = `(()=>{const q=s=>document.querySelector(s),r=e=>{const b=e.getBoundingClientRect();return [Math.round(b.top),Math.round(b.height)]};
  return {canvas:r(q('#skyRevealCanvas')),rewards:r(q('#skyRevealRewards')),performance:r(q('#skyRevealPerformance')),row:r(q('.victory-performance-row')),slot:r(q('#skyRevealPodium')),next:r(q('#skyRevealNext')),retry:r(q('#skyRevealRetry'))}})()`;
+// #1318: the line of this attempt on the victory screen, and its detail in the rules dialog.
+const ATTEMPT = `(()=>{const e=document.getElementById('skyRevealAttempt'),r=e.getBoundingClientRect(),box=id=>document.getElementById(id).getBoundingClientRect(),
+  rewards=box('skyRevealRewards'),performance=box('skyRevealPerformance'),card=document.querySelector('#skyReveal .sky-reveal-card').getBoundingClientRect();
+ return {tag:e.tagName,hidden:e.hidden,state:e.dataset.state,text:e.querySelector('.victory-attempt-text').textContent,name:e.getAttribute('aria-label'),
+  under:r.top>=rewards.bottom-1,inside:r.width>0&&r.left>=card.left-1&&r.right<=card.right+1,target:parseFloat(getComputedStyle(e,'::after').height)>=44,
+  clear:r.bottom<=performance.top+1}})()`;
+const ATTEMPT_DETAIL = `(()=>{const m=document.getElementById('badgeRulesModal'),a=document.getElementById('badgeRulesAttempt'),sheet=m.firstElementChild.getBoundingClientRect();
+ return {open:!m.hidden&&!a.hidden,title:a.querySelector('h3').textContent,state:a.dataset.state,
+  met:[...a.querySelectorAll('li')].map(li=>li.children[1].textContent+':'+li.dataset.met),note:document.getElementById('badgeRulesAttemptNote').textContent,
+  fits:sheet.left>=-1&&sheet.right<=innerWidth+1&&document.documentElement.scrollWidth<=innerWidth}})()`;
 try {
   await send('Page.enable');
   await send('Runtime.enable');
@@ -44,6 +54,30 @@ try {
     );
     assert.deepEqual(rewards.keys, ['star', 'autonomy', 'speed', 'noError', 'mastery']);
     assert.equal(rewards.tops, 1, 'Five badges on one row at ' + width + 'x' + height);
+    // #1318: one line under the badges reads this attempt against the mastery conditions
+    // and opens their detail. This first success was clean and fast: it is mastered.
+    assert.deepEqual(await evaluate(ATTEMPT), {
+      tag: 'BUTTON',
+      hidden: false,
+      state: 'mastered',
+      text: '✦ Quête maîtrisée sur cette tentative',
+      name: '✦ Quête maîtrisée sur cette tentative — Conditions de maîtrise',
+      under: true,
+      inside: true,
+      target: true,
+      clear: true,
+    });
+    await evaluate(`document.getElementById('skyRevealAttempt').click()`);
+    assert.deepEqual(await evaluate(ATTEMPT_DETAIL), {
+      open: true,
+      title: 'Cette tentative',
+      state: 'mastered',
+      met: ['Sans aide:true', 'Sans erreur:true', 'Moins de 60 s:true'],
+      note: 'Quête maîtrisée : les trois conditions sont réunies sur cette tentative.',
+      fits: true,
+    });
+    await evaluate(`document.getElementById('closeBadgeRules').click()`);
+    await until(`document.getElementById('badgeRulesModal').hidden&&document.activeElement.id==='skyRevealAttempt'`);
     // Navigation: dominant next action, then three equal secondary actions on one row.
     const actions = await evaluate(
       `(()=>{const r=id=>document.getElementById(id).getBoundingClientRect(),n=r('skyRevealNext'),s=['skyRevealSky','skyRevealShare','skyRevealRetry'].map(r);return {nextWide:n.width>=s[0].width*2.5,below:s.every(b=>b.top>=n.bottom-1),oneRow:new Set(s.map(b=>Math.round(b.top))).size===1,sameWidth:Math.max(...s.map(b=>b.width))-Math.min(...s.map(b=>b.width))<2,tall:s.every(b=>b.height>=44),labels:['skyRevealSky','skyRevealShare','skyRevealRetry'].map(id=>document.getElementById(id).textContent.trim())}})()`,
@@ -101,6 +135,47 @@ try {
     // « Partager ma réussite » is reserved for a completed or mastered Adventure.
     assert.equal(await evaluate(`document.getElementById('skyRevealShareResult').hidden`), true, 'no result share after an ordinary quest');
     results.push({ width, height, rewards: rewards.count, actions: true, lateBoard: [0, 1000, 5000], podium: true });
+  }
+  // #1318: replayed at once, a quest mastered a moment ago is not an admissible attempt:
+  // the line says so, nothing is presented as new and the detail explains why.
+  {
+    const start = new URL(process.env.LUMEN_TEST_URL || 'http://127.0.0.1:8000/');
+    start.searchParams.set('qa', 'new');
+    await send('Page.navigate', { url: start.href });
+    await until('!!window.lumenDiagnostics');
+    const solve = `document.getElementById('attemptMask')?.click();(()=>{const s=lumenDiagnostics.snapshot();lumenDiagnostics.setBoard(s.puz.sol.map(c=>Array.from({length:s.n},(_,i)=>i===c?2:0)))})()`;
+    await evaluate(`lumenDiagnostics.setupQuest(21);` + solve);
+    await until('!document.getElementById("skyReveal").hidden');
+    await revealVictoryResults(evaluate);
+    assert.equal((await evaluate(ATTEMPT)).state, 'mastered');
+    const owned = () =>
+      evaluate(
+        `[...document.querySelectorAll('#skyRevealRewards .victory-reward')].filter(e=>!e.classList.contains('victory-reward-missing')).map(e=>e.dataset.reward).join()`,
+      );
+    const held = await owned();
+    await evaluate(`document.getElementById('skyRevealRetry').click()`);
+    await until('document.getElementById("skyReveal").hidden&&lumenDiagnostics.snapshot().replayMode');
+    await evaluate(solve);
+    await until('!document.getElementById("skyReveal").hidden');
+    await revealVictoryResults(evaluate);
+    const replayed = await evaluate(ATTEMPT);
+    assert.deepEqual(
+      [replayed.hidden, replayed.state, replayed.text, replayed.under, replayed.inside],
+      [false, 'not-admissible', 'Tentative non admissible : badges inchangés', true, true],
+    );
+    assert.equal(
+      await evaluate(`document.querySelectorAll('#skyRevealRewards .victory-reward-new').length`),
+      0,
+      'a replay that is not admissible presents nothing as new',
+    );
+    assert.equal(await owned(), held, 'and removes nothing');
+    await evaluate(`document.getElementById('skyRevealAttempt').click()`);
+    const detail = await evaluate(ATTEMPT_DETAIL);
+    assert.equal(detail.open, true);
+    assert.equal(detail.state, 'not-admissible');
+    assert.match(detail.note, /^Tentative non admissible : rejouée moins de \d+ minutes après ta dernière tentative admissible\. Elle ne change ni tes badges ni ta maîtrise\..*Cette quête reste maîtrisée : un rejeu moins réussi ne retire rien\.$/);
+    await evaluate(`document.getElementById('closeBadgeRules').click()`);
+    results.push({ masteryLine: ['mastered', 'not-admissible'] });
   }
   // Reduced motion: the shared celebration renders no particles.
   await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });

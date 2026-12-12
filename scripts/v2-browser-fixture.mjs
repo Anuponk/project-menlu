@@ -133,7 +133,7 @@ export function fixture(grant, daily, variant, controlled, locale = 'fr', access
     if(name==='lumen_group_ranking'){
       window.__rankingReads=(window.__rankingReads||0)+1;
       window.__rankTargets.push(args.p_id);
-      if(window.__controlRank)return new Promise(resolve=>window.__rankPending.push({id:args.p_id,resolve}));
+      if(window.__controlRank)return new Promise(resolve=>window.__rankPending.push({id:args.p_id,kind:args.p_kind,resolve}));
       const rows=Array.from({length:20},(_,i)=>({place:i+1,points:100-i,nickname:'QA '+(i+1),mine:i===19}));
       return {data:{scoringVersion:2,participating:true,participants:rows.length,questTotal:100,top:args.p_limit?[]:rows.slice(0,3),personal:args.p_limit?null:rows[19],rows:args.p_limit?rows.slice(args.p_offset,args.p_offset+args.p_limit):[],more:args.p_offset+args.p_limit<rows.length}};
     }
