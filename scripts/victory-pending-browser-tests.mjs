@@ -8,6 +8,7 @@ import http from 'node:http';
 import { connectBrowser, closeBrowser, navigateAndWait, acknowledgeLearningMilestones, PENDING_VICTORY_SHOWN } from './cdp-client.mjs';
 import { canonicalQuestList } from '../src/campaign/canonical-quests.js';
 import { authenticatedCampaignFixture } from './fixtures/authenticated-campaign-browser.mjs';
+import { runVictoryNextQuestCases } from './victory-next-quest-cases.mjs';
 
 const { send, evaluate, errors } = await connectBrowser();
 const appRoot = path.resolve('.');
@@ -62,7 +63,7 @@ try {
   await send('Network.enable');
   await send('Network.setBlockedURLs', { urls: ['*supabase.co*'] });
   await send('Emulation.setDeviceMetricsOverride', { width: 360, height: 640, deviceScaleFactor: 1, mobile: true });
-  await send('Page.addScriptToEvaluateOnNewDocument', { source: authenticatedCampaignFixture(profile) });
+  const signedIn = await send('Page.addScriptToEvaluateOnNewDocument', { source: authenticatedCampaignFixture(profile) });
   await navigateAndWait({ send, evaluate }, 'Page.navigate', { url: 'http://127.0.0.1:' + appServer.address().port + '/' });
   await until(`!!window.lumenDiagnostics&&JSON.parse(localStorage.getItem('lumenCloudDiagnosticsV1')||'[]').some(e=>e.event==='hydration_ready')`);
   await acknowledgeLearningMilestones(evaluate);
@@ -149,6 +150,11 @@ try {
     assert(Math.abs(beforeRetry[zone][0] - afterRetry.zones[zone][0]) <= 1 && Math.abs(beforeRetry[zone][1] - afterRetry.zones[zone][1]) <= 1, 'Retry confirmation moved ' + zone + ' ' + JSON.stringify({ before: beforeRetry, after: afterRetry.zones, kicker: afterRetry.kicker, title: afterRetry.title }));
   assert.equal(await evaluate('window.__overlayShown'), false);
   results.manualRetryInPlace = true;
+  // #1316: the result and « Quête suivante » never wait for an animation. Own saves, same browser.
+  await send('Page.removeScriptToEvaluateOnNewDocument', signedIn);
+  await evaluate(`localStorage.clear();sessionStorage.clear()`);
+  results.nextQuest = await runVictoryNextQuestCases({ send, evaluate, errors }, 'http://127.0.0.1:' + appServer.address().port + '/');
+  assert.deepEqual(results.nextQuest.filter((entry) => !entry.ok), [], 'Every #1316 case passes');
   assert.deepEqual(errors, []);
   if (process.argv[2]) fs.writeFileSync(process.argv[2], JSON.stringify({ results, errors }, null, 2));
   console.log(JSON.stringify(results));

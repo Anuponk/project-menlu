@@ -363,7 +363,8 @@ test('wiring: a confirmed canonical win upgrades the pending single result scree
  assert.doesNotMatch(fn,/successOverlay/,'No historical overlay on the canonical victory path');
  assert.match(fn,/const upgradeInPlace=pendingRevealOpen\(q\.id\);/);
  assert.match(fn,/if\(!celestialPending&&!upgradeInPlace\)launchWinStar/,'The pending star animation is not replayed');
- assert.match(fn,/if\(committed\.newlyCompleted&&!celestialPending&&!upgradeInPlace\)setTimeout\(reveal,2250\);else reveal\(\);/,'Confirmation updates the open screen immediately');
+ assert.match(fn,/\n reveal\(\); \/\/ #1316/,'Confirmation shows the result at once (#1316)');
+ assert.doesNotMatch(fn,/setTimeout\(reveal/,'The result never waits for the star animation (#1316)');
  assert.match(fn,/pendingNavigationEntries=pendingNavigationEntries\.filter\(e=>e\.operationId!==durableIntent\.operationId\)/);
  assert(fn.indexOf("recordCloudDiagnostic('victory_sync_timing'")<fn.indexOf('lumenProgress=committed.profile'),'Timing recorded at confirmation');
  const retry=functionSource(source,'retryPresentedVictory');

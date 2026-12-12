@@ -970,6 +970,19 @@ colonnes ; podium, résultat et page ne défilent pas. Le choix de participation
 le pseudo unique se gèrent depuis Compte. L'étape Découvrir Mon ciel en quête 2
 et les enseignements des badges gardent leurs destinations et conditions.
 
+Enchaînement sans attente (#1316) : sur une victoire ordinaire, le résultat et
+« Quête suivante » sont utilisables dès que la progression est enregistrée selon le
+flux existant (aussitôt pour un invité, à la confirmation du serveur pour un compte).
+Ils n'attendent ni une animation ni le classement. La nouvelle étoile naît sur l'écran
+de résultat pendant que le bouton est déjà actif ; l'ancienne étoile volante, qui
+retardait le résultat de 2,25 s, ne subsiste que pour une victoire en attente de
+confirmation, sans mouvements réduits. La grille annonce « Quête réussie. » et réserve
+« Constellation complète. » à la victoire qui résout la dernière quête manquante de sa
+constellation. Les célébrations de fin de constellation, d'aventure et de chapitre et
+leur relecture ne changent pas. Quitter le résultat arrête ce qui en reste : aucune
+étoile ni aucun son tardif sur la quête suivante. Une sauvegarde lente reste annoncée
+comme en attente, sans récompense ni rang confirmés.
+
 Changement de compte (#711) : tant que la progression du compte qui vient de se connecter n’est pas installée, un écran plein « Changement de compte — Chargement de la progression de ce compte… » remplace l’application ; on ne voit ni ne joue jamais la progression du compte précédent. Hors ligne ou en cas d’échec, il explique la situation et propose « Réessayer » et « Se déconnecter ». Animation coupée en mouvement réduit. Écran de chargement V2 (#1187) : un ciel vivant sous le logo fixe (étoiles qui scintillent à des rythmes différents, points qui apparaissent et disparaissent, trois constellations qui se tracent puis s’estompent), en CSS seul, visible dès la première image, sans durée minimale, sans pourcentage ni texte technique ; en mouvement réduit le ciel est complet et immobile. Pendant un chargement normal, seul « Ton ciel s’éveille… » est affiché : « Se déconnecter » n’y figure plus (il reste dans Mon espace) et ne revient que dans l’état d’échec ou hors ligne, avec « Réessayer ».
 Après une déconnexion explicite, un écran neutre « Tu es déconnecté » (« Se connecter », « Créer un compte ») remplace la progression du dernier compte, y compris après un rechargement. La fenêtre de connexion s’ouvre au-dessus. Rien n’est effacé de l’appareil. Une session simplement expirée, le jeu hors ligne et un nouvel invité ne sont pas concernés. On ne propose pas de jouer en invité : ce mode utiliserait le même cache local que le compte précédent.
 
