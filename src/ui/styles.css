@@ -3223,10 +3223,8 @@ g[data-figure="expansion"] .sky-star.principal{fill:#ffe3a1}
 /* On a screen without spare height, the line takes its 32 px from the drawing, never
    from « Quête suivante »: the drawing is scaled down, nothing else moves. */
 @media (max-height:860px){.sky-reveal[data-victory-phase="combined"] .sky-reveal-card:has(.victory-attempt:not([hidden])) .sky-reveal-svg{height:clamp(72px,calc(17dvh - 32px),118px)}}
-/* The smallest phones: a review or a pending victory has no attempt to read, so the bare link to the conditions (also in Mon ciel) gives its row back and nothing scrolls. */
-@media (max-height:600px){.sky-reveal .victory-attempt[data-state="rules"]{display:none}.sky-reveal[data-victory-phase="combined"] .sky-reveal-card:has(.victory-attempt[data-state="rules"]:not([hidden])) .sky-reveal-svg{height:clamp(96px,17dvh,150px)}}
+.sky-reveal .victory-attempt[data-state="pending"]{visibility:hidden}
 .sky-reveal .victory-attempt[data-state="mastered"]{border-color:#8a7a56;color:#dcc394}
-.sky-reveal .victory-attempt[data-state="rules"]{border-color:transparent;background:none;color:#9fc4d8;font-weight:600}
 .sky-reveal .victory-attempt-more{flex:none;color:#9fc4d8;font-size:14px;line-height:1}
 .sky-reveal .victory-attempt:focus-visible{outline:2px solid #7fe3f2;outline-offset:2px}
 #badgeRulesModal :is(.badge-rules-attempt,.badge-rules-mastery){margin:0 0 12px;padding:10px 12px;border:1px solid #2f4a78;border-radius:12px;background:#0f1d2e}

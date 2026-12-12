@@ -6483,16 +6483,24 @@ function renderVictoryRewards(slots){
  }));
 }
 // #1318: one line under the rewards says what this attempt met of the mastery
-// conditions; its detail opens in the rules dialog. A pending victory and a review
-// have no evaluated attempt: the line is then only the link to the conditions.
+// conditions; its detail opens in the rules dialog. A review and a preview have no
+// evaluated attempt: no line (the conditions stay one tap away in Mon ciel). A victory
+// still awaiting the server keeps the place of the line, empty, so that nothing moves
+// when the confirmation brings it.
 function renderVictoryAttempt(state){
  const el=document.getElementById('skyRevealAttempt');if(!el)return;
  const summary=state&&!state.pending&&state.run?masteryAttemptSummary({run:state.run,qualifying:state.qualifying,prior:state.prior,cooldownMs:state.cooldownMs}):null;
- el.hidden=false;el.dataset.state=!summary?'rules':!summary.admissible?'not-admissible':summary.mastered?'mastered':summary.kept?'kept':'missing';
+ if(!summary){
+  const reserved=!!state?.pending;
+  el.hidden=!reserved;el.disabled=reserved;el.replaceChildren();el.removeAttribute('aria-label');el.onclick=null;
+  if(reserved){el.dataset.state='pending';el.setAttribute('aria-hidden','true')}else{delete el.dataset.state;el.removeAttribute('aria-hidden')}
+  return;
+ }
+ el.hidden=false;el.disabled=false;el.removeAttribute('aria-hidden');el.dataset.state=!summary.admissible?'not-admissible':summary.mastered?'mastered':summary.kept?'kept':'missing';
  const text=document.createElement('span');text.className='victory-attempt-text';text.textContent=masteryAttemptLine(summary,t);
  const more=document.createElement('span');more.className='victory-attempt-more';more.setAttribute('aria-hidden','true');more.textContent='ⓘ';
  el.replaceChildren(text,more);
- el.setAttribute('aria-label',summary?text.textContent+' — '+t('mastery.rulesLink'):text.textContent);
+ el.setAttribute('aria-label',text.textContent+' — '+t('mastery.rulesLink'));
  el.onclick=()=>openBadgeRules(el,summary);
 }
 function renderVictoryRank(update){
