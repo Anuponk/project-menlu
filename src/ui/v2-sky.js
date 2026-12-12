@@ -3,25 +3,24 @@
 // Counts come from the catalogue and the loaded progress (celestialScope); access
 // from the same decisions as V1 (accessible packs, unlocked constellations). Opening
 // a constellation, the shop, the daily challenge or resuming reuses V1 entry points.
-import { celestialMastered, celestialScope, questNeedsCompletion } from './celestial-progress.js';
-import { astronomicalIllumination, astronomicalPrimarySvg } from './astronomical-reference-svg.js';
+import {
+  celestialMastered,
+  celestialScope,
+  masteredRevealSteps,
+  questNeedsCompletion,
+} from './celestial-progress.js';
+import {
+  astronomicalIllumination,
+  astronomicalPrimarySvg,
+  astronomicalRevealSteps,
+} from './astronomical-reference-svg.js';
 import { adventureDisplayName } from './adventure-copy.js';
 import { attachSwipe } from './v2-swipe.js';
 import { CHAPTERS, constellationTraceHidden, modelChapters } from '../campaign/chapters.js';
+import { CONTENT_PACKS } from '../campaign/content.js';
 // #1240 (owner, 6/12/2026): the game is planned in ten chapters.
 const PLANNED_CHAPTERS = 10;
 const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
-
-// D15: quests and badges count alike; 100 % is reserved to mastery.
-export function completionPercent(scope) {
-  const available = (scope?.total ?? 0) + (scope?.possible ?? 0);
-  if (!available) return 0;
-  if (celestialMastered(scope)) return 100;
-  return Math.min(
-    99,
-    Math.floor((100 * ((scope.completed ?? 0) + (scope.earned ?? 0))) / available),
-  );
-}
 
 // D3/D20: one state per card, each with a symbol and a label (never colour only).
 export function constellationState(scope, { accessible = true } = {}) {
@@ -49,10 +48,31 @@ export function skyOverviewModel({ pack, progress, questsOf, packQuests, unlocke
     const state = constellationState(scope, { accessible: !!pack.accessible });
     // #1175: an imaginary drawing stays hidden until a first quest of it is won.
     const veiled = constellationTraceHidden(entry, scope.completed);
-    return { entry, scope, state, open, veiled, percent: completionPercent(scope) };
+    return { entry, scope, state, open, veiled };
   });
   const scope = celestialScope(progress, packQuests(pack));
-  return { pack, cards, scope, percent: completionPercent(scope) };
+  return { pack, cards, scope };
+}
+
+// #1315 (navigation, unit tested): the share of a chapter's quests that are solved, as a
+// whole number. Badges take no part in it, and it only says 100 once every quest is solved.
+export function chapterPercent(scope) {
+  if (!scope?.total) return 0;
+  return scope.completed >= scope.total ? 100 : Math.floor((scope.completed * 100) / scope.total);
+}
+
+// #1315 (navigation, unit tested): where the n-th adventure card sits on the two-column
+// path (01 02 / 04 03 / 05 06 …) and which way the path leaves it. It shows the order of
+// the adventures; it is not an unlocking rule.
+export function adventureCardPlace(index, count) {
+  const row = Math.floor(index / 2);
+  const second = index % 2 === 1;
+  const reversed = row % 2 === 1;
+  return {
+    row: row + 1,
+    column: second === reversed ? 1 : 2,
+    next: index >= count - 1 ? null : second ? 'down' : reversed ? 'left' : 'right',
+  };
 }
 
 // #1101 §6 · #1255 (unit tested): the constellation reached by the carousel arrows / swipe.
@@ -102,14 +122,28 @@ export function questDots(held = {}, solved = false) {
   return { dots, earned, tone: solved ? (earned === dots.length ? 'gold' : 'blue') : 'none' };
 }
 
-// #1255 (owner's review, unit tested): in portrait the quests follow a winding path that
-// takes as many rows as the screen shows without scrolling. The row counts to try, most
-// rows first: two quests per row, then three rows, then five quests per row and, where
-// the panel is wide enough for it (a computer), every quest on one row.
+// #1318 (unit tested): the one state a quest shows in the main path. « Maîtrisée » is a
+// solved quest with nothing left to earn; it also counts among the solved ones.
+export function questMark(state, mastered = false) {
+  if (state === 'solved') return mastered ? 'mastered' : 'solved';
+  return state === 'ready' ? 'ready' : 'locked';
+}
+const QUEST_GLYPHS = { mastered: '✦', solved: '✓', ready: '▶', locked: '🔒' };
+const QUEST_LABELS = {
+  mastered: 'v2.stateMastered',
+  solved: 'v2.questResolved',
+  ready: 'v2.questToPlay',
+  locked: 'v2.stateLocked',
+};
+
+// #1255 · #1315 (unit tested): in portrait the quests follow a winding path. The row
+// counts to try, most rows first: three rows (ten quests: 4 · 3 · 3), then five quests
+// per row when the height runs short and, where the panel is wide enough for it (a
+// computer), every quest on one row. The constellation's drawing takes the room left.
 export function questJourneyShapes(count, { single = false } = {}) {
   if (!(count > 0)) return [];
   const pairs = Math.ceil(count / 2);
-  return [...new Set([pairs, Math.min(3, pairs), Math.ceil(count / 5), ...(single ? [1] : [])])].sort((a, b) => b - a);
+  return [...new Set([Math.min(3, pairs), Math.ceil(count / 5), ...(single ? [1] : [])])].sort((a, b) => b - a);
 }
 // The quests of each row, the longer rows first (ten quests on three rows: 4 · 3 · 3).
 export function questJourneyRows(count, rows) {
@@ -126,6 +160,10 @@ export function createV2Sky({
   getSelectedConstellationId = () => null,
   adventureRank = () => null,
   onRanking = () => {},
+  // #1315: the caller's place on the ranking of one constellation (or null: never an
+  // invented rank) and the way to that ranking.
+  constellationRank = () => null,
+  onConstellationRanking = () => {},
   chapterComplete = () => false,
   onChapterReplay = () => {},
   onRender = () => {},
@@ -152,9 +190,6 @@ export function createV2Sky({
   // or null, and its element; the real quest button is highlighted, never duplicated.
   guide = () => null,
   renderGuide = null,
-  // #1255: the chapter list sits in the app header. Where that header is covered (the
-  // acceptance-test banner), Mon ciel shows the same control at its own top instead.
-  chapterInHeader = () => true,
 }) {
   const host = document.querySelector('#mapModal .map-sheet');
   if (!host) return null;
@@ -170,27 +205,39 @@ export function createV2Sky({
   live.className = 'v2-sky-live';
   live.setAttribute('aria-live', 'polite');
   root.after(live);
-  // #1255 (owner's review, 8/12/2026): Mon ciel is one screen on every device: chapter,
-  // adventure banner, constellation carousel, quests. The media queries only choose the
-  // look of the adventure banner (narrow portrait or not) and how many neighbours the
-  // carousel shows.
+  // #1255 (owner's review, 8/12/2026) · #1315: Mon ciel is one screen on every device:
+  // the way back to « Chapitres et aventures », one constellation, its quests. The media
+  // query only says whether the window is a narrow portrait one.
   const portrait = document.defaultView.matchMedia(
     '(orientation: portrait) and (max-width: 700px)',
   );
-  const wide = document.defaultView.matchMedia('(min-width: 900px)');
   let packId = null;
   let compactId = null;
   let activeId = null;
   let entryContext = null;
-  // #1255: set when a step lands in another adventure or chapter, to announce it once.
+  // #1255: set when Mon ciel opens on another adventure or chapter, to announce it once.
   let crossing = null;
-  // 600 px: below it the chapter list leaves the header (see chapterInHeader).
-  for (const media of [portrait, wide, document.defaultView.matchMedia('(min-width: 600px)')])
-    media.addEventListener('change', () => {
-      if (!root.hidden) render();
-    });
+  // #1315 (navigation, 12/12): Mon ciel shows one adventure. « Chapitres et aventures »
+  // lists the ten chapters, one line each; at most one of them shows its adventure cards.
+  // `currentAdventure` is the adventure Mon ciel was left on (« Aventure actuelle »).
+  let view = 'sky';
+  let openChapter = null;
+  let currentAdventure = null;
+  let chaptersScroll = 0;
+  let mapOpen = false;
+  portrait.addEventListener('change', () => {
+    if (!root.hidden) render();
+  });
+  // The list keeps its place through a ranking and back (the root is redrawn then).
+  root.addEventListener(
+    'scroll',
+    () => {
+      if (view === 'chapters' && !root.hidden) chaptersScroll = root.scrollTop;
+    },
+    { passive: true },
+  );
   let incompleteOnly = false;
-  // #1303 « Compléter mon ciel »: the quest pointed at ({ questId, constellationId })
+  // #1303 · #1319 « Maîtriser mon ciel »: the quest pointed at ({ questId, constellationId })
   // while the filter this path turned on is still on. Presentation only.
   let completion = null;
   // #1284: redraws the sheet when the soonest replay cooldown on it ends.
@@ -222,25 +269,16 @@ export function createV2Sky({
     banner.scrollIntoView?.({ block: 'nearest' });
     banner.focus({ preventScroll: true });
   }
-  const hintKey = 'lumenV2SkySwipeSeen';
-  let hintSeen = false;
-  let hintUntil = 0;
-  try {
-    hintSeen = document.defaultView.localStorage.getItem(hintKey) === '1';
-  } catch {
-    // Keep the first visit in memory when storage is unavailable.
-  }
   let revealed = null;
   // Keep the dialog origin connected through asynchronous rank refreshes.
   let badgeRulesButton = null;
   // Keep the click guard on the stable root, even when a swipe replaces its target.
-  // A swipe on the adventure banner steps the adventure; a swipe on the carousel or the
-  // quests (padlocked in a locked adventure) steps the constellation. Both sequences
-  // cross adventures and chapters (#1255).
+  // A swipe on the constellation or its quests (padlocked in a locked adventure) steps
+  // the constellation inside its adventure. Another adventure is chosen from
+  // « Chapitres et aventures », which only scrolls.
   attachSwipe(root, (delta, target) => {
-    if (target.closest('.v2-chapter-select')) return false;
-    if (target.closest('.v2-sky-summary')) stepAdventure(delta);
-    else step(delta);
+    if (view !== 'sky' || target.closest('.v2-constellation-map')) return false;
+    step(delta);
     return true;
   });
   const rowObserver = new document.defaultView.ResizeObserver(fitQuestRows);
@@ -279,6 +317,7 @@ export function createV2Sky({
         r: circle.width / 2,
         row: item.style.gridRow,
         future: item.dataset.state === 'locked',
+        mastered: item.firstElementChild?.dataset.mark === 'mastered',
       };
     });
     svg.setAttribute('viewBox', `0 0 ${width} ${journey.clientHeight}`);
@@ -297,7 +336,8 @@ export function createV2Sky({
         const control = (x) => n(x + (reach - x) / 0.75);
         segment.setAttribute('d', `M${n(a.x)} ${n(a.y)}C${control(a.x)} ${n(a.y)} ${control(b.x)} ${n(b.y)} ${n(b.x)} ${n(b.y)}`);
       }
-      segment.setAttribute('class', b.future ? 'is-future' : 'is-lit');
+      // #1315: between two mastered quests the path is neutral, never a gold line.
+      segment.setAttribute('class', b.future ? 'is-future' : a.mastered && b.mastered ? 'is-mastered' : 'is-lit');
       svg.append(segment);
     }
   }
@@ -334,46 +374,55 @@ export function createV2Sky({
     openExplanation = null;
     copy.hidden = true;
     button.setAttribute('aria-expanded', 'false');
+    delete root.dataset.badgeDetail;
     if (focus) button.focus({ preventScroll: true });
   }
   root.addEventListener('click', (event) => {
     if (!event.target.closest('.v2-progress-help')) closeExplanation();
   });
   root.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape' || !openExplanation) return;
+    if (event.key !== 'Escape') return;
+    if (mapOpen) {
+      event.preventDefault();
+      event.stopPropagation();
+      closeMap();
+      return;
+    }
+    if (!openExplanation) return;
     event.preventDefault();
     event.stopPropagation();
     closeExplanation({ focus: true });
   });
 
-  function progressHelp(id, scope, percent, { adventure = false } = {}) {
-    const wrapper = el('div', 'v2-progress-help');
-    const button = el(
-      'button',
-      adventure ? 'v2-sky-percent' : 'v2-card-percent',
-      percent + ' %',
-    );
-    button.type = 'button';
-    button.setAttribute(
-      'aria-label',
-      t(adventure ? 'v2.skyPercent' : 'v2.constellationPercent', { percent }),
-    );
-    const copy = el('div', 'v2-progress-explanation', t('v2.progressExplanation', scope));
-    copy.id = 'v2-progress-' + id;
-    copy.hidden = true;
-    button.setAttribute('aria-controls', copy.id);
-    button.setAttribute('aria-describedby', copy.id);
-    button.setAttribute('aria-expanded', 'false');
-    button.addEventListener('click', () => {
-      const wasOpen = openExplanation?.button === button;
-      closeExplanation();
-      if (wasOpen) return;
-      openExplanation = { button, copy };
-      copy.hidden = false;
-      button.setAttribute('aria-expanded', 'true');
-    });
-    wrapper.append(button, copy);
-    return wrapper;
+  // #1318: two separate counters, never one composite percentage. A mastered quest also
+  // counts among the solved ones.
+  const counters = (scope) =>
+    t('v2.solvedCount', { count: scope.completed, total: scope.total }) +
+    ' · ' +
+    t('v2.masteredCount', { count: scope.mastered, total: scope.total });
+
+  // #1315: a personal rank that opens its ranking. Without a rank, « Voir le classement »:
+  // never an invented place. `load` resolves to a positive integer or to null.
+  function rankingLink({ className, label, load, current, open }) {
+    const link = el('button', className);
+    link.type = 'button';
+    link.setAttribute('aria-haspopup', 'dialog');
+    const place = el('strong', 'v2-sky-rank');
+    const text = el('span', 'v2-ranking-label', t('v2.viewAdventureRanking'));
+    link.append(place, text);
+    link.setAttribute('aria-label', label);
+    link.addEventListener('click', () => open(link));
+    if (!root.hidden && !host.closest('[hidden]')) {
+      Promise.resolve(load()).then((rank) => {
+        if (!link.isConnected || root.hidden || !current()) return;
+        if (!Number.isSafeInteger(rank) || rank <= 0) return;
+        place.textContent = t('v2.adventurePlace', { place: rank });
+        text.textContent = t('v2.ranking');
+        link.dataset.ranked = 'true';
+        link.setAttribute('aria-label', label + ', ' + t('v2.questPlace', { place: rank }));
+      });
+    }
+    return link;
   }
 
   // #1175: a few dim lights that say nothing of the drawing to come.
@@ -388,6 +437,24 @@ export function createV2Sky({
     return svg;
   }
 
+  // #1315: each mastered quest colours the stars and lines its own step revealed, and
+  // nothing else: the other revealed portions keep their colour, the hidden ones stay
+  // hidden. Presentation only, from the progress as it is.
+  function markMasteredPortions(svg, entry, scope) {
+    const mastered = masteredRevealSteps(getProgress(), questsOf(entry));
+    if (!mastered.size) return;
+    const steps = astronomicalRevealSteps(entry, scope.completed, scope.total);
+    if (!steps) return;
+    for (const [selector, list] of [
+      ['.sky-line', steps.lines],
+      ['.sky-star', steps.stars],
+      ['.quest-secondary-star', steps.secondary],
+    ])
+      svg.querySelectorAll(selector).forEach((node, index) => {
+        if (mastered.has(list[index])) node.classList.add('is-mastered');
+      });
+  }
+
   function figure(entry, scope) {
     if (constellationTraceHidden(entry, scope.completed)) return veiledFigure();
     const projection = astronomicalIllumination(entry, scope.completed, scope.total);
@@ -396,6 +463,7 @@ export function createV2Sky({
     svg.setAttribute('class', 'v2-card-figure');
     svg.setAttribute('aria-hidden', 'true');
     svg.innerHTML = astronomicalPrimarySvg(entry, scope.completed, scope.total);
+    markMasteredPortions(svg, entry, scope);
     // #1266: a drawing revealed step by step keeps one frame, so that the first stars do
     // not move when the others arrive.
     if (projection.figure.frame) {
@@ -451,7 +519,7 @@ export function createV2Sky({
     packId = pack.id;
     compactId = entry.id;
     revealed = null;
-    hintUntil = 0;
+    mapOpen = false;
     render();
     root.scrollTop = moved ? 0 : top;
     if (focusSelector || origin) {
@@ -463,100 +531,50 @@ export function createV2Sky({
     return true;
   }
 
-  // One step of the carousel: the neighbouring visible constellation, across adventures
-  // and chapters, never beyond the ends of the sky. A temporarily unverifiable adventure
-  // keeps its existing notice; a catalogue adventure is shown in place, locked.
+  // One step of the carousel: the neighbouring visible constellation of the adventure
+  // shown, never beyond its ends (#1315: another adventure is chosen from « Chapitres et
+  // aventures »).
   function step(delta, origin) {
-    // The filter may hide the whole adventure shown: the step then starts from its edge.
-    const list = packs().find((item) => item.id === packId)?.constellations ?? [];
-    const from = activeId ?? (delta > 0 ? list.at(-1) : list[0])?.id;
-    const target = from ? neighbourConstellation(packs(), from, delta, constellationVisible) : null;
+    const owner = packs().find((item) => item.id === packId);
+    const target = owner && activeId ? neighbourConstellation([owner], activeId, delta, constellationVisible) : null;
     if (!target) return false;
-    if (!target.pack.accessible && !inlineLocked(target.pack)) {
-      onLocked(target.pack, origin);
-      return true;
-    }
     return goTo(target.entry, target.pack, {
       origin,
       focusSelector: origin ? `[data-v2-constellation-step="${delta}"]` : null,
     });
   }
 
-  // The constellation an adventure opens on: the remembered one, else the first open
-  // visible one, else its first visible one (the filter applies everywhere).
+  // The constellation an adventure opens on: the remembered one (the one in play), else
+  // the next open one still to finish, else the first open visible one, else its first
+  // visible one (the filter applies everywhere).
   function startOf(pack) {
     const list = (pack?.constellations ?? []).filter(constellationVisible);
     const remembered = [compactId, getSelectedConstellationId()];
+    const open = (entry) => !!pack.accessible && unlocked(entry, pack);
     return (
       list.find((entry) => remembered.includes(entry.id)) ??
-      list.find((entry) => !!pack.accessible && unlocked(entry, pack)) ??
+      list.find((entry) => open(entry) && !celestialScope(getProgress(), questsOf(entry)).complete) ??
+      list.find(open) ??
       list[0] ??
       null
     );
   }
 
-  // #1255 (owner's review, 7/12/2026): the adventure banner keeps its arrows. One step
-  // shows the previous or next adventure of the whole sky, across chapters, never beyond
-  // its ends. A temporarily unverifiable adventure keeps its existing notice; a catalogue
-  // adventure is shown in place, locked. At the last adventure, while a published chapter
-  // is still closed, the next arrow opens the chapter list, which says how it opens.
+  // Shows Mon ciel on one adventure, on the constellation `startOf` picks.
   function jumpToPack(pack) {
     const from = ownerOf(activeId) ?? packs().find((item) => item.id === packId);
     noteCrossing(from, pack);
-    hintUntil = 0;
     packId = pack.id;
     compactId = null;
     revealed = null;
+    mapOpen = false;
     render();
     root.scrollTop = 0;
   }
 
-  function closedChapterAhead(catalogue = getModel()) {
-    const present = modelChapters(catalogue);
-    const last = present.at(-1)?.chapter.number ?? 0;
-    return !!last && CHAPTERS.some((chapter) => chapter.number > last);
-  }
-
-  function stepAdventure(delta, origin) {
-    const all = packs();
-    const index = all.findIndex((pack) => pack.id === packId);
-    const next = index < 0 ? null : all[index + delta];
-    if (!next) {
-      if (!origin || delta < 0 || !closedChapterAhead()) return false;
-      openChapterMenu(true);
-      return true;
-    }
-    if (!next.accessible && !inlineLocked(next)) {
-      onLocked(next, origin);
-      return true;
-    }
-    jumpToPack(next);
-    if (origin) {
-      (
-        root.querySelector(`[data-v2-step="${delta}"]:not(:disabled)`) ??
-        root.querySelector('[data-v2-step]:not(:disabled)')
-      )?.focus({ preventScroll: true });
-    }
-    return true;
-  }
-
-  function adventureArrow(delta, enabled) {
-    const button = el('button', 'v2-sky-step', delta < 0 ? '‹' : '›');
-    button.type = 'button';
-    button.dataset.v2Step = String(delta);
-    button.setAttribute('aria-label', t(delta < 0 ? 'v2.previousAdventure' : 'v2.nextAdventure'));
-    button.disabled = !enabled;
-    button.addEventListener('click', () => stepAdventure(delta, button));
-    return button;
-  }
-
-  // #1255 (owner's review): the chapter is chosen from a drop-down list shown in the app
-  // header, in place of the « Mon ciel » title. It lists every published chapter (a closed
-  // one says how it opens) and the chapters still to come. Choosing a chapter shows the
-  // adventure last seen there. Every chapter in play order; a sky outside the known
-  // chapters (catalogue growth, fixtures) is listed under its own label.
-  const chapterMemory = new Map();
-  let chapterNav = null;
+  // Every chapter in play order: the published ones (a closed one has no `item` and says
+  // how it opens). A sky outside the known chapters (catalogue growth, fixtures) is
+  // listed under its own label.
   function chapterBlocks(catalogue = getModel()) {
     const present = modelChapters(catalogue);
     const blocks = CHAPTERS.map((chapter) => ({
@@ -571,177 +589,251 @@ export function createV2Sky({
     }
     return blocks;
   }
+  const blockOf = (pack, blocks = chapterBlocks()) =>
+    blocks.find(({ item }) => item?.packs.some((entry) => entry.id === pack?.id)) ?? null;
+  // « Chapitre II · Le Ciel imaginaire » → its numeral and its name.
+  const chapterName = (block) => block.label.split(' · ').slice(1).join(' · ') || block.label;
+  const chapterNumeral = (block) => (block.chapter ? ROMAN[block.chapter.number] : '');
 
-  function chapterSelector() {
-    if (chapterNav) return chapterNav;
-    chapterNav = el('div', 'v2-chapter-select');
-    const button = el('button', 'v2-chapter-button');
-    button.type = 'button';
-    button.id = 'v2ChapterButton';
-    button.setAttribute('aria-haspopup', 'true');
-    button.setAttribute('aria-expanded', 'false');
-    button.setAttribute('aria-controls', 'v2ChapterMenu');
-    const menu = el('div', 'v2-chapter-menu');
-    menu.id = 'v2ChapterMenu';
-    menu.hidden = true;
-    button.addEventListener('click', () => openChapterMenu(menu.hidden));
-    chapterNav.addEventListener('keydown', (event) => {
-      if (event.key !== 'Escape' || menu.hidden) return;
-      event.preventDefault();
-      event.stopPropagation();
-      openChapterMenu(false);
-    });
-    document.addEventListener('pointerdown', (event) => {
-      if (!menu.hidden && !chapterNav.contains(event.target)) openChapterMenu(false, { focus: false });
-    });
-    chapterNav.append(button, menu);
-    syncChapterSelector();
-    return chapterNav;
-  }
-
-  function syncChapterSelector(catalogue = getModel(), pack = packs(catalogue).find((item) => item.id === packId)) {
-    if (!chapterNav) return;
-    const button = chapterNav.firstElementChild;
-    const block = chapterBlocks(catalogue).find(({ item }) => item?.packs.some((entry) => entry.id === pack?.id));
-    if (block && pack) chapterMemory.set(block.id, pack.id);
-    // « Chapitre I · Le Ciel réel » on two lines, so that a long name keeps its place.
-    const [kicker, ...rest] = (block?.label ?? t('sky.title')).split(' · ');
-    const name = rest.join(' · ');
-    const chevron = el('span', 'v2-chapter-chevron', '▾');
-    chevron.setAttribute('aria-hidden', 'true');
-    button.replaceChildren(
-      ...(name ? [el('span', 'v2-chapter-kicker', kicker)] : []),
-      el('strong', 'v2-chapter-name', name || kicker),
-      chevron,
-    );
-    button.dataset.chapter = block?.id ?? '';
-    button.setAttribute('aria-label', t('v2.chapterSelect', { name: block?.label ?? t('sky.title') }));
-  }
-
-  function openChapterMenu(open, { focus = true } = {}) {
-    const nav = chapterSelector();
-    const [button, menu] = nav.children;
-    if (open === !menu.hidden) return;
-    menu.hidden = !open;
-    button.setAttribute('aria-expanded', String(open));
-    menu.replaceChildren();
-    if (!open) {
-      if (focus) button.focus({ preventScroll: true });
-      return;
+  // #1315: « Chapitres et aventures », reached from the back line of Mon ciel. It opens on
+  // the chapter of the adventure that was on screen, whose card says « Aventure actuelle ».
+  function showChapters({ focus = true } = {}) {
+    const pack = packs().find((item) => item.id === packId) ?? null;
+    const block = blockOf(pack);
+    currentAdventure = pack?.id ?? null;
+    if (block && openChapter !== block.id) {
+      openChapter = block.id;
+      chaptersScroll = 0;
     }
-    const catalogue = getModel();
+    view = 'chapters';
+    mapOpen = false;
+    completion = null;
+    render();
+    revealAdventure(currentAdventure, focus);
+    return true;
+  }
+
+  // Scrolls just enough to show a card that is off screen; a visible one does not move.
+  function revealAdventure(id, focus) {
+    const card = id ? root.querySelector(`.v2-adventure-card[data-adventure="${id}"]`) : null;
+    if (!card) return;
+    card.scrollIntoView?.({ block: 'nearest' });
+    if (focus) card.querySelector('.v2-adventure-open')?.focus({ preventScroll: true });
+  }
+
+  function toggleChapter(id) {
+    openChapter = openChapter === id ? null : id;
+    render();
+    const line = root.querySelector(`.v2-chapter-row[data-chapter="${id}"] .v2-chapter-line`);
+    line?.scrollIntoView?.({ block: 'nearest' });
+    line?.focus({ preventScroll: true });
+  }
+
+  // An adventure card opens Mon ciel on that adventure, never a quest. A locked one keeps
+  // its existing behaviour: shown in place under its Premium strip, or its notice.
+  function openAdventure(pack, origin) {
+    if (!pack.accessible && !inlineLocked(pack)) return onLocked(pack, origin);
+    chaptersScroll = root.scrollTop;
+    view = 'sky';
+    jumpToPack(pack);
+    root.querySelector('.v2-sky-back')?.focus({ preventScroll: true });
+  }
+
+  const ADVENTURE_LABELS = { ...LABELS, new: 'v2.adventureNew' };
+  const CHAPTER_LABELS = {
+    mastered: 'v2.chapterMastered',
+    complete: 'v2.chapterDone',
+    active: 'v2.chapterActive',
+    new: 'v2.chapterNew',
+    locked: 'v2.chapterLocked',
+  };
+
+  function adventureCard(pack, index, count, blockId) {
+    const scope = celestialScope(getProgress(), packQuests(pack));
+    const state = constellationState(scope, { accessible: !!pack.accessible });
+    const name = adventureDisplayName(pack, t) || t('sky.adventure');
+    const number = String(index + 1).padStart(2, '0');
+    const place = adventureCardPlace(index, count);
+    const current = pack.id === currentAdventure;
+    const card = el('li', 'v2-adventure-card');
+    card.dataset.adventure = pack.id;
+    card.dataset.state = state;
+    card.style.gridRow = String(place.row);
+    card.style.gridColumn = String(place.column);
+    card.style.setProperty('--v2-card-tint', String((index * 47) % 360));
+    if (place.next) card.dataset.next = place.next;
+    if (current) card.dataset.current = 'true';
+    if (state === 'mastered') card.dataset.mastered = 'true';
+    const open = el('button', 'v2-adventure-open');
+    open.type = 'button';
+    const stateLabel = t(ADVENTURE_LABELS[state]);
+    open.setAttribute(
+      'aria-label',
+      [t('v2.adventureCardLabel', { number: index + 1, name }), ...(current ? [t('v2.adventureCurrent')] : []), stateLabel].join(', '),
+    );
+    if (current) open.setAttribute('aria-current', 'true');
+    const art = el('span', 'v2-adventure-art');
+    const first = pack.constellations?.[0];
+    // No drawing ahead of its time: the first constellation as the player has revealed
+    // it; a locked adventure keeps a few dim lights.
+    art.append(
+      first && pack.accessible ? figure(first, celestialScope(getProgress(), questsOf(first))) : veiledFigure(),
+    );
+    open.append(
+      el('span', 'v2-adventure-number', number),
+      art,
+      el('strong', 'v2-adventure-name', name),
+      el('small', 'v2-adventure-state', current ? t('v2.adventureCurrent') : stateLabel),
+    );
+    if (state === 'locked') {
+      const lock = el('span', 'v2-adventure-lock');
+      lock.setAttribute('aria-hidden', 'true');
+      open.append(lock);
+    }
+    open.addEventListener('click', () => openAdventure(pack, open));
+    card.append(open);
+    // The rank of the adventure stays on its card and opens its ranking; never the
+    // adventure itself. An adventure with no solved quest cannot hold a rank: no read.
+    if (pack.accessible)
+      card.append(
+        rankingLink({
+          className: 'v2-adventure-ranking',
+          label: t('v2.adventureRankingOf', { name }),
+          load: () => (scope.completed ? adventureRank(pack.id) : null),
+          current: () => view === 'chapters' && openChapter === blockId,
+          open: (origin) => {
+            chaptersScroll = root.scrollTop;
+            onRanking(pack, origin);
+          },
+        }),
+      );
+    return card;
+  }
+
+  function chapterRow(block, index, blocks, progress) {
+    const { id, chapter, item } = block;
+    const row = el('li', 'v2-chapter-row');
+    row.dataset.chapter = id;
+    // Its real quests, open or not: a closed chapter is counted on the catalogue.
+    const quests = (item?.packs ?? CONTENT_PACKS.filter((pack) => chapter && pack.skyId === chapter.skyId)).flatMap(
+      (pack) => packQuests(pack),
+    );
+    const scope = celestialScope(progress, quests);
+    const state = constellationState(scope, { accessible: !!item });
+    const percent = chapterPercent(scope);
+    const expanded = openChapter === id;
+    row.dataset.state = state;
+    if (expanded) row.dataset.open = 'true';
+    if (state === 'mastered') row.dataset.mastered = 'true';
+    const name = chapterName(block);
+    const nextClosed = blocks.findIndex((other) => !other.item);
+    // #1266: a closed chapter says what opens it; those after it, which comes first.
+    const reason = item
+      ? t(CHAPTER_LABELS[state])
+      : !index || index === nextClosed || !chapter
+        ? t('v2.chapterClosed')
+        : t('chapter.opensAfter', { number: ROMAN[chapter.number - 1] });
+    const line = el('button', 'v2-chapter-line');
+    const numeral = el('span', 'v2-chapter-numeral', chapterNumeral(block));
+    numeral.setAttribute('aria-hidden', 'true');
+    const copy = el('span', 'v2-chapter-copy');
+    copy.append(el('strong', 'v2-chapter-title', name), el('small', 'v2-chapter-state', item ? reason : t('v2.chapterLocked')));
+    const share = el('span', 'v2-chapter-percent');
+    const bar = el('span', 'v2-chapter-bar');
+    const fill = el('i');
+    fill.style.width = percent + '%';
+    bar.append(fill);
+    share.append(el('span', 'v2-chapter-percent-value', t('v2.chapterPercent', { percent })), bar);
+    const mark = el('span', item ? 'v2-chapter-chevron' : 'v2-chapter-lock');
+    mark.setAttribute('aria-hidden', 'true');
+    line.append(numeral, copy, share, mark);
+    const label = [block.label, item ? reason : t('v2.chapterLocked'), t('v2.chapterPercentLabel', { percent })].join(', ');
+    line.type = 'button';
+    line.setAttribute('aria-label', label);
+    line.setAttribute('aria-expanded', String(expanded));
+    line.setAttribute('aria-controls', 'v2-chapter-' + id);
+    line.addEventListener('click', () => toggleChapter(id));
+    row.append(line);
+    if (!expanded) return row;
+    // A closed chapter keeps its padlock: its line only says what opens it.
+    if (!item) {
+      const why = el('p', 'v2-chapter-reason', reason);
+      why.id = 'v2-chapter-' + id;
+      row.append(why);
+      return row;
+    }
+    const group = el('div', 'v2-chapter-adventures');
+    group.id = 'v2-chapter-' + id;
+    group.setAttribute('role', 'region');
+    const heading = t('v2.chapterAdventures', { number: chapterNumeral(block) || name });
+    group.setAttribute('aria-label', heading);
+    const head = el('div', 'v2-chapter-adventures-head');
+    head.append(el('h3', '', heading), el('span', 'v2-adventure-count', t('v2.adventureCards', { count: item.packs.length })));
+    group.append(head);
+    // #1228: the celebration of a finished chapter can be seen again from here.
+    // #1265: the last chapter has its grand finale and no chapter after it.
+    const followed =
+      !!chapter && (!!chapter.finale || blocks.some((other) => other.item && other.chapter?.number === chapter.number + 1));
+    if (scope.complete && followed && chapterComplete(chapter.id)) {
+      const button = el('button', 'v2-chapter-replay', '✦ ' + t('chapter.replay'));
+      button.type = 'button';
+      button.setAttribute('aria-label', t('chapter.replay') + ' · ' + block.label);
+      button.setAttribute('aria-haspopup', 'dialog');
+      button.addEventListener('click', () => onChapterReplay(button, chapter.id));
+      group.append(button);
+    }
+    const grid = el('ol', 'v2-adventure-grid');
+    item.packs.forEach((pack, position) => grid.append(adventureCard(pack, position, item.packs.length, id)));
+    group.append(grid);
+    row.append(group);
+    return row;
+  }
+
+  function paintChapters(catalogue) {
+    const keep = chaptersScroll;
     const progress = getProgress();
     const blocks = chapterBlocks(catalogue);
-    const current = button.dataset.chapter;
-    const list = el('ul', 'v2-chapter-list');
-    // #1266: every published chapter is named, closed ones behind a padlock. The next
-    // to open says what opens it; those after it say which chapter comes first.
-    const nextClosed = blocks.findIndex((block) => !block.item);
-    blocks.forEach(({ id, chapter, label, item }, index) => {
-      const row = el('li', 'v2-chapter-item');
-      row.dataset.chapter = id;
-      if (!item) {
-        row.dataset.state = 'closed';
-        const lock = el('span', 'v2-chapter-mark', '🔒');
-        lock.setAttribute('aria-hidden', 'true');
-        const copy = el('div', 'v2-chapter-copy');
-        const reason =
-          !index ? t('v2.stateLocked')
-          : index === nextClosed || !chapter ? t('v2.chapterClosed')
-          : t('chapter.opensAfter', { number: ROMAN[chapter.number - 1] });
-        copy.append(el('strong', '', label), el('small', '', reason));
-        row.append(lock, copy);
-        list.append(row);
-        return;
-      }
-      const scope = celestialScope(progress, item.packs.flatMap((pack) => packQuests(pack)));
-      row.dataset.state = id === current ? 'current' : 'open';
-      const go = el('button', 'v2-chapter-go');
-      go.type = 'button';
-      go.dataset.v2Chapter = id;
-      if (id === current) go.setAttribute('aria-current', 'true');
-      const mark = el('span', 'v2-chapter-mark', id === current ? '✓' : celestialMastered(scope) ? '✦' : '›');
-      mark.setAttribute('aria-hidden', 'true');
+    if (openChapter && !blocks.some((block) => block.id === openChapter)) openChapter = null;
+    const head = el('header', 'v2-chapters-head');
+    head.append(el('h2', 'v2-chapters-title', t('v2.chaptersTitle')), el('p', 'v2-chapters-sub', t('v2.chaptersProgress')));
+    const list = el('ol', 'v2-chapters');
+    blocks.forEach((block, index) => list.append(chapterRow(block, index, blocks, progress)));
+    // #1240: the chapters not yet published keep their mystery, one line each.
+    for (let number = CHAPTERS.length + 1; number <= PLANNED_CHAPTERS; number++) {
+      const row = el('li', 'v2-chapter-row');
+      row.dataset.state = 'upcoming';
+      const line = el('div', 'v2-chapter-line');
+      const numeral = el('span', 'v2-chapter-numeral', ROMAN[number]);
+      numeral.setAttribute('aria-hidden', 'true');
       const copy = el('span', 'v2-chapter-copy');
       copy.append(
-        el('strong', '', label),
-        el('small', '', t('v2.detailQuests', scope) + ' · ' + completionPercent(scope) + ' %'),
+        el('strong', 'v2-chapter-title', t('chapter.numbered', { number: ROMAN[number] })),
+        el('small', 'v2-chapter-state', t('chapter.mystery')),
       );
-      go.append(mark, copy);
-      go.addEventListener('click', () => goChapter(id, item));
-      row.append(go);
-      // #1228: the celebration of a finished chapter can be seen again from here.
-      // #1265: the last chapter has its grand finale and no chapter after it.
-      const followed =
-        !!chapter &&
-        (!!chapter.finale || blocks.some((other) => other.item && other.chapter?.number === chapter.number + 1));
-      if (scope.complete && followed && chapterComplete(chapter.id)) {
-        // Its own column: a short label under the « Célébration » heading, the full
-        // sentence for assistive technologies.
-        const replay = el('button', 'v2-chapter-replay', '✦ ' + t('chapter.replayShort'));
-        replay.type = 'button';
-        replay.setAttribute('aria-label', t('chapter.replay') + ' · ' + label);
-        replay.setAttribute('aria-haspopup', 'dialog');
-        replay.addEventListener('click', () => {
-          openChapterMenu(false, { focus: false });
-          onChapterReplay(button, chapter.id);
-        });
-        row.append(replay);
-      }
+      const lock = el('span', 'v2-chapter-lock');
+      lock.setAttribute('aria-hidden', 'true');
+      line.append(numeral, copy, lock);
+      row.append(line);
       list.append(row);
-    });
-    // One line per chapter, two columns: the chapter and its progress, then the
-    // celebration to see again when there is one.
-    const columns = el('div', 'v2-chapter-columns');
-    columns.setAttribute('aria-hidden', 'true');
-    columns.append(
-      el('span', '', t('chapter.columnChapter')),
-      el('span', '', list.querySelector('.v2-chapter-replay') ? t('chapter.columnCelebration') : ''),
-    );
-    menu.append(columns, list);
-    // #1240: the chapters not yet published, whose names stay a mystery until they
-    // are, one line each, then the Premium strip.
-    const label = premiumBanner();
-    const future = el('ol', 'v2-future-chapters');
-    future.setAttribute('aria-label', t('chapter.upcoming'));
-    const upcoming = (number, copy) => {
-      const item = el('li', 'v2-future-chapter');
-      const mark = el('span', 'v2-future-chapter-mark', '?');
-      mark.setAttribute('aria-hidden', 'true');
-      item.append(mark, el('strong', '', t('chapter.numbered', { number: ROMAN[number] })), el('span', '', copy));
-      future.append(item);
-    };
-    for (let number = CHAPTERS.length + 1; number <= PLANNED_CHAPTERS; number++) upcoming(number, t('chapter.mystery'));
-    if (future.childElementCount) menu.append(future);
-    if (label)
-      menu.append(bannerButton(label, () => {
-        openChapterMenu(false, { focus: false });
-        onPremium(button);
-      }));
-    if (focus) (menu.querySelector('.v2-chapter-go[aria-current="true"]') ?? menu.querySelector('.v2-chapter-go'))?.focus({ preventScroll: true });
-  }
-
-  function goChapter(id, item) {
-    const button = chapterSelector().firstElementChild;
-    const same = button.dataset.chapter === id;
-    openChapterMenu(false, { focus: false });
-    if (!same) {
-      const wanted = [chapterMemory.get(id), getSelectedPackId()];
-      const pack = item.packs.find((entry) => wanted.includes(entry.id)) ?? item.packs[0];
-      if (!pack.accessible && !inlineLocked(pack)) onLocked(pack, button);
-      else jumpToPack(pack);
     }
-    button.focus({ preventScroll: true });
+    root.append(head, list);
+    if (!openChapter) root.append(el('p', 'v2-chapters-hint', t('v2.chaptersHint')));
+    const label = premiumBanner();
+    if (label) root.append(bannerButton(label, (origin) => onPremium(origin)));
+    root.scrollTop = keep;
+    chaptersScroll = keep;
   }
 
-  function constellationHeading(label, titleClass = '') {
-    const heading = el('div', 'v2-sky-constellation-heading');
+  // #1319: the one filter of Mon ciel, « À maîtriser »: the quests not played yet and the
+  // solved ones still to master. It sits with the quests it filters.
+  function filterToggle() {
     const toggle = el('button', 'v2-sky-filter', t('v2.filterMissing'));
     const icon = el('span', 'v2-filter-icon');
     icon.setAttribute('aria-hidden', 'true');
     toggle.prepend(icon);
     toggle.type = 'button';
     toggle.setAttribute('aria-pressed', String(incompleteOnly));
+    toggle.title = t('v2.filterMissingHelp');
     toggle.addEventListener('click', () => {
       incompleteOnly = !incompleteOnly;
       // #1303: the help said how to leave the filter; touching it ends that guidance.
@@ -751,8 +843,14 @@ export function createV2Sky({
       root.scrollTop = scrollTop;
       root.querySelector('.v2-sky-filter')?.focus({ preventScroll: true });
     });
-    heading.append(el('h3', titleClass, label), toggle);
     if (completion && incompleteOnly) toggle.setAttribute('aria-describedby', 'v2FilterHelp');
+    return toggle;
+  }
+
+  function constellationHeading(label, { filter = false } = {}) {
+    const heading = el('div', 'v2-sky-constellation-heading');
+    heading.append(el('h3', '', label));
+    if (filter) heading.append(filterToggle());
     return heading;
   }
 
@@ -765,106 +863,45 @@ export function createV2Sky({
     return help;
   }
 
-  // The adventure banner, as shipped before #1255: arrows on both sides, the adventure's
-  // place in its chapter, name, progress, ranking and counters.
-  function renderSummary(catalogue, pack, model) {
-    const compact = portrait.matches;
-    const all = packs(catalogue);
-    const index = all.indexOf(pack);
-    const place = skyPlace(catalogue, pack);
+  // #1315 (navigation, 12/12): the one landmark at the top of Mon ciel, « ‹ Chapitre II ·
+  // Les Abysses »: the chapter's number and the adventure's name. It opens « Chapitres et
+  // aventures » on that chapter. The adventure's name alone turns champagne once every
+  // quest of it is mastered, and says so to assistive technologies.
+  function backLine(catalogue, pack, model) {
+    const block = blockOf(pack, chapterBlocks(catalogue));
     const name = adventureDisplayName(pack, t) || t('sky.adventure');
-    const positionLabel = t('v2.adventurePosition', { position: place.position, total: place.total });
-    const pageLabel = (place.chapter ? t(place.chapter.shortKey) + ' · ' : '') + positionLabel;
-    const summary = el('div', 'v2-sky-summary');
-    summary.dataset.adventure = pack.id;
-    const head = el('div', 'v2-sky-head');
-    const title = el('h3', 'v2-sky-adventure', name);
-    // #1302: a locked adventure says so beside its name, as its constellations and quests
-    // already do. A state read with the name by screen readers; never a control nor a way
-    // to the shop (the « Découvrir Premium » strip stays the only one). The glyph is drawn
-    // by the style sheet and takes no room: the heading text stays the name alone, and the
-    // name and the arrows stay where they are.
+    const chapter = block?.chapter ? t('chapter.numbered', { number: ROMAN[block.chapter.number] }) : '';
+    const mastered = celestialMastered(model.scope);
+    const back = el('button', 'v2-sky-back');
+    back.type = 'button';
+    back.dataset.adventure = pack.id;
+    const arrow = el('span', 'v2-sky-back-arrow', '‹');
+    arrow.setAttribute('aria-hidden', 'true');
+    back.append(arrow);
+    if (chapter) back.append(el('span', 'v2-sky-back-chapter', chapter), el('span', 'v2-sky-back-dot', '·'));
+    const adventure = el('span', 'v2-sky-back-adventure', name);
+    if (mastered) adventure.dataset.mastered = 'true';
+    back.append(adventure);
     if (!pack.accessible) {
       const lock = el('span', 'v2-sky-lock');
-      lock.setAttribute('role', 'img');
-      lock.setAttribute('aria-label', t(LABELS.locked));
-      title.append(lock);
+      lock.setAttribute('aria-hidden', 'true');
+      back.append(lock);
     }
-    head.append(title);
-    const arrows = el('div', 'v2-sky-arrows');
-    arrows.append(
-      adventureArrow(-1, !!all[index - 1]),
-      el('span', 'v2-sky-page', pageLabel),
-      adventureArrow(1, !!all[index + 1] || closedChapterAhead(catalogue)),
+    back.setAttribute(
+      'aria-label',
+      t('v2.backToChapters', { label: (chapter ? chapter + ' · ' : '') + name }) +
+        (pack.accessible ? '' : ', ' + t(LABELS.locked)) +
+        (mastered ? ', ' + t('v2.stateMastered') : '') +
+        ', ' +
+        counters(model.scope),
     );
-    head.append(arrows);
-    if (crossing) head.dataset.crossed = crossing;
-    const totals = el('div', 'v2-sky-totals');
-    if (compact) {
-      const quests = el('span', 'v2-sky-quests', t('v2.detailQuests', model.scope));
-      const badges = el('span', 'v2-sky-badges-total', t('v2.skyBadgeTotal', model.scope));
-      quests.prepend(svgIcon('clock'));
-      badges.prepend(svgIcon('medal'));
-      totals.append(quests, badges);
-    } else totals.append(
-      el(
-        'span',
-        '',
-        t('v2.skyTotals', {
-          completed: model.scope.completed,
-          total: model.scope.total,
-          earned: model.scope.earned,
-          possible: model.scope.possible,
-        }),
-      ),
-    );
-    const bar = el('progress', 'v2-sky-progress');
-    bar.max = 100;
-    bar.value = model.percent;
-    bar.setAttribute('aria-label', t('v2.skyPercent', { percent: model.percent }));
-    const measure = el('div', 'v2-adventure-measure');
-    measure.append(
-      el('span', 'v2-progress-label', t(compact ? 'v2.compactProgress' : 'v2.adventureProgress')),
-      progressHelp('adventure', model.scope, model.percent, { adventure: true }),
-    );
-    if (!compact) measure.append(bar);
-    summary.append(head, totals, measure);
-    if (celestialMastered(model.scope)) {
-      summary.dataset.mastered = 'true';
-      summary.append(el('span', 'v2-sky-mastered', '✦ ' + t('v2.stateMastered')));
-    }
-    if (compact) summary.append(bar);
-    const ranking = el('button', 'v2-sky-ranking');
-    const position = el('strong', 'v2-sky-rank');
-    if (compact) {
-      const trophy = el('span', 'v2-compact-trophy', '🏆');
-      trophy.setAttribute('aria-hidden', 'true');
-      ranking.append(trophy);
-    }
-    ranking.append(position, el('span', '', t('v2.viewAdventureRanking')));
-    ranking.type = 'button';
-    ranking.addEventListener('click', () => onRanking(pack, ranking));
-    summary.append(ranking);
-    if (!root.hidden && !host.closest('[hidden]')) {
-      Promise.resolve(adventureRank(pack.id)).then((rank) => {
-        if (!ranking.isConnected || root.hidden || packId !== pack.id) return;
-        position.textContent = Number.isSafeInteger(rank) && rank > 0
-          ? t('v2.adventurePlace', { place: rank }) + ' · ' : '';
-      });
-    }
-    // A polite announcement when a step lands in another adventure or chapter.
-    if (crossing)
-      live.textContent = (crossing === 'chapter' && place.chapter ? t(place.chapter.titleKey) + ' · ' : '') + name + ' · ' + positionLabel;
-    return summary;
+    back.addEventListener('click', () => showChapters());
+    // A polite announcement when Mon ciel opens on another adventure or chapter.
+    if (crossing) live.textContent = (chapter ? chapter + ' · ' : '') + name;
+    return back;
   }
 
-  function mountChapterSelector(focused) {
-    if (chapterInHeader()) return;
-    root.prepend(chapterSelector());
-    if (focused?.isConnected) focused.focus({ preventScroll: true });
-  }
-
-  // #1303: the quest pointed at by « Compléter mon ciel » keeps the keyboard focus
+  // #1303: the quest pointed at by « Maîtriser mon ciel » keeps the keyboard focus
   // through a redraw (a place loaded late, a drawing that lands).
   function render() {
     const held = !!completion && document.activeElement?.dataset?.guided === 'complete';
@@ -874,13 +911,13 @@ export function createV2Sky({
   const guidedRow = () => root.querySelector('.v2-quest-row[data-guided="complete"]');
 
   function paint() {
-    const navFocus = chapterNav?.contains(document.activeElement) ? document.activeElement : null;
     closeExplanation();
     rowObserver.disconnect();
     const catalogue = getModel();
     activeId = null;
     root.dataset.mode = 'compact';
     root.dataset.band = portrait.matches ? 'compact' : 'wide';
+    root.dataset.view = view;
     const all = packs(catalogue);
     // The remembered constellation decides the adventure shown.
     if (compactId) {
@@ -891,6 +928,13 @@ export function createV2Sky({
     if (!packId || !all.some((pack) => pack.id === packId)) packId = getSelectedPackId();
     const pack = all.find((item) => item.id === packId) ?? all[0];
     if (pack) packId = pack.id;
+    root.replaceChildren();
+    if (view === 'chapters') {
+      delete root.dataset.locked;
+      paintChapters(catalogue);
+      onRender();
+      return;
+    }
     const model = skyOverviewModel({
       pack,
       progress: getProgress(),
@@ -898,74 +942,174 @@ export function createV2Sky({
       packQuests,
       unlocked,
     });
-    root.replaceChildren();
     if (!model) return;
-    // #1240: the banner of a locked adventure carries the « Découvrir Premium » strip.
+    // #1240: a locked adventure carries the « Découvrir Premium » strip under its name.
     const offer = lockedOffer(pack);
     root.dataset.locked = String(!!offer);
-    const summary = renderSummary(catalogue, pack, model);
+    const back = backLine(catalogue, pack, model);
     crossing = null;
-    syncChapterSelector(catalogue, pack);
-
-    if (!hintSeen && !root.hidden && !host.closest('[hidden]')) {
-      hintSeen = true;
-      hintUntil = Date.now() + 5500;
-      try {
-        document.defaultView.localStorage.setItem(hintKey, '1');
-      } catch {
-        // The in-memory flag still prevents repeats.
-      }
-    }
-    const hint = el('small', 'v2-sky-hint', t('v2.swipeAdventure'));
-    hint.style.visibility = Date.now() < hintUntil ? 'visible' : 'hidden';
-    if (Date.now() < hintUntil)
-      setTimeout(() => {
-        hint.style.visibility = 'hidden';
-      }, hintUntil - Date.now());
-    renderCompact(model, summary, offer, hint, all.indexOf(pack), all.length);
-    mountChapterSelector(navFocus);
+    renderCompact(model, back, offer);
     onRender();
   }
 
   function slideModel(entry, pack) {
     const scope = celestialScope(getProgress(), questsOf(entry));
-    return { entry, pack, scope, state: constellationState(scope, { accessible: !!pack.accessible }), percent: completionPercent(scope) };
+    return { entry, pack, scope, state: constellationState(scope, { accessible: !!pack.accessible }) };
   }
 
-  function renderCompact(model, summary, offer, hint, index, total) {
+  // #1318: the two counters of the constellation. One gesture opens what stays available
+  // without leading: the adventure's counters, the four badge counters and, on the quest
+  // circles, the badge dots, places and best times.
+  function countersButton(entry, scope, adventureScope) {
+    const wrapper = el('div', 'v2-progress-help v2-detail-meta');
+    const total = el('button', 'v2-detail-total');
+    total.type = 'button';
+    total.append(
+      el('span', 'v2-count-solved', t('v2.solvedCount', { count: scope.completed, total: scope.total })),
+      el('span', 'v2-count-mastered', t('v2.masteredCount', { count: scope.mastered, total: scope.total })),
+    );
+    const countsLabel = t('v2.badgeCounts', {
+      speed: scope.badges?.speed ?? 0,
+      autonomy: scope.badges?.autonomy ?? 0,
+      noError: scope.badges?.noError ?? 0,
+      mastery: scope.badges?.mastery ?? 0,
+    });
+    total.setAttribute('aria-label', counters(scope) + '. ' + t('v2.badgeDetailOpen') + '. ' + countsLabel);
+    const breakdown = el('div', 'v2-progress-explanation v2-badge-breakdown');
+    breakdown.id = 'v2-badges-' + entry.id;
+    breakdown.hidden = true;
+    breakdown.append(
+      el('p', 'v2-count-adventure', t('v2.adventureCounts', { counts: counters(adventureScope) })),
+      el('p', 'v2-badge-title', t('v2.badgeDetailTitle', scope)),
+    );
+    const countList = el('ul', 'v2-detail-count-list');
+    for (const key of BADGE_ORDER) {
+      const count = el('li', 'v2-detail-count');
+      count.dataset.badge = key;
+      count.append(t('badges.' + key) + ' ' + (scope.badges?.[key] ?? 0) + '/' + scope.total);
+      countList.append(count);
+    }
+    breakdown.append(countList, el('p', 'v2-badge-order', t('v2.badgeDotsOrder')));
+    // The legend of the dots shown on the quest circles while this detail is open.
+    const legend = el('p', 'v2-quest-legend');
+    for (const [className, key] of [['is-earned', 'v2.badgeDotEarned'], ['', 'v2.badgeDotMissing']]) {
+      const item = el('span', 'v2-quest-legend-item');
+      const dot = el('span', 'v2-quest-legend-dot' + (className ? ' ' + className : ''));
+      dot.setAttribute('aria-hidden', 'true');
+      item.append(dot, t(key));
+      legend.append(item);
+    }
+    breakdown.append(legend);
+    total.setAttribute('aria-controls', breakdown.id);
+    total.setAttribute('aria-expanded', 'false');
+    total.addEventListener('click', () => {
+      const wasOpen = openExplanation?.button === total;
+      closeExplanation();
+      if (!wasOpen) {
+        openExplanation = { button: total, copy: breakdown };
+        breakdown.hidden = false;
+        total.setAttribute('aria-expanded', 'true');
+        root.dataset.badgeDetail = '';
+      }
+      fitQuestRows();
+    });
+    wrapper.append(total, breakdown);
+    return wrapper;
+  }
+
+  // #1315: « Carte » lists the constellations of the adventure shown, to go straight to
+  // one of them. It never opens a quest. A constellation the filter hides is not offered.
+  function closeMap({ focus = true } = {}) {
+    if (!mapOpen) return;
+    mapOpen = false;
+    root.querySelector('.v2-constellation-map')?.remove();
+    const button = root.querySelector('.v2-map-button');
+    button?.setAttribute('aria-expanded', 'false');
+    if (focus) button?.focus({ preventScroll: true });
+  }
+
+  function constellationMap(pack, current) {
+    const name = adventureDisplayName(pack, t) || t('sky.adventure');
+    const sheet = el('div', 'v2-constellation-map');
+    sheet.id = 'v2ConstellationMap';
+    sheet.setAttribute('role', 'dialog');
+    sheet.setAttribute('aria-label', t('v2.mapTitle', { name }));
+    const head = el('div', 'v2-map-head');
+    const close = el('button', 'v2-map-close', '✕');
+    close.type = 'button';
+    close.setAttribute('aria-label', t('v2.mapClose'));
+    close.addEventListener('click', () => closeMap());
+    head.append(el('h3', '', t('v2.mapTitle', { name })), close);
+    const list = el('ol', 'v2-map-list');
+    (pack.constellations ?? []).forEach((entry, index) => {
+      const scope = celestialScope(getProgress(), questsOf(entry));
+      const state = constellationState(scope, { accessible: !!pack.accessible });
+      const item = el('li', 'v2-map-item');
+      const go = el('button', 'v2-map-go');
+      go.type = 'button';
+      go.dataset.constellationId = entry.id;
+      go.dataset.state = state;
+      if (entry.id === current?.id) go.setAttribute('aria-current', 'true');
+      const title = el('strong', 'v2-map-name', displayName(entry));
+      if (state === 'mastered') title.dataset.mastered = 'true';
+      const drawing = el('span', 'v2-map-art');
+      drawing.append(figure(entry, scope));
+      go.append(el('span', 'v2-map-number', String(index + 1)), drawing, title, el('small', 'v2-map-counts', counters(scope)));
+      go.setAttribute(
+        'aria-label',
+        t('v2.constellationPage', { position: index + 1, total: pack.constellations.length }) +
+          ', ' +
+          t('v2.cardLabel', { name: displayName(entry), state: t(LABELS[state]), ...scope }) +
+          ', ' +
+          t('v2.masteredCount', { count: scope.mastered, total: scope.total }),
+      );
+      if (!constellationVisible(entry)) {
+        go.disabled = true;
+        go.title = t('v2.mapFiltered');
+      }
+      go.addEventListener('click', () => {
+        mapOpen = false;
+        goTo(entry, pack, { focusSelector: '.v2-map-button' });
+      });
+      item.append(go);
+      list.append(item);
+    });
+    sheet.append(head, list);
+    return sheet;
+  }
+
+  function mapButton(pack, current) {
+    const button = el('button', 'v2-map-button', t('v2.map'));
+    button.type = 'button';
+    button.setAttribute('aria-haspopup', 'dialog');
+    button.setAttribute('aria-expanded', String(mapOpen));
+    button.setAttribute('aria-controls', 'v2ConstellationMap');
+    button.setAttribute('aria-label', t('v2.mapTitle', { name: adventureDisplayName(pack, t) || t('sky.adventure') }));
+    button.addEventListener('click', () => {
+      if (mapOpen) return closeMap();
+      mapOpen = true;
+      button.setAttribute('aria-expanded', 'true');
+      const sheet = constellationMap(pack, current);
+      root.append(sheet);
+      (sheet.querySelector('.v2-map-go[aria-current="true"]') ?? sheet.querySelector('.v2-map-go:not(:disabled)'))?.focus({
+        preventScroll: true,
+      });
+    });
+    return button;
+  }
+
+  function renderCompact(model, back, offer) {
     const { pack, cards } = model;
-    // The adventure's place among its neighbours, as page dots under the banner.
-    const pages = el('div', 'v2-compact-pages');
-    pages.setAttribute('aria-hidden', 'true');
-    const pageStart = Math.floor(index / 6) * 6;
-    for (let i = pageStart; i < Math.min(pageStart + 6, total); i++) {
-      const dot = el('span');
-      dot.classList.toggle('is-current', i === index);
-      pages.append(dot);
-    }
-    root.append(summary, pages);
+    root.append(back);
     if (offer) root.append(offer);
-    if (hint.style.visibility === 'visible') {
-      root.append(hint);
-      // The line it frees may give the quest path one more row.
-      setTimeout(() => {
-        if (!hint.isConnected) return;
-        hint.remove();
-        fitQuestRows();
-      }, Math.max(0, hintUntil - Date.now()));
-    }
-    const all = packs();
+    // The steps stay inside the adventure shown.
+    const all = [pack];
     const current =
       cards.find(({ entry }) => entry.id === compactId && constellationVisible(entry))?.entry ??
       startOf(pack);
     const owner = pack;
     const carousel = el('section', 'v2-compact-carousel');
     const position = current ? (owner.constellations ?? []).indexOf(current) : -1;
-    carousel.append(constellationHeading(current
-      ? t('v2.constellationPage', { position: position + 1, total: owner.constellations.length })
-      : t('v2.constellations')));
-    const filterNote = filterHelp();
-    if (filterNote) carousel.append(filterNote);
     root.append(carousel);
     const arrow = (delta, target) => {
       const button = el('button', 'v2-sky-step', delta < 0 ? '‹' : '›');
@@ -973,24 +1117,16 @@ export function createV2Sky({
       button.dataset.v2ConstellationStep = String(delta);
       button.setAttribute('aria-label', t(delta < 0 ? 'v2.previousConstellation' : 'v2.nextConstellation'));
       button.disabled = !target;
-      button.addEventListener('click', () => {
-        if (current) return step(delta, button);
-        // The filter hides this whole adventure: the arrows still reach its neighbours.
-        if (!target.pack.accessible && !inlineLocked(target.pack)) return onLocked(target.pack, button);
-        goTo(target.entry, target.pack, { origin: button, focusSelector: `[data-v2-constellation-step="${delta}"]` });
-      });
+      button.addEventListener('click', () => step(delta, button));
       return button;
     };
     if (!current) {
-      const list = owner.constellations ?? [];
-      const before = list.length ? neighbourConstellation(all, list[0].id, -1, constellationVisible) : null;
-      const after = list.length ? neighbourConstellation(all, list.at(-1).id, 1, constellationVisible) : null;
+      // Nothing to master here: the filter stays in reach, with how to leave it.
+      carousel.append(constellationHeading(t('v2.constellations'), { filter: true }));
+      const filterNote = filterHelp();
+      if (filterNote) carousel.append(filterNote);
       const rail = el('div', 'v2-compact-rail');
-      rail.append(
-        arrow(-1, before),
-        el('p', 'v2-sky-empty', t(before || after ? 'v2.skyFilterEmpty' : 'v2.skyFilterEmptyAll')),
-        arrow(1, after),
-      );
+      rail.append(arrow(-1, null), el('p', 'v2-sky-empty', t('v2.skyFilterEmpty')), arrow(1, null));
       carousel.append(rail);
       return;
     }
@@ -998,56 +1134,80 @@ export function createV2Sky({
     compactId = current.id;
     const previous = neighbourConstellation(all, current.id, -1, constellationVisible);
     const next = neighbourConstellation(all, current.id, 1, constellationVisible);
-    const further = (item, delta) =>
-      wide.matches && item ? neighbourConstellation(all, item.entry.id, delta, constellationVisible) : null;
-    const shown = wide.matches
-      ? [further(previous, -1), previous, { entry: current, pack: owner }, next, further(next, 1)]
-      : [previous, { entry: current, pack: owner }, next];
-    const centre = (shown.length - 1) / 2;
+    const slide = slideModel(current, owner);
+    const name = displayName(current);
+    // #1315: one constellation, named once: its place, its sheet, its name with its own
+    // ranking, its drawing between the two arrows, its two counters.
+    const heading = constellationHeading(
+      t('v2.constellationPage', { position: position + 1, total: owner.constellations.length }),
+    );
+    // #1240: no fact sheet or legend before the adventure is unlocked (no spoiler).
+    const fact = owner.accessible === false ? null : factButton(current);
+    if (fact) {
+      fact.classList.add('v2-detail-fact');
+      const book = svgIcon('book');
+      book.innerHTML = '<path d="M12 5c-3-2-6-2-9-1v15c3-1 6-1 9 1 3-2 6-2 9-1V4c-3-1-6-1-9 1Zm0 0v15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>';
+      // #1266: an invented constellation has a card and a legend, not an astronomy sheet.
+      const sheet = t(fact.dataset.sheet === 'story' ? 'v2.storySheet' : 'v2.factSheet');
+      fact.replaceChildren(book, el('span', 'v2-detail-fact-label', sheet));
+      fact.setAttribute('aria-label', sheet + ' · ' + name);
+    }
+    const tools = el('div', 'v2-constellation-tools');
+    if ((owner.constellations?.length ?? 0) > 1) tools.append(mapButton(owner, current));
+    if (fact) tools.append(fact);
+    if (tools.childElementCount) heading.append(tools);
+    const hero = el('div', 'v2-detail-hero');
+    hero.dataset.state = slide.state;
+    const titleLine = el('div', 'v2-constellation-title');
+    const title = el('h3', 'v2-detail-name', name);
+    // A long name stays on one line at a slightly smaller size.
+    title.classList.toggle('is-long', name.length > 16);
+    // The name alone turns champagne once the whole constellation is mastered; the
+    // counters beside the drawing say so in words.
+    if (slide.state === 'mastered') title.dataset.mastered = 'true';
+    titleLine.append(title);
+    if (owner.accessible)
+      titleLine.append(
+        rankingLink({
+          className: 'v2-constellation-ranking',
+          label: t('v2.constellationRankingOf', { name }),
+          load: () => constellationRank(current.id),
+          current: () => activeId === current.id,
+          open: (origin) => onConstellationRanking(current, origin),
+        }),
+      );
     const rail = el('div', 'v2-compact-rail');
     const slides = el('div', 'v2-compact-slides');
-    slides.dataset.slides = String(shown.length);
-    shown.forEach((item, column) => {
-      if (!item) return;
-      const slide = slideModel(item.entry, item.pack);
-      const button = el('button', 'v2-compact-slide');
-      button.type = 'button';
-      button.dataset.constellationId = slide.entry.id;
-      button.dataset.state = slide.state;
-      button.style.gridColumn = String(column + 1);
-      // #1255: a neighbour from another adventure is marked, discreetly.
-      if (item.pack.id !== owner.id) {
-        button.dataset.otherAdventure = item.pack.id;
-        button.classList.add('is-other-adventure');
-      }
-      if (column === centre) button.setAttribute('aria-current', 'true');
-      const name = displayName(slide.entry);
-      button.setAttribute('aria-label', t('v2.cardLabel', { name, state: t(LABELS[slide.state]), ...slide.scope }) +
-        (item.pack.id !== owner.id ? ', ' + (adventureDisplayName(item.pack, t) || t('sky.adventure')) : ''));
-      button.append(
-        figure(slide.entry, slide.scope),
-        el('strong', '', name),
-        el('span', '', slide.state === 'locked' ? MARKS.locked : (slide.state === 'mastered' ? '✦ ' : '') + slide.percent + ' %'),
-      );
-      button.addEventListener('click', () => {
-        if (column === centre) {
-          if (!owner.accessible) revealOffer(owner, button);
-          return;
-        }
-        if (!item.pack.accessible && !inlineLocked(item.pack)) return onLocked(item.pack, button);
-        goTo(item.entry, item.pack, { origin: button, focusSelector: '.v2-compact-slide[aria-current="true"]' });
-      });
-      slides.append(button);
+    slides.dataset.slides = '1';
+    const button = el('button', 'v2-compact-slide');
+    button.type = 'button';
+    button.dataset.constellationId = current.id;
+    button.dataset.state = slide.state;
+    button.setAttribute('aria-current', 'true');
+    button.setAttribute(
+      'aria-label',
+      t('v2.cardLabel', { name, state: t(LABELS[slide.state]), ...slide.scope }) +
+        ', ' +
+        t('v2.masteredCount', { count: slide.scope.mastered, total: slide.scope.total }),
+    );
+    const drawing = figure(current, slide.scope);
+    drawing.classList.add('v2-detail-figure');
+    button.append(drawing);
+    button.addEventListener('click', () => {
+      if (!owner.accessible) revealOffer(owner, button);
     });
+    slides.append(button);
     rail.append(arrow(-1, previous), slides, arrow(1, next));
-    carousel.append(rail);
-    // #1240: a locked adventure keeps the same carousel and constellation sheet as an open
-    // one; its quests are padlocked and the Premium banner above stays the only way in.
+    hero.append(titleLine, rail, countersButton(current, slide.scope, model.scope));
+    carousel.append(heading, hero);
+    // #1240: a locked adventure keeps the same constellation and quests as an open one;
+    // its quests are padlocked and the Premium banner above stays the only way in.
     const panel = el('section', 'v2-compact-panel');
     panel.dataset.constellationId = current.id;
     if (offer) panel.dataset.locked = '';
-    renderDetail(current, owner, panel);
+    renderDetail(current, owner, panel, slide);
     root.append(panel);
+    if (mapOpen) root.append(constellationMap(owner, current));
     fitQuestRows();
     rowObserver.observe(panel);
     rowObserver.observe(root);
@@ -1059,6 +1219,7 @@ export function createV2Sky({
     if (pack) packId = pack.id;
     compactId = entry.id;
     revealed = null;
+    view = 'sky';
     render();
     if (focus) root.querySelector('.v2-compact-slide[aria-current="true"]')?.focus({ preventScroll: true });
   }
@@ -1079,43 +1240,32 @@ export function createV2Sky({
     return svg;
   }
 
-  // The selected constellation under the carousel: its heading, counters and quest path.
-  function renderDetail(entry, pack, panel) {
+  // The quests of the selected constellation: the filter, the way to the mastery rules
+  // and the quest path. Each quest shows one state: mastered, solved, to play or locked.
+  function renderDetail(entry, pack, panel, { scope, state }) {
     const quests = questsOf(entry);
-    const scope = celestialScope(getProgress(), quests);
-    const state = constellationState(scope, { accessible: !!pack.accessible });
     const help = !completion && pack.accessible !== false ? guide() : null;
     const guided = help && help.constellationId === entry.id && renderGuide ? help : null;
 
-    const hero = el('div', 'v2-detail-hero');
-    hero.dataset.state = state;
-    const drawing = figure(entry, scope);
-    drawing.classList.add('v2-detail-figure');
-    hero.append(drawing);
-    const meta = el('div', 'v2-detail-meta');
-    const badgePercent = scope.possible ? Math.floor((100 * scope.earned) / scope.possible) : 0;
-    const status = el('span', 'v2-detail-status');
-    status.dataset.state = state;
-    status.append(el('span', '', MARKS[state]), ' ' + t(LABELS[state]));
-    meta.append(
-      status,
-      el('span', '', t('v2.detailQuests', { completed: scope.completed, total: scope.total })),
-      progressHelp('constellation-' + entry.id, scope, completionPercent(scope)),
-    );
-    const name = el('h3', 'v2-detail-name', displayName(entry));
-    // A long name stays on one line at a slightly smaller size, so the ten rows still fit.
-    name.classList.toggle('is-long', name.textContent.length > 16);
-    hero.append(name, meta);
-
-    // « Quêtes » line: title, Badges ⓘ, earned counters and fact sheet.
     const tools = el('div', 'v2-detail-tools');
-    const heading = el('div', 'v2-detail-heading');
-    const titleLine = el('div', 'v2-detail-title-line');
-    titleLine.append(
-      el('h3', 'v2-detail-list-title', t('v2.detailQuestsTitle')),
+    tools.append(el('h3', 'v2-detail-list-title', t('v2.detailQuestsTitle')), filterToggle());
+    // What playing here does next, in a few words, and the mastery rules one tap away
+    // (#1318): before playing or replaying, never behind a long press.
+    const subline = el('div', 'v2-detail-subline');
+    const note = el(
+      'span',
+      'v2-detail-hint',
+      state === 'locked'
+        ? t('v2.stateLocked')
+        : state === 'mastered'
+          ? t('v2.constellationMastered')
+          : state === 'complete'
+            ? t('v2.constellationDone', { count: scope.total - scope.mastered })
+            : t('v2.revealTrace'),
     );
+    note.dataset.state = state;
     const rules = badgeRulesButton ?? el('button', 'v2-detail-badges');
-    rules.replaceChildren(t('v2.badges'));
+    rules.replaceChildren(t('v2.constellationMastery'));
     rules.type = 'button';
     rules.setAttribute('aria-haspopup', 'dialog');
     rules.setAttribute('aria-controls', 'badgeRulesModal');
@@ -1125,54 +1275,7 @@ export function createV2Sky({
       rules.addEventListener('click', () => onBadgeRules(rules));
       badgeRulesButton = rules;
     }
-    titleLine.append(rules);
-    // #1255: one total in the main path; the four real counters, in the order of the
-    // dots, one gesture away (and in the accessible name).
-    const counts = el('div', 'v2-progress-help v2-detail-counts');
-    const countsLabel = t('v2.badgeCounts', {
-      speed: scope.badges?.speed ?? 0,
-      autonomy: scope.badges?.autonomy ?? 0,
-      noError: scope.badges?.noError ?? 0,
-      mastery: scope.badges?.mastery ?? 0,
-    });
-    const total = el('button', 'v2-detail-total', t('v2.skyBadgeTotal', scope));
-    total.type = 'button';
-    total.setAttribute('aria-label', t('v2.skyBadgeTotal', scope) + '. ' + countsLabel);
-    const breakdown = el('div', 'v2-progress-explanation v2-badge-breakdown');
-    breakdown.id = 'v2-badges-' + entry.id;
-    breakdown.hidden = true;
-    breakdown.append(el('p', 'v2-badge-order', t('v2.badgeDotsOrder')));
-    const countList = el('ul', 'v2-detail-count-list');
-    for (const key of BADGE_ORDER) {
-      const count = el('li', 'v2-detail-count');
-      count.dataset.badge = key;
-      count.append(t('badges.' + key) + ' ' + (scope.badges?.[key] ?? 0) + '/' + scope.total);
-      countList.append(count);
-    }
-    breakdown.append(countList);
-    total.setAttribute('aria-controls', breakdown.id);
-    total.setAttribute('aria-expanded', 'false');
-    total.addEventListener('click', () => {
-      const wasOpen = openExplanation?.button === total;
-      closeExplanation();
-      if (wasOpen) return;
-      openExplanation = { button: total, copy: breakdown };
-      breakdown.hidden = false;
-      total.setAttribute('aria-expanded', 'true');
-    });
-    total.title = t('v2.detailBadges', { percent: badgePercent });
-    counts.append(total, breakdown);
-    heading.append(titleLine, counts);
-    tools.append(heading);
-    // #1240: no fact sheet or legend before the adventure is unlocked (no spoiler).
-    const fact = pack.accessible === false ? null : factButton(entry);
-    if (fact) {
-      fact.classList.add('v2-detail-fact');
-      const book = svgIcon('book');
-      book.innerHTML = '<path d="M12 5c-3-2-6-2-9-1v15c3-1 6-1 9 1 3-2 6-2 9-1V4c-3-1-6-1-9 1Zm0 0v15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>';
-      // #1266: an invented constellation has a card and a legend, not an astronomy sheet.
-      fact.replaceChildren(book, t(fact.dataset.sheet === 'story' ? 'v2.storySheet' : 'v2.factSheet'));
-    }
+    subline.append(note, rules);
 
     const list = el('ol', 'v2-quest-rows');
     let shown = 0;
@@ -1180,10 +1283,16 @@ export function createV2Sky({
     let cooldownEnds = Infinity;
     clearTimeout(cooldownTimer);
     cooldownTimer = null;
+    const infos = quests.map((quest) => questInfo(quest));
+    // #1315: « Reprendre » or « Jouer » is attached to the quest it starts: the attempt
+    // in progress first, else the first quest open to play. Never a second, larger button.
+    const resumeAt = infos.findIndex((info) => info.resume);
+    const playAt =
+      pack.accessible === false ? -1 : resumeAt >= 0 ? resumeAt : infos.findIndex((info) => info.state === 'ready');
     for (const [index, quest] of quests.entries()) {
       const mastered = !questNeedsCompletion(getProgress(), quest);
       if (incompleteOnly && mastered) continue;
-      const info = questInfo(quest);
+      const info = infos[index];
       const held = celestialScope(getProgress(), [quest]).badges;
       shown++;
       // #1101: 1 to 10 within the constellation; ids and other screens keep their ordinals.
@@ -1198,22 +1307,25 @@ export function createV2Sky({
       row.type = 'button';
       row.dataset.questId = quest.id;
       row.dataset.state = info.state;
-      // #1255: gold circle only for a quest with its four badges, blue for a solved one
-      // that is not mastered; ready and locked keep their own look.
+      // #1318: champagne outline and sign for a mastered quest, a tick for a solved one;
+      // to play and locked keep their own look.
       const dots = questDots(held, info.state === 'solved');
-      row.classList.toggle('is-mastered', mastered && dots.tone === 'gold');
+      const mark = questMark(info.state, mastered && dots.tone === 'gold');
+      row.classList.toggle('is-mastered', mark === 'mastered');
       row.dataset.tone = dots.tone;
+      row.dataset.mark = mark;
       if (guided && guided.questId === quest.id) {
         row.classList.add('is-guided');
         row.setAttribute('aria-describedby', 'v2SkyGuideAction');
       }
-      // #1303: the solved quest to complete first, on its real button.
+      // #1303: the solved quest to master first, on its real button.
       if (completion && incompleteOnly && completion.questId === quest.id) {
         row.classList.add('is-guided');
         row.dataset.guided = 'complete';
         row.setAttribute('aria-describedby', 'v2FilterHelp');
       }
-      // Four dots on the lower arc of the circle, fixed order, gold earned / grey missing.
+      // The four badge dots stay on the circle, in their fixed order; they are shown with
+      // the badge detail (the constellation's counters open it).
       const circle = el('strong', 'v2-quest-number', String(number));
       const slots = el('span', 'v2-quest-badges');
       slots.setAttribute('aria-hidden', 'true');
@@ -1241,14 +1353,22 @@ export function createV2Sky({
       // label and on touch.
       if (info.state === 'solved' && info.held) {
         // The glyph is drawn by CSS: the circle's text stays its quest number.
-        const mark = el('span', 'v2-quest-held');
-        mark.title = t('v2.questSyncing');
-        mark.setAttribute('aria-hidden', 'true');
-        circle.append(mark);
+        const syncing = el('span', 'v2-quest-held');
+        syncing.title = t('v2.questSyncing');
+        syncing.setAttribute('aria-hidden', 'true');
+        circle.append(syncing);
       }
-      if (info.state !== 'solved') row.append(el('span', 'v2-quest-status', info.state === 'ready' ? '▶' : '🔒'));
+      const action = index === playAt ? (info.resume ? 'resume' : 'play') : null;
+      const status = el('span', 'v2-quest-status');
+      if (action) {
+        row.dataset.action = action;
+        status.classList.add('v2-quest-play');
+        status.textContent = t(action === 'resume' ? 'v2.questResume' : 'v2.playQuest');
+      } else status.textContent = QUEST_GLYPHS[mark];
+      row.append(status);
       if (info.state === 'solved') {
         // Official personal records only, never metadata for locked or unplayed quests.
+        // Shown with the badge detail, and always in the accessible name.
         row.append(el('span', 'v2-quest-rank', place ? t('v2.questRank', { place }) : ''));
         const best = el('span', 'v2-quest-time');
         best.append(svgIcon('clock'), el('span', '', time ?? '—'));
@@ -1259,12 +1379,7 @@ export function createV2Sky({
         [
           t('v2.questRow', {
             ordinal: number,
-            status:
-              info.state === 'solved'
-                ? t('v2.questSolved')
-                : info.state === 'ready'
-                  ? t('v2.questToPlay')
-                  : t('v2.stateLocked'),
+            status: t(action === 'resume' ? 'v2.questToResume' : QUEST_LABELS[mark]),
             badges: dots.earned,
           }),
           time ? t('v2.questBest', { time }) : null,
@@ -1323,12 +1438,9 @@ export function createV2Sky({
       }, Math.max(1000, cooldownEnds + 250));
     const journey = el('div', 'v2-quest-journey');
     if (!shown) {
+      // #1319: the filter hides every quest of a mastered constellation.
       const empty = el('div', 'v2-quest-empty');
-      empty.append(el('span', 'v2-empty-check', '✓'), el('strong', '', t('v2.filterAllDone')));
-      if (scope.possible > scope.earned)
-        empty.append(
-          el('p', '', t('v2.badgesRemaining', { count: scope.possible - scope.earned })),
-        );
+      empty.append(el('span', 'v2-empty-check', '✦'), el('strong', '', t('v2.filterAllDone')));
       journey.append(empty);
     }
     if (shown) {
@@ -1338,22 +1450,11 @@ export function createV2Sky({
       journey.append(path);
     }
     journey.append(list);
-    if (shown) {
-      // #1255: a discreet legend of the dots (the order is in the badge breakdown).
-      const legend = el('p', 'v2-quest-legend');
-      for (const [className, key] of [['is-earned', 'v2.badgeDotEarned'], ['', 'v2.badgeDotMissing']]) {
-        const item = el('span', 'v2-quest-legend-item');
-        const dot = el('span', 'v2-quest-legend-dot' + (className ? ' ' + className : ''));
-        dot.setAttribute('aria-hidden', 'true');
-        item.append(dot, t(key));
-        legend.append(item);
-      }
-      journey.append(legend);
-    }
-    panel.append(hero, tools);
+    panel.append(tools, subline);
+    const filterNote = filterHelp();
+    if (filterNote) panel.append(filterNote);
     if (guided) panel.append(renderGuide(guided));
     panel.append(journey);
-    if (fact) panel.append(fact);
   }
 
   const openPackOf = (constellationId) =>
@@ -1364,7 +1465,8 @@ export function createV2Sky({
     packId = pack.id;
     compactId = constellationId;
     revealed = null;
-    hintUntil = 0;
+    view = 'sky';
+    mapOpen = false;
     if (!root.hidden) {
       render();
       root.scrollTop = 0;
@@ -1386,6 +1488,8 @@ export function createV2Sky({
       packId = pack?.id ?? null;
       compactId = pack ? constellationId : null;
       revealed = null;
+      view = 'sky';
+      mapOpen = false;
     },
     missingOnly: () => incompleteOnly,
     // #1241: positions Mon ciel on one constellation of an open adventure, wherever the
@@ -1400,7 +1504,7 @@ export function createV2Sky({
       completion = null;
       return showConstellation(constellationId);
     },
-    // #1303 « Compléter mon ciel »: turns the existing « À compléter » filter on, says so
+    // #1303 · #1319 « Maîtriser mon ciel »: turns the « À maîtriser » filter on, says so
     // beside it, and goes to the quest the caller chose, highlighted on its real button.
     // The quest is not opened. Any touch of the filter, or leaving Mon ciel, ends it.
     completeFrom({ questId, constellationId }) {
@@ -1428,8 +1532,11 @@ export function createV2Sky({
       compactId = null;
       activeId = null;
       crossing = null;
-      chapterMemory.clear();
-      if (chapterNav) openChapterMenu(false, { focus: false });
+      view = 'sky';
+      openChapter = null;
+      currentAdventure = null;
+      chaptersScroll = 0;
+      mapOpen = false;
       live.textContent = '';
       revealed = null;
     },
@@ -1438,11 +1545,14 @@ export function createV2Sky({
       if (!packs().some((pack) => pack.id === id)) return false;
       packId = id;
       compactId = null;
+      view = 'sky';
+      mapOpen = false;
       if (!root.hidden) render();
       return true;
     },
-    // The chapter drop-down list shown in the app header while Mon ciel is on screen.
-    chapterSelector,
+    // #1315: « Chapitres et aventures », and which of the two screens is shown.
+    showChapters,
+    view: () => view,
     root,
   };
 }

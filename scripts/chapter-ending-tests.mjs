@@ -51,8 +51,8 @@ if (!process.env.LUMEN_EXPANSION_PREVIEW) {
     assert.deepEqual(celestialEnding({ kind: 'adventure', packId: 'base-real-sky' }), {});
   });
 
-  test('#1303: « Compléter mon ciel » joins the usual choices when a badge is still to earn', () => {
-    const words = { fr: 'Compléter mon ciel', en: 'Complete my sky', es: 'Completar mi cielo' };
+  test('#1303 · #1319: « Maîtriser mon ciel » joins the usual choices when a badge is still to earn', () => {
+    const words = { fr: 'Maîtriser mon ciel', en: 'Master my sky', es: 'Dominar mi cielo' };
     const first = { finished: CHAPTERS[0], next: CHAPTERS[1], pack: {}, finale: false };
     const third = {
       finished: { titleKey: 'chapter.realSky', number: 3, expansion: true },

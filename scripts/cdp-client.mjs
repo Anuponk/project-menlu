@@ -1,3 +1,5 @@
+import { SKY_NAV } from './v2-sky-driver.mjs';
+
 // Chromium can exit before acknowledging its close command. The quality runner
 // still owns process cleanup. Never hide a navigation/evaluation/assertion error.
 // #695: touching a completed quest in Mon ciel opens its read-only review;
@@ -60,17 +62,13 @@ export async function openV2Constellation(evaluate, { constellationId, enter = t
   const selector='#v2Sky '+(compact?'.v2-compact-slide':'.v2-card')+'[data-constellation-id="'+CSS.escape(id)+'"]';
   const card=()=>document.querySelector(selector);
   const step=(attribute,dir)=>sky.querySelector('['+attribute+'="'+dir+'"]:not(:disabled)');
-  const adventure=()=>sky.querySelector('.v2-sky-summary')?.dataset.adventure;
-  const order=${JSON.stringify(packOrder)},wanted=${JSON.stringify(packTarget)};
-  for(let i=0;wanted&&i<order.length&&!card();i++){
-   const at=order.indexOf(adventure()),to=order.indexOf(wanted);
-   if(at<0||at===to)break;
-   const arrow=step('data-v2-step',to>at?1:-1);
-   if(!arrow)break;
-   arrow.click();
-   const notice=document.getElementById('adventureNotice');
-   if(notice&&!notice.hidden){document.getElementById('adventureNoticeClose').click();break}
-  }
+  ${SKY_NAV}
+  const adventure=()=>skyNav.shown();
+  const dismiss=()=>{const notice=document.getElementById('adventureNotice');
+   if(notice&&!notice.hidden){document.getElementById('adventureNoticeClose').click();return true}return false};
+  // #1315: the adventure of a catalogue constellation is chosen on its card.
+  const wanted=${JSON.stringify(packTarget)};
+  if(wanted&&!card()&&adventure()!==wanted){skyNav.open(wanted);dismiss()}
   function findInAdventure(){
    if(!compact)return card();
    const home=adventure();
@@ -88,19 +86,18 @@ export async function openV2Constellation(evaluate, { constellationId, enter = t
    }
    return card();
   }
+  // A synthetic catalogue names no adventure: walk the cards both ways.
   if(!findInAdventure())for(const dir of [-1,1]){
    const visited=new Set();
    while(!card()){
-    const page=sky.querySelector('.v2-sky-page')?.textContent;
-    const arrow=step('data-v2-step',dir);
-    if(!arrow||visited.has(page))break;
+    const page=adventure();
+    if(visited.has(page)||!skyNav.step(dir))break;
     visited.add(page);
-    arrow.click();
-    const notice=document.getElementById('adventureNotice');
-    if(notice&&!notice.hidden){document.getElementById('adventureNoticeClose').click();break}
+    if(dismiss())break;
     if(findInAdventure())break;
    }
   }
+  if(skyNav.listed())return null;
   return card()?{selector,compact}:null;
  })()`,true);
  if(!target)return 'no card';

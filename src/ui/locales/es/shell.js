@@ -229,6 +229,7 @@ export default Object.freeze({
   'groupRanking.less': "Plegar",
   'groupRanking.cap': "{quests} misiones · {max} puntos como máximo",
   'groupRanking.title': "Clasificación de la aventura",
+  'groupRanking.constellationTitle': "Clasificación de la constelación",
   'groupRanking.open': "🏆 Clasificación",
   'groupRanking.scale': "Por misión clasificada oficialmente: 20 puntos por completarla, de 0 a 50 según tu posición relativa, 15 por Sin ayuda y 15 por Sin errores. Se conservan las insignias obtenidas, sin bonus adicional por Rapidez o Maestría. Máximo 100 por misión; sin clasificar: 0. Los empates comparten posición. Los puntos cambian con los participantes y sus récords.",
   'groupRanking.constellation': "Constelación",

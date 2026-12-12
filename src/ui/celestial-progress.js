@@ -9,9 +9,12 @@ export function celestialScope(progress, quests) {
   const badges = Object.fromEntries(PERFORMANCE_BADGES.map((key) => [key, 0]));
   let possible = 0,
     earned = 0,
-    completed = 0;
+    completed = 0,
+    mastered = 0;
   for (const q of quests) {
-    if (questCompleted(q, progress)) completed++;
+    const solved = questCompleted(q, progress);
+    if (solved) completed++;
+    let missing = 0;
     const record =
       q.legacyIndex !== null
         ? progress.performances?.[q.legacyIndex]
@@ -23,12 +26,18 @@ export function celestialScope(progress, quests) {
       if (eligible[key]) {
         possible++;
         if (held[key]) earned++;
+        else missing++;
       }
     }
+    // #1318: a mastered quest is a solved one with every badge, Maîtrise included, which
+    // is only awarded when the conditions are met on one qualifying attempt. It also
+    // counts among the solved ones.
+    if (solved && !missing) mastered++;
   }
   return {
     total: quests.length,
     completed,
+    mastered,
     complete: quests.length > 0 && completed === quests.length,
     stars: completed,
     badges,
@@ -53,6 +62,26 @@ export function questHasMissingBadges(progress, quest) {
 
 export function questNeedsCompletion(progress, quest) {
   return !questCompleted(quest, progress) || questHasMissingBadges(progress, quest);
+}
+
+// #1318: « Maîtrisée » — solved, with nothing left to earn. The exact opposite of the
+// « À maîtriser » filter, so the filter, the gold marker and the counters always agree.
+export function questMastered(progress, quest) {
+  return !questNeedsCompletion(progress, quest);
+}
+
+// #1315: the steps of a constellation's drawing revealed by a mastered quest. The drawing
+// lights one step per solved quest, in order: the n-th solved quest of the list owns
+// step n. A quest that is not solved owns no step, so nothing hidden is revealed.
+export function masteredRevealSteps(progress, quests) {
+  const steps = new Set();
+  let step = 0;
+  for (const quest of quests) {
+    if (!questCompleted(quest, progress)) continue;
+    step++;
+    if (questMastered(progress, quest)) steps.add(step);
+  }
+  return steps;
 }
 
 // #1303 « Compléter mon ciel »: the first quest, in catalogue order, already solved and

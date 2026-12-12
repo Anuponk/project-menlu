@@ -1,17 +1,37 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  completionPercent,
+  adventureCardPlace,
+  chapterPercent,
   constellationState,
   neighbourConstellation,
   questDots,
   questJourneyRows,
   questJourneyShapes,
+  questMark,
   skyOverviewModel,
   skyPlace,
 } from '../src/ui/v2-sky.js';
+import {
+  celestialMastered,
+  celestialScope,
+  masteredRevealSteps,
+  questMastered,
+  questNeedsCompletion,
+} from '../src/ui/celestial-progress.js';
+import {
+  masteryAttemptLine,
+  masteryAttemptNote,
+  masteryAttemptSummary,
+} from '../src/ui/mastery-attempt.js';
 import { BASE_SKY_ID } from '../src/campaign/content.js';
-import { PERFORMANCE_BADGES } from '../src/campaign/performance.js';
+import {
+  BADGE_COOLDOWN_MS,
+  PERFORMANCE_BADGES,
+  badgeCooldownRemaining,
+  mergeEarnedBadges,
+  performanceAttempt,
+} from '../src/campaign/performance.js';
 import { IMAGINARY_SKY_ID } from '../src/campaign/chapters.js';
 
 const quest = (id, ordinal = 1) => ({ id, ordinal, legacyIndex: null });
@@ -24,29 +44,172 @@ const progressOf = (records) => ({
   ),
 });
 
-test('D15: quests and badges count alike, floored, 100 % only when mastered', () => {
-  const quests = [quest('a'), quest('b')];
-  assert.equal(completionPercent({ total: 0, possible: 0 }), 0);
-  const half = skyOverviewModel({
+test('#1318: two separate counters, never one composite percentage', () => {
+  const quests = [quest('a'), quest('b'), quest('c')];
+  const model = skyOverviewModel({
     pack: { id: 'p', accessible: true, constellations: [{ id: 'c' }] },
-    progress: progressOf({ a: { speed: true } }),
+    progress: progressOf({ a: all, b: { speed: true } }),
     questsOf: () => quests,
     packQuests: () => quests,
   });
-  // (1 quest + 1 badge) / (2 quests + 8 badges) = 20 %
-  assert.equal(half.percent, 20);
-  assert.equal(
-    completionPercent({ total: 1, completed: 1, possible: 4, earned: 3, complete: true }),
-    80,
+  assert.equal('percent' in model, false, 'no percentage mixing quests and badges');
+  assert.deepEqual(
+    [model.scope.completed, model.scope.mastered, model.scope.total],
+    [2, 1, 3],
+    'a mastered quest also counts among the solved ones',
+  );
+  // 3/3 solved: the constellation is finished, even though it is not mastered.
+  const done = celestialScope(progressOf({ a: all, b: {}, c: { speed: true } }), quests);
+  assert.deepEqual([done.completed, done.mastered, done.complete], [3, 1, true]);
+  assert.equal(celestialMastered(done), false);
+  assert.equal(constellationState(done), 'complete');
+  const mastered = celestialScope(progressOf({ a: all, b: all, c: all }), quests);
+  assert.deepEqual([mastered.completed, mastered.mastered], [3, 3]);
+  assert.equal(constellationState(mastered), 'mastered');
+});
+
+test('#1318: mastery is the three conditions on one same attempt, never a sum of badges', () => {
+  // The strict threshold of active time: 59 s is fast, 60 s is not.
+  assert.equal(performanceAttempt({ questIndex: 0, seconds: 59 }).speed, true);
+  assert.equal(performanceAttempt({ questIndex: 0, seconds: 59 }).mastery, true);
+  assert.equal(performanceAttempt({ questIndex: 0, seconds: 60 }).speed, false);
+  assert.equal(performanceAttempt({ questIndex: 0, seconds: 60 }).mastery, false);
+  // « Vérifier » is an aid like a hint: no Autonomie, no Sans erreur, no Maîtrise.
+  const helped = performanceAttempt({ questIndex: 0, seconds: 20, assistanceUsed: true });
+  assert.deepEqual(
+    [helped.autonomy, helped.noError, helped.speed, helped.mastery],
+    [false, false, true, false],
+  );
+  // Two attempts: a slow clean one, then a fast helped one. Three badges, no mastery.
+  const eligibility = performanceAttempt({ questIndex: 0, seconds: 0 }).eligibility;
+  const slow = performanceAttempt({ questIndex: 0, seconds: 90 });
+  const first = mergeEarnedBadges({}, slow, eligibility);
+  const second = mergeEarnedBadges(first, helped, eligibility);
+  assert.deepEqual(second, { autonomy: true, speed: true, noError: true, mastery: false });
+  const q = quest('a');
+  const progress = progressOf({ a: second });
+  assert.equal(questMastered(progress, q), false, 'badges of several attempts do not master');
+  assert.equal(questNeedsCompletion(progress, q), true, 'it stays in « À maîtriser »');
+  assert.equal(questMark('solved', questMastered(progress, q)), 'solved');
+  // A weaker replay never removes what was earned.
+  const kept = mergeEarnedBadges(all, performanceAttempt({ questIndex: 0, seconds: 300, assistanceUsed: true }), eligibility);
+  assert.deepEqual(kept, all);
+  assert.equal(questMastered(progressOf({ a: kept }), q), true);
+  assert.equal(questMark('solved', true), 'mastered');
+  assert.equal(questMark('ready'), 'ready');
+  assert.equal(questMark('locked', true), 'locked');
+});
+
+test('#1318: what this attempt met, from the run really evaluated', () => {
+  const t = (key, params = {}) =>
+    key +
+    Object.entries(params)
+      .map(([name, value]) => '[' + name + '=' + value + ']')
+      .join('');
+  const run = (seconds, facts = {}) => performanceAttempt({ questIndex: 0, seconds, ...facts });
+  assert.equal(masteryAttemptSummary({ run: null }), null, 'a pending victory has no evaluated attempt');
+  const mastered = masteryAttemptSummary({ run: run(59), qualifying: true });
+  assert.deepEqual(
+    [mastered.admissible, mastered.mastered, mastered.missing],
+    [true, true, []],
+  );
+  assert.equal(masteryAttemptLine(mastered, t), 'mastery.line.mastered');
+  assert.equal(masteryAttemptNote(mastered, t), 'mastery.mastered');
+  // 60 s: Rapidité alone is missing, and the advice names the real target.
+  const slow = masteryAttemptSummary({ run: run(60), qualifying: true });
+  assert.deepEqual(slow.missing, ['speed']);
+  assert.equal(slow.mastered, false);
+  assert.deepEqual(
+    slow.conditions,
+    [
+      { key: 'autonomy', met: true },
+      { key: 'noError', met: true },
+      { key: 'speed', met: false },
+    ],
   );
   assert.equal(
-    completionPercent({ total: 1, completed: 1, possible: 4, earned: 4, complete: true }),
-    100,
+    masteryAttemptLine(slow, t),
+    'mastery.line.missing[conditions=mastery.cond.speed[seconds=60]]',
   );
   assert.equal(
-    completionPercent({ total: 3, completed: 3, possible: 1, earned: 0, complete: true }),
-    75,
+    masteryAttemptNote(slow, t),
+    'mastery.missing[advice=mastery.advice.speed[seconds=60]]',
   );
+  // An aid: Sans aide and Sans erreur are both missing; the advice names the aid once.
+  const helped = masteryAttemptSummary({ run: run(20, { assistanceUsed: true }), qualifying: true });
+  assert.deepEqual(helped.missing, ['autonomy', 'noError']);
+  const advice = masteryAttemptNote(helped, t);
+  assert.match(advice, /mastery\.advice\.autonomy/);
+  assert.doesNotMatch(advice, /mastery\.advice\.noError/);
+  // An error left in place, without any aid.
+  const wrong = masteryAttemptSummary({ run: run(20, { mistakeCommitted: true }), qualifying: true });
+  assert.deepEqual(wrong.missing, ['noError']);
+  // A replay inside the window is not admissible, whatever it met: nothing is earned,
+  // nothing is removed, and the wait is the one of the rule.
+  const last = new Date(Date.now() - 5 * 60000).toISOString();
+  const cooldownMs = badgeCooldownRemaining({ lastQualifiedAt: last });
+  const replay = masteryAttemptSummary({ run: run(30), qualifying: false, prior: all, cooldownMs });
+  assert.deepEqual(
+    [replay.admissible, replay.mastered, replay.kept, replay.waitMinutes, replay.windowMinutes],
+    [false, false, true, 10, BADGE_COOLDOWN_MS / 60000],
+  );
+  assert.equal(masteryAttemptLine(replay, t), 'mastery.line.notAdmissible');
+  assert.equal(
+    masteryAttemptNote(replay, t),
+    'mastery.notAdmissible[minutes=15] badges.retryIn[minutes=10]. mastery.kept',
+  );
+  // A weaker admissible replay of a mastered quest: it stays mastered and says so.
+  const weaker = masteryAttemptSummary({ run: run(200), qualifying: true, prior: all });
+  assert.equal(masteryAttemptLine(weaker, t), 'mastery.line.kept');
+  assert.match(masteryAttemptNote(weaker, t), /^mastery\.kept /);
+});
+
+test('#1315: each mastered quest colours its own step of the drawing, nothing else', () => {
+  const quests = [quest('a', 1), quest('b', 2), quest('c', 3), quest('d', 4)];
+  // b is not solved: the third quest solved owns the second revealed step.
+  const steps = masteredRevealSteps(progressOf({ a: all, c: all, d: {} }), quests);
+  assert.deepEqual([...steps], [1, 2]);
+  assert.deepEqual([...masteredRevealSteps(progressOf({ a: {}, b: {} }), quests)], []);
+});
+
+test('#1315 navigation: a chapter shows the whole share of its solved quests', () => {
+  assert.equal(chapterPercent({ total: 0, completed: 0 }), 0);
+  assert.equal(chapterPercent({ total: 1000, completed: 0 }), 0);
+  assert.equal(chapterPercent({ total: 1000, completed: 23 }), 2, 'whole number, rounded down');
+  assert.equal(chapterPercent({ total: 1000, completed: 80 }), 8);
+  assert.equal(chapterPercent({ total: 880, completed: 879 }), 99, 'never 100 % before the last quest');
+  assert.equal(chapterPercent({ total: 880, completed: 880 }), 100);
+  // Badges take no part in it: only the solved quests of the scope are read.
+  const quests = [quest('a'), quest('b'), quest('c'), quest('d')];
+  assert.equal(chapterPercent(celestialScope(progressOf({ a: all }), quests)), 25);
+  assert.equal(chapterPercent(celestialScope(progressOf({ a: {} }), quests)), 25);
+});
+
+test('#1315 navigation: the adventure cards follow a two-column path', () => {
+  const places = Array.from({ length: 10 }, (_, index) => adventureCardPlace(index, 10));
+  assert.deepEqual(
+    places.map((place) => [place.row, place.column]),
+    [
+      [1, 1],
+      [1, 2],
+      [2, 2],
+      [2, 1],
+      [3, 1],
+      [3, 2],
+      [4, 2],
+      [4, 1],
+      [5, 1],
+      [5, 2],
+    ],
+    '01 02 / 04 03 / 05 06 / 08 07 / 09 10',
+  );
+  assert.deepEqual(
+    places.map((place) => place.next),
+    ['right', 'down', 'left', 'down', 'right', 'down', 'left', 'down', 'right', null],
+  );
+  // Nine adventures: the last one stands alone at the start of its row.
+  assert.deepEqual(adventureCardPlace(8, 9), { row: 5, column: 1, next: null });
+  assert.deepEqual(adventureCardPlace(0, 1), { row: 1, column: 1, next: null });
 });
 
 test('D3/D20: each card has one state, locked adventures win over progress', () => {
@@ -209,11 +372,11 @@ test('#1255: four badge dots in a fixed order; gold only at 4/4, blue when solve
   assert.equal(questDots({ mastery: true }, true).tone, 'blue');
 });
 
-test('#1255 · the quest path takes as many rows as fit: 5 × 2, then 4 · 3 · 3, then 2 × 5', () => {
+test('#1255 · #1315 the quest path aims at three rows (4 · 3 · 3), then 2 × 5', () => {
   // The row counts to try, most rows first; never more than five quests on a row.
-  assert.deepEqual(questJourneyShapes(10), [5, 3, 2]);
-  assert.deepEqual(questJourneyShapes(10, { single: true }), [5, 3, 2, 1], 'one row on a wide panel');
-  assert.deepEqual(questJourneyShapes(7), [4, 3, 2]);
+  assert.deepEqual(questJourneyShapes(10), [3, 2]);
+  assert.deepEqual(questJourneyShapes(10, { single: true }), [3, 2, 1], 'one row on a wide panel');
+  assert.deepEqual(questJourneyShapes(7), [3, 2]);
   assert.deepEqual(questJourneyShapes(4), [2, 1]);
   assert.deepEqual(questJourneyShapes(1), [1]);
   assert.deepEqual(questJourneyShapes(0), []);

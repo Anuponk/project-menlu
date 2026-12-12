@@ -44,7 +44,7 @@ export function createV2Hints({ document: doc, t, seen, markSeen }) {
     if (badgesButton && !seen('badges'))
       return show(
         'badges',
-        badgesButton.closest('.v2-detail-tools') ?? badgesButton.parentElement,
+        badgesButton.closest('.v2-detail-subline,.v2-detail-tools') ?? badgesButton.parentElement,
         t('v2.hintBadges'),
       );
     if (dailyTab && !seen('daily')) return show('daily', doc.body, t('v2.hintDaily'));

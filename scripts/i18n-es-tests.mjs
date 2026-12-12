@@ -18,6 +18,8 @@ const SAME_AS_FRENCH = new Set([
   'adventure.expansion-c04-p04',
   // #1101: a bare ranking place « #12 » reads the same in every language.
   'v2.questRank',
+  // #1315: a bare percentage, with the same space before the sign in Spanish.
+  'v2.chapterPercent',
   // #1044: product, channel and unit names identical in Spanish.
   'admin.activity.channel',
   'admin.activity.phasePremium',
