@@ -85,9 +85,13 @@ export function skyDriver({ evaluate, sleep }) {
 // Each block opens its own page, so a failed one leaves nothing to the next.
 export function blockRunner({ log = console.error } = {}) {
   const failures = [];
+  // While working on one block: LUMEN_SKY_BLOCK=<regular expression> runs only the
+  // blocks whose name matches. Unset (the quality gate), every block runs.
+  const only = process.env.LUMEN_SKY_BLOCK ? new RegExp(process.env.LUMEN_SKY_BLOCK) : null;
   return {
     failures,
     async block(name, run) {
+      if (only && !only.test(name)) return;
       try {
         await run();
       } catch (error) {

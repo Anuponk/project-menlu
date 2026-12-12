@@ -635,7 +635,13 @@ export function createV2Sky({
     if (!pack.accessible && !inlineLocked(pack)) return onLocked(pack, origin);
     chaptersScroll = root.scrollTop;
     view = 'sky';
-    jumpToPack(pack);
+    // The adventure that was on screen comes back on the constellation it was left on;
+    // another one opens on the constellation to resume, or the next one to play.
+    if (pack.id === packId && compactId) {
+      mapOpen = false;
+      render();
+      root.scrollTop = 0;
+    } else jumpToPack(pack);
     root.querySelector('.v2-sky-back')?.focus({ preventScroll: true });
   }
 
