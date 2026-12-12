@@ -595,10 +595,9 @@ try {
     (q) => !q.packId.startsWith('imaginary-adventure-') && !q.packId.startsWith('expansion-'),
   );
   const frontier = realSky.find((q) => q.packId === realSky.at(-1).packId);
-  assert.match(
-    await evaluate("v2Sky.querySelector('.v2-sky-page').textContent"),
-    new RegExp([...new Set(realSky.map((q) => q.packId))].length + ' /'),
-  );
+  // Mon ciel opens on the adventure of the frontier, named on the line at its top.
+  assert.equal(await monCiel.adventure(), frontier.packId);
+  assert.equal(await evaluate("v2Sky.querySelector('.v2-sky-back-chapter').textContent"), 'Chapitre I');
   await evaluate("document.querySelector('#v2Nav [data-v2-tab=play]').click()");
   await sleep(200);
   const localPosition = await evaluate(
@@ -610,7 +609,7 @@ try {
     new RegExp('Quête ' + localPosition + '\\b'),
   );
   });
-  await block("An adventure is reached with the banner's arrows.", async () => {
+  await block("#1315: two ranks on their own perimeters, the constellation in Mon ciel and the adventure on its card.", async () => {
   await open({ width: 390, height: 804, controlled: true });
   const pair = await evaluate(
     `(async()=>{
@@ -622,70 +621,86 @@ try {
   })()`,
     true,
   );
-  const rankCopy = () => evaluate("v2Sky.querySelector('.v2-sky-ranking').textContent.replace('🏆','')");
-  // An adventure is reached with the banner's arrows.
-  const goAdventure = (index) =>
+  const rankCopy = () =>
     evaluate(
-      `(()=>{const ids=${JSON.stringify(pair)};for(let i=0;i<4;i++){
-        const at=ids.indexOf(v2Sky.querySelector('.v2-sky-summary').dataset.adventure);if(at===${index})return;
-        v2Sky.querySelector('[data-v2-step="'+(at<${index}?1:-1)+'"]').click()}})()`,
+      "(link=>link.querySelector('.v2-sky-rank').textContent+'|'+link.querySelector('.v2-ranking-label').textContent)(v2Sky.querySelector('.v2-constellation-ranking'))",
     );
-  assert.equal(await rankCopy(), 'Voir le classement');
-  await goAdventure(1);
-  await sleep(100);
-  assert.deepEqual(await evaluate('window.__rankPending.map(r=>r.id)'), pair);
+  const shown = () => evaluate("v2Sky.querySelector('.v2-compact-panel').dataset.constellationId");
+  const pending = () => evaluate("window.__rankPending.map(r=>r.kind+':'+r.id)");
+  const stepConstellation = async (delta) => {
+    await monCiel.stepConstellation(delta);
+    await sleep(80);
+  };
+  const first = await shown();
+  // No rank yet: a link to the ranking, never a fictitious place.
+  assert.equal(await rankCopy(), '|Voir le classement');
+  await stepConstellation(1);
+  const second = await shown();
+  assert.notEqual(second, first);
+  assert.deepEqual(await pending(), ['constellation:' + first, 'constellation:' + second]);
   const answer = async (index, place) =>
     evaluate(`(()=>{
     const pending=window.__rankPending[${index}];
-    pending.resolve({data:{scoringVersion:2,participating:true,participants:30,questTotal:100,
+    pending.resolve({data:{scoringVersion:2,participating:true,participants:30,questTotal:10,
       personal:${place === null ? 'null' : JSON.stringify({ place, points: 10, quests: 1 })},top:[],rows:[],more:false}});
   })()`);
   await answer(1, 7);
   await sleep(60);
-  assert.equal(await rankCopy(), '7e · Voir le classement');
+  assert.equal(await rankCopy(), '7e|Classement');
   await answer(0, 20);
   await sleep(60);
-  assert.equal(
-    await rankCopy(),
-    '7e · Voir le classement',
-    'old adventure response cannot replace visible adventure',
-  );
-  await goAdventure(0);
-  await sleep(60);
-  assert.equal(await rankCopy(), '20e · Voir le classement');
-  assert.equal(await evaluate('window.__rankingReads'), 2, 'return uses cache');
-  await goAdventure(1);
-  await sleep(60);
+  assert.equal(await rankCopy(), '7e|Classement', 'a late answer never lands on another constellation');
+  await stepConstellation(-1);
+  assert.equal(await rankCopy(), '20e|Classement');
+  assert.equal(await evaluate('window.__rankingReads'), 2, 'coming back uses the cache');
+  await stepConstellation(1);
   await evaluate("window.__rankClockOffset=61000;v2Sky.querySelector('.v2-sky-filter').click()");
   await sleep(60);
-  assert.equal(await rankCopy(), 'Voir le classement', 'expired rank is hidden while refreshing');
+  assert.equal(await rankCopy(), '|Voir le classement', 'an expired rank is hidden while refreshing');
   await answer(2, null);
   await sleep(60);
-  assert.equal(await rankCopy(), 'Voir le classement', 'no official rank leaves usable link');
-  const adventureTitle = await evaluate("v2Sky.querySelector('.v2-sky-adventure').textContent");
-  await evaluate("v2Sky.querySelector('.v2-sky-ranking').click()");
+  assert.equal(await rankCopy(), '|Voir le classement', 'no official rank leaves a usable link');
+  // The link of the constellation opens the ranking of that constellation.
+  await evaluate("v2Sky.querySelector('.v2-constellation-ranking').click()");
+  await sleep(60);
+  assert.deepEqual(
+    await evaluate("({open:!document.getElementById('groupRankingModal').hidden,title:document.getElementById('groupRankingTitle').textContent,target:window.__rankPending.at(-1).kind+':'+window.__rankPending.at(-1).id})"),
+    { open: true, title: 'Classement de la constellation', target: 'constellation:' + second },
+  );
+  await evaluate("document.getElementById('groupRankingClose').click()");
+  assert.equal(await shown(), second, 'the constellation is kept');
+  // The rank of an adventure sits on its card; its link opens the ranking of that adventure.
+  await monCiel.showChapters(80);
+  const cardCopy = (id) =>
+    evaluate(
+      `(link=>link?link.querySelector('.v2-sky-rank').textContent+'|'+link.querySelector('.v2-ranking-label').textContent:null)(v2Sky.querySelector('.v2-adventure-card[data-adventure="${id}"] .v2-adventure-ranking'))`,
+    );
+  assert.deepEqual([await cardCopy(pair[0]), await cardCopy(pair[1])], ['|Voir le classement', '|Voir le classement']);
+  const adventureReads = (await pending()).filter((entry) => entry.startsWith('adventure:'));
+  assert.deepEqual(adventureReads, ['adventure:' + pair[0]], 'only an adventure with a solved quest asks for its rank');
+  await evaluate(`v2Sky.querySelector('.v2-adventure-card[data-adventure="${pair[1]}"] .v2-adventure-ranking').click()`);
   await sleep(60);
   assert.equal(
     await evaluate('window.__competitionRequests.at(-1).p_id'),
     pair[1],
-    'link opens the visible adventure',
+    'the link of a card opens the ranking of its adventure',
   );
   assert.equal(await evaluate("!document.getElementById('v2Competition').hidden"), true);
   await evaluate("document.getElementById('v2CompetitionClose').click()");
-  assert.equal(
-    await evaluate("v2Sky.querySelector('.v2-sky-adventure').textContent"),
-    adventureTitle,
+  assert.deepEqual(
+    await evaluate("({view:v2Sky.dataset.view,current:v2Sky.querySelector('.v2-adventure-card[data-current=true]')?.dataset.adventure})"),
+    { view: 'chapters', current: pair[0] },
+    'back on « Chapitres et aventures », the adventure left is still the current one',
   );
-  assert.equal(await rankCopy(), 'Voir le classement');
+  assert.equal(await monCiel.openAdventure(pair[0]), true);
+  assert.equal(await shown(), second);
   await evaluate('Date.now=window.__realNow');
   results.push({
-    twoAccessibleAdventures: true,
+    twoPerimeters: true,
     reversedResponses: true,
     expiredRank: true,
     noRankLink: true,
     destinationAndReturn: true,
-    metadataReads: 3,
-    pagedBoardReads: 1,
   });
   });
   await block("Arrival, carousel and quests at each phone size", async () => {
@@ -701,7 +716,7 @@ try {
         const box=root.getBoundingClientRect(), navTop=document.getElementById("v2Nav").getBoundingClientRect().top;
         return { visible:cards.filter(c=>{const r=c.getBoundingClientRect();return r.top>=box.top && r.bottom<=Math.min(box.bottom,navTop)}).length,
           top:cards[0]?.getBoundingClientRect().top, figure:cards[0]?.querySelector('svg')?.getBoundingClientRect().height,
-          states:cards.filter(c=>!c.dataset.otherAdventure).map(c=>c.dataset.state), hint:root.querySelector('.v2-sky-hint')?getComputedStyle(root.querySelector('.v2-sky-hint')).visibility:'none',
+          states:cards.map(c=>c.dataset.state),
           pressed:root.querySelector('.v2-sky-filter').getAttribute('aria-pressed') };
       })()`);
       const first = await measure();
@@ -713,63 +728,51 @@ try {
           Buffer.from(data, 'base64'),
         );
       };
-      assert.match(
-        await evaluate("v2Sky.querySelector('.v2-sky-ranking').textContent.replace('🏆','')"),
-        /^20e · Voir le classement$/,
-      );
-      assert.equal(await evaluate('window.__rankingReads'), 1);
+      const rank = () =>
+        evaluate(
+          "(link=>link.querySelector('.v2-sky-rank').textContent+'|'+link.querySelector('.v2-ranking-label').textContent)(v2Sky.querySelector('.v2-constellation-ranking'))",
+        );
+      // #1315: the rank shown in Mon ciel is the one of the constellation.
+      assert.equal(await rank(), '20e|Classement');
+      assert.deepEqual(await evaluate('[window.__rankingReads,window.__rankTargets.join()]'), [
+        1,
+        await evaluate("v2Sky.querySelector('.v2-compact-panel').dataset.constellationId"),
+      ]);
       await capture('open');
       assert.equal(
         await evaluate("v2Sky.querySelectorAll('.v2-progress-explanation:not([hidden])').length"),
         0,
-        'all progress explanations start closed',
+        'the badge detail starts closed',
       );
+      // #1318: two counters, solved then mastered; no percentage anywhere.
       assert.match(
-        await evaluate("v2Sky.querySelector('.v2-detail-meta').textContent"),
-        /\d+\/10 quêtes/,
+        await evaluate("[...v2Sky.querySelectorAll('.v2-detail-total > span')].map(e=>e.textContent).join(' · ')"),
+        /^\d+\/10 résolues? · \d+\/10 maîtrisées?$/,
       );
-      await evaluate("v2Sky.querySelector('.v2-sky-percent').click()");
+      assert.equal(await evaluate("/%/.test(v2Sky.textContent)"), false);
+      await evaluate("v2Sky.querySelector('.v2-detail-total').click()");
       assert.match(
         await evaluate("v2Sky.querySelector('.v2-progress-explanation:not([hidden])').textContent"),
-        /Chaque quête terminée et chaque badge obtenu comptent autant/,
+        /Aventure : \d+\/\d+ résolues?/,
       );
-      await evaluate("v2Sky.querySelector('.v2-card-percent').click()");
       assert.equal(await evaluate('v2Sky.dataset.mode'), 'compact');
-      assert.equal(
-        await evaluate("v2Sky.querySelectorAll('.v2-progress-explanation:not([hidden])').length"),
-        1,
-      );
       await capture('help');
-      await evaluate(`(()=>{
-        const button=v2Sky.querySelector('.v2-card-percent');
-        button.focus();
-        button.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
-      })()`);
+      await evaluate("v2Sky.querySelector('.v2-detail-total').click()");
       assert.equal(
-        await evaluate("v2Sky.querySelector('.v2-card-percent').getAttribute('aria-expanded')"),
+        await evaluate("v2Sky.querySelector('.v2-detail-total').getAttribute('aria-expanded')"),
         'false',
-      );
-      assert.equal(
-        await evaluate("document.activeElement === v2Sky.querySelector('.v2-card-percent')"),
-        true,
       );
       results.push({ width, height, variant, visible: first.visible, figure: first.figure });
       assert.equal(first.pressed, 'false');
-      assert(first.visible >= 2, 'the carousel is entirely visible under the banner');
+      assert.equal(first.visible, 1, 'the constellation is entirely visible under the line of the chapter');
       assert(first.figure >= 30);
       assert.equal(first.states.every((s) => s === 'mastered'), variant === 'mastered');
-      if (width === 390 && variant === 'mixed') {
-        assert.equal(first.hint, 'visible');
-        await sleep(5600);
-        const after = await measure();
-        assert.equal(after.hint, 'none');
-      }
       await evaluate('v2Sky.scrollTop=v2Sky.scrollHeight');
       await capture('scroll');
-      const beforeRank = await evaluate("v2Sky.querySelector('.v2-sky-adventure').textContent");
+      const beforeRank = await evaluate("v2Sky.querySelector('.v2-detail-name').textContent");
       await evaluate('v2Sky.scrollTop=0');
       const linkBox = await evaluate(
-        "(()=>{const r=v2Sky.querySelector('.v2-sky-ranking').getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()",
+        "(()=>{const r=v2Sky.querySelector('.v2-constellation-ranking').getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()",
       );
       await send('Input.dispatchMouseEvent', {
         type: 'mousePressed',
@@ -784,24 +787,19 @@ try {
         clickCount: 1,
       });
       await sleep(200);
-      assert.equal(await evaluate("!document.getElementById('v2Competition').hidden"), true);
-      await evaluate("document.getElementById('v2CompetitionClose').click()");
+      assert.equal(await evaluate("!document.getElementById('groupRankingModal').hidden"), true);
+      await evaluate("document.getElementById('groupRankingClose').click()");
       assert.equal(
-        await evaluate("v2Sky.querySelector('.v2-sky-adventure').textContent"),
+        await evaluate("v2Sky.querySelector('.v2-detail-name').textContent"),
         beforeRank,
       );
-      assert.match(await evaluate("v2Sky.querySelector('.v2-sky-ranking').textContent.replace('🏆','')"), /^20e/);
-      assert.equal(await evaluate('document.activeElement.className'), 'v2-sky-ranking');
-      assert.equal(await evaluate('window.__rankingReads'), 1, 'overview rank read is cached');
-      assert.equal(
-        await evaluate('window.__competitionRequests.length'),
-        1,
-        'one paged board read',
-      );
+      assert.equal(await rank(), '20e|Classement');
+      assert.equal(await evaluate('document.activeElement.className'), 'v2-constellation-ranking');
+      assert.equal(await evaluate('window.__rankingReads'), 2, 'the rank of the link is cached: only the board was read');
       assert.equal(await evaluate('document.activeElement.matches(":focus-visible")'), false);
       await evaluate('v2Sky.scrollTop=0');
       await capture('rank');
-      const title = await evaluate("v2Sky.querySelector('.v2-sky-adventure').textContent");
+      const title = await evaluate("v2Sky.querySelector('.v2-sky-back-adventure').textContent");
       for (const [dx, dy] of [
         [10, 160],
         [70, 100],
@@ -813,7 +811,7 @@ try {
           card.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:1,clientX:40+${dx},clientY:300+${dy}}));
           if(${dy}===0)card.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,detail:1}));
         })()`);
-        assert.equal(await evaluate("v2Sky.querySelector('.v2-sky-adventure').textContent"), title);
+        assert.equal(await evaluate("v2Sky.querySelector('.v2-sky-back-adventure').textContent"), title);
       }
       await send('Input.dispatchMouseEvent', {
         type: 'mouseWheel',
@@ -832,9 +830,9 @@ try {
 
       if (variant === 'mastered') {
         await evaluate("v2Sky.querySelector('.v2-sky-filter').click()");
-        assert.equal(await evaluate("!!v2Sky.querySelector('.v2-sky-empty')"), true);
+        assert.equal(await evaluate("!!v2Sky.querySelector('.v2-sky-empty,.v2-empty-check')"), true);
         await evaluate("v2Sky.querySelector('.v2-sky-filter').click()");
-        assert.equal(await evaluate("!!v2Sky.querySelector('.v2-sky-empty')"), false);
+        assert.equal(await evaluate("!!v2Sky.querySelector('.v2-sky-empty,.v2-empty-check')"), false);
         assert.equal(await evaluate("v2Sky.querySelectorAll('.v2-quest-row').length"), 10);
       }
     }
