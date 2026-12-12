@@ -133,7 +133,8 @@ try {
     }
     assert.equal((await snapshot()).celebrated,true,'Normal victory ends the guided quest');
     assert.equal((await snapshot()).progress.solved[0],1);
-    await evaluate('document.getElementById("successNew").click()');await sleep(150);
+    // #1316: the result screen shows at once; « Quête suivante » is its own button, as for a player.
+    await evaluate('(()=>{const h=document.getElementById("skyReveal");if(h.hidden){document.getElementById("successNew").click();return}if(h.dataset.victoryPhase==="celebration")h.click();document.getElementById("skyRevealNext").click()})()');await sleep(150);
     assert.equal((await snapshot()).levelIndex,1);
     assert.equal(await evaluate('document.getElementById("attemptMask").hidden'),false,'Free quest 2 retains the ordinary start control');
     assert.equal(await evaluate('document.getElementById("autoCross").checked'),false,'All following quests retain manual marking');
