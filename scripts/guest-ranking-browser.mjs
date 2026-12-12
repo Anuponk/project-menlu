@@ -90,6 +90,9 @@ try{
  // Switch open: guest session, empty shadow profile, receipt, then the ranking run.
  await winAsGuest(true);
  await until(`window.__guestCalls.some(c=>c.name==='lumen_ranking_finish')`,'guest ranking finish');
+ // #1316: the result screen shows at once and may ask for the ranking while the receipt is
+ // still on its way; the win leaves the queue when the server has answered the receipt.
+ await until(`localStorage.getItem('lumenGuestVictoriesV1')===null`,'the receipt is acknowledged');
  const opened=await evaluate(`({clients:window.__clients,signIns:window.__anonymousSignIns,calls:window.__guestCalls,main:window.__mainCalls,
   ticket:JSON.parse(localStorage.getItem('lumenGuestMergeV1')||'null'),queue:localStorage.getItem('lumenGuestVictoriesV1')})`);
  const guestClient=opened.clients.find(c=>c.guest);
