@@ -1214,7 +1214,7 @@ screen on every device, the winding path, the height tiers and the position memo
   arrows, then on one line the sheet **named in words** (« Fiche astronomique », or
   « Fiche et légende » for an invented constellation of chapters III to X; never an icon
   alone, which the owner did not find on 12/12) and the two counters, which stack on
-  two lines under 390 px wide; then the filter, « Maîtrise ⓘ » and the quest path. An
+  two lines under 410 px wide; then the filter, « Maîtrise ⓘ » and the quest path. An
   imaginary constellation of chapter II has no sheet (#1175). The arrows and a horizontal swipe step the constellations of the
   adventure shown and stop at its ends (no wrap, no other adventure). « Carte » lists
   the constellations of the adventure to go straight to one of them; it never opens a

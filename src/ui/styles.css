@@ -3139,7 +3139,7 @@ g[data-figure="expansion"] .sky-star.principal{fill:#ffe3a1}
 #v2Sky .v2-count-mastered::before{content:"\00b7";margin-inline:.6em;color:var(--v2-soft)}
 #v2Sky[data-mode="compact"] .v2-detail-fact + .v2-detail-total{flex:0 1 auto;width:auto;margin-inline-start:auto;justify-content:flex-end;text-align:end}
 /* A narrow phone stacks the two counters so the sheet keeps its name on the same line. */
-@media (max-width:389px){
+@media (max-width:409px){
   #v2Sky[data-mode="compact"] .v2-detail-fact + .v2-detail-total{flex-direction:column;align-items:flex-end;justify-content:center;gap:0;line-height:1.25}
   #v2Sky .v2-detail-fact + .v2-detail-total .v2-count-mastered::before{content:none}
 }
