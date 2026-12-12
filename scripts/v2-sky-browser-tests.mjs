@@ -1959,10 +1959,11 @@ try {
     await capture('progress-360');
     // No scrolling by construction: a short phone sheds secondary content by tiers
     // (lower tiles and no legend under 700 px, labels and a bare band under 600 px).
+    // The sheet stays named in words beside the counters (an icon alone was missed).
     const tier = () =>
       evaluate(`JSON.stringify({over:v2Sky.scrollHeight-v2Sky.clientHeight,legend:!!v2Sky.querySelector('.v2-quest-legend')?.getClientRects().length,
         figures:[...v2Sky.querySelectorAll('.v2-compact-slide .v2-card-figure')].some(e=>e.getClientRects().length),
-        ranking:!!v2Sky.querySelector('.v2-constellation-ranking')?.getClientRects().length,fact:!!v2Sky.querySelector('.v2-constellation-tools .constellation-fact-button')?.getClientRects().length,
+        ranking:!!v2Sky.querySelector('.v2-constellation-ranking')?.getClientRects().length,fact:(l=>!!l&&l.getBoundingClientRect().width>40&&l.getBoundingClientRect().right<=v2Sky.getBoundingClientRect().right)(v2Sky.querySelector('.v2-detail-meta .constellation-fact-button .v2-detail-fact-label')),
         rows:v2Sky.querySelectorAll('.v2-quest-row').length,parts:[...v2Sky.children].map(e=>e.className.split(' ')[0]+':'+Math.round(e.getBoundingClientRect().height))})`).then(JSON.parse);
     await sleep(250);
     const tight = await tier();

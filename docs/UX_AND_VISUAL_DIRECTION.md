@@ -1210,9 +1210,12 @@ screen on every device, the winding path, the height tiers and the position memo
   numeral and the adventure's name. The name alone turns champagne once every quest of
   the adventure is mastered, and says so to assistive technologies; a locked adventure
   keeps its small padlock there (#1302). Then, named once: « Constellation n / N » with
-  « Carte » and the fact sheet, the constellation's name with **its own rank**, the
-  drawing between two arrows, the two counters, the filter, « Maîtrise ⓘ » and the
-  quest path. The arrows and a horizontal swipe step the constellations of the
+  « Carte », the constellation's name with **its own rank**, the drawing between two
+  arrows, then on one line the sheet **named in words** (« Fiche astronomique », or
+  « Fiche et légende » for an invented constellation of chapters III to X; never an icon
+  alone, which the owner did not find on 12/12) and the two counters, which stack on
+  two lines under 390 px wide; then the filter, « Maîtrise ⓘ » and the quest path. An
+  imaginary constellation of chapter II has no sheet (#1175). The arrows and a horizontal swipe step the constellations of the
   adventure shown and stop at its ends (no wrap, no other adventure). « Carte » lists
   the constellations of the adventure to go straight to one of them; it never opens a
   quest, and a constellation hidden by the filter cannot be chosen there.
