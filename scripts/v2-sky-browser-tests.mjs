@@ -1195,9 +1195,11 @@ try {
   results.push({ questRowActs: true });
   });
   await block("§11: Mon ciel links to the existing adventure board and scope controls.", async () => {
-  // §11: Mon ciel links to the existing adventure board and scope controls.
+  // §11 · #1315: the card of an adventure links to the existing adventure board and its
+  // scope controls.
   await open({ width: 360, height: 640 });
-  await evaluate(`document.querySelector('.v2-sky-ranking').click()`);
+  await monCiel.showChapters(80);
+  await evaluate(`document.querySelector('.v2-adventure-card[data-current=true] .v2-adventure-ranking').click()`);
   await sleep(200);
   const ranking = await evaluate(
     `({open:!document.getElementById('v2Competition').hidden,tab:document.querySelector('#v2Nav [aria-current]')?.dataset.v2Tab,friends:!!document.querySelector('#v2Competition .is-scope button:last-child:not(:disabled)'),nav:!document.getElementById('v2Nav').hidden})`,
@@ -1291,7 +1293,8 @@ try {
   results.push({ game: true });
   });
   await block("D45: swipes act like the arrows (constellation in the detail, adventure on the overview).", async () => {
-  // D45: swipes act like the arrows (constellation in the detail, adventure on the overview).
+  // D45 · #1315: swipes act like the arrows, from one constellation to the next inside the
+  // adventure shown. An adventure is changed on « Chapitres et aventures » only.
   await open({ width: 390, height: 844 });
   const swipe = (x0, x1) =>
     evaluate(`(()=>{const el=document.getElementById('v2Sky'),r=el.getBoundingClientRect(),y=r.top+r.height/2;
@@ -1308,31 +1311,38 @@ try {
   await sleep(150);
   assert.equal(await page(), before, 'a right swipe comes back');
   await sleep(450); // past the click that ends a swipe
-  // #1255: the detail swipes through one continuous sky; past the last constellation of
-  // the adventure comes the next adventure, shown in place (with its strip) when locked.
-  let inline = false;
-  for (let i = 0; i < 40 && !inline; i++) {
+  // Past the last constellation of the adventure nothing moves: no other adventure, no
+  // locked one, no shop.
+  const adventure = await monCiel.adventure();
+  let last = await page();
+  for (let i = 0; i < 14; i++) {
     await swipe(320, 80);
     await sleep(150);
-    const s = await state();
-    assert.equal(s.notice, false, '#1240: swiping never redirects to the shop');
-    inline = s.inline;
+    const now = await page();
+    if (now === last) break;
+    last = now;
   }
-  assert.equal(
-    inline,
-    true,
-    'swiping across adventures reaches the locked one, shown with its strip',
-  );
-  // On the overview, a swipe steps the adventure, as the banner's arrows do.
-  const lockedTitle = await evaluate("v2Sky.querySelector('.v2-sky-adventure').textContent");
+  assert.match(last, /(\d+) \/ \1$/, 'the last constellation of the adventure: ' + last);
   await sleep(450);
+  await swipe(320, 80);
+  await sleep(150);
+  let s = await state();
+  assert.deepEqual(
+    [await page(), await monCiel.adventure(), s.notice, s.inline, s.locked],
+    [last, adventure, false, false, false],
+    'a swipe never leaves the adventure',
+  );
+  // On « Chapitres et aventures » a swipe changes nothing.
+  await sleep(450);
+  await monCiel.showChapters(80);
+  const listed = () =>
+    evaluate("v2Sky.dataset.view+':'+v2Sky.querySelector('.v2-chapter-row[data-open=true]')?.dataset.chapter+':'+v2Sky.querySelector('.v2-adventure-card[data-current=true]')?.dataset.adventure");
+  const list = await listed();
+  await swipe(320, 80);
+  await sleep(150);
   await swipe(80, 320);
   await sleep(150);
-  assert.notEqual(
-    await evaluate("v2Sky.querySelector('.v2-sky-adventure').textContent"),
-    lockedTitle,
-    'the overview swipes back to the previous adventure',
-  );
+  assert.equal(await listed(), list);
   assert.equal((await state()).notice, false);
   results.push({ swipe: true });
   });
@@ -1433,9 +1443,9 @@ try {
       'one hint at a time, badges first in the detail',
     );
     assert.equal(
-      await evaluate(`!!document.querySelector('.v2-hint-badges').closest('.v2-detail-tools')`),
+      await evaluate(`!!document.querySelector('.v2-hint-badges').closest('.v2-detail-subline')?.querySelector('.v2-detail-badges')`),
       true,
-      'anchored under « Badges ⓘ »',
+      'anchored under « Maîtrise ⓘ »',
     );
     assert.equal(
       await evaluate(
@@ -1479,6 +1489,18 @@ try {
     await monCiel.firstConstellation();
     await monCiel.stepConstellation(1);
     await sleep(200);
+    // #1318: « Résolue » / « Maîtrisée » are told apart without colour, by a sign and a
+    // word; the badge dots show with the badge detail, opened here.
+    const marks = await evaluate(`[...document.querySelectorAll('#v2Sky .v2-quest-row[data-state=solved]')].map(r=>({mark:r.dataset.mark,
+      sign:r.querySelector('.v2-quest-status').textContent,label:r.getAttribute('aria-label'),dots:getComputedStyle(r.querySelector('.v2-quest-badges')).display}))`);
+    assert(marks.length > 0, 'solved quests in the sample');
+    for (const m of marks) {
+      assert.equal(m.sign, m.mark === 'mastered' ? '✦' : '✓', 'a sign of its own for each state');
+      assert.match(m.label, m.mark === 'mastered' ? /, Maîtrisée,/ : /, Résolue,/, 'the state is named');
+      assert.equal(m.dots, 'none', 'no badge dot in the foreground');
+    }
+    await evaluate("v2Sky.querySelector('.v2-detail-total').click()");
+    await sleep(100);
     const badges =
       await evaluate(`(()=>{const rows=[...document.querySelectorAll('#v2Sky .v2-quest-row')];
       const lum=c=>{const [r,g,b]=c.match(/\\d+(\\.\\d+)?/g).map(Number);return .2126*r+.7152*g+.0722*b};
@@ -1539,12 +1561,13 @@ try {
         JSON.parse,
       );
     assert.equal(await evaluate("v2Sky.querySelectorAll('.v2-quest-row.is-mastered').length"), 10);
+    // #1318: a mastered quest wears its sign in the foreground, not a row of badge dots.
     assert.equal(
       await evaluate(
-        "[...v2Sky.querySelectorAll('.v2-quest-row[data-state=solved] .v2-quest-status')].every(e=>!e.textContent&&getComputedStyle(e).display==='none')",
+        "[...v2Sky.querySelectorAll('.v2-quest-row[data-state=solved]')].every(r=>r.dataset.mark==='mastered'&&r.querySelector('.v2-quest-status').textContent==='✦'&&getComputedStyle(r.querySelector('.v2-quest-status')).display!=='none')",
       ),
       true,
-      'completed quest circles have no small check',
+      'every mastered quest shows its sign',
     );
     let d = await detail();
     const timed = canonicalQuestList().find(
@@ -1629,14 +1652,24 @@ try {
         page: d.page.replace(/\d+(?= \/)/, (n) => String(+n + 1)),
       },
     );
-    // #1240: at the end of the adventure, the next (locked) adventure opens in place as
-    // an adventure page with its strip (its quests padlocked, never the shop dialog).
+    // #1315: the arrows end with the adventure. #1240: the next (locked) adventure opens in
+    // place from its card, with its strip (its quests padlocked, never the shop dialog).
+    for (let i = 0; i < 12; i++) {
+      const moved = await evaluate(
+        `(()=>{const next=document.querySelector('#v2Sky [data-v2-constellation-step="1"]:not(:disabled)');next?.click();return !!next})()`,
+      );
+      if (!moved) break;
+      await sleep(80);
+    }
+    assert.deepEqual(
+      await evaluate(`({notice:document.getElementById('adventureNotice').hidden,inline:!!document.querySelector('#v2Sky .v2-premium-banner'),
+        end:/(\\d+) \\/ \\1$/.test(document.querySelector('#v2Sky .v2-compact-carousel h3').textContent)})`),
+      { notice: true, inline: false, end: true },
+      'the arrows stop on the last constellation of the adventure',
+    );
     let inline = false;
     for (let i = 0; i < 10 && !inline; i++) {
-      await evaluate(
-        `document.querySelector('#v2Sky [data-v2-constellation-step="1"]:not(:disabled)')?.click()`,
-      );
-      await sleep(120);
+      if (!(await monCiel.stepAdventure(1, 150))) break;
       assert.equal(await evaluate(`document.getElementById('adventureNotice').hidden`), true);
       inline = await evaluate(`!!document.querySelector('#v2Sky .v2-premium-banner')`);
     }
