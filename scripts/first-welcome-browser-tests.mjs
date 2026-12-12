@@ -87,7 +87,7 @@ try{
  assert.equal(await evaluate("document.getElementById('performanceLegend').getAttribute('aria-label')"),'Read the detailed badge rules');
  await evaluate("document.getElementById('performanceLegend').click()");
  assert.equal(await evaluate("document.getElementById('badgeRulesModal').hidden"),false);
- assert.equal(await evaluate("document.getElementById('badgeRulesTitle').textContent"),'How do I earn badges?');
+ assert.equal(await evaluate("document.getElementById('badgeRulesTitle').textContent"),'Mastery conditions');
  assert.match(await evaluate("document.querySelector('.badge-rule.mastery p').textContent"),/same qualifying attempt/);
  await evaluate("document.getElementById('closeBadgeRules').click()");
  await evaluate("document.getElementById('closeMap').click();document.getElementById('accountAuthSwitch').click()");
