@@ -5237,6 +5237,7 @@ function closeEndgameToSky(focus=true){
 }
 
 function hideSuccess(){
+ clearWinStar();
  rankingView.clear();
  const record=document.getElementById('successRecord');if(record){record.hidden=true;record.textContent='';record.classList.remove('personal-record-new')}
  let o=document.getElementById("successOverlay");
@@ -5614,7 +5615,7 @@ async function celebrateCanonicalSuccess(){
  refreshJourney();
  if(!celestialPending&&!upgradeInPlace)launchWinStar(committed.newlyCompleted?1:0);
  const reveal=()=>{if(canonicalActiveQuest?.id===q.id&&celebrated)showSkyReveal(null,null,{quest:q,newlyCompleted:committed.newlyCompleted})};
- if(committed.newlyCompleted&&!celestialPending&&!upgradeInPlace)setTimeout(reveal,2250);else reveal();
+ reveal(); // #1316: at once; the new star is born on the result screen.
  }finally{clearTimeout(slowVictoryTimer);if(canonicalVictoryInFlight===capture)canonicalVictoryInFlight=null;if(pendingVictoryView)canonicalRecovery.schedule();}
 }
 
@@ -5810,13 +5811,22 @@ async function celebrateSuccess(){
  configureSuccessFeedback(questPassed);
  const skyEarnedAfter=skyStarsEarned(),crossedConstellation=firstCompletion&&(()=>{let total=0;for(const cs of CONSTELLATIONS){total+=cs.count;if(skyEarnedBefore<total&&skyEarnedAfter>=total)return true}return false})();
  const checkpoint=firstCompletion&&!crossedConstellation?constellationCheckpoint(skyEarnedBefore,skyEarnedAfter):null;
- const revealDelay=!celestialPending&&!generatedQuest&&earnedThisRun>0&&!upgradeInPlace?2250:0;
+ const revealDelay=0; // #1316: « Quête suivante » never waits for a star animation.
  const revealQuest=canonicalQuestForLegacy(levelIndex),revealCampaign=revealQuest?{quest:revealQuest,newlyCompleted:firstCompletion}:null;
  if(firstCompletion&&earnedThisRun>0&&!generatedQuest){document.getElementById("successOverlay").classList.remove("show");setTimeout(()=>{showSkyReveal(skyEarnedBefore,checkpoint,revealCampaign)},revealDelay)}else if(questPassed||crossedConstellation||checkpoint){document.getElementById("successOverlay").classList.remove("show");setTimeout(()=>{showSkyReveal(skyEarnedBefore,checkpoint,revealCampaign)},revealDelay)}else setTimeout(()=>showSkyReveal(skyEarnedBefore,null,revealCampaign),revealDelay);
 
  // #682: the shared celebration now plays inside the final victory surface.
 }
 
+// #1316: the grid announces what was actually achieved. « Constellation complète » is
+// reserved for the win that solves the last missing quest of its constellation.
+function solvedBoardMessage(){
+ if(socialChallenge)return t('board.gridSolved');
+ const quest=learningReplayActive()?null:canonicalActiveQuest??canonicalQuestForLegacy(levelIndex);
+ const scope=quest?canonicalConstellationQuests(quest.constellationId):[];
+ const closes=scope.length>0&&!questIsCompleted(lumenProgress,quest.id)&&scope.every(q=>q.id===quest.id||questIsCompleted(lumenProgress,q.id));
+ return t(closes?'board.constellationComplete':'board.questSolved');
+}
 function haptic(pattern){try{if("vibrate" in navigator)navigator.vibrate(pattern)}catch(_){}}
 const {audioContext,tone,guardianSound,errorSound,halfSound,victorySound,starArrivalSound,constellationSound,chapterOpeningSound,chapterPopSound,chapterCompleteSound,chapterAbyssSound,updateSoundToggle,setSoundEnabled,toggle:toggleSound,enabled:soundOn}=createSound({onChange:()=>v2Shell.render(),label:enabled=>t(enabled?"app.mute":"app.unmute")});
 let halfRewardShown=false,lastPlacedCount=0,rewardToastTimer=null;
@@ -5847,8 +5857,20 @@ function rewardProgressPulse(q,{mutation=false}={}){
  if(q>=threshold)halfRewardShown=true;
  lastPlacedCount=q;updateLiveReward(q);
 }
+let winStarArrival=null;
+// #1316: a confirmed win shows its result at once, and the new star is born on that
+// screen while « Quête suivante » is already usable. Only the sounds are played here.
+// The flight is kept for a win still awaiting the server (pending), as before.
 function launchWinStar(stars,{pending=false}={}){
- if(stars<=0)return;victorySound();setTimeout(starArrivalSound,1900);const x=document.createElement("div");x.className="win-flight";x.textContent=stars>1?"★ +"+stars:"★";document.body.appendChild(x);if(!pending)showRewardToast(stars>1?"+"+stars+" étoiles gagnées":"Étoile gagnée");setTimeout(()=>x.remove(),2550);
+ if(stars<=0)return;clearWinStar();victorySound();
+ winStarArrival=setTimeout(()=>{winStarArrival=null;starArrivalSound()},pending?1900:900);
+ if(!pending||globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
+ const x=document.createElement("div");x.className="win-flight";x.textContent=stars>1?"★ +"+stars:"★";document.body.appendChild(x);setTimeout(()=>x.remove(),2550);
+}
+// Leaving the result ends what is left of it: no late star or sound on the next quest.
+function clearWinStar(){
+ clearTimeout(winStarArrival);winStarArrival=null;
+ document.querySelectorAll('.win-flight').forEach(node=>node.remove());
 }
 let dragCross=null,dragCrossSuppressClick=false;
 function longPressGuardianAllowed(cell){
@@ -6073,7 +6095,7 @@ function render(){
    // Manual/automatic exclusion marks must never make a correct completed board fail.
    const {placed,rows,cols,regs,nonTouching,conflicts}=validateGuardians();
    if(placed.length===n&&rows.size===n&&cols.size===n&&regs.size===n&&nonTouching){
-     msg.textContent="Constellation complète.";
+     msg.textContent=solvedBoardMessage();
      freezeVictoryClock();
      celebrateSuccess();
    }else if(placed.length===n){
@@ -7555,6 +7577,7 @@ function showSkyReveal(beforeEarned=null,checkpoint=null,canonical=null){
  }
 }
 function closeUnifiedSkyReveal(){
+ clearWinStar();
  victoryPresentation.clear();
  victoryCelebration.clear();victoryFacts=null;
  celestialCelebration.clear();

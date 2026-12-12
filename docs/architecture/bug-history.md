@@ -443,3 +443,18 @@ fiche de sa constellation, elle n'apparaissait que si le joueur y retournait lui
 Correctif : la relecture lit la cible de l'aide (`currentSkyGuide`) et positionne Mon
 ciel sur sa constellation (`v2-sky.js::showConstellation`), puis donne le focus au vrai
 bouton. Navigation seule : aucune grille ouverte, aucune tentative créée.
+
+
+## #1316 — Le résultat d'une première victoire attendait 2,25 s et la grille annonçait « Constellation complète. » (12/12/2026)
+
+Symptôme (audit invité, Grande Ourse Q1) : l'étoile s'allume, mais le récapitulatif et
+« Quête suivante » n'arrivent qu'ensuite ; la grille écrit « Constellation complète. »
+à 1/10. Mesuré en Chrome local avant correctif : message à ≈ 0,1 s, bouton utilisable à
+≈ 2,4 s. Causes : `celebrateSuccess` et `celebrateCanonicalSuccess` différaient
+`showSkyReveal` de 2 250 ms pour laisser voler l'étoile (`launchWinStar`) ; le message
+de la grille était une chaîne française en dur, héritée de l'époque où une grille
+s'appelait une constellation. Correctif : résultat affiché aussitôt (≈ 0,2 s), étoile
+révélée sur l'écran de résultat, sons conservés et arrêtés quand on quitte le résultat
+(`clearWinStar`) ; message localisé `board.questSolved`, `board.constellationComplete`
+(dernière quête manquante seulement) et `board.gridSolved` (défi). Aucune règle,
+récompense ou sauvegarde modifiée.

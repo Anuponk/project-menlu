@@ -39,7 +39,7 @@ test('editing a solved board again resumes the live clock',()=>{
 });
 
 test('wiring: freeze happens at local detection, before any save; new grids reset it',()=>{
- assert.match(source,/msg\.textContent="Constellation complète\.";\s*freezeVictoryClock\(\);\s*celebrateSuccess\(\);/);
+ assert.match(source,/msg\.textContent=solvedBoardMessage\(\);\s*freezeVictoryClock\(\);\s*celebrateSuccess\(\);/);
  assert.match(source,/formatDuration\(victoryClockFreeze\?victoryClockFreeze\.official:/);
  assert.match(source,/drawLevels\(\);victoryClockFreeze=null;clearInterval\(timer\);timer=setInterval\(clock,100\);/);
  assert.match(source,/if\(victoryClockFreeze&&q!==n&&!celebrated&&!pendingVictoryView\)thawVictoryClock\(\);/);
