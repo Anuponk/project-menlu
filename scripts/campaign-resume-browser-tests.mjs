@@ -261,6 +261,8 @@ try{
   const card=await evaluate(`(()=>{const c=document.querySelector(${JSON.stringify(v2Card(next.constellationId))});return {state:c.dataset.state,stars:c.querySelectorAll('.sky-star').length,lit:c.querySelectorAll('.sky-star.on').length,lines:c.querySelectorAll('.sky-line').length,litLines:c.querySelectorAll('.sky-line.on').length}})()`);
   assert.equal(card.state,'complete','A completed canonical-only constellation is complete');
   assert(card.stars>0);assert.equal(card.lit,card.stars);assert.equal(card.litLines,card.lines);
+  // #1315: Mon ciel shows one constellation at a time; the other one is shown on request.
+  assert.equal(await openV2Constellation(evaluate,{constellationId:partialGroup[0].constellationId}),'detail');
   const partial=await evaluate(`document.querySelector(${JSON.stringify(v2Card(partialGroup[0].constellationId))}).dataset.state`);
   assert.equal(partial,'active','A partly completed canonical-only constellation is in progress');
   await evaluate('lumenDiagnostics.refreshSky()');await playTab();
