@@ -1142,8 +1142,8 @@ export function createV2Sky({
     const next = neighbourConstellation(all, current.id, 1, constellationVisible);
     const slide = slideModel(current, owner);
     const name = displayName(current);
-    // #1315: one constellation, named once: its place, its sheet, its name with its own
-    // ranking, its drawing between the two arrows, its two counters.
+    // #1315: one constellation, named once: its place, its name with its own ranking, its
+    // drawing between the two arrows, then its sheet and its two counters.
     const heading = constellationHeading(
       t('v2.constellationPage', { position: position + 1, total: owner.constellations.length }),
     );
@@ -1156,12 +1156,12 @@ export function createV2Sky({
       // #1266: an invented constellation has a card and a legend, not an astronomy sheet.
       const sheet = t(fact.dataset.sheet === 'story' ? 'v2.storySheet' : 'v2.factSheet');
       // The button keeps the accessible name its own component gave it (it names the
-      // constellation); the short label only says which kind of sheet it is.
+      // constellation); the label, in words, says which kind of sheet it is: an icon
+      // alone was not found.
       fact.replaceChildren(book, el('span', 'v2-detail-fact-label', sheet));
     }
     const tools = el('div', 'v2-constellation-tools');
     if ((owner.constellations?.length ?? 0) > 1) tools.append(mapButton(owner, current));
-    if (fact) tools.append(fact);
     if (tools.childElementCount) heading.append(tools);
     const hero = el('div', 'v2-detail-hero');
     hero.dataset.state = slide.state;
@@ -1205,7 +1205,10 @@ export function createV2Sky({
     });
     slides.append(button);
     rail.append(arrow(-1, previous), slides, arrow(1, next));
-    hero.append(titleLine, rail, countersButton(current, slide.scope, model.scope));
+    // The sheet sits under the drawing, before the counters, as on the validated mockup.
+    const meta = countersButton(current, slide.scope, model.scope);
+    if (fact) meta.prepend(fact);
+    hero.append(titleLine, rail, meta);
     carousel.append(heading, hero);
     // #1240: a locked adventure keeps the same constellation and quests as an open one;
     // its quests are padlocked and the Premium banner above stays the only way in.

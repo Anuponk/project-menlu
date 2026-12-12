@@ -3112,9 +3112,9 @@ g[data-figure="expansion"] .sky-star.principal{fill:#ffe3a1}
 #v2Sky[data-mode="compact"] > .v2-compact-carousel{display:flex;flex-direction:column;flex:1 1 auto;margin:6px 0;padding:8px 10px 2px;border:1px solid var(--v2-line);border-radius:16px;background:radial-gradient(ellipse at 50% 58%,#1f447a66,transparent 68%),linear-gradient(160deg,#122849,#0a1c38)}
 #v2Sky[data-mode="compact"] .v2-sky-constellation-heading{min-height:28px;flex:none}
 #v2Sky[data-mode="compact"] .v2-sky-constellation-heading h3{margin:0;color:var(--v2-soft);font-size:.64rem;font-weight:700;letter-spacing:.1em;line-height:1.2;text-transform:uppercase}
-#v2Sky[data-mode="compact"] .v2-detail-fact{position:static;display:inline-flex;align-items:center;justify-content:center;flex:none;width:44px;height:36px;min-height:0;margin:-4px -2px 0 0;padding:0;border:1px solid #4a6aa0;border-radius:10px;background:#16305a;color:var(--v2-ink);font-size:0}
-#v2Sky[data-mode="compact"] .v2-detail-fact .v2-icon{width:1.25rem;height:1.25rem;flex:none}
-#v2Sky .v2-detail-fact-label{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* The sheet is named in words under the drawing, beside the counters. */
+#v2Sky[data-mode="compact"] .v2-detail-fact{position:static;display:inline-flex;align-items:center;justify-content:flex-start;gap:6px;flex:none;width:auto;height:auto;min-height:40px;margin:0;padding:0 8px 0 2px;border:0;border-radius:8px;background:none;color:var(--v2-cyan);font:inherit;font-size:.74rem;font-weight:750;line-height:1.2;white-space:nowrap;cursor:pointer}
+#v2Sky[data-mode="compact"] .v2-detail-fact .v2-icon{width:1.1rem;height:1.1rem;flex:none}
 #v2Sky[data-mode="compact"] .v2-detail-hero{position:relative;display:flex;flex-direction:column;flex:1 1 auto}
 #v2Sky .v2-constellation-title{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;flex:none}
 #v2Sky[data-mode="compact"] .v2-detail-name{flex:1 1 auto;min-width:0;margin:0;color:#fff;font-size:1.42rem;font-weight:850;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -3134,9 +3134,15 @@ g[data-figure="expansion"] .sky-star.principal{fill:#ffe3a1}
 #v2Sky .v2-compact-slide .sky-star.on.is-mastered{fill:#ecdcb8;filter:none}
 #v2Sky .v2-compact-slide .quest-secondary-star.on.is-mastered{fill:#ecdcb8;stroke:var(--v2-champagne);filter:none}
 #v2Sky .v2-compact-slide g[data-figure="expansion"]:has(.is-mastered){filter:none}
-#v2Sky[data-mode="compact"] .v2-detail-meta{position:relative;display:flex;flex:none;margin-top:2px;border-top:1px solid #29426e}
+#v2Sky[data-mode="compact"] .v2-detail-meta{position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;column-gap:8px;flex:none;margin-top:2px;border-top:1px solid #29426e}
 #v2Sky[data-mode="compact"] .v2-detail-total{display:flex;align-items:center;gap:0 6px;width:100%;min-height:40px;padding:0 2px;border:0;border-radius:8px;background:none;color:var(--v2-ink);font:inherit;font-size:.74rem;font-weight:750;font-variant-numeric:tabular-nums;text-align:start}
 #v2Sky .v2-count-mastered::before{content:"\00b7";margin-inline:.6em;color:var(--v2-soft)}
+#v2Sky[data-mode="compact"] .v2-detail-fact + .v2-detail-total{flex:0 1 auto;width:auto;margin-inline-start:auto;justify-content:flex-end;text-align:end}
+/* A narrow phone stacks the two counters so the sheet keeps its name on the same line. */
+@media (max-width:409px){
+  #v2Sky[data-mode="compact"] .v2-detail-fact + .v2-detail-total{flex-direction:column;align-items:flex-end;justify-content:center;gap:0;line-height:1.25}
+  #v2Sky .v2-detail-fact + .v2-detail-total .v2-count-mastered::before{content:none}
+}
 #v2Sky .v2-detail-hero[data-state="mastered"] .v2-count-mastered{color:var(--v2-champagne)}
 #v2Sky .v2-badge-breakdown{inset:auto 0 100% 0;width:auto;z-index:3;display:grid;gap:4px}
 #v2Sky .v2-badge-breakdown[hidden]{display:none}
@@ -3202,7 +3208,7 @@ g[data-figure="expansion"] .sky-star.principal{fill:#ffe3a1}
   #v2Sky[data-mode="compact"] .v2-detail-name{font-size:1.14rem}
   #v2Sky[data-mode="compact"] .v2-detail-name.is-long{font-size:1rem}
   #v2Sky[data-mode="compact"]{--v2-trace-min:4rem}
-  #v2Sky[data-mode="compact"] .v2-detail-total{min-height:34px}
+  #v2Sky[data-mode="compact"] :is(.v2-detail-total,.v2-detail-fact){min-height:34px}
   #v2Sky[data-mode="compact"] > .v2-compact-panel{padding:0 8px 6px}
   #v2Sky .v2-detail-subline{min-height:26px}
   #v2Sky[data-mode="compact"] .v2-quest-journey{padding:6px 0 0}
