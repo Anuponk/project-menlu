@@ -982,7 +982,7 @@ try {
     assert.equal(s.map, true, 'D6: V2 arrives in Mon ciel');
     assert.equal(s.sky && !s.v1 && !s.detail, true, 'the V2 overview replaces the V1 pages');
     const expected = s.cards;
-    assert(s.cards >= 2 && s.rows >= 1, 'the carousel and the quests of its constellation share the screen');
+    assert(s.cards === 1 && s.rows >= 1, 'one constellation and its quests share the screen');
     assert.equal(
       await evaluate(
         `[...document.querySelectorAll('.v2-compact-slide strong')].every(e=>getComputedStyle(e).whiteSpace!=='nowrap'&&e.scrollWidth<=e.clientWidth+1)`,
@@ -990,10 +990,9 @@ try {
       true,
       'long constellation names can wrap without clipping',
     );
-    assert(
-      s.percents.every((p) => /^\d{1,3} %$/.test(p)),
-      'every card shows its percentage: ' + s.percents,
-    );
+    // #1318: no percentage mixing quests and badges on the constellation.
+    assert.deepEqual(s.percents, []);
+    assert.equal(await evaluate("/%/.test(v2Sky.textContent)"), false);
     assert(s.states.includes('active') || s.states.includes('complete'), 'progress is reflected');
     await evaluate(`document.querySelector('#v2Sky .v2-sky-filter').click()`);
     assert.equal(
@@ -1026,7 +1025,7 @@ try {
       const again=document.querySelector('#v2Sky .v2-quest-row[data-state="locked"]');const r=document.getElementById(again.getAttribute('aria-controls'));return r&&!r.hidden&&r.textContent.trim().length>0})()`);
     assert.notEqual(reason, false, 'a locked quest explains its prerequisite');
     // #1101: rows are numbered 1–10 within the constellation, without prefix; every quest
-    // is listed by default (« À compléter » offered, inactive) and the fact sheet keeps its name.
+    // is listed by default (« À maîtriser » offered, inactive) and the fact sheet keeps its name.
     const rows = await evaluate(
       `JSON.stringify({numbers:[...document.querySelectorAll('#v2Sky .v2-quest-number')].map(e=>e.textContent),
         filter:document.querySelector('#v2Sky .v2-sky-filter')?.getAttribute('aria-pressed')??null,fact:document.querySelector('#v2Sky .v2-detail-fact')?.textContent.trim()??null,
@@ -1037,7 +1036,7 @@ try {
       rows.numbers.map((_, i) => String(i + 1)),
       'quests numbered from 1 without prefix',
     );
-    assert.equal(rows.filter, 'false', '« À compléter » is offered and inactive by default');
+    assert.equal(rows.filter, 'false', '« À maîtriser » is offered and inactive by default');
     assert.equal(rows.numbers.length, s.rows, 'every quest is listed');
     if (rows.fact !== null) assert.match(rows.fact, /Fiche astronomique$/);
     assert(
@@ -1055,26 +1054,18 @@ try {
       singleScreen: s.mode === 'compact',
     });
   }
-  // #1240 (was D18): stepping to a locked adventure shows it in place, banner and
-  // constellations kept, its compact offer under the banner; no shop dialog. Touching
-  // a locked constellation brings the offer forward; the next arrow keeps browsing.
+  // #1240 (was D18) · #1315: the card of a locked adventure shows it in place, its line and
+  // its constellations kept, its compact offer under the line; no shop dialog. Touching
+  // a locked constellation brings the offer forward.
   let locked = null;
   for (let i = 0; i < 12 && !locked; i++) {
-    // At the end of the sky the arrow only opens the chapter list: closed again, stop.
-    const moved = await evaluate(
-      `(()=>{const next=document.querySelector('#v2Sky [data-v2-step="1"]');if(!next||next.disabled)return false;
-      const before=v2Sky.querySelector('.v2-sky-summary').dataset.adventure;next.click();
-      if(v2Sky.querySelector('.v2-sky-summary').dataset.adventure!==before)return true;
-      if(!document.getElementById('v2ChapterMenu').hidden)document.getElementById('v2ChapterButton').click();return false})()`,
-    );
-    if (!moved) break;
-    await sleep(150);
+    if (!(await monCiel.stepAdventure(1, 150))) break;
     const s = await state();
     assert.equal(s.notice, false, 'never a shop dialog while browsing adventures');
     if (s.locked) locked = s;
   }
   assert.ok(locked, 'a locked adventure is reached');
-  assert.equal(locked.inline, true, 'its « Découvrir Premium » strip sits under the banner');
+  assert.equal(locked.inline, true, 'its « Découvrir Premium » strip sits under the line of the chapter');
   assert.ok(locked.cards > 0, 'its constellations stay visible');
   const touched =
     await evaluate(`(()=>{const card=document.querySelector('#v2Sky .v2-compact-slide[aria-current=true]');card?.click();
@@ -1101,65 +1092,68 @@ try {
   });
   await block("#1302: a small padlock beside the name of a locked adventure, none on an open one.", async () => {
   // Owner's test (11 December 2026, Pixel): a locked adventure padlocks its constellations
-  // and quests, and now says so in its banner too. The padlock is a state read by screen
-  // readers, never a button nor a way to the shop, and it takes no room: the name and the
-  // arrows stay where they are. Narrow, standard portrait and wide screen.
-  const banner = () =>
-    evaluate(`(()=>{const head=v2Sky.querySelector('.v2-sky-head'),title=head.querySelector('.v2-sky-adventure'),lock=title.querySelector('.v2-sky-lock');
-      const box=e=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.width,r.height].map(n=>Math.round(n*10)/10)};
-      const name=()=>{const range=document.createRange();range.selectNodeContents(title.firstChild);return box(range)};
-      const measure=()=>({name:name(),title:box(title).slice(0,2),arrows:[...v2Sky.querySelectorAll('.v2-sky-summary [data-v2-step]')].map(box),summary:box(v2Sky.querySelector('.v2-sky-summary'))});
-      const out={adventure:v2Sky.querySelector('.v2-sky-summary').dataset.adventure,locked:v2Sky.dataset.locked==='true',locks:v2Sky.querySelectorAll('.v2-sky-summary .v2-sky-lock').length,heading:title.textContent};
+  // and quests, and says so beside its name too. #1315: the name now sits on the line at
+  // the top of Mon ciel and on the card of the adventure. The padlock is a state read by
+  // screen readers with the name, never a control of its own. Narrow, portrait and wide.
+  const line = () =>
+    evaluate(`(()=>{const back=v2Sky.querySelector('.v2-sky-back'),name=back.querySelector('.v2-sky-back-adventure'),lock=back.querySelector('.v2-sky-lock');
+      const out={adventure:back.dataset.adventure,locked:v2Sky.dataset.locked==='true',locks:back.querySelectorAll('.v2-sky-lock').length,label:back.getAttribute('aria-label'),name:name.textContent};
       if(!lock)return out;
-      const shown=measure();lock.style.display='none';const without=measure();lock.style.display='';
-      const r=lock.getBoundingClientRect(),s=v2Sky.querySelector('.v2-sky-summary').getBoundingClientRect(),n=name();
-      const hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
-      const steps=[...v2Sky.querySelectorAll('.v2-sky-summary [data-v2-step]')].map(e=>e.getBoundingClientRect());
-      lock.click();
-      return {...out,shown,without,tag:lock.tagName,role:lock.getAttribute('role'),label:lock.getAttribute('aria-label'),
-        focusable:lock.tabIndex>=0,interactive:!!lock.closest('button,a,[role=button],[tabindex]'),
-        size:[Math.round(r.width),Math.round(r.height)],inBanner:r.width>0&&r.left>=s.left&&r.right<=s.right&&r.top>=s.top&&r.bottom<=s.bottom,
-        afterName:r.left>=n[0]+n[2]-1,besideName:r.left-(n[0]+n[2])<=12&&r.top<n[1]+n[3]&&r.bottom>n[1],
-        clearOfArrows:steps.every(a=>r.right<=a.left||r.left>=a.right||r.bottom<=a.top||r.top>=a.bottom),
-        onTop:hit===lock||lock.contains(hit),glyph:getComputedStyle(lock,'::before').content,nameOnly:title.textContent===title.firstChild.textContent,notice:!document.getElementById('adventureNotice').hidden,
-        stillThere:v2Sky.querySelector('.v2-sky-summary').dataset.adventure===out.adventure}})()`);
+      const r=lock.getBoundingClientRect(),n=name.getBoundingClientRect(),b=back.getBoundingClientRect(),hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+      return {...out,tag:lock.tagName,hidden:lock.getAttribute('aria-hidden'),focusable:lock.tabIndex>=0,
+        size:[Math.round(r.width),Math.round(r.height)],inLine:r.width>0&&r.left>=b.left&&r.right<=b.right+1,
+        fits:b.right<=v2Sky.getBoundingClientRect().right+1,onTop:!!hit&&back.contains(hit),
+        afterName:r.left>=n.right-1,besideName:r.left-n.right<=12&&r.top<n.bottom&&r.bottom>n.top,
+        glyph:getComputedStyle(lock,'::before').content,nameOnly:!/\\uD83D\\uDD12/.test(name.textContent)}})()`);
+  const card = (id) =>
+    evaluate(`(()=>{const card=v2Sky.querySelector('.v2-adventure-card[data-adventure="${id}"]'),lock=card.querySelector('.v2-adventure-lock'),open=card.querySelector('.v2-adventure-open');
+      const r=lock?.getBoundingClientRect(),c=card.getBoundingClientRect();
+      return {state:card.dataset.state,current:card.dataset.current??null,locks:card.querySelectorAll('.v2-adventure-lock').length,hidden:lock?.getAttribute('aria-hidden')??null,
+        inside:!!r&&r.width>0&&r.left>=c.left&&r.right<=c.right&&r.top>=c.top&&r.bottom<=c.bottom,label:open.getAttribute('aria-label'),words:card.querySelector('.v2-adventure-state').textContent}})()`);
   for (const [width, height] of [
     [320, 568],
     [390, 844],
     [1280, 800],
   ]) {
     await open({ width, height });
-    let at = await banner();
+    let at = await line();
     assert.equal(at.locked, false, 'Mon ciel opens on an open adventure');
+    const home = at.adventure;
     let found = null;
     for (let i = 0; i < 12 && !found; i++) {
       assert.equal(at.locks, 0, width + ': no padlock on the open adventure ' + at.adventure);
       const moved = await monCiel.stepAdventure(1, 150);
       if (!moved) break;
-      const next = await banner();
+      const next = await line();
       if (next.adventure === at.adventure) break;
       at = next;
       if (at.locked) found = at;
     }
     assert.ok(found, width + ': a locked adventure is reached');
-    assert.equal(found.locks, 1, width + ': one padlock in the banner of the locked adventure');
-    assert.deepEqual(
-      [found.tag, found.role, found.label],
-      ['SPAN', 'img', 'Verrouillée'],
-      'an image named by its state, read with the adventure name',
-    );
-    assert.equal(found.focusable || found.interactive, false, 'the padlock is not a control');
-    assert.deepEqual([found.glyph, found.nameOnly], ['"🔒"', true], 'a padlock drawn by the style sheet: the heading text stays the name alone');
-    assert.deepEqual(found.shown, found.without, width + ': the padlock moves neither the name nor the arrows');
-    assert.equal(found.inBanner && found.onTop, true, width + ': the padlock is visible inside the banner');
+    assert.equal(found.locks, 1, width + ': one padlock on the line of the locked adventure');
+    assert.deepEqual([found.tag, found.hidden], ['SPAN', 'true'], 'a drawn sign, not read twice');
+    assert.match(found.label, /, Verrouillée(,|$)/, 'the state is read with the name of the line: ' + found.label);
+    assert.equal(found.focusable, false, 'the padlock is not a control of its own');
+    assert.deepEqual([found.glyph, found.nameOnly], ['"🔒"', true], 'a padlock drawn by the style sheet: the text stays the name alone');
+    assert.equal(found.inLine && found.onTop && found.fits, true, width + ': the padlock is visible on the line, inside the screen');
     assert.equal(found.afterName && found.besideName, true, width + ': right beside the name');
-    assert.equal(found.clearOfArrows, true, width + ': clear of the arrows');
     assert.ok(found.size[0] >= 9 && found.size[0] <= 22, width + ': a small padlock (' + found.size + ')');
-    assert.equal(found.notice, false, 'touching the padlock opens no shop');
-    assert.equal(found.stillThere, true, 'and goes nowhere');
+    // Its card: the same padlock, the state in words for a screen reader, and « Aventure
+    // actuelle » while it is the one Mon ciel shows. The open adventure has none.
+    await monCiel.showChapters(80);
+    const lockedCard = await card(found.adventure);
+    assert.deepEqual(
+      [lockedCard.state, lockedCard.current, lockedCard.locks, lockedCard.hidden, lockedCard.inside, lockedCard.words],
+      ['locked', 'true', 1, 'true', true, 'Aventure actuelle'],
+      width + ': the card of the locked adventure',
+    );
+    assert.match(lockedCard.label, /, Aventure actuelle, Verrouillée(,|$)/, lockedCard.label);
+    const openCard = await card(home);
+    assert.deepEqual([openCard.locks, openCard.current], [0, null], width + ': no padlock on the card of an open adventure');
+    assert.equal(await evaluate("!document.getElementById('adventureNotice').hidden"), false, 'no shop on the way');
     // Back on the open adventure: the padlock leaves with the locked state.
-    await monCiel.stepAdventure(-1, 150);
-    at = await banner();
+    assert.equal(await monCiel.openAdventure(home, 150), true);
+    at = await line();
     assert.deepEqual([at.locked, at.locks], [false, 0], width + ': back on an open adventure, no padlock');
   }
   // The state follows the language of the interface.
@@ -1168,12 +1162,12 @@ try {
     ['es', 'Bloqueada'],
   ]) {
     await open({ width: 390, height: 844, locale });
-    let at = await banner();
+    let at = await line();
     for (let i = 0; i < 12 && !at.locked; i++) {
       if (!(await monCiel.stepAdventure(1, 150))) break;
-      at = await banner();
+      at = await line();
     }
-    assert.equal(at.label, label, locale + ': the padlock is named in the language shown');
+    assert.ok(at.label.split(', ').includes(label), locale + ': the state is named in the language shown: ' + at.label);
   }
   results.push({ adventurePadlock: true });
   });
