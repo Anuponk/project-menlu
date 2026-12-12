@@ -579,7 +579,7 @@ try {
     });
   }
   });
-  await block("#1255: chapter selector and arrows across chapters (v2-sky-chapter-browser)", async () => {
+  await block("#1315: « Chapitres et aventures » across chapters (v2-sky-chapter-browser)", async () => {
   results.push(await verifySkyChapterNavigation({ open, send, evaluate, sleep }));
   });
   await block("#1101: choose the owned canonical frontier, including the final adventure.", async () => {
