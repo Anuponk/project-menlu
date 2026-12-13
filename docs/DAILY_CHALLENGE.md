@@ -382,7 +382,22 @@ le jour vu est mémorisé dans `lumenDailyMorningV1:<compte>`. Aucune migration.
 Même condition de ciel inactif que les bilans ; le lundi, le récap du matin passe
 avant le pop-up de clôture, qui suit sa fermeture. Tests : `daily-morning-tests.mjs`
 (planification, contenu FR/EN/ES, bandeau), `v2-morning-recap-browser-tests.mjs`
-(360 × 640 et 390 × 844, sans défilement). La recette sur appareil reste à faire.
+(360 × 640 et 390 × 844, sans défilement, puis le câblage réel du jeu). La recette
+sur appareil reste à faire.
+
+**Ciel inactif : seules les fenêtres affichées comptent (#1323).** Le 13 décembre
+2026, le récap du matin n'apparaissait plus sur le téléphone du propriétaire.
+Cause reproduite sur un profil de test (non constatée sur l'appareil lui-même) :
+quand la quête en attente sous Mon ciel porte un défi bonus, son invite
+« GO » (`#questStart`) reste sans attribut `hidden` ; la V2 la masque par le style.
+La condition de ciel inactif la comptait comme une fenêtre ouverte : ni le récap du
+matin ni la clôture du lundi ne pouvaient s'ouvrir tant que cette quête attendait,
+sur tout appareil. La condition ignore désormais une fenêtre qui n'est pas
+affichée. Une fenêtre réellement ouverte retient toujours le pop-up, sans aucune
+lecture ; il s'ouvre au retour suivant sur Mon ciel ou au premier plan. Test :
+`v2-morning-recap-browser-tests.mjs` rejoue le câblage réel sur un profil connecté
+(quête bonus en attente, hier joué, non joué, non terminé, aujourd'hui entamé, une
+fois par jour, ordre du lundi) ; il échoue sans le correctif.
 
 La migration `20261126161419_daily_weekly_recaps_1015.sql` précède le client.
 La CI SQL la rejoue deux fois, teste les égalités, la clôture, les lectures
