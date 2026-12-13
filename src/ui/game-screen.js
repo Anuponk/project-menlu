@@ -8302,7 +8302,10 @@ const dailyPopupSafe=()=>!qaActive&&cloudProfileReady&&!authSessionPending&&!soc
   !['RUNNING','PAUSED'].includes(attemptEngine.snapshot()?.state)&&
   // #1101: #successOverlay is shown by its class, never by [hidden]: judge it as
   // the V2 shell does, otherwise no recap or closure could ever appear.
-  ![...document.querySelectorAll('[role="dialog"]:not([hidden]),[role="alertdialog"]:not([hidden])')].some(node=>node.id!=='mapModal'&&isV2Visible(node));
+  // #1323: a dialog that is not displayed does not count either. The bonus-quest
+  // prompt (#questStart) waits under Mon ciel without [hidden], masked by the V2
+  // style: while such a quest waited, no daily pop-up could open.
+  ![...document.querySelectorAll('[role="dialog"]:not([hidden]),[role="alertdialog"]:not([hidden])')].some(node=>node.id!=='mapModal'&&isV2Visible(node)&&node.getClientRects().length>0);
 const playDailyFromPopup=()=>{trackDaily('chip_opened');if(v2PlayHomeState().daily?.state==='done')void showDailyResultReadOnly();else handOffDaily()};
 // V2 morning recap: yesterday's result and podium, the reminder band, then « Jouer ».
 // It opens before the Monday closure, which follows once it is closed.
