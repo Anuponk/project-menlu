@@ -83,6 +83,12 @@ resumable; a READY boundary or social attempt is not acquired campaign access.
 Pack ownership remains an independent guard. Account dismissal opens browsing;
 it never postpones or bypasses the discovery boundary.
 
+In Mon ciel (V2), a guest sees a quest behind the account boundary as open only when
+it would be the next one to play with an account: after the six discovery quests,
+the 7 is shown open and opens the account offer; 8 and beyond stay locked behind
+it. Before 13 December 2026 every quest beyond the sixth was shown open to a guest,
+ahead of the sequence, while quests 2 to 6 were correctly locked.
+
 An acquired guest board remains playable. Beyond discovery, solving pauses and
 persists that same attempt; confirming its victory/rewards requires the account,
 for either saved quest format. No provisional reward is written and no prior
