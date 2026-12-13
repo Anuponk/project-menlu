@@ -15,6 +15,8 @@ export default Object.freeze({
   'daily.closureRank': "Well done, you finish {rank}!",
   'daily.closureNote': "Total times over the seven challenges",
   'daily.closureEmpty': "Nobody completed all seven challenges this week.",
+  'daily.closureCountNote': "Completed challenges, then total time",
+  'daily.closureCountEmpty': "Nobody completed an official challenge this week.",
   'daily.closurePlay': "Play today’s challenge",
   'daily.morningTitle': "Yesterday’s challenge",
   'daily.morningTodayTitle': "A new challenge awaits you",

@@ -30,12 +30,16 @@ const dayRows = [
   ['Orion', 43], ['Nébula', 46], ['Vega', 49], ['Sélène', 54], ['Mira', 57], ['Nova', 61], ['Sirius', 65],
   ...Array.from({ length: 24 }, (_, i) => ['Étoile ' + (i + 8), 66 + i * 2]),
 ];
-function source({ premium = true, closure = false, locale = 'fr' } = {}) {
+// #1324: `counted` plays a week ranked from the first finished challenge (more
+// challenges first, then the smallest cumulated time); `done` is the player's count.
+function source({ premium = true, closure = false, locale = 'fr', counted = false, done = 3 } = {}) {
   const handlers = `
     if(name==='lumen_daily_week'){
       const days=['2026-12-07','2026-12-08','2026-12-09','2026-12-10','2026-12-11','2026-12-12','2026-12-13'];
       const catchup=JSON.parse(localStorage.getItem('__catchupRun')||'null');
-      return {data:{monday:'2026-12-07',scoring:'chrono',closed:false,premium:${premium},required:4,completed:catchup?.status==='completed'?4:3,
+      if(${counted}&&${done}===0)return {data:{monday:'2026-12-07',scoring:'chrono',ranking_rule:'count',closed:false,premium:${premium},required:4,completed:0,
+        closes_at:'2026-12-13T23:00:00Z',days:days.map((day,i)=>i>3?{day,state:'future'}:i===3?{day,state:'missed'}:{day,state:'missed',final:true,catchup_open:true})}};
+      return {data:{monday:'2026-12-07',scoring:'chrono',ranking_rule:${counted}?'count':'all',closed:false,premium:${premium},required:4,completed:catchup?.status==='completed'?4:3,
         closes_at:'2026-12-13T23:00:00Z',days:days.map((day,i)=>i>3?{day,state:'future'}:i===2?
           (catchup?{day,state:catchup.status,run:catchup,catchup_open:catchup.status==='started'}:{day,state:'missed',final:true,catchup_open:true}):
           {day,state:'completed',final:i<3,run:{score:40+i*3}})}};
@@ -51,9 +55,15 @@ function source({ premium = true, closure = false, locale = 'fr' } = {}) {
     if(name==='lumen_competition_ranking'&&(args.p_kind==='week'||args.p_day==='${MISSED}')){
       (window.__competitionRequests??=[]).push(args);
       const source=args.p_kind==='week'?${JSON.stringify(weekRows)}:${JSON.stringify(dayRows)};
-      const rows=source.map(([nickname,score],i)=>({position:i+1,place:i+1,nickname,score,points:null,quests:null,mine:false,virtual:false}));
-      return {data:{kind:args.p_kind,scope:args.p_scope,scoringVersion:2,scoring:'chrono',provisional:args.p_kind==='week',participants:rows.length,realParticipants:rows.length,
-        top:rows.slice(0,3),personal:null,rows:rows.slice(args.p_offset,args.p_offset+args.p_limit),offset:args.p_offset,more:args.p_offset+args.p_limit<rows.length}};
+      const extra=${counted}&&args.p_kind==='week'?Array.from({length:8},(_,i)=>['Étoile '+(i+13),0]):[];
+      let rows=[...source,...extra].map(([nickname,score],i)=>({position:i+1,place:i+1,nickname,score,points:null,quests:null,mine:false,virtual:false}));
+      if(${counted}&&args.p_kind==='week'){
+        // Server order: four challenges ahead of three, ahead of one, whatever the time.
+        const done=i=>i<5?4:i<9?3:1,seconds=i=>i<5?600+i*45:i<9?330+(i-5)*40:55+(i-9)*8;
+        rows=rows.map((row,i)=>({...row,score:seconds(i),completed:done(i),required:4,mine:${done}>0&&i===6}));
+      }
+      return {data:{kind:args.p_kind,scope:args.p_scope,scoringVersion:2,scoring:'chrono',rule:${counted}?'count':'all',required:4,provisional:args.p_kind==='week',participants:rows.length,realParticipants:rows.length,
+        top:rows.slice(0,3),personal:rows.find(r=>r.mine)??null,rows:rows.slice(args.p_offset,args.p_offset+args.p_limit),offset:args.p_offset,more:args.p_offset+args.p_limit<rows.length}};
     }
     if(name==='lumen_daily_catchup'){
       if(!${premium})return {error:{message:'premium_required'}};
@@ -181,6 +191,67 @@ try {
     assert.equal(await evaluate(`Number(window.__catchupReads||0)`), 0, 'free accounts never open the grid');
     results.push({ width, provisional: true, marks: true, premiumOffer: true, freeOffer: true });
   }
+
+  // 03a · #1324: a week ranked from the first finished challenge. 3/4 is ranked (no
+  // « Non classé »), each row shows the count then the cumulated time, in the server
+  // order, on the podium, in the list and beyond the first page.
+  for (const [locale, note, caption, need] of [
+    ['fr', 'Plus de défis terminés d’abord. À nombre égal, le meilleur temps cumulé gagne.', '20 joueurs classés · défis terminés, puis temps cumulé', 'Termine un défi officiel pour entrer au classement.'],
+    ['en', 'More completed challenges first. With the same number, the best total time wins.', '20 ranked players · completed challenges, then total time', 'Complete one official challenge to enter the ranking.'],
+    ['es', 'Primero, más desafíos terminados. Con el mismo número, gana el mejor tiempo acumulado.', '20 jugadores clasificados · desafíos terminados, luego tiempo acumulado', 'Termina un desafío oficial para entrar en la clasificación.'],
+  ]) {
+    for (const [width, height] of locale === 'fr' ? [[390, 844], [360, 640], [320, 568]] : [[360, 640]]) {
+      await open({ locale, counted: true }, width, height);
+      await tab();
+      await click('[data-competition-week]');
+      await settled();
+      const read = () =>
+        evaluate(`(()=>{const sheet=document.querySelector('.v2-competition-sheet'),q=s=>sheet.querySelector(s),box=e=>e.getBoundingClientRect();
+          const values=[...sheet.querySelectorAll('.lumen-podium .ranking-time,.lumen-rank-value')];
+          return {note:q('.v2-competition-note')?.textContent,progress:q('.v2-week-progress')?.textContent??null,caption:q('.v2-competition-caption')?.textContent,
+            podium:[...sheet.querySelectorAll('.lumen-podium .ranking-time')].map(e=>e.textContent),
+            rows:[...sheet.querySelectorAll('.lumen-rank-row')].map(e=>e.querySelector('.lumen-rank').textContent+' '+e.querySelector('.lumen-rank-value').textContent),
+            mine:sheet.querySelector('.lumen-rank-row.is-mine')?.textContent??null,pinned:sheet.querySelector('.lumen-my-position')?.textContent??null,
+            marks:[...sheet.querySelectorAll('[data-daily-day]')].map(b=>b.dataset.mark||''),
+            inside:values.every(e=>box(e).left>=0&&box(e).right<=innerWidth&&e.scrollWidth<=e.clientWidth+1),
+            oneLine:values.every(e=>box(e).height<=parseFloat(getComputedStyle(e).lineHeight||'0')*1.6||box(e).height<30),
+            overflow:document.documentElement.scrollWidth>innerWidth}})()`);
+      const counted = await read();
+      assert.equal(counted.note, note, locale + ' rule in one sentence');
+      assert.equal(counted.progress, null, locale + ' 3/4 is ranked: no « Non classé »');
+      assert.equal(counted.caption, caption);
+      assert.deepEqual(counted.podium, ['4/4 · 10:45', '4/4 · 10:00', '4/4 · 11:30'], 'count then cumulated time, podium order 2-1-3');
+      assert.deepEqual(counted.marks, ['done', 'done', 'missed', 'done', '', '', ''], 'the days keep their marks');
+      assert.match(counted.rows.join('|'), /4 4\/4 · 12:15\|5 4\/4 · 13:00\|6 3\/4 · 5:30\|7 3\/4 · 6:10/, 'four challenges ahead of three, even with a longer time: ' + counted.rows);
+      assert.match(String(counted.mine), /3\/4 · 6:10/, 'the player reads their own count and time');
+      assert.equal(counted.inside, true, 'values stay inside ' + width);
+      assert.equal(counted.oneLine, true, 'values on one line ' + width);
+      assert.equal(counted.overflow, false);
+      if (locale === 'fr') await capture(`03a-classement-des-le-premier-defi-${width}`);
+      if (locale === 'fr' && width === 390) {
+        // Beyond the first page: one challenge, the shortest times, still behind; the
+        // player's own line stays pinned with their count and time.
+        await click('.v2-competition-sheet .v2-competition-pages button:last-child');
+        await settled();
+        const next = await read();
+        assert.equal(next.rows[0], '14 1/4 · 1:27', 'second page follows the server order: ' + next.rows);
+        assert.equal(next.rows.at(-1), '20 1/4 · 2:15');
+        assert.match(String(next.pinned), /3\/4 · 6:10/, 'own position pinned beyond the first page');
+        assert.equal(next.inside, true);
+      }
+    }
+    // No official result yet: no rank, and the sentence says what gives one.
+    await open({ locale, counted: true, done: 0 }, 360, 640);
+    await tab();
+    await click('[data-competition-week]');
+    await settled();
+    const none = await evaluate(`(()=>{const p=document.querySelector('.v2-competition-sheet .v2-week-progress');return {text:p?.textContent??null,small:p?.querySelector('small')?.textContent??null}})()`);
+    assert.match(String(none.text), /0 \/ 4/);
+    assert.equal(none.small, need, locale + ' zero result gives no rank');
+    assert.doesNotMatch(none.text, /manque|missing|falta/i, 'the missing days are no longer a condition');
+    if (locale === 'fr') await capture('03a-aucun-defi-termine-360');
+  }
+  results.push({ countRule: true, countLocales: 3, sixOfSevenRanked: true, zeroUnranked: true });
 
   // 03b · #1152: a day ahead is « pas encore ouvert » with « Retour », never a failed
   // ranking to retry. Nothing is read or begun for it; the week and filters stay.
@@ -335,7 +406,40 @@ try {
   assert.match(empty.text, /Personne n’a terminé les sept défis/);
   assert.doesNotMatch(empty.text, /Bravo/);
   assert.equal(empty.podium, false);
-  results.push({ closureOnce: true, playDaily: true, emptyWeek: true });
+  // #1324: the closure of a week ranked from the first challenge shows the count then
+  // the cumulated time, and its own sentences; the podium still fits a small screen.
+  for (const [width, height] of [
+    [390, 844],
+    [360, 640],
+    [320, 568],
+  ]) {
+    await open({}, width, height);
+    await waitFor("!document.getElementById('mapModal').hidden");
+    const counted = await evaluate(`(async()=>{
+      const {createWeekClosure}=await import('/src/ui/daily-recaps.js');const {createTranslator}=await import('/src/ui/i18n.js');
+      const board={final:true,rule:'count',monday:'2026-12-14',participants:31,top:[{rank:1,nickname:'Nébula',score:760,completed:7},{rank:2,nickname:'Orion',score:845,completed:7},{rank:3,nickname:'Sélène',score:570,completed:6}],me:{rank:8,score:340,completed:4}};
+      const v=createWeekClosure(document,{kind:'week_closure',day:'2026-12-14',board},{t:createTranslator({locale:'fr'}).t,locale:()=>'fr',formatDuration:s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0'),onClose(){},onPlay(){}});
+      document.body.append(v.root);
+      await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+      const card=v.root.querySelector('.daily-closure-card').getBoundingClientRect(),values=[...v.root.querySelectorAll('.ranking-time')];
+      const out={text:v.root.textContent,podium:values.map(e=>e.textContent),fits:card.top>=0&&card.bottom<=innerHeight&&card.width<=innerWidth,
+        inside:values.every(e=>{const b=e.getBoundingClientRect();return b.left>=card.left&&b.right<=card.right&&e.scrollWidth<=e.clientWidth+1})};
+      window.__countClosure=v.root;return out})()`, true);
+    assert.deepEqual(counted.podium, ['7/7 · 14:05', '7/7 · 12:40', '6/7 · 9:30'], 'count then cumulated time');
+    assert.match(counted.text, /Bravo, tu finis 8e !/);
+    assert.match(counted.text, /Défis terminés, puis temps cumulé/);
+    assert.doesNotMatch(counted.text, /sept défis/);
+    assert.equal(counted.fits, true, 'fits ' + width + 'x' + height);
+    assert.equal(counted.inside, true, 'podium values inside the card at ' + width);
+    await capture(`05b-cloture-des-le-premier-defi-${width}`);
+    await evaluate('window.__countClosure.remove()');
+  }
+  const noneRanked = await evaluate(`(async()=>{
+    const {createWeekClosure}=await import('/src/ui/daily-recaps.js');const {createTranslator}=await import('/src/ui/i18n.js');
+    const v=createWeekClosure(document,{kind:'week_closure',day:'2026-12-14',board:{final:true,rule:'count',top:[],me:null}},{t:createTranslator({locale:'fr'}).t,locale:()=>'fr',formatDuration:String,onClose(){},onPlay(){}});
+    return v.root.textContent})()`, true);
+  assert.match(noneRanked, /Personne n’a terminé de défi officiel cette semaine/);
+  results.push({ closureOnce: true, playDaily: true, emptyWeek: true, closureCountRule: true });
   assert.deepEqual(errors, []);
   if (process.argv[2]) fs.writeFileSync(process.argv[2], JSON.stringify({ results, physicalDevice: false }, null, 2));
   console.log(JSON.stringify(results));

@@ -87,4 +87,15 @@ assert.match(formatWeekRange('2026-11-30','2026-12-06',english),/Week of Novembe
  assert.equal(weekBoardState({...week,completed:4},'2026-12-03').ranked,true);
  assert.equal(weekBoardState({monday:'2026-11-23',scoring:'points',days:[]},'2026-12-03').scoring,'points');
  console.log('daily week V2 marks and catch-up: ok');
+ // #1324: from the week the server marks « count », one finished official challenge ranks.
+ assert.equal(v.rule,'all','a week without the server mark keeps the every-challenge rule');
+ const counted=weekBoardState({...week,ranking_rule:'count'},'2026-12-03');
+ assert.equal(counted.rule,'count');assert.equal(counted.ranked,true,'3/4 is ranked');
+ assert.deepEqual(counted.missing,['2026-12-02'],'the missed day is still marked and can be caught up');
+ assert.equal(weekBoardState({...week,ranking_rule:'count',completed:1},'2026-12-03').ranked,true,'one result is enough');
+ assert.equal(weekBoardState({...week,ranking_rule:'count',completed:0},'2026-12-03').ranked,false,'no result, no rank');
+ assert.equal(weekBoardState({...week,ranking_rule:'count',completed:0,closed:true},'2026-12-07').ranked,false);
+ assert.equal(weekBoardState({...week,ranking_rule:'all',completed:3},'2026-12-03').ranked,false,'an earlier week keeps its rule');
+ assert.equal(weekBoardState({...week,ranking_rule:'anything'},'2026-12-03').rule,'all','unknown marks never relax the rule');
+ console.log('daily week ranked from the first challenge (#1324): ok');
 }

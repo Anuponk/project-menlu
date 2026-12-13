@@ -107,8 +107,10 @@ export function createV2Competition({
     }
     return group;
   }
-  function board(args, caption = null) {
-    const key = JSON.stringify([account, args]);
+  // #1324: a week ranked from the first finished challenge shows « 6/7 · 9:30 » (how
+  // many official challenges count, then their cumulated time).
+  function board(args, caption = null, { counted = false } = {}) {
+    const key = JSON.stringify([account, args, counted]);
     if (!boards.has(key)) {
       const captured = account;
       const view = createCompetitionRanking({
@@ -119,7 +121,13 @@ export function createV2Competition({
         value: (row) =>
           args.p_kind === 'adventure' || (args.p_kind === 'week' && Number.isFinite(row.points))
             ? formatPoints(row.points, locale())
-            : formatDuration(row.score),
+            : counted && Number.isInteger(row.completed) && Number.isInteger(row.required)
+              ? t('v2.compWeekValue', {
+                  completed: row.completed,
+                  required: row.required,
+                  time: formatDuration(row.score),
+                })
+              : formatDuration(row.score),
         caption,
         loadPage: (offset, limit) => {
           if (context().owner !== captured) throw Error('account_changed');
@@ -301,6 +309,7 @@ export function createV2Competition({
       }
       const view = weekBoardState(week, today.day);
       const chrono = view.scoring === 'chrono';
+      const counted = chrono && view.rule === 'count';
       const dayName = (day, options) =>
         new Intl.DateTimeFormat(locale(), { ...options, timeZone: 'UTC' }).format(
           new Date(day + 'T12:00:00Z'),
@@ -411,7 +420,15 @@ export function createV2Competition({
           el(
             'p',
             'v2-competition-note',
-            t(view.closed ? 'v2.compWeekFinalNote' : 'v2.compWeekLiveNote'),
+            t(
+              counted
+                ? view.closed
+                  ? 'v2.compWeekCountFinalNote'
+                  : 'v2.compWeekCountLiveNote'
+                : view.closed
+                  ? 'v2.compWeekFinalNote'
+                  : 'v2.compWeekLiveNote',
+            ),
           ),
         );
         if (!view.ranked) {
@@ -425,7 +442,13 @@ export function createV2Competition({
           status.append(
             el('strong', '', t(view.closed ? 'v2.compWeekUnranked' : 'v2.compWeekNotYet')),
           );
-          if (view.missing.length)
+          // #1324: without any official result, say what gives a rank; the missing
+          // days are no longer a condition.
+          if (counted)
+            status.append(
+              el('small', '', t(view.closed ? 'v2.compWeekNoneDone' : 'v2.compWeekNeedOne')),
+            );
+          else if (view.missing.length)
             status.append(
               el(
                 'small',
@@ -515,14 +538,17 @@ export function createV2Competition({
           (page) =>
             page.participants > 0
               ? t(
-                  state.weekly && chrono
-                    ? 'v2.compWeekCaption'
-                    : state.weekly
-                      ? 'v2.compPointsCaption'
-                      : 'v2.compDayCaption',
+                  state.weekly && counted
+                    ? 'v2.compWeekCountCaption'
+                    : state.weekly && chrono
+                      ? 'v2.compWeekCaption'
+                      : state.weekly
+                        ? 'v2.compPointsCaption'
+                        : 'v2.compDayCaption',
                   { count: page.participants },
                 )
               : null,
+          { counted: state.weekly && counted },
         ),
       );
     } catch {

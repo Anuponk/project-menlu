@@ -24,12 +24,15 @@ export function createWeekClosure(document,recap,{t,locale,formatDuration,onClos
   const title=el('h2','',t('daily.closureTitle'));title.id='dailyClosureTitle';
   const period=el('p','daily-closure-period',formatDayRange(recap.day,addDays(recap.day,6),locale()));
   card.append(close,art,title,period);
+  // #1324: a week ranked from the first finished challenge shows « 7/7 · 12:40 ».
+  const counted=board.rule==='count';
+  const value=row=>counted&&Number.isInteger(row.completed)?t('v2.compWeekValue',{completed:row.completed,required:7,time:formatDuration(row.score)}):formatDuration(row.score);
   const rank=Number(board.me?.rank);
   if(rank>0)card.append(el('p','daily-closure-rank',t('daily.closureRank',{rank:t('daily.ordinal',{count:rank},{type:'ordinal'})})));
   if(top.length){
-    card.append(createPodium(document,top.map(row=>({...row,place:row.rank})),{value:row=>formatDuration(row.score),t}));
-    card.append(el('p','daily-closure-note',t('daily.closureNote')));
-  }else card.append(el('p','daily-closure-note',t('daily.closureEmpty')));
+    card.append(createPodium(document,top.map(row=>({...row,place:row.rank})),{value,t}));
+    card.append(el('p','daily-closure-note',t(counted?'daily.closureCountNote':'daily.closureNote')));
+  }else card.append(el('p','daily-closure-note',t(counted?'daily.closureCountEmpty':'daily.closureEmpty')));
   const play=el('button','daily-closure-play',t('daily.closurePlay'));play.type='button';play.dataset.action='play';
   card.append(play);root.append(card);
   root.addEventListener('click',event=>{

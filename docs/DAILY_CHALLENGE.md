@@ -488,6 +488,48 @@ sécurisé, jamais dans le chat, les arguments ou le dépôt. Les rapports ne co
 ni identifiant, pseudo, score, réponse brute ou jeton. Une absence de sessions adaptées
 bloque cette preuve ; les fixtures SQL ne la remplacent pas.
 
+## Classé dès le premier défi — #1324
+
+Décision produit du 13 décembre 2026. Elle remplace, pour les semaines à venir, la
+condition « tous les défis ouverts terminés » décrite dans la section #1101
+ci-dessous ; tout le reste de cette section reste vrai. Migration
+`20261213090000_daily_week_count_rank_1324.sql` (fonctions seulement, aucune table
+ni colonne), fixture `scripts/fixtures/daily-week-count-rank-1324.sql` (étape
+`ledger-sql` dédiée).
+
+- **Règle** : un seul défi officiel terminé suffit pour avoir un rang. L'ordre est
+  le nombre de défis officiels terminés (du plus grand au plus petit), puis la
+  somme de leurs temps officiels, pénalités comprises (du plus petit au plus
+  grand). Même nombre et même temps : même rang. Pas de retour au barème à points.
+- **Ce qui compte** : un résultat officiel admissible par jour, rattrapage Premium
+  compris, terminé avant lundi 0 h, heure de Paris. Un jour manqué, abandonné, en
+  cours ou joué à l'entraînement n'ajoute rien ; sans aucun résultat, pas de rang.
+- **Même règle en provisoire et en définitif**, pour Général comme pour Mes amis.
+  Le classement du jour ne change pas.
+- **Bascule à une frontière de semaine** : `daily_week_count_start()` vaut le lundi
+  qui suit l'application de la migration et ne bouge plus lorsqu'elle est rejouée.
+  La semaine en cours au moment de l'application et toutes les semaines déjà
+  figées gardent la règle sous laquelle elles ont été jouées ; aucun rang publié
+  n'est recalculé.
+- **Contrat** : `lumen_daily_week` ajoute `ranking_rule` (`count` ou `all`, absent
+  pour une semaine à points). La page de `lumen_competition_ranking` (`week`)
+  ajoute `rule`, `required` et, par ligne, `completed` et `required`. Le podium de
+  clôture porte `rule` et `completed`. Un client plus ancien ignore ces champs et
+  affiche le temps cumulé seul, dans l'ordre du serveur.
+- **Affichage** : chaque ligne indique « 6/7 · 9:30 » (défis terminés sur défis
+  ouverts, puis temps cumulé), sur le podium, dans la liste, sur la ligne
+  personnelle et dans le pop-up de clôture. La phrase sous le titre est « Plus de
+  défis terminés d'abord. À nombre égal, le meilleur temps cumulé gagne. » Un
+  joueur classé ne voit plus « Non classé pour l'instant » ; sans résultat, il lit
+  « Termine un défi officiel pour entrer au classement. » Les coches, les croix et
+  le rattrapage ne changent pas.
+- **Tests** : fixture SQL (7/7 devant 6/7 quel que soit le temps, un seul résultat
+  classé, zéro non classé, abandon et partie en cours, égalité exacte, pénalité,
+  rattrapage, semaine partielle, Mes amis, deuxième page, clôture du lundi et gel
+  rejoué, pop-up, semaine antérieure inchangée, droits et effacement) ;
+  `daily-week-tests.mjs` ; `v2-week-chrono-browser-tests.mjs`, scénarios 03a et
+  05b, en français, anglais et espagnol, à 390, 360 et 320 px.
+
 ## Semaine au chrono, rattrapage Premium et clôture — #1101
 
 Référence : #1101, commentaire 7288338596, et maquettes validées « Ma semaine »
