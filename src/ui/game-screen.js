@@ -4021,9 +4021,9 @@ function offlineQuestAccessContext(){
 function questIsAccessible(index){
  return legacyQuestAccess(index).status==='ready';
 }
-function legacyQuestAccess(index){
+function legacyQuestAccess(index,as={}){
  return canonicalCampaignQuestDecision(canonicalQuestForLegacy(index),navigationProgress(),{
-  entitlements:adventureAccessEntitlements(),entitlementsState:adventureEntitlementsState(),attempt:campaignAccessAttempt(),signedIn:qaActive||!!lumenUser,cloudReady:qaActive||cloudProfileReady,confirmedReplay:confirmedReplayAllowed(canonicalQuestForLegacy(index)),...offlineQuestAccessContext()
+  entitlements:adventureAccessEntitlements(),entitlementsState:adventureEntitlementsState(),attempt:campaignAccessAttempt(),signedIn:qaActive||!!lumenUser,cloudReady:qaActive||cloudProfileReady,confirmedReplay:confirmedReplayAllowed(canonicalQuestForLegacy(index)),...offlineQuestAccessContext(),...as
  });
 }
 function choose(playReviewQuestId=null){if(canonicalActiveQuest){puz={reg:canonicalActiveQuest.reg,sol:canonicalActiveQuest.sol,audit:canonicalActiveQuest.audit,difficulty:canonicalActiveQuest.difficulty};n=puz.reg.length;return}
@@ -4750,10 +4750,10 @@ function adminAlerts(rows){
  for(const r of rows||[]){const started=Number(r.started)||0,completed=Number(r.completed)||0;if(started<3)continue;const rate=started?completed/started:0;if(rate<.55)alerts.push("Q"+r.quest_ordinal+" : seulement "+Math.round(rate*100)+" % des joueurs observés terminent la quête ("+started+" joueurs).");if(Number(r.resets)>=started)alerts.push("Q"+r.quest_ordinal+" : resets élevés ("+r.resets+" pour "+started+" joueurs).");if(Number(r.hints)>started*.8)alerts.push("Q"+r.quest_ordinal+" : indices très utilisés ("+r.hints+").")}
  return alerts.slice(0,6);
 }
-function canonicalQuestAccess(quest){
+function canonicalQuestAccess(quest,as={}){
  return canonicalInsertedQuestDecision(quest,navigationProgress(),{
   entitlements:adventureAccessEntitlements(),entitlementsState:adventureEntitlementsState(),attempt:attemptEngine.snapshot(),
-  signedIn:qaActive||!!lumenUser,cloudReady:qaActive||cloudProfileReady,confirmedReplay:confirmedReplayAllowed(quest),...offlineQuestAccessContext()
+  signedIn:qaActive||!!lumenUser,cloudReady:qaActive||cloudProfileReady,confirmedReplay:confirmedReplayAllowed(quest),...offlineQuestAccessContext(),...as
  });
 }
 function canonicalQuestAvailable(quest){return canonicalQuestAccess(quest).status==='ready'}
@@ -7207,11 +7207,21 @@ const playReviewNavigation=createPlayReviewNavigation(()=>{
  return {owner:lumenUser.id,client:lumenSupabase,generation:cloudHydrationGeneration};
 });
 function playReviewAttemptId(quest){return quest.legacyIndex===null?quest.id:quest.legacyIndex+1}
-function mapQuestAccess(quest){
- const access=quest.legacyIndex===null?canonicalQuestAccess(quest):legacyQuestAccess(quest.legacyIndex);
+function mapQuestAccess(quest,as={}){
+ const access=quest.legacyIndex===null?canonicalQuestAccess(quest,as):legacyQuestAccess(quest.legacyIndex,as);
  if(access.status!=='prerequisite'||!playReviewNavigation.available())return access;
  const pack=CONTENT_PACKS.find(p=>p.id===quest.packId);
  return playReviewQuestDecision(access,hasPackAccess(pack,adventureAccessEntitlements(),lumenProgress,campaignAccessAttempt()));
+}
+// Mon ciel V2 shows a guest's quest behind the account as open, since tapping it opens
+// the account offer. An account never skips the quests before it: the quest is only
+// shown open when it would be the one to play with an account; otherwise it keeps the
+// lock and the reason an account holder would read.
+function skyQuestAccess(quest){
+ const access=mapQuestAccess(quest);
+ if(access.status!=='auth-required')return access;
+ const withAccount=mapQuestAccess(quest,{signedIn:true,cloudReady:true});
+ return withAccount.status==='ready'?access:withAccount;
 }
 function renderPlayReviewStatus(message=''){
  const status=document.getElementById('playReviewStatus');
@@ -7347,7 +7357,7 @@ function ensureV2Sky(){
  onPremium:origin=>skyNavigation.showPremiumOffer(origin,'locked_adventure'),
  // V2 detail (#1081): rows read the V1 access decision, lock reason and official record;
  // playing or reviewing a quest clicks the V1 card, so its holds and guards still apply.
- questInfo:quest=>{const access=mapQuestAccess(quest),solved=questIsCompleted(lumenProgress,quest.id);
+ questInfo:quest=>{const access=skyQuestAccess(quest),solved=questIsCompleted(lumenProgress,quest.id);
   const localBest=questRecordTime(questPerformanceRecord(quest,lumenProgress),quest)
    ??officialRecordTime(lumenProgress.canonicalQuestState?.[quest.id],quest.gridRevision??0);
   const remoteTimes=solved&&inheritsQuestRecord(quest)?questPlaces(quest.constellationId)?.records?.[quest.id]:null;
@@ -7395,7 +7405,7 @@ function skyGuideKey(){return qaKey(SKY_GUIDE_KEY)}
 // quest 7 opens the account offer); its number is the one on its button.
 function skyGuideTarget(quests){
  const quest=quests.find(q=>!questIsCompleted(lumenProgress,q.id));
- if(!quest||!['ready','auth-required'].includes(mapQuestAccess(quest).status))return null;
+ if(!quest||!['ready','auth-required'].includes(skyQuestAccess(quest).status))return null;
  const number=canonicalConstellationQuests(quest.constellationId).findIndex(q=>q.id===quest.id)+1;
  return number>0?{id:quest.id,constellationId:quest.constellationId,number}:null;
 }
