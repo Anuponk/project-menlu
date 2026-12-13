@@ -61,6 +61,7 @@ const sky = () =>
      guidedCount:document.querySelectorAll('#v2Sky .v2-quest-row.is-guided').length,
      buttons:document.querySelectorAll('#v2Sky .v2-sky-guide button').length,
      hint:document.querySelector('.v2-hint')?.dataset.hint??null,stored:localStorage.getItem('${KEY}'),
+     states:rows.map(x=>x.dataset.state),
      progress:localStorage.getItem('lumenProgressV1'),solvedFirst:rows.find(x=>x.dataset.questId==='${first.id}')?.dataset.state??null}})()`);
 const results = [];
 try {
@@ -88,6 +89,9 @@ try {
     assert.equal(s.visible, true, locale + ': the 1 shows without scrolling in standard portrait');
     assert.equal(s.reachable, true, 'The real 1 is not covered');
     assert.equal(s.hint, null, 'No other help is stacked with the welcome');
+    // A guest's quests behind the account (7 to 10) are not shown open ahead of the
+    // sequence: only the 1 is to play.
+    assert.deepEqual(s.states, ['ready', ...Array(9).fill('locked')], locale + ': only quest 1 is open to a new guest');
     if (locale === 'fr' && output) {
       const shot = await send('Page.captureScreenshot');
       fs.writeFileSync(output.replace(/\.json$/, '') + '-welcome-390.png', Buffer.from(shot.data, 'base64'));
@@ -260,6 +264,11 @@ try {
   assert.equal(later.action, 'Touche le 6 pour jouer ta prochaine quête.', 'The next quest is computed, not assumed to be 1');
   assert.equal(later.guided, sixth.id, 'The real 6 is highlighted');
   assert.equal(later.guidedCount, 1);
+  assert.deepEqual(
+    later.states,
+    [...Array(5).fill('solved'), 'ready', ...Array(4).fill('locked')],
+    'After five quests the 6 alone is open; the quests behind the account stay locked',
+  );
   assert.equal(later.visible, true, 'The 6 shows without scrolling');
   assert.equal(later.hint, null, 'The badges hint waits');
   assert.equal(later.stored, 'seen');
@@ -279,6 +288,19 @@ try {
   for (let i = 0; i < 20 && !(await sky()).hint; i++) await sleep(100);
   assert.equal((await sky()).hint, 'badges', 'The badges hint comes on a later visit of Mon ciel');
   results.push({ firstVisitAfterQuests: sixth.id, badgesHintDeferred: true });
+
+  // 4b. A guest who finished the six discovery quests: the 7 is shown open (tapping it
+  // opens the account offer) and is the one pointed at; 8 to 10 wait behind it.
+  const six = { ...five, 5: 1 };
+  const sixPlayed = JSON.stringify({ ...JSON.parse(played), solved: six, historyBackup: six });
+  await open({ extra: `localStorage.setItem('lumenTutorialSeen','1');localStorage.setItem('lumenProgressV1',${JSON.stringify(sixPlayed)});` });
+  const gate = await sky();
+  assert.deepEqual(
+    gate.states,
+    [...Array(6).fill('solved'), 'ready', ...Array(3).fill('locked')],
+    'After six quests the 7 alone is shown open to a guest',
+  );
+  results.push({ guestAccountGateInSequence: true });
 
   // 5. A player who already knew Mon ciel on this device, before this help, is not welcomed.
   await open({ extra: `localStorage.setItem('lumenV2SkySwipeSeen','1');localStorage.setItem('lumenProgressV1',${JSON.stringify(played)});` });
