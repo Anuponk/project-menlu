@@ -266,7 +266,14 @@ already published is recomputed. Read contract, additive: `lumen_daily_week` ret
 `lumen_competition_ranking` returns `rule`, `required` and per row `completed` and
 `required`; the closure board returns `rule` and `completed`. A client that ignores
 these fields shows the cumulated time alone in the server order; the shipped client
-without the migration keeps the previous rule and display. Product contract:
+without the migration keeps the previous rule and display.
+`20261213120000_daily_week_count_from_dec7_1324.sql` (owner decision of the same day,
+before the closure of the week in progress) moves the installed start to Monday
+7 December 2026, unless a week from that Monday on is already frozen under the
+former rule, in which case the installed date is kept. It also redefines
+`daily_week_counted` identically, so that prepared plans that folded the former
+immutable date are rebuilt. No table, no row and no frozen rank is touched.
+Product contract:
 [DAILY_CHALLENGE.md](DAILY_CHALLENGE.md#classé-dès-le-premier-défi--1324).
 
 ## Défis weekly chrono and Premium catch-up — #1101

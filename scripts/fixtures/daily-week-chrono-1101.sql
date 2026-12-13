@@ -16,6 +16,15 @@ create or replace function lumen_commands.daily_today() returns date
 language sql stable set search_path='' as $$select coalesce(nullif(current_setting('test.today',true),''),'2026-12-02')::date$$;
 create or replace function lumen_commands.daily_closes_at(p_day date) returns timestamptz
 language sql stable set search_path='' as $$select transaction_timestamp()+(p_day-lumen_commands.daily_today()+1)*interval '1 day'-interval '12 hours'$$;
+-- #1324 : ce fichier vérifie l'ancienne règle (tous les défis ouverts terminés). Une fois
+-- la règle « dès le premier défi » installée, elle est repoussée loin pour ces semaines.
+do $pin$
+begin
+ if to_regprocedure('lumen_commands.daily_week_count_start()') is not null then
+  execute 'create or replace function lumen_commands.daily_week_count_start() returns date '
+   'language sql immutable set search_path='''' as $body$select date ''2099-01-05''$body$';
+ end if;
+end $pin$;
 
 do $$
 declare
