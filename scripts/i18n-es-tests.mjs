@@ -20,8 +20,8 @@ const SAME_AS_FRENCH = new Set([
   'v2.questRank',
   // #1324: a bare count and time « 6/7 · 9:30 » reads the same in every language.
   'v2.compWeekValue',
-  // #1315: a bare percentage, with the same space before the sign in Spanish.
-  'v2.chapterPercent',
+  // #1329: « Term. 50 % », the same short form of « Terminé » and « Terminado ».
+  'v2.progressDoneShort',
   // #1044: product, channel and unit names identical in Spanish.
   'admin.activity.channel',
   'admin.activity.phasePremium',

@@ -2,13 +2,14 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   adventureCardPlace,
-  chapterPercent,
   constellationState,
   neighbourConstellation,
+  progressShares,
   questDots,
   questJourneyRows,
   questJourneyShapes,
   questMark,
+  sharePercent,
   skyOverviewModel,
   skyPlace,
 } from '../src/ui/v2-sky.js';
@@ -172,17 +173,55 @@ test('#1315: each mastered quest colours its own step of the drawing, nothing el
   assert.deepEqual([...masteredRevealSteps(progressOf({ a: {}, b: {} }), quests)], []);
 });
 
-test('#1315 navigation: a chapter shows the whole share of its solved quests', () => {
-  assert.equal(chapterPercent({ total: 0, completed: 0 }), 0);
-  assert.equal(chapterPercent({ total: 1000, completed: 0 }), 0);
-  assert.equal(chapterPercent({ total: 1000, completed: 23 }), 2, 'whole number, rounded down');
-  assert.equal(chapterPercent({ total: 1000, completed: 80 }), 8);
-  assert.equal(chapterPercent({ total: 880, completed: 879 }), 99, 'never 100 % before the last quest');
-  assert.equal(chapterPercent({ total: 880, completed: 880 }), 100);
-  // Badges take no part in it: only the solved quests of the scope are read.
+test('#1315 · #1329: a share of quests is a whole number, 0 for none and 100 for all only', () => {
+  assert.equal(sharePercent(0, 0), 0, 'an empty scope: neither NaN nor a false 100 %');
+  assert.equal(sharePercent(3, 0), 0);
+  assert.equal(sharePercent(0, 1000), 0);
+  assert.equal(sharePercent(23, 1000), 2, 'whole number, rounded down');
+  assert.equal(sharePercent(80, 1000), 8);
+  assert.equal(sharePercent(879, 880), 99, 'never 100 % before the last quest');
+  assert.equal(sharePercent(880, 880), 100);
+  assert.equal(sharePercent(3, 1000), 1, 'a first quest counts: never 0 % once started');
+  assert.equal(sharePercent(1, 3), 33);
+});
+
+test('#1329: « Terminé » and « Maîtrisé » of a chapter or an adventure, and their single bar', () => {
+  const shares = (completed, mastered, total = 10) => progressShares({ total, completed, mastered });
+  // The four cases of the ticket, on ten quests.
+  assert.deepEqual(shares(0, 0), { done: 0, mastered: 0, parts: { mastered: 0, solved: 0, rest: 1 } });
+  assert.deepEqual(shares(5, 2), { done: 50, mastered: 20, parts: { mastered: 0.2, solved: 0.3, rest: 0.5 } });
+  assert.deepEqual(shares(10, 3), { done: 100, mastered: 30, parts: { mastered: 0.3, solved: 0.7, rest: 0 } });
+  assert.deepEqual(shares(10, 10), { done: 100, mastered: 100, parts: { mastered: 1, solved: 0, rest: 0 } });
+  // No quest at all: no NaN and no false 100 %.
+  assert.deepEqual(progressShares({ total: 0, completed: 0, mastered: 0 }), {
+    done: 0,
+    mastered: 0,
+    parts: { mastered: 0, solved: 0, rest: 1 },
+  });
+  assert.deepEqual(progressShares(null).parts, { mastered: 0, solved: 0, rest: 1 });
+  // Always 0 ≤ mastered ≤ solved ≤ total, and the three parts make the whole bar.
+  for (const [total, completed, mastered] of [[1000, 23, 10], [880, 879, 878], [100, 99, 99], [7, 7, 6], [3, 1, 1], [1000, 3, 1]]) {
+    const { done, mastered: gold, parts } = progressShares({ total, completed, mastered });
+    assert(gold <= done && done <= 100 && gold >= 0, JSON.stringify({ total, completed, mastered, done, gold }));
+    assert.equal(done === 100, completed === total);
+    assert.equal(gold === 100, mastered === total);
+    assert(Math.abs(parts.mastered + parts.solved + parts.rest - 1) < 1e-9);
+    // The bar keeps the exact proportions, whatever the rounding of the labels.
+    assert.equal(parts.mastered, mastered / total);
+    assert.equal(parts.solved, (completed - mastered) / total);
+  }
+  // A chapter adds up quests, never the percentages of its adventures: 10/10 and 0/90.
+  assert.equal(progressShares({ total: 100, completed: 10, mastered: 10 }).done, 10);
+  // A scope that would break the order is read as mastered ≤ solved ≤ total.
+  assert.deepEqual(progressShares({ total: 10, completed: 12, mastered: 15 }).parts, { mastered: 1, solved: 0, rest: 0 });
+  // The real scope: Maîtrise is the existing mastery of a quest, on one qualifying
+  // attempt; three badges earned over several attempts are not a mastered quest.
   const quests = [quest('a'), quest('b'), quest('c'), quest('d')];
-  assert.equal(chapterPercent(celestialScope(progressOf({ a: all }), quests)), 25);
-  assert.equal(chapterPercent(celestialScope(progressOf({ a: {} }), quests)), 25);
+  const split = { speed: true, autonomy: true, noError: true };
+  assert.deepEqual(
+    (({ done, mastered }) => ({ done, mastered }))(progressShares(celestialScope(progressOf({ a: all, b: split, c: {} }), quests))),
+    { done: 75, mastered: 25 },
+  );
 });
 
 test('#1315 navigation: the adventure cards follow a two-column path', () => {

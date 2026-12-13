@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import { connectBrowser, navigateAndWait, acknowledgeLearningMilestones } from './cdp-client.mjs';
 import { canonicalQuestList } from '../src/campaign/canonical-quests.js';
 import { CHAPTERS } from '../src/campaign/chapters.js';
-import { verifySkyChapterNavigation } from './v2-sky-chapter-browser.mjs';
+import { verifyChapterProgress, verifySkyChapterNavigation } from './v2-sky-chapter-browser.mjs';
 
 const { send, evaluate, errors } = await connectBrowser();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -267,7 +267,7 @@ try {
         const current=v2Sky.querySelectorAll('.v2-adventure-card[data-current=true]');
         return {view:v2Sky.dataset.view,title:v2Sky.querySelector('.v2-chapters-head h2').textContent,rows:rows.length,
           open:open.map(r=>r.dataset.chapter).join(),expanded:open[0]?.querySelector('.v2-chapter-line').getAttribute('aria-expanded'),
-          percents:rows.every(r=>/^\\d+\\s%$/.test(r.querySelector('.v2-chapter-percent').textContent)),
+          percents:rows.every(r=>/^Terminé \\d+\\s%$/.test(r.querySelector('.v2-progress-done .v2-progress-full').textContent)&&/^Maîtrisé \\d+\\s%$/.test(r.querySelector('.v2-progress-mastered .v2-progress-full').textContent)),
           locked:rows.filter(r=>r.dataset.state==='locked').length,
           current:current.length,here:current[0]?.dataset.adventure,label:current[0]?.querySelector('.v2-adventure-state').textContent,
           carousel:!!v2Sky.querySelector('.v2-compact-carousel'),focus:document.activeElement.matches('.v2-adventure-card[data-current=true] .v2-adventure-open')}})()`),
@@ -554,12 +554,15 @@ try {
         v2Sky.querySelector('.v2-sky-back').click();
         const card=v2Sky.querySelector('.v2-adventure-card[data-current=true]');
         return {gold,champagne:tint==='rgb(220, 195, 148)',card:card.dataset.mastered==='true',
-          percent:v2Sky.querySelector('.v2-chapter-row[data-open=true] .v2-chapter-percent').textContent}})()`);
+          percent:v2Sky.querySelector('.v2-chapter-row[data-open=true] .v2-progress-done .v2-progress-full').textContent,
+          share:card.querySelector('.v2-progress-meter').dataset.mastered}})()`);
       assert.deepEqual(
         { gold: mastery.gold, champagne: mastery.champagne, card: mastery.card },
         { gold: mastered, champagne: mastered, card: mastered },
       );
-      assert.match(mastery.percent, /^\d+\s%$/);
+      assert.match(mastery.percent, /^Terminé \d+\s%$/);
+      // #1329: only a fully mastered adventure reads « Maîtrisé 100 % ».
+      assert.equal(mastery.share === '100', mastered);
       if (mastered) await capturePortrait('pixel-6-aventure-maitrisee');
     }
     await send('Emulation.setTouchEmulationEnabled', { enabled: false });
@@ -2401,6 +2404,11 @@ try {
   assert.equal(await chapter(), null, 'Escape closes like « Plus tard »');
   await send('Emulation.setEmulatedMedia', { features: [] });
   results.push({ chapterTransition: 'preview', abyssesCards: 10 });
+  });
+  // Last: it signs another fictitious player in (fixtures/mastery-states.mjs), whose save
+  // must not follow into a block that uses the fixture of this suite.
+  await block('#1329: « Terminé » and « Maîtrisé » on every chapter line and adventure card.', async () => {
+    results.push(await verifyChapterProgress({ send, evaluate, sleep }));
   });
   await block('no JavaScript error on the page', async () => assert.deepEqual(errors, []));
   report();
