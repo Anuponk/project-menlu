@@ -54,11 +54,31 @@ export function skyOverviewModel({ pack, progress, questsOf, packQuests, unlocke
   return { pack, cards, scope };
 }
 
-// #1315 (navigation, unit tested): the share of a chapter's quests that are solved, as a
-// whole number. Badges take no part in it, and it only says 100 once every quest is solved.
-export function chapterPercent(scope) {
-  if (!scope?.total) return 0;
-  return scope.completed >= scope.total ? 100 : Math.floor((scope.completed * 100) / scope.total);
+// #1315 · #1329 (unit tested): a share of a scope's quests as a whole number. It says 0
+// only for none and 100 only for all of them; in between it is rounded down, and never
+// below 1 once a first quest counts.
+export function sharePercent(count, total) {
+  if (!(total > 0) || !(count > 0)) return 0;
+  if (count >= total) return 100;
+  return Math.min(99, Math.max(1, Math.floor((count * 100) / total)));
+}
+
+// #1329 (unit tested): the two shares of a chapter or an adventure, on its whole quest
+// count (locked and unplayed quests included): « Terminé » for the solved quests and
+// « Maîtrisé » for the mastered ones, which are part of the solved ones and never added
+// to them. `parts` are the exact proportions of the single bar (mastered, solved but not
+// mastered, not solved), whatever the rounding of the two labels.
+export function progressShares(scope) {
+  const total = Math.max(0, Math.trunc(scope?.total) || 0);
+  const completed = Math.min(total, Math.max(0, Math.trunc(scope?.completed) || 0));
+  const mastered = Math.min(completed, Math.max(0, Math.trunc(scope?.mastered) || 0));
+  return {
+    done: sharePercent(completed, total),
+    mastered: sharePercent(mastered, total),
+    parts: total
+      ? { mastered: mastered / total, solved: (completed - mastered) / total, rest: (total - completed) / total }
+      : { mastered: 0, solved: 0, rest: 1 },
+  };
 }
 
 // #1315 (navigation, unit tested): where the n-th adventure card sits on the two-column
@@ -654,6 +674,38 @@ export function createV2Sky({
     locked: 'v2.chapterLocked',
   };
 
+  // #1329: « Terminé » and « Maîtrisé » of a chapter or an adventure, with their single
+  // bar: champagne for the mastered quests, cyan for the other solved ones, grey for the
+  // rest. Decorative: the button that holds it says both shares in its accessible name.
+  function progressMeter(scope) {
+    const shares = progressShares(scope);
+    const meter = el('span', 'v2-progress-meter');
+    meter.setAttribute('aria-hidden', 'true');
+    meter.dataset.done = String(shares.done);
+    meter.dataset.mastered = String(shares.mastered);
+    const values = el('span', 'v2-progress-values');
+    const done = el('span', 'v2-progress-done');
+    done.append(
+      el('span', 'v2-progress-full', t('v2.progressDoneValue', { percent: shares.done })),
+      el('span', 'v2-progress-short', t('v2.progressDoneShort', { percent: shares.done })),
+    );
+    const mastered = el('span', 'v2-progress-mastered');
+    mastered.append(
+      el('span', 'v2-progress-full', t('v2.progressMasteredValue', { percent: shares.mastered })),
+      el('span', 'v2-progress-short', t('v2.progressMasteredShort', { percent: shares.mastered })),
+    );
+    values.append(done, mastered);
+    const bar = el('span', 'v2-progress-bar');
+    for (const part of ['mastered', 'solved']) {
+      const segment = el('i', 'v2-progress-part');
+      segment.dataset.part = part;
+      segment.style.width = shares.parts[part] * 100 + '%';
+      bar.append(segment);
+    }
+    meter.append(values, bar);
+    return { meter, label: t('v2.progressLabel', { done: shares.done, mastered: shares.mastered }) };
+  }
+
   function adventureCard(pack, index, count, blockId) {
     const scope = celestialScope(getProgress(), packQuests(pack));
     const state = constellationState(scope, { accessible: !!pack.accessible });
@@ -673,9 +725,15 @@ export function createV2Sky({
     const open = el('button', 'v2-adventure-open');
     open.type = 'button';
     const stateLabel = t(ADVENTURE_LABELS[state]);
+    const progress = progressMeter(scope);
     open.setAttribute(
       'aria-label',
-      [t('v2.adventureCardLabel', { number: index + 1, name }), ...(current ? [t('v2.adventureCurrent')] : []), stateLabel].join(', '),
+      [
+        t('v2.adventureCardLabel', { number: index + 1, name }),
+        ...(current ? [t('v2.adventureCurrent')] : []),
+        stateLabel,
+        progress.label,
+      ].join(', '),
     );
     if (current) open.setAttribute('aria-current', 'true');
     const art = el('span', 'v2-adventure-art');
@@ -690,6 +748,7 @@ export function createV2Sky({
       art,
       el('strong', 'v2-adventure-name', name),
       el('small', 'v2-adventure-state', current ? t('v2.adventureCurrent') : stateLabel),
+      progress.meter,
     );
     if (state === 'locked') {
       const lock = el('span', 'v2-adventure-lock');
@@ -726,7 +785,7 @@ export function createV2Sky({
     );
     const scope = celestialScope(progress, quests);
     const state = constellationState(scope, { accessible: !!item });
-    const percent = chapterPercent(scope);
+    const shares = progressMeter(scope);
     const expanded = openChapter === id;
     row.dataset.state = state;
     if (expanded) row.dataset.open = 'true';
@@ -744,16 +803,10 @@ export function createV2Sky({
     numeral.setAttribute('aria-hidden', 'true');
     const copy = el('span', 'v2-chapter-copy');
     copy.append(el('strong', 'v2-chapter-title', name), el('small', 'v2-chapter-state', item ? reason : t('v2.chapterLocked')));
-    const share = el('span', 'v2-chapter-percent');
-    const bar = el('span', 'v2-chapter-bar');
-    const fill = el('i');
-    fill.style.width = percent + '%';
-    bar.append(fill);
-    share.append(el('span', 'v2-chapter-percent-value', t('v2.chapterPercent', { percent })), bar);
     const mark = el('span', item ? 'v2-chapter-chevron' : 'v2-chapter-lock');
     mark.setAttribute('aria-hidden', 'true');
-    line.append(numeral, copy, share, mark);
-    const label = [block.label, item ? reason : t('v2.chapterLocked'), t('v2.chapterPercentLabel', { percent })].join(', ');
+    line.append(numeral, copy, mark, shares.meter);
+    const label = [block.label, item ? reason : t('v2.chapterLocked'), shares.label].join(', ');
     line.type = 'button';
     line.setAttribute('aria-label', label);
     line.setAttribute('aria-expanded', String(expanded));
@@ -801,7 +854,15 @@ export function createV2Sky({
     const blocks = chapterBlocks(catalogue);
     if (openChapter && !blocks.some((block) => block.id === openChapter)) openChapter = null;
     const head = el('header', 'v2-chapters-head');
-    head.append(el('h2', 'v2-chapters-title', t('v2.chaptersTitle')), el('p', 'v2-chapters-sub', t('v2.chaptersProgress')));
+    // #1329: one legend for every line and card: what the two shares and colours mean.
+    const legend = el('p', 'v2-chapters-sub v2-progress-legend');
+    legend.append(el('span', 'v2-legend-lead', t('v2.progressLegend')));
+    for (const [share, key] of [['done', 'v2.chapterDone'], ['mastered', 'v2.chapterMastered']]) {
+      const entry = el('span', 'v2-legend-item', t(key));
+      entry.dataset.share = share;
+      legend.append(entry);
+    }
+    head.append(el('h2', 'v2-chapters-title', t('v2.chaptersTitle')), legend);
     const list = el('ol', 'v2-chapters');
     blocks.forEach((block, index) => list.append(chapterRow(block, index, blocks, progress)));
     // #1240: the chapters not yet published keep their mystery, one line each.

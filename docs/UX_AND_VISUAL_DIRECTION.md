@@ -1221,9 +1221,23 @@ screen on every device, the winding path, the height tiers and the position memo
   quest, and a constellation hidden by the filter cannot be chosen there.
 - **« Chapitres et aventures ».** Reached from the landmark. Ten sober lines, one per
   chapter (numeral, name, state « Terminé », « En cours », « À jouer », « Verrouillé »
-  or « Maîtrisé »), each with the whole percentage of **solved quests** of the chapter
-  (`chapterPercent`): badges take no part in it and it says 100 only once every quest
-  is solved. A tap unfolds, under the line, the illustrated cards of the chapter's
+  or « Maîtrisé »). **Double progression (#1329, validated mock-up of 13/12/2026):**
+  every chapter line and every adventure card says two whole percentages of its quests,
+  locked and unplayed ones included: « Terminé X % » in cyan for the solved quests and
+  « Maîtrisé Y % » in champagne for the mastered ones (`progressShares`). One bar
+  under them: champagne for the mastered quests, cyan for the solved ones that are not
+  mastered, grey for the rest; champagne is part of « Terminé », never added to it, and
+  the bar keeps the exact proportions whatever the rounding of the labels. A share says
+  0 only for no quest, 100 only for all of them, and never less than 1 once a quest
+  counts; a chapter adds up quests, never the percentages of its adventures. One legend
+  under the title, « Terminé · Maîtrisé », replaces « Progression : quêtes résolues ».
+  Colour is never the only cue: both shares are written in words, and the accessible
+  name of each line and card says « X % des quêtes terminées, Y % maîtrisées ». The
+  cards use the short forms « Term. » / « Maît. » (EN « Done » / « Mast. », ES
+  « Term. » / « Dom. ») and the whole words where a card is wide enough (a computer);
+  on a 320 px screen a card may stack its two labels. A chapter to come (not published)
+  has no quest to count and shows no bar. Nothing is recomputed or stored: the screen
+  reads the existing solved and mastered quests. A tap unfolds, under the line, the illustrated cards of the chapter's
   adventures on a two-column path (01 02 / 04 03 / …, `adventureCardPlace`); a second
   tap folds them; opening another chapter closes the previous one. A closed chapter
   says how it opens instead. A card shows the adventure's number, the drawing of its

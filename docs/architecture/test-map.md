@@ -783,10 +783,14 @@ all failures are listed in one pass (the suite still exits in failure). The same
 exports `skyDriver` (first constellation, constellation and adventure steps): new Mon ciel
 checks drive the screen through it instead of copying selectors.
 
-Mon ciel by chapters (#1315 · #1318 · #1319): `v2-sky-tests.mjs` (counters, `chapterPercent`,
+Mon ciel by chapters (#1315 · #1318 · #1319 · #1329): `v2-sky-tests.mjs` (counters, `sharePercent`,
+`progressShares`: the four cases of #1329 on ten quests, an empty scope, exact bar proportions,
 `adventureCardPlace`, `questMark`, `mastery-attempt.js` on the real rule), `v2-sky-browser-tests.mjs`
 with `v2-sky-chapter-browser.mjs` (landmark, chapter lines, adventure cards, two ranking perimeters,
-four states, « À maîtriser »), `group-ranking-tests.mjs` (perimeter read), `chapter-ending-tests.mjs`
+four states, « À maîtriser »; `verifyChapterProgress`, #1329: « Terminé » and « Maîtrisé » on every
+chapter line and adventure card against the model, legend, colours, accessible names, no overlap
+at 320, 360, 390, 412 and 1366 px in FR/EN/ES, and the card that follows a new mastered success),
+`group-ranking-tests.mjs` (perimeter read), `chapter-ending-tests.mjs`
 and `chapters-tests.mjs` (« Maîtriser mon ciel » FR/EN/ES), `victory-layout-browser-tests.mjs` (the
 mastery line of the victory screen at three phone sizes and its detail). The driver reaches an adventure through its card
 (`skyDriver.openAdventure`, `SKY_NAV`); where the paragraphs below speak of the adventure band or of
