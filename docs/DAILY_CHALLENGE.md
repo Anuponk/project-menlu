@@ -526,6 +526,14 @@ ni colonne), fixture `scripts/fixtures/daily-week-count-rank-1324.sql` (étape
   La semaine en cours au moment de l'application et toutes les semaines déjà
   figées gardent la règle sous laquelle elles ont été jouées ; aucun rang publié
   n'est recalculé.
+- **Semaine du 7 au 13 décembre 2026** : la première migration, appliquée le
+  dimanche 13 décembre, avait installé le lundi 14. Le même jour, avant la clôture,
+  le propriétaire a demandé que la règle vaille aussi pour la semaine en cours.
+  `20261213120000_daily_week_count_from_dec7_1324.sql` avance le début au lundi
+  7 décembre. Personne n'y perd de rang : les joueurs à 7/7, seuls classés jusque-là,
+  restent devant dans le même ordre ; les autres joueurs ayant un résultat entrent
+  derrière eux. La migration ne passe jamais par-dessus une semaine déjà figée
+  sous l'ancienne règle : dans ce cas la date installée est conservée.
 - **Contrat** : `lumen_daily_week` ajoute `ranking_rule` (`count` ou `all`, absent
   pour une semaine à points). La page de `lumen_competition_ranking` (`week`)
   ajoute `rule`, `required` et, par ligne, `completed` et `required`. Le podium de
@@ -543,7 +551,10 @@ ni colonne), fixture `scripts/fixtures/daily-week-count-rank-1324.sql` (étape
   rattrapage, semaine partielle, Mes amis, deuxième page, clôture du lundi et gel
   rejoué, pop-up, semaine antérieure inchangée, droits et effacement) ;
   `daily-week-tests.mjs` ; `v2-week-chrono-browser-tests.mjs`, scénarios 03a et
-  05b, en français, anglais et espagnol, à 390, 360 et 320 px.
+  05b, en français, anglais et espagnol, à 390, 360 et 320 px. Début au 7 décembre :
+  `daily-week-count-current-week-1324.sql` (date installée, 7/7 devant 6/7 devant
+  1/7, semaine du 30 novembre inchangée, gel du lundi 14) et, dans la même étape
+  `ledger-sql`, le contrôle qu'une semaine déjà figée garde sa règle.
 
 ## Semaine au chrono, rattrapage Premium et clôture — #1101
 
