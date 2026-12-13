@@ -48,6 +48,9 @@ export function summarizeWeek(week){
 // #1101 Ma semaine V2: one mark per day (green check when done, red cross when
 // missed or abandoned, nothing for today still open or a future day), catch-up
 // offers and the progress towards the weekly chrono ranking.
+// #1324: from the week the server marks « count », one finished official challenge
+// is enough to be ranked (more challenges first, then the smallest cumulated time).
+// Earlier weeks keep the rule they were played under: every opened challenge.
 export function weekBoardState(week,today){
  const monday=String(week?.monday||'');
  const source=new Map((Array.isArray(week?.days)?week.days:[]).map(d=>[String(d?.day),d]));
@@ -65,8 +68,9 @@ export function weekBoardState(week,today){
  const required=Number.isInteger(week?.required)?week.required:opened.length;
  const completed=Number.isInteger(week?.completed)?week.completed:days.filter(d=>d.state==='completed').length;
  const missing=days.slice(0,required).filter(d=>d.state!=='completed').map(d=>d.day);
- return {monday,days,premium,closed,scoring:week?.scoring==='points'?'points':'chrono',required,completed,missing,
-  ranked:required>0&&completed>=required};
+ const rule=week?.ranking_rule==='count'?'count':'all';
+ return {monday,days,premium,closed,scoring:week?.scoring==='points'?'points':'chrono',rule,required,completed,missing,
+  ranked:rule==='count'?completed>=1:required>0&&completed>=required};
 }
 
 // Past-week navigation: never before the first scheduled week, never after

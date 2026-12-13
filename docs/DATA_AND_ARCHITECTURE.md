@@ -247,6 +247,28 @@ No writes, restore path, new persistence or gameplay effects. Manual review and
 secure delivery are mandatory; see [procedure](ACCOUNT_RIGHTS_RUNBOOK.md).
 Production migration remains unauthorized; PR stays draft. Proposed retention
 criteria are [separate from implemented behavior](PRIVACY_RETENTION_PROPOSAL.md).
+## Weekly ranking from the first finished challenge — #1324
+
+Migration `20261213090000_daily_week_count_rank_1324.sql` (#1324) replaces functions
+only: no table, no column, no player data touched, so the erasure and export
+policies need no new entry. `lumen_commands.daily_week_count_start()` is an immutable
+constant installed once: the Monday after the migration is first applied, kept when
+the migration is replayed. From that week on, `daily_week_chrono_totals` keeps every
+player with at least one official finished challenge, and the provisional page, the
+friends scope, the Monday freeze (`daily_week_chrono_finalize`) and the closure board
+rank by the number of official finished challenges (descending), then by the sum of
+official times (ascending, penalties included); the same count and time share a
+rank. The count is derived from `daily_runs` at read time
+(`daily_week_completed`). Earlier weeks, the week in progress when the migration is
+applied and every frozen ranking keep the rule they were played under; nothing
+already published is recomputed. Read contract, additive: `lumen_daily_week` returns
+`ranking_rule` (`count` or `all`, absent for a points week); the `week` page of
+`lumen_competition_ranking` returns `rule`, `required` and per row `completed` and
+`required`; the closure board returns `rule` and `completed`. A client that ignores
+these fields shows the cumulated time alone in the server order; the shipped client
+without the migration keeps the previous rule and display. Product contract:
+[DAILY_CHALLENGE.md](DAILY_CHALLENGE.md#classé-dès-le-premier-défi--1324).
+
 ## Défis weekly chrono and Premium catch-up — #1101
 
 Migration `20261130120000_daily_week_chrono_catchup_1101.sql` (#1101, additive) adds `daily_runs.catchup` (default false) and `daily_recap_seen.closure_monday`, plus private tables `daily_week_chrono_finalized` (rule) and `daily_week_chrono_standings` / `daily_week_chrono_friends` (player-owned, erased with the account, same guards as #1015). The weekly chrono ranking is derived from completed official runs; the historical points tables are left untouched. A Premium catch-up writes the same unique `(user_id, day)` official row, only through `lumen_daily_catchup_begin`. Nothing changes in progression, wallet, rewards or entitlements. Rules: `docs/DAILY_CHALLENGE.md` « Semaine au chrono et rattrapage ».

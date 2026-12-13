@@ -15,6 +15,8 @@ export default Object.freeze({
   'daily.closureRank': "Bravo, tu finis {rank} !",
   'daily.closureNote': "Chronos cumulés sur les sept défis",
   'daily.closureEmpty': "Personne n’a terminé les sept défis cette semaine.",
+  'daily.closureCountNote': "Défis terminés, puis temps cumulé",
+  'daily.closureCountEmpty': "Personne n’a terminé de défi officiel cette semaine.",
   'daily.closurePlay': "Jouer le défi du jour",
   'daily.morningTitle': "Le défi d’hier",
   'daily.morningTodayTitle': "Un nouveau défi t’attend",
