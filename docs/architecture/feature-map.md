@@ -150,6 +150,8 @@ Audit/conditions: [PRIVACY_P0_CONSOLIDATION](../PRIVACY_P0_CONSOLIDATION.md).
 
 Celestial milestones/mastery (#575/#519): `ui/celestial-progress.js` is the pure
 catalogue/badge projection; `celestial-effects.js` draws seeded background dust;
+`masteryDrawing` and `gildDrawing` (same modules) turn the drawing of a fully
+mastered constellation gold on the victory screen and in the review.
 `celestial-celebration.js` presents the existing victory sheet. `game-screen.js`
 captures only confirmed win transitions and adapts existing access/navigation;
 `sky-navigation.js` reuses the layer behind unchanged astronomical cards. No

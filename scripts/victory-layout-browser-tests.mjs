@@ -5,6 +5,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { connectBrowser, closeBrowser, revealVictoryResults } from './cdp-client.mjs';
+import { verifyMasteredGold } from './victory-mastered-gold-cases.mjs';
 const { send, evaluate, errors } = await connectBrowser(),
   results = [];
 async function until(expr) {
@@ -177,6 +178,7 @@ try {
     await evaluate(`document.getElementById('closeBadgeRules').click()`);
     results.push({ masteryLine: ['mastered', 'not-admissible'] });
   }
+  results.push(...(await verifyMasteredGold({ send, evaluate, until })));
   // Reduced motion: the shared celebration renders no particles.
   await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
   const url = new URL(process.env.LUMEN_TEST_URL || 'http://127.0.0.1:8000/');

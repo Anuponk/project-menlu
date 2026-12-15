@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {celestialScope,captureCelestialProgress,celestialTransition} from '../src/ui/celestial-progress.js';
-import {milkyWaySvg} from '../src/ui/celestial-effects.js';
+import {celestialScope,captureCelestialProgress,celestialTransition,masteryDrawing} from '../src/ui/celestial-progress.js';
+import {milkyWaySvg,masteryArrivalSvg} from '../src/ui/celestial-effects.js';
 import {canonicalQuestList} from '../src/campaign/canonical-quests.js';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
@@ -35,6 +35,19 @@ test('real badge ratio preserves historical evidence without inferring mastery',
  p.performances[0]={version:2,badges:{mastery:true}};
  assert.equal(celestialScope(p,quests.slice(0,2)).earned,4,'explicit historical Mastery stays earned');
  const extra={...quests[1],id:'more'};assert.equal(celestialScope(p,[...quests.slice(0,2),extra]).ratio,4/12);
+});
+test('the drawing turns gold only for a constellation whose every quest is mastered',()=>{
+ const all={autonomy:true,speed:true,noError:true,mastery:true},scope=p=>celestialScope(p,quests.slice(0,2)),full=won(['a','b'],all);
+ assert.equal(masteryDrawing(scope(full)),'gleam');
+ assert.equal(masteryDrawing(scope(full),{arrived:true}),'arrival');
+ assert.equal(masteryDrawing(scope(full),{still:true}),'still');
+ assert.equal(masteryDrawing(scope(full),{arrived:true,still:true}),'arrival','a confirmation in place still announces it');
+ assert.equal(masteryDrawing(scope(won(['a'],all)),{arrived:true}),null,'a quest left to win');
+ const split=won(['a','b'],all);split.canonicalQuestState.b={solved:true,badges:{autonomy:true,speed:true,noError:true}};
+ assert.equal(masteryDrawing(scope(split),{arrived:true}),null,'three badges without Maîtrise are not a mastery');
+ assert.equal(masteryDrawing(celestialScope({},[])),null);assert.equal(masteryDrawing(null),null);
+ const svg=masteryArrivalSvg();assert.equal(svg,masteryArrivalSvg(),'deterministic');assert.doesNotMatch(svg,/NaN|undefined/);
+ assert.equal(svg.match(/mastery-burst/g).length,12);assert.match(svg,/aria-hidden="true"/);
 });
 test('badge acquisition pulses once through a real before/after transition, including replay',()=>{
  const q=quests[1],p=won(['a','b'],{autonomy:true,speed:true,noError:true,mastery:true});delete p.canonicalQuestState.b.badges; p.canonicalQuestState.b.badges={autonomy:true,speed:true,noError:true};

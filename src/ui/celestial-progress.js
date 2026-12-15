@@ -3,6 +3,14 @@ import { PERFORMANCE_BADGES, performanceEligibility } from '../campaign/performa
 export const celestialMastered = (scope) =>
   !!scope?.complete && scope.possible > 0 && scope.earned === scope.possible;
 
+// The drawing of a constellation on the victory screen turns gold only once every quest of
+// it is mastered. 'arrival': this very victory completed the mastery. 'gleam': it was
+// already mastered. 'still': same gold, nothing moves (review, confirmation in place).
+export function masteryDrawing(scope, { arrived = false, still = false } = {}) {
+  if (!celestialMastered(scope)) return null;
+  return arrived ? 'arrival' : still ? 'still' : 'gleam';
+}
+
 // Read-only display projection. Historical awards stay earned; only current
 // catalogue membership/eligibility contributes to the current denominator.
 export function celestialScope(progress, quests) {

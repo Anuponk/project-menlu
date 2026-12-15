@@ -893,6 +893,19 @@ qu'amplifier, sans relancer ni déplacer. Calibration centralisée dans
 `CELEBRATION_CONFIG` (`src/ui/victory-celebration.js`) ; aucune particule
 en mouvement réduit. Lumen est joué en portrait (manifeste `portrait-primary`).
 
+Constellation maîtrisée (#1333, demande propriétaire du 15/12/2026) : quand toutes les
+quêtes d'une constellation sont maîtrisées, l'écran de victoire dessine son tracé
+en doré et le sous-titre dit « Constellation maîtrisée ». La victoire qui obtient
+le dernier badge manquant joue l'arrivée une seule fois : l'or traverse le tracé
+de gauche à droite, puis un halo et quelques éclats (environ 2 s). Une victoire
+suivante dans une constellation déjà maîtrisée garde l'or, avec un simple reflet.
+Le bilan l'affiche en doré sans aucun mouvement. S'il reste un seul badge à
+gagner, ou si la victoire attend encore le serveur, le tracé reste cyan (sauf
+maîtrise déjà confirmée). Si la dernière quête est réussie et maîtrisée du même
+coup, la constellation réveillée est dorée elle aussi. En mouvement réduit : le
+même doré, immédiat. Rien n'est déplacé ni retardé, « Quête suivante » reste
+disponible tout de suite ; aucun droit, badge ou gain n'est calculé ici.
+
 Bilan d'une quête terminée (#695, décision du 14/11/2026) : toucher une quête
 terminée dans Mon ciel ouvre son bilan sur la même surface que la victoire, dans
 sa composition finale, mais en **lecture seule** et **sans aucun effet** :

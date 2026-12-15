@@ -149,8 +149,8 @@ import {officialRecordTime} from '../campaign/official-time.js';
 import {localDateKey,dateOffsetKey,formatDuration} from "../ui/format.js";
 import {streakFromDates,dailyState,cycleDay,qualifiesDailyActivity,grantDaily} from "../campaign/daily-engagement.js";
 import {createOnboardingPreferences} from "./onboarding-preferences.js";
-import {celestialScope,captureCelestialProgress,celestialTransition,questHasMissingBadges,nextIncompleteBadgeQuest,firstQuestToPerfect} from './celestial-progress.js';
-import {milkyWaySvg} from './celestial-effects.js';
+import {celestialScope,masteryDrawing,captureCelestialProgress,celestialTransition,questHasMissingBadges,nextIncompleteBadgeQuest,firstQuestToPerfect} from './celestial-progress.js';
+import {milkyWaySvg,gildDrawing} from './celestial-effects.js';
 import {createCelestialCelebration} from './celestial-celebration.js';
 import {createTutorial} from "./tutorial.js";
 import {captureSupportCopy} from '../persistence/support-capture.js';
@@ -6962,6 +6962,13 @@ async function maybeClaimMasteryUnlocks({retry=false}={}){
  if(unlocked.length&&lumenUser?.id===owner)await loadEntitlements();
 }
 const masteryPulses=new Map();
+// The quest whose confirmed victory just completed the mastery of its constellation. Read
+// once by the result screen, so that a later replay never announces it again.
+let masteryArrival=null;
+function takeMasteryArrival(questId){
+ const event=masteryArrival;masteryArrival=null;
+ return !!event&&event.questId===questId&&event.owner===(lumenUser?.id??null);
+}
 function constellationMastery(entry){return celestialScope(lumenProgress,canonicalConstellationQuests(entry.id))}
 function takeMasteryPulse(entry){
  const pulse=masteryPulses.get(entry.id);
@@ -6978,6 +6985,7 @@ function prepareCelestialVictory(before,quest,firstCompletion,recovered=false){
  const transition=celestialTransition(before,lumenProgress,quest,canonicalQuestList(),{firstCompletion,recovered});
  celestialPending=transition.kind?{...transition,quest,owner:lumenUser?.id??null}:null;
  if(transition.kind==='adventure-mastery'||transition.kind==='campaign-mastery')void maybeClaimMasteryUnlocks({retry:true});
+ masteryArrival=transition.pulse?.full?{questId:quest.id,owner:lumenUser?.id??null}:null;
  if(transition.pulse)masteryPulses.set(quest.constellationId,{...transition.pulse,owner:lumenUser?.id??null});
 }
 function celestialQuestAvailable(quest){return quest.legacyIndex===null?canonicalQuestAvailable(quest):questIsAccessible(quest.legacyIndex)}
@@ -7501,7 +7509,7 @@ function showSkyReveal(beforeEarned=null,checkpoint=null,canonical=null){
  if(typeof performanceSampler!=='undefined'&&!canonical?.pending)performanceSampler.victory();
  // #682 (I): a pending local victory and its later confirmation share this one
  // surface. The confirmation updates it in place: no intro replay, no restart.
- const syncPending=!!canonical?.pending,upgrading=!syncPending&&!!canonical?.quest&&pendingRevealOpen(canonical.quest.id);
+ const syncPending=!!canonical?.pending,arrived=!syncPending&&takeMasteryArrival(activeQuest()?.id),upgrading=!syncPending&&!!canonical?.quest&&pendingRevealOpen(canonical.quest.id);
  closeQuestReview();
  celestialCelebration.clear();
  const shareResult=document.getElementById("skyRevealShareResult");
@@ -7524,6 +7532,8 @@ function showSkyReveal(beforeEarned=null,checkpoint=null,canonical=null){
  const p=canonical?{name:constellationDisplayName(canonical.quest.constellationId,t,canonicalEntry?.label||canonical.quest.constellationId),lit:canonicalLit,count:canonicalQuests.length,edges:[],pts:[]}:completedIndex>=0?{index:completedIndex,...CONSTELLATIONS[completedIndex],lit:CONSTELLATIONS[completedIndex].count}:checkpoint?{index:checkpoint.index,...CONSTELLATIONS[checkpoint.index],lit:checkpoint.lit}:constellationProgress();
  const idx=Math.max(0,p.lit-1),canvas=document.getElementById("skyRevealCanvas"),o=document.getElementById("skyReveal"),k=document.getElementById("skyRevealKicker"),title=document.getElementById("skyRevealTitle");
  const newlyCompleted=canonical?canonical.newlyCompleted:crossed;
+ // From the confirmed progress only: a pending victory never turns the drawing gold.
+ const gold=canonical?masteryDrawing(constellationMastery({id:canonical.quest.constellationId}),{arrived,still:upgrading}):null;
  const constellationCompleted=canonical?newlyCompleted&&p.lit===p.count&&!syncPending:completedIndex>=0;
  if(syncPending){
    k.textContent=t('victory.solved');
@@ -7541,7 +7551,7 @@ function showSkyReveal(beforeEarned=null,checkpoint=null,canonical=null){
  }else if(!newlyCompleted){
    k.textContent=t('victory.questDone');
    title.textContent=p.name;
-   document.getElementById("skyRevealName").textContent=t('victory.badges');
+   document.getElementById("skyRevealName").textContent=t(gold?'v2.constellationMastered':'victory.badges');
  }else{
    k.textContent=t('victory.newStar');
    title.textContent=t('victory.newStarTitle');
@@ -7549,7 +7559,7 @@ function showSkyReveal(beforeEarned=null,checkpoint=null,canonical=null){
  }
  let lines=p.edges.map(e=>{let on=e[0]<p.lit&&e[1]<p.lit,newLine=on&&(e[0]===idx||e[1]===idx);return '<line class="sky-line '+(on?'on ':'')+(newLine?'new-line':'')+'" x1="'+p.pts[e[0]][0]+'" y1="'+p.pts[e[0]][1]+'" x2="'+p.pts[e[1]][0]+'" y2="'+p.pts[e[1]][1]+'"/>'}).join("");
  let stars=p.pts.map((v,i)=>'<circle class="sky-star '+(i<p.lit?'on ':'')+(i===idx&&newlyCompleted?'new-star':'')+'" cx="'+v[0]+'" cy="'+v[1]+'" r="'+(i===idx?6:i<p.lit?4:3)+'"/>').join("");
- canvas.innerHTML='<svg class="sky-reveal-svg" viewBox="0 0 290 115">'+(astronomicalPrimarySvg({id:canonical?.quest.constellationId||CONTENT_CONSTELLATIONS[p.index]?.id},p.lit,p.count,newlyCompleted&&!upgrading?Math.max(0,p.lit-(canonical?1:after-beforeEarned)):p.lit)||lines+stars)+'</svg><div class="sky-reveal-progress">'+escapeSocialHtml(t('victory.progress',{lit:p.lit,count:p.count})+(pendingStar?' · '+t('victory.progressPending'):''))+'</div>';o.hidden=false;
+ canvas.innerHTML='<svg class="sky-reveal-svg" viewBox="0 0 290 115">'+(astronomicalPrimarySvg({id:canonical?.quest.constellationId||CONTENT_CONSTELLATIONS[p.index]?.id},p.lit,p.count,newlyCompleted&&!upgrading?Math.max(0,p.lit-(canonical?1:after-beforeEarned)):p.lit)||lines+stars)+'</svg><div class="sky-reveal-progress">'+escapeSocialHtml(t('victory.progress',{lit:p.lit,count:p.count})+(pendingStar?' · '+t('victory.progressPending'):''))+'</div>';gildDrawing(canvas.querySelector('svg'),gold);o.hidden=false;
  if(canonical?.quest.ordinal===1&&newlyCompleted)document.getElementById('skyRevealName').textContent=document.getElementById('successSub').textContent;
  const result=document.getElementById("skyRevealResults"),continueButton=document.getElementById("skyRevealContinue");
  const victory=document.getElementById("successOverlay");
@@ -7608,7 +7618,12 @@ function showSkyReveal(beforeEarned=null,checkpoint=null,canonical=null){
  if(!isNormalVictory)victoryFacts={questId:playedQuest?.id??null,newRecord:false,remarkableBadges:false,constellationCompleted};
  // Completion is presented once here, never as a second popup after Next.
  adventurePending=null;endgamePending=false;
- try{showCelestialVictory()}catch(error){celestialCelebration.clear();celestialPending=null;console.warn('Celestial presentation unavailable',error)}
+ try{
+  // The last quest completed and mastered at once: the awakened drawing is gold too.
+  if(showCelestialVictory()&&gold&&o.dataset.celestial==='constellation'){
+   gildDrawing(canvas.querySelector('svg'),gold);k.textContent=t('v2.constellationMastered');
+  }
+ }catch(error){celestialCelebration.clear();celestialPending=null;console.warn('Celestial presentation unavailable',error)}
  o.classList.remove('victory-ranking-reveal');
  if(syncPending){o.dataset.sync='pending';o.dataset.syncQuest=canonical.quest.id}else{delete o.dataset.sync;delete o.dataset.syncQuest}
  if(upgrading)victoryCelebration.amplify(celebrationLevel(victoryFacts).level);
@@ -7703,6 +7718,7 @@ function openQuestReview(quest,{playReview=false,filtered=false,competitionRetur
  document.getElementById('skyRevealTitle').textContent=model.title;
  document.getElementById('skyRevealName').textContent=model.subtitle;
  document.getElementById('skyRevealCanvas').innerHTML='<svg class="sky-reveal-svg" viewBox="0 0 290 115">'+(astronomicalPrimarySvg({id:quest.constellationId},model.lit,model.count,model.lit)||'')+'</svg><div class="sky-reveal-progress"></div>';
+ gildDrawing(document.querySelector('#skyRevealCanvas svg'),masteryDrawing(constellationMastery({id:quest.constellationId}),{still:true}));
  document.querySelector('#skyRevealCanvas .sky-reveal-progress').textContent=t('results.starProgress',{lit:model.lit,total:model.count});
  const rankingExpected=fillSavedPerformance(quest,model);
  // A challenge freezes a first success, so it is only offered after a victory.
