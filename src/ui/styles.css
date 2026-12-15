@@ -3361,3 +3361,32 @@ html[data-ux="v2"] #v2Sky[data-mode="compact"][data-view="chapters"]:not([hidden
 #v2Sky .v2-map-name[data-mastered="true"]{color:var(--v2-champagne)}
 #v2Sky .v2-map-counts{color:var(--v2-soft);font-size:.66rem;line-height:1.3}
 @media (max-width:340px){#v2Sky .v2-adventure-grid{gap:10px 12px}#v2Sky .v2-adventure-name{font-size:.76rem}#v2Sky .v2-chapter-title{font-size:.88rem}}
+/* #1333: a constellation whose every quest is mastered is drawn in gold on the victory screen and
+   in the review. Arrival: the gold crosses the drawing once, with one halo and a few
+   sparks. Gleam: already mastered, one soft wave. Still: gold without any motion. */
+#skyReveal svg[data-mastery]{overflow:visible}
+#skyReveal svg[data-mastery] .sky-line.on{stroke:#f4cf78;filter:drop-shadow(0 0 3px rgba(244,207,120,.65))}
+#skyReveal svg[data-mastery] .sky-star.on{fill:#fff0c4;filter:drop-shadow(0 0 4px rgba(255,214,120,.85))}
+#skyReveal svg[data-mastery] .quest-secondary-star.on{fill:#fff0c4;stroke:#f4cf78;filter:none}
+#skyReveal svg[data-mastery] g[data-figure="expansion"]{filter:drop-shadow(0 0 1.6px rgba(244,207,120,.8))}
+#skyReveal svg[data-mastery] g[data-figure="expansion"] :is(.sky-line.on,.sky-star.on){filter:none}
+#skyReveal:not([data-celestial]):has(svg[data-mastery]) #skyRevealName,#skyReveal[data-celestial="constellation"]:has(svg[data-mastery]) #skyRevealKicker{color:#f4cf78}
+#skyReveal[data-celestial="constellation"]:has(svg[data-mastery]) #skyRevealKicker{text-transform:uppercase}
+#skyReveal.quest-review:has(svg[data-mastery]) #skyRevealTitle{color:#f4cf78}
+#skyReveal.quest-review:has(svg[data-mastery]) #skyRevealName{color:inherit}
+#skyReveal svg[data-mastery] .mastery-halo{fill:none;stroke:#f4cf78;stroke-width:1.6;opacity:0;transform-box:fill-box;transform-origin:center}
+#skyReveal svg[data-mastery] .mastery-burst{fill:#ffe3a1;opacity:0;transform-box:fill-box;transform-origin:center}
+@media(prefers-reduced-motion:no-preference){
+#skyReveal:not([data-celestial]):not(.celestial-still) svg[data-mastery="arrival"] .sky-line.on{animation:mastery-gild-line .7s ease-out var(--gild-delay,0ms) backwards}
+#skyReveal:not([data-celestial]):not(.celestial-still) svg[data-mastery="arrival"] :is(.sky-star.on,.quest-secondary-star.on){transform-box:fill-box;transform-origin:center;animation:mastery-gild-star .8s ease-out var(--gild-delay,0ms) backwards}
+#skyReveal:not([data-celestial]):not(.celestial-still) svg[data-mastery="gleam"] :is(.sky-line.on,.sky-star.on){animation:mastery-gleam .8s ease-in-out calc(var(--gild-delay,0ms) + 250ms) backwards}
+#skyReveal:not(.celestial-still) svg[data-mastery="arrival"] .mastery-halo{animation:mastery-halo 1.3s ease-out .9s both}
+#skyReveal:not(.celestial-still) svg[data-mastery="arrival"] .mastery-burst{animation:mastery-burst 1.1s ease-out calc(1s + var(--burst-order) * 90ms) both}
+#skyReveal[data-celestial="constellation"]:not(.celestial-still) svg[data-mastery="arrival"] .mastery-halo{animation-delay:2.2s}
+#skyReveal[data-celestial="constellation"]:not(.celestial-still) svg[data-mastery="arrival"] .mastery-burst{animation-delay:calc(2.3s + var(--burst-order) * 90ms)}
+}
+@keyframes mastery-gild-line{0%{stroke:#68e7ff}55%{stroke:#fff6da}}
+@keyframes mastery-gild-star{0%{fill:#effcff;transform:scale(1)}50%{fill:#fffbe8;transform:scale(1.7)}100%{transform:scale(1)}}
+@keyframes mastery-gleam{50%{stroke:#fffbe8;fill:#fff}}
+@keyframes mastery-halo{0%{opacity:0;transform:scale(.25)}30%{opacity:.8}100%{opacity:0;transform:scale(1)}}
+@keyframes mastery-burst{0%{opacity:0;transform:scale(.3)}35%{opacity:1}100%{opacity:0;transform:translate(var(--burst-x),var(--burst-y)) scale(1.1)}}
