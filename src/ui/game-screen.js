@@ -7020,7 +7020,7 @@ function previewAdventureMastery(){
  if(rankingExpected){rankingView.show(quest,null,{review:true});rankingView.mount()}
  return true;
 }
-function showCelestialVictory(gold=null){
+function showCelestialVictory(){
  const event=celestialPending;celestialPending=null;
  if(!event||event.owner!==(lumenUser?.id??null)||event.quest.id!==activeQuest().id)return false;
  const adventure=event.kind!=='constellation',campaign=event.kind==='campaign'||event.kind==='campaign-mastery',mastery=event.kind==='campaign-mastery'||event.kind==='adventure-mastery',q=event.quest,quests=canonicalQuestList();
@@ -7062,11 +7062,6 @@ function showCelestialVictory(gold=null){
   // #705: no « Revoir mon aventure »: it duplicated the sky navigation below the fold.
   secondary:(filtered?filteredNext:next)?{label:t('results.mySky'),run:leave(sky)}:null,review:null,
   share:challenge&&!challenge.hidden?{label:t('victory.challenge'),disabled:challenge.disabled,remarkable:challenge.classList.contains('remarkable'),run:()=>challenge.click()}:null});
- // The last quest completed and mastered at once: the awakened drawing is gold too.
- if(shown&&gold&&!adventure){
-  gildDrawing(document.querySelector('#skyRevealCanvas svg'),gold);
-  document.getElementById('skyRevealKicker').textContent=t('v2.constellationMastered');
- }
  // #886: first real mastery only (this event), never on refresh or consultation.
  if(shown&&mastery){
   const host=document.getElementById('skyReveal'),parade=entries.map(entry=>{const scope=celestialScope(lumenProgress,quests.filter(x=>x.constellationId===entry.id));
@@ -7623,7 +7618,12 @@ function showSkyReveal(beforeEarned=null,checkpoint=null,canonical=null){
  if(!isNormalVictory)victoryFacts={questId:playedQuest?.id??null,newRecord:false,remarkableBadges:false,constellationCompleted};
  // Completion is presented once here, never as a second popup after Next.
  adventurePending=null;endgamePending=false;
- try{showCelestialVictory(gold)}catch(error){celestialCelebration.clear();celestialPending=null;console.warn('Celestial presentation unavailable',error)}
+ try{
+  // The last quest completed and mastered at once: the awakened drawing is gold too.
+  if(showCelestialVictory()&&gold&&o.dataset.celestial==='constellation'){
+   gildDrawing(canvas.querySelector('svg'),gold);k.textContent=t('v2.constellationMastered');
+  }
+ }catch(error){celestialCelebration.clear();celestialPending=null;console.warn('Celestial presentation unavailable',error)}
  o.classList.remove('victory-ranking-reveal');
  if(syncPending){o.dataset.sync='pending';o.dataset.syncQuest=canonical.quest.id}else{delete o.dataset.sync;delete o.dataset.syncQuest}
  if(upgrading)victoryCelebration.amplify(celebrationLevel(victoryFacts).level);
