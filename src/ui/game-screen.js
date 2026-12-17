@@ -37,6 +37,7 @@ import {dailyErrorMessage,formatDailyDate,formatRemaining,renderDailyBoard,rende
 import {summarizeWeek,weekMonday,weekNavigation} from '../campaign/daily-week.js';
 import {setupDailyRecaps} from './daily-recaps.js';
 import {setupDailyMorning} from './daily-morning.js';
+import {createDailyPopups,createRetryDelays,watchDialogs,withTimeout,DAILY_READ_TIMEOUT_MS,DISCOVERY_RETRY_MS} from './daily-popups.js';
 import {officialTimingSupported,refreshOfficialTimingSupport} from '../persistence/official-time.js';
 import {createRankingClient} from '../persistence/ranking.js';
 import {createGuestRanking,GUEST_AUTH_KEY} from '../persistence/guest-ranking.js';
@@ -2984,13 +2985,10 @@ async function retryGuestClaims(){
   // nickname completion.
  }finally{claimingDailyGuest=false}
 }
-let dailyRecaps=null,dailyMorning=null;
-// The morning recap (V2) goes first; the recap or Monday closure is woken once its
-// reads are over and again when it closes, so two pop-ups never stack.
-function wakeDailyPopups(){
- if(!dailyMorning){void dailyRecaps?.wake();return}
- void dailyMorning.wake().finally(()=>{if(!dailyMorning.open())void dailyRecaps?.wake()});
-}
+// #1323: one scheduler for the daily pop-ups (daily-popups.js). The morning recap (V2)
+// goes first; the recap or Monday closure follows once it is settled or closed.
+let dailyPopups=null;
+const checkDailyPopups=()=>void dailyPopups?.check();
 let dailyBannerTimer=null,dailyEntryRequest=0,dailyEntryTimer=null;
 // Measurement reuses the existing app_opened envelope (no new event name, no
 // new collection): surface=daily + daily_action. Disabled collection stays off.
@@ -3002,16 +3000,26 @@ function dailyUrl(training=false,archive=null,catchup=null){const u=new URL(loca
 // #1003: one lumen_daily_today read per account and day (Free-first). The memo
 // lasts until the server's closing time, or 6 h while the challenge is closed.
 let dailyTodayMemo=null;
+// The current Paris day by the server's clock, as last read: a device a little early or
+// late at midnight, or in another time zone, agrees with the challenge it was given.
+let dailyClockSkew=0;
+const dailyClockDay=()=>parisDay(Date.now()+dailyClockSkew);
+// The challenge shown is current until the closing time the server gave with it.
+let dailyQuestUntil=0;
+const dailyTodayFresh=()=>!!dailyQuestToday&&Date.now()<dailyQuestUntil;
+let dailyDiscoveryFailed=false;
+const dailyDiscoveryRetry=createRetryDelays(DISCOVERY_RETRY_MS);
 function discoverDailyToday(owner){
  const now=Date.now();
  // An open challenge is the same for every account; a closed answer is re-read
  // after sign-in because a preview capability may open it for that account.
  if(dailyTodayMemo&&now<dailyTodayMemo.until&&(dailyTodayMemo.owner===owner||dailyTodayMemo.open||!dailyTodayMemo.settled))return dailyTodayMemo.promise;
- const promise=dailyClient.discover();
+ const promise=withTimeout(dailyClient.discover());
  const memo={owner,promise,until:now+6*3600e3};dailyTodayMemo=memo;
  promise.then(today=>{
   memo.settled=true;
   const serverNow=Date.parse(today?.server_now);
+  if(Number.isFinite(serverNow)&&Date.now()-now<DAILY_READ_TIMEOUT_MS)dailyClockSkew=serverNow-now;
   const closesAt=today?.closes_at??(today?.day?dailyBounds(today.day).closesAt:null);
   const left=Date.parse(closesAt)-serverNow;
   if(Number.isFinite(left))memo.until=now+(left<=0?60_000:today.enabled?left:Math.min(left,6*3600e3));
@@ -3177,12 +3185,21 @@ function renderDailyChip(today,owner){
  dailyEntry={hidden:false,state,day:today.day,label:t(state==='done'?'daily.chipDoneLabel':'daily.chipOpenLabel',{date:dailyDate(today.day)})};
  v2Shell.render();
 }
-function refreshDailyDiscoveryIfVisible(){
- if(document.visibilityState==='visible'&&navigator.onLine!==false)void refreshDailyEntry();
+// force=false: an ordinary event never shortens the delay after a failed read.
+function refreshDailyDiscoveryIfVisible({force=true}={}){
+ if(!force&&dailyDiscoveryFailed)return;
+ if(document.visibilityState==='visible'&&navigator.onLine!==false)return refreshDailyEntry();
 }
-document.addEventListener('visibilitychange',refreshDailyDiscoveryIfVisible);
-window.addEventListener('pageshow',event=>{if(event.persisted)refreshDailyDiscoveryIfVisible()});
-window.addEventListener('online',refreshDailyDiscoveryIfVisible);
+// #1323: back in front (or back online), today's challenge is checked, then the pop-ups.
+function dailyForeground(){
+ if(document.visibilityState!=='visible'||navigator.onLine===false)return;
+ dailyDiscoveryRetry.reset();
+ if(dailyPopups)void dailyPopups.foreground();else void refreshDailyEntry();
+}
+document.addEventListener('visibilitychange',dailyForeground);
+window.addEventListener('pageshow',event=>{if(event.persisted)dailyForeground()});
+window.addEventListener('online',dailyForeground);
+window.addEventListener('focus',checkDailyPopups);
 async function refreshDailyEntry(){
  clearTimeout(dailyEntryTimer);dailyEntryTimer=null;
  const entry=document.getElementById('openDaily'),week=document.getElementById('openDailyWeek');
@@ -3201,13 +3218,15 @@ async function refreshDailyEntry(){
    :t('daily.entryDate',{date:dailyDate(today.day),duration:dailyDuration(Date.parse(today.closes_at)-Date.parse(today.server_now))});
   if(week){week.hidden=!today?.enabled||!lumenUser;week.onclick=()=>openDailyWeek(today.day,'quests')}
   renderDailyChip(today,owner);
-  dailyQuestToday=today;
-  wakeDailyPopups();
- }catch{if(current()){entry.hidden=true;if(week)week.hidden=true;renderDailyChip(null,owner);dailyQuestToday=null}}
+  dailyQuestToday=today;dailyQuestUntil=dailyTodayMemo?.until??0;dailyDiscoveryFailed=false;dailyDiscoveryRetry.reset();
+  void dailyPopups?.decide();
+ }catch{if(current()){entry.hidden=true;if(week)week.hidden=true;renderDailyChip(null,owner);dailyQuestToday=null;dailyDiscoveryFailed=true}}
  finally{
   if(current()){
-   const expiry=dailyTodayMemo?.until??Date.now()+60_000;
-   dailyEntryTimer=setTimeout(refreshDailyDiscoveryIfVisible,Math.max(1_000,expiry-Date.now()));
+   // One second past the closing time: asked at the very edge, the server would still
+   // answer with the closing day and a second read would be needed.
+   const expiry=dailyTodayMemo?dailyTodayMemo.until+1_000:Date.now()+dailyDiscoveryRetry.next();
+   dailyEntryTimer=setTimeout(()=>refreshDailyDiscoveryIfVisible(),Math.max(1_000,expiry-Date.now()));
   }
  }
 }
@@ -8322,10 +8341,12 @@ function reloadWhenSafe(){
 }
 window.addEventListener('online',()=>{if(!networkUnavailable)return;clearTimeout(networkProbeTimer);networkProbeTimer=null;scheduleNetworkProbe(1000)});
 // Idle Mon ciel: the only moment a daily pop-up (recap, closure, morning) may open.
+// #1323: in V2 a quest left for Mon ciel stays PAUSED, possibly for days; it is not
+// interrupted by a pop-up over Mon ciel and no longer holds it back. A running one does.
 const dailyPopupSafe=()=>!qaActive&&cloudProfileReady&&!authSessionPending&&!socialChallenge&&
   document.visibilityState==='visible'&&navigator.onLine!==false&&
   document.getElementById('mapModal')?.hidden===false&&
-  !['RUNNING','PAUSED'].includes(attemptEngine.snapshot()?.state)&&
+  !(v2Shell.active()?['RUNNING']:['RUNNING','PAUSED']).includes(attemptEngine.snapshot()?.state)&&
   // #1101: #successOverlay is shown by its class, never by [hidden]: judge it as
   // the V2 shell does, otherwise no recap or closure could ever appear.
   // #1323: a dialog that is not displayed does not count either. The bonus-quest
@@ -8335,19 +8356,19 @@ const dailyPopupSafe=()=>!qaActive&&cloudProfileReady&&!authSessionPending&&!soc
 const playDailyFromPopup=()=>{trackDaily('chip_opened');if(v2PlayHomeState().daily?.state==='done')void showDailyResultReadOnly();else handOffDaily()};
 // V2 morning recap: yesterday's result and podium, the reminder band, then « Jouer ».
 // It opens before the Monday closure, which follows once it is closed.
-dailyMorning=setupDailyMorning({document,storage:localStorage,t,locale:dailyLocale,formatDuration,
+const dailyMorning=setupDailyMorning({document,storage:localStorage,t,locale:dailyLocale,formatDuration,
  readBoard:day=>dailyClient.board(day),pushOffer:dailyPushSettings,onPlay:playDailyFromPopup,
- onClosed:()=>void dailyRecaps?.wake(),
+ onClosed:checkDailyPopups,
  context:()=>({owner:lumenUser?.id,client:lumenSupabase,day:dailyQuestToday?.day,
-  enabled:v2Shell.active()&&!!dailyQuestToday?.enabled&&dailyQuestToday?.day===parisDay(),
+  enabled:v2Shell.active()&&!!dailyQuestToday?.enabled&&dailyTodayFresh()&&dailyQuestToday.day===dailyClockDay(),
   localToday:v2PlayHomeState().daily?.state??'open',safe:dailyPopupSafe()})});
-dailyRecaps=setupDailyRecaps({document,t,locale:dailyLocale,formatDuration,
+const dailyRecaps=setupDailyRecaps({document,t,locale:dailyLocale,formatDuration,
  // #1151: in V2 the only ranking pop-up is the week closure (#1124); a day or week
  // board is consulted in Défis, never shown on its own during the week.
  accept:recap=>!v2Shell.active()||recap.kind==='week_closure',
- context:()=>({owner:lumenUser?.id,client:lumenSupabase,day:parisDay(),safe:dailyPopupSafe()}),
- read:()=>dailyClient.recap(),celebrate:()=>victorySound(),
- playDaily:playDailyFromPopup,onClosed:()=>void dailyMorning?.wake(),
+ context:()=>({owner:lumenUser?.id,client:lumenSupabase,day:dailyClockDay(),safe:dailyPopupSafe()}),
+ read:()=>withTimeout(dailyClient.recap()),celebrate:()=>victorySound(),
+ playDaily:playDailyFromPopup,onClosed:checkDailyPopups,
  ownerChanged:()=>{dailyWeekRequest++;dailyFinalBoards.clear();closeDailyDay();document.getElementById('dailyWeekModal').hidden=true},
  openBoard:async recap=>{
   await openDailyWeek(parisDay(),'recap',weekMonday(recap.day));
@@ -8356,12 +8377,14 @@ dailyRecaps=setupDailyRecaps({document,t,locale:dailyLocale,formatDuration,
 });
 observeForV2Hints(document.getElementById('mapModal'),{attributes:true,attributeFilter:['hidden']});
 observeForV2Hints(document.getElementById('v2PlayHome'),{attributes:true,attributeFilter:['hidden']});
-new MutationObserver(wakeDailyPopups).observe(document.getElementById('mapModal'),{attributes:true,attributeFilter:['hidden']});
-document.addEventListener('visibilitychange',wakeDailyPopups);
-document.addEventListener('lumen:profile-ready',wakeDailyPopups);
+dailyPopups=createDailyPopups({fresh:dailyTodayFresh,ready:()=>!!lumenUser&&dailyPopupSafe(),
+ refresh:refreshDailyDiscoveryIfVisible,morning:dailyMorning,recaps:dailyRecaps});
+new MutationObserver(checkDailyPopups).observe(document.getElementById('mapModal'),{attributes:true,attributeFilter:['hidden']});
+watchDialogs({document,notify:()=>{if(document.getElementById('mapModal')?.hidden===false)checkDailyPopups()}});
+document.addEventListener('lumen:profile-ready',checkDailyPopups);
 // #1194: the invitation needs a verified profile; Mon ciel may have opened before it.
 document.addEventListener('lumen:profile-ready',()=>{reportPlayNativeSession();void maybeShowPlayInvitation()});
-wakeDailyPopups();
+checkDailyPopups();
 const accountSessionStart=previewDay?null:initializeAccountSession();
 if(accountSessionStart)void accountSessionStart.then(async()=>{
  await gameBoot;queueUxVariant();

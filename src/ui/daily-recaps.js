@@ -106,12 +106,15 @@ export function setupDailyRecaps({document,context,read,t,locale,formatDuration,
     document.body.append(card);card.querySelector('[data-action="close"]').focus({preventScroll:true});
     celebrate?.();
   }
-  async function wake() {
-    const c=context(),key=c.owner?c.owner+':'+c.day:null;
+  function sync(c=context()) {
     if(scope?.owner!==c.owner||scope?.client!==c.client){
       close();scope={owner:c.owner,client:c.client};attempted=null;pending=null;busy=false;
       ownerChanged?.();
     }
+  }
+  async function wake() {
+    const c=context(),key=c.owner?c.owner+':'+c.day:null;
+    sync(c);
     if(!key||!c.safe||overlay)return;
     if(pending){const recap=pending;pending=null;show(recap);return}
     if(busy||attempted===key)return;
@@ -129,5 +132,5 @@ export function setupDailyRecaps({document,context,read,t,locale,formatDuration,
       // A transport retry never blocks a quest or introduces polling.
     } finally {if(scope===requestScope)busy=false}
   }
-  return {wake};
+  return {wake,sync};
 }

@@ -1,8 +1,10 @@
 import {formatDailyDate} from './daily-view.js';
 import {addDays} from '../campaign/daily-challenge.js';
 import {createPodium} from './podium.js';
+import {withTimeout} from './daily-popups.js';
 
-// V2 morning recap: at the first opening of a Paris day, a signed-in player sees
+// V2 morning recap: at the first visit of a Paris day (start-up or return to a page
+// kept alive, #1323), a signed-in player sees
 // yesterday's Défi du jour (own result and podium), an invitation to enable the
 // reminder on this device, then « Jouer le défi du jour ». Shown at most once per
 // account, device and Paris day, and never once today's daily is started or done.
@@ -69,52 +71,82 @@ export function createMorningRecap(document,board,{t,locale,formatDuration,onClo
 // Free-first: at most two bounded reads per account, device and Paris day (today's own
 // run, then yesterday's board), none when this device already knows today is started.
 // context(): {owner,client,day,safe,enabled,localToday:'open'|'started'|'done'}.
-export function setupDailyMorning({document,storage,context,readBoard,pushOffer=null,t,locale,formatDuration,onPlay=()=>{},onClosed=()=>{}}){
-  let scope=null,busy=false,overlay=null,opener=null,pending=null;
+// wake() tells the scheduler (daily-popups.js) what happened: 'done' (settled for this
+// day, the closure may follow), 'open', 'wait' (Mon ciel not free) or 'retry' (a read
+// failed; nothing is marked as seen).
+export const PENDING_BOARD_MS=5*60_000;
+export function setupDailyMorning({document,storage,context,readBoard,pushOffer=null,t,locale,formatDuration,onPlay=()=>{},onClosed=()=>{},now=()=>Date.now()}){
+  let scope=null,busy=false,overlay=null,overlayDay=null,opener=null,pending=null;
   const keyFor=owner=>MORNING_KEY+':'+owner;
   const seen=(owner,day)=>{try{return storage.getItem(keyFor(owner))===day}catch{return false}};
   const mark=(owner,day)=>{try{storage.setItem(keyFor(owner),day)}catch{}};
-  function close(){
-    if(!overlay)return;
-    overlay.remove();overlay=null;pushOffer?.releaseOffer();
+  function dismiss(){
+    if(!overlay)return false;
+    overlay.remove();overlay=null;overlayDay=null;pushOffer?.releaseOffer();
     if(opener?.isConnected)opener.focus({preventScroll:true});
-    onClosed();
+    return true;
+  }
+  function close(){if(dismiss())onClosed()}
+  // The band is an extra: a read that never answers must not hold the recap back.
+  async function offerBand(host){
+    if(!pushOffer)return false;
+    const offer=Promise.resolve(pushOffer.morningOffer(host));
+    try{return await withTimeout(offer)}
+    catch{offer.then(late=>{if(late)pushOffer.releaseOffer()},()=>{});return false}
   }
   async function show(board,c){
     const recap=createMorningRecap(document,board,{t,locale,formatDuration,onClose:close,onPlay});
-    const offered=pushOffer?await pushOffer.morningOffer(recap.push).catch(()=>false):false;
+    const offered=await offerBand(recap.push);
     const latest=context();
-    if(latest.owner!==c.owner||latest.client!==c.client||!latest.safe||overlay){if(offered)pushOffer.releaseOffer();return false}
+    if(latest.owner!==c.owner||latest.client!==c.client||latest.day!==c.day||!latest.enabled||!latest.safe||overlay){if(offered)pushOffer.releaseOffer();return false}
     // Nothing to tell and nothing to offer: no pop-up for a bare « Jouer ».
     if(!morningHasResults(board)&&!offered){mark(c.owner,c.day);return true}
-    mark(c.owner,c.day);
-    opener=document.activeElement;overlay=recap.root;document.body.append(recap.root);recap.focus();
+    opener=document.activeElement;overlay=recap.root;overlayDay=c.day;document.body.append(recap.root);
+    mark(c.owner,c.day);recap.focus();
     return true;
   }
-  async function wake(){
-    const c=context();
+  function sync(c=context()){
     if(scope?.owner!==c.owner||scope?.client!==c.client){
       close();scope={owner:c.owner,client:c.client};busy=false;pending=null;
     }
-    if(!c.owner||!c.day||!c.enabled||overlay||busy||seen(c.owner,c.day))return;
-    if(c.localToday&&c.localToday!=='open'){mark(c.owner,c.day);return}
-    if(!c.safe)return;
+  }
+  async function wake(){
+    let c=context();
+    sync(c);
+    if(!c.owner||!c.day||!c.enabled)return 'done';
+    // A recap left open overnight gives way to the new day's; they never queue up.
+    if(overlay&&overlayDay!==c.day){dismiss();c=context()}
+    if(overlay)return 'open';
+    if(busy)return 'wait';
+    if(seen(c.owner,c.day))return 'done';
+    if(c.localToday&&c.localToday!=='open'){mark(c.owner,c.day);return 'done'}
+    if(!c.safe)return 'wait';
     busy=true;const requestScope=scope;
     try{
-      let board=pending?.day===c.day?pending.board:null;
+      // A board kept while Mon ciel was not free is only trusted for a few minutes:
+      // today's challenge may have been started on another device since.
+      const age=pending?now()-pending.at:0;
+      let board=pending?.day===c.day&&age>=0&&age<PENDING_BOARD_MS?pending.board:null,at=pending?.at;
       if(!board){
-        const today=await readBoard(c.day);
-        if(scope!==requestScope)return;
+        pending=null;
+        const today=await withTimeout(readBoard(c.day));
+        if(scope!==requestScope)return 'wait';
         // Already started, finished or abandoned today (any device): yesterday can wait.
-        if(today?.my_run){mark(c.owner,c.day);return}
-        board=await readBoard(addDays(c.day,-1));
-        if(scope!==requestScope)return;
+        if(today?.my_run){mark(c.owner,c.day);return 'done'}
+        board=await withTimeout(readBoard(addDays(c.day,-1)));at=now();
+        if(scope!==requestScope)return 'wait';
       }
       pending=null;
-      if(!await show(board,c))pending={day:c.day,board};
+      // Started here while the reads were under way: nothing to announce any more.
+      const local=context();
+      if(local.day===c.day&&local.localToday&&local.localToday!=='open'){mark(c.owner,c.day);return 'done'}
+      if(await show(board,c))return overlay?'open':'done';
+      pending={day:c.day,board,at};
+      return 'wait';
     }catch{
-      // A transport error leaves the day open: the next foreground visit tries again.
+      // A transport error leaves the day open: the scheduler tries again.
+      return scope===requestScope?'retry':'wait';
     }finally{if(scope===requestScope)busy=false}
   }
-  return {wake,close,open:()=>!!overlay};
+  return {wake,sync,close,open:()=>!!overlay};
 }

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {setupDailyMorning,createMorningRecap,morningLine,morningHasResults,MORNING_KEY} from '../src/ui/daily-morning.js';
+import {setupDailyMorning,createMorningRecap,morningLine,morningHasResults,MORNING_KEY,PENDING_BOARD_MS} from '../src/ui/daily-morning.js';
 import {setupDailyPushSettings} from '../src/ui/daily-push.js';
 import {createTranslator} from '../src/ui/i18n.js';
 
@@ -59,15 +59,16 @@ test('recap shows podium, provisional note, push host and Jouer; × and Jouer cl
   assert.match(empty.root.textContent,/nouveau défi/);assert.doesNotMatch(empty.root.textContent,/hier/);
 });
 
-function harness({local='open',todayRun=null,board=yesterday,offer=true,safe=true}={}){
-  const store=new Map(),reads=[];
+function harness({local='open',todayRun=null,board=yesterday,offer=true,safe=true,readBoard=null}={}){
+  const store=new Map(),reads=[],clock={now:0};
   const ctx={owner:'a',client:{},day:'2026-12-06',enabled:true,localToday:local,safe};
   const pushOffer={offered:0,released:0,async morningOffer(host){if(!offer)return false;this.offered++;host.append(new Node('div'));return true},releaseOffer(){this.released++}};
+  const read=async day=>{reads.push(day);return day===ctx.day?{day,my_run:todayRun,general:{top:[]}}:board};
   doc.body.children=[];
   const morning=setupDailyMorning({document:doc,storage:{getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v)},
     context:()=>ctx,t,locale:()=>'fr',formatDuration,pushOffer,
-    readBoard:async day=>{reads.push(day);return day===ctx.day?{day,my_run:todayRun,general:{top:[]}}:board}});
-  return {morning,store,reads,ctx,pushOffer};
+    now:()=>clock.now,readBoard:day=>readBoard?readBoard(day,read):read(day)});
+  return {clock,morning,store,reads,ctx,pushOffer};
 }
 
 test('first opening of the Paris day: two bounded reads, one pop-up, never again that day',async()=>{
@@ -107,6 +108,42 @@ test('not idle: waits, then shows the kept board without re-reading',async()=>{
   shown.morning.close();
   const owner=harness();owner.ctx.owner=null;await owner.morning.wake();assert.equal(owner.reads.length,0,'guests never see it');
   const off=harness();off.ctx.enabled=false;await off.morning.wake();assert.equal(off.reads.length,0,'V1 or daily off: nothing');
+});
+
+test('#1323 an open recap from the day before gives way to the new day, once',async()=>{
+  const h=harness();
+  assert.equal(await h.morning.wake(),'open');
+  h.ctx.day='2026-12-07';
+  assert.equal(await h.morning.wake(),'open');
+  assert.equal(doc.body.children.length,1,'never two recaps');
+  assert.deepEqual(h.reads.slice(2),['2026-12-07','2026-12-06'],'yesterday only, no queue of late recaps');
+  h.morning.close();assert.equal(await h.morning.wake(),'done');assert.equal(h.reads.length,4);
+});
+
+test('#1323 a failed or interrupted read never counts as seen',async()=>{
+  let fail=true;const h=harness({readBoard:async(day,read)=>{if(fail)throw Error('offline');return read(day)}});
+  assert.equal(await h.morning.wake(),'retry');
+  assert.equal(h.store.size,0);
+  fail=false;assert.equal(await h.morning.wake(),'open');
+});
+
+test('#1323 Mon ciel left during the reads: kept a few minutes, then today is checked again',async()=>{
+  const leave=harness({readBoard:async(day,read)=>{const board=await read(day);if(day!==leave.ctx.day)leave.ctx.safe=false;return board}});
+  assert.equal(await leave.morning.wake(),'wait');
+  assert.equal(leave.store.size,0,'not shown, not seen');
+  leave.ctx.safe=true;leave.clock.now+=60_000;
+  assert.equal(await leave.morning.wake(),'open');assert.equal(leave.reads.length,2,'no second read');
+  let run=null;
+  const late=harness({readBoard:async(day,read)=>{const board=await read(day);if(day!==late.ctx.day)late.ctx.safe=false;else board.my_run=run;return board}});
+  assert.equal(await late.morning.wake(),'wait');
+  late.ctx.safe=true;late.clock.now+=PENDING_BOARD_MS;run={status:'started'};
+  assert.equal(await late.morning.wake(),'done','started on another device meanwhile');
+  assert.equal(late.morning.open(),false);
+});
+
+test('#1323 today started here while the reads are under way: nothing',async()=>{
+  const h=harness({readBoard:async(day,read)=>{h.ctx.localToday='started';return read(day)}});
+  assert.equal(await h.morning.wake(),'done');assert.equal(h.morning.open(),false);
 });
 
 test('push band in the morning recap: Plus tard hides it for today without the account-wide dismissal',async()=>{

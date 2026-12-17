@@ -399,6 +399,33 @@ lecture ; il s'ouvre au retour suivant sur Mon ciel ou au premier plan. Test :
 (quête bonus en attente, hier joué, non joué, non terminé, aujourd'hui entamé, une
 fois par jour, ordre du lundi) ; il échoue sans le correctif.
 
+**Lumen jamais fermé : une seule vérification (#1323, 17 décembre 2026).** Après une
+nuit en arrière-plan, le récap pouvait manquer. Quatre causes reproduites avec une
+horloge contrôlée (aucune constatée sur l'appareil lui-même) : une quête commencée puis
+laissée pour Mon ciel reste en pause, et cette pause comptait comme une partie en cours,
+y compris après un redémarrage ; une lecture échouée au réveil attendait 60 s (défi du
+jour) ou n'était pas reprise (tableaux) ; fermer une fenêtre ouverte sur Mon ciel ne
+relançait rien ; le lundi, la clôture pouvait être lue avant le défi du nouveau jour et
+passer devant le récap.
+
+`src/ui/daily-popups.js` porte désormais l'unique vérification, idempotente : démarrage,
+retour au premier plan (`visibilitychange`, `pageshow`, `focus`, `online`), minuit à
+Paris (minuteur du défi, recalculé à chaque retour), profil prêt, Mon ciel ouvert,
+fenêtre fermée. Le défi du jour est d'abord actualisé s'il date de la veille, puis le
+récap est réglé, puis seulement la clôture. Le jour est celui de Paris à l'horloge du
+serveur. En V2, une quête **en pause** sous Mon ciel ne retient plus les pop-ups et n'est
+pas modifiée ; une quête en cours sur la grille les retient jusqu'au retour sur Mon ciel,
+sans aucune lecture. Un récap laissé ouvert la nuit cède la place à celui du nouveau
+jour ; jamais de file de récaps en retard. Le jour n'est marqué vu qu'une fois le récap
+affiché.
+
+Bornes : mêmes deux lectures de tableau par compte, appareil et jour, et une lecture du
+défi par jour. Après un échec seulement : reprises à 2, 8 et 30 s pour les tableaux, puis
+repos de 5 min ou jusqu'au prochain retour ; 2, 8, 30, 60 puis 300 s pour le défi du jour
+(60 s fixes auparavant). Une lecture sans réponse est abandonnée après 20 s. Une
+interruption pendant les lectures garde le tableau 5 min, puis il est relu. Tests :
+`daily-popups-tests.mjs`, `v2-recap-resume-browser-tests.mjs`.
+
 La migration `20261126161419_daily_weekly_recaps_1015.sql` précède le client.
 La CI SQL la rejoue deux fois, teste les égalités, la clôture, les lectures
 répétées, le filigrane multi-appareils et l'effacement. Son application en
