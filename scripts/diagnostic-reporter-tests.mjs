@@ -97,7 +97,7 @@ test('#533 actual Undo instrumentation preserves error, repeated blocks and rele
  const handler=source.match(/document\.getElementById\("undo"\)\.onclick=(\(\)=>\{[^\n]+\});/)[1];let undoCalls=0;
  const ctx=vm.createContext({incidentReporter:f.reporter,crypto:{randomUUID:()=> '00000000-0000-0000-0000-000000000099'},guidedDiagnosticTrace:null,
   document:{getElementById:()=>({})},celebrated:false,scriptedLearningActive:()=>false,hist:[[[0]],[[0]],[[0]]],state:[[2]],
-  guidedPending:{r:0,c:0},guidedDeferred:null,attemptEngine:{snapshot:()=>({})},clearGuidedConflict(){if(++undoCalls===3){ctx.guidedPending=null;ctx.guidedDeferred=null}},
+  guidedPending:{r:0,c:0},guidedDeferred:null,attemptEngine:{snapshot:()=>({})},restoreWrongGuardianPending(){},clearGuidedConflict(){if(++undoCalls===3){ctx.guidedPending=null;ctx.guidedDeferred=null}},
   clearHintDisplay(){},hintStage:0,hintFocus:null,msg:{textContent:''},render(){},persistAttemptBoard(){}});
  vm.runInContext(functionSource(source,'recordGuidedDiagnostic'),ctx);
  vm.runInContext("recordGuidedDiagnostic('guided_error','ready','blocked')",ctx);

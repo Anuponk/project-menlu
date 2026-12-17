@@ -3872,8 +3872,10 @@ function advanceCompletedQuest(){
  if(inBadgeJourney()){launchBadgeJourneyQuest(next);return}
  if(next.legacyIndex===null){startCanonicalQuest(next);return}
  if(questIsCompleted(lumenProgress,next.id)){startReplay(next.legacyIndex);return}
- canonicalActiveQuest=null;levelIndex=next.legacyIndex;replayMode=false;
- loadPuzzle();refreshJourney();
+ launchUnsolvedQuest(next,()=>{
+  canonicalActiveQuest=null;levelIndex=next.legacyIndex;replayMode=false;
+  loadPuzzle();refreshJourney();
+ });
 }
 document.getElementById('completedQuestNext').onclick=advanceCompletedQuest;
 // #761: badge qualification (and therefore ranking facts.qualifying) is decided
@@ -3884,6 +3886,31 @@ function currentBadgeQualification(){return !socialChallenge&&questBadgeQualific
 function qualificationOwner(){return qaActive?'qa':lumenUser?.id||'guest'}
 function questCooldownRecord(quest){let started=null;try{started=qualifyingStartedAt(localStorage,qualificationOwner(),quest?.id)}catch{}return withQualifyingStart(questPerformanceRecord(quest,lumenProgress),started)}
 function questCooldownRemaining(quest){return badgeCooldownRemaining(questCooldownRecord(quest))}
+// #1337: the same window, as Mon ciel and the launches of a quest show it. A quest not
+// solved yet is paused too once abandoned; its own run still in progress is resumed, so
+// it has neither hourglass nor warning.
+function questResumable(quest){
+ if(socialChallenge)return false;
+ if(liveAbandonableAttempt()&&activeQuest()?.id===quest.id)return true;
+ return !!lumenUser&&playReviewNavigation.available()&&hasPlayReviewAttempt(localStorage,attemptEngine.storageKey,lumenUser.id,playReviewAttemptId(quest));
+}
+function questPauseRemaining(quest){
+ return !questIsCompleted(lumenProgress,quest.id)&&questResumable(quest)?0:questCooldownRemaining(quest);
+}
+// One window of one quest: an accepted warning is not repeated on the « Commencer » mask.
+function questWindowKey(quest){return quest.id+'|'+(questCooldownRecord(quest)?.lastQualifiedAt??'')}
+let acceptedPause=null,abandonedWindow=null;
+function launchUnsolvedQuest(quest,launch){
+ if(questIsCompleted(lumenProgress,quest.id)||!questPauseRemaining(quest)){launch();return}
+ showReplayCooldown(quest,launch);
+}
+// The board waiting behind Mon ciel (Jouer tab) is also a way back into the quest.
+function readyBoardNeedsWarning(){
+ const quest=activeQuest(),a=attemptEngine.snapshot();
+ if(!quest||socialChallenge||learningReplayActive()||a?.state!==ATTEMPT_STATES.READY||!questCooldownRemaining(quest))return false;
+ const key=questWindowKey(quest);
+ return acceptedPause!==key&&(abandonedWindow===key||!questIsCompleted(lumenProgress,quest.id));
+}
 // Another device or a reconnection: the server ranking window only demotes.
 function demoteForServerWindow(attemptId){const before=attemptEngine.snapshot();if(!before?.qualifying)return;const after=attemptEngine.disqualify(attemptId);if(after&&!after.qualifying)updateBadgeQualificationStatus()}
 // #1030 LUMEN Premium daily quotas (docs/PREMIUM_1030.md). Inert unless the
@@ -4835,7 +4862,8 @@ function resumeCanonicalCampaignBoundary(){
   atBoundary:!!lumenProgress.solved?.[levelIndex],afterOrdinal:canonicalQuestForLegacy(levelIndex)?.ordinal??0,
   attempt:attemptEngine.snapshot(),available:canonicalQuestAvailable
  });
- return quest?startCanonicalQuest(quest):false;
+ // Automatic resume, not a choice of the player: the warning waits for the first move (#1337).
+ return quest?startCanonicalQuest(quest,{confirmedCooldown:true}):false;
 }
 function canonicalQuestLockReason(quest,decision=canonicalQuestAccess(quest)){
  if(decision.status==='entitlements-loading')return t('sky.accessLoadingCopy');
@@ -4851,7 +4879,7 @@ function canonicalQuestLockReason(quest,decision=canonicalQuestAccess(quest)){
 function startCanonicalQuest(quest,{confirmedCooldown=false,filtered=false}={}){
  if(!canonicalQuestAvailable(quest))return false;
  const replay=questIsCompleted(lumenProgress,quest.id);
- if(replay&&!confirmedCooldown&&questCooldownRemaining(quest)){
+ if(!confirmedCooldown&&questPauseRemaining(quest)){
   showReplayCooldown(quest,()=>startCanonicalQuest(quest,{confirmedCooldown:true,filtered}));return true;
  }
  leavePendingVictoryForNavigation();
@@ -5986,7 +6014,9 @@ function markDragCross(r,c){
  if(dragCross.lesson&&!learningAllows(dragCross.lesson,r,c))return;
  if(hintBlocksBoard())return;
  dragCross.visited.add(r+","+c);
- if(attemptEngine.snapshot()?.wrongGuardianPending)attemptEngine.commitMistake();
+ // #1338: a finger slipping from the wrong Guardian itself is still taking it back.
+ const pending=attemptEngine.snapshot()?.wrongGuardianPending;
+ if(pending&&pending!==dragCross.startKey)attemptEngine.commitMistake();
  state[r][c]=next;dragCross.changed=true;paintCell(r,c);
 }
 board.addEventListener("pointerdown",e=>{
@@ -6002,7 +6032,7 @@ board.addEventListener("pointerdown",e=>{
  // touch-action:none prevents scrolling while preserving the native tap/click cycle.
  const lesson=scriptedLearningActive()?currentLearningStep():null;
  const startState=state[Number(cell.dataset.row)][Number(cell.dataset.col)];
- dragCross={id:e.pointerId,startX:e.clientX,startY:e.clientY,lastX:e.clientX,lastY:e.clientY,dragging:false,changed:false,visited:new Set(),snapshot:state.map(x=>x.slice()),lesson,mode:!lesson&&startState!==0?'erase':'mark'};
+ dragCross={id:e.pointerId,startKey:cell.dataset.row+','+cell.dataset.col,startX:e.clientX,startY:e.clientY,lastX:e.clientX,lastY:e.clientY,dragging:false,changed:false,visited:new Set(),snapshot:state.map(x=>x.slice()),lesson,mode:!lesson&&startState!==0?'erase':'mark'};
 },{passive:false});
 function dragCellAt(x,y){const b=board.getBoundingClientRect();if(!b.width||!b.height)return null;return [Math.floor((y-b.top)/b.height*n),Math.floor((x-b.left)/b.width*n)]}
 function dragLeftStartCell(e){const from=dragCellAt(dragCross.startX,dragCross.startY),to=dragCellAt(e.clientX,e.clientY);return !from||!to||from[0]!==to[0]||from[1]!==to[1]}
@@ -6362,7 +6392,12 @@ if(runTestsButton)runTestsButton.onclick=runHintTests;
 
 const hintClose=document.getElementById("hintClose");
 if(hintClose)hintClose.onclick=()=>{document.getElementById('hintCard').hidden=true;document.getElementById("hint").focus({preventScroll:true})};
-document.getElementById("undo").onclick=()=>{if(celebrated||scriptedLearningActive())return;const diagnosticWasBlocked=!!(guidedPending||guidedDeferred);if(diagnosticWasBlocked)try{recordGuidedDiagnostic("guided_undo","blocked","unknown")}catch{};if(hist.length){const previous=hist.pop(),pending=attemptEngine.snapshot()?.wrongGuardianPending;if(pending){const [pr,pc]=pending.split(",").map(Number);if(previous?.[pr]?.[pc]!==2)attemptEngine.clearWrongGuardianPending(pending)}state=previous;clearGuidedConflict();clearHintDisplay();hintStage=0;hintFocus=null;msg.textContent="";render();persistAttemptBoard()}if(diagnosticWasBlocked)try{recordGuidedDiagnostic(guidedPending||guidedDeferred?"guided_input_blocked":"guided_input_released","blocked",guidedPending||guidedDeferred?"blocked":"ready")}catch{}};
+// #1338: Undo can bring back a wrong Guardian already taken back: it waits again, silently,
+// so playing on confirms it like the first time (#82).
+function restoreWrongGuardianPending(previous){
+ previous.forEach((row,r)=>row.forEach((value,c)=>{if(value===2&&state[r][c]!==2&&puz.sol[r]!==c)attemptEngine.setWrongGuardianPending(r+","+c)}));
+}
+document.getElementById("undo").onclick=()=>{if(celebrated||scriptedLearningActive())return;const diagnosticWasBlocked=!!(guidedPending||guidedDeferred);if(diagnosticWasBlocked)try{recordGuidedDiagnostic("guided_undo","blocked","unknown")}catch{};if(hist.length){const previous=hist.pop(),pending=attemptEngine.snapshot()?.wrongGuardianPending;if(pending){const [pr,pc]=pending.split(",").map(Number);if(previous?.[pr]?.[pc]!==2)attemptEngine.clearWrongGuardianPending(pending)}restoreWrongGuardianPending(previous);state=previous;clearGuidedConflict();clearHintDisplay();hintStage=0;hintFocus=null;msg.textContent="";render();persistAttemptBoard()}if(diagnosticWasBlocked)try{recordGuidedDiagnostic(guidedPending||guidedDeferred?"guided_input_blocked":"guided_input_released","blocked",guidedPending||guidedDeferred?"blocked":"ready")}catch{}};
 const ac=document.getElementById("autoCross");
 ac.checked=false;ac.onchange=()=>{ac.checked=false};
 function advanceToNextPuzzle(){
@@ -6377,9 +6412,12 @@ function advanceToNextPuzzle(){
   if(next?.legacyIndex===null&&canonicalQuestAvailable(next)){hideSuccess();startCanonicalQuest(next);return}
   canonicalActiveQuest=null;hideSuccess();
   if(next&&next.legacyIndex!==null&&questIsAccessible(next.legacyIndex)){
-   levelIndex=next.legacyIndex;replayMode=!!locallyNavigable.solved[levelIndex];
-   for(const id of ["undo","hint","autoCross"])document.getElementById(id).disabled=false;
-   loadPuzzle();refreshJourney();return;
+   launchUnsolvedQuest(next,()=>{
+    levelIndex=next.legacyIndex;replayMode=!!locallyNavigable.solved[levelIndex];
+    for(const id of ["undo","hint","autoCross"])document.getElementById(id).disabled=false;
+    loadPuzzle();refreshJourney();
+   });
+   return;
   }
   openJourneyMap();return;
  }
@@ -6401,8 +6439,10 @@ function advanceToNextPuzzle(){
  if(!questIsAccessible(next)){hideSuccess();openJourneyMap();skyNavigation.showLocked(packForLegacyQuest(next));return}
  document.getElementById("undo").disabled=false;document.getElementById("hint").disabled=false;document.getElementById("autoCross").disabled=false;
  hideSuccess();
- if(next<currentQuestLimit())levelIndex=next;
- loadPuzzle();usedHintThisGame=false;refreshJourney();
+ launchUnsolvedQuest(canonicalQuestForLegacy(next),()=>{
+  if(next<currentQuestLimit())levelIndex=next;
+  loadPuzzle();usedHintThisGame=false;refreshJourney();
+ });
 }
 document.getElementById("successRetry").onclick=()=>{
  if(pendingVictoryView){void retryPendingVictoryInPlace();return}
@@ -6452,9 +6492,12 @@ function handleSuccessAdvance(){
   if(next&&(next.legacyIndex===null?canonicalQuestAvailable(next):questIsAccessible(next.legacyIndex))){
    attemptEngine.complete();pendingVictoryView=null;hideSuccess();
    if(next.legacyIndex===null){startCanonicalQuest(next);return}
-   canonicalActiveQuest=null;levelIndex=next.legacyIndex;replayMode=false;
-   for(const id of ['undo','hint','autoCross'])document.getElementById(id).disabled=false;
-   loadPuzzle();refreshJourney();canonicalRecovery.schedule();return;
+   launchUnsolvedQuest(next,()=>{
+    canonicalActiveQuest=null;levelIndex=next.legacyIndex;replayMode=false;
+    for(const id of ['undo','hint','autoCross'])document.getElementById(id).disabled=false;
+    loadPuzzle();refreshJourney();
+   });
+   canonicalRecovery.schedule();return;
   }
   hideSuccess();openJourneyMap();return;
  }
@@ -6467,7 +6510,7 @@ function handleSuccessAdvance(){
 }
 document.getElementById("successNew").onclick=handleSuccessAdvance;
 const attemptMask=document.getElementById("attemptMask");
-if(attemptMask)attemptMask.onclick=()=>{const a=attemptEngine.snapshot();if(a?.state===ATTEMPT_STATES.PAUSED)resumeGameClock();else if(a?.state===ATTEMPT_STATES.READY){if(ensureAttemptStarted())attemptMask.hidden=true}};
+if(attemptMask)attemptMask.onclick=()=>{const a=attemptEngine.snapshot();if(a?.state===ATTEMPT_STATES.PAUSED)resumeGameClock();else if(a?.state===ATTEMPT_STATES.READY){const start=()=>{if(ensureAttemptStarted())attemptMask.hidden=true};if(readyBoardNeedsWarning())showReplayCooldown(activeQuest(),start);else start()}};
 const attemptPause=document.getElementById("attemptPause");
 if(attemptPause)attemptPause.onclick=()=>{const a=attemptEngine.snapshot();if(a?.state===ATTEMPT_STATES.RUNNING)pauseGameClock();else if(a?.state===ATTEMPT_STATES.PAUSED)resumeGameClock()};
 const attemptAbandon=document.getElementById("attemptAbandon");
@@ -6486,7 +6529,7 @@ async function confirmAbandon(expected){
  trackAttemptEvent("attempt_abandoned",{reason:"explicit"});attemptEngine.abandon();
  if(socialChallenge){trackAttemptEvent("challenge_abandoned",{reason:"explicit"});await finishSocialChallenge("abandoned");return}
  // Campaign and replay: no resumable abandoned attempt, then Mon Ciel on its constellation.
- const quest=activeQuest();attemptEngine.clear();init();
+ const quest=activeQuest();if(quest)abandonedWindow=questWindowKey(quest);attemptEngine.clear();init();
  openJourneyMap(false,{constellationId:quest?.constellationId??null});
 }
 if(attemptAbandon)attemptAbandon.onclick=openAbandonConfirm;
@@ -7019,9 +7062,12 @@ function prepareCelestialVictory(before,quest,firstCompletion,recovered=false){
  if(transition.pulse)masteryPulses.set(quest.constellationId,{...transition.pulse,owner:lumenUser?.id??null});
 }
 function celestialQuestAvailable(quest){return quest.legacyIndex===null?canonicalQuestAvailable(quest):questIsAccessible(quest.legacyIndex)}
-function startCelestialQuest(quest,filtered=false){
+function startCelestialQuest(quest,filtered=false,{confirmedCooldown=false}={}){
  if(!celestialQuestAvailable(quest))return false;
  if(quest.legacyIndex===null)return startCanonicalQuest(quest);
+ if(!confirmedCooldown&&!questIsCompleted(lumenProgress,quest.id)&&questPauseRemaining(quest)){
+  showReplayCooldown(quest,()=>startCelestialQuest(quest,filtered,{confirmedCooldown:true}));return true;
+ }
  leavePendingVictoryForNavigation();
  if(['COMPLETED','ABANDONED'].includes(attemptEngine.snapshot()?.state))attemptEngine.clear();
  canonicalActiveQuest=null;levelIndex=quest.legacyIndex;replayMode=false;socialChallenge=null;
@@ -7295,8 +7341,8 @@ async function openPlayReviewQuest(quest,{resume=false,replay=false,confirmedCoo
  }
  const completed=questIsCompleted(lumenProgress,quest.id);
  if(!resume&&!replay&&completed){openQuestReview(quest,{playReview:true,filtered});return}
- if(replay&&completed&&!confirmedCooldown&&questCooldownRemaining(quest)){
-  showReplayCooldown(quest,()=>void openPlayReviewQuest(quest,{replay:true,confirmedCooldown:true,filtered}));return;
+ if((completed?replay:!resume)&&!confirmedCooldown&&questCooldownRemaining(quest)){
+  showReplayCooldown(quest,()=>void openPlayReviewQuest(quest,{replay,confirmedCooldown:true,filtered}));return;
  }
  leavePendingVictoryForNavigation();
  let selection;
@@ -7408,9 +7454,10 @@ function ensureV2Sky(){
    held:solved&&access.status==='sync-required',
    heldReason:solved&&access.status==='sync-required'?canonicalQuestLockReason(quest,access):'',
    // #1122: minutes left before a replay can qualify again (0 when it already can).
-   cooldownMinutes:solved?Math.ceil(questCooldownRemaining(quest)/60000):0,
+   // #1337: also on a quest abandoned before its first victory.
+   cooldownMinutes:solved||available?Math.ceil(questPauseRemaining(quest)/60000):0,
    // #1284: the exact time left, so Mon ciel removes the hourglass when it ends.
-   cooldownMs:solved?questCooldownRemaining(quest):0,
+   cooldownMs:solved||available?questPauseRemaining(quest):0,
    // #1315: an attempt of this quest is in progress (« Reprendre » on its own circle).
    resume:!socialChallenge&&!!liveAbandonableAttempt()&&activeQuest()?.id===quest.id}},
  questRank:quest=>{const place=questPlaces(quest.constellationId)?.places?.[quest.id];return Number.isInteger(place)?place:null},
@@ -7833,8 +7880,11 @@ function showReplayCooldown(quest,launch){
  delay.textContent=remaining?t('badges.replayDelay',{wait:localizedBadgeCooldown(remaining)}):t('badges.replayReady');
  const close=()=>{modal.hidden=true;document.removeEventListener("keydown",onKey);cancel.onclick=null;play.onclick=null};
  const onKey=e=>{if(e.key==="Escape"){e.preventDefault();close()}else if(e.key==="Tab"){const target=e.shiftKey?cancel:play;if(document.activeElement===(e.shiftKey?cancel:play)){e.preventDefault();(e.shiftKey?play:cancel).focus()}}};
- cancel.onclick=()=>{close();document.getElementById("closeMap")?.focus()};
- play.onclick=()=>{close();launch()};
+ cancel.onclick=()=>{close();
+  // #1337: « Retour à Mon ciel » also from a victory or from the board.
+  if(document.getElementById("mapModal").hidden)openJourneyMap(false,{constellationId:quest.constellationId});
+  document.getElementById("closeMap")?.focus()};
+ play.onclick=()=>{close();acceptedPause=questWindowKey(quest);launch()};
  document.addEventListener("keydown",onKey);
  modal.hidden=false;cancel.focus();
 }
@@ -7923,8 +7973,10 @@ function renderMap(){if(typeof syncV2Hints==="function")Promise.resolve().then(s
      if(!celestialQuestAvailable(quest))return;
      if(solved){openQuestReview(quest,{filtered});return}
      if(legacy===null){startCanonicalQuest(quest,{filtered});return}
-     canonicalActiveQuest=null;levelIndex=legacy;replayMode=false;
-     document.getElementById("mapModal").hidden=true;loadPuzzle(null,filtered);refreshJourney();
+     launchUnsolvedQuest(quest,()=>{
+      canonicalActiveQuest=null;levelIndex=legacy;replayMode=false;
+      document.getElementById("mapModal").hidden=true;loadPuzzle(null,filtered);refreshJourney();
+     });
     };
     puzzleGrid.appendChild(button);
    }
@@ -7939,10 +7991,12 @@ function refreshV2CooldownRows(){
  if(!v2Shell.active()||!v2Sky?.activeConstellation())return;
  const changed=[...document.querySelectorAll('#v2Sky .v2-quest-row')].some(row=>{
   const quest=canonicalQuestById(row.dataset.questId);
-  return quest&&(row.dataset.state==='solved'&&questCooldownRemaining(quest)>0)!==!!row.querySelector('.v2-quest-cooldown');
+  return quest&&(row.dataset.state!=='locked'&&questPauseRemaining(quest)>0)!==!!row.querySelector('.v2-quest-cooldown');
  });
  if(changed){const top=v2Sky.root.scrollTop;v2Sky.render();v2Sky.root.scrollTop=top}
 }
+// #1337: timers may have slept in the background.
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!document.getElementById('mapModal').hidden)refreshV2CooldownRows()});
 // Refresh cooldown icons while Mon ciel is visible; no additional gameplay scroll.
 let badgeCooldownRefreshTimer=null;
 function startBadgeCooldownRefresh(){

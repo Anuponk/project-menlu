@@ -1365,7 +1365,9 @@ count and position comes from the map model (`skyPlace`, `neighbourConstellation
   small orange hourglass sits on the upper right edge of that quest's own circle (the
   synchronisation mark of a held quest on the upper left edge), never on the path
   between two circles, with or without « À compléter ». The minutes are in the quest's
-  accessible label; the sheet redraws when the window ends and the hourglass leaves.
+  accessible label; the sheet redraws when the window ends and the hourglass leaves,
+  also on return to the foreground. A quest abandoned before its first victory shows it
+  too (#1337); a run in progress, which « Reprendre » resumes, does not.
 - **Winding quest path.** The quests of the constellation are circles
   on one path that snakes from row to row (left to right, then right to left), lit
   up to the last solved quest. The number of rows adapts to the free height so

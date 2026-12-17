@@ -55,6 +55,9 @@ try{
     await evaluate(`document.querySelector('#adventureRail [data-pack-id="${q.packId}"]').click()`);
     await evaluate(`document.querySelector('#sectorTabs [data-content-id="${q.constellationId}"]').click()`);
     await evaluate(`document.querySelector('#puzzleGrid [data-quest-id="${q.id}"]').click();${REPLAY_FROM_REVIEW}`);await acknowledgeLearningMilestones(evaluate);
+    // #1337: QA dropped the run started above, so this new one cannot qualify: it says so first.
+    assert.equal(await evaluate("document.getElementById('replayCooldownModal').hidden"),false,'The lost qualifying run still warns');
+    await evaluate("document.getElementById('replayCooldownPlay').click()");await acknowledgeLearningMilestones(evaluate);
     assert.deepEqual((await evaluate('lumenDiagnostics.snapshot()')).puz.reg,q.reg,'New adventure card and actual grid are available offline');
    }
    const logicalTouchReplay=width===390&&[500,600,700,800].includes(ordinal);

@@ -140,8 +140,92 @@ try{
   await evaluate('document.getElementById("attemptMask").click()');
   assert.equal((await attempt()).qualifying,true,'T+15 min: qualifying again');
   assert.match(await status(),/Tentative qualifiante/);
+
+  // 8. #1337: the same window on quests never solved, stored by stable id (canonical) and
+  // by legacy index: hourglass at once, warning on every way back, no badge, then expiry.
+  const unsolved=[target,quests.filter(q=>q.legacyIndex!==null).at(-1)];
+  for(const quest of unsolved){
+   const row=`#v2Sky .v2-quest-row[data-quest-id="${quest.id}"]`,at=JSON.stringify(quest.id);
+   const before=quests.filter(q=>q.ordinal<quest.ordinal);
+   const open={solved:Object.fromEntries(before.filter(q=>q.legacyIndex!==null).map(q=>[q.legacyIndex,1])),
+    canonicalQuestState:Object.fromEntries(before.filter(q=>q.legacyIndex===null).map(q=>[q.id,{solved:true,stars:1,badges:{},performance:{seconds:120}}])),xp:123,shards:7,badges:{}};
+   const seed=await send('Page.addScriptToEvaluateOnNewDocument',{source:`localStorage.clear();localStorage.setItem('lumenQaProgressV1',${JSON.stringify(JSON.stringify(open))});for(const key of ['lumenTutorialSeen','lumenQaTutorialSeen','lumenQaTutorialCompletedV1','lumenSkyTourSeen'])localStorage.setItem(key,'1');localStorage.setItem('lumenSound','off');`});
+   await send('Page.navigate',{url:url.href});await until('!!window.lumenDiagnostics');await sleep(800);
+   await send('Page.removeScriptToEvaluateOnNewDocument',{identifier:seed.identifier});
+   const glass=()=>evaluate(`!!document.querySelector(${JSON.stringify(row)}+' .v2-quest-number>.v2-quest-cooldown')`);
+   const started=()=>evaluate(`(JSON.parse(localStorage.getItem('lumenQualifyingStartsV1')||'{}').qa||{})[${at}]||null`);
+   const launch=async()=>{assert.equal(await openV2Quest(evaluate,{constellationId:'real-01',questId:quest.id}),'ok');await acknowledgeLearningMilestones(evaluate)};
+   const warned=()=>evaluate(visible('replayCooldownModal'));
+   await launch();
+   assert.equal(await evaluate(`document.querySelector(${JSON.stringify(row)}).dataset.state`),'ready','the quest is not solved yet');
+   assert.equal(await warned(),false,'a first attempt opens directly');
+   await evaluate('document.getElementById("attemptMask").click()');
+   const first=await attempt();
+   assert.equal(first.state,'RUNNING');assert.equal(first.qualifying,true);assert.equal(first.mode,'campaign');
+
+   // In progress: the run is resumed, still qualifying, without hourglass nor warning.
+   await evaluate(`document.querySelector('#v2Nav [data-v2-tab="sky"]').click()`);
+   await until(`!!document.querySelector(${JSON.stringify(row)})`);
+   assert.equal(await glass(),false,'a run in progress is not paused');
+   await launch();
+   assert.equal(await warned(),false,'resuming does not warn');
+   assert.equal((await attempt()).attemptId,first.attemptId,'the same run is resumed');
+   await evaluate(`(()=>{const m=document.getElementById('attemptMask');if(!m.hidden)m.click()})()`);
+
+   await quit(true);await evaluate('document.getElementById("abandonConfirmYes").click()');
+   await until(visible('mapModal'),'Mon ciel opens');await until(`!!document.querySelector(${JSON.stringify(row)})`);
+   assert.equal(await glass(),true,'#1337: the hourglass is on the abandoned quest at once');
+   assert.equal(await evaluate(`document.querySelectorAll('#v2Sky .v2-quest-cooldown').length`),1,'only on that quest');
+   assert.match(await evaluate(`document.querySelector(${JSON.stringify(row)}).getAttribute('aria-label')`),/1[45] min/);
+   if(process.env.LUMEN_SHOTS)fs.writeFileSync(`${process.env.LUMEN_SHOTS}/sky-${viewport.width}-${quest.ordinal}.png`,Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
+
+   // Warning from the quest; « Retour à Mon ciel » starts nothing.
+   await launch();
+   assert.equal(await warned(),true,'#1337: playing again warns first');
+   assert.match(await evaluate(`document.getElementById('replayCooldownDelay').textContent`),/1[45] min/);
+   if(process.env.LUMEN_SHOTS)fs.writeFileSync(`${process.env.LUMEN_SHOTS}/popup-${viewport.width}-${quest.ordinal}.png`,Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
+   await evaluate('document.getElementById("replayCooldownCancel").click()');
+   assert.equal(await evaluate(visible('mapModal')),true);assert.notEqual((await attempt())?.state,'RUNNING');
+
+   // Warning from the Jouer tab, whose board waits behind Mon ciel.
+   await evaluate(`document.querySelector('#v2Nav [data-v2-tab="play"]').click()`);
+   await evaluate('document.getElementById("attemptMask").click()');
+   assert.equal(await warned(),true,'#1337: the Jouer tab warns too');assert.notEqual((await attempt())?.state,'RUNNING');
+   await evaluate('document.getElementById("replayCooldownCancel").click()');
+   await until(visible('mapModal'),'the way back leads to Mon ciel');
+
+   // Reload keeps both; the accepted warning is not repeated on the mask.
+   await send('Page.reload',{ignoreCache:true});await until('!!window.lumenDiagnostics');await sleep(600);
+   assert.equal(await openV2Constellation(evaluate,{constellationId:'real-01'}),'detail');
+   assert.equal(await glass(),true,'reload keeps the hourglass');
+   await launch();assert.equal(await warned(),true,'reload keeps the warning');
+   await evaluate('document.getElementById("replayCooldownPlay").click()');
+   await evaluate('document.getElementById("attemptMask").click()');
+   assert.equal(await warned(),false,'one warning per window');
+   const paused=await attempt();
+   assert.equal(paused.state,'RUNNING');assert.equal(paused.qualifying,false,'as announced, the run is not qualifying');
+   assert.equal(await started(),new Date(first.startedAt).toISOString(),'a non-qualifying run does not move the window');
+   await evaluate('(()=>{const s=lumenDiagnostics.snapshot();lumenDiagnostics.setBoard(s.puz.sol.map(c=>Array.from({length:s.n},(_,i)=>i===c?2:0)))})()');
+   await until(visible('skyReveal'),'first victory inside the window');
+   const won=await evaluate(`(()=>{const p=lumenDiagnostics.snapshot().progress;return ${quest.legacyIndex===null}?{solved:!!p.canonicalQuestState?.[${at}]?.solved,badges:p.canonicalQuestState?.[${at}]?.badges||{}}:{solved:!!p.solved?.[${quest.legacyIndex}],badges:p.performances?.[${quest.legacyIndex}]?.badges||{}}})()`);
+   assert.equal(won.solved,true,'the quest is solved');
+   assert.equal(Object.values(won.badges).some(Boolean),false,'no badge, as the warning says: '+JSON.stringify(won.badges));
+
+   // Expiry while Mon ciel is in the background: gone on return, before any timer.
+   const again=await send('Page.addScriptToEvaluateOnNewDocument',{source:`localStorage.clear();localStorage.setItem('lumenQaProgressV1',${JSON.stringify(JSON.stringify(open))});for(const key of ['lumenTutorialSeen','lumenQaTutorialSeen','lumenQaTutorialCompletedV1','lumenSkyTourSeen'])localStorage.setItem(key,'1');localStorage.setItem('lumenSound','off');localStorage.setItem('lumenQualifyingStartsV1',JSON.stringify({qa:{[${at}]:new Date().toISOString()}}));`});
+   await send('Page.navigate',{url:url.href});await until('!!window.lumenDiagnostics');await sleep(800);
+   await send('Page.removeScriptToEvaluateOnNewDocument',{identifier:again.identifier});
+   assert.equal(await openV2Constellation(evaluate,{constellationId:'real-01'}),'detail');
+   assert.equal(await glass(),true,'the window is running');
+   await evaluate(`localStorage.setItem('lumenQualifyingStartsV1',JSON.stringify({qa:{[${at}]:new Date(Date.now()-16*60000).toISOString()}}));document.dispatchEvent(new Event('visibilitychange'))`);
+   assert.equal(await glass(),false,'#1337: back in the foreground after the window, no hourglass');
+   await launch();
+   assert.equal(await warned(),false,'after 15 minutes the quest opens directly');
+   await evaluate('document.getElementById("attemptMask").click()');
+   assert.equal(await warned(),false);assert.equal((await attempt()).qualifying,true,'and qualifies again');
+  }
   assert.deepEqual(errors,[]);
-  results.push({viewport:viewport.width,beforeFirstMove:true,cancel:true,escape:true,abandon:true,mySky:true,replayWithinWindow:'non-qualifying',noBadge:true,reload:true,expiry:true});
+  results.push({viewport:viewport.width,beforeFirstMove:true,cancel:true,escape:true,abandon:true,mySky:true,replayWithinWindow:'non-qualifying',noBadge:true,reload:true,expiry:true,unsolved1337:true});
  }
  if(process.argv[2])fs.writeFileSync(process.argv[2],JSON.stringify({results,errors},null,2));
  console.log(JSON.stringify(results));
