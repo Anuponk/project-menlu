@@ -4215,15 +4215,9 @@ function maybeShowContextualLesson(){
   onboardingPreferences.markSeen(lesson[0]);learningTip=lesson[1];updateScriptedLearning();
  }
 }
-function activePerformanceEligibility(display=false){return performanceEligibility(activeQuestOrdinal()-1,Math.max(display?displayedCompletedCount():canonicalScopeProgress(lumenProgress).completed,activeQuestOrdinal()))}
-// #1266: screens draw one badge row per quest card and the clock ticks; they share one
-// count of completed quests per synchronous turn instead of reading the whole catalogue
-// each time. Commands and rewards keep reading it fresh.
-let completedCountMemo=null;
-function displayedCompletedCount(){
- if(completedCountMemo===null){completedCountMemo=canonicalScopeProgress(lumenProgress).completed;queueMicrotask(()=>{completedCountMemo=null})}
- return completedCountMemo;
-}
+// Display only (live goals, countdown): the rule ignores how many quests are unlocked (#529),
+// so neither the clock tick nor a move reads the whole catalogue. Rewards have their own path.
+function activePerformanceEligibility(){return performanceEligibility(activeQuestOrdinal()-1)}
 function learningQuestActive(){return (questLearningRules(activeQuestOrdinal()).scripted||learningReplayActive()&&activeQuestOrdinal()===2)&&!socialChallenge&&(!replayMode||learningReplayActive())}
 // #862: computed once per render; hidden after the tutorial was skipped or done.
 function territoryNumbersShown(){
@@ -4691,7 +4685,7 @@ function clock(){
  document.getElementById("time").textContent=formatDuration(victoryClockFreeze?victoryClockFreeze.official:socialChallenge&&!socialChallenge.daily?s:attemptEngine.officialSeconds());
  const cd=document.getElementById("speedCountdown"),fill=document.getElementById("speedCountdownFill"),targetMs=speedTargetSeconds(activeQuestOrdinal()-1)*1000,visualWindowMs=30000;
  if(cd){
-  const remainingMs=targetMs-ms,show=!celebrated&&remainingMs<=visualWindowMs&&remainingMs>0&&activePerformanceEligibility(true).speed;
+  const remainingMs=targetMs-ms,show=!celebrated&&remainingMs<=visualWindowMs&&remainingMs>0&&activePerformanceEligibility().speed;
   cd.hidden=!show;cd.classList.toggle("speed-countdown-urgent",show&&remainingMs<=10000);
   // Jouer V2: the same remaining real seconds, read by the V2 « Rapidité · n s » line.
   const left=show?String(Math.ceil(remainingMs/1000)):'';if(cd.dataset.remaining!==left)cd.dataset.remaining=left;
@@ -5896,7 +5890,7 @@ function solvedBoardMessage(){
 }
 function haptic(pattern){try{if("vibrate" in navigator)navigator.vibrate(pattern)}catch(_){}}
 const {audioContext,tone,guardianSound,errorSound,halfSound,victorySound,starArrivalSound,constellationSound,chapterOpeningSound,chapterPopSound,chapterCompleteSound,chapterAbyssSound,updateSoundToggle,setSoundEnabled,toggle:toggleSound,enabled:soundOn}=createSound({onChange:()=>v2Shell.render(),label:enabled=>t(enabled?"app.mute":"app.unmute")});
-let halfRewardShown=false,lastPlacedCount=0,rewardToastTimer=null;
+let halfRewardShown=false,lastPlacedCount=0,rewardToastTimer=null,energyPulseTimer=null;
 function updateLiveReward(q){
  const m=document.getElementById("masteryLive"),p=document.getElementById("progressLive");if(!m||!p)return;
  const eligibility=activePerformanceEligibility(),assisted=!!attemptEngine.snapshot()?.assistanceUsed,within=activeGameSeconds()<speedTargetSeconds(activeQuestOrdinal()-1),masteryVisible=eligibility.mastery&&!assisted&&within;
@@ -5914,8 +5908,8 @@ function rewardProgressPulse(q,{mutation=false}={}){
   guardianSound(q);
   const momentum=Math.max(1,Math.min(4,q-lastPlacedCount+Math.floor(q/Math.max(1,Math.ceil(n/3)))));
   board.style.setProperty("--lumen-energy",String(q/Math.max(1,n)));
-  board.classList.remove("energy-pulse");void board.offsetWidth;board.classList.add("energy-pulse");
-  requestAnimationFrame(()=>{const cells=[...board.querySelectorAll(".cell")],lit=cells.filter(d=>d.querySelector(".lumen-orb"));lit.forEach((d,i)=>{d.style.setProperty("--spark-delay",(i*32)+"ms");d.classList.add("just-lit")});setTimeout(()=>cells.forEach(d=>d.classList.remove("just-lit")),520)});
+  if(board.classList.contains("energy-pulse")){board.classList.remove("energy-pulse");void board.offsetWidth}
+  board.classList.add("energy-pulse");clearTimeout(energyPulseTimer);energyPulseTimer=setTimeout(()=>board.classList.remove("energy-pulse"),700);
   if(q>1&&q<n&&momentum>=3)showRewardToast(q>=n-1?"✦ Le ciel s'aligne…":"✦ Belle avancée");
  }
  const threshold=Math.ceil(n/2);
@@ -5979,6 +5973,8 @@ function paintCell(r,c){
  if(d.dataset.shown===String(shown))return;
  d.dataset.shown=String(shown);
  d.replaceChildren();appendCellMark(d,shown);
+ // Runs once, with the new mark itself: no class to clean up.
+ if(shown===1)d.firstElementChild?.classList.add('just-marked');
  d.classList.toggle("auto-x",shown===3);
 }
 function paintBoardState(){
@@ -5990,8 +5986,17 @@ function resolutionSnapshot(){
  const shown=[];for(let r=0;r<n;r++)for(let c=0;c<n;c++)shown.push(displayedCellState(r,c));
  return shown;
 }
-function pulseResolvedCells(cells,cls,delay=0){
- cells.forEach(([r,c],i)=>{const el=guidedCell(r,c);if(!el)return;el.style.setProperty("--resolve-delay",(delay+i*18)+"ms");el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);setTimeout(()=>el.classList.remove(cls),900+delay+i*18)});
+// Every consequence of one move restarts in a single pass: classes off, one layout, classes
+// on. A quick next move keeps its own pulse: an older cleanup never cuts it short.
+const pulseTurns=new WeakMap();
+function pulseResolvedCells(groups){
+ const pulses=groups.flatMap(([cells,cls,delay])=>cells.map(([r,c],i)=>({el:guidedCell(r,c),cls,wait:delay+i*18}))).filter(pulse=>pulse.el);
+ if(!pulses.length)return;
+ const turn={};
+ for(const {el,cls} of pulses)el.classList.remove(cls);
+ void board.offsetWidth;
+ for(const {el,cls,wait} of pulses){el.style.setProperty("--resolve-delay",wait+"ms");el.classList.add(cls);pulseTurns.set(el,turn)}
+ setTimeout(()=>{for(const {el,cls} of pulses)if(pulseTurns.get(el)===turn)el.classList.remove(cls)},900+Math.max(...pulses.map(pulse=>pulse.wait)));
 }
 function animateLogicalResolution(r,c,before){
  haptic(14);
@@ -6000,13 +6005,13 @@ function animateLogicalResolution(r,c,before){
  for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=y*n+x;if(before[i]!==3&&displayedCellState(y,x)===3)newlyAuto.push([y,x])}
  // Show the rule consequence as a fast cascade: nearest cells react first.
  newlyAuto.sort((a,b)=>(Math.abs(a[0]-r)+Math.abs(a[1]-c))-(Math.abs(b[0]-r)+Math.abs(b[1]-c)));
- pulseResolvedCells([[r,c]],"guardian-impact");
- pulseResolvedCells(newlyAuto,"cascade-cross",70);
+ const groups=[[[[r,c]],"guardian-impact",0],[newlyAuto,"cascade-cross",70]];
  const rowDone=state[r].some(v=>v===2),colDone=state.some(row=>row[c]===2),region=puz.reg[r][c];
- if(rowDone)pulseResolvedCells(Array.from({length:n},(_,x)=>[r,x]),"unit-resolved",180);
- if(colDone)pulseResolvedCells(Array.from({length:n},(_,y)=>[y,c]),"unit-resolved",240);
+ if(rowDone)groups.push([Array.from({length:n},(_,x)=>[r,x]),"unit-resolved",180]);
+ if(colDone)groups.push([Array.from({length:n},(_,y)=>[y,c]),"unit-resolved",240]);
  const regionCells=[];for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(puz.reg[y][x]===region)regionCells.push([y,x]);
- if(regionCells.some(([y,x])=>state[y][x]===2))pulseResolvedCells(regionCells,"territory-resolved",300);
+ if(regionCells.some(([y,x])=>state[y][x]===2))groups.push([regionCells,"territory-resolved",300]);
+ pulseResolvedCells(groups);
 }
 function markDragCross(r,c){
  const next=dragCross?.mode==='erase'?0:1;

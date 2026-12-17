@@ -9,9 +9,9 @@ const source=readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'u
 function feedback(n){
  const toasts=[],sounds=[];
  const context={n,halfRewardShown:false,lastPlacedCount:0,celebrated:false,
-  board:{style:{setProperty(){}},classList:{add(){},remove(){}},offsetWidth:0},
+  board:{style:{setProperty(){}},classList:{add(){},remove(){},contains:()=>false},offsetWidth:0},
   guardianSound:q=>sounds.push(q),halfSound(){},requestAnimationFrame(){},
-  setTimeout(){},showRewardToast:t=>toasts.push(t),updateLiveReward(){}};
+  setTimeout(){},clearTimeout(){},energyPulseTimer:null,showRewardToast:t=>toasts.push(t),updateLiveReward(){}};
  vm.createContext(context);vm.runInContext(functionSource(source,'rewardProgressPulse'),context);
  return {context,toasts,sounds,half:()=>toasts.filter(t=>t.includes('Mi-chemin')),
   paint:q=>context.rewardProgressPulse(q),move:q=>context.rewardProgressPulse(q,{mutation:true})};
@@ -59,4 +59,28 @@ test('drag release clears hint roles/card through the same path without a full r
  ctx.endDragCross({pointerId:1});
  assert(card.hidden,'A used hint card cannot remain on a dragged board');
  assert.deepEqual(removed,['hi','hint-source','hint-target']);assert.equal(ctx.hist.length,1);
+});
+
+// Board fluidity: a move must stay cheap on a phone.
+test('the clock tick and the live goals never read the whole catalogue',()=>{
+ for(const name of ['clock','updateLiveReward','activePerformanceEligibility'])assert.doesNotMatch(functionSource(source,name),/canonicalScopeProgress|canonicalQuestList/,name);
+});
+test('board motion only animates transform and opacity',()=>{
+ const css=readFileSync(new URL('../src/ui/styles.css',import.meta.url),'utf8');
+ for(const name of ['orbPulse','lumenEnergyPulse','lumenHalfAwake','guardianImpact','cascadeCross','resolvedGlow','markArrival']){
+  const body=css.match(new RegExp('@keyframes '+name+'\\{((?:[^{}]*\\{[^{}]*\\})+)\\}'))?.[1];assert.ok(body,name);
+  for(const [,property] of body.matchAll(/[{;]([a-z-]+):/g))assert.ok(['transform','opacity'].includes(property),name+' animates '+property);
+ }
+});
+test('one move restarts its pulses with one layout, and an older cleanup keeps a newer pulse',()=>{
+ let layouts=0;const timers=[],cells=new Map();
+ const cell=(r,c)=>{const key=r+','+c;if(!cells.has(key)){const set=new Set();cells.set(key,{set,style:{setProperty(){}},classList:{add:x=>set.add(x),remove:x=>set.delete(x)}})}return cells.get(key)};
+ const ctx=vm.createContext({pulseTurns:new WeakMap(),guidedCell:cell,board:{get offsetWidth(){layouts++;return 0}},setTimeout:fn=>timers.push(fn)});
+ vm.runInContext(functionSource(source,'pulseResolvedCells'),ctx);
+ const row=[[0,0],[0,1],[0,2]];
+ ctx.pulseResolvedCells([[[[0,0]],'guardian-impact',0],[row,'unit-resolved',180]]);assert.equal(layouts,1);
+ ctx.pulseResolvedCells([[[[0,1]],'unit-resolved',180]]);timers[0]();
+ assert.equal(cells.get('0,1').set.has('unit-resolved'),true,'the newer pulse goes on');
+ assert.equal(cells.get('0,2').set.size,0,'the older one is cleaned up');
+ timers[1]();assert.equal(cells.get('0,1').set.size,0);
 });
