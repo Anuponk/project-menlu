@@ -634,6 +634,12 @@ its pseudonym and writes a receipt (`guest_merges`) that makes a replay harmless
 refuses any other account. An account that withdrew from the rankings receives nothing.
 Both tables are in the erasure policy (`20261211090000_guest_rankings_1294.sql`).
 
+Starting the Défi du jour or a catch-up goes through `ranking_ensure_member`
+(`20261217090000_daily_begin_fast.sql`): a member already enrolled under the same
+nickname is not rewritten, because any write of `participating` re-imports the whole
+campaign history and recomputes the player's points (1.9 s on average). Every other case
+still calls `ranking_auto`, and so does every ranked campaign start.
+
 Guests in the rankings, client (#1294, lot 2, `src/persistence/guest-ranking.js`).
 The guest session is a second Supabase client with its own storage key
 (`lumenGuestAuthV1`, `detectSessionInUrl: false`), so it never touches the account
