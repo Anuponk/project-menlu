@@ -50,6 +50,8 @@ export default Object.freeze({
   'board.pausedCopy': "Reanuda para continuar el mismo intento.",
   'board.ready': "Toca la cuadrícula para empezar",
   'board.readyCopy': "El cronómetro arrancará con tu primer gesto.",
+  'board.opening': "Abriendo la cuadrícula…",
+  'board.openingCopy': "El cronómetro arrancará cuando aparezca.",
   'board.difficulty': "Dificultad de la misión",
   'board.speedRemaining': "Rapidez: segundos reales restantes, sin contar las penalizaciones",
   'board.excluded': "Casilla oscurecida",

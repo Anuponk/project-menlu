@@ -399,6 +399,19 @@ lecture ; il s'ouvre au retour suivant sur Mon ciel ou au premier plan. Test :
 (quête bonus en attente, hier joué, non joué, non terminé, aujourd'hui entamé, une
 fois par jour, ordre du lundi) ; il échoue sans le correctif.
 
+**Premier toucher immédiat (17 décembre 2026).** La grille reste masquée jusqu'à ce que
+le serveur ait ouvert la tentative officielle. `lumen_daily_begin` prenait 1,9 s en
+moyenne et jusqu'à 7,6 s (144 appels en production) : `ranking_auto` réécrivait
+l'inscription au classement à chaque début, ce qui réimportait tout l'historique de
+campagne et recalculait les points du joueur. La migration
+`20261217090000_daily_begin_fast.sql` ne réécrit plus un joueur déjà inscrit sous le même
+pseudo (défi et rattrapage) ; les quêtes de campagne gardent l'import. Côté client, le
+premier toucher affiche aussitôt « Ouverture de la grille… », les touchers suivants ne
+lancent rien, et un appel en échec est repris une fois avec la même tentative. Règles,
+chrono et classements inchangés. Tests : `daily-begin-fast.sql` (CI SQL) et scénario
+`first-touch` de `daily-challenge-browser.mjs`. Application en production : accord
+explicite du propriétaire.
+
 **Lumen jamais fermé : une seule vérification (#1323, 17 décembre 2026).** Après une
 nuit en arrière-plan, le récap pouvait manquer. Quatre causes reproduites avec une
 horloge contrôlée (aucune constatée sur l'appareil lui-même) : une quête commencée puis

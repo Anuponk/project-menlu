@@ -49,6 +49,8 @@ export default Object.freeze({
   'board.pausedCopy': "Resume to continue the same attempt.",
   'board.ready': "Tap the board to begin",
   'board.readyCopy': "The timer starts with your first move.",
+  'board.opening': "Opening the grid…",
+  'board.openingCopy': "The timer starts when it appears.",
   'board.difficulty': "Quest difficulty",
   'board.speedRemaining': "Speed: real seconds left, penalties not counted",
   'board.excluded': "Excluded cell",

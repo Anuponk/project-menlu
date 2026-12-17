@@ -49,6 +49,8 @@ export default Object.freeze({
   'board.pausedCopy': "Reprendre pour continuer la même tentative.",
   'board.ready': "Touchez la grille pour commencer",
   'board.readyCopy': "Le chrono démarrera au premier geste.",
+  'board.opening': "Ouverture de la grille…",
+  'board.openingCopy': "Le chrono démarrera quand elle apparaîtra.",
   'board.difficulty': "Difficulté de la quête",
   'board.speedRemaining': "Rapidité : secondes réelles restantes, hors pénalités",
   'board.excluded': "Emplacement assombri",
