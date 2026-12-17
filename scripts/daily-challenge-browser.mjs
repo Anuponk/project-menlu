@@ -65,7 +65,8 @@ function fixture({signedIn,enabled=true,done=false,preview=false,run=null,beginR
      return {data:{monday:DAY,days:Array.from({length:7},(_,i)=>i===0?(mine?{day:DAY,state:'completed',final:false,run,general_rank:5,general_total:12,friends_rank:1,friends_total:1}:{day:DAY,state:run?.status||'missed',final:false}):{day:'2026-11-'+(23+i),state:'future'})}}}
     if(name==='lumen_daily_board'){const b=boardOf(run);b.closes_at=closes;return {data:b}}
     if(name==='lumen_daily_week_board')return {data:window.__weeklyBoard||{monday:DAY,final:false}};
-    if(name==='lumen_daily_begin'){if(!run)run={day:${JSON.stringify(beginDay)},status:'started',operation_id:args.p_operation_id,started_at:now()};
+    if(name==='lumen_daily_begin'){if(window.__beginGate)await window.__beginGate;if(window.__beginFailures>0){window.__beginFailures--;return {data:null,error:{message:'Failed to fetch'}}}
+     if(!run)run={day:${JSON.stringify(beginDay)},status:'started',operation_id:args.p_operation_id,started_at:now()};
      return {data:{...run,server_now:now(),resumed:${beginResume}||run.operation_id!==args.p_operation_id}}}
     if(name==='lumen_daily_finish'){if(finishFails)return {data:null,error:{message:'Failed to fetch'}};
      if(run.status==='started')run={...run,status:args.p_status,seconds:args.p_seconds,score:args.p_seconds+args.p_hint*15+(args.p_verify+args.p_guided)*5};return {data:run}}
@@ -466,6 +467,8 @@ export async function verifyDailyChallenge({send,evaluate},url,{captureDir=proce
  assert.equal((await calls(evaluate,'lumen_daily_finish')).length,0,'nothing is finished against the new day');
  results.push({kind:'midnight-begin'});
 
+ results.push(await verifyDailyFirstTouch({send,evaluate},url));
+
  // Already played: the result is shown in Défis; no second official attempt.
  await open({send,evaluate},url,{signedIn:true,run:{status:'completed',operation_id:'done',score:150,seconds:150}});
  await until(evaluate,`!document.getElementById('v2Competition').hidden&&!document.body.classList.contains('daily-mode')`,'frozen result in Défis');
@@ -512,6 +515,37 @@ export async function verifyDailyChallenge({send,evaluate},url,{captureDir=proce
  results.push({kind:'offline-retry'});
  results.push({recaps:await verifyDailyRecaps({send,evaluate})});
  return results;
+}
+
+// The first touch is acknowledged at once, whatever the server takes: further taps do
+// nothing more, and one failed call is retried with the same official attempt.
+export async function verifyDailyFirstTouch({send,evaluate},url){
+ const ready=async()=>{
+  await open({send,evaluate},url,{signedIn:true});
+  await until(evaluate,`document.body.classList.contains('daily-mode')&&document.getElementById('dailyIntro').hidden&&!document.getElementById('attemptMask').hidden`,'masked grid');
+  await acknowledgeLearningMilestones(evaluate);
+ };
+ const mask=()=>evaluate(`(()=>{const m=document.getElementById('attemptMask');return {hidden:m.hidden,busy:m.getAttribute('aria-busy'),title:document.getElementById('attemptMaskTitle').textContent}})()`);
+ await ready();
+ assert.deepEqual(await mask(),{hidden:false,busy:'false',title:'Touchez la grille pour commencer'});
+ await evaluate(`window.__beginGate=new Promise(resolve=>window.__releaseBegin=resolve);document.getElementById('attemptMask').click()`);
+ assert.deepEqual(await mask(),{hidden:false,busy:'true',title:'Ouverture de la grille…'},'acknowledged in the same frame');
+ await evaluate(`for(let i=0;i<4;i++)document.getElementById('attemptMask').click()`);await sleep(300);
+ assert.equal((await calls(evaluate,'lumen_daily_begin')).length,1,'further taps start nothing more');
+ await evaluate(`window.__beginGate=null;window.__releaseBegin()`);
+ await until(evaluate,`document.getElementById('attemptMask').hidden`,'grid open without another tap');
+ await ready();
+ await evaluate(`window.__beginFailures=1;document.getElementById('attemptMask').click()`);
+ await until(evaluate,`document.getElementById('attemptMask').hidden`,'opened after one failed call');
+ const begins=await calls(evaluate,'lumen_daily_begin');
+ assert.equal(begins.length,2);assert.equal(begins[0].args.p_operation_id,begins[1].args.p_operation_id,'same official attempt');
+ await ready();
+ await evaluate(`window.__beginFailures=2;document.getElementById('attemptMask').click()`);
+ await until(evaluate,`document.getElementById('attemptMask').getAttribute('aria-busy')==='false'`,'given back to the player');
+ assert.equal((await mask()).title,'Touchez la grille pour commencer');
+ await evaluate(`document.getElementById('attemptMask').click()`);
+ await until(evaluate,`document.getElementById('attemptMask').hidden`,'a new tap still works');
+ return {kind:'first-touch',immediate:true,singleBegin:true,retried:true};
 }
 
 // #1151: Défis is the only V2 interface to consult rankings. During the week no ranking

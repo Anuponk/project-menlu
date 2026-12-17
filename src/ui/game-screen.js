@@ -3844,11 +3844,13 @@ function updateAttemptUI(){
  const a=attemptEngine.snapshot(),mask=document.getElementById("attemptMask"),pause=document.getElementById("attemptPause"),abandon=document.getElementById("attemptAbandon");
  if(!mask)return;
  const ready=a?.state===ATTEMPT_STATES.READY,paused=a?.state===ATTEMPT_STATES.PAUSED;
+ const opening=ready&&!!socialChallenge?.startPending;
  mask.hidden=!(ready||paused)||(ready&&(learningQuestActive()||socialChallenge?.discovery));
  // #925: a paused grid is out of reach for touch, keyboard and screen readers.
  const grid=document.getElementById("board");if(grid)grid.inert=paused;
- document.getElementById("attemptMaskTitle").textContent=t(paused?"board.paused":"board.ready");
- document.getElementById("attemptMaskCopy").textContent=t(paused?"board.pausedCopy":"board.readyCopy");
+ document.getElementById("attemptMaskTitle").textContent=t(opening?"board.opening":paused?"board.paused":"board.ready");
+ document.getElementById("attemptMaskCopy").textContent=t(opening?"board.openingCopy":paused?"board.pausedCopy":"board.readyCopy");
+ mask.ariaBusy=String(opening);
  const record=document.getElementById('personalRecord'),quest=activeQuest();
  if(record){record.textContent=!socialChallenge&&questIsCompleted(lumenProgress,quest.id)?questRecordLabel(questPerformanceRecord(quest,lumenProgress),formatDuration,quest,t):'';record.hidden=!record.textContent}
  if(pause){pause.hidden=!a||![ATTEMPT_STATES.RUNNING,ATTEMPT_STATES.PAUSED].includes(a.state);pause.textContent=t(paused?"board.resume":"board.pause")}
@@ -4003,8 +4005,17 @@ async function startV2Official(){
  if(!challenge?.deferOfficial||challenge.startPending)return;
  challenge.startPending=true;
  challenge.startOperation??='daily-'+challenge.day+'-'+crypto.randomUUID();
+ // The grid only appears once the server has opened the official attempt: the first
+ // touch is acknowledged at once, so that nobody has to tap again and again.
+ updateAttemptUI();
+ const begin=()=>withTimeout(challenge.catchup?dailyClient.catchupBegin(challenge.day,challenge.startOperation):dailyClient.begin(challenge.startOperation));
  try{
-  const result=await(challenge.catchup?dailyClient.catchupBegin(challenge.day,challenge.startOperation):dailyClient.begin(challenge.startOperation));
+  // One quiet second try: the same operation id never opens a second attempt.
+  const result=await begin().catch(async()=>{
+   await new Promise(resolve=>setTimeout(resolve,800));
+   if(socialChallenge!==challenge)throw Error('daily_left');
+   return begin();
+  });
   if(socialChallenge!==challenge||challenge.attemptOwner!==lumenUser?.id)return;
   if(result.day!==challenge.day||result.status!=='started'){
    returnV2DailyResult();return;
@@ -4013,7 +4024,7 @@ async function startV2Official(){
   if(!challenge.catchup)rememberDailyMark(DAILY_STARTED_KEY,challenge.day);
   if(ensureAttemptStarted()){document.getElementById('attemptMask').hidden=true;clock();updateAttemptUI()}
  }catch{if(socialChallenge===challenge)showRewardToast(t('daily.submitError'))}
- finally{challenge.startPending=false}
+ finally{challenge.startPending=false;if(socialChallenge===challenge)updateAttemptUI()}
 }
 function persistAttemptBoard(){attemptEngine.updateBoard(state)}
 
