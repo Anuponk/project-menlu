@@ -822,6 +822,13 @@ Replay hourglass on its quest (#1284): `abandon-attempt-browser-tests.mjs` (390 
 its own quest circle in Mon ciel V2, clear of the numeral, the four badge dots, the rank,
 the time and the neighbouring circles, then that it leaves the open sheet, with its minutes
 in the accessible label, when the window ends (no reload, no touch).
+#1337: the same suite abandons quests never solved (stable id and legacy index): hourglass
+at once, warning from Mon ciel and from the Jouer tab, reload, no badge inside the window,
+expiry on return to the foreground, and a run in progress resumed without warning.
+
+Sans erreur by touch (#82, #1338): `no-error-badge-browser-tests.mjs` (412 px) plays each way of
+taking a wrong Guardian back (tap, long press, Undo, after a delay, a pause and a reload, full
+board, guided control, slipping finger) and of building on it, then reads the persisted badges.
 
 Very large profiles (#1279): `packed-storage-tests.mjs` checks lossless packing (random
 text, Unicode, frozen dictionary, damaged or ill-formed input refused), the storage

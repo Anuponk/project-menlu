@@ -1410,7 +1410,8 @@ export function createV2Sky({
       row.append(circle);
       // #1122: a small hourglass while a replay cannot qualify. #1284: anchored on the
       // upper edge of this quest's circle, never on the path between two circles.
-      const cooldown = info.state === 'solved' && info.cooldownMinutes > 0;
+      // #1337: also on a quest abandoned before its first victory.
+      const cooldown = info.state !== 'locked' && info.cooldownMinutes > 0;
       if (cooldown) {
         const glass = el('span', 'v2-quest-cooldown');
         glass.setAttribute('aria-hidden', 'true');

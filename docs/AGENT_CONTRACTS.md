@@ -106,7 +106,7 @@ This check is mandatory even when the requested change does not explicitly menti
 
 
 ## 2026-10-04 — Sans erreur and Mastery contract
-Issue #82 introduced **Sans erreur**; #529 makes all four badges available from quest 1. A wrong Guardian is only committed as an error when the player continues with another logical board mutation before removing/undoing that Guardian. The pending state is silent: never reveal correctness during play. Any effective assistance (Hint, Verify, Auto marking, guided intervention) makes Sans erreur ineligible for that badge run.
+Issue #82 introduced **Sans erreur**; #529 makes all four badges available from quest 1. A wrong Guardian is only committed as an error when the player continues with another logical board mutation before removing/undoing that Guardian. The pending state is silent: never reveal correctness during play. Time, a pause or a reload never confirms it; Undo that brings a removed wrong Guardian back makes it pending again (#1338). A drag that starts on the pending wrong Guardian is a slip while taking it back: it never confirms the error, even when it erases neighbouring crosses, and the Guardian stays pending (owner decision of 17/12/2026, #1338). A drag started on any other cell confirms it. Any effective assistance (Hint, Verify, Auto marking, guided intervention) makes Sans erreur ineligible for that badge run.
 
 **Mastery = Autonomy + Speed + Sans erreur on the same badge run.** Existing persisted Mastery is grandfathered and must never be revoked retroactively.
 

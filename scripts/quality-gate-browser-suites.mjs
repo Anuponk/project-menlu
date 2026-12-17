@@ -252,7 +252,8 @@ export const browserSuites=[
   {"script":"cockpit-central-browser-tests.mjs","output":"ci-cockpit-central.json","port":9283},
   {"script":"cockpit-operations-browser-tests.mjs","output":"ci-cockpit-operations.json","port":9291},
   {"script":"expansion-sky-browser-tests.mjs","output":"ci-expansion-sky.json","port":9292},
-  {"script":"guest-ranking-browser.mjs","output":"ci-guest-ranking.json","port":9294}
+  {"script":"guest-ranking-browser.mjs","output":"ci-guest-ranking.json","port":9294},
+  {"script":"no-error-badge-browser-tests.mjs","output":"ci-no-error-badge.json","port":9296}
 ];
 
 // #744: a presentation-page-only pull request (scripts/ci-scope.mjs) runs only the page

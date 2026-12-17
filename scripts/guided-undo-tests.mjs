@@ -14,6 +14,7 @@ for(const pending of [true,false]){
   clearHintDisplay:()=>{},hintStage:1,hintFocus:{},msg:{textContent:'error'},render:()=>{},persistAttemptBoard:()=>{}
  });
  if(source.includes('function clearGuidedConflict('))vm.runInContext(functionSource(source,'clearGuidedConflict'),ctx);
+ vm.runInContext(functionSource(source,'restoreWrongGuardianPending'),ctx);
  vm.runInContext(`(${handler})()`,ctx);
  assert.equal(ctx.state,previous);
  assert.equal(ctx.guidedPending,null,'Undo releases the guided input guard');
