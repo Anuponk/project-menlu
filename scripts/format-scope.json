@@ -88,5 +88,8 @@
   "src/ui/analytics-push.js",
   "scripts/analytics-push-tests.mjs",
   "scripts/qa-scenarios-tests.mjs",
-  "scripts/qa-scenarios-browser-tests.mjs"
+  "scripts/qa-scenarios-browser-tests.mjs",
+  "src/ui/daily-popups.js",
+  "scripts/daily-popups-tests.mjs",
+  "scripts/v2-recap-resume-browser-tests.mjs"
 ]
