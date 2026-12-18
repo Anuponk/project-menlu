@@ -23,7 +23,7 @@ export default Object.freeze({
   'daily.morningRanked': "You finished in {time}: {rank} of {total}",
   'daily.morningDone': "You finished in {time}",
   'daily.morningUnfinished': "You didn’t finish it.",
-  'daily.morningMissed': "You didn’t play it.",
+  'daily.morningMissed': "Too bad, you weren’t in the ranking yesterday. Try your luck today!",
   'daily.morningProvisional': "Provisional ranking, final at 6 am (Paris)",
   'daily.catchupUnavailable': "This challenge can no longer be caught up.",
   'daily.catchupPremium': "Catching up is a Premium feature.",
