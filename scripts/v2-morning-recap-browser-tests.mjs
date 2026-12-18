@@ -67,6 +67,12 @@ try {
       const { data } = await send('Page.captureScreenshot', { format: 'png' });
       fs.writeFileSync(process.env.LUMEN_MORNING_SHOT + '-' + width + '.png', Buffer.from(data, 'base64'));
     }
+    // The cross sits in the middle of its button (shared with the week closure).
+    const cross = await evaluate(`(()=>{const b=document.querySelector('#dailyMorningRecap .daily-closure-close'),box=b.getBoundingClientRect(),range=document.createRange();
+      range.selectNodeContents(b);const mark=range.getBoundingClientRect();
+      return {width:box.width,height:box.height,dx:mark.x+mark.width/2-box.x-box.width/2,dy:mark.y+mark.height/2-box.y-box.height/2}})()`);
+    assert.ok(Math.abs(cross.dx) <= 1 && Math.abs(cross.dy) <= 1, 'centred cross ' + JSON.stringify(cross));
+    assert.ok(cross.width >= 44 && cross.height >= 44, 'touch target kept');
     assert.match(shown.text, /Le défi d’hier/);
     assert.match(shown.text, /Tu as fini en 1:35 : 5e sur 42/);
     assert.equal(shown.podium, 3, 'podium of yesterday');
