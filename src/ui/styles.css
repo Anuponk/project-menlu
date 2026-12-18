@@ -2825,7 +2825,7 @@ html[data-ux="v2"] #dailyBanner{display:none}
 .v2-competition-caption{margin:8px 0 4px;font-size:13px;color:#c9c5e4}
 /* #1101 Pop-up de clôture de la semaine. */
 .daily-closure .daily-closure-card{position:relative;border-color:#7a6aa8;background:linear-gradient(170deg,#2f2550,#121a31 70%);padding:22px 18px 18px}
-.daily-closure .daily-closure-close{position:absolute;top:12px;right:12px;width:44px;height:44px;border:1px solid #8a86b0;border-radius:12px;background:#1d1a35;color:#fff;font-size:26px;line-height:1}
+.daily-closure .daily-closure-close{position:absolute;top:12px;right:12px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid #8a86b0;border-radius:12px;background:#1d1a35;color:#fff;font-size:26px;line-height:1}
 .daily-closure-art{width:150px;height:58px;margin:0 auto}
 .daily-closure-art polyline{fill:none;stroke:#7fd6ea;stroke-width:2}.daily-closure-art circle{fill:#bfefff}
 .daily-closure-card h2{color:#f3ce7a}
