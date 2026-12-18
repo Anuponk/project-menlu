@@ -86,8 +86,11 @@ try {
   await evaluate(`document.getElementById('accountSwitchHoldRepair').click()`);
   await until(`!sessionStorage.getItem('beforeRepair')||performance.getEntriesByType('navigation')[0].type==='reload'&&!!window.lumenDiagnostics`, 'reload after repair');
   await until('!!window.lumenDiagnostics', 'shell started after repair');
-  const repaired = JSON.parse(await evaluate(`(async()=>JSON.stringify({caches:await caches.keys(),session:!!localStorage.getItem(${JSON.stringify(SESSION)}),owner:localStorage.getItem('lumenCloudOwnerId'),progress:localStorage.getItem('lumenProgressV1')}))()`, true));
-  assert.equal(repaired.caches.some((name) => name.startsWith('lumen-assets-')), false, JSON.stringify(repaired.caches));
+  const repaired = JSON.parse(await evaluate(`(async()=>JSON.stringify({caches:await caches.keys(),stale:!!(await caches.match('/stale')),session:!!localStorage.getItem(${JSON.stringify(SESSION)}),owner:localStorage.getItem('lumenCloudOwnerId'),progress:localStorage.getItem('lumenProgressV1')}))()`, true));
+  // The restarted shell registers its worker, which may already have opened the
+  // current cache again: what was stored before the repair is what must be gone.
+  assert.equal(repaired.caches.includes('lumen-assets-v0'), false, JSON.stringify(repaired.caches));
+  assert.equal(repaired.stale, false, 'No entry stored before the repair survives it');
   assert.equal(repaired.caches.includes('other-cache'), true, 'Only LUMEN asset caches are removed');
   assert.equal(repaired.session, true);
   assert.equal(repaired.owner, 'synthetic-owner');
