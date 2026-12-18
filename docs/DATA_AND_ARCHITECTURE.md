@@ -1270,6 +1270,20 @@ not device receipt, current projection installation or full synchronization.
 No player-data writer, ACK, receipt format, collection or retention changes.
 See `OBSERVABILITY_534.md` for source audit and compatibility.
 
+**Cost bound (#1344, 19 December 2026).** The reconciliation no longer scans the
+catalogue (`20261219090000_reconcile_acquisitions_bounded_1344.sql`). It used to visit
+every row of `quest_rules` (9,880 in production) and, at each turn, to copy the whole
+local and saved `canonicalQuestState` maps and rewrite the profile through `jsonb_set`:
+with a profile of about 750 kB the call exceeded the 8 s statement timeout of
+`authenticated`, so the account stayed in `reward_conflict` at every start. The function
+now visits only the rules the local copy names, reads `solved`, `performances` and
+`canonicalQuestState` once, writes each map once, and writes the run authorities in two
+statements instead of one per saved quest (a projection already equal to its saved state
+is not written again). Answers, errors, snapshot, authorities, archives and rights are
+unchanged; the size ceiling in place is kept. Measured locally with 9,880 rules, 1,235
+solved canonical quests and the 296 legacy ones: about 9 s then 16 s per call before,
+0.5 s and 0.6 s after. No table, column, client contract or stored value changes.
+
 ### Historical inventory and guest claims — lot 4
 
 `historical-inventory.js` produces a private, mutation-free manifest. Each source
