@@ -830,6 +830,12 @@ Sans erreur by touch (#82, #1338): `no-error-badge-browser-tests.mjs` (412 px) p
 taking a wrong Guardian back (tap, long press, Undo, after a delay, a pause and a reload, full
 board, guided control, slipping finger) and of building on it, then reads the persisted badges.
 
+Opening without a way out (#1343): `opening-recovery-browser-tests.mjs` makes the shell fail (module
+refused with HTTP 429, error at start, entry module without answer) with a stored session and as a
+guest, and checks the failure card painted by `account-switch-boot.js` alone: copy in FR/EN/ES,
+technical detail, « Réessayer », « Réparer l’application » (asset caches only, storage read back
+unchanged) and no card on a normal start.
+
 Very large profiles (#1279): `packed-storage-tests.mjs` checks lossless packing (random
 text, Unicode, frozen dictionary, damaged or ill-formed input refused), the storage
 contract (plain below the threshold, packed key above, newest copy after a crash, quota

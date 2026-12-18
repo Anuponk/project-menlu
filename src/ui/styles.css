@@ -402,6 +402,8 @@ button{background:#121a29;color:#dcecff;border:1px solid #2b3b55;border-radius:1
 .account-switch-hold-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .account-switch-hold-report{display:flex;flex-direction:column;gap:8px;width:min(340px,calc(100vw - 32px))}
 .account-switch-hold-report[hidden]{display:none}
+/* #1343: what stopped the start, small and selectable, for the player to pass on. */
+.account-switch-hold-card .account-switch-hold-detail{font:11px/1.4 ui-monospace,monospace;color:#8fb0c4;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
 /* #820 e-mail link verdict and #832 installed-app first opening */
 .auth-link-result-icon,.pwa-welcome-icon{animation:none}
 /* #820: dedicated password-recovery screen, above the profile hold. */
