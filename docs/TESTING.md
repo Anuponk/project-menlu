@@ -1210,6 +1210,22 @@ without a second recovery. It also covers a concurrent spend (one controlled
 retry), a refused (`22023`) or unavailable recovery (everything preserved) and
 an ownerless cache with an account cursor (never merged).
 
+Reconciliation cost (#1344): `fixtures/reconcile-acquisitions-bounded-1344.sql` (CI SQL)
+compares the function written by `20261219090000_reconcile_acquisitions_bounded_1344.sql`
+with the former one, kept under a reference name by
+`fixtures/reconcile-acquisitions-reference-1344.sql` before the migration and dropped at
+the end. Twelve synthetic players go through 72 recoveries drawn from seeds (legacy and
+canonical identities, revised grids, unknown quests, malformed values, a quest reset, a
+replayed copy, real quest commands first): same answer or error, same snapshot, legacy
+and run authorities, archives and ranking rows; stale, foreign and corrupt calls answer
+alike. Then, with 9,880 rules and a local copy over 750 kB, the first recovery, a
+recovery five quests ahead and a replay must each stay under 4 s (half the 8 s statement
+timeout), the last two at least four times faster than the former function. The step
+replays `fixtures/quest-reset.sql` on the new function. Checked by hand before the fix:
+with the former function under the real name the fixture fails on the 4 s bound
+(7.1 s); with the stars adoption or the reset exclusion removed it fails on the
+comparison. Not measured in production before deployment.
+
 ### E-mail links, recovery and installed app (#820, #832)
 
 `auth-link-recovery-tests.mjs` covers native and branded link verdicts, expired,

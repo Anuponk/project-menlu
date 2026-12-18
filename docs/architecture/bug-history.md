@@ -458,3 +458,23 @@ révélée sur l'écran de résultat, sons conservés et arrêtés quand on quit
 (`clearWinStar`) ; message localisé `board.questSolved`, `board.constellationComplete`
 (dernière quête manquante seulement) et `board.gridSolved` (défi). Aucune règle,
 récompense ou sauvegarde modifiée.
+
+## #1344 — La réconciliation des acquisitions dépassait 8 s sur un gros profil (19/12/2026)
+
+Symptôme : un compte au profil volumineux (≈750 ko, 1 235 quêtes avancées) enregistrait
+`hydration_reconciliation` / `reward_conflict` / `blocked` à chaque ouverture depuis le
+16/12, sans jamais en sortir ; `lumen_reconcile_acquisitions` était annulée par le délai
+de 8 s du rôle `authenticated` (8 annulations en 2 h le 18/12). Cause :
+`lumen_commands.reconcile_acquisitions` parcourait les 9 880 règles du catalogue et, à
+chaque tour, recopiait les deux cartes `canonicalQuestState` entières (≈700 ko chacune)
+puis réécrivait tout le profil par `jsonb_set` ; les autorités de quête étaient écrites
+une instruction par quête. Le coût croissait donc avec catalogue × taille du profil.
+Reproduit en local sur une base jetable (9 880 règles, copie locale de 853 ko) : 8,5 à
+9,9 s à la première synchronisation, 14 à 17 s ensuite, même sans rien de nouveau.
+Correctif (`20261219090000_reconcile_acquisitions_bounded_1344.sql`) : seules les règles
+nommées par la copie locale sont parcourues, chaque carte est lue et écrite une fois, les
+autorités sont écrites en deux instructions ; 0,5 s et 0,6 s sur le même profil. Résultat
+inchangé, prouvé par comparaison avec l'ancienne fonction
+(`reconcile-acquisitions-bounded-1344.sql`). Leçon : une fonction qui parcourt le
+catalogue entier par joueur hérite de la croissance du catalogue ; l'ouverture de
+l'extension (9 000 quêtes) a multiplié par onze le nombre de tours sans qu'aucun test ne le mesure.
