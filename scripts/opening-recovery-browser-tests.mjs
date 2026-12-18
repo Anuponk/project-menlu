@@ -68,6 +68,8 @@ try {
   mode = 'refused';
   await send('Page.navigate', { url: origin + '/' });
   await until(`(${CARD}).includes('"repair":true')`, 'failure card after a refused module');
+  // The card is shown first; the host answers are read again and added to the detail.
+  await until(`/HTTP 429/.test(document.getElementById('accountSwitchHoldBootDetail').textContent)`, 'host answer in the technical detail');
   let seen = await card();
   assert.equal(seen.hold && seen.retry && seen.repair, true, JSON.stringify(seen));
   assert.equal(seen.opening, false, 'The loading scene gives way to the failure card');
