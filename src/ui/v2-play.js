@@ -204,6 +204,8 @@ export function createV2Play({ document, t, getHeading = () => null }) {
   function fitProgressToast() {
     const toast = $('rewardToast');
     if (!active || !zone || !toast?.classList.contains('v2-progress')) return;
+    // A hidden message needs no measure (it would force a layout on every move).
+    if (!toast.classList.contains('show')) return;
     const box = zone.getBoundingClientRect();
     const bottom = $('v2Nav')?.getBoundingClientRect().top ?? innerHeight;
     toast.dataset.fits = box.height > 0 && box.bottom <= bottom + 1 &&

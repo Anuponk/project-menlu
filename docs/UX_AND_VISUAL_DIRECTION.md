@@ -188,6 +188,12 @@ the clock, badge criteria and hidden accessibility state remain unchanged.
 Guided correction (#548) filters only the handled gesture's release click.
 There is no 700 ms cooldown across the board: a fresh tap works immediately.
 
+**Board fluidity.** Placing a Guardian or a ring animates `transform` and `opacity` only
+(glows are overlays that fade), never `filter` or `box-shadow`. Only the placed Guardian
+bounces; those already on the board stay still. One move forces at most one layout per
+pulse, and neither a move nor the clock tick reads the whole catalogue.
+`board-feedback-tests.mjs` guards these points.
+
 Touch shortcut (#531): a stationary 500 ms hold directly places/removes one
 Guardian through the normal action rules, with a brief outline and optional
 haptic feedback. Release never also short-clicks. Moving over 8 px cancels the
