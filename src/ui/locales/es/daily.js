@@ -24,7 +24,7 @@ export default Object.freeze({
   'daily.morningRanked': "Terminaste en {time}: {rank} de {total}",
   'daily.morningDone': "Terminaste en {time}",
   'daily.morningUnfinished': "No lo terminaste.",
-  'daily.morningMissed': "No lo jugaste.",
+  'daily.morningMissed': "Lástima, ayer no estabas en la clasificación. ¡Prueba suerte hoy!",
   'daily.morningProvisional': "Clasificación provisional, definitiva a las 6 h (París)",
   'daily.catchupUnavailable': "Este desafío ya no se puede recuperar.",
   'daily.catchupPremium': "La recuperación es exclusiva de Premium.",

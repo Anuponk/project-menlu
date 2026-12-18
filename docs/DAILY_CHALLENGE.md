@@ -365,8 +365,8 @@ d'un jour disponible (`v2-week-chrono-browser-tests.mjs`, scénario 03b).
 
 **V2 : récap du matin.** À la première ouverture de Lumen d'un jour de Paris, un
 compte connecté voit un pop-up « Le défi d'hier » (`src/ui/daily-morning.js`) : son
-résultat (temps et rang sur le nombre de classés, « Tu ne l'as pas terminé » ou « Tu ne
-l'as pas joué »), le podium général d'hier, puis le bandeau de rappel quotidien
+résultat (temps et rang sur le nombre de classés, « Tu ne l'as pas terminé » ou, s'il n'a
+pas joué, « Dommage, tu n'étais pas au classement hier. Tente ta chance aujourd'hui ! »), le podium général d'hier, puis le bandeau de rappel quotidien
 (`#dailyPushOffer`, prêté par `dailyPushSettings.morningOffer`) et un seul bouton
 « Jouer le défi du jour ». Il est affiché qu'il ait joué ou non. Avant 6 h (Paris),
 le classement est marqué provisoire. Une journée sans podium ni partie du joueur

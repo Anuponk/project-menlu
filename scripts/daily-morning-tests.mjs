@@ -35,7 +35,7 @@ test('own line: ranked, completed catch-up, unfinished and missed, in three lang
   assert.equal(morningLine(yesterday,{t,formatDuration}),'Tu as fini en 1:35 : 5e sur 42');
   assert.equal(morningLine({my_run:{status:'completed',score:100,catchup:true},general:{me:null}},{t,formatDuration}),'Tu as fini en 1:40');
   assert.equal(morningLine({my_run:{status:'abandoned'},general:{}},{t,formatDuration}),'Tu ne l’as pas terminé.');
-  assert.equal(morningLine({my_run:null,general:{}},{t,formatDuration}),'Tu ne l’as pas joué.');
+  assert.equal(morningLine({my_run:null,general:{}},{t,formatDuration}),'Dommage, tu n’étais pas au classement hier. Tente ta chance aujourd’hui !');
   for(const locale of ['en','es']){
     const tr=createTranslator({locale}).t;
     for(const line of [morningLine(yesterday,{t:tr,formatDuration}),morningLine({general:{}},{t:tr,formatDuration})])

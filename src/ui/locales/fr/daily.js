@@ -23,7 +23,7 @@ export default Object.freeze({
   'daily.morningRanked': "Tu as fini en {time} : {rank} sur {total}",
   'daily.morningDone': "Tu as fini en {time}",
   'daily.morningUnfinished': "Tu ne l’as pas terminé.",
-  'daily.morningMissed': "Tu ne l’as pas joué.",
+  'daily.morningMissed': "Dommage, tu n’étais pas au classement hier. Tente ta chance aujourd’hui !",
   'daily.morningProvisional': "Classement provisoire, définitif à 6 h (Paris)",
   'daily.catchupUnavailable': "Ce défi ne peut plus être rattrapé.",
   'daily.catchupPremium': "Le rattrapage est réservé aux joueurs Premium.",

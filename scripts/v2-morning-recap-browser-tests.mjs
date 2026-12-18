@@ -80,6 +80,18 @@ try {
     assert.equal(shown.fits, true, 'one screen without scrolling at ' + width + '×' + height);
     assert.equal(shown.focus, true);
     assert.deepEqual(shown.reads, ['2026-12-06', '2026-12-05'], 'today, then yesterday');
+    // The invitation shown when yesterday was not played is longer: still one screen.
+    for (const locale of ['fr', 'en', 'es']) {
+      const missed = await evaluate(
+        `(async()=>{const {createTranslator}=await import('/src/ui/i18n.js');const t=createTranslator({locale:'${locale}'}).t;
+        const line=document.querySelector('#dailyMorningRecap .daily-morning-mine'),card=line.closest('.daily-morning-card'),kept=line.textContent;
+        line.textContent=t('daily.morningMissed');const box=card.getBoundingClientRect();
+        const fits=card.scrollHeight<=card.clientHeight+1&&card.scrollWidth<=card.clientWidth+1&&box.top>=0&&box.bottom<=innerHeight;
+        line.textContent=kept;return fits})()`,
+        true,
+      );
+      assert.equal(missed, true, 'missed line fits in ' + locale + ' at ' + width + '×' + height);
+    }
     const after = await evaluate(
       `(async()=>{
       document.getElementById('dailyPushOfferLater').click();
@@ -175,12 +187,16 @@ try {
 
   // Yesterday not played, not finished; today already started (any device).
   for (const [yesterday, copy] of [
-    ['missed', /Tu ne l’as pas joué\./],
+    ['missed', /Dommage, tu n’étais pas au classement hier\. Tente ta chance aujourd’hui !/],
     ['unfinished', /Tu ne l’as pas terminé\./],
   ]) {
     await openWired('done', { yesterday });
     assert.equal(await until(recapShown), true, yesterday);
     assert.match(await evaluate("document.getElementById('dailyMorningRecap').textContent"), copy);
+    if (process.env.LUMEN_MORNING_SHOT) {
+      const { data } = await send('Page.captureScreenshot', { format: 'png' });
+      fs.writeFileSync(process.env.LUMEN_MORNING_SHOT + '-' + yesterday + '.png', Buffer.from(data, 'base64'));
+    }
   }
   await openWired('done', { today: 'started' });
   assert.equal(await until("window.__dailyReads.includes('today')"), true);

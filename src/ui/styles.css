@@ -3023,7 +3023,7 @@ html[data-ux="v2"] #v2Sky[data-mode="compact"]:not([hidden]) {
 .daily-morning-push:empty{display:none}
 .daily-morning-push .daily-push-offer:not([hidden]){margin:4px 0;padding:10px;border:1px solid #47607a;border-radius:14px;background:#14223a}
 .daily-morning-push .daily-push-offer button{min-height:44px}
-@media (max-height:700px){.daily-morning .daily-morning-card{padding:16px 14px 14px;gap:4px}.daily-morning .daily-closure-play{padding:11px}.daily-morning .lumen-podium{transform:scale(.86);margin:-8px 0}}
+@media (max-height:700px){.daily-morning .daily-morning-card{padding:16px 14px 14px;gap:4px}.daily-morning .daily-morning-mine{padding:6px 8px;font-size:15px;line-height:1.25}.daily-morning .daily-closure-play{padding:11px}.daily-morning .lumen-podium{transform:scale(.86);margin:-8px 0}}
 /* #1240 · Locked V2 adventure: « Découvrir Premium » strip under the banner (it opens
    the shop dialog), every constellation on several rows, the chapters still to come. */
 #v2Sky .v2-premium-banner{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;margin:6px 0;padding:10px 14px;border:1px solid #c9a24b;border-radius:16px;background:linear-gradient(100deg,#3a2c0e,#1a2236 80%);color:#ffe29a;font-size:15px;font-weight:800;text-align:left}
