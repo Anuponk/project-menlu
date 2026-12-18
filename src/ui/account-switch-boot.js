@@ -1,3 +1,96 @@
+// #1343: the opening never stays without a way out. This plain script is the only code
+// sure to run: when the game shell (ES modules) cannot load, stops on an error or is too
+// slow, it says so on the hold and offers « Réessayer » and « Réparer l’application ».
+// It works without any module or network answer (the page carries the French copy; the
+// catalogue translates it when it can still be loaded) and touches nothing of the player:
+// « Réparer » only empties the asset caches, never storage nor the session.
+(()=>{
+ const SETTLE_MS=1500,LOCALIZE_MS=1500;
+ let waitMs=30000;
+ try{waitMs=Number(sessionStorage.getItem('lumenBootWatchMs'))||waitMs}catch{}
+ let started=false,failure=null,shown=null,pending=false,slowTimer=null;
+ const pathOf=url=>{try{return new URL(url,location.href).pathname}catch{return ''}};
+ const copyNodes=()=>[...document.querySelectorAll('#accountSwitchHoldBootCopy [data-game-text]')];
+ const words=()=>Object.fromEntries(copyNodes().map(node=>[node.dataset.gameText,node.textContent]));
+ // Same preference as the game shell, when its catalogue can still be loaded.
+ async function localize(){
+  try{
+   const {browserLocalePreference}=await import('./i18n.js');
+   const {t}=browserLocalePreference({storage:localStorage,navigator,location,sessionStorage}).translator();
+   for(const node of [...copyNodes(),document.getElementById('accountSwitchHoldRetry')])node.textContent=t(node.dataset.gameText);
+  }catch{}
+ }
+ async function describe(node,label){
+  const parts=[document.querySelector('meta[name="lumen-build"]')?.content,failure?.message,failure?.file&&failure.file+(failure.line?':'+failure.line:'')].filter(Boolean);
+  const write=()=>{node.textContent=label+' : '+parts.join(' · ');node.hidden=false};
+  write();
+  // What the host answers for the shell, read again without any cache.
+  for(const file of new Set(['/src/main.js','/src/ui/game-screen.js',failure?.file].filter(Boolean))){
+   let status=0;
+   try{status=(await fetch(file,{cache:'no-store',signal:globalThis.AbortSignal?.timeout?.(8000)})).status}catch{}
+   if(shown&&status!==200){parts.push('HTTP '+status+' '+file);write()}
+  }
+ }
+ async function show(){
+  if(started||shown||pending)return;
+  pending=true;
+  await Promise.race([localize(),new Promise(resolve=>setTimeout(resolve,LOCALIZE_MS))]);
+  pending=false;
+  const hold=document.getElementById('accountSwitchHold'),title=document.getElementById('accountSwitchHoldTitle'),text=document.getElementById('accountSwitchHoldText'),
+   retry=document.getElementById('accountSwitchHoldRetry'),repair=document.getElementById('accountSwitchHoldRepair'),detail=document.getElementById('accountSwitchHoldBootDetail');
+  if(started||!hold||!title||!text||!retry||!repair||!detail||!document.body)return;
+  const copy=words();
+  const heading=failure?copy['boot.failedTitle']:copy['boot.slowTitle'],body=failure?copy['boot.failedText']:copy['boot.slowText'];
+  shown={hold:hold.hidden,body:document.body.classList.contains('account-switch-hold'),title:title.textContent,text:text.textContent,retry:retry.hidden};
+  title.textContent=heading;
+  text.textContent=body;
+  repair.textContent=copy['boot.repair'];
+  retry.hidden=false;repair.hidden=false;
+  hold.classList.remove('localizing');hold.hidden=false;document.body.classList.add('account-switch-hold');
+  void describe(detail,copy['boot.detail']);
+ }
+ // The shell is running after all: give the hold back as it was found.
+ function withdraw(){
+  if(!shown)return;
+  const before=shown;shown=null;
+  document.getElementById('accountSwitchHoldRepair').hidden=true;document.getElementById('accountSwitchHoldBootDetail').hidden=true;
+  document.getElementById('accountSwitchHoldTitle').textContent=before.title;document.getElementById('accountSwitchHoldText').textContent=before.text;
+  document.getElementById('accountSwitchHoldRetry').hidden=before.retry;
+  document.getElementById('accountSwitchHold').hidden=before.hold;document.body.classList.toggle('account-switch-hold',before.body);
+ }
+ function fail(detail,delay){
+  if(started||failure)return;
+  failure=detail;setTimeout(()=>{withdraw();void show()},delay);
+ }
+ addEventListener('error',event=>{
+  const target=event.target;
+  if(target&&target!==window){
+   // Only the entry point of the shell is fatal: a missing picture or style is not.
+   if(target.tagName==='SCRIPT'&&target.type==='module')fail({file:pathOf(target.src)},0);
+   return;
+  }
+  // An error thrown by the shell while it starts, never one from a vendor script.
+  const file=pathOf(event.filename||'');
+  if(file.startsWith('/src/')&&!file.startsWith('/src/vendor/'))fail({message:String(event.message||'').slice(0,160),file,line:event.lineno||0},SETTLE_MS);
+ },true);
+ slowTimer=setTimeout(()=>void show(),waitMs);
+ document.addEventListener('click',event=>{
+  if(!shown)return;
+  if(event.target?.id==='accountSwitchHoldRetry')location.reload();
+  if(event.target?.id==='accountSwitchHoldRepair'){
+   event.target.disabled=true;
+   (async()=>{
+    try{const names=await caches.keys();await Promise.all(names.filter(name=>name.startsWith('lumen-assets-')).map(name=>caches.delete(name)))}catch{}
+    location.reload();
+   })();
+  }
+ });
+ window.lumenBoot={
+  // The modules are loaded and the shell begins: a slow-start card has no reason to stay.
+  begin(){clearTimeout(slowTimer);if(!failure)withdraw()},
+  started(){started=true;clearTimeout(slowTimer)},
+ };
+})();
 // Paint the hold before the game shell when a stored session or auth return
 // needs restoring. Storage and URL hints only affect presentation.
 try{
