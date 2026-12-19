@@ -16,7 +16,7 @@ const quest=canonicalQuestList().find(q=>q.ordinal===3&&q.legacyIndex!==null);
 assert.ok(quest,'a discovery quest playable as a guest');
 const progress={catalogueOrigin:currentCatalogueOrigin,solved:{0:1,1:1},historyBackup:{0:1,1:1},badges:{},stars:{},performances:{},noHint:{},
  daily:{dates:{},rewards:{}},challenges:{},xp:20,skyScore:2,skyHistoryVersion:4,shards:3};
-const fixture=open=>`
+const fixture=(open,signInDelay=0)=>`
 localStorage.clear();localStorage.setItem('lumenSound','off');localStorage.setItem('lumenPushChoice','off');localStorage.setItem('lumen.locale','fr');
 localStorage.setItem('lumenWelcomeDayV1',new Date().toLocaleDateString('en-CA'));
 for(const k of ['lumenTutorialSeen','lumenTutorialCompletedV1','lumenSkyTourSeen'])localStorage.setItem(k,'1');
@@ -32,7 +32,7 @@ const make=(url,key,options)=>{
  const store=options.auth.storage,server=window.__guestServer;
  return {auth:{
    getSession:async()=>({data:{session:JSON.parse(store.getItem('lumenGuestAuthV1')||'null')},error:null}),
-   signInAnonymously:async()=>{window.__anonymousSignIns++;const session={access_token:'t',user:{id:'00000000-0000-4000-8000-00000000a001',is_anonymous:true}};store.setItem('lumenGuestAuthV1',JSON.stringify(session));return {data:{user:session.user,session},error:null}},
+   signInAnonymously:async()=>{await new Promise(r=>setTimeout(r,${signInDelay}));window.__anonymousSignIns++;const session={access_token:'t',user:{id:'00000000-0000-4000-8000-00000000a001',is_anonymous:true}};store.setItem('lumenGuestAuthV1',JSON.stringify(session));return {data:{user:session.user,session},error:null}},
    signOut:async()=>{store.removeItem('lumenGuestAuthV1');return {error:null}},onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},
   rpc:async(name,args)=>{
    window.__guestCalls.push({name,args:structuredClone(args??null)});
@@ -60,17 +60,34 @@ const make=(url,key,options)=>{
 const mocked={createClient:make};
 Object.defineProperty(window,'supabase',{configurable:true,get:()=>mocked,set:()=>{}});
 `;
-async function winAsGuest(open){
- const {identifier}=await send('Page.addScriptToEvaluateOnNewDocument',{source:fixture(open)});
+// signInDelay: the guest session opens only after the win (slow network, quick solve).
+async function winAsGuest(open,{signInDelay=0}={}){
+ const {identifier}=await send('Page.addScriptToEvaluateOnNewDocument',{source:fixture(open,signInDelay)});
  await navigateAndWait({send,evaluate},'Page.navigate',{url:BASE});
  await send('Page.removeScriptToEvaluateOnNewDocument',{identifier});
  await until('!!window.lumenDiagnostics');await playFromSky(evaluate).catch(()=>{});
  await evaluate(`lumenDiagnostics.setupQuest(${quest.legacyIndex})`);
  await until(`lumenDiagnostics.snapshot().levelIndex===${quest.legacyIndex}`);
  await evaluate(`(()=>{const m=document.getElementById('attemptMask');if(m&&!m.hidden)m.click()})()`);
- await sleep(1200);
+ await sleep(signInDelay?200:1200);
  await evaluate(`(()=>{const s=lumenDiagnostics.snapshot();lumenDiagnostics.setBoard(s.puz.sol.map(c=>Array.from({length:s.n},(_,i)=>i===c?2:0)))})()`);
  await until('lumenDiagnostics.snapshot().celebrated===true','local victory');
+}
+// #1294 (recette du 19/12): the win was ranked but the reopened quest said « Pas encore de
+// temps officiel »: the guest's official time was neither kept on the device nor sent
+// with the receipt. What the device keeps and what the reopened quest would show:
+const kept=()=>evaluate(`(async()=>{
+ const [{questReviewModel,NO_OFFICIAL_TIME},{questPerformanceRecord},{canonicalQuestList}]=await Promise.all([import('/src/ui/quest-review.js'),import('/src/campaign/quest-rules.js'),import('/src/campaign/canonical-quests.js')]);
+ const quest=canonicalQuestList().find(q=>q.id===${JSON.stringify(quest.id)}),record=questPerformanceRecord(quest,JSON.parse(localStorage.getItem('lumenProgressV1')));
+ const time=questReviewModel({quest,record,format:String}).time;
+ return {official:record.officialTimes??null,best:record.bestTime??null,review:time,missing:time===NO_OFFICIAL_TIME};
+})()`,true);
+function assertOfficialTime(calls,device,label){
+ const commit=calls.find(c=>c.name==='lumen_commit_legacy_command'),finish=calls.find(c=>c.name==='lumen_ranking_finish'),revision=quest.gridRevision??0;
+ assert.deepEqual(commit.args.p_facts.timing,{version:1,gridRevision:revision,helpUses:{hint:0,verify:0,guided:0}},label+': the receipt carries the official timing');
+ assert.equal(finish.args.p_hint_uses,0);assert.equal(finish.args.p_verify_uses,0);
+ assert.deepEqual(device.official,{[revision]:commit.args.p_facts.seconds},label+': the device keeps the same official time');
+ assert.equal(device.missing,false,label+': the reopened quest shows its official time, got « '+device.review+' »');
 }
 try{
  await send('Page.enable');await send('Runtime.enable');
@@ -85,6 +102,7 @@ try{
  assert.deepEqual(closed.clients.map(c=>c.guest),[false],'only the account client exists');
  assert.equal(closed.signIns,0);assert.equal(closed.guest,0);assert.deepEqual(closed.keys,[]);
  assert.equal(closed.solved,true,'the guest keeps the local win');
+ assert.equal((await kept()).official,null,'switch closed: no official time is invented for a guest');
  assert.ok(closed.asked>=1&&closed.asked<=2,'the switch is asked, at most once a minute');
 
  // Switch open: guest session, empty shadow profile, receipt, then the ranking run.
@@ -110,7 +128,19 @@ try{
  assert.deepEqual(opened.main.filter(n=>/ranking|legacy_command|guest_merge/.test(n)&&n!=='lumen_guest_rankings_open'),[],'nothing through the account client');
  assert.equal(opened.ticket.ticket,'ab'.repeat(32));assert.equal(opened.ticket.owner,'00000000-0000-4000-8000-00000000a001');
  assert.equal(opened.queue,null,'the confirmed win left the queue');
- const results=[{closedSwitch:true,separateSession:true,emptyShadowProfile:true,receiptThenRanking:true,ticket:true}];
+ assertOfficialTime(opened.calls,await kept(),'session before the win');
+ // The result screen itself announces the record: the time was official at the win, not patched later.
+ const announced=await evaluate(`(()=>{const e=document.getElementById('successRecord');return {hidden:e.hidden,text:e.textContent}})()`);
+ assert.equal(announced.hidden,false,'the result screen shows the official record');assert.match(announced.text,/\d/);
+
+ // The same when the session opens only after the win.
+ await winAsGuest(true,{signInDelay:1500});
+ await until(`window.__guestCalls.some(c=>c.name==='lumen_ranking_finish')`,'late guest ranking finish');
+ await until(`localStorage.getItem('lumenGuestVictoriesV1')===null`,'the late receipt is acknowledged');
+ const late=await evaluate(`({calls:window.__guestCalls,signIns:window.__anonymousSignIns})`);
+ assert.equal(late.signIns,1);
+ assertOfficialTime(late.calls,await kept(),'session after the win');
+ const results=[{closedSwitch:true,separateSession:true,emptyShadowProfile:true,receiptThenRanking:true,ticket:true,officialTime:true,officialTimeLateSession:true}];
  assert.deepEqual(errors,[]);
  if(process.argv[2])fs.writeFileSync(process.argv[2],JSON.stringify({results,physicalDevice:false},null,2));
  console.log(JSON.stringify(results));

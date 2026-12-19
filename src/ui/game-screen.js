@@ -30,7 +30,7 @@ import {applyQuestVictory} from "../campaign/quest-victory.js";
 import {inheritsQuestRecord,questRecordLabel,questRecordTime,renderRecordResult} from './personal-records.js';
 import {questReviewModel} from './quest-review.js';
 import {reviewNeighbour,bindReviewNavigation} from './quest-review-navigation.js';
-import {attemptTiming,officialResult} from '../campaign/official-time.js';
+import {attemptTiming,officialResult,mergeOfficialTimes} from '../campaign/official-time.js';
 import {RANKING_PENALTIES,rankedTime} from '../campaign/ranking.js';
 import {addDays,createDailyClient,dailyBounds,dailyQuest,parisDay} from '../campaign/daily-challenge.js';
 import {dailyErrorMessage,formatDailyDate,formatRemaining,renderDailyBoard,renderDailyWeek,formatWeekRange} from './daily-view.js';
@@ -3715,7 +3715,10 @@ function closeAudienceAttempt(attempt,outcome){
 }
 const attemptEngine=createAttemptEngine({storage:dailyAttemptStorage,onClose:closeAudienceAttempt,onChange:attempt=>{updateAttemptUI();const surface=attempt?attempt.attemptId+':'+(attempt.resetCount||0):null;if(surface!==penaltySurface){clearPenaltyIndicator();penaltySurface=surface}},onAssistanceUse:showPenaltyIndicator});
 Object.defineProperty(attemptEngine,'storageKey',{get:()=>dailyAttemptStorage.key()});
-function capturedTiming(){return qaActive||officialTimingSupported(lumenSupabase)?{timing:attemptTiming(attemptEngine.snapshot()??{})}:{}}
+// #1294: an account proves the official-time capability when it signs in; a guest never
+// did, so its ranked wins had no official time. The guest rankings only open on a server
+// that already keeps official times (later migration): an open guest session is that proof.
+function capturedTiming(){return qaActive||officialTimingSupported(lumenSupabase)||!lumenUser&&!!guestRankingSession()?{timing:attemptTiming(attemptEngine.snapshot()??{})}:{}}
 function guestRankingSession(){return !lumenUser&&!qaActive&&!authSessionPending?guestRanking?.current()??null:null}
 const rankingContext=()=>{const g=guestRankingSession();return g?{owner:g.owner,client:g.client,nickname:'',qa:false,guest:true}:{owner:lumenUser?.id,client:lumenSupabase,nickname:lumenNickname,qa:qaActive}};
 const rankingClient=createRankingClient({storage:localStorage,getContext:rankingContext,currentGridRevision:id=>{const q=canonicalQuestById(id);return q?q.gridRevision??0:null}});
@@ -5799,13 +5802,21 @@ async function captureLegacyCommandVictory(){
 // receipt (same validation as an account) first, then the ranking capture.
 async function recordGuestRankedVictory(quest,attempt){
  if(lumenUser||qaActive||!guestRanking||!quest||socialChallenge||learningReplayActive()||attempt?.rankingVersion!==1||!attempt.attemptId)return;
- const facts={seconds:activeGameSeconds(),assistanceUsed:!!attempt.assistanceUsed,mistakeCommitted:!!attempt.mistakeCommitted,qualifying:!!attempt.qualifying,hintUsed:(attempt.helpUses?.hint||0)>0,challengeFailed:!!questFailed,qualifiedDay:localCalendarDay(),qualifiedAt:new Date(attempt.startedAt||Date.now()).toISOString(),...(officialTimingSupported(lumenSupabase)?{timing:attemptTiming(attempt)}:{})};
+ const facts={seconds:activeGameSeconds(),assistanceUsed:!!attempt.assistanceUsed,mistakeCommitted:!!attempt.mistakeCommitted,qualifying:!!attempt.qualifying,hintUsed:(attempt.helpUses?.hint||0)>0,challengeFailed:!!questFailed,qualifiedDay:localCalendarDay(),qualifiedAt:new Date(attempt.startedAt||Date.now()).toISOString(),...(officialTimingSupported(lumenSupabase)||guestRankingSession()?{timing:attemptTiming(attempt)}:{})};
  // The time is captured at the win, before any network wait.
  const g=await guestRanking.ensure();
  if(!g||!guestRankingSession())return;
+ // The session opened after the win was shown: same official time, for the receipt and the device.
+ if(!facts.timing){facts.timing=attemptTiming(attempt);keepGuestOfficialTime(quest,facts)}
  try{rankingClient.stage(quest,attempt)}catch{}
  try{await guestRanking.victory(quest.id,facts,attemptOperationId(attempt),commitGuestLegacyVictory)}catch{}
  if(guestRankingSession())await refreshRankingQueue();
+}
+// The device's record of a win already applied without its official time (never worse).
+function keepGuestOfficialTime(quest,facts){
+ const record=quest.legacyIndex===null?null:lumenProgress.performances?.[quest.legacyIndex];
+ if(lumenUser||qaActive||!record)return;
+ try{record.officialTimes=mergeOfficialTimes(record.officialTimes,{[facts.timing.gridRevision]:officialResult(facts).score});saveLumenProgress()}catch{}
 }
 // Sign-in on this browser: the account claims the guest's ranked performances once.
 async function claimGuestRanking(){
