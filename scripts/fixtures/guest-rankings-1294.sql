@@ -22,6 +22,12 @@ declare
   g_stranger constant uuid := '00000000-0000-4000-8000-000000012944';
   acc_out constant uuid := '00000000-0000-4000-8000-000000012945';
   g_late constant uuid := '00000000-0000-4000-8000-000000012946';
+  g_timed constant uuid := '00000000-0000-4000-8000-000000012947';
+  tq text;
+  tidx integer;
+  trev integer;
+  started timestamptz;
+  facts jsonb;
   q text[];
   r integer[];
   pseudonym text;
@@ -30,7 +36,7 @@ declare
   result jsonb;
   board jsonb;
 begin
-  insert into auth.users(id) values (g_one), (g_two), (acc), (g_stranger), (acc_out), (g_late);
+  insert into auth.users(id) values (g_one), (g_two), (acc), (g_stranger), (acc_out), (g_late), (g_timed);
   insert into lumen_commands.ranking_control(singleton, activated_at, automatic_after)
   values (true, now() - interval '1 day', now() - interval '1 day')
   on conflict (singleton) do update set activated_at = excluded.activated_at, automatic_after = excluded.automatic_after;
@@ -169,6 +175,28 @@ begin
   update lumen_commands.guest_merge_tickets set created_at = now() - interval '31 days' where guest = g_late;
   perform pg_temp.act(g_stranger, false);
   assert lumen_commands.guest_merge(ticket) = '{"status": "unknown"}';
+
+  -- Recette du 19/12: a guest's win sent as the page now sends it, with its official timing.
+  -- The guest's own profile keeps the official time, penalties included, and the ranking
+  -- publishes that same time: the rank shown and the time of the reopened quest agree.
+  perform pg_temp.act(g_timed, true);
+  insert into lumen.profile_snapshots(user_id, payload) values (g_timed,
+    '{"solved":{},"historyBackup":{},"badges":{},"stars":{},"performances":{},"noHint":{},"daily":{"dates":{},"rewards":{}},"challenges":{},"xp":0,"skyScore":0,"skyHistoryVersion":4,"shards":3}');
+  select quest_id, legacy_index, grid_revision into tq, tidx, trev
+  from lumen_commands.quest_rules where legacy_index is not null order by legacy_index limit 1;
+  started := clock_timestamp() - interval '2 minutes';
+  assert public.lumen_ranking_begin('guest-official-time', tq, trev, started)->'eligible' = 'true';
+  facts := jsonb_build_object('seconds', 60, 'assistanceUsed', true, 'hintUsed', true, 'mistakeCommitted', false,
+    'qualifying', true, 'challengeFailed', false, 'qualifiedDay', current_date::text, 'qualifiedAt', started,
+    'timing', jsonb_build_object('version', 1, 'gridRevision', trev, 'helpUses', '{"hint":1,"verify":1,"guided":0}'::jsonb));
+  perform public.lumen_commit_legacy_command('guest-official-time', g_timed, tq, facts);
+  assert (select payload->'performances'->(tidx::text)->'officialTimes'->(trev::text) = '80'
+    from lumen.profile_snapshots where user_id = g_timed), 'the guest profile keeps 60 s + 15 s + 5 s';
+  assert public.lumen_ranking_finish('guest-official-time', 1, 1)->>'status' = 'confirmed';
+  assert (select seconds = 60 and penalty = 20 and score = 80 from lumen_commands.ranking_scores
+    where user_id = g_timed and quest_id = tq and grid_revision = trev), 'the ranking publishes the same time';
+  assert public.lumen_get_official_records(tq, trev)->'officialTimes'->(trev::text) = '80', 'the guest reads its official record';
+  assert public.lumen_ranking_board(tq, trev)->'personal'->>'score' = '80';
 
   -- Rights: only signed-in sessions call the three entry points; the tables stay closed.
   assert has_function_privilege('authenticated', 'public.lumen_guest_identity()', 'execute');

@@ -656,6 +656,16 @@ the guest's id. The rankings screens read through whichever session ranks the pl
 When an account signs in on the browser, it presents the ticket; a settled answer
 signs the guest out locally and removes its session, ticket, queued wins and ranking
 captures (a guest win not yet confirmed by the server is not carried over).
+Official time of a guest (#1294, owner's test of 19/12/2026): an account learns that the
+server keeps official times when it signs in (`lumen_official_time_version`); a guest
+never asked, so its ranked wins were sent and stored without `timing`. The ranking was
+right (the rank shown was real) but the reopened quest said « Pas encore de temps
+officiel »: in production none of the 28 guest receipts carried a timing. An open guest
+session is now that proof (the switch only exists on a server that already keeps official
+times): the win is applied on the device and committed with its timing. When the session
+opens only after the win was shown, the receipt still carries the timing and the
+device's record receives the same official time. Guest wins made before this fix keep
+no official time, on the device or in the guest's profile; their ranking scores are intact.
 
 Guest ticket across browsers (#1294, lot 3, `20261212090000_guest_signup_merge_1294.sql`).
 An email signup made from a guest's browser also carries the guest's ticket
