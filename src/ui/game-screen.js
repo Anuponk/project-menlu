@@ -14,6 +14,7 @@ import {createCommerceClient,premiumSurfaceVisible} from '../persistence/commerc
 import {createCommerceJournal,priceFromLabel} from '../analytics/commerce-journal.js';
 import {createScreenJournal,screenFor} from '../analytics/screen-journal.js';
 import {audienceOptedOut,setAudienceOptOut,audiencePlatform,attemptClosure} from '../analytics/audience.js';
+import {createSignupFunnel,signupResultDetail} from '../analytics/signup-funnel.js';
 import {createPremiumStats} from './premium-stats.js';
 import {createSevenDays} from './seven-days.js';
 import {consumeInstallRequest,isIosDevice,requestedInstallCopy,installGuestWarning} from './install-request.js';
@@ -1573,6 +1574,11 @@ function accountRequired(){
  if(authSessionPending||qaActive||socialChallenge||lumenUser)return false;
  return canonicalQuestList().filter(q=>q.ordinal<=QUEST_MILESTONES.discovery).every(q=>questIsCompleted(lumenProgress,q.id));
 }
+// #1360: the guest journey at the account wall (its own session, audience opt-out).
+// After a reload the wall can open before the guest session is read back: wait for it.
+const signupFunnel=createSignupFunnel({optedOut:()=>audienceOptedOut(),session:()=>{
+ const g=guestRankingSession();if(g||lumenUser||qaActive||!guestRanking)return g;
+ return guestRanking.restore().then(()=>guestRankingSession(),()=>null)}});
 function maybeOfferAccount(){
  if(!accountRequired())return false;
  const box=document.getElementById("accountOptin");
@@ -1581,6 +1587,7 @@ function maybeOfferAccount(){
  document.getElementById('accountOptinTitle').textContent=t('account.freeToContinue');
  document.getElementById('accountSignupTab').focus();
  trackLumenEvent("account_offer_shown",null,{milestone:solvedCount(),source:"quest_milestone",qa:qaActive});
+ signupFunnel.step('wall_shown','quest_milestone');
  return true;
 }
 function dismissAccountOffer(){
@@ -1589,6 +1596,7 @@ function dismissAccountOffer(){
  dailyGuestEmailDay=null;
  accountOfferRevision++;
  trackLumenEvent("account_offer_dismissed",null,{milestone:solvedCount(),source:"quest_milestone",qa:qaActive});
+ signupFunnel.step('closed');
  if(accountOfferResumeNext){accountOfferResumeNext=false;openJourneyMap()}
 }
 // #876: direct Google sign-in. Off unless the switch (or this recette device) turns it
@@ -1616,12 +1624,12 @@ async function openGoogleDirect(){
  button.disabled=true;panel.hidden=false;
  const opened=await googleDirect.open(host,{
   onState:state=>{if(!current())return;
-   if(state==="verifying")pending(true);
+   if(state==="verifying"){pending(true);signupFunnel.request('google')}
    status.textContent=state==="loading"?t('account.googleLoading'):state==="verifying"?t('account.signingIn'):t('account.googleChoose')},
   onResult:result=>{
    if(result.ok){if(current()||lumenUser)status.textContent=t('account.connected');return}
    pending(false);if(!current())return;
-   status.textContent=t('account.googleFailed');
+   status.textContent=t('account.googleFailed');signupFunnel.step('request_result','signin_failed');
    trackLumenEvent("account_signin_failure",null,{milestone,reason:"google_direct",qa:qaActive});
   }});
  if(opened.ok){if(current())button.hidden=true;return true}
@@ -1631,7 +1639,7 @@ async function openGoogleDirect(){
  resetGoogleDirect();return false;
 }
 async function acceptAccountOffer(){if(googleDirectEnabled({search:location.search,localStorage})&&googleDirectSupported(window)&&await openGoogleDirect())return;return acceptAccountOfferByRedirect()}
-async function acceptAccountOfferByRedirect(){resetGoogleDirect();const box=document.getElementById("accountOptin");if(box)box.hidden=true;accountOfferRevision++;const milestone=accountOfferMilestone();trackLumenEvent("account_offer_accept",null,{milestone,source:"constellation_complete",qa:qaActive});if(!lumenSupabase){trackLumenEvent("account_signin_failure",null,{milestone,reason:"cloud_unavailable",qa:qaActive});return}accountOfferSignInPending=true;try{sessionStorage.setItem("lumenAccountOfferSignInPending","1")}catch(_){}const result=await signIn(new URL("/", location.origin).toString());if(!result.ok){accountOfferSignInPending=false;try{sessionStorage.removeItem("lumenAccountOfferSignInPending")}catch(_){}trackLumenEvent("account_signin_failure",null,{milestone,reason:result.reason||"oauth",qa:qaActive})}}
+async function acceptAccountOfferByRedirect(){signupFunnel.request('google');resetGoogleDirect();const box=document.getElementById("accountOptin");if(box)box.hidden=true;accountOfferRevision++;const milestone=accountOfferMilestone();trackLumenEvent("account_offer_accept",null,{milestone,source:"constellation_complete",qa:qaActive});if(!lumenSupabase){trackLumenEvent("account_signin_failure",null,{milestone,reason:"cloud_unavailable",qa:qaActive});return}accountOfferSignInPending=true;try{sessionStorage.setItem("lumenAccountOfferSignInPending","1")}catch(_){}const result=await signIn(new URL("/", location.origin).toString());if(!result.ok){accountOfferSignInPending=false;try{sessionStorage.removeItem("lumenAccountOfferSignInPending")}catch(_){}trackLumenEvent("account_signin_failure",null,{milestone,reason:result.reason||"oauth",qa:qaActive})}}
 function openEmailAccountOffer(mode="signup",userSelection=true){
  accountOfferRevision++;
  accountEmailMode=mode==="login"?"login":"signup";
@@ -1653,6 +1661,7 @@ function openEmailAccountOffer(mode="signup",userSelection=true){
  const otp=document.getElementById("accountOtpStep");if(otp)otp.hidden=true;
  if(userSelection)document.getElementById("accountEmail")?.focus();
  if(userSelection)trackLumenEvent("account_email_selected",null,{milestone:5,source:"quest_5_gate",qa:qaActive});
+ if(userSelection)signupFunnel.step(login?'cta_signin':'cta_signup');
 }
 async function submitAccountPassword(){
  if(accountSignupSubmitting||accountSignupConfirmedPending)return;
@@ -1669,7 +1678,9 @@ async function submitAccountPassword(){
   const guestSeed=createUser?guestSignupSeed(localStorage):null;
   // #1294: the guest's ranking ticket travels with the signup (see claimGuestRanking).
   const guestTicket=createUser?guestRanking?.signupTicket()??null:null;
+  signupFunnel.step('method_email');signupFunnel.request(createUser?'email_signup':'email_signin');
   const result=await emailPasswordAuth(email,password,new URL("/",location.origin).toString(),{createUser,dailyGuest:guestReceipt,guestSeed,guestTicket});
+  signupFunnel.step('request_result',signupResultDetail(result,{createUser}));
   if(!result.ok){
    accountOfferSignInPending=false;try{sessionStorage.removeItem("lumenAccountOfferSignInPending")}catch(_){}
    if(status&&revision===accountOfferRevision)status.textContent=result.reason==="email"?t('account.invalidEmail')
@@ -1684,6 +1695,7 @@ async function submitAccountPassword(){
   if(result.pendingConfirmation)setSignupConfirmation(true);
   else if(status)status.textContent=t('account.connected');
  }catch{
+  signupFunnel.step('request_result','unreachable');
   if(status&&revision===accountOfferRevision)status.textContent=t('account.authUnreachable');
  }finally{
   accountSignupSubmitting=false;if(submit)submit.disabled=accountSignupConfirmedPending;
@@ -8259,7 +8271,7 @@ if(verifyBtn)verifyBtn.onclick=()=>{
 const verifyFix=document.getElementById("verifyFix");if(verifyFix)verifyFix.onclick=fixVerificationErrors;
 const nicknameSave=document.getElementById("nicknameSave");if(nicknameSave)nicknameSave.onclick=async()=>{const input=document.getElementById("nicknameInput"),result=await saveLumenNickname(input?.value);if(result.ok)showRewardToast("Pseudo enregistré ✦");else showRewardToast(result.reason==="length"?"Pseudo : 3 à 20 caractères":result.reason==="unavailable"?"Ce pseudo est déjà utilisé":"Ce pseudo n’est pas valide")};
 const guidedErrors=document.getElementById("guidedErrors");if(guidedErrors)guidedErrors.onchange=()=>{if(questLearningRules(activeQuestOrdinal()).forcedGuided&&!replayMode){guidedErrors.checked=true;return}localStorage.setItem("lumenGuidedErrors",guidedErrors.checked?"on":"off")};
-const accountOptinEnable=document.getElementById("accountOptinEnable"),accountOptinLater=document.getElementById("accountOptinLater");if(accountOptinEnable)accountOptinEnable.onclick=acceptAccountOffer;
+const accountOptinEnable=document.getElementById("accountOptinEnable"),accountOptinLater=document.getElementById("accountOptinLater");if(accountOptinEnable)accountOptinEnable.onclick=()=>{signupFunnel.step('method_google');return acceptAccountOffer()};
 {const fallback=document.getElementById("accountGoogleFallback"),box=document.getElementById("accountOptin");
  if(fallback)fallback.onclick=acceptAccountOfferByRedirect;
  // Closing the dialog, by any path, ends the direct sign-in surface.

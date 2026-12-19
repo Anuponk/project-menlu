@@ -697,6 +697,16 @@ is. A guest with no link keeps its pseudonym and its results until a sign-in in 
 browser presents its ticket (kept until the guest purge below). The browser suite
 `guest-ranking-browser.mjs` signs an account in on the guest's browser and expects one
 claim with the guest ticket, through the account client, then nothing more.
+
+Guest journey at the account wall (#1360, `20261220090000_signup_funnel_1360.sql`,
+contract [ANALYTICS_1360](ANALYTICS_1360.md)). The guest's own anonymous session records
+the steps of the quest 6 account screen (shown, sign-up or sign-in, Google or e-mail,
+request, sanitised result, resend, closed) in `lumen_commands.signup_funnel`, one row per
+journey × step × category. The account, the merge and the first ranked run beyond the
+wall are read from the server. The cockpit reads aggregates only
+(`lumen_admin_signup_funnel_1360`). The rows are erased with the guest identity, kept 13
+months at most, and stopped by the audience opt-out.
+
 Guest retention (#1294, lot 3, `20261212100000_guest_purge_1294.sql`). A daily pg_cron
 pass (`lumen-guest-purge`, 04:23 UTC, 25 identities at most) erases anonymous Auth
 identities inactive for 90 days (latest of creation, sign-in and ranked run) or
