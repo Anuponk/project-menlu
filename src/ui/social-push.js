@@ -177,11 +177,13 @@ export function createSocialPushClient({win,storage=win.localStorage,getOwner,rp
     storage.setItem(DEVICE_KEY,JSON.stringify({...device,timezone,language,refreshedAt:timestamp}));
   },
   owner(){return getOwner()},
-  // Another account on this device: its messages stop here, its accord is untouched.
-  async ownerChanged(){
+  // Another account on this device, or this account signed out: its messages stop here,
+  // its accord is untouched. #1349: a page that merely acts for no account (QA session,
+  // session not restored yet) no longer unsubscribes this device.
+  async ownerChanged({signedOut=false}={}){
    discovery=null;
-   const device=readDevice();
-   if(device&&device.owner!==getOwner())await stopLocalDelivery();
+   const device=readDevice(),owner=getOwner();
+   if(device&&device.owner!==owner&&(owner||signedOut))await stopLocalDelivery();
   },
  };
 }
@@ -197,8 +199,14 @@ export function setupSocialPushSettings({client,document,t}){
   status:element(category===SOCIAL_PUSH_CATEGORY?'socialPushStatus':'socialPush'+name+'Status'),
   enable:element('socialPush'+name+'Enable'),disable:element('socialPush'+name+'Disable')}))
   .filter(row=>row.status&&row.enable&&row.disable);
- if(!settings||!rows.some(row=>row.category===SOCIAL_PUSH_CATEGORY))return {accountOpened(){},refreshDevice(){},ownerChanged(){}};
+ if(!settings||!rows.some(row=>row.category===SOCIAL_PUSH_CATEGORY))return {accountOpened(){},refreshDevice(){},ownerChanged(){},
+  model:()=>({rows:[]}),onChange:()=>()=>{},toggle(){},enrol(){}};
  let state=null,requestId=0,working=null,notice=null;
+ // #1349: the V2 Notifications screen shows the same accords, one switch each. `lastNotice`
+ // keeps an action's own message for it until the next action.
+ let lastNotice=null;
+ const listeners=new Set();
+ const emit=()=>{for(const listener of listeners)try{listener()}catch{}};
  const on=category=>state?.categories?.[category]===true;
  // An accord is offered only while the service is open and the server knows the category.
  const offered=category=>!!state?.available&&(state.offered??[]).includes(category);
@@ -228,6 +236,7 @@ export function setupSocialPushSettings({client,document,t}){
    row.status.textContent=copy?t(copy):'';
   }
   settings.hidden=!visible;
+  emit();
  }
  async function refresh(options){
   const id=++requestId;
@@ -238,7 +247,7 @@ export function setupSocialPushSettings({client,document,t}){
  }
  async function change(action,category){
   if(working||!state)return;
-  working=category;notice=null;render();
+  working=category;notice=lastNotice=null;render();
   let message='';
   try{
    if(action==='enable'){
@@ -247,7 +256,7 @@ export function setupSocialPushSettings({client,document,t}){
    }else await client.disable(state,category);
   }catch{message='socialPush.error'}
   working=null;
-  notice=message?{category,key:message}:null;
+  notice=lastNotice=message?{category,key:message}:null;
   await refresh({fresh:true});
   notice=null;
  }
@@ -260,11 +269,24 @@ export function setupSocialPushSettings({client,document,t}){
  return {
   accountOpened(){void refresh()},
   refreshDevice(){void client.refreshDevice().catch(()=>{})},
-  ownerChanged(){
+  ownerChanged({signedOut=false}={}){
    if(state?.owner&&state.owner===client.owner())return;
-   state=null;requestId++;render();
-   void client.ownerChanged().catch(()=>{});
+   state=null;lastNotice=null;requestId++;render();
+   void client.ownerChanged({signedOut}).catch(()=>{});
   },
+  // #1349 / #1035: the same four accords in the V2 Notifications screen. A category is
+  // listed while the server offers it or an accord exists, exactly as above.
+  model(){
+   return {rows:rows.map(row=>({category:row.category,name:row.name,view:view(row.category),on:on(row.category),
+    offered:offered(row.category),working:working===row.category,busy:!!working,
+    notice:lastNotice?.category===row.category?lastNotice.key:''}))};
+  },
+  onChange(listener){listeners.add(listener);return()=>listeners.delete(listener)},
+  // One switch per category: on asks this device's permission and records the accord,
+  // off ends the accord for the account.
+  toggle(category,value){return on(category)===!!value?undefined:change(value?'enable':'disable',category)},
+  // An accord given elsewhere: this device only joins it.
+  enrol(category){return on(category)?change('enable',category):undefined},
  };
 }
 

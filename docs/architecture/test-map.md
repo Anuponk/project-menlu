@@ -86,6 +86,9 @@ checks do not demonstrate permission prompts or receipt on a physical Android.
 The same UI suite retains
 explicit device consent, account changes and distinct service-worker tags;
 `daily-push-dispatch-tests.mjs` covers isolated job-authenticated test delivery.
+Notifications screen #1349 / #1035: `notification-settings-tests.mjs` covers the phone
+kept or repaired after a reconnection and every state of the V2 screen on a fake server;
+`v2-notification-settings-browser-tests.mjs` covers the screen on the real page.
 Friend-challenge push #1035 (shipped closed): `social-push-tests.mjs` covers the client, the
 hidden switch, the read marker, the dedicated worker and deep links, FR/EN/ES copy and the
 undeployed sender; `fixtures/friend-challenge-push-1035.sql` covers consent per category,

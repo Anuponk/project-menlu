@@ -92,6 +92,15 @@ pour `push_devices`.
 
 ## Réglage dans Lumen
 
+En V2 (#1349), les quatre catégories sont dans Mon espace → Préférences →
+« Notifications », sous le rappel du Défi du jour : un interrupteur par catégorie
+(« Défis de mes amis », « Résultats de mes duels », « Classement du Défi du jour »,
+« Bilan de la semaine »), mêmes règles que ci-dessous. Auparavant le volet se trouvait
+dans « À propos », sous les crédits, où un compte pourtant servi ne le trouvait pas.
+Un accord donné sur un autre appareil garde « Activer sur cet appareil ». Comme pour le
+rappel, une page sans compte connu ne désabonne plus l'appareil ; une déconnexion le
+fait toujours, et l'abonnement des amis n'est pas rétabli de lui-même au retour.
+
 Mon espace → « Notifications des amis » (`#socialPushSettings`,
 `src/ui/social-push.js`). Masqué tant que le service est fermé et qu'aucun accord
 n'existe. Ouvert : une ligne par catégorie proposée par le serveur, chacune avec son
@@ -170,6 +179,11 @@ recette ; les accords déjà donnés restent révocables.
   service fermé, refus, révocation, fuseau), réglage, marqueur de lecture, service
   worker (message accepté, valide, non expiré ; bon écran), texte FR/EN/ES, expéditeur
   avec transport factice.
+- `scripts/notification-settings-tests.mjs` et
+  `scripts/v2-notification-settings-browser-tests.mjs` (#1349) : les quatre
+  interrupteurs dans l'écran Notifications pour un compte servi, bloc absent pour un
+  compte non servi, accord antérieur toujours révocable, session inconnue sans
+  désabonnement.
 - `scripts/fixtures/social-result-push-1035.sql` (CI SQL, migration du lot 2 rejouée
   deux fois) : droits, drapeau fermé, un accord par catégorie, heures silencieuses,
   duel d'un ami seulement, déjà lu, antérieur à l'accord, regroupement par heure,
@@ -195,6 +209,8 @@ recette ; les accords déjà donnés restent révocables.
 
 ## Reste à faire
 
+- Rétablir de lui-même l'abonnement des amis après une déconnexion, comme pour le
+  rappel (#1349) : non fait.
 - Recette physique Android et PWA, par plateforme, avec un compte de recette.
 - Ouverture au public des quatre catégories : décision du propriétaire.
 - Retrait de l'ancienne fonction `lumen-push` et rotation de ses secrets : lot dédié.

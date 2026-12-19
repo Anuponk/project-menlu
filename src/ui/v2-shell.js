@@ -105,9 +105,11 @@ export function setupV2MySpace(document, t) {
     details.append(summary, body);
     return details;
   }
+  // #1349: one « Notifications » row opens the dedicated screen (notification-settings.js);
+  // the V1 folding panels stay where V1 had them and are not shown in V2 (CSS).
   const preferences = section('mySpacePreferences', 'mySpace.preferences', '☷', [
     byId('gameLocaleSetting'),
-    byId('dailyPushSettings'),
+    byId('mySpaceNotifications'),
   ]);
   const help = section('mySpaceHelp', 'mySpace.help', '?', [
     byId('betaFeedbackBtn'),
