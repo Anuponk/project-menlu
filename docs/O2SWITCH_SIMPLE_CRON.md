@@ -101,7 +101,10 @@ Voir la [documentation TigerProtect](https://faq.o2switch.fr/cpanel/o2switch/tig
 
 Le client reconnaît les pages TigerProtect 429/503 via une lecture bornée,
 échoue avec un diagnostic fixe et le seul identifiant de requête validé, et
-sort avec le code 75. Le filtre juge l'IP du runner : le workflow relance alors
+sort avec le code 75. Un **HTTP 403** sort aussi avec le code 75 : le récepteur
+PHP ne répond jamais 403 (codes 200, 202, 400, 401, 405, 413, 503, vérifiés par
+test), donc un 403 vient de la couche d'hébergement, comme le 19/12/2026 où un
+runner a reçu 403 entre deux pages TigerProtect 503 et a coupé les relances. Le filtre juge l'IP du runner : le workflow relance alors
 la publication depuis un **nouveau job** (nouveau runner), au plus deux fois,
 une minute d'intervalle (14/11/2026 : refus sur 3 des 5 derniers déploiements ;
 seule la règle « Sécurité par défaut d'o2switch » est active, sans liste
