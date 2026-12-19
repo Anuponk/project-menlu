@@ -180,4 +180,9 @@ export default Object.freeze({
   'daily.weekFrozen': "Semana terminada: clasificaciones cerradas.",
   'daily.weekProvisional': "Clasificaciones provisionales: cada día se cierra 6 h después de terminar.",
   'daily.weekCurrent': "Semana en curso.",
+  'daily.skinChristmas': "¡Feliz Navidad!",
+  'daily.skinNewYear': "¡Feliz Año Nuevo!",
+  'daily.skinLastSnowflakes': "Últimos copos",
+  'daily.skinFrostedSky': "Cielo escarchado",
+  'daily.skinNorthernLights': "Aurora boreal",
 });

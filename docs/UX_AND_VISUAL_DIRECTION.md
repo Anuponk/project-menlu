@@ -1410,3 +1410,16 @@ count and position comes from the map model (`skyPlace`, `neighbourConstellation
   accessible name gives « n badges sur 4 » and each badge's state. A discreet
   legend follows the quests; « n/N badges ⓘ » opens the four real counters and the
   dot order; « Badges ⓘ » keeps the rules dialog.
+
+## Daily challenge decors (#1353)
+
+The Défi du jour gets a visual rendezvous: one decor a week (Monday to Sunday) and a
+few day editions (Christmas, New Year), chosen by the official day of the challenge.
+Two moments only, never the grid: the counters banner of the game screen (gradient,
+accent edge, one small drawing between the guardians and the clock, the decor name
+under the guardians) and the victory (a chip in the day's heading of Défis or a line
+in the guest result card, with one short animation). The banner keeps its height and
+the board its size on every screen; the challenge keeps its name; territory colours,
+commands and timer are untouched. Reduced motion gets the fixed name and drawing and
+no animation. A day without a drawn decor looks exactly as before. Calendar, rules and
+how to add a week: `docs/DAILY_CHALLENGE.md` (« Habillages du Défi du jour »).

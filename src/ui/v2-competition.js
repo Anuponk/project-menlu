@@ -6,6 +6,8 @@ import { addDays } from '../campaign/daily-challenge.js';
 import { weekMonday, weekNavigation, weekBoardState } from '../campaign/daily-week.js';
 import { formatWeekRange, formatDailyDate, formatWeekday } from './daily-view.js';
 import { dailyPresentation, eventForDay } from '../campaign/seasonal-events.js';
+import { dailySkin } from '../campaign/daily-skins.js';
+import { applyDailySkinHeading } from './daily-skin.js';
 
 // Navigation over the existing catalogue, official daily result and shared podium.
 // Reading this surface never begins a daily run or changes an attempt.
@@ -396,6 +398,12 @@ export function createV2Competition({
       }
       if (heading.dataset.advent) sheet.dataset.advent = heading.dataset.advent;
       else delete sheet.dataset.advent;
+      // #1353: the decor of that official day (weekly theme or day edition), as a chip of
+      // the same heading. Presentation only; the Advent keeps its own dressing.
+      if (!state.weekly && !advent?.event && selected?.mark !== 'missed') {
+        const skin = dailySkin(state.day);
+        applyDailySkinHeading(heading, skin && { ...skin, name: t(skin.nameKey) }, { document });
+      }
       sheet.append(heading);
       if (future) {
         // #1152: not an error to retry. No ranking, no attempt; same week and filters.

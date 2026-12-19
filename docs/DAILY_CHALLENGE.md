@@ -687,3 +687,73 @@ première place du podium. « Ma semaine » ne reçoit que la guirlande dans son
 en-tête. Un jour hors événement n’a jamais de numéro de case ; dès le 25, le thème
 normal revient sans redéploiement. Aucun calcul, aucune donnée ni appel réseau
 modifiés ; filtres Général/Mes amis, liste, navigation et rattrapage inchangés.
+
+## Habillages du Défi du jour (#1353)
+
+Couche **cosmétique à part** (`src/campaign/daily-skins.js`, dessinée par
+`src/ui/daily-skin.js`) : un décor par semaine, du lundi au dimanche, et quelques
+éditions d'un jour. Elle ne partage avec les événements saisonniers
+(`seasonal-events.js`) que la validation d'un jour civil : aucun identifiant de
+campagne, titre de push, mot-dièse, lien ni métadonnée marketing n'en dépend, et le
+défi garde son nom (« Défi du jour »).
+
+**Jour de référence.** Le décor est celui du **jour officiel du défi** (Europe/Paris,
+donné par le serveur), jamais celui de l'horloge de l'appareil : un joueur en voyage
+voit le même décor que tout le monde. Priorité : édition du jour > décor de la semaine >
+aucun décor. Un événement saisonnier actif (l'Avent) garde son propre habillage : aucun
+décor ne s'y ajoute. Si l'Avent revient en 2027, la cohabitation de son intitulé avec
+les décors de la semaine reste à écrire (proposé, pas programmé).
+
+**Premier lot programmé.**
+
+| Jour officiel | Décor | Dessin | Victoire |
+|---|---|---|---|
+| 24/12/2026 | aucun (dernier jour de l'Avent, inchangé) | | |
+| 25/12/2026 et 25/12/2027 | « Joyeux Noël ! » (édition du jour) | bonnet | flocons brefs |
+| 26–27/12/2026 | aucun | | |
+| 28/12/2026 – 03/01/2027 | « Derniers flocons » | flocons | flocons brefs |
+| 01/01/2027 | « Bonne année ! » (édition du jour ; reprise de « Derniers flocons » le 2) | feu d'artifice | étincelles |
+| 04–10/01/2027 | « Ciel givré » | étoile de givre | flocons brefs |
+| 11–17/01/2027 | « Aurore boréale » | rubans | voiles brefs |
+| à partir du 18/01/2027 | aucun tant que la semaine n'est pas ajoutée | | |
+
+Le calendrier complet des 52 semaines de 2027 reste une référence de direction
+visuelle (maquettes du ticket) : seules les semaines ci-dessus sont dessinées.
+
+**Où le décor apparaît (V2).** Trois endroits, et seulement eux :
+
+- le **bandeau des compteurs** de l'écran de jeu : fond en dégradé, liseré d'accent,
+  dessin entre les gardiens et le chrono, nom du décor sous les gardiens (avec ses
+  dates à partir de 380 px de large) ;
+- l'**en-tête du jour dans Défis** : une pastille « nom + dessin » à côté de la date,
+  et, à l'arrivée après une victoire officielle, une animation brève par-dessus ;
+- la **carte de résultat** d'un invité ou d'un entraînement : une ligne « nom +
+  dessin », la même animation brève à la victoire. Sur un écran de moins de 660 px de
+  haut, le dessin prend la place du trophée pour que la carte ne grandisse pas.
+
+**Ce que le décor ne touche jamais.** La grille épinglée, la taille et la position de
+chaque bloc de l'écran, les couleurs des cases et des territoires, les commandes, le
+chrono, l'éligibilité, la tentative envoyée au serveur, le classement, le rappel et le
+lien du défi. Les couches sont absolues et sans pointeur ; la hauteur du bandeau ne
+change pas. Aucun appel réseau, aucune image distante : dessins SVG en ligne,
+réutilisables d'un décor à l'autre. Un décor absent, inconnu ou impossible à dessiner
+donne l'affichage normal : le défi reste jouable.
+
+**Animations.** Une seule fois, 3,2 s au plus, petites pièces en fondu (opacité 0 au
+départ), jamais de boucle ni de plein écran lumineux. Avec « réduire les animations »,
+aucune animation n'est créée : le nom et le dessin fixes sont tout le décor.
+
+**Ajouter une semaine.** Une ligne dans `DAILY_SKIN_WEEKS` (`monday`, identifiant du
+décor) et, pour un nouveau décor, une entrée dans `DAILY_SKINS` (dessin parmi
+`DAILY_SKIN_MOTIFS`, deux couleurs de bandeau, un accent, trois noms). Le test vérifie
+que la date est un lundi, que le décor existe, que les trois langues sont là et que
+les compteurs gardent un contraste de 4,5:1 sur les deux couleurs du bandeau.
+**Retenir un décor** : retirer sa ligne du calendrier ; rien d'autre ne dépend de lui.
+
+**Aperçu.** Le Studio (`/studio/`, « Aperçu saisonnier ») montre le décor d'une date
+choisie sur la grille de démonstration, en jeu et à la victoire, sans défi futur, sans
+résultat officiel et sans appel au serveur.
+
+**Non fait.** Les semaines 3 à 52 de 2027 ; l'habillage du reste de l'application
+(Mon ciel, puce du défi, pages publiques, publications sociales, rappel) ; l'ancienne
+interface V1 (plus servie).

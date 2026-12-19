@@ -179,4 +179,9 @@ export default Object.freeze({
   'daily.weekFrozen': "Semaine terminée : classements figés.",
   'daily.weekProvisional': "Classements provisoires : chaque jour est figé 6 h après sa fin.",
   'daily.weekCurrent': "Semaine en cours.",
+  'daily.skinChristmas': "Joyeux Noël !",
+  'daily.skinNewYear': "Bonne année !",
+  'daily.skinLastSnowflakes': "Derniers flocons",
+  'daily.skinFrostedSky': "Ciel givré",
+  'daily.skinNorthernLights': "Aurore boréale",
 });
