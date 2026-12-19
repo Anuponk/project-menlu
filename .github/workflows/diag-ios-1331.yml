@@ -16,7 +16,7 @@ concurrency:
 jobs:
   ios:
     runs-on: macos-26
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -28,6 +28,13 @@ jobs:
           xcodebuild -version
           ls /Applications | grep -i xcode || true
           xcrun simctl list runtimes
+      - name: Appium (outside the repository)
+        run: |
+          mkdir -p "$RUNNER_TEMP/appium" && cd "$RUNNER_TEMP/appium"
+          npm init -y >/dev/null
+          npm install --no-audit --no-fund appium@2 >/dev/null
+          npx appium driver install xcuitest
+          echo "APPIUM_HOME=$RUNNER_TEMP/appium" >> "$GITHUB_ENV"
       - name: Screenshots
         run: node .github/diag/ios-diag.mjs diag-out
       - uses: actions/upload-artifact@v4

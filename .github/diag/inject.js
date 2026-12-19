@@ -1,7 +1,16 @@
 // Temporary diagnostic (#1331): seeds a guest profile, opens a quest, reports metrics.
 (() => {
   const q = new URLSearchParams(location.search);
-  const variant = q.get('diag');
+  // The variant comes from the address, else from the diagnostic server (home-screen app).
+  let variant = q.get('diag');
+  if (!variant) {
+    try {
+      const x = new XMLHttpRequest();
+      x.open('GET', '/__diag-variant', false);
+      x.send();
+      variant = x.status === 200 ? x.responseText.trim() : '';
+    } catch {}
+  }
   if (!variant) return;
   const steps = variant.split('-');
   localStorage.setItem('lumenTutorialSeen', '1');
@@ -57,7 +66,7 @@
   };
   window.addEventListener('error', (e) => report('error', { message: String(e.message).slice(0, 200) }));
   (async () => {
-    for (let i = 0; i < 300 && !(window.lumenDiagnostics && document.querySelectorAll('#board .cell').length); i++) await sleep(100);
+    for (let i = 0; i < 300 && !window.lumenDiagnostics; i++) await sleep(100);
     if (!window.lumenDiagnostics) return report('no-diagnostics');
     await sleep(800);
     if (steps.includes('quest')) {
