@@ -4,7 +4,7 @@
 // run under the guest's id, never through the account client.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {connectBrowser,navigateAndWait,openV2Quest,playFromSky} from './cdp-client.mjs';
+import {connectBrowser,navigateAndWait,openV2Constellation,openV2Quest,playFromSky} from './cdp-client.mjs';
 import {canonicalQuestList} from '../src/campaign/canonical-quests.js';
 import {currentCatalogueOrigin} from '../src/campaign/catalogue-origin.js';
 
@@ -59,6 +59,9 @@ const make=(url,key,options)=>{
    // #1294: the reopened quest reads its general list; the guest sits outside the podium.
    if(name==='lumen_competition_ranking'){const row=place=>({position:place,place,nickname:place===5?'Gardien-4821':'Joueur '+place,score:place*30,mine:place===5});
     return {data:{scoringVersion:2,participating:true,participants:8,realParticipants:8,top:[1,2,3].map(row),rows:Array.from({length:8},(_,i)=>row(i+1)),more:false,personal:{position:5,place:5,score:150}},error:null}}
+   // The guest's places in « Mon ciel »: its quest row, its constellation.
+   if(name==='lumen_my_quest_places')return {data:{${JSON.stringify(quest.id)}:5},error:null};
+   if(name==='lumen_group_ranking'&&args?.p_kind==='constellation')return {data:{scoringVersion:2,participating:true,participants:8,top:[],personal:{place:4,position:4}},error:null};
    if(name==='lumen_ranking_board')return {data:{participating:true,realParticipants:2,top:[{place:1,position:1,nickname:'Gardien-4821',score:40,mine:true},{place:2,position:2,nickname:'Lyra',score:55,mine:false}],personal:{place:1,position:1,nickname:'Gardien-4821',score:40,mine:true}},error:null};
    return {data:null,error:{code:'PGRST202'},status:404};
   }};
@@ -83,6 +86,27 @@ async function reopenedBoard(label){
    rank:rank&&!rank.hidden?rank.textContent.trim():null,
    guestCalls:window.__guestCalls.filter(c=>c.name==='lumen_competition_ranking').length,
    mainCalls:window.__mainCalls.filter(n=>n==='lumen_competition_ranking').length}})()`);
+}
+// The places beside the quest row and the constellation of « Mon ciel » were read through
+// the account only, so a ranked guest saw none.
+async function skyPlaces(label){
+ await evaluate(`(()=>{const o=document.getElementById('skyReveal');if(o&&!o.hidden)document.getElementById('skyRevealSky')?.click()})()`);
+ await until('!!window.lumenDiagnostics?.uxArrived?.()',label+': back on the sky');
+ assert.equal(await openV2Constellation(evaluate,{constellationId:quest.constellationId}),'detail',label+': the constellation opens');
+ const row=`document.querySelector('#v2Sky .v2-quest-row[data-quest-id="${quest.id}"]')`;
+ try{await until(`/5/.test(${row}?.closest('li')?.querySelector('.v2-quest-rank')?.textContent??'')&&document.querySelector('#v2Sky .v2-constellation-ranking')?.dataset.ranked==='true'`,label+': places shown')}catch(error){
+  const seen=await evaluate(`({row:${row}?.closest('li')?.querySelector('.v2-quest-rank')?.textContent??null,constellation:document.querySelector('#v2Sky .v2-constellation-ranking')?.textContent??null})`);
+  throw Error(label+': « Mon ciel » shows no place for the ranked guest '+JSON.stringify(seen),{cause:error})}
+ return evaluate(`({row:${row}.closest('li').querySelector('.v2-quest-rank').textContent.trim(),
+  constellation:document.querySelector('#v2Sky .v2-constellation-ranking .v2-sky-rank').textContent.trim(),
+  guest:window.__guestCalls.filter(c=>c.name==='lumen_my_quest_places'||(c.name==='lumen_group_ranking'&&c.args?.p_kind==='constellation')).length,
+  main:window.__mainCalls.filter(n=>n==='lumen_my_quest_places'||n==='lumen_group_ranking'||n==='lumen_my_revised_quest_stats').length})`);
+}
+function assertSkyPlaces(places,label){
+ assert.match(places.row,/5/,label+': the quest row shows the guest place');
+ assert.match(places.constellation,/4/,label+': the constellation shows the guest place');
+ assert.ok(places.guest>=2,label+': read through the guest session');
+ assert.equal(places.main,0,label+': never through the account client');
 }
 function assertReopenedBoard(board,label){
  assert.ok(board.rows>=5,label+': the list is shown, got '+board.rows+' rows');
@@ -167,12 +191,14 @@ try{
  assert.equal(announced.hidden,false,'the result screen shows the official record');assert.match(announced.text,/\d/);
  // #1294: the same quest reopened from « Mon ciel », in the same visit then after a reload.
  assertReopenedBoard(await reopenedBoard('same visit'),'same visit');
+ assertSkyPlaces(await skyPlaces('same visit'),'same visit');
  {const {identifier}=await send('Page.addScriptToEvaluateOnNewDocument',{source:server(true)});
   await navigateAndWait({send,evaluate},'Page.reload',{});
   await send('Page.removeScriptToEvaluateOnNewDocument',{identifier});
   // Straight to « Mon ciel »: no new quest starts, so nothing else reopens the guest session.
   await until('!!window.lumenDiagnostics?.uxArrived?.()');
-  assertReopenedBoard(await reopenedBoard('after a reload'),'after a reload');}
+  assertReopenedBoard(await reopenedBoard('after a reload'),'after a reload');
+  assertSkyPlaces(await skyPlaces('after a reload'),'after a reload');}
 
  // The same when the session opens only after the win.
  await winAsGuest(true,{signInDelay:1500});
@@ -181,7 +207,7 @@ try{
  const late=await evaluate(`({calls:window.__guestCalls,signIns:window.__anonymousSignIns})`);
  assert.equal(late.signIns,1);
  assertOfficialTime(late.calls,await kept(),'session after the win');
- const results=[{closedSwitch:true,separateSession:true,emptyShadowProfile:true,receiptThenRanking:true,ticket:true,officialTime:true,officialTimeLateSession:true,reopenedQuestBoard:true,reopenedAfterReload:true}];
+ const results=[{closedSwitch:true,separateSession:true,emptyShadowProfile:true,receiptThenRanking:true,ticket:true,officialTime:true,officialTimeLateSession:true,reopenedQuestBoard:true,reopenedAfterReload:true,skyPlaces:true}];
  assert.deepEqual(errors,[]);
  if(process.argv[2])fs.writeFileSync(process.argv[2],JSON.stringify({results,physicalDevice:false},null,2));
  console.log(JSON.stringify(results));

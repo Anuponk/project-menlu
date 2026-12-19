@@ -672,6 +672,11 @@ the guest session, so a guest saw neither the list nor the rank tile. The review
 whichever session ranks the player (`rankingContext()`), like the result screen; the
 guest's row shows under its temporary nickname, outside the podium too, in the same visit
 and after a reload (the guest session is read again once the account check ends).
+Places of a guest in « Mon ciel » (#1294, owner's request of 19/12): the place beside each
+quest row (`lumen_my_quest_places` / `lumen_my_revised_quest_stats`) and the places of the
+constellation and the Adventure (`lumen_group_ranking`, summary read) were read through the
+account client only. They now go through `rankingContext()` too; these functions answer for
+the current Auth session (`auth.uid()`), so a guest reads its own places, never another's.
 
 Guest ticket across browsers (#1294, lot 3, `20261212090000_guest_signup_merge_1294.sql`).
 An email signup made from a guest's browser also carries the guest's ticket
