@@ -1,0 +1,38 @@
+name: iOS simulator diagnostic (#1331, temporary branch only)
+
+# Throwaway diagnostic: never merged. Renders the Play screen in Safari on a
+# real iOS simulator and uploads device screenshots.
+on:
+  push:
+    branches: ['diag/1331-**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: diag-ios-1331
+  cancel-in-progress: true
+
+jobs:
+  ios:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Environment
+        run: |
+          sw_vers
+          xcodebuild -version
+          ls /Applications | grep -i xcode || true
+          xcrun simctl list runtimes
+      - name: Screenshots
+        run: node .github/diag/ios-diag.mjs diag-out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-diag
+          path: diag-out
+          if-no-files-found: ignore
