@@ -213,6 +213,18 @@ try {
   await mobile('activateApp', { bundleId: 'com.apple.springboard' }).catch((e) => console.log('springboard', e.message.slice(0, 120)));
   await sleep(2000);
   await dump('springboard');
+  // The new icon lands on a later page of the home screen (run 4: found, not visible).
+  const iconShown = async () => {
+    const found = await wd('POST', S + '/elements', { using: '-ios predicate string', value: "type == 'XCUIElementTypeIcon' AND label BEGINSWITH 'LUMEN'" }).catch(() => []);
+    for (const el of found) if (await wd('GET', `${S}/element/${Object.values(el)[0]}/displayed`).catch(() => false)) return true;
+    return false;
+  };
+  for (let page = 0; page < 4 && !(await iconShown()); page++) {
+    await mobile('swipe', { direction: 'left' }).catch((e) => console.log('swipe', e.message.slice(0, 120)));
+    await sleep(1500);
+    console.log('swiped to home page', page + 2);
+  }
+  await dump('icon-page');
   const got = new Promise((resolve) => (waiter = { variant: serverVariant, resolve }));
   await tap('icon', ["type == 'XCUIElementTypeIcon' AND label BEGINSWITH 'LUMEN'", "label BEGINSWITH 'LUMEN'", "type == 'XCUIElementTypeIcon' AND label CONTAINS[c] 'lumen'"]);
   const report = await Promise.race([got, sleep(60000).then(() => null)]);
