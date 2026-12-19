@@ -141,13 +141,30 @@ function decorate(host, selector, className, skin, period, document, first = fal
   }
 }
 
+// The name is never cut: when the name and its dates do not fit on the line, the dates
+// step aside (`is-tight`); when the name alone still does not fit, it gets a little smaller
+// (`is-tighter`). Measured at every refresh of the bar, so a turned phone is refitted.
+function fit(box) {
+  try {
+    const label = box?.querySelector('.daily-skin-label');
+    if (!label) return;
+    box.classList.remove('is-tight', 'is-tighter');
+    const over = () => label.scrollWidth > label.clientWidth + 1;
+    if (!label.clientWidth || !over()) return;
+    box.classList.add('is-tight');
+    if (over()) box.classList.add('is-tighter');
+  } catch {}
+}
+
 // The banner of the game screen (V2: the bar of the counters).
 export function applyDailySkinBanner(
   head,
   skin,
   { document = globalThis.document, period = '' } = {},
 ) {
-  return decorate(head, '.v2-play-skin', 'v2-play-skin', skin, period, document);
+  const drawn = decorate(head, '.v2-play-skin', 'v2-play-skin', skin, period, document);
+  if (drawn) fit(head.querySelector('.v2-play-skin'));
+  return drawn;
 }
 // The result card: the same name and drawing, fixed (it is the whole decor when the
 // player reduced the animations).

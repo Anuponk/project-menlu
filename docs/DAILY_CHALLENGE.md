@@ -753,7 +753,9 @@ les Dernières lueurs 2028.
 
 - le **bandeau des compteurs** de l'écran de jeu : fond en dégradé, liseré d'accent,
   dessin entre les gardiens et le chrono, nom du décor sous les gardiens (avec ses
-  dates à partir de 380 px de large) ;
+  dates à partir de 380 px de large, quand le nom et les dates tiennent ensemble). Le
+  nom n'est jamais coupé : s'il manque de place, les dates s'effacent, puis le nom
+  passe un peu plus petit ;
 - l'**en-tête du jour dans Défis** : une pastille « nom + dessin » à côté de la date,
   et, à l'arrivée après une victoire officielle, une animation brève par-dessus ;
 - la **carte de résultat** d'un invité ou d'un entraînement : une ligne « nom +

@@ -12,8 +12,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { connectBrowser } from './cdp-client.mjs';
 import { officialDailyJourney } from './daily-challenge-browser.mjs';
-import { dailySkin, dailySkinPeriod } from '../src/campaign/daily-skins.js';
+import { DAILY_SKINS, dailySkin, dailySkinPeriod } from '../src/campaign/daily-skins.js';
 import fr from '../src/ui/locales/fr/daily.js';
+import en from '../src/ui/locales/en/daily.js';
+import es from '../src/ui/locales/es/daily.js';
 
 const cdp = await connectBrowser();
 const { send, evaluate, errors } = cdp;
@@ -27,6 +29,28 @@ async function until(expression, label = expression) {
   }
   throw Error('Timed out: ' + label);
 }
+// Every decor with a day that shows it, and its name and dates in the three languages.
+const DAY_OF = {};
+for (
+  let at = Date.parse('2026-12-25T12:00:00Z');
+  Object.keys(DAY_OF).length < Object.keys(DAILY_SKINS).length;
+  at += 864e5
+) {
+  const day = new Date(at).toISOString().slice(0, 10);
+  const skin = dailySkin(day);
+  if (skin && !DAY_OF[skin.id]) DAY_OF[skin.id] = day;
+}
+const NAMED = Object.entries({ fr, en, es }).flatMap(([locale, catalogue]) =>
+  Object.keys(DAILY_SKINS).map((id) => {
+    const skin = dailySkin(DAY_OF[id]);
+    return {
+      locale,
+      id,
+      skin: { ...skin, name: catalogue[skin.nameKey] },
+      period: dailySkinPeriod(skin, locale),
+    };
+  }),
+);
 const DECORS = [
   ['2026-12-25', 'christmas', 'snow'],
   ['2026-12-28', 'last-snowflakes', 'snow'],
@@ -104,7 +128,12 @@ try {
           [320, 568],
           [390, 844],
         ]
-      : [[360, 640]]) {
+      : id === 'halloween-moon' || id === 'last-snowflakes'
+        ? [
+            [360, 640],
+            [390, 844],
+          ]
+        : [[360, 640]]) {
       const journey = await officialDailyJourney(cdp, BASE, { day, width, height, timezone });
       const where = day + ' at ' + width;
       assert.deepEqual(
@@ -114,13 +143,17 @@ try {
       );
       assert.equal(journey.screen.apart, true, 'the decor covers no counter ' + where);
       assert.equal(journey.screen.inside, true, 'the decor stays inside the banner ' + where);
-      if (width >= 380)
+      assert.equal(journey.screen.whole, true, 'the decor name is never cut ' + where);
+      // The dates come with the name when both fit (from 380 px): « Lune d’Halloween » and
+      // « Derniers flocons » keep their whole name at 390 px, without their dates.
+      const roomForDates = width >= 380 && !['halloween-moon', 'last-snowflakes'].includes(id);
+      if (roomForDates)
         assert.deepEqual(
           [journey.screen.period, journey.screen.periodShown],
           [dailySkinPeriod(skin, 'fr'), true],
           where,
         );
-      else assert.equal(journey.screen.periodShown, false, 'narrow screen: the name only ' + where);
+      else assert.equal(journey.screen.periodShown, false, 'the name only ' + where);
       assert.deepEqual(
         untouched(journey),
         plain[width],
@@ -187,6 +220,22 @@ try {
   );
   assert.equal(advent2027.attempt[1].args.p_day, '2027-12-08');
   results.push({ advent2027: 'Advent title and look, week decor in the bar only' });
+
+  // Défis on the narrowest phone: the chip of every decor name, in the three languages,
+  // stays whole and inside the heading (the page never scrolls sideways).
+  const narrow = await officialDailyJourney(cdp, BASE, {
+    day: '2027-01-13',
+    width: 320,
+    height: 568,
+  });
+  assert.equal(narrow.result.decor, 'northern-lights');
+  const chips =
+    await evaluate(`(()=>{const heading=document.querySelector('#v2Competition .v2-competition-heading'),chip=heading.querySelector('.v2-skin-chip'),name=chip.querySelector('.daily-skin-name'),keep=name.textContent,bad=[];
+    for(const text of ${JSON.stringify(NAMED.map((entry) => entry.skin.name))}){name.textContent=text;const h=heading.getBoundingClientRect(),c=chip.getBoundingClientRect();
+      if(c.right>h.right+1||c.left<h.left-1||name.scrollWidth>name.clientWidth+1||document.documentElement.scrollWidth>innerWidth)bad.push(text)}
+    name.textContent=keep;return bad})()`);
+  assert.deepEqual(chips, [], 'Défis chips cut or outside the heading at 320 px');
+  results.push({ defisChips: NAMED.length + ' names whole at 320 px' });
 
   // Reduced animations: the fixed decor, no animation.
   const calm = await officialDailyJourney(cdp, BASE, { day: '2027-01-01', reducedMotion: true });
@@ -301,6 +350,56 @@ try {
     'last-snowflakes',
   ]);
   results.push({ studioCalendar: calendar });
+
+  // The game banner of every decor, in the three languages, from 320 to 430 px: the name is
+  // never cut; its dates come along when there is room for both (from 380 px), else only
+  // the name. Drawn by the module of the page itself, as the game does.
+  await studio('2027-10-27');
+  const banner = {};
+  for (const width of [320, 360, 390, 430]) {
+    await evaluate(
+      `(()=>{const f=${frame};f.style.width='${width}px';f.style.height='720px';f.style.maxWidth='none';f.style.aspectRatio='auto'})()`,
+    );
+    await sleep(250);
+    banner[width] = await evaluate(
+      `(async()=>{const w=${frame}.contentWindow,d=${frame}.contentDocument,head=d.getElementById('v2PlayHead');
+        const m=await w.eval("import('/src/ui/daily-skin.js')"),out=[];
+        for(const c of ${JSON.stringify(NAMED)}){m.applyDailySkinBanner(head,c.skin,{document:d,period:c.period});
+          const label=head.querySelector('.daily-skin-label'),name=head.querySelector('.daily-skin-name'),days=head.querySelector('.daily-skin-period'),motif=head.querySelector('.v2-play-skin .daily-skin-motif');
+          const l=label.getBoundingClientRect(),mo=motif.getBoundingClientRect();
+          out.push({locale:c.locale,id:c.id,cut:name.scrollWidth>name.clientWidth+1||label.scrollWidth>label.clientWidth+1,
+            days:!!days&&getComputedStyle(days).display!=='none',overMotif:l.right>mo.left&&l.bottom>mo.top})}
+        return out})()`,
+      true,
+    );
+    const cut = banner[width]
+      .filter((entry) => entry.cut)
+      .map((entry) => entry.locale + ' ' + entry.id);
+    assert.deepEqual(cut, [], 'decor names cut in the banner at ' + width + ' px');
+    assert.deepEqual(
+      banner[width]
+        .filter((entry) => entry.overMotif)
+        .map((entry) => entry.locale + ' ' + entry.id),
+      [],
+      'label over the drawing at ' + width,
+    );
+    if (width < 380)
+      assert.ok(
+        banner[width].every((entry) => !entry.days),
+        'no dates below 380 px',
+      );
+  }
+  // The dates stay whenever there is room: every French name with its dates at 430 px, and
+  // a short one at 390 px.
+  assert.ok(
+    banner[430].filter((entry) => entry.locale === 'fr').every((entry) => entry.days),
+    'dates at 430 px',
+  );
+  assert.ok(
+    banner[390].find((entry) => entry.locale === 'fr' && entry.id === 'frosted-sky').days,
+    'dates of a short name at 390 px',
+  );
+  results.push({ bannerNames: NAMED.length + ' names × 4 widths, never cut' });
 
   // The result card of a guest: same decor, short animation, never taller on a small phone.
   const card = (extra = '') =>
