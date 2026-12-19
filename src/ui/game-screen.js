@@ -2997,16 +2997,18 @@ let dailyBannerTimer=null,dailyEntryRequest=0,dailyEntryTimer=null;
 // new collection): surface=daily + daily_action. Disabled collection stays off.
 function trackDaily(action,extra={}){return trackLumenEvent('app_opened',null,{surface:'daily',daily_action:action,...extra})}
 const dailyLocale=()=>localePreference?.locale??'fr';
-// #1353: the decor of an official day (weekly theme or day edition), cosmetic only. A
-// seasonal event keeps its own look (the Advent), and any failure means no decor.
+// #1353: the decor of an official day (weekly theme or day edition), cosmetic only, and
+// any failure means no decor. During a seasonal event (the Advent, 1–24 December) its
+// title and look stay: the week's decor only dresses the bar of the game (`skin`), never
+// the result card nor its victory (`resultSkin`).
 let dailySkinCache=null;
 function dailySkinOf(day){
  const locale=dailyLocale(),key=day+'|'+locale;
  if(dailySkinCache?.key===key)return dailySkinCache.value;
- let value={skin:null,skinPeriod:''};
+ let value={skin:null,skinPeriod:'',resultSkin:null};
  try{
-  const skin=dailyPresentation(day,locale).event?null:dailySkin(day);
-  if(skin)value={skin:{...skin,name:t(skin.nameKey)},skinPeriod:dailySkinPeriod(skin,locale)};
+  const skin=dailySkin(day),seasonal=!!dailyPresentation(day,locale).event;
+  if(skin){const named={...skin,name:t(skin.nameKey)};value={skin:named,skinPeriod:dailySkinPeriod(skin,locale),resultSkin:seasonal?null:named}}
  }catch{}
  dailySkinCache={key,value};
  return value;
@@ -3105,7 +3107,7 @@ function returnV2DailyResult({preserve=false,victory=false}={}){
  ensureV2Competition().invalidate();
  ensureV2Competition().open({preserve,day:preserve?null:day});
  // #1353: an official victory on a day with a decor gets its short animation over Défis.
- if(victory&&day){dailySkinVictory?.clear();dailySkinVictory=playDailySkinVictory(document.getElementById('v2Competition'),dailySkinOf(day).skin,{document})}
+ if(victory&&day){dailySkinVictory?.clear();dailySkinVictory=playDailySkinVictory(document.getElementById('v2Competition'),dailySkinOf(day).resultSkin,{document})}
 }
 async function enterDailyInPage(training=false,archive=null){
  if(dailyTransition)return;
@@ -3277,7 +3279,7 @@ function showDailyResult({run=null,board=null,training=false,pending=false,offic
  const adventGuest=discovery&&!!presentation.event&&(victory||guestPending||guestRun?.status==='completed');
  modal.classList.toggle('is-advent-guest',adventGuest);
  const decor=dailySkinOf(resultDay),resultCard=modal.querySelector('.daily-card-theme');
- applyDailySkinResult(resultCard,decor.skin,{document,period:decor.skinPeriod});
+ applyDailySkinResult(resultCard,decor.resultSkin,{document,period:decor.skinPeriod});
  document.getElementById('dailyResultTitle').textContent=t(discovery?'daily.discoveryVictory':training?'daily.trainingComplete':status==='abandoned'?'daily.abandoned':'daily.complete');
  document.getElementById('dailyResultTitle').title=status==='completed'?dailyPresentation(run?.day??socialChallenge?.day??seasonalDay,dailyLocale()).celebration:'';
  document.getElementById('dailyResultTime').textContent=status==='abandoned'?t('daily.unranked'):score!=null?formatDuration(score):'';
@@ -3336,7 +3338,7 @@ function showDailyResult({run=null,board=null,training=false,pending=false,offic
   dailyCelebration?.clear();dailyCelebration=createCelebration(resultCard,{config});
   dailyCelebration.start({level:2,special:season?.id});
   // #1353: the decor adds its own short animation (none when animations are reduced).
-  dailySkinVictory?.clear();dailySkinVictory=playDailySkinVictory(resultCard,decor.skin,{document});
+  dailySkinVictory?.clear();dailySkinVictory=playDailySkinVictory(resultCard,decor.resultSkin,{document});
   victorySound();
  }
 }

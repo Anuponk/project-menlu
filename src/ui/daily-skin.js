@@ -14,6 +14,14 @@ const rays = (count, from, to, alternate = to) =>
   Array.from({ length: count }, (_, index) =>
     ray((360 / count) * index - 90, from, index % 2 ? alternate : to),
   ).join('');
+// A four-pointed sparkle centred on (x, y).
+const sparkle = (x, y, r) =>
+  `<path d="M${x} ${y - r}l${r / 4} ${(r * 3) / 4} ${(r * 3) / 4} ${r / 4}-${(r * 3) / 4} ${r / 4}-${r / 4} ${(r * 3) / 4}-${r / 4}-${(r * 3) / 4}-${(r * 3) / 4}-${r / 4} ${(r * 3) / 4}-${r / 4}z"/>`;
+// A crescent: a disc minus a smaller one shifted to the upper right.
+const CRESCENT = '<path d="M27 8a16 16 0 1 0 13 25A12.5 12.5 0 1 1 27 8z"/>';
+// A small bat, its body at (x, y).
+const bat = (x, y) =>
+  `<path d="M${x - 7} ${y}c2-3 4-3 5-1 0-2 1-3 2-3s2 1 2 3c1-2 3-2 5 1-2 0-3 1-3 3-1-1-2-1-3 1-1-2-1-2-2 0-1-2-2-2-3-1 0-2-1-3-3-3z"/>`;
 const svg = (body) =>
   `<svg viewBox="0 0 48 48" width="48" height="48" focusable="false" aria-hidden="true">${body}</svg>`;
 
@@ -36,6 +44,28 @@ export const DAILY_SKIN_MOTIFS = Object.freeze({
     '<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">' +
       '<path d="M3 30c10-14 18 8 42-14"/><path d="M3 36c10-14 18 8 42-14" opacity=".65"/>' +
       '<path d="M3 24c10-14 18 8 42-14" opacity=".4"/></g>',
+  ),
+  // Three shooting stars: thin trails and a bright head.
+  trails: svg(
+    '<g fill="none" stroke="currentColor" stroke-linecap="round"><path d="M8 8l20 14" stroke-width="1.4" opacity=".5"/>' +
+      '<path d="M16 4l20 13" stroke-width="1.2" opacity=".4"/><path d="M6 22l22 14" stroke-width="1.4" opacity=".5"/></g>' +
+      `<g fill="currentColor">${sparkle(30, 23, 5)}${sparkle(38, 18, 4)}${sparkle(30, 37, 4)}</g>`,
+  ),
+  crescent: svg(
+    `<g fill="currentColor">${CRESCENT}<g opacity=".8">${sparkle(40, 10, 4)}${sparkle(42, 38, 3)}</g></g>`,
+  ),
+  // A round light (a star, a lantern, a bloom) and two sparkles.
+  orb: svg(
+    '<circle cx="24" cy="25" r="12" fill="currentColor" opacity=".18"/><circle cx="24" cy="25" r="7.5" fill="currentColor"/>' +
+      `<g fill="currentColor">${sparkle(40, 10, 5)}${sparkle(9, 38, 4)}</g>`,
+  ),
+  bats: svg(
+    `<g fill="currentColor">${CRESCENT}</g>` +
+      `<g fill="#241629" stroke="currentColor" stroke-width=".6" stroke-linejoin="round">${bat(36, 12)}${bat(12, 40)}</g>`,
+  ),
+  tree: svg(
+    '<path d="M24 9l8 11h-4.5l7 9.5h-5L36 38H12l6.5-8.5h-5l7-9.5H16z" fill="currentColor"/>' +
+      `<rect x="21.5" y="38" width="5" height="5" rx="1" fill="#b98a5e"/><g fill="#fff">${sparkle(24, 5, 4)}</g>`,
   ),
   snowfall: svg(
     `<g fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" transform="translate(6 -4) scale(.62)">${rays(6, 0, 16)}</g>` +
@@ -134,7 +164,7 @@ export function applyDailySkinHeading(heading, skin, { document = globalThis.doc
   return decorate(heading, '.v2-skin-chip', 'v2-competition-chip v2-skin-chip', skin, '', document);
 }
 
-const VICTORY_PIECES = Object.freeze({ snow: 16, fireworks: 30, aurora: 3 });
+const VICTORY_PIECES = Object.freeze({ snow: 16, fireworks: 30, aurora: 3, stardust: 18 });
 // Three small bursts of ten sparks, in the upper half of the card.
 const BURSTS = Object.freeze([
   ['28%', '24%'],

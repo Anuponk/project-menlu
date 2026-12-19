@@ -198,7 +198,10 @@ inventaires, achats, portefeuilles ou progressions.
 lundi 23/11/2026 : pool = quêtes canoniques « Intermédiaire » ou « Avancé »
 (7×7 et 8×8, ordinal > 11), permutation déterministe par empreinte SHA-256,
 aucune répétition avant épuisement du pool (294 grilles), jamais deux jours de
-suite dans la même constellation. Chaque entrée fige `(questId, gridRevision)`.
+suite dans la même constellation. Chaque entrée fige `(questId, gridRevision)`. Il
+couvre 3 692 jours, du 23/11/2026 au **31/12/2036** (#1353 : le premier calendrier
+s'arrêtait au 28/11/2027) ; les jours déjà publiés et les grilles imposées
+(`source='override'`) ne changent pas.
 `--check` refuse toute modification d'un jour déjà publié. La migration copie ce
 calendrier dans `daily_puzzles`.
 
@@ -700,25 +703,51 @@ défi garde son nom (« Défi du jour »).
 **Jour de référence.** Le décor est celui du **jour officiel du défi** (Europe/Paris,
 donné par le serveur), jamais celui de l'horloge de l'appareil : un joueur en voyage
 voit le même décor que tout le monde. Priorité : édition du jour > décor de la semaine >
-aucun décor. Un événement saisonnier actif (l'Avent) garde son propre habillage : aucun
-décor ne s'y ajoute. Si l'Avent revient en 2027, la cohabitation de son intitulé avec
-les décors de la semaine reste à écrire (proposé, pas programmé).
+aucun décor.
 
-**Premier lot programmé.**
+**L'Avent revient chaque année** (`SEASONAL_EVENTS` : `advent-2026` à `advent-2036`,
+1er–24 décembre, campagne `avent_AAAA`). Pendant l'Avent, son titre (« Défi de
+l'Avent », « Jour n/24 »), son habillage et sa célébration priment ; le décor de la
+semaine habille **seulement le bandeau de jeu**, jamais la carte de résultat, la
+pastille de Défis ni l'animation de victoire. L'Avent 2026 reste sans décor (le
+calendrier annuel commence le 04/01/2027).
+
+**Le premier hiver (écrit à la main).**
 
 | Jour officiel | Décor | Dessin | Victoire |
 |---|---|---|---|
 | 24/12/2026 | aucun (dernier jour de l'Avent, inchangé) | | |
-| 25/12/2026 et 25/12/2027 | « Joyeux Noël ! » (édition du jour) | bonnet | flocons brefs |
+| 25/12/2026 | « Joyeux Noël ! » (édition du jour) | bonnet | flocons brefs |
 | 26–27/12/2026 | aucun | | |
 | 28/12/2026 – 03/01/2027 | « Derniers flocons » | flocons | flocons brefs |
 | 01/01/2027 | « Bonne année ! » (édition du jour ; reprise de « Derniers flocons » le 2) | feu d'artifice | étincelles |
-| 04–10/01/2027 | « Ciel givré » | étoile de givre | flocons brefs |
-| 11–17/01/2027 | « Aurore boréale » | rubans | voiles brefs |
-| à partir du 18/01/2027 | aucun tant que la semaine n'est pas ajoutée | | |
 
-Le calendrier complet des 52 semaines de 2027 reste une référence de direction
-visuelle (maquettes du ticket) : seules les semaines ci-dessus sont dessinées.
+**Ensuite, chaque année (`DAILY_SKIN_YEAR`, du 04/01/2027 à la fin du calendrier des
+grilles, 31/12/2036).** Un thème par **semaine ISO**, du lundi au dimanche, d'après le
+calendrier du ticket :
+
+| Semaines | Thèmes |
+|---|---|
+| S01–S13 | Ciel givré, Aurore boréale, Pluie d'étoiles, Lune d'argent, Cristaux de glace, Nuit au coin du feu, Nébuleuse rose, Comète d'hiver, Premiers bourgeons, Brume d'équinoxe, Éclosion céleste, Jardin lunaire, Rosée d'aube |
+| S14–S26 | Cerisier stellaire, Pluie d'avril, Arc-en-ciel nocturne, Prairie des lucioles, Muguet lunaire, Nid d'étoiles, Océan de nuages, Orage céleste, Soleil de minuit, Constellation d'azur, Lagon lunaire, Solstice d'été, Crépuscule corail |
+| S27–S39 | Voie lactée, Lune sur la mer, Sillage de comète, Ciel de lavande, Nuit des lucioles, Étoiles filantes, Bleu des profondeurs, Ciel d'ambre, Coucher indigo, Brumes de rentrée, Lune de cuivre, Feuilles d'équinoxe, Grand vent |
+| S40–S47 | Forêt d'or, Ciel de rouille, Nébuleuse violette, Lune d'Halloween, Brume de novembre, Étoiles de cendre, Ciel de velours, Premier givre |
+
+La fin d'année suit Noël plutôt que les numéros de semaine :
+
+| Période | Décor |
+|---|---|
+| les 4 semaines qui finissent avec celle du 24/12 | Lueurs de l'Avent, Guirlande d'étoiles, Neige de minuit, Veillée de Noël (avec le titre de l'Avent jusqu'au 24) |
+| une semaine entre S47 et ce bloc (certaines années) | Premier givre, une semaine de plus |
+| 25/12 | « Joyeux Noël ! » (édition du jour) |
+| du 26/12 au 31/12 | Veillée de Noël jusqu'au dimanche de la semaine du 24, puis « Dernières lueurs » |
+| 01/01 | « Bonne année ! » (édition du jour) |
+| du 02/01 au dimanche avant la semaine ISO 1 | « Derniers flocons » (aucun jour certaines années) |
+| lundi de la semaine ISO 1 | Ciel givré : le cycle repart |
+
+Les dates affichées d'un décor sont ses jours dans la semaine : « 20–26 décembre »
+pour la Veillée de Noël 2027 (le 25 reste « Joyeux Noël ! »), « 26–31 décembre » pour
+les Dernières lueurs 2028.
 
 **Où le décor apparaît (V2).** Trois endroits, et seulement eux :
 
@@ -743,17 +772,28 @@ donne l'affichage normal : le défi reste jouable.
 départ), jamais de boucle ni de plein écran lumineux. Avec « réduire les animations »,
 aucune animation n'est créée : le nom et le dessin fixes sont tout le décor.
 
-**Ajouter une semaine.** Une ligne dans `DAILY_SKIN_WEEKS` (`monday`, identifiant du
-décor) et, pour un nouveau décor, une entrée dans `DAILY_SKINS` (dessin parmi
-`DAILY_SKIN_MOTIFS`, deux couleurs de bandeau, un accent, trois noms). Le test vérifie
-que la date est un lundi, que le décor existe, que les trois langues sont là et que
-les compteurs gardent un contraste de 4,5:1 sur les deux couleurs du bandeau.
-**Retenir un décor** : retirer sa ligne du calendrier ; rien d'autre ne dépend de lui.
+**Changer un thème.** Remplacer son identifiant dans `DAILY_SKIN_YEAR` (`weeks`,
+`december`, `afterChristmas`, `newYear`, `days`) ; un nouveau décor ajoute une entrée
+dans `DAILY_SKINS` (dessin parmi `DAILY_SKIN_MOTIFS` : bonnet, feu d'artifice, givre,
+rubans, flocons, traînées, croissant, astre, chauves-souris, sapin ; victoire parmi
+flocons, étincelles, voiles, poussière d'étoiles ; deux couleurs de bandeau, un accent,
+trois noms relus avec `node scripts/i18n-audit.mjs --review daily.skin…`). Une date
+particulière s'écrit dans `DAILY_SKIN_DAYS` ou `DAILY_SKIN_WEEKS` (`monday`), qui
+priment sur le calendrier annuel. Les tests vérifient chaque jour de 2027 à 2036, les
+lundis, les trois langues et le contraste de 4,5:1 des compteurs sur les deux couleurs
+du bandeau. **Retirer un décor** : retirer sa ligne ; rien d'autre ne dépend de lui.
+
+**Après 2036.** Prolonger d'abord le calendrier des grilles (`node
+scripts/daily-schedule.mjs --write --days N`, puis `--sql` ; insérer les nouveaux jours
+en production, `on conflict (day) do nothing`), puis `ADVENT_YEARS.last` dans
+`seasonal-events.js` et redéployer la fonction Edge `lumen-daily-push-dispatch` (elle
+embarque ce catalogue pour le titre des rappels de l'Avent). Le calendrier des décors,
+lui, n'a pas de fin.
 
 **Aperçu.** Le Studio (`/studio/`, « Aperçu saisonnier ») montre le décor d'une date
 choisie sur la grille de démonstration, en jeu et à la victoire, sans défi futur, sans
 résultat officiel et sans appel au serveur.
 
-**Non fait.** Les semaines 3 à 52 de 2027 ; l'habillage du reste de l'application
+**Non fait.** L'habillage du reste de l'application
 (Mon ciel, puce du défi, pages publiques, publications sociales, rappel) ; l'ancienne
 interface V1 (plus servie).

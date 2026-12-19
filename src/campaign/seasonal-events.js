@@ -1,19 +1,25 @@
 // Presentation only. Shared verbatim by the game, Studio, Node exports and Edge.
 // Civil dates are inclusive/exclusive in the configured timezone. No game IDs,
 // attempts, player state or network access belong in this catalogue.
-export const SEASONAL_EVENTS = Object.freeze([
-  Object.freeze({
-    id: 'advent-2026', enabled: true,
-    start: '2026-12-01', end: '2026-12-25', timeZone: 'Europe/Paris',
-    labels: {
-      fr: { title: "Défi de l’Avent", celebration: 'Une nouvelle étoile pour les fêtes !', day: 'Jour {day}/24', preview: 'Démonstration' },
-      en: { title: 'Advent Challenge', celebration: 'A new star for the holidays!', day: 'Day {day}/24', preview: 'Demonstration' },
-      es: { title: 'Reto de Adviento', celebration: '¡Una nueva estrella para las fiestas!', day: 'Día {day}/24', preview: 'Demostración' },
-    },
-    skin: { id: 'winter-stars', accent: '#e8cd8d', decoration: '✧', background: '#163c3a', celebrationColors: ['#e56577','#7cdbac','#ffd370','#f0f7ff'] },
-    marketing: { campaign: 'avent_2026', hashtags: '#Lumen #DefiDeLAvent #JeuDeLogique #Puzzle' },
-  }),
-]);
+// The Advent Challenge comes back every year (1–24 December, Europe/Paris) until the end
+// of the daily calendar (content/generated/daily-schedule.json, 2036). Each year keeps its
+// own id and campaign; the labels, look and hashtags are the same.
+const ADVENT_LABELS = {
+  fr: { title: "Défi de l’Avent", celebration: 'Une nouvelle étoile pour les fêtes !', day: 'Jour {day}/24', preview: 'Démonstration' },
+  en: { title: 'Advent Challenge', celebration: 'A new star for the holidays!', day: 'Day {day}/24', preview: 'Demonstration' },
+  es: { title: 'Reto de Adviento', celebration: '¡Una nueva estrella para las fiestas!', day: 'Día {day}/24', preview: 'Demostración' },
+};
+export const ADVENT_YEARS = Object.freeze({ first: 2026, last: 2036 });
+const advent = (year) => Object.freeze({
+  id: 'advent-' + year, enabled: true,
+  start: year + '-12-01', end: year + '-12-25', timeZone: 'Europe/Paris',
+  labels: ADVENT_LABELS,
+  skin: { id: 'winter-stars', accent: '#e8cd8d', decoration: '✧', background: '#163c3a', celebrationColors: ['#e56577','#7cdbac','#ffd370','#f0f7ff'] },
+  marketing: { campaign: 'avent_' + year, hashtags: '#Lumen #DefiDeLAvent #JeuDeLogique #Puzzle' },
+});
+export const SEASONAL_EVENTS = Object.freeze(
+  Array.from({ length: ADVENT_YEARS.last - ADVENT_YEARS.first + 1 }, (_, index) => advent(ADVENT_YEARS.first + index)),
+);
 
 export function validDay(value) {
   return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) &&

@@ -1413,8 +1413,11 @@ count and position comes from the map model (`skyPlace`, `neighbourConstellation
 
 ## Daily challenge decors (#1353)
 
-The Défi du jour gets a visual rendezvous: one decor a week (Monday to Sunday) and a
-few day editions (Christmas, New Year), chosen by the official day of the challenge.
+The Défi du jour gets a visual rendezvous: one decor a week (Monday to Sunday, the 52
+themes of the yearly calendar, every year until 2036) and a few day editions
+(Christmas, New Year), chosen by the official day of the challenge. During the Advent
+(every year, 1–24 December) the Advent title and look stay and the week decor only
+dresses the game banner.
 Two moments only, never the grid: the counters banner of the game screen (gradient,
 accent edge, one small drawing between the guardians and the clock, the decor name
 under the guardians) and the victory (a chip in the day's heading of Défis or a line

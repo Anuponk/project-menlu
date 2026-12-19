@@ -2496,7 +2496,8 @@ Server contracts, data model, rules, anti-cheat limits and rollback are owned by
 [DAILY_CHALLENGE.md](DAILY_CHALLENGE.md). Summary: one official ranked attempt per
 account and Europe/Paris day (`lumen_commands.daily_runs`, primary key
 `(user_id, day)`), pinned grid per day (`daily_puzzles`, seeded from
-`content/generated/daily-schedule.json`), general and friends rankings computed
+`content/generated/daily-schedule.json`: 23/11/2026 → 31/12/2036 since #1353, new days
+inserted with `on conflict (day) do nothing`, so published days and overrides stay), general and friends rankings computed
 from the same rows, ranks frozen in `daily_standings` after close + 6 h, disabled
 by the `daily_challenge` feature flag until the gates of #882 are validated.
 Client (PR B): a daily run is an isolated challenge run in `game-screen.js`

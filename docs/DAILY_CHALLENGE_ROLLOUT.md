@@ -60,7 +60,7 @@ partiel**.
 
 ```sql
 select enabled from lumen_commands.feature_flags where name='daily_challenge';      -- false
-select count(*), min(day), max(day) from lumen_commands.daily_puzzles;              -- 371, 2026-11-23, 2027-11-28
+select count(*), min(day), max(day) from lumen_commands.daily_puzzles;              -- 3692, 2026-11-23, 2036-12-31 (371 jusqu'au 28/11/2027 avant #1353)
 select count(*) from lumen_commands.daily_runs;                                     -- 0
 select has_table_privilege('authenticated','lumen_commands.daily_runs','SELECT'),
        has_table_privilege('anon','lumen_commands.daily_standings','SELECT'),
