@@ -53,6 +53,10 @@ skip the runtime jobs as before. Measure runner savings from CI job durations.
 
 ### Thirty-day baseline (#1039)
 
+A complete measure replaces the sample below: every run and every job attempt from
+19 November through 18 December 2026 (UTC), 26,220 billable minutes, with the hosting
+and private-repository study, in [CI Free-first](CI_FREE_FIRST_1039.md).
+
 From 26 October through 24 November 2026 inclusive (Paris time), GitHub returned
 5,571 runs, including 4,284 triggered by PRs, 845 by pushes, 332 by other
 workflows, 88 scheduled and 22 manual. A stratified sample of 598 runs estimates
