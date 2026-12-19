@@ -2010,16 +2010,17 @@ function renderAuthUserCopy(node=document.getElementById('authUser')){
  if(node)node.textContent=lumenUser?(lumenNickname||(cloudProfileReady&&!cloudProfileDirty&&!cloudProfileFailure&&!canonicalOutboxNotice?t('sync.synced'):t('sync.pending'))):t('account.localProgress');
 }
 let uxEntryReady=false,uxChangeQueued=false,v2Arrived=false,v2Sky=null,v2Rankings=null;
+// #1294: the places of « Mon ciel » come from whichever session ranks the player (guest too).
 const v2AdventurePosition=createAdventurePosition({
- rpc:(name,args)=>lumenSupabase.rpc(name,args),
- owner:()=>qaActive?null:lumenUser?.id,
+ rpc:(name,args)=>rankingContext().client.rpc(name,args),
+ owner:()=>{const c=rankingContext();return c.qa?null:c.owner},
  enabled:()=>v2Shell.active()
 });
 // #1315: the personal place on one constellation, from the same bounded summary read.
 const v2ConstellationPosition=createAdventurePosition({
  kind:'constellation',
- rpc:(name,args)=>lumenSupabase.rpc(name,args),
- owner:()=>qaActive?null:lumenUser?.id,
+ rpc:(name,args)=>rankingContext().client.rpc(name,args),
+ owner:()=>{const c=rankingContext();return c.qa?null:c.owner},
  enabled:()=>v2Shell.active()
 });
 // Public default (#1109) or private Lab: the exact same V2 chrome. Application
@@ -7430,10 +7431,10 @@ function ensureV2Sky(){
  // #1101: personal quest places, one bounded read per constellation (5 min cache, never
  // per row); missing server function or offline = empty places, nothing invented.
  const placesCache=new Map();let placesUnavailable=false;
- invalidateRevisedQuestStats=id=>placesCache.delete(lumenUser?.id+':'+id);
+ invalidateRevisedQuestStats=id=>placesCache.delete(rankingContext().owner+':'+id);
  const questPlaces=constellationId=>{
-  const owner=lumenUser?.id,client=lumenSupabase;
-  if(!owner||!client||placesUnavailable||qaActive||navigator.onLine===false||!constellationId)return null;
+  const {owner,client,qa}=rankingContext();
+  if(!owner||!client||placesUnavailable||qa||navigator.onLine===false||!constellationId)return null;
   const key=owner+':'+constellationId,hit=placesCache.get(key);
   if(hit&&(hit.pending||Date.now()-hit.at<300000))return hit;
   const entry={at:Date.now(),pending:true,places:hit?.places??null,records:hit?.records??null};placesCache.set(key,entry);
@@ -7450,7 +7451,7 @@ function ensureV2Sky(){
   read().then(({data,error,records}={})=>{
    entry.pending=false;
    if(error){if(error.code==='PGRST202'||error.code==='42883')placesUnavailable=true;return}
-   if(lumenUser?.id!==owner||!data||typeof data!=='object'||Array.isArray(data))return;
+   if(rankingContext().owner!==owner||!data||typeof data!=='object'||Array.isArray(data))return;
    entry.places=data;entry.records=records??null;if(v2Sky?.activeConstellation()===constellationId)v2Sky.render();
   }).catch(()=>{entry.pending=false});
   return entry;
