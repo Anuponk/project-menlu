@@ -689,6 +689,14 @@ consumes the row and runs the lot 1 merge (`guest_merge_digest`, shared with
 `guest_merge`, same answers). The guest browser's own claim and this one meet on the
 same receipt, so either order gives one merge.
 
+Guest-to-account link audit (#1361). `scripts/guest-merge-audit.sql` is a read-only
+report (counts only) of the merges: complete, partial, conflicts, confirmed accounts
+holding a guest ticket not merged yet, and ranked guests with no link. Only a merge
+receipt or a bound signup ticket is a link; a date, a nickname, a score or an IP never
+is. A guest with no link keeps its pseudonym and its results until a sign-in in its own
+browser presents its ticket (kept until the guest purge below). The browser suite
+`guest-ranking-browser.mjs` signs an account in on the guest's browser and expects one
+claim with the guest ticket, through the account client, then nothing more.
 Guest retention (#1294, lot 3, `20261212100000_guest_purge_1294.sql`). A daily pg_cron
 pass (`lumen-guest-purge`, 04:23 UTC, 25 identities at most) erases anonymous Auth
 identities inactive for 90 days (latest of creation, sign-in and ranked run) or
