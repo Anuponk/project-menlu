@@ -179,4 +179,9 @@ export default Object.freeze({
   'daily.weekFrozen': "The week is over and the rankings are final.",
   'daily.weekProvisional': "Rankings are provisional. Each day’s results become final 6 hours after it ends.",
   'daily.weekCurrent': "This week is in progress.",
+  'daily.skinChristmas': "Merry Christmas!",
+  'daily.skinNewYear': "Happy New Year!",
+  'daily.skinLastSnowflakes': "Last Snowflakes",
+  'daily.skinFrostedSky': "Frosted Sky",
+  'daily.skinNorthernLights': "Northern Lights",
 });

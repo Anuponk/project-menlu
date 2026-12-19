@@ -238,6 +238,56 @@ export async function verifySeasonalVictory({send,evaluate},url){
  }
  return results;
 }
+// #1353 · One official journey of a signed-in player on a given official day (the page
+// fixture above stands for the server): what the decor of that day shows, and everything it
+// must leave untouched (pinned grid, boxes of the screen, cells, attempt calls).
+export async function officialDailyJourney({send,evaluate},url,{day,locale='fr',width=360,height=640,reducedMotion=false,timezone=null}={}){
+ await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:reducedMotion?'reduce':'no-preference'}]});
+ if(timezone)await send('Emulation.setTimezoneOverride',{timezoneId:timezone});
+ try{
+  await open({send,evaluate},url,{signedIn:true,enabled:true,locale,seasonalDay:day,beginDay:day},{width,height});
+  await until(evaluate,"document.body.classList.contains('daily-mode')&&document.getElementById('dailyIntro').hidden&&!document.getElementById('attemptMask').hidden",'official board '+day);
+  await acknowledgeLearningMilestones(evaluate);
+  // The boxes are compared between days: read them once the screen stopped moving.
+  const layout=`JSON.stringify(['#v2PlayHead','#board','.game-core .actions','#v2Nav'].map(s=>{const r=document.querySelector(s)?.getBoundingClientRect();return r?[r.left,r.top,r.width,r.height].map(Math.round):null}).concat(document.querySelectorAll('#board .cell').length))`;
+  for(let last=null,same=0,i=0;i<60&&same<3;i++){const now=await evaluate(layout);same=now===last&&!now.includes('null')?same+1:0;last=now;await sleep(100)}
+  const screen=await evaluate(`(()=>{
+   const box=node=>{if(!node)return null;const r=node.getBoundingClientRect();return [r.left,r.top,r.width,r.height].map(Math.round)};
+   const one=selector=>box(document.querySelector(selector));
+   const head=document.getElementById('v2PlayHead'),decor=head.querySelector('.v2-play-skin');
+   const apart=(a,b)=>!a||!b||a[0]+a[2]<=b[0]||b[0]+b[2]<=a[0]||a[1]+a[3]<=b[1]||b[1]+b[3]<=a[1];
+   const texts=[box(document.getElementById('count')),box(document.getElementById('time')),one('.v2-play-guardians-label')];
+   const label=one('.v2-play-skin .daily-skin-label'),motif=one('.v2-play-skin .daily-skin-motif');
+   const cells=[...document.querySelectorAll('#board .cell')].map(cell=>{const style=getComputedStyle(cell);return [cell.className,style.backgroundColor,style.backgroundImage,style.borderTopColor,style.borderRightColor,style.borderBottomColor,style.borderLeftColor,style.boxShadow].join('|')});
+   return {decor:head.dataset.dailySkin??null,name:decor?.querySelector('.daily-skin-name')?.textContent??null,
+    period:decor?.querySelector('.daily-skin-period')?.textContent??null,periodShown:!!decor?.querySelector('.daily-skin-period')?.getClientRects().length,
+    motif:!!decor?.querySelector('.daily-skin-motif svg')?.getClientRects().length,
+    apart:texts.every(text=>apart(text,label)&&apart(text,motif))&&apart(label,motif),
+    inside:[label,motif].every(part=>!part||(part[0]>=box(head)[0]&&part[0]+part[2]<=box(head)[0]+box(head)[2]&&part[1]>=box(head)[1]&&part[1]+part[3]<=box(head)[1]+box(head)[3])),
+    title:head.querySelector('.v2-play-quest').textContent,seasonal:document.body.dataset.seasonal??'',
+    reg:lumenDiagnostics.snapshot().puz.reg,sol:lumenDiagnostics.snapshot().puz.sol,size:lumenDiagnostics.snapshot().n,
+    boxes:{head:box(head),guardians:one('.v2-play-guardians'),clock:one('.v2-play-clock'),bar:one('#v2PlayBar'),board:one('#board'),actions:one('.game-core .actions'),nav:one('#v2Nav')},
+    cells,boardShadow:getComputedStyle(document.getElementById('board')).boxShadow,
+    scroll:document.documentElement.scrollWidth>innerWidth};
+  })()`);
+  await evaluate("document.getElementById('attemptMask').click()");
+  await until(evaluate,"window.__dailyCalls.filter(c=>c.name==='lumen_daily_begin').length===1",'official begin '+day);
+  const clock=await evaluate("document.getElementById('time').textContent.trim()");
+  await evaluate(solve);
+  await until(evaluate,"!document.body.classList.contains('daily-mode')&&!document.getElementById('v2Competition').hidden",'official result in Défis '+day);
+  const result=await evaluate(`(()=>{const heading=document.querySelector('#v2Competition .v2-competition-heading'),layer=document.querySelector('#v2Competition .daily-skin-victory');
+   return {decor:heading?.dataset.dailySkin??null,chip:heading?.querySelector('.v2-skin-chip .daily-skin-name')?.textContent??null,date:heading?.querySelector('h3')?.textContent??null,
+    victory:layer?{kind:layer.dataset.kind,pieces:layer.children.length,shown:getComputedStyle(layer).display!=='none',pointer:getComputedStyle(layer).pointerEvents}:null,
+    scroll:document.documentElement.scrollWidth>innerWidth}})()`);
+  // The attempt as the server saw it; only the operation identifier is random.
+  const attempt=(await evaluate('window.__dailyCalls')).filter(call=>['lumen_daily_begin','lumen_daily_finish'].includes(call.name))
+   .map(call=>({name:call.name,args:Object.fromEntries(Object.entries(call.args).map(([key,value])=>[key,key==='p_operation_id'?typeof value:value]))}));
+  return {day,screen,clock,result,attempt};
+ }finally{
+  if(timezone)await send('Emulation.setTimezoneOverride',{timezoneId:''});
+  await send('Emulation.setEmulatedMedia',{features:[]});
+ }
+}
 export async function verifySeasonalDaily({send,evaluate},url){
  await send('Network.enable');await send('Network.setBlockedURLs',{urls:['*supabase*']});
  for(const seasonalDay of ['2026-12-01','2026-12-24','2026-12-25']){

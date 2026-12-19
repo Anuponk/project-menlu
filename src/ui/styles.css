@@ -3431,3 +3431,35 @@ html[data-ux="v2"] #v2Sky[data-mode="compact"][data-view="chapters"]:not([hidden
 @keyframes mastery-gleam{50%{stroke:#fffbe8;fill:#fff}}
 @keyframes mastery-halo{0%{opacity:0;transform:scale(.25)}30%{opacity:.8}100%{opacity:0;transform:scale(1)}}
 @keyframes mastery-burst{0%{opacity:0;transform:scale(.3)}35%{opacity:1}100%{opacity:0;transform:translate(var(--burst-x),var(--burst-y)) scale(1.1)}}
+/* #1353 · Décor du Défi du jour (thème de la semaine ou édition du jour). Deux moments :
+   le bandeau des compteurs et la carte de résultat. Les couches sont absolues et sans
+   pointeur : ni la grille, ni les commandes, ni la hauteur du bandeau ne changent. */
+.v2-play-skin{display:none}
+html[data-ux="v2"] #v2PlayHead.is-daily[data-daily-skin]{position:relative;border-color:var(--daily-skin-accent);border-left-color:var(--daily-skin-accent);background:radial-gradient(1px 1px at 38% 26%,#ffffffb3,transparent 60%),radial-gradient(1.3px 1.3px at 52% 70%,#ffffff99,transparent 60%),radial-gradient(1px 1px at 61% 34%,#ffffff8c,transparent 60%),radial-gradient(1px 1px at 9% 84%,#ffffff80,transparent 60%),linear-gradient(120deg,var(--daily-skin-from),var(--daily-skin-to))}
+html[data-ux="v2"] #v2PlayHead.is-daily[data-daily-skin]>:not(.v2-play-skin){position:relative;z-index:1}
+html[data-ux="v2"] #v2PlayHead.is-daily>.v2-play-skin{position:absolute;inset:0;z-index:0;display:block;overflow:hidden;border-radius:inherit;pointer-events:none}
+.v2-play-skin .daily-skin-motif{position:absolute;right:98px;top:50%;width:40px;height:40px;transform:translateY(-50%);color:var(--daily-skin-accent)}
+.daily-skin-motif svg{display:block;width:100%;height:100%}
+.v2-play-skin .daily-skin-label{position:absolute;left:8px;bottom:5px;display:flex;align-items:baseline;gap:6px;max-width:calc(100% - 152px);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;line-height:1.2}
+.daily-skin-period{font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#e4ecf5}
+.daily-skin-name{font-size:12px;font-weight:800;color:var(--daily-skin-accent)}
+@media (max-width:379px){.v2-play-skin .daily-skin-period{display:none}}
+.daily-theme .daily-card-theme[data-daily-skin]{border-color:var(--daily-skin-accent)}
+.daily-result-skin{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 2px;padding:5px 10px;border-radius:10px;background:linear-gradient(120deg,var(--daily-skin-from),var(--daily-skin-to))}
+.daily-result-skin .daily-skin-label{display:flex;flex-direction:column;align-items:flex-start;min-width:0;line-height:1.2;text-align:left}
+.daily-result-skin .daily-skin-name{font-size:14px}
+.daily-result-skin .daily-skin-motif{flex:none;width:30px;height:30px;color:var(--daily-skin-accent)}
+/* Short screens: the card keeps its height, the decor's drawing takes the trophy's place. */
+@media (max-height:660px){.daily-card-theme[data-daily-skin] .daily-trophy{display:none}.daily-result-skin{padding:3px 10px}.daily-result-skin .daily-skin-period{display:none}.daily-result-skin .daily-skin-motif{width:26px;height:26px}}
+.v2-competition-heading[data-daily-skin] .v2-skin-chip{display:inline-flex;align-items:center;gap:6px;padding:2px 8px;border-color:var(--daily-skin-accent);background:linear-gradient(120deg,var(--daily-skin-from),var(--daily-skin-to));white-space:nowrap}
+.v2-skin-chip .daily-skin-motif{flex:none;width:18px;height:18px;color:var(--daily-skin-accent)}
+.v2-skin-chip .daily-skin-name{font-size:12px}
+.daily-skin-victory{position:absolute;inset:0;z-index:3;overflow:hidden;border-radius:inherit;pointer-events:none}
+.daily-skin-victory i{position:absolute;display:block;opacity:0}
+.daily-skin-victory[data-kind="snow"] i{top:-10px;left:var(--x);width:6px;height:6px;border-radius:50%;background:var(--color);box-shadow:0 0 6px #ffffff80;animation:dailySkinSnow calc(2s + var(--i) * 45ms) linear calc(var(--i) * 55ms) forwards}
+.daily-skin-victory[data-kind="fireworks"] i{left:var(--cx);top:var(--cy);width:4px;height:4px;margin:-2px;border-radius:50%;background:var(--color);animation:dailySkinSpark .95s ease-out calc(var(--burst) * .42s) forwards}
+.daily-skin-victory[data-kind="aurora"] i{left:-10%;top:calc(6% + var(--i) * 9%);width:120%;height:26px;border-radius:50%;background:linear-gradient(90deg,transparent,var(--color),transparent);filter:blur(7px);animation:dailySkinAurora 2.6s ease-in-out calc(var(--i) * .25s) forwards}
+@keyframes dailySkinSnow{0%{opacity:0;transform:translate(0,0)}12%{opacity:.9}55%{opacity:.9;transform:translate(9px,170px)}100%{opacity:0;transform:translate(-5px,340px)}}
+@keyframes dailySkinSpark{0%{opacity:0;transform:rotate(var(--angle)) translateY(0)}15%{opacity:1}100%{opacity:0;transform:rotate(var(--angle)) translateY(-54px)}}
+@keyframes dailySkinAurora{0%{opacity:0;transform:translateX(-5%)}40%{opacity:.5}100%{opacity:0;transform:translateX(5%)}}
+@media (prefers-reduced-motion:reduce){.daily-skin-victory{display:none}.daily-skin-victory i{animation:none}}

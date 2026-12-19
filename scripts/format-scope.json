@@ -94,5 +94,8 @@
   "scripts/v2-recap-resume-browser-tests.mjs",
   "src/ui/notification-settings.js",
   "scripts/notification-settings-tests.mjs",
-  "scripts/v2-notification-settings-browser-tests.mjs"
+  "scripts/v2-notification-settings-browser-tests.mjs",
+  "src/ui/daily-skin.js",
+  "scripts/daily-skins-tests.mjs",
+  "scripts/daily-skins-browser-tests.mjs"
 ]

@@ -176,6 +176,8 @@ import {createSound} from "./sound.js";
 import {claimFirstWelcome,createFirstWelcome} from './first-welcome.js';
 
 import {civilDay, dailyPresentation, seasonalCopy, seasonalMessageKey} from '../campaign/seasonal-events.js';
+import {dailySkin, dailySkinPeriod} from '../campaign/daily-skins.js';
+import {applyDailySkinResult, playDailySkinVictory} from './daily-skin.js';
 import {createDailyGuestClient} from '../acquisition/daily-guest.js';
 import {ACCOUNT_LOCALE_FIELD,createTranslator} from './i18n.js';
 import {guidedConflictCopy} from './guided-conflict-copy.js';
@@ -2073,7 +2075,7 @@ const v2Shell=createV2Shell({document,t,onRankings:()=>openV2Rankings(),
 const v2Play=createV2Play({document,t,
  // Jouer V2: « Constellation · Quête x/y » from the quest view (the Défi du jour keeps its name).
  getHeading:()=>{
-  if(socialChallenge?.daily)return {title:t('daily.title'),kicker:t(socialChallenge.training?'v2.compTraining':'v2.compOfficial'),daily:true,date:dailyDate(socialChallenge.day)};
+  if(socialChallenge?.daily)return {title:t('daily.title'),kicker:t(socialChallenge.training?'v2.compTraining':'v2.compOfficial'),daily:true,date:dailyDate(socialChallenge.day),...dailySkinOf(socialChallenge.day)};
   if(socialChallenge)return null;
   const quest=canonicalActiveQuest??canonicalQuestForLegacy(levelIndex);if(!quest)return null;
   const view=readQuestView(quest,lumenProgress,(quest?canonicalConstellationQuests(quest.constellationId):[]),CONTENT_CONSTELLATIONS);
@@ -2995,6 +2997,20 @@ let dailyBannerTimer=null,dailyEntryRequest=0,dailyEntryTimer=null;
 // new collection): surface=daily + daily_action. Disabled collection stays off.
 function trackDaily(action,extra={}){return trackLumenEvent('app_opened',null,{surface:'daily',daily_action:action,...extra})}
 const dailyLocale=()=>localePreference?.locale??'fr';
+// #1353: the decor of an official day (weekly theme or day edition), cosmetic only. A
+// seasonal event keeps its own look (the Advent), and any failure means no decor.
+let dailySkinCache=null;
+function dailySkinOf(day){
+ const locale=dailyLocale(),key=day+'|'+locale;
+ if(dailySkinCache?.key===key)return dailySkinCache.value;
+ let value={skin:null,skinPeriod:''};
+ try{
+  const skin=dailyPresentation(day,locale).event?null:dailySkin(day);
+  if(skin)value={skin:{...skin,name:t(skin.nameKey)},skinPeriod:dailySkinPeriod(skin,locale)};
+ }catch{}
+ dailySkinCache={key,value};
+ return value;
+}
 const dailyDate=day=>formatDailyDate(day,dailyLocale());
 const dailyDuration=ms=>formatRemaining(ms,t);
 function dailyUrl(training=false,archive=null,catchup=null){const u=new URL(location.origin+location.pathname);u.searchParams.set('daily','1');if(training)u.searchParams.set('training','1');if(archive)u.searchParams.set('archive',archive);if(catchup)u.searchParams.set('catchup',catchup);u.searchParams.set('dailyScope','v2');return u.toString()}
@@ -3080,7 +3096,7 @@ async function openV2Daily(training=false,day=dailyQuestToday?.day,catchup=false
  if(socialChallenge?.daily)exitDailyMode();
  restoreCanonicalCampaignAttempt();init();ensureV2Competition().open({preserve:true});
 }
-function returnV2DailyResult({preserve=false}={}){
+function returnV2DailyResult({preserve=false,victory=false}={}){
  const day=socialChallenge?.daily?socialChallenge.day:null;
  if(socialChallenge?.daily&&!socialChallenge.training&&!socialChallenge.catchup)rememberDailyDone(socialChallenge.day);
  exitDailyMode();restoreCanonicalCampaignAttempt();init();refreshJourney();
@@ -3088,6 +3104,8 @@ function returnV2DailyResult({preserve=false}={}){
  suspendedV2Daily=null;
  ensureV2Competition().invalidate();
  ensureV2Competition().open({preserve,day:preserve?null:day});
+ // #1353: an official victory on a day with a decor gets its short animation over Défis.
+ if(victory&&day){dailySkinVictory?.clear();dailySkinVictory=playDailySkinVictory(document.getElementById('v2Competition'),dailySkinOf(day).skin,{document})}
 }
 async function enterDailyInPage(training=false,archive=null){
  if(dailyTransition)return;
@@ -3111,7 +3129,7 @@ function stripDailyUrl(){
 // campaign quest chosen from progress, the stored attempt left to restore().
 function exitDailyMode(){
  for(const id of ['dailyIntro','dailyResultModal','dailyWeekModal']){const el=document.getElementById(id);if(el)el.hidden=true}
- dailyCelebration?.clear();
+ dailyCelebration?.clear();dailySkinVictory?.clear();
  clearInterval(dailyBannerTimer);dailyBannerTimer=null;
  const banner=document.getElementById('dailyBanner');if(banner)banner.hidden=true;
  document.body.classList.remove('daily-mode');
@@ -3249,7 +3267,7 @@ function showDailyBoardTab(board,scope,track=true){
  document.getElementById('dailyBoardPanel').innerHTML=renderDailyBoard(board?.[scope],{scope,formatDuration,t});
  mountCompetitionList(document.getElementById('dailyBoardPanel'),{p_kind:'daily',p_day:board?.day||socialChallenge?.day,p_scope:scope});
 }
-let dailyCelebration=null;
+let dailyCelebration=null,dailySkinVictory=null;
 function showDailyResult({run=null,board=null,training=false,pending=false,official=null,offerReminders=false,discovery=false,victory=false,guestRun=null,guestPending=false}={}){
  if(!training&&(pending||['completed','abandoned'].includes(run?.status)))rememberDailyDone(run?.day||socialChallenge?.day);
  const modal=document.getElementById('dailyResultModal'),note=document.getElementById('dailyResultNote');
@@ -3258,6 +3276,8 @@ function showDailyResult({run=null,board=null,training=false,pending=false,offic
  const presentation=dailyPresentation(resultDay,dailyLocale());
  const adventGuest=discovery&&!!presentation.event&&(victory||guestPending||guestRun?.status==='completed');
  modal.classList.toggle('is-advent-guest',adventGuest);
+ const decor=dailySkinOf(resultDay),resultCard=modal.querySelector('.daily-card-theme');
+ applyDailySkinResult(resultCard,decor.skin,{document,period:decor.skinPeriod});
  document.getElementById('dailyResultTitle').textContent=t(discovery?'daily.discoveryVictory':training?'daily.trainingComplete':status==='abandoned'?'daily.abandoned':'daily.complete');
  document.getElementById('dailyResultTitle').title=status==='completed'?dailyPresentation(run?.day??socialChallenge?.day??seasonalDay,dailyLocale()).celebration:'';
  document.getElementById('dailyResultTime').textContent=status==='abandoned'?t('daily.unranked'):score!=null?formatDuration(score):'';
@@ -3313,8 +3333,10 @@ function showDailyResult({run=null,board=null,training=false,pending=false,offic
  if(victory){
   const season=dailyPresentation(run?.day??socialChallenge?.day??seasonalDay,dailyLocale()).event;
   const config=season?{...CELEBRATION_CONFIG,special:{extraParticles:12,palette:season.skin.celebrationColors}}:CELEBRATION_CONFIG;
-  dailyCelebration?.clear();dailyCelebration=createCelebration(modal.querySelector('.daily-card-theme'),{config});
+  dailyCelebration?.clear();dailyCelebration=createCelebration(resultCard,{config});
   dailyCelebration.start({level:2,special:season?.id});
+  // #1353: the decor adds its own short animation (none when animations are reduced).
+  dailySkinVictory?.clear();dailySkinVictory=playDailySkinVictory(resultCard,decor.skin,{document});
   victorySound();
  }
 }
@@ -3426,7 +3448,7 @@ async function finishDaily(status){
   return
  }
  const payload={day:socialChallenge.day,operationId:socialChallenge.operation_id,status,seconds,hint:uses.hint||0,verify:uses.verify||0,guided:uses.guided||0};
- try{await dailyClient.finish(payload);localStorage.removeItem(DAILY_PENDING_KEY);returnV2DailyResult()}
+ try{await dailyClient.finish(payload);localStorage.removeItem(DAILY_PENDING_KEY);returnV2DailyResult({victory:status==='completed'})}
  catch(e){
   if(/invalid_|operation_mismatch|run_not_found/.test(e?.message||'')){showRewardToast(dailyErrorMessage(e,t));showDailyResult({run:null,board:null,official,training:false});return}
   try{localStorage.setItem(DAILY_PENDING_KEY,JSON.stringify(payload))}catch{}

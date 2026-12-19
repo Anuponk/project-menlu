@@ -10,6 +10,8 @@
 // (attemptPause, attemptAbandon, tutorialHelp). Switching back to V1 restores each node
 // exactly where it was.
 
+import { applyDailySkinBanner } from './daily-skin.js';
+
 // #1101: the V1 label carries the quest line and, appended, its qualification status.
 export function questLabelParts(label) {
   if (!label) return { quest: '', status: '' };
@@ -228,6 +230,8 @@ export function createV2Play({ document, t, getHeading = () => null }) {
     const label = questLabelParts(journey.querySelector('.journey-quest-progress'));
     const model=getHeading();
     head.classList.toggle('is-daily',!!model?.daily);
+    // #1353: the decor of the day's challenge, in a layer that takes no room.
+    applyDailySkinBanner(head, model?.daily ? model.skin : null, { document, period: model?.skinPeriod ?? '' });
     const heading = playHeading({ heading:model, label, t });
     head.querySelector('.v2-play-clock-label').textContent = model?.daily ? heading.kicker : t('v2.playClock');
     head.querySelector('.v2-play-kicker').textContent = heading.kicker;
