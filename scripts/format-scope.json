@@ -91,5 +91,8 @@
   "scripts/qa-scenarios-browser-tests.mjs",
   "src/ui/daily-popups.js",
   "scripts/daily-popups-tests.mjs",
-  "scripts/v2-recap-resume-browser-tests.mjs"
+  "scripts/v2-recap-resume-browser-tests.mjs",
+  "src/ui/notification-settings.js",
+  "scripts/notification-settings-tests.mjs",
+  "scripts/v2-notification-settings-browser-tests.mjs"
 ]

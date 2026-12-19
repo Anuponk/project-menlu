@@ -52,7 +52,7 @@ export function createDailyPushClient({win,storage=win.localStorage,getOwner,rpc
  const workers=win.navigator.serviceWorker,scope=new URL(SCOPE_PATH,win.location.origin).href;
  const supported=!!(workers&&win.PushManager&&win.Notification&&win.crypto?.randomUUID);
  const permission=()=>supported?win.Notification.permission:'unsupported';
- let discovery=null,lastDeviceRefresh=null,workerChecked=false;
+ let discovery=null,lastDeviceRefresh=null,workerChecked=false,lastRestoreCheck=null;
  // #1034: nothing navigates inside the worker's scope, so the browser would keep an old
  // reminder worker for a long time. Ask for its update once per visit (one conditional
  // request); the new worker takes over by itself. Best effort.
@@ -63,6 +63,12 @@ export function createDailyPushClient({win,storage=win.localStorage,getOwner,rpc
  }
  const readDevice=()=>{
   try{return JSON.parse(storage.getItem(DEVICE_KEY))}catch{return null}
+ };
+ // #1349: this browser completed an enrolment for this account and the player did not
+ // remove it since (« Retirer cet appareil »). Only such a phone is ever repaired by itself.
+ const enrolledFor=owner=>{
+  const device=readDevice();
+  return !!owner&&device?.owner===owner&&typeof device.timezone==='string'&&!device.removed;
  };
  async function request(owner,action,args={}){
   if(!owner||owner!==getOwner())throw new Error('daily_push_account_changed');
@@ -105,6 +111,55 @@ export function createDailyPushClient({win,storage=win.localStorage,getOwner,rpc
    if(subscription)await subscription.unsubscribe();
   }
  }
+
+ // Subscribes this browser and records it for the account, once the permission is granted.
+ // One registration at a time: two interleaved ones could leave the server with an
+ // endpoint the browser has already replaced.
+ let registering=Promise.resolve(),restoring=null;
+ function register(owner,state,options){
+  const run=registering.then(()=>enrol(owner,state,options));
+  registering=run.catch(()=>{});
+  return run;
+ }
+ async function enrol(owner,state,{renew=false}={}){
+   let device=readDevice();
+   if(device?.owner!==owner){
+    if(device)await stopLocalDelivery();
+    if(owner!==getOwner())return false;
+    device={owner,id:win.crypto.randomUUID()};
+    storage.setItem(DEVICE_KEY,JSON.stringify(device));
+   }
+   const registration=await registrationForDevice();
+   const key=Uint8Array.from(win.atob(state.vapidPublicKey.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+   if(owner!==getOwner())return false;
+   const existing=await registration.pushManager.getSubscription();
+   if(existing&&(renew||existing.options?.applicationServerKey&&
+      !new Uint8Array(existing.options.applicationServerKey).every((value,index)=>value===key[index]))){
+    // This is the dedicated registration. The root worker's subscription is independent.
+    await existing.unsubscribe();
+   }
+   const subscription=await registration.pushManager.getSubscription()||
+    await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
+   const timezone=timeZone(),language=locale();
+   try{
+    const result=await request(owner,'enable',{
+     p_device_id:device.id,p_expected_revision:state.revision,p_confirm_daily:true,
+     p_timezone:timezone,p_locale:language,p_subscription:subscription.toJSON()
+    });
+    if(!result.dailyEnabled||!result.deviceRegistered)throw new Error('daily_push_not_enabled');
+    if(owner!==getOwner())throw new Error('daily_push_account_changed');
+    await setLocalDelivery(registration,true);
+    if(owner===getOwner()){
+     storage.setItem(DEVICE_KEY,JSON.stringify({owner,id:device.id,timezone,language,refreshedAt:now()}));
+     return true;
+    }
+    await stopLocalDelivery();
+    return false;
+   }catch(error){
+    await stopLocalDelivery().catch(()=>{});
+    throw error;
+   }
+ }
  return {
   supported,permission,
   async read({fresh=false}={}){
@@ -130,47 +185,44 @@ export function createDailyPushClient({win,storage=win.localStorage,getOwner,rpc
    if(!supported||!state?.available||state.owner!==owner||!state.vapidPublicKey)return false;
    // Called from the explicit click handler, before any asynchronous setup.
    if(await win.Notification.requestPermission()!=='granted'||owner!==getOwner())return false;
-   let device=readDevice();
-   if(device?.owner!==owner){
-    if(device)await stopLocalDelivery();
-    if(owner!==getOwner())return false;
-    device={owner,id:win.crypto.randomUUID()};
-    storage.setItem(DEVICE_KEY,JSON.stringify(device));
-   }
-   const registration=await registrationForDevice();
-   const key=Uint8Array.from(win.atob(state.vapidPublicKey.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
-   if(owner!==getOwner())return false;
-   const existing=await registration.pushManager.getSubscription();
-   if(existing?.options?.applicationServerKey&&
-      !new Uint8Array(existing.options.applicationServerKey).every((value,index)=>value===key[index])){
-    // This is the dedicated registration. The root worker's subscription is independent.
-    await existing.unsubscribe();
-   }
-   const subscription=await registration.pushManager.getSubscription()||
-    await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
-   const timezone=timeZone(),language=locale();
-   try{
-    const result=await request(owner,'enable',{
-     p_device_id:device.id,p_expected_revision:state.revision,p_confirm_daily:true,
-     p_timezone:timezone,p_locale:language,p_subscription:subscription.toJSON()
-    });
-    if(!result.dailyEnabled||!result.deviceRegistered)throw new Error('daily_push_not_enabled');
-    if(owner!==getOwner())throw new Error('daily_push_account_changed');
-    await setLocalDelivery(registration,true);
-    if(owner===getOwner()){
-     storage.setItem(DEVICE_KEY,JSON.stringify({...device,timezone,language,refreshedAt:now()}));
-     return true;
-    }
-    await stopLocalDelivery();
-    return false;
-   }catch(error){
-    await stopLocalDelivery().catch(()=>{});
-    throw error;
-   }
+   return register(owner,state);
+  },
+  enrolledHere(){return enrolledFor(getOwner())},
+  // #1349: the account's reminder is on and this phone was enrolled for it, but the server
+  // no longer knows it or the browser lost its subscription (sign-out, expired endpoint).
+  async deviceLost(state){
+   const owner=getOwner();
+   if(!supported||!owner||state?.owner!==owner||!state.available||!state.dailyEnabled||
+      permission()!=='granted'||!enrolledFor(owner))return false;
+   if(!state.deviceRegistered)return true;
+   return !await (await existingRegistration())?.pushManager.getSubscription();
+  },
+  // #1349: repairs this phone's registration: same device identifier, never a permission
+  // request (it must already be granted). The account's accord is neither asked again nor
+  // changed: the server keeps the date and the revision of an existing accord, and refuses
+  // a revision that moved (a reminder cut elsewhere is never switched back on from here).
+  async restoreDevice(state){
+   const owner=getOwner();
+   if(!supported||!owner||state?.owner!==owner||!state.available||!state.dailyEnabled||
+      !state.vapidPublicKey||permission()!=='granted'||!enrolledFor(owner))return false;
+   // An endpoint the server dropped may be dead for the provider: take a new one.
+   restoring??=register(owner,state,{renew:!state.deviceRegistered}).finally(()=>{restoring=null});
+   return restoring;
   },
   async refreshDevice(){
    const owner=getOwner(),device=readDevice(),timestamp=now();
    if(!owner||device?.owner!==owner||permission()!=='granted')return;
+   // #1349: an enrolled phone whose browser lost its subscription (sign-out, then the same
+   // account back) is repaired here, once per visit and at most once an hour: one read,
+   // and one registration only while the account's reminder is still on.
+   if(enrolledFor(owner)&&!device.off&&!await (await existingRegistration())?.pushManager.getSubscription()){
+    if(owner!==getOwner()||lastRestoreCheck?.owner===owner&&timestamp-lastRestoreCheck.at<DEVICE_RETRY_MS)return;
+    lastRestoreCheck={owner,at:timestamp};
+    const state=await this.read();
+    if(state&&!state.dailyEnabled&&readDevice()?.id===device.id)storage.setItem(DEVICE_KEY,JSON.stringify({...device,off:true}));
+    if(await this.deviceLost(state))await this.restoreDevice(state);
+    return;
+   }
    const timezone=timeZone(),language=locale();
    if(device.timezone===timezone&&device.language===language&&timestamp-device.refreshedAt<DEVICE_RENEWAL_MS)return;
    const key=[owner,device.id,timezone,language].join('/');
@@ -193,7 +245,10 @@ export function createDailyPushClient({win,storage=win.localStorage,getOwner,rpc
     p_expected_revision:state.revision,
     ...(device?.owner===owner?{p_device_id:device.id}:{})
    });
-   if(device?.owner===owner)await stopLocalDelivery();
+   if(device?.owner===owner){
+    storage.setItem(DEVICE_KEY,JSON.stringify({...device,off:true}));
+    await stopLocalDelivery();
+   }
   },
   // « Vérifier à nouveau »: an explicit click only. In the Android app the page asks
   // again; since 1.0.9 the app answers from Android's own switch. An older « blocked »
@@ -209,6 +264,7 @@ export function createDailyPushClient({win,storage=win.localStorage,getOwner,rpc
    const owner=getOwner(),device=readDevice();
    if(!owner||state?.owner!==owner||device?.owner!==owner)return false;
    await request(owner,'unlink',{p_device_id:device.id,p_expected_revision:state.revision});
+   storage.setItem(DEVICE_KEY,JSON.stringify({...device,removed:true}));
    await stopLocalDelivery().catch(()=>{});
    return true;
   },
@@ -231,9 +287,13 @@ export function createDailyPushClient({win,storage=win.localStorage,getOwner,rpc
   },
   // The signed-in account this client acts for (null for guests and QA).
   owner(){return getOwner()},
-  async ownerChanged(){
-   const device=readDevice();
-   if(device&&device.owner!==getOwner())await stopLocalDelivery();
+  // #1349: this phone stops receiving when another account is signed in here, or when
+  // its own account signed out. A page that merely acts for no account (QA session, a
+  // session not restored yet or whose refresh failed at start-up) leaves it untouched:
+  // it used to unsubscribe the browser, and the phone was then « not recognised ».
+  async ownerChanged({signedOut=false}={}){
+   const device=readDevice(),owner=getOwner();
+   if(device&&device.owner!==owner&&(owner||signedOut))await stopLocalDelivery();
   },
   dismissed(){
    try{return !!getOwner()&&storage.getItem(DISMISS_KEY+':'+getOwner())==='1'}catch{return false}
@@ -249,6 +309,22 @@ const HELP_KEYS={'android-app':'daily.pushHelpAndroidApp','android-browser':'dai
 const TEST_CHECKS_MS=[5000,15000];
 const testCopy=status=>status==='sent'?'daily.pushTestSent':status==='reserved'||status==='dispatching'?'daily.pushTestPending':
  status==='none'?'':'daily.pushTestFailed';
+
+// #1349: what the V2 Notifications screen shows. `account` is the account's choice, carried
+// by the one switch (« loading » and « failed » show neither a switch nor an invitation);
+// `phone` is this device's own state, shown as technical information with its action.
+export function reminderModel({owner,phase,state,permission,blocked=false,lost=false,enrolled=false}={}){
+ const account=!owner?'guest':state?(state.dailyEnabled?'on':state.available?'off':'closed'):phase==='failed'?'failed':'loading';
+ let phone='none';
+ if(account==='on'||account==='off'){
+  const reached=!!state.deviceRegistered&&permission==='granted'&&!lost;
+  if(permission==='unsupported')phone='unsupported';
+  else if(blocked)phone='blocked';
+  else if(account==='on'&&reached)phone='ready';
+  else if(account==='on'&&state.available)phone=permission!=='granted'?'allow':enrolled?'repair':'missing';
+ }
+ return {account,phone};
+}
 
 export function setupDailyPushSettings({client,document,t,context=()=>'desktop',setTimer=(fn,ms)=>setTimeout(fn,ms),
  canOpenSettings=()=>false,storage=null,openUrl=url=>{document.defaultView.location.href=url},now=Date.now}){
@@ -267,6 +343,28 @@ export function setupDailyPushSettings({client,document,t,context=()=>'desktop',
  const offerEnable=element('dailyPushOfferEnable'),later=element('dailyPushOfferLater');
  const status=element('dailyPushStatus'),offerStatus=element('dailyPushOfferStatus');
  let state=null,requestId=0,working=false,shown=false,testRun=0;
+ // #1349: « idle » until this account is read, then « loading », « ready » or « failed ».
+ // `lost`: this phone was enrolled, its registration is gone and could not be repaired.
+ // `restoredFor`: the one automatic repair of a visit. `notice`: the last action's own
+ // message. `watching`: the V2 screen is open.
+ let phase='idle',lost=false,restoredFor=null,notice='',watching=false;
+ const listeners=new Set();
+ const emit=()=>{for(const listener of listeners)try{listener()}catch{}};
+ const say=(text,target=status)=>{target.textContent=text;if(target===status){notice=text;emit()}};
+ const offerTitle=element('dailyPushOfferTitle'),offerText=element('dailyPushOfferText');
+ // A text that names the device is not a static label: the page-wide translation of
+ // `data-game-text` nodes (language change) would print it without its device.
+ const label=(node,key,params)=>{
+  if(!node)return;
+  const text=t(key,params);node.textContent=text;
+  if(!node.dataset)return;
+  if(text===t(key))node.dataset.gameText=key;else delete node.dataset.gameText;
+ };
+ // « ce téléphone » on a phone, « cet appareil » elsewhere.
+ const device=()=>t(context()==='desktop'?'notif.thisDevice':'notif.thisPhone');
+ const isBlocked=()=>client.permission()==='denied'||appRefused&&context()==='android-app';
+ const model=()=>reminderModel({owner:client.owner?.()??null,phase,state,permission:client.permission(),
+  blocked:isBlocked(),lost,enrolled:!!client.enrolledHere?.()});
  // while the morning recap holds the invitation band, « Plus tard » only hides it
  // for today (the recap is shown once a day) instead of the account-wide dismissal.
  let morning=null;
@@ -280,7 +378,7 @@ export function setupDailyPushSettings({client,document,t,context=()=>'desktop',
   if(!state)return 'unavailable';
   if(permission==='granted')appRefused=false;
   if(permission==='denied'||appRefused&&context()==='android-app')return 'blocked';
-  if(state.dailyEnabled&&state.deviceRegistered&&permission==='granted')return 'on';
+  if(state.dailyEnabled&&state.deviceRegistered&&permission==='granted'&&!lost)return 'on';
   if(!state.available)return 'unavailable';
   return state.dailyEnabled?'otherDevice':'off';
  }
@@ -303,24 +401,45 @@ export function setupDailyPushSettings({client,document,t,context=()=>'desktop',
   const copy=working?'daily.pushWorking':{unsupported:context()==='ios-browser'?'daily.pushUnsupportedIos':'daily.pushUnsupported',
    unavailable:'daily.pushUnavailable',blocked:'',on:'daily.pushOn',otherDevice:'daily.pushOtherDevice',off:'daily.pushOff'}[current];
   // The blocked panel carries its own title and help; no duplicate status line.
-  status.textContent=copy?t(copy):'';
+  status.textContent=copy?t(copy):'';notice='';
   if(!offer.hidden){
    const denied=client.permission()==='denied';
-   const done=!!(morning&&state?.dailyEnabled&&state.deviceRegistered&&client.permission()==='granted');
+   const done=!!(morning&&current==='on');
    offerAsk.hidden=denied||done;offerBlocked.hidden=!denied||done;if(done)later.hidden=true;offerHelp.textContent=t(helpKey());
    const directOffer=denied&&canOpenSettings();
    if(offerOpenSettings)offerOpenSettings.hidden=!directOffer;
    offerHowTo.hidden=directOffer;if(directOffer)offerHelp.hidden=true;
-   if(state?.dailyEnabled&&state.deviceRegistered&&client.permission()==='granted'&&!morning)offer.hidden=true;
+   if(current==='on'&&!morning)offer.hidden=true;
+   // #1349: the same words as the setting. An account whose reminder is already on is
+   // never invited to « activate a reminder »: only this phone is missing.
+   const phone=model().phone,pending=['allow','missing','repair'].includes(phone);
+   label(offerTitle,pending?{allow:'notif.phoneAllow',missing:'notif.phoneMissing',repair:'notif.phoneRepair'}[phone]:'daily.pushOfferTitle',{device:device()});
+   label(offerText,'daily.pushOfferText');if(offerText)offerText.hidden=pending;
+   label(offerEnable,pending?(phone==='allow'?'daily.pushOpenSettings':phone==='repair'?'notif.phoneRepairAction':'notif.phoneEnrol'):'daily.pushOfferEnable',{device:device()});
   }
+  emit();
  }
  async function refresh(options){
   const id=++requestId;
-  try{const next=await client.read(options);if(id===requestId)state=next}
-  catch{if(id===requestId)state=null}
-  if(id===requestId)render();
-  if(id===requestId)resumeAfterSettings();
-  return id===requestId;
+  if(!state&&phase!=='loading'){phase='loading';emit()}
+  let next=null,gone=false;
+  try{
+   next=await client.read(options);
+   // #1349: an enrolled phone whose registration was lost (sign-out, expired endpoint)
+   // is repaired before anything is shown or offered: once per account and per visit,
+   // never with a permission request. A failure leaves the manual action on screen.
+   if(next&&id===requestId&&(gone=!!await client.deviceLost?.(next))&&restoredFor!==next.owner){
+    restoredFor=next.owner;
+    if(await client.restoreDevice(next).catch(()=>false)){
+     next=await client.read({fresh:true})??{...next,deviceRegistered:true};
+     gone=!!await client.deviceLost(next);
+    }
+   }
+  }catch{next=null}
+  if(id!==requestId)return false;
+  state=next;lost=gone;phase=next?'ready':client.owner?.()?'failed':'idle';
+  render();resumeAfterSettings();
+  return true;
  }
  // Back from the system switch: the player's own tap on « Autoriser » (same account,
  // < 15 min) continues into enabling this device once; nothing else enrols a device.
@@ -333,7 +452,7 @@ export function setupDailyPushSettings({client,document,t,context=()=>'desktop',
   void (async()=>{
    // Back from the system switch: ask again so the browser re-reads it (#1034).
    if(client.permission()!=='granted')await client.recheck(context());
-   if(client.permission()!=='granted'){appRefused=true;render();status.textContent=t(stillBlockedCopy());return}
+   if(client.permission()!=='granted'){appRefused=true;render();say(t(stillBlockedCopy()));return}
    if(!(state.dailyEnabled&&state.deviceRegistered))void change('enable');
   })();
  }
@@ -365,13 +484,15 @@ export function setupDailyPushSettings({client,document,t,context=()=>'desktop',
   let message='';failureCode='';
   try{message=await task()??''}catch(error){message='daily.pushError';failureCode=String(error?.name||'Error')+': '+String(error?.message||'').slice(0,80)}
   working=false;await refresh({fresh:true});
-  if(message)target.textContent=t(message)+(failureCode?' ('+t('daily.pushCode',{code:failureCode})+')':'');
+  if(message)say(t(message)+(failureCode?' ('+t('daily.pushCode',{code:failureCode})+')':''),target);
  }
  function change(action,fromOffer=false){
   if(!state)return;
   return run(async()=>{
-   if(action==='enable'){
-    const changed=await client.enable(state);
+   if(action==='enable'||action==='repair'){
+    // #1349: « Réparer l'inscription » re-registers an already allowed phone without any
+    // permission request; every other enrolment starts from the player's tap as before.
+    const changed=action==='repair'&&await client.restoreDevice(state)||await client.enable(state);
     // The morning recap (V2) keeps its band and confirms in place; the V1 result hides it.
     if(changed&&fromOffer&&morning){offerAsk.hidden=true;later.hidden=true;return 'daily.pushOn'}
     if(changed&&fromOffer)offer.hidden=true;
@@ -387,11 +508,11 @@ export function setupDailyPushSettings({client,document,t,context=()=>'desktop',
  function followTest(owner,run,index=0){
   if(index>=TEST_CHECKS_MS.length)return;
   setTimer(async()=>{
-   if(run!==testRun||state?.owner!==owner||settings.hidden)return;
+   if(run!==testRun||state?.owner!==owner||settings.hidden&&!watching)return;
    let outcome;
    try{outcome=await client.testStatus(state)}catch{return}
    if(run!==testRun||state?.owner!==owner)return;
-   status.textContent=t(testCopy(outcome));
+   say(t(testCopy(outcome)));
    if(outcome==='reserved'||outcome==='dispatching')followTest(owner,run,index+1);
   },TEST_CHECKS_MS[index]);
  }
@@ -414,10 +535,10 @@ export function setupDailyPushSettings({client,document,t,context=()=>'desktop',
    return '';
   });
   if(state?.owner!==owner)return;
-  status.textContent=t(outcome==='Error'?'daily.pushError':testCopy(outcome));
+  say(t(outcome==='Error'?'daily.pushError':testCopy(outcome)));
   if(outcome==='reserved'||outcome==='dispatching')followTest(owner,current);
  };
- offerEnable.onclick=()=>change('enable',true);
+ offerEnable.onclick=()=>change(model().phone==='repair'?'repair':'enable',true);
  if(openSettings)openSettings.onclick=goToSettings;
  if(offerOpenSettings)offerOpenSettings.onclick=goToSettings;
  later.onclick=()=>{if(!morning)client.dismiss();offer.hidden=true};
@@ -425,12 +546,13 @@ export function setupDailyPushSettings({client,document,t,context=()=>'desktop',
   accountOpened(){void refresh()},
   refreshDevice(){void client.refreshDevice().catch(()=>{})},
   // Back from the system or browser settings: re-render what is on screen, no polling.
-  foreground(){if(settings.open||!offer.hidden)void refresh()},
+  foreground(){if(watching||settings.open||!offer.hidden)void refresh()},
   // The game relaunched from Android's notification settings: show the panel and
   // finish the player's own request once the account is known.
   returnFromSettings(android=null){
    resumePending=true;androidSwitch=android;
-   for(let node=settings;node;node=node.parentElement)if(node.tagName==='DETAILS')node.open=true;
+   // V1 shows its folding panel; in V2 the Notifications screen is already open (#1349).
+   if(!watching)for(let node=settings;node;node=node.parentElement)if(node.tagName==='DETAILS')node.open=true;
    void refresh({fresh:true});
   },
   // the V2 morning recap borrows the invitation band. It is offered when this
@@ -463,15 +585,42 @@ export function setupDailyPushSettings({client,document,t,context=()=>'desktop',
   // at launch, #1021) keeps the panel and re-reads it once if visible. Only a real
   // change of account resets it. A visible Mon espace re-reads after the reset, so
   // the section never stays hidden while the account still has access.
-  ownerChanged(){
-   const visible=settings.open||!settings.parentElement?.closest?.('[hidden]');
+  // #1349: `signedOut` is the auth layer's own SIGNED_OUT. Only then, or when another
+  // account is signed in here, does this phone stop receiving (client.ownerChanged).
+  ownerChanged({signedOut=false}={}){
+   const visible=watching||settings.open||!settings.parentElement?.closest?.('[hidden]');
    if(state?.owner&&state.owner===client.owner?.()){
     if(visible)void refresh({fresh:true});
     return;
    }
-   offer.hidden=true;state=null;shown=false;requestId++;testRun++;render();
-   void client.ownerChanged().catch(()=>{});
+   offer.hidden=true;state=null;shown=false;lost=false;phase='idle';restoredFor=null;requestId++;testRun++;render();
+   void client.ownerChanged({signedOut}).catch(()=>{});
    if(visible)void refresh();
+   // The same account back on its enrolled phone: its registration is checked at once
+   // (local checks first; a read only when the browser lost its subscription).
+   else if(client.owner?.())void client.refreshDevice().catch(()=>{});
   },
+  // #1349: the V2 Notifications screen (notification-settings.js) renders this model and
+  // drives these actions; the panel above stays the V1 presentation of the same state.
+  model(){
+   const current=model();
+   return {...current,working,notice,device:device(),helpKey:helpKey(),
+    direct:current.phone==='blocked'&&canOpenSettings(),
+    canTest:current.phone==='ready'&&!!state?.preview&&!!state?.available,
+    removable:current.account==='on'&&!!state?.deviceRegistered&&['ready','blocked'].includes(current.phone)};
+  },
+  onChange(listener){listeners.add(listener);return()=>listeners.delete(listener)},
+  // The screen is open: account events and returns to the foreground re-read it.
+  watch(on){watching=!!on;if(watching)void refresh()},
+  retry(){return refresh({fresh:true})},
+  // The one switch: the account's choice. Turning it on asks this phone's permission.
+  setReminder(on){return state&&!!state.dailyEnabled!==!!on?change(on?'enable':'disable'):undefined},
+  // « Autoriser », « Recevoir sur ce téléphone », « Réparer l'inscription »: this phone
+  // only. The account's accord exists already; the server leaves it as it is.
+  enrolPhone(){return state?.dailyEnabled?change(model().phone==='repair'?'repair':'enable'):undefined},
+  removePhone(){return state?.dailyEnabled?change('unlink'):undefined},
+  recheck(){return recheck.onclick()},
+  openSystemSettings(){return goToSettings()},
+  sendTest(){return test.onclick()},
  };
 }

@@ -2476,6 +2476,43 @@ html[data-ux="v2"] .my-space .my-space-language{gap:8px}
 html[data-ux="v2"] .my-space-language label{flex:0 0 auto}
 html[data-ux="v2"] .my-space-language select{flex:1 1 auto;min-width:0;max-width:none}
 html[data-ux="v2"] .my-space .my-space-sound{flex:0 0 auto;width:auto;margin-top:0}
+/* #1349 · V2 Notifications: one row in Préférences opens a dedicated screen inside Mon espace
+   (title, back). The V1 folding panels are not shown in V2. One switch per choice; this
+   device's own state sits in a framed block, as technical information. */
+html[data-ux="v2"] #dailyPushSettings,html[data-ux="v2"] #socialPushSettings{display:none!important}
+.my-space .my-space-link[hidden],.notif-screen [hidden]{display:none!important}
+.my-space .my-space-link::after{content:"";margin-left:auto;width:7px;height:7px;border-right:2px solid #7f94ad;border-bottom:2px solid #7f94ad;transform:rotate(-45deg)}
+.my-space.my-space-sub>:not(#notificationSettings){display:none!important}
+.notif-screen:not([hidden]){display:flex;flex-direction:column;gap:8px;color:#c9d8e8}
+.notif-head{display:flex;align-items:center;gap:10px;padding-bottom:8px;border-bottom:1px solid #1d3047}
+.notif-head h2{margin:0;color:#eafaff;font-size:16px;outline:0}
+.my-space .notif-head .social-hub-back{width:44px;margin:0;padding:0;font-size:20px}
+.notif-load{margin:10px 2px;font-size:13px;line-height:1.45}
+.notif-block:not([hidden]){display:flex;flex-direction:column;gap:6px;padding:2px 2px 8px}
+#notifFriends:not([hidden]){padding-top:6px;border-top:1px solid #1d3047}
+.notif-block h3{margin:6px 0 0;color:#9fb3c8;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.notif-row{display:flex;align-items:center;gap:12px;min-height:48px}
+.notif-label{display:flex;flex-direction:column;gap:2px;flex:1 1 auto;min-width:0}
+.notif-label strong{color:#eafaff;font-size:14px}
+.notif-label small,.notif-note{margin:0;color:#9fb3c8;font-size:12px;line-height:1.4}
+.notif-note:empty{display:none}
+.my-space .notif-switch{position:relative;flex:0 0 auto;width:50px;height:30px;margin:0;padding:0;border:1px solid #47607a;border-radius:999px;background:#0c1828;cursor:pointer}
+.notif-switch::before{content:"";position:absolute;inset:-8px}
+.notif-switch::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#7f94ad;transition:transform .15s,background .15s}
+.notif-switch[aria-checked="true"]{background:#1d6f86;border-color:#68e7ff}
+.notif-switch[aria-checked="true"]::after{transform:translateX(20px);background:#eafaff}
+.notif-switch:disabled{opacity:.5;cursor:default}
+.notif-switch:focus-visible{outline:3px solid #68e7ff;outline-offset:3px}
+.notif-phone:not([hidden]){display:flex;flex-direction:column;gap:6px;margin-top:4px;padding:10px 12px;border:1px solid #28415b;border-radius:12px;background:#0c1828}
+.notif-phone>strong{color:#9fb3c8;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.notif-phone p{margin:0;color:#dceaf6;font-size:13px;line-height:1.4}
+.notif-phone[data-state="ready"] #notifPhoneStatus{color:#8fe3b6}
+.my-space .notif-screen button:not(.notif-switch):not(.social-hub-back){min-height:40px;margin-top:2px}
+.my-space .notif-screen button.primary{background:linear-gradient(180deg,#9be8f4,#4fb9d3);border-color:transparent;color:#05202b;font-weight:800}
+.my-space .notif-screen button.notif-quiet{min-height:36px;background:none;border:0;box-shadow:none;color:#9fb3c8;font-weight:600;text-decoration:underline}
+.notif-item:not([hidden]){display:flex;flex-direction:column;gap:4px}
+.notif-item:not([hidden])~.notif-item:not([hidden]){padding-top:4px;border-top:1px solid #16263a}
+@media (prefers-reduced-motion:reduce){.notif-switch::after{transition:none}}
 /* #1101 · constellation rows: number 1–10 · best official time · personal place · badges. */
 html[data-ux="v2"] .v2-quest-row{grid-template-columns:1.6em auto minmax(0,1fr) auto}
 html[data-ux="v2"] .v2-quest-status{min-width:3.6em}

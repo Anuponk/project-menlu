@@ -32,6 +32,7 @@ export const nodeSuites=[
  'daily-push-ui-tests.mjs',
  'daily-push-dispatch-tests.mjs',
  'social-push-tests.mjs',
+ 'notification-settings-tests.mjs',
  'credits-tests.mjs',
  'adventure-access-tests.mjs',
  'qa-scenarios-tests.mjs',
