@@ -276,7 +276,8 @@ const buildStatus = { success: 'Réussi', failure: 'En échec', unavailable: 'So
 export const validSha = (value) => (typeof value === 'string' && SHA.test(value) ? value : null);
 
 // SHA check at publication: only two full 40-character SHAs can agree. The Web
-// SHA comes from build-info.json, the build SHA from the operator's reading.
+// SHA comes from build-info.json, the build SHA from the reading of the workflow
+// (cockpit-readings.yml), or from the operator's entry when that reading is missing.
 export function shaVerification(build, proof) {
   const web = validSha(build?.sha);
   const built = proof?.status === 'unavailable' ? null : validSha(proof?.sha);
@@ -348,7 +349,11 @@ export function renderReleases(data) {
       ),
       row(
         'Build GitHub · main',
-        'Relevé manuel Actions',
+        !b
+          ? 'Attendu : relevé automatique, une fois par jour et après chaque publication'
+          : b.origin === 'automatic'
+            ? 'Automatique · API GitHub · contrôles de main'
+            : 'Relevé manuel Actions',
         b?.version,
         validSha(b?.sha) ?? '—',
         b ? buildStatus[b.status] : 'Jamais relevé',

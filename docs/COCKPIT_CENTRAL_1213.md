@@ -157,7 +157,9 @@ logs et aucun appel GitHub ne part du navigateur.
   Les totaux sont faits par devise et par cycle, sans conversion.
 - **Versions :** la vue sépare quatre preuves. Le SHA Web public est lu dans
   `build-info.json`, sur la même origine, à l'ouverture de la vue. Le build
-  GitHub de `main` est relevé à la main : SHA complet, run et conclusion. Les
+  GitHub de `main` est relevé automatiquement (voir « Build GitHub de `main` »
+  plus bas) : SHA complet, run et conclusion ; la saisie à la main reste le
+  repli. Les
   versions Android déclarées par l'application viennent de #1192, sur sept
   jours et pour les comptes externes ; elles ne prouvent pas une distribution
   Play. Chaque piste Google Play est relevée depuis la Play Console : version,
@@ -221,6 +223,31 @@ plan Free (trois projets, dont le projet partagé Lumen–SoldeZen) :
   ce canal tant qu'aucun jeton personnel n'est fourni.
 - **Ligne jamais relevée.** La colonne « Origine et source » indique d'où le
   relevé est attendu : automatique, ou manuel avec la console à consulter.
+- **Build GitHub de `main` (19/12/2026).** Le même workflow relève la preuve de
+  build sans opérateur ni secret : une fois par jour, et à la fin de chaque
+  publication (`workflow_run` de « Deploy Lumen to o2switch »).
+  `node scripts/cockpit-readings-send.mjs --main-build` lit la tête de `main`,
+  puis les runs que GitHub a lancés pour le push de ce commit (SQL canonique,
+  matrice de réconciliation, cohérence documentaire). Tous terminés et réussis :
+  build réussi. Un seul terminé autrement : build en échec. Un run encore en
+  cours après quatre minutes d'attente : rien n'est envoyé, la preuve précédente
+  reste. Le run retenu est celui du SQL canonique, qui conditionne la
+  publication. La fonction `lumen-cockpit-readings` exige la même identité
+  prouvée ; le run lancé par une publication ne peut apporter que cette preuve,
+  jamais la durée des jobs. `lumen_cockpit_store_main_build_v1` (réservée au
+  service) écrit la preuve avec une remarque qui commence par « Automatique · » ;
+  la saisie de l'opérateur refuse ce début, donc une preuve tapée ne peut pas
+  se présenter comme automatique. Un relevé automatique ne remplace jamais un
+  relevé automatique plus récent (identifiant de run plus grand) : deux
+  publications rapprochées ne font pas reculer la preuve. La vérification
+  compare ensuite ce SHA à celui que le Web sert : « Écart » signale que le Web
+  ne sert pas encore, ou plus, la tête validée de `main`.
+- **Pistes Google Play : toujours manuelles.** Le dépôt publie sur la piste de
+  test fermé avec une identité de publication fédérée, liée à l'environnement
+  protégé « Android closed testing ». La réutiliser dans un relevé quotidien
+  élargirait l'usage d'une identité qui peut publier : non fait. Un relevé
+  automatique demande une identité Play en lecture seule, à créer par le
+  propriétaire.
 
 Une donnée absente, indisponible ou de plus de 24 heures reste grise ; elle ne
 vaut jamais zéro. La tendance ne compare que deux relevés de même unité, de

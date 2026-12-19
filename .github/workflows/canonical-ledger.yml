@@ -857,6 +857,14 @@ jobs:
             -f supabase/migrations/20261206150000_cockpit_capacity_versions_1217.sql \
             -f supabase/migrations/20261206150000_cockpit_capacity_versions_1217.sql \
             -f scripts/fixtures/cockpit-capacity-versions.sql
+      - name: Verify the automatic GitHub build proof of main (#1217)
+        env:
+          PGPASSWORD: isolated-test-only
+        run: |
+          psql -h localhost -U postgres -d cockpit_1217_test -v ON_ERROR_STOP=1 \
+            -f supabase/migrations/20261219100000_cockpit_release_proof_automatic_1217.sql \
+            -f supabase/migrations/20261219100000_cockpit_release_proof_automatic_1217.sql \
+            -f scripts/fixtures/cockpit-release-proof-automatic-1217.sql
       - name: Verify sourced capacity readings and the automatic database reading (#1217)
         env:
           PGPASSWORD: isolated-test-only

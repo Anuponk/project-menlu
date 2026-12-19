@@ -338,6 +338,35 @@ for (const copy of [
   'pas une preuve de distribution',
 ])
   assert.ok(html.includes(copy), copy);
+// Origin of the build proof (#1217): read by the workflow, typed by the operator, or
+// still expected; the typed entry stays available as the fallback.
+assert.match(html, /Relevé manuel Actions/);
+const automatic = {
+  ...ok,
+  origin: 'automatic',
+  run_id: 50450871287,
+  note: 'Automatique · API GitHub · 3 contrôles de main',
+};
+const read = renderReleases({ build: { version: '1.11.1+921', sha }, releases: { ...releases, proofs: [automatic] } });
+assert.match(read, /Automatique · API GitHub · contrôles de main/);
+assert.match(read, /3 contrôles de main/);
+assert.match(read, /Concordant · SHA Web = build GitHub réussi/);
+assert.match(read, /actions\/runs\/50450871287/);
+assert.ok(!read.includes('Relevé manuel Actions'));
+assert.ok(read.includes('data-value="github_build"'), 'the typed entry remains');
+const failed = renderReleases({
+  build: { sha },
+  releases: { ...releases, proofs: [{ ...automatic, status: 'failure', note: 'Automatique · API GitHub · 3 contrôles de main, 1 en échec' }] },
+});
+assert.match(failed, /Le Web sert une révision dont le build est en échec/);
+assert.match(failed, /1 en échec/);
+const behind = renderReleases({ build: { sha: 'b'.repeat(40) }, releases: { ...releases, proofs: [automatic] } });
+assert.match(behind, /Écart · le Web sert une autre révision que le build relevé/);
+const never = renderReleases({ build: { sha }, releases: { ...releases, proofs: [] } });
+assert.match(never, /Attendu : relevé automatique, une fois par jour et après chaque publication/);
+assert.match(never, /Non vérifiable · build GitHub non relevé/);
+assert.ok(!never.includes('Relevé manuel Actions'));
+
 const offline = renderReleases({ build: null, releases: null });
 assert.match(offline, /SHA Web public indisponible/);
 assert.match(offline, /Source des versions déclarées indisponible/);

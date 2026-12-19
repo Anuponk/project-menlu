@@ -2,8 +2,9 @@
 // No secret is shared with GitHub. The workflow proves who it is with the OIDC token
 // GitHub signs for that run; this module verifies the signature against GitHub's public
 // keys and accepts only the one workflow of this repository, on its main branch.
-// The only reading accepted is the job duration of a closed UTC day: informative, with
-// no ceiling. Nothing here reads a secret, a log or a player's data.
+// Two readings are accepted: the job duration of a closed UTC day (informative, with no
+// ceiling) and the result of the checks GitHub ran on one commit of main.
+// Nothing here reads a secret, a log or a player's data.
 const ISSUER='https://token.actions.githubusercontent.com';
 const DAY=/^\d{4}-\d{2}-\d{2}$/;
 const BEARER=/^Bearer ([A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)$/;
@@ -48,7 +49,22 @@ export function actionsJobsReading(body,now=Date.now()){
  return {day,minutes:Math.round(minutes*100)/100,runs,jobs};
 }
 
-export function cockpitReadingsHandler({configured,keys,audience,expected,events=['schedule','workflow_dispatch'],store,now=Date.now}){
+// The checks of one commit of main, all finished: a full SHA, the run that gates the
+// publication, and how many checks ran and failed. Success means none failed.
+const SHA=/^[0-9a-f]{40}$/;
+export function mainBuildReading(body){
+ const {kind,sha,run_id,status,checks,failed}=body??{};
+ if(kind!=='main_build'||typeof sha!=='string'||!SHA.test(sha))return null;
+ if(!Number.isSafeInteger(run_id)||run_id<=0)return null;
+ if(!Number.isInteger(checks)||checks<1||checks>50||!Number.isInteger(failed)||failed<0||failed>checks)return null;
+ if(status!=='success'&&status!=='failure'||(status==='success')!==(failed===0))return null;
+ return {sha,run_id,status,checks,failed};
+}
+
+// `buildEvents` adds the run started by the end of a publication: it only brings the
+// build proof, never the job duration.
+export function cockpitReadingsHandler({configured,keys,audience,expected,events=['schedule','workflow_dispatch'],
+ buildEvents=['schedule','workflow_dispatch','workflow_run'],store,storeBuild,now=Date.now}){
  return async request=>{
   if(request.method!=='POST')return reply(405,{status:'method_not_allowed'});
   if(!configured)return reply(503,{status:'unavailable'});
@@ -56,13 +72,24 @@ export function cockpitReadingsHandler({configured,keys,audience,expected,events
   if(!token)return reply(401,{status:'unauthorized'});
   let jwks;
   try{jwks=await keys()}catch{return reply(503,{status:'keys_unavailable'})}
-  if(!await verifyGithubOidc(token,{jwks,audience,expected,events,now:now()}))return reply(401,{status:'unauthorized'});
+  const claims=await verifyGithubOidc(token,{jwks,audience,expected,events:[...new Set([...events,...buildEvents])],now:now()});
+  if(!claims)return reply(401,{status:'unauthorized'});
   let body;
   try{
    const raw=await request.text();
    if(raw.length>2048)return reply(400,{status:'invalid_reading'});
    body=JSON.parse(raw);
   }catch{return reply(400,{status:'invalid_reading'})}
+  if(body?.kind==='main_build'){
+   if(!storeBuild||!buildEvents.includes(claims.event_name))return reply(401,{status:'unauthorized'});
+   const build=mainBuildReading(body);
+   if(!build)return reply(400,{status:'invalid_reading'});
+   let kept;
+   try{kept=await storeBuild(build)}catch{return reply(503,{status:'store_unavailable'})}
+   // A reading older than the one already stored is acknowledged, not written.
+   return reply(200,{status:kept===false?'superseded':'stored',sha:build.sha});
+  }
+  if(!events.includes(claims.event_name))return reply(401,{status:'unauthorized'});
   const reading=actionsJobsReading(body,now());
   if(!reading)return reply(400,{status:'invalid_reading'});
   try{await store(reading)}catch{return reply(503,{status:'store_unavailable'})}
