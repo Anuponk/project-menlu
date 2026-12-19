@@ -1,24 +1,32 @@
 name: Cockpit readings
-# #1217: one unattended reading a day for the cockpit, from the official GitHub REST API.
+# #1217: unattended readings for the cockpit, from the official GitHub REST API.
 # No repository secret is used. The run proves who it is with its OIDC token, which the
 # receiving function verifies; only this file, on main, is accepted there.
+# Once a day: the job duration of yesterday and the build proof of main.
+# At the end of each publication: the build proof only.
 on:
   schedule:
     - cron: '40 0 * * *'
   workflow_dispatch:
+  workflow_run:
+    workflows: ['Deploy Lumen to o2switch']
+    branches: [main]
+    types: [completed]
 
 permissions:
   contents: read
   actions: read
   id-token: write
 
+# A queued publication proof may replace an older queued one (the latest wins); it never
+# takes the place of the daily reading, which has its own group.
 concurrency:
-  group: cockpit-readings
+  group: cockpit-readings-${{ github.event_name == 'workflow_run' && 'publication' || 'daily' }}
   cancel-in-progress: false
 
 jobs:
   actions-jobs-duration:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && github.event_name != 'workflow_run'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -30,3 +38,17 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: node scripts/cockpit-readings-send.mjs
+
+  main-build-proof:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Read the checks of the head of main and send their result to the cockpit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/cockpit-readings-send.mjs --main-build

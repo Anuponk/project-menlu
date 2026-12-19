@@ -7,9 +7,18 @@ import { readFileSync } from 'node:fs';
 import {
   actionsJobsReading,
   cockpitReadingsHandler,
+  mainBuildReading,
   verifyGithubOidc,
 } from '../supabase/functions/_shared/lumen-cockpit-readings.js';
-import { AUDIENCE, RECEIVER, closedDay, readingBody, sendReading } from './cockpit-readings-send.mjs';
+import {
+  AUDIENCE,
+  RECEIVER,
+  closedDay,
+  mainBuildBody,
+  readingBody,
+  sendMainBuild,
+  sendReading,
+} from './cockpit-readings-send.mjs';
 import { readActionsUsage } from './actions-usage-reading.mjs';
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
@@ -212,12 +221,175 @@ assert.equal(usage.runs, 1);
 assert.equal(usage.jobMinutes, 3);
 assert.equal(usage.billedMinutes, 0);
 
+// --- Build proof of main (#1217, automatic) ---------------------------------------
+// Reading: a full SHA, the gating run, and counts that agree with the status.
+const head = 'c'.repeat(40);
+const build = { kind: 'main_build', sha: head, run_id: 50450871287, status: 'success', checks: 3, failed: 0 };
+assert.deepEqual(mainBuildReading(build), { sha: head, run_id: 50450871287, status: 'success', checks: 3, failed: 0 });
+assert.ok(mainBuildReading({ ...build, status: 'failure', failed: 1 }));
+for (const change of [
+  { sha: head.slice(0, 7) },
+  { sha: head.toUpperCase() },
+  { run_id: 0 },
+  { run_id: '12' },
+  { run_id: 2 ** 60 },
+  { status: 'cancelled' },
+  { status: 'success', failed: 1 },
+  { status: 'failure', failed: 0 },
+  { checks: 0 },
+  { checks: 51 },
+  { failed: 4 },
+  { failed: -1 },
+  { kind: 'actions_jobs' },
+])
+  assert.equal(mainBuildReading({ ...build, ...change }), null, JSON.stringify(change));
+assert.equal(mainBuildReading(null), null);
+
+// Receiver: the build proof needs the same proven identity. The run started by the end
+// of a publication may bring the build proof, never the job duration.
+const builds = [];
+let keepBuild = true;
+const both = cockpitReadingsHandler({
+  configured: true,
+  audience: AUDIENCE,
+  expected,
+  now: () => now,
+  keys: async () => jwks,
+  store: async (reading) => {
+    stored.push(reading);
+  },
+  storeBuild: async (reading) => {
+    builds.push(reading);
+    return keepBuild;
+  },
+});
+const post = (token, body) =>
+  both(
+    new Request('https://cockpit.example/', {
+      method: 'POST',
+      headers: token ? { Authorization: 'Bearer ' + token } : {},
+      body: JSON.stringify(body),
+    }),
+  );
+const afterPublication = sign({ ...claims, event_name: 'workflow_run' });
+stored.length = 0;
+assert.equal((await post(null, build)).status, 401);
+assert.equal((await post(sign({ ...claims, ref: 'refs/heads/feature' }), build)).status, 401);
+assert.equal((await post(sign({ ...claims, event_name: 'pull_request' }), build)).status, 401);
+assert.equal((await post(sign({ ...claims, event_name: 'push' }), build)).status, 401);
+assert.equal((await post(afterPublication, { ...build, sha: 'abc1234' })).status, 400);
+assert.equal((await post(afterPublication, good)).status, 401, 'no job duration from the publication run');
+assert.deepEqual([builds, stored], [[], []], 'nothing stored so far');
+for (const token of [afterPublication, sign(claims), sign({ ...claims, event_name: 'workflow_dispatch' })]) {
+  const answer = await post(token, build);
+  assert.equal(answer.status, 200);
+  assert.deepEqual(await answer.json(), { status: 'stored', sha: head });
+}
+assert.equal(builds.length, 3);
+assert.deepEqual(builds[0], { sha: head, run_id: 50450871287, status: 'success', checks: 3, failed: 0 });
+keepBuild = false;
+assert.deepEqual(await (await post(afterPublication, build)).json(), { status: 'superseded', sha: head });
+assert.equal((await post(sign(claims), good)).status, 200, 'the daily reading still goes through');
+assert.equal(stored.length, 1);
+// The former receiver (no build store) refuses the proof instead of losing it silently.
+assert.equal((await call(sign(claims), build)).status, 401);
+const brokenBuild = cockpitReadingsHandler({
+  configured: true,
+  audience: AUDIENCE,
+  expected,
+  now: () => now,
+  keys: async () => jwks,
+  store: async () => {},
+  storeBuild: async () => {
+    throw Error('rpc');
+  },
+});
+assert.equal(
+  (await brokenBuild(new Request('https://cockpit.example/', { method: 'POST', headers: { Authorization: 'Bearer ' + afterPublication }, body: JSON.stringify(build) }))).status,
+  503,
+);
+
+// Sender: the runs GitHub started for the push of that commit, all finished.
+const run = (id, path, conclusion = 'success', status = 'completed') => ({
+  id,
+  path: '.github/workflows/' + path,
+  head_sha: head,
+  event: 'push',
+  status,
+  conclusion,
+});
+const three = [run(30, 'docs-consistency.yml'), run(20, 'canonical-ledger.yml'), run(10, 'cloud-reconciliation-matrix.yml')];
+assert.deepEqual(mainBuildBody(head, three), { ...build, run_id: 20 });
+assert.deepEqual(mainBuildBody(head, [three[0], three[2]]), { ...build, run_id: 10, checks: 2 }, 'no gate: the first run');
+assert.deepEqual(
+  mainBuildBody(head, [three[0], run(20, 'canonical-ledger.yml', 'failure'), three[2]]),
+  { ...build, run_id: 20, status: 'failure', failed: 1 },
+);
+for (const conclusion of ['cancelled', 'timed_out', 'startup_failure', 'action_required'])
+  assert.equal(mainBuildBody(head, [three[0], run(20, 'canonical-ledger.yml', conclusion)]).status, 'failure', conclusion);
+assert.equal(mainBuildBody(head, [...three, run(40, 'x.yml', null, 'in_progress')]), null, 'still running: no result');
+assert.equal(mainBuildBody(head, [...three, run(40, 'x.yml', null, 'queued')]), null);
+assert.equal(mainBuildBody(head, []), null, 'no check ran: no result');
+assert.equal(mainBuildBody(head, [run(40, 'x.yml', 'skipped')]), null, 'a skipped run is not a check');
+assert.deepEqual(mainBuildBody(head, [...three, run(40, 'x.yml', 'skipped')]), { ...build, run_id: 20 });
+// Runs of another commit or of a pull request never count.
+assert.equal(mainBuildBody(head, [{ ...three[1], head_sha: 'd'.repeat(40) }, { ...three[0], event: 'pull_request' }]), null);
+assert.throws(() => mainBuildBody('abc1234', three), /invalid commit/);
+
+const github = (lists) => {
+  const seen = [];
+  let turn = 0;
+  const load = async (url, init = {}) => {
+    seen.push({ url, init });
+    if (url.startsWith('https://runtime.example/'))
+      return { ok: true, status: 200, json: async () => ({ value: 'signed.identity.token' }) };
+    if (url === 'https://api.github.com/repos/Anuponk/project-menlu/branches/main')
+      return { ok: true, status: 200, json: async () => ({ commit: { sha: head } }) };
+    if (url === `https://api.github.com/repos/Anuponk/project-menlu/actions/runs?head_sha=${head}&branch=main&event=push&per_page=100`) {
+      const list = lists[Math.min(turn++, lists.length - 1)];
+      return { ok: list !== 'down', status: list === 'down' ? 500 : 200, json: async () => ({ total_count: list.length, workflow_runs: list }) };
+    }
+    return { ok: url === RECEIVER, status: url === RECEIVER ? 200 : 404, json: async () => ({}) };
+  };
+  return { seen, load };
+};
+const pauses = [];
+const sleep = async (ms) => void pauses.push(ms);
+let hub = github([three]);
+assert.deepEqual(await sendMainBuild({ env, fetch: hub.load, sleep }), { ...build, run_id: 20 });
+const delivery = hub.seen.at(-1);
+assert.equal(delivery.url, RECEIVER);
+assert.equal(delivery.init.headers.Authorization, 'Bearer signed.identity.token');
+assert.deepEqual(JSON.parse(delivery.init.body), { ...build, run_id: 20 });
+assert.ok(!delivery.init.body.includes('run-token'), 'the token of the run is never sent to the cockpit');
+assert.equal(hub.seen[0].init.headers.Authorization, 'Bearer run-token');
+// Checks still running: it waits, then sends the finished result.
+hub = github([[...three, run(40, 'x.yml', null, 'in_progress')], three]);
+assert.deepEqual(await sendMainBuild({ env, fetch: hub.load, sleep }), { ...build, run_id: 20 });
+assert.deepEqual(pauses, [20000]);
+// Never finished within the wait: nothing is sent, the previous proof stays.
+pauses.length = 0;
+hub = github([[run(40, 'x.yml', null, 'in_progress')]]);
+assert.equal(await sendMainBuild({ env, fetch: hub.load, sleep, waitMs: 60000 }), null);
+assert.deepEqual(pauses, [20000, 20000, 20000]);
+assert.ok(!hub.seen.some((entry) => entry.url === RECEIVER), 'an unfinished build is never sent');
+// An unreadable API fails the reading: nothing is sent.
+hub = github(['down']);
+await assert.rejects(sendMainBuild({ env, fetch: hub.load, sleep }), /GitHub API 500/);
+assert.ok(!hub.seen.some((entry) => entry.url === RECEIVER));
+await assert.rejects(sendMainBuild({ env: { ...env, GH_TOKEN: '' }, fetch: hub.load, sleep }), /prove its identity/);
+
 // Wiring: no repository secret, the identity permission, main only; the receiver pins
 // the numeric ids and the workflow file the sender lives in.
 const workflow = read('../.github/workflows/cockpit-readings.yml');
 assert.ok(!/secrets\./.test(workflow), 'no repository secret');
 assert.match(workflow, /id-token: write/);
-assert.match(workflow, /if: github\.ref == 'refs\/heads\/main'/);
+assert.match(workflow, /if: github\.ref == 'refs\/heads\/main' && github\.event_name != 'workflow_run'/);
+assert.match(workflow, /workflow_run:\n    workflows: \['Deploy Lumen to o2switch'\]\n    branches: \[main\]\n    types: \[completed\]/);
+assert.match(workflow, /main-build-proof:\n    if: github\.ref == 'refs\/heads\/main'\n/);
+assert.match(workflow, /run: node scripts\/cockpit-readings-send\.mjs --main-build/);
+assert.equal(read('../.github/workflows/deploy-o2switch.yml').match(/^name: (.*)$/m)[1], 'Deploy Lumen to o2switch');
+assert.ok(!/pull_request/.test(workflow), 'never started by a pull request');
 assert.match(workflow, /GH_TOKEN: \$\{\{ github\.token \}\}/);
 const receiver = read('../supabase/functions/lumen-cockpit-readings/index.ts');
 assert.match(receiver, /repository_id:'1401296378',repository_owner_id:'17879760'/);
@@ -227,5 +399,10 @@ assert.ok(!/Deno\.env\.get\('(?!SUPABASE_URL|SUPABASE_SERVICE_ROLE_KEY)/.test(re
 const migration = read('../supabase/migrations/20261212160000_cockpit_capacity_sources_2_1217.sql').replace(/--.*$/gm, '');
 assert.ok(!/create\s+table|alter\s+table/.test(migration), 'functions only');
 assert.match(migration, /grant execute on function public\.lumen_cockpit_store_actions_jobs_v1\(date,numeric,integer,integer\) to service_role;/);
+
+const proofMigration = read('../supabase/migrations/20261219100000_cockpit_release_proof_automatic_1217.sql').replace(/--.*$/gm, '');
+assert.ok(!/create\s+table|alter\s+table|drop\s/.test(proofMigration), 'functions only');
+assert.match(proofMigration, /grant execute on function public\.lumen_cockpit_store_main_build_v1\(text,bigint,text,integer,integer\) to service_role;/);
+assert.ok(receiver.includes("rpc('lumen_cockpit_store_main_build_v1'"));
 
 console.log('cockpit-readings-tests passed');

@@ -39,7 +39,7 @@ const fixture = `(() => {
   ];
   const proofs = [
     { kind: 'github_build', channel: 'main', status: 'success', version: '1.11.1+921', sha: ${JSON.stringify(sha)},
-      run_id: 123456, read_at: asOf },
+      run_id: 123456, read_at: asOf, origin: 'automatic', note: 'Automatique · API GitHub · 3 contrôles de main' },
     { kind: 'play_track', channel: 'closed', status: 'available', version: '1.11.1', version_code: 921, read_at: asOf },
   ];
   const client = {
@@ -189,6 +189,9 @@ try {
   await results('Concordant');
   for (const copy of [
     'Build GitHub · main',
+    // #1217: the build proof says it was read by the workflow, not typed.
+    'Automatique · API GitHub · contrôles de main',
+    '3 contrôles de main',
     'Web servie',
     sha,
     'Test fermé',

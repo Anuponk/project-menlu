@@ -20,6 +20,11 @@ async function keys(){
 }
 
 type Reading={day:string;minutes:number;runs:number;jobs:number};
+type Build={sha:string;run_id:number;status:string;checks:number;failed:number};
+const rpc=(name:string,body:unknown)=>fetch(endpoint+'/rest/v1/rpc/'+name,{
+ method:'POST',headers:{apikey:serviceKey??'',Authorization:'Bearer '+serviceKey,'Content-Type':'application/json'},
+ body:JSON.stringify(body),signal:AbortSignal.timeout(5000)
+});
 
 Deno.serve(cockpitReadingsHandler({
  configured:!!(endpoint&&serviceKey),keys,
@@ -28,11 +33,15 @@ Deno.serve(cockpitReadingsHandler({
  expected:{repository_id:'1401296378',repository_owner_id:'17879760',repository:'Anuponk/project-menlu',
   ref:'refs/heads/main',workflow_ref:WORKFLOW,job_workflow_ref:WORKFLOW,runner_environment:'github-hosted'},
  store:async(reading:Reading)=>{
-  const response=await fetch(endpoint+'/rest/v1/rpc/lumen_cockpit_store_actions_jobs_v1',{
-   method:'POST',headers:{apikey:serviceKey??'',Authorization:'Bearer '+serviceKey,'Content-Type':'application/json'},
-   body:JSON.stringify({p_day:reading.day,p_minutes:reading.minutes,p_runs:reading.runs,p_jobs:reading.jobs}),
-   signal:AbortSignal.timeout(5000)
-  });
+  const response=await rpc('lumen_cockpit_store_actions_jobs_v1',
+   {p_day:reading.day,p_minutes:reading.minutes,p_runs:reading.runs,p_jobs:reading.jobs});
   if(!response.ok)throw new Error('cockpit_reading_rpc');
+ },
+ // The build proof of main: false when a more recent automatic proof is already stored.
+ storeBuild:async(build:Build)=>{
+  const response=await rpc('lumen_cockpit_store_main_build_v1',
+   {p_sha:build.sha,p_run_id:build.run_id,p_status:build.status,p_checks:build.checks,p_failed:build.failed});
+  if(!response.ok)throw new Error('cockpit_build_rpc');
+  return await response.json()!==false;
  }
 }));
