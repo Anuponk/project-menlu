@@ -3444,6 +3444,8 @@ html[data-ux="v2"] #v2PlayHead.is-daily>.v2-play-skin{position:absolute;inset:0;
 .daily-skin-period{font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#e4ecf5}
 .daily-skin-name{font-size:12px;font-weight:800;color:var(--daily-skin-accent)}
 @media (max-width:379px){.v2-play-skin .daily-skin-period{display:none}}
+.v2-play-skin.is-tight .daily-skin-period{display:none}
+.v2-play-skin.is-tighter .daily-skin-name{font-size:10.5px;letter-spacing:-.01em}
 .daily-theme .daily-card-theme[data-daily-skin]{border-color:var(--daily-skin-accent)}
 .daily-result-skin{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 2px;padding:5px 10px;border-radius:10px;background:linear-gradient(120deg,var(--daily-skin-from),var(--daily-skin-to))}
 .daily-result-skin .daily-skin-label{display:flex;flex-direction:column;align-items:flex-start;min-width:0;line-height:1.2;text-align:left}
