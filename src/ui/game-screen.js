@@ -7809,7 +7809,8 @@ function fillSavedPerformance(quest,model){
  setVictoryTime(model.time);
  const record=document.getElementById('skyRevealRecord');if(record){record.textContent=model.historicalTime||'';record.hidden=!record.textContent;record.classList.remove('personal-record-new')}
  renderVictoryRewards(model.slots);renderVictoryAttempt(null);
- const rankingExpected=!(qaActive||!lumenUser);
+ // #1294: a guest ranked under a temporary nickname reads the same list as an account.
+ const rankingExpected=!qaActive&&!!rankingContext().owner;
  document.getElementById('skyRevealPerformance')?.classList.toggle('victory-performance-ranked',rankingExpected);
  const rankTile=document.getElementById('skyRevealRank');if(rankTile){rankTile.hidden=!rankingExpected;rankTile.className='victory-rank victory-rank-pending';rankTile.textContent=rankingExpected?t('ranking.shortLoading'):''}
  victoryFacts={questId:quest.id,review:true,newRecord:false,remarkableBadges:false,constellationCompleted:false};

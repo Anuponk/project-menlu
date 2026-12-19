@@ -4,7 +4,7 @@
 // run under the guest's id, never through the account client.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {connectBrowser,navigateAndWait,playFromSky} from './cdp-client.mjs';
+import {connectBrowser,navigateAndWait,openV2Quest,playFromSky} from './cdp-client.mjs';
 import {canonicalQuestList} from '../src/campaign/canonical-quests.js';
 import {currentCatalogueOrigin} from '../src/campaign/catalogue-origin.js';
 
@@ -16,11 +16,14 @@ const quest=canonicalQuestList().find(q=>q.ordinal===3&&q.legacyIndex!==null);
 assert.ok(quest,'a discovery quest playable as a guest');
 const progress={catalogueOrigin:currentCatalogueOrigin,solved:{0:1,1:1},historyBackup:{0:1,1:1},badges:{},stars:{},performances:{},noHint:{},
  daily:{dates:{},rewards:{}},challenges:{},xp:20,skyScore:2,skyHistoryVersion:4,shards:3};
+// The simulated Supabase alone (kept across a reload) and the fresh device around it.
 const fixture=(open,signInDelay=0)=>`
 localStorage.clear();localStorage.setItem('lumenSound','off');localStorage.setItem('lumenPushChoice','off');localStorage.setItem('lumen.locale','fr');
 localStorage.setItem('lumenWelcomeDayV1',new Date().toLocaleDateString('en-CA'));
 for(const k of ['lumenTutorialSeen','lumenTutorialCompletedV1','lumenSkyTourSeen'])localStorage.setItem(k,'1');
 localStorage.setItem('lumenProgressV1',${JSON.stringify(JSON.stringify(progress))});
+${server(open,signInDelay)}`;
+const server=(open,signInDelay=0)=>`
 window.__clients=[];window.__guestCalls=[];window.__mainCalls=[];window.__anonymousSignIns=0;
 window.__guestServer={profile:null,receipts:new Map(),runs:new Map()};
 const make=(url,key,options)=>{
@@ -53,6 +56,9 @@ const make=(url,key,options)=>{
    if(name==='lumen_get_legacy_command')return {data:server.receipts.get(args.p_operation_id)??null,error:null};
    if(name==='lumen_ranking_begin'){server.runs.set(args.p_operation_id,args);return {data:{eligible:true},error:null}}
    if(name==='lumen_ranking_finish')return {data:server.receipts.has(args.p_operation_id)?{status:'confirmed',improved:true}:{status:'pending'},error:null};
+   // #1294: the reopened quest reads its general list; the guest sits outside the podium.
+   if(name==='lumen_competition_ranking'){const row=place=>({position:place,place,nickname:place===5?'Gardien-4821':'Joueur '+place,score:place*30,mine:place===5});
+    return {data:{scoringVersion:2,participating:true,participants:8,realParticipants:8,top:[1,2,3].map(row),rows:Array.from({length:8},(_,i)=>row(i+1)),more:false,personal:{position:5,place:5,score:150}},error:null}}
    if(name==='lumen_ranking_board')return {data:{participating:true,realParticipants:2,top:[{place:1,position:1,nickname:'Gardien-4821',score:40,mine:true},{place:2,position:2,nickname:'Lyra',score:55,mine:false}],personal:{place:1,position:1,nickname:'Gardien-4821',score:40,mine:true}},error:null};
    return {data:null,error:{code:'PGRST202'},status:404};
   }};
@@ -60,6 +66,33 @@ const make=(url,key,options)=>{
 const mocked={createClient:make};
 Object.defineProperty(window,'supabase',{configurable:true,get:()=>mocked,set:()=>{}});
 `;
+// #1294 (recette du 19/12, KO): the same quest reopened from « Mon ciel » showed no list
+// for a guest. Leaves the result screen, reopens the quest, reads what the review shows.
+async function reopenedBoard(label){
+ await evaluate(`(()=>{const o=document.getElementById('skyReveal');if(o&&!o.hidden)document.getElementById('skyRevealSky')?.click();
+  for(const id of ['successModal']){const m=document.getElementById(id);if(m&&!m.hidden)m.querySelector('[data-close],.success-close')?.click()}})()`);
+ await until('!!window.lumenDiagnostics?.uxArrived?.()',label+': back on the sky');
+ assert.equal(await openV2Quest(evaluate,{constellationId:quest.constellationId,questId:quest.id}),'ok',label+': the quest row opens');
+ await until(`document.getElementById('skyReveal')?.classList.contains('quest-review')`,label+': the quest review opens');
+ try{await until(`document.querySelector('#skyRevealPodium .ranking')?.dataset.state==='ready'`,label+': the list is ready')}catch(error){
+  const seen=await evaluate(`({podium:document.getElementById('skyRevealPodium')?.innerHTML.slice(0,200)??null,rank:document.getElementById('skyRevealRank')?.hidden})`);
+  throw Error(label+': the reopened quest shows no ranking list for the guest '+JSON.stringify(seen),{cause:error})}
+ return evaluate(`(()=>{const rows=[...document.querySelectorAll('#skyRevealPodium .v2-competition-board li, #skyRevealPodium .v2-competition-board .ranking-row')].filter(e=>e.getClientRects().length);
+  const rank=document.getElementById('skyRevealRank');
+  return {rows:rows.length,mine:rows.filter(e=>/mine|self|me\b/.test(e.className)||e.getAttribute('aria-current')).map(e=>e.textContent.replace(/\s+/g,' ').trim()),
+   rank:rank&&!rank.hidden?rank.textContent.trim():null,
+   guestCalls:window.__guestCalls.filter(c=>c.name==='lumen_competition_ranking').length,
+   mainCalls:window.__mainCalls.filter(n=>n==='lumen_competition_ranking').length}})()`);
+}
+function assertReopenedBoard(board,label){
+ assert.ok(board.rows>=5,label+': the list is shown, got '+board.rows+' rows');
+ assert.equal(board.mine.length,1,label+': the guest row is marked as theirs '+JSON.stringify(board.mine));
+ assert.match(board.mine[0],/Gardien-4821/,label+': under the temporary nickname');
+ assert.match(board.mine[0],/5/,label+': with the guest rank outside the podium');
+ assert.match(board.rank??'',/5/,label+': the rank tile shows the place, got '+board.rank);
+ assert.ok(board.guestCalls>=1,label+': read through the guest session');
+ assert.equal(board.mainCalls,0,label+': never through the account client');
+}
 // signInDelay: the guest session opens only after the win (slow network, quick solve).
 async function winAsGuest(open,{signInDelay=0}={}){
  const {identifier}=await send('Page.addScriptToEvaluateOnNewDocument',{source:fixture(open,signInDelay)});
@@ -132,6 +165,14 @@ try{
  // The result screen itself announces the record: the time was official at the win, not patched later.
  const announced=await evaluate(`(()=>{const e=document.getElementById('successRecord');return {hidden:e.hidden,text:e.textContent}})()`);
  assert.equal(announced.hidden,false,'the result screen shows the official record');assert.match(announced.text,/\d/);
+ // #1294: the same quest reopened from « Mon ciel », in the same visit then after a reload.
+ assertReopenedBoard(await reopenedBoard('same visit'),'same visit');
+ {const {identifier}=await send('Page.addScriptToEvaluateOnNewDocument',{source:server(true)});
+  await navigateAndWait({send,evaluate},'Page.reload',{});
+  await send('Page.removeScriptToEvaluateOnNewDocument',{identifier});
+  // Straight to « Mon ciel »: no new quest starts, so nothing else reopens the guest session.
+  await until('!!window.lumenDiagnostics?.uxArrived?.()');
+  assertReopenedBoard(await reopenedBoard('after a reload'),'after a reload');}
 
  // The same when the session opens only after the win.
  await winAsGuest(true,{signInDelay:1500});
@@ -140,7 +181,7 @@ try{
  const late=await evaluate(`({calls:window.__guestCalls,signIns:window.__anonymousSignIns})`);
  assert.equal(late.signIns,1);
  assertOfficialTime(late.calls,await kept(),'session after the win');
- const results=[{closedSwitch:true,separateSession:true,emptyShadowProfile:true,receiptThenRanking:true,ticket:true,officialTime:true,officialTimeLateSession:true}];
+ const results=[{closedSwitch:true,separateSession:true,emptyShadowProfile:true,receiptThenRanking:true,ticket:true,officialTime:true,officialTimeLateSession:true,reopenedQuestBoard:true,reopenedAfterReload:true}];
  assert.deepEqual(errors,[]);
  if(process.argv[2])fs.writeFileSync(process.argv[2],JSON.stringify({results,physicalDevice:false},null,2));
  console.log(JSON.stringify(results));
