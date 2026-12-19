@@ -33,6 +33,9 @@ const DECORS = [
   ['2027-01-01', 'new-year', 'fireworks'],
   ['2027-01-04', 'frosted-sky', 'snow'],
   ['2027-01-11', 'northern-lights', 'aurora'],
+  // The yearly calendar: a mid-year week (moon and bats) and the Veillée after Christmas.
+  ['2027-10-27', 'halloween-moon', 'stardust'],
+  ['2027-12-26', 'christmas-eve', 'snow'],
 ];
 // What a decor may never change: the day is the only difference between two attempts.
 const untouched = (journey) => ({
@@ -161,6 +164,30 @@ try {
   assert.deepEqual(advent.screen.boxes, plain[360].boxes);
   results.push({ advent: 'unchanged on 24 December' });
 
+  // From 2027 the Advent comes back every year: its title and look stay, and the decor of
+  // the week dresses the game bar only (no result line, no Défis chip, no extra victory).
+  const advent2027 = await officialDailyJourney(cdp, BASE, { day: '2027-12-08' });
+  assert.deepEqual(
+    [
+      advent2027.screen.decor,
+      advent2027.screen.name,
+      advent2027.screen.seasonal,
+      advent2027.screen.title,
+      advent2027.result.decor,
+      advent2027.result.chip,
+      advent2027.result.victory,
+    ],
+    ['star-garland', 'Guirlande d’étoiles', 'winter-stars', 'Défi de l’Avent', null, null, null],
+  );
+  assert.deepEqual([advent2027.screen.apart, advent2027.screen.inside], [true, true]);
+  assert.deepEqual(
+    { ...untouched(advent2027), title: plain[360].title, seasonal: plain[360].seasonal },
+    plain[360],
+    'Advent 2027: grid, screen and attempt identical with the week decor',
+  );
+  assert.equal(advent2027.attempt[1].args.p_day, '2027-12-08');
+  results.push({ advent2027: 'Advent title and look, week decor in the bar only' });
+
   // Reduced animations: the fixed decor, no animation.
   const calm = await officialDailyJourney(cdp, BASE, { day: '2027-01-01', reducedMotion: true });
   assert.deepEqual(
@@ -245,6 +272,8 @@ try {
     '2027-01-04',
     '2027-01-11',
     '2027-01-18',
+    '2027-12-24',
+    '2028-01-02',
   ]) {
     await studio(day);
     const seen = await inFrame(
@@ -267,7 +296,9 @@ try {
     'last-snowflakes',
     'frosted-sky',
     'northern-lights',
-    null,
+    'star-shower',
+    'christmas-eve',
+    'last-snowflakes',
   ]);
   results.push({ studioCalendar: calendar });
 

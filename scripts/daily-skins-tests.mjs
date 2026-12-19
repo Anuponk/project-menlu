@@ -7,11 +7,15 @@ import {
   DAILY_SKINS,
   DAILY_SKIN_DAYS,
   DAILY_SKIN_WEEKS,
+  DAILY_SKIN_YEAR,
   dailySkin,
   dailySkinPeriod,
+  isoWeek,
   mondayOf,
 } from '../src/campaign/daily-skins.js';
 import {
+  ADVENT_YEARS,
+  SEASONAL_EVENTS,
   civilDay,
   dailyPresentation,
   eventForDay,
@@ -53,10 +57,14 @@ test('#1353 calendar: 24 → 25 → 26 → 28 December, 31 December → 1 → 2 
     '2027-01-10': 'frosted-sky',
     '2027-01-11': 'northern-lights',
     '2027-01-17': 'northern-lights',
-    '2027-01-18': null, // not drawn yet: the challenge is shown as usual
-    '2027-12-24': null,
+    '2027-01-18': 'star-shower', // S03: the yearly calendar goes on
+    '2027-12-24': 'christmas-eve', // the Advent's last day, its week decor in the game bar
     '2027-12-25': 'christmas',
-    '2027-12-26': null,
+    '2027-12-26': 'christmas-eve',
+    '2027-12-27': 'last-glimmers',
+    '2028-01-01': 'new-year',
+    '2028-01-02': 'last-snowflakes',
+    '2028-01-03': 'frosted-sky',
   };
   for (const [day, skin] of Object.entries(expected)) assert.equal(id(day), skin, day);
   assert.equal(eventForDay('2026-12-24')?.id, 'advent-2026');
@@ -121,7 +129,7 @@ test('#1353 a missing or broken decor never throws: the challenge is shown as us
 });
 
 test('#1353 catalogue: Mondays, no duplicate, known decors, three languages, drawn motifs', () => {
-  const kinds = new Set(['snow', 'fireworks', 'aurora']);
+  const kinds = new Set(['snow', 'fireworks', 'aurora', 'stardust']);
   for (const [name, skin] of Object.entries(DAILY_SKINS)) {
     for (const catalogue of [fr, en, es]) {
       const label = catalogue[skin.nameKey];
@@ -149,14 +157,35 @@ test('#1353 catalogue: Mondays, no duplicate, known decors, three languages, dra
   }
   assert.equal(new Set(DAILY_SKIN_WEEKS.map((week) => week.monday)).size, DAILY_SKIN_WEEKS.length);
   assert.equal(new Set(DAILY_SKIN_DAYS.map((entry) => entry.day)).size, DAILY_SKIN_DAYS.length);
-  // First batch of the ticket: Christmas, New Year, Ciel givré, Aurore boréale (+ Derniers flocons).
-  assert.deepEqual(Object.keys(DAILY_SKINS).sort(), [
-    'christmas',
-    'frosted-sky',
-    'last-snowflakes',
-    'new-year',
-    'northern-lights',
+  // The 52 weeks of the calendar (S01–S52), Christmas, New Year and Derniers flocons.
+  const year = [
+    ...DAILY_SKIN_YEAR.weeks,
+    ...DAILY_SKIN_YEAR.december,
+    DAILY_SKIN_YEAR.afterChristmas,
+  ];
+  assert.equal(year.length, 52);
+  assert.equal(new Set(year).size, 52, 'one theme a week, never twice');
+  assert.deepEqual(
+    Object.keys(DAILY_SKINS).sort(),
+    [...year, 'christmas', 'new-year', 'last-snowflakes'].sort(),
+  );
+  assert.equal(DAILY_SKIN_YEAR.newYear, 'last-snowflakes');
+  assert.deepEqual(DAILY_SKIN_YEAR.days, { '12-25': 'christmas', '01-01': 'new-year' });
+  assert.deepEqual(
+    [DAILY_SKIN_YEAR.weeks[0], DAILY_SKIN_YEAR.weeks[1], DAILY_SKIN_YEAR.weeks[42]],
+    ['frosted-sky', 'northern-lights', 'halloween-moon'],
+  );
+  assert.deepEqual(DAILY_SKIN_YEAR.december, [
+    'advent-glow',
+    'star-garland',
+    'midnight-snow',
+    'christmas-eve',
   ]);
+  // Every name is a distinct key, in the three catalogues.
+  const keys = Object.values(DAILY_SKINS).map((skin) => skin.nameKey);
+  assert.equal(new Set(keys).size, keys.length);
+  for (const catalogue of [fr, en, es])
+    assert.equal(new Set(keys.map((key) => catalogue[key])).size, keys.length);
   for (const motif of Object.values(DAILY_SKIN_MOTIFS)) {
     assert.match(motif, /^<svg viewBox="0 0 48 48"[^>]* aria-hidden="true">/);
     assert.doesNotMatch(motif, /href|url\(|<image|<script|NaN/);
@@ -164,8 +193,152 @@ test('#1353 catalogue: Mondays, no duplicate, known decors, three languages, dra
   assert.ok(
     Object.isFrozen(DAILY_SKINS) &&
       Object.isFrozen(DAILY_SKIN_WEEKS) &&
-      Object.isFrozen(DAILY_SKIN_DAYS),
+      Object.isFrozen(DAILY_SKIN_DAYS) &&
+      Object.isFrozen(DAILY_SKIN_YEAR) &&
+      Object.isFrozen(DAILY_SKIN_YEAR.weeks),
   );
+});
+
+const DAY_MS = 864e5;
+const next = (day, days = 1) =>
+  new Date(Date.parse(day + 'T12:00:00Z') + days * DAY_MS).toISOString().slice(0, 10);
+const everyDay = function* (from, to) {
+  for (let day = from; day <= to; day = next(day)) yield day;
+};
+
+test('#1353 every year until 2036: a decor every day, the Advent, Christmas, New Year, then S01 again', () => {
+  // The official calendar of grids reaches the end of 2036: no day without a challenge.
+  const schedule = JSON.parse(fs.readFileSync('content/generated/daily-schedule.json', 'utf8'));
+  assert.ok(schedule.days.at(-1).day >= '2036-12-31', schedule.days.at(-1).day);
+  assert.deepEqual([ADVENT_YEARS.first, ADVENT_YEARS.last], [2026, 2036]);
+  for (const day of everyDay(DAILY_SKIN_YEAR.from, '2036-12-31')) {
+    const skin = dailySkin(day);
+    assert.ok(skin, day + ' has a decor');
+    const [month, date] = [day.slice(5, 7), day.slice(8)];
+    const week = isoWeek(day);
+    if (month === '12' && date === '25') assert.equal(skin.id, 'christmas', day);
+    else if (month === '01' && date === '01') assert.equal(skin.id, 'new-year', day);
+    else if (month === '12' && date > '25') {
+      // The week of the 24th goes on (Veillée de Noël), then « Dernières lueurs ».
+      const veillee = mondayOf(day) === mondayOf(day.slice(0, 4) + '-12-24');
+      assert.equal(skin.id, veillee ? 'christmas-eve' : 'last-glimmers', day);
+    } else if (month === '01' && day < mondayOf(day.slice(0, 4) + '-01-04'))
+      assert.equal(skin.id, 'last-snowflakes', day);
+    else if (week <= 47) assert.equal(skin.id, DAILY_SKIN_YEAR.weeks[week - 1], day + ' S' + week);
+    // From S48: the four December weeks that end with the week of the 24th; a week
+    // before them keeps « Premier givre ».
+    else {
+      const offset = Math.round(
+        (Date.parse(mondayOf(day)) - Date.parse(mondayOf(day.slice(0, 4) + '-12-24'))) /
+          (7 * DAY_MS),
+      );
+      assert.equal(skin.id, DAILY_SKIN_YEAR.december[3 + offset] ?? 'first-frost', day);
+    }
+    // Day editions last a day; a week decor stays inside its week, the same every day.
+    if (skin.kind === 'day') assert.deepEqual([skin.start, skin.end], [day, day]);
+    else {
+      assert.ok(skin.start <= day && day <= skin.end, day);
+      assert.equal(mondayOf(skin.start), mondayOf(day), day);
+      assert.equal(mondayOf(skin.end), mondayOf(day), day);
+      for (const other of everyDay(skin.start, skin.end)) {
+        const decor = dailySkin(other);
+        assert.ok(decor.kind === 'day' || decor.id === skin.id, other);
+        if (decor.kind === 'week')
+          assert.deepEqual([decor.start, decor.end], [skin.start, skin.end]);
+      }
+      assert.equal(dailySkin(skin.start).id, skin.id, 'never starts on a day edition');
+    }
+  }
+  for (let year = 2027; year <= 2036; year++) {
+    const days = [...everyDay(year + '-01-01', year + '-12-31')];
+    const seen = new Set(days.map((day) => dailySkin(day).id));
+    // The whole calendar every year: 52 weeks, Christmas, New Year (and S01 after them).
+    for (const id of [
+      ...DAILY_SKIN_YEAR.weeks,
+      ...DAILY_SKIN_YEAR.december,
+      'christmas',
+      'new-year',
+      'last-glimmers',
+    ])
+      assert.ok(seen.has(id), year + ' ' + id);
+    // The Advent comes back: 1–24 December, its own campaign, the four December themes.
+    const event = SEASONAL_EVENTS.find((entry) => entry.id === 'advent-' + year);
+    assert.deepEqual(
+      [event?.start, event?.end, event?.marketing.campaign],
+      [year + '-12-01', year + '-12-25', 'avent_' + year],
+    );
+    assert.equal(eventForDay(year + '-11-30'), null);
+    assert.equal(eventForDay(year + '-12-25'), null);
+    assert.equal(dailyPresentation(year + '-12-24', 'fr').dayLabel, 'Jour 24/24');
+    for (const day of everyDay(year + '-12-01', year + '-12-24')) {
+      assert.equal(eventForDay(day)?.id, 'advent-' + year, day);
+      assert.ok(
+        [...DAILY_SKIN_YEAR.december, 'first-frost'].includes(dailySkin(day).id),
+        day + ' ' + dailySkin(day).id,
+      );
+    }
+    assert.equal(dailySkin(year + '-12-24').id, 'christmas-eve');
+    // And the first ISO Monday of the next year starts again with Ciel givré.
+    // (from 2 January: ISO week 1 may start on 31 December or on New Year's Day).
+    let first = mondayOf(year + 1 + '-01-04');
+    while (first < year + 1 + '-01-02') first = next(first);
+    assert.equal(dailySkin(first).id, 'frosted-sky', first);
+  }
+  // The first winter keeps its hand-written days; the yearly calendar takes over on 4 January 2027.
+  assert.equal(DAILY_SKIN_YEAR.from, '2027-01-04');
+  assert.deepEqual(
+    ['2026-12-26', '2026-12-27', '2026-12-28', '2027-01-03', '2027-01-04'].map((day) => id(day)),
+    [null, null, 'last-snowflakes', 'last-snowflakes', 'frosted-sky'],
+  );
+  // ISO weeks, checked on known years.
+  assert.deepEqual(
+    [
+      '2026-12-28',
+      '2027-01-03',
+      '2027-01-04',
+      '2027-12-27',
+      '2029-12-31',
+      '2032-12-27',
+      '2036-12-29',
+    ].map(isoWeek),
+    [53, 53, 1, 52, 1, 53, 1],
+  );
+  assert.equal(isoWeek('nope'), null);
+});
+
+test('#1353 yearly calendar: the weeks of the PDF in 2027, and the December corner cases', () => {
+  const period = (day) => {
+    const skin = dailySkin(day);
+    return [skin.id, skin.start, skin.end];
+  };
+  // 2027 (Friday 24 December): as written in the calendar of the ticket.
+  assert.deepEqual(period('2027-01-20'), ['star-shower', '2027-01-18', '2027-01-24']);
+  assert.deepEqual(period('2027-10-27'), ['halloween-moon', '2027-10-25', '2027-10-31']);
+  assert.deepEqual(period('2027-11-24'), ['first-frost', '2027-11-22', '2027-11-28']);
+  assert.deepEqual(period('2027-11-30'), ['advent-glow', '2027-11-29', '2027-12-05']);
+  assert.deepEqual(period('2027-12-08'), ['star-garland', '2027-12-06', '2027-12-12']);
+  assert.deepEqual(period('2027-12-15'), ['midnight-snow', '2027-12-13', '2027-12-19']);
+  assert.deepEqual(period('2027-12-26'), ['christmas-eve', '2027-12-20', '2027-12-26']);
+  assert.deepEqual(period('2027-12-29'), ['last-glimmers', '2027-12-27', '2027-12-31']);
+  assert.deepEqual(period('2028-01-02'), ['last-snowflakes', '2028-01-02', '2028-01-02']);
+  // 2028 (Sunday 24 December): Christmas is a Monday, « Dernières lueurs » from the 26th.
+  assert.deepEqual(period('2028-12-24'), ['christmas-eve', '2028-12-18', '2028-12-24']);
+  assert.deepEqual(period('2028-12-27'), ['last-glimmers', '2028-12-26', '2028-12-31']);
+  // 2029 (Monday 24 December): a second « Premier givre » before the December block, and
+  // ISO week 1 of 2030 starting on 31 December.
+  assert.deepEqual(period('2029-11-28'), ['first-frost', '2029-11-26', '2029-12-02']);
+  assert.deepEqual(period('2029-12-05'), ['advent-glow', '2029-12-03', '2029-12-09']);
+  assert.deepEqual(period('2029-12-28'), ['christmas-eve', '2029-12-24', '2029-12-30']);
+  assert.deepEqual(period('2029-12-31'), ['last-glimmers', '2029-12-31', '2029-12-31']);
+  assert.deepEqual(period('2030-01-03'), ['frosted-sky', '2030-01-02', '2030-01-06']);
+  assert.deepEqual(period('2030-01-07'), ['northern-lights', '2030-01-07', '2030-01-13']);
+  // Written entries win over the calendar; `year: null` turns it off.
+  assert.equal(id('2027-03-03', { year: null }), null);
+  assert.equal(
+    id('2027-03-03', { weeks: [{ monday: '2027-03-01', skin: 'christmas' }] }),
+    'christmas',
+  );
+  assert.equal(id('2027-12-25', { year: null }), null);
 });
 
 // WCAG relative luminance and contrast ratio.
@@ -442,6 +615,7 @@ test('#1353 victory: a short layer that removes itself, and none with reduced an
     ['2026-12-25', 'snow', 16],
     ['2027-01-01', 'fireworks', 30],
     ['2027-01-11', 'aurora', 3],
+    ['2027-01-18', 'stardust', 18],
   ]) {
     const card = document.element('div');
     card.append(document.element('h2'));
