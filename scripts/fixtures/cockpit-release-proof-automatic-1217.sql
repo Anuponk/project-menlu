@@ -2,6 +2,7 @@
 -- after 20261219100000_cockpit_release_proof_automatic_1217.sql (twice). Synthetic accounts only.
 -- State on entry: a typed GitHub build proof (run 42) and two typed Play tracks.
 reset role;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',false);
 do $$
 declare
   signature text;
@@ -22,7 +23,7 @@ begin
   assert not has_function_privilege('authenticated',signature,'EXECUTE');
 
   -- What was typed before stays, and is read as typed.
-  r:=lumen_cockpit.releases_read('00000000-0000-0000-0000-000000000001');
+  r:=lumen_cockpit.releases_read(auth.uid());
   assert jsonb_array_length(r->'proofs')=3;
   assert not exists(select 1 from jsonb_array_elements(r->'proofs') e where e->>'origin'<>'manual');
   select e into strict x from jsonb_array_elements(r->'proofs') e where e->>'kind'='github_build';
@@ -33,7 +34,7 @@ begin
   select * into strict p from lumen_cockpit.release_proofs where kind='github_build' and channel='main';
   assert p.sha=head and p.run_id=500 and p.status='success' and p.version is null
     and p.note='Automatique · API GitHub · 3 contrôles de main',p.note;
-  r:=lumen_cockpit.releases_read('00000000-0000-0000-0000-000000000001');
+  r:=lumen_cockpit.releases_read(auth.uid());
   select e into strict x from jsonb_array_elements(r->'proofs') e where e->>'kind'='github_build';
   assert x->>'origin'='automatic' and x->>'sha'=head;
   assert (select count(*)=2 from jsonb_array_elements(r->'proofs') e where e->>'kind'='play_track' and e->>'origin'='manual'),
