@@ -12,6 +12,8 @@
     } catch {}
   }
   if (!variant) return;
+  // No cloud during the diagnostic: the page must not open a guest session in production.
+  Object.defineProperty(window, 'supabase', { configurable: true, get: () => undefined, set: () => {} });
   const steps = variant.split('-');
   localStorage.setItem('lumenTutorialSeen', '1');
   localStorage.setItem('lumenTutorialCompletedV1', '1');

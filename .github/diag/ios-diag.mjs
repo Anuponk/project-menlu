@@ -105,9 +105,23 @@ for (const variant of (process.env.DIAG_VARIANTS || 'quest,quest-tap').split(','
 const APPIUM = 'http://127.0.0.1:4723';
 const appium = spawn('npx', ['appium', '--port', '4723', '--log-level', 'error:info', '--log', path.join(out, 'appium.log')], { cwd: process.env.APPIUM_HOME, stdio: 'ignore' });
 const wd = async (method, route, body) => {
-  const res = await fetch(APPIUM + route, { method, headers: { 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
-  const json = await res.json().catch(() => ({}));
-  if (!res.ok) throw Error(`${method} ${route}: ${JSON.stringify(json.value ?? json).slice(0, 300)}`);
+  // node:http, not fetch: the first session builds WebDriverAgent for more than five
+  // minutes, beyond fetch's fixed header timeout (run 3 failed there).
+  const { request } = await import('node:http');
+  const payload = body ? JSON.stringify(body) : '';
+  const { status, text } = await new Promise((resolve, reject) => {
+    const req = request(APPIUM + route, { method, headers: { 'content-type': 'application/json', 'content-length': Buffer.byteLength(payload) } }, (res) => {
+      let data = '';
+      res.on('data', (c) => (data += c));
+      res.on('end', () => resolve({ status: res.statusCode, text: data }));
+    });
+    req.setTimeout(0);
+    req.on('error', reject);
+    req.end(payload);
+  });
+  let json = {};
+  try { json = JSON.parse(text); } catch {}
+  if (status < 200 || status >= 300) throw Error(`${method} ${route}: ${JSON.stringify(json.value ?? json).slice(0, 300)}`);
   return json.value;
 };
 for (let i = 0; i < 60; i++) {
