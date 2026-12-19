@@ -260,7 +260,7 @@ export async function officialDailyJourney({send,evaluate},url,{day,locale='fr',
    const label=one('.v2-play-skin .daily-skin-label'),motif=one('.v2-play-skin .daily-skin-motif');
    const cells=[...document.querySelectorAll('#board .cell')].map(cell=>{const style=getComputedStyle(cell);return [cell.className,style.backgroundColor,style.backgroundImage,style.borderTopColor,style.borderRightColor,style.borderBottomColor,style.borderLeftColor,style.boxShadow].join('|')});
    return {decor:head.dataset.dailySkin??null,name:decor?.querySelector('.daily-skin-name')?.textContent??null,
-    period:decor?.querySelector('.daily-skin-period')?.textContent??null,periodShown:!!decor?.querySelector('.daily-skin-period')?.getClientRects().length,
+    period:decor?.querySelector('.daily-skin-period')?.textContent??null,periodShown:!!decor?.querySelector('.daily-skin-period')?.getClientRects().length,tight:!!decor?.classList.contains('is-tight'),
     whole:!decor||(()=>{const label=decor.querySelector('.daily-skin-label'),name=decor.querySelector('.daily-skin-name');return label.scrollWidth<=label.clientWidth+1&&name.scrollWidth<=name.clientWidth+1})(),
     motif:!!decor?.querySelector('.daily-skin-motif svg')?.getClientRects().length,
     apart:texts.every(text=>apart(text,label)&&apart(text,motif))&&apart(label,motif),

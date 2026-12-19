@@ -144,16 +144,23 @@ try {
       assert.equal(journey.screen.apart, true, 'the decor covers no counter ' + where);
       assert.equal(journey.screen.inside, true, 'the decor stays inside the banner ' + where);
       assert.equal(journey.screen.whole, true, 'the decor name is never cut ' + where);
-      // The dates come with the name when both fit (from 380 px): « Lune d’Halloween » and
-      // « Derniers flocons » keep their whole name at 390 px, without their dates.
-      const roomForDates = width >= 380 && !['halloween-moon', 'last-snowflakes'].includes(id);
-      if (roomForDates)
+      // The dates come with the name when both fit (from 380 px). « Lune d’Halloween » and
+      // « Derniers flocons » keep their whole name at 390 px; their dates stay only when the
+      // fonts leave room (they do on the CI runner, not on Windows), else step aside.
+      const long = ['halloween-moon', 'last-snowflakes'].includes(id);
+      if (width < 380) assert.equal(journey.screen.periodShown, false, 'the name only ' + where);
+      else if (long && !journey.screen.periodShown)
+        assert.equal(
+          journey.screen.tight,
+          true,
+          'the dates step aside only for a name without room ' + where,
+        );
+      else
         assert.deepEqual(
           [journey.screen.period, journey.screen.periodShown],
           [dailySkinPeriod(skin, 'fr'), true],
           where,
         );
-      else assert.equal(journey.screen.periodShown, false, 'the name only ' + where);
       assert.deepEqual(
         untouched(journey),
         plain[width],
