@@ -666,6 +666,12 @@ times): the win is applied on the device and committed with its timing. When the
 opens only after the win was shown, the receipt still carries the timing and the
 device's record receives the same official time. Guest wins made before this fix keep
 no official time, on the device or in the guest's profile; their ranking scores are intact.
+Reopened quest of a guest (#1294, same test): the list of the quest reopened from « Mon
+ciel » was gated on an account (`lumenUser`) while the list itself already read through
+the guest session, so a guest saw neither the list nor the rank tile. The review now asks
+whichever session ranks the player (`rankingContext()`), like the result screen; the
+guest's row shows under its temporary nickname, outside the podium too, in the same visit
+and after a reload (the guest session is read again once the account check ends).
 
 Guest ticket across browsers (#1294, lot 3, `20261212090000_guest_signup_merge_1294.sql`).
 An email signup made from a guest's browser also carries the guest's ticket
