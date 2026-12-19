@@ -4,6 +4,63 @@ Le défi se découvre dans Lumen même si l’appareil refuse les notifications.
 Le rappel facultatif de la V1 vise 18 h dans le fuseau courant de l’appareil.
 L’heure de Paris continue de déterminer la date officielle du défi.
 
+## Écran Notifications et téléphone reconnu après reconnexion (#1349, 19 décembre 2026)
+
+**Défaut prouvé dans le code** (reproduit par test). `client.ownerChanged()` (`src/ui/daily-push.js`) désabonnait le
+navigateur dès que la page n'agissait pour aucun compte ou pour un autre : déconnexion,
+session terminée par le serveur, session non restaurée au démarrage (jeton non
+rafraîchi), ou page ouverte en session de test (« Tester comme nouveau joueur », pour
+laquelle le client n'a pas de compte). La ligne de l'appareil et l'accord du compte
+restaient en base. Au retour du même compte, rien ne réabonnait le téléphone : le
+réglage disait encore « activé sur cet appareil » jusqu'à l'envoi de 18 h, qui
+supprimait la ligne (abonnement refusé par le fournisseur), puis « activé sur ton
+compte, pas encore sur cet appareil », avec l'invitation du récap du matin. Que ce
+défaut soit bien ce qui s'est produit sur le téléphone du propriétaire, et par quel
+déclencheur, reste une hypothèse : aucun journal de l'appareil n'a été lu. « Réparer
+l'application » (#1343) est écarté : il ne touche ni au worker du rappel ni à son état.
+
+**Règles.**
+
+- L'abonnement de l'appareil n'est coupé que par une déconnexion (`SIGNED_OUT` de la
+  couche d'authentification), par un autre compte connecté sur l'appareil, par
+  « Ne plus recevoir sur ce téléphone » ou par la coupure du rappel. Une page sans
+  compte connu (session de test, session non restaurée) n'y touche plus.
+- Un téléphone déjà inscrit pour ce compte, dont l'autorisation est toujours accordée
+  et que le joueur n'a pas retiré, est réinscrit de lui-même quand son abonnement a
+  disparu ou que le serveur ne le connaît plus : au retour du compte, à la première
+  lecture du réglage ou avant l'invitation du matin. Même identifiant d'appareil,
+  aucune demande d'autorisation, aucun nouvel accord : `enable` ne change ni la date ni
+  la révision d'un accord existant et refuse une révision périmée, donc un rappel coupé
+  ailleurs n'est jamais rallumé. Hors lecture du réglage : contrôles locaux d'abord,
+  puis au plus une lecture et une inscription par heure. Aucun changement serveur.
+- Un téléphone jamais inscrit, retiré par le joueur, ou dont l'autorisation manque
+  n'est jamais inscrit sans son geste.
+
+**Écran (V2).** Mon espace → Préférences → « Notifications » ouvre un écran dédié
+(`src/ui/notification-settings.js`, titre et retour, plus de volet). Un seul
+interrupteur, « Rappel du Défi du jour », porte le choix du compte. Dessous, l'état de
+ce téléphone est une information technique avec la seule action utile :
+
+| Compte | Ce téléphone | Affichage |
+|---|---|---|
+| activé | prêt | « Prêt : le rappel arrive sur ce téléphone. » et « Ne plus recevoir sur ce téléphone » |
+| activé | autorisation absente | « Rappel activé. Autorise les notifications… » et « Autoriser les notifications » |
+| activé | bloqué | texte, aide habituelle (ou réglage système dans l'app) et « Vérifier à nouveau » |
+| activé | jamais inscrit ou retiré | « Recevoir sur ce téléphone » |
+| activé | inscription perdue et non réparée | « Réparer l'inscription » (sans demande d'autorisation) |
+| désactivé | (rien, sauf bloqué ou non pris en charge) | interrupteur éteint ; l'allumer demande l'autorisation de ce téléphone |
+| lecture en cours | | « Chargement de tes réglages… », aucun interrupteur |
+| lecture impossible | | message et « Réessayer », aucun interrupteur, aucune invitation |
+
+Aucune action sur ce téléphone ne modifie un autre appareil ; seul l'interrupteur
+change le choix du compte. Le texte dit « cet appareil » sur ordinateur. L'invitation
+du récap du matin reprend ces mots (« Ne veux-tu plus manquer ton Défi du jour ?
+Active le rappel ! ») pour un compte désactivé ; pour un compte déjà activé, elle ne
+parle que du téléphone. « Défi de l'Avent » n'est que le nom saisonnier du Défi du
+jour : même rappel, même réglage ;
+l'écran le précise pendant l'événement et le nom du réglage ne change pas. Le volet
+historique `#dailyPushSettings` reste la présentation V1, masquée en V2.
+
 ## Refus mémorisé par le navigateur de l'app (#1034, 1er décembre 2026)
 
 Recette Pixel : Android autorisait Lumen (interrupteur allumé, aucune catégorie
@@ -25,7 +82,9 @@ ne l'appelle pas). Elle est désormais proposée chaque jour dans le récap du m
 désactivé, activé sur un autre appareil ou bloqué (aide et bouton de réglage
 habituels). « Plus tard » n'y masque le bandeau que pour ce jour ; le refus mémorisé
 du compte (`lumenDailyPushDismissedV1`) reste propre à l'écran de résultat V1.
-Après « Activer », le bandeau confirme sur place (« Rappels activés sur cet appareil »).
+Après « Activer », le bandeau confirme sur place (« Rappel du Défi du jour activé sur
+cet appareil. »). Depuis #1349, il n'est plus proposé à un compte dont le rappel est
+activé sur un téléphone prêt ou réparable (voir plus haut).
 
 ## Diagnostic sur l'appareil (#1034, 1er décembre 2026)
 
@@ -290,8 +349,9 @@ compte de la permission et de la souscription de l’appareil.
 
 Le worker sous `/src/ui/notifications/` garde sa propre inscription.
 Le rappel expiré est ignoré ou fermé au clic. La destination est le défi
-courant de la même origine. Lors d’un changement de compte, le client tente
-de couper la réception locale et de retirer l’inscription de cet appareil.
+courant de la même origine. Lors d’une déconnexion ou de la connexion d’un autre
+compte, le client tente de couper la réception locale et de retirer l’inscription de
+cet appareil (#1349 : plus pour une page sans compte connu).
 Le worker de la page principale conserve le traitement historique.
 
 ## Réservation et envoi (#1034)
@@ -382,6 +442,13 @@ et arrêter le job de livraison une fois qu’il existe. Conserver les retraits
 d’accord et les abonnements sous leur contrat de stockage.
 
 ## Vérification automatisée
+
+`scripts/notification-settings-tests.mjs` (#1349, #1035) rejoue sur un serveur factice
+conforme au contrat la session inconnue, la déconnexion puis le retour du même compte,
+l'abonnement expiré, l'autre compte, le téléphone retiré, la révision périmée et le
+deuxième appareil, puis chaque état de l'écran.
+`scripts/v2-notification-settings-browser-tests.mjs` les parcourt sur la vraie page à
+320 × 568 et 390 × 844. Aucun appareil réel ni service de notification n'est contacté.
 
 `scripts/fixtures/daily-push-1032.sql` applique les contrôles de droits du rôle
 hébergé, la séparation compte/appareil, le drapeau coupé, le consentement

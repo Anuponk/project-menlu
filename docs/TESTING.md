@@ -1059,6 +1059,20 @@ versioned assistance mismatch and a changed replay. The same fixture verifies
 one confirmed score, the original receipt and an unchanged player snapshot.
 ## Daily Challenge notification enrollment (#1032)
 
+Run `node scripts/notification-settings-tests.mjs` after touching
+`src/ui/notification-settings.js`, the device registration or the settings controller of
+`src/ui/daily-push.js`, or the settings of `src/ui/social-push.js` (#1349, #1035). On a
+fake server that follows the SQL contract it proves that a session that is not known
+keeps the phone subscribed, that the same account back after a sign-out is recognised
+without invitation, permission request or new accord, that an expired registration is
+repaired, that a removed phone, a missing permission or a stale revision is never
+repaired, that another device's row never changes, and each state of the screen (ready,
+permission missing, blocked, not enrolled, to repair, off, loading, network failure,
+guest, seasonal name, friends' categories). `scripts/v2-notification-settings-browser-tests.mjs`
+walks the same states on the real page at 320 × 568 and 390 × 844, in French, English and
+Spanish; `LUMEN_NOTIF_SHOTS=<directory>` also writes a PNG of each state. No real device
+and no push service is involved.
+
 `daily-push-ui-tests.mjs` verifies explicit browser permission, the separate
 (`social-push-tests.mjs` does the same for the friend-challenge push of #1035, with its
 own worker and a synthetic transport; run it and
