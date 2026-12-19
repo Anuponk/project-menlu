@@ -23,15 +23,19 @@ localStorage.setItem('lumenWelcomeDayV1',new Date().toLocaleDateString('en-CA'))
 for(const k of ['lumenTutorialSeen','lumenTutorialCompletedV1','lumenSkyTourSeen'])localStorage.setItem(k,'1');
 localStorage.setItem('lumenProgressV1',${JSON.stringify(JSON.stringify(progress))});
 ${server(open,signInDelay)}`;
-const server=(open,signInDelay=0)=>`
-window.__clients=[];window.__guestCalls=[];window.__mainCalls=[];window.__anonymousSignIns=0;
+// account: the browser's account session is signed in (#1361: the guest signs in here).
+const ACCOUNT='00000000-0000-4000-8000-0000000acc01';
+const server=(open,signInDelay=0,account=false)=>`
+window.__clients=[];window.__guestCalls=[];window.__mainCalls=[];window.__mainArgs=[];window.__anonymousSignIns=0;
 window.__guestServer={profile:null,receipts:new Map(),runs:new Map()};
 const make=(url,key,options)=>{
  const guest=options?.auth?.storageKey==='lumenGuestAuthV1';
  window.__clients.push({guest,storageKey:options?.auth?.storageKey??null,detectSessionInUrl:options?.auth?.detectSessionInUrl??null});
- if(!guest)return {auth:{getSession:async()=>({data:{session:null},error:null}),getUser:async()=>({data:{user:null},error:null}),
+ const accountSession=${account?`{access_token:'acc',user:{id:'${ACCOUNT}',email:'player@example.test',is_anonymous:false}}`:'null'};
+ if(!guest)return {auth:{getSession:async()=>({data:{session:accountSession},error:null}),getUser:async()=>({data:{user:accountSession?.user??null},error:null}),
    onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}),signOut:async()=>({error:null})},
-  rpc:async(name,args)=>{window.__mainCalls.push(name);if(name==='lumen_guest_rankings_open')return {data:${open},error:null};return {data:[],error:null}}};
+  rpc:async(name,args)=>{window.__mainCalls.push(name);window.__mainArgs.push({name,args:structuredClone(args??null)});if(name==='lumen_guest_rankings_open')return {data:${open},error:null};
+   if(name==='lumen_guest_merge')return {data:{status:'merged',scores:6,kept:6,replay:false},error:null};return {data:[],error:null}}};
  const store=options.auth.storage,server=window.__guestServer;
  return {auth:{
    getSession:async()=>({data:{session:JSON.parse(store.getItem('lumenGuestAuthV1')||'null')},error:null}),
@@ -207,7 +211,28 @@ try{
  const late=await evaluate(`({calls:window.__guestCalls,signIns:window.__anonymousSignIns})`);
  assert.equal(late.signIns,1);
  assertOfficialTime(late.calls,await kept(),'session after the win');
- const results=[{closedSwitch:true,separateSession:true,emptyShadowProfile:true,receiptThenRanking:true,ticket:true,officialTime:true,officialTimeLateSession:true,reopenedQuestBoard:true,reopenedAfterReload:true,skyPlaces:true}];
+ // #1361: the guest then signs in to an account in this browser (e-mail or Google, new or
+ // existing account, back from a confirmation link): once the account session is known,
+ // the account claims the guest with its ticket, through the account client, once.
+ const before=await evaluate(`({ticket:JSON.parse(localStorage.getItem('lumenGuestMergeV1')||'null')?.ticket??null,auth:localStorage.getItem('lumenGuestAuthV1')!==null})`);
+ assert.equal(before.ticket,'ab'.repeat(32),'the guest browser holds its ticket before the sign-in');assert.equal(before.auth,true);
+ const signedIn=async()=>{const {identifier}=await send('Page.addScriptToEvaluateOnNewDocument',{source:server(true,0,true)});
+  await navigateAndWait({send,evaluate},'Page.reload',{});
+  await send('Page.removeScriptToEvaluateOnNewDocument',{identifier});
+  await until('!!window.lumenDiagnostics');};
+ await signedIn();
+ await until(`window.__mainArgs.some(c=>c.name==='lumen_guest_merge')`,'the account claims the guest');
+ await until(`localStorage.getItem('lumenGuestMergeV1')===null&&localStorage.getItem('lumenGuestAuthV1')===null`,'the claimed guest leaves this browser');
+ const claim=await evaluate(`({merges:window.__mainArgs.filter(c=>c.name==='lumen_guest_merge').map(c=>c.args),
+  guestWrites:window.__guestCalls.filter(c=>/ranking|legacy_command|guest_merge/.test(c.name)).map(c=>c.name),
+  victories:localStorage.getItem('lumenGuestVictoriesV1')})`);
+ assert.deepEqual(claim.merges,[{p_ticket:'ab'.repeat(32)}],'one claim, with the guest ticket, through the account client');
+ assert.deepEqual(claim.guestWrites,[],'the guest session is not used once an account is signed in');
+ assert.equal(claim.victories,null,'no guest win left queued');
+ // The next visit of the same account claims nothing more.
+ await signedIn();await sleep(1500);
+ assert.deepEqual(await evaluate(`window.__mainArgs.filter(c=>c.name==='lumen_guest_merge').length`),0,'a settled claim is not repeated');
+ const results=[{closedSwitch:true,separateSession:true,emptyShadowProfile:true,receiptThenRanking:true,ticket:true,officialTime:true,officialTimeLateSession:true,reopenedQuestBoard:true,reopenedAfterReload:true,skyPlaces:true,claimedAtSignIn:true}];
  assert.deepEqual(errors,[]);
  if(process.argv[2])fs.writeFileSync(process.argv[2],JSON.stringify({results,physicalDevice:false},null,2));
  console.log(JSON.stringify(results));
