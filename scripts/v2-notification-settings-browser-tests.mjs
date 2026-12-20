@@ -102,6 +102,17 @@ function fixture({ server, phone, signedIn = true, locale = 'fr', keepStorage = 
     onAuthStateChange:(cb)=>{window.authCb=cb;return {data:{subscription:{unsubscribe(){}}}}}},
    rpc:async(name,args)=>{
     if(name==='lumen_daily_push_v1'||name==='lumen_social_push_v1')return pushRpc(name,args);
+    if(name==='lumen_adventure_podium_v1'){
+      if(!window.push.server.podium)return {error:{code:'PGRST202'}};
+      if(args.p_expected_user_id!==${JSON.stringify(OWNER)})return {error:{code:'42501'}};
+      const data=window.podiumFixture??={enabled:false,events:[]};
+      if(typeof args.p_enabled==='boolean')data.enabled=args.p_enabled;
+      return {data:{enabled:data.enabled,events:data.enabled?data.events:[]}};
+    }
+    if(name==='lumen_competition_ranking'){
+      window.podiumRanking=args;
+      return {data:{scoringVersion:2,rows:[],top:[],participants:0,participating:true,offset:0,more:false}};
+    }
     if(name==='lumen_ranking_account')return {data:{nicknameRequired:false,withdrawn:false,participating:true}};
     if(name==='lumen_get_commerce_config')return {data:{premiumEnabled:true,stats:true}};
     if(name==='lumen_get_commerce_state')return {data:{premium:{active:false},preview:false}};
@@ -222,6 +233,50 @@ try {
   await send('Runtime.enable');
   await send('Network.enable');
   await send('Network.setBlockedURLs', { urls: ['*supabase*'] });
+
+  // #1388: exercise the shipped Preferences → bell → exact adventure path.
+  await open({
+    server: readyServer({ podium: true }),
+    phone: { permission: 'denied', enrolled: false },
+  });
+  await openScreen();
+  assert(await until("!document.getElementById('notifPodium').hidden"));
+  assert.equal(
+    await evaluate("document.getElementById('notifPodiumSwitch').getAttribute('aria-checked')"),
+    'false',
+  );
+  await evaluate("document.getElementById('notifPodiumSwitch').click()");
+  assert(
+    await until(
+      "document.getElementById('notifPodiumSwitch').getAttribute('aria-checked')==='true'",
+    ),
+  );
+  assert.equal(
+    await evaluate('window.push.prompts'),
+    0,
+    'bell opt-in never requests phone permission',
+  );
+  await evaluate(`window.podiumFixture.events=[{id:'100',adventureId:'real-adventure-02',newPlace:null,at:new Date().toISOString()},{id:'101',adventureId:'real-adventure-02',newPlace:2,at:new Date().toISOString()}];
+    document.getElementById('notificationSettingsBack').click();
+    document.getElementById('mobileAccount').click();
+    document.getElementById('v2Bell').click();`);
+  assert(
+    await until("!!document.querySelector('[data-kind=adventure-podium]')"),
+    'new bell notification',
+  );
+  const podiumCopy = await evaluate(
+    "[...document.querySelectorAll('[data-kind=adventure-podium] strong')].map(e=>e.textContent).join(' / ')",
+  );
+  assert.match(podiumCopy, /sortir du podium/);
+  assert.match(podiumCopy, /place n°2/);
+  await evaluate("document.querySelector('[data-kind=adventure-podium]').click()");
+  assert(
+    await until(
+      "!document.getElementById('groupRankingModal').hidden&&window.podiumRanking?.p_id==='real-adventure-02'",
+    ),
+  );
+  assert.equal(await evaluate('window.podiumRanking.p_scope'), 'general');
+  results.push({ adventurePodium: 'opt-in, no device prompt, bell and exact adventure' });
 
   // 1 · Navigation: one row, a dedicated screen, back; no folding panel anywhere.
   for (const [width, height] of [

@@ -6,6 +6,7 @@ import {createAdventurePosition} from './adventure-position.js';
 import {createDailyPushClient,setupDailyPushSettings,pushContext,capturePushSettingsReturn,canOpenAppSettings} from './daily-push.js';
 import {createSocialPushClient,setupSocialPushSettings,createInboxSeenMarker} from './social-push.js';
 import {setupNotificationSettings} from './notification-settings.js';
+import {createAdventurePodiumClient} from './adventure-podium-notifications.js';
 import {setupAppUpdates} from './app-updates.js';
 import {createShareDialog,discoveryUrl,adventureShareMilestone,tryNativeShare,tryCopyShare} from './lumen-share.js';
 import {createCircleClient,setupCircles,readCircleToken,privateCirclesEnabled} from './circles.js';
@@ -8503,12 +8504,18 @@ setupFriends();
 // #898 Lot 4: single social entry point over the existing screens and counters.
 // #898 PR B: in-app notifications derived from the same reads (no push, no new server state).
 // (`socialHub` is declared before the V2 shell, which reads it from its first render.)
+const adventurePodium=createAdventurePodiumClient({win:window,
+ owner:()=>!qaActive&&v2Shell.active()?lumenUser?.id:null,
+ rpc:(name,args)=>lumenSupabase?.rpc(name,args)||Promise.resolve({error:true})});
+const podiumAdventure=id=>CONTENT_PACKS.find(pack=>pack.id===id);
 const socialNotifications=createSocialNotifications({t,getOwner:()=>lumenUser?.id||null,
  fetchFriends:()=>friendsClient.list(),fetchInbox:()=>friendsClient.inbox(),fetchSent:()=>challengeClient.sent(),
+ fetchPodium:async()=>(await adventurePodium.read())?.events||[],
+ adventureName:id=>{const pack=podiumAdventure(id);return pack?adventureDisplayName(pack,t):null},
  questLabel:row=>challengeQuestLabel(row),onChange:()=>{socialHub?.refresh();if(v2Shell.active())v2Shell.render()},
  // #1101: V2 only — consulted or swiped notifications leave the active list and the bell.
  dismissible:()=>v2Shell.active(),
- open:event=>{if(event.target.type==='challenge')location.href=socialChallengeUrl(event.target.id);else if(event.target.type==='my-challenges')openMyChallenges(event.target.id,{duel:true});else document.getElementById("openFriends")?.click()}});
+ open:event=>{if(event.target.type==='challenge')location.href=socialChallengeUrl(event.target.id);else if(event.target.type==='my-challenges')openMyChallenges(event.target.id,{duel:true});else if(event.target.type==='adventure-podium'){const pack=podiumAdventure(event.target.id);if(pack)groupRanking?.open({adventureId:pack.id,adventureName:adventureDisplayName(pack,t)})}else document.getElementById("openFriends")?.click()}});
 socialHub=setupSocialHub({t,isSignedIn:()=>!!lumenUser,menuTitleKey:()=>'v2.navSocial',returnFocusFallback:()=>document.querySelector('#v2Nav [data-v2-tab="social"]'),onSignIn:()=>openAccountFrom('social','signup'),notifications:socialNotifications,onOpen:()=>{void refreshFriendsBadge();void loadMyChallenges();void circles?.refreshBadge()}});
 document.getElementById("openFriends")?.addEventListener("click",()=>socialNotifications.markKindSeen("friend-accepted"));
 // #929 (EPIC #928 V1): private circles behind « Mes cercles ». The server owns
@@ -8552,7 +8559,8 @@ window.addEventListener('online',()=>dailyPushSettings.refreshDevice());
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)socialPushSettings.refreshDevice()});}
 // #1349: Mon espace → Préférences → Notifications, one dedicated screen for the reminder
 // (one account switch, this device's state below) and, when served, the friends' pushes.
-notificationSettings=setupNotificationSettings({document,t,daily:dailyPushSettings,social:socialPushSettings,
+notificationSettings=setupNotificationSettings({document,t,daily:dailyPushSettings,social:socialPushSettings,podium:adventurePodium,
+ onPodiumChanged:()=>{void socialNotifications.refresh({force:true})},
  season:()=>{const presentation=dailyPresentation(seasonalDay,localePreference?.locale??'fr');return presentation.event?presentation.title:null}});
 const pushEnable=document.getElementById("pushEnable"),pushLater=document.getElementById("pushLater");
 if(pushEnable)pushEnable.onclick=enableLumenPush;

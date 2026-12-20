@@ -1024,7 +1024,12 @@ test('#1349 Mon espace hosts the row and the screen; the V1 panels are not moved
     'both in Mon espace',
   );
   assert.doesNotMatch(screen, /<details/, 'no folding panel in the screen');
-  assert.equal(screen.split('role="switch"').length - 1, 5, 'the reminder and four categories');
+  assert.equal(
+    screen.split('role="switch"').length - 1,
+    6,
+    'the reminder, four push categories, and podium',
+  );
+  assert.match(screen, /id="notifPodium" class="notif-block" hidden/);
   assert.match(shell, /byId\('gameLocaleSetting'\),\s*byId\('mySpaceNotifications'\),\s*\]/);
   assert.doesNotMatch(shell, /byId\('dailyPushSettings'\)/);
   assert.ok(

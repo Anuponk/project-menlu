@@ -29,6 +29,8 @@ export function setupNotificationSettings({
   t,
   daily,
   social = null,
+  podium = null,
+  onPodiumChanged = () => {},
   season = () => null,
 }) {
   const $ = (id) => document.getElementById(id);
@@ -63,6 +65,10 @@ export function setupNotificationSettings({
       status: $('notifSocial' + item.name + 'Status'),
       enrol: $('notifSocial' + item.name + 'Enrol'),
     }));
+  const podiumBlock = $('notifPodium');
+  const podiumToggle = $('notifPodiumSwitch');
+  const podiumStatus = $('notifPodiumStatus');
+  let podiumRead = 0;
   let open = false;
   let helpOpen = false;
 
@@ -154,6 +160,35 @@ export function setupNotificationSettings({
     if (open) renderSocial();
   }
 
+  async function loadPodium(change) {
+    if (!podiumToggle || !podiumStatus || !podiumBlock || !podium) return;
+    const generation = ++podiumRead;
+    podiumToggle.disabled = true;
+    podiumStatus.textContent = '';
+    try {
+      const result = change === undefined ? await podium.read(true) : await podium.set(change);
+      if (!open || generation !== podiumRead) return;
+      if (!result) {
+        podiumBlock.hidden = true;
+        return;
+      }
+      podiumBlock.hidden = false;
+      setSwitch(podiumToggle, result.enabled, false);
+      if (change !== undefined) onPodiumChanged();
+    } catch {
+      if (open && generation === podiumRead && change !== undefined) {
+        podiumStatus.textContent = t('notif.failed');
+        podiumToggle.disabled = false;
+      } else if (open && generation === podiumRead) {
+        podiumBlock.hidden = true;
+      }
+    }
+  }
+
+  if (podiumToggle)
+    podiumToggle.onclick = () =>
+      void loadPodium(podiumToggle.getAttribute('aria-checked') !== 'true');
+
   function show() {
     renderDaily();
     if (open || row.hidden) return;
@@ -166,6 +201,8 @@ export function setupNotificationSettings({
     // One read of each service when the screen opens; the answers re-render it.
     daily.watch(true);
     social?.accountOpened();
+    if (podiumBlock) podiumBlock.hidden = true;
+    void loadPodium();
     title.focus?.({ preventScroll: true });
   }
 

@@ -264,3 +264,23 @@ L’import du 11/11 excluait toute quête dont la grille n’est plus en révisi
 qualifiés après une réinitialisation de quête vers la révision actuelle sont désormais
 importés (migration `ranking_reset_proven_records_974`, 171 records mesurés sur les aventures
 5 et 6), avec sauvegarde et mêmes garde-fous ; les cas non prouvés restent exclus.
+
+
+### Alerte de recul depuis le podium d’une aventure (#1388)
+
+Dans **Mon espace → Préférences → Notifications**, le joueur peut activer
+« Recul au classement ». Elle est désactivée par défaut. La cloche ouvre le
+classement général de l’aventure concernée. Les ex æquo conservent leur vrai
+rang, pas la case visuelle du podium. On alerte à chaque baisse depuis les
+places 1 à 3 : y compris 1 → 2 ou 1 → 3, et toutes les sorties. Une baisse ne
+fait qu’une alerte, même si plusieurs places sont perdues. Pas d’alerte sur
+une remontée ou un rang inchangé. Les relectures, imports et recalculs
+administratifs ne génèrent pas d’alertes. Aucun historique n’est envoyé.
+Le calcul réutilise la mise à jour existante et son verrou par aventure ;
+aucun cron ni nouvelle boucle de polling. Retour d’au plus 20 alertes sur
+30 jours, visibles au seul compte destinataire. Désactiver supprime les
+alertes de ce type. La désactivation n’a aucun effet sur le classement.
+
+Le classement général par chapitre n’existe pas côté serveur ou dans l’UI.
+Ce lot ne définit pas de règle de score par chapitre et n’ajoute ni notification
+système ni e-mail.

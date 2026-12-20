@@ -31,6 +31,26 @@ const memory = () => {
   };
 };
 
+// #1388: server-confirmed adventure alerts reuse the same read/dismiss semantics.
+{
+  const valid = { id: '18', adventureId: 'published', newPlace: null, at: new Date(NOW).toISOString() };
+  const events = deriveSocialEvents({
+    podium: [valid, valid, { ...valid, id: '19', adventureId: 'not-published' }],
+    adventureName: (id) => (id === 'published' ? 'Premières lueurs' : null),
+    now: NOW,
+    t,
+  });
+  assert.equal(events.length, 1, 'deduplication and only known destinations');
+  assert.equal(events[0].text, 'Tu viens de sortir du podium de Premières lueurs');
+  assert.deepEqual(events[0].target, { type: 'adventure-podium', id: 'published' });
+  assert.equal(deriveSocialEvents({podium:[{...valid,newPlace:3}],adventureName:()=> 'Premières lueurs',t})[0].text,
+    'Tu passes à la place n°3 dans Premières lueurs');
+  assert.equal(deriveSocialEvents({podium:[{...valid,newPlace:4}],adventureName:()=> 'Premières lueurs',t}).length, 0);
+  assert.equal(unseenAcceptedCount(events), 1);
+  assert.equal(unseenAcceptedCount(events, markSeen(emptyNotificationState(), events).seen), 0);
+  assert.equal(activeNotifications(events, dismissNotification(emptyNotificationState(),events, events[0].id).dismissed).length, 0);
+}
+
 // Storage: per account, tolerant of corruption, bounded.
 const st = memory();
 assert.deepEqual(readNotificationState(st, 'a'), emptyNotificationState());
