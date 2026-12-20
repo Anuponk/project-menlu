@@ -47,9 +47,24 @@ export function pushContext(win){
  return 'desktop';
 }
 
+// #1381: the longest wait for each browser step of an enrolment. In the Android app the
+// permission goes through the app and the subscription through Chrome: a promise that never
+// answers left the screen « in progress » for good, without a code. The permission leaves
+// time to answer Android's dialog; the other steps are local or one network exchange.
+export const PUSH_STEP_LIMITS_MS=Object.freeze({permission:120_000,worker:15_000,subscription:10_000,subscribe:30_000,request:20_000});
+// A step that does not answer in time fails with its own name (shown with the failure code).
+export function withinTime(win,promise,ms,code){
+ let timer;
+ const late=new Promise((_,reject)=>{timer=win.setTimeout(()=>reject(new Error(code)),ms)});
+ return Promise.race([Promise.resolve(promise),late]).finally(()=>win.clearTimeout(timer));
+}
+
 export function createDailyPushClient({win,storage=win.localStorage,getOwner,rpc,locale,
- timeZone=()=>Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC',now=Date.now}){
+ timeZone=()=>Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC',now=Date.now,limits=PUSH_STEP_LIMITS_MS}){
  const workers=win.navigator.serviceWorker,scope=new URL(SCOPE_PATH,win.location.origin).href;
+ const step=(name,promise)=>withinTime(win,promise,limits[name],'daily_push_'+name+'_timeout');
+ const askPermission=()=>step('permission',win.Notification.requestPermission());
+ const subscriptionOf=registration=>step('subscription',registration.pushManager.getSubscription());
  const supported=!!(workers&&win.PushManager&&win.Notification&&win.crypto?.randomUUID);
  const permission=()=>supported?win.Notification.permission:'unsupported';
  let discovery=null,lastDeviceRefresh=null,workerChecked=false,lastRestoreCheck=null;
@@ -72,16 +87,21 @@ export function createDailyPushClient({win,storage=win.localStorage,getOwner,rpc
  };
  async function request(owner,action,args={}){
   if(!owner||owner!==getOwner())throw new Error('daily_push_account_changed');
-  const {data,error}=await rpc('lumen_daily_push_v1',{p_expected_user_id:owner,p_action:action,...args});
+  const {data,error}=await step('request',rpc('lumen_daily_push_v1',{p_expected_user_id:owner,p_action:action,...args}));
   if(error||data?.version!==1||owner!==getOwner())throw new Error('daily_push_unavailable');
   return {...data,owner};
  }
  async function existingRegistration(){
-  const registration=await workers.getRegistration(scope);
+  const registration=await step('worker',workers.getRegistration(scope));
   return registration?.scope===scope?registration:null;
  }
+ // This browser holds no subscription on the reminder's own registration.
+ async function subscriptionLost(){
+  const registration=await existingRegistration();
+  return !(registration&&await subscriptionOf(registration));
+ }
  async function registrationForDevice(){
-  const registration=await existingRegistration()||await workers.register(WORKER_PATH,{scope:SCOPE_PATH,updateViaCache:'none'});
+  const registration=await existingRegistration()||await step('worker',workers.register(WORKER_PATH,{scope:SCOPE_PATH,updateViaCache:'none'}));
   for(let elapsed=0;elapsed<8000;elapsed+=100){
    if(registration.active?.state==='activated')return registration;
    await new Promise(resolve=>win.setTimeout(resolve,100));
@@ -107,8 +127,8 @@ export function createDailyPushClient({win,storage=win.localStorage,getOwner,rpc
   if(!registration)return;
   try{await setLocalDelivery(registration,false)}
   finally{
-   const subscription=await registration.pushManager.getSubscription();
-   if(subscription)await subscription.unsubscribe();
+   const subscription=await subscriptionOf(registration);
+   if(subscription)await step('subscription',subscription.unsubscribe());
   }
  }
 
@@ -132,14 +152,14 @@ export function createDailyPushClient({win,storage=win.localStorage,getOwner,rpc
    const registration=await registrationForDevice();
    const key=Uint8Array.from(win.atob(state.vapidPublicKey.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
    if(owner!==getOwner())return false;
-   const existing=await registration.pushManager.getSubscription();
+   const existing=await subscriptionOf(registration);
    if(existing&&(renew||existing.options?.applicationServerKey&&
       !new Uint8Array(existing.options.applicationServerKey).every((value,index)=>value===key[index]))){
     // This is the dedicated registration. The root worker's subscription is independent.
-    await existing.unsubscribe();
+    await step('subscription',existing.unsubscribe());
    }
-   const subscription=await registration.pushManager.getSubscription()||
-    await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
+   const subscription=await subscriptionOf(registration)||
+    await step('subscribe',registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key}));
    const timezone=timeZone(),language=locale();
    try{
     const result=await request(owner,'enable',{
@@ -184,7 +204,7 @@ export function createDailyPushClient({win,storage=win.localStorage,getOwner,rpc
    const owner=getOwner();
    if(!supported||!state?.available||state.owner!==owner||!state.vapidPublicKey)return false;
    // Called from the explicit click handler, before any asynchronous setup.
-   if(await win.Notification.requestPermission()!=='granted'||owner!==getOwner())return false;
+   if(await askPermission()!=='granted'||owner!==getOwner())return false;
    return register(owner,state);
   },
   enrolledHere(){return enrolledFor(getOwner())},
@@ -195,7 +215,7 @@ export function createDailyPushClient({win,storage=win.localStorage,getOwner,rpc
    if(!supported||!owner||state?.owner!==owner||!state.available||!state.dailyEnabled||
       permission()!=='granted'||!enrolledFor(owner))return false;
    if(!state.deviceRegistered)return true;
-   return !await (await existingRegistration())?.pushManager.getSubscription();
+   return subscriptionLost();
   },
   // #1349: repairs this phone's registration: same device identifier, never a permission
   // request (it must already be granted). The account's accord is neither asked again nor
@@ -215,7 +235,7 @@ export function createDailyPushClient({win,storage=win.localStorage,getOwner,rpc
    // #1349: an enrolled phone whose browser lost its subscription (sign-out, then the same
    // account back) is repaired here, once per visit and at most once an hour: one read,
    // and one registration only while the account's reminder is still on.
-   if(enrolledFor(owner)&&!device.off&&!await (await existingRegistration())?.pushManager.getSubscription()){
+   if(enrolledFor(owner)&&!device.off&&await subscriptionLost()){
     if(owner!==getOwner()||lastRestoreCheck?.owner===owner&&timestamp-lastRestoreCheck.at<DEVICE_RETRY_MS)return;
     lastRestoreCheck={owner,at:timestamp};
     const state=await this.read();
@@ -228,8 +248,7 @@ export function createDailyPushClient({win,storage=win.localStorage,getOwner,rpc
    const key=[owner,device.id,timezone,language].join('/');
    if(lastDeviceRefresh?.key===key&&timestamp-lastDeviceRefresh.at<DEVICE_RETRY_MS)return;
    lastDeviceRefresh={key,at:timestamp};
-   const registration=await existingRegistration();
-   if(!await registration?.pushManager.getSubscription()||owner!==getOwner())return;
+   if(await subscriptionLost()||owner!==getOwner())return;
    const state=await this.read();
    if(!state?.available||!state.dailyEnabled||!state.deviceRegistered)return;
    await request(owner,'refresh',{
@@ -255,7 +274,7 @@ export function createDailyPushClient({win,storage=win.localStorage,getOwner,rpc
   // kept by the browser answers immediately, without any prompt or retry loop.
   async recheck(where=pushContext(win)){
    if(supported&&win.Notification.permission!=='granted'&&where==='android-app'){
-    try{await win.Notification.requestPermission()}catch{}
+    try{await askPermission()}catch{}
    }
    return permission();
   },

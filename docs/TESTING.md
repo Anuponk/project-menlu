@@ -1068,7 +1068,7 @@ without invitation, permission request or new accord, that an expired registrati
 repaired, that a removed phone, a missing permission or a stale revision is never
 repaired, that another device's row never changes, and each state of the screen (ready,
 permission missing, blocked, not enrolled, to repair, off, loading, network failure,
-guest, seasonal name, friends' categories). `scripts/v2-notification-settings-browser-tests.mjs`
+guest, seasonal name, friends' categories). #1381: a permission request or a push subscription that never answers ends the attempt with the step's own name (`daily_push_<step>_timeout` in the reminder's failure code, `socialPush.error` for the friends' rows), the switches answer again and the next tap enrols; a static check requires a limit on every browser step of both clients. `scripts/v2-notification-settings-browser-tests.mjs`
 walks the same states on the real page at 320 × 568 and 390 × 844, in French, English and
 Spanish; `LUMEN_NOTIF_SHOTS=<directory>` also writes a PNG of each state. No real device
 and no push service is involved.

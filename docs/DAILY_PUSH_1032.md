@@ -217,6 +217,35 @@ Recette 1.0.9 (Android 13+, piste interne) :
    l'appareil s'inscrit sans redémarrer Chrome ni le téléphone.
 3. Envoyer le test : la notification arrive au nom de Lumen.
 
+## Activation suspendue sans fin (#1381, 20 décembre 2026)
+
+Constat dans l'app Android (web 1.11.1+1026), sur l'écran Notifications V2 :
+
+- le rappel reste sur « Autorisation ou inscription en cours » ;
+- « Défis de mes amis » reste sur « Un instant… ».
+
+Les boutons restent désactivés jusqu'à la relance de l'app. Les lectures `lumen_daily_push_v1` et `lumen_social_push_v1` venues d'Android répondaient toutes, mais aucune activation n'a été enregistrée. L'attente se situait donc dans le téléphone, avant l'appel `enable`.
+
+Cause : les étapes du navigateur étaient attendues sans limite. Dans l'app, la permission passe par l'app (délégation), puis l'abonnement par Chrome. Une seule promesse sans réponse figeait l'écran sans code d'échec. Côté rappel, elle bloquait aussi toute inscription suivante (file `registering`).
+
+Correctif (web seulement) :
+
+- chaque étape des deux clients a sa limite (`PUSH_STEP_LIMITS_MS`) :
+
+  | Étape | Limite |
+  | --- | --- |
+  | permission (le temps de répondre au dialogue Android) | 120 s |
+  | service worker | 15 s |
+  | lecture ou retrait de l'abonnement | 10 s |
+  | abonnement | 30 s |
+  | appel serveur | 20 s |
+
+- un dépassement échoue sous le nom de l'étape, par exemple `daily_push_subscribe_timeout` ou `social_push_permission_timeout` ;
+- le rappel affiche ce nom dans le code d'échec, sur l'appareil seulement (#1034). Les notifications d'amis affichent leur message d'échec ;
+- le geste suivant n'attend plus la tentative restée sans réponse.
+
+L'étape qui ne répond pas sur l'appareil du constat reste à identifier : le code affiché au prochain essai la donnera.
+
 ## État audité le 24 novembre 2026
 
 ### Recette privée du 27 novembre 2026 (#1034)
@@ -449,6 +478,7 @@ l'abonnement expiré, l'autre compte, le téléphone retiré, la révision péri
 deuxième appareil, puis chaque état de l'écran.
 `scripts/v2-notification-settings-browser-tests.mjs` les parcourt sur la vraie page à
 320 × 568 et 390 × 844. Aucun appareil réel ni service de notification n'est contacté.
+Les cas #1381 y simulent une permission et un abonnement qui ne répondent jamais. Pour le rappel comme pour les amis, l'écran sort de « en cours » avec le nom de l'étape, et le geste suivant aboutit.
 
 `scripts/fixtures/daily-push-1032.sql` applique les contrôles de droits du rôle
 hébergé, la séparation compte/appareil, le drapeau coupé, le consentement
