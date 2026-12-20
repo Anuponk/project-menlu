@@ -15,7 +15,92 @@ async function click(selector){
 const results=[];
 try{
  await send('Page.enable');await send('Runtime.enable');
+ const discovery=new URL('/decouvrir.html',base);
+ async function openDiscovery(path=discovery){
+  const previous=await evaluate('performance.timeOrigin');
+  await send('Page.navigate',{url:path.href});
+  await until(`performance.timeOrigin !== ${previous} && document.readyState === 'complete'`,'discovery page');
+ }
+ const links='[...document.querySelectorAll(".hero .install a, .hero .cta a")].map(a=>[a.querySelector("img")?.alt ?? a.textContent,a.getAttribute("href")])';
+ await send('Emulation.setDeviceMetricsOverride',{width:1280,height:800,deviceScaleFactor:1,mobile:false});
+ await openDiscovery();
+ assert.deepEqual(await evaluate(links),[
+  ['Jouer maintenant','/'],['Installer sur mon téléphone','/?install=1'],
+ ]);
+ assert.equal(
+  await evaluate('getComputedStyle(document.querySelector(".install-qr")).display'),
+  await evaluate('matchMedia("(min-width:900px) and (hover:hover) and (pointer:fine)").matches ? "flex" : "none"'),
+  'The QR code follows the existing pointer and viewport rules even on a headless runner',
+ );
+ results.push('desktop keeps the web link and QR code');
  await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+ await send('Emulation.setUserAgentOverride',{userAgent:'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36'});
+ const playUrl='https://play.google.com/store/apps/details?id=com.nopuna.lumen';
+ for(const [path,install,web] of [
+  ['/decouvrir.html','Installer depuis Google Play','Jouer sur le web'],
+  ['/discover.html','Install from Google Play','Play on the web'],
+  ['/descubrir.html','Instalar desde Google Play','Jugar en la web'],
+ ]){
+  const landing=new URL(path,base);
+  await openDiscovery(landing);
+  assert.equal(await evaluate('location.href'),landing.href,'No automatic navigation');
+  assert.deepEqual(await evaluate(links),[[install,playUrl],[web,'/']]);
+  const badge=await evaluate('({src:document.querySelector(".google-play-badge img")?.getAttribute("src"),width:document.querySelector(".google-play-badge img")?.naturalWidth})');
+  const language=await evaluate('document.documentElement.lang');
+  assert.deepEqual(badge,{src:`/src/landing/google-play-${language}.png`,width:646});
+ }
+ const network={latency:0,downloadThroughput:-1,uploadThroughput:-1};
+ await send('Network.emulateNetworkConditions',{...network,offline:true});
+ const blocked=await send('Page.navigate',{url:playUrl});
+ assert.match(blocked.errorText,/ERR_INTERNET_DISCONNECTED/);
+ await send('Network.emulateNetworkConditions',{...network,offline:false});
+ await openDiscovery();
+ await click('.hero .cta a');
+ await until('location.pathname === "/" && !!document.querySelector(".first-welcome:not([hidden])")','Android can reach guest game with Play blocked');
+ results.push('Android public link without native prompt; guest fallback with Play blocked');
+ const androidRequest=new URL('/?install=1',base);
+ const accountDuringInstall=await send('Page.addScriptToEvaluateOnNewDocument',{source:`
+  document.addEventListener('DOMContentLoaded',()=>{
+   document.getElementById('accountInvite').hidden=false;
+  },{once:true});
+ `});
+ await navigateAndWait({send,evaluate},'Page.navigate',{url:androidRequest.href});
+ await send('Page.removeScriptToEvaluateOnNewDocument',{identifier:accountDuringInstall.identifier});
+ await evaluate(`document.querySelector('.first-welcome:not([hidden]) .intro-play')?.click()`);
+ await sleep(1800);
+ assert.equal(await evaluate('document.getElementById("accountInvite").hidden'),false);
+ assert.equal(await evaluate(shown),false,'The explicit request waits while the account invitation is visible');
+ await evaluate('document.getElementById("accountInvite").hidden=true');
+ await until(shown,'Android explicit installation opens once the invitation closes');
+ assert.deepEqual(await evaluate(`[
+  document.getElementById('installEnable').href,document.getElementById('installLater').textContent
+ ]`),[playUrl,'Jouer sur le web']);
+ assert.equal(await evaluate(`!window.dispatchEvent(new Event('beforeinstallprompt',{cancelable:true}))`),true);
+ assert.equal(await evaluate(`document.getElementById('installEnable').href`),playUrl,'A native PWA offer cannot replace the Play link');
+ await evaluate('document.getElementById("mobileAuthAction").click()');
+ await until('!document.getElementById("accountOptin").hidden','account screen takes priority');
+ assert.equal(await evaluate(shown),false,'The account screen closes the install offer');
+ await evaluate('document.getElementById("accountOptinClose").click()');
+ results.push('Android QR/direct request uses the Play link and never stacks with account invitation or sign-in');
+ const androidPwa=await send('Page.addScriptToEvaluateOnNewDocument',{source:`
+  const originalMatchMedia=window.matchMedia.bind(window);
+  window.matchMedia=query=>query==='(display-mode: standalone)'?{matches:true}:originalMatchMedia(query);
+ `});
+ await openDiscovery();
+ assert.equal(await evaluate('getComputedStyle(document.querySelector(".hero .install")).display'),'none');
+ assert.equal(await evaluate('document.querySelector(".hero .cta a").getAttribute("href")'),'/');
+ await evaluate('localStorage.setItem("fixturePwaData","preserved")');
+ await navigateAndWait({send,evaluate},'Page.navigate',{url:androidRequest.href});
+ await sleep(1500);
+ assert.equal(await evaluate(shown),false,'The Android standalone shell gets no install offer from a QR link');
+ assert.equal(await evaluate('localStorage.getItem("fixturePwaData")'),'preserved');
+ await evaluate('localStorage.removeItem("fixturePwaData")');
+ await send('Page.removeScriptToEvaluateOnNewDocument',{identifier:androidPwa.identifier});
+ await send('Emulation.setUserAgentOverride',{userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1'});
+ await openDiscovery();
+ assert.equal(await evaluate('document.querySelector(".hero .install a").getAttribute("href")'),'/?install=1');
+ await send('Emulation.setUserAgentOverride',{userAgent:''});
+ results.push('Android standalone keeps web access; iPhone keeps the manual installation entry');
  const fixture=await send('Page.addScriptToEvaluateOnNewDocument',{source:`localStorage.clear();localStorage.setItem('lumenSound','off')`});
  const url=new URL(base);url.searchParams.set('install','1');
  await navigateAndWait({send,evaluate},'Page.navigate',{url:url.href});

@@ -111,8 +111,11 @@ assert.match(installUi,/android-app:\/\//,"Android app launch detection");
 assert.match(installUi,/display-mode: /,"Installed PWA display modes");
 assert.match(installUi,/window.LUMEN_NATIVE_APP===true/,"Explicit native wrapper context");
 assert.match(installUi,/solvedCount\(\)<12/,"Installation deferred past onboarding");
-assert.match(installUi,/\["accountOptin","accountInvite",/,"Do not offer install over the account screen or its invitation (#1365)");
-assert.match(installUi,/if\(!ios&&!lumenInstallPrompt\)return/,"Do not show unusable Android install CTA");
+assert.match(installUi,/accountOverlayVisible=\(\)=>installOverlayVisible\(\["accountOptin","accountInvite"\]\)/,"Both account overlays take priority (#1365)");
+assert.match(installUi,/async function offerRequestedInstall[\s\S]*?if\(firstWelcome\?\.active\|\|accountOverlayVisible\(\)/,"Explicit installation waits for account overlays");
+assert.match(installUi,/async function maybeOfferInstall[\s\S]*?if\(accountOverlayVisible\(\)/,"Automatic installation waits for account overlays");
+assert.match(installUi,/if\(playInstall\|\|solvedCount\(\)<12/,"Android does not receive automatic PWA offers");
+assert.match(installUi,/if\(!ios&&!lumenInstallPrompt\)return/,"Other browsers need a native prompt for an automatic PWA offer");
 assert.match(onboardingUi,/lumenProgress\.autoCrossUnlockSeen=1/,"Quest-six unlock tracked together with badge intro");
 assert.match(onboardingUi,/function autoMarkingLessonRequired\(\)\{return false\}/,"Retired marking never gates quest six");
 

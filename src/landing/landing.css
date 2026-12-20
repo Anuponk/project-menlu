@@ -23,6 +23,10 @@ h2{font-size:clamp(21px,4vw,28px);margin:40px 0 12px}
 .install-qr img{width:148px;height:148px;border-radius:12px;background:#fff;padding:6px;border:1px solid var(--line)}
 .install-qr figcaption{max-width:220px;color:var(--muted);font-size:14px}
 @media (min-width:900px) and (hover:hover) and (pointer:fine){.install-mobile{display:none}.install-qr{display:flex}}
+.hero .install[hidden],.play-install .hero .install-qr{display:none}
+.play-install .hero .install-mobile{display:inline-block}
+.google-play-badge img{display:block}
+.google-play-badge:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .cta-note{color:var(--muted);font-size:14px;margin:8px 0 0}
 #daily-link{min-height:100svh;display:grid;place-items:center;padding-block:24px}
 .daily-landing-card{position:relative;width:min(100%,620px);overflow:hidden;text-align:center;padding:clamp(32px,8vw,76px) clamp(16px,5vw,56px);border:1px solid var(--line);border-radius:24px;background:var(--winter-sky,linear-gradient(155deg,#16385b,var(--card)));box-shadow:0 22px 65px #0007}

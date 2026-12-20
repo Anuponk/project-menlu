@@ -4,15 +4,15 @@
 // sur le Web » is always there. The server decides who is invited; this module decides
 // whether this device may ask, and draws the screen.
 
+import { PLAY_STORE_URL } from './install-request.js';
+
 export const PLAY_PACKAGE = 'com.nopuna.lumen';
-// Google Play's standard opt-in page of a closed test for this package.
-export const PLAY_TESTING_URL = 'https://play.google.com/apps/testing/' + PLAY_PACKAGE;
 // Opens the installed application; without it, Chrome follows the fallback above.
 export const PLAY_OPEN_APP_URL =
   'intent://lumen.nopuna.fr/#Intent;scheme=https;package=' +
   PLAY_PACKAGE +
   ';S.browser_fallback_url=' +
-  encodeURIComponent(PLAY_TESTING_URL) +
+  encodeURIComponent(PLAY_STORE_URL) +
   ';end';
 
 // After any of the three answers (install, open the application, continue on the Web),
@@ -178,7 +178,7 @@ export function createPlayInvitation({ document }) {
       node.addEventListener('click', once(run));
       return node;
     };
-    const install = link('play-invitation-install', labels.install, PLAY_TESTING_URL, onInstall);
+    const install = link('play-invitation-install', labels.install, PLAY_STORE_URL, onInstall);
     const open = link('play-invitation-open', labels.open, PLAY_OPEN_APP_URL, onOpen);
     const stay = el('button', 'play-invitation-stay', labels.stay);
     stay.type = 'button';

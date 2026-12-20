@@ -32,7 +32,7 @@ async function runHintTests(){
  test("Campagne : toutes les quêtes ont une grille dans le catalogue",()=>Object.values(CAMPAIGN_SIZE_SCHEDULE).every(([size,slot])=>!!CAT[size]?.[size==="6"?CAMPAIGN6_ORDER[slot]:slot]));
  test("PWA : proposition différée après le parcours d'accueil",()=>maybeOfferInstall.toString().includes("solvedCount()<12")&&document.getElementById("installEnable"));
  test("PWA : une installation existante bloque la proposition",()=>{const src=maybeOfferInstall.toString();return src.includes("lumenAlreadyInstalled()")&&!src.includes("!qaActive&&lumenIsStandalone()")});
- test("PWA : compte et préférences QA préservés",()=>{const src=maybeOfferInstall.toString();return src.includes('"accountOptin","accountInvite"')&&src.includes('qaKey("lumenInstallLater")')});
+ test("PWA : compte et préférences QA préservés",()=>{const src=maybeOfferInstall.toString();return src.includes("accountOverlayVisible()")&&src.includes('qaKey("lumenInstallLater")')});
  test("Partage : le lien public mène à la découverte de Lumen",()=>discoveryUrl==="https://lumen.nopuna.fr/decouvrir.html");
  test("Partage : la réussite met en avant quête et constellation",()=>{
   const result=successAchievement();
