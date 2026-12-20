@@ -106,11 +106,12 @@ function world({open=true,anonymousError=null}={}){
 }
 
 // Wins wait in a small local queue until the server holds their receipt; a transport
-// failure keeps them, a server refusal drops them, and a merge forgets the guest's
+// failure keeps them, a server refusal holds them for review, and a merge forgets the guest's
 // captures (never another owner's).
 {
  const w=world(),storage=memory();w.bind(storage);
- const guest=createGuestRanking({publicClient:w.publicClient,createClient:w.createClient,storage});
+ let clock=100;
+ const guest=createGuestRanking({publicClient:w.publicClient,createClient:w.createClient,storage,now:()=>clock});
  const g=await guest.ensure();
  const sent=[];let mode='down';
  const commit=async(client,questId,facts,operationId,{userId,sessionValid})=>{
@@ -122,14 +123,33 @@ function world({open=true,anonymousError=null}={}){
  };
  assert.equal(await guest.victory('q1',{seconds:40},'op-a',commit),0);
  assert.equal(JSON.parse(storage.getItem(GUEST_VICTORIES_KEY))[0].tries,1,'kept after a transport failure');
+ await guest.resume(commit);
+ assert.deepEqual(sent,['op-a'],'immediate retry held');
+ clock+=30000;
  mode='refuse';
  assert.equal(await guest.victory('q2',{seconds:50},'op-b',commit),1,'the earlier win is delivered');
- assert.equal(storage.getItem(GUEST_VICTORIES_KEY),null,'delivered and refused wins leave the queue');
+ assert.equal(JSON.parse(storage.getItem(GUEST_VICTORIES_KEY))[0].review,true);
  mode='down';
- for(let i=0;i<20;i++)await guest.resume(commit);
  await guest.victory('q3',{seconds:60},'op-c',commit);
- for(let i=0;i<19;i++)await guest.resume(commit);
- assert.equal(storage.getItem(GUEST_VICTORIES_KEY),null,'twenty failed tries give up');
+ for(let i=0;i<20;i++){clock+=1800000;await guest.resume(commit)}
+ assert.equal(guest.pending(g.owner,'op-c'),true,'no eviction after twenty attempts');
+ assert.equal(sent.filter(op=>op==='op-b').length,1,'review stops retries');
+ const server=new Set();
+ const lost=async(client,id,facts,op)=>{
+  assert.equal(facts.seconds,60);
+  const duplicate=server.has(op);server.add(op);
+  if(!duplicate)throw Error('response lost');
+  return {receipt:{operationId:op}};
+ };
+ clock+=1800000;
+ await Promise.all([guest.resume(lost),guest.resume(lost)]);
+ assert.equal(guest.pending(g.owner,'op-c'),true);
+ clock+=1800000;
+ const reopened=createGuestRanking({publicClient:w.publicClient,createClient:w.createClient,storage,now:()=>clock});
+ await reopened.ensure();
+ assert.equal(await reopened.resume(lost),1);
+ assert.deepEqual([...server],['op-c']);
+ assert.equal(reopened.pending(g.owner,'op-c'),false);
  storage.setItem('lumenRankingPendingV1:'+g.owner+':op-a','{}');storage.setItem('lumenRankingObsoleteV1:'+g.owner+':op-z','{}');
  storage.setItem('lumenRankingPendingV1:account-1:op-x','{}');
  await guest.merge({rpc:async()=>({data:{status:'merged',scores:1,kept:0,replay:false},error:null})});

@@ -252,6 +252,7 @@ export default Object.freeze({
   'admin.activity.sfLoading': "Loading the funnel…",
   'admin.activity.sfUnavailable': "Funnel unavailable (server not up to date or read error).",
   'admin.activity.sfEmpty': "No guest won quest 6 in the period.",
+  'admin.activity.sfUnconfirmed': "Q6 invitation seen, win unconfirmed after 1 h · {count} measured journeys excluding identified tests. Neither wins nor dropouts.",
   'admin.activity.sfCohort': "Cohort: {cohort} guests who won quest 6 over {days} days, {instrumented} measured on screen and {notInstrumented} not instrumented (before the measurement).",
   'admin.activity.sfWindowOpen': "{count} journeys still have an open window: their steps may still come.",
   'admin.activity.sfScreenCaption': "On screen ({count} measured journeys)",

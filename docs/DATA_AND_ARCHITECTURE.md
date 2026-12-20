@@ -657,11 +657,13 @@ session nor consumes a sign-in link. Nothing happens while `lumen_guest_rankings
 answers false (asked at most once a minute). With the switch open, a guest's ranked
 attempt on the discovery quests opens it: anonymous sign-in, an empty shadow profile
 (never the local progress, which stays on the device and reaches an account through
-the #876 handoff) and a merge ticket (`lumenGuestMergeV1`, renewed after 7 days). Each
-win is first committed as the usual legacy victory command (same server validation as
-an account), queued in `lumenGuestVictoriesV1` until the server holds its receipt (24
-wins, 20 tries at most), then staged and sent through the ordinary ranking queue under
-the guest's id. The rankings screens read through whichever session ranks the player.
+the #876 handoff) and a merge ticket (`lumenGuestMergeV1`, renewed after 7 days). #1386: before any network wait, each ranked win freezes its
+command, timing and ranking counters in `lumenGuestVictoriesV1`. Reopening, reconnecting
+or the 30 s wake resumes the same operation. After a failed command the delay doubles
+from 30 s up to 30 min. Review holds the capture. Only a verified receipt and profile
+read-back release the ranking. Old orphan captures receiving pending stop after six
+spaced checks instead of two finish calls per minute indefinitely. No reconstruction
+from analytics. The rankings screens read through whichever session ranks the player.
 When an account signs in on the browser, it presents the ticket; a settled answer
 signs the guest out locally and removes its session, ticket, queued wins and ranking
 captures (a guest win not yet confirmed by the server is not carried over).

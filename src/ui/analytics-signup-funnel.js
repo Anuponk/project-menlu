@@ -75,6 +75,7 @@ export function buildSignupFunnelModel(data) {
     windowHours: int(data.windowHours) ?? 168,
     days: int(data.days) ?? 30,
     measuredSince: typeof data.measuredSince === 'string' ? data.measuredSince : null,
+    q6Unconfirmed: int(data.q6Unconfirmed),
     cohort,
     instrumented,
     notInstrumented: int(data.notInstrumented) ?? 0,
@@ -218,6 +219,9 @@ export function renderSignupFunnel(
       '</p><p class="act-note">' +
       esc(tr('sfRules', { sample: SMALL_SAMPLE })) +
       '</p>';
+  }
+  if (!loading && !failed && m.available && m.q6Unconfirmed !== null) {
+    body += '<p class="act-note">' + esc(tr('sfUnconfirmed', { count: fmt(m.q6Unconfirmed) })) + '</p>';
   }
   host.innerHTML = '<section class="act-panel" aria-labelledby="sfTitle">' + head + body + '</section>';
   host.querySelector('[data-funnel-internal]')?.addEventListener('change', (event) => onInternal(event.target.checked));

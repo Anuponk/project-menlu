@@ -13,7 +13,7 @@ import {currentCatalogueOrigin} from '../campaign/catalogue-origin.js';
 export const GUEST_AUTH_KEY='lumenGuestAuthV1';
 export const GUEST_TICKET_KEY='lumenGuestMergeV1';
 export const GUEST_VICTORIES_KEY='lumenGuestVictoriesV1';
-const VICTORY_LIMIT=24,VICTORY_TRIES=20;
+const MAX_DELAY=30*60000;
 // The server keeps a ticket 30 days; a fresh one is asked well before.
 export const GUEST_TICKET_REFRESH_MS=7*86400000;
 const OPEN_CACHE_MS=10*60000,CLOSED_RETRY_MS=60000;
@@ -32,9 +32,9 @@ export function createGuestRanking({publicClient,createClient,storage,now=()=>Da
  const shadow=()=>client??=createClient();
  async function open(){
   if(openCache&&now()<openCache.until)return openCache.value;
-  let value=false;
-  try{const r=await publicClient?.rpc('lumen_guest_rankings_open');value=!r?.error&&r?.data===true}catch{}
-  openCache={value,until:now()+(value?OPEN_CACHE_MS:CLOSED_RETRY_MS)};
+  let value=false,closed=false;
+  try{const r=await publicClient?.rpc('lumen_guest_rankings_open');value=!r?.error&&r?.data===true;closed=!r?.error&&r?.data===false}catch{}
+  openCache={value,closed,until:now()+(value?OPEN_CACHE_MS:CLOSED_RETRY_MS)};
   return value;
  }
  // A session already in this browser: reused, never created here.
@@ -92,8 +92,17 @@ export function createGuestRanking({publicClient,createClient,storage,now=()=>Da
   return current();
  }
  function current(){return owner&&client?{owner,client}:null}
- const readVictories=()=>{try{const v=JSON.parse(storage.getItem(GUEST_VICTORIES_KEY)||'[]');return Array.isArray(v)?v:[]}catch{return []}};
- const writeVictories=list=>list.length?storage.setItem(GUEST_VICTORIES_KEY,JSON.stringify(list)):storage.removeItem(GUEST_VICTORIES_KEY);
+ function readVictories(){
+  const list=JSON.parse(storage.getItem(GUEST_VICTORIES_KEY)??'[]');
+  if(!Array.isArray(list))throw Error('Unreadable guest victory queue');
+  return list;
+ }
+ function writeVictories(list){
+  const raw=list.length?JSON.stringify(list):null;
+  if(raw===null)storage.removeItem(GUEST_VICTORIES_KEY);
+  else storage.setItem(GUEST_VICTORIES_KEY,raw);
+  if(storage.getItem(GUEST_VICTORIES_KEY)!==raw)throw Error('Guest victory queue unverified');
+ }
  // The guest's ranking captures and unsent wins die with the guest: the account
  // has claimed what the server confirmed, the rest can no longer be proven.
  function purge(id){
@@ -109,32 +118,55 @@ export function createGuestRanking({publicClient,createClient,storage,now=()=>Da
   storage.removeItem(GUEST_AUTH_KEY);storage.removeItem(GUEST_TICKET_KEY);storage.removeItem(GUEST_VICTORIES_KEY);
   purge(id);
  }
- // A win is kept until the server holds its receipt (the ranking needs it).
- // commit(client,questId,facts,operationId,{userId,sessionValid}) is the legacy
- // victory command; a server refusal (review) or 20 failed tries drop the entry.
- async function resume(commit){
-  const c=current();if(!c)return 0;
+ // Save before ensure() can touch the network. A first anonymous sign-in
+ // may still be in flight. Bind that capture once, before the first send.
+ function enqueue(questId,facts,operationId,capture){
+  if(openCache?.closed&&now()<openCache.until)return false;
+  const list=readVictories();
+  if(list.some(e=>e.operationId===operationId))return true;
+  const id=owner??readTicket()?.owner??null;
+  writeVictories([...list,{owner:id,questId,facts,operationId,capture}]);
+  return true;
+ }
+ function pending(id,op){return readVictories().some(e=>(!e.owner||e.owner===id)&&e.operationId===op)}
+ function due(){return readVictories().some(e=>!e.review&&(!e.nextAt||e.nextAt<=now()))}
+ let sending=null;
+ async function drain(commit,stage,active){
+  const c=current(),g=generation;
+  if(!c)return 0;
+  const same=()=>g===generation&&current()?.owner===c.owner&&active();
   let sent=0;
-  for(const entry of readVictories().filter(e=>e.owner===c.owner)){
-   const same=()=>current()?.owner===c.owner;
-   let settled=false;
-   try{await commit(c.client,entry.questId,entry.facts,entry.operationId,{userId:c.owner,sessionValid:same});sent++;settled=true}
-   catch(error){settled=error?.recoveryKind==='review'||(entry.tries||0)+1>=VICTORY_TRIES}
-   if(!same())return sent;
-   const rest=readVictories().filter(e=>e.operationId!==entry.operationId);
-   writeVictories(settled?rest:[...rest,{...entry,tries:(entry.tries||0)+1}]);
+  for(const entry of readVictories()){
+   if(!same())break;
+   if((entry.owner&&entry.owner!==c.owner)||entry.review||entry.nextAt>now())continue;
+   const update=change=>writeVictories(readVictories().flatMap(e=>e.operationId===entry.operationId&&(!e.owner||e.owner===c.owner)?change(e):[e]));
+   if(!entry.owner)update(e=>[{...e,owner:c.owner}]);
+   try{
+    if(entry.capture)stage(entry);
+    const result=await commit(c.client,entry.questId,entry.facts,entry.operationId,{userId:c.owner,sessionValid:same});
+    if(!same())break;
+    if(!result?.receipt)throw Error('Missing guest receipt');
+    update(()=>[]);sent++;
+   }catch(error){
+    if(!same())break;
+    const tries=(entry.tries||0)+1;
+    update(e=>[{...e,tries,review:error?.recoveryKind==='review',nextAt:now()+Math.min(MAX_DELAY,30000*2**Math.min(tries-1,6))}]);
+   }
   }
   return sent;
  }
+ function resume(commit,stage,active=()=>true){
+  return sending??=drain(commit,stage,active).finally(()=>{sending=null});
+ }
  return {
-  open,restore,current,forget,resume,
+  open,restore,current,forget,resume,enqueue,pending,due,
+  reconnect(){if(openCache&&!openCache.closed&&!openCache.value)openCache=null},
   // The ticket an email signup carries, so that the account claims this guest even
   // when the confirmation opens in another browser. Never sent outside a signup.
   signupTicket(){const t=readTicket();return typeof t?.ticket==='string'&&/^[0-9a-f]{64}$/.test(t.ticket)?t.ticket:null},
   async victory(questId,facts,operationId,commit){
    const c=current();if(!c)return 0;
-   const list=readVictories().filter(e=>e.owner===c.owner&&e.operationId!==operationId);
-   writeVictories([...list,{owner:c.owner,questId,facts,operationId}].slice(-VICTORY_LIMIT));
+   enqueue(questId,facts,operationId);
    return resume(commit);
   },
   // One establishment at a time; null when the switch is closed or anything fails.
@@ -144,7 +176,7 @@ export function createGuestRanking({publicClient,createClient,storage,now=()=>Da
   // the ticket for the next sign-in; the server answers a replay identically.
   async merge(accountClient){
    const saved=readTicket();
-   if(!saved?.ticket){if(storage.getItem(GUEST_AUTH_KEY)!==null||saved)await forget();return null}
+   if(!saved?.ticket){if(storage.getItem(GUEST_AUTH_KEY)!==null||saved||storage.getItem(GUEST_VICTORIES_KEY)!==null)await forget();return null}
    let reply;
    try{reply=await accountClient.rpc('lumen_guest_merge',{p_ticket:saved.ticket})}catch{return null}
    if(reply?.error||!SETTLED.has(reply?.data?.status))return null;

@@ -252,6 +252,7 @@ export default Object.freeze({
   'admin.activity.sfLoading': "Chargement du tunnel…",
   'admin.activity.sfUnavailable': "Tunnel indisponible (serveur non à jour ou erreur de lecture).",
   'admin.activity.sfEmpty': "Aucun invité n’a gagné la quête 6 sur la période.",
+  'admin.activity.sfUnconfirmed': "Invitation Q6 vue, victoire non confirmée après 1 h · {count} parcours mesurés hors tests identifiés. Ni victoire ni abandon.",
   'admin.activity.sfCohort': "Cohorte : {cohort} invités ayant gagné la quête 6 sur {days} jours, dont {instrumented} mesurés à l’écran et {notInstrumented} non instrumentés (avant la mesure).",
   'admin.activity.sfWindowOpen': "{count} parcours ont encore leur fenêtre ouverte : leurs étapes peuvent encore venir.",
   'admin.activity.sfScreenCaption': "À l’écran ({count} parcours mesurés)",

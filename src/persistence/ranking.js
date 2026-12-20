@@ -19,7 +19,7 @@ export function rankingReason(result,begin,staged){
 export const PERMANENT_RANKING_REFUSALS=Object.freeze(['ranking_finish_invalid_counts','ranking_finish_retry_counts_mismatch',
  'ranking_finish_quest_mismatch','ranking_finish_facts_missing','ranking_finish_started_at_mismatch','ranking_finish_hint_flag_mismatch',
  'ranking_finish_assistance_flag_mismatch','ranking_finish_invalid_official_timing','ranking_finish_official_counts_mismatch']);
-export function createRankingClient({storage,getContext,now=()=>Date.now(),currentGridRevision=null}={}){
+export function createRankingClient({storage,getContext,now=()=>Date.now(),guestPending=()=>false,currentGridRevision=null}={}){
  const prefix='lumenRankingPendingV1:',obsoletePrefix='lumenRankingObsoleteV1:',flights=new Map(),recent=new Map();
  // #962: production device on the fixed build still replayed one refused capture; the
  // archive write most likely failed (e.g. storage full). A terminal answer is remembered for
@@ -48,6 +48,7 @@ export function createRankingClient({storage,getContext,now=()=>Date.now(),curre
  async function send(c,entry){
   const id=key(c.owner,entry.operationId);if(settled.has(id))return settled.get(id);if(flights.has(id)){await flights.get(id);if(!read(id))return {status:'confirmed'};return send(c,entry)}
   if(obsolete(entry)){archive(c,entry);return {status:'obsolete'}}
+  if(c.guest&&entry.result&&(guestPending(c.owner,entry.operationId)||entry.nextAt>now()||entry.waits>=6))return {status:'pending'};
   const promise=(async()=>{
    const begin=await rpc(c,'lumen_ranking_begin',{p_operation_id:entry.operationId,p_quest_id:entry.questId,p_grid_revision:entry.gridRevision,p_started_at:entry.startedAt});
    if(!entry.result){if(JSON.stringify(read(id))===JSON.stringify(entry))storage.removeItem(id);return begin}
@@ -66,6 +67,11 @@ export function createRankingClient({storage,getContext,now=()=>Date.now(),curre
    if(result?.status==='confirmed'||result?.status==='ineligible'){
     recent.set(id,result);if(recent.size>32)recent.delete(recent.keys().next().value);
     const current=read(id);if(current&&JSON.stringify(current)===JSON.stringify(entry))storage.removeItem(id);
+   }
+   // Older builds could leave a ranking capture with no victory command.
+   if(c.guest&&result?.status==='pending'&&JSON.stringify(read(id))===JSON.stringify(entry)){
+    const waits=(entry.waits||0)+1;
+    save({...entry,waits,nextAt:now()+Math.min(1800000,60000*2**Math.min(5,waits-1))});
    }
    return result;
   })().finally(()=>flights.delete(id));flights.set(id,promise);return promise;

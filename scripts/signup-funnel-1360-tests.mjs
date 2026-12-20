@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {FUNNEL_STEPS,FUNNEL_RESULTS,createSignupFunnel,signupResultDetail} from '../src/analytics/signup-funnel.js';
-import {buildSignupFunnelModel,funnelRate,SMALL_SAMPLE} from '../src/ui/analytics-signup-funnel.js';
+import {renderSignupFunnel,buildSignupFunnelModel,funnelRate,SMALL_SAMPLE} from '../src/ui/analytics-signup-funnel.js';
 
 // #1360 · the guest journey at the account wall (docs/ANALYTICS_1360.md).
 const guest=()=>{const calls=[];return {calls,session:{owner:'guest-a',client:{rpc:async(name,args)=>{calls.push({name,...args});return {data:null,error:null}}}}}};
@@ -112,3 +112,14 @@ for(const locale of ['fr','en','es']){
  for(const r of FUNNEL_RESULTS)assert.equal(typeof cat[`admin.activity.sfResult_${r}_label`],'string',`${locale}: label for ${r}`);
 }
 console.log('signup funnel #1360 labels: ok');
+
+// #1386: a zero-win window can still contain a measured invitation.
+{
+ const host={querySelector:()=>null,querySelectorAll:()=>[]};
+ const data={cohort:0,q6Unconfirmed:1};
+ renderSignupFunnel(host,{data});
+ assert.match(host.innerHTML,/victoire non confirmée après 1 h · 1/);
+ assert.equal(buildSignupFunnelModel(data).cohort,0);
+ renderSignupFunnel(host,{data:{cohort:0}});
+ assert.doesNotMatch(host.innerHTML,/victoire non confirmée/,'older RPC has no measurement');
+}
