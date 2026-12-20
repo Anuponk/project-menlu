@@ -4,6 +4,8 @@
 // touches the daily reminder (#1034): its own worker, scope, subscription and device
 // identifier. The server answers `available: false` until the owner opens the
 // `social_push` switch; the settings below then stay hidden and nothing is asked.
+import {PUSH_STEP_LIMITS_MS,withinTime} from './daily-push.js';
+
 const SCOPE_PATH='/src/ui/social-notifications/';
 const WORKER_PATH='/src/ui/social-push-worker.js';
 const DEVICE_KEY='lumenSocialPushDeviceV1';
@@ -17,8 +19,11 @@ export const SOCIAL_PUSH_CATEGORIES={friend_challenge:'Friend',duel_result:'Duel
 const accepted=state=>Object.keys(state?.categories??{}).filter(category=>state.categories[category]===true).sort();
 
 export function createSocialPushClient({win,storage=win.localStorage,getOwner,rpc,locale,
- timeZone=()=>Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC',now=Date.now}){
+ timeZone=()=>Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC',now=Date.now,limits=PUSH_STEP_LIMITS_MS}){
  const workers=win.navigator?.serviceWorker,scope=new URL(SCOPE_PATH,win.location.origin).href;
+ // #1381: every browser step has a limit; a step that never answers fails with its name.
+ const step=(name,promise)=>withinTime(win,promise,limits[name],'social_push_'+name+'_timeout');
+ const subscriptionOf=registration=>step('subscription',registration.pushManager.getSubscription());
  const supported=!!(workers&&win.PushManager&&win.Notification&&win.crypto?.randomUUID);
  const permission=()=>supported?win.Notification.permission:'unsupported';
  let discovery=null,lastDeviceRefresh=null;
@@ -27,16 +32,16 @@ export function createSocialPushClient({win,storage=win.localStorage,getOwner,rp
  };
  async function request(owner,action,args={}){
   if(!owner||owner!==getOwner())throw new Error('social_push_account_changed');
-  const {data,error}=await rpc('lumen_social_push_v1',{p_expected_user_id:owner,p_action:action,...args});
+  const {data,error}=await step('request',rpc('lumen_social_push_v1',{p_expected_user_id:owner,p_action:action,...args}));
   if(error||data?.version!==1||owner!==getOwner())throw new Error('social_push_unavailable');
   return {...data,owner};
  }
  async function existingRegistration(){
-  const registration=await workers.getRegistration(scope);
+  const registration=await step('worker',workers.getRegistration(scope));
   return registration?.scope===scope?registration:null;
  }
  async function registrationForDevice(){
-  const registration=await existingRegistration()||await workers.register(WORKER_PATH,{scope:SCOPE_PATH,updateViaCache:'none'});
+  const registration=await existingRegistration()||await step('worker',workers.register(WORKER_PATH,{scope:SCOPE_PATH,updateViaCache:'none'}));
   for(let elapsed=0;elapsed<8000;elapsed+=100){
    if(registration.active?.state==='activated')return registration;
    await new Promise(resolve=>win.setTimeout(resolve,100));
@@ -75,8 +80,8 @@ export function createSocialPushClient({win,storage=win.localStorage,getOwner,rp
   if(!registration)return;
   try{await setLocalDelivery(registration,[])}
   finally{
-   const subscription=await registration.pushManager.getSubscription();
-   if(subscription)await subscription.unsubscribe();
+   const subscription=await subscriptionOf(registration);
+   if(subscription)await step('subscription',subscription.unsubscribe());
   }
  }
  return {
@@ -110,7 +115,7 @@ export function createSocialPushClient({win,storage=win.localStorage,getOwner,rp
    const owner=getOwner();
    if(!supported||!state?.available||state.owner!==owner||!state.vapidPublicKey)return false;
    if(!(state.offered??[]).includes(category))return false;
-   if(await win.Notification.requestPermission()!=='granted'||owner!==getOwner())return false;
+   if(await step('permission',win.Notification.requestPermission())!=='granted'||owner!==getOwner())return false;
    let device=readDevice();
    if(device?.owner!==owner){
     if(device)await stopLocalDelivery();
@@ -121,13 +126,13 @@ export function createSocialPushClient({win,storage=win.localStorage,getOwner,rp
    const registration=await registrationForDevice();
    const key=Uint8Array.from(win.atob(state.vapidPublicKey.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
    if(owner!==getOwner())return false;
-   const existing=await registration.pushManager.getSubscription();
+   const existing=await subscriptionOf(registration);
    if(existing?.options?.applicationServerKey&&
       !new Uint8Array(existing.options.applicationServerKey).every((value,index)=>value===key[index])){
-    await existing.unsubscribe();
+    await step('subscription',existing.unsubscribe());
    }
-   const subscription=await registration.pushManager.getSubscription()||
-    await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
+   const subscription=await subscriptionOf(registration)||
+    await step('subscribe',registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key}));
    const timezone=timeZone(),language=locale();
    try{
     const result=await request(owner,'enable',{
@@ -169,7 +174,7 @@ export function createSocialPushClient({win,storage=win.localStorage,getOwner,rp
    if(lastDeviceRefresh?.key===key&&timestamp-lastDeviceRefresh.at<DEVICE_RETRY_MS)return;
    lastDeviceRefresh={key,at:timestamp};
    const registration=await existingRegistration();
-   if(!await registration?.pushManager.getSubscription()||owner!==getOwner())return;
+   if(!(registration&&await subscriptionOf(registration))||owner!==getOwner())return;
    const state=await this.read();
    if(!state?.available||!accepted(state).length||!state.deviceRegistered)return;
    await request(owner,'refresh',{p_device_id:device.id,p_timezone:timezone,p_locale:language});

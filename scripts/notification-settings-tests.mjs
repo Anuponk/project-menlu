@@ -23,6 +23,10 @@ const ACCOUNT = 'account-a';
 const OTHER = 'account-b';
 const VAPID = Buffer.alloc(65, 4).toString('base64url');
 const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
+// #1381: short limits for the browser steps, and a browser call that never answers.
+const QUICK = { permission: 40, worker: 40, subscription: 40, subscribe: 40, request: 40 };
+const never = () => new Promise(() => {});
+const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const settle = async (turns = 6) => {
   for (let i = 0; i < turns; i++) await tick();
 };
@@ -105,7 +109,7 @@ function fakeServer({ available = true, preview = false } = {}) {
 
 // One phone: its storage, its notification permission, the reminder worker's registration
 // with at most one push subscription, and the worker's local switch.
-function fakePhone(server, { permission = 'granted', name = 'phone' } = {}) {
+function fakePhone(server, { permission = 'granted', name = 'phone', limits, hang = null } = {}) {
   const data = new Map();
   const session = { user: ACCOUNT };
   const scope = 'https://lumen.example/src/ui/notifications/';
@@ -118,6 +122,7 @@ function fakePhone(server, { permission = 'granted', name = 'phone' } = {}) {
     localDelivery: false,
     endpoints: 0,
     qa: false,
+    hang,
   };
   let registered = false;
   const registration = {
@@ -134,6 +139,7 @@ function fakePhone(server, { permission = 'granted', name = 'phone' } = {}) {
     pushManager: {
       getSubscription: async () => phone.subscription,
       subscribe: async (options) => {
+        if (phone.hang === 'subscribe') return never();
         assert.equal(phone.permission, 'granted', 'a subscription needs the permission');
         const endpoint = `https://fcm.googleapis.com/fcm/send/${name}-${++phone.endpoints}`;
         const subscription = {
@@ -167,6 +173,7 @@ function fakePhone(server, { permission = 'granted', name = 'phone' } = {}) {
       },
       requestPermission: async () => {
         phone.prompts++;
+        if (phone.hang === 'permission') return never();
         if (phone.grantOnPrompt) phone.permission = phone.grantOnPrompt;
         return phone.permission;
       },
@@ -191,6 +198,7 @@ function fakePhone(server, { permission = 'granted', name = 'phone' } = {}) {
     locale: () => 'fr',
     timeZone: () => 'Europe/Paris',
     rpc: server.rpc(session),
+    ...(limits ? { limits } : {}),
   });
   const elements = new Map();
   phone.el = (id) => {
@@ -499,7 +507,7 @@ function screenFor(phone, { season = () => null } = {}) {
   const el = document.getElementById;
   const daily = setupDailyPushSettings({
     client: phone.client,
-    t: (key) => key,
+    t: (key, params) => key + (params?.code ? ':' + params.code : ''),
     storage: phone.storage,
     context: () => 'android-browser',
     document,
@@ -756,8 +764,8 @@ test('#1349 the invitation uses the words of the setting and never asks an activ
 
 // ---------------------------------------------------------------- #1035 in the same screen
 
-function socialFixture({ available = true, categories = {} } = {}) {
-  const store = { categories: { ...categories }, device: null, calls: [] };
+function socialFixture({ available = true, categories = {}, limits, hang = null } = {}) {
+  const store = { categories: { ...categories }, device: null, calls: [], hang };
   const data = new Map();
   let subscription = null;
   const registration = {
@@ -773,6 +781,7 @@ function socialFixture({ available = true, categories = {} } = {}) {
     pushManager: {
       getSubscription: async () => subscription,
       subscribe: async () => {
+        if (store.hang === 'subscribe') return never();
         subscription = {
           toJSON: () => ({ endpoint: 'https://fcm.googleapis.com/fcm/send/social' }),
           unsubscribe: async () => {
@@ -794,7 +803,10 @@ function socialFixture({ available = true, categories = {} } = {}) {
         },
       },
       PushManager: {},
-      Notification: { permission: 'granted', requestPermission: async () => 'granted' },
+      Notification: {
+        permission: 'granted',
+        requestPermission: async () => (store.hang === 'permission' ? never() : 'granted'),
+      },
       crypto: { randomUUID: () => '00000000-0000-4000-8000-000000001035' },
       location: { origin: 'https://lumen.example' },
       atob,
@@ -809,6 +821,7 @@ function socialFixture({ available = true, categories = {} } = {}) {
     getOwner: () => owner.id,
     locale: () => 'fr',
     timeZone: () => 'Europe/Paris',
+    ...(limits ? { limits } : {}),
     rpc: async (name, args) => {
       store.calls.push(args.p_action + (args.p_category ? ':' + args.p_category : ''));
       if (args.p_action === 'enable') {
@@ -922,6 +935,78 @@ test('#1035 the friends registration also survives a session that is not known, 
   assert.equal(friends.subscribed(), true, 'a QA session or an unrestored one changes nothing');
   await friends.client.ownerChanged({ signedOut: true });
   assert.equal(friends.subscribed(), false, 'a sign-out stops this device');
+});
+
+// ---------------------------------------------------------------- #1381 regression
+
+test('#1381 a browser step that never answers ends the attempt with its own code; the next tap works', async () => {
+  for (const hang of ['permission', 'subscribe']) {
+    const server = fakeServer();
+    const phone = fakePhone(server, { permission: 'default', limits: QUICK, hang });
+    phone.grantOnPrompt = 'granted';
+    const ui = screenFor(phone);
+    ui.screen.open();
+    await settle(12);
+    ui.el('notifDailySwitch').onclick();
+    await settle(4);
+    assert.equal(ui.el('notifDailyNotice').textContent, 'daily.pushWorking', hang);
+    assert.equal(ui.el('notifDailySwitch').disabled, true);
+    await pause(QUICK[hang] * 3);
+    await settle(12);
+    // The Android app: Notification.requestPermission() went to the app, or Chrome's
+    // subscription never came back. The screen leaves « in progress » with the step's name.
+    const notice = ui.el('notifDailyNotice').textContent;
+    assert.match(notice, /^daily\.pushError /, hang);
+    assert.ok(notice.includes(`daily_push_${hang}_timeout`), `${hang}: ${notice}`);
+    assert.equal(ui.el('notifDailySwitch').disabled, false, `${hang}: the switch answers again`);
+    assert.equal(ui.read().switch, 'false');
+    assert.equal(server.account(ACCOUNT).consentedAt, null, 'nothing was recorded');
+    // The next tap is not queued behind the attempt that never answered.
+    phone.hang = null;
+    await ui.el('notifDailySwitch').onclick();
+    await settle(12);
+    assert.deepEqual([ui.read().switch, ui.read().phone], ['true', 'ready'], hang);
+    assert.equal(phone.receives(), true);
+  }
+});
+
+test('#1381 the friends switch also leaves « Un instant… » when a browser step never answers', async () => {
+  for (const hang of ['permission', 'subscribe']) {
+    const { phone } = await enrolled();
+    const friends = socialFixture({ limits: QUICK, hang });
+    const { el, screen } = friendsScreen(phone, friends);
+    screen.open();
+    await settle(12);
+    el('notifSocialFriendSwitch').onclick();
+    await settle(4);
+    assert.equal(el('notifSocialFriendStatus').textContent, 'socialPush.working', hang);
+    await pause(QUICK[hang] * 3);
+    await settle(12);
+    assert.equal(el('notifSocialFriendStatus').textContent, 'socialPush.error', hang);
+    assert.equal(el('notifSocialFriendSwitch').disabled, false);
+    assert.equal(el('notifSocialFriendSwitch').getAttribute('aria-checked'), 'false');
+    assert.deepEqual(friends.store.categories, {});
+    friends.store.hang = null;
+    await el('notifSocialFriendSwitch').onclick();
+    await settle(12);
+    assert.equal(el('notifSocialFriendSwitch').getAttribute('aria-checked'), 'true', hang);
+  }
+});
+
+test('#1381 every browser step of both enrolments has a limit', () => {
+  for (const file of ['daily-push.js', 'social-push.js']) {
+    const source = readFileSync(new URL('../src/ui/' + file, import.meta.url), 'utf8');
+    for (const call of [
+      'requestPermission()',
+      'getSubscription()',
+      'subscribe({',
+      'unsubscribe()',
+      'getRegistration(scope)',
+      'register(WORKER_PATH',
+    ])
+      for (const line of source.split('\n').filter((text) => text.includes(call)))
+        assert.match(line, /step\(|subscriptionOf|askPermission/, `${file}: ${line.trim()}`);
+  }
 });
 
 test('#1349 Mon espace hosts the row and the screen; the V1 panels are not moved into Préférences', () => {
