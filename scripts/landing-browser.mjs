@@ -18,7 +18,8 @@ export async function verifyLanding({send,evaluate},baseUrl,language='fr'){
   return {language:document.documentElement.lang,alternate:alternate.getAttribute('href'),focused:document.activeElement===alternate,
    h1:document.querySelector('h1')?.textContent,images:[...document.images].map(i=>i.naturalWidth>0),overflow:document.documentElement.scrollWidth>innerWidth,
    install:(()=>{const v=e=>!!e&&getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().width>0,link=document.querySelector('.install-mobile'),qr=document.querySelector('.install-qr');return {link:v(link),href:link?.getAttribute('href'),qr:v(qr),qrLoaded:qr?.querySelector('img')?.naturalWidth>0}})(),
-   play:play.getAttribute('href'),reachable:hit===play||play.contains(hit),scripts:[...document.scripts].filter(s=>s.type!=='application/ld+json').length,
+   play:play.getAttribute('href'),reachable:hit===play||play.contains(hit),
+   scripts:[...document.scripts].filter(s=>s.type!=='application/ld+json').map(s=>[s.type,s.getAttribute('src')]),
    ld:(()=>{try{return JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent)['@type']}catch{return null}})()}
  })()`,true);
  assert.equal(r.language,language);
@@ -31,7 +32,8 @@ export async function verifyLanding({send,evaluate},baseUrl,language='fr'){
  const wide=await evaluate('matchMedia("(min-width:900px) and (hover:hover) and (pointer:fine)").matches');
  assert.deepEqual([r.install.link,r.install.qr],wide?[false,true]:[true,false],'Install link on phones, QR code on computers');
  if(wide)assert.equal(r.install.qrLoaded,true,'QR code loads');
- assert.equal(r.scripts,0,'No executable script');assert.equal(r.ld,'VideoGame','Structured data parses');
+ assert.deepEqual(r.scripts,[['module','/src/landing/install.js']],'Only the install module is executable');
+ assert.equal(r.ld,'VideoGame','Structured data parses');
  return {fr:{landing:true},en:{englishLanding:true},es:{spanishLanding:true}}[language];
 }
 // #758: « Comment jouer » renders without script, its four example grids load, the play
