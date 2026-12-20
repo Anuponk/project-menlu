@@ -26,7 +26,7 @@ export function guestShadowProfile(){
 }
 
 export function createGuestRanking({publicClient,createClient,storage,now=()=>Date.now()}={}){
- let client=null,owner=null,flight=null,openCache=null,generation=0;
+ let client=null,owner=null,flight=null,openCache=null,generation=0,checked=null;
  const readTicket=()=>{try{const v=JSON.parse(storage.getItem(GUEST_TICKET_KEY)||'null');return v&&typeof v==='object'?v:null}catch{return null}};
  const writeTicket=value=>storage.setItem(GUEST_TICKET_KEY,JSON.stringify(value));
  const shadow=()=>client??=createClient();
@@ -55,11 +55,24 @@ export function createGuestRanking({publicClient,createClient,storage,now=()=>Da
   if(!(await open())||g!==generation)return null;
   await restore();
   if(g!==generation)return null;
+  // A stored guest may have been merged into an account elsewhere (the signup
+  // confirmation opened in another browser): the server withdrew it for good, so it
+  // is dropped and a new guest plays on. Checked once per session; a guest that
+  // withdrew by itself (not merged) keeps its choice.
+  if(owner&&checked!==owner){
+   const id=owner,r=await client.rpc('lumen_guest_identity').catch(()=>null);
+   if(g!==generation||owner!==id)return null;
+   // A failed check never blocks the attempt: it is asked again next time.
+   if(r&&!r.error){
+    if(r.data?.merged===true){await forget();return establish()}
+    checked=id;
+   }
+  }
   if(!owner){
    const {data,error}=await shadow().auth.signInAnonymously();
    if(g!==generation)return null;
    if(error||!data?.user?.id)return null;
-   owner=data.user.id;
+   owner=checked=data.user.id;
   }
   const id=owner,same=()=>g===generation&&owner===id;
   const saved=readTicket();

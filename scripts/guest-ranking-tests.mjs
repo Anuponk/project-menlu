@@ -6,7 +6,7 @@ import {createGuestRanking,guestShadowProfile,GUEST_AUTH_KEY,GUEST_TICKET_KEY,GU
 const memory=()=>{const data=new Map();return {getItem:k=>data.has(k)?data.get(k):null,setItem:(k,v)=>data.set(k,String(v)),removeItem:k=>data.delete(k),key:i=>[...data.keys()][i]??null,get length(){return data.size},data}};
 const ticket=n=>String(n).repeat(64).slice(0,64);
 function world({open=true,anonymousError=null}={}){
- const calls=[],state={open,profile:null,tickets:0,signIns:0,signOuts:0,session:null};
+ const calls=[],state={open,profile:null,tickets:0,signIns:0,signOuts:0,session:null,merged:new Set(),withdrawn:new Set()};
  const publicClient={rpc:async name=>{calls.push(['public',name]);if(name!=='lumen_guest_rankings_open')throw Error(name);return {data:state.open,error:null}}};
  const createClient=()=>{
   const storage=sharedStorage;
@@ -23,7 +23,7 @@ function world({open=true,anonymousError=null}={}){
     if(name==='lumen_restore_profile')return {data:state.profile,error:null};
     if(name==='lumen_initialize_profile'){state.profile??=structuredClone(args.p_payload);return {data:state.profile,error:null}}
     if(name==='lumen_guest_merge_ticket'){state.tickets++;return {data:ticket(state.tickets),error:null}}
-    if(name==='lumen_guest_identity')return {data:{open:true,pseudonym:'gardien-4821',participating:true},error:null};
+    if(name==='lumen_guest_identity'){if(state.identityFails)return {data:null,error:{message:'unreachable'}};const id=restore()?.user?.id,merged=state.merged.has(id),withdrawn=merged||state.withdrawn.has(id);return {data:{open:true,pseudonym:merged?null:'gardien-4821',participating:!withdrawn,withdrawn,merged},error:null}}
     throw Error('unexpected '+name);
    }
   };
@@ -135,6 +135,50 @@ function world({open=true,anonymousError=null}={}){
  await guest.merge({rpc:async()=>({data:{status:'merged',scores:1,kept:0,replay:false},error:null})});
  assert.deepEqual([...storage.data.keys()],['lumenRankingPendingV1:account-1:op-x'],'only the guest keys are removed');
  assert.equal(await guest.victory('q4',{},'op-d',commit),0,'no guest, no queue');
+}
+
+// A guest already merged into an account elsewhere (the signup confirmation opened in
+// another browser) is left behind here: the server withdrew it from the rankings for
+// good. The next ranked attempt drops it and plays under a new guest, never under the
+// merged one (« Participation désactivée »). A guest that withdrew by itself keeps it.
+{
+ const w=world(),storage=memory();w.bind(storage);
+ storage.setItem(GUEST_AUTH_KEY,JSON.stringify({user:{id:'guest-old',is_anonymous:true}}));
+ storage.setItem(GUEST_TICKET_KEY,JSON.stringify({owner:'guest-old',profile:true,ticket:ticket(7),at:1000}));
+ storage.setItem(GUEST_VICTORIES_KEY,JSON.stringify([{owner:'guest-old',questId:'q1',facts:{},operationId:'op-old'}]));
+ storage.setItem('lumenRankingPendingV1:guest-old:op-old','{}');
+ w.state.merged.add('guest-old');
+ const guest=createGuestRanking({publicClient:w.publicClient,createClient:w.createClient,storage,now:()=>2000});
+ const g=await guest.ensure();
+ assert.equal(g?.owner,'guest-1','a merged guest is replaced by a new guest');
+ assert.equal(w.state.signOuts,1,'the merged session is signed out');
+ assert.equal(storage.getItem(GUEST_VICTORIES_KEY),null,'its unsent wins go with it');
+ assert.equal(storage.getItem('lumenRankingPendingV1:guest-old:op-old'),null,'and its ranking captures');
+ assert.equal(JSON.parse(storage.getItem(GUEST_TICKET_KEY)).owner,'guest-1','the new guest has its own ticket');
+ assert.equal((await guest.identity()).participating,true,'the new guest is ranked');
+ const checks=()=>w.calls.filter(c=>c[1]==='lumen_guest_identity').length,before=checks();
+ await guest.ensure();await guest.ensure();
+ assert.equal(checks(),before,'a live session is checked once, not at every attempt');
+}
+{
+ const w=world(),storage=memory();w.bind(storage);
+ storage.setItem(GUEST_AUTH_KEY,JSON.stringify({user:{id:'guest-own',is_anonymous:true}}));
+ storage.setItem(GUEST_TICKET_KEY,JSON.stringify({owner:'guest-own',profile:true,ticket:ticket(8),at:1000}));
+ w.state.withdrawn.add('guest-own');
+ const guest=createGuestRanking({publicClient:w.publicClient,createClient:w.createClient,storage,now:()=>2000});
+ assert.equal((await guest.ensure())?.owner,'guest-own','a withdrawal by choice stands');
+ assert.equal(w.state.signIns,0);assert.equal(w.state.signOuts,0);
+}
+
+{
+ const w=world(),storage=memory();w.bind(storage);
+ storage.setItem(GUEST_AUTH_KEY,JSON.stringify({user:{id:'guest-old',is_anonymous:true}}));
+ storage.setItem(GUEST_TICKET_KEY,JSON.stringify({owner:'guest-old',profile:true,ticket:ticket(9),at:1000}));
+ w.state.merged.add('guest-old');w.state.identityFails=true;
+ const guest=createGuestRanking({publicClient:w.publicClient,createClient:w.createClient,storage,now:()=>2000});
+ assert.equal((await guest.ensure())?.owner,'guest-old','a failed check never blocks the attempt');
+ w.state.identityFails=false;
+ assert.equal((await guest.ensure())?.owner,'guest-1','the check is asked again at the next attempt');
 }
 
 console.log('guest ranking tests passed');
