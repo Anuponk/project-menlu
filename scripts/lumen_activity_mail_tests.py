@@ -1,4 +1,5 @@
 """Local tests use synthetic payloads and never initialize an external transport."""
+import json
 import unittest
 from datetime import datetime, timezone
 from io import BytesIO
@@ -175,6 +176,74 @@ class ActivityMailTest(unittest.TestCase):
             host_receipt()
             self.assertEqual([call.args[0]["to"][0]["email"] for call in send.call_args_list],
                              ["activity@example.test"] * 3 + ["digest@example.test"])
+
+    def test_feedback_alert_carries_category_time_and_reference_only(self):
+        # #1383: a player report is announced without its text, a diagnostic or an identity.
+        from datetime import timedelta
+        payload = {"category": "bug", "received_at": "2026-12-20T15:19:07+00:00", "reference": 42,
+                   "message": "texte privé du joueur", "email": "private@example.test",
+                   "nickname": "Pseudo", "diagnostic": {"session": "secret"}}
+        with patch("lumen_activity_mail.ZoneInfo", return_value=timezone(timedelta(hours=1))):
+            subject, content = format_notice("feedback", payload)
+        self.assertEqual(subject, "[Lumen] Nouveau signalement joueur · Bug")
+        self.assertEqual(content, "Catégorie : Bug\nReçu le : 20/12/2026 à 16:19 (heure de Paris)\n"
+                                  "Référence : n° 42\n\n"
+                                  "https://lumen.nopuna.fr/admin/analytics?section=support")
+        for private in ("texte privé", "private@", "Pseudo", "secret"):
+            self.assertNotIn(private, subject + content)
+        labels = {"rule": "Règle", "difficulty": "Difficulté", "other": "Autre",
+                  "question": "Question", "idea": "Suggestion"}
+        for category, label in labels.items():
+            subject, _ = format_notice("feedback", {**payload, "category": category})
+            self.assertTrue(subject.endswith(" · " + label))
+
+    def test_feedback_alert_falls_back_to_utc_without_time_zone_data(self):
+        from zoneinfo import ZoneInfoNotFoundError
+        with patch("lumen_activity_mail.ZoneInfo", side_effect=ZoneInfoNotFoundError("absent")):
+            _, content = format_notice("feedback", {"category": "idea", "reference": 7,
+                                                    "received_at": "2026-12-20T15:19:07Z"})
+        self.assertIn("Reçu le : 2026-12-20T15:19:07+00:00", content)
+
+    def test_feedback_alert_rejects_unknown_category_or_reference(self):
+        base = {"category": "bug", "received_at": "2026-12-20T15:19:07Z", "reference": 42}
+        for bad in ({"category": "spam"}, {"reference": "42"}, {"reference": 0},
+                    {"reference": True}, {"reference": 10**12 + 1}):
+            with self.assertRaises((KeyError, ValueError)):
+                format_notice("feedback", {**base, **bad})
+
+    def test_feedback_alerts_are_on_by_default_and_can_be_turned_off(self):
+        env = {"LUMEN_ACTIVITY_KINDS": "purchase,daily_summary",
+               "LUMEN_ACTIVITY_START": "2026-11-21T00:00:00Z",
+               "LUMEN_ACTIVITY_SUPABASE_URL": "https://fixture.supabase.co",
+               "LUMEN_ACTIVITY_SENDER": "app@example.test",
+               "LUMEN_ACTIVITY_RECIPIENT": "activity@example.test",
+               "LUMEN_DAILY_SUMMARY_RECIPIENT": "digest@example.test"}
+        self.assertEqual(configuration(env)["kinds"], ["purchase", "daily_summary", "feedback"])
+        self.assertEqual(configuration({**env, "LUMEN_ACTIVITY_KINDS": "feedback,purchase"})["kinds"],
+                         ["feedback", "purchase"])
+        self.assertNotIn("feedback", configuration({**env, "LUMEN_FEEDBACK_MAIL_ENABLED": "0"})["kinds"])
+        self.assertNotIn("feedback", configuration({**env, "LUMEN_FEEDBACK_MAIL_ENABLED": "0",
+                                                    "LUMEN_ACTIVITY_KINDS": "feedback,purchase"})["kinds"])
+
+    def test_drain_sends_feedback_alert_to_the_activity_recipient(self):
+        delivered, completions = [], []
+        events = [{"id": "1", "lease": "lease-1", "kind": "feedback",
+                   "payload": {"category": "question", "received_at": "2026-12-20T15:19:07Z",
+                               "reference": 9, "message": "jamais envoyé"}}]
+
+        def send(data):
+            delivered.append(data)
+            return 201, {"messageId": "fake"}
+
+        config = {"since": "2026-11-21T00:00:00Z", "kinds": ["feedback"], "batch": 3,
+                  "daily": 100, "recipient": "admin@example.test", "sender": "app@example.test",
+                  "digest_recipient": "digest@example.test"}
+        outcomes = drain(lambda _: events, lambda result: completions.append(result) or True, send, config)
+        self.assertEqual(outcomes, {"accepted": 1})
+        self.assertEqual(delivered[0]["to"], [{"email": "admin@example.test"}])
+        self.assertEqual(delivered[0]["subject"], "[Lumen] Nouveau signalement joueur · Question")
+        self.assertNotIn("jamais envoyé", json.dumps(delivered[0], ensure_ascii=False))
+        self.assertEqual(completions[0]["p_lease"], "lease-1")
 
     def test_config_rejects_non_supabase_destination(self):
         with self.assertRaises(ValueError):
