@@ -16,6 +16,13 @@ for(const phrase of ['Un jeu de logique dans les étoiles','100 puzzles gratuits
  assert(promoSource.includes(phrase), 'FR/EN/ES OG promotional copy: '+phrase);
 
 const meta=(html,attr,name)=>html.match(new RegExp('<meta '+attr+'="'+name+'" content="([^"]*)"'))?.[1];
+function checkPresentationScripts(html){
+ assert.deepEqual([...html.matchAll(/<script\b[^>]*>/g)].map(match=>match[0]),[
+  '<script type="application/ld+json">',
+  '<script type="module" src="/src/landing/install.js">',
+ ],'The presentation page loads only structured data and the install module');
+ assert.match(html,/<a class="play" href="\/"[^>]*>[^<]+<\/a>/,'The game link is available without JavaScript');
+}
 
 // Game page head: description and social preview, still without inline logic.
 for(const html of [index,page,english]){
@@ -34,7 +41,7 @@ assert.doesNotMatch(index,/application\/ld\+json/,'The game shell keeps no inlin
  assert.equal(meta(page,'property','og:image:width'),'1200');
  assert.equal(meta(page,'property','og:image:height'),'630');
 assert.match(page,/<h1>[^<]{10,}<\/h1>/);
-assert.doesNotMatch(page,/<script\b(?![^>]*application\/ld\+json)/,'No executable script on the presentation page');
+checkPresentationScripts(page);
 const ld=JSON.parse(page.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
 assert.equal(ld['@type'],'VideoGame');assert.equal(ld.name,'Lumen');assert.equal(ld.url,'https://lumen.nopuna.fr/');assert.equal(ld.offers.price,'0');
 assert(page.includes('href="/"'),'The page leads to the game');
@@ -94,7 +101,7 @@ assert.match(spanish,/Stellarium.*CC BY-SA.*Hipparcos/);
 assert(spanish.includes(CONTENT_CONSTELLATIONS.filter(c=>c.skyId==='real-sky').length+' constelaciones oficiales'));
 assert(spanish.includes(quests.length+' misiones')&&spanish.includes(realPacks.length+' Aventuras'));
 assert(spanish.includes('('+quests.filter(q=>q.packId===first.id).length+' misiones) es gratis'));
-assert.doesNotMatch(spanish,/<script\b(?![^>]*application\/ld\+json)/);
+checkPresentationScripts(spanish);
 {const ld=JSON.parse(spanish.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);assert.equal(ld['@type'],'VideoGame');assert.equal(ld.mainEntityOfPage.inLanguage,'es');assert.equal(ld.mainEntityOfPage['@id'],spanishUrl);assert.equal(ld.offers.price,'0')}
 for(const [,target] of spanish.matchAll(/<a [^>]*href="(\/[^"]*)"/g)){
  const path=new URL(target,spanishUrl).pathname;
@@ -125,7 +132,7 @@ assert(english.includes('('+quests.filter(q=>q.packId===first.id).length+' quest
 assert.equal(meta(english,'property','og:locale'),'en_US');
 for(const field of ['title','description','image','image:alt'])
  assert.equal(meta(english,'name','twitter:'+field),meta(english,'property','og:'+field));
-assert.doesNotMatch(english,/<script\b(?![^>]*application\/ld\+json)/);
+checkPresentationScripts(english);
 const englishLd=JSON.parse(english.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
 assert.equal(englishLd['@type'],'VideoGame');
 assert.equal(englishLd.inLanguage,'fr','Structured data declares the primary game language');
