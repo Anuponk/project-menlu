@@ -6,7 +6,9 @@ on:
       - 'scripts/lumen_activity_mail.py'
       - 'scripts/lumen_activity_mail_tests.py'
       - 'scripts/fixtures/admin-activity-mail*.sql'
+      - 'scripts/fixtures/feedback-admin-mail-1383*.sql'
       - 'supabase/migrations/*admin_activity_mail_950.sql'
+      - 'supabase/migrations/*feedback_admin_mail_1383.sql'
       - '.github/workflows/admin-activity-mail.yml'
   workflow_dispatch:
 
@@ -38,3 +40,21 @@ jobs:
             supabase/migrations/20261122200000_admin_activity_mail_950.sql \
             scripts/fixtures/admin-activity-mail.sql |
             docker exec -i --user postgres "$PG_CONTAINER" psql -X -v ON_ERROR_STOP=1
+      - name: Queue an alert for each new player report (#1383) on the production chain
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          docker exec -i --user postgres "$PG_CONTAINER" psql -X -v ON_ERROR_STOP=1 -c 'create database feedback_1383'
+          sed '1,3d' scripts/fixtures/admin-activity-mail-bootstrap.sql |
+            cat - supabase/migrations/20261122200000_admin_activity_mail_950.sql \
+            scripts/fixtures/critical-incidents-bootstrap.sql \
+            supabase/migrations/20261122210000_critical_incidents_947.sql \
+            scripts/fixtures/performance-monitor-bootstrap.sql \
+            supabase/migrations/20261122220000_performance_monitor_948.sql \
+            supabase/migrations/20261122230000_health_cockpit_949.sql \
+            supabase/migrations/20261124130000_monitor_settings_947_948.sql \
+            scripts/fixtures/feedback-admin-mail-1383-bootstrap.sql \
+            supabase/migrations/20261222090000_feedback_admin_mail_1383.sql \
+            supabase/migrations/20261222090000_feedback_admin_mail_1383.sql \
+            scripts/fixtures/feedback-admin-mail-1383.sql |
+            docker exec -i --user postgres "$PG_CONTAINER" psql -X -v ON_ERROR_STOP=1 -d feedback_1383

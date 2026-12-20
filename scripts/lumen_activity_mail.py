@@ -35,8 +35,13 @@ SUBJECTS = {
     "incident_open": "Incident ouvert",
     "performance_regression": "P1 · Dégradation de performance",
     "incident_resolved": "Retour à la normale",
+    "feedback": "Nouveau signalement joueur",
 }
 COCKPIT_URL = "https://lumen.nopuna.fr/admin/analytics"
+# #1383: the protected admin inbox (Support › Signalements des joueurs).
+SUPPORT_URL = COCKPIT_URL + "?section=support"
+FEEDBACK_CATEGORIES = {"bug": "Bug", "rule": "Règle", "difficulty": "Difficulté",
+                       "other": "Autre", "question": "Question", "idea": "Suggestion"}
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -85,6 +90,16 @@ def timestamp(value):
     if parsed.tzinfo is None:
         raise ValueError("timezone required")
     return parsed.isoformat(timespec="seconds")
+
+
+def paris_time(value):
+    """A report time for a human reader, in Paris time (ISO when the zone is unavailable)."""
+    stamp = timestamp(value)
+    try:
+        local = datetime.fromisoformat(stamp).astimezone(ZoneInfo("Europe/Paris"))
+    except ZoneInfoNotFoundError:
+        return stamp
+    return local.strftime("%d/%m/%Y à %H:%M") + " (heure de Paris)"
 
 
 def integer(value, maximum=None):
@@ -188,6 +203,16 @@ def format_notice(kind, payload):
         if payload["signature"] != "availability":
             lines.append(f"Joueurs affectés : {affected}")
         return subject + " · " + severity, "\n".join([*lines, "", COCKPIT_URL + "?section=sync"])
+    if kind == "feedback":
+        # #1383: category, time and report number only; never the player's text, a
+        # diagnostic, an email, a nickname or a session. Other fields are ignored.
+        category = FEEDBACK_CATEGORIES[payload["category"]]
+        reference = payload["reference"]
+        if type(reference) is not int or not 1 <= reference <= 10**12:
+            raise ValueError("invalid report reference")
+        lines = [f"Catégorie : {category}", f"Reçu le : {paris_time(payload['received_at'])}",
+                 f"Référence : n° {reference}"]
+        return subject + " · " + category, "\n".join([*lines, "", SUPPORT_URL])
     if kind == "signup":
         method = {"email": "Email", "google": "Google"}[payload["method"]]
         lines = [f"Compte créé le {timestamp(payload['created_at'])}",
@@ -259,6 +284,12 @@ def configuration(env):
     kinds = [value.strip() for value in env["LUMEN_ACTIVITY_KINDS"].split(",") if value.strip()]
     if not kinds or not set(kinds).issubset(SUBJECTS):
         raise ValueError("invalid activity kinds")
+    # #1383: player reports are alerted without editing the private configuration;
+    # LUMEN_FEEDBACK_MAIL_ENABLED=0 turns them off.
+    if env.get("LUMEN_FEEDBACK_MAIL_ENABLED", "1") == "0":
+        kinds = [kind for kind in kinds if kind != "feedback"]
+    elif "feedback" not in kinds:
+        kinds.append("feedback")
     sender, recipient = env["LUMEN_ACTIVITY_SENDER"], env["LUMEN_ACTIVITY_RECIPIENT"]
     digest_recipient = env["LUMEN_DAILY_SUMMARY_RECIPIENT"] if "daily_summary" in kinds else recipient
     if any(not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", value)
