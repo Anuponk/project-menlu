@@ -799,3 +799,16 @@ résultat officiel et sans appel au serveur.
 **Non fait.** L'habillage du reste de l'application
 (Mon ciel, puce du défi, pages publiques, publications sociales, rappel) ; l'ancienne
 interface V1 (plus servie).
+
+### Écran invité de Défis (#1355)
+
+Un invité qui ouvre l'onglet Défis ne voit plus le tableau du jour mais un écran
+dédié : « Relève le défi du jour ! », « Crée gratuitement ton compte pour participer aux
+défis du jour et apparaître dans le classement. », puis « Créer mon compte » et « J’ai
+déjà un compte ». Les deux boutons ouvrent l'écran de compte existant ; après la
+connexion ou l'inscription (même après un retour Google), Défis se rouvre pour le compte
+(`lumenAuthReturnV1`, une heure au plus, effacé à la fermeture de l'écran de compte).
+Les acquis invités sont rattachés par le seed #876 et la fusion #1294. Le composant est
+celui de l'invitation #1365 (`src/ui/account-invite.js`). La participation officielle et
+le classement restent réservés aux comptes ; la tentative invitée depuis un lien daté
+(ci-dessus) est inchangée.

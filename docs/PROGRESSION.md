@@ -75,7 +75,23 @@ Started/paused runs and replay selections remain unchanged. No earlier catch-up
 quest is marked completed; these remain available through Mon ciel. Failure to
 verify this optional board archive keeps the selection and the account ready.
 
-Target decisions confirmed on 22 October 2026 for the continuation of #522:
+Voluntary account (#1365, 21 December 2026, replaces the account boundary below).
+A guest plays the whole campaign without an account, under the same order, packs,
+Free quota and Premium rules as an account: `catalogueQuestDecision` has no
+`auth-required` status any more, and only an account still waits for its verified
+cloud profile (`sync-required`) beyond the discovery quests. A guest's victories,
+badges, performances and rankings are confirmed on the device (canonical quests
+included) and ranked through its guest session; all of it reaches the account at
+signup (#876 seed, #1294 merge, #1361 nickname). The account stays required for the
+daily challenges, the social features, several devices and purchases. The
+invitation (`src/ui/account-invite.js`) is never a wall: after the first win of
+quest 6 and at the end of a constellation, between two quests, at most once every
+72 hours on the device (`lumenAccountInviteV1`), with « Créer mon compte
+gratuitement », « Continuer à jouer » and « J’ai déjà un compte »; a discreet line
+in Mon ciel and under the guest's rankings. Closing or failing a signup goes back
+to the game.
+
+Superseded by #1365: target decisions confirmed on 22 October 2026 for the continuation of #522:
 guest discovery covers the first six **visible** quests; an account is required
 to start a later quest, independently of its persistence key. Already completed
 quests remain replayable and a real started campaign/replay attempt remains
@@ -83,13 +99,13 @@ resumable; a READY boundary or social attempt is not acquired campaign access.
 Pack ownership remains an independent guard. Account dismissal opens browsing;
 it never postpones or bypasses the discovery boundary.
 
-In Mon ciel (V2), a guest sees a quest behind the account boundary as open only when
+Until #1365, in Mon ciel (V2), a guest saw a quest behind the account boundary as open only when
 it would be the next one to play with an account: after the six discovery quests,
 the 7 is shown open and opens the account offer; 8 and beyond stay locked behind
 it. Before 13 December 2026 every quest beyond the sixth was shown open to a guest,
 ahead of the sequence, while quests 2 to 6 were correctly locked.
 
-An acquired guest board remains playable. Beyond discovery, solving pauses and
+Until #1365: an acquired guest board remains playable. Beyond discovery, solving pauses and
 persists that same attempt; confirming its victory/rewards requires the account,
 for either saved quest format. No provisional reward is written and no prior
 achievement is removed. Authenticated recovery resumes the retained solved board.

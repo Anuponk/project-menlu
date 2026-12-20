@@ -2,12 +2,9 @@
 export default Object.freeze({
   'account.requestPending': "Ya hay una solicitud en curso…",
   'account.confirmationStatus': "Solicitud de confirmación registrada. Revisa tu correo y la carpeta de correo no deseado.",
-  'account.discovery': "Crea una cuenta gratuita para continuar tu aventura y recuperar tu progreso. Las {count} primeras misiones se descubren sin cuenta. Lo que has conseguido se conserva.",
-  'account.freeToContinue': "Una cuenta gratuita para continuar",
   'account.returnTitle': "Recupera tu aventura",
   'account.keepStars': "Llévate tus estrellas contigo ✨",
   'account.returnCopy': "Inicia sesión para recuperar tu progreso, tus estrellas y tus constelaciones.",
-  'account.exploreSky': "Explorar Mi cielo",
   'account.signingUp': "Enviando la solicitud de registro…",
   'account.signingIn': "Iniciando sesión…",
   'account.signupPassword': "Usa una contraseña de al menos 12 caracteres.",

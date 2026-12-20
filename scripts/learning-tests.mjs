@@ -111,7 +111,7 @@ assert.match(installUi,/android-app:\/\//,"Android app launch detection");
 assert.match(installUi,/display-mode: /,"Installed PWA display modes");
 assert.match(installUi,/window.LUMEN_NATIVE_APP===true/,"Explicit native wrapper context");
 assert.match(installUi,/solvedCount\(\)<12/,"Installation deferred past onboarding");
-assert.match(installUi,/accountRequired\(\)/,"Do not offer install at account gate");
+assert.match(installUi,/\["accountOptin","accountInvite",/,"Do not offer install over the account screen or its invitation (#1365)");
 assert.match(installUi,/if\(!ios&&!lumenInstallPrompt\)return/,"Do not show unusable Android install CTA");
 assert.match(onboardingUi,/lumenProgress\.autoCrossUnlockSeen=1/,"Quest-six unlock tracked together with badge intro");
 assert.match(onboardingUi,/function autoMarkingLessonRequired\(\)\{return false\}/,"Retired marking never gates quest six");

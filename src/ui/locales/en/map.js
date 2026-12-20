@@ -1,6 +1,5 @@
 export default Object.freeze({
   'map.notUnlocked': "This adventure is locked",
-  'map.needSignIn': "Sign in to play this quest",
   'map.needSync': "Account sync required",
   'map.missingContent': "Content unavailable in this version",
   'map.updateRequired': "Update Lumen to access this catalogue",
@@ -18,7 +17,6 @@ export default Object.freeze({
   'map.replayable': "completed, replay available",
   'map.completedWithReason': "completed · {reason}",
   'map.available': "available",
-  'map.accountRequired': "Create a free account to continue",
   'map.summary': "{name} · {done}/{total} quests · {stars} ★",
   'map.starCount': "{lit} / {total} stars",
   'map.star': "Star {number}",

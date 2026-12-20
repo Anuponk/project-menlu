@@ -698,7 +698,17 @@ browser presents its ticket (kept until the guest purge below). The browser suit
 `guest-ranking-browser.mjs` signs an account in on the guest's browser and expects one
 claim with the guest ticket, through the account client, then nothing more.
 
-Guest journey at the account wall (#1360, `20261220090000_signup_funnel_1360.sql`,
+Merged results shown at the nickname (#1361, `20261221100000_guest_merge_nickname_1361.sql`).
+The merge runs at the account's first profile, usually before its nickname exists, so the
+scores it receives wait for one. Choosing the nickname (`set_nickname`, patched in place,
+marker `1361-merged`) now gives such an account (merge receipt, ranked scores, automatic
+membership open, not withdrawn) the membership a ranked victory gives, under the new
+nickname: the guest's result shows at the first look, without a new ranked game. A
+withdrawal and any existing membership row stay as they are; an account without a merge
+receipt is unchanged. No backfill: the read-only audit of 20/12 found no merged account
+left waiting.
+
+Guest journey at the account wall (#1360, until #1365; `20261220090000_signup_funnel_1360.sql`,
 contract [ANALYTICS_1360](ANALYTICS_1360.md)). The guest's own anonymous session records
 the steps of the quest 6 account screen (shown, sign-up or sign-in, Google or e-mail,
 request, sanitised result, resend, closed) in `lumen_commands.signup_funnel`, one row per
@@ -706,6 +716,23 @@ journey × step × category. The account, the merge and the first ranked run bey
 wall are read from the server. The cockpit reads aggregates only
 (`lumen_admin_signup_funnel_1360`). The rows are erased with the guest identity, kept 13
 months at most, and stopped by the audience opt-out.
+
+Voluntary account (#1365 / #1355, `20261221090000_voluntary_signup_1365.sql`). The
+account wall after quest 6 is gone: a guest plays on under its local progress, its
+victories (canonical quests included, through `lumen_commit_quest_command` on the guest
+session) ranked like an account's. Nothing new is stored on a server for it: the guest
+already had its anonymous session and shadow profile (#1294), and the signup seed (#876)
+already carries the whole local profile, whatever its length. On the device, the
+invitation keeps one key, `lumenAccountInviteV1` (`{at, source}`, the last spontaneous
+invitation, for the 72 hours between two), and the Défis screen one session key,
+`lumenAuthReturnV1` (`{target:'daily', at}`, an hour at most, used once after the
+sign-in, removed when the account screen is closed). Measure: two steps are added to the
+closed lists of #1360 (`invite_shown`, `invite_continue`, with the origin of the
+invitation), and the provenance travels with `cta_signup` / `cta_signin`. The cockpit
+reads `lumen_admin_voluntary_signup_1365` (aggregates only, same capability, same
+internal-account filter): the guests who won quest 6 before and after the first
+invitation, on the same number of days, and the unique active players, a merged guest
+counted as its account.
 
 Guest retention (#1294, lot 3, `20261212100000_guest_purge_1294.sql`). A daily pg_cron
 pass (`lumen-guest-purge`, 04:23 UTC, 25 identities at most) erases anonymous Auth

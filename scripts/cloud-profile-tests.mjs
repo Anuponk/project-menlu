@@ -97,18 +97,23 @@ assert.ok(uiSrc.includes('installCloudProfileLocally(localStorage,cloud)'),'Clou
 assert.ok(uiSrc.includes('holdLegacyMergeForFullRestore:async()=>true'),'Legacy merges disabled');
 assert.doesNotMatch(html,/id="migrationCloud(?:Save|Restore)"/);
 
-assert.match(uiSrc,/function accountRequired\(\)\s*\{[\s\S]*?authSessionPending\|\|qaActive\|\|socialChallenge\|\|lumenUser/,'Guest invitation is optional and waits for auth resolution');
-// #522 intentional product change: six visible discovery quests, then account.
-// Dismissal still preserves every acquired reward; it opens the sky, not quest 7.
+// #1365 intentional product change: no account gate after the discovery quests. The
+// invitation is optional, waits for the auth resolution and never stops the campaign.
+assert.doesNotMatch(uiSrc,/function (?:accountRequired|maybeOfferAccount)\(/,'The account wall is gone');
+assert.match(uiSrc,/function guestInviteEligible\(\)\{return !lumenUser&&!qaActive&&!authSessionPending&&!socialChallenge/,'Guest invitation is optional and waits for auth resolution');
+assert.ok(uiSrc.includes('if(!moment||!guestInviteEligible()||!invitePacing.due())return false'),'Spontaneous invitations respect their pacing');
+// Dismissal preserves every acquired reward and goes back to what the player was doing.
 const {functionSource}=await import('./source-tools.mjs');
 const vm=await import('node:vm');
-const copy=JSON.stringify(source),box={hidden:false};
-const ctx={accountOfferResumeNext:true,accountOfferRevision:0,lumenProgress:source,document:{getElementById:()=>box},trackLumenEvent(){},signupFunnel:{step(name){ctx.funnelStep=name}},solvedCount:()=>6,qaActive:false,openJourneyMap(){ctx.opened=true}};
+const copy=JSON.stringify(source),box={hidden:false},removed=[];
+const ctx={accountOfferResume:()=>{ctx.resumed=true},accountOfferSource:'quest_milestone',accountOfferRevision:0,dailyGuestEmailDay:'2026-12-20',lumenProgress:source,
+ document:{getElementById:()=>box},trackLumenEvent(name,_,detail){ctx.tracked=[name,detail.source]},signupFunnel:{step(name){ctx.funnelStep=name}},solvedCount:()=>6,qaActive:false,
+ sessionStorage:{removeItem:key=>removed.push(key)}};
 vm.createContext(ctx);vm.runInContext(functionSource(uiSrc,'dismissAccountOffer'),ctx);ctx.dismissAccountOffer();
-assert.equal(JSON.stringify(source),copy,'Dismissal preserves progression');assert.equal(ctx.opened,true);assert.equal(box.hidden,true);assert.equal(ctx.accountOfferResumeNext,false);assert.equal(ctx.accountOfferRevision,1,'Dismissal invalidates the pending Auth form view');
+assert.equal(JSON.stringify(source),copy,'Dismissal preserves progression');assert.equal(ctx.resumed,true,'the player goes back to the game');assert.equal(box.hidden,true);
+assert.equal(ctx.accountOfferResume,null);assert.equal(ctx.accountOfferSource,'menu');assert.equal(ctx.accountOfferRevision,1,'Dismissal invalidates the pending Auth form view');
+assert.deepEqual(ctx.tracked,['account_offer_dismissed','quest_milestone'],'the dismissal keeps its provenance');assert.deepEqual(removed,['lumenAuthReturnV1'],'no return to the daily challenge after a dismissal');
 assert.equal(ctx.funnelStep,'closed','#1360: the dismissal is measured as a step, nothing else');
-assert.ok(uiSrc.includes('following?.ordinal>QUEST_MILESTONES.discovery&&accountRequired()&&maybeOfferAccount()'),'Only continuation beyond discovery triggers the account gate');
-assert.ok(uiSrc.includes('if(!canonicalActiveQuest&&accountRequired())queueMicrotask(()=>maybeOfferAccount())'),'Account gate survives reload');
 assert.ok(uiSrc.includes('const accountLater=document.getElementById("accountOptinLater")'),'Continue without account is wired');
 assert.ok(uiSrc.includes('if(closeAccount)closeAccount.onclick=dismissAccountOffer'),'Close button dismisses the account invitation');
 assert.ok(html.includes('id="accountOptinLater"'),'Guest has an explicit continue option');

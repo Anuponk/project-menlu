@@ -2,8 +2,25 @@
 // The journey is the guest's own anonymous session (the server reads auth.uid()), so
 // nothing identifying travels: a step name and, at most, a category from a closed list.
 // Best effort: no queue, never awaited by the game, stopped by the audience opt-out.
+// #1365: the wall is gone; `invite_shown` / `invite_continue` carry the invitation's
+// source and the sign-up / sign-in choice says where it was asked from (provenance).
+// `wall_shown` stays accepted for the journeys measured before (#1360).
+// Where an invitation or an explicit account request comes from (closed list, shared
+// with the account invitation and the cockpit).
+export const SIGNUP_SOURCES = Object.freeze([
+  'quest_milestone',
+  'constellation',
+  'sky_banner',
+  'ranking',
+  'daily',
+  'social',
+  'premium',
+  'menu',
+]);
 export const FUNNEL_STEPS = Object.freeze([
   'wall_shown',
+  'invite_shown',
+  'invite_continue',
   'cta_signup',
   'cta_signin',
   'method_email',
@@ -24,8 +41,13 @@ export const FUNNEL_RESULTS = Object.freeze([
   'signin_failed',
   'unreachable',
 ]);
+const SOURCES = ['', ...SIGNUP_SOURCES];
 const DETAILS = {
   wall_shown: ['', 'quest_milestone'],
+  invite_shown: SIGNUP_SOURCES,
+  invite_continue: SIGNUP_SOURCES,
+  cta_signup: SOURCES,
+  cta_signin: SOURCES,
   request_sent: ['email_signup', 'email_signin', 'google'],
   request_result: FUNNEL_RESULTS,
 };

@@ -59,6 +59,17 @@ const make=(url,key,options)=>{
     return {data:server.receipts.get(args.p_operation_id),error:null};
    }
    if(name==='lumen_get_legacy_command')return {data:server.receipts.get(args.p_operation_id)??null,error:null};
+   // #1365: past quest 6 a guest also plays inserted quests, committed as quest commands.
+   if(name==='lumen_commit_quest_command'){
+    if(!server.receipts.has(args.p_operation_id)){
+     const [{applyQuestVictory},{canonicalQuestList}]=await Promise.all([import('/src/campaign/quest-victory.js'),import('/src/campaign/canonical-quests.js')]);
+     const outcome=applyQuestVictory(server.profile,canonicalQuestList().find(q=>q.id===args.p_quest_id),args.p_facts);
+     server.receipts.set(args.p_operation_id,{request:{version:2,operationId:args.p_operation_id,questId:args.p_quest_id,facts:args.p_facts},outcome,recordedAt:new Date().toISOString()});
+    }
+    return {data:null,error:null};
+   }
+   if(name==='lumen_get_quest_command_verified'){const receipt=server.receipts.get(args.p_operation_id)??null;
+    return {data:{version:1,receipt,profile:receipt?structuredClone(server.profile):null},error:null}}
    if(name==='lumen_ranking_begin'){server.runs.set(args.p_operation_id,args);return {data:{eligible:true},error:null}}
    if(name==='lumen_ranking_finish')return {data:server.receipts.has(args.p_operation_id)?{status:'confirmed',improved:true}:{status:'pending'},error:null};
    // #1294: the reopened quest reads its general list; the guest sits outside the podium.
@@ -213,33 +224,100 @@ try{
  const late=await evaluate(`({calls:window.__guestCalls,signIns:window.__anonymousSignIns})`);
  assert.equal(late.signIns,1);
  assertOfficialTime(late.calls,await kept(),'session after the win');
- // #1360: the journey at the account wall. A guest wins quest 6, comes back (reload):
- // the wall opens, the guest picks « Créer un compte », then closes it. Each step goes
- // through the guest session only, as a step name and a closed category.
+ // #1365 (measured as #1360 asks): a guest wins quest 6 and, leaving the result, gets the
+ // invitation (never during the victory). It picks « Créer mon compte gratuitement »,
+ // closes the account screen and plays on: quest 7, an inserted quest, is won and ranked
+ // through the guest session too. Each step goes through the guest session only, as a
+ // step name and a closed category.
  {
-  const q6=canonicalQuestList().find(q=>q.ordinal===6&&q.legacyIndex!==null);
+  const q6=canonicalQuestList().find(q=>q.ordinal===6&&q.legacyIndex!==null),q7=canonicalQuestList().find(q=>q.ordinal===7);
+  assert.equal(q7.legacyIndex,null,'quest 7 is an inserted quest');
   const five=Object.fromEntries([0,1,2,3,4].map(i=>[i,1]));
+  const steps=()=>evaluate(`window.__guestCalls.filter(c=>c.name==='lumen_signup_funnel_step').map(c=>c.args.p_step+':'+c.args.p_detail)`);
+  const leaveResult=async()=>{
+   await until(`!document.getElementById('skyReveal').hidden||document.getElementById('successOverlay').classList.contains('show')`,'the quest 6 result');
+   assert.equal(await evaluate(`document.getElementById('accountInvite').hidden`),true,'never during the victory');
+   await evaluate(`(()=>{const h=document.getElementById('skyReveal');if(h&&!h.hidden){if(h.dataset.victoryPhase==='celebration')h.click();document.getElementById('skyRevealNext').click()}else document.getElementById('successNew').click()})()`);
+   await until(`!document.getElementById('accountInvite').hidden`,'the invitation follows the quest 6 victory');
+  };
   await winAsGuest(true,{target:q6,start:{...progress,solved:five,historyBackup:five,xp:50,skyScore:5}});
   await until(`localStorage.getItem('lumenGuestVictoriesV1')===null`,'the Q6 receipt is acknowledged');
-  const wall=async()=>{const {identifier}=await send('Page.addScriptToEvaluateOnNewDocument',{source:server(true)+'window.__guestSessionDelay=400;'});
-   await navigateAndWait({send,evaluate},'Page.reload',{});
-   await send('Page.removeScriptToEvaluateOnNewDocument',{identifier});
-   await until('!!window.lumenDiagnostics');
-   await until(`!document.getElementById('accountOptin').hidden`,'the account wall opens after quest 6');};
-  const steps=()=>evaluate(`window.__guestCalls.filter(c=>c.name==='lumen_signup_funnel_step').map(c=>c.args.p_step+':'+c.args.p_detail)`);
-  await wall();
-  await until(`window.__guestCalls.some(c=>c.name==='lumen_signup_funnel_step')`,'the wall is measured once the guest session is back');
-  await evaluate(`document.getElementById('accountSignupTab').click()`);
+  await leaveResult();
+  await evaluate(`document.querySelector('#accountInvite [data-invite="signup"]').click()`);
+  await until(`!document.getElementById('accountOptin').hidden`,'the account screen opens on signup');
   await evaluate(`document.getElementById('accountOptinClose').click()`);
   await until(`window.__guestCalls.filter(c=>c.name==='lumen_signup_funnel_step').length>=3`,'three steps');
-  assert.deepEqual(await steps(),['wall_shown:quest_milestone','cta_signup:','closed:'],'the journey, in order');
+  assert.deepEqual(await steps(),['invite_shown:quest_milestone','cta_signup:quest_milestone','closed:'],'the journey, in order, with its provenance');
   assert.deepEqual(await evaluate(`window.__mainCalls.filter(n=>n==='lumen_signup_funnel_step')`),[],'never through the account client');
-  // The audience opt-out (Mon espace › Données et confidentialité) stops the measurement.
+  assert.equal(await evaluate(`document.getElementById('accountInvite').hidden&&document.getElementById('accountOptin').hidden`),true);
+  // Quest 7 as a guest: local victory, quest command and ranked run under the guest's id.
+  assert.equal(await openV2Quest(evaluate,{constellationId:q7.constellationId,questId:q7.id}),'ok');
+  await evaluate(`(()=>{const m=document.getElementById('attemptMask');if(m&&!m.hidden)m.click();const g=document.getElementById('questGo');if(g&&!document.getElementById('questStart').hidden)g.click()})()`);
+  await until(`window.__guestCalls.some(c=>c.name==='lumen_ranking_begin'&&c.args.p_quest_id===${JSON.stringify(q7.id)})`,'the guest ranked run of quest 7 starts');
+  await evaluate(`(()=>{const s=lumenDiagnostics.snapshot();lumenDiagnostics.setBoard(s.puz.sol.map(c=>Array.from({length:s.n},(_,i)=>i===c?2:0)))})()`);
+  await until(`!!JSON.parse(localStorage.getItem('lumenProgressV1')).canonicalQuestState?.[${JSON.stringify(q7.id)}]?.solved`,'quest 7 is kept on the device');
+  await until(`window.__guestCalls.some(c=>c.name==='lumen_commit_quest_command'&&c.args.p_quest_id===${JSON.stringify(q7.id)})`,'the quest command goes through the guest session');
+  await until(`localStorage.getItem('lumenGuestVictoriesV1')===null`,'the Q7 receipt is acknowledged');
+  const q7calls=await evaluate(`window.__guestCalls`);
+  const commit=q7calls.find(c=>c.name==='lumen_commit_quest_command');
+  assert.ok(commit&&q7calls.some(c=>c.name==='lumen_ranking_finish'&&c.args.p_operation_id===commit.args.p_operation_id),'the ranked run finishes with the same operation');
+  assert.deepEqual(await evaluate(`window.__mainCalls.filter(n=>['lumen_commit_quest_command','lumen_ranking_begin','lumen_ranking_finish'].includes(n))`),[],'nothing through the account client');
+  // The audience opt-out (Mon espace › Données et confidentialité) stops the measurement,
+  // not the invitation.
   assert.equal(await evaluate(`!!document.getElementById('audienceMeasure')`),true,'the opt-out exists for a guest');
+  await winAsGuest(true,{target:q6,start:{...progress,solved:five,historyBackup:five,xp:50,skyScore:5}});
   await evaluate(`localStorage.setItem('lumenAudienceOptOutV1','1')`);
-  await wall();await sleep(1500);
+  await leaveResult();await sleep(1500);
   assert.deepEqual(await steps(),[],'opted out: nothing measured');
-  await evaluate(`localStorage.removeItem('lumenAudienceOptOutV1')`);
+  // The 72 h pacing, kept on the device: an invitation shown an hour ago keeps this one silent,
+  // and « Quête suivante » goes straight on.
+  await evaluate(`document.querySelector('#accountInvite [data-invite="continue"]').click()`);
+  await winAsGuest(true,{target:q6,start:{...progress,solved:five,historyBackup:five,xp:50,skyScore:5}});
+  await evaluate(`localStorage.setItem('lumenAccountInviteV1',JSON.stringify({at:Date.now()-3600e3,source:'constellation'}))`);
+  await until(`!document.getElementById('skyReveal').hidden||document.getElementById('successOverlay').classList.contains('show')`,'the quest 6 result');
+  await evaluate(`(()=>{const h=document.getElementById('skyReveal');if(h&&!h.hidden){if(h.dataset.victoryPhase==='celebration')h.click();document.getElementById('skyRevealNext').click()}else document.getElementById('successNew').click()})()`);
+  await until(`lumenDiagnostics.snapshot().celebrated===false`,'the next quest starts');
+  assert.equal(await evaluate(`document.getElementById('accountInvite').hidden&&document.getElementById('accountOptin').hidden`),true,'no second invitation within 72 h');
+  // Back to an invitation on screen for the section below.
+  await winAsGuest(true,{target:q6,start:{...progress,solved:five,historyBackup:five,xp:50,skyScore:5}});
+  await leaveResult();
+ }
+ // #1365 / #1355: what a guest finds outside the game. Mon ciel: a discreet line offers the
+ // account. A ranking read by a guest: the nickname line. Défis: the guest screen, never
+ // the daily board; its « J'ai déjà un compte » brings the player back to Défis once
+ // signed in (checked with the sign-in below).
+ {
+  await evaluate(`document.querySelector('#accountInvite [data-invite="continue"]')?.click()`);
+  await until(`document.getElementById('accountInvite').hidden`);
+  await evaluate(`document.querySelector('#v2Nav [data-v2-tab="sky"]').click()`);
+  await until(`!!document.querySelector('#v2Sky [data-sky-account] button')`,'the Mon ciel account line');
+  assert.equal(await evaluate(`document.querySelector('#v2Sky [data-sky-account] button').textContent`),'Créer mon compte gratuitement');
+  await evaluate(`document.querySelector('#v2Sky [data-sky-account] button').click()`);
+  await until(`!document.getElementById('accountOptin').hidden`,'the line opens the account screen');
+  assert.equal(await evaluate(`document.getElementById('accountPassword').autocomplete`),'new-password','on the signup form');
+  await evaluate(`document.getElementById('accountOptinClose').click()`);
+  await until(`document.getElementById('accountOptin').hidden`);
+  // The Adventure ranking, read by the guest under its pseudonym: choosing one is the account's.
+  // Up to the chapters, where each Adventure card carries its ranking.
+  for(let i=0;i<4&&!(await evaluate(`!!document.querySelector('#v2Sky .v2-adventure-ranking')`));i++){
+   await evaluate(`(document.querySelector('#v2Sky .v2-sky-back-chapter')||document.querySelector('#v2Sky .v2-sky-back'))?.click()`);await sleep(400);
+  }
+  await until(`!!document.querySelector('#v2Sky .v2-adventure-ranking')`,'the Adventure ranking entry');
+  await evaluate(`document.querySelector('#v2Sky .v2-adventure-ranking').click()`);
+  await until(`!!document.querySelector('#v2Competition [data-nickname-invite]')`,'the nickname line under the ranking');
+  assert.match(await evaluate(`document.querySelector('#v2Competition [data-nickname-invite]').textContent`),/Envie de choisir ton pseudo \? Crée gratuitement ton compte\./);
+  await evaluate(`document.getElementById('v2CompetitionClose').click()`);
+  // Défis.
+  await evaluate(`document.querySelector('#v2Nav [data-v2-tab="rankings"]').click()`);
+  await until(`!!document.querySelector('#v2Competition [data-competition-guest]')`,'the Défis guest screen');
+  const guestScreen=await evaluate(`(()=>{const p=document.querySelector('#v2Competition [data-competition-guest]');return {title:p.querySelector('h2').textContent,copy:p.querySelector('.account-invite-copy').textContent,
+   buttons:[...p.querySelectorAll('button')].map(b=>b.dataset.invite+':'+b.textContent),boards:document.querySelectorAll('#v2Competition .v2-ranking-tabs').length}})()`);
+  assert.deepEqual(guestScreen,{title:'Relève le défi du jour !',copy:'Crée gratuitement ton compte pour participer aux défis du jour et apparaître dans le classement.',
+   buttons:['signup:Créer mon compte','signin:J’ai déjà un compte'],boards:0},'#1355 wording, no daily board');
+  await evaluate(`document.querySelector('#v2Competition [data-competition-guest] [data-invite="signin"]').click()`);
+  await until(`!document.getElementById('accountOptin').hidden`,'« J’ai déjà un compte » opens the sign-in');
+  assert.equal(await evaluate(`document.getElementById('accountPassword').autocomplete`),'current-password');
+  assert.equal(await evaluate(`JSON.parse(sessionStorage.getItem('lumenAuthReturnV1')).target`),'daily','the way back is kept for the sign-in');
  }
  // #1361: the guest then signs in to an account in this browser (e-mail or Google, new or
  // existing account, back from a confirmation link): once the account session is known,
@@ -259,10 +337,14 @@ try{
  assert.deepEqual(claim.merges,[{p_ticket:'ab'.repeat(32)}],'one claim, with the guest ticket, through the account client');
  assert.deepEqual(claim.guestWrites,[],'the guest session is not used once an account is signed in');
  assert.equal(claim.victories,null,'no guest win left queued');
+ // #1355: back on Défis after the sign-in, now as the account (no guest screen), the way back used once.
+ await until(`!document.getElementById('v2Competition')?.hidden&&!document.querySelector('#v2Competition [data-competition-guest]')`,'Défis reopens for the account');
+ assert.equal(await evaluate(`sessionStorage.getItem('lumenAuthReturnV1')`),null);
+ assert.equal(await evaluate(`!!document.querySelector('#v2Sky [data-sky-account]')`),false,'no account line for an account');
  // The next visit of the same account claims nothing more.
  await signedIn();await sleep(1500);
  assert.deepEqual(await evaluate(`window.__mainArgs.filter(c=>c.name==='lumen_guest_merge').length`),0,'a settled claim is not repeated');
- const results=[{closedSwitch:true,separateSession:true,emptyShadowProfile:true,receiptThenRanking:true,ticket:true,officialTime:true,officialTimeLateSession:true,reopenedQuestBoard:true,reopenedAfterReload:true,skyPlaces:true,claimedAtSignIn:true,signupFunnel:true}];
+ const results=[{closedSwitch:true,separateSession:true,emptyShadowProfile:true,receiptThenRanking:true,ticket:true,officialTime:true,officialTimeLateSession:true,reopenedQuestBoard:true,reopenedAfterReload:true,skyPlaces:true,claimedAtSignIn:true,signupFunnel:true,voluntaryInvite:true,guestQuest7Ranked:true,invitePacing72h:true,skyAccountLine:true,nicknameLine:true,dailyGuestScreen:true,dailyReturnAfterSignIn:true}];
  assert.deepEqual(errors,[]);
  if(process.argv[2])fs.writeFileSync(process.argv[2],JSON.stringify({results,physicalDevice:false},null,2));
  console.log(JSON.stringify(results));

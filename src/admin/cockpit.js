@@ -94,6 +94,7 @@ const settings = {
   includeInternal: false,
   // #1360: window after the quest 6 win (24 h or 7 days).
   funnelWindow: 168,
+  voluntaryDays: 14,
   internal: false,
   active: true,
   segment: 'all',
@@ -342,7 +343,7 @@ const tabs = [
   ['acquisition', 'Acquisition et défi'],
   ['screens', 'Navigation V2'],
   ['push', 'Rétention et rappels'],
-  ['signup', 'Inscription après la quête 6'],
+  ['signup', 'Conversion volontaire'],
 ];
 function nav() {
   q('#main-nav').innerHTML = ['Pilotage', 'Exploitation', 'Administration']
@@ -651,12 +652,22 @@ async function readView(expected) {
     case 'capacity':
       return rpc('lumen_admin_cockpit_capacity', { p_actor: owner });
     case 'business': {
+      // #1365: the voluntary conversion (before / after) and the #1360 journey, together.
+      if (current.tab === 'signup') {
+        const internal = { p_include_internal: current.includeInternal };
+        const [voluntary, funnel] = await Promise.all([
+          rpc('lumen_admin_voluntary_signup_1365', { p_days: current.voluntaryDays, ...internal }).catch(() => null),
+          rpc('lumen_admin_signup_funnel_1360', { p_days: 30, p_window_hours: current.funnelWindow, ...internal }).catch(
+            () => null,
+          ),
+        ]);
+        return { voluntary, funnel };
+      }
       const names = {
         conversion: 'lumen_admin_conversion',
         acquisition: 'lumen_admin_engagement',
         screens: 'lumen_admin_screen_adoption',
         push: 'lumen_admin_push_retention',
-        signup: 'lumen_admin_signup_funnel_1360',
       };
       const internal = { p_include_internal: current.includeInternal };
       return rpc(
@@ -665,9 +676,7 @@ async function readView(expected) {
           ? internal
           : current.tab === 'screens'
             ? { p_days: 30, ...internal }
-            : current.tab === 'signup'
-              ? { p_days: 30, p_window_hours: current.funnelWindow, ...internal }
-              : { p_days: 30 },
+            : { p_days: 30 },
       );
     }
     case 'releases': {
@@ -1188,7 +1197,7 @@ async function renderBusiness(data, expected) {
       t === 'push'
         ? 'Fenêtres par cohorte selon la couverture de la source'
         : t === 'signup'
-          ? 'Invités ayant gagné la quête 6 · 30 jours'
+          ? 'Invités ayant gagné la quête 6 · avant / après la levée du blocage'
           : 'Fenêtre du rapport existant · 30 jours',
       '<div id="business-detail"></div>',
     ) +
@@ -1254,12 +1263,13 @@ async function renderBusiness(data, expected) {
         );
     return;
   }
-  const [{ createTranslator }, engagement, screens, push, funnel] = await Promise.all([
+  const [{ createTranslator }, engagement, screens, push, funnel, voluntary] = await Promise.all([
     import('../ui/i18n.js'),
     import('../ui/analytics-engagement.js'),
     import('../ui/analytics-screens.js'),
     import('../ui/analytics-push.js'),
     import('../ui/analytics-signup-funnel.js'),
+    import('../ui/analytics-voluntary-signup.js'),
   ]);
   if (expected !== request || !owner) return;
   const host = q('#business-detail'),
@@ -1276,9 +1286,22 @@ async function renderBusiness(data, expected) {
   };
   if (t === 'screens') screens.renderScreenAdoption(host, internalOptions);
   if (t === 'push') push.renderPushRetention(host, internalOptions);
-  if (t === 'signup')
-    funnel.renderSignupFunnel(host, {
+  if (t === 'signup') {
+    host.innerHTML = '<div id="voluntary-detail"></div><div id="funnel-detail"></div>';
+    voluntary.renderVoluntarySignup(q('#voluntary-detail'), {
+      data: data?.voluntary,
+      failed: !data?.voluntary,
+      days: current.voluntaryDays,
+      t: translate,
+      onDays: (days) => {
+        current.voluntaryDays = days;
+        void load();
+      },
+    });
+    funnel.renderSignupFunnel(q('#funnel-detail'), {
       ...internalOptions,
+      data: data?.funnel,
+      failed: !data?.funnel,
       windowHours: current.funnelWindow,
       onWindow: (hours) => {
         current.funnelWindow = hours;

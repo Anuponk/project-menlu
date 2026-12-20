@@ -375,38 +375,46 @@ try{
 
   await evaluate(`localStorage.removeItem('fixtureAuthSession');sessionStorage.removeItem('fixtureAuthQuota');sessionStorage.removeItem('lumenPasswordRecoveryPending');`);
   await navigate('Page.reload');
-  // Exercise the automatic quest milestone through a real guest victory, too.
+  // #1365: the quest 6 milestone through a real guest victory. The invitation never stops
+  // the campaign: « Continuer à jouer », Escape, or « J'ai déjà un compte » then closing
+  // the account screen all lead to quest 7, with every reward kept and no Auth call.
   const originalGuest=await evaluate("localStorage.getItem('lumenProgressV1')");
-  for(const dismiss of ['accountOptinClose','accountOptinLater']){
+  const q7=canonicalQuestList().find(q=>q.ordinal===7);
+  for(const leave of ['continue','escape','signin']){
     // Seed after the outgoing document's pagehide has persisted its live attempt.
     // Cold resume now correctly preserves that attempt; it must not replace this
     // independent six-quest discovery fixture.
-    const discoveryFixture=await send('Page.addScriptToEvaluateOnNewDocument',{source:`localStorage.setItem('lumenProgressV1',JSON.stringify({solved:{0:1,1:1,2:1,3:1,4:1},badges:{historical:1}}));localStorage.removeItem('lumenActiveAttemptV1');localStorage.removeItem('lumenQualifyingStartsV1');localStorage.removeItem('lumenAccountOfferNextMilestone');localStorage.setItem('lumenTutorialSeen','1');localStorage.setItem('lumenTutorialCompletedV1','1')`});
+    const discoveryFixture=await send('Page.addScriptToEvaluateOnNewDocument',{source:`localStorage.setItem('lumenProgressV1',JSON.stringify({solved:{0:1,1:1,2:1,3:1,4:1},badges:{historical:1}}));localStorage.removeItem('lumenActiveAttemptV1');localStorage.removeItem('lumenQualifyingStartsV1');localStorage.removeItem('lumenAccountInviteV1');localStorage.setItem('lumenTutorialSeen','1');localStorage.setItem('lumenTutorialCompletedV1','1')`});
    await navigate('Page.reload');
    await send('Page.removeScriptToEvaluateOnNewDocument',{identifier:discoveryFixture.identifier});
    await acknowledgeLearningMilestones(evaluate);
     assert.equal(await evaluate('lumenDiagnostics.snapshot().levelIndex'),5);
+    assert.equal(await evaluate(`document.getElementById('accountInvite').hidden&&document.getElementById('accountOptin').hidden`),true,'nothing opens on arrival');
     await evaluate(`if(!document.getElementById('questStart').hidden)document.getElementById('questGo').click()`);
    await evaluate(`(()=>{const s=lumenDiagnostics.snapshot();lumenDiagnostics.setBoard(s.puz.sol.map(c=>Array.from({length:s.n},(_,i)=>i===c?2:0)))})()`);
    await until(`!document.getElementById('skyReveal').hidden && !document.getElementById('skyRevealResults').hidden`);
+   assert.equal(await evaluate(`document.getElementById('accountInvite').hidden`),true,'never during the victory itself');
    await evaluate(`(()=>{const h=document.getElementById('skyReveal');if(h?.dataset.victoryPhase==='celebration')h.click();document.getElementById('skyRevealNext').click()})()`);
-   await until(`!document.getElementById('accountOptin').hidden`);
+   await until(`!document.getElementById('accountInvite').hidden`,'the invitation follows the quest 6 victory');
+   assert.deepEqual(await evaluate(`[...document.querySelectorAll('#accountInvite button')].map(b=>b.dataset.invite+':'+b.textContent)`),
+    ['signup:Créer mon compte gratuitement','continue:Continuer à jouer','signin:J’ai déjà un compte']);
+   assert.equal(await evaluate(`document.getElementById('accountOptin').hidden`),true,'no account screen on top of it');
+   assert.equal(await evaluate(`JSON.parse(localStorage.getItem('lumenAccountInviteV1')).source`),'quest_milestone','the 72 h pacing is kept');
    const before=await evaluate(`JSON.stringify(lumenDiagnostics.snapshot().progress.solved)`);
-   await evaluate(`document.getElementById('${dismiss}').click()`);
-   assert.equal(await evaluate(`document.getElementById('accountOptin').hidden`),true);
-    assert.equal(await evaluate('lumenDiagnostics.snapshot().levelIndex'),5,'Dismissing cannot start quest 7 without an account');
-    assert.equal(await evaluate(`document.getElementById('mapModal').hidden`),false,'Guest can continue browsing');
-    // #552: an account-locked card is actionable to explain the gate again;
-    // it must still refuse to start the quest or change the retained attempt.
-    const attemptBeforeAccountRetry=await evaluate(`localStorage.getItem('lumenActiveAttemptV1')`);
-    // #1115: the same gate reached from the shipped V2 Mon ciel row.
-    assert.equal(await openV2Quest(evaluate,{constellationId:'real-01',questId:'planned-real-01-q07'}),'ok');
-    await evaluate(REPLAY_FROM_REVIEW);
-    assert.equal(await evaluate(`document.getElementById('accountOptin').hidden`),false,'A blocked continuation explicitly explains the account requirement');
-    assert.equal(await evaluate('lumenDiagnostics.snapshot().levelIndex'),5,'The discovery guard still refuses the next quest');
-    assert.equal(await evaluate(`localStorage.getItem('lumenActiveAttemptV1')`),attemptBeforeAccountRetry,'Explaining the gate cannot create or replace an attempt');
+   if(leave==='continue')await evaluate(`document.querySelector('#accountInvite [data-invite="continue"]').click()`);
+   else if(leave==='escape')await evaluate(`document.getElementById('accountInvite').dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))`);
+   else{
+    await evaluate(`document.querySelector('#accountInvite [data-invite="signin"]').click()`);
+    await until(`!document.getElementById('accountOptin').hidden`,'« J’ai déjà un compte » opens the sign-in');
+    assert.equal(await evaluate(`document.getElementById('accountPassword').autocomplete`),'current-password');
     await evaluate(`document.getElementById('accountOptinClose').click()`);
-   assert.equal(await evaluate(`JSON.stringify(lumenDiagnostics.snapshot().progress.solved)`),before,'Automatic offer dismissal preserves earned victories');
+   }
+   await until(`document.getElementById('accountInvite').hidden&&document.getElementById('accountOptin').hidden`);
+   // The campaign goes on past quest 6 exactly as for an account with this progress: this
+   // historical profile continues its own numbering (#522), a new one gets quest 7.
+   await until(`lumenDiagnostics.snapshot().levelIndex===6||JSON.stringify(lumenDiagnostics.snapshot().puz?.sol)===${JSON.stringify(JSON.stringify(q7.sol))}`,'the next quest is on the board ('+leave+')');
+   assert.equal(await evaluate(`document.getElementById('msg').textContent`),'','no account requirement');
+   assert.equal(await evaluate(`JSON.stringify(lumenDiagnostics.snapshot().progress.solved)`),before,'Leaving the invitation preserves earned victories');
    assert.deepEqual(await evaluate('window.__authCalls'),[],'Continuing as guest must not authenticate');
   }
   const guestOwner=await evaluate(`localStorage.getItem('lumenCloudOwnerId')`);
@@ -422,14 +430,16 @@ try{
    const before=await evaluate(`JSON.stringify(lumenDiagnostics.snapshot().progress)`);
    const solved=quest.sol.map(c=>Array.from({length:quest.size},(_,i)=>i===c?2:0));
    await evaluate(`document.getElementById('attemptMask').click();lumenDiagnostics.setBoard(${JSON.stringify(solved)})`);
-   await until(`document.getElementById('msg').textContent.includes('compte')&&!document.getElementById('accountOptin').hidden`);
-   assert.equal(await evaluate(`JSON.stringify(lumenDiagnostics.snapshot().progress)`),before,'An acquired guest solve grants no unconfirmed post-discovery rewards');
-   const held=await evaluate(`JSON.parse(localStorage.getItem('lumenActiveAttemptV1'))`);
-   assert.equal(held.attemptId,saved.attemptId);assert.equal(held.state,'PAUSED');assert.deepEqual(held.board,solved);
+   // #1365: beyond discovery a guest's win is confirmed on the device like an account's.
+   await until(`!document.getElementById('skyReveal').hidden||document.getElementById('successOverlay').classList.contains('show')`,'the win is celebrated');
+   const done=quest.legacyIndex===null?`!!lumenDiagnostics.snapshot().progress.canonicalQuestState?.[${JSON.stringify(quest.id)}]?.solved`:`!!lumenDiagnostics.snapshot().progress.solved[${quest.legacyIndex}]`;
+   await until(done,'the guest keeps the victory of '+quest.id);
+   assert.notEqual(await evaluate(`JSON.stringify(lumenDiagnostics.snapshot().progress)`),before,'the rewards are granted');
+   assert.equal(await evaluate(`document.getElementById('accountOptin').hidden`),true,'no account screen in the way');
+   assert.doesNotMatch(await evaluate(`document.getElementById('msg').textContent`),/compte/,'no account requirement');
+   const kept=await evaluate(`JSON.stringify(lumenDiagnostics.snapshot().progress)`);
    await navigate('Page.reload');await until(`!document.getElementById('mobileAuthAction').disabled`);
-   assert.equal(await evaluate(`JSON.parse(localStorage.getItem('lumenActiveAttemptV1')).attemptId`),saved.attemptId,'Reload retains the same resolved attempt');
-   assert.equal(await evaluate(`JSON.parse(localStorage.getItem('lumenActiveAttemptV1')).state`),'PAUSED','Waiting for an account cannot add solving time');
-   assert.deepEqual(await evaluate(`lumenDiagnostics.snapshot().state`),solved);
+   assert.equal(await evaluate(`${done}&&JSON.stringify(lumenDiagnostics.snapshot().progress.xp)===${JSON.stringify(JSON.stringify(JSON.parse(kept).xp))}`),true,'kept after a reload');
    assert.deepEqual(await evaluate('window.__authCalls'),[]);
   }
   await evaluate(`localStorage.setItem('lumenProgressV1',${JSON.stringify(originalGuest)});${guestOwner===null?"localStorage.removeItem('lumenCloudOwnerId')":`localStorage.setItem('lumenCloudOwnerId',${JSON.stringify(guestOwner)})`};localStorage.removeItem('lumenActiveAttemptV1');localStorage.removeItem('lumenQualifyingStartsV1');localStorage.removeItem('lumenAccountOfferNextMilestone')`);
