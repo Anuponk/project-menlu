@@ -18,9 +18,11 @@ import {
 import {
   playerDetail,
   playerHeaders,
+  playerPlan,
   playerRows,
   recentDays,
   sourceCoverage,
+  visiblePlayerName,
 } from '../src/admin/views.js';
 
 const asOf = '2026-03-29T22:30:00Z';
@@ -161,6 +163,25 @@ const detail = playerDetail(
 assert.ok(detail.includes('Rang de la 1re résolution') && detail.includes('Jouer'));
 assert.ok(detail.includes('incomplet') && detail.includes('Non mesuré'));
 assert.ok(!/abandonn[ée]e?s? de campagne/i.test(detail));
+
+// #1378: temporary accounts (guests with an anonymous session) are players, never Premium accounts.
+const guest = { ...account, user_id: '00000000-0000-4000-8000-000000001378', nickname: null, email: null, temporary: true };
+values = playerRows({ window: { until: '2026-03-30T00:00:00+02:00' }, sources: { campaign: '2026-03-01' }, rows: [guest] })[0].values;
+assert.equal(values[0], 'Invité 00000000');
+assert.equal(values[playerHeaders.indexOf('Droit')], 'Temporaire');
+assert.equal(visiblePlayerName({ user_id: 'abcdef12-0000', nickname: null }), 'Joueur abcdef12');
+const guestDetail = playerDetail(guest, { window: { until: '2026-03-30T00:00:00+02:00' }, sources: {} });
+assert.ok(guestDetail.includes('>Temporaire<') && guestDetail.includes('Aucun (compte temporaire)') && guestDetail.includes('Première visite'));
+assert.ok(detail.includes('>Gratuit<') && detail.includes('lune@example.test') && detail.includes('Inscription'));
+assert.deepEqual(
+  ['all', 'free', 'premium', 'temporary', 'grant', 'junk'].map((segment) => playerPlan('players', segment)),
+  ['everyone', 'free', 'premium', 'temporary', 'everyone', 'everyone'],
+);
+assert.deepEqual(
+  ['all', 'free', 'premium', 'grant', 'temporary'].map((segment) => playerPlan('premium', segment)),
+  ['all', 'free', 'premium', 'grant', 'all'],
+  'the Premium view never lists temporary accounts',
+);
 
 // #1216 explorer: matrix, favourites without player data, bounded export name.
 const grid = compatibility();

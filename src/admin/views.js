@@ -173,7 +173,18 @@ export function overview(data, period, compare) {
 }
 
 export function visiblePlayerName(p) {
-  return p.nickname || 'Joueur ' + p.user_id.slice(0, 8);
+  return p.nickname || (p.temporary ? 'Invité ' : 'Joueur ') + p.user_id.slice(0, 8);
+}
+// #1378: « Tous » in Joueurs lists accounts and temporary accounts; the Premium view
+// keeps registered accounts only, whatever a restored preference says.
+export function playerPlan(view, segment) {
+  if (view === 'premium') return ['free', 'premium', 'grant'].includes(segment) ? segment : 'all';
+  if (['free', 'premium', 'temporary'].includes(segment)) return segment;
+  return 'everyone';
+}
+// #1378: a temporary account (guest with an anonymous session) has no plan of its own.
+export function planLabel(p) {
+  return p.temporary ? 'Temporaire' : p.premium?.active ? 'Premium' : 'Gratuit';
 }
 export function playerRows(data, premium) {
   if (premium)
@@ -198,7 +209,7 @@ export function playerRows(data, premium) {
       key: p.user_id,
       values: [
         visiblePlayerName(p),
-        p.premium?.active ? 'Premium' : 'Gratuit',
+        planLabel(p),
         stamp(p.created_at),
         stamp(a.last),
         a.played,
@@ -293,10 +304,10 @@ export function playerDetail(data, response = {}) {
   const screens = Object.entries(d.screens ?? {});
   return (
     '<div class="tags"><span class="tag">' +
-    (data.premium?.active ? 'Premium' : 'Gratuit') +
+    planLabel(data) +
     '</span></div><dl>' +
-    pair('Email admin', data.email) +
-    pair('Inscription', stamp(data.created_at)) +
+    pair('Email admin', data.temporary ? 'Aucun (compte temporaire)' : data.email) +
+    pair(data.temporary ? 'Première visite' : 'Inscription', stamp(data.created_at)) +
     pair('Dernière tentative', stamp(a.last)) +
     pair('Dernière quête', d.lastQuest) +
     pair(
