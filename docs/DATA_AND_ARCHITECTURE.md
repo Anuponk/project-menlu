@@ -3362,3 +3362,15 @@ There is one celebration engine, not two. The three existing views take a name f
 - **Grand final** (Chapter X): a chapter marked `finale` in `CHAPTERS` is due with no next chapter (`chapterTransitionDue` returns `next: null`, `pack: null`, `finale: true`). The screen then offers no « Explorer » and nothing to buy: the ten rings of the whole game light up, dawn rises, and the only choice leads back to Mon ciel.
 
 Rules kept from #1175 and #886: the views validate no win and write no progress; « Passer » leads to the final screen at any time; reduced motion shows the final screen at once and plays no sound; a replay from Mon ciel never reads or writes the « seen » mark (`chapterTransitionDue({ chapterId })` asks for one chapter). Since a celebration grants nothing, replaying it cannot grant anything twice. `expansionCelebrationIndex(file)` refuses a file with an unknown scene, voice, fresco or gesture, so a chapter cannot be published with a celebration that cannot be played. Nothing of this is wired to a published chapter yet: chapters III to X are not in the game.
+
+### Adventure podium notifications (#1388)
+
+The existing victory and ranking RPCs remain authoritative for validation,
+receipt idempotency, and score writes. Their wrappers only record a
+transaction-local baseline at the first affected adventure rollup, under the
+existing adventure lock. A confirmed game response compares that baseline
+with committed totals; administrative refresh, rank withdrawal and imports
+have no notification context. In-app alerts are optional and owner-only.
+Their failure must not undo the victory; the same authoritative rank and
+tie behavior is preserved. No new queue calls, retries, or phone subscription
+are added to the victory client. See [the product contract](HIGHSCORE_ROLLOUT.md#alerte-de-recul-depuis-le-podium-dune-aventure-1388).

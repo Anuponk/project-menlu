@@ -1059,6 +1059,12 @@ versioned assistance mismatch and a changed replay. The same fixture verifies
 one confirmed score, the original receipt and an unchanged player snapshot.
 ## Daily Challenge notification enrollment (#1032)
 
+#1388: run `scripts/fixtures/adventure-podium-1388.sql` in the canonical ledger
+fixture for 1→2, 2→3, 3→4+, a direct multi-place drop, no duplicate and a new
+drop after recovery. The browser settings suite exercises the account opt-in,
+no phone permission prompt, both bell wordings, and the exact adventure ranking.
+No chapter board, background push, or message to a real player is tested.
+
 Run `node scripts/notification-settings-tests.mjs` after touching
 `src/ui/notification-settings.js`, the device registration or the settings controller of
 `src/ui/daily-push.js`, or the settings of `src/ui/social-push.js` (#1349, #1035). On a
