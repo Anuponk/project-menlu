@@ -5,7 +5,6 @@ import { test } from 'node:test';
 import {
   PLAY_INVITATION_PAUSE_MS,
   PLAY_OPEN_APP_URL,
-  PLAY_TESTING_URL,
   createPlayInvitation,
   markPlayInvitationAnswered,
   markPlayInvitationAsked,
@@ -218,9 +217,9 @@ test('the screen offers the install page, the application and the Web, each once
   const install = byClass(root, 'play-invitation-install');
   const open = byClass(root, 'play-invitation-open');
   const stay = byClass(root, 'play-invitation-stay');
-  assert.equal(install.href, PLAY_TESTING_URL);
-  assert.equal(install.href, 'https://play.google.com/apps/testing/com.nopuna.lumen');
+  assert.equal(install.href, 'https://play.google.com/store/apps/details?id=com.nopuna.lumen');
   assert.equal(open.href, PLAY_OPEN_APP_URL);
+  assert.ok(open.href.includes(encodeURIComponent(install.href)));
   assert.match(
     open.href,
     /^intent:\/\/lumen\.nopuna\.fr\/#Intent;scheme=https;package=com\.nopuna\.lumen;/,

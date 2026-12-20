@@ -54,6 +54,30 @@ try{
  await click('.hero .cta a');
  await until('location.pathname === "/" && !!document.querySelector(".first-welcome:not([hidden])")','Android can reach guest game with Play blocked');
  results.push('Android public link without native prompt; guest fallback with Play blocked');
+ const androidRequest=new URL('/?install=1',base);
+ const accountDuringInstall=await send('Page.addScriptToEvaluateOnNewDocument',{source:`
+  document.addEventListener('DOMContentLoaded',()=>{
+   document.getElementById('accountInvite').hidden=false;
+  },{once:true});
+ `});
+ await navigateAndWait({send,evaluate},'Page.navigate',{url:androidRequest.href});
+ await send('Page.removeScriptToEvaluateOnNewDocument',{identifier:accountDuringInstall.identifier});
+ await evaluate(`document.querySelector('.first-welcome:not([hidden]) .intro-play')?.click()`);
+ await sleep(1800);
+ assert.equal(await evaluate('document.getElementById("accountInvite").hidden'),false);
+ assert.equal(await evaluate(shown),false,'The explicit request waits while the account invitation is visible');
+ await evaluate('document.getElementById("accountInvite").hidden=true');
+ await until(shown,'Android explicit installation opens once the invitation closes');
+ assert.deepEqual(await evaluate(`[
+  document.getElementById('installEnable').href,document.getElementById('installLater').textContent
+ ]`),[playUrl,'Jouer sur le web']);
+ assert.equal(await evaluate(`!window.dispatchEvent(new Event('beforeinstallprompt',{cancelable:true}))`),true);
+ assert.equal(await evaluate(`document.getElementById('installEnable').href`),playUrl,'A native PWA offer cannot replace the Play link');
+ await evaluate('document.getElementById("mobileAuthAction").click()');
+ await until('!document.getElementById("accountOptin").hidden','account screen takes priority');
+ assert.equal(await evaluate(shown),false,'The account screen closes the install offer');
+ await evaluate('document.getElementById("accountOptinClose").click()');
+ results.push('Android QR/direct request uses the Play link and never stacks with account invitation or sign-in');
  const androidPwa=await send('Page.addScriptToEvaluateOnNewDocument',{source:`
   const originalMatchMedia=window.matchMedia.bind(window);
   window.matchMedia=query=>query==='(display-mode: standalone)'?{matches:true}:originalMatchMedia(query);
@@ -61,6 +85,12 @@ try{
  await openDiscovery();
  assert.equal(await evaluate('getComputedStyle(document.querySelector(".hero .install")).display'),'none');
  assert.equal(await evaluate('document.querySelector(".hero .cta a").getAttribute("href")'),'/');
+ await evaluate('localStorage.setItem("fixturePwaData","preserved")');
+ await navigateAndWait({send,evaluate},'Page.navigate',{url:androidRequest.href});
+ await sleep(1500);
+ assert.equal(await evaluate(shown),false,'The Android standalone shell gets no install offer from a QR link');
+ assert.equal(await evaluate('localStorage.getItem("fixturePwaData")'),'preserved');
+ await evaluate('localStorage.removeItem("fixturePwaData")');
  await send('Page.removeScriptToEvaluateOnNewDocument',{identifier:androidPwa.identifier});
  await send('Emulation.setUserAgentOverride',{userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1'});
  await openDiscovery();

@@ -4,6 +4,8 @@ export default Object.freeze({
   'playInvite.install': "Install from Google Play",
   'playInvite.open': "I already have the app: open it",
   'playInvite.stay': "Continue on the Web",
+  'install.playCopy': "Lumen is available on Google Play. You can also play here without an account.",
+  'install.playWeb': "Play on the web",
   'chapter.numbered': "Chapter {number}",
   'chapter.mystery': "Coming soon to the sky…",
   'chapter.realSkyShort': "Chapter I",

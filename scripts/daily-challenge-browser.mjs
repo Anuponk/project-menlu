@@ -673,8 +673,9 @@ export async function verifyPlayInvitation({send,evaluate},url){
   assert.ok(shown,'an invited account on the Android Web sees the invitation at '+width);
   assert.equal(shown.title,'Ton ciel t’attend dans l’application');
   assert.match(shown.copy,/même compte/);
-  assert.equal(shown.install,'https://play.google.com/apps/testing/com.nopuna.lumen');
+  assert.equal(shown.install,'https://play.google.com/store/apps/details?id=com.nopuna.lumen');
   assert.ok(shown.open.startsWith('intent://lumen.nopuna.fr/'));
+  assert.ok(shown.open.includes(encodeURIComponent(shown.install)));
   assert.equal(shown.stay,'Continuer sur le Web');
   assert.equal(shown.fits&&shown.map,true,'fits the screen, over Mon ciel, at '+width);
   assert.deepEqual(await asked(),[false],'one question to the server');
@@ -723,10 +724,13 @@ export async function verifyPlayInvitation({send,evaluate},url){
  await arrive({invite:true,userAgent:desktop});
  assert.equal(await invitation(),null);
  assert.deepEqual(await asked(),[],'desktop never asks');
+ await arrive({invite:true,prepare:"const media=window.matchMedia.bind(window);window.matchMedia=query=>query==='(display-mode: standalone)'?{matches:true}:media(query);"});
+ assert.equal(await invitation(),null,'an existing Android PWA is not invited');
+ assert.deepEqual(await asked(),[],'an existing Android PWA never asks');
  await arrive({invite:true,prepare:"Object.defineProperty(Document.prototype,'referrer',{get:()=>'android-app://com.nopuna.lumen/'});"});
  assert.equal(await invitation(),null,'no invitation inside the application');
  assert.deepEqual(await asked(),[true],'the native session is reported once');
  await send('Emulation.setUserAgentOverride',{userAgent:''});
  await evaluate("sessionStorage.removeItem('lumenAndroidAppV1')");
- return {playInvitation:['invited','three-answers','paused','expired','reactivated','isolated','not-invited','desktop','native']};
+ return {playInvitation:['invited','three-answers','paused','expired','reactivated','isolated','not-invited','desktop','android-pwa','native']};
 }

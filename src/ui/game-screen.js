@@ -19,7 +19,7 @@ import {createAccountInvite,createInvitePacing,inviteMomentFor,renderInvite,INVI
 import {commitQuestCommand as commitGuestQuestCommand} from '../persistence/quest-command.js';
 import {createPremiumStats} from './premium-stats.js';
 import {createSevenDays} from './seven-days.js';
-import {consumeInstallRequest,isIosDevice,requestedInstallCopy,installGuestWarning} from './install-request.js';
+import {consumeInstallRequest,installationChannel,PLAY_STORE_URL,requestedInstallCopy,installGuestWarning} from './install-request.js';
 import {pwaFirstOpenEligible,createPwaFirstOpen} from './pwa-first-open.js';
 import {readNativeAuthLinkResult,scrubNativeAuthLinkError,authLinkMessage} from '../persistence/auth-link-result.js';
 import {createPasswordRecoveryFlow,passwordRecoveryView} from './password-recovery.js';
@@ -1645,6 +1645,7 @@ function noteGuestInviteMoment(quest,firstCompletion){
 function maybeInviteAfterVictory(next){
  const moment=guestInviteMoment;guestInviteMoment=null;
  if(!moment||!guestInviteEligible()||!invitePacing.due())return false;
+ closeInstallOffers();
  return accountInvite.show(moment,{onContinue:next});
 }
 function dismissAccountOffer(){
@@ -1700,6 +1701,7 @@ async function openGoogleDirect(){
 async function acceptAccountOffer(){if(googleDirectEnabled({search:location.search,localStorage})&&googleDirectSupported(window)&&await openGoogleDirect())return;return acceptAccountOfferByRedirect()}
 async function acceptAccountOfferByRedirect(){signupFunnel.request('google');resetGoogleDirect();const box=document.getElementById("accountOptin");if(box)box.hidden=true;accountOfferRevision++;const milestone=accountOfferMilestone();trackLumenEvent("account_offer_accept",null,{milestone,source:"constellation_complete",qa:qaActive});if(!lumenSupabase){trackLumenEvent("account_signin_failure",null,{milestone,reason:"cloud_unavailable",qa:qaActive});return}accountOfferSignInPending=true;try{sessionStorage.setItem("lumenAccountOfferSignInPending","1")}catch(_){}const result=await signIn(new URL("/", location.origin).toString());if(!result.ok){accountOfferSignInPending=false;try{sessionStorage.removeItem("lumenAccountOfferSignInPending")}catch(_){}trackLumenEvent("account_signin_failure",null,{milestone,reason:result.reason||"oauth",qa:qaActive})}}
 function openEmailAccountOffer(mode="signup",userSelection=true){
+ closeInstallOffers();
  accountOfferRevision++;
  accountEmailMode=mode==="login"?"login":"signup";
  setSignupConfirmation(false);
@@ -2574,15 +2576,39 @@ async function lumenAlreadyInstalled(){
  }
  return false;
 }
+const lumenInstallChannel=installationChannel(window);
+const playInstall=lumenInstallChannel==="play";
+const safariInstall=lumenInstallChannel==="safari";
 let lumenInstallPrompt=null,lumenInstallRequestShown=false;
-window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();lumenInstallPrompt=e;if(lumenInstallRequestShown&&!document.getElementById("installOptin")?.hidden)applyRequestedInstallCopy()});
+function installOverlayVisible(ids){
+ return ids.some(id=>{const el=document.getElementById(id);return el&&!el.hidden&&getComputedStyle(el).display!=="none"});
+}
+const accountOverlayVisible=()=>installOverlayVisible(["accountOptin","accountInvite"]);
+function closeInstallOffers(){
+ document.getElementById("installOptin")?.setAttribute("hidden","");
+ playInvitation.clear();
+}
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();if(playInstall||lumenInstallChannel==="installed")return;lumenInstallPrompt=e;if(lumenInstallRequestShown&&!document.getElementById("installOptin")?.hidden)applyRequestedInstallCopy()});
 window.addEventListener("appinstalled",()=>{localStorage.setItem(qaKey("lumenInstalled"),"1");localStorage.removeItem(qaKey("lumenInstallLater"));document.getElementById("installOptin")?.setAttribute("hidden","");trackLumenEvent("pwa_installed")});
 function applyRequestedInstallCopy(){
  const copy=document.getElementById("installOptinCopy"),btn=document.getElementById("installEnable");
  if(!copy||!btn)return;
- const text=requestedInstallCopy({prompt:!!lumenInstallPrompt,ios:isIosDevice(navigator.userAgent)});
+ if(playInstall){
+  const link=document.createElement("a");
+  link.id=btn.id;link.classList.add("primary","install-play-link");link.href=PLAY_STORE_URL;
+  link.target="_blank";link.rel="noopener";link.dataset.gameText="playInvite.install";
+  link.textContent=t("playInvite.install");
+  link.addEventListener("click",dismissInstallLater);
+  btn.replaceWith(link);
+  copy.dataset.gameText="install.playCopy";copy.textContent=t("install.playCopy");
+  const later=document.getElementById("installLater");
+  later.dataset.gameText="install.playWeb";later.textContent=t("install.playWeb");
+  applyInstallGuestWarning(false);
+  return;
+ }
+ const text=requestedInstallCopy({prompt:!!lumenInstallPrompt,ios:safariInstall});
  copy.textContent=text.copy;btn.textContent=text.button;
- applyInstallGuestWarning(isIosDevice(navigator.userAgent));
+ applyInstallGuestWarning(safariInstall);
 }
 // #832: never block the install; only make the storage boundary explicit.
 function applyInstallGuestWarning(ios){
@@ -2601,20 +2627,20 @@ function installCreateAccountFirst(){
 async function offerRequestedInstall(waited=0){
  if(!lumenInstallRequested||lumenInstallRequestShown||await lumenAlreadyInstalled())return;
  // The first-visit welcome makes the game inert: offer right after it, never under it.
- if(firstWelcome?.active){if(waited<600)setTimeout(()=>void offerRequestedInstall(waited+1),700);return}
+ if(firstWelcome?.active||accountOverlayVisible()||playInvitation.active()){if(waited<600)setTimeout(()=>void offerRequestedInstall(waited+1),700);return}
  const box=document.getElementById("installOptin");if(!box)return;
  lumenInstallRequestShown=true;applyRequestedInstallCopy();box.hidden=false;
- trackLumenEvent("pwa_install_offer",null,{ios:isIosDevice(navigator.userAgent),qa:qaActive});
+ if(!playInstall)trackLumenEvent("pwa_install_offer",null,{ios:safariInstall,qa:qaActive});
 }
 async function maybeOfferInstall(){
  // Do not disrupt the 1-11 onboarding, the account screen, its invitation or other modals.
- if(solvedCount()<12||await lumenAlreadyInstalled())return;
- if(["accountOptin","accountInvite","badgeUnlockOverlay","autoCrossUnlockOverlay","autonomyOverlay","tutorialOverlay","skyReveal","successOverlay","pushOptin"].some(id=>{const el=document.getElementById(id);return el&&!el.hidden&&getComputedStyle(el).display!=="none"}))return;
+ if(playInstall||solvedCount()<12||await lumenAlreadyInstalled())return;
+ if(accountOverlayVisible()||installOverlayVisible(["badgeUnlockOverlay","autoCrossUnlockOverlay","autonomyOverlay","tutorialOverlay","skyReveal","successOverlay","pushOptin"]))return;
  const last=Number(localStorage.getItem(qaKey("lumenInstallLater"))||0);
  if(last&&Date.now()-last<7*86400000)return;
  const box=document.getElementById("installOptin"),copy=document.getElementById("installOptinCopy"),btn=document.getElementById("installEnable");
  if(!box||!copy||!btn)return;
- const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+ const ios=safariInstall;
  // Chromium browsers without an install prompt should not display a dead CTA.
  if(!ios&&!lumenInstallPrompt)return;
  const instructions=requestedInstallCopy({prompt:!!lumenInstallPrompt,ios});
@@ -2623,7 +2649,7 @@ async function maybeOfferInstall(){
  box.hidden=false;trackLumenEvent("pwa_install_offer",null,{ios,qa:qaActive});
 }
 
-async function installLumen(){const box=document.getElementById("installOptin"),ios=/iphone|ipad|ipod/i.test(navigator.userAgent);if(ios&&!lumenInstallPrompt){box.hidden=true;localStorage.setItem(qaKey("lumenInstallLater"),String(Date.now()));return}if(!lumenInstallPrompt){box.hidden=true;return}const p=lumenInstallPrompt;lumenInstallPrompt=null;await p.prompt();const choice=await p.userChoice;trackLumenEvent("pwa_install_choice",null,{outcome:choice.outcome,qa:qaActive});box.hidden=true;if(choice.outcome==="dismissed")localStorage.setItem(qaKey("lumenInstallLater"),String(Date.now()))}
+async function installLumen(){const box=document.getElementById("installOptin"),ios=safariInstall;if(ios&&!lumenInstallPrompt){box.hidden=true;localStorage.setItem(qaKey("lumenInstallLater"),String(Date.now()));return}if(!lumenInstallPrompt){box.hidden=true;return}const p=lumenInstallPrompt;lumenInstallPrompt=null;await p.prompt();const choice=await p.userChoice;trackLumenEvent("pwa_install_choice",null,{outcome:choice.outcome,qa:qaActive});box.hidden=true;if(choice.outcome==="dismissed")localStorage.setItem(qaKey("lumenInstallLater"),String(Date.now()))}
 const lumenShare=createShareDialog(document,navigator,t,{locale:()=>localePreference?.locale??'fr',hold:()=>menuPause.hold()});
 function shareLumen(origin){void trackInviteClick();void lumenShare.invite(origin)}
 // Bound once for every mode (guest, signed in, QA); the social entry reuses it.
@@ -7300,13 +7326,13 @@ let playInvitationPending=false;
 const playInvitationOnline=()=>!networkUnavailable&&navigator.onLine!==false;
 async function maybeShowPlayInvitation(){
  const owner=lumenUser?.id,client=lumenSupabase,map=document.getElementById('mapModal');
- if(playInvitationPending||playInvitation.active()||chapterCelebration.active()||!cloudProfileReady||!client||!map||map.hidden)return;
+ if(!playInstall||playInvitationPending||playInvitation.active()||accountOverlayVisible()||installOverlayVisible(["installOptin"])||chapterCelebration.active()||!cloudProfileReady||!client||!map||map.hidden)return;
  const busy=!!socialChallenge||!!firstWelcome?.active||celebrated||!!pendingVictoryView||chapterPreview;
  if(!playInvitationMayAsk({context:playInvitationContext(pushContext(window)),owner,qa:qaActive,busy,online:playInvitationOnline(),sessionStorage}))return;
  playInvitationPending=true;markPlayInvitationAsked(sessionStorage);
  let invite=false,since=null;try{({invite,since}=await readPlayInvitation(client))}finally{playInvitationPending=false}
  if(invite&&playInvitationPaused({owner,since,localStorage}))return;
- if(!invite||lumenUser?.id!==owner||lumenSupabase!==client||map.hidden||socialChallenge||chapterCelebration.active())return;
+ if(!invite||lumenUser?.id!==owner||lumenSupabase!==client||map.hidden||socialChallenge||chapterCelebration.active()||accountOverlayVisible()||installOverlayVisible(["installOptin"]))return;
  // #1192: the server keeps the funnel of invited accounts; the optional event stays.
  const report=(name,action,extra={})=>{reportPlayInvitationEvent(client,action);trackLumenEvent(name,null,{surface:'play_invitation',...extra})};
  // A tap is an answer, not a proof: whatever the link then does, the pause starts.
@@ -8177,7 +8203,7 @@ function bindOutsideDefault(id,action){
  const o=document.getElementById(id);if(!o)return;
  o.addEventListener("click",e=>{if(e.target!==o)return;e.preventDefault();action()});
 }
-function dismissInstallLater(){const o=document.getElementById("installOptin");if(!o||o.hidden)return;o.hidden=true;try{localStorage.setItem(qaKey("lumenInstallLater"),String(Date.now()))}catch(_){}trackLumenEvent("pwa_install_later",null,{qa:qaActive})}
+function dismissInstallLater(){const o=document.getElementById("installOptin");if(!o||o.hidden)return;o.hidden=true;if(playInstall)return;try{localStorage.setItem(qaKey("lumenInstallLater"),String(Date.now()))}catch(_){}trackLumenEvent("pwa_install_later",null,{qa:qaActive})}
 function dismissPushLater(){const o=document.getElementById("pushOptin");if(!o||o.hidden)return;o.hidden=true;try{localStorage.setItem("lumenPushChoice","later")}catch(_){}}
 function continueSkyReveal(){if(questReview){document.getElementById('skyRevealSky').click();return}document.getElementById("skyRevealContinue")?.click()}
 function startQuestFromOverlay(){document.getElementById("questGo")?.click()}
