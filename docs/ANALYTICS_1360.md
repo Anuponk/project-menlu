@@ -139,3 +139,13 @@ campagne. L'écran de compte n'est plus un mur mais une invitation
   modèle du cockpit), `scripts/guest-ranking-browser.mjs` (invitation après Q6,
   provenance, quête 7 classée en invité, rythme 72 h, ligne Mon ciel, ligne pseudo, écran
   Défis et retour après connexion).
+
+### Invitation Q6 sans reçu (#1386)
+
+Le champ agrégé `q6Unconfirmed` compte les parcours anonymes mesurés dont la première
+invitation `invite_shown / quest_milestone` est dans la période et date d’au moins
+une heure, sans reçu invité `base-q006`. Un reçu tardif retire le parcours du compteur.
+Ce signal reste hors des victoires et abandons. Les invités ou comptes liés disposant
+de capacités internes sont exclus même si le filtre interne est activé. On ne peut
+pas identifier les tests anonymes sans ce lien ni extrapoler aux parcours non mesurés.
+Une ancienne version de la fonction ne fournit pas cet indicateur.

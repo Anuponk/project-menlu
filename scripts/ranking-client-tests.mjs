@@ -108,3 +108,22 @@ console.log('Ranking staging: offline, reload, exact counters, owner changes, be
  assert.equal(queue.entries('owner').length,1,'the capture is kept, never deleted');
  console.log('Ranking refusals: storage-full archive failure does not replay the refusal');
 }
+
+// #1386: no finish until receipt. Legacy orphan captures have a finite probe budget.
+{
+ const store=memory();let count=0,time=0,held=true;
+ const guest={owner:'guest',guest:true,client:{rpc:async name=>{
+  if(name==='lumen_ranking_finish')count++;
+  return {data:{status:'pending'}};
+ }}};
+ const reopen=()=>createRankingClient({storage:store,getContext:()=>guest,now:()=>time,guestPending:()=>held});
+ reopen().stage(q,a);
+ assert.equal((await reopen().flush())[0].status,'pending');
+ assert.equal(count,0);
+ held=false;
+ await reopen().flush();await reopen().flush();
+ assert.equal(count,1);
+ for(let i=0;i<10;i++){time+=1800000;await reopen().flush()}
+ assert.equal(count,6);
+ assert.equal(reopen().entries('guest').length,1);
+}

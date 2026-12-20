@@ -152,5 +152,21 @@ begin
   -- A shorter period keeps the same length on both sides.
   r := public.lumen_admin_voluntary_signup_1365(7, false);
   assert (r->'after'->>'cohort')::int = 1 and coalesce((r->'before'->>'cohort')::int, 0) = 0, r::text;
+
+  -- #1386: only an identified Q6 invitation older than the grace period.
+  delete from lumen_commands.legacy_receipts where user_id in (after_guest, after_tester);
+  insert into lumen_commands.signup_funnel(journey, step, detail, first_at, last_at)
+   values (after_tester, 'invite_shown', 'quest_milestone', q6_tester, q6_tester);
+  update lumen_commands.signup_funnel set first_at = now(), last_at = now()
+    where journey = after_guest and step = 'invite_shown';
+  assert (public.lumen_admin_signup_funnel_1360(30,168,true)->>'q6Unconfirmed')::int = 0;
+  update lumen_commands.signup_funnel set first_at = now() - interval '2 hours'
+    where journey = after_guest and step = 'invite_shown';
+  r := public.lumen_admin_signup_funnel_1360(30,168,false);
+  assert (r->>'q6Unconfirmed')::int = 1, r::text;
+  insert into lumen_commands.legacy_receipts(user_id, operation_id, request, outcome, recorded_at)
+   values (after_guest, 'late-1386', '{"questId":"base-q006"}', '{}', now());
+  assert (public.lumen_admin_signup_funnel_1360(30,168,false)->>'q6Unconfirmed')::int = 0;
+  assert (public.lumen_admin_signup_funnel_1360(30,168,false)->>'cohort')::int = (r->>'cohort')::int + 1;
 end $$;
 rollback;

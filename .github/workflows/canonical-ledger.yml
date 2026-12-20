@@ -1027,6 +1027,8 @@ jobs:
             -f supabase/migrations/20261221090000_voluntary_signup_1365.sql \
             -f supabase/migrations/20261221090000_voluntary_signup_1365.sql \
             -c "alter default privileges in schema public revoke execute on functions from anon,authenticated" \
+            -f supabase/migrations/20261222100000_q6_unconfirmed_1386.sql \
+            -f supabase/migrations/20261222100000_q6_unconfirmed_1386.sql \
             -f scripts/fixtures/voluntary-signup-1365.sql \
             -f scripts/fixtures/signup-funnel-1360.sql
       - name: Verify a merged guest's result shows under the account's nickname without a new game (#1361)

@@ -252,6 +252,7 @@ export default Object.freeze({
   'admin.activity.sfLoading': "Cargando el embudo…",
   'admin.activity.sfUnavailable': "Embudo no disponible (servidor no actualizado o error de lectura).",
   'admin.activity.sfEmpty': "Ningún invitado ganó la misión 6 en el periodo.",
+  'admin.activity.sfUnconfirmed': "Invitación de misión 6 vista, victoria sin confirmar después de 1 h · {count} recorridos medidos sin pruebas identificadas. Ni victorias ni abandonos.",
   'admin.activity.sfCohort': "Cohorte: {cohort} invitados que ganaron la misión 6 en {days} días, {instrumented} medidos en pantalla y {notInstrumented} sin instrumentar (antes de la medición).",
   'admin.activity.sfWindowOpen': "{count} recorridos tienen aún la ventana abierta: sus pasos pueden llegar todavía.",
   'admin.activity.sfScreenCaption': "En pantalla ({count} recorridos medidos)",

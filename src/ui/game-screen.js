@@ -2341,7 +2341,7 @@ function updateAuthUI(){
  }
  const authWasPending=authSessionPending;
  authSessionPending=false;
- if(lumenUser)void claimGuestRanking();else if(authWasPending&&!qaActive)void guestRanking?.restore();
+ if(lumenUser)void claimGuestRanking();else if(authWasPending&&!qaActive)void recoverGuestWins();
  if(authWasPending&&!lumenUser&&!qaActive&&!celebrated&&!socialChallenge)maybeShowAutonomy();
  // #828: a valid grid completed while the account was restoring is validated now.
  if(authWasPending&&!celebrated&&!pendingVictoryView&&!socialChallenge&&guardiansCompleteAndValid())queueMicrotask(()=>{if(!celebrated&&!pendingVictoryView&&guardiansCompleteAndValid())render()});
@@ -3912,7 +3912,7 @@ Object.defineProperty(attemptEngine,'storageKey',{get:()=>dailyAttemptStorage.ke
 function capturedTiming(){return qaActive||officialTimingSupported(lumenSupabase)||!lumenUser&&!!guestRankingSession()?{timing:attemptTiming(attemptEngine.snapshot()??{})}:{}}
 function guestRankingSession(){return !lumenUser&&!qaActive&&!authSessionPending?guestRanking?.current()??null:null}
 const rankingContext=()=>{const g=guestRankingSession();return g?{owner:g.owner,client:g.client,nickname:'',qa:false,guest:true}:{owner:lumenUser?.id,client:lumenSupabase,nickname:lumenNickname,qa:qaActive}};
-const rankingClient=createRankingClient({storage:localStorage,getContext:rankingContext,currentGridRevision:id=>{const q=canonicalQuestById(id);return q?q.gridRevision??0:null}});
+const rankingClient=createRankingClient({storage:localStorage,getContext:rankingContext,guestPending:(id,op)=>guestRanking?.pending(id,op),currentGridRevision:id=>{const q=canonicalQuestById(id);return q?q.gridRevision??0:null}});
 let invalidateRevisedQuestStats=()=>{};
 const rankingView=createRankingView({client:rankingClient,getContext:rankingContext,format:seconds=>formatDuration(seconds),onUpdate:update=>{renderVictoryRank(update);if(update.state==='ready'&&!questReview&&inheritsQuestRecord(update.quest))invalidateRevisedQuestStats(update.quest.constellationId);if(questReview&&update.state==='ready')mountCompetitionList(rankingView.root,{p_kind:'quest',p_id:update.quest.id,p_grid_revision:update.quest.gridRevision??0,p_scope:'general'},update.data)},onGroups:(quest,origin)=>openGroupRanking(quest,origin),t});
 // #974: the only general ranking exposed is the adventure ranking.
@@ -4011,14 +4011,28 @@ function personalBestSeconds(quest){try{const best=questRecordTime(questPerforma
 function showRanking(){if(socialChallenge||learningReplayActive()||qaActive||!rankingContext().owner)return;const a=attemptEngine.snapshot();rankingView.show(activeQuest(),attemptOperationId(a),{personalBest:personalBestSeconds(activeQuest())});rankingView.mount()}
 // #984: a failed send still counts for the shown victory (retrying, then failed).
 function refreshRankingQueue(options){return rankingClient.flush().then(r=>rankingView.refresh(r,options)).catch(error=>{if(error?.results?.length)return rankingView.refresh(error.results,options).then(()=>rankingView.noteFailure());rankingView.noteFailure()})}
-addEventListener('online',()=>{void refreshRankingQueue()});
+async function recoverGuestWins(onReady){
+ if(!guestRanking||qaActive||lumenUser||authSessionPending)return;
+ try{
+  if(guestRanking.due()){
+   if(!await guestRanking.ensure()||!guestRankingSession())return;
+   onReady?.();
+   await guestRanking.resume(commitGuestVictory,entry=>{
+    const {quest,attempt}=entry.capture;
+    if(attemptOperationId(attempt)!==entry.operationId||!rankingClient.stage(quest,attempt))throw Error('guest_capture_unavailable');
+   },()=>!!guestRankingSession());
+  }else await guestRanking.restore();
+  if(guestRankingSession())await refreshRankingQueue({background:true});
+ }catch{recordCloudDiagnostic('guest_victory_pending',{reason:'storage'})}
+}
+addEventListener('online',()=>{if(lumenUser)void refreshRankingQueue();else{guestRanking?.reconnect();void recoverGuestWins()}});
 document.getElementById('rankingWithdraw').onclick=async()=>{
  const c=rankingContext(),button=document.getElementById('rankingWithdraw');button.disabled=true;
  try{await rankingClient.membership(false);if(rankingContext().owner===c.owner){rankingView.clear();await refreshRankingAccount();document.getElementById('rankingAccountStatus').textContent='Temps retirés des classements.'}}
  catch{if(rankingContext().owner===c.owner)document.getElementById('rankingAccountStatus').textContent='Retrait non confirmé. Réessaie.'}
  finally{button.disabled=false}
 };
-setInterval(()=>{if(lumenUser&&!qaActive)void refreshRankingQueue({background:true});else if(guestRankingSession())void guestRanking.resume(commitGuestVictory).finally(()=>refreshRankingQueue({background:true}))},30000);
+setInterval(()=>{if(lumenUser&&!qaActive)void refreshRankingQueue({background:true});else void recoverGuestWins()},30000);
 new MutationObserver(()=>rankingView.mount()).observe(document.getElementById('skyReveal'),{attributes:true,attributeFilter:['hidden']});
 function attemptMode(){return socialChallenge?"challenge":replayMode?"replay":"campaign"}
 function activeQuest(){return canonicalActiveQuest??canonicalQuestForLegacy(levelIndex)}
@@ -5999,14 +6013,13 @@ async function captureLegacyCommandVictory(){
 async function recordGuestRankedVictory(quest,attempt){
  if(lumenUser||qaActive||!guestRanking||!quest||socialChallenge||learningReplayActive()||attempt?.rankingVersion!==1||!attempt.attemptId)return;
  const facts={seconds:activeGameSeconds(),assistanceUsed:!!attempt.assistanceUsed,mistakeCommitted:!!attempt.mistakeCommitted,qualifying:!!attempt.qualifying,hintUsed:(attempt.helpUses?.hint||0)>0,challengeFailed:!!questFailed,qualifiedDay:localCalendarDay(),qualifiedAt:new Date(attempt.startedAt||Date.now()).toISOString(),...(officialTimingSupported(lumenSupabase)||guestRankingSession()?{timing:attemptTiming(attempt)}:{})};
- // The time is captured at the win, before any network wait.
- const g=await guestRanking.ensure();
- if(!g||!guestRankingSession())return;
- // The session opened after the win was shown: same official time, for the receipt and the device.
- if(!facts.timing){facts.timing=attemptTiming(attempt);keepGuestOfficialTime(quest,facts)}
- try{rankingClient.stage(quest,attempt)}catch{}
- try{await guestRanking.victory(quest.id,facts,attemptOperationId(attempt),commitGuestVictory)}catch{}
- if(guestRankingSession())await refreshRankingQueue();
+ const {attemptId,mode,runSegment,resetCount,startedAt,rankingVersion,helpUses,qualifying}=attempt;
+ const capture={quest:{id:quest.id,gridRevision:quest.gridRevision},attempt:{attemptId,mode,runSegment,resetCount,startedAt,rankingVersion,helpUses,qualifying}};
+ const frozen={...facts,timing:facts.timing??attemptTiming(attempt)};
+ try{
+  if(!guestRanking.enqueue(quest.id,frozen,attemptOperationId(attempt),capture))return;
+  await recoverGuestWins(()=>{if(!facts.timing)keepGuestOfficialTime(quest,frozen)});
+ }catch{recordCloudDiagnostic('guest_victory_pending',{reason:'storage'})}
 }
 // #1365: a guest's queued win goes through the command of its quest, as for an account:
 // the legacy victory for the historical quests, the quest command for the others.

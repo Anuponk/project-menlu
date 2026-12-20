@@ -34,7 +34,7 @@ const make=(url,key,options)=>{
  const accountSession=${account?`{access_token:'acc',user:{id:'${ACCOUNT}',email:'player@example.test',is_anonymous:false}}`:'null'};
  if(!guest)return {auth:{getSession:async()=>({data:{session:accountSession},error:null}),getUser:async()=>({data:{user:accountSession?.user??null},error:null}),
    onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}),signOut:async()=>({error:null})},
-  rpc:async(name,args)=>{window.__mainCalls.push(name);window.__mainArgs.push({name,args:structuredClone(args??null)});if(name==='lumen_guest_rankings_open')return {data:${open},error:null};
+  rpc:async(name,args)=>{window.__mainCalls.push(name);window.__mainArgs.push({name,args:structuredClone(args??null)});if(window.__down&&name==='lumen_guest_rankings_open')throw Error('offline');if(name==='lumen_guest_rankings_open')return {data:${open},error:null};
    if(name==='lumen_guest_merge')return {data:{status:'merged',scores:6,kept:6,replay:false},error:null};return {data:[],error:null}}};
  const store=options.auth.storage,server=window.__guestServer;
  return {auth:{
@@ -43,7 +43,7 @@ const make=(url,key,options)=>{
    signInAnonymously:async()=>{await new Promise(r=>setTimeout(r,${signInDelay}));window.__anonymousSignIns++;const session={access_token:'t',user:{id:'00000000-0000-4000-8000-00000000a001',is_anonymous:true}};store.setItem('lumenGuestAuthV1',JSON.stringify(session));return {data:{user:session.user,session},error:null}},
    signOut:async()=>{store.removeItem('lumenGuestAuthV1');return {error:null}},onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},
   rpc:async(name,args)=>{
-   window.__guestCalls.push({name,args:structuredClone(args??null)});
+   if(window.__down)throw Error('offline');window.__guestCalls.push({name,args:structuredClone(args??null)});
    if(name==='lumen_profile_digest')return {data:null,error:{code:'PGRST202'},status:404};
    if(name==='lumen_restore_profile')return {data:structuredClone(server.profile),error:null};
    if(name==='lumen_initialize_profile'){server.profile??=structuredClone(args.p_payload);return {data:structuredClone(server.profile),error:null}}
@@ -58,6 +58,7 @@ const make=(url,key,options)=>{
     }
     return {data:server.receipts.get(args.p_operation_id),error:null};
    }
+   if(name==='lumen_get_legacy_command'&&window.__loseRead)throw Error('lost receipt');
    if(name==='lumen_get_legacy_command')return {data:server.receipts.get(args.p_operation_id)??null,error:null};
    // #1365: past quest 6 a guest also plays inserted quests, committed as quest commands.
    if(name==='lumen_commit_quest_command'){
@@ -135,7 +136,7 @@ function assertReopenedBoard(board,label){
  assert.equal(board.mainCalls,0,label+': never through the account client');
 }
 // signInDelay: the guest session opens only after the win (slow network, quick solve).
-async function winAsGuest(open,{signInDelay=0,start=progress,target=quest}={}){
+async function winAsGuest(open,{signInDelay=0,start=progress,target=quest,interrupt=false}={}){
  const {identifier}=await send('Page.addScriptToEvaluateOnNewDocument',{source:fixture(open,signInDelay,start)});
  await navigateAndWait({send,evaluate},'Page.navigate',{url:BASE});
  await send('Page.removeScriptToEvaluateOnNewDocument',{identifier});
@@ -144,6 +145,7 @@ async function winAsGuest(open,{signInDelay=0,start=progress,target=quest}={}){
  await until(`lumenDiagnostics.snapshot().levelIndex===${target.legacyIndex}`);
  await evaluate(`(()=>{const m=document.getElementById('attemptMask');if(m&&!m.hidden)m.click()})()`);
  await sleep(signInDelay?200:1200);
+ if(interrupt)await evaluate('window.__down=true;const time=Date.now();Date.now=()=>time+660000');
  await evaluate(`(()=>{const s=lumenDiagnostics.snapshot();lumenDiagnostics.setBoard(s.puz.sol.map(c=>Array.from({length:s.n},(_,i)=>i===c?2:0)))})()`);
  await until('lumenDiagnostics.snapshot().celebrated===true','local victory');
 }
@@ -240,6 +242,26 @@ try{
    await evaluate(`(()=>{const h=document.getElementById('skyReveal');if(h&&!h.hidden){if(h.dataset.victoryPhase==='celebration')h.click();document.getElementById('skyRevealNext').click()}else document.getElementById('successNew').click()})()`);
    await until(`!document.getElementById('accountInvite').hidden`,'the invitation follows the quest 6 victory');
   };
+  // #1386: lose the network after begin, with the switch cache expired.
+  await winAsGuest(true,{interrupt:true,target:q6,start:{...progress,solved:five,historyBackup:five,xp:50,skyScore:5}});
+  const op=await evaluate("JSON.parse(localStorage.lumenGuestVictoriesV1||'[]')[0]?.operationId");
+  assert.ok(op,'Q6 is durable before refreshing the switch');
+  const reload=await send('Page.addScriptToEvaluateOnNewDocument',{source:server(true)+
+   'window.__guestServer.profile='+JSON.stringify(await evaluate('window.__guestServer.profile'))+';window.__down=true;'});
+  await navigateAndWait({send,evaluate},'Page.reload',{});
+  await send('Page.removeScriptToEvaluateOnNewDocument',reload);
+  await until('!!window.lumenDiagnostics');
+  await evaluate("window.__loseRead=true;window.__down=false;window.dispatchEvent(new Event('online'))");
+  await until("JSON.parse(localStorage.lumenGuestVictoriesV1)[0].tries===1",'lost read-back');
+  await evaluate("for(let i=0;i<5;i++)window.dispatchEvent(new Event('online'))");
+  await sleep(200);
+  assert.equal(await evaluate("window.__guestCalls.filter(c=>c.name==='lumen_ranking_finish').length"),0);
+  assert.equal(await evaluate("window.__guestCalls.filter(c=>c.name==='lumen_commit_legacy_command').length"),1);
+  await evaluate("window.__loseRead=false;const due=JSON.parse(localStorage.lumenGuestVictoriesV1)[0].nextAt;Date.now=()=>due+1;window.dispatchEvent(new Event('online'))");
+  await until("window.__guestCalls.some(c=>c.name==='lumen_ranking_finish')",'recovered Q6');
+  assert.deepEqual(await evaluate("window.__guestCalls.filter(c=>c.name==='lumen_commit_legacy_command').map(c=>c.args.p_operation_id)"),[op,op]);
+  assert.deepEqual(await evaluate('[...window.__guestServer.receipts.keys()]'),[op]);
+  assert.equal(await evaluate("window.__guestCalls.filter(c=>c.name==='lumen_ranking_finish').length"),1);
   await winAsGuest(true,{target:q6,start:{...progress,solved:five,historyBackup:five,xp:50,skyScore:5}});
   await until(`localStorage.getItem('lumenGuestVictoriesV1')===null`,'the Q6 receipt is acknowledged');
   await leaveResult();
@@ -344,7 +366,7 @@ try{
  // The next visit of the same account claims nothing more.
  await signedIn();await sleep(1500);
  assert.deepEqual(await evaluate(`window.__mainArgs.filter(c=>c.name==='lumen_guest_merge').length`),0,'a settled claim is not repeated');
- const results=[{closedSwitch:true,separateSession:true,emptyShadowProfile:true,receiptThenRanking:true,ticket:true,officialTime:true,officialTimeLateSession:true,reopenedQuestBoard:true,reopenedAfterReload:true,skyPlaces:true,claimedAtSignIn:true,signupFunnel:true,voluntaryInvite:true,guestQuest7Ranked:true,invitePacing72h:true,skyAccountLine:true,nicknameLine:true,dailyGuestScreen:true,dailyReturnAfterSignIn:true}];
+ const results=[{offlineQ6Reload:true,lostReceipt:true,closedSwitch:true,separateSession:true,emptyShadowProfile:true,receiptThenRanking:true,ticket:true,officialTime:true,officialTimeLateSession:true,reopenedQuestBoard:true,reopenedAfterReload:true,skyPlaces:true,claimedAtSignIn:true,signupFunnel:true,voluntaryInvite:true,guestQuest7Ranked:true,invitePacing72h:true,skyAccountLine:true,nicknameLine:true,dailyGuestScreen:true,dailyReturnAfterSignIn:true}];
  assert.deepEqual(errors,[]);
  if(process.argv[2])fs.writeFileSync(process.argv[2],JSON.stringify({results,physicalDevice:false},null,2));
  console.log(JSON.stringify(results));
