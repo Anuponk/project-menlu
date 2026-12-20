@@ -3,12 +3,14 @@
 // slow, it says so on the hold and offers « Réessayer » and « Réparer l’application ».
 // It works without any module or network answer (the page carries the French copy; the
 // catalogue translates it when it can still be loaded) and touches nothing of the player:
-// « Réparer » only empties the asset caches, never storage nor the session.
+// « Réparer » only empties the asset caches, never storage nor the session. When the host
+// itself refused the shell (#1374: 403, 429, 5xx from the hosting filter), the cached copy
+// is what can still start the game: « Réparer » then reloads without emptying it.
 (()=>{
  const SETTLE_MS=1500,LOCALIZE_MS=1500;
  let waitMs=30000;
  try{waitMs=Number(sessionStorage.getItem('lumenBootWatchMs'))||waitMs}catch{}
- let started=false,failure=null,shown=null,pending=false,slowTimer=null;
+ let started=false,failure=null,shown=null,pending=false,slowTimer=null,hostRefused=false;
  const pathOf=url=>{try{return new URL(url,location.href).pathname}catch{return ''}};
  const copyNodes=()=>[...document.querySelectorAll('#accountSwitchHoldBootCopy [data-game-text]')];
  const words=()=>Object.fromEntries(copyNodes().map(node=>[node.dataset.gameText,node.textContent]));
@@ -28,6 +30,7 @@
   for(const file of new Set(['/src/main.js','/src/ui/game-screen.js',failure?.file].filter(Boolean))){
    let status=0;
    try{status=(await fetch(file,{cache:'no-store',signal:globalThis.AbortSignal?.timeout?.(8000)})).status}catch{}
+   if(status===403||status===429||status>=500)hostRefused=true;
    if(shown&&status!==200){parts.push('HTTP '+status+' '+file);write()}
   }
  }
@@ -79,6 +82,7 @@
   if(event.target?.id==='accountSwitchHoldRetry')location.reload();
   if(event.target?.id==='accountSwitchHoldRepair'){
    event.target.disabled=true;
+   if(hostRefused){location.reload();return}
    (async()=>{
     try{const names=await caches.keys();await Promise.all(names.filter(name=>name.startsWith('lumen-assets-')).map(name=>caches.delete(name)))}catch{}
     location.reload();
