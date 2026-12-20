@@ -15,6 +15,17 @@ export function consumeInstallRequest(win){
 
 export function isIosDevice(userAgent){return /iphone|ipad|ipod/i.test(String(userAgent||''))}
 
+export const PLAY_STORE_URL='https://play.google.com/store/apps/details?id=com.nopuna.lumen';
+
+export function installationChannel(win){
+ const {userAgent,userAgentData,maxTouchPoints,standalone}=win.navigator;
+ if(standalone||win.matchMedia('(display-mode: standalone)').matches||
+    win.document.referrer.startsWith('android-app://'))return 'installed';
+ if(userAgentData?.platform==='Android'||/Android/i.test(userAgent))return 'play';
+ if(isIosDevice(userAgent)||(/Macintosh/i.test(userAgent)&&maxTouchPoints>1))return 'safari';
+ return 'web';
+}
+
 // What the install sheet says: the native prompt when the browser offers one,
 // otherwise the exact manual steps for the device.
 // #832: iOS gives the home-screen app its own storage. A guest is told, without

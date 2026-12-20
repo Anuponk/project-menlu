@@ -47,6 +47,7 @@
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR", "description": "Première aventure gratuite (100 quêtes)" }
  }
  </script>
+ <script type="module" src="/src/landing/install.js"></script>
 </head>
 <body>
  <header class="hero">
@@ -54,9 +55,9 @@
   <p class="brand">✦ LUMEN</p>
   <h1>Rallume les 88 constellations du ciel</h1>
   <p class="lead">Un jeu de logique calme et exigeant. Place les Gardiens, un par ligne, par colonne et par territoire, et regarde le ciel se rallumer, constellation après constellation.</p>
-  <p class="cta"><a class="play" href="/">Jouer maintenant</a></p>
+  <p class="cta"><a class="play" href="/" data-web-label="Jouer sur le web">Jouer maintenant</a></p>
   <div class="install">
-   <a class="install-mobile" href="/?install=1">Installer sur mon téléphone</a>
+   <a class="install-mobile" href="/?install=1" data-play-label="Installer depuis Google Play">Installer sur mon téléphone</a>
    <figure class="install-qr"><img src="/src/landing/install-qr.svg" width="148" height="148" alt="QR code pour ouvrir Lumen sur ton téléphone et l’installer"><figcaption>Scanne avec ton téléphone pour installer Lumen sur l’écran d’accueil.</figcaption></figure>
   </div>
   <p class="cta-note">Gratuit pour commencer · Sans publicité · Sur Android, iPhone ou ordinateur</p>

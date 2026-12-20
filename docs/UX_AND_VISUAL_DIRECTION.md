@@ -478,6 +478,16 @@ Victory should feel meaningful: quest accomplishment, stars and constellation re
 ## PWA/share friction
 Do not ask for installation before the player has experienced value. Current threshold (`maybeOfferInstall`) is after 12 solved quests, outside onboarding, the account gate and other dialogs, at most once a week after « Plus tard ». Exception (#748): a visitor who chose « Installer sur mon téléphone » or scanned the QR code on `decouvrir.html` arrives with `?install=1`. The request is removed from the URL before the first-visit welcome reads it. The sheet is offered once, right after that welcome, with the native prompt or the exact manual steps (iPhone: Partager → Sur l’écran d’accueil; otherwise menu ⋮). It stays tappable during the scripted tutorial. Do not re-prompt standalone installs. The account menu offers « Inviter des amis » to guests and signed-in players. « Partager ma réussite » is available on the confirmed victory screen alongside the separate challenge action. Both share the public discovery page, with a copy and manual selection fallback. They are optional and do not introduce a learning milestone. See the [sharing audit and release checks](marketing/PARTAGE_LUMEN.md).
 
+### Installation Android et vérification de la progression (#877)
+
+Les pages de présentation proposent « Installer depuis Google Play » sur Android et gardent « Jouer sur le web » accessible aux invités, y compris si Play est inaccessible. L’action Play est un lien vers la [fiche publique Lumen](https://play.google.com/store/apps/details?id=com.nopuna.lumen). Sur iPhone et iPad, ouvrir Lumen dans Safari, toucher Partager, puis « Sur l’écran d’accueil » et « Ajouter ».
+
+Si tu joues déjà depuis une icône Lumen ajoutée à l’écran d’accueil sur Android, ouvre d’abord cette version avec une connexion Internet. Dans « Mon espace », vérifie que tu es connecté au compte Lumen que tu souhaites retrouver. Si tu joues en invité, garde cette version et sa progression locale. Pour retrouver ton ciel dans l’application Play, utilise le parcours de compte depuis cette version et attends la fin de la synchronisation.
+
+Si une sauvegarde est signalée en attente ou à vérifier, garde l’ancienne version ouverte ou reviens-y en ligne. Tu peux conserver une copie privée via « Exporter ma sauvegarde » si cette action est proposée. Avant de changer d’app, ouvre Lumen dans un autre navigateur avec le même compte, sans créer un second compte, et vérifie que tes dernières quêtes, tes badges et tes records sont visibles. Une fois dans l’application Play, reconnecte-toi au même compte et compare à nouveau. Si des éléments manquent, reprends depuis la PWA d’origine. Conserve son icône et ses données locales.
+
+Le raccord après #1366 concerne les liens directs et QR en `?install=1`, l’offre après 12 quêtes et l’ancienne invitation au test Play (#1194). Les manifestes conservent leur identité, leur URL de démarrage et le mode autonome. L’effet de `prefer_related_applications` sur les invites Chrome et sur les installations existantes reste à vérifier sur appareil avant de l’envisager.
+
 ## Performance perception
 Touch interaction should feel immediate. Full board rerenders during drag are specifically prohibited because they create unnecessary mobile work and visual instability. Performance tests around cell and board painting protect this.
 
