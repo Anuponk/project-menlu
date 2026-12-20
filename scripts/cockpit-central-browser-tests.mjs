@@ -325,6 +325,13 @@ try {
   assert.equal(listed.p_live, true);
   assert.equal(listed.p_from, yesterday);
   assert.equal(listed.p_until, parisDate());
+  // #1378: « Tous » lists accounts and temporary accounts; « Temporaires » only them.
+  assert.equal(listed.p_plan, 'everyone');
+  assert.ok(await evaluate("[...document.querySelector('[data-field=segment]').options].some((o)=>o.value==='temporary'&&o.textContent==='Temporaires')"));
+  await choose('segment', 'temporary');
+  await wait(lastPlayers + "?.p_plan==='temporary'");
+  await choose('segment', 'all');
+  await wait("document.querySelector('[data-field=segment]').value==='all'");
   assert.ok(await evaluate("document.querySelector('[data-field=active]').checked"));
   assert.ok(
     await evaluate(
@@ -336,6 +343,7 @@ try {
   );
   await wait(lastPlayers + '?.p_active===false');
   listed = await evaluate(lastPlayers);
+  assert.equal(listed.p_plan, 'everyone', 'back on « Tous », temporary accounts are listed again');
   assert.equal(listed.p_live, true);
   // #1209: the 360° columns, J0 marked incomplete, QA/admin excluded unless asked.
   assert.equal(listed.p_internal, false);
@@ -368,6 +376,9 @@ try {
 
   await click('[data-route="premium"]');
   await wait("!!document.querySelector('[data-action=open-premium]')");
+  // #1378: the Premium view never asks for temporary accounts.
+  assert.equal((await evaluate(lastPlayers)).p_plan, 'all');
+  assert.ok(await evaluate("![...document.querySelector('[data-field=segment]').options].some((o)=>o.value==='temporary')"));
   await click('[data-action="open-premium"]');
   await wait("!!document.querySelector('form[data-premium=revoke]')");
   await evaluate("document.querySelector('[name=reason]').value='Vérification locale'");

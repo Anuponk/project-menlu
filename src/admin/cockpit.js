@@ -48,6 +48,7 @@ import {
   overview,
   playerDetail,
   playerHeaders,
+  playerPlan,
   playerRows,
   premiumDetail,
   support,
@@ -442,7 +443,8 @@ function tableControls() {
         ['all', 'Tous'],
         ['free', 'Gratuit'],
         ['premium', 'Premium'],
-        ...(premium ? [['grant', 'Octroi actif']] : []),
+        // #1378: temporary accounts are players, never Premium accounts.
+        ...(premium ? [['grant', 'Octroi actif']] : [['temporary', 'Temporaires']]),
       ],
       current.segment,
     ) +
@@ -583,7 +585,7 @@ async function readView(expected) {
       return rpc('lumen_admin_cockpit_players', {
         ...args,
         p_query: current.query,
-        p_plan: current.segment,
+        p_plan: playerPlan(current.view, current.segment),
         p_order: current.order,
         p_offset: current.offset,
         // #1209: QA/admin accounts stay out of « Joueurs » unless explicitly included.
@@ -630,7 +632,10 @@ async function readView(expected) {
             ...args,
             p_metric: proposed.metric,
             p_axis: axis,
-            p_segment: metrics[proposed.metric][1].includes('difficulty') ? current.segment : 'all',
+            p_segment:
+              metrics[proposed.metric][1].includes('difficulty') && ['free', 'premium'].includes(current.segment)
+                ? current.segment
+                : 'all',
             p_compare: current.compare,
             p_focus: current.focus,
             p_difficulty: mapping,
@@ -1010,7 +1015,7 @@ function renderExplorer(data) {
   const catalogueOf = data.catalogue;
   const chips = [
     ['Période ' + r0 + (current.compare ? ' · comparée à ' + r.days + ' j précédents' : ''), ''],
-    ...(current.segment !== 'all'
+    ...(['free', 'premium'].includes(current.segment)
       ? [
           [
             'Droit au début de la tentative : ' +

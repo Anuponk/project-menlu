@@ -38,6 +38,11 @@ la période », droit (Gratuit/Premium), recherche pseudo/email. Les comptes int
 réintègre pour la session (`p_internal`, non mémorisé). Pas de filtre plateforme : la
 seule source fiable n'observe que l'app Android depuis le 3 décembre 2026 (§2).
 
+**Invités et comptes temporaires (#1378).**
+- Un compte créé depuis une partie invitée additionne les tentatives, résolutions, minutes, Défis, boutique et écrans de l'invité fusionné (`guest_merges`). La fusion transfère la progression, mais pas les tentatives : avant ce changement, ce compte paraissait sans activité.
+- Les comptes temporaires (invités à session anonyme, jamais fusionnés, avec un profil ou une tentative Lumen) ont leur propre ligne, étiquetée « Temporaire », sans email, avec pour nom le pseudo ou « Invité » suivi d'un identifiant court.
+- Filtre « Droit » de Joueurs : « Tous » montre comptes et comptes temporaires, « Temporaires » ne montre qu'eux, « Gratuit » et « Premium » gardent les comptes inscrits. La vue Premium ne les liste jamais.
+
 **Tri.** Tri serveur existant (dernière présence, inscription, pseudo, statut) puis tri
 de chaque colonne sur la page chargée. Un tri serveur sur une métrique calculée
 imposerait de calculer tous les comptes à chaque page ; écarté (Free-first).
