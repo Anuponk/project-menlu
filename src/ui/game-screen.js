@@ -1949,6 +1949,13 @@ function syncMobileAuthUI(){
 // survives Auth startup and reloads during a pending account switch (#711).
 const ACCOUNT_SWITCH_HOLD_KEY='lumenAccountSwitchHoldV1';
 const bootProfileHold=!document.getElementById('accountSwitchHold').hidden;
+// #1365: until Auth answers, a device whose cache belongs to an account (its owner is
+// recorded only by an account's hydration, never by a guest) is that account's: its
+// quests beyond the discovery wait as they always did. A guest is never held.
+function accountPending(){
+ if(qaActive||!authSessionPending||lumenUser)return false;
+ try{return !!localStorage.getItem('lumenCloudOwnerId')}catch{return false}
+}
 let profileHoldOwner,profileHoldTimer=null,profileHoldTimedOut=false;
 function accountSwitchPending(){
  if(qaActive||cloudProfileReady)return false;
@@ -4190,7 +4197,7 @@ function questIsAccessible(index){
 }
 function legacyQuestAccess(index,as={}){
  return canonicalCampaignQuestDecision(canonicalQuestForLegacy(index),navigationProgress(),{
-  entitlements:adventureAccessEntitlements(),entitlementsState:adventureEntitlementsState(),attempt:campaignAccessAttempt(),signedIn:qaActive||!!lumenUser,cloudReady:qaActive||cloudProfileReady,confirmedReplay:confirmedReplayAllowed(canonicalQuestForLegacy(index)),...offlineQuestAccessContext(),...as
+  entitlements:adventureAccessEntitlements(),entitlementsState:adventureEntitlementsState(),attempt:campaignAccessAttempt(),signedIn:qaActive||!!lumenUser,accountPending:accountPending(),cloudReady:qaActive||cloudProfileReady,confirmedReplay:confirmedReplayAllowed(canonicalQuestForLegacy(index)),...offlineQuestAccessContext(),...as
  });
 }
 function choose(playReviewQuestId=null){if(canonicalActiveQuest){puz={reg:canonicalActiveQuest.reg,sol:canonicalActiveQuest.sol,audit:canonicalActiveQuest.audit,difficulty:canonicalActiveQuest.difficulty};n=puz.reg.length;return}
@@ -4917,7 +4924,7 @@ function adminAlerts(rows){
 function canonicalQuestAccess(quest,as={}){
  return canonicalInsertedQuestDecision(quest,navigationProgress(),{
   entitlements:adventureAccessEntitlements(),entitlementsState:adventureEntitlementsState(),attempt:attemptEngine.snapshot(),
-  signedIn:qaActive||!!lumenUser,cloudReady:qaActive||cloudProfileReady,confirmedReplay:confirmedReplayAllowed(quest),...offlineQuestAccessContext(),...as
+  signedIn:qaActive||!!lumenUser,accountPending:accountPending(),cloudReady:qaActive||cloudProfileReady,confirmedReplay:confirmedReplayAllowed(quest),...offlineQuestAccessContext(),...as
  });
 }
 function canonicalQuestAvailable(quest){return canonicalQuestAccess(quest).status==='ready'}

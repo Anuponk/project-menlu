@@ -24,6 +24,11 @@ test('beyond the six discovery quests a guest plays on and an account waits for 
   assert.equal(catalogueQuestDecision(quest,{},[quest],{signedIn:false,cloudReady:false}).status,'ready','a guest has no cloud profile to wait for');
   assert.equal(catalogueQuestDecision(quest,{},[quest],{signedIn:false,packAllowed:false}).status,'pack-locked','a guest keeps the pack rules');
   assert.equal(catalogueQuestDecision(quest,{},[{...quest,id:'before',ordinal:6},quest],{signedIn:false}).status,'prerequisite','a guest keeps the order');
+  // Until Auth answers, a device whose cache belongs to an account waits, as before #1365;
+  // a started attempt there stays resumable.
+  assert.equal(catalogueQuestDecision(quest,{},[quest],{signedIn:false,accountPending:true}).status,'sync-required');
+  assert.equal(catalogueQuestDecision({...quest,ordinal:6},{},[{...quest,ordinal:6}],{signedIn:false,accountPending:true}).status,'ready','the discovery quests never wait');
+  assert.equal(catalogueQuestDecision(quest,{},[quest],{signedIn:false,accountPending:true,attempt:{questId:legacyIndex===null?'target':legacyIndex+1,mode:'campaign',startedAt:1}}).reason,'preserved-attempt');
   assert.equal(catalogueQuestDecision(quest,{},[quest],{signedIn:true,cloudReady:false}).status,'sync-required');
   assert.equal(catalogueQuestDecision(quest,{},[quest],{signedIn:true,cloudReady:true}).status,'ready');
   const early={...quest,ordinal:6};

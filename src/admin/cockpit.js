@@ -1308,6 +1308,7 @@ async function renderBusiness(data, expected) {
         void load();
       },
     });
+  }
 }
 async function renderVersions(data, expected) {
   results.innerHTML = renderReleases(data);

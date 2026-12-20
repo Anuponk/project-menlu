@@ -195,12 +195,13 @@ test('the actual UI adapter and start guard share readiness without bypassing pr
  const quests=canonicalQuestList(),pack=CONTENT_PACKS.find(p=>p.id==='real-adventure-03');
  const group=quests.filter(q=>q.packId===pack.id&&q.constellationId===pack.id+'-new-01');
  const progress={solved:Object.fromEntries(quests.filter(q=>q.packId===pack.id&&q.legacyIndex!==null).map(q=>[q.legacyIndex,1]))};
- const context={leavePendingVictoryForNavigation:()=>{},confirmedReplayAllowed:()=>false,canonicalInsertedQuestDecision,canonicalQuestList,lumenProgress:progress,lumenEntitlements:[],lumenEntitlementsState:'ready',adventureAccessEntitlements:()=>[],attemptEngine:{snapshot:()=>null},qaActive:false,lumenUser:{id:'synthetic'},cloudProfileReady:true};
+ const context={leavePendingVictoryForNavigation:()=>{},confirmedReplayAllowed:()=>false,canonicalInsertedQuestDecision,canonicalQuestList,lumenProgress:progress,lumenEntitlements:[],lumenEntitlementsState:'ready',adventureAccessEntitlements:()=>[],attemptEngine:{snapshot:()=>null},qaActive:false,lumenUser:{id:'synthetic'},cloudProfileReady:true,authSessionPending:false,
+  localStorage:{getItem:key=>key==='lumenCloudOwnerId'?context.cacheOwner??null:null}};
  context.navigationProgress=()=>context.lumenProgress;
  context.offlineQuestAccessContext=()=>({offline:false,verifiedSession:false});
  vm.createContext(context);
  context.t=createTranslator().t;
- vm.runInContext(['adventureEntitlementsState','canonicalQuestAccess','canonicalQuestAvailable','canonicalQuestLockReason','startCanonicalQuest'].map(name=>functionSource(source,name)).join('\n'),context);
+ vm.runInContext(['accountPending','adventureEntitlementsState','canonicalQuestAccess','canonicalQuestAvailable','canonicalQuestLockReason','startCanonicalQuest'].map(name=>functionSource(source,name)).join('\n'),context);
  assert.equal(context.canonicalQuestAvailable(group[0]),true);
  assert.equal(context.canonicalQuestAvailable(group[1]),false);
  assert.equal(context.startCanonicalQuest(group[1]),false,'Direct start cannot bypass local order');
@@ -212,4 +213,10 @@ test('the actual UI adapter and start guard share readiness without bypassing pr
  context.cloudProfileReady=true;context.lumenUser=null;
  assert.equal(context.canonicalQuestAccess(group[0]).status,'ready','#1365: a guest continues past discovery');
  assert.equal(context.canonicalQuestAvailable(group[1]),false,'a guest still follows the local order');
+ // Until Auth answers, a cache that belongs to an account keeps its quests beyond discovery waiting.
+ context.authSessionPending=true;context.cacheOwner='synthetic';
+ assert.equal(context.canonicalQuestAccess(group[0]).status,'sync-required','an account restoring its session waits');
+ context.cacheOwner=null;
+ assert.equal(context.canonicalQuestAccess(group[0]).status,'ready','a guest never waits for Auth');
+ context.authSessionPending=false;
 });

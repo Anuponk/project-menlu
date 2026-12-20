@@ -79,7 +79,10 @@ Voluntary account (#1365, 21 December 2026, replaces the account boundary below)
 A guest plays the whole campaign without an account, under the same order, packs,
 Free quota and Premium rules as an account: `catalogueQuestDecision` has no
 `auth-required` status any more, and only an account still waits for its verified
-cloud profile (`sync-required`) beyond the discovery quests. A guest's victories,
+cloud profile (`sync-required`) beyond the discovery quests. Until Auth answers, a device
+whose cache belongs to an account (`lumenCloudOwnerId`, recorded only by an account's
+hydration) waits the same way (`accountPending`), so an account never starts its
+frontier on a cache it has not verified; a guest is never held. A guest's victories,
 badges, performances and rankings are confirmed on the device (canonical quests
 included) and ranked through its guest session; all of it reaches the account at
 signup (#876 seed, #1294 merge, #1361 nickname). The account stays required for the

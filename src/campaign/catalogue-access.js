@@ -45,8 +45,10 @@ export function catalogueQuestDecision(quest,progress={},quests=[],context={}){
   (String(attempt.questId)===quest.id||(quest.legacyIndex!==null&&Number(attempt.questId)===quest.legacyIndex+1)))return {status:'ready',reason:'preserved-attempt'};
  // #1365: the campaign never requires an account. A guest plays on under its local
  // progress with the same order, packs and limits; an account still waits for its
- // verified cloud profile beyond the discovery quests.
- if(quest.ordinal>QUEST_MILESTONES.discovery&&context.signedIn!==false&&context.cloudReady===false&&!offlineVerifiedAccess(context))return {status:'sync-required'};
+ // verified cloud profile beyond the discovery quests, also while Auth has not yet
+ // answered for a device whose cache belongs to an account (`accountPending`).
+ if(quest.ordinal>QUEST_MILESTONES.discovery&&!offlineVerifiedAccess(context)&&
+  (context.signedIn!==false&&context.cloudReady===false||context.signedIn===false&&context.accountPending===true))return {status:'sync-required'};
  // Ownership opens an Adventure independently; only its own sequence gates play.
  const first=quests.find(q=>q.packId===quest.packId&&!questCompleted(q,progress));
  if(first?.id===quest.id)return {status:'ready',reason:'sequential'};
