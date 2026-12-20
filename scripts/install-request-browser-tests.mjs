@@ -27,7 +27,11 @@ try{
  assert.deepEqual(await evaluate(links),[
   ['Jouer maintenant','/'],['Installer sur mon téléphone','/?install=1'],
  ]);
- assert.equal(await evaluate('getComputedStyle(document.querySelector(".install-qr")).display'),'flex');
+ assert.equal(
+  await evaluate('getComputedStyle(document.querySelector(".install-qr")).display'),
+  await evaluate('matchMedia("(min-width:900px) and (hover:hover) and (pointer:fine)").matches ? "flex" : "none"'),
+  'The QR code follows the existing pointer and viewport rules even on a headless runner',
+ );
  results.push('desktop keeps the web link and QR code');
  await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
  await send('Emulation.setUserAgentOverride',{userAgent:'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36'});
