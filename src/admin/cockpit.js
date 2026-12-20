@@ -92,6 +92,8 @@ const settings = {
   series: '',
   filters: {},
   includeInternal: false,
+  // #1360: window after the quest 6 win (24 h or 7 days).
+  funnelWindow: 168,
   internal: false,
   active: true,
   segment: 'all',
@@ -340,6 +342,7 @@ const tabs = [
   ['acquisition', 'Acquisition et défi'],
   ['screens', 'Navigation V2'],
   ['push', 'Rétention et rappels'],
+  ['signup', 'Inscription après la quête 6'],
 ];
 function nav() {
   q('#main-nav').innerHTML = ['Pilotage', 'Exploitation', 'Administration']
@@ -653,6 +656,7 @@ async function readView(expected) {
         acquisition: 'lumen_admin_engagement',
         screens: 'lumen_admin_screen_adoption',
         push: 'lumen_admin_push_retention',
+        signup: 'lumen_admin_signup_funnel_1360',
       };
       const internal = { p_include_internal: current.includeInternal };
       return rpc(
@@ -661,7 +665,9 @@ async function readView(expected) {
           ? internal
           : current.tab === 'screens'
             ? { p_days: 30, ...internal }
-            : { p_days: 30 },
+            : current.tab === 'signup'
+              ? { p_days: 30, p_window_hours: current.funnelWindow, ...internal }
+              : { p_days: 30 },
       );
     }
     case 'releases': {
@@ -1181,7 +1187,9 @@ async function renderBusiness(data, expected) {
       tabs.find(([id]) => id === t)?.[1] ?? 'Business',
       t === 'push'
         ? 'Fenêtres par cohorte selon la couverture de la source'
-        : 'Fenêtre du rapport existant · 30 jours',
+        : t === 'signup'
+          ? 'Invités ayant gagné la quête 6 · 30 jours'
+          : 'Fenêtre du rapport existant · 30 jours',
       '<div id="business-detail"></div>',
     ) +
     panel(
@@ -1246,11 +1254,12 @@ async function renderBusiness(data, expected) {
         );
     return;
   }
-  const [{ createTranslator }, engagement, screens, push] = await Promise.all([
+  const [{ createTranslator }, engagement, screens, push, funnel] = await Promise.all([
     import('../ui/i18n.js'),
     import('../ui/analytics-engagement.js'),
     import('../ui/analytics-screens.js'),
     import('../ui/analytics-push.js'),
+    import('../ui/analytics-signup-funnel.js'),
   ]);
   if (expected !== request || !owner) return;
   const host = q('#business-detail'),
@@ -1267,6 +1276,15 @@ async function renderBusiness(data, expected) {
   };
   if (t === 'screens') screens.renderScreenAdoption(host, internalOptions);
   if (t === 'push') push.renderPushRetention(host, internalOptions);
+  if (t === 'signup')
+    funnel.renderSignupFunnel(host, {
+      ...internalOptions,
+      windowHours: current.funnelWindow,
+      onWindow: (hours) => {
+        current.funnelWindow = hours;
+        void load();
+      },
+    });
 }
 async function renderVersions(data, expected) {
   results.innerHTML = renderReleases(data);

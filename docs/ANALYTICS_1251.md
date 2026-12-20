@@ -78,7 +78,8 @@ câblage dans `src/ui/game-screen.js`.
   oublie ce qui attendait sur l'appareil. Le signal Global Privacy Control du navigateur
   vaut opposition (case désactivée, message). Les lignes déjà reçues suivent la
   conservation ci-dessous.
-- **Invités** : non mesurés (client et serveur).
+- **Invités** : non mesurés par P1 à P3 (client et serveur). Seul leur passage par l'écran
+  de compte de la quête 6 l'est, par la quatrième collecte ([ANALYTICS_1360](ANALYTICS_1360.md)).
 - **Effacement / export** : `attempt_closures` entre dans `lumen_privacy.policy()`
   (chaîne `policy_before_audience_1251`, `install_guards()`), donc dans la revue
   d'effacement et l'export ; `analytics_events` et `screen_views` y étaient déjà.
