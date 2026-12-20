@@ -40,15 +40,20 @@ const m=qrMatrix(INSTALL_URL),n=m.length;
 for(const [r,c] of [[0,0],[0,n-7],[n-7,0]])for(let i=0;i<7;i++)assert.equal(m[r][c+i]&&m[r+6][c+i]&&m[r+i][c]&&m[r+i][c+6],true,'Finder pattern at '+[r,c]);
 console.log('install-request-tests: URL request, copy, game wiring, page link and QR code OK');
 
-const channel=(navigator,{standalone=false,referrer=''}={})=>installationChannel({
- navigator,document:{referrer},matchMedia:()=>({matches:standalone}),
+const channel=(navigator,{standalone=false,referrer='',nativeSession=false}={})=>installationChannel({
+ navigator,document:{referrer},
+ matchMedia:query=>({matches:standalone&&query==='(display-mode: standalone)'}),
+ sessionStorage:{getItem:key=>nativeSession&&key==='lumenAndroidAppV1'?'1':null},
 });
 assert.equal(PLAY_STORE_URL,'https://play.google.com/store/apps/details?id=com.nopuna.lumen');
 assert.equal(channel({userAgent:'Mozilla/5.0 (Linux; Android 14)'}),'play');
 assert.equal(channel({userAgent:'Mozilla/5.0 (X11; Linux x86_64)',userAgentData:{platform:'Android'}}),'play');
-assert.equal(channel({userAgent:'Android'},{standalone:true}),'installed');
+assert.equal(channel({userAgent:'Android'},{standalone:true}),'android-pwa');
+assert.equal(channel({userAgent:'Android'},{standalone:true,nativeSession:true}),'installed');
 assert.equal(channel({userAgent:'Android'},{referrer:'android-app://com.nopuna.lumen'}),'installed');
+assert.equal(channel({userAgent:'Android'},{referrer:'android-app://com.example.reader/'}),'play');
 assert.equal(channel({userAgent:'iPhone'}),'safari');
+assert.equal(channel({userAgent:'iPhone'},{standalone:true}),'installed');
 assert.equal(channel({userAgent:'Macintosh',maxTouchPoints:5}),'safari');
 assert.equal(channel({userAgent:'Macintosh',maxTouchPoints:0}),'web');
 console.log('install-request-tests: installation channels OK');

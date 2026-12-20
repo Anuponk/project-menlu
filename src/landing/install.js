@@ -7,7 +7,7 @@ const webLink=document.querySelector('.hero .cta .play');
 
 if(channel==='installed'){
  install.hidden=true;
-}else if(channel==='play'){
+}else if(channel==='play'||channel==='android-pwa'){
  installLink.href=PLAY_STORE_URL;
  const badge=document.createElement('img');
  badge.src=`/src/landing/google-play-${document.documentElement.lang}.png`;
@@ -17,7 +17,9 @@ if(channel==='installed'){
  installLink.replaceChildren(badge);
  installLink.classList.replace('install-mobile','google-play-badge');
  webLink.textContent=webLink.dataset.webLabel;
- webLink.classList.replace('play','install-mobile');
- webLink.parentElement.before(install);
+ if(channel==='play'){
+  webLink.classList.replace('play','install-mobile');
+  webLink.parentElement.before(install);
+ }
  document.documentElement.classList.add('play-install');
 }
