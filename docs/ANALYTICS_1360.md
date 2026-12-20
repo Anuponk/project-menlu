@@ -99,3 +99,43 @@ quête 6 » de `src/admin/cockpit.js`.
   - la recette réelle e-mail et Google ;
   - le cas d'un invité qui se connecte sur un autre appareil, impossible à rattacher sans
     preuve (#1361).
+
+## 7. Conversion volontaire (#1365)
+
+Depuis #1365, le compte n'est plus exigé après la quête 6 : l'invité continue toute la
+campagne. L'écran de compte n'est plus un mur mais une invitation
+(`src/ui/account-invite.js`) ; la mesure de ce paragraphe compare les deux régimes.
+
+- **Étapes ajoutées** (mêmes listes fermées, même session invitée, même opposition) :
+  `invite_shown` et `invite_continue`, avec l'origine de l'invitation : `quest_milestone`
+  (première victoire de la quête 6), `constellation` (fin d'une constellation),
+  `sky_banner` (ligne de Mon ciel), `ranking` (ligne « Envie de choisir ton pseudo ? »),
+  `daily` (écran Défis, #1355), `social`, `premium`, `menu`. `cta_signup` / `cta_signin`
+  portent la même origine (provenance). `wall_shown` reste accepté pour les journées
+  antérieures. Les invitations spontanées (`quest_milestone`, `constellation`) sont
+  espacées de 72 heures au moins sur l'appareil ; les autres sont demandées par le joueur.
+- **Une invitation refusée n'est jamais un abandon** : « Continuer à jouer » est une
+  étape, et l'invité qui joue ensuite compte dans « Q7 sans compte ».
+- **Lecture** : `lumen_admin_voluntary_signup_1365(p_days 1–30, défaut 14,
+  p_include_internal)`, capacité `analytics_cockpit`, agrégats seuls. La bascule est la
+  première `invite_shown` enregistrée (mise en production). Avant : les invités ayant
+  gagné la quête 6 dans les `p_days` jours précédant la bascule ; après : ceux des
+  `p_days` derniers jours depuis la bascule. Pour chaque période :
+  cohorte (et journées dont la fenêtre de 7 jours est encore ouverte), Q6 → Q7 avec ou
+  sans compte, Q7 sans compte, inscriptions (nouveaux comptes / comptes existants),
+  médiane des quêtes jouées avant l'inscription, retour J+1 et J+7 (compté seulement une
+  fois le jour écoulé), provenance des inscriptions, invitations vues et poursuivies,
+  erreurs techniques par catégorie. Joueurs actifs uniques des `p_days` derniers jours,
+  invités et comptes, par jour : un invité fusionné compte une fois, comme son compte.
+- **Cockpit** : Business › Conversion volontaire, 14 ou 30 jours, avec le parcours #1360
+  en dessous. Taux affichés seulement à partir de `SMALL_SAMPLE` parcours.
+- **Observation** : au moins 14 jours après la mise en production avant toute
+  conclusion ; la comparaison n'est équilibrée que si la période « avant » couvre autant
+  de jours (14 jours de mesure #1360 existent avant la bascule).
+- **Vérification** : `scripts/fixtures/voluntary-signup-1365.sql` (droits, nouvelles
+  étapes, bascule, avant/après, J+1/J+7, provenance, erreurs, actifs sans doublon, comptes
+  internes, aucun identifiant ; puis la fixture #1360 rejouée),
+  `scripts/account-invite-1365-tests.mjs` (rythme, moments, boutons, écran Défis, mesure,
+  modèle du cockpit), `scripts/guest-ranking-browser.mjs` (invitation après Q6,
+  provenance, quête 7 classée en invité, rythme 72 h, ligne Mon ciel, ligne pseudo, écran
+  Défis et retour après connexion).

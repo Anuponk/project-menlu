@@ -219,20 +219,26 @@ try{
    }
   }finally{if(inset)await send('Emulation.setSafeAreaInsetsOverride',{insets:{}})}
  });
- for(const [w,h] of [[360,640],[1440,900]])await check(`552 explicit guest gate ${w}`,async()=>{
+ for(const [w,h] of [[360,640],[1440,900]])await check(`1365 guest continues past quest 6 ${w}`,async()=>{
+  // #552 explained the account gate at quest 7; #1365 removed it. A guest who finished the
+  // discovery sees no account screen and opens quest 7 from the V2 Mon ciel row.
   await fixture(w,h,{qa:false,solved:6});
-  const gate=await evaluate(`({open:!document.getElementById('accountOptin').hidden,copy:document.getElementById('accountOptinDescription').textContent,login:document.getElementById('accountAuthSwitch').textContent})`);
-  assert(gate.open);assert.match(gate.copy,/Créez un compte gratuit pour poursuivre votre aventure et retrouver votre progression\./);assert.equal(gate.login,'Se connecter');
+  assert.equal(await evaluate(`document.getElementById('accountOptin').hidden&&document.getElementById('accountInvite').hidden`),true,'nothing in the way on arrival');
+  const next=quests[6];
+  assert.equal(await openV2Quest(evaluate,{constellationId:next.constellationId,questId:next.id}),'ok');
+  await evaluate(REPLAY_FROM_REVIEW);
+  assert.equal(await evaluate(`document.getElementById('accountOptin').hidden`),true,'Opening quest 7 asks for no account');
+  assert.equal(await evaluate(`JSON.stringify(lumenDiagnostics.snapshot().puz?.sol)`),JSON.stringify(next.sol),'quest 7 is on the board');
+  // The account screen itself is unchanged when asked for (Se connecter / Créer un compte).
+  await evaluate(`document.getElementById('mobileAuthAction').click()`);
+  assert.equal(await evaluate(`!document.getElementById('accountOptin').hidden`),true);
+  assert.match(await evaluate(`document.getElementById('accountOptinDescription').textContent`),/compte/);
   await evaluate(`document.getElementById('accountAuthSwitch').click()`);
   assert.equal(await evaluate(`document.getElementById('accountPassword').autocomplete`),'current-password');
   await evaluate(`document.getElementById('accountSignupTab').click()`);
   assert.equal(await evaluate(`document.getElementById('accountPassword').autocomplete`),'new-password');
   await evaluate(`document.getElementById('accountOptinLater').click()`);
-  const next=quests[6];
-  // #1115: the locked quest touched from the shipped V2 Mon ciel row.
-  assert.equal(await openV2Quest(evaluate,{constellationId:next.constellationId,questId:next.id}),'ok');
-  await evaluate(REPLAY_FROM_REVIEW);
-  assert.equal(await evaluate(`document.getElementById('accountOptin').hidden`),false,'Trying the locked quest explains the required account again');
+  assert.equal(await evaluate(`document.getElementById('accountOptin').hidden`),true);
  });
  for(const [w,h] of [[360,640],[1440,900]])for(const played of [quests[2],quests.find(q=>q.legacyIndex===null),quests.filter(q=>q.constellationId===quests[0].constellationId).at(-1)])await check(`566 completed quest ${played.id} navigation ${w}`,async()=>{
   await fixture(w,h);

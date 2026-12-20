@@ -210,6 +210,8 @@ export function createV2Sky({
   // or null, and its element; the real quest button is highlighted, never duplicated.
   guide = () => null,
   renderGuide = null,
+  // #1365: a discreet account banner under the sky of a guest (an element, or null).
+  accountBanner = () => null,
 }) {
   const host = document.querySelector('#mapModal .map-sheet');
   if (!host) return null;
@@ -1016,6 +1018,8 @@ export function createV2Sky({
     const back = backLine(catalogue, pack, model);
     crossing = null;
     renderCompact(model, back, offer);
+    const banner = accountBanner();
+    if (banner) root.append(banner);
     onRender();
   }
 

@@ -1,12 +1,9 @@
 export default Object.freeze({
   'account.requestPending': "Une demande est déjà en cours…",
   'account.confirmationStatus': "Demande de confirmation prise en compte. Vérifie ta boîte e-mail et les courriers indésirables.",
-  'account.discovery': "Créez un compte gratuit pour poursuivre votre aventure et retrouver votre progression. Les {count} premières quêtes se découvrent sans compte. Tes acquis sont conservés.",
-  'account.freeToContinue': "Un compte gratuit pour continuer",
   'account.returnTitle': "Retrouve ton aventure",
   'account.keepStars': "Garde tes étoiles avec toi ✨",
   'account.returnCopy': "Connecte-toi pour retrouver ta progression, tes étoiles et tes constellations.",
-  'account.exploreSky': "Explorer Mon ciel",
   'account.signingUp': "Envoi de la demande d’inscription…",
   'account.signingIn': "Connexion en cours…",
   'account.signupPassword': "Utilise un mot de passe d'au moins 12 caractères.",

@@ -6,7 +6,7 @@
 // then the return after victory with 2 pointed out once. FR/EN/ES, small screen, 200 %.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { connectBrowser, navigateAndWait } from './cdp-client.mjs';
+import { connectBrowser, navigateAndWait, openV2Constellation } from './cdp-client.mjs';
 import { skyDriver } from './v2-sky-driver.mjs';
 import { learningStep } from '../src/game/learning.js';
 import { canonicalQuestList } from '../src/campaign/canonical-quests.js';
@@ -163,11 +163,13 @@ try {
       for(const key of ${JSON.stringify(['chapter-01', 'chapter-02'].map((id) => chapterSeenKey(id)))})localStorage.setItem(key,'1');`,
   });
   await sleep(600);
-  // This profile has no account: the account wall of quest 7 opens on arrival. « Explorer
-  // Mon ciel » leaves it; the sky is then browsed as by the account that owns such progress.
-  const leaveAccountWall = () =>
-    evaluate("(()=>{const box=document.getElementById('accountOptin');if(box&&!box.hidden)document.getElementById('accountOptinLater').click()})()");
-  await leaveAccountWall();
+  // This profile has no account: since #1365 nothing opens on arrival, and the sky is
+  // browsed as by the account that owns such progress.
+  assert.equal(
+    await evaluate("document.getElementById('accountOptin').hidden&&document.getElementById('accountInvite').hidden"),
+    true,
+    'no account wall on arrival',
+  );
   await sleep(200);
   const place = () =>
     evaluate(`(()=>{const s=document.getElementById('v2Sky');return {
@@ -289,18 +291,27 @@ try {
   assert.equal((await sky()).hint, 'badges', 'The badges hint comes on a later visit of Mon ciel');
   results.push({ firstVisitAfterQuests: sixth.id, badgesHintDeferred: true });
 
-  // 4b. A guest who finished the six discovery quests: the 7 is shown open (tapping it
-  // opens the account offer) and is the one pointed at; 8 to 10 wait behind it.
+  // 4b. A guest who finished the six discovery quests (#1365: no account wall): the 7 is
+  // shown open, with no account offer, and 8 to 10 wait behind it. This historical profile
+  // continues its own numbering as an account would, so its constellation is opened.
   const six = { ...five, 5: 1 };
   const sixPlayed = JSON.stringify({ ...JSON.parse(played), solved: six, historyBackup: six });
   await open({ extra: `localStorage.setItem('lumenTutorialSeen','1');localStorage.setItem('lumenProgressV1',${JSON.stringify(sixPlayed)});` });
+  assert.equal(
+    await evaluate("document.getElementById('accountOptin').hidden&&document.getElementById('accountInvite').hidden"),
+    true,
+    'no account wall on arrival',
+  );
+  const seventh = canonicalQuestList().find((q) => q.ordinal === 7);
+  assert.equal(await openV2Constellation(evaluate, { constellationId: seventh.constellationId, enter: false }), 'detail');
+  await sleep(200);
   const gate = await sky();
   assert.deepEqual(
     gate.states,
     [...Array(6).fill('solved'), 'ready', ...Array(3).fill('locked')],
-    'After six quests the 7 alone is shown open to a guest',
+    'After six quests the 7 is shown open to a guest',
   );
-  results.push({ guestAccountGateInSequence: true });
+  results.push({ guestPlaysOnInSequence: true });
 
   // 5. A player who already knew Mon ciel on this device, before this help, is not welcomed.
   await open({ extra: `localStorage.setItem('lumenV2SkySwipeSeen','1');localStorage.setItem('lumenProgressV1',${JSON.stringify(played)});` });

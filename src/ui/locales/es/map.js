@@ -1,7 +1,6 @@
 // #945 Español · mapa de misiones y visita guiada de Mi cielo.
 export default Object.freeze({
   'map.notUnlocked': "Esta Aventura no está desbloqueada",
-  'map.needSignIn': "Inicia sesión para jugar esta misión",
   'map.needSync': "Hace falta sincronizar la cuenta",
   'map.missingContent': "Contenido no disponible en esta versión",
   'map.updateRequired': "Actualiza Lumen para este catálogo",
@@ -19,7 +18,6 @@ export default Object.freeze({
   'map.replayable': "terminada, se puede volver a jugar",
   'map.completedWithReason': "terminada · {reason}",
   'map.available': "disponible",
-  'map.accountRequired': "Crea una cuenta gratuita para continuar",
   'map.summary': "{name} · {done}/{total} misiones · {stars} ★",
   'map.starCount': "{lit} / {total} estrellas",
   'map.star': "Estrella {number}",

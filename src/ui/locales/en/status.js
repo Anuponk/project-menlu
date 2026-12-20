@@ -1,12 +1,9 @@
 export default Object.freeze({
   'account.requestPending': "A request is already in progress…",
   'account.confirmationStatus': "Confirmation requested. Check your inbox and spam folder.",
-  'account.discovery': "Create a free account to continue your adventure and keep your progress. You can play the first {count} quests as a guest. Your achievements are saved.",
-  'account.freeToContinue': "Create a free account to continue",
   'account.returnTitle': "Return to your adventure",
   'account.keepStars': "Keep your stars with you ✨",
   'account.returnCopy': "Sign in to restore your progress, stars and constellations.",
-  'account.exploreSky': "Explore My Sky",
   'account.signingUp': "Sending your sign-up request…",
   'account.signingIn': "Signing in…",
   'account.signupPassword': "Use a password with at least 12 characters.",

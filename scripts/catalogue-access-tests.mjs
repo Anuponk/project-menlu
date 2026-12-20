@@ -113,13 +113,13 @@ test('a started canonical-only constellation survives another earlier addition',
  assert.equal(insertedQuestDecision(v3.find(q=>q.id==='b-new-2'),progress,v3).status,'ready');
  assert.equal(insertedQuestDecision(v3.find(q=>q.id==='b-second-1'),progress,v3).status,'prerequisite');
 });
-test('historical access never creates ownership or bypasses account requirements beyond discovery; acquired replays remain accessible',()=>{
- // #522 intentionally replaces the storage-key account gate with visible quest 7.
+test('historical access never creates ownership; beyond discovery a guest plays like an account (#1365); acquired replays remain accessible',()=>{
+ // #522 replaced the storage-key account gate with visible quest 7; #1365 removes the account gate itself.
  const later=v3.map(q=>({...q,ordinal:q.ordinal+6})),quest=later.find(q=>q.id==='b-new-1');
- for(const [context,status] of [[{packAllowed:false},'pack-locked'],[{signedIn:false},'auth-required'],[{cloudReady:false},'sync-required']]){
+ for(const [context,status] of [[{packAllowed:false},'pack-locked'],[{signedIn:false,packAllowed:false},'pack-locked'],[{signedIn:false},'ready'],[{signedIn:false,cloudReady:false},'ready'],[{cloudReady:false},'sync-required']]){
   assert.equal(insertedQuestDecision(quest,historic,later,context).status,status);
   const replay={...historic,canonicalQuestState:{[quest.id]:{solved:true}}};
-  assert.equal(insertedQuestDecision(quest,replay,later,context).status,context.packAllowed===false?'pack-locked':context.cloudReady===false?'sync-required':'ready','Replay preserves acquired guest access without creating pack ownership or releasing an authenticated restore hold');
+  assert.equal(insertedQuestDecision(quest,replay,later,context).status,context.packAllowed===false?'pack-locked':context.cloudReady===false&&context.signedIn!==false?'sync-required':'ready','Replay preserves acquired guest access without creating pack ownership or releasing an authenticated restore hold');
  }
 });
 test('no-history adventure and absent content cannot receive fabricated historical access',()=>{
@@ -195,12 +195,13 @@ test('the actual UI adapter and start guard share readiness without bypassing pr
  const quests=canonicalQuestList(),pack=CONTENT_PACKS.find(p=>p.id==='real-adventure-03');
  const group=quests.filter(q=>q.packId===pack.id&&q.constellationId===pack.id+'-new-01');
  const progress={solved:Object.fromEntries(quests.filter(q=>q.packId===pack.id&&q.legacyIndex!==null).map(q=>[q.legacyIndex,1]))};
- const context={leavePendingVictoryForNavigation:()=>{},confirmedReplayAllowed:()=>false,canonicalInsertedQuestDecision,canonicalQuestList,lumenProgress:progress,lumenEntitlements:[],lumenEntitlementsState:'ready',adventureAccessEntitlements:()=>[],attemptEngine:{snapshot:()=>null},qaActive:false,lumenUser:{id:'synthetic'},cloudProfileReady:true};
+ const context={leavePendingVictoryForNavigation:()=>{},confirmedReplayAllowed:()=>false,canonicalInsertedQuestDecision,canonicalQuestList,lumenProgress:progress,lumenEntitlements:[],lumenEntitlementsState:'ready',adventureAccessEntitlements:()=>[],attemptEngine:{snapshot:()=>null},qaActive:false,lumenUser:{id:'synthetic'},cloudProfileReady:true,authSessionPending:false,
+  localStorage:{getItem:key=>key==='lumenCloudOwnerId'?context.cacheOwner??null:null}};
  context.navigationProgress=()=>context.lumenProgress;
  context.offlineQuestAccessContext=()=>({offline:false,verifiedSession:false});
  vm.createContext(context);
  context.t=createTranslator().t;
- vm.runInContext(['adventureEntitlementsState','canonicalQuestAccess','canonicalQuestAvailable','canonicalQuestLockReason','startCanonicalQuest'].map(name=>functionSource(source,name)).join('\n'),context);
+ vm.runInContext(['accountPending','adventureEntitlementsState','canonicalQuestAccess','canonicalQuestAvailable','canonicalQuestLockReason','startCanonicalQuest'].map(name=>functionSource(source,name)).join('\n'),context);
  assert.equal(context.canonicalQuestAvailable(group[0]),true);
  assert.equal(context.canonicalQuestAvailable(group[1]),false);
  assert.equal(context.startCanonicalQuest(group[1]),false,'Direct start cannot bypass local order');
@@ -210,5 +211,12 @@ test('the actual UI adapter and start guard share readiness without bypassing pr
  assert.equal(context.startCanonicalQuest(group[0]),false);
  assert.equal(context.canonicalQuestLockReason(group[0]),'Synchronisation du compte requise');
  context.cloudProfileReady=true;context.lumenUser=null;
- assert.equal(context.canonicalQuestAccess(group[0]).status,'auth-required');
+ assert.equal(context.canonicalQuestAccess(group[0]).status,'ready','#1365: a guest continues past discovery');
+ assert.equal(context.canonicalQuestAvailable(group[1]),false,'a guest still follows the local order');
+ // Until Auth answers, a cache that belongs to an account keeps its quests beyond discovery waiting.
+ context.authSessionPending=true;context.cacheOwner='synthetic';
+ assert.equal(context.canonicalQuestAccess(group[0]).status,'sync-required','an account restoring its session waits');
+ context.cacheOwner=null;
+ assert.equal(context.canonicalQuestAccess(group[0]).status,'ready','a guest never waits for Auth');
+ context.authSessionPending=false;
 });

@@ -35,6 +35,11 @@ export function createV2Competition({
   onReplay,
   onChange = () => {},
   onClose = () => {},
+  // #1355: for a guest, the day's challenge shows the account invitation (a function
+  // filling the sheet) instead of loading a ranking it cannot read; null for an account.
+  guestInvite = () => null,
+  // #1365: under a ranking read by a guest, « Envie de choisir ton pseudo ? » (or null).
+  nicknameInvite = () => null,
 }) {
   const el = (tag, cls, text) => {
     const n = document.createElement(tag);
@@ -217,6 +222,8 @@ export function createV2Competition({
           : { p_kind: 'adventure', p_id: pack.id, p_scope: state.scope },
       ),
     );
+    const invite = nicknameInvite();
+    if (invite) sheet.append(invite);
     if (quest && canReplay(quest))
       sheet.append(
         button('v2-competition-primary', t('results.replay'), () => {
@@ -241,6 +248,11 @@ export function createV2Competition({
     return true;
   }
   async function challenges() {
+    const invite = guestInvite();
+    if (invite) {
+      invite(sheet);
+      return;
+    }
     const request = generation,
       captured = account;
     const current = () => request === generation && context().owner === captured && !root.hidden;

@@ -38,6 +38,8 @@ export const funnelRate = (part, whole) => {
 // Screen steps (instrumented journeys), then server steps (whole cohort).
 const SCREEN_STEPS = [
   ['wall_shown', 'sfWall'],
+  ['invite_shown', 'sfInvite'],
+  ['invite_continue', 'sfContinue'],
   ['cta_signup', 'sfSignup'],
   ['cta_signin', 'sfSignin'],
   ['method_google', 'sfGoogle'],

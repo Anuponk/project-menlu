@@ -91,8 +91,8 @@ test('an appended quest is reached by the same access rules without engine chang
  assert.deepEqual(next,{status:'ready',reason:'sequential'});
  applyQuestVictory(progress,artificial,facts());
  assert.deepEqual(catalogueQuestDecision(artificial,progress,withArtificial,context),{status:'ready',reason:'replay'});
- // Account rules are ordinal-based, not origin-based.
- assert.equal(catalogueQuestDecision(artificial,blank(),withArtificial,{...context,signedIn:false}).status,'auth-required');
+ // #1365: no account rule beyond discovery, whatever the origin; the order still holds.
+ assert.equal(catalogueQuestDecision(artificial,blank(),withArtificial,{...context,signedIn:false}).status,'prerequisite');
 });
 
 // Documented compatibility adapter (#522 category 1): historical completions

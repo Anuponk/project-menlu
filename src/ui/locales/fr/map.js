@@ -1,6 +1,5 @@
 export default Object.freeze({
   'map.notUnlocked': "Cette Aventure n’est pas débloquée",
-  'map.needSignIn': "Connecte-toi pour jouer cette quête",
   'map.needSync': "Synchronisation du compte requise",
   'map.missingContent': "Contenu indisponible dans cette version",
   'map.updateRequired': "Mets Lumen à jour pour ce catalogue",
@@ -18,7 +17,6 @@ export default Object.freeze({
   'map.replayable': "terminée, rejouable",
   'map.completedWithReason': "terminée · {reason}",
   'map.available': "disponible",
-  'map.accountRequired': "Créer un compte gratuit pour continuer",
   'map.summary': "{name} · {done}/{total} quêtes · {stars} ★",
   'map.starCount': "{lit} / {total} étoiles",
   'map.star': "Étoile {number}",
