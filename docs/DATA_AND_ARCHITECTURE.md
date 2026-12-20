@@ -751,6 +751,20 @@ internal-account filter): the guests who won quest 6 before and after the first
 invitation, on the same number of days, and the unique active players, a merged guest
 counted as its account.
 
+Challenge invitation (#1380). After two moments of pride, the result screen proposes
+« Et si tu défiais un ami ? »: the first complete constellation, then the first mastery at
+the first attempt on another grid once a constellation is complete. The choice of moment
+lives in `src/ui/challenge-invite.js`. « Défier un ami » runs the existing « Défier »
+journey (#18, #889): its eligibility, its creation RPC and its share dialog are unchanged.
+Nothing is created or sent by itself. No server table, column, RPC or event is added. On the device, one key holds the state:
+`lumenChallengeInviteV1` (`{at, moments:{first_constellation|first_mastery:{at, quest}}}`).
+It records each moment used and the grid it was shown on, plus the last invitation, which
+sets the seven days between two. It is never synchronised and never read by an account.
+The invitation waits for the end of the celebration (`lumen:celebration-end`) and the
+account invitation of the same victory. It is never shown over another dialog. The name
+and share dialogs of « Défier » now sit above a constellation or Adventure celebration;
+they used to open underneath it.
+
 Guest retention (#1294, lot 3, `20261212100000_guest_purge_1294.sql`). A daily pg_cron
 pass (`lumen-guest-purge`, 04:23 UTC, 25 identities at most) erases anonymous Auth
 identities inactive for 90 days (latest of creation, sign-in and ranked run) or

@@ -24,7 +24,9 @@ const OTHER = 'account-b';
 const VAPID = Buffer.alloc(65, 4).toString('base64url');
 const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
 // #1381: short limits for the browser steps, and a browser call that never answers.
-const QUICK = { permission: 40, worker: 40, subscription: 40, subscribe: 40, request: 40 };
+// 400 ms, not less: on Windows a setTimeout(0) tick can take ~15 ms, so a dozen settle()
+// turns must stay well inside the limit before the screen is checked « in progress ».
+const QUICK = { permission: 400, worker: 400, subscription: 400, subscribe: 400, request: 400 };
 const never = () => new Promise(() => {});
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const settle = async (turns = 6) => {
@@ -951,7 +953,7 @@ test('#1381 a browser step that never answers ends the attempt with its own code
     await settle(4);
     assert.equal(ui.el('notifDailyNotice').textContent, 'daily.pushWorking', hang);
     assert.equal(ui.el('notifDailySwitch').disabled, true);
-    await pause(QUICK[hang] * 3);
+    await pause(QUICK[hang] * 2);
     await settle(12);
     // The Android app: Notification.requestPermission() went to the app, or Chrome's
     // subscription never came back. The screen leaves « in progress » with the step's name.
@@ -980,7 +982,7 @@ test('#1381 the friends switch also leaves « Un instant… » when a browser st
     el('notifSocialFriendSwitch').onclick();
     await settle(4);
     assert.equal(el('notifSocialFriendStatus').textContent, 'socialPush.working', hang);
-    await pause(QUICK[hang] * 3);
+    await pause(QUICK[hang] * 2);
     await settle(12);
     assert.equal(el('notifSocialFriendStatus').textContent, 'socialPush.error', hang);
     assert.equal(el('notifSocialFriendSwitch').disabled, false);
