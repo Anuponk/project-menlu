@@ -6,11 +6,18 @@
 // « Réparer » only empties the asset caches, never storage nor the session. When the host
 // itself refused the shell (#1374: 403, 429, 5xx from the hosting filter), the cached copy
 // is what can still start the game: « Réparer » then reloads without emptying it.
+// #1376: « Signaler le problème » sends one report from the card itself (the in-game
+// report button is part of what failed to load).
 (()=>{
  const SETTLE_MS=1500,LOCALIZE_MS=1500;
  let waitMs=30000;
  try{waitMs=Number(sessionStorage.getItem('lumenBootWatchMs'))||waitMs}catch{}
- let started=false,failure=null,shown=null,pending=false,slowTimer=null,hostRefused=false;
+ let started=false,failure=null,shown=null,pending=false,slowTimer=null,hostRefused=false,detailText='';
+ // #1376: straight to the feedback endpoint on Supabase, another host than the game files,
+ // with the public key the game ships. The report holds the card's technical detail and an
+ // optional message only: never the account, a nickname, a save or the address of the page.
+ const REPORT_URL='https://tjdjlavmusmncuszhsuw.supabase.co/rest/v1/rpc/lumen_send_feedback_v4',REPORT_KEY='sb_publishable_E1B-j_wvKmkmWq8YLhHf3Q_uL1yLcNo';
+ let reportRef=null,reportState='idle';
  const pathOf=url=>{try{return new URL(url,location.href).pathname}catch{return ''}};
  const copyNodes=()=>[...document.querySelectorAll('#accountSwitchHoldBootCopy [data-game-text]')];
  const words=()=>Object.fromEntries(copyNodes().map(node=>[node.dataset.gameText,node.textContent]));
@@ -24,7 +31,7 @@
  }
  async function describe(node,label){
   const parts=[document.querySelector('meta[name="lumen-build"]')?.content,failure?.message,failure?.file&&failure.file+(failure.line?':'+failure.line:'')].filter(Boolean);
-  const write=()=>{node.textContent=label+' : '+parts.join(' · ');node.hidden=false};
+  const write=()=>{detailText=parts.join(' · ');node.textContent=label+' : '+detailText;node.hidden=false};
   write();
   // What the host answers for the shell, read again without any cache.
   for(const file of new Set(['/src/main.js','/src/ui/game-screen.js',failure?.file].filter(Boolean))){
@@ -49,6 +56,8 @@
   text.textContent=body;
   repair.textContent=copy['boot.repair'];
   retry.hidden=false;repair.hidden=false;
+  const report=document.getElementById('accountSwitchHoldBootReport');
+  if(report&&reportState!=='sent'){report.textContent=copy['boot.report'];report.hidden=false}
   hold.classList.remove('localizing');hold.hidden=false;document.body.classList.add('account-switch-hold');
   void describe(detail,copy['boot.detail']);
  }
@@ -57,6 +66,7 @@
   if(!shown)return;
   const before=shown;shown=null;
   document.getElementById('accountSwitchHoldRepair').hidden=true;document.getElementById('accountSwitchHoldBootDetail').hidden=true;
+  for(const id of ['accountSwitchHoldBootReport','accountSwitchHoldBootReportForm']){const node=document.getElementById(id);if(node)node.hidden=true}
   document.getElementById('accountSwitchHoldTitle').textContent=before.title;document.getElementById('accountSwitchHoldText').textContent=before.text;
   document.getElementById('accountSwitchHoldRetry').hidden=before.retry;
   document.getElementById('accountSwitchHold').hidden=before.hold;document.body.classList.toggle('account-switch-hold',before.body);
@@ -80,6 +90,8 @@
  document.addEventListener('click',event=>{
   if(!shown)return;
   if(event.target?.id==='accountSwitchHoldRetry')location.reload();
+  if(event.target?.id==='accountSwitchHoldBootReport')openReport();
+  if(event.target?.id==='accountSwitchHoldBootReportSend')void sendReport();
   if(event.target?.id==='accountSwitchHoldRepair'){
    event.target.disabled=true;
    if(hostRefused){location.reload();return}
@@ -89,6 +101,50 @@
    })();
   }
  });
+ function openReport(){
+  const copy=words(),form=document.getElementById('accountSwitchHoldBootReportForm'),text=document.getElementById('accountSwitchHoldBootReportText');
+  if(!form||!text)return;
+  text.placeholder=copy['boot.reportPlaceholder'];text.setAttribute('aria-label',copy['boot.reportPlaceholder']);
+  document.getElementById('accountSwitchHoldBootReportNotice').textContent=copy['boot.reportNotice'];
+  document.getElementById('accountSwitchHoldBootReportSend').textContent=copy['boot.reportSend'];
+  document.getElementById('accountSwitchHoldBootReport').hidden=true;form.hidden=false;text.focus();
+ }
+ const randomPart=length=>{const bytes=new Uint8Array(length);crypto.getRandomValues(bytes);return [...bytes].map(b=>'abcdefghijklmnopqrstuvwxyz0123456789'[b%36]).join('')};
+ // The device's anonymous id, as the game keeps it (#960): reports of one device stay together.
+ function reporterId(){
+  try{let id=localStorage.getItem('lumenAnonymousIdV1');if(!id||id.length<8||id.length>100){id=crypto.randomUUID?.()||randomPart(32);localStorage.setItem('lumenAnonymousIdV1',id)}return id}
+  catch{return randomPart(32)}
+ }
+ function browserFamily(ua){
+  const name=/EdgA?\//.test(ua)?'Edge':/SamsungBrowser\//.test(ua)?'Samsung':/Firefox\/|FxiOS\//.test(ua)?'Firefox':/CriOS\/|Chrome\//.test(ua)?'Chrome':/Safari\//.test(ua)?'Safari':'Other';
+  return name+(/Android/i.test(ua)?' · Android':/iPhone|iPad|iPod/i.test(ua)?' · iOS':'');
+ }
+ async function sendReport(){
+  if(reportState!=='idle')return;
+  const copy=words(),text=document.getElementById('accountSwitchHoldBootReportText'),button=document.getElementById('accountSwitchHoldBootReportSend'),status=document.getElementById('accountSwitchHoldBootReportStatus');
+  reportState='sending';button.disabled=true;status.textContent=copy['boot.reportSending'];
+  // One reference for this card: a retry after a failure never creates a second report.
+  reportRef??='boot-'+randomPart(24);
+  const note=String(text.value||'').trim().slice(0,500);
+  const technical=document.getElementById('accountSwitchHoldTitle').textContent+' · '+(detailText||'—');
+  const context={app_version:document.querySelector('meta[name="lumen-build"]')?.content||'unknown',platform:'web',browser:browserFamily(navigator.userAgent||''),
+   screen:innerWidth+'x'+innerHeight,locale:document.documentElement.lang||null,standalone:!!globalThis.matchMedia?.('(display-mode: standalone)').matches||navigator.standalone===true,
+   offline:navigator.onLine===false,surface:'boot',error_code:failure?(hostRefused?'boot_host_refused':'boot_failed'):'boot_slow'};
+  let sent=false;
+  try{
+   const response=await fetch(REPORT_URL,{method:'POST',headers:{'content-type':'application/json',apikey:REPORT_KEY},signal:globalThis.AbortSignal?.timeout?.(15000),
+    body:JSON.stringify({p_anonymous_id:reporterId(),p_kind:'bug',p_message:(note?note+'\n\n':'')+technical,p_context:context,p_client_ref:reportRef})});
+   sent=response.ok&&!!(await response.json().catch(()=>null))?.id;
+  }catch{}
+  if(!sent){reportState='idle';button.disabled=false;status.textContent=copy['boot.reportFailed'];return}
+  reportState='sent';button.hidden=true;text.readOnly=true;status.textContent=copy['boot.reportSent'];
+  // « Mes signalements » shows the answer later, guest included (#1020: same list of references).
+  try{
+   const list=JSON.parse(localStorage.getItem('lumenFeedbackRefsV1')||'[]');
+   const refs=(Array.isArray(list)?list:[]).filter(r=>typeof r==='string'&&/^[A-Za-z0-9_-]{16,64}$/.test(r)&&r!==reportRef);
+   localStorage.setItem('lumenFeedbackRefsV1',JSON.stringify([...refs,reportRef].slice(-20)));
+  }catch{}
+ }
  window.lumenBoot={
   // The modules are loaded and the shell begins: a slow-start card has no reason to stay.
   begin(){clearTimeout(slowTimer);if(!failure)withdraw()},

@@ -42,7 +42,7 @@ const CARD = `JSON.stringify((()=>{const shown=id=>{const e=document.getElementB
  return {hold:shown('accountSwitchHold'),opening:!!document.querySelector('#accountSwitchHold .opening-scene')?.getClientRects().length,
   retry:shown('accountSwitchHoldRetry'),repair:shown('accountSwitchHoldRepair'),title:text('accountSwitchHoldTitle'),copy:text('accountSwitchHoldText'),
   detail:shown('accountSwitchHoldBootDetail')?text('accountSwitchHoldBootDetail'):'',signout:shown('accountSwitchHoldSignout'),
-  retryLabel:text('accountSwitchHoldRetry'),repairLabel:text('accountSwitchHoldRepair')}})())`;
+  retryLabel:text('accountSwitchHoldRetry'),repairLabel:text('accountSwitchHoldRepair'),report:shown('accountSwitchHoldBootReport'),reportLabel:text('accountSwitchHoldBootReport')}})())`;
 const card = async () => JSON.parse(await evaluate(CARD));
 const results = [];
 try {
@@ -80,7 +80,66 @@ try {
   assert.match(seen.detail, /HTTP 429/);
   assert.match(seen.detail, /\/src\/ui\/game-screen\.js/);
   assert.equal(seen.signout, false, 'Never a sign-out on a start that failed');
+  assert.equal(seen.report, true, 'The failure card offers its own report');
+  assert.equal(seen.reportLabel, 'Signaler le problème');
   results.push({ step: 'refused module', detail: seen.detail });
+
+  // #1376: « Signaler le problème » sends one report from the card. The feedback endpoint is
+  // answered inside the page (the real Supabase host stays blocked): first a server error,
+  // then a receipt. The retry keeps the same reference, so the server never counts it twice.
+  const { identifier: reportStub } = await send('Page.addScriptToEvaluateOnNewDocument', {
+    source: `(()=>{const real=window.fetch;window.fetch=function(input,init){const url=String(input&&input.url||input);
+      if(!url.includes('/rest/v1/rpc/lumen_send_feedback_v4'))return real.apply(this,arguments);
+      const log=JSON.parse(sessionStorage.getItem('bootReports')||'[]');log.push({url,headers:init&&init.headers,body:init&&init.body});
+      sessionStorage.setItem('bootReports',JSON.stringify(log));const first=log.length===1;
+      return Promise.resolve(new Response(first?'{"message":"boom"}':'{"id":7,"status":"received","duplicate":false}',{status:first?500:200,headers:{'content-type':'application/json'}}))}})()`,
+  });
+  await seed();
+  mode = 'refused';
+  await send('Page.navigate', { url: origin + '/' });
+  await until(`(${CARD}).includes('"report":true')&&/HTTP 429/.test(document.getElementById('accountSwitchHoldBootDetail').textContent)`, 'report button on the failure card');
+  await evaluate(`document.getElementById('accountSwitchHoldBootReport').click()`);
+  const form = JSON.parse(await evaluate(`JSON.stringify({form:!document.getElementById('accountSwitchHoldBootReportForm').hidden,button:!document.getElementById('accountSwitchHoldBootReport').hidden,
+    placeholder:document.getElementById('accountSwitchHoldBootReportText').placeholder,notice:document.getElementById('accountSwitchHoldBootReportNotice').textContent,
+    send:document.getElementById('accountSwitchHoldBootReportSend').textContent})`));
+  assert.deepEqual(form, { form: true, button: false, placeholder: 'Que s’est-il passé ? (facultatif)', notice: 'Le signalement contient la version, le navigateur et le détail technique ci-dessus. Rien de personnel.', send: 'Envoyer le signalement' });
+  await evaluate(`document.getElementById('accountSwitchHoldBootReportText').value='  Écran figé au lancement  ';document.getElementById('accountSwitchHoldBootReportSend').click()`);
+  await until(`document.getElementById('accountSwitchHoldBootReportStatus').textContent==='Le signalement n’a pas pu partir. Réessaie un peu plus tard.'&&!document.getElementById('accountSwitchHoldBootReportSend').disabled`, 'report failure said, send offered again');
+  await evaluate(`document.getElementById('accountSwitchHoldBootReportSend').click();document.getElementById('accountSwitchHoldBootReportSend').click()`);
+  await until(`document.getElementById('accountSwitchHoldBootReportStatus').textContent==='Signalement envoyé. Merci !'`, 'report receipt');
+  const sentReport = JSON.parse(await evaluate(`JSON.stringify({log:JSON.parse(sessionStorage.getItem('bootReports')||'[]'),refs:JSON.parse(localStorage.getItem('lumenFeedbackRefsV1')||'[]'),
+    anonymous:localStorage.getItem('lumenAnonymousIdV1'),sendHidden:document.getElementById('accountSwitchHoldBootReportSend').hidden,readOnly:document.getElementById('accountSwitchHoldBootReportText').readOnly})`));
+  assert.equal(sentReport.log.length, 2, 'One failed attempt, one retry; a double tap sends nothing more');
+  const [firstReport, retriedReport] = sentReport.log.map((entry) => ({ ...entry, body: JSON.parse(entry.body) }));
+  // The plain boot script cannot import the game's configuration: it must stay the same.
+  const config = fs.readFileSync('src/persistence/config.js', 'utf8');
+  const shipped = (name) => config.match(new RegExp(name + '="([^"]+)"'))[1];
+  assert.equal(firstReport.url, shipped('LUMEN_SUPABASE_URL') + '/rest/v1/rpc/lumen_send_feedback_v4');
+  assert.equal(firstReport.headers.apikey, shipped('LUMEN_SUPABASE_KEY'));
+  assert.equal('authorization' in firstReport.headers, false, 'Never the session token');
+  assert.match(firstReport.body.p_client_ref, /^boot-[a-z0-9]{24}$/);
+  assert.equal(retriedReport.body.p_client_ref, firstReport.body.p_client_ref, 'The retry keeps the same reference');
+  assert.equal(firstReport.body.p_kind, 'bug');
+  assert.equal(firstReport.body.p_anonymous_id, sentReport.anonymous);
+  assert.match(firstReport.body.p_message, /^Écran figé au lancement\n\nLUMEN n’a pas pu démarrer · /);
+  assert.match(firstReport.body.p_message, /HTTP 429 \/src\/ui\/game-screen\.js/);
+  assert.deepEqual(Object.keys(firstReport.body).sort(), ['p_anonymous_id', 'p_client_ref', 'p_context', 'p_kind', 'p_message']);
+  const allowed = ['app_version', 'platform', 'browser', 'screen', 'locale', 'standalone', 'offline', 'surface', 'error_code'];
+  assert.deepEqual(Object.keys(firstReport.body.p_context).filter((key) => !allowed.includes(key)), []);
+  assert.equal(firstReport.body.p_context.surface, 'boot');
+  assert.equal(firstReport.body.p_context.error_code, 'boot_host_refused');
+  assert.equal(firstReport.body.p_context.browser, 'Chrome');
+  assert.doesNotMatch(JSON.stringify(sentReport.log), /synthetic|lumenProgress|solved|access_token|refresh_token/, 'Nothing of the account, the session or the save');
+  assert.equal(sentReport.refs.at(-1), firstReport.body.p_client_ref, '« Mes signalements » can show the answer later');
+  assert.equal(sentReport.sendHidden && sentReport.readOnly, true);
+  await send('Page.removeScriptToEvaluateOnNewDocument', { identifier: reportStub });
+  results.push({ step: 'report from the card', attempts: sentReport.log.length, error_code: firstReport.body.p_context.error_code });
+
+  // Back to the card of the first step, for « Réparer ».
+  await seed();
+  mode = 'refused';
+  await send('Page.navigate', { url: origin + '/' });
+  await until(`(${CARD}).includes('"repair":true')&&/HTTP 429/.test(document.getElementById('accountSwitchHoldBootDetail').textContent)`, 'failure card again');
 
   // #1374: « Réparer » after a host refusal reloads without emptying the asset caches (the
   // cached copy is what can still start the game). The session and the progression stay.
@@ -136,6 +195,7 @@ try {
   assert.equal(seen.title, 'LUMEN could not start');
   assert.equal(seen.retryLabel, 'Try again');
   assert.equal(seen.repairLabel, 'Repair the app');
+  assert.equal(seen.reportLabel, 'Report the problem');
   assert.match(seen.detail, /synthetic shell failure/);
   assert.match(seen.detail, /\/src\/main\.js/);
   results.push({ step: 'start error', detail: seen.detail });
@@ -169,6 +229,7 @@ try {
   seen = await card();
   assert.equal(seen.title, 'LUMEN no ha podido iniciarse');
   assert.equal(seen.retryLabel, 'Reintentar');
+  assert.equal(seen.reportLabel, 'Informar del problema');
   results.push({ step: 'guest', title: seen.title });
 
   // 4. The entry module never answers: after the wait, the card says the start is slow.
@@ -180,6 +241,7 @@ try {
   seen = await card();
   assert.equal(seen.title, 'Le démarrage est plus long que prévu');
   assert.equal(seen.retry, true);
+  assert.equal(seen.report, true, 'A slow start can be reported too');
   results.push({ step: 'slow start', title: seen.title });
 
   // 5. A normal start never shows the card: guest, then a returning player.
@@ -193,6 +255,7 @@ try {
   seen = await card();
   assert.equal(seen.repair, false, JSON.stringify(seen));
   assert.equal(seen.hold, false, 'A guest start shows no hold: ' + JSON.stringify(seen));
+  assert.equal(seen.report, false, 'A normal start offers no start report');
   await seed();
   await send('Page.navigate', { url: origin + '/' });
   await until('!!window.lumenDiagnostics', 'returning player shell started');

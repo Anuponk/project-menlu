@@ -13,6 +13,10 @@ Fixture SQL : `scripts/fixtures/assistance-loop-chantier-e.sql` (CI `canonical-l
   - l'**instantané du moment** (`src/ui/report-snapshot.js`) : grille courante encodée en chiffres, état de la tentative (chrono actif, pénalités/aides, qualifiante, resets), écran ou menu ouvert, connexion, hydratation, opérations en attente par domaine, dernier succès et dernière erreur du journal, saturation du stockage.
   - L'instantané est pris **à l'ouverture du formulaire**, à partir de la mémoire et du stockage local, **sans aucune requête Supabase**. Il ne modifie ni la partie, ni la tentative, ni la progression.
 - **Question / suggestion** : contexte de base seulement, sans journal ni instantané. Le serveur applique la même règle : `lumen_send_feedback_v4` ignore journal, instantané et références pour un autre type que `bug`.
+- **Écran « LUMEN n'a pas pu démarrer » (#1376)** : le bouton « Signaler le problème » de la carte d'échec (ou de démarrage lent) envoie un `bug` sans le reste du jeu.
+  - Contenu : le contexte de base, comme une question, plus un message facultatif et le détail technique affiché sur la carte.
+  - Jamais envoyés : journal, instantané, compte, pseudo, jeton de session.
+  - Le joueur voit ce qui part (mention sous le champ). Un nouvel essai garde la même référence, et la réponse arrive dans « Mes signalements ».
 - **Copie complète du compte** : seconde option, réservée aux joueurs connectés, jamais précochée.
   - Un aperçu local (« Voir ce qui sera envoyé ») est disponible avant l'envoi.
   - Le dossier d'assistance de 24 h est activé **avant** le signalement. Le signalement garde ainsi une **référence** (`support_case_id`, `support_capture_id`) à la capture exacte, sans copier son contenu.

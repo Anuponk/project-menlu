@@ -402,6 +402,11 @@ button{background:#121a29;color:#dcecff;border:1px solid #2b3b55;border-radius:1
 .account-switch-hold-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .account-switch-hold-report{display:flex;flex-direction:column;gap:8px;width:min(340px,calc(100vw - 32px))}
 .account-switch-hold-report[hidden]{display:none}
+/* #1376: the start failure card's own report (16px: iOS does not zoom on the field). */
+.account-switch-hold-boot-report textarea{box-sizing:border-box;width:100%;font-size:16px;line-height:1.35;font-family:inherit;color:#e6f4fb;background:#0b1624;border:1px solid #35546f;border-radius:10px;padding:8px;resize:vertical}
+.account-switch-hold-boot-report button{min-height:44px;padding:0 16px;border:1px solid #3aa7c0;border-radius:11px;background:#1d6f86;color:#fff;font:inherit;font-weight:600}
+.account-switch-hold-boot-report button[hidden]{display:none}
+.account-switch-hold-boot-report button:disabled{opacity:.6}
 /* #1343: what stopped the start, small and selectable, for the player to pass on. */
 .account-switch-hold-card .account-switch-hold-detail{font:11px/1.4 ui-monospace,monospace;color:#8fb0c4;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
 /* #820 e-mail link verdict and #832 installed-app first opening */
