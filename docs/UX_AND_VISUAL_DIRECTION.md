@@ -488,6 +488,9 @@ Si une sauvegarde est signalée en attente ou à vérifier, garde l’ancienne v
 
 Sur Android, les liens directs et QR en `?install=1` ouvrent le panneau existant avec le lien Play et « Jouer sur le web ». L’offre automatique de PWA après 12 quêtes est désactivée sur Android. L’invitation ciblée #1194 renvoie à la fiche publique. Une invitation de compte ou un écran de connexion est prioritaire sur les offres d’installation. Les manifestes conservent leur identité, leur URL de démarrage et le mode autonome. L’effet de `prefer_related_applications` sur les invites Chrome et sur les installations existantes reste à vérifier sur appareil avant de l’envisager.
 
+## Installed iPhone app status bar (#1331)
+The installed app declares `apple-mobile-web-app-status-bar-style` = `black`, an opaque bar: the page starts below the status bar. With `black-translucent` the page ran under the bar, WebKit saw no obscured top inset and dropped the fixed header's colour extension (`_updateFixedColorExtensionViews`), so iOS 26 painted its scroll-edge blur over the header's title and icons. No CSS can lift that blur while the bar is translucent. `env(safe-area-inset-top)` is 0 in the installed app now, and the header keeps its 6 px minimum. Safari tabs and Android ignore this tag. `mobile-responsive-contract-tests.mjs` pins it.
+
 ## Performance perception
 Touch interaction should feel immediate. Full board rerenders during drag are specifically prohibited because they create unnecessary mobile work and visual instability. Performance tests around cell and board painting protect this.
 
