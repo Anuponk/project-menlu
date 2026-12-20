@@ -8,7 +8,7 @@ import {CONTENT_PACKS} from '../src/campaign/content.js';
 export async function verifyVictoryChallenge({send,evaluate},url){
  const results=[];
  await send('Network.enable');await send('Network.setBlockedURLs',{urls:['*supabase*']});
- for(const width of [390,1440])for(const mode of ['mastery','assisted','replay-without-performance','replay-cooldown','adventure-final','stable']){
+ for(const width of [390,1440])for(const mode of ['mastery','assisted','replay-without-performance','replay-cooldown','adventure-final','stable','first-constellation']){
   await send('Emulation.setDeviceMetricsOverride',{width,height:900,mobile:width<700,deviceScaleFactor:1});
   const packQuests=canonicalQuestList().filter(q=>q.packId===CONTENT_PACKS[0].id);
   const questIndex=mode==='adventure-final'?packQuests.filter(q=>q.legacyIndex!==null).at(-1).legacyIndex:38;
@@ -21,10 +21,22 @@ export async function verifyVictoryChallenge({send,evaluate},url){
   }
   const stable=mode==='stable'?canonicalQuestList().find(q=>q.legacyIndex===null):null;
   if(stable){progress.solved=Object.fromEntries(canonicalQuestList().filter(q=>q.legacyIndex!==null).map(q=>[q.legacyIndex,1]));progress.canonicalQuestState={}}
+  // #1380: the first constellation of the catalogue, complete (mastery) or missing only its
+  // last quest (first-constellation, played below); no other constellation is complete.
+  const firstConstellation=canonicalQuestList().filter(q=>q.constellationId===canonicalQuestList()[0].constellationId);
+  const closing=mode==='first-constellation'?firstConstellation.at(-1):null;
+  if(mode==='mastery'||closing){
+   progress.solved=Object.fromEntries(Array.from({length:closing?firstConstellation.filter(q=>q.legacyIndex!==null).length:questIndex},(_,i)=>[i,1]));
+   progress.canonicalQuestState=Object.fromEntries(firstConstellation.filter(q=>q.legacyIndex===null&&q!==closing).map(q=>[q.id,{solved:true,badges:{}}]));
+   // The quest-11 autonomy lesson was already seen, as by a player who reached this point.
+   progress.autonomySeen=true;
+  }
   const fixture=await send('Page.addScriptToEvaluateOnNewDocument',{source:`
    localStorage.setItem('lumenQaProgressV1',${JSON.stringify(JSON.stringify(progress))});
    localStorage.removeItem('lumenQaActiveAttemptV1');localStorage.removeItem('lumenActiveAttemptV1');localStorage.removeItem('lumenQualifyingStartsV1');
    localStorage.setItem('lumenGuestName','Fixture');localStorage.setItem('lumenPushChoice','off');
+   // #1380: every run starts as a device that was never invited to challenge a friend.
+   localStorage.removeItem('lumenQalumenChallengeInviteV1');localStorage.removeItem('lumenChallengeInviteV1');
    for(const k of ['lumenQaTutorialSeen','lumenQaTutorialCompletedV1','lumenSkyTourSeen'])localStorage.setItem(k,'1');
    window.__challengeCalls=[];
    window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:null}}),onAuthStateChange(){}},rpc:async(name,args)=>{
@@ -33,12 +45,48 @@ export async function verifyVictoryChallenge({send,evaluate},url){
     return {data:[],error:null};
    }})};`});
   await navigateAndWait({send,evaluate},'Page.navigate',{url:String(url)});await send('Page.removeScriptToEvaluateOnNewDocument',{identifier:fixture.identifier});
-  if(stable){assert.equal(await openV2Quest(evaluate,{constellationId:stable.constellationId,questId:stable.id}),'ok')}else await evaluate(`lumenDiagnostics.setupQuest(${questIndex})`);await acknowledgeLearningMilestones(evaluate);
+  if(stable||closing){const quest=stable??closing;assert.equal(await openV2Quest(evaluate,{constellationId:quest.constellationId,questId:quest.id}),'ok')}else await evaluate(`lumenDiagnostics.setupQuest(${questIndex})`);await acknowledgeLearningMilestones(evaluate);
   await evaluate(`document.getElementById('attemptMask').click()`);
   if(mode==='assisted')await evaluate(`document.getElementById('hint').click()`);
   await evaluate(`(()=>{const s=lumenDiagnostics.snapshot();lumenDiagnostics.setBoard(s.puz.sol.map(c=>Array.from({length:s.n},(_,i)=>i===c?2:0)))})()`);
   for(let i=0;i<100;i++){if(await evaluate(`!document.getElementById('skyReveal').hidden`))break;await new Promise(r=>setTimeout(r,100));}
   await revealVictoryResults(evaluate);
+  // #1380: a first mastery at the first attempt, with a constellation already complete
+  // (mastery, stable), proposes « Défier un ami » once the celebration is over; the other
+  // runs (assisted, replays, Adventure final with several constellations) never do.
+  const invited=['mastery','stable','first-constellation','adventure-final'].includes(mode);
+  for(let i=0;i<60;i++){if(await evaluate(`!document.getElementById('challengeInvite').hidden`))break;await new Promise(r=>setTimeout(r,50));}
+  const invite=await evaluate(`(()=>{const d=document.getElementById('challengeInvite');return {shown:!d.hidden,title:document.getElementById('challengeInviteTitle').textContent,copy:document.getElementById('challengeInviteCopy').textContent,accept:document.getElementById('challengeInviteAccept').textContent,decline:document.getElementById('challengeInviteDecline').textContent,focus:document.activeElement?.id,over:document.elementFromPoint(innerWidth/2,innerHeight/2)?.closest('#challengeInvite')!==null,celebration:document.getElementById('skyReveal').dataset.victoryPhase}})()`);
+  assert.equal(invite.shown,invited,mode+': '+JSON.stringify(invite));
+  if(invited){
+   assert.deepEqual([invite.title,invite.copy,invite.accept,invite.decline],['Et si tu défiais un ami ?','Envoie-lui cette grille et comparez vos résultats.','Défier un ami','Continuer sans partager']);
+   assert.equal(invite.focus,'challengeInviteAccept');assert.equal(invite.over,true,'the dialog is on top of the result screen');
+   assert.equal(await evaluate('window.__challengeCalls.length'),0,'nothing is created or sent by itself');
+   const memory=await evaluate(`JSON.parse(localStorage.getItem('lumenQalumenChallengeInviteV1')||'null')`);
+   assert.deepEqual(Object.keys(memory?.moments??{}),[closing?'first_constellation':'first_mastery'],'the moment is kept on the device');
+   if(!closing){
+    // « Continuer sans partager »: back to the result, unchanged, focus on « Quête suivante ».
+    await evaluate(`document.getElementById('challengeInviteDecline').click()`);
+    assert.equal(await evaluate(`document.getElementById('challengeInvite').hidden`),true);
+    assert.equal(await evaluate(`document.getElementById('skyReveal').hidden`),false);
+    assert.equal(await evaluate('document.activeElement?.id'),'skyRevealNext');
+   }else{
+    // « Défier un ami »: the existing journey on the right grid; cancelling the share gives
+    // the result screen back without the invitation.
+    await evaluate(`document.getElementById('challengeInviteAccept').click()`);
+    for(let i=0;i<100;i++){if(await evaluate(`!document.getElementById('challengeShareModal').hidden`))break;await new Promise(r=>setTimeout(r,50));}
+    assert.equal(await evaluate(`document.getElementById('challengeShareModal').hidden`),false,'the share flow opens');
+    const calls=await evaluate('window.__challengeCalls');assert.equal(calls.length,1);assert.equal(calls[0].p_quest_id,closing.id,'the grid just solved');
+    assert.equal(await evaluate(`document.getElementById('skyReveal').dataset.celestial`),'constellation','after the constellation celebration');
+    // The share dialog is visible on top of the celebration, not opened underneath it.
+    assert.equal(await evaluate(`!!document.elementFromPoint(innerWidth/2,innerHeight/2)?.closest('#challengeShareModal')`),true,'the share dialog is on top of the celebration');
+    await evaluate(`document.getElementById('challengeShareClose').click()`);
+    await new Promise(r=>setTimeout(r,900));
+    assert.deepEqual(await evaluate(`[document.getElementById('skyReveal').hidden,document.getElementById('challengeInvite').hidden]`),[false,true],'cancelling the share never reopens the invitation');
+    results.push({width,mode,invite:'accepted',simulatedRpc:true});
+    continue;
+   }
+  }
   const button=await evaluate(`(()=>{const b=document.getElementById('skyRevealShare'),r=b.getBoundingClientRect();return {hidden:b.hidden,disabled:b.disabled,remarkable:b.classList.contains('remarkable'),inside:r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth}})()`);
   if(mode==='replay-cooldown'){
    assert(button.hidden,'#889: a replay inside the qualification cooldown cannot create a challenge');

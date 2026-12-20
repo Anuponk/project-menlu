@@ -16,6 +16,7 @@ import {createScreenJournal,screenFor} from '../analytics/screen-journal.js';
 import {audienceOptedOut,setAudienceOptOut,audiencePlatform,attemptClosure} from '../analytics/audience.js';
 import {createSignupFunnel,signupResultDetail} from '../analytics/signup-funnel.js';
 import {createAccountInvite,createInvitePacing,inviteMomentFor,renderInvite,INVITE_SOURCES} from './account-invite.js';
+import {createChallengeInvite,createChallengeInviteMemory,challengeInviteMoment,CHALLENGE_INVITE_KEY} from './challenge-invite.js';
 import {commitQuestCommand as commitGuestQuestCommand} from '../persistence/quest-command.js';
 import {createPremiumStats} from './premium-stats.js';
 import {createSevenDays} from './seven-days.js';
@@ -1648,6 +1649,57 @@ function maybeInviteAfterVictory(next){
  closeInstallOffers();
  return accountInvite.show(moment,{onContinue:next});
 }
+// #1380: « Et si tu défiais un ami ? » at two moments of pride (challenge-invite.js): the
+// first constellation completed, then a first mastery at the first attempt on another grid.
+// Noted at the victory, shown on its result screen once the celebration is over, through
+// the existing « Défier » journey. Never over another dialog, never before the account
+// invitation of the same victory, at most once every seven days (kept on the device).
+const CHALLENGE_INVITE_DELAY_MS=600;
+const challengeInviteMemory=createChallengeInviteMemory({storage:localStorage,key:qaKey(CHALLENGE_INVITE_KEY)});
+let challengeInvitePending=null,challengeInviteTimer=null;
+function completedConstellationCount(){
+ let count=0;
+ for(const entry of CONTENT_CONSTELLATIONS){const group=canonicalConstellationQuests(entry.id);if(group.length&&group.every(q=>questIsCompleted(lumenProgress,q.id)))count++}
+ return count;
+}
+// Called right after configureVictoryChallenge: the same eligibility as « Défier ».
+function noteChallengeInviteMoment(quest,firstCompletion){
+ challengeInvitePending=null;
+ if(!quest||socialChallenge||learningReplayActive())return;
+ const offer=lastChallengeOffer,group=canonicalConstellationQuests(quest.constellationId);
+ const moment=challengeInviteMoment({questId:quest.id,eligible:!!offer?.eligibility?.canChallenge,
+  closesConstellation:!!firstCompletion&&group.length>0&&group.every(q=>questIsCompleted(lumenProgress,q.id)),
+  completedConstellations:completedConstellationCount(),
+  masteryFirstPlay:!!offer?.eligibility?.remarkable&&offer.eligibility.firstPlay!==false,memory:challengeInviteMemory});
+ if(moment)challengeInvitePending={moment,questId:quest.id,attemptId:attemptEngine.snapshot()?.attemptId??null,owner:lumenUser?.id??null};
+}
+function challengeInviteBlocked(){
+ return accountOverlayVisible()||installOverlayVisible(["installOptin","pushOptin","challengeShareModal","challengeNameModal","challengeResultModal","badgeUnlockOverlay","autoCrossUnlockOverlay","autonomyOverlay","tutorialOverlay"])||
+  chapterCelebration.active()||playInvitation.active();
+}
+function maybeShowChallengeInvite(){
+ const pending=challengeInvitePending;challengeInvitePending=null;
+ if(!pending)return false;
+ const host=document.getElementById('skyReveal'),share=document.getElementById('successShare');
+ if(!celebrated||!host||host.hidden||host.dataset.sync||host.classList.contains('mastery-prelude-playing'))return false;
+ if(activeQuest()?.id!==pending.questId||(attemptEngine.snapshot()?.attemptId??null)!==pending.attemptId||(lumenUser?.id??null)!==pending.owner)return false;
+ if(!lastChallengeOffer?.eligibility?.canChallenge||!share||share.hidden||share.disabled)return false;
+ // The account invitation of this victory (shown when leaving the result) comes first.
+ if(guestInviteMoment&&guestInviteEligible()&&invitePacing.due())return false;
+ if(challengeInviteBlocked()||!challengeInviteMemory.due()||!challengeInvite.show())return false;
+ challengeInviteMemory.mark(pending.moment,pending.questId);
+ return true;
+}
+function clearChallengeInvite(){challengeInvitePending=null;clearTimeout(challengeInviteTimer);challengeInvite.close()}
+// « Défier un ami » opens the existing journey (name if needed, link, share); cancelling
+// the share leaves the result screen as it was. « Continuer sans partager » gives it back.
+const challengeInvite=createChallengeInvite({document,
+ onAccept:()=>document.getElementById('successShare')?.click(),
+ onDecline:()=>document.getElementById('skyRevealNext')?.focus?.({preventScroll:true})});
+document.getElementById('skyReveal')?.addEventListener('lumen:celebration-end',()=>{
+ clearTimeout(challengeInviteTimer);
+ if(challengeInvitePending)challengeInviteTimer=setTimeout(maybeShowChallengeInvite,CHALLENGE_INVITE_DELAY_MS);
+});
 function dismissAccountOffer(){
  const box=document.getElementById("accountOptin");if(!box)return;
  box.hidden=true;
@@ -2861,7 +2913,7 @@ async function enableLumenPush(){
  }catch(e){console.warn("LUMEN push subscribe",e);localStorage.removeItem("lumenPushChoice");showRewardToast(t('push.enableFailed'))}
 }
 async function markLumenSeen(){if(localStorage.getItem("lumenPushChoice")!=="enabled")return;const sub=await currentPushSubscription();if(sub){await pushApi("subscribe",{subscription:sub.toJSON(),social_enabled:true});pushApi("seen",{endpoint:sub.endpoint})}}
-function maybeOfferPush(){if(solvedCount()<3||localStorage.getItem("lumenPushChoice"))return;if(!("Notification"in window)||Notification.permission==="denied")return;document.getElementById("pushOptin").hidden=false}
+function maybeOfferPush(){if(challengeInvite.open())return;if(solvedCount()<3||localStorage.getItem("lumenPushChoice"))return;if(!("Notification"in window)||Notification.permission==="denied")return;document.getElementById("pushOptin").hidden=false}
 async function disableLumenPush(){const sub=await currentPushSubscription();if(sub){await pushApi("unsubscribe",{endpoint:sub.endpoint});await sub.unsubscribe()}localStorage.setItem("lumenPushChoice","off");}
 
 
@@ -4784,7 +4836,7 @@ function renderCampaignBoardCopy(){
  }
  document.getElementById('difficulty').textContent=t('board.gridDifficulty',{size:n,difficulty});
 }
-function init(playReviewQuestId=null){document.getElementById('successRetry').textContent=t('board.retry');setLearningReplaySuccessMode(false);document.getElementById("successNew").textContent=t("board.nextQuest");updateLearningSuccessCTA();learningTip=null;learningTipSeen=new Set();learningStage="place";learningIntroStep=0;choose(playReviewQuestId);configureLearningMode();applyQuestRestrictions();maybeShowBadgeMilestone();maybeShowAutoCrossUnlock();maybeShowAutonomy();renderCampaignBoardCopy();state=Array.from({length:n},()=>Array(n).fill(0));hist=[];hi=null;proofs={};halfRewardShown=false;lastPlacedCount=0;hintStage=0;hintFocus=null;hiCells=[];const hintCard=document.getElementById("hintCard");if(hintCard)hintCard.hidden=true;celebrated=false;hintUsesThisGame=0;mistakesThisGame=0;verifyUsesThisGame=0;verifyPending=null;guidedDeferred=null;autoUsedThisGame=!!document.getElementById("autoCross")?.checked;render();if(board.children.length!==n*n){console.error("LUMEN board render invariant failed",{n,cells:board.children.length});render()}updateHintButton();updateVerifyButton();document.getElementById("verifyCard").hidden=true;hideSuccess();start=Date.now();msg.textContent="";drawLevels();victoryClockFreeze=null;clearInterval(timer);timer=setInterval(clock,100);
+function init(playReviewQuestId=null){clearChallengeInvite();document.getElementById('successRetry').textContent=t('board.retry');setLearningReplaySuccessMode(false);document.getElementById("successNew").textContent=t("board.nextQuest");updateLearningSuccessCTA();learningTip=null;learningTipSeen=new Set();learningStage="place";learningIntroStep=0;choose(playReviewQuestId);configureLearningMode();applyQuestRestrictions();maybeShowBadgeMilestone();maybeShowAutoCrossUnlock();maybeShowAutonomy();renderCampaignBoardCopy();state=Array.from({length:n},()=>Array(n).fill(0));hist=[];hi=null;proofs={};halfRewardShown=false;lastPlacedCount=0;hintStage=0;hintFocus=null;hiCells=[];const hintCard=document.getElementById("hintCard");if(hintCard)hintCard.hidden=true;celebrated=false;hintUsesThisGame=0;mistakesThisGame=0;verifyUsesThisGame=0;verifyPending=null;guidedDeferred=null;autoUsedThisGame=!!document.getElementById("autoCross")?.checked;render();if(board.children.length!==n*n){console.error("LUMEN board render invariant failed",{n,cells:board.children.length});render()}updateHintButton();updateVerifyButton();document.getElementById("verifyCard").hidden=true;hideSuccess();start=Date.now();msg.textContent="";drawLevels();victoryClockFreeze=null;clearInterval(timer);timer=setInterval(clock,100);
  const restored=attemptEngine.restore({...(socialChallenge?{challengeId:socialChallenge.challenge_id}:{}),questId:canonicalActiveQuest?.id??levelIndex+1,mode:attemptMode(),gridRevision:activeQuest()?.gridRevision??0,questResetRevision:lumenProgress.canonicalQuestState?.[activeQuest()?.id]?.resetRevision??0});
  if(restored&&Array.isArray(restored.board)&&restored.board.length===n){state=restored.board.map(row=>row.slice());render()}else {
   const qualifying=currentBadgeQualification();
@@ -5811,6 +5863,7 @@ async function celebrateCanonicalSuccess(){
  renderRecordResult(document.getElementById('successRecord'),committed.outcome?.priorPerformance??priorRecords,questPerformanceRecord(q,lumenProgress),referenceFacts,formatDuration,{reused:reusedVictory,t,quest:q});
  configureVictoryChallenge({priorPerformance:committed.outcome?.priorPerformance,run:confirmedRun,firstCompletion:committed.newlyCompleted,cooldownMs:questCooldownRemaining(q),
   snapshot:challengeSnapshot({quest:q,gridRevision:attemptEngine.snapshot()?.gridRevision??q.gridRevision??0,seconds:referenceSeconds,run:confirmedRun,assistanceUsed:referenceAssisted})});
+ noteChallengeInviteMoment(q,committed.newlyCompleted);
  const achievements=document.getElementById("successAchievement");if(achievements){achievements.hidden=false;renderSuccessAchievement()}
  const verifiedBadges=Object.fromEntries(['autonomy','speed','noError','mastery'].map(key=>[key,!!committed.profile.canonicalQuestState[q.id].badges?.[key]]));
  renderSuccessRewards(committed.newlyCompleted?reward.stars:0,{run:confirmedRun,badges:verifiedBadges,qualifying:confirmedRun.qualifying},priorBadges,questCooldownRemaining(q));
@@ -5999,6 +6052,7 @@ async function celebrateSuccess(){
  adventurePending=firstCompletion&&playedPack&&!canonicalCampaignComplete(lumenProgress)&&adventureQuests.length>0&&adventureQuests.every(q=>questIsCompleted(lumenProgress,q.id))?playedPack:null;
  endgamePending=firstCompletion&&canonicalCampaignComplete(lumenProgress);
  configureVictoryChallenge({priorPerformance,run:savedPerformance.run,firstCompletion,cooldownMs:questCooldownRemaining(canonicalQuestForLegacy(levelIndex)),snapshot:challengeSnapshot({questIndex:levelIndex,gridRevision:attemptEngine.snapshot()?.gridRevision??0,seconds:facts.seconds,run:savedPerformance.run,assistanceUsed:!!attemptEngine.snapshot()?.assistanceUsed})});
+ noteChallengeInviteMoment(celestialQuest,firstCompletion);
  if(dailyQualified&&!commanded)completeDaily();
  renderSuccessRewards(earnedThisRun,savedPerformance,priorBadges,questCooldownRemaining(canonicalQuestForLegacy(levelIndex)));renderSuccessAchievement();
  renderRecordResult(document.getElementById('successRecord'),priorPerformance,lumenProgress.performances[levelIndex],facts,formatDuration,{t});
@@ -7870,7 +7924,7 @@ function showSkyReveal(beforeEarned=null,checkpoint=null,canonical=null){
  }
 }
 function closeUnifiedSkyReveal(){
- clearWinStar();
+ clearWinStar();clearChallengeInvite();
  victoryPresentation.clear();
  victoryCelebration.clear();victoryFacts=null;
  celestialCelebration.clear();

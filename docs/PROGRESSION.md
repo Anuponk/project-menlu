@@ -94,6 +94,20 @@ gratuitement », « Continuer à jouer » and « J’ai déjà un compte »; a d
 in Mon ciel and under the guest's rankings. Closing or failing a signup goes back
 to the game.
 
+Challenge invitation (#1380). After the celebration, the result screen of two moments
+proposes « Et si tu défiais un ami ? »: the first complete constellation, then the first
+mastery at the first attempt on another grid once a constellation is complete. Rules:
+- each moment is used at most once, and the same grid never gets the invitation twice;
+- at most one invitation every seven days on the device (`lumenChallengeInviteV1`);
+- the invitation is only offered when « Défier » is offered for that run;
+- it is never shown during a quest, at start-up, over another dialog, or for a victory whose account invitation is due;
+- an occasion skipped for those reasons does not use up its moment.
+
+« Défier un ami » opens the existing journey on the grid just solved. « Continuer sans
+partager », Escape or a tap outside go back to the result. Cancelling the share leaves the
+result screen without reopening the invitation. No account is ever required, and there is
+no sponsorship or reward.
+
 Superseded by #1365: target decisions confirmed on 22 October 2026 for the continuation of #522:
 guest discovery covers the first six **visible** quests; an account is required
 to start a later quest, independently of its persistence key. Already completed
