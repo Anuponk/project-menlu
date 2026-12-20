@@ -1874,6 +1874,20 @@ files only: profile hydration, synchronization, entitlements and their waits
 The remaining cost of a pinned start is parsing and running the modules
 (6.6 MB of source), which this change does not reduce.
 
+Host refusal (#1374, iPhone report of 20/12/2026): the hosting filter (o2switch
+TigerProtect) can refuse a device with 503, 429 or 403 before the site answers,
+for instance during the burst of about 300 module requests of an unpinned start.
+Such a refusal is not a release. For a public asset, the worker answers it with
+the cached copy when there is one. For the public shell document, it answers with
+the cached `/`, and the client of that document then reads its modules
+cache-first, as under a pin, so the cached start runs one release. An error is
+still never cached, an uncached file keeps the refusal visible, a missing file
+(404) is never replaced by an old copy, and private documents keep the refusal.
+This narrows the October rule above (« HTTP refusals are returned ») to files the
+device does not hold. On the failure card, « Réparer » reloads without emptying
+the asset caches when the host answers 403, 429 or 5xx for the shell files: the
+cached copy is then what can still start the game.
+
 Worker activation retires only old `lumen-assets-*` caches and claims the client;
 the existing controller-change reload installs the new modules. It never clears
 localStorage, IndexedDB, attempts, receipts or pending operations. This addresses

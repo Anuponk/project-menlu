@@ -82,27 +82,41 @@ try {
   assert.equal(seen.signout, false, 'Never a sign-out on a start that failed');
   results.push({ step: 'refused module', detail: seen.detail });
 
-  // « Réparer » empties the asset caches only; the session and the progression stay.
+  // #1374: « Réparer » after a host refusal reloads without emptying the asset caches (the
+  // cached copy is what can still start the game). The session and the progression stay.
   await evaluate(`(async()=>{await (await caches.open('lumen-assets-v0')).put('/stale',new Response('old'));await (await caches.open('other-cache')).put('/kept',new Response('kept'));sessionStorage.setItem('beforeRepair','1')})()`, true);
   mode = 'ok';
   await evaluate(`document.getElementById('accountSwitchHoldRepair').click()`);
   await until(`!sessionStorage.getItem('beforeRepair')||performance.getEntriesByType('navigation')[0].type==='reload'&&!!window.lumenDiagnostics`, 'reload after repair');
   await until('!!window.lumenDiagnostics', 'shell started after repair');
-  const repaired = JSON.parse(await evaluate(`(async()=>JSON.stringify({caches:await caches.keys(),stale:!!(await caches.match('/stale')),session:!!localStorage.getItem(${JSON.stringify(SESSION)}),owner:localStorage.getItem('lumenCloudOwnerId'),progress:localStorage.getItem('lumenProgressV1')}))()`, true));
-  // The restarted shell registers its worker, which may already have opened the
-  // current cache again: what was stored before the repair is what must be gone.
-  assert.equal(repaired.caches.includes('lumen-assets-v0'), false, JSON.stringify(repaired.caches));
-  assert.equal(repaired.stale, false, 'No entry stored before the repair survives it');
-  assert.equal(repaired.caches.includes('other-cache'), true, 'Only LUMEN asset caches are removed');
-  assert.equal(repaired.session, true);
-  assert.equal(repaired.owner, 'synthetic-owner');
-  assert.equal(JSON.parse(repaired.progress).solved[0], 1);
+  const kept = JSON.parse(await evaluate(`(async()=>JSON.stringify({stale:!!(await caches.match('/stale')),session:!!localStorage.getItem(${JSON.stringify(SESSION)}),owner:localStorage.getItem('lumenCloudOwnerId'),progress:localStorage.getItem('lumenProgressV1')}))()`, true));
+  assert.equal(kept.stale, true, 'A host refusal never empties the asset caches');
+  assert.equal(kept.session, true);
+  assert.equal(kept.owner, 'synthetic-owner');
+  assert.equal(JSON.parse(kept.progress).solved[0], 1);
   seen = await card();
   assert.equal(seen.repair, false, 'A started shell shows no failure card: ' + JSON.stringify(seen));
-  assert.equal(seen.detail, '');
-  results.push({ step: 'repair', caches: repaired.caches });
+  results.push({ step: 'repair after a refusal', cachesKept: kept.stale });
 
-  // « Réessayer » reloads; once the host answers again, the game starts.
+  // #1374 (iPhone, 20/12): once the worker holds the shell, a module refused by the host
+  // is answered by its cached copy and the game starts instead of the failure card.
+  let cachedShell = false;
+  for (let i = 0; i < 300 && !cachedShell; i++) {
+    cachedShell = await evaluate(`(async()=>!!navigator.serviceWorker?.controller&&!!(await caches.match('/src/ui/game-screen.js')))()`, true).catch(() => false);
+    if (!cachedShell) await wait(100);
+  }
+  assert.equal(cachedShell, true, 'The worker controls the page and holds the shell');
+  await seed();
+  mode = 'refused';
+  await send('Page.navigate', { url: origin + '/' });
+  await until('!!window.lumenDiagnostics', 'shell started from the cache despite the refusal');
+  await wait(1500);
+  seen = await card();
+  assert.equal(seen.repair, false, 'A refusal answered by the cache shows no failure card: ' + JSON.stringify(seen));
+  results.push({ step: 'refused module answered by the cache' });
+
+  // « Réessayer » reloads; once the host answers again, the game starts (no worker here).
+  await evaluate(`(async()=>{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister();for(const k of await caches.keys())await caches.delete(k)})()`, true);
   await seed();
   mode = 'refused';
   await send('Page.navigate', { url: origin + '/' });
@@ -125,6 +139,24 @@ try {
   assert.match(seen.detail, /synthetic shell failure/);
   assert.match(seen.detail, /\/src\/main\.js/);
   results.push({ step: 'start error', detail: seen.detail });
+
+  // « Réparer » after a start error (not a host refusal) empties the LUMEN asset caches
+  // only; the session and the progression stay.
+  await evaluate(`(async()=>{await (await caches.open('lumen-assets-v0')).put('/stale',new Response('old'));await (await caches.open('other-cache')).put('/kept',new Response('kept'));sessionStorage.setItem('beforeRepair','1')})()`, true);
+  mode = 'ok';
+  await evaluate(`document.getElementById('accountSwitchHoldRepair').click()`);
+  await until(`!sessionStorage.getItem('beforeRepair')||performance.getEntriesByType('navigation')[0].type==='reload'&&!!window.lumenDiagnostics`, 'reload after repair');
+  await until('!!window.lumenDiagnostics', 'shell started after repair');
+  const repaired = JSON.parse(await evaluate(`(async()=>JSON.stringify({caches:await caches.keys(),stale:!!(await caches.match('/stale')),session:!!localStorage.getItem(${JSON.stringify(SESSION)}),owner:localStorage.getItem('lumenCloudOwnerId'),progress:localStorage.getItem('lumenProgressV1')}))()`, true));
+  // The restarted shell registers its worker, which may already have opened the
+  // current cache again: what was stored before the repair is what must be gone.
+  assert.equal(repaired.caches.includes('lumen-assets-v0'), false, JSON.stringify(repaired.caches));
+  assert.equal(repaired.stale, false, 'No entry stored before the repair survives it');
+  assert.equal(repaired.caches.includes('other-cache'), true, 'Only LUMEN asset caches are removed');
+  assert.equal(repaired.session, true);
+  assert.equal(repaired.owner, 'synthetic-owner');
+  assert.equal(JSON.parse(repaired.progress).solved[0], 1);
+  results.push({ step: 'repair', caches: repaired.caches });
 
   // 3. A guest (no session, no hold painted) is told too, in Spanish.
   mode = 'ok';

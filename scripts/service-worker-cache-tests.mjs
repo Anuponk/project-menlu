@@ -33,12 +33,22 @@ test('modules and content bypass both HTTP/resource caches and retain explicit o
  assert.equal(await (await f.fetchAsset('/src/main.js')).text(),'fresh');
  await assert.rejects(f.fetchAsset('/src/not-cached.js'),/offline/);
 });
-test('HTTP errors cannot overwrite a good asset or masquerade as successful content',async()=>{
+// #1374 (iPhone, 20/12): the hosting filter (o2switch TigerProtect) answers 503/429/403
+// before the site. Such a refusal is not a release: the cached copy starts the game. An
+// error is still never cached, nothing cached keeps the refusal visible, and a missing
+// file (404) is never replaced by an old copy.
+test('HTTP errors never overwrite a good asset; a host refusal is answered by the cached copy',async()=>{
  const f=fixture();await f.fetchAsset('/src/main.js');
- for(const status of [403,404,429,500]){
-  f.setNetwork(()=>new Response('refused',{status}));assert.equal((await f.fetchAsset('/src/main.js')).status,status);
+ for(const status of [403,429,500,503]){
+  f.setNetwork(()=>new Response('refused',{status}));
+  const response=await f.fetchAsset('/src/main.js');
+  assert.equal(response.status,200,status+': the cached copy answers');assert.equal(await response.text(),'fresh');
+  assert.equal(response.headers.get('Cache-Control'),'no-store');
+  assert.equal((await f.fetchAsset('/src/never-cached.js')).status,status,status+': nothing cached, the refusal stays visible');
  }
- f.setNetwork(()=>{throw Error('offline')});assert.equal(await (await f.fetchAsset('/src/main.js')).text(),'fresh');
+ f.setNetwork(()=>new Response('missing',{status:404}));
+ assert.equal((await f.fetchAsset('/src/main.js')).status,404,'a missing file is never replaced by an old copy');
+ f.setNetwork(()=>{throw Error('offline')});assert.equal(await (await f.fetchAsset('/src/main.js')).text(),'fresh','no error ever overwrote the good copy');
 });
 test('provider APIs, private routes and non-GET requests are not intercepted or cached',async()=>{
  const f=fixture();
@@ -80,7 +90,10 @@ test('a cold offline public navigation restores the shell without caching auth o
  await assert.rejects(f.fetchAsset('/?code=sensitive',{mode:'navigate'}),/offline/);
  await assert.rejects(f.fetchAsset('/private/',{mode:'navigate'}),/offline/);
  f.setNetwork(()=>new Response('refused',{status:503}));
- assert.equal((await f.fetchAsset('/',{mode:'navigate'})).status,503,'HTTP refusals are not disguised as offline success');
+ // #1374: a host refusal of the public document starts the cached shell; it is never
+ // cached itself, and a private URL keeps the refusal.
+ assert.equal(await (await f.fetchAsset('/',{mode:'navigate'})).text(),'fresh','a host refusal starts the cached shell');
+ assert.equal((await f.fetchAsset('/private/',{mode:'navigate'})).status,503,'a private URL keeps the refusal');
  assert.equal(f.stores.get(currentCache).size,1);
 });
 
@@ -305,6 +318,19 @@ test('a pinned release starts from the cache without fetching the document or it
  assert.equal(await (await f.open('/src/main.js')).text(),'must-not-be-read');
  // Those network-first reads never replace a file of the pinned release.
  assert.equal(await (await f.open('/src/main.js',{client:'second'})).text(),'release-1');
+});
+// #1374: a refused document starts the cached shell, and that start reads its whole
+// module graph from the cache (one release), like a pinned start. Private URLs never do.
+test('a host refusal of the document starts the cached shell and its cached modules',async()=>{
+ const f=pinFixture();
+ await f.open('/',{mode:'navigate',client:'a'});await f.open('/src/main.js',{client:'a'});
+ f.setNetwork(()=>new Response('<html>TigerProtect</html>',{status:503}));
+ const document=await f.open('/',{mode:'navigate',client:'b'});
+ assert.equal(document.status,200);assert.match(await document.text(),/abcdef1/);
+ const before=f.calls.length;
+ assert.equal(await (await f.open('/src/main.js',{client:'b'})).text(),'release-1');
+ assert.equal(f.calls.length,before,'the cached start reads its modules from the cache');
+ assert.equal((await f.open('/?code=sensitive',{mode:'navigate',client:'c'})).status,503,'a private URL never falls back');
 });
 test('a pinned release still opens offline and survives an unreachable release check',async()=>{
  const f=pinFixture();await f.open('/',{mode:'navigate',client:'a'});await f.pin();

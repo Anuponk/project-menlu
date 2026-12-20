@@ -105,6 +105,10 @@ async function pinRelease(build){
  await cache.put(RELEASE_PIN,new Response(JSON.stringify({sha})));
  pinRead=null;
 }
+// #1374: the hosting filter (o2switch TigerProtect) can refuse a device with 503, 429 or
+// 403 before the site answers. A refusal is not a release: a cached copy answers instead
+// of the error. A missing file (404) is never replaced by an old copy.
+function hostRefusal(response){return response.status===403||response.status===429||response.status>=500}
 function withoutHttpCache(response){
  const headers=new Headers(response.headers);headers.set('Cache-Control','no-store');
  return new Response(response.body,{status:response.status,statusText:response.statusText,headers});
@@ -196,6 +200,11 @@ self.addEventListener("fetch",e=>{
      const copy=response.clone();
      e.waitUntil(caches.open(CACHE).then(cache=>cache.put(e.request,copy)).catch(()=>{}));
     }
+    if((publicShell||appView)&&hostRefusal(response)){
+     const cached=await caches.open(CACHE).then(cache=>cache.match(new URL('/',self.location.origin).href)).catch(()=>undefined);
+     // The cached document runs with its cached modules: one release, as under a pin.
+     if(cached){if(e.resultingClientId)pinnedClients.add(e.resultingClientId);return withoutHttpCache(cached)}
+    }
     return response;
    }catch(error){
     if(publicShell){const cached=await caches.open(CACHE).then(cache=>cache.match(e.request)).catch(()=>undefined);if(cached)return withoutHttpCache(cached)}
@@ -228,6 +237,10 @@ self.addEventListener("fetch",e=>{
     // missing file to it, never replace one with a copy from another release.
     e.waitUntil(caches.open(CACHE).then(async cache=>{if(!(await readPin()&&await cache.match(e.request)))await cache.put(e.request,copy)}).catch(()=>{}));
     return fresh;
+   }
+   if(hostRefusal(response)){
+    const cached=await caches.open(CACHE).then(cache=>cache.match(e.request)).catch(()=>undefined);
+    if(cached)return withoutHttpCache(cached);
    }
    return response;
   }catch(error){
