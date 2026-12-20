@@ -15,13 +15,24 @@ export function consumeInstallRequest(win){
 
 export function isIosDevice(userAgent){return /iphone|ipad|ipod/i.test(String(userAgent||''))}
 
-export const PLAY_STORE_URL='https://play.google.com/store/apps/details?id=com.nopuna.lumen';
+const PLAY_PACKAGE='com.nopuna.lumen';
+export const PLAY_STORE_URL='https://play.google.com/store/apps/details?id='+PLAY_PACKAGE;
 
 export function installationChannel(win){
  const {userAgent,userAgentData,maxTouchPoints,standalone}=win.navigator;
- if(standalone||win.matchMedia('(display-mode: standalone)').matches||
-    win.document.referrer.startsWith('android-app://'))return 'installed';
- if(userAgentData?.platform==='Android'||/Android/i.test(userAgent))return 'play';
+ const android=userAgentData?.platform==='Android'||/Android/i.test(userAgent);
+ const independent=standalone||win.matchMedia('(display-mode: standalone)').matches;
+ const referrer=win.document.referrer;
+ const appOrigin='android-app://'+PLAY_PACKAGE;
+ if(win.LUMEN_NATIVE_APP===true||referrer===appOrigin||referrer.startsWith(appOrigin+'/'))return 'installed';
+ if(android){
+  if(!independent&&!win.matchMedia('(display-mode: fullscreen)').matches&&
+     !win.matchMedia('(display-mode: minimal-ui)').matches)return 'play';
+  // The Android wrapper remembers its launch when navigating within Lumen.
+  try{if(win.sessionStorage?.getItem('lumenAndroidAppV1')==='1')return 'installed'}catch{}
+  return 'android-pwa';
+ }
+ if(independent)return 'installed';
  if(isIosDevice(userAgent)||(/Macintosh/i.test(userAgent)&&maxTouchPoints>1))return 'safari';
  return 'web';
 }

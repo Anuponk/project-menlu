@@ -2588,7 +2588,7 @@ function closeInstallOffers(){
  document.getElementById("installOptin")?.setAttribute("hidden","");
  playInvitation.clear();
 }
-window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();if(playInstall||lumenInstallChannel==="installed")return;lumenInstallPrompt=e;if(lumenInstallRequestShown&&!document.getElementById("installOptin")?.hidden)applyRequestedInstallCopy()});
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();if(playInstall||lumenInstallChannel==="installed"||lumenInstallChannel==="android-pwa")return;lumenInstallPrompt=e;if(lumenInstallRequestShown&&!document.getElementById("installOptin")?.hidden)applyRequestedInstallCopy()});
 window.addEventListener("appinstalled",()=>{localStorage.setItem(qaKey("lumenInstalled"),"1");localStorage.removeItem(qaKey("lumenInstallLater"));document.getElementById("installOptin")?.setAttribute("hidden","");trackLumenEvent("pwa_installed")});
 function applyRequestedInstallCopy(){
  const copy=document.getElementById("installOptinCopy"),btn=document.getElementById("installEnable");

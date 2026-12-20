@@ -87,8 +87,9 @@ try{
   window.matchMedia=query=>query==='(display-mode: standalone)'?{matches:true}:originalMatchMedia(query);
  `});
  await openDiscovery();
- assert.equal(await evaluate('getComputedStyle(document.querySelector(".hero .install")).display'),'none');
- assert.equal(await evaluate('document.querySelector(".hero .cta a").getAttribute("href")'),'/');
+ assert.deepEqual(await evaluate(links),[['Jouer sur le web','/'],['Installer depuis Google Play',playUrl]]);
+ assert.equal(await evaluate('document.querySelector(".hero .cta a").classList.contains("play")'),true,'Playing remains primary in the Android PWA');
+ assert.equal(await evaluate('document.querySelector(".google-play-badge img").naturalWidth'),646,'The badge loads inside the Android PWA');
  await evaluate('localStorage.setItem("fixturePwaData","preserved")');
  await navigateAndWait({send,evaluate},'Page.navigate',{url:androidRequest.href});
  await sleep(1500);
@@ -96,11 +97,15 @@ try{
  assert.equal(await evaluate('localStorage.getItem("fixturePwaData")'),'preserved');
  await evaluate('localStorage.removeItem("fixturePwaData")');
  await send('Page.removeScriptToEvaluateOnNewDocument',{identifier:androidPwa.identifier});
+ const androidApp=await send('Page.addScriptToEvaluateOnNewDocument',{source:"Object.defineProperty(document,'referrer',{get:()=> 'android-app://com.nopuna.lumen/'});"});
+ await openDiscovery();
+ assert.equal(await evaluate('document.querySelector(".hero .install").hidden'),true,'The Play app does not promote its own installation');
+ await send('Page.removeScriptToEvaluateOnNewDocument',{identifier:androidApp.identifier});
  await send('Emulation.setUserAgentOverride',{userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1'});
  await openDiscovery();
  assert.equal(await evaluate('document.querySelector(".hero .install a").getAttribute("href")'),'/?install=1');
  await send('Emulation.setUserAgentOverride',{userAgent:''});
- results.push('Android standalone keeps web access; iPhone keeps the manual installation entry');
+ results.push('Android PWA keeps Web primary and loads the Play badge; the Play app hides installation; iPhone keeps the manual entry');
  const fixture=await send('Page.addScriptToEvaluateOnNewDocument',{source:`localStorage.clear();localStorage.setItem('lumenSound','off')`});
  const url=new URL(base);url.searchParams.set('install','1');
  await navigateAndWait({send,evaluate},'Page.navigate',{url:url.href});
