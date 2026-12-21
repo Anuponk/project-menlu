@@ -202,6 +202,10 @@ Correctif (app Android **1.0.9** et web) :
   notifications ». Si Android autorise Lumen mais que Chrome répond encore
   `denied` (copie antérieure à 1.0.9), le panneau demande de redémarrer le
   téléphone une fois (`daily.pushRestartPhone`).
+- Depuis le 21 décembre 2026, l'écran Notifications V2 nomme ce redémarrage dès
+  qu'il affiche `denied` dans l'app (`notif.phoneStale`), sans attendre un aller-retour
+  dans les réglages. La page ne sait pas lire l'interrupteur Android : le texte reste
+  donc conditionnel (« Si Android autorise déjà Lumen… »).
 
 Limites : sous Android 12 et avant, Chrome lit l'état par un autre appel que l'app
 ne modifie pas ; ce cas reste celui d'ABH. Un joueur déjà figé avant 1.0.9 le reste

@@ -1061,7 +1061,8 @@ one confirmed score, the original receipt and an unchanged player snapshot.
 
 #1388: run `scripts/fixtures/adventure-podium-1388.sql` in the canonical ledger
 fixture for 1→2, 2→3, 3→4+, a direct multi-place drop, no duplicate and a new
-drop after recovery. The browser settings suite exercises the account opt-in,
+drop after recovery, then `adventure-podium-default-on-1388.sql` for the default on,
+a kept refusal and no alert for a guest. The browser settings suite exercises the default,
 no phone permission prompt, both bell wordings, and the exact adventure ranking.
 No chapter board, background push, or message to a real player is tested.
 

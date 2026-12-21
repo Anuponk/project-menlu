@@ -268,8 +268,11 @@ importés (migration `ranking_reset_proven_records_974`, 171 records mesurés su
 
 ### Alerte de recul depuis le podium d’une aventure (#1388)
 
-Dans **Mon espace → Préférences → Notifications**, le joueur peut activer
-« Recul au classement ». Elle est désactivée par défaut. La cloche ouvre le
+Dans **Mon espace → Préférences → Notifications → Dans la cloche**, « Recul au
+classement » est **activée par défaut** pour tout compte Lumen (décision du
+propriétaire, 21/12/2026, migration `20261222120000` ; désactivée par défaut
+auparavant). Seul un refus est enregistré. Rien n'est créé pour un invité, qui ne
+peut pas lire la cloche. La cloche ouvre le
 classement général de l’aventure concernée. Les ex æquo conservent leur vrai
 rang, pas la case visuelle du podium. On alerte à chaque baisse depuis les
 places 1 à 3 : y compris 1 → 2 ou 1 → 3, et toutes les sorties. Une baisse ne
@@ -279,7 +282,9 @@ administratifs ne génèrent pas d’alertes. Aucun historique n’est envoyé.
 Le calcul réutilise la mise à jour existante et son verrou par aventure ;
 aucun cron ni nouvelle boucle de polling. Retour d’au plus 20 alertes sur
 30 jours, visibles au seul compte destinataire. Désactiver supprime les
-alertes de ce type. La désactivation n’a aucun effet sur le classement.
+alertes de ce type. Coût (Free-first) : une lecture indexée du top 3 par victoire
+classée confirmée ; côté client, les relectures passives de la cloche partagent une
+réponse pendant 5 minutes, et l'ouverture de la cloche relit. La désactivation n’a aucun effet sur le classement.
 
 Le classement général par chapitre n’existe pas côté serveur ou dans l’UI.
 Ce lot ne définit pas de règle de score par chapitre et n’ajoute ni notification

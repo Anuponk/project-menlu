@@ -73,6 +73,7 @@ export default Object.freeze({
   'notif.phoneAllow': "Recordatorio activado. Permite las notificaciones en {device}.",
   'notif.phoneBlocked': "Recordatorio activado, pero las notificaciones están bloqueadas en {device}.",
   'notif.phoneBlockedOff': "Las notificaciones están bloqueadas en {device}.",
+  'notif.phoneStale': "Notificaciones bloqueadas en {device}. Si Android ya permite Lumen, reinicia el teléfono una vez: Chrome conserva un ajuste antiguo.",
   'notif.phoneMissing': "Recordatorio activado, pero aún no llega a {device}.",
   'notif.phoneRepair': "Recordatorio activado, pero hay que restablecer el registro de {device}.",
   'notif.phoneEnrol': "Recibirlo en {device}",

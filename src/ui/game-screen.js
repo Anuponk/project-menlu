@@ -8510,7 +8510,7 @@ const adventurePodium=createAdventurePodiumClient({win:window,
 const podiumAdventure=id=>CONTENT_PACKS.find(pack=>pack.id===id);
 const socialNotifications=createSocialNotifications({t,getOwner:()=>lumenUser?.id||null,
  fetchFriends:()=>friendsClient.list(),fetchInbox:()=>friendsClient.inbox(),fetchSent:()=>challengeClient.sent(),
- fetchPodium:async()=>(await adventurePodium.read())?.events||[],
+ fetchPodium:({force})=>adventurePodium.events(force),
  adventureName:id=>{const pack=podiumAdventure(id);return pack?adventureDisplayName(pack,t):null},
  questLabel:row=>challengeQuestLabel(row),onChange:()=>{socialHub?.refresh();if(v2Shell.active())v2Shell.render()},
  // #1101: V2 only — consulted or swiped notifications leave the active list and the bell.

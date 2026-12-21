@@ -72,6 +72,7 @@ export default Object.freeze({
   'notif.phoneAllow': "Rappel activé. Autorise les notifications sur {device}.",
   'notif.phoneBlocked': "Rappel activé, mais les notifications sont bloquées sur {device}.",
   'notif.phoneBlockedOff': "Les notifications sont bloquées sur {device}.",
+  'notif.phoneStale': "Notifications bloquées sur {device}. Si Android autorise déjà Lumen, redémarre ton téléphone une fois : Chrome garde un ancien réglage.",
   'notif.phoneMissing': "Rappel activé, mais pas encore reçu sur {device}.",
   'notif.phoneRepair': "Rappel activé, mais l’inscription de {device} est à rétablir.",
   'notif.phoneEnrol': "Recevoir sur {device}",
