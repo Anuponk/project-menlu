@@ -61,3 +61,13 @@ test('versions: latest Web per observation time, Android only from the native ch
   assert.equal(h.web.version, '1.11.1+791 abcdef0', 'a PC session updates Web only');
   assert.deepEqual(h.android, { version: '1.0.1+2', at: '2026-11-23T20:00:00.000Z' }, 'a PC session never erases Android; malformed values ignored');
 });
+
+test('#1392 a storage reason says what fills the space when the device sent it', () => {
+  const detail = { c: { progress: 1024, backups: 7296, logs: 64 }, f: { CloudReconcileLocal: [2, 1664] } };
+  assert.equal(playerHealth({ devices: [device({ storage_ratio: 85, storage_detail: detail })] }, { now }).reasons[0],
+    'Stockage local presque plein (85 %) · copies de sauvegarde 7,1 Mo, progression 1 Mo');
+  assert.equal(playerHealth({ devices: [device({ storage_error: 'quota', storage_detail: { c: { pending: 320 } } })] }, { now }).reasons[0],
+    'Stockage local saturé · opérations en attente 320 Ko');
+  assert.equal(playerHealth({ devices: [device({ storage_ratio: 85 })] }, { now }).reasons[0], 'Stockage local presque plein (85 %)', 'older devices unchanged');
+  assert.equal(playerHealth({ devices: [device({ storage_ratio: 85, storage_detail: { c: { secret: 99999 } } })] }, { now }).reasons[0], 'Stockage local presque plein (85 %)');
+});
