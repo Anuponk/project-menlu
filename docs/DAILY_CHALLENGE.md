@@ -336,8 +336,20 @@ Il préfère une semaine clôturée et acquitte les jours inclus pour éviter un
 suite de fenêtres au retour d'une absence. Le filigrane appartient au compte,
 indépendamment des appareils. Un résultat reçu pendant que le joueur commence
 une quête attend le retour à un ciel inactif dans la même session. Un changement
-de compte invalide la réponse. Une perte de réponse après l'acquittement serveur
-peut empêcher l'affichage automatique, mais les résultats restent consultables.
+de compte invalide la réponse.
+
+Depuis #1393, l'application lit le bilan dû sans le consommer
+(`lumen_daily_recap_peek`). Elle l'acquitte une fois le bilan affiché, ou refusé
+par l'écran (bilans du jour en V2, #1151), via `lumen_daily_recap_seen(kind, day)`.
+L'acquittement ne marque que le bilan encore dû, du même type et du même jour : il
+ne saute ni n'efface jamais un autre bilan. Une réponse perdue (page rechargée,
+délai dépassé, changement de session) ne coûte donc qu'une nouvelle lecture, au plus
+trois par compte, appareil et jour, sans minuterie. Un acquittement perdu peut faire
+revenir le même bilan une fois de plus, jamais le faire disparaître sans affichage.
+`lumen_daily_recap` garde son contrat historique (choisir et marquer vu d'un seul
+geste) pour les applications déjà installées ; le client y revient si le serveur ne
+connaît pas encore la lecture (PGRST202). Les trois fonctions partagent
+`lumen_commands.daily_recap_next`, privée.
 
 Le client tente une lecture au maximum par compte et jour de Paris dans chaque
 session, uniquement en ligne, visible, avec profil vérifié et Mon ciel ouvert,
@@ -657,8 +669,10 @@ Référence : #1101, commentaire 7288338596, et maquettes validées « Ma semain
   défi » ; un compte gratuit voit « Rattrapable avec Premium » et « Découvrir
   Premium » (offre existante). Le titre de la période est court (« 7–13 déc. »)
   et les flèches sont des boutons carrés.
-- **Pop-up de clôture** : `lumen_daily_recap` renvoie `week_closure` une seule fois
-  par compte (`daily_recap_seen.closure_monday`, tous appareils). Il porte sur la
+- **Pop-up de clôture** : le serveur propose `week_closure` jusqu'à ce qu'un
+  appareil l'ait affiché, puis plus jamais pour ce compte
+  (`daily_recap_seen.closure_monday`, tous appareils ; acquitté après affichage
+  depuis #1393). Il porte sur la
   dernière semaine au chrono close où le joueur a terminé un défi. Il remplace le
   bilan à points de cette semaine et des jours inclus. Le pop-up présente le podium
   figé (temps cumulés), le rang personnel si le joueur est classé, une croix et un

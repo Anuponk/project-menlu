@@ -45,7 +45,9 @@ const server = `(()=>{
     if(args.p_day===day)return {data:{day,final:false,closes_at,my_run:s.started===day?{day,status:'started'}:null,general:{participants:9,top,me:null},friends},error:null};
     return {data:{day:args.p_day,final:true,my_run:{day:args.p_day,status:'completed',score:61},general:{participants:31,top,me:{rank:8,score:61}},friends},error:null};
    }
-   if(name==='lumen_daily_recap'&&s.closure){s.closure=false;
+   // #1393: read until the page acknowledges it, once displayed.
+   if(name==='lumen_daily_recap_seen'){s.closure=false;return {data:true,error:null}}
+   if(name==='lumen_daily_recap_peek'&&s.closure){
     return {data:{kind:'week_closure',day,board:{final:true,monday:'2026-12-07',participants:31,top:[{rank:1,nickname:'Nébula',score:465}],me:{rank:8,score:520}}},error:null}}
    if(name==='lumen_daily_push_v1')return {data:{version:1,available:false,dailyEnabled:false,deviceRegistered:false},error:null};
    return {data:null,error:null};

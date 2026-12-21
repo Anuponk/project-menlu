@@ -1155,6 +1155,11 @@ and old-account responses. The daily browser journey exercises the recap dialog
 in FR/EN/ES on a narrow viewport, with keyboard focus and an explicit board link.
 Physical multi-device acceptance, real week closure and migration deployment
 remain separate from these simulated browser and isolated database tests.
+Since #1393, `scripts/fixtures/daily-recap-ack-1393.sql` checks that reading the
+recap due marks nothing, that only the recap still due (same kind and day) is
+acknowledged, and that the historical claim is unchanged. `daily-recaps-tests.mjs`
+checks that a failed or dropped read acknowledges nothing and is retried a bounded
+number of times, and that a recap is acknowledged only once displayed (or refused).
 
 Critical alert tests run the production migration against disposable PostgreSQL and simulate interrupted transport, replayed observations, one affected account and unauthorized acknowledgements. The public probe test also rejects maintenance HTML with HTTP 200.
 

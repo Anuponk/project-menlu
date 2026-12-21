@@ -3405,3 +3405,15 @@ choice: a missing row means on, and only a player's own change writes a row. A
 guest is excluded because the bell endpoint refuses guests. An alert written by
 a victory concurrent with a refusal stays hidden and is dropped if the player
 turns the setting on again. The choice is never stored or merged on the device.
+
+### Daily recap acknowledged after display (#1393)
+
+Migration `20261222140000_daily_recap_ack_1393.sql` (additive, no table, no data
+change) splits the once-per-account recap claim of #1015 / #1101 in two:
+`lumen_daily_recap_peek()` returns the recap due without writing
+`daily_recap_seen`, and `lumen_daily_recap_seen(kind, day)` writes it only when
+that very recap is still due. Both are `security definer`, executable by
+`authenticated` only, and share the private `lumen_commands.daily_recap_next`.
+`lumen_daily_recap()` keeps its historical claim for installed applications. The
+watermark is the same row; the weekly push (#1035) keeps reading it, so a closure
+read but never displayed still counts as unseen.

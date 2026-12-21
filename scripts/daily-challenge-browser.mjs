@@ -82,8 +82,9 @@ function fixture({signedIn,enabled=true,done=false,preview=false,run=null,beginR
     if(name==='lumen_get_engagement')return {data:[{rewarded_days:{}}]};
     if(name==='lumen_cas_profile'){storedProfile=structuredClone(args.p_payload);return {data:true}};
     if(name==='lumen_canonical_command_version'||name==='lumen_legacy_command_version')return {error:{code:'PGRST202'},status:404};
-    // #1151: the server claims one recap per account; it answers once, then nothing.
-    if(name==='lumen_daily_recap'){if(window.__recapServed)return {data:null};window.__recapServed=true;return {data:${JSON.stringify(recap)}}}
+    // #1151, #1393: one recap per account, read until the page acknowledges it.
+    if(name==='lumen_daily_recap_peek')return {data:window.__recapServed?null:${JSON.stringify(recap)}};
+    if(name==='lumen_daily_recap_seen'){(window.__recapSeen??=[]).push(args);window.__recapServed=true;return {data:true}}
     if(name==='lumen_play_invitation_event'){(window.__playInviteEvents??=[]).push(args.p_action);return {data:{recorded:true}}}
     if(name==='lumen_play_invitation'){(window.__playInviteCalls??=[]).push(args);return {data:{invite:window.__playInvite===true&&!args.p_native,since:'s1'}}}
     return {data:[]};
@@ -606,7 +607,7 @@ export async function verifyChallengesSingleInterface({send,evaluate},url){
  await send('Network.enable');await send('Network.setBlockedURLs',{urls:['*supabase*']});
  const part={participants:3,top:[{rank:1,nickname:'Ana',score:95,mine:false},{rank:2,nickname:'Moi',score:120,mine:true}],me:{rank:2,score:120}};
  const arrived=async()=>{await until(evaluate,"!!window.lumenDiagnostics?.uxArrived?.()&&document.getElementById('mapModal').hidden===false",'Mon ciel');};
- const recapRead=()=>until(evaluate,"(window.__dailyCalls||[]).some(c=>c.name==='lumen_daily_recap')",'recap read');
+ const recapRead=()=>until(evaluate,"(window.__dailyCalls||[]).some(c=>c.name==='lumen_daily_recap_peek')",'recap read');
  const results=[];
  // 1. A day (or week) board recap during the week: read once, never shown in V2.
  for(const kind of ['day','week']){
@@ -657,7 +658,7 @@ export async function verifyPlayInvitation({send,evaluate},url){
   await open({send,evaluate},url,{signedIn:true,enabled:true,done:true},{daily:false,width,height});
   await send('Page.removeScriptToEvaluateOnNewDocument',{identifier});
   await until(evaluate,"!!window.lumenDiagnostics?.uxArrived?.()&&document.getElementById('mapModal').hidden===false",'Mon ciel');
-  await until(evaluate,"(window.__dailyCalls||[]).some(c=>c.name==='lumen_daily_recap')",'verified profile');
+  await until(evaluate,"(window.__dailyCalls||[]).some(c=>c.name==='lumen_daily_recap_peek')",'verified profile');
   await sleep(500);
  };
  const invitation=()=>evaluate(`(()=>{const r=document.getElementById('playInvitation');if(!r)return null;

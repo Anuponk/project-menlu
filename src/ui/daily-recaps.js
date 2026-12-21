@@ -51,10 +51,16 @@ export function createWeekClosure(document,recap,{t,locale,formatDuration,onClos
   return {root,focus:()=>play.focus({preventScroll:true})};
 }
 
-// The server claims one latest recap per account. Keep a received recap until
-// the player returns to an idle sky, including when a request finishes late.
-export function setupDailyRecaps({document,context,read,t,locale,formatDuration,openBoard,celebrate,ownerChanged,playDaily=()=>{},accept=()=>true,onClosed=()=>{}}) {
-  let scope=null,attempted=null,busy=false,pending=null,overlay=null,opener=null;
+// One latest recap per account. Keep a received recap until the player returns to
+// an idle sky, including when a request finishes late.
+// #1393: read() no longer consumes it; seen(recap) acknowledges it once displayed,
+// or refused by the screen. A lost answer, a reload or a changed session only costs
+// another read (at most READ_ATTEMPTS per account and day), never the recap itself.
+export const READ_ATTEMPTS=3;
+export function setupDailyRecaps({document,context,read,seen=async()=>{},t,locale,formatDuration,openBoard,celebrate,ownerChanged,playDaily=()=>{},accept=()=>true,onClosed=()=>{}}) {
+  let scope=null,attempted=null,failures={key:null,count:0},busy=false,pending=null,overlay=null,opener=null;
+  // Acknowledged at most once; a failure only means the recap may come back later.
+  const acknowledge=recap=>{try{Promise.resolve(seen(recap)).catch(()=>{})}catch{}};
   const close=()=>{
     const was=!!overlay;
     overlay?.remove();overlay=null;
@@ -64,7 +70,8 @@ export function setupDailyRecaps({document,context,read,t,locale,formatDuration,
   function show(recap) {
     if(recap.kind==='week_closure'){
       const closure=createWeekClosure(document,recap,{t,locale,formatDuration,onClose:close,onPlay:playDaily});
-      opener=document.activeElement;overlay=closure.root;document.body.append(closure.root);closure.focus();celebrate?.();
+      opener=document.activeElement;overlay=closure.root;document.body.append(closure.root);closure.focus();
+      acknowledge(recap);celebrate?.();
       return;
     }
     const weekly=recap.kind==='week',board=recap.board;
@@ -104,11 +111,11 @@ export function setupDailyRecaps({document,context,read,t,locale,formatDuration,
     });
     opener=document.activeElement;overlay=card;render('general');
     document.body.append(card);card.querySelector('[data-action="close"]').focus({preventScroll:true});
-    celebrate?.();
+    acknowledge(recap);celebrate?.();
   }
   function sync(c=context()) {
     if(scope?.owner!==c.owner||scope?.client!==c.client){
-      close();scope={owner:c.owner,client:c.client};attempted=null;pending=null;busy=false;
+      close();scope={owner:c.owner,client:c.client};attempted=null;failures={key:null,count:0};pending=null;busy=false;
       ownerChanged?.();
     }
   }
@@ -125,11 +132,14 @@ export function setupDailyRecaps({document,context,read,t,locale,formatDuration,
       if(scope!==requestScope)return;
       const latest=context();
       if(latest.owner!==c.owner||latest.client!==c.client)return;
-      if(!recap||!['day','week','week_closure'].includes(recap.kind)||!recap.board?.final||!accept(recap))return;
+      if(!recap||!['day','week','week_closure'].includes(recap.kind)||!recap.board?.final)return;
+      // Refused by this screen (#1151): consumed silently, as before.
+      if(!accept(recap)){acknowledge(recap);return}
       if(latest.safe)show(recap);else pending=recap;
     } catch {
-      // Keep the once-per-account/day bound while an older server is deployed.
-      // A transport retry never blocks a quest or introduces polling.
+      // Nothing was consumed: a later event (Mon ciel, foreground) may read again,
+      // a few times per account and day. Never a timer, never polling.
+      if(scope===requestScope){if(failures.key!==key)failures={key,count:0};if(++failures.count<READ_ATTEMPTS)attempted=null}
     } finally {if(scope===requestScope)busy=false}
   }
   return {wake,sync};
