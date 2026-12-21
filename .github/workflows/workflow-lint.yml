@@ -1,0 +1,46 @@
+name: Workflow syntax lint
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/*.yml'
+      - '.github/workflows/*.yaml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: workflow-lint-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  actionlint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: Install actionlint v1.7.12
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd "$RUNNER_TEMP"
+          gh release download v1.7.12 --repo rhysd/actionlint --pattern actionlint_1.7.12_linux_amd64.tar.gz
+          gh attestation verify actionlint_1.7.12_linux_amd64.tar.gz --repo rhysd/actionlint
+          tar -xzf actionlint_1.7.12_linux_amd64.tar.gz actionlint
+          ./actionlint -version
+
+      - name: Validate changed workflows
+        shell: bash
+        run: |
+          # HEAD is the pull request's test merge commit; compare with its base parent.
+          git diff --name-only --diff-filter=ACMR -z HEAD^1 HEAD -- '.github/workflows/*.yml' '.github/workflows/*.yaml' > "$RUNNER_TEMP/changed-workflows"
+          mapfile -d '' -t workflows < "$RUNNER_TEMP/changed-workflows"
+          if (( ${#workflows[@]} > 0 )); then
+            "$RUNNER_TEMP/actionlint" -color -shellcheck= -pyflakes= "${workflows[@]}"
+          else
+            echo "No added or modified workflow files."
+          fi
