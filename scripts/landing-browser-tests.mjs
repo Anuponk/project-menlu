@@ -68,18 +68,28 @@ try{
   const checks=await evaluate(`(()=>{
     const cell=(r,c)=>document.querySelector('.quest-cell[data-row="'+r+'"][data-col="'+c+'"]');
     const storage=JSON.stringify([Object.keys(localStorage),Object.keys(sessionStorage)]);
-    const c=cell(0,0);c.click();const mark=c.dataset.value==='1';c.click();const guardian=c.dataset.value==='2';
-    document.querySelector('#quest-undo').click();const undo=c.dataset.value==='1';
-    document.querySelector('#quest-reset').click();
+    const board=document.querySelector('#quest-board');
+    const boxes=()=>JSON.stringify([board,...board.querySelectorAll('.quest-cell')].map(e=>{
+     const {x,y,width,height}=e.getBoundingClientRect(),origin=board.getBoundingClientRect();
+     return [x-origin.x,y-origin.y,width,height]
+    }));
+    const emptyBoxes=boxes(),layout=[];
+    const c=cell(0,0);c.click();const mark=c.dataset.value==='1';layout.push(boxes()===emptyBoxes);
+    c.click();const guardian=c.dataset.value==='2';layout.push(boxes()===emptyBoxes);
+    document.querySelector('#quest-undo').click();const undo=c.dataset.value==='1';layout.push(boxes()===emptyBoxes);
+    document.querySelector('#quest-reset').click();layout.push(boxes()===emptyBoxes);
     document.querySelector('#quest-hint').click();const hint=!!document.querySelector('.quest-cell[data-hint="true"]');
-    for(const [r,x] of ${JSON.stringify(firstQuest.sol.map((c,r)=>[r,c]))}){cell(r,x).click();cell(r,x).click()}
+    for(const [r,x] of ${JSON.stringify(firstQuest.sol.map((c,r)=>[r,c]))}){
+     cell(r,x).click();layout.push(boxes()===emptyBoxes);
+     cell(r,x).click();layout.push(boxes()===emptyBoxes)
+    }
     const cta=[...document.querySelectorAll('[data-lumen-platform]')].filter(e=>!e.hidden&&e.getClientRects().length);
-    return {mark,guardian,undo,hint,solved:document.querySelector('.real-quest').dataset.solved,
+    return {mark,guardian,undo,hint,stableLayout:layout.every(Boolean),solved:document.querySelector('.real-quest').dataset.solved,
      count:document.querySelector('.count').textContent,channels:cta.map(e=>e.dataset.lumenPlatform),
      aboveFold:cta[0].getBoundingClientRect().bottom<=innerHeight,
      unchanged:storage===JSON.stringify([Object.keys(localStorage),Object.keys(sessionStorage)])}
   })()`);
-  assert.deepEqual(checks,{mark:true,guardian:true,undo:true,hint:true,solved:'true',count:'5 / 5',channels:[destination],aboveFold:true,unchanged:true},label);
+  assert.deepEqual(checks,{mark:true,guardian:true,undo:true,hint:true,stableLayout:true,solved:'true',count:'5 / 5',channels:[destination],aboveFold:true,unchanged:true},label);
  }
  await send('Emulation.setUserAgentOverride',{userAgent:originalUA});
  assert.deepEqual(errors,[]);
