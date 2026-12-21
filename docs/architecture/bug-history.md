@@ -478,3 +478,18 @@ inchangé, prouvé par comparaison avec l'ancienne fonction
 (`reconcile-acquisitions-bounded-1344.sql`). Leçon : une fonction qui parcourt le
 catalogue entier par joueur hérite de la croissance du catalogue ; l'ouverture de
 l'extension (9 000 quêtes) a multiplié par onze le nombre de tours sans qu'aucun test ne le mesure.
+
+## Fin de quête lente : chaque essai classé recalculait tout le classement du joueur (21/12/2026)
+
+Symptôme : synchronisation de fin de quête lente. En production, de 19 h 10 à 19 h 40,
+`lumen_ranking_begin` prenait 5,3 s en médiane et 18,4 s au p95, avec 21 erreurs 500 sur
+103 appels ; `lumen_commit_quest_command` restait à 1,2 s en médiane. Cause :
+`ranking_begin` appelait `ranking_auto`, qui réécrit `ranking_members.participating` même
+sans changement ; `ranking_points_on_membership` réimportait alors l'historique (2,7 s de
+lecture mesurées pour le plus gros profil) et recalculait chaque quête du joueur. Le client
+renvoie `lumen_ranking_begin` avant chaque `lumen_ranking_finish`, puis toutes les 30 s en
+cas d'échec. Le même défaut avait été corrigé le 17/12 pour le seul Défi du jour.
+Correctif : `20261222160000_ranking_begin_fast.sql`, `ranking_begin` passe par
+`ranking_ensure_member`. Test `ranking-begin-fast.sql`, en échec avant correctif. Limite :
+un ancien temps non officiel synchronisé après l'inscription n'est plus importé au début
+d'un essai. Leçon : corriger la cause partagée, pas un seul de ses appelants.
