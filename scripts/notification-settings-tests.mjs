@@ -504,14 +504,14 @@ function fakeDocument() {
 }
 
 // The real controller on a fake phone, and the real screen module on top of it.
-function screenFor(phone, { season = () => null } = {}) {
+function screenFor(phone, { season = () => null, context = 'android-browser' } = {}) {
   const document = fakeDocument();
   const el = document.getElementById;
   const daily = setupDailyPushSettings({
     client: phone.client,
     t: (key, params) => key + (params?.code ? ':' + params.code : ''),
     storage: phone.storage,
-    context: () => 'android-browser',
+    context: () => context,
     document,
   });
   const screen = setupNotificationSettings({
@@ -648,6 +648,20 @@ test('#1349 the screen, state by state: on and ready, permission missing, blocke
   assert.deepEqual([ui.read().switch, ui.read().phone], ['false', null]);
   assert.equal(server.account(ACCOUNT).consentedAt, null);
   assert.equal(phone.receives(), false);
+});
+
+test('#1034 in the Android app a browser « denied » names the restart at once; elsewhere it does not', async () => {
+  for (const [context, status] of [
+    ['android-app', 'notif.phoneStale'],
+    ['android-browser', 'notif.phoneBlockedOff'],
+  ]) {
+    const phone = fakePhone(fakeServer(), { permission: 'denied' });
+    const ui = screenFor(phone, { context });
+    ui.screen.open();
+    await settle(12);
+    assert.deepEqual([ui.read().phone, ui.read().status], ['blocked', status], context);
+    assert.equal(phone.prompts, 0, 'opening the screen never asks the permission');
+  }
 });
 
 test('#1349 loading and network failure show neither a switch, nor an invitation, nor « off »', async () => {
@@ -1029,7 +1043,14 @@ test('#1349 Mon espace hosts the row and the screen; the V1 panels are not moved
     6,
     'the reminder, four push categories, and podium',
   );
-  assert.match(screen, /id="notifPodium" class="notif-block" hidden/);
+  // The bell (in the game) and the pushes (on the device) are two titled sections.
+  const bell = screen.slice(screen.indexOf('id="notifBell"'), screen.indexOf('id="notifPush"'));
+  const push = screen.slice(screen.indexOf('id="notifPush"'));
+  assert.match(bell, /id="notifPodiumSwitch"/);
+  assert.doesNotMatch(bell, /id="notif(Daily|Phone|Friends)"/);
+  assert.match(push, /id="notifDaily"[\s\S]*id="notifPhone"[\s\S]*id="notifFriends"/);
+  assert.match(bell, /data-game-text="notif\.bellTitle"/);
+  assert.match(push, /data-game-text="notif\.pushTitle"/);
   assert.match(shell, /byId\('gameLocaleSetting'\),\s*byId\('mySpaceNotifications'\),\s*\]/);
   assert.doesNotMatch(shell, /byId\('dailyPushSettings'\)/);
   assert.ok(

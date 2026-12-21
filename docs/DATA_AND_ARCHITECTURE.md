@@ -3374,3 +3374,10 @@ have no notification context. In-app alerts are optional and owner-only.
 Their failure must not undo the victory; the same authoritative rank and
 tie behavior is preserved. No new queue calls, retries, or phone subscription
 are added to the victory client. See [the product contract](HIGHSCORE_ROLLOUT.md#alerte-de-recul-depuis-le-podium-dune-aventure-1388).
+
+Since migration `20261222120000`, the bell alert is on by default for every Lumen
+account. `adventure_podium_preferences.enabled` is the account's server-owned
+choice: a missing row means on, and only a player's own change writes a row. A
+guest is excluded because the bell endpoint refuses guests. An alert written by
+a victory concurrent with a refusal stays hidden and is dropped if the player
+turns the setting on again. The choice is never stored or merged on the device.

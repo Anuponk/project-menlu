@@ -4,7 +4,8 @@
 // one action that fits. While the state is loading, or when it could not be read, there
 // is no switch at all: nothing that looks like « off », nothing that invites.
 // #1035: the friends' notifications, when the account is served, sit in the same screen,
-// one switch per category. Presentation only: every state and action belongs to
+// one switch per category. The bell (in the game) and the pushes (on the device) are two
+// separate, titled sections. Presentation only: every state and action belongs to
 // daily-push.js and social-push.js.
 
 const SOCIAL_STATUS = {
@@ -110,7 +111,9 @@ export function setupNotificationSettings({
               : 'daily.pushUnsupported',
           )
         : blocked
-          ? t(on ? 'notif.phoneBlocked' : 'notif.phoneBlockedOff', { device: m.device })
+          ? t(m.stale ? 'notif.phoneStale' : on ? 'notif.phoneBlocked' : 'notif.phoneBlockedOff', {
+              device: m.device,
+            })
           : PHONE_STATUS[m.phone]
             ? t(PHONE_STATUS[m.phone], { device: m.device })
             : '';
@@ -135,6 +138,7 @@ export function setupNotificationSettings({
 
   function renderSocial() {
     let visible = false;
+    const stale = daily.model().stale;
     for (const item of socialRows()) {
       if (!item.box || !item.toggle || !item.status || !item.enrol) continue;
       const shown = item.view !== 'hidden';
@@ -147,7 +151,9 @@ export function setupNotificationSettings({
         item.on,
         item.busy || (!item.on && (!item.offered || item.view !== 'off')),
       );
-      const key = item.working ? 'socialPush.working' : item.notice || SOCIAL_STATUS[item.view];
+      const status =
+        stale && item.view === 'blocked' ? 'socialPush.blockedStale' : SOCIAL_STATUS[item.view];
+      const key = item.working ? 'socialPush.working' : item.notice || status;
       item.status.textContent = key ? t(key) : '';
       item.enrol.hidden = !(item.view === 'otherDevice' && item.offered);
       item.enrol.disabled = item.busy;
@@ -173,6 +179,7 @@ export function setupNotificationSettings({
         return;
       }
       podiumBlock.hidden = false;
+      podiumBlock.dataset.state = 'ready';
       setSwitch(podiumToggle, result.enabled, false);
       if (change !== undefined) onPodiumChanged();
     } catch {
@@ -201,7 +208,11 @@ export function setupNotificationSettings({
     // One read of each service when the screen opens; the answers re-render it.
     daily.watch(true);
     social?.accountOpened();
-    if (podiumBlock) podiumBlock.hidden = true;
+    // Its place is kept while it is read, so nothing moves under the player's finger.
+    if (podiumBlock) {
+      podiumBlock.hidden = !podium;
+      podiumBlock.dataset.state = 'loading';
+    }
     void loadPodium();
     title.focus?.({ preventScroll: true });
   }

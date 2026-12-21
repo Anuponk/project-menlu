@@ -308,6 +308,7 @@ export const nodeSuites=[
  "commerce-journal-tests.mjs",
  "analytics-versions-tests.mjs",
  "social-notifications-tests.mjs",
+ "adventure-podium-client-tests.mjs",
  "duel-view-tests.mjs",
  "log-query-guard-tests.mjs",
  "video-kit-tests.mjs",

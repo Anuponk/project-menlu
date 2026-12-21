@@ -72,6 +72,7 @@ export default Object.freeze({
   'notif.phoneAllow': "Reminder on. Allow notifications on {device}.",
   'notif.phoneBlocked': "Reminder on, but notifications are blocked on {device}.",
   'notif.phoneBlockedOff': "Notifications are blocked on {device}.",
+  'notif.phoneStale': "Notifications blocked on {device}. If Android already allows Lumen, restart your phone once: Chrome is keeping an old setting.",
   'notif.phoneMissing': "Reminder on, but not yet received on {device}.",
   'notif.phoneRepair': "Reminder on, but the registration of {device} needs to be restored.",
   'notif.phoneEnrol': "Receive it on {device}",

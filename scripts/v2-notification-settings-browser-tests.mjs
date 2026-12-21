@@ -105,7 +105,7 @@ function fixture({ server, phone, signedIn = true, locale = 'fr', keepStorage = 
     if(name==='lumen_adventure_podium_v1'){
       if(!window.push.server.podium)return {error:{code:'PGRST202'}};
       if(args.p_expected_user_id!==${JSON.stringify(OWNER)})return {error:{code:'42501'}};
-      const data=window.podiumFixture??={enabled:false,events:[]};
+      const data=window.podiumFixture??={enabled:true,events:[]};
       if(typeof args.p_enabled==='boolean')data.enabled=args.p_enabled;
       return {data:{enabled:data.enabled,events:data.enabled?data.events:[]}};
     }
@@ -240,21 +240,31 @@ try {
     phone: { permission: 'denied', enrolled: false },
   });
   await openScreen();
-  assert(await until("!document.getElementById('notifPodium').hidden"));
+  assert(await until("document.getElementById('notifPodium').dataset.state==='ready'"));
   assert.equal(
     await evaluate("document.getElementById('notifPodiumSwitch').getAttribute('aria-checked')"),
-    'false',
+    'true',
+    'the bell is on without any choice',
   );
-  await evaluate("document.getElementById('notifPodiumSwitch').click()");
-  assert(
-    await until(
-      "document.getElementById('notifPodiumSwitch').getAttribute('aria-checked')==='true'",
+  assert.deepEqual(
+    await evaluate(
+      "['notifBellTitle','notifPushTitle'].map(id=>document.getElementById(id).lastElementChild.textContent)",
     ),
+    ['Dans la cloche', 'Notifications push'],
   );
+  await shot('00-cloche-et-push');
+  for (const expected of ['false', 'true']) {
+    await evaluate("document.getElementById('notifPodiumSwitch').click()");
+    assert(
+      await until(
+        `document.getElementById('notifPodiumSwitch').getAttribute('aria-checked')==='${expected}'`,
+      ),
+    );
+  }
   assert.equal(
     await evaluate('window.push.prompts'),
     0,
-    'bell opt-in never requests phone permission',
+    'the bell choice never requests phone permission',
   );
   await evaluate(`window.podiumFixture.events=[{id:'100',adventureId:'real-adventure-02',newPlace:null,at:new Date().toISOString()},{id:'101',adventureId:'real-adventure-02',newPlace:2,at:new Date().toISOString()}];
     document.getElementById('notificationSettingsBack').click();
@@ -276,7 +286,9 @@ try {
     ),
   );
   assert.equal(await evaluate('window.podiumRanking.p_scope'), 'general');
-  results.push({ adventurePodium: 'opt-in, no device prompt, bell and exact adventure' });
+  results.push({
+    adventurePodium: 'on by default, revocable, no device prompt, bell and exact adventure',
+  });
 
   // 1 · Navigation: one row, a dedicated screen, back; no folding panel anywhere.
   for (const [width, height] of [

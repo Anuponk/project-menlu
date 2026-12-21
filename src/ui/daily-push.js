@@ -625,6 +625,9 @@ export function setupDailyPushSettings({client,document,t,context=()=>'desktop',
    const current=model();
    return {...current,working,notice,device:device(),helpKey:helpKey(),
     direct:current.phone==='blocked'&&canOpenSettings(),
+    // #1034: in the Android app, « denied » can be the browser's own old copy while Android
+    // already allows Lumen; the page cannot tell them apart, so the restart is named at once.
+    stale:current.phone==='blocked'&&client.permission()==='denied'&&context()==='android-app',
     canTest:current.phone==='ready'&&!!state?.preview&&!!state?.available,
     removable:current.account==='on'&&!!state?.deviceRegistered&&['ready','blocked'].includes(current.phone)};
   },

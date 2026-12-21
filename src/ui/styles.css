@@ -2496,9 +2496,12 @@ html[data-ux="v2"] #dailyPushSettings,html[data-ux="v2"] #socialPushSettings{dis
 .notif-head h2{margin:0;color:#eafaff;font-size:16px;outline:0}
 .my-space .notif-head .social-hub-back{width:44px;margin:0;padding:0;font-size:20px}
 .notif-load{margin:10px 2px;font-size:13px;line-height:1.45}
+.notif-section{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border:1px solid #28415b;border-radius:14px}
+.notif-section-title{display:flex;align-items:center;gap:8px;margin:0;color:#eafaff;font-size:15px;font-weight:800}
+#notifPodium[data-state="loading"]{visibility:hidden}
 .notif-block:not([hidden]){display:flex;flex-direction:column;gap:6px;padding:2px 2px 8px}
 #notifFriends:not([hidden]){padding-top:6px;border-top:1px solid #1d3047}
-.notif-block h3{margin:6px 0 0;color:#9fb3c8;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.notif-block h4{margin:6px 0 0;color:#9fb3c8;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
 .notif-row{display:flex;align-items:center;gap:12px;min-height:48px}
 .notif-label{display:flex;flex-direction:column;gap:2px;flex:1 1 auto;min-width:0}
 .notif-label strong{color:#eafaff;font-size:14px}

@@ -131,7 +131,7 @@ export function createSocialNotifications({doc=globalThis.document,t=key=>key,st
   pending=(async()=>{
    const requestedOwner=owner;
    try{
-    const [friends,inbox,sent,podium]=await Promise.all([fetchFriends(),fetchInbox(),fetchSent(),fetchPodium().catch(()=>[])]);
+    const [friends,inbox,sent,podium]=await Promise.all([fetchFriends(),fetchInbox(),fetchSent(),fetchPodium({force}).catch(()=>[])]);
     if(getOwner()!==requestedOwner||owner!==requestedOwner)return events;
     const next=trackFriendships(state(),friends||[],now());
     events=deriveSocialEvents({friends:friends||[],received:inbox?.received||[],sent:sent||[],accepted:next.accepted,podium,adventureName,questLabel,t,now:now()});
