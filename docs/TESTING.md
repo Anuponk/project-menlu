@@ -1335,6 +1335,11 @@ For #775 the client regression also exercises an older `22023` refusal before
 an independent first score and reload: only the rejected capture remains.
 `quest-review-tests.mjs` checks partial flush confirmation, reconnect while the
 current result is pending, and a non-qualification notice surviving refresh.
+Since #1389 it also checks, in FR/EN/ES, that a result reviewed later states
+the server's `personalReason` (15-minute window, not qualifying), falls back to
+« record not ranked » without a reason, and leaves ranked and withdrawn players
+unchanged; `fixtures/ranking-personal-reason-1389.sql` checks that reason on the
+real `ranking_board` (latest finished run only, no place invented, patch applied once).
 `hint-assistance-badge-regression-tests.mjs` checks counted-run isolation from
 a previous UI hint flag and preservation of old unversioned hint evidence.
 These are synthetic client tests, not a live publication of a player's score.

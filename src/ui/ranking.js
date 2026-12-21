@@ -15,6 +15,17 @@ export function rankingVerdict(reason,excluded,t=fr){
  if(excluded||reason==='unknown')return t('ranking.verdictExcluded');
  return null;
 }
+// #1389: without a place, say why when the server knows it (the last finished run
+// on this grid was refused), or at least that the personal record is not ranked.
+// Right after a victory, the verdict of that very run (data.reason) already speaks.
+export function unrankedKey(data,personalBest){
+ if(!data?.reason&&data?.participating!==false){
+  if(data?.personalReason==='cooldown')return 'ranking.unrankedCooldown';
+  if(data?.personalReason==='not_qualifying')return 'ranking.unrankedNotQualifying';
+  if(Number.isSafeInteger(personalBest))return 'ranking.recordUnranked';
+ }
+ return 'ranking.noCompetitiveTime';
+}
 // #984: a victory capture stays durable in the ranking outbox until the server
 // answers. A transient failure is « still syncing », never a definitive failure:
 // failed is shown only after RANKING_FAILED_AFTER consecutive failures for this
@@ -50,7 +61,7 @@ export function createRankingView({client,getContext,format,document=globalThis.
   const card=element('div','ranking-personal','');
   if(mine&&mine.position>3){card.classList.add('ranking-mine');card.dataset.position=mine.position;card.append(element('strong','',t('ranking.yourPlace',{place:t('ranking.ordinal',{count:mine.place},{type:'ordinal'})})),element('span','ranking-time',format(mine.score)));
    const third=top.find(r=>r.position===3);if(third&&mine.score>third.score)card.append(element('small','',t('ranking.toPodium',{time:format(mine.score-third.score)})));
-  }else if(!mine)card.append(element('span','',t('ranking.noCompetitiveTime')));
+  }else if(!mine)card.append(element('span','',t(unrankedKey(data,personalBest))));
   // #761: a victory the server refused is never shown as if the podium were its result.
   // #974: one tap from the retained quest podium to its adventure ranking:
   // a small icon inside the personal card, outside the swipe area, no extra height.

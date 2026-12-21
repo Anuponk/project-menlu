@@ -8039,7 +8039,8 @@ function openQuestReview(quest,{playReview=false,filtered=false,competitionRetur
  };
  o.classList.add('celestial-still','quest-review');o.dataset.victoryPhase='combined';o.hidden=false;o.tabIndex=-1;o.focus({preventScroll:true});
  if(competitionReturn){sky.textContent='‹ '+t('v2.compPickOther');sky.onclick=()=>{closeQuestReview();hideSuccess();competitionReturn()}}
- if(rankingExpected){rankingView.show(quest,null,{review:true,readBoard:q=>readCompetitionPage({p_kind:'quest',p_id:q.id,p_grid_revision:q.gridRevision??0,p_scope:'general',p_offset:0,p_limit:13})});rankingView.mount()}
+ // #1389: the personal record and the ranked place are told apart in review too.
+ if(rankingExpected){rankingView.show(quest,null,{review:true,personalBest:personalBestSeconds(quest),readBoard:q=>readCompetitionPage({p_kind:'quest',p_id:q.id,p_grid_revision:q.gridRevision??0,p_scope:'general',p_offset:0,p_limit:13})});rankingView.mount()}
  if(completed)refreshReviewOfficialTime(quest);
  return true;
 }
