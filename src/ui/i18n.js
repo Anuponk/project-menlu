@@ -6,7 +6,9 @@ import enDaily from './locales/en/daily.js';
 import frResults from './locales/fr/results.js';
 import enResults from './locales/en/results.js';
 import frBoard from './locales/fr/board.js';
+import frLogicLanding from './locales/fr/logic-landing.js';
 import enBoard from './locales/en/board.js';
+import enLogicLanding from './locales/en/logic-landing.js';
 import frWelcome from './locales/fr/welcome.js';
 import enWelcome from './locales/en/welcome.js';
 import frLearning from './locales/fr/learning.js';
@@ -48,6 +50,7 @@ import esPrivacy from './locales/es/privacy.js';
 import esDaily from './locales/es/daily.js';
 import esResults from './locales/es/results.js';
 import esBoard from './locales/es/board.js';
+import esLogicLanding from './locales/es/logic-landing.js';
 import esWelcome from './locales/es/welcome.js';
 import esLearning from './locales/es/learning.js';
 import esPwaWelcome from './locales/es/pwa-welcome.js';
@@ -77,9 +80,9 @@ const PREFERENCE_KEY = 'lumen.locale';
 export const ACCOUNT_LOCALE_FIELD = 'lumen_locale';
 
 export const locales = Object.freeze({
-  fr: Object.freeze({ nativeName: 'Français', enabled: true, fallback: null, messages: Object.freeze({ ...frPrivacy, ...frDaily, ...frResults, ...frBoard, ...frWelcome, ...frLearning, ...frPwaWelcome, ...frSocial, ...frDuel, ...frAdmin, ...frAdminActivity, ...frCircles, ...frPlay, ...frHints, ...frConstellations, ...frMap, ...frStore, ...frStatus, ...frAccountFlow, ...frSky, ...frShell, ...expansionMessages(expansion, 'fr', frSky) }) }),
-  en: Object.freeze({ nativeName: 'English', enabled: true, fallback: 'fr', messages: Object.freeze({ ...enPrivacy, ...enDaily, ...enResults, ...enBoard, ...enWelcome, ...enLearning, ...enPwaWelcome, ...enSocial, ...enDuel, ...enAdmin, ...enAdminActivity, ...enCircles, ...enPlay, ...enHints, ...enConstellations, ...enMap, ...enStore, ...enStatus, ...enAccountFlow, ...enSky, ...enShell, ...expansionMessages(expansion, 'en', enSky) }) }),
-  es: Object.freeze({ nativeName: 'Español', enabled: true, fallback: 'fr', messages: Object.freeze({ ...esPrivacy, ...esDaily, ...esResults, ...esBoard, ...esWelcome, ...esLearning, ...esPwaWelcome, ...esSocial, ...esDuel, ...esAdmin, ...esAdminActivity, ...esCircles, ...esPlay, ...esHints, ...esConstellations, ...esMap, ...esStore, ...esStatus, ...esAccountFlow, ...esSky, ...esShell, ...expansionMessages(expansion, 'es', esSky) }) }),
+  fr: Object.freeze({ nativeName: 'Français', enabled: true, fallback: null, messages: Object.freeze({ ...frPrivacy, ...frDaily, ...frResults, ...frBoard, ...frLogicLanding, ...frWelcome, ...frLearning, ...frPwaWelcome, ...frSocial, ...frDuel, ...frAdmin, ...frAdminActivity, ...frCircles, ...frPlay, ...frHints, ...frConstellations, ...frMap, ...frStore, ...frStatus, ...frAccountFlow, ...frSky, ...frShell, ...expansionMessages(expansion, 'fr', frSky) }) }),
+  en: Object.freeze({ nativeName: 'English', enabled: true, fallback: 'fr', messages: Object.freeze({ ...enPrivacy, ...enDaily, ...enResults, ...enBoard, ...enLogicLanding, ...enWelcome, ...enLearning, ...enPwaWelcome, ...enSocial, ...enDuel, ...enAdmin, ...enAdminActivity, ...enCircles, ...enPlay, ...enHints, ...enConstellations, ...enMap, ...enStore, ...enStatus, ...enAccountFlow, ...enSky, ...enShell, ...expansionMessages(expansion, 'en', enSky) }) }),
+  es: Object.freeze({ nativeName: 'Español', enabled: true, fallback: 'fr', messages: Object.freeze({ ...esPrivacy, ...esDaily, ...esResults, ...esBoard, ...esLogicLanding, ...esWelcome, ...esLearning, ...esPwaWelcome, ...esSocial, ...esDuel, ...esAdmin, ...esAdminActivity, ...esCircles, ...esPlay, ...esHints, ...esConstellations, ...esMap, ...esStore, ...esStatus, ...esAccountFlow, ...esSky, ...esShell, ...expansionMessages(expansion, 'es', esSky) }) }),
 });
 
 function lookup(registry, locale) {

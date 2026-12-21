@@ -22,27 +22,40 @@
 <meta name="twitter:image" content="https://lumen.nopuna.fr/src/landing/og.jpg">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Lumen – Star Puzzle", "url": "https://lumen.nopuna.fr/", "image": "https://lumen.nopuna.fr/src/landing/og.jpg", "description": "Jeu de logique sans publicité : un gardien par ligne, colonne et zone de couleur. Première aventure jouable gratuitement.", "genre": ["Jeu de logique", "Puzzle de déduction", "Star Battle"], "gamePlatform": ["Navigateur web", "Android"], "inLanguage": "fr", "publisher": {"@type": "Organization", "name": "Nopuna", "url": "https://nopuna.fr/"}, "sameAs": ["https://play.google.com/store/apps/details?id=com.nopuna.lumen"]}</script>
 <link rel="stylesheet" href="/src/landing/jeu-de-logique.css">
+<script type="module" src="/src/landing/jeu-de-logique.js"></script>
 </head>
 <body>
-<header class="wrap bar"><span class="brand"><img src="/icon.svg" width="32" height="32" alt="">Lumen</span><a class="quiet" href="https://play.google.com/store/apps/details?id=com.nopuna.lumen">Télécharger sur Android</a></header>
+<header class="wrap bar"><span class="brand"><img src="/icon.svg" width="32" height="32" alt="">Lumen</span></header>
 <main class="wrap">
 <section class="hero" aria-labelledby="titre">
 <div class="intro">
 <p class="eyebrow">LUMEN · PUZZLE DE TYPE STAR BATTLE</p>
 <h1 id="titre">Un jeu de logique gratuit et sans pub</h1>
 <p class="lead">Place un gardien par ligne, par colonne et par zone colorée. Deux gardiens ne peuvent pas se toucher, même en diagonale.</p>
-<a class="primary" href="/#lumen-app-language=fr">Jouer à Lumen</a>
-<p class="small">Première visite ? Commence par la quête 1, sans compte ni téléchargement.</p>
+<div class="hero-actions" aria-label="Continuer avec Lumen">
+<a class="play badge-link" data-lumen-platform="android" hidden href="https://play.google.com/store/apps/details?id=com.nopuna.lumen"><img src="/src/landing/google-play-fr.png" alt="Télécharger Lumen sur Google Play" width="170"></a>
+<a class="primary" data-lumen-platform="web" hidden href="/#lumen-app-language=fr">Jouer sur le web</a>
 </div>
-<figure class="game real-quest">
-<div class="game-head"><h2>Ta première quête</h2><span class="count">5 × 5</span></div>
-<a class="quest-art" href="/#lumen-app-language=fr" aria-label="Ouvrir le jeu Lumen"><img src="/src/landing/how-to-play-grid.svg" alt="La vraie quête 1 de Lumen : cinq zones colorées, sans gardien déjà posé" width="248" height="248"></a>
-<figcaption class="small">La grille de la quête 1. Elle se joue dans Lumen avec les vrais gestes, les indices et la progression du jeu.</figcaption>
-</figure>
+<p class="small">Essaie la première quête ici, sans compte ni téléchargement.</p>
+</div>
+<section class="game real-quest" aria-labelledby="first-quest">
+<div class="game-head"><h2 id="first-quest">Ta première quête</h2><span class="count" id="quest-count" aria-label="Gardiens placés">0 / 5</span></div>
+<div class="quest-board" id="quest-board" role="group" aria-labelledby="first-quest" aria-describedby="quest-controls" data-quest-id="base-q001" data-regions="[[0,0,0,1,1],[0,0,0,1,1],[3,3,2,4,1],[3,3,3,4,1],[3,3,4,4,1]]">
+<img src="/src/landing/how-to-play-grid.svg" alt="La grille de la quête 1 : cinq zones colorées" width="248" height="248">
+</div>
+<noscript><p>Active JavaScript pour jouer cette grille.</p></noscript>
+<p id="quest-controls" class="small">Un appui marque la case, le suivant pose un gardien. Un appui long pose directement un gardien sur écran tactile.</p>
+<div class="quest-actions" id="quest-actions" hidden>
+<button type="button" id="quest-undo" disabled>Annuler</button>
+<button type="button" id="quest-hint">Indice</button>
+<button type="button" id="quest-reset">Recommencer</button>
+</div>
+<p class="quest-status" id="quest-status" role="status"></p>
+</section>
 </section>
 <section class="about" aria-labelledby="suite">
 <div><p class="eyebrow">APRÈS CETTE GRILLE</p><h2 id="suite">Encore une ?</h2><p>Dans Lumen, les grilles deviennent progressivement plus corsées. Chaque quête résolue révèle une partie d’une constellation.</p></div>
-<div class="download"><a class="play badge-link" href="https://play.google.com/store/apps/details?id=com.nopuna.lumen"><img src="/src/landing/google-play-fr.png" alt="Télécharger Lumen sur Google Play"></a><p class="small"><strong>Près de 10 000 grilles sans pub.</strong> Commence gratuitement et débloque la suite en maîtrisant les aventures.</p></div>
+<div class="download"><p class="small"><strong>Près de 10 000 grilles sans pub.</strong> Commence gratuitement et débloque la suite en maîtrisant les aventures.</p></div>
 </section>
 <section class="how" aria-labelledby="how-title">
 <p class="eyebrow">RÈGLES ET PREMIER COUP</p>
@@ -58,5 +71,5 @@
 <details><summary>Un jeu de logique gratuit sans pub et sans inscription ?</summary><p>Oui. Tu peux commencer la campagne de Lumen en invité directement dans ton navigateur. Un compte est nécessaire pour jouer au Défi du jour.</p></details>
 </section>
 </main>
-<footer class="wrap foot"><span>Lumen · Jeu de logique indépendant</span><a href="https://lumen.nopuna.fr/">Site officiel de Lumen</a></footer>
+<footer class="wrap foot"><span>Lumen · Jeu de logique indépendant</span></footer>
 </body></html>
