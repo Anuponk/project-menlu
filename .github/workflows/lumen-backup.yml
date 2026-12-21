@@ -69,7 +69,7 @@ jobs:
         run: |
           stamp=$(date -u +%Y%m%dT%H%MZ)
           mkdir -p "$WORK/encrypted"
-          tar -C "$WORK" -cf - lumen.dump auth.dump manifest.txt \
+          tar -C "$WORK" -cf - lumen.dump auth.dump manifest.txt triggers.txt \
             | age -r "$RECIPIENT" -o "$WORK/encrypted/lumen-backup-$stamp.tar.age"
           ls -l "$WORK/encrypted" | tail -n +2 | awk '{print $5, $9}'
       - uses: actions/upload-artifact@v4
@@ -78,10 +78,19 @@ jobs:
           path: /tmp/lumen-backup/encrypted/*.age
           retention-days: 90
           if-no-files-found: error
+      # #1370: the result says apart an archive that exists and a restore that was proven.
+      - name: Record the encrypted archive
+        run: echo "- Archive chiffrée créée et déposée : oui" >> "$GITHUB_STEP_SUMMARY"
       - name: Restore check in disposable PostgreSQL 17
         env:
           PGPASSWORD: isolated-restore-only
-        run: bash scripts/lumen-backup.sh verify "$WORK" "postgresql://postgres@localhost:5432/lumen_restore"
+        run: |
+          if bash scripts/lumen-backup.sh verify "$WORK" "postgresql://postgres@localhost:5432/lumen_restore"; then
+            echo "- Restauration complète validée : oui" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "- Restauration complète validée : **non** (voir l'étape Restore check)" >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
       - name: Remove plaintext copies
         if: always()
         run: rm -rf "$WORK"
