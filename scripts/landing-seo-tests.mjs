@@ -236,16 +236,30 @@ assert.doesNotMatch(englishDirectory,/Pourquoi ce nom|Le savais-tu|Rang par tail
 assert(english.includes('href="/constellations/en.html"')&&read('learn-constellations.html').includes('href="/constellations/en.html"'));
 assert(gzipSync(englishDirectory).length<48*1024);
 
+// The logic-first entry is distinct from the celestial presentation page.
+const logicPage=read('jeu-de-logique/index.html');
+const logicUrl='https://lumen.nopuna.fr/jeu-de-logique/';
+assert(logicPage.includes('<link rel="canonical" href="'+logicUrl+'">'));
+assert.equal(meta(logicPage,'property','og:url'),logicUrl);
+assert.doesNotMatch(logicPage,/noindex|\biframe\b/);
+assert.match(logicPage,/class="primary" href="\/#lumen-app-language=fr"/);
+for(const asset of ['icon.svg','src/landing/how-to-play-grid.svg','src/landing/google-play-fr.png','src/landing/jeu-de-logique.css']){
+ assert(logicPage.includes('/'+asset)&&fs.existsSync(asset),'Logic landing asset: '+asset);
+}
+assert(logicPage.includes('Queens sur LinkedIn')&&logicPage.includes('Meowdoku'));
+assert.equal(JSON.parse(logicPage.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1])['@type'],'VideoGame');
+for(const p of ['decouvrir.html','comment-jouer.html'])assert(read(p).includes('href="/jeu-de-logique/"'));
+
 // robots.txt and sitemap.
 assert.match(robots,/^User-agent: \*$/m);assert.match(robots,/^Disallow: \/admin\/$/m);
 assert.doesNotMatch(robots,/Disallow: \/src\//,'Never hide the code and styles Google needs to render the game');
 assert.match(robots,/^Sitemap: https:\/\/lumen\.nopuna\.fr\/sitemap\.xml$/m);
 const locs=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
-assert.deepEqual(locs,['https://lumen.nopuna.fr/','https://lumen.nopuna.fr/decouvrir.html','https://lumen.nopuna.fr/discover.html','https://lumen.nopuna.fr/descubrir.html','https://lumen.nopuna.fr/comment-jouer.html','https://lumen.nopuna.fr/how-to-play.html','https://lumen.nopuna.fr/como-jugar.html','https://lumen.nopuna.fr/apprendre-constellations.html','https://lumen.nopuna.fr/learn-constellations.html','https://lumen.nopuna.fr/constellations/','https://lumen.nopuna.fr/constellations/en.html','https://lumen.nopuna.fr/aprender-constelaciones.html','https://lumen.nopuna.fr/constellations/es.html']);
+assert.deepEqual(locs,['https://lumen.nopuna.fr/','https://lumen.nopuna.fr/decouvrir.html','https://lumen.nopuna.fr/jeu-de-logique/','https://lumen.nopuna.fr/discover.html','https://lumen.nopuna.fr/descubrir.html','https://lumen.nopuna.fr/comment-jouer.html','https://lumen.nopuna.fr/how-to-play.html','https://lumen.nopuna.fr/como-jugar.html','https://lumen.nopuna.fr/apprendre-constellations.html','https://lumen.nopuna.fr/learn-constellations.html','https://lumen.nopuna.fr/constellations/','https://lumen.nopuna.fr/constellations/en.html','https://lumen.nopuna.fr/aprender-constelaciones.html','https://lumen.nopuna.fr/constellations/es.html']);
 for(const l of locs){const path=new URL(l).pathname;assert(fs.existsSync(path.endsWith('/')?path.slice(1)+'index.html':path.slice(1)),'Sitemap URL exists: '+l)}
 
 // Every new public file is published and verified by both release paths.
-for(const file of ['decouvrir.html','discover.html','descubrir.html','comment-jouer.html','how-to-play.html','como-jugar.html','apprendre-constellations.html','learn-constellations.html','constellations/index.html','constellations/en.html','aprender-constelaciones.html','constellations/es.html','robots.txt','sitemap.xml']){
+for(const file of ['decouvrir.html','jeu-de-logique/index.html','discover.html','descubrir.html','comment-jouer.html','how-to-play.html','como-jugar.html','apprendre-constellations.html','learn-constellations.html','constellations/index.html','constellations/en.html','aprender-constelaciones.html','constellations/es.html','robots.txt','sitemap.xml']){
  assert.match(read('scripts/o2switch-cron-publish.sh'),new RegExp('PUBLIC_PAGES=\\([^)]*'+file.replace('.','\\.')),'Cron publisher: '+file);
  assert.match(read('scripts/o2switch-safe-release.sh'),new RegExp('for page in [^;]*'+file.replace('.','\\.')),'Safe release: '+file);
  assert.match(read('scripts/o2switch-deploy-tests.py'),new RegExp('PUBLIC_PAGES = \\([^)]*"'+file.replace('.','\\.')+'"'),'Deploy tests: '+file);

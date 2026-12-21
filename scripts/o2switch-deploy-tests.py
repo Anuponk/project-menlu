@@ -17,7 +17,7 @@ ci = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(ci)
 SHA = "a" * 40
 REPOSITORY_ID = 1401296378
-PUBLIC_PAGES = ("mentions-legales.html", "confidentialite.html", "cgv.html", "supprimer-compte.html", "legal-notice.html", "privacy-policy.html", "terms-of-sale.html", "delete-account.html", "decouvrir.html", "discover.html", "descubrir.html", "comment-jouer.html", "how-to-play.html", "como-jugar.html", "apprendre-constellations.html", "learn-constellations.html", "constellations/index.html", "constellations/en.html", "aviso-legal.html", "politica-privacidad.html", "condiciones-venta.html", "eliminar-cuenta.html", "aprender-constelaciones.html", "constellations/es.html", "manifest-en.webmanifest", "manifest-es.webmanifest", "robots.txt", "sitemap.xml")
+PUBLIC_PAGES = ("mentions-legales.html", "confidentialite.html", "cgv.html", "supprimer-compte.html", "legal-notice.html", "privacy-policy.html", "terms-of-sale.html", "delete-account.html", "decouvrir.html", "jeu-de-logique/index.html", "discover.html", "descubrir.html", "comment-jouer.html", "how-to-play.html", "como-jugar.html", "apprendre-constellations.html", "learn-constellations.html", "constellations/index.html", "constellations/en.html", "aviso-legal.html", "politica-privacidad.html", "condiciones-venta.html", "eliminar-cuenta.html", "aprender-constelaciones.html", "constellations/es.html", "manifest-en.webmanifest", "manifest-es.webmanifest", "robots.txt", "sitemap.xml")
 
 
 def runs():
@@ -324,6 +324,9 @@ elif [[ "$endpoint" == *'/admin/analytics?'* ]]; then
 elif [[ "$endpoint" == *'/constellations?'* ]]; then
  [[ "${TEST_CONSTELLATIONS_FORBIDDEN:-0}" != 1 ]] || exit 22
  cat "$HOME/lumen.nopuna.fr/constellations/index.html"
+elif [[ "$endpoint" == *'/jeu-de-logique?'* ]]; then
+ [[ "${TEST_LOGIC_LANDING_FORBIDDEN:-0}" != 1 ]] || exit 22
+ cat "$HOME/lumen.nopuna.fr/jeu-de-logique/index.html"
 elif [[ "$endpoint" == *'.html?'* || "$endpoint" == *'.txt?'* || "$endpoint" == *'.xml?'* || "$endpoint" == *'.webmanifest?'* ]]; then
  [[ "${TEST_PAGE_FORBIDDEN:-0}" != 1 ]] || exit 22
  asset="${endpoint#https://lumen.nopuna.fr/}"
@@ -386,6 +389,13 @@ fi
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual((self.target / "index.html").read_text(), "original site")
         self.assertFalse((self.target / "constellations").exists())
+
+    def test_logic_landing_unavailable_at_public_route_rolls_back(self):
+        self.env["TEST_LOGIC_LANDING_FORBIDDEN"] = "1"
+        result = self.publish()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual((self.target / "index.html").read_text(), "original site")
+        self.assertFalse((self.target / "jeu-de-logique").exists())
 
     def test_dal_published_with_correct_certificate_and_other_app_preserved(self):
         existing = [{"relation": ["delegate_permission/common.handle_all_urls"],
