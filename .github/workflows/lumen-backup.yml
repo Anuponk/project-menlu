@@ -80,7 +80,8 @@ jobs:
           if-no-files-found: error
       # #1370: the result says apart an archive that exists and a restore that was proven.
       - name: Record the encrypted archive
-        run: echo "- Archive chiffrée créée et déposée : oui" >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          echo "- Archive chiffrée créée et déposée : oui" >> "$GITHUB_STEP_SUMMARY"
       - name: Restore check in disposable PostgreSQL 17
         env:
           PGPASSWORD: isolated-restore-only
