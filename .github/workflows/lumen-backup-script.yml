@@ -5,7 +5,7 @@ on:
   pull_request:
     paths:
       - scripts/lumen-backup.sh
-      - scripts/fixtures/backup-source.sql
+      - scripts/fixtures/backup-source*.sql
       - .github/workflows/lumen-backup.yml
       - .github/workflows/lumen-backup-script.yml
   workflow_dispatch:
@@ -47,8 +47,9 @@ jobs:
           echo "/usr/lib/postgresql/17/bin" >> "$GITHUB_PATH"
       - name: Synthetic source and empty restore targets
         run: |
-          for db in source restore_ok restore_short; do psql "$BASE/postgres" -X -q -c "create database $db"; done
+          for db in source restore_ok restore_short source_outside restore_outside restore_trigger; do psql "$BASE/postgres" -X -q -c "create database $db"; done
           psql "$BASE/source" -X -q -v ON_ERROR_STOP=1 -f scripts/fixtures/backup-source.sql
+          psql "$BASE/source_outside" -X -q -v ON_ERROR_STOP=1 -f scripts/fixtures/backup-source.sql -f scripts/fixtures/backup-source-outside-dependency.sql
       - name: Export, restore and compare
         run: |
           bash scripts/lumen-backup.sh dump "$BASE/source" "$WORK" | tee "$WORK.log"
@@ -59,12 +60,32 @@ jobs:
           test "$(psql "$BASE/restore_ok" -X -A -t -c "select count(*) from pg_trigger where tgname = 'diagnostic_clear'")" = 1
           test "$(psql "$BASE/restore_ok" -X -A -t -c 'select count(*) from lumen_private.auth_mail_limits')" = 1
           test "$(psql "$BASE/restore_ok" -X -A -t -c "select relrowsecurity from pg_class where oid = 'lumen.profile_snapshots'::regclass")" = t
+          # #1370: the cockpit functions and their two triggers are back; its rows are not.
+          test "$(psql "$BASE/restore_ok" -X -A -t -c "select count(*) from pg_trigger where tgname in ('cockpit_erase_operator_reference','cockpit_capture_probe')")" = 2
+          test "$(psql "$BASE/restore_ok" -X -A -t -c "select count(*) from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'lumen_cockpit' and p.proname in ('erase_operator_reference','capture_probe')")" = 2
+          test "$(psql "$BASE/restore_ok" -X -A -t -c 'select count(*) from lumen_cockpit.probe_history')" = 0
+          grep -q '^lumen.users|cockpit_erase_operator_reference|lumen_cockpit.erase_operator_reference$' "$WORK/triggers.txt"
       - name: A short or missing table fails the check
         run: |
           echo 'lumen.ghost|1' >> "$WORK/manifest.txt"
           if bash scripts/lumen-backup.sh verify "$WORK" "$BASE/restore_short" 2>&1 | tee -a "$WORK.log"; then
             echo "::error::verify accepted a missing table"; exit 1
           fi
+      - name: A trigger lost in the restore fails the check (#1370)
+        run: |
+          sed -i '/^lumen\.ghost|/d' "$WORK/manifest.txt"
+          echo 'lumen.users|ghost_trigger|lumen.ghost_fn' >> "$WORK/triggers.txt"
+          if bash scripts/lumen-backup.sh verify "$WORK" "$BASE/restore_trigger" 2>&1 | tee -a "$WORK.log"; then
+            echo "::error::verify accepted a lost trigger"; exit 1
+          fi
+          grep -q 'triggers not restored' "$WORK.log"
+      - name: A trigger whose function schema is not exported fails the check (#1370)
+        run: |
+          bash scripts/lumen-backup.sh dump "$BASE/source_outside" "$WORK-outside" | tee -a "$WORK.log"
+          if bash scripts/lumen-backup.sh verify "$WORK-outside" "$BASE/restore_outside" 2>&1 | tee -a "$WORK.log"; then
+            echo "::error::verify accepted a trigger whose dependency is missing"; exit 1
+          fi
+          grep -q 'schema "lumen_outside"' "$WORK.log"
       - name: Logs carry no personal data
         run: |
           ! grep -q "example.invalid" "$WORK.log"

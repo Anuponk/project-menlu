@@ -37,3 +37,17 @@ create trigger diagnostic_clear after update on lumen_commands.diagnostic_prefer
 create table lumen_private.auth_mail_limits(bucket text primary key, hits int not null);
 insert into lumen_commands.diagnostic_preferences(user_id) select id from auth.users limit 3;
 insert into lumen_private.auth_mail_limits values ('synthetic', 1);
+
+-- #1370 production shape: triggers on lumen.users and lumen_ops.critical_incidents
+-- call lumen_cockpit functions. The cockpit schema is exported as structure only:
+-- its tables come back empty, its functions and these triggers come back.
+create table lumen.users(user_id uuid primary key references auth.users(id) on delete cascade);
+insert into lumen.users(user_id) select id from auth.users;
+create schema lumen_cockpit;
+create table lumen_cockpit.probe_history(id bigserial primary key, sample int not null);
+insert into lumen_cockpit.probe_history(sample) values (1), (2);
+create function lumen_cockpit.erase_operator_reference() returns trigger language plpgsql as $$ begin return old; end $$;
+create function lumen_cockpit.capture_probe() returns trigger language plpgsql as $$ begin return new; end $$;
+alter table lumen_ops.critical_incidents add column signature text, add column sample int;
+create trigger cockpit_erase_operator_reference before delete on lumen.users for each row execute function lumen_cockpit.erase_operator_reference();
+create trigger cockpit_capture_probe after update of sample on lumen_ops.critical_incidents for each row when (new.signature = 'availability') execute function lumen_cockpit.capture_probe();
