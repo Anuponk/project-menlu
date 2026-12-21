@@ -123,9 +123,10 @@ try {
       const run=${JSON.stringify(yesterday)}==='played'?{day:args.p_day,status:'completed',score:61}:${JSON.stringify(yesterday)}==='unfinished'?{day:args.p_day,status:'abandoned'}:null;
       return {data:{day:args.p_day,final:true,closes_at:args.p_day+'T23:00:00Z',my_run:run,general:{participants:31,top,me:run?.score?{rank:8,score:61}:null},friends:{participants:0,top:[],me:null}},error:null};
      }
-     if(name==='lumen_daily_recap'){
+     // #1393: read until the page acknowledges it, once displayed.
+     if(name==='lumen_daily_recap_seen'){sessionStorage.setItem('__closureServed','1');return {data:true,error:null}}
+     if(name==='lumen_daily_recap_peek'){
       if(!${closure}||sessionStorage.getItem('__closureServed'))return {data:null,error:null};
-      sessionStorage.setItem('__closureServed','1');
       return {data:{kind:'week_closure',day:before,board:{final:true,monday:before,participants:31,top:[{rank:1,nickname:'Nébula',score:465},{rank:2,nickname:'Orion',score:478},{rank:3,nickname:'Sélène',score:486}],me:{rank:8,score:520}}},error:null};
      }
      if(name==='lumen_daily_push_v1')return {data:{version:1,available:false,dailyEnabled:false,deviceRegistered:false},error:null};

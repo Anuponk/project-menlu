@@ -8664,7 +8664,7 @@ const dailyRecaps=setupDailyRecaps({document,t,locale:dailyLocale,formatDuration
  // board is consulted in Défis, never shown on its own during the week.
  accept:recap=>!v2Shell.active()||recap.kind==='week_closure',
  context:()=>({owner:lumenUser?.id,client:lumenSupabase,day:dailyClockDay(),safe:dailyPopupSafe()}),
- read:()=>withTimeout(dailyClient.recap()),celebrate:()=>victorySound(),
+ read:()=>withTimeout(dailyClient.recap()),seen:recap=>dailyClient.recapSeen(recap),celebrate:()=>victorySound(),
  playDaily:playDailyFromPopup,onClosed:checkDailyPopups,
  ownerChanged:()=>{dailyWeekRequest++;dailyFinalBoards.clear();closeDailyDay();document.getElementById('dailyWeekModal').hidden=true},
  openBoard:async recap=>{

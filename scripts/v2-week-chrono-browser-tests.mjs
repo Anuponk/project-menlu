@@ -80,10 +80,11 @@ function source({ premium = true, closure = false, locale = 'fr', counted = fals
       const run={...JSON.parse(localStorage.getItem('__catchupRun')),status:args.p_status,score:args.p_seconds};
       localStorage.setItem('__catchupRun',JSON.stringify(run));return {data:run};
     }
-    if(name==='lumen_daily_recap'){
+    // #1393: read until the page acknowledges it, once displayed.
+    if(name==='lumen_daily_recap_seen'){localStorage.setItem('__closureSeen','1');return {data:true}}
+    if(name==='lumen_daily_recap_peek'){
       window.__recapReads=(window.__recapReads||0)+1;
       if(!${closure}||localStorage.getItem('__closureSeen'))return {data:null};
-      localStorage.setItem('__closureSeen','1');
       return {data:{kind:'week_closure',day:'2026-11-30',board:{final:true,monday:'2026-11-30',participants:31,
         top:[{rank:1,nickname:'Nébula',score:465},{rank:2,nickname:'Orion',score:478},{rank:3,nickname:'Sélène',score:486}],me:{rank:8,score:520}}}};
     }
