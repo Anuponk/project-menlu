@@ -854,3 +854,14 @@ errors keep the previous value), a finished 9,880-quest profile saved and reload
 and its support capture in full; `packed-storage-browser.mjs` has the shipped game read a packed profile, win a quest, save it packed again (no plain copy) and reload it. `fixtures/account-export-parts-1279.sql` (canonical-ledger
 CI) exports 12,050 rows in two parts from one snapshot, refuses parts past the end and bad
 bounds, matches the single export row for row on a small account and stays operator-only.
+
+### Workflow syntax (#1370)
+
+`.github/workflows/workflow-lint.yml` runs `actionlint` v1.7.12 on pull requests
+that modify workflow YAML files (`.yml` or `.yaml`). It checks added and modified
+workflows in the PR merge result against its base parent and fails on invalid
+GitHub Actions syntax; the pinned release archive is attestation-verified.
+ShellCheck and Pyflakes are disabled for this syntax-only gate. It needs no
+production environment or secrets and never runs the workflows it validates.
+The backup-script CI still tests synthetic PostgreSQL restores separately; the
+weekly encrypted production backup is only triggered by its schedule or manual dispatch.
