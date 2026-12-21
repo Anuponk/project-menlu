@@ -42,6 +42,7 @@ import {addDays,createDailyClient,dailyBounds,dailyQuest,parisDay} from '../camp
 import {dailyErrorMessage,formatDailyDate,formatRemaining,renderDailyBoard,renderDailyWeek,formatWeekRange} from './daily-view.js';
 import {summarizeWeek,weekMonday,weekNavigation} from '../campaign/daily-week.js';
 import {setupDailyRecaps} from './daily-recaps.js';
+import {createStoreReview} from './store-review.js';
 import {setupDailyMorning} from './daily-morning.js';
 import {createDailyPopups,createRetryDelays,watchDialogs,withTimeout,DAILY_READ_TIMEOUT_MS,DISCOVERY_RETRY_MS} from './daily-popups.js';
 import {officialTimingSupported,refreshOfficialTimingSupport} from '../persistence/official-time.js';
@@ -3159,8 +3160,9 @@ async function retryGuestClaims(){
 }
 // #1323: one scheduler for the daily pop-ups (daily-popups.js). The morning recap (V2)
 // goes first; the recap or Monday closure follows once it is settled or closed.
-let dailyPopups=null;
-const checkDailyPopups=()=>void dailyPopups?.check();
+let dailyPopups=null,storeReview=null;
+// #1369: the Play review request waits for the same free Mon ciel, after the daily pop-ups.
+const checkDailyPopups=()=>{void dailyPopups?.check();storeReview?.check()};
 let dailyBannerTimer=null,dailyEntryRequest=0,dailyEntryTimer=null;
 // Measurement reuses the existing app_opened envelope (no new event name, no
 // new collection): surface=daily + daily_action. Disabled collection stays off.
@@ -7932,6 +7934,8 @@ function showSkyReveal(beforeEarned=null,checkpoint=null,canonical=null){
  if(syncPending){o.dataset.sync='pending';o.dataset.syncQuest=canonical.quest.id}else{delete o.dataset.sync;delete o.dataset.syncQuest}
  if(upgrading)victoryCelebration.amplify(celebrationLevel(victoryFacts).level);
  else if(isNormalVictory||constellationCompleted)victoryCelebration.start(celebrationLevel(victoryFacts));
+ // #1369: one more finished quest for the Play review rule (once per attempt).
+ if(isNormalVictory&&!upgrading&&!qaActive)storeReview?.questCompleted(attemptEngine.snapshot()?.attemptId);
  if(isNormalVictory&&syncPending)victoryPresentation.start(()=>{});
  else if(isNormalVictory){
   const wonQuest=activeQuest().id,wonOwner=lumenUser?.id,wonClient=lumenSupabase,wonAttempt=attemptEngine.snapshot()?.attemptId;
@@ -8641,8 +8645,9 @@ window.addEventListener('online',()=>{if(!networkUnavailable)return;clearTimeout
 // Idle Mon ciel: the only moment a daily pop-up (recap, closure, morning) may open.
 // #1323: in V2 a quest left for Mon ciel stays PAUSED, possibly for days; it is not
 // interrupted by a pop-up over Mon ciel and no longer holds it back. A running one does.
-const dailyPopupSafe=()=>!qaActive&&cloudProfileReady&&!authSessionPending&&!socialChallenge&&
-  document.visibilityState==='visible'&&navigator.onLine!==false&&
+const dailyPopupSafe=()=>!qaActive&&cloudProfileReady&&!authSessionPending&&!socialChallenge&&skyFree();
+// Mon ciel shown, free and idle: nothing over it, no quest running, page visible, online.
+const skyFree=()=>document.visibilityState==='visible'&&navigator.onLine!==false&&
   document.getElementById('mapModal')?.hidden===false&&
   !(v2Shell.active()?['RUNNING']:['RUNNING','PAUSED']).includes(attemptEngine.snapshot()?.state)&&
   // #1101: #successOverlay is shown by its class, never by [hidden]: judge it as
@@ -8677,6 +8682,9 @@ observeForV2Hints(document.getElementById('mapModal'),{attributes:true,attribute
 observeForV2Hints(document.getElementById('v2PlayHome'),{attributes:true,attributeFilter:['hidden']});
 dailyPopups=createDailyPopups({fresh:dailyTodayFresh,ready:()=>!!lumenUser&&dailyPopupSafe(),
  refresh:refreshDailyDiscoveryIfVisible,morning:dailyMorning,recaps:dailyRecaps});
+// #1369: Google Play's own review card, in the Android app only (store-review.js).
+storeReview=createStoreReview({storage:localStorage,session:sessionStorage,where:()=>pushContext(window),nativeVersion:LUMEN_NATIVE_VERSION,
+ safe:()=>!qaActive&&!socialChallenge&&!learningReplayActive()&&skyFree(),openUrl:url=>{window.location.href=url}});
 new MutationObserver(checkDailyPopups).observe(document.getElementById('mapModal'),{attributes:true,attributeFilter:['hidden']});
 watchDialogs({document,notify:()=>{if(document.getElementById('mapModal')?.hidden===false)checkDailyPopups()}});
 document.addEventListener('lumen:profile-ready',checkDailyPopups);

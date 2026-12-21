@@ -809,3 +809,42 @@ validé, il laisse démarrer la TWA immédiatement.
    les codes installé/minimal/proposé et des états structurels pour Play et
    la politique. Ce journal local exclut identifiants, jetons, URLs de session,
    données de jeu et achats. Le code proposé vaut 0 en l’absence d’offre.
+
+## Noter Lumen sur Google Play (#1369)
+
+Le jeu propose la **carte native Google Play In-App Review**, telle quelle, sans
+faux dialogue sur le Web, la PWA ni iOS. La règle est la même pour les invités et
+les comptes :
+
+- seulement dans l'application Android, à partir du code natif 13, la première
+  version qui contient `ReviewActivity` (1.0.10+12 n'en a pas) ;
+- seulement après la fermeture d'un écran de résultat, une fois **cinq quêtes
+  terminées sur au moins deux sessions**, et seulement quand Mon ciel est libre
+  depuis 1,5 s : pas de quête en cours, aucune fenêtre ouverte, en ligne ;
+- au plus **une demande automatique tous les 90 jours par installation**. Elle est
+  décomptée avant l'ouverture : si Play n'affiche rien (quota, appareil, réseau),
+  le jeu continue sans relance ni ouverture du Store.
+
+Il n'y a ni question préalable, ni filtrage selon la note probable, ni
+récompense. Le compteur reste sur l'appareil (`lumenStoreReviewV1` : nombre de
+quêtes, de sessions, date de la dernière demande) ; rien n'est envoyé au
+serveur. Côté natif, le web ouvre
+`intent://review#Intent;scheme=lumen-app;package=com.nopuna.lumen;end`. La
+`ReviewActivity`, transparente, demande la carte (`requestReviewFlow` puis
+`launchReviewFlow`) et se ferme quand Play a terminé. On revient alors au jeu
+inchangé, sans rechargement. Google ne dit jamais si un avis a été écrit.
+
+### Recette
+
+1. Générer l'AAB par le workflow « Android closed testing ». Vérifier que le
+   `versionCode` produit vaut au moins 13 ; sinon, relever `REVIEW_BRIDGE_CODE`
+   dans `src/ui/store-review.js`.
+2. Sur un Android installé via Play, avec un compte de test : seuil non atteint
+   (moins de cinq quêtes, ou une seule session), aucune carte. Seuil atteint,
+   rouvrir l'application, terminer une quête, fermer le résultat : la carte
+   Play apparaît une fois, ou rien si Play refuse (quota de test). Le jeu, le
+   chrono et la progression sont inchangés.
+3. Tester un invité et un compte. Ensuite, une nouvelle victoire ne redemande
+   rien pendant 90 jours. Sur le Web et sur iOS, jamais de demande.
+4. Ne publier aucun faux avis. Pour revoir la carte en test, Google conseille
+   un compte de piste de test interne ; le quota de Play s'applique.
