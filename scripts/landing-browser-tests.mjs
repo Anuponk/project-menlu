@@ -6,12 +6,13 @@ import path from 'node:path';
 import {connectBrowser,closeBrowser,navigateAndWait} from './cdp-client.mjs';
 import {verifyLanding,verifyHowToPlay,verifyLearnConstellations,verifyConstellationDirectory} from './landing-browser.mjs';
 import {verifyMini} from './mini-browser.mjs';
+import {canonicalQuestList} from '../src/campaign/canonical-quests.js';
 
 const url=new URL(process.env.LUMEN_TEST_URL||'http://127.0.0.1:8000/');
 const {send,evaluate,errors}=await connectBrowser();
-async function waitForDiscovery(page){
+async function waitForDiscovery(page,previous=null){
  for(let i=0;i<100;i++){
-  try{if(await evaluate(`document.readyState==="complete"&&location.pathname===${JSON.stringify(page)}`))return}
+  try{if(await evaluate(`document.readyState==="complete"&&location.pathname===${JSON.stringify(page)}&&performance.timeOrigin!==${JSON.stringify(previous)}`))return}
   catch(error){if(!/Cannot find context|Execution context was destroyed|Inspected target navigated/.test(error.message))throw error}
   await new Promise(resolve=>setTimeout(resolve,60));
  }
@@ -52,6 +53,35 @@ try{
   channels[page]=await evaluate(`(async()=>{const {readDiscoveryCampaign}=await import('/src/analytics/acquisition.js');return readDiscoveryCampaign(location,document.referrer)})()`,true);
   assert.equal(channels[page],'player_share','Same-origin CTA preserves the allowlisted campaign from '+page);
  }
+ const firstQuest=canonicalQuestList().find(q=>q.id==='base-q001');
+ const originalUA=await evaluate('navigator.userAgent');
+ for(const [label,userAgent,destination] of [
+  ['Android','Mozilla/5.0 (Linux; Android 15; Pixel 8) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36','android'],
+  ['iPhone','Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1','web'],
+  ['desktop',originalUA,'web']
+ ]){
+  await send('Emulation.setUserAgentOverride',{userAgent});
+  await send('Emulation.setDeviceMetricsOverride',{width:label==='desktop'?1440:390,height:844,mobile:label!=='desktop',deviceScaleFactor:1});
+  const previous=await evaluate('performance.timeOrigin');
+  await send('Page.navigate',{url:new URL('/jeu-de-logique/',url).href});
+  await waitForDiscovery('/jeu-de-logique/',previous);
+  const checks=await evaluate(`(()=>{
+    const cell=(r,c)=>document.querySelector('.quest-cell[data-row="'+r+'"][data-col="'+c+'"]');
+    const storage=JSON.stringify([Object.keys(localStorage),Object.keys(sessionStorage)]);
+    const c=cell(0,0);c.click();const mark=c.dataset.value==='1';c.click();const guardian=c.dataset.value==='2';
+    document.querySelector('#quest-undo').click();const undo=c.dataset.value==='1';
+    document.querySelector('#quest-reset').click();
+    document.querySelector('#quest-hint').click();const hint=!!document.querySelector('.quest-cell[data-hint="true"]');
+    for(const [r,x] of ${JSON.stringify(firstQuest.sol.map((c,r)=>[r,c]))}){cell(r,x).click();cell(r,x).click()}
+    const cta=[...document.querySelectorAll('[data-lumen-platform]')].filter(e=>!e.hidden&&e.getClientRects().length);
+    return {mark,guardian,undo,hint,solved:document.querySelector('.real-quest').dataset.solved,
+     count:document.querySelector('.count').textContent,channels:cta.map(e=>e.dataset.lumenPlatform),
+     aboveFold:cta[0].getBoundingClientRect().bottom<=innerHeight,
+     unchanged:storage===JSON.stringify([Object.keys(localStorage),Object.keys(sessionStorage)])}
+  })()`);
+  assert.deepEqual(checks,{mark:true,guardian:true,undo:true,hint:true,solved:'true',count:'5 / 5',channels:[destination],aboveFold:true,unchanged:true},label);
+ }
+ await send('Emulation.setUserAgentOverride',{userAgent:originalUA});
  assert.deepEqual(errors,[]);
  const report={results,channel:channels['/decouvrir.html'],channels,uncaughtErrors:errors};
  if(process.argv[2])fs.writeFileSync(process.argv[2],JSON.stringify(report,null,2));

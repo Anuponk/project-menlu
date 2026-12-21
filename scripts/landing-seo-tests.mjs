@@ -238,12 +238,22 @@ assert(gzipSync(englishDirectory).length<48*1024);
 
 // The logic-first entry is distinct from the celestial presentation page.
 const logicPage=read('jeu-de-logique/index.html');
+const {landingChannel}=await import('../src/landing/jeu-de-logique.js');
+assert.equal(landingChannel({userAgentData:{platform:'Android'}}),'android');
+assert.equal(landingChannel({userAgent:'Mozilla/5.0 (Linux; Android 15)'}),'android');
+assert.equal(landingChannel({userAgent:'Mozilla/5.0 (iPhone)'}),'web');
+assert.equal(landingChannel({userAgentData:{platform:'Windows'}}),'web');
+const firstQuest=canonicalQuestList().find(q=>q.id==='base-q001');
+assert.deepEqual(JSON.parse(logicPage.match(/data-regions="([^"]+)"/)[1]),firstQuest.reg,
+ 'The playable grid is the actual first quest, not a reconstruction');
+assert.equal((logicPage.match(/data-lumen-platform=/g)||[]).length,2);
+assert.match(logicPage,/data-lumen-platform="android" hidden href="https:\/\/play\.google\.com\/store\/apps\/details\?id=com\.nopuna\.lumen"/);
+assert.match(logicPage,/data-lumen-platform="web" hidden href="\/#lumen-app-language=fr"/);
 const logicUrl='https://lumen.nopuna.fr/jeu-de-logique/';
 assert(logicPage.includes('<link rel="canonical" href="'+logicUrl+'">'));
 assert.equal(meta(logicPage,'property','og:url'),logicUrl);
 assert.doesNotMatch(logicPage,/noindex|\biframe\b/);
-assert.match(logicPage,/class="primary" href="\/#lumen-app-language=fr"/);
-for(const asset of ['icon.svg','src/landing/how-to-play-grid.svg','src/landing/google-play-fr.png','src/landing/jeu-de-logique.css']){
+for(const asset of ['icon.svg','src/landing/how-to-play-grid.svg','src/landing/google-play-fr.png','src/landing/jeu-de-logique.css','src/landing/jeu-de-logique.js']){
  assert(logicPage.includes('/'+asset)&&fs.existsSync(asset),'Logic landing asset: '+asset);
 }
 assert(logicPage.includes('Queens sur LinkedIn')&&logicPage.includes('Meowdoku'));
