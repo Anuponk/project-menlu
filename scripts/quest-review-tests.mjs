@@ -430,3 +430,36 @@ test('victory podium #984: retrying, automatic refresh, persistent failure, offl
     if (online) Object.defineProperty(globalThis, 'navigator', online); else delete globalThis.navigator;
   }
 });
+
+test('#1389: reviewed later, a result without a place says why when the server knows it', async () => {
+  const readText = element => [element.textContent, ...element.children.map(readText)].join(' ');
+  const top = [{ position: 1, place: 1, score: 151, nickname: 'Ana', mine: false }];
+  const review = async (board, personalBest, locale = 'fr') => {
+    const t = createTranslator({ locale }).t;
+    const client = { board: async () => ({ top, participating: true, ...board }) };
+    const view = createRankingView({ client, getContext: () => ({ owner: 'o', client }), format, document: fakeDocument(), t });
+    view.show(quest, null, { review: true, personalBest });
+    await new Promise(resolve => setTimeout(resolve, 0));
+    return readText(view.root);
+  };
+  // Le Vitrail, 21/12: a personal record of 2:49, refused for the 15-minute window.
+  let text = await review({ personalReason: 'cooldown' }, 169);
+  assert.match(text, /dernier essai terminé a commencé moins de 15 min après un essai classé/);
+  assert.match(text, /record personnel reste enregistré/);
+  assert.doesNotMatch(text, /Aucun temps compétitif/, 'the generic line no longer hides a known reason');
+  assert.match(await review({ personalReason: 'cooldown' }, 169, 'en'), /started less than 15 minutes after a ranked attempt/);
+  assert.match(await review({ personalReason: 'cooldown' }, 169, 'es'), /menos de 15 min después de un intento clasificado/);
+  assert.match(await review({ personalReason: 'not_qualifying' }, 169), /dernier essai terminé n’était pas qualifiant/);
+  // Unknown reason: the record is not ranked; nothing is invented.
+  text = await review({ personalReason: null }, 169);
+  assert.match(text, /Ton record personnel n’est pas au classement de cette révision/);
+  assert.doesNotMatch(text, /15 min/);
+  // No record and no reason: unchanged.
+  assert.match(await review({}, null), /Aucun temps compétitif pour cette révision/);
+  // A withdrawn player: the existing note speaks, no reason is shown.
+  text = await review({ participating: false, withdrawn: true, personalReason: 'cooldown' }, 169);
+  assert.doesNotMatch(text, /15 min après/);
+  // A ranked player: the place is shown, never a reason (an old server sends none either).
+  text = await review({ personal: { position: 2, place: 2, score: 169, nickname: 'Moi', mine: true }, personalReason: null }, 169);
+  assert.doesNotMatch(text, /pas au classement|Aucun temps compétitif/);
+});

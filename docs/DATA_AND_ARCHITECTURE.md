@@ -3050,6 +3050,17 @@ challenges keep their historical per-reset id. The client keeps the
 `not_better` (confirmed, ranked best unchanged), `unknown` otherwise. No SQL
 change and no historical ranking modification.
 
+Since #1389 (migration `20261222150000_ranking_personal_reason_1389.sql`, an
+in-place patch of `ranking_board` applied once, marker `1389-personal-reason`),
+the board read also carries `personalReason` when the caller has no place: the
+refusal of their last finished run on this grid (`ranking_runs.result.status =
+ineligible`), `cooldown` when its begin was refused, `not_qualifying`
+otherwise; null when there is no such run. A result reviewed later, on any
+device, then states the reason instead of « Aucun temps compétitif pour cette
+révision »; a personal record without a known reason reads « Ton record personnel
+n'est pas au classement de cette révision ». Admission, scores, places and stored
+rows are unchanged; an older client ignores the field.
+
 ## LUMEN Premium foundation (#1030)
 
 Migration `20261127200000_premium_foundation_1030.sql`, additive and idempotent, all
