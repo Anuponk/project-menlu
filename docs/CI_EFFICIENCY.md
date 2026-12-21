@@ -1,5 +1,7 @@
 # CI and Codex efficiency — phase 3
 
+Agent tokens per ticket (Claude and Codex) are measured separately, with a ready-to-use ticket sheet: [AGENT_TOKENS_1394.md](AGENT_TOKENS_1394.md) (#1394).
+
 ## Local-first validation and publication (#1039)
 
 Keep related commits on one branch. Before opening a PR for review, install
