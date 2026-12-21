@@ -8,7 +8,9 @@ import {CONTENT_PACKS} from '../src/campaign/content.js';
 export async function verifyVictoryChallenge({send,evaluate},url){
  const results=[];
  await send('Network.enable');await send('Network.setBlockedURLs',{urls:['*supabase*']});
- for(const width of [390,1440])for(const mode of ['mastery','assisted','replay-without-performance','replay-cooldown','adventure-final','stable','first-constellation']){
+ for(const width of [390,1440])for(const mode of ['mastery','assisted','replay-without-performance','replay-cooldown','adventure-final','stable','first-constellation','friends-share']){
+  // #1402: one width is enough for the friends window (same dialog as #1380).
+  if(mode==='friends-share'&&width!==390)continue;
   await send('Emulation.setDeviceMetricsOverride',{width,height:900,mobile:width<700,deviceScaleFactor:1});
   const packQuests=canonicalQuestList().filter(q=>q.packId===CONTENT_PACKS[0].id);
   const questIndex=mode==='adventure-final'?packQuests.filter(q=>q.legacyIndex!==null).at(-1).legacyIndex:38;
@@ -31,12 +33,22 @@ export async function verifyVictoryChallenge({send,evaluate},url){
    // The quest-11 autonomy lesson was already seen, as by a player who reached this point.
    progress.autonomySeen=true;
   }
+  // #1402: two constellations already complete, played again in a later session.
+  const friends=mode==='friends-share';
+  if(friends){
+   const ids=[...new Set(canonicalQuestList().map(q=>q.constellationId))].slice(0,2);
+   progress.canonicalQuestState=Object.fromEntries(canonicalQuestList().filter(q=>ids.includes(q.constellationId)&&q.legacyIndex===null).map(q=>[q.id,{solved:true,badges:{}}]));
+   progress.autonomySeen=true;
+  }
   const fixture=await send('Page.addScriptToEvaluateOnNewDocument',{source:`
    localStorage.setItem('lumenQaProgressV1',${JSON.stringify(JSON.stringify(progress))});
    localStorage.removeItem('lumenQaActiveAttemptV1');localStorage.removeItem('lumenActiveAttemptV1');localStorage.removeItem('lumenQualifyingStartsV1');
    localStorage.setItem('lumenGuestName','Fixture');localStorage.setItem('lumenPushChoice','off');
    // #1380: every run starts as a device that was never invited to challenge a friend.
    localStorage.removeItem('lumenQalumenChallengeInviteV1');localStorage.removeItem('lumenChallengeInviteV1');
+   // #1402: never shown on this device; the friends run comes back after a first visit.
+   localStorage.removeItem('lumenQalumenFriendsShareV1');
+   ${friends?`localStorage.setItem('lumenQalumenFriendsShareV1',JSON.stringify({v:1,firstSession:'an-earlier-visit',shownAt:null,shownSession:null}));`:''}
    for(const k of ['lumenQaTutorialSeen','lumenQaTutorialCompletedV1','lumenSkyTourSeen'])localStorage.setItem(k,'1');
    window.__challengeCalls=[];
    window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:null}}),onAuthStateChange(){}},rpc:async(name,args)=>{
@@ -47,7 +59,7 @@ export async function verifyVictoryChallenge({send,evaluate},url){
   await navigateAndWait({send,evaluate},'Page.navigate',{url:String(url)});await send('Page.removeScriptToEvaluateOnNewDocument',{identifier:fixture.identifier});
   if(stable||closing){const quest=stable??closing;assert.equal(await openV2Quest(evaluate,{constellationId:quest.constellationId,questId:quest.id}),'ok')}else await evaluate(`lumenDiagnostics.setupQuest(${questIndex})`);await acknowledgeLearningMilestones(evaluate);
   await evaluate(`document.getElementById('attemptMask').click()`);
-  if(mode==='assisted')await evaluate(`document.getElementById('hint').click()`);
+  if(mode==='assisted'||friends)await evaluate(`document.getElementById('hint').click()`);
   await evaluate(`(()=>{const s=lumenDiagnostics.snapshot();lumenDiagnostics.setBoard(s.puz.sol.map(c=>Array.from({length:s.n},(_,i)=>i===c?2:0)))})()`);
   for(let i=0;i<100;i++){if(await evaluate(`!document.getElementById('skyReveal').hidden`))break;await new Promise(r=>setTimeout(r,100));}
   await revealVictoryResults(evaluate);
@@ -58,6 +70,25 @@ export async function verifyVictoryChallenge({send,evaluate},url){
   for(let i=0;i<60;i++){if(await evaluate(`!document.getElementById('challengeInvite').hidden`))break;await new Promise(r=>setTimeout(r,50));}
   const invite=await evaluate(`(()=>{const d=document.getElementById('challengeInvite');return {shown:!d.hidden,title:document.getElementById('challengeInviteTitle').textContent,copy:document.getElementById('challengeInviteCopy').textContent,accept:document.getElementById('challengeInviteAccept').textContent,decline:document.getElementById('challengeInviteDecline').textContent,focus:document.activeElement?.id,over:document.elementFromPoint(innerWidth/2,innerHeight/2)?.closest('#challengeInvite')!==null,celebration:document.getElementById('skyReveal').dataset.victoryPhase}})()`);
   assert.equal(invite.shown,invited,mode+': '+JSON.stringify(invite));
+  if(friends){
+   // #1402: no « Défier un ami » moment on this victory: the friends window, once the
+   // celebration is over, on top of the result screen.
+   for(let i=0;i<60;i++){if(await evaluate(`!document.getElementById('friendsShare').hidden`))break;await new Promise(r=>setTimeout(r,50));}
+   const prompt=await evaluate(`(()=>{const d=document.getElementById('friendsShare'),r=d.querySelector('.install-card').getBoundingClientRect();return {shown:!d.hidden,title:document.getElementById('friendsShareTitle').textContent,copy:document.getElementById('friendsShareCopy').textContent,accept:document.getElementById('friendsShareAccept').textContent,decline:document.getElementById('friendsShareDecline').textContent,focus:document.activeElement?.id,over:!!document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)?.closest('#friendsShare'),result:!document.getElementById('skyReveal').hidden}})()`);
+   assert.deepEqual(prompt,{shown:true,title:'Lumen, c’est plus sympa entre amis !',copy:'Fais découvrir Lumen à un ami : il pourra commencer à jouer gratuitement, sans compte.',accept:'Partager Lumen',decline:'Pas maintenant',focus:'friendsShareAccept',over:true,result:true});
+   const kept=await evaluate(`JSON.parse(localStorage.getItem('lumenQalumenFriendsShareV1'))`);
+   assert.ok(Number.isFinite(kept.shownAt),'counted before it opens: never a second automatic display');
+   // « Partager Lumen »: the native sheet, inside the tap, with the playable page in French.
+   await evaluate(`Object.defineProperty(navigator,'share',{configurable:true,value:async data=>{window.__friendsShare=data}})`);
+   await evaluate(`document.getElementById('friendsShareAccept').click()`);
+   for(let i=0;i<50;i++){if(await evaluate('!!window.__friendsShare'))break;await new Promise(r=>setTimeout(r,50));}
+   const shared=await evaluate(`(()=>{const {title,text,url}=window.__friendsShare||{};return {title,text,url}})()`);
+   assert.deepEqual(shared,{title:'Découvrir Lumen',text:'✨ J’ai découvert Lumen, un jeu de logique où tu rallumes les constellations. Tu veux essayer ?',url:'https://lumen.nopuna.fr/jeu-de-logique/?utm_source=player_invite&utm_medium=referral'});
+   assert.deepEqual(await evaluate(`[document.getElementById('friendsShare').hidden,document.getElementById('skyReveal').hidden,document.getElementById('challengeShareModal').hidden]`),[true,false,true],'back to the result, no challenge created');
+   assert.equal(await evaluate('window.__challengeCalls.length'),0,'nothing is created or sent by itself');
+   results.push({width,mode,friendsShare:'shared',simulatedRpc:true});
+   continue;
+  }
   if(invited){
    assert.deepEqual([invite.title,invite.copy,invite.accept,invite.decline],['Et si tu défiais un ami ?','Envoie-lui cette grille et comparez vos résultats.','Défier un ami','Continuer sans partager']);
    assert.equal(invite.focus,'challengeInviteAccept');assert.equal(invite.over,true,'the dialog is on top of the result screen');

@@ -792,6 +792,22 @@ account invitation of the same victory. It is never shown over another dialog. T
 and share dialogs of « Défier » now sit above a constellation or Adventure celebration;
 they used to open underneath it.
 
+Friends window (#1402). « Lumen, c’est plus sympa entre amis ! » invites a player to show
+the game to a friend through the existing « Partager Lumen » journey (#779): a generic
+share, no challenge, no imposed grid, no account. The native sheet opens only after the tap;
+without it, the existing dialog offers « Copier le lien ». French shares the page with a
+playable grid (`/jeu-de-logique/`), EN/ES their discovery page (`friendsPageFor`), with
+the `player_invite` campaign. The rules live in `src/ui/friends-share.js`: from the second
+complete constellation, in a second session or later, on a result screen once its
+celebration is over, only when « Défier un ami » has no moment for that victory, never
+within seven days of the challenge invitation (`lumenChallengeInviteV1.at`) or of the
+Google Play review card (`lumenStoreReviewV1.askedAt`), and neither of them, nor the push
+offer, follows it in the same visit. No server table, column, RPC or event is added. On the
+device, `lumenFriendsShareV1` (`{v, firstSession, shownAt, shownSession}`) and the visit
+marker `lumenFriendsShareSessionV1` (sessionStorage); QA sessions use their `lumenQa`
+copies. `shownAt` is written before the window opens: at most one automatic display per
+installation. Never synchronised, never read by an account, not player progress.
+
 Guest retention (#1294, lot 3, `20261212100000_guest_purge_1294.sql`). A daily pg_cron
 pass (`lumen-guest-purge`, 04:23 UTC, 25 identities at most) erases anonymous Auth
 identities inactive for 90 days (latest of creation, sign-in and ranked run) or

@@ -138,6 +138,11 @@ export default Object.freeze({
   'challengeInvite.copy': "Envíale esta cuadrícula y comparad vuestros resultados.",
   'challengeInvite.accept': "Retar a un amigo",
   'challengeInvite.decline': "Continuar sin compartir",
+  // #1402: « Lumen, c’est plus sympa entre amis ! », a generic share of the game.
+  'friendsShare.title': "¡Lumen es más divertido con amigos!",
+  'friendsShare.copy': "Da a conocer Lumen a un amigo: podrá empezar a jugar gratis, sin cuenta.",
+  'friendsShare.accept': "Compartir Lumen",
+  'friendsShare.decline': "Ahora no",
   'success.challengeFriend': "↗ Retar a un amigo",
   'success.discoverSky': "✦ Descubrir Mi cielo",
   'success.learningFirstTitle': "Primer paso completado",
