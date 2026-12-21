@@ -2,6 +2,10 @@
 import { createGameEngine } from '../game/engine.js';
 import { createGestureClickSuppression } from '../ui/gesture-click-suppression.js';
 import { createLongPressGuardian } from '../ui/long-press-guardian.js';
+import messages from '../ui/locales/fr/logic-landing.js';
+
+// The public page is French and does not load the full application catalogue.
+const t = (key, params = {}) => messages[key].replace(/\{(\w+)\}/g, (_, name) => String(params[name]));
 
 export function landingChannel({ userAgent = '', userAgentData } = {}) {
   return /^android$/i.test(userAgentData?.platform || '') || /Android/i.test(userAgent) ? 'android' : 'web';
@@ -15,7 +19,7 @@ export function mountFirstQuest(doc, win) {
   const reg = JSON.parse(board.dataset.regions);
   const n = reg.length;
   const colors = ['#46c7e8', '#6d8fe8', '#8b70d7', '#49b49b', '#d38a54'];
-  const captions = ['case vide', 'case écartée', 'gardien'];
+  const captions = [t('landing.quest.empty'), t('landing.quest.excluded'), t('landing.quest.guardian')];
   const status = doc.getElementById('quest-status');
   const undo = doc.getElementById('quest-undo');
   const hint = doc.getElementById('quest-hint');
@@ -43,18 +47,18 @@ export function mountFirstQuest(doc, win) {
       cell.dataset.value = String(value);
       cell.dataset.hint = String(hintCell?.[0] === r && hintCell?.[1] === c);
       cell.dataset.error = String(conflicts.has(engine.key(r, c)));
-      cell.setAttribute('aria-label', 'Ligne ' + (r+1) + ', colonne ' + (c+1) + ', zone ' + (reg[r][c]+1) + ' : ' + captions[value]);
+      cell.setAttribute('aria-label', t('landing.quest.cell', { row: r+1, column: c+1, zone: reg[r][c]+1, state: captions[value] }));
       cell.firstElementChild.className = value === 1 ? 'quest-mark' : value === 2 ? 'quest-guardian' : '';
     }
-    if (solved) status.textContent = 'Bravo, la grille est résolue !';
-    else if (conflicts.size) status.textContent = 'Certains gardiens se gênent. Corrige les cases signalées.';
+    if (solved) status.textContent = t('landing.quest.solved');
+    else if (conflicts.size) status.textContent = t('landing.quest.conflict');
   }
   function update(cell, direct = false) {
     if (solved) return;
     const [r,c] = at(cell), value = state[r][c];
     const next = direct ? (value === 2 ? 0 : 2) : (value + 1) % 3;
     if (next === 2 && engine.validateGuardians().placed.length >= n) {
-      status.textContent = 'Les cinq gardiens sont déjà posés. Retire-en un pour le déplacer.';
+      status.textContent = t('landing.quest.full');
       return;
     }
     history.push(copy());
@@ -149,7 +153,7 @@ export function mountFirstQuest(doc, win) {
   hint.addEventListener('click',() => {
     const clue = engine.simpleForcedPlacement() || engine.proofEngine();
     hintCell = clue?.kind==='place' ? clue.cell : null;
-    status.textContent = clue?.text || 'Commence par le territoire qui n’a qu’une seule case.';
+    status.textContent = clue?.text || t('landing.quest.hintStart');
     render();
   });
   doc.getElementById('quest-actions').hidden=false;

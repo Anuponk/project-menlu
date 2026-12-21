@@ -107,6 +107,20 @@ export function createDailyClient(supabase){
   // never starts anything; catchupBegin is the first gesture (one official attempt).
   catchup:day=>rpc('lumen_daily_catchup',{p_day:day}),
   catchupBegin:(day,operationId)=>rpc('lumen_daily_catchup_begin',{p_day:day,p_operation_id:operationId}),
-  recap:()=>rpc('lumen_daily_recap')
+  // #1393: read the recap due without consuming it, then acknowledge it once shown
+  // (or refused by the screen). A server without the read keeps the historical
+  // call, which marks it seen at once: nothing is left to acknowledge then.
+  recap:async()=>{
+   if(!supabase)throw new Error('cloud_unavailable');
+   const {data,error,status}=await supabase.rpc('lumen_daily_recap_peek',{});
+   if(error?.code==='PGRST202'&&status===404){
+    const recap=await rpc('lumen_daily_recap');
+    if(recap&&typeof recap==='object')Object.defineProperty(recap,'acknowledged',{value:true});
+    return recap;
+   }
+   if(error)throw new Error(error.message||'unavailable');
+   return data;
+  },
+  recapSeen:recap=>recap?.acknowledged?Promise.resolve(true):rpc('lumen_daily_recap_seen',{p_kind:recap.kind,p_day:recap.day})
  };
 }
