@@ -1645,6 +1645,10 @@ missing endpoint or unexpected answer writes nothing and falls back to the full 
 so the outcome is always the full comparison's. A matched digest that the guarded
 CAS refuses is a conflict, never a second write.
 
+Every snapshot write also runs `lumen_commands.protect_quest_runs`. Since
+`20261222170000_quest_runs_guard_bounded.sql` it reads `canonicalQuestState` once per
+write instead of once per quest: same comparisons, refusals and messages.
+
 Profile read-back by digest (#1000 lot 1, migration
 `20261123070000_profile_digest_read_1000.sql`): `lumen_profile_digest` returns only
 the SHA-256 of the stored profile text (account guard, read-only). The client's

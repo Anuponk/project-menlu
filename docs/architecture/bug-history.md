@@ -493,3 +493,16 @@ Correctif : `20261222160000_ranking_begin_fast.sql`, `ranking_begin` passe par
 `ranking_ensure_member`. Test `ranking-begin-fast.sql`, en échec avant correctif. Limite :
 un ancien temps non officiel synchronisé après l'inscription n'est plus importé au début
 d'un essai. Leçon : corriger la cause partagée, pas un seul de ses appelants.
+
+## Sauvegarde du profil lente : le contrôle des essais recopiait la carte à chaque quête (21/12/2026)
+
+Symptôme : lenteurs restantes après la correction de `lumen_ranking_begin`. En production,
+de 21 h 32 à 21 h 58, `lumen_cas_profile_digest` prenait 0,8 s en médiane et 2,6 s au p95
+(84 sauvegardes pour 29 validations). Une cause mesurée : le déclencheur
+`lumen_commands.protect_quest_runs` évaluait `new.payload->'canonicalQuestState'` pour
+chaque quête du joueur et recopiait donc la carte entière à chaque tour. Sur une base
+jetable (1 454 quêtes, 964 ko) : 100 à 107 ms sur 146 à 160 ms d'écriture. Correctif :
+`20261222170000_quest_runs_guard_bounded.sql`, carte lue une fois. Réponses identiques à
+l'ancienne version, prouvées par `quest-runs-guard-bounded.sql`. Reste ouvert : chaque
+sauvegarde envoie et réécrit le profil entier, environ trois fois par victoire. Leçon
+(comme #1344) : dans une boucle, ne jamais relire un grand objet JSON depuis la ligne.
