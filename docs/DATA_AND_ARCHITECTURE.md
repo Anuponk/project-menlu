@@ -671,8 +671,11 @@ Both tables are in the erasure policy (`20261211090000_guest_rankings_1294.sql`)
 Starting the Défi du jour or a catch-up goes through `ranking_ensure_member`
 (`20261217090000_daily_begin_fast.sql`): a member already enrolled under the same
 nickname is not rewritten, because any write of `participating` re-imports the whole
-campaign history and recomputes the player's points (1.9 s on average). Every other case
-still calls `ranking_auto`, and so does every ranked campaign start.
+campaign history and recomputes the player's points (1.9 s on average). A ranked campaign
+start uses the same path (`20261222160000_ranking_begin_fast.sql`): `lumen_ranking_begin`
+is also resent before every `lumen_ranking_finish`. Every other case still calls
+`ranking_auto`. The history import therefore runs on enrolment, return or nickname change,
+no longer at each start; points keep following the score, badge and solved-quest triggers.
 
 Guests in the rankings, client (#1294, lot 2, `src/persistence/guest-ranking.js`).
 The guest session is a second Supabase client with its own storage key

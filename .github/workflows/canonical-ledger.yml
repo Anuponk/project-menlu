@@ -1184,3 +1184,15 @@ jobs:
             -f scripts/fixtures/guest-merge-nickname-1361.sql \
             -f scripts/fixtures/revised-quest-acquisitions.sql \
             -f scripts/fixtures/official-time.sql
+      - name: Verify that starting a ranked quest no longer recomputes an enrolled player's whole ranking
+        env:
+          PGPASSWORD: isolated-test-only
+          LUMEN_SQL_FIXTURE: '1'
+        run: |
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 \
+            -f supabase/migrations/20261222160000_ranking_begin_fast.sql \
+            -f supabase/migrations/20261222160000_ranking_begin_fast.sql \
+            -f scripts/fixtures/ranking-begin-fast.sql \
+            -f scripts/fixtures/ranking-personal-reason-1389.sql \
+            -f scripts/fixtures/guest-rankings-1294.sql \
+            -f scripts/fixtures/official-time.sql
