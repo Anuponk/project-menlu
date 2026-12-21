@@ -3430,3 +3430,13 @@ that very recap is still due. Both are `security definer`, executable by
 `lumen_daily_recap()` keeps its historical claim for installed applications. The
 watermark is the same row; the weekly push (#1035) keeps reading it, so a closure
 read but never displayed still counts as unseen.
+
+### Google Play review request (#1369)
+
+`src/ui/store-review.js` keeps one local record per installation,
+`lumenStoreReviewV1` (`quests`, `sessions`, `lastSession`, `lastAttempt`, `askedAt`),
+and a per-tab session marker `lumenStoreReviewSessionV1` in sessionStorage. Nothing is
+sent to the server, synced, exported or tied to an account; it is not player
+progress and an account change leaves it as is. In the Android app (TWA, native code
+≥ 13) it opens `lumen-app://review`, handled by `ReviewActivity`
+(Play In-App Review). Details and acceptance: [android/PLAY.md](../android/PLAY.md#noter-lumen-sur-google-play-1369).

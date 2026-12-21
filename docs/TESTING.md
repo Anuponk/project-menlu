@@ -3315,3 +3315,12 @@ check: a trigger lost in the restore, a missing or empty manifest, and a trigger
 whose function schema is not exported (`schema "lumen_outside"`). `pg_restore`
 messages are read in English (`LC_ALL=C`). The weekly production run is the
 only real validation; this lot never reruns it.
+
+Google Play review card (#1369): `node --test scripts/store-review-tests.mjs` checks
+that the request is made only in the Android app, from the native code that has
+`ReviewActivity`, and only after a result screen once five quests are finished over
+at least two sessions. It also checks that nothing is asked over a window or at
+launch, at most one request every 90 days (counted before opening), one count per
+attempt, that a damaged or unwritable record asks nothing, and that the native
+activity is wired. The real card stays a device check
+([android/PLAY.md](../android/PLAY.md#noter-lumen-sur-google-play-1369)).

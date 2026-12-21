@@ -80,6 +80,20 @@
                 <data android:scheme="lumen-app" android:host="notifications" />
             </intent-filter>
         </activity>
+        <!-- #1369: « Noter Lumen » — Google Play's own review card, asked by the game after a
+             result screen (lumen-app://review). Transparent; closes as soon as Play is done. -->
+        <activity
+            android:name=".ReviewActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="lumen-app" android:host="review" />
+            </intent-filter>
+        </activity>
         <!-- Requested only by the browser after the explicit Web Push opt-in. #1034 (1.0.9):
              Lumen's own copy of the helper activity, which never reports « blocked ». -->
         <activity

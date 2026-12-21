@@ -107,6 +107,7 @@ du jeu ; installer un ancien APK ne restaure pas une ancienne version web.
 | Hors ligne | Dépend entièrement de la PWA, du cache et du stockage du navigateur ; première ouverture sans réseau non garantie. #597/#619 restent propriétaires |
 | Retour/reprise | Historique navigateur, cycle de vie TWA ; tester clavier, Retour gestuel, fermeture forcée, écran verrouillé |
 | Mises à jour | Jeu web via HTTPS/SW existant ; coquille via Play, versionCode croissant et certificat stable |
+| Avis Google Play | Carte native In-App Review (#1369) : le jeu ouvre `lumen-app://review` ; `ReviewActivity`, transparente et exportée, demande la carte puis se ferme. Code natif ≥ 13 requis ; Play décide seul de l'afficher |
 
 Une origine externe (Google/Auth) apparaît avec l'interface du navigateur ; ne
 pas tenter de la déclarer comme domaine possédé. Sans DAL valide ou navigateur
