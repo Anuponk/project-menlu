@@ -19,6 +19,8 @@ begin
   assert strpos(pg_get_functiondef('lumen_commands.ranking_board(text,integer)'::regprocedure), '1389-personal-reason') > 0;
   assert (select count(*) from regexp_matches(pg_get_functiondef('lumen_commands.ranking_board(text,integer)'::regprocedure), '1389-personal-reason', 'g')) = 1,
     'the patch is applied once';
+  assert (select count(*) from regexp_matches(pg_get_functiondef('lumen_commands.competition_ranking(text,text,integer,date,text,integer,integer)'::regprocedure), '1389-personal-reason', 'g')) = 1,
+    'the review read is patched once';
   insert into auth.users(id) values (a), (b), (c), (d);
   insert into lumen.profiles(user_id, nickname) values (a, 'Ana1389'), (b, 'Bo1389'), (c, 'Cy1389'), (d, 'Dee1389');
   insert into lumen_commands.ranking_members(user_id, nickname, participating)
@@ -39,6 +41,8 @@ begin
    where user_id = a and operation_id = 'r1389-a2';
   board := lumen_commands.ranking_board(q, rev);
   assert board -> 'personal' = 'null'::jsonb and board ->> 'personalReason' = 'cooldown', board::text;
+  board := lumen_commands.competition_ranking('quest', q, rev, null, 'general', 0, 13);
+  assert board -> 'personal' = 'null'::jsonb and board ->> 'personalReason' = 'cooldown', 'the review read gives the same reason: ' || board::text;
   assert not exists(select 1 from jsonb_array_elements(board -> 'rows') x where x ->> 'nickname' = 'Ana1389'), 'no place is invented';
 
   -- 2. B : essai classé, mais la victoire ne remplissait pas les conditions officielles.
@@ -48,6 +52,7 @@ begin
     result = jsonb_build_object('status', 'ineligible', 'questId', q, 'improved', false)
    where user_id = b and operation_id = 'r1389-b1';
   assert lumen_commands.ranking_board(q, rev) ->> 'personalReason' = 'not_qualifying';
+  assert lumen_commands.competition_ranking('quest', q, rev, null, 'general', 0, 13) ->> 'personalReason' = 'not_qualifying';
 
   -- 3. C : un résultat éligible confirmé a sa place sans nouvelle partie, sans motif.
   perform pg_temp.act(c);
@@ -65,6 +70,8 @@ begin
    where user_id = c and operation_id = 'r1389-c2';
   board := lumen_commands.ranking_board(q, rev);
   assert board #>> '{personal,score}' = '151' and board -> 'personalReason' = 'null'::jsonb;
+  board := lumen_commands.competition_ranking('quest', q, rev, null, 'general', 0, 13);
+  assert board #>> '{personal,score}' = '151' and board -> 'personalReason' = 'null'::jsonb, board::text;
 
   -- 4. D : aucun essai terminé (un essai commencé ne compte pas) : aucun motif.
   perform pg_temp.act(d);
@@ -86,6 +93,8 @@ begin
   board := lumen_commands.ranking_board(q, rev);
   assert board ? 'participating' and board ? 'withdrawn' and board ? 'realParticipants' and board ? 'top' and board ? 'rows';
   assert jsonb_array_length(board -> 'top') = 3, 'echoes still complete the podium';
+  -- The other kinds of competition_ranking carry no such field.
+  assert not (lumen_commands.competition_ranking('adventure', (select adventure_id from lumen_commands.ranking_groups limit 1), null, null, 'general', 0, 13) ? 'personalReason');
   raise notice '#1389 personal ranking reason: ok';
 end $$;
 rollback;
