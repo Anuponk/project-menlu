@@ -75,6 +75,12 @@ export function isNetworkFailure(error,status){
  if(/AuthRetryableFetchError/.test(String(error.name||'')))return true;
  return /failed to fetch|networkerror|network request failed|load failed|fetch failed|timed? ?out/i.test(String(error.message||''));
 }
+// #1410: the server answered, but only that it cannot serve now (statement timeout,
+// no connection or resource, gateway error). Never a refusal of the player's data.
+export function isServerOutage(error,status){
+ if(!error)return false;
+ return /^(?:57014|57P0[1-3]|53\d{3}|08[0-9A-Z]{3}|PGRST00[0-3])$/.test(String(error.code||''))||Number.isInteger(status)&&status>=500;
+}
 export async function loadVerifiedProfile(supabase,{userId}={}){
   const {data,error,status}=await supabase.rpc("lumen_restore_profile",userId?{p_expected_user_id:userId}:undefined);
   if(error){
@@ -82,6 +88,7 @@ export async function loadVerifiedProfile(supabase,{userId}={}){
     if(typeof error.code==='string'&&/^[A-Z0-9]{5,12}$/.test(error.code))failure.code=error.code;
     // #847: a transport failure (no HTTP answer) is not a server refusal.
     if(isNetworkFailure(error,status))failure.network=true;
+    else if(isServerOutage(error,status))failure.outage=true;
     throw failure;
   }
   return data==null?null:validateCloudProfile(data);
@@ -696,6 +703,36 @@ export async function initializeCloudProfileFromHandoff(supabase,{userId,session
 }
 // Clients whose server explicitly lacks the digest endpoint (PGRST202/404).
 const digestCasUnsupported=new WeakSet();
+// #1410: a save usually changes a few entries of a large profile. Same steps as the
+// server's lumen_commands.profile_delta. Null when a patch is not worth sending.
+const PATCH_MIN_PROFILE=8192,PATCH_MAX_STEPS=64;
+const patchCasUnsupported=new WeakSet();
+const plainObject=value=>!!value&&typeof value==='object'&&!Array.isArray(value);
+export function buildProfilePatch(base,next){
+ const size=JSON.stringify(next).length;if(size<PATCH_MIN_PROFILE)return null;
+ const patch=[],same=(a,b)=>a!==undefined&&b!==undefined&&sameCloudProfile(a,b);
+ const compare=(from,to,path)=>{
+  for(const key of new Set([...Object.keys(from),...Object.keys(to)])){
+   const before=Object.hasOwn(from,key)?from[key]:undefined,after=Object.hasOwn(to,key)?to[key]:undefined;
+   if(same(before,after)||before===undefined&&after===undefined)continue;
+   if(after===undefined)patch.push({op:'remove',path:[...path,key]});
+   else if(!path.length&&plainObject(before)&&plainObject(after))compare(before,after,[key]);
+   else patch.push({op:'set',path:[...path,key],value:after});
+   if(patch.length>PATCH_MAX_STEPS)return;
+  }
+ };
+ compare(base,next,[]);
+ return patch.length&&patch.length<=PATCH_MAX_STEPS&&JSON.stringify(patch).length*2<size?patch:null;
+}
+// True only when the server itself answers that it already stores this exact profile.
+async function serverStores(supabase,userId,digest){
+ if(profileDigestReadUnsupported.has(supabase))return false;
+ const answer=await supabase.rpc('lumen_profile_digest',{p_expected_user_id:userId});
+ if(answer?.error?.code==='PGRST202'&&answer.status===404)profileDigestReadUnsupported.add(supabase);
+ // A refused account or an outage stops here: no write is attempted behind it.
+ else if(answer?.error)throwCasRefusal(answer.error);
+ return answer?.data?.version===1&&answer.data.sha256===digest;
+}
 export async function compareAndSwapCloudProfile(supabase,profile,expected,{userId}={}){
  const next=validateCloudProfile(profile),baseline=validateCloudProfile(expected);
  if(next.catalogueOrigin===undefined&&baseline.catalogueOrigin===undefined&&catalogueOrigin(baseline)===currentCatalogueOrigin)next.catalogueOrigin=currentCatalogueOrigin;
@@ -705,7 +742,24 @@ export async function compareAndSwapCloudProfile(supabase,profile,expected,{user
  // which keeps today's outcome. Requires the account guard (userId).
  if(userId&&!digestCasUnsupported.has(supabase)){
   let digest=null;try{digest=await jsonbDigest(baseline)}catch{}
-  if(digest){
+  // #1410: nothing changed since the confirmed version: read the server's digest
+  // instead of rewriting the profile. Any other answer keeps the usual write path.
+  if(digest&&sameCloudProfile(next,baseline)&&await serverStores(supabase,userId,digest))return next;
+  let known=true;
+  if(digest&&!patchCasUnsupported.has(supabase)){
+   const patch=buildProfilePatch(baseline,next);
+   let target=null;if(patch)try{target=await jsonbDigest(next)}catch{}
+   if(target){
+    const partial=await supabase.rpc('lumen_cas_profile_patch',{p_expected_sha256:digest,p_patch:patch,p_next_sha256:target,p_expected_user_id:userId});
+    if(partial?.error?.code==='PGRST202'&&partial.status===404)patchCasUnsupported.add(supabase);
+    else if(partial?.error){if(partial.error.message!=='invalid profile patch')throwCasRefusal(partial.error)}
+    else if(partial?.data?.version===1){
+     if(partial.data.matched!==true)known=false;
+     else if(partial.data.rebuilt===true){if(partial.data.applied===true)return next;throwCasConflict()}
+    }
+   }
+  }
+  if(digest&&known){
    const quick=await supabase.rpc("lumen_cas_profile_digest",{p_expected_sha256:digest,p_payload:next,p_expected_user_id:userId});
    if(quick?.error?.code==='PGRST202'&&quick.status===404)digestCasUnsupported.add(supabase);
    else if(quick?.error)throwCasRefusal(quick.error);

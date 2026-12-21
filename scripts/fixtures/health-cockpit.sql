@@ -70,5 +70,20 @@ begin
   raise exception 'historical resend accepted';
  exception when invalid_parameter_value then null;
  end;
+ -- #1410: the usual zone is known without reading the time zone files; any other name is still checked.
+ if position('case when p_zone=''Europe/Paris'' then false else not exists' in pg_get_functiondef('public.lumen_enqueue_health_digest(date,text)'::regprocedure))=0 then
+  raise exception 'time zone catalogue read at every call';
+ end if;
+ declare bad text;
+ begin
+  foreach bad in array array['Europe/Nowhere',null,''] loop
+   begin
+    perform public.lumen_enqueue_health_digest(day,bad);
+    raise exception 'zone accepted: %',bad;
+   exception when invalid_parameter_value then
+    if sqlerrm<>'invalid digest date or zone' then raise;end if;
+   end;
+  end loop;
+ end;
 end $$;
 rollback;

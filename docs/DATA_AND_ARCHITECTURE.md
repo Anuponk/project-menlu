@@ -1649,6 +1649,23 @@ Every snapshot write also runs `lumen_commands.protect_quest_runs`. Since
 `20261222170000_quest_runs_guard_bounded.sql` it reads `canonicalQuestState` once per
 write instead of once per quest: same comparisons, refusals and messages.
 
+Lighter saves (#1410, migration `20261222180000_profile_patch_save_1410.sql`). When the
+profile equals the last confirmed version, the client reads `lumen_profile_digest`; only
+the server's own identical digest counts as saved, and nothing is written. Otherwise
+`lumen_cas_profile_patch` receives the changed entries (`buildProfilePatch`, same steps as
+`lumen_commands.profile_delta`, 64 at most), the digest of the expected profile and that of
+the wanted one. Under the row lock it rebuilds the profile and runs the unchanged
+`lumen_cas_profile` only when both digests are exact. A different server version goes to the
+full comparison; an unexpected rebuild, a missing endpoint, a small profile or a broad change
+keeps the digest CAS. A refusal or an outage is never followed by another write.
+
+Saturated server (#1410): a statement timeout, a missing connection or a 5xx answer
+(`isServerOutage`) while the account is being verified is handled like an unreachable backend
+(#847). Only an owner already verified on this device continues, on its local profile; wins
+stay in the durable outbox and nothing is shown as confirmed. The next automatic start waits
+30 s, then twice as long after each outage, up to 5 min. Background ranking sends stop at the
+first outage and wait 1 min up to 15 min.
+
 Profile read-back by digest (#1000 lot 1, migration
 `20261123070000_profile_digest_read_1000.sql`): `lumen_profile_digest` returns only
 the SHA-256 of the stored profile text (account guard, read-only). The client's

@@ -80,6 +80,10 @@ try {
   // 3. RPCs never answer: the watchdog switches to the verified local profile.
   await reloadWith('hang');
   await assertPlayableOffline('rpc hanging', 400);
+  // 3b. #1410: the server answers, but its saturated database cancels every request.
+  await reloadWith('busy');
+  await assertPlayableOffline('database saturated');
+  assert.equal(await evaluate(`Number(sessionStorage.getItem('lumenOutageStreakV1'))>0`), true, 'the next automatic start waits longer');
   // No server write while unreachable, and no reward granted twice later.
   assert.equal(await evaluate(`window.__server.accounts.a.writes`), writes);
 
@@ -88,6 +92,7 @@ try {
   await navigateAndWait({ send, evaluate }, 'Page.reload');
   await until(`document.getElementById('mobileAuthStatus').textContent.includes('Progression synchronis')&&document.getElementById('accountSwitchHold').hidden`, 'reconnected');
   assert.equal((await evaluate(view, true)).solved, Object.keys(A.solved).length);
+  assert.equal(await evaluate(`sessionStorage.getItem('lumenOutageStreakV1')`), null, 'a verified start resets the wait');
   results.push('reconnection');
 
   // 5. A stored session for another account never opens A's cache offline.

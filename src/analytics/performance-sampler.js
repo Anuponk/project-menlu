@@ -2,6 +2,7 @@ const rpcPaths = new Map([
   ['/rest/v1/rpc/lumen_get_profile', 'cloud_rpc'],
   ['/rest/v1/rpc/lumen_cas_profile', 'sync_rpc'],
   ['/rest/v1/rpc/lumen_cas_profile_digest', 'sync_rpc'],
+  ['/rest/v1/rpc/lumen_cas_profile_patch', 'sync_rpc'],
   ['/rest/v1/rpc/lumen_merge_profile', 'sync_rpc'],
   ['/rest/v1/rpc/lumen_merge_profile_cas', 'sync_rpc'],
   ['/rest/v1/rpc/lumen_commit_canonical_command', 'cloud_rpc'],

@@ -127,3 +127,24 @@ console.log('Ranking staging: offline, reload, exact counters, owner changes, be
  assert.equal(count,6);
  assert.equal(reopen().entries('guest').length,1);
 }
+
+// #1410: a saturated server stops the queue at its first answer, and background sends
+// then wait longer and longer. A player's own send still tries at once; nothing is lost.
+{
+ const store=memory(),sent=[];let clock=1e6,busy=true;
+ const connection={async rpc(name){sent.push(name);
+  if(busy)return {data:null,error:{code:'57014',message:'canceling statement due to statement timeout'},status:500};
+  return {data:name==='lumen_ranking_finish'?{status:'confirmed',questId:'x',improved:true}:{eligible:true}}}};
+ const queue=createRankingClient({storage:store,now:()=>clock,getContext:()=>({owner:'owner',client:connection})});
+ for(const id of ['one','two','three'])queue.stage({id},{...a,attemptId:id});
+ await assert.rejects(()=>queue.flush({background:true}));
+ assert.equal(sent.length,1,'the other captures are not sent to a saturated server');
+ clock+=30000;assert.deepEqual(await queue.flush({background:true}),[]);assert.equal(sent.length,1,'30 s later: still waiting');
+ clock+=30000;await assert.rejects(()=>queue.flush({background:true}));assert.equal(sent.length,2);
+ clock+=60000;await queue.flush({background:true});assert.equal(sent.length,2,'the wait doubles');
+ assert.equal(queue.entries('owner').length,3,'every capture stays on the device');
+ busy=false;assert.equal((await queue.flush()).length,3,'a direct send does not wait');
+ assert.equal(queue.entries('owner').length,0);
+ queue.stage({id:'four'},{...a,attemptId:'four'});assert.equal((await queue.flush({background:true})).length,1,'back to the normal pace');
+}
+console.log('Ranking queue: outage backoff passes');
