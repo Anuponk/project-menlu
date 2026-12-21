@@ -27,6 +27,19 @@ clients; `outbox_health_summary` adds `storage_pressure_players` (≥ 80 %, ≥ 
 within 7 days) and storage fields on alerts. No key, content, message or stack; same
 legitimate-interest tier, retention and erasure as `outbox_health` (privacy policy updated).
 
+#1392 storage detail (`20261222130000_storage_detail_1392.sql`): the observation also carries
+`p_storage_detail`, stored in `outbox_health.storage_detail`: `c` gives the size of each local
+category (progress, backups, pending, logs, auth, settings, other) in KB rounded up to 64, and `f`
+gives `[count, KB]` for each recovery-copy family of the fixed `BACKUP_FAMILIES` list, plus
+`Checkpoint` and `Other`. `lumen_commands.valid_storage_detail` (also a CHECK) refuses any other key,
+a family name containing a digit (so no identifier passes), more than 24 families or more than 2 KB.
+The new overload requires the detail and gives the native version a default. The 14- and
+15-argument overloads stay for installed clients and keep the last detail. A server without the
+overload answers `PGRST202` and the client retries without the detail. `lumen_admin_player_health`
+returns `storage_kb` and `storage_detail` for each device, and the cockpit's storage reason names the
+two largest categories (« Stockage local presque plein (85 %) · copies de sauvegarde 7,1 Mo,
+progression 1 Mo »). Same tier, retention and erasure as `outbox_health`; no key, value or owner.
+
 ## Current architecture
 
 Lumen is a static PWA using native ES modules, with no application build step.
@@ -483,6 +496,17 @@ In every family, retention now keeps the two most recent **distinct** copies:
 an identical copy (same content, another timestamp) is archived once under the
 `localStorage:<key>` of its most recent twin, with the same read-back rule, so
 every removed copy remains readable in IndexedDB exactly as it was.
+**Budget of kept copies (#1392).** Two copies of each of eleven `lumenBefore…` families
+are still up to 22 full profiles. On 21 December 2026, six active devices held 8.6 to
+9.5 MB, one of them 7.1 MiB of copies out of 8.2, although the maintenance had already
+archived 8.1 MiB. Beyond the two-per-family rule, the `lumenBefore…` copies left in
+localStorage must now fit `BACKUP_BUDGET_BYTES` (2 MiB): the oldest move to the archive
+first, with the same read-back rule. Copies younger than `RECENT_BACKUP_MS` (10 minutes,
+because an operation may still be using them) are never archived for the budget, and
+neither are the owner checkpoints `lumenUnsyncedCloudBackupV2` (read by the support capture).
+Guest, wallet, quarantine and capture copies are never touched, and the
+account-switch maintenance keeps its two-per-family scope. The collision form
+`_<time>_<n>` and the `CloudApprovedRecoveryLocal/Remote` copies are now recognised families.
 
 ## Hydration refusal boundaries — #536
 

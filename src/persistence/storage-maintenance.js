@@ -1,14 +1,26 @@
 // Measurements contain only fixed categories/counts. Never expose storage keys,
 // profile contents, account identities or token values through diagnostics.
+// #1392: the fixed list of recovery-copy families. Their names (never a key, a value
+// or an owner) are also the only family labels the storage observation may carry.
+export const BACKUP_FAMILIES=['CloudRestore','CloudReconcile','CloudAuthority','CloudReconcileLocal','CloudReconcileRemote',
+ 'AccountSwitch','AccountSwitchAttempt','CanonicalStartMetadataLocal','CanonicalStartMetadataRemote',
+ 'CloudApprovedRecoveryLocal','CloudApprovedRecoveryRemote'];
 const backupPatterns=[
- /^lumenBefore(CloudRestore|CloudReconcile|CloudAuthority|CloudReconcileLocal|CloudReconcileRemote|AccountSwitch|AccountSwitchAttempt|CanonicalStartMetadataLocal|CanonicalStartMetadataRemote)_(\d+)$/,
+ // #1392: `_<time>_<n>` is the collision form written by preserveVerifiedSnapshot.
+ new RegExp('^lumenBefore('+BACKUP_FAMILIES.join('|')+')_(\\d+)(?:_\\d+)?$'),
  /^(lumenUnsyncedCloudBackupV2:[^:]+:)(\d+):[a-z0-9]+$/
 ];
 function backupIdentity(key){
  const match=backupPatterns[0].exec(key);
- if(match)return {family:match[1],time:Number(match[2])};
+ if(match)return {family:match[1],time:Number(match[2]),budgeted:true};
  const checkpoint=backupPatterns[1].exec(key);
- return checkpoint?{family:checkpoint[1],time:Number(checkpoint[2])}:null;
+ return checkpoint?{family:checkpoint[1],time:Number(checkpoint[2]),budgeted:false}:null;
+}
+// #1392: the label a backup key is counted under in the storage observation.
+function backupFamily(key){
+ const identity=backupIdentity(key.replace(/^lumenPackedV1:/,''));
+ if(!identity)return 'Other';
+ return identity.budgeted?identity.family:'Checkpoint';
 }
 function category(key){
  // #1279: a packed copy counts in the family of the key it holds.
@@ -25,15 +37,16 @@ export function measureLocalStorage(storage){
  // #1279: the space actually used, packed copies included as they are stored.
  storage=storage?.physicalStorage?.()??storage;
  const categories=Object.fromEntries(['progress','backups','pending','logs','auth','settings','other'].map(name=>[name,{entries:0,bytes:0}]));
- let entries=0,bytes=0;
+ let entries=0,bytes=0;const families={};
  try{
   for(let i=0;i<storage.length;i++){
    const key=storage.key(i);if(key===null)continue;
    const value=storage.getItem(key);if(value===null)continue;
-   const size=2*(key.length+value.length),group=categories[category(key)];
+   const size=2*(key.length+value.length),name=category(key),group=categories[name];
    group.entries++;group.bytes+=size;entries++;bytes+=size;
+   if(name==='backups'){const family=families[backupFamily(key)]||={entries:0,bytes:0};family.entries++;family.bytes+=size}
   }
-  return {available:true,entries,bytes,encoding:'utf16-estimate',categories};
+  return {available:true,entries,bytes,encoding:'utf16-estimate',categories,families};
  }catch{return {available:false}}
 }
 async function measureIndexedStores(indexedDB){
@@ -84,26 +97,44 @@ export async function storageReport(storage,navigatorObject=globalThis.navigator
 // original expires with age. #723: an identical copy (same content, another
 // timestamp) is archived once, under the key of its most recent twin, so every
 // removed copy stays readable in IndexedDB exactly as it was.
-function archiveCandidates(storage,families=null){
+// #1392: two copies of each of eleven families are still up to 22 full profiles, which
+// filled localStorage for advanced players (7.1 MiB of an ~10 MiB limit). Beyond the
+// per-family rule, the `lumenBefore…` copies left must fit a fixed budget: the oldest
+// move to the archive first. A copy younger than RECENT_BACKUP_MS (its operation may
+// still be running) and the owner checkpoints read by the support capture never count.
+export const BACKUP_BUDGET_BYTES=2*1024*1024;
+export const RECENT_BACKUP_MS=10*60*1000;
+function archiveCandidates(storage,families=null,{budgetBytes=BACKUP_BUDGET_BYTES,now=Date.now()}={}){
  const groups=new Map();
  for(let i=0;i<storage.length;i++){
   const key=storage.key(i),identity=key&&backupIdentity(key);if(!identity)continue;
   if(families&&!families.includes(identity.family))continue;
   const value=storage.getItem(key);if(value===null)continue;
   const group=groups.get(identity.family)||[];
-  group.push({key,value,time:identity.time});groups.set(identity.family,group);
+  group.push({key,value,time:identity.time,budgeted:identity.budgeted});groups.set(identity.family,group);
  }
- return [...groups.values()].flatMap(group=>{
+ const kept=[];
+ const out=[...groups.values()].flatMap(group=>{
   group.sort((a,b)=>b.time-a.time||a.key.localeCompare(b.key));
   const twins=new Map(),out=[];
   for(const item of group){
    const twin=twins.get(item.value);
    if(twin){out.push({...item,archiveKey:twin.key});continue}
    twins.set(item.value,item);
-   if(twins.size>2)out.push({...item,archiveKey:item.key});
+   if(twins.size>2)out.push({...item,archiveKey:item.key});else if(item.budgeted)kept.push(item);
   }
   return out;
- }).slice(0,50);
+ });
+ if(!families&&Number.isFinite(budgetBytes)){
+  kept.sort((a,b)=>b.time-a.time||a.key.localeCompare(b.key));
+  let used=0;
+  for(const item of kept){
+   const size=2*(item.key.length+item.value.length);
+   if(now-item.time<RECENT_BACKUP_MS||used+size<=budgetBytes){used+=size;continue}
+   out.push({...item,archiveKey:item.key});
+  }
+ }
+ return out.slice(0,50);
 }
 // Resolves only after both read-back and transaction completion. Reusing a key
 // with different evidence aborts; a full/blocked database leaves local intact.
@@ -148,13 +179,13 @@ function archiveOriginal(indexedDB,key,value){
 }
 // families: optional list of backup families (e.g. ['AccountSwitch','AccountSwitchAttempt'])
 // for the silent launch maintenance of #723; the account panel archives every family.
-export async function archiveRecoveryBackups(storage,{indexedDB=globalThis.indexedDB,sessionValid=()=>true,families=null}={}){
+export async function archiveRecoveryBackups(storage,{indexedDB=globalThis.indexedDB,sessionValid=()=>true,families=null,budgetBytes=BACKUP_BUDGET_BYTES,now=Date.now}={}){
  const result={archived:0,deduplicated:0,bytes:0,failed:false,interrupted:false};
  try{
   const owner=storage.getItem('lumenCloudOwnerId'),profile=storage.getItem('lumenProgressV1');
   const valid=()=>sessionValid()&&storage.getItem('lumenCloudOwnerId')===owner&&storage.getItem('lumenProgressV1')===profile;
   if(!valid())return {...result,interrupted:true};
-  const candidates=archiveCandidates(storage,families);
+  const candidates=archiveCandidates(storage,families,{budgetBytes,now:now()});
   for(const {key,value,archiveKey} of candidates){
    if(!valid()){result.interrupted=true;break}
    if(storage.getItem(key)!==value)continue;
@@ -175,13 +206,13 @@ export async function archiveRecoveryBackups(storage,{indexedDB=globalThis.index
 // threshold, every family is archived with the same verified policy (IndexedDB copy
 // read back before removal, two newest copies per family kept), in bounded batches.
 export const AUTO_ARCHIVE_THRESHOLD_BYTES=1024*1024;
-export async function maintainRecoveryBackups(storage,{indexedDB=globalThis.indexedDB,sessionValid=()=>true,thresholdBytes=AUTO_ARCHIVE_THRESHOLD_BYTES,maxBatches=8}={}){
+export async function maintainRecoveryBackups(storage,{indexedDB=globalThis.indexedDB,sessionValid=()=>true,thresholdBytes=AUTO_ARCHIVE_THRESHOLD_BYTES,maxBatches=8,budgetBytes=BACKUP_BUDGET_BYTES,now=Date.now}={}){
  const before=measureLocalStorage(storage);
  const result={ran:false,archived:0,bytes:0,batches:0,failed:false,interrupted:false,before:before.available?before.categories.backups.bytes:null};
  if(!before.available||before.categories.backups.bytes<thresholdBytes)return result;
  result.ran=true;
  while(result.batches<maxBatches){
-  const batch=await archiveRecoveryBackups(storage,{indexedDB,sessionValid});
+  const batch=await archiveRecoveryBackups(storage,{indexedDB,sessionValid,budgetBytes,now});
   result.batches++;result.archived+=batch.archived;result.bytes+=batch.bytes;
   if(batch.interrupted){result.interrupted=true;break}
   if(batch.failed){result.failed=true;break}

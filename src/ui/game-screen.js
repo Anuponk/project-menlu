@@ -450,7 +450,7 @@ function navigationProgress(){return pendingNavigationProfile(lumenProgress,pend
 // #962: bounded device storage health rides on each outbox observation (buckets and a
 // quota/storage category only). A local write failure re-sends the last observation.
 let localStorageError=null,lastOutboxObservation=null;
-function outboxDeviceHealth(){const m=measureLocalStorage(localStorage);return {bytes:m.available?m.bytes:undefined,error:localStorageError}}
+function outboxDeviceHealth(){const m=measureLocalStorage(localStorage);return {bytes:m.available?m.bytes:undefined,categories:m.categories,families:m.families,error:localStorageError}}
 function reportOutboxHealth(observation){lastOutboxObservation=observation;return outboxHealthReporter.report({...observation,device:outboxDeviceHealth(),nativeVersion:LUMEN_NATIVE_VERSION})}
 function noteLocalStorageError(kind){
  if(kind!=='quota'&&kind!=='storage')return;
@@ -461,6 +461,8 @@ window.addEventListener('error',event=>{try{noteLocalStorageError(diagnosticErro
 window.addEventListener('unhandledrejection',event=>{try{noteLocalStorageError(diagnosticErrorKind(event.reason))}catch{}});
 const outboxHealthReporter=createOutboxHealthReporter({storage:localStorage,send:async(client,payload)=>{
  let result=await client.rpc('lumen_record_outbox_health',payload);
+ // #1392: a server without the storage-detail overload keeps the observation without it.
+ if(result.error?.code==='PGRST202'&&'p_storage_detail' in payload){const {p_storage_detail,...rest}=payload;payload=rest;result=await client.rpc('lumen_record_outbox_health',payload)}
  // #848: a server without the native-version overload keeps the 14-argument observation.
  if(result.error?.code==='PGRST202'&&'p_native_version' in payload){const {p_native_version,...rest}=payload;result=await client.rpc('lumen_record_outbox_health',rest)}
  if(result.error)throw Error('Observation unavailable');

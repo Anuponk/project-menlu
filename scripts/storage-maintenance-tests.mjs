@@ -229,3 +229,60 @@ test('automatic maintenance stops on a failed archive without removing copies',a
  const result=await maintainRecoveryBackups(f.storage,{indexedDB:f.indexedDB,thresholdBytes:1});
  assert.equal(result.failed,true);assert.equal([...f.values.keys()].length,before,'nothing removed without a committed archive');
 });
+
+// #1392: production device with 7.1 MiB of recovery copies although maintenance ran: two
+// full-profile copies per family across many families stayed in localStorage.
+const profileCopy=(tag,chars)=>tag+'-'+'p'.repeat(chars);
+function saturated(f,{chars=200000,families=['CloudRestore','CloudReconcile','CloudAuthority','CloudReconcileLocal','CloudReconcileRemote','AccountSwitch','AccountSwitchAttempt','CanonicalStartMetadataLocal','CanonicalStartMetadataRemote']}={}){
+ let time=1000;
+ for(const family of families)for(let i=0;i<2;i++)f.values.set('lumenBefore'+family+'_'+(time+=10),profileCopy(family+i,chars));
+ return time;
+}
+const backupBytes=f=>[...f.values].filter(([k])=>/^lumenBefore/.test(k)).reduce((n,[k,v])=>n+2*(k.length+v.length),0);
+test('#1392 the copies kept by maintenance fit the budget instead of two per family',async()=>{
+ const {maintainRecoveryBackups,BACKUP_BUDGET_BYTES}=await load();
+ const f=fixture();f.values.delete('lumenBeforeCloudRestore_100');f.values.delete('lumenBeforeCloudRestore_200');f.values.delete('lumenBeforeCloudRestore_300');
+ const newest=saturated(f);
+ f.values.set('lumenUnsyncedCloudBackupV2:private-owner:2000:abc','checkpoint-'+'c'.repeat(200000));
+ f.values.set('lumenUnsyncedCloudBackupV2:private-owner:2001:abd','checkpoint2-'+'c'.repeat(200000));
+ f.values.set('lumenGuestBeforeAccount_private','guest-'+'g'.repeat(200000));
+ assert(backupBytes(f)>3*BACKUP_BUDGET_BYTES,'fixture is saturated');
+ const result=await maintainRecoveryBackups(f.storage,{indexedDB:f.indexedDB,now:()=>newest+24*3600e3});
+ assert.equal(result.failed,false);assert(result.archived>0);
+ assert(backupBytes(f)<=BACKUP_BUDGET_BYTES,`kept ${backupBytes(f)} bytes`);
+ assert(f.values.has('lumenBefore'+'CanonicalStartMetadataRemote_'+newest),'the newest copy stays');
+ for(const [key,value] of f.archives)assert.equal(value.length>0,true,key);
+ const removed=18-[...f.values.keys()].filter(k=>/^lumenBefore/.test(k)).length;
+ assert.equal(f.archives.size,removed,'every removed copy is archived as it was');
+ assert(f.values.has('lumenUnsyncedCloudBackupV2:private-owner:2000:abc'),'checkpoints read by the support capture stay');
+ assert(f.values.has('lumenUnsyncedCloudBackupV2:private-owner:2001:abd'));
+ assert(f.values.has('lumenGuestBeforeAccount_private'),'guest evidence stays');
+ assert.equal(f.values.get('lumenCanonicalOutboxV2:private'),'pending-intent');
+ assert.equal(f.values.get('lumenProgressV1'),'private-current');
+});
+test('#1392 a copy younger than ten minutes is never archived for the budget',async()=>{
+ const {archiveRecoveryBackups,RECENT_BACKUP_MS}=await load();
+ const f=fixture();const newest=saturated(f);
+ await archiveRecoveryBackups(f.storage,{indexedDB:f.indexedDB,now:()=>newest+1,budgetBytes:1});
+ const recent=[...f.values.keys()].filter(k=>/^lumenBefore/.test(k)&&newest-Number(k.split('_')[1])<RECENT_BACKUP_MS);
+ assert.equal(recent.length,18,'all copies of the fixture are recent and stay');
+});
+test('#1392 collision keys and approved-recovery copies are recognised families',async()=>{
+ const {archiveRecoveryBackups,measureLocalStorage}=await load();
+ const f=fixture();
+ for(const [i,key] of ['lumenBeforeCloudRestore_400_1','lumenBeforeCloudRestore_400_2','lumenBeforeCloudApprovedRecoveryLocal_10','lumenBeforeCloudApprovedRecoveryLocal_20','lumenBeforeCloudApprovedRecoveryLocal_30'].entries())f.values.set(key,'distinct-'+i);
+ await archiveRecoveryBackups(f.storage,{indexedDB:f.indexedDB,budgetBytes:Infinity});
+ assert.equal(f.values.has('lumenBeforeCloudApprovedRecoveryLocal_10'),false,'third approved-recovery copy archived');
+ assert.equal(f.archives.has('localStorage:lumenBeforeCloudApprovedRecoveryLocal_10'),true);
+ assert.equal([...f.values.keys()].filter(k=>k.startsWith('lumenBeforeCloudRestore_')).length,2,'collision copies count in their family');
+ const families=measureLocalStorage(f.storage).families;
+ assert.deepEqual(Object.keys(families).sort(),['CloudApprovedRecoveryLocal','CloudRestore','Other']);
+ assert.equal(families.CloudRestore.entries,2);
+ assert(!JSON.stringify(families).includes('private'),'no key, value or owner');
+});
+test('#1392 the account-switch maintenance keeps its two-per-family scope',async()=>{
+ const {archiveRecoveryBackups}=await load();
+ const f=fixture();const newest=saturated(f);
+ await archiveRecoveryBackups(f.storage,{indexedDB:f.indexedDB,families:['AccountSwitch','AccountSwitchAttempt'],now:()=>newest+24*3600e3,budgetBytes:1});
+ assert.equal(f.archives.size,0,'two copies per family, no budget, when a scope is given');
+});

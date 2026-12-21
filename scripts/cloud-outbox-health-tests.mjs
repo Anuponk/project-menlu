@@ -3,6 +3,8 @@ import {test} from 'node:test';
 import vm from 'node:vm';
 import {multiAccountFixture} from './fixtures/multi-account-browser.mjs';
 import {createOutboxHealthReporter,outboxHealthVersion,outboxStorageFields} from '../src/persistence/outbox-health.js';
+import {readFileSync} from 'node:fs';
+import {measureLocalStorage} from '../src/persistence/storage-maintenance.js';
 test('outbox health survives quota, deduplicates, and never transmits operation facts',async()=>{
  const calls=[],client={};
  const reporter=createOutboxHealthReporter({storage:{getItem(){throw Error('quota')}},newId:()=> '00000000-0000-0000-0000-000000000001',
@@ -68,4 +70,27 @@ test('a dispatched RPC keeps its account during transit and rejects an actual wr
  delayed.shift()?.();
  assert.equal((await wrongAccount).status,403);
  assert.equal(window.__server.refused[0].session,'a');
+});
+
+// #1392: the cockpit learns what fills the space without asking the player.
+test('#1392 the observation carries sizes per category and per copy family, never a key or an owner',()=>{
+ const values=new Map([['lumenProgressV1','p'.repeat(500000)],['lumenBeforeCloudReconcileLocal_1700000000000','r'.repeat(400000)],
+  ['lumenBeforeCloudReconcileLocal_1700000000001_1','s'.repeat(400000)],['lumenUnsyncedCloudBackupV2:owner-secret:1700000000000:ab','c'.repeat(100000)],
+  ['lumenGuestBeforeAccount_owner-secret','g'.repeat(1000)],['sb-secret-auth-token','t'.repeat(2000)],['lumenCanonicalOutboxV2:owner-secret','o'.repeat(10)]]);
+ const storage={getItem:k=>values.get(k)??null,key:i=>[...values.keys()][i]??null,get length(){return values.size}};
+ const m=measureLocalStorage(storage);
+ const fields=outboxStorageFields({bytes:m.bytes,categories:m.categories,families:m.families});
+ assert.deepEqual(fields.p_storage_detail,{c:{progress:1024,backups:1792,pending:64,auth:64},f:{CloudReconcileLocal:[2,1600],Checkpoint:[1,256],Other:[1,64]}});
+ assert(!/secret|owner|lumen|sb-/.test(JSON.stringify(fields)),'no key, owner or token');
+ // Unknown families and malformed groups never pass; no measurement, no detail.
+ assert.deepEqual(outboxStorageFields({bytes:10,categories:{progress:{bytes:10}},families:{Owner0:{entries:1,bytes:1},CloudRestore:{entries:1.5,bytes:1}}}).p_storage_detail,{c:{progress:64}});
+ assert.equal('p_storage_detail' in outboxStorageFields({bytes:8724750,error:'quota'}),false);
+ assert.equal('p_storage_detail' in outboxStorageFields({bytes:'x',categories:{progress:{bytes:10}}}),false);
+});
+test('#1392 a server without the detail overload still records the observation',()=>{
+ const source=readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
+ const send=source.slice(source.indexOf('const outboxHealthReporter=createOutboxHealthReporter'),source.indexOf('const syncPresentation='));
+ assert.match(send,/PGRST202'&&'p_storage_detail' in payload\)\{const \{p_storage_detail,\.\.\.rest\}=payload;payload=rest;/);
+ assert(send.indexOf("'p_storage_detail' in payload")<send.indexOf("'p_native_version' in payload"),'detail first, then the native version');
+ assert.match(source,/function outboxDeviceHealth\(\)\{const m=measureLocalStorage\(localStorage\);return \{bytes:m\.available\?m\.bytes:undefined,categories:m\.categories,families:m\.families,/);
 });

@@ -28,6 +28,32 @@ export function freshnessLabel(at, now = Date.now(), t = defaultT) {
   return t('admin.health.agoDays', { count: Math.floor(hours / 24) });
 }
 
+const STORAGE_CATEGORY_KEYS = {
+  progress: 'admin.storage.category.progress',
+  backups: 'admin.storage.category.backups',
+  pending: 'admin.storage.category.pending',
+  logs: 'admin.storage.category.logs',
+  auth: 'admin.storage.category.signIn',
+  settings: 'admin.storage.category.settings',
+  other: 'admin.storage.category.other',
+};
+export function storageContents(detail, t = defaultT) {
+  const sizes = detail && typeof detail.c === 'object' && detail.c ? detail.c : null;
+  if (!sizes) return '';
+  const locale = t('admin.dateLocale');
+  return Object.keys(STORAGE_CATEGORY_KEYS).filter((name) => Number.isSafeInteger(sizes[name]) && sizes[name] > 0)
+    .sort((a, b) => sizes[b] - sizes[a])
+    .slice(0, 2)
+    .map((name) => {
+      const kb = sizes[name];
+      const size = kb >= 1024
+        ? t('admin.storage.mb', { value: (kb / 1024).toLocaleString(locale, { maximumFractionDigits: 1 }) })
+        : t('admin.storage.kb', { value: kb });
+      return t(STORAGE_CATEGORY_KEYS[name]) + ' ' + size;
+    })
+    .join(', ');
+}
+
 export function playerHealth(facts, { now = Date.now(), t = defaultT } = {}) {
   const date = (at) => new Date(at).toLocaleString(t('admin.dateLocale'));
   const devices = (Array.isArray(facts?.devices) ? facts.devices : []).filter((d) => d && typeof d === 'object');
@@ -53,9 +79,12 @@ export function playerHealth(facts, { now = Date.now(), t = defaultT } = {}) {
     else if (count(device.failures) >= 3) trouble.push(t('admin.health.failures', { count: count(device.failures) }));
     else if (device.state === 'auth' && n > 0) trouble.push(t('admin.health.signInNeeded', { count: n }));
     else if (n > 0) waiting.push(since !== null ? t('admin.health.pendingSince', { count: n, date: date(since) }) : t('admin.health.pending', { count: n }));
-    if (device.storage_error === 'quota') trouble.push(t('admin.health.storageFull'));
-    else if (device.storage_error === 'storage') trouble.push(t('admin.health.storageError'));
-    else if (Number(device.storage_ratio) >= 80) trouble.push(t('admin.health.storageNearlyFull', { ratio: Number(device.storage_ratio) }));
+    // #1392: what fills the space (largest two categories), read from the observation.
+    const what = storageContents(device.storage_detail, t);
+    const withWhat = (text) => (what ? text + ' · ' + what : text);
+    if (device.storage_error === 'quota') trouble.push(withWhat(t('admin.health.storageFull')));
+    else if (device.storage_error === 'storage') trouble.push(withWhat(t('admin.health.storageError')));
+    else if (Number(device.storage_ratio) >= 80) trouble.push(withWhat(t('admin.health.storageNearlyFull', { ratio: Number(device.storage_ratio) })));
   }
   const hydrationAt = stamp(facts?.hydration?.at);
   if (hydrationAt !== null)
