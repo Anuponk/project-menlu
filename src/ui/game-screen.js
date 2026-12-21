@@ -86,7 +86,7 @@ import {createCloudPersistence} from "../persistence/cloud.js";
 import {guestAccountSeed,preserveGuestBeforeHydration,guestNeedsReconciliation,guestAcquisitionRecoveryEligible,guestSignupSeed} from '../persistence/guest-account.js';
 import {storageReport,archiveRecoveryBackups,maintainRecoveryBackups,measureLocalStorage} from '../persistence/storage-maintenance.js';
 import {reconcileDailyIntoCloudProfile} from "../persistence/daily-hydration.js";
-import {isNetworkFailure,preserveRecoverySnapshot,CLOUD_PROFILE_FIELDS,backupAndVerifyProfile,backupIfUnchanged,archiveCanonicalStartMetadata,loadVerifiedProfile,confirmVerifiedProfile,restoreIntoEmptyGuestStorage,restoreRicherCloudProfile,reconcileCloudAchievementsDurably,achievementRecoveryDiagnostic,reconciliationFailureDiagnostic,hydrationFailureDiagnostic,cloudSafelyCoversLocal,sameCloudProfile,initializeCloudProfile,initializeCloudProfileFromHandoff,compareAndSwapCloudProfile,installCloudProfileLocally,reconcileDominantLocalProfile,reconcileCompatibleCloudProfiles,reconcilePlayerAcquisitions} from "../persistence/cloud-profile.js";
+import {isNetworkFailure,isServerOutage,preserveRecoverySnapshot,CLOUD_PROFILE_FIELDS,backupAndVerifyProfile,backupIfUnchanged,archiveCanonicalStartMetadata,loadVerifiedProfile,confirmVerifiedProfile,restoreIntoEmptyGuestStorage,restoreRicherCloudProfile,reconcileCloudAchievementsDurably,achievementRecoveryDiagnostic,reconciliationFailureDiagnostic,hydrationFailureDiagnostic,cloudSafelyCoversLocal,sameCloudProfile,initializeCloudProfile,initializeCloudProfileFromHandoff,compareAndSwapCloudProfile,installCloudProfileLocally,reconcileDominantLocalProfile,reconcileCompatibleCloudProfiles,reconcilePlayerAcquisitions} from "../persistence/cloud-profile.js";
 import {LUMEN_SUPABASE_URL,LUMEN_SUPABASE_KEY} from "../persistence/config.js";
 import {CAT,LEVELS} from "../campaign/catalogue.js";
 import {playableQuest,playableQuestCount} from "../campaign/playable-quests.js";
@@ -1281,6 +1281,9 @@ const {loadLumenProfile,saveLumenNickname,loadEntitlements,loadInternalCapabilit
       else retryAcquisitions=recovery.reason==='cloud_local_divergence';
      }catch(error){
       if(!sessionValid())return;
+      // #1410: a saturated server says nothing about the profiles. Not a conflict:
+      // the verified owner continues on this device and the start is retried later.
+      if(isServerOutage(error))throw error;
       recordCloudDiagnostic('acquisition_recovery_pending',hydrationFailureDiagnostic(error,hydrationStage));
       retryAcquisitions=error?.code!=='22023';
      }
@@ -1388,6 +1391,7 @@ const {loadLumenProfile,saveLumenNickname,loadEntitlements,loadInternalCapabilit
   setTimeout(()=>globalThis.document?.dispatchEvent?.(new Event('lumen:profile-ready')));
   verifiedOfflineOwnerId=lumenUser?.id??null;
   if(networkUnavailable)setNetworkUnavailable(false);
+  try{sessionStorage.removeItem('lumenOutageStreakV1')}catch{}
   if(navigator.onLine!==false)rememberVerifiedOfflineOwner(localStorage,verifiedOfflineOwnerId,Date.now(),cloud);
   acquisitionRecoveryAttempts=0;
   // Resume the verified catalogue frontier after ownership handoff or from an
@@ -1426,7 +1430,7 @@ const {loadLumenProfile,saveLumenNickname,loadEntitlements,loadInternalCapabilit
   if(favourableRecovery||acquisitionRetryContinuation)scheduleCloudProfile();
   maybeShowStreakLoss();
   const gate=document.getElementById("accountOptin");if(gate){const wasVisible=!gate.hidden;gate.hidden=true;if(wasVisible)showAccountSavedConfirmation()}
- }catch(e){if(!sessionValid())return;recordCloudDiagnostic("hydration_failed",{errorCode:String(e?.code||e?.status||"unknown").slice(0,48),errorName:String(e?.name||"unknown").slice(0,48),stage:String(e?.stage||hydrationStage).slice(0,48),reason:e?.message?.startsWith("Profil local divergent")?"local_divergence":e?.message?.startsWith("Daily history unavailable")?"daily_history":e?.message?.startsWith("Daily rewards unavailable")?"daily_rewards":e?.message?.startsWith("Impossible de restaurer le profil")?"cloud_restore":e?.message?.startsWith("Sauvegarde cloud impossible")?"cloud_cas":"other",kind:e?.code==="LOCAL_STORAGE_QUOTA"||e?.name==="QuotaExceededError"||e?.code===22?"local_quota":"other",...hydrationFailureDiagnostic(e,hydrationStage)});cloudProfileFailure={reason:"restore_failed"};updateAuthUI();console.warn("Lumen cloud-first auth synchronization failed; progress locked",e);if(e?.network||isNetworkFailure(e))enterNetworkUnavailable('hydration')}
+ }catch(e){if(!sessionValid())return;recordCloudDiagnostic("hydration_failed",{errorCode:String(e?.code||e?.status||"unknown").slice(0,48),errorName:String(e?.name||"unknown").slice(0,48),stage:String(e?.stage||hydrationStage).slice(0,48),reason:e?.message?.startsWith("Profil local divergent")?"local_divergence":e?.message?.startsWith("Daily history unavailable")?"daily_history":e?.message?.startsWith("Daily rewards unavailable")?"daily_rewards":e?.message?.startsWith("Impossible de restaurer le profil")?"cloud_restore":e?.message?.startsWith("Sauvegarde cloud impossible")?"cloud_cas":"other",kind:e?.code==="LOCAL_STORAGE_QUOTA"||e?.name==="QuotaExceededError"||e?.code===22?"local_quota":"other",...hydrationFailureDiagnostic(e,hydrationStage)});cloudProfileFailure={reason:"restore_failed"};updateAuthUI();console.warn("Lumen cloud-first auth synchronization failed; progress locked",e);if(e?.network||isNetworkFailure(e))enterNetworkUnavailable('hydration');else if(e?.outage||isServerOutage(e))enterNetworkUnavailable('server_busy')}
 },holdLegacyMergeForFullRestore:async()=>true},{setTimeout,console,qaMode,bootAuthLink});
 let skipFirstGridTutorial=false;
 try{skipFirstGridTutorial=localStorage.getItem(qaKey('lumenSkipFirstGridTutorial'))==='1'}catch(_){}
@@ -4057,7 +4061,7 @@ async function refreshOfficialRecordLabel(){
 function personalBestSeconds(quest){try{const best=questRecordTime(questPerformanceRecord(quest,lumenProgress),quest);return Number.isSafeInteger(best)?best:null}catch{return null}}
 function showRanking(){if(socialChallenge||learningReplayActive()||qaActive||!rankingContext().owner)return;const a=attemptEngine.snapshot();rankingView.show(activeQuest(),attemptOperationId(a),{personalBest:personalBestSeconds(activeQuest())});rankingView.mount()}
 // #984: a failed send still counts for the shown victory (retrying, then failed).
-function refreshRankingQueue(options){return rankingClient.flush().then(r=>rankingView.refresh(r,options)).catch(error=>{if(error?.results?.length)return rankingView.refresh(error.results,options).then(()=>rankingView.noteFailure());rankingView.noteFailure()})}
+function refreshRankingQueue(options){return rankingClient.flush(options).then(r=>rankingView.refresh(r,options)).catch(error=>{if(error?.results?.length)return rankingView.refresh(error.results,options).then(()=>rankingView.noteFailure());rankingView.noteFailure()})}
 async function recoverGuestWins(onReady){
  if(!guestRanking||qaActive||lumenUser||authSessionPending)return;
  try{
@@ -8636,7 +8640,7 @@ async function backendReachable(timeout=8000){
  if(!lumenSupabase)return false;
  try{
   const reply=await Promise.race([lumenSupabase.rpc('lumen_get_profile'),new Promise(resolve=>setTimeout(()=>resolve({timedOut:true}),timeout))]);
-  return !reply?.timedOut&&!isNetworkFailure(reply?.error,reply?.status);
+  return !reply?.timedOut&&!isNetworkFailure(reply?.error,reply?.status)&&!isServerOutage(reply?.error,reply?.status);
  }catch{return false}
 }
 function enterNetworkUnavailable(reason){
@@ -8652,8 +8656,16 @@ function enterNetworkUnavailable(reason){
   cloudProfileFailure=null;
   void resumeOfflineAfterAuth(verified.id,lumenSupabase);
  }
- scheduleNetworkProbe();updateAuthUI();refreshJourney();
+ scheduleNetworkProbe(nextOutageDelay());updateAuthUI();refreshJourney();
  return !!verified;
+}
+// #1410: each start that meets the same outage waits twice as long before the next one
+// (30 s up to 5 min), so an overloaded server is not reloaded in a loop.
+const OUTAGE_KEY='lumenOutageStreakV1';
+function nextOutageDelay(){
+ let streak=0;
+ try{streak=Math.max(0,Math.min(4,Number(sessionStorage.getItem(OUTAGE_KEY))||0));sessionStorage.setItem(OUTAGE_KEY,String(streak+1))}catch{}
+ return Math.min(30000*2**streak,300000);
 }
 async function networkWatchdog(){
  if(qaActive||cloudProfileReady||networkUnavailable||navigator.onLine===false)return;

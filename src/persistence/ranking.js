@@ -1,5 +1,6 @@
 import {rankedTime} from '../campaign/ranking.js';
 import {attemptOperationId} from '../game/attempt-engine.js';
+import {isNetworkFailure,isServerOutage} from './cloud-profile.js';
 // Separate, per-owner durable staging. Never writes the progression or wallet.
 // #851: only causes the client can prove. lumen_ranking_begin refuses solely on
 // the 15-minute window; finish also refuses a run not qualifying for badges.
@@ -25,6 +26,9 @@ export function createRankingClient({storage,getContext,now=()=>Date.now(),guest
  // archive write most likely failed (e.g. storage full). A terminal answer is remembered for
  // the page lifetime, so it is never resent even if archiving fails; the capture stays.
  const settled=new Map();
+ // #1410: an overloaded server is not asked again every 30 s, capture after capture.
+ // Background sends wait longer after each outage (1 min up to 15 min).
+ let outages=0,resumeAt=0;
  function retire(c,entry,result){settled.set(key(c.owner,entry.operationId),result);try{archive(c,entry)}catch{}return result}
  // A run captured on a replaced board can never be accepted by the server.
  // Archive it (never silently delete) so it cannot block later entries.
@@ -43,7 +47,7 @@ export function createRankingClient({storage,getContext,now=()=>Date.now(),guest
  function save(value){const k=key(value.owner,value.operationId),raw=JSON.stringify(value);storage.setItem(k,raw);if(storage.getItem(k)!==raw)throw Error('Ranking capture unverified');return value}
  function read(k){const raw=storage.getItem(k);return raw?JSON.parse(raw):null}
  function valid(c){const live=context();return c.owner&&live.owner===c.owner&&live.client===c.client&&!live.qa}
- async function rpc(c,name,args){if(!valid(c))throw Error('Ranking account changed');const r=await c.client.rpc(name,args);if(!valid(c))throw Error('Ranking account changed');if(r.error)throw Object.assign(Error('Ranking unavailable'),{reason:String(r.error.message||'')});return r.data}
+ async function rpc(c,name,args){if(!valid(c))throw Error('Ranking account changed');const r=await c.client.rpc(name,args);if(!valid(c))throw Error('Ranking account changed');if(r.error)throw Object.assign(Error('Ranking unavailable'),{reason:String(r.error.message||''),outage:isServerOutage(r.error,r.status)||isNetworkFailure(r.error,r.status)});return r.data}
  function entries(owner){const out=[];for(let i=0;i<storage.length;i++){const k=storage.key(i);if(k?.startsWith(prefix+owner+':')){const v=read(k);if(v?.owner!==owner||key(owner,v.operationId)!==k)throw Error('Ranking identity mismatch');out.push(v)}}return out.sort((a,b)=>a.createdAt-b.createdAt)}
  async function send(c,entry){
   const id=key(c.owner,entry.operationId);if(settled.has(id))return settled.get(id);if(flights.has(id)){await flights.get(id);if(!read(id))return {status:'confirmed'};return send(c,entry)}
@@ -86,13 +90,18 @@ export function createRankingClient({storage,getContext,now=()=>Date.now(),guest
   capture,
   async begin(quest,attempt){const e=capture(quest,attempt);return e?send(context(),e):null},
   stage(quest,attempt){const e=capture(quest,attempt);if(!e)return null;const result={hint:attempt.helpUses?.hint??0,verify:(attempt.helpUses?.verify??0)+(attempt.helpUses?.guided??0),qualifying:attempt.qualifying!==false};rankedTime(0,result);return e.result?e:save({...e,result})},
-  async flush(){
-   const c=context();if(!valid(c))return [];const out=[];let failure=null;
+  async flush({background=false}={}){
+   const c=context();if(!valid(c)||background&&now()<resumeAt)return [];const out=[];let failure=null;
    // Each capture has its own immutable receipt. A refused older capture must
    // remain durable without blocking unrelated wins behind it (#775).
    for(const e of entries(c.owner)){
     if(!valid(c))break;
-    try{out.push({...await send(c,e),operationId:e.operationId})}catch(error){failure??=error instanceof Error?error:Error('Ranking queue incomplete')}
+    try{out.push({...await send(c,e),operationId:e.operationId});outages=0;resumeAt=0}
+    catch(error){
+     failure??=error instanceof Error?error:Error('Ranking queue incomplete');
+     // The next captures would meet the same outage; they all stay durable.
+     if(error?.outage){resumeAt=now()+Math.min(900000,60000*2**Math.min(outages++,4));break}
+    }
    }
    if(failure)throw Object.assign(failure,{results:out});
    return out;

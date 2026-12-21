@@ -56,6 +56,7 @@ export const nodeSuites=[
  'victory-clock-freeze-tests.mjs',
  'test-tools-tests.mjs',
  'profile-digest-cas-tests.mjs',
+ 'profile-patch-save-tests.mjs',
  'profile-digest-read-tests.mjs',
  'background-refresh-999-tests.mjs',
  'profile-delta-read-tests.mjs',

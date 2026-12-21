@@ -506,3 +506,16 @@ jetable (1 454 quêtes, 964 ko) : 100 à 107 ms sur 146 à 160 ms d'écriture. C
 l'ancienne version, prouvées par `quest-runs-guard-bounded.sql`. Reste ouvert : chaque
 sauvegarde envoie et réécrit le profil entier, environ trois fois par victoire. Leçon
 (comme #1344) : dans une boucle, ne jamais relire un grand objet JSON depuis la ligne.
+
+## #1410 — Base saturée : joueur bloqué sur « Synchronisation du compte requise » (21/12/2026)
+
+Symptôme : vers 22 h 10 puis 22 h 28, un joueur connecté ne pouvait plus ouvrir la quête
+suivante. Ses victoires confirmées étaient bien sur le serveur. Cause : la base (offre
+gratuite, processeur partagé) saturait par à-coups ; un calcul témoin prenait 2 s au lieu de
+0,07 s et 22 requêtes ont été annulées entre 22 h 25 et 22 h 31. Une requête annulée pendant
+la vérification du compte était traitée comme un échec de profil ou un conflit, alors
+qu'une panne de réseau laissait déjà jouer (#847). Correctif : `isServerOutage`, même repli
+que hors connexion pour un propriétaire déjà vérifié, reprises espacées. La charge baisse
+aussi : pas d'écriture d'un profil inchangé, envoi des seules différences, et fin de la
+relecture de `pg_timezone_names` (0,86 s) par `lumen_enqueue_health_digest`, deuxième
+consommateur de la base. Leçon : une réponse « serveur saturé » ne dit rien des données.

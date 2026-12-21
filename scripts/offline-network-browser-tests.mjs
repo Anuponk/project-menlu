@@ -80,6 +80,25 @@ try {
   // 3. RPCs never answer: the watchdog switches to the verified local profile.
   await reloadWith('hang');
   await assertPlayableOffline('rpc hanging', 400);
+  // 3b. #1410: the server answers, but its saturated database cancels every request.
+  await reloadWith('busy');
+  await assertPlayableOffline('database saturated');
+  assert.equal(await evaluate(`Number(sessionStorage.getItem('lumenOutageStreakV1'))>0`), true, 'the next automatic start waits longer');
+  // 3c. The case seen in production: reads still answer, but the write reconciling this
+  // device's newer win with the account is cancelled. It is an outage, not a conflict.
+  await evaluate(`sessionStorage.removeItem('lumenOutageStreakV1')`);
+  const extra = Math.max(...Object.keys(A.solved).map(Number)) + 1;
+  const kept = await evaluate(`localStorage.getItem('lumenProgressV1')`);
+  await evaluate(`(()=>{const p=JSON.parse(localStorage.getItem('lumenProgressV1'));p.solved[${extra}]=1;p.historyBackup={...p.solved};localStorage.setItem('lumenProgressV1',JSON.stringify(p))})()`);
+  await reloadWith('busy-writes');
+  await until(`window.__cancelledWrites>0`, 'reconciliation write cancelled');
+  await until(`(${view}).hold===false&&(${view}).cells>0&&/hors connexion/.test((${view}).status)`, 'saturated during reconciliation');
+  const busy = await evaluate(view, true);
+  assert.equal(busy.locked, false, 'the next quest is not locked behind a sync');
+  assert.equal(busy.solved, Object.keys(A.solved).length + 1, 'the win of this device is kept');
+  assert.equal(await evaluate(`Number(sessionStorage.getItem('lumenOutageStreakV1'))`), 1);
+  results.push('saturated during reconciliation');
+  await evaluate(`localStorage.setItem('lumenProgressV1',${JSON.stringify(kept)})`);
   // No server write while unreachable, and no reward granted twice later.
   assert.equal(await evaluate(`window.__server.accounts.a.writes`), writes);
 
@@ -88,6 +107,7 @@ try {
   await navigateAndWait({ send, evaluate }, 'Page.reload');
   await until(`document.getElementById('mobileAuthStatus').textContent.includes('Progression synchronis')&&document.getElementById('accountSwitchHold').hidden`, 'reconnected');
   assert.equal((await evaluate(view, true)).solved, Object.keys(A.solved).length);
+  assert.equal(await evaluate(`sessionStorage.getItem('lumenOutageStreakV1')`), null, 'a verified start resets the wait');
   results.push('reconnection');
 
   // 5. A stored session for another account never opens A's cache offline.
