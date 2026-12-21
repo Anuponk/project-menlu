@@ -138,6 +138,11 @@ export default Object.freeze({
   'challengeInvite.copy': "Send them this grid and compare your results.",
   'challengeInvite.accept': "Challenge a friend",
   'challengeInvite.decline': "Continue without sharing",
+  // #1402: « Lumen, c’est plus sympa entre amis ! », a generic share of the game.
+  'friendsShare.title': "Lumen is more fun with friends!",
+  'friendsShare.copy': "Show Lumen to a friend: they can start playing for free, without an account.",
+  'friendsShare.accept': "Share Lumen",
+  'friendsShare.decline': "Not now",
   'success.challengeFriend': "↗ Challenge a friend",
   'success.discoverSky': "✦ Discover My Sky",
   'success.learningFirstTitle': "First step complete",

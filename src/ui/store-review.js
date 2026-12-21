@@ -51,6 +51,12 @@ function writeState(storage, state) {
   }
 }
 
+// #1402: when the review card was last asked for (null if never), for the pacing of the
+// other spontaneous requests. Reading it never changes the record.
+export function storeReviewAskedAt(storage) {
+  return readState(storage)?.askedAt ?? null;
+}
+
 // where(): 'android-app' | … (pushContext). safe(): Mon ciel is shown and free (no
 // dialog, no quest running, page visible, online). openUrl opens the native intent.
 export function createStoreReview({

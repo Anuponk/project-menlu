@@ -8,7 +8,7 @@ import {createSocialPushClient,setupSocialPushSettings,createInboxSeenMarker} fr
 import {setupNotificationSettings} from './notification-settings.js';
 import {createAdventurePodiumClient} from './adventure-podium-notifications.js';
 import {setupAppUpdates} from './app-updates.js';
-import {createShareDialog,discoveryUrl,adventureShareMilestone,tryNativeShare,tryCopyShare} from './lumen-share.js';
+import {createShareDialog,discoveryUrl,friendsPageFor,adventureShareMilestone,tryNativeShare,tryCopyShare} from './lumen-share.js';
 import {createCircleClient,setupCircles,readCircleToken,privateCirclesEnabled} from './circles.js';
 import {createQuotaLedger,constellationOrdinals,discoveryQuestIds,activationReached,attemptQuotaKind,quotaDecision,quotasApply} from '../campaign/premium-quota.js';
 import {createCommerceClient,premiumSurfaceVisible} from '../persistence/commerce.js';
@@ -42,7 +42,8 @@ import {addDays,createDailyClient,dailyBounds,dailyQuest,parisDay} from '../camp
 import {dailyErrorMessage,formatDailyDate,formatRemaining,renderDailyBoard,renderDailyWeek,formatWeekRange} from './daily-view.js';
 import {summarizeWeek,weekMonday,weekNavigation} from '../campaign/daily-week.js';
 import {setupDailyRecaps} from './daily-recaps.js';
-import {createStoreReview} from './store-review.js';
+import {createStoreReview,storeReviewAskedAt} from './store-review.js';
+import {createFriendsShareMemory,createFriendsSharePrompt,friendsShareDue,FRIENDS_SHARE_KEY,FRIENDS_SHARE_SESSION_KEY} from './friends-share.js';
 import {setupDailyMorning} from './daily-morning.js';
 import {createDailyPopups,createRetryDelays,watchDialogs,withTimeout,DAILY_READ_TIMEOUT_MS,DISCOVERY_RETRY_MS} from './daily-popups.js';
 import {officialTimingSupported,refreshOfficialTimingSupport} from '../persistence/official-time.js';
@@ -1690,7 +1691,7 @@ function maybeShowChallengeInvite(){
  if(!lastChallengeOffer?.eligibility?.canChallenge||!share||share.hidden||share.disabled)return false;
  // The account invitation of this victory (shown when leaving the result) comes first.
  if(guestInviteMoment&&guestInviteEligible()&&invitePacing.due())return false;
- if(challengeInviteBlocked()||!challengeInviteMemory.due()||!challengeInvite.show())return false;
+ if(challengeInviteBlocked()||friendsShareMemory.shownThisSession()||!challengeInviteMemory.due()||!challengeInvite.show())return false;
  challengeInviteMemory.mark(pending.moment,pending.questId);
  return true;
 }
@@ -1703,6 +1704,47 @@ const challengeInvite=createChallengeInvite({document,
 document.getElementById('skyReveal')?.addEventListener('lumen:celebration-end',()=>{
  clearTimeout(challengeInviteTimer);
  if(challengeInvitePending)challengeInviteTimer=setTimeout(maybeShowChallengeInvite,CHALLENGE_INVITE_DELAY_MS);
+});
+// #1402: « Lumen, c'est plus sympa entre amis ! » (friends-share.js): a generic share of the
+// game through « Partager Lumen », from the second completed constellation, in a second
+// session or later. Noted at the victory, shown on its result screen once the celebration is
+// over, only when « Défier un ami » has nothing for that victory. Once per installation;
+// never over another dialog, never within seven days of the challenge invitation or the
+// Google Play review card, and neither of them follows it in the same visit.
+const FRIENDS_SHARE_DELAY_MS=600;
+// QA sessions keep their own record (qaKey), as « Défier un ami » does.
+const friendsShareMemory=createFriendsShareMemory({storage:localStorage,session:sessionStorage,key:qaKey(FRIENDS_SHARE_KEY),sessionKey:qaKey(FRIENDS_SHARE_SESSION_KEY)});
+let friendsSharePending=null,friendsShareTimer=null;
+function noteFriendsShare(quest){
+ friendsSharePending=null;
+ if(!quest||socialChallenge||learningReplayActive())return;
+ friendsSharePending={questId:quest.id,attemptId:attemptEngine.snapshot()?.attemptId??null,owner:lumenUser?.id??null};
+}
+function maybeShowFriendsShare(){
+ const pending=friendsSharePending;friendsSharePending=null;
+ if(!pending)return false;
+ const host=document.getElementById('skyReveal');
+ if(!celebrated||!host||host.hidden||host.dataset.sync||host.classList.contains('mastery-prelude-playing'))return false;
+ if(activeQuest()?.id!==pending.questId||(attemptEngine.snapshot()?.attemptId??null)!==pending.attemptId||(lumenUser?.id??null)!==pending.owner)return false;
+ // The account invitation of this victory (shown when leaving the result) comes first.
+ if(guestInviteMoment&&guestInviteEligible()&&invitePacing.due())return false;
+ if(challengeInvite.open()||challengeInviteBlocked()||document.getElementById('lumenShareDialog')?.open)return false;
+ if(!friendsShareDue({memory:friendsShareMemory,completedConstellations:completedConstellationCount(),
+  others:[challengeInviteMemory.read().at,storeReviewAskedAt(localStorage)],now:Date.now()}))return false;
+ // Counted before it opens: whatever happens next, never a second automatic display.
+ if(!friendsShareMemory.mark())return false;
+ return friendsShare.show();
+}
+function clearFriendsShare(){friendsSharePending=null;clearTimeout(friendsShareTimer);friendsShare.close()}
+// « Partager Lumen » opens the native sheet inside the tap (French: the page with a playable
+// grid; EN/ES: their discovery page), or the existing dialog with « Copier le lien ».
+const friendsShare=createFriendsSharePrompt({document,
+ onShare:()=>{void trackInviteClick();void lumenShare.invite(document.getElementById('skyRevealNext'),{page:friendsPageFor})},
+ onDecline:()=>document.getElementById('skyRevealNext')?.focus?.({preventScroll:true})});
+document.getElementById('skyReveal')?.addEventListener('lumen:celebration-end',()=>{
+ clearTimeout(friendsShareTimer);
+ // « Défier un ami » keeps its moments: the friends window waits for another victory.
+ if(friendsSharePending&&!challengeInvitePending)friendsShareTimer=setTimeout(maybeShowFriendsShare,FRIENDS_SHARE_DELAY_MS);
 });
 function dismissAccountOffer(){
  const box=document.getElementById("accountOptin");if(!box)return;
@@ -2917,7 +2959,7 @@ async function enableLumenPush(){
  }catch(e){console.warn("LUMEN push subscribe",e);localStorage.removeItem("lumenPushChoice");showRewardToast(t('push.enableFailed'))}
 }
 async function markLumenSeen(){if(localStorage.getItem("lumenPushChoice")!=="enabled")return;const sub=await currentPushSubscription();if(sub){await pushApi("subscribe",{subscription:sub.toJSON(),social_enabled:true});pushApi("seen",{endpoint:sub.endpoint})}}
-function maybeOfferPush(){if(challengeInvite.open())return;if(solvedCount()<3||localStorage.getItem("lumenPushChoice"))return;if(!("Notification"in window)||Notification.permission==="denied")return;document.getElementById("pushOptin").hidden=false}
+function maybeOfferPush(){if(challengeInvite.open())return;if(friendsShare.open())return;if(solvedCount()<3||localStorage.getItem("lumenPushChoice"))return;if(!("Notification"in window)||Notification.permission==="denied")return;document.getElementById("pushOptin").hidden=false}
 async function disableLumenPush(){const sub=await currentPushSubscription();if(sub){await pushApi("unsubscribe",{endpoint:sub.endpoint});await sub.unsubscribe()}localStorage.setItem("lumenPushChoice","off");}
 
 
@@ -4855,7 +4897,7 @@ function renderCampaignBoardCopy(){
  }
  document.getElementById('difficulty').textContent=t('board.gridDifficulty',{size:n,difficulty});
 }
-function init(playReviewQuestId=null){clearChallengeInvite();document.getElementById('successRetry').textContent=t('board.retry');setLearningReplaySuccessMode(false);document.getElementById("successNew").textContent=t("board.nextQuest");updateLearningSuccessCTA();learningTip=null;learningTipSeen=new Set();learningStage="place";learningIntroStep=0;choose(playReviewQuestId);configureLearningMode();applyQuestRestrictions();maybeShowBadgeMilestone();maybeShowAutoCrossUnlock();maybeShowAutonomy();renderCampaignBoardCopy();state=Array.from({length:n},()=>Array(n).fill(0));hist=[];hi=null;proofs={};halfRewardShown=false;lastPlacedCount=0;hintStage=0;hintFocus=null;hiCells=[];const hintCard=document.getElementById("hintCard");if(hintCard)hintCard.hidden=true;celebrated=false;hintUsesThisGame=0;mistakesThisGame=0;verifyUsesThisGame=0;verifyPending=null;guidedDeferred=null;autoUsedThisGame=!!document.getElementById("autoCross")?.checked;render();if(board.children.length!==n*n){console.error("LUMEN board render invariant failed",{n,cells:board.children.length});render()}updateHintButton();updateVerifyButton();document.getElementById("verifyCard").hidden=true;hideSuccess();start=Date.now();msg.textContent="";drawLevels();victoryClockFreeze=null;clearInterval(timer);timer=setInterval(clock,100);
+function init(playReviewQuestId=null){clearChallengeInvite();clearFriendsShare();document.getElementById('successRetry').textContent=t('board.retry');setLearningReplaySuccessMode(false);document.getElementById("successNew").textContent=t("board.nextQuest");updateLearningSuccessCTA();learningTip=null;learningTipSeen=new Set();learningStage="place";learningIntroStep=0;choose(playReviewQuestId);configureLearningMode();applyQuestRestrictions();maybeShowBadgeMilestone();maybeShowAutoCrossUnlock();maybeShowAutonomy();renderCampaignBoardCopy();state=Array.from({length:n},()=>Array(n).fill(0));hist=[];hi=null;proofs={};halfRewardShown=false;lastPlacedCount=0;hintStage=0;hintFocus=null;hiCells=[];const hintCard=document.getElementById("hintCard");if(hintCard)hintCard.hidden=true;celebrated=false;hintUsesThisGame=0;mistakesThisGame=0;verifyUsesThisGame=0;verifyPending=null;guidedDeferred=null;autoUsedThisGame=!!document.getElementById("autoCross")?.checked;render();if(board.children.length!==n*n){console.error("LUMEN board render invariant failed",{n,cells:board.children.length});render()}updateHintButton();updateVerifyButton();document.getElementById("verifyCard").hidden=true;hideSuccess();start=Date.now();msg.textContent="";drawLevels();victoryClockFreeze=null;clearInterval(timer);timer=setInterval(clock,100);
  const restored=attemptEngine.restore({...(socialChallenge?{challengeId:socialChallenge.challenge_id}:{}),questId:canonicalActiveQuest?.id??levelIndex+1,mode:attemptMode(),gridRevision:activeQuest()?.gridRevision??0,questResetRevision:lumenProgress.canonicalQuestState?.[activeQuest()?.id]?.resetRevision??0});
  if(restored&&Array.isArray(restored.board)&&restored.board.length===n){state=restored.board.map(row=>row.slice());render()}else {
   const qualifying=currentBadgeQualification();
@@ -5882,7 +5924,7 @@ async function celebrateCanonicalSuccess(){
  renderRecordResult(document.getElementById('successRecord'),committed.outcome?.priorPerformance??priorRecords,questPerformanceRecord(q,lumenProgress),referenceFacts,formatDuration,{reused:reusedVictory,t,quest:q});
  configureVictoryChallenge({priorPerformance:committed.outcome?.priorPerformance,run:confirmedRun,firstCompletion:committed.newlyCompleted,cooldownMs:questCooldownRemaining(q),
   snapshot:challengeSnapshot({quest:q,gridRevision:attemptEngine.snapshot()?.gridRevision??q.gridRevision??0,seconds:referenceSeconds,run:confirmedRun,assistanceUsed:referenceAssisted})});
- noteChallengeInviteMoment(q,committed.newlyCompleted);
+ noteChallengeInviteMoment(q,committed.newlyCompleted);noteFriendsShare(q);
  const achievements=document.getElementById("successAchievement");if(achievements){achievements.hidden=false;renderSuccessAchievement()}
  const verifiedBadges=Object.fromEntries(['autonomy','speed','noError','mastery'].map(key=>[key,!!committed.profile.canonicalQuestState[q.id].badges?.[key]]));
  renderSuccessRewards(committed.newlyCompleted?reward.stars:0,{run:confirmedRun,badges:verifiedBadges,qualifying:confirmedRun.qualifying},priorBadges,questCooldownRemaining(q));
@@ -6070,7 +6112,7 @@ async function celebrateSuccess(){
  adventurePending=firstCompletion&&playedPack&&!canonicalCampaignComplete(lumenProgress)&&adventureQuests.length>0&&adventureQuests.every(q=>questIsCompleted(lumenProgress,q.id))?playedPack:null;
  endgamePending=firstCompletion&&canonicalCampaignComplete(lumenProgress);
  configureVictoryChallenge({priorPerformance,run:savedPerformance.run,firstCompletion,cooldownMs:questCooldownRemaining(canonicalQuestForLegacy(levelIndex)),snapshot:challengeSnapshot({questIndex:levelIndex,gridRevision:attemptEngine.snapshot()?.gridRevision??0,seconds:facts.seconds,run:savedPerformance.run,assistanceUsed:!!attemptEngine.snapshot()?.assistanceUsed})});
- noteChallengeInviteMoment(celestialQuest,firstCompletion);
+ noteChallengeInviteMoment(celestialQuest,firstCompletion);noteFriendsShare(celestialQuest);
  if(dailyQualified&&!commanded)completeDaily();
  renderSuccessRewards(earnedThisRun,savedPerformance,priorBadges,questCooldownRemaining(canonicalQuestForLegacy(levelIndex)));renderSuccessAchievement();
  renderRecordResult(document.getElementById('successRecord'),priorPerformance,lumenProgress.performances[levelIndex],facts,formatDuration,{t});
@@ -7944,7 +7986,7 @@ function showSkyReveal(beforeEarned=null,checkpoint=null,canonical=null){
  }
 }
 function closeUnifiedSkyReveal(){
- clearWinStar();clearChallengeInvite();
+ clearWinStar();clearChallengeInvite();clearFriendsShare();
  victoryPresentation.clear();
  victoryCelebration.clear();victoryFacts=null;
  celestialCelebration.clear();
@@ -8684,7 +8726,7 @@ dailyPopups=createDailyPopups({fresh:dailyTodayFresh,ready:()=>!!lumenUser&&dail
  refresh:refreshDailyDiscoveryIfVisible,morning:dailyMorning,recaps:dailyRecaps});
 // #1369: Google Play's own review card, in the Android app only (store-review.js).
 storeReview=createStoreReview({storage:localStorage,session:sessionStorage,where:()=>pushContext(window),nativeVersion:LUMEN_NATIVE_VERSION,
- safe:()=>!qaActive&&!socialChallenge&&!learningReplayActive()&&skyFree(),openUrl:url=>{window.location.href=url}});
+ safe:()=>!qaActive&&!socialChallenge&&!learningReplayActive()&&!friendsShareMemory.shownThisSession()&&skyFree(),openUrl:url=>{window.location.href=url}});
 new MutationObserver(checkDailyPopups).observe(document.getElementById('mapModal'),{attributes:true,attributeFilter:['hidden']});
 watchDialogs({document,notify:()=>{if(document.getElementById('mapModal')?.hidden===false)checkDailyPopups()}});
 document.addEventListener('lumen:profile-ready',checkDailyPopups);

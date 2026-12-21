@@ -103,6 +103,14 @@ mastery at the first attempt on another grid once a constellation is complete. R
 - it is never shown during a quest, at start-up, over another dialog, or for a victory whose account invitation is due;
 - an occasion skipped for those reasons does not use up its moment.
 
+Friends window (#1402). After the celebration, a result screen can propose « Lumen,
+c’est plus sympa entre amis ! » with « Partager Lumen » and « Pas maintenant ». Rules:
+- from the second complete constellation, in a second session or later; guests and accounts alike;
+- at most one automatic display per installation (`lumenFriendsShareV1`): « Pas maintenant », closing it or cancelling the share never reopens it, and the manual « Partager Lumen » stays available;
+- never when « Défier un ami » has a moment for that victory, when the account invitation of that victory is due, during a quest, at start-up or over another dialog;
+- never within seven days of the challenge invitation or of the Google Play review card, and neither of them follows it in the same visit;
+- a moment skipped for those reasons waits for another eligible result screen.
+
 « Défier un ami » opens the existing journey on the grid just solved. « Continuer sans
 partager », Escape or a tap outside go back to the result. Cancelling the share leaves the
 result screen without reopening the invitation. No account is ever required, and there is

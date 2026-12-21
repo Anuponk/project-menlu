@@ -1,8 +1,8 @@
 import {createTranslator} from './i18n.js';
-import {campaignUrl, discoveryUrl, discoveryUrlFor, inviteShareUrl, inviteShareUrlFor, isDiscoveryUrl, playerShareUrl, playerShareUrlFor} from '../analytics/acquisition.js';
+import {campaignUrl, discoveryUrl, discoveryUrlFor, friendsPageFor, inviteShareUrl, inviteShareUrlFor, isDiscoveryUrl, playerShareUrl, playerShareUrlFor} from '../analytics/acquisition.js';
 import {astronomicalIllumination} from './astronomical-reference-svg.js';
 
-export {discoveryUrl, discoveryUrlFor, inviteShareUrl, inviteShareUrlFor, playerShareUrlFor};
+export {discoveryUrl, discoveryUrlFor, friendsPageFor, inviteShareUrl, inviteShareUrlFor, playerShareUrlFor};
 // Native result shares carry the Partager campaign; Inviter has its own code.
 export const resultShareUrl = playerShareUrl;
 
@@ -193,9 +193,11 @@ export function createShareDialog(document, navigator, t = createTranslator().t,
     // The discovery page in the current language, for any other generic share.
     discoveryUrl: () => discoveryUrlFor(locale()),
     warmPromo,
-    async invite(origin) {
+    // #1402: `page` gives the destination for a language (the discovery page by default);
+    // the native sheet gets it with the player_invite campaign, the fallback the plain page.
+    async invite(origin, { page = discoveryUrlFor } = {}) {
       const lang = locale();
-      const data = inviteShare(t, lang);
+      const data = { ...inviteShare(t, lang), url: page(lang) };
       const image = promoImages.get(promoImagePath(lang))?.file ?? null;
       if (!image) void warmPromo(lang);
       // #925: the native sheet opens no Lumen dialog, so it takes the central
@@ -204,7 +206,7 @@ export function createShareDialog(document, navigator, t = createTranslator().t,
       const done = hold();
       try {
         // Text + link always; the picture too when the channel accepts files.
-        const outcome = await tryNativeShare(navigator, { ...data, url: inviteShareUrlFor(lang) }, image);
+        const outcome = await tryNativeShare(navigator, { ...data, url: campaignUrl(page(lang), 'player_invite') }, image);
         if (outcome === 'unavailable' && origin.getClientRects().length) {
           open(data, { invitation: true, origin });
         }

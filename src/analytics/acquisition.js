@@ -53,6 +53,15 @@ export function campaignUrl(page, source, { campaign = null, keep = [] } = {}) {
 }
 export const playerShareUrlFor = locale => campaignUrl(discoveryUrlFor(locale), 'player_share');
 export const inviteShareUrlFor = locale => campaignUrl(discoveryUrlFor(locale), 'player_invite');
+// #1402: « Lumen, c'est plus sympa entre amis » shares, in French, the page with a playable
+// grid (no account, no install; Google Play badge on Android, the web game elsewhere). EN/ES
+// keep their discovery page, which offers the web game and Google Play the same way.
+export const FRIENDS_SHARE_PAGES = Object.freeze({ fr: 'https://lumen.nopuna.fr/jeu-de-logique/' });
+export function friendsPageFor(locale) {
+  const language = String(locale || '').toLowerCase().split(/[-_]/)[0];
+  return language === 'en' || language === 'es' ? discoveryUrlFor(language) : FRIENDS_SHARE_PAGES.fr;
+}
+export const friendsShareUrlFor = locale => campaignUrl(friendsPageFor(locale), 'player_invite');
 // French defaults, kept for existing callers and tests.
 export const discoveryUrl = DISCOVERY_PAGES.fr;
 export const playerShareUrl = playerShareUrlFor('fr');

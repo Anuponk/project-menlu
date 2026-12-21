@@ -138,6 +138,11 @@ export default Object.freeze({
   'challengeInvite.copy': "Envoie-lui cette grille et comparez vos résultats.",
   'challengeInvite.accept': "Défier un ami",
   'challengeInvite.decline': "Continuer sans partager",
+  // #1402: « Lumen, c’est plus sympa entre amis ! », a generic share of the game.
+  'friendsShare.title': "Lumen, c’est plus sympa entre amis !",
+  'friendsShare.copy': "Fais découvrir Lumen à un ami : il pourra commencer à jouer gratuitement, sans compte.",
+  'friendsShare.accept': "Partager Lumen",
+  'friendsShare.decline': "Pas maintenant",
   'success.challengeFriend': "↗ Défier un ami",
   'success.discoverSky': "✦ Découvrir Mon ciel",
   'success.learningFirstTitle': "Première étape terminée",

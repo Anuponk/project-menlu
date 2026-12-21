@@ -823,7 +823,9 @@ les comptes :
   depuis 1,5 s : pas de quête en cours, aucune fenêtre ouverte, en ligne ;
 - au plus **une demande automatique tous les 90 jours par installation**. Elle est
   décomptée avant l'ouverture : si Play n'affiche rien (quota, appareil, réseau),
-  le jeu continue sans relance ni ouverture du Store.
+  le jeu continue sans relance ni ouverture du Store ;
+- jamais dans la même visite que la fenêtre « Lumen, c’est plus sympa entre amis ! »
+  (#1402) : celle-ci attend elle-même sept jours après une demande d'avis.
 
 Il n'y a ni question préalable, ni filtrage selon la note probable, ni
 récompense. Le compteur reste sur l'appareil (`lumenStoreReviewV1` : nombre de
