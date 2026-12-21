@@ -7327,7 +7327,7 @@ function previewAdventureMastery(){
  finally{if(share)share.hidden=shareHidden}
  if(!shown){victoryFacts=null;return false}
  const reveal=document.getElementById('skyReveal');reveal.hidden=false;reveal.tabIndex=-1;reveal.focus({preventScroll:true});
- if(rankingExpected){rankingView.show(quest,null,{review:true,personalBest:personalBestSeconds(quest)});rankingView.mount()}
+ if(rankingExpected){rankingView.show(quest,null,{review:true});rankingView.mount()}
  return true;
 }
 function showCelestialVictory(){
