@@ -229,6 +229,8 @@ export default Object.freeze({
   'admin.health.storageFull': "Almacenamiento local lleno",
   'admin.health.storageError': "Error de almacenamiento local",
   'admin.health.storageNearlyFull': "Almacenamiento local casi lleno ({ratio} %)",
+  'admin.health.measuredOn': "medido el {date}",
+  'admin.health.measuredOnVersion': "medido el {date}, versión {build}",
   'admin.health.hydration': "Fallo de carga del perfil sin resolver desde {date}",
   'admin.health.healthyReason': "Ninguna anomalía en la última observación de cada dispositivo",
   'admin.health.unknownReason': "Ninguna observación técnica de esta cuenta",

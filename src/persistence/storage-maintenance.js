@@ -10,17 +10,22 @@ const backupPatterns=[
  new RegExp('^lumenBefore('+BACKUP_FAMILIES.join('|')+')_(\\d+)(?:_\\d+)?$'),
  /^(lumenUnsyncedCloudBackupV2:[^:]+:)(\d+):[a-z0-9]+$/
 ];
+// #1392 (suite): `…:latest` was a full duplicate of the newest checkpoint (1.6 MB on the
+// fullest production device). It is no longer written; maintenance archives what is left.
+const LATEST_CHECKPOINT=/^(lumenUnsyncedCloudBackupV2:[^:]+:)latest$/;
 function backupIdentity(key){
  const match=backupPatterns[0].exec(key);
- if(match)return {family:match[1],time:Number(match[2]),budgeted:true};
+ if(match)return {family:match[1],time:Number(match[2])};
  const checkpoint=backupPatterns[1].exec(key);
- return checkpoint?{family:checkpoint[1],time:Number(checkpoint[2]),budgeted:false}:null;
+ if(checkpoint)return {family:checkpoint[1],time:Number(checkpoint[2]),checkpoint:true};
+ const latest=LATEST_CHECKPOINT.exec(key);
+ return latest?{family:latest[1],time:0,checkpoint:true,latest:true}:null;
 }
 // #1392: the label a backup key is counted under in the storage observation.
 function backupFamily(key){
  const identity=backupIdentity(key.replace(/^lumenPackedV1:/,''));
  if(!identity)return 'Other';
- return identity.budgeted?identity.family:'Checkpoint';
+ return identity.checkpoint?'Checkpoint':identity.family;
 }
 function category(key){
  // #1279: a packed copy counts in the family of the key it holds.
@@ -101,17 +106,23 @@ export async function storageReport(storage,navigatorObject=globalThis.navigator
 // filled localStorage for advanced players (7.1 MiB of an ~10 MiB limit). Beyond the
 // per-family rule, the `lumenBefore…` copies left must fit a fixed budget: the oldest
 // move to the archive first. A copy younger than RECENT_BACKUP_MS (its operation may
-// still be running) and the owner checkpoints read by the support capture never count.
+// still be running) never counts.
+// #1392 (suite): owner checkpoints `lumenUnsyncedCloudBackupV2:` were left out of the
+// budget; on the fullest production device three of them weighed 4.6 MB. Only the
+// newest checkpoint of the signed-in owner now stays outside the budget, so the support
+// capture always has one; the others count like any copy and stay exportable once archived.
 export const BACKUP_BUDGET_BYTES=2*1024*1024;
 export const RECENT_BACKUP_MS=10*60*1000;
 function archiveCandidates(storage,families=null,{budgetBytes=BACKUP_BUDGET_BYTES,now=Date.now()}={}){
- const groups=new Map();
+ const groups=new Map(),stale=[];
+ const ownerCheckpoints='lumenUnsyncedCloudBackupV2:'+storage.getItem('lumenCloudOwnerId')+':';
  for(let i=0;i<storage.length;i++){
   const key=storage.key(i),identity=key&&backupIdentity(key);if(!identity)continue;
   if(families&&!families.includes(identity.family))continue;
   const value=storage.getItem(key);if(value===null)continue;
+  if(identity.latest){if(!families)stale.push({key,value,archiveKey:key});continue}
   const group=groups.get(identity.family)||[];
-  group.push({key,value,time:identity.time,budgeted:identity.budgeted});groups.set(identity.family,group);
+  group.push({key,value,time:identity.time,family:identity.family});groups.set(identity.family,group);
  }
  const kept=[];
  const out=[...groups.values()].flatMap(group=>{
@@ -121,7 +132,8 @@ function archiveCandidates(storage,families=null,{budgetBytes=BACKUP_BUDGET_BYTE
    const twin=twins.get(item.value);
    if(twin){out.push({...item,archiveKey:twin.key});continue}
    twins.set(item.value,item);
-   if(twins.size>2)out.push({...item,archiveKey:item.key});else if(item.budgeted)kept.push(item);
+   if(twins.size>2)out.push({...item,archiveKey:item.key});
+   else if(!(twins.size===1&&item.family===ownerCheckpoints))kept.push(item);
   }
   return out;
  });
@@ -134,7 +146,7 @@ function archiveCandidates(storage,families=null,{budgetBytes=BACKUP_BUDGET_BYTE
    out.push({...item,archiveKey:item.key});
   }
  }
- return out.slice(0,50);
+ return [...out,...stale].slice(0,50);
 }
 // Resolves only after both read-back and transaction completion. Reusing a key
 // with different evidence aborts; a full/blocked database leaves local intact.

@@ -475,8 +475,8 @@ Failure or a changed session/source leaves the unverified source in place.
 
 This is relocation, not age-based destruction of evidence. IndexedDB originals
 remain exportable and do not expire. Live profiles, attempts, Auth, guest-before-
-account originals, unknown keys, V1 backups, V2 latest pointers and pending
-commands are excluded. No cloud acknowledgement, wallet authority or readiness
+account originals, unknown keys, V1 backups and pending commands are excluded
+(V2 `latest` pointers too, until #1392 below). No cloud acknowledgement, wallet authority or readiness
 is inferred. Existing outbox acknowledgement and 40-entry diagnostic rotation
 remain unchanged. UI-triggered export also includes guest and canonical metadata
 originals that were previously omitted from its local prefix selection.
@@ -507,6 +507,15 @@ neither are the owner checkpoints `lumenUnsyncedCloudBackupV2` (read by the supp
 Guest, wallet, quarantine and capture copies are never touched, and the
 account-switch maintenance keeps its two-per-family scope. The collision form
 `_<time>_<n>` and the `CloudApprovedRecoveryLocal/Remote` copies are now recognised families.
+**Owner checkpoints in the budget (#1392, 22/12).** The next day, the fullest updated
+device was still at 95 %: 7.9 MiB of copies, of which three owner checkpoints weighed
+4.6 MB and a `lumenUnsyncedCloudBackupV2:<owner>:latest` pointer 1.6 MB. That pointer
+was a full duplicate of the newest checkpoint, used only to skip an identical new one.
+`preserveUnsyncedCloudProgress` now compares with the newest checkpoint and no longer
+writes it; the full maintenance archives the remaining pointers (same read-back rule).
+Only the newest checkpoint of the signed-in owner stays outside the budget, so the
+support capture always finds one; older checkpoints and those of other owners count
+like any copy and stay exportable from the archive.
 
 ## Hydration refusal boundaries — #536
 

@@ -110,13 +110,15 @@ test('IndexedDB inventory reads existing stores without creating databases or di
 test('retention archives the exact oldest original and keeps two recent copies and all active data',async()=>{
  const {archiveRecoveryBackups}=await load();const f=fixture();
  const result=await archiveRecoveryBackups(f.storage,{indexedDB:f.indexedDB});
- assert.equal(result.archived,1);assert.equal(result.failed,false);
+ assert.equal(result.archived,2);assert.equal(result.failed,false);
  assert.equal(f.values.has('lumenBeforeCloudRestore_100'),false);
  assert.equal(f.archives.get('localStorage:lumenBeforeCloudRestore_100'),'old-original');
  assert.equal(f.values.get('lumenBeforeCloudRestore_200'),'recent');
  assert.equal(f.values.get('lumenProgressV1'),'private-current');
  assert.equal(f.values.get('lumenCanonicalOutboxV2:private'),'pending-intent');
- assert.equal(f.values.get('lumenUnsyncedCloudBackupV2:private-owner:latest'),'latest-evidence');
+ // #1392 (suite): the duplicate `latest` pointer moves to the archive, exactly as it was.
+ assert.equal(f.values.has('lumenUnsyncedCloudBackupV2:private-owner:latest'),false);
+ assert.equal(f.archives.get('localStorage:lumenUnsyncedCloudBackupV2:private-owner:latest'),'latest-evidence');
  assert.equal(f.values.get('unknown-secret-key'),'secret-token');
  assert.equal((await archiveRecoveryBackups(f.storage,{indexedDB:f.indexedDB})).archived,0);
 });
@@ -149,12 +151,13 @@ test('a silently refused local removal reports failure while preserving both cop
  assert.equal(f.values.get('lumenBeforeCloudRestore_100'),'old-original');
  assert.equal(f.archives.get('localStorage:lumenBeforeCloudRestore_100'),'old-original');
 });
-test('checkpoint retention is per owner and never consumes latest pointers or V1 evidence',async()=>{
+test('checkpoint retention is per owner, archives latest pointers and never consumes V1 evidence',async()=>{
  const {archiveRecoveryBackups}=await load();const f=fixture();
  for(const owner of ['first','second'])for(const stamp of [10,20,30])f.values.set('lumenUnsyncedCloudBackupV2:'+owner+':'+stamp+':abc','original-'+owner+'-'+stamp);
  f.values.set('lumenUnsyncedCloudBackupV1:first','legacy-original');
  const result=await archiveRecoveryBackups(f.storage,{indexedDB:f.indexedDB});
- assert.equal(result.archived,3);
+ assert.equal(result.archived,4);
+ assert.equal(f.archives.get('localStorage:lumenUnsyncedCloudBackupV2:private-owner:latest'),'latest-evidence');
  for(const owner of ['first','second']){
   assert.equal(f.values.has('lumenUnsyncedCloudBackupV2:'+owner+':10:abc'),false);
   assert.equal(f.values.get('lumenUnsyncedCloudBackupV2:'+owner+':20:abc'),'original-'+owner+'-20');
@@ -253,7 +256,7 @@ test('#1392 the copies kept by maintenance fit the budget instead of two per fam
  assert(f.values.has('lumenBefore'+'CanonicalStartMetadataRemote_'+newest),'the newest copy stays');
  for(const [key,value] of f.archives)assert.equal(value.length>0,true,key);
  const removed=18-[...f.values.keys()].filter(k=>/^lumenBefore/.test(k)).length;
- assert.equal(f.archives.size,removed,'every removed copy is archived as it was');
+ assert.equal(f.archives.size,removed+1,'every removed copy (and the latest pointer) is archived as it was');
  assert(f.values.has('lumenUnsyncedCloudBackupV2:private-owner:2000:abc'),'checkpoints read by the support capture stay');
  assert(f.values.has('lumenUnsyncedCloudBackupV2:private-owner:2001:abd'));
  assert(f.values.has('lumenGuestBeforeAccount_private'),'guest evidence stays');
@@ -276,7 +279,7 @@ test('#1392 collision keys and approved-recovery copies are recognised families'
  assert.equal(f.archives.has('localStorage:lumenBeforeCloudApprovedRecoveryLocal_10'),true);
  assert.equal([...f.values.keys()].filter(k=>k.startsWith('lumenBeforeCloudRestore_')).length,2,'collision copies count in their family');
  const families=measureLocalStorage(f.storage).families;
- assert.deepEqual(Object.keys(families).sort(),['CloudApprovedRecoveryLocal','CloudRestore','Other']);
+ assert.deepEqual(Object.keys(families).sort(),['CloudApprovedRecoveryLocal','CloudRestore'],'the latest pointer was archived');
  assert.equal(families.CloudRestore.entries,2);
  assert(!JSON.stringify(families).includes('private'),'no key, value or owner');
 });
@@ -285,4 +288,29 @@ test('#1392 the account-switch maintenance keeps its two-per-family scope',async
  const f=fixture();const newest=saturated(f);
  await archiveRecoveryBackups(f.storage,{indexedDB:f.indexedDB,families:['AccountSwitch','AccountSwitchAttempt'],now:()=>newest+24*3600e3,budgetBytes:1});
  assert.equal(f.archives.size,0,'two copies per family, no budget, when a scope is given');
+});
+test('#1392 (suite) owner checkpoints count in the budget, except the newest of the signed-in owner',async()=>{
+ const {maintainRecoveryBackups,measureLocalStorage}=await load();
+ const f=fixture();for(const key of ['lumenBeforeCloudRestore_100','lumenBeforeCloudRestore_200','lumenBeforeCloudRestore_300'])f.values.delete(key);
+ // Production device of 22/12: three 1.5 MB checkpoints and a 1.6 MB latest pointer.
+ const big=label=>JSON.stringify({progress:label+'p'.repeat(750000)});
+ for(const [key,label] of [['private-owner:1000:aa','own-old'],['private-owner:2000:bb','own-new'],['other-owner:1500:cc','other']])f.values.set('lumenUnsyncedCloudBackupV2:'+key,big(label));
+ f.values.set('lumenUnsyncedCloudBackupV2:private-owner:latest',big('own-new'));
+ const before=new Map(f.values);
+ const result=await maintainRecoveryBackups(f.storage,{indexedDB:f.indexedDB,now:()=>2000+24*3600e3});
+ assert.equal(result.failed,false);
+ assert.equal(f.values.get('lumenUnsyncedCloudBackupV2:private-owner:2000:bb'),before.get('lumenUnsyncedCloudBackupV2:private-owner:2000:bb'),'the support capture keeps the newest owner checkpoint');
+ for(const key of ['private-owner:1000:aa','other-owner:1500:cc','private-owner:latest'].map(k=>'lumenUnsyncedCloudBackupV2:'+k)){
+  if(f.values.has(key))continue;
+  assert.equal(f.archives.get('localStorage:'+key),before.get(key),key+' archived exactly before removal');
+ }
+ const checkpoints=measureLocalStorage(f.storage).families.Checkpoint;
+ assert(checkpoints.bytes<=1.5e6+2*1024*1024,`checkpoints kept ${checkpoints.bytes} bytes`);
+ assert.equal(f.values.has('lumenUnsyncedCloudBackupV2:private-owner:latest'),false,'the duplicate pointer leaves localStorage');
+ assert.equal(f.values.get('lumenProgressV1'),'private-current');
+});
+test('#1392 (suite) a new checkpoint no longer writes a duplicate latest pointer',()=>{
+ const body=functionSource(ui,'preserveUnsyncedCloudProgress');
+ assert.doesNotMatch(body,/setItem\(latestKey/);
+ assert.match(body,/newestKey/);
 });

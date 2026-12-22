@@ -872,19 +872,24 @@ function preserveUnsyncedCloudProgress(reason){
   const prefix="lumenUnsyncedCloudBackupV2:"+uid+":";
   const progress=JSON.parse(JSON.stringify(lumenProgress));
   const payload=JSON.stringify({savedAt:new Date().toISOString(),reason,progress});
-  const latestKey=prefix+"latest";
-  const latest=localStorage.getItem(latestKey);
-  if(latest){
+  // #1392: compare with the newest immutable checkpoint. The former `latest` pointer
+  // duplicated it in full (1.6 MB on a large profile) and is no longer written.
+  let newestKey=null,newestTime=-1;
+  for(let i=0;i<localStorage.length;i++){
+   const candidate=localStorage.key(i);
+   if(!candidate?.startsWith(prefix)||candidate===prefix+"latest")continue;
+   const time=Number(candidate.slice(prefix.length).split(":")[0]);
+   if(time>newestTime){newestTime=time;newestKey=candidate}
+  }
+  if(newestKey){
    try{
-    const prev=JSON.parse(latest);
+    const prev=JSON.parse(localStorage.getItem(newestKey));
     if(sameCloudProfile(prev.progress,progress))return true;
    }catch(_){}
   }
   const key=prefix+Date.now()+":"+Math.random().toString(36).slice(2);
-  // Write immutable checkpoint first, then update the convenient latest pointer.
   localStorage.setItem(key,payload);
   if(localStorage.getItem(key)!==payload)throw Error("Unsynced checkpoint not verified");
-  try{localStorage.setItem(latestKey,payload)}catch(_){}
   recordCloudDiagnostic("outbox_preserved",{verified:true});
   return true;
  }catch(error){

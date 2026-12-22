@@ -71,3 +71,13 @@ test('#1392 a storage reason says what fills the space when the device sent it',
   assert.equal(playerHealth({ devices: [device({ storage_ratio: 85 })] }, { now }).reasons[0], 'Stockage local presque plein (85 %)', 'older devices unchanged');
   assert.equal(playerHealth({ devices: [device({ storage_ratio: 85, storage_detail: { c: { secret: 99999 } } })] }, { now }).reasons[0], 'Stockage local presque plein (85 %)');
 });
+
+test('#1392 (suite) a storage alert from a device not seen for days carries its measurement date', () => {
+  const h = playerHealth({ devices: [
+    device({ observed_at: '2026-11-24T09:28:16Z', version: '1.11.1+1051 73f14c8', storage_ratio: 35 }),
+    device({ observed_at: '2026-11-19T08:38:25Z', version: '1.11.1+1010 4bb4b19', storage_ratio: 85 }),
+  ] }, { now });
+  assert.equal(h.reasons[0], 'Stockage local presque plein (85 %) · mesuré le 19/11/2026, version 1010');
+  const fresh = playerHealth({ devices: [device({ storage_ratio: 85 }), device({ observed_at: '2026-11-24T01:00:00Z', storage_ratio: 90 })] }, { now });
+  assert.deepEqual(fresh.reasons, ['Stockage local presque plein (85 %)', 'Stockage local presque plein (90 %)'], 'no date within a day');
+});

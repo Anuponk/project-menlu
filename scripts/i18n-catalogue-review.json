@@ -569,6 +569,8 @@
   "admin.health.mail_rejected": "c11573ae31524279c6428ad2",
   "admin.health.mail_sending": "8c5c34537b31b1d840094f02",
   "admin.health.mail_unknown": "a195cddda5f628900a5b53dc",
+  "admin.health.measuredOn": "2b941b6b50535538b95cf06d",
+  "admin.health.measuredOnVersion": "b16257ecb289eebe82f7995f",
   "admin.health.money": "31d7a6fcf28ca14e9dabeb25",
   "admin.health.noObservation": "1ee6199afa6a5c7d20505626",
   "admin.health.notifications": "44b9b3d37ef4b7ed3d849586",

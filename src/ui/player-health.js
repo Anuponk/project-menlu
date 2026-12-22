@@ -59,6 +59,12 @@ export function playerHealth(facts, { now = Date.now(), t = defaultT } = {}) {
   const devices = (Array.isArray(facts?.devices) ? facts.devices : []).filter((d) => d && typeof d === 'object');
   const trouble = [],
     waiting = [];
+  // #1392 (suite): a storage alert can come from a device not seen for days, while
+  // another device of the player is fresh. Its measurement date is then shown.
+  const newest = devices.reduce((max, d) => {
+    const at = stamp(d.observed_at);
+    return at !== null && at <= now + 60000 && at > max ? at : max;
+  }, -Infinity);
   let pending = 0,
     observed = null,
     web = null,
@@ -81,7 +87,14 @@ export function playerHealth(facts, { now = Date.now(), t = defaultT } = {}) {
     else if (n > 0) waiting.push(since !== null ? t('admin.health.pendingSince', { count: n, date: date(since) }) : t('admin.health.pending', { count: n }));
     // #1392: what fills the space (largest two categories), read from the observation.
     const what = storageContents(device.storage_detail, t);
-    const withWhat = (text) => (what ? text + ' · ' + what : text);
+    const older = at !== null && newest - at > 24 * 3600e3;
+    const build = VERSION.test(version) ? version.split(' ')[0].split('+')[1] : null;
+    const measured = older
+      ? build
+        ? t('admin.health.measuredOnVersion', { date: new Date(at).toLocaleDateString(t('admin.dateLocale')), build })
+        : t('admin.health.measuredOn', { date: new Date(at).toLocaleDateString(t('admin.dateLocale')) })
+      : '';
+    const withWhat = (text) => [text, what, measured].filter(Boolean).join(' · ');
     if (device.storage_error === 'quota') trouble.push(withWhat(t('admin.health.storageFull')));
     else if (device.storage_error === 'storage') trouble.push(withWhat(t('admin.health.storageError')));
     else if (Number(device.storage_ratio) >= 80) trouble.push(withWhat(t('admin.health.storageNearlyFull', { ratio: Number(device.storage_ratio) })));
