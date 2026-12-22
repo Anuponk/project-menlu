@@ -708,8 +708,23 @@ const digestCasUnsupported=new WeakSet();
 const PATCH_MIN_PROFILE=8192,PATCH_MAX_STEPS=64;
 const patchCasUnsupported=new WeakSet();
 const plainObject=value=>!!value&&typeof value==='object'&&!Array.isArray(value);
-export function buildProfilePatch(base,next){
- const size=JSON.stringify(next).length;if(size<PATCH_MIN_PROFILE)return null;
+// #1410 follow-up: the digest of a profile this module just confirmed. The returned
+// object becomes the caller's next baseline, so its digest is not computed again.
+// A profile changed in place after that only costs speed: the server compares the
+// digest with its own profile and the full compare-and-swap takes over.
+const confirmedDigests=new WeakMap();
+function confirmed(profile,digest){
+ if(digest)confirmedDigests.set(profile,digest);
+ else{
+  // Computed once the device is idle, never on the save path: the saved profile is
+  // serialized at that moment, and a later in-place change only costs speed.
+  const later=globalThis.requestIdleCallback?fn=>globalThis.requestIdleCallback(fn,{timeout:5000}):fn=>setTimeout(fn,0);
+  later(()=>{if(!confirmedDigests.has(profile))jsonbDigest(profile).then(d=>{if(d)confirmedDigests.set(profile,d)},()=>{})});
+ }
+ return profile;
+}
+// Changed entries, one level deep; [] when identical, null beyond PATCH_MAX_STEPS.
+function profileDifferences(base,next){
  const patch=[],same=(a,b)=>a!==undefined&&b!==undefined&&sameCloudProfile(a,b);
  const compare=(from,to,path)=>{
   for(const key of new Set([...Object.keys(from),...Object.keys(to)])){
@@ -722,7 +737,12 @@ export function buildProfilePatch(base,next){
   }
  };
  compare(base,next,[]);
- return patch.length&&patch.length<=PATCH_MAX_STEPS&&JSON.stringify(patch).length*2<size?patch:null;
+ return patch.length>PATCH_MAX_STEPS?null:patch;
+}
+function worthPatching(patch,size){return size>=PATCH_MIN_PROFILE&&!!patch?.length&&JSON.stringify(patch).length*2<size}
+export function buildProfilePatch(base,next){
+ const patch=profileDifferences(base,next);
+ return worthPatching(patch,JSON.stringify(next).length)?patch:null;
 }
 // True only when the server itself answers that it already stores this exact profile.
 async function serverStores(supabase,userId,digest){
@@ -741,30 +761,38 @@ export async function compareAndSwapCloudProfile(supabase,profile,expected,{user
  // usual CAS; any mismatch or unexpected answer falls back to the full CAS below,
  // which keeps today's outcome. Requires the account guard (userId).
  if(userId&&!digestCasUnsupported.has(supabase)){
-  let digest=null;try{digest=await jsonbDigest(baseline)}catch{}
+  const known=confirmedDigests.get(expected)||null;
+  let digest=known;
+  if(!digest)try{digest=await jsonbDigest(baseline)}catch{}
+  // With a known digest, one comparison serves both the unchanged check and the patch;
+  // otherwise a plain comparison is cheaper (#1410).
+  const differences=known&&!patchCasUnsupported.has(supabase)?profileDifferences(baseline,next):undefined;
+  const unchanged=differences===undefined?sameCloudProfile(next,baseline):differences?.length===0;
   // #1410: nothing changed since the confirmed version: read the server's digest
   // instead of rewriting the profile. Any other answer keeps the usual write path.
-  if(digest&&sameCloudProfile(next,baseline)&&await serverStores(supabase,userId,digest))return next;
-  let known=true;
-  if(digest&&!patchCasUnsupported.has(supabase)){
-   const patch=buildProfilePatch(baseline,next);
+  if(digest&&unchanged&&await serverStores(supabase,userId,digest))return confirmed(next,digest);
+  let matched=true;
+  // A patch also needs the digest of the new profile: worth it only when the baseline
+  // digest is already known, otherwise the save would compute two digests.
+  if(known&&!patchCasUnsupported.has(supabase)){
+   const patch=worthPatching(differences,JSON.stringify(next).length)?differences:null;
    let target=null;if(patch)try{target=await jsonbDigest(next)}catch{}
    if(target){
     const partial=await supabase.rpc('lumen_cas_profile_patch',{p_expected_sha256:digest,p_patch:patch,p_next_sha256:target,p_expected_user_id:userId});
     if(partial?.error?.code==='PGRST202'&&partial.status===404)patchCasUnsupported.add(supabase);
     else if(partial?.error){if(partial.error.message!=='invalid profile patch')throwCasRefusal(partial.error)}
     else if(partial?.data?.version===1){
-     if(partial.data.matched!==true)known=false;
-     else if(partial.data.rebuilt===true){if(partial.data.applied===true)return next;throwCasConflict()}
+     if(partial.data.matched!==true)matched=false;
+     else if(partial.data.rebuilt===true){if(partial.data.applied===true)return confirmed(next,target);throwCasConflict()}
     }
    }
   }
-  if(digest&&known){
+  if(digest&&matched){
    const quick=await supabase.rpc("lumen_cas_profile_digest",{p_expected_sha256:digest,p_payload:next,p_expected_user_id:userId});
    if(quick?.error?.code==='PGRST202'&&quick.status===404)digestCasUnsupported.add(supabase);
    else if(quick?.error)throwCasRefusal(quick.error);
    else if(quick?.data?.version===1&&quick.data.matched===true){
-    if(quick.data.applied===true)return next;
+    if(quick.data.applied===true)return confirmed(next,null);
     throwCasConflict();
    }
   }
@@ -772,7 +800,7 @@ export async function compareAndSwapCloudProfile(supabase,profile,expected,{user
  const {data,error}=await supabase.rpc("lumen_cas_profile",{p_expected:baseline,p_payload:next,...(userId?{p_expected_user_id:userId}:{})});
  if(error)throwCasRefusal(error);
  if(data!==true)throwCasConflict();
- return next;
+ return confirmed(next,null);
 }
 function throwCasConflict(){
  const conflict=Error("Conflit de version cloud : sauvegarde refusée");
