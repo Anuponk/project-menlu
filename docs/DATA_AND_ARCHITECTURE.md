@@ -900,7 +900,10 @@ entries, never another player, `authenticated` only, once per constellation and
 grid revision, so both can differ. V2 notifications store the ids set aside in the
 existing local key `lumenSocialNotificationsV1:<owner>` (`dismissed`, bounded,
 pruned to live events); no server state, and the underlying requests or
-challenges are left untouched.
+challenges are left untouched. #1415: an answer to one of the player's reports becomes a `report-reply`
+notification derived from the existing « Mes signalements » summary (`lumen_my_feedback`,
+`p_summary`, which now also returns `latest_answer_at`); its id carries that date, nothing
+new is stored and no other call is made. The account-button dot is removed.
 The Jouer V2 home adds two local, per-account and per-day marks next to
 `lumenDailyDoneV1`: `lumenDailyStartedV1` and `lumenDailyRankV1` (the general-board
 place last shown with the result). They are presentation hints only, never sent,
