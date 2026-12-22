@@ -332,7 +332,7 @@ test('slow canonical command shows one pending card while the command runs',asyn
  const ctx={canonicalActiveQuest:{id:'q',ordinal:241},canonicalVictoryInFlight:null,celebrated:false,pendingVictoryView:null,
   activeGameSeconds:()=>42,attemptEngine:{snapshot:()=>({...attempt})},lumenUser:{id:'a'},lumenSupabase:{},
   performanceAttempt:()=>({speed:true}),usedHintThisGame:false,lumenProgress:{canonicalQuestState:{}},qaActive:false,
-  canonicalOutboxNotice:null,cloudProfileReady:true,cloudProfileDirty:false,canonicalRecovery:{schedule(){}},updateAuthUI(){},
+  canonicalOutboxNotice:null,cloudProfileReady:true,cloudProfileDirty:false,cloudProfileBaseline:null,canonicalRecovery:{schedule(){}},updateAuthUI(){},
   recordCloudDiagnostic:(...e)=>events.push(e),refreshCanonicalOutboxNotice:async()=>{},msg:{textContent:''},console:{error(){}},
   setTimeout:fn=>timers.push(fn),clearTimeout:id=>{if(id)timers[id-1]=null},
   // Mirrors presentPendingVictory: the same operation is never presented twice.
