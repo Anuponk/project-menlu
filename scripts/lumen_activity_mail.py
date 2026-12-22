@@ -162,6 +162,43 @@ def format_digest(payload):
     return day, lines
 
 
+FEEDBACK_ORIGINS = {"manual": "Manuel (écrit par le joueur)", "auto": "Automatique (diagnostic du jeu)",
+                    "boot": "Manuel (écran de démarrage)"}
+
+
+def one_line(value, limit):
+    """A player-supplied text on one line, without control characters, bounded."""
+    if not isinstance(value, str):
+        return ""
+    return re.sub(r"[\x00-\x1f\x7f\s]+", " ", value).strip()[:limit]
+
+
+def feedback_details(payload):
+    """#1412: the lines that say who reported, from where; nothing for a #1383 alert."""
+    if payload.get("origin") not in FEEDBACK_ORIGINS:
+        return []
+    nickname = one_line(payload.get("nickname"), 40)
+    if payload.get("account") is True:
+        who = f"{nickname} (compte)" if nickname else "compte sans pseudo"
+    else:
+        who = "invité"
+    lines = [f"Joueur : {who}", f"Origine : {FEEDBACK_ORIGINS[payload['origin']]}"]
+    quest = []
+    ordinal = payload.get("quest_ordinal")
+    if type(ordinal) is int and 1 <= ordinal <= 999999:
+        quest.append(f"n° {ordinal}")
+    for key in ("quest_id", "adventure"):
+        value = payload.get(key)
+        if isinstance(value, str) and re.fullmatch(r"[A-Za-z0-9._-]{1,80}", value):
+            quest.append(value)
+    if quest:
+        lines.append("Quête : " + " · ".join(quest))
+    version = payload.get("app_version")
+    if isinstance(version, str) and re.fullmatch(r"[A-Za-z0-9.+_-]{1,40}", version):
+        lines.append(f"Version : {version}")
+    return lines
+
+
 def format_notice(kind, payload):
     subject = "[Lumen] " + SUBJECTS[kind]
     if kind == "daily_summary":
@@ -204,15 +241,24 @@ def format_notice(kind, payload):
             lines.append(f"Joueurs affectés : {affected}")
         return subject + " · " + severity, "\n".join([*lines, "", COCKPIT_URL + "?section=sync"])
     if kind == "feedback":
-        # #1383: category, time and report number only; never the player's text, a
-        # diagnostic, an email, a nickname or a session. Other fields are ignored.
+        # #1383: category, time and report number. #1412 (owner decision of 22/12/2026):
+        # also who (nickname, account or guest), where (quest, version), an excerpt of 200
+        # characters and whether a person or the game sent it. Never an email, an account
+        # id, a session or a diagnostic: other fields are ignored, malformed ones dropped.
         category = FEEDBACK_CATEGORIES[payload["category"]]
         reference = payload["reference"]
         if type(reference) is not int or not 1 <= reference <= 10**12:
             raise ValueError("invalid report reference")
-        lines = [f"Catégorie : {category}", f"Reçu le : {paris_time(payload['received_at'])}",
-                 f"Référence : n° {reference}"]
-        return subject + " · " + category, "\n".join([*lines, "", SUPPORT_URL])
+        lines = feedback_details(payload)
+        lines += [f"Catégorie : {category}", f"Reçu le : {paris_time(payload['received_at'])}",
+                  f"Référence : n° {reference}"]
+        excerpt = one_line(payload.get("excerpt"), 200)
+        if excerpt and "origin" in payload:
+            lines.append(f"Message : « {excerpt} »")
+        title = subject + " · " + category
+        if payload.get("origin") == "auto":
+            title += " · Automatique"
+        return title, "\n".join([*lines, "", SUPPORT_URL])
     if kind == "signup":
         method = {"email": "Email", "google": "Google"}[payload["method"]]
         lines = [f"Compte créé le {timestamp(payload['created_at'])}",

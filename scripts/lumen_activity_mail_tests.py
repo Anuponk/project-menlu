@@ -177,12 +177,46 @@ class ActivityMailTest(unittest.TestCase):
             self.assertEqual([call.args[0]["to"][0]["email"] for call in send.call_args_list],
                              ["activity@example.test"] * 3 + ["digest@example.test"])
 
+    def test_feedback_alert_says_who_what_and_how_within_the_owner_limits(self):
+        # #1412: nickname, account, origin, quest, version and a 200-character excerpt;
+        # never an email, an account id, a session or a diagnostic.
+        from datetime import timedelta
+        payload = {"category": "bug", "received_at": "2026-12-20T15:19:07+00:00", "reference": 42,
+                   "origin": "manual", "account": True, "nickname": "Loutre\n",
+                   "excerpt": "La grille\tse bloque\u0007 " + "x" * 300, "quest_ordinal": 12,
+                   "quest_id": "planned-real-04-q09", "adventure": "real-adventure-04",
+                   "app_version": "1.42.0+142", "email": "private@example.test",
+                   "user_id": "00000000-0000-4000-8000-000000000001", "diagnostic": {"session": "secret"}}
+        with patch("lumen_activity_mail.ZoneInfo", return_value=timezone(timedelta(hours=1))):
+            subject, content = format_notice("feedback", payload)
+        self.assertEqual(subject, "[Lumen] Nouveau signalement joueur · Bug")
+        lines = content.split("\n")
+        self.assertEqual(lines[:7], ["Joueur : Loutre (compte)", "Origine : Manuel (écrit par le joueur)",
+                                     "Quête : n° 12 · planned-real-04-q09 · real-adventure-04",
+                                     "Version : 1.42.0+142", "Catégorie : Bug",
+                                     "Reçu le : 20/12/2026 à 16:19 (heure de Paris)", "Référence : n° 42"])
+        self.assertTrue(lines[7].startswith("Message : « La grille se bloque x"))
+        self.assertEqual(len(lines[7]), len("Message : « ") + 200 + len(" »"))
+        self.assertEqual(lines[-1], "https://lumen.nopuna.fr/admin/analytics?section=support")
+        for private in ("private@", "00000000-0000", "secret", "\u0007", "\t"):
+            self.assertNotIn(private, subject + content)
+        subject, content = format_notice("feedback", {**payload, "origin": "auto", "account": False,
+                                                      "quest_id": "<b>x</b>", "app_version": "x y"})
+        self.assertEqual(subject, "[Lumen] Nouveau signalement joueur · Bug · Automatique")
+        self.assertIn("Joueur : invité\nOrigine : Automatique (diagnostic du jeu)", content)
+        self.assertNotIn("Loutre", content, "a guest is never named")
+        self.assertNotIn("<b>", content)
+        self.assertNotIn("Version", content)
+        _, content = format_notice("feedback", {**payload, "nickname": None, "origin": "boot"})
+        self.assertIn("Joueur : compte sans pseudo\nOrigine : Manuel (écran de démarrage)", content)
+
     def test_feedback_alert_carries_category_time_and_reference_only(self):
-        # #1383: a player report is announced without its text, a diagnostic or an identity.
+        # #1383: an alert queued before #1412 is announced without its text, a diagnostic
+        # or an identity, even if other fields were present.
         from datetime import timedelta
         payload = {"category": "bug", "received_at": "2026-12-20T15:19:07+00:00", "reference": 42,
                    "message": "texte privé du joueur", "email": "private@example.test",
-                   "nickname": "Pseudo", "diagnostic": {"session": "secret"}}
+                   "nickname": "Pseudo", "excerpt": "texte privé", "diagnostic": {"session": "secret"}}
         with patch("lumen_activity_mail.ZoneInfo", return_value=timezone(timedelta(hours=1))):
             subject, content = format_notice("feedback", payload)
         self.assertEqual(subject, "[Lumen] Nouveau signalement joueur · Bug")
