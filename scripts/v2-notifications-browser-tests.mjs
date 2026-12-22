@@ -109,6 +109,27 @@ try {
   assert.deepEqual(await rows(), []);
   assert.deepEqual(await bell(), { lit: false, count: '', label: (await bell()).label }, 'neutral at zero');
   assert.equal(await evaluate(`!document.getElementById('socialNotificationsEmpty').hidden`), true);
+  // #1416: the three notifications read stay reachable under « Déjà lues (3) », folded.
+  const history = () =>
+    evaluate(`(()=>{const t=document.querySelector('#socialNotificationsList .social-history-toggle'),p=document.getElementById('socialNotificationsHistory');
+      return t?{text:t.textContent,expanded:t.getAttribute('aria-expanded'),hidden:p.hidden,kinds:[...p.querySelectorAll('[data-history-id]')].map(b=>b.dataset.kind),dismiss:p.querySelectorAll('[data-notification-dismiss]').length}:null})()`);
+  assert.deepEqual(await history(), {
+    text: 'Déjà lues (3)',
+    expanded: 'false',
+    hidden: true,
+    kinds: ['challenge-result', 'challenge-received', 'friend-request'],
+    dismiss: 0,
+  });
+  await evaluate(`document.querySelector('#socialNotificationsList .social-history-toggle').click()`);
+  assert.equal((await history()).hidden, false, 'the history unfolds');
+  assert.equal((await bell()).lit, false, 'history entries are never counted on the bell');
+  await evaluate(`document.querySelector('#socialNotificationsHistory [data-kind="friend-request"]').click()`);
+  await sleep(400);
+  assert.equal(await evaluate(`!document.getElementById('friendsModal')?.hidden`), true, 'an entry read opens its destination again');
+  await evaluate(`document.getElementById('friendsClose')?.click()`);
+  await open({ keep: true });
+  await openBell();
+  assert.equal((await history())?.text, 'Déjà lues (3)', 'the history survives a reload');
   await open({ keep: true });
   assert.equal((await bell()).lit, false, 'still neutral after reload');
   // A new notification arrives: the bell lights up again.
@@ -117,7 +138,7 @@ try {
   await sleep(600);
   assert.deepEqual(await bell(), { lit: true, count: '1', label: (await bell()).label }, 'new arrival');
   assert.deepEqual(await evaluate('window.__writes'), [], 'no business action on the player’s behalf');
-  results.push({ several: true, tapConsults: true, swipeAside: true, verticalKept: true, accessibleAside: true, navigation: true, reload: true, zeroNeutral: true, newArrival: true });
+  results.push({ several: true, tapConsults: true, swipeAside: true, verticalKept: true, accessibleAside: true, navigation: true, reload: true, zeroNeutral: true, newArrival: true, readHistory: true });
   assert.deepEqual(errors, []);
   if (process.argv[2]) fs.writeFileSync(process.argv[2], JSON.stringify({ results, physicalDevice: false }, null, 2));
   console.log(JSON.stringify(results));
