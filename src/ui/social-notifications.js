@@ -48,7 +48,7 @@ export function trackFriendships(state,friends=[],now=Date.now()){
 }
 
 // Pure: the notification list, newest first, deduplicated by id.
-export function deriveSocialEvents({friends=[],received=[],sent=[],accepted=[],podium=[],adventureName=()=>null,questLabel=row=>'',t=key=>key,now=Date.now()}={}){
+export function deriveSocialEvents({friends=[],received=[],sent=[],accepted=[],podium=[],reportReply=null,adventureName=()=>null,questLabel=row=>'',t=key=>key,now=Date.now()}={}){
  const events=[];
  for(const f of friends)if(f?.state==='incoming')events.push({
   id:'friend-request:'+norm(f.nickname)+':'+(f.since||''),kind:'friend-request',actionable:true,at:Date.parse(f.since)||0,
@@ -77,13 +77,18 @@ export function deriveSocialEvents({friends=[],received=[],sent=[],accepted=[],p
   events.push({id:'adventure-podium:'+event.id,kind:'adventure-podium',actionable:false,at,
    text,target:{type:'adventure-podium',id:event.adventureId}});
  }
+ // #1415: answers to the player's reports; the date of the latest one names the event,
+ // so a later answer is a new notification even after this one was read.
+ if(reportReply&&Number(reportReply.unread)>0&&Number.isFinite(Date.parse(reportReply.latestAt)))events.push({
+  id:'report-reply:'+reportReply.latestAt,kind:'report-reply',actionable:false,at:Date.parse(reportReply.latestAt),
+  text:t('social.event.reportReply',{count:Number(reportReply.unread)}),target:{type:'my-reports'}});
  return [...new Map(events.map(e=>[e.id,e])).values()].sort((x,y)=>y.at-x.at||x.id.localeCompare(y.id));
 }
 
 // Extra badge units: acceptances not seen yet (everything else is #35's).
 export function unseenAcceptedCount(events,seen=[]){
  const read=new Set(seen);
- return events.filter(e=>(e.kind==='friend-accepted'||e.kind==='adventure-podium')&&!read.has(e.id)).length;
+ return events.filter(e=>(e.kind==='friend-accepted'||e.kind==='adventure-podium'||e.kind==='report-reply')&&!read.has(e.id)).length;
 }
 // Mark the given events read; forget ids that no longer exist (bounded store).
 export function markSeen(state,events,ids=events.map(e=>e.id)){
@@ -117,14 +122,14 @@ export function relativeTime(at,now=Date.now(),t=key=>key){
 // Screen controller: fetches through the existing clients, renders the panel
 // list, keeps the read state and refreshes on reconnection. Never shows a toast.
 export function createSocialNotifications({doc=globalThis.document,t=key=>key,storage=globalThis.localStorage,getOwner=()=>null,
- fetchFriends,fetchInbox,fetchSent,fetchPodium=async()=>[],adventureName=()=>null,questLabel=()=>'',open=()=>{},onChange=()=>{},now=()=>Date.now(),minInterval=30000,dismissible=()=>false}={}){
- let events=[],status='idle',lastFetch=0,pending=null,owner=null,highlight=new Set();
+ fetchFriends,fetchInbox,fetchSent,fetchPodium=async()=>[],reportReply=()=>null,adventureName=()=>null,questLabel=()=>'',open=()=>{},onChange=()=>{},now=()=>Date.now(),minInterval=30000,dismissible=()=>false}={}){
+ let events=[],status='idle',lastFetch=0,pending=null,owner=null,highlight=new Set(),inputs=null;
  const state=()=>readNotificationState(storage,owner);
  async function refresh({force=false}={}){
   // #1101: a reload starts before the session is known; the first read for an account
   // (or another account) is never skipped by the interval, nor shows another owner's list.
   const next=getOwner(),changed=next!==owner;owner=next;
-  if(changed){events=[];highlight=new Set();status='idle'}
+  if(changed){events=[];highlight=new Set();status='idle';inputs=null}
   if(!owner){events=[];highlight=new Set();status='guest';onChange();return events}
   if(pending)return pending;
   if(!force&&!changed&&now()-lastFetch<minInterval)return events;
@@ -134,7 +139,8 @@ export function createSocialNotifications({doc=globalThis.document,t=key=>key,st
     const [friends,inbox,sent,podium]=await Promise.all([fetchFriends(),fetchInbox(),fetchSent(),fetchPodium({force}).catch(()=>[])]);
     if(getOwner()!==requestedOwner||owner!==requestedOwner)return events;
     const next=trackFriendships(state(),friends||[],now());
-    events=deriveSocialEvents({friends:friends||[],received:inbox?.received||[],sent:sent||[],accepted:next.accepted,podium,adventureName,questLabel,t,now:now()});
+    inputs={owner,friends:friends||[],received:inbox?.received||[],sent:sent||[],podium};
+    events=deriveSocialEvents({...inputs,accepted:next.accepted,reportReply:reportReply(),adventureName,questLabel,t,now:now()});
     const kept=markSeen(next,events,[]);
     if(Array.isArray(kept.dismissed)){const live=new Set(events.map(e=>e.id));kept.dismissed=kept.dismissed.filter(id=>live.has(id))}
     writeNotificationState(storage,owner,kept);
@@ -155,7 +161,7 @@ export function createSocialNotifications({doc=globalThis.document,t=key=>key,st
    b.dataset.notificationId=event.id;b.dataset.kind=event.kind;b.setAttribute('role','listitem');
    const fresh=!read.has(event.id)||highlight.has(event.id);if(fresh)b.classList.add('unread');
    const icon=doc.createElement('span');icon.className='social-hub-icon';icon.setAttribute('aria-hidden','true');
-   icon.textContent={'friend-request':'👥','challenge-received':'⚔','challenge-result':'🏁','friend-accepted':'🤝','adventure-podium':'🏅'}[event.kind]||'✦';
+   icon.textContent={'friend-request':'👥','challenge-received':'⚔','challenge-result':'🏁','friend-accepted':'🤝','adventure-podium':'🏅','report-reply':'✉'}[event.kind]||'✦';
    const label=doc.createElement('span');label.className='social-hub-label';
    const strong=doc.createElement('strong');strong.textContent=event.text;
    const small=doc.createElement('small');small.textContent=[event.actionable?t('social.toDo'):null,relativeTime(event.at,stamp,t)].filter(Boolean).join(' · ');
@@ -201,5 +207,11 @@ export function createSocialNotifications({doc=globalThis.document,t=key=>key,st
  function markKindSeen(kind){if(!owner)return;writeNotificationState(storage,owner,markSeen(state(),events,events.filter(e=>e.kind===kind).map(e=>e.id)));onChange()}
  // #1101: called by the V2 bell: picks up a session that became known after boot.
  function syncOwner(){if(getOwner()!==owner)void refresh()}
- return {refresh,extraCount,render,markAllSeen,markKindSeen,dismiss,activeCount,syncOwner,events:()=>events,status:()=>status};
+ // #1415: derive again from the last reads and what the page already knows, no network.
+ function recompute(){
+  if(!owner||owner!==getOwner()||!inputs||inputs.owner!==owner)return events;
+  events=deriveSocialEvents({...inputs,accepted:state().accepted,reportReply:reportReply(),adventureName,questLabel,t,now:now()});
+  onChange();return events;
+ }
+ return {recompute,refresh,extraCount,render,markAllSeen,markKindSeen,dismiss,activeCount,syncOwner,events:()=>events,status:()=>status};
 }

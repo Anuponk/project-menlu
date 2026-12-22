@@ -44,6 +44,7 @@ export default Object.freeze({
   'notif.pushTitle': "Notificaciones push",
   'notif.pushCopy': "En tu dispositivo, incluso con Lumen cerrado.",
   'social.event.accepted': "{name} ha aceptado tu solicitud de amistad",
+  'social.event.reportReply': {"one":"{count} nueva respuesta a tu informe","other":"{count} nuevas respuestas a tus informes"},
   'social.toDo': "Por atender",
   'social.dismiss': "Descartar: {text}",
   'social.new': "Nuevo",

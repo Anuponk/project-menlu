@@ -1227,3 +1227,13 @@ jobs:
             -f supabase/migrations/20261222190000_commit_guards_bounded.sql \
             -f supabase/migrations/20261222190000_commit_guards_bounded.sql \
             -f scripts/fixtures/commit-guards-bounded.sql
+      - name: Verify that the report summary names the latest unread answer (#1415)
+        env:
+          PGPASSWORD: isolated-test-only
+        run: |
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 \
+            -c "alter default privileges in schema public grant execute on functions to anon,authenticated" \
+            -f supabase/migrations/20261222210000_report_reply_bell_1415.sql \
+            -f supabase/migrations/20261222210000_report_reply_bell_1415.sql \
+            -c "alter default privileges in schema public revoke execute on functions from anon,authenticated" \
+            -f scripts/fixtures/report-reply-bell-1415.sql

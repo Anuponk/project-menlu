@@ -387,4 +387,33 @@ assert(changes > 0);
   assert.equal(reads, 2);
   assert.equal(c3.events()[0].text.includes('b2'), true);
 }
+// #1415: an answer to a report becomes one bell notification, named by the date of the
+// latest unread answer, counted once, gone when there is none, re-derived offline.
+{
+  const tr = (k, p) => k + (p?.count !== undefined ? ':' + p.count : '');
+  const none = deriveSocialEvents({ reportReply: null, t: tr });
+  assert.equal(none.length, 0);
+  assert.equal(deriveSocialEvents({ reportReply: { unread: 0, latestAt: '2026-12-22T08:00:00Z' }, t: tr }).length, 0);
+  assert.equal(deriveSocialEvents({ reportReply: { unread: 2, latestAt: 'later' }, t: tr }).length, 0, 'no date, no event');
+  const [reply] = deriveSocialEvents({ reportReply: { unread: 2, latestAt: '2026-12-22T08:00:00Z' }, t: tr });
+  assert.deepEqual(
+    { id: reply.id, kind: reply.kind, text: reply.text, target: reply.target, at: reply.at },
+    { id: 'report-reply:2026-12-22T08:00:00Z', kind: 'report-reply', text: 'social.event.reportReply:2', target: { type: 'my-reports' }, at: Date.parse('2026-12-22T08:00:00Z') },
+  );
+  assert.equal(unseenAcceptedCount([reply], []), 1, 'counted on the V1 bell until seen');
+  assert.equal(unseenAcceptedCount([reply], [reply.id]), 0);
+  // recompute: no network, uses the last reads and the current summary.
+  let summary = null, reads = 0;
+  const mem = new Map(), storage = { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, String(v)) };
+  const c = createSocialNotifications({ t: tr, storage, getOwner: () => 'me', now: () => 1e12,
+    fetchFriends: async () => (reads++, []), fetchInbox: async () => ({ received: [] }), fetchSent: async () => [],
+    reportReply: () => summary });
+  assert.deepEqual(c.recompute(), [], 'nothing before the first read');
+  await c.refresh();
+  summary = { unread: 1, latestAt: '2026-12-22T08:00:00Z' };
+  assert.deepEqual(c.recompute().map((e) => e.kind), ['report-reply']);
+  summary = null;
+  assert.deepEqual(c.recompute(), []);
+  assert.equal(reads, 1, 'recompute never reads the network');
+}
 console.log('social notifications tests passed');

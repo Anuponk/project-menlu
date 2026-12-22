@@ -97,12 +97,12 @@ export async function verifyAssistance({ send, evaluate, url }) {
   localStorage.setItem('lumenFeedbackRefsV1',JSON.stringify(['rGuestSecretReference0001']));
   const calls=[];let read=false;
   const rpc=async(name,args)=>{calls.push([name,args]);
-   if(name==='lumen_my_feedback'){if(args.p_summary)return {data:{unread:read?0:1,items:[]}};const items=[{id:11,kind:'bug',status:'answered',created_at:'2026-11-24T08:05:00Z',message:'La grille se bloque',unread:!read,thread:[{by:'admin',body:'<b>Corrigé</b> en 1.11.2',at:'2026-11-24T10:00:00Z'}]},{id:9,kind:'idea',status:'closed',created_at:'2026-11-20T08:05:00Z',message:'Idée',unread:false,thread:[]}];if(args.p_mark_read)read=true;return {data:{unread:0,items}}}
+   if(name==='lumen_my_feedback'){if(args.p_summary)return {data:{unread:read?0:1,latest_answer_at:read?null:'2026-11-24T10:00:00Z',items:[]}};const items=[{id:11,kind:'bug',status:'answered',created_at:'2026-11-24T08:05:00Z',message:'La grille se bloque',unread:!read,thread:[{by:'admin',body:'<b>Corrigé</b> en 1.11.2',at:'2026-11-24T10:00:00Z'}]},{id:9,kind:'idea',status:'closed',created_at:'2026-11-20T08:05:00Z',message:'Idée',unread:false,thread:[]}];if(args.p_mark_read)read=true;return {data:{unread:0,items}}}
    if(name==='lumen_feedback_reply')return {data:{id:args.p_id,status:'reviewed'}};return {data:null}};
-  const reports=createMyReports({document,storage:localStorage,t:(k,p)=>k+(p?.count?':'+p.count:''),rpc,identity:()=>({userId:null,anonymousId:'guest-device-0001',client:{}})});
+  const summaries=[];const reports=createMyReports({document,storage:localStorage,t:(k,p)=>k+(p?.count?':'+p.count:''),rpc,identity:()=>({userId:null,anonymousId:'guest-device-0001',client:{}}),onSummary:s=>summaries.push(s)});
   const visible=!document.getElementById('myReportsBtn').hidden;
   await reports.check();
-  const badge=document.getElementById('myReportsBadge').textContent;const dot=account.hasAttribute('data-reports-unread');
+  const badge=document.getElementById('myReportsBadge').textContent;const dot=account.hasAttribute('data-reports-unread');const forBell=reports.summary();
   await reports.check();const throttled=calls.filter(c=>c[1].p_summary).length===1;
   reports.open();for(let i=0;i<40&&!document.querySelector('.my-report');i++)await new Promise(r=>setTimeout(r,25));
   const first=document.querySelector('.my-report');
@@ -115,14 +115,18 @@ export async function verifyAssistance({ send, evaluate, url }) {
   const reopened=first.dataset.status==='reviewed';
   const fits=document.querySelector('.my-reports-card').getBoundingClientRect().right<=innerWidth+1;
   reports.close();
-  return {visible,badge,dot,throttled,unreadShown,expanded,answer,guestRefs,reply:{id:reply.p_id,anon:reply.p_anonymous_id,refs:reply.p_refs,ref:/^m[A-Za-z0-9]{8,}$/.test(reply.p_message_ref)},reopened,
+  return {forBell,summaries,afterRead:reports.summary(),visible,badge,dot,throttled,unreadShown,expanded,answer,guestRefs,reply:{id:reply.p_id,anon:reply.p_anonymous_id,refs:reply.p_refs,ref:/^m[A-Za-z0-9]{8,}$/.test(reply.p_message_ref)},reopened,
    badgeCleared:document.getElementById('myReportsBadge').hidden,fits,overflow:document.documentElement.scrollWidth>innerWidth};
  })()`,
     true,
   );
   assert.equal(player.visible, true, 'a guest with a sent report sees « Mes signalements »');
   assert.equal(player.badge, '1');
-  assert.equal(player.dot, true, 'discreet dot on Mon espace');
+  // #1415: the answer is announced in the bell, from this same summary; no dot any more.
+  assert.equal(player.dot, false, 'no dot on Mon espace');
+  assert.deepEqual(player.forBell, { unread: 1, latestAt: '2026-11-24T10:00:00Z' });
+  assert.deepEqual(player.summaries, [{ unread: 1, latestAt: '2026-11-24T10:00:00Z' }, null], 'the bell is told, then cleared once read');
+  assert.equal(player.afterRead, null);
   assert.equal(player.throttled, true, 'one summary per 10 minutes, no polling');
   assert.equal(player.unreadShown && player.expanded, true, 'the new answer is open');
   assert.equal(player.answer, '&lt;b&gt;Corrigé&lt;/b&gt; en 1.11.2', 'answers are text');

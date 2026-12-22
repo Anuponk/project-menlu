@@ -1981,7 +1981,6 @@ html body .game-core .actions>#new.action-reset .action-top{color:#ffb38a}
 .my-report-reply textarea{width:100%;box-sizing:border-box;font:inherit;font-size:14px}
 .my-reports-badge{margin-left:auto;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#f4cf78;color:#1a1300;font-size:11px;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
 .my-reports-badge[hidden]{display:none}
-#mobileAccount[data-reports-unread]::after{content:"";position:absolute;top:4px;left:4px;width:8px;height:8px;border-radius:50%;background:#f4cf78;box-shadow:0 0 0 2px #071321}
 /* #985: badge completion line and « À compléter » filter, one compact row under the Adventure summary. */
 .adventure-badges{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 6px;font-size:12px;color:#9fb6cc}.adventure-badges-count{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.badge-filter{flex:0 0 auto;min-height:32px;padding:4px 10px;border-radius:16px;border:1px solid #28415b;background:#101d2e;color:#b9cee1;font:inherit;font-size:12px;font-weight:800}.badge-filter[aria-pressed=true]{border-color:#68e7ff;color:#eafaff}.badge-filter[hidden]{display:none}.constellation-card-slot[hidden]{display:none}.badge-filter-empty{grid-column:1/-1;margin:8px 0;text-align:center;font-size:13px;color:#9fb6cc}
 

@@ -38,6 +38,7 @@ export function createMyReports({
   locale = () => document.documentElement.lang || 'fr',
   onOpen = () => {},
   onClose = () => {},
+  onSummary = () => {},
 }) {
   const $ = (id) => document.getElementById(id);
   const modal = $('myReportsModal'),
@@ -45,7 +46,9 @@ export function createMyReports({
     status = $('myReportsStatus'),
     button = $('myReportsBtn'),
     badge = $('myReportsBadge');
-  if (!modal || !list) return { open() {}, check() {}, noteSent() {}, close() {} };
+  if (!modal || !list) return { open() {}, check() {}, noteSent() {}, close() {}, summary: () => null };
+  // #1415: the last summary, for the bell (no separate read).
+  let known = { key: null, unread: 0, latestAt: null };
   let lastSummary = { key: null, at: -Infinity },
     loading = false,
     opener = null,
@@ -65,7 +68,17 @@ export function createMyReports({
     badge.hidden = !(count > 0);
     badge.textContent = count > 0 ? String(Math.min(count, 9)) : '';
     badge.setAttribute('aria-label', count > 0 ? t('reports.unread', { count }) : '');
-    document.getElementById('mobileAccount')?.toggleAttribute('data-reports-unread', count > 0);
+  }
+  // #1415: the answer is announced in the bell; the dot on the account button is gone.
+  function remember(key, unread, latestAt) {
+    const next = { key, unread, latestAt: unread > 0 && typeof latestAt === 'string' ? latestAt : null };
+    const changed = next.key !== known.key || next.unread !== known.unread || next.latestAt !== known.latestAt;
+    known = next;
+    if (changed) onSummary(summary());
+  }
+  function summary() {
+    const { key } = args();
+    return known.key === key && known.unread > 0 && known.latestAt ? { unread: known.unread, latestAt: known.latestAt } : null;
   }
   function renderButton() {
     if (button) button.hidden = !visible(args().who);
@@ -79,7 +92,10 @@ export function createMyReports({
     lastSummary = { key, at: now() };
     try {
       const { data, error } = await rpc('lumen_my_feedback', { ...params, p_summary: true });
-      if (!error && args().key === key) setBadge(Number(data?.unread) || 0);
+      if (!error && args().key === key) {
+        setBadge(Number(data?.unread) || 0);
+        remember(key, Number(data?.unread) || 0, data?.latest_answer_at);
+      }
     } catch {
       /* the badge simply stays as it was */
     }
@@ -201,6 +217,7 @@ export function createMyReports({
       const first = list.querySelector('.my-report-new')?.closest('.my-report')?.querySelector('.my-report-head');
       first?.click();
       setBadge(0);
+      remember(key, 0, null);
       lastSummary = { key, at: now() };
     } catch {
       if (mine === generation) status.textContent = t('reports.error');
@@ -233,5 +250,5 @@ export function createMyReports({
     }
   });
   renderButton();
-  return { open, close, check, noteSent, get loading() { return loading; } };
+  return { open, close, check, noteSent, summary, get loading() { return loading; } };
 }
