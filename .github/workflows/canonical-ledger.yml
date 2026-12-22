@@ -1253,3 +1253,13 @@ jobs:
             -f supabase/migrations/20261222230000_podium_moves_1413.sql \
             -f supabase/migrations/20261222230000_podium_moves_1413.sql \
             -f scripts/fixtures/podium-moves-1413.sql
+      - name: Verify the light quest commands answer without the profile (#1425)
+        env:
+          PGPASSWORD: isolated-test-only
+        run: |
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 \
+            -c "alter default privileges in schema public grant execute on functions to anon,authenticated" \
+            -f supabase/migrations/20261223000000_light_commit_1425.sql \
+            -f supabase/migrations/20261223000000_light_commit_1425.sql \
+            -c "alter default privileges in schema public revoke execute on functions from anon,authenticated" \
+            -f scripts/fixtures/light-commit-1425.sql

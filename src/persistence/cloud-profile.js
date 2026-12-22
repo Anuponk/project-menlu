@@ -723,6 +723,32 @@ function confirmed(profile,digest){
  }
  return profile;
 }
+// #1425: the digest of a profile already confirmed, and a copy that keeps it, so the
+// next command can prove its base without serializing the profile again.
+export function knownProfileDigest(profile){return profile&&typeof profile==='object'?confirmedDigests.get(profile)||null:null}
+export function cloneConfirmedProfile(profile){
+ const copy=structuredClone(profile),digest=knownProfileDigest(profile);
+ if(digest)confirmedDigests.set(copy,digest);
+ return copy;
+}
+export async function profileDigestFor(profile){
+ const known=knownProfileDigest(profile);if(known)return known;
+ let digest=null;try{digest=await jsonbDigest(profile)}catch{}
+ if(digest)confirmedDigests.set(profile,digest);
+ return digest;
+}
+// #1425: a light command answer: the changed entries since the base the client proved,
+// and the digest of the stored profile. The rebuilt profile is installed only when it
+// has exactly that digest; null otherwise (the caller then reads the full profile).
+export async function profileFromCommandAnswer(base,answer){
+ if(!base||typeof base!=='object'||Array.isArray(base)||!Array.isArray(answer?.patch)
+  ||typeof answer.sha256!=='string'||!/^[0-9a-f]{64}$/.test(answer.sha256))return null;
+ try{
+  const next=applyProfileDelta(base,answer.patch);
+  if(await jsonbDigest(next)!==answer.sha256)return null;
+  return confirmed(validateCloudProfile(next),answer.sha256);
+ }catch{return null}
+}
 // Changed entries, one level deep; [] when identical, null beyond PATCH_MAX_STEPS.
 function profileDifferences(base,next){
  const patch=[],same=(a,b)=>a!==undefined&&b!==undefined&&sameCloudProfile(a,b);

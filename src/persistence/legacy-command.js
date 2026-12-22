@@ -1,4 +1,4 @@
-import {loadVerifiedProfile,loadVerifiedProfileFromBase,sameCloudProfile} from './cloud-profile.js';
+import {loadVerifiedProfile,loadVerifiedProfileFromBase,sameCloudProfile,profileDigestFor,profileFromCommandAnswer} from './cloud-profile.js';
 import {canonicalRecoveryFailure} from './canonical-recovery-errors.js';
 import {canonicalQuestList} from '../campaign/canonical-quests.js';
 import {verifyOfficialProjection} from '../campaign/official-time.js';
@@ -46,13 +46,38 @@ export function assertRecreatedLegacyCapture(userId,entry,committed){
   typeof receipt.outcome?.firstCompletion!=='boolean'||!Number.isSafeInteger(receipt.outcome.attempts)||receipt.outcome.attempts<1||!Number.isFinite(Date.parse(receipt.recordedAt))||!Number.isFinite(Date.parse(entry.createdAt)))fail();
  verifyLegacyProjection(committed.profile,receipt,quest);
 }
+// #1425: servers without the light command (PGRST202/404) keep the v1 command.
+const lightCommandUnsupported=new WeakSet();
+const validLegacyReceipt=(receipt,operationId,questId,facts)=>sameCloudProfile(receipt?.request,{version:1,operationId,questId,facts})
+ &&typeof receipt.outcome?.firstCompletion==='boolean'&&Number.isFinite(Date.parse(receipt.recordedAt));
 export async function commitLegacyVictoryCommand(client,questId,facts,operationId,{userId,sessionValid=()=>true,base=null}={}){
  const quest=canonicalQuestList().find(q=>q.id===questId&&q.legacyIndex!==null);
  if(!quest||!userId||typeof operationId!=='string'||!/^[A-Za-z0-9._-]{1,120}$/.test(operationId))throw canonicalRecoveryFailure({code:'22023'});
  const scope=()=>{if(!sessionValid())throw Error('Legacy command session changed')};
- scope();let failure,status;
- try{({error:failure,status}=await client.rpc('lumen_commit_legacy_command',{p_expected_user_id:userId,p_operation_id:operationId,p_quest_id:questId,p_facts:facts}))}catch(error){failure=error}
- scope();let receipt;
+ scope();let failure,status,light=null;
+ const args={p_expected_user_id:userId,p_operation_id:operationId,p_quest_id:questId,p_facts:facts};
+ // #1425: the same command, answered with the receipt and the changed entries since the
+ // base this device holds; any doubt keeps the receipt read and the verified read below.
+ if(!lightCommandUnsupported.has(client)){
+  const baseDigest=base?await profileDigestFor(base):null;scope();
+  let answer;
+  try{answer=await client.rpc('lumen_commit_legacy_command',{...args,p_base_sha256:baseDigest})}catch(error){answer={error}}
+  // Only a missing overload (PGRST202/404) selects the four-argument command. An error or
+  // a timeout is the command's failure; the receipt read below settles it, as before.
+  if(answer?.error?.code==='PGRST202'&&answer.status===404)lightCommandUnsupported.add(client);
+  else if(answer?.error)({error:failure,status}=answer);
+  else if(answer?.data?.version===2)light=answer.data;
+ }
+ if(lightCommandUnsupported.has(client)){
+  try{({error:failure,status}=await client.rpc('lumen_commit_legacy_command',args))}catch(error){failure=error}
+ }
+ scope();
+ if(light){
+  const answered={request:light.request,outcome:light.outcome,recordedAt:light.recordedAt};
+  const profile=validLegacyReceipt(answered,operationId,questId,facts)?await profileFromCommandAnswer(base,light):null;scope();
+  if(profile){verifyLegacyProjection(profile,answered,quest);return {profile,receipt:answered,quest}}
+ }
+ let receipt;
  try{
   const read=await client.rpc('lumen_get_legacy_command',{p_expected_user_id:userId,p_operation_id:operationId});
   if(read.error)throw canonicalRecoveryFailure(read.error,read.status);
