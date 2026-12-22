@@ -124,6 +124,7 @@ export default Object.freeze({
   'v2.mapFiltered': "Oculta por el filtro «Por dominar»",
   'v2.ranking': "Clasificación",
   'v2.adventureRankingOf': "Clasificación de la aventura {name}",
+  'v2.chapterRankingOf': "Clasificación del capítulo {name}",
   'v2.constellationRankingOf': "Clasificación de la constelación {name}",
   'v2.questResume': "Reanudar",
   'v2.questToResume': "Intento por reanudar",

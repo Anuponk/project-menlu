@@ -970,6 +970,15 @@ their existing erasure/export rules. [Ranking provenance and rollout](HIGHSCORE_
 defines legacy/canonical badge sources, unknown history, concurrent updates and
 rollback. Restoration and pending command rules remain unchanged.
 
+Chapter ranking #1417 is read on demand, never stored: `lumen_group_ranking` with
+`p_kind='chapter'` sums, per player, the adventure totals of the adventures of that
+chapter (`lumen_commands.chapter_ranking`, chapter taken from the adventure id by
+`lumen_commands.chapter_of_adventure`, mirrored in `scripts/chapter-ranking-tests.mjs`).
+Adventure totals are already sums of quest points, so no quest is counted twice; places
+and ties follow the adventure ranking. Quest validation writes nothing more. Mon ciel
+reads a chapter's place once a minute at most (`createAdventurePosition`, kind
+`chapter`) and only for a started, open chapter.
+
 Private push rehearsal (#1034) stores only separate delivery reservations in
 `lumen_commands.push_test_dispatches`, with RLS, account erasure and seven-day
 retention. The server-only `daily_push_preview` capability gates enrollment and
