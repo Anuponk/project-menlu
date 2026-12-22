@@ -183,6 +183,8 @@ export function createV2Sky({
   // #1315: the caller's place on the ranking of one constellation (or null: never an
   // invented rank) and the way to that ranking.
   constellationRank = () => null,
+  chapterRank = () => null,
+  onChapterRanking = () => {},
   onConstellationRanking = () => {},
   chapterComplete = () => false,
   onChapterReplay = () => {},
@@ -815,6 +817,21 @@ export function createV2Sky({
     line.setAttribute('aria-controls', 'v2-chapter-' + id);
     line.addEventListener('click', () => toggleChapter(id));
     row.append(line);
+    // #1417: the rank of a started chapter, beside its line and outside its toggle. A
+    // closed or not started chapter has no rank: no link and no read.
+    if (item && chapter && scope.completed)
+      row.append(
+        rankingLink({
+          className: 'v2-chapter-ranking',
+          label: t('v2.chapterRankingOf', { name }),
+          load: () => chapterRank(chapter.id),
+          current: () => view === 'chapters',
+          open: (origin) => {
+            chaptersScroll = root.scrollTop;
+            onChapterRanking({ id: chapter.id, name }, origin);
+          },
+        }),
+      );
     if (!expanded) return row;
     // A closed chapter keeps its padlock: its line only says what opens it.
     if (!item) {

@@ -3160,7 +3160,7 @@ g[data-figure="expansion"] .sky-star.principal{fill:#ffe3a1}
 #v2Sky[data-mode="compact"] button:focus-visible{outline:2px solid #85eafa;outline-offset:1px}
 /* Adventure banner: arrows, place and name, ranking. */
 /* The two rankings: the adventure's on its card, the constellation's beside its name. */
-#v2Sky :is(.v2-adventure-ranking,.v2-constellation-ranking){display:inline-flex;align-items:baseline;justify-content:flex-end;flex:none;min-width:44px;min-height:44px;margin:0;padding:0 2px;border:0;border-radius:8px;background:transparent;color:var(--v2-soft);font:inherit;font-size:.68rem;font-weight:700;line-height:44px;white-space:nowrap;text-decoration:none}
+#v2Sky :is(.v2-adventure-ranking,.v2-constellation-ranking,.v2-chapter-ranking){display:inline-flex;align-items:baseline;justify-content:flex-end;flex:none;min-width:44px;min-height:44px;margin:0;padding:0 2px;border:0;border-radius:8px;background:transparent;color:var(--v2-soft);font:inherit;font-size:.68rem;font-weight:700;line-height:44px;white-space:nowrap;text-decoration:none}
 #v2Sky .v2-ranking-label::after{content:" \2197";font-size:.9em}
 #v2Sky .v2-sky-rank{color:#fff;font-size:.82rem;font-weight:850;font-variant-numeric:tabular-nums}
 #v2Sky .v2-sky-rank:empty{display:none}
@@ -3337,6 +3337,10 @@ html[data-ux="v2"] #v2Sky[data-mode="compact"][data-view="chapters"]:not([hidden
 #v2Sky .v2-progress-part[data-part="mastered"]{background:var(--v2-champagne)}
 #v2Sky .v2-chapters{display:grid;gap:6px;margin:0;padding:0;list-style:none}
 #v2Sky .v2-chapter-row{display:grid;gap:6px;min-width:0}
+/* #1417: « 3e · Classement » under a started chapter line, outside its toggle. */
+#v2Sky .v2-chapter-ranking{justify-self:end;min-height:36px;line-height:36px;margin:-4px 0 0;padding:0 10px}
+#v2Sky .v2-chapter-ranking .v2-sky-rank:not(:empty)::before{content:"\265C\00a0";color:var(--v2-soft);font-weight:400}
+#v2Sky .v2-chapter-ranking:focus-visible{outline:2px solid var(--v2-cyan);outline-offset:-2px}
 #v2Sky .v2-chapter-line{display:grid;grid-template-columns:2.1rem minmax(0,1fr) 1.6rem;align-items:center;gap:0 10px;width:100%;min-height:52px;margin:0;padding:6px 10px 6px 6px;border:1px solid var(--v2-line);border-radius:12px;background:#0f1b33;color:var(--v2-ink);font:inherit;text-align:left}
 #v2Sky button.v2-chapter-line{cursor:pointer}
 #v2Sky .v2-chapter-row[data-state="locked"][data-open="true"] > .v2-chapter-line{border-color:var(--v2-line);background:#0c1528}

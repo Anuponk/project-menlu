@@ -402,8 +402,8 @@ two views of Mon ciel (`data-view`: `sky`, one adventure under its « ‹ Chapit
 `chapters`, « Chapitres et aventures ») and the pure models `sharePercent`, `progressShares` (#1329:
 « Terminé » and « Maîtrisé » of a chapter line or an adventure card, and the three parts of their
 single bar, drawn by `progressMeter`), `adventureCardPlace`,
-`questMark` and the two counters; `ui/group-ranking.js` reads the constellation or the adventure
-perimeter of the same bounded ranking; `ui/mastery-attempt.js` (`masteryAttemptSummary`,
+`questMark` and the two counters; `ui/group-ranking.js` reads the constellation, the adventure or (#1417, « 3e · Classement » under a
+started chapter line, `v2-chapter-ranking`) the chapter perimeter of the same bounded ranking; `ui/mastery-attempt.js` (`masteryAttemptSummary`,
 `masteryAttemptLine`, `masteryAttemptNote`, `masteryConditionLabel`) reads the attempt that just
 ended from `campaign/performance.js` for the victory line and the « Conditions de maîtrise » dialog
 of `game-screen.js`. No writer, no table, no rule.

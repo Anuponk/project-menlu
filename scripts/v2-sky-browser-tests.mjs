@@ -695,6 +695,44 @@ try {
     { view: 'chapters', current: pair[0] },
     'back on « Chapitres et aventures », the adventure left is still the current one',
   );
+  // #1417: a started chapter carries its own rank, read on demand once, beside its line
+  // (outside its toggle); its link opens the ranking of that chapter.
+  const chapterLink =
+    "v2Sky.querySelector('.v2-chapter-row[data-chapter=\"chapter-01\"] .v2-chapter-ranking')";
+  const chapterReads = (await pending()).filter((entry) => entry.startsWith('chapter:'));
+  assert.deepEqual(chapterReads, ['chapter:chapter-01'], 'one read for the started chapter only');
+  assert.equal(
+    await evaluate(`(l=>!!l&&!l.closest('.v2-chapter-line')&&l.getAttribute('aria-label'))(${chapterLink})`),
+    'Classement du chapitre Le Ciel réel',
+  );
+  await evaluate(
+    "window.__rankPending.find(r=>r.kind==='chapter').resolve({data:{scoringVersion:2,participating:true,participants:12,questTotal:10,personal:{place:3,points:10,quests:1},top:[],rows:[],more:false}})",
+  );
+  await sleep(60);
+  await monCiel.showChapters(80);
+  assert.equal(
+    await evaluate(
+      `(l=>l.querySelector('.v2-sky-rank').textContent+'|'+l.querySelector('.v2-ranking-label').textContent+'|'+l.getAttribute('aria-label'))(${chapterLink})`,
+    ),
+    '3e|Classement|Classement du chapitre Le Ciel réel, rang 3',
+  );
+  await evaluate(`${chapterLink}.click()`);
+  await sleep(60);
+  assert.deepEqual(
+    await evaluate(
+      "({open:!document.getElementById('groupRankingModal').hidden,title:document.getElementById('groupRankingTitle').textContent,name:document.getElementById('groupRankingName').textContent,target:window.__rankPending.at(-1).kind+':'+window.__rankPending.at(-1).id})",
+    ),
+    { open: true, title: 'Classement du chapitre', name: 'Le Ciel réel', target: 'chapter:chapter-01' },
+  );
+  await evaluate("document.getElementById('groupRankingClose').click()");
+  await sleep(60);
+  assert.equal(
+    await evaluate(
+      "document.activeElement?.matches('.v2-chapter-row[data-chapter=\"chapter-01\"] .v2-chapter-ranking')",
+    ),
+    true,
+    'closing the chapter ranking gives the focus back to its link',
+  );
   assert.equal(await monCiel.openAdventure(pair[0]), true);
   assert.equal(await shown(), second);
   await evaluate('Date.now=window.__realNow');
@@ -704,6 +742,7 @@ try {
     expiredRank: true,
     noRankLink: true,
     destinationAndReturn: true,
+    chapterRank: true,
   });
   });
   await block("Arrival, carousel and quests at each phone size", async () => {
