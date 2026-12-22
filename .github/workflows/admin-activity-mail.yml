@@ -9,6 +9,8 @@ on:
       - 'scripts/fixtures/feedback-admin-mail-1383*.sql'
       - 'supabase/migrations/*admin_activity_mail_950.sql'
       - 'supabase/migrations/*feedback_admin_mail_1383.sql'
+      - 'scripts/fixtures/feedback-admin-mail-1412.sql'
+      - 'supabase/migrations/*feedback_mail_details_1412.sql'
       - '.github/workflows/admin-activity-mail.yml'
   workflow_dispatch:
 
@@ -56,5 +58,8 @@ jobs:
             scripts/fixtures/feedback-admin-mail-1383-bootstrap.sql \
             supabase/migrations/20261222090000_feedback_admin_mail_1383.sql \
             supabase/migrations/20261222090000_feedback_admin_mail_1383.sql \
-            scripts/fixtures/feedback-admin-mail-1383.sql |
+            scripts/fixtures/feedback-admin-mail-1383.sql \
+            supabase/migrations/20261222220000_feedback_mail_details_1412.sql \
+            supabase/migrations/20261222220000_feedback_mail_details_1412.sql \
+            scripts/fixtures/feedback-admin-mail-1412.sql |
             docker exec -i --user postgres "$PG_CONTAINER" psql -X -v ON_ERROR_STOP=1 -d feedback_1383
