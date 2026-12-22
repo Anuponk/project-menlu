@@ -2461,6 +2461,14 @@ html[data-ux="v2"] .v2-bell:not(.is-active)>span:first-child{filter:grayscale(1)
 html[data-ux="v2"] .social-notification{transition:transform .15s ease}
 /* #1101: accessible equivalent of the swipe, beside each active notification. */
 html[data-ux="v2"] .social-notification-row{display:flex;align-items:stretch;gap:6px}
+/* #1416: « Déjà lues (n) », folded under the active notifications, quieter rows. */
+html[data-ux="v2"] .social-history-row{display:grid;gap:6px;margin-top:6px}
+html[data-ux="v2"] .social-history-toggle{justify-self:start;min-height:44px;padding:0 12px;border:0;border-radius:12px;background:transparent;color:#bfe9f5;font:inherit;font-weight:700}
+html[data-ux="v2"] .social-history-toggle::after{content:"\25BE";display:inline-block;margin-left:6px;transition:transform .15s}
+html[data-ux="v2"] .social-history-toggle[aria-expanded="true"]::after{transform:rotate(180deg)}
+html[data-ux="v2"] .social-history{display:grid;gap:6px}
+html[data-ux="v2"] .social-history[hidden]{display:none}
+html[data-ux="v2"] .social-history-item{opacity:.72}
 html[data-ux="v2"] .social-notification-row>.social-notification{flex:1;min-width:0}
 html[data-ux="v2"] .social-notification-dismiss{flex:none;min-width:44px;min-height:44px;border-radius:14px;background:transparent;border:1px solid rgba(104,231,255,.18);color:#bfe9f5;font-size:20px;line-height:1}
 /* #1101 · E27 Social: Amis / Duels / Activité over the existing entries (V2 only, V1 order kept). */

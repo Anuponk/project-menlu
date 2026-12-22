@@ -903,7 +903,10 @@ pruned to live events); no server state, and the underlying requests or
 challenges are left untouched. #1415: an answer to one of the player's reports becomes a `report-reply`
 notification derived from the existing « Mes signalements » summary (`lumen_my_feedback`,
 `p_summary`, which now also returns `latest_answer_at`); its id carries that date, nothing
-new is stored and no other call is made. The account-button dot is removed.
+new is stored and no other call is made. The account-button dot is removed. #1416 adds `history` to the same key: a copy (id, kind,
+text, date, target) of each notification that left the active list, at most 50 for
+30 days, never counted on the bell, removed on explicit sign-out for that account and
+by the device erasure (every `lumen*` key). Owner decision: on the device only.
 The Jouer V2 home adds two local, per-account and per-day marks next to
 `lumenDailyDoneV1`: `lumenDailyStartedV1` and `lumenDailyRankV1` (the general-board
 place last shown with the result). They are presentation hints only, never sent,

@@ -47,6 +47,7 @@ export default Object.freeze({
   'social.event.reportReply': {"one":"{count} new reply to your report","other":"{count} new replies to your reports"},
   'social.toDo': "To do",
   'social.dismiss': "Dismiss: {text}",
+  'social.history': "Already read ({count})",
   'social.new': "New",
   'social.time.now': "just now",
   'social.time.minutes': "{count} min ago",
