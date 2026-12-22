@@ -519,3 +519,16 @@ que hors connexion pour un propriétaire déjà vérifié, reprises espacées. L
 aussi : pas d'écriture d'un profil inchangé, envoi des seules différences, et fin de la
 relecture de `pg_timezone_names` (0,86 s) par `lumen_enqueue_health_digest`, deuxième
 consommateur de la base. Leçon : une réponse « serveur saturé » ne dit rien des données.
+
+## Validation de quête : trois contrôles relisaient l'historique entier (22/12/2026)
+
+Constat (#1410, audit) : en production, `lumen_commit_quest_command` prenait 683 ms en
+moyenne. Mesure sur une base jetable avec un profil de 1 Mo, 1 454 quêtes récentes et
+296 historiques : 204 ms, dont 66 ms pour `protect_legacy_authority`, qui relisait le profil
+précédent pour chaque quête historique ; 24 ms pour `protect_canonical_snapshot`, qui
+revérifiait chaque quête même identique ; 20 ms pour `ranking_legacy_badges_changed`, qui
+comparait les 296 quêtes historiques alors qu'une quête récente n'en change aucune.
+Correctif : `20261222190000_commit_guards_bounded.sql`, 106 ms après (−48 %). Équivalence
+prouvée par `commit-guards-bounded.sql` (69 réponses identiques). Reste : la réponse renvoie
+encore tout le profil (1 Mo) au téléphone, et `commit_quest` recopie le profil à chaque
+modification (≈ 52 ms).

@@ -1645,6 +1645,12 @@ missing endpoint or unexpected answer writes nothing and falls back to the full 
 so the outcome is always the full comparison's. A matched digest that the guarded
 CAS refuses is a conflict, never a second write.
 
+Since `20261222190000_commit_guards_bounded.sql`, `protect_legacy_authority` reads the
+previous and authoritative performances once and projects the new profile once
+(`legacy_projection` is idempotent); `protect_canonical_snapshot` passes an entry identical to
+its previous version directly; `ranking_legacy_badges_changed` ignores an update leaving
+`solved` and `performances` unchanged. Same acceptances, refusals and messages.
+
 Every snapshot write also runs `lumen_commands.protect_quest_runs`. Since
 `20261222170000_quest_runs_guard_bounded.sql` it reads `canonicalQuestState` once per
 write instead of once per quest: same comparisons, refusals and messages.
