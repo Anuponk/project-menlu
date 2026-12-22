@@ -11,6 +11,7 @@ import {
   markSeen,
   relativeTime,
   createSocialNotifications,
+  podiumMove,
   dismissNotification,
   recordHistory,
   readHistory,
@@ -449,5 +450,39 @@ assert(changes > 0);
   // A corrupted entry is dropped, never shown.
   mem.set('lumenSocialNotificationsV1:c', JSON.stringify({ version: 1, history: [{ id: 1 }, { id: 'x', kind: 'k', text: 't', read: 1 }] }));
   assert.equal(readNotificationState(storage, 'c').history.length, 1);
+}
+// #1413: podium moves on adventures and chapters: entering, moving up, first place,
+// down and out; the arrow and its accessible name; the older move of one ranking is
+// marked out of date; a #1388 alert stays a move down; malformed moves are ignored.
+{
+  const tr = createTranslator({ locale: 'fr' }).t ?? ((k) => k);
+  const base = { at: '2026-12-22T07:24:00Z' };
+  assert.deepEqual(podiumMove({ ...base, id: 'm1', scope: 'chapter', chapterId: 'chapter-01', oldPlace: null, newPlace: 2 }),
+    { scope: 'chapter', group: 'chapter-01', previous: 4, next: 2, direction: 'up' });
+  assert.equal(podiumMove({ ...base, id: 'm2', adventureId: 'a', oldPlace: 2, newPlace: 2 }), null, 'no move');
+  assert.equal(podiumMove({ ...base, id: 'm3', adventureId: 'a', oldPlace: 2, newPlace: 7 }), null);
+  assert.equal(podiumMove({ ...base, id: 'x', adventureId: 'a', oldPlace: 2, newPlace: 1 }), null, 'bad id');
+  assert.equal(podiumMove({ ...base, id: '4', adventureId: 'a', newPlace: 1 }), null, 'a #1388 alert is never a rise');
+  assert.equal(podiumMove({ ...base, id: '4', adventureId: 'a', newPlace: 2 }).direction, 'down');
+  const names = { adventureName: (id) => (id === 'a' ? 'Premières lueurs' : null), chapterName: (id) => (id === 'chapter-01' ? 'Chapitre I · Le Ciel réel' : null) };
+  const ev = deriveSocialEvents({ ...names, t: tr, podium: [
+    { id: 'm10', scope: 'adventure', adventureId: 'a', at: '2026-12-22T07:29:00Z', oldPlace: 2, newPlace: 1 },
+    { id: 'm9', scope: 'adventure', adventureId: 'a', at: '2026-12-22T07:24:00Z', oldPlace: 1, newPlace: 2 },
+    { id: 'm8', scope: 'chapter', chapterId: 'chapter-01', at: '2026-12-22T07:20:00Z', oldPlace: null, newPlace: 3 },
+    { id: 'm7', scope: 'chapter', chapterId: 'chapter-01', at: '2026-12-22T07:00:00Z', oldPlace: 3, newPlace: null },
+    { id: 'm6', scope: 'chapter', chapterId: 'chapter-99', at: '2026-12-22T07:00:00Z', oldPlace: 3, newPlace: 2 },
+  ] });
+  assert.deepEqual(ev.map((e) => [e.id, e.move, !!e.stale, e.target.type]), [
+    ['adventure-podium:m10', 'up', false, 'adventure-podium'],
+    ['adventure-podium:m9', 'down', true, 'adventure-podium'],
+    ['adventure-podium:m8', 'up', false, 'chapter-podium'],
+    ['adventure-podium:m7', 'down', true, 'chapter-podium'],
+  ], 'unknown chapter dropped; the older move of one ranking is out of date');
+  assert.equal(ev[0].text, 'Tu prends la 1re place de Premières lueurs');
+  assert.equal(ev[1].text, 'Tu passes à la place n°2 dans Premières lueurs');
+  assert.equal(ev[2].text, 'Tu entres sur le podium de Chapitre I · Le Ciel réel : place n°3');
+  assert.equal(ev[3].text, 'Tu viens de sortir du podium de Chapitre I · Le Ciel réel');
+  assert.equal(deriveSocialEvents({ ...names, t: tr, podium: [{ id: 'm1', adventureId: 'a', at: base.at, oldPlace: 3, newPlace: 2 }] })[0].text,
+    'Tu montes à la place n°2 dans Premières lueurs');
 }
 console.log('social notifications tests passed');
