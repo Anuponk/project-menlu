@@ -58,8 +58,7 @@ begin
 end $$;
 revoke all on function lumen_ops.forget_feedback_mail() from public, anon, authenticated, service_role;
 
-drop trigger if exists lumen_feedback_admin_mail_forget on lumen.feedback;
-create trigger lumen_feedback_admin_mail_forget after delete on lumen.feedback
+create or replace trigger lumen_feedback_admin_mail_forget after delete on lumen.feedback
   for each row execute function lumen_ops.forget_feedback_mail();
 
 notify pgrst, 'reload schema';
