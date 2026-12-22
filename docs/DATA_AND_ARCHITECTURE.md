@@ -900,7 +900,13 @@ entries, never another player, `authenticated` only, once per constellation and
 grid revision, so both can differ. V2 notifications store the ids set aside in the
 existing local key `lumenSocialNotificationsV1:<owner>` (`dismissed`, bounded,
 pruned to live events); no server state, and the underlying requests or
-challenges are left untouched.
+challenges are left untouched. #1415: an answer to one of the player's reports becomes a `report-reply`
+notification derived from the existing « Mes signalements » summary (`lumen_my_feedback`,
+`p_summary`, which now also returns `latest_answer_at`); its id carries that date, nothing
+new is stored and no other call is made. The account-button dot is removed. #1416 adds `history` to the same key: a copy (id, kind,
+text, date, target) of each notification that left the active list, at most 50 for
+30 days, never counted on the bell, removed on explicit sign-out for that account and
+by the device erasure (every `lumen*` key). Owner decision: on the device only.
 The Jouer V2 home adds two local, per-account and per-day marks next to
 `lumenDailyDoneV1`: `lumenDailyStartedV1` and `lumenDailyRankV1` (the general-board
 place last shown with the result). They are presentation hints only, never sent,
@@ -966,6 +972,15 @@ The additive score migration rebuilds only private ranking aggregates and keeps
 their existing erasure/export rules. [Ranking provenance and rollout](HIGHSCORE_ROLLOUT.md#classement-général-par-aventure-974)
 defines legacy/canonical badge sources, unknown history, concurrent updates and
 rollback. Restoration and pending command rules remain unchanged.
+
+Chapter ranking #1417 is read on demand, never stored: `lumen_group_ranking` with
+`p_kind='chapter'` sums, per player, the adventure totals of the adventures of that
+chapter (`lumen_commands.chapter_ranking`, chapter taken from the adventure id by
+`lumen_commands.chapter_of_adventure`, mirrored in `scripts/chapter-ranking-tests.mjs`).
+Adventure totals are already sums of quest points, so no quest is counted twice; places
+and ties follow the adventure ranking. Quest validation writes nothing more. Mon ciel
+reads a chapter's place once a minute at most (`createAdventurePosition`, kind
+`chapter`) and only for a started, open chapter.
 
 Private push rehearsal (#1034) stores only separate delivery reservations in
 `lumen_commands.push_test_dispatches`, with RLS, account erasure and seven-day

@@ -61,7 +61,7 @@ import {renderCriticalIncidents} from './critical-incidents.js';
 import {renderHealthCockpit} from './health-cockpit.js';
 import {createPerformanceSampler} from '../analytics/performance-sampler.js';
 import {duelFromChallenge,duelFromSentRow,renderDuelCard,renderMyChallenges,renderFriendReceived,renderFriendSent} from '../campaign/duel-view.js';
-import {createSocialNotifications} from './social-notifications.js';
+import {createSocialNotifications,forgetNotificationHistory} from './social-notifications.js';
 import {createRankingView} from './ranking.js';
 import {createVictoryPresentation} from './victory-presentation.js';
 import {CELEBRATION_CONFIG,createCelebration,rewardSlots,remarkableRewards,rankSummary,celebrationLevel} from './victory-celebration.js';
@@ -2078,7 +2078,10 @@ function accountSwitchPending(){
 // merely expired, offline play and first-time guests are unaffected.
 const SIGNED_OUT_NEUTRAL_KEY='lumenSignedOutNeutralV1';
 async function signOutExplicitly(){
+ const leaving=lumenUser?.id??null;
  const result=await signOut();
+ // #1416: the « Déjà lues » history of this account does not stay on the device.
+ if(result?.ok!==false)forgetNotificationHistory(localStorage,leaving);
  if(result?.ok!==false){try{localStorage.setItem(SIGNED_OUT_NEUTRAL_KEY,'1');sessionStorage.removeItem(ACCOUNT_SWITCH_HOLD_KEY)}catch{}}
  updateAuthUI();return result;
 }
@@ -2201,6 +2204,13 @@ const v2AdventurePosition=createAdventurePosition({
 // #1315: the personal place on one constellation, from the same bounded summary read.
 const v2ConstellationPosition=createAdventurePosition({
  kind:'constellation',
+ rpc:(name,args)=>rankingContext().client.rpc(name,args),
+ owner:()=>{const c=rankingContext();return c.qa?null:c.owner},
+ enabled:()=>v2Shell.active()
+});
+// #1417: the personal place on one chapter, read on demand from the same summary RPC.
+const v2ChapterPosition=createAdventurePosition({
+ kind:'chapter',
  rpc:(name,args)=>rankingContext().client.rpc(name,args),
  owner:()=>{const c=rankingContext();return c.qa?null:c.owner},
  enabled:()=>v2Shell.active()
@@ -5499,8 +5509,10 @@ function setupBetaFeedback(){
  // #1020: « Mes signalements » (own reports, answers, one complementary reply).
  myReports=createMyReports({document,storage:localStorage,t,
   rpc:(name,args)=>lumenSupabase?lumenSupabase.rpc(name,args):Promise.resolve({error:{offline:true}}),
-  identity:()=>({userId:qaActive?null:lumenUser?.id||null,anonymousId:lumenAnonymousId,client:qaActive?null:lumenSupabase})});
- groupRanking=createGroupRanking({document,t,pageOwner:()=>rankingContext().owner,pageReader:(id,scope)=>(offset,limit)=>readCompetitionPage({p_kind:'adventure',p_id:id,p_scope:scope,p_offset:offset,p_limit:limit}),onClose:kind=>{if(v2Shell.active()){v2Sky?.render();v2Sky?.root.querySelector(kind==='constellation'?'.v2-constellation-ranking':'.v2-adventure-ranking')?.focus({preventScroll:true})}},signedIn:()=>!!rankingContext().owner&&!qaActive,nickname:()=>lumenNickname||'',locale:()=>localePreference?.locale??'fr',
+  identity:()=>({userId:qaActive?null:lumenUser?.id||null,anonymousId:lumenAnonymousId,client:qaActive?null:lumenSupabase}),
+  // #1415: a new summary updates the bell from what is known, without another read.
+  onSummary:()=>{try{socialNotifications.recompute()}catch{}}});
+ groupRanking=createGroupRanking({document,t,pageOwner:()=>rankingContext().owner,pageReader:(id,scope)=>(offset,limit)=>readCompetitionPage({p_kind:'adventure',p_id:id,p_scope:scope,p_offset:offset,p_limit:limit}),onClose:(kind,id)=>{if(v2Shell.active()){v2Sky?.render();v2Sky?.root.querySelector(kind==='constellation'?'.v2-constellation-ranking':kind==='chapter'?`.v2-chapter-row[data-chapter="${CSS.escape(String(id))}"] .v2-chapter-ranking`:'.v2-adventure-ranking')?.focus({preventScroll:true})}},signedIn:()=>!!rankingContext().owner&&!qaActive,nickname:()=>lumenNickname||'',locale:()=>localePreference?.locale??'fr',
   rpc:(name,args)=>{const c=rankingContext().client;return c?c.rpc(name,args):Promise.resolve({error:{offline:true}})}});
 
  // #1030 lot 2: advanced statistics (Premium, or offered once the feature is met).
@@ -7695,6 +7707,8 @@ function ensureV2Sky(){
  adventureRank:id=>v2AdventurePosition.load(id),onRender:()=>v2Shell.render(),
  // #1315: the constellation's own rank and ranking (#974 totals, same eligibility).
  constellationRank:id=>v2ConstellationPosition.load(id),
+ chapterRank:id=>v2ChapterPosition.load(id),
+ onChapterRanking:(chapter,origin)=>groupRanking?.open({chapterId:chapter.id,chapterName:chapter.name,origin}),
  onConstellationRanking:(entry,origin)=>groupRanking?.open({constellationId:entry.id,constellationName:skyNavigation.displayName(entry),origin}),
  chapterComplete:chapterId=>!!chapterReplayModel(chapterId),onChapterReplay:replayChapterTransition,
  onRanking:(pack,origin)=>ensureV2Competition().open({mode:'rankings',adventureId:pack.id,origin}),
@@ -8564,11 +8578,13 @@ const podiumAdventure=id=>CONTENT_PACKS.find(pack=>pack.id===id);
 const socialNotifications=createSocialNotifications({t,getOwner:()=>lumenUser?.id||null,
  fetchFriends:()=>friendsClient.list(),fetchInbox:()=>friendsClient.inbox(),fetchSent:()=>challengeClient.sent(),
  fetchPodium:({force})=>adventurePodium.events(force),
+ // #1415: the answer to a report, from the summary « Mes signalements » already reads.
+ reportReply:()=>myReports?.summary()??null,
  adventureName:id=>{const pack=podiumAdventure(id);return pack?adventureDisplayName(pack,t):null},
  questLabel:row=>challengeQuestLabel(row),onChange:()=>{socialHub?.refresh();if(v2Shell.active())v2Shell.render()},
  // #1101: V2 only — consulted or swiped notifications leave the active list and the bell.
  dismissible:()=>v2Shell.active(),
- open:event=>{if(event.target.type==='challenge')location.href=socialChallengeUrl(event.target.id);else if(event.target.type==='my-challenges')openMyChallenges(event.target.id,{duel:true});else if(event.target.type==='adventure-podium'){const pack=podiumAdventure(event.target.id);if(pack)groupRanking?.open({adventureId:pack.id,adventureName:adventureDisplayName(pack,t)})}else document.getElementById("openFriends")?.click()}});
+ open:event=>{if(event.target.type==='challenge')location.href=socialChallengeUrl(event.target.id);else if(event.target.type==='my-challenges')openMyChallenges(event.target.id,{duel:true});else if(event.target.type==='adventure-podium'){const pack=podiumAdventure(event.target.id);if(pack)groupRanking?.open({adventureId:pack.id,adventureName:adventureDisplayName(pack,t)})}else if(event.target.type==='my-reports')myReports?.open({origin:document.getElementById('v2Bell')||document.getElementById('mobileAccount')});else document.getElementById("openFriends")?.click()}});
 socialHub=setupSocialHub({t,isSignedIn:()=>!!lumenUser,menuTitleKey:()=>'v2.navSocial',returnFocusFallback:()=>document.querySelector('#v2Nav [data-v2-tab="social"]'),onSignIn:()=>openAccountFrom('social','signup'),notifications:socialNotifications,onOpen:()=>{void refreshFriendsBadge();void loadMyChallenges();void circles?.refreshBadge()}});
 document.getElementById("openFriends")?.addEventListener("click",()=>socialNotifications.markKindSeen("friend-accepted"));
 // #929 (EPIC #928 V1): private circles behind « Mes cercles ». The server owns

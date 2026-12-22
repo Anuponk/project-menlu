@@ -1981,7 +1981,6 @@ html body .game-core .actions>#new.action-reset .action-top{color:#ffb38a}
 .my-report-reply textarea{width:100%;box-sizing:border-box;font:inherit;font-size:14px}
 .my-reports-badge{margin-left:auto;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#f4cf78;color:#1a1300;font-size:11px;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
 .my-reports-badge[hidden]{display:none}
-#mobileAccount[data-reports-unread]::after{content:"";position:absolute;top:4px;left:4px;width:8px;height:8px;border-radius:50%;background:#f4cf78;box-shadow:0 0 0 2px #071321}
 /* #985: badge completion line and « À compléter » filter, one compact row under the Adventure summary. */
 .adventure-badges{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 6px;font-size:12px;color:#9fb6cc}.adventure-badges-count{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.badge-filter{flex:0 0 auto;min-height:32px;padding:4px 10px;border-radius:16px;border:1px solid #28415b;background:#101d2e;color:#b9cee1;font:inherit;font-size:12px;font-weight:800}.badge-filter[aria-pressed=true]{border-color:#68e7ff;color:#eafaff}.badge-filter[hidden]{display:none}.constellation-card-slot[hidden]{display:none}.badge-filter-empty{grid-column:1/-1;margin:8px 0;text-align:center;font-size:13px;color:#9fb6cc}
 
@@ -2462,6 +2461,14 @@ html[data-ux="v2"] .v2-bell:not(.is-active)>span:first-child{filter:grayscale(1)
 html[data-ux="v2"] .social-notification{transition:transform .15s ease}
 /* #1101: accessible equivalent of the swipe, beside each active notification. */
 html[data-ux="v2"] .social-notification-row{display:flex;align-items:stretch;gap:6px}
+/* #1416: « Déjà lues (n) », folded under the active notifications, quieter rows. */
+html[data-ux="v2"] .social-history-row{display:grid;gap:6px;margin-top:6px}
+html[data-ux="v2"] .social-history-toggle{justify-self:start;min-height:44px;padding:0 12px;border:0;border-radius:12px;background:transparent;color:#bfe9f5;font:inherit;font-weight:700}
+html[data-ux="v2"] .social-history-toggle::after{content:"\25BE";display:inline-block;margin-left:6px;transition:transform .15s}
+html[data-ux="v2"] .social-history-toggle[aria-expanded="true"]::after{transform:rotate(180deg)}
+html[data-ux="v2"] .social-history{display:grid;gap:6px}
+html[data-ux="v2"] .social-history[hidden]{display:none}
+html[data-ux="v2"] .social-history-item{opacity:.72}
 html[data-ux="v2"] .social-notification-row>.social-notification{flex:1;min-width:0}
 html[data-ux="v2"] .social-notification-dismiss{flex:none;min-width:44px;min-height:44px;border-radius:14px;background:transparent;border:1px solid rgba(104,231,255,.18);color:#bfe9f5;font-size:20px;line-height:1}
 /* #1101 · E27 Social: Amis / Duels / Activité over the existing entries (V2 only, V1 order kept). */
@@ -3153,7 +3160,7 @@ g[data-figure="expansion"] .sky-star.principal{fill:#ffe3a1}
 #v2Sky[data-mode="compact"] button:focus-visible{outline:2px solid #85eafa;outline-offset:1px}
 /* Adventure banner: arrows, place and name, ranking. */
 /* The two rankings: the adventure's on its card, the constellation's beside its name. */
-#v2Sky :is(.v2-adventure-ranking,.v2-constellation-ranking){display:inline-flex;align-items:baseline;justify-content:flex-end;flex:none;min-width:44px;min-height:44px;margin:0;padding:0 2px;border:0;border-radius:8px;background:transparent;color:var(--v2-soft);font:inherit;font-size:.68rem;font-weight:700;line-height:44px;white-space:nowrap;text-decoration:none}
+#v2Sky :is(.v2-adventure-ranking,.v2-constellation-ranking,.v2-chapter-ranking){display:inline-flex;align-items:baseline;justify-content:flex-end;flex:none;min-width:44px;min-height:44px;margin:0;padding:0 2px;border:0;border-radius:8px;background:transparent;color:var(--v2-soft);font:inherit;font-size:.68rem;font-weight:700;line-height:44px;white-space:nowrap;text-decoration:none}
 #v2Sky .v2-ranking-label::after{content:" \2197";font-size:.9em}
 #v2Sky .v2-sky-rank{color:#fff;font-size:.82rem;font-weight:850;font-variant-numeric:tabular-nums}
 #v2Sky .v2-sky-rank:empty{display:none}
@@ -3330,6 +3337,10 @@ html[data-ux="v2"] #v2Sky[data-mode="compact"][data-view="chapters"]:not([hidden
 #v2Sky .v2-progress-part[data-part="mastered"]{background:var(--v2-champagne)}
 #v2Sky .v2-chapters{display:grid;gap:6px;margin:0;padding:0;list-style:none}
 #v2Sky .v2-chapter-row{display:grid;gap:6px;min-width:0}
+/* #1417: « 3e · Classement » under a started chapter line, outside its toggle. */
+#v2Sky .v2-chapter-ranking{justify-self:end;min-height:36px;line-height:36px;margin:-4px 0 0;padding:0 10px}
+#v2Sky .v2-chapter-ranking .v2-sky-rank:not(:empty)::before{content:"\265C\00a0";color:var(--v2-soft);font-weight:400}
+#v2Sky .v2-chapter-ranking:focus-visible{outline:2px solid var(--v2-cyan);outline-offset:-2px}
 #v2Sky .v2-chapter-line{display:grid;grid-template-columns:2.1rem minmax(0,1fr) 1.6rem;align-items:center;gap:0 10px;width:100%;min-height:52px;margin:0;padding:6px 10px 6px 6px;border:1px solid var(--v2-line);border-radius:12px;background:#0f1b33;color:var(--v2-ink);font:inherit;text-align:left}
 #v2Sky button.v2-chapter-line{cursor:pointer}
 #v2Sky .v2-chapter-row[data-state="locked"][data-open="true"] > .v2-chapter-line{border-color:var(--v2-line);background:#0c1528}

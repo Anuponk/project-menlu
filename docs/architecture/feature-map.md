@@ -38,7 +38,8 @@ journey keeps catalogue/keyboard order. In Mon ciel V2 (#1238), the single
 « À compléter » button hides mastered constellations and mastered quests. The quest
 list and Next Quest share `celestial-progress.js::questNeedsCompletion`. V2 notifications (`social-notifications.js`, `dismissible`) leave the
 active list when opened or swiped, without acting on their object; the bell counts
-the active ones and turns neutral at zero. Social groups its entries under headings. Mon espace uses five exclusive sections
+the active ones and turns neutral at zero; #1416 keeps the ones that left it under a folded
+« Déjà lues (n) » (`recordHistory`, `readHistory`; device only, 30 days, 50 entries, forgotten on sign-out). Social groups its entries under headings. Mon espace uses five exclusive sections
 in `v2-shell.js`; its support row and the header shortcut open the same feedback form. The V2 game screen (`ui/v2-play.js`,
 #1081 PR 3) adds a quest line constellation / quest · Pause, labels the
 official clock and Guardians, adds « Règles » beside Contrôle guidé and moves the
@@ -401,8 +402,8 @@ two views of Mon ciel (`data-view`: `sky`, one adventure under its « ‹ Chapit
 `chapters`, « Chapitres et aventures ») and the pure models `sharePercent`, `progressShares` (#1329:
 « Terminé » and « Maîtrisé » of a chapter line or an adventure card, and the three parts of their
 single bar, drawn by `progressMeter`), `adventureCardPlace`,
-`questMark` and the two counters; `ui/group-ranking.js` reads the constellation or the adventure
-perimeter of the same bounded ranking; `ui/mastery-attempt.js` (`masteryAttemptSummary`,
+`questMark` and the two counters; `ui/group-ranking.js` reads the constellation, the adventure or (#1417, « 3e · Classement » under a
+started chapter line, `v2-chapter-ranking`) the chapter perimeter of the same bounded ranking; `ui/mastery-attempt.js` (`masteryAttemptSummary`,
 `masteryAttemptLine`, `masteryAttemptNote`, `masteryConditionLabel`) reads the attempt that just
 ended from `campaign/performance.js` for the victory line and the « Conditions de maîtrise » dialog
 of `game-screen.js`. No writer, no table, no rule.
@@ -590,7 +591,7 @@ l’éligibilité Play au démarrage à froid avant la TWA. La politique
 `src/android-update-policy.json` fixe le minimum Android indépendamment du
 service worker. Voir [publication Android](../../android/PLAY.md#mises-à-jour-natives-android-845).
 
-Assistance loop (chantier E #959/#960/#1020): `ui/beta-feedback.js` (single report entry, required minimal diagnostic for bugs, optional complete copy), `ui/report-snapshot.js` (moment snapshot, memory only), `ui/my-reports.js` (« Mes signalements »), `ui/feedback-inbox.js` (admin inbox), migration `20261126200000`. Player health (#708): `ui/player-health.js` + `ui/cockpit-sessions.js::renderPlayerDirectory` (dense table). Native version (#848): `persistence/native-version.js`, Android `NativeVersion.java`. Rankings (#974): `ui/group-ranking.js`, migration `20261126200100`, `scripts/ranking-groups-fixtures.mjs`. Daily quest banner (#1049): `game-screen.js::renderDailyQuestBanner`. See [ASSISTANCE_CHANTIER_E](../ASSISTANCE_CHANTIER_E.md), [HIGHSCORE_ROLLOUT](../HIGHSCORE_ROLLOUT.md#classements-constellation-et-aventure-974) and [DAILY_CHALLENGE](../DAILY_CHALLENGE.md).
+Assistance loop (chantier E #959/#960/#1020): `ui/beta-feedback.js` (single report entry, required minimal diagnostic for bugs, optional complete copy), `ui/report-snapshot.js` (moment snapshot, memory only), `ui/my-reports.js` (« Mes signalements »; #1415: its summary, which also gives `latest_answer_at` (migration `20261222210000`), feeds a `report-reply` bell notification through `onSummary` → `social-notifications.js::recompute`, no extra read; the dot on the account button is removed), `ui/feedback-inbox.js` (admin inbox), migration `20261126200000`. Player health (#708): `ui/player-health.js` + `ui/cockpit-sessions.js::renderPlayerDirectory` (dense table). Native version (#848): `persistence/native-version.js`, Android `NativeVersion.java`. Rankings (#974): `ui/group-ranking.js`, migration `20261126200100`, `scripts/ranking-groups-fixtures.mjs`. Daily quest banner (#1049): `game-screen.js::renderDailyQuestBanner`. See [ASSISTANCE_CHANTIER_E](../ASSISTANCE_CHANTIER_E.md), [HIGHSCORE_ROLLOUT](../HIGHSCORE_ROLLOUT.md#classements-constellation-et-aventure-974) and [DAILY_CHALLENGE](../DAILY_CHALLENGE.md).
 
 LUMEN Premium (#1030): `campaign/premium-quota.js` owns the daily quota rules and the per-owner local ledger; `persistence/commerce.js` the cached switches, Premium state and batched `lumen_quota_sync`; `game-screen.js::ensureAttemptStarted` is the only gate (first gesture of a new attempt identity). `adventure-offer.js` shows the single Premium offer behind `shop_premium`. Server: `20261127200000_premium_foundation_1030.sql`. All off by default. See [PREMIUM_1030](../PREMIUM_1030.md).
 

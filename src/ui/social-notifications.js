@@ -9,6 +9,8 @@
 
 export const SOCIAL_NOTIFICATIONS_KEY='lumenSocialNotificationsV1';
 export const ACCEPTED_TTL_MS=30*24*3600*1000;
+// #1416: notifications already read stay reachable on this device, per account.
+export const HISTORY_TTL_MS=30*24*3600*1000,HISTORY_MAX=50;
 const norm=value=>String(value??'').trim().toLowerCase();
 
 export function emptyNotificationState(){return {version:1,baseline:false,outgoing:[],accepted:[],seen:[]}}
@@ -24,7 +26,8 @@ export function readNotificationState(storage,owner){
    accepted:list(raw.accepted,x=>x&&typeof x.nickname==='string'&&Number.isFinite(x.at)).slice(0,100),
    seen:list(raw.seen,x=>typeof x==='string').slice(0,500),
    // #1101 (V2 only): notifications set aside from the active list; absent for V1 users.
-   ...(Array.isArray(raw.dismissed)?{dismissed:list(raw.dismissed,x=>typeof x==='string').slice(-500)}:{})};
+   ...(Array.isArray(raw.dismissed)?{dismissed:list(raw.dismissed,x=>typeof x==='string').slice(-500)}:{}),
+   ...(Array.isArray(raw.history)?{history:list(raw.history,x=>x&&typeof x.id==='string'&&typeof x.text==='string'&&typeof x.kind==='string'&&Number.isFinite(x.read)).slice(0,HISTORY_MAX)}:{})};
  }catch{return emptyNotificationState()}
 }
 export function writeNotificationState(storage,owner,state){
@@ -48,7 +51,7 @@ export function trackFriendships(state,friends=[],now=Date.now()){
 }
 
 // Pure: the notification list, newest first, deduplicated by id.
-export function deriveSocialEvents({friends=[],received=[],sent=[],accepted=[],podium=[],adventureName=()=>null,questLabel=row=>'',t=key=>key,now=Date.now()}={}){
+export function deriveSocialEvents({friends=[],received=[],sent=[],accepted=[],podium=[],reportReply=null,adventureName=()=>null,questLabel=row=>'',t=key=>key,now=Date.now()}={}){
  const events=[];
  for(const f of friends)if(f?.state==='incoming')events.push({
   id:'friend-request:'+norm(f.nickname)+':'+(f.since||''),kind:'friend-request',actionable:true,at:Date.parse(f.since)||0,
@@ -77,13 +80,18 @@ export function deriveSocialEvents({friends=[],received=[],sent=[],accepted=[],p
   events.push({id:'adventure-podium:'+event.id,kind:'adventure-podium',actionable:false,at,
    text,target:{type:'adventure-podium',id:event.adventureId}});
  }
+ // #1415: answers to the player's reports; the date of the latest one names the event,
+ // so a later answer is a new notification even after this one was read.
+ if(reportReply&&Number(reportReply.unread)>0&&Number.isFinite(Date.parse(reportReply.latestAt)))events.push({
+  id:'report-reply:'+reportReply.latestAt,kind:'report-reply',actionable:false,at:Date.parse(reportReply.latestAt),
+  text:t('social.event.reportReply',{count:Number(reportReply.unread)}),target:{type:'my-reports'}});
  return [...new Map(events.map(e=>[e.id,e])).values()].sort((x,y)=>y.at-x.at||x.id.localeCompare(y.id));
 }
 
 // Extra badge units: acceptances not seen yet (everything else is #35's).
 export function unseenAcceptedCount(events,seen=[]){
  const read=new Set(seen);
- return events.filter(e=>(e.kind==='friend-accepted'||e.kind==='adventure-podium')&&!read.has(e.id)).length;
+ return events.filter(e=>(e.kind==='friend-accepted'||e.kind==='adventure-podium'||e.kind==='report-reply')&&!read.has(e.id)).length;
 }
 // Mark the given events read; forget ids that no longer exist (bounded store).
 export function markSeen(state,events,ids=events.map(e=>e.id)){
@@ -97,6 +105,28 @@ export function dismissNotification(state,events,id){
  const live=new Set(events.map(e=>e.id));
  return {...state,dismissed:[...new Set([...(state.dismissed||[]).filter(x=>live.has(x)),id])].slice(-500)};
 }
+// #1416: the copy kept once a notification leaves the active list (opened or set aside):
+// newest read first, 30 days, 50 entries, the same id only once.
+export function recordHistory(state,event,now=Date.now()){
+ if(!event?.id)return state;
+ const entry={id:event.id,kind:event.kind,text:event.text,at:Number(event.at)||0,read:now,...(event.target?{target:event.target}:{})};
+ return {...state,history:pruneHistory([entry,...(state.history||[]).filter(h=>h.id!==event.id)],now)};
+}
+export function pruneHistory(history=[],now=Date.now()){
+ return history.filter(h=>now-h.read<HISTORY_TTL_MS).slice(0,HISTORY_MAX);
+}
+// What « Déjà lues » shows: kept entries, minus any that is active again.
+export function readHistory(state,events=[],now=Date.now()){
+ const active=new Set(activeNotifications(events,state.dismissed).map(e=>e.id));
+ return pruneHistory(state.history,now).filter(h=>!active.has(h.id));
+}
+// #1416: a sign-out forgets the history of that account on this device.
+export function forgetNotificationHistory(storage,owner){
+ if(!owner)return;
+ const state=readNotificationState(storage,owner);
+ if(!state.history)return;
+ const {history,...rest}=state;writeNotificationState(storage,owner,rest);
+}
 export function activeNotifications(events,dismissed=[]){
  const aside=new Set(dismissed);
  return events.filter(e=>!aside.has(e.id));
@@ -105,6 +135,7 @@ export function activeNotifications(events,dismissed=[]){
 export const DISMISS_SWIPE_MIN=64;
 export function isDismissSwipe(dx,dy){return Math.abs(dx)>=DISMISS_SWIPE_MIN&&Math.abs(dx)>1.5*Math.abs(dy)}
 
+const KIND_ICONS={'friend-request':'👥','challenge-received':'⚔','challenge-result':'🏁','friend-accepted':'🤝','adventure-podium':'🏅','report-reply':'✉'};
 export function relativeTime(at,now=Date.now(),t=key=>key){
  if(!at)return '';
  const minutes=Math.max(0,Math.floor((now-at)/60000));
@@ -117,14 +148,14 @@ export function relativeTime(at,now=Date.now(),t=key=>key){
 // Screen controller: fetches through the existing clients, renders the panel
 // list, keeps the read state and refreshes on reconnection. Never shows a toast.
 export function createSocialNotifications({doc=globalThis.document,t=key=>key,storage=globalThis.localStorage,getOwner=()=>null,
- fetchFriends,fetchInbox,fetchSent,fetchPodium=async()=>[],adventureName=()=>null,questLabel=()=>'',open=()=>{},onChange=()=>{},now=()=>Date.now(),minInterval=30000,dismissible=()=>false}={}){
- let events=[],status='idle',lastFetch=0,pending=null,owner=null,highlight=new Set();
+ fetchFriends,fetchInbox,fetchSent,fetchPodium=async()=>[],reportReply=()=>null,adventureName=()=>null,questLabel=()=>'',open=()=>{},onChange=()=>{},now=()=>Date.now(),minInterval=30000,dismissible=()=>false}={}){
+ let events=[],status='idle',lastFetch=0,pending=null,owner=null,highlight=new Set(),inputs=null,historyOpen=false;
  const state=()=>readNotificationState(storage,owner);
  async function refresh({force=false}={}){
   // #1101: a reload starts before the session is known; the first read for an account
   // (or another account) is never skipped by the interval, nor shows another owner's list.
   const next=getOwner(),changed=next!==owner;owner=next;
-  if(changed){events=[];highlight=new Set();status='idle'}
+  if(changed){events=[];highlight=new Set();status='idle';inputs=null;historyOpen=false}
   if(!owner){events=[];highlight=new Set();status='guest';onChange();return events}
   if(pending)return pending;
   if(!force&&!changed&&now()-lastFetch<minInterval)return events;
@@ -134,7 +165,8 @@ export function createSocialNotifications({doc=globalThis.document,t=key=>key,st
     const [friends,inbox,sent,podium]=await Promise.all([fetchFriends(),fetchInbox(),fetchSent(),fetchPodium({force}).catch(()=>[])]);
     if(getOwner()!==requestedOwner||owner!==requestedOwner)return events;
     const next=trackFriendships(state(),friends||[],now());
-    events=deriveSocialEvents({friends:friends||[],received:inbox?.received||[],sent:sent||[],accepted:next.accepted,podium,adventureName,questLabel,t,now:now()});
+    inputs={owner,friends:friends||[],received:inbox?.received||[],sent:sent||[],podium};
+    events=deriveSocialEvents({...inputs,accepted:next.accepted,reportReply:reportReply(),adventureName,questLabel,t,now:now()});
     const kept=markSeen(next,events,[]);
     if(Array.isArray(kept.dismissed)){const live=new Set(events.map(e=>e.id));kept.dismissed=kept.dismissed.filter(id=>live.has(id))}
     writeNotificationState(storage,owner,kept);
@@ -155,7 +187,7 @@ export function createSocialNotifications({doc=globalThis.document,t=key=>key,st
    b.dataset.notificationId=event.id;b.dataset.kind=event.kind;b.setAttribute('role','listitem');
    const fresh=!read.has(event.id)||highlight.has(event.id);if(fresh)b.classList.add('unread');
    const icon=doc.createElement('span');icon.className='social-hub-icon';icon.setAttribute('aria-hidden','true');
-   icon.textContent={'friend-request':'👥','challenge-received':'⚔','challenge-result':'🏁','friend-accepted':'🤝','adventure-podium':'🏅'}[event.kind]||'✦';
+   icon.textContent=KIND_ICONS[event.kind]||'✦';
    const label=doc.createElement('span');label.className='social-hub-label';
    const strong=doc.createElement('strong');strong.textContent=event.text;
    const small=doc.createElement('small');small.textContent=[event.actionable?t('social.toDo'):null,relativeTime(event.at,stamp,t)].filter(Boolean).join(' · ');
@@ -176,12 +208,41 @@ export function createSocialNotifications({doc=globalThis.document,t=key=>key,st
    }else b.addEventListener('click',()=>open(event));
    return b;
   }));
+  if(aside)list.append(...historyRows(current,stamp));
   if(empty)empty.hidden=!!shown.length||status==='guest'||status==='error';
+  // #1416: the empty message is about the active list; the history stays reachable.
   if(error){error.hidden=!(status==='error'||status==='stale');error.textContent=t(status==='stale'?'social.stale':'social.error')}
  }
  // Opening the list reads it; opening « Mes amis » reads acceptances too.
  // Unread items stay highlighted during the current viewing, then read.
- function dismiss(id){if(!owner||!events.some(e=>e.id===id))return;writeNotificationState(storage,owner,dismissNotification(state(),events,id));onChange()}
+ function dismiss(id){const event=events.find(e=>e.id===id);if(!owner||!event)return;writeNotificationState(storage,owner,recordHistory(dismissNotification(state(),events,id),event,now()));onChange()}
+ // #1416 (V2): « Déjà lues (n) », folded by default, under the active notifications. An
+ // entry opens what it pointed to; it is never dismissed again nor counted on the bell.
+ function historyRows(current,stamp){
+  const kept=readHistory(current,events,stamp);
+  if(!kept.length)return [];
+  const row=doc.createElement('div');row.className='social-history-row';row.setAttribute('role','listitem');
+  const toggle=doc.createElement('button');toggle.type='button';toggle.className='social-history-toggle';
+  toggle.textContent=t('social.history',{count:kept.length});
+  toggle.setAttribute('aria-expanded',String(historyOpen));
+  const panel=doc.createElement('div');panel.className='social-history';panel.id='socialNotificationsHistory';panel.setAttribute('role','list');panel.hidden=!historyOpen;
+  toggle.setAttribute('aria-controls',panel.id);
+  toggle.addEventListener('click',()=>{historyOpen=!historyOpen;toggle.setAttribute('aria-expanded',String(historyOpen));panel.hidden=!historyOpen});
+  panel.append(...kept.map(entry=>{
+   const b=doc.createElement('button');b.type='button';b.classList.add('social-hub-item','social-history-item');
+   b.dataset.historyId=entry.id;b.dataset.kind=entry.kind;b.setAttribute('role','listitem');
+   const icon=doc.createElement('span');icon.className='social-hub-icon';icon.setAttribute('aria-hidden','true');
+   icon.textContent=KIND_ICONS[entry.kind]||'✦';
+   const label=doc.createElement('span');label.className='social-hub-label';
+   const strong=doc.createElement('strong');strong.textContent=entry.text;
+   const small=doc.createElement('small');small.textContent=relativeTime(entry.at,stamp,t);
+   label.append(strong,small);b.append(icon,label);
+   b.addEventListener('click',()=>open({...entry,fromHistory:true}));
+   return b;
+  }));
+  row.append(toggle,panel);
+  return [row];
+ }
  function activeCount(){return owner&&owner===getOwner()?activeNotifications(events,state().dismissed).length:0}
  function attachDismissSwipe(row,id){
   let start=null,swiped=false;
@@ -201,5 +262,11 @@ export function createSocialNotifications({doc=globalThis.document,t=key=>key,st
  function markKindSeen(kind){if(!owner)return;writeNotificationState(storage,owner,markSeen(state(),events,events.filter(e=>e.kind===kind).map(e=>e.id)));onChange()}
  // #1101: called by the V2 bell: picks up a session that became known after boot.
  function syncOwner(){if(getOwner()!==owner)void refresh()}
- return {refresh,extraCount,render,markAllSeen,markKindSeen,dismiss,activeCount,syncOwner,events:()=>events,status:()=>status};
+ // #1415: derive again from the last reads and what the page already knows, no network.
+ function recompute(){
+  if(!owner||owner!==getOwner()||!inputs||inputs.owner!==owner)return events;
+  events=deriveSocialEvents({...inputs,accepted:state().accepted,reportReply:reportReply(),adventureName,questLabel,t,now:now()});
+  onChange();return events;
+ }
+ return {recompute,refresh,extraCount,render,markAllSeen,markKindSeen,dismiss,activeCount,syncOwner,events:()=>events,status:()=>status};
 }

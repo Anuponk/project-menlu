@@ -123,6 +123,7 @@ export default Object.freeze({
   'v2.mapFiltered': "Masquée par le filtre « À maîtriser »",
   'v2.ranking': "Classement",
   'v2.adventureRankingOf': "Classement de l’aventure {name}",
+  'v2.chapterRankingOf': "Classement du chapitre {name}",
   'v2.constellationRankingOf': "Classement de la constellation {name}",
   'v2.questResume': "Reprendre",
   'v2.questToResume': "Tentative à reprendre",
