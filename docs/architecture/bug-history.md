@@ -543,3 +543,16 @@ qui n'économise que l'envoi. Correctif : l'empreinte d'un profil confirmé est 
 mémoire ; la version partielle n'est envoyée que lorsque cette empreinte est connue ;
 sinon, envoi complet puis calcul de l'empreinte quand l'appareil est libre. Résultat :
 82 à 86 ms. Leçon : mesurer le chemin complet côté client avant de vanter un gain réseau.
+
+### #1428 · Légende de Mon ciel en français dans la passe espagnole du test (22/12/2026)
+`v2-sky-browser-tests.mjs` (#1329) échouait parfois : la passe es voyait « Terminé /
+Maîtrisé ». Ce n'était pas un défaut de l'application. Reproduit localement (1 passe sur
+48 en alternant fr, en et es) : sur la page fautive, `lumen.locale` était absent alors que
+le drapeau `grandChienFixture` du fixture était déjà présent. La page précédente écrit
+encore dans le `sessionStorage` de l'onglet après que le test l'a vidé, et le fixture
+`masteryFixture` ne s'initialisait qu'en l'absence de ce drapeau : la langue demandée
+n'était donc jamais posée. Correctif (dans le test seulement) : l'initialisation est
+liée à ses paramètres (`lumenFixtureSeed`), et un fixture aux paramètres différents
+repart d'un onglet propre. Les rechargements d'un même fixture gardent leur état.
+Résultat : 132 passes consécutives sans échec. Leçon : un fixture qui s'initialise sur
+un drapeau de l'onglet doit porter ses paramètres, pas seulement sa présence.
