@@ -1245,3 +1245,11 @@ jobs:
             -f supabase/migrations/20261222210000_report_reply_bell_1415.sql \
             -c "alter default privileges in schema public revoke execute on functions from anon,authenticated" \
             -f scripts/fixtures/report-reply-bell-1415.sql
+      - name: Verify podium moves up and down on adventures and chapters (#1413)
+        env:
+          PGPASSWORD: isolated-test-only
+        run: |
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 \
+            -f supabase/migrations/20261222230000_podium_moves_1413.sql \
+            -f supabase/migrations/20261222230000_podium_moves_1413.sql \
+            -f scripts/fixtures/podium-moves-1413.sql

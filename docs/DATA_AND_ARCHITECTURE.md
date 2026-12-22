@@ -3478,6 +3478,19 @@ Their failure must not undo the victory; the same authoritative rank and
 tie behavior is preserved. No new queue calls, retries, or phone subscription
 are added to the victory client. See [the product contract](HIGHSCORE_ROLLOUT.md#alerte-de-recul-depuis-le-podium-dune-aventure-1388).
 
+#1413 (migration `20261222230000_podium_moves_1413.sql`) widens the alert to every podium
+move, up and down, on the adventure and on its chapter (#1417): entering, moving up,
+taking first place, moving down, leaving. Owner decisions: always in the bell, the
+player who has just played included; no push; ties share a place; the #1388 switch
+covers both scopes. The chapter podium before the command is captured at the same
+moment as the adventure baseline (`lumen.podium_chapter_before`, one bounded read of the
+chapter's top three, `podium_board`), and `podium_record_moves` compares both with the
+podium after. Moves go to `lumen_commands.podium_moves` (owner only, 30 days, last 20,
+erased with the account); #1388 alerts stay readable until they expire.
+`lumen_adventure_podium_v1` returns both, with `scope`, `oldPlace` and `newPlace` (null
+outside the podium). The bell shows a green ▲ « Progression » or red ▼ « Recul », the
+time, and marks the older move of one ranking « plus à jour ».
+
 Since migration `20261222120000`, the bell alert is on by default for every Lumen
 account. `adventure_podium_preferences.enabled` is the account's server-owned
 choice: a missing row means on, and only a player's own change writes a row. A
