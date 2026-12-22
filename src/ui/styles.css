@@ -2461,6 +2461,10 @@ html[data-ux="v2"] .v2-bell:not(.is-active)>span:first-child{filter:grayscale(1)
 html[data-ux="v2"] .social-notification{transition:transform .15s ease}
 /* #1101: accessible equivalent of the swipe, beside each active notification. */
 html[data-ux="v2"] .social-notification-row{display:flex;align-items:stretch;gap:6px}
+/* #1413: up (green) or down (red) on a podium. */
+.social-podium-move{flex:none;align-self:center;margin-right:4px;font-size:.8rem;line-height:1}
+.social-podium-move[data-move="up"]{color:#46d18a}
+.social-podium-move[data-move="down"]{color:#ff6b6b}
 /* #1416: « Déjà lues (n) », folded under the active notifications, quieter rows. */
 html[data-ux="v2"] .social-history-row{display:grid;gap:6px;margin-top:6px}
 html[data-ux="v2"] .social-history-toggle{justify-self:start;min-height:44px;padding:0 12px;border:0;border-radius:12px;background:transparent;color:#bfe9f5;font:inherit;font-weight:700}

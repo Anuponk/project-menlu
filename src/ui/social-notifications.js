@@ -51,7 +51,7 @@ export function trackFriendships(state,friends=[],now=Date.now()){
 }
 
 // Pure: the notification list, newest first, deduplicated by id.
-export function deriveSocialEvents({friends=[],received=[],sent=[],accepted=[],podium=[],reportReply=null,adventureName=()=>null,questLabel=row=>'',t=key=>key,now=Date.now()}={}){
+export function deriveSocialEvents({friends=[],received=[],sent=[],accepted=[],podium=[],reportReply=null,adventureName=()=>null,chapterName=()=>null,questLabel=row=>'',t=key=>key,now=Date.now()}={}){
  const events=[];
  for(const f of friends)if(f?.state==='incoming')events.push({
   id:'friend-request:'+norm(f.nickname)+':'+(f.since||''),kind:'friend-request',actionable:true,at:Date.parse(f.since)||0,
@@ -72,20 +72,44 @@ export function deriveSocialEvents({friends=[],received=[],sent=[],accepted=[],p
  for(const a of accepted)if(now-a.at<ACCEPTED_TTL_MS)events.push({
   id:'friend-accepted:'+norm(a.nickname)+':'+a.at,kind:'friend-accepted',actionable:false,at:a.at,
   text:t('social.event.accepted',{name:a.nickname}),target:{type:'friends'}});
+ const podiumEvents=[];
  for(const event of podium){
-  if(typeof event?.id!=='string'||!/^\d+$/.test(event.id))continue;
-  const name=adventureName(event.adventureId),at=Date.parse(event.at);
-  if(!name||!Number.isFinite(at)||![null,2,3].includes(event.newPlace))continue;
-  const text=event.newPlace===null?t('social.event.podiumExit',{name}):t('social.event.podiumDrop',{name,rank:event.newPlace});
-  events.push({id:'adventure-podium:'+event.id,kind:'adventure-podium',actionable:false,at,
-   text,target:{type:'adventure-podium',id:event.adventureId}});
+  const move=podiumMove(event);if(!move)continue;
+  const name=move.scope==='chapter'?chapterName(move.group):adventureName(move.group),at=Date.parse(event.at);
+  if(!name||!Number.isFinite(at))continue;
+  // #1413: the arrow says up or down; the text names the place reached.
+  const rank=move.next,key=move.direction==='up'
+   ?(rank===1?'social.event.podiumFirst':move.previous===4?'social.event.podiumEnter':'social.event.podiumUp')
+   :(rank===4?'social.event.podiumExit':'social.event.podiumDrop');
+  podiumEvents.push({id:'adventure-podium:'+event.id,kind:'adventure-podium',actionable:false,at,move:move.direction,
+   text:t(key,{name,rank}),group:move.scope+':'+move.group,
+   target:{type:move.scope==='chapter'?'chapter-podium':'adventure-podium',id:move.group}});
  }
+ // #1413: only the newest move of one ranking is current; the older ones say so.
+ const newest=new Map();
+ for(const e of podiumEvents)if(!newest.has(e.group)||newest.get(e.group).at<e.at)newest.set(e.group,e);
+ for(const e of podiumEvents){if(newest.get(e.group)!==e)e.stale=true;delete e.group;events.push(e)}
  // #1415: answers to the player's reports; the date of the latest one names the event,
  // so a later answer is a new notification even after this one was read.
  if(reportReply&&Number(reportReply.unread)>0&&Number.isFinite(Date.parse(reportReply.latestAt)))events.push({
   id:'report-reply:'+reportReply.latestAt,kind:'report-reply',actionable:false,at:Date.parse(reportReply.latestAt),
   text:t('social.event.reportReply',{count:Number(reportReply.unread)}),target:{type:'my-reports'}});
  return [...new Map(events.map(e=>[e.id,e])).values()].sort((x,y)=>y.at-x.at||x.id.localeCompare(y.id));
+}
+
+// #1413: one podium event of the server, read defensively. A #1388 alert (no oldPlace)
+// is always a move down; 4 stands for « outside the podium ».
+export function podiumMove(event){
+ if(typeof event?.id!=='string'||!/^m?\d+$/.test(event.id))return null;
+ const scope=event.scope==='chapter'?'chapter':'adventure',group=scope==='chapter'?event.chapterId:event.adventureId;
+ if(typeof group!=='string'||!group)return null;
+ const place=value=>value===null?4:[1,2,3].includes(value)?value:0;
+ const next=place(event.newPlace??null);
+ if(!next)return null;
+ if(!Object.hasOwn(event,'oldPlace'))return next===1?null:{scope,group,previous:null,next,direction:'down'};
+ const previous=place(event.oldPlace??null);
+ if(!previous||previous===next)return null;
+ return {scope,group,previous,next,direction:next<previous?'up':'down'};
 }
 
 // Extra badge units: acceptances not seen yet (everything else is #35's).
@@ -109,7 +133,7 @@ export function dismissNotification(state,events,id){
 // newest read first, 30 days, 50 entries, the same id only once.
 export function recordHistory(state,event,now=Date.now()){
  if(!event?.id)return state;
- const entry={id:event.id,kind:event.kind,text:event.text,at:Number(event.at)||0,read:now,...(event.target?{target:event.target}:{})};
+ const entry={id:event.id,kind:event.kind,text:event.text,at:Number(event.at)||0,read:now,...(event.target?{target:event.target}:{}),...(event.move==='up'||event.move==='down'?{move:event.move}:{})};
  return {...state,history:pruneHistory([entry,...(state.history||[]).filter(h=>h.id!==event.id)],now)};
 }
 export function pruneHistory(history=[],now=Date.now()){
@@ -148,7 +172,7 @@ export function relativeTime(at,now=Date.now(),t=key=>key){
 // Screen controller: fetches through the existing clients, renders the panel
 // list, keeps the read state and refreshes on reconnection. Never shows a toast.
 export function createSocialNotifications({doc=globalThis.document,t=key=>key,storage=globalThis.localStorage,getOwner=()=>null,
- fetchFriends,fetchInbox,fetchSent,fetchPodium=async()=>[],reportReply=()=>null,adventureName=()=>null,questLabel=()=>'',open=()=>{},onChange=()=>{},now=()=>Date.now(),minInterval=30000,dismissible=()=>false}={}){
+ fetchFriends,fetchInbox,fetchSent,fetchPodium=async()=>[],reportReply=()=>null,adventureName=()=>null,chapterName=()=>null,questLabel=()=>'',open=()=>{},onChange=()=>{},now=()=>Date.now(),minInterval=30000,dismissible=()=>false}={}){
  let events=[],status='idle',lastFetch=0,pending=null,owner=null,highlight=new Set(),inputs=null,historyOpen=false;
  const state=()=>readNotificationState(storage,owner);
  async function refresh({force=false}={}){
@@ -166,7 +190,7 @@ export function createSocialNotifications({doc=globalThis.document,t=key=>key,st
     if(getOwner()!==requestedOwner||owner!==requestedOwner)return events;
     const next=trackFriendships(state(),friends||[],now());
     inputs={owner,friends:friends||[],received:inbox?.received||[],sent:sent||[],podium};
-    events=deriveSocialEvents({...inputs,accepted:next.accepted,reportReply:reportReply(),adventureName,questLabel,t,now:now()});
+    events=deriveSocialEvents({...inputs,accepted:next.accepted,reportReply:reportReply(),adventureName,chapterName,questLabel,t,now:now()});
     const kept=markSeen(next,events,[]);
     if(Array.isArray(kept.dismissed)){const live=new Set(events.map(e=>e.id));kept.dismissed=kept.dismissed.filter(id=>live.has(id))}
     writeNotificationState(storage,owner,kept);
@@ -190,8 +214,12 @@ export function createSocialNotifications({doc=globalThis.document,t=key=>key,st
    icon.textContent=KIND_ICONS[event.kind]||'✦';
    const label=doc.createElement('span');label.className='social-hub-label';
    const strong=doc.createElement('strong');strong.textContent=event.text;
-   const small=doc.createElement('small');small.textContent=[event.actionable?t('social.toDo'):null,relativeTime(event.at,stamp,t)].filter(Boolean).join(' · ');
+   const small=doc.createElement('small');small.textContent=[event.actionable?t('social.toDo'):null,relativeTime(event.at,stamp,t),event.stale?t('social.podiumStale'):null].filter(Boolean).join(' · ');
    label.append(strong,small);b.append(icon,label);
+   // #1413: green up arrow or red down arrow, named for screen readers.
+   if(event.move){const arrow=doc.createElement('span');arrow.className='social-podium-move';arrow.dataset.move=event.move;
+    arrow.textContent=event.move==='up'?'▲':'▼';arrow.setAttribute('role','img');
+    arrow.setAttribute('aria-label',t(event.move==='up'?'social.podiumUp':'social.podiumDown'));b.insertBefore(arrow,label)}
    if(fresh){const chip=doc.createElement('span');chip.className='social-new';chip.textContent=t('social.new');b.append(chip)}
    if(aside){
     // #1101 (V2): opening consults the notification and leaves the active list; a
@@ -237,6 +265,9 @@ export function createSocialNotifications({doc=globalThis.document,t=key=>key,st
    const strong=doc.createElement('strong');strong.textContent=entry.text;
    const small=doc.createElement('small');small.textContent=relativeTime(entry.at,stamp,t);
    label.append(strong,small);b.append(icon,label);
+   if(entry.move){const arrow=doc.createElement('span');arrow.className='social-podium-move';arrow.dataset.move=entry.move;
+    arrow.textContent=entry.move==='up'?'▲':'▼';arrow.setAttribute('role','img');
+    arrow.setAttribute('aria-label',t(entry.move==='up'?'social.podiumUp':'social.podiumDown'));b.insertBefore(arrow,label)}
    b.addEventListener('click',()=>open({...entry,fromHistory:true}));
    return b;
   }));
@@ -265,7 +296,7 @@ export function createSocialNotifications({doc=globalThis.document,t=key=>key,st
  // #1415: derive again from the last reads and what the page already knows, no network.
  function recompute(){
   if(!owner||owner!==getOwner()||!inputs||inputs.owner!==owner)return events;
-  events=deriveSocialEvents({...inputs,accepted:state().accepted,reportReply:reportReply(),adventureName,questLabel,t,now:now()});
+  events=deriveSocialEvents({...inputs,accepted:state().accepted,reportReply:reportReply(),adventureName,chapterName,questLabel,t,now:now()});
   onChange();return events;
  }
  return {recompute,refresh,extraCount,render,markAllSeen,markKindSeen,dismiss,activeCount,syncOwner,events:()=>events,status:()=>status};

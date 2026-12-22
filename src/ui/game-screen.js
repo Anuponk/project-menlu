@@ -101,7 +101,7 @@ import {CONTENT_CONSTELLATIONS,CONTENT_PACKS,EXPANSION_CONTENT,contentMapModel,h
 import {createSkyNavigation,skySelection} from "./sky-navigation.js";
 import {createV2Sky} from "./v2-sky.js";
 import {SKY_GUIDE_KEY,readSkyGuide,writeSkyGuide,skyGuideModel,renderSkyGuide} from "./v2-sky-guide.js";
-import {chapterTransitionDue,earnedChaptersMap,chapterSeenKey,chapterOfSky} from '../campaign/chapters.js';
+import {chapterTransitionDue,earnedChaptersMap,chapterSeenKey,chapterOfSky,chapterById} from '../campaign/chapters.js';
 import {chapterEnding,celestialEnding} from './chapter-ending.js';
 import {chapterIIPreviewMap} from '../campaign/chapter-ii-staging.js';
 import {createChapterCelebration} from './chapter-celebration.js';
@@ -8586,10 +8586,12 @@ const socialNotifications=createSocialNotifications({t,getOwner:()=>lumenUser?.i
  // #1415: the answer to a report, from the summary « Mes signalements » already reads.
  reportReply:()=>myReports?.summary()??null,
  adventureName:id=>{const pack=podiumAdventure(id);return pack?adventureDisplayName(pack,t):null},
+ // #1413: a chapter podium is named like its line of « Chapitres et aventures ».
+ chapterName:id=>{const chapter=chapterById(id);return chapter?t(chapter.titleKey):null},
  questLabel:row=>challengeQuestLabel(row),onChange:()=>{socialHub?.refresh();if(v2Shell.active())v2Shell.render()},
  // #1101: V2 only — consulted or swiped notifications leave the active list and the bell.
  dismissible:()=>v2Shell.active(),
- open:event=>{if(event.target.type==='challenge')location.href=socialChallengeUrl(event.target.id);else if(event.target.type==='my-challenges')openMyChallenges(event.target.id,{duel:true});else if(event.target.type==='adventure-podium'){const pack=podiumAdventure(event.target.id);if(pack)groupRanking?.open({adventureId:pack.id,adventureName:adventureDisplayName(pack,t)})}else if(event.target.type==='my-reports')myReports?.open({origin:document.getElementById('v2Bell')||document.getElementById('mobileAccount')});else document.getElementById("openFriends")?.click()}});
+ open:event=>{if(event.target.type==='challenge')location.href=socialChallengeUrl(event.target.id);else if(event.target.type==='my-challenges')openMyChallenges(event.target.id,{duel:true});else if(event.target.type==='adventure-podium'){const pack=podiumAdventure(event.target.id);if(pack)groupRanking?.open({adventureId:pack.id,adventureName:adventureDisplayName(pack,t)})}else if(event.target.type==='chapter-podium'){const chapter=chapterById(event.target.id);if(chapter)groupRanking?.open({chapterId:chapter.id,chapterName:t(chapter.titleKey)})}else if(event.target.type==='my-reports')myReports?.open({origin:document.getElementById('v2Bell')||document.getElementById('mobileAccount')});else document.getElementById("openFriends")?.click()}});
 socialHub=setupSocialHub({t,isSignedIn:()=>!!lumenUser,menuTitleKey:()=>'v2.navSocial',returnFocusFallback:()=>document.querySelector('#v2Nav [data-v2-tab="social"]'),onSignIn:()=>openAccountFrom('social','signup'),notifications:socialNotifications,onOpen:()=>{void refreshFriendsBadge();void loadMyChallenges();void circles?.refreshBadge()}});
 document.getElementById("openFriends")?.addEventListener("click",()=>socialNotifications.markKindSeen("friend-accepted"));
 // #929 (EPIC #928 V1): private circles behind « Mes cercles ». The server owns

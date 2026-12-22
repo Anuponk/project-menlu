@@ -18,6 +18,10 @@ const social = `(()=>{
    sent:[{challenge_id:'c-sent',unread_count:1,created_at:'2026-11-28T09:00:00Z',participants:[{name:'Cyr',status:'completed',completed_at:'2026-11-29T12:00:00Z'}]}]};
   window.__writes=[];
   if(localStorage.getItem('test:report')==='1')window.__social.report=true;
+  if(localStorage.getItem('test:podium')==='1'){window.__social.friends=[];window.__social.received=[];window.__social.sent=[];window.__social.podium=[
+   {id:'m11',scope:'chapter',chapterId:'chapter-01',at:new Date(Date.now()-60000).toISOString(),oldPlace:null,newPlace:2},
+   {id:'m10',scope:'adventure',adventureId:'base-real-sky',at:new Date(Date.now()-120000).toISOString(),oldPlace:2,newPlace:1},
+   {id:'m9',scope:'adventure',adventureId:'base-real-sky',at:new Date(Date.now()-600000).toISOString(),oldPlace:1,newPlace:2}]}
   const make=window.supabase.createClient;
   const mocked={createClient:(...args)=>{const client=make(...args),rpc=client.rpc;
    client.rpc=async(name,params)=>{
@@ -25,6 +29,8 @@ const social = `(()=>{
     if(name==='lumen_friend_list')return {data:window.__social.friends};
     if(name==='lumen_challenge_inbox')return {data:{received:window.__social.received,sent:[]}};
     if(name==='lumen_list_quest_challenges_v2')return {data:window.__social.sent};
+    // #1413: podium moves, when the test asks for them.
+    if(name==='lumen_adventure_podium_v1')return {data:{enabled:true,events:window.__social.podium||[]}};
     // #1415: « Mes signalements »: the summary names the latest unread answer.
     if(name==='lumen_my_feedback'){window.__reportReads=(window.__reportReads||0)+1;const r=!!window.__social.report;
      if(params?.p_summary)return {data:{unread:r?1:0,latest_answer_at:r?'2026-11-29T13:00:00Z':null,items:[]}};
@@ -165,6 +171,29 @@ try {
   await evaluate("document.getElementById('myReportsClose').click()");
   assert.equal((await bell()).lit, false, 'read: the bell is neutral again');
   results.push({ reportReply: true });
+  // #1413: podium moves on the adventure and the chapter, with their arrow, their time and
+  // the older one of the same ranking marked out of date; tapping opens that ranking.
+  await evaluate("localStorage.setItem('test:podium','1')");
+  await open({ keep: true });
+  await openBell();
+  const moves = await evaluate(`[...document.querySelectorAll('#socialNotificationsList [data-kind="adventure-podium"]')].map(b=>{const a=b.querySelector('.social-podium-move');
+    return [a?.dataset.move,a?.getAttribute('aria-label'),getComputedStyle(a).color,b.querySelector('strong').textContent,b.querySelector('small').textContent]})`);
+  assert.deepEqual(moves.map((m) => [m[0], m[1]]), [['up', 'Progression'], ['up', 'Progression'], ['down', 'Recul']], JSON.stringify(moves));
+  assert.match(moves[0][3], /^Tu entres sur le podium de .+ : place n°2$/);
+  assert.match(moves[1][3], /^Tu prends la 1re place de /);
+  assert.equal(moves[0][2], 'rgb(70, 209, 138)', 'green up');
+  assert.equal(moves[2][2], 'rgb(255, 107, 107)', 'red down');
+  assert.match(moves[2][4], /plus à jour$/, 'the older move of the adventure is out of date');
+  assert.doesNotMatch(moves[1][4], /plus à jour/);
+  await evaluate(`document.querySelector('#socialNotificationsList [data-notification-id="adventure-podium:m11"]').click()`);
+  await sleep(400);
+  assert.deepEqual(
+    await evaluate("({open:!document.getElementById('groupRankingModal').hidden,title:document.getElementById('groupRankingTitle').textContent})"),
+    { open: true, title: 'Classement du chapitre' },
+    'a chapter move opens the chapter ranking',
+  );
+  await evaluate("document.getElementById('groupRankingClose').click();localStorage.removeItem('test:podium')");
+  results.push({ podiumMoves: true });
   results.push({ several: true, tapConsults: true, swipeAside: true, verticalKept: true, accessibleAside: true, navigation: true, reload: true, zeroNeutral: true, newArrival: true, readHistory: true });
   assert.deepEqual(errors, []);
   if (process.argv[2]) fs.writeFileSync(process.argv[2], JSON.stringify({ results, physicalDevice: false }, null, 2));
