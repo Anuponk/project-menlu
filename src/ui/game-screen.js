@@ -86,7 +86,7 @@ import {createCloudPersistence} from "../persistence/cloud.js";
 import {guestAccountSeed,preserveGuestBeforeHydration,guestNeedsReconciliation,guestAcquisitionRecoveryEligible,guestSignupSeed} from '../persistence/guest-account.js';
 import {storageReport,archiveRecoveryBackups,maintainRecoveryBackups,measureLocalStorage} from '../persistence/storage-maintenance.js';
 import {reconcileDailyIntoCloudProfile} from "../persistence/daily-hydration.js";
-import {isNetworkFailure,isServerOutage,preserveRecoverySnapshot,CLOUD_PROFILE_FIELDS,backupAndVerifyProfile,backupIfUnchanged,archiveCanonicalStartMetadata,loadVerifiedProfile,confirmVerifiedProfile,restoreIntoEmptyGuestStorage,restoreRicherCloudProfile,reconcileCloudAchievementsDurably,achievementRecoveryDiagnostic,reconciliationFailureDiagnostic,hydrationFailureDiagnostic,cloudSafelyCoversLocal,sameCloudProfile,initializeCloudProfile,initializeCloudProfileFromHandoff,compareAndSwapCloudProfile,installCloudProfileLocally,reconcileDominantLocalProfile,reconcileCompatibleCloudProfiles,reconcilePlayerAcquisitions} from "../persistence/cloud-profile.js";
+import {isNetworkFailure,isServerOutage,cloneConfirmedProfile,preserveRecoverySnapshot,CLOUD_PROFILE_FIELDS,backupAndVerifyProfile,backupIfUnchanged,archiveCanonicalStartMetadata,loadVerifiedProfile,confirmVerifiedProfile,restoreIntoEmptyGuestStorage,restoreRicherCloudProfile,reconcileCloudAchievementsDurably,achievementRecoveryDiagnostic,reconciliationFailureDiagnostic,hydrationFailureDiagnostic,cloudSafelyCoversLocal,sameCloudProfile,initializeCloudProfile,initializeCloudProfileFromHandoff,compareAndSwapCloudProfile,installCloudProfileLocally,reconcileDominantLocalProfile,reconcileCompatibleCloudProfiles,reconcilePlayerAcquisitions} from "../persistence/cloud-profile.js";
 import {LUMEN_SUPABASE_URL,LUMEN_SUPABASE_KEY} from "../persistence/config.js";
 import {CAT,LEVELS} from "../campaign/catalogue.js";
 import {playableQuest,playableQuestCount} from "../campaign/playable-quests.js";
@@ -5633,7 +5633,7 @@ async function claimWalletDaily(date,index){
   const result=await submitWalletCommand(walletOutbox,client,ownerId,operationId,prior?.reward.request||request,{
    sessionValid:same,beforeAcknowledge:saved=>{
     if(!same()||!sameCloudProfile(before,lumenProgress))throw Error('Daily context changed');
-    lumenProgress=saved.profile;cloudProfileBaseline=structuredClone(saved.profile);
+    lumenProgress=saved.profile;cloudProfileBaseline=cloneConfirmedProfile(saved.profile);
     const ready=cloudProfileReady;cloudProfileReady=false;try{saveLumenProgress()}finally{cloudProfileReady=ready}
    }
   });
@@ -5870,7 +5870,7 @@ async function celebrateCanonicalSuccess(){
     recordCloudDiagnostic('canonical_attempt_receipt_recovered',{archivedCapture:true});
    }else{
    victoryStage='command';
-   committed=await commitCanonicalVictory(ownerClient,q.id,pending.reward,{operationId:pending.operationId,userId:ownerId,sessionValid:sameVictoryContext});
+   committed=await commitCanonicalVictory(ownerClient,q.id,pending.reward,{operationId:pending.operationId,userId:ownerId,sessionValid:sameVictoryContext,base:cloudProfileBaseline});
    if(!sameVictoryContext())return;
    if(!committed.profile?.canonicalQuestState?.[q.id]?.solved)throw Error("Victoire non confirmée par le cloud");
    // Remote victory was read back successfully. A local quota/storage error
@@ -5918,7 +5918,7 @@ async function celebrateCanonicalSuccess(){
  lumenProgress=committed.profile;pendingVictoryView=null;syncPresentation.acknowledged();syncPresentation.celebration(true);
  prepareCelestialVictory(celestialBefore,q,committed.newlyCompleted,reusedVictory||committed.alreadySaved);
  if(!qaActive&&lumenUser)void refreshCanonicalOutboxNotice(lumenUser.id);
- if(!qaActive&&lumenUser){cloudProfileBaseline=structuredClone(committed.profile)}
+ if(!qaActive&&lumenUser){cloudProfileBaseline=cloneConfirmedProfile(committed.profile)}
  if(guestVictory){noteGuestInviteMoment(q,committed.newlyCompleted);void recordGuestRankedVictory(q,attempt)}
  const previousCloudReady=cloudProfileReady;
  cloudProfileReady=false;try{saveLumenProgress()}catch(error){recordCloudDiagnostic("canonical_local_cache_pending",{reason:"storage"})}finally{cloudProfileReady=previousCloudReady}
@@ -6038,7 +6038,7 @@ async function captureLegacyCommandVictory(){
   // an older in-memory copy. Keep both the receipt and local evidence for review.
   victoryStage='projection';
   if(!sameCloudProfile(before,lumenProgress))throw Error('Local changes during command; reconciliation required');
-  lumenProgress=committed.profile;cloudProfileBaseline=structuredClone(committed.profile);cloudProfileFailure=null;cloudProfileDirty=false;
+  lumenProgress=committed.profile;cloudProfileBaseline=cloneConfirmedProfile(committed.profile);cloudProfileFailure=null;cloudProfileDirty=false;
   const ready=cloudProfileReady;cloudProfileReady=false;try{saveLumenProgress()}finally{cloudProfileReady=ready}
   try{await legacyVictoryOutbox.acknowledge(ownerId,quest.id,intent.reward,intent.operationId)}catch{recordCloudDiagnostic('legacy_outbox_cleanup_pending',{reason:'storage'})}
   if(!sameContext())return {handled:true};

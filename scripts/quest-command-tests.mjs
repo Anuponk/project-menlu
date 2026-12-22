@@ -127,3 +127,61 @@ test('#697: an explicitly missing combined endpoint falls back once to the two i
  const failing={rpc:async name=>name==='lumen_get_quest_command_verified'?{data:null,error:{code:'57014'},status:500}:Error('must not fall back')};
  await assert.rejects(loadCommittedQuestAttempt(failing,quest,'x',options),'A server failure never selects another read path');
 });
+
+// #1425: the light command answers with the receipt and the changed entries since the
+// base the device proved; nothing else is read when the rebuilt profile has exactly the
+// stored digest. Any doubt reads the receipt and the full profile as before.
+import {jsonbDigest} from '../src/persistence/jsonb-digest.js';
+function lightFixture({mode='ok'}={}){
+ const base={xp:42,shards:7,autonomousWins:2,solved:{},badges:{},canonicalQuestState:{}};
+ let profile=structuredClone(base),receipt=null,writes=0;const calls=[];
+ const client={rpc:async(name,args)=>{
+  calls.push([name,Object.hasOwn(args||{},'p_base_sha256')]);
+  if(name==='lumen_commit_quest_command'){
+   if(mode==='old-server'&&Object.hasOwn(args,'p_base_sha256'))return {data:null,error:{code:'PGRST202'},status:404};
+   const before=structuredClone(profile);
+   if(!receipt){const outcome=applyQuestVictory(profile,quest,args.p_facts);writes++;
+    receipt={request:{version:2,operationId:args.p_operation_id,questId:args.p_quest_id,facts:structuredClone(args.p_facts)},outcome,recordedAt:'2026-12-22T14:00:00Z'}}
+   if(mode==='error')return {error:{code:'57014'},status:500};
+   if(!Object.hasOwn(args,'p_base_sha256'))return {data:{profile:structuredClone(profile),...structuredClone(receipt)}};
+   const patch=[];
+   for(const key of new Set([...Object.keys(before),...Object.keys(profile)])){
+    const a=before[key],b=profile[key];if(JSON.stringify(a)===JSON.stringify(b))continue;
+    if(a&&b&&typeof a==='object'&&typeof b==='object'&&!Array.isArray(a)&&!Array.isArray(b)){
+     for(const sub of new Set([...Object.keys(a),...Object.keys(b)]))if(JSON.stringify(a[sub])!==JSON.stringify(b[sub]))
+      patch.push(b[sub]===undefined?{op:'remove',path:[key,sub]}:{op:'set',path:[key,sub],value:b[sub]});
+    }else patch.push(b===undefined?{op:'remove',path:[key]}:{op:'set',path:[key],value:b});
+   }
+   const sha=mode==='bad-digest'?'0'.repeat(64):await jsonbDigest(profile);
+   const proved=args.p_base_sha256===await jsonbDigest(before);
+   return {data:{version:2,...structuredClone(receipt),sha256:sha,patch:proved?patch:null}};
+  }
+  if(name==='lumen_get_quest_command_verified')return {data:{version:1,receipt:structuredClone(receipt),profile:receipt?structuredClone(profile):null}};
+  throw Error('Unexpected RPC '+name);
+ }};
+ return {client,calls,base,get profile(){return profile},get writes(){return writes}};
+}
+test('#1425: light command installs the rebuilt profile without any read',async()=>{
+ const f=lightFixture(),options={userId:'owner',base:f.base};
+ const result=await commitQuestCommand(f.client,quest,{facts},'light-1',options);
+ assert.deepEqual(f.calls,[['lumen_commit_quest_command',true]],'one call, no receipt or profile read');
+ assert.deepEqual(result.profile,f.profile);assert.equal(result.newlyCompleted,true);assert.equal(result.alreadySaved,false);
+ assert.equal(f.writes,1);
+});
+test('#1425: an unproved base, a wrong digest or an error read the receipt and the full profile',async()=>{
+ for(const [mode,base] of [['ok',{other:true,solved:{},badges:{}}],['bad-digest','same'],['error','same'],['ok',null]]){
+  const f=lightFixture({mode});
+  const result=await commitQuestCommand(f.client,quest,{facts},'light-'+mode,{userId:'owner',base:base==='same'?f.base:base});
+  assert.deepEqual(f.calls.map(c=>c[0]),['lumen_commit_quest_command','lumen_get_quest_command_verified'],mode);
+  assert.deepEqual(result.profile,f.profile,mode);assert.equal(f.writes,1,mode);
+ }
+});
+test('#1425: a server without the light overload keeps the four-argument command',async()=>{
+ const f=lightFixture({mode:'old-server'});
+ const first=await commitQuestCommand(f.client,quest,{facts},'light-old',{userId:'owner',base:f.base});
+ assert.deepEqual(f.calls,[['lumen_commit_quest_command',true],['lumen_commit_quest_command',false],['lumen_get_quest_command_verified',false]]);
+ assert.deepEqual(first.profile,f.profile);assert.equal(f.writes,1);
+ f.calls.length=0;
+ await commitQuestCommand(f.client,quest,{facts},'light-old',{userId:'owner',base:f.base});
+ assert.deepEqual(f.calls.map(c=>c[1]),[false,false],'not asked again on this client');
+});

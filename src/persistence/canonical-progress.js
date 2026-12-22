@@ -112,12 +112,13 @@ export async function commitCanonicalVictory(supabase,questId,reward,{maxAttempt
 // until the migration, allowlist and authenticated grants are verified.
 // Never fall back to legacy snapshot CAS after an ambiguous RPC error:
 // the RPC may have committed before its response was lost.
-export async function commitCanonicalVictoryViaLedger(supabase,questId,reward,{operationId,userId,sessionValid=()=>true}={}){
+export async function commitCanonicalVictoryViaLedger(supabase,questId,reward,{operationId,userId,sessionValid=()=>true,base=null}={}){
  if(!supabase||typeof supabase.rpc!=="function")throw Error("Cloud unavailable");
  const quest=canonicalQuestById(questId);
  if(!quest||quest.legacyIndex!==null)throw canonicalRecoveryFailure({code:'LUMEN_QUEST_UNAVAILABLE'});
  if(!sessionValid())throw Error('Canonical session changed');
- if(reward?.facts)return commitQuestCommand(supabase,quest,reward,operationId,{userId,sessionValid});
+ // #1425: the confirmed cloud copy this device holds lets the answer carry only the changes.
+ if(reward?.facts)return commitQuestCommand(supabase,quest,reward,operationId,{userId,sessionValid,base});
  if(operationId!==undefined){
   if(typeof operationId!=='string'||!/^[A-Za-z0-9._-]{1,120}$/.test(operationId)||typeof userId!=='string'||!userId)throw canonicalRecoveryFailure({code:'22023'});
   const supported=await canonicalCommandsSupported(supabase);

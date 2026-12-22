@@ -10,7 +10,7 @@ import {rememberLegacyAck,findLegacyAck} from '../src/persistence/legacy-ack-mem
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 import {functionSource} from './source-tools.mjs';
-import {cloudSafelyCoversLocal,reconcileDominantLocalProfile,reconcileCompatibleCloudProfiles,restoreRicherCloudProfile,sameCloudProfile} from '../src/persistence/cloud-profile.js';
+import {cloudSafelyCoversLocal,reconcileDominantLocalProfile,reconcileCompatibleCloudProfiles,restoreRicherCloudProfile,sameCloudProfile,cloneConfirmedProfile} from '../src/persistence/cloud-profile.js';
 import {createCloudPersistence} from '../src/persistence/cloud.js';
 import {classifyCanonicalRecoveryError} from '../src/persistence/canonical-recovery-errors.js';
 const userId='00000000-0000-0000-0000-000000000001';
@@ -240,7 +240,7 @@ function uiFixture({now}={}){
  const ctx={officialTimingSupported,attemptTiming,classifyCanonicalRecoveryError,cloudHydrationGeneration:0,lumenUser:{id:userId},lumenSupabase:client,levelIndex:0,attemptEngine:{snapshot:()=>attempt},canonicalQuestForLegacy:()=>({id:legacyVictoryRules()[0].questId}),
   authSessionPending:false,qaActive:false,legacyVictoryBusy:false,legacyCommandInFlight:false,legacyVictoryRetry:null,legacyVictoryOutbox:box,
   activeGameSeconds:()=>45,localCalendarDay:()=>facts.qualifiedDay,hintUsedInAttempt:()=>false,usedHintThisGame:false,questFailed:false,cloudProfileReady:true,cloudProfileDirty:false,cloudProfileTimer:null,
-  canonicalOutboxRetryInFlight:false,lumenProgress:base(),legacyCommandsSupported,commitLegacyVictoryCommand,loadCommittedLegacyAttempt,structuredClone,rememberLegacyAck,findLegacyAck,localStorage:store,cloudProfileBaseline:null,
+  canonicalOutboxRetryInFlight:false,lumenProgress:base(),legacyCommandsSupported,commitLegacyVictoryCommand,loadCommittedLegacyAttempt,structuredClone,cloneConfirmedProfile,rememberLegacyAck,findLegacyAck,localStorage:store,cloudProfileBaseline:null,
   flushCloudProfile:async()=>true,sameCloudProfile:(a,b)=>JSON.stringify(a)===JSON.stringify(b),saveLumenProgress:()=>{},recordCloudDiagnostic:()=>{},
   refreshCanonicalOutboxNotice:async()=>{},canonicalRecovery:{schedule:()=>{}},scheduleCloudProfile:()=>{},msg:{textContent:'',append:()=>{}},
   pendingVictoryView:null,presented:[],presentPendingVictory:(...args)=>ctx.presented.push(args),syncPresentation:{failed(){},acknowledged(){},celebration(){}},
@@ -580,4 +580,26 @@ test('fast legacy command never shows the pending card',async()=>{
  const result=await run();
  assert.equal(result.saved,true);assert.equal(ctx.presented.length,0);
  assert.equal(ctx.timers.filter(Boolean).length,0,'The slow timer is cleared once confirmed');
+});
+
+// #1425: the light legacy command rebuilds the profile from the changed entries when the
+// device proved its base, so neither the receipt nor the profile is read again.
+test('#1425: light legacy command installs the rebuilt profile without any read',async()=>{
+ const {jsonbDigest}=await import('../src/persistence/jsonb-digest.js');
+ const {state,client}=fixture(),rpc=client.rpc,q=legacyVictoryRules()[0];
+ const before=structuredClone(state.profile);
+ client.rpc=async(name,args)=>{
+  if(name!=='lumen_commit_legacy_command'||!Object.hasOwn(args,'p_base_sha256'))return rpc(name,args);
+  const prior=structuredClone(state.profile),answer=await rpc(name,args);if(answer.error)return answer;
+  const patch=Object.keys(state.profile).filter(k=>JSON.stringify(state.profile[k])!==JSON.stringify(prior[k])).map(k=>({op:'set',path:[k],value:state.profile[k]}));
+  return {data:{version:2,...answer.data,sha256:await jsonbDigest(state.profile),patch:args.p_base_sha256===await jsonbDigest(prior)?patch:null}};
+ };
+ const result=await commitLegacyVictoryCommand(client,q.questId,facts,'light-legacy',{userId,base:before});
+ assert.deepEqual(state.calls.map(c=>c[0]),['lumen_commit_legacy_command'],'one call');
+ assert.deepEqual(result.profile,state.profile);assert.equal(result.receipt.outcome.firstCompletion,true);
+ // Without a proved base: the receipt and the profile are read as before.
+ state.calls.length=0;
+ await commitLegacyVictoryCommand(client,q.questId,facts,'light-legacy',{userId,base:{solved:{},badges:{},other:1}});
+ assert.deepEqual(state.calls.map(c=>c[0]),['lumen_commit_legacy_command','lumen_get_legacy_command','lumen_profile_delta','lumen_restore_profile'].filter(n=>state.calls.some(c=>c[0]===n)));
+ assert(state.calls.some(c=>c[0]==='lumen_get_legacy_command'),'receipt read');
 });

@@ -1,4 +1,4 @@
-import {loadVerifiedProfile,sameCloudProfile,validateCloudProfile} from './cloud-profile.js';
+import {loadVerifiedProfile,sameCloudProfile,validateCloudProfile,profileDigestFor,profileFromCommandAnswer} from './cloud-profile.js';
 import {canonicalRecoveryFailure} from './canonical-recovery-errors.js';
 import {questPerformanceRecord} from '../campaign/quest-rules.js';
 import {verifyOfficialProjection} from '../campaign/official-time.js';
@@ -34,14 +34,46 @@ async function readQuestReceipt(client,operationId,userId){
 async function verifiedProfileFor(client,read,userId){
  return read.combined?read.profile:loadVerifiedProfile(client,{userId});
 }
-export async function commitQuestCommand(client,quest,reward,operationId,{userId,sessionValid=()=>true}={}){
+// #1425: servers without the light command (PGRST202/404) keep the v1 command.
+const lightCommandUnsupported=new WeakSet();
+// The checks of a quest projection, on whichever profile confirmed it.
+function confirmQuestProjection(profile,quest,receipt,facts){
+ const state=profile?.canonicalQuestState?.[quest.id],performance=questPerformanceRecord(quest,profile);
+ const badges=receipt.outcome.savedPerformance.badges;
+ if(!state?.solved||!['speed','autonomy','noError','mastery'].every(key=>!badges[key]||state.badges?.[key]===true||state.badges?.[key]===1)
+  ||!(performance.attempts>=receipt.outcome.attempts))throw Error('Quest projection unconfirmed');
+ verifyOfficialProjection(performance,facts);
+}
+export async function commitQuestCommand(client,quest,reward,operationId,{userId,sessionValid=()=>true,base=null}={}){
  const guard=()=>{if(!sessionValid())throw Error('Quest command session changed')};
  if(!userId||!operationId||!reward?.facts)throw Error('Missing immutable quest facts');
- guard();let failure,status;
- try{({error:failure,status}=await client.rpc('lumen_commit_quest_command',{
-  p_operation_id:operationId,p_expected_user_id:userId,p_quest_id:quest.id,p_facts:reward.facts
- }))}catch(error){failure=error}
+ guard();let failure,status,light=null;
+ const args={p_operation_id:operationId,p_expected_user_id:userId,p_quest_id:quest.id,p_facts:reward.facts};
+ // #1425: the same command, answered with the receipt and the changed entries since the
+ // profile this device holds, instead of the whole profile sent twice.
+ if(!lightCommandUnsupported.has(client)){
+  const baseDigest=base?await profileDigestFor(base):null;guard();
+  let answer;
+  try{answer=await client.rpc('lumen_commit_quest_command',{...args,p_base_sha256:baseDigest})}catch(error){answer={error}}
+  // Only a missing overload (PGRST202/404) selects the four-argument command. An error or
+  // a timeout is the command's failure; the receipt read below settles it, as before.
+  if(answer?.error?.code==='PGRST202'&&answer.status===404)lightCommandUnsupported.add(client);
+  else if(answer?.error)({error:failure,status}=answer);
+  else if(answer?.data?.version===2)light=answer.data;
+ }
+ if(lightCommandUnsupported.has(client)){
+  try{({error:failure,status}=await client.rpc('lumen_commit_quest_command',args))}catch(error){failure=error}
+ }
  guard();
+ if(light){
+  const receipt={request:light.request,outcome:light.outcome,recordedAt:light.recordedAt};
+  const profile=matches(receipt,quest.id,operationId,reward.facts)?await profileFromCommandAnswer(base,light):null;guard();
+  if(profile){
+   confirmQuestProjection(profile,quest,receipt,reward.facts);
+   return {profile,quest,receipt,newlyCompleted:receipt.outcome.firstCompletion,outcome:receipt.outcome,alreadySaved:false};
+  }
+  // Any doubt: the usual receipt and full profile read below.
+ }
  let read;
  try{read=await readQuestReceipt(client,operationId,userId)}
  catch(error){throw canonicalRecoveryFailure(failure||error,status)}
@@ -51,11 +83,7 @@ export async function commitQuestCommand(client,quest,reward,operationId,{userId
  if(!receipt)throw failure?canonicalRecoveryFailure(failure,status):Error('Quest receipt unconfirmed');
  if(!matches(receipt,quest.id,operationId,reward.facts))throw Error('Quest receipt integrity failure');
  const profile=await verifiedProfileFor(client,read,userId);guard();
- const state=profile?.canonicalQuestState?.[quest.id],performance=questPerformanceRecord(quest,profile);
- const badges=receipt.outcome.savedPerformance.badges;
- if(!state?.solved||!['speed','autonomy','noError','mastery'].every(key=>!badges[key]||state.badges?.[key]===true||state.badges?.[key]===1)
-  ||!(performance.attempts>=receipt.outcome.attempts))throw Error('Quest projection unconfirmed');
- verifyOfficialProjection(performance,reward.facts);
+ confirmQuestProjection(profile,quest,receipt,reward.facts);
  return {profile,quest,receipt,newlyCompleted:receipt.outcome.firstCompletion,outcome:receipt.outcome,alreadySaved:!!failure};
 }
 export async function loadCommittedQuestAttempt(client,quest,operationId,options={}){

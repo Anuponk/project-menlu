@@ -1714,6 +1714,22 @@ a wrong digest, malformed delta, error, missing endpoint or missing base runs th
 usual full read. The canonical quest command still returns the full profile from
 its combined receipt read (`lumen_get_quest_command_verified`).
 
+Light quest commands (#1425, migration `20261223000000_light_commit_1425.sql`): the
+v1 commands answered with the whole profile (up to ~860 KB), ignored by the client,
+which then downloaded it again to verify the command. `lumen_commit_quest_command` and
+`lumen_commit_legacy_command` now have a five-argument overload with `p_base_sha256`
+(`lumen_commands.light_commit`, same podium wrapper, guards, receipts and idempotence):
+the answer holds `version: 2`, `request`, `outcome`, `recordedAt`, the SHA-256 of the
+stored profile and, only when `p_base_sha256` is the digest of the stored profile before
+the command, the changed entries (`profile_delta`). `quest-command.js` and
+`legacy-command.js` send the digest of `cloudProfileBaseline` (kept from the last
+confirmation by `cloneConfirmedProfile`, otherwise computed once), check the receipt as
+before and install the rebuilt profile only if its `jsonbDigest` equals the server's
+(`profileFromCommandAnswer`). An error, a timeout, a missing or unproved base, a wrong
+digest or a malformed answer keeps the receipt read and the verified full read; a server
+without the overload (PGRST202/404) keeps the four-argument command. A win of a large
+profile thus moves a few KB instead of about 1.7 MB.
+
 Cloud profile limits use 2097152 UTF-8 bytes (2 MiB since 4 December 2026,
 migration `20261204150000_profile_size_limit_2mib.sql`): the same number in the
 client (`MAX_PROFILE_BYTES`), in every profile-writing function and in the CHECK of
