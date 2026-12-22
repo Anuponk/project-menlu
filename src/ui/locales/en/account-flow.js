@@ -123,6 +123,7 @@ export default Object.freeze({
   'v2.mapFiltered': "Hidden by the “To master” filter",
   'v2.ranking': "Ranking",
   'v2.adventureRankingOf': "Ranking of the adventure {name}",
+  'v2.chapterRankingOf': "Ranking of the chapter {name}",
   'v2.constellationRankingOf': "Ranking of the constellation {name}",
   'v2.questResume': "Resume",
   'v2.questToResume': "Attempt to resume",

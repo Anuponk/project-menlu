@@ -2205,6 +2205,13 @@ const v2ConstellationPosition=createAdventurePosition({
  owner:()=>{const c=rankingContext();return c.qa?null:c.owner},
  enabled:()=>v2Shell.active()
 });
+// #1417: the personal place on one chapter, read on demand from the same summary RPC.
+const v2ChapterPosition=createAdventurePosition({
+ kind:'chapter',
+ rpc:(name,args)=>rankingContext().client.rpc(name,args),
+ owner:()=>{const c=rankingContext();return c.qa?null:c.owner},
+ enabled:()=>v2Shell.active()
+});
 // Public default (#1109) or private Lab: the exact same V2 chrome. Application
 // never rebuilds the board or a save. Defer a mode change until a safe entry;
 // a dedicated challenge may finish in its original interface.
@@ -5500,7 +5507,7 @@ function setupBetaFeedback(){
  myReports=createMyReports({document,storage:localStorage,t,
   rpc:(name,args)=>lumenSupabase?lumenSupabase.rpc(name,args):Promise.resolve({error:{offline:true}}),
   identity:()=>({userId:qaActive?null:lumenUser?.id||null,anonymousId:lumenAnonymousId,client:qaActive?null:lumenSupabase})});
- groupRanking=createGroupRanking({document,t,pageOwner:()=>rankingContext().owner,pageReader:(id,scope)=>(offset,limit)=>readCompetitionPage({p_kind:'adventure',p_id:id,p_scope:scope,p_offset:offset,p_limit:limit}),onClose:kind=>{if(v2Shell.active()){v2Sky?.render();v2Sky?.root.querySelector(kind==='constellation'?'.v2-constellation-ranking':'.v2-adventure-ranking')?.focus({preventScroll:true})}},signedIn:()=>!!rankingContext().owner&&!qaActive,nickname:()=>lumenNickname||'',locale:()=>localePreference?.locale??'fr',
+ groupRanking=createGroupRanking({document,t,pageOwner:()=>rankingContext().owner,pageReader:(id,scope)=>(offset,limit)=>readCompetitionPage({p_kind:'adventure',p_id:id,p_scope:scope,p_offset:offset,p_limit:limit}),onClose:(kind,id)=>{if(v2Shell.active()){v2Sky?.render();v2Sky?.root.querySelector(kind==='constellation'?'.v2-constellation-ranking':kind==='chapter'?`.v2-chapter-row[data-chapter="${CSS.escape(String(id))}"] .v2-chapter-ranking`:'.v2-adventure-ranking')?.focus({preventScroll:true})}},signedIn:()=>!!rankingContext().owner&&!qaActive,nickname:()=>lumenNickname||'',locale:()=>localePreference?.locale??'fr',
   rpc:(name,args)=>{const c=rankingContext().client;return c?c.rpc(name,args):Promise.resolve({error:{offline:true}})}});
 
  // #1030 lot 2: advanced statistics (Premium, or offered once the feature is met).
@@ -7695,6 +7702,8 @@ function ensureV2Sky(){
  adventureRank:id=>v2AdventurePosition.load(id),onRender:()=>v2Shell.render(),
  // #1315: the constellation's own rank and ranking (#974 totals, same eligibility).
  constellationRank:id=>v2ConstellationPosition.load(id),
+ chapterRank:id=>v2ChapterPosition.load(id),
+ onChapterRanking:(chapter,origin)=>groupRanking?.open({chapterId:chapter.id,chapterName:chapter.name,origin}),
  onConstellationRanking:(entry,origin)=>groupRanking?.open({constellationId:entry.id,constellationName:skyNavigation.displayName(entry),origin}),
  chapterComplete:chapterId=>!!chapterReplayModel(chapterId),onChapterReplay:replayChapterTransition,
  onRanking:(pack,origin)=>ensureV2Competition().open({mode:'rankings',adventureId:pack.id,origin}),

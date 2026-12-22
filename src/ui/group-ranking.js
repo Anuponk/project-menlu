@@ -308,26 +308,35 @@ export function createGroupRanking({
     adventureName,
     constellationId,
     constellationName,
+    chapterId,
+    chapterName,
     origin,
     scope: wanted = 'general',
     expandedByDefault: expand = false,
   } = {}) {
-    if (!adventureId && !constellationId) return;
+    if (!adventureId && !constellationId && !chapterId) return;
     if (modal.hidden) opener = origin || document.activeElement;
     // An adventure asked for stays an adventure ranking, as before #1315: the
     // constellation perimeter is read only when it is the one perimeter named.
-    kind = adventureId ? 'adventure' : 'constellation';
-    adventure = adventureId || constellationId;
+    // #1417: a chapter ranking is read like a constellation one: general board only.
+    kind = adventureId ? 'adventure' : chapterId && !constellationId ? 'chapter' : 'constellation';
+    adventure = adventureId || (kind === 'chapter' ? chapterId : constellationId);
     scope = kind === 'adventure' && wanted === 'friends' ? 'friends' : 'general';
     expandedByDefault = expand;
     if (title)
       title.textContent = t(
-        kind === 'constellation' ? 'groupRanking.constellationTitle' : 'groupRanking.title',
+        kind === 'constellation'
+          ? 'groupRanking.constellationTitle'
+          : kind === 'chapter'
+            ? 'groupRanking.chapterTitle'
+            : 'groupRanking.title',
       );
     name.textContent =
       kind === 'constellation'
         ? constellationName || t('groupRanking.constellation')
-        : adventureName || t('groupRanking.adventure');
+        : kind === 'chapter'
+          ? chapterName || t('groupRanking.chapter')
+          : adventureName || t('groupRanking.adventure');
     modal.hidden = false;
     onOpen();
     void load();
@@ -339,7 +348,7 @@ export function createGroupRanking({
     generation++;
     pageView?.clear();
     pageView = null;
-    onClose(kind);
+    onClose(kind, adventure);
     if (opener?.isConnected) opener.focus?.();
   }
   $('groupRankingClose')?.addEventListener('click', close);
