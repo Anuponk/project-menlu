@@ -2644,6 +2644,7 @@ html[data-ux="v2"] .v2-play-zone:has(>#rewardToast.v2-progress.show[data-fits="y
 html[data-ux="v2"] .v2-play-zone:has(>#hintCard:not([hidden]))>#rewardLive,html[data-ux="v2"] .v2-play-zone:has(>#msg:not(:empty))>#rewardLive{visibility:hidden}
 html[data-ux="v2"] .v2-play-zone>#msg{position:absolute;inset:0;display:none;margin:0;padding:6px 10px;align-items:center;justify-content:center;text-align:center;font-size:13px;line-height:1.35;color:#ffdf99;overflow:hidden}
 html[data-ux="v2"] .v2-play-zone>#msg:not(:empty){display:flex}
+html[data-ux="v2"] .v2-play-zone>#msg[data-solved]{font-size:22px;font-weight:800;letter-spacing:.01em}
 html[data-ux="v2"] .v2-play-zone:has(>#hintCard:not([hidden]))>#msg{display:none}
 html[data-ux="v2"] .v2-play-zone>#hintCard:not([hidden]){position:absolute;inset:0;display:flex;align-items:flex-start;gap:6px;width:auto;min-height:0;max-height:none;height:100%;margin:0;padding:8px 4px 8px 12px;border:1px solid rgb(240 180 110/55%);border-radius:14px;background:linear-gradient(160deg,#2c2418,#1d1a1d);color:#ffdf99;font-size:12.5px;line-height:1.35;overflow:hidden}
 html[data-ux="v2"] .v2-play-zone>#hintCard .assist-copy{flex:1;align-self:safe center;max-height:100%;overflow-y:auto;text-align:center}
