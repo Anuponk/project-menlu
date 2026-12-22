@@ -17,6 +17,7 @@ const social = `(()=>{
    received:[{challenge_id:'c-recv',status:'pending',sender:'Bea',created_at:'2026-11-29T11:00:00Z'}],
    sent:[{challenge_id:'c-sent',unread_count:1,created_at:'2026-11-28T09:00:00Z',participants:[{name:'Cyr',status:'completed',completed_at:'2026-11-29T12:00:00Z'}]}]};
   window.__writes=[];
+  if(localStorage.getItem('test:report')==='1')window.__social.report=true;
   const make=window.supabase.createClient;
   const mocked={createClient:(...args)=>{const client=make(...args),rpc=client.rpc;
    client.rpc=async(name,params)=>{
@@ -24,6 +25,11 @@ const social = `(()=>{
     if(name==='lumen_friend_list')return {data:window.__social.friends};
     if(name==='lumen_challenge_inbox')return {data:{received:window.__social.received,sent:[]}};
     if(name==='lumen_list_quest_challenges_v2')return {data:window.__social.sent};
+    // #1415: « Mes signalements »: the summary names the latest unread answer.
+    if(name==='lumen_my_feedback'){window.__reportReads=(window.__reportReads||0)+1;const r=!!window.__social.report;
+     if(params?.p_summary)return {data:{unread:r?1:0,latest_answer_at:r?'2026-11-29T13:00:00Z':null,items:[]}};
+     if(params?.p_mark_read)window.__social.report=false;
+     return {data:{unread:0,items:[{id:41,kind:'bug',status:'answered',created_at:'2026-11-29T08:00:00Z',message:'Bloqué',unread:r,thread:[{by:'admin',body:'Corrigé',at:'2026-11-29T13:00:00Z'}]}]}}}
     return rpc(name,params)};
    return client}};
   // The vendored SDK script assigns the global; keep the mocked client in place.
@@ -138,6 +144,27 @@ try {
   await sleep(600);
   assert.deepEqual(await bell(), { lit: true, count: '1', label: (await bell()).label }, 'new arrival');
   assert.deepEqual(await evaluate('window.__writes'), [], 'no business action on the player’s behalf');
+  // #1415: an answer to a report lights the bell (no dot on Mon espace), opens the
+  // discussion, then leaves the bell; only the existing summary and the list are read.
+  await evaluate("localStorage.setItem('test:report','1')");
+  await open({ keep: true });
+  await sleep(8000);
+  await openBell();
+  assert.deepEqual(await rows(), ['report-reply'], 'the answer is in the bell');
+  assert.equal(
+    await evaluate("document.querySelector('#socialNotificationsList [data-kind=\"report-reply\"] strong').textContent"),
+    '1 nouvelle réponse à ton signalement',
+  );
+  assert.equal(await evaluate("document.getElementById('mobileAccount').hasAttribute('data-reports-unread')"), false, 'no dot');
+  assert.equal(await evaluate('window.__reportReads'), 1, 'one summary read, nothing more');
+  await evaluate("localStorage.removeItem('test:report')");
+  await evaluate(`document.querySelector('#socialNotificationsList [data-kind="report-reply"]').click()`);
+  await sleep(500);
+  assert.equal(await evaluate("!document.getElementById('myReportsModal').hidden"), true, 'opens « Mes signalements »');
+  assert.equal(await evaluate("!document.querySelector('.my-report .my-report-body').hidden"), true, 'on the discussion');
+  await evaluate("document.getElementById('myReportsClose').click()");
+  assert.equal((await bell()).lit, false, 'read: the bell is neutral again');
+  results.push({ reportReply: true });
   results.push({ several: true, tapConsults: true, swipeAside: true, verticalKept: true, accessibleAside: true, navigation: true, reload: true, zeroNeutral: true, newArrival: true, readHistory: true });
   assert.deepEqual(errors, []);
   if (process.argv[2]) fs.writeFileSync(process.argv[2], JSON.stringify({ results, physicalDevice: false }, null, 2));

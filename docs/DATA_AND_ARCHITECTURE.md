@@ -900,7 +900,10 @@ entries, never another player, `authenticated` only, once per constellation and
 grid revision, so both can differ. V2 notifications store the ids set aside in the
 existing local key `lumenSocialNotificationsV1:<owner>` (`dismissed`, bounded,
 pruned to live events); no server state, and the underlying requests or
-challenges are left untouched. #1416 adds `history` to the same key: a copy (id, kind,
+challenges are left untouched. #1415: an answer to one of the player's reports becomes a `report-reply`
+notification derived from the existing « Mes signalements » summary (`lumen_my_feedback`,
+`p_summary`, which now also returns `latest_answer_at`); its id carries that date, nothing
+new is stored and no other call is made. The account-button dot is removed. #1416 adds `history` to the same key: a copy (id, kind,
 text, date, target) of each notification that left the active list, at most 50 for
 30 days, never counted on the bell, removed on explicit sign-out for that account and
 by the device erasure (every `lumen*` key). Owner decision: on the device only.

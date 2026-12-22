@@ -44,6 +44,7 @@ export default Object.freeze({
   'notif.pushTitle': "Push notifications",
   'notif.pushCopy': "On your device, even when Lumen is closed.",
   'social.event.accepted': "{name} accepted your friend request",
+  'social.event.reportReply': {"one":"{count} new reply to your report","other":"{count} new replies to your reports"},
   'social.toDo': "To do",
   'social.dismiss': "Dismiss: {text}",
   'social.history': "Already read ({count})",
