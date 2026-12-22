@@ -4326,6 +4326,11 @@ async function startV2Official(){
 function persistAttemptBoard(){attemptEngine.updateBoard(state)}
 
 const board=document.getElementById("board"),msg=document.getElementById("msg");
+// « Quête réussie. » / « Constellation complète » is written larger than the other board
+// messages; any other text written later in the same place goes back to the usual size.
+let solvedMessageText=null;
+if(msg&&typeof MutationObserver==='function')new MutationObserver(()=>msg.toggleAttribute('data-solved',!!solvedMessageText&&msg.textContent===solvedMessageText))
+ .observe(msg,{childList:true,characterData:true,subtree:true});
 let hiCells=[];
 const {validateGuardians,key,solutions,isAutoCross,verificationErrors,guardianConflicts,conflictMessage,simpleForcedPlacement,proofEngine,directMissingCross,playerError,guardianOnlyState,guidedConflictForAction}=createGameEngine(()=>({n,puz,state}),()=>false,(key,params)=>()=>{
  const {row,column}=params;
@@ -6456,7 +6461,7 @@ function render(){
    // Manual/automatic exclusion marks must never make a correct completed board fail.
    const {placed,rows,cols,regs,nonTouching,conflicts}=validateGuardians();
    if(placed.length===n&&rows.size===n&&cols.size===n&&regs.size===n&&nonTouching){
-     msg.textContent=solvedBoardMessage();
+     msg.textContent=solvedMessageText=solvedBoardMessage();
      freezeVictoryClock();
      celebrateSuccess();
    }else if(placed.length===n){

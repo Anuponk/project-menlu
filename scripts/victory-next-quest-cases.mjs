@@ -32,10 +32,11 @@ async function fixture({prior=[],qa=false,reduced=false}={}){
 // Places the solution and records, in the page, when each element of the result appears.
 const WIN=`(()=>{
  const shown=el=>!!el&&!el.hidden&&el.getClientRects().length>0&&getComputedStyle(el).visibility!=='hidden'&&getComputedStyle(el).pointerEvents!=='none';
- const t0=performance.now(),tl=window.__win={message:null,messageAt:null,nextAt:null,flights:0};
+ const t0=performance.now(),tl=window.__win={message:null,messageAt:null,nextAt:null,flights:0,size:null,fits:null};
  const probe=()=>{
   const text=document.getElementById('msg').textContent,next=document.getElementById('skyRevealNext');
-  if(tl.message===null&&text){tl.message=text;tl.messageAt=Math.round(performance.now()-t0)}
+  if(tl.message===null&&text){const m=document.getElementById('msg'),z=m.parentElement.getBoundingClientRect(),r=document.createRange();r.selectNodeContents(m);const b=r.getBoundingClientRect();
+   tl.message=text;tl.messageAt=Math.round(performance.now()-t0);tl.size=parseFloat(getComputedStyle(m).fontSize);tl.fits=b.top>=z.top-1&&b.bottom<=z.bottom+1&&b.width<=z.width}
   tl.flights=Math.max(tl.flights,document.querySelectorAll('.win-flight').length);
   if(tl.nextAt===null&&!document.getElementById('skyReveal').hidden&&shown(next)&&!next.disabled)tl.nextAt=Math.round(performance.now()-t0);
   if(performance.now()-t0<6000)requestAnimationFrame(probe)};
@@ -69,6 +70,9 @@ try{
   await fixture({prior:quests.slice(0,1)});
   const win=await ordinaryWin(1);
   assert.equal(win.message,'Quête réussie.','The grid announces a solved quest, not a complete constellation (1/10 → 2/10)');
+  // Owner request (22/12): the solved message is written large, and still fits its zone.
+  assert(win.size>=20,'« Quête réussie » is written large: '+win.size+' px');
+  assert.equal(win.fits,true,'« Quête réussie » fits under the board');
   assert(win.nextAt<NO_WAIT_MS,'« Quête suivante » usable '+win.nextAt+' ms after the last Guardian');
   assert.equal(win.kicker,'NOUVELLE ÉTOILE');
   assert.equal(win.newStar,true,'The new star is revealed on the result screen while the button is usable');
