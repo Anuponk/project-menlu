@@ -6174,11 +6174,11 @@ async function celebrateSuccess(){
 // #1316: the grid announces what was actually achieved. « Constellation complète » is
 // reserved for the win that solves the last missing quest of its constellation.
 function solvedBoardMessage(){
- if(socialChallenge)return t('board.gridSolved');
+ if(socialChallenge)return solvedMessageText=t('board.gridSolved');
  const quest=learningReplayActive()?null:canonicalActiveQuest??canonicalQuestForLegacy(levelIndex);
  const scope=quest?canonicalConstellationQuests(quest.constellationId):[];
  const closes=scope.length>0&&!questIsCompleted(lumenProgress,quest.id)&&scope.every(q=>q.id===quest.id||questIsCompleted(lumenProgress,q.id));
- return t(closes?'board.constellationComplete':'board.questSolved');
+ return solvedMessageText=t(closes?'board.constellationComplete':'board.questSolved');
 }
 function haptic(pattern){try{if("vibrate" in navigator)navigator.vibrate(pattern)}catch(_){}}
 const {audioContext,tone,guardianSound,errorSound,halfSound,victorySound,starArrivalSound,constellationSound,chapterOpeningSound,chapterPopSound,chapterCompleteSound,chapterAbyssSound,updateSoundToggle,setSoundEnabled,toggle:toggleSound,enabled:soundOn}=createSound({onChange:()=>v2Shell.render(),label:enabled=>t(enabled?"app.mute":"app.unmute")});
@@ -6461,7 +6461,7 @@ function render(){
    // Manual/automatic exclusion marks must never make a correct completed board fail.
    const {placed,rows,cols,regs,nonTouching,conflicts}=validateGuardians();
    if(placed.length===n&&rows.size===n&&cols.size===n&&regs.size===n&&nonTouching){
-     msg.textContent=solvedMessageText=solvedBoardMessage();
+     msg.textContent=solvedBoardMessage();
      freezeVictoryClock();
      celebrateSuccess();
    }else if(placed.length===n){
