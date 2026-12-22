@@ -61,7 +61,7 @@ import {renderCriticalIncidents} from './critical-incidents.js';
 import {renderHealthCockpit} from './health-cockpit.js';
 import {createPerformanceSampler} from '../analytics/performance-sampler.js';
 import {duelFromChallenge,duelFromSentRow,renderDuelCard,renderMyChallenges,renderFriendReceived,renderFriendSent} from '../campaign/duel-view.js';
-import {createSocialNotifications} from './social-notifications.js';
+import {createSocialNotifications,forgetNotificationHistory} from './social-notifications.js';
 import {createRankingView} from './ranking.js';
 import {createVictoryPresentation} from './victory-presentation.js';
 import {CELEBRATION_CONFIG,createCelebration,rewardSlots,remarkableRewards,rankSummary,celebrationLevel} from './victory-celebration.js';
@@ -2078,7 +2078,10 @@ function accountSwitchPending(){
 // merely expired, offline play and first-time guests are unaffected.
 const SIGNED_OUT_NEUTRAL_KEY='lumenSignedOutNeutralV1';
 async function signOutExplicitly(){
+ const leaving=lumenUser?.id??null;
  const result=await signOut();
+ // #1416: the « Déjà lues » history of this account does not stay on the device.
+ if(result?.ok!==false)forgetNotificationHistory(localStorage,leaving);
  if(result?.ok!==false){try{localStorage.setItem(SIGNED_OUT_NEUTRAL_KEY,'1');sessionStorage.removeItem(ACCOUNT_SWITCH_HOLD_KEY)}catch{}}
  updateAuthUI();return result;
 }

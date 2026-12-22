@@ -46,6 +46,7 @@ export default Object.freeze({
   'social.event.accepted': "{name} a accepté ta demande d’ami",
   'social.toDo': "À traiter",
   'social.dismiss': "Écarter : {text}",
+  'social.history': "Déjà lues ({count})",
   'social.new': "Nouveau",
   'social.time.now': "à l’instant",
   'social.time.minutes': "il y a {count} min",

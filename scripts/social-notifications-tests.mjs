@@ -12,6 +12,11 @@ import {
   relativeTime,
   createSocialNotifications,
   dismissNotification,
+  recordHistory,
+  readHistory,
+  forgetNotificationHistory,
+  HISTORY_MAX,
+  HISTORY_TTL_MS,
   activeNotifications,
   isDismissSwipe,
   DISMISS_SWIPE_MIN,
@@ -386,5 +391,34 @@ assert(changes > 0);
   await c3.refresh();
   assert.equal(reads, 2);
   assert.equal(c3.events()[0].text.includes('b2'), true);
+}
+// #1416: « Déjà lues », per account and per device: newest first, 50 entries, 30 days,
+// one copy per id, hidden while the same notification is active again, read back as
+// stored, forgotten on sign-out for that account only.
+{
+  const day = 24 * 3600 * 1000, now = 100 * day;
+  const ev = (i) => ({ id: 'challenge-received:c' + i, kind: 'challenge-received', text: 'Défi ' + i, at: i, target: { type: 'challenge', id: 'c' + i } });
+  let st = emptyNotificationState();
+  for (let i = 0; i < HISTORY_MAX + 5; i++) st = recordHistory(st, ev(i), now - (HISTORY_MAX + 5 - i));
+  assert.equal(st.history.length, HISTORY_MAX);
+  assert.equal(st.history[0].id, 'challenge-received:c' + (HISTORY_MAX + 4), 'newest read first');
+  st = recordHistory(st, ev(10), now);
+  assert.equal(st.history.filter((h) => h.id === ev(10).id).length, 1, 'one copy per id');
+  assert.equal(st.history[0].id, ev(10).id);
+  assert.deepEqual(st.history[0].target, { type: 'challenge', id: 'c10' });
+  assert.equal(readHistory(st, [], now + HISTORY_TTL_MS + 1).length, 0, 'gone after 30 days');
+  assert.equal(readHistory(st, [ev(10)], now).some((h) => h.id === ev(10).id), false, 'active again: not in the history');
+  assert.equal(readHistory({ ...st, dismissed: [ev(10).id] }, [ev(10)], now).some((h) => h.id === ev(10).id), true);
+  const mem = new Map(), storage = { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, String(v)) };
+  writeNotificationState(storage, 'a', { ...st, seen: ['x'] });
+  writeNotificationState(storage, 'b', st);
+  assert.equal(readNotificationState(storage, 'a').history.length, HISTORY_MAX, 'read back');
+  forgetNotificationHistory(storage, 'a');
+  assert.equal(readNotificationState(storage, 'a').history, undefined, 'sign-out forgets it');
+  assert.deepEqual(readNotificationState(storage, 'a').seen, ['x'], 'and keeps the read state');
+  assert.equal(readNotificationState(storage, 'b').history.length, HISTORY_MAX, 'another account keeps its own');
+  // A corrupted entry is dropped, never shown.
+  mem.set('lumenSocialNotificationsV1:c', JSON.stringify({ version: 1, history: [{ id: 1 }, { id: 'x', kind: 'k', text: 't', read: 1 }] }));
+  assert.equal(readNotificationState(storage, 'c').history.length, 1);
 }
 console.log('social notifications tests passed');
