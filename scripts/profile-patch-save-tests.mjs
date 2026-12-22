@@ -58,7 +58,24 @@ test('a failed confirmation never counts as saved', async () => {
   assert.deepEqual(c.calls, ['lumen_profile_digest'], 'no write behind a failed read');
 });
 
+// A baseline confirmed by an earlier save carries its digest; only then is a patch sent.
+async function confirmedBaseline() {
+  const c = client({ lumen_cas_profile_digest: applied });
+  const older = structuredClone(baseline);
+  older.xp = 0;
+  const saved = await compareAndSwapCloudProfile(c, baseline, older, user);
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  return saved;
+}
+
+test('without a known digest, a change keeps the single-digest write', async () => {
+  const c = client({ lumen_cas_profile_digest: applied });
+  assert.deepEqual(await compareAndSwapCloudProfile(c, next, baseline, user), next);
+  assert.deepEqual(c.calls, ['lumen_cas_profile_digest'], 'no second digest on the save path');
+});
+
 test('a change sends the patch and both digests, without the profile', async () => {
+  const base = await confirmedBaseline();
   const c = client({
     lumen_cas_profile_patch: async (args) => {
       assert.deepEqual(Object.keys(args).sort(), ['p_expected_sha256', 'p_expected_user_id', 'p_next_sha256', 'p_patch']);
@@ -68,30 +85,61 @@ test('a change sends the patch and both digests, without the profile', async () 
       return { data: { version: 1, matched: true, rebuilt: true, applied: true } };
     },
   });
-  assert.deepEqual(await compareAndSwapCloudProfile(c, next, baseline, user), next);
+  assert.deepEqual(await compareAndSwapCloudProfile(c, next, base, user), next);
   assert.deepEqual(c.calls, ['lumen_cas_profile_patch']);
 });
 
 test('a different server version goes to the full comparison', async () => {
   const c = client({ lumen_cas_profile_patch: { data: { version: 1, matched: false, rebuilt: false, applied: false } }, lumen_cas_profile: { data: false } });
-  await assert.rejects(compareAndSwapCloudProfile(c, next, baseline, user), (e) => e.code === 'CLOUD_CAS_CONFLICT');
+  await assert.rejects(compareAndSwapCloudProfile(c, next, await confirmedBaseline(), user), (e) => e.code === 'CLOUD_CAS_CONFLICT');
   assert.deepEqual(c.calls, ['lumen_cas_profile_patch', 'lumen_cas_profile']);
 });
 
 test('an unexpected rebuild, a refused patch or an older server keep the usual write', async () => {
   for (const answer of [{ data: { version: 1, matched: true, rebuilt: false, applied: false } }, { error: { message: 'invalid profile patch', code: '22023' } }, missing]) {
     const c = client({ lumen_cas_profile_patch: answer, lumen_cas_profile_digest: applied });
-    assert.deepEqual(await compareAndSwapCloudProfile(c, next, baseline, user), next);
+    assert.deepEqual(await compareAndSwapCloudProfile(c, next, await confirmedBaseline(), user), next);
     assert.deepEqual(c.calls, ['lumen_cas_profile_patch', 'lumen_cas_profile_digest']);
-    await compareAndSwapCloudProfile(c, next, baseline, user);
+    await compareAndSwapCloudProfile(c, next, await confirmedBaseline(), user);
     assert.equal(c.calls.length, answer === missing ? 3 : 4, 'a missing endpoint is not probed again');
   }
 });
 
 test('server guards keep their diagnostic codes and are never retried as another write', async () => {
   const c = client({ lumen_cas_profile_patch: { error: { message: 'quest command required; preserve pending data' } } });
-  await assert.rejects(compareAndSwapCloudProfile(c, next, baseline, user), (e) => e.code === 'QUEST_COMMAND_REQUIRED');
+  await assert.rejects(compareAndSwapCloudProfile(c, next, await confirmedBaseline(), user), (e) => e.code === 'QUEST_COMMAND_REQUIRED');
   assert.deepEqual(c.calls, ['lumen_cas_profile_patch']);
   const refused = client({ lumen_cas_profile_patch: { data: { version: 1, matched: true, rebuilt: true, applied: false } } });
-  await assert.rejects(compareAndSwapCloudProfile(refused, next, baseline, user), (e) => e.code === 'CLOUD_CAS_CONFLICT');
+  await assert.rejects(compareAndSwapCloudProfile(refused, next, await confirmedBaseline(), user), (e) => e.code === 'CLOUD_CAS_CONFLICT');
+});
+
+test('a confirmed profile keeps its digest for the next save', async () => {
+  const third = structuredClone(next);
+  third.xp = 3;
+  const seen = [];
+  const c = client({
+    lumen_cas_profile_patch: async (args) => {
+      seen.push(args.p_expected_sha256);
+      return { data: { version: 1, matched: true, rebuilt: true, applied: true } };
+    },
+  });
+  const saved = await compareAndSwapCloudProfile(c, next, await confirmedBaseline(), user);
+  assert.deepEqual(await compareAndSwapCloudProfile(c, third, saved, user), third);
+  assert.deepEqual(seen, [await jsonbDigest(baseline), await jsonbDigest(next)], 'the second save expects exactly the confirmed profile');
+});
+
+test('a confirmed profile changed in place falls back to the full comparison', async () => {
+  const c = client({
+    lumen_cas_profile_patch: async (args) =>
+      args.p_expected_sha256 === (await jsonbDigest(baseline))
+        ? { data: { version: 1, matched: true, rebuilt: true, applied: true } }
+        : { data: { version: 1, matched: false, rebuilt: false, applied: false } },
+    lumen_cas_profile: { data: true },
+  });
+  const saved = await compareAndSwapCloudProfile(c, next, await confirmedBaseline(), user);
+  saved.shards = 99;
+  const later = structuredClone(saved);
+  later.xp = 4;
+  assert.deepEqual(await compareAndSwapCloudProfile(c, later, saved, user), later);
+  assert.deepEqual(c.calls, ['lumen_cas_profile_patch', 'lumen_cas_profile_patch', 'lumen_cas_profile'], 'never a write on a stale digest');
 });

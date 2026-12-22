@@ -1664,6 +1664,11 @@ the wanted one. Under the row lock it rebuilds the profile and runs the unchange
 `lumen_cas_profile` only when both digests are exact. A different server version goes to the
 full comparison; an unexpected rebuild, a missing endpoint, a small profile or a broad change
 keeps the digest CAS. A refusal or an outage is never followed by another write.
+The patch path runs only when the digest of the baseline is already known: the profile
+returned by a confirmed save keeps its digest (`confirmedDigests`, a `WeakMap`), computed
+on the patch path or when the device is idle after a full write. Otherwise the save keeps
+the single-digest write, so it never computes two digests (measured 167 → 82 ms per save
+for a 486 KB profile in Node).
 
 Saturated server (#1410): a statement timeout, a missing connection or a 5xx answer
 (`isServerOutage`) while the account is being verified is handled like an unreachable backend

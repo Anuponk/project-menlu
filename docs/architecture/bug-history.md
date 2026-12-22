@@ -532,3 +532,14 @@ Correctif : `20261222190000_commit_guards_bounded.sql`, 106 ms après (−48 %).
 prouvée par `commit-guards-bounded.sql` (69 réponses identiques). Reste : la réponse renvoie
 encore tout le profil (1 Mo) au téléphone, et `commit_quest` recopie le profil à chaque
 modification (≈ 52 ms).
+
+## Sauvegardes partielles plus lentes que l'envoi complet sur téléphone (22/12/2026)
+
+Symptôme : sauvegarde ressentie plus lente après #1411. Cause mesurée (Node, profil de
+486 ko) : chaque sauvegarde calculait l'empreinte du profil de départ et celle du nouveau,
+une comparaison complète, puis les différences, soit 167 ms contre 62 ms avant #1411. Le
+serveur n'est pas plus rapide pour une version partielle (86 à 112 ms contre 82 à 99 ms),
+qui n'économise que l'envoi. Correctif : l'empreinte d'un profil confirmé est gardée en
+mémoire ; la version partielle n'est envoyée que lorsque cette empreinte est connue ;
+sinon, envoi complet puis calcul de l'empreinte quand l'appareil est libre. Résultat :
+82 à 86 ms. Leçon : mesurer le chemin complet côté client avant de vanter un gain réseau.
