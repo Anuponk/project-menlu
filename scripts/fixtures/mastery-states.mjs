@@ -154,12 +154,18 @@ const demoServer = `(()=>{const make=window.supabase.createClient;
 
 // The script to run before the application: a signed-in fictitious player in `state`.
 // `locale` only seeds the first visit. The state follows reloads of the same tab.
+// #1428: the seed is tied to its parameters. The previous page can still write this tab's
+// sessionStorage after a test cleared it (its own saves), which used to skip the seed of
+// the next fixture: the page then kept the previous language (French legend in the
+// Spanish pass). A fixture with other parameters now always starts from a clean tab.
 export function masteryFixture(state = 'quests', { locale = 'fr', rank = 'ranked' } = {}) {
+  const seedId = JSON.stringify(['mastery', state, locale, rank]);
   // The ending of a finished chapter was already shown; it can be seen again from the list.
   const seen = ['chapter', 'nav'].includes(state)
     ? "for(const owner of ['synthetic-frontier','guest'])localStorage.setItem('lumenChapterTransitionSeen:chapter-01:'+owner,'1');"
     : '';
-  const seed = `if(!sessionStorage.getItem('grandChienFixture')){localStorage.clear();${seen}localStorage.setItem('lumen.locale',${JSON.stringify(locale)});
+  const seed = `if(sessionStorage.getItem('lumenFixtureSeed')!==${JSON.stringify(seedId)}){sessionStorage.clear();sessionStorage.setItem('lumenFixtureSeed',${JSON.stringify(seedId)});}
+if(!sessionStorage.getItem('grandChienFixture')){localStorage.clear();${seen}localStorage.setItem('lumen.locale',${JSON.stringify(locale)});
  localStorage.setItem('lumenWelcomeDayV1',new Date().toLocaleDateString('en-CA'));
  for(const [k,v] of [['lumenSkyTourSeen','1'],['lumenSkyWelcomeV1','done'],['lumenPushChoice','off'],['lumenInstallLater',String(Date.now())],['lumenAutoCross','0']])localStorage.setItem(k,v);
  sessionStorage.setItem('lumenDemoState',${JSON.stringify(state)});sessionStorage.setItem('lumenDemoRank',${JSON.stringify(rank)});}`;
