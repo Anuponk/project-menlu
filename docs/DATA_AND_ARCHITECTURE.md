@@ -1730,6 +1730,16 @@ digest or a malformed answer keeps the receipt read and the verified full read; 
 without the overload (PGRST202/404) keeps the four-argument command. A win of a large
 profile thus moves a few KB instead of about 1.7 MB.
 
+Lot 2 (#1425, migration `20261223010000_commit_server_time_1425.sql`) trims the server
+work of a validation without changing its answers: `commit_legacy` computes the solved
+prefix and its stars in one statement (it ran one query per solved historical quest) and
+both commands add a reward map only when it is missing (each addition copied the whole
+profile); `ranking_legacy_badges_changed` applies its per-quest condition only to the
+historical entries that differ between the old and new projection; and
+`legacy_reward_projection` builds the projection once. `protect_quest_runs` is unchanged:
+it must still refuse an identical rewrite of an invalid stored state. Locally, a historical
+validation on a 272 KB profile went from about 75 ms to about 60 ms.
+
 Cloud profile limits use 2097152 UTF-8 bytes (2 MiB since 4 December 2026,
 migration `20261204150000_profile_size_limit_2mib.sql`): the same number in the
 client (`MAX_PROFILE_BYTES`), in every profile-writing function and in the CHECK of
