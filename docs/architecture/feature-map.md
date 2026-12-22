@@ -38,7 +38,8 @@ journey keeps catalogue/keyboard order. In Mon ciel V2 (#1238), the single
 « À compléter » button hides mastered constellations and mastered quests. The quest
 list and Next Quest share `celestial-progress.js::questNeedsCompletion`. V2 notifications (`social-notifications.js`, `dismissible`) leave the
 active list when opened or swiped, without acting on their object; the bell counts
-the active ones and turns neutral at zero. Social groups its entries under headings. Mon espace uses five exclusive sections
+the active ones and turns neutral at zero; #1416 keeps the ones that left it under a folded
+« Déjà lues (n) » (`recordHistory`, `readHistory`; device only, 30 days, 50 entries, forgotten on sign-out). Social groups its entries under headings. Mon espace uses five exclusive sections
 in `v2-shell.js`; its support row and the header shortcut open the same feedback form. The V2 game screen (`ui/v2-play.js`,
 #1081 PR 3) adds a quest line constellation / quest · Pause, labels the
 official clock and Guardians, adds « Règles » beside Contrôle guidé and moves the

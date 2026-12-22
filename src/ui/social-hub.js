@@ -111,7 +111,7 @@ export function setupSocialHub({doc=document,t=key=>key,isSignedIn=()=>false,ext
  // their original handlers; the panel only steps aside afterwards.
  menu?.addEventListener('click',event=>{if(event.target.closest('[data-social-leave]'))hide({restore:false})});
  views.notifications?.addEventListener('click',event=>{
-  if(event.target.closest('.social-notification')){hide({restore:false});return}
+  if(event.target.closest('.social-notification,.social-history-item')){hide({restore:false});return}
   const row=event.target.closest('[data-social-target]');if(!row)return;
   hide({restore:false});$(row.dataset.socialTarget)?.click();
  });

@@ -46,6 +46,7 @@ export default Object.freeze({
   'social.event.accepted': "{name} ha aceptado tu solicitud de amistad",
   'social.toDo': "Por atender",
   'social.dismiss': "Descartar: {text}",
+  'social.history': "Ya leídas ({count})",
   'social.new': "Nuevo",
   'social.time.now': "ahora mismo",
   'social.time.minutes': "hace {count} min",

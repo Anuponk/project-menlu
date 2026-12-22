@@ -900,7 +900,10 @@ entries, never another player, `authenticated` only, once per constellation and
 grid revision, so both can differ. V2 notifications store the ids set aside in the
 existing local key `lumenSocialNotificationsV1:<owner>` (`dismissed`, bounded,
 pruned to live events); no server state, and the underlying requests or
-challenges are left untouched.
+challenges are left untouched. #1416 adds `history` to the same key: a copy (id, kind,
+text, date, target) of each notification that left the active list, at most 50 for
+30 days, never counted on the bell, removed on explicit sign-out for that account and
+by the device erasure (every `lumen*` key). Owner decision: on the device only.
 The Jouer V2 home adds two local, per-account and per-day marks next to
 `lumenDailyDoneV1`: `lumenDailyStartedV1` and `lumenDailyRankV1` (the general-board
 place last shown with the result). They are presentation hints only, never sent,
