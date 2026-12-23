@@ -1,0 +1,118 @@
+{
+ "context": {
+  "app_version": "2.31.0+412",
+  "platform": "android-pwa",
+  "browser": "chromium",
+  "profile": {
+   "type": "account",
+   "bytes": 753000,
+   "quests": 1531
+  },
+  "nickname": "Zorro"
+ },
+ "timeline": [
+  {
+   "session_id": "11111111-2222-4333-8444-555555555555",
+   "trace_id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+   "sequence": 1,
+   "code": "sync_conflict",
+   "stage": "reconciliation",
+   "kind": "conflict",
+   "app_version": "2.31.0+412",
+   "platform": "android-pwa",
+   "browser": "chromium",
+   "before_state": "ready",
+   "after_state": "ready"
+  },
+  {
+   "session_id": "11111111-2222-4333-8444-555555555555",
+   "trace_id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+   "sequence": 2,
+   "code": "sync_conflict",
+   "stage": "reconciliation",
+   "kind": "conflict",
+   "app_version": "2.31.0+412",
+   "platform": "android-pwa",
+   "browser": "chromium",
+   "before_state": "ready",
+   "after_state": "ready"
+  },
+  {
+   "session_id": "11111111-2222-4333-8444-555555555555",
+   "trace_id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+   "sequence": 3,
+   "code": "sync_conflict",
+   "stage": "reconciliation",
+   "kind": "conflict",
+   "app_version": "2.31.0+412",
+   "platform": "android-pwa",
+   "browser": "chromium",
+   "before_state": "ready",
+   "after_state": "ready"
+  },
+  {
+   "session_id": "11111111-2222-4333-8444-555555555555",
+   "trace_id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+   "sequence": 4,
+   "code": "sync_conflict",
+   "stage": "reconciliation",
+   "kind": "conflict",
+   "app_version": "2.31.0+412",
+   "platform": "android-pwa",
+   "browser": "chromium",
+   "before_state": "ready",
+   "after_state": "ready"
+  },
+  {
+   "session_id": "11111111-2222-4333-8444-555555555555",
+   "trace_id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+   "sequence": 5,
+   "code": "sync_conflict",
+   "stage": "reconciliation",
+   "kind": "conflict",
+   "app_version": "2.31.0+412",
+   "platform": "android-pwa",
+   "browser": "chromium",
+   "before_state": "ready",
+   "after_state": "ready"
+  },
+  {
+   "session_id": "11111111-2222-4333-8444-555555555555",
+   "trace_id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+   "sequence": 6,
+   "code": "hydration_blocked",
+   "stage": "reconciliation",
+   "kind": "conflict",
+   "app_version": "2.31.0+412",
+   "platform": "android-pwa",
+   "browser": "chromium",
+   "before_state": "ready",
+   "after_state": "ready",
+   "email": "joueur@example.com",
+   "user_id": "9f0c3a52-1111-4111-8111-222222222222",
+   "note": "Mon mot de passe est hunter2, appelez-moi au 0612345678"
+  }
+ ],
+ "requests": [
+  {
+   "rpc": "lumen_reconcile_acquisitions",
+   "status": 500,
+   "ms": 8012,
+   "count": 7
+  },
+  {
+   "rpc": "lumen_reconcile_acquisitions",
+   "status": 200,
+   "ms": 1009,
+   "count": 73
+  },
+  {
+   "rpc": "lumen_x'; drop table y;--",
+   "status": 200,
+   "ms": 1
+  }
+ ],
+ "email": "joueur@example.com",
+ "user_id": "9f0c3a52-1111-4111-8111-222222222222",
+ "note": "Mon mot de passe est hunter2, appelez-moi au 0612345678"
+}

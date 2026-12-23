@@ -1,0 +1,26 @@
+{
+ "timeline": [
+  {
+   "session_id": "pas-un-uuid",
+   "code": "sync_conflict",
+   "sequence": 1
+  },
+  {
+   "code": "inconnu",
+   "sequence": 2
+  },
+  {
+   "session_id": "11111111-2222-4333-8444-555555555555",
+   "trace_id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+   "sequence": 3,
+   "code": "runtime_exception",
+   "stage": "runtime",
+   "kind": "unknown",
+   "app_version": "mauvaise version",
+   "platform": "android-pwa",
+   "browser": "chromium",
+   "before_state": "ready",
+   "after_state": "ready"
+  }
+ ]
+}

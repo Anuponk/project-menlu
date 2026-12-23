@@ -341,7 +341,9 @@ export const nodeSuites=[
  'preview-imported-constellations.test.mjs',
  'render-constellation-preview.test.mjs',
  'test-erasure-release-gate.mjs',
- 'unpublished-iau-constellations.test.mjs'
+ 'unpublished-iau-constellations.test.mjs',
+ // #1444: agent tools.
+ 'agent-tools-tests.mjs'
 ];
 
 // Those exact suites have their own required checks on the same PR revision.
