@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {evidencePath} from './evidence-path.mjs';
 import fs from 'node:fs';
 import {CONTENT_CONSTELLATIONS,CONTENT_PACKS} from '../src/campaign/content.js';
 // #1266: chapters I and II carry the astronomical and imaginary figures checked here;
@@ -64,10 +65,10 @@ export async function verifyAstronomicalRendering({send,evaluate},baseUrl){
     const shown=selector=>evaluate(`(()=>{const e=document.querySelector(${JSON.stringify(selector)});return !!e&&e.getClientRects().length>0&&getComputedStyle(e).visibility!=='hidden'})()`);
     assert(await shown(card+' svg.v2-detail-figure'),entry.id+' keeps its drawing at '+width+'×'+height);
     const overview=await inspect(card+' svg.v2-detail-figure',entry);
-    if(entry.id==='iau-ant'&&width===390){const shot=await send('Page.captureScreenshot',{format:'png'});fs.writeFileSync('docs/validation/issue508-horizons-390.png',Buffer.from(shot.data,'base64'));}
+    if(entry.id==='iau-ant'&&width===390){const shot=await send('Page.captureScreenshot',{format:'png'});fs.writeFileSync(evidencePath('issue508-horizons-390.png'),Buffer.from(shot.data,'base64'));}
     assert.equal(await evaluate("document.querySelectorAll('#v2Sky svg.v2-detail-figure').length"),1,entry.id+' is drawn once');
     const detail=overview;
-    if(entry.id==='iau-ant'&&width===390){const shot=await send('Page.captureScreenshot',{format:'png'});fs.writeFileSync('docs/validation/issue508-antlia-390.png',Buffer.from(shot.data,'base64'));}
+    if(entry.id==='iau-ant'&&width===390){const shot=await send('Page.captureScreenshot',{format:'png'});fs.writeFileSync(evidencePath('issue508-antlia-390.png'),Buffer.from(shot.data,'base64'));}
     checked.push({id:entry.id,iau:verifiedAstronomicalFigure(entry).iau,overview,detail});
    }
   }

@@ -1,6 +1,7 @@
 // #908 · Real browser: Abandonner on a canonical quest (the window that only a
 // victory used to set), persisted across reload, then expired.
 import assert from 'node:assert/strict';
+import {evidencePath} from './evidence-path.mjs';
 import fs from 'node:fs';
 import {connectBrowser,closeBrowser,acknowledgeLearningMilestones,REPLAY_FROM_REVIEW,openV2Quest,openV2Constellation} from './cdp-client.mjs';
 import {canonicalQuestList} from '../src/campaign/canonical-quests.js';
@@ -66,7 +67,7 @@ try{
   assert.equal(dialog.title,'Abandonner cette tentative ?');assert.match(dialog.copy,/Mon Ciel/);assert.match(dialog.copy,/1[45] min/);
   assert.equal(dialog.yes,'Abandonner et revenir au ciel');assert.equal(dialog.no,'Continuer la partie');
   assert.equal(dialog.focus,'abandonContinue','the safe choice has focus');assert.equal(dialog.overflow,false);
-  if(viewport.mobile)fs.writeFileSync(new URL('../docs/validation/abandon-confirm-390.png',import.meta.url),Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
+  if(viewport.mobile)fs.writeFileSync(evidencePath('abandon-confirm-390.png'),Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
   await evaluate('document.getElementById("abandonContinue").click()');
   assert.equal(await evaluate(visible('abandonConfirm')),false);
   // #925: the dialog paused the run; closing it resumes the same run once.

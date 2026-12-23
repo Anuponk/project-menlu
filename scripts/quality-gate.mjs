@@ -6,11 +6,13 @@ import {spawn,spawnSync} from "node:child_process";
 import {fileURLToPath} from "node:url";
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),"..");
-const validationDir=path.resolve(process.env.LUMEN_VALIDATION_DIR||path.join(root,"docs","validation"));
+// #1434: reports go to LUMEN_VALIDATION_DIR, else a private temp directory, never to tracked files.
+const validationDir=evidenceDir();
 fs.mkdirSync(validationDir,{recursive:true});
 // A failed suite must not upload JSON left in the checkout by a previous run.
 for(const output of [...browserSuites.map(s=>s.output),'ci-quality-summary.json'])
  fs.rmSync(path.join(validationDir,output),{force:true});
+import {evidenceDir} from './evidence-path.mjs';
 import {browserSuites,selectQualityPlan} from './quality-gate-browser-suites.mjs';
 import {selectNodeSuites} from "./quality-gate-suites.mjs";
 import {runPool} from "./quality-gate-pool.mjs";

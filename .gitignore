@@ -1,3 +1,4 @@
 node_modules/
 .agent/
 node_modules
+docs/validation/ci-*.json

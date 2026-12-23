@@ -1,4 +1,5 @@
 import {REPLAY_FROM_REVIEW} from './cdp-client.mjs';
+import {evidencePath} from './evidence-path.mjs';
 import {revealVictoryResults} from './cdp-client.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -34,7 +35,7 @@ export async function verifyCelestialUX({send,evaluate},url){
   assert.equal(await evaluate('getComputedStyle(document.getElementById("skyRevealCanvas")).display!=="none"'),true,'Constellation remains visible');
   await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Tab',code:'Tab',windowsVirtualKeyCode:9});
   assert.equal(await evaluate('!!document.activeElement.closest("#skyReveal")'),true,'keyboard stays in the scene');
-  const shot=await send('Page.captureScreenshot',{format:'png'});fs.writeFileSync(`docs/validation/celestial-constellation-${viewport.width}.png`,Buffer.from(shot.data,'base64'));
+  const shot=await send('Page.captureScreenshot',{format:'png'});fs.writeFileSync(evidencePath(`celestial-constellation-${viewport.width}.png`),Buffer.from(shot.data,'base64'));
   await realClick('skyRevealNext',viewport.mobile);assert.equal(await evaluate('document.getElementById("skyReveal").hidden'),true);
   const next=all.find(q=>q.ordinal===last.ordinal+1);assert.deepEqual(await evaluate('lumenDiagnostics.snapshot().puz.reg'),next.reg,'The real next constellation board loads');
   assert.equal(await evaluate('JSON.stringify(lumenDiagnostics.snapshot().progress)'),won,'Next cannot grant another reward');
@@ -45,7 +46,7 @@ export async function verifyCelestialUX({send,evaluate},url){
   assert.match(await evaluate('document.getElementById("skyRevealNext").textContent'),/Admirer mon ciel/,'No promise to open locked next Adventure');
   assert.equal(await evaluate('document.querySelector(".celestial-panorama").getAnimations({subtree:true}).some(a=>a.effect.getTiming().iterations===Infinity)'),false,'No permanent cinematic animation');
   await realClick('skyRevealTitle',viewport.mobile);
-  const adventureShot=await send('Page.captureScreenshot',{format:'png'});fs.writeFileSync(`docs/validation/celestial-adventure-${viewport.width}.png`,Buffer.from(adventureShot.data,'base64'));
+  const adventureShot=await send('Page.captureScreenshot',{format:'png'});fs.writeFileSync(evidencePath(`celestial-adventure-${viewport.width}.png`),Buffer.from(adventureShot.data,'base64'));
   await realClick('skyRevealNext',viewport.mobile);assert.equal(await evaluate('document.getElementById("adventureNotice").hidden'),true,'No second popup after adventure');
   results.push({viewport,constellation:true,adventure:true,singleScene:true,combinedRanking:true,keyboard:true,refreshSilent:true,noRewardOnNavigation:true,lockedNext:true});
  }
