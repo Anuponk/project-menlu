@@ -86,7 +86,9 @@ No live activation is part of the B1 implementation PR.
   legacy quests keep the band of the board they replaced (#1229), every other difficulty is recomputed.
 - `await window.runHintTests()` tests one size; `await window.lumenDiagnostics.runAllHintTests()`
   derives all sizes from the catalogue. Use an isolated QA/guest profile and read
-  actual totals/failures from the returned results and `docs/validation/ci-*.json`.
+  actual totals/failures from the returned results and the `ci-*.json` reports of `LUMEN_VALIDATION_DIR`
+  (a private temp directory by default). Since #1434 no suite rewrites a tracked file: screenshots go through
+  `scripts/evidence-path.mjs`, and `LUMEN_WRITE_EVIDENCE=1` refreshes the documented copies in `docs/validation` on purpose.
 
 Old counts (66, 69, 79, 316 or 360 executions) below describe historical runs,
 not current totals. `module-structure-tests.mjs` retains original case labels plus

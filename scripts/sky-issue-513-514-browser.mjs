@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {evidencePath} from './evidence-path.mjs';
 import fs from 'node:fs';
 import {canonicalQuestList} from '../src/campaign/canonical-quests.js';
 import {CONTENT_CONSTELLATIONS,CONTENT_PACKS} from '../src/campaign/content.js';
@@ -62,7 +63,7 @@ export async function verifySkyIssueRegressions({send,evaluate},url){
   for(let i=0;i<100&&!(await evaluate('!!window.lumenDiagnostics?.uxArrived?.()'));i++)await sleep(50);
   await openSky();
   assert.equal(await page(),reopenDestination,'A new start returns to the active quest destination');
-  if(width===390){const shot=await send('Page.captureScreenshot',{format:'png'});fs.writeFileSync('docs/validation/issue514-tabs-390.png',Buffer.from(shot.data,'base64'));}
+  if(width===390){const shot=await send('Page.captureScreenshot',{format:'png'});fs.writeFileSync(evidencePath('issue514-tabs-390.png'),Buffer.from(shot.data,'base64'));}
  }
  // Partial Antlia was the reported defect. Also cover empty/complete and
  // authentic small/large source figures; never fabricate astronomical points.
@@ -83,7 +84,7 @@ export async function verifySkyIssueRegressions({send,evaluate},url){
    assert.equal(drawing.secondary,Math.max(0,earned-figure.count));
    assert.equal(await evaluate('JSON.stringify(lumenDiagnostics.snapshot().progress)'),before,'Drawing does not alter rewards');
    results.push({width,id:entry.id,earned,total:group.length,drawing});
-   if(width===390&&entry.id==='iau-ant'&&earned===7){const shot=await send('Page.captureScreenshot',{format:'png'});fs.writeFileSync('docs/validation/issue513-antlia-partial-390.png',Buffer.from(shot.data,'base64'));}
+   if(width===390&&entry.id==='iau-ant'&&earned===7){const shot=await send('Page.captureScreenshot',{format:'png'});fs.writeFileSync(evidencePath('issue513-antlia-partial-390.png'),Buffer.from(shot.data,'base64'));}
   }
  }
  return {providerNetworkBlocked:true,realPlayerData:false,results};

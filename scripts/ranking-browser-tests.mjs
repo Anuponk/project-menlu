@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {evidencePath} from './evidence-path.mjs';
 import fs from 'node:fs';
 import {connectBrowser,closeBrowser,revealVictoryResults} from './cdp-client.mjs';
 const {send,evaluate,errors}=await connectBrowser(),results=[];
@@ -36,7 +37,7 @@ try{
    if(locale==='en'&&position===7) assert.match(await evaluate('document.querySelector(".ranking").textContent'),/Écho Alcyone 1.*Virtual echo.*You: 7th/s);
    assert.equal(await evaluate('document.querySelectorAll(".ranking button").length'),0,'No registration/skip popup');
    const geometry=await evaluate(`(()=>{const el=document.querySelector('.ranking'),podium=document.querySelector('.ranking-podium'),next=document.getElementById('skyRevealNext'),r=el.getBoundingClientRect(),b=next.getBoundingClientRect();return {fits:r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight,controls:[...document.querySelectorAll('#skyReveal .sky-reveal-actions button')].filter(e=>!e.hidden).every(e=>{const a=e.getBoundingClientRect();return a.top>=0&&a.bottom<=innerHeight&&a.left>=0&&a.right<=innerWidth}),scroll:podium.scrollHeight>podium.clientHeight,body:document.documentElement.scrollWidth>innerWidth||document.documentElement.scrollHeight>innerHeight,rank:{top:r.top,bottom:r.bottom},button:{top:b.top,bottom:b.bottom},details:[...document.querySelectorAll('#skyRevealResults > *, #skyRevealTitle, .sky-reveal-card')].map(e=>({id:e.id,cls:e.className,hidden:e.hidden,top:e.getBoundingClientRect().top,height:e.getBoundingClientRect().height,width:e.getBoundingClientRect().width,font:getComputedStyle(e).fontSize,text:e.textContent.slice(0,160)}))}})()`);
-   if(!geometry.controls){const shot=await send('Page.captureScreenshot');fs.writeFileSync(new URL('../docs/validation/highscore-overflow.png',import.meta.url),Buffer.from(shot.data,'base64'))}
+   if(!geometry.controls){const shot=await send('Page.captureScreenshot');fs.writeFileSync(evidencePath('highscore-overflow.png'),Buffer.from(shot.data,'base64'))}
    assert.equal((geometry.fits || height<650)&&!geometry.scroll&&!geometry.body,true,JSON.stringify({width,height,position,geometry}));
   }
   await evaluate(`window.rankView.clear();const marker=document.createElement('span');marker.style.animation='victoryRewardIn 800ms both';surface.append(marker);presentation.start(()=>{marker.remove();window.rankView.show({id:'test'});window.rankView.mount()})`);
@@ -49,7 +50,7 @@ try{
   await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
   await evaluate('window.rankView.show({id:"test"});window.rankView.mount()');await until('document.querySelectorAll(".ranking-row").length===3');
   assert.equal(await evaluate('document.querySelector(".ranking-podium").getAnimations({subtree:true}).length'),0);
-  if(width===390&&height===844){const shot=await send('Page.captureScreenshot');fs.writeFileSync(new URL('../docs/validation/highscore-390.png',import.meta.url),Buffer.from(shot.data,'base64'))}
+  if(width===390&&height===844){const shot=await send('Page.captureScreenshot');fs.writeFileSync(evidencePath('highscore-390.png'),Buffer.from(shot.data,'base64'))}
   await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]});results.push({width,height,podium:true,personal:true,noScore:true,virtualLabels:true,noBodyScroll:true,combinedScreen:true,reducedMotion:true});
  }
  assert.deepEqual(errors,[]);if(process.argv[2])fs.writeFileSync(process.argv[2],JSON.stringify({results,errors},null,2));console.log(JSON.stringify(results));

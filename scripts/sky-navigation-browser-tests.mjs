@@ -2,6 +2,7 @@
 // checks (pages of six cards, adventure rail, sky card) left with the V1 map; the V2
 // layout itself is covered by v2-sky-browser-tests.
 import {REPLAY_FROM_REVIEW,revealVictoryResults,openV2Constellation} from './cdp-client.mjs';
+import {evidencePath} from './evidence-path.mjs';
 import assert from 'node:assert/strict';
 import {verifyCelestialUX} from './celestial-ux-browser.mjs';
 import fs from 'node:fs';
@@ -286,7 +287,7 @@ try{
    assert.deepEqual((await snapshot()).progress,restored.progress,'Synthetic browsing cannot mutate real progression');
   }
   await evaluate('lumenDiagnostics.setSkyCatalogue(null)');
-  const shot=await send('Page.captureScreenshot',{format:'png'});fs.writeFileSync(`docs/validation/issue96-${viewport.width}.png`,Buffer.from(shot.data,'base64'));
+  const shot=await send('Page.captureScreenshot',{format:'png'});fs.writeFileSync(evidencePath(`issue96-${viewport.width}.png`),Buffer.from(shot.data,'base64'));
   // New player completes the free Adventure and sees a locked next Adventure.
   await reseed({solved:Object.fromEntries(Array.from({length:CONTENT_PACKS[0].questCount-1},(_,i)=>[i,1])),badges:{historical:1}});
   await evaluate(`document.querySelector('#v2Nav [data-v2-tab="play"]').click()`);

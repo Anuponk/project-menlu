@@ -419,6 +419,8 @@ Baseline: `bef5f32`. All paths are repository-relative. This phase indexes exist
 
 Browser harness (#1483): `scripts/cdp-client-tests.mjs` covers the single announced retry of an evaluation after a navigation, and that page errors, timeouts and assertions are never retried.
 
+Evidence files (#1434): `scripts/evidence-path-tests.mjs` (node gate) checks that screenshots and gate reports go to `LUMEN_VALIDATION_DIR` or a private temp directory, and that no script writes a screenshot straight into `docs/validation`.
+
 Analytics retention (#1436): `scripts/fixtures/analytics-rollup-1436.sql` (`ledger-sql`) seeds old and recent events, checks that nothing is purged before the first summary, that every summarised optional event older than 90 days goes, gameplay evidence included (owner decision of 2026-12-23), while audience events stay, and that the legacy cockpit (new/returning players, daily curve) and `lumen_admin_accounts` answer the same before and after the purge.
 
 Agent tools (#1444): `scripts/agent-tools-tests.mjs` (node gate) covers the context sheet (`agent-context.mjs`: references, map ranking FR→EN, bounded output, no-match case, file fallback), the anonymised diagnosis (`agent-diag.mjs`, fixtures `scripts/fixtures/agent-diag/` for #1344, #1410 and an incomplete trace with injected secrets), the test summary (`agent-test.mjs`, fixtures `scripts/fixtures/agent-test/`: grouped repeats, plain assertion, custom gate, unknown failure, timeout, raw exit code), the relay note (`agent-relay.mjs`: stale SHA and failed tests never reported valid), the routing grid (`agent-route.mjs`) and the AGENTS.md split (every former rule kept, `scripts/fixtures/agents-md-before-1450.md`, links resolve).

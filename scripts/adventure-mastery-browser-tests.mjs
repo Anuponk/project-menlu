@@ -1,4 +1,5 @@
 import {REPLAY_FROM_REVIEW} from './cdp-client.mjs';
+import {evidencePath} from './evidence-path.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {canonicalQuestList} from '../src/campaign/canonical-quests.js';
@@ -60,7 +61,7 @@ try{
   if(width>=360&&width<600)assert(fit.hostScroll<=1&&fit.cardScroll<=1&&fit.lowest<=height,'#705: the whole mastery screen fits without vertical scroll '+JSON.stringify({width,height,fit}));
   results.push({width,height,fit});
   await evaluate("document.getElementById('skyRevealTitle').click()");
-  if(width===390){const shot=await send('Page.captureScreenshot',{format:'png'});fs.writeFileSync(`docs/validation/adventure-mastery-${pack.id}.png`,Buffer.from(shot.data,'base64'))}
+  if(width===390){const shot=await send('Page.captureScreenshot',{format:'png'});fs.writeFileSync(evidencePath(`adventure-mastery-${pack.id}.png`),Buffer.from(shot.data,'base64'))}
   await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Tab',code:'Tab',windowsVirtualKeyCode:9});
   assert(await evaluate('!!document.activeElement.closest("#skyReveal")'));
   const saved=await evaluate('JSON.stringify(lumenDiagnostics.snapshot().progress)');
@@ -73,7 +74,7 @@ try{
   await evaluate(`document.querySelector('#adventureRail [data-pack-id="${appearance.ordinaryId}"]').click()`);
   assert.equal(await evaluate(`getComputedStyle(document.querySelector('#adventureRail [data-pack-id="${pack.id}"]')).backgroundImage`),appearance.background,'The mastered fill remains when another adventure is selected');
   assert.equal(await evaluate(`document.querySelector('#adventureRail [data-pack-id="${pack.id}"]').getAttribute('aria-pressed')`),'false');
-  if(width===390){const shot=await send('Page.captureScreenshot',{format:'png'});fs.writeFileSync(`docs/validation/mastered-rail-${pack.id}.png`,Buffer.from(shot.data,'base64'))}
+  if(width===390){const shot=await send('Page.captureScreenshot',{format:'png'});fs.writeFileSync(evidencePath(`mastered-rail-${pack.id}.png`),Buffer.from(shot.data,'base64'))}
   await navigateAndWait({send,evaluate},'Page.reload');await acknowledgeLearningMilestones(evaluate);
   assert.equal(await evaluate("document.getElementById('skyReveal').hidden"),true,'Refresh cannot replay mastery');
   await evaluate("document.getElementById('openSky').click()");

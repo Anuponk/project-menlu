@@ -1,6 +1,7 @@
 // #929 (EPIC #928 V1) · Real page: « Mes cercles » from the social hub. RPCs are
 // an in-page model of the SQL contract proven by fixtures/private-circles-929.sql.
 import assert from 'node:assert/strict';
+import { evidencePath } from './evidence-path.mjs';
 import fs from 'node:fs';
 import { connectBrowser, navigateAndWait, acknowledgeLearningMilestones } from './cdp-client.mjs';
 
@@ -335,7 +336,7 @@ try {
     assert.match(await text(), /1 membre sans temps sur cette quête/);
     if (width === 360)
       fs.writeFileSync(
-        new URL('../docs/validation/circles-360.png', import.meta.url),
+        evidencePath('circles-360.png'),
         Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64'),
       );
     assert.equal(

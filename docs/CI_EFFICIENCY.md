@@ -167,7 +167,7 @@ these checks. The selector remains local; unknown impact still expands to full.
 | Indicator | Source / interpretation |
 |---|---|
 | Targeted local duration | `test:affected` prints the temporary log directory; `timings.json` there records mode, wall time, per-suite times and failures. No selected suites means no timing sample, rather than a zero-duration validation. |
-| Full local validation | `test:full` uses the same timing file; `quality-gate.mjs` also writes `docs/validation/ci-quality-summary.json`, including failed attempts and browser worker count. |
+| Full local validation | `test:full` uses the same timing file; `quality-gate.mjs` also writes `ci-quality-summary.json` into `LUMEN_VALIDATION_DIR` (a private temp directory by default since #1434, never a tracked file), including failed attempts and browser worker count. |
 | CI duration | Read-only collector below. Group by workflow, event, conclusion and executed/reused. Execution wall time is first job start to last job end; setup/checkout/upload included, queue time excluded. Job durations are separate. |
 | Runs / reruns per PR | `perPR` counts observed workflow runs separately from `sum(run_attempt - 1)`. Heads indicate revisions, not diagnosed bug fixes. Commit-to-PR lookup handles empty `pull_requests` API arrays. Partial windows undercount lifetimes. |
 | Avoidable failures | Manual classification with a linked failing run and diagnosis; never infer from a red conclusion. Baseline: **unavailable**, not zero. |
