@@ -120,6 +120,7 @@ const account = {
   daily: { started: 0, abandoned: 0 },
   commerce: { shop_open: 2, limit_block_new: 1, limit_block_replay: 0, checkout_start: 0 },
   android: null,
+  max_quest: 137,
 };
 const listed = (sources) =>
   playerRows({ window: { until: '2026-03-30T00:00:00+02:00' }, sources, rows: [account] })[0]
@@ -131,8 +132,13 @@ let values = listed({
   native: '2026-03-01',
 });
 assert.equal(values.length, playerHeaders.length);
-assert.equal(playerHeaders[21], 'Min. J0 (incomplet)');
-assert.deepEqual(values.slice(15, 22), [0, 1, 2, 3, 4, 5, 6]);
+assert.equal(playerHeaders[22], 'Min. J0 (incomplet)');
+assert.deepEqual(values.slice(16, 23), [0, 1, 2, 3, 4, 5, 6]);
+// Highest quest reached: its catalogue number, all-time; empty for a player who never played.
+assert.equal(playerHeaders[9], 'Quête max atteinte');
+assert.equal(values[9], 137);
+assert.equal(playerRows({ rows: [{ ...account, max_quest: null }] })[0].values[9], null);
+assert.match(playerDetail({ ...account, max_quest: 137 }), /Quête max atteinte<\/dt><dd>n° 137</);
 assert.equal(values[playerHeaders.indexOf('Sans résolution enregistrée')], 1);
 assert.equal(values[playerHeaders.indexOf('Minutes 30 j clos')], null);
 assert.equal(values[playerHeaders.indexOf('Défis lancés')], 0);
