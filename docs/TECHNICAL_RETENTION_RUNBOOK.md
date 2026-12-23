@@ -7,11 +7,12 @@ proposée à adopter avant activation ; les réglages fournisseurs sont distinct
 
 ## Périmètre exact
 
-- Statistiques techniques de plus de 90 jours : seulement la liste explicite
-  d'événements dans la fonction. Victoires, tentatives, indices, événements
-  inconnus, connexions au compte et preuves historiques de jeu sont exclus. Le backfill historique
-  peut dépendre d'analytics : ne jamais élargir cette liste sans preuve de
-  préservation des acquis. Cela ne prétend pas purger toutes les analytics.
+- Statistiques techniques de plus de 90 jours : purge nocturne `lumen-analytics-rollup`
+  (#1436), seulement après leur résumé et bornée à 20 000 lignes par nuit. Depuis la décision
+  du propriétaire du 23/12/2026, elle couvre tous les événements résumés, preuves de jeu
+  comprises ; la mesure d'audience garde ses 13 mois. Les acquis ne dépendent pas de ces
+  événements (profil, reçus, scores). La fonction préparée de
+  `20261022192259_lumen_technical_retention.sql` n'est pas appliquée.
 - Retours au statut **closed** depuis plus de 180 jours, sans `privacy_hold`.
   `new`, `reviewed`, `fixed` et les dossiers sous conservation motivée sont
   conservés. Un retour ancien juste clôturé commence son délai à sa clôture.
