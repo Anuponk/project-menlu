@@ -108,7 +108,7 @@ pour le même compte garde la section et la relit une fois si elle est visible ;
 changement de compte la réinitialise puis la relit si Mon espace est affiché. Le retour
 des réglages Android réutilise l'unique démarrage du compte (plus de seconde
 initialisation). L'ancien service push (`lumen-push-reminders-hourly`) est désactivé
-depuis le 1er décembre, sans suppression d'abonnements.
+depuis le 1er décembre, sans suppression d'abonnements ; la tâche planifiée est retirée par #1435 (les abonnements restent).
 
 ## Ouvrir directement le réglage Android (#1034, 30 novembre 2026)
 

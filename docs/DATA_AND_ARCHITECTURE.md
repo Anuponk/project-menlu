@@ -3545,3 +3545,7 @@ sent to the server, synced, exported or tied to an account; it is not player
 progress and an account change leaves it as is. In the Android app (TWA, native code
 ≥ 13) it opens `lumen-app://review`, handled by `ReviewActivity`
 (Play In-App Review). Details and acceptance: [android/PLAY.md](../android/PLAY.md#noter-lumen-sur-google-play-1369).
+
+### Database hygiene of the #1430 audit (#1435, #1437, #1438, #1443)
+
+Migration `20261223120000_db_hygiene_1430.sql`, idempotent, owner-validated audit. It unschedules the inactive `lumen-push-reminders-hourly` job (push subscriptions untouched); revokes execute on `lumen_has_analytics_cockpit()` from the API roles (no call since 2026-08-01; removal after 30 days of observation, with the other unused RPCs of #1437); indexes the eleven foreign keys that point at a player, so an account deletion does not scan those tables (catalogue keys unchanged, no index dropped: the unused ones weigh about 150 kB in total); reads `auth.uid()` once per query in the `lumen.entitlements` policy; drops the empty `lumen_391_test` schema (`lumen_recette` stays). No player row, rule or grant used by a client changes. Fixture: `scripts/fixtures/db-hygiene-1430.sql`.

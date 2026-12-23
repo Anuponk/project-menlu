@@ -1279,3 +1279,9 @@ jobs:
             -f scripts/fixtures/quest-first-badges.sql \
             -f scripts/fixtures/ranking-reset-proven-974.sql \
             -f scripts/fixtures/sky-upgrade-offers.sql
+      - name: Verify the database hygiene of the #1430 audit (#1435, #1437, #1438, #1443)
+        env:
+          PGPASSWORD: isolated-test-only
+        run: |
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 \
+            -f scripts/fixtures/db-hygiene-1430.sql

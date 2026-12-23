@@ -625,7 +625,7 @@ Phase 2 follow-up: `admin-catalogue.test.mjs`, `generated-adventure-map.test.mjs
 
 ## SQL and other checks
 
-`scripts/fixtures/canonical-ledger-bootstrap.sql`, `scripts/fixtures/canonical-ledger-replay.sql`, `scripts/fixtures/canonical-snapshot-guard.sql` and `scripts/fixtures/sync-health-incidents.sql` exercise real migration behavior in disposable PostgreSQL. They cover replay/idempotence, snapshot protection and incident signals. Bootstrap deliberately creates `auth`/`lumen` schemas; never run these against a player database. See `docs/TESTING.md` for the existing SQL regression procedure. `supabase/tests/391_isolated_reward_ledger.sql` and `supabase/tests/391_profile_preflight.sql` are additional existing SQL checks; inspect their prerequisites before execution.
+`scripts/fixtures/canonical-ledger-bootstrap.sql`, `scripts/fixtures/canonical-ledger-replay.sql`, `scripts/fixtures/canonical-snapshot-guard.sql` and `scripts/fixtures/sync-health-incidents.sql` exercise real migration behavior in disposable PostgreSQL. They cover replay/idempotence, snapshot protection and incident signals. Bootstrap deliberately creates `auth`/`lumen` schemas; never run these against a player database. See `docs/TESTING.md` for the existing SQL regression procedure. `supabase/tests/391_profile_preflight.sql` is an additional existing SQL check; inspect its prerequisites before execution. The former `391_isolated_reward_ledger.sql` and its schema `lumen_391_test` were removed by #1443 (superseded by the private `lumen_recette` rehearsal).
 
 Deployment checks also exist as `scripts/o2switch-deploy-tests.py` and `scripts/o2switch-https-tests.py`. They are indexed only; deployment/Actions optimization belongs to phase 3.
 
