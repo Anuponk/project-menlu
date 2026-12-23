@@ -139,6 +139,31 @@ export async function acknowledgeLearningMilestones(evaluate){
 // #962: the production Supabase host, blocked for every browser test unless a run
 // explicitly opts in (LUMEN_TEST_ALLOW_PRODUCTION=1, never set in CI).
 export const PRODUCTION_SUPABASE_BLOCK=process.env.LUMEN_TEST_ALLOW_PRODUCTION==='1'?null:'*://tjdjlavmusmncuszhsuw.supabase.co/*';
+// #1483: a navigation that commits while an evaluation is in flight destroys its context and
+// Chrome answers « Inspected target navigated or closed » (two CI reruns on 2026-12-23).
+// The evaluation is run again once, on the page that replaced it, after that page has loaded;
+// the retry is announced, and a second failure is thrown with the expression.
+export const NAVIGATED=/Inspected target navigated or closed|Execution context was destroyed|Cannot find context with specified id/;
+export function createEvaluate(getSend,{wait=ms=>new Promise(resolve=>setTimeout(resolve,ms)),log=message=>console.error(message)}={}){
+ const once=async(expression,awaitPromise)=>{
+  const result=await getSend()('Runtime.evaluate',{expression,awaitPromise,returnByValue:true});
+  if(result.exceptionDetails)throw Error(result.exceptionDetails.exception?.description||JSON.stringify(result.exceptionDetails));
+  return result.result.value;
+ };
+ return async function evaluate(expression,awaitPromise=false){
+  try{return await once(expression,awaitPromise)}
+  catch(error){
+   if(!NAVIGATED.test(String(error?.message)))throw error;
+   log('cdp: evaluation retried once after a navigation · '+String(expression).slice(0,120));
+   for(let n=0;n<50;n++){
+    try{if(await once("document.readyState==='complete'",false))break}catch(e){if(!NAVIGATED.test(String(e?.message)))throw e}
+    await wait(100);
+   }
+   try{return await once(expression,awaitPromise)}
+   catch(second){throw Error(String(second?.message)+' · after one retry · '+String(expression).slice(0,240))}
+  }
+ };
+}
 export async function connectBrowser(){
  const endpoint=process.env.LUMEN_CDP_URL||'http://127.0.0.1:9222';
  let page=null;
@@ -160,7 +185,7 @@ export async function connectBrowser(){
   else if(message.method==='Runtime.consoleAPICalled'){const values=(message.params.args||[]).map(a=>a.value??a.description);if(values.some(v=>String(v).startsWith('lumen-init:')))console.log(...values)}
  };
  function send(method,params={}){return new Promise((resolve,reject)=>{const key=++id;const timeout=setTimeout(()=>{pending.delete(key);reject(Error("CDP timeout after 15s: "+method+(params.expression?" · "+String(params.expression).slice(0,240):"")))},15000);pending.set(key,message=>{clearTimeout(timeout);message.error?reject(Error(JSON.stringify(message.error))):resolve(message.result)});ws.send(JSON.stringify({id:key,method,params}))})}
- async function evaluate(expression,awaitPromise=false){const result=await send('Runtime.evaluate',{expression,awaitPromise,returnByValue:true});if(result.exceptionDetails)throw Error(result.exceptionDetails.exception?.description||JSON.stringify(result.exceptionDetails));return result.result.value}
+ const evaluate=createEvaluate(()=>send);
  // #962: browser tests never reach the production Supabase project (they sent ~65k
  // anonymous reads a day to it). Every blocked-URL list a suite sets keeps this host.
  if(PRODUCTION_SUPABASE_BLOCK){

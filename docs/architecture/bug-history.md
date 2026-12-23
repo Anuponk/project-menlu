@@ -556,3 +556,10 @@ liée à ses paramètres (`lumenFixtureSeed`), et un fixture aux paramètres dif
 repart d'un onglet propre. Les rechargements d'un même fixture gardent leur état.
 Résultat : 132 passes consécutives sans échec. Leçon : un fixture qui s'initialise sur
 un drapeau de l'onglet doit porter ses paramètres, pas seulement sa présence.
+
+## Browser CI: « Inspected target navigated or closed » (#1483)
+
+- **Symptom:** a browser shard failed with `{"code":-32000,"message":"Inspected target navigated or closed"}` at `scripts/cdp-client.mjs` (v2-sky #1329 block on #1480, canonical-replay on #1482); a rerun passed each time.
+- **Cause:** a navigation committed while a `Runtime.evaluate` was in flight, so Chrome destroyed its execution context. The client threw at once, without the expression.
+- **Fix:** `createEvaluate()` runs the evaluation again **once** on the page that replaced it, after `document.readyState==='complete'`, and prints `cdp: evaluation retried once after a navigation`. Page exceptions, failed assertions and protocol timeouts are never retried; a second failure carries the expression.
+- **Test:** `scripts/cdp-client-tests.mjs` (node gate).
