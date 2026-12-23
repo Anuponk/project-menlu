@@ -345,7 +345,9 @@ export const nodeSuites=[
  // #1444: agent tools.
  'agent-tools-tests.mjs',
  // #1452: difficulty contract, legacy band of revision 4 included.
- 'difficulty-canonical-test.mjs'
+ 'difficulty-canonical-test.mjs',
+ // #1483: one guarded retry of a CDP evaluation after a navigation.
+ 'cdp-client-tests.mjs'
 ];
 
 // Those exact suites have their own required checks on the same PR revision.
