@@ -31,6 +31,7 @@ Single entry point for Codex and Claude (`CLAUDE.md` imports this file). It hold
 - Production: applying a migration, writing to the production database or deploying needs the owner's explicit approval each time. Logs only through `node scripts/log-query-guard.mjs` (bounded window, aggregate first). Lumen is Free-first on Supabase: minimise calls, egress, storage and logs.
 - No secret, credential, player save or personal data in any output, issue, PR, relay note or summary.
 - Issues: To do → In progress → To be tested → Done, On hold with a reason. **Never close an issue on merge**; report development, CI, merge, deployment SHA and functional testing as separate facts.
+- CI is the scarce resource (#1039): test locally before the first push, push a branch as few times as possible, keep one open PR at a time ([delivery](docs/agents/delivery.md#validate-and-deliver)).
 - Group compatible, related tickets into as few PRs as practical, tested locally as a batch, each ticket with its own acceptance checklist; split only for dependencies, risk or independent rollback ([delivery](docs/agents/delivery.md#execution-efficiency-and-bounded-scope)).
 - A request to implement or fix authorises the PR and its merge once every required check passes, unless the user asks for review first, a draft or no merge.
 - Remove the temporary clone after the merge or hand-off, once nothing unpushed remains.

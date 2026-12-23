@@ -198,3 +198,10 @@ Contrôles conservés dans tous les cas : validation sur le commit exact, refus 
 > Je ne lancerai aucun essai avant votre réponse.
 >
 > Cordialement,
+
+## Décisions du propriétaire (23/12/2026)
+
+1. Question au support o2switch : non envoyée.
+2. Rester sur GitHub hébergé : confirmé.
+3. Le dépôt reste public ; aucun passage en privé prévu. Le POC et le runner séparé sont sans objet.
+4. Règles de méthode validées et inscrites dans `AGENTS.md` et `docs/agents/delivery.md` : tests locaux avant le premier push, pousser le moins souvent possible, une seule PR ouverte à la fois, relance seulement après lecture du résumé d'échec.
