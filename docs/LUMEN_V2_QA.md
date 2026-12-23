@@ -184,9 +184,7 @@ fermeture. Observer aussi Vérifier et le Contrôle guidé ainsi que le témoin 
 
 - Le sélecteur LUMEN Lab et `ux-lab-tests.mjs` sont retirés par #1115 (lot 1) ;
   `v2-sky`, `v2-competition` et `v2-notifications` tournent sur la V2 livrée.
-- `scripts/fixtures/ux-lab-1087.sql` teste le rôle anonyme, l’absence d’identité,
-  le témoin, le propriétaire, l’expiration et le kill switch. Exécuter sur une
-  base jetable après les dépendances de la migration.
+- `scripts/fixtures/ux-lab-1087.sql` est retiré par #1453 : le Lab a disparu avec #1115, et `ux-v2-public-1109.sql` et `ux-v2-frozen-1115.sql` (job `ledger-sql`) couvrent le rôle anonyme et les interrupteurs.
 
 ## Audit V1 et plan de décommissionnement (#1115)
 

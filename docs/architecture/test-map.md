@@ -38,8 +38,8 @@ screen (header, labelled status, Pause, back to Mon ciel, no bar, fits 360×640)
 and Mon espace reachable above Mon ciel, the Mon ciel Défi banner hidden once
 played (#1083) and the outside tap (#1094); `v2-dismiss-tests.mjs` covers the
 gesture rule and the excluded dialogs; `v2-swipe-tests.mjs` the swipe threshold
-and direction, the browser suite swipes in the detail and across adventures. `fixtures/ux-lab-1087.sql` covers the
-roles, owner, expiry and global flag on a disposable database.
+and direction, the browser suite swipes in the detail and across adventures. The former `fixtures/ux-lab-1087.sql` was removed by #1453 (Lab withdrawn by #1115);
+`ux-v2-public-1109.sql` and `ux-v2-frozen-1115.sql` cover roles and flags in the `ledger-sql` job.
 
 Compétition V2 #1101 §8: `competition-ranking-tests.mjs` rejects legacy incomplete
 boards and invalid windows; `daily-attempt-storage-tests.mjs` uses the real engine

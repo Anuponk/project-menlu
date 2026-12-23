@@ -838,6 +838,15 @@ jobs:
             -f supabase/migrations/20261204150000_profile_size_limit_2mib.sql \
             -f supabase/migrations/20261204150000_profile_size_limit_2mib.sql \
             -f scripts/fixtures/profile-size-limit-2mib.sql
+      - name: Verify the 8 MiB opening of the expansion profiles, as applied in production after the 2 MiB step (#1266, #1453)
+        env:
+          PGPASSWORD: isolated-test-only
+          LUMEN_SQL_FIXTURE: '1'
+        run: |
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 \
+            -f supabase/migrations/20261209200000_expansion_opening_1266.sql \
+            -f supabase/migrations/20261209200000_expansion_opening_1266.sql \
+            -f scripts/fixtures/expansion-opening-1266.sql
       - name: Verify Cockpit Central access, aggregates, Premium journal (#1213) and 24 h availability (#1215)
         env:
           PGPASSWORD: isolated-test-only
@@ -1285,3 +1294,17 @@ jobs:
         run: |
           psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 \
             -f scripts/fixtures/db-hygiene-1430.sql
+      - name: Verify Play invitation pause, push retention and seven-day recap (#1194, #1036, #1085, #1453)
+        env:
+          PGPASSWORD: isolated-test-only
+        run: |
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 \
+            -f supabase/migrations/20261204160000_play_invitation_pause_1194.sql \
+            -f supabase/migrations/20261204160000_play_invitation_pause_1194.sql \
+            -f scripts/fixtures/play-invitation-pause-1194.sql \
+            -f supabase/migrations/20261204180000_push_retention_1036.sql \
+            -f supabase/migrations/20261204180000_push_retention_1036.sql \
+            -f scripts/fixtures/push-retention-1036.sql \
+            -f supabase/migrations/20261204170000_seven_days_recap_1085.sql \
+            -f supabase/migrations/20261204170000_seven_days_recap_1085.sql \
+            -f scripts/fixtures/seven-days-recap-1085.sql

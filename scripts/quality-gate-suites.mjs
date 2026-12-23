@@ -343,7 +343,9 @@ export const nodeSuites=[
  'test-erasure-release-gate.mjs',
  'unpublished-iau-constellations.test.mjs',
  // #1444: agent tools.
- 'agent-tools-tests.mjs'
+ 'agent-tools-tests.mjs',
+ // #1452: difficulty contract, legacy band of revision 4 included.
+ 'difficulty-canonical-test.mjs'
 ];
 
 // Those exact suites have their own required checks on the same PR revision.
