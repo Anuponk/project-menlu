@@ -83,6 +83,7 @@ export function dailyQuest(entry){
 }
 
 // Thin client over the server contracts (docs/DAILY_CHALLENGE.md §3).
+export const TODAY_SHARE_MS=3000;
 export function createDailyClient(supabase){
  async function rpc(name,args={}){
   if(!supabase)throw new Error('cloud_unavailable');
@@ -90,21 +91,33 @@ export function createDailyClient(supabase){
   if(error)throw new Error(error.message||'unavailable');
   return data;
  }
- const today=()=>rpc('lumen_daily_today');
+ // #1439: two screens read « today » within the same cold start. One answer is shared for a
+ // few seconds (and while pending); every write of this client forgets it.
+ let memo=null;
+ const forget=value=>{memo=null;return value};
+ const today=()=>{
+  const now=Date.now();
+  if(memo&&now-memo.at<TODAY_SHARE_MS)return memo.value;
+  const value=rpc('lumen_daily_today');
+  memo={at:now,value};
+  value.catch(()=>{if(memo?.value===value)memo=null});
+  return value;
+ };
+ const write=(name,args)=>rpc(name,args).then(forget,error=>{forget();throw error});
  return {
   today,
   // #1003: the server flag (daily_challenge) or the preview capability decides;
   // callers memoise the answer for the day (see refreshDailyEntry).
   discover:()=>today(),
-  begin:operationId=>rpc('lumen_daily_begin',{p_operation_id:operationId}),
-  finish:({day,operationId,status,seconds,hint=0,verify=0,guided=0})=>rpc('lumen_daily_finish',{p_day:day,p_operation_id:operationId,p_status:status,p_seconds:seconds,p_hint:hint,p_verify:verify,p_guided:guided}),
+  begin:operationId=>write('lumen_daily_begin',{p_operation_id:operationId}),
+  finish:({day,operationId,status,seconds,hint=0,verify=0,guided=0})=>write('lumen_daily_finish',{p_day:day,p_operation_id:operationId,p_status:status,p_seconds:seconds,p_hint:hint,p_verify:verify,p_guided:guided}),
   board:day=>rpc('lumen_daily_board',{p_day:day??null}),
   week:day=>rpc('lumen_daily_week',{p_day:day??null}),
   weekBoard:day=>rpc('lumen_daily_week_board',{p_day:day??null}),
   // #1101: Premium catch-up of a missed day of the current week. Reading the grid
   // never starts anything; catchupBegin is the first gesture (one official attempt).
   catchup:day=>rpc('lumen_daily_catchup',{p_day:day}),
-  catchupBegin:(day,operationId)=>rpc('lumen_daily_catchup_begin',{p_day:day,p_operation_id:operationId}),
+  catchupBegin:(day,operationId)=>write('lumen_daily_catchup_begin',{p_day:day,p_operation_id:operationId}),
   // #1393: read the recap due without consuming it, then acknowledge it once shown
   // (or refused by the screen). A server without the read keeps the historical
   // call, which marks it seen at once: nothing is left to acknowledge then.

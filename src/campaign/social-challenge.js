@@ -88,6 +88,7 @@ export function challengeParticipantKey({userId,anonymousId}={}){
  return "";
 }
 
+export const SENT_SHARE_MS=3000;
 export function createChallengeClient(supabase,{getUserId=()=>null,getAnonymousId=()=>null,getDisplayName=()=>""}={}){
  const identity=()=>({p_anonymous_id:getAnonymousId()||null,p_display_name:normalizeChallengeName(getDisplayName())});
  async function rpc(name,args={}){if(!supabase)throw new Error("cloud_unavailable");const {data,error}=await supabase.rpc(name,args);if(error)throw error;return data}
@@ -127,9 +128,18 @@ export function createChallengeClient(supabase,{getUserId=()=>null,getAnonymousI
   const rows=await rpc(gridRevision?'lumen_finish_quest_challenge_v2':"lumen_finish_social_challenge",{p_challenge_id:challengeId,...identity(),p_status:status,p_duration_seconds:Math.round(durationSeconds||0),p_autonomy:!!autonomy,p_speed:!!speed,p_mastery:!!mastery,p_assistance_used:!!assistanceUsed,...(gridRevision?{p_grid_revision:gridRevision}:{})});
   return Array.isArray(rows)?rows[0]:rows;
  }
- async function sent(){
-  return await compatibleRead('lumen_list_quest_challenges_v2','lumen_list_quest_challenges',identity(),'lumen_list_social_challenges')||[];
+ // #1439: the challenge list and the sent tab read the same list at start. One answer per
+ // identity is shared for a few seconds (and while pending); any write forgets it.
+ let sentMemo=null;
+ function sent(){
+  const args=identity(),key=JSON.stringify(args),now=Date.now();
+  if(sentMemo&&sentMemo.key===key&&now-sentMemo.at<SENT_SHARE_MS)return sentMemo.value;
+  const value=compatibleRead('lumen_list_quest_challenges_v2','lumen_list_quest_challenges',args,'lumen_list_social_challenges').then(rows=>rows||[]);
+  sentMemo={key,at:now,value};
+  value.catch(()=>{if(sentMemo?.value===value)sentMemo=null});
+  return value;
  }
+ const forgetting=fn=>async(...args)=>{sentMemo=null;try{return await fn(...args)}finally{sentMemo=null}};
  async function compatibleRead(primary,legacy,args,oldest=null){
   if(!supabase)throw Error('cloud_unavailable');
   const result=await supabase.rpc(primary,args);
@@ -140,5 +150,5 @@ export function createChallengeClient(supabase,{getUserId=()=>null,getAnonymousI
  async function markRead(challengeId){
   return await rpc("lumen_mark_social_challenge_read",{p_challenge_id:challengeId,...identity()});
  }
- return {create,get,start,finish,sent,markRead};
+ return {create:forgetting(create),get,start:forgetting(start),finish:forgetting(finish),sent,markRead:forgetting(markRead)};
 }

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {parisDay,parisMidnight,dailyBounds,dailyWeek,addDays,dailyPool,planDailySchedule,dailyQuest,dailyEntry,DAILY_POOL} from '../src/campaign/daily-challenge.js';
+import {createDailyClient,parisDay,parisMidnight,dailyBounds,dailyWeek,addDays,dailyPool,planDailySchedule,dailyQuest,dailyEntry,DAILY_POOL} from '../src/campaign/daily-challenge.js';
 import {canonicalQuestList,canonicalQuestById} from '../src/campaign/canonical-quests.js';
 import {RANKING_PENALTIES} from '../src/campaign/ranking.js';
 import {verifySchedule,scheduleHash,SCHEDULE_PATH,MIGRATION_PATH} from './daily-schedule.mjs';
@@ -58,4 +58,22 @@ assert.doesNotMatch(sql,/echo|virtual/i,'no virtual players in daily rankings');
 for(const table of ['daily_runs','daily_standings'])assert.match(sql,new RegExp("\\('lumen_commands','"+table+"','user_id',null,null,'delete'\\)"),table+' erased with the account');
 assert.equal((sql.match(/from lumen_commands\.daily_runs r/g)||[]).length>=2,true);
 assert.doesNotMatch(sql,/insert into lumen_commands\.(ranking_scores|canonical_receipts)|update lumen\.profile_snapshots/,'no campaign or podium write');
+// #1439: « today » is read once for the screens of a cold start, never across a write.
+{
+ const calls=[];let fail=false;
+ const fake={rpc:async name=>{calls.push(name);if(fail&&name==='lumen_daily_today')return {data:null,error:{message:'down'}};return {data:{day:'2026-12-23',n:calls.length},error:null}}};
+ const daily=createDailyClient(fake);
+ const [a,b]=await Promise.all([daily.today(),daily.discover()]);
+ assert.equal(calls.filter(n=>n==='lumen_daily_today').length,1,'two reads at start share one call');
+ assert.deepEqual(a,b);
+ await daily.today();
+ assert.equal(calls.filter(n=>n==='lumen_daily_today').length,1,'still shared a moment later');
+ await daily.begin('op-1439');
+ await daily.today();
+ assert.equal(calls.filter(n=>n==='lumen_daily_today').length,2,'a write is never followed by an old answer');
+ fail=true;await daily.finish({day:'2026-12-23',operationId:'op',status:'won',seconds:10});
+ await assert.rejects(daily.today());
+ fail=false;await daily.today();
+ assert.equal(calls.filter(n=>n==='lumen_daily_today').length,4,'a failed read is not kept');
+}
 console.log('daily challenge contracts: ok ('+pool.length+' grids in pool, '+schedule.days.length+' scheduled days)');
