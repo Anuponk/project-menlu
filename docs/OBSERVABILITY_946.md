@@ -189,7 +189,7 @@ Hypothèses mesurées le 22/11 de 19 h à 22 h UTC : environ 25 requêtes API pa
 **Premiers quotas limitants : egress et Log Ingestion**, à égalité autour de 50 à 60 joueurs actifs par jour. Le détail de l'egress figure plus bas, dans [la section hors logs](#hors-logs--capacité-sql-egress-et-sauvegardes-999). Pour les logs, la limite ne joue que si le dépassement est facturé ou bloquant après la période de grâce. Ces conditions restent à vérifier avant toute conclusion financière. Vient ensuite la **taille de base**, à partir de quelques centaines de joueurs actifs par jour. Leviers, par ordre de rendement :
 
 1. Réduire les requêtes par partie : regrouper les lectures au chargement, mettre en cache côté client les listes stables (`daily_today`, `list_quest_challenges_v2`, performances historiques) et supprimer les appels redondants du classement.
-2. Purger les tables techniques sans valeur métier. `cron.job_run_details` est traité par #995, à 7 jours. Pour `analytics_events`, #1436 résume chaque nuit puis purge à 90 jours les événements non ludiques (environ 32 000 lignes, 8 Mo) ; les preuves de jeu restent.
+2. Purger les tables techniques sans valeur métier. `cron.job_run_details` est traité par #995, à 7 jours. Pour `analytics_events`, #1436 résume chaque nuit puis purge à 90 jours tous les événements résumés hors audience (décision du 23/12/2026), soit l'essentiel des 121 Mo d'octobre entre le 31/12 et le 24/01.
 3. Ne jamais réduire les reçus, l'outbox, les achats ni les preuves de progression pour gagner de la place.
 
 Seuil de décision Pro : une projection qui atteint 85 % d'un quota bloquant avant la fin du cycle, sans levier sûr restant.

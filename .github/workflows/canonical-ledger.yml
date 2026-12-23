@@ -1308,7 +1308,7 @@ jobs:
             -f supabase/migrations/20261204170000_seven_days_recap_1085.sql \
             -f supabase/migrations/20261204170000_seven_days_recap_1085.sql \
             -f scripts/fixtures/seven-days-recap-1085.sql
-      - name: Verify the analytics summary, its guarded 90-day purge and cockpit parity (#1436)
+      - name: Verify the analytics summary, its guarded 90-day purge (gameplay evidence included) and cockpit parity (#1436)
         env:
           PGPASSWORD: isolated-test-only
         run: |

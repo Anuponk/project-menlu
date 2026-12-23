@@ -6,6 +6,8 @@ do $$begin
 end $$;
 \ir ../../supabase/migrations/20261223140000_analytics_rollup_1436.sql
 \ir ../../supabase/migrations/20261223140000_analytics_rollup_1436.sql
+\ir ../../supabase/migrations/20261223160000_analytics_purge_gameplay_1436.sql
+\ir ../../supabase/migrations/20261223160000_analytics_purge_gameplay_1436.sql
 begin;
 do $$
 declare
@@ -48,9 +50,10 @@ begin
  assert not exists (select 1 from lumen_commands.analytics_players where player_key like 'a:anon-1436-q%'), 'QA traffic is not summarised';
 
  n := lumen_commands.purge_rolled_analytics();
- -- The four session_start events older than 90 days go (the QA one included); attempt evidence stays.
- assert n = 4, format('four non-gameplay events older than 90 days purged, got %s', n);
- assert exists (select 1 from lumen.analytics_events where session_id = 'sa1' and event_name = 'attempt_started'), 'attempt evidence is never purged';
+ -- Owner decision of 2026-12-23: every summarised optional event older than 90 days goes, gameplay
+ -- evidence included (4 sessions, 1 attempt, the QA one never summarised); audience events stay.
+ assert n = 5, format('five optional events older than 90 days purged, got %s', n);
+ assert not exists (select 1 from lumen.analytics_events where session_id = 'sa1'), 'old gameplay evidence is purged once summarised';
  assert exists (select 1 from lumen.analytics_events where properties->>'basis' = 'audience'), 'audience events keep their own retention';
  assert exists (select 1 from lumen.analytics_events where session_id = 'sa2'), 'recent events stay';
 
