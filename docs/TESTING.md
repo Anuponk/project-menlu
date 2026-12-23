@@ -858,6 +858,8 @@ and group related corrections in one push. See the
 
 Requires Node 22+ and Git on PATH. No npm install or third-party test dependency:
 `npm run test:affected` aliases `node scripts/test-affected.mjs`.
+
+For agents, `npm run -s agent:test` runs the same selection (or the suites given) and prints only the failures, grouped, with file:line, expected/obtained and the reproduction command; full logs stay in a private temp directory and the exit code is the raw one. `npm run -s agent:test -- --ci <pr>` summarises the failed jobs of a PR (#1448).
 The application remains static native ES modules, without a build step.
 
 | Command, from repository root | Purpose |

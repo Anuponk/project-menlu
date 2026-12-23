@@ -1,0 +1,3 @@
+PASS sky renders
+✗ mastery fixture locale
+  expected 'fr' got 'en' (inherited from the previous tab)

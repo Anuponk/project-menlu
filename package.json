@@ -11,7 +11,12 @@
     "test:full": "node scripts/test-affected.mjs --full",
     "format": "node scripts/format.mjs --write",
     "format:check": "node scripts/format.mjs --check",
-    "i18n:check": "node scripts/i18n-audit.mjs"
+    "i18n:check": "node scripts/i18n-audit.mjs",
+    "agent:context": "node scripts/agent-context.mjs",
+    "agent:diag": "node scripts/agent-diag.mjs",
+    "agent:test": "node scripts/agent-test.mjs",
+    "agent:relay": "node scripts/agent-relay.mjs",
+    "agent:locate": "node scripts/agent-locate.mjs"
   },
   "devDependencies": {
     "acorn": "8.15.0",

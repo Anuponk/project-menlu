@@ -613,3 +613,25 @@ LUMEN podium and Premium shop UI (#974/#1029/#1015, owner mock-up 27/11/2026): `
 Joueurs 360° (#1209): `src/admin/views.js` (`playerHeaders`, `playerRows`, `sourceCoverage`, `playerDetail`) renders one row per account from `lumen_cockpit.players` (`20261206180000_cockpit_players_360_1209.sql`); `cockpit.js` adds the QA/admin inclusion filter. Audit of uncovered journeys and collection proposals: [ANALYTICS_1209](../ANALYTICS_1209.md). Tests: `cockpit-central-tests.mjs`, `cockpit-central-browser-tests.mjs`, `fixtures/cockpit-players-360.sql`. #1378 (`20261221120000_cockpit_players_guests_1378.sql`): an account row includes the play of guests merged into it, and temporary accounts (anonymous, never merged) are listed. In the UI, `views.js::planLabel` shows « Temporaire » and `playerPlan` maps the Droit filter (« Tous » → `everyone`, « Temporaires » → `temporary`, Premium view never temporary). Fixture: `fixtures/cockpit-players-guests-1378.sql`.
 
 Explorer (#1216): `src/admin/data.js` owns the metric/axis matrix (`metrics`, `dimensions`, `compatibility`), favourite sanitising (`favoriteValues`, `sanitizeFavorites`) and export naming; `cockpit.js::renderExplorer` shows applied filters and axis coverage from `lumen_cockpit.explore` (`20261206190000_cockpit_explorer_1216.sql`: plan, platform and version axes, `coverage`). Fixture: `fixtures/cockpit-explorer-1216.sql`.
+
+## game-screen.js module plan (#1449)
+
+`src/ui/game-screen.js` is one `startGameScreen()` closure (≈ 8 800 lines, 635 inner functions). Agents never read it whole: `npm run -s agent:locate -- <function>` prints the exact line window (`--callers` adds the files that name it, `--clusters` recomputes the table). The table is the module plan handed to #1442, which owns the actual split; it groups inner functions by name (`CLUSTERS` in `scripts/agent-locate.mjs`), measured on `c67bf808`.
+
+| Order | Future module | Inner functions | Lines | Source anchors used by tests | Risk and tests to keep green |
+|---|---|---|---|---|---|
+| 1 | ranking + notifications | 20 | ≈ 100 | 1 | low · `ranking-client-tests`, `social-notifications-tests`, `notification-settings-tests` |
+| 2 | admin (cockpit, support, QA) | 22 | ≈ 350 | 3 | low, internal screens · `admin-*-tests`, `support-*-tests` |
+| 3 | learning (tutorial, guided play) | 43 | ≈ 290 | 4 | medium, onboarding contract · `learning-browser-tests`, `first-welcome-browser-tests` |
+| 4 | social (friends, duels, invitations) | 45 | ≈ 310 | 11 | medium · `social-*-tests`, `play-invitation-tests` |
+| 5 | commerce (shop, Premium, quota) | 35 | ≈ 340 | 6 | critical, read [commerce](../agents/commerce.md) · `premium-quota-tests`, `store-*-tests` |
+| 6 | daily (Défi du jour, week, archives, recaps) | 64 | ≈ 690 | 8 | medium · `daily-*-tests`, `v2-*recap*-browser-tests` |
+| 7 | sky (Mon ciel, adventures, chapters) | 39 | ≈ 570 | 0 | medium, visual · `v2-sky-*`, `sky-navigation-browser-tests` |
+| 8 | account (auth, guest, profile) | 42 | ≈ 530 | 2 | critical · `account-session-browser-tests`, cloud regression matrix |
+| 9 | cloud (sync, outbox, restore, canonical) | 55 | ≈ 1 040 | 19 | critical, last · `cloud-*-tests`, `canonical-*-tests`, SQL ledger |
+| — | stays: board (attempt, hints, victory) and shell | 270 | ≈ 2 530 | 23 | the play screen itself |
+
+Boundaries and contracts for every extraction:
+- Move functions verbatim; the module receives the shared state through one explicit context object created in `startGameScreen()` and never imports `game-screen.js` back (no circular import). The live board/progress object stays owned by the shell.
+- 125 test scripts read the source text of `game-screen.js`, and 51 of them cut it between two `function name(` anchors. Before the first move, #1442 adds one helper that returns the concatenated source of `game-screen.js` and its extracted modules, and switches those tests to it, so every anchor keeps matching wherever the function lives.
+- One module per PR, smallest risk first (order above); each PR runs the tests named in its row, then the full CI. Critical modules (commerce, account, cloud) follow their domain file and the cloud regression matrix.
