@@ -8,7 +8,8 @@ declare fact jsonb:='{"quest":9999999,"metric":"pendingCanonical","value":100000
  copy_of constant text:='select jsonb_build_object(''format'',1,''code'',''manual'',''version'',''unknown'',''events'',''[]''::jsonb,''copies'',
   (select jsonb_agg(jsonb_build_object(''source'',''local'',''facts'',(select jsonb_agg($1) from generate_series(1,$2)))) from generate_series(1,$3)))';
 begin
- assert (select count(*) from lumen_commands.quest_rules)=1880,'1,880 quest contracts';
+ -- #1453: the total belongs to the catalogue (no hardcoded count); Chapter II keeps its own published size below.
+ assert (select count(*) from lumen_commands.quest_rules)>(select count(*) from lumen_commands.quest_rules where quest_id like 'pack-imaginary-adventure-%'),'Chapter II adds to the earlier chapters';
  assert (select count(*) from lumen_commands.quest_rules where quest_id like 'pack-imaginary-adventure-%' and legacy_index is null)=1000,'Chapter II contracts';
  assert (select count(*) from lumen.canonical_quest_allowlist where quest_id like 'pack-imaginary-adventure-%')=1000,'Chapter II allowlist';
  assert (select count(distinct constellation_id) from lumen_commands.ranking_groups where adventure_id like 'imaginary-adventure-%')=100,'100 constellations grouped';

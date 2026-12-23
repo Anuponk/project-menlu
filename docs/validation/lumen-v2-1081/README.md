@@ -38,9 +38,9 @@ et les cycles de chargement n’ont pas le même périmètre. Les deux applicati
   espagnol (5), Mon ciel, retour, détail depuis victoire, classements, Social,
   Ma semaine, mise à jour et échantillonnage de performance. Audit de
   traduction sur 2 180 clés FR/EN, documentation, format et diff vérifiés.
-- PostgreSQL éphémère : la [fixture SQL #1087](../../../scripts/fixtures/ux-lab-1087.sql)
-  valide V1 par défaut, accès propriétaire, exclusion invité et témoin,
-  expiration et désactivation globale.
+- PostgreSQL éphémère : la fixture SQL #1087 validait V1 par défaut, l'accès propriétaire,
+  l'exclusion invité et témoin, l'expiration et la désactivation globale ; retirée par #1453
+  avec le Lab (#1115), remplacée par `ux-v2-public-1109.sql` et `ux-v2-frozen-1115.sql`.
 
 ## Recette à compléter
 
