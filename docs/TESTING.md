@@ -80,6 +80,10 @@ No live activation is part of the B1 implementation PR.
   `npm run test:affected` executes it. UI, tooling and uncertain impact select full validation.
 - `npm run test:full` runs the gate and complementary standalone suites. Node
   inventory: `scripts/quality-gate-suites.mjs`; browser composition: `scripts/quality-gate.mjs`.
+  The pull-request CI runs only that inventory (`quality-gate.mjs --node-only` and browser
+  shards), not the standalone suites of `test:full`: a new Node suite must be listed there.
+  #1431 added 23 suites that no gate ran. `difficulty-canonical-test.mjs` stays out until
+  #1452 settles nine displayed difficulties that differ from their recomputed value.
 - `await window.runHintTests()` tests one size; `await window.lumenDiagnostics.runAllHintTests()`
   derives all sizes from the catalogue. Use an isolated QA/guest profile and read
   actual totals/failures from the returned results and `docs/validation/ci-*.json`.

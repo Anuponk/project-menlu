@@ -317,7 +317,31 @@ export const nodeSuites=[
  "log-query-guard-tests.mjs",
  "video-kit-tests.mjs",
  // Solver equivalence is the slowest Node suite; reject cheap regressions first.
- "engine-equivalence.mjs"
+ "engine-equivalence.mjs",
+ // #1431: suites that existed but no gate ran (about 2.4 s in total).
+ 'account-erasure-contract.test.mjs',
+ 'admin-recent-players-tests.mjs',
+ 'adventure-position-tests.mjs',
+ 'astronomical-batch-review.test.mjs',
+ 'astronomical-silhouette-import.test.mjs',
+ 'astronomy-registry.test.mjs',
+ 'generated-map.test.mjs',
+ 'generated-progression.test.mjs',
+ 'generated-rewards.test.mjs',
+ 'guest-ranking-tests.mjs',
+ 'iau-catalogue-audit.test.mjs',
+ 'mobile-responsive-contract-tests.mjs',
+ 'pack-constellation-selection.test.mjs',
+ 'pack-difficulty-curve.test.mjs',
+ 'pack-difficulty-targets.test.mjs',
+ 'pack-grid-generator-tests.mjs',
+ 'playable-navigation.test.mjs',
+ 'playable-quests.test.mjs',
+ 'premium-quota-tests.mjs',
+ 'preview-imported-constellations.test.mjs',
+ 'render-constellation-preview.test.mjs',
+ 'test-erasure-release-gate.mjs',
+ 'unpublished-iau-constellations.test.mjs'
 ];
 
 // Those exact suites have their own required checks on the same PR revision.

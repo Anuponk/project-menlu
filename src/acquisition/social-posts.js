@@ -9,7 +9,6 @@ export function officialLink(day){
  return campaignUrl(SITE+'/d/'+day+'/', 'facebook_daily', {campaign:dailyPresentation(day).campaign});
 }
 // Compatibility for old tooling: acquisition now always leads to the real daily.
-export const miniLink=officialLink;
 const ADVENT_HOOKS = [
  '24 jours, 24 défis pour faire briller les étoiles !',
  'Une nouvelle nuit étoilée, une nouvelle grille à résoudre.',

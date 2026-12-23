@@ -10,7 +10,6 @@ export const SKY_UPGRADE_PRODUCT_IDS=Object.freeze([1,2,3,4].map(n=>'real-sky-up
 // #1030: LUMEN Premium (4,99 €, one-time). The server seed ships it inactive; it owns
 // the whole main sky like real-sky-all and grants the Premium right.
 export const PREMIUM_PRODUCT_ID='lumen-premium';
-export const PREMIUM_PRICE_CENTS=499;
 export function isMainSkyProduct(id){return id===SKY_PRODUCT_ID||id===PREMIUM_PRODUCT_ID||SKY_UPGRADE_PRODUCT_IDS.includes(id)}
 export function formatEuros(cents){
  const value=Number(cents)/100;

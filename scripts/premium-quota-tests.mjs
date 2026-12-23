@@ -276,7 +276,10 @@ test('game wiring: the first gesture can be refused, never a started run; exempt
   const guest=src.slice(src.indexOf('function guestDailyAssistance('),src.indexOf('function guestDailyClock('));
   assert.match(guest,/if\(!challenge\?\.guestEligible\|\|challenge\.forfeited\)return false;/,'only guest daily assistance can start this attempt');
   assert.match(guest,/if\(!ensureAttemptStarted\(\)\)return true;/,'assistance cannot bypass the attempt gate');
-  assert.equal((src.match(/ensureAttemptStarted\(\)/g)||[]).length,5,'every caller is reviewed');
+  // Definition + 5 reviewed callers (#1431): guest daily assistance, the daily start once
+  // the server acknowledged it (#1107, exempt as a social challenge), drag, tap and the
+  // attempt mask. Each one goes through premiumQuotaGate() inside ensureAttemptStarted.
+  assert.equal((src.match(/ensureAttemptStarted\(\)/g)||[]).length,6,'every caller is reviewed');
 });
 
 test('shop: the single Premium offer uses the catalogue price on the web and Google Play price in the app',async()=>{
@@ -321,7 +324,7 @@ test('wiring: archives replay past days only as training, stats behind Premium s
   const src = fs.readFileSync(new URL('../src/ui/game-screen.js', import.meta.url), 'utf8');
   const archive = src.slice(src.indexOf('async function bootstrapDailyArchive('), src.indexOf('async function bootstrapDailyChallenge('));
   assert.match(archive, /lumen_daily_archive/);
-  assert.match(archive, /training:true,archive:true/, 'never an official attempt');
+  assert.match(archive, /socialChallenge=\{daily:true,training:true,[^}]*archive:true/, 'never an official attempt');
   assert.doesNotMatch(archive, /dailyClient\.begin|lumen_daily_begin/);
   assert.match(src, /day<dailyWeekToday&&premiumSurfaceVisible\(\{state:commerce\.state,feature:'archives'/, 'only past days, only Premium surfaces');
   assert.match(src, /if\(params\.has\('archive'\)\)return bootstrapDailyArchive/);

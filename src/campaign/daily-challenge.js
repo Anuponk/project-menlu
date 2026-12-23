@@ -6,8 +6,6 @@ import {canonicalQuestAtGridRevision} from './canonical-quests.js';
 export const DAILY_TIME_ZONE='Europe/Paris';
 export const DAILY_SCHEDULE_START='2026-11-23';
 export const DAILY_POOL=Object.freeze({labels:Object.freeze(['Intermédiaire','Avancé']),minOrdinal:12});
-export const DAILY_FINISH_WINDOW_HOURS=6;
-
 const DAY_RE=/^\d{4}-\d{2}-\d{2}$/;
 function parts(day){
  if(!DAY_RE.test(String(day)))throw Error('Invalid daily date '+day);

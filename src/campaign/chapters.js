@@ -56,13 +56,6 @@ export function chapterBoundary(model) {
 
 // The chapter an adventure belongs to, however many chapters the map holds: the page
 // line of Mon ciel always says it (« Chapitre I · Aventure 1 / 9 »).
-export function chapterOfPack(model, pack) {
-  return (
-    modelChapters(model).find((item) => item.packs.some((entry) => entry.id === pack?.id))
-      ?.chapter ?? null
-  );
-}
-
 // The full title line (chapter and sky) appears only once the map holds more than one.
 export function chapterHeading(model, pack) {
   const present = modelChapters(model);

@@ -1,6 +1,4 @@
 // Public competition is independent of badges, rewards and personal raw times.
-export const RANKING_VERSION=1;
-export const RANKING_COOLDOWN_MS=15*60*1000;
 export const RANKING_PENALTIES=Object.freeze({verify:5,hint:15,guided:5});
 export function rankedTime(seconds,uses={}){
  if(!Number.isSafeInteger(seconds)||seconds<0)throw Error('Invalid ranking time');
