@@ -33,9 +33,10 @@ const calls=[];const client=createDailyClient({rpc:async(name,args)=>{calls.push
 await client.discover();
 assert.equal(calls.pop().name,'lumen_daily_today');
 await client.today();await client.begin('daily-op');await client.finish({day:'2026-11-23',operationId:'daily-op',status:'completed',seconds:120,hint:1});await client.board('2026-11-23');await client.week();
-assert.deepEqual(calls.map(c=>c.name),['lumen_daily_today','lumen_daily_begin','lumen_daily_finish','lumen_daily_board','lumen_daily_week']);
-assert.deepEqual(calls[2].args,{p_day:'2026-11-23',p_operation_id:'daily-op',p_status:'completed',p_seconds:120,p_hint:1,p_verify:0,p_guided:0});
-assert.deepEqual(calls[4].args,{p_day:null});
+// #1439: today() right after discover() reuses the same answer (one call), then each write reads again.
+assert.deepEqual(calls.map(c=>c.name),['lumen_daily_begin','lumen_daily_finish','lumen_daily_board','lumen_daily_week']);
+assert.deepEqual(calls[1].args,{p_day:'2026-11-23',p_operation_id:'daily-op',p_status:'completed',p_seconds:120,p_hint:1,p_verify:0,p_guided:0});
+assert.deepEqual(calls[3].args,{p_day:null});
 await assert.rejects(()=>createDailyClient({rpc:async()=>({data:null,error:{message:'daily_disabled'}})}).today(),/daily_disabled/);
 await assert.rejects(()=>createDailyClient(null).today(),/cloud_unavailable/);
 console.log('daily view and client: ok');

@@ -64,4 +64,16 @@ assert.equal(challengeResumePlan({participantStatus:'completed'}).kind,'closed')
  await assert.rejects(old.create(numbered),/challenge_grid_update_required/);
 }
 
+// #1439: the sent list is read once for the screens of a cold start, per identity, never across a write.
+{
+ const calls=[];let anon='a1';
+ const fake={rpc:async(name,args)=>{calls.push(name);return {data:name.startsWith('lumen_list')?[{id:calls.length}]:{ok:true},error:null}}};
+ const client=createChallengeClient(fake,{getAnonymousId:()=>anon});
+ const [a,b]=await Promise.all([client.sent(),client.sent()]);
+ assert.equal(calls.length,1,'two reads at start share one call');assert.deepEqual(a,b);
+ anon='a2';await client.sent();
+ assert.equal(calls.length,2,'another identity reads again');
+ await client.markRead('c1');await client.sent();
+ assert.equal(calls.filter(n=>n.startsWith('lumen_list')).length,3,'a write is never followed by an old list');
+}
 console.log("social challenge tests: ok");
