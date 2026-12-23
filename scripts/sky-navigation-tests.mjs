@@ -1,3 +1,4 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import {readFileSync} from "node:fs";
 import assert from 'node:assert/strict';
 import {nextIncompleteBadgeQuest,firstQuestToPerfect} from '../src/ui/celestial-progress.js';
@@ -89,7 +90,7 @@ assert.equal(swipeConstellationTarget({...detailState,adventure:detailSky.packs[
 
 console.log(JSON.stringify({skyNavigation:true,accessPreservation:true,constellationUnlock:true,pages:[1,6,7,12,103],multipleSkies:true,accessRefresh:true}));
 
-const gameUi=readFileSync(new URL("../src/ui/game-screen.js",import.meta.url),"utf8");
+const gameUi=gameScreenSource();
 assert.match(gameUi,/const lockReason=legacy===null\?canonicalQuestLockReason\(quest\)/, "Unavailable canonical quests use the shared reason, separating pack, cloud and prerequisite");
 assert.match(gameUi,/aria-hidden="true">🔒/, "Unavailable canonical quests must show a visible lock");
 const skyUi=readFileSync(new URL("../src/ui/sky-navigation.js",import.meta.url),"utf8");

@@ -1,3 +1,4 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
@@ -70,7 +71,7 @@ const cockpitMigration=fs.readFileSync('supabase/migrations/20261005_lumen_admin
   readQuestView:()=>({id:'q',ordinal:1}),lumenProgress:{},canonicalQuestList:()=>[],canonicalConstellationQuests:()=>[],CONTENT_CONSTELLATIONS:[],
   attemptAnalyticsProperties:(_facts,extra)=>extra,canonicalScopeProgress:()=>({completed:0}),guidedErrorsEnabled:()=>false,
   document:{getElementById:()=>null},n:5,levelIndex:0,socialChallenge:null};
- vm.createContext(ctx);vm.runInContext(functionSource(fs.readFileSync('src/ui/game-screen.js','utf8'),'currentAttemptAnalytics'),ctx);
+ vm.createContext(ctx);vm.runInContext(functionSource(gameScreenSource(),'currentAttemptAnalytics'),ctx);
  assert.equal(ctx.currentAttemptAnalytics().grid_revision,2,'played attempt revision owns analytics, not a newer catalogue grid');
  assert.equal('daily_day' in ctx.currentAttemptAnalytics(),false,'campaign attempts carry no daily field');
  // #882: a daily attempt stays attempt_mode=challenge and is told apart by daily fields.
@@ -110,7 +111,7 @@ assert.match(adminAccountsMigration,/from auth\.users u/,'admin account director
 assert.match(adminAccountsMigration,/capability='analytics_cockpit'/,'account emails require the analytics cockpit capability');
 assert.match(adminAccountsMigration,/revoke all on function public\.lumen_admin_accounts\(integer\) from public,anon/,'anonymous users must never list account emails');
 assert.doesNotMatch(fs.readFileSync('src/analytics/events.js','utf8'),/\bemail\b/i,'analytics client must not collect email');
-assert.match(fs.readFileSync('src/ui/game-screen.js','utf8'),/lumen_admin_accounts/,'cockpit must load the protected account directory');
+assert.match(gameScreenSource(),/lumen_admin_accounts/,'cockpit must load the protected account directory');
 
 // Production isolation: localhost automation never sends events to the live RPC.
 {

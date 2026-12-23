@@ -1,3 +1,4 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import {createTranslator} from '../src/ui/i18n.js';
 import test from 'node:test';
 import {withNetworkContext} from './fixtures/network-context.mjs';
@@ -7,7 +8,7 @@ import vm from 'node:vm';
 import {canonicalQuestByOrdinal} from '../src/campaign/canonical-quests.js';
 import {createGameEngine} from '../src/game/engine.js';
 
-const source=readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
+const source=gameScreenSource();
 const handler=source.slice(source.indexOf('document.getElementById("hint").onclick=()=>{'),source.indexOf('\nconst testModel='));
 const hintFormatters=source.slice(source.indexOf('const hintCell='),source.indexOf('let renderCurrentHint='));
 function present(h,lesson=false,engine=null,locale='fr'){

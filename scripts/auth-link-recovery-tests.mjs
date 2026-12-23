@@ -1,3 +1,4 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import {createTranslator} from '../src/ui/i18n.js';
 // #820: e-mail confirmation verdicts, password recovery request contract and
 // password update classification. Node only, no network: Auth/Edge mocked.
@@ -163,7 +164,7 @@ delete globalThis.window;
 
 // UI wiring: verdict dialog, guarded submissions and a native recovery link
 // opening the password editor even if the SDK event arrives late.
-const ui=fs.readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
+const ui=gameScreenSource();
 const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
 assert.match(html,/id="authLinkResult"[^>]*role="alertdialog"[^>]*hidden/);
 assert.match(ui,/if\(event\?\.type==="auth_link"\)showAuthLinkResult\(event\.result\)/);

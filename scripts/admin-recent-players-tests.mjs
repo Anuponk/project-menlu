@@ -1,3 +1,4 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
@@ -5,7 +6,7 @@ import {functionSource} from './source-tools.mjs';
 import {buildIncidentInvestigation,incidentAlerts} from '../src/ui/incident-investigation.js';
 import {registeredPlayers} from '../src/ui/cockpit-sessions.js';
 import {analyticsPlayers} from '../src/ui/analytics-dashboard.js';
-const src=fs.readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
+const src=gameScreenSource();
 const start=src.indexOf('async function loadAdminCockpit(){');
 const end=src.indexOf('function setupAdminCockpit(){',start);
 assert.ok(start>=0&&end>start);

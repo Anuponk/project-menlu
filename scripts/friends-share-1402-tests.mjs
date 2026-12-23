@@ -1,6 +1,7 @@
 // #1402 · « Lumen, c'est plus sympa entre amis ! »: the threshold (second constellation,
 // second session), once per installation, seven days away from the other spontaneous
 // requests, the window, the shared destination and its wiring on the result screen.
+import { gameScreenSource } from './game-screen-source.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
@@ -208,7 +209,7 @@ test('#1402 wording in FR, EN and ES, and the markup of the page', async () => {
 });
 
 test('#1402 game wiring: noted at the victory, shown after the celebration, never with another request', () => {
-  const source = readFileSync(new URL('../src/ui/game-screen.js', import.meta.url), 'utf8');
+  const source = gameScreenSource();
   // Both victory paths, right after the « Défier un ami » moment.
   assert.match(source, /noteChallengeInviteMoment\(q,committed\.newlyCompleted\);noteFriendsShare\(q\);/);
   assert.match(source, /noteChallengeInviteMoment\(celestialQuest,firstCompletion\);noteFriendsShare\(celestialQuest\);/);

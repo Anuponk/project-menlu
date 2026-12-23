@@ -1,3 +1,4 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import {canonicalQuestList,canonicalConstellationCatchupAvailable} from "../src/campaign/canonical-quests.js";
@@ -19,6 +20,6 @@ assert.equal(canonicalConstellationCatchupAvailable(legacy[0],progress),false,"H
 const incomplete={solved:{...solved},canonicalQuestState:{}};
 delete incomplete.solved[legacy[0].legacyIndex];
 assert.equal(canonicalConstellationCatchupAvailable(added[0],incomplete),false,"No premature unlock when original quests unfinished");
-const screen=fs.readFileSync(new URL("../src/ui/game-screen.js",import.meta.url),"utf8");
+const screen=gameScreenSource();
 assert.match(screen,/canonicalInsertedQuestDecision\(quest,navigationProgress\(\),/,"Pending navigation still uses the shared inserted-quest decision");
 console.log("Canonical constellation catch-up rules passed, including Verseau");

@@ -2,6 +2,7 @@
 // (#1265, #1266): chapters I and II unchanged, a chapter from III with its own scene
 // and words, the last one with its grand finale. The second half runs this file again
 // under the preview loader, with the staged chapters as published.
+import { gameScreenSource } from './game-screen-source.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -27,7 +28,7 @@ const translator = (language) =>
     locale: language,
     onMissing: (code, key) => assert.fail('missing ' + code + ' ' + key),
   }).t;
-const source = fs.readFileSync(new URL('../src/ui/game-screen.js', import.meta.url), 'utf8');
+const source = gameScreenSource();
 const sky = fs.readFileSync(new URL('../src/ui/v2-sky.js', import.meta.url), 'utf8');
 
 if (!process.env.LUMEN_EXPANSION_PREVIEW) {

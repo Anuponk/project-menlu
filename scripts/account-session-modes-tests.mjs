@@ -1,3 +1,4 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import {createTranslator} from '../src/ui/i18n.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -36,7 +37,7 @@ assert.equal(expired.model.lumenUser.id,'existing');
 assert.equal(expired.calls.some(c=>c[0]==='signOut'),false);
 delete globalThis.window;
 await recovery.api.signOut();assert.deepEqual(recovery.calls.at(-1),['signOut',{scope:'local'}]);
-const cloud=fs.readFileSync('src/persistence/cloud.js','utf8'),ui=fs.readFileSync('src/ui/game-screen.js','utf8'),html=fs.readFileSync('index.html','utf8');
+const cloud=fs.readFileSync('src/persistence/cloud.js','utf8'),ui=gameScreenSource(),html=fs.readFileSync('index.html','utf8');
 assert.doesNotMatch(cloud,/sendEmailOtp|verifyEmailOtp|requestLumenAuthMail\("magiclink"/);
 assert.doesNotMatch(html,/id="account(?:LegacyOtp|Otp|EmailSend)/);
 assert.match(html,/id="accountOptinLater"[^>]*>Retour au jeu/);assert.match(html,/Continuer avec Google/);

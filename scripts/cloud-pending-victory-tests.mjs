@@ -1,3 +1,4 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
@@ -7,7 +8,7 @@ import {createCloudRetryScheduler} from '../src/persistence/cloud-retry-schedule
 import {createDurableCanonicalVictoryOutbox} from '../src/persistence/durable-canonical-outbox.js';
 import {mapCloudDiagnostic} from '../src/persistence/diagnostic-reporter.js';
 
-const source=readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
+const source=gameScreenSource();
 function memory(){const rows=new Map();return {get length(){return rows.size},key:i=>[...rows.keys()][i],getItem:k=>rows.get(k)??null,setItem:(k,v)=>rows.set(k,String(v)),removeItem:k=>rows.delete(k)}}
 async function fixture(domain='Canonical'){
  const storage=memory(),box=createDurableCanonicalVictoryOutbox(storage,{namespace:domain});

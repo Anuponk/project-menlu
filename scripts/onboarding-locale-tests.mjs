@@ -1,3 +1,4 @@
+import { gameScreenSource } from './game-screen-source.mjs';
 import { guidedConflictCopy } from '../src/ui/guided-conflict-copy.js';
 import vm from 'node:vm';
 import {functionSource} from './source-tools.mjs';
@@ -61,7 +62,7 @@ test('onboarding domains have French and English parity', () => {
 
 test('board controls and help share French fallback text and English coverage', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  const source = readFileSync(new URL('../src/ui/game-screen.js', import.meta.url), 'utf8')
+  const source = gameScreenSource()
     + readFileSync(new URL('../src/campaign/qualification-window.js', import.meta.url), 'utf8'); // #908 abandon copy
   const keys = catalog => Object.keys(catalog).filter(key => /^(board|rules)\./.test(key)).sort();
   const renderedKeys = new Set([...html.matchAll(/data-game-(?:text|label|title)="((?:board|rules).[^"]+)"/g),
@@ -85,7 +86,7 @@ test('board controls and help share French fallback text and English coverage', 
 });
 
 test('verification explains a mixed set of mistakes with locale-aware plurals', () => {
-  const source = readFileSync(new URL('../src/ui/game-screen.js', import.meta.url), 'utf8');
+  const source = gameScreenSource();
   const check = functionSource(source, 'verificationErrorCopy');
   const errors = [{kind:'guardian'}, {kind:'exclusion'}, {kind:'exclusion'}];
   const english = vm.runInNewContext(check + '\nverificationErrorCopy(errors)', {t, errors});

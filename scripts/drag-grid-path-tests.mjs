@@ -1,9 +1,10 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import fs from 'node:fs';
 import {functionSource} from './source-tools.mjs';
 import {gridCellsAlongSegment} from '../src/ui/drag-grid-path.js';
-const source=fs.readFileSync('src/ui/game-screen.js','utf8'),rect={left:0,top:0,width:60,height:60};
+const source=gameScreenSource(),rect={left:0,top:0,width:60,height:60};
 assert.deepEqual(gridCellsAlongSegment([5,15],[55,15],rect,6),[0,1,2,3,4,5].map(c=>[1,c]));
 assert.deepEqual(gridCellsAlongSegment([5,5],[55,55],rect,6),[0,1,2,3,4,5].map(c=>[c,c]));
 assert.deepEqual(gridCellsAlongSegment([-30,15],[90,15],rect,6),[0,1,2,3,4,5].map(c=>[1,c]));

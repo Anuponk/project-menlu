@@ -1,8 +1,9 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
-const src=readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
+const src=gameScreenSource();
 test('a failed flush with a durable victory cannot open a blocking technical dialog',async()=>{
  let panels=0;const children=[];
  const element=()=>({style:{},setAttribute(){},focus(){},remove(){},append(...nodes){children.push(...nodes)}});

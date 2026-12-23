@@ -1,8 +1,9 @@
+import { gameScreenSource } from './game-screen-source.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { setupAppUpdates as mount } from '../src/ui/app-updates.js';
 
-const source = fs.readFileSync('src/ui/game-screen.js', 'utf8');
+const source = gameScreenSource();
 assert.match(
   source,
   /setupAppUpdates\(\{window,document,navigator,location,caches:window.caches,console,appVersion,canReload:canReloadForAppUpdate\}\)/,

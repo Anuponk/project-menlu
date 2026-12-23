@@ -1,3 +1,4 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
@@ -81,7 +82,7 @@ test('transient failures are not paused and can recover normally',async()=>{
 });
 
 test('a paused queue remains visible but does not request another automatic retry',async()=>{
- const source=readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
+ const source=gameScreenSource();
  const context={lumenUser:{id:'a'},canonicalOutboxNotice:null,updateHintButton(){},updateVerifyButton(){},updateAuthUI:()=>{},legacyVictoryOutbox:{inspect:async()=>({pending:[],retryable:[],paused:[],issues:[],complete:true})},canonicalVictoryOutbox:{inspect:async()=>({pending:[{questId:'q'}],retryable:[],paused:[{kind:'review'}],issues:[],complete:true,authRequired:false})}};
  context.inspectCommandOutboxes=async()=>({Canonical:await context.canonicalVictoryOutbox.inspect(),Legacy:await context.legacyVictoryOutbox.inspect(),Wallet:{pending:[],retryable:[],paused:[],issues:[],complete:true}});
  vm.createContext(context);vm.runInContext(functionSource(source,'refreshCanonicalOutboxNotice'),context);
@@ -113,7 +114,7 @@ test('corrupt retry metadata pauses only its quest; explicit retry resets metada
 });
 
 test('manual retry cannot reload a different account after its async metadata reset',async()=>{
- const source=readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');let resumed=0,reloaded=0;
+ const source=gameScreenSource();let resumed=0,reloaded=0;
  const context={lumenUser:{id:'a'},lumenSupabase:{},canonicalRecovery:{cancel:()=>{}},location:{reload:()=>{reloaded++}},
   canonicalVictoryOutbox:{resume:async uid=>{assert.equal(uid,'a');resumed++;context.lumenUser={id:'b'}}}};
  vm.createContext(context);vm.runInContext(functionSource(source,'retryAccountCloudSync'),context);
@@ -135,7 +136,7 @@ test('legacy V1 pause survives restart and explicit retry retains its original e
 });
 
 test('auth events release only auth pauses after a successful read for the same session',async()=>{
- const source=readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
+ const source=gameScreenSource();
  for(const mode of ['verified','failed-read','account-changed','client-changed','password-recovery','auth-pending','no-auth-pause']){
   let reads=0,resumes=0,scheduled=0;
   const context={qaActive:false,lumenUser:{id:'a'},lumenSupabase:{},authSessionPending:false,

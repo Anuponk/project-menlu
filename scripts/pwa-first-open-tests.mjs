@@ -1,6 +1,7 @@
 // #832: Safari → installed app. The installed app's first opening on empty
 // storage must offer account recovery before a new adventure, and an iOS guest
 // is warned (never blocked) before installing. Node only, DOM stubbed.
+import {gameScreenSource} from './game-screen-source.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {createTranslator} from '../src/ui/i18n.js';
@@ -73,7 +74,7 @@ for(const v of [{ios:true,guest:false},{ios:false,guest:true},{ios:false,guest:f
 assert.equal(requestedInstallCopy({prompt:false,ios:true}).button,'J’ai compris','Install instructions are unchanged');
 
 // Wiring and copy: no promise of automatic Safari recovery.
-const ui=fs.readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
+const ui=gameScreenSource();
 const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
 assert.match(html,/id="pwaWelcomeRecover"[^>]*>J’ai déjà joué — Retrouver ma progression</);
 assert.match(html,/id="pwaWelcomeNew"[^>]*>Commencer une nouvelle aventure</);

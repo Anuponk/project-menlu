@@ -1,3 +1,4 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import {createTranslator} from '../src/ui/i18n.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -15,7 +16,7 @@ import {constellationDisplayName} from '../src/campaign/constellation-facts.js';
 import {celestialScope,questHasMissingBadges} from '../src/ui/celestial-progress.js';
 import {milkyWaySvg} from '../src/ui/celestial-effects.js';
 
-const source=readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
+const source=gameScreenSource();
 const all=canonical.canonicalQuestList();
 const complete=quests=>({solved:Object.fromEntries(quests.filter(q=>q.legacyIndex!==null).map(q=>[q.legacyIndex,1])),canonicalQuestState:Object.fromEntries(quests.filter(q=>q.legacyIndex===null).map(q=>[q.id,{solved:true,badges:{speed:true}}]))});
 test('actual campaign UI awards count canonical quests and bonuses, with grandfathering and N+k growth',()=>{

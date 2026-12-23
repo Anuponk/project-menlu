@@ -1,3 +1,4 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import assert from 'node:assert/strict';
 import {installCloudProfileLocally} from '../src/persistence/cloud-profile.js';
 import {readFileSync} from 'node:fs';
@@ -15,7 +16,7 @@ assert.equal(installCloudProfileLocally(full,remote),false,'Equal payload needs 
 const improved={...remote,xp:2};
 assert.equal(installCloudProfileLocally(full,improved),'memory_only','Verified cloud dominance must not deadlock hydration on quota');
 assert.deepEqual(JSON.parse(quota.get(key)),remote,'Original remains intact when memory-only fallback is used');
-const diagnostics=readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
+const diagnostics=gameScreenSource();
 assert.match(diagnostics,/errorName:String\(e\?\.name/);
 assert.match(diagnostics,/stage:String\(e\?\.stage/);
 assert.match(diagnostics,/kind:e\?\.code==="LOCAL_STORAGE_QUOTA"/);

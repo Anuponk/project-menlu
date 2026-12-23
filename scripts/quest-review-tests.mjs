@@ -1,3 +1,4 @@
+import { gameScreenSource } from './game-screen-source.mjs';
 import {createTranslator} from '../src/ui/i18n.js';
 // #695: read-only review of a completed quest (model + ranking review mode).
 import test from 'node:test';
@@ -114,7 +115,7 @@ test('ranking review mode reads the board only: no flush, neutral copy, no anima
 });
 
 test('wiring: completed tiles open the review; replay keeps the cooldown entry', () => {
-  const source = fs.readFileSync('src/ui/game-screen.js', 'utf8');
+  const source = gameScreenSource();
   assert.equal((source.match(/if\(solved\)\{openQuestReview\(quest(?:,\{filtered\})?\);return\}/g)||[]).length, 2, 'Both Mon ciel tile paths open the review');
   assert.doesNotMatch(source, /if\(solved\)\{startReplay\(legacy\);return\}/);
   const handler = source.match(/retry\.onclick=(\(\)=>\{[^\n]+\});/)[1];
@@ -166,7 +167,7 @@ test('victory podium: failed or pending sync shows a pending state, ineligible i
 });
 
 test('wiring #761/#851: qualification is decided at run start; a reset keeps the run', () => {
-  const source = fs.readFileSync('src/ui/game-screen.js', 'utf8');
+  const source = gameScreenSource();
   const start = source.slice(source.indexOf('function ensureAttemptStarted('), source.indexOf('attemptEngine.start();', source.indexOf('function ensureAttemptStarted(')));
   assert.match(start, /!a\.qualifying&&!socialChallenge&&currentBadgeQualification\(\)\)\{a=attemptEngine\.requalify\(true\)/);
   assert.match(source, /attemptEngine\.reset\(state\);/);
@@ -260,7 +261,7 @@ test('#784: late podium requests cannot overwrite a rapidly browsed target',asyn
 });
 
 test('#784: returning to the same quest still rejects an earlier official-record response',async()=>{
- const source=fs.readFileSync('src/ui/game-screen.js','utf8');
+ const source=gameScreenSource();
  const fn=source.slice(source.indexOf('async function refreshReviewOfficialTime('),source.indexOf('function closeQuestReview('));
  const pending=[],shown=[],client={rpc:()=>new Promise(resolve=>pending.push(resolve))};
  const context=vm.createContext({lumenUser:{id:'owner'},lumenSupabase:client,qaActive:false,officialTimingSupported:()=>true,questRecordLabel:data=>data.label,t:createTranslator().t,formatDuration:format,setVictoryTime:text=>shown.push(text),questReview:{quest}});

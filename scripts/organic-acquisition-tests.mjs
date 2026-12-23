@@ -1,5 +1,6 @@
 // #1056 / #1057 · Organic acquisition: mini-puzzle calendar and pages, Advent
 // calendar, campaign links, daily Facebook post plan and release packaging.
+import { gameScreenSource } from './game-screen-source.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { spawnSync } from 'node:child_process';
@@ -98,7 +99,7 @@ assert.deepEqual(openDays({ ...calendar, enabled: false }, '2026-12-10'), []);
 assert.deepEqual(calendarView(calendar, '2027-01-05').previous.slice(0, 2), ['2027-01-04', '2027-01-03']);
 
 // Same territory palette as the game board.
-const gamePalette = read('src/ui/game-screen.js').match(/const TERRITORY_COLORS=(\[[^\]]+\])/)[1];
+const gamePalette = gameScreenSource().match(/const TERRITORY_COLORS=(\[[^\]]+\])/)[1];
 assert.deepEqual(TERRITORY_COLORS, JSON.parse(gamePalette));
 
 // Copy: same keys and placeholders in FR/EN/ES, Spanish punctuation, no French leftovers.

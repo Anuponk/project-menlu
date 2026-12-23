@@ -1,3 +1,4 @@
+import { gameScreenSource } from './game-screen-source.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {
@@ -147,7 +148,7 @@ for (const locale of ['en', 'es']) {
 }
 
 // The read stays on demand: no timer, one aggregate function, nothing written.
-const screen = fs.readFileSync(new URL('../src/ui/game-screen.js', import.meta.url), 'utf8');
+const screen = gameScreenSource();
 const loader = screen.slice(
   screen.indexOf('async function loadPushRetention'),
   screen.indexOf('// #1044 Activité & Premium: three'),

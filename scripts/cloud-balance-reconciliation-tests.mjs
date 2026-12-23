@@ -1,3 +1,4 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import assert from 'node:assert/strict';
 import {reconcileCompatibleCloudProfiles} from '../src/persistence/cloud-profile.js';
 import fs from 'node:fs';
@@ -41,6 +42,6 @@ values.set('lumenProgressV1',JSON.stringify(conflict));
 const blocked=await reconcileCompatibleCloudProfiles(client,storage,cloud);
 assert.equal(blocked.status,'blocked');
 assert.equal(blocked.reason,'mutable_ledger');
-const screen=fs.readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
+const screen=gameScreenSource();
 assert.match(screen,/"mutable_balance","mutable_ledger"/);
 console.log('Cloud balance reconciliation and conflicting ledger guard passed');

@@ -1,3 +1,4 @@
+import { gameScreenSource } from './game-screen-source.mjs';
 import {readFileSync} from "node:fs";
 import assert from 'node:assert/strict';
 import { CAT } from '../src/campaign/catalogue.js';
@@ -83,7 +84,7 @@ console.log(JSON.stringify({quest2:true,partialDragRestore:true,protectedGuardia
 
 {
  const fs=(await import("node:fs")).default;
- const ui=fs.readFileSync(new URL("../src/ui/game-screen.js",import.meta.url),"utf8");
+ const ui=gameScreenSource();
  const handler=ui.slice(ui.indexOf("function dismissGuidedOnAnyTap("),ui.indexOf('document.addEventListener("pointerdown",dismissGuidedOnAnyTap,true)'));
  assert.ok(handler.includes("if(!sameAttempt)"),"Guided lock must reject other cells");
  assert.ok(handler.includes("if(cell){e.preventDefault();e.stopPropagation()}"),"Other cell pointer is swallowed");
@@ -95,7 +96,7 @@ console.log(JSON.stringify({quest2:true,partialDragRestore:true,protectedGuardia
 }
 
 // #240: quest 1's introduction and scripted coach are both dismissible.
-const onboardingUi=readFileSync(new URL("../src/ui/game-screen.js",import.meta.url),"utf8");
+const onboardingUi=gameScreenSource();
 const tutorialUi=readFileSync(new URL("../src/ui/tutorial.js",import.meta.url),"utf8");
 assert.match(onboardingUi,/canSkip:\(\)=>activeQuestOrdinal\(\)===1\|\|tutorialCompletedProof\(\)/);
 assert.match(onboardingUi,/function skipFirstGridGuidance\(\)/);

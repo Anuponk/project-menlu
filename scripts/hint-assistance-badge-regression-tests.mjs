@@ -1,9 +1,10 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from 'node:vm';
 import {functionSource} from './source-tools.mjs';
 import {performanceAttempt} from "../src/campaign/performance.js";
-const ui=fs.readFileSync(new URL("../src/ui/game-screen.js",import.meta.url),"utf8");
+const ui=gameScreenSource();
 for(const mode of ['guest','signed-in','offline']){
  let marked=0;
  const ctx={lumenProgress:{shards:0},navigator:{onLine:mode!=='offline'},lumenUser:mode==='guest'?null:{id:'a'},

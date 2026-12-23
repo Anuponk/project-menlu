@@ -1,12 +1,13 @@
 // #698: the shown clock and the captured victory time freeze at local victory
 // detection, independently of network work; editing the board again resumes it.
+import {gameScreenSource} from './game-screen-source.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
 import {functionSource} from './source-tools.mjs';
 
-const source=readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
+const source=gameScreenSource();
 function harness(){
  let ms=61_400,intervals=0;
  const ctx={victoryClockFreeze:null,timer:1,socialChallenge:null,shown:[],

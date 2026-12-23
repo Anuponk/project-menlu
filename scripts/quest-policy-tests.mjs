@@ -1,3 +1,4 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import {createTranslator} from '../src/ui/i18n.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -37,7 +38,7 @@ test('beyond the six discovery quests a guest plays on and an account waits for 
 });
 
 test('actual assistance controls and onboarding follow visible milestones at different dormant frontiers',()=>{
- const source=fs.readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
+ const source=gameScreenSource();
  for(const ordinal of [1,3,5,6,7,10,11,30])for(const levelIndex of [0,70]){
   const nodes=new Map();const node=id=>{if(!nodes.has(id))nodes.set(id,{hidden:true,style:{},dataset:{},classList:{add(){},remove(){}}});return nodes.get(id)};
   const ctx={QUEST_MILESTONES,questLearningRules,activeQuestOrdinal:()=>ordinal,levelIndex,replayMode:false,socialChallenge:null,lumenUser:null,qaActive:false,authSessionPending:false,cloudProfileReady:false,
@@ -81,7 +82,7 @@ test('authenticated replay and started access beyond discovery cannot bypass an 
 });
 
 test('the same official-time hint penalty applies at each quest milestone',()=>{
- const source=fs.readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
+ const source=gameScreenSource();
  for(const ordinal of [6,7,10,11,80]){
    const button={};
    const ctx={t:createTranslator().t,canonicalActiveQuest:{id:'active',ordinal},levelIndex:0,document:{getElementById:()=>button}};
@@ -92,7 +93,7 @@ test('the same official-time hint penalty applies at each quest milestone',()=>{
  }
 });
 test('a reloaded paid/free hint remains a hint in victory facts after the volatile flag resets',()=>{
- const source=fs.readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
+ const source=gameScreenSource();
  for(const count of [0,1,3]){
   const ctx={usedHintThisGame:false,attemptEngine:{snapshot:()=>({helpUses:{hint:count}})}};
   vm.createContext(ctx);vm.runInContext(functionSource(source,'hintUsedInAttempt'),ctx);
@@ -102,7 +103,7 @@ test('a reloaded paid/free hint remains a hint in victory facts after the volati
 });
 
 test('cold startup reads an already started attempt before access can replace its board',()=>{
- const source=fs.readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
+ const source=gameScreenSource();
  const saved={attemptId:'continued',questId:21,mode:'campaign',state:'RUNNING',startedAt:1};
  const ctx={attemptEngine:{snapshot:()=>null,storageKey:'attempt'},lumenUser:null,localStorage:{getItem:key=>key==='attempt'?JSON.stringify(saved):'owner'}};
  vm.createContext(ctx);vm.runInContext(functionSource(source,'campaignAccessAttempt'),ctx);
@@ -114,7 +115,7 @@ test('cold startup reads an already started attempt before access can replace it
 });
 
 test('launching a replay clears a terminal attempt for either saved quest format',()=>{
- const source=fs.readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
+ const source=gameScreenSource();
  for(const state of ['COMPLETED','ABANDONED'])for(const canonical of [false,true]){
   let cleared=0;const ctx={leavePendingVictoryForNavigation:()=>{},questIsAccessible:()=>true,questIsCompleted:()=>true,canonicalQuestAvailable:()=>true,
    lumenProgress:{},badgeCooldownRemaining:()=>0,questCooldownRemaining:()=>0,questPauseRemaining:()=>0,questPerformanceRecord:()=>({}),lumenUser:null,currentQuestPosition:()=>0,currentQuestLimit:()=>100,
@@ -126,7 +127,7 @@ test('launching a replay clears a terminal attempt for either saved quest format
 });
 
 test('cold numeric replay restores its quest and mode before strict engine restoration',()=>{
- const source=fs.readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
+ const source=gameScreenSource();
  const saved={attemptId:'replay',questId:21,mode:'replay',state:'PAUSED',startedAt:1};
  const ctx={socialChallenge:null,qaActive:false,lumenUser:null,levelIndex:19,replayMode:false,attemptEngine:{storageKey:'attempt'},localStorage:{getItem:key=>key==='attempt'?JSON.stringify(saved):'owner'},canonicalQuestForLegacy:i=>({legacyIndex:i}),questIsAccessible:()=>true,canonicalQuestList:()=>[],canonicalAttemptToResume:()=>null};
  vm.createContext(ctx);vm.runInContext(functionSource(source,'restoreCanonicalCampaignAttempt'),ctx);ctx.restoreCanonicalCampaignAttempt();
@@ -134,7 +135,7 @@ test('cold numeric replay restores its quest and mode before strict engine resto
 });
 
 test('contextual learning tips follow the visible lesson, never a dormant numeric frontier',()=>{
- const source=fs.readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
+ const source=gameScreenSource();
  for(const ordinal of [2,7])for(const levelIndex of [1,70]){
   const viewed=new Set();
   const ctx={onboardingPreferences:{seen:id=>viewed.has(id),markSeen:id=>viewed.add(id)},activeQuestOrdinal:()=>ordinal,learningQuestActive:()=>ordinal<=2,socialChallenge:null,replayMode:false,levelIndex,learningTipSeen:new Set(),updates:0,updateScriptedLearning(){ctx.updates++}};
@@ -147,7 +148,7 @@ test('contextual learning tips follow the visible lesson, never a dormant numeri
 });
 
 test('beyond discovery a guest victory is confirmed on the device, never held for an account (#1365)',async()=>{
- const source=fs.readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
+ const source=gameScreenSource();
  const progress={solved:{0:1},xp:15,shards:3},before=JSON.stringify(progress);
  let held=0,commits=0;
  const ctx={QUEST_MILESTONES,celebrated:false,pendingVictoryView:null,authSessionPending:false,qaActive:false,lumenUser:null,socialChallenge:null,
@@ -164,7 +165,7 @@ test('beyond discovery a guest victory is confirmed on the device, never held fo
 });
 
 test('preparing an ordinary restored board never resumes its paused clock implicitly',()=>{
- const source=fs.readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');let resumed=0;
+ const source=gameScreenSource();let resumed=0;
  const ctx={activeBonusChallenge:()=>null,questFailed:true,questStarted:false,document:{getElementById:()=>({})},resumeGameClock(){resumed++}};
  vm.createContext(ctx);vm.runInContext(functionSource(source,'prepareQuestStart'),ctx);ctx.prepareQuestStart();
  assert.equal(resumed,0,'The attempt mask owns the explicit resume gesture');assert.equal(ctx.questStarted,true);

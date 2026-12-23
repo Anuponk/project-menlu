@@ -1,6 +1,7 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-const source=readFileSync(new URL("../src/ui/game-screen.js",import.meta.url),"utf8");
+const source=gameScreenSource();
 const flush=source.slice(source.indexOf("async function flushCloudProfile(){"),source.indexOf("// Secondary durable store"));
 assert.match(flush,/const savingUserId=lumenUser\.id/);
 assert.match(flush,/const sameSavingSession=\(\)=>lumenUser\?\.id===savingUserId/);

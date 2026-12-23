@@ -1,4 +1,5 @@
 // #1010: an acknowledged legacy run is never captured, replayed and reloaded again on a cold start.
+import { gameScreenSource } from './game-screen-source.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -40,7 +41,7 @@ test('bounded, idempotent and safe on unreadable or full storage', () => {
 });
 
 test('the victory flow records every server receipt and skips only an acknowledged cold-start capture', () => {
-  const src = readFileSync(new URL('../src/ui/game-screen.js', import.meta.url), 'utf8');
+  const src = gameScreenSource();
   for (const site of [
     'rememberLegacyAck(localStorage,ownerId,committed.receipt);\n',
     'rememberLegacyAck(localStorage,ownerId,restored.receipt);',

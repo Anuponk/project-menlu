@@ -1,7 +1,8 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {reconcileCloudAchievements} from "../src/persistence/cloud-profile.js";
-const ui=readFileSync(new URL("../src/ui/game-screen.js",import.meta.url),"utf8");
+const ui=gameScreenSource();
 assert.match(ui,/await reconcileCloudAchievementsDurably\(localStorage,cloud,\{sessionValid\}\)/);
 assert.match(ui,/if\(!sessionValid\(\)\|\|partial.interrupted\)return/);
 assert.match(ui,/cloud_achievements_locally_recovered/);

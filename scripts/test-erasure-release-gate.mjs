@@ -1,10 +1,11 @@
 // #316: non-destructive static release gate. Run with: node scripts/test-erasure-release-gate.mjs
+import { gameScreenSource } from './game-screen-source.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 const read = p => readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const sql=read('supabase/migrations/20261101180000_lumen_self_erasure.sql');
 const edge=read('supabase/functions/lumen-self-erasure/index.ts');
-const ui=read('src/ui/game-screen.js');
+const ui=gameScreenSource();
 const html=read('index.html');
 const full=read('supabase/migrations/20261114120000_lumen_full_account_deletion.sql');
 const checks=[

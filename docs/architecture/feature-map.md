@@ -633,5 +633,5 @@ Explorer (#1216): `src/admin/data.js` owns the metric/axis matrix (`metrics`, `d
 
 Boundaries and contracts for every extraction:
 - Move functions verbatim; the module receives the shared state through one explicit context object created in `startGameScreen()` and never imports `game-screen.js` back (no circular import). The live board/progress object stays owned by the shell.
-- 125 test scripts read the source text of `game-screen.js`, and 51 of them cut it between two `function name(` anchors. Before the first move, #1442 adds one helper that returns the concatenated source of `game-screen.js` and its extracted modules, and switches those tests to it, so every anchor keeps matching wherever the function lives.
+- 125 test scripts read the source text of `game-screen.js`, and 51 of them cut it between two `function name(` anchors. `scripts/game-screen-source.mjs` (`gameScreenSource()`, done) returns the concatenated source of `game-screen.js` and its extracted modules; 133 suites read through it, so every anchor keeps matching wherever the function lives. A PR that extracts a module adds its file to `GAME_SCREEN_FILES`.
 - One module per PR, smallest risk first (order above); each PR runs the tests named in its row, then the full CI. Critical modules (commerce, account, cloud) follow their domain file and the cloud regression matrix.

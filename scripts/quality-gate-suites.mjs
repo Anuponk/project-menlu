@@ -349,7 +349,9 @@ export const nodeSuites=[
  // #1483: one guarded retry of a CDP evaluation after a navigation.
  'cdp-client-tests.mjs',
  // #1434: suites never rewrite tracked files.
- 'evidence-path-tests.mjs'
+ 'evidence-path-tests.mjs',
+ // #1442: tests read the play screen through one helper.
+ 'game-screen-source-tests.mjs'
 ];
 
 // Those exact suites have their own required checks on the same PR revision.

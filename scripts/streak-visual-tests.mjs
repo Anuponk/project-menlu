@@ -1,3 +1,4 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {streakVisual,lostStreak} from '../src/campaign/streak-visual.js';
@@ -12,7 +13,7 @@ assert.equal(lostStreak(dates,'2026-10-13'),null,'One missed day remains protect
 assert.deepEqual(lostStreak(dates,'2026-10-14'),{last:'2026-10-11',prior:4,gap:3});
 assert.equal(lostStreak({},'2026-10-14'),null,'New players never see loss animation');
 assert.equal(streakVisual({'2026-10-13':1},'2026-10-13').slots.length,7);
-const screen=fs.readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
+const screen=gameScreenSource();
 const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
 assert.match(screen,/function maybeShowStreakLoss/);
 assert.match(screen,/authSessionPending\|\|\(lumenUser&&!cloudProfileReady\)/);

@@ -1,3 +1,4 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import {renderCriticalIncidents} from '../src/ui/critical-incidents.js';
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
@@ -71,7 +72,7 @@ test('signature counts remain available without exporting raw signature/context'
  assert(!JSON.stringify(model).includes('SECRET'));assert(!JSON.stringify(model).includes('secret@'));
 });
 test('cockpit refuses non-admin requests and ignores an in-flight result after account switch',async()=>{
- const source=readFileSync('src/ui/game-screen.js','utf8');const calls=[];let release,lookupOptions;
+ const source=gameScreenSource();const calls=[];let release,lookupOptions;
  const result=new Promise(resolve=>{release=resolve});
  const context=vm.createContext({lumenUser:{id:'synthetic-admin'},lumenSupabase:{rpc:(name,args)=>{calls.push([name,args]);return result}},hasInternalCapability:()=>false,
   document:{getElementById:()=>({textContent:'',value:'7'})},mountSupportLookup:(_host,options)=>{lookupOptions=options}});

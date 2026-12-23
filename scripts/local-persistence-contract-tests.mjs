@@ -1,3 +1,4 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import fs from 'node:fs';
@@ -70,7 +71,7 @@ test('size reserve handles escaped punctuation and expanded scientific numbers',
  }
 });
 test('the actual UI reports local refusals visibly without exposing raw codes or data',()=>{
- const source=fs.readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8'),status={hidden:true,textContent:''},events=[];
+ const source=gameScreenSource(),status={hidden:true,textContent:''},events=[];
  const ctx=vm.createContext({document:{getElementById:()=>status},recordCloudDiagnostic:(...args)=>events.push(args)});
  vm.runInContext(functionSource(source,'reportLocalPersistence'),ctx);
  ctx.reportLocalPersistence({ok:false,durable:false,code:'LOCAL_WRITE_FAILED'});

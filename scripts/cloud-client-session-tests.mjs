@@ -1,6 +1,7 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-const s=readFileSync(new URL("../src/ui/game-screen.js",import.meta.url),"utf8");
+const s=gameScreenSource();
 const flush=s.slice(s.indexOf("async function flushCloudProfile(){"),s.indexOf("// Secondary durable store"));
 assert.match(flush,/const savingCloudClient=lumenSupabase/);
 assert.match(flush,/lumenSupabase===savingCloudClient&&\!authSessionPending/);

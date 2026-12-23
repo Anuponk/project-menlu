@@ -1,3 +1,4 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import {createTranslator,locales} from '../src/ui/i18n.js';
 // #731: locked Adventure offer model and copy, against the real catalogue.
 import assert from 'node:assert/strict';
@@ -91,7 +92,7 @@ const french=createTranslator().t,english=createTranslator({locale:'en'}).t;
 assert.equal(french('store.restore'),'Restaurer mes achats');
 assert.equal(english('store.restore'),'Restore my purchases');
 assert.match(offerSource,/restoreButton=el\('button',\{type:'button',className:'adventure-offer-restore'\},t\('store\.restore'\)\)/);
-const screen=fs.readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8').replace(/\r\n/g,'\n');
+const screen=gameScreenSource().replace(/\r\n/g,'\n');
 assert.match(screen,/onRestorePlay:offer\.pricesRequired&&offer\.signedIn/);
 assert.match(screen,/function afterVerifiedHydration\(\)\{refreshAdventureOffer\?\.\('mastery'\);void maybeClaimMasteryUnlocks\(\);void maybeRestorePlayPurchases\(\);void preparePlayPurchaseAccount\(\);void refreshPaymentChannel\(\)\.finally\(\(\)=>handleStripeReturn\(\)\)\.finally\(\(\)=>void maybeRestoreStripePurchases\(\)\)\.finally\(\(\)=>resumePremiumAfterAccount\(\)\)\}/,'Automatic restore and checkout preparation after verified hydration, then the purchase started before the account (#1240)');
 assert.match(screen,/async function maybeRestoreStripePurchases\(\)\{\n if\(!lumenUser\|\|qaActive\|\|!cloudProfileReady\|\|!stripeAvailable\(\)\)return;/);

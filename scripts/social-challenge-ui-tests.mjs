@@ -1,3 +1,4 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from 'node:vm';
@@ -6,7 +7,7 @@ import {badgeCooldownLabel} from '../src/campaign/performance.js';
 import {functionSource,frenchT} from './source-tools.mjs';
 
 const html=fs.readFileSync("index.html","utf8");
-const ui=fs.readFileSync("src/ui/game-screen.js","utf8");
+const ui=gameScreenSource();
 const sw=fs.readFileSync("sw.js","utf8");
 const domain=fs.readFileSync("src/campaign/social-challenge.js","utf8");
 

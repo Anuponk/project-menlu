@@ -1,3 +1,4 @@
+import { gameScreenSource } from './game-screen-source.mjs';
 import {createTranslator} from '../src/ui/i18n.js';
 // Test aids and diagnostics: #705 admin mastery preview, #711 hydration telemetry.
 import test from 'node:test';
@@ -6,7 +7,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import { functionSource } from './source-tools.mjs';
 
-const source = fs.readFileSync(new URL('../src/ui/game-screen.js', import.meta.url), 'utf8');
+const source = gameScreenSource();
 function previewContext(overrides = {}) {
   const nodes = new Map(), node = (id) => { if (!nodes.has(id)) nodes.set(id, { id, hidden: false, focus() {} }); return nodes.get(id); };
   const seen = [], filled = [], boards = [];

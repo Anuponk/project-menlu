@@ -1,3 +1,4 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import test from 'node:test';
 import {createTranslator} from '../src/ui/i18n.js';
 import assert from 'node:assert/strict';
@@ -19,14 +20,14 @@ test('a server-confirmed acquired replay is independent of a wallet-only hold fo
  }
 });
 test('a direct historical replay start cannot erase an attempt or replace its board while access is held',()=>{
- const source=fs.readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
+ const source=gameScreenSource();
  let changed=0;const ctx={questIsAccessible:()=>false,attemptEngine:{snapshot:()=>({state:'COMPLETED'}),clear:()=>changed++},
   document:{getElementById:()=>({})},loadPuzzle:()=>changed++,refreshJourney:()=>changed++,canonicalActiveQuest:null,levelIndex:1,replayMode:false};
  vm.createContext(ctx);vm.runInContext(functionSource(source,'launchReplay'),ctx);ctx.launchReplay(10);
  assert.equal(changed,0);assert.equal(ctx.levelIndex,1);
 });
 test('choosing another acquired replay retires only the old pending presentation, keeping its captured operation',()=>{
- const source=fs.readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8'),client={},captured={operationId:'first-reset-0',reward:{facts:{seconds:45}}};
+ const source=gameScreenSource(),client={},captured={operationId:'first-reset-0',reward:{facts:{seconds:45}}};
  const pending={userId:'a',client,attemptId:'first',questId:'first-quest'},rows=new Map([['original',JSON.stringify(captured)]]);let state='RUNNING',cleared=0;
  const ctx={pendingVictoryView:pending,lumenUser:{id:'a'},lumenSupabase:client,questIsAccessible:()=>true,
   attemptEngine:{snapshot:()=>({state,attemptId:'first'}),complete:()=>{state='COMPLETED'},clear:()=>cleared++},
@@ -50,7 +51,7 @@ test('domain permissions keep rewards and spending held while allowing only curr
  }
 });
 test('the actual access helper expires its replay permission on account/client/generation/password changes',()=>{
- const source=fs.readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
+ const source=gameScreenSource();
  const ctx={gameplayDomainState,qaActive:false,cloudProfileReady:false,authSessionPending:false,lumenUser:{id:'a'},lumenSupabase:client,
   cloudHydrationGeneration:4,cloudProfileFailure:held.failure,canonicalRecoveryContext:proof,sessionStorage:{getItem:()=>null}};
  vm.createContext(ctx);for(const name of ['gameplaySyncState','confirmedReplayAllowed'])vm.runInContext(functionSource(source,name),ctx);
@@ -59,7 +60,7 @@ test('the actual access helper expires its replay permission on account/client/g
  ctx.sessionStorage.getItem=()=> '1';assert.equal(ctx.confirmedReplayAllowed({id:'confirmed'}),false);
 });
 test('help on a verified replay while historical wallet recovery is pending records its time penalty',()=>{
- const source=fs.readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8'),uses=[];
+ const source=gameScreenSource(),uses=[];
  const ctx={cloudProfileReady:false,cloudProfileFailure:held.failure,hintUsesThisGame:2,usedHintThisGame:false,
   attemptEngine:{recordAssistanceUse:(...args)=>uses.push(args),markAssistance(){}},trackAttemptEvent(){}};
  vm.createContext(ctx);vm.runInContext(functionSource(source,'recordHintUse'),ctx);
@@ -67,7 +68,7 @@ test('help on a verified replay while historical wallet recovery is pending reco
  assert.equal(ctx.cloudProfileFailure,held.failure);
 });
 test('pending replay presentation never advertises an extra star or a confirmed badge',()=>{
- const source=fs.readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
+ const source=gameScreenSource();
  for(const locale of ['fr','en']) for(const replay of [false,true]){
   const nodes=new Map();const node=id=>{if(!nodes.has(id))nodes.set(id,{textContent:'',classList:{add(){}}});return nodes.get(id)};let stars=0;
   const shown=[],overlay=[],quest={id:'confirmed'};
@@ -100,7 +101,7 @@ test('the confirmed cache read source preserves exact fields and rejects a super
  await assert.rejects(cache.installAndRead('a',profile),/changed/);
 });
 test('#682 (I): the pending screen retry resends in place, never twice, and reloads only when the session cannot retry',async()=>{
- const source=fs.readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8'),client={};
+ const source=gameScreenSource(),client={};
  const run=async(overrides={})=>{
   const calls=[];const pending={userId:'a',client};
   const ctx={pendingVictoryView:pending,lumenUser:{id:'a'},lumenSupabase:client,canonicalActiveQuest:{id:'q'},

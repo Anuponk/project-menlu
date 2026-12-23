@@ -1,5 +1,6 @@
 // #728: client side of the mastery unlock (candidates and server calls) and the
 // store seed drift check. The server owns the decision (scripts/fixtures/purchases-mastery.sql).
+import {gameScreenSource} from './game-screen-source.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {CONTENT_PACKS} from '../src/campaign/content.js';
@@ -46,7 +47,7 @@ assert.equal(calls.length,1);
 assert.deepEqual(await claimMasteryUnlocks({client:null,owner:'u1',candidates:[second.id]}),[],'Signed-out: nothing');
 
 // Wiring: claims after a verified hydration and on a local mastery event, never for QA or before the cloud profile.
-const screen=fs.readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
+const screen=gameScreenSource();
 assert.match(screen,/canonicalRecovery\.schedule\(\);\s*void afterVerifiedHydration\(\);/,'Claim after verified hydration');
 assert.match(screen,/function afterVerifiedHydration\(\)\{refreshAdventureOffer\?\.\('mastery'\);void maybeClaimMasteryUnlocks\(\);/,'Verified hydration refreshes and claims mastery unlocks');
 assert.match(screen,/transition\.kind==='adventure-mastery'\|\|transition\.kind==='campaign-mastery'\)void maybeClaimMasteryUnlocks\(\{retry:true\}\)/,'Claim on local mastery');

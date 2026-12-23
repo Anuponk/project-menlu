@@ -1,6 +1,7 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-const src=readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
+const src=gameScreenSource();
 const block=src.slice(src.indexOf('function setupStreakLoss(){'),src.indexOf('function renderDaily(){'));
 assert.match(block,/restart\.onclick=event=>/);
 assert.match(block,/document\.addEventListener\("pointerup",event=>/);

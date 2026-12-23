@@ -1,3 +1,4 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import {createTranslator} from '../src/ui/i18n.js';
 import assert from 'node:assert/strict';
 import {backupAndVerifyProfile,backupIfUnchanged,loadVerifiedProfile,sameCloudProfile,validateCloudProfile,restoreIntoEmptyGuestStorage,cloudSafelyCoversLocal,restoreRicherCloudProfile,reconcileCloudAchievements,initializeCloudProfile,compareAndSwapCloudProfile,installCloudProfileLocally} from '../src/persistence/cloud-profile.js';
@@ -81,7 +82,7 @@ assert.equal(JSON.parse(localStorageReconcile.getItem(reconcileResult.backupKey)
 assert.equal(reconcileCloudAchievements(localStorageReconcile,conflictingRemote).changed,false,'Reconcile is idempotent');
 
 const cloudSrc=(await import('node:fs')).readFileSync(new URL('../src/persistence/cloud.js',import.meta.url),'utf8');
-const uiSrc=(await import('node:fs')).readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
+const uiSrc=gameScreenSource();
 const html=(await import('node:fs')).readFileSync(new URL('../index.html',import.meta.url),'utf8');
 // #391 adds a third, explicit in-session retry entry point. Both original Auth
 // entry points remain; the added adapter delegates to that same verified hook.

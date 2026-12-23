@@ -417,6 +417,8 @@ Baseline: `bef5f32`. All paths are repository-relative. This phase indexes exist
 
 ## Select a check
 
+Play-screen source (#1442): suites read `src/ui/game-screen.js` through `gameScreenSource()` (`scripts/game-screen-source.mjs`); `game-screen-source-tests.mjs` (node gate) refuses a direct read.
+
 Browser harness (#1483): `scripts/cdp-client-tests.mjs` covers the single announced retry of an evaluation after a navigation, and that page errors, timeouts and assertions are never retried.
 
 Evidence files (#1434): `scripts/evidence-path-tests.mjs` (node gate) checks that screenshots and gate reports go to `LUMEN_VALIDATION_DIR` or a private temp directory, and that no script writes a screenshot straight into `docs/validation`.

@@ -1,3 +1,4 @@
+import { gameScreenSource } from './game-screen-source.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
@@ -5,7 +6,7 @@ import { learningCopy } from '../src/ui/learning-copy.js';
 import { createTranslator } from '../src/ui/i18n.js';
 const { t } = createTranslator();
 
-const source=fs.readFileSync('src/ui/game-screen.js','utf8');
+const source=gameScreenSource();
 // #749: every width uses the phone layout, so the coach is always laid out above the
 // board (#687 phone branch); the former tablet/desktop placement no longer exists.
 const start=source.indexOf('const COACH_MIN_BOARD=');

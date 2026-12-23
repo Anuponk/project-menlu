@@ -1,3 +1,4 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import assert from "node:assert/strict";
 import {astronomicalReferenceSvg,astronomicalPrimarySvg,astronomicalIllumination} from "../src/ui/astronomical-reference-svg.js";
 import {CONTENT_CONSTELLATIONS} from "../src/campaign/content.js";
@@ -26,7 +27,7 @@ assert.deepEqual([...astronomicalIllumination(orion,8,17).litIndices],[...half.l
 assert.match(astronomicalPrimarySvg(orion,8,17),/sky-star on/,"Earned stars visibly illuminate real HIP points");
 assert.match(astronomicalPrimarySvg(orion,17,17),/sky-line on/,"Completed real atlas lines illuminate");
 assert.equal(JSON.stringify(CONSTELLATIONS),original,"Historical catalogue not mutated");
-const source=readFileSync(new URL("../src/ui/game-screen.js",import.meta.url),"utf8");
+const source=gameScreenSource();
 assert.equal((source.match(/astronomicalPrimarySvg\(\{id:CONTENT_CONSTELLATIONS\[/g)||[]).length,1,"Historical detail uses the genuine shape");
 assert.equal((source.match(/astronomicalReferenceSvg\(\{id:CONTENT_CONSTELLATIONS\[/g)||[]).length,0,"Old overlay does not compete with genuine shape");
 console.log("Astronomical overlays verified on historical detail and celebrations");

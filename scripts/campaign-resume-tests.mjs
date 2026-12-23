@@ -1,3 +1,4 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {canonicalAttemptToResume,nextCanonicalAtLegacyBoundary,preserveAttemptSnapshot} from '../src/campaign/campaign-resume.js';
@@ -11,7 +12,7 @@ const available=q=>canonicalInsertedQuestDecision(q,progress).status==='ready';
 
 test('verified ownership handoff selects a catalogue frontier and refreshes its real board without reward writes',async()=>{
  const vm=await import('node:vm'),{readFileSync}=await import('node:fs'),{functionSource}=await import('./source-tools.mjs');
- const source=readFileSync('src/ui/game-screen.js','utf8');
+ const source=gameScreenSource();
  const inserted=quests.find(q=>q.legacyIndex===null);
  for(const target of [quests[2],inserted]){
   const done=quests.filter(q=>q.ordinal<target.ordinal),profile={catalogueOrigin:currentCatalogueOrigin,
@@ -45,7 +46,7 @@ test('the completed numeric boundary resumes the first unfinished canonical cons
 
 test('same-owner hydration moves only an empty unstarted campaign selection, with verified backup',async()=>{
  const vm=await import('node:vm'),{readFileSync}=await import('node:fs'),{functionSource}=await import('./source-tools.mjs');
- const source=readFileSync('src/ui/game-screen.js','utf8'),calls=[],events=[],values=new Map();
+ const source=gameScreenSource(),calls=[],events=[],values=new Map();
  let attempt={attemptId:'idle-run',questId:'old-catchup',state:'READY',mode:'campaign',startedAt:null,board:[[0]],activeDuration:0};
  const original=JSON.stringify(attempt),profile={solved:{0:1},shards:7};values.set('active',original);
  const ctx={qaActive:false,cloudProfileReady:true,lumenUser:{id:'owner'},socialChallenge:null,replayMode:false,lumenProgress:profile,
@@ -95,7 +96,7 @@ test('account-switch backup is verified before the old active attempt can be rep
 
 test('starting Dauphin must not create a performance under the dormant legacy index',async()=>{
  const vm=await import('node:vm'),{readFileSync}=await import('node:fs'),{functionSource}=await import('./source-tools.mjs');
- const source=readFileSync('src/ui/game-screen.js','utf8');let starts=0,saves=0;
+ const source=gameScreenSource();let starts=0,saves=0;
  const ctx={canonicalActiveQuest:next,levelIndex:198,lumenProgress:{performances:{}},
   ATTEMPT_STATES:{READY:'READY'},attemptEngine:{snapshot:()=>({state:'READY',qualifying:true}),start(){starts++}},
   saveLumenProgress(){saves++},trackAttemptEvent(){},attemptMode:()=> 'campaign',localCalendarDay:()=> '2026-10-20',
@@ -112,7 +113,7 @@ test('starting Dauphin must not create a performance under the dormant legacy in
 
 test('a canonical board never renders the dormant legacy challenge banner',async()=>{
  const vm=await import('node:vm'),{readFileSync}=await import('node:fs'),{functionSource}=await import('./source-tools.mjs');
- const source=readFileSync('src/ui/game-screen.js','utf8');
+ const source=gameScreenSource();
  const nodes={challengeBanner:{hidden:false},challengeTitle:{textContent:''},challengeCopy:{textContent:''}};
  const ctx={canonicalActiveQuest:next,levelIndex:198,lumenProgress:{stars:{}},document:{getElementById:id=>nodes[id]},
   activeBonusChallenge:()=>null,bonusChallengeFor:()=>null,canonicalQuestForLegacy:()=>({id:'historical-final'}),canonicalQuestMilestone:quest=>quest===next?null:({title:'Grand Chien',copy:'catalogue final'})};

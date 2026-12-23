@@ -1,10 +1,11 @@
+import {gameScreenSource as readGameScreenSource} from './game-screen-source.mjs';
 import {revealVictoryResults} from './cdp-client.mjs';
 // Real browser checks for #16/#17/#19; use the isolated CDP setup in docs/TESTING.md.
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import {connectBrowser,closeBrowser,acknowledgeLearningMilestones} from './cdp-client.mjs';
 const {send,evaluate,errors}=await connectBrowser();
-const gameScreenSource=fs.readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
+const gameScreenSource=readGameScreenSource();
 const performanceSource=fs.readFileSync(new URL('../src/campaign/performance.js',import.meta.url),'utf8');
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const results=[],failures=[];

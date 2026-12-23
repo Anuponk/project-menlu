@@ -1,4 +1,5 @@
 // #748: install request from the presentation page (?install=1) and its QR code.
+import {gameScreenSource} from './game-screen-source.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {consumeInstallRequest,isIosDevice,requestedInstallCopy,installationChannel,PLAY_STORE_URL} from '../src/ui/install-request.js';
@@ -23,7 +24,7 @@ for(const v of [{prompt:false,ios:true},{prompt:false,ios:false}])assert.equal(r
 
 // Game wiring: explicit request bypasses the quest-12 rule but never asks an installed app,
 // waits for the first-visit welcome, and stays tappable during the tutorial (#722 lesson).
-const game=fs.readFileSync('src/ui/game-screen.js','utf8');
+const game=gameScreenSource();
 const offer=game.slice(game.indexOf('async function offerRequestedInstall('),game.indexOf('async function maybeOfferInstall('));
 assert.match(offer,/lumenAlreadyInstalled\(\)/);assert.doesNotMatch(offer,/solvedCount\(\)/);assert.match(offer,/firstWelcome\?\.active/);
 assert.match(game,/target\.closest\("#installOptin,/,'Install sheet allowed during scripted learning');

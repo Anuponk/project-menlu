@@ -1,3 +1,4 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import assert from 'node:assert/strict';
 import {cloudSafelyCoversLocal,restoreRicherCloudProfile} from '../src/persistence/cloud-profile.js';
 import {alignQuestResets,obsoleteQuestIntent} from '../src/persistence/quest-reset.js';
@@ -114,7 +115,7 @@ console.log('PASS two-device reset, scoped outbox retirement, archive failure, a
 
 // Exercise the actual hydration hook: reset retirement precedes any replay or
 // wallet work, the obsolete profile is archived, and stale in-memory play reloads.
-const source=readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
+const source=gameScreenSource();
 const start=source.indexOf('afterAuthCloudSync:async()=>{')+'afterAuthCloudSync:async()=>{'.length;
 const end=source.indexOf('},holdLegacyMergeForFullRestore',start);assert(end>start);
 for(const changeSession of [false,true]){

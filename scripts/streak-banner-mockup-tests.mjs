@@ -1,8 +1,9 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const css=fs.readFileSync(new URL('../src/ui/styles.css',import.meta.url),'utf8');
-const js=fs.readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
+const js=gameScreenSource();
 const card=html.slice(html.indexOf('id="dailyCard"'),html.indexOf('id="dailyCompactHelp"'));
 assert.ok(card.indexOf('daily-card-heading')<card.indexOf('daily-card-middle'));
 assert.ok(card.indexOf('id="dailyMeta"')<card.indexOf('id="dailyStars"'));

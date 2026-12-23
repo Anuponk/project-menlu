@@ -1,3 +1,4 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
@@ -32,7 +33,7 @@ test('dates show qualified absence, local timezone, full time, UTC and signal ag
  assert.match(datePresentation('2026-10-25T05:30:00Z',{...options,timeZone:'America/New_York'}).text,/01:30:00/);
 });
 test('timeline never publishes a stale account result or an older player selection',async()=>{
- const source=readFileSync('src/ui/game-screen.js','utf8');
+ const source=gameScreenSource();
  const start=source.indexOf('async function loadAdminTimeline('),end=source.indexOf('\nfunction adminAlerts',start);
  let resolve;const pending=new Promise(r=>resolve=r);const box={innerHTML:''};
  const context=vm.createContext({lumenUser:{id:'admin'},lumenSupabase:{rpc:()=>pending},hasInternalCapability:()=>true,rememberSessionExpansion:()=>{},document:{getElementById:()=>box}});

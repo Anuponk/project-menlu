@@ -1,3 +1,4 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {readFileSync} from 'node:fs';
@@ -93,7 +94,7 @@ test('hung transport times out without blocking capture or clearing the record',
  const timeout=[...f.timers.values()].find(t=>t.delay===5000);assert(timeout);timeout.fn();await inFlight;assert.equal(f.reporter.pending(),1);
 });
 test('#533 actual Undo instrumentation preserves error, repeated blocks and release in one private trace',async()=>{
- const f=await fixture(),source=readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
+ const f=await fixture(),source=gameScreenSource();
  const handler=source.match(/document\.getElementById\("undo"\)\.onclick=(\(\)=>\{[^\n]+\});/)[1];let undoCalls=0;
  const ctx=vm.createContext({incidentReporter:f.reporter,crypto:{randomUUID:()=> '00000000-0000-0000-0000-000000000099'},guidedDiagnosticTrace:null,
   document:{getElementById:()=>({})},celebrated:false,scriptedLearningActive:()=>false,hist:[[[0]],[[0]],[[0]]],state:[[2]],
@@ -154,7 +155,7 @@ test('save failures keep the network / session / server-refusal distinction', as
 
 // #1010: a pending victory is retried as soon as a save settles, not only after a reload.
 test('a settled save wakes the outbox replay scheduler while a victory is pending', () => {
- const src = readFileSync(new URL('../src/ui/game-screen.js', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+ const src = gameScreenSource().replace(/\r\n/g, '\n');
  assert.ok(src.includes('   else try{if(outboxRetryWanted)canonicalRecovery.schedule()}catch{}'), 'flush finally wakes the scheduler');
  assert.ok(src.includes('outboxRetryWanted=outstanding>0;return outstanding;'), 'the notice tracks outstanding victories');
 });

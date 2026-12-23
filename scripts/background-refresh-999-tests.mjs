@@ -1,11 +1,12 @@
 // #999: focus/auth events no longer re-read assistance, diagnostic preference and social every minute.
+import { gameScreenSource } from './game-screen-source.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { functionSource } from './source-tools.mjs';
 
-const source = readFileSync(new URL('../src/ui/game-screen.js', import.meta.url), 'utf8');
+const source = gameScreenSource();
 
 function sandbox() {
   let now = 1_000_000;

@@ -1,7 +1,8 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
-const src=fs.readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
+const src=gameScreenSource();
 const adminStart=html.indexOf('id="adminTools"');
 const qaStart=html.indexOf('id="qaAccountTools"',adminStart);
 assert.ok(adminStart>=0&&qaStart>adminStart,'QA tools must be nested under Administration');

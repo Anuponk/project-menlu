@@ -1,5 +1,6 @@
 // #736: presentation page and search-engine basics. Facts on the page are derived from
 // the catalogue so that a content change cannot silently make them false.
+import { gameScreenSource } from './game-screen-source.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { gzipSync } from 'node:zlib';
@@ -162,7 +163,7 @@ const howTo=read('comment-jouer.html');
  // The worked example is derived from the catalogue and the rules.
  const {exampleModel,illustrations,SVG_FILES}=await import('./how-to-play.mjs');
  const ex=exampleModel(),drawn=illustrations(ex);
- const colourNames={'#8b70d7':'violet','#d38a54':'orange'},colours=JSON.parse(read('src/ui/game-screen.js').match(/const TERRITORY_COLORS=(\[[^\]]+\]);/)[1]);
+ const colourNames={'#8b70d7':'violet','#d38a54':'orange'},colours=JSON.parse(gameScreenSource().match(/const TERRITORY_COLORS=(\[[^\]]+\]);/)[1]);
  assert(howTo.includes('Le <strong>territoire '+colourNames[colours[ex.firstTerritory]]+'</strong> ne contient qu’une case ('+ex.label(ex.first)+')'),'Step 1 matches the grid');
  assert(howTo.includes('<strong>territoire '+colourNames[colours[ex.secondTerritory]]+'</strong> : après l’étape 1, il ne lui reste qu’une case libre ('+ex.label(ex.second)+')'),'Step 2 matches the grid');
  const rest=ex.sol.map((c,r)=>[r,c]).filter(([r,c])=>![ex.first,ex.second].some(p=>p[0]===r&&p[1]===c)).map(ex.label).join(' ; ').replace(/ ; ([^;]*)$/,' ; et $1');

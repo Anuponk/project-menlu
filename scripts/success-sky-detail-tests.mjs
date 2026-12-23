@@ -1,7 +1,8 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
-const src=readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
+const src=gameScreenSource();
 const nav=readFileSync(new URL('../src/ui/sky-navigation.js',import.meta.url),'utf8');
 assert.match(src,/skyNavigation\.open\(\{detail,questIndex:skyQuestIndex,constellationId\}\)/);
 const start=src.indexOf('document.getElementById("successSky").onclick='),end=src.indexOf('function updateLearningSuccessCTA',start);

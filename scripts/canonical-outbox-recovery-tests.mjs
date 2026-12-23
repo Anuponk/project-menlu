@@ -1,3 +1,4 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import {createTranslator} from '../src/ui/i18n.js';
 import test from 'node:test';
 import {networkContext,withNetworkContext} from './fixtures/network-context.mjs';
@@ -31,7 +32,7 @@ function prepareContext(ctx){
  ctx.questFailed??=false;
  ctx.hintUsedInAttempt??=()=>!!ctx.usedHintThisGame||(ctx.attemptEngine?.snapshot()?.helpUses?.hint||0)>0;
  vm.createContext(withNetworkContext(ctx));
- vm.runInContext(functionSource(readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8'),'capturedTiming'),ctx);
+ vm.runInContext(functionSource(gameScreenSource(),'capturedTiming'),ctx);
  return ctx;
 }
 const storage=()=>{const values=new Map();return {get length(){return values.size},key:i=>[...values.keys()][i]??null,getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,String(v)),removeItem:k=>values.delete(k)};};
@@ -72,7 +73,7 @@ test('asynchronous durable adapters are awaited before removing a victory',async
 });
 
 test('an old victory cannot update the UI after account, quest or attempt-reset changes during persistence',async()=>{
- const source=readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
+ const source=gameScreenSource();
  for(const change of ['account','client','quest','reset','generation']){
   let finish,persisting=false,uiUpdates=0;
   const attempt={attemptId:'persisted-attempt',resetCount:0};
@@ -98,7 +99,7 @@ test('an old victory cannot update the UI after account, quest or attempt-reset 
 });
 
 test('online and scheduled recovery cannot both start while the durable queue is being read',async()=>{
- const source=readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
+ const source=gameScreenSource();
  let finish,reads=0;const pending=new Promise(resolve=>{finish=resolve});
  const context={canonicalOutboxRetryInFlight:false,qaActive:false,lumenUser:{id:'a'},lumenSupabase:{},
   cloudProfileReady:true,cloudProfileBusy:false,cloudProfileDirty:false,canonicalActiveQuest:null,
@@ -114,7 +115,7 @@ test('online and scheduled recovery cannot both start while the durable queue is
 });
 
 test('a temporarily unreadable queue keeps a visible pending check and retry demand',async()=>{
- const source=readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
+ const source=gameScreenSource();
  let complete=false;
  const context={lumenUser:{id:'a'},canonicalOutboxNotice:null,updateAuthUI:()=>{},
   legacyVictoryOutbox:{inspect:async()=>({pending:[],retryable:[],paused:[],issues:[],complete:true})},
@@ -140,7 +141,7 @@ function isolatedContext(){
   canonicalVictoryOutbox:{pending:async()=>[{questId:'q',reward}],acknowledge:async()=>{acks++}},
   commitCanonicalVictory:async()=>{commits++;return saved('q')},replayCanonicalVictoryOutbox,
   recordCloudDiagnostic:()=>{},location:{reload:()=>{reloads++}}};
- const source=readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
+ const source=gameScreenSource();
  prepareContext(context);
  vm.runInContext(functionSource(source,'canReplayCanonicalOutbox'),context);
  vm.runInContext(functionSource(source,'retryPendingCanonicalOutboxOnReconnect'),context);
@@ -204,7 +205,7 @@ test('isolated network failure preserves the unacknowledged intent and local div
 });
 
 test('online wakes isolated recovery without starting legacy full-profile writes',()=>{
- const source=readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
+ const source=gameScreenSource();
  let replay=0,retry=0,writes=0,acquisitions=0;
  const context={qaActive:false,lumenUser:{id:'a'},lumenSupabase:{},cloudProfileReady:false,
   retryPendingCanonicalOutboxOnReconnect:()=>{replay++},canonicalRecovery:{schedule:()=>{retry++}},
@@ -219,7 +220,7 @@ test('online wakes isolated recovery without starting legacy full-profile writes
 
 test('replacing the cloud client invalidates the isolated permission and cancels its schedule',()=>{
  // Git checkouts may use CRLF on Windows; extraction must retain the same contract.
- const source=readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8').replace(/\r\n/g,'\n');
+ const source=gameScreenSource().replace(/\r\n/g,'\n');
  const start=source.indexOf('const persistenceModel=')+'const persistenceModel='.length;
  const end=source.indexOf(';\nconst {loadLumenProfile',start);
  assert.ok(end>start);
@@ -232,7 +233,7 @@ test('replacing the cloud client invalidates the isolated permission and cancels
 
 
 test('two victory renders cannot capture different evidence for the same operation',async()=>{
- const source=readFileSync('src/ui/game-screen.js','utf8');let finish,enqueues=0,ready=false;
+ const source=gameScreenSource();let finish,enqueues=0,ready=false;
  const attempt={attemptId:'same-attempt',resetCount:0};
  const entry={operationId:'same-attempt-reset-0',questId:'q',reward};
  const ctx={canonicalActiveQuest:{id:'q',ordinal:241},canonicalVictoryInFlight:null,celebrated:false,
@@ -255,7 +256,7 @@ test('two victory renders cannot capture different evidence for the same operati
 
 
 test('a restored solved canonical board waits for startup Auth without claiming storage failure',async()=>{
- const source=readFileSync('src/ui/game-screen.js','utf8');const events=[];
+ const source=gameScreenSource();const events=[];
  const ctx={canonicalActiveQuest:{id:'q',ordinal:241},canonicalVictoryInFlight:null,celebrated:false,
   activeGameSeconds:()=>10,attemptEngine:{snapshot:()=>({attemptId:'restored',resetCount:0})},
   lumenUser:null,lumenSupabase:{},authSessionPending:true,qaActive:false,
@@ -268,7 +269,7 @@ test('a restored solved canonical board waits for startup Auth without claiming 
 });
 
 test('verified hydration rechecks the same restored board, never a switched account or run',()=>{
- const source=readFileSync('src/ui/game-screen.js','utf8');
+ const source=gameScreenSource();
  for(const change of ['none','account','client','quest','index','attempt','reset','owner','not-ready','pending','recovery','celebrated','offline-verified','offline-unverified']){
   let scheduled,rendered=0;const attempt={attemptId:'restored',resetCount:0};
   const client={};const ctx={qaActive:false,lumenUser:{id:'a'},lumenSupabase:client,
@@ -327,7 +328,7 @@ test('a review hold remains without a receipt and session changes cannot acknowl
 // #697: a slow canonical command shows the durable pending card once while it
 // runs; if it then fails, the same card stays (no second card, calm copy).
 test('slow canonical command shows one pending card while the command runs',async()=>{
- const source=readFileSync('src/ui/game-screen.js','utf8');let release,stored=null;const timers=[],presented=[],events=[];
+ const source=gameScreenSource();let release,stored=null;const timers=[],presented=[],events=[];
  const attempt={attemptId:'slow-attempt',resetCount:0};
  const ctx={canonicalActiveQuest:{id:'q',ordinal:241},canonicalVictoryInFlight:null,celebrated:false,pendingVictoryView:null,
   activeGameSeconds:()=>42,attemptEngine:{snapshot:()=>({...attempt})},lumenUser:{id:'a'},lumenSupabase:{},
@@ -359,7 +360,7 @@ test('slow canonical command shows one pending card while the command runs',asyn
 });
 
 test('wiring: a confirmed canonical win upgrades the pending single result screen in place (#682 I)',()=>{
- const source=readFileSync('src/ui/game-screen.js','utf8'),fn=functionSource(source,'celebrateCanonicalSuccess');
+ const source=gameScreenSource(),fn=functionSource(source,'celebrateCanonicalSuccess');
  assert.doesNotMatch(fn,/successOverlay/,'No historical overlay on the canonical victory path');
  assert.match(fn,/const upgradeInPlace=pendingRevealOpen\(q\.id\);/);
  assert.match(fn,/if\(!celestialPending&&!upgradeInPlace\)launchWinStar/,'The pending star animation is not replayed');

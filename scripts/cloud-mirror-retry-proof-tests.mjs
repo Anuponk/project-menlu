@@ -1,6 +1,7 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-const code=readFileSync(new URL("../src/ui/game-screen.js",import.meta.url),"utf8");
+const code=gameScreenSource();
 const recovered=code.match(/if\(remote && sameCloudProfile\(remote,current\)\)\{([\s\S]*?)\n    \}/)?.[1];
 assert.ok(recovered,"ambiguous cloud CAS success is handled");
 assert.match(recovered,/await verifyLegacyProgressMirror\(\)/,"legacy mirror must be checked before success");

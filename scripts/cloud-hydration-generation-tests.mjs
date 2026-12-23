@@ -1,10 +1,11 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import assert from 'node:assert/strict';
 import {networkContext,withNetworkContext} from './fixtures/network-context.mjs';
 import test from 'node:test';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import {hydrationFailureDiagnostic} from '../src/persistence/cloud-profile.js';
-const source=fs.readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
+const source=gameScreenSource();
 const marker='afterAuthCloudSync:async()=>{',start=source.indexOf(marker)+marker.length,end=source.indexOf('},holdLegacyMergeForFullRestore',start);
 for(const change of ['account','client','generation','logout','none'])test('late rejected restore with '+change+' preserves the current session',async()=>{
  const events=[],calls=[],raw=JSON.stringify({solved:{},badges:{},shards:3});let ctx;

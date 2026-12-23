@@ -1,9 +1,10 @@
 // #740: visible CC BY-SA attribution (account menu) and a licence notice next to the derived data.
+import {gameScreenSource} from './game-screen-source.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {CREDITS_ATTRIBUTION,CREDITS_LINKS} from '../src/ui/credits.js';
 const read=p=>fs.readFileSync(p,'utf8').replace(/\r\n/g,'\n');
-const html=read('index.html'),js=read('src/ui/game-screen.js'),notice=read('src/data/astronomy/NOTICE.md'),doc=read('docs/ASTRONOMY_DATA_ATTRIBUTION.md');
+const html=read('index.html'),js=gameScreenSource(),notice=read('src/data/astronomy/NOTICE.md'),doc=read('docs/ASTRONOMY_DATA_ATTRIBUTION.md');
 const menu=html.slice(html.indexOf('id="mobileAuthPopover"'),html.indexOf('id="administrationEntry"'));
 assert.ok(menu.includes('id="showCredits"')&&menu.includes('id="creditsPanel"'),'Credits live in the account menu, outside Administration');
 const sky=html.slice(html.indexOf('id="mapModal"'));

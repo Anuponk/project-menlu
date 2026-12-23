@@ -1,4 +1,5 @@
 // #960/#1010: the sync journal goes with a report; consenting players send one automatically when stuck.
+import { gameScreenSource } from './game-screen-source.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -82,7 +83,7 @@ test('a failed automatic send does not start the cooldown', async () => {
 });
 
 test('the game wires the journal into reports and the automatic reporter to consent', () => {
-  const src = readFileSync(new URL('../src/ui/game-screen.js', import.meta.url), 'utf8');
+  const src = gameScreenSource();
   assert.match(src, /lumen_send_feedback_v3/);
   assert.match(src, /journal:\(\)=>buildFeedbackJournal\(localStorage\)/);
   assert.match(src, /enabled:\(\)=>!!lumenUser&&!!lumenSupabase&&!qaActive&&diagnosticEnabled&&diagnosticOwner===lumenUser\?\.id/);

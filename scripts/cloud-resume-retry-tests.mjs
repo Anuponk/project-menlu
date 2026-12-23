@@ -1,6 +1,7 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-const s=readFileSync(new URL("../src/ui/game-screen.js",import.meta.url),"utf8");
+const s=gameScreenSource();
 const fn=s.slice(s.indexOf("function retryPendingCloudWriteOnReconnect()"),s.indexOf("const {loadLumenProgress,saveLumenProgress}="));
 assert.match(fn,/window\.addEventListener\("online",retryPendingCloudWriteOnReconnect\)/);
 assert.match(fn,/document\.addEventListener\("visibilitychange"/);

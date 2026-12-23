@@ -1,4 +1,5 @@
 // #730: client Stripe Checkout module with synthetic windows and server answers.
+import {gameScreenSource} from './game-screen-source.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {STRIPE_TEST_CAPABILITY,rememberPlayAppLaunch,isPlayDistributedApp,stripeCheckoutAvailable,stripeAccountRequired,startStripeCheckout,stripeSessionStatus,
@@ -35,7 +36,7 @@ assert.equal(stripeAccountRequired({channel:'live',signedIn:true}),false,'a play
 assert.equal(stripeAccountRequired({channel:'live',signedIn:false,playApp:true}),false,'Play app: Play billing');
 assert.equal(stripeAccountRequired({channel:'live',signedIn:false,playBilling:{}}),false);
 assert.equal(stripeAccountRequired({channel:'live',signedIn:false,qaActive:true}),false);
-const screen1240=fs.readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
+const screen1240=gameScreenSource();
 assert.match(screen1240,/stripeAvailable\(\)\|\|visitorPurchaseAvailable\(\)/,'the web offer counts a visitor who can buy after signing in');
 assert.match(screen1240,/onSignIn:\(\)=>\{try\{sessionStorage\.setItem\(RESUME_PREMIUM_KEY,'1'\)\}catch\{\}/,'the purchase resumes after the account');
 assert.match(screen1240,/\.finally\(\(\)=>resumePremiumAfterAccount\(\)\)/);
@@ -95,7 +96,7 @@ assert.deepEqual(await restoreStripePurchases(transport(503,{})),[{status:'error
 assert.deepEqual(await restoreStripePurchases(transport(200,{results:[{status:'paid'}]})),[{status:'paid'}]);
 
 // Wiring in the game screen.
-const screen=fs.readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
+const screen=gameScreenSource();
 assert.match(screen,/'\/functions\/v1\/lumen-stripe-checkout'/);
 assert.match(screen,/stripeCheckoutAvailable\(\{channel:paymentChannel\.owner===\(lumenUser\?\.id\?\?null\)\?paymentChannel\.channel:'off',capabilities:lumenCapabilities,playApp:isPlayDistributedApp\(window\)\|\|playPriceLoader\.snapshot\(\)\.playApp,playBilling,qaActive,signedIn:!!lumenUser\}\)/,'the channel is per account; a resolved Play context stays excluded during retries');
 assert.match(screen,/client\.rpc\('lumen_payment_channel'\)/);

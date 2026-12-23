@@ -1,6 +1,7 @@
 // #1380 · « Et si tu défiais un ami ? »: the two moments, the device memory (each moment
 // once, never twice on a grid, one invitation every seven days), the dialog and its wiring
 // on the result screen of a victory.
+import { gameScreenSource } from './game-screen-source.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
@@ -176,7 +177,7 @@ test('#1380 wording in FR, EN and ES, and the markup of the page', async () => {
 });
 
 test('#1380 game wiring: noted at the victory, shown after the celebration, never over another dialog', () => {
-  const source = readFileSync(new URL('../src/ui/game-screen.js', import.meta.url), 'utf8');
+  const source = gameScreenSource();
   // Both victory paths note the moment right after the « Défier » eligibility is set.
   assert.match(source, /configureVictoryChallenge\(\{priorPerformance:committed[\s\S]{0,400}\}\)\}\);\n noteChallengeInviteMoment\(q,committed\.newlyCompleted\);/);
   assert.match(source, /configureVictoryChallenge\(\{priorPerformance,run:savedPerformance\.run[^\n]*\n noteChallengeInviteMoment\(celestialQuest,firstCompletion\);/);

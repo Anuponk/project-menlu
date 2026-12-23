@@ -1,6 +1,7 @@
 // #1035: the optional pushes of the friends' notifications — a challenge received from a
 // friend (lot 1), a duel result, a Défi du jour result, a weekly recap (lot 2). Synthetic
 // browser APIs and a synthetic transport: no real subscription, no provider call.
+import {gameScreenSource} from './game-screen-source.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import vm from 'node:vm';
@@ -276,7 +277,7 @@ test('the sender makes one provider call per authorized ticket and reports hones
 });
 
 test('wiring: a hidden switch in Mon espace, apart from the reminder; lot 1 schedules nothing',()=>{
- const html=read('../index.html'),screenSource=read('../src/ui/game-screen.js');
+ const html=read('../index.html'),screenSource=gameScreenSource();
  assert.match(html,/<details id="socialPushSettings" hidden>/);
  assert.match(html,/id="socialPushFriendEnable" type="button" hidden/);
  assert.match(html,/id="socialPushFriendDisable" type="button" hidden/);
@@ -500,7 +501,7 @@ test('the result sender reuses the job contract of lot 1',async()=>{
 });
 
 test('wiring of lot 2: three more hidden switches, existing screens as targets; lot 2 schedules nothing',()=>{
- const html=read('../index.html'),screenSource=read('../src/ui/game-screen.js');
+ const html=read('../index.html'),screenSource=gameScreenSource();
  for(const name of ['Duel','Daily','Weekly']){
   assert.match(html,new RegExp('<div id="socialPush'+name+'" hidden>'));
   assert.match(html,new RegExp('id="socialPush'+name+'Status" role="status"'));

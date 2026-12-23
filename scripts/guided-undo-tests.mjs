@@ -1,8 +1,9 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 import {functionSource} from './source-tools.mjs';
-const source=readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
+const source=gameScreenSource();
 const handler=source.split(/\r?\n/).find(line=>line.startsWith('document.getElementById("undo").onclick=')).split('.onclick=')[1].replace(/;$/,'');
 for(const pending of [true,false]){
  const controls={guidedCard:{hidden:!pending}},board={removeAttribute(name){delete this[name]},'aria-disabled':'true'};

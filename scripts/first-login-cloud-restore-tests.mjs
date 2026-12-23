@@ -1,6 +1,7 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-const ui=readFileSync(new URL("../src/ui/game-screen.js",import.meta.url),"utf8");
+const ui=gameScreenSource();
 assert.match(ui,/const switchingOwner=currentOwner!==accountId/);
 assert.match(ui,/if\(currentLocal&&existing&&!switchingOwner\)/,"only same-account snapshots are reconciled");
 // #711: the pre-switch copy goes through the shared verified helper (identical

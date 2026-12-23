@@ -1,5 +1,6 @@
 // #1241 · « Bienvenue dans Mon ciel »: who sees the inline help, when it ends, and
 // that the guided lesson keeps row → column → corners for every Guardian.
+import { gameScreenSource } from './game-screen-source.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -213,7 +214,7 @@ test('visible tutorial copy says circle, never cross, in FR/EN/ES', () => {
   assert.equal(fr['learning.row.copy'], 'Place un cercle sur les autres cases de cette ligne : elle a déjà son Gardien.');
   // src/ui/tutorial.js (former illustrated guide) is not reachable from V2: openTutorial()
   // has no caller, so its hard-coded copy is left to the i18n debt baseline.
-  const ui = readFileSync(new URL('../src/ui/game-screen.js', import.meta.url), 'utf8');
+  const ui = gameScreenSource();
   assert.doesNotMatch(ui, /[^.\w]openTutorial\(\)/, 'the illustrated guide stays unreachable');
   const t = (key) => fr[key] ?? key;
   for (const group of EXCLUSION_ORDER) {
@@ -224,7 +225,7 @@ test('visible tutorial copy says circle, never cross, in FR/EN/ES', () => {
 
 test('Mon ciel wiring: the real row is highlighted, the badges hint waits for a later visit, replay lives in Aide', () => {
   const sky = readFileSync(new URL('../src/ui/v2-sky.js', import.meta.url), 'utf8');
-  const ui = readFileSync(new URL('../src/ui/game-screen.js', import.meta.url), 'utf8');
+  const ui = gameScreenSource();
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.match(sky, /row\.classList\.add\('is-guided'\)/);
   assert.match(sky, /row\.setAttribute\('aria-describedby', 'v2SkyGuideAction'\)/);
