@@ -9,3 +9,4 @@ Chargé pour toute migration, fonction SQL, RLS, tâche planifiée ou requête d
 - Applying a migration or any write on the production project needs the owner's explicit approval **each time**, after the PR is green. Prefer a dry run first (a `DO` block that ends with `raise exception`). Function bodies in production may contain CRLF: strip `\r` before matching.
 - Reads on production stay bounded and aggregated; logs only through the bounded-log rule of [cloud](cloud.md). Never paste player rows, identifiers or free text into an issue, a PR or a summary.
 - Never hardcode catalogue totals in SQL or fixtures: read them from the catalogue.
+- Repository and production histories differ (applied as plain SQL, other apps, rehearsal schemas): read [migration-history](../architecture/migration-history.md) before assuming a file is or is not applied.
