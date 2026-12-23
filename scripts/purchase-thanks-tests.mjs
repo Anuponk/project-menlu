@@ -1,3 +1,4 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import {createTranslator} from '../src/ui/i18n.js';
 // #730: thank-you screen after a server-confirmed purchase (synthetic DOM, no browser).
 import assert from 'node:assert/strict';
@@ -48,7 +49,7 @@ const doc=fakeDoc();showPurchaseThanks(doc,m);showPurchaseThanks(doc,m);assert.e
 assert.equal(showPurchaseThanks(null,m),null);
 
 // Wiring: shown only after a server-confirmed purchase and reloaded rights (Play and Stripe).
-const screen=fs.readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8').replace(/\r\n/g,'\n');
+const screen=gameScreenSource().replace(/\r\n/g,'\n');
 // #864: Play paths (new sheet or purchase already held by Play) share confirmPlayPurchase.
 assert.match(screen,/if\(result\.status==='paid'\)await confirmPlayPurchase\(productId,\{setStatus,owner,client\}\);/);
 assert.match(screen,/function playEntitlementsConfirmed\(productId\)\{[\s\S]*?return lumenEntitlementsState==='ready'&&expected\.every\(id=>lumenEntitlements\.some\(row=>row\.entitlement===id\)\)/,'Confirmed means every expected right was read back');

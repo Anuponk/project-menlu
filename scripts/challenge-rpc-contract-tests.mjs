@@ -1,3 +1,4 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {canonicalQuestList,canonicalQuestById} from '../src/campaign/canonical-quests.js';
@@ -110,7 +111,7 @@ assert.equal(challengeQuestLabel({puzzle_id:renumbered.legacyIndex+1}),'Quête '
 assert.equal(challengeQuestLabel({puzzle_id:null,stable_quest_id:'unknown-quest'}),'Quête inconnue');
 assert.doesNotMatch(challengeQuestLabel({puzzle_id:null,stable_quest_id:kinds['stable-zero'].id}),/null/);
 
-const ui=fs.readFileSync('src/ui/game-screen.js','utf8');
+const ui=gameScreenSource();
 assert.doesNotMatch(ui,/Quête '\+row\.puzzle_id/,'Mes défis never prints the raw legacy number');
 assert.match(ui,/challengeAttemptClosed\(socialChallenge\.participant_status\)/,'reopened finished links show their result');
 // #927: every challenge reader resolves an account's current nickname by its

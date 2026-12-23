@@ -1,3 +1,4 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
@@ -13,7 +14,7 @@ import {discoveryUrl,resultShareData} from '../src/ui/lumen-share.js';
 
 const total=campaignQuestCount();
 assert(total>100,'The extension must have playable quests after quest 100');
-const source=fs.readFileSync('src/ui/game-screen.js','utf8');
+const source=gameScreenSource();
 const controls=new Map();
 const context={QUEST_MILESTONES,campaignQuestCount,currentQuestLimit:campaignQuestCount,CAT,playableQuest,CAMPAIGN6_ORDER,CAMPAIGN_SIZE_SCHEDULE,questIsAccessible:()=>true,socialChallenge:null,canonicalActiveQuest:null,canonicalQuestForLegacy:()=>null,canonicalQuestByOrdinal:()=>null,canonicalQuestAvailable:()=>false,levelIndex:99,n:0,puz:null,last:{},replayMode:false,lumenProgress:{solved:{}},loads:0,
  activeQuest:()=>({id:'fixture',ordinal:context.levelIndex+1}),maybeInviteAfterVictory:()=>false,questIsCompleted:()=>!!context.lumenProgress.solved[context.levelIndex],document:{getElementById:id=>{if(!controls.has(id))controls.set(id,{});return controls.get(id)}},hideSuccess(){},refreshJourney(){},launchUnsolvedQuest:(_q,launch)=>launch()};

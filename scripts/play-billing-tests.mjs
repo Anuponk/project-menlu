@@ -1,3 +1,4 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import {createTranslator} from '../src/ui/i18n.js';
 import {adventureDisplayName} from '../src/ui/adventure-copy.js';
 // #729: client Play Billing module with synthetic Digital Goods and Payment Request.
@@ -107,7 +108,7 @@ assert.equal(model.showSky,false,'After a single purchase the existing eligibili
 assert.equal(purchaseProgressMessage(null),'','Neither provider price supplies a purchase count');
 
 // Wiring: the Play offer exists only with Play Billing, outside QA; verification goes to the Edge Function.
-const screen=fs.readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
+const screen=gameScreenSource();
 // #1240: on the web, a visitor also sees the real offer while sales are live (account first).
 assert.match(screen,/purchasesAvailable:\(inPlay\?playBoundCheckoutAvailable\(\)&&!!playBilling:stripeAvailable\(\)\|\|visitorPurchaseAvailable\(\)\)&&!qaActive,boughtSingle:lumenEntitlements\.some\(e=>e\?\.source==='purchase'\)/,'Play in the Play app, Stripe (#730) on the web only');
 assert.match(screen,/'\/functions\/v1\/lumen-play-purchase'/);

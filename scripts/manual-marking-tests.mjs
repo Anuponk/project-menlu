@@ -1,3 +1,4 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {createGameEngine} from '../src/game/engine.js';
@@ -9,7 +10,7 @@ for(const ordinal of [1,2,6,11,880,1001])assert.equal(questLearningRules(ordinal
 const board={n:3,puz:{reg:[[0,0,0],[1,1,1],[2,2,2]],sol:[0,2,1]},state:[[2,0,0],[0,0,0],[0,0,0]]};
 // The proof auditor retains its historical simulation API. Live play always
 // injects false, independently of the old checkbox/preference value.
-const source=fs.readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
+const source=gameScreenSource();
 assert.ok(source.includes('createGameEngine(()=>({n,puz,state}),()=>false,'));
 const engine=createGameEngine(()=>board,()=>false);
 for(let r=0;r<3;r++)for(let c=0;c<3;c++)assert.equal(engine.isAutoCross(r,c),false);

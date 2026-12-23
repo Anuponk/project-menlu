@@ -1,3 +1,4 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import assert from 'node:assert/strict';
 import {recordQualifyingStart,markQualifiedStart} from '../src/campaign/qualification-window.js';
 import {networkContext,withNetworkContext} from './fixtures/network-context.mjs';
@@ -11,7 +12,7 @@ import {currentCatalogueOrigin} from '../src/campaign/catalogue-origin.js';
 import {preserveAttemptSnapshot} from '../src/campaign/campaign-resume.js';
 import {functionSource} from './source-tools.mjs';
 import {ATTEMPT_STATES} from '../src/game/attempt-engine.js';
-const source=process.argv.includes('--baseline')?execFileSync('../.tools/mingit/cmd/git.exe',['show','HEAD:src/ui/game-screen.js'],{encoding:'utf8'}):readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
+const source=process.argv.includes('--baseline')?execFileSync('../.tools/mingit/cmd/git.exe',['show','HEAD:src/ui/game-screen.js'],{encoding:'utf8'}):gameScreenSource();
 const start=source.indexOf('afterAuthCloudSync:async()=>{')+'afterAuthCloudSync:async()=>{'.length,end=source.indexOf('},holdLegacyMergeForFullRestore',start);
 const guest={solved:{0:1,1:1},historyBackup:{0:1,1:1},badges:{first:1},stars:{},performances:{0:{version:3,badges:{speed:true},bestTime:45}},noHint:{0:1},daily:{dates:{},rewards:{}},challenges:{},shards:2,xp:30,skyScore:2,skyHistoryVersion:4,catalogueOrigin:currentCatalogueOrigin};
 // Server contract of lumen_reconcile_acquisitions (migration 20261025145734):

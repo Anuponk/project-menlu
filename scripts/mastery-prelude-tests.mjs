@@ -1,5 +1,6 @@
 // #886 · Mastery celebration: a large golden parade within 6–8 s, skippable,
 // absent with reduced motion, attached only to the first real mastery event.
+import { gameScreenSource } from './game-screen-source.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -26,7 +27,7 @@ test('reduced motion, no host or no figure: nothing is played', () => {
 });
 
 test('wiring: mastery only, from the one-shot celestial event, presentation only', () => {
-  const source = fs.readFileSync('src/ui/game-screen.js', 'utf8');
+  const source = gameScreenSource();
   const show = source.slice(
     source.indexOf('function showCelestialVictory('),
     source.indexOf('let mapConstellation=0'),

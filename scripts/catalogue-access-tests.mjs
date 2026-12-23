@@ -1,3 +1,4 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import {createTranslator} from '../src/ui/i18n.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -191,7 +192,7 @@ test('Continue retains the historical frontier instead of forcing all earlier ad
  assert.equal(Object.keys(solved).length,Object.values(solved).filter(Boolean).length,'Navigation invents no wins');
 });
 test('the actual UI adapter and start guard share readiness without bypassing prerequisite/cloud checks',()=>{
- const source=readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
+ const source=gameScreenSource();
  const quests=canonicalQuestList(),pack=CONTENT_PACKS.find(p=>p.id==='real-adventure-03');
  const group=quests.filter(q=>q.packId===pack.id&&q.constellationId===pack.id+'-new-01');
  const progress={solved:Object.fromEntries(quests.filter(q=>q.packId===pack.id&&q.legacyIndex!==null).map(q=>[q.legacyIndex,1]))};

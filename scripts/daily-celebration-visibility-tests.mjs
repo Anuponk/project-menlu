@@ -1,7 +1,8 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {dailyState,cycleDay,streakReward} from '../src/campaign/daily-engagement.js';
-const src=fs.readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
+const src=gameScreenSource();
 const css=fs.readFileSync(new URL('../src/ui/styles.css',import.meta.url),'utf8');
 assert.match(src,/if\(card\)card\.hidden=false;if\(compact\)compact\.hidden=true/,'Streak visual must remain visible after validation');
 assert.match(src,/function scheduleDailyCelebration\(claim\)/);

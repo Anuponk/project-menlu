@@ -1,5 +1,6 @@
 // #925 · Menus pause the live attempt through the existing attempt engine: one
 // pause, one resume, no time counted while a menu is open, no time lost.
+import { gameScreenSource } from './game-screen-source.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -161,7 +162,7 @@ test('a menu still loading holds the pause until it is visible', () => {
 });
 
 test('wiring: the existing pause path, every top menu and dialog, background release', () => {
-  const source = fs.readFileSync('src/ui/game-screen.js', 'utf8');
+  const source = gameScreenSource();
   assert.match(source, /pause:pauseGameClock,resume:resumeGameClock\}\)/);
   for (const id of [
     'socialHub',

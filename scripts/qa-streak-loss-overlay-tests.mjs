@@ -1,6 +1,7 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-const source=readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
+const source=gameScreenSource();
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const setup=source.slice(source.indexOf('function setupStreakLoss(){'),source.indexOf('function renderDaily(){'));
 assert.match(setup,/document\.body\.appendChild\(lossModal\)/,'Overlay must be outside hidden sky modal');

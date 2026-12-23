@@ -1,3 +1,4 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import test from 'node:test';
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
@@ -36,7 +37,7 @@ test('verified offline access does not unlock a quest before its prerequisite',(
 });
 
 test('offline victories must enqueue before cloud readiness and avoid network calls',()=>{
- const source=readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
+ const source=gameScreenSource();
  const canonical=source.slice(source.indexOf('async function celebrateCanonicalSuccess()'),source.indexOf('const legacyVictoryOutbox='));
  const legacy=source.slice(source.indexOf('async function captureLegacyCommandVictory()'),source.indexOf('async function celebrateSuccess()'));
  assert(canonical.indexOf('canonicalVictoryOutbox.enqueue(')<canonical.indexOf('if(typeof navigator!=="undefined"&&navigator.onLine===false)throw Error('));

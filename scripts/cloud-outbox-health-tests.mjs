@@ -1,3 +1,4 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import vm from 'node:vm';
@@ -88,7 +89,7 @@ test('#1392 the observation carries sizes per category and per copy family, neve
  assert.equal('p_storage_detail' in outboxStorageFields({bytes:'x',categories:{progress:{bytes:10}}}),false);
 });
 test('#1392 a server without the detail overload still records the observation',()=>{
- const source=readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
+ const source=gameScreenSource();
  const send=source.slice(source.indexOf('const outboxHealthReporter=createOutboxHealthReporter'),source.indexOf('const syncPresentation='));
  assert.match(send,/PGRST202'&&'p_storage_detail' in payload\)\{const \{p_storage_detail,\.\.\.rest\}=payload;payload=rest;/);
  assert(send.indexOf("'p_storage_detail' in payload")<send.indexOf("'p_native_version' in payload"),'detail first, then the native version');

@@ -2,6 +2,7 @@
 // Google and Supabase simulated: the switch, the nonce, the on-demand script, the
 // official button, success, refusal, fallback, double tap, late answers, and the
 // identity token staying out of every log, diagnostic and analytics call.
+import { gameScreenSource } from './game-screen-source.mjs';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createHash, webcrypto } from 'node:crypto';
@@ -324,7 +325,7 @@ test('the identity token never reaches a log, a diagnostic or an analytics call'
     /signUp|linkIdentity|signInWithOAuth/,
     'no account creation or merge path',
   );
-  const game = read('src/ui/game-screen.js');
+  const game = gameScreenSource();
   const from = game.indexOf('const googleDirect=createGoogleDirect');
   const wiring = game.slice(
     from,
@@ -342,7 +343,7 @@ test('the redirect sign-in is kept as it was, as the fallback and as the default
     /auth\.signInWithOAuth\(\{provider:"google",options:\{redirectTo:target\}\}\)/,
     'the existing OAuth call is unchanged',
   );
-  const game = read('src/ui/game-screen.js');
+  const game = gameScreenSource();
   assert.match(
     game,
     /async function acceptAccountOffer\(\)\{if\(googleDirectEnabled\(\{search:location\.search,localStorage\}\)&&googleDirectSupported\(window\)&&await openGoogleDirect\(\)\)return;return acceptAccountOfferByRedirect\(\)\}/,

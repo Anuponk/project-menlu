@@ -1,3 +1,4 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {AUDIENCE_OPT_OUT_KEY,audienceOptedOut,setAudienceOptOut,audiencePlatform,audienceProperties,attemptClosure} from '../src/analytics/audience.js';
@@ -208,7 +209,7 @@ const closure=(id,extra={})=>({attempt_id:id,quest_id:'q1',kind:'new',outcome:'r
 {
  const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
  assert.match(html,/<input id="audienceMeasure" type="checkbox" checked>/,'opposition switch in Mon espace');
- const game=readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
+ const game=gameScreenSource();
  assert.match(game,/onClose:closeAudienceAttempt/);
  assert.match(game,/audienceAllowed:audienceOn/);
  assert.match(game,/function audienceOn\(\)\{return commerceSignedIn\(\)&&!audienceOptedOut\(\)\}/,'signed-in accounts only, opposition respected');

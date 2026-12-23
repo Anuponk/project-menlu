@@ -1,7 +1,8 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import {createTranslator} from '../src/ui/i18n.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-const screen=fs.readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
+const screen=gameScreenSource();
 const styles=fs.readFileSync(new URL('../src/ui/styles.css',import.meta.url),'utf8');
 assert.match(screen,/puzzle-lock-only.*aria-hidden/);
 assert.doesNotMatch(screen,/button\.querySelector\("\.puzzle-new-label"\)\.textContent=lockReason/);

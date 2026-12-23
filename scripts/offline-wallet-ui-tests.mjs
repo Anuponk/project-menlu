@@ -1,3 +1,4 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -5,7 +6,7 @@ import vm from 'node:vm';
 import {functionSource} from './source-tools.mjs';
 import {rankedTime} from '../src/campaign/ranking.js';
 
-const source=fs.readFileSync('src/ui/game-screen.js','utf8');
+const source=gameScreenSource();
 test('repeat assistance counts once per action without a wallet write or reservation',()=>{
  const counts={hint:1,verify:1,guided:0},profile={shards:80,walletRevision:3,daily:{dates:{},rewards:{}}};
  const context={navigator:{onLine:false},lumenUser:{id:'owner'},lumenProgress:profile,hintUsesThisGame:1,verifyUsesThisGame:1,usedHintThisGame:false,

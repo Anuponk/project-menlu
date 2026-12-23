@@ -1,6 +1,7 @@
 // #828: every published quest must be solvable from an empty grid by the
 // player-facing hint engine (no "none" before the solution), with and without
 // automatic marking, and a completed grid must never be sent to the solver.
+import {gameScreenSource} from './game-screen-source.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {canonicalQuestList} from '../src/campaign/canonical-quests.js';
@@ -34,7 +35,7 @@ const q23=quests.find(q=>q.ordinal===23);assert.ok(q23,'Quest 23 is published');
 }
 // UI contract: a completed valid grid is validated (no hint counted), and no
 // internal solver verdict can reach the player.
-const ui=fs.readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
+const ui=gameScreenSource();
 const hint=ui.slice(ui.indexOf('document.getElementById("hint").onclick=()=>{'));
 assert(hint.indexOf('if(guardiansCompleteAndValid()){')<hint.indexOf('recordHintUse();'),'A completed grid is checked before a hint is counted');
 assert.doesNotMatch(ui,/solveur explicable|ne devrait pas être dans le catalogue/);

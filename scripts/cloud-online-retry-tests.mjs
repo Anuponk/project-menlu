@@ -1,6 +1,7 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-const screen=readFileSync(new URL("../src/ui/game-screen.js",import.meta.url),"utf8");
+const screen=gameScreenSource();
 const start=screen.indexOf("function retryPendingCloudWriteOnReconnect()");
 const end=screen.indexOf('window.addEventListener("online",retryPendingCloudWriteOnReconnect)',start);
 assert(start>=0&&end>start,"reconnect listener must be registered");

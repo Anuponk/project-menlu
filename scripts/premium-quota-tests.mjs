@@ -1,6 +1,7 @@
 // #1030 LUMEN Premium — daily quota engine (src/campaign/premium-quota.js).
 // Server reconciliation and storage rules are proven by
 // scripts/fixtures/premium-foundation-1030.sql (canonical-ledger CI).
+import {gameScreenSource} from './game-screen-source.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -265,7 +266,7 @@ test('Premium surfaces stay hidden during discovery and before launch',()=>{
 });
 
 test('game wiring: the first gesture can be refused, never a started run; exemptions are explicit',()=>{
-  const src=fs.readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
+  const src=gameScreenSource();
   const start=src.slice(src.indexOf('function ensureAttemptStarted(){'),src.indexOf('function persistAttemptBoard(){'));
   assert.match(start,/if\(a\?\.state!==ATTEMPT_STATES\.READY\)return true;/,'a started, paused or resumed run is never gated');
   assert.ok(start.indexOf('premiumQuotaGate()')<start.indexOf('attemptEngine.start()'),'decided before the run starts');
@@ -321,7 +322,7 @@ test('advanced statistics: bounded model, difficulty from the catalogue, accessi
 });
 
 test('wiring: archives replay past days only as training, stats behind Premium surfaces', () => {
-  const src = fs.readFileSync(new URL('../src/ui/game-screen.js', import.meta.url), 'utf8');
+  const src = gameScreenSource();
   const archive = src.slice(src.indexOf('async function bootstrapDailyArchive('), src.indexOf('async function bootstrapDailyChallenge('));
   assert.match(archive, /lumen_daily_archive/);
   assert.match(archive, /socialChallenge=\{daily:true,training:true,[^}]*archive:true/, 'never an official attempt');
@@ -334,7 +335,7 @@ test('wiring: archives replay past days only as training, stats behind Premium s
 });
 
 test('« Découvrir Premium » opens the shop on the first locked Adventure, not only Mon ciel', () => {
-  const src = fs.readFileSync(new URL('../src/ui/game-screen.js', import.meta.url), 'utf8');
+  const src = gameScreenSource();
   // #1044: the shop visit keeps its origin (limit dialog, Premium feature).
   assert.match(src, /function openPremiumOffer\(origin='other'\)\{pendingShopOrigin=origin;openJourneyMap\(true\);if\(!skyNavigation\.showPremiumOffer\?\.\(undefined,origin\)\)pendingShopOrigin=null\}/);
   assert.match(src, /openPremiumOffer\(replay\?'quota_replay':'quota_new'\)/);

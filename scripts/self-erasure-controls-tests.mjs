@@ -1,10 +1,11 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
 // Execute the real UI handler; only DOM, transport and cleanup are synthetic.
-const source=fs.readFileSync('src/ui/game-screen.js','utf8');
+const source=gameScreenSource();
 const start=source.indexOf('function wireLumenErasureControls(){');
 const end=source.indexOf('\nlet lumenSupabase=',start);
 assert(start>=0&&end>start);

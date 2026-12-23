@@ -1,5 +1,6 @@
 // #929 (EPIC #928 V1): private circles client — RPC contract, links, ranking
 // view model and copy. The rules themselves are proven by the SQL fixture.
+import { gameScreenSource } from './game-screen-source.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -174,7 +175,7 @@ test('wiring: social hub entry, pause, learning filter, confirmations, deep link
     html,
     /<div id="circlesModal" class="social-overlay circles-modal" hidden role="dialog" aria-modal="true" aria-labelledby="circlesTitle">/,
   );
-  const game = fs.readFileSync('src/ui/game-screen.js', 'utf8');
+  const game = gameScreenSource();
   assert.match(
     game,
     /ids:\['socialHub','friendsModal','friendPickerModal','myChallengesModal','circlesModal',/,

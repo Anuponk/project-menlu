@@ -1,3 +1,4 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -16,7 +17,7 @@ import {celestialScope,questHasMissingBadges} from '../src/ui/celestial-progress
 import {questPerformanceRecord} from '../src/campaign/quest-rules.js';
 import {discoveryUrl,resultShareData} from '../src/ui/lumen-share.js';
 
-const source=readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
+const source=gameScreenSource();
 const shareSource=readFileSync(new URL('../src/ui/lumen-share.js',import.meta.url),'utf8');
 test('actual victory/share recap uses active stable performance and membership at any numeric frontier',()=>{
  const quest=canonical.canonicalQuestList().find(q=>q.legacyIndex===null),progress={solved:{0:1},canonicalQuestState:{}};

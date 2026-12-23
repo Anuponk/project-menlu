@@ -1,3 +1,4 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -46,7 +47,7 @@ test('bounded directory keeps registered accounts after anonymous rows',async()=
 });
 
 test('an anonymous timeline cannot issue a request from the cockpit',async()=>{
- const src=readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');let calls=0;
+ const src=gameScreenSource();let calls=0;
  const context=vm.createContext({lumenUser:{id:'admin'},lumenSupabase:{rpc:()=>{calls++;throw Error('anonymous request')}},
   hasInternalCapability:()=>true,document:{getElementById:()=>{throw Error('anonymous timeline rendered')}}});
  vm.runInContext(functionSource(src,'loadAdminTimeline')+';globalThis.load=loadAdminTimeline',context);

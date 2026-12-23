@@ -1,3 +1,4 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import {createTranslator} from '../src/ui/i18n.js';
 import test from 'node:test';
 import {withNetworkContext} from './fixtures/network-context.mjs';
@@ -8,7 +9,7 @@ import {functionSource} from './source-tools.mjs';
 import {QUEST_MILESTONES,questLearningRules} from '../src/campaign/quest-rules.js';
 import {createOnboardingPreferences} from '../src/ui/onboarding-preferences.js';
 
-const source=fs.readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
+const source=gameScreenSource();
 test('fresh ordinary victories let the player continue without a required sky tour',()=>{
  for(const ordinal of [1,2,3,4,5]){
   let advanced=0,sky=0;

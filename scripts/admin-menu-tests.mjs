@@ -1,7 +1,8 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
-const src=readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
+const src=gameScreenSource();
 const styles=readFileSync(new URL('../src/ui/styles.css',import.meta.url),'utf8');
 // #959: the administration entry is the last block of Mon espace; slice exactly that block.
 const start=html.indexOf('id="administrationEntry"');

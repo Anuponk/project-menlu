@@ -1,7 +1,8 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import assert from "node:assert/strict";
 import fs from "node:fs";
 const cloud=fs.readFileSync("src/persistence/cloud.js","utf8");
-const game=fs.readFileSync("src/ui/game-screen.js","utf8");
+const game=gameScreenSource();
 const html=fs.readFileSync("index.html","utf8");
 assert.match(cloud,/signInWithPassword/);
 assert.match(game,/requestPasswordRecovery/);

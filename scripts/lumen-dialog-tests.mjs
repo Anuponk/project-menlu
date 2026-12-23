@@ -1,5 +1,6 @@
 // #921 · Player decisions use the in-game Lumen dialog, never the browser's
 // native alert/confirm/prompt (« lumen.nopuna.fr indique »), in French and English.
+import { gameScreenSource } from './game-screen-source.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -29,7 +30,7 @@ test('no native alert, confirm or prompt dialog remains in the game', () => {
 });
 
 test('every confirmation is wired to the shared Lumen dialog', () => {
-  const source = fs.readFileSync('src/ui/game-screen.js', 'utf8');
+  const source = gameScreenSource();
   assert.match(source, /import \{createLumenDialog\} from '\.\/lumen-dialog\.js';/);
   assert.match(source, /lumenConfirm\(\)\.open\(\{title:t\("board\.resetTitle"\)/, 'grid reset');
   assert.match(

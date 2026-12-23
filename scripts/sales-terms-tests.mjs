@@ -1,6 +1,7 @@
 // #732: ready-to-sell legal surface. The purchase cannot start without the express
 // immediate-access request and withdrawal waiver; the sales terms, legal notice and
 // privacy page state the owner decisions; Play publication stays blocked without a mediator.
+import {gameScreenSource} from './game-screen-source.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {mountAdventureOffer,WAIVER_TEXT,WAIVER_REQUIRED,SALES_TERMS_URL} from '../src/ui/adventure-offer.js';
@@ -60,7 +61,7 @@ for(const variant of [{signedIn:false},{purchasesAvailable:false}]){
  assert(other.some(n=>n.dataset.offer==='terms'),'Terms link: '+JSON.stringify(variant));
 }
 assert.match(WAIVER_TEXT,/accès immédiat/);assert.match(WAIVER_TEXT,/renonce à mon droit de rétractation/);
-const screen=read('src/ui/game-screen.js');
+const screen=gameScreenSource();
 assert.match(screen,/async function purchaseAdventure\(productId,\{setStatus,setBusy,waiver\}\)\{\n if\(!lumenUser\|\|qaActive\)return;\n[^\n]*\n if\(!waiver\?\.accepted\)return;\n if\(!playBilling&&stripeAvailable\(\)\)return purchaseWithStripe/,'The payment entry point refuses a missing waiver before any provider (Play or Stripe, #730)');
 
 // Sales terms page.

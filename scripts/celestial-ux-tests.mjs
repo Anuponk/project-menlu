@@ -1,3 +1,4 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {celestialScope,captureCelestialProgress,celestialTransition,masteryDrawing} from '../src/ui/celestial-progress.js';
@@ -97,7 +98,7 @@ test('dust is deterministic, continuous, bounded, behind the original cyan drawi
  assert.deepEqual(positions(.25),positions(1));
 });
 test('actual pulse consumer keeps one playhead across repeated renders and isolates owners/catalogues',()=>{
- const source=readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');let now=100;
+ const source=gameScreenSource();let now=100;
  const entry={id:'fixture'},pulses=new Map(),current={signature:'same',ratio:1};
  const context={masteryPulses:pulses,constellationMastery:()=>current,lumenUser:{id:'a'},Date:{now:()=>now}};
  vm.createContext(context);vm.runInContext(functionSource(source,'takeMasteryPulse'),context);

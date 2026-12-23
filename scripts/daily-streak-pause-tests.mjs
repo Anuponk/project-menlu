@@ -1,11 +1,12 @@
 // #752: the Série de lumière is paused without deleting code or history.
+import {gameScreenSource} from './game-screen-source.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import frPlay from '../src/ui/locales/fr/play.js';
 import {DAILY_LIGHT_STREAK_ENABLED} from '../src/campaign/feature-flags.js';
 import {grantDaily,streakFromDates} from '../src/campaign/daily-engagement.js';
 const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8').replace(/\r\n/g,'\n');
-const src=read('src/ui/game-screen.js');
+const src=gameScreenSource();
 const sql=read('supabase/migrations/20261116090000_pause_daily_light_streak_752.sql');
 const fn=name=>src.slice(src.indexOf('function '+name+'('),src.indexOf('\n}\n',src.indexOf('function '+name+'('))+2);
 

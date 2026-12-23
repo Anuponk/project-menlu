@@ -1,3 +1,4 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {readFileSync} from 'node:fs';
@@ -51,7 +52,7 @@ test('legacy click uses the board frame, while a fresh outside touch remains ava
  assert.equal(f.gesture.consumeClick({target:mask,detail:1}),false,'Fresh outside touch clears stale suppression');
 });
 test('real cell action preserves direct toggle, ordinary cycle, undo and blocked input',async()=>{
- const source=readFileSync('src/ui/game-screen.js','utf8');
+ const source=gameScreenSource();
  const body=source.split('d.onclick=async(event)=>{')[1].split('};board.appendChild(d)')[0];
  for(const [initial,direct,expected] of [[0,true,2],[1,true,2],[2,true,0],[0,false,1],[1,false,2],[2,false,0]]){
   const hint={hidden:true},cell={classList:{add(){},remove(){}}},ctx=vm.createContext({r:0,c:0,d:cell,state:[[initial,0],[0,0]],n:2,puz:{sol:[0,1]},hist:[],

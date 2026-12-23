@@ -1,6 +1,7 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-const ui=readFileSync(new URL("../src/ui/game-screen.js",import.meta.url),"utf8");
+const ui=gameScreenSource();
 const marker=ui.indexOf("hydration_partial_reconciliation_pending");
 const install=ui.indexOf('hydrationStage="local_install"',marker);
 assert.ok(marker>0&&install>marker,"partial hydration decision precedes unsafe full install");

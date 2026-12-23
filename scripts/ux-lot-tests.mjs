@@ -1,3 +1,4 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import {createTranslator} from '../src/ui/i18n.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -6,7 +7,7 @@ import vm from 'node:vm';
 import {functionSource} from './source-tools.mjs';
 import {questRecordLabel} from '../src/ui/personal-records.js';
 import {questPerformanceRecord} from '../src/campaign/quest-rules.js';
-const source=fs.readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
+const source=gameScreenSource();
 function context({completed=true,available=true,legacy=null}={}){
  const quests=[{id:'old-91',ordinal:1,legacyIndex:70},{id:'inserted-a',ordinal:2,legacyIndex:legacy},{id:'tail',ordinal:3,legacyIndex:92}];
  const progress={solved:{70:1},shards:7,badges:{kept:true}},calls=[];

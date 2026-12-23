@@ -1,4 +1,5 @@
 // #682: shared victory celebration model (badges, rank messages, graded effects).
+import {gameScreenSource} from './game-screen-source.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -152,7 +153,7 @@ test('one engine: start, amplify without restart or downgrade, clear, reduced mo
 });
 
 test('the victory surface uses the shared engine with no quest-number conditions', () => {
-  const ui = fs.readFileSync('src/ui/game-screen.js', 'utf8');
+  const ui = gameScreenSource();
   assert.doesNotMatch(ui, /clearVictoryConfetti|victoryConfetti/, 'The board confetti cleared before display is gone');
   const start = ui.indexOf('victoryCelebration.start(');
   assert(start > 0, 'The final victory surface starts the shared celebration');

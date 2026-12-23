@@ -1,3 +1,4 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import fs from 'node:fs';
@@ -5,7 +6,7 @@ import {applyApprovedDeviceRecovery,recoveryProfileDigest} from '../src/persiste
 import {restoreRicherCloudProfile} from '../src/persistence/cloud-profile.js';
 const local={solved:{0:1},badges:{first:1},stars:{},performances:{},shards:4,xp:1,skyScore:0};
 const remote={...local,shards:3,walletRevision:2,legacyVictoryRevision:1};
-const uiSource=fs.readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
+const uiSource=gameScreenSource();
 const exportedPrefixes=JSON.parse(uiSource.match(/const prefixList=(\[[^;]+\]);/)[1]);
 async function fixture(){
  const map=new Map([['lumenProgressV1',JSON.stringify(local)],['lumenCloudOwnerId','owner'],['unrelated-pending','retained']]);

@@ -1,3 +1,4 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
@@ -189,7 +190,7 @@ console.log(JSON.stringify({baseline,localFixtures:3,cloudFixtures:scenarios.len
  assert.match(migration,/create table if not exists lumen\.users/,'Lumen must own an explicit app-user registry');
  assert.match(migration,/from lumen\.users lu join auth\.users u/,'admin account list must be scoped to registered Lumen users');
  assert.match(migration,/lumen_register_user/,'authenticated Lumen users must be registered explicitly');
- const ui=fs.readFileSync('src/ui/game-screen.js','utf8');
+ const ui=gameScreenSource();
  assert.equal((ui.match(/signIn\(new URL\("\/", location\.origin\)\.toString\(\)\)/g)||[]).length,1,'The single Google sign-in entry point must return to the current origin');
  assert.doesNotMatch(migration,/insert into lumen\.users[\s\S]*from auth\.users\s+u\s*(?:;|$)/i,'SoldeZen-only auth users must never be bulk-registered as Lumen users');
 }

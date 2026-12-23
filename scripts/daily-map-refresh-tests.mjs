@@ -1,7 +1,8 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {dailyState} from '../src/campaign/daily-engagement.js';
-const source=fs.readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
+const source=gameScreenSource();
 const renderMap=source.match(/function renderMap\(\)\{([\s\S]*?)\n skyNavigation\.render\(\);/);
 assert.ok(renderMap,'Map render entry point missing');
 assert.match(renderMap[1],/renderDaily\(\)/,'Map must refresh streak before drawing');

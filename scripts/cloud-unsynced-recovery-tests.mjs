@@ -1,7 +1,8 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import {createTranslator} from '../src/ui/i18n.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-const src=fs.readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
+const src=gameScreenSource();
 assert.match(src,/function preserveUnsyncedCloudProgress\(reason\)/);
 assert.match(src,/lumenUnsyncedCloudBackupV1:/);
 assert.match(src,/localStorage\.getItem\(key\)!==payload/);

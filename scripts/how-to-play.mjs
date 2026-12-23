@@ -2,6 +2,7 @@
 // the example (solution, uniqueness, the first two deductions) from the catalogue and the
 // game rules, and draws the four illustrations. Run without arguments to regenerate the
 // SVG files, with --check to fail when they no longer match the catalogue.
+import {gameScreenSource} from './game-screen-source.mjs';
 import fs from 'node:fs';
 import {pathToFileURL} from 'node:url';
 import {canonicalQuestList} from '../src/campaign/canonical-quests.js';
@@ -11,7 +12,7 @@ export const SVG_FILES={grid:'src/landing/how-to-play-grid.svg',step1:'src/landi
 
 // Same territory colours as the game board.
 function territoryColors(){
- const source=fs.readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
+ const source=gameScreenSource();
  return JSON.parse(source.match(/const TERRITORY_COLORS=(\[[^\]]+\]);/)[1]);
 }
 

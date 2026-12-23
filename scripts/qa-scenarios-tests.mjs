@@ -1,6 +1,7 @@
 // QA scenarios (administration menu): prepared local profiles for acceptance tests.
 // Nothing here reaches an account or the server; simulated Premium needs the
 // administrator capability.
+import { gameScreenSource } from './game-screen-source.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {
@@ -94,7 +95,7 @@ assert.equal(activeQaScenario(storage), null);
 
 // The game: simulated Premium needs the capability, the buttons too, and the chapter
 // « seen » mark of a scenario stays in the QA profile.
-const screen = fs.readFileSync(new URL('../src/ui/game-screen.js', import.meta.url), 'utf8');
+const screen = gameScreenSource();
 assert.ok(
   screen.includes(
     'function qaPremiumSimulated(){return qaActive&&qaScenarioPremium(qaScenario)&&hasInternalCapability("analytics_cockpit")}',

@@ -1,8 +1,9 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 
 const html=fs.readFileSync('index.html','utf8');
-const ui=fs.readFileSync('src/ui/game-screen.js','utf8');
+const ui=gameScreenSource();
 const css=fs.readFileSync('src/ui/styles.css','utf8');
 const docs=fs.readFileSync('docs/UX_AND_VISUAL_DIRECTION.md','utf8');
 const sky=fs.readFileSync('src/ui/sky-navigation.js','utf8');

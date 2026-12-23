@@ -1,3 +1,4 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
@@ -17,7 +18,7 @@ for(const count of [1,7,13,19]){
  assert.equal(skyQuestTarget(multiple,0,'unknown').entry.id,'old','Unknown identity retains the accessible numeric fallback');
 }
 assert.equal(skyQuestTarget({skies:[]},0,target.constellationId),undefined);
-const source=fs.readFileSync('src/ui/game-screen.js','utf8');
+const source=gameScreenSource();
 const nodes=new Map();const element=id=>{if(!nodes.has(id))nodes.set(id,{hidden:true,dataset:{},focus(){}});return nodes.get(id)};
 for(const played of quests.filter(q=>q.position===1)){
  let opened;

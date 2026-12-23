@@ -1,8 +1,9 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import vm from 'node:vm';
 import {CLOUD_PROFILE_FIELDS,reconciliationFailureDiagnostic} from '../src/persistence/cloud-profile.js';
-const ui=readFileSync(new URL("../src/ui/game-screen.js",import.meta.url),"utf8");
+const ui=gameScreenSource();
 const reconciliation=ui.indexOf('hydrationStage="local_reconciliation"');
 const start=ui.indexOf('const fields=Array.isArray(resolution.fields)',reconciliation);
 const end=ui.indexOf('if(resolution.status==="reconciled"',start);

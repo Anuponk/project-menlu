@@ -1,3 +1,4 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import test from 'node:test';
 import {networkContext,withNetworkContext} from './fixtures/network-context.mjs';
 import assert from 'node:assert/strict';
@@ -19,7 +20,7 @@ test('verified owner resumes offline only for the matching account and bounded a
 test('a prepared offline cold start does not wait for an expired-token network refresh',async()=>{
  const s=storage();s.setItem('lumenCloudOwnerId','alice');rememberVerifiedOfflineOwner(s,'alice');
  const profile=JSON.stringify({solved:{0:1},badges:{}});s.setItem('lumenProgressV1',profile);
- const source=fs.readFileSync('src/ui/game-screen.js','utf8'),events=[],hold={dataset:{}};let reconnect;
+ const source=gameScreenSource(),events=[],hold={dataset:{}};let reconnect;
  const ctx={qaActive:false,localStorage:s,sessionStorage:storage(),navigator:{onLine:false},preparedOfflineUser,isVerifiedOfflineOwner,
   document:{getElementById:id=>{assert.equal(id,'accountSwitchHold');return hold}},persistenceModel:{},lumenSupabase:{},
   bootProfileHold:true,authSessionPending:true,cloudProfileReady:false,cloudProfileFailure:null,lumenUser:null,
@@ -47,7 +48,7 @@ test('a prepared offline cold start does not wait for an expired-token network r
 });
 
 test('offline Auth restart reads durable pending navigation and wallet work before resuming',async()=>{
- const source=fs.readFileSync('src/ui/game-screen.js','utf8');
+ const source=gameScreenSource();
  for(const changed of [false,true]){
   const events=[],client={};
   const context={lumenUser:{id:'alice'},lumenSupabase:client,navigator:{onLine:false},offlineQuestAccessContext:()=>({verifiedSession:true}),
@@ -60,7 +61,7 @@ test('offline Auth restart reads durable pending navigation and wallet work befo
 });
 
 test('live access context persists hydration proof and restores it after page restart',async()=>{
- const source=fs.readFileSync('src/ui/game-screen.js','utf8');
+ const source=gameScreenSource();
  const s=storage();
  // Resolve the UI's actual imports so a missing runtime binding fails here.
  const bindings={};

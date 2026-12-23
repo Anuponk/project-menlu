@@ -1,4 +1,5 @@
 // #1000 lot 2: a command read-back downloads a digest-verified delta, never trusts it blindly.
+import { gameScreenSource } from './game-screen-source.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { applyProfileDelta, loadVerifiedProfileFromBase } from '../src/persistence/cloud-profile.js';
@@ -61,7 +62,7 @@ test('a wrong digest, malformed delta, error or old server falls back to the ful
 
 test('the legacy victory read-back uses the pre-command copy as delta base', async () => {
   const { readFileSync } = await import('node:fs');
-  const screen = readFileSync(new URL('../src/ui/game-screen.js', import.meta.url), 'utf8');
+  const screen = gameScreenSource();
   const legacy = readFileSync(new URL('../src/persistence/legacy-command.js', import.meta.url), 'utf8');
   assert.ok(screen.includes('{userId:ownerId,sessionValid:sameContext,base:cloudProfileBaseline}'));
   assert.ok(legacy.includes('base?await loadVerifiedProfileFromBase(client,{userId,base}):await loadVerifiedProfile(client,{userId})'));

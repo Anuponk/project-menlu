@@ -1,3 +1,4 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import fs from "node:fs";
 import assert from "node:assert/strict";
 import {canonicalQuestCount,canonicalQuestByOrdinal,canonicalQuestById,canonicalQuestForLegacy,canonicalQuestList,canonicalNextUnsolved,canonicalDisplayForLegacy,canonicalAdventureSummary} from "../src/campaign/canonical-quests.js";
@@ -47,7 +48,7 @@ assert.deepEqual(sums.map(x=>[x.firstQuest,x.lastQuest]),[[1,100],[101,200],[201
 assert.equal(canonicalDisplayForLegacy(0).number,1);
 assert.equal(canonicalDisplayForLegacy(295).number,400);
 assert.equal(canonicalDisplayForLegacy(9999),null);
-const gameScreen=fs.readFileSync(new URL("../src/ui/game-screen.js",import.meta.url),"utf8");
+const gameScreen=gameScreenSource();
 assert.match(gameScreen,/const canonicalQuest=activeQuest\(\)/);
 assert.match(gameScreen,/const name=.*constellationDisplayName\(view\.constellationId,t,view\.constellationName\):view\.constellationName/);
 assert.match(gameScreen,/const canonicalNumber=view\.ordinal,ch=\{name\},range=\{count:view\.total\},pos=view\.position/);

@@ -1,5 +1,6 @@
 // #960 · Beta reports: minimal context, error classes, kept drafts and references
 // that the server accepts (lumen_send_feedback_v2).
+import { gameScreenSource } from './game-screen-source.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -149,7 +150,7 @@ test('session id is random, short and per tab', () => {
 });
 
 test('blocking errors offer « report this problem » with their error code', () => {
-  const ui = fs.readFileSync('src/ui/game-screen.js', 'utf8');
+  const ui = gameScreenSource();
   const sync = ui.slice(
     ui.indexOf('function renderSyncStatus('),
     ui.indexOf('function renderSyncStatus(') + 2000,

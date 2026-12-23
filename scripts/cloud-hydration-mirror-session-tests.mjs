@@ -1,3 +1,4 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import assert from 'node:assert/strict';
 import {networkContext,withNetworkContext} from './fixtures/network-context.mjs';
 import test from 'node:test';
@@ -44,7 +45,7 @@ function fixture({change=null,mirrorOk=true,mirrorReject=false}={}){
   document:{getElementById:()=>null},location:{reload:()=>assert.fail('Identical profile needs no reload')},
   console:{warn:(_message,error)=>{throw error}}
  });
- const source=readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
+ const source=gameScreenSource();
  const start=source.indexOf('afterAuthCloudSync:async()=>{')+'afterAuthCloudSync:async()=>{'.length;
  const end=source.indexOf('},holdLegacyMergeForFullRestore',start);
  assert(end>start,'Production hydration hook exists');

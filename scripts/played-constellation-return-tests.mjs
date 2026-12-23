@@ -1,8 +1,9 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {skyQuestTarget} from '../src/ui/sky-navigation.js';
 const source=readFileSync(new URL('../src/ui/sky-navigation.js',import.meta.url),'utf8');
-const game=readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
+const game=gameScreenSource();
 const opening=source.slice(source.indexOf('open({detail:showDetail='),source.indexOf('snapshot:()=>'));
 const earlier={id:'old',questIndices:[0]},inserted={id:'played',questIndices:[]};
 const model={skies:[{id:'early',packs:[{id:'first',accessible:true,constellations:[earlier]}]},{id:'late',packs:[{id:'played-pack',accessible:true,constellations:[inserted]}]}]};

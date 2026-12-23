@@ -1,3 +1,4 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import frPlay from "../src/ui/locales/fr/play.js";
 import assert from "node:assert/strict";
 import {createCanonicalVictoryOutbox,replayCanonicalVictoryOutbox} from "../src/persistence/canonical-outbox.js";
@@ -64,7 +65,7 @@ blocked.enqueue("player-a","quest-confirmed",reward);
 assert.throws(()=>blocked.acknowledge("player-a","quest-confirmed"),/remove blocked/);
 assert.ok(blocked.pending("player-a").some(x=>x.questId==="quest-confirmed"));
 
-const ui=(await import("node:fs")).readFileSync(new URL("../src/ui/game-screen.js",import.meta.url),"utf8");
+const ui=gameScreenSource();
 assert.ok(ui.includes("const recovered=await replayCanonicalVictoryOutbox(canonicalVictoryOutbox,accountId,"),"hydration replays only current player's outbox");
 assert.ok(ui.includes("cloud=await loadVerifiedProfile(hydrationClient,{userId:accountId});"),"hydration refreshes verified cloud for the captured account before installing");
 assert.ok(ui.includes("const pending=await canonicalVictoryOutbox.enqueue(ownerId,q.id,queuedReward,{operationId});"),"victory intent persists before network with stable run identity");

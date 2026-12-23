@@ -1,8 +1,9 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
-const source=readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
+const source=gameScreenSource();
 const extract=(name,next)=>source.slice(source.indexOf('function '+name+'('),source.indexOf('\nfunction '+next,source.indexOf('function '+name+'(')));
 test('switching between authorised administrators clears the previous scope immediately',()=>{
  const nodes={adminTools:{},adminUnlimitedShards:{parentElement:{}},adminCockpitOpen:{},qaAccountTools:{},adminCockpit:{hidden:false,cockpitOwner:'admin-a'},adminTimeline:{cockpitPlayer:'u:old',replaceChildren(){this.cleared=true}}};

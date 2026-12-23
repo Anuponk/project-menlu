@@ -1,4 +1,5 @@
 // #908 · Abandon closes a qualifying run; the 15-minute window runs from its start.
+import {gameScreenSource} from './game-screen-source.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createAttemptEngine,ATTEMPT_STATES} from '../src/game/attempt-engine.js';
@@ -106,7 +107,7 @@ const quest='planned-real-01-q07';
 
 // Wiring contract in the game screen.
 {
- const source=readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
+ const source=gameScreenSource();
  assert.match(source,/if\(started\?\.qualifying&&!socialChallenge\)recordQualifyingStart\(/,'the window starts at the first move of a qualifying run');
  assert.match(source,/result\?\.eligible===false\)demoteForServerWindow\(started\.attemptId\)/,'the server ranking window demotes the run');
  assert.match(source,/questCooldownRemaining\(activeQuest\(\)\)===0\}/,'qualification reads the merged window');
@@ -132,7 +133,7 @@ const quest='planned-real-01-q07';
  assert.equal(known.performances[7].lastQualifiedAt,'2026-11-23T10:00:00.000Z');
  assert.equal(known.performances[7].lastQualifiedDay,'2026-11-23');
  assert.deepEqual(guarded(known),guard,'only guard-ignored keys change on an existing record');
- const screen=readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
+ const screen=gameScreenSource();
  assert.ok(screen.includes('if(markQualifiedStart(lumenProgress,levelIndex,'),'attempt start uses the guard-safe stamp');
  assert.doesNotMatch(screen,/performances[levelIndex]={...old,questIndex:levelIndex,lastQualifiedDay/,'no performance entry is created at attempt start');
 }

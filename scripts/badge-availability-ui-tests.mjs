@@ -1,3 +1,4 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import {createTranslator} from '../src/ui/i18n.js';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -8,7 +9,7 @@ import {QUEST_MILESTONES} from '../src/campaign/quest-rules.js';
 import {canonicalQuestForLegacy,canonicalQuestList,canonicalScopeProgress,canonicalConstellationQuests,canonicalQuestById} from '../src/campaign/canonical-quests.js';
 import {readQuestView} from '../src/campaign/quest-view.js';
 import {CONTENT_CONSTELLATIONS} from '../src/campaign/content.js';
-const source=readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
+const source=gameScreenSource();
 const controls=Object.fromEntries(['badgeUnlockOverlay','badgeUnlockTitle','badgeUnlockCopy'].map(id=>[id,{hidden:true,dataset:{},style:{}}]));
 const ctx=vm.createContext({t:createTranslator({locale:'fr'}).t,lumenProgress:{performances:{}},badgeCooldownRemaining,badgeCooldownLabel,performanceEligibility,QUEST_MILESTONES,
  canonicalQuestForLegacy,canonicalQuestList,canonicalScopeProgress,canonicalConstellationQuests,canonicalQuestById,readQuestView,CONTENT_CONSTELLATIONS,

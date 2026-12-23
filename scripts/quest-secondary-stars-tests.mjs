@@ -1,3 +1,4 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import {locales} from '../src/ui/i18n.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -54,7 +55,7 @@ test('secondary lights are deterministic, scattered and separate from genuine st
  }
 });
 test('onboarding and motion/accessibility explain the accepted sky presentation',()=>{
- const screen=readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
+ const screen=gameScreenSource();
  const styles=readFileSync(new URL('../src/ui/styles.css',import.meta.url),'utf8');
  assert.doesNotMatch(screen,/Chaque réussite allume un repère doré/);
  assert.match(styles,/\.quest-secondary-star\{opacity:0/);

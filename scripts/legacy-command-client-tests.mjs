@@ -1,3 +1,4 @@
+import {gameScreenSource} from './game-screen-source.mjs';
 import test from 'node:test';
 import {networkContext,withNetworkContext} from './fixtures/network-context.mjs';
 import assert from 'node:assert/strict';
@@ -28,7 +29,7 @@ async function isolatedLegacyFixture(options){
   location:{reload:()=>ctx.reloads++},recordCloudDiagnostic:(event)=>ctx.events.push(event),
   createCloudRetryScheduler:options=>options,retryPendingCanonicalOutboxOnReconnect:async()=>{},
   refreshCanonicalOutboxNotice:async()=> (await box.pending(userId)).length});
- const source=readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
+ const source=gameScreenSource();
  for(const name of ['canReplayCanonicalOutbox','canReplayLegacyOutbox','recoverQueuedLegacyReceipt','retryPendingLegacyOutboxOnReconnect']){
   if(source.includes('function '+name+'('))vm.runInContext(functionSource(source,name),ctx);
  }
@@ -247,7 +248,7 @@ function uiFixture({now}={}){
   // #697: controllable timers; a test fires the slow-network pending card explicitly.
   timers:[],setTimeout:fn=>ctx.timers.push(fn),clearTimeout:id=>{if(id)ctx.timers[id-1]=null},SLOW_VICTORY_PENDING_MS:2500,pendingNavigationEntries:[],
   document:{createElement:()=>({}),getElementById:()=>({textContent:'',hidden:true})}};
- const source=readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');vm.createContext(withNetworkContext(ctx));vm.runInContext(functionSource(source,'capturedTiming'),ctx);vm.runInContext(functionSource(source,'captureLegacyCommandVictory'),ctx);
+ const source=gameScreenSource();vm.createContext(withNetworkContext(ctx));vm.runInContext(functionSource(source,'capturedTiming'),ctx);vm.runInContext(functionSource(source,'captureLegacyCommandVictory'),ctx);
  return {ctx,box,state,run:()=>vm.runInContext('captureLegacyCommandVictory()',ctx)};
 }
 test('real UI coordinator persists pending victory before readiness without optimistic rewards',async()=>{
@@ -360,7 +361,7 @@ test('verified command profile covers earlier daily/challenge receipts but never
  cloud.daily.rewards['streak:2026-10-17']=1;p.legacyVictoryRevision=2;assert.equal(cloudSafelyCoversLocal(p,cloud),false);
 });
 test('legacy auth pause resumes only after verified same-account profile read',async()=>{
- const source=readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
+ const source=gameScreenSource();
  for(const mode of ['valid','read-fails','account-switch']){
   let resumed=0,scheduled=0;
   const ctx={lumenUser:{id:userId},lumenSupabase:{},qaActive:false,authSessionPending:false,sessionStorage:{getItem:()=>null},
@@ -516,7 +517,7 @@ test('durable victory retry rehydrates like the account menu instead of resendin
   ctx.location={reload:()=>ctx.reloads++};ctx.reloads=0;
   ctx.canonicalVictoryOutbox={resume:async()=>resumes++};
   ctx.canonicalRecovery.cancel=()=>{};ctx.updateAuthUI=()=>{};
-  const source=readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
+  const source=gameScreenSource();
   vm.runInContext(functionSource(source,'retryAccountCloudSync'),ctx);
   await run();assert(button,'A failed victory offers an explicit retry');
   const entry=JSON.stringify(await box.pending(userId)),attempt=JSON.stringify(ctx.attemptEngine.snapshot()),beforeFlushes=flushes;
@@ -540,7 +541,7 @@ test('a victory retry cannot resume queues or reload after its account, client o
   ctx.canonicalVictoryOutbox={resume:()=>new Promise(resolve=>{release=resolve})};
   ctx.legacyVictoryOutbox.resume=async()=>legacyResumes++;
   ctx.location={reload:()=>reloads++};ctx.canonicalRecovery.cancel=()=>{};
-  const source=readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
+  const source=gameScreenSource();
   vm.runInContext(functionSource(source,'retryAccountCloudSync'),ctx);
   await run();const retry=button.onclick();
   for(let i=0;i<20&&!release;i++)await Promise.resolve();

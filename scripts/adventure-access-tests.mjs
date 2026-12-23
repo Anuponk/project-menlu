@@ -1,4 +1,5 @@
 // #724: admin Adventure access panel model, against the real catalogue metadata.
+import {gameScreenSource} from './game-screen-source.mjs';
 import assert from 'node:assert/strict';
 import {CONTENT_PACKS,PREMIUM_PACK_IDS,withPremiumPacks} from '../src/campaign/content.js';
 import {qaScenarioPremium} from '../src/campaign/qa-scenarios.js';
@@ -32,7 +33,7 @@ console.log('adventure-access-tests: '+locked.length+' locked Adventures, rows a
 import fs from 'node:fs';
 import vm from 'node:vm';
 import {functionSource} from './source-tools.mjs';
-const screen=fs.readFileSync(new URL('../src/ui/game-screen.js',import.meta.url),'utf8');
+const screen=gameScreenSource();
 const contentImport=screen.match(/import \{([^}]*)\} from "\.\.\/campaign\/content\.js";/);
 assert(contentImport&&contentImport[1].split(',').map(s=>s.trim()).includes('CONTENT_PACKS'),'game-screen.js imports CONTENT_PACKS');
 const sandbox={CONTENT_PACKS,withPremiumPacks,qaScenarioPremium,qaScenario:null,commerce:{state:{}},lumenUser:{id:'admin'},qaActive:false,lumenEntitlements:['real-adventure-02'],lumenCapabilities:['all_adventures_access']};

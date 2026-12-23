@@ -1,4 +1,5 @@
 // #1000 lot 1: confirm a known profile by digest; any doubt is the full read.
+import { gameScreenSource } from './game-screen-source.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -70,7 +71,7 @@ test('an older server without the endpoint is remembered and skipped', async () 
 });
 
 test('verification sites use the digest confirmation; commands still read fully', () => {
-  const screen = readFileSync(new URL('../src/ui/game-screen.js', import.meta.url), 'utf8');
+  const screen = gameScreenSource();
   const profile = readFileSync(new URL('../src/persistence/cloud-profile.js', import.meta.url), 'utf8');
   assert.ok(screen.includes('confirmVerifiedProfile(hydrationClient,{userId:accountId,candidates:[cached]})'), 'hydration confirms the device cache');
   assert.ok(screen.includes('candidates:[current,cloudProfileBaseline]'), 'failed save checks both known profiles');
