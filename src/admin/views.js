@@ -217,6 +217,7 @@ export function playerRows(data, premium) {
         a.wins,
         a.knownReplay ? a.replays : null,
         a.distinct,
+        p.max_quest ?? null,
         a.badges,
         a.hints,
         a.errors,
@@ -248,6 +249,7 @@ export const playerHeaders = [
   'Résolutions',
   'Rejeux',
   'Quêtes distinctes',
+  'Quête max atteinte',
   'Badges',
   'Résolutions avec indice',
   'Résolutions avec erreur',
@@ -314,6 +316,7 @@ export function playerDetail(data, response = {}) {
       'Dernière tentative résolue',
       d.lastResolved == null ? '—' : d.lastResolved ? 'Oui' : 'Pas de résolution enregistrée',
     ) +
+    pair('Quête max atteinte', data.max_quest == null ? '—' : 'n° ' + number(data.max_quest)) +
     pair('Quêtes confirmées au registre', number(d.progression)) +
     pair('Tentatives sur la période', number(a.played)) +
     pair('Sans résolution enregistrée', number(a.unresolved)) +

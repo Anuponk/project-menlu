@@ -417,6 +417,8 @@ Baseline: `bef5f32`. All paths are repository-relative. This phase indexes exist
 
 ## Select a check
 
+Cockpit highest quest: `scripts/fixtures/cockpit-players-max-quest.sql` (`ledger-sql`, database `cockpit_1209_test`) checks the highest quest across an account and its merged guest, a temporary account, a player who never played and a window without play; `cockpit-central-tests.mjs` checks the column and the sheet.
+
 Play-screen source (#1442): suites read `src/ui/game-screen.js` through `gameScreenSource()` (`scripts/game-screen-source.mjs`); `game-screen-source-tests.mjs` (node gate) refuses a direct read.
 
 Browser harness (#1483): `scripts/cdp-client-tests.mjs` covers the single announced retry of an evaluation after a navigation, and that page errors, timeouts and assertions are never retried.
