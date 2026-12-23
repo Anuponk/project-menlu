@@ -417,6 +417,8 @@ Baseline: `bef5f32`. All paths are repository-relative. This phase indexes exist
 
 ## Select a check
 
+Analytics retention (#1436): `scripts/fixtures/analytics-rollup-1436.sql` (`ledger-sql`) seeds old and recent events, checks that nothing is purged before the first summary, that only non-gameplay events older than 90 days go (attempt evidence and audience events stay), and that the legacy cockpit (new/returning players, daily curve) and `lumen_admin_accounts` answer the same before and after the purge.
+
 Agent tools (#1444): `scripts/agent-tools-tests.mjs` (node gate) covers the context sheet (`agent-context.mjs`: references, map ranking FR→EN, bounded output, no-match case, file fallback), the anonymised diagnosis (`agent-diag.mjs`, fixtures `scripts/fixtures/agent-diag/` for #1344, #1410 and an incomplete trace with injected secrets), the test summary (`agent-test.mjs`, fixtures `scripts/fixtures/agent-test/`: grouped repeats, plain assertion, custom gate, unknown failure, timeout, raw exit code), the relay note (`agent-relay.mjs`: stale SHA and failed tests never reported valid), the routing grid (`agent-route.mjs`) and the AGENTS.md split (every former rule kept, `scripts/fixtures/agents-md-before-1450.md`, links resolve).
 
 Lumen-only erasure: `scripts/fixtures/account-erasure-bootstrap.sql`,
