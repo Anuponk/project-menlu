@@ -276,6 +276,8 @@ All four badges are available from the first quest for guests and authenticated 
 
 A quest has a **15-minute qualification cooldown** based on `lastQualifiedAt`; replay during cooldown remains possible but cannot improve qualifying badges. Reset/restore must preserve attempt identity and qualification metadata. See `badgeCooldownRemaining` and `mergeEarnedBadges` in `src/campaign/performance.js`.
 
+Code cleanup #1432 removed two unused helpers (`isQualifyingDay` in `src/campaign/performance.js`, `RANKING_VERSION`/`RANKING_COOLDOWN_MS` in `src/campaign/ranking.js`); no caller read them, and badge eligibility, the cooldown and ranking rules above are unchanged.
+
 **Abandon (#908).** The window runs from the **start** (first move) of the last qualifying run, whether it ends in victory, explicit abandon, reload or a device switch:
 - Before the first move (READY), leaving consumes nothing.
 - The first move of a qualifying run records its start, per player (`lumenQualifyingStartsV1`, `src/campaign/qualification-window.js`). Every cooldown reader uses the latest of `lastQualifiedAt` and that start, through `questCooldownRemaining`. This store can only delay qualification, never award anything.

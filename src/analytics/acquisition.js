@@ -61,7 +61,6 @@ export function friendsPageFor(locale) {
   const language = String(locale || '').toLowerCase().split(/[-_]/)[0];
   return language === 'en' || language === 'es' ? discoveryUrlFor(language) : FRIENDS_SHARE_PAGES.fr;
 }
-export const friendsShareUrlFor = locale => campaignUrl(friendsPageFor(locale), 'player_invite');
 // French defaults, kept for existing callers and tests.
 export const discoveryUrl = DISCOVERY_PAGES.fr;
 export const playerShareUrl = playerShareUrlFor('fr');

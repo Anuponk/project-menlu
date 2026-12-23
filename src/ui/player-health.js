@@ -6,7 +6,6 @@
 // quest (canonical/legacy receipts), an unresolved hydration failure and reports.
 import { createTranslator } from './i18n.js';
 const defaultT = createTranslator().t;
-export const HEALTH_STATES = Object.freeze(['trouble', 'pending', 'healthy', 'unknown']);
 export const HEALTH_ICONS = Object.freeze({ trouble: '▲', pending: '…', healthy: '✓', unknown: '?' });
 const STATE_KEYS = { trouble: 'admin.health.state.trouble', pending: 'admin.health.state.pending', healthy: 'admin.health.state.healthy', unknown: 'admin.health.state.unknown' };
 const VERSION = /^\d{1,3}\.\d{1,3}\.\d{1,3}\+\d{1,9}(?: [0-9a-f]{7,40})?$/;

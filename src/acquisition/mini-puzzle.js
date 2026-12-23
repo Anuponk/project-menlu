@@ -180,10 +180,6 @@ export function miniPuzzle(entry, quest) {
   return { day: entry.day, questId: quest.id, size: quest.size, reg: quest.reg, given, missing: entry.missingRows.length };
 }
 
-export function miniEntry(calendar, day) {
-  return calendar?.days?.find((e) => e.day === day) || null;
-}
-
 // Days a visitor may open: the calendar's past and present, never the future.
 export function openDays(calendar, today) {
   if (!calendar?.enabled) return [];

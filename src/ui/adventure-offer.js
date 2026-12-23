@@ -15,8 +15,6 @@ export const SUPPORT_LINE=french('store.support');
 export const WAIVER_TEXT='Je demande l’accès immédiat à mon achat et je renonce à mon droit de rétractation de 14 jours.';
 // #863: shown in red under the box when « Choisir » / « Tout débloquer » is pressed unticked.
 export const WAIVER_REQUIRED=french('store.waiverRequired');
-export const RESTORE_LABEL=french('store.restore');
-export const RESTORE_HINT=french('store.restoreHint');
 let waiverIds=0;
 export const SALES_TERMS_URL='/cgv.html';
 export const SUPPORT_TEXT=french('store.whyCopy');

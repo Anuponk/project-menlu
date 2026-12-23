@@ -36,10 +36,6 @@ export function badgeCooldownRemaining(performance,now=Date.now()){
 }
 export function badgeCooldownLabel(ms){return ms>0?`Réessaie dans ${Math.ceil(ms/60000)} min`:''}
 
-export function isQualifyingDay(performance,day=localCalendarDay()){
- return !!Object.values(performanceEligibility(performance?.questIndex??0)).some(Boolean)&&badgeCooldownRemaining(performance)===0;
-}
-
 export function mergeEarnedBadges(prior={},run={},eligibility={}){
  return {
   autonomy:!!prior.autonomy||!!eligibility.autonomy&&!!run.autonomy,
