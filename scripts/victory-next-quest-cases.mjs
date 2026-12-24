@@ -65,6 +65,14 @@ const AFTER_NEXT=`(()=>{const s=lumenDiagnostics.snapshot();return {level:s.leve
  leftovers:document.querySelectorAll('.win-flight,.confetti,.sky-spark,.sky-bravo').length,toast:document.getElementById('rewardToast').classList.contains('show'),win:document.getElementById('board').classList.contains('win'),
  waves:document.querySelectorAll('#board .victory-wave').length,clock:document.getElementById('time').textContent,attempt:JSON.parse(localStorage.getItem('lumenActiveAttemptV1')||'null')?.state??null,message:document.getElementById('msg').textContent,
  solved:Object.keys(s.progress.solved||{}).length,stars:JSON.stringify(s.progress.stars||{}),shards:s.progress.shards}})()`;
+// #1491: whatever the way out of a result, the player always keeps a way on: a usable
+// « Quête suivante », a screen of the app, or a grid that is still to be played.
+const WAY_ON=`(()=>{const shown=id=>{const el=document.getElementById(id);return !!el&&!el.hidden&&el.getClientRects().length>0},next=document.getElementById('skyRevealNext'),s=lumenDiagnostics.snapshot();
+ if(shown('skyReveal'))return next.getClientRects().length>0&&!next.disabled?'result':'dead result';
+ for(const id of ['mapModal','v2Competition','socialHub','endgameOverlay'])if(shown(id))return id;
+ return s.celebrated||s.state.flat().filter(v=>v===2).length===s.n?'dead grid':'grid'})()`;
+const tapTab=tab=>evaluate(`document.querySelector('#v2Nav [data-v2-tab="${tab}"]').click()`);
+const resultReady=()=>until(`(()=>{const o=document.getElementById('skyReveal'),n=document.getElementById('v2Nav');return !o.hidden&&!o.dataset.sync&&o.dataset.victoryPhase==='combined'&&!n.hidden})()`,200);
 try{
  await check('first ordinary win: « Quête réussie » and a usable « Quête suivante » at once',async()=>{
   await fixture({prior:quests.slice(0,1)});
@@ -96,6 +104,57 @@ try{
   assert.deepEqual([later.leftovers,later.toast,later.win,later.waves,later.message],[0,false,false,0,''],'Nothing arrives late either');
   assert.equal(later.level,now.level);
  });
+ // The tabs close a confirmed result. Coming back to Jouer then showed the solved grid alone,
+ // without « Quête suivante »: every control was off and the player was stuck.
+ for(const tabs of [['rankings','play'],['sky','play'],['social','play'],['play']])await check('result left through the tabs ('+tabs.join(' → ')+'): Jouer opens the next quest',async()=>{
+  await fixture({prior:quests.slice(0,3)});
+  await ordinaryWin(3);
+  await until(`document.getElementById('skyReveal').dataset.victoryPhase==='combined'&&!document.getElementById('v2Nav').hidden`);
+  const before=await evaluate(`(()=>{const s=lumenDiagnostics.snapshot();return {level:s.levelIndex,solved:Object.keys(s.progress.solved||{}).length,stars:JSON.stringify(s.progress.stars||{}),shards:s.progress.shards}})()`);
+  for(const tab of tabs){await evaluate(`document.querySelector('#v2Nav [data-v2-tab="${tab}"]').click()`);await wait(400)}
+  const after=await evaluate(AFTER_NEXT);
+  assert.deepEqual([after.level,after.celebrated,after.marks,after.open,after.message],[before.level+1,false,0,false,''],'The next grid is ready to play');
+  assert.deepEqual([after.solved,after.stars,after.shards],[before.solved,before.stars,before.shards],'Nothing is granted again');
+  assert.equal(after.clock,'0:00');
+  assert.notEqual(after.attempt,'running','The next quest does not start by itself');
+ });
+ await check('Back button from another tab after a win: Jouer opens the next quest',async()=>{
+  await fixture({prior:quests.slice(0,3)});
+  await ordinaryWin(3);await resultReady();
+  await tapTab('rankings');await wait(300);
+  assert.equal(await evaluate(WAY_ON),'v2Competition');
+  await evaluate('history.back()');await wait(500);
+  assert.equal(await evaluate(WAY_ON),'grid','The Back button never uncovers the solved grid');
+  assert.equal(await evaluate('lumenDiagnostics.snapshot().levelIndex'),4);
+ });
+ await check('replayed quest left through the tabs: the quest after it, nothing granted again',async()=>{
+  await fixture({prior:quests.slice(0,5)});
+  const before=await evaluate(`JSON.stringify(lumenDiagnostics.snapshot().progress.solved)`);
+  await ordinaryWin(1);await resultReady();
+  await tapTab('social');await wait(300);await tapTab('play');await wait(400);
+  assert.deepEqual(await evaluate(`[${WAY_ON},lumenDiagnostics.snapshot().levelIndex,JSON.stringify(lumenDiagnostics.snapshot().progress.solved)]`),['grid',2,before]);
+ });
+ await check('Jouer on a grid in progress keeps it as it was',async()=>{
+  await fixture({prior:quests.slice(0,3)});
+  await evaluate('lumenDiagnostics.setupQuest(3)');await wait(300);await evaluate(dismiss);await wait(200);
+  await evaluate(`(()=>{const s=lumenDiagnostics.snapshot(),b=s.puz.reg.map(r=>r.map(()=>0));b[0][s.puz.sol[0]]=2;lumenDiagnostics.setBoard(b)})()`);await wait(200);
+  const before=await evaluate(`(()=>{const s=lumenDiagnostics.snapshot();return JSON.stringify([s.levelIndex,s.state])})()`);
+  for(const tab of ['rankings','play','sky','play','play']){await tapTab(tab);await wait(300)}
+  assert.equal(await evaluate(`(()=>{const s=lumenDiagnostics.snapshot();return JSON.stringify([s.levelIndex,s.state])})()`),before,'No quest is skipped and no mark is lost');
+ });
+ await check('app closed on the result or after leaving it: the restart keeps a way on',async()=>{
+  for(const tabs of [[],['rankings']]){
+   await fixture({prior:quests.slice(0,3)});
+   await ordinaryWin(3);await resultReady();
+   for(const tab of tabs){await tapTab(tab);await wait(300)}
+   // The save made by this page is kept: only the preparation script is removed.
+   await send('Page.removeScriptToEvaluateOnNewDocument',hook);hook=null;
+   await navigateAndWait(browser,'Page.reload',{});await wait(1500);
+   await evaluate(dismiss);await tapTab('play');await wait(500);
+   assert.equal(await evaluate(WAY_ON),'grid','Restart after '+(tabs[0]||'the result'));
+   assert.equal(await evaluate('lumenDiagnostics.snapshot().levelIndex'),4);
+  }
+ });
  await check('replay of a solved quest: result at once, nothing granted again',async()=>{
   await fixture({prior:quests.slice(0,4)});
   const before=await evaluate(`JSON.stringify(lumenDiagnostics.snapshot().progress.solved)`);
@@ -115,6 +174,13 @@ try{
   await evaluate(`document.getElementById('skyRevealNext').click()`);await wait(300);
   assert.deepEqual(await evaluate(`(()=>{const s=lumenDiagnostics.snapshot();return [s.levelIndex,s.celebrated,!document.getElementById('skyReveal').hidden]})()`),[3,false,false]);
  });
+ await check('win on the last available quest left through the tabs: Mon ciel, never a dead grid',async()=>{
+  await fixture({prior:quests});
+  const last=await evaluate(`(()=>{const s=lumenDiagnostics.snapshot();return s.levelIndex})()`);
+  await ordinaryWin(last);await resultReady();
+  await tapTab('rankings');await wait(300);await tapTab('play');await wait(500);
+  assert.doesNotMatch(await evaluate(WAY_ON),/dead/);
+ });
  await check('true end of a constellation: « Constellation complète » and its celebration are kept',async()=>{
   const last=quests.find(q=>q.id==='planned-real-01-q10'),prior=quests.filter(q=>q.constellationId===last.constellationId&&q.ordinal<last.ordinal);
   await fixture({prior,qa:true});
@@ -133,6 +199,10 @@ try{
   assert.equal(win.message,'Constellation complète.','The last missing quest completes the constellation');
   assert.equal(win.kicker,'UNE CONSTELLATION RÉVEILLÉE','The celebration of the completed constellation takes the screen');
   assert.equal(win.celestial,'constellation','The constellation celebration plays');
+  // #1491: leaving that celebration through the tabs keeps a way on too.
+  await until(`(()=>{const o=document.getElementById('skyReveal');return o.hidden||o.dataset.victoryPhase==='combined'||!['celebration'].includes(o.dataset.victoryPhase)&&!document.getElementById('v2Nav').hidden})()`,300);
+  if(!await evaluate(`document.getElementById('v2Nav').hidden`)){await tapTab('rankings');await wait(300);await tapTab('play');await wait(500)}
+  assert.doesNotMatch(await evaluate(WAY_ON),/dead/,'The completed constellation never leaves a dead grid');
  });
  await check('signed-in win: the result follows the server confirmation without a further wait; a slow save is shown as pending',async()=>{
   const boundary=quests.find(q=>q.id==='planned-real-24-q10'),done=quests.filter(q=>q.ordinal<=boundary.ordinal),next=quests.find(q=>q.ordinal===boundary.ordinal+1);
@@ -170,6 +240,73 @@ try{
   assert.equal(pending.next,true,'« Quête suivante » stays usable while the save is pending');
   await until(`(()=>{const o=document.getElementById('skyReveal');return !o.hidden&&!o.dataset.sync})()`,120);
   assert.equal(await evaluate(`window.__canonicalGrants`),2,'One grant for that second win, once confirmed');
+ });
+ // The reported case: a signed-in player, back in the app after a while, goes through Défis.
+ await check('signed-in win left through the tabs, app put in the background: the next quest, one grant each',async()=>{
+  const questNow=`JSON.parse(localStorage.getItem('lumenActiveAttemptV1')).questId`;
+  await evaluate(`window.__commitDelay=0`);
+  await resultReady();
+  for(const tabs of [['rankings','play'],['sky','play'],['play']]){
+   const solvedQuest=await evaluate(questNow),grants=await evaluate('window.__canonicalGrants');
+   await evaluate(`(()=>{Object.defineProperty(document,'visibilityState',{value:'hidden',configurable:true});document.dispatchEvent(new Event('visibilitychange'));Object.defineProperty(document,'visibilityState',{value:'visible',configurable:true});document.dispatchEvent(new Event('visibilitychange'))})()`);
+   await wait(300);
+   for(const tab of tabs){await tapTab(tab);await wait(400)}
+   assert.equal(await evaluate(WAY_ON),'grid',tabs.join(' → '));
+   const opened=await evaluate(questNow);
+   assert.equal(quests.find(q=>q.id===opened).ordinal,quests.find(q=>q.id===solvedQuest).ordinal+1,'Exactly one quest further');
+   assert.equal(await evaluate('window.__canonicalGrants'),grants,'Nothing is granted again');
+   await evaluate(dismiss);await wait(200);await evaluate(WIN);await until(`window.__win.nextAt!==null`);await resultReady();
+   assert.equal(await evaluate('window.__canonicalGrants'),grants+1,'The next quest is really playable and saved');
+  }
+ });
+ await check('win still awaiting the server: « Quête suivante » stays usable and the tabs never show a dead grid',async()=>{
+  await evaluate(`document.getElementById('skyRevealNext').click()`);await wait(400);await evaluate(dismiss);await wait(200);
+  await evaluate(`window.__commitDelay=4000`);await evaluate(WIN);await until(PENDING_VICTORY_SHOWN);
+  if(!await evaluate(`document.getElementById('v2Nav').hidden`)){await tapTab('rankings');await wait(200);await tapTab('play');await wait(300)}
+  assert.equal(await evaluate(WAY_ON),'result');
+  await resultReady();await tapTab('play');await wait(400);
+  assert.equal(await evaluate(WAY_ON),'grid','Once confirmed, Jouer goes on');
+  await evaluate(`window.__commitDelay=0`);
+ });
+ // The same account now has a Défi du jour: left in progress, then finished, after a campaign win.
+ for(const finished of [false,true])await check('campaign win, then the Défi du jour '+(finished?'finished':'left in progress')+': Jouer shows a grid to play',async()=>{
+  const daily=quests.find(q=>q.legacyIndex===null&&q.reg.length===6)??quests.find(q=>q.legacyIndex===null);
+  const boundary=quests.find(q=>q.id==='planned-real-24-q10'),done=quests.filter(q=>q.ordinal<=boundary.ordinal);
+  const solved=Object.fromEntries(done.filter(q=>q.legacyIndex!==null).map(q=>[q.legacyIndex,1]));
+  const profile={solved,historyBackup:solved,badges:{},stars:{},performances:{},noHint:{},canonicalQuestState:Object.fromEntries(done.filter(q=>q.legacyIndex===null).map(q=>[q.id,{solved:true,stars:1,badges:{}}])),daily:{dates:{},rewards:{}},challenges:{},xp:1000,shards:3,walletRevision:1,skyScore:298,skyHistoryVersion:4};
+  if(hook)await send('Page.removeScriptToEvaluateOnNewDocument',hook);
+  await evaluate(`localStorage.clear();sessionStorage.clear()`);
+  hook=await send('Page.addScriptToEvaluateOnNewDocument',{source:authenticatedCampaignFixture(profile)+`;(()=>{
+   const base=window.supabase,day='2026-11-23',later=()=>new Date(Date.now()+5*3600000).toISOString(),now=()=>new Date().toISOString();let run=null;window.__daily=[];
+   const answers={
+    lumen_daily_today:()=>({enabled:true,day,quest_id:${JSON.stringify(daily.id)},grid_revision:${daily.gridRevision??0},closes_at:later(),server_now:now()}),
+    lumen_daily_board:()=>({day,final:false,closes_at:later(),my_run:run,general:{participants:0,top:[],me:null},friends:{participants:0,top:[],me:null}}),
+    lumen_daily_week:()=>({monday:day,days:[{day,state:run?.status??'missed',final:false,run}]}),
+    lumen_daily_begin:args=>({...(run??={day,status:'started',operation_id:args.p_operation_id,started_at:now()}),server_now:now(),resumed:false}),
+    lumen_daily_finish:args=>(run={...run,status:args.p_status,seconds:args.p_seconds,score:args.p_seconds})};
+   Object.defineProperty(window,'supabase',{configurable:true,value:{createClient(...args){const client=base.createClient(...args),rpc=client.rpc.bind(client);
+    client.rpc=async(name,args={})=>{if(!answers[name])return rpc(name,args);window.__daily.push(name);return {data:answers[name](args),error:null}};return client}}});
+  })()`});
+  await navigateAndWait(browser,'Page.navigate',{url});
+  await until(`!!window.lumenDiagnostics&&JSON.parse(localStorage.getItem('lumenCloudDiagnosticsV1')||'[]').some(e=>e.event==='hydration_ready')`,200);
+  await acknowledgeLearningMilestones(evaluate);
+  await until(`document.getElementById('mobileAuthStatus').textContent.includes('Progression synchronis')`,200);
+  await evaluate(dismiss);await wait(200);
+  await evaluate(WIN);await until(`window.__win.nextAt!==null`);await resultReady();
+  await tapTab('rankings');
+  await until(`!!document.querySelector('[data-competition-play],[data-daily-day]')`);
+  await evaluate(`document.querySelector('[data-competition-play]')||[...document.querySelectorAll('[data-daily-day]')].at(-1).click()`);
+  await until(`!!document.querySelector('[data-competition-play]')`);
+  await evaluate(`document.querySelector('[data-competition-play]').click()`);
+  await until(`document.body.classList.contains('daily-mode')&&document.querySelectorAll('#board .cell').length>0`);
+  await evaluate(`document.getElementById('dailyIntro').hidden||document.getElementById('dailyIntro').click()`);await wait(300);
+  await evaluate(`(()=>{const m=document.getElementById('attemptMask');if(!m.hidden)m.click();document.querySelector('#board .cell').click()})()`);
+  await until(`window.__daily.includes('lumen_daily_begin')`);await wait(300);
+  if(finished){await evaluate(`(()=>{const s=lumenDiagnostics.snapshot();lumenDiagnostics.setBoard(s.puz.sol.map(c=>Array.from({length:s.n},(_,i)=>i===c?2:0)))})()`);await until(`window.__daily.includes('lumen_daily_finish')`);await wait(2500)}
+  await tapTab('play');await wait(700);
+  assert.equal(await evaluate(`document.body.classList.contains('daily-mode')`),false,'Jouer is the campaign');
+  assert.equal(await evaluate(WAY_ON),'grid');
+  assert.equal(await evaluate('window.__canonicalGrants'),1,'The campaign win was granted once');
  });
 }finally{
  for(const script of [hook,noWorker])if(script)await send('Page.removeScriptToEvaluateOnNewDocument',script).catch(()=>{});
