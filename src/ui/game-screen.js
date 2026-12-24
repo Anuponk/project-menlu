@@ -2248,6 +2248,8 @@ const v2Shell=createV2Shell({document,t,onRankings:()=>openV2Rankings(),
   v2PlayHome?.show(false);
   if(tab!=='play')pauseGameClock();
   if(socialChallenge?.daily&&tab!=='rankings')suspendV2Daily();
+  // Once the tab is shown (its screens are closed just after this call).
+  if(tab==='play')queueMicrotask(leaveSolvedBoard);
  },
  getHeading:()=>{
   if(isV2Visible(document.getElementById('skyReveal'))&&document.getElementById('skyReveal').classList.contains('quest-review')){
@@ -6806,6 +6808,13 @@ function handleSuccessAdvance(){
   return;
  }
  advanceToNextPuzzle();
+}
+// The tabs close a confirmed result: Jouer never comes back to a solved grid alone, where no
+// control works any more. It goes on exactly like « Quête suivante ».
+function leaveSolvedBoard(){
+ if(!celebrated||pendingVictoryView||socialChallenge||questReview||learningReplayActive())return;
+ if(['skyReveal','mapModal','endgameOverlay'].some(id=>isV2Visible(document.getElementById(id))))return;
+ handleSuccessAdvance();
 }
 document.getElementById("successNew").onclick=handleSuccessAdvance;
 const attemptMask=document.getElementById("attemptMask");

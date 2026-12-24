@@ -563,3 +563,10 @@ un drapeau de l'onglet doit porter ses paramètres, pas seulement sa présence.
 - **Cause:** a navigation committed while a `Runtime.evaluate` was in flight, so Chrome destroyed its execution context. The client threw at once, without the expression.
 - **Fix:** `createEvaluate()` runs the evaluation again **once** on the page that replaced it, after `document.readyState==='complete'`, and prints `cdp: evaluation retried once after a navigation`. Page exceptions, failed assertions and protocol timeouts are never retried; a second failure carries the expression.
 - **Test:** `scripts/cdp-client-tests.mjs` (node gate).
+
+## Solved grid without « Quête suivante » after a tab change (#1491)
+
+- **Symptom:** « Quête réussie. » on a complete grid, no result screen and no control working; the victory was saved.
+- **Cause:** a tab closes the confirmed result (`onTab`, `isV2StableReveal`). Coming back to Jouer only closed the other screens, so the solved board stayed alone.
+- **Fix:** `leaveSolvedBoard()` in `game-screen.js`: Jouer goes on like « Quête suivante ». A pending victory, a Défi, a review and a learning replay are untouched.
+- **Test:** `scripts/victory-next-quest-cases.mjs`, « result left through the tabs » (four tab paths).

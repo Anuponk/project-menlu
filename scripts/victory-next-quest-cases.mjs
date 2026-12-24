@@ -96,6 +96,20 @@ try{
   assert.deepEqual([later.leftovers,later.toast,later.win,later.waves,later.message],[0,false,false,0,''],'Nothing arrives late either');
   assert.equal(later.level,now.level);
  });
+ // The tabs close a confirmed result. Coming back to Jouer then showed the solved grid alone,
+ // without « Quête suivante »: every control was off and the player was stuck.
+ for(const tabs of [['rankings','play'],['sky','play'],['social','play'],['play']])await check('result left through the tabs ('+tabs.join(' → ')+'): Jouer opens the next quest',async()=>{
+  await fixture({prior:quests.slice(0,3)});
+  await ordinaryWin(3);
+  await until(`document.getElementById('skyReveal').dataset.victoryPhase==='combined'&&!document.getElementById('v2Nav').hidden`);
+  const before=await evaluate(`(()=>{const s=lumenDiagnostics.snapshot();return {level:s.levelIndex,solved:Object.keys(s.progress.solved||{}).length,stars:JSON.stringify(s.progress.stars||{}),shards:s.progress.shards}})()`);
+  for(const tab of tabs){await evaluate(`document.querySelector('#v2Nav [data-v2-tab="${tab}"]').click()`);await wait(400)}
+  const after=await evaluate(AFTER_NEXT);
+  assert.deepEqual([after.level,after.celebrated,after.marks,after.open,after.message],[before.level+1,false,0,false,''],'The next grid is ready to play');
+  assert.deepEqual([after.solved,after.stars,after.shards],[before.solved,before.stars,before.shards],'Nothing is granted again');
+  assert.equal(after.clock,'0:00');
+  assert.notEqual(after.attempt,'running','The next quest does not start by itself');
+ });
  await check('replay of a solved quest: result at once, nothing granted again',async()=>{
   await fixture({prior:quests.slice(0,4)});
   const before=await evaluate(`JSON.stringify(lumenDiagnostics.snapshot().progress.solved)`);
