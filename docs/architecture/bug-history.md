@@ -569,4 +569,5 @@ un drapeau de l'onglet doit porter ses paramètres, pas seulement sa présence.
 - **Symptom:** « Quête réussie. » on a complete grid, no result screen and no control working; the victory was saved.
 - **Cause:** a tab closes the confirmed result (`onTab`, `isV2StableReveal`). Coming back to Jouer only closed the other screens, so the solved board stayed alone.
 - **Fix:** `leaveSolvedBoard()` in `game-screen.js`: Jouer goes on like « Quête suivante ». A pending victory, a Défi, a review and a learning replay are untouched.
-- **Test:** `scripts/victory-next-quest-cases.mjs`, « result left through the tabs » (four tab paths).
+- **Why it was missed:** the suites left a result only through its own buttons. They now check one rule, whatever the way out: a usable result, another screen, or a grid still to be played, never a dead grid.
+- **Test:** `scripts/victory-next-quest-cases.mjs` (tabs, Back button, replay, restart, last quest, completed constellation, signed-in player with the app in the background, win awaiting the server, grid in progress kept, Défi du jour left or finished).
