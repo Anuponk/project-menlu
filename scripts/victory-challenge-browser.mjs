@@ -8,9 +8,12 @@ import {CONTENT_PACKS} from '../src/campaign/content.js';
 export async function verifyVictoryChallenge({send,evaluate},url){
  const results=[];
  await send('Network.enable');await send('Network.setBlockedURLs',{urls:['*supabase*']});
- for(const width of [390,1440])for(const mode of ['mastery','assisted','replay-without-performance','replay-cooldown','adventure-final','stable','first-constellation','friends-share']){
+ for(const width of [390,1440])for(const mode of ['mastery','assisted','replay-without-performance','replay-cooldown','adventure-final','stable','first-constellation','friends-share','play-rating']){
   // #1402: one width is enough for the friends window (same dialog as #1380).
-  if(mode==='friends-share'&&width!==390)continue;
+  if(['friends-share','play-rating'].includes(mode)&&width!==390)continue;
+  // #1496: an Android browser, outside the application, at its fifth quest of a second session.
+  const rating=mode==='play-rating',agent=await evaluate('navigator.userAgent');
+  if(rating)await send('Emulation.setUserAgentOverride',{userAgent:'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36'});
   await send('Emulation.setDeviceMetricsOverride',{width,height:900,mobile:width<700,deviceScaleFactor:1});
   const packQuests=canonicalQuestList().filter(q=>q.packId===CONTENT_PACKS[0].id);
   const questIndex=mode==='adventure-final'?packQuests.filter(q=>q.legacyIndex!==null).at(-1).legacyIndex:38;
@@ -49,6 +52,8 @@ export async function verifyVictoryChallenge({send,evaluate},url){
    // #1402: never shown on this device; the friends run comes back after a first visit.
    localStorage.removeItem('lumenQalumenFriendsShareV1');
    ${friends?`localStorage.setItem('lumenQalumenFriendsShareV1',JSON.stringify({v:1,firstSession:'an-earlier-visit',shownAt:null,shownSession:null}));`:''}
+   localStorage.removeItem('lumenQalumenStoreReviewV1');
+   ${rating?`localStorage.setItem('lumenQalumenStoreReviewV1',JSON.stringify({v:1,quests:4,sessions:1,lastSession:'an-earlier-visit',lastAttempt:'earlier',askedAt:null}));`:''}
    for(const k of ['lumenQaTutorialSeen','lumenQaTutorialCompletedV1','lumenSkyTourSeen'])localStorage.setItem(k,'1');
    window.__challengeCalls=[];
    window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:null}}),onAuthStateChange(){}},rpc:async(name,args)=>{
@@ -59,7 +64,7 @@ export async function verifyVictoryChallenge({send,evaluate},url){
   await navigateAndWait({send,evaluate},'Page.navigate',{url:String(url)});await send('Page.removeScriptToEvaluateOnNewDocument',{identifier:fixture.identifier});
   if(stable||closing){const quest=stable??closing;assert.equal(await openV2Quest(evaluate,{constellationId:quest.constellationId,questId:quest.id}),'ok')}else await evaluate(`lumenDiagnostics.setupQuest(${questIndex})`);await acknowledgeLearningMilestones(evaluate);
   await evaluate(`document.getElementById('attemptMask').click()`);
-  if(mode==='assisted'||friends)await evaluate(`document.getElementById('hint').click()`);
+  if(mode==='assisted'||friends||rating)await evaluate(`document.getElementById('hint').click()`);
   await evaluate(`(()=>{const s=lumenDiagnostics.snapshot();lumenDiagnostics.setBoard(s.puz.sol.map(c=>Array.from({length:s.n},(_,i)=>i===c?2:0)))})()`);
   for(let i=0;i<100;i++){if(await evaluate(`!document.getElementById('skyReveal').hidden`))break;await new Promise(r=>setTimeout(r,100));}
   await revealVictoryResults(evaluate);
@@ -70,6 +75,27 @@ export async function verifyVictoryChallenge({send,evaluate},url){
   for(let i=0;i<60;i++){if(await evaluate(`!document.getElementById('challengeInvite').hidden`))break;await new Promise(r=>setTimeout(r,50));}
   const invite=await evaluate(`(()=>{const d=document.getElementById('challengeInvite');return {shown:!d.hidden,title:document.getElementById('challengeInviteTitle').textContent,copy:document.getElementById('challengeInviteCopy').textContent,accept:document.getElementById('challengeInviteAccept').textContent,decline:document.getElementById('challengeInviteDecline').textContent,focus:document.activeElement?.id,over:document.elementFromPoint(innerWidth/2,innerHeight/2)?.closest('#challengeInvite')!==null,celebration:document.getElementById('skyReveal').dataset.victoryPhase}})()`);
   assert.equal(invite.shown,invited,mode+': '+JSON.stringify(invite));
+  if(rating){
+   // Still on the result screen, without ever opening Mon ciel.
+   for(let i=0;i<100;i++){if(await evaluate(`!document.getElementById('playRating').hidden`))break;await new Promise(r=>setTimeout(r,50));}
+   const prompt=await evaluate(`(()=>{const d=document.getElementById('playRating'),r=d.querySelector('.install-card').getBoundingClientRect();return {shown:!d.hidden,title:document.getElementById('playRatingTitle').textContent,accept:document.getElementById('playRatingAccept').textContent,focus:document.activeElement?.id,over:!!document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)?.closest('#playRating'),inside:r.top>=0&&r.bottom<=innerHeight,result:!document.getElementById('skyReveal').hidden,map:document.getElementById('mapModal').hidden}})()`);
+   assert.deepEqual(prompt,{shown:true,title:'Lumen existe aussi en application',accept:'Voir sur Google Play',focus:'playRatingAccept',over:true,inside:true,result:true,map:true});
+   if(process.env.LUMEN_SHOT){const {data}=await send('Page.captureScreenshot',{format:'png'});(await import('node:fs')).writeFileSync(process.env.LUMEN_SHOT+'-window.png',Buffer.from(data,'base64'))}
+   await evaluate(`window.open=(...args)=>{window.__opened=args;return null}`);
+   await evaluate(`document.getElementById('playRatingAccept').click()`);
+   assert.deepEqual(await evaluate(`[window.__opened[0],document.getElementById('playRating').hidden,document.getElementById('skyReveal').hidden]`),['https://play.google.com/store/apps/details?id=com.nopuna.lumen',true,false]);
+   const kept=await evaluate(`JSON.parse(localStorage.getItem('lumenQalumenStoreReviewV1'))`);
+   assert.ok(Number.isFinite(kept.webAskedAt)&&kept.askedAt===null,'the native card keeps its own date');
+   // Aide: the link and the choice not to be asked again.
+   await evaluate(`document.getElementById('rulesModal').hidden=false`);
+   const help=await evaluate(`(()=>{const c=document.querySelector('#rulesModal .help-card'),b=document.getElementById('helpRate');b.scrollIntoView();const box=c.scrollHeight-c.clientHeight;b.hidden=true;const without=c.scrollHeight-c.clientHeight;b.hidden=false;document.getElementById('helpRateMute').click();return {text:document.getElementById('helpRatePlay').textContent,height:b.offsetHeight,overflow:box,without,muted:JSON.parse(localStorage.getItem('lumenQalumenStoreReviewV1')).optOut}})()`);
+   assert.equal(help.text,'Lumen sur Google Play');assert.equal(help.muted,true);assert.ok(help.height<=48,'one line, no extra scrolling');
+   if(process.env.LUMEN_SHOT){const {data}=await send('Page.captureScreenshot',{format:'png'});(await import('node:fs')).writeFileSync(process.env.LUMEN_SHOT+'-help.png',Buffer.from(data,'base64'));console.log(JSON.stringify(help))}
+   await evaluate(`document.getElementById('rulesModal').hidden=true;localStorage.removeItem('lumenQalumenStoreReviewV1')`);
+   await send('Emulation.setUserAgentOverride',{userAgent:agent});
+   results.push({width,mode,playRating:'opened',simulatedRpc:true});
+   continue;
+  }
   if(friends){
    // #1402: no « Défier un ami » moment on this victory: the friends window, once the
    // celebration is over, on top of the result screen.

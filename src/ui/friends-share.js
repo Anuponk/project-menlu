@@ -100,13 +100,13 @@ export function friendsShareDue({ memory, completedConstellations = 0, others = 
   });
 }
 
-// The window. `show()` returns false when it is already open or missing. « Partager Lumen »
+// The window (`id`: #1496 reuses it for the Google Play invitation). `show()` returns false when it is already open or missing. « Partager Lumen »
 // calls `onShare` inside the tap (the native sheet needs it); « Pas maintenant », Escape or a
 // tap outside the card call `onDecline`.
-export function createFriendsSharePrompt({ document, onShare = () => {}, onDecline = () => {} }) {
-  const root = document.getElementById('friendsShare');
-  const share = document.getElementById('friendsShareAccept');
-  const later = document.getElementById('friendsShareDecline');
+export function createFriendsSharePrompt({ document, id = 'friendsShare', onShare = () => {}, onDecline = () => {} }) {
+  const root = document.getElementById(id);
+  const share = document.getElementById(id + 'Accept');
+  const later = document.getElementById(id + 'Decline');
   const open = () => !!root && !root.hidden;
   function close() {
     if (root) root.hidden = true;

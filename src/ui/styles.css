@@ -324,6 +324,7 @@ button{background:#121a29;color:#dcecff;border:1px solid #2b3b55;border-radius:1
 /* Issue #27 — play-first viewport and unified Lumen assistance */
 .hint-guided-close{width:30px!important;height:30px;padding:0!important;border-radius:50%;font-size:20px;line-height:1;background:transparent!important;color:#5b3b00!important;border-color:rgba(91,59,0,.3)!important}
 .hint-guided-card{border-color:#f2b84b}
+.help-rate{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 8px;margin-top:6px}.help-rate[hidden]{display:none}.help-rate a,.help-rate label{min-height:44px;display:inline-flex;align-items:center;gap:5px;color:#9fdcff;font-size:13px}.help-rate input{margin:0}
 .help-card h3{margin:16px 0 6px;color:#eafaff;font-size:15px}
 .help-card{max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);overflow-y:auto;overscroll-behavior:contain}
 .help-card .shard-rules-head{position:sticky;top:-20px;background:#08131f;z-index:1}

@@ -3331,5 +3331,7 @@ that the request is made only in the Android app, from the native code that has
 at least two sessions. It also checks that nothing is asked over a window or at
 launch, at most one request every 90 days (counted before opening), one count per
 attempt, that a damaged or unwritable record asks nothing, and that the native
-activity is wired. The real card stays a device check
+activity is wired. #1496: the Android browser window, its own 90 days, `appSeen`, the
+opt-out and the start from the result screen; `victory-challenge-browser.mjs` (mode
+`play-rating`) plays it on the real screen. The real card stays a device check
 ([android/PLAY.md](../android/PLAY.md#noter-lumen-sur-google-play-1369)).

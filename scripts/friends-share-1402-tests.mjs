@@ -231,7 +231,7 @@ test('#1402 game wiring: noted at the victory, shown after the celebration, neve
     "getElementById('lumenShareDialog')?.open",
     'completedConstellations:completedConstellationCount()',
     'challengeInviteMemory.read().at',
-    'storeReviewAskedAt(localStorage)',
+    'storeReviewAskedAt(localStorage,qaKey(STORE_REVIEW_KEY))',
   ])
     assert.ok(show.includes(guard), guard);
   // Counted before it opens.
@@ -242,8 +242,8 @@ test('#1402 game wiring: noted at the victory, shown after the celebration, neve
   assert.match(source, /onShare:\(\)=>\{void trackInviteClick\(\);void lumenShare\.invite\(document\.getElementById\('skyRevealNext'\),\{page:friendsPageFor\}\)\}/);
   // Neither the challenge invitation, the review card nor the push offer follows it.
   assert.match(source, /challengeInviteBlocked\(\)\|\|friendsShareMemory\.shownThisSession\(\)\|\|!challengeInviteMemory\.due\(\)/);
-  assert.match(source, /safe:\(\)=>!qaActive&&!socialChallenge&&!learningReplayActive\(\)&&!friendsShareMemory\.shownThisSession\(\)&&skyFree\(\)/);
-  assert.match(source, /function maybeOfferPush\(\)\{if\(challengeInvite\.open\(\)\)return;if\(friendsShare\.open\(\)\)return;/);
+  assert.match(source, /safe:\(\)=>!socialChallenge&&!learningReplayActive\(\)&&!friendsShareMemory\.shownThisSession\(\)&&!challengeInviteShown&&/);
+  assert.match(source, /function maybeOfferPush\(\)\{if\(challengeInvite\.open\(\)\)return;if\(friendsShare\.open\(\)\|\|playRating\.open\(\)\)return;/);
   // Leaving the result, or a new grid, forgets it.
   assert.match(source, /function closeUnifiedSkyReveal\(\)\{\n clearWinStar\(\);clearChallengeInvite\(\);clearFriendsShare\(\);/);
   assert.match(source, /function init\(playReviewQuestId=null\)\{clearChallengeInvite\(\);clearFriendsShare\(\);/);

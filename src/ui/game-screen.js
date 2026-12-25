@@ -42,7 +42,7 @@ import {addDays,createDailyClient,dailyBounds,dailyQuest,parisDay} from '../camp
 import {dailyErrorMessage,formatDailyDate,formatRemaining,renderDailyBoard,renderDailyWeek,formatWeekRange} from './daily-view.js';
 import {summarizeWeek,weekMonday,weekNavigation} from '../campaign/daily-week.js';
 import {setupDailyRecaps} from './daily-recaps.js';
-import {createStoreReview,storeReviewAskedAt} from './store-review.js';
+import {createStoreReview,storeReviewAskedAt,STORE_REVIEW_KEY} from './store-review.js';
 import {createFriendsShareMemory,createFriendsSharePrompt,friendsShareDue,FRIENDS_SHARE_KEY,FRIENDS_SHARE_SESSION_KEY} from './friends-share.js';
 import {setupDailyMorning} from './daily-morning.js';
 import {createDailyPopups,createRetryDelays,watchDialogs,withTimeout,DAILY_READ_TIMEOUT_MS,DISCOVERY_RETRY_MS} from './daily-popups.js';
@@ -1665,7 +1665,7 @@ function maybeInviteAfterVictory(next){
 // invitation of the same victory, at most once every seven days (kept on the device).
 const CHALLENGE_INVITE_DELAY_MS=600;
 const challengeInviteMemory=createChallengeInviteMemory({storage:localStorage,key:qaKey(CHALLENGE_INVITE_KEY)});
-let challengeInvitePending=null,challengeInviteTimer=null;
+let challengeInvitePending=null,challengeInviteTimer=null,challengeInviteShown=false;
 function completedConstellationCount(){
  let count=0;
  for(const entry of CONTENT_CONSTELLATIONS){const group=canonicalConstellationQuests(entry.id);if(group.length&&group.every(q=>questIsCompleted(lumenProgress,q.id)))count++}
@@ -1696,7 +1696,7 @@ function maybeShowChallengeInvite(){
  // The account invitation of this victory (shown when leaving the result) comes first.
  if(guestInviteMoment&&guestInviteEligible()&&invitePacing.due())return false;
  if(challengeInviteBlocked()||friendsShareMemory.shownThisSession()||!challengeInviteMemory.due()||!challengeInvite.show())return false;
- challengeInviteMemory.mark(pending.moment,pending.questId);
+ challengeInviteShown=true;challengeInviteMemory.mark(pending.moment,pending.questId);
  return true;
 }
 function clearChallengeInvite(){challengeInvitePending=null;clearTimeout(challengeInviteTimer);challengeInvite.close()}
@@ -1734,18 +1734,23 @@ function maybeShowFriendsShare(){
  if(guestInviteMoment&&guestInviteEligible()&&invitePacing.due())return false;
  if(challengeInvite.open()||challengeInviteBlocked()||document.getElementById('lumenShareDialog')?.open)return false;
  if(!friendsShareDue({memory:friendsShareMemory,completedConstellations:completedConstellationCount(),
-  others:[challengeInviteMemory.read().at,storeReviewAskedAt(localStorage)],now:Date.now()}))return false;
+  others:[challengeInviteMemory.read().at,storeReviewAskedAt(localStorage,qaKey(STORE_REVIEW_KEY))],now:Date.now()}))return false;
  // Counted before it opens: whatever happens next, never a second automatic display.
  if(!friendsShareMemory.mark())return false;
  return friendsShare.show();
 }
-function clearFriendsShare(){friendsSharePending=null;clearTimeout(friendsShareTimer);friendsShare.close()}
+function clearFriendsShare(){friendsSharePending=null;clearTimeout(friendsShareTimer);friendsShare.close();playRating.close()}
 // « Partager Lumen » opens the native sheet inside the tap (French: the page with a playable
 // grid; EN/ES: their discovery page), or the existing dialog with « Copier le lien ».
 const friendsShare=createFriendsSharePrompt({document,
  onShare:()=>{void trackInviteClick();void lumenShare.invite(document.getElementById('skyRevealNext'),{page:friendsPageFor})},
  onDecline:()=>document.getElementById('skyRevealNext')?.focus?.({preventScroll:true})});
+// #1496: on Android outside the application, « noter » starts with installing it from Play.
+const playRating=createFriendsSharePrompt({document,id:'playRating',onShare:()=>{window.open(PLAY_STORE_URL,'_blank','noopener')},
+ onDecline:()=>{if(document.getElementById('skyReveal')?.hidden===false)document.getElementById('skyRevealNext')?.focus?.({preventScroll:true})}});
 document.getElementById('skyReveal')?.addEventListener('lumen:celebration-end',()=>{
+ // #1369: the review request starts here, « Quête suivante » never opens Mon ciel.
+ victoryCelebrationOver=true;storeReview?.check();
  clearTimeout(friendsShareTimer);
  // « Défier un ami » keeps its moments: the friends window waits for another victory.
  if(friendsSharePending&&!challengeInvitePending)friendsShareTimer=setTimeout(maybeShowFriendsShare,FRIENDS_SHARE_DELAY_MS);
@@ -2975,7 +2980,7 @@ async function enableLumenPush(){
  }catch(e){console.warn("LUMEN push subscribe",e);localStorage.removeItem("lumenPushChoice");showRewardToast(t('push.enableFailed'))}
 }
 async function markLumenSeen(){if(localStorage.getItem("lumenPushChoice")!=="enabled")return;const sub=await currentPushSubscription();if(sub){await pushApi("subscribe",{subscription:sub.toJSON(),social_enabled:true});pushApi("seen",{endpoint:sub.endpoint})}}
-function maybeOfferPush(){if(challengeInvite.open())return;if(friendsShare.open())return;if(solvedCount()<3||localStorage.getItem("lumenPushChoice"))return;if(!("Notification"in window)||Notification.permission==="denied")return;document.getElementById("pushOptin").hidden=false}
+function maybeOfferPush(){if(challengeInvite.open())return;if(friendsShare.open()||playRating.open())return;if(solvedCount()<3||localStorage.getItem("lumenPushChoice"))return;if(!("Notification"in window)||Notification.permission==="denied")return;document.getElementById("pushOptin").hidden=false}
 async function disableLumenPush(){const sub=await currentPushSubscription();if(sub){await pushApi("unsubscribe",{endpoint:sub.endpoint});await sub.unsubscribe()}localStorage.setItem("lumenPushChoice","off");}
 
 
@@ -3218,8 +3223,8 @@ async function retryGuestClaims(){
 }
 // #1323: one scheduler for the daily pop-ups (daily-popups.js). The morning recap (V2)
 // goes first; the recap or Monday closure follows once it is settled or closed.
-let dailyPopups=null,storeReview=null;
-// #1369: the Play review request waits for the same free Mon ciel, after the daily pop-ups.
+let dailyPopups=null,storeReview=null,victoryCelebrationOver=false;
+// #1369: the Play review request also waits for the same free Mon ciel, after the daily pop-ups.
 const checkDailyPopups=()=>{void dailyPopups?.check();storeReview?.check()};
 let dailyBannerTimer=null,dailyEntryRequest=0,dailyEntryTimer=null;
 // Measurement reuses the existing app_opened envelope (no new event name, no
@@ -7466,7 +7471,7 @@ const chapterCelebration=createChapterCelebration({document,sounds:{opening:chap
 // and never blocking. Each of the three answers pauses it for three days: on the server
 // for the account, and on this device in case the answer did not reach the server.
 const playInvitation=createPlayInvitation({document});
-let playInvitationPending=false;
+let playInvitationPending=false,playInvitationShown=false;
 const playInvitationOnline=()=>!networkUnavailable&&navigator.onLine!==false;
 async function maybeShowPlayInvitation(){
  const owner=lumenUser?.id,client=lumenSupabase,map=document.getElementById('mapModal');
@@ -7481,7 +7486,7 @@ async function maybeShowPlayInvitation(){
  const report=(name,action,extra={})=>{reportPlayInvitationEvent(client,action);trackLumenEvent(name,null,{surface:'play_invitation',...extra})};
  // A tap is an answer, not a proof: whatever the link then does, the pause starts.
  const answer=(name,action,extra)=>{markPlayInvitationAnswered({owner,since,localStorage});report(name,action,extra)};
- report('pwa_install_offer','shown');
+ playInvitationShown=true;report('pwa_install_offer','shown');
  playInvitation.show({
   labels:{title:t('playInvite.title'),copy:t('playInvite.copy'),install:t('playInvite.install'),open:t('playInvite.open'),stay:t('playInvite.stay')},
   onInstall:()=>answer('pwa_install_choice','install',{choice:'install'}),
@@ -8009,7 +8014,8 @@ function showSkyReveal(beforeEarned=null,checkpoint=null,canonical=null){
  if(upgrading)victoryCelebration.amplify(celebrationLevel(victoryFacts).level);
  else if(isNormalVictory||constellationCompleted)victoryCelebration.start(celebrationLevel(victoryFacts));
  // #1369: one more finished quest for the Play review rule (once per attempt).
- if(isNormalVictory&&!upgrading&&!qaActive)storeReview?.questCompleted(attemptEngine.snapshot()?.attemptId);
+ victoryCelebrationOver=false;
+ if(isNormalVictory&&!upgrading)storeReview?.questCompleted(attemptEngine.snapshot()?.attemptId);
  if(isNormalVictory&&syncPending)victoryPresentation.start(()=>{});
  else if(isNormalVictory){
   const wonQuest=activeQuest().id,wonOwner=lumenUser?.id,wonClient=lumenSupabase,wonAttempt=attemptEngine.snapshot()?.attemptId;
@@ -8018,7 +8024,7 @@ function showSkyReveal(beforeEarned=null,checkpoint=null,canonical=null){
  }
 }
 function closeUnifiedSkyReveal(){
- clearWinStar();clearChallengeInvite();clearFriendsShare();
+ clearWinStar();clearChallengeInvite();clearFriendsShare();victoryCelebrationOver=false;
  victoryPresentation.clear();
  victoryCelebration.clear();victoryFacts=null;
  celestialCelebration.clear();
@@ -8733,15 +8739,17 @@ window.addEventListener('online',()=>{if(!networkUnavailable)return;clearTimeout
 // interrupted by a pop-up over Mon ciel and no longer holds it back. A running one does.
 const dailyPopupSafe=()=>!qaActive&&cloudProfileReady&&!authSessionPending&&!socialChallenge&&skyFree();
 // Mon ciel shown, free and idle: nothing over it, no quest running, page visible, online.
-const skyFree=()=>document.visibilityState==='visible'&&navigator.onLine!==false&&
-  document.getElementById('mapModal')?.hidden===false&&
+const skyFree=()=>document.getElementById('mapModal')?.hidden===false&&
   !(v2Shell.active()?['RUNNING']:['RUNNING','PAUSED']).includes(attemptEngine.snapshot()?.state)&&
   // #1101: #successOverlay is shown by its class, never by [hidden]: judge it as
   // the V2 shell does, otherwise no recap or closure could ever appear.
   // #1323: a dialog that is not displayed does not count either. The bonus-quest
   // prompt (#questStart) waits under Mon ciel without [hidden], masked by the V2
   // style: while such a quest waited, no daily pop-up could open.
-  ![...document.querySelectorAll('[role="dialog"]:not([hidden]),[role="alertdialog"]:not([hidden])')].some(node=>node.id!=='mapModal'&&isV2Visible(node)&&node.getClientRects().length>0);
+  freeUnder(['mapModal']);
+// Page visible, online, and no dialog other than the given screens.
+const freeUnder=screens=>document.visibilityState==='visible'&&navigator.onLine!==false&&
+  ![...document.querySelectorAll('[role="dialog"]:not([hidden]),[role="alertdialog"]:not([hidden])')].some(node=>!screens.includes(node.id)&&isV2Visible(node)&&node.getClientRects().length>0);
 const playDailyFromPopup=()=>{trackDaily('chip_opened');if(v2PlayHomeState().daily?.state==='done')void showDailyResultReadOnly();else handOffDaily()};
 // V2 morning recap: yesterday's result and podium, the reminder band, then « Jouer ».
 // It opens before the Monday closure, which follows once it is closed.
@@ -8769,10 +8777,28 @@ observeForV2Hints(document.getElementById('v2PlayHome'),{attributes:true,attribu
 dailyPopups=createDailyPopups({fresh:dailyTodayFresh,ready:()=>!!lumenUser&&dailyPopupSafe(),
  refresh:refreshDailyDiscoveryIfVisible,morning:dailyMorning,recaps:dailyRecaps});
 // #1369: Google Play's own review card, in the Android app only (store-review.js).
-storeReview=createStoreReview({storage:localStorage,session:sessionStorage,where:()=>pushContext(window),nativeVersion:LUMEN_NATIVE_VERSION,
- safe:()=>!qaActive&&!socialChallenge&&!learningReplayActive()&&!friendsShareMemory.shownThisSession()&&skyFree(),openUrl:url=>{window.location.href=url}});
+// #1496: outside it, the window that leads to Google Play. QA never opens the native card.
+const reviewPlace=()=>{const place=pushContext(window);return qaActive&&place==='android-app'?null:place};
+// The result screen, celebration over and result confirmed, with nothing else to say.
+const resultFree=()=>victoryCelebrationOver&&celebrated&&freeUnder(['skyReveal','successOverlay'])&&
+ (host=>!host.hidden&&!host.dataset.sync&&!host.classList.contains('mastery-prelude-playing'))(document.getElementById('skyReveal'))&&
+ !(guestInviteMoment&&guestInviteEligible()&&invitePacing.due());
+storeReview=createStoreReview({storage:localStorage,session:sessionStorage,key:qaKey(STORE_REVIEW_KEY),where:reviewPlace,nativeVersion:LUMEN_NATIVE_VERSION,
+ safe:()=>!socialChallenge&&!learningReplayActive()&&!friendsShareMemory.shownThisSession()&&!challengeInviteShown&&!playInvitationShown&&(skyFree()||resultFree()),
+ openUrl:url=>{window.location.href=url},invite:()=>playRating.show()});
+// Aide: a plain link to the Play listing (Google asks not to open its card from a button)
+// and the choice not to be asked again. Android only.
+{
+ const box=document.getElementById('helpRate'),link=document.getElementById('helpRatePlay'),mute=document.getElementById('helpRateMute');
+ const place=pushContext(window);
+ if(box&&link&&mute&&['android-app','android-browser'].includes(place)){
+  link.href=PLAY_STORE_URL;link.dataset.gameText=place==='android-app'?'playRating.help':'playRating.helpWeb';link.textContent=t(link.dataset.gameText);
+  mute.checked=storeReview.optedOut();mute.onchange=()=>{if(!storeReview.setOptOut(mute.checked))mute.checked=storeReview.optedOut()};
+  box.hidden=false;
+ }
+}
 new MutationObserver(checkDailyPopups).observe(document.getElementById('mapModal'),{attributes:true,attributeFilter:['hidden']});
-watchDialogs({document,notify:()=>{if(document.getElementById('mapModal')?.hidden===false)checkDailyPopups()}});
+watchDialogs({document,notify:()=>{if(document.getElementById('mapModal')?.hidden===false)checkDailyPopups();else storeReview?.check()}});
 document.addEventListener('lumen:profile-ready',checkDailyPopups);
 // #1194: the invitation needs a verified profile; Mon ciel may have opened before it.
 document.addEventListener('lumen:profile-ready',()=>{reportPlayNativeSession();void maybeShowPlayInvitation()});
