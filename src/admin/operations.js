@@ -2,7 +2,7 @@
 // builders: every value comes from a timestamped reading (typed by an operator,
 // taken by the database from its own sizes, or sent daily by a repository
 // workflow that proves its identity), the bounded cockpit
-// RPCs or the public build-info.json. No provider, log or GitHub call.
+// RPCs or the public build-info.json and release-status.json. No provider, log or GitHub call.
 import { capacityNames, capacityStatus, fresh, number, percent } from './data.js';
 import { button, link, note, panel, row, stamp, stateBadge, table, text } from './presentation.js';
 
@@ -302,7 +302,62 @@ export function shaVerification(build, proof) {
   return { color: 'green', label: 'Concordant · SHA Web = build GitHub réussi', web, built };
 }
 
-export function releaseModel({ build, releases } = {}) {
+// #1498: the daily publication window, as the o2switch cron last described it. Merged,
+// deployed (verified SHA) and tested stay three facts: this only knows the first two.
+const DAILY_STALE_MS = 45 * 60 * 1000;
+const dailyModes = {
+  daily: 'Active · une publication par jour',
+  simulation: 'Simulation · rien n’est publié par la fenêtre',
+  stopped: 'Arrêt d’urgence · aucune publication automatique',
+};
+const dailyGates = {
+  deployed: 'Déjà en ligne',
+  passed: 'Verts · prêt pour la prochaine fenêtre',
+  pending: 'En cours',
+  failed: 'En échec · la version en place sera conservée',
+  unreadable: 'Illisibles pour le moment',
+};
+const dailyResults = {
+  published: 'Publié et SHA public vérifié',
+  unchanged: 'Rien à publier',
+  gates_failed: 'Reporté · contrôle en échec',
+  publish_failed: 'Échec · version précédente restaurée',
+  postponed: 'Reporté · contrôles non terminés à temps',
+  missed: 'Fenêtre manquée · cron absent',
+  stopped: 'Arrêt d’urgence',
+};
+const own = (map, key) => (Object.hasOwn(map, key ?? '') ? map[key] : null);
+
+export function dailyReleaseModel(status, now = Date.now()) {
+  if (!status || status.v !== 1) return null;
+  const read = Date.parse(status.checkedAt);
+  const title = (value) => {
+    const all = [...String(value ?? '').matchAll(/#(\d{1,6})\b/g)].map((m) => Number(m[1]));
+    const pr = /\(#(\d{1,6})\)\s*$/.exec(String(value ?? ''));
+    const pull = pr ? Number(pr[1]) : null;
+    return { title: String(value ?? ''), pull, issues: [...new Set(all.filter((n) => n !== pull))] };
+  };
+  const candidate = status.candidate ?? {};
+  const last = status.last ?? null;
+  return {
+    mode: own(dailyModes, status.mode) ? status.mode : null,
+    readAt: Number.isFinite(read) ? status.checkedAt : null,
+    stale: !Number.isFinite(read) || now - read > DAILY_STALE_MS,
+    next: status.window?.next ?? null,
+    production: { sha: validSha(status.production?.sha), at: status.production?.at ?? null },
+    candidate: {
+      sha: validSha(candidate.sha),
+      gates: own(dailyGates, candidate.gates) ? candidate.gates : null,
+      count: Number.isSafeInteger(candidate.count) && candidate.count >= 0 ? candidate.count : 0,
+      changes: (Array.isArray(candidate.changes) ? candidate.changes : [])
+        .slice(0, 50)
+        .map((c) => ({ sha: validSha(c?.sha), ...title(c?.title) })),
+    },
+    last: last && own(dailyResults, last.result) ? { ...last, sha: validSha(last.sha) } : null,
+  };
+}
+
+export function releaseModel({ build, releases, daily } = {}) {
   const proofs = Array.isArray(releases?.proofs) ? releases.proofs : [];
   const githubBuild = proofs.find((p) => p.kind === 'github_build' && p.channel === 'main') ?? null;
   const native = Array.isArray(releases?.native) ? releases.native : null;
@@ -316,14 +371,29 @@ export function releaseModel({ build, releases } = {}) {
     const p = proofs.find((x) => x.kind === 'play_track' && x.channel === channel) ?? null;
     return { channel, label, proof: p, observed: p ? adoption(p.version_code) : null };
   });
+  const window = dailyReleaseModel(daily);
+  let verification = shaVerification(build, githubBuild);
+  // Between two windows the build of main is ahead of the public version: expected.
+  if (
+    verification.color === 'orange' &&
+    window?.mode === 'daily' &&
+    window.production.sha === verification.web &&
+    window.candidate.count > 0
+  )
+    verification = {
+      ...verification,
+      color: 'gray',
+      label: 'En attente · des changements fusionnés partiront à la prochaine fenêtre',
+    };
   return {
     available: Boolean(releases),
+    daily: window,
     web: {
       version: typeof build?.version === 'string' ? build.version : null,
       sha: validSha(build?.sha),
     },
     githubBuild,
-    verification: shaVerification(build, githubBuild),
+    verification,
     tracks,
     native,
     nativeFrom: releases?.nativeFrom ?? null,
@@ -332,6 +402,76 @@ export function releaseModel({ build, releases } = {}) {
 }
 
 const short = (sha) => (sha ? sha.slice(0, 12) : '—');
+
+function dailyPanel(d) {
+  if (!d)
+    return panel(
+      'Publication web quotidienne',
+      'Fenêtre de 05h05, heure de Paris',
+      note('Aucun relevé du serveur : le cron o2switch n’a pas encore écrit release-status.json.'),
+    );
+  const c = d.candidate;
+  const waiting = c.sha && c.sha !== d.production.sha;
+  const facts = table(
+    ['Étape', 'État', 'Date', 'Révision'],
+    [
+      row(
+        'En ligne',
+        d.production.sha ? 'Déployé' : 'Inconnu',
+        stamp(d.production.at),
+        short(d.production.sha),
+      ),
+      row(
+        'Fusionné, en attente',
+        waiting ? (dailyGates[c.gates] ?? 'Contrôles non lus') : c.sha ? 'Rien' : 'Inconnu',
+        '—',
+        waiting ? short(c.sha) : '—',
+      ),
+      row('Prochaine fenêtre', dailyModes[d.mode] ?? 'Mode inconnu', stamp(d.next), '—'),
+      row(
+        'Dernière fenêtre',
+        d.last ? dailyResults[d.last.result] + (d.last.simulated ? ' (simulation)' : '') : 'Aucune',
+        stamp(d.last?.at),
+        short(d.last?.sha),
+      ),
+    ],
+  );
+  const included = c.changes.length
+    ? '<h3>Inclus dans la prochaine publication · ' +
+      c.count +
+      '</h3><ul>' +
+      c.changes
+        .map(
+          (change) =>
+            '<li>' +
+            text(change.title) +
+            ' ' +
+            (change.pull ? link('PR #' + change.pull, REPOSITORY + '/pull/' + change.pull) : '') +
+            change.issues
+              .map((n) => ' ' + link('Ticket #' + n, REPOSITORY + '/issues/' + n))
+              .join('') +
+            '</li>',
+        )
+        .join('') +
+      '</ul>'
+    : '';
+  const failing = ['gates_failed', 'publish_failed', 'postponed', 'missed'].includes(d.last?.result);
+  const badge = d.stale
+    ? stateBadge('red', 'Cron silencieux · dernier passage ' + stamp(d.readAt))
+    : d.mode === 'stopped'
+      ? stateBadge('red', dailyModes.stopped)
+      : failing && !d.last.simulated
+        ? stateBadge('orange', dailyResults[d.last.result])
+        : stateBadge(d.mode === 'daily' ? 'green' : 'gray', dailyModes[d.mode] ?? 'Mode inconnu');
+  return panel(
+    'Publication web quotidienne',
+    'Fenêtre de 05h05 à 06h30, heure de Paris · relevé du serveur ' + stamp(d.readAt),
+    badge +
+      facts +
+      included +
+      note('En ligne ne veut pas dire testé : les tickets restent à recetter et ne se ferment jamais seuls.'),
+  );
+}
 
 export function renderReleases(data) {
   const m = releaseModel(data);
@@ -397,6 +537,7 @@ export function renderReleases(data) {
           m.native.map((n) => row(n.version, Number(n.accounts), n.lastDay)),
         );
   return (
+    dailyPanel(m.daily) +
     panel(
       'Publication et CI',
       'Build GitHub, SHA Web public et vérification à la publication',

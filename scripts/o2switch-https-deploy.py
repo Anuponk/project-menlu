@@ -31,22 +31,22 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         return None  # Never forward authentication to another URL/host.
 
 
-# The receiver (o2switch-deploy-hook.php) never answers 403, so a 403 can only come
-# from the hosting layer in front of PHP (19/12/2026: one runner got 403 between
-# TigerProtect 503 pages). It is retried from a fresh runner, like a TigerProtect page.
-HOSTING_ONLY_STATUS = 403
+# The receiver (o2switch-deploy-hook.php) never answers these, so they can only come from
+# the hosting layer in front of PHP (403 on 19/12/2026 between TigerProtect 503 pages,
+# 453 on 24/12/2026, #1493). They are retried from a fresh runner, like a TigerProtect page.
+HOSTING_ONLY_STATUS = (403, 453)
 
 
 def reject_hosting_filter(status, body):
     # Hosting errors arrive before PHP. Inspect a bounded response, but expose
     # only a fixed diagnosis and a validated support correlation ID.
-    if status not in (HOSTING_ONLY_STATUS, 429, 503):
+    if status not in HOSTING_ONLY_STATUS + (429, 503):
         return
     sample = body[:16384]
     request_id = re.search(r'Request_ID\s*=\s*"([0-9a-f]{32})"', sample)
     detail = '; request ID ' + request_id[1] if request_id else ''
-    if status == HOSTING_ONLY_STATUS:
-        raise HostingFilterRejected('Hosting filter rejected HTTPS (HTTP 403' + detail
+    if status in HOSTING_ONLY_STATUS:
+        raise HostingFilterRejected('Hosting filter rejected HTTPS (HTTP ' + str(status) + detail
                                     + '); a fresh runner will retry')
     if not re.search(r'https://faq\.o2switch\.fr/[^\s"<>]*tiger-protect', sample):
         return
@@ -59,7 +59,7 @@ def fetch_json(req):
         with urllib.request.build_opener(NoRedirect).open(req, timeout=20) as response:
             return json.load(response)
     except urllib.error.HTTPError as exc:
-        if exc.code in (HOSTING_ONLY_STATUS, 429, 503):
+        if exc.code in HOSTING_ONLY_STATUS + (429, 503):
             body = exc.read(16384) if exc.fp is not None else b''
             reject_hosting_filter(exc.code, body.decode('utf-8', errors='replace'))
         if exc.code != 503:

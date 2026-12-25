@@ -705,14 +705,18 @@ async function readView(expected) {
     }
     case 'releases': {
       // One grouped read on opening: proofs, observed versions and public build.
-      const [version, releases, build] = await Promise.all([
+      const [version, releases, build, daily] = await Promise.all([
         rpc('lumen_admin_version_health', { p_days: 7 }).catch(() => null),
         rpc('lumen_admin_cockpit_releases', { p_actor: owner }).catch(() => null),
         fetch('/build-info.json', { cache: 'no-store' })
           .then((r) => (r.ok ? r.json() : null))
           .catch(() => null),
+        // #1498: written by the o2switch cron next to build-info.json.
+        fetch('/release-status.json', { cache: 'no-store' })
+          .then((r) => (r.ok ? r.json() : null))
+          .catch(() => null),
       ]);
-      return { version, releases, build };
+      return { version, releases, build, daily };
     }
     default:
       return null;

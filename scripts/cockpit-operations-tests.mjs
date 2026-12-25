@@ -9,6 +9,7 @@ import {
   costTotals,
   formatCost,
   releaseModel,
+  dailyReleaseModel,
   releasePayload,
   renderCapacity,
   renderReleases,
@@ -372,6 +373,52 @@ assert.match(offline, /SHA Web public indisponible/);
 assert.match(offline, /Source des versions déclarées indisponible/);
 assert.ok(!offline.includes('release-form'));
 assert.ok(!renderReleases({ build: { sha: '<x>' }, releases }).includes('<x>'));
+
+// #1498: the daily window: public version, waiting candidate, next window, last result.
+{
+  const now = Date.parse('2026-12-27T10:00:00Z');
+  const next = 'b'.repeat(40);
+  const daily = {
+    v: 1,
+    checkedAt: '2026-12-27T09:55:00Z',
+    mode: 'daily',
+    window: { start: '05:05', end: '06:30', timeZone: 'Europe/Paris', next: '2026-12-28T04:05:00Z' },
+    production: { sha, at: '2026-12-27T04:06:00Z' },
+    candidate: {
+      sha: next,
+      gates: 'passed',
+      count: 2,
+      changes: [
+        { sha: next, title: 'feat(#1498, #1493): <b>fenêtre</b> (#1506)' },
+        { sha: 'c'.repeat(40), title: 'fix: sans ticket' },
+      ],
+    },
+    last: { day: '2026-12-27', sha, result: 'published', at: '2026-12-27T04:06:00Z', simulated: false },
+  };
+  const d = dailyReleaseModel(daily, now);
+  assert.equal(d.stale, false);
+  assert.deepEqual([d.candidate.changes[0].pull, d.candidate.changes[0].issues], [1506, [1498, 1493]]);
+  assert.deepEqual([d.candidate.changes[1].pull, d.candidate.changes[1].issues], [null, []]);
+  assert.equal(dailyReleaseModel(daily, now + 3600e3).stale, true, 'a silent cron is visible');
+  assert.equal(dailyReleaseModel({ v: 2 }), null);
+  assert.equal(dailyReleaseModel(null), null);
+  const odd = dailyReleaseModel({ v: 1, mode: 'constructor', candidate: { sha: '<x>', gates: 'toString', count: -1, changes: 'x' }, last: { result: '?' } }, now);
+  assert.deepEqual([odd.mode, odd.candidate.sha, odd.candidate.gates, odd.candidate.count, odd.last, odd.stale], [null, null, null, 0, null, true]);
+  const fresh = { ...daily, checkedAt: new Date().toISOString() };
+  const proofs = [{ ...ok, sha: next }];
+  const waiting = renderReleases({ build: { sha }, releases: { ...releases, proofs }, daily: fresh });
+  assert.match(waiting, /Active · une publication par jour/);
+  assert.match(waiting, /prêt pour la prochaine fenêtre/);
+  assert.match(waiting, /pull\/1506/);
+  assert.match(waiting, /issues\/1498/);
+  assert.match(waiting, /&lt;b&gt;fenêtre/);
+  assert.match(waiting, /En attente · des changements fusionnés/);
+  assert.ok(!waiting.includes('Écart ·'), 'waiting for the window is not an incident');
+  // The same gap stays an incident when the server did not publish what it says.
+  assert.equal(releaseModel({ build: { sha: 'd'.repeat(40) }, releases: { ...releases, proofs }, daily: fresh }).verification.color, 'orange');
+  assert.match(renderReleases({ build: { sha }, releases, daily: { ...fresh, last: { ...daily.last, result: 'missed' } } }), /Fenêtre manquée/);
+  assert.match(renderReleases({ build: { sha }, releases }), /n’a pas encore écrit release-status/);
+}
 
 // Release form payloads.
 assert.ok(releasePayload('github_build', { status: 'success', sha: 'abc1234' }, 'a').error);

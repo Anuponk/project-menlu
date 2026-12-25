@@ -20,6 +20,11 @@ const fixture = `(() => {
     fetchCalls.push(url);
     if (url.includes('build-info.json'))
       return Promise.resolve(new Response(JSON.stringify({ version: '1.11.1+921', sha: ${JSON.stringify(sha)} })));
+    if (url.includes('release-status.json'))
+      return Promise.resolve(new Response(JSON.stringify({ v: 1, checkedAt: asOf, mode: 'daily',
+        window: { next: '2026-12-28T04:05:00Z' }, production: { sha: ${JSON.stringify(sha)}, at: asOf },
+        candidate: { sha: 'b'.repeat(40), gates: 'passed', count: 1, changes: [{ sha: 'b'.repeat(40), title: 'feat(#1498): fenêtre (#1506)' }] },
+        last: { day: '2026-12-27', sha: ${JSON.stringify(sha)}, result: 'published', at: asOf, simulated: false } })));
     return nativeFetch(input, init);
   };
   const capacity = [
@@ -193,6 +198,10 @@ try {
     'Automatique · API GitHub · contrôles de main',
     '3 contrôles de main',
     'Web servie',
+    // #1498: the daily window.
+    'Publication web quotidienne',
+    'prêt pour la prochaine fenêtre',
+    'PR #1506',
     sha,
     'Test fermé',
     'Versions Android observées',
@@ -210,9 +219,14 @@ try {
     ),
   );
   assert.deepEqual(
-    await evaluate("window.cockpitFetches.filter(u=>!u.includes('build-info.json'))"),
+    await evaluate("window.cockpitFetches.filter(u=>!/build-info|release-status/.test(u))"),
     [],
   );
+  if (process.env.LUMEN_SHOT) {
+    await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 1500, deviceScaleFactor: 1, mobile: true });
+    (await import('node:fs')).writeFileSync(process.env.LUMEN_SHOT, Buffer.from((await send('Page.captureScreenshot')).data, 'base64'));
+    await send('Emulation.clearDeviceMetricsOverride');
+  }
   await click('[data-action="release-form"][data-value="github_build"]');
   await wait("!!document.querySelector('#drawer form[data-release-form=github_build]')");
   await fill({ status: 'success', sha: 'abc1234' });

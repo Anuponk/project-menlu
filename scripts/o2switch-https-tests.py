@@ -207,15 +207,21 @@ class ClientTests(unittest.TestCase):
                 self.assertNotIn('<!--', str(caught.exception))
                 curl.assert_not_called()
 
-    def test_hosting_403_is_retried_from_a_fresh_runner(self):
+    def test_hosting_only_statuses_are_retried_from_a_fresh_runner(self):
+        # 24/12/2026 (#1493): the same with HTTP 453, which ended the publication at once.
+        for refusal in (403, 453):
+            with self.subTest(refusal=refusal):
+                self.hosting_refusal(refusal)
+
+    def hosting_refusal(self, refusal):
         # 19/12/2026: a GitHub runner got HTTP 403 on the signed trigger, after other runners
         # had TigerProtect 503 pages. The receiver never answers 403 (see the next test), so
         # it can only come from the hosting layer: same exit 75 as a TigerProtect page.
         from io import BytesIO
         env = {'DEPLOY_SHA': SHA, 'O2SWITCH_DEPLOY_WEBHOOK_SECRET': SECRET}
-        body = b'<html>403 Forbidden Request_ID = "' + b'e'*32 + b'" ' + SECRET.encode() + b'</html>'
+        body = b'<html>Forbidden Request_ID = "' + b'e'*32 + b'" ' + SECRET.encode() + b'</html>'
         for phase in ('deploy', 'status'):
-            error = urllib.error.HTTPError(client.HOOK, 403, 'Forbidden', {}, BytesIO(body))
+            error = urllib.error.HTTPError(client.HOOK, refusal, 'Forbidden', {}, BytesIO(body))
             responses = [error] if phase == 'deploy' else [BytesIO(json.dumps({'sha': SHA, 'state': 'accepted'}).encode()), error]
             with self.subTest(phase=phase), patch.dict(os.environ, env), \
                  patch.object(client.time, 'sleep'), \
@@ -225,7 +231,7 @@ class ClientTests(unittest.TestCase):
                 opener.return_value.open.side_effect = responses
                 self.assertEqual(client.main(), client.HOSTING_FILTER_EXIT)
                 curl.assert_not_called()
-                self.assertIn('HTTP 403', stderr.getvalue())
+                self.assertIn('HTTP %d' % refusal, stderr.getvalue())
                 self.assertIn('e'*32, stderr.getvalue())
                 self.assertNotIn(SECRET, stderr.getvalue())
                 self.assertNotIn('<html>', stderr.getvalue())
@@ -234,10 +240,10 @@ class ClientTests(unittest.TestCase):
              patch.object(client.urllib.request, 'build_opener') as opener, \
              patch.object(client.subprocess, 'run') as curl:
             opener.return_value.open.side_effect = client.http.client.RemoteDisconnected()
-            curl.return_value = subprocess.CompletedProcess([], 0, '<html>Forbidden ' + SECRET + '</html>\n403', '')
+            curl.return_value = subprocess.CompletedProcess([], 0, '<html>Forbidden ' + SECRET + '</html>\n%d' % refusal, '')
             self.assertEqual(client.main(), client.HOSTING_FILTER_EXIT)
         # Refusals the receiver itself gives stay final.
-        for status in (400, 401, 405, 413):
+        for status in (400, 401, 404, 405, 413, 452, 454):
             with self.subTest(status=status), patch.dict(os.environ, env), \
                  patch.object(client.time, 'sleep'), \
                  patch.object(client.urllib.request, 'build_opener') as opener, \
@@ -245,14 +251,16 @@ class ClientTests(unittest.TestCase):
                 opener.return_value.open.side_effect = urllib.error.HTTPError(client.HOOK, status, 'no', {}, None)
                 self.assertEqual(client.main(), 1)
 
-    def test_receiver_never_answers_403(self):
-        # The retry above relies on it: a 403 never comes from PHP.
+    def test_receiver_never_answers_a_hosting_only_status(self):
+        # The retry above relies on it: neither 403 nor 453 ever comes from PHP.
         import re
         hook = (SCRIPTS / 'o2switch-deploy-hook.php').read_text()
         codes = {int(code) for code in re.findall(r'reply\((\d{3})', hook)}
         self.assertTrue(codes)
-        self.assertNotIn(403, codes)
-        self.assertNotIn('http_response_code(403', hook.replace(' ', ''))
+        self.assertEqual(client.HOSTING_ONLY_STATUS, (403, 453))
+        for status in client.HOSTING_ONLY_STATUS:
+            self.assertNotIn(status, codes)
+            self.assertNotIn('http_response_code(%d' % status, hook.replace(' ', ''))
 
     def test_curl_tigerprotect_refusal_keeps_body_private(self):
         with patch.object(client.urllib.request, 'build_opener') as opener, \

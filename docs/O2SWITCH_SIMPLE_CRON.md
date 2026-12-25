@@ -2,6 +2,9 @@
 
 ## Publication après fusion
 
+> Avec la fenêtre quotidienne active, la fusion ne publie plus : voir
+> [DAILY_RELEASE_1498](DAILY_RELEASE_1498.md) (activation, arrêt, retour arrière).
+
 Le workflow `deploy-o2switch.yml` attend **Lumen quality gate**, **Cloud
 reconciliation matrix** et **Canonical ledger SQL regression** sur le SHA exact
 de `main`. Les PR ne déploient jamais. Il appelle ensuite le récepteur HTTPS
@@ -101,10 +104,10 @@ Voir la [documentation TigerProtect](https://faq.o2switch.fr/cpanel/o2switch/tig
 
 Le client reconnaît les pages TigerProtect 429/503 via une lecture bornée,
 échoue avec un diagnostic fixe et le seul identifiant de requête validé, et
-sort avec le code 75. Un **HTTP 403** sort aussi avec le code 75 : le récepteur
-PHP ne répond jamais 403 (codes 200, 202, 400, 401, 405, 413, 503, vérifiés par
-test), donc un 403 vient de la couche d'hébergement, comme le 19/12/2026 où un
-runner a reçu 403 entre deux pages TigerProtect 503 et a coupé les relances. Le filtre juge l'IP du runner : le workflow relance alors
+sort avec le code 75. Un **HTTP 403 ou 453** sort aussi avec le code 75 : le récepteur
+PHP ne répond jamais 403 ni 453 (codes 200, 202, 400, 401, 405, 413, 503, vérifiés par
+test), donc un tel refus vient de la couche d'hébergement, comme le 19/12/2026 (403 entre deux
+pages TigerProtect 503) et le 24/12/2026 (453, #1493), où les relances ont été coupées. Le filtre juge l'IP du runner : le workflow relance alors
 la publication depuis un **nouveau job** (nouveau runner), au plus deux fois,
 une minute d'intervalle (14/11/2026 : refus sur 3 des 5 derniers déploiements ;
 seule la règle « Sécurité par défaut d'o2switch » est active, sans liste
@@ -189,10 +192,10 @@ Vérifier `https://lumen.nopuna.fr/`, les badges authentifiés, la PWA et les er
 
 Lumen réutilise le transport d'alertes de Nopuna : `~/nopuna-staging/scripts/o2switch-notify.php` et la clé Brevo privée déjà configurée sous `~/nopuna-private/brevo-key`. Il n'envoie **aucun email de succès ni de rétablissement**. À la première erreur réelle il tente un email `[Lumen] Échec de déploiement`; les répétitions restent silencieuses jusqu'à la prochaine publication réussie. Une CI encore en cours (code retour 75) n'est pas considérée comme un échec. Le transport Brevo peut échouer indépendamment ; un moniteur externe serait nécessaire pour surveiller l'arrêt complet du cron.
 
-**Une seule tâche cron Lumen**, toutes les dix minutes, séparée de celle de Nopuna. Conserver la tâche existante comme secours :
+**Une seule tâche cron Lumen**, toutes les dix minutes, séparée de celle de Nopuna. Depuis #1498 elle tient la fenêtre de publication quotidienne ([DAILY_RELEASE_1498](DAILY_RELEASE_1498.md)) et n'est plus un secours :
 
 ```cron
-*/10 * * * * /bin/bash /home/yuae0754/lumen-staging/scripts/o2switch-deploy-monitor.sh >> /home/yuae0754/lumen-deploy.log 2>&1
+5-55/10 * * * * /bin/bash /home/yuae0754/lumen-staging/scripts/o2switch-deploy-monitor.sh >> /home/yuae0754/lumen-deploy.log 2>&1
 ```
 
 Le verrou `flock` empêche les exécutions concurrentes. Le log doit être redirigé dans un fichier pour éviter que cPanel n'envoie un email chaque minute. Une CI non verte ou une panne GitHub empêche le déploiement. Les sauvegardes dans `~/lumen-deploy-backups` s'accumulent et nécessitent une politique de rétention ; ne pas supprimer la dernière archive de reprise. Contrôler périodiquement les logs et le fonctionnement du cron.
@@ -213,7 +216,7 @@ Après avoir stoppé le cron, identifier l'archive souhaitée :
 ls -lt ~/lumen-deploy-backups/
 ```
 
-Inspecter l'archive et restaurer sous supervision avec `tar -xzf` dans le docroot en vérifiant que les fichiers de cette archive correspondent à une version connue. **Ne pas automatiser cette restauration à partir d'un nom d'archive non validé.**
+Inspecter l'archive et restaurer sous supervision avec `tar -xzf` dans le docroot en vérifiant que les fichiers de cette archive correspondent à une version connue. **Ne pas automatiser cette restauration à partir d'un nom d'archive non validé.** Préférer `--rollback SHA` ([DAILY_RELEASE_1498](DAILY_RELEASE_1498.md) §4), qui vérifie la version servie.
 The HTTPS worker uses a private `umask 077`. The publisher must preserve the
 release's public directory/file modes (755/644) when copying `src` and `content`;
 private secrets and logs must retain their restrictive modes. Publication
