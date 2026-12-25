@@ -783,7 +783,7 @@ counted as its account.
 
 Guest journeys (#1504, `20261226090000_guest_journeys_1504.sql`, contract
 [ANALYTICS_1504](ANALYTICS_1504.md)). The device keeps the last known state of a guest's
-journey and attempts under one key, `lumenGuestJourneyV1` (measurement only: never read by
+journey and attempts under one key, `lumenJourneyV1` (measurement only: never read by
 the game, never merged into a save, dropped at sign-in and by the audience opt-out), and
 sends it through the guest's own session with `lumen_guest_journey_sync`, idempotent by
 revision. Tables `lumen_commands.guest_journeys` and `guest_attempts`, erased with the guest

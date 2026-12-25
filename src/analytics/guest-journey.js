@@ -10,7 +10,8 @@
 // never reaches the game. The audience opt-out (#1251) erases what the device holds.
 //
 // A missing event is never an abandon: `abandoned` is only the player's confirmed choice.
-export const GUEST_JOURNEY_KEY = 'lumenGuestJourneyV1';
+// Not `lumenGuest…`: that prefix tells the first welcome that this device has already played.
+export const GUEST_JOURNEY_KEY = 'lumenJourneyV1';
 export const JOURNEY_SCREENS = Object.freeze([
   'play',
   'sky',

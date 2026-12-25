@@ -5,6 +5,7 @@ import { createGuestJourney, automatedBrowser, guestEntry, journeyErrorKind, GUE
 import { JOURNEY_SCREENS, JOURNEY_ACTIONS, JOURNEY_ERRORS } from '../src/analytics/guest-journey.js';
 import { FUNNEL_STEPS } from '../src/analytics/signup-funnel.js';
 import { JOURNEY_CAUSES, buildGuestJourneysModel, buildGuestTimeline, renderGuestJourneys } from '../src/ui/analytics-guest-journeys.js';
+import { claimFirstWelcome } from '../src/ui/first-welcome.js';
 import { createAttemptEngine } from '../src/game/attempt-engine.js';
 
 const memory = () => {
@@ -222,6 +223,14 @@ function world({ storage = memory(), clock = { at: Date.parse('2026-12-20T10:00:
   many.owner = 'guest-1';
   await many.journey.flush();
   assert.equal(many.calls[0].args.p_attempts.length, 10);
+}
+{
+  // The journal alone never makes a new device look like one that has already played: the
+  // first welcome, and the recovery offer of an installed app, still open.
+  const storage = memory();
+  storage.setItem(GUEST_JOURNEY_KEY, '{}');
+  Object.assign(storage, { length: 1, key: () => GUEST_JOURNEY_KEY });
+  assert.equal(claimFirstWelcome(storage, new URL('https://lumen.example/')), true);
 }
 {
   assert.equal(automatedBrowser({ webdriver: true }), true);

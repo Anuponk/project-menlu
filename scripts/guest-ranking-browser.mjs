@@ -333,7 +333,7 @@ try{
    await until(`window.__guestCalls.some(c=>c.name==='lumen_guest_journey_sync'&&c.args.p_attempts.some(a=>a.quest===${JSON.stringify(q7.id)}&&a.outcome==='abandoned'))`,'the confirmed abandon is noted');
    // Opposition: the device forgets, nothing more is sent.
    await evaluate(`(()=>{const i=document.getElementById('audienceMeasure');i.checked=false;i.onchange()})()`);
-   assert.equal(await evaluate(`localStorage.getItem('lumenGuestJourneyV1')`),null);
+   assert.equal(await evaluate(`localStorage.getItem('lumenJourneyV1')`),null);
    const last=(await syncs()).length;await visible('hidden');await sleep(300);
    assert.equal((await syncs()).length,last,'opted out: nothing sent');
   }

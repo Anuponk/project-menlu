@@ -52,7 +52,7 @@ interne, utilisateur anonyme d'une autre application) et `scripts/guest-ranking-
 
 ## 3. Ce que l'appareil retient
 
-Une clé locale, `lumenGuestJourneyV1`, pour un invité seulement (rien en QA, avec un compte,
+Une clé locale, `lumenJourneyV1`, pour un invité seulement (rien en QA, avec un compte,
 en rejouant l'apprentissage ou après opposition) :
 
 - **parcours** : provenance (liste fermée, jamais l'adresse), premier affichage, première
