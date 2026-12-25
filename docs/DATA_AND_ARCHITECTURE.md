@@ -3442,6 +3442,10 @@ A constellation of these chapters has a card instead of an astronomy sheet: Lati
 
 `src/ui/expansion-card-dialog.js` builds the button and the dialog (`#expansionCard`), created on the first card shown. `game-screen.js` gives it to the V2 sky as `factButton` for an entry with `expansion: true` and keeps the astronomy sheet for every other constellation; `v2-sky.js` labels the button `v2.storySheet` when it carries `data-sheet="story"`. The legend and the little story are always labelled imaginary; the « did you know? » is labelled as a true fact only when the card says so, and then names its sources by title (no outgoing link in the game). The dialog opens at once with a waiting line, is filled when the file lands, and says so when the card cannot be read (offline on a first visit); nothing is remembered of a failure.
 
+### Cards of the Imaginary Sky (#1500)
+
+The 100 constellations of Chapter II use the same card, store and dialog. Their texts live in `content/catalogue/chapter-ii-cards.<language>.json` (French, English and Spanish, about 70 KB each), edited by hand, one card per constellation in catalogue order. Eight « did you know? » are sourced facts; everything else is labelled imaginary. A file is fetched on the first card opened, never at start-up. `constellationSheetButton` in `game-screen.js` tries the story card first, then the astronomy sheet.
+
 ### Server contracts of chapters III to X (#1266)
 
 The server knows a quest through four things: its rule (`lumen_commands.quest_rules`: ordinal, stars, bonus), its place in the allowlist (`lumen.canonical_quest_allowlist`), its ranking group (`lumen_commands.ranking_groups`) and its designed ranking target (`ranking_reference_seconds`). For chapters I and II these are literal rows in the migrations (473 KB of SQL for the 1,000 quests of Chapter II), written and checked by `scripts/quest-command-fixtures.mjs`, `scripts/ranking-groups-fixtures.mjs` and `scripts/ranking-reference-fixtures.mjs`. Those three now stop at Chapter II.

@@ -209,3 +209,47 @@ test('a file is refused whole: wrong chapter, language, text, kind or an unsourc
     /expansion-cards-unsourced/,
   );
 });
+
+test('#1500 every constellation of the Imaginary Sky has its card in the three languages', async () => {
+  const read = (name) =>
+    JSON.parse(fs.readFileSync(new URL('../content/catalogue/' + name, import.meta.url), 'utf8'));
+  const constellations = read('chapter-ii-staging.json').adventures.flatMap(
+    (a) => a.constellations,
+  );
+  assert.equal(constellations.length, 100);
+  const french = new Map();
+  for (const language of ['fr', 'en', 'es']) {
+    const file = read('chapter-ii-cards.' + language + '.json');
+    const cards = expansionCardIndex(file, 2, language);
+    assert.deepEqual(
+      [...cards.keys()],
+      constellations.map((c) => c.id),
+      'catalogue order',
+    );
+    assert.equal([...cards.values()].filter((card) => card.triviaType === 'fact').length, 8);
+    for (const card of cards.values()) {
+      assert.equal(card.anecdoteType, 'fiction', card.id);
+      if (language === 'fr') french.set(card.id, card);
+      else {
+        const original = french.get(card.id);
+        assert.equal(card.latin, original.latin, card.id);
+        assert.equal(card.triviaType, original.triviaType, card.id);
+        assert.deepEqual(card.sources, original.sources, card.id);
+        for (const field of ['summary', 'legend', 'trivia', 'anecdote'])
+          assert.notEqual(card[field], original[field], card.id + ' ' + field + ' is translated');
+      }
+    }
+    if (language === 'fr')
+      assert.deepEqual(
+        file.cards.map((card) => card.name),
+        constellations.map((c) => c.name),
+      );
+    for (const constellation of constellations) {
+      const card = await expansionCards.card(constellation.id, language);
+      assert.equal(card.language, language, constellation.id);
+    }
+  }
+  assert.equal(expansionCards.written('de', 2), 'fr');
+  assert.equal(expansionCards.has('imaginary-a20-c01'), false);
+  assert.throws(() => expansionCardIndex(read('chapter-ii-cards.fr.json'), 3, 'fr'), /mismatch/);
+});

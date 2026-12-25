@@ -7689,7 +7689,8 @@ function expansionCardButton(entry){
  expansionCardMaker??=createExpansionCardDialog(document,{t,locale:()=>localePreference?.locale||'fr',displayName:item=>skyNavigation.displayName(item)});
  return expansionCardMaker(entry);
 }
-const constellationSheetButton=entry=>entry.expansion?expansionCardButton(entry):skyNavigation.createFactButton(entry);
+// #1500: the Imaginary Sky has story cards too; the real sky keeps its astronomy sheet.
+const constellationSheetButton=entry=>expansionCardButton(entry)||(entry.expansion?null:skyNavigation.createFactButton(entry));
 // #1499: the same sheet from the victory and « Ton bilan », beside the drawing. No sheet, no button.
 function attachRevealSheet(constellationId){
  const host=document.getElementById('skyRevealCanvas');host.querySelector('.reveal-sheet')?.remove();
