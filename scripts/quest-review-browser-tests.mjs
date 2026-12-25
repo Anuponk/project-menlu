@@ -306,6 +306,11 @@ window.__fixtureRankingBoard=id=>{
     await until("location.hash === '#ranked-review-edge-3'");
     await drag({ x: 5, y: Math.round(height / 2) }, 105, 0);
     assert.match(await kicker(), /QUÊTE 3/, 'A drag beginning at the browser edge cannot browse');
+    // #1499: the review opens the sheet of its constellation beside the drawing.
+    await evaluate(`document.querySelector('#skyRevealCanvas .reveal-sheet').click()`);
+    assert.equal(await evaluate(`document.getElementById('constellationFact').open&&document.getElementById('constellationFact').getBoundingClientRect().width>100`), true);
+    await evaluate(`document.querySelector('#constellationFact header button').click()`);
+    assert.match(await kicker(), /QUÊTE 3/, 'closing the sheet keeps the review');
     const replayButton = await hitPoint('#skyRevealRetry');
     await drag(replayButton, replayButton.x < width / 2 ? 105 : -105, 0);
     assert.match(await kicker(), /QUÊTE 3/, 'A button-origin drag cannot browse or start a quest');

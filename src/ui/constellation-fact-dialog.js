@@ -100,7 +100,9 @@ export function createConstellationFactDialog(
   });
 
   dialog.addEventListener('close', () => {
-    if (!map.hidden && opener) {
+    if (opener?.isConnected && opener.getClientRects().length)
+      opener.focus({ preventScroll: true });
+    else if (!map.hidden && opener) {
       const matchingButton = [...map.querySelectorAll('.constellation-fact-button')].find(
         (button) =>
           button.dataset.factId === opener.dataset.factId && button.getClientRects().length,
@@ -111,9 +113,10 @@ export function createConstellationFactDialog(
   });
 
   new MutationObserver(() => {
-    if (map.hidden && dialog.open) dialog.close();
+    if (map.hidden && dialog.open && map.contains(opener)) dialog.close();
   }).observe(map, { attributes: true, attributeFilter: ['hidden'] });
-  map.append(dialog);
+  // On the page, not in Mon ciel: the result screen opens it while the map is hidden.
+  document.body.append(dialog);
 
   return function makeButton(entry) {
     const fact = constellationFactForId(entry.id);

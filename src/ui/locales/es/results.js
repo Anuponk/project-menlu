@@ -89,6 +89,7 @@ export default Object.freeze({
   'results.bestForPuzzle': "Tus mejores resultados en esta cuadrícula",
   'results.questWaiting': "Por jugar · Esta misión te espera",
   'results.ready': "Por jugar",
+  'results.sheet': "Ficha",
   'results.starProgress': "◔ {lit} / {total} estrellas",
   'results.mySky': "✦ Mi cielo",
   'results.replay': "↻ Volver a jugar",

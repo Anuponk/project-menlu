@@ -88,6 +88,7 @@ export default Object.freeze({
   'results.bestForPuzzle': "Tes meilleurs résultats sur cette grille",
   'results.questWaiting': "À jouer · Cette quête t’attend",
   'results.ready': "À jouer",
+  'results.sheet': "Fiche",
   'results.starProgress': "◔ {lit} / {total} étoiles",
   'results.mySky': "✦ Mon ciel",
   'results.replay': "↻ Rejouer",
