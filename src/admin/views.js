@@ -295,6 +295,8 @@ const screenNames = {
   social: 'Social',
   account: 'Compte',
 };
+// #1494: the last attempt is a campaign quest or a daily challenge, whichever is later.
+const lastKinds = { quest: 'Quête', daily: 'Défi' };
 export function playerDetail(data, response = {}) {
   const a = data.activity ?? {},
     d = data.detail ?? {},
@@ -310,10 +312,13 @@ export function playerDetail(data, response = {}) {
     '</span></div><dl>' +
     pair('Email admin', data.temporary ? 'Aucun (compte temporaire)' : data.email) +
     pair(data.temporary ? 'Première visite' : 'Inscription', stamp(data.created_at)) +
-    pair('Dernière tentative', stamp(a.last)) +
+    pair(
+      'Dernière tentative',
+      stamp(a.last) + (a.last && lastKinds[a.lastKind] ? ' · ' + lastKinds[a.lastKind] : ''),
+    ) +
     pair('Dernière quête', d.lastQuest) +
     pair(
-      'Dernière tentative résolue',
+      'Dernière quête résolue',
       d.lastResolved == null ? '—' : d.lastResolved ? 'Oui' : 'Pas de résolution enregistrée',
     ) +
     pair('Quête max atteinte', data.max_quest == null ? '—' : 'n° ' + number(data.max_quest)) +
