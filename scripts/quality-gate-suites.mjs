@@ -306,6 +306,8 @@ export const nodeSuites=[
  "screen-journal-tests.mjs",
  "audience-1251-tests.mjs",
  "signup-funnel-1360-tests.mjs",
+ "guest-journey-1504-tests.mjs",
+ "browser-isolation-1503-tests.mjs",
  "account-invite-1365-tests.mjs",
  "challenge-invite-1380-tests.mjs",
  "friends-share-1402-tests.mjs",

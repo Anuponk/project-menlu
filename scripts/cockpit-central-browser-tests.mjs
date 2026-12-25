@@ -83,6 +83,18 @@ const fixture = `(() => {
       if (name==='lumen_admin_cockpit_health') return respond({health:{},incidents:[]});
       if (['lumen_admin_cockpit_capacity','lumen_admin_cockpit_gameplay'].includes(name)) return respond([]);
       if (['lumen_admin_conversion','lumen_admin_version_health'].includes(name)) return respond({});
+      // #1504: one interrupted temporary profile and its timeline.
+      if (name==='lumen_admin_guest_journeys_1504') return respond({ days:args.p_days, measuredSince:asOf, profiles:12, hiddenSuspect:2,
+        hiddenInternal:1, quiet:10, merged:2, mergedNew:1, d1Due:11, d1Returned:4, d7Due:0, d7Returned:0, causes:{interrupted:6,unknown:4},
+        quests:[{quest:'base-q002',started:9,won:7,abandoned:1,attempts:10,observed:4,medianSeconds:210,hints:3,mistakes:2,stops:{interrupted:2}},
+          {quest:'base-q001',started:12,won:9,abandoned:0,attempts:12,observed:5,medianSeconds:95,hints:1,mistakes:1,stops:{unknown:3}}],
+        list:[{id:'00000000-0000-4000-8000-000000000001',name:'Gardien-4821',createdAt:asOf,lastAt:asOf,quests:2,questsWon:1,lastQuest:'base-q002',
+          cause:'interrupted',seconds:310,merged:null,signupWaiting:false,d1:null,d7:null}] });
+      if (name==='lumen_admin_guest_journey_1504') return respond({ profile:{id:args.p_guest,name:'Gardien-4821',createdAt:asOf,shownAt:asOf,lastAt:asOf,
+          entry:'direct',measured:true,platform:'web',version:'1.2.3',lastScreen:'play',lastAction:'hint',cause:'interrupted',quests:2,questsWon:1,
+          seconds:310,pending:0,failures:0,invitesShown:0,invitesContinued:0,days:[args.p_guest ? '2026-12-20' : '']},
+        attempts:[{attempt_id:'a',quest_id:'base-q002',kind:'new',started_at:asOf,last_at:asOf,cause:'interrupted',observed:true,as_guest:true,
+          seconds:215,hints:1,verifies:0,resumes:0,mistake:false,action:'hint'}], steps:[] });
       throw new Error('RPC unexpected in browser fixture '+name);
     }
   };
@@ -313,6 +325,31 @@ try {
       ),
     );
   }
+
+  // #1504: Business › Parcours invités: the list, one timeline, back; on a phone too.
+  await click('[data-route="business"]');
+  await wait("!!document.querySelector('[data-action=business-tab][data-value=guests]')");
+  await click('[data-action="business-tab"][data-value="guests"]');
+  await wait("!!document.querySelector('[data-journey-open]')");
+  const journeys = await evaluate("document.querySelector('#business-detail').innerText");
+  assert.match(journeys, /Q1[\s\S]*Q2/, 'quests in the order of the catalogue');
+  assert.match(journeys, /interrompue/);
+  assert.doesNotMatch(journeys, /admin\.activity/);
+  await click('[data-journey-suspect]');
+  await wait("window.cockpitCalls.at(-1).args?.p_include_suspect===true&&!!document.querySelector('[data-journey-open]')");
+  if (process.env.LUMEN_SHOT) {
+    await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 1900, deviceScaleFactor: 1, mobile: true });
+    writeFileSync(process.env.LUMEN_SHOT + '-list.png', Buffer.from((await send('Page.captureScreenshot')).data, 'base64'));
+  }
+  await click('[data-journey-open]');
+  await wait("!!document.querySelector('.act-timeline li')");
+  assert.match(await evaluate("document.querySelector('.act-timeline').innerText"), /Q2[\s\S]*interrompue[\s\S]*3 min 35/);
+  if (process.env.LUMEN_SHOT) {
+    writeFileSync(process.env.LUMEN_SHOT + '-detail.png', Buffer.from((await send('Page.captureScreenshot')).data, 'base64'));
+    await send('Emulation.clearDeviceMetricsOverride');
+  }
+  await click('[data-journey-back]');
+  await wait("!!document.querySelector('[data-journey-open]')");
 
   // Joueurs: the presets read a live window, filtered on activity by default.
   const lastPlayers =

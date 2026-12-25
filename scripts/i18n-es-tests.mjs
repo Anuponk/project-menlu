@@ -24,6 +24,10 @@ const SAME_AS_FRENCH = new Set([
   'v2.compWeekValue',
   // #1329: « Term. 50 % », the same short form of « Terminé » and « Terminado ».
   'v2.progressDoneShort',
+  // #1504: channel, tab and provider names identical in Spanish.
+  'admin.activity.gjPlatform_web',
+  'admin.activity.gjScreen_social',
+  'admin.activity.gjRequest_google',
   // #1044: product, channel and unit names identical in Spanish.
   'admin.activity.channel',
   'admin.activity.phasePremium',

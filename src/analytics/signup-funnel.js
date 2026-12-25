@@ -68,9 +68,9 @@ export function signupResultDetail(result, { createUser = true, thrown = false }
 
 // session(): the guest ranking session ({owner, client}), a promise of it (a session
 // still being read back after a reload) or null; optedOut(): the audience opt-out
-// (#1251). A step is sent at most 3 times per page, 40 steps per page. step() answers
+// (#1251); onStep(name): an accepted step (#1504 journey). A step is sent at most 3 times per page, 40 steps per page. step() answers
 // whether the step was accepted; it is sent only if a guest session exists.
-export function createSignupFunnel({ session, optedOut = () => false, limit = 40 }) {
+export function createSignupFunnel({ session, optedOut = () => false, limit = 40, onStep = () => {} }) {
   const sent = new Map();
   let total = 0,
     pending = false;
@@ -82,6 +82,7 @@ export function createSignupFunnel({ session, optedOut = () => false, limit = 40
       if (count >= 3 || total >= limit) return false;
       sent.set(key, count + 1);
       total++;
+      onStep(name);
       if (name === 'request_result') pending = detail === 'pending_confirmation';
       Promise.resolve()
         .then(session)

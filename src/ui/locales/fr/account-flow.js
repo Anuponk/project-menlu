@@ -214,7 +214,7 @@ export default Object.freeze({
   'account.performanceConsent': "Partager des mesures de performance",
   'account.performanceConsentCopy': "Ce choix facultatif mesure les durées sur cet appareil. Il est désactivé au départ. Les mesures sont conservées au maximum 14 jours.",
   'account.audienceMeasure': "Mesure d’audience",
-  'account.audienceMeasureCopy': "Lumen compte, pour ses propres statistiques, les écrans ouverts, les quêtes commencées ou abandonnées et, pour une quête non réussie, le temps joué, les aides et les erreurs, ainsi que la plateforme. Comptes connectés et, sans compte, seulement les invitations à créer un compte et l’écran de compte (choix et résultat, sans contenu), résultats agrégés, aucun tiers. Conservation : 13 mois au plus (écrans : 90 jours). Décocher s’y oppose sur cet appareil.",
+  'account.audienceMeasureCopy': "Lumen compte, pour ses propres statistiques, les écrans ouverts, les quêtes commencées ou abandonnées et, pour une quête non réussie, le temps joué, les aides et les erreurs, ainsi que la plateforme. Comptes connectés et, sans compte, le déroulement de la partie (quêtes, temps joué, aides, dernier écran, pannes), les invitations à créer un compte et l’écran de compte, sous un identifiant temporaire. Aucun contenu de grille, aucun tiers. Conservation : 13 mois au plus (écrans : 90 jours). Décocher s’y oppose sur cet appareil.",
   'account.audienceGpc': "Ton navigateur demande de ne pas être suivi (Global Privacy Control) : la mesure d’audience est désactivée.",
   // #1365 / #1355: the voluntary account invitation.
   'account.voluntaryCopy': "Crée gratuitement ton compte pour sécuriser ta progression, participer aux défis du jour et retrouver ton ciel sur tous tes appareils. Tes acquis sont conservés.",

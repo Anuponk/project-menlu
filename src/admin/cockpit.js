@@ -96,6 +96,9 @@ const settings = {
   // #1360: window after the quest 6 win (24 h or 7 days).
   funnelWindow: 168,
   voluntaryDays: 14,
+  journeyDays: 14,
+  journeySuspect: false,
+  journey: null,
   internal: false,
   active: true,
   segment: 'all',
@@ -345,6 +348,7 @@ const tabs = [
   ['screens', 'Navigation V2'],
   ['push', 'Rétention et rappels'],
   ['signup', 'Conversion volontaire'],
+  ['guests', 'Parcours invités'],
 ];
 function nav() {
   q('#main-nav').innerHTML = ['Pilotage', 'Exploitation', 'Administration']
@@ -667,6 +671,21 @@ async function readView(expected) {
           ),
         ]);
         return { voluntary, funnel };
+      }
+      // #1504: the temporary profiles of the period, or the timeline of one of them.
+      if (current.tab === 'guests') {
+        const [answer, meta] = await Promise.all([
+          (current.journey
+            ? rpc('lumen_admin_guest_journey_1504', { p_guest: current.journey }).then((detail) => ({ detail: detail ?? {} }))
+            : rpc('lumen_admin_guest_journeys_1504', {
+                p_days: current.journeyDays,
+                p_include_internal: current.includeInternal,
+                p_include_suspect: current.journeySuspect,
+              }).then((journeys) => ({ journeys }))
+          ).catch(() => ({ failed: true })),
+          getCatalogue(),
+        ]);
+        return { ...answer, quests: meta.quests };
       }
       const names = {
         conversion: 'lumen_admin_conversion',
@@ -1203,7 +1222,9 @@ async function renderBusiness(data, expected) {
         ? 'Fenêtres par cohorte selon la couverture de la source'
         : t === 'signup'
           ? 'Invités ayant gagné la quête 6 · avant / après la levée du blocage'
-          : 'Fenêtre du rapport existant · 30 jours',
+          : t === 'guests'
+            ? 'Profils temporaires · dernier état connu, cause seulement si elle a été observée'
+            : 'Fenêtre du rapport existant · 30 jours',
       '<div id="business-detail"></div>',
     ) +
     panel(
@@ -1268,13 +1289,14 @@ async function renderBusiness(data, expected) {
         );
     return;
   }
-  const [{ createTranslator }, engagement, screens, push, funnel, voluntary] = await Promise.all([
+  const [{ createTranslator }, engagement, screens, push, funnel, voluntary, journeys] = await Promise.all([
     import('../ui/i18n.js'),
     import('../ui/analytics-engagement.js'),
     import('../ui/analytics-screens.js'),
     import('../ui/analytics-push.js'),
     import('../ui/analytics-signup-funnel.js'),
     import('../ui/analytics-voluntary-signup.js'),
+    import('../ui/analytics-guest-journeys.js'),
   ]);
   if (expected !== request || !owner) return;
   const host = q('#business-detail'),
@@ -1291,6 +1313,27 @@ async function renderBusiness(data, expected) {
   };
   if (t === 'screens') screens.renderScreenAdoption(host, internalOptions);
   if (t === 'push') push.renderPushRetention(host, internalOptions);
+  if (t === 'guests') {
+    const change = (values) => {
+      Object.assign(current, values);
+      void load();
+    };
+    journeys.renderGuestJourneys(host, {
+      data: data?.journeys,
+      detail: data?.detail ?? null,
+      quests: data?.quests,
+      failed: !!data?.failed,
+      days: current.journeyDays,
+      includeInternal: current.includeInternal,
+      includeSuspect: current.journeySuspect,
+      t: translate,
+      onDays: (journeyDays) => change({ journeyDays }),
+      onInternal: (includeInternal) => change({ includeInternal }),
+      onSuspect: (journeySuspect) => change({ journeySuspect }),
+      onOpen: (journey) => change({ journey }),
+      onClose: () => change({ journey: null }),
+    });
+  }
   if (t === 'signup') {
     host.innerHTML = '<div id="voluntary-detail"></div><div id="funnel-detail"></div>';
     voluntary.renderVoluntarySignup(q('#voluntary-detail'), {
@@ -1629,6 +1672,7 @@ function activate(action, value) {
     }
     case 'business-tab':
       current.tab = value;
+      current.journey = null;
       current.includeInternal = false;
       void load();
       break;
