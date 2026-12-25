@@ -3,7 +3,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { isolatedContext, PRODUCTION_HOST } from './playwright-isolation.mjs';
+import vm from 'node:vm';
+import { isolatedContext, markAutomated, PRODUCTION_HOST } from './playwright-isolation.mjs';
 import { PRODUCTION_SUPABASE_BLOCK } from './cdp-client.mjs';
 
 const read = (file) => fs.readFileSync(file, 'utf8');
@@ -29,7 +30,7 @@ for (const file of drivers) {
 const calls = { routes: [], scripts: [], events: {} };
 const context = {
   route: async (match, handler) => calls.routes.push({ match, handler }),
-  addInitScript: async (script) => calls.scripts.push(script),
+  addInitScript: async (script, arg) => calls.scripts.push([script, arg]),
   on: (name, handler) => (calls.events[name] = handler),
 };
 const leaks = [];
@@ -42,6 +43,18 @@ let aborted = 0;
 await handler({ abort: async () => aborted++ });
 assert.equal(aborted, 1);
 assert.equal(calls.scripts.length, 2, 'automation mark, then the seed of the test');
+assert.deepEqual(calls.scripts[0], [markAutomated, PRODUCTION_HOST]);
+// In the page: the service is refused before any service worker sees the request (a route of
+// the test tool does not), everything else goes through.
+const sent = [];
+const page = { navigator: {}, URL, TypeError, Promise, location: { href: 'http://127.0.0.1:8000/' } };
+page.window = { fetch: async (input) => sent.push(String(input.url ?? input)) };
+vm.runInNewContext(`(${markAutomated})(${JSON.stringify(PRODUCTION_HOST)})`, page);
+assert.equal(page.navigator.webdriver, true);
+await assert.rejects(page.window.fetch(`https://${PRODUCTION_HOST}/rest/v1/rpc/x`));
+await assert.rejects(page.window.fetch({ url: `https://${PRODUCTION_HOST}/auth/v1/signup` }));
+await page.window.fetch('/src/main.js');
+assert.deepEqual(sent, ['/src/main.js']);
 calls.events.response({ url: () => 'http://127.0.0.1:8000/' });
 assert.equal(leaks.length, 0);
 calls.events.response({ url: () => `https://${PRODUCTION_HOST}/rest/v1/rpc/x` });
