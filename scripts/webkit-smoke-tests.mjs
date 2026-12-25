@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
+import {isolatedContext} from './playwright-isolation.mjs';
 
 let webkit;
 try{({webkit}=await import('playwright-core'))}catch{
@@ -23,7 +24,7 @@ const server=http.createServer((req,res)=>{
 });
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const base='http://127.0.0.1:'+server.address().port+'/';
-const started=Date.now(),results=[],pageErrors=[];
+const started=Date.now(),results=[],pageErrors=[],leaks=[];
 const browser=await webkit.launch();
 const seed=()=>{localStorage.setItem('lumenTutorialSeen','1');localStorage.setItem('lumenTutorialCompletedV1','1');localStorage.setItem('lumenSound','off');localStorage.setItem('lumenIntroPresentedV1','1');
  if(!localStorage.getItem('lumenProgressV1'))localStorage.setItem('lumenProgressV1',JSON.stringify({solved:{0:1,1:1,2:1},historyBackup:{0:1,1:1,2:1},badges:{},stars:{},performances:{},noHint:{},xp:0,skyScore:0}))};
@@ -34,7 +35,7 @@ async function openQuest(page){
 try{
  // 1. Quest opening, board and touch interaction on an iPhone portrait viewport.
  {
-  const context=await browser.newContext({viewport:{width:390,height:664},hasTouch:true});await context.addInitScript(seed);
+  const context=await isolatedContext(browser,{viewport:{width:390,height:664},hasTouch:true},seed,leaks);
   const page=await context.newPage();page.on('pageerror',e=>pageErrors.push(String(e.message).slice(0,200)));
   await openQuest(page);
   const n=await page.evaluate(()=>lumenDiagnostics.snapshot().n);assert.equal(await page.locator('#board .cell').count(),n*n,'Full grid rendered');
@@ -50,7 +51,7 @@ try{
  }
  // 3. Short landscape (#830): grid and controls fully visible, no overlap.
  for(const [width,height] of [[844,340],[667,320]]){
-  const context=await browser.newContext({viewport:{width,height},hasTouch:true});await context.addInitScript(seed);
+  const context=await isolatedContext(browser,{viewport:{width,height},hasTouch:true},seed,leaks);
   const page=await context.newPage();page.on('pageerror',e=>pageErrors.push(String(e.message).slice(0,200)));
   await openQuest(page);
   const g=await page.evaluate(()=>{const b=document.getElementById('board').getBoundingClientRect();const buttons=[...document.querySelectorAll('.actions button')].filter(e=>e.offsetParent).map(e=>e.getBoundingClientRect());
@@ -63,7 +64,7 @@ try{
  }
  // 4. Offline after a first visit: the guest board still opens (#847).
  {
-  const context=await browser.newContext({viewport:{width:390,height:664}});await context.addInitScript(seed);
+  const context=await isolatedContext(browser,{viewport:{width:390,height:664}},seed,leaks);
   const page=await context.newPage();page.on('pageerror',e=>pageErrors.push(String(e.message).slice(0,200)));
   await openQuest(page);
   const sw=await page.evaluate(async()=>{try{await Promise.race([navigator.serviceWorker?.ready,new Promise(r=>setTimeout(r,8000))]);return !!navigator.serviceWorker?.controller}catch{return false}});
@@ -76,6 +77,7 @@ try{
   await context.close();
  }
  assert.deepEqual(pageErrors,[],'No uncaught page error in WebKit');
+ assert.deepEqual(leaks,[],'No answer from the real game service (#1503)');
 }finally{await browser.close();server.close()}
 const report={engine:'webkit',playwright:'1.65.1',results,durationMs:Date.now()-started,realIphone:false};
 if(process.argv[2])fs.writeFileSync(process.argv[2],JSON.stringify(report,null,2));

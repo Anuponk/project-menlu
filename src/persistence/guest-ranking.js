@@ -129,6 +129,8 @@ export function createGuestRanking({publicClient,createClient,storage,now=()=>Da
   return true;
  }
  function pending(id,op){return readVictories().some(e=>(!e.owner||e.owner===id)&&e.operationId===op)}
+ // #1504: wins still waiting for the server, and how many times the oldest one failed.
+ function queue(){const list=readVictories();return {pending:list.length,failures:Math.max(0,...list.map(e=>e.tries||0))}}
  function due(){return readVictories().some(e=>!e.review&&(!e.nextAt||e.nextAt<=now()))}
  let sending=null;
  async function drain(commit,stage,active){
@@ -159,7 +161,7 @@ export function createGuestRanking({publicClient,createClient,storage,now=()=>Da
   return sending??=drain(commit,stage,active).finally(()=>{sending=null});
  }
  return {
-  open,restore,current,forget,resume,enqueue,pending,due,
+  open,restore,current,forget,resume,enqueue,pending,due,queue,
   reconnect(){if(openCache&&!openCache.closed&&!openCache.value)openCache=null},
   // The ticket an email signup carries, so that the account claims this guest even
   // when the confirmation opens in another browser. Never sent outside a signup.

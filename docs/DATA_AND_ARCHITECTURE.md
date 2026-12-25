@@ -781,6 +781,16 @@ internal-account filter): the guests who won quest 6 before and after the first
 invitation, on the same number of days, and the unique active players, a merged guest
 counted as its account.
 
+Guest journeys (#1504, `20261226090000_guest_journeys_1504.sql`, contract
+[ANALYTICS_1504](ANALYTICS_1504.md)). The device keeps the last known state of a guest's
+journey and attempts under one key, `lumenJourneyV1` (measurement only: never read by
+the game, never merged into a save, dropped at sign-in and by the audience opt-out), and
+sends it through the guest's own session with `lumen_guest_journey_sync`, idempotent by
+revision. Tables `lumen_commands.guest_journeys` and `guest_attempts`, erased with the guest
+identity. The cockpit reads `lumen_admin_guest_journeys_1504` and
+`lumen_admin_guest_journey_1504`. No guest session is ever opened in an automated browser
+(#1503).
+
 Challenge invitation (#1380). After two moments of pride, the result screen proposes
 « Et si tu défiais un ami ? »: the first complete constellation, then the first mastery at
 the first attempt on another grid once a constellation is complete. The choice of moment

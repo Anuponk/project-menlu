@@ -16,6 +16,7 @@ import {createCommerceJournal,priceFromLabel} from '../analytics/commerce-journa
 import {createScreenJournal,screenFor} from '../analytics/screen-journal.js';
 import {audienceOptedOut,setAudienceOptOut,audiencePlatform,attemptClosure} from '../analytics/audience.js';
 import {createSignupFunnel,signupResultDetail} from '../analytics/signup-funnel.js';
+import {createGuestJourney,automatedBrowser,guestEntry,journeyErrorKind} from '../analytics/guest-journey.js';
 import {createAccountInvite,createInvitePacing,inviteMomentFor,renderInvite,INVITE_SOURCES} from './account-invite.js';
 import {createChallengeInvite,createChallengeInviteMemory,challengeInviteMoment,CHALLENGE_INVITE_KEY} from './challenge-invite.js';
 import {commitQuestCommand as commitGuestQuestCommand} from '../persistence/quest-command.js';
@@ -620,6 +621,7 @@ function confirmedReplayAllowed(quest){return !qaActive&&gameplaySyncState().con
 const cloudDiagKey="lumenCloudDiagnosticsV1";
 function recordCloudDiagnostic(event,details={}){
  if(event==='local_preservation_failed')try{noteLocalStorageError('storage')}catch{}
+ try{if(event==='local_preservation_failed')guestJourney.error('storage');else if(event==='guest_victory_pending')guestJourney.error('sync')}catch{}
  try{autoIncidentReporter?.observe(event)}catch{}
  try{const detail=mapCloudDiagnostic(event,details);if(detail){incidentReporter.capture(detail.code,detail);supportSession?.incident(detail.code)}}catch{}
  try{
@@ -1554,7 +1556,8 @@ let lumenSupabase=null,lumenUser=offlineStartupUser(),lumenCloudReady=false,lume
 try{if(!previewDay)lumenSupabase=window.supabase.createClient(LUMEN_SUPABASE_URL,LUMEN_SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,storage:localStorage}})}catch(e){console.warn("LUMEN cloud unavailable",e)}
 // #1294: a guest's ranking session, apart from the account session (own storage
 // key, never reads the sign-in URL). Inert while the server switch is closed.
-const guestRanking=lumenSupabase?createGuestRanking({publicClient:lumenSupabase,storage:localStorage,
+// #1503: never in an automated browser, whose tests would look like players who stopped.
+const guestRanking=lumenSupabase&&!automatedBrowser()?createGuestRanking({publicClient:lumenSupabase,storage:localStorage,
  createClient:()=>window.supabase.createClient(LUMEN_SUPABASE_URL,LUMEN_SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storage:localStorage,storageKey:GUEST_AUTH_KEY}})}):null;
 let lumenNickname="";
 
@@ -1586,9 +1589,21 @@ function accountOfferMilestone(){return QUEST_MILESTONES.discovery}
 function accountDiscoveryCopy(){return t('account.voluntaryCopy')}
 // #1360: the guest journey at the account wall (its own session, audience opt-out).
 // After a reload the wall can open before the guest session is read back: wait for it.
-const signupFunnel=createSignupFunnel({optedOut:()=>audienceOptedOut(),session:()=>{
+function guestMeasureSession(){
  const g=guestRankingSession();if(g||lumenUser||qaActive||!guestRanking)return g;
- return guestRanking.restore().then(()=>guestRankingSession(),()=>null)}});
+ return guestRanking.restore().then(()=>guestRankingSession(),()=>null);
+}
+// #1504: the last known state of a guest's journey (device only until a guest session exists).
+const guestJourney=createGuestJourney({optedOut:()=>audienceOptedOut(),session:guestMeasureSession,
+ mode:()=>lumenUser?'account':qaActive||authSessionPending||!guestRanking||learningReplayActive()?'off':'guest',
+ attempt:()=>attemptEngine.snapshot(),questOf:a=>typeof a.questId==='number'?canonicalQuestForLegacy(a.questId-1)?.id:a.questId,platform:()=>audiencePlatformNow(),version:()=>appVersion(),
+ queue:()=>guestRanking.queue(),entry:()=>guestEntry(window,audiencePlatformNow()),shownAt:performance.timeOrigin});
+for(const type of ['error','unhandledrejection'])addEventListener(type,event=>{const kind=journeyErrorKind(event);if(kind)guestJourney.error(kind)},true);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')guestJourney.background();else guestJourney.foreground()});
+addEventListener('pagehide',()=>guestJourney.background());
+addEventListener('pageshow',()=>guestJourney.foreground());
+const signupFunnel=createSignupFunnel({optedOut:()=>audienceOptedOut(),session:guestMeasureSession,
+ onStep:step=>guestJourney.act(step.startsWith('cta_')?'signup':step)});
 // #1365: playing never requires an account. The account is offered, never imposed:
 // a spontaneous invitation at the first success of quest 6, then at the end of a
 // constellation, at most once every 72 h in total (kept on the device), shown between
@@ -2230,6 +2245,8 @@ let socialHub=null;
 let screenJournal=null;
 const v2Shell=createV2Shell({document,t,onRankings:()=>openV2Rankings(),
  onState:state=>{
+  if(!lumenUser)guestJourney.view(screenFor(state,{competitionMode:v2Rankings&&!v2Rankings.root.hidden?v2Rankings.state().mode:null,
+   accountOpen:isV2Visible(document.getElementById('mobileAuthPopover'))}));
   if(!screenJournal)return;
   screenJournal.use(commerceSignedIn()?lumenUser.id:null);
   screenJournal.view(screenFor(state,{competitionMode:v2Rankings&&!v2Rankings.root.hidden?v2Rankings.state().mode:null,
@@ -3967,12 +3984,13 @@ function showPenaltyIndicator({kind,delta}){
 const dailyAttemptStorage=createDailyAttemptStorage(localStorage,()=>socialChallenge?.daily&&socialChallenge.separateAttempt?{owner:socialChallenge.attemptOwner,day:socialChallenge.day,archive:!!socialChallenge.archive,training:socialChallenge.training,challengeId:socialChallenge.challenge_id}:null);
 // #1251 P2: a non-won attempt is closed once, through the screen journal.
 function closeAudienceAttempt(attempt,outcome){
+ guestJourney.closed(attempt,outcome);
  if(!screenJournal||!audienceOn())return;
  screenJournal.use(lumenUser.id);
  const item=attemptClosure(attempt,outcome,{platform:audiencePlatformNow(),version:appVersion()});
  if(item)screenJournal.close(item);
 }
-const attemptEngine=createAttemptEngine({storage:dailyAttemptStorage,onClose:closeAudienceAttempt,onChange:attempt=>{updateAttemptUI();const surface=attempt?attempt.attemptId+':'+(attempt.resetCount||0):null;if(surface!==penaltySurface){clearPenaltyIndicator();penaltySurface=surface}},onAssistanceUse:showPenaltyIndicator});
+const attemptEngine=createAttemptEngine({storage:dailyAttemptStorage,onClose:closeAudienceAttempt,onChange:attempt=>{guestJourney.observe(attempt);updateAttemptUI();const surface=attempt?attempt.attemptId+':'+(attempt.resetCount||0):null;if(surface!==penaltySurface){clearPenaltyIndicator();penaltySurface=surface}},onAssistanceUse:showPenaltyIndicator});
 Object.defineProperty(attemptEngine,'storageKey',{get:()=>dailyAttemptStorage.key()});
 // #1294: an account proves the official-time capability when it signs in; a guest never
 // did, so its ranked wins had no official time. The guest rankings only open on a server
@@ -4237,7 +4255,7 @@ function renderAudienceChoice(){
 }
 {const input=document.getElementById('audienceMeasure');if(input)input.onchange=()=>{
  setAudienceOptOut(!input.checked);
- if(!input.checked)screenJournal.forget();
+ if(!input.checked){screenJournal.forget();guestJourney.forget()}
  renderAudienceChoice();
 };renderAudienceChoice()}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){void journal().flush();void screenJournal.flush()}});
@@ -4298,7 +4316,7 @@ function ensureAttemptStarted(){
   const quest=activeQuest(),begin=()=>rankingClient.begin(quest,started).then(result=>{if(result?.eligible===false)demoteForServerWindow(started.attemptId)}).catch(()=>{});
   // #1294: a guest's ranked attempt opens its ranking session first (switch on only),
   // on every quest of the campaign since #1365.
-  if(!lumenUser&&!qaActive&&guestRanking)void guestRanking.ensure().then(g=>{if(g&&guestRankingSession())return begin()});
+  if(!lumenUser&&!qaActive&&guestRanking)void guestRanking.ensure().then(g=>{if(g&&guestRankingSession())return begin();if(!g)guestJourney.error('session')});
   else void begin();
  }
  trackAttemptEvent("attempt_started",{entry_point:attemptMode()});

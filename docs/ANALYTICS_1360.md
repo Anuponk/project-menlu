@@ -81,8 +81,8 @@ quête 6 » de `src/admin/cockpit.js`.
   cascade avec l'identité invitée (purge d'inactivité de 90 jours, 30 jours après
   rattachement, effacement).
 - **Conservation** : 13 mois au plus (purge bornée à chaque écriture, tous parcours).
-- Pages de confidentialité (FR, EN, ES) : la mesure de la partie invitée se limite à cet
-  écran.
+- Pages de confidentialité (FR, EN, ES) : cet écran et, depuis #1504, le déroulement de la
+  partie invitée ([ANALYTICS_1504](ANALYTICS_1504.md)).
 
 ## 6. Vérification et points ouverts
 

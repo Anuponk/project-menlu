@@ -273,7 +273,8 @@ select:disabled {
   display: flex;
   gap: 3px;
 }
-.period button[aria-pressed='true'] {
+.period button[aria-pressed='true'],
+.act-controls button[aria-pressed='true'] {
   background: #17483f;
   color: #baffee;
   border-color: #397e72;
@@ -958,4 +959,29 @@ td.wrap {
 }
 .heat-5 {
   --heat: 0.5;
+}
+/* #1504: timeline of one temporary profile. */
+.act-timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.act-timeline li {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: 10px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+.act-timeline time {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.act-scroll {
+  margin: 12px 0;
+}
+.act-scroll tbody th {
+  min-width: 90px;
+  white-space: normal;
 }

@@ -25,7 +25,10 @@ localStorage.setItem('lumenProgressV1',${JSON.stringify(JSON.stringify(start))})
 ${server(open,signInDelay)}`;
 // account: the browser's account session is signed in (#1361: the guest signs in here).
 const ACCOUNT='00000000-0000-4000-8000-0000000acc01';
+// automated: this suite plays as a real browser would (#1503: the game opens no guest
+// session in an automated one, which headless Chrome declares itself to be).
 const server=(open,signInDelay=0,account=false)=>`
+Object.defineProperty(navigator,'webdriver',{configurable:true,get:()=>window.__automated===true});
 window.__clients=[];window.__guestCalls=[];window.__mainCalls=[];window.__mainArgs=[];window.__anonymousSignIns=0;
 window.__guestServer={profile:null,receipts:new Map(),runs:new Map()};
 const make=(url,key,options)=>{
@@ -78,6 +81,7 @@ const make=(url,key,options)=>{
     return {data:{scoringVersion:2,participating:true,participants:8,realParticipants:8,top:[1,2,3].map(row),rows:Array.from({length:8},(_,i)=>row(i+1)),more:false,personal:{position:5,place:5,score:150}},error:null}}
    // The guest's places in « Mon ciel »: its quest row, its constellation.
    if(name==='lumen_signup_funnel_step')return {data:null,error:null};
+   if(name==='lumen_guest_journey_sync')return {data:true,error:null};
    if(name==='lumen_my_quest_places')return {data:{${JSON.stringify(quest.id)}:5},error:null};
    if(name==='lumen_group_ranking'&&args?.p_kind==='constellation')return {data:{scoringVersion:2,participating:true,participants:8,top:[],personal:{place:4,position:4}},error:null};
    if(name==='lumen_ranking_board')return {data:{participating:true,realParticipants:2,top:[{place:1,position:1,nickname:'Gardien-4821',score:40,mine:true},{place:2,position:2,nickname:'Lyra',score:55,mine:false}],personal:{place:1,position:1,nickname:'Gardien-4821',score:40,mine:true}},error:null};
@@ -136,8 +140,8 @@ function assertReopenedBoard(board,label){
  assert.equal(board.mainCalls,0,label+': never through the account client');
 }
 // signInDelay: the guest session opens only after the win (slow network, quick solve).
-async function winAsGuest(open,{signInDelay=0,start=progress,target=quest,interrupt=false}={}){
- const {identifier}=await send('Page.addScriptToEvaluateOnNewDocument',{source:fixture(open,signInDelay,start)});
+async function winAsGuest(open,{signInDelay=0,start=progress,target=quest,interrupt=false,automated=false}={}){
+ const {identifier}=await send('Page.addScriptToEvaluateOnNewDocument',{source:fixture(open,signInDelay,start)+(automated?'window.__automated=true;':'')});
  await navigateAndWait({send,evaluate},'Page.navigate',{url:BASE});
  await send('Page.removeScriptToEvaluateOnNewDocument',{identifier});
  await until('!!window.lumenDiagnostics');await playFromSky(evaluate).catch(()=>{});
@@ -180,6 +184,14 @@ try{
  assert.equal(closed.solved,true,'the guest keeps the local win');
  assert.equal((await kept()).official,null,'switch closed: no official time is invented for a guest');
  assert.ok(closed.asked>=1&&closed.asked<=2,'the switch is asked, at most once a minute');
+
+ // #1503: an automated browser plays the same grid without any temporary profile, so a
+ // test can never look like a player who stopped on the quest it opened.
+ await winAsGuest(true,{automated:true});
+ await sleep(1500);
+ const robot=await evaluate(`({clients:window.__clients.filter(c=>c.guest).length,signIns:window.__anonymousSignIns,guest:window.__guestCalls.length,
+  keys:Object.keys(localStorage).filter(k=>/^lumenGuest/.test(k)),solved:!!lumenDiagnostics.snapshot().progress.solved[${quest.legacyIndex}]})`);
+ assert.deepEqual(robot,{clients:0,signIns:0,guest:0,keys:[],solved:true},'no guest identity in an automated browser');
 
  // Switch open: guest session, empty shadow profile, receipt, then the ranking run.
  await winAsGuest(true);
@@ -284,6 +296,47 @@ try{
   const commit=q7calls.find(c=>c.name==='lumen_commit_quest_command');
   assert.ok(commit&&q7calls.some(c=>c.name==='lumen_ranking_finish'&&c.args.p_operation_id===commit.args.p_operation_id),'the ranked run finishes with the same operation');
   assert.deepEqual(await evaluate(`window.__mainCalls.filter(n=>['lumen_commit_quest_command','lumen_ranking_begin','lumen_ranking_finish'].includes(n))`),[],'nothing through the account client');
+  // #1503 / #1504: « Continuer à jouer » after quest 6 really starts quest 7, without an
+  // account; the journal then says how that attempt was left, in one call when the app is.
+  {
+   const syncs=()=>evaluate(`window.__guestCalls.filter(c=>c.name==='lumen_guest_journey_sync').map(c=>c.args)`);
+   const visible=state=>evaluate(`(()=>{Object.defineProperty(document,'visibilityState',{configurable:true,get:()=>'${state}'});Object.defineProperty(document,'hidden',{configurable:true,get:()=>${state==='hidden'}});document.dispatchEvent(new Event('visibilitychange'))})()`);
+   await winAsGuest(true,{target:q6,start:{...progress,solved:five,historyBackup:five,xp:50,skyScore:5}});
+   await until(`localStorage.getItem('lumenGuestVictoriesV1')===null`,'the Q6 receipt is acknowledged');
+   await until(`window.__guestCalls.some(c=>c.name==='lumen_guest_journey_sync')`,'the end of quest 6 is noted');
+   const [won]=await syncs();
+   assert.deepEqual(won.p_attempts.map(a=>[a.quest,a.outcome]),[[q6.id,'won']]);
+   assert.equal(won.p_attempts[0].id,(await evaluate(`window.__guestCalls.find(c=>c.name==='lumen_commit_legacy_command').args.p_operation_id`)).replace(/-reset-\d+$/,''),'same attempt as the receipt');
+   await leaveResult();
+   await evaluate(`document.querySelector('#accountInvite [data-invite="continue"]').click()`);
+   await sleep(600);
+   await evaluate(`(()=>{const g=document.getElementById('questGo');if(g&&!document.getElementById('questStart').hidden)g.click();const m=document.getElementById('attemptMask');if(m&&!m.hidden)m.click()})()`);
+   await until(`window.__guestCalls.some(c=>c.name==='lumen_ranking_begin'&&c.args.p_quest_id===${JSON.stringify(q7.id)})`,'« Continuer à jouer » leads to quest 7');
+   const before=(await syncs()).length;
+   await evaluate(`(()=>{const s=lumenDiagnostics.snapshot(),b=s.state.map(r=>[...r]);for(let i=0;i<20;i++){b[0][0]=i%2;lumenDiagnostics.setBoard(b)}})()`);
+   assert.equal((await syncs()).length,before,'no call per gesture');
+   // Left offline, then back: the same attempt, once, with the return counted.
+   await evaluate('window.__down=true');await visible('hidden');await sleep(300);
+   assert.equal((await syncs()).length,before);
+   await visible('visible');await evaluate('window.__down=false');await visible('hidden');
+   await until(`window.__guestCalls.filter(c=>c.name==='lumen_guest_journey_sync').length===${before+1}`,'one call when the app is left');
+   const left=(await syncs()).at(-1),q7attempt=left.p_attempts.filter(a=>a.quest===q7.id);
+   assert.equal(q7attempt.length,1);
+   assert.deepEqual([q7attempt[0].outcome,q7attempt[0].signal,q7attempt[0].backgrounds,q7attempt[0].resumes],['open','background',2,1],'an interruption, not an abandon');
+   assert.equal(left.p_journey.entry,'direct');assert.equal(left.p_journey.platform,'web');
+   assert.deepEqual(await evaluate(`window.__mainCalls.filter(n=>n==='lumen_guest_journey_sync')`),[],'never through the account client');
+   await visible('visible');
+   // The confirmed abandon is the only one counted as such.
+   await evaluate(`document.getElementById('attemptAbandon').click()`);
+   await until(`!document.getElementById('abandonConfirm').hidden`,'the abandon is confirmed first');
+   await evaluate(`[...document.querySelectorAll('#abandonConfirm button')].find(b=>/abandonner/i.test(b.textContent)&&!/annuler|continuer/i.test(b.textContent)).click()`);
+   await until(`window.__guestCalls.some(c=>c.name==='lumen_guest_journey_sync'&&c.args.p_attempts.some(a=>a.quest===${JSON.stringify(q7.id)}&&a.outcome==='abandoned'))`,'the confirmed abandon is noted');
+   // Opposition: the device forgets, nothing more is sent.
+   await evaluate(`(()=>{const i=document.getElementById('audienceMeasure');i.checked=false;i.onchange()})()`);
+   assert.equal(await evaluate(`localStorage.getItem('lumenJourneyV1')`),null);
+   const last=(await syncs()).length;await visible('hidden');await sleep(300);
+   assert.equal((await syncs()).length,last,'opted out: nothing sent');
+  }
   // The audience opt-out (Mon espace › Données et confidentialité) stops the measurement,
   // not the invitation.
   assert.equal(await evaluate(`!!document.getElementById('audienceMeasure')`),true,'the opt-out exists for a guest');
