@@ -15,6 +15,7 @@ Une lecture groupée par page de 25 comptes, `public.lumen_admin_cockpit_players
 |---|---|---|
 | Tentatives, résolutions, rejeux, quêtes distinctes | `ranking_runs` + reçus canoniques/legacy (`lumen_cockpit.campaign`) | Une tentative = compte × opération racine (réinitialisations regroupées) ; le reçu canonique prime sur le legacy |
 | Sans résolution enregistrée | idem | Tentative commencée sans reçu dans la fenêtre. **Ce n'est pas un abandon** : tentative en cours, hors ligne non encore envoyée ou interrompue |
+| Dernière tentative | `ranking_runs` + `daily_runs` | La plus récente entre la dernière quête et le dernier Défi commencés (#1494) ; la fiche précise « Quête » ou « Défi ». « Dernière quête » et les compteurs restent ceux de la campagne |
 | Badges, résolutions avec indice / erreur | faits du reçu | Connus seulement pour les résolutions |
 | Minutes période, 7 j clos, 30 j clos, J−6…J0 | durée valide du reçu (1 s – 6 h) | Durée de résolution, **pas un temps actif**. J0 est la journée Paris en cours, marquée incomplète |
 | Défis lancés / abandonnés | `daily_runs` | Abandon explicite du Défi du jour uniquement |

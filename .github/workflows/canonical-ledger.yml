@@ -956,6 +956,14 @@ jobs:
             -f supabase/migrations/20261223190000_cockpit_players_max_quest.sql \
             -f supabase/migrations/20261223190000_cockpit_players_max_quest.sql \
             -f scripts/fixtures/cockpit-players-max-quest.sql
+      - name: Verify Cockpit Joueurs 360° last attempt, daily challenges included (#1494)
+        env:
+          PGPASSWORD: isolated-test-only
+        run: |
+          psql -h localhost -U postgres -d cockpit_1209_test -v ON_ERROR_STOP=1 \
+            -f supabase/migrations/20261225070000_cockpit_players_last_attempt_1494.sql \
+            -f supabase/migrations/20261225070000_cockpit_players_last_attempt_1494.sql \
+            -f scripts/fixtures/cockpit-players-last-attempt-1494.sql
       - name: Verify the audience measurement, attempt closures and screen platforms (#1251)
         env:
           PGPASSWORD: isolated-test-only

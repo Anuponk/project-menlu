@@ -140,6 +140,14 @@ assert.equal(values[9], 137);
 assert.equal(playerRows({ rows: [{ ...account, max_quest: null }] })[0].values[9], null);
 assert.match(playerDetail({ ...account, max_quest: 137 }), /Quête max atteinte<\/dt><dd>n° 137</);
 assert.equal(values[playerHeaders.indexOf('Sans résolution enregistrée')], 1);
+// #1494: the sheet says whether the last attempt was a quest or a daily challenge.
+const lastPlayed = (lastKind, last = '2026-03-29T10:00:00Z') =>
+  playerDetail({ ...account, activity: { ...account.activity, last, lastKind } });
+assert.match(lastPlayed('daily'), /Dernière tentative<\/dt><dd>[^<]+ · Défi</);
+assert.match(lastPlayed('quest'), /Dernière tentative<\/dt><dd>[^<]+ · Quête</);
+assert.doesNotMatch(lastPlayed(undefined), / · (Défi|Quête)</);
+assert.doesNotMatch(lastPlayed(null, null), / · (Défi|Quête)</);
+assert.ok(lastPlayed('daily').includes('Dernière quête résolue'));
 assert.equal(values[playerHeaders.indexOf('Minutes 30 j clos')], null);
 assert.equal(values[playerHeaders.indexOf('Défis lancés')], 0);
 assert.equal(values[playerHeaders.indexOf('Version Android observée')], 'Non observée');
