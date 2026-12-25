@@ -3539,12 +3539,21 @@ read but never displayed still counts as unseen.
 ### Google Play review request (#1369)
 
 `src/ui/store-review.js` keeps one local record per installation,
-`lumenStoreReviewV1` (`quests`, `sessions`, `lastSession`, `lastAttempt`, `askedAt`),
+`lumenStoreReviewV1` (`quests`, `sessions`, `lastSession`, `lastAttempt`, `askedAt`,
+`webAskedAt`, `optOut`, `appSeen`),
 and a per-tab session marker `lumenStoreReviewSessionV1` in sessionStorage. Nothing is
 sent to the server, synced, exported or tied to an account; it is not player
 progress and an account change leaves it as is. In the Android app (TWA, native code
 ≥ 13) it opens `lumen-app://review`, handled by `ReviewActivity`
 (Play In-App Review). Details and acceptance: [android/PLAY.md](../android/PLAY.md#noter-lumen-sur-google-play-1369).
+
+The request starts on the result screen once its celebration is over and the victory is
+confirmed (« Quête suivante » never opens Mon ciel), or on a free Mon ciel. #1496: on
+Android outside the application, the same threshold opens the `#playRating` window, which
+leads to the Play listing; its date is `webAskedAt`, so it never delays the native card.
+The browser and the application share localStorage on the same phone: `appSeen` stops the
+window once the application was opened. iOS and desktop ask nothing. `optOut` is the
+« Ne plus demander d’avis » choice of the help window. Older records stay valid.
 
 ### Database hygiene of the #1430 audit (#1435, #1437, #1438, #1443)
 

@@ -818,9 +818,11 @@ les comptes :
 
 - seulement dans l'application Android, à partir du code natif 13, la première
   version qui contient `ReviewActivity` (1.0.10+12 n'en a pas) ;
-- seulement après la fermeture d'un écran de résultat, une fois **cinq quêtes
-  terminées sur au moins deux sessions**, et seulement quand Mon ciel est libre
-  depuis 1,5 s : pas de quête en cours, aucune fenêtre ouverte, en ligne ;
+- seulement après une victoire, une fois **cinq quêtes terminées sur au moins deux
+  sessions** : sur l'écran de résultat, célébration finie et victoire confirmée, ou
+  sur Mon ciel, libres depuis 1,5 s (pas de quête en cours, aucune fenêtre ouverte,
+  en ligne). « Quête suivante » ne passe pas par Mon ciel : avant ce changement, un
+  joueur qui enchaînait n'était jamais sollicité ;
 - au plus **une demande automatique tous les 90 jours par installation**. Elle est
   décomptée avant l'ouverture : si Play n'affiche rien (quota, appareil, réseau),
   le jeu continue sans relance ni ouverture du Store ;
@@ -836,6 +838,13 @@ serveur. Côté natif, le web ouvre
 `launchReviewFlow`) et se ferme quand Play a terminé. On revient alors au jeu
 inchangé, sans rechargement. Google ne dit jamais si un avis a été écrit.
 
+Dans l'Aide, « Noter sur Google Play » ouvre la fiche (Google demande de ne pas ouvrir
+sa carte depuis un bouton) et « Ne plus demander d'avis » coupe les demandes.
+
+Sur Android hors application (#1496), noter suppose d'avoir installé l'application :
+au même seuil, une fenêtre propose de la voir sur Google Play, au plus tous les 90 jours
+et jamais si l'application a déjà été ouverte sur ce téléphone.
+
 ### Recette
 
 1. Générer l'AAB par le workflow « Android closed testing ». Vérifier que le
@@ -843,10 +852,10 @@ inchangé, sans rechargement. Google ne dit jamais si un avis a été écrit.
    dans `src/ui/store-review.js`.
 2. Sur un Android installé via Play, avec un compte de test : seuil non atteint
    (moins de cinq quêtes, ou une seule session), aucune carte. Seuil atteint,
-   rouvrir l'application, terminer une quête, fermer le résultat : la carte
+   rouvrir l'application, terminer une quête, attendre sur le résultat : la carte
    Play apparaît une fois, ou rien si Play refuse (quota de test). Le jeu, le
    chrono et la progression sont inchangés.
 3. Tester un invité et un compte. Ensuite, une nouvelle victoire ne redemande
-   rien pendant 90 jours. Sur le Web et sur iOS, jamais de demande.
+   rien pendant 90 jours. Sur iOS et sur ordinateur, jamais de demande.
 4. Ne publier aucun faux avis. Pour revoir la carte en test, Google conseille
    un compte de piste de test interne ; le quota de Play s'applique.

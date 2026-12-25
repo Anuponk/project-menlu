@@ -3,21 +3,23 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { gameScreenSource } from './game-screen-source.mjs';
 import {
   createStoreReview, canAskStoreReview, STORE_REVIEW_KEY, STORE_REVIEW_SESSION_KEY, REVIEW_INTENT,
   REVIEW_BRIDGE_CODE, REVIEW_INTERVAL_MS, REVIEW_SETTLE_MS,
+  storeReviewAskedAt,
 } from '../src/ui/store-review.js';
 
 const memory = () => { const m = new Map(); return { getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)), removeItem: k => m.delete(k), map: m }; };
 function harness({ where = 'android-app', native = '1.0.11+' + REVIEW_BRIDGE_CODE, storage = memory(), session = memory(), clock = { t: Date.UTC(2026, 11, 21) } } = {}) {
-  const opened = [], timers = [];
+  const opened = [], timers = [], invited = [];
   let free = true;
   const review = createStoreReview({
-    storage, session, where: () => where, nativeVersion: native, safe: () => free, openUrl: url => opened.push(url),
+    storage, session, where: () => where, nativeVersion: native, safe: () => free, openUrl: url => opened.push(url), invite: () => invited.push(clock.t),
     now: () => clock.t, setTimer: (fn, ms) => { timers.push({ fn, ms }); return timers.length; }, clearTimer: () => {},
   });
   const settle = () => { const due = timers.splice(0); for (const timer of due) { assert.equal(timer.ms, REVIEW_SETTLE_MS); timer.fn(); } };
-  return { review, opened, storage, session, clock, settle, setFree: v => { free = v; } };
+  return { review, opened, invited, storage, session, clock, settle, setFree: v => { free = v; } };
 }
 const newSession = h => harness({ storage: h.storage, clock: h.clock });
 
@@ -103,4 +105,69 @@ test('the native side: transparent exported activity on lumen-app://review, Play
   assert.match(activity, /launchReviewFlow\(/);
   assert.doesNotMatch(activity, /market:\/\/|play\.google\.com\/store/, 'never opens the Store instead');
   assert.doesNotMatch(activity, /getIntent\(\)\.getData|getQueryParameter/, 'carries nothing from the page');
+});
+
+// #1496: outside the application, Android players are led to Google Play instead.
+const played = (options = {}) => {
+  let h = harness(options);
+  for (let i = 0; i < 5; i++) h.review.questCompleted('a' + i);
+  h = harness({ ...options, storage: h.storage, clock: h.clock });
+  h.review.questCompleted('b0');
+  return h;
+};
+
+test('#1496 Android browser: the window at the same threshold, never the native card', () => {
+  let h = played({ where: 'android-browser', native: null });
+  h.review.check(); h.settle(); h.review.check(); h.settle();
+  assert.deepEqual([h.invited.length, h.opened.length], [1, 0]);
+  h.clock.t += REVIEW_INTERVAL_MS - 1000;
+  h = harness({ where: 'android-browser', native: null, storage: h.storage, clock: h.clock });
+  h.review.questCompleted('c0'); h.review.check(); h.settle();
+  assert.equal(h.invited.length, 0, 'not before 90 days');
+  h.clock.t += 2000; h.review.check(); h.settle();
+  assert.equal(h.invited.length, 1);
+  assert.equal(storeReviewAskedAt(h.storage), h.clock.t, 'the other spontaneous requests keep their distance');
+  for (const where of ['ios-app', 'ios-browser', 'desktop']) {
+    h = played({ where, native: null }); h.review.check(); h.settle();
+    assert.deepEqual([h.invited.length, h.opened.length], [0, 0], where + ' cannot rate on Google Play');
+  }
+});
+
+test('#1496 the window never delays the native card, and stops once the application was opened', () => {
+  let h = played({ where: 'android-browser', native: null });
+  h.review.check(); h.settle();
+  assert.equal(h.invited.length, 1);
+  // The application on the same phone shares the browser's record.
+  h = harness({ storage: h.storage, clock: h.clock });
+  h.review.questCompleted('c0'); h.review.check(); h.settle();
+  assert.deepEqual(h.opened, [REVIEW_INTENT]);
+  h.clock.t += 2 * REVIEW_INTERVAL_MS;
+  h = harness({ where: 'android-browser', native: null, storage: h.storage, clock: h.clock });
+  h.review.questCompleted('d0'); h.review.check(); h.settle();
+  assert.equal(h.invited.length, 0, 'the application is already known on this phone');
+});
+
+test('« Ne plus me demander » silences both requests until the player changes it', () => {
+  for (const options of [{}, { where: 'android-browser', native: null }]) {
+    let h = played(options);
+    assert.equal(h.review.optedOut(), false);
+    assert.equal(h.review.setOptOut(true), true);
+    h.review.check(); h.settle();
+    h = harness({ ...options, storage: h.storage, clock: h.clock });
+    assert.equal(h.review.optedOut(), true, 'kept across sessions');
+    h.review.questCompleted('c0'); h.review.check(); h.settle();
+    assert.deepEqual([h.opened.length, h.invited.length], [0, 0]);
+    h.review.setOptOut(false); h.review.check(); h.settle();
+    assert.equal(h.opened.length + h.invited.length, 1);
+  }
+});
+
+test('#1369 game wiring: asked from the result screen, « Quête suivante » never opens Mon ciel', () => {
+  const source = gameScreenSource();
+  assert.match(source, /'lumen:celebration-end',\(\)=>\{[^}]*victoryCelebrationOver=true;storeReview\?\.check\(\);/s);
+  const free = source.slice(source.indexOf('const resultFree='), source.indexOf('storeReview=createStoreReview('));
+  for (const guard of ['victoryCelebrationOver', '!host.hidden', '!host.dataset.sync', 'mastery-prelude-playing', 'invitePacing.due()']) assert.ok(free.includes(guard), guard);
+  const wiring = source.slice(source.indexOf('storeReview=createStoreReview('), source.indexOf('invite:()=>playRating.show()'));
+  for (const guard of ['!socialChallenge', '!friendsShareMemory.shownThisSession()', '!challengeInviteShown', '!playInvitationShown', 'skyFree()||resultFree()']) assert.ok(wiring.includes(guard), guard);
+  assert.match(source, /qaActive&&place==='android-app'\?null:place/, 'QA never opens the native card');
 });

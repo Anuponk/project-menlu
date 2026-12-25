@@ -6,6 +6,15 @@
 // de récompense ni de relance : une demande automatique au plus tous les 90 jours par
 // installation, décomptée avant l'ouverture. Play seul décide d'afficher la carte et ne
 // dit jamais si un avis a été écrit. Rien n'est envoyé au serveur.
+//
+// La demande part de l'écran de résultat, une fois sa célébration finie (« Quête suivante »
+// ne passe pas par Mon ciel), ou de Mon ciel s'il est libre après une victoire.
+//
+// #1496 · Android hors application (navigateur, PWA) : noter sur Play suppose d'avoir
+// installé l'application. Au même seuil, une fenêtre invite donc à l'installer, avec sa
+// propre date (`webAskedAt`) : elle ne retarde pas la carte native. Jamais sur un appareil
+// où l'application a déjà été ouverte, ni sur iOS ou ordinateur. « Ne plus demander d'avis »
+// (`optOut`, dans l'Aide) coupe les deux demandes.
 
 export const STORE_REVIEW_KEY = 'lumenStoreReviewV1';
 export const STORE_REVIEW_SESSION_KEY = 'lumenStoreReviewSessionV1';
@@ -25,10 +34,10 @@ export function canAskStoreReview(where, nativeVersion) {
 }
 
 const count = (value) => (Number.isSafeInteger(value) && value >= 0 ? value : 0);
-function readState(storage) {
+function readState(storage, key) {
   try {
-    const raw = JSON.parse(storage.getItem(STORE_REVIEW_KEY) || 'null');
-    if (!raw || typeof raw !== 'object' || raw.v !== 1) return { v: 1, quests: 0, sessions: 0, lastSession: null, lastAttempt: null, askedAt: null };
+    const raw = JSON.parse(storage.getItem(key) || 'null');
+    if (!raw || typeof raw !== 'object' || raw.v !== 1) return { v: 1, quests: 0, sessions: 0, lastSession: null, lastAttempt: null, askedAt: null, webAskedAt: null, optOut: false, appSeen: false };
     return {
       v: 1,
       quests: count(raw.quests),
@@ -36,29 +45,35 @@ function readState(storage) {
       lastSession: typeof raw.lastSession === 'string' ? raw.lastSession : null,
       lastAttempt: typeof raw.lastAttempt === 'string' ? raw.lastAttempt : null,
       askedAt: Number.isFinite(raw.askedAt) ? raw.askedAt : null,
+      webAskedAt: Number.isFinite(raw.webAskedAt) ? raw.webAskedAt : null,
+      optOut: raw.optOut === true,
+      appSeen: raw.appSeen === true,
     };
   } catch {
     return null;
   }
 }
-function writeState(storage, state) {
+function writeState(storage, key, state) {
   try {
     const raw = JSON.stringify(state);
-    storage.setItem(STORE_REVIEW_KEY, raw);
-    return storage.getItem(STORE_REVIEW_KEY) === raw;
+    storage.setItem(key, raw);
+    return storage.getItem(key) === raw;
   } catch {
     return false;
   }
 }
 
-// #1402: when the review card was last asked for (null if never), for the pacing of the
-// other spontaneous requests. Reading it never changes the record.
-export function storeReviewAskedAt(storage) {
-  return readState(storage)?.askedAt ?? null;
+// #1402: when the review card or the #1496 window was last asked for (null if never), for
+// the pacing of the other spontaneous requests. Reading it never changes the record.
+export function storeReviewAskedAt(storage, key = STORE_REVIEW_KEY) {
+  const state = readState(storage, key);
+  const dates = [state?.askedAt, state?.webAskedAt].filter(Number.isFinite);
+  return dates.length ? Math.max(...dates) : null;
 }
 
-// where(): 'android-app' | … (pushContext). safe(): Mon ciel is shown and free (no
-// dialog, no quest running, page visible, online). openUrl opens the native intent.
+// where(): 'android-app' | … (pushContext). safe(): Mon ciel or a finished result screen
+// is shown and free (no dialog, no quest running, page visible, online). openUrl opens
+// the native intent; invite() shows the #1496 window.
 export function createStoreReview({
   storage,
   session,
@@ -66,6 +81,8 @@ export function createStoreReview({
   nativeVersion,
   safe,
   openUrl,
+  invite = () => {},
+  key = STORE_REVIEW_KEY,
   now = () => Date.now(),
   setTimer = (fn, ms) => setTimeout(fn, ms),
   clearTimer = (id) => clearTimeout(id),
@@ -83,17 +100,29 @@ export function createStoreReview({
   } catch {
     sessionId = null;
   }
-  const eligible = (state) =>
-    !!state &&
-    canAskStoreReview(where(), nativeVersion) &&
-    state.quests >= REVIEW_MIN_QUESTS &&
-    state.sessions >= REVIEW_MIN_SESSIONS &&
-    (state.askedAt === null || now() - state.askedAt >= REVIEW_INTERVAL_MS || state.askedAt > now());
-  // A finished quest (normal victory), counted once per attempt. Its result screen
-  // covers Mon ciel: the request can only follow once that screen is closed.
+  const load = () => readState(storage, key);
+  const save = (state) => writeState(storage, key, state);
+  // The browser and the installed application share this record on the same phone.
+  if (where() === 'android-app') {
+    const state = load();
+    if (state && !state.appSeen) save({ ...state, appSeen: true });
+  }
+  // Which date this place counts: the native card, the web window, or no request at all.
+  const dateField = (state) => {
+    if (canAskStoreReview(where(), nativeVersion)) return 'askedAt';
+    return where() === 'android-browser' && !state.appSeen ? 'webAskedAt' : null;
+  };
+  const eligible = (state) => {
+    const field = state && !state.optOut ? dateField(state) : null;
+    if (!field || state.quests < REVIEW_MIN_QUESTS || state.sessions < REVIEW_MIN_SESSIONS) return false;
+    const at = state[field];
+    return at === null || now() - at >= REVIEW_INTERVAL_MS || at > now();
+  };
+  // A finished quest (normal victory), counted once per attempt. The request follows on
+  // its result screen or, failing that, on Mon ciel; otherwise at the next victory.
   function questCompleted(attemptId) {
     if (!sessionId || typeof attemptId !== 'string' || !attemptId) return;
-    const state = readState(storage);
+    const state = load();
     if (!state || state.lastAttempt === attemptId) return;
     state.quests = Math.min(state.quests + 1, 1_000_000);
     if (state.lastSession !== sessionId) {
@@ -101,31 +130,39 @@ export function createStoreReview({
       state.lastSession = sessionId;
     }
     state.lastAttempt = attemptId;
-    if (writeState(storage, state)) pending = true;
+    if (save(state)) pending = true;
   }
   function cancel() {
     if (timer !== null) clearTimer(timer);
     timer = null;
   }
-  // Called whenever Mon ciel may have become free. Never asks twice for one result.
+  // Called whenever Mon ciel or the result screen may have become free. Never asks twice for one result.
   function check() {
     if (!pending || timer !== null) return false;
-    if (!eligible(readState(storage)) || !safe()) return false;
+    if (!eligible(load()) || !safe()) return false;
     timer = setTimer(() => {
       timer = null;
-      const state = readState(storage);
+      const state = load();
       if (!pending || !eligible(state) || !safe()) return;
       pending = false;
       // Counted before opening: whatever Play does, no new request for 90 days.
-      state.askedAt = now();
-      if (!writeState(storage, state)) return;
+      const field = dateField(state);
+      state[field] = now();
+      if (!save(state)) return;
       try {
-        openUrl(REVIEW_INTENT);
+        if (field === 'askedAt') openUrl(REVIEW_INTENT);
+        else invite();
       } catch {
         // Play shows nothing: carry on, nothing to retry.
       }
     }, REVIEW_SETTLE_MS);
     return true;
   }
-  return { questCompleted, check, cancel };
+  // « Ne plus demander d'avis » : the player's choice, kept on this device only.
+  const optedOut = () => load()?.optOut === true;
+  function setOptOut(value) {
+    const state = load();
+    return !!state && save({ ...state, optOut: value === true });
+  }
+  return { questCompleted, check, cancel, optedOut, setOptOut };
 }
