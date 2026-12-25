@@ -3153,6 +3153,7 @@ g[data-figure="expansion"] .sky-star.principal{fill:#ffe3a1}
 .expansion-card .expansion-card-kind[data-kind-value="fact"]{border-color:#3f8f6b;color:#a8efc9}
 .expansion-card [data-card-sources]{margin-top:6px}
 .expansion-card [data-card-status]{margin-top:12px}
+@media(max-height:700px){.expansion-card{padding:10px 16px}.expansion-card .expansion-card-summary{margin:6px 0 8px}.expansion-card dl div{padding:5px 8px}.expansion-card h3{margin:9px 0 2px}.expansion-card section p{line-height:1.4}}
 /* #1266: QA scenario of a chapter (administration menu). */
 #administrationPanel .qa-chapter-scenarios{display:grid;gap:6px;min-width:0}
 #administrationPanel .qa-chapter-scenarios label{font-size:12px;color:#86cfe5;text-align:left}

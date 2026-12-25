@@ -1,4 +1,4 @@
-// The card of a constellation of chapters III to X in the V2 sky (#1266): its Latin name,
+// The card of a constellation of chapters II (#1500) and III to X in the V2 sky (#1266): its Latin name,
 // principal star, region, legend, « did you know? » and little story. What is real is
 // labelled as such and names its source; everything else is labelled imaginary. The text
 // is fetched on the first tap (src/campaign/expansion-card-store.js).

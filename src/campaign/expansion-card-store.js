@@ -1,11 +1,22 @@
 // Cards of chapters III to X (name, legend, « did you know? »), fetched one chapter at a
 // time when a player opens one (#1266). The eight files weigh about 1 MB per language:
 // none is part of the start-up graph, and a chapter that is not published is never
-// requested. Unlike the drawings, a card is only read on a tap, so reading is a promise.
+// requested. Chapter II, the Imaginary Sky, has the same cards (#1500), always published.
+// Unlike the drawings, a card is only read on a tap, so reading is a promise.
 import { publishedExpansionChapters } from './catalogue-origin.js';
 import cardLanguages from '../../content/catalogue/expansion/cards-languages.json' with { type: 'json' };
 
 const CONSTELLATION = /^expansion-c(\d\d)-p\d\d-k\d\d$/;
+const IMAGINARY = /^imaginary-a1\d-c(?:0\d|10)$/;
+const IMAGINARY_CHAPTER = 2;
+const IMAGINARY_LANGUAGES = ['fr', 'en', 'es'];
+
+function chapterOfId(id) {
+  const text = String(id ?? '');
+  if (IMAGINARY.test(text)) return IMAGINARY_CHAPTER;
+  const match = CONSTELLATION.exec(text);
+  return match ? Number(match[1]) : null;
+}
 const CARDS_PER_CHAPTER = 100;
 const TEXT_FIELDS = ['name', 'latin', 'star', 'region', 'summary', 'legend', 'trivia', 'anecdote'];
 const KINDS = new Set(['fiction', 'fact']);
@@ -25,9 +36,14 @@ export const EXPANSION_CARD_LANGUAGES = Object.freeze(
 const two = (number) => String(number).padStart(2, '0');
 
 const cardFile = (chapter, language) =>
-  import(`../../content/catalogue/expansion/chapter-${two(chapter)}-cards.${language}.json`, {
-    with: { type: 'json' },
-  }).then((module) => module.default);
+  (chapter === IMAGINARY_CHAPTER
+    ? import(`../../content/catalogue/chapter-ii-cards.${language}.json`, {
+        with: { type: 'json' },
+      })
+    : import(`../../content/catalogue/expansion/chapter-${two(chapter)}-cards.${language}.json`, {
+        with: { type: 'json' },
+      })
+  ).then((module) => module.default);
 
 // The hundred cards of one chapter by constellation, or an error: never part of a file.
 export function expansionCardIndex(file, chapter, language) {
@@ -38,8 +54,7 @@ export function expansionCardIndex(file, chapter, language) {
     throw Error('expansion-cards-count');
   const cards = new Map();
   for (const card of file.cards) {
-    const match = CONSTELLATION.exec(String(card?.id ?? ''));
-    if (!match || Number(match[1]) !== chapter || cards.has(card.id))
+    if (chapterOfId(card?.id) !== chapter || cards.has(card.id))
       throw Error('expansion-cards-id');
     for (const field of TEXT_FIELDS)
       if (typeof card[field] !== 'string' || !card[field].trim())
@@ -73,7 +88,7 @@ export function expansionCardIndex(file, chapter, language) {
 }
 
 export function createExpansionCardStore({
-  chapters = publishedExpansionChapters,
+  chapters = [IMAGINARY_CHAPTER, ...publishedExpansionChapters],
   languages = EXPANSION_CARD_LANGUAGES,
   load = cardFile,
 } = {}) {
@@ -82,14 +97,18 @@ export function createExpansionCardStore({
   const pending = new Map();
 
   function chapterOf(id) {
-    const match = CONSTELLATION.exec(String(id ?? ''));
-    const chapter = match ? Number(match[1]) : null;
+    const chapter = chapterOfId(id);
     return chapter !== null && published.has(chapter) ? chapter : null;
   }
 
   // The language a player of `language` reads the cards of this chapter in.
-  const written = (language, chapter) =>
-    Object.hasOwn(languages, language) && languages[language].includes(chapter) ? language : 'fr';
+  const written = (language, chapter) => {
+    const known =
+      chapter === IMAGINARY_CHAPTER
+        ? IMAGINARY_LANGUAGES.includes(language)
+        : Object.hasOwn(languages, language) && languages[language].includes(chapter);
+    return known ? language : 'fr';
+  };
 
   // A failure (offline, first visit) is not remembered: the next tap tries again.
   function ensure(chapter, language) {
