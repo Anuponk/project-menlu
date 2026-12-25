@@ -1447,6 +1447,8 @@ body.daily-mode #board{box-shadow:0 0 0 3px var(--daily-accent),0 0 28px rgba(24
 .sky-reveal .sky-reveal-card{position:relative;isolation:isolate}
 .sky-reveal-progress{margin:0 0 4px;font-size:13px;font-weight:700;color:#bfe9ff;text-align:center}
 .sky-reveal-progress[hidden]{display:none}
+.sky-reveal #skyRevealCanvas{position:relative}
+#skyReveal #skyRevealCanvas .reveal-sheet{position:absolute;left:auto;right:0;bottom:0;width:auto;margin:0;box-shadow:none;z-index:1;min-height:44px;min-width:44px;padding:12px 6px 0;border:0;background:none;color:#9fdcff;font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .sky-reveal .sky-reveal-results{display:flex;flex-direction:column;gap:6px;max-width:440px;margin:2px auto 0}
 .sky-reveal .victory-rewards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;min-height:52px}
 .sky-reveal .victory-reward{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;padding:5px 1px;border:1px solid #2c4660;border-radius:11px;background:#0f2033;color:#d8f7ff;font-size:10px;font-weight:600;letter-spacing:-.01em;line-height:1.15;text-align:center;opacity:1;transform:none;animation:none}

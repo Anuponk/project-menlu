@@ -144,6 +144,16 @@ export async function verifyVictoryChallenge({send,evaluate},url){
     continue;
    }
   }
+  // #1499: the sheet of the constellation, from the result screen while Mon ciel is hidden.
+  const sheet=await evaluate(`(()=>{const b=document.querySelector('#skyRevealCanvas .reveal-sheet');if(!b)return null;const r=b.getBoundingClientRect(),c=document.querySelector('#skyReveal .sky-reveal-card'),p=document.querySelector('#skyRevealCanvas .sky-reveal-progress'),before=c.scrollHeight;b.hidden=true;b.style.display='none';const without=c.scrollHeight;b.hidden=false;b.style.display='';const q=p&&!p.hidden?(()=>{const g=document.createRange();g.selectNodeContents(p);return g.getBoundingClientRect()})():null;return {text:b.textContent,top:document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)===b,added:before-without,overlap:!!q&&q.width>0&&q.right>r.left&&q.bottom>r.top&&q.top<r.bottom,map:document.getElementById('mapModal').hidden}})()`);
+  if(process.env.LUMEN_SHOT&&width===390){const {data}=await send('Page.captureScreenshot',{format:'png'});(await import('node:fs')).writeFileSync(process.env.LUMEN_SHOT+'-sheet-'+mode+'.png',Buffer.from(data,'base64'))}
+  assert.deepEqual(sheet,{text:'Fiche',top:true,added:0,overlap:false,map:true},mode+' '+width);
+  await evaluate(`document.querySelector('.reveal-sheet').click()`);
+  assert.deepEqual(await evaluate(`(()=>{const d=document.getElementById('constellationFact'),r=d.getBoundingClientRect();return [d.open,r.width>100,document.getElementById('constellationFactTitle').textContent.length>0]})()`),[true,true,true],'the sheet is really displayed');
+  await evaluate(`document.querySelector('#constellationFact header button').click()`);
+  // The dialog's close event is queued: the focus comes back just after.
+  for(let i=0;i<40;i++){if(await evaluate(`!!document.activeElement?.classList.contains('reveal-sheet')`))break;await new Promise(r=>setTimeout(r,50));}
+  assert.deepEqual(await evaluate(`[document.getElementById('constellationFact').open,document.getElementById('skyReveal').hidden,document.activeElement?.classList.contains('reveal-sheet')]`),[false,false,true],'back to the same result');
   const button=await evaluate(`(()=>{const b=document.getElementById('skyRevealShare'),r=b.getBoundingClientRect();return {hidden:b.hidden,disabled:b.disabled,remarkable:b.classList.contains('remarkable'),inside:r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth}})()`);
   if(mode==='replay-cooldown'){
    assert(button.hidden,'#889: a replay inside the qualification cooldown cannot create a challenge');

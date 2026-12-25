@@ -88,6 +88,7 @@ export default Object.freeze({
   'results.bestForPuzzle': "Your best results for this puzzle",
   'results.questWaiting': "Ready to play · This quest awaits",
   'results.ready': "Ready to play",
+  'results.sheet': "Sheet",
   'results.starProgress': "◔ {lit} / {total} stars",
   'results.mySky': "✦ My Sky",
   'results.replay': "↻ Replay",

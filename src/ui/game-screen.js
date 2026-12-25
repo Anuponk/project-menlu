@@ -7689,6 +7689,14 @@ function expansionCardButton(entry){
  expansionCardMaker??=createExpansionCardDialog(document,{t,locale:()=>localePreference?.locale||'fr',displayName:item=>skyNavigation.displayName(item)});
  return expansionCardMaker(entry);
 }
+const constellationSheetButton=entry=>entry.expansion?expansionCardButton(entry):skyNavigation.createFactButton(entry);
+// #1499: the same sheet from the victory and « Ton bilan », beside the drawing. No sheet, no button.
+function attachRevealSheet(constellationId){
+ const host=document.getElementById('skyRevealCanvas');host.querySelector('.reveal-sheet')?.remove();
+ const entry=CONTENT_CONSTELLATIONS.find(item=>item.id===constellationId),button=entry?constellationSheetButton(entry):null;
+ if(!button)return;
+ button.classList.add('reveal-sheet');button.textContent=t('results.sheet');host.append(button);
+}
 function ensureV2Sky(){
  if(v2Sky)return v2Sky;
  // #1101: personal quest places, one bounded read per constellation (5 min cache, never
@@ -7774,7 +7782,7 @@ function ensureV2Sky(){
   if(skyNavigation.selectedConstellation()?.id!==entry.id)skyNavigation.open({detail:true,constellationId:entry.id});
   document.querySelector('#puzzleGrid [data-quest-id="'+CSS.escape(quest.id)+'"]')?.click();
  },
- factButton:entry=>entry.expansion?expansionCardButton(entry):skyNavigation.createFactButton(entry),
+ factButton:constellationSheetButton,
  guide:currentSkyGuide,
  renderGuide:guide=>renderSkyGuide(document,t,guide,{onDismiss:dismissSkyGuide}),
  // « Badges ⓘ » opens the existing rules panel; closing it returns focus to that button.
@@ -8022,6 +8030,7 @@ function showSkyReveal(beforeEarned=null,checkpoint=null,canonical=null){
   victoryPresentation.start(()=>{if(!o.hidden&&activeQuest().id===wonQuest&&lumenUser?.id===wonOwner&&lumenSupabase===wonClient&&attemptEngine.snapshot()?.attemptId===wonAttempt)o.classList.remove('victory-ranking-reveal')});
   o.classList.add('victory-ranking-reveal');showRanking();
  }
+ attachRevealSheet(canonical?.quest.constellationId||CONTENT_CONSTELLATIONS[p.index]?.id);
 }
 function closeUnifiedSkyReveal(){
  clearWinStar();clearChallengeInvite();clearFriendsShare();victoryCelebrationOver=false;
@@ -8108,7 +8117,7 @@ function openQuestReview(quest,{playReview=false,filtered=false,competitionRetur
  document.getElementById('skyRevealName').textContent=model.subtitle;
  document.getElementById('skyRevealCanvas').innerHTML='<svg class="sky-reveal-svg" viewBox="0 0 290 115">'+(astronomicalPrimarySvg({id:quest.constellationId},model.lit,model.count,model.lit)||'')+'</svg><div class="sky-reveal-progress"></div>';
  gildDrawing(document.querySelector('#skyRevealCanvas svg'),masteryDrawing(constellationMastery({id:quest.constellationId}),{still:true}));
- document.querySelector('#skyRevealCanvas .sky-reveal-progress').textContent=t('results.starProgress',{lit:model.lit,total:model.count});
+ document.querySelector('#skyRevealCanvas .sky-reveal-progress').textContent=t('results.starProgress',{lit:model.lit,total:model.count});attachRevealSheet(quest.constellationId);
  const rankingExpected=fillSavedPerformance(quest,model);
  // A challenge freezes a first success, so it is only offered after a victory.
  for(const id of ['skyRevealNext','skyRevealShare'])document.getElementById(id).hidden=true;
@@ -8749,6 +8758,7 @@ const skyFree=()=>document.getElementById('mapModal')?.hidden===false&&
   freeUnder(['mapModal']);
 // Page visible, online, and no dialog other than the given screens.
 const freeUnder=screens=>document.visibilityState==='visible'&&navigator.onLine!==false&&
+  !document.querySelector('dialog[open]')&&
   ![...document.querySelectorAll('[role="dialog"]:not([hidden]),[role="alertdialog"]:not([hidden])')].some(node=>!screens.includes(node.id)&&isV2Visible(node)&&node.getClientRects().length>0);
 const playDailyFromPopup=()=>{trackDaily('chip_opened');if(v2PlayHomeState().daily?.state==='done')void showDailyResultReadOnly();else handOffDaily()};
 // V2 morning recap: yesterday's result and podium, the reminder band, then « Jouer ».
