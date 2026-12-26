@@ -470,6 +470,25 @@ fi
         self.assertEqual((self.target / "index.html").read_text(), "original site")
         self.assertEqual((self.target / ".lumen-release-sha").read_text(), self.old)
 
+    def test_rollback_restores_a_known_release_and_stops_the_daily_window(self):
+        # #1498: only a release this server already published, static files only.
+        self.assertEqual(self.publish(self.old, mode="--rollback").returncode, 2, "never published here")
+        self.assertFalse((self.home / "lumen-private/release-stop").exists())
+        self.env["TEST_HTTP_SHA"] = self.old
+        (self.target / ".lumen-release-sha").unlink()
+        first = self.publish(self.old)
+        self.assertEqual(first.returncode, 0, first.stderr + first.stdout)
+        self.env["TEST_HTTP_SHA"] = self.sha
+        self.assertEqual(self.publish().returncode, 0)
+        self.assertNotEqual(self.publish(self.old).returncode, 0, "a publication never goes back by itself")
+        self.env["TEST_HTTP_SHA"] = self.old
+        self.env["TEST_GATE_STATUS"] = "75"
+        back = self.publish(self.old, mode="--rollback")
+        self.assertEqual(back.returncode, 0, back.stderr + back.stdout)
+        self.assertEqual((self.target / ".lumen-release-sha").read_text().strip(), self.old)
+        self.assertEqual(json.loads((self.target / "build-info.json").read_text())["sha"], self.old)
+        self.assertTrue((self.home / "lumen-private/release-stop").exists())
+
     def test_dry_run_changes_no_public_files(self):
         self.assertEqual(self.publish(mode="--dry-run").returncode, 0)
         self.assertEqual((self.target / "index.html").read_text(), "original site")

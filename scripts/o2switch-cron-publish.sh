@@ -10,8 +10,15 @@ MODE="${1:---deploy}"
 REQUESTED_SHA="${2:-}"
 # Closed list: historical revisions may predate these public pages.
 PUBLIC_PAGES=(mentions-legales.html confidentialite.html cgv.html supprimer-compte.html legal-notice.html privacy-policy.html terms-of-sale.html delete-account.html decouvrir.html jeu-de-logique/index.html discover.html descubrir.html comment-jouer.html how-to-play.html como-jugar.html apprendre-constellations.html learn-constellations.html constellations/index.html constellations/en.html aviso-legal.html politica-privacidad.html condiciones-venta.html eliminar-cuenta.html aprender-constelaciones.html constellations/es.html manifest-en.webmanifest manifest-es.webmanifest robots.txt sitemap.xml)
-[[ $# -le 2 && ( "$MODE" == "--deploy" || "$MODE" == "--dry-run" ) ]] || { echo "Usage: $0 [--deploy|--dry-run] [SHA]"; exit 2; }
+[[ $# -le 2 && ( "$MODE" == "--deploy" || "$MODE" == "--dry-run" || "$MODE" == "--rollback" ) ]] || { echo "Usage: $0 [--deploy|--dry-run] [SHA] | --rollback SHA"; exit 2; }
 [[ -z "$REQUESTED_SHA" || "$REQUESTED_SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "Invalid requested SHA" >&2; exit 2; }
+# #1498: an operator puts back a release this server already published. Static files only,
+# with the same backup and checks. The daily window stops until release-stop is removed.
+if [[ "$MODE" == "--rollback" ]]; then
+ [[ -n "$REQUESTED_SHA" && -s "$RELEASES/$REQUESTED_SHA/index.html" ]] || { echo "Unknown rollback release SHA" >&2; exit 2; }
+ mkdir -p "${HOME}/lumen-private"
+ touch "${HOME}/lumen-private/release-stop"
+fi
 for cmd in git python3 flock cp tar mktemp curl cmp install; do command -v "$cmd" >/dev/null || { echo "Missing $cmd" >&2; exit 1; }; done
 exec 9>"$LOCK"
 if [[ -n "$REQUESTED_SHA" ]]; then
@@ -39,7 +46,7 @@ SHA="$(git rev-parse HEAD)"
 if [[ -n "$REQUESTED_SHA" ]]; then
  git merge-base --is-ancestor "$REQUESTED_SHA" "$SHA" || { echo "Requested commit is not on main" >&2; exit 1; }
  SHA="$REQUESTED_SHA"
- if [[ -f "$TARGET/.lumen-release-sha" ]]; then
+ if [[ "$MODE" != "--rollback" && -f "$TARGET/.lumen-release-sha" ]]; then
   deployed="$(cat "$TARGET/.lumen-release-sha")"
   if [[ "$deployed" != "$SHA" && "$deployed" =~ ^[0-9a-f]{40}$ ]]; then
    git merge-base --is-ancestor "$deployed" "$SHA" || { echo "Refusing to replace a newer or divergent deployment" >&2; exit 1; }
@@ -53,7 +60,9 @@ if [[ -f "$TARGET/.lumen-release-sha" && "$(cat "$TARGET/.lumen-release-sha")" =
 fi
 # The GitHub API has an hourly quota (small when anonymous). On a new commit,
 # check CI at most every five minutes; a pending result never authorizes release.
-if [[ -n "$REQUESTED_SHA" ]]; then
+if [[ "$MODE" == "--rollback" ]]; then
+ echo "Rollback to $SHA, already verified when it was published"
+elif [[ -n "$REQUESTED_SHA" ]]; then
  # Event-driven deployment: independently verify the exact target, with no
  # polling cooldown or fallback to an older successful revision.
  python3 "$SOURCE/scripts/o2switch-ci-status.py" "$SHA"

@@ -24,6 +24,10 @@ This is not legal validation or authorization for SQL migrations, production
 purges/erasure, shared Auth changes, children or Google Play. Follow the
 [remaining-work checklist](PRIVACY_RELEASE_CHECKLIST.md) for those separate gates.
 
+Daily window (#1498, [contract](DAILY_RELEASE_1498.md)): once the owner has activated it
+(`LUMEN_DAILY_RELEASE=1`), a merge no longer publishes; the server publishes the head of `main` at
+most once a day from 05:05 Europe/Paris. Until then, the paragraph below applies unchanged.
+
 For o2switch, `Deploy Lumen to o2switch` publishes the exact successful `main`
 revision after all three release gates pass, when `O2SWITCH_DEPLOY_ENABLED=true`. The main ledger SQL workflow triggers
 publication after successful completion, so the deployment runner usually does
@@ -53,11 +57,10 @@ The private receiver and GitHub secret require one-time setup documented in
 ([run](https://github.com/Anuponk/lumen/actions/runs/39908907546)), but TigerProtect
 still intermittently rejects runners (503) and browser assets (429).
 A refusal by the hosting filter (exit 75: a TigerProtect 429/503 page, or any
-HTTP 403, which the receiver never sends) is retried from up to two fresh runner
+HTTP 403 or 453, which the receiver never sends) is retried from up to two fresh runner
 jobs; the workflow fails unless one attempt publishes and verifies the SHA.
 See the hosting-filter diagnosis in that runbook; deployment success alone
-does not establish browser availability. The ten-minute cron remains a fallback; event-driven publication
-does not wait for its five-minute CI-poll cooldown.
+does not establish browser availability. The ten-minute cron holds the daily window (#1498); it is no longer a fallback.
 1. Work on a non-production branch.
 2. Run tests + strict grid audit.
 3. Push and record GitHub commit SHA.

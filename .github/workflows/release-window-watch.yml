@@ -1,0 +1,33 @@
+name: Daily release watch
+
+# #1498: independent proof that the 05:05 window (held by the o2switch cron) did its work.
+# The server warns the owner itself, unless its own cron is dead: this run then fails,
+# which GitHub notifies. GitHub starts schedules hours late here; that is fine for a watch.
+# It reads the public site and git history, and never publishes anything.
+on:
+  schedule:
+    - cron: '45 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: release-window-watch
+  cancel-in-progress: true
+
+jobs:
+  watch:
+    if: github.ref == 'refs/heads/main' && (vars.LUMEN_DAILY_RELEASE == '1' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 300
+          persist-credentials: false
+      - name: Compare the public version with the window of the day
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B scripts/release-window-watch.py

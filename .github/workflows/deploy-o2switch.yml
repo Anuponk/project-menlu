@@ -5,7 +5,14 @@ on:
     workflows: ['Canonical ledger SQL regression']
     branches: [main]
     types: [completed]
+  # #1498: with the daily window active, the only way to publish outside it (P0 hotfix or
+  # an exception the owner approved). Same gates, same exact-SHA verification.
   workflow_dispatch:
+    inputs:
+      reason:
+        description: 'Why this cannot wait for the 05:05 window (P0 hotfix, approved exception)'
+        required: true
+        type: string
 permissions:
   contents: read
   actions: read
@@ -16,12 +23,15 @@ concurrency:
 # with HTTP 503 before PHP. A new job gets a new runner (usually a new IP), so a
 # hosting-filter refusal (exit 75) is retried by up to two further jobs. Every
 # other failure (gates, server publication, SHA mismatch) stops immediately.
+# #1498: LUMEN_DAILY_RELEASE=1 stops the publication after each merge; the server then
+# publishes once a day (scripts/o2switch-release-window.py). Unset: unchanged behaviour.
 jobs:
   deploy:
     if: >-
       vars.O2SWITCH_DEPLOY_ENABLED == 'true' &&
       ((github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
-       (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' &&
+       (github.event_name == 'workflow_run' && vars.LUMEN_DAILY_RELEASE != '1' &&
+        github.event.workflow_run.conclusion == 'success' &&
         github.event.workflow_run.event != 'pull_request' &&
         github.event.workflow_run.head_repository.full_name == github.repository))
     runs-on: ubuntu-latest
@@ -111,6 +121,7 @@ jobs:
     timeout-minutes: 2
     env:
       DEPLOY_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+      REASON: ${{ inputs.reason }}
       RESULTS: ${{ needs.deploy.outputs.result }} ${{ needs.deploy-retry-1.outputs.result }} ${{ needs.deploy-retry-2.outputs.result }}
     steps:
       - name: Require one verified publication
@@ -120,6 +131,7 @@ jobs:
           echo "Attempt results: $RESULTS"
           if [[ " $RESULTS " == *" published "* ]]; then
             printf 'Published Lumen commit `%s` to https://lumen.nopuna.fr\n' "$DEPLOY_SHA" >> "$GITHUB_STEP_SUMMARY"
+            if [[ -n "$REASON" ]]; then printf 'Published outside the daily window: %s\n' "$REASON" >> "$GITHUB_STEP_SUMMARY"; fi
             exit 0
           fi
           echo '::error::No verified publication (hosting filter refused every runner, or a non-retryable failure occurred)'

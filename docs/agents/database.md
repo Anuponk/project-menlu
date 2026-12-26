@@ -10,3 +10,4 @@ Chargé pour toute migration, fonction SQL, RLS, tâche planifiée ou requête d
 - Reads on production stay bounded and aggregated; logs only through the bounded-log rule of [cloud](cloud.md). Never paste player rows, identifiers or free text into an issue, a PR or a summary.
 - Never hardcode catalogue totals in SQL or fixtures: read them from the catalogue.
 - Repository and production histories differ (applied as plain SQL, other apps, rehearsal schemas): read [migration-history](../architecture/migration-history.md) before assuming a file is or is not applied.
+- With the daily web window active ([#1498](../DAILY_RELEASE_1498.md)), the public client can stay up to a day behind `main`: a migration must keep the version still online working (add first, remove in a later release).

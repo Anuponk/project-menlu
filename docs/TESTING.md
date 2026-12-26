@@ -240,7 +240,9 @@ assertion and unrelated transport/evaluation errors. Four suites reproduced RED
 before the correction; unrelated errors and all gameplay assertions remain
 blocking. This does not retry or ignore a failed test.
 
-o2switch HTTPS deploy retry (2026-11-14): `python3 scripts/o2switch-https-tests.py` also checks that a TigerProtect refusal exits 75 while every other failure exits 1, that an HTTP 403 on the trigger or the status (curl transport included) exits 75 without leaking the body while the receiver's own 400/401/405/413 stay final, that the PHP receiver never answers 403 (2026-12-19), that `o2switch-publish-attempt.sh` maps only 0/75 to `published`/`blocked`, and that `deploy-o2switch.yml` retries from at most two fresh runner jobs and fails unless one attempt published.
+Daily release window (#1498): `python3 scripts/o2switch-release-window-tests.py` runs the real window script on disposable repositories with a fake clock (one publication for several merges, frozen candidate, red, pending or unreadable gates, bounded retries, missed window, both clock changes, stop, simulation, watch verdicts). `o2switch-deploy-tests.py` covers the rollback of static files; `cockpit-operations-tests.mjs` and its browser suite cover the cockpit panel. No real server is touched.
+
+o2switch HTTPS deploy retry (2026-11-14): `python3 scripts/o2switch-https-tests.py` also checks that a TigerProtect refusal exits 75 while every other failure exits 1, that an HTTP 403 or 453 (#1493) on the trigger or the status (curl transport included) exits 75 without leaking the body while the receiver's own 400/401/405/413 stay final, that the PHP receiver never answers 403 (2026-12-19), that `o2switch-publish-attempt.sh` maps only 0/75 to `published`/`blocked`, and that `deploy-o2switch.yml` retries from at most two fresh runner jobs and fails unless one attempt published.
 
 Public-page release packaging: `python3 scripts/o2switch-deploy-tests.py` runs
 disposable Linux publisher fixtures. It checks that the three reviewed privacy
