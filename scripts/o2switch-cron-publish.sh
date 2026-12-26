@@ -39,8 +39,17 @@ if [[ -z "${GH_TOKEN:-}" && ( -e "$GITHUB_TOKEN_FILE" || -L "$GITHUB_TOKEN_FILE"
 fi
 [[ "$(git branch --show-current)" == "main" && -z "$(git status --porcelain)" ]] || { echo "Checkout must be a clean main"; exit 1; }
 export GIT_SSH_COMMAND="ssh -i $HOME/.ssh/lumen_github_pull -o IdentitiesOnly=yes -o BatchMode=yes"
+RUNNING="$(git hash-object "$0")"
 git fetch --quiet origin main
 git merge --ff-only origin/main
+# #1507: a release may need a newer publisher than the one that started (a new public
+# directory, a new check). Start again, once, with the version just received; the lock is
+# taken again by the new process.
+NEWER="$SOURCE/scripts/o2switch-cron-publish.sh"
+if [[ -z "${LUMEN_PUBLISHER_RESTARTED:-}" && -f "$NEWER" && "$(git hash-object "$NEWER")" != "$RUNNING" ]]; then
+ echo "Publisher updated, starting again"
+ LUMEN_PUBLISHER_RESTARTED=1 exec bash "$NEWER" "$@"
+fi
 SHA="$(git rev-parse HEAD)"
 [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || exit 1
 if [[ -n "$REQUESTED_SHA" ]]; then
@@ -157,8 +166,8 @@ if [[ ! -d "$RELEASE" ]]; then
    git cat-file -e "$SHA:$dir" || { echo "Missing verified directory $dir"; exit 1; }
    git archive "$SHA" "$dir" | tar -xf - -C "$TMP"
  done
- # #1057: public mini-puzzle pages; older revisions omit them.
- for dir in mini d studio; do
+ # #1057: public mini-puzzle pages, #1507: smart link; older revisions omit them.
+ for dir in mini d go studio; do
    if git cat-file -e "$SHA:$dir" 2>/dev/null; then git archive "$SHA" "$dir" | tar -xf - -C "$TMP"; fi
  done
  rm -f -- "$TMP/content/generated/daily-schedule.json" "$TMP/content/social/"official-????-??-??.jpg
@@ -218,7 +227,7 @@ done
 rm -rf -- "$TARGET/mini"
 if [[ -d "$RELEASE/mini" ]]; then cp -Rp "$RELEASE/mini" "$TARGET/mini"; fi
 # Dated links and the static Studio are reviewed public assets, never server scripts.
-for dir in d studio; do
+for dir in d go studio; do
  [[ ! -L "$TARGET/$dir" ]] || { echo "Refusing symlinked $dir" >&2; false; }
  if [[ -d "$RELEASE/$dir" ]]; then
   rm -rf -- "$TARGET/$dir"
@@ -275,6 +284,9 @@ if [[ -f "$RELEASE/src/admin/index.html" ]]; then
 fi
 if [[ -f "$RELEASE/mini/index.html" ]]; then
  curl -fsSL --max-redirs 2 --connect-timeout 5 --max-time 20 "https://lumen.nopuna.fr/mini/?release=$SHA" | cmp -s - "$RELEASE/mini/index.html"
+fi
+if [[ -f "$RELEASE/go/index.html" ]]; then
+ curl -fsSL --max-redirs 2 --connect-timeout 5 --max-time 20 "https://lumen.nopuna.fr/go/?release=$SHA" | cmp -s - "$RELEASE/go/index.html"
 fi
 for page in "${PUBLIC_PAGES[@]}"; do
  if [[ -f "$RELEASE/$page" ]]; then

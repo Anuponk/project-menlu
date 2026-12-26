@@ -324,6 +324,9 @@ elif [[ "$endpoint" == *'/admin/analytics?'* ]]; then
 elif [[ "$endpoint" == *'/constellations?'* ]]; then
  [[ "${TEST_CONSTELLATIONS_FORBIDDEN:-0}" != 1 ]] || exit 22
  cat "$HOME/lumen.nopuna.fr/constellations/index.html"
+elif [[ "$endpoint" == *'/go/?'* ]]; then
+ [[ "${TEST_GO_FORBIDDEN:-0}" != 1 ]] || exit 22
+ cat "$HOME/lumen.nopuna.fr/go/index.html"
 elif [[ "$endpoint" == *'/jeu-de-logique?'* ]]; then
  [[ "${TEST_LOGIC_LANDING_FORBIDDEN:-0}" != 1 ]] || exit 22
  cat "$HOME/lumen.nopuna.fr/jeu-de-logique/index.html"
@@ -488,6 +491,40 @@ fi
         self.assertEqual((self.target / ".lumen-release-sha").read_text().strip(), self.old)
         self.assertEqual(json.loads((self.target / "build-info.json").read_text())["sha"], self.old)
         self.assertTrue((self.home / "lumen-private/release-stop").exists())
+
+    def test_smart_link_directory_is_published_and_checked(self):
+        # #1507: shared links lead to /go/: a release where it does not answer is not kept.
+        (self.source / "go").mkdir()
+        (self.source / "go/index.html").write_text("smart link")
+        self.git("add", ".")
+        self.git("commit", "-m", "smart link")
+        sha = self.git("rev-parse", "HEAD").strip()
+        self.env.update(TEST_HTTP_SHA=sha, TEST_GO_FORBIDDEN="1")
+        self.assertNotEqual(self.publish(sha).returncode, 0)
+        self.assertEqual((self.target / "index.html").read_text(), "original site")
+        self.assertFalse((self.target / "go").exists())
+        self.env["TEST_GO_FORBIDDEN"] = "0"
+        result = self.publish(sha)
+        self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
+        self.assertEqual((self.target / "go/index.html").read_text(), "smart link")
+
+    def test_a_newer_publisher_received_with_the_release_takes_over_once(self):
+        script = self.source / "scripts/o2switch-cron-publish.sh"
+        script.write_text('echo "newer publisher $* restarted=$LUMEN_PUBLISHER_RESTARTED"\n')
+        self.git("add", ".")
+        self.git("commit", "-m", "newer publisher")
+        sha = self.git("rev-parse", "HEAD").strip()
+        result = self.publish(sha)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("newer publisher --deploy %s restarted=1" % sha, result.stdout)
+        # The same version goes on in the same process; a restarted one never loops.
+        script.write_bytes((ROOT / "scripts/o2switch-cron-publish.sh").read_bytes())
+        self.git("commit", "-am", "same publisher")
+        sha = self.git("rev-parse", "HEAD").strip()
+        self.env["TEST_HTTP_SHA"] = sha
+        result = self.publish(sha)
+        self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
+        self.assertNotIn("starting again", result.stdout)
 
     def test_dry_run_changes_no_public_files(self):
         self.assertEqual(self.publish(mode="--dry-run").returncode, 0)

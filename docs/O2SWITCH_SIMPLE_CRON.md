@@ -167,6 +167,8 @@ Le document root `~/lumen.nopuna.fr` reste un **dossier réel** (pas de lien sym
 
 Le script `scripts/o2switch-cron-publish.sh` récupère le dépôt depuis son remote GitHub HTTPS public, attend un workflow **push sur main** terminé en succès pour le SHA exact, et ne publie que lorsqu'une nouvelle version est disponible. Il prépare les fichiers en dehors du document root, archive le site public dans `~/lumen-deploy-backups`, copie les assets et restaure l'archive si copie ou vérification HTTP échoue. Il ne modifie jamais Supabase ni les données locales des joueurs. **Il ne s'agit pas d'une publication atomique : un visiteur peut voir des ressources mélangées pendant la copie.** Le script ne garantit pas le rollback d'une panne brutale du serveur ou d'un SIGKILL.
 
+Depuis #1507, si la version reçue apporte un script de publication plus récent, celui-ci prend la suite une seule fois : un nouveau dossier public est donc servi dès la publication qui l'introduit.
+
 ## Test sans publication
 
 Depuis SSH, après merge et réussite du workflow push/main :
