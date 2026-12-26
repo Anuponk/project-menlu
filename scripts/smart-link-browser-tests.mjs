@@ -1,5 +1,5 @@
 // #1507: the smart link in a real browser: Android (Chrome and the browsers inside Facebook,
-// Instagram and LinkedIn), iPhone and computer. Google Play is out of reach there.
+// Instagram and LinkedIn), iPhone and computer. Google Play itself is not tested.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { closeBrowser, connectBrowser } from './cdp-client.mjs';
@@ -33,7 +33,7 @@ try {
   await send('Runtime.enable');
   await send('Network.enable');
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
-  // The test never leaves this machine: Google Play cannot be reached.
+  // Google Play opens or, without network, ends on the browser's error page: both are the store.
   await send('Network.setBlockedURLs', { urls: ['*play.google.com*'] });
   const clear = async () => {
     await send('Page.navigate', { url: new URL('/icon.svg', base).href });
@@ -67,7 +67,7 @@ try {
   await agent('facebook');
   await clear();
   await send('Page.navigate', { url: new URL('/go/?s=fb', base).href });
-  await until("location.href.startsWith('chrome-error')", 'first automatic move');
+  await until("/^(?:chrome-error:|https:\\/\\/play\\.google\\.com\\/)/.test(location.href)", 'first automatic move');
   results.push('the first visit leaves for Google Play by itself');
 
   // The badge on a Pixel 6 (412 × 915) and on narrower screens, in Chrome and in Facebook.
