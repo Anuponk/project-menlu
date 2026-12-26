@@ -43,7 +43,7 @@ try{
  assert.equal(await evaluate('document.getElementById("creditsPanel").hidden'),true,'Close button collapses the credits');
  assert.equal(await evaluate('document.activeElement?.id'),'showCredits','Focus returns to the menu entry');
  const board=await evaluate('JSON.stringify(lumenDiagnostics.snapshot().state)');
- const discovery='https://lumen.nopuna.fr/decouvrir.html';
+ const discovery='https://lumen.nopuna.fr/go/?s=invite';
  const invite='document.getElementById("inviteLumenFriends")';
  const copy='document.getElementById("lumenShareCopy")';
  const dialog='document.getElementById("lumenShareDialog")';
@@ -52,7 +52,7 @@ try{
  await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',text:'\r',unmodifiedText:'\r',windowsVirtualKeyCode:13,nativeVirtualKeyCode:13});
  await send('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
  await until('!!window.sharedInvitation','native invitation');
- assert.deepEqual(await evaluate('window.sharedInvitation'),{title:'Découvrir Lumen',text:'✨ J’ai découvert Lumen, un jeu de logique où tu rallumes les constellations. Tu veux essayer ?',url:discovery+'?utm_source=player_invite&utm_medium=referral'},'Inviter carries its own campaign code, distinct from Partager (#881 Lot 1)');
+ assert.deepEqual(await evaluate('window.sharedInvitation'),{title:'Découvrir Lumen',text:'✨ J’ai découvert Lumen, un jeu de logique où tu rallumes les constellations. Tu veux essayer ?',url:'https://lumen.nopuna.fr/go/?s=invite'},'Inviter carries its own campaign code, distinct from Partager (#881 Lot 1)');
  assert.equal(await evaluate(dialog+'.open'),false,'Cancellation stays quiet');
  await send('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
  await evaluate(`Object.defineProperty(navigator,'share',{value:undefined});Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async value=>window.copiedLink=value}});${invite}.click()`);
@@ -60,7 +60,7 @@ try{
  await evaluate(copy+'.click()');
  await until('window.copiedLink!==undefined','copy action');
  const copied=await evaluate('({status:document.getElementById("lumenShareStatus").textContent,link:window.copiedLink,manual:!document.getElementById("lumenShareManual").hidden})');
- assert.deepEqual(copied,{status:'Lien copié !',link:discovery,manual:false});
+ assert.deepEqual(copied,{status:'Lien copié !',link:'https://lumen.nopuna.fr/go/?s=invite',manual:false});
  assert.equal(await evaluate('window.copiedLink'),discovery);
  await evaluate(`Object.defineProperty(navigator,'clipboard',{value:undefined});${copy}.click()`);
  await until('document.activeElement.id==="lumenShareSelection"','manual selection focus');

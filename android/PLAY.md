@@ -859,3 +859,19 @@ et jamais si l'application a déjà été ouverte sur ce téléphone.
    rien pendant 90 jours. Sur iOS et sur ordinateur, jamais de demande.
 4. Ne publier aucun faux avis. Pour revoir la carte en test, Google conseille
    un compte de piste de test interne ; le quota de Play s'applique.
+
+## Référence d'installation Google Play (#1507)
+
+`InstallOrigin` lit une fois, au premier lancement d'une installation neuve venue de Google
+Play, la référence du lien suivi (`com.android.installreferrer:installreferrer:2.2`), pendant la
+vérification de mise à jour existante et dans les mêmes deux secondes. Elle passe au jeu dans le
+fragment d'ouverture (`lumen-referrer=…`), jamais envoyé à un serveur ; le jeu n'en garde que des codes
+de listes fermées et le défi à reprendre. Sans réponse, deux autres lancements à froid réessaient, puis
+plus rien. Une mise à jour n'est pas une installation : rien n'est lu. Ni identifiant publicitaire ni
+heure de clic. La bibliothèque ajoute la permission de service
+`com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE`.
+
+Il faut un **nouvel AAB**. Recette, sur la piste de test interne : désinstaller Lumen, ouvrir la fiche avec
+`&referrer=utm_source%3Drecette%26utm_campaign%3Daab%26lumen_to%3Ddaily`, installer, ouvrir : le Défi
+du jour s'affiche et le cockpit montre « Autre lien balisé », preuve « Référence d'installation Google
+Play ». Contrat : [ACQUISITION_1507](../docs/ACQUISITION_1507.md).

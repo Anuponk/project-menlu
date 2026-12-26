@@ -32,7 +32,9 @@ def verify_manifest(xml, package, debug):
     receiver_permission = package + '.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
     # #729: Play Billing adds BILLING and ACCESS_NETWORK_STATE through the billing library.
     assert permissions == {'android.permission.INTERNET', 'android.permission.POST_NOTIFICATIONS', receiver_permission,
-                           'com.android.vending.BILLING', 'android.permission.ACCESS_NETWORK_STATE'}, permissions
+                           'com.android.vending.BILLING', 'android.permission.ACCESS_NETWORK_STATE',
+                           # #1507: added by the Install Referrer library, a Google Play service permission.
+                           'com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE'}, permissions
     declared = {item.attrib[ANDROID + 'name']: item.attrib[ANDROID + 'protectionLevel']
                 for item in manifest.findall('permission')}
     assert set(declared) == {receiver_permission}, declared

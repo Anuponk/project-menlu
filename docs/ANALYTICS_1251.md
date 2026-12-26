@@ -81,6 +81,8 @@ câblage dans `src/ui/game-screen.js`.
 - **Invités** : non mesurés par P1 à P3 (client et serveur). Seul leur passage par l'écran
   de compte de la quête 6 l'est, par la quatrième collecte ([ANALYTICS_1360](ANALYTICS_1360.md)),
   et le déroulement de leur partie, par la cinquième ([ANALYTICS_1504](ANALYTICS_1504.md)).
+- **Nouveaux joueurs** : l'origine de leur première arrivée, une seule fois, est la sixième
+  collecte ([ACQUISITION_1507](ACQUISITION_1507.md)), sous la même opposition.
 - **Effacement / export** : `attempt_closures` entre dans `lumen_privacy.policy()`
   (chaîne `policy_before_audience_1251`, `install_guards()`), donc dans la revue
   d'effacement et l'export ; `analytics_events` et `screen_views` y étaient déjà.

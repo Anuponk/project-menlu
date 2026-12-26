@@ -61,7 +61,7 @@ export async function verifyHowToPlay({send,evaluate},baseUrl,language='fr'){
  assert.equal(r.h1,{fr:'Comment jouer à Lumen',en:'How to play Lumen',es:'Cómo jugar a Lumen'}[language]);assert.equal(r.images.length,4);assert.equal(r.images.every(Boolean),true,'Example grids load');
  assert.equal(r.overflow,false,'No horizontal overflow');assert.equal(r.play,'/');assert.equal(r.reachable,true,'Play button reachable');
  assert.equal(r.focused,true,'Play button keyboard-focusable');assert(r.imgWidth>=200,'Example grid readable: '+r.imgWidth);
- assert.equal(r.scripts,0,'No executable script');
+ assert.equal(r.scripts,1,'Only the first-arrival script (#1507)');
  return {fr:{howToPlay:true,exampleWidth:r.imgWidth},en:{englishHowToPlay:true,englishExampleWidth:r.imgWidth},es:{spanishHowToPlay:true,spanishExampleWidth:r.imgWidth}}[language];
 }
 // #769: « Apprendre les constellations en jouant » renders without script, its image
@@ -87,7 +87,7 @@ export async function verifyLearnConstellations({send,evaluate},baseUrl,language
  assert.equal(r.language,language);assert.equal(r.alternate,language==='fr'?'/learn-constellations.html':'/apprendre-constellations.html');assert.equal(r.alternateFocused,true);
  assert.equal(r.h1,{fr:'Apprendre les constellations en jouant',en:'Learn the constellations as you play',es:'Aprende las constelaciones jugando'}[language]);assert.equal(r.images.length>=1&&r.images.every(Boolean),true,'Sky image loads');
  assert.equal(r.overflow,false,'No horizontal overflow');assert.equal(r.play,'/');assert.equal(r.reachable,true,'Play button reachable');
- assert.equal(r.scripts,0,'No script');assert.match(r.constellations,{fr:/Cassiopée/,en:/Cassiopeia/,es:/Casiopea/}[language]);
+ assert.equal(r.scripts,1,'Only the first-arrival script (#1507)');assert.match(r.constellations,{fr:/Cassiopée/,en:/Cassiopeia/,es:/Casiopea/}[language]);
  return {fr:{learnConstellations:true},en:{englishLearnConstellations:true},es:{spanishLearnConstellations:true}}[language];
 }
 

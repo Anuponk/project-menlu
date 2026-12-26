@@ -791,6 +791,15 @@ identity. The cockpit reads `lumen_admin_guest_journeys_1504` and
 `lumen_admin_guest_journey_1504`. No guest session is ever opened in an automated browser
 (#1503).
 
+First arrival (#1507, `20261227090000_acquisition_1507.sql`, contract
+[ACQUISITION_1507](ACQUISITION_1507.md)). The device keeps one record, `lumenAcquisitionV1`
+(measurement only, noted before anything else writes; dropped by the audience opt-out), sent
+once with `lumen_acquisition_first_touch` when a guest or an account of less than 48 hours
+exists. Table `lumen_commands.acquisition_sources`, one row per identity, first answer kept;
+a trigger on `guest_merges` moves it to a **new** account and never blocks the merge. The
+cockpit reads `lumen_admin_acquisition_1507` (aggregates only). `lumenPendingLinkV1` keeps the
+challenge or invitation opened before an installation, seven days, read once.
+
 Challenge invitation (#1380). After two moments of pride, the result screen proposes
 « Et si tu défiais un ami ? »: the first complete constellation, then the first mastery at
 the first attempt on another grid once a constellation is complete. The choice of moment

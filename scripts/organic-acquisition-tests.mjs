@@ -127,7 +127,7 @@ assert.equal(miniLocale({ storage: { getItem: () => null }, navigator: { languag
 assert.equal(miniLocale({ storage: { getItem: () => { throw Error('blocked'); } }, navigator: { languages: ['it'] } }), 'fr');
 
 // Campaign links: allowlisted sources, reviewed flags kept, sanitized campaign.
-assert.equal(playerShareUrlFor('fr'), 'https://lumen.nopuna.fr/decouvrir.html?utm_source=player_share&utm_medium=referral');
+assert.equal(playerShareUrlFor('fr'), 'https://lumen.nopuna.fr/go/?s=share');
 assert.throws(() => campaignUrl('https://lumen.nopuna.fr/', 'spam'));
 const install = new URL(campaignUrl('https://lumen.nopuna.fr/?install=1&x=1', 'mini_puzzle', { campaign: 'mini 2026/12', keep: ['install'] }));
 assert.deepEqual([...install.searchParams.keys()], ['install', 'utm_source', 'utm_medium', 'utm_campaign']);
@@ -154,6 +154,9 @@ for (const post of plan.posts) {
   assert.equal(post.kind, 'official', post.day);
   const url = new URL(post.link);
   assert.equal(url.searchParams.get('utm_source'), 'facebook_daily');
+  // #1507: each publication is told apart, and Google Play is named first.
+  assert.equal(url.searchParams.get('utm_content'), 'defi_' + post.day);
+  assert.ok(post.message.indexOf('Google Play') > 0 && post.message.indexOf('Google Play') < post.message.indexOf('iPhone'));
   assert.ok(post.message.includes(post.link));
   assert.ok(!/(ligne|colonne|row|column)\s*\d/i.test(post.message), 'No coordinates: ' + post.day);
   assert.equal(post.image,null,'The campaign never points at a public future grid');

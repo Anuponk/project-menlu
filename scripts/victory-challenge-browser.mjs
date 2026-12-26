@@ -109,7 +109,7 @@ export async function verifyVictoryChallenge({send,evaluate},url){
    await evaluate(`document.getElementById('friendsShareAccept').click()`);
    for(let i=0;i<50;i++){if(await evaluate('!!window.__friendsShare'))break;await new Promise(r=>setTimeout(r,50));}
    const shared=await evaluate(`(()=>{const {title,text,url}=window.__friendsShare||{};return {title,text,url}})()`);
-   assert.deepEqual(shared,{title:'Découvrir Lumen',text:'✨ J’ai découvert Lumen, un jeu de logique où tu rallumes les constellations. Tu veux essayer ?',url:'https://lumen.nopuna.fr/jeu-de-logique/?utm_source=player_invite&utm_medium=referral'});
+   assert.deepEqual(shared,{title:'Découvrir Lumen',text:'✨ J’ai découvert Lumen, un jeu de logique où tu rallumes les constellations. Tu veux essayer ?',url:'https://lumen.nopuna.fr/go/?s=invite&to=friends'});
    assert.deepEqual(await evaluate(`[document.getElementById('friendsShare').hidden,document.getElementById('skyReveal').hidden,document.getElementById('challengeShareModal').hidden]`),[true,false,true],'back to the result, no challenge created');
    assert.equal(await evaluate('window.__challengeCalls.length'),0,'nothing is created or sent by itself');
    results.push({width,mode,friendsShare:'shared',simulatedRpc:true});
@@ -195,7 +195,7 @@ export async function verifyVictoryChallenge({send,evaluate},url){
     for(let i=0;i<50;i++){if(await evaluate('!!window.__adventureShare'))break;await new Promise(r=>setTimeout(r,50));}
     const adventureShare=await evaluate(`(()=>{const {title,text,url,files}=window.__adventureShare||{};return {title,text,url,files:files?.map(f=>({type:f.type,size:f.size}))}})()`);
     assert.equal(adventureShare.title,'Aventure accomplie dans Lumen');
-    assert.equal(adventureShare.url,'https://lumen.nopuna.fr/decouvrir.html?utm_source=player_share&utm_medium=referral');
+    assert.equal(adventureShare.url,'https://lumen.nopuna.fr/go/?s=share');
     assert.match(adventureShare.text,/constellations? rallumées?/,'the card states the confirmed constellation count');
     if(adventureShare.files){assert.equal(adventureShare.files[0].type,'image/png');assert(adventureShare.files[0].size>0&&adventureShare.files[0].size<100_000)}
     if(await evaluate(`document.getElementById('lumenShareDialog').open`))await evaluate(`document.getElementById('lumenShareDialog').close()`);

@@ -1,8 +1,8 @@
 import {createTranslator} from './i18n.js';
-import {campaignUrl, discoveryUrl, discoveryUrlFor, friendsPageFor, inviteShareUrl, inviteShareUrlFor, isDiscoveryUrl, playerShareUrl, playerShareUrlFor} from '../analytics/acquisition.js';
+import {discoveryUrl, discoveryUrlFor, friendsPageFor, friendsShareUrlFor, inviteShareUrl, inviteShareUrlFor, playerShareUrl, playerShareUrlFor} from '../analytics/acquisition.js';
 import {astronomicalIllumination} from './astronomical-reference-svg.js';
 
-export {discoveryUrl, discoveryUrlFor, friendsPageFor, inviteShareUrl, inviteShareUrlFor, playerShareUrlFor};
+export {discoveryUrl, discoveryUrlFor, friendsPageFor, friendsShareUrlFor, inviteShareUrl, inviteShareUrlFor, playerShareUrlFor};
 // Native result shares carry the Partager campaign; Inviter has its own code.
 export const resultShareUrl = playerShareUrl;
 
@@ -10,7 +10,7 @@ const french = createTranslator().t;
 // #759: shared copy follows the player's language (#754); French stays the default.
 // #933: so does the destination (discover.html in English).
 export function inviteShare(t = french, locale = 'fr') {
-  return { title: t('share.inviteTitle'), text: t('share.inviteText'), url: discoveryUrlFor(locale) };
+  return { title: t('share.inviteTitle'), text: t('share.inviteText'), url: inviteShareUrlFor(locale) };
 }
 export const inviteShareData = Object.freeze(inviteShare());
 
@@ -50,7 +50,7 @@ export function resultShareData({ ordinal, constellation, time, badges, mileston
       badges.join(' · '),
       t('share.yourTurn'),
     ].filter(Boolean).join('\n'),
-    url: discoveryUrlFor(locale),
+    url: playerShareUrlFor(locale),
   };
 }
 
@@ -167,10 +167,9 @@ export function createShareDialog(document, navigator, t = createTranslator().t,
   };
   native.onclick = async () => {
     const state = current;
-    // Only generic discovery links get the Partager campaign, on the same-language
-    // page; a challenge or other specific link keeps its own destination (#759, #933).
-    const url = isDiscoveryUrl(state.data.url) ? campaignUrl(state.data.url, 'player_share') : state.data.url;
-    const outcome = await tryNativeShare(navigator, { ...state.data, url }, state.image);
+    // #1507: the shared link already says whether it is an invitation or a result, copied or
+    // sent; a challenge or other specific link keeps its own destination (#759, #933).
+    const outcome = await tryNativeShare(navigator, state.data, state.image);
     if (current !== state || !dialog.open) return;
     if (outcome === 'shared') dialog.close();
     if (outcome === 'unavailable') {
@@ -190,14 +189,13 @@ export function createShareDialog(document, navigator, t = createTranslator().t,
     text(data, origin) {
       open(data, { origin });
     },
-    // The discovery page in the current language, for any other generic share.
-    discoveryUrl: () => discoveryUrlFor(locale()),
+    // The smart link in the current language, for any other generic share.
+    shareUrl: () => playerShareUrlFor(locale()),
     warmPromo,
-    // #1402: `page` gives the destination for a language (the discovery page by default);
-    // the native sheet gets it with the player_invite campaign, the fallback the plain page.
-    async invite(origin, { page = discoveryUrlFor } = {}) {
+    // #1402: `link` gives the shared link for a language (the invitation by default).
+    async invite(origin, { link = inviteShareUrlFor } = {}) {
       const lang = locale();
-      const data = { ...inviteShare(t, lang), url: page(lang) };
+      const data = { ...inviteShare(t, lang), url: link(lang) };
       const image = promoImages.get(promoImagePath(lang))?.file ?? null;
       if (!image) void warmPromo(lang);
       // #925: the native sheet opens no Lumen dialog, so it takes the central
@@ -206,7 +204,7 @@ export function createShareDialog(document, navigator, t = createTranslator().t,
       const done = hold();
       try {
         // Text + link always; the picture too when the channel accepts files.
-        const outcome = await tryNativeShare(navigator, { ...data, url: campaignUrl(page(lang), 'player_invite') }, image);
+        const outcome = await tryNativeShare(navigator, data, image);
         if (outcome === 'unavailable' && origin.getClientRects().length) {
           open(data, { invitation: true, origin });
         }
@@ -288,7 +286,7 @@ function shareCardCanvas(document, model, url, copy = null) {
   if (time) line(copy?.time || 'Temps final ' + time, 532, 'bold 28px sans-serif', '#f2fbff');
   if (badges.length) line(badges.join(' · '), 580, 'bold 23px sans-serif', '#ffe3a1');
   line(copy?.cta || 'À toi de jouer !', 650, 'bold 32px sans-serif', '#f2fbff');
-  line(url.replace('https://', ''), 694, '22px sans-serif', '#a9bfd0');
+  line(url.replace('https://', '').replace(/\/?([?#].*)?$/, ''), 694, '22px sans-serif', '#a9bfd0');
   return new Promise(resolve => canvas.toBlob(blob => {
     resolve(blob && new File([blob], 'lumen-quete-' + ordinal + '.png', { type: 'image/png' }));
   }, 'image/png'));

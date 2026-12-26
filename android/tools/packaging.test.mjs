@@ -102,6 +102,15 @@ test('Android dependencies, SDK and toolchain are explicit; release never uses d
   assert.doesNotMatch(build, /signingConfig signingConfigs\.debug/);
   assert.match(build, /Provide all four LUMEN_UPLOAD_/);
 });
+test('#1507: the install reference is read once, within the update check, and only handed to the web game', () => {
+  assert.match(read('app/build.gradle'), /com\.android\.installreferrer:installreferrer:2\.2/);
+  const launcher = read('app/src/main/java/fr/nopuna/lumen/LauncherActivity.java');
+  assert.match(launcher, /InstallOrigin\.expected\(info\.firstInstallTime, info\.lastUpdateTime/);
+  assert.match(launcher, /handler\.postDelayed\(\(\) -> finishCheck\(generation\), CHECK_MS\);\s+readInstallOrigin\(generation\);/);
+  assert.match(launcher, /putBoolean\("origin_done", true\)/);
+  assert.doesNotMatch(launcher, /getReferrerClickTimestamp|AdvertisingId/);
+  assert.doesNotMatch(launcher, /Log\.[a-z]\([^;]*origin/);
+});
 test('icons cover pre-adaptive and adaptive launchers plus PNG TWA splash', () => {
   for (const [density,size] of [['mdpi',48],['hdpi',72],['xhdpi',96],['xxhdpi',144],['xxxhdpi',192]]) {
     const png=readFileSync(root + `app/src/main/res/mipmap-${density}/ic_launcher.png`);

@@ -96,19 +96,19 @@ export async function verifySocialHub({send,evaluate},url,{captureDir=process.en
  await until(evaluate,`!!window.__shared`,'invitation from the panel');
  assert.equal(await evaluate(`!document.getElementById('socialHub').hidden`),true,'The panel stays behind the share sheet');
  await key(send,'Escape','Escape',27);
- assert.match(await evaluate('window.__shared.url'),/utm_source=player_invite/);
+ assert.match(await evaluate('window.__shared.url'),/\?s=invite$/);
  // #933: the destination follows the language of Lumen (French here).
- assert.equal(await evaluate('window.__shared.url'),'https://lumen.nopuna.fr/decouvrir.html?utm_source=player_invite&utm_medium=referral');
+ assert.equal(await evaluate('window.__shared.url'),'https://lumen.nopuna.fr/go/?s=invite');
  // A manual switch to English in Lumen: the next invitation is English and opens discover.html.
  await evaluate(`(()=>{const s=document.getElementById('gameLocaleMode');s.value='en';s.dispatchEvent(new Event('change'));window.__shared=null;document.querySelector('#v2Nav [data-v2-tab="social"]').click();document.getElementById('inviteLumenFriends').click()})()`);
  await until(evaluate,`!!window.__shared`,'English invitation');
  await key(send,'Escape','Escape',27);
- assert.deepEqual(await evaluate('window.__shared'),{title:'Discover Lumen',text:'✨ I found Lumen, a logic puzzle where you relight the constellations. Want to try?',url:'https://lumen.nopuna.fr/discover.html?utm_source=player_invite&utm_medium=referral'},'English invitation → discover.html');
+ assert.deepEqual(await evaluate('window.__shared'),{title:'Discover Lumen',text:'✨ I found Lumen, a logic puzzle where you relight the constellations. Want to try?',url:'https://lumen.nopuna.fr/go/en/?s=invite'},'English invitation → discover.html');
  await evaluate(`(()=>{const s=document.getElementById('gameLocaleMode');s.value='fr';s.dispatchEvent(new Event('change'))})()`);
  // #932: « Partager Lumen » in Mon espace (V2) is the same invitation path.
  const shareMine=`(async()=>{const a=document.getElementById('mobileAccount');if(document.getElementById('mobileAuthPopover').hidden)a.click();await new Promise(r=>setTimeout(r,60));window.__shared=null;document.getElementById('mySpaceShareLumen').click();for(let i=0;i<40&&!window.__shared;i++)await new Promise(r=>setTimeout(r,25));const {title,text,url}=window.__shared||{};return {title,text,url}})()`;
  const invitation=await evaluate(shareMine,true);
- assert.deepEqual(invitation,{title:'Découvrir Lumen',text:'✨ J’ai découvert Lumen, un jeu de logique où tu rallumes les constellations. Tu veux essayer ?',url:'https://lumen.nopuna.fr/decouvrir.html?utm_source=player_invite&utm_medium=referral'},'Mon espace entry = Inviter des amis');
+ assert.deepEqual(invitation,{title:'Découvrir Lumen',text:'✨ J’ai découvert Lumen, un jeu de logique où tu rallumes les constellations. Tu veux essayer ?',url:'https://lumen.nopuna.fr/go/?s=invite'},'Mon espace entry = Inviter des amis');
  // #932 Lot C: once warmed (hover/focus/touch or idle), the promotional picture of the
  // same language is attached when the channel accepts files; text and link stay.
  const withPicture=await evaluate(`(async()=>{Object.defineProperty(navigator,'canShare',{configurable:true,value:({files})=>files.every(f=>f.type==='image/jpeg')});

@@ -21,7 +21,7 @@ try{
   await send('Page.navigate',{url:path.href});
   await until(`performance.timeOrigin !== ${previous} && document.readyState === 'complete'`,'discovery page');
  }
- const links='[...document.querySelectorAll(".hero .install a, .hero .cta a")].map(a=>[a.querySelector("img")?.alt ?? a.textContent,a.getAttribute("href")])';
+ const links='[...document.querySelectorAll(".hero .play-callout a, .hero .install a, .hero .cta a")].filter(a=>a.getClientRects().length).map(a=>[a.querySelector("img")?.alt ?? a.textContent,a.getAttribute("href")])';
  await send('Emulation.setDeviceMetricsOverride',{width:1280,height:800,deviceScaleFactor:1,mobile:false});
  await openDiscovery();
  assert.deepEqual(await evaluate(links),[
@@ -36,15 +36,16 @@ try{
  await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
  await send('Emulation.setUserAgentOverride',{userAgent:'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36'});
  const playUrl='https://play.google.com/store/apps/details?id=com.nopuna.lumen';
- for(const [path,install,web] of [
-  ['/decouvrir.html','Installer depuis Google Play','Jouer sur le web'],
-  ['/discover.html','Install from Google Play','Play on the web'],
-  ['/descubrir.html','Instalar desde Google Play','Jugar en la web'],
+ for(const [path,install] of [
+  ['/decouvrir.html','Installer depuis Google Play'],
+  ['/discover.html','Install from Google Play'],
+  ['/descubrir.html','Instalar desde Google Play'],
  ]){
   const landing=new URL(path,base);
   await openDiscovery(landing);
   assert.equal(await evaluate('location.href'),landing.href,'No automatic navigation');
-  assert.deepEqual(await evaluate(links),[[install,playUrl],[web,'/']]);
+  // #1507: Google Play is the only way to play shown on Android.
+  assert.deepEqual(await evaluate(links),[[install,playUrl]]);
   const badge=await evaluate('({src:document.querySelector(".google-play-badge img")?.getAttribute("src"),width:document.querySelector(".google-play-badge img")?.naturalWidth})');
   const language=await evaluate('document.documentElement.lang');
   assert.deepEqual(badge,{src:`/src/landing/google-play-${language}.png`,width:646});
@@ -54,8 +55,8 @@ try{
  const blocked=await send('Page.navigate',{url:playUrl});
  assert.match(blocked.errorText,/ERR_INTERNET_DISCONNECTED/);
  await send('Network.emulateNetworkConditions',{...network,offline:false});
- await openDiscovery();
- await click('.hero .cta a');
+ // The game's own address still works in an Android browser (existing sessions, Play blocked).
+ await navigateAndWait({send,evaluate},'Page.navigate',{url:new URL('/',base).href});
  await until('location.pathname === "/" && !!document.querySelector(".first-welcome:not([hidden])")','Android can reach guest game with Play blocked');
  results.push('Android public link without native prompt; guest fallback with Play blocked');
  const androidRequest=new URL('/?install=1',base);

@@ -1,0 +1,19 @@
+/* #1507: « Téléchargez LUMEN gratuitement » over the official Google Play badge, between two
+   decorative gold arrows. Three soft cycles of two seconds, then still. */
+.play-callout{display:flex;flex-direction:column;align-items:center;max-width:100%;margin:18px auto 8px;text-align:center}
+.play-callout[hidden]{display:none}
+.play-callout-title{margin:0 0 4px;max-width:100%;font-size:clamp(18px,5.4vw,23px);font-weight:800;line-height:1.25;text-wrap:balance}
+.play-callout-row{display:flex;align-items:center;justify-content:center;gap:10px;max-width:100%}
+.play-callout .google-play-badge{display:block;flex:0 1 194px;min-width:0;border-radius:8px}
+.play-callout .google-play-badge img{display:block;width:100%;height:auto}
+.play-callout .google-play-badge:focus-visible{outline:3px solid var(--play-arrow,#f2c84b);outline-offset:2px}
+.play-arrow{flex:none;width:30px;height:24px;pointer-events:none;user-select:none;filter:drop-shadow(0 0 3px #f2c84b73)}
+.play-arrow::before{content:"";display:block;width:100%;height:100%;background:linear-gradient(180deg,#ffe9a6,var(--play-arrow,#f2c84b) 55%,#c98f1c);clip-path:polygon(0 32%,52% 32%,52% 0,100% 50%,52% 100%,52% 68%,0 68%)}
+.play-arrow-end::before{transform:scaleX(-1)}
+@keyframes play-arrow-start{50%{transform:translateX(6px);filter:drop-shadow(0 0 9px #f2c84be6)}}
+@keyframes play-arrow-end{50%{transform:translateX(-6px);filter:drop-shadow(0 0 9px #f2c84be6)}}
+@media (prefers-reduced-motion:no-preference){
+ .play-arrow-start{animation:play-arrow-start 2s ease-in-out 3}
+ .play-arrow-end{animation:play-arrow-end 2s ease-in-out 3}
+}
+@media (max-width:300px){.play-callout-row{gap:7px}.play-arrow{width:22px;height:18px}}

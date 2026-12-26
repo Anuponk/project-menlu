@@ -99,6 +99,8 @@ const settings = {
   journeyDays: 14,
   journeySuspect: false,
   journey: null,
+  sourceDays: 30,
+  sourceFilters: null,
   internal: false,
   active: true,
   segment: 'all',
@@ -349,6 +351,7 @@ const tabs = [
   ['push', 'Rétention et rappels'],
   ['signup', 'Conversion volontaire'],
   ['guests', 'Parcours invités'],
+  ['sources', 'Sources des joueurs'],
 ];
 function nav() {
   q('#main-nav').innerHTML = ['Pilotage', 'Exploitation', 'Administration']
@@ -686,6 +689,22 @@ async function readView(expected) {
           getCatalogue(),
         ]);
         return { ...answer, quests: meta.quests };
+      }
+      // #1507: the new players of a period by origin, and what followed.
+      if (current.tab === 'sources') {
+        const { acquisitionPeriod } = await import('../ui/analytics-acquisition-sources.js');
+        const f = (current.sourceFilters ??= acquisitionPeriod(current.sourceDays));
+        return rpc('lumen_admin_acquisition_1507', {
+          p_from: f.from,
+          p_to: f.to,
+          p_source: f.source || null,
+          p_campaign: f.campaign || null,
+          p_content: f.content || null,
+          p_platform: f.platform || null,
+          p_include_internal: current.includeInternal,
+        })
+          .then((sources) => ({ sources }))
+          .catch(() => ({ failed: true }));
       }
       const names = {
         conversion: 'lumen_admin_conversion',
@@ -1228,6 +1247,8 @@ async function renderBusiness(data, expected) {
           ? 'Invités ayant gagné la quête 6 · avant / après la levée du blocage'
           : t === 'guests'
             ? 'Profils temporaires · dernier état connu, cause seulement si elle a été observée'
+            : t === 'sources'
+              ? 'Première arrivée mesurable · origine nommée seulement avec une preuve'
             : 'Fenêtre du rapport existant · 30 jours',
       '<div id="business-detail"></div>',
     ) +
@@ -1293,7 +1314,7 @@ async function renderBusiness(data, expected) {
         );
     return;
   }
-  const [{ createTranslator }, engagement, screens, push, funnel, voluntary, journeys] = await Promise.all([
+  const [{ createTranslator }, engagement, screens, push, funnel, voluntary, journeys, sources] = await Promise.all([
     import('../ui/i18n.js'),
     import('../ui/analytics-engagement.js'),
     import('../ui/analytics-screens.js'),
@@ -1301,6 +1322,7 @@ async function renderBusiness(data, expected) {
     import('../ui/analytics-signup-funnel.js'),
     import('../ui/analytics-voluntary-signup.js'),
     import('../ui/analytics-guest-journeys.js'),
+    import('../ui/analytics-acquisition-sources.js'),
   ]);
   if (expected !== request || !owner) return;
   const host = q('#business-detail'),
@@ -1317,6 +1339,21 @@ async function renderBusiness(data, expected) {
   };
   if (t === 'screens') screens.renderScreenAdoption(host, internalOptions);
   if (t === 'push') push.renderPushRetention(host, internalOptions);
+  if (t === 'sources')
+    sources.renderAcquisitionSources(host, {
+      data: data?.sources,
+      failed: !!data?.failed,
+      filters: current.sourceFilters ?? {},
+      days: current.sourceDays,
+      includeInternal: current.includeInternal,
+      t: translate,
+      onChange: (next) => {
+        current.sourceDays = next.days;
+        current.sourceFilters = next.filters;
+        if ('includeInternal' in next) current.includeInternal = next.includeInternal;
+        void load();
+      },
+    });
   if (t === 'guests') {
     const change = (values) => {
       Object.assign(current, values);

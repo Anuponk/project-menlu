@@ -6,7 +6,7 @@ export const PUBLISH_AT='08:00';
 export const CHANNEL='facebook';
 export function postKind(day,{officialDays}) {return officialDays.has(day)?'official':null}
 export function officialLink(day){
- return campaignUrl(SITE+'/d/'+day+'/', 'facebook_daily', {campaign:dailyPresentation(day).campaign});
+ return campaignUrl(SITE+'/d/'+day+'/', 'facebook_daily', {campaign:dailyPresentation(day).campaign,content:'defi_'+day});
 }
 // Compatibility for old tooling: acquisition now always leads to the real daily.
 const ADVENT_HOOKS = [
@@ -35,7 +35,8 @@ export function buildPost(day,{official,imageExists=()=>true,privateMedia=false}
   message:[(p.event?'🎄 ':'✨ ')+p.title+' LUMEN'+(p.dayLabel?' · '+p.dayLabel:''),
    hooks[index]+' Une grille '+official.size+'×'+official.size+' à découvrir.',
    '🏆 Joue gratuitement, sans inscription, et tente de rejoindre le classement !',
-   '👉 À toi de jouer : '+link,p.hashtags].join('\n\n'),
+   // #1507: one link for every device, Google Play first.
+   '👉 À toi de jouer : '+link+'\n📲 Sur Android avec l’application Google Play, sur iPhone et ordinateur dans le navigateur.',p.hashtags].join('\n\n'),
   link,image:hasImage?SITE+'/'+image:null,privateImage:privateMedia?file:null,
   imageAlt:hasImage||privateMedia?p.title+' LUMEN : grille initiale complète, territoires de couleur, aucun Gardien placé':null};
 }

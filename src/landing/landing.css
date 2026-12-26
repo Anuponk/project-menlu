@@ -34,6 +34,8 @@ h2{font-size:clamp(21px,4vw,28px);margin:40px 0 12px}
 .daily-landing-day{margin:0 0 10px;color:var(--gold);font-weight:700}
 .daily-landing-day:empty{display:none}
 #daily-link[data-seasonal='winter-stars'] .daily-landing-card{border-color:#ba9b597a}
+/* #1507: the smart link (go/). */
+.smart-link{width:min(calc(100% - 32px),620px);margin:max(24px,12svh) auto 24px}
 .shots{display:flex;gap:20px;justify-content:center;flex-wrap:wrap;margin:24px 0}
 .shots figure{margin:0;width:min(260px,44vw);min-width:200px;text-align:center}
 .shots img{width:100%;height:auto;border-radius:22px;border:1px solid var(--line);box-shadow:0 18px 50px rgba(0,0,0,.45);background:var(--card)}

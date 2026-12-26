@@ -18,9 +18,12 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.LocaleList;
+import android.os.RemoteException;
 import android.util.Log;
 import android.widget.Toast;
 
+import com.android.installreferrer.api.InstallReferrerClient;
+import com.android.installreferrer.api.InstallReferrerStateListener;
 import com.google.android.play.core.appupdate.AppUpdateInfo;
 import com.google.android.play.core.appupdate.AppUpdateManager;
 import com.google.android.play.core.appupdate.AppUpdateManagerFactory;
@@ -53,6 +56,9 @@ public final class LauncherActivity extends com.google.androidbrowserhelper.trus
     private boolean checking;
     private boolean policyDone;
     private boolean playDone;
+    private boolean originDone = true;
+    private boolean originAnswered;
+    private String origin;
     private boolean required;
     private boolean resolveAfterResume;
     private boolean continueOnResume;
@@ -203,6 +209,7 @@ public final class LauncherActivity extends com.google.androidbrowserhelper.trus
         policyStatus = "baseline";
         playStatus = "timeout";
         handler.postDelayed(() -> finishCheck(generation), CHECK_MS);
+        readInstallOrigin(generation);
 
         new Thread(() -> {
             int code = UpdatePolicy.BASELINE;
@@ -220,7 +227,7 @@ public final class LauncherActivity extends com.google.androidbrowserhelper.trus
                 minimum = fetchedCode;
                 policyStatus = fetchedStatus;
                 policyDone = true;
-                if (playDone) finishCheck(generation);
+                if (playDone && originDone) finishCheck(generation);
             });
         }, "lumen-update-policy").start();
 
@@ -233,8 +240,8 @@ public final class LauncherActivity extends com.google.androidbrowserhelper.trus
                         + "_install_" + updateInfo.installStatus();
                 if (updateInfo.updateAvailability() == UpdateAvailability.UPDATE_NOT_AVAILABLE
                         && updateInfo.installStatus() != InstallStatus.DOWNLOADED) {
-                    finishCheck(generation);
-                    return;
+                    // Nothing to update: the published minimum is not worth waiting for.
+                    policyDone = true;
                 }
             } else {
                 Exception error = task.getException();
@@ -242,8 +249,62 @@ public final class LauncherActivity extends com.google.androidbrowserhelper.trus
                         ? "error_" + ((InstallException) error).getErrorCode() : "error";
             }
             playDone = true;
-            if (policyDone) finishCheck(generation);
+            if (policyDone && originDone) finishCheck(generation);
         });
+    }
+
+    /**
+     * #1507: asked during the update check of a first launch, within the same two
+     * seconds. An answer that comes later is read at the next cold launch.
+     */
+    private void readInstallOrigin(int generation) {
+        originDone = true;
+        if (origin != null) return;
+        int tries = preferences.getInt("origin_tries", 0);
+        try {
+            PackageInfo info = getPackageManager().getPackageInfo(getPackageName(), 0);
+            if (!InstallOrigin.expected(info.firstInstallTime, info.lastUpdateTime,
+                    preferences.getBoolean("origin_done", false), tries)) return;
+            preferences.edit().putInt("origin_tries", tries + 1).apply();
+            InstallReferrerClient client = InstallReferrerClient.newBuilder(getApplicationContext()).build();
+            originDone = false;
+            client.startConnection(new InstallReferrerStateListener() {
+                @Override
+                public void onInstallReferrerSetupFinished(int response) {
+                    String answer = null;
+                    boolean answered = response == InstallReferrerClient.InstallReferrerResponse.FEATURE_NOT_SUPPORTED;
+                    try {
+                        if (response == InstallReferrerClient.InstallReferrerResponse.OK) {
+                            answer = InstallOrigin.fragment(client.getInstallReferrer().getInstallReferrer());
+                            answered = true;
+                        }
+                    } catch (RemoteException | RuntimeException ignored) {
+                        // Google Play stopped answering: the next cold launch asks again.
+                    }
+                    try {
+                        client.endConnection();
+                    } catch (RuntimeException ignored) {
+                        // Already disconnected.
+                    }
+                    final String found = answer;
+                    final boolean settled = answered;
+                    handler.post(() -> {
+                        if (!isChecking(generation)) return;
+                        origin = found;
+                        originAnswered = settled;
+                        originDone = true;
+                        if (playDone && policyDone) finishCheck(generation);
+                    });
+                }
+
+                @Override
+                public void onInstallReferrerServiceDisconnected() {
+                    // The two-second limit of the check applies.
+                }
+            });
+        } catch (PackageManager.NameNotFoundException | RuntimeException error) {
+            originDone = true;
+        }
     }
 
     private boolean isChecking(int generation) {
@@ -491,6 +552,8 @@ public final class LauncherActivity extends com.google.androidbrowserhelper.trus
         gate = false;
         dismissDialog();
         launchTwa();
+        // Handed over once; the web game keeps the first origin it was given.
+        if (originAnswered) preferences.edit().putBoolean("origin_done", true).apply();
     }
 
     @Override
@@ -503,6 +566,7 @@ public final class LauncherActivity extends com.google.androidbrowserhelper.trus
         String fragment = "lumen-app-language=" + appLanguage();
         String nativeVersion = nativeVersionFragment();
         if (nativeVersion != null) fragment += "&" + nativeVersion;
+        if (origin != null) fragment += "&" + origin;
         return url.buildUpon().encodedFragment(PushSettingsReturn.launchFragment(existing, fragment)).build();
     }
 

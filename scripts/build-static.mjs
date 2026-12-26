@@ -7,7 +7,7 @@ const count = Number(execFileSync("git",["rev-list","--first-parent","--count",s
 if (!Number.isSafeInteger(count) || count<1) throw new Error("Invalid commit count");
 const version = `1.11.1+${count}`;
 mkdirSync("dist",{recursive:true});
-for (const item of ["src","content","mini","d","studio","sw.js","manifest.webmanifest","icon.svg","icon-maskable.svg"]) {
+for (const item of ["src","content","mini","d","go","studio","sw.js","manifest.webmanifest","icon.svg","icon-maskable.svg"]) {
  cpSync(item,`dist/${item}`,{recursive:true,filter:source=>!(/^(daily-schedule\.json|official-\d{4}-\d{2}-\d{2}\.jpg)$/.test(basename(source)))});
 }
 let html=readFileSync("index.html","utf8");

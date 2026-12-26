@@ -1,5 +1,10 @@
 # Partage et découverte de Lumen
 
+> **Depuis #1507**, tout ce que les joueurs partagent (invitation, réussite, défi, cercle), copié ou
+> envoyé, est le lien `https://lumen.nopuna.fr/go/` : Google Play ou l'application sur Android, le
+> web sur iPhone et ordinateur. Contrat, exemples et recette : [ACQUISITION_1507](../ACQUISITION_1507.md).
+> Les destinations décrites plus bas restent celles de l'iPhone et de l'ordinateur.
+
 Audit de la base `a2804ae8fd38e6f0becfc3b49cf54f0df3c99328` pour [#779](https://github.com/Anuponk/lumen/issues/779) et [#759](https://github.com/Anuponk/lumen/issues/759).
 
 | Surface | Constat et comportement livré |
