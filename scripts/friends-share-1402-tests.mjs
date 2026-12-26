@@ -14,7 +14,7 @@ import {
   createFriendsSharePrompt,
   friendsShareDue,
 } from '../src/ui/friends-share.js';
-import { createShareDialog, friendsPageFor } from '../src/ui/lumen-share.js';
+import { createShareDialog, friendsPageFor, friendsShareUrlFor } from '../src/ui/lumen-share.js';
 import { createTranslator } from '../src/ui/i18n.js';
 
 const DAY = 24 * 3600 * 1000;
@@ -159,30 +159,30 @@ test('#1402 the shared destination: the playable page in French, the discovery p
   let lang = 'fr';
   const t = createTranslator({ locale: 'fr' }).t;
   const dialog = createShareDialog(document, { share: async (data) => { shared.push(data); } }, t, { locale: () => lang, loadImage: async () => null });
-  await dialog.invite(origin, { page: friendsPageFor });
+  await dialog.invite(origin, { link: friendsShareUrlFor });
   assert.deepEqual(shared.at(-1), {
     title: 'Découvrir Lumen',
     text: '✨ J’ai découvert Lumen, un jeu de logique où tu rallumes les constellations. Tu veux essayer ?',
-    url: 'https://lumen.nopuna.fr/jeu-de-logique/?utm_source=player_invite&utm_medium=referral',
+    url: 'https://lumen.nopuna.fr/go/?s=invite&to=friends',
   });
   lang = 'es';
-  await dialog.invite(origin, { page: friendsPageFor });
-  assert.equal(shared.at(-1).url, 'https://lumen.nopuna.fr/descubrir.html?utm_source=player_invite&utm_medium=referral');
+  await dialog.invite(origin, { link: friendsShareUrlFor });
+  assert.equal(shared.at(-1).url, 'https://lumen.nopuna.fr/go/es/?s=invite&to=friends');
   // The manual « Partager Lumen » keeps its discovery page.
   lang = 'fr';
   await dialog.invite(origin);
-  assert.equal(shared.at(-1).url, 'https://lumen.nopuna.fr/decouvrir.html?utm_source=player_invite&utm_medium=referral');
-  // No native sheet: the existing dialog offers « Copier le lien » with the plain page.
+  assert.equal(shared.at(-1).url, 'https://lumen.nopuna.fr/go/?s=invite');
+  // No native sheet: the existing dialog offers « Copier le lien » with the same link.
   const fallback = createShareDialog(document, {}, t, { locale: () => 'fr', loadImage: async () => null });
-  await fallback.invite(origin, { page: friendsPageFor });
+  await fallback.invite(origin, { link: friendsShareUrlFor });
   assert.equal(nodes.lumenShareDialog.open, true);
   assert.equal(nodes.lumenShareCopy.textContent, 'Copier le lien');
-  assert.equal(nodes.lumenShareSelection.value, 'https://lumen.nopuna.fr/jeu-de-logique/');
+  assert.equal(nodes.lumenShareSelection.value, 'https://lumen.nopuna.fr/go/?s=invite&to=friends');
   // A cancelled sheet opens nothing else.
   nodes.lumenShareDialog.open = false;
   const abort = Object.assign(new Error('cancelled'), { name: 'AbortError' });
   const cancelled = createShareDialog(document, { share: async () => { throw abort; } }, t, { locale: () => 'fr', loadImage: async () => null });
-  await cancelled.invite(origin, { page: friendsPageFor });
+  await cancelled.invite(origin, { link: friendsShareUrlFor });
   assert.equal(nodes.lumenShareDialog.open, false);
 });
 
@@ -239,7 +239,7 @@ test('#1402 game wiring: noted at the victory, shown after the celebration, neve
   // After the celebration, only when « Défier un ami » has nothing for this victory.
   assert.match(source, /if\(friendsSharePending&&!challengeInvitePending\)friendsShareTimer=setTimeout\(maybeShowFriendsShare,/);
   // The existing journey, inside the tap: French playable page, existing fallback.
-  assert.match(source, /onShare:\(\)=>\{void trackInviteClick\(\);void lumenShare\.invite\(document\.getElementById\('skyRevealNext'\),\{page:friendsPageFor\}\)\}/);
+  assert.match(source, /onShare:\(\)=>\{void trackInviteClick\(\);void lumenShare\.invite\(document\.getElementById\('skyRevealNext'\),\{link:friendsShareUrlFor\}\)\}/);
   // Neither the challenge invitation, the review card nor the push offer follows it.
   assert.match(source, /challengeInviteBlocked\(\)\|\|friendsShareMemory\.shownThisSession\(\)\|\|!challengeInviteMemory\.due\(\)/);
   assert.match(source, /safe:\(\)=>!socialChallenge&&!learningReplayActive\(\)&&!friendsShareMemory\.shownThisSession\(\)&&!challengeInviteShown&&/);

@@ -22,7 +22,9 @@
 <meta name="twitter:image" content="https://lumen.nopuna.fr/src/landing/og.jpg">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Lumen – Star Puzzle", "url": "https://lumen.nopuna.fr/", "image": "https://lumen.nopuna.fr/src/landing/og.jpg", "description": "Jeu de logique sans publicité : un gardien par ligne, colonne et zone de couleur. Première aventure jouable gratuitement.", "genre": ["Jeu de logique", "Puzzle de déduction", "Star Battle"], "gamePlatform": ["Navigateur web", "Android"], "inLanguage": "fr", "publisher": {"@type": "Organization", "name": "Nopuna", "url": "https://nopuna.fr/"}, "sameAs": ["https://play.google.com/store/apps/details?id=com.nopuna.lumen"]}</script>
 <link rel="stylesheet" href="/src/landing/jeu-de-logique.css">
+ <link rel="stylesheet" href="/src/landing/play-callout.css">
 <script type="module" src="/src/landing/jeu-de-logique.js"></script>
+ <script type="module" src="/src/landing/acquisition.js" data-acquisition="logic_page" data-play="Télécharger sur Google Play"></script>
 </head>
 <body>
 <header class="wrap bar"><span class="brand"><img src="/icon.svg" width="32" height="32" alt="">Lumen</span></header>
@@ -33,7 +35,7 @@
 <h1 id="titre">Un jeu de logique gratuit et sans pub</h1>
 <p class="lead">Place un gardien par ligne, par colonne et par zone colorée. Deux gardiens ne peuvent pas se toucher, même en diagonale.</p>
 <div class="hero-actions" aria-label="Continuer avec Lumen">
-<a class="play badge-link" data-lumen-platform="android" hidden href="https://play.google.com/store/apps/details?id=com.nopuna.lumen"><img src="/src/landing/google-play-fr.png" alt="Télécharger Lumen sur Google Play" width="170"></a>
+<div class="play-callout" data-lumen-platform="android" hidden><p class="play-callout-title">Téléchargez LUMEN gratuitement</p><div class="play-callout-row"><span class="play-arrow play-arrow-start" aria-hidden="true"></span><a class="google-play-badge" href="https://play.google.com/store/apps/details?id=com.nopuna.lumen"><img src="/src/landing/google-play-fr.png" alt="Télécharger Lumen sur Google Play" width="194" height="75"></a><span class="play-arrow play-arrow-end" aria-hidden="true"></span></div></div>
 <a class="primary" data-lumen-platform="web" hidden href="/#lumen-app-language=fr">Jouer sur le web</a>
 </div>
 <p class="small">Essaie la première quête ici, sans compte ni téléchargement.</p>
@@ -68,7 +70,7 @@
 <details open><summary>Lumen est-il une alternative à Queens sur LinkedIn ?</summary><p>Si tu aimes <a href="https://www.linkedin.com/help/linkedin/answer/a6269510">Queens, le jeu de LinkedIn</a>, tu retrouveras le même principe de placement : une pièce par ligne, par colonne et par zone colorée, sans contact même en diagonale. Dans Lumen, tu places des gardiens et progresses à travers une campagne de grilles. Pas besoin de compte LinkedIn pour jouer. Lumen est indépendant et n’est pas affilié à LinkedIn.</p></details>
 <details><summary>Lumen, un jeu comme Meowdoku ?</summary><p>Si tu aimes déduire où placer les chats dans Meowdoku, essaie les gardiens de Lumen. On en place un par ligne, par colonne et par zone, sans qu’ils se touchent. Lumen est un jeu indépendant, sans publicité et sans affiliation avec Meowdoku.</p></details>
 <details><summary>Quelle différence avec le sudoku et Star Battle ?</summary><p>Comme au sudoku, tu déduis les placements à partir des lignes et des colonnes. Mais ici, pas de chiffres : les zones colorées et l’interdiction de toucher une autre pièce, même en diagonale, viennent des puzzles de type Star Battle. Chaque grille de la campagne a une seule solution.</p></details>
-<details><summary>Un jeu de logique gratuit sans pub et sans inscription ?</summary><p>Oui. Tu peux commencer la campagne de Lumen en invité directement dans ton navigateur. Un compte est nécessaire pour jouer au Défi du jour.</p></details>
+<details><summary>Un jeu de logique gratuit sans pub et sans inscription ?</summary><p>Oui. Tu peux commencer la campagne de Lumen en invité. Un compte est nécessaire pour jouer au Défi du jour.</p></details>
 </section>
 </main>
 <footer class="wrap foot"><span>Lumen · Jeu de logique indépendant</span></footer>

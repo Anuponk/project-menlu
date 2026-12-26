@@ -8,7 +8,7 @@ import {createSocialPushClient,setupSocialPushSettings,createInboxSeenMarker} fr
 import {setupNotificationSettings} from './notification-settings.js';
 import {createAdventurePodiumClient} from './adventure-podium-notifications.js';
 import {setupAppUpdates} from './app-updates.js';
-import {createShareDialog,discoveryUrl,friendsPageFor,adventureShareMilestone,tryNativeShare,tryCopyShare} from './lumen-share.js';
+import {createShareDialog,discoveryUrl,friendsShareUrlFor,adventureShareMilestone,tryNativeShare,tryCopyShare} from './lumen-share.js';
 import {createCircleClient,setupCircles,readCircleToken,privateCirclesEnabled} from './circles.js';
 import {createQuotaLedger,constellationOrdinals,discoveryQuestIds,activationReached,attemptQuotaKind,quotaDecision,quotasApply} from '../campaign/premium-quota.js';
 import {createCommerceClient,premiumSurfaceVisible} from '../persistence/commerce.js';
@@ -16,6 +16,8 @@ import {createCommerceJournal,priceFromLabel} from '../analytics/commerce-journa
 import {createScreenJournal,screenFor} from '../analytics/screen-journal.js';
 import {audienceOptedOut,setAudienceOptOut,audiencePlatform,attemptClosure} from '../analytics/audience.js';
 import {createSignupFunnel,signupResultDetail} from '../analytics/signup-funnel.js';
+import {captureFirstTouch,createAttributionSender,insideLumenApp,takePendingLink} from '../analytics/attribution.js';
+import {smartLinkUrl} from '../analytics/acquisition.js';
 import {createGuestJourney,automatedBrowser,guestEntry,journeyErrorKind} from '../analytics/guest-journey.js';
 import {createAccountInvite,createInvitePacing,inviteMomentFor,renderInvite,INVITE_SOURCES} from './account-invite.js';
 import {createChallengeInvite,createChallengeInviteMemory,challengeInviteMoment,CHALLENGE_INVITE_KEY} from './challenge-invite.js';
@@ -261,6 +263,24 @@ const lumenInstallRequested=consumeInstallRequest(window);
 // A failed link's error parameters are removed; a verified recovery link opens
 // the password editor even if the SDK event arrives late.
 // #848: the Android launcher's native version (fragment), read once and removed from the URL.
+// #1507: the origin of a first arrival, read before anything else writes on this device or
+// cleans the address. Once in the Android application, the content asked for before the
+// installation (a challenge, the Défi du jour) opens, a single time.
+const PENDING_LINK=(()=>{
+ try{
+  const url=new URL(location.href),app=insideLumenApp(window);
+  if(window!==window.top||url.pathname!=='/'||url.searchParams.has('qa')||
+   ['code','token_hash','lumen_confirm'].some(k=>url.searchParams.has(k))||/access_token=/.test(url.hash))return null;
+  captureFirstTouch({win:window,app});
+  const asked=['challenge','circle','daily'].some(k=>url.searchParams.has(k)),pending=app||asked?takePendingLink({storage:localStorage,hash:url.hash}):null;
+  if(/(^#|&)lumen-referrer=/.test(url.hash)){
+   const tail=url.hash.slice(1).split('&').filter(item=>item&&!item.startsWith('lumen-referrer=')).join('&');
+   history.replaceState(history.state,'',url.pathname+url.search+(tail?'#'+tail:''));
+  }
+  if(!pending||asked||url.search)return null;
+  location.replace(pending);return pending;
+ }catch{return null}
+})();
 const LUMEN_NATIVE_VERSION=captureNativeVersion({location,history,storage:sessionStorage});
 // #1034: relaunched by the Android app from its notification settings.
 const PUSH_SETTINGS_RETURNED=capturePushSettingsReturn({location,history});
@@ -280,7 +300,7 @@ window.addEventListener('hashchange',()=>{try{if(readNativeAuthLinkResult(locati
 // Declared early: auth UI sync may run before the recovery helpers below.
 let authLinkWatchdog=null,passwordRecoveryFlowInstance=null;
 const bootBrandedLinkKind=(()=>{try{const params=new URL(location.href).searchParams;return params.get('lumen_confirm')?(params.get('type')==='recovery'?'recovery':'signup'):null}catch{return null}})();
-const firstWelcomeEligible=(()=>{try{return claimFirstWelcome(localStorage,new URL(location.href))}catch{return false}})();
+const firstWelcomeEligible=!PENDING_LINK&&(()=>{try{return claimFirstWelcome(localStorage,new URL(location.href))}catch{return false}})();
 let firstWelcome=null;
 let adminAnalytics=null;
 const qaParams=new URL(location.href).searchParams;
@@ -1602,6 +1622,14 @@ for(const type of ['error','unhandledrejection'])addEventListener(type,event=>{c
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')guestJourney.background();else guestJourney.foreground()});
 addEventListener('pagehide',()=>guestJourney.background());
 addEventListener('pageshow',()=>guestJourney.foreground());
+// #1507: the first arrival, sent once when an identity exists (guest, or a new account).
+const acquisition=createAttributionSender({storage:localStorage,optedOut:()=>audienceOptedOut(),
+ platform:()=>{const p=audiencePlatformNow();return p==='android_app'?p:p==='ios_pwa'?'iphone':null}});
+async function sendAcquisition(){
+ if(qaActive||authSessionPending||!lumenSupabase)return;
+ await acquisition.send(lumenUser?lumenSupabase:(await guestMeasureSession())?.client);
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')void sendAcquisition().catch(()=>{})});
 const signupFunnel=createSignupFunnel({optedOut:()=>audienceOptedOut(),session:guestMeasureSession,
  onStep:step=>guestJourney.act(step.startsWith('cta_')?'signup':step)});
 // #1365: playing never requires an account. The account is offered, never imposed:
@@ -1758,7 +1786,7 @@ function clearFriendsShare(){friendsSharePending=null;clearTimeout(friendsShareT
 // « Partager Lumen » opens the native sheet inside the tap (French: the page with a playable
 // grid; EN/ES: their discovery page), or the existing dialog with « Copier le lien ».
 const friendsShare=createFriendsSharePrompt({document,
- onShare:()=>{void trackInviteClick();void lumenShare.invite(document.getElementById('skyRevealNext'),{page:friendsPageFor})},
+ onShare:()=>{void trackInviteClick();void lumenShare.invite(document.getElementById('skyRevealNext'),{link:friendsShareUrlFor})},
  onDecline:()=>document.getElementById('skyRevealNext')?.focus?.({preventScroll:true})});
 // #1496: on Android outside the application, « noter » starts with installing it from Play.
 const playRating=createFriendsSharePrompt({document,id:'playRating',onShare:()=>{window.open(PLAY_STORE_URL,'_blank','noopener')},
@@ -2425,6 +2453,7 @@ function updateAuthUI(){
  }
  const authWasPending=authSessionPending;
  authSessionPending=false;
+ if(lumenUser)void sendAcquisition().catch(()=>{});
  if(lumenUser)void claimGuestRanking();else if(authWasPending&&!qaActive)void recoverGuestWins();
  if(authWasPending&&!lumenUser&&!qaActive&&!celebrated&&!socialChallenge)maybeShowAutonomy();
  // #828: a valid grid completed while the account was restoring is validated now.
@@ -3022,6 +3051,8 @@ function askChallengeName(){
   document.getElementById("challengeNameCancel").onclick=()=>finish("");
  });
 }
+// #1507: the link sent to a friend; the one above stays the game's own address.
+function challengeShareUrl(id){const u=new URL(smartLinkUrl(localePreference?.locale??'fr',{challenge:id}));return location.origin+u.pathname+u.search}
 function socialChallengeUrl(id){const u=new URL(location.origin+location.pathname);u.searchParams.set("challenge",id);return u.toString()}
 // #889: Défier follows the confirmed qualification of this run (first win or
 // replay); the snapshot records its provenance and never claims a first play.
@@ -3042,7 +3073,7 @@ async function createSocialChallengeFromSuccess(){
   const name=await askChallengeName();if(!name||lastChallengeOffer!==offer)return;
   if(!offer.url){
    const created=await challengeClient.create(offer.snapshot),id=created?.challenge_id;if(!id)throw new Error("missing_challenge_id");
-   offer.url=socialChallengeUrl(id);offer.challengeId=id;trackLumenEvent("challenge_created",offer.snapshot.questId,{remarkable:!!offer.eligibility.remarkable,run_kind:offer.snapshot.firstPlay===false?'replay':'first',stable_quest_id:offer.snapshot.stableQuestId??null,quest_ordinal:offer.snapshot.questOrdinal??null,grid_revision:offer.snapshot.gridRevision??0});
+   offer.url=challengeShareUrl(id);offer.challengeId=id;trackLumenEvent("challenge_created",offer.snapshot.questId,{remarkable:!!offer.eligibility.remarkable,run_kind:offer.snapshot.firstPlay===false?'replay':'first',stable_quest_id:offer.snapshot.stableQuestId??null,quest_ordinal:offer.snapshot.questOrdinal??null,grid_revision:offer.snapshot.gridRevision??0});
   }
   if(lastChallengeOffer!==offer)return;
   pendingChallengeUrl=offer.url;pendingChallengeId=offer.challengeId||null;
@@ -3080,8 +3111,8 @@ function showDuelCard(duel,{linkFlow=false}={}){
 }
 function closeDuelCard(){document.getElementById("challengeResultModal").hidden=true;duelReturnFocus?.focus?.({preventScroll:true});duelReturnFocus=null}
 async function copyDuelLink(id){
- try{await navigator.clipboard.writeText(socialChallengeUrl(id));showShareToast(t("duel.linkCopied"))}
- catch{void lumenShare.text({title:t("duel.copyLink"),text:"",url:socialChallengeUrl(id)})}
+ try{await navigator.clipboard.writeText(challengeShareUrl(id));showShareToast(t("duel.linkCopied"))}
+ catch{void lumenShare.text({title:t("duel.copyLink"),text:"",url:challengeShareUrl(id)})}
 }
 function handleDuelAction(event){
  const open=event.target.closest("[data-duel-open]"),copy=event.target.closest("[data-copy-link]");
@@ -4255,7 +4286,7 @@ function renderAudienceChoice(){
 }
 {const input=document.getElementById('audienceMeasure');if(input)input.onchange=()=>{
  setAudienceOptOut(!input.checked);
- if(!input.checked){screenJournal.forget();guestJourney.forget()}
+ if(!input.checked){screenJournal.forget();guestJourney.forget();acquisition.forget()}
  renderAudienceChoice();
 };renderAudienceChoice()}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){void journal().flush();void screenJournal.flush()}});
@@ -4316,7 +4347,7 @@ function ensureAttemptStarted(){
   const quest=activeQuest(),begin=()=>rankingClient.begin(quest,started).then(result=>{if(result?.eligible===false)demoteForServerWindow(started.attemptId)}).catch(()=>{});
   // #1294: a guest's ranked attempt opens its ranking session first (switch on only),
   // on every quest of the campaign since #1365.
-  if(!lumenUser&&!qaActive&&guestRanking)void guestRanking.ensure().then(g=>{if(g&&guestRankingSession())return begin();if(!g)guestJourney.error('session')});
+  if(!lumenUser&&!qaActive&&guestRanking)void guestRanking.ensure().then(g=>{if(g&&guestRankingSession()){void sendAcquisition().catch(()=>{});return begin()}if(!g)guestJourney.error('session')});
   else void begin();
  }
  trackAttemptEvent("attempt_started",{entry_point:attemptMode()});
@@ -8643,7 +8674,7 @@ document.getElementById("openFriends")?.addEventListener("click",()=>socialNotif
 // and an old ?circle= link says so once, then leaves the address.
 const circleClient=createCircleClient({rpc:(name,args)=>lumenSupabase?lumenSupabase.rpc(name,args):Promise.resolve({data:null,error:new Error('cloud_unavailable')})});
 function forgetCircleLink(){try{const url=new URL(location.href);if(url.searchParams.has('circle')){url.searchParams.delete('circle');history.replaceState(history.state,'',url.pathname+url.search+url.hash)}}catch{}}
-const circles=setupCircles({t,client:circleClient,isSignedIn:()=>!!lumenUser,formatDuration,
+const circles=setupCircles({t,client:circleClient,baseUrl:()=>new URL(new URL(smartLinkUrl(localePreference?.locale??'fr')).pathname,location.origin).href,isSignedIn:()=>!!lumenUser,formatDuration,
  questLabel:(id,revision)=>challengeQuestLabel({stable_quest_id:id,grid_revision:revision}),
  friends:async()=>friendsOnly(await friendsClient.list()).map(friend=>friend.nickname),
  share:async(url,name)=>{const data={title:t('circles.shareTitle',{name:name||''}),text:t('circles.shareTitle',{name:name||''}),url};

@@ -33,7 +33,7 @@ assert(game.indexOf('const lumenInstallRequested=consumeInstallRequest(window);'
 
 // Presentation page: a phone link and a QR code that encodes the same address.
 const page=fs.readFileSync('decouvrir.html','utf8');
-assert.match(page,/<a class="install-mobile" href="\/\?install=1" data-play-label="Installer depuis Google Play">Installer sur mon téléphone<\/a>/);
+assert.match(page,/<a class="install-mobile" href="\/\?install=1" data-play-label="Installer depuis Google Play" data-play-title="Téléchargez LUMEN gratuitement">Installer sur mon téléphone<\/a>/);
 assert.match(page,/<img src="\/src\/landing\/install-qr\.svg"/);
 assert.equal(INSTALL_URL,'https://lumen.nopuna.fr/?install=1');
 assert.equal(fs.readFileSync(QR_FILE,'utf8').replace(/\r\n/g,'\n'),qrSvg(INSTALL_URL),'QR file regenerated from the vendored encoder (node scripts/landing-qr.mjs)');

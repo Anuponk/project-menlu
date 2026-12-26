@@ -38,8 +38,9 @@ const campaignMedia = new Map([
 // so the funnel can tell them apart (#881 Lot 1). Copy keeps the canonical URL.
 // The campaign always replaces any query: one utm_source, one utm_medium.
 // `keep` preserves reviewed public flags of the destination (e.g. install=1, daily=1);
-// `campaign` adds an optional utm_campaign (e.g. avent_2026, mini_2026-12-01).
-export function campaignUrl(page, source, { campaign = null, keep = [] } = {}) {
+// `campaign` adds an optional utm_campaign (e.g. avent_2026, mini_2026-12-01), `content` the
+// publication (utm_content, #1507).
+export function campaignUrl(page, source, { campaign = null, content = null, keep = [] } = {}) {
   if (!campaignMedia.has(source)) throw Error('Unknown acquisition source ' + source);
   const url = new URL(page);
   const kept = keep.filter((name) => url.searchParams.has(name)).map((name) => [name, url.searchParams.get(name)]);
@@ -49,10 +50,26 @@ export function campaignUrl(page, source, { campaign = null, keep = [] } = {}) {
   url.searchParams.set('utm_source', source);
   url.searchParams.set('utm_medium', campaignMedia.get(source));
   if (campaign) url.searchParams.set('utm_campaign', String(campaign).replace(/[^A-Za-z0-9_.-]/g, '_').slice(0, 60));
+  if (content) url.searchParams.set('utm_content', String(content).replace(/[^A-Za-z0-9_.-]/g, '_').slice(0, 60));
   return url.href;
 }
-export const playerShareUrlFor = locale => campaignUrl(discoveryUrlFor(locale), 'player_share');
-export const inviteShareUrlFor = locale => campaignUrl(discoveryUrlFor(locale), 'player_invite');
+// #1507: what players and campaigns share is the smart link: Google Play or the installed
+// application on Android, the pages above on iPhone and computers. One social preview per
+// language (go/, go/en/, go/es/).
+export const SMART_LINKS = Object.freeze({
+  fr: 'https://lumen.nopuna.fr/go/',
+  en: 'https://lumen.nopuna.fr/go/en/',
+  es: 'https://lumen.nopuna.fr/go/es/',
+});
+export function smartLinkUrl(locale, params = {}) {
+  const language = String(locale || '').toLowerCase().split(/[-_]/)[0];
+  const url = new URL(Object.hasOwn(SMART_LINKS, language) ? SMART_LINKS[language] : SMART_LINKS.fr);
+  for (const [name, value] of Object.entries(params)) if (value) url.searchParams.set(name, value);
+  return url.href;
+}
+export const playerShareUrlFor = locale => smartLinkUrl(locale, { s: 'share' });
+export const inviteShareUrlFor = locale => smartLinkUrl(locale, { s: 'invite' });
+export const friendsShareUrlFor = locale => smartLinkUrl(locale, { s: 'invite', to: 'friends' });
 // #1402: « Lumen, c'est plus sympa entre amis » shares, in French, the page with a playable
 // grid (no account, no install; Google Play badge on Android, the web game elsewhere). EN/ES
 // keep their discovery page, which offers the web game and Google Play the same way.

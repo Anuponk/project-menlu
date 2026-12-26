@@ -32,6 +32,11 @@ EVENTS = {"view", "win", "cta_discover", "cta_install", "cta_official", "share"}
 SOURCES = {"facebook_daily", "facebook", "instagram", "mini_share", "mini_puzzle", "direct"}
 LANGS = {"fr", "en", "es"}
 BOT = re.compile(r"bot|crawl|spider|slurp|facebookexternalhit|facebookcatalog|meta-externalagent|preview|headless", re.I)
+# #1507: codes of the smart link (/go/?s=fb&c=campaign&p=publication); same as attribution.js.
+LINK_SOURCES = {"fb": "facebook", "ig": "instagram", "in": "linkedin", "tt": "tiktok", "yt": "youtube", "wa": "whatsapp",
+                "invite": "player_invite", "share": "player_share", "defi": "challenge"}
+LINK_NAMES = set(LINK_SOURCES.values()) | {"facebook_daily", "google_play", "google_search"}
+CODE = re.compile(r"^[a-z0-9][a-z0-9_.-]{0,59}$")
 DAY = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
@@ -52,6 +57,16 @@ def classify(target):
         if event in EVENTS and DAY.match(day) and source in SOURCES and lang in LANGS:
             return ("mini_" + event, day, source, lang)
         return None
+    link = re.fullmatch(r"/(?:go/(?:(en|es)/)?|d/(\d{4}-\d{2}-\d{2})/)(?:index\.html)?", parts.path)
+    if link:
+        # A click on a shared link: an observable visit, never an install (#1507).
+        code = (one("utm_source") or one("s")).lower()
+        source = LINK_SOURCES.get(code, code)
+        if not source and (one("challenge") or one("circle")):
+            source = "challenge" if one("challenge") else "player_invite"
+        label = "/".join(v if CODE.match(v) and not re.search(r"\d{9,}", v) else "" for v in
+                         (one("utm_campaign").lower() or one("c").lower(), one("utm_content").lower() or one("p").lower()))
+        return ("click_daily" if link[2] else "click_link", label.strip("/"), source if source in LINK_NAMES else "other" if source else "unknown", link[1] or "fr")
     source = one("utm_source")
     if source not in {"facebook_daily", "mini_puzzle", "mini_share"}:
         return None

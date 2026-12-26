@@ -48,6 +48,9 @@ function renderCard(fact,total,locale,t) {
     </article>`;
 }
 
+// #1507: the play button of an Android phone leads to Google Play.
+const GOOGLE_PLAY_LABELS={fr:"Télécharger sur Google Play",en:"Get it on Google Play",es:"Descargar en Google Play"};
+const GOOGLE_PLAY_TITLES={fr:"Téléchargez LUMEN gratuitement",en:"Download LUMEN for free",es:"Descarga LUMEN gratis"};
 export function renderConstellations(locale="fr") {
   const {t}=createTranslator({locale});
   const edition=editions[locale],alternates=Object.entries(editions).filter(([code])=>code!==locale);
@@ -82,8 +85,10 @@ ${alternates.map(([, alternate])=>` <meta property="og:locale:alternate" content
  <meta name="theme-color" content="#07111d">
  <link rel="icon" href="/icon.svg" type="image/svg+xml">
  <link rel="stylesheet" href="/src/landing/landing.css">
+ <link rel="stylesheet" href="/src/landing/play-callout.css">
  <link rel="stylesheet" href="/src/landing/constellations.css">
  <script src="/src/landing/constellations.js" type="module"></script>
+ <script type="module" src="/src/landing/acquisition.js" data-acquisition="learning_pages" data-play="${GOOGLE_PLAY_LABELS[locale]}" data-play-title="${GOOGLE_PLAY_TITLES[locale]}"></script>
 </head>
 <body>
  <header class="hero constellation-hero">

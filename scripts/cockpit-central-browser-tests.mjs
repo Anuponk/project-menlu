@@ -90,6 +90,15 @@ const fixture = `(() => {
           {quest:'base-q001',started:12,won:9,abandoned:0,attempts:12,observed:5,medianSeconds:95,hints:1,mistakes:1,stops:{unknown:3}}],
         list:[{id:'00000000-0000-4000-8000-000000000001',name:'Gardien-4821',createdAt:asOf,lastAt:asOf,quests:2,questsWon:1,lastQuest:'base-q002',
           cause:'interrupted',seconds:310,merged:null,signupWaiting:false,d1:null,d7:null}] });
+      // #1507: two publications of one campaign, an unknown origin.
+      if (name==='lumen_admin_acquisition_1507') {
+        const body=(key,parent,players,more={})=>({key,parent,players,q1:players-2,q6:4,q7:3,guests:players,converted:2,d1Due:players,d1Returned:3,d7Due:0,d7Returned:0,...more});
+        return respond({ from:args.p_from,to:args.p_to,measuredSince:asOf,unmeasured:5,mergedExisting:1,hiddenInternal:2,total:body(null,null,36),
+          options:{source:['facebook','unknown'],campaign:['noel'],content:['post-1','post-2'],platform:['android_web','iphone']},
+          groups:{source:[body('unknown',null,20),body('facebook',null,16)],campaign:[body('noel','facebook',16)],
+            content:[body('post-1','noel',12),body('post-2','noel',4)],platform:[body('android_web',null,30),body('iphone',null,6)],
+            opened:[body('android_app',null,25)],method:[body('none',null,20)]} });
+      }
       if (name==='lumen_admin_guest_journey_1504') return respond({ profile:{id:args.p_guest,name:'Gardien-4821',createdAt:asOf,shownAt:asOf,lastAt:asOf,
           entry:'direct',measured:true,platform:'web',version:'1.2.3',lastScreen:'play',lastAction:'hint',cause:'interrupted',quests:2,questsWon:1,
           seconds:310,pending:0,failures:0,invitesShown:0,invitesContinued:0,days:[args.p_guest ? '2026-12-20' : '']},
@@ -350,6 +359,26 @@ try {
   }
   await click('[data-journey-back]');
   await wait("!!document.querySelector('[data-journey-open]')");
+
+  // #1507: Business › Sources des joueurs: counts with denominators, filters sent together.
+  await click('[data-action="business-tab"][data-value="sources"]');
+  await wait("!!document.querySelector('[data-aq-table=content]')");
+  const sources = await evaluate("document.querySelector('#business-detail').innerText");
+  assert.match(sources, /Facebook[\s\S]*Origine inconnue/, 'the unknown origin comes last');
+  assert.match(sources, /post-1 noel\s+12\s+10 \/ 12 · 83,3 %/);
+  assert.match(sources, /post-2 noel\s+4\s+2 \/ 4\s/, 'no rate on a handful of players');
+  assert.doesNotMatch(sources, /admin\.activity/);
+  await evaluate("(()=>{const s=document.querySelector('[data-aq-filter=content]');s.value='post-2';s.dispatchEvent(new Event('change'))})()");
+  await wait("window.cockpitCalls.at(-1).args?.p_content==='post-2'&&document.querySelector('[data-aq-filter=content]')?.value==='post-2'");
+  await click('[data-aq-days="7"]');
+  await wait("window.cockpitCalls.at(-1).args?.p_content==='post-2'&&document.querySelector('[data-aq-days=\"7\"]')?.getAttribute('aria-pressed')==='true'");
+  const asked = await evaluate('window.cockpitCalls.at(-1).args');
+  assert.equal((Date.parse(asked.p_to) - Date.parse(asked.p_from)) / 86400000, 6, 'seven whole days');
+  if (process.env.LUMEN_SHOT) {
+    await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 1900, deviceScaleFactor: 1, mobile: true });
+    writeFileSync(process.env.LUMEN_SHOT + '-sources.png', Buffer.from((await send('Page.captureScreenshot')).data, 'base64'));
+    await send('Emulation.clearDeviceMetricsOverride');
+  }
 
   // Joueurs: the presets read a live window, filtered on activity by default.
   const lastPlayers =

@@ -256,7 +256,12 @@ export const browserSuites=[
   {"script":"no-error-badge-browser-tests.mjs","output":"ci-no-error-badge.json","port":9296},
   {"script":"opening-recovery-browser-tests.mjs","output":"ci-opening-recovery.json","port":9297},
   {"script":"v2-notification-settings-browser-tests.mjs","output":"ci-v2-notification-settings.json","port":9298},
-  {"script":"daily-skins-browser-tests.mjs","output":"ci-daily-skins.json","port":9299}
+  {"script":"daily-skins-browser-tests.mjs","output":"ci-daily-skins.json","port":9299},
+  {
+    "script": "smart-link-browser-tests.mjs",
+    "output": "ci-smart-link.json",
+    "port": 9300
+  }
 ];
 
 // #744: a presentation-page-only pull request (scripts/ci-scope.mjs) runs only the page

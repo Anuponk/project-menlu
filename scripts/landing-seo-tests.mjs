@@ -12,6 +12,9 @@ import {canonicalQuestList} from '../src/campaign/canonical-quests.js';
 const read=p=>fs.readFileSync(p,'utf8');
 const index=read('index.html'),page=read('decouvrir.html'),english=read('discover.html'),robots=read('robots.txt'),sitemap=read('sitemap.xml');
 // #932: acquisition copy explicitly promises the free first 100 puzzles, without ads.
+// #1507: guides stay readable without JavaScript; their only script notes the first arrival and,
+// on Android, turns the play buttons into Google Play ones.
+const guideScripts=(html,label)=>assert.deepEqual([...html.matchAll(/<script\b(?![^>]*application\/ld\+json)[^>]*>/g)].map(m=>m[0]),['<script type="module" src="/src/landing/acquisition.js" data-acquisition="learning_pages" data-play="'+label+'" data-play-title="'+{Té:'Téléchargez LUMEN gratuitement',Ge:'Download LUMEN for free',De:'Descarga LUMEN gratis'}[label.slice(0,2)]+'">']);
 const promoSource=read('scripts/promo-og-assets.mjs');
 for(const phrase of ['Un jeu de logique dans les étoiles','100 puzzles gratuits et sans pub','A logic puzzle among the stars','100 free puzzles · No ads','Un juego de lógica entre las estrellas','100 puzles gratis y sin anuncios'])
  assert(promoSource.includes(phrase), 'FR/EN/ES OG promotional copy: '+phrase);
@@ -115,7 +118,7 @@ for(const [,target] of spanish.matchAll(/<a [^>]*href="(\/[^"]*)"/g)){
  assert.match(como,/<link rel="canonical" href="https:\/\/lumen\.nopuna\.fr\/como-jugar\.html">/);
  for(const html of [como,howEn,read('comment-jouer.html')])assert(html.includes('hreflang="es" href="https://lumen.nopuna.fr/como-jugar.html"'),'hreflang es on every how-to page');
  assert.equal(meta(como,'property','og:image'),'https://lumen.nopuna.fr/src/landing/og-es.jpg');
- assert.doesNotMatch(como,/<script\b(?![^>]*application\/ld\+json)/);
+ guideScripts(como,'Descargar en Google Play');
  assert.equal(JSON.parse(como.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]).step.length,3);
  assert.deepEqual([...como.matchAll(/<img src="([^"]+)"/g)].map(m=>m[1]),[...howEn.matchAll(/<img src="([^"]+)"/g)].map(m=>m[1]),'Same example grids');
  const cells=html=>[...html.matchAll(/(?:row|fila) (\d), (?:column|columna) (\d)/g)].map(m=>m[1]+','+m[2]);
@@ -144,14 +147,14 @@ for(const [,target] of english.matchAll(/<a [^>]*href="(\/[^"]*)"/g)){
  assert(fs.existsSync(path.endsWith('/')?path.slice(1)+'index.html':path.slice(1)),'English discovery link exists: '+target);
 }
 
-// #758: « Comment jouer » — a public, script-free page whose example is the real first quest.
+// #758: « Comment jouer » — a public page readable without JavaScript whose example is the real first quest.
 const howTo=read('comment-jouer.html');
 {
  const description=meta(howTo,'name','description');assert(description&&description.length>=70&&description.length<=170,'How-to description length');
  for(const p of ['og:title','og:description','og:image','og:url'])assert(meta(howTo,'property',p),'How-to Open Graph '+p);
  assert.match(howTo,/<link rel="canonical" href="https:\/\/lumen\.nopuna\.fr\/comment-jouer\.html">/);
  assert.match(howTo,/<h1>Comment jouer à Lumen<\/h1>/);
- assert.doesNotMatch(howTo,/<script\b(?![^>]*application\/ld\+json)/,'No executable script on the how-to page');
+ guideScripts(howTo,'Télécharger sur Google Play');
  const howLd=JSON.parse(howTo.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
  assert.equal(howLd['@type'],'HowTo');assert.equal(howLd.step.length,3);
  assert.match(howTo,/<a class="play" href="\/">Jouer gratuitement<\/a>/,'Play CTA');
@@ -213,7 +216,7 @@ for(const field of ['Pourquoi ce nom','Le savais-tu','Surface apparente','Rang p
 assert.doesNotMatch(publicDirectory,/<img\b|<iframe\b/);
 assert.match(publicDirectory,/<a class="play" href="\/">Découvrir les constellations en jouant à Lumen<\/a>/);
 assert(page.includes('href="/constellations/"')&&read('apprendre-constellations.html').includes('href="/constellations/"'));
-assert.deepEqual([...publicDirectory.matchAll(/<script\b[^>]*>/g)].map(m=>m[0]),['<script src="/src/landing/constellations.js" type="module">']);
+assert.deepEqual([...publicDirectory.matchAll(/<script\b[^>]*>/g)].map(m=>m[0]),['<script src="/src/landing/constellations.js" type="module">','<script type="module" src="/src/landing/acquisition.js" data-acquisition="learning_pages" data-play="Télécharger sur Google Play" data-play-title="Téléchargez LUMEN gratuitement">']);
 assert(gzipSync(publicDirectory).length<48*1024,'Compressed HTML is under 48 KiB');
 assert(read('src/landing/constellations.css').length+read('src/landing/constellations.js').length<8*1024,'Search JS and directory-specific CSS stay lightweight');
 
@@ -248,7 +251,7 @@ const firstQuest=canonicalQuestList().find(q=>q.id==='base-q001');
 assert.deepEqual(JSON.parse(logicPage.match(/data-regions="([^"]+)"/)[1]),firstQuest.reg,
  'The playable grid is the actual first quest, not a reconstruction');
 assert.equal((logicPage.match(/data-lumen-platform=/g)||[]).length,2);
-assert.match(logicPage,/data-lumen-platform="android" hidden href="https:\/\/play\.google\.com\/store\/apps\/details\?id=com\.nopuna\.lumen"/);
+assert.match(logicPage,/<div class="play-callout" data-lumen-platform="android" hidden>.*<a class="google-play-badge" href="https:\/\/play\.google\.com\/store\/apps\/details\?id=com\.nopuna\.lumen"/);
 assert.match(logicPage,/data-lumen-platform="web" hidden href="\/#lumen-app-language=fr"/);
 const logicUrl='https://lumen.nopuna.fr/jeu-de-logique/';
 assert(logicPage.includes('<link rel="canonical" href="'+logicUrl+'">'));
@@ -296,7 +299,7 @@ for(const [frPath,enPath] of [['comment-jouer.html','how-to-play.html'],['appren
  assert(english.includes('href="/'+enPath+'"'),'English discovery leads to the English guide');
  assert.match(englishGuide,/<a class="play" href="\/">Play Lumen<\/a>/);
  assert.match(englishGuide,/Stellarium.*CC BY-SA.*Hipparcos/);
- assert.doesNotMatch(englishGuide,/<script\b(?![^>]*application\/ld\+json)/);
+ guideScripts(englishGuide,'Get it on Google Play');
 }
 
 const englishRules=read('how-to-play.html'),englishLearn=read('learn-constellations.html');

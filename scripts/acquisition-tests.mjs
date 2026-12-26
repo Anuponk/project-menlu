@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import {createAnalytics} from '../src/analytics/events.js';
-import {discoveryUrl, inviteShareUrl, playerShareUrl, readDiscoveryCampaign} from '../src/analytics/acquisition.js';
+import {campaignUrl, discoveryUrl, readDiscoveryCampaign} from '../src/analytics/acquisition.js';
 
+// The smart link (#1507) sends iPhones and computers to these tagged discovery pages.
+const playerShareUrl = campaignUrl(discoveryUrl, 'player_share');
+const inviteShareUrl = campaignUrl(discoveryUrl, 'player_invite');
 const location = new URL('/', discoveryUrl);
 assert.equal(readDiscoveryCampaign(location, playerShareUrl), 'player_share');
 assert.equal(readDiscoveryCampaign(location, discoveryUrl + '?utm_source=tiktok&utm_medium=social&arbitrary=secret'), 'tiktok');

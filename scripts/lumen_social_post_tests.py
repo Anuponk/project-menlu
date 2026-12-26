@@ -224,6 +224,11 @@ log_lines = [
     '203.0.113.7 - - [01/Dec/2026:10:00:00 +0100] "GET /mini/t.gif?e=view&d=2026-12-01&l=fr&s=direct HTTP/2.0" 404 0 ' + UA,
     '203.0.113.7 - - [01/Dec/2026:10:00:00 +0100] "GET /mini/t.gif?e=hack&d=2026-12-01&l=fr&s=direct HTTP/2.0" 200 43 ' + UA,
     '203.0.113.7 - - [01/Dec/2026:10:00:00 +0100] "GET /mini/t.gif?e=view&d=2026-12-01&l=fr&s=someone@example.com HTTP/2.0" 200 43 ' + UA,
+    # #1507: clicks on shared links, by campaign and publication; a preview robot is no click.
+    '203.0.113.7 - - [01/Dec/2026:11:00:00 +0100] "GET /go/?s=fb&c=noel&p=post-1&fbclid=PRIVATE HTTP/2.0" 200 2000 ' + UA,
+    '203.0.113.7 - - [01/Dec/2026:11:00:01 +0100] "GET /go/en/?s=share HTTP/2.0" 200 2000 ' + UA,
+    '203.0.113.7 - - [01/Dec/2026:11:00:02 +0100] "GET /d/2026-12-01/?utm_source=facebook_daily&utm_campaign=noel HTTP/2.0" 200 2000 ' + UA,
+    '31.13.1.1 - - [01/Dec/2026:11:00:03 +0100] "GET /go/?s=fb&c=noel&p=post-1 HTTP/1.1" 200 2000 "-" "facebookexternalhit/1.1"',
     'garbage line',
 ]
 result = counts.aggregate(log_lines, "2026-12-01")
@@ -233,7 +238,10 @@ check("views counted", total("mini_view") == 2)
 check("win counted", total("mini_win") == 1 and total("mini_cta_discover") == 1)
 check("landings counted", total("landing_mini") == 1 and total("landing_official") == 1 and total("landing_discover") == 1)
 check("official landing day", metrics["landing_official"][0]["day"] == "2026-12-01")
+check("link clicks counted", total("click_link") == 2 and total("click_daily") == 1
+      and {"day": "noel/post-1", "source": "facebook", "lang": "fr", "count": 1} in metrics["click_link"])
 text = json.dumps(result)
+check("no click identifier", "PRIVATE" not in text)
 check("no identifier kept", "203.0.113" not in text and "Mozilla" not in text and "example.com" not in text)
 check("robots ignored", total("landing_mini") == 1)
 with tempfile.TemporaryDirectory() as tmp:

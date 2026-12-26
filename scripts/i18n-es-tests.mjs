@@ -26,6 +26,13 @@ const SAME_AS_FRENCH = new Set([
   'v2.progressDoneShort',
   // #1504: channel, tab and provider names identical in Spanish.
   'admin.activity.gjPlatform_web',
+  'admin.activity.aqsource_facebook',
+  'admin.activity.aqsource_instagram',
+  'admin.activity.aqsource_linkedin',
+  'admin.activity.aqsource_tiktok',
+  'admin.activity.aqsource_youtube',
+  'admin.activity.aqsource_whatsapp',
+  'admin.activity.aqdestination_web',
   'admin.activity.gjScreen_social',
   'admin.activity.gjRequest_google',
   // #1044: product, channel and unit names identical in Spanish.
