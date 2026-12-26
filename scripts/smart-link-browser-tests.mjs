@@ -36,8 +36,8 @@ try {
   // The test never leaves this machine: Google Play cannot be reached.
   await send('Network.setBlockedURLs', { urls: ['*play.google.com*'] });
   const clear = async () => {
-    await send('Page.navigate', { url: new URL('/robots.txt', base).href });
-    await until("location.pathname==='/robots.txt'", 'neutral page');
+    await send('Page.navigate', { url: new URL('/icon.svg', base).href });
+    await until("location.pathname==='/icon.svg'", 'neutral page');
     await evaluate('localStorage.clear();sessionStorage.clear()');
   };
   const agent = (name) => send('Emulation.setUserAgentOverride', { userAgent: AGENTS[name], platform: name === 'desktop' ? 'Win32' : name === 'iphone' ? 'iPhone' : 'Linux armv81' });
