@@ -3346,3 +3346,6 @@ activity is wired. #1496: the Android browser window, its own 90 days, `appSeen`
 opt-out and the start from the result screen; `victory-challenge-browser.mjs` (mode
 `play-rating`) plays it on the real screen. The real card stays a device check
 ([android/PLAY.md](../android/PLAY.md#noter-lumen-sur-google-play-1369)).
+
+
+`scripts/fixtures/guest-first-profile-quest-runs.sql` (job `ledger-sql`) covers the first profile of a guest who already solved canonical quests (from quest 7): kept as saved from the same browser and from the email handoff, no receipt/reward/ranking, existing profile unchanged, guard still active, unknown/reset/other-revision quests refused.
