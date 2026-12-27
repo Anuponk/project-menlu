@@ -23,6 +23,19 @@ class ActivityMailTest(unittest.TestCase):
             format_notice("signup", {"created_at": "2026-11-21T12:00:00+00:00",
                                      "method": "email", "email_confirmed": False})
 
+    def test_a_silent_device_is_never_announced_as_a_recovery(self):
+        payload = {"signature": "outbox", "severity": "P1", "affected": 0, "event_at": "2026-12-27T12:00:00Z"}
+        self.assertNotIn("sans nouvelles", format_notice("incident_resolved", payload)[1])
+        content = format_notice("incident_resolved", {**payload, "silent": 1})[1]
+        self.assertIn("Comptes sans nouvelles : 1. Leur problème n'est pas forcément réglé.", content)
+        self.assertNotIn("sans nouvelles", format_notice("incident_open", {**payload, "silent": 1})[1])
+        summary = {"date": "2026-12-26", "zone": "Europe/Paris", "signup_count": 0, "purchase_count": 0,
+                   "currencies": [], "critical_count": 0, "affected_floor": 0, "availability": {"state": "healthy"},
+                   "active": [], "performance": []}
+        self.assertNotIn("Sans nouvelles", format_notice("daily_summary", summary)[1])
+        self.assertIn("Sauvegarde cloud · comptes : 1", format_notice("daily_summary", {**summary, "silent": [
+            {"signature": "outbox", "severity": "P1", "affected": 1}]})[1])
+
     def test_critical_purchase_uses_exact_settlement(self):
         subject, content = format_notice("purchase_missing_access", {
             "product": "real-adventure-02", "provider": "play", "amount": "125.5",

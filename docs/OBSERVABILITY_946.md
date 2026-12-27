@@ -43,8 +43,10 @@ Le lot lit les signaux existants de #398. Il utilise la file de #950 pour les me
 | Disponibilité externe | P0 | Trois sondes distinctes négatives. La sonde exige HTTP 200, un `build-info.json` valide, le plateau et le module d’entrée HTML, ainsi que la cohérence de révision. Un écart de révision est relu une fois. |
 | Achat sans droit | P0 | La file #950 constate un achat confirmé et l’absence des droits attendus. Le moniteur draine ce même avis. Le rétablissement est signalé une seule fois après relecture des droits d’un achat toujours payé. |
 | Hydratation | P1 | Un compte non QA atteint 15 minutes après un échec non réseau ou une réconciliation bloquée, sans succès ultérieur, **dans la fenêtre active** (`hydration_active_hours`, 24 h par défaut, #947 du 24/11). Un échec plus ancien sans retour du joueur reste dans l’historique, pas dans les incidents actifs. |
-| Sauvegarde cloud | P1 | Un compte non QA dépasse 15 minutes en état critique ou revue, ou avec au moins trois échecs et une opération en attente. |
+| Sauvegarde cloud | P1 | Un compte non QA dépasse 15 minutes en état critique ou revue, ou avec au moins trois échecs et une opération en attente, **et son appareil s’est manifesté dans la fenêtre active** (`outbox_active_hours`, 72 h par défaut, #1516). |
 | File de sauvegardes | P2 | Au moins 20 opérations en attente depuis 15 minutes sur un compte, observées à trois sondes distinctes sans condition P1. |
+
+**Appareils muets (#1516, `20261227120000_silent_device_incidents_1516.sql`).** Au-delà de sa fenêtre, un relevé ne maintient plus l’incident ouvert : l’épisode se ferme et un nouveau cas envoie un nouvel avis. Ce n’est pas une preuve de rétablissement : le compte passe dans la section « Sans nouvelles de l’appareil » du cockpit et du bilan quotidien (nombre et dernier signe, sans identité), pour la sauvegarde comme pour la restauration du compte, et l’avis de clôture le précise. Un appareil qui revient avec la même opération bloquée redevient actif. La mention dans les emails demande la copie à jour du script sur o2switch.
 
 Deux observations nominales distinctes ferment un épisode. Pour la sauvegarde, un état d’authentification indéterminé avec une file ancienne maintient l’alerte en attente de preuve. Seule une mesure du nouveau passage fait avancer les compteurs. Une réexécution avec le même numéro de workflow et une exécution plus ancienne sont ignorées. La file déduplique par signature et épisode. Il y a au plus un avis d’ouverture et un avis de rétablissement par épisode, sans rappel périodique. L’acquittement cible l’épisode courant et reste indépendant d’un rétablissement. Les deux RPC du cockpit exigent la capacité serveur `analytics_cockpit`, et le moniteur seul peut publier ses observations. Le cockpit signale une observation de plus de vingt minutes.
 
@@ -67,7 +69,7 @@ Coût : une observation et une lecture de file toutes les cinq minutes (≈ 576 
 
 ### Réglages sans redéploiement (#947/#948)
 
-`lumen_ops.monitor_settings` (une seule ligne, bornes vérifiées par la base) porte `hydration_active_hours` (24), `perf_min_accounts` (5), `perf_ratio` (1,5) et `perf_recent_days` (3). Lecture et modification réservées à la capacité `analytics_cockpit` : `lumen_admin_monitor_settings()` et `lumen_admin_set_monitor_settings(p_hydration_active_hours, p_perf_min_accounts, p_perf_ratio, p_perf_recent_days)` (les paramètres omis restent inchangés). Migration : `20261124130000_monitor_settings_947_948.sql`.
+`lumen_ops.monitor_settings` (une seule ligne, bornes vérifiées par la base) porte `hydration_active_hours` (24), `outbox_active_hours` (72, #1516), `perf_min_accounts` (5), `perf_ratio` (1,5) et `perf_recent_days` (3). Lecture et modification réservées à la capacité `analytics_cockpit` : `lumen_admin_monitor_settings()` et `lumen_admin_set_monitor_settings(p_hydration_active_hours, p_perf_min_accounts, p_perf_ratio, p_perf_recent_days)` (les paramètres omis restent inchangés). Migration : `20261124130000_monitor_settings_947_948.sql`.
 
 ## Détection des régressions (#948)
 

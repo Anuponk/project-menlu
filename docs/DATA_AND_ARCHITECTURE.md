@@ -1039,6 +1039,11 @@ The [performance monitoring contract](OBSERVABILITY_946.md#détection-des-régre
 
 Monitoring thresholds (#947/#948, migration `20261124130000_monitor_settings_947_948.sql`) live in the single-row table `lumen_ops.monitor_settings` (hydration active window, performance floor, ratio and recent period, CHECK-bounded), readable and partially updatable only through the capability-gated `lumen_admin_monitor_settings()` / `lumen_admin_set_monitor_settings(...)`. It holds no player data and is not part of erasure. Observation keeps reading the same sources; performance is compared by period with a confidence level ([runbook](OBSERVABILITY_946.md#réglages-sans-redéploiement-947948)).
 
+Silent devices (#1516, migration `20261227120000_silent_device_incidents_1516.sql`): `monitor_settings`
+gains `outbox_active_hours` (72). `lumen_ops.silent_accounts()` returns counts and dates only of the
+accounts whose last known failure is older than its window; `health_snapshot` exposes them as `silent`.
+Read-only on player data; no client role can call it.
+
 The [admin activity mail contract](OBSERVABILITY_946.md#notifications-dactivité-950) describes the read-only projection of Auth and commerce events and its separate delivery queue.
 
 ### Ranking finish diagnostics (#962)

@@ -10,6 +10,8 @@ on:
       - 'supabase/migrations/*health_cockpit_949.sql'
       - 'supabase/migrations/20261222180000_profile_patch_save_1410.sql'
       - 'supabase/migrations/*monitor_settings_947_948.sql'
+      - 'supabase/migrations/*silent_device_incidents_1516.sql'
+      - 'scripts/fixtures/silent-device-incidents-1516.sql'
       - '.github/workflows/health-cockpit.yml'
   workflow_dispatch:
 
@@ -51,5 +53,10 @@ jobs:
             supabase/migrations/20261124130000_monitor_settings_947_948.sql \
             supabase/migrations/20261222180000_profile_patch_save_1410.sql \
             supabase/migrations/20261222180000_profile_patch_save_1410.sql \
+            scripts/fixtures/health-cockpit.sql \
+            scripts/fixtures/silent-device-bootstrap-1516.sql \
+            supabase/migrations/20261227120000_silent_device_incidents_1516.sql \
+            supabase/migrations/20261227120000_silent_device_incidents_1516.sql \
+            scripts/fixtures/silent-device-incidents-1516.sql \
             scripts/fixtures/health-cockpit.sql |
             docker exec -i --user postgres "$PG_CONTAINER" psql -X -v ON_ERROR_STOP=1

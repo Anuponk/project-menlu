@@ -10,6 +10,8 @@ const healthKeys = Object.freeze({
   severity: 'admin.health.severity',
   all: 'admin.health.all',
   active: 'admin.health.active',
+  silent: 'admin.health.silent',
+  silentNote: 'admin.health.silentNote',
   recentErrors: 'admin.health.recentErrors',
   performance: 'admin.health.performance',
   empty: 'admin.health.empty',
@@ -52,6 +54,8 @@ const deliveryStates = ['queued','sending','accepted','rejected','unknown'];
 export function filterHealthRows(data, { version = '', severity = '' } = {}) {
   return {
     active: data.active.filter(row => !severity || row.severity === severity),
+    // #1516: absent until the migration is applied.
+    silent: (Array.isArray(data.silent) ? data.silent : []).filter(row => !severity || row.severity === severity),
     errors: data.errors.filter(row => (!version || row.version === version) && (!severity || row.severity === severity)),
     performance: data.performance.filter(row => (!version || row.version === version || row.reference === version)
       && (!severity || (severity === 'P1' && row.regression))),
@@ -134,6 +138,15 @@ export function renderHealthCockpit(host, data, { t, now = Date.now() } = {}) {
     }
     return section;
   }
+  // Last known state too old for an active alert: shown apart, never as a recovery.
+  function silentList(rows) {
+    const section = list('silent', rows.map(row => [row.severity, signature(row.signature),
+      t('admin.critical.affected', { count: row.affected }),
+      t('admin.health.lastSign', { date: date(row.latest_at) })].join(' · ')));
+    section.dataset.healthSilent = 'true';
+    section.querySelector('h4').after(make('p', translate('silentNote')));
+    return section;
+  }
   function renderFiltered() {
     const choice = { version: version.value, severity: severity.value };
     host.healthFilters = choice;
@@ -141,6 +154,7 @@ export function renderHealthCockpit(host, data, { t, now = Date.now() } = {}) {
     details.replaceChildren(
       list('active', rows.active.map(row => [row.severity, signature(row.signature), date(row.opened_at),
         row.signature === 'availability' ? '' : t('admin.critical.affected', { count: row.affected })].filter(Boolean).join(' · '))),
+      ...(rows.silent.length ? [silentList(rows.silent)] : []),
       list('recentErrors', rows.errors.map(row => [row.severity, row.metric ? metric(row.metric) : signature(row.signature),
         row.version, date(row.observed_at)].filter(Boolean).join(' · '))),
       list('performance', rows.performance.map(row => {
