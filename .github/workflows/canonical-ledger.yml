@@ -1351,3 +1351,15 @@ jobs:
             -f supabase/migrations/20261227090000_acquisition_1507.sql \
             -c "alter default privileges in schema public revoke execute on functions from anon,authenticated" \
             -f scripts/fixtures/acquisition-1507.sql
+      - name: Verify that an advanced guest can create an account with its canonical quests
+        env:
+          PGPASSWORD: isolated-test-only
+          LUMEN_SQL_FIXTURE: '1'
+        run: |
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 \
+            -f supabase/migrations/20261227100000_guest_first_profile_quest_runs.sql \
+            -f supabase/migrations/20261227100000_guest_first_profile_quest_runs.sql \
+            -f scripts/fixtures/guest-first-profile-quest-runs.sql \
+            -f scripts/fixtures/guest-signup-handoff-876.sql \
+            -f scripts/fixtures/quest-reset.sql \
+            -f scripts/fixtures/revised-quest-acquisitions.sql
