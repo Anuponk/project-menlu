@@ -141,6 +141,12 @@ def format_digest(payload):
         lines.append(f"  {row['severity']} · {INCIDENTS[row['signature']]}")
     if not payload["active"]:
         lines.append("  Aucune.")
+    # #1516: absent before the migration.
+    silent = payload.get("silent") or []
+    if silent:
+        lines.append("Sans nouvelles de l'appareil, à la génération du bilan :")
+    for row in silent:
+        lines.append(f"  {INCIDENTS[row['signature']]} · comptes : {integer(row['affected'])}")
     lines.append("Comparaisons de performance sur 14 jours :")
     for row in payload["performance"]:
         versions = [row["version"], row["reference"]]
@@ -239,6 +245,10 @@ def format_notice(kind, payload):
         lines = [f"{label} · {severity}", f"Date : {timestamp(payload['event_at'])}"]
         if payload["signature"] != "availability":
             lines.append(f"Joueurs affectés : {affected}")
+        # #1516: the alert closed because devices went quiet; that proves no recovery.
+        silent = payload.get("silent")
+        if kind == "incident_resolved" and type(silent) is int and silent > 0:
+            lines.append(f"Comptes sans nouvelles : {silent}. Leur problème n'est pas forcément réglé.")
         return subject + " · " + severity, "\n".join([*lines, "", COCKPIT_URL + "?section=sync"])
     if kind == "feedback":
         # #1383: category, time and report number. #1412 (owner decision of 22/12/2026):
