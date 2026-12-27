@@ -629,6 +629,13 @@ the session is usable on that particular browser/PWA.
 
 ## Guest registration preservation (#528)
 
+First profile of an advanced guest (`20261227100000_guest_first_profile_quest_runs.sql`):
+`lumen_initialize_profile` and `lumen_initialize_profile_from_handoff` adopt the guest's
+solved canonical quests (interpreted fields only, stars bounded by the quest rules) and
+register their `quest_run_authority` in the same transaction. No receipt, reward or ranking
+is created. An existing profile always wins and is returned unchanged. Unknown quests, reset
+quests and other grid revisions are still refused by `protect_quest_runs`.
+
 Email signup from another browser (#876): the confirmation link often opens in the
 mail app's browser, which holds no guest progress, so the account used to start
 empty. The signup request now carries the guest's progress (`guestSignupSeed`: a

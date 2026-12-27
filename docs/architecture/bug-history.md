@@ -571,3 +571,12 @@ un drapeau de l'onglet doit porter ses paramètres, pas seulement sa présence.
 - **Fix:** `leaveSolvedBoard()` in `game-screen.js`: Jouer goes on like « Quête suivante ». A pending victory, a Défi, a review and a learning replay are untouched.
 - **Why it was missed:** the suites left a result only through its own buttons. They now check one rule, whatever the way out: a usable result, another screen, or a grid still to be played, never a dead grid.
 - **Test:** `scripts/victory-next-quest-cases.mjs` (tabs, Back button, replay, restart, last quest, completed constellation, signed-in player with the app in the background, win awaiting the server, grid in progress kept, Défi du jour left or finished).
+
+## A guest past quest 7 could not create an account (« quest run authority missing »)
+
+- **Symptom:** every sign-in of a new account stops at `hydration_failed` / `cloud_initialize`; the cockpit opens « Restauration du compte » and closes it 24 h later although the player is still blocked.
+- **Cause:** a guest victory on a quest without a legacy index (from the 7th quest of the campaign) stores `runPerformance` in `canonicalQuestState`. `protect_quest_runs` requires a `quest_run_authority` row for it, and nothing created that row for a FIRST profile. Existing accounts were not affected: `reconcile_acquisitions` writes it.
+- **Fix:** `20261227100000_guest_first_profile_quest_runs.sql`. The two functions that create a first profile adopt the guest's solved quests with the #391 policy (interpreted fields only, no receipt, reward or ranking) and register their authority. The guard is unchanged.
+- **Why it was missed:** the guest and handoff fixtures only used legacy quests (`solved`), never `canonicalQuestState`.
+- **Limit:** a guest win on an older revision of a revised grid is still refused; the local copy is kept.
+- **Test:** `scripts/fixtures/guest-first-profile-quest-runs.sql` (job `ledger-sql`).

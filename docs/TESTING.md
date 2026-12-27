@@ -3352,3 +3352,6 @@ offline, policy size and values); `UpdatePolicyTest` covers the longer check aft
 offer. Podium cards (#1509): `node scripts/social-notifications-tests.mjs` and
 `v2-notifications-browser-tests.mjs`. Weekly card (#1512): `v2-week-chrono-browser-tests.mjs`
 (rank, no rank, failed read, 390/360/320, three languages, one shared read).
+
+
+`scripts/fixtures/guest-first-profile-quest-runs.sql` (job `ledger-sql`) covers the first profile of a guest who already solved canonical quests (from quest 7): kept as saved from the same browser and from the email handoff, no receipt/reward/ranking, existing profile unchanged, guard still active, unknown/reset/other-revision quests refused.
