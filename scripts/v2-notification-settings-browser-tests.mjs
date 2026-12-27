@@ -277,8 +277,8 @@ try {
   const podiumCopy = await evaluate(
     "[...document.querySelectorAll('[data-kind=adventure-podium] strong')].map(e=>e.textContent).join(' / ')",
   );
-  assert.match(podiumCopy, /sortir du podium/);
-  assert.match(podiumCopy, /place n°2/);
+  // #1509: two moves of one ranking are one card, its newest move.
+  assert.match(podiumCopy, /^Tu passes à la place n°2 [^/]*$/);
   await evaluate("document.querySelector('[data-kind=adventure-podium]').click()");
   assert(
     await until(

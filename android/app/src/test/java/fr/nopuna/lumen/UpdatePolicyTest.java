@@ -47,4 +47,12 @@ public final class UpdatePolicyTest {
         assertTrue(UpdatePolicy.isDeferred(4, 4, Long.MAX_VALUE, now));
         assertFalse(UpdatePolicy.isDeferred(5, 4, Long.MAX_VALUE, now));
     }
+
+    @Test
+    public void anOfferSeenTooLateGivesTheNextStartMoreTime() {
+        assertEquals(UpdatePolicy.CHECK_MS, UpdatePolicy.checkLimit(12, 0));
+        assertEquals(UpdatePolicy.CHECK_AFTER_LATE_OFFER_MS, UpdatePolicy.checkLimit(12, 13));
+        assertEquals(UpdatePolicy.CHECK_MS, UpdatePolicy.checkLimit(13, 13));
+        assertEquals(UpdatePolicy.CHECK_MS, UpdatePolicy.checkLimit(14, 13));
+    }
 }

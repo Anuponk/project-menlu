@@ -48,7 +48,8 @@ export function guestNeedsReconciliation(guest,cloud){
   // Empty daily containers are also scaffolding, not earned dates/rewards.
   // Pure first-gesture timestamps are archived locally, never imported as an
   // account cooldown or treated as a completed/qualified performance.
-  const {shards,catalogueOrigin,daily,performances,...evidence}=guest;
+  // The history format marker is a default too: an old account may not carry it.
+  const {shards,catalogueOrigin,daily,performances,skyHistoryVersion,...evidence}=guest;
   return !cloudSafelyCoversLocal(evidence,cloud);
  }
  return !cloudSafelyCoversLocal(guest,cloud);

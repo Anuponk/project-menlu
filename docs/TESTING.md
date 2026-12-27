@@ -3347,5 +3347,21 @@ opt-out and the start from the result screen; `victory-challenge-browser.mjs` (m
 `play-rating`) plays it on the real screen. The real card stays a device check
 ([android/PLAY.md](../android/PLAY.md#noter-lumen-sur-google-play-1369)).
 
+Play update link (#1510): `node scripts/native-update-tests.mjs` (outdated Android app only,
+offline, policy size and values); `UpdatePolicyTest` covers the longer check after a late
+offer. Podium cards (#1509): `node scripts/social-notifications-tests.mjs` and
+`v2-notifications-browser-tests.mjs`. Weekly card (#1512): `v2-week-chrono-browser-tests.mjs`
+(rank, no rank, failed read, 390/360/320, three languages, one shared read).
+
 
 `scripts/fixtures/guest-first-profile-quest-runs.sql` (job `ledger-sql`) covers the first profile of a guest who already solved canonical quests (from quest 7): kept as saved from the same browser and from the email handoff, no receipt/reward/ranking, existing profile unchanged, guard still active, unknown/reset/other-revision quests refused.
+
+**Guest to account battery** (`node scripts/guest-signup-matrix-tests.mjs`, end of the
+`ledger-sql` job): the real hydration code of `game-screen.js` against the real SQL. Guests are
+produced by the game's own victory rules (around quest 7, every style of run, historical,
+recent and revised grids, spent shards, old saves, quests the server cannot recognise) and take
+every way in: same browser, email confirmed elsewhere, lost answer, two tabs, new and advanced
+existing account. Promises: the account opens, nothing is lost, a second device reads the same
+profile, the next save and victory are accepted. Any change to the guest save, a snapshot guard,
+a first profile or a reconciliation must keep it green; a new field or quest family adds a guest
+to it. Without the 27/12/2026 migration, two thirds of the journeys fail.

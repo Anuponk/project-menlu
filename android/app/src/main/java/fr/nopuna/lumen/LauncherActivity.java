@@ -40,7 +40,7 @@ import java.io.IOException;
 public final class LauncherActivity extends com.google.androidbrowserhelper.trusted.LauncherActivity {
     private static final String TAG = "LumenPlayUpdate";
     private static final String PLAY_STORE = "com.android.vending";
-    private static final int CHECK_MS = 2000;
+    private static final String LATE_OFFER = "late_offer_code";
     private static final int FLEXIBLE_REQUEST = 8450;
     private static final int IMMEDIATE_REQUEST = 8451;
 
@@ -208,14 +208,17 @@ public final class LauncherActivity extends com.google.androidbrowserhelper.trus
         minimum = UpdatePolicy.BASELINE;
         policyStatus = "baseline";
         playStatus = "timeout";
-        handler.postDelayed(() -> finishCheck(generation), CHECK_MS);
+        // #1510: read once, so that a slow or silent Play never delays two starts in a row.
+        int limit = UpdatePolicy.checkLimit(installed, preferences.getInt(LATE_OFFER, 0));
+        if (preferences.contains(LATE_OFFER)) preferences.edit().remove(LATE_OFFER).apply();
+        handler.postDelayed(() -> finishCheck(generation), limit);
         readInstallOrigin(generation);
 
         new Thread(() -> {
             int code = UpdatePolicy.BASELINE;
             String status = "unavailable";
             try {
-                code = MinimumAndroidVersion.fetch(CHECK_MS);
+                code = MinimumAndroidVersion.fetch(UpdatePolicy.CHECK_MS);
                 status = "verified";
             } catch (IOException | JSONException ignored) {
                 // A failed policy fetch cannot introduce a new compatibility block.
@@ -232,8 +235,12 @@ public final class LauncherActivity extends com.google.androidbrowserhelper.trus
         }, "lumen-update-policy").start();
 
         updates = AppUpdateManagerFactory.create(this);
+        SharedPreferences memory = preferences;
         updates.getAppUpdateInfo().addOnCompleteListener(task -> {
-            if (!isChecking(generation)) return;
+            if (!isChecking(generation)) {
+                rememberLateOffer(memory, task.isSuccessful() ? task.getResult() : null);
+                return;
+            }
             if (task.isSuccessful()) {
                 updateInfo = task.getResult();
                 playStatus = "availability_" + updateInfo.updateAvailability()
@@ -251,6 +258,16 @@ public final class LauncherActivity extends com.google.androidbrowserhelper.trus
             playDone = true;
             if (policyDone && originDone) finishCheck(generation);
         });
+    }
+
+    /** #1510: the game is already open; only the next cold start may use this answer. */
+    private void rememberLateOffer(SharedPreferences memory, AppUpdateInfo late) {
+        if (late == null || late.updateAvailability() != UpdateAvailability.UPDATE_AVAILABLE) return;
+        int code = late.availableVersionCode();
+        if (code <= installed || UpdatePolicy.isDeferred(code, memory.getInt("offer_code", 0),
+                memory.getLong("offer_until", 0), System.currentTimeMillis())) return;
+        memory.edit().putInt(LATE_OFFER, code).apply();
+        Log.i(TAG, "event=late_offer installed=" + installed + " offered=" + code);
     }
 
     /**

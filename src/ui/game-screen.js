@@ -46,6 +46,7 @@ import {dailyErrorMessage,formatDailyDate,formatRemaining,renderDailyBoard,rende
 import {summarizeWeek,weekMonday,weekNavigation} from '../campaign/daily-week.js';
 import {setupDailyRecaps} from './daily-recaps.js';
 import {createStoreReview,storeReviewAskedAt,STORE_REVIEW_KEY} from './store-review.js';
+import {createNativeUpdate,POLICY_URL} from './native-update.js';
 import {createFriendsShareMemory,createFriendsSharePrompt,friendsShareDue,FRIENDS_SHARE_KEY,FRIENDS_SHARE_SESSION_KEY} from './friends-share.js';
 import {setupDailyMorning} from './daily-morning.js';
 import {createDailyPopups,createRetryDelays,watchDialogs,withTimeout,DAILY_READ_TIMEOUT_MS,DISCOVERY_RETRY_MS} from './daily-popups.js';
@@ -1112,7 +1113,9 @@ const {loadLumenProfile,saveLumenNickname,loadEntitlements,loadInternalCapabilit
    let resolution;
    try{resolution=await reconcileCompatibleCloudProfiles(hydrationClient,localStorage,cloud,{userId:accountId})}
    catch(error){
-    if(error?.code!=='CLOUD_CAS_CONFLICT')throw error;
+    // The server refuses a client merge that carries canonical victories: nothing was
+    // written, and its own acquisition recovery below adopts them with their authority.
+    if(!['CLOUD_CAS_CONFLICT','QUEST_RUN_AUTHORITY_MISSING','QUEST_COMMAND_REQUIRED'].includes(error?.code))throw error;
     resolution={status:'blocked',reason:'cloud_cas_conflict'};
    }
    if(!sessionValid())return;
@@ -2334,6 +2337,7 @@ function ensureV2Competition(){
  const model=()=>mapCatalogueOverride||playerMapModel();
  v2Rankings=createV2Competition({document,t,getContext:rankingContext,
   guestInvite:()=>!lumenUser&&!qaActive&&!authSessionPending?renderDailyGuestInvite:null,nicknameInvite,
+  weekSeen:{read:()=>{try{return localStorage.getItem(qaKey('lumenWeekRankingSeenV1'))==='1'}catch{return true}},write:()=>{try{localStorage.setItem(qaKey('lumenWeekRankingSeenV1'),'1')}catch{}}},
   getPacks:()=>(model().skies||[]).flatMap(sky=>sky.packs||[]),getPackId:()=>skySelection(model(),{},currentQuestPosition()).adventure?.id,
   adventureName:pack=>adventureDisplayName(pack,t),getToday:()=>dailyQuestToday,
   loadToday:()=>discoverDailyToday(lumenUser?.id),header:()=>v2Shell.header(),
@@ -2620,7 +2624,7 @@ function setupMobileAuth(){
  for(const id of ['accountSwitchHold','skyReveal','successOverlay','endgameOverlay','accountOptin','abandonConfirm']){
   const overlay=document.getElementById(id);if(overlay)uxOverlays.observe(overlay,{attributes:true,attributeFilter:['hidden','class']});
  }
- account.onclick=(e)=>{e.stopPropagation();const d=document.getElementById("dailyInfoPopover");if(d)d.hidden=true;menu.hidden=!menu.hidden;account.setAttribute("aria-expanded",String(!menu.hidden));if(!menu.hidden){if(v2Shell.active())for(const section of menu.querySelectorAll("details.my-space-section[open]"))section.open=false;dailyPushSettings?.accountOpened();socialPushSettings?.accountOpened();void myReports?.check()}};
+ account.onclick=(e)=>{e.stopPropagation();const d=document.getElementById("dailyInfoPopover");if(d)d.hidden=true;menu.hidden=!menu.hidden;account.setAttribute("aria-expanded",String(!menu.hidden));if(!menu.hidden){void nativeUpdate?.refresh();if(v2Shell.active())for(const section of menu.querySelectorAll("details.my-space-section[open]"))section.open=false;dailyPushSettings?.accountOpened();socialPushSettings?.accountOpened();void myReports?.check()}};
  menu.onclick=(e)=>{if(e.target.closest("[data-closes-menu]")){menu.hidden=true;account.setAttribute("aria-expanded","false")}e.stopPropagation()};
  // #959: Escape closes Mon espace (after any open tip) and returns focus to its button.
  menu.addEventListener("keydown",e=>{if(e.key!=="Escape"||menu.hidden)return;menu.hidden=true;account.setAttribute("aria-expanded","false");account.focus()});
@@ -3271,7 +3275,7 @@ async function retryGuestClaims(){
 }
 // #1323: one scheduler for the daily pop-ups (daily-popups.js). The morning recap (V2)
 // goes first; the recap or Monday closure follows once it is settled or closed.
-let dailyPopups=null,storeReview=null,victoryCelebrationOver=false;
+let nativeUpdate=null;let dailyPopups=null,storeReview=null,victoryCelebrationOver=false;
 // #1369: the Play review request also waits for the same free Mon ciel, after the daily pop-ups.
 const checkDailyPopups=()=>{void dailyPopups?.check();storeReview?.check()};
 let dailyBannerTimer=null,dailyEntryRequest=0,dailyEntryTimer=null;
@@ -8843,6 +8847,8 @@ const reviewPlace=()=>{const place=pushContext(window);return qaActive&&place===
 const resultFree=()=>victoryCelebrationOver&&celebrated&&freeUnder(['skyReveal','successOverlay'])&&
  (host=>!host.hidden&&!host.dataset.sync&&!host.classList.contains('mastery-prelude-playing'))(document.getElementById('skyReveal'))&&
  !(guestInviteMoment&&guestInviteEligible()&&invitePacing.due());
+nativeUpdate=createNativeUpdate({link:document.getElementById('nativeAppUpdate'),where:reviewPlace,nativeVersion:LUMEN_NATIVE_VERSION,
+ load:async()=>{const reply=await fetch(POLICY_URL,{cache:'no-cache'});if(!reply.ok)throw Error('policy_http');return reply.json()}});
 storeReview=createStoreReview({storage:localStorage,session:sessionStorage,key:qaKey(STORE_REVIEW_KEY),where:reviewPlace,nativeVersion:LUMEN_NATIVE_VERSION,
  safe:()=>!socialChallenge&&!learningReplayActive()&&!friendsShareMemory.shownThisSession()&&!challengeInviteShown&&!playInvitationShown&&(skyFree()||resultFree()),
  openUrl:url=>{window.location.href=url},invite:()=>playRating.show()});

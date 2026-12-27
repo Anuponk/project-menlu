@@ -578,5 +578,5 @@ un drapeau de l'onglet doit porter ses paramètres, pas seulement sa présence.
 - **Cause:** a guest victory on a quest without a legacy index (from the 7th quest of the campaign) stores `runPerformance` in `canonicalQuestState`. `protect_quest_runs` requires a `quest_run_authority` row for it, and nothing created that row for a FIRST profile. Existing accounts were not affected: `reconcile_acquisitions` writes it.
 - **Fix:** `20261227100000_guest_first_profile_quest_runs.sql`. The two functions that create a first profile adopt the guest's solved quests with the #391 policy (interpreted fields only, no receipt, reward or ranking) and register their authority. The guard is unchanged.
 - **Why it was missed:** the guest and handoff fixtures only used legacy quests (`solved`), never `canonicalQuestState`.
-- **Limit:** a guest win on an older revision of a revised grid is still refused; the local copy is kept.
-- **Test:** `scripts/fixtures/guest-first-profile-quest-runs.sql` (job `ledger-sql`).
+- **Neighbours found by the battery:** joining an existing account could stop at `guest_reconciliation`, or silently lose quests with a revised grid (quest 22 from 30 quests played); one unrecognised quest refused the whole account. Fixed by `20261227110000_reconcile_current_grid_acquisitions.sql` and the hydration.
+- **Test:** `scripts/guest-signup-matrix-tests.mjs` (real client, real SQL) and `scripts/fixtures/guest-first-profile-quest-runs.sql` (job `ledger-sql`).

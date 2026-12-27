@@ -636,6 +636,14 @@ register their `quest_run_authority` in the same transaction. No receipt, reward
 is created. An existing profile always wins and is returned unchanged. Unknown quests, reset
 quests and other grid revisions are still refused by `protect_quest_runs`.
 
+`20261227110000_reconcile_current_grid_acquisitions.sql` completes it. A quest the server cannot
+recognise (unknown, another grid revision) no longer refuses the whole first profile: it alone is
+set aside and the full guest copy is archived in `acquisition_recovery_sources`. When a guest joins
+an existing account, `reconcile_acquisitions` now also adopts wins on the current revision of a
+revised grid and historical quests whose grid was revised; other revisions and quests reset on
+that account stay excluded. A client merge refused for canonical victories goes on to that
+recovery instead of blocking the account.
+
 Email signup from another browser (#876): the confirmation link often opens in the
 mail app's browser, which holds no guest progress, so the account used to start
 empty. The signup request now carries the guest's progress (`guestSignupSeed`: a
@@ -3546,6 +3554,12 @@ erased with the account); #1388 alerts stay readable until they expire.
 `lumen_adventure_podium_v1` returns both, with `scope`, `oldPlace` and `newPlace` (null
 outside the podium). The bell shows a green ▲ « Progression » or red ▼ « Recul », the
 time, and marks the older move of one ranking « plus à jour ».
+
+#1509: the bell keeps one card per ranking (adventure or chapter), its newest move whatever
+its direction, so one ranking counts for one unread. The server history is unchanged. The
+device state `lumenSocialNotificationsV1:<account>` gains `podium`: per ranking, the last
+move read (`read`) and set aside (`aside`), so a late or partial answer never lights an
+older move again; only a newer move does. There is still no podium push (#1413).
 
 Since migration `20261222120000`, the bell alert is on by default for every Lumen
 account. `adventure_podium_preferences.enabled` is the account's server-owned

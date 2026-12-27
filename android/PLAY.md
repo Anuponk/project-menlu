@@ -782,6 +782,28 @@ validé, il laisse démarrer la TWA immédiatement.
   lanceur laisse ouvrir Lumen. Sans politique valide, le minimum embarqué 2
   s’applique, sans réutiliser une ancienne politique distante.
 
+### Offre manquée au démarrage (#1510)
+
+Diagnostic du 27/12/2026, sur les relevés agrégés de version native : des comptes restent
+en code 12 et s'en servent encore, tandis que le code 13 arrive chaque jour sur de
+nouveaux appareils. Le parcours #845 est présent dans les deux. Une cause est établie dans
+le code : quand Google Play répond après la limite de deux secondes, l'offre est abandonnée
+sans trace, à chaque démarrage. Sa fréquence réelle n'est pas mesurable aujourd'hui.
+
+- **Lanceur (prochain AAB).** Une version plus récente vue trop tard est mémorisée ; le
+  démarrage à froid suivant attend jusqu'à cinq secondes, une seule fois. Un report ou un
+  refus de cette version n'est pas mémorisé. Logcat : `event=late_offer`.
+- **Site, sans AAB.** « Mon espace » de l'application Android affiche « Mettre à jour
+  l'application sur Google Play » si le code installé est inférieur à
+  `recommendedVersionCode` (`src/android-update-policy.json`). Jamais dans un navigateur, la
+  PWA ou iOS, ni si la version native est inconnue ; rien ne s'ouvre tout seul.
+- **À chaque version**, relever `recommendedVersionCode` seulement quand elle est déployée à
+  100 % en production. `minimumVersionCode` reste à 2 : aucun blocage.
+- **À contrôler dans Play Console** : pourcentage de déploiement du code 13, pays et
+  appareils exclus, inscriptions aux pistes de test (le code 14 est vu sur deux comptes).
+- **Non mesuré** : offres affichées, reports et échecs. Le journal du lanceur reste local ;
+  les transmettre demanderait un AAB et une mesure d'audience à valider.
+
 ### Préparer et recetter la diffusion
 
 1. Le code **2 / 1.0.1** ne contient pas cette fonctionnalité. Construire un

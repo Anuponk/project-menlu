@@ -27,6 +27,8 @@ export function readNotificationState(storage,owner){
    seen:list(raw.seen,x=>typeof x==='string').slice(0,500),
    // #1101 (V2 only): notifications set aside from the active list; absent for V1 users.
    ...(Array.isArray(raw.dismissed)?{dismissed:list(raw.dismissed,x=>typeof x==='string').slice(-500)}:{}),
+   ...(raw.podium&&typeof raw.podium==='object'&&!Array.isArray(raw.podium)?{podium:Object.fromEntries(Object.entries(raw.podium)
+    .filter(([,mark])=>mark&&typeof mark==='object'&&[mark.read,mark.aside].every(v=>v===undefined||typeof v==='string')).slice(0,PODIUM_MARKS_MAX))}:{}),
    ...(Array.isArray(raw.history)?{history:list(raw.history,x=>x&&typeof x.id==='string'&&typeof x.text==='string'&&typeof x.kind==='string'&&Number.isFinite(x.read)).slice(0,HISTORY_MAX)}:{})};
  }catch{return emptyNotificationState()}
 }
@@ -82,19 +84,39 @@ export function deriveSocialEvents({friends=[],received=[],sent=[],accepted=[],p
    ?(rank===1?'social.event.podiumFirst':move.previous===4?'social.event.podiumEnter':'social.event.podiumUp')
    :(rank===4?'social.event.podiumExit':'social.event.podiumDrop');
   podiumEvents.push({id:'adventure-podium:'+event.id,kind:'adventure-podium',actionable:false,at,move:move.direction,
-   text:t(key,{name,rank}),group:move.scope+':'+move.group,
+   text:t(key,{name,rank}),group:move.scope+':'+move.group,order:podiumOrder(at,event.id),
    target:{type:move.scope==='chapter'?'chapter-podium':'adventure-podium',id:move.group}});
  }
- // #1413: only the newest move of one ranking is current; the older ones say so.
+ // #1509: one card per ranking, up and down alike: its newest move. The older moves stay
+ // on the server and never come back as alerts, whatever the order they arrive in.
  const newest=new Map();
- for(const e of podiumEvents)if(!newest.has(e.group)||newest.get(e.group).at<e.at)newest.set(e.group,e);
- for(const e of podiumEvents){if(newest.get(e.group)!==e)e.stale=true;delete e.group;events.push(e)}
+ for(const e of podiumEvents)if(!newest.has(e.group)||newest.get(e.group).order<e.order)newest.set(e.group,e);
+ events.push(...newest.values());
  // #1415: answers to the player's reports; the date of the latest one names the event,
  // so a later answer is a new notification even after this one was read.
  if(reportReply&&Number(reportReply.unread)>0&&Number.isFinite(Date.parse(reportReply.latestAt)))events.push({
   id:'report-reply:'+reportReply.latestAt,kind:'report-reply',actionable:false,at:Date.parse(reportReply.latestAt),
   text:t('social.event.reportReply',{count:Number(reportReply.unread)}),target:{type:'my-reports'}});
  return [...new Map(events.map(e=>[e.id,e])).values()].sort((x,y)=>y.at-x.at||x.id.localeCompare(y.id));
+}
+
+// #1509: sortable position of a move (time, then server id for the same instant).
+export function podiumOrder(at,id){return String(at).padStart(15,'0')+':'+String(id).replace(/^m/,'').padStart(20,'0')}
+// #1509: per ranking, the last move read (`read`) and set aside (`aside`) on this device.
+// A read that comes back without the newest move (late or partial answer) must not
+// present an older one, or that same one later, as new.
+const PODIUM_MARKS_MAX=200;
+function markPodium(state,events,field){
+ const marks={...(state.podium||{})};
+ for(const e of events)if(e.group&&e.order&&!(marks[e.group]?.[field]>=e.order))marks[e.group]={...marks[e.group],[field]:e.order};
+ const order=mark=>[mark.read||'',mark.aside||''].sort()[1],keys=Object.keys(marks).sort((a,b)=>order(marks[b]).localeCompare(order(marks[a])));
+ return keys.length?{...state,podium:Object.fromEntries(keys.slice(0,PODIUM_MARKS_MAX).map(k=>[k,marks[k]]))}:state;
+}
+export function settlePodium(state,events){
+ const upTo=field=>events.filter(e=>e.group&&state.podium?.[e.group]?.[field]>=e.order).map(e=>e.id);
+ const read=upTo('read'),aside=upTo('aside');
+ return {...state,...(read.length?{seen:[...new Set([...state.seen,...read])].slice(-500)}:{}),
+  ...(aside.length?{dismissed:[...new Set([...(state.dismissed||[]),...aside])].slice(-500)}:{})};
 }
 
 // #1413: one podium event of the server, read defensively. A #1388 alert (no oldPlace)
@@ -119,15 +141,15 @@ export function unseenAcceptedCount(events,seen=[]){
 }
 // Mark the given events read; forget ids that no longer exist (bounded store).
 export function markSeen(state,events,ids=events.map(e=>e.id)){
- const live=new Set(events.map(e=>e.id));
- return {...state,seen:[...new Set([...state.seen.filter(id=>live.has(id)),...ids])].slice(-500)};
+ const live=new Set(events.map(e=>e.id)),read=new Set(ids);
+ return {...markPodium(state,events.filter(e=>read.has(e.id)),'read'),seen:[...new Set([...state.seen.filter(id=>live.has(id)),...ids])].slice(-500)};
 }
 
 // #1101 (V2): set a notification aside without acting on its object. Ids carry their
 // version (request date, challenge id, unread count), so a new event is active again.
 export function dismissNotification(state,events,id){
  const live=new Set(events.map(e=>e.id));
- return {...state,dismissed:[...new Set([...(state.dismissed||[]).filter(x=>live.has(x)),id])].slice(-500)};
+ return {...markPodium(state,events.filter(e=>e.id===id),'aside'),dismissed:[...new Set([...(state.dismissed||[]).filter(x=>live.has(x)),id])].slice(-500)};
 }
 // #1416: the copy kept once a notification leaves the active list (opened or set aside):
 // newest read first, 30 days, 50 entries, the same id only once.
@@ -191,7 +213,7 @@ export function createSocialNotifications({doc=globalThis.document,t=key=>key,st
     const next=trackFriendships(state(),friends||[],now());
     inputs={owner,friends:friends||[],received:inbox?.received||[],sent:sent||[],podium};
     events=deriveSocialEvents({...inputs,accepted:next.accepted,reportReply:reportReply(),adventureName,chapterName,questLabel,t,now:now()});
-    const kept=markSeen(next,events,[]);
+    const kept=settlePodium(markSeen(next,events,[]),events);
     if(Array.isArray(kept.dismissed)){const live=new Set(events.map(e=>e.id));kept.dismissed=kept.dismissed.filter(id=>live.has(id))}
     writeNotificationState(storage,owner,kept);
     status='ready';lastFetch=now();
@@ -214,7 +236,7 @@ export function createSocialNotifications({doc=globalThis.document,t=key=>key,st
    icon.textContent=KIND_ICONS[event.kind]||'✦';
    const label=doc.createElement('span');label.className='social-hub-label';
    const strong=doc.createElement('strong');strong.textContent=event.text;
-   const small=doc.createElement('small');small.textContent=[event.actionable?t('social.toDo'):null,relativeTime(event.at,stamp,t),event.stale?t('social.podiumStale'):null].filter(Boolean).join(' · ');
+   const small=doc.createElement('small');small.textContent=[event.actionable?t('social.toDo'):null,relativeTime(event.at,stamp,t)].filter(Boolean).join(' · ');
    label.append(strong,small);b.append(icon,label);
    // #1413: green up arrow or red down arrow, named for screen readers.
    if(event.move){const arrow=doc.createElement('span');arrow.className='social-podium-move';arrow.dataset.move=event.move;

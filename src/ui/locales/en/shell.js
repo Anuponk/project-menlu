@@ -117,6 +117,7 @@ export default Object.freeze({
   'account.guestCopy': "As a guest, your progress is saved only on this device. Sign in or create an account to access it elsewhere.",
   'account.checking': "Checking…",
   'app.checkUpdate': "↻ Check for an update",
+  'app.nativeUpdate': "Update the app on Google Play",
   'app.version': "Lumen version",
   'app.loadingVersion': "Loading version",
   'account.localProgress': "Progress saved on this device",

@@ -172,19 +172,16 @@ try {
   assert.equal((await bell()).lit, false, 'read: the bell is neutral again');
   results.push({ reportReply: true });
   // #1413: podium moves on the adventure and the chapter, with their arrow, their time and
-  // the older one of the same ranking marked out of date; tapping opens that ranking.
+  // one card per ranking (#1509); tapping opens that ranking.
   await evaluate("localStorage.setItem('test:podium','1')");
   await open({ keep: true });
   await openBell();
   const moves = await evaluate(`[...document.querySelectorAll('#socialNotificationsList [data-kind="adventure-podium"]')].map(b=>{const a=b.querySelector('.social-podium-move');
     return [a?.dataset.move,a?.getAttribute('aria-label'),getComputedStyle(a).color,b.querySelector('strong').textContent,b.querySelector('small').textContent]})`);
-  assert.deepEqual(moves.map((m) => [m[0], m[1]]), [['up', 'Progression'], ['up', 'Progression'], ['down', 'Recul']], JSON.stringify(moves));
+  assert.deepEqual(moves.map((m) => [m[0], m[1]]), [['up', 'Progression'], ['up', 'Progression']], JSON.stringify(moves));
   assert.match(moves[0][3], /^Tu entres sur le podium de .+ : place n°2$/);
   assert.match(moves[1][3], /^Tu prends la 1re place de /);
   assert.equal(moves[0][2], 'rgb(70, 209, 138)', 'green up');
-  assert.equal(moves[2][2], 'rgb(255, 107, 107)', 'red down');
-  assert.match(moves[2][4], /plus à jour$/, 'the older move of the adventure is out of date');
-  assert.doesNotMatch(moves[1][4], /plus à jour/);
   await evaluate(`document.querySelector('#socialNotificationsList [data-notification-id="adventure-podium:m11"]').click()`);
   await sleep(400);
   assert.deepEqual(
