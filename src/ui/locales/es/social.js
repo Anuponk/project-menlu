@@ -42,7 +42,6 @@ export default Object.freeze({
   'social.event.podiumUp': "Subes al puesto {rank} en {name}",
   'social.podiumUp': "Subida",
   'social.podiumDown': "Bajada",
-  'social.podiumStale': "desactualizado",
   'notif.podiumLabel': "Podios de las clasificaciones",
   'notif.podiumCopy': "Si subes al podio de una aventura o de un capítulo, avanzas en él o retrocedes.",
   'notif.bellTitle': "En la campana",

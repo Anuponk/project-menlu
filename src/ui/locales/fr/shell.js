@@ -117,6 +117,7 @@ export default Object.freeze({
   'account.guestCopy': "Sans compte, ta progression est conservée uniquement sur cet appareil. Connecte-toi ou crée un compte pour la retrouver ailleurs.",
   'account.checking': "Vérification en cours…",
   'app.checkUpdate': "↻ Rechercher une mise à jour",
+  'app.nativeUpdate': "Mettre à jour l’application sur Google Play",
   'app.version': "Version de Lumen",
   'app.loadingVersion': "Version en cours de chargement",
   'account.localProgress': "Progression enregistrée sur cet appareil",

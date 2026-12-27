@@ -3346,3 +3346,9 @@ activity is wired. #1496: the Android browser window, its own 90 days, `appSeen`
 opt-out and the start from the result screen; `victory-challenge-browser.mjs` (mode
 `play-rating`) plays it on the real screen. The real card stays a device check
 ([android/PLAY.md](../android/PLAY.md#noter-lumen-sur-google-play-1369)).
+
+Play update link (#1510): `node scripts/native-update-tests.mjs` (outdated Android app only,
+offline, policy size and values); `UpdatePolicyTest` covers the longer check after a late
+offer. Podium cards (#1509): `node scripts/social-notifications-tests.mjs` and
+`v2-notifications-browser-tests.mjs`. Weekly card (#1512): `v2-week-chrono-browser-tests.mjs`
+(rank, no rank, failed read, 390/360/320, three languages, one shared read).

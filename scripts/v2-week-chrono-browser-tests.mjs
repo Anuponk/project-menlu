@@ -21,6 +21,13 @@ async function waitFor(expression) {
   throw Error('Timed out: ' + expression);
 }
 const time = (s) => s;
+const weekCard = () =>
+  evaluate(`(()=>{const c=document.querySelector('[data-competition-week]'),q=s=>c.querySelector(s),box=e=>e.getBoundingClientRect();
+    const cup=box(q('.v2-week-cup')),copy=box(q('.v2-week-copy')),see=box(q('.v2-week-see')),all=box(c);
+    return {title:q('.v2-week-title').textContent,rank:q('.v2-week-rank').textContent,isNew:q('.v2-week-see').classList.contains('is-new'),
+      buttons:c.querySelectorAll('button,a').length+(c.tagName==='BUTTON'?1:0),
+      fits:cup.right<=copy.left&&copy.right<=see.left&&see.right<=all.right&&all.right<=innerWidth&&q('.v2-week-title').scrollWidth<=copy.width+1,
+      gold:getComputedStyle(c).borderTopColor==='rgb(243, 206, 122)'}})()`);
 // Weekly totals and daily times as in the validated mock-ups.
 const weekRows = [
   ['Nébula', 253], ['Orion', 269], ['Sélène', 276], ['Vega', 287], ['Nova', 298], ['Mira', 310],
@@ -54,6 +61,7 @@ function source({ premium = true, closure = false, locale = 'fr', counted = fals
     }
     if(name==='lumen_competition_ranking'&&(args.p_kind==='week'||args.p_day==='${MISSED}')){
       (window.__competitionRequests??=[]).push(args);
+      if(args.p_kind==='week'&&window.__weekFails)return {error:{message:'offline'}};
       const source=args.p_kind==='week'?${JSON.stringify(weekRows)}:${JSON.stringify(dayRows)};
       const extra=${counted}&&args.p_kind==='week'?Array.from({length:8},(_,i)=>['Étoile '+(i+13),0]):[];
       let rows=[...source,...extra].map(([nickname,score],i)=>({position:i+1,place:i+1,nickname,score,points:null,quests:null,mine:false,virtual:false}));
@@ -204,6 +212,21 @@ try {
     for (const [width, height] of locale === 'fr' ? [[390, 844], [360, 640], [320, 568]] : [[360, 640]]) {
       await open({ locale, counted: true }, width, height);
       await tab();
+      // #1512: the card names the general rank of the week, before and after opening it.
+      await waitFor(`document.querySelector('[data-week-rank]')?.dataset.weekRank==='ranked'`);
+      const card = await weekCard();
+      assert.equal(card.rank, { fr: '7e sur 20 joueurs', en: '7th of 20 players', es: '7.º de 20 jugadores' }[locale]);
+      assert.equal(card.title, { fr: 'Classement de la semaine', en: 'Weekly ranking', es: 'Clasificación semanal' }[locale]);
+      assert.deepEqual([card.buttons, card.fits, card.gold], [1, true, true], 'one target, nothing overlaps at ' + width + ': ' + JSON.stringify(card));
+      assert.equal(card.isNew, true, '« Voir » is highlighted until the first visit');
+      if (locale === 'fr') await capture(`00-carte-classement-${width}`);
+      const day = await evaluate(`document.querySelector('[data-daily-day][aria-pressed="true"]').dataset.dailyDay`);
+      await click('[data-competition-week]');
+      await settled();
+      assert.equal(await evaluate("window.__competitionRequests.filter(a=>a.p_kind==='week').length"), 1, 'the card and the ranking share one read');
+      await click(`[data-daily-day="${day}"]`);
+      await settled();
+      assert.equal((await weekCard()).isNew, false, 'no highlight after the first visit');
       await click('[data-competition-week]');
       await settled();
       const read = () =>
@@ -244,6 +267,14 @@ try {
     // No official result yet: no rank, and the sentence says what gives one.
     await open({ locale, counted: true, done: 0 }, 360, 640);
     await tab();
+    await waitFor(`document.querySelector('[data-week-rank]')?.dataset.weekRank==='unranked'`);
+    assert.equal((await weekCard()).rank, { fr: 'Découvrir le classement', en: 'See how you rank', es: 'Descubrir la clasificación' }[locale]);
+    // A failed read invents no rank and keeps the way in.
+    await evaluate("window.__weekFails=true;document.querySelector('.v2-period .v2-sky-step').click()");
+    await waitFor(`document.querySelector('[data-week-rank]')?.dataset.weekRank==='unavailable'`);
+    assert.doesNotMatch((await weekCard()).rank, /[0-9]/);
+    await evaluate("window.__weekFails=false;document.querySelectorAll('.v2-period .v2-sky-step')[1].click()");
+    await waitFor(`document.querySelector('[data-week-rank]')?.dataset.weekRank==='unranked'`);
     await click('[data-competition-week]');
     await settled();
     const none = await evaluate(`(()=>{const p=document.querySelector('.v2-competition-sheet .v2-week-progress');return {text:p?.textContent??null,small:p?.querySelector('small')?.textContent??null}})()`);

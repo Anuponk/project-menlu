@@ -2851,6 +2851,19 @@ html[data-ux="v2"] #dailyBanner{display:none}
  #v2HeaderContext .v2-period-label{white-space:normal;overflow-wrap:anywhere;text-align:center;line-height:1.15}
 }
 .v2-week-select{padding:10px;font-size:16px;font-weight:800;border-radius:10px}
+/* #1512: weekly ranking card. One button: cup, title, rank, « Voir › ». */
+.v2-dates .v2-week-card{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:9px;width:100%;padding:12px 10px;border:1.5px solid #f3ce7a;border-radius:14px;background:linear-gradient(135deg,#33215c,#21173f);color:#fff;text-align:left;cursor:pointer}
+.v2-dates .v2-week-card[aria-pressed="true"]{background:linear-gradient(135deg,#4a3570,#33235a);color:#fff}
+.v2-week-cup{display:grid;flex:none}.v2-week-cup svg{display:block;width:clamp(30px,10vw,44px);height:auto}
+.v2-week-copy{display:grid;gap:2px;min-width:0}
+.v2-week-title{font-size:clamp(13px,3.9vw,18px);line-height:1.2;overflow-wrap:anywhere}
+.v2-week-rank{font-size:clamp(13px,3.9vw,17px);line-height:1.25;color:#ffc95c;overflow-wrap:anywhere}
+.v2-week-see{padding:9px 11px;border-radius:12px;background:#ffc95c;color:#241a0b;font-size:15px;font-weight:800;white-space:nowrap}
+.v2-week-see::after{content:" ›" / "";}
+.v2-week-card:active{transform:scale(.98);filter:brightness(1.12)}
+.v2-week-card:focus-visible{outline:3px solid #8ff0e3;outline-offset:2px}
+@media(prefers-reduced-motion:no-preference){.v2-week-card{transition:transform .12s,filter .12s}.v2-week-see.is-new{animation:v2-week-see 1.8s ease-in-out infinite}}
+@keyframes v2-week-see{50%{transform:scale(1.06);box-shadow:0 0 14px #ffc95c88}}
 .v2-date-days{gap:5px}
 .v2-date-days button{display:grid;justify-items:center;gap:1px;padding:7px 2px 5px;border-radius:9px;font-size:12px}
 .v2-date-name{font-size:12px;opacity:.85}.v2-date-number{font-size:16px}
@@ -3498,3 +3511,6 @@ html[data-ux="v2"] #v2PlayHead.is-daily>.v2-play-skin{position:absolute;inset:0;
 @keyframes dailySkinSpark{0%{opacity:0;transform:rotate(var(--angle)) translateY(0)}15%{opacity:1}100%{opacity:0;transform:rotate(var(--angle)) translateY(-54px)}}
 @keyframes dailySkinAurora{0%{opacity:0;transform:translateX(-5%)}40%{opacity:.5}100%{opacity:0;transform:translateX(5%)}}
 @media (prefers-reduced-motion:reduce){.daily-skin-victory{display:none}.daily-skin-victory i{animation:none}}
+/* #1510: Play listing, in « Mon espace » of an outdated Android app only. */
+.native-app-update{display:block;padding:10px 12px;border-radius:10px;background:#f3ce7a;color:#241a0b;font-weight:800;text-align:center;text-decoration:none}
+.native-app-update[hidden]{display:none}

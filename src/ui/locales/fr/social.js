@@ -42,7 +42,6 @@ export default Object.freeze({
   'social.event.podiumUp': "Tu montes à la place n°{rank} dans {name}",
   'social.podiumUp': "Progression",
   'social.podiumDown': "Recul",
-  'social.podiumStale': "plus à jour",
   'notif.podiumLabel': "Podium des classements",
   'notif.podiumCopy': "Si tu montes sur le podium d’une aventure ou d’un chapitre, y progresses ou en recules.",
   'notif.bellTitle': "Dans la cloche",

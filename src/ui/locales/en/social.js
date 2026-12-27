@@ -42,7 +42,6 @@ export default Object.freeze({
   'social.event.podiumUp': "You move up to place {rank} in {name}",
   'social.podiumUp': "Moving up",
   'social.podiumDown': "Moving down",
-  'social.podiumStale': "out of date",
   'notif.podiumLabel': "Ranking podiums",
   'notif.podiumCopy': "When you reach, climb or drop from the podium of an adventure or a chapter.",
   'notif.bellTitle': "In the bell",

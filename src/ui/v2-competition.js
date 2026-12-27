@@ -1,6 +1,6 @@
 import { attachSwipe } from './v2-swipe.js';
 import { rankingAdventure } from './v2-rankings.js';
-import { createCompetitionRanking } from './competition-ranking.js';
+import { createCompetitionRanking, competitionPage } from './competition-ranking.js';
 import { formatPoints } from './podium.js';
 import { addDays } from '../campaign/daily-challenge.js';
 import { weekMonday, weekNavigation, weekBoardState } from '../campaign/daily-week.js';
@@ -8,6 +8,10 @@ import { formatWeekRange, formatDailyDate, formatWeekday } from './daily-view.js
 import { dailyPresentation, eventForDay } from '../campaign/seasonal-events.js';
 import { dailySkin } from '../campaign/daily-skins.js';
 import { applyDailySkinHeading } from './daily-skin.js';
+
+// #1512: the cup of the weekly card, drawn here so that it looks the same on every device.
+const TROPHY =
+  '<svg viewBox="0 0 48 48" width="44" height="44" focusable="false"><defs><linearGradient id="v2WeekCup" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe39a"/><stop offset="1" stop-color="#e2a02f"/></linearGradient></defs><path d="M13 11H5c0 9 4 14 11 15M35 11h8c0 9-4 14-11 15" fill="none" stroke="#f0b94b" stroke-width="3" stroke-linecap="round"/><path d="M12 6h24v11c0 9-5 15-12 15S12 26 12 17z" fill="url(#v2WeekCup)"/><path d="M22 31h4v6h-4z" fill="#e2a02f"/><path d="M15 41c0-3 3-5 9-5s9 2 9 5v2H15z" fill="url(#v2WeekCup)"/><path d="M17 10v8c0 4 1 7 3 9" fill="none" stroke="#fff4cf" stroke-width="2" stroke-linecap="round" opacity=".7"/></svg>';
 
 // Navigation over the existing catalogue, official daily result and shared podium.
 // Reading this surface never begins a daily run or changes an attempt.
@@ -40,6 +44,8 @@ export function createV2Competition({
   guestInvite = () => null,
   // #1365: under a ranking read by a guest, « Envie de choisir ton pseudo ? » (or null).
   nicknameInvite = () => null,
+  // #1512: whether this device has already opened a weekly ranking from this screen.
+  weekSeen = { read: () => true, write: () => {} },
 }) {
   const el = (tag, cls, text) => {
     const n = document.createElement(tag);
@@ -138,6 +144,9 @@ export function createV2Competition({
         caption,
         loadPage: (offset, limit) => {
           if (context().owner !== captured) throw Error('account_changed');
+          // #1512: the week's general ranking was just read for the card; same window.
+          if (args.p_kind === 'week' && args.p_scope === 'general' && offset === 0 && limit === 13)
+            return weekPage(args.p_day);
           return loadPage({ ...args, p_offset: offset, p_limit: limit });
         },
       });
@@ -145,6 +154,75 @@ export function createV2Competition({
       void view.load();
     }
     return boards.get(key).root;
+  }
+  // #1512: first page of the general ranking of one week, read once for the card and the
+  // ranking it opens; kept with the week (30 s), never across accounts or weeks.
+  function weekPage(monday) {
+    const cache = dailyCache?.monday === monday ? dailyCache : null;
+    if (cache?.page) return cache.page;
+    const captured = account;
+    const page = Promise.resolve(
+      loadPage({
+        p_kind: 'week',
+        p_day: monday,
+        p_scope: 'general',
+        p_offset: 0,
+        p_limit: 13,
+      }),
+    ).then((data) => {
+      if (context().owner !== captured) throw Error('account_changed');
+      return competitionPage(data, 0, 13);
+    });
+    if (cache) {
+      cache.page = page;
+      // A failed read is not kept: the next display or « Réessayer » reads again.
+      page.catch(() => {
+        if (cache.page === page) cache.page = null;
+      });
+    }
+    return page;
+  }
+  // #1512: the whole card is one button that opens the week's ranking. The rank is the
+  // general one of the selected week, shown only once read; never the day's rank.
+  function weekCard(monday, current) {
+    const card = button('v2-week-select v2-week-card', '', () => {
+      state.weekly = true;
+      render();
+    });
+    card.dataset.competitionWeek = 'true';
+    card.setAttribute('aria-pressed', String(state.weekly));
+    const cup = el('span', 'v2-week-cup');
+    cup.setAttribute('aria-hidden', 'true');
+    cup.innerHTML = TROPHY;
+    const copy = el('span', 'v2-week-copy');
+    const rank = el('span', 'v2-week-rank', t('v2.weekCardLoading'));
+    rank.dataset.weekRank = 'loading';
+    copy.append(el('strong', 'v2-week-title', t('daily.weekRanking')), rank);
+    const see = el('span', 'v2-week-see', t('v2.weekCardSee'));
+    if (state.weekly) weekSeen.write();
+    else if (!weekSeen.read()) see.classList.add('is-new');
+    card.append(cup, copy, see);
+    const show = (kind, text) => {
+      if (!current()) return;
+      rank.dataset.weekRank = kind;
+      rank.textContent = text;
+    };
+    weekPage(monday).then(
+      (page) => {
+        const place = page.personal?.place;
+        if (Number.isSafeInteger(place) && place >= 1 && page.participants >= 1)
+          show(
+            'ranked',
+            t('v2.weekCardRank', {
+              rank: t('daily.ordinal', { count: place }, { type: 'ordinal' }),
+              count: page.participants,
+            }),
+          );
+        else show('unranked', t('v2.weekCardDiscover'));
+      },
+      () => show('unavailable', t('v2.weekCardDiscover')),
+    );
+    return card;
   }
   function selectedPack() {
     return (
@@ -329,13 +407,7 @@ export function createV2Competition({
           new Date(day + 'T12:00:00Z'),
         );
       const selector = el('div', 'v2-dates');
-      const weekly = button('v2-week-select', t('daily.weekRanking'), () => {
-        state.weekly = true;
-        render();
-      });
-      weekly.dataset.competitionWeek = 'true';
-      weekly.setAttribute('aria-pressed', String(state.weekly));
-      selector.append(weekly);
+      selector.append(weekCard(state.monday, current));
       const dates = el('div', 'v2-date-days');
       for (const item of view.days) {
         const day = item.day;

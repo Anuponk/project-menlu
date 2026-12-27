@@ -3540,6 +3540,12 @@ erased with the account); #1388 alerts stay readable until they expire.
 outside the podium). The bell shows a green ▲ « Progression » or red ▼ « Recul », the
 time, and marks the older move of one ranking « plus à jour ».
 
+#1509: the bell keeps one card per ranking (adventure or chapter), its newest move whatever
+its direction, so one ranking counts for one unread. The server history is unchanged. The
+device state `lumenSocialNotificationsV1:<account>` gains `podium`: per ranking, the last
+move read (`read`) and set aside (`aside`), so a late or partial answer never lights an
+older move again; only a newer move does. There is still no podium push (#1413).
+
 Since migration `20261222120000`, the bell alert is on by default for every Lumen
 account. `adventure_podium_preferences.enabled` is the account's server-owned
 choice: a missing row means on, and only a player's own change writes a row. A

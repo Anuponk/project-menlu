@@ -472,17 +472,49 @@ assert(changes > 0);
     { id: 'm7', scope: 'chapter', chapterId: 'chapter-01', at: '2026-12-22T07:00:00Z', oldPlace: 3, newPlace: null },
     { id: 'm6', scope: 'chapter', chapterId: 'chapter-99', at: '2026-12-22T07:00:00Z', oldPlace: 3, newPlace: 2 },
   ] });
-  assert.deepEqual(ev.map((e) => [e.id, e.move, !!e.stale, e.target.type]), [
-    ['adventure-podium:m10', 'up', false, 'adventure-podium'],
-    ['adventure-podium:m9', 'down', true, 'adventure-podium'],
-    ['adventure-podium:m8', 'up', false, 'chapter-podium'],
-    ['adventure-podium:m7', 'down', true, 'chapter-podium'],
-  ], 'unknown chapter dropped; the older move of one ranking is out of date');
+  assert.deepEqual(ev.map((e) => [e.id, e.move, e.target.type]), [
+    ['adventure-podium:m10', 'up', 'adventure-podium'],
+    ['adventure-podium:m8', 'up', 'chapter-podium'],
+  ], '#1509: one card per ranking, its newest move; unknown chapter dropped');
   assert.equal(ev[0].text, 'Tu prends la 1re place de Premières lueurs');
-  assert.equal(ev[1].text, 'Tu passes à la place n°2 dans Premières lueurs');
-  assert.equal(ev[2].text, 'Tu entres sur le podium de Chapitre I · Le Ciel réel : place n°3');
-  assert.equal(ev[3].text, 'Tu viens de sortir du podium de Chapitre I · Le Ciel réel');
+  assert.equal(ev[1].text, 'Tu entres sur le podium de Chapitre I · Le Ciel réel : place n°3');
   assert.equal(deriveSocialEvents({ ...names, t: tr, podium: [{ id: 'm1', adventureId: 'a', at: base.at, oldPlace: 3, newPlace: 2 }] })[0].text,
     'Tu montes à la place n°2 dans Premières lueurs');
+}
+// #1509: one card and one unread per ranking whatever the number of moves; reading or
+// setting it aside holds until a really newer move, even when answers arrive out of order.
+{
+  const store = new Map();
+  const storage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) };
+  const move = (n, oldPlace, newPlace, adventureId = 'a') => ({ id: 'm' + n, scope: 'adventure', adventureId, at: new Date(Date.UTC(2026, 11, 26, 8, n)).toISOString(), oldPlace, newPlace });
+  let podium = [];
+  const make = () => createSocialNotifications({ doc: null, t: (k, v) => k + (v?.rank ?? ''), storage, getOwner: () => 'u', dismissible: () => true,
+    fetchFriends: async () => [], fetchInbox: async () => ({ received: [] }), fetchSent: async () => [], fetchPodium: async () => podium,
+    adventureName: (id) => id, now: () => Date.UTC(2026, 11, 26, 9) });
+  let hub = make();
+  const see = async (rows) => { podium = rows; await hub.refresh({ force: true }); return [hub.extraCount(), hub.activeCount(), hub.events().map((e) => e.id + e.text)]; };
+  // 1 → 2 → 1 → 2 without reading, in any order, then after a reload.
+  const swing = [move(1, 1, 2), move(2, 2, 1), move(3, 1, 2)];
+  const once = [1, 1, ['adventure-podium:m3social.event.podiumDrop2']];
+  assert.deepEqual(await see(swing), once);
+  assert.deepEqual(await see([swing[2], swing[0], swing[1], swing[2]]), once, 'order and duplicates do not matter');
+  hub = make();
+  assert.deepEqual(await see(swing), once, 'same after a reload');
+  // Read: neither an older move received late, nor a partial answer, lights it again.
+  hub.markAllSeen();
+  assert.equal(hub.extraCount(), 0);
+  assert.equal((await see(swing.slice(0, 2)))[0], 0, 'a late answer without the newest move is not new');
+  assert.equal((await see(swing))[0], 0, 'nor the same move when it comes back');
+  // A new move back to the first rank is new, immediately.
+  assert.deepEqual(await see([...swing, move(4, 2, 1)]), [1, 1, ['adventure-podium:m4social.event.podiumFirst1']]);
+  // Another ranking keeps its own card, read state and count.
+  assert.deepEqual((await see([...swing, move(4, 2, 1), move(5, 4 - 1, 2, 'b')])).slice(0, 2), [2, 2]);
+  hub.dismiss('adventure-podium:m4');
+  assert.equal(hub.activeCount(), 1, 'the other ranking stays');
+  hub = make();
+  assert.deepEqual((await see([...swing, move(5, 3, 2, 'b')])).slice(1, 2), [1], 'set aside: an older move does not come back');
+  assert.equal((await see([...swing, move(4, 2, 1), move(5, 3, 2, 'b'), move(6, 1, 2)]))[1], 2, 'a newer one does');
+  // Leaving the podium replaces the earlier rise of the same ranking.
+  assert.deepEqual((await see([move(7, 2, 3), move(8, 3, null)]))[2], ['adventure-podium:m8social.event.podiumExit4']);
 }
 console.log('social notifications tests passed');

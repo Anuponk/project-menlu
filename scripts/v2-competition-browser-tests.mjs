@@ -122,7 +122,13 @@ try {
   await click('[data-competition-week]');
   await settled();
   await capture('04-week-390');
-  assert.equal(await evaluate('window.__competitionRequests.at(-1).p_kind'), 'week');
+  // #1512: the card already read this week's general ranking; opening it reads nothing more.
+  assert.deepEqual(
+    await evaluate(
+      "[window.__competitionRequests.filter(a=>a.p_kind==='week'&&a.p_scope==='general').length,document.querySelector('[data-competition-week]').getAttribute('aria-pressed')]",
+    ),
+    [1, 'true'],
+  );
   await click('[data-daily-day="' + DAY + '"]');
   await settled();
   await click('[data-competition-play]');

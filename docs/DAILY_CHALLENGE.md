@@ -693,6 +693,13 @@ Référence : #1101, commentaire 7288338596, et maquettes validées « Ma semain
   `daily-week-tests.mjs`, `daily-recaps-tests.mjs`. L'application en production
   et la recette réelle d'une clôture nécessitent leurs propres preuves.
 
+- **Carte « Classement de la semaine » (#1512)** : au-dessus du calendrier, un seul bouton
+  avec trophée, rang **général** de la semaine sélectionnée, nombre de classés et « Voir › ».
+  Sans rang, ou si la lecture échoue : « Découvrir le classement », jamais de rang inventé.
+  La lecture sert aussi au classement ouvert ensuite (aucun appel en plus). « Voir » pulse
+  jusqu'à la première consultation (`lumenWeekRankingSeenV1`, par appareil), sauf mouvement
+  réduit.
+
 ## Habillage de l’Avent des classements (#1057, V2)
 
 Du 1er au 24 décembre inclus (heure de Paris, `SEASONAL_EVENTS`, thème
