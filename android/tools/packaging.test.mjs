@@ -76,7 +76,8 @@ test('Play updates retain the public launcher component and use a separate nativ
   assert.match(manifest, /<activity-alias android:name="com\.google\.androidbrowserhelper\.trusted\.LauncherActivity"\s+android:targetActivity="\.LauncherActivity"\s+android:exported="true">/);
   assert.match(read('app/build.gradle'), /com\.google\.android\.play:app-update:2\.1\.0/);
   const policy = JSON.parse(read('../src/android-update-policy.json'));
-  assert.deepEqual(Object.keys(policy), ['minimumVersionCode']);
+  // #1510: the launcher reads only the minimum; the web game reads the recommended code.
+  assert.deepEqual(Object.keys(policy), ['minimumVersionCode', 'recommendedVersionCode']);
   assert.ok(Number.isInteger(policy.minimumVersionCode));
   assert.ok(policy.minimumVersionCode >= 1 && policy.minimumVersionCode <= 2_100_000_000);
   assert.match(read('app/src/main/java/fr/nopuna/lumen/MinimumAndroidVersion.java'),
@@ -106,7 +107,7 @@ test('#1507: the install reference is read once, within the update check, and on
   assert.match(read('app/build.gradle'), /com\.android\.installreferrer:installreferrer:2\.2/);
   const launcher = read('app/src/main/java/fr/nopuna/lumen/LauncherActivity.java');
   assert.match(launcher, /InstallOrigin\.expected\(info\.firstInstallTime, info\.lastUpdateTime/);
-  assert.match(launcher, /handler\.postDelayed\(\(\) -> finishCheck\(generation\), CHECK_MS\);\s+readInstallOrigin\(generation\);/);
+  assert.match(launcher, /handler\.postDelayed\(\(\) -> finishCheck\(generation\), limit\);\s+readInstallOrigin\(generation\);/);
   assert.match(launcher, /putBoolean\("origin_done", true\)/);
   assert.doesNotMatch(launcher, /getReferrerClickTimestamp|AdvertisingId/);
   assert.doesNotMatch(launcher, /Log\.[a-z]\([^;]*origin/);

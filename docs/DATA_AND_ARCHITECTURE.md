@@ -636,6 +636,14 @@ register their `quest_run_authority` in the same transaction. No receipt, reward
 is created. An existing profile always wins and is returned unchanged. Unknown quests, reset
 quests and other grid revisions are still refused by `protect_quest_runs`.
 
+`20261227110000_reconcile_current_grid_acquisitions.sql` completes it. A quest the server cannot
+recognise (unknown, another grid revision) no longer refuses the whole first profile: it alone is
+set aside and the full guest copy is archived in `acquisition_recovery_sources`. When a guest joins
+an existing account, `reconcile_acquisitions` now also adopts wins on the current revision of a
+revised grid and historical quests whose grid was revised; other revisions and quests reset on
+that account stay excluded. A client merge refused for canonical victories goes on to that
+recovery instead of blocking the account.
+
 Email signup from another browser (#876): the confirmation link often opens in the
 mail app's browser, which holds no guest progress, so the account used to start
 empty. The signup request now carries the guest's progress (`guestSignupSeed`: a

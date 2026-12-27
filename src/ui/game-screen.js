@@ -1113,7 +1113,9 @@ const {loadLumenProfile,saveLumenNickname,loadEntitlements,loadInternalCapabilit
    let resolution;
    try{resolution=await reconcileCompatibleCloudProfiles(hydrationClient,localStorage,cloud,{userId:accountId})}
    catch(error){
-    if(error?.code!=='CLOUD_CAS_CONFLICT')throw error;
+    // The server refuses a client merge that carries canonical victories: nothing was
+    // written, and its own acquisition recovery below adopts them with their authority.
+    if(!['CLOUD_CAS_CONFLICT','QUEST_RUN_AUTHORITY_MISSING','QUEST_COMMAND_REQUIRED'].includes(error?.code))throw error;
     resolution={status:'blocked',reason:'cloud_cas_conflict'};
    }
    if(!sessionValid())return;

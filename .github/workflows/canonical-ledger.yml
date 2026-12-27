@@ -1363,3 +1363,15 @@ jobs:
             -f scripts/fixtures/guest-signup-handoff-876.sql \
             -f scripts/fixtures/quest-reset.sql \
             -f scripts/fixtures/revised-quest-acquisitions.sql
+      - name: Verify that no guest can be blocked or lose progress when it gets an account (real client, real SQL)
+        env:
+          PGPASSWORD: isolated-test-only
+          LUMEN_SQL_FIXTURE: '1'
+        run: |
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 \
+            -f supabase/migrations/20261227110000_reconcile_current_grid_acquisitions.sql \
+            -f supabase/migrations/20261227110000_reconcile_current_grid_acquisitions.sql \
+            -f scripts/fixtures/quest-reset.sql \
+            -f scripts/fixtures/revised-quest-acquisitions.sql \
+            -f scripts/fixtures/guest-signup-handoff-876.sql
+          node scripts/guest-signup-matrix-tests.mjs
