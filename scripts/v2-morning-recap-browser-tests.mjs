@@ -13,6 +13,7 @@ import fs from 'node:fs';
 import { connectBrowser, navigateAndWait, acknowledgeLearningMilestones } from './cdp-client.mjs';
 import { BASE, fixture, dailyQuest } from './v2-browser-fixture.mjs';
 import { masteryFixture } from './fixtures/mastery-states.mjs';
+import { officialDailyJourney } from './daily-challenge-browser.mjs';
 
 const { send, evaluate, errors } = await connectBrowser();
 await send('Page.enable');
@@ -107,7 +108,7 @@ try {
     results.push({ viewport: width + 'x' + height, shown: true, fits: true, later: true, play: true, onceADay: true });
   }
   // #1323 · The game's own wiring. The daily backend answers for the real Paris day.
-  const dailyServer = ({ yesterday = 'played', today = 'open', closure = false } = {}) => `(()=>{
+  const dailyServer = ({ yesterday = 'played', today = 'open', closure = false, push = null } = {}) => `(()=>{
    const paris=d=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Paris'}).format(d);
    const day=paris(new Date()),before=paris(new Date(Date.now()-86400000));
    const make=window.supabase.createClient;
@@ -129,7 +130,7 @@ try {
       if(!${closure}||sessionStorage.getItem('__closureServed'))return {data:null,error:null};
       return {data:{kind:'week_closure',day:before,board:{final:true,monday:before,participants:31,top:[{rank:1,nickname:'Nébula',score:465},{rank:2,nickname:'Orion',score:478},{rank:3,nickname:'Sélène',score:486}],me:{rank:8,score:520}}},error:null};
      }
-     if(name==='lumen_daily_push_v1')return {data:{version:1,available:false,dailyEnabled:false,deviceRegistered:false},error:null};
+     if(name==='lumen_daily_push_v1')return {data:${JSON.stringify(push ?? { version: 1, available: false, dailyEnabled: false, deviceRegistered: false })},error:null};
      return {data:null,error:null};
     };return client};
   })();`;
@@ -215,6 +216,127 @@ try {
   assert.equal(await evaluate(recapShown), false);
   assert.match(await evaluate("document.getElementById('dailyWeekClosure').textContent"), /La semaine est terminée !/);
   results.push({ wiring: 'real', mondayOrder: true });
+
+  // #1520 · The two reminder moments, with the game's own wiring, in the Android app (the tab
+  // remembers it) on a phone where Android no longer allows Lumen (« ask », then refused).
+  const reminder = (consented) => ({
+    version: 1,
+    available: true,
+    preview: false,
+    dailyEnabled: consented,
+    deviceRegistered: false,
+    revision: consented ? 1 : 0,
+    reminderHour: 18,
+    vapidPublicKey: 'B' + 'A'.repeat(86),
+  });
+  const android = (consented, key) => `(()=>{
+    window.__asks=0;
+    const inApp=()=>{sessionStorage.setItem('lumenAndroidAppV1','1');${key ? `localStorage.setItem(${JSON.stringify(key)},new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Paris'}).format(new Date()));` : ''}};
+    window.__afterStorageReset=inApp;try{inApp()}catch{}
+    Object.defineProperty(Notification,'permission',{configurable:true,get:()=>'default'});
+    Notification.requestPermission=async()=>{window.__asks++;return 'default'};
+    let real;Object.defineProperty(window,'supabase',{configurable:true,get:()=>real,set(value){
+      inApp();
+      const make=value.createClient;value.createClient=function(){const client=make.apply(this,arguments),rpc=client.rpc;
+        client.rpc=async(name,args)=>{if(name!=='lumen_daily_push_v1')return rpc(name,args);
+          return {data:${JSON.stringify(reminder(consented))},error:null}};
+        return client};real=value}});
+  })();`;
+  const inviteShown = "!!document.getElementById('reminderInvite')";
+  const tap = async (id) => {
+    const at = await evaluate(
+      `(()=>{const r=document.getElementById('${id}').getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}})()`,
+    );
+    for (const type of ['mousePressed', 'mouseReleased'])
+      await send('Input.dispatchMouseEvent', { type, ...at, button: 'left', clickCount: 1 });
+    await sleep(250);
+  };
+  const invite = () =>
+    evaluate(`(()=>{const r=document.getElementById('reminderInvite'),card=r.querySelector('.daily-morning-card'),box=card.getBoundingClientRect(),
+      seen=id=>document.getElementById(id).checkVisibility();
+      return {title:document.getElementById('reminderInviteTitle').textContent,ask:seen('dailyPushOfferAsk')&&document.getElementById('dailyPushOfferEnable').textContent,
+        question:seen('dailyPushOfferTitle'),blocked:seen('dailyPushOfferBlocked'),later:seen('dailyPushOfferLater'),
+        fits:box.top>=0&&box.bottom<=innerHeight&&card.scrollHeight<=card.clientHeight+1&&card.scrollWidth<=card.clientWidth+1,asks:window.__asks}})()`);
+  const inviteShot = async (name) => {
+    if (!process.env.LUMEN_MORNING_SHOT) return;
+    const { data } = await send('Page.captureScreenshot', { format: 'png' });
+    fs.writeFileSync(process.env.LUMEN_MORNING_SHOT + '-' + name + '.png', Buffer.from(data, 'base64'));
+  };
+  const androidUA =
+    'Mozilla/5.0 (Linux; Android 15; Pixel 6) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36';
+  const { userAgent: ownUA } = await send('Browser.getVersion').catch(() => ({}));
+  await send('Emulation.setUserAgentOverride', { userAgent: androidUA });
+  // The library itself too: the journey's page stands for the whole backend.
+  await send('Network.setBlockedURLs', { urls: ['*supabase*'] });
+  if (wired) await send('Page.removeScriptToEvaluateOnNewDocument', { identifier: wired });
+  wired = null;
+  for (const [width, height] of [
+    [360, 640],
+    [390, 844],
+  ]) {
+    const { identifier } = await send('Page.addScriptToEvaluateOnNewDocument', { source: android(false) });
+    await officialDailyJourney({ send, evaluate }, BASE, { day: '2026-12-26', width, height });
+    assert.equal(await until(inviteShown), true, 'proposed over the result of the daily at ' + width);
+    let seen = await invite();
+    assert.deepEqual(
+      seen,
+      {
+        title: 'Veux-tu être prévenu du prochain défi ?',
+        ask: 'Activer',
+        question: false,
+        blocked: false,
+        later: true,
+        fits: true,
+        asks: 0,
+      },
+      'nothing asked before the tap',
+    );
+    await inviteShot('invite-daily-' + width);
+    await tap('dailyPushOfferEnable');
+    seen = await invite();
+    assert.deepEqual([seen.asks, seen.ask, seen.blocked, seen.later, seen.fits], [1, false, true, true, true]);
+    await tap('dailyPushOfferLater');
+    assert.equal(await evaluate(inviteShown), false, '« Plus tard » closes it');
+    assert.equal(
+      await evaluate("document.getElementById('v2Competition').hidden"),
+      false,
+      'and gives the result back',
+    );
+    await send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
+  }
+  results.push({ reminderAfterDaily: true });
+
+  for (const [consented, shown] of [
+    [true, true],
+    [false, false],
+  ]) {
+    // The recap of the day was already seen: this moment has no other place.
+    const { identifier } = await send('Page.addScriptToEvaluateOnNewDocument', {
+      source: android(consented, 'lumenDailyMorningV1:synthetic-frontier'),
+    });
+    await openWired('done', { push: reminder(consented) }, 390, 844);
+    assert.equal(await until("window.__dailyReads.includes('lumen_daily_push_v1')"), true, 'read once Mon ciel is free');
+    assert.equal(await until(inviteShown, shown ? 8000 : 2500), shown, 'reminder on: ' + consented);
+    if (shown) {
+      const seen = await invite();
+      assert.deepEqual(
+        [seen.title, seen.ask, seen.fits, seen.asks],
+        ['Remets ton rappel sur ce téléphone', 'Autoriser les notifications', true, 0],
+      );
+      await inviteShot('invite-phone');
+      await tap('dailyPushOfferLater');
+      await evaluate("document.dispatchEvent(new Event('visibilitychange'))");
+      assert.equal(await until(inviteShown, 1500), false, 'once');
+    }
+    assert.equal(
+      await evaluate("window.__dailyReads.filter(name=>name==='lumen_daily_push_v1').length"),
+      1,
+      'one read a day',
+    );
+    await send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
+  }
+  if (ownUA) await send('Emulation.setUserAgentOverride', { userAgent: ownUA });
+  results.push({ reminderPhoneLost: true });
 
   assert.deepEqual(errors, []);
   if (process.argv[2]) fs.writeFileSync(process.argv[2], JSON.stringify({ results, physicalDevice: false }, null, 2));

@@ -3102,6 +3102,11 @@ html[data-ux="v2"] #v2Sky[data-mode="compact"]:not([hidden]) {
 .daily-morning-push:empty{display:none}
 .daily-morning-push .daily-push-offer:not([hidden]){margin:4px 0;padding:10px;border:1px solid #47607a;border-radius:14px;background:#14223a}
 .daily-morning-push .daily-push-offer button{min-height:44px}
+/* #1520: the dialog has its own title; the band keeps its buttons only. */
+.reminder-invite .reminder-invite-text{margin:0;line-height:1.4}
+.reminder-invite .daily-push-offer:not([hidden]){border:0;padding:0;background:none}
+.reminder-invite #dailyPushOfferLater{border:0;box-shadow:none;background:none;color:#bfd0e6;font-weight:600;text-decoration:underline}
+.reminder-invite #dailyPushOfferAsk>p,.reminder-invite #dailyPushOfferStatus:empty{display:none}
 @media (max-height:700px){.daily-morning .daily-morning-card{padding:16px 14px 14px;gap:4px}.daily-morning .daily-morning-mine{padding:6px 8px;font-size:15px;line-height:1.25}.daily-morning .daily-closure-play{padding:11px}.daily-morning .lumen-podium{transform:scale(.86);margin:-8px 0}}
 /* #1240 · Locked V2 adventure: « Découvrir Premium » strip under the banner (it opens
    the shop dialog), every constellation on several rows, the chapters still to come. */
