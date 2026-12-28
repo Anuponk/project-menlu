@@ -292,6 +292,7 @@ export const nodeSuites=[
  "daily-recaps-tests.mjs",
  "daily-morning-tests.mjs",
  "daily-popups-tests.mjs",
+ "reminder-invite-tests.mjs",
  "store-review-tests.mjs",
  "native-update-tests.mjs",
  "social-hub-tests.mjs",

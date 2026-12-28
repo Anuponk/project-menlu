@@ -504,3 +504,18 @@ test('morning band: an account that could not be read again says so instead of a
  assert.equal(el('dailyPushOfferStatus').textContent,'');
  el('dailyPushOfferLater').onclick();assert.equal(el('dailyPushOffer').hidden,true);
 });
+
+test('#1520 a host with its own rule: refused without touching the band, told of « Plus tard » and of success',async()=>{
+ const f=fixture({permission:'default',systemGrant:'granted'}),{settings,el}=screen(f),host={append(){}},told=[];
+ assert.equal(await settings.morningOffer(host,{accept:(model,state)=>{told.push(model.account,state.revision);return false}}),false);
+ assert.deepEqual([el('dailyPushOffer').hidden,...told.splice(0)],[true,'off',0]);
+ const hooks={onLater:()=>{told.push('later');settings.releaseOffer()},onEnabled:()=>{told.push('enabled');settings.releaseOffer()}};
+ assert.equal(await settings.morningOffer(host,hooks),true);
+ el('dailyPushOfferLater').onclick();assert.deepEqual(told.splice(0),['later']);
+ assert.equal(await settings.morningOffer(host,hooks),true);
+ await el('dailyPushOfferEnable').onclick();
+ assert.deepEqual(told.splice(0),['enabled'],'told once, after the registration');
+ assert(f.calls.some(c=>c.p_action==='enable'));
+ assert.equal(f.client.removedHere(),false);
+ await f.client.unlinkDevice(await f.client.read());assert.equal(f.client.removedHere(),true);
+});

@@ -94,6 +94,24 @@ le panneau : un refus dans l'app mène au bouton « Autoriser les notifications 
 L'attente est écrite, « Plus tard » répond toujours, et un compte devenu illisible
 affiche « indisponible » au lieu d'un bouton muet.
 
+## Deux moments choisis (#1520, 28 décembre 2026)
+
+`src/ui/reminder-invite.js` ouvre une petite fenêtre qui emprunte le bandeau du récap
+(`morningOffer`, avec ses propres règles `accept`, `onLater`, `onEnabled`). L'appui, le
+refus et « Plus tard » restent ceux de `daily-push.js` ; la demande système ne part que
+d'un appui, car Android ne montre plus sa fenêtre après deux refus.
+
+| Moment | Condition | Fréquence |
+| --- | --- | --- |
+| Défi du jour officiel terminé (ni entraînement ni rattrapage) | compte sans choix antérieur (révision 0), ou rappel activé mais pas ici | une fois par compte et appareil |
+| Mon ciel libre, après le récap et la clôture | app installée, rappel du compte activé, autorisation absente, appareil non retiré | une fois, puis de nouveau si l'autorisation revient et se perd encore |
+
+Un rappel coupé par le joueur n'est jamais reproposé par ces fenêtres. Mémoire locale :
+`lumenReminderInviteV1:<compte>` (`daily`, `phone`, `day`), jamais synchronisée. Au plus
+une lecture `lumen_daily_push_v1` par jour pour le second moment, aucune si
+l'autorisation est accordée ou si le récap a déjà montré le bandeau ce jour-là. Tests :
+`reminder-invite-tests.mjs`, `v2-morning-recap-browser-tests.mjs` (câblage réel).
+
 ## Diagnostic sur l'appareil (#1034, 1er décembre 2026)
 
 Constat serveur du 1er décembre : la clé VAPID et l'accès en aperçu sont prêts, mais

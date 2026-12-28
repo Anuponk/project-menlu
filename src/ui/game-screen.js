@@ -49,6 +49,7 @@ import {createStoreReview,storeReviewAskedAt,STORE_REVIEW_KEY} from './store-rev
 import {createNativeUpdate,POLICY_URL} from './native-update.js';
 import {createFriendsShareMemory,createFriendsSharePrompt,friendsShareDue,FRIENDS_SHARE_KEY,FRIENDS_SHARE_SESSION_KEY} from './friends-share.js';
 import {setupDailyMorning} from './daily-morning.js';
+import {setupReminderInvite} from './reminder-invite.js';
 import {createDailyPopups,createRetryDelays,watchDialogs,withTimeout,DAILY_READ_TIMEOUT_MS,DISCOVERY_RETRY_MS} from './daily-popups.js';
 import {officialTimingSupported,refreshOfficialTimingSupport} from '../persistence/official-time.js';
 import {createRankingClient} from '../persistence/ranking.js';
@@ -1038,7 +1039,7 @@ function reportLocalPersistence(result){
  if(!result.ok)recordCloudDiagnostic('local_preservation_failed',{reason:result.code});
 }
 const {loadLumenProgress,saveLumenProgress}=createLocalPersistence(localStorage,()=>lumenProgress,{progressKey:qaActive?"lumenQaProgressV1":"lumenProgressV1",onSave:result=>{reportLocalPersistence(result);scheduleCloudProfile();if(refreshAdventureOffer)queueMicrotask(()=>refreshAdventureOffer?.('mastery'))},onIssue:reportLocalPersistence});
-let dailyPushSettings;
+let dailyPushSettings,reminderInvite=null;
 // #1035: optional push for a challenge received from a friend; apart from the reminder.
 let socialPushSettings,notificationSettings,markChallengeInboxSeen=()=>{};
 const persistenceModel={
@@ -3385,8 +3386,8 @@ async function openV2Daily(training=false,day=dailyQuestToday?.day,catchup=false
  restoreCanonicalCampaignAttempt();init();ensureV2Competition().open({preserve:true});
 }
 function returnV2DailyResult({preserve=false,victory=false}={}){
- const day=socialChallenge?.daily?socialChallenge.day:null;
- if(socialChallenge?.daily&&!socialChallenge.training&&!socialChallenge.catchup)rememberDailyDone(socialChallenge.day);
+ const day=socialChallenge?.daily?socialChallenge.day:null,today=!!day&&!socialChallenge.training&&!socialChallenge.catchup;
+ if(today)rememberDailyDone(day);
  exitDailyMode();restoreCanonicalCampaignAttempt();init();refreshJourney();
  renderDailyChip(dailyQuestToday,lumenUser?.id);
  suspendedV2Daily=null;
@@ -3394,6 +3395,7 @@ function returnV2DailyResult({preserve=false,victory=false}={}){
  ensureV2Competition().open({preserve,day:preserve?null:day});
  // #1353: an official victory on a day with a decor gets its short animation over Défis.
  if(victory&&day){dailySkinVictory?.clear();dailySkinVictory=playDailySkinVictory(document.getElementById('v2Competition'),dailySkinOf(day).resultSkin,{document})}
+ if(victory&&today)reminderInvite?.afterDaily();
 }
 async function enterDailyInPage(training=false,archive=null){
  if(dailyTransition)return;
@@ -8693,12 +8695,12 @@ document.getElementById("challengeResultClose")?.addEventListener("click",closeD
 document.getElementById("challengeResultCopy")?.addEventListener("click",event=>void copyDuelLink(event.currentTarget.dataset.copyLink));
 document.getElementById("challengeResultModal")?.addEventListener("keydown",event=>{if(event.key==="Escape"&&!document.getElementById("challengeResultClose").hidden){event.stopPropagation();closeDuelCard()}});
 const challengeHome=document.getElementById("challengeResultHome"),challengeReshare=document.getElementById("challengeResultReshare");if(challengeHome)challengeHome.onclick=()=>{location.href=location.pathname};if(challengeReshare)challengeReshare.onclick=()=>{document.getElementById("challengeResultModal").hidden=true;createSocialChallengeFromSuccess()};
-dailyPushSettings=setupDailyPushSettings({document,t,context:()=>pushContext(window),storage:localStorage,
- canOpenSettings:()=>canOpenAppSettings(pushContext(window),LUMEN_NATIVE_VERSION),
- client:createDailyPushClient({
+const dailyPushClient=createDailyPushClient({
  win:window,getOwner:()=>qaActive?null:lumenUser?.id,locale:dailyLocale,
  rpc:(name,args)=>lumenSupabase?.rpc(name,args)||Promise.resolve({error:true}),
-})});
+});
+dailyPushSettings=setupDailyPushSettings({document,t,context:()=>pushContext(window),storage:localStorage,
+ canOpenSettings:()=>canOpenAppSettings(pushContext(window),LUMEN_NATIVE_VERSION),client:dailyPushClient});
 // #1034: back from Android's notification switch: Mon espace opens on Notifications
 // #1034: back from the system or browser settings, the open panel or offer is re-read once.
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){dailyPushSettings.refreshDevice();dailyPushSettings.foreground()}});
@@ -8815,10 +8817,19 @@ const freeUnder=screens=>document.visibilityState==='visible'&&navigator.onLine!
   !document.querySelector('dialog[open]')&&
   ![...document.querySelectorAll('[role="dialog"]:not([hidden]),[role="alertdialog"]:not([hidden])')].some(node=>!screens.includes(node.id)&&isV2Visible(node)&&node.getClientRects().length>0);
 const playDailyFromPopup=()=>{trackDaily('chip_opened');if(v2PlayHomeState().daily?.state==='done')void showDailyResultReadOnly();else handOffDaily()};
+// #1520: the reminder proposed at two chosen moments (after a first official daily; on a
+// phone that lost the permission), with the recap's own band.
+reminderInvite=setupReminderInvite({document,storage:localStorage,t,offer:dailyPushSettings,
+ context:()=>({owner:qaActive?null:lumenUser?.id,day:dailyClockDay(),enabled:v2Shell.active(),safe:dailyPopupSafe()}),
+ phone:()=>({where:pushContext(window),permission:dailyPushClient.permission(),removed:dailyPushClient.removedHere()}),
+ freeAfterDaily:()=>!socialChallenge&&freeUnder(['v2Competition','mapModal']),
+ onEnabled:()=>showRewardToast(t('daily.pushOn')),onClosed:checkDailyPopups});
 // V2 morning recap: yesterday's result and podium, the reminder band, then « Jouer ».
 // It opens before the Monday closure, which follows once it is closed.
 const dailyMorning=setupDailyMorning({document,storage:localStorage,t,locale:dailyLocale,formatDuration,
- readBoard:day=>dailyClient.board(day),pushOffer:dailyPushSettings,onPlay:playDailyFromPopup,
+ readBoard:day=>dailyClient.board(day),onPlay:playDailyFromPopup,
+ pushOffer:{releaseOffer:()=>dailyPushSettings.releaseOffer(),
+  morningOffer:async host=>{const offered=await dailyPushSettings.morningOffer(host);if(offered)reminderInvite.recapOffered();return offered}},
  onClosed:checkDailyPopups,
  context:()=>({owner:lumenUser?.id,client:lumenSupabase,day:dailyQuestToday?.day,
   enabled:v2Shell.active()&&!!dailyQuestToday?.enabled&&dailyTodayFresh()&&dailyQuestToday.day===dailyClockDay(),
@@ -8839,7 +8850,7 @@ const dailyRecaps=setupDailyRecaps({document,t,locale:dailyLocale,formatDuration
 observeForV2Hints(document.getElementById('mapModal'),{attributes:true,attributeFilter:['hidden']});
 observeForV2Hints(document.getElementById('v2PlayHome'),{attributes:true,attributeFilter:['hidden']});
 dailyPopups=createDailyPopups({fresh:dailyTodayFresh,ready:()=>!!lumenUser&&dailyPopupSafe(),
- refresh:refreshDailyDiscoveryIfVisible,morning:dailyMorning,recaps:dailyRecaps});
+ refresh:refreshDailyDiscoveryIfVisible,morning:dailyMorning,recaps:dailyRecaps,reminder:reminderInvite});
 // #1369: Google Play's own review card, in the Android app only (store-review.js).
 // #1496: outside it, the window that leads to Google Play. QA never opens the native card.
 const reviewPlace=()=>{const place=pushContext(window);return qaActive&&place==='android-app'?null:place};

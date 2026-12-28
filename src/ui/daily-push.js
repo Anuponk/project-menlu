@@ -208,6 +208,8 @@ export function createDailyPushClient({win,storage=win.localStorage,getOwner,rpc
    return register(owner,state);
   },
   enrolledHere(){return enrolledFor(getOwner())},
+  // « Ne plus recevoir sur ce téléphone » was chosen here for this account.
+  removedHere(){const device=readDevice();return !!getOwner()&&device?.owner===getOwner()&&!!device.removed},
   // #1349: the account's reminder is on and this phone was enrolled for it, but the server
   // no longer knows it or the browser lost its subscription (sign-out, expired endpoint).
   async deviceLost(state){
@@ -386,7 +388,7 @@ export function setupDailyPushSettings({client,document,t,context=()=>'desktop',
   blocked:isBlocked(),lost,enrolled:!!client.enrolledHere?.()});
  // while the morning recap holds the invitation band, « Plus tard » only hides it
  // for today (the recap is shown once a day) instead of the account-wide dismissal.
- let morning=null;
+ let morning=null,enabledFrom=null;
  context(); // remembers the Android app launch for this tab before any navigation
  const helpKey=()=>HELP_KEYS[context()]??HELP_KEYS.desktop;
  // #1034: one screen state from the account answer and this device's own permission.
@@ -507,12 +509,14 @@ export function setupDailyPushSettings({client,document,t,context=()=>'desktop',
   if(working)return;
   working=true;render();
   if(target===offerStatus)say(t('daily.pushWorking'),target);
-  let message='';failureCode='';
+  let message='';failureCode='';enabledFrom=null;
   try{message=await task()??''}catch(error){message='daily.pushError';failureCode=String(error?.name||'Error')+': '+String(error?.message||'').slice(0,80)}
   working=false;await refresh({fresh:true});
   if(!message&&target===offerStatus&&!state)message='daily.pushUnavailable';
   if(message)say(t(message)+(failureCode?' ('+t('daily.pushCode',{code:failureCode})+')':''),target);
   else if(target===offerStatus)say('',target);
+  // Told once everything is settled, to the host that still holds the band.
+  if(enabledFrom&&enabledFrom===morning)morning.onEnabled?.();
  }
  // The band is on screen but the account could not be read again (network): the tap reads
  // it once more instead of doing nothing. No permission request without the account.
@@ -525,7 +529,7 @@ export function setupDailyPushSettings({client,document,t,context=()=>'desktop',
     // permission request; every other enrolment starts from the player's tap as before.
     const changed=action==='repair'&&await client.restoreDevice(state)||await client.enable(state);
     // The morning recap (V2) keeps its band and confirms in place; the V1 result hides it.
-    if(changed&&fromOffer&&morning){offerAsk.hidden=true;later.hidden=true;return 'daily.pushOn'}
+    if(changed&&fromOffer&&morning){offerAsk.hidden=true;later.hidden=true;enabledFrom=morning;return 'daily.pushOn'}
     if(changed&&fromOffer)offer.hidden=true;
     if(!changed&&client.permission()!=='granted'&&context()==='android-app'){appRefused=true;return ''}
     if(!changed)failureCode='permission='+client.permission()+' support='+(client.supported?1:0)+' key='+(state?.vapidPublicKey?1:0)+' available='+(state?.available?1:0);
@@ -572,7 +576,7 @@ export function setupDailyPushSettings({client,document,t,context=()=>'desktop',
  offerEnable.onclick=()=>state?change(model().phone==='repair'?'repair':'enable',true):rereadOffer();
  if(openSettings)openSettings.onclick=()=>goToSettings();
  if(offerOpenSettings)offerOpenSettings.onclick=()=>goToSettings(true);
- later.onclick=()=>{if(!morning)client.dismiss();offer.hidden=true};
+ later.onclick=()=>{const onLater=morning?.onLater;if(!morning)client.dismiss();offer.hidden=true;onLater?.()};
  return {
   accountOpened(){void refresh()},
   refreshDevice(){void client.refreshDevice().catch(()=>{})},
@@ -589,11 +593,13 @@ export function setupDailyPushSettings({client,document,t,context=()=>'desktop',
   // the V2 morning recap borrows the invitation band. It is offered when this
   // device can still be enrolled (off, other device or blocked), never on an unsupported
   // device or while the service is unavailable. One read, no permission request.
-  async morningOffer(host){
+  // `accept(model,state)`: a host with its own rule (reminder-invite.js, #1520).
+  async morningOffer(host,{accept=()=>true,onLater=null,onEnabled=null}={}){
    if(morning||!host||client.permission()==='unsupported')return false;
    if(!await refresh())return false;
    if(!state?.available||!['off','otherDevice','blocked'].includes(view()))return false;
-   morning={parent:offer.parentElement??null,next:offer.nextSibling??null};
+   if(!accept({...model(),direct:canOpenSettings()},state))return false;
+   morning={onLater,onEnabled,parent:offer.parentElement??null,next:offer.nextSibling??null};
    host.append?.(offer);
    offerStatus.textContent='';offerHelp.hidden=true;later.hidden=false;offer.hidden=false;render();
    return true;

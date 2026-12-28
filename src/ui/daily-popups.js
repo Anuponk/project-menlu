@@ -42,6 +42,7 @@ export function createDailyPopups({
   refresh,
   morning,
   recaps,
+  reminder = null,
   setTimer = (fn, ms) => setTimeout(fn, ms),
   clearTimer = (id) => clearTimeout(id),
   now = () => Date.now(),
@@ -66,6 +67,8 @@ export function createDailyPopups({
       cancel();
       retry.reset();
       await recaps.wake();
+      // #1520: last, and only over a Mon ciel that both left free.
+      await reminder?.wake();
     } else if (outcome === 'retry') {
       const delay = retry.next();
       cancel();
@@ -82,6 +85,7 @@ export function createDailyPopups({
     // An account change is honoured at once, even during a read or while nothing may open.
     recaps.sync();
     morning.sync();
+    reminder?.sync();
     if (running) {
       again = true;
       return running;
