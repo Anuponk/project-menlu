@@ -42,6 +42,25 @@ peut prévenir personne : `release-window-watch.yml`, une fois par jour, compare
 publique au candidat attendu et échoue, ce que GitHub signale. Son retard habituel est sans
 conséquence. Il ne publie jamais.
 
+### Parcours joueur sur la version servie (#1457)
+
+`release-journey.yml` joue la version en ligne comme un visiteur sur mobile : version servie,
+démarrage, catalogue, quête, placement au toucher, victoire, sauvegarde sur l'appareil,
+rechargement, puis lecture publique du classement. Il part après une publication lancée par
+GitHub et une fois par jour après la fenêtre. Sa tâche planifiée peut avoir plusieurs heures de
+retard ; « Run workflow » le lance à la demande.
+
+- **Lecture seule.** Le navigateur ne peut que lire les fichiers du site. Service de jeu, mesures
+  d'audience et tout autre hôte sont refusés avant l'envoi : ni profil, ni statistique, ni
+  classement, ni achat. La partie n'existe que dans un profil de navigateur jetable.
+- **Échec** : l'exécution GitHub échoue et nomme la version et l'étape. Elle ne revient jamais en
+  arrière seule : voir §4.
+- **« Non vérifié »** (avertissement) : l'hébergeur refuse ce poste. Un second poste réessaie ; la
+  version n'est ni validée ni mise en cause.
+- **Non couvert** : compte connecté, sauvegarde cloud et tableau d'un classement réel. Ils se
+  jouent en recette. La lecture du classement se limite à une valeur publique (« les classements
+  invités sont-ils ouverts ? »), sans joueur.
+
 ## 3. Publier hors fenêtre
 
 Réservé à un P0 ou à une exception que le propriétaire approuve : **Actions → Deploy Lumen to

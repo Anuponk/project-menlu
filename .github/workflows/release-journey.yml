@@ -1,0 +1,64 @@
+name: Player journey after publication
+
+# #1457: HTTP and SHA checks cannot see a page that answers 200 without starting the game.
+# This plays the served version like a mobile visitor. Read-only in production: the browser
+# may only read files of the site (scripts/release-journey.mjs). It never publishes nor rolls
+# back anything; a failed run is notified by GitHub.
+on:
+  # A publication outside the daily window, or after each merge when the window is inactive.
+  workflow_run:
+    workflows: ['Deploy Lumen to o2switch']
+    types: [completed]
+  # The 05:05 Paris window is held by the server, which GitHub does not see.
+  schedule:
+    - cron: '50 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-journey
+  cancel-in-progress: true
+
+jobs:
+  journey:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    outputs:
+      result: ${{ steps.play.outputs.result }}
+    steps: &steps
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Play the served version
+        id: play
+        env:
+          LUMEN_JOURNEY_SERVICE: '1'
+        shell: bash
+        run: |
+          code=0
+          node scripts/release-journey.mjs journey.json || code=$?
+          echo "result=$(node -p "require('./journey.json').result")" >> "$GITHUB_OUTPUT"
+          exit "$code"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: release-journey-${{ github.job }}
+          path: journey.json
+          retention-days: 14
+          if-no-files-found: ignore
+
+  # The hosting filter refuses some runners: a second job usually gets another address.
+  other-runner:
+    needs: journey
+    if: needs.journey.outputs.result == 'unreadable'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps: *steps
