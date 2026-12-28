@@ -1325,6 +1325,11 @@ screen on every device, the winding path, the height tiers and the position memo
   drawing keeps a lower minimum height there). On the victory screen the drawing gives
   32 px to the mastery line under 860 px of height, so that « Quête suivante » keeps its
   place.
+- **Short victory screens (#1531).** From 620 px of height the actions stay whole above
+  the navigation. The « Ta performance et ton classement » title is visually hidden up to
+  860 px; up to 780 px the kicker goes and the podium tightens; up to 700 px the title
+  already given by the header goes too. The trophy opening the Adventure ranking is always
+  a 28 px disc beside the times, never over them.
 
 ## Mon ciel V2 · chapter selector, continuous navigation and compact badges (#1255)
 

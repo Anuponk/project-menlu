@@ -2759,7 +2759,13 @@ html[data-ux="v2"] .quest-review #skyRevealCanvas{flex:0 0 auto}
 html[data-ux="v2"] .quest-review .ranking-personal.ranking-mine{border-color:#70e2f3;color:#e9fbff;background:#132a3b;box-shadow:0 0 9px #67d8ed33}
 
 html[data-ux="v2"] .quest-review .ranking-personal.ranking-mine{outline-color:#70e2f3}
-html[data-ux="v2"] .quest-review .ranking-groups{width:28px;max-width:28px;min-height:28px;margin:0}
+/* The trophy stays a 28 px disc on every result surface: the generic modal button rule
+   (full width, tall) otherwise stretches it over the ranking lines. */
+html[data-ux="v2"] :is(.quest-review,.sky-reveal) .ranking-groups{width:28px;max-width:28px;min-height:28px;margin:0}
+/* A top-three player has no personal line: the trophy shares the comparison line, or
+   keeps its own row, never an empty bar thinner than itself. */
+.ranking-compare:has(.ranking-groups){position:relative;align-items:center;min-height:30px;padding:0 34px;gap:0 12px}
+.sky-reveal .ranking-personal.ranking-personal-bare{min-height:30px;padding:0;background:none}
 html[data-ux="v2"] #groupRankingBody .v2-ranking-tabs{display:flex;gap:8px;margin-bottom:12px}
 html[data-ux="v2"] #groupRankingBody .v2-ranking-tabs button[aria-pressed="true"]{color:#ffd17c;border-color:#70e2f3}
 
@@ -2928,6 +2934,33 @@ html[data-ux="v2"] #skyReveal:not([data-celestial]):is(.quest-review,[data-victo
 html[data-ux="v2"] #skyReveal.quest-review:not([data-celestial]) .sky-reveal-card{height:calc(100dvh - 130px - env(safe-area-inset-bottom));overscroll-behavior:contain}
 html[data-ux="v2"] #skyReveal.quest-review:not([data-celestial]) #skyRevealResults:not([hidden]){display:flex;flex-direction:column;flex:1 0 auto}
 html[data-ux="v2"] #skyReveal.quest-review:not([data-celestial]) .sky-reveal-actions{position:sticky;bottom:0;z-index:2;margin-top:auto;padding-top:10px;background:linear-gradient(to bottom,rgba(6,17,30,0),#06111e 10px)}
+/* #1531: the victory screen keeps its actions whole above the navigation (below 620 px
+   they would hide the ranking); short phones tighten the podium to avoid scrolling. */
+@media (min-height:620px){html[data-ux="v2"] #skyReveal[data-victory-phase="combined"]:not([data-celestial],.quest-review) .sky-reveal-actions{position:sticky;bottom:0;z-index:2;background:#06111e}}
+@media (max-height:860px){
+ html[data-ux="v2"] #skyReveal[data-victory-phase="combined"]:not([data-celestial],.quest-review) .victory-performance-title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}
+@media (max-height:780px){
+ html[data-ux="v2"] #skyReveal[data-victory-phase="combined"]:not([data-celestial],.quest-review) #skyRevealKicker{display:none}
+ html[data-ux="v2"] #skyReveal[data-victory-phase="combined"]:not([data-celestial],.quest-review) .victory-performance{gap:4px;padding:6px 8px}
+ html[data-ux="v2"] #skyReveal[data-victory-phase="combined"]:not([data-celestial],.quest-review) .victory-performance-row{min-height:54px}
+ html[data-ux="v2"] #skyReveal[data-victory-phase="combined"]:not([data-celestial],.quest-review) .victory-time{padding-block:3px}
+ html[data-ux="v2"] #skyReveal[data-victory-phase="combined"]:not([data-celestial],.quest-review) .victory-performance-ranked .victory-podium-slot,
+ html[data-ux="v2"] #skyReveal[data-victory-phase="combined"]:not([data-celestial],.quest-review) .victory-podium-slot .ranking{min-height:128px}
+ html[data-ux="v2"] #skyReveal[data-victory-phase="combined"]:not([data-celestial],.quest-review) .ranking-podium{min-height:94px;padding-bottom:10px}
+ html[data-ux="v2"] #skyReveal[data-victory-phase="combined"]:not([data-celestial],.quest-review) .ranking .ranking-step-1,html[data-ux="v2"] #skyReveal[data-victory-phase="combined"]:not([data-celestial],.quest-review) .ranking-step-skeleton.ranking-step-1{min-height:84px!important}
+ html[data-ux="v2"] #skyReveal[data-victory-phase="combined"]:not([data-celestial],.quest-review) .ranking .ranking-step-2,html[data-ux="v2"] #skyReveal[data-victory-phase="combined"]:not([data-celestial],.quest-review) .ranking-step-skeleton.ranking-step-2{min-height:74px!important}
+ html[data-ux="v2"] #skyReveal[data-victory-phase="combined"]:not([data-celestial],.quest-review) .ranking .ranking-step-3,html[data-ux="v2"] #skyReveal[data-victory-phase="combined"]:not([data-celestial],.quest-review) .ranking-step-skeleton.ranking-step-3{min-height:68px!important}
+ html[data-ux="v2"] #skyReveal[data-victory-phase="combined"]:not([data-celestial],.quest-review) .ranking-compare{margin-top:0}
+ /* The personal line and the time tile already give both times. */
+ html[data-ux="v2"] #skyReveal[data-victory-phase="combined"]:not([data-celestial],.quest-review) .ranking-personal+.ranking-compare{display:none}
+}
+@media (max-height:700px){
+ /* The header already names the constellation and the quest. */
+ html[data-ux="v2"] #skyReveal[data-victory-phase="combined"]:not([data-celestial],.quest-review) #skyRevealTitle{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ html[data-ux="v2"] #skyReveal[data-victory-phase="combined"]:not([data-celestial],.quest-review) .sky-reveal-card:has(.victory-attempt) .sky-reveal-svg{height:48px}
+ html[data-ux="v2"] #skyReveal[data-victory-phase="combined"]:not([data-celestial],.quest-review) .sky-reveal-results .sky-reveal-actions .sky-reveal-primary{min-height:44px}
+}
 /* #1034: compact reminder invitation and blocked-notifications help. */
 .daily-push-offer:not([hidden]){display:grid;gap:8px;margin:10px 0;text-align:center}
 .daily-push-offer p{margin:0}
