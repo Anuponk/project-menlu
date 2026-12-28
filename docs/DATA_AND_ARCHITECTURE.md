@@ -806,6 +806,12 @@ identity. The cockpit reads `lumen_admin_guest_journeys_1504` and
 `lumen_admin_guest_journey_1504`. No guest session is ever opened in an automated browser
 (#1503).
 
+Emergency pauses (#1458, `20261229090000_module_pauses_1458.sql`, contract
+[MODULE_PAUSES_1458](MODULE_PAUSES_1458.md)). The device keeps `lumenModulePausesV1`, the last known
+list of paused modules, for a day at most; it is configuration, not player data: never saved to the
+cloud, merged or restored. A pause holds no command: outboxes, ranked results, purchases and
+entitlements keep their calls.
+
 First arrival (#1507, `20261227090000_acquisition_1507.sql`, contract
 [ACQUISITION_1507](ACQUISITION_1507.md)). The device keeps one record, `lumenAcquisitionV1`
 (measurement only, noted before anything else writes; dropped by the audience opt-out), sent

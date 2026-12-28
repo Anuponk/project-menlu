@@ -53,6 +53,7 @@ import {setupReminderInvite} from './reminder-invite.js';
 import {createDailyPopups,createRetryDelays,watchDialogs,withTimeout,DAILY_READ_TIMEOUT_MS,DISCOVERY_RETRY_MS} from './daily-popups.js';
 import {officialTimingSupported,refreshOfficialTimingSupport} from '../persistence/official-time.js';
 import {createRankingClient} from '../persistence/ranking.js';
+import {applyStillness,createModulePauses,guardPausedCalls} from '../persistence/module-pauses.js';
 import {createGuestRanking,GUEST_AUTH_KEY} from '../persistence/guest-ranking.js';
 import {commitLegacyVictoryCommand as commitGuestLegacyVictory} from '../persistence/legacy-command.js';
 import {setupSocialHub} from './social-hub.js';
@@ -1578,11 +1579,24 @@ let lumenSupabase=null,lumenUser=offlineStartupUser(),lumenCloudReady=false,lume
 // reject a full but readable store and silently hide a valid saved session.
 // Token refresh/rotation, validation and the canonical storage key stay SDK-owned.
 try{if(!previewDay)lumenSupabase=window.supabase.createClient(LUMEN_SUPABASE_URL,LUMEN_SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,storage:localStorage}})}catch(e){console.warn("LUMEN cloud unavailable",e)}
+// #1458: emergency pauses. Known ones apply before the first call; see refreshModulePauses.
+const modulePauses=createModulePauses({storage:qaActive||previewDay?null:localStorage,onChange:changed=>onModulePauses(changed)});
+applyStillness(window,modulePauses.isPaused('animations'));
+guardPausedCalls(lumenSupabase,modulePauses);
+function onModulePauses(changed){
+ if(changed.includes('animations'))applyStillness(window,modulePauses.isPaused('animations'));
+ if(changed.includes('daily')){dailyTodayMemo=null;void refreshDailyEntry()}
+ if(changed.includes('social'))void socialNotifications.refresh({force:true});
+}
+function refreshModulePauses(){
+ if(!lumenSupabase||qaActive||previewDay||automatedBrowser()||document.hidden||navigator.onLine===false)return;
+ void modulePauses.refresh(()=>lumenSupabase.rpc('lumen_paused_modules'));
+}
 // #1294: a guest's ranking session, apart from the account session (own storage
 // key, never reads the sign-in URL). Inert while the server switch is closed.
 // #1503: never in an automated browser, whose tests would look like players who stopped.
 const guestRanking=lumenSupabase&&!automatedBrowser()?createGuestRanking({publicClient:lumenSupabase,storage:localStorage,
- createClient:()=>window.supabase.createClient(LUMEN_SUPABASE_URL,LUMEN_SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storage:localStorage,storageKey:GUEST_AUTH_KEY}})}):null;
+ createClient:()=>guardPausedCalls(window.supabase.createClient(LUMEN_SUPABASE_URL,LUMEN_SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storage:localStorage,storageKey:GUEST_AUTH_KEY}}),modulePauses)}):null;
 let lumenNickname="";
 
 let accountOfferSignInPending=false;
@@ -3618,7 +3632,7 @@ function showDailyResult({run=null,board=null,training=false,pending=false,offic
  document.getElementById('dailyRetrySubmit').onclick=()=>guestPending?retryGuestFinish(socialChallenge?.day,true):retryPendingDaily(true);
  const weekButton=document.getElementById('dailyWeekFromResult');weekButton.hidden=training||pending||!lumenUser;weekButton.onclick=()=>v2Shell.active()?openChallengesAt(socialChallenge?.day||board?.day,{weekly:true}):openDailyWeek(socialChallenge?.day||board?.day,'result');
  if(board)trackDaily('board_viewed',{daily_day:board.day||socialChallenge?.day||null,board_scope:'general',board_final:!!board.final});
- void dailyPushSettings?.presentResult(offerReminders&&status==='completed');
+ void dailyPushSettings?.presentResult(offerReminders&&status==='completed'&&!modulePauses.isPaused('notifications'));
  modal.hidden=false;(signup.hidden?continueButton:signup).focus({preventScroll:true});
  if(victory){
   const season=dailyPresentation(run?.day??socialChallenge?.day??seasonalDay,dailyLocale()).event;
@@ -7014,6 +7028,8 @@ async function purchaseAdventure(productId,{setStatus,setBusy,waiver}){
  if(!lumenUser||qaActive)return;
  // #732: never open a payment (Play or Stripe) without the express immediate-access request and waiver.
  if(!waiver?.accepted)return;
+ // #1458: no new payment during a pause; confirmations and restorations are not concerned.
+ if(modulePauses.isPaused('purchases')){setStatus(t('store.paymentSoon'));return}
  if(!playBilling&&stripeAvailable())return purchaseWithStripe(productId,{setStatus,setBusy,waiver});
  if(!playBoundCheckoutAvailable())return;
  if(!playBilling||!playPriceLabels[productId]){setStatus('Prix Google Play indisponible. Réessaie depuis l’offre.');return}
@@ -7311,7 +7327,7 @@ function renderAdventureOffer(container,pack,{close}={}){
   const inPlay=isPlayDistributedApp(window)||playPriceLoader.snapshot().playApp;
   const masteryConfirmed=lumenEntitlementsState==='ready'&&lumenEntitlements.some(e=>e?.entitlement===pack.id&&e.source==='mastery');
   return adventureOfferModel({pack,packs,t,quests:canonicalQuestList(),progress:lumenProgress,signedIn:!!lumenUser&&!qaActive,accounts:!qaActive,masteryStatus,masteryConfirmed,
-   purchasesAvailable:(inPlay?playBoundCheckoutAvailable()&&!!playBilling:stripeAvailable()||visitorPurchaseAvailable())&&!qaActive,boughtSingle:lumenEntitlements.some(e=>e?.source==='purchase'),prices:playPriceLabels,
+   purchasesAvailable:(inPlay?playBoundCheckoutAvailable()&&!!playBilling:stripeAvailable()||visitorPurchaseAvailable())&&!qaActive&&!modulePauses.isPaused('purchases'),boughtSingle:lumenEntitlements.some(e=>e?.source==='purchase'),prices:playPriceLabels,
    skyProgress:mainSkyProgress.owner&&mainSkyProgress.owner===lumenUser?.id?mainSkyProgress.data:null,
    pricesRequired:inPlay,priceStatus:playPriceLoader.snapshot().status,priceErrors:playPriceLoader.snapshot().errors,
    premium:premiumOfferAvailable()&&!commerce.state.premium?{product:PREMIUM_PRODUCT_ID,priceCents:commerce.state.config.premiumPriceCents}:null});
@@ -8820,7 +8836,7 @@ const playDailyFromPopup=()=>{trackDaily('chip_opened');if(v2PlayHomeState().dai
 // #1520: the reminder proposed at two chosen moments (after a first official daily; on a
 // phone that lost the permission), with the recap's own band.
 reminderInvite=setupReminderInvite({document,storage:localStorage,t,offer:dailyPushSettings,
- context:()=>({owner:qaActive?null:lumenUser?.id,day:dailyClockDay(),enabled:v2Shell.active(),safe:dailyPopupSafe()}),
+ context:()=>({owner:qaActive?null:lumenUser?.id,day:dailyClockDay(),enabled:v2Shell.active()&&!modulePauses.isPaused('notifications'),safe:dailyPopupSafe()}),
  phone:()=>({where:pushContext(window),permission:dailyPushClient.permission(),removed:dailyPushClient.removedHere()}),
  freeAfterDaily:()=>!socialChallenge&&freeUnder(['v2Competition','mapModal']),
  onEnabled:()=>showRewardToast(t('daily.pushOn')),onClosed:checkDailyPopups});
@@ -8829,7 +8845,7 @@ reminderInvite=setupReminderInvite({document,storage:localStorage,t,offer:dailyP
 const dailyMorning=setupDailyMorning({document,storage:localStorage,t,locale:dailyLocale,formatDuration,
  readBoard:day=>dailyClient.board(day),onPlay:playDailyFromPopup,
  pushOffer:{releaseOffer:()=>dailyPushSettings.releaseOffer(),
-  morningOffer:async host=>{const offered=await dailyPushSettings.morningOffer(host);if(offered)reminderInvite.recapOffered();return offered}},
+  morningOffer:async host=>{if(modulePauses.isPaused('notifications'))return false;const offered=await dailyPushSettings.morningOffer(host);if(offered)reminderInvite.recapOffered();return offered}},
  onClosed:checkDailyPopups,
  context:()=>({owner:lumenUser?.id,client:lumenSupabase,day:dailyQuestToday?.day,
   enabled:v2Shell.active()&&!!dailyQuestToday?.enabled&&dailyTodayFresh()&&dailyQuestToday.day===dailyClockDay(),
@@ -8909,6 +8925,11 @@ function canReloadForAppUpdate(){
   .some(dialog=>dialog.getClientRects().length>0);
 }
 if(!previewDay)setupAppUpdates({window,document,navigator,location,caches:window.caches,console,appVersion,canReload:canReloadForAppUpdate});
+
+// #1458: read once the game is open, then when the player comes back to it.
+addEventListener('load',()=>setTimeout(refreshModulePauses,4000),{once:true});
+if(document.readyState==='complete')setTimeout(refreshModulePauses,4000);
+document.addEventListener('visibilitychange',refreshModulePauses);
 
 // Preserve the public browser testing entry points.
 wireLumenErasureControls();

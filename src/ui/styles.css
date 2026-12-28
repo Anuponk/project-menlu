@@ -3553,3 +3553,5 @@ html[data-ux="v2"] #v2PlayHead.is-daily>.v2-play-skin{position:absolute;inset:0;
 /* #1510: Play listing, in « Mon espace » of an outdated Android app only. */
 .native-app-update{display:block;padding:10px 12px;border-radius:10px;background:#f3ce7a;color:#241a0b;font-weight:800;text-align:center;text-decoration:none}
 .native-app-update[hidden]{display:none}
+/* #1458: animations paused from the cockpit end at once, as with reduced motion. */
+html[data-lumen-still] :is(*,*::before,*::after){animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important}
