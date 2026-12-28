@@ -7028,10 +7028,9 @@ async function purchaseAdventure(productId,{setStatus,setBusy,waiver}){
  if(!lumenUser||qaActive)return;
  // #732: never open a payment (Play or Stripe) without the express immediate-access request and waiver.
  if(!waiver?.accepted)return;
- // #1458: no new payment during a pause; confirmations and restorations are not concerned.
- if(modulePauses.isPaused('purchases')){setStatus(t('store.paymentSoon'));return}
  if(!playBilling&&stripeAvailable())return purchaseWithStripe(productId,{setStatus,setBusy,waiver});
  if(!playBoundCheckoutAvailable())return;
+ if(modulePauses.isPaused('purchases')){setStatus(t('store.paymentSoon'));return}
  if(!playBilling||!playPriceLabels[productId]){setStatus('Prix Google Play indisponible. Réessaie depuis l’offre.');return}
  const owner=lumenUser.id,client=lumenSupabase,account=playPurchaseAccount;
  if(!account?.binding||account.owner!==owner||account.client!==client){
@@ -7229,6 +7228,7 @@ function refreshVisitorPaymentChannel(){
  visitorChannelRequest??=refreshPaymentChannel().then(()=>{if(!lumenUser)refreshAdventureOffer?.('channel')});
 }
 function visitorPurchaseAvailable(){
+ if(modulePauses.isPaused('purchases'))return false;
  return stripeAccountRequired({channel:paymentChannel.owner===null&&!lumenUser?paymentChannel.channel:'off',playApp:isPlayDistributedApp(window)||playPriceLoader.snapshot().playApp,playBilling,qaActive,signedIn:!!lumenUser});
 }
 // #1240: a purchase started before having an account resumes once the account is ready
@@ -7255,6 +7255,8 @@ function showPurchaseStatus(text,owner,source=''){
  el.textContent=text||'';el.hidden=!text;
 }
 async function purchaseWithStripe(productId,{setStatus,setBusy,waiver}){
+ // #1458: no new payment during a pause; confirmations and restorations are not concerned.
+ if(modulePauses.isPaused('purchases')){setStatus(t('store.paymentSoon'));return}
  // #732: never open a payment without the express immediate-access request and waiver.
  if(!lumenUser||qaActive||!waiver?.accepted)return;
  const owner=lumenUser.id;setBusy(true);setStatus(stripeMessage('redirecting'));
@@ -7327,7 +7329,7 @@ function renderAdventureOffer(container,pack,{close}={}){
   const inPlay=isPlayDistributedApp(window)||playPriceLoader.snapshot().playApp;
   const masteryConfirmed=lumenEntitlementsState==='ready'&&lumenEntitlements.some(e=>e?.entitlement===pack.id&&e.source==='mastery');
   return adventureOfferModel({pack,packs,t,quests:canonicalQuestList(),progress:lumenProgress,signedIn:!!lumenUser&&!qaActive,accounts:!qaActive,masteryStatus,masteryConfirmed,
-   purchasesAvailable:(inPlay?playBoundCheckoutAvailable()&&!!playBilling:stripeAvailable()||visitorPurchaseAvailable())&&!qaActive&&!modulePauses.isPaused('purchases'),boughtSingle:lumenEntitlements.some(e=>e?.source==='purchase'),prices:playPriceLabels,
+   purchasesAvailable:(inPlay?playBoundCheckoutAvailable()&&!!playBilling:stripeAvailable()||visitorPurchaseAvailable())&&!qaActive,boughtSingle:lumenEntitlements.some(e=>e?.source==='purchase'),...(modulePauses.isPaused('purchases')?{purchasesAvailable:false}:{}),prices:playPriceLabels,
    skyProgress:mainSkyProgress.owner&&mainSkyProgress.owner===lumenUser?.id?mainSkyProgress.data:null,
    pricesRequired:inPlay,priceStatus:playPriceLoader.snapshot().status,priceErrors:playPriceLoader.snapshot().errors,
    premium:premiumOfferAvailable()&&!commerce.state.premium?{product:PREMIUM_PRODUCT_ID,priceCents:commerce.state.config.premiumPriceCents}:null});

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
 import { applyStillness, createModulePauses, guardPausedCalls, PAUSABLE_MODULES, PAUSED_CALLS, PAUSED_CODE, PAUSES_ABSENT_MS, PAUSES_KEEP_MS, PAUSES_KEY, PAUSES_READ_MS } from '../src/persistence/module-pauses.js';
+import { gameScreenSource } from './game-screen-source.mjs';
 import { pausableModules, pauseFormHtml, pausePayload, pausesModel, pausesPanel } from '../src/admin/operations.js';
 
 const memory = (start = {}) => {
@@ -84,10 +85,22 @@ test('paused calls never leave; what is started, owned or pending always does', 
 test('every held call exists in the game: a renamed one would silently escape its pause', () => {
   const sources = fs.readdirSync('src', { recursive: true }).filter((f) => f.endsWith('.js') && !f.includes('module-pauses')).map((f) => fs.readFileSync('src/' + f, 'utf8')).join('\n');
   for (const name of Object.values(PAUSED_CALLS).flat()) assert.ok(new RegExp('[\'"`]' + name + '[\'"`]').test(sources), name);
-  const game = fs.readFileSync('src/ui/game-screen.js', 'utf8');
+  const game = gameScreenSource();
   assert.equal((game.match(/supabase\.createClient\(/g) || []).length, 2, 'a new client must be guarded too');
   assert.match(game, /createClient:\(\)=>guardPausedCalls\(/);
   assert.match(game, /guardPausedCalls\(lumenSupabase,modulePauses\)/);
+});
+
+test('a purchase pause closes the three ways to pay, never the reading of a payment already made', () => {
+  const game = gameScreenSource();
+  const closed = /modulePauses\.isPaused\('purchases'\)/;
+  for (const name of ['visitorPurchaseAvailable', 'purchaseWithStripe'])
+    assert.match(game.slice(game.indexOf('function ' + name + '('), game.indexOf('\n}', game.indexOf('function ' + name + '('))).split('\n').slice(0, 3).join('\n'), closed, name);
+  assert.match(game, /if\(!playBoundCheckoutAvailable\(\)\)return;\n if\(modulePauses\.isPaused\('purchases'\)\)/, 'Google Play');
+  assert.match(game, /isPaused\('purchases'\)\?\{purchasesAvailable:false\}/, 'the offer says it is closed');
+  assert.doesNotMatch(game.slice(game.indexOf('function stripeAvailable('), game.indexOf('async function stripeTransport')), closed, 'restoration shares this control');
+  const back = game.slice(game.indexOf('async function handleStripeReturn'), game.indexOf('finally{stripeReturnInFlight=false}'));
+  assert.doesNotMatch(back, closed, 'coming back from Stripe is never held');
 });
 
 test('animations at rest use the reduced motion of the system, and give it back', () => {
