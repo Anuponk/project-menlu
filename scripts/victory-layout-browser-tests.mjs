@@ -128,6 +128,8 @@ try {
           true,
         );
         await until('!!document.querySelector("#skyRevealPodium .ranking-groups")');
+        // The steps rise into place: measure where they rest.
+        await until('document.querySelector("#skyRevealPodium").getAnimations({subtree:true}).every(a=>a.playState==="finished"||a.effect.getTiming().iterations===Infinity)');
         const trophy = await evaluate(`(()=>{const box=e=>e.getBoundingClientRect(),b=box(document.querySelector('#skyRevealPodium .ranking-groups'));
           const clear=[...document.querySelectorAll('#skyRevealPodium :is(.ranking-row,.ranking-compare span,.ranking-excluded)')].every(e=>{const r=box(e);return r.right<=b.left+1||r.left>=b.right-1||r.bottom<=b.top+1||r.top>=b.bottom-1});
           const nav=document.getElementById('v2Nav'),floor=nav&&box(nav).height?box(nav).top:innerHeight;

@@ -2763,9 +2763,10 @@ html[data-ux="v2"] .quest-review .ranking-personal.ranking-mine{outline-color:#7
    (full width, tall) otherwise stretches it over the ranking lines. */
 html[data-ux="v2"] :is(.quest-review,.sky-reveal) .ranking-groups{width:28px;max-width:28px;min-height:28px;margin:0}
 /* A top-three player has no personal line: the trophy shares the comparison line, or
-   keeps its own row, never an empty bar thinner than itself. */
+   keeps its own row partly in the free margin under the podium (celebrations at 360x640
+   have no spare height), never an empty bar thinner than itself. */
 .ranking-compare:has(.ranking-groups){position:relative;align-items:center;min-height:30px;padding:0 34px;gap:0 12px}
-.sky-reveal .ranking-personal.ranking-personal-bare{min-height:30px;padding:0;background:none}
+.sky-reveal .ranking-personal.ranking-personal-bare{min-height:30px;margin-top:-13px;padding:0;background:none}
 html[data-ux="v2"] #groupRankingBody .v2-ranking-tabs{display:flex;gap:8px;margin-bottom:12px}
 html[data-ux="v2"] #groupRankingBody .v2-ranking-tabs button[aria-pressed="true"]{color:#ffd17c;border-color:#70e2f3}
 
