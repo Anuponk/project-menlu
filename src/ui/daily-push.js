@@ -415,14 +415,17 @@ export function setupDailyPushSettings({client,document,t,context=()=>'desktop',
   unlink.hidden=!(state?.deviceRegistered&&['on','blocked'].includes(current));
   disable.hidden=!state?.dailyEnabled;
   test.hidden=!(current==='on'&&state?.preview&&state?.available);
-  for(const button of [enable,disable,unlink,test,recheck,offerEnable,later,openSettings,offerOpenSettings])if(button)button.disabled=working;
+  // « Plus tard » is never held back: in the Android app a permission can take two minutes.
+  for(const button of [enable,disable,unlink,test,recheck,offerEnable,openSettings,offerOpenSettings])if(button)button.disabled=working;
   help.textContent=t(helpKey());
   const copy=working?'daily.pushWorking':{unsupported:context()==='ios-browser'?'daily.pushUnsupportedIos':'daily.pushUnsupported',
    unavailable:'daily.pushUnavailable',blocked:'',on:'daily.pushOn',otherDevice:'daily.pushOtherDevice',off:'daily.pushOff'}[current];
   // The blocked panel carries its own title and help; no duplicate status line.
   status.textContent=copy?t(copy):'';notice='';
   if(!offer.hidden){
-   const denied=client.permission()==='denied';
+   // Since 1.0.9 the app reports a refusal as « ask »: the band must then show the way to
+   // Android's switch, as the panel does, not its first question again (a dead button).
+   const denied=isBlocked();
    const done=!!(morning&&current==='on');
    offerAsk.hidden=denied||done;offerBlocked.hidden=!denied||done;if(done)later.hidden=true;offerHelp.textContent=t(helpKey());
    const directOffer=denied&&canOpenSettings();
@@ -431,6 +434,8 @@ export function setupDailyPushSettings({client,document,t,context=()=>'desktop',
    if(current==='on'&&!morning)offer.hidden=true;
    // #1349: the same words as the setting. An account whose reminder is already on is
    // never invited to « activate a reminder »: only this phone is missing.
+   // An account that could not be read again keeps the words already on screen.
+   if(!state){emit();return}
    const phone=model().phone,pending=['allow','missing','repair'].includes(phone);
    label(offerTitle,pending?{allow:'notif.phoneAllow',missing:'notif.phoneMissing',repair:'notif.phoneRepair'}[phone]:'daily.pushOfferTitle',{device:device()});
    label(offerText,'daily.pushOfferText');if(offerText)offerText.hidden=pending;
@@ -484,11 +489,12 @@ export function setupDailyPushSettings({client,document,t,context=()=>'desktop',
  // until the page asks again; asking re-reads Android's own switch. So the tap first
  // asks (within the gesture): when Android already allows Lumen, this device enrols at
  // once; otherwise the system switch opens and the return asks again.
- async function goToSettings(){
-  if(working||!state?.owner)return;
+ async function goToSettings(fromOffer=false){
+  if(working)return;
+  if(!state?.owner)return fromOffer?rereadOffer():undefined;
   const owner=state.owner;
   if(await client.recheck(context())==='granted'&&state?.owner===owner){
-   if(!(state.dailyEnabled&&state.deviceRegistered))return change('enable');
+   if(!(state.dailyEnabled&&state.deviceRegistered))return change('enable',fromOffer);
    return refresh({fresh:true});
   }
   try{storage?.setItem(RESUME_KEY,JSON.stringify({owner,at:now()}))}catch{}
@@ -500,11 +506,17 @@ export function setupDailyPushSettings({client,document,t,context=()=>'desktop',
  async function run(task,target=status){
   if(working)return;
   working=true;render();
+  if(target===offerStatus)say(t('daily.pushWorking'),target);
   let message='';failureCode='';
   try{message=await task()??''}catch(error){message='daily.pushError';failureCode=String(error?.name||'Error')+': '+String(error?.message||'').slice(0,80)}
   working=false;await refresh({fresh:true});
+  if(!message&&target===offerStatus&&!state)message='daily.pushUnavailable';
   if(message)say(t(message)+(failureCode?' ('+t('daily.pushCode',{code:failureCode})+')':''),target);
+  else if(target===offerStatus)say('',target);
  }
+ // The band is on screen but the account could not be read again (network): the tap reads
+ // it once more instead of doing nothing. No permission request without the account.
+ function rereadOffer(){return run(async()=>'',offerStatus)}
  function change(action,fromOffer=false){
   if(!state)return;
   return run(async()=>{
@@ -557,9 +569,9 @@ export function setupDailyPushSettings({client,document,t,context=()=>'desktop',
   say(t(outcome==='Error'?'daily.pushError':testCopy(outcome)));
   if(outcome==='reserved'||outcome==='dispatching')followTest(owner,current);
  };
- offerEnable.onclick=()=>change(model().phone==='repair'?'repair':'enable',true);
- if(openSettings)openSettings.onclick=goToSettings;
- if(offerOpenSettings)offerOpenSettings.onclick=goToSettings;
+ offerEnable.onclick=()=>state?change(model().phone==='repair'?'repair':'enable',true):rereadOffer();
+ if(openSettings)openSettings.onclick=()=>goToSettings();
+ if(offerOpenSettings)offerOpenSettings.onclick=()=>goToSettings(true);
  later.onclick=()=>{if(!morning)client.dismiss();offer.hidden=true};
  return {
   accountOpened(){void refresh()},
@@ -625,11 +637,11 @@ export function setupDailyPushSettings({client,document,t,context=()=>'desktop',
    const current=model();
    return {...current,working,notice,device:device(),helpKey:helpKey(),
     direct:current.phone==='blocked'&&canOpenSettings(),
-    // #1034: in the Android app, « denied » can be the browser's own old copy while Android
-    // already allows Lumen; the page cannot tell them apart, so the restart is named at once.
-    stale:current.phone==='blocked'&&client.permission()==='denied'&&context()==='android-app',
+    // #1034: the restart is only named once Android itself has answered « on » (back from its
+    // switch) while the browser still refuses. Before that, one short sentence and one button.
+    stale:current.phone==='blocked'&&client.permission()==='denied'&&context()==='android-app'&&androidSwitch==='on',
     canTest:current.phone==='ready'&&!!state?.preview&&!!state?.available,
-    removable:current.account==='on'&&!!state?.deviceRegistered&&['ready','blocked'].includes(current.phone)};
+    removable:current.account==='on'&&!!state?.deviceRegistered&&current.phone==='ready'};
   },
   onChange(listener){listeners.add(listener);return()=>listeners.delete(listener)},
   // The screen is open: account events and returns to the foreground re-read it.

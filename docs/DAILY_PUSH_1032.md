@@ -86,6 +86,14 @@ Après « Activer », le bandeau confirme sur place (« Rappel du Défi du jour 
 cet appareil. »). Depuis #1349, il n'est plus proposé à un compte dont le rappel est
 activé sur un téléphone prêt ou réparable (voir plus haut).
 
+Constat du 28 décembre 2026, app 1.0.12 réinstallée (Android n'autorise plus Lumen) :
+après un refus rapporté « à demander » (depuis 1.0.9), le bandeau revenait à sa première
+question avec un « Activer » sans effet, et « Plus tard » restait désactivé tant que la
+demande n'avait pas répondu (jusqu'à 120 s). Le bandeau suit désormais la même règle que
+le panneau : un refus dans l'app mène au bouton « Autoriser les notifications ».
+L'attente est écrite, « Plus tard » répond toujours, et un compte devenu illisible
+affiche « indisponible » au lieu d'un bouton muet.
+
 ## Diagnostic sur l'appareil (#1034, 1er décembre 2026)
 
 Constat serveur du 1er décembre : la clé VAPID et l'accès en aperçu sont prêts, mais
@@ -202,10 +210,13 @@ Correctif (app Android **1.0.9** et web) :
   notifications ». Si Android autorise Lumen mais que Chrome répond encore
   `denied` (copie antérieure à 1.0.9), le panneau demande de redémarrer le
   téléphone une fois (`daily.pushRestartPhone`).
-- Depuis le 21 décembre 2026, l'écran Notifications V2 nomme ce redémarrage dès
-  qu'il affiche `denied` dans l'app (`notif.phoneStale`), sans attendre un aller-retour
-  dans les réglages. La page ne sait pas lire l'interrupteur Android : le texte reste
-  donc conditionnel (« Si Android autorise déjà Lumen… »).
+- Du 21 au 28 décembre 2026, l'écran Notifications V2 nommait ce redémarrage dès qu'il
+  affichait `denied` dans l'app. Après une réinstallation, Android n'autorise simplement
+  plus Lumen : le conseil était faux et décourageait (retour du propriétaire). L'écran
+  montre désormais une phrase et un bouton « Autoriser les notifications ». Le
+  redémarrage n'est nommé qu'au retour du réglage, quand Android répond « activé » et
+  que Chrome refuse encore. « Ne plus recevoir sur ce téléphone » n'apparaît que sur un
+  téléphone prêt.
 
 Limites : sous Android 12 et avant, Chrome lit l'état par un autre appel que l'app
 ne modifie pas ; ce cas reste celui d'ABH. Un joueur déjà figé avant 1.0.9 le reste

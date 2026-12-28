@@ -111,9 +111,16 @@ export function setupNotificationSettings({
               : 'daily.pushUnsupported',
           )
         : blocked
-          ? t(m.stale ? 'notif.phoneStale' : on ? 'notif.phoneBlocked' : 'notif.phoneBlockedOff', {
-              device: m.device,
-            })
+          ? t(
+              m.stale
+                ? 'daily.pushRestartPhone'
+                : on
+                  ? 'notif.phoneBlocked'
+                  : 'notif.phoneBlockedOff',
+              {
+                device: m.device,
+              },
+            )
           : PHONE_STATUS[m.phone]
             ? t(PHONE_STATUS[m.phone], { device: m.device })
             : '';
@@ -133,12 +140,19 @@ export function setupNotificationSettings({
     remove.hidden = !m.removable;
     remove.textContent = t('notif.phoneRemove', { device: m.device });
     for (const button of [phoneAction, recheck, test, remove]) button.disabled = m.working;
-    notice.textContent = m.working ? t('daily.pushWorking') : m.notice;
+    // The restart advice is already this phone's own status: never written twice.
+    notice.textContent = m.working
+      ? t('daily.pushWorking')
+      : m.notice === phoneStatus.textContent
+        ? ''
+        : m.notice;
   }
 
   function renderSocial() {
     let visible = false;
-    const stale = daily.model().stale;
+    // The button above answers for every row: none repeats the way to the settings.
+    const { stale, direct } = daily.model();
+    const above = stale || direct;
     for (const item of socialRows()) {
       if (!item.box || !item.toggle || !item.status || !item.enrol) continue;
       const shown = item.view !== 'hidden';
@@ -152,7 +166,7 @@ export function setupNotificationSettings({
         item.busy || (!item.on && (!item.offered || item.view !== 'off')),
       );
       const status =
-        stale && item.view === 'blocked' ? 'socialPush.blockedStale' : SOCIAL_STATUS[item.view];
+        above && item.view === 'blocked' ? 'socialPush.blockedStale' : SOCIAL_STATUS[item.view];
       const key = item.working ? 'socialPush.working' : item.notice || status;
       item.status.textContent = key ? t(key) : '';
       item.enrol.hidden = !(item.view === 'otherDevice' && item.offered);

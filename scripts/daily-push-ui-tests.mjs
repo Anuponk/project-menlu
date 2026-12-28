@@ -8,7 +8,7 @@ const scope='https://lumen.example/src/ui/notifications/';
 const key=Buffer.alloc(65,4).toString('base64url');
 function fixture({permission='granted',available=true,preview=false,testStatuses=['sent'],systemGrant=null}={}){
  const data=new Map(),calls=[],local=[],owner={id:'account-a'},clock={zone:'Europe/Paris',now:Date.now()};
- let registered=false,sub=null,promptCount=0,permissionState=permission;
+ let registered=false,sub=null,promptCount=0,permissionState=permission,prompt=null,readsFail=false;
  const registration={scope,active:{state:'activated',postMessage(message,[port]){local.push(message.enabled);port.postMessage(true);port.close()}},
   pushManager:{getSubscription:async()=>sub,subscribe:async options=>{
    assert.equal(options.userVisibleOnly,true);
@@ -20,7 +20,7 @@ function fixture({permission='granted',available=true,preview=false,testStatuses
  const win={
   navigator:{serviceWorker:{getRegistration:async()=>registered?registration:{scope:'https://lumen.example/'},
    register:async(path,options)=>{assert.equal(path,'/src/ui/daily-push-worker.js');assert.equal(options.scope,'/src/ui/notifications/');registered=true;return registration}}},
-  PushManager:{},Notification:{get permission(){return permissionState},requestPermission:async()=>{promptCount++;if(systemGrant)permissionState=systemGrant;return permissionState}},
+  PushManager:{},Notification:{get permission(){return permissionState},requestPermission:async()=>{promptCount++;if(prompt)return prompt();if(systemGrant)permissionState=systemGrant;return permissionState}},
   crypto:{randomUUID:()=> '00000000-0000-4000-8000-000000000001'},
   location:{origin:'https://lumen.example'},atob,MessageChannel,setTimeout,clearTimeout,
  };
@@ -36,6 +36,7 @@ function fixture({permission='granted',available=true,preview=false,testStatuses
    }
    assert.equal(name,'lumen_daily_push_v1');assert.equal(args.p_expected_user_id,owner.id);
    calls.push(args);
+   if(readsFail&&args.p_action==='read')return {error:{message:'offline'}};
    if(args.p_action==='enable'){enabled=deviceRegistered=true;revision++}
    if(args.p_action==='disable'){enabled=deviceRegistered=false;revision++}
    if(args.p_action==='unlink'){deviceRegistered=false;revision++}
@@ -43,6 +44,7 @@ function fixture({permission='granted',available=true,preview=false,testStatuses
   }
  });
  return {client,local,calls,owner,clock,promptCount:()=>promptCount,setPermission:value=>{permissionState=value},
+  setSystemGrant:value=>{systemGrant=value},setPrompt:value=>{prompt=value},failReads:value=>{readsFail=value},
   subscribed:()=>!!sub};
 }
 
@@ -447,4 +449,58 @@ test('#1034 an account event for the same account never hides the panel; a new a
  assert.equal(el('dailyPushSettings').hidden,true,'the previous account state is cleared at once');
  await tick();await tick();
  assert.equal(el('dailyPushSettings').hidden,false,'the new account is read again, without reopening Mon espace');
+});
+
+// Morning recap on the owner's phone (28/12/2026): the reminder is on for the account, the app was
+// reinstalled, so Android no longer allows Lumen and the app answers « ask » (1.0.9+).
+async function morningBand({systemGrant='default',bridge=true,opened=[]}={}){
+ const f=fixture({permission:'granted'});
+ await f.client.enable(await f.client.read()); // the account's reminder is on
+ f.setPermission('default');
+ const data=new Map(),storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)};
+ f.setSystemGrant(systemGrant);
+ const {settings,el}=screen(f,{context:'android-app',bridge,storage,opened});
+ assert.equal(await settings.morningOffer({append(){}}),true);
+ return {f,settings,el,opened};
+}
+
+test('morning band: a refusal reported as « ask » shows the way out, never the first question again',async()=>{
+ const {f,el,opened}=await morningBand();
+ await el('dailyPushOfferEnable').onclick();
+ assert.equal(el('dailyPushOffer').hidden,false);
+ assert.equal(el('dailyPushOfferAsk').hidden,true,'no dead « Activer »');
+ assert.equal(el('dailyPushOfferBlocked').hidden,false);
+ assert.equal(el('dailyPushOfferOpenSettings').hidden,false);
+ await el('dailyPushOfferOpenSettings').onclick();
+ assert.deepEqual(opened,[SETTINGS_INTENT]);
+ assert.equal(f.promptCount(),3);
+ assert.equal(!!el('dailyPushOfferLater').disabled,false);
+ el('dailyPushOfferLater').onclick();
+ assert.equal(el('dailyPushOffer').hidden,true);
+});
+
+test('morning band: « Plus tard » answers while Android has not, and the late answer does not reopen it',async()=>{
+ const {f,el}=await morningBand();
+ let answer;f.setPrompt(()=>new Promise(resolve=>{answer=resolve}));
+ const pending=el('dailyPushOfferEnable').onclick();await tick();
+ assert.equal(el('dailyPushOfferEnable').disabled,true,'one request at a time');
+ assert.equal(el('dailyPushOfferStatus').textContent,'daily.pushWorking','the wait is visible');
+ assert.equal(!!el('dailyPushOfferLater').disabled,false,'« Plus tard » is never held back');
+ el('dailyPushOfferLater').onclick();
+ assert.equal(el('dailyPushOffer').hidden,true);
+ answer('default');await pending;await tick();
+ assert.equal(el('dailyPushOffer').hidden,true);
+});
+
+test('morning band: an account that could not be read again says so instead of a dead button',async()=>{
+ const {f,el}=await morningBand();
+ f.failReads(true);
+ await el('dailyPushOfferEnable').onclick();
+ assert.equal(el('dailyPushOfferStatus').textContent,'daily.pushUnavailable');
+ f.failReads(false);f.clock.now+=10*60_000;
+ const prompts=f.promptCount();
+ await (el('dailyPushOfferAsk').hidden?el('dailyPushOfferOpenSettings'):el('dailyPushOfferEnable')).onclick();
+ assert.equal(f.promptCount(),prompts,'without the account, the tap only reads it again');
+ assert.equal(el('dailyPushOfferStatus').textContent,'');
+ el('dailyPushOfferLater').onclick();assert.equal(el('dailyPushOffer').hidden,true);
 });
