@@ -816,8 +816,64 @@ try {
       true,
     );
     assert.deepEqual(band, { tight: [] }, 'band wordings at ' + width + '×' + height);
+    // 28/12/2026: the real controller on the real band, Android refusing Lumen after a
+    // reinstall. Real taps: the way to Android's switch replaces the first question, and
+    // « Plus tard » closes the band even while the permission has not answered.
+    const refused = await evaluate(
+      `(async()=>{
+      const {setupDailyMorning}=await import('/src/ui/daily-morning.js');
+      const {setupDailyPushSettings}=await import('/src/ui/daily-push.js');
+      const {createTranslator}=await import('/src/ui/i18n.js');
+      const t=createTranslator({locale:'fr'}).t,opened=[],el=id=>document.getElementById(id);
+      const state={version:1,owner:'morning-owner',available:true,dailyEnabled:true,deviceRegistered:false,revision:1,vapidPublicKey:'k'};
+      let answers=true,late=null;
+      const client={supported:true,permission:()=>'default',owner:()=>'morning-owner',read:async()=>({...state}),dismissed:()=>false,dismiss(){},
+        enrolledHere:()=>false,recheck:async()=>'default',refreshDevice:async()=>{},
+        enable:()=>answers?Promise.resolve(false):new Promise(resolve=>{late=()=>resolve(false)})};
+      const pushOffer=setupDailyPushSettings({client,document,t,context:()=>'android-app',canOpenSettings:()=>true,openUrl:url=>opened.push(url)});
+      const board={day:'2026-12-05',final:true,my_run:{status:'completed',score:95,catchup:false},
+        general:{participants:42,top:[{nickname:'Nébula',score:61,rank:1},{nickname:'Orion',score:70,rank:2},{nickname:'Vega',score:80,rank:3}],me:{rank:5,score:95}}};
+      const visible=id=>el(id).checkVisibility(),wait=ms=>new Promise(r=>setTimeout(r,ms)),out={};
+      const fits=()=>{const card=document.querySelector('.daily-morning-card'),box=card.getBoundingClientRect();
+        return card.scrollWidth<=card.clientWidth+1&&box.top>=0&&box.bottom<=innerHeight&&(card.scrollHeight<=card.clientHeight+1||getComputedStyle(card).overflowY==='auto')};
+      const open=async()=>{const store=new Map(),m=setupDailyMorning({document,storage:{getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,v)},
+        context:()=>({owner:'morning-owner',client,day:'2026-12-06',enabled:true,localToday:'open',safe:true}),
+        readBoard:async day=>day==='2026-12-06'?{day,my_run:null,general:{top:[]}}:board,
+        pushOffer,t,locale:()=>'fr',formatDuration:s=>String(s)});await m.wake();return m};
+      const first=await open();
+      out.title=el('dailyPushOfferTitle').textContent;
+      answers=false;el('dailyPushOfferEnable').click();await wait(50);
+      out.waiting=el('dailyPushOfferStatus').textContent;out.waitingFits=fits();out.laterFree=!el('dailyPushOfferLater').disabled;
+      late();await wait(50);
+      out.ask=visible('dailyPushOfferAsk');out.settings=visible('dailyPushOfferOpenSettings');out.refusedFits=fits();
+      el('dailyPushOfferOpenSettings').click();await wait(50);out.opened=opened.length;
+      el('dailyPushOfferLater').click();out.band=visible('dailyPushOffer');
+      first.close();
+      return out;
+    })()`,
+      true,
+    );
+    assert.deepEqual(
+      refused,
+      {
+        title: 'Rappel activé. Autorise les notifications sur ce téléphone.',
+        waiting:
+          'Autorisation ou inscription en cours. Vérifie la demande de permission sur cet appareil.',
+        waitingFits: true,
+        laterFree: true,
+        ask: false,
+        settings: true,
+        refusedFits: true,
+        opened: 1,
+        band: false,
+      },
+      'refused in Android at ' + width + '×' + height,
+    );
   }
-  results.push({ morningBand: 'fits with every wording' });
+  results.push({
+    morningBand: 'fits with every wording',
+    androidRefusal: 'way out, « Plus tard » always answers',
+  });
 
   assert.deepEqual(errors, []);
   if (process.argv[2])

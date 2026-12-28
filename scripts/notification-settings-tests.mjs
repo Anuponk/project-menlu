@@ -504,7 +504,10 @@ function fakeDocument() {
 }
 
 // The real controller on a fake phone, and the real screen module on top of it.
-function screenFor(phone, { season = () => null, context = 'android-browser' } = {}) {
+function screenFor(
+  phone,
+  { season = () => null, context = 'android-browser', bridge = false } = {},
+) {
   const document = fakeDocument();
   const el = document.getElementById;
   const daily = setupDailyPushSettings({
@@ -512,6 +515,7 @@ function screenFor(phone, { season = () => null, context = 'android-browser' } =
     t: (key, params) => key + (params?.code ? ':' + params.code : ''),
     storage: phone.storage,
     context: () => context,
+    canOpenSettings: () => bridge,
     document,
   });
   const screen = setupNotificationSettings({
@@ -650,17 +654,33 @@ test('#1349 the screen, state by state: on and ready, permission missing, blocke
   assert.equal(phone.receives(), false);
 });
 
-test('#1034 in the Android app a browser « denied » names the restart at once; elsewhere it does not', async () => {
-  for (const [context, status] of [
-    ['android-app', 'notif.phoneStale'],
-    ['android-browser', 'notif.phoneBlockedOff'],
+test('#1034 blocked: one short sentence and one button; the restart only once Android said « on »', async () => {
+  for (const [context, android, status, action] of [
+    ['android-app', null, 'notif.phoneBlocked', 'daily.pushOpenSettings'],
+    ['android-app', 'off', 'notif.phoneBlocked', 'daily.pushOpenSettings'],
+    ['android-app', 'on', 'daily.pushRestartPhone', 'daily.pushOpenSettings'],
+    ['android-browser', null, 'notif.phoneBlocked', null],
   ]) {
-    const phone = fakePhone(fakeServer(), { permission: 'denied' });
-    const ui = screenFor(phone, { context });
+    // This phone was enrolled, then blocked (reinstallation, Android switch).
+    const { phone } = await enrolled();
+    phone.permission = 'denied';
+    const asked = phone.prompts;
+    const ui = screenFor(phone, { context, bridge: context === 'android-app' });
     ui.screen.open();
     await settle(12);
-    assert.deepEqual([ui.read().phone, ui.read().status], ['blocked', status], context);
-    assert.equal(phone.prompts, 0, 'opening the screen never asks the permission');
+    if (android) {
+      ui.daily.returnFromSettings(android);
+      await settle(12);
+    }
+    const name = context + ' ' + android;
+    assert.deepEqual(
+      [ui.read().phone, ui.read().status, ui.read().action],
+      ['blocked', status, action],
+      name,
+    );
+    assert.equal(ui.el('notifPhoneRemove').hidden, true, 'nothing to stop on a blocked phone');
+    assert.notEqual(ui.el('notifDailyNotice').textContent, status, 'never written twice');
+    assert.equal(phone.prompts, asked, 'opening the screen never asks the permission');
   }
 });
 
