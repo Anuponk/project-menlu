@@ -65,14 +65,19 @@ export function createRankingView({client,getContext,format,document=globalThis.
   // #761: a victory the server refused is never shown as if the podium were its result.
   // #974: one tap from the retained quest podium to its adventure ranking:
   // a small icon inside the personal card, outside the swipe area, no extra height.
-  if(onGroups&&quest?.packId){const q=quest,b=element('button','ranking-groups','🏆');b.type='button';b.setAttribute('aria-label',t('groupRanking.title'));b.title=t('groupRanking.title');b.onclick=()=>onGroups(q,b);card.append(b)}
-  if(card.childNodes.length)root.append(card);
+  let groups=null;
+  if(onGroups&&quest?.packId){const q=quest,b=groups=element('button','ranking-groups','🏆');b.type='button';b.setAttribute('aria-label',t('groupRanking.title'));b.title=t('groupRanking.title');b.onclick=()=>onGroups(q,b)}
+  const bare=!card.childNodes.length;
+  if(!bare&&groups)card.append(groups);
+  if(!bare)root.append(card);
   // #851: the private record and the best ranked time are different facts.
   if(Number.isSafeInteger(personalBest)&&mine&&Number.isSafeInteger(mine.score)&&personalBest!==mine.score){
    const compare=element('p','ranking-compare','');compare.dataset.personal=String(personalBest);compare.dataset.ranked=String(mine.score);
    compare.append(element('span','',t('ranking.personalRecord',{time:format(personalBest)})),element('span','',t('ranking.bestRanked',{time:format(mine.score)})));
+   if(bare&&groups){compare.append(groups);groups=null}
    root.append(compare);
   }
+  if(bare&&groups){card.classList.add('ranking-personal-bare');card.append(groups);root.append(card)}
   const verdict=rankingVerdict(data.reason,data.excluded,t);
   if(verdict){const p=element('p','ranking-excluded',verdict);p.dataset.reason=data.reason||'excluded';root.append(p)}
   if(!data.participating)root.append(element('p','ranking-note',data.withdrawn?t('ranking.withdrawing'):t('ranking.account')));

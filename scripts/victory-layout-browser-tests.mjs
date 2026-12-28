@@ -110,6 +110,36 @@ try {
           'Late board (' + delay + ' ms) moved ' + zone + ' ' + JSON.stringify({ width, height, before: before[zone], after: after[zone] }),
         );
     }
+    // A top-three player with an older unranked record: the trophy opening the Adventure
+    // ranking stays a small disc clear of the podium and the two times, and the actions
+    // are whole above the navigation without scrolling from 620 px high, also at 360x737 (Android WebView).
+    for (const [w, h] of [
+      [width, height],
+      [360, 737],
+    ]) {
+      await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: true });
+      for (const personalBest of [33, 40]) {
+        await evaluate(
+          `(async()=>{const {createRankingView}=await import('./src/ui/ranking.js');
+        const top=[1,2,3].map(p=>({place:p,position:p,nickname:'Joueur '+p,score:p*40,mine:p===1}));
+        window.layoutView.clear();window.trophyView?.clear();
+        window.trophyView=createRankingView({client:{flush:async()=>[],takeResult:()=>null,board:async()=>({participating:true,reason:'improved',top,personal:top[0]})},getContext:()=>({owner:'synthetic',client:null}),format:s=>'0:'+s,onGroups:()=>{}});
+        window.trophyView.show({id:'layout',packId:'pack'},null,{personalBest:${personalBest}});window.trophyView.mount()})()`,
+          true,
+        );
+        await until('!!document.querySelector("#skyRevealPodium .ranking-groups")');
+        // The steps rise into place: measure where they rest.
+        await until('document.querySelector("#skyRevealPodium").getAnimations({subtree:true}).every(a=>a.playState==="finished"||a.effect.getTiming().iterations===Infinity)');
+        const trophy = await evaluate(`(()=>{const box=e=>e.getBoundingClientRect(),b=box(document.querySelector('#skyRevealPodium .ranking-groups'));
+          const clear=[...document.querySelectorAll('#skyRevealPodium :is(.ranking-row,.ranking-compare span,.ranking-excluded)')].every(e=>{const r=box(e);return r.right<=b.left+1||r.left>=b.right-1||r.bottom<=b.top+1||r.top>=b.bottom-1});
+          const nav=document.getElementById('v2Nav'),floor=nav&&box(nav).height?box(nav).top:innerHeight;
+          return {disc:b.width===28&&b.height===28,clear,actions:innerHeight<620||box(document.getElementById('skyRevealRetry')).bottom<=floor+1}})()`);
+        assert.deepEqual(trophy, { disc: true, clear: true, actions: true }, JSON.stringify({ w, h, personalBest, trophy }));
+      }
+    }
+    await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 600 });
+    await evaluate(`window.trophyView.clear();window.layoutDelay=0;window.layoutView.show({id:'layout'});window.layoutView.mount()`);
+    await until('document.querySelectorAll("#skyRevealPodium .ranking-row").length===3');
     // Stepped podium 2-1-3, decreasing heights, only the player's step highlighted.
     const podium = await evaluate(
       `(()=>{const step=p=>document.querySelector('#skyRevealPodium .ranking-step-'+p).getBoundingClientRect();const s=[1,2,3].map(step);return {order:s[1].left<s[0].left&&s[0].left<s[2].left,heights:s[0].height>s[1].height&&s[1].height>s[2].height,mine:[...document.querySelectorAll('#skyRevealPodium .ranking-mine')].map(e=>Number(e.dataset.position))}})()`,
