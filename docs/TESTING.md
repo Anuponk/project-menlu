@@ -242,6 +242,8 @@ blocking. This does not retry or ignore a failed test.
 
 Daily release window (#1498): `python3 scripts/o2switch-release-window-tests.py` runs the real window script on disposable repositories with a fake clock (one publication for several merges, frozen candidate, red, pending or unreadable gates, bounded retries, missed window, both clock changes, stop, simulation, watch verdicts). `o2switch-deploy-tests.py` covers the rollback of static files; `cockpit-operations-tests.mjs` and its browser suite cover the cockpit panel. No real server is touched.
 
+Player journey after publication (#1457): `node scripts/release-journey-tests.mjs` starts its own server and Chrome (about 25 s), plays a healthy copy, then simulates a page answering 200 whose game never starts, a device save that fails, an unexpected SHA and a refusal by the hosting filter. `LUMEN_JOURNEY_URL=… node scripts/release-journey.mjs` plays any served copy.
+
 o2switch HTTPS deploy retry (2026-11-14): `python3 scripts/o2switch-https-tests.py` also checks that a TigerProtect refusal exits 75 while every other failure exits 1, that an HTTP 403 or 453 (#1493) on the trigger or the status (curl transport included) exits 75 without leaking the body while the receiver's own 400/401/405/413 stay final, that the PHP receiver never answers 403 (2026-12-19), that `o2switch-publish-attempt.sh` maps only 0/75 to `published`/`blocked`, and that `deploy-o2switch.yml` retries from at most two fresh runner jobs and fails unless one attempt published.
 
 Public-page release packaging: `python3 scripts/o2switch-deploy-tests.py` runs

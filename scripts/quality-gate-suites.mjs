@@ -1,5 +1,6 @@
 export const nodeSuites=[
  'v2-shell-tests.mjs',
+ 'release-journey-tests.mjs',
  'v2-sky-tests.mjs',
  'v2-sky-guide-tests.mjs',
  'chapters-tests.mjs',
