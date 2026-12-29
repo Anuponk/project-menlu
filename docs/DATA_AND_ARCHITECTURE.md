@@ -3206,6 +3206,13 @@ challenges keep their historical per-reset id. The client keeps the
 `not_better` (confirmed, ranked best unchanged), `unknown` otherwise. No SQL
 change and no historical ranking modification.
 
+Since #1545 (migration `20261229120000_virtual_companions_1545.sql`), `ranking_board` returns
+humans only. The thirty virtual companions are computed on read by `lumen_companions`, apart from every
+ranking: no account, attempt, score or player row is written, and nothing about them enters a player's
+save. Stored: `companions` (names), `companion_calibration` (one aggregated line per calibrated grid,
+written only by the operator's `companion_calibrate`) and `companion_control` (stop switch).
+Rules: `docs/VIRTUAL_COMPANIONS_1545.md`.
+
 Since #1389 (migration `20261222150000_ranking_personal_reason_1389.sql`, an
 in-place patch of `ranking_board` and of the quest kind of `competition_ranking`,
 the read used by the V2 result review, applied once, marker `1389-personal-reason`),

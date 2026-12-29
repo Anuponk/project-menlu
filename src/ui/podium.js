@@ -75,7 +75,7 @@ export function createRankRow(doc, row, {value = (r) => r.value, t = (k) => k} =
 
 // #1545: a virtual companion is a time mark in the list: no rank, and its nature is written.
 export function createCompanionRow(doc, row, {value = (r) => r.value, t = (k) => k} = {}) {
-  const li = node(doc, 'li', 'lumen-rank-row is-companion');
+  const li = node(doc, 'li', cls('lumen-rank-row', 'is-companion'));
   const mark = node(doc, 'span', 'lumen-rank', '✧'), name = node(doc, 'span', 'lumen-rank-name', row.nickname);
   mark.setAttribute('aria-hidden', 'true');
   name.append(node(doc, 'small', 'lumen-companion-tag', t('ranking.virtual')));
