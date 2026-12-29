@@ -78,6 +78,10 @@ participants. `rankings-score-concurrency.py` covers concurrent records, badges
 and population changes on two quests of the same adventure. See the
 [score contract](../HIGHSCORE_ROLLOUT.md#classement-général-par-aventure-974).
 
+Reinstalled app #1544: `daily-push-ui-tests.mjs` (Android on / browser denied, late answer, retry,
+request finished once) and `social-push-tests.mjs` (lost friends' registration restored once, never
+after a refusal). Real reception stays a physical recipe (`docs/DAILY_PUSH_1032.md`).
+
 Push rehearsal #1034: `daily-push-ui-tests.mjs` covers private menu discovery,
 pending permission feedback and button recovery after a rejected request.
 Android `tools/packaging.test.mjs` checks the permission activity declaration;

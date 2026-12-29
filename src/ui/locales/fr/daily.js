@@ -48,7 +48,7 @@ export default Object.freeze({
   'daily.pushOpenSettings': "Autoriser les notifications",
   'daily.pushRecheck': "Vérifier à nouveau",
   'daily.pushStillBlocked': "Les notifications sont toujours bloquées sur cet appareil.",
-  'daily.pushRestartPhone': "Android autorise déjà Lumen. Pour terminer, redémarre ton téléphone une fois, puis touche à nouveau « Autoriser les notifications ».",
+  'daily.pushRestartPhone': "Android autorise déjà Lumen, mais Chrome ne l’a pas encore pris en compte. Touche « Réessayer ». Si rien ne change, redémarre ton téléphone une fois.",
   'daily.pushHelpAndroidApp': "Ouvre les Réglages du téléphone › Applications › Lumen › Notifications, puis active-les. Ferme ensuite Lumen et rouvre-le. Astuce : mets Lumen à jour, un seul bouton suffira.",
   'daily.pushHelpAndroidBrowser': "Touche l’icône à gauche de l’adresse › Autorisations › Notifications, puis active-les.",
   'daily.pushHelpIosApp': "Ouvre les Réglages de l’iPhone › Notifications › Lumen, puis active « Autoriser les notifications ».",

@@ -250,6 +250,63 @@ Recette 1.0.9 (Android 13+, piste interne) :
    l'appareil s'inscrit sans redémarrer Chrome ni le téléphone.
 3. Envoyer le test : la notification arrive au nom de Lumen.
 
+## Application réinstallée : Android autorise, Chrome refuse (#1544, 29 décembre 2026)
+
+Constat (Pixel 6, app installée depuis Google Play) : après une réinstallation, Android autorise
+Lumen, l'accord du compte et le rappel sont lus, mais Chrome répond encore `denied`. L'arrêt forcé de
+Chrome n'a pas suffi ; un redémarrage du téléphone, lui, avait suffi avant la réinstallation. Le
+contournement par l'arrêt forcé n'est donc plus proposé.
+
+Chaîne d'autorisation, dans l'ordre, et ce qui peut diverger :
+
+| Couche | Qui répond | Divergence après réinstallation |
+|---|---|---|
+| Interrupteur Android | l'app (`lumen-android-notifications=on/off`) | aucune : `on` |
+| Délégation | Chrome, s'il a relié l'app installée au site | **première divergence possible** |
+| `Notification.permission` | copie locale de Chrome | `denied`, sans interroger Lumen |
+| Service worker, abonnement | Chrome | l'abonnement tombe avec la permission |
+| Appareil enregistré | serveur Lumen | reste enregistré ou expire (404/410) |
+
+Établi par la lecture des sources de Chromium (pas sur l'appareil) :
+
+- sans app reliée au site, `NotificationPermissionUpdater` répond « bloqué » à la demande **sans
+  appeler Lumen** : aucune version de l'app ne peut corriger cette réponse ;
+- `InstalledWebappRegistrar` garde en mémoire les couples « paquet + site » déjà traités ; la
+  désinstallation efface l'enregistrement sans vider cette mémoire. L'app réinstallée peut donc ne pas
+  être reliée tant que le processus de Chrome vit. Défaut comparable signalé à l'éditeur de la
+  bibliothèque : `GoogleChrome/android-browser-helper` #646.
+
+**Non expliqué** : cette mémoire disparaît avec le processus, or l'arrêt forcé n'a pas suffi. Un état
+conservé sur disque (permission propre du site dans Chrome, vérification du lien app-site pas encore
+refaite) reste une hypothèse. La ligne technique ci-dessous sert à trancher au prochain cas.
+
+Ce qui dépendait de Lumen, corrigé (web seulement, aucune nouvelle version Android nécessaire) :
+
+- **Réponse tardive** : la page lisait la permission une seule fois, dès le retour des réglages. Elle
+  attend maintenant jusqu'à 4 s que Chrome ait relu Android, puis écoute le changement de permission.
+- **Demande gardée 15 minutes** : quand Chrome finit par autoriser (retour au premier plan compris),
+  l'inscription demandée par le joueur se termine seule, une fois. Un rappel coupé entre-temps annule.
+- **« Réessayer »** : quand Android est déjà sur « activé », le bouton rouvrait les réglages Android et
+  ramenait au même message. Il interroge désormais Chrome et attend sa réponse. Le redémarrage du
+  téléphone reste indiqué comme dernier recours, car c'est le seul moyen observé.
+- **Ligne technique** après un essai manqué, affichée sur ce téléphone et jamais envoyée : état de
+  chaque couche en oui/non et durée de la réponse de Chrome. Sous 100 ms, Lumen n'a pas été interrogé.
+  Aucun jeton, aucune adresse d'abonnement, aucun compte.
+- **Notifications des amis** : une inscription perdue n'était jamais rétablie, contrairement au rappel.
+  Un téléphone déjà inscrit par son joueur l'est de nouveau, avec le même identifiant, une fois par
+  visite, sans demande de permission. L'accord est relu juste avant ; refusé, coupé ici ou donné
+  seulement depuis un autre appareil, il n'inscrit rien.
+
+Reste à faire sur le Pixel 6 (recette physique, seule preuve de résolution) :
+
+1. Installation neuve depuis Google Play, activer le rappel, fermer Lumen, envoyer **un** test.
+2. Désinstaller, réinstaller, activer ; répéter une deuxième fois. Ne redémarrer ni Chrome ni le
+   téléphone. Si « Réessayer » échoue, relever la ligne « Code ».
+3. Vérifier séparément le rappel et une notification d'ami.
+4. iPhone (app de l'écran d'accueil) et navigateur : aucun conseil Android, aucun changement.
+
+Un téléphone affiché « prêt » ne prouve pas la réception : seul le message reçu, Lumen fermé, compte.
+
 ## Activation suspendue sans fin (#1381, 20 décembre 2026)
 
 Constat dans l'app Android (web 1.11.1+1026), sur l'écran Notifications V2 :

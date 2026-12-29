@@ -658,7 +658,7 @@ test('#1034 blocked: one short sentence and one button; the restart only once An
   for (const [context, android, status, action] of [
     ['android-app', null, 'notif.phoneBlocked', 'daily.pushOpenSettings'],
     ['android-app', 'off', 'notif.phoneBlocked', 'daily.pushOpenSettings'],
-    ['android-app', 'on', 'daily.pushRestartPhone', 'daily.pushOpenSettings'],
+    ['android-app', 'on', 'daily.pushRestartPhone', 'notif.retry'],
     ['android-browser', null, 'notif.phoneBlocked', null],
   ]) {
     // This phone was enrolled, then blocked (reinstallation, Android switch).

@@ -50,7 +50,7 @@ function fixture({permission='default',grant='granted',available=true,supported=
  const client=createSocialPushClient({win,getOwner:()=>owner.id,locale:()=>'fr',timeZone:()=>clock.zone,now:()=>clock.now,
   storage:{getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)},rpc});
  return {client,rpc,calls,names,local,owner,clock,data,categories,prompts:()=>prompts,subscribed:()=>!!sub,
-  setPermission:value=>{permissionState=value}};
+  setPermission:value=>{permissionState=value},loseSubscription(){sub=null},loseDevice(){deviceRegistered=false}};
 }
 function screen(f){
  const elements=new Map();
@@ -584,4 +584,40 @@ test('wiring of the private commissioning: switch untouched, capability granted 
  // The token is drawn in the database and never written in the repository.
  assert.match(code,/vault\.create_secret\(\s*replace\(gen_random_uuid\(\)::text\|\|gen_random_uuid\(\)::text,'-',''\)/);
  assert.match(code,/grant execute on function public\.lumen_social_push_job_v1\(text\) to service_role;/);
+});
+
+// #1544: the application reinstalled, or its permission withdrawn then given back.
+const enables=f=>f.calls.filter(c=>c.p_action==='enable').length;
+const settled=async()=>{for(let i=0;i<20;i++)await new Promise(resolve=>setTimeout(resolve,0))};
+test('#1544 a phone enrolled earlier is registered again once, without a permission request',async()=>{
+ for(const lose of ['loseSubscription','loseDevice']){
+  const f=fixture(),{settings}=screen(f);
+  settings.accountOpened();await settled();
+  await settings.toggle('friend_challenge',true);
+  assert.equal(enables(f),1);const prompts=f.prompts();
+  f[lose]();
+  await f.client.read({fresh:true});
+  settings.accountOpened();await settled();
+  assert.equal(enables(f),2,lose);
+  assert.equal(f.subscribed(),true);assert.equal(f.prompts(),prompts);
+  assert.equal(f.calls.filter(c=>c.p_action==='enable').at(-1).p_device_id,DEVICE,'same device, no duplicate');
+  f[lose]();await f.client.read({fresh:true});
+  settings.accountOpened();await settled();
+  assert.equal(enables(f),2,'once per visit: no loop');
+ }
+});
+test('#1544 nothing is registered again without permission, without accord, or on a phone never enrolled',async()=>{
+ const refused=fixture(),a=screen(refused).settings;
+ a.accountOpened();await settled();await a.toggle('friend_challenge',true);
+ refused.loseSubscription();refused.setPermission('denied');
+ a.accountOpened();a.refreshDevice();await settled();
+ assert.equal(enables(refused),1);
+ const ended=fixture(),b=screen(ended).settings;
+ b.accountOpened();await settled();await b.toggle('friend_challenge',true);await b.toggle('friend_challenge',false);
+ ended.categories.friend_challenge=true; // accepted again, from another phone
+ await ended.client.read({fresh:true});b.accountOpened();b.refreshDevice();await settled();
+ assert.equal(enables(ended),1,'ended here: this phone waits for its own tap');
+ const other=fixture({permission:'granted',consented:true}),c=screen(other).settings;
+ c.accountOpened();c.refreshDevice();await settled();
+ assert.equal(enables(other),0,'an accord given elsewhere never enrols this phone');
 });
