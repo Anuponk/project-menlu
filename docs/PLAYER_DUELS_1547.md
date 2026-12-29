@@ -44,10 +44,10 @@ Fermer ce message sans réessayer laisse le duel « commencé » ; il se reprend
 l'accord du propriétaire, et vérifiée en lecture** : 14 fonctions identiques à celles testées, tables
 fermées à la lecture directe, rien d'ouvert aux visiteurs. Les écrans arrivent avec la publication web.
 
-**Correctif requis** : `20261229140000_companions_duels_erasure.sql`, **pas encore appliquée**. Les migrations
-de #1545 et #1547 ont créé sept tables sans les déclarer à l'effacement. Depuis, la suppression de compte
-et l'export sont refusés en production (`LUMEN_ERASURE_SCHEMA_REVIEW_REQUIRED`), sans rien effacer. Le
-contrôle `erasure-coverage.sql`, dernier de la chaîne SQL, empêche désormais cet oubli.
+**Correctif appliqué** : `20261229140000_companions_duels_erasure.sql`, le 29/12/2026 vers 10:55, avec l'accord
+du propriétaire. Les migrations de #1545 et #1547 avaient créé sept tables sans les déclarer à l'effacement :
+la suppression de compte et l'export étaient refusés depuis environ 9 h, sans rien effacer. Le contrôle
+`erasure-coverage.sql`, dernier de la chaîne SQL, empêche désormais cet oubli.
 
 Les podiums des pop-ups (récapitulatifs du matin et de clôture) restent en lecture seule : une croix et
 une action, comme avant.

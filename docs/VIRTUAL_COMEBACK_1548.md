@@ -43,7 +43,7 @@ n'est pas attribué au message. « Envoyé » veut dire accepté par le fourniss
 
 ## Mise en service, dans l'ordre
 
-1. Appliquer la migration de correction `20261229140000`, puis `20261229150000`.
+1. Appliquer `20261229150000` (`20261229140000`, requise avant, l'est depuis le 29/12).
 2. Publier le web, puis déployer `lumen-social-result-push`.
 3. Accès privé d'un compte de test : capacités `social_push_preview` et `virtual_comeback_preview`.
 4. Recette sur Android et iPhone (app installée, fermée).
