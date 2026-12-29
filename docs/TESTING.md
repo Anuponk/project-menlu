@@ -244,6 +244,8 @@ Daily release window (#1498): `python3 scripts/o2switch-release-window-tests.py`
 
 Player journey after publication (#1457): `node scripts/release-journey-tests.mjs` starts its own server and Chrome (about 25 s), plays a healthy copy, then simulates a page answering 200 whose game never starts, a device save that fails, an unexpected SHA and a refusal by the hosting filter. `LUMEN_JOURNEY_URL=… node scripts/release-journey.mjs` plays any served copy.
 
+Rollback compatibility (#1462): `python3 scripts/o2switch-deploy-tests.py`. A new migration must be added to `scripts/release-compatibility.json`.
+
 Emergency pauses (#1458): `node scripts/module-pauses-tests.mjs` (each module paused and resumed, unreadable configuration, calls always let through), `scripts/fixtures/module-pauses-1458.sql` (ledger-sql, migration replayed twice).
 
 Health of the last version (#1459, #1460): `scripts/fixtures/release-health-1459.sql` in `health-cockpit.yml`, `node scripts/cockpit-operations-tests.mjs`, `python3 -B scripts/lumen_activity_mail_tests.py`.
@@ -819,6 +821,7 @@ stars are lit; that path is the existing one and is not re-measured per figure.
 
 ## Cards, finale, quest rewards and guest dismissal (#475/#315/#504/#356)
 
+- `sky-navigation-browser-tests.mjs` runs everything alone; in the gate, `LUMEN_SKY_PART` gives one screen and one scene to each of three suites (`-390-`, `-1440-`), one per shard (`shard` in `quality-gate-browser-suites.mjs`).
 - `sky-navigation-browser-tests.mjs` measures actual text ranges inside every
   card, including 320x568 and enlarged 14/16px labels at 360/390px. It also checks
   actual surplus counts in overview/detail, no crowns and a new light in victory reveal.

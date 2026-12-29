@@ -80,10 +80,21 @@ async function reseed(progress){
  await navigateAndWait({send,evaluate},'Page.reload',{ignoreCache:true});await ready();await acknowledgeLearningMilestones(evaluate);
 }
 
+// Seventeen minutes in one piece on a CI runner, mostly the three scenes: the gate runs one
+// screen and one scene per suite (three suites, three shards). Without LUMEN_SKY_PART everything runs, as before.
+export const SKY_PARTS={
+ 360:{viewports:[{width:360,height:640,mobile:true}],scene:'celestial'},
+ 390:{viewports:[{width:390,height:844,mobile:true}],scene:'issueRegressions'},
+ 1440:{viewports:[{width:1440,height:900,mobile:false}],scene:'astronomy'},
+};
+const wanted=process.env.LUMEN_SKY_PART;
+const parts=wanted?[SKY_PARTS[wanted]]:Object.values(SKY_PARTS);
+assert.ok(parts.every(Boolean),'Unknown LUMEN_SKY_PART: '+wanted);
+const viewports=parts.flatMap(part=>part.viewports),scenes=new Set(parts.map(part=>part.scene));
 const results=[];
 try{
  await send('Page.enable');await send('Runtime.enable');
- for(const viewport of [{width:360,height:640,mobile:true},{width:390,height:844,mobile:true},{width:1440,height:900,mobile:false}]){
+ for(const viewport of viewports){
   // #1255: one screen on every device.
   const overviewMode='compact',detailMode='compact';
   await send('Emulation.setDeviceMetricsOverride',{...viewport,deviceScaleFactor:1});
@@ -301,8 +312,8 @@ try{
   await navigateAndWait({send,evaluate},'Page.reload',{ignoreCache:true});await ready();assert.equal((await snapshot()).levelIndex,CONTENT_PACKS[0].questCount-1);assert.deepEqual((await snapshot()).progress,won.progress);
   results.push({viewport,facts:true,filters:true,lockedAdventure:true,replay:true,accessPreserved:true,browsingIsolated:true,completion:true});
  }
- const astronomy=await verifyAstronomicalRendering({send,evaluate},url);
- const issueRegressions=await verifySkyIssueRegressions({send,evaluate},url);
- const celestial=await verifyCelestialUX({send,evaluate},url);
+ const astronomy=scenes.has('astronomy')?await verifyAstronomicalRendering({send,evaluate},url):null;
+ const issueRegressions=scenes.has('issueRegressions')?await verifySkyIssueRegressions({send,evaluate},url):null;
+ const celestial=scenes.has('celestial')?await verifyCelestialUX({send,evaluate},url):null;
  assert.deepEqual(errors,[]);const report={results,astronomy,issueRegressions,celestial,uncaughtErrors:errors};if(process.argv[2])fs.writeFileSync(process.argv[2],JSON.stringify(report,null,2));console.log(JSON.stringify(report));
 }finally{await closeBrowser(send)}

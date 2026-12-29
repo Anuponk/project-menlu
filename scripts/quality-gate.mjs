@@ -102,11 +102,11 @@ async function startChrome(port){
  }
  throw Error(lastError);
 }
-async function runBrowser(script,output,port){
+async function runBrowser(script,output,port,suiteEnv){
  const chrome=await startChrome(port);
  try{
   await run(process.execPath,[path.join("scripts",script),path.join(validationDir,output)],{
-   env:{...process.env,LUMEN_TEST_URL:"http://127.0.0.1:"+(process.env.LUMEN_TEST_PORT||8000)+"/",LUMEN_CDP_URL:"http://127.0.0.1:"+port},
+   env:{...process.env,...suiteEnv,LUMEN_TEST_URL:"http://127.0.0.1:"+(process.env.LUMEN_TEST_PORT||8000)+"/",LUMEN_CDP_URL:"http://127.0.0.1:"+port},
    label:script
   });
  }finally{await chrome.cleanup();const index=started.indexOf(chrome.cleanup);if(index>=0)started.splice(index,1)}
@@ -125,7 +125,7 @@ try{
  if(plan.phase!=='browser')for(const suite of selectNodeSuites(plan.scope))await run(process.execPath,[path.join('scripts',suite)],{label:suite});
  if(plan.phase!=='node'){
   await startServer();
-  await runPool(plan.suites.map(({script,output,port})=>()=>runBrowser(script,output,port)),workers);
+  await runPool(plan.suites.map(({script,output,port,env})=>()=>runBrowser(script,output,port,env)),workers);
  }
 }catch(error){failed=error;console.error("\nQUALITY GATE FAILED:",error.message)}
 finally{

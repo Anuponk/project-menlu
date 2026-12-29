@@ -85,8 +85,36 @@ bash ~/lumen-staging/scripts/o2switch-cron-publish.sh --rollback <SHA de 40 cara
 ```
 
 Le retour arrière ne touche que les fichiers du site, avec la même sauvegarde et les mêmes
-vérifications. Ni Supabase, ni les données des joueurs. Il suppose que la version remise reste
-compatible avec la base : voir §6.
+vérifications. Ni Supabase, ni les données des joueurs.
+
+**Compatibilité vérifiée avant tout changement (#1462).** `scripts/release-rollback-check.py` lit
+l'historique et `scripts/release-compatibility.json` :
+
+| Verdict | Cas | Suite |
+|---|---|---|
+| compatible | toutes les migrations ajoutées depuis sont classées sans effet sur un ancien client | le retour se fait |
+| non prouvé | migration non classée, version antérieure à la première vérifiée, SHA illisible | refusé ; l'opérateur peut décider en écrivant son motif : `LUMEN_ROLLBACK_ACCEPTED="motif" bash … --rollback <SHA>` |
+| rupture connue | migration ou format de sauvegarde local que l'ancienne version ne lit pas (#1279) | toujours refusé : corriger en avançant |
+
+Un refus laisse le site inchangé et la publication quotidienne arrêtée. Toute nouvelle migration doit
+être classée dans ce fichier, sinon le contrôle de la PR échoue.
+
+**Marche à suivre.** 1. Le parcours joueur (§2) ou une alerte nomme la version cassée. 2. Vérifier que la
+panne vient bien de la version : si la version précédente échoue aussi, ou si l'hébergeur ou Supabase
+est en panne, ne pas revenir en arrière. 3. Lancer le retour. 4. Relancer **Player journey after
+publication** et attendre « played » avec l'ancien SHA. 5. Corriger, publier, puis retirer
+`release-stop`.
+
+Les jeux ouverts suivent la version publiée, même plus ancienne : ils comparent le SHA, pas l'âge, et ne
+rechargent jamais une partie en cours (§6).
+
+**Le retour n'est pas automatique, exprès.** Rien ne distingue à coup sûr une version cassée d'une panne
+d'hébergement, et une restauration à tort coûterait plus que quelques minutes. Aucune restauration SQL
+n'est jamais lancée.
+
+**Essai isolé du 29/12/2026** (publicateur réel, dépôt et site jetables, contrôles GitHub simulés) :
+version saine jouée, version cassée publiée puis reconnue à l'étape « démarrage », retour en 1,8 s, partie
+rejouée avec l'ancien SHA, 14,2 s en tout. Durée sur o2switch : non mesurée.
 
 ## 5. Activation (accord du propriétaire)
 

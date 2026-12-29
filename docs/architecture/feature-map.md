@@ -400,6 +400,8 @@ Daily release window (#1498, [contract](../DAILY_RELEASE_1498.md)): `scripts/o2s
 
 Player journey after publication (#1457, [contract](../DAILY_RELEASE_1498.md)): `scripts/release-journey.mjs` plays the served version in a throwaway mobile browser that can only read the site; `release-journey.yml` runs it after a publication and once a day.
 
+Rollback control (#1462, [contract](../DAILY_RELEASE_1498.md)): `scripts/release-rollback-check.py` and `scripts/release-compatibility.json`, called by `o2switch-cron-publish.sh --rollback` before any change.
+
 Emergency pauses (#1458, [contract](../MODULE_PAUSES_1458.md)): `src/persistence/module-pauses.js` answers the calls of a paused module without network (both Supabase clients of `game-screen.js` are guarded); `src/admin/operations.js` shows and commands them; migration `20261229090000_module_pauses_1458.sql`.
 
 Health of the last version (#1459, #1460, [contract](../OBSERVABILITY_946.md)): `lumen_ops.release_health()` and the `release` incident (migration `20261229100000_release_health_1459.sql`), panel in `src/admin/operations.js`, mail in `scripts/lumen_activity_mail.py`.
