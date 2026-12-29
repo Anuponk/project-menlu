@@ -21,6 +21,7 @@ async function keys(){
 
 type Reading={day:string;minutes:number;runs:number;jobs:number};
 type Build={sha:string;run_id:number;status:string;checks:number;failed:number};
+type Backup={run_id:number;finished_at:string;archive:boolean;restore:boolean};
 const rpc=(name:string,body:unknown)=>fetch(endpoint+'/rest/v1/rpc/'+name,{
  method:'POST',headers:{apikey:serviceKey??'',Authorization:'Bearer '+serviceKey,'Content-Type':'application/json'},
  body:JSON.stringify(body),signal:AbortSignal.timeout(5000)
@@ -42,6 +43,13 @@ Deno.serve(cockpitReadingsHandler({
   const response=await rpc('lumen_cockpit_store_main_build_v1',
    {p_sha:build.sha,p_run_id:build.run_id,p_status:build.status,p_checks:build.checks,p_failed:build.failed});
   if(!response.ok)throw new Error('cockpit_build_rpc');
+  return await response.json()!==false;
+ },
+ // #1459: one finished run of the weekly backup. False when it was already known.
+ storeBackup:async(backup:Backup)=>{
+  const response=await rpc('lumen_cockpit_store_backup_check_v1',
+   {p_run_id:backup.run_id,p_finished_at:backup.finished_at,p_archive:backup.archive,p_restore:backup.restore});
+  if(!response.ok)throw new Error('cockpit_backup_rpc');
   return await response.json()!==false;
  }
 }));

@@ -42,6 +42,10 @@ tar -xf lumen-backup.tar          # lumen.dump, auth.dump, manifest.txt, trigger
 4. **Contrôles**. Comparer les décomptes avec `manifest.txt` à l'aide de la requête `counts_sql` de `scripts/lumen-backup.sh`. Vérifier ensuite un compte de test, ses achats et sa progression.
 5. **Ce que l'export ne couvre pas**. Les secrets Vault, les tâches pg_cron, les Edge Functions et les fichiers Storage n'en font pas partie. Les recréer d'après [RELEASE](RELEASE.md) et [OBSERVABILITY_946](OBSERVABILITY_946.md).
 
+## Dates visibles dans le cockpit (#1459)
+
+Le cockpit affiche la date de la dernière archive et de la dernière restauration vérifiée. Ce workflow n'écrit rien : c'est `cockpit-readings.yml` qui lit son résultat une fois par jour. Les noms des étapes « Record the encrypted archive » et « Restore check in disposable PostgreSQL 17 » servent de preuve ; les renommer oblige à changer `scripts/cockpit-readings-send.mjs`. Détail et activation : [observabilité](OBSERVABILITY_946.md#dates-de-sauvegarde-et-de-restauration-vérifiée-1459).
+
 ## Tests
 
 `.github/workflows/lumen-backup-script.yml` exécute le script sur une base synthétique (`scripts/fixtures/backup-source.sql`), sans secret ni accès à la production. Il vérifie :

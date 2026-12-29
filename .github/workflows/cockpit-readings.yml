@@ -3,6 +3,7 @@ name: Cockpit readings
 # No repository secret is used. The run proves who it is with its OIDC token, which the
 # receiving function verifies; only this file, on main, is accepted there.
 # Once a day: the job duration of yesterday and the build proof of main.
+# Once a day too (#1459): the result of the last weekly backups (archive, restore check).
 # At the end of each publication: the build proof only.
 on:
   schedule:
@@ -38,6 +39,20 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: node scripts/cockpit-readings-send.mjs
+
+  backup-checks:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'workflow_run'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Read the last weekly backups and send their result to the cockpit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/cockpit-readings-send.mjs --backup
 
   main-build-proof:
     if: github.ref == 'refs/heads/main'

@@ -40,6 +40,10 @@
     "20261229160000_restoration_episodes_1550.sql": {
       "older_client": "works",
       "why": "Supervision seulement, aucun appel du jeu. L'ancien serveur de courriels ne connaît pas l'alerte « restoration » : publier d'abord."
+    },
+    "20261229170000_backup_checks_1459.sql": {
+      "older_client": "works",
+      "why": "Une table et trois fonctions de supervision, aucun appel du jeu. Un cockpit plus ancien ne lit pas ces dates ; un cockpit plus récent sans la migration dit « source indisponible »."
     }
   }
 }
