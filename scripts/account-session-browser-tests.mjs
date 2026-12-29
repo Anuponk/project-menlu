@@ -179,7 +179,10 @@ async function verifyIsolatedRecovery(){
  assert.equal(await evaluate(`JSON.parse(localStorage.getItem('lumenCloudDiagnosticsV1')||'[]').some(e=>e.event==='hydration_reconciliation'&&e.reason==='legacy_command_required')`),true);
  const recorded=JSON.parse(await evaluate(`localStorage.getItem('lumenCloudDiagnosticsV1')`));
  // #1476: sometimes without its field in CI, cause unknown. The whole sequence is told next time.
- if(!recorded.find(e=>e.event==='hydration_reconciliation'&&e.reason==='legacy_command_required').fields?.length)console.log('diagnostics:',JSON.stringify(recorded.map(({event,reason,fields,stage,result})=>({event,reason,fields,stage,result}))));
+ // #1541: the field names come from the two profiles compared at that moment. With the sequence, the next
+ // failure also tells which fields differ between this device and the simulated server (names only).
+ if(!recorded.find(e=>e.event==='hydration_reconciliation'&&e.reason==='legacy_command_required').fields?.length)console.log('diagnostics:',JSON.stringify(recorded.map(({event,reason,fields,stage,result,at})=>({event,reason,fields,stage,result,at}))),
+  'differences:',await evaluate(`(()=>{const local=JSON.parse(localStorage.getItem('lumenProgressV1')||'{}'),server=window.__fixtureProfile||{};return JSON.stringify({differ:[...new Set([...Object.keys(local),...Object.keys(server)])].filter(key=>JSON.stringify(local[key])!==JSON.stringify(server[key])),snapshots:window.__fixtureSnapshotWrites,loads:sessionStorage.getItem('fixtureIsolatedLoads'),owner:localStorage.getItem('lumenCloudOwnerId')})})()`));
  assert.deepEqual(recorded.find(e=>e.event==='hydration_reconciliation'&&e.reason==='legacy_command_required').fields,['solved'],'Mobile diagnostic identifies the protected difference without including progress values');
  await evaluate(`(async()=>{
   const {createDurableCanonicalVictoryOutbox}=await import('/src/persistence/durable-canonical-outbox.js');
