@@ -32,8 +32,8 @@ try{
  const before=await state();
  await evaluate('document.querySelector(".intro-play").click()');
  assert.equal(await visible(),false);assert.equal(await state(),before,'Direct entry preserves actual board/profile/attempt bytes');
- assert.equal(await evaluate('document.getElementById("board").dataset.learningStage'),'intro','SEE/UNDERSTAND remains');
- assert.equal(await evaluate('document.activeElement.id'),'learningCoachNext');
+ assert.equal(await evaluate('document.getElementById("board").dataset.learningStage'),'place','The first Guardian comes at once (#1317)');
+ assert.equal(await evaluate('document.activeElement.id'),'learningSkip');
  results.push('fresh welcome → direct real learning board; unchanged gameplay');
  await navigateAndWait({send,evaluate},'Page.reload');assert.equal(await visible(),false);results.push('reload does not repeat');
 

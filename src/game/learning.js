@@ -79,12 +79,3 @@ export function dragLearningStep(puzzle, state) {
   };
   return { phase: 'complete', cells: [], number: 1 };
 }
-
-// #862: the territory numbers are a teaching aid of the quest-1 introduction.
-// They appear only while that introduction is really on screen: an intro step
-// of an active scripted lesson. A skipped tutorial (persisted flag) is not an
-// active lesson, even though the in-memory intro cursor resets on reload; an
-// explicit tutorial replay is. Gameplay, regions and constraints are unaffected.
-export function territoryNumbersVisible({ introActive = false, scriptedActive = false } = {}) {
-  return introActive === true && scriptedActive === true;
-}

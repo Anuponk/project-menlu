@@ -79,7 +79,7 @@ import {masteryAttemptSummary,masteryAttemptLine,masteryAttemptNote,masteryCondi
 import {streakVisual,lostStreak} from "../campaign/streak-visual.js";
 import {DAILY_LIGHT_STREAK_ENABLED} from "../campaign/feature-flags.js";
 import {createV2Shell,setupV2MySpace,isV2Visible,isV2StableReveal} from "./v2-shell.js";
-import {learningStep, dragLearningStep, learningAllows, territoryNumbersVisible} from "../game/learning.js";
+import {learningStep, dragLearningStep, learningAllows} from "../game/learning.js";
 import {createAnalytics,attemptAnalyticsProperties} from "../analytics/events.js";
 import {setupCredits} from "./credits.js";
 import {createHintTestSuite} from "../testing/hint-tests.js";
@@ -200,7 +200,7 @@ import {ACCOUNT_LOCALE_FIELD,createTranslator} from './i18n.js';
 import {guidedConflictCopy} from './guided-conflict-copy.js';
 import {adventureDisplayName} from './adventure-copy.js';
 import {constellationDisplayName} from '../campaign/constellation-facts.js';
-import {learningCopy,learningIntro,lessonText} from './learning-copy.js';
+import {learningCopy,lessonText} from './learning-copy.js';
 import {createPackedStorage} from '../persistence/packed-storage.js';
 // #1279: every read and write of this module goes through the packed storage, which
 // returns the exact original text and packs only values too large for the browser.
@@ -1470,7 +1470,6 @@ function skipFirstGridGuidance(){
  skipFirstGridTutorial=true;
  try{localStorage.setItem(qaKey('lumenSkipFirstGridTutorial'),'1')}catch(_){}
  learningTip=null;
- learningIntroStep=LEARNING_INTRO.length;
  updateScriptedLearning();
  configureLearningMode();
  render();
@@ -2589,7 +2588,6 @@ function refreshLocalePresentation(){
   dailyPushSettings?.refreshDevice();
   translateGameCopy();
   renderAuthUserCopy();renderMobileAuthCopy();betaFeedback?.refresh();
-  LEARNING_INTRO=learningIntro(t);
   updateHintButton();updateVerifyButton();
   if(!document.getElementById("hintCard")?.hidden)renderCurrentHint?.();
   if(!document.getElementById("guidedCard").hidden)renderGuidedConflictCopy();
@@ -2605,8 +2603,6 @@ function refreshLocalePresentation(){
   if(document.getElementById('successOverlay').classList.contains('show')&&!document.getElementById('successAchievement').hidden)renderSuccessAchievement();
   updateAttemptUI();updateLiveReward();renderDailyBanner();
   if(verifyPending)document.getElementById("verifyCopy").textContent=verificationErrorCopy(verifyPending);
-  for(const label of board.querySelectorAll(".learning-territory-number"))
-   label.setAttribute("aria-label",t("board.territory",{number:Number(label.textContent)}));
   if(!document.getElementById("scriptedLearn").hidden){
    coachLayout=null;
    renderLearningCopy(scriptedLearningActive()?currentLearningStep():null);
@@ -4603,8 +4599,7 @@ function fixVerificationErrors(){
  hist.push(state.map(x=>x.slice()));verifyPending.forEach(e=>state[e.r][e.c]=0);verifyPending=null;
  document.getElementById("verifyCard").hidden=true;document.getElementById("verify").focus({preventScroll:true});board.removeAttribute("aria-disabled");msg.textContent=t("board.checkCleared");render();
 }
-let learningStage="place",learningTip=null,learningTipSeen=new Set(),learningIntroStep=0;
-let LEARNING_INTRO=learningIntro(t);
+let learningStage="place",learningTip=null,learningTipSeen=new Set();
 const onboardingPreferences=createOnboardingPreferences({storage:localStorage,getOwner:()=>lumenUser?.id,prefix:qaKey('lumenOnboardingV1')});
 let onboardingPreferenceOwner=null;
 function refreshOnboardingPreferenceOwner(){
@@ -4648,24 +4643,16 @@ function maybeShowContextualLesson(){
 // so neither the clock tick nor a move reads the whole catalogue. Rewards have their own path.
 function activePerformanceEligibility(){return performanceEligibility(activeQuestOrdinal()-1)}
 function learningQuestActive(){return (questLearningRules(activeQuestOrdinal()).scripted||learningReplayActive()&&activeQuestOrdinal()===2)&&!socialChallenge&&(!replayMode||learningReplayActive())}
-// #862: computed once per render; hidden after the tutorial was skipped or done.
-function territoryNumbersShown(){
- return territoryNumbersVisible({introActive:learningIntroActive(),scriptedActive:scriptedLearningActive()});
-}
-function learningIntroActive(){return activeQuestOrdinal()===1&&learningQuestActive()&&state&&state.flat().every(v=>v===0)&&learningIntroStep<LEARNING_INTRO.length}
-function currentLearningStep(){if(learningIntroActive())return {phase:"intro",introStep:learningIntroStep,cells:[],number:0};return activeQuestOrdinal()===2?dragLearningStep(puz,state):learningStep(puz,state)}
-function scriptedLearningActive(){return !(skipFirstGridTutorial&&!learningReplayActive())&&learningQuestActive()&&!!state&&currentLearningStep().phase!=="complete"}
+// #1317: the whole tutorial quest, until the player skips it.
+function tutorialQuestActive(){return learningQuestActive()&&!(skipFirstGridTutorial&&!learningReplayActive())}
+function currentLearningStep(){return activeQuestOrdinal()===2?dragLearningStep(puz,state):learningStep(puz,state)}
+function scriptedLearningActive(){return tutorialQuestActive()&&!!state&&currentLearningStep().phase!=="complete"}
 function learningMarkAllowed(r,c){const step=currentLearningStep();return step.phase!=="place"&&learningAllows(step,r,c)}
 function scriptedAllowsGuardian(r,c){const step=currentLearningStep();return step.phase==="place"&&learningAllows(step,r,c)}
 function learningDragAllowed(){if(autoMarkingLessonRequired()&&document.getElementById('autoCross').checked)return false;return !scriptedLearningActive()||["reuse","drag","practice"].includes(currentLearningStep().phase)}
-function advanceLearningIntro(){
- if(!learningIntroActive())return;
- learningIntroStep++;
- render();
-}
 // #687: on phones the learning coach sits above the board, never over it.
 // #690: one reserve for the whole lesson (its longest step), so the board keeps
-// the same size on every "Suivant". The board only shrinks by what the reserve
+// the same size on every step. The board only shrinks by what the reserve
 // pushes past the screen bottom: unused space below the actions is used first.
 const COACH_MIN_BOARD=180,COACH_GAP=8;
 let coachLayout=null;
@@ -4676,22 +4663,22 @@ function clearCoachAboveBoard(){
 function coachBoardSize(natural,overflow){return Math.floor(Math.min(natural,Math.max(COACH_MIN_BOARD,natural-Math.max(0,overflow))))}
 function coachLessonTexts(){
  const coarse=typeof matchMedia==="function"&&matchMedia("(pointer:coarse)").matches;
- if(activeQuestOrdinal()===2)return [[0],[1]].flatMap(v=>[learningCopy({dragLesson:true,phase:"place"},[v],coarse,t),learningCopy({dragLesson:true,phase:"drag"},[v],coarse,t)]).map(t=>({...t,next:false}));
- const texts=LEARNING_INTRO.map(t=>({...t,next:true}));
- for(const number of [1,2,3,4])for(const v of [0,1])texts.push({...learningCopy({phase:"place",number,target:[0,0]},[[v]],coarse,t),next:false});
- for(const phase of ["row","column","neighbors","territory","reuse","drag","practice"])texts.push({...learningCopy({phase},[[0]],coarse,t),next:false});
- for(const group of ["row","column","neighbors","territory"])texts.push({...learningCopy({phase:"reuse",group},[[0]],coarse,t),next:false});
+ if(activeQuestOrdinal()===2)return [[0],[1]].flatMap(v=>[learningCopy({dragLesson:true,phase:"place"},[v],coarse,t),learningCopy({dragLesson:true,phase:"drag"},[v],coarse,t)]);
+ const texts=[];
+ for(const number of [1,2,3,4])for(const v of [0,1])texts.push(learningCopy({phase:"place",number,target:[0,0]},[[v]],coarse,t));
+ for(const phase of ["row","column","neighbors","territory","reuse","drag","practice"])texts.push(learningCopy({phase},[[0]],coarse,t));
+ for(const group of ["row","column","neighbors","territory"])texts.push(learningCopy({phase:"reuse",group},[[0]],coarse,t));
  return texts;
 }
 function measureCoachReserve(card){
- const title=document.getElementById("scriptedLearnTitle"),copy=document.getElementById("scriptedLearnCopy"),next=document.getElementById("learningCoachNext");
- const saved=[title.textContent,copy.textContent,next.hidden,next.textContent];
+ const title=document.getElementById("scriptedLearnTitle"),copy=document.getElementById("scriptedLearnCopy");
+ const saved=[title.textContent,copy.textContent];
  let reserve=Math.ceil(card.getBoundingClientRect().height);
  for(const text of coachLessonTexts()){
-  title.textContent=text.title;copy.textContent=text.copy;next.hidden=!text.next;next.textContent=t('learning.play');
+  title.textContent=text.title;copy.textContent=text.copy;
   reserve=Math.max(reserve,Math.ceil(card.getBoundingClientRect().height));
  }
- [title.textContent,copy.textContent,next.hidden,next.textContent]=saved;
+ [title.textContent,copy.textContent]=saved;
  return reserve;
 }
 // Content coordinates: short screens may scroll the header out of view (and
@@ -4734,7 +4721,7 @@ function positionLearningCoach(){
 window.addEventListener("resize",()=>requestAnimationFrame(positionLearningCoach));
 // #690: controls around the board can appear after placement (attempt controls
 // and progress once the timer starts). Re-fit the phone coach layout then; the
-// lesson steps themselves never change these sizes, so "Suivant" stays stable.
+// lesson steps themselves never change these sizes.
 if(typeof ResizeObserver==="function"){
  const coachSurroundings=new ResizeObserver(()=>{if(document.getElementById("learningBoardWrap")?.classList.contains("coach-above"))requestAnimationFrame(positionLearningCoach)});
  for(const element of [document.querySelector(".app"),...(document.querySelector(".game-core")?.children??[])])if(element&&element.id!=="learningBoardWrap")coachSurroundings.observe(element);
@@ -4794,7 +4781,6 @@ function updateScriptedLearning(){
  board.classList.remove("scripted-board");board.classList.toggle("learning-guided",guided);
  board.querySelectorAll(".cell").forEach(cell=>{
   cell.classList.remove("scripted-focus","scripted-territory","scripted-dim","learning-source","learning-zone");
-  cell.classList.toggle("learning-intro-cell",guided&&step?.phase==="intro");
   const r=Number(cell.dataset.row),c=Number(cell.dataset.col),allowed=guided&&learningAllows(step,r,c);
   cell.classList.toggle("coach-dim",guided&&!allowed&&(step.territory===undefined||puz.reg[r][c]!==step.territory));
   cell.classList.toggle("coach-zone",guided&&(allowed||(step.territory!==undefined&&puz.reg[r][c]===step.territory)));
@@ -4804,10 +4790,7 @@ function updateScriptedLearning(){
  wrap.classList.remove("is-learning");
  const blocked=celebrated||!!guidedPending||!!verifyPending;
  card.hidden=blocked||(!guided&&!learningTip);
- card.classList.toggle("learning-intro-panel",guided&&step?.phase==="intro");
  document.getElementById("learningCoachDismiss").hidden=guided||autoMarkingLessonRequired();
- const next=document.getElementById("learningCoachNext");
- if(next)next.hidden=!(guided&&step?.phase==="intro");
  if(skip)skip.hidden=!((activeQuestOrdinal()===1&&!skipFirstGridTutorial&&!socialChallenge)||(learningReplayActive()&&tutorialCompletedProof()));
  if(activeQuestOrdinal()<=QUEST_MILESTONES.skyTourAfter&&!socialChallenge)for(const id of ["undo","hint","verify"])document.getElementById(id).disabled=guided;
 
@@ -4816,10 +4799,9 @@ function updateScriptedLearning(){
 }
 function renderLearningCopy(step){
  document.getElementById("learningCoachDismiss").setAttribute("aria-label",t('learning.dismiss'));
- const next=document.getElementById("learningCoachNext"),skip=document.getElementById("learningSkip");
- if(next)next.textContent=step?.introStep===LEARNING_INTRO.length-1?t('learning.play'):t('learning.next');
+ const skip=document.getElementById("learningSkip");
  if(skip)skip.textContent=activeQuestOrdinal()===1&&!skipFirstGridTutorial?t('learning.skip'):t('learning.exit');
- const text=step?.phase==="intro"?LEARNING_INTRO[step.introStep]:step?learningCopy(step,state,matchMedia("(pointer:coarse)").matches,t):lessonText(t,learningTip);
+ const text=step?learningCopy(step,state,matchMedia("(pointer:coarse)").matches,t):lessonText(t,learningTip);
  document.getElementById("scriptedLearnTitle").textContent=text.title;
  document.getElementById("scriptedLearnCopy").textContent=text.copy;
  requestAnimationFrame(positionLearningCoach);
@@ -4833,7 +4815,7 @@ function handleLearningTap(event){
  if(document.querySelector('#mapModal:not([hidden]),#rulesModal:not([hidden]),#feedbackModal:not([hidden]),#tutorialOverlay:not([hidden]),#badgeRulesModal:not([hidden])'))return;
  // Learning restrictions apply to gameplay, never to account dialogs or other controls
  // (#711: the full-screen signed-out and account-switch layers sit above the board).
- if(target.closest("#installOptin,#accountOptin,#signedOutScreen,#accountSwitchHold,#authLinkResult,#passwordRecovery,#pwaWelcome,#mandatoryNickname,#erasedAccountNotice,#mobileAuthPopover,#mobileAccount,#lumenShareDialog,#skyRevealShareResult,#dailyIntro,#dailyResultModal,#dailyWeekModal,#friendsModal,#friendPickerModal,#socialHub,#myChallengesModal,#new,#tutorialHelp,#attemptPause,#attemptMask,#feedbackBtn,#learningCoachNext,#learningSkip,#lumenConfirm,#abandonConfirm,#circlesModal,#openCircles"))return;
+ if(target.closest("#installOptin,#accountOptin,#signedOutScreen,#accountSwitchHold,#authLinkResult,#passwordRecovery,#pwaWelcome,#mandatoryNickname,#erasedAccountNotice,#mobileAuthPopover,#mobileAccount,#lumenShareDialog,#skyRevealShareResult,#dailyIntro,#dailyResultModal,#dailyWeekModal,#friendsModal,#friendPickerModal,#socialHub,#myChallengesModal,#new,#tutorialHelp,#attemptPause,#attemptMask,#feedbackBtn,#learningSkip,#lumenConfirm,#abandonConfirm,#circlesModal,#openCircles"))return;
  if(target.closest("#board .cell"))return;
  if(target.closest('#openSky')&&lumenUser&&!qaActive)void openPlayReviewMapFromLearning();
  event.preventDefault();event.stopImmediatePropagation();
@@ -5070,7 +5052,7 @@ function renderCampaignBoardCopy(){
  }
  document.getElementById('difficulty').textContent=t('board.gridDifficulty',{size:n,difficulty});
 }
-function init(playReviewQuestId=null){clearChallengeInvite();clearFriendsShare();document.getElementById('successRetry').textContent=t('board.retry');setLearningReplaySuccessMode(false);document.getElementById("successNew").textContent=t("board.nextQuest");updateLearningSuccessCTA();learningTip=null;learningTipSeen=new Set();learningStage="place";learningIntroStep=0;choose(playReviewQuestId);configureLearningMode();applyQuestRestrictions();maybeShowBadgeMilestone();maybeShowAutoCrossUnlock();maybeShowAutonomy();renderCampaignBoardCopy();state=Array.from({length:n},()=>Array(n).fill(0));hist=[];hi=null;proofs={};halfRewardShown=false;lastPlacedCount=0;hintStage=0;hintFocus=null;hiCells=[];const hintCard=document.getElementById("hintCard");if(hintCard)hintCard.hidden=true;celebrated=false;hintUsesThisGame=0;mistakesThisGame=0;verifyUsesThisGame=0;verifyPending=null;guidedDeferred=null;autoUsedThisGame=!!document.getElementById("autoCross")?.checked;render();if(board.children.length!==n*n){console.error("LUMEN board render invariant failed",{n,cells:board.children.length});render()}updateHintButton();updateVerifyButton();document.getElementById("verifyCard").hidden=true;hideSuccess();start=Date.now();msg.textContent="";drawLevels();victoryClockFreeze=null;clearInterval(timer);timer=setInterval(clock,100);
+function init(playReviewQuestId=null){clearChallengeInvite();clearFriendsShare();document.getElementById('successRetry').textContent=t('board.retry');setLearningReplaySuccessMode(false);document.getElementById("successNew").textContent=t("board.nextQuest");updateLearningSuccessCTA();learningTip=null;learningTipSeen=new Set();learningStage="place";badgesIntroShown=false;choose(playReviewQuestId);configureLearningMode();applyQuestRestrictions();maybeShowBadgeMilestone();maybeShowAutoCrossUnlock();maybeShowAutonomy();renderCampaignBoardCopy();state=Array.from({length:n},()=>Array(n).fill(0));hist=[];hi=null;proofs={};halfRewardShown=false;lastPlacedCount=0;hintStage=0;hintFocus=null;hiCells=[];const hintCard=document.getElementById("hintCard");if(hintCard)hintCard.hidden=true;celebrated=false;hintUsesThisGame=0;mistakesThisGame=0;verifyUsesThisGame=0;verifyPending=null;guidedDeferred=null;autoUsedThisGame=!!document.getElementById("autoCross")?.checked;render();if(board.children.length!==n*n){console.error("LUMEN board render invariant failed",{n,cells:board.children.length});render()}updateHintButton();updateVerifyButton();document.getElementById("verifyCard").hidden=true;hideSuccess();start=Date.now();msg.textContent="";drawLevels();victoryClockFreeze=null;clearInterval(timer);timer=setInterval(clock,100);
  const restored=attemptEngine.restore({...(socialChallenge?{challengeId:socialChallenge.challenge_id}:{}),questId:canonicalActiveQuest?.id??levelIndex+1,mode:attemptMode(),gridRevision:activeQuest()?.gridRevision??0,questResetRevision:lumenProgress.canonicalQuestState?.[activeQuest()?.id]?.resetRevision??0});
  if(restored&&Array.isArray(restored.board)&&restored.board.length===n){state=restored.board.map(row=>row.slice());render()}else {
   const qualifying=currentBadgeQualification();
@@ -6340,6 +6322,8 @@ let halfRewardShown=false,lastPlacedCount=0,rewardToastTimer=null,energyPulseTim
 function updateLiveReward(q){
  const m=document.getElementById("masteryLive"),p=document.getElementById("progressLive");if(!m||!p)return;
  const eligibility=activePerformanceEligibility(),assisted=!!attemptEngine.snapshot()?.assistanceUsed,within=activeGameSeconds()<speedTargetSeconds(activeQuestOrdinal()-1),masteryVisible=eligibility.mastery&&!assisted&&within;
+ // #1317: no mastery line while the player learns the gestures. Its place stays: the board never moves.
+ m.style.visibility=tutorialQuestActive()?'hidden':'';
  // Never expose the hidden Sans erreur state during play: a committed mistake
  // must not change this live indicator before the result screen.
  m.textContent=!Object.values(eligibility).some(Boolean)?t("board.performanceSoon"):eligibility.mastery?t(masteryVisible?"board.masteryActive":"board.masteryRetry"):t("board.speedAvailable");m.classList.toggle("lost",eligibility.mastery&&!masteryVisible);
@@ -6523,7 +6507,6 @@ function render(){
  board.dataset.size=String(n);
  board.classList.remove("scripted-board");
  board.style.gridTemplateColumns=`repeat(${n},minmax(0,1fr))`;board.style.gridTemplateRows=`repeat(${n},minmax(0,1fr))`;board.innerHTML="";
- const showTerritoryNumbers=territoryNumbersShown();
  for(let r=0;r<n;r++)for(let c=0;c<n;c++){
   let d=document.createElement("div");
   let highlighted=(hi&&hi[0]===r&&hi[1]===c)||hiCells.some(q=>q[0]===r&&q[1]===c);
@@ -6538,16 +6521,6 @@ function render(){
   let shown=displayedCellState(r,c);
   d.dataset.shown=String(shown);
   appendCellMark(d,shown);
-  if(levelIndex===0&&shown===0&&showTerritoryNumbers){
-   const flatIndex=r*n+c,firstIndex=puz.reg.flat().findIndex(region=>region===g);
-   if(flatIndex===firstIndex){
-    const number=document.createElement("span");
-    number.className="learning-territory-number";
-    number.textContent=String(g+1);
-    number.setAttribute("aria-label",t("board.territory",{number:g+1}));
-    d.append(number);
-   }
-  }
   if(shown===3)d.classList.add("auto-x");
   d.dataset.row=r;d.dataset.col=c;
   d.onclick=async(event)=>{if(celebrated||dragCrossSuppressClick||guidedPending||verifyPending||hintBlocksBoard())return;
@@ -6834,8 +6807,7 @@ get lumenProgress(){return lumenProgress},set lumenProgress(value){lumenProgress
 get ac(){return ac},
 get levelIndex(){return levelIndex},set levelIndex(value){levelIndex=value},
 get replayMode(){return replayMode},set replayMode(value){replayMode=value},
-get canonicalActiveQuest(){return canonicalActiveQuest},set canonicalActiveQuest(value){canonicalActiveQuest=value},
-get learningIntroStep(){return learningIntroStep},set learningIntroStep(value){learningIntroStep=value}
+get canonicalActiveQuest(){return canonicalActiveQuest},set canonicalActiveQuest(value){canonicalActiveQuest=value}
 };
 const runHintTests=createHintTestSuite(testModel,{getHintImplementation:()=>originalHintHandler,handleSuccessAdvance,maybeShowAutoCrossUnlock,maybeShowBadgeMilestone,saveLumenNickname,maybeOfferInstall,discoveryUrl,successAchievement,captureReferral,enableLumenPush,markLumenSeen,maybeOfferPush,board,key,simpleForcedPlacement,proofEngine,playerError,guidedConflictForAction,scriptedLearningActive,maybeShowManualCrossTip,showGuidedConflict,configureLearningMode,maybeShowAutonomy,hideSuccess,celebrateSuccess,paintCell,paintBoardState,moveDragCross,updateLiveReward,render,celebrateConstellationReveal,showSkyReveal,closeAutonomyOverlay,setupOutsideDefaults,openJourneyMap:()=>openJourneyMap,closeMapOverlay:()=>closeMapOverlay,renderMap:()=>renderMap,advanceToNextPuzzle,startReplay});
 let runTestsButton=document.getElementById("runTests");
@@ -8050,6 +8022,15 @@ function celebrateConstellationReveal(){
  for(let i=0;i<28;i++){const s=document.createElement("span");s.className="sky-spark";s.textContent=i%3?"✦":"★";s.style.left=(8+(i*31)%84)+"vw";s.style.top=(28+(i*17)%55)+"vh";s.style.animationDelay=((i%8)*.08)+"s";document.body.appendChild(s);setTimeout(()=>s.remove(),2500)}
  setTimeout(()=>o.classList.remove("complete-celebration"),3800);
 }
+// #1317: what the four badges reward, once, with the very first victory. The confirmation of an
+// offline victory redraws the same screen: the text stays for that victory.
+let badgesIntroShown=false;
+function renderBadgesIntro(first){
+ if(first&&!onboardingPreferences.seen('badges')){onboardingPreferences.markSeen('badges');badgesIntroShown=true}
+ const intro=document.getElementById('skyRevealBadgesIntro');
+ intro.hidden=!(first&&badgesIntroShown);
+ if(!intro.hidden)document.getElementById('skyRevealBadgesIntroCopy').textContent=t('victory.badgesIntro',{seconds:speedTargetSeconds(0)});
+}
 function showSkyReveal(beforeEarned=null,checkpoint=null,canonical=null){
  if(typeof performanceSampler!=='undefined'&&!canonical?.pending)performanceSampler.victory();
  // #682 (I): a pending local victory and its later confirmation share this one
@@ -8106,6 +8087,7 @@ function showSkyReveal(beforeEarned=null,checkpoint=null,canonical=null){
  let stars=p.pts.map((v,i)=>'<circle class="sky-star '+(i<p.lit?'on ':'')+(i===idx&&newlyCompleted?'new-star':'')+'" cx="'+v[0]+'" cy="'+v[1]+'" r="'+(i===idx?6:i<p.lit?4:3)+'"/>').join("");
  canvas.innerHTML='<svg class="sky-reveal-svg" viewBox="0 0 290 115">'+(astronomicalPrimarySvg({id:canonical?.quest.constellationId||CONTENT_CONSTELLATIONS[p.index]?.id},p.lit,p.count,newlyCompleted&&!upgrading?Math.max(0,p.lit-(canonical?1:after-beforeEarned)):p.lit)||lines+stars)+'</svg><div class="sky-reveal-progress">'+escapeSocialHtml(t('victory.progress',{lit:p.lit,count:p.count})+(pendingStar?' · '+t('victory.progressPending'):''))+'</div>';gildDrawing(canvas.querySelector('svg'),gold);o.hidden=false;
  if(canonical?.quest.ordinal===1&&newlyCompleted)document.getElementById('skyRevealName').textContent=document.getElementById('successSub').textContent;
+ renderBadgesIntro(canonical?.quest.ordinal===1&&newlyCompleted&&!socialChallenge&&!learningReplayActive());
  const result=document.getElementById("skyRevealResults"),continueButton=document.getElementById("skyRevealContinue");
  const victory=document.getElementById("successOverlay");
  const isNormalVictory=!!victory&&!document.getElementById("successNew")?.hidden&&!document.getElementById("successRetry")?.hidden;
@@ -8233,6 +8215,7 @@ function adventureShareAchievement(quest,{newlyCompleted=false,slots=[]}={}){
 }
 function shareMilestone(celestial){return celestial==='constellation'?'constellation':/^(adventure|campaign)/.test(celestial||'')?'adventure':null}
 function fillSavedPerformance(quest,model){
+ document.getElementById('skyRevealBadgesIntro').hidden=true;
  const shareResult=document.getElementById('skyRevealShareResult');
  shareResult.hidden=true;shareResult.onclick=null;
  document.getElementById('skyRevealResults').hidden=false;document.getElementById('skyRevealContinue').hidden=true;
@@ -8580,7 +8563,6 @@ function resetBoardMarks(){
   render();clock();refreshJourney();
 }
 document.getElementById("learningCoachDismiss").onclick=()=>{learningTip=null;updateScriptedLearning()};
-document.getElementById("learningCoachNext").onclick=advanceLearningIntro;
  const learningSkip=document.getElementById("learningSkip");if(learningSkip)learningSkip.onclick=()=>{if(learningReplayActive()&&tutorialCompletedProof())finishLearningReplay();else skipFirstGridGuidance()};
 document.addEventListener("click",handleLearningTap,true);
 // Start after campaign data are initialized. A deep-linked social challenge resolves its
@@ -8630,7 +8612,7 @@ async function bootGame(){
     onReturn:({replay,origin})=>{
      updateAttemptUI();
      if(replay){(origin?.isConnected&&!origin.closest('[hidden]')?origin:document.getElementById('mobileAccount'))?.focus();return}
-     const target=document.getElementById('learningCoachNext');
+     const target=document.getElementById('learningSkip');
      if(target&&!target.hidden)target.focus();else document.getElementById('attemptMask')?.focus();
     }});
    if(firstWelcomeEligible&&!socialChallenge&&!lumenUser&&activeQuest().id===first.id){

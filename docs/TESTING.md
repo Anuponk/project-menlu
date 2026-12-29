@@ -250,6 +250,10 @@ Emergency pauses (#1458): `node scripts/module-pauses-tests.mjs` (each module pa
 
 State of the service (#1461, #1463): `node scripts/service-load-tests.mjs`; `LUMEN_SHOW=1` prints the simulation table.
 
+Playable logic pages (#1526): `landing-seo-tests.mjs` (generated files, texts, links, `noindex` and sitemap rules), `landing-browser-tests.mjs` (hints in the page language, keyboard, touch, 320 and 412 px, nothing stored).
+
+Retention reference (#1525, [contract](RETENTION_1525.md)): `scripts/fixtures/retention-baseline-1525.sql` runs the read-only query on synthetic journeys.
+
 Health of the last version (#1459, #1460): `scripts/fixtures/release-health-1459.sql` in `health-cockpit.yml`, `node scripts/cockpit-operations-tests.mjs`, `python3 -B scripts/lumen_activity_mail_tests.py`.
 
 o2switch HTTPS deploy retry (2026-11-14): `python3 scripts/o2switch-https-tests.py` also checks that a TigerProtect refusal exits 75 while every other failure exits 1, that an HTTP 403 or 453 (#1493) on the trigger or the status (curl transport included) exits 75 without leaking the body while the receiver's own 400/401/405/413 stay final, that the PHP receiver never answers 403 (2026-12-19), that `o2switch-publish-attempt.sh` maps only 0/75 to `published`/`blocked`, and that `deploy-o2switch.yml` retries from at most two fresh runner jobs and fails unless one attempt published.

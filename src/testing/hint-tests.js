@@ -126,7 +126,7 @@ async function runHintTests(){
  test("Apprentissage guidé : quêtes 6 à 10 le rendent optionnel",()=>[6,7,8,9,10].every(q=>!learningControlsAt(q).guidedDisabled));
  test("Autonomie : la quête 11 propose de jouer sans contrôle guidé",()=>!learningControlsAt(11).guidedDisabled&&maybeShowAutonomy.toString().includes("QUEST_MILESTONES.autonomy")&&!!document.getElementById("autonomyTry")&&!!document.getElementById("autonomyKeep"));
  test("Autonomie : toucher hors popup choisit sans aide",()=>closeAutonomyOverlay.toString().includes("finishAutonomyChoice(false)"));
- test("Apprentissage : les deux premières quêtes guident les actions réelles",()=>scriptedLearningActive.toString().includes("learningQuestActive")&&render.toString().includes("scriptedAllowsGuardian"));
+ test("Apprentissage : les deux premières quêtes guident les actions réelles",()=>scriptedLearningActive.toString().includes("tutorialQuestActive")&&render.toString().includes("scriptedAllowsGuardian"));
  test("Tutoriel joué : le marquage reste manuel à toutes les étapes",()=>[1,2,3,4,5,6,11].every(q=>{const c=learningControlsAt(q);return c.autoDisabled&&!c.autoChecked}));
  test("Apprentissage : le glissé utilise le plateau normal dans les étapes autorisées",()=>document.querySelector("#board")&&moveDragCross.toString().includes("markDragCross"));
  test("Marquage retiré : une ancienne commande ne peut pas le réactiver",()=>{model.ac.checked=true;model.ac.onchange();return !model.ac.checked});
@@ -274,21 +274,13 @@ async function runHintTests(){
   });
  });
 
- test("Apprentissage : voir puis comprendre avant d’agir",()=>{
-   // The complete suite normally runs quest 3 at four sizes. Exercise the
-   // actual quest 1 fixture rather than expecting intro numbers on that board.
-   const saved={n:model.n,puz:model.puz,state:model.state,levelIndex:model.levelIndex,replayMode:model.replayMode,celebrated:model.celebrated,learningIntroStep:model.learningIntroStep};
+ test("Apprentissage : la quête 1 s’ouvre sur la première case à jouer",()=>{
+   // #1317: no reading step before the first Guardian.
+   const saved={n:model.n,puz:model.puz,state:model.state,levelIndex:model.levelIndex,replayMode:model.replayMode,celebrated:model.celebrated};
    try{
      model.n=5;model.puz=CAT[5][0];model.state=Array.from({length:5},()=>Array(5).fill(0));
-     model.levelIndex=0;model.replayMode=false;model.celebrated=false;model.learningIntroStep=0;render();
-     const expected=["Observe le plateau","Ton objectif","Un par territoire","Un par ligne et par colonne","Ils gardent leurs distances","Comment jouer"];
-     for(const title of expected){
-       if(board.dataset.learningStage!=="intro"||document.getElementById("scriptedLearnTitle").textContent!==title||document.querySelectorAll(".learning-territory-number").length!==5)return false;
-       board.querySelector('.cell[data-row="2"][data-col="2"]').click();
-       if(model.state.flat().some(Boolean))return false;
-       document.getElementById("learningCoachNext").click();
-     }
-     return board.dataset.learningStage==="place"&&document.querySelectorAll(".learning-territory-number").length===0&&model.state.flat().every(v=>v===0);
+     model.levelIndex=0;model.replayMode=false;model.celebrated=false;render();
+     return board.dataset.learningStage==="place"&&board.querySelectorAll(".coach-target").length===1&&model.state.flat().every(v=>v===0);
    }finally{Object.assign(model,saved);render()}
  });
 

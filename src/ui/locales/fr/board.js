@@ -55,7 +55,6 @@ export default Object.freeze({
   'board.speedRemaining': "Rapidité : secondes réelles restantes, hors pénalités",
   'board.excluded': "Emplacement assombri",
   'board.placed': "Gardien positionné",
-  'board.territory': "Territoire {number}",
   'board.performanceSoon': "Performances bientôt",
   'board.masteryActive': "✦ Maîtrise en cours",
   'board.masteryRetry': "○ Maîtrise à retenter",

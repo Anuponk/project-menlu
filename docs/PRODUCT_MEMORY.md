@@ -139,6 +139,8 @@ The durable product philosophy is therefore **SEE -> UNDERSTAND -> ACT**. Quest 
 
 “Learning through real gameplay” from issue #57 remains valid after this pre-action phase. It means that once interaction starts, teaching uses the real board and real gestures; it must not be interpreted again as permission to skip perception and rule comprehension. Any future onboarding refactor must preserve this ordering and its regression tests.
 
+**Superseded on 29/12/2026 by the owner (#1317).** The six reading steps before the first touch are removed: the tutorial opens on the first Guardian, and the first message states the four rules. The interactive steps, their order and gestures are unchanged. The effect is to be read against the reference of #1525 ([RETENTION_1525](RETENTION_1525.md)).
+
 
 ## 2026-10-04 — Quest 2 handoff teaches Mon ciel
 After quest 2, onboarding must explicitly teach the progression screen. Do not auto-navigate when the player taps an arbitrary part of the success overlay. The success CTA is **Découvrir Mon ciel** and starts a sequential tour of the actual Mon ciel UI: constellation tabs, quest/progression cards, performance badges, then the constellation/stars visualization. The final tour action continues to quest 3. This extends the protected SEE → UNDERSTAND → ACT philosophy beyond the board itself.

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Juego de lógica gratis y sin anuncios | Lumen</title>
+<meta name="description" content="Resuelve un juego de lógica en tu navegador: un Guardián por fila, columna y color, sin que se toquen. Sin anuncios y sin registro para empezar.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://lumen.nopuna.fr/juego-de-logica.html">
+<meta property="og:url" content="https://lumen.nopuna.fr/juego-de-logica.html">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#222940">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_ES">
+<meta property="og:site_name" content="Lumen">
+<meta property="og:title" content="Juego de lógica gratis y sin anuncios | Lumen">
+<meta property="og:description" content="Resuelve un juego de lógica en tu navegador: un Guardián por fila, columna y color, sin que se toquen. Sin anuncios y sin registro para empezar.">
+<meta property="og:image" content="https://lumen.nopuna.fr/src/landing/og-es.jpg">
+<meta property="og:image:alt" content="Una cuadrícula de lógica de Lumen y una constelación">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Juego de lógica gratis y sin anuncios | Lumen">
+<meta name="twitter:description" content="Resuelve un juego de lógica en tu navegador: un Guardián por fila, columna y color, sin que se toquen. Sin anuncios y sin registro para empezar.">
+<meta name="twitter:image" content="https://lumen.nopuna.fr/src/landing/og-es.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Lumen – Star Puzzle","url":"https://lumen.nopuna.fr/","image":"https://lumen.nopuna.fr/src/landing/og-es.jpg","description":"Resuelve un juego de lógica en tu navegador: un Guardián por fila, columna y color, sin que se toquen. Sin anuncios y sin registro para empezar.","genre":["Juego de lógica","Puzle de deducción","Star Battle"],"gamePlatform":["Web browser","Android"],"inLanguage":"es","publisher":{"@type":"Organization","name":"Nopuna","url":"https://nopuna.fr/"},"sameAs":["https://play.google.com/store/apps/details?id=com.nopuna.lumen"]}</script>
+<link rel="stylesheet" href="/src/landing/jeu-de-logique.css">
+<link rel="stylesheet" href="/src/landing/play-callout.css">
+<script type="module" src="/src/landing/jeu-de-logique.js"></script>
+<script type="module" src="/src/landing/acquisition.js" data-acquisition="logic_page" data-play="Descargar en Google Play"></script>
+</head>
+<body>
+<header class="wrap bar"><span class="brand"><img src="/icon.svg" width="32" height="32" alt="">Lumen</span></header>
+<main class="wrap">
+<section class="hero" aria-labelledby="title">
+<div class="intro">
+<p class="eyebrow">LUMEN · PUZLE DE COLOCACIÓN</p>
+<h1 id="title">Un juego de lógica que se resuelve sin adivinar</h1>
+<p class="lead">Cinco colores y cinco Guardianes. En cada fila, cada columna y cada color va exactamente uno, y dos Guardianes nunca se tocan, ni por una esquina.</p>
+<div class="hero-actions" aria-label="Seguir con Lumen">
+<div class="play-callout" data-lumen-platform="android" hidden><p class="play-callout-title">Descarga LUMEN gratis</p><div class="play-callout-row"><span class="play-arrow play-arrow-start" aria-hidden="true"></span><a class="google-play-badge" href="https://play.google.com/store/apps/details?id=com.nopuna.lumen"><img src="/src/landing/google-play-es.png" alt="Descargar Lumen en Google Play" width="194" height="75"></a><span class="play-arrow play-arrow-end" aria-hidden="true"></span></div></div>
+<a class="primary" data-lumen-platform="web" hidden href="/#lumen-app-language=es">Jugar en la web</a>
+</div>
+<p class="small">La cuadrícula de esta página es la primera misión real. No hay nada que instalar ni que rellenar.</p>
+</div>
+<section class="game real-quest" aria-labelledby="first-quest">
+<div class="game-head"><h2 id="first-quest">Tu primera cuadrícula</h2><span class="count" id="quest-count" aria-label="Guardianes colocados">0 / 5</span></div>
+<div class="quest-board" id="quest-board" role="group" aria-labelledby="first-quest" aria-describedby="quest-controls" data-quest-id="base-q001" data-regions="[[0,0,0,1,1],[0,0,0,1,1],[3,3,2,4,1],[3,3,3,4,1],[3,3,4,4,1]]">
+<img src="/src/landing/how-to-play-grid.svg" alt="La primera cuadrícula: cinco territorios de colores" width="248" height="248">
+</div>
+<noscript><p>Activa JavaScript para jugar esta cuadrícula.</p></noscript>
+<p id="quest-controls" class="small">Toca una vez para descartar una casilla y otra para colocar un Guardián. En pantalla táctil, una pulsación larga lo coloca directamente. Con teclado: flechas para moverte e Intro para cambiar la casilla.</p>
+<div class="quest-actions" id="quest-actions" hidden>
+<button type="button" id="quest-undo" disabled>Deshacer</button>
+<button type="button" id="quest-hint">Pista</button>
+<button type="button" id="quest-reset">Empezar de nuevo</button>
+</div>
+<p class="quest-status" id="quest-status" role="status"></p>
+</section>
+</section>
+<section class="how" aria-labelledby="how-title">
+<p class="eyebrow">CÓMO RESOLVERLA</p>
+<h2 id="how-title">Tres pasos que abren casi todas las cuadrículas</h2>
+<ol><li>Busca el color más pequeño. Si tiene una sola casilla, ahí va su Guardián.</li><li>Descarta lo que ese Guardián impide: su fila, su columna, las casillas que lo tocan por una esquina y el resto de su color.</li><li>Vuelve a mirar. A un color, una fila o una columna le queda una sola casilla. Repite.</li></ol>
+<p><a href="/como-jugar.html">Ver las reglas ilustradas y un ejemplo resuelto</a></p>
+</section>
+<section class="about" aria-labelledby="next">
+<div><p class="eyebrow">LO QUE VIENE DESPUÉS</p><h2 id="next">Cada cuadrícula resuelta enciende una estrella</h2><p>Las cuadrículas crecen de 5 a 8 casillas de lado. Cada una enciende una estrella de una constelación real, hasta completar la figura.</p></div>
+<div class="download"><p class="small"><strong>La primera aventura es gratis: 100 puzles, sin anuncios.</strong> Una vez cargado, el juego también funciona sin conexión.</p></div>
+</section>
+<section class="faq" aria-labelledby="faq-title">
+<h2 id="faq-title">Conviene saber</h2>
+<details open><summary>¿Es lo mismo que Star Battle o Queens?</summary><p>La regla de colocación es de la misma familia: una pieza por fila, columna y región, sin contacto. Lumen añade una campaña, desafíos diarios y un cielo que encender. Es un juego independiente, sin relación con LinkedIn ni con otros editores de puzles.</p></details>
+<details><summary>¿Hay que adivinar alguna vez?</summary><p>No. Cada cuadrícula de la campaña tiene una única solución, y las pistas explican una deducción en vez de rellenarla por ti.</p></details>
+<details><summary>¿Necesito una cuenta?</summary><p>Para empezar, no: puedes jugar la campaña como invitado. Una cuenta guarda tu progreso en varios dispositivos y abre el desafío del día.</p></details>
+</section>
+</main>
+<footer class="wrap foot"><span>Lumen · Juego de lógica independiente</span> <a href="/descubrir.html">Descubrir Lumen</a></footer>
+</body></html>

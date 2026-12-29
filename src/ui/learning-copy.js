@@ -1,17 +1,12 @@
 
 import { createTranslator } from './i18n.js';
 
-const intro = ['observe', 'goal', 'oneTerritory', 'oneRowColumn', 'keepApart', 'cycle'];
 const phases = new Set(['row', 'column', 'neighbors', 'territory', 'reuse', 'practice']);
 const placementLessons = { 2: 'deduce', 3: 'find' };
 const groupLessons = { row: 'nextRow', column: 'nextColumn', neighbors: 'nextNeighbors', territory: 'nextTerritory' };
 
 export function lessonText(t, lesson) {
   return { title: t(`learning.${lesson}.title`), copy: t(`learning.${lesson}.copy`) };
-}
-
-export function learningIntro(t) {
-  return intro.map(lesson => lessonText(t, lesson));
 }
 
 export function learningCopy(step, state, coarse = false, t = createTranslator().t) {

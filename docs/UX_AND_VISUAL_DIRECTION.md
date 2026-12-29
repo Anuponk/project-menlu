@@ -169,9 +169,8 @@ earlier manual browsing returns to the current quest without granting progress.
 Quest launch and early tour close cannot bypass these steps. The tour mentions
 future badges without introducing their conditions ahead of their milestones.
 
-All four badges remain eligible from quest 1 (#529). Quest 3 explains their
-conditions, quest 6 recalls assistance and introduces optional Marquage auto,
-and the reversible guided-control choice remains at
+All four badges remain eligible from quest 1 (#529). The first victory explains
+their conditions once, on its result screen (#1317), and the reversible guided-control choice remains at
 quest 11. Controls and hint pricing use the active quest's visible ordinal,
 including stable-only quests, rather than the dormant numeric frontier. Both
 replay formats display the same cooldown warning and acquired badge labels.
@@ -633,7 +632,7 @@ When the player reaches the autonomy milestone (quest 11), explain the **Contrô
 
 
 ### Badge learning milestones
-All four performance badges are available from quest 1 (#529). Name them during the objective step without interrupting SEE → UNDERSTAND → ACT. Quest 3 explains conditions, without announcing an unlock; quest 6 connects the same conditions to assistance choices. Missing badges are discreet/grayed, earned badges are illuminated; neither uses a lock. Rapidité means less than 60 seconds; Autonomie means no effective assistance; Sans erreur means no effective assistance and no confirmed wrong Guardian; Maîtrise requires those three on the same qualifying run. Immediate correction/undo of a pending wrong Guardian does not commit the mistake. Keep the existing fifteen-minute qualification cooldown. Assisted play remains a valid choice.
+All four performance badges are available from quest 1 (#529). Say nothing of them during the tutorial; explain the four conditions once, on the result screen of the first victory, without announcing an unlock (#1317). Missing badges are discreet/grayed, earned badges are illuminated; neither uses a lock. Rapidité means less than 60 seconds; Autonomie means no effective assistance; Sans erreur means no effective assistance and no confirmed wrong Guardian; Maîtrise requires those three on the same qualifying run. Immediate correction/undo of a pending wrong Guardian does not commit the mistake. Keep the existing fifteen-minute qualification cooldown. Assisted play remains a valid choice.
 
 
 ## Onboarding is coupled to product rules

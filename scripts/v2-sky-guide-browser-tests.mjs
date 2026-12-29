@@ -344,15 +344,11 @@ try {
   assert.equal(await evaluate("document.getElementById('mapModal').hidden"), true, 'The 1 opens the board');
   assert.equal(snap.levelIndex, 0, 'The 1 opens the real quest 1');
   assert.equal(await evaluate(`localStorage.getItem('${KEY}')`), 'started', 'Launching quest 1 ends the welcome');
-  for (let i = 0; i < 6; i++) {
-    assert.equal(
-      await evaluate("JSON.parse(localStorage.getItem('lumenActiveAttemptV1')).state"),
-      'READY',
-      'Opening and reading the help does not start the clock',
-    );
-    await evaluate("document.getElementById('learningCoachNext').click()");
-    await sleep(40);
-  }
+  assert.equal(
+    await evaluate("JSON.parse(localStorage.getItem('lumenActiveAttemptV1')).state"),
+    'READY',
+    'Opening and reading the first step does not start the clock',
+  );
   const firstCopy = await evaluate("document.getElementById('scriptedLearnCopy').textContent");
   assert.match(firstCopy, /cercle/, 'The first Guardian speaks of circles');
   assert.doesNotMatch(firstCopy, /croix/i);

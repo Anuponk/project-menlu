@@ -19,7 +19,7 @@ async function until(expr) {
 }
 const MEASURE = `(()=>{const c=document.getElementById('scriptedLearn'),b=document.getElementById('board');if(!c||c.hidden)return null;const r=c.getBoundingClientRect(),g=b.getBoundingClientRect();
  const ox=Math.max(0,Math.min(r.right,g.right)-Math.max(r.left,g.left)),oy=Math.max(0,Math.min(r.bottom,g.bottom)-Math.max(r.top,g.top));
- return {title:document.getElementById('scriptedLearnTitle').textContent.trim(),covered:ox*oy,boardWidth:Math.round(g.width),gapBelow:Math.round(innerHeight-Math.max(document.querySelector('.game-core').getBoundingClientRect().bottom,document.querySelector('.actions').getBoundingClientRect().bottom)),coachHeight:Math.round(r.height),fullText:document.getElementById('scriptedLearnCopy').scrollHeight<=document.getElementById('scriptedLearnCopy').clientHeight+1,helpReachable:(()=>{const h=document.getElementById('tutorialHelp').getBoundingClientRect();return r.top>=h.bottom+8})(),nextVisible:(()=>{const n=document.getElementById('learningCoachNext');if(n.hidden)return true;const q=n.getBoundingClientRect();return q.bottom<=innerHeight&&q.top>=0})()}})()`;
+ return {title:document.getElementById('scriptedLearnTitle').textContent.trim(),covered:ox*oy,boardWidth:Math.round(g.width),gapBelow:Math.round(innerHeight-Math.max(document.querySelector('.game-core').getBoundingClientRect().bottom,document.querySelector('.actions').getBoundingClientRect().bottom)),coachHeight:Math.round(r.height),fullText:document.getElementById('scriptedLearnCopy').scrollHeight<=document.getElementById('scriptedLearnCopy').clientHeight+1,helpReachable:(()=>{const h=document.getElementById('tutorialHelp').getBoundingClientRect();return r.top>=h.bottom+8})()}})()`;
 async function freshGuest(width, height, locale = 'fr') {
   await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: true });
   const isEnglish = locale === 'en';
@@ -71,7 +71,6 @@ try {
     assert.equal(await evaluate("document.querySelector('#undo .action-label').textContent"), locale === 'en' ? 'Undo' : 'Annuler');
     assert.equal(await evaluate("document.getElementById('hint').getAttribute('aria-label')"), locale === 'en' ? 'Hint · +15 s' : 'Indice · +15 s');
     assert.equal(await evaluate("document.getElementById('verify').getAttribute('aria-label')"), locale === 'en' ? '✓ Check · +5 s' : '✓ Vérifier · +5 s');
-    assert.equal(await evaluate("document.querySelector('.learning-territory-number').getAttribute('aria-label').split(' ')[0]"), locale === 'en' ? 'Territory' : 'Territoire');
     await evaluate("document.getElementById('tutorialHelp').click()");
     await until("!document.getElementById('rulesModal').hidden");
     assert.equal(await evaluate("document.getElementById('rulesModalTitle').textContent"), menuTitle);
@@ -79,38 +78,21 @@ try {
     await evaluate("document.getElementById('closeRulesModal').click()");
     await until("document.getElementById('rulesModal').hidden");
     assert.equal(await evaluate(snapshot), before, 'Reading localized rules leaves the board and attempt intact');
-    const steps = [];
-    for (let i = 0; i < 8; i++) {
-      await sleep(250);
-      const m = await evaluate(MEASURE);
-      if (!m) break;
-      assert.equal(m.covered, 0, 'Coach covers the board at ' + width + 'x' + height + ' on « ' + m.title + ' »');
-      // #690: the board keeps one size for the whole lesson.
-      assert(!steps.length || Math.abs(m.boardWidth - steps[0].boardWidth) <= 1, 'Board size changes on « ' + m.title + ' » (' + steps[0]?.boardWidth + ' -> ' + m.boardWidth + ')');
-      assert(!steps.length || Math.abs(m.coachHeight - steps[0].coachHeight) <= 1, 'Coach reserve changes on « ' + m.title + ' »');
-      assert(m.boardWidth >= 180, 'Board stays playable (' + m.boardWidth + 'px) on « ' + m.title + ' »');
-      assert.equal(m.fullText, true, 'Coach text is not clipped on « ' + m.title + ' »');
-      assert.equal(m.helpReachable, true, 'Help button stays reachable above the coach on « ' + m.title + ' »');
-      assert.equal(m.nextVisible, true, 'Next control stays reachable on « ' + m.title + ' »');
-      steps.push(m);
-      const moved = await evaluate(
-        `(()=>{const n=document.getElementById('learningCoachNext');if(n.hidden)return false;n.click();return true})()`,
-      );
-      if (!moved) break;
-    }
-    assert(steps.length >= 4, 'The intro steps were measured at ' + width + 'x' + height);
-    if (locale === 'en') {
-      assert.deepEqual(steps.slice(0, 6).map(step => step.title), [
-        'Look at the board', 'Your goal', 'One per territory', 'One per row and per column', 'Keep them apart', 'How to play',
-      ]);
-      assert.equal(await evaluate(snapshot), before, 'Teaching steps leave the board, progress and attempt unchanged');
-      assert.equal(await evaluate("document.getElementById('board').dataset.learningStage"), 'place');
-    }
+    // #1317: the lesson opens on its first real step.
+    await sleep(250);
+    const m = await evaluate(MEASURE), steps = [m], at = ' at ' + width + 'x' + height;
+    assert.equal(m.title, locale === 'en' ? 'One Guardian per territory' : 'Un territoire, un Gardien');
+    assert.equal(m.covered, 0, 'Coach covers the board' + at);
+    assert(m.boardWidth >= 180, 'Board stays playable (' + m.boardWidth + 'px)' + at);
+    assert.equal(m.fullText, true, 'Coach text is not clipped' + at);
+    assert.equal(m.helpReachable, true, 'Help button stays reachable above the coach' + at);
+    assert.equal(await evaluate(snapshot), before, 'Opening the lesson leaves the board, progress and attempt unchanged');
+    assert.equal(await evaluate("document.getElementById('board').dataset.learningStage"), 'place');
+    assert.equal(await evaluate("getComputedStyle(document.getElementById('masteryLive')).visibility"), 'hidden', 'No mastery line during the tutorial');
     results.push({ width, height, locale, steps: steps.length, covered: 0, board: steps[0].boardWidth, coach: steps[0].coachHeight, gapBelow: steps[0].gapBelow });
   }
   // #754: change language with an active lesson, using the actual rules control.
   await freshGuest(360, 640, 'en');
-  for (let step = 0; step < 6; step++) await evaluate("document.getElementById('learningCoachNext').click()");
   await until("document.getElementById('board').dataset.learningStage==='place'");
   await evaluate("document.querySelector('#board .coach-target').click()");
   await until("document.querySelector('#board .coach-target .lumen-dim')?.getAttribute('aria-label')==='Excluded cell'");

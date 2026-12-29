@@ -10,6 +10,7 @@ import {diagnose,render} from './agent-diag.mjs';
 import {parseFailures,group,summarize,runSuites,redact} from './agent-test.mjs';
 import {buildRelay,parseRelay,parseSections,staleness} from './agent-relay.mjs';
 import {classifyTask,escalate,routeFor} from './agent-route.mjs';
+import {graph,suitesFor} from './agent-suites.mjs';
 
 const fx=p=>new URL('./fixtures/'+p,import.meta.url);
 // Secret-looking values are built at run time so that no scanner sees one in the repository.
@@ -122,4 +123,23 @@ test('AGENTS.md split keeps every former rule and every link resolves',()=>{
       assert.ok(fs.existsSync(path.join(dir,m[1])),`${f}: broken link ${m[1]}`);}}
   assert.ok(fs.readFileSync('AGENTS.md','utf8').length<8000,'the core stays short');
   assert.equal(fs.readFileSync('CLAUDE.md','utf8').trim(),'@AGENTS.md');
+});
+
+test('agent:suites: direct import, path read, changed ids; bounded and silent when nothing matches (#1523)',()=>{
+  const root=fs.mkdtempSync(path.join(tmpdir(),'ags-'));
+  const put=(f,t)=>{fs.mkdirSync(path.dirname(path.join(root,f)),{recursive:true});fs.writeFileSync(path.join(root,f),t)};
+  put('src/ui/a.js','export const a=1');put('src/ui/b.js',"import {a} from './a.js'");put('src/ui/alone.js','');
+  put('scripts/other-tests.mjs',"import {a} from '../src/ui/a.js'");
+  put('scripts/far-tests.mjs',"const m=await import('../src/ui/b.js')");
+  put('scripts/reads-tests.mjs',"readFileSync('src/ui/a.js')");
+  put('scripts/page-browser-tests.mjs',"click('#gardienRare')");
+  put('scripts/none-tests.mjs',"const word='nothing'");
+  put('scripts/not-a-suite.mjs',"import {a} from '../src/ui/a.js'");
+  const g=graph(root),names=(files,o)=>suitesFor(files,g,o).map(s=>s.suite);
+  assert.deepEqual(names(['src/ui/a.js']),['scripts/other-tests.mjs','scripts/reads-tests.mjs','scripts/far-tests.mjs']);
+  assert.deepEqual(names(['src/ui/a.js'],{limit:1}),['scripts/other-tests.mjs']);
+  assert.deepEqual(names(['src/ui/alone.js']),[],'no invented link');
+  assert.deepEqual(names(['src/ui/alone.js'],{changed:'<p id="gardienRare">'}),['scripts/page-browser-tests.mjs']);
+  assert.deepEqual(names(['scripts/none-tests.mjs']),['scripts/none-tests.mjs'],'an edited suite is always listed');
+  assert.deepEqual(names(['scripts/deleted-tests.mjs']),[]);
 });
