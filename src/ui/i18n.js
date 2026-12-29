@@ -85,8 +85,36 @@ export const locales = Object.freeze({
   es: Object.freeze({ nativeName: 'Español', enabled: true, fallback: 'fr', messages: Object.freeze({ ...esPrivacy, ...esDaily, ...esResults, ...esBoard, ...esLogicLanding, ...esWelcome, ...esLearning, ...esPwaWelcome, ...esSocial, ...esDuel, ...esAdmin, ...esAdminActivity, ...esCircles, ...esPlay, ...esHints, ...esConstellations, ...esMap, ...esStore, ...esStatus, ...esAccountFlow, ...esSky, ...esShell, ...expansionMessages(expansion, 'es', esSky) }) }),
 });
 
+// #1530: languages being prepared. The published site never registers one: only a local
+// test server loads them (src/main.js, recette/langues). They fall back to English.
+const prepared = new Map();
+export function registerPreparedLocale(code, { nativeName, messages, fallback = 'en' }) {
+  if (Object.hasOwn(locales, code) || !Object.hasOwn(locales, fallback)) throw Error('prepared-locale');
+  prepared.set(code, Object.freeze({
+    nativeName, fallback, enabled: true,
+    messages: Object.freeze({ ...messages, ...expansionMessages(expansion, fallback, messages) }),
+  }));
+}
+// The language of what exists only in the published languages (legal pages, share links,
+// manifests, server messages) for a player reading `locale`.
+export const publishedLocale = locale =>
+  Object.hasOwn(locales, locale) ? locale : prepared.get(locale)?.fallback ?? DEFAULT_LOCALE;
+
+const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
+export function preparedLanguagesRequested({ location, sessionStorage }) {
+  if (!LOCAL_HOSTS.has(location.hostname)) return false;
+  try {
+    const asked = new URLSearchParams(location.search).get('langues');
+    if (asked) sessionStorage?.setItem('lumenPreparedLanguages', asked);
+    return (asked ?? sessionStorage?.getItem('lumenPreparedLanguages')) === 'recette';
+  } catch {
+    return false;
+  }
+}
+
 function lookup(registry, locale) {
-  return Object.hasOwn(registry, locale) ? registry[locale] : undefined;
+  if (Object.hasOwn(registry, locale)) return registry[locale];
+  return registry === locales ? prepared.get(locale) : undefined;
 }
 
 function matchLanguage(registry, language) {
@@ -175,7 +203,7 @@ export function createLocalePreference({
     },
     get locale() { return currentLocale(); },
     get options() {
-      return Object.entries(registry).filter(([, entry]) => entry.enabled)
+      return [...Object.entries(registry), ...(registry === locales ? prepared : [])].filter(([, entry]) => entry.enabled)
         .map(([code, { nativeName }]) => ({ code, nativeName }));
     },
     translator: () => createTranslator({ registry, locale: currentLocale() }),

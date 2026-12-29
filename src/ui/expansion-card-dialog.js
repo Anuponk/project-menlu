@@ -3,7 +3,7 @@
 // labelled as such and names its source; everything else is labelled imaginary. The text
 // is fetched on the first tap (src/campaign/expansion-card-store.js).
 import { expansionCards } from '../campaign/expansion-card-store.js';
-import { createTranslator } from './i18n.js';
+import { createTranslator, publishedLocale } from './i18n.js';
 
 export function createExpansionCardDialog(
   document,
@@ -127,7 +127,7 @@ export function createExpansionCardDialog(
     dialog.showModal();
     close.focus({ preventScroll: true });
     dialog.scrollTop = 0;
-    const card = await cards.card(entry.id, locale());
+    const card = await cards.card(entry.id, publishedLocale(locale()));
     // Closed, or opened on another constellation, while the card was on its way.
     if (request !== asked || !dialog.open) return;
     if (card) fill(card);
