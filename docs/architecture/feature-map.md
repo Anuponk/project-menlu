@@ -29,7 +29,10 @@ storage. The adventure link in Mon ciel opens the existing adventure/quest flow.
 The existing review trophy uses the same paged source through an optional V2
 reader in `group-ranking.js`; V1 keeps its original reader.
 It reuses the shared podium, separates position from tied rank, and excludes podium
-and visible personal duplicates. V1 keeps its existing ranking services and Echoes.
+and visible personal duplicates. V1 keeps its existing ranking services.
+Virtual companions (#1545): `ui/companions.js` reads `lumen_companions` apart and merges its marks into the
+general list of a quest or a day (`podium.js::createCompanionRow`); podium, ranks and headcount never see them.
+Rules, calibration and stop: `docs/VIRTUAL_COMPANIONS_1545.md`.
 The V2 constellation
 detail (#1101) numbers rows 1–10, shows the local official record of the current grid
 revision and the caller's place from `lumen_my_quest_places(p_constellation)` (one

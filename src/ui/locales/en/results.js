@@ -36,6 +36,8 @@ export default Object.freeze({
   'ranking.afterConfirmation': "Leaderboard after confirmation",
   'ranking.board': "Puzzle leaderboard",
   'ranking.top': "Top three times",
+  'ranking.virtual': "Virtual",
+  'ranking.virtualNote': "Virtual companions are time marks. They do not count in the ranking.",
   'ranking.echo': "Virtual echo",
   'ranking.you': "You",
   'ranking.yourPlace': "You: {place}",

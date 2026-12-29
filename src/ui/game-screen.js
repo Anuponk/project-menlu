@@ -1,6 +1,7 @@
 import {createPodium} from './podium.js';
 import {createV2Competition} from './v2-competition.js';
 import {createCompetitionRanking} from './competition-ranking.js';
+import {readCompanions} from './companions.js';
 import {createDailyAttemptStorage} from '../persistence/daily-attempt-storage.js';
 import {createAdventurePosition} from './adventure-position.js';
 import {createDailyPushClient,setupDailyPushSettings,pushContext,capturePushSettingsReturn,canOpenAppSettings} from './daily-push.js';
@@ -2359,7 +2360,7 @@ function ensureV2Competition(){
   getPacks:()=>(model().skies||[]).flatMap(sky=>sky.packs||[]),getPackId:()=>skySelection(model(),{},currentQuestPosition()).adventure?.id,
   adventureName:pack=>adventureDisplayName(pack,t),getToday:()=>dailyQuestToday,
   loadToday:()=>discoverDailyToday(lumenUser?.id),header:()=>v2Shell.header(),
-  loadDaily:day=>dailyClient.board(day),loadWeek:day=>dailyClient.week(day),loadPage:args=>readCompetitionPage(args),
+  loadDaily:day=>dailyClient.board(day),loadWeek:day=>dailyClient.week(day),loadPage:args=>readCompetitionPage(args),loadCompanions:args=>readRankingCompanions(args),
   questsOf:pack=>canonicalPackQuests(pack.id),
   canReplay:q=>questIsCompleted(lumenProgress,q.id)&&reviewQuestAvailable(q)&&!liveAbandonableAttempt(),
   formatDuration,locale:()=>dailyLocale(),onPlay:(training,day)=>void openV2Daily(training,day),
@@ -2375,11 +2376,17 @@ async function readCompetitionPage(args){
  const {data,error}=await client.rpc('lumen_competition_ranking',args);
  const now=rankingContext();if(error||now.owner!==owner||now.client!==client)throw Error('ranking_unavailable');return data;
 }
+// #1545: the virtual companions of a list, read apart from the ranking; [] on any failure.
+async function readRankingCompanions(args){
+ const {owner,client}=rankingContext();if(!owner||!client)return [];
+ const list=await readCompanions((name,parameters)=>client.rpc(name,parameters),args),now=rankingContext();
+ return now.owner===owner&&now.client===client?list:[];
+}
 const competitionLists=new WeakMap();
 function mountCompetitionList(target,args,initial=null){
  if(!v2Shell.active()||!target)return;
  competitionLists.get(target)?.clear();
- const view=createCompetitionRanking({document,t,owner:()=>lumenUser?.id,listOnly:true,value:row=>args.p_kind==='week'?t('daily.weekPoints',{count:row.points}):formatDuration(row.score),loadPage:(offset,limit)=>initial&&offset===3?Promise.resolve({...initial,rows:initial.rows.filter(r=>r.position>3)}):readCompetitionPage({...args,p_offset:offset,p_limit:limit}),onPage:data=>{if(competitionLists.get(target)!==view)return;if(args.p_kind==='daily'){const podium=target.querySelector(':scope > .lumen-podium');if(podium)podium.replaceWith(createPodium(document,data.top,{value:row=>formatDuration(row.score),t,label:t('ranking.top')}));const count=target.querySelector('.daily-board-count');if(count)count.textContent=t(args.p_scope==='friends'?'daily.friendsCount':'daily.participantCount',{count:data.participants})}for(const card of target.querySelectorAll('.lumen-my-position,.ranking-personal.ranking-mine'))card.hidden=data.rows.some(r=>r.mine)}});
+ const view=createCompetitionRanking({document,t,owner:()=>lumenUser?.id,listOnly:true,loadCompanions:()=>readRankingCompanions(args),value:row=>args.p_kind==='week'?t('daily.weekPoints',{count:row.points}):formatDuration(row.score),loadPage:(offset,limit)=>initial&&offset===3?Promise.resolve({...initial,rows:initial.rows.filter(r=>r.position>3)}):readCompetitionPage({...args,p_offset:offset,p_limit:limit}),onPage:data=>{if(competitionLists.get(target)!==view)return;if(args.p_kind==='daily'){const podium=target.querySelector(':scope > .lumen-podium');if(podium)podium.replaceWith(createPodium(document,data.top,{value:row=>formatDuration(row.score),t,label:t('ranking.top')}));const count=target.querySelector('.daily-board-count');if(count)count.textContent=t(args.p_scope==='friends'?'daily.friendsCount':'daily.participantCount',{count:data.participants})}for(const card of target.querySelectorAll('.lumen-my-position,.ranking-personal.ranking-mine'))card.hidden=data.rows.some(r=>r.mine)}});
  competitionLists.set(target,view);target.append(view.root);void view.load();
 }
 // Jouer V2 home (option B): Défi du jour first, then the current quest. No request:

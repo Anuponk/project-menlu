@@ -3,7 +3,7 @@
 // seasonal days) and private circles. One builder for DOM and for HTML strings
 // (htmlDocument), one class contract and one stylesheet section (styles.css « #974
 // LUMEN podium »). Pure presentation: ranks, ties and values always come from the
-// server; no fictitious row is ever drawn.
+// server. Virtual companions (#1545) have their own row, never a rank nor a podium step.
 //
 // Class contract (kept from the quest podium so victory layouts stay stable):
 //   ol.lumen-podium.ranking-podium > li.lumen-step.ranking-row.ranking-step-N
@@ -70,6 +70,16 @@ export function createRankRow(doc, row, {value = (r) => r.value, t = (k) => k} =
   li.dataset.place = String(row.place);
   li.append(node(doc, 'span', 'lumen-rank', row.place), node(doc, 'span', 'lumen-rank-name', row.nickname), node(doc, 'span', 'lumen-rank-value', value(row)));
   if (row.mine) li.append(node(doc, 'span', 'lumen-sr', t('ranking.you')));
+  return li;
+}
+
+// #1545: a virtual companion is a time mark in the list: no rank, and its nature is written.
+export function createCompanionRow(doc, row, {value = (r) => r.value, t = (k) => k} = {}) {
+  const li = node(doc, 'li', cls('lumen-rank-row', 'is-companion'));
+  const mark = node(doc, 'span', 'lumen-rank', '✧'), name = node(doc, 'span', 'lumen-rank-name', row.nickname);
+  mark.setAttribute('aria-hidden', 'true');
+  name.append(node(doc, 'small', 'lumen-companion-tag', t('ranking.virtual')));
+  li.append(mark, name, node(doc, 'span', 'lumen-rank-value', value(row)));
   return li;
 }
 

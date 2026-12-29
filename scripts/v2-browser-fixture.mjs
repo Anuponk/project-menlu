@@ -130,6 +130,7 @@ export function fixture(grant, daily, variant, controlled, locale = 'fr', access
       const all=Array.from({length:20},(_,i)=>({position:i+1,place:i+1,points:100-i,score:50+i,nickname:'QA '+(i+1),mine:i===19,virtual:false}));
       return {data:{scoringVersion:2,participating:true,participants:20,realParticipants:20,top:all.slice(0,3),personal:all[19],rows:all.slice(args.p_offset,args.p_offset+args.p_limit),offset:args.p_offset,more:args.p_offset+args.p_limit<20}};
     }
+    if(name==='lumen_companions')return {data:{version:1,virtual:true,companions:window.__companions??[]}};
     if(name==='lumen_group_ranking'){
       window.__rankingReads=(window.__rankingReads||0)+1;
       window.__rankTargets.push(args.p_id);

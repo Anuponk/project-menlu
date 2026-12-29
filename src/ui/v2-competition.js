@@ -29,6 +29,7 @@ export function createV2Competition({
   onBack = () => {},
   loadDaily,
   loadPage,
+  loadCompanions = () => [],
   questsOf,
   canReplay,
   formatDuration,
@@ -142,6 +143,7 @@ export function createV2Competition({
                 })
               : formatDuration(row.score),
         caption,
+        loadCompanions: () => (context().owner === captured ? loadCompanions(args) : []),
         loadPage: (offset, limit) => {
           if (context().owner !== captured) throw Error('account_changed');
           // #1512: the week's general ranking was just read for the card; same window.

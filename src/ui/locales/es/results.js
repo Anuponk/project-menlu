@@ -37,6 +37,8 @@ export default Object.freeze({
   'ranking.afterConfirmation': "Clasificación tras la confirmación",
   'ranking.board': "Clasificación de la cuadrícula",
   'ranking.top': "Los tres mejores tiempos",
+  'ranking.virtual': "Virtual",
+  'ranking.virtualNote': "Los compañeros virtuales son referencias de tiempo. No cuentan en la clasificación.",
   'ranking.echo': "Eco virtual",
   'ranking.you': "Tú",
   'ranking.yourPlace': "Tú: {place}",

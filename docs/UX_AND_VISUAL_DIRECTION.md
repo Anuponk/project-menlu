@@ -943,9 +943,10 @@ Seuls « ↻ Rejouer » (entrée de rejeu existante, délai des badges compris) 
 puisqu'un défi naît d'une tentative qualifiante jouée, pas d'une consultation. Rien n'est écrit (`src/ui/quest-review.js`). Les égalités et l'ordre déterministe restent calculés sur tous
 les scores côté serveur. Aucun défilement de liste ou de page.
 
-Les profils « Écho … » portent toujours une mention « Écho virtuel » pour les lecteurs d’écran. Leurs temps fixes sont
-des objectifs conçus à partir de la difficulté, pas des performances humaines.
-Un joueur réel remplace un Écho jusqu'à leur disparition à dix participants.
+Depuis #1545, plus aucun Écho n'occupe le podium : il montre les seuls humains, un à trois.
+Trente compagnons virtuels donnent des repères de temps dans la liste, avec l'étiquette visible
+« Virtuel », le signe ✧ à la place du rang et une phrase sous la liste
+(`docs/VIRTUAL_COMPANIONS_1545.md`).
 Aucun faux effectif humain ou percentile. Participation automatique sous pseudo
 unique après activation juridique et information ; opposition persistante et
 réinscription explicite depuis Compte. Réseau/API indisponible : classement
