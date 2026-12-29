@@ -16,6 +16,10 @@
     "20261229100000_release_health_1459.sql": {
       "older_client": "works",
       "why": "Lectures d'administration et alerte. L'ancien serveur de courriels ne connaît pas l'alerte « release » : garder les scripts du serveur à jour."
+    },
+    "20261229110000_progressive_activation_1467.sql": {
+      "older_client": "works",
+      "why": "Ajouts seulement, réservés à l'exploitant. Aucun écran ni aucune fonction existante ne les appelle."
     }
   }
 }

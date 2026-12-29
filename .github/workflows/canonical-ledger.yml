@@ -1378,7 +1378,13 @@ jobs:
       - name: Verify combined outages on two devices against a witness account (#1465, real client, real SQL)
         env:
           PGPASSWORD: isolated-test-only
-        run: node scripts/outage-matrix-tests.mjs
+        run: |
+          node scripts/outage-matrix-tests.mjs
+          # #1466: the oldest supported page, then the previous release (shallow clone: fetch them).
+          for client in 3fee4b64b18c17fbea393dfa481794b2712a2a94 6c062a46bd8dd3fe87023d2520ec6f937dfcb62f; do
+            git fetch --quiet --depth 1 origin "$client"
+            node scripts/outage-matrix-tests.mjs --runs 6 --client "$client"
+          done
       - name: Verify the read-only audit of progress, purchases and rankings (#1464)
         env:
           PGPASSWORD: isolated-test-only
@@ -1394,3 +1400,11 @@ jobs:
             -f supabase/migrations/20261229090000_module_pauses_1458.sql \
             -c "alter default privileges in schema public revoke execute on functions from anon,authenticated" \
             -f scripts/fixtures/module-pauses-1458.sql
+      - name: Verify step-by-step activation, stable pilots and return to off (#1467)
+        env:
+          PGPASSWORD: isolated-test-only
+        run: |
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 \
+            -f supabase/migrations/20261229110000_progressive_activation_1467.sql \
+            -f supabase/migrations/20261229110000_progressive_activation_1467.sql \
+            -f scripts/fixtures/progressive-activation-1467.sql

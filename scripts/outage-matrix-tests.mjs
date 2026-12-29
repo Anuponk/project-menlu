@@ -10,22 +10,20 @@
 //   progress, the stardust and the purchases are those of a witness account which received
 //   the same commands once, in the same order, without any outage; every run has its ranking
 //   answer and each published score is the best of the runs the server accepted.
-// Usage: PGPASSWORD=… node scripts/outage-matrix-tests.mjs [--runs n] [--seed n]
+// #1466: with --client <commit>, the first device runs the real code of that former version
+// against today's SQL, next to an updated device, until its own update in the middle of a run.
+// Usage: PGPASSWORD=… node scripts/outage-matrix-tests.mjs [--runs n] [--seed n] [--client sha]
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { openRealSql } from './fixtures/real-sql.mjs';
 import { canonicalQuestList } from '../src/campaign/canonical-quests.js';
-import { createDurableCanonicalVictoryOutbox } from '../src/persistence/durable-canonical-outbox.js';
-import { replayCanonicalVictoryOutbox } from '../src/persistence/canonical-outbox.js';
-import { commitCanonicalVictoryViaLedger } from '../src/persistence/canonical-progress.js';
-import { loadCommittedCanonicalAttempt } from '../src/persistence/canonical-command.js';
-import { commitWalletCommand, submitWalletCommand, walletSpendIdentity } from '../src/persistence/wallet-command.js';
-import { createRankingClient } from '../src/persistence/ranking.js';
-import { attemptOperationId } from '../src/game/attempt-engine.js';
 import { compareAndSwapCloudProfile, loadVerifiedProfile, sameCloudProfile } from '../src/persistence/cloud-profile.js';
+import { clientOf } from './fixtures/client-version.mjs';
 
 const option = (name, value) => (process.argv.includes(name) ? Number(process.argv[process.argv.indexOf(name) + 1]) : value);
 const RUNS = option('--runs', 16), SEED = option('--seed', 1465), STEPS = 26;
+const FORMER = process.argv.includes('--client') ? process.argv[process.argv.indexOf('--client') + 1] : null;
+const current = await clientOf(null), former = FORMER ? await clientOf(FORMER) : current;
 const { sql, forget, quote, rpc, close } = await openRealSql('outage_matrix');
 const known = new Map(JSON.parse(await sql('select jsonb_agg(jsonb_build_array(quest_id,grid_revision)) from lumen_commands.quest_rules;')));
 const quests = canonicalQuestList().filter((q) => q.legacyIndex === null && known.has(q.id) && (q.gridRevision ?? 0) === known.get(q.id)).slice(0, 5);
@@ -55,7 +53,7 @@ async function account() {
     xp: 0, skyScore: 0, skyHistoryVersion: 4, shards: 30 };
   const made = await rpc(id, 'lumen_initialize_profile', { p_payload: profile, p_expected_user_id: id });
   assert(!made.error, JSON.stringify(made.error));
-  await commitWalletCommand({ rpc: (n, a) => rpc(id, n, a) }, id, 'wallet-establish-v1', { kind: 'establish' });
+  await current.commitWalletCommand({ rpc: (n, a) => rpc(id, n, a) }, id, 'wallet-establish-v1', { kind: 'establish' });
   await sql(`insert into lumen.profiles(user_id,nickname,nickname_ready) values(${quote(id)},${quote('P' + id.slice(0, 8))},true)
  on conflict(user_id) do update set nickname=excluded.nickname,nickname_ready=true;`);
   // Already in the rankings: joining later also imports former times (another rule, #638).
@@ -79,15 +77,15 @@ async function serve(user, world, name, args) {
 }
 const passTime = (user, seconds) => sql(`update lumen_commands.ranking_runs set issued_at=issued_at-make_interval(secs=>${seconds}) where user_id=${quote(user)};`);
 
-function createDevice(user, world, random) {
+function createDevice(user, world, random, code) {
   const data = new Map();
   const storage = { full: false, get length() { return data.size; }, key: (i) => [...data.keys()][i] ?? null, getItem: (k) => data.get(k) ?? null,
     setItem(k, v) { if (this.full) throw Object.assign(Error('full'), { name: 'QuotaExceededError' }); data.set(k, String(v)); }, removeItem: (k) => void data.delete(k) };
   const absent = async () => { throw Error('IndexedDB unavailable'); };
   // Only one durable store here (localStorage), the harder case; the game reads both.
   const fallback = { entries: async () => [], get: absent, put: absent, remove: absent };
-  const device = { storage, base: null, sequence: 0, attempt: randomUUID(), timing: false };
-  const queue = (namespace) => createDurableCanonicalVictoryOutbox(storage, { fallback, namespace, now: () => new Date(world.clock).toISOString() });
+  const device = { storage, code, base: null, sequence: 0, attempt: randomUUID(), timing: false };
+  const queue = (namespace) => device.code.createDurableCanonicalVictoryOutbox(storage, { fallback, namespace, now: () => new Date(world.clock).toISOString() });
   device.client = { rpc: async (name, args) => {
     const fault = world.outage && random.chance(world.outage) ? random.pick(FAULTS) : null;
     if (!fault) return serve(user, world, name, args);
@@ -102,11 +100,12 @@ function createDevice(user, world, random) {
   device.start = () => {
     device.victories = queue('Canonical');
     device.wallet = queue('Wallet');
-    device.ranking = createRankingClient({ storage, now: () => world.clock, getContext: () => ({ owner: user, client: device.client }) });
+    device.ranking = device.code.createRankingClient({ storage, now: () => world.clock, getContext: () => ({ owner: user, client: device.client }) });
   };
   // What hydration and the reconnection do: session renewed, receipts first, then commands.
   device.wake = async () => {
     await device.victories.resume(user, { kind: 'auth' });
+    const { replayCanonicalVictoryOutbox, commitCanonicalVictoryViaLedger, loadCommittedCanonicalAttempt, commitWalletCommand } = device.code;
     await replayCanonicalVictoryOutbox(device.victories, user,
       (questId, reward, options) => commitCanonicalVictoryViaLedger(device.client, questId, reward, { ...options, base: device.base }),
       { recoverCommitted: async (entry) => {
@@ -131,7 +130,7 @@ function createDevice(user, world, random) {
 async function run(seed) {
   const random = generator(seed), user = await account();
   const world = { clock: START, late: [], outage: 0.45, journal: [], accepted: new Set() }, trace = [], victories = [], spends = [];
-  const devices = [createDevice(user, world, random), createDevice(user, world, random)];
+  const devices = [createDevice(user, world, random, former), createDevice(user, world, random, current)];
   for (const d of devices) d.base = await loadVerifiedProfile({ rpc: (n, a) => rpc(user, n, a) }, { userId: user });
   const quietly = async (work) => { try { return await work(); } catch {} };
   for (let step = 0; step < STEPS; step++) {
@@ -144,7 +143,7 @@ async function run(seed) {
         hintUsed, challengeFailed: false, qualifiedDay: at.slice(0, 10), qualifiedAt: at,
         ...(device.timing ? { timing: { version: 1, gridRevision: quest.gridRevision ?? 0, helpUses: { hint: hintUsed ? 1 : 0, verify: 0, guided: 0 } } } : {}) };
       const attempt = { attemptId: randomUUID(), resetCount: 0, rankingVersion: 1, startedAt: world.clock, qualifying: facts.qualifying, helpUses: { hint: hintUsed ? 1 : 0, verify: 0, guided: 0 } };
-      const operationId = attemptOperationId(attempt), reward = { facts };
+      const operationId = device.code.attemptOperationId(attempt), reward = { facts };
       await quietly(() => device.ranking.begin(quest, attempt));
       if (random.chance(0.1)) {
         // Full storage: the queue must refuse, never pretend; the player frees space and retries.
@@ -160,10 +159,10 @@ async function run(seed) {
       trace.push(`${step} device ${which} wins ${quest.id}`);
       if (random.chance(0.25)) { seen['abrupt stop']++; device.start(); } else await quietly(device.wake);
     } else if (action < 0.56) {
-      const spend = walletSpendIdentity('hint', { attemptId: device.attempt }, ++device.sequence);
+      const spend = device.code.walletSpendIdentity('hint', { attemptId: device.attempt }, ++device.sequence);
       spends.push(spend.operationId);
       trace.push(`${step} device ${which} uses a hint`);
-      await quietly(() => submitWalletCommand(device.wallet, device.client, user, spend.operationId, spend.request));
+      await quietly(() => device.code.submitWalletCommand(device.wallet, device.client, user, spend.operationId, spend.request));
     } else if (action < 0.68) {
       trace.push(`${step} device ${which} restarts`);
       device.start();
@@ -177,6 +176,7 @@ async function run(seed) {
       // The new version adds the official timing to the facts; the queue keeps the former ones.
       seen.update++;
       device.timing = true;
+      device.code = current;
       device.start();
       trace.push(`${step} device ${which} updated`);
     } else if (action < 0.9) {
@@ -277,4 +277,4 @@ if (failures.length) {
 }
 if (RUNS >= 16) for (const [name, count] of Object.entries(seen)) assert(count > 0, 'never drawn: ' + name);
 assert(published > 0 || failures.length, 'no score was published: the rankings were not exercised');
-console.log(`outage matrix: ${RUNS} runs of ${STEPS} steps on two devices, nothing lost, doubled or blocked, ${published} scores checked · ` + Object.entries(seen).map(([k, v]) => `${k} ${v}`).join(', '));
+console.log(`outage matrix${FORMER ? ' with client ' + FORMER : ''}: ${RUNS} runs of ${STEPS} steps on two devices, nothing lost, doubled or blocked, ${published} scores checked · ` + Object.entries(seen).map(([k, v]) => `${k} ${v}`).join(', '));

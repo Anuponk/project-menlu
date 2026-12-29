@@ -54,7 +54,11 @@ findings(severity,finding,user_id) as (
   union all select 'anomaly','divergence: published time worse than an accepted one',b.user_id from best b join lumen_commands.ranking_scores s
     on s.user_id=b.user_id and s.quest_id=b.quest_id and s.grid_revision=b.grid_revision where s.score>b.score
   union all select 'anomaly','divergence: score answered, victory missing',r.user_id from runs r where r.status in ('confirmed','ineligible') and r.score is null
-  union all select 'information','score on its way (victory received, ranking not answered yet)',r.user_id from runs r join members using(user_id) where r.status is null and r.score is not null
+  union all select 'information','score on its way (victory received, ranking not answered yet)',r.user_id from runs r join members using(user_id) where r.status is null and r.score is not null and r.issued_at>now()-interval '7 days'
+  -- Older than a week, nothing will come: the usual cause is a player out of the rankings at
+  -- that time, whose device archived the capture (#962). The progress itself is complete.
+  union all select 'information','time never published for more than 7 days (played out of the rankings)',r.user_id from runs r join members using(user_id)
+    where r.status is null and r.score is not null and r.eligible and r.issued_at<=now()-interval '7 days'
   union all select 'information','run started, not finished',r.user_id from runs r where r.status is null and r.score is null
   union all select 'information','run not classified (replayed within 15 minutes, or not qualifying)',r.user_id from runs r where r.status='ineligible'
   union all select 'information','published time without a run (imported on joining, or merged from a guest)',s.user_id from members m join lumen_commands.ranking_scores s using(user_id)

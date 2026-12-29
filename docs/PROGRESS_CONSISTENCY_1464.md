@@ -14,7 +14,7 @@ adresse. Élargir par paliers seulement si la durée reste basse : chaque profil
 | Gravité | Sens |
 |---|---|
 | `anomaly` | Doit être absent. Perte (`loss`), double récompense (`duplicate`) ou désaccord (`divergence`). |
-| `information` | Situation normale, nommée pour ne pas être prise pour une corruption : score en route, partie rejouée dans les 15 minutes, temps importé à l'inscription au classement, droit offert, victoire en attente sur un appareil. |
+| `information` | Situation normale, nommée pour ne pas être prise pour une corruption : score en route, temps jamais publié parce que le joueur était hors classement, partie rejouée dans les 15 minutes, temps importé à l'inscription au classement, droit offert, victoire en attente sur un appareil. |
 | `scope` | Nombre de comptes réellement examinés. |
 
 Écartés volontairement : invités fusionnés (leurs scores sont partis vers le compte), quêtes remises
@@ -42,8 +42,13 @@ L'audit ne répare rien, et rien ne se répare automatiquement.
 
 ## Preuves et limites
 `scripts/progress-consistency-tests.mjs` (job `ledger-sql`) joue de vraies commandes sur des comptes
-fictifs : neuf situations saines sans fausse alerte, neuf corruptions nommées une par une. Les
+fictifs : dix situations saines sans fausse alerte, neuf corruptions nommées une par une. Les
 protections de la base refusent ces corruptions ; le test les contourne exprès sur la base jetable.
 
 L'audit ne voit pas une victoire qui n'a jamais quitté un appareil muet, ni un temps joué avant les
 reçus. Il ne compare pas l'expérience (XP) au détail, faute de reçu pour les plus anciennes quêtes.
+
+Première lecture en production, le 29/12/2026, sur les 30 derniers comptes actifs : aucune anomalie.
+Environ 184 temps éligibles d'un seul compte, joués du 9 au 29 novembre, n'ont jamais été publiés.
+C'est le cas connu de #962 : un compte alors hors classement, dont l'appareil a archivé les envois. Sa
+progression est complète. Les publier aujourd'hui serait une décision de classement, non une réparation.
