@@ -19,10 +19,18 @@ export function landingChannel({ userAgent = '', userAgentData } = {}) {
   return /^android$/i.test(userAgentData?.platform || '') || /Android/i.test(userAgent) ? 'android' : 'web';
 }
 
+// A computer cannot install the app, but its owner may have an Android phone. An iPhone or an
+// iPad (which calls itself a Mac, with a touch screen) cannot: no link to a store it lacks.
+export function landingDesktop(navigator = {}) {
+  const agent = navigator.userAgent || '';
+  return landingChannel(navigator) === 'web' && !/iPhone|iPad|iPod|Mobile/i.test(agent) && !(/Macintosh/i.test(agent) && navigator.maxTouchPoints > 1);
+}
+
 export function mountFirstQuest(doc, win, texts = {}) {
   const t = translator(texts);
   const channel = landingChannel(win.navigator);
   for (const link of doc.querySelectorAll('[data-lumen-platform]')) link.hidden = link.dataset.lumenPlatform !== channel;
+  for (const node of doc.querySelectorAll('[data-lumen-desktop]')) node.hidden = !landingDesktop(win.navigator);
 
   const board = doc.getElementById('quest-board');
   const reg = JSON.parse(board.dataset.regions);

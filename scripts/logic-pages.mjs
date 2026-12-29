@@ -23,7 +23,7 @@ export const PAGES = Object.freeze({
     genre: ['Logic puzzle', 'Deduction puzzle', 'Star Battle'],
     eyebrow: 'LUMEN · STAR PLACEMENT PUZZLE', h1: 'A logic puzzle you solve without guessing',
     lead: 'Five colors, five Guardians. Each row, each column and each color takes exactly one, and two Guardians never touch, not even at a corner.',
-    next: 'Continue with Lumen', download: 'Download LUMEN for free', badgeAlt: 'Get Lumen on Google Play', playStore: 'Get it on Google Play', play: 'Play on the web',
+    next: 'Continue with Lumen', download: 'Download LUMEN for free', badgeAlt: 'Get Lumen on Google Play', playStore: 'Get it on Google Play', play: 'Play on the web', alsoAndroid: 'Also on Android, from Google Play',
     tryIt: 'The grid on this page is the real first quest. Nothing to install, nothing to fill in.',
     boardTitle: 'Your first grid', placed: 'Guardians placed', gridAlt: 'The first grid: five colored territories', noscript: 'Turn on JavaScript to play this grid.',
     controls: 'Tap once to rule a cell out, tap again to place a Guardian. On a touch screen, a long press places one directly. With a keyboard: arrows to move, Enter to change the cell.',
@@ -50,7 +50,7 @@ export const PAGES = Object.freeze({
     genre: ['Juego de lógica', 'Puzle de deducción', 'Star Battle'],
     eyebrow: 'LUMEN · PUZLE DE COLOCACIÓN', h1: 'Un juego de lógica que se resuelve sin adivinar',
     lead: 'Cinco colores y cinco Guardianes. En cada fila, cada columna y cada color va exactamente uno, y dos Guardianes nunca se tocan, ni por una esquina.',
-    next: 'Seguir con Lumen', download: 'Descarga LUMEN gratis', badgeAlt: 'Descargar Lumen en Google Play', playStore: 'Descargar en Google Play', play: 'Jugar en la web',
+    next: 'Seguir con Lumen', download: 'Descarga LUMEN gratis', badgeAlt: 'Descargar Lumen en Google Play', playStore: 'Descargar en Google Play', play: 'Jugar en la web', alsoAndroid: 'También en Android, en Google Play',
     tryIt: 'La cuadrícula de esta página es la primera misión real. No hay nada que instalar ni que rellenar.',
     boardTitle: 'Tu primera cuadrícula', placed: 'Guardianes colocados', gridAlt: 'La primera cuadrícula: cinco territorios de colores', noscript: 'Activa JavaScript para jugar esta cuadrícula.',
     controls: 'Toca una vez para descartar una casilla y otra para colocar un Guardián. En pantalla táctil, una pulsación larga lo coloca directamente. Con teclado: flechas para moverte e Intro para cambiar la casilla.',
@@ -121,6 +121,7 @@ ${indexed ? alternates(reviewed) : ''}<meta property="og:url" content="${url}">
 <div class="play-callout" data-lumen-platform="android" hidden><p class="play-callout-title">${p.download}</p><div class="play-callout-row"><span class="play-arrow play-arrow-start" aria-hidden="true"></span><a class="google-play-badge" href="${store}"><img src="/src/landing/${p.badge}" alt="${p.badgeAlt}" width="194" height="75"></a><span class="play-arrow play-arrow-end" aria-hidden="true"></span></div></div>
 <a class="primary" data-lumen-platform="web" hidden href="/#lumen-app-language=${lang}">${p.play}</a>
 </div>
+<p class="small desktop-store" data-lumen-desktop hidden><a href="${store}">${p.alsoAndroid}</a></p>
 <p class="small">${p.tryIt}</p>
 </div>
 <section class="game real-quest" aria-labelledby="first-quest">

@@ -242,11 +242,19 @@ assert(gzipSync(englishDirectory).length<48*1024);
 
 // The logic-first entry is distinct from the celestial presentation page.
 const logicPage=read('jeu-de-logique/index.html');
-const {landingChannel}=await import('../src/landing/jeu-de-logique.js');
+const {landingChannel,landingDesktop}=await import('../src/landing/jeu-de-logique.js');
 assert.equal(landingChannel({userAgentData:{platform:'Android'}}),'android');
 assert.equal(landingChannel({userAgent:'Mozilla/5.0 (Linux; Android 15)'}),'android');
 assert.equal(landingChannel({userAgent:'Mozilla/5.0 (iPhone)'}),'web');
 assert.equal(landingChannel({userAgentData:{platform:'Windows'}}),'web');
+// The Google Play link of a computer: not on Android (its badge is there), nor on an iPhone or iPad.
+for(const [navigator,shown] of [
+ [{userAgent:'Mozilla/5.0 (Windows NT 10.0; Win64; x64)',maxTouchPoints:10},true],[{userAgent:'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)',maxTouchPoints:0},true],
+ [{userAgent:'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)',maxTouchPoints:5},false],[{userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)'},false],
+ [{userAgent:'Mozilla/5.0 (Linux; Android 15)'},false]
+])assert.equal(landingDesktop(navigator),shown,navigator.userAgent);
+for(const page of ['jeu-de-logique/index.html','logic-puzzle.html','juego-de-logica.html'])
+ assert.equal((read(page).match(/data-lumen-desktop hidden><a href="https:\/\/play\.google\.com\/store\/apps\/details\?id=com\.nopuna\.lumen">/g)||[]).length,1,page);
 const firstQuest=canonicalQuestList().find(q=>q.id==='base-q001');
 assert.deepEqual(JSON.parse(logicPage.match(/data-regions="([^"]+)"/)[1]),firstQuest.reg,
  'The playable grid is the actual first quest, not a reconstruction');
