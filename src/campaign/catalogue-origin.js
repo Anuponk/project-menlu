@@ -7,7 +7,7 @@ export const currentCatalogueOrigin=history.current;
 // ({revision, extends, expansion:{chapters}}). Both give the same kind of list.
 const versions=new Map();
 for(const entry of history.catalogues){
- if(Array.isArray(entry.quests)){versions.set(entry.revision,entry.quests);continue}
+ if(Array.isArray(entry.quests)){versions.set(entry.revision,Object.freeze(entry.quests));continue}
  const base=versions.get(entry.extends),chapters=entry.expansion?.chapters;
  if(!base||!Array.isArray(chapters)||!chapters.length||entry.revision<=entry.extends)throw Error('catalogue-revision:'+entry.revision);
  versions.set(entry.revision,Object.freeze([...base,...expansionQuestIdentities(chapters).map((quest,index)=>Object.freeze({id:quest.id,ordinal:base.length+index+1,legacyIndex:null,packId:quest.packId,constellationId:quest.constellationId}))]));

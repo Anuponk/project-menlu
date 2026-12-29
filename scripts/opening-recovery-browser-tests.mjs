@@ -63,6 +63,18 @@ try {
      localStorage.setItem('lumenCloudOwnerId','synthetic-owner');localStorage.setItem('lumenProgressV1',JSON.stringify({solved:{0:1},badges:{}}));`);
   };
 
+  // 0. #1528: a guest sees the same sky while the files load, never an empty page; it blocks no
+  // touch, says nothing in a language not known yet, and leaves with the arrival.
+  await send('Page.navigate', { url: origin + '/seed' });
+  await wait(300);
+  await evaluate("localStorage.clear();sessionStorage.clear();localStorage.setItem('lumenIntroPresentedV1','1')");
+  mode = 'slow';
+  await send('Page.navigate', { url: origin + '/' });
+  await until("document.querySelector('#accountSwitchHold .opening-logo')?.getClientRects().length>0", 'sky of a guest while the files load');
+  const guest = await evaluate(`(()=>{const h=document.getElementById('accountSwitchHold');return {hold:h.hidden,touch:getComputedStyle(h).pointerEvents,phrase:getComputedStyle(h.querySelector('.opening-scene span')).visibility}})()`);
+  assert.deepEqual(guest, { hold: true, touch: 'none', phrase: 'hidden' }, 'the account hold itself stays closed');
+  results.push({ step: 'guest opening' });
+
   // 1. A module of the shell is refused by the host (HTTP 429).
   await seed();
   mode = 'refused';
@@ -267,6 +279,14 @@ try {
   results.push({ step: 'normal starts' });
 
   if (process.argv[2]) fs.writeFileSync(process.argv[2], JSON.stringify({ results, physicalDevice: false }, null, 2));
+  // Last: a complete load installs the offline copy, which would hide the refusals above.
+  mode = 'ok';
+  await send('Page.navigate', { url: origin + '/seed' });
+  await wait(300);
+  await evaluate("localStorage.clear();sessionStorage.clear();localStorage.setItem('lumenIntroPresentedV1','1')");
+  await send('Page.navigate', { url: origin + '/' });
+  await until("!!window.lumenDiagnostics&&!document.documentElement.dataset.v2Boot", 'arrival of a guest');
+  assert.equal(await evaluate("document.getElementById('accountSwitchHold').getClientRects().length"), 0, 'the sky leaves with the arrival');
   console.log(JSON.stringify(results));
 } finally {
   await closeBrowser(send);

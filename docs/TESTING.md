@@ -3414,6 +3414,10 @@ are not exercised; the guest's sign-in through Google or email stays in `guest-s
 offline spend refused for lack of stardust stays queued for review, by decision of 4/11/2026, and is
 not drawn.
 
+**Modest phones (#1528)**: `scripts/mobile-performance.mjs`, by hand, throttled Chrome, one checkout
+against another: [PERFORMANCE_1528](PERFORMANCE_1528.md). **Costs (#1529)**: `scripts/cost-model.mjs`,
+checked by `cost-model-tests.mjs`: [COST_MODEL_1529](COST_MODEL_1529.md).
+
 **Load (#1468)**: `scripts/load-test.mjs`, by hand, on a disposable local database only:
 [LOAD_TEST_1468](LOAD_TEST_1468.md).
 

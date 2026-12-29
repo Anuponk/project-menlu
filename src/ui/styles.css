@@ -374,6 +374,11 @@ button{background:#121a29;color:#dcecff;border:1px solid #2b3b55;border-radius:1
   .opening-scene span{font-size:13px;color:#8fb4cc}
   .account-switch-hold-actions{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));left:0;right:0}
 }
+/* #1528: a guest waits for the same files as a member: the same sky, from the first frame, instead
+   of an empty dark page. Under every dialog, never in the way of a touch, without a sentence whose
+   language is not known yet; gone with the arrival. */
+html[data-v2-boot="pending"] #accountSwitchHold[hidden]{display:flex;z-index:900;pointer-events:none}
+html[data-v2-boot="pending"] #accountSwitchHold[hidden] .opening-scene span{visibility:hidden}
 /* #1187: a living sky, not a progress indicator. Every star has its own rhythm
    and starts mid-cycle, so the first frame already moves; constellations draw,
    rest and fade before starting again, so the loop has no visible seam. Only
