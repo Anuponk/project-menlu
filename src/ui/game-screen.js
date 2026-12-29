@@ -54,6 +54,7 @@ import {createDailyPopups,createRetryDelays,watchDialogs,withTimeout,DAILY_READ_
 import {officialTimingSupported,refreshOfficialTimingSupport} from '../persistence/official-time.js';
 import {createRankingClient} from '../persistence/ranking.js';
 import {applyStillness,createModulePauses,guardPausedCalls} from '../persistence/module-pauses.js';
+import {createServiceLoad,governServiceCalls} from '../persistence/service-load.js';
 import {createGuestRanking,GUEST_AUTH_KEY} from '../persistence/guest-ranking.js';
 import {commitLegacyVictoryCommand as commitGuestLegacyVictory} from '../persistence/legacy-command.js';
 import {setupSocialHub} from './social-hub.js';
@@ -1582,7 +1583,9 @@ try{if(!previewDay)lumenSupabase=window.supabase.createClient(LUMEN_SUPABASE_URL
 // #1458: emergency pauses. Known ones apply before the first call; see refreshModulePauses.
 const modulePauses=createModulePauses({storage:qaActive||previewDay?null:localStorage,onChange:changed=>onModulePauses(changed)});
 applyStillness(window,modulePauses.isPaused('animations'));
-guardPausedCalls(lumenSupabase,modulePauses);
+// #1463: one bound for both sessions; a paused call never counts as traffic.
+const serviceLoad=createServiceLoad();
+guardPausedCalls(governServiceCalls(lumenSupabase,serviceLoad,{owner:()=>'account:'+(lumenUser?.id??'')}),modulePauses);
 function onModulePauses(changed){
  if(changed.includes('animations'))applyStillness(window,modulePauses.isPaused('animations'));
  if(changed.includes('daily')){dailyTodayMemo=null;void refreshDailyEntry()}
@@ -1596,7 +1599,7 @@ function refreshModulePauses(){
 // key, never reads the sign-in URL). Inert while the server switch is closed.
 // #1503: never in an automated browser, whose tests would look like players who stopped.
 const guestRanking=lumenSupabase&&!automatedBrowser()?createGuestRanking({publicClient:lumenSupabase,storage:localStorage,
- createClient:()=>guardPausedCalls(window.supabase.createClient(LUMEN_SUPABASE_URL,LUMEN_SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storage:localStorage,storageKey:GUEST_AUTH_KEY}}),modulePauses)}):null;
+ createClient:()=>guardPausedCalls(governServiceCalls(window.supabase.createClient(LUMEN_SUPABASE_URL,LUMEN_SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storage:localStorage,storageKey:GUEST_AUTH_KEY}}),serviceLoad,{owner:()=>'guest:'+(guestRanking?.current?.()?.owner??'')}),modulePauses)}):null;
 let lumenNickname="";
 
 let accountOfferSignInPending=false;
@@ -8938,5 +8941,5 @@ wireLumenErasureControls();
 window.runHintTests=runHintTests;
 window.lumenDiagnostics=createDiagnostics(testModel,{init,runHintTests,setSoundEnabled,closeTutorial,hideSuccess,render,
  consumeArrival:()=>{v2Arrived=true;delete document.documentElement.dataset.v2Boot;if(!document.getElementById('mapModal').hidden)document.getElementById('closeMap')?.click()}});
-Object.assign(window.lumenDiagnostics,{uxArrived:()=>v2Arrived,previewChapter:()=>previewChapterTransition(),screens:()=>screenJournal?.snapshot()??null,dailyEntry:()=>dailyEntry?{...dailyEntry}:null,skySnapshot:()=>skyNavigation.snapshot(),setSkyCatalogue:(model,{reset=true}={})=>{mapCatalogueOverride=model;if(reset)skyNavigation.open();else skyNavigation.render()},refreshSky:()=>skyNavigation.render()});
+Object.assign(window.lumenDiagnostics,{serviceLoad:()=>serviceLoad.snapshot(),uxArrived:()=>v2Arrived,previewChapter:()=>previewChapterTransition(),screens:()=>screenJournal?.snapshot()??null,dailyEntry:()=>dailyEntry?{...dailyEntry}:null,skySnapshot:()=>skyNavigation.snapshot(),setSkyCatalogue:(model,{reset=true}={})=>{mapCatalogueOverride=model;if(reset)skyNavigation.open();else skyNavigation.render()},refreshSky:()=>skyNavigation.render()});
 }

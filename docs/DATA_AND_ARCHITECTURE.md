@@ -1741,6 +1741,10 @@ stay in the durable outbox and nothing is shown as confirmed. The next automatic
 30 s, then twice as long after each outage, up to 5 min. Background ranking sends stop at the
 first outage and wait 1 min up to 15 min.
 
+State of the service (#1461, #1463, contract [SERVICE_LOAD_1463](SERVICE_LOAD_1463.md)): secondary
+reads share a few places and rest during an outage. Every save, victory, result, purchase and account
+call still leaves at once, with its own retries: this bound never holds, reorders or answers them.
+
 Profile read-back by digest (#1000 lot 1, migration
 `20261123070000_profile_digest_read_1000.sql`): `lumen_profile_digest` returns only
 the SHA-256 of the stored profile text (account guard, read-only). The client's

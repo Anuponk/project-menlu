@@ -225,7 +225,8 @@ export const browserSuites=[
   {
     "script": "my-space-browser-tests.mjs",
     "output": "ci-my-space.json",
-    "port": 9274
+    "port": 9274,
+    "shard": 1
   },
   {
     "script": "beta-feedback-browser-tests.mjs",
@@ -244,7 +245,7 @@ export const browserSuites=[
   },
   {"script":"v2-competition-browser-tests.mjs","output":"ci-v2-competition.json","port":9278},
   {"script":"v2-notifications-browser-tests.mjs","output":"ci-v2-notifications.json","port":9279},
-  {"script":"v2-week-chrono-browser-tests.mjs","output":"ci-v2-week-chrono.json","port":9280},
+  {"script":"v2-week-chrono-browser-tests.mjs","output":"ci-v2-week-chrono.json","port":9280,"shard":2},
   {"script":"v2-morning-recap-browser-tests.mjs","output":"ci-v2-morning-recap.json","port":9284},
   {"script":"v2-recap-resume-browser-tests.mjs","output":"ci-v2-recap-resume.json","port":9295},
   {"script":"v2-sky-guide-browser-tests.mjs","output":"ci-v2-sky-guide.json","port":9285},
