@@ -180,7 +180,7 @@ import {adventureOfferModel,mountAdventureOffer,purchaseProgressMessage,updateAd
 import {purchaseThanksModel,showPurchaseThanks} from './purchase-thanks.js';
 import {createLumenDialog} from './lumen-dialog.js';
 import {createSupportQuickSend} from './support-quick-send.js';
-import {captureNativeVersion} from '../persistence/native-version.js';
+import {captureNativeVersion,readNativeUpdate} from '../persistence/native-version.js';
 import {playMasteryPrelude} from './mastery-prelude.js';
 import {createMenuPause} from './menu-pause.js';
 import {PLAY_CHECKOUT_AVAILABLE,playCheckoutOpen,createForegroundRecovery,createPlayPriceLoader,getPlayPurchaseService,verifyPlayPurchase,buyWithPlay,restorePlayPurchases,toPlayProductId,findOwnedPlayPurchase,playOwnershipMessage,playOwnershipSummary} from '../persistence/play-billing.js';
@@ -702,7 +702,7 @@ function recordCloudHealth(event,details={}){
  }catch(_){}
 }
 function cloudDiagnosticReport(){
- try{return JSON.stringify({app:"Lumen",version:document.getElementById("lumenAccountVersion")?.textContent||"unknown",events:JSON.parse(localStorage.getItem(cloudDiagKey)||"[]")},null,2)}
+ try{return JSON.stringify({app:"Lumen",version:document.getElementById("lumenAccountVersion")?.textContent||"unknown",...(LUMEN_NATIVE_VERSION?{android:LUMEN_NATIVE_VERSION,androidUpdate:readNativeUpdate(sessionStorage)}:{}),events:JSON.parse(localStorage.getItem(cloudDiagKey)||"[]")},null,2)}
  catch(_){return "Diagnostics indisponibles"}
 }
 function showAccountCloudDiagnostic(){

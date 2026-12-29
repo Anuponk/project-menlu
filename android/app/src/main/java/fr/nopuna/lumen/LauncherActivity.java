@@ -68,6 +68,7 @@ public final class LauncherActivity extends com.google.androidbrowserhelper.trus
     private int pendingRequest;
     private String policyStatus = "baseline";
     private String playStatus = "unchecked";
+    private String lastEvent;
     private AppUpdateInfo updateInfo;
     private AlertDialog dialog;
 
@@ -584,6 +585,9 @@ public final class LauncherActivity extends com.google.androidbrowserhelper.trus
         String nativeVersion = nativeVersionFragment();
         if (nativeVersion != null) fragment += "&" + nativeVersion;
         if (origin != null) fragment += "&" + origin;
+        // #1510: what this start's update check came to (see UpdateOutcome).
+        String update = UpdateOutcome.fragment(lastEvent, playStatus, installed, offered);
+        if (update != null) fragment += "&" + update;
         return url.buildUpon().encodedFragment(PushSettingsReturn.launchFragment(existing, fragment)).build();
     }
 
@@ -615,6 +619,7 @@ public final class LauncherActivity extends com.google.androidbrowserhelper.trus
     }
 
     private void log(String event) {
+        lastEvent = event;
         Log.i(TAG, "event=" + event + " installed=" + installed + " minimum=" + minimum
                 + " offered=" + offered + " policy=" + policyStatus + " play=" + playStatus);
     }

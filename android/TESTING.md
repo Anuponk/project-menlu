@@ -119,7 +119,7 @@ ce lot ; ne pas créer de faux tickets de bug à partir d'une simple hypothèse.
 
 ## Recette Google Play #845
 
-`UpdatePolicyTest` couvre l’éligibilité de l’offre, le minimum explicite,
+`UpdateOutcomeTest` couvre le mot transmis au jeu (#1510). `UpdatePolicyTest` couvre l’éligibilité de l’offre, le minimum explicite,
 l’absence de blocage sans cible, la reprise immédiate, le téléchargement prêt
 et les reports/refus par version. Le smoke de la CI lance l’alias historique
 sur la variante debug. Exécuter la matrice sur téléphone, avec une installation
@@ -132,6 +132,7 @@ Play conforme au [plan de publication](PLAY.md#mises-à-jour-natives-android-845
 | Reporter et refuser | Choisir « Plus tard », rouvrir avant/après 24 h. Annuler ensuite la feuille Play et rouvrir plusieurs fois. Le même code ne repropose rien après refus, un nouveau code peut être proposé. | Non testé |
 | Téléchargement et reprise | Accepter le mode flexible, lancer une quête pendant le téléchargement, revenir via Récents. Pas de redémarrage. À la prochaine ouverture à froid après le téléchargement, toucher « Installer » et rouvrir. Même compte et même tentative. | Non testé |
 | Version incompatible | Sur une piste de recette, rendre le code installé inférieur au minimum et proposer une cible compatible. Vérifier la feuille immédiate, annuler puis contrôler le repli fiche et l’absence de relance. Refaire en réussissant, puis vérifier le code installé et l’absence de blocage. | Non testé |
+| Résultat transmis au jeu (#1510) | Après chaque cas ci-dessus, ouvrir « Mon espace » → Données et confidentialité → Diagnostic de synchronisation : `androidUpdate` vaut `current`, `postponed`, `declined`, `accepted`, `silenced`, `timeout` ou `skipped` selon le cas, avec le code proposé. L'adresse de la page ne garde ni `lumen-native` ni `lumen-update`. | Non testé |
 | Transition de piste et réseau | Tester mode avion, réseau absent, Play désactivé ou indisponible, puis une piste proposant un code inférieur au minimum. Aucun blocage sans offre compatible. Vérifier le lien de secours quand Play ne peut pas ouvrir le parcours intégré. | Non testé |
 | Quête, paiement, synchronisation | Avec une offre disponible, reprendre via Récents et via l’icône pendant une quête, au retour de la feuille Billing et pendant la réconciliation. Vérifier qu’aucune feuille de mise à jour ne s’ouvre. Tester aussi un lien profond et un retour OAuth. | Non testé |
 | Persistance et commerce | Créer une tentative invitée puis refaire avec un compte de recette et une commande durable hors ligne. Mettre à jour sur place sans effacer les données. Relancer et reconnecter, vérifier compte, progression et accusé de réception unique de la commande. Vérifier prix, achat de licence, liaison `obfuscatedAccountId` via le résultat vérifié côté serveur et restauration des droits, sans consigner l’identifiant. | Non testé |
