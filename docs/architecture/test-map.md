@@ -646,7 +646,7 @@ Phase 2 follow-up: `admin-catalogue.test.mjs`, `generated-adventure-map.test.mjs
 
 Daily release window (#1498): `scripts/o2switch-release-window-tests.py`, `scripts/cockpit-operations-tests.mjs`.
 
-Player journey on the served version (#1457): `scripts/release-journey-tests.mjs` (Node gate: it starts its own Chrome, so the browser shards, close to their limit, stay unchanged), `release-journey.yml` (after publication).
+Player journey on the served version (#1457): `scripts/release-journey-tests.mjs` (`release-journey-tests.yml`, in parallel on the pull requests that touch it or the play screen: it does not fit in the ten minutes of the Node job), `release-journey.yml` (after publication).
 Deployment checks also exist as `scripts/o2switch-deploy-tests.py` and `scripts/o2switch-https-tests.py`. They are indexed only; deployment/Actions optimization belongs to phase 3.
 
 Release verification also covers a historical PR base with an advanced main
