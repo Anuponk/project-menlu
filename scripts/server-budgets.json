@@ -1,31 +1,31 @@
 {
   "démarrage, profil complet · médian": {
-    "blocks": 98,
+    "blocks": 101,
     "answer": 21036,
     "calls": 1
   },
   "démarrage, appareil à jour · médian": {
-    "blocks": 152,
+    "blocks": 134,
     "answer": 100,
     "calls": 1
   },
   "fin de quête · médian": {
-    "blocks": 537,
+    "blocks": 761,
     "answer": 1743,
     "calls": 1
   },
   "sauvegarde des réglages · médian": {
-    "blocks": 309,
+    "blocks": 292,
     "answer": 43,
     "calls": 1
   },
   "score classé · médian": {
-    "blocks": 1338,
+    "blocks": 546,
     "answer": 93,
     "calls": 2
   },
   "tableau d’une quête · médian": {
-    "blocks": 155,
+    "blocks": 125,
     "answer": 728,
     "calls": 1
   },
@@ -40,22 +40,22 @@
     "calls": 1
   },
   "fin de quête · volumineux": {
-    "blocks": 2963,
+    "blocks": 2925,
     "answer": 1959,
     "calls": 1
   },
   "sauvegarde des réglages · volumineux": {
-    "blocks": 2506,
+    "blocks": 2215,
     "answer": 43,
     "calls": 1
   },
   "score classé · volumineux": {
-    "blocks": 684,
+    "blocks": 634,
     "answer": 93,
     "calls": 2
   },
   "tableau d’une quête · volumineux": {
-    "blocks": 124,
+    "blocks": 116,
     "answer": 728,
     "calls": 1
   }

@@ -82,6 +82,8 @@ create or replace function server_budgets.kept(u uuid,n text,a jsonb) returns vo
       };
       // The first victory of an account builds its rankings once: played before measuring.
       await commitQuestCommand(plain, recent[200], { facts: facts(1000).facts }, randomUUID(), { userId: user });
+      // Fresh statistics: without them PostgreSQL hesitates between two plans, seven times apart.
+      await sql('vacuum analyze;');
       for (const [name, play] of Object.entries(journeys)) {
         const tries = [];
         for (let i = 0; i < 6; i++) {
