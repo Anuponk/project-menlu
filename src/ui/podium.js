@@ -43,6 +43,19 @@ export function podiumSteps(top = []) {
   return [rows[1], rows[0], rows[2]].filter(Boolean);
 }
 
+// #1547: another player's name opens its card (player-card.js, one listener for the page).
+// My own row, an old « Écho » and an empty name stay plain text.
+function playerName(doc, className, row, t) {
+  const name = node(doc, 'span', className);
+  if (row.mine || row.virtual || !row.nickname) { name.textContent = String(row.nickname ?? ''); return name; }
+  const link = node(doc, 'button', 'player-link', row.nickname);
+  link.setAttribute('type', 'button');
+  link.setAttribute('aria-label', t('playerCard.open', {name: row.nickname}));
+  link.dataset.player = String(row.nickname);
+  name.append(link);
+  return name;
+}
+
 export function createPodium(doc, top, {value = (r) => r.value, t = (k) => k, you = true, label} = {}) {
   const list = node(doc, 'ol', cls('lumen-podium', 'ranking-podium'));
   list.setAttribute('aria-label', label || t('ranking.top'));
@@ -56,7 +69,7 @@ export function createPodium(doc, top, {value = (r) => r.value, t = (k) => k, yo
     li.append(
       medal,
       node(doc, 'span', cls('lumen-sr', 'ranking-place'), row.place ?? row.position),
-      node(doc, 'span', 'ranking-name', row.nickname),
+      playerName(doc, 'ranking-name', row, t),
       node(doc, 'span', cls('ranking-time', 'lumen-value'), value(row)),
     );
     if (row.mine && you) li.append(node(doc, 'small', cls('ranking-you', 'lumen-sr'), t('ranking.you')));
@@ -68,7 +81,7 @@ export function createPodium(doc, top, {value = (r) => r.value, t = (k) => k, yo
 export function createRankRow(doc, row, {value = (r) => r.value, t = (k) => k} = {}) {
   const li = node(doc, 'li', cls('lumen-rank-row', row.mine && 'is-mine'));
   li.dataset.place = String(row.place);
-  li.append(node(doc, 'span', 'lumen-rank', row.place), node(doc, 'span', 'lumen-rank-name', row.nickname), node(doc, 'span', 'lumen-rank-value', value(row)));
+  li.append(node(doc, 'span', 'lumen-rank', row.place), playerName(doc, 'lumen-rank-name', row, t), node(doc, 'span', 'lumen-rank-value', value(row)));
   if (row.mine) li.append(node(doc, 'span', 'lumen-sr', t('ranking.you')));
   return li;
 }
@@ -76,7 +89,11 @@ export function createRankRow(doc, row, {value = (r) => r.value, t = (k) => k} =
 // #1545: a virtual companion is a time mark in the list: no rank, and its nature is written.
 export function createCompanionRow(doc, row, {value = (r) => r.value, t = (k) => k} = {}) {
   const li = node(doc, 'li', cls('lumen-rank-row', 'is-companion'));
-  const mark = node(doc, 'span', 'lumen-rank', '✧'), name = node(doc, 'span', 'lumen-rank-name', row.nickname);
+  const mark = node(doc, 'span', 'lumen-rank', '✧'), name = node(doc, 'span', 'lumen-rank-name'), link = node(doc, 'button', 'player-link', row.nickname);
+  link.setAttribute('type', 'button');
+  link.setAttribute('aria-label', t('playerCard.openCompanion', {name: row.nickname}));
+  Object.assign(link.dataset, {companionId: String(row.id), companionName: String(row.nickname), companionScore: String(row.score)});
+  name.append(link);
   mark.setAttribute('aria-hidden', 'true');
   name.append(node(doc, 'small', 'lumen-companion-tag', t('ranking.virtual')));
   li.append(mark, name, node(doc, 'span', 'lumen-rank-value', value(row)));

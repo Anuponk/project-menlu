@@ -13,6 +13,7 @@ export const nodeSuites=[
  'google-direct-tests.mjs',
  'competition-ranking-tests.mjs',
  'companions-tests.mjs',
+ 'player-duels-tests.mjs',
  'competition-postgrest-tests.mjs',
  'daily-attempt-storage-tests.mjs',
  'v2-rankings-tests.mjs',

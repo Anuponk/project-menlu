@@ -78,6 +78,10 @@ participants. `rankings-score-concurrency.py` covers concurrent records, badges
 and population changes on two quests of the same adventure. See the
 [score contract](../HIGHSCORE_ROLLOUT.md#classement-général-par-aventure-974).
 
+Player card and duels #1547: `player-duels-tests.mjs`, `player-duels-browser-tests.mjs` (card on top, two separate
+actions, companion duel, rematch, challenge from a result) and `fixtures/player-duels-1547.sql` (reference kept
+after a rename, one delivery, limits, block, preference, training duel apart).
+
 Virtual companions #1545: `companions-tests.mjs` (each one reachable once over the pages, never ranked),
 `fixtures/virtual-companions-1545.sql` (calibration rule, whole catalogue, human podium, day arrivals) and
 `v2-competition-browser-tests.mjs` (quest list with thirty companions).

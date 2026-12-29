@@ -3,6 +3,12 @@
 export const CAMPAIGN_ATTEMPT_KEY = 'lumenActiveAttemptV1';
 export function dailyAttemptKey(scope) {
   if (!scope) return CAMPAIGN_ATTEMPT_KEY;
+  // #1547: a training duel against a companion never replaces the campaign attempt.
+  if (scope.duel) {
+    if (!/^[A-Za-z0-9_-]+$/.test(scope.owner ?? '') || !/^[a-f0-9-]{36}$/i.test(scope.duel))
+      throw Error('Invalid duel attempt scope');
+    return `${CAMPAIGN_ATTEMPT_KEY}:duel:${scope.owner}:${scope.duel}`;
+  }
   if (!/^[A-Za-z0-9_-]+$/.test(scope.owner ?? '') || !/^\d{4}-\d{2}-\d{2}$/.test(scope.day ?? ''))
     throw Error('Invalid daily attempt scope');
   return `${CAMPAIGN_ATTEMPT_KEY}:daily:${scope.owner}:${scope.day}:${scope.archive ? 'archive' : scope.training ? 'training' : 'official'}`;
