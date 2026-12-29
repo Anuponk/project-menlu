@@ -3285,6 +3285,15 @@ Option C of #850. `src/ui/google-direct.js` and `signInWithGoogleToken` in `src/
 - **Unchanged**: PKCE, `state` and the redirect allowlist of the fallback, the existing OAuth client and its redirect URI, account switch (#711), recovery (#820), guest to account, the account offer.
 - **Owner setting before any recette** (not done by this change): Google Cloud → OAuth Web client → add `https://lumen.nopuna.fr` to the authorised JavaScript origins; Supabase → Auth → Google: same client identifier, « Skip nonce check » off. Until then Google refuses the direct path on the recette device and the fallback is used.
 
+## Android launcher update outcome (#1510)
+
+From the next AAB, the launcher adds `lumen-update=<word>[.<offered code>]` to the launch fragment, next to
+`lumen-native` (#848): what its Google Play update check came to at this cold start. The word belongs to a
+closed list shared by `UpdateOutcome.java` and `persistence/native-version.js`. The game removes it from the
+address, keeps it in `sessionStorage` (`lumenNativeUpdateV1`) and shows it only in the local diagnostic of
+« Mon espace ». It is not a player fact: nothing is saved to the profile, sent to Supabase, counted or
+merged, and an older launcher simply says nothing.
+
 ## Android invitation, one account at a time (#1194)
 
 Migration `20261203190000_play_invitation_1194.sql`, additive and idempotent. New player-owned tables `lumen_commands.play_invitations` (one row per account an administrator invited: `active`, `native_seen_at`) and `lumen_commands.play_invitation_audit` (enable / disable, actor, date), both without client access and erased with the account (privacy policy chain). New feature flag `play_invitation` (ships **on**; it is the global safety switch, and invites nobody because no account is enabled by the migration). `public.lumen_admin_play_invitation(p_expected_user_id, p_action, p_target_user_id)` (`analytics_cockpit` checked on the server): `list`, `enable`, `disable` for one account, `suspend` / `resume` for the campaign; a repeated action changes nothing; there is no collective action. `public.lumen_play_invitation(p_native)` is the player's own answer `{invite}`: true only for an enabled account, campaign on, no native session observed; called with `p_native=true` from the Android application it records the first native session of an **invited** account and never invites. An account that is not invited leaves no row. `native_seen_at` is what the application reports about itself: it is not a proof of Google Play enrolment or origin.
