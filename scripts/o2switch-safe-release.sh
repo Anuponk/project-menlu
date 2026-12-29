@@ -67,7 +67,7 @@ if [[ "$MODE" != "--rollback" ]]; then
     install -m 644 "$asset" "$TMP/$asset"
   done
   # Publish only reviewed public pages; older revisions can omit them.
-  for page in mentions-legales.html confidentialite.html cgv.html supprimer-compte.html legal-notice.html privacy-policy.html terms-of-sale.html delete-account.html decouvrir.html jeu-de-logique/index.html discover.html descubrir.html comment-jouer.html how-to-play.html como-jugar.html apprendre-constellations.html learn-constellations.html constellations/index.html constellations/en.html aviso-legal.html politica-privacidad.html condiciones-venta.html eliminar-cuenta.html aprender-constelaciones.html constellations/es.html manifest-en.webmanifest manifest-es.webmanifest robots.txt sitemap.xml; do
+  for page in mentions-legales.html confidentialite.html cgv.html supprimer-compte.html legal-notice.html privacy-policy.html terms-of-sale.html delete-account.html decouvrir.html jeu-de-logique/index.html logic-puzzle.html juego-de-logica.html discover.html descubrir.html comment-jouer.html how-to-play.html como-jugar.html apprendre-constellations.html learn-constellations.html constellations/index.html constellations/en.html aviso-legal.html politica-privacidad.html condiciones-venta.html eliminar-cuenta.html aprender-constelaciones.html constellations/es.html manifest-en.webmanifest manifest-es.webmanifest robots.txt sitemap.xml; do
     if [[ -f "$page" ]]; then install -D -m 644 "$page" "$TMP/$page"; fi
   done
   for dir in src content; do
