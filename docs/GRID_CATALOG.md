@@ -1,5 +1,7 @@
 # Grid catalogue, generation and audit
 
+Latest audit of the 9,880 delivered grids, with the copies and difficulty breaks to correct first: [CATALOGUE_AUDIT_1524](CATALOGUE_AUDIT_1524.md) (#1524).
+
 ## Onboarding boards for quests 3–6 (#650)
 
 Owner-approved on 2026-11-14 after the #650 audit: quest 3 had no free start and

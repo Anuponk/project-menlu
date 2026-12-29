@@ -3425,6 +3425,10 @@ Brazilian Portuguese catalogues, plurals, variables, fallback, never published) 
 `prepared-languages-browser-tests.mjs` (browser gate: 320 and 360 px, compared with FR/EN/ES):
 [LANGUAGES_1530](LANGUAGES_1530.md).
 
+**Delivered grids (#1524)**: `scripts/catalogue-audit-1524.mjs`, by hand, proves every delivered grid
+again with its own solver and lists copies and difficulty breaks; `catalogue-audit-1524-tests.mjs` is in
+the Node gate: [CATALOGUE_AUDIT_1524](CATALOGUE_AUDIT_1524.md).
+
 **Load (#1468)**: `scripts/load-test.mjs`, by hand, on a disposable local database only:
 [LOAD_TEST_1468](LOAD_TEST_1468.md).
 
