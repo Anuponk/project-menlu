@@ -88,7 +88,7 @@ function fixture({ server, phone, signedIn = true, locale = 'fr', keepStorage = 
    if(!s)return {data:{version:1,available:false,offered:[],categories:{},deviceRegistered:false,vapidPublicKey:null}};
    if(args.p_action==='enable'){s.categories[args.p_category]=true;s.device=args.p_device_id}
    if(args.p_action==='disable')delete s.categories[args.p_category];
-   return {data:{version:1,available:true,offered:['friend_challenge','duel_result','daily_result','weekly_recap'],categories:{...s.categories},
+   return {data:{version:1,available:true,offered:['friend_challenge','duel_result','daily_result','weekly_recap','virtual_challenge'],categories:{...s.categories},
     deviceRegistered:!!args.p_device_id&&s.device===args.p_device_id,vapidPublicKey:${JSON.stringify(VAPID)}}};
   };
   const pushRpc=async(name,args)=>{
@@ -681,6 +681,7 @@ try {
     ['Résultats de mes duels', 'false'],
     ['Classement du Défi du jour', 'false'],
     ['Bilan de la semaine', 'false'],
+    ['Défis des compagnons virtuels', 'false'],
   ]);
   assert.equal(
     await evaluate(
@@ -699,7 +700,7 @@ try {
   v = await view();
   assert.deepEqual(
     v.friends.map(([, on]) => on),
-    ['false', 'true', 'false', 'false'],
+    ['false', 'true', 'false', 'false', 'false'],
   );
   s = await state();
   assert.deepEqual(
@@ -714,7 +715,7 @@ try {
     ),
     true,
   );
-  results.push({ friends: 'same screen, four switches' });
+  results.push({ friends: 'same screen, five switches' });
 
   // 11 · English and Spanish: same screen, translated.
   for (const [locale, title, label] of [
