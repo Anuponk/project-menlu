@@ -3368,6 +3368,8 @@ opt-out and the start from the result screen; `victory-challenge-browser.mjs` (m
 `play-rating`) plays it on the real screen. The real card stays a device check
 ([android/PLAY.md](../android/PLAY.md#noter-lumen-sur-google-play-1369)).
 
+Launcher update outcome (#1510): `native-version-tests.mjs` (word read, kept for the session, removed from the URL, same list as the launcher) and `UpdateOutcomeTest` in the Android unit tests.
+
 Play update link (#1510): `node scripts/native-update-tests.mjs` (outdated Android app only,
 offline, policy size and values); `UpdatePolicyTest` covers the longer check after a late
 offer. Podium cards (#1509): `node scripts/social-notifications-tests.mjs` and

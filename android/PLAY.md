@@ -801,8 +801,29 @@ sans trace, à chaque démarrage. Sa fréquence réelle n'est pas mesurable aujo
   100 % en production. `minimumVersionCode` reste à 2 : aucun blocage.
 - **À contrôler dans Play Console** : pourcentage de déploiement du code 13, pays et
   appareils exclus, inscriptions aux pistes de test (le code 14 est vu sur deux comptes).
-- **Non mesuré** : offres affichées, reports et échecs. Le journal du lanceur reste local ;
-  les transmettre demanderait un AAB et une mesure d'audience à valider.
+- **Résultat de la vérification (prochain AAB).** Le lanceur donne au jeu, avec la version
+  native, un mot sur la vérification de ce démarrage à froid et le code proposé par Play :
+  `#lumen-update=postponed.14`. Rien de personnel, rien d'envoyé à un serveur.
+
+  | Mot | Sens |
+  |---|---|
+  | `current` | Play a répondu : rien de plus récent |
+  | `timeout`, `error` | Play n'a pas répondu à temps, ou a répondu par une erreur |
+  | `skipped` | pas de vérification : reprise, autre tâche Lumen ou réseau absent |
+  | `postponed`, `declined`, `accepted` | offre affichée : « Plus tard », refus dans la feuille Play, accord |
+  | `silenced` | offre existante, déjà reportée ou refusée : rien affiché |
+  | `pending` | téléchargement en cours |
+  | `store`, `failed`, `required` | fiche Play ouverte, parcours indisponible, version obligatoire |
+
+  Le jeu le garde pour la session et l'affiche dans le diagnostic local (« Mon espace » →
+  Données et confidentialité → Diagnostic de synchronisation, champs `android` et `androidUpdate`). Un lanceur plus ancien ne dit rien.
+- **Non mesuré** : la part des offres affichées, reportées ou perdues sur l'ensemble des
+  joueurs. Le mot ci-dessus reste sur l'appareil ; le compter demanderait une mesure
+  d'audience à valider.
+- **Construire l'AAB** : workflow « Android closed testing », depuis `main`, avec un nom de
+  version supérieur. Il choisit le code au-dessus du dernier code de Play Console et dépose
+  l'AAB sur la piste fermée. Le lancer, puis promouvoir en production, reste une décision du
+  propriétaire.
 
 ### Préparer et recetter la diffusion
 
