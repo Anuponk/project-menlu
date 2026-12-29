@@ -53,6 +53,34 @@ class ActivityMailTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 format_notice("incident_open", {**payload, **broken})
 
+    def test_a_restoration_alert_separates_events_players_and_recoveries(self):
+        trend = {"v": 1, "recent_from": "2026-12-26T07:00:00Z", "reference_from": "2026-12-15T07:00:00Z",
+                 "recent": {"events": 12, "failures": 6, "accounts": 6, "affected": 1, "active": 0, "recovered": 1,
+                            "latest": "2026-12-29T05:00:00Z", "last_failure": "2026-12-26T20:00:00Z",
+                            "version": "1.11.1+1082", "failing_versions": ["1.11.1+1079"]},
+                 "reference": {"events": 32, "failures": 0, "accounts": 13, "affected": 0}}
+        payload = {"signature": "restoration", "severity": "P1", "affected": 4, "trend": trend,
+                   "event_at": "2026-12-29T07:00:00Z", "email": "private@example.test"}
+        content = format_notice("incident_open", payload)[1]
+        for expected in ("1 sur 6 · référence : 0 sur 13", "6 sur 12 · référence : 0 sur 32", "Récupérés depuis : 1",
+                         "sans réussite depuis : 0", "1.11.1+1079", "26/12/2026 à 21:00", "Petit échantillon"):
+            self.assertIn(expected, content)
+        # The latest version seen is not accused, and a sample size is not a confidence.
+        for absent in ("1.11.1+1082", "Confiance", "private"):
+            self.assertNotIn(absent, content)
+        self.assertIn("Comptes sans nouvelles : 2", format_notice("incident_resolved", {**payload, "silent": 2})[1])
+        # Without its details, the alert still goes out.
+        self.assertIn("Joueurs affectés : 4", format_notice("incident_open", {**payload, "trend": None})[1])
+        summary = {"date": "2026-12-29", "zone": "Europe/Paris", "signup_count": 0, "purchase_count": 0,
+                   "currencies": [], "critical_count": 0, "affected_floor": 0, "availability": {"state": "healthy"},
+                   "active": [{"severity": "P1", "signature": "restoration"}], "performance": []}
+        rate = {"rate": 5000, "reference_rate": 0}
+        self.assertIn("50.00 % contre 0.00 % · régression", format_notice("daily_summary", {**summary, "error_rate": rate})[1])
+        digest = format_notice("daily_summary", {**summary, "error_rate": {**rate, "regression": False, "trend": trend}})[1]
+        self.assertIn("historique, aucun épisode en cours", digest)
+        self.assertIn("1 sur 6", digest)
+        self.assertNotIn("· régression", digest)
+
     def test_critical_purchase_uses_exact_settlement(self):
         subject, content = format_notice("purchase_missing_access", {
             "product": "real-adventure-02", "provider": "play", "amount": "125.5",

@@ -20,7 +20,8 @@ METRICS = {"load": "Chargement", "grid_render": "Construction de la grille",
 INCIDENTS = {"availability": "Disponibilité", "hydration": "Restauration du compte",
              "outbox": "Sauvegarde cloud", "backlog": "File de sauvegardes",
              "purchase": "Achat sans accès",
-             "release": "Dernière version publiée"}
+             "release": "Dernière version publiée",
+             "restoration": "Restauration du compte, plusieurs joueurs"}
 AVAILABILITY = {"unknown": "en attente de sonde", "stale": "dernière sonde trop ancienne",
                 "outage": "incident ouvert", "unstable": "échecs récents", "healthy": "disponible"}
 
@@ -165,7 +166,13 @@ def format_digest(payload):
     if rate:
         current = integer(rate["rate"], 10000) / 100
         prior = integer(rate["reference_rate"], 10000) / 100
-        lines.append(f"  Échecs de restauration : {current:.2f} % contre {prior:.2f} % · régression")
+        # Before #1550 the server sent a rate only: the sentence stays as it was then.
+        if not isinstance(rate.get("trend"), dict):
+            lines.append(f"  Échecs de restauration : {current:.2f} % contre {prior:.2f} % · régression")
+        else:
+            state = "épisode en cours" if rate["regression"] is True else "historique, aucun épisode en cours"
+            lines.append(f"  Échecs de restauration : {current:.2f} % des relevés contre {prior:.2f} % · {state}")
+            lines.extend("    " + line for line in trend_details(rate["trend"]))
     return day, lines
 
 
@@ -203,6 +210,41 @@ def feedback_details(payload):
     version = payload.get("app_version")
     if isinstance(version, str) and re.fullmatch(r"[A-Za-z0-9.+_-]{1,40}", version):
         lines.append(f"Version : {version}")
+    return lines
+
+
+def trend_details(trend):
+    """#1550: bounds, events and accounts apart, what recovered and what did not."""
+    recent, reference = trend["recent"], trend["reference"] or {}
+    failing = recent.get("failing_versions") or []
+    if any(not re.fullmatch(r"\d{1,3}\.\d{1,3}\.\d{1,3}\+\d{1,9}", value) for value in failing):
+        raise ValueError("invalid release")
+    lines = [
+        f"Période récente : depuis le {paris_time(trend['recent_from'])}",
+        f"Référence : du {paris_time(trend['reference_from'])} au début de la période récente",
+        f"Joueurs touchés, hors réseau : {integer(recent['affected'])} sur {integer(recent['accounts'])}"
+        f" · référence : {integer(reference.get('affected', 0))} sur {integer(reference.get('accounts', 0))}",
+        f"Relevés en échec : {integer(recent['failures'])} sur {integer(recent['events'])}"
+        f" · référence : {integer(reference.get('failures', 0))} sur {integer(reference.get('events', 0))}",
+        f"Récupérés depuis : {integer(recent['recovered'])} · sans réussite depuis : {integer(recent['active'])}",
+    ]
+    if recent.get("last_failure"):
+        lines.append(f"Dernier échec : {paris_time(recent['last_failure'])}")
+    if failing:
+        lines.append("Versions où l'échec a été vu : " + ", ".join(failing))
+    lines.append(f"Dernier relevé reçu : {paris_time(recent['latest'])}")
+    if integer(recent["accounts"]) < 20 or integer(reference.get("accounts", 0)) < 20:
+        lines.append("Petit échantillon : lire les nombres de joueurs, pas les pourcentages.")
+    return lines
+
+
+def restoration_details(kind, trend):
+    if not isinstance(trend, dict) or not trend.get("recent"):
+        return []
+    lines = trend_details(trend)
+    if kind == "incident_open":
+        lines.append("À faire : ouvrir Versions & exploitation. Aucune version n'est accusée ici :"
+                     " l'alerte « Dernière version publiée » s'en charge.")
     return lines
 
 
@@ -254,7 +296,8 @@ def format_notice(kind, payload):
     if kind in ("incident_open", "incident_resolved"):
         label = {"availability": "Disponibilité du jeu", "hydration": "Restauration du compte",
                  "outbox": "Sauvegarde cloud", "backlog": "File de sauvegardes",
-                 "release": "Dernière version publiée"}[payload["signature"]]
+                 "release": "Dernière version publiée",
+                 "restoration": INCIDENTS["restoration"]}[payload["signature"]]
         severity = {"P0": "P0", "P1": "P1", "P2": "P2"}[payload["severity"]]
         affected = payload["affected"]
         if type(affected) is not int or affected < 0:
@@ -264,6 +307,8 @@ def format_notice(kind, payload):
             lines.append(f"Joueurs affectés : {affected}")
         if payload["signature"] == "release":
             lines.extend(release_details(kind, payload))
+        if payload["signature"] == "restoration":
+            lines.extend(restoration_details(kind, payload.get("trend")))
         # #1516: the alert closed because devices went quiet; that proves no recovery.
         silent = payload.get("silent")
         if kind == "incident_resolved" and type(silent) is int and silent > 0:

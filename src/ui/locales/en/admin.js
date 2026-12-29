@@ -157,6 +157,7 @@ export default Object.freeze({
   'admin.critical.outbox': "Cloud saves",
   'admin.critical.backlog': "Save queue",
   'admin.critical.release': "Latest published version",
+  'admin.critical.restoration': "Account restoration, several players",
   'admin.critical.stale': "Last observation is stale",
   'admin.health.title': "Service health",
   'admin.health.unavailable': "The service health view is unavailable.",

@@ -65,5 +65,9 @@ jobs:
             supabase/migrations/20261229100000_release_health_1459.sql \
             scripts/fixtures/release-health-1459.sql \
             scripts/fixtures/performance-monitor.sql \
+            scripts/fixtures/health-cockpit.sql \
+            supabase/migrations/20261229160000_restoration_episodes_1550.sql \
+            supabase/migrations/20261229160000_restoration_episodes_1550.sql \
+            scripts/fixtures/restoration-episodes-1550.sql \
             scripts/fixtures/health-cockpit.sql |
             docker exec -i --user postgres "$PG_CONTAINER" psql -X -v ON_ERROR_STOP=1
