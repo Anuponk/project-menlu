@@ -2,8 +2,9 @@
 // No secret is shared with GitHub. The workflow proves who it is with the OIDC token
 // GitHub signs for that run; this module verifies the signature against GitHub's public
 // keys and accepts only the one workflow of this repository, on its main branch.
-// Two readings are accepted: the job duration of a closed UTC day (informative, with no
-// ceiling) and the result of the checks GitHub ran on one commit of main.
+// Three readings are accepted: the job duration of a closed UTC day (informative, with no
+// ceiling), the result of the checks GitHub ran on one commit of main, and the result of
+// one run of the weekly backup (#1459).
 // Nothing here reads a secret, a log or a player's data.
 const ISSUER='https://token.actions.githubusercontent.com';
 const DAY=/^\d{4}-\d{2}-\d{2}$/;
@@ -61,10 +62,23 @@ export function mainBuildReading(body){
  return {sha,run_id,status,checks,failed};
 }
 
+// #1459: one finished run of the weekly backup workflow. The archive exists, and it was or
+// was not restored and checked. No future date, nothing older than the archives kept.
+const INSTANT=/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
+export function backupReading(body,now=Date.now()){
+ const {kind,run_id,finished_at,archive,restore}=body??{};
+ if(kind!=='backup'||!Number.isSafeInteger(run_id)||run_id<=0)return null;
+ if(typeof finished_at!=='string'||!INSTANT.test(finished_at))return null;
+ const at=Date.parse(finished_at);
+ if(!Number.isFinite(at)||at>now+300_000||at<now-120*864e5)return null;
+ if(typeof archive!=='boolean'||typeof restore!=='boolean'||(restore&&!archive))return null;
+ return {run_id,finished_at,archive,restore};
+}
+
 // `buildEvents` adds the run started by the end of a publication: it only brings the
 // build proof, never the job duration.
 export function cockpitReadingsHandler({configured,keys,audience,expected,events=['schedule','workflow_dispatch'],
- buildEvents=['schedule','workflow_dispatch','workflow_run'],store,storeBuild,now=Date.now}){
+ buildEvents=['schedule','workflow_dispatch','workflow_run'],store,storeBuild,storeBackup,now=Date.now}){
  return async request=>{
   if(request.method!=='POST')return reply(405,{status:'method_not_allowed'});
   if(!configured)return reply(503,{status:'unavailable'});
@@ -88,6 +102,14 @@ export function cockpitReadingsHandler({configured,keys,audience,expected,events
    try{kept=await storeBuild(build)}catch{return reply(503,{status:'store_unavailable'})}
    // A reading older than the one already stored is acknowledged, not written.
    return reply(200,{status:kept===false?'superseded':'stored',sha:build.sha});
+  }
+  if(body?.kind==='backup'){
+   if(!storeBackup||!events.includes(claims.event_name))return reply(401,{status:'unauthorized'});
+   const backup=backupReading(body,now());
+   if(!backup)return reply(400,{status:'invalid_reading'});
+   let changed;
+   try{changed=await storeBackup(backup)}catch{return reply(503,{status:'store_unavailable'})}
+   return reply(200,{status:changed===false?'unchanged':'stored',run_id:backup.run_id});
   }
   if(!events.includes(claims.event_name))return reply(401,{status:'unauthorized'});
   const reading=actionsJobsReading(body,now());

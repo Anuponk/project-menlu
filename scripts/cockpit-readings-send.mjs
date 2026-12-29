@@ -4,6 +4,8 @@
 // anywhere: the workflow proves who it is with the OIDC token GitHub signs for this
 // run, which the receiving function verifies against GitHub's public keys.
 // Billed minutes of the account are NOT read here: their API needs a personal token.
+// `--backup` (#1459) sends the result of the last runs of the weekly backup workflow:
+// was the encrypted archive recorded, was it restored and checked. Once a day.
 // `--main-build` sends the other reading: the result of the checks GitHub ran on one
 // commit of main (push event). It runs once a day and at the end of each publication.
 import { pathToFileURL } from 'node:url';
@@ -126,8 +128,70 @@ export async function sendMainBuild({
   }
 }
 
+// #1459: the weekly backup. The names of the two steps that prove something; renaming
+// them in lumen-backup.yml must be done here too (cockpit-readings-tests checks it).
+export const BACKUP_WORKFLOW = 'lumen-backup.yml';
+export const ARCHIVE_STEP = 'Record the encrypted archive';
+export const RESTORE_STEP = 'Restore check in disposable PostgreSQL 17';
+
+// One finished run and its jobs. `null` when the run is not finished or has no usable
+// date. A step that did not run, was skipped or failed proves nothing: false.
+export function backupBody(run, jobs) {
+  if (run?.status !== 'completed' || !Number.isSafeInteger(run.id)) return null;
+  const at = Date.parse(run.updated_at ?? '');
+  if (!Number.isFinite(at)) return null;
+  const steps = (jobs ?? []).flatMap((job) => job.steps ?? []);
+  const passed = (name) => steps.some((step) => step.name === name && step.conclusion === 'success');
+  const archive = passed(ARCHIVE_STEP);
+  return {
+    kind: 'backup',
+    run_id: run.id,
+    finished_at: new Date(at).toISOString().slice(0, 19) + 'Z',
+    archive,
+    restore: archive && passed(RESTORE_STEP),
+  };
+}
+
+// Sends the last finished runs, oldest first, so a missed day is caught up. Runs older
+// than what the cockpit keeps are left out.
+export async function sendBackups({ env, now = Date.now(), fetch: load = fetch, last = 3 }) {
+  const identity = workflowIdentity(env);
+  const headers = {
+    Accept: 'application/vnd.github+json',
+    'X-GitHub-Api-Version': '2022-11-28',
+    'User-Agent': 'cockpit-readings',
+    Authorization: 'Bearer ' + env.GH_TOKEN,
+  };
+  const get = async (path) => {
+    const response = await load('https://api.github.com' + path, { headers });
+    if (!response.ok) throw Error('GitHub API ' + response.status + ' on ' + path.split('?')[0]);
+    return response.json();
+  };
+  const list = await get(
+    `/repos/${identity.repository}/actions/workflows/${BACKUP_WORKFLOW}/runs?branch=main&status=completed&per_page=${last}`,
+  );
+  const sent = [];
+  for (const run of (list.workflow_runs ?? []).slice(0, last).toSorted((a, b) => a.id - b.id)) {
+    const jobs = await get(`/repos/${identity.repository}/actions/runs/${run.id}/jobs?per_page=100`);
+    const body = backupBody(run, jobs.jobs);
+    if (!body || Date.parse(body.finished_at) < now - 100 * 864e5) continue;
+    sent.push(await post(body, identity, load));
+  }
+  return sent;
+}
+
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href)
-  (process.argv.includes('--main-build')
+  (process.argv.includes('--backup')
+    ? sendBackups({ env: process.env }).then((sent) =>
+        console.log(
+          sent.length
+            ? sent
+                .map((b) => `Sent backup run ${b.run_id} (${b.finished_at}): archive ${b.archive}, restore ${b.restore}.`)
+                .join('\n')
+            : 'No finished backup run to send.',
+        ),
+      )
+    : process.argv.includes('--main-build')
     ? sendMainBuild({ env: process.env }).then((body) =>
         console.log(
           body

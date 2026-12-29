@@ -573,16 +573,39 @@ export function releaseHealthModel(h) {
   const enough = (h.after?.players ?? 0) >= min && (h.before?.players ?? 0) >= min;
   return { release: h.release, previous: h.previous ?? null, hours: h.hours, min, enough, after: side('after'), before: side('before'), waiting: h.waiting ?? null, readAt: h.read_at };
 }
-export function releaseHealthPanel(h) {
+// #1459: last archive and last verified restore, as read from the weekly workflow.
+// Three different things are never mixed: no reading, a reading without success, a date.
+// The backup is weekly: beyond 8 days without a success, the line says it is late.
+const BACKUP_LATE = 8 * 864e5;
+export function backupLines(b, now = Date.now()) {
+  if (!b) return ['Sauvegardes : source indisponible (migration #1459 des relevés absente ou lecture refusée).'];
+  if (!Number(b.runs)) return ['Sauvegardes : aucun relevé reçu pour l’instant. Ce n’est pas « jamais sauvegardé » : voir le workflow.'];
+  const when = (at, none) => {
+    if (!at) return none;
+    const age = now - Date.parse(at);
+    const days = Math.floor(age / 864e5);
+    return stamp(at) + ' (' + (days < 1 ? 'moins d’un jour' : days + ' j') + ')' + (age > BACKUP_LATE ? ' · EN RETARD, plus de 8 jours' : '');
+  };
+  const lines = [
+    'Dernière sauvegarde chiffrée : ' + when(b.last_archive, 'aucune réussie parmi les passages relevés') + '.',
+    'Dernière restauration vérifiée : ' + when(b.last_restore, 'aucune réussie parmi les passages relevés') + '.',
+  ];
+  const l = b.latest;
+  if (l && !(l.archive && l.restore))
+    lines.push('Dernier passage (' + stamp(l.finished_at) + ') : ' + (l.archive ? 'archive créée, restauration NON vérifiée' : 'ÉCHEC, aucune archive') + '.');
+  lines.push('Relevé du ' + stamp(b.read_at) + ', une fois par jour, depuis le résultat du workflow.');
+  return lines;
+}
+export function releaseHealthPanel(h, b, now) {
   const title = 'Santé de la dernière version';
   const m = releaseHealthModel(h);
-  if (!m) return panel(title, 'Avant et après la publication', note('Source indisponible : migration #1459 absente ou lecture refusée.'));
+  const backups =
+    backupLines(b, now).map(note).join('') +
+    '<div class="inline">' + link('Sauvegardes hebdomadaires et contrôle de restauration', REPOSITORY + '/actions/workflows/lumen-backup.yml') + '</div>';
+  if (!m) return panel(title, 'Avant et après la publication', note('Source indisponible : migration #1459 absente ou lecture refusée.') + backups);
   const waiting = m.waiting
     ? note('Joueurs avec une sauvegarde en attente depuis plus de 5 minutes : ' + number(m.waiting.players) + (m.waiting.oldest ? ' · la plus ancienne ' + stamp(m.waiting.oldest) : '') + ' · dernier signe ' + stamp(m.waiting.latest) + '.')
     : note('Sauvegardes en attente : aucun appareil n’a donné de nouvelles. Ce n’est pas un zéro.');
-  const backups =
-    note('Dates de la dernière sauvegarde et de la dernière restauration vérifiée : non relevées ici.') +
-    '<div class="inline">' + link('Sauvegardes hebdomadaires et contrôle de restauration', REPOSITORY + '/actions/workflows/lumen-backup.yml') + '</div>';
   if (!m.release) return panel(title, 'Avant et après la publication', note('Aucune version observée sur 14 jours.') + waiting + backups);
   const name = (r) => (r ? r.version + (r.revision ? ' · ' + r.revision : '') : '—');
   const line = (label, key) => row(label, m.before[key], m.after[key]);
@@ -708,7 +731,7 @@ export function renderReleases(data) {
           m.native.map((n) => row(n.version, Number(n.accounts), n.lastDay)),
         );
   return (
-    releaseHealthPanel(data.health) +
+    releaseHealthPanel(data.health, data.backups) +
     restorationPanel(data.restoration) +
     pausesPanel(data.pauses) +
     dailyPanel(m.daily) +

@@ -8,6 +8,7 @@ import {
   capacityTrend,
   costTotals,
   formatCost,
+  backupLines,
   releaseHealthModel,
   releaseHealthPanel,
   releaseModel,
@@ -43,7 +44,31 @@ const asOf = '2026-12-06T10:00:00Z';
   const html = releaseHealthPanel(health);
   assert.match(html, /1\.11\.1\+931 · bbbbbbb/);
   assert.match(html, /Comparaison possible/);
-  assert.match(html, /non relevées ici/);
+  assert.match(html, /Sauvegardes : source indisponible/, 'before the migration: said, never a date');
+  // #1459: no reading, a date, a late date and a failed last run are four different lines.
+  const at = Date.parse('2026-12-29T10:00:00Z');
+  const backups = {
+    runs: 3, last_archive: '2026-12-27T02:25:00Z', last_restore: '2026-12-27T02:25:00Z', read_at: '2026-12-29T00:41:00Z',
+    latest: { run_id: 3, finished_at: '2026-12-27T02:25:00Z', archive: true, restore: true },
+  };
+  const fresh = backupLines(backups, at);
+  assert.equal(fresh.length, 3);
+  assert.match(fresh[0], /^Dernière sauvegarde chiffrée : .*\(2 j\)\.$/);
+  assert.match(fresh[1], /^Dernière restauration vérifiée : .*\(2 j\)\.$/);
+  assert.doesNotMatch(fresh.join(' '), /RETARD|ÉCHEC|NON vérifiée/);
+  assert.match(backupLines({ ...backups, runs: 0, last_archive: null, last_restore: null, latest: null }, at)[0], /aucun relevé reçu.*Ce n’est pas « jamais sauvegardé »/);
+  const late = backupLines({ ...backups, last_restore: '2026-12-13T02:25:00Z', latest: { ...backups.latest, restore: false } }, at);
+  assert.doesNotMatch(late[0], /RETARD/);
+  assert.match(late[1], /\(16 j\) · EN RETARD, plus de 8 jours/);
+  assert.match(late[2], /archive créée, restauration NON vérifiée/);
+  const failed = backupLines({ ...backups, last_archive: null, last_restore: null, latest: { ...backups.latest, archive: false, restore: false } }, at);
+  assert.match(failed[0], /aucune réussie parmi les passages relevés/);
+  assert.match(failed[2], /ÉCHEC, aucune archive/);
+  assert.match(backupLines({ ...backups, last_archive: '2026-12-29T02:25:00Z' }, at)[0], /moins d’un jour/);
+  const shown = releaseHealthPanel(health, backups, at);
+  assert.match(shown, /Dernière restauration vérifiée/);
+  assert.doesNotMatch(shown, /source indisponible/);
+  assert.match(releaseHealthPanel(null, backups, at), /Dernière sauvegarde chiffrée/, 'shown even when the version health is absent');
   assert.match(releaseHealthPanel({ ...health, after: { ...health.after, players: 2 } }), /aucune conclusion/);
   const silent = releaseHealthPanel({ v: 1, read_at: asOf, release: null, waiting: null });
   assert.match(silent, /Aucune version observée/);

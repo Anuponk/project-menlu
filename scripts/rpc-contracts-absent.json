@@ -3,6 +3,7 @@
   "functions": [
     "lumen_account_erased",
     "lumen_admin_ack_critical_incident",
+    "lumen_admin_backup_checks",
     "lumen_admin_cockpit_capacity",
     "lumen_admin_cockpit_explore",
     "lumen_admin_cockpit_favorites",

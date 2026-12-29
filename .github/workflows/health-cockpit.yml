@@ -14,6 +14,8 @@ on:
       - 'scripts/fixtures/silent-device-incidents-1516.sql'
       - 'supabase/migrations/*release_health_1459.sql'
       - 'scripts/fixtures/release-health*1459.sql'
+      - 'supabase/migrations/*backup_checks_1459.sql'
+      - 'scripts/fixtures/backup-checks*1459.sql'
       - '.github/workflows/health-cockpit.yml'
   workflow_dispatch:
 
@@ -69,5 +71,9 @@ jobs:
             supabase/migrations/20261229160000_restoration_episodes_1550.sql \
             supabase/migrations/20261229160000_restoration_episodes_1550.sql \
             scripts/fixtures/restoration-episodes-1550.sql \
+            scripts/fixtures/backup-checks-bootstrap-1459.sql \
+            supabase/migrations/20261229170000_backup_checks_1459.sql \
+            supabase/migrations/20261229170000_backup_checks_1459.sql \
+            scripts/fixtures/backup-checks-1459.sql \
             scripts/fixtures/health-cockpit.sql |
             docker exec -i --user postgres "$PG_CONTAINER" psql -X -v ON_ERROR_STOP=1

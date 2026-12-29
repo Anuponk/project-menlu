@@ -6,16 +6,22 @@ import { generateKeyPairSync, createSign } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import {
   actionsJobsReading,
+  backupReading,
   cockpitReadingsHandler,
   mainBuildReading,
   verifyGithubOidc,
 } from '../supabase/functions/_shared/lumen-cockpit-readings.js';
 import {
+  ARCHIVE_STEP,
   AUDIENCE,
+  BACKUP_WORKFLOW,
+  RESTORE_STEP,
+  backupBody,
   RECEIVER,
   closedDay,
   mainBuildBody,
   readingBody,
+  sendBackups,
   sendMainBuild,
   sendReading,
 } from './cockpit-readings-send.mjs';
@@ -404,5 +410,110 @@ const proofMigration = read('../supabase/migrations/20261219100000_cockpit_relea
 assert.ok(!/create\s+table|alter\s+table|drop\s/.test(proofMigration), 'functions only');
 assert.match(proofMigration, /grant execute on function public\.lumen_cockpit_store_main_build_v1\(text,bigint,text,integer,integer\) to service_role;/);
 assert.ok(receiver.includes("rpc('lumen_cockpit_store_main_build_v1'"));
+
+// #1459 · The weekly backup: was the archive recorded, was it restored and checked.
+{
+  const backup = { kind: 'backup', run_id: 900, finished_at: '2026-12-06T02:31:07Z', archive: true, restore: true };
+  assert.deepEqual(backupReading(backup, now), { run_id: 900, finished_at: backup.finished_at, archive: true, restore: true });
+  for (const [why, bad] of Object.entries({
+    'restore without archive': { archive: false },
+    'future': { finished_at: '2026-12-12T02:00:00Z' },
+    'too old': { finished_at: '2026-08-01T02:00:00Z' },
+    'not an instant': { finished_at: '2026-12-06' },
+    'with an offset': { finished_at: '2026-12-06T02:31:07+01:00' },
+    'no run': { run_id: 0 },
+    'text for a result': { restore: 'true' },
+    'another kind': { kind: 'main_build' },
+  }))
+    assert.equal(backupReading({ ...backup, ...bad }, now), null, why);
+
+  const kept = [];
+  let changed = true;
+  const receive = cockpitReadingsHandler({
+    configured: true, audience: AUDIENCE, expected, now: () => now, keys: async () => jwks,
+    store: async () => {}, storeBuild: async () => true,
+    storeBackup: async (reading) => (kept.push(reading), changed),
+  });
+  const send = (handler, token, body) =>
+    handler(new Request('https://cockpit.example/', { method: 'POST', headers: { Authorization: 'Bearer ' + token }, body: JSON.stringify(body) }));
+  let answer = await send(receive, sign(claims), backup);
+  assert.deepEqual([answer.status, await answer.json()], [200, { status: 'stored', run_id: 900 }]);
+  changed = false;
+  assert.equal((await (await send(receive, sign(claims), backup)).json()).status, 'unchanged');
+  assert.equal(kept.length, 2);
+  assert.equal((await send(receive, sign(claims), { ...backup, archive: false })).status, 400);
+  // The run started by a publication brings the build proof only, never a backup result.
+  assert.equal((await send(receive, sign({ ...claims, event_name: 'workflow_run' }), backup)).status, 401);
+  assert.equal((await send(receive, sign({ ...claims, ref: 'refs/heads/feature' }), backup)).status, 401);
+  assert.equal(kept.length, 2);
+  // A receiver deployed without the store refuses; a failing store is not an acknowledgement.
+  const without = cockpitReadingsHandler({ configured: true, audience: AUDIENCE, expected, now: () => now, keys: async () => jwks, store: async () => {} });
+  assert.equal((await send(without, sign(claims), backup)).status, 401);
+  const broken = cockpitReadingsHandler({
+    configured: true, audience: AUDIENCE, expected, now: () => now, keys: async () => jwks, store: async () => {},
+    storeBackup: async () => { throw Error('rpc'); },
+  });
+  assert.equal((await send(broken, sign(claims), backup)).status, 503);
+
+  // Sender: only a step that succeeded proves something.
+  const weekly = (id, updated_at, status = 'completed') => ({ id, status, updated_at });
+  const steps = (archive, restore) => [{ steps: [
+    { name: 'Encrypt before any storage', conclusion: 'success' },
+    { name: ARCHIVE_STEP, conclusion: archive },
+    { name: RESTORE_STEP, conclusion: restore },
+  ] }];
+  assert.deepEqual(backupBody(weekly(900, '2026-12-06T02:31:07Z'), steps('success', 'success')), backup);
+  assert.deepEqual(backupBody(weekly(900, '2026-12-06T02:31:07Z'), steps('success', 'failure')), { ...backup, restore: false });
+  assert.deepEqual(backupBody(weekly(900, '2026-12-06T02:31:07Z'), steps('success', 'skipped')), { ...backup, restore: false });
+  assert.deepEqual(backupBody(weekly(900, '2026-12-06T02:31:07Z'), steps('failure', 'skipped')), { ...backup, archive: false, restore: false });
+  assert.deepEqual(backupBody(weekly(900, '2026-12-06T02:31:07Z'), steps('skipped', 'success')), { ...backup, archive: false, restore: false }, 'no archive: nothing was restored');
+  assert.deepEqual(backupBody(weekly(900, '2026-12-06T02:31:07Z'), []), { ...backup, archive: false, restore: false }, 'no job: nothing proved');
+  assert.equal(backupBody(weekly(900, '2026-12-06T02:31:07Z', 'in_progress'), steps('success', 'success')), null);
+  assert.equal(backupBody(weekly(900, 'soon'), steps('success', 'success')), null);
+
+  const posted = [];
+  const asked = [];
+  const runs = [weekly(902, '2026-12-11T02:30:00Z'), weekly(901, '2026-12-06T02:31:07Z'), weekly(800, '2026-08-02T02:30:00Z')];
+  const load = async (url, init = {}) => {
+    asked.push(url);
+    if (url.startsWith('https://runtime.example/')) return { ok: true, status: 200, json: async () => ({ value: 'signed.identity.token' }) };
+    if (url === RECEIVER) {
+      assert.ok(!init.headers.Authorization.includes('run-token'), 'the token of the run never leaves for the cockpit');
+      posted.push(JSON.parse(init.body));
+      return { ok: true, status: 200 };
+    }
+    assert.equal(init.headers.Authorization, 'Bearer run-token');
+    if (url.includes('/actions/workflows/' + BACKUP_WORKFLOW + '/runs?')) return { ok: true, status: 200, json: async () => ({ workflow_runs: runs }) };
+    const id = Number(/runs\/(\d+)\/jobs/.exec(url)?.[1]);
+    return { ok: true, status: 200, json: async () => ({ jobs: steps('success', id === 902 ? 'failure' : 'success') }) };
+  };
+  const workflowEnv = {
+    GITHUB_REPOSITORY: 'Anuponk/project-menlu', GH_TOKEN: 'run-token',
+    ACTIONS_ID_TOKEN_REQUEST_URL: 'https://runtime.example/token?v=1', ACTIONS_ID_TOKEN_REQUEST_TOKEN: 'runtime',
+  };
+  const sent = await sendBackups({ env: workflowEnv, now, fetch: load });
+  assert.deepEqual(posted.map((b) => [b.run_id, b.archive, b.restore]), [[901, true, true], [902, true, false]], 'oldest first, the too old one left out');
+  assert.equal(sent.length, 2);
+  for (const body of posted) assert.ok(backupReading(body, now), 'what is sent is what the receiver accepts');
+  assert.match(asked.find((url) => url.includes(BACKUP_WORKFLOW)), /branch=main&status=completed&per_page=3$/);
+  await assert.rejects(sendBackups({ env: { ...workflowEnv, GH_TOKEN: '' }, now, fetch: load }), /prove its identity/);
+  await assert.rejects(
+    sendBackups({ env: workflowEnv, now, fetch: async (url, init) => (url.includes('api.github.com') ? { ok: false, status: 500 } : load(url, init)) }),
+    /GitHub API 500/,
+  );
+
+  // Wiring: the two step names read here are the ones of the backup workflow, which
+  // this ticket does not change; the daily job only, never the publication run.
+  const backupWorkflow = read('../.github/workflows/' + BACKUP_WORKFLOW);
+  for (const name of [ARCHIVE_STEP, RESTORE_STEP]) assert.ok(backupWorkflow.includes('- name: ' + name + '\n'), name);
+  assert.ok(backupWorkflow.indexOf(ARCHIVE_STEP) < backupWorkflow.indexOf(RESTORE_STEP));
+  assert.match(workflow, /backup-checks:\n    if: github\.ref == 'refs\/heads\/main' && github\.event_name != 'workflow_run'\n/);
+  assert.match(workflow, /run: node scripts\/cockpit-readings-send\.mjs --backup\n/);
+  assert.ok(receiver.includes("rpc('lumen_cockpit_store_backup_check_v1'"));
+  const backupMigration = read('../supabase/migrations/20261229170000_backup_checks_1459.sql').replace(/--.*$/gm, '');
+  assert.match(backupMigration, /grant execute on function public\.lumen_cockpit_store_backup_check_v1\(bigint,timestamptz,boolean,boolean\) to service_role;/);
+  assert.match(backupMigration, /revoke all on lumen_cockpit\.backup_checks from public,anon,authenticated,service_role;/);
+  assert.ok(!/drop\s|truncate|alter\s+table(?!\s+lumen_cockpit\.backup_checks enable row level security)/.test(backupMigration), 'additive');
+}
 
 console.log('cockpit-readings-tests passed');

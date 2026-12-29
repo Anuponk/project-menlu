@@ -307,7 +307,34 @@ cloud, sauvegardes en attente depuis plus de 5 minutes. Lecture à l'ouverture d
 - La publication est datée par le **premier signe** d'un joueur sur cette version, pas par le déploiement.
 - Après : 24 h au plus. Avant : les 7 jours précédents pour les taux, 24 h pour les victoires.
 - « Non mesuré » n'est jamais un zéro. Sous `perf_min_accounts` joueurs d'un côté, aucune conclusion.
-- Les dates de sauvegarde et de restauration ne sont pas en base : lien vers le workflow.
+- Dates de sauvegarde et de restauration : voir ci-dessous.
+
+### Dates de sauvegarde et de restauration vérifiée (#1459)
+
+**État : préparé et testé, migration `20261229170000_backup_checks_1459.sql` PAS appliquée et fonction
+`lumen-cockpit-readings` PAS redéployée.** Tant que la migration manque, le cockpit affiche
+« Sauvegardes : source indisponible ». Tant que la fonction n'est pas redéployée, le travail quotidien
+`backup-checks` échoue (relevé refusé) sans rien écrire ; les deux autres relevés ne changent pas.
+Ordre d'activation : migration, puis fonction, puis un passage manuel de « Cockpit readings ».
+
+Le workflow de sauvegarde `lumen-backup.yml` n'est pas modifié et n'écrit rien en base. Une fois par
+jour, `cockpit-readings.yml` lit par l'API GitHub le résultat de ses trois derniers passages terminés
+et l'envoie par le canal des relevés (même identité prouvée, aucun secret) :
+
+- **sauvegarde** = l'étape « Record the encrypted archive » a réussi ;
+- **restauration vérifiée** = l'étape « Restore check in disposable PostgreSQL 17 » a réussi sur cette archive.
+
+Le cockpit distingue quatre cas : source indisponible, aucun relevé reçu (ce n'est pas « jamais
+sauvegardé »), une date avec son âge, et un dernier passage en échec ou sans restauration vérifiée. Au-delà
+de 8 jours sans réussite, la ligne indique « EN RETARD » (la sauvegarde est hebdomadaire). Aucune alerte
+par courriel n'est ajoutée : GitHub prévient déjà de l'échec du workflow.
+
+**Limites.** La date est celle de la fin du passage. Le relevé a jusqu'à un jour de retard. Renommer
+l'une des deux étapes dans `lumen-backup.yml` casse `cockpit-readings-tests.mjs` plutôt que le relevé.
+La table `lumen_cockpit.backup_checks` ne contient aucune donnée de joueur ; ses lignes de plus de
+120 jours partent d'elles-mêmes. Comme le reste de `lumen_cockpit`, elle est sauvegardée sans ses lignes.
+
+**Retour arrière.** Désactiver le travail `backup-checks` ; la table et les fonctions peuvent rester.
 
 **Alerte « Dernière version publiée » (P1)**, observée une fois par heure. Elle s'ouvre après deux
 observations où au moins 3 joueurs, 10 points de plus qu'avant et `perf_ratio` fois le taux d'avant sont
