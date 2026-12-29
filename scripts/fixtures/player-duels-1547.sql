@@ -20,7 +20,7 @@ begin
  select quest_id,grid_revision into q,rev from lumen_commands.quest_rules where legacy_index is not null order by legacy_index offset 3 limit 1;
  select quest_id,grid_revision into other,orev from lumen_commands.quest_rules where legacy_index is null order by quest_id limit 1;
  insert into lumen_commands.ranking_scores(user_id,quest_id,grid_revision,seconds,penalty) values(pg_temp.p(1),q,rev,44,0),(pg_temp.p(1),other,orev,70,15);
- select jsonb_agg(to_jsonb(s)) into before from lumen_commands.ranking_scores s where s.user_id=pg_temp.p(1);
+ select jsonb_agg(to_jsonb(s) order by s.quest_id,s.grid_revision) into before from lumen_commands.ranking_scores s where s.user_id=pg_temp.p(1);
 
  -- 1. Depuis un bilan : le temps relu par le serveur, ou la raison.
  perform pg_temp.act(pg_temp.p(1));
@@ -126,7 +126,7 @@ begin
  -- Aucun effet sur les humains : scores, défis, invitations.
  assert not exists(select 1 from lumen_commands.ranking_scores where user_id=pg_temp.p(4));
  assert not exists(select 1 from lumen.social_challenges where sender_user_id=pg_temp.p(4));
- assert (select jsonb_agg(to_jsonb(s)) from lumen_commands.ranking_scores s where s.user_id=pg_temp.p(1))=before,'le classement n''a pas bougé';
+ assert (select jsonb_agg(to_jsonb(s) order by s.quest_id,s.grid_revision) from lumen_commands.ranking_scores s where s.user_id=pg_temp.p(1))=before,'le classement n''a pas bougé';
  assert pg_temp.err('select public.lumen_friend_request(''LunaBleue'')')='player_not_found','aucune demande d''ami à un compagnon';
 
  -- 9. Un invité ne peut rien envoyer ; un compte effacé n'a plus de trace ici.
