@@ -126,7 +126,7 @@ async function runHintTests(){
  test("Apprentissage guidé : quêtes 6 à 10 le rendent optionnel",()=>[6,7,8,9,10].every(q=>!learningControlsAt(q).guidedDisabled));
  test("Autonomie : la quête 11 propose de jouer sans contrôle guidé",()=>!learningControlsAt(11).guidedDisabled&&maybeShowAutonomy.toString().includes("QUEST_MILESTONES.autonomy")&&!!document.getElementById("autonomyTry")&&!!document.getElementById("autonomyKeep"));
  test("Autonomie : toucher hors popup choisit sans aide",()=>closeAutonomyOverlay.toString().includes("finishAutonomyChoice(false)"));
- test("Apprentissage : les deux premières quêtes guident les actions réelles",()=>scriptedLearningActive.toString().includes("learningQuestActive")&&render.toString().includes("scriptedAllowsGuardian"));
+ test("Apprentissage : les deux premières quêtes guident les actions réelles",()=>scriptedLearningActive.toString().includes("tutorialQuestActive")&&render.toString().includes("scriptedAllowsGuardian"));
  test("Tutoriel joué : le marquage reste manuel à toutes les étapes",()=>[1,2,3,4,5,6,11].every(q=>{const c=learningControlsAt(q);return c.autoDisabled&&!c.autoChecked}));
  test("Apprentissage : le glissé utilise le plateau normal dans les étapes autorisées",()=>document.querySelector("#board")&&moveDragCross.toString().includes("markDragCross"));
  test("Marquage retiré : une ancienne commande ne peut pas le réactiver",()=>{model.ac.checked=true;model.ac.onchange();return !model.ac.checked});
