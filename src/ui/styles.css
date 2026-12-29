@@ -3586,3 +3586,6 @@ html[data-lumen-still] :is(*,*::before,*::after){animation-duration:.01ms!import
 @media(prefers-reduced-motion:no-preference){.duel-celebration .duel-verdict-icon{display:inline-block;animation:duel-win 1.2s ease-out 2}
 @keyframes duel-win{0%,100%{transform:none}30%{transform:scale(1.5) rotate(-8deg)}60%{transform:scale(1.25) rotate(8deg)}}}
 .duel-celebration .duel-card{box-shadow:0 0 34px rgba(255,217,138,.35)}
+/* #1547: the row of « Défier un ami » fits a 568 px screen without a scroll. */
+@media (max-height:600px){html[data-ux="v2"] .quest-review:has(#skyRevealShare:not([hidden])) #skyRevealCanvas{min-height:56px}
+.quest-review .sky-reveal-actions #skyRevealShare:not([hidden]){min-height:44px;font-size:14px;padding:4px 8px}}

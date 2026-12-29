@@ -101,8 +101,8 @@ try {
     await arrow('ArrowLeft');await arrow('ArrowLeft');
     assert.equal(await evaluate(`JSON.stringify(lumenDiagnostics.snapshot())`),snapshot,'No board, attempt, reward or progression mutation');
     assert.equal(await evaluate(`document.querySelectorAll('.victory-particle').length`),0);
-    const reviewGeometry=await evaluate(`(()=>{const e=document.querySelector('#skyReveal .sky-reveal-card');return {scroll:e.scrollHeight>e.clientHeight+1}})()`);
-    assert.equal(reviewGeometry.scroll,false,'Browsing adds no scroll');
+    const reviewGeometry=await evaluate(`(()=>{const e=document.querySelector('#skyReveal .sky-reveal-card');return {scroll:e.scrollHeight>e.clientHeight+1,over:e.scrollHeight-e.clientHeight,svg:document.querySelector('#skyRevealCanvas svg').getBoundingClientRect().height,name:document.getElementById('skyRevealName').getBoundingClientRect().height,canvas:document.getElementById('skyRevealCanvas').getBoundingClientRect().height}})()`);
+    assert.equal(reviewGeometry.scroll,false,'Browsing adds no scroll at '+width+' '+JSON.stringify(reviewGeometry));
     if(process.env.LUMEN_UX_CAPTURE_DIR){const shot=await send('Page.captureScreenshot',{format:'png'});fs.writeFileSync(process.env.LUMEN_UX_CAPTURE_DIR+'/review-'+width+'.png',Buffer.from(shot.data,'base64'))}
     // Mon ciel closes the review and returns to the map, with nothing written.
     await evaluate(`document.getElementById('skyRevealSky').click()`);
