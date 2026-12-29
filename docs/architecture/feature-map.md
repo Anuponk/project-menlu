@@ -406,6 +406,8 @@ Emergency pauses (#1458, [contract](../MODULE_PAUSES_1458.md)): `src/persistence
 
 State of the service (#1461, #1463, [contract](../SERVICE_LOAD_1463.md)): `src/persistence/service-load.js` observes the essential calls and bounds the secondary reads of both Supabase clients.
 
+Step-by-step activation of a risky function (#1467, [contract](../PROGRESSIVE_ACTIVATION_1467.md)): `lumen_commands.feature_active()`, `set_feature_stage()`, `feature_report()`. No caller yet.
+
 Health of the last version (#1459, #1460, [contract](../OBSERVABILITY_946.md)): `lumen_ops.release_health()` and the `release` incident (migration `20261229100000_release_health_1459.sql`), panel in `src/admin/operations.js`, mail in `scripts/lumen_activity_mail.py`.
 Guest journeys (#1504, [contract](../ANALYTICS_1504.md)): `analytics/guest-journey.js` keeps the last known state of a guest (fed by `attemptEngine` `onChange` / `onClose`, the V2 shell state, the sign-up funnel steps and window errors), `ui/analytics-guest-journeys.js` shows it in Cockpit › Business › Parcours invités. `automatedBrowser()` keeps tests out of guest sessions (#1503).
 

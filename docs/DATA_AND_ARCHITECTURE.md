@@ -751,6 +751,9 @@ no competitive time). Before a ranked attempt, `createGuestRanking().ensure()` a
 guest that withdrew without a merge keeps its choice, and a failed check never blocks
 the attempt (asked again next time). `guest-ranking-tests.mjs` covers the three cases.
 
+Step-by-step activation (#1467), migration `20261229110000_progressive_activation_1467.sql`, additive,
+not applied in production and used by no function yet: [PROGRESSIVE_ACTIVATION_1467](PROGRESSIVE_ACTIVATION_1467.md).
+
 Progress consistency audit (#1464). `scripts/progress-consistency-audit.sql` is a read-only,
 bounded, counts-only comparison of victories, saved progress, rights and rankings:
 [PROGRESS_CONSISTENCY_1464](PROGRESS_CONSISTENCY_1464.md).
