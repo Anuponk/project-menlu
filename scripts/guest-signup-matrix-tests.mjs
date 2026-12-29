@@ -24,7 +24,7 @@ import { canonicalQuestList } from '../src/campaign/canonical-quests.js';
 
 const only = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1] : '';
 
-const { sql, quote, rpc, close } = await openRealSql('signup_matrix');
+const { sql, forget, quote, rpc, close } = await openRealSql('signup_matrix');
 const known = new Map(JSON.parse(await sql('select jsonb_agg(jsonb_build_array(quest_id,grid_revision)) from lumen_commands.quest_rules;')));
 assert(known.size > 100, 'the disposable database carries the quest rules');
 
@@ -263,7 +263,7 @@ for (const [guestName, [guest, setAside, rule]] of Object.entries(refused))
     }
     promised = null;
   }
-for (const id of accounts) await sql(`delete from auth.users where id=${quote(id)};`);
+await forget(accounts);
 await close();
 if (failures.length) {
   console.error(`${failures.length} blocked or lossy journeys out of ${count}:\n- ` + failures.join('\n- '));

@@ -1380,8 +1380,11 @@ jobs:
           PGPASSWORD: isolated-test-only
         run: |
           node scripts/outage-matrix-tests.mjs
-          node scripts/outage-matrix-tests.mjs --runs 6 --client 3fee4b6  # oldest supported page (#1466)
-          node scripts/outage-matrix-tests.mjs --runs 6 --client 6c062a4  # previous release
+          # #1466: the oldest supported page, then the previous release (shallow clone: fetch them).
+          for client in 3fee4b64b18c17fbea393dfa481794b2712a2a94 6c062a46bd8dd3fe87023d2520ec6f937dfcb62f; do
+            git fetch --quiet --depth 1 origin "$client"
+            node scripts/outage-matrix-tests.mjs --runs 6 --client "$client"
+          done
       - name: Verify the read-only audit of progress, purchases and rankings (#1464)
         env:
           PGPASSWORD: isolated-test-only
