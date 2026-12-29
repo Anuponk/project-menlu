@@ -549,6 +549,65 @@ export function pausePayload(value, data, actor) {
   };
 }
 
+// #1459: the last version against the ones before. « Non mesuré » is never a zero.
+const unmeasured = 'Non mesuré';
+const count = (value) => (Number.isFinite(value) ? value : unmeasured);
+const rate = (part, total) => (Number.isFinite(part) && total > 0 ? percent((100 * part) / total) + ' (' + part + ' / ' + total + ')' : unmeasured);
+export function releaseHealthModel(h) {
+  if (h?.v !== 1) return null;
+  if (!h.release) return { release: null, waiting: h.waiting ?? null };
+  const side = (name) => {
+    const s = h[name] ?? {};
+    const l = h.latency?.[name];
+    return {
+      players: count(s.players),
+      starts: count(s.starts),
+      failures: rate(s.failures, s.starts + s.failures),
+      affected: rate(s.affected, s.players),
+      wins: count(h.wins?.[name]),
+      p95: Number.isFinite(l?.p95) ? l.p95 + ' ms (' + l.players + ' joueur(s))' : unmeasured,
+      latest: s.latest ?? null,
+    };
+  };
+  const min = Number(h.min_players) || 0;
+  const enough = (h.after?.players ?? 0) >= min && (h.before?.players ?? 0) >= min;
+  return { release: h.release, previous: h.previous ?? null, hours: h.hours, min, enough, after: side('after'), before: side('before'), waiting: h.waiting ?? null, readAt: h.read_at };
+}
+export function releaseHealthPanel(h) {
+  const title = 'Santé de la dernière version';
+  const m = releaseHealthModel(h);
+  if (!m) return panel(title, 'Avant et après la publication', note('Source indisponible : migration #1459 absente ou lecture refusée.'));
+  const waiting = m.waiting
+    ? note('Joueurs avec une sauvegarde en attente depuis plus de 5 minutes : ' + number(m.waiting.players) + (m.waiting.oldest ? ' · la plus ancienne ' + stamp(m.waiting.oldest) : '') + ' · dernier signe ' + stamp(m.waiting.latest) + '.')
+    : note('Sauvegardes en attente : aucun appareil n’a donné de nouvelles. Ce n’est pas un zéro.');
+  const backups =
+    note('Dates de la dernière sauvegarde et de la dernière restauration vérifiée : non relevées ici.') +
+    '<div class="inline">' + link('Sauvegardes hebdomadaires et contrôle de restauration', REPOSITORY + '/actions/workflows/lumen-backup.yml') + '</div>';
+  if (!m.release) return panel(title, 'Avant et après la publication', note('Aucune version observée sur 14 jours.') + waiting + backups);
+  const name = (r) => (r ? r.version + (r.revision ? ' · ' + r.revision : '') : '—');
+  const line = (label, key) => row(label, m.before[key], m.after[key]);
+  return panel(
+    title,
+    name(m.release) + ' · premier signe ' + stamp(m.release.first_seen) + ' · observée sur ' + number(m.hours) + ' h',
+    stateBadge(m.enough ? 'green' : 'gray', m.enough ? 'Comparaison possible' : 'Moins de ' + m.min + ' joueurs d’un côté : aucune conclusion') +
+      table(
+        ['Mesure', 'Avant · 7 jours, dernière version ' + name(m.previous), 'Après · 24 h au plus'],
+        [
+          line('Joueurs exposés', 'players'),
+          line('Démarrages réussis', 'starts'),
+          line('Échecs de démarrage', 'failures'),
+          line('Joueurs bloqués ou en échec, hors réseau', 'affected'),
+          line('Victoires confirmées (24 h avant / après)', 'wins'),
+          line('Appels cloud, P95 (joueurs volontaires)', 'p95'),
+          row('Dernière observation', stamp(m.before.latest), stamp(m.after.latest)),
+        ],
+      ) +
+      waiting +
+      backups +
+      note('Sources : synchronisations, victoires enregistrées et mesures volontaires. Un jeu qui ne démarre pas du tout n’envoie rien : voir le parcours joueur et la disponibilité. Lu ' + stamp(m.readAt) + '.'),
+  );
+}
+
 export function renderReleases(data) {
   const m = releaseModel(data);
   const b = m.githubBuild;
@@ -613,6 +672,7 @@ export function renderReleases(data) {
           m.native.map((n) => row(n.version, Number(n.accounts), n.lastDay)),
         );
   return (
+    releaseHealthPanel(data.health) +
     pausesPanel(data.pauses) +
     dailyPanel(m.daily) +
     panel(

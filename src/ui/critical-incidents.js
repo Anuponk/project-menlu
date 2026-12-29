@@ -3,6 +3,7 @@ const labelKeys = Object.freeze({
   hydration: 'admin.critical.hydration',
   outbox: 'admin.critical.outbox',
   backlog: 'admin.critical.backlog',
+  release: 'admin.critical.release',
 });
 
 export function renderCriticalIncidents(host, rows, { t, acknowledge, now = Date.now() }) {
@@ -24,7 +25,7 @@ export function renderCriticalIncidents(host, rows, { t, acknowledge, now = Date
     const state = !row.sampled_at ? t('admin.critical.unsampled')
       : active ? t('admin.critical.active') : row.resolved_at ? t('admin.critical.resolved') : t('admin.critical.nominal');
     line.textContent = [row.severity, t(labelKeys[row.signature]), state].join(' · ');
-    if (row.sampled_at && now - Date.parse(row.sampled_at) > 20 * 60_000) {
+    if (row.sampled_at && now - Date.parse(row.sampled_at) > (row.signature === 'release' ? 130 : 20) * 60_000) {
       line.append(' · ', t('admin.critical.stale'));
     }
     if (active && row.signature !== 'availability') {

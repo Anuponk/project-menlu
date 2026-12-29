@@ -56,6 +56,7 @@ const signatures = {
   hydration: 'Hydratation',
   outbox: 'Sauvegardes',
   backlog: 'File d’attente',
+  release: 'Dernière version',
   purchase: 'Achat sans droit',
 };
 const events = {

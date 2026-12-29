@@ -246,6 +246,8 @@ Player journey after publication (#1457): `node scripts/release-journey-tests.mj
 
 Emergency pauses (#1458): `node scripts/module-pauses-tests.mjs` (each module paused and resumed, unreadable configuration, calls always let through), `scripts/fixtures/module-pauses-1458.sql` (ledger-sql, migration replayed twice).
 
+Health of the last version (#1459, #1460): `scripts/fixtures/release-health-1459.sql` in `health-cockpit.yml`, `node scripts/cockpit-operations-tests.mjs`, `python3 -B scripts/lumen_activity_mail_tests.py`.
+
 o2switch HTTPS deploy retry (2026-11-14): `python3 scripts/o2switch-https-tests.py` also checks that a TigerProtect refusal exits 75 while every other failure exits 1, that an HTTP 403 or 453 (#1493) on the trigger or the status (curl transport included) exits 75 without leaking the body while the receiver's own 400/401/405/413 stay final, that the PHP receiver never answers 403 (2026-12-19), that `o2switch-publish-attempt.sh` maps only 0/75 to `published`/`blocked`, and that `deploy-o2switch.yml` retries from at most two fresh runner jobs and fails unless one attempt published.
 
 Public-page release packaging: `python3 scripts/o2switch-deploy-tests.py` runs

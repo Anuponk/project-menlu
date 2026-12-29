@@ -19,7 +19,8 @@ METRICS = {"load": "Chargement", "grid_render": "Construction de la grille",
            "sync_rpc": "Appel de sauvegarde", "hydration_error_rate": "Échecs de restauration"}
 INCIDENTS = {"availability": "Disponibilité", "hydration": "Restauration du compte",
              "outbox": "Sauvegarde cloud", "backlog": "File de sauvegardes",
-             "purchase": "Achat sans accès"}
+             "purchase": "Achat sans accès",
+             "release": "Dernière version publiée"}
 AVAILABILITY = {"unknown": "en attente de sonde", "stale": "dernière sonde trop ancienne",
                 "outage": "incident ouvert", "unstable": "échecs récents", "healthy": "disponible"}
 
@@ -205,6 +206,21 @@ def feedback_details(payload):
     return lines
 
 
+def release_details(kind, payload):
+    """#1460: which version, how many players, and what to do. Malformed fields are refused."""
+    version, reference, revision = payload["version"], payload["reference"], payload.get("revision")
+    if any(not re.fullmatch(r"\d{1,3}\.\d{1,3}\.\d{1,3}\+\d{1,9}", value) for value in [version, reference]):
+        raise ValueError("invalid release")
+    if revision is not None and not re.fullmatch(r"[0-9a-f]{7,40}", revision):
+        raise ValueError("invalid revision")
+    lines = [f"Version : {version}" + (f" · révision {revision}" if revision else ""),
+             f"Joueurs bloqués ou en échec : {payload['affected']} sur {integer(payload['players'])}"
+             f" · versions précédentes : {integer(payload['reference_affected'])} sur {integer(payload['reference_players'])}"]
+    if kind == "incident_open":
+        lines.append("À faire : vérifier Versions & exploitation, puis suspendre le module en cause ou revenir à la version précédente.")
+    return lines
+
+
 def format_notice(kind, payload):
     subject = "[Lumen] " + SUBJECTS[kind]
     if kind == "daily_summary":
@@ -237,7 +253,8 @@ def format_notice(kind, payload):
         return subject, "\n".join([*lines, "", COCKPIT_URL + "?section=sync"])
     if kind in ("incident_open", "incident_resolved"):
         label = {"availability": "Disponibilité du jeu", "hydration": "Restauration du compte",
-                 "outbox": "Sauvegarde cloud", "backlog": "File de sauvegardes"}[payload["signature"]]
+                 "outbox": "Sauvegarde cloud", "backlog": "File de sauvegardes",
+                 "release": "Dernière version publiée"}[payload["signature"]]
         severity = {"P0": "P0", "P1": "P1", "P2": "P2"}[payload["severity"]]
         affected = payload["affected"]
         if type(affected) is not int or affected < 0:
@@ -245,6 +262,8 @@ def format_notice(kind, payload):
         lines = [f"{label} · {severity}", f"Date : {timestamp(payload['event_at'])}"]
         if payload["signature"] != "availability":
             lines.append(f"Joueurs affectés : {affected}")
+        if payload["signature"] == "release":
+            lines.extend(release_details(kind, payload))
         # #1516: the alert closed because devices went quiet; that proves no recovery.
         silent = payload.get("silent")
         if kind == "incident_resolved" and type(silent) is int and silent > 0:

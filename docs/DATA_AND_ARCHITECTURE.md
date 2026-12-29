@@ -806,6 +806,10 @@ identity. The cockpit reads `lumen_admin_guest_journeys_1504` and
 `lumen_admin_guest_journey_1504`. No guest session is ever opened in an automated browser
 (#1503).
 
+Health of the last version (#1459, #1460, `20261229100000_release_health_1459.sql`, contract
+[OBSERVABILITY_946](OBSERVABILITY_946.md)): bounded aggregates over existing records, no new player
+data. `lumen_ops.app_build()` is the one reader of the version label sent by the clients.
+
 Emergency pauses (#1458, `20261229090000_module_pauses_1458.sql`, contract
 [MODULE_PAUSES_1458](MODULE_PAUSES_1458.md)). The device keeps `lumenModulePausesV1`, the last known
 list of paused modules, for a day at most; it is configuration, not player data: never saved to the
