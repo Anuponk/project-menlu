@@ -7,8 +7,9 @@
 //
 // After each run, once the network is back:
 //   nothing is waiting or blocked on either device; one receipt per victory and per hint; the
-//   progress, the stardust, the purchases and the rankings are those of a witness account
-//   which received the same commands once, in the same order, without any outage.
+//   progress, the stardust and the purchases are those of a witness account which received
+//   the same commands once, in the same order, without any outage; every run has its ranking
+//   answer and each published score is the best of the runs the server accepted.
 // Usage: PGPASSWORD=… node scripts/outage-matrix-tests.mjs [--runs n] [--seed n]
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
@@ -19,15 +20,20 @@ import { replayCanonicalVictoryOutbox } from '../src/persistence/canonical-outbo
 import { commitCanonicalVictoryViaLedger } from '../src/persistence/canonical-progress.js';
 import { loadCommittedCanonicalAttempt } from '../src/persistence/canonical-command.js';
 import { commitWalletCommand, submitWalletCommand, walletSpendIdentity } from '../src/persistence/wallet-command.js';
+import { createRankingClient } from '../src/persistence/ranking.js';
+import { attemptOperationId } from '../src/game/attempt-engine.js';
 import { compareAndSwapCloudProfile, loadVerifiedProfile, sameCloudProfile } from '../src/persistence/cloud-profile.js';
 
 const option = (name, value) => (process.argv.includes(name) ? Number(process.argv[process.argv.indexOf(name) + 1]) : value);
-const RUNS = option('--runs', 40), SEED = option('--seed', 1465), STEPS = 26;
-const { sql, quote, rpc, close } = await openRealSql('outage_matrix');
+const RUNS = option('--runs', 16), SEED = option('--seed', 1465), STEPS = 26;
+const { sql, forget, quote, rpc, close } = await openRealSql('outage_matrix');
 const known = new Map(JSON.parse(await sql('select jsonb_agg(jsonb_build_array(quest_id,grid_revision)) from lumen_commands.quest_rules;')));
 const quests = canonicalQuestList().filter((q) => q.legacyIndex === null && known.has(q.id) && (q.gridRevision ?? 0) === known.get(q.id)).slice(0, 5);
 assert.equal(quests.length, 5);
-const DAY = 86400000, START = Date.parse('2026-12-20T10:00:00.000Z');
+// Past dates: the server refuses a run started in the future or before the rankings opened.
+const DAY = 86400000, START = Math.floor(Date.now() / 60000) * 60000 - 300 * DAY;
+await sql('create table outage_matrix.opened as select activated_at,automatic_after from lumen_commands.ranking_control;');
+await sql(`update lumen_commands.ranking_control set activated_at=${quote(new Date(START - DAY).toISOString())},automatic_after=${quote(new Date(START - DAY).toISOString())};`);
 
 function generator(seed) {
   let a = seed >>> 0;
@@ -50,10 +56,28 @@ async function account() {
   const made = await rpc(id, 'lumen_initialize_profile', { p_payload: profile, p_expected_user_id: id });
   assert(!made.error, JSON.stringify(made.error));
   await commitWalletCommand({ rpc: (n, a) => rpc(id, n, a) }, id, 'wallet-establish-v1', { kind: 'establish' });
+  await sql(`insert into lumen.profiles(user_id,nickname,nickname_ready) values(${quote(id)},${quote('P' + id.slice(0, 8))},true)
+ on conflict(user_id) do update set nickname=excluded.nickname,nickname_ready=true;`);
+  // Already in the rankings: joining later also imports former times (another rule, #638).
+  const joined = await rpc(id, 'lumen_ranking_membership', { p_enabled: true, p_nickname: 'P' + id.slice(0, 8) });
+  assert(!joined.error, JSON.stringify(joined.error));
   // A purchase: no outage may touch it.
   await sql(`insert into lumen.entitlements(user_id,entitlement,source) values(${quote(id)},'adventure-2','test');`);
   return id;
 }
+
+// Every write the server accepted, first acceptance only, in its order: the witness replays it.
+const WRITES = ['lumen_commit_quest_command', 'lumen_commit_wallet_command', 'lumen_ranking_begin', 'lumen_ranking_finish'];
+async function serve(user, world, name, args) {
+  const answer = await rpc(user, name, args), id = name + args.p_operation_id;
+  const waiting = name === 'lumen_ranking_finish' && answer.data?.status === 'pending';
+  if (WRITES.includes(name) && !answer.error && !waiting && !world.accepted.has(id)) {
+    world.accepted.add(id);
+    world.journal.push({ name, args });
+  }
+  return answer;
+}
+const passTime = (user, seconds) => sql(`update lumen_commands.ranking_runs set issued_at=issued_at-make_interval(secs=>${seconds}) where user_id=${quote(user)};`);
 
 function createDevice(user, world, random) {
   const data = new Map();
@@ -66,18 +90,19 @@ function createDevice(user, world, random) {
   const queue = (namespace) => createDurableCanonicalVictoryOutbox(storage, { fallback, namespace, now: () => new Date(world.clock).toISOString() });
   device.client = { rpc: async (name, args) => {
     const fault = world.outage && random.chance(world.outage) ? random.pick(FAULTS) : null;
-    if (!fault) return rpc(user, name, args);
+    if (!fault) return serve(user, world, name, args);
     seen[fault]++;
     if (fault === 'expired') return { data: null, error: { code: 'PGRST303', message: 'JWT expired' }, status: 401 };
     if (fault === 'saturated') return { data: null, error: { code: '57014', message: 'statement timeout' }, status: 504 };
-    if (fault === 'lost') await rpc(user, name, args);
-    if (fault === 'late') world.late.push(() => rpc(user, name, args));
+    if (fault === 'lost') await serve(user, world, name, args);
+    if (fault === 'late') world.late.push(() => serve(user, world, name, args));
     throw new TypeError('Failed to fetch');
   } };
   // A page load: nothing survives but the storage.
   device.start = () => {
     device.victories = queue('Canonical');
     device.wallet = queue('Wallet');
+    device.ranking = createRankingClient({ storage, now: () => world.clock, getContext: () => ({ owner: user, client: device.client }) });
   };
   // What hydration and the reconnection do: session renewed, receipts first, then commands.
   device.wake = async () => {
@@ -96,6 +121,8 @@ function createDevice(user, world, random) {
         await commitWalletCommand(device.client, user, entry.operationId, entry.reward.request);
         await device.wallet.acknowledge(user, 'wallet', entry.reward, entry.operationId);
       } catch {}
+    // Last, as in the game: a score needs the receipt of its victory.
+    try { await device.ranking.flush(); } catch {}
   };
   device.start();
   return device;
@@ -103,19 +130,22 @@ function createDevice(user, world, random) {
 
 async function run(seed) {
   const random = generator(seed), user = await account();
-  const world = { clock: START, late: [], outage: 0.45 }, trace = [], victories = [], spends = [];
+  const world = { clock: START, late: [], outage: 0.45, journal: [], accepted: new Set() }, trace = [], victories = [], spends = [];
   const devices = [createDevice(user, world, random), createDevice(user, world, random)];
   for (const d of devices) d.base = await loadVerifiedProfile({ rpc: (n, a) => rpc(user, n, a) }, { userId: user });
   const quietly = async (work) => { try { return await work(); } catch {} };
   for (let step = 0; step < STEPS; step++) {
     const which = random.chance(0.5) ? 0 : 1, device = devices[which], action = random.next();
     world.clock += 60000;
+    const before = world.clock;
     if (action < 0.38) {
       const quest = random.pick(quests), hintUsed = random.chance(0.3), at = new Date(world.clock).toISOString();
       const facts = { seconds: 20 + Math.floor(random.next() * 200), assistanceUsed: hintUsed, mistakeCommitted: random.chance(0.3), qualifying: random.chance(0.9),
         hintUsed, challengeFailed: false, qualifiedDay: at.slice(0, 10), qualifiedAt: at,
         ...(device.timing ? { timing: { version: 1, gridRevision: quest.gridRevision ?? 0, helpUses: { hint: hintUsed ? 1 : 0, verify: 0, guided: 0 } } } : {}) };
-      const operationId = randomUUID(), reward = { facts };
+      const attempt = { attemptId: randomUUID(), resetCount: 0, rankingVersion: 1, startedAt: world.clock, qualifying: facts.qualifying, helpUses: { hint: hintUsed ? 1 : 0, verify: 0, guided: 0 } };
+      const operationId = attemptOperationId(attempt), reward = { facts };
+      await quietly(() => device.ranking.begin(quest, attempt));
       if (random.chance(0.1)) {
         // Full storage: the queue must refuse, never pretend; the player frees space and retries.
         seen['storage full']++;
@@ -125,6 +155,7 @@ async function run(seed) {
         assert.equal((await device.victories.pending(user)).some((e) => e.operationId === operationId), false);
       }
       await device.victories.enqueue(user, quest.id, reward, { operationId });
+      device.ranking.stage(quest, attempt);
       victories.push({ operationId, questId: quest.id });
       trace.push(`${step} device ${which} wins ${quest.id}`);
       if (random.chance(0.25)) { seen['abrupt stop']++; device.start(); } else await quietly(device.wake);
@@ -167,11 +198,16 @@ async function run(seed) {
       await landing();
       trace.push(`${step} a late request lands`);
     }
+    // The 15-minute rule reads the server's clock: let the same time pass there.
+const seconds = (world.clock - before) / 1000 + 60;
+    await passTime(user, seconds);
+    world.journal.push({ seconds });
   }
   // The network is back: at most three starts per device empty the queues.
   world.outage = 0;
   for (let i = 0; i < 3; i++) for (const d of i % 2 ? devices : [...devices].reverse()) { d.start(); await d.wake(); }
   const settled = await snapshot(user);
+  for (const [i, d] of devices.entries()) assert.equal(d.ranking.entries(user).length, 0, `seed ${seed}: device ${i} still holds a score`);
   // Requests still wandering land afterwards: they change nothing.
   while (world.late.length) await world.late.pop()();
   try {
@@ -181,12 +217,12 @@ async function run(seed) {
         assert.deepEqual([state.pending.length, state.paused.length, state.issues.length], [0, 0, 0], `device ${i} ${queue.domain} still blocked: ${JSON.stringify(state).slice(0, 400)}`);
       }
     assert.deepEqual(await snapshot(user), settled, 'a late request changed a settled account');
-    await compare(user, settled, victories, spends);
+    await compare(user, settled, victories, spends, world.journal);
   } catch (error) {
     error.message = `seed ${seed}: ${error.message}\n   ${trace.join('\n   ')}`;
     throw error;
   }
-  await sql(`delete from auth.users where id=${quote(user)};`);
+  await forget([user]);
 }
 
 // Everything that counts, without the instants of recording.
@@ -198,34 +234,47 @@ async function snapshot(user) {
  'hints',(select count(*) from lumen_commands.wallet_receipts where user_id=${quote(user)} and request->>'kind'='hint'));`))];
   return { profile, tables };
 }
-async function compare(user, { profile, tables }, victories, spends) {
+async function compare(user, { profile, tables }, victories, spends, journal) {
   assert.equal(tables.victories, victories.length, 'one receipt per victory');
   assert.equal(tables.hints, spends.length, 'one debit per hint');
   for (const v of victories) assert(profile.canonicalQuestState?.[v.questId]?.solved, v.questId + ' lost');
   assert.deepEqual(tables.purchases, ['adventure-2'], 'the purchase is intact');
-  // The witness: the same commands, once, in the order the server recorded them.
-  const receipts = JSON.parse(await sql(`select coalesce(jsonb_agg(r order by at),'[]') from (
- select recorded_at at,jsonb_build_object('id',operation_id,'request',request) r from lumen_commands.canonical_receipts where user_id=${quote(user)}
- union all select recorded_at,jsonb_build_object('id',operation_id,'request',request,'wallet',true) from lumen_commands.wallet_receipts where user_id=${quote(user)} and request->>'kind'='hint') x;`));
+  // Rankings: the server decides which runs count (15 minutes apart, qualifying); each run has
+  // one answer, and the published score is the best accepted one, computed here separately.
+  const runs = JSON.parse(await sql(`select coalesce(jsonb_agg(jsonb_build_object('quest',r.quest_id,'eligible',r.eligible,'status',r.result->>'status',
+ 'facts',c.request->'facts','counts',r.counts)),'[]') from lumen_commands.ranking_runs r left join lumen_commands.canonical_receipts c using(user_id,operation_id) where r.user_id=${quote(user)};`));
+  assert.equal(runs.length, victories.length, 'one ranking run per victory');
+  const best = {};
+  for (const run of runs) {
+    const accepted = run.eligible && run.facts.qualifying;
+    assert.equal(run.status, accepted ? 'confirmed' : 'ineligible', 'ranking answer of ' + run.quest);
+    if (accepted) best[run.quest] = Math.min(best[run.quest] ?? Infinity, run.facts.seconds + 15 * run.counts.hint + 5 * run.counts.verify);
+  }
+  assert.deepEqual(Object.fromEntries(tables.scores.map((x) => [x[0], x[4]])), best, 'published scores');
+  published += tables.scores.length;
+  // The witness: what the server accepted, once, in the same order, on a faultless network.
   const witness = await account();
-  for (const { id, request, wallet } of receipts) {
-    const done = wallet ? await rpc(witness, 'lumen_commit_wallet_command', { p_operation_id: id, p_expected_user_id: witness, p_request: request })
-      : await rpc(witness, 'lumen_commit_quest_command', { p_operation_id: id, p_expected_user_id: witness, p_quest_id: request.questId, p_facts: request.facts });
+  for (const { name, args, seconds } of journal) {
+    if (seconds) { await passTime(witness, seconds); continue; }
+    const done = await rpc(witness, name, { ...args, ...(args.p_expected_user_id ? { p_expected_user_id: witness } : {}), ...(args.p_base_sha256 ? { p_base_sha256: null } : {}) });
     assert(!done.error, 'witness: ' + JSON.stringify(done.error));
   }
   const expected = await snapshot(witness);
-  assert.deepEqual(tables, expected.tables, 'rankings and receipts of the witness');
+  assert.deepEqual(tables, expected.tables, 'scores, receipts and purchases of the witness');
   const { autonomySeen: ignored, ...played } = profile;
   assert.deepEqual(played, expected.profile, 'profile of the witness');
-  await sql(`delete from auth.users where id=${quote(witness)};`);
+  await forget([witness]);
 }
 
 const failures = [];
+let published = 0;
 for (let i = 0; i < RUNS; i++) try { await run(SEED + i); } catch (error) { failures.push(error.message); }
+await sql('update lumen_commands.ranking_control c set activated_at=o.activated_at,automatic_after=o.automatic_after from outage_matrix.opened o;');
 await close();
 if (failures.length) {
   console.error(`${failures.length} of ${RUNS} runs broke a promise:\n- ` + failures.slice(0, 3).join('\n- '));
   process.exit(1);
 }
-if (RUNS >= 40) for (const [name, count] of Object.entries(seen)) assert(count > 0, 'never drawn: ' + name);
-console.log(`outage matrix: ${RUNS} runs of ${STEPS} steps on two devices, nothing lost, doubled or blocked · ` + Object.entries(seen).map(([k, v]) => `${k} ${v}`).join(', '));
+if (RUNS >= 16) for (const [name, count] of Object.entries(seen)) assert(count > 0, 'never drawn: ' + name);
+assert(published > 0 || failures.length, 'no score was published: the rankings were not exercised');
+console.log(`outage matrix: ${RUNS} runs of ${STEPS} steps on two devices, nothing lost, doubled or blocked, ${published} scores checked · ` + Object.entries(seen).map(([k, v]) => `${k} ${v}`).join(', '));

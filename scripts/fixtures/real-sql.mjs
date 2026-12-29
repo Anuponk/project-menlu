@@ -71,5 +71,21 @@ export async function openRealSql(schema) {
 drop schema ${schema} cascade;`);
     psql.stdin.end();
   };
-  return { sql, quote, rpc, close };
+  // For fixtures: a statement PostgreSQL refuses is an error, never a silent no-op.
+  const strict = async (text) => {
+    const before = problems.length, out = await sql(text);
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    if (/ERROR:/.test(problems.slice(before))) throw Error(problems.slice(before).trim().slice(0, 600));
+    return out;
+  };
+  // Removes fictitious accounts and all their rows; the guards and the foreign keys refuse it.
+  const forget = (users) => strict(`set session_replication_role=replica;
+do $f$ declare t record; ids uuid[]:=array[${users.map(quote).join(',')}]::uuid[]; begin
+ for t in select c.oid::regclass as name from pg_class c join pg_namespace n on n.oid=c.relnamespace join pg_attribute a on a.attrelid=c.oid
+  where c.relkind='r' and n.nspname in ('lumen','lumen_commands') and a.attname='user_id' and a.atttypid='uuid'::regtype and not a.attisdropped
+ loop execute format('delete from %s where user_id=any($1)',t.name) using ids; end loop;
+ delete from auth.users where id=any(ids);
+end $f$;
+set session_replication_role=default;`);
+  return { sql, strict, forget, quote, rpc, close };
 }

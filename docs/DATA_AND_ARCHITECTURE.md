@@ -751,6 +751,10 @@ no competitive time). Before a ranked attempt, `createGuestRanking().ensure()` a
 guest that withdrew without a merge keeps its choice, and a failed check never blocks
 the attempt (asked again next time). `guest-ranking-tests.mjs` covers the three cases.
 
+Progress consistency audit (#1464). `scripts/progress-consistency-audit.sql` is a read-only,
+bounded, counts-only comparison of victories, saved progress, rights and rankings:
+[PROGRESS_CONSISTENCY_1464](PROGRESS_CONSISTENCY_1464.md).
+
 Guest-to-account link audit (#1361). `scripts/guest-merge-audit.sql` is a read-only
 report (counts only) of the merges: complete, partial, conflicts, confirmed accounts
 holding a guest ticket not merged yet, and ranked guests with no link. Only a merge

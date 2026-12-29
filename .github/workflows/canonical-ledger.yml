@@ -1379,6 +1379,10 @@ jobs:
         env:
           PGPASSWORD: isolated-test-only
         run: node scripts/outage-matrix-tests.mjs
+      - name: Verify the read-only audit of progress, purchases and rankings (#1464)
+        env:
+          PGPASSWORD: isolated-test-only
+        run: node scripts/progress-consistency-tests.mjs
       - name: Verify emergency pauses per module, their trace and their refusals (#1458)
         env:
           PGPASSWORD: isolated-test-only
