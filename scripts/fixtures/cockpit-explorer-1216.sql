@@ -2,6 +2,11 @@
 -- Se rejoue après scripts/fixtures/cockpit-players-360.sql et deux applications de
 -- supabase/migrations/20261206190000_cockpit_explorer_1216.sql. Données synthétiques.
 reset role;
+-- #1535: cockpit-players-window dates its runs two or three hours ago, which is yesterday until
+-- 03:00 in Paris. They belong to today here, whatever the hour of the check.
+update lumen_commands.ranking_runs r
+ set issued_at=greatest(r.issued_at,((now() at time zone 'Europe/Paris')::date)::timestamp at time zone 'Europe/Paris')
+ where r.operation_id in ('recent-run','internal-run','marked-run');
 insert into lumen_commands.ranking_runs values
  ('00000000-0000-0000-0000-000000000005','web-run','q1',
   (((now() at time zone 'Europe/Paris')::date-1)::timestamp at time zone 'Europe/Paris')+interval '13 hours');
