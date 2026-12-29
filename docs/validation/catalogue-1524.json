@@ -1,0 +1,1750 @@
+{
+ "schema": "lumen-catalogue-audit-1524-v2",
+ "rating": "lumen-logic-v1",
+ "inventory": {
+  "quests": 9880,
+  "adventures": 99,
+  "sizes": {
+   "5": 2,
+   "6": 100,
+   "7": 161,
+   "8": 9617
+  },
+  "chapters": {
+   "1": 880,
+   "2": 1000,
+   "3": 1000,
+   "4": 1000,
+   "5": 1000,
+   "6": 1000,
+   "7": 1000,
+   "8": 1000,
+   "9": 1000,
+   "10": 1000
+  },
+  "missing": [],
+  "repeatedIds": [],
+  "brokenOrder": [],
+  "formerBoards": 631
+ },
+ "anomalies": [],
+ "interrupted": [],
+ "formerAnomalies": [],
+ "formerInterrupted": [],
+ "duplicates": [
+  {
+   "quests": [
+    "base-q007",
+    "base-q008",
+    "base-q069",
+    "base-q135",
+    "base-q141",
+    "base-q142",
+    "base-q181"
+   ],
+   "ordinals": [
+    11,
+    12,
+    88,
+    163,
+    171,
+    172,
+    221
+   ],
+   "closest": 1
+  },
+  {
+   "quests": [
+    "base-q016",
+    "base-q017",
+    "base-q039"
+   ],
+   "ordinals": [
+    23,
+    24,
+    54
+   ],
+   "closest": 1
+  },
+  {
+   "quests": [
+    "base-q013",
+    "base-q047",
+    "base-q049"
+   ],
+   "ordinals": [
+    17,
+    64,
+    66
+   ],
+   "closest": 2
+  },
+  {
+   "quests": [
+    "base-q030",
+    "base-q032"
+   ],
+   "ordinals": [
+    43,
+    45
+   ],
+   "closest": 2
+  },
+  {
+   "quests": [
+    "base-q015",
+    "base-q019",
+    "base-q034",
+    "base-q150"
+   ],
+   "ordinals": [
+    22,
+    26,
+    47,
+    182
+   ],
+   "closest": 4
+  },
+  {
+   "quests": [
+    "base-q040",
+    "base-q067",
+    "base-q074"
+   ],
+   "ordinals": [
+    55,
+    86,
+    94
+   ],
+   "closest": 8
+  },
+  {
+   "quests": [
+    "base-q029",
+    "base-q036",
+    "base-q063"
+   ],
+   "ordinals": [
+    42,
+    51,
+    82
+   ],
+   "closest": 9
+  },
+  {
+   "quests": [
+    "base-q052",
+    "base-q065",
+    "base-q077",
+    "base-q126",
+    "base-q143",
+    "base-q165"
+   ],
+   "ordinals": [
+    69,
+    84,
+    97,
+    152,
+    173,
+    201
+   ],
+   "closest": 13
+  },
+  {
+   "quests": [
+    "base-q035",
+    "base-q046",
+    "base-q159"
+   ],
+   "ordinals": [
+    48,
+    63,
+    193
+   ],
+   "closest": 15
+  },
+  {
+   "quests": [
+    "base-q089",
+    "base-q109",
+    "base-q174"
+   ],
+   "ordinals": [
+    110,
+    131,
+    212
+   ],
+   "closest": 21
+  },
+  {
+   "quests": [
+    "base-q026",
+    "base-q045",
+    "base-q149"
+   ],
+   "ordinals": [
+    36,
+    62,
+    181
+   ],
+   "closest": 26
+  },
+  {
+   "quests": [
+    "base-q011",
+    "base-q037"
+   ],
+   "ordinals": [
+    15,
+    52
+   ],
+   "closest": 37
+  },
+  {
+   "quests": [
+    "base-q009",
+    "base-q062",
+    "base-q127",
+    "base-q157",
+    "base-q189"
+   ],
+   "ordinals": [
+    13,
+    81,
+    153,
+    191,
+    231
+   ],
+   "closest": 38
+  },
+  {
+   "quests": [
+    "base-q043",
+    "base-q101",
+    "base-q133"
+   ],
+   "ordinals": [
+    58,
+    121,
+    161
+   ],
+   "closest": 40
+  },
+  {
+   "quests": [
+    "base-q010",
+    "base-q054",
+    "base-q093",
+    "base-q190"
+   ],
+   "ordinals": [
+    14,
+    72,
+    114,
+    232
+   ],
+   "closest": 42
+  },
+  {
+   "quests": [
+    "base-q050",
+    "base-q102"
+   ],
+   "ordinals": [
+    67,
+    122
+   ],
+   "closest": 55
+  },
+  {
+   "quests": [
+    "base-q028",
+    "base-q080",
+    "base-q158"
+   ],
+   "ordinals": [
+    41,
+    101,
+    192
+   ],
+   "closest": 60
+  },
+  {
+   "quests": [
+    "base-q042",
+    "base-q111"
+   ],
+   "ordinals": [
+    57,
+    133
+   ],
+   "closest": 76
+  },
+  {
+   "quests": [
+    "base-q033",
+    "base-q117"
+   ],
+   "ordinals": [
+    46,
+    141
+   ],
+   "closest": 95
+  },
+  {
+   "quests": [
+    "base-q020",
+    "base-q118"
+   ],
+   "ordinals": [
+    27,
+    142
+   ],
+   "closest": 115
+  },
+  {
+   "quests": [
+    "base-q014",
+    "base-q151"
+   ],
+   "ordinals": [
+    21,
+    183
+   ],
+   "closest": 162
+  }
+ ],
+ "beyondRules": [],
+ "scoreDrift": [],
+ "orientation": {
+  "medianRange": 13,
+  "largestRange": 117.8
+ },
+ "difficulty": {
+  "rule": {
+   "window": 5,
+   "deviations": 3.5,
+   "minimum": 20,
+   "step": 20,
+   "edge": 10
+  },
+  "spread": {
+   "1": {
+    "usual": 14.3,
+    "limit": 50.1,
+    "largest": 119.8
+   },
+   "2": {
+    "usual": 9.8,
+    "limit": 34.4,
+    "largest": 58.5
+   },
+   "3": {
+    "usual": 9.5,
+    "limit": 33.2,
+    "largest": 51.6
+   },
+   "4": {
+    "usual": 8.8,
+    "limit": 30.8,
+    "largest": 53.4
+   },
+   "5": {
+    "usual": 9.4,
+    "limit": 32.8,
+    "largest": 61.3
+   },
+   "6": {
+    "usual": 9.4,
+    "limit": 32.8,
+    "largest": 59.5
+   },
+   "7": {
+    "usual": 10.1,
+    "limit": 35.4,
+    "largest": 48.8
+   },
+   "8": {
+    "usual": 10.4,
+    "limit": 36.3,
+    "largest": 59.8
+   },
+   "9": {
+    "usual": 10,
+    "limit": 35,
+    "largest": 44.8
+   },
+   "10": {
+    "usual": 11.7,
+    "limit": 41,
+    "largest": 48.1
+   }
+  },
+  "breaks": [
+   {
+    "id": "base-q047",
+    "ordinal": 64,
+    "chapter": 1,
+    "label": "Facile",
+    "kind": "pic",
+    "score": 146.8,
+    "range": 18.7,
+    "gap": 79.1
+   },
+   {
+    "id": "planned-real-06-q10",
+    "ordinal": 60,
+    "chapter": 1,
+    "label": "Difficile",
+    "kind": "pic",
+    "score": 138.4,
+    "range": 2,
+    "gap": 70.7
+   },
+   {
+    "id": "base-q049",
+    "ordinal": 66,
+    "chapter": 1,
+    "label": "Facile",
+    "kind": "pic",
+    "score": 127.2,
+    "range": 22.7,
+    "gap": 60.6
+   },
+   {
+    "id": "base-q021",
+    "ordinal": 31,
+    "chapter": 1,
+    "label": "Facile",
+    "kind": "pic",
+    "score": 126.2,
+    "range": 16.3,
+    "gap": 56
+   },
+   {
+    "id": "base-q074",
+    "ordinal": 94,
+    "chapter": 1,
+    "label": "Facile",
+    "kind": "pic",
+    "score": 116.3,
+    "range": 0,
+    "gap": 54.2
+   },
+   {
+    "id": "pack-real-adventure-04-q077",
+    "ordinal": 377,
+    "chapter": 1,
+    "label": "Expert",
+    "kind": "pic",
+    "score": 155.8,
+    "range": 10.8,
+    "gap": 119.8
+   },
+   {
+    "id": "planned-real-adventure-03-new-06-q07",
+    "ordinal": 297,
+    "chapter": 1,
+    "label": "Expert",
+    "kind": "pic",
+    "score": 153.9,
+    "range": 16.3,
+    "gap": 96.4
+   },
+   {
+    "id": "pack-real-adventure-04-q072",
+    "ordinal": 372,
+    "chapter": 1,
+    "label": "Expert",
+    "kind": "pic",
+    "score": 129,
+    "range": 18.3,
+    "gap": 90.6
+   },
+   {
+    "id": "base-q151",
+    "ordinal": 183,
+    "chapter": 1,
+    "label": "Facile",
+    "kind": "pic",
+    "score": 143.7,
+    "range": 14.3,
+    "gap": 84.8
+   },
+   {
+    "id": "base-q088",
+    "ordinal": 109,
+    "chapter": 1,
+    "label": "Intermédiaire",
+    "kind": "pic",
+    "score": 170,
+    "range": 9.4,
+    "gap": 84.4
+   },
+   {
+    "id": "pack-real-adventure-04-q056",
+    "ordinal": 356,
+    "chapter": 1,
+    "label": "Expert",
+    "kind": "pic",
+    "score": 119.5,
+    "range": 4,
+    "gap": 75.5
+   },
+   {
+    "id": "planned-real-adventure-03-new-03-q10",
+    "ordinal": 270,
+    "chapter": 1,
+    "label": "Expert",
+    "kind": "pic",
+    "score": 144.3,
+    "range": 11.4,
+    "gap": 71.7
+   },
+   {
+    "id": "pack-real-adventure-04-q062",
+    "ordinal": 362,
+    "chapter": 1,
+    "label": "Expert",
+    "kind": "pic",
+    "score": 111.3,
+    "range": 4,
+    "gap": 68.6
+   },
+   {
+    "id": "pack-real-adventure-04-q086",
+    "ordinal": 386,
+    "chapter": 1,
+    "label": "Expert",
+    "kind": "pic",
+    "score": 101.8,
+    "range": 0,
+    "gap": 60.7
+   },
+   {
+    "id": "planned-real-adventure-03-new-06-q03",
+    "ordinal": 293,
+    "chapter": 1,
+    "label": "Expert",
+    "kind": "pic",
+    "score": 119.5,
+    "range": 22.3,
+    "gap": 57.8
+   },
+   {
+    "id": "pack-real-adventure-04-q021",
+    "ordinal": 321,
+    "chapter": 1,
+    "label": "Expert",
+    "kind": "pic",
+    "score": 110.5,
+    "range": 54.3,
+    "gap": 53.8
+   },
+   {
+    "id": "planned-real-adventure-03-new-01-q06",
+    "ordinal": 246,
+    "chapter": 1,
+    "label": "Expert",
+    "kind": "pic",
+    "score": 117.7,
+    "range": 18.9,
+    "gap": 52
+   },
+   {
+    "id": "base-q134",
+    "ordinal": 162,
+    "chapter": 1,
+    "label": "Facile",
+    "kind": "pic",
+    "score": 115.8,
+    "range": 16.3,
+    "gap": 51.8
+   },
+   {
+    "id": "base-q102",
+    "ordinal": 122,
+    "chapter": 1,
+    "label": "Facile",
+    "kind": "pic",
+    "score": 127.2,
+    "range": 10.3,
+    "gap": 50.4
+   },
+   {
+    "id": "pack-real-adventure-07-q076",
+    "ordinal": 676,
+    "chapter": 1,
+    "label": "Avancé",
+    "kind": "creux",
+    "score": 76.5,
+    "range": 90.5,
+    "gap": -66.5
+   },
+   {
+    "id": "pack-real-adventure-06-q023",
+    "ordinal": 523,
+    "chapter": 1,
+    "label": "Avancé",
+    "kind": "creux",
+    "score": 69.1,
+    "range": 110.8,
+    "gap": -65.9
+   },
+   {
+    "id": "pack-real-adventure-06-q033",
+    "ordinal": 533,
+    "chapter": 1,
+    "label": "Avancé",
+    "kind": "creux",
+    "score": 77.5,
+    "range": 96,
+    "gap": -58.6
+   },
+   {
+    "id": "expansion-c09-p07-k06-q04",
+    "ordinal": 8534,
+    "chapter": 9,
+    "label": "Maître",
+    "kind": "pic",
+    "score": 208.8,
+    "range": 0,
+    "gap": 38.8
+   },
+   {
+    "id": "expansion-c03-p07-k07-q03",
+    "ordinal": 2543,
+    "chapter": 3,
+    "label": "Maître",
+    "kind": "pic",
+    "score": 206.9,
+    "range": 25.3,
+    "gap": 35.8
+   },
+   {
+    "id": "expansion-c03-p04-k05-q06",
+    "ordinal": 2226,
+    "chapter": 3,
+    "label": "Difficile",
+    "kind": "pic",
+    "score": 177,
+    "range": 62,
+    "gap": 35.7
+   },
+   {
+    "id": "expansion-c04-p02-k09-q07",
+    "ordinal": 3067,
+    "chapter": 4,
+    "label": "Expert",
+    "kind": "pic",
+    "score": 189.4,
+    "range": 59.3,
+    "gap": 32.5
+   },
+   {
+    "id": "expansion-c05-p05-k07-q01",
+    "ordinal": 4341,
+    "chapter": 5,
+    "label": "Difficile",
+    "kind": "creux",
+    "score": 68.9,
+    "range": 76.3,
+    "gap": -61.3
+   },
+   {
+    "id": "expansion-c08-p04-k02-q02",
+    "ordinal": 7192,
+    "chapter": 8,
+    "label": "Difficile",
+    "kind": "creux",
+    "score": 73.4,
+    "range": 86.5,
+    "gap": -59.7
+   },
+   {
+    "id": "expansion-c06-p05-k04-q07",
+    "ordinal": 5317,
+    "chapter": 6,
+    "label": "Expert",
+    "kind": "creux",
+    "score": 93,
+    "range": 72.3,
+    "gap": -59.5
+   },
+   {
+    "id": "pack-imaginary-adventure-12-q089",
+    "ordinal": 1169,
+    "chapter": 2,
+    "label": "Maître",
+    "kind": "creux",
+    "score": 133.4,
+    "range": 117.8,
+    "gap": -58.5
+   },
+   {
+    "id": "expansion-c06-p04-k09-q01",
+    "ordinal": 5261,
+    "chapter": 6,
+    "label": "Difficile",
+    "kind": "creux",
+    "score": 74.8,
+    "range": 63.5,
+    "gap": -56.5
+   },
+   {
+    "id": "expansion-c06-p08-k05-q01",
+    "ordinal": 5621,
+    "chapter": 6,
+    "label": "Difficile",
+    "kind": "creux",
+    "score": 87.9,
+    "range": 77.8,
+    "gap": -55
+   },
+   {
+    "id": "expansion-c06-p06-k08-q05",
+    "ordinal": 5455,
+    "chapter": 6,
+    "label": "Expert",
+    "kind": "creux",
+    "score": 93.9,
+    "range": 93,
+    "gap": -54.9
+   },
+   {
+    "id": "expansion-c04-p05-k08-q10",
+    "ordinal": 3360,
+    "chapter": 4,
+    "label": "Maître",
+    "kind": "creux",
+    "score": 137.9,
+    "range": 109.3,
+    "gap": -53.4
+   },
+   {
+    "id": "expansion-c04-p06-k05-q01",
+    "ordinal": 3421,
+    "chapter": 4,
+    "label": "Difficile",
+    "kind": "creux",
+    "score": 80.9,
+    "range": 83.3,
+    "gap": -52.7
+   },
+   {
+    "id": "expansion-c03-p08-k05-q10",
+    "ordinal": 2630,
+    "chapter": 3,
+    "label": "Maître",
+    "kind": "creux",
+    "score": 158.4,
+    "range": 115.8,
+    "gap": -51.6
+   },
+   {
+    "id": "expansion-c08-p03-k02-q07",
+    "ordinal": 7097,
+    "chapter": 8,
+    "label": "Difficile",
+    "kind": "creux",
+    "score": 93.8,
+    "range": 95.5,
+    "gap": -49.9
+   },
+   {
+    "id": "expansion-c04-p09-k07-q09",
+    "ordinal": 3749,
+    "chapter": 4,
+    "label": "Maître",
+    "kind": "creux",
+    "score": 146.8,
+    "range": 90.5,
+    "gap": -49.6
+   },
+   {
+    "id": "expansion-c04-p08-k04-q04",
+    "ordinal": 3614,
+    "chapter": 4,
+    "label": "Maître",
+    "kind": "creux",
+    "score": 148.1,
+    "range": 105.8,
+    "gap": -49.2
+   },
+   {
+    "id": "expansion-c07-p03-k01-q10",
+    "ordinal": 6090,
+    "chapter": 7,
+    "label": "Maître",
+    "kind": "creux",
+    "score": 136.3,
+    "range": 105.8,
+    "gap": -48.7
+   },
+   {
+    "id": "expansion-c08-p08-k08-q04",
+    "ordinal": 7654,
+    "chapter": 8,
+    "label": "Maître",
+    "kind": "creux",
+    "score": 158.5,
+    "range": 105.5,
+    "gap": -48.3
+   },
+   {
+    "id": "expansion-c10-p07-k05-q04",
+    "ordinal": 9524,
+    "chapter": 10,
+    "label": "Maître",
+    "kind": "creux",
+    "score": 156.4,
+    "range": 108.8,
+    "gap": -48.1
+   },
+   {
+    "id": "expansion-c08-p04-k06-q04",
+    "ordinal": 7234,
+    "chapter": 8,
+    "label": "Maître",
+    "kind": "creux",
+    "score": 137.6,
+    "range": 103.3,
+    "gap": -47.5
+   },
+   {
+    "id": "expansion-c10-p10-k07-q09",
+    "ordinal": 9849,
+    "chapter": 10,
+    "label": "Maître",
+    "kind": "creux",
+    "score": 157.6,
+    "range": 106.3,
+    "gap": -47.4
+   },
+   {
+    "id": "expansion-c08-p07-k03-q10",
+    "ordinal": 7510,
+    "chapter": 8,
+    "label": "Maître",
+    "kind": "creux",
+    "score": 149,
+    "range": 95.8,
+    "gap": -47.3
+   },
+   {
+    "id": "expansion-c07-p07-k01-q03",
+    "ordinal": 6483,
+    "chapter": 7,
+    "label": "Maître",
+    "kind": "creux",
+    "score": 135.9,
+    "range": 93.8,
+    "gap": -46.2
+   },
+   {
+    "id": "expansion-c10-p10-k02-q10",
+    "ordinal": 9800,
+    "chapter": 10,
+    "label": "Maître",
+    "kind": "creux",
+    "score": 169.1,
+    "range": 55.8,
+    "gap": -46.2
+   },
+   {
+    "id": "expansion-c08-p09-k09-q10",
+    "ordinal": 7770,
+    "chapter": 8,
+    "label": "Maître",
+    "kind": "creux",
+    "score": 165.8,
+    "range": 82.5,
+    "gap": -46.1
+   },
+   {
+    "id": "expansion-c09-p09-k10-q03",
+    "ordinal": 8773,
+    "chapter": 9,
+    "label": "Maître",
+    "kind": "creux",
+    "score": 149.1,
+    "range": 83,
+    "gap": -44.7
+   },
+   {
+    "id": "expansion-c04-p06-k07-q02",
+    "ordinal": 3442,
+    "chapter": 4,
+    "label": "Expert",
+    "kind": "creux",
+    "score": 117.3,
+    "range": 75.5,
+    "gap": -44.2
+   },
+   {
+    "id": "expansion-c03-p09-k02-q10",
+    "ordinal": 2700,
+    "chapter": 3,
+    "label": "Maître",
+    "kind": "creux",
+    "score": 160.9,
+    "range": 95.3,
+    "gap": -44.1
+   },
+   {
+    "id": "expansion-c07-p07-k05-q03",
+    "ordinal": 6523,
+    "chapter": 7,
+    "label": "Maître",
+    "kind": "creux",
+    "score": 148,
+    "range": 99.5,
+    "gap": -43.9
+   },
+   {
+    "id": "expansion-c04-p09-k03-q09",
+    "ordinal": 3709,
+    "chapter": 4,
+    "label": "Maître",
+    "kind": "creux",
+    "score": 163.1,
+    "range": 98.5,
+    "gap": -43.8
+   },
+   {
+    "id": "expansion-c03-p01-k04-q04",
+    "ordinal": 1914,
+    "chapter": 3,
+    "label": "Expert",
+    "kind": "creux",
+    "score": 126.8,
+    "range": 95.5,
+    "gap": -43.7
+   },
+   {
+    "id": "expansion-c03-p06-k04-q05",
+    "ordinal": 2415,
+    "chapter": 3,
+    "label": "Difficile",
+    "kind": "creux",
+    "score": 102.9,
+    "range": 51.5,
+    "gap": -43.7
+   },
+   {
+    "id": "expansion-c05-p09-k07-q08",
+    "ordinal": 4748,
+    "chapter": 5,
+    "label": "Maître",
+    "kind": "creux",
+    "score": 160.4,
+    "range": 98.8,
+    "gap": -43.1
+   },
+   {
+    "id": "expansion-c10-p04-k10-q08",
+    "ordinal": 9278,
+    "chapter": 10,
+    "label": "Expert",
+    "kind": "creux",
+    "score": 133.8,
+    "range": 81,
+    "gap": -42.5
+   },
+   {
+    "id": "expansion-c03-p08-k09-q03",
+    "ordinal": 2663,
+    "chapter": 3,
+    "label": "Maître",
+    "kind": "creux",
+    "score": 149.6,
+    "range": 77.3,
+    "gap": -42.2
+   },
+   {
+    "id": "pack-imaginary-adventure-18-q089",
+    "ordinal": 1769,
+    "chapter": 2,
+    "label": "Maître",
+    "kind": "creux",
+    "score": 167.4,
+    "range": 89.5,
+    "gap": -42
+   },
+   {
+    "id": "expansion-c07-p08-k07-q04",
+    "ordinal": 6644,
+    "chapter": 7,
+    "label": "Maître",
+    "kind": "creux",
+    "score": 163.4,
+    "range": 94.8,
+    "gap": -41.9
+   },
+   {
+    "id": "expansion-c08-p01-k10-q06",
+    "ordinal": 6976,
+    "chapter": 8,
+    "label": "Difficile",
+    "kind": "creux",
+    "score": 83.1,
+    "range": 70.3,
+    "gap": -41.2
+   },
+   {
+    "id": "expansion-c06-p06-k03-q09",
+    "ordinal": 5409,
+    "chapter": 6,
+    "label": "Maître",
+    "kind": "creux",
+    "score": 160.8,
+    "range": 74.5,
+    "gap": -41.1
+   },
+   {
+    "id": "expansion-c04-p05-k05-q04",
+    "ordinal": 3324,
+    "chapter": 4,
+    "label": "Maître",
+    "kind": "creux",
+    "score": 156.3,
+    "range": 94,
+    "gap": -41
+   },
+   {
+    "id": "expansion-c06-p01-k03-q05",
+    "ordinal": 4905,
+    "chapter": 6,
+    "label": "Difficile",
+    "kind": "creux",
+    "score": 96,
+    "range": 69.8,
+    "gap": -40.9
+   },
+   {
+    "id": "expansion-c05-p04-k10-q10",
+    "ordinal": 4280,
+    "chapter": 5,
+    "label": "Maître",
+    "kind": "creux",
+    "score": 153.4,
+    "range": 93,
+    "gap": -40.8
+   },
+   {
+    "id": "expansion-c09-p06-k09-q04",
+    "ordinal": 8464,
+    "chapter": 9,
+    "label": "Maître",
+    "kind": "creux",
+    "score": 163.6,
+    "range": 86.5,
+    "gap": -40.8
+   },
+   {
+    "id": "expansion-c06-p01-k05-q08",
+    "ordinal": 4928,
+    "chapter": 6,
+    "label": "Expert",
+    "kind": "creux",
+    "score": 125.8,
+    "range": 54.8,
+    "gap": -40.1
+   },
+   {
+    "id": "expansion-c06-p10-k09-q02",
+    "ordinal": 5862,
+    "chapter": 6,
+    "label": "Expert",
+    "kind": "creux",
+    "score": 142.5,
+    "range": 57.5,
+    "gap": -40.1
+   },
+   {
+    "id": "expansion-c05-p06-k07-q09",
+    "ordinal": 4449,
+    "chapter": 5,
+    "label": "Maître",
+    "kind": "creux",
+    "score": 162.5,
+    "range": 83.8,
+    "gap": -40
+   },
+   {
+    "id": "expansion-c04-p07-k06-q09",
+    "ordinal": 3539,
+    "chapter": 4,
+    "label": "Maître",
+    "kind": "creux",
+    "score": 149,
+    "range": 82.5,
+    "gap": -39.6
+   },
+   {
+    "id": "expansion-c03-p07-k05-q03",
+    "ordinal": 2523,
+    "chapter": 3,
+    "label": "Maître",
+    "kind": "creux",
+    "score": 152.9,
+    "range": 69.8,
+    "gap": -39
+   },
+   {
+    "id": "pack-imaginary-adventure-16-q089",
+    "ordinal": 1569,
+    "chapter": 2,
+    "label": "Maître",
+    "kind": "creux",
+    "score": 167.8,
+    "range": 86,
+    "gap": -38.8
+   },
+   {
+    "id": "expansion-c03-p08-k09-q09",
+    "ordinal": 2669,
+    "chapter": 3,
+    "label": "Maître",
+    "kind": "creux",
+    "score": 167.3,
+    "range": 98,
+    "gap": -38.7
+   },
+   {
+    "id": "expansion-c07-p04-k07-q04",
+    "ordinal": 6244,
+    "chapter": 7,
+    "label": "Maître",
+    "kind": "creux",
+    "score": 164.8,
+    "range": 84,
+    "gap": -38.4
+   },
+   {
+    "id": "expansion-c05-p05-k03-q09",
+    "ordinal": 4309,
+    "chapter": 5,
+    "label": "Maître",
+    "kind": "creux",
+    "score": 159.3,
+    "range": 50,
+    "gap": -38.2
+   },
+   {
+    "id": "expansion-c03-p01-k01-q09",
+    "ordinal": 1889,
+    "chapter": 3,
+    "label": "Expert",
+    "kind": "creux",
+    "score": 140.3,
+    "range": 64,
+    "gap": -38.1
+   },
+   {
+    "id": "expansion-c05-p03-k05-q04",
+    "ordinal": 4124,
+    "chapter": 5,
+    "label": "Maître",
+    "kind": "creux",
+    "score": 150.5,
+    "range": 83,
+    "gap": -38.1
+   },
+   {
+    "id": "expansion-c03-p04-k07-q04",
+    "ordinal": 2244,
+    "chapter": 3,
+    "label": "Maître",
+    "kind": "creux",
+    "score": 165.1,
+    "range": 65.8,
+    "gap": -38
+   },
+   {
+    "id": "pack-imaginary-adventure-12-q069",
+    "ordinal": 1149,
+    "chapter": 2,
+    "label": "Maître",
+    "kind": "creux",
+    "score": 153.9,
+    "range": 76.3,
+    "gap": -37.9
+   },
+   {
+    "id": "expansion-c05-p06-k08-q04",
+    "ordinal": 4454,
+    "chapter": 5,
+    "label": "Maître",
+    "kind": "creux",
+    "score": 152.5,
+    "range": 91.3,
+    "gap": -37.9
+   },
+   {
+    "id": "expansion-c07-p08-k03-q05",
+    "ordinal": 6605,
+    "chapter": 7,
+    "label": "Expert",
+    "kind": "creux",
+    "score": 133.9,
+    "range": 59.3,
+    "gap": -37.9
+   },
+   {
+    "id": "expansion-c06-p10-k01-q10",
+    "ordinal": 5790,
+    "chapter": 6,
+    "label": "Maître",
+    "kind": "creux",
+    "score": 161.8,
+    "range": 105.5,
+    "gap": -37.8
+   },
+   {
+    "id": "expansion-c07-p05-k06-q10",
+    "ordinal": 6340,
+    "chapter": 7,
+    "label": "Maître",
+    "kind": "creux",
+    "score": 153.8,
+    "range": 87.5,
+    "gap": -37.7
+   },
+   {
+    "id": "pack-imaginary-adventure-17-q047",
+    "ordinal": 1627,
+    "chapter": 2,
+    "label": "Expert",
+    "kind": "creux",
+    "score": 141.1,
+    "range": 78.8,
+    "gap": -37.6
+   },
+   {
+    "id": "expansion-c03-p09-k10-q04",
+    "ordinal": 2774,
+    "chapter": 3,
+    "label": "Maître",
+    "kind": "creux",
+    "score": 170.1,
+    "range": 95.8,
+    "gap": -37.5
+   },
+   {
+    "id": "expansion-c04-p10-k04-q04",
+    "ordinal": 3814,
+    "chapter": 4,
+    "label": "Maître",
+    "kind": "creux",
+    "score": 168.3,
+    "range": 81.8,
+    "gap": -37.5
+   },
+   {
+    "id": "pack-imaginary-adventure-17-q006",
+    "ordinal": 1586,
+    "chapter": 2,
+    "label": "Expert",
+    "kind": "creux",
+    "score": 116.6,
+    "range": 63.3,
+    "gap": -37.4
+   },
+   {
+    "id": "pack-imaginary-adventure-15-q058",
+    "ordinal": 1438,
+    "chapter": 2,
+    "label": "Expert",
+    "kind": "creux",
+    "score": 139.3,
+    "range": 47.8,
+    "gap": -37.2
+   },
+   {
+    "id": "expansion-c07-p06-k08-q09",
+    "ordinal": 6459,
+    "chapter": 7,
+    "label": "Maître",
+    "kind": "creux",
+    "score": 150.1,
+    "range": 94.3,
+    "gap": -37.1
+   },
+   {
+    "id": "expansion-c06-p07-k01-q04",
+    "ordinal": 5484,
+    "chapter": 6,
+    "label": "Maître",
+    "kind": "creux",
+    "score": 168.3,
+    "range": 68.3,
+    "gap": -36.8
+   },
+   {
+    "id": "expansion-c05-p01-k09-q05",
+    "ordinal": 3965,
+    "chapter": 5,
+    "label": "Difficile",
+    "kind": "creux",
+    "score": 107,
+    "range": 58.5,
+    "gap": -36.7
+   },
+   {
+    "id": "expansion-c07-p08-k02-q03",
+    "ordinal": 6593,
+    "chapter": 7,
+    "label": "Expert",
+    "kind": "creux",
+    "score": 143.3,
+    "range": 88.5,
+    "gap": -36.6
+   },
+   {
+    "id": "pack-imaginary-adventure-15-q078",
+    "ordinal": 1458,
+    "chapter": 2,
+    "label": "Maître",
+    "kind": "creux",
+    "score": 148.4,
+    "range": 58.8,
+    "gap": -36
+   },
+   {
+    "id": "pack-imaginary-adventure-14-q080",
+    "ordinal": 1360,
+    "chapter": 2,
+    "label": "Maître",
+    "kind": "creux",
+    "score": 155.5,
+    "range": 93.5,
+    "gap": -35.8
+   },
+   {
+    "id": "expansion-c04-p07-k07-q04",
+    "ordinal": 3544,
+    "chapter": 4,
+    "label": "Maître",
+    "kind": "creux",
+    "score": 175.8,
+    "range": 77.5,
+    "gap": -35.8
+   },
+   {
+    "id": "pack-imaginary-adventure-15-q024",
+    "ordinal": 1404,
+    "chapter": 2,
+    "label": "Maître",
+    "kind": "creux",
+    "score": 168.4,
+    "range": 82.3,
+    "gap": -35.7
+   },
+   {
+    "id": "expansion-c05-p07-k09-q04",
+    "ordinal": 4564,
+    "chapter": 5,
+    "label": "Maître",
+    "kind": "creux",
+    "score": 170.1,
+    "range": 82.8,
+    "gap": -35.6
+   },
+   {
+    "id": "expansion-c07-p10-k05-q04",
+    "ordinal": 6824,
+    "chapter": 7,
+    "label": "Maître",
+    "kind": "creux",
+    "score": 177.1,
+    "range": 66.3,
+    "gap": -35.6
+   },
+   {
+    "id": "expansion-c04-p06-k10-q04",
+    "ordinal": 3474,
+    "chapter": 4,
+    "label": "Maître",
+    "kind": "creux",
+    "score": 171,
+    "range": 64.3,
+    "gap": -35.4
+   },
+   {
+    "id": "expansion-c04-p04-k02-q04",
+    "ordinal": 3194,
+    "chapter": 4,
+    "label": "Expert",
+    "kind": "creux",
+    "score": 146.3,
+    "range": 62.3,
+    "gap": -35.3
+   },
+   {
+    "id": "expansion-c06-p10-k09-q10",
+    "ordinal": 5870,
+    "chapter": 6,
+    "label": "Maître",
+    "kind": "creux",
+    "score": 172.4,
+    "range": 78.8,
+    "gap": -35.2
+   },
+   {
+    "id": "pack-imaginary-adventure-13-q092",
+    "ordinal": 1272,
+    "chapter": 2,
+    "label": "Difficile",
+    "kind": "creux",
+    "score": 112.3,
+    "range": 61.5,
+    "gap": -35
+   },
+   {
+    "id": "pack-imaginary-adventure-19-q062",
+    "ordinal": 1842,
+    "chapter": 2,
+    "label": "Expert",
+    "kind": "creux",
+    "score": 142.4,
+    "range": 78.8,
+    "gap": -35
+   },
+   {
+    "id": "pack-imaginary-adventure-13-q080",
+    "ordinal": 1260,
+    "chapter": 2,
+    "label": "Maître",
+    "kind": "creux",
+    "score": 155.6,
+    "range": 91.8,
+    "gap": -34.9
+   },
+   {
+    "id": "expansion-c05-p04-k07-q06",
+    "ordinal": 4246,
+    "chapter": 5,
+    "label": "Difficile",
+    "kind": "creux",
+    "score": 113.3,
+    "range": 41.3,
+    "gap": -34.9
+   },
+   {
+    "id": "expansion-c06-p04-k05-q04",
+    "ordinal": 5224,
+    "chapter": 6,
+    "label": "Maître",
+    "kind": "creux",
+    "score": 162.4,
+    "range": 70.5,
+    "gap": -34.7
+   },
+   {
+    "id": "expansion-c06-p06-k10-q04",
+    "ordinal": 5474,
+    "chapter": 6,
+    "label": "Maître",
+    "kind": "creux",
+    "score": 171.6,
+    "range": 63.8,
+    "gap": -34.7
+   },
+   {
+    "id": "expansion-c04-p10-k08-q07",
+    "ordinal": 3857,
+    "chapter": 4,
+    "label": "Expert",
+    "kind": "creux",
+    "score": 142.9,
+    "range": 45.5,
+    "gap": -34.6
+   },
+   {
+    "id": "expansion-c04-p09-k10-q04",
+    "ordinal": 3774,
+    "chapter": 4,
+    "label": "Maître",
+    "kind": "creux",
+    "score": 173.5,
+    "range": 86,
+    "gap": -34.1
+   },
+   {
+    "id": "expansion-c05-p02-k05-q03",
+    "ordinal": 4023,
+    "chapter": 5,
+    "label": "Expert",
+    "kind": "creux",
+    "score": 131,
+    "range": 77.8,
+    "gap": -34.1
+   },
+   {
+    "id": "expansion-c03-p10-k02-q07",
+    "ordinal": 2797,
+    "chapter": 3,
+    "label": "Expert",
+    "kind": "creux",
+    "score": 138,
+    "range": 62.5,
+    "gap": -33.9
+   },
+   {
+    "id": "expansion-c05-p02-k03-q09",
+    "ordinal": 4009,
+    "chapter": 5,
+    "label": "Expert",
+    "kind": "creux",
+    "score": 147,
+    "range": 63,
+    "gap": -33.9
+   },
+   {
+    "id": "expansion-c05-p09-k02-q09",
+    "ordinal": 4699,
+    "chapter": 5,
+    "label": "Maître",
+    "kind": "creux",
+    "score": 158.4,
+    "range": 65.3,
+    "gap": -33.9
+   },
+   {
+    "id": "expansion-c03-p08-k04-q10",
+    "ordinal": 2620,
+    "chapter": 3,
+    "label": "Maître",
+    "kind": "creux",
+    "score": 171.4,
+    "range": 72.5,
+    "gap": -33.8
+   },
+   {
+    "id": "expansion-c05-p09-k01-q03",
+    "ordinal": 4683,
+    "chapter": 5,
+    "label": "Maître",
+    "kind": "creux",
+    "score": 161.6,
+    "range": 52.8,
+    "gap": -33.7
+   },
+   {
+    "id": "expansion-c03-p05-k01-q09",
+    "ordinal": 2289,
+    "chapter": 3,
+    "label": "Maître",
+    "kind": "creux",
+    "score": 154.1,
+    "range": 63.8,
+    "gap": -33.4
+   },
+   {
+    "id": "expansion-c06-p03-k02-q07",
+    "ordinal": 5097,
+    "chapter": 6,
+    "label": "Difficile",
+    "kind": "creux",
+    "score": 110.4,
+    "range": 64.8,
+    "gap": -33.3
+   },
+   {
+    "id": "expansion-c05-p06-k09-q09",
+    "ordinal": 4469,
+    "chapter": 5,
+    "label": "Maître",
+    "kind": "creux",
+    "score": 166.3,
+    "range": 61,
+    "gap": -33.2
+   },
+   {
+    "id": "expansion-c04-p07-k01-q07",
+    "ordinal": 3487,
+    "chapter": 4,
+    "label": "Expert",
+    "kind": "creux",
+    "score": 139.9,
+    "range": 52.3,
+    "gap": -33.1
+   },
+   {
+    "id": "expansion-c06-p01-k03-q04",
+    "ordinal": 4904,
+    "chapter": 6,
+    "label": "Expert",
+    "kind": "creux",
+    "score": 148.4,
+    "range": 72,
+    "gap": -33.1
+   },
+   {
+    "id": "expansion-c04-p08-k05-q08",
+    "ordinal": 3628,
+    "chapter": 4,
+    "label": "Maître",
+    "kind": "creux",
+    "score": 164.6,
+    "range": 61.5,
+    "gap": -33
+   },
+   {
+    "id": "expansion-c06-p02-k08-q09",
+    "ordinal": 5059,
+    "chapter": 6,
+    "label": "Expert",
+    "kind": "creux",
+    "score": 139.5,
+    "range": 69,
+    "gap": -32.9
+   },
+   {
+    "id": "expansion-c06-p06-k04-q09",
+    "ordinal": 5419,
+    "chapter": 6,
+    "label": "Maître",
+    "kind": "creux",
+    "score": 151.6,
+    "range": 74.3,
+    "gap": -32.9
+   },
+   {
+    "id": "expansion-c04-p08-k03-q07",
+    "ordinal": 3607,
+    "chapter": 4,
+    "label": "Expert",
+    "kind": "creux",
+    "score": 146.1,
+    "range": 66,
+    "gap": -32.7
+   },
+   {
+    "id": "expansion-c04-p04-k07-q08",
+    "ordinal": 3248,
+    "chapter": 4,
+    "label": "Expert",
+    "kind": "creux",
+    "score": 151,
+    "range": 58.5,
+    "gap": -32.4
+   },
+   {
+    "id": "expansion-c04-p10-k03-q04",
+    "ordinal": 3804,
+    "chapter": 4,
+    "label": "Maître",
+    "kind": "creux",
+    "score": 167.9,
+    "range": 87.3,
+    "gap": -32.2
+   },
+   {
+    "id": "expansion-c04-p03-k06-q04",
+    "ordinal": 3134,
+    "chapter": 4,
+    "label": "Expert",
+    "kind": "creux",
+    "score": 145,
+    "range": 66,
+    "gap": -32
+   },
+   {
+    "id": "expansion-c04-p05-k03-q09",
+    "ordinal": 3309,
+    "chapter": 4,
+    "label": "Maître",
+    "kind": "creux",
+    "score": 166.1,
+    "range": 54.8,
+    "gap": -31.4
+   },
+   {
+    "id": "expansion-c04-p07-k10-q09",
+    "ordinal": 3579,
+    "chapter": 4,
+    "label": "Maître",
+    "kind": "creux",
+    "score": 168.4,
+    "range": 63.8,
+    "gap": -31.2
+   }
+  ],
+  "steps": [
+   {
+    "from": "real-adventure-03",
+    "to": "real-adventure-04",
+    "chapterChange": false,
+    "gap": -24.9
+   },
+   {
+    "from": "real-adventure-04",
+    "to": "real-adventure-05",
+    "chapterChange": false,
+    "gap": 79.9
+   },
+   {
+    "from": "real-adventure-08",
+    "to": "real-adventure-09",
+    "chapterChange": false,
+    "gap": 34.8
+   },
+   {
+    "from": "real-adventure-09",
+    "to": "imaginary-adventure-10",
+    "chapterChange": true,
+    "gap": -44.5
+   },
+   {
+    "from": "imaginary-adventure-19",
+    "to": "expansion-c03-p01",
+    "chapterChange": true,
+    "gap": -33.8
+   },
+   {
+    "from": "expansion-c03-p10",
+    "to": "expansion-c04-p01",
+    "chapterChange": true,
+    "gap": -29.1
+   },
+   {
+    "from": "expansion-c04-p10",
+    "to": "expansion-c05-p01",
+    "chapterChange": true,
+    "gap": -35.2
+   },
+   {
+    "from": "expansion-c05-p10",
+    "to": "expansion-c06-p01",
+    "chapterChange": true,
+    "gap": -34.4
+   },
+   {
+    "from": "expansion-c06-p10",
+    "to": "expansion-c07-p01",
+    "chapterChange": true,
+    "gap": -32.2
+   },
+   {
+    "from": "expansion-c07-p10",
+    "to": "expansion-c08-p01",
+    "chapterChange": true,
+    "gap": -30.2
+   },
+   {
+    "from": "expansion-c08-p10",
+    "to": "expansion-c09-p01",
+    "chapterChange": true,
+    "gap": -32.4
+   },
+   {
+    "from": "expansion-c09-p10",
+    "to": "expansion-c10-p01",
+    "chapterChange": true,
+    "gap": -30.2
+   }
+  ]
+ }
+}

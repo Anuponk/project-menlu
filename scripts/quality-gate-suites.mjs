@@ -257,6 +257,7 @@ export const nodeSuites=[
  "circles-tests.mjs",
  "i18n-es-tests.mjs",
  "i18n-prepared-tests.mjs",
+ "catalogue-audit-1524-tests.mjs",
   "beta-feedback-tests.mjs",
   "feedback-journal-tests.mjs",
   "report-snapshot-tests.mjs",
