@@ -80,7 +80,7 @@ def replay(tree, env, until=None):
     refuse_foreign_targets(steps)
     played = 0
     for step in steps:
-        if 'run' not in step or re.search(r'npm (ci|install)|apt-get', step['run']):
+        if 'run' not in step or re.fullmatch(r'\s*(sudo )?(npm (ci|install)|apt-get)[^\n]*\s*', step['run']):
             continue
         extra = {k: str(v) for k, v in (step.get('env') or {}).items() if '${{' not in str(v) and not k.startswith('PG')}
         run(step['run'], {**env, **extra}, tree, step.get('name', 'étape'))

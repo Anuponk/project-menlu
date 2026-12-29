@@ -1417,4 +1417,7 @@ jobs:
       - name: Verify that every call of the game has its function (#1471)
         env:
           PGPASSWORD: isolated-test-only
-        run: node scripts/rpc-contracts.mjs
+        run: |
+          # The parser only; the exact version of the lock file, without any install script.
+          npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund "acorn@$(node -p "require('./package-lock.json').packages['node_modules/acorn'].version")"
+          node scripts/rpc-contracts.mjs
