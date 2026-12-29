@@ -86,4 +86,7 @@ export default Object.freeze({
   'socialPush.weeklyCopy': "A message on Monday, when a week you played is over.",
   'socialPush.weeklyDisable': "Stop sending me the weekly recap",
   'socialPush.weeklyOn': "You receive the recap of the weeks you played.",
+  'socialPush.virtualCopy': "A virtual companion offers you a duel if you have not come for 2, 5, 10, then 20 days. Never at night.",
+  'socialPush.virtualDisable': "Stop challenges from virtual companions",
+  'socialPush.virtualOn': "You receive challenges from virtual companions when you are away.",
 });

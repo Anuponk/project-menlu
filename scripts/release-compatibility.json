@@ -32,6 +32,10 @@
     "20261229140000_companions_duels_erasure.sql": {
       "older_client": "works",
       "why": "Déclarations d'effacement et d'export. Aucun appel du jeu n'est concerné."
+    },
+    "20261229150000_virtual_comeback_1548.sql": {
+      "older_client": "works",
+      "why": "Livré fermé. Un client plus ancien ignore la nouvelle catégorie ; les quatre autres accords ne changent pas."
     }
   }
 }

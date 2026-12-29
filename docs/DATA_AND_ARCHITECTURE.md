@@ -3213,6 +3213,11 @@ save. Stored: `companions` (names), `companion_calibration` (one aggregated line
 written only by the operator's `companion_calibrate`) and `companion_control` (stop switch).
 Rules: `docs/VIRTUAL_COMPANIONS_1545.md`.
 
+Companions' invitations (#1548, `20261229150000_virtual_comeback_1548.sql`, shipped closed): one line per invitation
+and the last visible return of a consenting account, both erased with it; an anonymous daily count of withdrawals.
+`eligible_social_result_push` and `prepare_social_result_push` wrap their unchanged #1035 versions (suffix `_1035`).
+Contract: `docs/VIRTUAL_COMEBACK_1548.md`.
+
 Player duels (#1547, `20261229130000_player_duels_1547.sql`): `lumen.player_refs` (opaque reference),
 `lumen.challenge_preferences`, `lumen.player_blocks` and `lumen.virtual_duels` belong to an account and are
 erased and exported with it (`20261229140000_companions_duels_erasure.sql`, registered in `lumen_privacy.policy()`). A challenge from a result copies the caller's own `ranking_scores` line. The

@@ -5,7 +5,7 @@ const STATE_CACHE='lumen-social-push-local-v1';
 const STATE_URL=new URL('/src/ui/social-notifications/device-state',self.location.origin).href;
 const UUID=/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 const DAY=/^20\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
-const CATEGORIES=['friend_challenge','duel_result','daily_result','weekly_recap'];
+const CATEGORIES=['friend_challenge','duel_result','daily_result','weekly_recap','virtual_challenge'];
 // Message type -> accord it needs, tag, and the address it opens. The address is built
 // here from a checked identifier, never taken from the message. null: not deliverable.
 const MESSAGES={
@@ -16,9 +16,11 @@ const MESSAGES={
  'duel-result':{category:'duel_result',grouped:true,
   path:data=>data.count===1&&UUID.test(data.challengeId)?'/?myChallenges='+data.challengeId+'&duel=1':'/?myChallenges=all'},
  'daily-result':{category:'daily_result',path:data=>DAY.test(data.day)?'/?dailyResult='+data.day:null},
- 'weekly-recap':{category:'weekly_recap',path:data=>DAY.test(data.monday)?'/?dailyWeek='+data.monday:null}
+ 'weekly-recap':{category:'weekly_recap',path:data=>DAY.test(data.monday)?'/?dailyWeek='+data.monday:null},
+ // #1548: the training duel prepared for this player.
+ 'virtual-challenge':{category:'virtual_challenge',path:data=>UUID.test(data.duelId)?'/?duel='+data.duelId:null}
 };
-const PATH=/^\/\?(challenge=[a-f0-9-]{36}|friends=challenges|myChallenges=([a-f0-9-]{36}&duel=1|all)|daily(Result|Week)=20\d{2}-\d{2}-\d{2})$/;
+const PATH=/^\/\?((challenge|duel)=[a-f0-9-]{36}|friends=challenges|myChallenges=([a-f0-9-]{36}&duel=1|all)|daily(Result|Week)=20\d{2}-\d{2}-\d{2})$/;
 const localState=()=>caches.open(STATE_CACHE);
 
 self.addEventListener('install',event=>event.waitUntil(self.skipWaiting()));
@@ -48,7 +50,7 @@ self.addEventListener('push',event=>{
      typeof data.title!=='string'||typeof data.body!=='string'||!data.title||!data.body||
      data.title.length>80||data.body.length>200)return;
   const path=message.path({...data,count,challengeId:typeof data.challengeId==='string'?data.challengeId:'',
-   day:typeof data.day==='string'?data.day:'',monday:typeof data.monday==='string'?data.monday:''});
+   day:typeof data.day==='string'?data.day:'',monday:typeof data.monday==='string'?data.monday:'',duelId:typeof data.duelId==='string'?data.duelId:''});
   if(!path||!PATH.test(path))return;
   await self.registration.showNotification(data.title,{
    body:data.body,icon:'/icon.svg',badge:'/src/ui/notification-badge.png',tag:'lumen-'+data.type+'-'+data.id,
