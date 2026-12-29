@@ -1,0 +1,16 @@
+{
+  "cycles": [],
+  "disconnected": [
+    { "id": "scripts/load-test.mjs", "reason": "Banc de charge lancé à la main : une durée mesurée en CI ne serait pas fiable.", "issue": 1468 },
+    { "id": "scripts/fixtures/chapter-ii-publication.sql", "reason": "Contrôle manuel : le catalogue de la base de CI est figé en révision 4.", "issue": 1453 }
+  ],
+  "unused": [],
+  "duplicates": [],
+  "sizes": {
+    "src/admin/cockpit.js": 71242,
+    "src/persistence/cloud-profile.js": 78260,
+    "src/ui/game-screen.js": 666603,
+    "src/ui/v2-sky.js": 74445,
+    "src/vendor/supabase-2.118.0.js": 218252
+  }
+}

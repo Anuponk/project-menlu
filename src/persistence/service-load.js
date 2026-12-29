@@ -1,3 +1,4 @@
+// @ts-check
 // #1461, #1463: one view of the game service for the whole page, and a bound on what may wait.
 // Saves, victories, results, purchases and the account always leave at once: they are only
 // observed. Secondary reads (rankings, boards, friends, statistics) share a few places, wait
@@ -63,6 +64,7 @@ const secondary = new Set(SECONDARY_CALLS);
 const essential = new Set(ESSENTIAL_CALLS);
 
 // The service cannot serve now. A business refusal (rights, conflict, validation) is an answer.
+/** @param {import('../../types/lumen.d.ts').RpcAnswer} [answer] */
 export function serviceRefused({ error, status } = {}) {
   if (!error) return false;
   const code = String(error.code || '');
@@ -73,6 +75,7 @@ export function serviceRefused({ error, status } = {}) {
   );
 }
 
+/** @param {{now?: () => number, random?: () => number, online?: () => boolean, setTimer?: typeof setTimeout, clearTimer?: typeof clearTimeout, onState?: (state: string) => void}} [options] */
 export function createServiceLoad({
   now = () => Date.now(),
   random = Math.random,

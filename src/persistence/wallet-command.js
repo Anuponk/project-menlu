@@ -1,3 +1,4 @@
+// @ts-check
 import {loadVerifiedProfile,sameCloudProfile,preserveRecoverySnapshot} from './cloud-profile.js';
 import {canonicalRecoveryFailure} from './canonical-recovery-errors.js';
 
@@ -14,6 +15,13 @@ export async function walletCommandsSupported(client){
  if(response.data!==1)throw Error('Wallet command version unverified');
  return true;
 }
+/** @param {import('../../types/lumen.d.ts').RpcClient} client
+ * @param {string} userId
+ * @param {string} operationId
+ * @param {import('../../types/lumen.d.ts').WalletRequest} request
+ * @param {import('../../types/lumen.d.ts').SessionOptions} [options]
+ * 
+ * @returns {Promise<{profile: import('../../types/lumen.d.ts').Profile, receipt: import('../../types/lumen.d.ts').WalletReceipt}>} */
 export async function commitWalletCommand(client,userId,operationId,request,{sessionValid=()=>true}={}){
  const guard=()=>{if(!sessionValid())throw Error('Wallet command session changed')};
  guard();let failure,status;
@@ -48,6 +56,9 @@ export async function submitWalletCommand(outbox,client,userId,operationId,reque
  return result;
 }
 
+/** @param {import('../../types/lumen.d.ts').Profile} local
+ * @param {import('../../types/lumen.d.ts').Profile} remote
+ * @param {import('../../types/lumen.d.ts').WalletReceipt} receipt */
 export function walletReceiptCoversLocal(local,remote,receipt){
  if(!receipt||receipt.version!==1||receipt.revision!==remote.walletRevision||receipt.balance!==remote.shards
   ||!Number.isSafeInteger(receipt.balanceDelta)||!Number.isSafeInteger(local.shards)
@@ -60,6 +71,10 @@ export function walletReceiptCoversLocal(local,remote,receipt){
  return sameCloudProfile(omit(local),omit(remote));
 }
 
+/** @param {Storage} storage
+ * @param {import('../../types/lumen.d.ts').Profile} remote
+ * @param {import('../../types/lumen.d.ts').WalletReceipt} receipt
+ * @param {import('../../types/lumen.d.ts').SessionOptions} [options] */
 export function recoverWalletCache(storage,remote,receipt,{userId,sessionValid=()=>true}={}){
  const raw=storage.getItem('lumenProgressV1');
  if(!raw||!sessionValid()||storage.getItem('lumenCloudOwnerId')!==userId)return false;
@@ -81,6 +96,10 @@ export function recoverWalletCache(storage,remote,receipt,{userId,sessionValid=(
 // Backup-only localStorage quota must not block a proven wallet recovery when
 // the existing exportable recovery store can durably preserve both originals.
 // The receipt predicate is unchanged; no command or speculative reward is sent.
+/** @param {Storage} storage
+ * @param {import('../../types/lumen.d.ts').Profile} remote
+ * @param {import('../../types/lumen.d.ts').WalletReceipt} receipt
+ * @param {import('../../types/lumen.d.ts').SessionOptions} [options] */
 export async function recoverWalletCacheDurably(storage,remote,receipt,{userId,sessionValid=()=>true}={}){
  const raw=storage.getItem('lumenProgressV1');
  const unchanged=()=>sessionValid()&&storage.getItem('lumenCloudOwnerId')===userId&&storage.getItem('lumenProgressV1')===raw;

@@ -1,3 +1,4 @@
+// @ts-check
 import {applyLegacyVictory} from './legacy-victory.js';
 import {completedRunRecords} from './personal-records.js';
 import {performanceAttempt,mergeEarnedBadges} from './performance.js';
@@ -7,6 +8,10 @@ import {qualifiesDailyActivity,grantAutonomyMilestone} from './daily-engagement.
 
 // Pure projection for isolated fixtures/guest play. Authenticated grants must
 // be confirmed by the transaction adapter; no caller may install this optimistically.
+/** @param {import('../../types/lumen.d.ts').Profile} progress
+ * @param {import('../../types/lumen.d.ts').Quest} quest
+ * @param {import('../../types/lumen.d.ts').QuestFacts} facts
+ * @param {{grantShards?: boolean}} [options] */
 export function applyQuestVictory(progress,quest,facts,{grantShards=true}={}){
  if(quest.legacyIndex!==null)return applyLegacyVictory(progress,quest.legacyIndex,facts,{grantShards});
  const definition=questRewardDefinition(quest),state=progress.canonicalQuestState??{},old=state[quest.id]??{};

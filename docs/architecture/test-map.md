@@ -620,6 +620,9 @@ Phase 2: `npm run test:affected` / `node scripts/test-affected.mjs` selects the 
 | Quest run guard reads the player's map once | `fixtures/quest-runs-guard-bounded.sql`, replay of `fixtures/quest-reset.sql` (CI SQL) | Same acceptances, refusals and messages as the former trigger on creation, update and rewrite (changed run or badges, missing or malformed map, reset evidence, missing authority, older grid); at least 1.5 times faster with 1,500 quests |
 | Lighter saves and saturated server (#1410) | `profile-patch-save-tests.mjs`, `fixtures/profile-patch-save-1410.sql` (CI SQL), `fixtures/health-cockpit.sql`, `ranking-client-tests.mjs`, `offline-network-browser-tests.mjs` (`busy`, `busy-writes`) | No write when the server confirms the same digest; changed entries only, exact rebuild or nothing, usual guards and refusals; no write behind a refused or failed read; known time zone without the catalogue; verified owner keeps playing when every request is cancelled, growing waits, nothing lost |
 | Combined outages on two devices (#1465) | `outage-matrix-tests.mjs` (real commands, durable queues and SQL, seeded faults, witness account), `guest-signup-matrix-tests.mjs` (shared `fixtures/real-sql.mjs`) | `ledger-sql` |
+| Types of the critical data (#1470) | `types-tests.mjs`, `types/lumen.d.ts` | Node gate |
+| Import cycles, forgotten tests, dead exports (#1469, #1475) | `architecture-tests.mjs`, `architecture-baseline.json` | Node gate |
+| Unstable CI tests (#1476) | `flaky-tests-tests.mjs`, `flaky-tickets.json` | Node gate |
 | Step-by-step activation (#1467) | `fixtures/progressive-activation-1467.sql` | `ledger-sql` |
 | Former game versions on today's database (#1466) | `outage-matrix-tests.mjs --client`, `service-worker-update-browser-tests.mjs`, `release-rollback-check.py` | `ledger-sql`, full gate |
 | Progress, purchases and rankings audit (#1464) | `progress-consistency-tests.mjs` for `progress-consistency-audit.sql` | `ledger-sql` |

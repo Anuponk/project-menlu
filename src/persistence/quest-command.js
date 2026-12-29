@@ -1,8 +1,13 @@
+// @ts-check
 import {loadVerifiedProfile,sameCloudProfile,validateCloudProfile,profileDigestFor,profileFromCommandAnswer} from './cloud-profile.js';
 import {canonicalRecoveryFailure} from './canonical-recovery-errors.js';
 import {questPerformanceRecord} from '../campaign/quest-rules.js';
 import {verifyOfficialProjection} from '../campaign/official-time.js';
 
+/** @param {import('../../types/lumen.d.ts').QuestReceipt | null | undefined} receipt
+ * @param {string} questId
+ * @param {string} operationId
+ * @param {import('../../types/lumen.d.ts').QuestFacts} facts */
 function matches(receipt,questId,operationId,facts){
  return receipt?.request?.version===2&&receipt.request.questId===questId&&receipt.request.operationId===operationId
   &&sameCloudProfile(receipt.request.facts,facts)&&typeof receipt.outcome?.firstCompletion==='boolean'
@@ -14,6 +19,11 @@ function matches(receipt,questId,operationId,facts){
 // Only an explicitly missing endpoint selects the two separate reads; a
 // malformed response is an integrity failure, never an absent receipt.
 const combinedReads=new WeakMap();
+/** @param {import('../../types/lumen.d.ts').RpcClient} client
+ * @param {string} operationId
+ * @param {string} userId
+ * 
+ * @returns {Promise<import('../../types/lumen.d.ts').RpcAnswer<import('../../types/lumen.d.ts').QuestReceipt> & {profile?: import('../../types/lumen.d.ts').Profile | null, combined?: boolean}>} */
 async function readQuestReceipt(client,operationId,userId){
  const args={p_operation_id:operationId,p_expected_user_id:userId};
  if(combinedReads.get(client)!==false){
@@ -44,6 +54,12 @@ function confirmQuestProjection(profile,quest,receipt,facts){
   ||!(performance.attempts>=receipt.outcome.attempts))throw Error('Quest projection unconfirmed');
  verifyOfficialProjection(performance,facts);
 }
+/** @param {import('../../types/lumen.d.ts').RpcClient} client
+ * @param {import('../../types/lumen.d.ts').Quest} quest
+ * @param {import('../../types/lumen.d.ts').Reward} reward
+ * @param {string} operationId
+ * 
+ * @param {import('../../types/lumen.d.ts').SessionOptions & {base?: import('../../types/lumen.d.ts').Profile | null}} [options] */
 export async function commitQuestCommand(client,quest,reward,operationId,{userId,sessionValid=()=>true,base=null}={}){
  const guard=()=>{if(!sessionValid())throw Error('Quest command session changed')};
  if(!userId||!operationId||!reward?.facts)throw Error('Missing immutable quest facts');
@@ -91,6 +107,10 @@ export async function loadCommittedQuestAttempt(client,quest,operationId,options
 }
 // absent=true only when the V2 endpoint answered that no receipt row exists.
 // V1 and V2 receipts share one table, so no V1 receipt can exist either.
+/** @param {import('../../types/lumen.d.ts').RpcClient} client
+ * @param {import('../../types/lumen.d.ts').Quest} quest
+ * @param {string} operationId
+ * @param {import('../../types/lumen.d.ts').SessionOptions} [options] */
 export async function inspectCommittedQuestAttempt(client,quest,operationId,{userId,sessionValid=()=>true}={}){
  const guard=()=>{if(!sessionValid())throw Error('Quest command session changed')};
  guard();const read=await readQuestReceipt(client,operationId,userId);guard();

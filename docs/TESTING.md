@@ -3392,6 +3392,9 @@ updates in the middle of a run (#1466): [CLIENT_COMPATIBILITY_1466](CLIENT_COMPA
 **Load (#1468)**: `scripts/load-test.mjs`, by hand, on a disposable local database only:
 [LOAD_TEST_1468](LOAD_TEST_1468.md).
 
+**Types, structure and unstable tests (#1456)**: `types-tests.mjs`, `architecture-tests.mjs`,
+`flaky-tests-tests.mjs` (Node gate): [CODE_HEALTH_1456](CODE_HEALTH_1456.md).
+
 **Progress consistency audit (#1464)** (`node scripts/progress-consistency-tests.mjs`, job
 `ledger-sql`): see [PROGRESS_CONSISTENCY_1464](PROGRESS_CONSISTENCY_1464.md).
 

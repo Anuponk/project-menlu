@@ -1,3 +1,4 @@
+// @ts-check
 import {loadVerifiedProfile} from './cloud-profile.js';
 import {canonicalRecoveryFailure} from './canonical-recovery-errors.js';
 import {inspectCommittedQuestAttempt} from './quest-command.js';
@@ -25,6 +26,11 @@ function receiptMatches(receipt,id,questId,reward){
   &&JSON.stringify(stable(receipt.badges))===JSON.stringify(stable(reward?.badges??{}))
   &&JSON.stringify(stable(receipt.performance))===JSON.stringify(stable(reward?.performance??null));
 }
+/** @param {import('../../types/lumen.d.ts').RpcClient} client
+ * @param {import('../../types/lumen.d.ts').Quest} quest
+ * @param {import('../../types/lumen.d.ts').Reward} reward
+ * @param {string} operationId
+ * @param {import('../../types/lumen.d.ts').SessionOptions} [options] */
 export async function commitCanonicalCommand(client,quest,reward,operationId,{userId,sessionValid=()=>true}={}){
  if(typeof operationId!=='string'||!/^[A-Za-z0-9._-]{1,120}$/.test(operationId))throw canonicalRecoveryFailure({code:'22023'});
  let error,status;
@@ -54,6 +60,10 @@ export async function commitCanonicalCommand(client,quest,reward,operationId,{us
 
 // A restored solved board may outlive its already acknowledged local intention.
 // Recover that immutable server result before generating any replacement evidence.
+/** @param {import('../../types/lumen.d.ts').RpcClient} client
+ * @param {import('../../types/lumen.d.ts').Quest} quest
+ * @param {string} operationId
+ * @param {import('../../types/lumen.d.ts').SessionOptions} [options] */
 export async function loadCommittedCanonicalAttempt(client,quest,operationId,{userId,sessionValid=()=>true}={}){
  if(!userId||typeof operationId!=='string'||!/^[A-Za-z0-9._-]{1,120}$/.test(operationId)||!quest?.id)throw canonicalRecoveryFailure({code:'22023'});
  if(!sessionValid())throw Error('Canonical command session changed');
