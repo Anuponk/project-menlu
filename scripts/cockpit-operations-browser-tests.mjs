@@ -62,6 +62,14 @@ const fixture = `(() => {
         capacity.find((c) => c.metric === 'database').consumed = 224.5;
         return respond(capacity);
       }
+      if (name === 'lumen_admin_module_pause') {
+        window.pausedModules ??= {};
+        if (args.p_action === 'pause') window.pausedModules[args.p_module] = args.p_reason;
+        if (args.p_action === 'resume') delete window.pausedModules[args.p_module];
+        return respond({ v: 1, changed: true, history: [],
+          modules: ['rankings', 'daily', 'notifications', 'purchases', 'social', 'animations'].map((module) => ({
+            module, paused: module in window.pausedModules, reason: window.pausedModules[module] ?? null, updatedAt: asOf })) });
+      }
       if (name === 'lumen_admin_cockpit_releases') return respond({ asOf, proofs,
         native: [{ version: '1.11.1+921', accounts: 4, lastDay: '2026-12-06' }],
         nativeFrom: '2026-11-30', nativeUntil: '2026-12-06' });
@@ -251,6 +259,21 @@ try {
   assert.deepEqual(
     [track.p_kind, track.p_channel, track.p_status, track.p_version_code],
     ['play_track', 'production', 'unavailable', null],
+  );
+  // #1458: a pause needs its reason, then the panel shows the state read again.
+  await results('Tous les modules sont actifs');
+  await click('[data-action="pause-form"][data-value="pause:daily"]');
+  await wait("!!document.querySelector('#drawer form[data-pause-form]')");
+  await fill({ reason: 'panne simulée' });
+  await click('#drawer button[type=submit]');
+  await wait("!document.querySelector('#drawer').open");
+  await results('1 module(s) en pause');
+  await click('[data-action="pause-form"][data-value="resume:daily"]');
+  await click('#drawer button[type=submit]');
+  await results('Tous les modules sont actifs');
+  assert.deepEqual(
+    (await calls('lumen_admin_module_pause')).filter((c) => c.p_action).map((c) => [c.p_action, c.p_module, c.p_reason]),
+    [['pause', 'daily', 'panne simulée'], ['resume', 'daily', null]],
   );
   assert.deepEqual(errors, []);
   if (process.argv[2])

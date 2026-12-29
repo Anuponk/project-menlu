@@ -58,6 +58,10 @@ try {
   assert.equal(healthy.report.steps.classement, 'non testé', 'what was not read is said');
   assert.ok(requests.every((line) => /^(GET|HEAD) /.test(line)), 'the site only receives reads');
 
+  // #1458: with the six modules paused, the main game is played, won, saved and reloaded.
+  const paused = await run({ LUMEN_JOURNEY_PAUSED: '1' });
+  assert.deepEqual([paused.code, paused.report.result, paused.report.pageErrors], [0, 'played', []], paused.out);
+
   const short = { LUMEN_JOURNEY_STEP_MS: '5000' };
   // HTTP 200 everywhere, but the game never starts: what an HTTP and SHA check cannot see.
   override = (name) => (name === 'src/main.js' ? { body: 'throw new Error("boot");', type: 'text/javascript' } : null);

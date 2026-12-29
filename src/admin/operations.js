@@ -473,6 +473,82 @@ function dailyPanel(d) {
   );
 }
 
+// #1458: emergency pauses. An unreadable answer is said, never shown as « tout est actif ».
+export const pausableModules = {
+  rankings: ['Classements', 'Tableaux cachés. Les résultats continuent d’être enregistrés.'],
+  daily: ['Défi du jour', 'Aucun nouveau départ. Une partie commencée peut se terminer.'],
+  notifications: ['Notifications', 'Aucun nouvel envoi ni invitation. Les réglages restent modifiables.'],
+  purchases: ['Achats', 'Aucun nouveau paiement. Droits, confirmations et restaurations conservés.'],
+  social: ['Social', 'Aucune invitation ni nouveau duel. Quitter et retirer restent possibles.'],
+  animations: ['Animations', 'Effets coupés, comme avec le mouvement réduit du téléphone.'],
+};
+export function pausesModel(reply) {
+  if (reply?.v !== 1 || !Array.isArray(reply.modules)) return null;
+  const lines = Object.entries(pausableModules).map(([module, [label, effect]]) => {
+    const m = reply.modules.find((x) => x?.module === module);
+    return { module, label, effect, known: Boolean(m), paused: m?.paused === true, reason: m?.reason ?? null, at: m?.updatedAt ?? null };
+  });
+  const history = (Array.isArray(reply.history) ? reply.history : [])
+    .filter((h) => own(pausableModules, h?.module) && ['pause', 'resume'].includes(h.action))
+    .map((h) => ({ label: pausableModules[h.module][0], action: h.action, reason: h.reason ?? null, at: h.at, mine: h.mine === true }));
+  return { lines, history };
+}
+export function pausesPanel(reply) {
+  const m = pausesModel(reply);
+  const title = 'Pauses d’urgence';
+  if (!m)
+    return panel(title, 'Suspendre un module sans publier', note('État illisible : migration #1458 absente ou source indisponible. Aucune action possible ici.'));
+  const count = m.lines.filter((l) => l.paused).length;
+  return panel(
+    title,
+    'Prise en compte par un joueur en 15 minutes au plus, ou à sa prochaine ouverture du jeu',
+    stateBadge(count ? 'orange' : 'green', count ? count + ' module(s) en pause' : 'Tous les modules sont actifs') +
+      '<div class="inline">' +
+      m.lines
+        .map((l) => (l.known ? button((l.paused ? 'Reprendre · ' : 'Suspendre · ') + l.label, 'pause-form', (l.paused ? 'resume:' : 'pause:') + l.module) : ''))
+        .join('') +
+      '</div>' +
+      table(
+        ['Module', 'État', 'Effet d’une pause', 'Motif', 'Depuis'],
+        m.lines.map((l) => row(l.label, l.known ? (l.paused ? 'En pause' : 'Actif') : 'Inconnu', l.effect, l.reason ?? '—', stamp(l.at))),
+      ) +
+      (m.history.length
+        ? table(
+            ['Dernières actions', 'Module', 'Motif', 'Auteur', 'Date'],
+            m.history.map((h) => row(h.action === 'pause' ? 'Suspension' : 'Reprise', h.label, h.reason ?? '—', h.mine ? 'Vous' : 'Autre administrateur', stamp(h.at))),
+          )
+        : ''),
+  );
+}
+export function pauseFormHtml(value) {
+  const [action, module] = String(value).split(':');
+  if (!['pause', 'resume'].includes(action) || !own(pausableModules, module)) return '';
+  const [label, effect] = pausableModules[module];
+  return (
+    '<form data-pause-form="' +
+    action +
+    ':' +
+    module +
+    '" class="premium-form"><p>' +
+    text(action === 'pause' ? 'Tous les joueurs sont concernés. ' + effect : 'Le module ' + label + ' redevient disponible pour tous les joueurs.') +
+    '</p>' +
+    (action === 'pause' ? field('reason', 'Motif (visible des administrateurs)', 'text', ' required minlength="3" maxlength="200"') : '') +
+    '<p class="premium-error" role="alert"></p><button class="btn primary" type="submit">' +
+    text((action === 'pause' ? 'Suspendre · ' : 'Reprendre · ') + label) +
+    '</button></form>'
+  );
+}
+export function pausePayload(value, data, actor) {
+  const [action, module] = String(value).split(':');
+  const reason = String(data.reason ?? '').trim();
+  if (!['pause', 'resume'].includes(action) || !own(pausableModules, module)) return { error: 'Action inconnue.' };
+  if (action === 'pause' && reason.length < 3) return { error: 'Saisissez un motif d’au moins trois caractères.' };
+  return {
+    name: 'lumen_admin_module_pause',
+    payload: { p_expected_user_id: actor, p_action: action, p_module: module, p_reason: action === 'pause' ? reason : null },
+  };
+}
+
 export function renderReleases(data) {
   const m = releaseModel(data);
   const b = m.githubBuild;
@@ -537,6 +613,7 @@ export function renderReleases(data) {
           m.native.map((n) => row(n.version, Number(n.accounts), n.lastDay)),
         );
   return (
+    pausesPanel(data.pauses) +
     dailyPanel(m.daily) +
     panel(
       'Publication et CI',

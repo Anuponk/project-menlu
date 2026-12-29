@@ -42,6 +42,9 @@ import {
   releaseFormHtml,
   releasePayload,
   renderCapacity,
+  pauseFormHtml,
+  pausePayload,
+  pausableModules,
   renderReleases,
 } from './operations.js';
 import {
@@ -724,7 +727,7 @@ async function readView(expected) {
     }
     case 'releases': {
       // One grouped read on opening: proofs, observed versions and public build.
-      const [version, releases, build, daily] = await Promise.all([
+      const [version, releases, build, daily, pauses] = await Promise.all([
         rpc('lumen_admin_version_health', { p_days: 7 }).catch(() => null),
         rpc('lumen_admin_cockpit_releases', { p_actor: owner }).catch(() => null),
         fetch('/build-info.json', { cache: 'no-store' })
@@ -734,8 +737,10 @@ async function readView(expected) {
         fetch('/release-status.json', { cache: 'no-store' })
           .then((r) => (r.ok ? r.json() : null))
           .catch(() => null),
+        // #1458: emergency pauses, never served from the cockpit cache.
+        rpc('lumen_admin_module_pause', { p_expected_user_id: owner }, { cached: false }).catch(() => null),
       ]);
-      return { version, releases, build, daily };
+      return { version, releases, build, daily, pauses };
     }
     default:
       return null;
@@ -1875,6 +1880,11 @@ function activate(action, value) {
     case 'release-form':
       releaseForm(value);
       break;
+    case 'pause-form': {
+      const label = pausableModules[String(value).split(':')[1]]?.[0];
+      if (label) showDrawer('Pause d’urgence · ' + label, pauseFormHtml(value));
+      break;
+    }
     case 'kpi': {
       const rule = kpiRules[value],
         r = period();
@@ -2060,7 +2070,7 @@ display.addEventListener('submit', (event) => {
 const pendingForm = new WeakMap();
 drawer.addEventListener('submit', async (event) => {
   const form = event.target;
-  if (!form.matches('[data-premium],[data-capacity-form],[data-release-form]') || !owner) return;
+  if (!form.matches('[data-premium],[data-capacity-form],[data-release-form],[data-pause-form]') || !owner) return;
   event.preventDefault();
   const submit = form.querySelector('button[type="submit"]');
   if (submit.disabled) return;
@@ -2087,7 +2097,9 @@ drawer.addEventListener('submit', async (event) => {
       p_operation: operation,
     };
   } else {
-    const prepared = form.dataset.releaseForm
+    const prepared = form.dataset.pauseForm
+      ? pausePayload(form.dataset.pauseForm, data, expected)
+      : form.dataset.releaseForm
       ? releasePayload(form.dataset.releaseForm, data, expected)
       : capacityPayload(data, expected);
     if (prepared.error) {

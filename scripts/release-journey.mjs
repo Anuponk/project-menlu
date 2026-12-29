@@ -2,6 +2,7 @@
 // Usage: node scripts/release-journey.mjs [report.json]
 //   LUMEN_JOURNEY_URL      site to play (default: production)
 //   LUMEN_JOURNEY_SHA      commit expected online (optional)
+//   LUMEN_JOURNEY_PAUSED   1: with every module paused (#1458), local copies only
 //   LUMEN_JOURNEY_SERVICE  1: also reads one public, player-free value of the game service
 // Production stays read-only. The page may only GET files of the site itself: the game
 // service, analytics and every other host are refused inside the browser, before any
@@ -153,6 +154,7 @@ async function play(report, step) {
     await send('Page.addScriptToEvaluateOnNewDocument', {
       source: `Object.defineProperty(navigator,'webdriver',{configurable:true,get:()=>true});
         try{if(!localStorage.getItem('lumenProgressV1')){for(const [k,v] of [['lumenTutorialSeen','1'],['lumenTutorialCompletedV1','1'],['lumenIntroPresentedV1','1'],['lumenSound','off']])localStorage.setItem(k,v);
+        ${process.env.LUMEN_JOURNEY_PAUSED === '1' ? `localStorage.setItem('lumenModulePausesV1',JSON.stringify({at:Date.now(),paused:['rankings','daily','notifications','purchases','social','animations']}));` : ''}
         localStorage.setItem('lumenProgressV1',JSON.stringify({solved:{0:1,1:1,2:1},historyBackup:{0:1,1:1,2:1},badges:{},stars:{},performances:{},noHint:{},xp:0,skyScore:0}))}}catch{}`,
     });
 

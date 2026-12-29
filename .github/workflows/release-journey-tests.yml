@@ -1,0 +1,34 @@
+name: Player journey tests
+
+# #1457, #1458: the journey plays whole quests in its own Chrome (about 70 s on a runner). In
+# the Node gate it used up the ten minutes of the job: it runs in parallel, when it can change.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/release-journey*.mjs'
+      - 'src/persistence/module-pauses.js'
+      - 'src/main.js'
+      - 'src/ui/game-screen.js'
+      - '.github/workflows/release-journey*.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-journey-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  release-journey-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/release-journey-tests.mjs
