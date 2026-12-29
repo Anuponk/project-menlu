@@ -1,9 +1,11 @@
+// `shard` places a suite where there is time left; otherwise its position decides.
 // Shared local/CI inventory. Order retains the existing longest-first schedule.
 export const browserSuites=[
   {
     "script": "sky-navigation-browser-tests.mjs",
     "output": "ci-sky-navigation.json",
-    "port": 9226
+    "port": 9226,
+    "env": {"LUMEN_SKY_PART": "360"}
   },
   {
     "script": "learning-browser-tests.mjs",
@@ -261,7 +263,9 @@ export const browserSuites=[
     "script": "smart-link-browser-tests.mjs",
     "output": "ci-smart-link.json",
     "port": 9300
-  }
+  },
+  {"script":"sky-navigation-390-browser-tests.mjs","output":"ci-sky-navigation-390.json","port":9302,"shard":2},
+  {"script":"sky-navigation-1440-browser-tests.mjs","output":"ci-sky-navigation-1440.json","port":9303,"shard":3}
 ];
 
 // #744: a presentation-page-only pull request (scripts/ci-scope.mjs) runs only the page
@@ -282,5 +286,5 @@ export function selectQualityPlan(args=[],env=process.env) {
  const index=Number(match[1])-1;
  if(landing)return {phase:'browser',shard:match[1]+'/3',scope:'landing',suites:index===0?browserSuites.filter(s=>s.script===LANDING_SUITE):[]};
  // Assign before optional learning selection so the other shards stay stable.
- return {phase:'browser',shard:match[1]+'/3',suites:browserSuites.filter((s,i)=>i%3===index).filter(s=>env.LUMEN_RUN_LEARNING_BROWSER!=='false'||s.script!=='learning-browser-tests.mjs')};
+ return {phase:'browser',shard:match[1]+'/3',suites:browserSuites.filter((s,i)=>(s.shard??i%3+1)===index+1).filter(s=>env.LUMEN_RUN_LEARNING_BROWSER!=='false'||s.script!=='learning-browser-tests.mjs')};
 }

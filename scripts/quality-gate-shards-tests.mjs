@@ -32,21 +32,32 @@ test('presentation-only CI schedules one browser runner and full CI schedules th
 test('three CI shards cover the local browser inventory exactly once', () => {
  const local=selectQualityPlan([],{});
  assert.equal(local.phase,'full');
- assert.equal(local.suites.length,66);
+ assert.equal(local.suites.length,68);
  const shards=[1,2,3].map(i=>selectQualityPlan([`--browser-shard=${i}/3`],{}));
  const selected=shards.flatMap(plan=>plan.suites.map(s=>s.script));
- assert.equal(new Set(selected).size,66);
+ assert.equal(new Set(selected).size,68);
  assert.deepEqual(selected.sort(),local.suites.map(s=>s.script).sort());
  for(const field of ['script','output','port'])assert.equal(new Set(browserSuites.map(s=>s[field])).size,browserSuites.length);
  for(const shard of shards)assert.equal(shard.phase,'browser');
  assert.deepEqual(selectQualityPlan(['--node-only'],{}).suites,[]);
 });
 
+test('the three sky suites together cover every screen and scene, one per shard', () => {
+ const source=readFileSync(new URL('sky-navigation-browser-tests.mjs',import.meta.url),'utf8');
+ const declared=[...source.matchAll(/^ (\d+):\{viewports:\[\{width:(\d+),/gm)].map(m=>{assert.equal(m[1],m[2]);return m[1]});
+ assert.deepEqual(declared,['360','390','1440'],'the three historical screens');
+ assert.deepEqual([...source.matchAll(/\],scene:'(\w+)'\}/g)].map(m=>m[1]).sort(),['astronomy','celestial','issueRegressions'],'each scene runs once');
+ for(const scene of ['astronomy','issueRegressions','celestial'])assert.ok(source.includes(`const ${scene}=scenes.has('${scene}')?await verify`),scene);
+ const run=[1,2,3].map(i=>selectQualityPlan([`--browser-shard=${i}/3`],{}).suites.filter(s=>s.script.startsWith('sky-navigation')).map(s=>
+  s.env?.LUMEN_SKY_PART??/LUMEN_SKY_PART = '(\d+)'/.exec(readFileSync(new URL(s.script,import.meta.url),'utf8'))?.[1]));
+ assert.deepEqual(run,[['360'],['390'],['1440']]);
+});
+
 test('learning selection preserves exactly the same omission in local and CI modes', () => {
  const env={LUMEN_RUN_LEARNING_BROWSER:'false'};
  const local=selectQualityPlan([],env).suites.map(s=>s.script);
  const ci=[1,2,3].flatMap(i=>selectQualityPlan([`--browser-shard=${i}/3`],env).suites.map(s=>s.script));
- assert.equal(local.length,65);
+ assert.equal(local.length,67);
  assert(!ci.includes('learning-browser-tests.mjs'));
  assert.deepEqual(ci.sort(),local.sort());
 });
@@ -56,7 +67,7 @@ test('#744: a presentation-page-only PR runs only the page suite, on shard 1', (
  assert.deepEqual(selectQualityPlan([],env).suites.map(s=>s.script),['landing-browser-tests.mjs']);
  assert.deepEqual([1,2,3].map(i=>selectQualityPlan([`--browser-shard=${i}/3`],env).suites.map(s=>s.script)),[['landing-browser-tests.mjs'],[],[]]);
  assert.equal(selectQualityPlan(['--node-only'],env).scope,'landing');
- for(const scope of [undefined,'full','docs'])assert.equal(selectQualityPlan([],{LUMEN_QUALITY_SCOPE:scope}).suites.length,66,'Full inventory for '+scope);
+ for(const scope of [undefined,'full','docs'])assert.equal(selectQualityPlan([],{LUMEN_QUALITY_SCOPE:scope}).suites.length,68,'Full inventory for '+scope);
  assert.throws(()=>selectQualityPlan([],{LUMEN_QUALITY_SCOPE:'everything-skipped'}),/Unknown LUMEN_QUALITY_SCOPE/);
 });
 
@@ -147,6 +158,8 @@ test('the checked CI browser inventory retains all prior suites and Play review'
   "quest-review-browser-tests.mjs",
   "ranking-browser-tests.mjs",
   "service-worker-update-browser-tests.mjs",
+  "sky-navigation-1440-browser-tests.mjs",
+  "sky-navigation-390-browser-tests.mjs",
   "sky-navigation-browser-tests.mjs",
   "sky-return-browser-tests.mjs",
   "smart-link-browser-tests.mjs",

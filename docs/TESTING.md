@@ -821,6 +821,7 @@ stars are lit; that path is the existing one and is not re-measured per figure.
 
 ## Cards, finale, quest rewards and guest dismissal (#475/#315/#504/#356)
 
+- `sky-navigation-browser-tests.mjs` runs everything alone; in the gate, `LUMEN_SKY_PART` gives one screen and one scene to each of three suites (`-390-`, `-1440-`), one per shard (`shard` in `quality-gate-browser-suites.mjs`).
 - `sky-navigation-browser-tests.mjs` measures actual text ranges inside every
   card, including 320x568 and enlarged 14/16px labels at 360/390px. It also checks
   actual surplus counts in overview/detail, no crowns and a new light in victory reveal.
