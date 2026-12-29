@@ -1339,7 +1339,8 @@ jobs:
             -f supabase/migrations/20261226090000_guest_journeys_1504.sql \
             -f supabase/migrations/20261226090000_guest_journeys_1504.sql \
             -c "alter default privileges in schema public revoke execute on functions from anon,authenticated" \
-            -f scripts/fixtures/guest-journeys-1504.sql
+            -f scripts/fixtures/guest-journeys-1504.sql \
+            -f scripts/fixtures/retention-baseline-1525.sql
       - name: Verify the first arrival of a player, its merge and the acquisition reading (#1507)
         env:
           PGPASSWORD: isolated-test-only
@@ -1380,6 +1381,10 @@ jobs:
           PGPASSWORD: isolated-test-only
         run: |
           node scripts/outage-matrix-tests.mjs
+          # #1527: sixteen simulated days around a change of hour, then a wrong score it must notice.
+          node scripts/long-play-simulation.mjs --smoke
+          if node scripts/long-play-simulation.mjs --smoke --sabotage score 2>/tmp/sabotage; then exit 1; fi
+          grep -q 'published scores' /tmp/sabotage
           # #1466: the oldest supported page, then the previous release (shallow clone: fetch them).
           for client in 3fee4b64b18c17fbea393dfa481794b2712a2a94 6c062a46bd8dd3fe87023d2520ec6f937dfcb62f; do
             git fetch --quiet --depth 1 origin "$client"

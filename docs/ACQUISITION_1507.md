@@ -161,3 +161,22 @@ qu'un comptage global de visites. La page de confidentialité le dit et l'opposi
 
 Retour arrière : retirer le déclencheur `acquisition_follow_merge` et les deux fonctions publiques ; le
 client ignore le refus. Les liens déjà partagés demandent de garder le dossier `go/`.
+
+## 7. Pages jouables par langue (#1526)
+
+| Page | Intention visée | Indexation |
+| --- | --- | --- |
+| `/jeu-de-logique/` | « jeu de logique gratuit », proche de Queens et du sudoku | oui |
+| `/logic-puzzle.html` | « star placement logic puzzle », sans deviner | **non**, texte à relire |
+| `/juego-de-logica.html` | « juego de lógica gratis » | **non**, texte à relire |
+
+La grille est la vraie quête 1, jouée par le moteur du jeu, avec ses indices dans la langue de la page.
+Elle n'écrit rien, n'ouvre aucune session et ne touche ni score, ni achat, ni sauvegarde. Le bouton suit
+l'appareil : Google Play sur Android, version web ailleurs, dans la même langue.
+
+**Mesure** : comme la page française, l'arrivée est notée `logic_page` ; le cockpit suit ensuite les
+débuts de partie. Un essai de la grille sur la page n'est pas compté.
+
+**Ouvrir une langue aux moteurs de recherche**, après relecture : l'ajouter à `REVIEWED` dans
+`scripts/logic-pages.mjs`, lancer `node scripts/logic-pages.mjs`. Le script retire le `noindex`, ajoute la
+ligne du sitemap et les liens de langue réciproques. Textes : même fichier. Aucun gain de trafic n'est promis.

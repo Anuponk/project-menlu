@@ -9,7 +9,7 @@ Single entry point for Codex and Claude (`CLAUDE.md` imports this file). It hold
 3. **Classify** light, standard or critical (the sheet proposes one; when unsure, the higher class). The class sets model, effort and reading scope: [ROUTING](docs/agents/ROUTING.md). Classification never removes a mandatory test or contract.
 4. **Load the domain files** the task touches (table below), and the relevant rows of [feature-map](docs/architecture/feature-map.md), [dependency-map](docs/architecture/dependency-map.md) and [test-map](docs/architecture/test-map.md), not the whole maps.
 5. **Read little**: `grep -n` then about ±25 lines; never a file over 300 lines in full; `src/ui/game-screen.js` is grep-only; widen a search once instead of repeating variants; no sub-agent for a task that fits in a few tool calls ([#1394](docs/AGENT_TOKENS_1394.md)).
-6. **Iterate** with `npm run -s agent:test` (compact summary of the affected suites, raw exit code). Summarise CI failures with `npm run -s agent:test -- --ci <pr>`. Before a pause, leave `npm run -s agent:relay -- write <issue> --notes notes.md --post`.
+6. **Iterate** with the suites listed by `npm run -s agent:suites` (after an edit, the ones tied to the changed lines, [#1523](docs/AGENT_TOKENS_1394.md)), then `npm run -s agent:test` (compact summary of the affected suites, raw exit code). Summarise CI failures with `npm run -s agent:test -- --ci <pr>`. Before a pause, leave `npm run -s agent:relay -- write <issue> --notes notes.md --post`.
 
 | The task touches | Load |
 |---|---|

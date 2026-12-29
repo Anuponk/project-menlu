@@ -29,18 +29,17 @@ assert(!/innerWidth<=1100|COACH_ABOVE_MAX_WIDTH/.test(source),'No width-based co
 function phoneFixture({ slackBelow, longest = 'x'.repeat(120), giveBack = 1 }) {
   const props = new Map(), classes = new Set();
   const wrap = { classList: { add: (c) => classes.add(c), remove: (c) => classes.delete(c), contains: (c) => classes.has(c) }, style: { setProperty: (k, v) => props.set(k, v), removeProperty: (k) => props.delete(k) } };
-  const title = { textContent: 'Observe le plateau' }, copy = { textContent: 'court' }, next = { hidden: false, textContent: 'Suivant' };
+  const title = { textContent: 'Observe le plateau' }, copy = { textContent: 'court' };
   // Card height follows its text, like the real wrapped copy.
-  const card = { hidden: false, style: { position: 'fixed', top: '50%', transform: 'translateY(-50%)', left: '10px', width: '340px', maxHeight: '420px', overflowY: 'auto' }, getBoundingClientRect: () => ({ height: 60.4 + Math.ceil(copy.textContent.length / 40) * 16 + (next.hidden ? 0 : 34) }) };
+  const card = { hidden: false, style: { position: 'fixed', top: '50%', transform: 'translateY(-50%)', left: '10px', width: '340px', maxHeight: '420px', overflowY: 'auto' }, getBoundingClientRect: () => ({ height: 60.4 + Math.ceil(copy.textContent.length / 40) * 16 }) };
   const natural = 370, innerHeight = 844, before = innerHeight - slackBelow;
   const board = { getBoundingClientRect: () => ({ width: natural }) };
   // Stack bottom: reserve + gap pushes it down, a smaller board pulls it up.
   const bottom = () => before + (classes.has('coach-above') ? parseFloat(props.get('--coach-height') || 0) + 8 - giveBack * (natural - parseFloat(props.get('--coach-board-size') || natural)) : 0);
-  const document = { getElementById: (id) => ({ scriptedLearn: card, learningBoardWrap: wrap, scriptedLearnTitle: title, scriptedLearnCopy: copy, learningCoachNext: next })[id] ?? null, querySelector: () => ({ getBoundingClientRect: () => ({ bottom: bottom() }) }) };
-  const intro = [{ title: 'Observe le plateau', copy: 'court' }, { title: 'Ton objectif', copy: longest }];
-  const context = vm.createContext({ document, board, innerWidth: 390, innerHeight, scrollY: 0, matchMedia: () => ({ matches: true }), learningCopy, t, LEARNING_INTRO: intro, autoMarkingLessonRequired: () => false, activeQuestOrdinal: () => 1, QUEST_MILESTONES: { skyTourAfter: 3 }, levelIndex: 0 });
+  const document = { getElementById: (id) => ({ scriptedLearn: card, learningBoardWrap: wrap, scriptedLearnTitle: title, scriptedLearnCopy: copy })[id] ?? null, querySelector: () => ({ getBoundingClientRect: () => ({ bottom: bottom() }) }) };
+  const context = vm.createContext({ document, board, innerWidth: 390, innerHeight, scrollY: 0, matchMedia: () => ({ matches: true }), learningCopy: () => ({ title: 'Une étape', copy: longest }), t, autoMarkingLessonRequired: () => false, activeQuestOrdinal: () => 1, QUEST_MILESTONES: { skyTourAfter: 3 }, levelIndex: 0 });
   vm.runInContext(source.slice(start, end), context);
-  return { context, props, classes, card, title, copy, next, bottom, run: () => vm.runInContext('positionLearningCoach()', context) };
+  return { context, props, classes, card, title, copy, bottom, run: () => vm.runInContext('positionLearningCoach()', context) };
 }
 {
   // No room below: the board gives back the whole reserve, once.
@@ -48,13 +47,13 @@ function phoneFixture({ slackBelow, longest = 'x'.repeat(120), giveBack = 1 }) {
   t.run();
   assert.equal(t.classes.has('coach-above'), true, 'phone coach is laid out above the board');
   const reserve = parseFloat(t.props.get('--coach-height')), size = t.props.get('--coach-board-size');
-  assert.equal(reserve, 61 + 3 * 16 + 34, 'reserve is the longest lesson step, not the current one');
+  assert.equal(reserve, 61 + 3 * 16, 'reserve is the longest lesson step, not the current one');
   assert.equal(size, 370 - reserve - 8 + 'px');
   for (const key of ['position', 'top', 'transform', 'left', 'width', 'maxHeight', 'overflowY']) assert.equal(t.card.style[key], '', 'no fixed overlay placement: ' + key);
-  assert.deepEqual([t.title.textContent, t.copy.textContent, t.next.hidden, t.next.textContent], ['Observe le plateau', 'court', false, 'Suivant'], 'measurement restores the visible step');
-  // "Suivant" and the guided steps never resize the board.
-  for (const [text, hidden] of [['x'.repeat(120), false], ['moyen '.repeat(10), true], ['', true]]) {
-    t.copy.textContent = text; t.next.hidden = hidden; t.run();
+  assert.deepEqual([t.title.textContent, t.copy.textContent], ['Observe le plateau', 'court'], 'measurement restores the visible step');
+  // The guided steps never resize the board.
+  for (const text of ['x'.repeat(120), 'moyen '.repeat(10), '']) {
+    t.copy.textContent = text; t.run();
     assert.equal(t.props.get('--coach-board-size'), size, 'board size is stable across lesson steps');
     assert.equal(parseFloat(t.props.get('--coach-height')), reserve);
   }

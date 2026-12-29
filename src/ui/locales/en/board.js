@@ -55,7 +55,6 @@ export default Object.freeze({
   'board.speedRemaining': "Speed: real seconds left, penalties not counted",
   'board.excluded': "Excluded cell",
   'board.placed': "Guardian placed",
-  'board.territory': "Territory {number}",
   'board.performanceSoon': "Performance badges coming soon",
   'board.masteryActive': "✦ Mastery still possible",
   'board.masteryRetry': "○ Try for Mastery next time",

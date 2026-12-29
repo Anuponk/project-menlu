@@ -264,6 +264,38 @@ assert(logicPage.includes('Queens sur LinkedIn')&&logicPage.includes('Meowdoku')
 assert.equal(JSON.parse(logicPage.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1])['@type'],'VideoGame');
 for(const p of ['decouvrir.html','comment-jouer.html'])assert(read(p).includes('href="/jeu-de-logique/"'));
 
+// #1526: English and Spanish playable pages. Indexed only once their text has been reviewed.
+{
+ const {PAGES,REVIEWED,outputs,render,frenchPage,sitemapWith,alternates}=await import('./logic-pages.mjs');
+ for(const [file,text] of Object.entries(outputs()))assert.equal(read(file),text,file+' must be regenerated: node scripts/logic-pages.mjs');
+ const titles=new Set([logicPage.match(/<title>(.*?)<\/title>/)[1]]),french=logicPage.replace(/<[^>]+>/g,' ');
+ for(const [lang,p] of Object.entries(PAGES)){
+  const html=read(p.file),description=meta(html,'name','description');
+  assert(html.includes('<html lang="'+lang+'">')&&html.includes('<link rel="canonical" href="https://lumen.nopuna.fr/'+p.file+'">'));
+  assert(description.length>=70&&description.length<=170&&p.title.length<=60,'Search result texts of '+p.file);
+  assert.equal(titles.has(p.title),false,'Each page has its own title');titles.add(p.title);
+  assert.deepEqual(JSON.parse(html.match(/data-regions="([^"]+)"/)[1]),firstQuest.reg,'Real first quest');
+  assert.equal(JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]).inLanguage,lang);
+  assert(html.includes('data-acquisition="logic_page"')&&html.includes('href="/#lumen-app-language='+lang+'"'),'Arrival and language are kept');
+  for(const link of html.matchAll(/(?:href|src)="\/([^"#]+)"/g))assert(fs.existsSync(link[1]),p.file+' links to '+link[1]);
+  assert.doesNotMatch(html,/[^\w](Jouer|Gardiens?|grille|[Tt]a )[^\w]/,'No French left on '+p.file);
+  assert(read(lang==='en'?'discover.html':'descubrir.html').includes('href="/'+p.file+'"'),'Reachable from the presentation page');
+  const indexed=REVIEWED.includes(lang);
+  assert.equal(/<meta name="robots" content="noindex">/.test(html),!indexed);
+  assert.equal(sitemap.includes(p.file),indexed);assert.equal(logicPage.includes(p.file),indexed);
+ }
+ // The day a language is reviewed: reciprocal links on every page, sitemap line, no « noindex ».
+ const all=['en','es'],links=alternates(all).trim().split('\n');
+ assert.equal(links.length,4);
+ for(const html of [frenchPage(logicPage,all),render('en',all),render('es',all)])for(const link of links)assert.equal(html.split(link).length,2,link);
+ assert.doesNotMatch(render('en',all),/noindex/);
+ assert.equal((sitemapWith(sitemap,all).match(/logic-puzzle|juego-de-logica/g)||[]).length,2);
+ assert.equal(sitemapWith(sitemapWith(sitemap,all),[]),sitemapWith(sitemap,[]),'Reversible');
+ assert.equal(frenchPage(frenchPage(logicPage,all),[]),frenchPage(logicPage,[]));
+ const {landingTexts}=await import('../src/landing/jeu-de-logique.js');
+ for(const lang of all){const texts=await landingTexts(lang);assert(texts['landing.quest.solved']&&texts['hint.singleTerritory'],'Board and hints speak '+lang)}
+}
+
 // robots.txt and sitemap.
 assert.match(robots,/^User-agent: \*$/m);assert.match(robots,/^Disallow: \/admin\/$/m);
 assert.doesNotMatch(robots,/Disallow: \/src\//,'Never hide the code and styles Google needs to render the game');
@@ -273,7 +305,7 @@ assert.deepEqual(locs,['https://lumen.nopuna.fr/','https://lumen.nopuna.fr/decou
 for(const l of locs){const path=new URL(l).pathname;assert(fs.existsSync(path.endsWith('/')?path.slice(1)+'index.html':path.slice(1)),'Sitemap URL exists: '+l)}
 
 // Every new public file is published and verified by both release paths.
-for(const file of ['decouvrir.html','jeu-de-logique/index.html','discover.html','descubrir.html','comment-jouer.html','how-to-play.html','como-jugar.html','apprendre-constellations.html','learn-constellations.html','constellations/index.html','constellations/en.html','aprender-constelaciones.html','constellations/es.html','robots.txt','sitemap.xml']){
+for(const file of ['decouvrir.html','jeu-de-logique/index.html','logic-puzzle.html','juego-de-logica.html','discover.html','descubrir.html','comment-jouer.html','how-to-play.html','como-jugar.html','apprendre-constellations.html','learn-constellations.html','constellations/index.html','constellations/en.html','aprender-constelaciones.html','constellations/es.html','robots.txt','sitemap.xml']){
  assert.match(read('scripts/o2switch-cron-publish.sh'),new RegExp('PUBLIC_PAGES=\\([^)]*'+file.replace('.','\\.')),'Cron publisher: '+file);
  assert.match(read('scripts/o2switch-safe-release.sh'),new RegExp('for page in [^;]*'+file.replace('.','\\.')),'Safe release: '+file);
  assert.match(read('scripts/o2switch-deploy-tests.py'),new RegExp('PUBLIC_PAGES = \\([^)]*"'+file.replace('.','\\.')+'"'),'Deploy tests: '+file);

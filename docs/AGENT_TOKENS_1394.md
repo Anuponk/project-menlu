@@ -160,3 +160,31 @@ The tools of #1445–#1451 (`agent:context`, `agent:diag`, `agent:test`, `agent:
 - **Quality and safety gains, measured:** the generated diagnosis found the path the hand sheet left out; the resume never reported a stale test as valid; the incident summary kept personal data and the token out of the agent context.
 - **Where the extra cost goes:** reading the new AGENTS.md (about 5 k characters) and the sheet (about 4 k), then 8 to 13 extra calls to confirm hypotheses. The next lever is a sheet that already gives the exact windows of the top symbols (`agent:locate`), so confirming takes one call instead of several.
 - Limits: one or two runs per pair, Claude only, totals as reported by the harness, cases already known to the author of the tools.
+
+## Phase 3: which suites to run (#1523, 29/12/2026)
+
+`npm run -s agent:suites` lists at most six suites tied to the current changes: direct and indirect imports,
+repository paths read by the suite, same file name, then the rare ids, classes and function names shared with
+the changed lines (browser suites load the whole page and import nothing). Local, under a second, no AI call.
+**A shortlist to iterate with: `agent:test`, the full gate and the PR CI are unchanged and still mandatory.**
+
+**Method.** 200 past changes of `main`, each replayed on its parent commit: does the selection find the suites
+that the change itself had to edit (382 in all)? Tuned on one change out of two, checked on the other half.
+
+| Selection, first 6 suites | Suites found (check half) | Changes with at least one |
+|---|---|---|
+| Rule of the current sheet (suites naming `/file.js`) | 59 / 191 (31 %) | 48 / 100 |
+| Imports, paths, names | 101 / 191 (53 %) | 69 / 100 |
+| + names shared with the changed lines (**delivered**) | 116 / 191 (61 %) | 77 / 100 |
+
+Time of the short loop, three runs each: 1.2 s (`podium.js`), 0.9 s (`cloud-profile.js`), 0.35 s
+(`operations.js`), against about 4 min 30 for all Node suites on the same machine.
+
+**Tried and dropped, on the 60 changes whose ticket is readable:** the same ranking inside the ticket sheet,
+before any edit, finds 38 suites out of 120 instead of 39: the limit there is guessing the files (85 out of
+246), not the suites. Giving more weight to the title, or less to linked tickets, makes that guess worse
+(79, 72 and 61). The sheet keeps its ranking and only names the new command.
+
+**Limits.** Four edited suites out of ten are still missed. A suite edited with a change is a proxy: nothing says
+the others would have stayed green. Tokens and calls per session: **not measured again**, on Claude or Codex; no
+saving is claimed. Ticket texts are today's, possibly edited since.

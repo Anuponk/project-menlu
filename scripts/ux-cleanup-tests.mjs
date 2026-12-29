@@ -91,10 +91,7 @@ try{
  const learningContract=await evaluate(`(()=>({stage:document.getElementById('board').dataset.learningStage,noAdvanceControl:!document.getElementById('scriptedLearnNext'),realCells:document.querySelectorAll('#board .cell').length,allowedCells:document.querySelectorAll('#board .cell[aria-disabled="false"]').length}))()`);
  check(learningContract.realCells>0,'learning uses real grid cells');
  check(learningContract.noAdvanceControl,'learning cannot skip real actions through a Next button');
- check(learningContract.stage==='intro'&&learningContract.allowedCells===0,'learning replay begins with SEE/UNDERSTAND before board actions');
- check(await evaluate(`document.querySelectorAll('.learning-territory-number').length===5`),'learning replay numbers its five territories');
- for(let step=0;step<6;step++)await click('#learningCoachNext');
- check(await evaluate(`document.getElementById('board').dataset.learningStage==='place'&&document.querySelectorAll('#board .cell[aria-disabled="false"]').length===1&&document.querySelectorAll('.learning-territory-number').length===0`),'after the intro only the forced central cell becomes interactive');
+ check(learningContract.stage==='place'&&learningContract.allowedCells===1,'learning replay opens on the forced central cell (#1317)');
  check(await evaluate(`lumenDiagnostics.snapshot().levelIndex===0&&!document.getElementById('scriptedLearn').hidden`),'learning replay starts real quest 1 teaching mode');
  check(await evaluate(`JSON.stringify(lumenDiagnostics.snapshot().progress)`)===beforeLearning,'starting learning replay changed progression');
  check(errors.length===0,'Browser exceptions: '+JSON.stringify(errors));

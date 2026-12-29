@@ -108,9 +108,6 @@ export async function verifyPlayerFavorableRecovery({send,evaluate,navigate,url,
   if(guestStarted){
    await until(`typeof __favAuth==='function'&&!!window.lumenDiagnostics&&document.querySelectorAll('#board .cell').length>0`);
    await playFromSky(evaluate); // #1115: V2 arrives in Mon ciel; play from the board
-   for(let step=0;step<12&&await evaluate(`document.getElementById('board').dataset.learningStage==='intro'`);step++){
-    await evaluate(`document.getElementById('learningCoachNext').click()`);
-   }
    const snapshot=await evaluate('lumenDiagnostics.snapshot()'),[row,col]=learningStep(snapshot.puz,snapshot.state).cells[0];
    const target=await evaluate(`(()=>{const cell=document.querySelector('#board .cell[data-row="${row}"][data-col="${col}"]');cell.scrollIntoView({block:'center'});const r=cell.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()`);
    await send('Input.dispatchMouseEvent',{type:'mousePressed',...target,button:'left',clickCount:1});

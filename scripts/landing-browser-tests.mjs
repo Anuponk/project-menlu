@@ -92,6 +92,34 @@ try{
   assert.deepEqual(checks,{mark:true,guardian:true,undo:true,hint:true,stableLayout:true,solved:'true',count:'5 / 5',channels:[destination],aboveFold:true,unchanged:true},label);
  }
  await send('Emulation.setUserAgentOverride',{userAgent:originalUA});
+ // #1526: the same board on the English and Spanish pages: hints in their language, keyboard, touch, narrow screens.
+ for(const [route,lang,hintWord,solvedWord] of [['/logic-puzzle.html','en',/territory|Guardian/,/solved/i],['/juego-de-logica.html','es',/territorio|Guardi/,/resuelt/i]]){
+  for(const width of [320,412]){
+   await send('Emulation.setDeviceMetricsOverride',{width,height:740,mobile:true,deviceScaleFactor:1});
+   await send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1});
+   const previous=await evaluate('performance.timeOrigin');
+   await send('Page.navigate',{url:new URL(route,url).href});await waitForDiscovery(route,previous);
+   for(let i=0;i<60&&await evaluate(`document.querySelectorAll('.quest-cell').length!==25`);i++)await new Promise(r=>setTimeout(r,50));
+   const page=await evaluate(`(()=>{const before=JSON.stringify([Object.entries(localStorage),Object.entries(sessionStorage)]);window.__stored=before;
+    document.querySelector('#quest-hint').click();const hint=document.querySelector('#quest-status').textContent;
+    document.querySelector('.quest-cell').focus();return {hint,lang:document.documentElement.lang,overflow:document.documentElement.scrollWidth>innerWidth,small:[...document.querySelectorAll('.quest-cell,.quest-actions button,a.primary')].filter(e=>e.getClientRects().length&&Math.min(e.offsetWidth,e.offsetHeight)<40).length}})()`);
+   assert.equal(page.lang,lang);assert.match(page.hint,hintWord);assert.doesNotMatch(page.hint,/possible dans ce territoire|Commence/);
+   assert.equal(page.overflow,false,route+' overflows at '+width);assert.equal(page.small,0,route+' has targets under 40 px at '+width);
+   for(const key of ['ArrowRight','ArrowDown'])for(const type of ['keyDown','keyUp'])await send('Input.dispatchKeyEvent',{type,key,code:key,windowsVirtualKeyCode:key==='ArrowRight'?39:40});
+   for(const type of ['keyDown','keyUp'])await send('Input.dispatchKeyEvent',{type,key:'Enter',code:'Enter',windowsVirtualKeyCode:13,text:type==='keyDown'?'\r':undefined});
+   assert.deepEqual(await evaluate(`[document.activeElement.dataset.row,document.activeElement.dataset.col,document.activeElement.dataset.value]`),['1','1','1'],'Arrows move, Enter marks');
+   await evaluate(`document.querySelector('#quest-reset').click();document.querySelector('#quest-board').scrollIntoView({block:'center',behavior:'instant'})`);
+   for(const [r,c] of firstQuest.sol.map((c,r)=>[r,c]))for(let tap=0;tap<2;tap++){
+    const p=await evaluate(`(()=>{const b=document.querySelector('.quest-cell[data-row="${r}"][data-col="${c}"]').getBoundingClientRect();return {x:b.x+b.width/2,y:b.y+b.height/2}})()`);
+    await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[p]});await new Promise(r=>setTimeout(r,50));await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await new Promise(r=>setTimeout(r,80));
+   }
+   const grid=await evaluate(`[...document.querySelectorAll('.quest-cell')].map(e=>e.dataset.value).join('')`);
+   const end=await evaluate(`({solved:document.querySelector('.real-quest').dataset.solved,status:document.querySelector('#quest-status').textContent,same:window.__stored===JSON.stringify([Object.entries(localStorage),Object.entries(sessionStorage)]),play:document.querySelector('a.primary').getAttribute('href')})`);
+   assert.equal(end.solved,'true',route+' at '+width+' '+grid);assert.match(end.status,solvedWord);assert.equal(end.same,true,'The demo stores nothing');
+   assert.equal(end.play,'/#lumen-app-language='+lang);
+  }
+ }
+ await send('Emulation.setTouchEmulationEnabled',{enabled:false});
  assert.deepEqual(errors,[]);
  const report={results,channel:channels['/decouvrir.html'],channels,uncaughtErrors:errors};
  if(process.argv[2])fs.writeFileSync(process.argv[2],JSON.stringify(report,null,2));

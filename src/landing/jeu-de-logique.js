@@ -4,14 +4,23 @@ import { createGestureClickSuppression } from '../ui/gesture-click-suppression.j
 import { createLongPressGuardian } from '../ui/long-press-guardian.js';
 import messages from '../ui/locales/fr/logic-landing.js';
 
-// The public page is French and does not load the full application catalogue.
-const t = (key, params = {}) => messages[key].replace(/\{(\w+)\}/g, (_, name) => String(params[name]));
+// Each page loads its own language, never the full application catalogue (#1526).
+const translator = texts => (key, params = {}) => (texts[key] ?? messages[key] ?? '').replace(/\{(\w+)\}/g, (_, name) => String(params[name]));
+const CATALOGUES = {
+  en: () => Promise.all([import('../ui/locales/en/logic-landing.js'), import('../ui/locales/en/hints.js')]),
+  es: () => Promise.all([import('../ui/locales/es/logic-landing.js'), import('../ui/locales/es/hints.js')]),
+};
+export async function landingTexts(lang) {
+  const parts = CATALOGUES[lang] ? await CATALOGUES[lang]() : [];
+  return Object.assign({}, ...parts.map(part => part.default));
+}
 
 export function landingChannel({ userAgent = '', userAgentData } = {}) {
   return /^android$/i.test(userAgentData?.platform || '') || /Android/i.test(userAgent) ? 'android' : 'web';
 }
 
-export function mountFirstQuest(doc, win) {
+export function mountFirstQuest(doc, win, texts = {}) {
+  const t = translator(texts);
   const channel = landingChannel(win.navigator);
   for (const link of doc.querySelectorAll('[data-lumen-platform]')) link.hidden = link.dataset.lumenPlatform !== channel;
 
@@ -28,7 +37,8 @@ export function mountFirstQuest(doc, win) {
   const blank = () => reg.map(row => row.map(() => 0));
   const copy = () => state.map(row => [...row]);
   let state = blank(), solved = false, hintCell = null, drag = null;
-  const engine = createGameEngine(() => ({ n, puz: { reg }, state }), () => false);
+  const engine = createGameEngine(() => ({ n, puz: { reg }, state }), () => false,
+    (key, params, french) => texts[key] ? t(key, params) : french);
   const at = cell => [Number(cell.dataset.row), Number(cell.dataset.col)];
   const cellFrom = target => {
     const cell = target?.closest?.('.quest-cell');
@@ -159,4 +169,7 @@ export function mountFirstQuest(doc, win) {
   doc.getElementById('quest-actions').hidden=false;
   render();
 }
-if (typeof document !== 'undefined') mountFirstQuest(document,window);
+if (typeof document !== 'undefined') {
+  // Without its language file (network failure) the grid still plays, in French.
+  landingTexts(document.documentElement.lang).catch(() => ({})).then(texts => mountFirstQuest(document,window,texts));
+}

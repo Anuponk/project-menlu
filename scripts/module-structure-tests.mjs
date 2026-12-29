@@ -33,7 +33,7 @@ const additionalTests=["UX : Quête suivante est le CTA principal après réussi
 // the current suite would hide accidental removal of a regression case.
 additionalTests.push(
  "Guidage : une exclusion qui supprime toute solution est refusée",
- "Apprentissage : voir puis comprendre avant d’agir",
+ "Apprentissage : la quête 1 s’ouvre sur la première case à jouer",
  "Apprentissage : la fin de quête 2 exige explicitement la découverte du ciel",
  "Apprentissage : le ciel est expliqué zone par zone",
  "Apprentissage : aucun déblocage de marquage automatique ne bloque le jeu",

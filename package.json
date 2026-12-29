@@ -18,7 +18,8 @@
     "agent:diag": "node scripts/agent-diag.mjs",
     "agent:test": "node scripts/agent-test.mjs",
     "agent:relay": "node scripts/agent-relay.mjs",
-    "agent:locate": "node scripts/agent-locate.mjs"
+    "agent:locate": "node scripts/agent-locate.mjs",
+    "agent:suites": "node scripts/agent-suites.mjs"
   },
   "devDependencies": {
     "acorn": "8.15.0",
