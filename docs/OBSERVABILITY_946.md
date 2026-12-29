@@ -293,3 +293,29 @@ Rétention de l'historique pg_cron : la fixture `scripts/fixtures/cron-run-detai
 ## Cockpit Central (#1213)
 
 The desktop cockpit reads the existing health, incident, release and business sources on demand. Existing monitor invocations record one five-minute bucket per source in `lumen_cockpit.probe_history`, retained seven days. The source-labelled wrapper falls back to the legacy RPC only on HTTP 404. The 24 h availability ratio uses o2switch slots only; GitHub is shown as a separate supplement (#1215). See [contract](COCKPIT_CENTRAL_1213.md#disponibilité-24-h-1215).
+
+## Santé de la dernière version et alerte (#1459, #1460)
+
+**État : la migration `20261229100000_release_health_1459.sql` n'est pas appliquée en production.** À
+appliquer après la publication du site, pour que le serveur de courriels connaisse la nouvelle alerte.
+
+Le cockpit, **Versions & exploitation**, compare la dernière version observée à celles d'avant :
+joueurs exposés, démarrages, échecs, joueurs bloqués hors réseau, victoires confirmées, P95 des appels
+cloud, sauvegardes en attente depuis plus de 5 minutes. Lecture à l'ouverture de la page seulement.
+
+- La publication est datée par le **premier signe** d'un joueur sur cette version, pas par le déploiement.
+- Après : 24 h au plus. Avant : les 7 jours précédents pour les taux, 24 h pour les victoires.
+- « Non mesuré » n'est jamais un zéro. Sous `perf_min_accounts` joueurs d'un côté, aucune conclusion.
+- Les dates de sauvegarde et de restauration ne sont pas en base : lien vers le workflow.
+
+**Alerte « Dernière version publiée » (P1)**, observée une fois par heure. Elle s'ouvre après deux
+observations où au moins 3 joueurs, 10 points de plus qu'avant et `perf_ratio` fois le taux d'avant sont
+bloqués ou en échec hors réseau. Le courriel nomme la version, la révision, la mesure et l'action. Deux
+observations saines la ferment. Sans signe depuis 6 h, elle ne s'ouvre ni ne se ferme.
+
+**Correction de #948.** Le jeu envoie « Version 1.11.1+921 · abc1234 ». La comparaison des échecs de
+démarrage n'acceptait que « 1.11.1+921 » et ignorait donc tous les relevés (constaté le 29/12/2026 :
+235 sur 235 en 14 jours). Elle lit désormais les trois formes.
+
+**Limite.** Un jeu qui ne démarre pas du tout (#1343) n'envoie rien. Seuls le parcours joueur (#1457) et
+la sonde de disponibilité peuvent le voir.

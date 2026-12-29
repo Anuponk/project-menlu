@@ -8,6 +8,8 @@ import {
   capacityTrend,
   costTotals,
   formatCost,
+  releaseHealthModel,
+  releaseHealthPanel,
   releaseModel,
   dailyReleaseModel,
   releasePayload,
@@ -18,6 +20,36 @@ import {
 } from '../src/admin/operations.js';
 
 const asOf = '2026-12-06T10:00:00Z';
+
+// #1459: before and after a publication. Not measured, zero and too few players differ.
+{
+  const health = {
+    v: 1, read_at: asOf, min_players: 5, hours: 3.5,
+    release: { version: '1.11.1+931', revision: 'bbbbbbb', first_seen: '2026-12-06T06:30:00Z' },
+    previous: { version: '1.11.1+930', revision: null },
+    after: { players: 8, starts: 3, failures: 3, affected: 5, latest: asOf },
+    before: { players: 10, starts: 40, failures: 0, affected: 0, latest: '2026-12-06T06:00:00Z' },
+    wins: { after: 0, before: null },
+    latency: { after: { players: 1, p95: 400 }, before: null },
+    waiting: { players: 0, oldest: null, latest: asOf },
+  };
+  const m = releaseHealthModel(health);
+  assert.equal(m.enough, true);
+  assert.match(m.after.affected, /62[.,]5 % \(5 \/ 8\)/);
+  assert.match(m.before.affected, /^0 % \(0 \/ 10\)/, 'a measured zero is a zero');
+  assert.deepEqual([m.after.wins, m.before.wins, m.before.p95], [0, 'Non mesuré', 'Non mesuré']);
+  assert.match(m.after.p95, /400 ms \(1 joueur/);
+  const html = releaseHealthPanel(health);
+  assert.match(html, /1\.11\.1\+931 · bbbbbbb/);
+  assert.match(html, /Comparaison possible/);
+  assert.match(html, /non relevées ici/);
+  assert.match(releaseHealthPanel({ ...health, after: { ...health.after, players: 2 } }), /aucune conclusion/);
+  const silent = releaseHealthPanel({ v: 1, read_at: asOf, release: null, waiting: null });
+  assert.match(silent, /Aucune version observée/);
+  assert.match(silent, /Ce n’est pas un zéro/);
+  for (const absent of [null, undefined, {}, { v: 2 }]) assert.match(releaseHealthPanel(absent), /Source indisponible/);
+  assert.doesNotMatch(releaseHealthPanel({ ...health, release: { ...health.release, version: '<b>x' } }), /<b>x/);
+}
 const reading = (metric, extra = {}) => ({
   metric,
   scope: 'project',

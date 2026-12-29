@@ -36,6 +36,23 @@ class ActivityMailTest(unittest.TestCase):
         self.assertIn("Sauvegarde cloud · comptes : 1", format_notice("daily_summary", {**summary, "silent": [
             {"signature": "outbox", "severity": "P1", "affected": 1}]})[1])
 
+    def test_a_version_alert_names_the_version_the_measure_and_the_action(self):
+        payload = {"signature": "release", "severity": "P1", "affected": 5, "event_at": "2026-12-29T12:00:00Z",
+                   "version": "1.11.1+931", "revision": "bbbbbbb", "reference": "1.11.1+930",
+                   "players": 8, "reference_players": 10, "reference_affected": 0, "email": "private@example.test"}
+        subject, content = format_notice("incident_open", payload)
+        self.assertIn("P1", subject)
+        self.assertIn("Version : 1.11.1+931 · révision bbbbbbb", content)
+        self.assertIn("5 sur 8 · versions précédentes : 0 sur 10", content)
+        self.assertIn("À faire", content)
+        self.assertNotIn("private", content)
+        resolved = format_notice("incident_resolved", {**payload, "affected": 0, "version": "1.11.1+932"})[1]
+        self.assertIn("1.11.1+932", resolved)
+        self.assertNotIn("À faire", resolved)
+        for broken in ({"version": "1.11.1+931 <b>"}, {"revision": "zz"}, {"players": "8"}):
+            with self.assertRaises(ValueError):
+                format_notice("incident_open", {**payload, **broken})
+
     def test_critical_purchase_uses_exact_settlement(self):
         subject, content = format_notice("purchase_missing_access", {
             "product": "real-adventure-02", "provider": "play", "amount": "125.5",

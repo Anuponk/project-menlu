@@ -156,6 +156,7 @@ export default Object.freeze({
   'admin.critical.hydration': "Restauration du compte",
   'admin.critical.outbox': "Sauvegarde cloud",
   'admin.critical.backlog': "File de sauvegardes",
+  'admin.critical.release': "Dernière version publiée",
   'admin.critical.stale': "Dernière observation ancienne",
   'admin.health.title': "Santé du service",
   'admin.health.unavailable': "La vue santé est indisponible.",
