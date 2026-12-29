@@ -938,9 +938,10 @@ sa composition finale, mais en **lecture seule** et **sans aucun effet** :
 - podium lu sans envoi ni animation, avec des messages neutres hors ligne ou en
   erreur.
 
-Seuls « ↻ Rejouer » (entrée de rejeu existante, délai des badges compris) et
-« ✦ Mon ciel » (refermer) sont proposés : ni « Quête suivante » ni « Défier »,
-puisqu'un défi naît d'une tentative qualifiante jouée, pas d'une consultation. Rien n'est écrit (`src/ui/quest-review.js`). Les égalités et l'ordre déterministe restent calculés sur tous
+« Défier un ami » (#1547, décision du 29/12/2026) occupe la première ligne : il envoie le meilleur temps
+classé déjà obtenu, sans rejouer. Dessous, « ↻ Rejouer » (entrée de rejeu existante, délai des badges
+compris) et « ✦ Mon ciel » (refermer). Pas de « Quête suivante ». Hors création d'un défi confirmé,
+rien n'est écrit (`src/ui/quest-review.js`). Les égalités et l'ordre déterministe restent calculés sur tous
 les scores côté serveur. Aucun défilement de liste ou de page.
 
 Depuis #1545, plus aucun Écho n'occupe le podium : il montre les seuls humains, un à trois.

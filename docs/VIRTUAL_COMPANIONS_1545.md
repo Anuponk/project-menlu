@@ -59,9 +59,14 @@ avant, il le garde et le compagnon s'affiche avec « ✦ ». Aucun cas en produc
 
 ## Mise en service, arrêt, export
 
-1. Appliquer `20261229120000_virtual_companions_1545.sql` (accord du propriétaire).
-2. `select lumen_commands.companion_calibrate();`
-3. Exporter : `companion_export()` puis `node scripts/companion-export.mjs` (commande dans le script).
+**État : migration `20261229120000_virtual_companions_1545.sql` appliquée en production le 29/12/2026, avec
+l'accord du propriétaire, et vérifiée en lecture** : fonctions identiques à celles testées, 30 compagnons,
+9 880 grilles couvertes. Premier étalonnage : 77 grilles, dont 34 sur la médiane des joueurs. Les
+compagnons s'affichent avec la publication web qui contient #1549 ; le podium, lui, est humain depuis
+l'application.
+
+- Recalculer : `select lumen_commands.companion_calibrate();`
+- Exporter : `companion_export()` puis `node scripts/companion-export.mjs` (commande dans le script).
 
 Arrêt immédiat : `update lumen_commands.companion_control set quests=false, daily=false;`. Les Échos ne
 reviennent pas pour autant ; les remettre demande de réappliquer les définitions de #1294 puis #1389.

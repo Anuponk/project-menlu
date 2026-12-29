@@ -66,7 +66,7 @@ try {
       return {kicker:q('skyRevealKicker').textContent,time:q('skyRevealTime').textContent,
        owned:[...document.querySelectorAll('#skyRevealRewards .victory-reward-owned')].map(e=>e.dataset.reward),
        fresh:document.querySelectorAll('#skyRevealRewards .victory-reward-new').length,
-       next:q('skyRevealNext').hidden,share:q('skyRevealShare').hidden,retry:inView(q('skyRevealRetry')),sky:inView(q('skyRevealSky')),
+       next:q('skyRevealNext').hidden,share:!q('skyRevealShare').hidden&&inView(q('skyRevealShare'))&&q('skyRevealShare').getBoundingClientRect().bottom<=q('skyRevealRetry').getBoundingClientRect().top+1,retry:inView(q('skyRevealRetry')),sky:inView(q('skyRevealSky')),
        particles:document.querySelectorAll('.victory-particle').length,mapOpen:!q('mapModal').hidden,
        onTop:q('skyReveal').contains(document.elementFromPoint(innerWidth/2,innerHeight/2))}})()`);
     assert.match(view.kicker, /TON BILAN · QUÊTE 3/);
@@ -74,7 +74,8 @@ try {
     assert.deepEqual(view.owned, ['star', 'autonomy', 'speed'], 'Only saved badges are shown as owned');
     assert.equal(view.fresh, 0, 'A review never presents a reward as new');
     assert.equal(view.next, true, 'No "next quest" from a review');
-    assert.equal(view.share, true, 'Challenges are only created after a first success');
+    // #1547 (owner, 29/12/2026) replaces the former rule: a result already obtained can be sent.
+    assert.equal(view.share, true, '« Défier un ami » sits above both buttons, fully on screen');
     assert.equal(view.retry && view.sky, true, 'Rejouer and Mon ciel stay on screen at ' + width + 'x' + height);
     assert.equal(view.particles, 0, 'No celebration effect');
     assert.equal(view.onTop, true, 'The review is above Mon ciel');
@@ -100,8 +101,8 @@ try {
     await arrow('ArrowLeft');await arrow('ArrowLeft');
     assert.equal(await evaluate(`JSON.stringify(lumenDiagnostics.snapshot())`),snapshot,'No board, attempt, reward or progression mutation');
     assert.equal(await evaluate(`document.querySelectorAll('.victory-particle').length`),0);
-    const reviewGeometry=await evaluate(`(()=>{const e=document.querySelector('#skyReveal .sky-reveal-card');return {scroll:e.scrollHeight>e.clientHeight+1}})()`);
-    assert.equal(reviewGeometry.scroll,false,'Browsing adds no scroll');
+    const reviewGeometry=await evaluate(`(()=>{const e=document.querySelector('#skyReveal .sky-reveal-card');return {scroll:e.scrollHeight>e.clientHeight+1,over:e.scrollHeight-e.clientHeight,svg:document.querySelector('#skyRevealCanvas svg').getBoundingClientRect().height,name:document.getElementById('skyRevealName').getBoundingClientRect().height,canvas:document.getElementById('skyRevealCanvas').getBoundingClientRect().height}})()`);
+    assert.equal(reviewGeometry.scroll,false,'Browsing adds no scroll at '+width+' '+JSON.stringify(reviewGeometry));
     if(process.env.LUMEN_UX_CAPTURE_DIR){const shot=await send('Page.captureScreenshot',{format:'png'});fs.writeFileSync(process.env.LUMEN_UX_CAPTURE_DIR+'/review-'+width+'.png',Buffer.from(shot.data,'base64'))}
     // Mon ciel closes the review and returns to the map, with nothing written.
     await evaluate(`document.getElementById('skyRevealSky').click()`);

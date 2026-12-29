@@ -30,7 +30,7 @@ export function createWeekClosure(document,recap,{t,locale,formatDuration,onClos
   const rank=Number(board.me?.rank);
   if(rank>0)card.append(el('p','daily-closure-rank',t('daily.closureRank',{rank:t('daily.ordinal',{count:rank},{type:'ordinal'})})));
   if(top.length){
-    card.append(createPodium(document,top.map(row=>({...row,place:row.rank})),{value,t}));
+    card.append(createPodium(document,top.map(row=>({...row,place:row.rank})),{value,t,players:false}));
     card.append(el('p','daily-closure-note',t(counted?'daily.closureCountNote':'daily.closureNote')));
   }else card.append(el('p','daily-closure-note',t(counted?'daily.closureCountEmpty':'daily.closureEmpty')));
   const play=el('button','daily-closure-play',t('daily.closurePlay'));play.type='button';play.dataset.action='play';

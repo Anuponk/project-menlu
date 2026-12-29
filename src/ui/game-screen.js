@@ -2,6 +2,8 @@ import {createPodium} from './podium.js';
 import {createV2Competition} from './v2-competition.js';
 import {createCompetitionRanking} from './competition-ranking.js';
 import {readCompanions} from './companions.js';
+import {createPlayerDuels,createVirtualDuels,virtualDuelId,rankingTarget,rememberTarget,takeTarget,duelErrorKey} from '../campaign/player-duels.js';
+import {createPlayerCard} from './player-card.js';
 import {createDailyAttemptStorage} from '../persistence/daily-attempt-storage.js';
 import {createAdventurePosition} from './adventure-position.js';
 import {createDailyPushClient,setupDailyPushSettings,pushContext,capturePushSettingsReturn,canOpenAppSettings} from './daily-push.js';
@@ -68,7 +70,7 @@ import {renderVersionHealth} from './analytics-versions.js';
 import {renderCriticalIncidents} from './critical-incidents.js';
 import {renderHealthCockpit} from './health-cockpit.js';
 import {createPerformanceSampler} from '../analytics/performance-sampler.js';
-import {duelFromChallenge,duelFromSentRow,renderDuelCard,renderMyChallenges,renderFriendReceived,renderFriendSent} from '../campaign/duel-view.js';
+import {duelFromChallenge,duelFromSentRow,renderDuelCard,renderDuelRow,renderMyChallenges,renderFriendReceived,renderFriendSent} from '../campaign/duel-view.js';
 import {createSocialNotifications,forgetNotificationHistory} from './social-notifications.js';
 import {createRankingView} from './ranking.js';
 import {createVictoryPresentation} from './victory-presentation.js';
@@ -2386,7 +2388,7 @@ const competitionLists=new WeakMap();
 function mountCompetitionList(target,args,initial=null){
  if(!v2Shell.active()||!target)return;
  competitionLists.get(target)?.clear();
- const view=createCompetitionRanking({document,t,owner:()=>lumenUser?.id,listOnly:true,loadCompanions:()=>readRankingCompanions(args),value:row=>args.p_kind==='week'?t('daily.weekPoints',{count:row.points}):formatDuration(row.score),loadPage:(offset,limit)=>initial&&offset===3?Promise.resolve({...initial,rows:initial.rows.filter(r=>r.position>3)}):readCompetitionPage({...args,p_offset:offset,p_limit:limit}),onPage:data=>{if(competitionLists.get(target)!==view)return;if(args.p_kind==='daily'){const podium=target.querySelector(':scope > .lumen-podium');if(podium)podium.replaceWith(createPodium(document,data.top,{value:row=>formatDuration(row.score),t,label:t('ranking.top')}));const count=target.querySelector('.daily-board-count');if(count)count.textContent=t(args.p_scope==='friends'?'daily.friendsCount':'daily.participantCount',{count:data.participants})}for(const card of target.querySelectorAll('.lumen-my-position,.ranking-personal.ranking-mine'))card.hidden=data.rows.some(r=>r.mine)}});
+ const view=createCompetitionRanking({document,t,owner:()=>lumenUser?.id,listOnly:true,quest:args.p_kind==='quest'?{id:args.p_id,gridRevision:args.p_grid_revision}:null,loadCompanions:()=>readRankingCompanions(args),value:row=>args.p_kind==='week'?t('daily.weekPoints',{count:row.points}):formatDuration(row.score),loadPage:(offset,limit)=>initial&&offset===3?Promise.resolve({...initial,rows:initial.rows.filter(r=>r.position>3)}):readCompetitionPage({...args,p_offset:offset,p_limit:limit}),onPage:data=>{if(competitionLists.get(target)!==view)return;if(args.p_kind==='daily'){const podium=target.querySelector(':scope > .lumen-podium');if(podium)podium.replaceWith(createPodium(document,data.top,{value:row=>formatDuration(row.score),t,label:t('ranking.top')}));const count=target.querySelector('.daily-board-count');if(count)count.textContent=t(args.p_scope==='friends'?'daily.friendsCount':'daily.participantCount',{count:data.participants})}for(const card of target.querySelectorAll('.lumen-my-position,.ranking-personal.ranking-mine'))card.hidden=data.rows.some(r=>r.mine)}});
  competitionLists.set(target,view);target.append(view.root);void view.load();
 }
 // Jouer V2 home (option B): Défi du jour first, then the current quest. No request:
@@ -2743,7 +2745,10 @@ function currentAttemptAnalytics(extra={}){
   guidedEnabled:guidedErrorsEnabled(),autoMarkingEnabled:!!document.getElementById("autoCross")?.checked
  },{stable_quest_id:view.id,quest_ordinal:view.ordinal,pack_id:view.packId,constellation_id:view.constellationId,grid_revision:attempt?.gridRevision??quest.gridRevision??0,...(socialChallenge?.daily?{daily_day:socialChallenge.day,daily_training:!!socialChallenge.training}:{}),...extra});
 }
-function trackAttemptEvent(name,extra={}){const quest=canonicalActiveQuest??canonicalQuestForLegacy(levelIndex);return trackLumenEvent(name,quest.legacyIndex===null?null:quest.legacyIndex+1,currentAttemptAnalytics(extra))}
+function trackAttemptEvent(name,extra={}){
+ // #1547: a training duel against a companion is never counted as a challenge between players.
+ if(socialChallenge?.virtual&&name.startsWith("challenge_"))return;
+const quest=canonicalActiveQuest??canonicalQuestForLegacy(levelIndex);return trackLumenEvent(name,quest.legacyIndex===null?null:quest.legacyIndex+1,currentAttemptAnalytics(extra))}
 
 let lastTrackedPuzzle=null;
 function trackCurrentPuzzleStart(){
@@ -3108,11 +3113,52 @@ async function createSocialChallengeFromSuccess(){
   pendingChallengeUrl=offer.url;pendingChallengeId=offer.challengeId||null;
   const sendFriend=document.getElementById("challengeSendFriend");if(sendFriend)sendFriend.hidden=!lumenUser||!pendingChallengeId;
   const copy=document.getElementById("challengeShareCopy");const firstPlay=offer.snapshot.firstPlay!==false;copy.textContent=offer.eligibility.remarkable?(firstPlay?"✦ Maîtrise du premier coup. À ton ami de relever le défi !":"✦ Maîtrise sur un rejeu qualifiant. À ton ami de relever le défi !"):(firstPlay?"Ta première performance est figée. À ton ami de faire mieux en une tentative.":"Ta performance de rejeu qualifiant est figée. À ton ami de faire mieux en une tentative.");
-  const modal=document.getElementById("challengeShareModal");modal.hidden=false;
-  const qr=document.getElementById("challengeQr");if(qr){qr.replaceChildren();if(typeof window.QRCode==="function")new window.QRCode(qr,{text:pendingChallengeUrl,width:220,height:220,correctLevel:window.QRCode.CorrectLevel.M});else qr.textContent="QR code indisponible : utilise Copier le lien.";}
+  openChallengeShareModal();
   maybeOfferSocialPush();
  }catch(e){console.warn("challenge create",e);showRewardToast(e?.message==='challenge_replay_unavailable'?"Défier depuis un rejeu sera possible après la mise à jour du serveur":"Impossible de créer le défi pour le moment")}
  finally{challengeCreationPending=false}
+}
+function openChallengeShareModal(){
+  const modal=document.getElementById("challengeShareModal");modal.hidden=false;
+  const qr=document.getElementById("challengeQr");if(qr){qr.replaceChildren();if(typeof window.QRCode==="function")new window.QRCode(qr,{text:pendingChallengeUrl,width:220,height:220,correctLevel:window.QRCode.CorrectLevel.M});else qr.textContent="QR code indisponible : utilise Copier le lien.";}
+}
+// #1547: ranking names, results and training duels. One card for the page.
+const socialRpc=(name,args)=>lumenSupabase?.rpc(name,args)||Promise.resolve({error:{code:"PGRST202"}});
+const playerDuels=createPlayerDuels(socialRpc),virtualDuels=createVirtualDuels(socialRpc);
+let playerCardView=null;
+function playerCard(){
+ return playerCardView??=createPlayerCard({document,t,duels:playerDuels,virtual:virtualDuels,formatDuration,
+  signedIn:()=>!!lumenUser&&!qaActive,
+  onSignIn:target=>{rememberTarget(sessionStorage,target);document.getElementById('mobileAccount')?.click()},
+  resolveQuest:quest=>{const q=canonicalQuestById(quest?.id);return q&&(q.gridRevision??0)===(quest.gridRevision??0)?q:null},
+  questLabel:quest=>t('v2.compQuest',{number:quest.ordinal}),
+  playableQuests:()=>canonicalQuestList().filter(q=>questIsCompleted(lumenProgress,q.id)).slice(-12).reverse(),
+  onVirtualDuel:id=>{location.href=virtualDuelUrl(id)},
+  onShare:id=>{pendingChallengeUrl=challengeShareUrl(id);pendingChallengeId=id;const send=document.getElementById("challengeSendFriend");if(send)send.hidden=false;
+   document.getElementById("challengeShareCopy").textContent=t('playerCard.shareCopy');openChallengeShareModal()}});
+}
+function virtualDuelUrl(id){const u=new URL(location.origin+location.pathname);u.searchParams.set('duel',id);return u.toString()}
+function openRankingTarget(target){void playerCard().open(target)}
+document.addEventListener('click',event=>{
+ // A drag that ends on a name, or a button of the same row, is not a tap on the player.
+ const other=event.target.closest?.('button,a,summary');if(other&&!other.matches('.player-link'))return;
+ const target=rankingTarget(event.target);if(target)openRankingTarget(target);
+});
+// Signed in from the card: the same player and grid come back, nothing is sent.
+function resumeRankingTarget(){if(!lumenUser||qaActive)return;const target=takeTarget(sessionStorage);if(target)openRankingTarget(target)}
+async function rematchCompanion(duel){
+ try{const next=await virtualDuels.create(duel.companion,{id:duel.stable_quest_id,gridRevision:duel.grid_revision});location.href=virtualDuelUrl(next.challenge_id)}
+ catch(e){console.warn("rematch",e);showRewardToast(t(duelErrorKey(e)))}
+}
+// Own history of training duels, under « Mes défis » and never mixed with friends.
+async function renderVirtualDuels(){
+ const host=document.getElementById('myVirtualDuels');if(!host)return;host.replaceChildren();
+ if(!lumenUser||qaActive)return;const owner=lumenUser.id;
+ let rows=[];try{rows=await virtualDuels.list()}catch{return}
+ if(!rows.length||lumenUser?.id!==owner)return;
+ host.innerHTML='<h3>'+escapeHtml(t('playerCard.history'))+'</h3>'+rows.map((row,i)=>renderDuelRow(duelFromChallenge(row),duelContext({action:'<button type="button" data-virtual-duel="'+i+'">'+escapeHtml(t(row.participant_status==='started'?'duel.resume':'playerCard.rematch'))+'</button>'}))).join('');
+ host.onclick=event=>{const b=event.target.closest('[data-virtual-duel]');if(!b)return;const row=rows[Number(b.dataset.virtualDuel)];
+  if(row.participant_status==='started')location.href=virtualDuelUrl(row.challenge_id);else void rematchCompanion(row)};
 }
 async function sharePendingChallenge(){
  if(!pendingChallengeUrl)return;const text=t("share.challengeText");
@@ -3148,10 +3194,24 @@ function handleDuelAction(event){
  if(open){const [id,index]=open.dataset.duelOpen.split("|"),row=myChallengeRows.find(r=>r.challenge_id===id),p=row?.participants?.[Number(index)];if(row&&p)showDuelCard(duelFromSentRow(row,p));return}
  if(copy)void copyDuelLink(copy.dataset.copyLink);
 }
+// #1547: the end of a training duel. Only its own row is written; a failed send keeps the
+// attempt and offers to send again, without a result that the server does not have.
+async function finishVirtualDuel(result){
+ const duel=socialChallenge;
+ try{const saved=await virtualDuels.finish(duel.challenge_id,result);if(socialChallenge!==duel)return;
+  socialChallenge={...saved,attemptOwner:duel.attemptOwner};await showSocialChallengeResult(socialChallenge)}
+ catch(e){
+  console.warn("virtual duel finish",e);if(socialChallenge!==duel)return;
+  lumenConfirm().open({title:t('playerCard.unsavedTitle'),copy:t('playerCard.unsaved'),cancel:t('playerCard.leaveDuel'),confirm:t('app.retry'),onConfirm:()=>finishVirtualDuel(result)});
+ }
+}
 async function showSocialChallengeResult(data){
  if(!data)return;const modal=document.getElementById("challengeResultModal"),title=document.getElementById("challengeResultTitle"),body=document.getElementById("challengeResultBody");
  // #896: one duel card (verdict, both times, gap) with the existing #18 rule.
  showDuelCard(duelFromChallenge({...data,participant_display_name:data.participant_display_name||challengeDisplayName()}),{linkFlow:true});
+ const rematch=document.getElementById("challengeResultRematch");if(rematch){rematch.hidden=!data.virtual;rematch.onclick=()=>void rematchCompanion(data)}
+ modal.classList.toggle('duel-celebration',!!data.virtual&&!!modal.querySelector('.duel-card.duel-won'));
+ if(data.virtual){const reshare=document.getElementById("challengeResultReshare");if(reshare)reshare.hidden=true;return}
  const reshare=document.getElementById("challengeResultReshare"),canPass=data.participant_status==="completed"&&!data.previously_played;
  if(reshare){reshare.hidden=!canPass;if(canPass)reshare.classList.toggle("remarkable",!!data.participant_mastery)}
  if(canPass)lastChallengeOffer={eligibility:{firstPlay:true,remarkable:!!data.participant_mastery,canChallenge:true},snapshot:challengeSnapshot({quest:resolveChallengeQuest(data),seconds:data.participant_duration_seconds,run:{autonomy:data.participant_autonomy,speed:data.participant_speed,mastery:data.participant_mastery,qualifying:true},assistanceUsed:data.participant_assistance_used,firstPlay:true})};
@@ -3160,11 +3220,12 @@ async function showSocialChallengeResult(data){
 async function finishSocialChallenge(status){
  if(socialChallenge?.daily)return finishDaily(status);
  const seconds=activeGameSeconds(),assisted=!!attemptEngine.snapshot()?.assistanceUsed,run=performanceAttempt({questIndex:activeQuestOrdinal()-1,seconds,assistanceUsed:assisted,mistakeCommitted:!!attemptEngine.snapshot()?.mistakeCommitted});
+ if(socialChallenge?.virtual)return finishVirtualDuel({status,durationSeconds:seconds,autonomy:run.autonomy,speed:run.speed,mastery:run.mastery,assistanceUsed:assisted});
  try{await challengeClient.finish(socialChallenge.challenge_id,{status,durationSeconds:seconds,autonomy:run.autonomy,speed:run.speed,mastery:run.mastery,assistanceUsed:assisted,gridRevision:socialChallenge.grid_revision??0});await pushApi("challenge_result",{challenge_id:socialChallenge.challenge_id});socialChallenge=await challengeClient.get(socialChallenge.challenge_id);await showSocialChallengeResult(socialChallenge)}catch(e){console.warn("challenge finish",e);showRewardToast("Résultat enregistré localement ; synchronisation à réessayer")}
 }
 function celebrateSocialChallengeSuccess(){
  if(celebrated)return;
- if(socialChallenge?.daily){celebrated=true;attemptEngine.complete();clearInterval(timer);clock();board.classList.add("win");finishSocialChallenge("completed");return}trackAttemptEvent("attempt_completed",{outcome:"success",social_challenge:true,hint_uses:hintUsesThisGame,verify_uses:verifyUsesThisGame,auto_marking_used:!!autoUsedThisGame});celebrated=true;attemptEngine.complete();clearInterval(timer);clock();board.classList.add("win");trackAttemptEvent("challenge_completed",{duration_seconds:activeGameSeconds(),assisted:!!attemptEngine.snapshot()?.assistanceUsed});finishSocialChallenge("completed");
+ if(socialChallenge?.daily){celebrated=true;attemptEngine.complete();clearInterval(timer);clock();board.classList.add("win");finishSocialChallenge("completed");return}trackAttemptEvent("attempt_completed",{outcome:"success",...(socialChallenge?.virtual?{virtual_duel:true}:{social_challenge:true}),hint_uses:hintUsesThisGame,verify_uses:verifyUsesThisGame,auto_marking_used:!!autoUsedThisGame});celebrated=true;attemptEngine.complete();clearInterval(timer);clock();board.classList.add("win");trackAttemptEvent("challenge_completed",{duration_seconds:activeGameSeconds(),assisted:!!attemptEngine.snapshot()?.assistanceUsed});finishSocialChallenge("completed");
 }
 async function loadMyChallenges(){
  try{
@@ -3173,7 +3234,7 @@ async function loadMyChallenges(){
   // #896: one duel row per participant (verdict, both times, gap).
   list.innerHTML=renderMyChallenges(myChallengeRows,duelContext({canSendFriend:!!lumenUser}));
   if(badge){badge.hidden=!unread;badge.textContent=unread||""}
-  void refreshFriendsBadge();
+  void refreshFriendsBadge();void renderVirtualDuels();
   return rows||[];
  }catch(e){console.warn("challenge inbox",e);return []}
 }
@@ -3188,9 +3249,13 @@ async function openMyChallenges(focusId=null,{duel=false}={}){
  if(unread.length)loadMyChallenges();
 }
 async function bootstrapSocialChallenge(){
- const id=new URL(location.href).searchParams.get("challenge");if(!id)return true;
+ const duelId=virtualDuelId(location.search),id=duelId??new URL(location.href).searchParams.get("challenge");if(!id)return true;
  try{
-  socialChallenge=await challengeClient.get(id);if(!socialChallenge)throw new Error("not_found");
+  const api=duelId?virtualDuels:challengeClient,loaded=await api.get(id);if(!loaded)throw new Error("not_found");
+  // #1547: a training duel has its own attempt slot, tied to the signed-in account.
+  if(loaded.virtual)loaded.attemptOwner=lumenUser?.id??(await lumenSupabase?.auth?.getSession?.())?.data?.session?.user?.id;
+  if(loaded.virtual&&!loaded.attemptOwner)throw new Error("account_required");
+  socialChallenge=loaded;
   const quest=resolveChallengeQuest(socialChallenge);canonicalActiveQuest=quest.legacyIndex===null?quest:null;
   levelIndex=legacyIndexForActiveChallenge(socialChallenge);replayMode=false;
   if(challengeAttemptClosed(socialChallenge.participant_status)){init();showSocialChallengeResult(socialChallenge);return false}
@@ -3199,14 +3264,17 @@ async function bootstrapSocialChallenge(){
   const loadedAt=Date.now(),local=attemptEngine.peek();
   const plan=challengeResumePlan({participantStatus:socialChallenge.participant_status,participantStartedAt:socialChallenge.participant_started_at,serverNow:socialChallenge.server_now,localAttempt:local?.mode==='challenge'&&local.challengeId===id});
   let text=t('challengeIntro.copy',{name:socialChallenge.sender_display_name,quest:quest.ordinal});
-  if(socialChallenge.source_first_play===false)text+=" "+t('challengeIntro.replay');
+  if(socialChallenge.virtual)text=t('playerCard.duelIntro',{name:socialChallenge.sender_display_name,quest:quest.ordinal,time:formatDuration(socialChallenge.source_duration_seconds)});
+  else if(socialChallenge.source_first_play===false)text+=" "+t('challengeIntro.replay');
   startButton.hidden=false;startButton.textContent=t(plan.kind==='fresh'?'challengeIntro.start':'challengeIntro.resume');
   if(plan.kind==='elapsed')text+=" "+t('challengeIntro.elapsed',{time:formatDuration(Math.floor(plan.elapsedMs/1000))});
   if(plan.kind==='blocked'){text+=" "+t('challengeIntro.blocked');startButton.hidden=true}
+  // The companion's time is known from the start: the note about a hidden time is not for it.
+  const note=intro.querySelector('.social-note');if(note)note.hidden=!!duelId;
   copy.textContent=text;intro.hidden=false;
   // A first visit through a challenge link explains the rules before the one-shot starts.
   const rules=document.getElementById("challengeRules");if(rules){rules.hidden=tutorialCompletedProof();document.getElementById("challengeRulesOpen").onclick=()=>document.getElementById("tutorialHelp")?.click()}
-  return await new Promise(resolve=>{document.getElementById("challengeStart").onclick=async()=>{const name=await askChallengeName();if(!name)return;try{if(plan.kind==='elapsed')challengeResumeElapsedMs=plan.elapsedMs+Math.max(0,Date.now()-loadedAt);const previouslyPlayed=questIsCompleted(lumenProgress,quest.id);await challengeClient.start(id,previouslyPlayed,socialChallenge.grid_revision??0);intro.hidden=true;trackAttemptEvent("challenge_started",{previously_played:previouslyPlayed});resolve(true)}catch(e){console.warn("challenge start",e);showRewardToast("Impossible de démarrer le défi")}};document.getElementById("challengeLeave").onclick=()=>{location.href=location.pathname}});
+  return await new Promise(resolve=>{document.getElementById("challengeStart").onclick=async()=>{const name=duelId||await askChallengeName();if(!name)return;try{if(plan.kind==='elapsed')challengeResumeElapsedMs=plan.elapsedMs+Math.max(0,Date.now()-loadedAt);const previouslyPlayed=questIsCompleted(lumenProgress,quest.id);await api.start(id,previouslyPlayed,socialChallenge.grid_revision??0);intro.hidden=true;trackAttemptEvent("challenge_started",{previously_played:previouslyPlayed});resolve(true)}catch(e){console.warn("challenge start",e);showRewardToast("Impossible de démarrer le défi")}};document.getElementById("challengeLeave").onclick=()=>{location.href=location.pathname}});
  }catch(e){console.warn("challenge load",e);showRewardToast(t('challengeIntro.unavailable'));socialChallenge=null;return true}
 }
 
@@ -3987,7 +4055,7 @@ async function runFriendSearch(raw,page){
  catch(e){status.textContent=friendErrorMessage(e,t)}
  finally{if(friendSearchFlight===key)friendSearchFlight=null}
 }
-function openFriends(){friendSearch=null;friendSearchCache=new Map();renderFriendSearch();document.getElementById("friendStatus").textContent="";document.getElementById("friendsModal").hidden=false;void refreshFriends()}
+function openFriends(){friendSearch=null;friendSearchCache=new Map();renderFriendSearch();document.getElementById("friendStatus").textContent="";document.getElementById("friendsModal").hidden=false;void refreshFriends();playerCard().mountPreference(document.querySelector("#friendsModal .social-card"))}
 async function openFriendPicker(challengeId){
  const modal=document.getElementById("friendPickerModal"),list=document.getElementById("friendPickerList"),status=document.getElementById("friendPickerStatus");
  status.textContent="";list.innerHTML="";modal.hidden=false;modal.dataset.challengeId=challengeId;
@@ -4042,7 +4110,7 @@ function showPenaltyIndicator({kind,delta}){
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)label.animate([{opacity:1,transform:'translateY(0)'},{opacity:0,transform:'translateY(-8px)'}],{duration:1400});
  label.dismiss=setTimeout(()=>label.hidden=true,1400);
 }
-const dailyAttemptStorage=createDailyAttemptStorage(localStorage,()=>socialChallenge?.daily&&socialChallenge.separateAttempt?{owner:socialChallenge.attemptOwner,day:socialChallenge.day,archive:!!socialChallenge.archive,training:socialChallenge.training,challengeId:socialChallenge.challenge_id}:null);
+const dailyAttemptStorage=createDailyAttemptStorage(localStorage,()=>socialChallenge?.virtual?{owner:socialChallenge.attemptOwner,duel:socialChallenge.challenge_id,challengeId:socialChallenge.challenge_id}:socialChallenge?.daily&&socialChallenge.separateAttempt?{owner:socialChallenge.attemptOwner,day:socialChallenge.day,archive:!!socialChallenge.archive,training:socialChallenge.training,challengeId:socialChallenge.challenge_id}:null);
 // #1251 P2: a non-won attempt is closed once, through the screen journal.
 function closeAudienceAttempt(attempt,outcome){
  guestJourney.closed(attempt,outcome);
@@ -8203,8 +8271,12 @@ function openQuestReview(quest,{playReview=false,filtered=false,competitionRetur
  gildDrawing(document.querySelector('#skyRevealCanvas svg'),masteryDrawing(constellationMastery({id:quest.constellationId}),{still:true}));
  document.querySelector('#skyRevealCanvas .sky-reveal-progress').textContent=t('results.starProgress',{lit:model.lit,total:model.count});attachRevealSheet(quest.constellationId);
  const rankingExpected=fillSavedPerformance(quest,model);
- // A challenge freezes a first success, so it is only offered after a victory.
- for(const id of ['skyRevealNext','skyRevealShare'])document.getElementById(id).hidden=true;
+ document.getElementById('skyRevealNext').hidden=true;
+ // #1547: a completed quest can be sent as a challenge without playing it again; the time
+ // kept is the ranked one the server holds, shown before anything is created.
+ const share=document.getElementById('skyRevealShare');
+ share.hidden=!completed||qaActive;share.disabled=false;share.title='';share.textContent=t('playerCard.friendTitle');
+ share.onclick=()=>void playerCard().open({kind:'review',quest:{id:quest.id,gridRevision:quest.gridRevision??0},origin:share});
  const sky=document.getElementById('skyRevealSky'),retry=document.getElementById('skyRevealRetry');
  sky.hidden=false;sky.disabled=false;sky.textContent=t('results.mySky');sky.classList.remove('remarkable');sky.onclick=()=>{closeQuestReview();hideSuccess();openJourneyMap(false,{constellationId:quest.constellationId})};
  retry.hidden=false;retry.disabled=false;retry.textContent=t(completed?'results.replay':'results.play');retry.classList.remove('remarkable');
@@ -8906,7 +8978,7 @@ new MutationObserver(checkDailyPopups).observe(document.getElementById('mapModal
 watchDialogs({document,notify:()=>{if(document.getElementById('mapModal')?.hidden===false)checkDailyPopups();else storeReview?.check()}});
 document.addEventListener('lumen:profile-ready',checkDailyPopups);
 // #1194: the invitation needs a verified profile; Mon ciel may have opened before it.
-document.addEventListener('lumen:profile-ready',()=>{reportPlayNativeSession();void maybeShowPlayInvitation()});
+document.addEventListener('lumen:profile-ready',()=>{reportPlayNativeSession();void maybeShowPlayInvitation();resumeRankingTarget()});
 checkDailyPopups();
 const accountSessionStart=previewDay?null:initializeAccountSession();
 if(accountSessionStart)void accountSessionStart.then(async()=>{

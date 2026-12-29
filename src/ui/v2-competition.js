@@ -143,6 +143,8 @@ export function createV2Competition({
                 })
               : formatDuration(row.score),
         caption,
+        quest:
+          args.p_kind === 'quest' ? { id: args.p_id, gridRevision: args.p_grid_revision } : null,
         loadCompanions: () => (context().owner === captured ? loadCompanions(args) : []),
         loadPage: (offset, limit) => {
           if (context().owner !== captured) throw Error('account_changed');

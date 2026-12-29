@@ -46,6 +46,8 @@ export function createCompetitionRanking({
   loadPage,
   // #1545: the virtual companions of this list, read once and apart; [] when there are none.
   loadCompanions = null,
+  // #1547: the grid of this ranking, when it has one: a challenge starts from it.
+  quest = null,
   owner,
   value,
   listOnly = false,
@@ -54,6 +56,10 @@ export function createCompetitionRanking({
 }) {
   const root = document.createElement('section');
   root.className = 'v2-competition-board';
+  if (quest?.id) {
+    root.dataset.rankingQuest = quest.id;
+    root.dataset.rankingRevision = String(quest.gridRevision ?? 0);
+  }
   let token = 0,
     offset = listOnly ? 3 : 0,
     last = null,

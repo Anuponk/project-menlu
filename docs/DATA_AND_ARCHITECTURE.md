@@ -3213,6 +3213,12 @@ save. Stored: `companions` (names), `companion_calibration` (one aggregated line
 written only by the operator's `companion_calibrate`) and `companion_control` (stop switch).
 Rules: `docs/VIRTUAL_COMPANIONS_1545.md`.
 
+Player duels (#1547, `20261229130000_player_duels_1547.sql`): `lumen.player_refs` (opaque reference),
+`lumen.challenge_preferences`, `lumen.player_blocks` and `lumen.virtual_duels` belong to an account and are
+erased and exported with it (`20261229140000_companions_duels_erasure.sql`, registered in `lumen_privacy.policy()`). A challenge from a result copies the caller's own `ranking_scores` line. The
+training duel keeps its attempt under `lumenActiveAttemptV1:duel:<owner>:<duel>`, never in the campaign
+slot nor in the cloud profile. Contract: `docs/PLAYER_DUELS_1547.md`.
+
 Since #1389 (migration `20261222150000_ranking_personal_reason_1389.sql`, an
 in-place patch of `ranking_board` and of the quest kind of `competition_ranking`,
 the read used by the V2 result review, applied once, marker `1389-personal-reason`),

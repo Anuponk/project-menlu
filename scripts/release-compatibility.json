@@ -24,6 +24,14 @@
     "20261229120000_virtual_companions_1545.sql": {
       "older_client": "works",
       "why": "Lecture ajoutée, ignorée d'un client plus ancien. Le podium de victoire ne reçoit plus d'Échos : il montre un à trois humains, cas déjà géré."
+    },
+    "20261229130000_player_duels_1547.sql": {
+      "older_client": "works",
+      "why": "Ajouts seulement. Un client plus ancien reçoit et joue ces défis par le parcours existant ; il ignore la fiche et les duels virtuels."
+    },
+    "20261229140000_companions_duels_erasure.sql": {
+      "older_client": "works",
+      "why": "Déclarations d'effacement et d'export. Aucun appel du jeu n'est concerné."
     }
   }
 }
