@@ -1436,6 +1436,14 @@ jobs:
             -f supabase/migrations/20261229130000_player_duels_1547.sql \
             -c "alter default privileges in schema public revoke execute on functions from anon,authenticated" \
             -f scripts/fixtures/player-duels-1547.sql
+      - name: Verify that account erasure covers every table (keep after all migrations)
+        env:
+          PGPASSWORD: isolated-test-only
+        run: |
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 \
+            -f supabase/migrations/20261229140000_companions_duels_erasure.sql \
+            -f supabase/migrations/20261229140000_companions_duels_erasure.sql \
+            -f scripts/fixtures/erasure-coverage.sql
       - name: Verify that every call of the game has its function (#1471)
         env:
           PGPASSWORD: isolated-test-only

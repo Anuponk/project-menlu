@@ -14,3 +14,4 @@ Chargé pour toute migration, fonction SQL, RLS, tâche planifiée ou requête d
 - Repository and production histories differ (applied as plain SQL, other apps, rehearsal schemas): read [migration-history](../architecture/migration-history.md) before assuming a file is or is not applied.
 - With the daily web window active ([#1498](../DAILY_RELEASE_1498.md)), the public client can stay up to a day behind `main`: a migration must keep the version still online working (add first, remove in a later release).
 - Classify every new migration in `scripts/release-compatibility.json` (#1462): does the client still online, or one restored by a rollback, keep working with it?
+- **Every new table is declared to erasure in its own migration** (`lumen_privacy.policy()`, then `install_guards()`): a single undeclared table refuses the erasure and the export of every account. `scripts/fixtures/erasure-coverage.sql` runs last in the SQL chain and names a forgotten table.
