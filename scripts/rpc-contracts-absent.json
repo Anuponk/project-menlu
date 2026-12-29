@@ -18,6 +18,7 @@
     "lumen_admin_health_snapshot",
     "lumen_admin_player_sessions",
     "lumen_admin_release_health",
+    "lumen_admin_restoration_trend",
     "lumen_can_use_play_review",
     "lumen_get_entitlements",
     "lumen_get_profile",
