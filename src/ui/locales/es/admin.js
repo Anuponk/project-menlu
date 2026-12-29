@@ -157,6 +157,7 @@ export default Object.freeze({
   'admin.critical.outbox': "Guardado en la nube",
   'admin.critical.backlog': "Cola de guardados",
   'admin.critical.release': "Última versión publicada",
+  'admin.critical.restoration': "Restauración de la cuenta, varios jugadores",
   'admin.critical.stale': "Última observación antigua",
   'admin.health.title': "Estado del servicio",
   'admin.health.unavailable': "La vista de estado no está disponible.",

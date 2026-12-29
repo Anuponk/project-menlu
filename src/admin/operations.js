@@ -608,6 +608,42 @@ export function releaseHealthPanel(h) {
   );
 }
 
+// #1550: what happened, to how many players, and what is still blocked. Never a version blamed.
+export function restorationPanel(h) {
+  const title = 'Restauration des comptes';
+  if (h?.v !== 1) return panel(title, 'Échecs et récupérations', note('Source indisponible : migration #1550 absente ou lecture refusée.'));
+  const recent = h.recent;
+  const reference = h.reference;
+  const cell = (side, part, total) => (side ? rate(side[part], side[total]) : unmeasured);
+  const line = (label, part, total) => row(label, cell(reference, part, total), cell(recent, part, total));
+  const small = (recent?.accounts ?? 0) < h.min_accounts || (reference?.accounts ?? 0) < h.min_accounts;
+  const [tone, state] = !recent
+    ? ['gray', 'Aucun relevé récent : aucune conclusion']
+    : h.unresolved > 0
+      ? ['orange', 'Joueurs sans réussite depuis leur échec : ' + h.unresolved]
+      : recent.affected > 0
+        ? ['green', 'Échecs récents, tous récupérés']
+        : ['green', 'Aucun échec récent hors réseau'];
+  return panel(
+    title,
+    'Récent : depuis le ' + stamp(h.recent_from) + ' · référence : depuis le ' + stamp(h.reference_from),
+    stateBadge(tone, state) +
+      table(
+        ['Mesure', 'Référence', 'Récent'],
+        [
+          line('Joueurs touchés, hors réseau', 'affected', 'accounts'),
+          line('Relevés en échec, réseau compris', 'failures', 'events'),
+          row('Récupérés depuis', '—', count(recent?.recovered)),
+          row('Versions où l’échec a été vu', reference?.failing_versions?.join(', ') || '—', recent?.failing_versions?.join(', ') || '—'),
+          row('Dernier échec', reference?.last_failure ? stamp(reference.last_failure) : '—', recent?.last_failure ? stamp(recent.last_failure) : '—'),
+          row('Dernier relevé', reference ? stamp(reference.latest) : unmeasured, recent ? stamp(recent.latest) : unmeasured),
+        ],
+      ) +
+      (small ? note('Petit échantillon : moins de ' + h.min_accounts + ' joueurs d’un côté. Lire les nombres, pas les pourcentages.') : '') +
+      note('Un même joueur peut essayer plusieurs fois : les relevés ne sont pas des joueurs. Une réussite sur une version plus ancienne ne compte pas comme récupération. Un joueur sans nouvelles n’est pas réparé.'),
+  );
+}
+
 export function renderReleases(data) {
   const m = releaseModel(data);
   const b = m.githubBuild;
@@ -673,6 +709,7 @@ export function renderReleases(data) {
         );
   return (
     releaseHealthPanel(data.health) +
+    restorationPanel(data.restoration) +
     pausesPanel(data.pauses) +
     dailyPanel(m.daily) +
     panel(

@@ -17,6 +17,7 @@ import {
   renderReleases,
   shaVerification,
   thresholdColor,
+  restorationPanel,
 } from '../src/admin/operations.js';
 
 const asOf = '2026-12-06T10:00:00Z';
@@ -49,6 +50,24 @@ const asOf = '2026-12-06T10:00:00Z';
   assert.match(silent, /Ce n’est pas un zéro/);
   for (const absent of [null, undefined, {}, { v: 2 }]) assert.match(releaseHealthPanel(absent), /Source indisponible/);
   assert.doesNotMatch(releaseHealthPanel({ ...health, release: { ...health.release, version: '<b>x' } }), /<b>x/);
+}
+// #1550: six tries by one recovered player are one player, not half of them.
+{
+  const trend = {
+    v: 1, recent_from: '2026-12-26T07:00:00Z', reference_from: '2026-12-15T07:00:00Z', min_accounts: 5, unresolved: 0,
+    recent: { events: 12, failures: 6, accounts: 6, affected: 1, active: 0, recovered: 1, latest: asOf, last_failure: '2026-12-26T20:00:00Z', failing_versions: ['1.11.1+1079'] },
+    reference: { events: 32, failures: 0, accounts: 13, affected: 0, latest: asOf, last_failure: null, failing_versions: null },
+  };
+  const html = restorationPanel(trend);
+  assert.match(html, /16[.,]67 % \(1 \/ 6\)/);
+  assert.match(html, /50 % \(6 \/ 12\)/);
+  assert.match(html, /tous récupérés/);
+  assert.match(html, /1\.11\.1\+1079/);
+  assert.match(restorationPanel({ ...trend, unresolved: 1 }), /sans réussite depuis leur échec : 1/);
+  assert.match(restorationPanel({ ...trend, recent: null }), /aucune conclusion/);
+  assert.match(restorationPanel({ ...trend, reference: null }), /Petit échantillon/);
+  assert.doesNotMatch(restorationPanel({ ...trend, recent: { ...trend.recent, failing_versions: ['<b>x'] } }), /<b>x/);
+  for (const absent of [null, undefined, {}]) assert.match(restorationPanel(absent), /Source indisponible/);
 }
 const reading = (metric, extra = {}) => ({
   metric,

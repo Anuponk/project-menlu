@@ -820,6 +820,8 @@ identity. The cockpit reads `lumen_admin_guest_journeys_1504` and
 Health of the last version (#1459, #1460, `20261229100000_release_health_1459.sql`, contract
 [OBSERVABILITY_946](OBSERVABILITY_946.md)): bounded aggregates over existing records, no new player
 data. `lumen_ops.app_build()` is the one reader of the version label sent by the clients.
+Restoration episodes (#1550, `20261229160000_restoration_episodes_1550.sql`, same contract): incident
+signature `restoration`, counting players and not events. Read-only on player data, not applied yet.
 
 Emergency pauses (#1458, `20261229090000_module_pauses_1458.sql`, contract
 [MODULE_PAUSES_1458](MODULE_PAUSES_1458.md)). The device keeps `lumenModulePausesV1`, the last known

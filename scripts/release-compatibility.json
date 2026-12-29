@@ -36,6 +36,10 @@
     "20261229150000_virtual_comeback_1548.sql": {
       "older_client": "works",
       "why": "Livré fermé. Un client plus ancien ignore la nouvelle catégorie ; les quatre autres accords ne changent pas."
+    },
+    "20261229160000_restoration_episodes_1550.sql": {
+      "older_client": "works",
+      "why": "Supervision seulement, aucun appel du jeu. L'ancien serveur de courriels ne connaît pas l'alerte « restoration » : publier d'abord."
     }
   }
 }

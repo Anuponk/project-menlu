@@ -81,7 +81,7 @@ La règle P1 compare le p90 des deux versions mesurées les plus récentes sur 1
 
 Depuis le 24/11/2026 (#948), Lumen publiant plusieurs versions par jour avec environ un compte chacune, la comparaison porte sur des **périodes** et non plus sur deux versions isolées : la période récente (`perf_recent_days`, 3 jours) contre le reste des 14 jours conservés, à plateforme, navigateur et réseau identiques, chaque période regroupant toutes ses versions (la plus récente est citée). Le plancher est `perf_min_accounts` comptes distincts de chaque côté (5 par défaut, réglable), le ratio `perf_ratio` et les écarts absolus par mesure restent. Chaque comparaison porte un niveau de confiance : faible sous le plancher (jamais d'alerte, « Échantillon insuffisant »), moyenne au plancher, élevée au double. L'avis P1 cite les deux périodes, les tailles d'échantillon et la confiance. Le taux d'échec d'hydratation suit la même règle de période.
 
-Le moniteur réutilise le cycle #947 et la file #950. Il met en attente au plus dix comparaisons de durée et une comparaison de taux par cycle, avec une clé stable par comparaison et un plafond d’envoi partagé. Les avis de performance suivent les mêmes états de livraison et la même rétention que la file d’activité. Aucun service payant supplémentaire. Le plafond de collecte dépend du nombre de comptes volontaires, avec au plus une ligne par compte et par jour. Avant d’activer `LUMEN_PERFORMANCE_MONITOR_ENABLED=1`, appliquer les migrations dans l’ordre #950, #947, #948 et vérifier la fixture de régression sur la base de recette. La collecte réelle dépend du nombre de comptes volontaires et du support navigateur.
+Le moniteur réutilise le cycle #947 et la file #950. Il met en attente au plus dix comparaisons de durée par cycle, avec une clé stable par comparaison (les échecs de restauration ont leurs propres épisodes depuis #1550, voir plus bas) et un plafond d’envoi partagé. Les avis de performance suivent les mêmes états de livraison et la même rétention que la file d’activité. Aucun service payant supplémentaire. Le plafond de collecte dépend du nombre de comptes volontaires, avec au plus une ligne par compte et par jour. Avant d’activer `LUMEN_PERFORMANCE_MONITOR_ENABLED=1`, appliquer les migrations dans l’ordre #950, #947, #948 et vérifier la fixture de régression sur la base de recette. La collecte réelle dépend du nombre de comptes volontaires et du support navigateur.
 
 
 ## Cockpit de santé et bilan quotidien (#949)
@@ -320,3 +320,47 @@ démarrage n'acceptait que « 1.11.1+921 » et ignorait donc tous les relevés (
 
 **Limite.** Un jeu qui ne démarre pas du tout (#1343) n'envoie rien. Seuls le parcours joueur (#1457) et
 la sonde de disponibilité peuvent le voir.
+
+## Restauration des comptes : épisodes (#1550)
+
+**État : préparé et testé, migration `20261229160000_restoration_episodes_1550.sql` PAS appliquée.**
+Tant qu'elle ne l'est pas, le cockpit affiche « Source indisponible » et l'ancien avis reste en service.
+
+**Ce qui était faux.** Le courriel P1 du 29/12 (07:00 UTC) annonçait 50 % d'échecs jusqu'à `+1082`. Il
+s'agissait de six essais d'**un** compte sur `+1079` les 26 et 27/12, récupéré le 27/12 sur `+1080`. Le
+calcul comptait des relevés et non des joueurs, nommait la version la plus récente de la période et non
+celle qui échouait, ignorait la récupération, et sa clé changeait à chaque publication : la même histoire
+repartait. Le test rejoue ces chiffres : deux avis avant, aucun après.
+
+**Trois questions, trois canaux.**
+
+| Question | Canal | Ouvre | Ferme |
+|---|---|---|---|
+| Un joueur est-il bloqué maintenant ? | « Restauration du compte » (#947) | un compte, 15 min après l'échec | deux observations sans compte bloqué |
+| Plusieurs joueurs échouent-ils depuis peu ? | « Restauration du compte, plusieurs joueurs » | 3 comptes touchés en 24 h, 10 points et `perf_ratio` fois la référence, `perf_min_accounts` comptes de chaque côté | deux observations avec un joueur vu, aucun échec frais, aucun compte récent sans réussite |
+| La dernière version est-elle en cause ? | « Dernière version publiée » (#1460) | inchangé | inchangé |
+
+- Un avis d'ouverture et un de clôture par **épisode**. Nouveaux essais, versions saines et passages
+  répétés n'en ajoutent pas ; seuls de nouveaux échecs après la clôture ouvrent l'épisode suivant.
+- Entre les deux seuils, l'épisode reste en l'état. Sans aucun relevé en 24 h aussi : le silence ne
+  prouve rien. Si des comptes touchés vieillissent sans réussir, la clôture en donne le nombre
+  (« Comptes sans nouvelles »).
+- Une réussite sur une version **plus ancienne** que l'échec ne vaut pas récupération : c'est un autre
+  appareil. Cette règle s'applique aussi à « Restauration du compte » et aux appareils muets.
+- Échecs réseau : comptés dans les relevés, jamais dans les joueurs touchés.
+- Le courriel, le bilan et **Versions & exploitation** donnent les bornes, les relevés et les joueurs
+  séparément, les récupérés, le dernier échec, le dernier relevé et les versions qui ont vraiment
+  échoué. Un petit échantillon est nommé ainsi, sans parler de « confiance ».
+- Les courriels déjà en file sont encore rendus avec l'ancien texte.
+
+**Limites.** `lumen_sync_health` ne porte ni appareil ni session. Deux appareils d'un compte sur la même
+version, ou un second appareil plus à jour, peuvent donc faire passer un blocage pour récupéré. Les
+seuils (3 joueurs, 10 points) reprennent ceux de #1460 et n'ont pas été éprouvés sur un vrai incident.
+
+**Coût.** Une lecture par heure, plus une au bilan et une à l'ouverture de la page : 14 jours au plus
+par l'index `recorded_at`, agrégats seuls. Mesuré en local, voir la PR. Aucune table ni tâche ajoutée.
+
+**Mise en service.** 1. Publier le web, qui apporte le courriel. 2. Appliquer la migration. 3. Lire
+`lumen_ops.restoration_trend()`. **Retour arrière** : rejouer `hydration_error_comparison` et
+`lumen_observe_performance` depuis #1459, puis `silent_accounts` depuis #1516 et
+`lumen_observe_critical_incidents` depuis #1516. La ligne « restoration » peut rester : personne ne l'écrit plus.
