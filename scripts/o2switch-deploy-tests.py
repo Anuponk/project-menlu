@@ -26,6 +26,47 @@ def runs():
                  head_repository={"id": REPOSITORY_ID, "full_name": "Anuponk/project-menlu"}) for i, name in enumerate(sorted(ci.REQUIRED), 1)]
 
 
+rollback_spec = importlib.util.spec_from_file_location("rollback_check", ROOT / "scripts/release-rollback-check.py")
+rollback = importlib.util.module_from_spec(rollback_spec)
+rollback_spec.loader.exec_module(rollback)
+
+
+class RollbackCompatibility(unittest.TestCase):
+    """#1462: history c0 < c1 < ... < c5, newest last."""
+    commits = [str(n) * 40 for n in range(6)]
+    table = {"audited_since": commits[2], "known_breaks": [{"before": commits[1], "issue": 1279, "why": "format"}],
+             "migrations": {"a.sql": {"older_client": "works", "why": "-"}, "b.sql": {"older_client": "breaks", "why": "colonne retirée"}}}
+
+    def check(self, current, target, changed=(), table=None):
+        order = {sha: n for n, sha in enumerate(self.commits)}
+        return rollback.verdict(current, target, table or self.table,
+                                contains=lambda a, b: a in order and b in order and order[a] <= order[b],
+                                changed=lambda *_: None if changed is None else list(changed))[0]
+
+    def test_only_a_proven_target_is_compatible(self):
+        c = self.commits
+        self.assertEqual(self.check(c[5], c[3]), 0)
+        self.assertEqual(self.check(c[5], c[2], ["a.sql"]), 0)
+        self.assertEqual(self.check(c[5], c[5]), 0)
+        self.assertEqual(self.check(c[5], c[3], ["a.sql", "new.sql"]), 3, "an unclassified migration")
+        self.assertEqual(self.check(c[5], c[3], ["b.sql", "new.sql"]), 4, "a breaking one wins")
+        self.assertEqual(self.check(c[5], c[1]), 3, "before the audit")
+        self.assertEqual(self.check(c[5], c[0]), 4, "a known break")
+        self.assertEqual(self.check(c[3], c[5]), 3, "forward is not a rollback")
+        self.assertEqual(self.check(c[5], c[3], None), 3, "unreadable migrations")
+        for unknown in ("", None, "f" * 40, "main"):
+            self.assertNotEqual(self.check(unknown, c[3]), 0)
+            self.assertNotEqual(self.check(c[5], unknown), 0)
+
+    def test_every_recent_migration_says_what_it_does_to_an_older_client(self):
+        table = json.loads((ROOT / "scripts/release-compatibility.json").read_text(encoding="utf-8"))
+        recent = {path.name for path in (ROOT / "supabase/migrations").glob("*.sql") if path.name > "20261227120000_~"}
+        self.assertEqual(recent, set(table["migrations"]), "classify the migration in scripts/release-compatibility.json")
+        for name, entry in table["migrations"].items():
+            self.assertIn(entry["older_client"], ("works", "breaks"), name)
+            self.assertGreater(len(entry["why"]), 20, name)
+
+
 class Gates(unittest.TestCase):
     def test_all_required(self):
         self.assertEqual(ci.check_runs(runs(), SHA)[0], 0)
@@ -486,7 +527,20 @@ fi
         self.assertNotEqual(self.publish(self.old).returncode, 0, "a publication never goes back by itself")
         self.env["TEST_HTTP_SHA"] = self.old
         self.env["TEST_GATE_STATUS"] = "75"
+        # #1462: without the control, or when it proves nothing, the public site does not move.
+        for code in (None, 3, 4):
+            check = self.source / "scripts/release-rollback-check.py"
+            if code:
+                check.write_text("import sys; print('verdict', len(sys.argv)); sys.exit(%d)" % code)
+                (self.source / ".git/info/exclude").write_text("scripts/release-rollback-check.py\n")
+            refused = self.publish(self.old, mode="--rollback")
+            self.assertNotEqual(refused.returncode, 0)
+            self.assertEqual((self.target / ".lumen-release-sha").read_text().strip(), self.sha)
+        self.env["LUMEN_ROLLBACK_ACCEPTED"] = "essai"
+        self.assertEqual(self.publish(self.old, mode="--rollback").returncode, 4, "a known break is never accepted")
+        check.write_text("import sys; sys.exit(3)")
         back = self.publish(self.old, mode="--rollback")
+        self.assertIn("accepted by the operator: essai", back.stdout)
         self.assertEqual(back.returncode, 0, back.stderr + back.stdout)
         self.assertEqual((self.target / ".lumen-release-sha").read_text().strip(), self.old)
         self.assertEqual(json.loads((self.target / "build-info.json").read_text())["sha"], self.old)

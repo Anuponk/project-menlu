@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "audited_since": "6c062a46bd8dd3fe87023d2520ec6f937dfcb62f",
+  "known_breaks": [
+    {
+      "before": "3ba1b98f3f627af89ba0b6714e57ec15077f00cc",
+      "issue": 1279,
+      "why": "Une version plus ancienne ne lit pas les sauvegardes locales compactées : l'appareil paraît neuf, et une victoire non synchronisée d'un très gros profil resterait invisible."
+    }
+  ],
+  "migrations": {
+    "20261229090000_module_pauses_1458.sql": {
+      "older_client": "works",
+      "why": "Ajouts seulement. Un client plus ancien ignore les pauses ; envois et paiements Web restent suspendus côté serveur."
+    },
+    "20261229100000_release_health_1459.sql": {
+      "older_client": "works",
+      "why": "Lectures d'administration et alerte. L'ancien serveur de courriels ne connaît pas l'alerte « release » : garder les scripts du serveur à jour."
+    }
+  }
+}

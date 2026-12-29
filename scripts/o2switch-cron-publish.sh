@@ -70,6 +70,16 @@ fi
 # The GitHub API has an hourly quota (small when anonymous). On a new commit,
 # check CI at most every five minutes; a pending result never authorizes release.
 if [[ "$MODE" == "--rollback" ]]; then
+ # #1462: older clients against the present database and the saves of the devices. A known
+ # break is always refused; an unproven one needs a written decision of the operator.
+ compatible=0
+ python3 "$SOURCE/scripts/release-rollback-check.py" "$(cat "$TARGET/.lumen-release-sha" 2>/dev/null || true)" "$SHA" || compatible=$?
+ if [[ "$compatible" == 3 && -n "${LUMEN_ROLLBACK_ACCEPTED:-}" ]]; then
+  echo "Unproven rollback accepted by the operator: $LUMEN_ROLLBACK_ACCEPTED"
+ elif [[ "$compatible" != 0 ]]; then
+  echo "Rollback refused, public files unchanged. The daily window stays stopped (rm ~/lumen-private/release-stop to resume)." >&2
+  exit "$compatible"
+ fi
  echo "Rollback to $SHA, already verified when it was published"
 elif [[ -n "$REQUESTED_SHA" ]]; then
  # Event-driven deployment: independently verify the exact target, with no
