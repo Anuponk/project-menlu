@@ -221,3 +221,23 @@ test('the actual UI adapter and start guard share readiness without bypassing pr
  assert.equal(context.canonicalQuestAccess(group[0]).status,'ready','a guest never waits for Auth');
  context.authSessionPending=false;
 });
+
+test('a frozen catalogue is read once: same decisions as a scan, without going through it again (#1528)',()=>{
+ let reads=0;
+ const watch=quest=>new Proxy(quest,{get:(target,key)=>{reads++;return target[key]}});
+ const list=canonicalQuestList(),frozen=Object.freeze(list.map(watch)),origin=Object.freeze(list.filter(quest=>quest.legacyIndex!==null));
+ const progress={solved:Object.fromEntries(Array.from({length:45},(_,index)=>[index,1])),canonicalQuestState:{}};
+ const context={packAllowed:true,signedIn:false,originQuests:origin};
+ const sample=list.filter((_,index)=>index%97===0||index<120);
+ catalogueQuestDecision(sample[0],progress,frozen,context);
+ reads=0;
+ const decisions=sample.map(quest=>catalogueQuestDecision(quest,progress,frozen,context));
+ const perDecision=reads/sample.length;
+ assert.ok(perDecision<list.length/4,`${Math.round(perDecision)} fields read per decision over ${list.length} quests`);
+ // An ordinary list is never indexed: it may change between two questions.
+ assert.deepEqual(decisions,sample.map(quest=>catalogueQuestDecision(quest,progress,[...list],{...context,originQuests:[...origin]})));
+ const open=[q('a',null,'p','c',1),q('b',null,'p','c',2)];
+ assert.equal(catalogueQuestDecision(open[1],{},open,{signedIn:false}).status,'prerequisite');
+ open.shift();
+ assert.equal(catalogueQuestDecision(open[0],{},open,{signedIn:false}).status,'ready');
+});

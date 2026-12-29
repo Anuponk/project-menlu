@@ -3393,6 +3393,31 @@ A physical phone is still required for a killed app and a real network loss.
 With `--client <commit>`, the first device runs the real code of that former version until it
 updates in the middle of a run (#1466): [CLIENT_COMPATIBILITY_1466](CLIENT_COMPATIBILITY_1466.md).
 
+**Ninety days in half a minute (#1527)**: `PGPASSWORD=… node scripts/long-play-simulation.mjs`, by
+hand, against a disposable local PostgreSQL already loaded like the job `ledger-sql`. It works in its
+own copy of the database, dropped at the end, and refuses any other host. The clock of the browser code
+and the one of PostgreSQL (`now()`, `clock_timestamp()`) are both simulated, from 18/01 to 18/04/2027.
+
+Four fictitious players: one every day on two devices, a guest who creates an account, a buyer whose
+payment notices arrive twice and who is refunded, one who plays offline and returns days later. They
+cross midnight, thirteen weeks, the change to summer time, the daily challenge, replays, outages, full
+storage and abrupt stops. After every return to the network: queues empty, one receipt per victory and
+per hint, no quest, badge, XP or purchase lost, scores equal to the best accepted run and never worse,
+the challenge kept on the day it started, both devices reading one profile, closed weeks unchanged.
+
+A failure prints the day, the player, its last twelve steps and the command that replays it
+(`--seed`, `--days`, `--only`). `--sabotage receipt|progress|score|purchase|daily|queue` injects a
+divergence and must fail. The CI runs `--smoke` (16 days around the change of hour) and one sabotage.
+
+Limits: requests reach SQL one after another; IndexedDB, screens, push notifications and a real phone
+are not exercised; the guest's sign-in through Google or email stays in `guest-signup-matrix-tests`; an
+offline spend refused for lack of stardust stays queued for review, by decision of 4/11/2026, and is
+not drawn.
+
+**Modest phones (#1528)**: `scripts/mobile-performance.mjs`, by hand, throttled Chrome, one checkout
+against another: [PERFORMANCE_1528](PERFORMANCE_1528.md). **Costs (#1529)**: `scripts/cost-model.mjs`,
+checked by `cost-model-tests.mjs`: [COST_MODEL_1529](COST_MODEL_1529.md).
+
 **Load (#1468)**: `scripts/load-test.mjs`, by hand, on a disposable local database only:
 [LOAD_TEST_1468](LOAD_TEST_1468.md).
 

@@ -6,17 +6,38 @@ export function questCompleted(quest,progress={}){
  return quest.legacyIndex!==null?!!progress.solved?.[quest.legacyIndex]:!!progress.canonicalQuestState?.[quest.id]?.solved;
 }
 
+// #1528: Mon ciel asks one decision per quest it draws, over catalogues of ten thousand quests and
+// every past revision. A frozen catalogue is read once: quest by identity, quests by Adventure, in
+// the same order. Any other list (a filtered one, a test's) is scanned as before.
+const NONE=Object.freeze([]),indexes=new WeakMap();
+function indexOf(quests){
+ let index=indexes.get(quests);
+ if(!index){
+  // Frozen once, frozen for good: asked only at the first reading.
+  if(!Object.isFrozen(quests))return null;
+  index={byId:new Map(),byPack:new Map()};
+  for(const quest of quests){
+   if(!index.byId.has(quest.id))index.byId.set(quest.id,quest);
+   const pack=index.byPack.get(quest.packId);
+   if(pack)pack.push(quest);else index.byPack.set(quest.packId,[quest]);
+  }
+  indexes.set(quests,index);
+ }
+ return index;
+}
+function questOf(quests,id){const index=indexOf(quests);return index?index.byId.get(id):quests.find(q=>q.id===id)}
+function packOf(quests,packId){const index=indexOf(quests);return index?index.byPack.get(packId)??NONE:quests.filter(q=>q.packId===packId)}
+
 export function constellationCatchupAvailable(quest,progress={},quests,origin=quests.filter(q=>q.legacyIndex!==null)){
  if(!quest||quest.legacyIndex!==null)return false;
- const adventure=quests.filter(q=>q.packId===quest.packId);
- const group=adventure.filter(q=>q.constellationId===quest.constellationId);
+ const group=packOf(quests,quest.packId).filter(q=>q.constellationId===quest.constellationId);
  if(!group.some(q=>q.id===quest.id))return false;
- const historical=origin.filter(q=>q.packId===quest.packId&&q.constellationId===quest.constellationId);
- const adventureHistory=origin.filter(q=>q.packId===quest.packId);
+ const adventureHistory=packOf(origin,quest.packId);
+ const historical=adventureHistory.filter(q=>q.constellationId===quest.constellationId);
  // An entirely new constellation has no local legacy evidence. A completed
  // historical adventure supplies that evidence; merely starting it does not.
  // Canonical completions also preserve a constellation already being played.
- const originFrontier=origin.find(q=>q.packId===quest.packId&&!questCompleted(q,progress));
+ const originFrontier=adventureHistory.find(q=>!questCompleted(q,progress));
  const acquired=historical.some(q=>questCompleted(q,progress))||
   (originFrontier?.packId===quest.packId&&originFrontier?.constellationId===quest.constellationId)||
   (adventureHistory.length>0&&adventureHistory.every(q=>questCompleted(q,progress)))||
@@ -33,7 +54,7 @@ export function offlineVerifiedAccess(context={}){
  return context.offline===true&&context.signedIn===true&&context.verifiedSession===true;
 }
 export function catalogueQuestDecision(quest,progress={},quests=[],context={}){
- if(!quest||!quests.some(q=>q.id===quest.id))return {status:'missing-content'};
+ if(!quest||!questOf(quests,quest.id))return {status:'missing-content'};
  if(context.packAllowed===false)return {status:context.entitlementsState==='loading'?'entitlements-loading':context.entitlementsState==='error'?'entitlements-unavailable':'pack-locked'};
  // Only a current expected-account completion proof can isolate a replay from
  // a wallet-only hold. Pack ownership and real completion remain mandatory.
@@ -50,22 +71,22 @@ export function catalogueQuestDecision(quest,progress={},quests=[],context={}){
  if(quest.ordinal>QUEST_MILESTONES.discovery&&!offlineVerifiedAccess(context)&&
   (context.signedIn!==false&&context.cloudReady===false||context.signedIn===false&&context.accountPending===true))return {status:'sync-required'};
  // Ownership opens an Adventure independently; only its own sequence gates play.
- const first=quests.find(q=>q.packId===quest.packId&&!questCompleted(q,progress));
+ const adventure=packOf(quests,quest.packId),first=adventure.find(q=>!questCompleted(q,progress));
  if(first?.id===quest.id)return {status:'ready',reason:'sequential'};
  const origin=context.originQuests??quests.filter(q=>q.legacyIndex!==null);
- const frontier=origin.find(q=>q.packId===quest.packId&&!questCompleted(q,progress));
+ const frontier=packOf(origin,quest.packId).find(q=>!questCompleted(q,progress));
  if(frontier?.id===quest.id)return {status:'ready',reason:'preserved-frontier'};
- const original=origin.find(q=>q.id===quest.id);
- if(original&&origin.some(q=>q.packId===original.packId&&q.ordinal>original.ordinal&&questCompleted(q,progress)))return {status:'ready',reason:'preserved-access'};
+ const original=questOf(origin,quest.id);
+ if(original&&packOf(origin,original.packId).some(q=>q.ordinal>original.ordinal&&questCompleted(q,progress)))return {status:'ready',reason:'preserved-access'};
  // Preserve an unfinished frontier acquired in ANY intermediate publication,
  // not just the campaign's origin. Each old view is evaluated directly against
  // the same completion evidence; no recursive migration or player write.
  for(const past of context.pastCatalogues??[]){
-  const previous=past.find(q=>q.id===quest.id);
+  const previous=questOf(past,quest.id);
   if(previous&&catalogueQuestDecision(previous,progress,past,{...context,pastCatalogues:[]}).status==='ready')return {status:'ready',reason:'preserved-access'};
  }
  if(!original&&constellationCatchupAvailable(quest,progress,quests,origin))return {status:'ready',reason:'historical-access'};
- const preceding=quests.filter(q=>q.packId===quest.packId&&q.constellationId===quest.constellationId&&q.ordinal<quest.ordinal);
+ const preceding=adventure.filter(q=>q.constellationId===quest.constellationId&&q.ordinal<quest.ordinal);
  const prerequisite=preceding.find(q=>!questCompleted(q,progress))??first;
  return {status:'prerequisite',questId:prerequisite?.id??null};
 }
