@@ -3418,6 +3418,11 @@ not drawn.
 against another: [PERFORMANCE_1528](PERFORMANCE_1528.md). **Costs (#1529)**: `scripts/cost-model.mjs`,
 checked by `cost-model-tests.mjs`: [COST_MODEL_1529](COST_MODEL_1529.md).
 
+**Languages being prepared (#1530)**: `i18n-prepared-tests.mjs` (Node gate: German, Italian and
+Brazilian Portuguese catalogues, plurals, variables, fallback, never published) and
+`prepared-languages-browser-tests.mjs` (browser gate: 320 and 360 px, compared with FR/EN/ES):
+[LANGUAGES_1530](LANGUAGES_1530.md).
+
 **Load (#1468)**: `scripts/load-test.mjs`, by hand, on a disposable local database only:
 [LOAD_TEST_1468](LOAD_TEST_1468.md).
 

@@ -1959,4 +1959,17 @@ export default Object.freeze({
   "invite.dailyCopy": "Crie sua conta gratuita para participar dos desafios do dia e aparecer no ranking.",
   "invite.nickname": "Quer escolher seu apelido? Crie sua conta gratuita.",
   "invite.skyBanner": "Seu progresso fica neste aparelho. Uma conta gratuita o protege.",
+  // constellations (libellés des fiches ; noms et récits restent en anglais)
+  "fact.close": "Fechar",
+  "fact.origin": "De onde vem o nome?",
+  "fact.anecdote": "Você sabia?",
+  "fact.inSky": "No céu",
+  "fact.area": "Área aparente",
+  "fact.rank": "Posição por área",
+  "fact.note": "Uma constelação é uma região do céu vista da Terra. As estrelas dela podem estar a distâncias muito diferentes.",
+  "fact.pick": "Explorar as constelações",
+  "fact.discover": "Descobrir {name}",
+  "fact.rankValue": "{rank} de {total}",
+  "fact.areaValue": "{area} graus quadrados",
+  "fact.ordinal": {"other": "{count}ª"},
 });

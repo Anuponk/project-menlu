@@ -1959,4 +1959,17 @@ export default Object.freeze({
   "invite.dailyCopy": "Erstelle dein kostenloses Konto, um an den Tages-Challenges teilzunehmen und in der Rangliste zu erscheinen.",
   "invite.nickname": "Möchtest du deinen Spitznamen wählen? Erstelle dein kostenloses Konto.",
   "invite.skyBanner": "Dein Fortschritt bleibt auf diesem Gerät. Ein kostenloses Konto sichert ihn.",
+  // constellations (libellés des fiches ; noms et récits restent en anglais)
+  "fact.close": "Schließen",
+  "fact.origin": "Woher kommt der Name?",
+  "fact.anecdote": "Schon gewusst?",
+  "fact.inSky": "Am Himmel",
+  "fact.area": "Scheinbare Fläche",
+  "fact.rank": "Rang nach Fläche",
+  "fact.note": "Ein Sternbild ist eine Himmelsregion, wie man sie von der Erde aus sieht. Seine Sterne können ganz unterschiedlich weit entfernt sein.",
+  "fact.pick": "Sternbilder erkunden",
+  "fact.discover": "{name} entdecken",
+  "fact.rankValue": "{rank} von {total}",
+  "fact.areaValue": "{area} Quadratgrad",
+  "fact.ordinal": {"other": "{count}."},
 });

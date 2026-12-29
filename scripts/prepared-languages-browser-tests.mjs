@@ -33,7 +33,9 @@ const MEASURE = `(()=>{
     for(let parent=node;parent&&parent!==document.body;parent=parent.parentElement)if(/auto|scroll/.test(getComputedStyle(parent).overflowX)&&parent.scrollWidth>parent.clientWidth+1)scroller=true;
     if(!scroller&&(text.right>width+1||text.left<-1))found.push(name(node)+' hors écran');
     else if(style.display!=='inline'&&node.scrollWidth>node.clientWidth+1&&style.textOverflow!=='ellipsis')found.push(name(node)+' déborde');
-    else if(node.closest('button')&&style.textOverflow==='ellipsis'&&node.scrollWidth>node.clientWidth+1)found.push(name(node)+' tronqué');
+    // A button cut by « … » loses its meaning, whichever box inside it does the cutting.
+    const button=node.closest('button');
+    for(let box=node;button&&box&&button.contains(box);box=box.parentElement)if(getComputedStyle(box).textOverflow==='ellipsis'&&box.scrollWidth>box.clientWidth+1){found.push(name(node)+' tronqué');break}
   }
   return [...new Set(found)];
 })()`;

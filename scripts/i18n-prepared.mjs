@@ -3,6 +3,7 @@
 // sur l'anglais : il est seulement listé, mais il interdit de publier la langue.
 //   node scripts/i18n-prepared.mjs                 rapport ; code 1 si erreur
 //   node scripts/i18n-prepared.mjs --complete de   code 1 si « de » n'est pas publiable
+//   node scripts/i18n-prepared.mjs --sheet de      feuille de relecture (clé, anglais, traduction)
 //   node scripts/i18n-prepared.mjs --review CLÉ…   enregistre des textes retraduits
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -12,7 +13,9 @@ import { PREPARED } from '../recette/langues/index.js';
 
 const reviewPath = 'scripts/i18n-prepared-review.json';
 // Internal screens and long editorial texts stay in English until a separate decision.
-export const EXCLUDED_DOMAINS = ['admin.js', 'admin-activity.js', 'constellations.js', 'logic-landing.js'];
+export const EXCLUDED_DOMAINS = ['admin.js', 'admin-activity.js', 'logic-landing.js'];
+// Names and stories of the 88 constellations, and their public directory page.
+const EXCLUDED_KEYS = /^(constellation\.|fact\.directory)/;
 
 const digest = (value) => createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 12);
 const names = (text) => [...new Set(text.match(/\{\w+\}/g))].sort().join(',');
@@ -32,7 +35,7 @@ export async function expectedMessages() {
   const expected = {};
   for (const file of readdirSync('src/ui/locales/en').filter((name) => !EXCLUDED_DOMAINS.includes(name)))
     Object.assign(expected, (await import('../src/ui/locales/en/' + file)).default);
-  return expected;
+  return Object.fromEntries(Object.entries(expected).filter(([key]) => !EXCLUDED_KEYS.test(key)));
 }
 
 export function preparedReport(code, messages, expected, reviewed) {
@@ -73,8 +76,13 @@ async function main([command, ...args]) {
     writeFileSync(reviewPath, JSON.stringify(Object.fromEntries(kept), null, 1) + '\n');
     return;
   }
+  if (command === '--sheet' && PREPARED[args[0]]) {
+    const cell = (value) => (typeof value === 'string' ? value : JSON.stringify(value)).replace(/\s*\n\s*/g, ' ⏎ ');
+    for (const [key, source] of Object.entries(expected)) console.log([key, cell(source), cell(PREPARED[args[0]].messages[key] ?? '')].join('\t'));
+    return;
+  }
   const wanted = command === '--complete' ? args : [];
-  if ((command && command !== '--complete') || wanted.some((code) => !PREPARED[code])) throw Error('Usage : i18n-prepared.mjs [--complete CODE… | --review CLÉ…]');
+  if ((command && command !== '--complete') || wanted.some((code) => !PREPARED[code])) throw Error('Usage : i18n-prepared.mjs [--complete CODE… | --sheet CODE | --review CLÉ…]');
   const reviewed = readReview();
   for (const [code, { messages }] of Object.entries(PREPARED)) {
     const report = preparedReport(code, messages, expected, reviewed);
