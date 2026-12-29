@@ -86,10 +86,11 @@ try{
     const cta=[...document.querySelectorAll('[data-lumen-platform]')].filter(e=>!e.hidden&&e.getClientRects().length);
     return {mark,guardian,undo,hint,stableLayout:layout.every(Boolean),solved:document.querySelector('.real-quest').dataset.solved,
      count:document.querySelector('.count').textContent,channels:cta.map(e=>e.dataset.lumenPlatform),
+     store:document.querySelector('[data-lumen-desktop]').getClientRects().length>0,
      aboveFold:cta[0].getBoundingClientRect().bottom<=innerHeight,
      unchanged:storage===JSON.stringify([Object.keys(localStorage),Object.keys(sessionStorage)])}
   })()`);
-  assert.deepEqual(checks,{mark:true,guardian:true,undo:true,hint:true,stableLayout:true,solved:'true',count:'5 / 5',channels:[destination],aboveFold:true,unchanged:true},label);
+  assert.deepEqual(checks,{mark:true,guardian:true,undo:true,hint:true,stableLayout:true,solved:'true',count:'5 / 5',channels:[destination],store:label==='desktop',aboveFold:true,unchanged:true},label);
  }
  await send('Emulation.setUserAgentOverride',{userAgent:originalUA});
  // #1526: the same board on the English and Spanish pages: hints in their language, keyboard, touch, narrow screens.

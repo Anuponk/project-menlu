@@ -164,6 +164,10 @@ client ignore le refus. Les liens déjà partagés demandent de garder le dossie
 
 ## 7. Pages jouables par langue (#1526)
 
+Sur ordinateur, un lien texte « Aussi sur Android, dans Google Play » suit le bouton web (décision du
+29/12/2026, reprise de la PR #1399). Il reste caché sur Android, qui a déjà le badge, et sur iPhone et
+iPad, où l'app n'existe pas.
+
 | Page | Intention visée | Indexation |
 | --- | --- | --- |
 | `/jeu-de-logique/` | « jeu de logique gratuit », proche de Queens et du sudoku | oui |
