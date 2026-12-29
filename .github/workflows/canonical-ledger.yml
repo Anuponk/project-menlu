@@ -1375,6 +1375,10 @@ jobs:
             -f scripts/fixtures/revised-quest-acquisitions.sql \
             -f scripts/fixtures/guest-signup-handoff-876.sql
           node scripts/guest-signup-matrix-tests.mjs
+      - name: Verify combined outages on two devices against a witness account (#1465, real client, real SQL)
+        env:
+          PGPASSWORD: isolated-test-only
+        run: node scripts/outage-matrix-tests.mjs
       - name: Verify emergency pauses per module, their trace and their refusals (#1458)
         env:
           PGPASSWORD: isolated-test-only

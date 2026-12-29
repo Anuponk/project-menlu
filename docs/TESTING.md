@@ -3371,6 +3371,21 @@ offer. Podium cards (#1509): `node scripts/social-notifications-tests.mjs` and
 
 `scripts/fixtures/guest-first-profile-quest-runs.sql` (job `ledger-sql`) covers the first profile of a guest who already solved canonical quests (from quest 7): kept as saved from the same browser and from the email handoff, no receipt/reward/ranking, existing profile unchanged, guard still active, unknown/reset/other-revision quests refused.
 
+**Combined outages on two devices (#1465)** (`node scripts/outage-matrix-tests.mjs`, job
+`ledger-sql`, after the guest battery): the real commands and durable queues, on two sessions
+of one account, against the real SQL. Each run is drawn from a fixed seed: request lost before
+or after the write, request landing late and out of order (the 30 s case), expired session,
+saturated server, full storage, abrupt stop between the local record and the sending, return
+days later, game updated with victories queued, stale save. Once the network is back, nothing
+waits on either device, there is one receipt per victory and per hint, and the profile, the
+rankings and the purchase are those of a witness account which received the same commands
+once, in the same order. A failure prints its seed and its steps; replay it with
+`--seed n --runs 1`, or widen with `--runs 400`.
+Limits: time is simulated, requests reach SQL one after another (real concurrency stays in the
+`*-concurrency.py` suites), IndexedDB is absent (the harder case), the screens are covered by
+`offline-network` and `victory-pending`, and legacy quests by `legacy-command-client-tests`.
+A physical phone is still required for a killed app and a real network loss.
+
 **Guest to account battery** (`node scripts/guest-signup-matrix-tests.mjs`, end of the
 `ledger-sql` job): the real hydration code of `game-screen.js` against the real SQL. Guests are
 produced by the game's own victory rules (around quest 7, every style of run, historical,
