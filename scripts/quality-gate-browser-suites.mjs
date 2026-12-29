@@ -267,7 +267,8 @@ export const browserSuites=[
     "port": 9300
   },
   {"script":"sky-navigation-390-browser-tests.mjs","output":"ci-sky-navigation-390.json","port":9302,"shard":2},
-  {"script":"sky-navigation-1440-browser-tests.mjs","output":"ci-sky-navigation-1440.json","port":9303,"shard":3}
+  {"script":"sky-navigation-1440-browser-tests.mjs","output":"ci-sky-navigation-1440.json","port":9303,"shard":3},
+  {"script":"prepared-languages-browser-tests.mjs","output":"ci-prepared-languages.json","port":9304}
 ];
 
 // #744: a presentation-page-only pull request (scripts/ci-scope.mjs) runs only the page

@@ -30,6 +30,9 @@ const profile = {
   challenges: {},
 };
 const BASE = process.env.LUMEN_TEST_URL || 'http://127.0.0.1:8000/';
+// #1530, by hand: LUMEN_JOURNEY_LOCALE=de|it|pt runs the same journeys in a language being
+// prepared (local test server) and lists every text still read in English, then stops.
+const PREPARED = process.env.LUMEN_JOURNEY_LOCALE;
 // Words that legitimately read the same in French and Spanish here.
 const ALLOW =
   /^(?:LUMEN|Lumen|Ana945|Moi945|VS|QA|XP|OK|Orion|Canal|disponible|Stellarium|Google Play|Google|Hipparcos.*|CC BY-SA.*|LUMEN · v[\w.-]+|😵 Frustrante)$/;
@@ -90,6 +93,7 @@ async function open({ locale, signedIn, width, accountMode, freshMode, query = '
   });
   const url = new URL(BASE);
   url.search = query;
+  if (PREPARED) url.searchParams.set('langues', 'recette');
   await navigateAndWait({ send, evaluate }, 'Page.navigate', { url: String(url) });
   await send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
   await sleep(700);
@@ -183,6 +187,23 @@ try {
   await send('Runtime.enable');
   await send('Network.enable');
   await send('Network.setBlockedURLs', { urls: ['*supabase*'] });
+  if (PREPARED) {
+    const en = await journeys('en', 360),
+      own = await journeys(PREPARED, 360);
+    const english = Object.entries(own.seen).flatMap(([step, texts]) =>
+      texts
+        .filter((text) => en.seen[step]?.includes(text) && /\p{L}{3,}/u.test(text))
+        .map((text) => text + ' · ' + step),
+    );
+    console.log(
+      JSON.stringify(
+        { locale: PREPARED, english, missing: [...new Set(own.missing)], errors },
+        null,
+        1,
+      ),
+    );
+    process.exit(0);
+  }
   for (const width of [360, 1440]) {
     const fr = await journeys('fr', width),
       es = await journeys('es', width);

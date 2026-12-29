@@ -1,13 +1,21 @@
 import {startGameScreen} from "./ui/game-screen.js";
-import {browserLocalePreference} from "./ui/i18n.js";
+import {browserLocalePreference,preparedLanguagesRequested} from "./ui/i18n.js";
 
 let storage, tabStorage;
 try { storage=window.localStorage; } catch { /* The current session can still use the selector. */ }
 try { tabStorage=window.sessionStorage; } catch { /* The launch hint still works. */ }
 // #1343: the opening hold knows that the shell begins, then that it started.
 window.lumenBoot?.begin();
-startGameScreen({
- localePreference:browserLocalePreference({storage,navigator,location,sessionStorage:tabStorage}),
- previewDay:window.lumenSeasonalPreview,
-});
-window.lumenBoot?.started();
+function start(){
+ startGameScreen({
+  localePreference:browserLocalePreference({storage,navigator,location,sessionStorage:tabStorage}),
+  previewDay:window.lumenSeasonalPreview,
+ });
+ window.lumenBoot?.started();
+}
+// #1530: the languages being prepared exist on a local test server only (?langues=recette).
+// Everywhere else the game starts at once, without this module.
+if(preparedLanguagesRequested({location,sessionStorage:tabStorage}))
+ // Template literal on purpose: sw.js follows quoted imports, and this file is never published.
+ import(`../recette/langues/index.js`).then(module=>module.installPreparedLocales()).catch(()=>{}).then(start);
+else start();
