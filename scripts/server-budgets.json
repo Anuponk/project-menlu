@@ -1,0 +1,62 @@
+{
+  "démarrage, profil complet · médian": {
+    "blocks": 98,
+    "answer": 21036,
+    "calls": 1
+  },
+  "démarrage, appareil à jour · médian": {
+    "blocks": 152,
+    "answer": 100,
+    "calls": 1
+  },
+  "fin de quête · médian": {
+    "blocks": 537,
+    "answer": 1743,
+    "calls": 1
+  },
+  "sauvegarde des réglages · médian": {
+    "blocks": 309,
+    "answer": 43,
+    "calls": 1
+  },
+  "score classé · médian": {
+    "blocks": 1338,
+    "answer": 93,
+    "calls": 2
+  },
+  "tableau d’une quête · médian": {
+    "blocks": 155,
+    "answer": 728,
+    "calls": 1
+  },
+  "démarrage, profil complet · volumineux": {
+    "blocks": 118,
+    "answer": 231428,
+    "calls": 1
+  },
+  "démarrage, appareil à jour · volumineux": {
+    "blocks": 170,
+    "answer": 100,
+    "calls": 1
+  },
+  "fin de quête · volumineux": {
+    "blocks": 2963,
+    "answer": 1959,
+    "calls": 1
+  },
+  "sauvegarde des réglages · volumineux": {
+    "blocks": 2506,
+    "answer": 43,
+    "calls": 1
+  },
+  "score classé · volumineux": {
+    "blocks": 684,
+    "answer": 93,
+    "calls": 2
+  },
+  "tableau d’une quête · volumineux": {
+    "blocks": 124,
+    "answer": 728,
+    "calls": 1
+  }
+}
