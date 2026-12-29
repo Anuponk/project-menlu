@@ -85,6 +85,10 @@ create or replace function public.lumen_stripe_checkout_begin(p_user uuid,p_prod
 returns jsonb language plpgsql security definer set search_path='' as $$
 begin
  if lumen_commands.module_paused('purchases') then return jsonb_build_object('result','not_eligible');end if;
+ -- Unchanged from #1030: an account already Premium never pays a second time.
+ if p_product='lumen-premium' and exists(select 1 from lumen_commands.store_products s where s.product_id=p_product and s.active)
+  and lumen_commands.is_premium(p_user) then
+  return jsonb_build_object('result','already_owned');end if;
  return lumen_commands.stripe_checkout_begin(p_user,p_product,p_waiver_at,p_livemode);
 end $$;
 revoke all on function public.lumen_stripe_checkout_begin(uuid,text,timestamptz,boolean) from public,anon,authenticated;

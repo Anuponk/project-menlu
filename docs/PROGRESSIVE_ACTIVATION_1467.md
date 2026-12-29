@@ -1,8 +1,8 @@
 # Activer une fonction à risque par étapes (#1467)
 
-**État : la migration `20261229110000_progressive_activation_1467.sql` n'est pas appliquée en
-production, et aucune fonction du jeu ne l'utilise encore.** Les réglages existants
-(`feature_flags`, pauses d'urgence de #1458) ne changent pas.
+**État : migration `20261229110000_progressive_activation_1467.sql` appliquée en production le
+29/12/2026. Aucune fonction du jeu ne l'utilise encore.** Les réglages existants (`feature_flags`, pauses
+d'urgence de #1458) ne changent pas.
 
 | Étape | Qui voit la fonction | Pour passer à la suivante |
 |---|---|---|

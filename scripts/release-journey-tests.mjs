@@ -87,7 +87,25 @@ try {
   assert.deepEqual([filtered.code, filtered.report.result], [0, 'unreadable']);
   assert.match(filtered.out, /::warning title=Parcours joueur non vérifié/);
 
-  const result = { ok: true, healthyMs: Object.values(healthy.report.steps).reduce((sum, value) => sum + (Number(value) || 0), 0), simulated: ['boot', 'save', 'sha', 'hosting-filter'] };
+  // The filter wakes up at the reload only (29/12/2026): the played version is not blamed.
+  let pages = 0;
+  override = (name) => {
+    if (name === 'index.html') pages++;
+    return pages > 1 && /^src\/ui\//.test(name) ? { status: 429, body: '<html>filter</html>', type: 'text/html' } : null;
+  };
+  const late = await run(short);
+  assert.deepEqual([late.code, late.report.result, late.report.failed], [0, 'unreadable', 'rechargement'], late.out);
+  assert.match(late.out, /refusé\(s\) par le filtre de l’hébergeur/);
+  // A file really missing after the reload stays a broken version.
+  pages = 0;
+  override = (name) => {
+    if (name === 'index.html') pages++;
+    return pages > 1 && name === 'src/ui/game-screen.js' ? { status: 500, body: 'broken', type: 'text/plain' } : null;
+  };
+  const missing = await run(short);
+  assert.deepEqual([missing.code, missing.report.result, missing.report.failed], [1, 'broken', 'rechargement'], missing.out);
+
+  const result = { ok: true, healthyMs: Object.values(healthy.report.steps).reduce((sum, value) => sum + (Number(value) || 0), 0), simulated: ['boot', 'save', 'sha', 'hosting-filter', 'hosting-filter-at-reload', 'missing-after-reload'] };
   if (process.argv[2]) fs.writeFileSync(process.argv[2], JSON.stringify(result, null, 2));
   console.log(JSON.stringify(result));
 } finally {

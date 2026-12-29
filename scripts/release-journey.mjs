@@ -127,6 +127,9 @@ async function play(report, step) {
     } else if (method === 'Network.responseReceived' && params.response.status >= 400 && report.httpErrors.length < 10) {
       report.httpErrors.push(params.response.status + ' ' + new URL(params.response.url).pathname);
     }
+    // The filter also refuses a page in the middle of the game: hundreds of files in a few
+    // seconds from one machine look like a robot (29/12/2026, HTTP 429 at the reload).
+    if (method === 'Network.responseReceived' && refusedByHost(params.response.status, params.response.mimeType)) report.hostRefusals++;
   };
   const evaluate = async (expression) => {
     const answer = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
@@ -196,7 +199,8 @@ async function play(report, step) {
     await step('sauvegarde', () => until(saved, 'la victoire n’est pas enregistrée sur l’appareil'));
     await step('rechargement', async () => {
       await evaluate('window.lumenJourneyOld=true');
-      await send('Page.reload', { ignoreCache: true });
+      // Like a player: the browser keeps its cache and asks again only what it must.
+      await send('Page.reload');
       await until('!window.lumenJourneyOld&&' + started, 'le jeu ne redémarre pas après rechargement');
       if (!(await evaluate(saved))) throw Error('la victoire a disparu après rechargement');
     });
@@ -222,10 +226,11 @@ async function readRanking() {
 }
 
 export async function journey() {
-  const report = { site: SITE.origin, sha: null, expected: EXPECTED || null, result: 'played', failed: null, reason: null, steps: {}, refused: 0, pageErrors: [], httpErrors: [], at: new Date().toISOString() };
+  const report = { site: SITE.origin, sha: null, expected: EXPECTED || null, result: 'played', failed: null, reason: null, steps: {}, refused: 0, hostRefusals: 0, pageErrors: [], httpErrors: [], at: new Date().toISOString() };
   const step = async (name, run) => {
     const begin = Date.now();
     report.failed = name;
+    report.hostRefusals = 0;
     await run();
     report.steps[name] = Date.now() - begin;
     report.failed = null;
@@ -239,8 +244,8 @@ export async function journey() {
     if (process.env.LUMEN_JOURNEY_SERVICE === '1') await step('classement', readRanking);
     else report.steps.classement = 'non testé';
   } catch (error) {
-    report.result = error instanceof Unreadable ? 'unreadable' : 'broken';
-    report.reason = error.message;
+    report.result = error instanceof Unreadable || report.hostRefusals ? 'unreadable' : 'broken';
+    report.reason = error.message + (report.hostRefusals ? ` ; ${report.hostRefusals} fichier(s) refusé(s) par le filtre de l’hébergeur` : '');
   }
   return report;
 }

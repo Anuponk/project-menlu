@@ -1,0 +1,30 @@
+{
+  "reason": "Fonctions hors de la base du job ledger-sql : cockpit et alertes (job health-cockpit), et fonctions d’octobre sans fichier dans le dépôt. Vérifiées contre les signatures de production le 29/12/2026.",
+  "functions": [
+    "lumen_account_erased",
+    "lumen_admin_ack_critical_incident",
+    "lumen_admin_cockpit_capacity",
+    "lumen_admin_cockpit_explore",
+    "lumen_admin_cockpit_favorites",
+    "lumen_admin_cockpit_gameplay",
+    "lumen_admin_cockpit_health",
+    "lumen_admin_cockpit_overview",
+    "lumen_admin_cockpit_players",
+    "lumen_admin_cockpit_premium",
+    "lumen_admin_cockpit_refresh_capacity",
+    "lumen_admin_cockpit_releases",
+    "lumen_admin_cockpit_shop_funnel",
+    "lumen_admin_critical_incidents",
+    "lumen_admin_health_snapshot",
+    "lumen_admin_player_sessions",
+    "lumen_admin_release_health",
+    "lumen_can_use_play_review",
+    "lumen_get_entitlements",
+    "lumen_get_profile",
+    "lumen_get_progress",
+    "lumen_group_ranking_friends",
+    "lumen_rate_difficulty",
+    "lumen_record_performance_sample",
+    "lumen_register_user"
+  ]
+}

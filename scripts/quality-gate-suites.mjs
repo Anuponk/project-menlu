@@ -237,6 +237,7 @@ export const nodeSuites=[
  "architecture-tests.mjs",
  "types-tests.mjs",
  "flaky-tests-tests.mjs",
+ "rpc-contracts-tests.mjs",
  "responsive-architecture-tests.mjs",
  "locked-quest-icon-tests.mjs",
  "canonical-constellation-catchup-tests.mjs",

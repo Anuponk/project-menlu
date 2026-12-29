@@ -752,7 +752,7 @@ guest that withdrew without a merge keeps its choice, and a failed check never b
 the attempt (asked again next time). `guest-ranking-tests.mjs` covers the three cases.
 
 Step-by-step activation (#1467), migration `20261229110000_progressive_activation_1467.sql`, additive,
-not applied in production and used by no function yet: [PROGRESSIVE_ACTIVATION_1467](PROGRESSIVE_ACTIVATION_1467.md).
+applied on 2026-12-29 and used by no function yet: [PROGRESSIVE_ACTIVATION_1467](PROGRESSIVE_ACTIVATION_1467.md).
 
 Types of the critical data (#1470). `types/lumen.d.ts` describes the profile, the facts of a run,
 the receipts, the Supabase answers, the commercial state and the grids; `npm run types:check` compares

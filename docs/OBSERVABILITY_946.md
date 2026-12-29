@@ -296,8 +296,9 @@ The desktop cockpit reads the existing health, incident, release and business so
 
 ## Santé de la dernière version et alerte (#1459, #1460)
 
-**État : la migration `20261229100000_release_health_1459.sql` n'est pas appliquée en production.** À
-appliquer après la publication du site, pour que le serveur de courriels connaisse la nouvelle alerte.
+**État : migration `20261229100000_release_health_1459.sql` appliquée en production le 29/12/2026**,
+après la publication de 05h05 qui apporte le courriel correspondant. Relevé du jour : 235 versions lues
+sur 235 (aucune auparavant).
 
 Le cockpit, **Versions & exploitation**, compare la dernière version observée à celles d'avant :
 joueurs exposés, démarrages, échecs, joueurs bloqués hors réseau, victoires confirmées, P95 des appels

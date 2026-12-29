@@ -1389,6 +1389,12 @@ jobs:
         env:
           PGPASSWORD: isolated-test-only
         run: node scripts/progress-consistency-tests.mjs
+      - name: Verify the server budgets and that a slowdown is seen (#1472)
+        env:
+          PGPASSWORD: isolated-test-only
+        run: |
+          node scripts/server-budgets.mjs
+          node scripts/server-budgets.mjs --degrade
       - name: Verify emergency pauses per module, their trace and their refusals (#1458)
         env:
           PGPASSWORD: isolated-test-only
@@ -1408,3 +1414,10 @@ jobs:
             -f supabase/migrations/20261229110000_progressive_activation_1467.sql \
             -f supabase/migrations/20261229110000_progressive_activation_1467.sql \
             -f scripts/fixtures/progressive-activation-1467.sql
+      - name: Verify that every call of the game has its function (#1471)
+        env:
+          PGPASSWORD: isolated-test-only
+        run: |
+          # The parser only; the exact version of the lock file, without any install script.
+          npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund "acorn@$(node -p "require('./package-lock.json').packages['node_modules/acorn'].version")"
+          node scripts/rpc-contracts.mjs
