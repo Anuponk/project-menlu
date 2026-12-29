@@ -31,11 +31,11 @@ export async function openRealSql(schema) {
     });
   const quote = (value) => "'" + String(value).replaceAll("'", "''") + "'";
   await sql(`create schema if not exists ${schema};
-  create or replace function ${schema}.rpc(p_user uuid,p_name text,p_args jsonb) returns jsonb language plpgsql as $f$
+  create or replace function ${schema}.rpc(p_user uuid,p_name text,p_args jsonb,p_anonymous boolean default false) returns jsonb language plpgsql as $f$
   declare f record;call text;answer jsonb;
   begin
    perform set_config('request.jwt.claim.sub',p_user::text,true);
-   perform set_config('request.jwt.claims',jsonb_build_object('sub',p_user,'role','authenticated','is_anonymous',false)::text,true);
+   perform set_config('request.jwt.claims',jsonb_build_object('sub',p_user,'role','authenticated','is_anonymous',p_anonymous)::text,true);
    select p.oid,p.proretset,(select string_agg(format('%I => ($1->>%L)::%s',a.name,a.name,format_type(a.type,null)),',')
       from unnest(p.proargnames[1:p.pronargs],p.proargtypes::oid[]) a(name,type) where p_args ? a.name) as args into f
    from pg_proc p where p.pronamespace='public'::regnamespace and p.proname=p_name
@@ -54,8 +54,8 @@ export async function openRealSql(schema) {
    return jsonb_build_object('error',jsonb_build_object('code',sqlstate,'message',sqlerrm),'status',400);
   end $f$;
   grant usage on schema ${schema} to authenticated;`);
-  async function rpc(user, name, args = {}) {
-    const out = await sql(`select ${schema}.rpc(${quote(user)},${quote(name)},${quote(JSON.stringify(args))}::jsonb);`);
+  async function rpc(user, name, args = {}, { anonymous = false } = {}) {
+    const out = await sql(`select ${schema}.rpc(${quote(user)},${quote(name)},${quote(JSON.stringify(args))}::jsonb${anonymous ? ',true' : ''});`);
     if (!out) throw Error(name + ': no answer from PostgreSQL ' + problems.slice(-600));
     const reply = JSON.parse(out);
     return { data: null, error: null, ...reply };
