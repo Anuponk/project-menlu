@@ -45,7 +45,7 @@ const healthKeys = Object.freeze({
 const incidentKeys = Object.freeze({
   availability: 'admin.critical.availability', hydration: 'admin.critical.hydration',
   outbox: 'admin.critical.outbox', backlog: 'admin.critical.backlog',
-  release: 'admin.critical.release',
+  release: 'admin.critical.release', restoration: 'admin.critical.restoration',
 });
 const severities = ['P0', 'P1', 'P2'];
 const metricKeys = ['load','grid_render','grid_input','long_task','victory_gap','cloud_rpc','sync_rpc','hydration_error_rate'];
@@ -125,7 +125,7 @@ export function renderHealthCockpit(host, data, { t, now = Date.now() } = {}) {
   const details = make('div');
   details.className = 'analytics-engagement';
   const metric = value => metricKeys.includes(value) ? translate(value) : '—';
-  const signature = value => ['availability','hydration','outbox','backlog','release'].includes(value)
+  const signature = value => ['availability','hydration','outbox','backlog','release','restoration'].includes(value)
     ? t(incidentKeys[value]) : translate('paymentMissing');
   function list(key, rows) {
     const section = make('section');

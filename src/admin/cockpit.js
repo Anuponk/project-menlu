@@ -727,7 +727,7 @@ async function readView(expected) {
     }
     case 'releases': {
       // One grouped read on opening: proofs, observed versions and public build.
-      const [version, releases, build, daily, pauses, health] = await Promise.all([
+      const [version, releases, build, daily, pauses, health, restoration] = await Promise.all([
         rpc('lumen_admin_version_health', { p_days: 7 }).catch(() => null),
         rpc('lumen_admin_cockpit_releases', { p_actor: owner }).catch(() => null),
         fetch('/build-info.json', { cache: 'no-store' })
@@ -740,8 +740,10 @@ async function readView(expected) {
         // #1458: emergency pauses, never served from the cockpit cache.
         rpc('lumen_admin_module_pause', { p_expected_user_id: owner }, { cached: false }).catch(() => null),
         rpc('lumen_admin_release_health').catch(() => null),
+        // #1550: absent before its migration, the panel says so.
+        rpc('lumen_admin_restoration_trend').catch(() => null),
       ]);
-      return { version, releases, build, daily, pauses, health };
+      return { version, releases, build, daily, pauses, health, restoration };
     }
     default:
       return null;

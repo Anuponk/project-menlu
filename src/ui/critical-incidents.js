@@ -4,6 +4,7 @@ const labelKeys = Object.freeze({
   outbox: 'admin.critical.outbox',
   backlog: 'admin.critical.backlog',
   release: 'admin.critical.release',
+  restoration: 'admin.critical.restoration',
 });
 
 export function renderCriticalIncidents(host, rows, { t, acknowledge, now = Date.now() }) {
