@@ -67,6 +67,11 @@ begin
   assert public.lumen_stripe_checkout_begin(player, 'none', null) = '{"result":"not_eligible"}'::jsonb, 'no new payment';
   perform public.lumen_admin_module_pause(boss, 'resume', 'purchases');
   assert pg_temp.refused(format('select public.lumen_stripe_checkout_begin(%L, ''none'', null)', player), '22023'), 'usual control after';
+  -- #1030: an account already Premium is refused a second payment, as before this migration.
+  update lumen_commands.store_products set active = true where product_id = 'lumen-premium';
+  perform public.lumen_record_purchase('play', 'p-1458', player, 'lumen-premium', 499, 'EUR', 'paid');
+  assert lumen_commands.is_premium(player), 'premium fixture';
+  assert public.lumen_stripe_checkout_begin(player, 'lumen-premium', now()) = '{"result":"already_owned"}'::jsonb, 'premium never paid twice';
 
   -- Notifications: nothing reserved, nothing written, and the job stops before any call.
   assert pg_temp.refused('select public.lumen_reserve_daily_push_v1(0)', '22023'), 'sender live before';

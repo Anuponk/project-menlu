@@ -16,3 +16,5 @@ Chargé pour un bug ou un incident avant toute correction.
 - `npm run -s agent:context -- <issue>` gives the likely files, tests and contracts with proofs and hypotheses kept apart.
 - `npm run -s agent:diag -- <incident.json>` turns an already authorised cockpit export or bounded log aggregate into an anonymised summary (allow-list). It never collects anything new.
 - Production logs: see the bounded-log rule in [cloud](cloud.md).
+
+- A failed production journey (#1457) with `hostRefusals` above zero is the o2switch filter, not the version.

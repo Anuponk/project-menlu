@@ -4,8 +4,10 @@ Dans le cockpit, **Versions & exploitation → Pauses d'urgence** suspend un mod
 joueurs, sans publier. Réservé aux comptes ayant la capacité `analytics_cockpit`. Un motif est exigé
 et chaque changement est tracé.
 
-**État : la migration `20261229090000_module_pauses_1458.sql` n'est pas appliquée en production.**
-Tant qu'elle ne l'est pas, le jeu fonctionne comme avant et le cockpit affiche « État illisible ».
+**État : migration `20261229090000_module_pauses_1458.sql` appliquée en production le 29/12/2026**, avec
+l'accord du propriétaire. Aucun module en pause. Avant l'application, la comparaison avec la production
+a montré que le fichier retirait la protection « Premium déjà possédé » de #1030 sur le paiement Web :
+corrigé et testé avant d'être appliqué.
 
 | Module | Une pause arrête | Continue toujours |
 |---|---|---|

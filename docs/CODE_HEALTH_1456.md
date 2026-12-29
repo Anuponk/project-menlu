@@ -54,5 +54,36 @@ Relevé du 29/12/2026, 300 passages :
 Règles : une relance ne corrige rien, une assertion n'est jamais assouplie pour passer, et chaque suite
 variable a son ticket dans `scripts/flaky-tickets.json`.
 
+## Contrats avec Supabase (#1471)
+`node scripts/rpc-contracts.mjs` confronte tous les appels du jeu (202 appels, 170 fonctions) aux
+signatures d'une base reconstruite : argument renommé, argument devenu obligatoire, fonction fermée ou
+absente. Chaque écart cite la ligne qui appelle et la dernière migration qui définit la fonction. Un
+argument facultatif de plus passe. `--signatures fichier.json` compare à une autre base ; le 29/12/2026,
+aucune signature rompue en production. Le contenu des réponses critiques est éprouvé par
+`outage-matrix-tests` et `guest-signup-matrix-tests`, invité et connecté.
+
+## Budgets serveur (#1472)
+`node scripts/server-budgets.mjs` mesure six parcours pour un profil de 60 et un de 600 quêtes.
+
+| Mesure | Marge | Pourquoi |
+|---|---|---|
+| Blocs lus par PostgreSQL | 40 % | varie peu d'une machine à l'autre : bloquant |
+| Taille des réponses | 15 % | ce que paie le téléphone : bloquant |
+| Nombre d'appels | 0 | bloquant |
+| Millisecondes | — | affichées seulement : une machine partagée ne peut pas en juger |
+
+Repère : un appareil à jour reçoit 100 octets au démarrage au lieu de 231 Ko. Quatre mesures de suite
+varient de moins de 10 %. La CI vérifie aussi qu'un ralentissement volontaire est vu. **Réviser** : si la
+hausse est voulue, l'expliquer dans la PR puis `--write` sur une base neuve (`migration-recipe.py --keep`).
+
+## Recette des migrations (#1474)
+`python3 scripts/migration-recipe.py` crée son propre PostgreSQL temporaire, rejoue les étapes de
+`ledger-sql`, vérifie les contrats et détruit tout. `--from <commit>` part de la base de ce commit et
+applique deux fois chaque migration ajoutée. Aucune option ne permet de viser un autre serveur, et les
+variables PostgreSQL de l'environnement sont effacées. Vérifié : depuis zéro (118 étapes, 6 min), depuis
+`6c062a4` (114 étapes puis 2 migrations, 5 min), migration en échec, adresse distante refusée.
+**Limite** : le schéma d'octobre n'est pas dans le dépôt ; la base de départ est celle des fixtures.
+
 ## Coût
+Contrats et budgets : environ 35 s de plus dans `ledger-sql`.
 Environ 12 s de plus dans le job `node`. Le relevé des tests instables se lance à la main.

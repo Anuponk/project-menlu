@@ -580,3 +580,15 @@ un drapeau de l'onglet doit porter ses paramètres, pas seulement sa présence.
 - **Why it was missed:** the guest and handoff fixtures only used legacy quests (`solved`), never `canonicalQuestState`.
 - **Neighbours found by the battery:** joining an existing account could stop at `guest_reconciliation`, or silently lose quests with a revised grid (quest 22 from 30 quests played); one unrecognised quest refused the whole account. Fixed by `20261227110000_reconcile_current_grid_acquisitions.sql` and the hydration.
 - **Test:** `scripts/guest-signup-matrix-tests.mjs` (real client, real SQL) and `scripts/fixtures/guest-first-profile-quest-runs.sql` (job `ledger-sql`).
+
+## 2026-12-29 · A migration would have removed the « already Premium » guard (#1458)
+- **Seen:** before applying, by comparing the live `lumen_stripe_checkout_begin` with the file. Never applied as such, no player concerned.
+- **Cause:** the new function was written from the #730 definition; #1030 had redefined it since.
+- **Fix:** the guard is back in `20261229090000_module_pauses_1458.sql`, applied that day in its corrected form.
+- **Test:** `scripts/fixtures/module-pauses-1458.sql` (Premium account refused a second payment); fails on the former file.
+
+## 2026-12-29 · The production journey blamed a healthy version (#1457)
+- **Seen:** step « rechargement » failed twice on `edf4481`, with HTTP 429 on game modules.
+- **Cause:** the tool reloaded without cache: 334 files in a few seconds, refused by the o2switch filter. A player keeps them in cache.
+- **Fix:** ordinary reload, and a refusal by the host makes the result « unreadable », never « broken ».
+- **Test:** `scripts/release-journey-tests.mjs` (filter at the reload; file really missing after the reload).
