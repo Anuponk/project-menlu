@@ -169,8 +169,17 @@ window.supabase={createClient(url,key,options){
 }};
 `;
 const results=[];
+// Wins still queued on this device for the fixture player, read from both durable stores.
+const queuedWins=()=>evaluate(`(async()=>{
+ const {createDurableCanonicalVictoryOutbox:outbox}=await import('/src/persistence/durable-canonical-outbox.js');
+ const ids=async options=>(await outbox(localStorage,options).pending('fixture-player')).map(entry=>entry.questId);
+ return {legacy:await ids({namespace:'Legacy'}),canonical:await ids()};
+})()`,true);
 async function verifyIsolatedRecovery(){
  const quest=canonicalQuestList().find(q=>q.legacyIndex===null);assert.ok(quest);
+ // #1541: this simulated server forgets its receipts at each load, unlike the real database. A win still
+ // queued from an earlier scenario would be granted again here and change what the two profiles share.
+ assert.deepEqual(await queuedWins(),{legacy:[],canonical:[]},'No queued win may enter the isolated recovery');
  await evaluate(`sessionStorage.setItem('fixtureIsolatedRecovery','1');localStorage.setItem('fixtureAuthSession',JSON.stringify({user:{id:'fixture-player'}}));localStorage.removeItem('lumenCloudDiagnosticsV1')`);
  await navigate('Page.reload');
  await until(`JSON.parse(localStorage.getItem('lumenCloudDiagnosticsV1')||'[]').some(e=>e.event==='hydration_partial_reconciliation_pending')`);
@@ -179,7 +188,10 @@ async function verifyIsolatedRecovery(){
  assert.equal(await evaluate(`JSON.parse(localStorage.getItem('lumenCloudDiagnosticsV1')||'[]').some(e=>e.event==='hydration_reconciliation'&&e.reason==='legacy_command_required')`),true);
  const recorded=JSON.parse(await evaluate(`localStorage.getItem('lumenCloudDiagnosticsV1')`));
  // #1476: sometimes without its field in CI, cause unknown. The whole sequence is told next time.
- if(!recorded.find(e=>e.event==='hydration_reconciliation'&&e.reason==='legacy_command_required').fields?.length)console.log('diagnostics:',JSON.stringify(recorded.map(({event,reason,fields,stage,result})=>({event,reason,fields,stage,result}))));
+ // #1541: the field names come from the two profiles compared at that moment. With the sequence, the next
+ // failure also tells which fields differ between this device and the simulated server (names only).
+ if(!recorded.find(e=>e.event==='hydration_reconciliation'&&e.reason==='legacy_command_required').fields?.length)console.log('diagnostics:',JSON.stringify(recorded.map(({event,reason,fields,stage,result,at})=>({event,reason,fields,stage,result,at}))),
+  'differences:',await evaluate(`(()=>{const local=JSON.parse(localStorage.getItem('lumenProgressV1')||'{}'),server=window.__fixtureProfile||{};return JSON.stringify({differ:[...new Set([...Object.keys(local),...Object.keys(server)])].filter(key=>JSON.stringify(local[key])!==JSON.stringify(server[key])),snapshots:window.__fixtureSnapshotWrites,loads:sessionStorage.getItem('fixtureIsolatedLoads'),owner:localStorage.getItem('lumenCloudOwnerId')})})()`));
  assert.deepEqual(recorded.find(e=>e.event==='hydration_reconciliation'&&e.reason==='legacy_command_required').fields,['solved'],'Mobile diagnostic identifies the protected difference without including progress values');
  await evaluate(`(async()=>{
   const {createDurableCanonicalVictoryOutbox}=await import('/src/persistence/durable-canonical-outbox.js');
@@ -273,6 +285,11 @@ async function verifyIsolatedRecovery(){
  assert.deepEqual(confirmedWin.request.facts,pendingWin.reward.facts);
  assert.equal(confirmedWin.request.operationId,pendingWin.operationId);
  assert.equal(restoredWin.performance.attempts,1,'End-of-grid retry grants and counts the saved run once');
+ // #1541, the cause of the rare failure: the server receipt comes before the device has erased its two
+ // copies of the queued win (localStorage, then IndexedDB). Leaving now could keep the second copy, which
+ // the next viewport replayed on a fresh simulated server: quest 2 solved on both sides, no field to name.
+ for(let i=0;i<100&&(await queuedWins()).legacy.length;i++)await sleep(50);
+ assert.deepEqual((await queuedWins()).legacy,[],'The restored win is acknowledged in both local stores');
  await evaluate(`sessionStorage.removeItem('fixtureIsolatedRecovery');localStorage.removeItem('fixtureAuthSession');sessionStorage.removeItem('fixtureRetryPersist');sessionStorage.removeItem('fixtureRetryServer');`);
  return true;
 }
