@@ -4,7 +4,7 @@
 // touches the daily reminder (#1034): its own worker, scope, subscription and device
 // identifier. The server answers `available: false` until the owner opens the
 // `social_push` switch; the settings below then stay hidden and nothing is asked.
-import {PUSH_STEP_LIMITS_MS,withinTime} from './daily-push.js';
+import {PUSH_STEP_LIMITS_MS,onPermissionChange,withinTime} from './daily-push.js';
 
 const SCOPE_PATH='/src/ui/social-notifications/';
 const WORKER_PATH='/src/ui/social-push-worker.js';
@@ -26,7 +26,7 @@ export function createSocialPushClient({win,storage=win.localStorage,getOwner,rp
  const subscriptionOf=registration=>step('subscription',registration.pushManager.getSubscription());
  const supported=!!(workers&&win.PushManager&&win.Notification&&win.crypto?.randomUUID);
  const permission=()=>supported?win.Notification.permission:'unsupported';
- let discovery=null,lastDeviceRefresh=null;
+ let discovery=null,lastDeviceRefresh=null,restoring=null,restoredFor=null;
  const readDevice=()=>{
   try{return JSON.parse(storage.getItem(DEVICE_KEY))}catch{return null}
  };
@@ -84,8 +84,66 @@ export function createSocialPushClient({win,storage=win.localStorage,getOwner,rp
    if(subscription)await step('subscription',subscription.unsubscribe());
   }
  }
+ // Registers this phone for one category; the permission is already granted.
+ async function register(owner,state,category,{renew=false}={}){
+  let device=readDevice();
+  if(device?.owner!==owner){
+   if(device)await stopLocalDelivery();
+   if(owner!==getOwner())return false;
+   device={owner,id:win.crypto.randomUUID()};
+   storage.setItem(DEVICE_KEY,JSON.stringify(device));
+  }
+  const registration=await registrationForDevice();
+  const key=Uint8Array.from(win.atob(state.vapidPublicKey.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+  if(owner!==getOwner())return false;
+  const existing=await subscriptionOf(registration);
+  if(existing&&(renew||existing.options?.applicationServerKey&&
+     !new Uint8Array(existing.options.applicationServerKey).every((value,index)=>value===key[index]))){
+   await step('subscription',existing.unsubscribe());
+  }
+  const subscription=await subscriptionOf(registration)||
+   await step('subscribe',registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key}));
+  const timezone=timeZone(),language=locale();
+  try{
+   const result=await request(owner,'enable',{
+    p_category:category,p_device_id:device.id,p_confirm:true,
+    p_timezone:timezone,p_locale:language,p_subscription:subscription.toJSON()
+   });
+   if(result.categories?.[category]!==true||!result.deviceRegistered)throw new Error('social_push_not_enabled');
+   if(owner!==getOwner())throw new Error('social_push_account_changed');
+   await setLocalDelivery(registration,accepted(result));
+   storage.setItem(DEVICE_KEY,JSON.stringify({...device,timezone,language,refreshedAt:now(),categories:accepted(result)}));
+   return true;
+  }finally{discovery=null}
+ }
+ // #1544: this phone was enrolled by its player (it lists what it shows).
+ const enrolled=owner=>{const device=readDevice();return !!(device?.owner===owner&&device.categories?.length)};
+ async function subscriptionLost(){
+  const registration=await existingRegistration();
+  return !(registration&&await subscriptionOf(registration));
+ }
  return {
   supported,permission,
+  onPermission(listener){if(supported)onPermissionChange(win,listener)},
+  // #1544: a phone enrolled earlier whose registration was lost (application reinstalled,
+  // permission withdrawn then given back, expired endpoint) is registered again: same
+  // device identifier, no permission request, at most once per account and per visit. The
+  // accord is re-read just before and must still exist: nothing refused is switched on.
+  async restoreDevice(){
+   const owner=getOwner();
+   if(!supported||!owner||permission()!=='granted'||!enrolled(owner)||restoredFor===owner)return false;
+   restoring??=(async()=>{
+    const lost=await subscriptionLost();
+    let state=await this.read();
+    if(!state||!lost&&state.deviceRegistered)return false;
+    state=await this.read({fresh:true});
+    const category=accepted(state).find(name=>(state.offered??[]).includes(name));
+    if(!state?.available||!state.vapidPublicKey||!category||state.owner!==owner||owner!==getOwner())return false;
+    restoredFor=owner;
+    return register(owner,state,category,{renew:!state.deviceRegistered});
+   })().finally(()=>{restoring=null});
+   return restoring;
+  },
   // One read per account and per visit; an unavailable service is asked again at most
   // every five minutes (the page can be published before the database migration).
   async read({fresh=false}={}){
@@ -116,39 +174,7 @@ export function createSocialPushClient({win,storage=win.localStorage,getOwner,rp
    if(!supported||!state?.available||state.owner!==owner||!state.vapidPublicKey)return false;
    if(!(state.offered??[]).includes(category))return false;
    if(await step('permission',win.Notification.requestPermission())!=='granted'||owner!==getOwner())return false;
-   let device=readDevice();
-   if(device?.owner!==owner){
-    if(device)await stopLocalDelivery();
-    if(owner!==getOwner())return false;
-    device={owner,id:win.crypto.randomUUID()};
-    storage.setItem(DEVICE_KEY,JSON.stringify(device));
-   }
-   const registration=await registrationForDevice();
-   const key=Uint8Array.from(win.atob(state.vapidPublicKey.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
-   if(owner!==getOwner())return false;
-   const existing=await subscriptionOf(registration);
-   if(existing?.options?.applicationServerKey&&
-      !new Uint8Array(existing.options.applicationServerKey).every((value,index)=>value===key[index])){
-    await step('subscription',existing.unsubscribe());
-   }
-   const subscription=await subscriptionOf(registration)||
-    await step('subscribe',registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key}));
-   const timezone=timeZone(),language=locale();
-   try{
-    const result=await request(owner,'enable',{
-     p_category:category,p_device_id:device.id,p_confirm:true,
-     p_timezone:timezone,p_locale:language,p_subscription:subscription.toJSON()
-    });
-    if(result.categories?.[category]!==true||!result.deviceRegistered)throw new Error('social_push_not_enabled');
-    if(owner!==getOwner())throw new Error('social_push_account_changed');
-    await setLocalDelivery(registration,accepted(result));
-    storage.setItem(DEVICE_KEY,JSON.stringify({...device,timezone,language,refreshedAt:now(),categories:accepted(result)}));
-    discovery=null;
-    return true;
-   }catch(error){
-    discovery=null;
-    throw error;
-   }
+   return register(owner,state,category);
   },
   // Revocation: the account's accord for this category ends at once, on every device.
   async disable(state,category=SOCIAL_PUSH_CATEGORY){
@@ -158,16 +184,23 @@ export function createSocialPushClient({win,storage=win.localStorage,getOwner,rp
    discovery=null;
    if(!supported)return;
    const left=accepted(result);
-   if(!left.length){await stopLocalDelivery();return}
-   const registration=await existingRegistration(),device=readDevice();
+   const device=readDevice();
+   if(!left.length){
+    // Ended by the player: this phone is no longer enrolled, nothing registers it again.
+    if(device?.owner===owner)storage.setItem(DEVICE_KEY,JSON.stringify({...device,categories:[]}));
+    await stopLocalDelivery();return;
+   }
+   const registration=await existingRegistration();
    if(!registration)return;
    await setLocalDelivery(registration,left);
    if(device?.owner===owner)storage.setItem(DEVICE_KEY,JSON.stringify({...device,categories:left}));
   },
   // Keeps the time zone and language of this device current (quiet hours, wording).
   async refreshDevice(){
-   const owner=getOwner(),device=readDevice(),timestamp=now();
-   if(!owner||device?.owner!==owner||permission()!=='granted')return;
+   const owner=getOwner(),timestamp=now();
+   if(!owner||readDevice()?.owner!==owner||permission()!=='granted')return;
+   if(enrolled(owner)&&restoredFor!==owner&&await subscriptionLost()){await this.restoreDevice();return}
+   const device=readDevice();
    const timezone=timeZone(),language=locale();
    if(device.timezone===timezone&&device.language===language&&timestamp-device.refreshedAt<DEVICE_RENEWAL_MS)return;
    const key=[owner,device.id,timezone,language].join('/');
@@ -188,7 +221,7 @@ export function createSocialPushClient({win,storage=win.localStorage,getOwner,rp
   async ownerChanged({signedOut=false}={}){
    discovery=null;
    const device=readDevice(),owner=getOwner();
-   if(device&&device.owner!==owner&&(owner||signedOut))await stopLocalDelivery();
+   if(device&&device.owner!==owner&&(owner||signedOut)){restoredFor=null;await stopLocalDelivery()}
   },
  };
 }
@@ -246,7 +279,10 @@ export function setupSocialPushSettings({client,document,t}){
  async function refresh(options){
   const id=++requestId;
   let next=null;
-  try{next=await client.read(options)}catch{}
+  try{
+   next=await client.read(options);
+   if(next&&id===requestId&&await client.restoreDevice?.().catch(()=>false))next=await client.read({fresh:true});
+  }catch{}
   if(id!==requestId)return;
   state=next;render();
  }
@@ -270,6 +306,8 @@ export function setupSocialPushSettings({client,document,t}){
   row.disable.onclick=()=>change('disable',row.category);
  }
  settings.ontoggle=()=>{if(settings.open)void refresh()};
+ // #1544: allowed again while the settings are on screen: the rows follow without a reload.
+ client.onPermission?.(()=>{if(state)void refresh()});
  render();
  return {
   accountOpened(){void refresh()},

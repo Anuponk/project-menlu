@@ -125,7 +125,7 @@ export function setupNotificationSettings({
             ? t(PHONE_STATUS[m.phone], { device: m.device })
             : '';
     phone.dataset.state = m.phone;
-    const action = blocked ? (m.direct ? 'daily.pushOpenSettings' : '') : PHONE_ACTION[m.phone];
+    const action = blocked ? (m.direct ? (m.stale ? 'notif.retry' : 'daily.pushOpenSettings') : '') : PHONE_ACTION[m.phone];
     phoneAction.hidden = !action;
     phoneAction.textContent = action ? t(action, { device: m.device }) : '';
     // Blocked without the app's own bridge: the guided help and a re-check, as before.
@@ -143,8 +143,8 @@ export function setupNotificationSettings({
     // The restart advice is already this phone's own status: never written twice.
     notice.textContent = m.working
       ? t('daily.pushWorking')
-      : m.notice === phoneStatus.textContent
-        ? ''
+      : phoneStatus.textContent && m.notice.startsWith(phoneStatus.textContent)
+        ? m.notice.slice(phoneStatus.textContent.length).trim()
         : m.notice;
   }
 

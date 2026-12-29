@@ -16,6 +16,8 @@ export const SETTINGS_INTENT='intent://notifications#Intent;scheme=lumen-app;pac
 export const SETTINGS_BRIDGE_CODE=9;
 const RESUME_KEY='lumenDailyPushResumeV1';
 const RESUME_MS=15*60_000;
+// #1544: below this, the browser answered from its own memory without asking the app.
+const APP_ANSWER_MS=100;
 // Reads the return marker once and removes it from the address bar.
 export function capturePushSettingsReturn({location,history}={}){
  try{
@@ -51,7 +53,7 @@ export function pushContext(win){
 // permission goes through the app and the subscription through Chrome: a promise that never
 // answers left the screen « in progress » for good, without a code. The permission leaves
 // time to answer Android's dialog; the other steps are local or one network exchange.
-export const PUSH_STEP_LIMITS_MS=Object.freeze({permission:120_000,worker:15_000,subscription:10_000,subscribe:30_000,request:20_000});
+export const PUSH_STEP_LIMITS_MS=Object.freeze({permission:120_000,worker:15_000,subscription:10_000,subscribe:30_000,request:20_000,settle:4_000});
 // A step that does not answer in time fails with its own name (shown with the failure code).
 export function withinTime(win,promise,ms,code){
  let timer;
@@ -63,7 +65,16 @@ export function createDailyPushClient({win,storage=win.localStorage,getOwner,rpc
  timeZone=()=>Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC',now=Date.now,limits=PUSH_STEP_LIMITS_MS}){
  const workers=win.navigator.serviceWorker,scope=new URL(SCOPE_PATH,win.location.origin).href;
  const step=(name,promise)=>withinTime(win,promise,limits[name],'daily_push_'+name+'_timeout');
- const askPermission=()=>step('permission',win.Notification.requestPermission());
+ const clock=()=>win.performance?.now?.()??Date.now();
+ // #1544: how the browser answered the last request, and how fast. In the Android app a
+ // « denied » within a few milliseconds is Chrome's own memory: Lumen was never asked.
+ let lastRequest=null;
+ async function askPermission(){
+  const begin=clock();
+  const answer=await step('permission',win.Notification.requestPermission());
+  lastRequest={answer,ms:Math.round(clock()-begin)};
+  return answer;
+ }
  const subscriptionOf=registration=>step('subscription',registration.pushManager.getSubscription());
  const supported=!!(workers&&win.PushManager&&win.Notification&&win.crypto?.randomUUID);
  const permission=()=>supported?win.Notification.permission:'unsupported';
@@ -271,6 +282,29 @@ export function createDailyPushClient({win,storage=win.localStorage,getOwner,rpc
     await stopLocalDelivery();
    }
   },
+  // #1544: Chrome links a reinstalled app and reads Android's switch a moment AFTER the
+  // page has started: the first answer read on return may be the former one. Waits for the
+  // change, never asks anything.
+  async settled(){
+   for(let left=limits.settle??0;permission()!=='granted'&&left>0;left-=200)
+    await new Promise(resolve=>win.setTimeout(resolve,200));
+   return permission()==='granted';
+  },
+  // Chrome tells the page when its answer changes, without a reload.
+  onPermission(listener){if(supported)onPermissionChange(win,listener)},
+  lastRequest(){return lastRequest},
+  // #1544: what each layer says on this phone, for a player who reports a block. Yes/no and
+  // durations only: no token, no address, no account. Nothing is sent.
+  async diagnostic(state){
+   const flag=value=>value===undefined||value===null?'?':value?'1':'0',safe=async read=>{try{return await read()}catch{return null}};
+   const queried=await safe(async()=>(await win.navigator.permissions.query({name:'notifications'})).state);
+   const registration=supported?await safe(existingRegistration):null;
+   const subscribed=registration?await safe(async()=>!!await subscriptionOf(registration)):false;
+   return ['chrome='+permission(),'query='+(queried??'?'),
+    'asked='+(lastRequest?lastRequest.answer+'/'+lastRequest.ms+'ms':'no'),
+    'daily: worker='+flag(!!registration?.active),'sub='+flag(subscribed),'server='+flag(state?.deviceRegistered),
+    'account='+flag(state?.dailyEnabled),'enrolled='+flag(enrolledFor(getOwner()))].join(' ');
+  },
   // « Vérifier à nouveau »: an explicit click only. In the Android app the page asks
   // again; since 1.0.9 the app answers from Android's own switch. An older « blocked »
   // kept by the browser answers immediately, without any prompt or retry loop.
@@ -347,11 +381,18 @@ export function reminderModel({owner,phase,state,permission,blocked=false,lost=f
  return {account,phone};
 }
 
+// #1544: tells when the browser's answer changes. Absent or refused: nothing happens.
+export function onPermissionChange(win,listener){
+ try{void Promise.resolve(win.navigator.permissions?.query?.({name:'notifications'})).then(status=>{if(status)status.onchange=()=>listener()}).catch(()=>{})}catch{}
+}
+
 export function setupDailyPushSettings({client,document,t,context=()=>'desktop',setTimer=(fn,ms)=>setTimeout(fn,ms),
  canOpenSettings=()=>false,storage=null,openUrl=url=>{document.defaultView.location.href=url},now=Date.now}){
  const element=id=>document.getElementById(id);
  const openSettings=element('dailyPushOpenSettings'),offerOpenSettings=element('dailyPushOfferOpenSettings');
  let resumePending=false;
+ // #1544: the player's own request, kept in this page while the browser has not caught up.
+ let request=null;
  // #1034 (1.0.9): this tab's request was refused in the Android app (the browser then
  // says « default », not « denied »); Android's switch as reported by the last return.
  let appRefused=false,androidSwitch=null;
@@ -412,6 +453,7 @@ export function setupDailyPushSettings({client,document,t,context=()=>'desktop',
   const direct=current==='blocked'&&canOpenSettings();
   // App 1.0.8+: one button opens the system switch; older builds keep the guided help.
   if(openSettings)openSettings.hidden=!direct;
+  label(openSettings,stale()?'notif.retry':'daily.pushOpenSettings');
   howTo.hidden=direct;if(direct)help.hidden=true;
   recheck.hidden=!['blocked','unavailable'].includes(current)||direct;
   unlink.hidden=!(state?.deviceRegistered&&['on','blocked'].includes(current));
@@ -432,6 +474,7 @@ export function setupDailyPushSettings({client,document,t,context=()=>'desktop',
    offerAsk.hidden=denied||done;offerBlocked.hidden=!denied||done;if(done)later.hidden=true;offerHelp.textContent=t(helpKey());
    const directOffer=denied&&canOpenSettings();
    if(offerOpenSettings)offerOpenSettings.hidden=!directOffer;
+   label(offerOpenSettings,stale()?'notif.retry':'daily.pushOpenSettings');
    offerHowTo.hidden=directOffer;if(directOffer)offerHelp.hidden=true;
    if(current==='on'&&!morning)offer.hidden=true;
    // #1349: the same words as the setting. An account whose reminder is already on is
@@ -464,7 +507,7 @@ export function setupDailyPushSettings({client,document,t,context=()=>'desktop',
   }catch{next=null}
   if(id!==requestId)return false;
   state=next;lost=gone;phase=next?'ready':client.owner?.()?'failed':'idle';
-  render();resumeAfterSettings();
+  render();resumeAfterSettings();await finishRequest();
   return true;
  }
  // Back from the system switch: the player's own tap on « Autoriser » (same account,
@@ -475,18 +518,50 @@ export function setupDailyPushSettings({client,document,t,context=()=>'desktop',
   let intent=null;
   try{intent=JSON.parse(storage?.getItem(RESUME_KEY)||'null');storage?.removeItem(RESUME_KEY)}catch{}
   if(!intent||intent.owner!==state.owner||!(now()-intent.at>=0&&now()-intent.at<RESUME_MS))return;
+  request={owner:state.owner,at:now()};
   void (async()=>{
-   // Back from the system switch: ask again so the browser re-reads it (#1034).
-   if(client.permission()!=='granted')await client.recheck(context());
+   working=true;render();
+   try{
+    // #1544: Android says yes; leave Chrome the time to link this installation and read it.
+    if(androidSwitch==='on')await client.settled?.();
+    // Back from the system switch: ask again so the browser re-reads it (#1034).
+    if(client.permission()!=='granted')await client.recheck(context());
+    if(client.permission()!=='granted'&&androidSwitch==='on')await client.settled?.();
+   }catch{}
+   working=false;
    if(client.permission()!=='granted'){appRefused=true;render();say(t(stillBlockedCopy()));return}
-   if(!(state.dailyEnabled&&state.deviceRegistered))void change('enable');
+   render();void finishRequest();
   })();
  }
+ // #1544: the player asked for notifications less than 15 minutes ago and the browser now
+ // allows them (late answer, return to the foreground): this phone is enrolled, once.
+ function finishRequest(){
+  if(!request||working||!state?.owner||client.permission()!=='granted')return;
+  const {owner,at,fromOffer=false}=request;request=null;
+  if(owner!==state.owner||!(now()-at>=0&&now()-at<RESUME_MS))return;
+  if(!(state.dailyEnabled&&state.deviceRegistered&&!lost))return change('enable',fromOffer);
+ }
+ client.onPermission?.(()=>{if(request||watching||settings.open||!offer.hidden)void refresh()});
  // #1034: Android allows Lumen but the browser still answers from its old copy (it
  // re-reads Android only when its own process restarts): a phone restart finishes it.
- function stillBlockedCopy(){
-  return androidSwitch==='on'&&client.permission()==='denied'?'daily.pushRestartPhone':'daily.pushStillBlocked';
+ const stale=()=>androidSwitch==='on'&&client.permission()==='denied'&&context()==='android-app';
+ function stillBlockedCopy(){return stale()?'daily.pushRestartPhone':'daily.pushStillBlocked'}
+ // #1544: Android's switch is already on: opening it again only brought the player back to
+ // the same message. « Réessayer » asks the browser once more and waits for its answer.
+ async function retryStale(fromOffer=false){
+  request={owner:state.owner,at:now(),fromOffer};
+  await run(async()=>{
+   await client.recheck(context());
+   if(client.permission()!=='granted')await client.settled?.();
+   if(client.permission()==='granted')return '';
+   // Lumen itself was asked and Android said no: the switch has changed since.
+   if((client.lastRequest?.()?.ms??0)>=APP_ANSWER_MS){androidSwitch=null;appRefused=true}
+   failureCode=await diagnostic();
+   return stillBlockedCopy();
+  },fromOffer?offerStatus:status);
  }
+ // What each layer answers, shown on this phone only after a failed retry.
+ async function diagnostic(){return 'android='+(androidSwitch??'?')+' '+(await client.diagnostic?.(state)??'')}
  // #1034: in the Android app the browser keeps an old « blocked » answer for the site
  // until the page asks again; asking re-reads Android's own switch. So the tap first
  // asks (within the gesture): when Android already allows Lumen, this device enrols at
@@ -494,24 +569,29 @@ export function setupDailyPushSettings({client,document,t,context=()=>'desktop',
  async function goToSettings(fromOffer=false){
   if(working)return;
   if(!state?.owner)return fromOffer?rereadOffer():undefined;
+  if(stale())return retryStale(fromOffer);
   const owner=state.owner;
   if(await client.recheck(context())==='granted'&&state?.owner===owner){
    if(!(state.dailyEnabled&&state.deviceRegistered))return change('enable',fromOffer);
    return refresh({fresh:true});
   }
+  request={owner,at:now(),fromOffer};
   try{storage?.setItem(RESUME_KEY,JSON.stringify({owner,at:now()}))}catch{}
   openUrl(SETTINGS_INTENT);
  }
  // #1034: a failed attempt shows a short technical code on this device only (nothing is
  // sent), so a real test tells which step failed: the permission or the push subscription.
- let failureCode='';
+ let failureCode='',runs=0;
  async function run(task,target=status){
   if(working)return;
+  const id=++runs;
   working=true;render();
   if(target===offerStatus)say(t('daily.pushWorking'),target);
   let message='';failureCode='';enabledFrom=null;
   try{message=await task()??''}catch(error){message='daily.pushError';failureCode=String(error?.name||'Error')+': '+String(error?.message||'').slice(0,80)}
   working=false;await refresh({fresh:true});
+  // The player's pending request was finished meanwhile: it has said its own result.
+  if(id!==runs)return;
   if(!message&&target===offerStatus&&!state)message='daily.pushUnavailable';
   if(message)say(t(message)+(failureCode?' ('+t('daily.pushCode',{code:failureCode})+')':''),target);
   else if(target===offerStatus)say('',target);
@@ -523,6 +603,7 @@ export function setupDailyPushSettings({client,document,t,context=()=>'desktop',
  function rereadOffer(){return run(async()=>'',offerStatus)}
  function change(action,fromOffer=false){
   if(!state)return;
+  request=null;
   return run(async()=>{
    if(action==='enable'||action==='repair'){
     // #1349: « Réparer l'inscription » re-registers an already allowed phone without any
@@ -645,7 +726,7 @@ export function setupDailyPushSettings({client,document,t,context=()=>'desktop',
     direct:current.phone==='blocked'&&canOpenSettings(),
     // #1034: the restart is only named once Android itself has answered « on » (back from its
     // switch) while the browser still refuses. Before that, one short sentence and one button.
-    stale:current.phone==='blocked'&&client.permission()==='denied'&&context()==='android-app'&&androidSwitch==='on',
+    stale:current.phone==='blocked'&&stale(),
     canTest:current.phone==='ready'&&!!state?.preview&&!!state?.available,
     removable:current.account==='on'&&!!state?.deviceRegistered&&current.phone==='ready'};
   },

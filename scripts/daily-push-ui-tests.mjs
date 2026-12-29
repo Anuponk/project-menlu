@@ -2,11 +2,11 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
-import {createDailyPushClient,setupDailyPushSettings,pushContext,capturePushSettingsReturn,canOpenAppSettings,SETTINGS_INTENT} from '../src/ui/daily-push.js';
+import {createDailyPushClient,setupDailyPushSettings,pushContext,capturePushSettingsReturn,canOpenAppSettings,SETTINGS_INTENT,PUSH_STEP_LIMITS_MS} from '../src/ui/daily-push.js';
 
 const scope='https://lumen.example/src/ui/notifications/';
 const key=Buffer.alloc(65,4).toString('base64url');
-function fixture({permission='granted',available=true,preview=false,testStatuses=['sent'],systemGrant=null}={}){
+function fixture({permission='granted',available=true,preview=false,testStatuses=['sent'],systemGrant=null,settle=0}={}){
  const data=new Map(),calls=[],local=[],owner={id:'account-a'},clock={zone:'Europe/Paris',now:Date.now()};
  let registered=false,sub=null,promptCount=0,permissionState=permission,prompt=null,readsFail=false;
  const registration={scope,active:{state:'activated',postMessage(message,[port]){local.push(message.enabled);port.postMessage(true);port.close()}},
@@ -25,7 +25,7 @@ function fixture({permission='granted',available=true,preview=false,testStatuses
   location:{origin:'https://lumen.example'},atob,MessageChannel,setTimeout,clearTimeout,
  };
  let enabled=false,revision=0,deviceRegistered=false;
- const client=createDailyPushClient({win,getOwner:()=>owner.id,locale:()=> 'fr',timeZone:()=>clock.zone,now:()=>clock.now,
+ const client=createDailyPushClient({win,limits:{...PUSH_STEP_LIMITS_MS,settle},getOwner:()=>owner.id,locale:()=> 'fr',timeZone:()=>clock.zone,now:()=>clock.now,
   storage:{getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)},
   rpc:async(name,args)=>{
    if(name==='lumen_daily_push_test_v1'){
@@ -518,4 +518,64 @@ test('#1520 a host with its own rule: refused without touching the band, told of
  assert(f.calls.some(c=>c.p_action==='enable'));
  assert.equal(f.client.removedHere(),false);
  await f.client.unlinkDevice(await f.client.read());assert.equal(f.client.removedHere(),true);
+});
+
+// #1544: a reinstalled app. Chrome links the new installation to the site after the page
+// has started, or keeps its former answer: discordant states, one after the other.
+const intentStorage=()=>{
+ const data=new Map([['lumenDailyPushResumeV1',JSON.stringify({owner:'account-a',at:Date.now()})]]);
+ return {getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)};
+};
+const enrolments=f=>f.calls.filter(c=>c.p_action==='enable').length;
+const until=async check=>{for(let i=0;i<60&&!check();i++)await new Promise(resolve=>setTimeout(resolve,20))};
+
+test('#1544 back from Android « on »: a late browser answer enrols once, without a restart advice',async()=>{
+ const f=fixture({permission:'denied',preview:true,settle:1000});
+ const s=screen(f,{context:'android-app',bridge:true,storage:intentStorage()});
+ s.settings.returnFromSettings('on');
+ setTimeout(()=>{f.setPermission('granted');f.setSystemGrant('granted')},250);
+ await until(()=>enrolments(f));await tick();await tick();
+ assert.equal(enrolments(f),1);
+ assert.equal(s.el('dailyPushStatus').textContent,'daily.pushOn');
+ s.settings.foreground();await tick();await tick();
+ assert.equal(enrolments(f),1,'no loop, no duplicate');
+});
+
+test('#1544 Android « on », browser still « denied »: « Réessayer » asks again instead of reopening Android',async()=>{
+ const opened=[],f=fixture({permission:'denied',preview:true});
+ const s=screen(f,{context:'android-app',bridge:true,storage:intentStorage(),opened});
+ s.settings.returnFromSettings('on');await tick();await tick();await tick();
+ assert.equal(s.el('dailyPushOpenSettings').textContent,'notif.retry');
+ await s.el('dailyPushOpenSettings').onclick();
+ assert.deepEqual(opened,[],'the switch is already on: it is not opened again');
+ const shown=s.el('dailyPushStatus').textContent;
+ assert.match(shown,/^daily\.pushRestartPhone/);
+ assert.equal(enrolments(f),0,'never shown as solved');
+ // The browser catches up: the next tap finishes the request.
+ f.setSystemGrant('granted');
+ await s.el('dailyPushOpenSettings').onclick();
+ assert.equal(enrolments(f),1);
+ assert.equal(s.el('dailyPushStatus').textContent,'daily.pushOn');
+});
+
+test('#1544 the technical line names each layer and carries no token, address or account',async()=>{
+ const f=fixture({permission:'granted'}),state=await f.client.read();
+ await f.client.enable(state);
+ const line=await f.client.diagnostic(await f.client.read());
+ assert.match(line,/^chrome=granted query=\? asked=granted\/\d+ms daily: worker=1 sub=1 server=1 account=1 enrolled=1$/);
+ assert.doesNotMatch(line,/https|fcm|account-a|00000000/);
+});
+
+test('#1544 a request is finished on return to the foreground, never after the player said no',async()=>{
+ const make=async()=>{
+  const f=fixture({permission:'denied',preview:true}),s=screen(f,{context:'android-app',bridge:true,storage:intentStorage()});
+  s.el('dailyPushSettings').open=true;s.settings.returnFromSettings('on');await tick();await tick();await tick();
+  return {f,s};
+ };
+ const a=await make();a.f.setPermission('granted');
+ a.s.settings.foreground();await until(()=>enrolments(a.f));
+ assert.equal(enrolments(a.f),1);
+ const b=await make();await b.s.el('dailyPushDisable').onclick();b.f.setPermission('granted');
+ b.s.settings.foreground();await tick();await tick();await tick();
+ assert.equal(enrolments(b.f),0,'the reminder turned off meanwhile stays off');
 });
