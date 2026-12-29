@@ -404,6 +404,8 @@ Rollback control (#1462, [contract](../DAILY_RELEASE_1498.md)): `scripts/release
 
 Emergency pauses (#1458, [contract](../MODULE_PAUSES_1458.md)): `src/persistence/module-pauses.js` answers the calls of a paused module without network (both Supabase clients of `game-screen.js` are guarded); `src/admin/operations.js` shows and commands them; migration `20261229090000_module_pauses_1458.sql`.
 
+State of the service (#1461, #1463, [contract](../SERVICE_LOAD_1463.md)): `src/persistence/service-load.js` observes the essential calls and bounds the secondary reads of both Supabase clients.
+
 Health of the last version (#1459, #1460, [contract](../OBSERVABILITY_946.md)): `lumen_ops.release_health()` and the `release` incident (migration `20261229100000_release_health_1459.sql`), panel in `src/admin/operations.js`, mail in `scripts/lumen_activity_mail.py`.
 Guest journeys (#1504, [contract](../ANALYTICS_1504.md)): `analytics/guest-journey.js` keeps the last known state of a guest (fed by `attemptEngine` `onChange` / `onClose`, the V2 shell state, the sign-up funnel steps and window errors), `ui/analytics-guest-journeys.js` shows it in Cockpit › Business › Parcours invités. `automatedBrowser()` keeps tests out of guest sessions (#1503).
 

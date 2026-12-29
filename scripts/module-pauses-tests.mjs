@@ -87,8 +87,8 @@ test('every held call exists in the game: a renamed one would silently escape it
   for (const name of Object.values(PAUSED_CALLS).flat()) assert.ok(new RegExp('[\'"`]' + name + '[\'"`]').test(sources), name);
   const game = gameScreenSource();
   assert.equal((game.match(/supabase\.createClient\(/g) || []).length, 2, 'a new client must be guarded too');
-  assert.match(game, /createClient:\(\)=>guardPausedCalls\(/);
-  assert.match(game, /guardPausedCalls\(lumenSupabase,modulePauses\)/);
+  assert.match(game, /createClient:\(\)=>guardPausedCalls\(governServiceCalls\(/);
+  assert.match(game, /guardPausedCalls\(governServiceCalls\(lumenSupabase,serviceLoad,[^\n]*\),modulePauses\);/);
 });
 
 test('a purchase pause closes the three ways to pay, never the reading of a payment already made', () => {
