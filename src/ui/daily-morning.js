@@ -42,7 +42,7 @@ export function createMorningRecap(document,board,{t,locale,formatDuration,onClo
     const mine=el('p','daily-closure-rank',morningLine(board,{t,formatDuration}));mine.classList.add('daily-morning-mine');
     card.append(mine);
     const top=Array.isArray(board.general?.top)?board.general.top:[];
-    if(top.length)card.append(createPodium(document,top.map(row=>({...row,place:row.rank})),{value:row=>formatDuration(row.score),t}));
+    if(top.length)card.append(createPodium(document,top.map(row=>({...row,place:row.rank})),{value:row=>formatDuration(row.score),t,players:false}));
     if(!board.final)card.append(el('p','daily-closure-note',t('daily.morningProvisional')));
   }else{
     const title=el('h2','',t('daily.morningTodayTitle'));title.id='dailyMorningTitle';

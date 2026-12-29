@@ -56,7 +56,7 @@ function playerName(doc, className, row, t) {
   return name;
 }
 
-export function createPodium(doc, top, {value = (r) => r.value, t = (k) => k, you = true, label} = {}) {
+export function createPodium(doc, top, {value = (r) => r.value, t = (k) => k, you = true, label, players = true} = {}) {
   const list = node(doc, 'ol', cls('lumen-podium', 'ranking-podium'));
   list.setAttribute('aria-label', label || t('ranking.top'));
   for (const row of podiumSteps(top)) {
@@ -69,7 +69,8 @@ export function createPodium(doc, top, {value = (r) => r.value, t = (k) => k, yo
     li.append(
       medal,
       node(doc, 'span', cls('lumen-sr', 'ranking-place'), row.place ?? row.position),
-      playerName(doc, 'ranking-name', row, t),
+      // A pop-up keeps one cross and one action: its podium is read, not tapped.
+      players ? playerName(doc, 'ranking-name', row, t) : node(doc, 'span', 'ranking-name', row.nickname),
       node(doc, 'span', cls('ranking-time', 'lumen-value'), value(row)),
     );
     if (row.mine && you) li.append(node(doc, 'small', cls('ranking-you', 'lumen-sr'), t('ranking.you')));

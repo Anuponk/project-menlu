@@ -147,7 +147,7 @@ try {
   assert.equal(await evaluate("!!document.querySelector('.player-card-friend,.player-card-block')"), false);
   const before = await campaign();
   await click('.player-card-duel');
-  await waitFor("location.search.includes('duel=')&&!document.getElementById('challengeIntro')?.hidden");
+  await waitFor("location.search.includes('duel=')&&document.getElementById('challengeIntro')?.hidden===false");
   await capture('05-intro');
   assert.match(await evaluate("document.getElementById('challengeIntroCopy').textContent"), /Vega77, compagnon virtuel.*15:00/s);
   await click('#challengeStart');
@@ -167,7 +167,7 @@ try {
   assert.equal(await evaluate("document.getElementById('challengeResultReshare').hidden"), true);
   assert.equal(await campaign(), before, 'the campaign attempt is untouched');
   await click('#challengeResultRematch');
-  await waitFor("!document.getElementById('challengeIntro')?.hidden");
+  await waitFor("document.getElementById('challengeIntro')?.hidden===false");
   results.push({ companionDuel: true, retry: true, rematch: true, campaignPreserved: true });
 
   // 4. « Défier un ami » from a result, without playing again.

@@ -40,8 +40,12 @@ Fermer ce message sans réessayer laisse le duel « commencé » ; il se reprend
 
 ## Mise en service
 
-Migration `20261229130000_player_duels_1547.sql`, additive, à appliquer **après** celle de #1545 (elle s'y
-réfère). Avant elle, les fiches répondent « Action impossible pour le moment ».
+**État : migration `20261229130000_player_duels_1547.sql` appliquée en production le 29/12/2026, avec
+l'accord du propriétaire, et vérifiée en lecture** : 14 fonctions identiques à celles testées, tables
+fermées à la lecture directe, rien d'ouvert aux visiteurs. Les écrans arrivent avec la publication web.
+
+Les podiums des pop-ups (récapitulatifs du matin et de clôture) restent en lecture seule : une croix et
+une action, comme avant.
 
 Arrêt : `revoke execute on function public.lumen_player_act(uuid,text,text,integer) from authenticated;`
 coupe les envois ; même commande sur `public.lumen_virtual_duel(text,uuid,integer,text,integer,jsonb)`
