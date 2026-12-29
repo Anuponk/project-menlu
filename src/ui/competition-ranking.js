@@ -1,4 +1,11 @@
-import { createPodium, createRankRow, createMyPosition, createEmptyRanking } from './podium.js';
+import {
+  createPodium,
+  createRankRow,
+  createCompanionRow,
+  createMyPosition,
+  createEmptyRanking,
+} from './podium.js';
+import { mergeCompanions } from './companions.js';
 
 // A page is an authoritative server window, never an inferred list of opponents.
 // The position (not a tied rank) separates the three podium entries from the list.
@@ -37,6 +44,8 @@ export function createCompetitionRanking({
   document,
   t,
   loadPage,
+  // #1545: the virtual companions of this list, read once and apart; [] when there are none.
+  loadCompanions = null,
   owner,
   value,
   listOnly = false,
@@ -48,6 +57,7 @@ export function createCompetitionRanking({
   let token = 0,
     offset = listOnly ? 3 : 0,
     last = null,
+    companions = null,
     busy = false;
   const starts = [offset],
     cache = new Map();
@@ -69,7 +79,12 @@ export function createCompetitionRanking({
     root.replaceChildren(status);
     try {
       const limit = next === 0 ? 13 : 10;
-      const data = competitionPage(cache.get(next) ?? (await loadPage(next, limit)), next, limit);
+      companions ??= Promise.resolve(loadCompanions?.() ?? []).catch(() => []);
+      const [page, marks] = await Promise.all([
+        cache.get(next) ?? loadPage(next, limit),
+        companions,
+      ]);
+      const data = competitionPage(page, next, limit);
       if (request !== token || owner() !== account) return;
       cache.set(next, data);
       last = data;
@@ -83,16 +98,30 @@ export function createCompetitionRanking({
         const line = caption?.(data);
         if (line) root.append(el('p', 'v2-competition-caption', line));
       }
-      const rows = data.rows.filter((r) => r.position > 3);
+      const previousPage = starts.length > 1 ? cache.get(starts.at(-2)) : null;
+      const rows = marks.length
+        ? mergeCompanions(data.rows, marks, {
+            after: previousPage?.rows.filter((r) => r.position > 3).at(-1)?.score ?? null,
+            more: data.more,
+          })
+        : data.rows.filter((r) => r.position > 3);
       if (rows.length) {
         const list = el('ol', 'lumen-rank-list v2-competition-list');
         for (const row of rows) {
+          if (row.companion) {
+            const mark = createCompanionRow(document, row, { value, t });
+            mark.dataset.companion = String(row.id);
+            list.append(mark);
+            continue;
+          }
           const item = createRankRow(document, row, { value, t });
           item.dataset.position = String(row.position);
           if (row.virtual) item.append(el('small', 'ranking-virtual', t('ranking.echo')));
           list.append(item);
         }
         root.append(list);
+        if (rows.some((r) => r.companion))
+          root.append(el('p', 'v2-competition-caption', t('ranking.virtualNote')));
       }
       if (starts.length > 1 || data.more) {
         const nav = el('div', 'v2-competition-pages');
@@ -132,6 +161,7 @@ export function createCompetitionRanking({
     clear() {
       token++;
       cache.clear();
+      companions = null;
       root.replaceChildren();
       busy = false;
     },

@@ -318,6 +318,45 @@ try {
   await click('.v2-competition-adventure button');
   assert.equal(await questLabel(), 'Quête 1');
   await capture('07-quest-390');
+  // #1545: thirty virtual companions join the list of a quest: all reachable over the
+  // pages, written « Virtuel », without a rank; podium and headcount stay human.
+  await evaluate(
+    'window.__companions=Array.from({length:30},(_,i)=>({id:i,nickname:"Compagnon"+i,score:52+i*4}))',
+  );
+  await click('[data-competition-view="board"]');
+  await click('#v2HeaderContext .v2-competition-back');
+  await click('#v2Nav [data-v2-tab="sky"]');
+  await adventureRanking();
+  await settled();
+  await swipe(-110);
+  await settled();
+  await click('[data-competition-view="quest"]');
+  await settled();
+  const companions = [];
+  let humans = 0;
+  for (;;) {
+    await waitFor(
+      `document.querySelector('.v2-competition-board').getAttribute('aria-busy')==='false'`,
+    );
+    const page = await evaluate(`(()=>{const root=document.querySelector('.v2-competition-board'),
+      list=[...root.querySelectorAll('.is-companion')],next=root.querySelector('.v2-competition-pages button:last-child');
+      return {ids:list.map(e=>Number(e.dataset.companion)),tags:list.every(e=>e.textContent.includes('Virtuel')),
+       ranked:list.some(e=>e.dataset.place),humans:root.querySelectorAll('.lumen-rank-row:not(.is-companion)').length,
+       podium:root.querySelector('.lumen-podium').textContent,wide:root.scrollWidth>root.clientWidth,next:!!next&&!next.disabled}})()`);
+    assert.deepEqual([page.tags, page.ranked, page.wide], [true, false, false]);
+    assert(!page.podium.includes('Compagnon'), 'human podium');
+    if (!companions.length) await capture('07-quest-companions-390');
+    companions.push(...page.ids);
+    humans += page.humans;
+    if (!page.next) break;
+    await click('.v2-competition-board .v2-competition-pages button:last-child');
+  }
+  assert.equal(humans, 24);
+  assert.deepEqual(
+    [...companions].sort((x, y) => x - y),
+    Array.from({ length: 30 }, (_, i) => i),
+  );
+  await evaluate('window.__companions=[]');
   await click('[data-competition-view="board"]');
   assert.equal(await title(), secondTitle);
   await swipe(110);

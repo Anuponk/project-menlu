@@ -1414,6 +1414,17 @@ jobs:
             -f supabase/migrations/20261229110000_progressive_activation_1467.sql \
             -f supabase/migrations/20261229110000_progressive_activation_1467.sql \
             -f scripts/fixtures/progressive-activation-1467.sql
+      - name: Verify the thirty virtual companions and the human podiums (#1545)
+        env:
+          PGPASSWORD: isolated-test-only
+          LUMEN_SQL_FIXTURE: '1'
+        run: |
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 \
+            -c "alter default privileges in schema public grant execute on functions to anon,authenticated" \
+            -f supabase/migrations/20261229120000_virtual_companions_1545.sql \
+            -f supabase/migrations/20261229120000_virtual_companions_1545.sql \
+            -c "alter default privileges in schema public revoke execute on functions from anon,authenticated" \
+            -f scripts/fixtures/virtual-companions-1545.sql
       - name: Verify that every call of the game has its function (#1471)
         env:
           PGPASSWORD: isolated-test-only

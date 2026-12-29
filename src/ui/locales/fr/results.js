@@ -36,6 +36,8 @@ export default Object.freeze({
   'ranking.afterConfirmation': "Classement après confirmation",
   'ranking.board': "Classement de la grille",
   'ranking.top': "Les trois meilleurs temps",
+  'ranking.virtual': "Virtuel",
+  'ranking.virtualNote': "Les compagnons virtuels sont des repères de temps. Ils ne comptent pas dans le classement.",
   'ranking.echo': "Écho virtuel",
   'ranking.you': "Toi",
   'ranking.yourPlace': "Toi : {place}",

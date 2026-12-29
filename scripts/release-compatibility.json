@@ -20,6 +20,10 @@
     "20261229110000_progressive_activation_1467.sql": {
       "older_client": "works",
       "why": "Ajouts seulement, réservés à l'exploitant. Aucun écran ni aucune fonction existante ne les appelle."
+    },
+    "20261229120000_virtual_companions_1545.sql": {
+      "older_client": "works",
+      "why": "Lecture ajoutée, ignorée d'un client plus ancien. Le podium de victoire ne reçoit plus d'Échos : il montre un à trois humains, cas déjà géré."
     }
   }
 }
