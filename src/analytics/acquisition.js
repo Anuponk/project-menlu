@@ -11,17 +11,6 @@ export function discoveryUrlFor(locale) {
   const language = String(locale || '').toLowerCase().split(/[-_]/)[0];
   return Object.hasOwn(DISCOVERY_PAGES, language) ? DISCOVERY_PAGES[language] : DISCOVERY_PAGES.fr;
 }
-export function isDiscoveryUrl(url) {
-  try {
-    const { origin, pathname } = new URL(url);
-    return Object.values(DISCOVERY_PAGES).some(page => {
-      const known = new URL(page);
-      return known.origin === origin && known.pathname === pathname;
-    });
-  } catch {
-    return false;
-  }
-}
 
 const campaignMedia = new Map([
   ['player_share', 'referral'],

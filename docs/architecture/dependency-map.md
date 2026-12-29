@@ -334,3 +334,8 @@ Native seasonal presentation (#1056/#1057/#1064): static campaign/seasonal-event
 ## Cockpit Central (#1213)
 
 Existing Supabase session -> internal capability -> private `lumen_cockpit` projections -> desktop views. Premium writes additionally require `premium_grants_write` and use the existing grants and journal. Existing monitors -> source-labelled probe history. See [contract](../COCKPIT_CENTRAL_1213.md).
+
+## Contrôle des dépendances (#1469)
+
+`npm run structure:check` refuse tout nouveau cycle d'imports dans `src/` et donne son chemin exact.
+Référence du 29/12/2026 : aucun cycle. Exceptions et limites : [CODE_HEALTH_1456](../CODE_HEALTH_1456.md).

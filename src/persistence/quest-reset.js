@@ -1,3 +1,4 @@
+// @ts-check
 // A reset epoch is supplied only by an authenticated, verified server profile.
 // It revokes obsolete achievements, never changes balances or other quests.
 export function canonicalIntentVersionKey(entry){
@@ -5,11 +6,15 @@ export function canonicalIntentVersionKey(entry){
  const version=marker&&marker[1]!=='1'?marker[1]:'0';
  return JSON.stringify([entry.questId,version]);
 }
+/** @param {import('../../types/lumen.d.ts').QuestState | null | undefined} entry @returns {number} */
 export function questResetRevision(entry){
  const revision=entry?.resetRevision??0;
  if(!Number.isSafeInteger(revision)||revision<0||(revision>0&&!Number.isFinite(Date.parse(entry.resetAt))))throw Error('Invalid quest reset revision');
  return revision;
 }
+/** @param {import('../../types/lumen.d.ts').Profile} local
+ * @param {import('../../types/lumen.d.ts').Profile} remote
+ * @returns {{profile: import('../../types/lumen.d.ts').Profile, changed: boolean}} */
 export function alignQuestResets(local,remote){
  const aligned=structuredClone(local);let changed=false;
  for(const id of new Set([...Object.keys(local.canonicalQuestState||{}),...Object.keys(remote.canonicalQuestState||{})])){
@@ -19,6 +24,7 @@ export function alignQuestResets(local,remote){
  }
  return {profile:aligned,changed};
 }
+/** @param {Storage} storage @param {import('../../types/lumen.d.ts').Profile} remote @param {import('../../types/lumen.d.ts').SessionOptions} [options] */
 export function installVerifiedQuestResets(storage,remote,{userId,sessionValid=()=>true}={}){
  if(!userId||!sessionValid())throw Error('Quest reset session changed');
  const key='lumenProgressV1',raw=storage.getItem(key);if(raw===null)return false;

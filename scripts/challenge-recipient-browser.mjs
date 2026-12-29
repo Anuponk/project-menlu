@@ -144,7 +144,8 @@ export async function verifyChallengeRecipient({send,evaluate},url){
  // #888: started on another device (no local attempt): the clock resumes at the
  // server-measured elapsed time, never from zero; the same participation is reused.
  const clockSeconds=async()=>{const parts=(await evaluate(`document.getElementById('time').textContent`)).trim().split(':').map(Number);return parts.reduce((t,p)=>t*60+p,0)};
- await open({send,evaluate},url,serverModel({quest:legacyPremium,participant:{status:'started'},startedAgoMs:450_000}));
+ // Half a second past 7:30: on the exact edge, one millisecond of rounding showed 7:29 (#1476).
+ await open({send,evaluate},url,serverModel({quest:legacyPremium,participant:{status:'started'},startedAgoMs:450_500}));
  await until(evaluate,`!document.getElementById('challengeIntro').hidden`,'cross-device intro');
  assert.equal(await evaluate(`document.getElementById('challengeStart').textContent`),'Reprendre le défi');
  assert.match(await evaluate(`document.getElementById('challengeIntroCopy').textContent`),/autre appareil.*7:30/s,'The resume explains the counted time');

@@ -754,6 +754,10 @@ the attempt (asked again next time). `guest-ranking-tests.mjs` covers the three 
 Step-by-step activation (#1467), migration `20261229110000_progressive_activation_1467.sql`, additive,
 not applied in production and used by no function yet: [PROGRESSIVE_ACTIVATION_1467](PROGRESSIVE_ACTIVATION_1467.md).
 
+Types of the critical data (#1470). `types/lumen.d.ts` describes the profile, the facts of a run,
+the receipts, the Supabase answers, the commercial state and the grids; `npm run types:check` compares
+ten modules with it. A changed field is changed there too: [CODE_HEALTH_1456](CODE_HEALTH_1456.md).
+
 Progress consistency audit (#1464). `scripts/progress-consistency-audit.sql` is a read-only,
 bounded, counts-only comparison of victories, saved progress, rights and rankings:
 [PROGRESS_CONSISTENCY_1464](PROGRESS_CONSISTENCY_1464.md).

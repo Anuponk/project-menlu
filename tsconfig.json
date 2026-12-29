@@ -1,0 +1,26 @@
+{
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": false,
+    "noEmit": true,
+    "target": "esnext",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "lib": ["esnext", "dom", "dom.iterable"],
+    "types": [],
+    "skipLibCheck": true
+  },
+  "files": [
+    "types/lumen.d.ts",
+    "src/campaign/quest-rules.js",
+    "src/campaign/quest-victory.js",
+    "src/campaign/ranking.js",
+    "src/persistence/canonical-command.js",
+    "src/persistence/canonical-recovery-errors.js",
+    "src/persistence/commerce.js",
+    "src/persistence/quest-command.js",
+    "src/persistence/quest-reset.js",
+    "src/persistence/service-load.js",
+    "src/persistence/wallet-command.js"
+  ]
+}

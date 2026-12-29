@@ -143,7 +143,7 @@ export const PRODUCTION_SUPABASE_BLOCK=process.env.LUMEN_TEST_ALLOW_PRODUCTION==
 // Chrome answers « Inspected target navigated or closed » (two CI reruns on 2026-12-23).
 // The evaluation is run again once, on the page that replaced it, after that page has loaded;
 // the retry is announced, and a second failure is thrown with the expression.
-export const NAVIGATED=/Inspected target navigated or closed|Execution context was destroyed|Cannot find context with specified id/;
+export const NAVIGATED=/Inspected target navigated or closed|Execution context was destroyed|Cannot find context with specified id|Script not found/;
 export function createEvaluate(getSend,{wait=ms=>new Promise(resolve=>setTimeout(resolve,ms)),log=message=>console.error(message)}={}){
  const once=async(expression,awaitPromise)=>{
   const result=await getSend()('Runtime.evaluate',{expression,awaitPromise,returnByValue:true});

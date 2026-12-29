@@ -1,3 +1,4 @@
+// @ts-check
 // #1030 LUMEN Premium — commerce state and quota reconciliation (client side).
 // Free-first (docs/PREMIUM_1030.md): the public switches are read at most once per
 // TTL and cached per owner; the account state (Premium, durable activation, day
@@ -9,7 +10,9 @@ import {normalizeCommerceConfig,quotasApply,COMMERCE_DEFAULTS} from '../campaign
 
 export const COMMERCE_CONFIG_TTL_MS=6*3600*1000;
 
+/** @param {{rpc?: import('../../types/lumen.d.ts').RpcClient["rpc"], ledgerFor?: (owner: string | null) => any, now?: () => number, onChange?: (state: import('../../types/lumen.d.ts').CommerceState) => void}} [options] */
 export function createCommerceClient({rpc,ledgerFor,now=()=>Date.now(),onChange=()=>{}}={}){
+ /** @type {import('../../types/lumen.d.ts').CommerceState} */
  let current={owner:null,config:COMMERCE_DEFAULTS,premium:false,premiumSource:null,preview:false,ready:false};
  let flight=null,syncing=null,generation=0;
  // Account state read in THIS page session: a refund or a revocation made since the
@@ -23,6 +26,7 @@ export function createCommerceClient({rpc,ledgerFor,now=()=>Date.now(),onChange=
  }
  // signedIn: verified account owner; previewCapability: from the already loaded
  // internal capabilities (no extra read to know a QA account).
+ /** @param {{owner?: string | null, signedIn?: boolean, previewCapability?: boolean, force?: boolean}} [options] */
  async function refresh({owner,signedIn=false,previewCapability=false,force=false}={}){
   const id=++generation, ledger=ledgerFor(owner), cached=fromCache(owner);
   set({...cached,preview:signedIn?previewCapability:false,ready:true});
@@ -53,6 +57,7 @@ export function createCommerceClient({rpc,ledgerFor,now=()=>Date.now(),onChange=
   return flight;
  }
  // Batched reconciliation; called after an attempt is counted and at hydration.
+ /** @param {{owner?: string | null, signedIn?: boolean}} [options] */
  async function sync({owner,signedIn=false}={}){
   if(!signedIn||!owner)return {skipped:'guest'};
   if(!quotasApply(current)) return {skipped:'off'};
@@ -81,6 +86,7 @@ export function createCommerceClient({rpc,ledgerFor,now=()=>Date.now(),onChange=
 // Premium-only surfaces: visible to a Premium account (acquired rights are never
 // hidden), otherwise only once the commercial model is public and the player has
 // reached the threshold, or in QA preview. Never during the discovery phase.
+/** @param {{state?: import('../../types/lumen.d.ts').CommerceState | null, feature?: string, activated?: boolean}} [options] */
 export function premiumSurfaceVisible({state,feature,activated=false}={}){
  if(!state)return false;
  const on=feature?!!state.config?.[feature]:true;
