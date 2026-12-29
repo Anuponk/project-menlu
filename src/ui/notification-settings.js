@@ -125,7 +125,13 @@ export function setupNotificationSettings({
             ? t(PHONE_STATUS[m.phone], { device: m.device })
             : '';
     phone.dataset.state = m.phone;
-    const action = blocked ? (m.direct ? (m.stale ? 'notif.retry' : 'daily.pushOpenSettings') : '') : PHONE_ACTION[m.phone];
+    const action = blocked
+      ? m.direct
+        ? m.stale
+          ? 'notif.retry'
+          : 'daily.pushOpenSettings'
+        : ''
+      : PHONE_ACTION[m.phone];
     phoneAction.hidden = !action;
     phoneAction.textContent = action ? t(action, { device: m.device }) : '';
     // Blocked without the app's own bridge: the guided help and a re-check, as before.
