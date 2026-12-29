@@ -4158,5 +4158,9 @@
   "playerCard.error.player_unavailable": "697bee08dbadb932a540ff74",
   "playerCard.error.no_ranked_time": "48142c8754384a173a80a109",
   "playerCard.error.companion_unavailable": "daef3a106969b008055a20d0",
-  "playerCard.error.unavailable": "8848635ae5c51dbcd35f3c7c"
+  "playerCard.error.unavailable": "8848635ae5c51dbcd35f3c7c",
+  "socialPush.virtualCopy": "56c0ea2ce5e4d41fae1ad0ee",
+  "socialPush.virtualDisable": "1ed8f4e6eacd5ba5bd140e61",
+  "socialPush.virtualOn": "db05f179d80a9a71ef918b2d",
+  "notif.virtualChallenge": "d3d3023a77d06395d1aadb7d"
 }

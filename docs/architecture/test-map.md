@@ -78,6 +78,9 @@ participants. `rankings-score-concurrency.py` covers concurrent records, badges
 and population changes on two quests of the same adventure. See the
 [score contract](../HIGHSCORE_ROLLOUT.md#classement-général-par-aventure-974).
 
+Companions' invitations #1548 (shipped closed): `fixtures/virtual-comeback-1548.sql` (four deadlines over sixty days on a
+simulated clock, night, summer time, two devices, return or withdrawal just before the send) and `social-push-tests.mjs`.
+
 Player card and duels #1547: `player-duels-tests.mjs`, `player-duels-browser-tests.mjs` (card on top, two separate
 actions, companion duel, rematch, challenge from a result) and `fixtures/player-duels-1547.sql` (reference kept
 after a rename, one delivery, limits, block, preference, training duel apart).

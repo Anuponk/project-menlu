@@ -85,6 +85,7 @@ export default Object.freeze({
   'notif.duelResult': "Résultats de mes duels",
   'notif.dailyResult': "Classement du Défi du jour",
   'notif.weeklyRecap': "Bilan de la semaine",
+  'notif.virtualChallenge': "Défis des compagnons virtuels",
   'daily.pushOfferEnable': "Activer",
   'daily.title': "Défi du jour",
   'daily.chip': "Défi du jour",

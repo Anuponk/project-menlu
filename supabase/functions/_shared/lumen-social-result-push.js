@@ -14,7 +14,8 @@ const copy={
   daily:{title:'Classement du Défi du jour ✦',ranked:(rank,total)=>`Le classement est définitif : tu es n° ${rank} sur ${total}.`,
    plain:'Le classement est définitif. Découvre ton résultat.'},
   weekly:{title:'Bilan de la semaine ✦',ranked:(rank,total)=>`La semaine est terminée : tu es n° ${rank} sur ${total}.`,
-   plain:'La semaine est terminée. Découvre le podium.'}
+   plain:'La semaine est terminée. Découvre le podium.'},
+  virtual:{title:name=>`Défi virtuel de ${name} ✦`,body:time=>`Peux-tu battre son temps de ${time} ? Une grille que tu connais t’attend.`}
  },
  en:{
   duel:{title:'Duel result ✦',one:name=>`${name} played your challenge. See the result.`,
@@ -22,7 +23,8 @@ const copy={
   daily:{title:'Daily Challenge ranking ✦',ranked:(rank,total)=>`The ranking is final: you are #${rank} of ${total}.`,
    plain:'The ranking is final. See your result.'},
   weekly:{title:'Weekly recap ✦',ranked:(rank,total)=>`The week is over: you are #${rank} of ${total}.`,
-   plain:'The week is over. See the podium.'}
+   plain:'The week is over. See the podium.'},
+  virtual:{title:name=>`Virtual challenge from ${name} ✦`,body:time=>`Can you beat its time of ${time}? A grid you know is waiting.`}
  },
  es:{
   duel:{title:'Resultado del duelo ✦',one:name=>`${name} ha jugado tu desafío. Descubre el resultado.`,
@@ -30,9 +32,12 @@ const copy={
   daily:{title:'Clasificación del Reto del día ✦',ranked:(rank,total)=>`La clasificación es definitiva: eres el n.º ${rank} de ${total}.`,
    plain:'La clasificación es definitiva. Descubre tu resultado.'},
   weekly:{title:'Resumen de la semana ✦',ranked:(rank,total)=>`La semana ha terminado: eres el n.º ${rank} de ${total}.`,
-   plain:'La semana ha terminado. Descubre el podio.'}
+   plain:'La semana ha terminado. Descubre el podio.'},
+  virtual:{title:name=>`Desafío virtual de ${name} ✦`,body:time=>`¿Puedes batir su tiempo de ${time}? Te espera una cuadrícula que conoces.`}
  }
 };
+// « 1 min 32 s », the same in the three languages.
+const spoken=seconds=>seconds<60?`${seconds} s`:`${Math.floor(seconds/60)} min${seconds%60?` ${String(seconds%60).padStart(2,'0')} s`:''}`;
 // A rank is worded only when it is a real place in a real ranking.
 const placed=(rank,total)=>Number.isInteger(rank)&&Number.isInteger(total)&&rank>=1&&total>=rank&&total<=10_000_000;
 
@@ -62,6 +67,13 @@ export function socialResultPayload(ticket,now=Date.now()){
   if(typeof detail?.monday!=='string'||!DAY.test(detail.monday)||new Date(detail.monday+'T00:00:00Z').getUTCDay()!==1)return null;
   return {type:'weekly-recap',...base,monday:detail.monday,title:words.weekly.title,
    body:placed(detail.rank,detail.total)?words.weekly.ranked(detail.rank,detail.total):words.weekly.plain};
+ }
+ // #1548: a virtual companion, named as such; the duel is a training one, already prepared.
+ if(category==='virtual_challenge'){
+  const name=typeof detail?.companion==='string'?detail.companion.trim():'';
+  if(name.length<2||name.length>24||typeof detail.duelId!=='string'||!UUID.test(detail.duelId)||
+     !Number.isInteger(detail.seconds)||detail.seconds<1||detail.seconds>86400)return null;
+  return {type:'virtual-challenge',...base,duelId:detail.duelId,title:words.virtual.title(name),body:words.virtual.body(spoken(detail.seconds))};
  }
  return null;
 }

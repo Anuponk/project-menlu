@@ -86,4 +86,7 @@ export default Object.freeze({
   'socialPush.weeklyCopy': "Un message le lundi, quand une semaine que tu as jouée est terminée.",
   'socialPush.weeklyDisable': "Ne plus m’envoyer le bilan de la semaine",
   'socialPush.weeklyOn': "Tu reçois le bilan des semaines que tu as jouées.",
+  'socialPush.virtualCopy': "Un compagnon virtuel te propose un duel si tu n’es pas venu depuis 2, 5, 10 puis 20 jours. Jamais la nuit.",
+  'socialPush.virtualDisable': "Ne plus recevoir de défis des compagnons virtuels",
+  'socialPush.virtualOn': "Tu reçois les défis des compagnons virtuels quand tu t’absentes.",
 });

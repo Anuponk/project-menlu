@@ -8978,7 +8978,9 @@ new MutationObserver(checkDailyPopups).observe(document.getElementById('mapModal
 watchDialogs({document,notify:()=>{if(document.getElementById('mapModal')?.hidden===false)checkDailyPopups();else storeReview?.check()}});
 document.addEventListener('lumen:profile-ready',checkDailyPopups);
 // #1194: the invitation needs a verified profile; Mon ciel may have opened before it.
-document.addEventListener('lumen:profile-ready',()=>{reportPlayNativeSession();void maybeShowPlayInvitation();resumeRankingTarget()});
+document.addEventListener('lumen:profile-ready',()=>{reportPlayNativeSession();void maybeShowPlayInvitation();resumeRankingTarget();
+ // #1548: back in Lumen, on a visible page: a prepared invitation is dropped, an opened one is noted.
+ if(!document.hidden){socialPushSettings.refreshDevice();const duel=virtualDuelId(location.search);if(duel)socialPushSettings.invitationOpened(duel)}});
 checkDailyPopups();
 const accountSessionStart=previewDay?null:initializeAccountSession();
 if(accountSessionStart)void accountSessionStart.then(async()=>{

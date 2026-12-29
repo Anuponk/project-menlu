@@ -12,9 +12,10 @@ const DEVICE_KEY='lumenSocialPushDeviceV1';
 const UNAVAILABLE_RETRY_MS=5*60_000;
 const DEVICE_RENEWAL_MS=30*24*60*60_000;
 const DEVICE_RETRY_MS=60*60_000;
+const SEEN_EVERY_MS=30*60_000;
 export const SOCIAL_PUSH_CATEGORY='friend_challenge';
 // Category -> the part of its element ids and wording keys in Mon espace.
-export const SOCIAL_PUSH_CATEGORIES={friend_challenge:'Friend',duel_result:'Duel',daily_result:'Daily',weekly_recap:'Weekly'};
+export const SOCIAL_PUSH_CATEGORIES={friend_challenge:'Friend',duel_result:'Duel',daily_result:'Daily',weekly_recap:'Weekly',virtual_challenge:'Virtual'};
 
 const accepted=state=>Object.keys(state?.categories??{}).filter(category=>state.categories[category]===true).sort();
 
@@ -26,7 +27,7 @@ export function createSocialPushClient({win,storage=win.localStorage,getOwner,rp
  const subscriptionOf=registration=>step('subscription',registration.pushManager.getSubscription());
  const supported=!!(workers&&win.PushManager&&win.Notification&&win.crypto?.randomUUID);
  const permission=()=>supported?win.Notification.permission:'unsupported';
- let discovery=null,lastDeviceRefresh=null,restoring=null,restoredFor=null;
+ let discovery=null,lastDeviceRefresh=null,restoring=null,restoredFor=null,lastSeen=null;
  const readDevice=()=>{
   try{return JSON.parse(storage.getItem(DEVICE_KEY))}catch{return null}
  };
@@ -215,6 +216,16 @@ export function createSocialPushClient({win,storage=win.localStorage,getOwner,rp
     storage.setItem(DEVICE_KEY,JSON.stringify({...device,timezone,language,refreshedAt:timestamp}));
   },
   owner(){return getOwner()},
+  // #1548: the player is back, on a visible page. Said only by a phone that accepted the
+  // companions' invitations, at most every half hour; `duel` is the invitation opened.
+  async cameBack(duel=null){
+   const owner=getOwner(),device=readDevice();
+   if(!owner||!duel&&!(device?.owner===owner&&device.categories?.includes('virtual_challenge')))return false;
+   if(!duel&&lastSeen?.owner===owner&&now()-lastSeen.at<SEEN_EVERY_MS)return false;
+   lastSeen={owner,at:now()};
+   const {data,error}=await step('request',rpc('lumen_virtual_comeback_seen',{p_duel:duel}));
+   return !error&&data===true;
+  },
   // Another account on this device, or this account signed out: its messages stop here,
   // its accord is untouched. #1349: a page that merely acts for no account (QA session,
   // session not restored yet) no longer unsubscribes this device.
@@ -237,7 +248,7 @@ export function setupSocialPushSettings({client,document,t}){
   status:element(category===SOCIAL_PUSH_CATEGORY?'socialPushStatus':'socialPush'+name+'Status'),
   enable:element('socialPush'+name+'Enable'),disable:element('socialPush'+name+'Disable')}))
   .filter(row=>row.status&&row.enable&&row.disable);
- if(!settings||!rows.some(row=>row.category===SOCIAL_PUSH_CATEGORY))return {accountOpened(){},refreshDevice(){},ownerChanged(){},
+ if(!settings||!rows.some(row=>row.category===SOCIAL_PUSH_CATEGORY))return {accountOpened(){},refreshDevice(){},invitationOpened(){},ownerChanged(){},
   model:()=>({rows:[]}),onChange:()=>()=>{},toggle(){},enrol(){}};
  let state=null,requestId=0,working=null,notice=null;
  // #1349: the V2 Notifications screen shows the same accords, one switch each. `lastNotice`
@@ -311,7 +322,8 @@ export function setupSocialPushSettings({client,document,t}){
  render();
  return {
   accountOpened(){void refresh()},
-  refreshDevice(){void client.refreshDevice().catch(()=>{})},
+  refreshDevice(){void client.refreshDevice().catch(()=>{});void client.cameBack?.().catch(()=>{})},
+  invitationOpened(duel){void client.cameBack?.(duel).catch(()=>{})},
   ownerChanged({signedOut=false}={}){
    if(state?.owner&&state.owner===client.owner())return;
    state=null;lastNotice=null;requestId++;render();

@@ -621,3 +621,62 @@ test('#1544 nothing is registered again without permission, without accord, or o
  c.accountOpened();c.refreshDevice();await settled();
  assert.equal(enables(other),0,'an accord given elsewhere never enrols this phone');
 });
+
+// #1548: invitations of the virtual companions to an absent player.
+const DUEL='33333333-3333-4333-8333-333333333333';
+test('#1548 the invitation says it is virtual, names the time, and opens its own duel only',()=>{
+ const now=Date.parse('2026-12-29T12:00:00Z'),ticket={reservationId:DEVICE,category:'virtual_challenge',count:1,locale:'fr',expiresAt:'2026-12-29T14:00:00Z',
+  detail:{duelId:DUEL,companion:'LunaBleue',seconds:92}};
+ assert.deepEqual(socialResultPayload(ticket,now),{type:'virtual-challenge',id:DEVICE,expiresAt:Date.parse(ticket.expiresAt),duelId:DUEL,
+  title:'Défi virtuel de LunaBleue ✦',body:'Peux-tu battre son temps de 1 min 32 s ? Une grille que tu connais t’attend.'});
+ assert.match(socialResultPayload({...ticket,locale:'en',detail:{...ticket.detail,seconds:45}},now).title,/^Virtual challenge/);
+ assert.match(socialResultPayload({...ticket,locale:'es',detail:{...ticket.detail,seconds:120}},now).body,/de 2 min\?/);
+ for(const bad of [{count:2},{detail:{}},{detail:{...ticket.detail,duelId:'x'}},{detail:{...ticket.detail,seconds:0}},{detail:{...ticket.detail,companion:''}},{expiresAt:'2026-12-29T11:00:00Z'}])
+  assert.equal(socialResultPayload({...ticket,...bad},now),null);
+});
+test('#1548 the worker shows it only with its own accord and builds the address itself',async()=>{
+ const handlers={},shown=[],store=new Map(),opened=[];
+ const self={location:{origin:'https://lumen.example'},addEventListener:(name,fn)=>{handlers[name]=fn},skipWaiting(){},
+  registration:{showNotification:async(title,options)=>shown.push([title,options])},clients:{openWindow:async url=>opened.push(url)}};
+ const cache={match:async key=>store.get(key),put:async(key,value)=>store.set(key,value),delete:async key=>store.delete(key)};
+ vm.runInNewContext(read('../src/ui/social-push-worker.js'),{self,URL,Response:class{constructor(b){this.b=b}async json(){return JSON.parse(this.b)}},caches:{open:async()=>cache},Date,Number,Object,Array,JSON});
+ const run=async(name,event)=>{let done;handlers[name]({...event,waitUntil:p=>{done=p}});await done};
+ const accept=categories=>run('message',{data:{type:'LUMEN_SOCIAL_PUSH_LOCAL',categories},ports:[{postMessage(){}}]});
+ const push=data=>run('push',{data:{json:()=>data}});
+ const message={type:'virtual-challenge',id:DEVICE,expiresAt:Date.now()+60_000,duelId:DUEL,title:'Défi virtuel de Capella ✦',body:'…'};
+ await accept(['friend_challenge']);await push(message);assert.equal(shown.length,0,'friends’ challenges never open the companions’');
+ await accept(['virtual_challenge']);await push(message);
+ assert.equal(shown[0][1].data.path,'/?duel='+DUEL);
+ for(const duelId of ['x','../admin',null])await push({...message,duelId});
+ assert.equal(shown.length,1);
+ await run('notificationclick',{notification:{close(){},data:shown[0][1].data}});
+ assert.deepEqual(opened,['https://lumen.example/?duel='+DUEL]);
+});
+test('#1548 the return is said only by a phone that accepted, twice an hour at most, or for the opened duel',async()=>{
+ const calls=[],data=new Map(),clock={now:1e9};
+ const client=createSocialPushClient({win:{navigator:{},location:{origin:'https://lumen.example'},setTimeout,clearTimeout},getOwner:()=>'account-a',locale:()=>'fr',now:()=>clock.now,
+  storage:{getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)},rpc:async(name,args)=>{calls.push([name,args]);return {data:true}}});
+ assert.equal(await client.cameBack(),false);
+ const device=(owner,categories)=>data.set('lumenSocialPushDeviceV1',JSON.stringify({owner,id:DEVICE,categories}));
+ device('account-a',['friend_challenge']);assert.equal(await client.cameBack(),false);
+ device('account-b',['virtual_challenge']);assert.equal(await client.cameBack(),false);
+ assert.deepEqual(calls,[]);
+ device('account-a',['virtual_challenge']);
+ assert.equal(await client.cameBack(),true);await client.cameBack();assert.equal(calls.length,1);
+ clock.now+=31*60_000;await client.cameBack();assert.equal(calls.length,2);
+ assert.equal(await client.cameBack(DUEL),true);assert.deepEqual(calls.at(-1),['lumen_virtual_comeback_seen',{p_duel:DUEL}]);
+});
+test('#1548 its own switch: hidden until the service offers it, never implied by another accord',async()=>{
+ const closed=fixture({consented:true,permission:'granted'}),a=screen(closed);
+ a.settings.accountOpened();for(let i=0;i<10;i++)await new Promise(r=>setTimeout(r,0));
+ assert.equal(a.settings.model().rows.find(r=>r.name==='Virtual').view,'hidden');
+ const f=fixture({offered:[...ALL,'virtual_challenge']}),{settings}=screen(f);
+ settings.accountOpened();for(let i=0;i<10;i++)await new Promise(r=>setTimeout(r,0));
+ const row=()=>settings.model().rows.find(r=>r.category==='virtual_challenge');
+ assert.deepEqual([row().view,row().on],['off',false]);
+ await settings.toggle('virtual_challenge',true);
+ assert.deepEqual(f.categories,{virtual_challenge:true});
+ await settings.toggle('virtual_challenge',false);
+ assert.deepEqual(f.categories,{});
+});
+

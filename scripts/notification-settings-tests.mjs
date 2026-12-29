@@ -912,7 +912,7 @@ test('#1035 a served account finds the friends notifications in the Notification
       el('notifSocial' + name + 'Switch').disabled,
     ]),
     NAMES.map(() => [false, 'false', false]),
-    'four categories, all off, each with its own switch',
+    'every category, all off, each with its own switch',
   );
   // One accord at a time; the reminder is not an accord for them and is not changed.
   const dailyCalls = server.calls.length;
@@ -920,7 +920,7 @@ test('#1035 a served account finds the friends notifications in the Notification
   await settle(12);
   assert.deepEqual(
     NAMES.map((name) => el('notifSocial' + name + 'Switch').getAttribute('aria-checked')),
-    ['false', 'false', 'false', 'true'],
+    ['false', 'false', 'false', 'true', 'false'],
   );
   assert.deepEqual(friends.store.categories, { weekly_recap: true });
   assert.equal(
@@ -950,7 +950,7 @@ test('#1035 an account that is not served sees no friends block; an accord given
   assert.equal(view.el('notifFriends').hidden, false);
   assert.deepEqual(
     NAMES.map((name) => view.el('notifSocial' + name).hidden),
-    [false, true, true, true],
+    [false, true, true, true, true],
   );
   assert.equal(view.el('notifSocialFriendSwitch').getAttribute('aria-checked'), 'true');
   assert.equal(view.el('notifSocialFriendSwitch').disabled, false);
@@ -1060,8 +1060,8 @@ test('#1349 Mon espace hosts the row and the screen; the V1 panels are not moved
   assert.doesNotMatch(screen, /<details/, 'no folding panel in the screen');
   assert.equal(
     screen.split('role="switch"').length - 1,
-    6,
-    'the reminder, four push categories, and podium',
+    7,
+    'the reminder, five push categories (#1548 added the companions), and podium',
   );
   // The bell (in the game) and the pushes (on the device) are two titled sections.
   const bell = screen.slice(screen.indexOf('id="notifBell"'), screen.indexOf('id="notifPush"'));
