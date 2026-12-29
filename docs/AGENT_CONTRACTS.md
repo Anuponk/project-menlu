@@ -87,7 +87,7 @@ When a product rule, reward, progression rule, data contract, UX invariant, anal
 - Assistance unlocks are teaching milestones. After quest-1 manual learning, Marquage auto defaults on and restores the voluntary per-account preference. At visible quest 6, spotlight the real control and require unchecking once (already unchecked satisfies it); explain badge impact and allow immediate re-enabling. At quest 11 (index 10), when Contrôle guidé becomes an autonomy choice, explain that it can be re-enabled; merely being enabled does not invalidate badges, but an actual guided intervention marks assistance. Assistance removes Autonomie and therefore Maîtrise, while Rapidité remains possible. Do not present assisted play as inferior.
 
 
-- Badge onboarding follows `performanceEligibility`: all four badges are available from quest 1. Name the goals in the objective step, explain conditions at quest 3 without a badge-unlock promise, and recall assistance choices at quest 6. Preserve SEE → UNDERSTAND → ACT, same-run performance, assistance effects and qualification cooldown.
+- Badge onboarding follows `performanceEligibility`: all four badges are available from quest 1. Say nothing of them during the tutorial; explain the four conditions once, on the result screen of the very first victory (`skyRevealBadgesIntro`, #1317), without a badge-unlock promise. Preserve SEE → UNDERSTAND → ACT, same-run performance, assistance effects and qualification cooldown.
 
 
 ## Mandatory onboarding impact check

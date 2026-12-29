@@ -61,10 +61,13 @@ try {
     assert.equal(board.levelIndex,0);
     assert.equal(await evaluate('document.getElementById("attemptMask").hidden'),true,'First quest starts directly on the real cell');
     const untouched=JSON.stringify(board.state);
-    assert.equal(await evaluate('document.querySelectorAll(".learning-territory-number").length'),5,'SEE numbers the five territories');
+    // #1317: no reading step; the first Guardian of the one-cell territory at once.
+    assert.equal(await evaluate('document.getElementById("board").dataset.learningStage'),'place');
+    assert.equal(await evaluate('document.getElementById("scriptedLearnTitle").textContent'),'Un territoire, un Gardien');
+    assert.equal(await evaluate('getComputedStyle(document.getElementById("masteryLive")).visibility'),'hidden','No mastery line during the tutorial');
     await input(await point(0,0),viewport.mobile);
-    assert.equal(JSON.stringify((await snapshot()).state),untouched,'SEE/UNDERSTAND blocks board actions');
-    assert.equal(await evaluate('JSON.parse(localStorage.getItem("lumenActiveAttemptV1")).state'),'READY','Ignored intro taps cannot start the attempt');
+    assert.equal(JSON.stringify((await snapshot()).state),untouched,'Only the taught cell answers');
+    assert.equal(await evaluate('JSON.parse(localStorage.getItem("lumenActiveAttemptV1")).state'),'READY','Ignored taps cannot start the attempt');
     // #711: the tutorial blocks gameplay taps, never the full-screen account layers above it
     // (signed out on a learning account, account switch failure diagnostic).
     await evaluate('document.getElementById("signedOutScreen").hidden=false;document.body.classList.add("signed-out-neutral")');
@@ -76,19 +79,8 @@ try {
     assert.equal(await evaluate('document.getElementById("accountSwitchHoldReport").hidden'),false,'#711: Diagnostic opens its report during the tutorial');
     await evaluate('document.getElementById("accountSwitchHold").hidden=true;document.getElementById("accountSwitchHoldReport").hidden=true');
     assert.equal(JSON.stringify((await snapshot()).state),untouched,'Account layers never change the learning board');
-    const introTitles=[];
-    for(let intro=0;intro<6;intro++){
-      introTitles.push(await evaluate('document.getElementById("scriptedLearnTitle").textContent'));
-      assert.equal(JSON.stringify((await snapshot()).state),untouched,'Intro navigation never changes the board');
-      const nextRect=await evaluate(`(()=>{const r=document.getElementById('learningCoachNext').getBoundingClientRect();return {top:r.top,bottom:r.bottom,left:r.left,right:r.right}})()`);
-      assert(nextRect.top>=0&&nextRect.bottom<=viewport.height&&nextRect.left>=0&&nextRect.right<=viewport.width,'Next stays visible without scrolling');
-      await evaluate('document.getElementById("learningCoachNext").click()');
-      await sleep(40);
-    }
-    assert.deepEqual(introTitles,['Observe le plateau','Ton objectif','Un par territoire','Un par ligne et par colonne','Ils gardent leurs distances','Comment jouer'],'SEE -> UNDERSTAND -> ACT intro remains complete and navigable');
-    assert.equal(await evaluate('document.querySelectorAll(".learning-territory-number").length'),0,'Teaching numbers disappear before ACT');
     await input(await point(2,2),viewport.mobile);
-    assert.equal((await snapshot()).state[2][2],1,'ACT begins only after the intro');
+    assert.equal((await snapshot()).state[2][2],1,'The first tap marks the taught cell');
     await navigateAndWait({send,evaluate},'Page.reload',{ignoreCache:true});await sleep(100);await ready();
     assert.equal((await snapshot()).state[2][2],1,'Half of the real cell cycle survives reload');
     await evaluate('document.getElementById("attemptMask").click()');
@@ -96,8 +88,7 @@ try {
     await evaluate('document.getElementById("new").click();document.getElementById("lumenConfirmYes").click()');
     assert.equal((await snapshot()).state.flat().every(value=>value===0),true,'Reset restores the first lesson step');
     assert.equal(await evaluate('JSON.parse(localStorage.getItem("lumenActiveAttemptV1")).attemptId'),attemptId,'Reset preserves the same attempt');
-    assert.equal(await evaluate('document.querySelectorAll(".learning-territory-number").length'),5,'Reset restores the SEE introduction');
-    for(let intro=0;intro<6;intro++){await evaluate('document.getElementById("learningCoachNext").click()');await sleep(40);}
+    assert.equal(await evaluate('document.getElementById("board").dataset.learningStage'),'place','Reset returns to the first Guardian');
     await input(await point(2,2),viewport.mobile);
     const stages=[];
     for(let action=0;action<80;action++){
@@ -133,10 +124,18 @@ try {
     }
     assert.equal((await snapshot()).celebrated,true,'Normal victory ends the guided quest');
     assert.equal((await snapshot()).progress.solved[0],1);
+    // #1317: the four badges are explained with the first victory, never before, and only once.
+    for(let i=0;i<100&&await evaluate('document.getElementById("skyReveal").hidden');i++)await sleep(50);
+    await evaluate('(()=>{const h=document.getElementById("skyReveal");if(h?.dataset.victoryPhase==="celebration")h.click()})()');await sleep(300);
+    const badges=await evaluate(`(()=>{const e=document.getElementById('skyRevealBadgesIntro'),n=document.getElementById('skyRevealNext'),r=e.getBoundingClientRect(),q=n.getBoundingClientRect();return {hidden:e.hidden,text:e.textContent,left:r.left,right:r.right,height:r.height,fits:e.scrollWidth<=e.clientWidth+1,overlap:r.bottom>q.top&&q.bottom>r.top&&r.right>q.left&&q.right>r.left}})()`);
+    assert(!badges.hidden&&badges.height>20&&badges.fits&&!badges.overlap&&badges.left>=0&&badges.right<=viewport.width,'Badge explanation is readable: '+JSON.stringify(badges));
+    assert.match(badges.text,/Rapidité : moins de 60 secondes\. Autonomie.+Sans erreur.+Maîtrise/);
+    if(output){const shot=await send('Page.captureScreenshot');fs.writeFileSync(path.join(path.dirname(output),`badges-${viewport.width}.png`),Buffer.from(shot.data,'base64'));}
     // #1316: the result screen shows at once; « Quête suivante » is its own button, as for a player.
     await evaluate('(()=>{const h=document.getElementById("skyReveal");if(h.hidden){document.getElementById("successNew").click();return}if(h.dataset.victoryPhase==="celebration")h.click();document.getElementById("skyRevealNext").click()})()');await sleep(150);
     assert.equal((await snapshot()).levelIndex,1);
     assert.equal(await evaluate('document.getElementById("attemptMask").hidden'),false,'Free quest 2 retains the ordinary start control');
+    assert.equal(await evaluate('getComputedStyle(document.getElementById("masteryLive")).visibility'),'visible','Outside the tutorial the mastery line is unchanged');
     assert.equal(await evaluate('document.getElementById("autoCross").checked'),false,'All following quests retain manual marking');
     await evaluate('document.getElementById("learningCoachDismiss").click();document.getElementById("autoCross").click();document.getElementById("manualCrossTip").hidden=true;document.getElementById("attemptMask").click()');
     await boardSettled(); // #1115: the V2 shell settles its layout after the guided quest; tap once the board stopped moving
@@ -168,6 +167,7 @@ try {
     for(let r=0;r<5;r++)if(board.state[r][board.puz.sol[r]]!==2){await input(await point(r,board.puz.sol[r]),viewport.mobile);await input(await point(r,board.puz.sol[r]),viewport.mobile);}
     assert.equal((await snapshot()).celebrated,true,'Quest 2 has normal victory');
     assert.equal(await evaluate('document.getElementById("successNew").textContent'),'Quête suivante');
+    assert.equal(await evaluate('document.getElementById("skyRevealBadgesIntro").hidden'),true,'Explained once, not again at quest 2');
     for(let i=0;i<100&&await evaluate('document.getElementById("skyReveal").hidden');i++)await sleep(50);
     await evaluate('(()=>{const h=document.getElementById("skyReveal");if(h?.dataset.victoryPhase==="celebration")h.click();document.getElementById("skyRevealNext").click()})()');await sleep(100);
     assert.equal((await snapshot()).levelIndex,2,'Quest 3 opens without mandatory sky');
@@ -234,18 +234,18 @@ try {
     if(returnQuest<=1)assert.equal(afterSkip.replayMode,true,'Completed learning quests return as ordinary replays');
     assert.equal(await evaluate('document.getElementById("scriptedLearn").hidden'),true,'Skip exits the learning UI');
     assert.equal(await evaluate('JSON.stringify((()=>{const p=lumenDiagnostics.snapshot().progress;return {solved:p.solved,badges:p.badges,shards:p.shards}})())'),beforeSkip,'Skip must not award progress, badges or shards');
-    // #862: once the first-grid tutorial is skipped, the teaching numbers never
-    // come back on quest 1, including after a reload.
+    // #1317: once the first-grid tutorial is skipped, quest 1 is an ordinary quest, after a reload too.
     const skipped=await send('Page.addScriptToEvaluateOnNewDocument',{source:'localStorage.clear();localStorage.setItem("lumenSound","off");localStorage.setItem("lumenTutorialSeen","1");localStorage.setItem("lumenPushChoice","later");localStorage.setItem("lumenInstallLater",String(Date.now()));localStorage.setItem("lumenSkipFirstGridTutorial","1");'});
     await navigateAndWait({send,evaluate},'Page.navigate',{url});await sleep(800);await ready();
     await send('Page.removeScriptToEvaluateOnNewDocument',{identifier:skipped.identifier}).catch(error=>{if(!String(error).includes('Script not found'))throw error});
     const skippedBoard=await snapshot();
     assert.equal(skippedBoard.levelIndex,0);assert.equal(skippedBoard.state.flat().every(value=>value===0),true);
-    assert.equal(await evaluate('document.querySelectorAll(".learning-territory-number").length'),0,'Skipped tutorial: no territory numbers');
+    assert.equal(await evaluate('document.getElementById("scriptedLearn").hidden'),true,'Skipped tutorial: no coach');
+    assert.equal(await evaluate('getComputedStyle(document.getElementById("masteryLive")).visibility'),'visible','Skipped tutorial: usual mastery line');
     await navigateAndWait({send,evaluate},'Page.reload',{ignoreCache:true});await sleep(300);await ready();
-    assert.equal(await evaluate('document.querySelectorAll(".learning-territory-number").length'),0,'Reload does not bring the numbers back');
-    assert.equal(await evaluate('document.querySelectorAll("#board .cell").length'),skippedBoard.state.flat().length,'Grid unchanged apart from the numbers');
-    results.push({viewport,stages,realDrag:true,reload:true,reset:true,optionalQuest2Drag:true,partialQuest2Reload:true,freeQuest2:true,directQuest3:true,freeReplay:true,firstTimerNoSkip:true,completedReplaySkip:true,skippedTutorialNoNumbers:true});
+    assert.equal(await evaluate('document.getElementById("scriptedLearn").hidden'),true,'Reload does not bring the coach back');
+    assert.equal(await evaluate('document.querySelectorAll("#board .cell").length'),skippedBoard.state.flat().length,'Grid unchanged');
+    results.push({viewport,stages,realDrag:true,reload:true,reset:true,optionalQuest2Drag:true,partialQuest2Reload:true,freeQuest2:true,directQuest3:true,freeReplay:true,firstTimerNoSkip:true,completedReplaySkip:true,skippedTutorial:true});
 
   }
   assert.deepEqual(errors,[]);

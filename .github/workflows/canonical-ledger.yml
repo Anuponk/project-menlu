@@ -1339,7 +1339,8 @@ jobs:
             -f supabase/migrations/20261226090000_guest_journeys_1504.sql \
             -f supabase/migrations/20261226090000_guest_journeys_1504.sql \
             -c "alter default privileges in schema public revoke execute on functions from anon,authenticated" \
-            -f scripts/fixtures/guest-journeys-1504.sql
+            -f scripts/fixtures/guest-journeys-1504.sql \
+            -f scripts/fixtures/retention-baseline-1525.sql
       - name: Verify the first arrival of a player, its merge and the acquisition reading (#1507)
         env:
           PGPASSWORD: isolated-test-only

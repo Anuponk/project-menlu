@@ -8,21 +8,16 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createTranslator, locales } from '../src/ui/i18n.js';
 import { learningStep, learningAllows, dragLearningStep } from '../src/game/learning.js';
-import { learningIntro, learningCopy } from '../src/ui/learning-copy.js';
+import { learningCopy } from '../src/ui/learning-copy.js';
 
 const englishMissing = [];
 const { t } = createTranslator({ locale: 'en', onMissing: (_, key) => englishMissing.push(key) });
 
-test('English pre-action lessons preserve the teaching sequence and four rules', () => {
-  const steps = learningIntro(t);
-  assert.deepEqual(steps.map(step => step.title), [
-    'Look at the board', 'Your goal', 'One per territory', 'One per row and per column',
-    'Keep them apart', 'How to play',
-  ]);
-  assert.match(steps[2].copy, /exactly one Guardian/);
-  assert.match(steps[3].copy, /each row.+each column/i);
-  assert.match(steps[4].copy, /even diagonally/);
-  assert.match(steps[5].copy, /first tap.+second tap/i);
+test('English first step states the four rules (#1317)', () => {
+  const { copy } = learningCopy({ phase: 'place', number: 1, target: [0, 0] }, [[0]], true, t);
+  assert.match(copy, /per territory, row and column/i);
+  assert.match(copy, /even diagonally/);
+  assert.match(t('victory.badgesIntro', { seconds: 60 }), /Speed.+60 seconds.+Independence.+Flawless.+Mastery/);
   assert.deepEqual(englishMissing, []);
 });
 
@@ -80,7 +75,6 @@ test('board controls and help share French fallback text and English coverage', 
       }
     }
   }
-  assert.equal(t('board.territory', { number: 3 }), 'Territory 3');
   assert.match(t('rules.time'), /15 seconds per hint and 5 seconds per check/);
   assert.deepEqual(englishMissing, []);
 });

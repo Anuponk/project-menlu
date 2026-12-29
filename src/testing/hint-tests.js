@@ -274,21 +274,13 @@ async function runHintTests(){
   });
  });
 
- test("Apprentissage : voir puis comprendre avant d’agir",()=>{
-   // The complete suite normally runs quest 3 at four sizes. Exercise the
-   // actual quest 1 fixture rather than expecting intro numbers on that board.
-   const saved={n:model.n,puz:model.puz,state:model.state,levelIndex:model.levelIndex,replayMode:model.replayMode,celebrated:model.celebrated,learningIntroStep:model.learningIntroStep};
+ test("Apprentissage : la quête 1 s’ouvre sur la première case à jouer",()=>{
+   // #1317: no reading step before the first Guardian.
+   const saved={n:model.n,puz:model.puz,state:model.state,levelIndex:model.levelIndex,replayMode:model.replayMode,celebrated:model.celebrated};
    try{
      model.n=5;model.puz=CAT[5][0];model.state=Array.from({length:5},()=>Array(5).fill(0));
-     model.levelIndex=0;model.replayMode=false;model.celebrated=false;model.learningIntroStep=0;render();
-     const expected=["Observe le plateau","Ton objectif","Un par territoire","Un par ligne et par colonne","Ils gardent leurs distances","Comment jouer"];
-     for(const title of expected){
-       if(board.dataset.learningStage!=="intro"||document.getElementById("scriptedLearnTitle").textContent!==title||document.querySelectorAll(".learning-territory-number").length!==5)return false;
-       board.querySelector('.cell[data-row="2"][data-col="2"]').click();
-       if(model.state.flat().some(Boolean))return false;
-       document.getElementById("learningCoachNext").click();
-     }
-     return board.dataset.learningStage==="place"&&document.querySelectorAll(".learning-territory-number").length===0&&model.state.flat().every(v=>v===0);
+     model.levelIndex=0;model.replayMode=false;model.celebrated=false;render();
+     return board.dataset.learningStage==="place"&&board.querySelectorAll(".coach-target").length===1&&model.state.flat().every(v=>v===0);
    }finally{Object.assign(model,saved);render()}
  });
 
