@@ -2745,7 +2745,10 @@ function currentAttemptAnalytics(extra={}){
   guidedEnabled:guidedErrorsEnabled(),autoMarkingEnabled:!!document.getElementById("autoCross")?.checked
  },{stable_quest_id:view.id,quest_ordinal:view.ordinal,pack_id:view.packId,constellation_id:view.constellationId,grid_revision:attempt?.gridRevision??quest.gridRevision??0,...(socialChallenge?.daily?{daily_day:socialChallenge.day,daily_training:!!socialChallenge.training}:{}),...extra});
 }
-function trackAttemptEvent(name,extra={}){const quest=canonicalActiveQuest??canonicalQuestForLegacy(levelIndex);return trackLumenEvent(name,quest.legacyIndex===null?null:quest.legacyIndex+1,currentAttemptAnalytics(extra))}
+function trackAttemptEvent(name,extra={}){
+ // #1547: a training duel against a companion is never counted as a challenge between players.
+ if(socialChallenge?.virtual&&name.startsWith("challenge_"))return;
+const quest=canonicalActiveQuest??canonicalQuestForLegacy(levelIndex);return trackLumenEvent(name,quest.legacyIndex===null?null:quest.legacyIndex+1,currentAttemptAnalytics(extra))}
 
 let lastTrackedPuzzle=null;
 function trackCurrentPuzzleStart(){
@@ -3222,7 +3225,7 @@ async function finishSocialChallenge(status){
 }
 function celebrateSocialChallengeSuccess(){
  if(celebrated)return;
- if(socialChallenge?.daily){celebrated=true;attemptEngine.complete();clearInterval(timer);clock();board.classList.add("win");finishSocialChallenge("completed");return}trackAttemptEvent("attempt_completed",{outcome:"success",...(socialChallenge?.virtual?{virtual_duel:true}:{social_challenge:true}),hint_uses:hintUsesThisGame,verify_uses:verifyUsesThisGame,auto_marking_used:!!autoUsedThisGame});celebrated=true;attemptEngine.complete();clearInterval(timer);clock();board.classList.add("win");if(!socialChallenge?.virtual)trackAttemptEvent("challenge_completed",{duration_seconds:activeGameSeconds(),assisted:!!attemptEngine.snapshot()?.assistanceUsed});finishSocialChallenge("completed");
+ if(socialChallenge?.daily){celebrated=true;attemptEngine.complete();clearInterval(timer);clock();board.classList.add("win");finishSocialChallenge("completed");return}trackAttemptEvent("attempt_completed",{outcome:"success",...(socialChallenge?.virtual?{virtual_duel:true}:{social_challenge:true}),hint_uses:hintUsesThisGame,verify_uses:verifyUsesThisGame,auto_marking_used:!!autoUsedThisGame});celebrated=true;attemptEngine.complete();clearInterval(timer);clock();board.classList.add("win");trackAttemptEvent("challenge_completed",{duration_seconds:activeGameSeconds(),assisted:!!attemptEngine.snapshot()?.assistanceUsed});finishSocialChallenge("completed");
 }
 async function loadMyChallenges(){
  try{
@@ -3271,7 +3274,7 @@ async function bootstrapSocialChallenge(){
   copy.textContent=text;intro.hidden=false;
   // A first visit through a challenge link explains the rules before the one-shot starts.
   const rules=document.getElementById("challengeRules");if(rules){rules.hidden=tutorialCompletedProof();document.getElementById("challengeRulesOpen").onclick=()=>document.getElementById("tutorialHelp")?.click()}
-  return await new Promise(resolve=>{document.getElementById("challengeStart").onclick=async()=>{const name=duelId||await askChallengeName();if(!name)return;try{if(plan.kind==='elapsed')challengeResumeElapsedMs=plan.elapsedMs+Math.max(0,Date.now()-loadedAt);const previouslyPlayed=questIsCompleted(lumenProgress,quest.id);await api.start(id,previouslyPlayed,socialChallenge.grid_revision??0);intro.hidden=true;if(!duelId)trackAttemptEvent("challenge_started",{previously_played:previouslyPlayed});resolve(true)}catch(e){console.warn("challenge start",e);showRewardToast("Impossible de démarrer le défi")}};document.getElementById("challengeLeave").onclick=()=>{location.href=location.pathname}});
+  return await new Promise(resolve=>{document.getElementById("challengeStart").onclick=async()=>{const name=duelId||await askChallengeName();if(!name)return;try{if(plan.kind==='elapsed')challengeResumeElapsedMs=plan.elapsedMs+Math.max(0,Date.now()-loadedAt);const previouslyPlayed=questIsCompleted(lumenProgress,quest.id);await api.start(id,previouslyPlayed,socialChallenge.grid_revision??0);intro.hidden=true;trackAttemptEvent("challenge_started",{previously_played:previouslyPlayed});resolve(true)}catch(e){console.warn("challenge start",e);showRewardToast("Impossible de démarrer le défi")}};document.getElementById("challengeLeave").onclick=()=>{location.href=location.pathname}});
  }catch(e){console.warn("challenge load",e);showRewardToast(t('challengeIntro.unavailable'));socialChallenge=null;return true}
 }
 
@@ -6984,7 +6987,7 @@ function openAbandonConfirm(){
 async function confirmAbandon(expected){
  const a=liveAbandonableAttempt();if(!a||a.attemptId!==expected)return;
  trackAttemptEvent("attempt_abandoned",{reason:"explicit"});attemptEngine.abandon();
- if(socialChallenge){if(!socialChallenge.virtual)trackAttemptEvent("challenge_abandoned",{reason:"explicit"});await finishSocialChallenge("abandoned");return}
+ if(socialChallenge){trackAttemptEvent("challenge_abandoned",{reason:"explicit"});await finishSocialChallenge("abandoned");return}
  // Campaign and replay: no resumable abandoned attempt, then Mon Ciel on its constellation.
  const quest=activeQuest();if(quest)abandonedWindow=questWindowKey(quest);attemptEngine.clear();init();
  openJourneyMap(false,{constellationId:quest?.constellationId??null});
