@@ -163,6 +163,7 @@ export function buildContext(id,ticket,{max=110}={}){
   const tl=[...tests].slice(0,6);
   for(const [f,why] of tl)L.push(`- \`${f.endsWith('.sql')?'(job ledger-sql) '+f:'node '+f}\` — ${why}`);
   if(!tl.length)missing.push('aucun test associé trouvé : chercher dans test-map ou écrire le test de régression');
+  L.push('- Après modification : `npm run -s agent:suites` (suites liées aux lignes changées)');
   L.push('- `npm run -s agent:test` (résumé de test:affected) avant de pousser ; la CI de PR reste le gate complet');
   if(linked.length>1)L.push('','## Tickets liés',linked.slice(1).map(r=>'#'+r).join(' '));
   L.push('','## Manques',...(missing.length?missing.slice(0,8).map(m=>'- '+m):['- (aucun)']));
