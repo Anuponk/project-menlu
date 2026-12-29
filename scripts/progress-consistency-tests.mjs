@@ -68,6 +68,7 @@ async function check(name, work) { try { await work(); } catch (error) { failure
 const healthy = {
   'compte ordinaire': [async () => {}, null],
   'score en route': [(u) => victory(u, recent[2], { finish: false }), /on its way/],
+  'score jamais publié': [async (u) => { await victory(u, recent[2], { finish: false }); await sql(`update lumen_commands.ranking_runs set issued_at=now()-interval '8 days' where user_id=${quote(u)} and quest_id=${quote(recent[2].id)};`); }, /never published/],
   'partie commencée': [(u) => call(u, 'lumen_ranking_begin', { p_operation_id: randomUUID(), p_quest_id: recent[3].id, p_grid_revision: 0, p_started_at: new Date(Date.now() - 6e5).toISOString() }), /not finished/],
   'rejouée aussitôt, meilleur temps non classable': [(u) => victory(u, recent[0], { minutes: 595, seconds: 20 }), /not classified/],
   'partie non qualifiante': [(u) => victory(u, recent[4], { qualifying: false }), /not classified/],

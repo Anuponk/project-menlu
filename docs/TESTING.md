@@ -3386,6 +3386,9 @@ Limits: time is simulated, requests reach SQL one after another (real concurrenc
 `offline-network` and `victory-pending`, and legacy quests by `legacy-command-client-tests`.
 A physical phone is still required for a killed app and a real network loss.
 
+With `--client <commit>`, the first device runs the real code of that former version until it
+updates in the middle of a run (#1466): [CLIENT_COMPATIBILITY_1466](CLIENT_COMPATIBILITY_1466.md).
+
 **Progress consistency audit (#1464)** (`node scripts/progress-consistency-tests.mjs`, job
 `ledger-sql`): see [PROGRESS_CONSISTENCY_1464](PROGRESS_CONSISTENCY_1464.md).
 

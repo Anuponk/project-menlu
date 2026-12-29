@@ -1378,7 +1378,10 @@ jobs:
       - name: Verify combined outages on two devices against a witness account (#1465, real client, real SQL)
         env:
           PGPASSWORD: isolated-test-only
-        run: node scripts/outage-matrix-tests.mjs
+        run: |
+          node scripts/outage-matrix-tests.mjs
+          node scripts/outage-matrix-tests.mjs --runs 6 --client 3fee4b6  # oldest supported page (#1466)
+          node scripts/outage-matrix-tests.mjs --runs 6 --client 6c062a4  # previous release
       - name: Verify the read-only audit of progress, purchases and rankings (#1464)
         env:
           PGPASSWORD: isolated-test-only
