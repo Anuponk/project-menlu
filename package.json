@@ -14,6 +14,7 @@
     "structure:check": "node scripts/architecture-check.mjs",
     "types:check": "tsc -p .",
     "i18n:check": "node scripts/i18n-audit.mjs",
+    "i18n:prepared": "node scripts/i18n-prepared.mjs",
     "agent:context": "node scripts/agent-context.mjs",
     "agent:diag": "node scripts/agent-diag.mjs",
     "agent:test": "node scripts/agent-test.mjs",

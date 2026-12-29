@@ -196,7 +196,7 @@ import {civilDay, dailyPresentation, seasonalCopy, seasonalMessageKey} from '../
 import {dailySkin, dailySkinPeriod} from '../campaign/daily-skins.js';
 import {applyDailySkinResult, playDailySkinVictory} from './daily-skin.js';
 import {createDailyGuestClient} from '../acquisition/daily-guest.js';
-import {ACCOUNT_LOCALE_FIELD,createTranslator} from './i18n.js';
+import {ACCOUNT_LOCALE_FIELD,createTranslator,publishedLocale} from './i18n.js';
 import {guidedConflictCopy} from './guided-conflict-copy.js';
 import {adventureDisplayName} from './adventure-copy.js';
 import {constellationDisplayName} from '../campaign/constellation-facts.js';
@@ -215,10 +215,12 @@ let badgeJourney=null;
 let localeWrite=null;
 let translate=initialTranslation;
 let seasonalDay=previewDay??civilDay(),seasonalClockOffset=0;
-const t=(key,params,options)=>seasonalCopy(translate(key,params,options),key,seasonalDay,localePreference?.locale??'fr');
+// #1530: what exists only in the published languages (legal pages, links, event names).
+const contentLocale=()=>publishedLocale(localePreference?.locale??'fr');
+const t=(key,params,options)=>seasonalCopy(translate(key,params,options),key,seasonalDay,contentLocale());
 function refreshSeasonalSkin(day=seasonalDay){
  seasonalDay=day;
- const presentation=dailyPresentation(day,localePreference?.locale??'fr');
+ const presentation=dailyPresentation(day,contentLocale());
  const skin=presentation.event?.skin;
  document.body.dataset.seasonal=skin?.id??'';
  document.body.style.setProperty('--seasonal-accent',skin?.accent??'currentColor');
@@ -242,7 +244,7 @@ if(!previewDay){
 function translateGameCopy(){
  const manifest=document.querySelector('link[rel="manifest"]');
  if(manifest){
-  const locale=localePreference?.locale;
+  const locale=contentLocale();
   const path=locale==='en'||locale==='es'?'/manifest-'+locale+'.webmanifest':'/manifest.webmanifest';
   if(manifest.getAttribute('href')!==path)manifest.setAttribute('href',path);
  }
@@ -256,7 +258,7 @@ function translateGameCopy(){
  if(build&&buildLabel){buildLabel.textContent=t('app.buildVersion',{build});buildLabel.title=t('app.buildLoaded',{build})}
  for(const link of document.querySelectorAll("[data-game-href-en]")){
   link.dataset.gameHrefFr??=link.getAttribute('href');
-  const locale=localePreference?.locale;
+  const locale=contentLocale();
   link.href=locale==='en'?link.dataset.gameHrefEn:locale==='es'?(link.dataset.gameHrefEs??link.dataset.gameHrefEn):link.dataset.gameHrefFr;
  }
 }
@@ -2845,7 +2847,7 @@ async function maybeOfferInstall(){
 }
 
 async function installLumen(){const box=document.getElementById("installOptin"),ios=safariInstall;if(ios&&!lumenInstallPrompt){box.hidden=true;localStorage.setItem(qaKey("lumenInstallLater"),String(Date.now()));return}if(!lumenInstallPrompt){box.hidden=true;return}const p=lumenInstallPrompt;lumenInstallPrompt=null;await p.prompt();const choice=await p.userChoice;trackLumenEvent("pwa_install_choice",null,{outcome:choice.outcome,qa:qaActive});box.hidden=true;if(choice.outcome==="dismissed")localStorage.setItem(qaKey("lumenInstallLater"),String(Date.now()))}
-const lumenShare=createShareDialog(document,navigator,t,{locale:()=>localePreference?.locale??'fr',hold:()=>menuPause.hold()});
+const lumenShare=createShareDialog(document,navigator,t,{locale:contentLocale,hold:()=>menuPause.hold()});
 function shareLumen(origin){void trackInviteClick();void lumenShare.invite(origin)}
 // Bound once for every mode (guest, signed in, QA); the social entry reuses it.
 // #1115: the V2 Mon espace row closes its menu on tap; its fallback dialog is anchored
@@ -3082,7 +3084,7 @@ function askChallengeName(){
  });
 }
 // #1507: the link sent to a friend; the one above stays the game's own address.
-function challengeShareUrl(id){const u=new URL(smartLinkUrl(localePreference?.locale??'fr',{challenge:id}));return location.origin+u.pathname+u.search}
+function challengeShareUrl(id){const u=new URL(smartLinkUrl(contentLocale(),{challenge:id}));return location.origin+u.pathname+u.search}
 function socialChallengeUrl(id){const u=new URL(location.origin+location.pathname);u.searchParams.set("challenge",id);return u.toString()}
 // #889: Défier follows the confirmed qualification of this run (first win or
 // replay); the snapshot records its provenance and never claims a first play.
@@ -3631,7 +3633,7 @@ function renderDailyBanner(){
  if(socialChallenge?.daily)refreshSeasonalSkin(socialChallenge.day);
  const banner=document.getElementById('dailyBanner');if(!banner||!socialChallenge?.daily)return;
  banner.hidden=false;
- const presentation=dailyPresentation(socialChallenge.day,dailyLocale());
+ const presentation=dailyPresentation(socialChallenge.day,contentLocale());
  document.getElementById('dailyBannerDate').textContent=presentation.dayLabel||dailyDate(socialChallenge.day);
  const left=Date.parse(socialChallenge.closes_at)-Date.now()-(socialChallenge.clockSkewMs||0);
  const direct=socialChallenge.discovery;
@@ -3651,13 +3653,13 @@ function showDailyResult({run=null,board=null,training=false,pending=false,offic
  const modal=document.getElementById('dailyResultModal'),note=document.getElementById('dailyResultNote');
  const status=run?.status,score=run?.score??guestRun?.score??official;
  const resultDay=guestRun?.day??run?.day??socialChallenge?.day??seasonalDay;
- const presentation=dailyPresentation(resultDay,dailyLocale());
+ const presentation=dailyPresentation(resultDay,contentLocale());
  const adventGuest=discovery&&!!presentation.event&&(victory||guestPending||guestRun?.status==='completed');
  modal.classList.toggle('is-advent-guest',adventGuest);
  const decor=dailySkinOf(resultDay),resultCard=modal.querySelector('.daily-card-theme');
  applyDailySkinResult(resultCard,decor.resultSkin,{document,period:decor.skinPeriod});
  document.getElementById('dailyResultTitle').textContent=t(discovery?'daily.discoveryVictory':training?'daily.trainingComplete':status==='abandoned'?'daily.abandoned':'daily.complete');
- document.getElementById('dailyResultTitle').title=status==='completed'?dailyPresentation(run?.day??socialChallenge?.day??seasonalDay,dailyLocale()).celebration:'';
+ document.getElementById('dailyResultTitle').title=status==='completed'?dailyPresentation(run?.day??socialChallenge?.day??seasonalDay,contentLocale()).celebration:'';
  document.getElementById('dailyResultTime').textContent=status==='abandoned'?t('daily.unranked'):score!=null?formatDuration(score):'';
  const adventDate=document.getElementById('dailyAdventDate'),timeLabel=document.getElementById('dailyAdventTimeLabel'),facebookHelp=document.getElementById('dailyFacebookHelp');
  document.getElementById('dailyAdventBrand').hidden=!adventGuest;
@@ -3709,7 +3711,7 @@ function showDailyResult({run=null,board=null,training=false,pending=false,offic
  void dailyPushSettings?.presentResult(offerReminders&&status==='completed'&&!modulePauses.isPaused('notifications'));
  modal.hidden=false;(signup.hidden?continueButton:signup).focus({preventScroll:true});
  if(victory){
-  const season=dailyPresentation(run?.day??socialChallenge?.day??seasonalDay,dailyLocale()).event;
+  const season=dailyPresentation(run?.day??socialChallenge?.day??seasonalDay,contentLocale()).event;
   const config=season?{...CELEBRATION_CONFIG,special:{extraParticles:12,palette:season.skin.celebrationColors}}:CELEBRATION_CONFIG;
   dailyCelebration?.clear();dailyCelebration=createCelebration(resultCard,{config});
   dailyCelebration.start({level:2,special:season?.id});
@@ -7313,7 +7315,7 @@ async function purchaseWithStripe(productId,{setStatus,setBusy,waiver}){
  // #1044: the journal is sent before the page leaves for Stripe (never a payment proof).
  journal().checkoutStart({product:productId,channel:'web'});await journal().flush();
  const transport=await stripeTransport();
- const result=transport?await startStripeCheckout({...transport,productId,waiver,locale:localePreference?.locale,navigate:url=>location.assign(url)}):{status:'session'};
+ const result=transport?await startStripeCheckout({...transport,productId,waiver,locale:contentLocale(),navigate:url=>location.assign(url)}):{status:'session'};
  if(lumenUser?.id!==owner)return;
  if(result.status==='redirecting')return; // the page leaves for Stripe; the buttons stay busy
  journal().checkoutError({product:productId,channel:'web'});
@@ -8762,7 +8764,7 @@ document.getElementById("openFriends")?.addEventListener("click",()=>socialNotif
 // and an old ?circle= link says so once, then leaves the address.
 const circleClient=createCircleClient({rpc:(name,args)=>lumenSupabase?lumenSupabase.rpc(name,args):Promise.resolve({data:null,error:new Error('cloud_unavailable')})});
 function forgetCircleLink(){try{const url=new URL(location.href);if(url.searchParams.has('circle')){url.searchParams.delete('circle');history.replaceState(history.state,'',url.pathname+url.search+url.hash)}}catch{}}
-const circles=setupCircles({t,client:circleClient,baseUrl:()=>new URL(new URL(smartLinkUrl(localePreference?.locale??'fr')).pathname,location.origin).href,isSignedIn:()=>!!lumenUser,formatDuration,
+const circles=setupCircles({t,client:circleClient,baseUrl:()=>new URL(new URL(smartLinkUrl(contentLocale())).pathname,location.origin).href,isSignedIn:()=>!!lumenUser,formatDuration,
  questLabel:(id,revision)=>challengeQuestLabel({stable_quest_id:id,grid_revision:revision}),
  friends:async()=>friendsOnly(await friendsClient.list()).map(friend=>friend.nickname),
  share:async(url,name)=>{const data={title:t('circles.shareTitle',{name:name||''}),text:t('circles.shareTitle',{name:name||''}),url};
@@ -8778,7 +8780,7 @@ document.getElementById("challengeResultCopy")?.addEventListener("click",event=>
 document.getElementById("challengeResultModal")?.addEventListener("keydown",event=>{if(event.key==="Escape"&&!document.getElementById("challengeResultClose").hidden){event.stopPropagation();closeDuelCard()}});
 const challengeHome=document.getElementById("challengeResultHome"),challengeReshare=document.getElementById("challengeResultReshare");if(challengeHome)challengeHome.onclick=()=>{location.href=location.pathname};if(challengeReshare)challengeReshare.onclick=()=>{document.getElementById("challengeResultModal").hidden=true;createSocialChallengeFromSuccess()};
 const dailyPushClient=createDailyPushClient({
- win:window,getOwner:()=>qaActive?null:lumenUser?.id,locale:dailyLocale,
+ win:window,getOwner:()=>qaActive?null:lumenUser?.id,locale:contentLocale,
  rpc:(name,args)=>lumenSupabase?.rpc(name,args)||Promise.resolve({error:true}),
 });
 dailyPushSettings=setupDailyPushSettings({document,t,context:()=>pushContext(window),storage:localStorage,
@@ -8789,7 +8791,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){dailyPush
 window.addEventListener('online',()=>dailyPushSettings.refreshDevice());
 // #1035 lot 1: one accord per category, off by default; hidden while the server keeps
 // the social push closed. The reminder above is not read or changed by it.
-{const socialPushClient=createSocialPushClient({win:window,getOwner:()=>qaActive?null:lumenUser?.id,locale:dailyLocale,
+{const socialPushClient=createSocialPushClient({win:window,getOwner:()=>qaActive?null:lumenUser?.id,locale:contentLocale,
   rpc:(name,args)=>lumenSupabase?.rpc(name,args)||Promise.resolve({error:true})});
  socialPushSettings=setupSocialPushSettings({document,t,client:socialPushClient});
  markChallengeInboxSeen=createInboxSeenMarker({client:socialPushClient,
@@ -8799,7 +8801,7 @@ window.addEventListener('online',()=>dailyPushSettings.refreshDevice());
 // (one account switch, this device's state below) and, when served, the friends' pushes.
 notificationSettings=setupNotificationSettings({document,t,daily:dailyPushSettings,social:socialPushSettings,podium:adventurePodium,
  onPodiumChanged:()=>{void socialNotifications.refresh({force:true})},
- season:()=>{const presentation=dailyPresentation(seasonalDay,localePreference?.locale??'fr');return presentation.event?presentation.title:null}});
+ season:()=>{const presentation=dailyPresentation(seasonalDay,contentLocale());return presentation.event?presentation.title:null}});
 const pushEnable=document.getElementById("pushEnable"),pushLater=document.getElementById("pushLater");
 if(pushEnable)pushEnable.onclick=enableLumenPush;
 if(pushLater)pushLater.onclick=dismissPushLater;

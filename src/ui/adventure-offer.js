@@ -1,5 +1,5 @@
 import {adventureDisplayName} from './adventure-copy.js';
-import {createTranslator} from './i18n.js';
+import {createTranslator,publishedLocale} from './i18n.js';
 // #731: paid offers, the free path through 100% mastery of the previous Adventure, and why
 // Lumen is paid. Purchases stay disabled until a payment provider is connected
 // (#729/#730); the server always decides what is granted (#728).
@@ -17,6 +17,8 @@ export const WAIVER_TEXT='Je demande l’accès immédiat à mon achat et je ren
 export const WAIVER_REQUIRED=french('store.waiverRequired');
 let waiverIds=0;
 export const SALES_TERMS_URL='/cgv.html';
+const SALES_TERMS={fr:SALES_TERMS_URL,en:'/terms-of-sale.html',es:'/condiciones-venta.html'};
+const salesTermsUrl=locale=>SALES_TERMS[publishedLocale(locale)];
 export const SUPPORT_TEXT=french('store.whyCopy');
 
 // Play decides the regional price. After a unit purchase, keep the existing
@@ -203,7 +205,7 @@ export function mountPremiumOffer(host,model,{onBuy=async()=>{},onCta=()=>{},onS
   toggle.onclick=()=>{details.hidden=!details.hidden;toggle.setAttribute('aria-expanded',String(!details.hidden))};
   free.append(line,toggle,details);root.append(free);
  }
- const terms=el('a',{className:'adventure-offer-terms',href:locale==='es'?'/condiciones-venta.html':locale==='en'?'/terms-of-sale.html':SALES_TERMS_URL,target:'_blank',rel:'noopener'},t('store.terms'));terms.dataset.offer='terms';
+ const terms=el('a',{className:'adventure-offer-terms',href:salesTermsUrl(locale),target:'_blank',rel:'noopener'},t('store.terms'));terms.dataset.offer='terms';
  const foot=el('p',{className:'premium-shop-foot'});foot.append(terms);
  if(onRestorePlay){
   restoreButton=el('button',{type:'button',className:'adventure-offer-restore'},t('store.restore'));restoreButton.dataset.offer='restore-play';
@@ -335,7 +337,7 @@ export function mountAdventureOffer(host,model,{onBuy=async()=>{},onCta=()=>{},o
   updateAdventureOfferMastery(section,model,{onClaim,onContinue,t});
   root.append(section);
  }
- const terms=el('a',{className:'adventure-offer-terms',href:locale==='es'?'/condiciones-venta.html':locale==='en'?'/terms-of-sale.html':SALES_TERMS_URL,target:'_blank',rel:'noopener'},t('store.terms'));terms.dataset.offer='terms';
+ const terms=el('a',{className:'adventure-offer-terms',href:salesTermsUrl(locale),target:'_blank',rel:'noopener'},t('store.terms'));terms.dataset.offer='terms';
  const termsLine=el('p',{className:'adventure-offer-terms-line'});termsLine.append(terms);
  if(restoreButton)termsLine.append(document.createTextNode(' · '+t('store.restoreHint')+' '),restoreButton);
  root.append(termsLine);
