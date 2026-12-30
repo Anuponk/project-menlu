@@ -7,6 +7,7 @@ import {
   ACCOUNT_LOCALE_FIELD, ON_DEMAND_LOCALES, browserLocalePreference, createLocalePreference, createTranslator, loadLocale, locales, publishedLocale,
 } from '../src/ui/i18n.js';
 import { PREPARED, expectedMessages, preparedReport, readReview } from './i18n-prepared.mjs';
+import { gameScreenSource } from './game-screen-source.mjs';
 
 const place = (href) => new URL(href);
 const memory = (entries = {}) => {
@@ -149,7 +150,7 @@ test('variables, plurals, numbers and dates in each language; English for the re
 test('nothing outside the game receives German, Italian or Portuguese', () => {
   for (const code of NEW) assert.equal(publishedLocale(code), 'en');
   assert.deepEqual(['fr', 'en', 'es', 'xx', undefined].map(publishedLocale), ['fr', 'en', 'es', 'fr', 'fr']);
-  const screen = fs.readFileSync('src/ui/game-screen.js', 'utf8');
+  const screen = gameScreenSource();
   assert.match(screen, /const contentLocale=\(\)=>publishedLocale\(localePreference\?\.locale\?\?'fr'\);/);
   // Account mails (lumen-auth-mail), payment (lumen-stripe-checkout), notifications (p_locale),
   // share and circle links, manifest and legal links.
