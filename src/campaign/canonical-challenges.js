@@ -26,6 +26,9 @@ export function resolveChallengeQuest(challenge){
  if(!Number.isSafeInteger(index)||index<0)throw Error("Invalid challenge legacy number");
  const quest=canonicalQuestForLegacy(index);
  if(!quest)throw Error("Unresolvable historical challenge quest: "+legacy);
+ // #1568: a numeric link that names the revision-1 board keeps it; others follow the live board as before.
+ if(quest.gridRevision===5&&quest.previousGridRevision===1&&(challenge.grid_revision??challenge.gridRevision)===1)
+  return canonicalQuestAtGridRevision(quest.id,1);
  if(quest.gridRevision===4&&quest.previousGridRevision===0){
   const revision=challenge.grid_revision??challenge.gridRevision??0;
   if(revision===0)return originalById.get(quest.id);

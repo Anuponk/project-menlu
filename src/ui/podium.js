@@ -36,6 +36,17 @@ const node = (doc, tag, className, text) => {
   return e;
 };
 
+// #1568: a best time kept from the board a quest had before its replacement. The
+// server says so per row (previousGrid); the place and time stay the server's.
+export function previousGridMark(doc, row, t = (k) => k) {
+  return row?.previousGrid === true ? node(doc, 'small', 'lumen-previous-grid', t('ranking.previousGrid')) : null;
+}
+const withPreviousGrid = (doc, name, row, t) => {
+  const mark = previousGridMark(doc, row, t);
+  if (mark) name.append(mark);
+  return name;
+};
+
 // Top three in podium order 2 – 1 – 3. Positions come from the server order (ties
 // keep their shared place in the medallion; the step follows the stable order).
 export function podiumSteps(top = []) {
@@ -70,7 +81,7 @@ export function createPodium(doc, top, {value = (r) => r.value, t = (k) => k, yo
       medal,
       node(doc, 'span', cls('lumen-sr', 'ranking-place'), row.place ?? row.position),
       // A pop-up keeps one cross and one action: its podium is read, not tapped.
-      players ? playerName(doc, 'ranking-name', row, t) : node(doc, 'span', 'ranking-name', row.nickname),
+      withPreviousGrid(doc, players ? playerName(doc, 'ranking-name', row, t) : node(doc, 'span', 'ranking-name', row.nickname), row, t),
       node(doc, 'span', cls('ranking-time', 'lumen-value'), value(row)),
     );
     if (row.mine && you) li.append(node(doc, 'small', cls('ranking-you', 'lumen-sr'), t('ranking.you')));
@@ -82,7 +93,7 @@ export function createPodium(doc, top, {value = (r) => r.value, t = (k) => k, yo
 export function createRankRow(doc, row, {value = (r) => r.value, t = (k) => k} = {}) {
   const li = node(doc, 'li', cls('lumen-rank-row', row.mine && 'is-mine'));
   li.dataset.place = String(row.place);
-  li.append(node(doc, 'span', 'lumen-rank', row.place), playerName(doc, 'lumen-rank-name', row, t), node(doc, 'span', 'lumen-rank-value', value(row)));
+  li.append(node(doc, 'span', 'lumen-rank', row.place), withPreviousGrid(doc, playerName(doc, 'lumen-rank-name', row, t), row, t), node(doc, 'span', 'lumen-rank-value', value(row)));
   if (row.mine) li.append(node(doc, 'span', 'lumen-sr', t('ranking.you')));
   return li;
 }
@@ -105,7 +116,7 @@ export function createMyPosition(doc, row, {value = (r) => r.value, t = (k) => k
   const box = node(doc, 'div', 'lumen-my-position'), icon = node(doc, 'span', 'lumen-my-icon');
   icon.setAttribute('aria-hidden', 'true');
   box.append(icon, node(doc, 'span', 'lumen-my-label', label || t('groupRanking.yourPosition')),
-    node(doc, 'span', 'lumen-rank', row.place), node(doc, 'span', 'lumen-rank-name', row.nickname), node(doc, 'span', 'lumen-rank-value', value(row)));
+    node(doc, 'span', 'lumen-rank', row.place), withPreviousGrid(doc, node(doc, 'span', 'lumen-rank-name', row.nickname), row, t), node(doc, 'span', 'lumen-rank-value', value(row)));
   return box;
 }
 

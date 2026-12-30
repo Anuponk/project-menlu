@@ -11,6 +11,7 @@ import targetedRealSkyLot1 from '../../content/generated/targeted-diversity-lot-
 import petiteOurseReplacements from '../../content/generated/petite-ourse-grids-v3.json' with {type:'json'};
 import onboardingReplacements from '../../content/generated/onboarding-grids-650.json' with {type:'json'};
 import expansionPlay from '../../content/generated/expansion-play.json' with {type:'json'};
+import continuityReplacements from '../../content/generated/quest-grid-continuity-1568.json' with {type:'json'};
 const diverseById=new Map(diverse.puzzles.map(q=>[q.id,q]));
 if(diverse.schema!=="lumen-grid-overrides-v1"||diverseById.size!==diverse.puzzles.length)throw Error("Invalid diversity override manifest");
 import {CONTENT_PACKS,CONTENT_CONSTELLATIONS,EXPANSION_CONTENT,REAL_SKY_PACKS,hasPackAccess} from "./content.js";
@@ -111,7 +112,7 @@ if(targetedRealSkyLot1.schema!=='lumen-targeted-real-sky-candidates-v1'||targete
  ||targetedEntries.size!==targetedOrdinals.size||targetedEntries.size!==targetedRealSkyLot1.quests.length
  ||revisionThree.filter(q=>targetedOrdinals.has(q.ordinal)&&targetedEntries.has(q.id)).length!==targetedOrdinals.size)
  throw Error('real-sky-targeted-lot-1');
-const all=Object.freeze(revisionThree.map(previous=>{
+const revisionFour=Object.freeze(revisionThree.map(previous=>{
  const replacement=targetedEntries.get(previous.id);
  if(!replacement)return previous;
  if(replacement.packId!==previous.packId||replacement.constellationId!==previous.constellationId
@@ -125,8 +126,23 @@ const all=Object.freeze(revisionThree.map(previous=>{
   ? {...grid,logical:replacement.logical,difficulty:qualifyDifficulty({...grid,logical:replacement.logical})}
   : grid); // Legacy display band and reward policy remain the original ones.
 }));
+// #1568: quest 5 of Adventure 1 only, from soft revision 1 to revision 5. Same
+// identity, label, rewards and display band; revision 1 stays readable for old
+// links. Its leaderboard keeps the revision-1 times (server continuity), so the
+// switch needs the matching migration applied first (GRID_CATALOG #1568).
+const continuityById=new Map(continuityReplacements.quests.map(q=>[q.id,q]));
+if(continuityReplacements.schema!=='lumen-quest-grid-continuity-v1'||continuityById.size!==1||!continuityById.has('base-q005'))throw Error('quest-grid-continuity-manifest');
+const all=Object.freeze(revisionFour.map(previous=>{
+ const replacement=continuityById.get(previous.id);
+ if(!replacement)return previous;
+ if(replacement.legacyIndex!==previous.legacyIndex||replacement.packId!==previous.packId||replacement.constellationId!==previous.constellationId
+  ||replacement.ordinal!==previous.ordinal||replacement.size!==previous.size||replacement.previousGridRevision!==(previous.gridRevision??0)
+  ||replacement.gridRevision!==5||replacement.proof?.solutions!==1||!(replacement.logical?.advancedDeductions===0))
+  throw Error('quest-grid-continuity:'+previous.id);
+ return Object.freeze({...previous,reg:replacement.reg,sol:replacement.sol,gridRevision:5,previousGridRevision:previous.gridRevision??0});
+}));
 export function canonicalQuestListForRevision(revision){
- const list=revision===0?originalAll:revision===1?revisionOne:revision===2?revisionTwo:revision===3?revisionThree:revision===4?all:null;
+ const list=revision===0?originalAll:revision===1?revisionOne:revision===2?revisionTwo:revision===3?revisionThree:revision===4?revisionFour:revision===5?all:null;
  if(!list)throw Error('Unknown catalogue grid revision');return [...list];
 }
 export function canonicalQuestAtGridRevision(id,revision){

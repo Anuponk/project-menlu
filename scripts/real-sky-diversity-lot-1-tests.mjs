@@ -80,5 +80,8 @@ for(const id of new Set(data.quests.map(q=>q.constellationId))){
  assert.equal(groups[id].candidates,0);
 }
 assert.deepEqual(Object.values(groups).map(x=>x.original),[11,15,22]);
-assert(reference.filter(q=>!changed.has(q.id)).every(q=>live.get(q.id)===q));
+// Revision 4 is this lot's own list; #1568 later changed quest 5 only (its own suite).
+const revisionFour = new Map(canonicalQuestListForRevision(4).map(q => [q.id, q]));
+assert(reference.filter(q=>!changed.has(q.id)).every(q=>revisionFour.get(q.id)===q));
+assert(canonicalQuestList().every(q=>q.id==='base-q005'||revisionFour.get(q.id)===q));
 console.log(JSON.stringify({candidates:expected.length,groups}));

@@ -1,5 +1,22 @@
 # Testing and quality gate
 
+## Quest 5 board with leaderboard continuity — #1568
+
+`node scripts/quest-grid-continuity-1568-tests.mjs` recounts the new `base-q005` board
+with the #1524 audit solver, the generator solver and the in-game hint engine (one
+solution, connected territories, no advanced deduction, easier in all eight
+orientations), compares it with every grid of revisions 0–4 and the legacy catalogue
+(no D4 twin), and checks the unchanged identity, rewards and band, the revision-1 board
+for links, the `gv5` attempt marker, the archived old attempt and ranking capture, the
+inherited personal record and the « ancienne grille » mark in the shared rows. In
+canonical-ledger CI, `fixtures/quest-grid-continuity-1568-seed.sql` seeds a revision-1
+leaderboard, then `fixtures/quest-grid-continuity-1568.sql` runs after the migration
+(applied twice): same rows, places and points at the switch, a start already authorised
+on revision 1 finishing there, a new revision-1 start never ranked, four new results
+overtaking naturally, one row per player, legacy command identities, the documented
+rollback and a second activation. Gameplay change: run the strict catalogue audit and
+the in-app `runHintTests()` before delivery. Physical-device acceptance stays separate.
+
 ## Carry-forward for revised Chapter I boards — #1226 and #1229
 
 The existing Petite Ourse and targeted diversity suites check the carried
@@ -128,7 +145,8 @@ five replacement boards (uniqueness, D4 novelty, both logical engines), checks t
 monotone quest 2–7 profile, the quest 4–6 plateau without advanced deductions and
 the quest 7 bridge (55–70), unchanged identities/rewards/labels, revision-0 links,
 absence of `gv` markers, archived old attempts, obsolete ranking archiving and the
-exact scope of both migrations. Adventure 1–4 protection tests compare these IDs at revision 0.
+exact scope of both migrations. Adventure 1–4 protection tests compare these IDs at revision 0. The #650/#692 profile is
+checked on the revision-3 list: #1568 later made quest 5 easier on purpose (its own suite).
 
 Learning coach placement #687/#688: `learning-coach-placement-browser-tests.mjs` walks the quest-1 intro on a fresh guest at 320×568, 360×640 and 390×844 and requires zero overlap between the coach and the board, full coach text, a reachable « Suivant », a board of at least 180 px and (#690) one stable board size and coach reserve across every step; it then opens « Créer un compte » during a step and requires the account screen on top with the coach hidden, and the same step after closing. It fails on the previous centred intro panel (z-index 1500).
 

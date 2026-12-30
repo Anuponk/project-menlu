@@ -7,12 +7,14 @@ export function recordLabel(record, format, revision = 0, t = fr) {
   const best = officialRecordTime(record, revision);
   return validRecordTime(best) ? t('results.record', { time: format(best) }) : '';
 }
-// These two catalogue lots replaced boards without resetting player acquisitions.
+// These catalogue lots replaced boards without resetting player acquisitions
+// (#1226, #1229, and quest 5 of Adventure 1 in #1568).
 export function inheritsQuestRecord(quest) {
   return (
     Number.isSafeInteger(quest?.previousGridRevision) &&
     ((quest.gridRevision === 3 && quest.previousGridRevision === 2) ||
-      (quest.gridRevision === 4 && [0, 2].includes(quest.previousGridRevision)))
+      (quest.gridRevision === 4 && [0, 2].includes(quest.previousGridRevision)) ||
+      (quest.gridRevision === 5 && quest.previousGridRevision === 1))
   );
 }
 export function questRecordTime(record, quest) {

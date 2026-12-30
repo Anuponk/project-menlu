@@ -1,4 +1,4 @@
-import {createPodium} from './podium.js';
+import {createPodium,previousGridMark} from './podium.js';
 import { createTranslator } from './i18n.js';
 
 const fr = createTranslator().t;
@@ -62,6 +62,7 @@ export function createRankingView({client,getContext,format,document=globalThis.
   root.append(list);
   const card=element('div','ranking-personal','');
   if(mine&&mine.position>3){card.classList.add('ranking-mine');card.dataset.position=mine.position;card.append(element('strong','',t('ranking.yourPlace',{place:t('ranking.ordinal',{count:mine.place},{type:'ordinal'})})),element('span','ranking-time',format(mine.score)));
+   const kept=previousGridMark(document,mine,t);if(kept)card.append(kept);
    const third=top.find(r=>r.position===3);if(third&&mine.score>third.score)card.append(element('small','',t('ranking.toPodium',{time:format(mine.score-third.score)})));
   }else if(!mine)card.append(element('span','',t(unrankedKey(data,personalBest))));
   // #761: a victory the server refused is never shown as if the podium were its result.
