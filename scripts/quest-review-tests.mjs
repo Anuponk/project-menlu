@@ -464,3 +464,34 @@ test('#1389: reviewed later, a result without a place says why when the server k
   text = await review({ personal: { position: 2, place: 2, score: 169, nickname: 'Moi', mine: true }, personalReason: null }, 169);
   assert.doesNotMatch(text, /pas au classement|Aucun temps compétitif/);
 });
+
+test('#1371: a guest merged into an account elsewhere is told so, never « Participation désactivée »', async () => {
+  const readText = element => [element.textContent, ...element.children.map(readText)].join(' ');
+  const show = async ({ board, merged, locale = 'fr', operation = null }) => {
+    const t = createTranslator({ locale }).t, asked = [];
+    const client = { board: async () => ({ top: [], ...board }), flush: async () => [] };
+    const mergedElsewhere = merged === undefined ? undefined : async owner => { asked.push(owner); if (merged instanceof Error) throw merged; return merged; };
+    const view = createRankingView({ client, getContext: () => ({ owner: 'guest-old', client, guest: true }), format, document: fakeDocument(), t, mergedElsewhere });
+    view.show(quest, operation, operation ? {} : { review: true });
+    await new Promise(resolve => setTimeout(resolve, 0));
+    return { text: readText(view.root), asked, state: view.root.dataset.state };
+  };
+  const withdrawn = { participating: false, withdrawn: true };
+  // Owner's test of 30/12: the quest 7 result of a guest merged in another browser.
+  let seen = await show({ board: withdrawn, merged: true, operation: 'op-q7' });
+  assert.equal(seen.state, 'ready');
+  assert.doesNotMatch(seen.text, /Participation désactivée|Réinscription/, 'no opt-out line for a merged guest');
+  assert.match(seen.text, /rejoint ton compte/);
+  assert.match(seen.text, /Connecte-toi/, 'the player is offered to sign in');
+  assert.deepEqual(seen.asked, ['guest-old'], 'asked about this guest, once');
+  assert.match((await show({ board: withdrawn, merged: true, locale: 'en' })).text, /joined your account/);
+  assert.match((await show({ board: withdrawn, merged: true, locale: 'es' })).text, /se unieron a tu cuenta/);
+  // A withdrawal by choice, an unreachable answer or no question at all: unchanged.
+  assert.match((await show({ board: withdrawn, merged: false })).text, /Participation désactivée/);
+  assert.match((await show({ board: withdrawn, merged: new Error('offline') })).text, /Participation désactivée/);
+  assert.match((await show({ board: withdrawn })).text, /Participation désactivée/);
+  // A participating player is never asked.
+  seen = await show({ board: { participating: true }, merged: true });
+  assert.deepEqual(seen.asked, [], 'no question when the player takes part');
+  assert.doesNotMatch(seen.text, /rejoint ton compte/);
+});

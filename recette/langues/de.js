@@ -285,6 +285,7 @@ export default Object.freeze({
   "ranking.personalRecord": "Persönlicher Rekord: {time}",
   "ranking.bestRanked": "Beste gewertete Zeit: {time}",
   "ranking.withdrawing": "Du nimmst nicht teil. Du kannst unter Konto wieder einsteigen.",
+  "ranking.mergedElsewhere": "Deine Gastergebnisse sind jetzt in deinem Konto. Melde dich an, um gewertet zu werden, oder spiel mit einem neuen Spitznamen weiter.",
   "ranking.account": "Deinen Spitznamen und die Teilnahmeregeln findest du unter Konto.",
   "ranking.verdictCooldown": "Diese Zeit zählt nicht für die Rangliste. Zwischen gewerteten Versuchen an diesem Rätsel müssen mindestens 15 Minuten liegen. Dein persönlicher Rekord ist gespeichert.",
   "ranking.verdictNotQualifying": "Dieser Versuch zählt nicht für die Rangliste, weil er zu kurz nach deinem letzten gewerteten Versuch begann. Dein persönlicher Rekord ist gespeichert.",

@@ -201,4 +201,111 @@ function world({open=true,anonymousError=null}={}){
  assert.equal((await guest.ensure())?.owner,'guest-1','the check is asked again at the next attempt');
 }
 
+// #1371 (owner's test of 30/12/2026): the check above ran once, at the first ranked
+// attempt of the page, BEFORE the merge. The guest then signed up by email from this
+// page (the ticket travels with the signup), the confirmation opened in another browser
+// and merged that guest there, and the next ranked attempt (quest 7) still played under
+// the merged guest: « Participation désactivée », no competitive time. A guest whose
+// ticket left with a signup is asked again at each ranked start (at most once a minute)
+// until the merge shows; any other guest is still asked once per page.
+{
+ const w=world(),storage=memory();w.bind(storage);let clock=10_000;
+ storage.setItem(GUEST_AUTH_KEY,JSON.stringify({user:{id:'guest-old',is_anonymous:true}}));
+ storage.setItem(GUEST_TICKET_KEY,JSON.stringify({owner:'guest-old',profile:true,ticket:ticket(7),at:9000}));
+ const guest=createGuestRanking({publicClient:w.publicClient,createClient:w.createClient,storage,now:()=>clock});
+ const checks=()=>w.calls.filter(c=>c[1]==='lumen_guest_identity').length;
+ assert.equal((await guest.ensure({ranked:true}))?.owner,'guest-old','quest 1: the restored guest plays on');
+ assert.equal(checks(),1,'checked once, before any merge');
+ clock+=5*60000;
+ assert.equal((await guest.ensure({ranked:true}))?.owner,'guest-old');
+ assert.equal(checks(),1,'no signup: a live session is not asked again');
+ // After quest 6: an email signup from this page carries the ticket.
+ assert.equal(guest.signupTicket(),ticket(7));
+ assert.equal(checks(),1,'the signup itself asks nothing');
+ // The victory path (recovery of a queued win) never asks: only a ranked start does.
+ await guest.ensure();assert.equal(checks(),1);
+ // The confirmation opens in another browser: the server merges this guest there.
+ w.state.merged.add('guest-old');
+ clock+=72_000;
+ const q7=await guest.ensure({ranked:true});
+ assert.equal(q7?.owner,'guest-1','quest 7 plays under a new guest, never under the merged one');
+ assert.equal(w.state.signOuts,1,'the merged session is signed out here');
+ assert.equal((await guest.identity()).participating,true,'the new guest is ranked');
+ assert.equal(JSON.parse(storage.getItem(GUEST_TICKET_KEY)).owner,'guest-1','with its own ticket');
+ assert.equal(JSON.parse(storage.getItem(GUEST_TICKET_KEY)).signupAt,undefined,'which no signup carried');
+ const after=checks();clock+=10*60000;
+ assert.equal((await guest.ensure({ranked:true}))?.owner,'guest-1');
+ assert.equal(checks(),after,'the new guest is not asked again');
+}
+// Handed off, not merged yet (confirmation still unopened): asked at most once a minute,
+// at ranked starts only; the mark survives the ticket renewal and a reload.
+{
+ const w=world(),storage=memory();w.bind(storage);let clock=10_000;
+ storage.setItem(GUEST_AUTH_KEY,JSON.stringify({user:{id:'guest-wait',is_anonymous:true}}));
+ storage.setItem(GUEST_TICKET_KEY,JSON.stringify({owner:'guest-wait',profile:true,ticket:ticket(3),at:9000}));
+ let guest=createGuestRanking({publicClient:w.publicClient,createClient:w.createClient,storage,now:()=>clock});
+ const checks=()=>w.calls.filter(c=>c[1]==='lumen_guest_identity').length;
+ await guest.ensure({ranked:true});guest.signupTicket();
+ clock+=30_000;await guest.ensure({ranked:true});
+ assert.equal(checks(),1,'not twice within a minute');
+ clock+=31_000;await guest.ensure({ranked:true});
+ assert.equal(checks(),2,'asked again at the next ranked start after a minute');
+ clock+=GUEST_TICKET_REFRESH_MS;await guest.ensure({ranked:true});
+ const renewed=JSON.parse(storage.getItem(GUEST_TICKET_KEY));
+ assert.notEqual(renewed.ticket,ticket(3),'the ticket was renewed');
+ assert.equal(typeof renewed.signupAt,'number','the signup mark survives the renewal');
+ guest=createGuestRanking({publicClient:w.publicClient,createClient:w.createClient,storage,now:()=>clock});
+ await guest.ensure({ranked:true});const reloaded=checks();
+ w.state.merged.add('guest-wait');clock+=61_000;
+ assert.equal((await guest.ensure({ranked:true}))?.owner,'guest-1','after a reload too, the merge is seen at a ranked start');
+ assert.ok(checks()>reloaded);
+ // A failed check never blocks the attempt.
+ const v=world(),s2=memory();v.bind(s2);
+ s2.setItem(GUEST_AUTH_KEY,JSON.stringify({user:{id:'guest-x',is_anonymous:true}}));
+ s2.setItem(GUEST_TICKET_KEY,JSON.stringify({owner:'guest-x',profile:true,ticket:ticket(4),at:9000,signupAt:9500}));
+ let c2=10_000;const g2=createGuestRanking({publicClient:v.publicClient,createClient:v.createClient,storage:s2,now:()=>c2});
+ await g2.ensure({ranked:true});v.state.merged.add('guest-x');v.state.identityFails=true;c2+=61_000;
+ assert.equal((await g2.ensure({ranked:true}))?.owner,'guest-x','an unreachable check never blocks the ranked start');
+ v.state.identityFails=false;
+ assert.equal((await g2.ensure({ranked:true}))?.owner,'guest-1','and is asked again at the next one');
+}
+// Result side (#1371): a guest merged elsewhere that still played a ranked run (merge in
+// the middle of a game, or a signup made by an older build, which left no mark). Its
+// result reads « withdrawn »: one question tells a merge from a withdrawal by choice,
+// the result says so, and the next ranked start plays under a new guest, without asking
+// again. The run itself keeps no time: it began under the merged guest.
+{
+ const w=world(),storage=memory();w.bind(storage);let clock=10_000;
+ storage.setItem(GUEST_AUTH_KEY,JSON.stringify({user:{id:'guest-old',is_anonymous:true}}));
+ storage.setItem(GUEST_TICKET_KEY,JSON.stringify({owner:'guest-old',profile:true,ticket:ticket(5),at:9000}));
+ const guest=createGuestRanking({publicClient:w.publicClient,createClient:w.createClient,storage,now:()=>clock});
+ const checks=()=>w.calls.filter(c=>c[1]==='lumen_guest_identity').length;
+ await guest.ensure({ranked:true});w.state.merged.add('guest-old');clock+=5*60000;
+ assert.equal((await guest.ensure({ranked:true}))?.owner,'guest-old','no mark: not asked again before the result');
+ assert.equal(await guest.mergedElsewhere('someone-else'),false,'only the current guest is asked about');
+ assert.equal(checks(),1);
+ assert.equal(await guest.mergedElsewhere('guest-old'),true,'the withdrawn result is a merge');
+ assert.equal(await guest.mergedElsewhere('guest-old'),true);
+ assert.equal(checks(),2,'asked once');
+ assert.equal(guest.current()?.owner,'guest-old','the result on screen keeps its session');
+ assert.equal((await guest.ensure({ranked:true}))?.owner,'guest-1','the next ranked start plays under a new guest');
+ assert.equal(checks(),2,'without asking again');
+}
+{
+ const w=world(),storage=memory();w.bind(storage);
+ storage.setItem(GUEST_AUTH_KEY,JSON.stringify({user:{id:'guest-own',is_anonymous:true}}));
+ storage.setItem(GUEST_TICKET_KEY,JSON.stringify({owner:'guest-own',profile:true,ticket:ticket(6),at:1000}));
+ w.state.withdrawn.add('guest-own');
+ const guest=createGuestRanking({publicClient:w.publicClient,createClient:w.createClient,storage,now:()=>2000});
+ const checks=()=>w.calls.filter(c=>c[1]==='lumen_guest_identity').length;
+ await guest.ensure({ranked:true});w.state.identityFails=true;
+ assert.equal(await guest.mergedElsewhere('guest-own'),false,'an unreachable answer is no merge');
+ w.state.identityFails=false;const before=checks();
+ assert.equal(await guest.mergedElsewhere('guest-own'),false,'a withdrawal by choice is no merge');
+ assert.equal(await guest.mergedElsewhere('guest-own'),false);
+ assert.equal(checks(),before+1,'and is asked once');
+ assert.equal((await guest.ensure({ranked:true}))?.owner,'guest-own','its choice stands');
+ assert.equal(w.state.signOuts,0);
+}
+
 console.log('guest ranking tests passed');

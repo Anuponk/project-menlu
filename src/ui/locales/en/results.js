@@ -50,6 +50,7 @@ export default Object.freeze({
   'ranking.personalRecord': "Personal record: {time}",
   'ranking.bestRanked': "Best ranked time: {time}",
   'ranking.withdrawing': "You’ve opted out. You can rejoin from Account.",
+  'ranking.mergedElsewhere': "Your guest results joined your account. Sign in to be ranked, or play on under a new nickname.",
   'ranking.account': "Find your nickname and the participation rules in Account.",
   'ranking.verdictCooldown': "This time doesn’t count toward the leaderboard. Ranked attempts on this puzzle must be at least 15 minutes apart. Your personal record is saved.",
   'ranking.verdictNotQualifying': "This attempt didn’t qualify for the leaderboard because it was too soon after your last qualifying attempt. Your personal record is saved.",

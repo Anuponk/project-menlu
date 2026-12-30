@@ -285,6 +285,7 @@ export default Object.freeze({
   "ranking.personalRecord": "Recorde pessoal: {time}",
   "ranking.bestRanked": "Melhor tempo no ranking: {time}",
   "ranking.withdrawing": "Você escolheu não participar. Pode voltar em Conta.",
+  "ranking.mergedElsewhere": "Seus resultados de convidado foram para a sua conta. Entre para aparecer no ranking ou continue jogando com um novo apelido.",
   "ranking.account": "Seu apelido e as regras de participação estão em Conta.",
   "ranking.verdictCooldown": "Este tempo não conta para o ranking. As tentativas do ranking neste quebra-cabeça precisam ter pelo menos 15 minutos entre elas. Seu recorde pessoal está salvo.",
   "ranking.verdictNotQualifying": "Esta tentativa não valeu para o ranking porque veio cedo demais depois da sua última tentativa válida. Seu recorde pessoal está salvo.",

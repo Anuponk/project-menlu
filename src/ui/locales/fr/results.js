@@ -50,6 +50,7 @@ export default Object.freeze({
   'ranking.personalRecord': "Record personnel : {time}",
   'ranking.bestRanked': "Meilleur temps classé : {time}",
   'ranking.withdrawing': "Participation désactivée. Réinscription depuis Compte.",
+  'ranking.mergedElsewhere': "Tes résultats d’invité ont rejoint ton compte. Connecte-toi pour être classé, ou rejoue : un nouveau pseudo t’attend.",
   'ranking.account': "Ton pseudo et les règles de participation sont disponibles dans Compte.",
   'ranking.verdictCooldown': "Ce temps n’est pas classé : 15 min minimum entre deux essais classés sur cette grille. Ton record personnel est bien enregistré.",
   'ranking.verdictNotQualifying': "Ce temps n’est pas classé : cet essai n’était pas qualifiant (délai entre deux essais qualifiants). Ton record personnel est bien enregistré.",

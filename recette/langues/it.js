@@ -285,6 +285,7 @@ export default Object.freeze({
   "ranking.personalRecord": "Record personale: {time}",
   "ranking.bestRanked": "Miglior tempo in classifica: {time}",
   "ranking.withdrawing": "Hai scelto di non partecipare. Puoi rientrare da Account.",
+  "ranking.mergedElsewhere": "I tuoi risultati da ospite sono passati al tuo account. Accedi per essere in classifica, oppure continua a giocare con un nuovo nickname.",
   "ranking.account": "Trovi il tuo nickname e le regole di partecipazione in Account.",
   "ranking.verdictCooldown": "Questo tempo non conta per la classifica. I tentativi in classifica su questo rompicapo devono essere distanti almeno 15 minuti. Il tuo record personale è salvato.",
   "ranking.verdictNotQualifying": "Questo tentativo non era valido per la classifica perché troppo vicino al tuo ultimo tentativo valido. Il tuo record personale è salvato.",
