@@ -148,14 +148,16 @@ for (const locale of ['en', 'es']) {
 }
 
 // The read stays on demand: no timer, one aggregate function, nothing written.
-const screen = gameScreenSource();
-const loader = screen.slice(
-  screen.indexOf('async function loadPushRetention'),
-  screen.indexOf('// #1044 Activité & Premium: three'),
+// #1566: Cockpit Central (Business › Rétention et rappels) is the only reader; the game reads nothing.
+assert.doesNotMatch(gameScreenSource(), /lumen_admin_push_retention/);
+const cockpit = fs.readFileSync(new URL('../src/admin/cockpit.js', import.meta.url), 'utf8');
+const loader = cockpit.slice(
+  cockpit.indexOf('const names = {'),
+  cockpit.indexOf("case 'releases':"),
 );
-assert.match(loader, /rpc\('lumen_admin_push_retention'/);
+assert.match(loader, /push: 'lumen_admin_push_retention'/);
 assert.doesNotMatch(loader, /setInterval|setTimeout/);
-assert.match(loader, /hasInternalCapability\('analytics_cockpit'\)/);
+assert.match(cockpit, /c\.capability === 'analytics_cockpit'/);
 const sql = fs.readFileSync(
   new URL('../supabase/migrations/20261204180000_push_retention_1036.sql', import.meta.url),
   'utf8',

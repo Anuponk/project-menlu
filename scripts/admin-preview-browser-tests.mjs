@@ -62,14 +62,16 @@ try {
     const before = await evaluate(`({local:localStorage.getItem('lumenProgressV1'),writes:window.__server.accounts.admin.writes,attempt:localStorage.getItem('lumenActiveAttemptV1')})`);
     // Leftovers of a previous quest review, exactly as on the phone capture.
     await evaluate(`(()=>{document.getElementById('skyRevealTime').textContent='Pas encore de temps officiel sur cette version de la grille';document.getElementById('skyRevealPerformance').classList.add('victory-performance-ranked');const r=document.getElementById('skyRevealRank');r.hidden=false;r.innerHTML='<strong>Pas encore classé</strong>'})()`);
-    await evaluate(`document.getElementById('adminCockpitOpen').click()`);
-    await until(`document.getElementById('adminCockpit').hidden===false`, 'cockpit open');
-    await evaluate(`document.querySelector('[data-analytics-section="support"]').click()`);
-    await until(`!!document.getElementById('adminPreviewMastery').getClientRects().length`, 'test tools visible in Support & administration');
+    // #1566: the previews live in the game's Administration menu (Mon espace).
+    await evaluate(`document.getElementById('mobileAccount').click()`);
+    await until(`!document.getElementById('administrationEntry').hidden`, 'administration entry');
+    await evaluate(`document.getElementById('administrationToggle').click()`);
+    await until(`!!document.getElementById('adminPreviewMastery').getClientRects().length`, 'test tools visible in Administration');
+    assert.equal(await evaluate(`!!document.getElementById('adminCockpitOpen')||!!document.getElementById('adminCockpit')`), false, 'no in-game Analytics window');
     await evaluate(`document.getElementById('adminPreviewMastery').click()`);
     await until(`document.getElementById('skyReveal').dataset.celestial==='adventure-mastery'&&!document.getElementById('skyReveal').hidden`, 'preview open');
     await until(`document.querySelectorAll('#skyRevealPodium .ranking-row').length===3&&/place/.test(document.getElementById('skyRevealRank').textContent)`, 'real board of the quest shown');
-    assert.equal(await evaluate(`document.getElementById('adminCockpit').hidden`), true, 'The cockpit closes to show the preview');
+    assert.equal(await evaluate(`document.getElementById('mobileAuthPopover').hidden`), true, 'Mon espace closes to show the preview');
     assert.match(await evaluate(`document.getElementById('skyRevealTitle').textContent`), /aventure pleinement maîtrisée/);
     const fit = await evaluate(`(()=>{const o=document.getElementById('skyReveal'),card=o.querySelector('.sky-reveal-card'),buttons=[...card.querySelectorAll('button')].filter(b=>!b.hidden&&b.getClientRects().length),slot=document.getElementById('skyRevealPodium').getBoundingClientRect(),steps=[1,2,3].map(p=>document.querySelector('#skyRevealPodium .ranking-step-'+p)?.getBoundingClientRect());return {labels:buttons.map(b=>b.textContent.trim()),cardScroll:card.scrollHeight-card.clientHeight,lowest:Math.max(...buttons.map(b=>Math.round(b.getBoundingClientRect().bottom))),height:innerHeight,rank:document.getElementById('skyRevealRank').textContent,podium:steps.every(r=>r&&r.top>=slot.top-1&&r.bottom<=slot.bottom+1&&r.height>20),rewards:document.querySelectorAll('#skyRevealRewards .victory-reward').length}})()`);
     assert(!fit.labels.some((label) => /Revoir mon aventure|Défier/.test(label)), 'No review CTA and no challenge in the preview: ' + JSON.stringify(fit));

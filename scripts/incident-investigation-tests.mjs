@@ -1,10 +1,6 @@
-import {gameScreenSource} from './game-screen-source.mjs';
 import {renderCriticalIncidents} from '../src/ui/critical-incidents.js';
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {readFileSync} from 'node:fs';
-import vm from 'node:vm';
-import {functionSource} from './source-tools.mjs';
 const load=()=>import('../src/ui/incident-investigation.js');
 const session='00000000-0000-0000-0000-000000000001',trace='00000000-0000-0000-0000-000000000002';
 const event=(code,sequence,extra={})=>({session_id:session,trace_id:trace,sequence,code,stage:'guided',kind:'unknown',app_version:'1.11.1+500',platform:'desktop',browser:'chromium',before_state:'unknown',after_state:'unknown',...extra});
@@ -72,19 +68,26 @@ test('signature counts remain available without exporting raw signature/context'
  assert(!JSON.stringify(model).includes('SECRET'));assert(!JSON.stringify(model).includes('secret@'));
 });
 test('cockpit refuses non-admin requests and ignores an in-flight result after account switch',async()=>{
- const source=gameScreenSource();const calls=[];let release,lookupOptions;
+ // #1566: the sync investigations and the reference lookup now live in Cockpit Central.
+ const {mountSyncInvestigations,mountSupportWorkspace}=await import('../src/admin/support-tools.js');
+ const calls=[],rendered=[];let release,allowed=false,lookupOptions;
  const result=new Promise(resolve=>{release=resolve});
- const context=vm.createContext({lumenUser:{id:'synthetic-admin'},lumenSupabase:{rpc:(name,args)=>{calls.push([name,args]);return result}},hasInternalCapability:()=>false,
-  document:{getElementById:()=>({textContent:'',value:'7'})},mountSupportLookup:(_host,options)=>{lookupOptions=options}});
- vm.runInContext(functionSource(source,'loadAdminCockpit')+';globalThis.load=loadAdminCockpit',context);
- await context.load();assert.equal(calls.length,0);assert.equal(lookupOptions,undefined,'Non-admins cannot mount a reference lookup');
- context.hasInternalCapability=()=>true;const pending=context.load();
- // #1020: the 250-row feedback dump left the parallel batch; the paged inbox reads its own page.
- assert.equal(calls.length,9);
- assert(calls.some(([name,args])=>name==='lumen_admin_health_snapshot'&&args.p_days===7),'The health snapshot shares the guarded cockpit load and period');
- context.lumenUser={id:'different-account'};context.document.getElementById=()=>{throw Error('stale result reached DOM')};
+ const client={rpc:(name,args)=>{calls.push([name,args]);return result}};
+ const root={isConnected:true,ownerDocument:{},querySelector:s=>s==='[data-support-lookup]'?{}:null};
+ const load={incidents:async()=>({renderIncidentInvestigation:(_h,data)=>rendered.push(data)}),
+  inbox:async()=>({mountFeedbackInbox:()=>({load(){},filterPlayer(){}})}),i18n:async()=>({createTranslator:()=>({t:k=>k})}),
+  support:async()=>({mountSupportDossier(){},mountSupportLookup:(_host,options)=>{lookupOptions=options}})};
+ assert.equal(await mountSupportWorkspace(root,{client,owner:'synthetic-admin',authorized:()=>allowed,load}),null);
+ assert.equal(lookupOptions,undefined,'Non-admins cannot mount a reference lookup');
+ allowed=true;await mountSupportWorkspace(root,{client,owner:'synthetic-admin',authorized:()=>allowed,load});
+ const host={isConnected:true,textContent:'',replaceChildren(){throw Error('stale result reached DOM')}};
+ const pending=mountSyncInvestigations(host,{client,authorized:()=>allowed,days:7,load});
+ await new Promise(r=>setTimeout(r,0));
+ assert.deepEqual(calls,[['lumen_admin_sync_health',{p_days:7}]],'one guarded read of the existing aggregate, same period');
+ allowed=false;
  assert.equal(lookupOptions.authorized(),false,'Reference lookup shares the live account guard');
- release({data:{},error:null});await pending;
+ release({data:{diagnostics:{sample:'x'}},error:null});await pending;
+ assert.equal(rendered.length,0,'an in-flight result never reaches the next account');
 });
 
 test('the existing cockpit renders aggregate incidents, alerts on stale data and acknowledges the current episode only', async () => {

@@ -24,7 +24,6 @@ import {
   button,
   empty,
   groupedBars,
-  link,
   multiSeriesChart,
   note,
   panel,
@@ -58,6 +57,7 @@ import {
   views,
   visiblePlayerName,
 } from './views.js';
+import { mountSupportWorkspace, mountSyncInvestigations } from './support-tools.js';
 
 const q = (selector) => document.querySelector(selector);
 const gate = q('#gate'),
@@ -115,6 +115,8 @@ const settings = {
   widths: {},
 };
 const current = { ...settings };
+// #1566: the player opened in Support from Joueurs 360° (consumed by the next render).
+let supportTarget = null;
 let owner = null,
   generation = 0,
   checking = 0,
@@ -232,6 +234,7 @@ function clearIdentity() {
   generation++;
   request++;
   details++;
+  supportTarget = null;
   cache.clear();
   favoriteList = null;
   favoriteRead = null;
@@ -1222,8 +1225,14 @@ async function renderHealth(data, expected) {
     panel(
       'Diagnostics joueurs',
       'Rapports assainis, historique et filtres de la source',
-      link('Ouvrir les investigations de synchronisation', '/admin/analytics?section=sync'),
+      '<div id="sync-investigations" class="diagnostic-incidents"></div>',
     );
+  const investigations = q('#sync-investigations');
+  void mountSyncInvestigations(investigations, {
+    client: authClient,
+    authorized: () => expected === request && !!owner,
+    days: current.days === 'custom' ? 30 : current.days,
+  });
   const [{ renderHealthCockpit }, { renderCriticalIncidents }, { createTranslator }] =
     await Promise.all([
       import('../ui/health-cockpit.js'),
@@ -1261,13 +1270,6 @@ async function renderBusiness(data, expected) {
               ? 'Première arrivée mesurable · origine nommée seulement avec une preuve'
             : 'Fenêtre du rapport existant · 30 jours',
       '<div id="business-detail"></div>',
-    ) +
-    panel(
-      'Rapports connexes',
-      'Accès aux vues détaillées existantes',
-      link('Activité, quotas, simulation et conversion', '/admin/analytics?section=activity') +
-        ' · ' +
-        link('Acquisition et rétention', '/admin/analytics?section=acquisition'),
     );
   if (t === 'conversion') {
     const f = data.funnelShop ?? {},
@@ -1456,7 +1458,18 @@ async function render(data, expected = request) {
   else if (v === 'health') await renderHealth(data, expected);
   else if (v === 'business') await renderBusiness(data, expected);
   else if (v === 'releases') await renderVersions(data, expected);
-  else results.innerHTML = support();
+  else {
+    results.innerHTML = support();
+    const target = supportTarget,
+      signedIn = owner;
+    supportTarget = null;
+    await mountSupportWorkspace(results, {
+      client: authClient,
+      owner,
+      target,
+      authorized: () => expected === request && owner === signedIn && current.view === 'support',
+    });
+  }
 }
 async function load() {
   if (!owner) return;
@@ -1757,6 +1770,11 @@ function activate(action, value) {
       break;
     case 'open-premium':
       void openPlayer(value, true);
+      break;
+    case 'support-player':
+      if (drawer.open) drawer.close();
+      supportTarget = value;
+      go('support');
       break;
     case 'overview-mark':
     case 'quest': {

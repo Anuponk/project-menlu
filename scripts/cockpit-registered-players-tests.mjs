@@ -1,9 +1,5 @@
-import {gameScreenSource} from './game-screen-source.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
-import vm from 'node:vm';
-import {functionSource} from './source-tools.mjs';
 
 test('admin account identity supplies email fallback without confusing nicknames or other accounts',async()=>{
  const {registeredPlayers,playerMatchesSearch}=await import('../src/ui/cockpit-sessions.js');
@@ -47,9 +43,11 @@ test('bounded directory keeps registered accounts after anonymous rows',async()=
 });
 
 test('an anonymous timeline cannot issue a request from the cockpit',async()=>{
- const src=gameScreenSource();let calls=0;
- const context=vm.createContext({lumenUser:{id:'admin'},lumenSupabase:{rpc:()=>{calls++;throw Error('anonymous request')}},
-  hasInternalCapability:()=>true,document:{getElementById:()=>{throw Error('anonymous timeline rendered')}}});
- vm.runInContext(functionSource(src,'loadAdminTimeline')+';globalThis.load=loadAdminTimeline',context);
- await context.load('a:guest');assert.equal(calls,0);
+ // #1566: a report opens its player in Cockpit Central › Support; a guest key reads nothing.
+ const {mountSupportWorkspace}=await import('../src/admin/support-tools.js');let calls=0,onPlayer;
+ const node=()=>({children:[],isConnected:true,append(){},replaceChildren(){throw Error('anonymous timeline rendered')},scrollIntoView(){}});
+ const root={isConnected:true,ownerDocument:{createElement:node},querySelector:s=>s==='[data-support-player]'?node():null};
+ const load={inbox:async()=>({mountFeedbackInbox:(_h,o)=>{onPlayer=o.onPlayer;return {load(){},filterPlayer(){}}}}),support:async()=>({mountSupportDossier(){},mountSupportLookup(){}}),i18n:async()=>({createTranslator:()=>({t:k=>k})})};
+ await mountSupportWorkspace(root,{client:{rpc:()=>{calls++;throw Error('anonymous request')}},owner:'admin',authorized:()=>true,load});
+ onPlayer('a:guest');onPlayer('u:');await new Promise(r=>setTimeout(r,0));assert.equal(calls,0);
 });

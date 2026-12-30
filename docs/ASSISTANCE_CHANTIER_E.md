@@ -134,7 +134,7 @@ Ordre de grandeur des résumés « Mes signalements » : environ 300, 1 500 et 3
 ## 8. Tests
 
 - SQL : `scripts/fixtures/assistance-loop-chantier-e.sql`.
-- Unitaires : `report-snapshot-tests`, `player-health-tests`, `native-version-tests`, `cockpit-dates-tests`, `analytics-dashboard-tests`, `beta-feedback-tests`, `admin-recent-players-tests`.
+- Unitaires : `report-snapshot-tests`, `player-health-tests`, `native-version-tests`, `cockpit-dates-tests`, `beta-feedback-tests`, `cockpit-acceptance-tests` (#1566 : `analytics-dashboard-tests` et `admin-recent-players-tests` retirés avec l'ancienne fenêtre ; le support vit dans le Cockpit Central).
 - Navigateur : `beta-feedback-browser-tests` (diagnostic obligatoire, copie jamais précochée, file hors ligne, instantané) ; `incident-investigation-browser-tests` via `cockpit-browser`, `support-browser` et `assistance-browser` (tableau, boîte de réception, « Mes signalements »).
 - Android : `NativeVersionTest`.
 - Recette sur appareil réel encore nécessaire :

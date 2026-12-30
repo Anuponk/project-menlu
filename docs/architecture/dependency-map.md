@@ -32,22 +32,19 @@ transient verification state + `contentMapModel` → Mon ciel rail/cards. Pack a
 → within-pack `catalogueQuestDecision` → map/start/resume; `extendedQuestLimit`
 only bounds legacy indices. No new persisted field or server command.
 
-Actionable Analytics #708: existing product/quest/health/account responses →
-`analytics-dashboard.js` qualified projection → overview/journeys/technical views
-→ guarded existing navigation/player/session/diagnostic readers. Account list +
-recent registered events → one bounded directory → existing observation batch.
-Product-source failure does not gate technical evidence. No new save/collection edge.
+Actionable Analytics #708: the in-game projection and window were removed by #1566.
+Cockpit Central → `admin/support-tools.js` → existing guarded inbox/support/session/
+adventure/Play panels and `lumen_admin_sync_health`. No new save/collection edge.
 KPI correction: canonical/historical receipts + Lumen membership + quest rules →
 private `service_activity` → existing guarded cockpit RPC → receipt cards,
 quest volumes and account links. The same `cockpit_events` ownership/filter feeds
 summary, quest and recent-player reads. Outbox last-known and fresh counts remain
 separate. No analytics edge enters a save, reward command or consent preference.
 
-Analytics #708 B1: Administration/direct URL → shared root shell →
-`ui/analytics-navigation.js` section/history → existing cockpit readers/RPCs.
-Capability/owner change → close and clear sensitive hosts → guarded fresh reads.
-`admin/.htaccess` → root index; publisher → HTTP parity check and existing release
-rollback. No new edge to saves, rewards or collection.
+Former route (#1566): `/admin/analytics` → `admin/.htaccess` root index (publisher
+HTTP parity check unchanged) → `src/main.js` → `ui/legacy-admin-route.js` →
+`/admin/?section=…` → Cockpit Central gate and views. The game does not start on it.
+No new edge to saves, rewards or collection.
 
 Worker updates: `game-screen.js` injects browser APIs and live `appVersion` into
 `app-updates.js` → worker registration / deployed build metadata / deferred reload / public asset

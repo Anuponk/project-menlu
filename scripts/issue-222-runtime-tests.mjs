@@ -53,7 +53,6 @@ assert.match(gameScreen,/const canonicalQuest=activeQuest\(\)/);
 assert.match(gameScreen,/const name=.*constellationDisplayName\(view\.constellationId,t,view\.constellationName\):view\.constellationName/);
 assert.match(gameScreen,/const canonicalNumber=view\.ordinal,ch=\{name\},range=\{count:view\.total\},pos=view\.position/);
 assert.match(gameScreen,/const canonicalQuest=activeQuest\(\),view=readQuestView\(canonicalQuest,lumenProgress,\(canonicalQuest\?canonicalConstellationQuests\(canonicalQuest\.constellationId\):\[\]\),CONTENT_CONSTELLATIONS\)/);
-assert.match(gameScreen,/for\(const adventure of adminCanonicalCatalogueTree\(\)\)/);
 assert.match(gameScreen,/ordinal:playedQuest\.ordinal,catalogueTotal:canonicalQuestList\(\)\.length/);
 for(const quest of [canonicalQuestForLegacy(295),quests.find(q=>q.legacyIndex===null)]){
  const shared=resultShareData({ordinal:quest.ordinal,constellation:quest.constellationId,time:'0:20',badges:[]});

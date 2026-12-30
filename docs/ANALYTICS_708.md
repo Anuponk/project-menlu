@@ -6,6 +6,11 @@ L'état cible décidé dans [#708](https://github.com/Anuponk/lumen/issues/708) 
 **une seule administration dans `/admin/analytics`**, absorbant toutes les fonctions
 actuelles. La coexistence avec l'écran historique est temporaire.
 
+> **#1566 (30/12/2026)** : la fenêtre du jeu décrite ici (`#adminCockpit`, « Ouvrir Analytics »,
+> `src/ui/analytics-navigation.js`, `src/ui/analytics-dashboard.js`) a été retirée. Le Cockpit Central
+> (`/admin/`, [COCKPIT_CENTRAL_1213](COCKPIT_CENTRAL_1213.md)) est la seule administration ;
+> `/admin/analytics?section=…` y redirige. Ce document reste l'historique du lot.
+
 ## 0. Actualisation du 21/11/2026 (base `42e7af14`, production `1.11.1+719`)
 
 L'audit du 15/11 ci-dessous reste la référence de l'inventaire F01–F24.
