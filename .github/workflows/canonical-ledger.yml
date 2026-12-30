@@ -1468,6 +1468,8 @@ jobs:
         env:
           PGPASSWORD: isolated-test-only
         run: psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 -f scripts/fixtures/erasure-coverage.sql
+      - name: Migration recipe aims only at this machine (#1474)
+        run: python3 -B scripts/migration-recipe-tests.py
       - name: Verify that every call of the game has its function (#1471)
         env:
           PGPASSWORD: isolated-test-only

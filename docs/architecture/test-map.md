@@ -642,7 +642,7 @@ Phase 2: `npm run test:affected` / `node scripts/test-affected.mjs` selects the 
 | Combined outages on two devices (#1465) | `outage-matrix-tests.mjs` (real commands, durable queues and SQL, seeded faults, witness account), `guest-signup-matrix-tests.mjs` (shared `fixtures/real-sql.mjs`) | `ledger-sql` |
 | Calls of the game against the database (#1471) | `rpc-contracts.mjs`, `rpc-contracts-tests.mjs` | `ledger-sql`, Node gate |
 | Server budgets (#1472) | `server-budgets.mjs`, `server-budgets.json` | `ledger-sql` |
-| Disposable rebuild and upgrade (#1474) | `migration-recipe.py` (by hand) | — |
+| Disposable rebuild and upgrade (#1474) | `migration-recipe.py` (by hand); its target guard: `migration-recipe-tests.py` (`ledger-sql`) | — |
 | Types of the critical data (#1470) | `types-tests.mjs`, `types/lumen.d.ts` | Node gate |
 | Import cycles, forgotten tests, dead exports (#1469, #1475) | `architecture-tests.mjs`, `architecture-baseline.json` | Node gate |
 | Unstable CI tests (#1476) | `flaky-tests-tests.mjs`, `flaky-tickets.json` | Node gate |

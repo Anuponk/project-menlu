@@ -80,7 +80,10 @@ hausse est voulue, l'expliquer dans la PR puis `--write` sur une base neuve (`mi
 `python3 scripts/migration-recipe.py` crée son propre PostgreSQL temporaire, rejoue les étapes de
 `ledger-sql`, vérifie les contrats et détruit tout. `--from <commit>` part de la base de ce commit et
 applique deux fois chaque migration ajoutée. Aucune option ne permet de viser un autre serveur, et les
-variables PostgreSQL de l'environnement sont effacées. Vérifié : depuis zéro (118 étapes, 6 min), depuis
+variables PostgreSQL de l'environnement sont effacées. Seules sont acceptées les adresses d'une liste fermée (`localhost`,
+`127.0.0.1`, `::1`, un dossier de socket), dans la commande comme dans l'environnement de l'étape : un nom
+court (`remote-db`), une variable (`$HOST`) ou une URL ailleurs sont refusés ; `migration-recipe-tests.py`
+le vérifie dans `ledger-sql` (#1474, contre-recette du 30/12). Vérifié : depuis zéro (118 étapes, 6 min), depuis
 `6c062a4` (114 étapes puis 2 migrations, 5 min), migration en échec, adresse distante refusée.
 **Limite** : le schéma d'octobre n'est pas dans le dépôt ; la base de départ est celle des fixtures.
 

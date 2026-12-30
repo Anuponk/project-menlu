@@ -28,11 +28,34 @@ def clean_environment(port):
     return env
 
 
+# The only addresses a step may name: this machine, by name, by loopback address, or a socket folder.
+LOCAL_HOSTS = {'localhost', '127.0.0.1', '::1', '[::1]'}
+HOST_FORMS = re.compile(
+    r"(?:(?<!\S)-h\s*|--host[= ]\s*|\bhost\s*=\s*|\bPGHOST=|postgres(?:ql)?://(?:[^\s/@'\"]*@)?)"
+    r"(\"[^\"]*\"|'[^']*'|\[[^\]\s]*\]|[^\s'\";&|)/]*(?:/[^\s'\";&|)]*)?)")
+
+
+def foreign_host(text):
+    """The first address in this text that is not this machine, or None."""
+    for match in HOST_FORMS.finditer(text):
+        host = match.group(1).strip('"\'')
+        if match.group(0).startswith('postgres'):
+            host = host.split('/')[0]
+            host = host if host.startswith('[') else host.rsplit(':', 1)[0]
+        if host in LOCAL_HOSTS or host.startswith('/'):
+            continue
+        return host or '(empty)'
+    return None
+
+
 def refuse_foreign_targets(steps):
-    """Every address named by a step must be this machine."""
+    """Every address named by a step, in its command or its environment, must be this machine.
+    A closed list: an unknown short name (remote-db), a variable ($TARGET) or a URL elsewhere is refused."""
     for step in steps:
-        for host in re.findall(r'(?:(?<!\S)-h\s*|--host[= ]|\bhost=|://[^\s/]*@)([A-Za-z0-9.-]+)', step.get('run', '')):
-            if '.' in host and host != '127.0.0.1' or 'supabase' in host:
+        texts = [step.get('run', '')] + [f'{k}={v}' for k, v in (step.get('env') or {}).items()]
+        for text in texts:
+            host = foreign_host(text)
+            if host:
                 raise SystemExit(f'refused: step "{step.get("name")}" aims at {host}')
 
 
