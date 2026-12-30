@@ -592,3 +592,9 @@ un drapeau de l'onglet doit porter ses paramètres, pas seulement sa présence.
 - **Cause:** the tool reloaded without cache: 334 files in a few seconds, refused by the o2switch filter. A player keeps them in cache.
 - **Fix:** ordinary reload, and a refusal by the host makes the result « unreadable », never « broken ».
 - **Test:** `scripts/release-journey-tests.mjs` (filter at the reload; file really missing after the reload).
+
+## 2026-12-30 · A guest merged in another browser kept playing unranked (#1371)
+- **Seen:** owner's test, private window: email signup after quest 6, confirmation opened in another browser; quest 7 then said « Participation désactivée ». Production (read-only, aggregates): quests 7 and 8 began 1 and 3 min after the merge under the merged guest, receipts recorded, no ranking result on either run.
+- **Cause:** the #1372 check (`lumen_guest_identity`) ran once per page, before the merge; nothing asked again in the same page.
+- **Fix:** a signup marks the guest ticket; ranked starts ask again (at most once a minute) while the mark stands; a « withdrawn » result asks once whether it is a merge, explains it and offers the sign-in, and the next ranked start plays under a new guest.
+- **Test:** `scripts/guest-ranking-tests.mjs`, `scripts/quest-review-tests.mjs`, `scripts/guest-ranking-browser.mjs` (all three failed before the fix).

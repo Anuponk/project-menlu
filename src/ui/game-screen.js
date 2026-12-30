@@ -4132,7 +4132,9 @@ function guestRankingSession(){return !lumenUser&&!qaActive&&!authSessionPending
 const rankingContext=()=>{const g=guestRankingSession();return g?{owner:g.owner,client:g.client,nickname:'',qa:false,guest:true}:{owner:lumenUser?.id,client:lumenSupabase,nickname:lumenNickname,qa:qaActive}};
 const rankingClient=createRankingClient({storage:localStorage,getContext:rankingContext,guestPending:(id,op)=>guestRanking?.pending(id,op),currentGridRevision:id=>{const q=canonicalQuestById(id);return q?q.gridRevision??0:null}});
 let invalidateRevisedQuestStats=()=>{};
-const rankingView=createRankingView({client:rankingClient,getContext:rankingContext,format:seconds=>formatDuration(seconds),onUpdate:update=>{renderVictoryRank(update);if(update.state==='ready'&&!questReview&&inheritsQuestRecord(update.quest))invalidateRevisedQuestStats(update.quest.constellationId);if(questReview&&update.state==='ready')mountCompetitionList(rankingView.root,{p_kind:'quest',p_id:update.quest.id,p_grid_revision:update.quest.gridRevision??0,p_scope:'general'},update.data)},onGroups:(quest,origin)=>openGroupRanking(quest,origin),t});
+const rankingView=createRankingView({client:rankingClient,getContext:rankingContext,format:seconds=>formatDuration(seconds),onUpdate:update=>{renderVictoryRank(update);if(update.state==='ready'&&!questReview&&inheritsQuestRecord(update.quest))invalidateRevisedQuestStats(update.quest.constellationId);if(questReview&&update.state==='ready')mountCompetitionList(rankingView.root,{p_kind:'quest',p_id:update.quest.id,p_grid_revision:update.quest.gridRevision??0,p_scope:'general'},update.data)},onGroups:(quest,origin)=>openGroupRanking(quest,origin),t,
+ // #1371: a guest's « withdrawn » board may be a merge into an account in another browser.
+ mergedElsewhere:owner=>rankingContext().guest&&guestRanking?guestRanking.mergedElsewhere(owner):false});
 // #974: the only general ranking exposed is the adventure ranking.
 let groupRanking=null,premiumStats=null,sevenDays=null;
 function openGroupRanking(quest,origin){
@@ -4447,8 +4449,9 @@ function ensureAttemptStarted(){
  if(started?.rankingVersion===1&&!socialChallenge&&!learningReplayActive()){
   const quest=activeQuest(),begin=()=>rankingClient.begin(quest,started).then(result=>{if(result?.eligible===false)demoteForServerWindow(started.attemptId)}).catch(()=>{});
   // #1294: a guest's ranked attempt opens its ranking session first (switch on only),
-  // on every quest of the campaign since #1365.
-  if(!lumenUser&&!qaActive&&guestRanking)void guestRanking.ensure().then(g=>{if(g&&guestRankingSession()){void sendAcquisition().catch(()=>{});return begin()}if(!g)guestJourney.error('session')});
+  // on every quest of the campaign since #1365. #1371: a ranked start, where a guest whose
+  // ticket left with a signup is asked again whether it was merged elsewhere.
+  if(!lumenUser&&!qaActive&&guestRanking)void guestRanking.ensure({ranked:true}).then(g=>{if(g&&guestRankingSession()){void sendAcquisition().catch(()=>{});return begin()}if(!g)guestJourney.error('session')});
   else void begin();
  }
  trackAttemptEvent("attempt_started",{entry_point:attemptMode()});

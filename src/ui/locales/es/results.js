@@ -51,6 +51,7 @@ export default Object.freeze({
   'ranking.personalRecord': "Récord personal: {time}",
   'ranking.bestRanked': "Mejor tiempo clasificado: {time}",
   'ranking.withdrawing': "Participación desactivada. Puedes volver a inscribirte desde Cuenta.",
+  'ranking.mergedElsewhere': "Tus resultados de invitado se unieron a tu cuenta. Inicia sesión para clasificar o sigue jugando con un nuevo apodo.",
   'ranking.account': "Tu apodo y las reglas de participación están en Cuenta.",
   'ranking.verdictCooldown': "Este tiempo no se clasifica: deben pasar al menos 15 min entre dos intentos clasificados en esta cuadrícula. Tu récord personal sí se ha guardado.",
   'ranking.verdictNotQualifying': "Este tiempo no se clasifica: este intento no era clasificatorio (plazo entre dos intentos clasificatorios). Tu récord personal sí se ha guardado.",

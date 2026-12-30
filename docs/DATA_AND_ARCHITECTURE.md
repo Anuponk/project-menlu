@@ -761,6 +761,23 @@ no competitive time). Before a ranked attempt, `createGuestRanking().ensure()` a
 guest that withdrew without a merge keeps its choice, and a failed check never blocks
 the attempt (asked again next time). `guest-ranking-tests.mjs` covers the three cases.
 
+Merge after the first check (#1371, owner's test of 30/12/2026). That check ran once per
+page, before the merge: the guest signed up by email from the quest 6 invitation, the
+confirmation opened in another browser merged it there about a minute later, and quests
+7 and 8 still started under the merged guest (production, read-only: the run began after
+the merge, the receipt was recorded, the run holds no ranking result, the account no
+score for them). Now `signupTicket()` marks the ticket (`signupAt`, kept when the ticket
+is renewed and across reloads, for the 30 days the server can bind it), and a ranked
+start (`ensure({ranked:true})`, never the victory path) asks `lumen_guest_identity` again
+at most once a minute while the mark stands; a guest whose ticket never left is still
+asked once per page. Result side: a guest's « withdrawn » board asks once
+(`mergedElsewhere`, through `createRankingView`) whether it is a merge; the result then
+says the guest's results joined an account and offers the sign-in
+(`ranking.mergedElsewhere`) instead of « Participation désactivée », and the next ranked
+start plays under a new guest without asking again. A run begun under the merged guest
+keeps no ranked time (nothing is re-sent or invented); a withdrawal by choice and an
+unreachable answer keep the existing line. Client only, no migration.
+
 Step-by-step activation (#1467), migration `20261229110000_progressive_activation_1467.sql`, additive,
 applied on 2026-12-29 and used by no function yet: [PROGRESSIVE_ACTIVATION_1467](PROGRESSIVE_ACTIVATION_1467.md).
 
