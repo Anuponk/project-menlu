@@ -10,8 +10,10 @@ pas. Publié veut dire présent dans le code à publier : la mise en ligne suit 
 Les catalogues sont `src/ui/locales/de.js`, `it.js` et `pt.js`, environ 39 Ko compressés chacun.
 `loadLocale()` (`src/ui/i18n.js`) ne télécharge que celui de la langue lue :
 
-- en français, anglais ou espagnol, rien de plus qu'avant, au premier chargement comme dans la copie
-  hors ligne : l'import n'est pas une chaîne entre guillemets, `sw.js` ne le suit donc pas ;
+- en français, anglais ou espagnol, aucun catalogue de plus, au premier chargement comme dans la
+  copie hors ligne : l'import n'est pas une chaîne entre guillemets, `sw.js` ne le suit donc pas. Le
+  code de chargement et les trois noms (`src/ui/locales/on-demand.js`) ajoutent moins de 1 Ko
+  compressé (`offline-catalogue-budget.mjs` : 326 → 327 fichiers, +0,8 Ko brotli) ;
 - en allemand, italien ou portugais, `src/main.js` attend ce seul catalogue avant d'ouvrir le jeu ;
   `sw.js` le garde ensuite pour jouer hors ligne ;
 - un choix fait en cours de partie ou sur un autre appareil change l'écran une fois le catalogue là ;
