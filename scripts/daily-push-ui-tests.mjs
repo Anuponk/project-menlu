@@ -546,16 +546,37 @@ test('#1544 Android « on », browser still « denied »: « Réessayer » asks 
  const s=screen(f,{context:'android-app',bridge:true,storage:intentStorage(),opened});
  s.settings.returnFromSettings('on');await tick();await tick();await tick();
  assert.equal(s.el('dailyPushOpenSettings').textContent,'notif.retry');
+ assert.equal(s.el('dailyPushStatus').textContent,'daily.pushRestartPhone','before the retry: try again, then restart');
  await s.el('dailyPushOpenSettings').onclick();
  assert.deepEqual(opened,[],'the switch is already on: it is not opened again');
+ // Chrome answered at once, without asking Lumen: its own setting for the site decides.
  const shown=s.el('dailyPushStatus').textContent;
- assert.match(shown,/^daily\.pushRestartPhone/);
+ assert.match(shown,/^daily\.pushChromeHeld \(daily\.pushCode\)$/);
  assert.equal(enrolments(f),0,'never shown as solved');
  // The browser catches up: the next tap finishes the request.
  f.setSystemGrant('granted');
  await s.el('dailyPushOpenSettings').onclick();
  assert.equal(enrolments(f),1);
  assert.equal(s.el('dailyPushStatus').textContent,'daily.pushOn');
+});
+
+test('#1544 the Chrome site setting is named only when Chrome answered without asking Lumen',async()=>{
+ // Lumen was asked (a slow answer) and Android said no: the switch changed, no Chrome advice.
+ const f=fixture({permission:'denied',preview:true});
+ const s=screen(f,{context:'android-app',bridge:true,storage:intentStorage()});
+ s.settings.returnFromSettings('on');await tick();await tick();await tick();
+ f.setPrompt(()=>new Promise(resolve=>setTimeout(()=>resolve('denied'),150)));
+ await s.el('dailyPushOpenSettings').onclick();
+ assert.match(s.el('dailyPushStatus').textContent,/^daily\.pushStillBlocked/);
+ // Chrome held: named after the fast answer, forgotten when Android's switch is read again.
+ f.setPrompt(null);
+ s.settings.returnFromSettings('on');await tick();await tick();await tick();
+ await s.el('dailyPushOpenSettings').onclick();
+ assert.match(s.el('dailyPushStatus').textContent,/^daily\.pushChromeHeld/);
+ assert.equal(s.settings.model().held,true);
+ s.settings.returnFromSettings('on');await tick();await tick();await tick();
+ assert.equal(s.settings.model().held,false,'a new return from Android starts over');
+ assert.equal(enrolments(f),0,'never shown as solved');
 });
 
 test('#1544 the technical line names each layer and carries no token, address or account',async()=>{

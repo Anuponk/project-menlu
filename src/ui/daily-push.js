@@ -395,7 +395,7 @@ export function setupDailyPushSettings({client,document,t,context=()=>'desktop',
  let request=null;
  // #1034 (1.0.9): this tab's request was refused in the Android app (the browser then
  // says « default », not « denied »); Android's switch as reported by the last return.
- let appRefused=false,androidSwitch=null;
+ let appRefused=false,androidSwitch=null,chromeHeld=false;
  const settings=element('dailyPushSettings'),offer=element('dailyPushOffer');
  const enable=element('dailyPushEnable'),disable=element('dailyPushDisable'),unlink=element('dailyPushUnlink');
  const test=element('dailyPushTest'),recheck=element('dailyPushRecheck');
@@ -545,7 +545,11 @@ export function setupDailyPushSettings({client,document,t,context=()=>'desktop',
  // #1034: Android allows Lumen but the browser still answers from its old copy (it
  // re-reads Android only when its own process restarts): a phone restart finishes it.
  const stale=()=>androidSwitch==='on'&&client.permission()==='denied'&&context()==='android-app';
- function stillBlockedCopy(){return stale()?'daily.pushRestartPhone':'daily.pushStillBlocked'}
+ // #1544: « Réessayer » was answered « denied » too fast for Lumen to have been asked. Chrome
+ // decided alone, from its own setting for the site when it has not linked this installation
+ // (Chromium: provider order, NotificationChannelPreserver). Its site settings show which.
+ const held=()=>chromeHeld&&stale();
+ function stillBlockedCopy(){return stale()?held()?'daily.pushChromeHeld':'daily.pushRestartPhone':'daily.pushStillBlocked'}
  // #1544: Android's switch is already on: opening it again only brought the player back to
  // the same message. « Réessayer » asks the browser once more and waits for its answer.
  async function retryStale(fromOffer=false){
@@ -554,8 +558,10 @@ export function setupDailyPushSettings({client,document,t,context=()=>'desktop',
    await client.recheck(context());
    if(client.permission()!=='granted')await client.settled?.();
    if(client.permission()==='granted')return '';
+   const asked=client.lastRequest?.();
    // Lumen itself was asked and Android said no: the switch has changed since.
-   if((client.lastRequest?.()?.ms??0)>=APP_ANSWER_MS){androidSwitch=null;appRefused=true}
+   if((asked?.ms??0)>=APP_ANSWER_MS){androidSwitch=null;appRefused=true}
+   else chromeHeld=asked?.answer==='denied';
    failureCode=await diagnostic();
    return stillBlockedCopy();
   },fromOffer?offerStatus:status);
@@ -666,7 +672,7 @@ export function setupDailyPushSettings({client,document,t,context=()=>'desktop',
   // The game relaunched from Android's notification settings: show the panel and
   // finish the player's own request once the account is known.
   returnFromSettings(android=null){
-   resumePending=true;androidSwitch=android;
+   resumePending=true;androidSwitch=android;chromeHeld=false;
    // V1 shows its folding panel; in V2 the Notifications screen is already open (#1349).
    if(!watching)for(let node=settings;node;node=node.parentElement)if(node.tagName==='DETAILS')node.open=true;
    void refresh({fresh:true});
@@ -727,6 +733,7 @@ export function setupDailyPushSettings({client,document,t,context=()=>'desktop',
     // #1034: the restart is only named once Android itself has answered « on » (back from its
     // switch) while the browser still refuses. Before that, one short sentence and one button.
     stale:current.phone==='blocked'&&stale(),
+    held:current.phone==='blocked'&&held(),
     canTest:current.phone==='ready'&&!!state?.preview&&!!state?.available,
     removable:current.account==='on'&&!!state?.deviceRegistered&&current.phone==='ready'};
   },
