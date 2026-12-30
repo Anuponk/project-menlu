@@ -274,6 +274,7 @@ export default Object.freeze({
   "ranking.virtual": "Virtuale",
   "ranking.virtualNote": "I compagni virtuali sono tempi di riferimento. Non contano in classifica.",
   "ranking.echo": "Eco virtuale",
+  "ranking.previousGrid": "griglia precedente",
   "ranking.you": "Tu",
   "ranking.yourPlace": "Tu: {place}",
   "ranking.ordinal": {"other":"{count}º"},

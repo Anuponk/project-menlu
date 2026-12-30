@@ -27,7 +27,7 @@ assert.deepEqual(manifest.quests.map(q=>q.id),ids);
 assert.deepEqual(current.filter(q=>q.legacyIndex!==null&&q.gridRevision).map(q=>q.id),legacyIds,'No other legacy board is revised');
 assert.deepEqual(current.filter(q=>q.ordinal<=12&&q.gridRevision===1).map(q=>q.id),ids,'Only quests 3-7 use the onboarding revision');
 for(const [i,q] of manifest.quests.entries()){
- const old=revisionZero.get(q.id),now=canonicalQuestByOrdinal(i+3);
+ const old=revisionZero.get(q.id),now=current[i+2]; // #1568 later moved quest 5 to revision 5 (its own suite)
  assert.equal(now.id,q.id,'Order is unchanged');
  assert.equal(old.legacyIndex,q.legacyIndex);
  if(i<4){assert.equal(q.legacyIndex,i+2);assert.equal(canonicalQuestForLegacy(q.legacyIndex).id,q.id)}else assert.equal(q.legacyIndex,null,'Quest 7 is a canonical (non-legacy) quest');
@@ -59,7 +59,11 @@ for(const q of manifest.quests){
 for(const q of manifest.quests.slice(1)){assert.equal(q.supersededBy??q.addedBy,692);if(q.legacyIndex!==null){assert.match(q.supersededGridHash,/^[0-9a-f]{64}$/);assert.notEqual(q.supersededGridHash,q.gridHash)}}
 
 // 3. Difficulty profile (#650/#692 acceptance): gentle, monotone rise from quest 2.
-const scores=[2,3,4,5,6,7].map(o=>rateLogicalDifficulty(canonicalQuestByOrdinal(o).reg,{trace:false}).score);
+// The #650/#692 profile as published (revision 3 list); #1568 then made quest 5 easier
+// on the owner's decision: it is a deliberate dip, checked by quest-grid-continuity-1568-tests.
+const scores=[2,3,4,5,6,7].map(o=>rateLogicalDifficulty(current[o-1].reg,{trace:false}).score);
+assert.equal(canonicalQuestByOrdinal(5).gridRevision,5);assert.equal(canonicalQuestByOrdinal(5).previousGridRevision,1);
+for(const o of [3,4,6,7])assert.equal(canonicalQuestByOrdinal(o),current[o-1],'quests 3, 4, 6 and 7 keep their #650/#692 board');
 for(let i=1;i<scores.length;i++)assert(scores[i]>scores[i-1],'Monotone onboarding '+scores.join(' < '));
 assert(scores[1]<=45,'Quest 3 stays very easy');
 // #692 owner decision: quests 4-6 form a gentle plateau with no advanced

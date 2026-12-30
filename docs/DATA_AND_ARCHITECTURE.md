@@ -3510,6 +3510,27 @@ compare only times from the same revision and take one contribution per quest.
 The migration is rejected if the old group point rows would change on activation.
 No historical save, leaderboard time or badge is rewritten or reset.
 
+### Quest 5 leaderboard continuity, revision 5 (#1568)
+
+`20261230120000_quest5_grid_continuity_1568.sql` moves `base-q005` from soft revision 1
+to revision 5 with a single data write (`quest_rules.grid_revision`). It writes no
+profile, receipt, score, run, badge or Wallet row. The private previous-grid map gains
+`base-q005`@5 → 1, so the existing #1226 readers serve one best time per player across
+both boards (quest leaderboard, victory podium, Mon ciel place, inherited official
+record). `grid_continuity_previous` limits the new rules to this quest:
+`quest_standing_entries` gives each best time its revision and both leaderboards add
+`previousGrid: true` only to rows from revision 1 (other boards keep their bytes); the
+quest's adventure and chapter points use that single cohort instead of one per revision;
+`ranking_begin` keeps an already authorised revision-1 start idempotent and records any
+new revision-1 start as not eligible (terminal, no resend loop); `commit_legacy` needs
+`gv5` with revision-5 timing, or no marker with revision 0/1 or no timing, and keeps
+revision-5 durations out of the numeric `lumen.progress` mirror, as #1229 did. Existing
+receipts are answered before any guard. Activation rolls back if the quest's point rows,
+adventure or constellation totals, or leaderboard rows would change. The client switch
+(`quest-grid-continuity-1568.json`, `inheritsQuestRecord`, the shared row mark) ships
+only after this migration is applied. Rollback and order:
+[GRID_CATALOG](GRID_CATALOG.md#quête-5-continuité-du-classement-1568).
+
 ## Staged catalogue of chapters III to X (#1266)
 
 `content/catalogue/expansion/` holds the catalogue of the eight next chapters, built

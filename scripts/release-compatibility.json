@@ -52,6 +52,10 @@
     "20261230110000_challenge_history_1570.sql": {
       "older_client": "works",
       "why": "Une lecture ajoutée et un index ; lumen_list_social_challenges garde colonnes et limite, seul l'ordre des 50 défis change. Un client plus ancien n'appelle pas la nouvelle lecture ; un client plus récent sans la migration garde l'affichage précédent."
+    },
+    "20261230120000_quest5_grid_continuity_1568.sql": {
+      "older_client": "works",
+      "why": "Un client plus ancien joue encore l'ancienne grille de la quête 5 : ses victoires sont acceptées et gardent leur temps de révision 1 ; un nouveau départ classé sur cette grille n'est plus classé, sans boucle d'envoi. Il ignore la marque « ancienne grille ». Appliquer avant de publier le client de #1568."
     }
   }
 }

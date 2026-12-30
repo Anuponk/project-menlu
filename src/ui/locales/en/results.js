@@ -39,6 +39,7 @@ export default Object.freeze({
   'ranking.virtual': "Virtual",
   'ranking.virtualNote': "Virtual companions are time marks. They do not count in the ranking.",
   'ranking.echo': "Virtual echo",
+  'ranking.previousGrid': "previous grid",
   'ranking.you': "You",
   'ranking.yourPlace': "You: {place}",
   'ranking.ordinal': {"one":"{count}st","two":"{count}nd","few":"{count}rd","other":"{count}th"},

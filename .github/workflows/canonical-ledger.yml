@@ -1473,6 +1473,21 @@ jobs:
             -f supabase/migrations/20261230110000_challenge_history_1570.sql \
             -f supabase/migrations/20261230110000_challenge_history_1570.sql \
             -f scripts/fixtures/challenge-history-1570.sql
+      - name: Verify that quest 5 changes board without resetting its leaderboard (#1568)
+        env:
+          PGPASSWORD: isolated-test-only
+        run: |
+          # This database never received three production activations the switch builds on:
+          # the #650 soft revision of quests 3-6 and the #1226 / #1229 command and ranking
+          # patches. Load them as production has them, seed revision 1, then switch twice.
+          psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 \
+            -f supabase/migrations/20261114090000_onboarding_grid_revision_650.sql \
+            -f supabase/migrations/20261204223000_petite_ourse_grid_v3_1226.sql \
+            -f supabase/migrations/20261205001500_targeted_real_sky_grid_v4_1229.sql \
+            -f scripts/fixtures/quest-grid-continuity-1568-seed.sql \
+            -f supabase/migrations/20261230120000_quest5_grid_continuity_1568.sql \
+            -f supabase/migrations/20261230120000_quest5_grid_continuity_1568.sql \
+            -f scripts/fixtures/quest-grid-continuity-1568.sql
       - name: Verify that account erasure covers every table (keep after all migrations)
         env:
           PGPASSWORD: isolated-test-only

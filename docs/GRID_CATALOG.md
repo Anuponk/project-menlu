@@ -486,6 +486,64 @@ verte avant fusion et contrôle du déploiement. Conserver les anciens chronos
 sous leur révision et sans les comparer aux nouveaux. Aucun reset. Voir
 [le contrat de sauvegarde](DATA_AND_ARCHITECTURE.md#targeted-real-sky-revision-4-1229).
 
+## Quête 5, continuité du classement (#1568)
+
+Décision du propriétaire du 30/12/2026 : la quête 5 de la première constellation
+(`base-q005`, 6×6) prend une grille plus facile, **sans remise à zéro**, contrairement à
+#692. Seule cette quête change ; les quêtes 4, 6 et le reste du catalogue sont identiques.
+`quest-grid-continuity-1568.json` porte la grille, son empreinte (`06ea002d…`, l'ancienne
+`9353c16e…` de la révision 1) et ses preuves : une solution, territoires connexes (une
+case seule, comme aux quêtes 1 et 2), six placements forcés sans déduction avancée, score
+`lumen-logic-v1` 28 contre 46 (médiane des huit orientations 28 contre 67), aucune copie à
+symétrie près parmi les grilles servies ou historiques. Identité, récompenses et niveau
+affiché « Facile » ne changent pas.
+
+La quête passe de la révision douce 1 à la révision 5. La révision 1 reste lisible pour
+les liens de défi qui la nomment. Une partie en cours sur l'ancienne grille est archivée
+octet pour octet et ne reprend pas sur la nouvelle ; une capture de classement de
+l'ancienne grille est archivée, jamais renvoyée en boucle. Reçus, chronos officiels par
+révision, badges, étoiles, progression et sauvegardes anciennes sont gardés tels quels.
+
+**Classement de continuité.** Le classement de la quête lit, pour chaque joueur, son
+meilleur temps des révisions 1 et 5. Au basculement, tous les joueurs classés gardent leur
+temps et leur place, marqués « ancienne grille » ; un nouveau temps les dépasse
+naturellement ; à égalité la nouvelle grille passe devant. Un joueur n'a qu'une ligne, et
+les points d'aventure et de chapitre de cette quête suivent cette même place. Les records
+exacts restent séparés par révision. Un départ classé déjà autorisé sur la révision 1 peut
+se terminer ; un nouveau départ sur la révision 1 (client ancien encore en ligne) n'est
+pas classé. Le record personnel affiché est le meilleur des deux grilles ; un temps plus
+lent sur la nouvelle grille n'est jamais annoncé comme nouveau record.
+
+**Ordre de mise en ligne.** Cette branche reste une PR à part, qui ne se fusionne
+qu'après la migration : (1) CI verte ; (2) accord du propriétaire, puis
+`20261230120000_quest5_grid_continuity_1568.sql` appliquée en production ; (3) lecture de
+contrôle, qui doit rendre 5 :
+`select grid_revision from lumen_commands.quest_rules where quest_id='base-q005';`
+(4) seulement ensuite, fusion et publication du client. Le client encore en ligne
+continue de fonctionner avec la migration (victoires acceptées en révision 1). Fusionner
+le client avant la migration laisserait les victoires de la quête 5 en attente jusqu'à
+la migration : c'est la désynchronisation à éviter.
+
+**Retour arrière.** D'abord republier le client précédent et attendre qu'il soit en ligne
+(une victoire en révision 5 arrivant ensuite resterait en attente, sans perte). Puis, avec
+l'accord du propriétaire :
+
+```sql
+begin;
+update lumen_commands.quest_rules set grid_revision=1 where quest_id='base-q005' and grid_revision=5;
+select lumen_commands.ranking_refresh_quest('base-q005');
+commit;
+```
+
+Le classement de la révision 1 redevient exactement celui d'avant. Les temps de la
+révision 5 restent enregistrés, invisibles ; un joueur qui n'a joué que la nouvelle grille
+perd sa place sur cette quête jusqu'à une nouvelle activation (rejouer la migration). Les
+fonctions ajoutées restent installées et inactives : elles n'agissent que sur `base-q005`
+en révision 5. Ne jamais utiliser `reset_replaced_quests`.
+
+`node scripts/quest-grid-continuity-1568-tests.mjs` et l'étape SQL #1568 du job
+`ledger-sql` vérifient tout cela ([TESTING](TESTING.md#quest-5-board-with-leaderboard-continuity--1568)).
+
 ## Candidate grids of chapters III to X (#1267)
 
 `scripts/expansion-grids.mjs` applies the same builder, the same slot pacing and the

@@ -1,0 +1,98 @@
+{
+ "schema": "lumen-quest-grid-continuity-v1",
+ "issue": 1568,
+ "status": "owner-approved-2026-12-30",
+ "note": "Adventure 1 quest 5 (base-q005) on hard grid revision 5, previous revision 1 (#650/#692). Owner decision #1568: easier board without any reset. Completion, badges, stars, saved times, receipts and revision-1 ranking scores are kept as they are; the revision-1 board stays readable through canonicalQuestListForRevision(1) for historical links. The quest leaderboard keeps the revision-1 best times, marked as previous grid, until a new time beats them; the switch needs migration 20261230120000_quest5_grid_continuity_1568.sql applied first.",
+ "quests": [
+  {
+   "id": "base-q005",
+   "legacyIndex": 4,
+   "packId": "base-real-sky",
+   "constellationId": "real-01",
+   "ordinal": 5,
+   "size": 6,
+   "previousGridRevision": 1,
+   "gridRevision": 5,
+   "previousGridHash": "9353c16efdf47cdc9acdb6e22e10ccc1db1b22c10613d0e9b33def90af401425",
+   "gridHash": "06ea002d880a9accb5263eb97a74e3467bc59982399ec57a53de093752dddf29",
+   "reg": [
+    [
+     0,
+     0,
+     0,
+     0,
+     1,
+     1
+    ],
+    [
+     0,
+     2,
+     2,
+     1,
+     1,
+     1
+    ],
+    [
+     0,
+     2,
+     2,
+     1,
+     1,
+     1
+    ],
+    [
+     4,
+     2,
+     1,
+     1,
+     3,
+     1
+    ],
+    [
+     4,
+     4,
+     4,
+     1,
+     1,
+     1
+    ],
+    [
+     4,
+     4,
+     4,
+     4,
+     5,
+     5
+    ]
+   ],
+   "sol": [
+    0,
+    3,
+    1,
+    4,
+    2,
+    5
+   ],
+   "proof": {
+    "solutions": 1,
+    "proofSteps": 36,
+    "rules": {
+     "locked": 6,
+     "group": 24,
+     "single": 6
+    },
+    "hardestRule": "group"
+   },
+   "logical": {
+    "version": "lumen-logic-v1",
+    "score": 28,
+    "deductionsBeforeFirst": 0,
+    "firstPlacementDepth": 1,
+    "dependencyDepth": 9,
+    "advancedDeductions": 0,
+    "previousScore": 46
+   },
+   "leaderboard": "continuity"
+  }
+ ]
+}

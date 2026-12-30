@@ -72,6 +72,7 @@ export const nodeSuites=[
  'real-sky-diversity-lot-1-tests.mjs',
  'real-sky-diversity-independent-proof.mjs',
  'onboarding-grids-650-tests.mjs',
+ 'quest-grid-continuity-1568-tests.mjs',
  'cloud-quest-reset-tests.mjs',
  'logical-difficulty-tests.mjs',
  'logical-grid-tests.mjs',

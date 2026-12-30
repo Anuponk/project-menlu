@@ -274,6 +274,7 @@ export default Object.freeze({
   "ranking.virtual": "Virtuell",
   "ranking.virtualNote": "Virtuelle Begleiter sind Zeitmarken. Sie zählen nicht in der Rangliste.",
   "ranking.echo": "Virtuelles Echo",
+  "ranking.previousGrid": "früheres Gitter",
   "ranking.you": "Du",
   "ranking.yourPlace": "Du: {place}",
   "ranking.ordinal": {"other":"{count}."},
