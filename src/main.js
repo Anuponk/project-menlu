@@ -14,9 +14,8 @@ function start(){
 }
 // #1566: the former administration route opens Cockpit Central; the game does not start.
 const adminRoute=legacyAdminRedirect(location);
+if(adminRoute)location.replace(adminRoute);
 // #1571: German, Italian and Portuguese wait for their own catalogue; French, English and
 // Spanish start at once, as before. An unreachable catalogue starts the game in English.
-const loading=adminRoute?null:localePreference.loading();
-if(adminRoute)location.replace(adminRoute);
-else if(loading)loading.then(start);
+else if(localePreference.loading())localePreference.loading().then(start);
 else start();
