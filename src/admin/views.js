@@ -4,7 +4,6 @@ import {
   barRows,
   button,
   empty,
-  link,
   note,
   panel,
   row,
@@ -389,7 +388,7 @@ export function playerDetail(data, response = {}) {
     ) +
     '<div class="inline">' +
     button('Gérer le droit Premium', 'open-premium', data.user_id) +
-    link('Diagnostics et dossier de support', '/admin/analytics?section=players') +
+    button('Sessions et dossier de support', 'support-player', data.user_id) +
     '</div>'
   );
 }
@@ -446,45 +445,53 @@ export function premiumDetail(data, label, player) {
   );
 }
 
+// #1566: the support actions of the former in-game window. The panels below are
+// filled by support-tools.js; the remaining tools open another view.
 export function support() {
   const rows = [
-    [
+    ['Alertes et supervision', 'Incidents, acquittement et diagnostics', 'health'],
+    ['Versions et pauses', 'Exploitation et pauses d’urgence', 'releases'],
+    ['Historique des parcours', 'Gameplay, difficulté et friction', 'gameplay'],
+  ];
+  return (
+    '<div class="two">' +
+    panel(
       'Signalements et réponses',
       'Boîte admin, détail, réponse et statut',
-      '/admin/analytics?section=support',
-    ],
-    [
-      'Dossiers privés et diagnostics',
-      'Dossier du joueur et journal d’accès',
-      '/admin/analytics?section=players',
-    ],
-    ['QA et aperçus', 'Profils de test et célébrations', '/admin/analytics?section=support'],
-    [
-      'Droits d’aventure et outils Play',
-      'Gestion des accès et de la campagne',
-      '/admin/analytics?section=support',
-    ],
-    [
-      'Alertes et réglages techniques',
-      'Supervision et seuils réglables',
-      '/admin/analytics?section=sync',
-    ],
-    [
-      'Historique des parcours',
-      'Catalogue, friction et cohortes historiques',
-      '/admin/analytics?section=journeys',
-    ],
-  ];
-  return panel(
-    'Outils d’administration',
-    'Ouvrir les parcours existants',
-    '<div class="quick">' +
-      rows
-        .map(
-          ([label, desc, url]) =>
-            '<a href="' + text(url) + '">' + text(label) + '<small>' + text(desc) + '</small></a>',
-        )
-        .join('') +
-      '</div>',
+      '<div data-support-inbox class="support-workspace"></div>',
+    ) +
+    panel(
+      'Dossier d’assistance',
+      'Référence fournie par le joueur · lecture journalisée',
+      '<div data-support-lookup class="support-workspace"></div>',
+    ) +
+    '</div>' +
+    panel(
+      'Joueur sélectionné',
+      'Sessions, dossier, aventures débloquées et invitation Play',
+      '<div data-support-player class="support-workspace">' +
+        empty('Ouvrez un joueur depuis Joueurs 360° ou depuis un signalement.') +
+        '</div>',
+    ) +
+    panel(
+      'Autres outils',
+      'Les aperçus et profils de test restent dans le menu Administration du jeu',
+      '<div class="quick">' +
+        rows
+          .map(
+            ([label, desc, view]) =>
+              '<button type="button"' +
+              attribute('action', 'go') +
+              attribute('value', view) +
+              '>' +
+              text(label) +
+              '<small>' +
+              text(desc) +
+              '</small></button>',
+          )
+          .join('') +
+        '<a href="/">Menu Administration du jeu<small>Profils de test, scénarios et aperçus</small></a>' +
+        '</div>',
+    )
   );
 }

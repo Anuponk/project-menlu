@@ -285,11 +285,9 @@ try {
     await until("!document.getElementById('administrationEntry').hidden", 'entrée Administration');
     await click('#mobileAccount');
     await click('#administrationToggle');
-    await until(visible('adminCockpitOpen'), 'entrée Analytics');
-    await click('#adminCockpitOpen');
-    await until(visible('adminCockpit'), 'Analytics ouvert');
-    await click('#adminCockpit [data-analytics-section=support]');
-    await until(visible('qaAccountTools'), 'Tests et simulation dans Support');
+    // #1566: the test tools stay in the Administration menu (no in-game Analytics window).
+    await until(visible('qaAccountTools'), 'Tests et simulation dans Administration');
+    assert.equal(await evaluate("!!document.getElementById('adminCockpitOpen')"), false);
 
     await until(
       `!!${button}&&!${button}.closest('[hidden]')&&!!${button}.getClientRects().length`,
@@ -303,7 +301,7 @@ try {
     assert.equal(
       await evaluate('location.pathname'),
       '/',
-      'le scénario rejoint le jeu depuis Analytics',
+      'le scénario rejoint le jeu depuis le menu Administration',
     );
     assert.equal(await evaluate('new URL(location.href).searchParams.get("qa")'), 'new');
     assert.equal(

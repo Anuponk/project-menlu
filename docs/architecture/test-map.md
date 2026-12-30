@@ -143,16 +143,16 @@ identity, deduplication, windows, durations, freshness, access/isolation). Real-
 Analytics browser verifies receipt cards despite zero optional events. Full gate,
 production activation and physical-device acceptance remain distinct.
 
-Actionable Analytics #708: `analytics-dashboard-tests.mjs` covers evidence units,
-unknowns, samples, catalogue IDs, stale status, account-only entries and windows.
-`admin-recent-players-tests.mjs` records RED/GREEN independent-source evidence.
-The existing real-app Analytics browser adds 320/390/1440 dashboard interactions,
-source outages and links to shared player diagnostics. Existing incident/support
-and administrative scope-revocation regressions remain; see TESTING for limits.
-
-Analytics #708 B1: `analytics-navigation-tests.mjs`, expanded
-`cockpit-acceptance-tests.mjs` and real-app `analytics-admin-browser-tests.mjs`
-join existing quality coverage. Independent cockpit/report/support browser keeps
+In-game Analytics removed (#1566): `admin-menu-tests.mjs` (no former window or
+« Ouvrir Analytics », Cockpit Central link and previews only with the capability,
+former route redirected), `cockpit-acceptance-tests.mjs` (menu visibility per profile;
+support sessions in Cockpit Central: refusal shown, stale answer ignored, guards
+revoked), `cockpit-registered-players-tests`, `cockpit-dates-tests` and
+`incident-investigation-tests` (support-tools guards) and real-app
+`analytics-admin-browser-tests.mjs` (320/390/1440: administrator menu, Cockpit Central
+from the menu and from `/admin/analytics?section=support`, inbox → player tools;
+non-admin and guest refused with no admin read). `cockpit-central-browser-tests.mjs`
+opens a player's support tools from Joueurs 360°. Independent cockpit/report/support browser keeps
 five viewport checks. Publisher fixtures cover scoped routing and HTTP-failure
 rollback on Linux CI. Synthetic Auth/RPC does not replace real-device/live
 acceptance. See TESTING for entry points and limits.
@@ -364,7 +364,7 @@ changed local bytes, account/session switch and failed archival. The existing
 installation with simulated RPC. Physical-device confirmation remains separate.
 
 Quest convergence (#522): `victory-next-quest-cases.mjs` (#1316, run by `victory-pending-browser-tests.mjs`: immediate result and « Quête suivante », one grid on a double tap, nothing late on the next grid, true end of a constellation), `quest-policy-tests`, `quest-victory-parity-tests`, `quest-parity-matrix-tests` (historical/stable/inserted quest matrix: rewards, badges, access, whole-catalogue navigation, chronometer threshold, 15-minute qualification window, resume, profile comparison and frozen save formats; docs/validation/2026-11-20-quest-parity-residual-522.md and 2026-12-01-quest-parity-522.md),
-`quest-command-tests` and `admin-recent-players-tests` cover visible rules,
+`quest-command-tests` cover visible rules,
 same-run rewards, receipt/current-profile/account guards and stable analytics.
 `quest-policy-browser` joins the standard browser runner; learning/account/
 canonical-replay/campaign-resume runners cover actual handoff and persistence.
@@ -606,13 +606,13 @@ Phase 2: `npm run test:affected` / `node scripts/test-affected.mjs` selects the 
 | In-game confirmations (#921) | `lumen-dialog-tests.mjs`, `lumen-dialog-browser-tests.mjs`, `quest-review-tests.mjs`, `abandon-attempt-browser-tests.mjs` | Full gate |
 | Mastery celebration (#886) | `mastery-prelude-tests.mjs`, `adventure-mastery-browser-tests.mjs`, `admin-preview-browser-tests.mjs`, `celestial-ux-tests.mjs` | Full gate |
 | Menu pause (#925) | `menu-pause-tests.mjs`, `menu-pause-browser-tests.mjs`, `abandon-attempt-browser-tests.mjs`, `attempt-engine-tests.mjs` | Full gate |
-| Health cockpit and daily digest (#949) | `analytics-admin-browser-tests.mjs`, `lumen_activity_mail_tests.py`, `fixtures/health-cockpit.sql`, `fixtures/silent-device-incidents-1516.sql` (#1516) | Filtered view, local time cutoff, worker resilience and deduplicated send |
+| Health cockpit and daily digest (#949) | `cockpit-central-browser-tests.mjs`, `incident-investigation-tests.mjs`, `lumen_activity_mail_tests.py`, `fixtures/health-cockpit.sql`, `fixtures/silent-device-incidents-1516.sql` (#1516) | Filtered view, local time cutoff, worker resilience and deduplicated send |
 | Player report alert (#1383) | `.github/workflows/admin-activity-mail.yml`, `fixtures/feedback-admin-mail-1383*.sql`, `lumen_activity_mail_tests.py` | One queued alert per new report, category/time/reference only, no backfill, dedup, report kept if the queue fails, opt-out |
 | Mail receipt rehearsal (#946) | `.github/workflows/lumen-mail-receipt.yml`, `scripts/lumen_activity_mail_receipt.py` | Disposable PostgreSQL and replay, plus manual o2switch transport and mailbox verification |
-| Analytics release comparison (#708 D) | `analytics-versions-tests.mjs`, `fixtures/admin-version-health-708.sql` (ledger CI), `analytics-admin-browser-tests.mjs` | Full gate |
-| Analytics acquisition & engagement (#708 C) | `analytics-engagement-tests.mjs`, `fixtures/admin-engagement-708.sql` (ledger CI), `analytics-admin-browser-tests.mjs` | Full gate |
-| Analytics activity, Premium limits and conversion (#1044) | `analytics-activity-tests.mjs`, `commerce-journal-tests.mjs`, `fixtures/admin-activity-1044.sql` (ledger CI), `sky-navigation-browser-tests.mjs` (visits) | Full gate |
-| Screens opened (#1078) | `screen-journal-tests.mjs`, `analytics-screens-tests.mjs`, `fixtures/screen-views-1078.sql` (ledger CI), `v2-sky-browser-tests.mjs` (real navigation counted once per arrival), `analytics-admin-browser-tests.mjs` (cockpit block) | Full gate |
+| Analytics release comparison (#708 D) | `analytics-versions-tests.mjs`, `fixtures/admin-version-health-708.sql` (ledger CI), `cockpit-central-browser-tests.mjs` | Full gate |
+| Analytics acquisition & engagement (#708 C) | `analytics-engagement-tests.mjs`, `fixtures/admin-engagement-708.sql` (ledger CI), `cockpit-central-browser-tests.mjs` | Full gate |
+| Analytics activity, Premium limits and conversion (#1044; in-game section removed by #1566, RPC kept) | `commerce-journal-tests.mjs`, `fixtures/admin-activity-1044.sql` (ledger CI), `sky-navigation-browser-tests.mjs` (visits) | Full gate |
+| Screens opened (#1078) | `screen-journal-tests.mjs`, `analytics-screens-tests.mjs`, `fixtures/screen-views-1078.sql` (ledger CI), `v2-sky-browser-tests.mjs` (real navigation counted once per arrival), `cockpit-central-browser-tests.mjs` (Navigation V2) | Full gate |
 | Audience measurement exempt from consent (#1251) | `audience-1251-tests.mjs`, `fixtures/audience-measurement-1251.sql` (ledger CI), `v2-sky-browser-tests.mjs` (opposition in Mon espace), `privacy-readiness-tests.mjs` (legal pages) | Full gate |
 | Voluntary account, no wall after quest 6 (#1365) and Défis guest screen (#1355) | `account-invite-1365-tests.mjs`, `fixtures/voluntary-signup-1365.sql` (ledger CI), `catalogue-access-tests.mjs` / `quest-policy-tests.mjs` / `quest-parity-matrix-tests.mjs` (no `auth-required`, order and packs kept, an account still waits for its cloud profile), `cloud-profile-tests.mjs` (dismissal resumes the game, keeps provenance), `guest-ranking-browser.mjs` (invitation after the quest 6 win, provenance, quest 7 won and ranked in the guest session, 72 h pacing, Mon ciel line, nickname line, Défis screen and return after sign-in), `account-session-browser-tests.mjs` (Continuer / Escape / J’ai déjà un compte lead on, a guest win beyond discovery is kept), `ux-lot-browser-tests.mjs`, `v2-sky-guide-browser-tests.mjs` | Full gate |
 | Guest journeys, cause of a stop, quest funnel and returns (#1504) | `guest-journey-1504-tests.mjs` (memory only per gesture, one call, offline, opt-out, cockpit model and labels), `fixtures/guest-journeys-1504.sql` (ledger CI), `guest-ranking-browser.mjs` (Q6, « Continuer à jouer », Q7, interruption, confirmed abandon), `cockpit-central-browser-tests.mjs` (list and timeline) | Full gate |
@@ -622,7 +622,7 @@ Phase 2: `npm run test:affected` / `node scripts/test-affected.mjs` selects the 
 | Backup and verified restore dates in the cockpit (#1459) | `fixtures/backup-checks-1459.sql` in `health-cockpit.yml`, `cockpit-readings-tests.mjs`, `cockpit-operations-tests.mjs` |
 | No automated browser reaches the real service (#1503) | `browser-isolation-1503-tests.mjs`, `guest-ranking-browser.mjs` (no guest session when automated), `webkit-smoke-tests.mjs` (no answer from the service) | Full gate, WebKit workflow |
 | Guest journey at the quest 6 account wall (#1360) | `signup-funnel-1360-tests.mjs` (closed lists, opt-out, bounded sends, cockpit model and labels), `fixtures/signup-funnel-1360.sql` (ledger CI), `guest-ranking-browser.mjs` (steps through the guest session after a slow restore, opt-out), `cloud-profile-tests.mjs` (dismissal measured) | Full gate |
-| Blocks and shop openings per player and per day (#1164) | `analytics-quota-players-tests.mjs`, `fixtures/admin-quota-players-1164.sql` (ledger CI), `analytics-admin-browser-tests.mjs` (table, sticky columns, views, filters, paging) | Full gate |
+| Blocks and shop openings per player and per day (#1164; in-game table removed by #1566, RPC kept) | `fixtures/admin-quota-players-1164.sql` (ledger CI) | Full gate |
 | Adventure ranking exhaustiveness (#1077) | `fixtures/ranking-participation-1077.sql` (ledger CI) | Full gate |
 | Clear-mind hint feedback (#1052) | `clear-mind-hint-browser.mjs` in `browser-tests.mjs` | Full gate |
 | Friend duels (#896) | `duel-view-tests.mjs`, `duel-browser.mjs` in the canonical replay suite | Full gate |

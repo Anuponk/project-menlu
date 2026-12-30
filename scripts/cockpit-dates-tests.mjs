@@ -1,8 +1,5 @@
-import {gameScreenSource} from './game-screen-source.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import vm from 'node:vm';
-import {readFileSync} from 'node:fs';
 
 // #708 (24/11): the former 15-minute « Signal ancien » rule is replaced by
 // player-health.js (last known state, freshness apart): see player-health-tests.mjs.
@@ -33,11 +30,15 @@ test('dates show qualified absence, local timezone, full time, UTC and signal ag
  assert.match(datePresentation('2026-10-25T05:30:00Z',{...options,timeZone:'America/New_York'}).text,/01:30:00/);
 });
 test('timeline never publishes a stale account result or an older player selection',async()=>{
- const source=gameScreenSource();
- const start=source.indexOf('async function loadAdminTimeline('),end=source.indexOf('\nfunction adminAlerts',start);
- let resolve;const pending=new Promise(r=>resolve=r);const box={innerHTML:''};
- const context=vm.createContext({lumenUser:{id:'admin'},lumenSupabase:{rpc:()=>pending},hasInternalCapability:()=>true,rememberSessionExpansion:()=>{},document:{getElementById:()=>box}});
- vm.runInContext(source.slice(start,end)+';globalThis.load=loadAdminTimeline',context);
- const loading=context.load('u:player');context.lumenUser={id:'other'};box.innerHTML='new account';
- resolve({data:[],error:null});await loading;assert.equal(box.innerHTML,'new account');
+ // #1566: the player sessions now open in Cockpit Central › Support (support-tools.js).
+ const {mountSupportWorkspace}=await import('../src/admin/support-tools.js');
+ let resolve,owner='admin';const pending=new Promise(r=>resolve=r);
+ const node=()=>({children:[],textContent:'',isConnected:true,dataset:{},append(...c){this.children.push(...c)},replaceChildren(...c){this.children=c}});
+ const box=node(),root={isConnected:true,ownerDocument:{createElement:node},querySelector:s=>s==='[data-support-player]'?box:null};
+ const load={inbox:async()=>({mountFeedbackInbox:()=>({load(){},filterPlayer(){}})}),support:async()=>({mountSupportDossier(){},mountSupportLookup(){}}),i18n:async()=>({createTranslator:()=>({t:k=>k})}),
+  sessions:async()=>({renderPlayerSessions:host=>{host.textContent='stale'}}),adventure:async()=>({mountAdventureAccess(){}}),play:async()=>({mountPlayInvitation(){}}),content:async()=>({CONTENT_PACKS:[]})};
+ const workspace=await mountSupportWorkspace(root,{client:{rpc:()=>pending},owner:'admin',authorized:()=>owner==='admin',load});
+ const loading=workspace.showPlayer('player');await new Promise(r=>setTimeout(r,0));
+ owner='other';box.children=['new account'];
+ resolve({data:[],error:null});await loading;assert.deepEqual(box.children,['new account']);
 });

@@ -115,7 +115,9 @@ checks, consent and reader limits remain unchanged. Section and period are in
 the URL; history, direct entry and reload use the same shell. Player/session/
 incident deep-link parameters are not implemented in B1.
 
-`src/ui/analytics-navigation.js` owns presentation/history only. Reads wait for
+Removed by #1566: Cockpit Central (`/admin/`) replaces this window and
+`/admin/analytics?section=…` redirects there. Historical description:
+`src/ui/analytics-navigation.js` owned presentation/history only. Reads wait for
 the existing authenticated `analytics_cockpit` capability. Account/capability
 changes close the view and clear all sensitive hosts before fresh reads; existing
 request guards reject late responses. Opening pauses the current attempt via

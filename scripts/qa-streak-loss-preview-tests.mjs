@@ -6,7 +6,7 @@ const src=gameScreenSource();
 const adminStart=html.indexOf('id="adminTools"');
 const qaStart=html.indexOf('id="qaAccountTools"',adminStart);
 assert.ok(adminStart>=0&&qaStart>adminStart,'QA tools must be nested under Administration');
-const tools=html.slice(qaStart,html.indexOf('id="adminCockpit"',qaStart));
+const tools=html.slice(qaStart,html.indexOf('id="notificationSettings"',qaStart));
 assert.match(tools,/id="qaPreviewStreakLoss"/);
 const setup=src.slice(src.indexOf('function setupStreakLoss(){'),src.indexOf('function renderDaily(){'));
 assert.match(setup,/qaPreview.hidden=!qaActive/);

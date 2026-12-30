@@ -753,7 +753,7 @@ export function renderReleases(data) {
       tracks +
         '<div class="inline">' +
         link('Campagne de test fermé #1192', REPOSITORY + '/issues/1192') +
-        link('Mesures et outil d’invitation Play', '/admin/analytics?section=support') +
+        button('Invitation Play d’un joueur', 'go', 'support') +
         '</div>',
       m.available ? button('Relever une piste Play', 'release-form', 'play_track') : '',
     ) +

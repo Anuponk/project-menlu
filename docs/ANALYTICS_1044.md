@@ -5,6 +5,10 @@ Statut : livré le 28/11/2026 dans le cockpit existant (#708), section **Analyti
 réglage commercial. Coordination : #708 (cockpit), #1030 (règles Premium et quotas), #1029 (boutique),
 #1036 (rétention liée aux notifications, non dupliquée ici).
 
+> **#1566 (30/12/2026)** : la section du jeu « Activité & Premium » a été retirée avec l'ancienne fenêtre
+> Analytics. Les RPC `lumen_admin_activity`, `lumen_admin_quota_simulation` et `lumen_admin_quota_players`
+> restent en base sans appel client ; la conversion reste lue par le Cockpit Central.
+
 ## 1. Audit des sources (28/11/2026)
 
 | Source | Ce qu'elle prouve | Couverture | Utilisée pour |
