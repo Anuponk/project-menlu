@@ -44,7 +44,7 @@ export default Object.freeze({
   'learning.tipVerify.title': "Vérifier tes choix",
   'learning.tipVerify.copy': "Vérifier examine les cases que tu as déjà marquées. Elle compte comme une aide et ajoute immédiatement 5 secondes au chrono.",
   'learning.tipTools.title': "Effacer les marques",
-  'learning.tipTools.copy': "Pars d’un rond rouge et glisse pour effacer les ronds traversés. Touche à nouveau un Gardien pour le retirer.",
+  'learning.tipTools.copy': "Pars d’une case marquée et glisse pour effacer les marques traversées. Touche à nouveau un Gardien pour le retirer.",
   'learning.tipHint.title': "Apprends avec les indices",
   'learning.tipHint.copy': "Un indice t’explique une déduction logique plutôt que de jouer à ta place. Chaque indice ajoute 15 secondes au chrono officiel.",
   'learning.skip': "Passer le tutoriel",

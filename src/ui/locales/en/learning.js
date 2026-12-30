@@ -44,7 +44,7 @@ export default Object.freeze({
   'learning.tipVerify.title': "Check your choices",
   'learning.tipVerify.copy': "Check reviews the cells you have already marked. It counts as assistance and immediately adds 5 seconds to the timer.",
   'learning.tipTools.title': "Erase marks",
-  'learning.tipTools.copy': "Start on a red circle and drag across the marks you want to erase. Tap a Guardian again to remove it.",
+  'learning.tipTools.copy': "Start on a marked cell and drag across the marks you want to erase. Tap a Guardian again to remove it.",
   'learning.tipHint.title': "Learn with hints",
   'learning.tipHint.copy': "A hint explains a logical deduction for you to try. Each hint adds 15 seconds to your official time.",
   'learning.skip': "Skip the tutorial",

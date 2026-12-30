@@ -1229,7 +1229,7 @@ et ordinateur (souris et clavier), effectuer les vérifications suivantes.
    Recharger, reprendre et résoudre. Comparer le temps et les badges après
    connexion sur un deuxième appareil. Garder intactes les données du Chrome
    historique de #801 et vérifier les reçus en attente avec le diagnostic.
-2. Glisser à partir d’un rond rouge en traversant d’autres ronds, un Gardien
+2. Glisser à partir d’une case marquée en traversant d’autres marques, un Gardien
    et des cases vides. Seuls les ronds disparaissent. Annuler restaure tout
    le glissé. Retoucher un Gardien le retire. Vérifier aussi le marquage depuis
    une case vide et la leçon de glissé en quête 2.
