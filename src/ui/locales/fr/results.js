@@ -70,6 +70,8 @@ export default Object.freeze({
   'ranking.lead': "Tu prends la tête du classement !",
   'ranking.podium': "Bravo, tu montes sur le podium !",
   'ranking.podiumPlace': "{place} place !",
+  'ranking.fullList': "Tout le classement ›",
+  'ranking.fullListLabel': "Voir tout le classement de cette quête",
   'ranking.place': "Classement : {place} place",
   'results.record': "Record : {time}",
   'results.newRecord': "Nouveau record !",

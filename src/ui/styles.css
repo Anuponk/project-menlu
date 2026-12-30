@@ -2757,6 +2757,19 @@ html[data-ux="v2"] #skyReveal:not([data-celestial]):is(.quest-review,[data-victo
 html[data-ux="v2"] #skyReveal.quest-review:not([data-celestial]) .sky-reveal-card{height:calc(100dvh - 130px - env(safe-area-inset-bottom));overscroll-behavior:contain}
 html[data-ux="v2"] #skyReveal.quest-review:not([data-celestial]) #skyRevealResults:not([hidden]){display:flex;flex-direction:column;flex:1 0 auto}
 html[data-ux="v2"] #skyReveal.quest-review:not([data-celestial]) .sky-reveal-actions{position:sticky;bottom:0;z-index:2;margin-top:auto;padding-top:10px;background:linear-gradient(to bottom,rgba(6,17,30,0),#06111e 10px)}
+/* #1569: the rank tile of a victory opens the full ranking of the quest; the whole tile
+   is the touch target, its link line takes no extra height. */
+.sky-reveal .victory-rank:has(.victory-rank-all){position:relative}
+html[data-ux="v2"] #skyReveal .victory-rank-all{position:static;width:auto;max-width:100%;min-height:0;margin:0;padding:0;border:0;background:none;box-shadow:none;color:#9fdcff;font:inherit;font-size:11px;font-weight:700;line-height:1.25;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+html[data-ux="v2"] #skyReveal .victory-rank-all::after{content:"";position:absolute;inset:0}
+#groupRankingModal .beta-head .tip[hidden]{display:none}
+/* #1531 (owner, 30/12): the trophy of a victory or a review opened its ranking under the
+   result surface (1300), so nothing seemed to happen. The dialog now shows above it, still
+   below the tutorial, social and account overlays (1400+), the V2 header and the player card. */
+#groupRankingModal{z-index:1350}
+/* On a short phone its title and close button stay below the V2 header (1460). */
+html[data-ux="v2"] #groupRankingModal{padding-top:calc(58px + env(safe-area-inset-top,0px))}
+html[data-ux="v2"] #groupRankingModal .group-ranking-card{max-height:min(88vh,640px,100%)}
 /* #1531: the victory screen keeps its actions whole above the navigation (below 620 px
    they would hide the ranking); short phones tighten the podium to avoid scrolling. */
 @media (min-height:620px){html[data-ux="v2"] #skyReveal[data-victory-phase="combined"]:not([data-celestial],.quest-review) .sky-reveal-actions{position:sticky;bottom:0;z-index:2;background:#06111e}}
@@ -2783,6 +2796,31 @@ html[data-ux="v2"] #skyReveal.quest-review:not([data-celestial]) .sky-reveal-act
  html[data-ux="v2"] #skyReveal[data-victory-phase="combined"]:not([data-celestial],.quest-review) #skyRevealTitle{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
  html[data-ux="v2"] #skyReveal[data-victory-phase="combined"]:not([data-celestial],.quest-review) .sky-reveal-card:has(.victory-attempt) .sky-reveal-svg{height:48px}
  html[data-ux="v2"] #skyReveal[data-victory-phase="combined"]:not([data-celestial],.quest-review) .sky-reveal-results .sky-reveal-actions .sky-reveal-primary{min-height:44px}
+}
+/* #1531 (owner, 30/12): on a ranked victory the trophy sits at the bottom of the summary.
+   Between 620 and 860 px of height the summary was taller than the room above the sticky
+   actions, which covered the trophy and its 44 px target: a tap met « Quête suivante ».
+   The trophy, the times and the actions keep their place and size; the title already given
+   by the header goes (as below 700 px), the kicker too above 780 px, and the drawing gives
+   the rest of the height (as for the attempt line, #1318). The no-attempt summary has 31 px
+   more for its drawing. */
+@media (min-height:701px) and (max-height:860px){
+ html[data-ux="v2"] #skyReveal[data-victory-phase="combined"]:not([data-celestial],.quest-review):has(.victory-performance-ranked) #skyRevealTitle{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}
+@media (min-height:781px) and (max-height:860px){
+ html[data-ux="v2"] #skyReveal[data-victory-phase="combined"]:not([data-celestial],.quest-review):has(.victory-performance-ranked) #skyRevealKicker{display:none}
+ /* As up to 780 px: the personal line and the time tile already give both times. */
+ html[data-ux="v2"] #skyReveal[data-victory-phase="combined"]:not([data-celestial],.quest-review):has(.victory-performance-ranked) .ranking-personal+.ranking-compare{display:none}
+ html[data-ux="v2"] #skyReveal[data-victory-phase="combined"]:not([data-celestial],.quest-review):has(.victory-performance-ranked) .sky-reveal-card:has(.victory-attempt:not([hidden])) .sky-reveal-svg{height:clamp(48px,min(calc(17dvh - 32px),calc(100dvh - 704px)),118px)}
+ html[data-ux="v2"] #skyReveal[data-victory-phase="combined"]:not([data-celestial],.quest-review):has(.victory-performance-ranked) .sky-reveal-card:not(:has(.victory-attempt:not([hidden]))) .sky-reveal-svg{height:clamp(48px,min(17dvh,calc(100dvh - 673px)),150px)}
+}
+@media (min-height:701px) and (max-height:780px){
+ html[data-ux="v2"] #skyReveal[data-victory-phase="combined"]:not([data-celestial],.quest-review):has(.victory-performance-ranked) .sky-reveal-card:has(.victory-attempt:not([hidden])) .sky-reveal-svg{height:clamp(48px,min(calc(17dvh - 32px),calc(100dvh - 656px)),118px)}
+ html[data-ux="v2"] #skyReveal[data-victory-phase="combined"]:not([data-celestial],.quest-review):has(.victory-performance-ranked) .sky-reveal-card:not(:has(.victory-attempt:not([hidden]))) .sky-reveal-svg{height:clamp(48px,min(17dvh,calc(100dvh - 625px)),150px)}
+}
+@media (max-height:700px){
+ html[data-ux="v2"] #skyReveal[data-victory-phase="combined"]:not([data-celestial],.quest-review):has(.victory-performance-ranked) .sky-reveal-card:has(.victory-attempt:not([hidden])) .sky-reveal-svg{height:clamp(32px,calc(100dvh - 620px),48px)}
+ html[data-ux="v2"] #skyReveal[data-victory-phase="combined"]:not([data-celestial],.quest-review):has(.victory-performance-ranked) .sky-reveal-card:not(:has(.victory-attempt:not([hidden]))) .sky-reveal-svg{height:clamp(48px,calc(100dvh - 589px),150px)}
 }
 /* #1034: compact reminder invitation and blocked-notifications help. */
 .daily-push-offer:not([hidden]){display:grid;gap:8px;margin:10px 0;text-align:center}

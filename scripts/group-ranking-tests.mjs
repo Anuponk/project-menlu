@@ -394,3 +394,48 @@ test('V2 uses a single page for a podium player, an unranked player on a short b
     assert.equal(f.nodes('.lumen-rank-row').length, Math.max(0, Math.min(10, participants - 3)));
   }
 });
+
+test('#1569: a quest ranking reads the paged general list of that grid, with its companions', async () => {
+  const f = fixture();
+  const reads = [],
+    marks = [];
+  const quests = createGroupRanking({
+    document: { getElementById: (id) => f.ids.get(id), createElement: (tag) => new Node(tag), defaultView: { navigator: { onLine: true } } },
+    t: (k, p) => k + (p ? JSON.stringify(p) : ''),
+    rpc: async () => assert.fail('a quest ranking never uses the Adventure reads'),
+    signedIn: () => f.owner.signed,
+    questReader: (quest) => async (offset, limit) => {
+      reads.push([quest.id, quest.gridRevision, offset, limit]);
+      const n = 18,
+        row = (p) => ({ position: p, place: p, nickname: 'P' + p, score: p * 30, mine: p === 5 });
+      const rows = Array.from({ length: Math.max(0, Math.min(limit, n - offset)) }, (_, i) => row(offset + i + 1));
+      return { scoringVersion: 2, participants: n, participating: true, top: [1, 2, 3].map(row), rows, more: offset + rows.length < n, personal: row(5) };
+    },
+    questCompanions: async (quest) => {
+      marks.push(quest.id);
+      return [{ id: 7, nickname: 'Écho', score: 135, companion: true }];
+    },
+    duration: (s) => 'd' + s,
+  });
+  quests.open({ questId: 'base-q005', gridRevision: 2, questName: 'Grande Ourse · Quête 5' });
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.equal(f.ids.get('groupRankingName').textContent, 'Grande Ourse · Quête 5');
+  assert.deepEqual(reads, [['base-q005', 2, 0, 13]], 'one bounded read of the first page');
+  assert.deepEqual(marks, ['base-q005']);
+  const body = f.ids.get('groupRankingBody');
+  assert.equal(find(body, '.lumen-step').length, 3, 'the podium');
+  assert.equal(find(body, '.is-companion').length, 1, 'the companion is a separate time mark');
+  assert.deepEqual(find(body, '.lumen-rank-row').filter((r) => r.dataset.place).map((r) => Number(r.dataset.place)), range(4, 13));
+  assert.equal(find(body, '.v2-ranking-tabs').length, 0, 'no friends board on a quest ranking');
+  assert.match(body.textContent, /d150/, 'times, not points');
+  await find(body, '.v2-competition-pages')[0].children[1].onclick();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.deepEqual(reads.at(-1), ['base-q005', 2, 13, 10], 'the next page');
+  // Without a session (no ranking identity), nothing is read.
+  f.owner.signed = false;
+  reads.length = 0;
+  quests.open({ questId: 'base-q005', gridRevision: 2 });
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.deepEqual(reads, []);
+  assert.equal(f.ids.get('groupRankingStatus').textContent, 'groupRanking.signIn');
+});

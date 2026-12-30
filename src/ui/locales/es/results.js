@@ -71,6 +71,8 @@ export default Object.freeze({
   'ranking.lead': "¡Tomas la cabeza de la clasificación!",
   'ranking.podium': "¡Bravo, subes al podio!",
   'ranking.podiumPlace': "¡{place} puesto!",
+  'ranking.fullList': "Clasificación completa ›",
+  'ranking.fullListLabel': "Ver toda la clasificación de esta misión",
   'ranking.place': "Clasificación: {place} puesto",
   'results.record': "Récord: {time}",
   'results.newRecord': "¡Nuevo récord!",
