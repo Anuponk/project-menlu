@@ -262,7 +262,10 @@ La vue Support reprend les actions de support de l'ancienne fenêtre, avec les m
 panneaux et les mêmes RPC : boîte des signalements (détail, réponse, statut,
 dossier lié), recherche d'un dossier par référence, et pour un joueur ouvert depuis
 Joueurs 360° (« Sessions et dossier de support ») ou depuis un signalement : ses
-sessions, son dossier privé, ses aventures débloquées et l'invitation Play. Santé
+sessions, son dossier privé, ses aventures débloquées et l'invitation Play. En tête
+de la fiche, l'état de santé du joueur (#962, #1392 : stockage presque plein et ce qui
+le remplit, mesure ancienne datée, sauvegardes en attente), lu par un seul appel
+`lumen_admin_player_health` pour ce joueur ; une lecture refusée l'indique. Santé
 technique affiche les investigations de synchronisation (`lumen_admin_sync_health`).
 Chaque panneau vérifie l'opérateur et la vue courante avant et après chaque appel.
 Les profils de test, les scénarios QA et les aperçus de célébration restent dans le
@@ -275,7 +278,7 @@ simulation, tableau par joueur et par jour). Leurs RPC restent en place, sans
 migration ni changement de droits ; elles ne sont plus appelées par le client :
 `lumen_admin_cockpit`, `lumen_admin_accounts`, `lumen_admin_recent_players`,
 `lumen_admin_quest_metrics`, `lumen_admin_health_snapshot`,
-`lumen_admin_critical_incidents`, `lumen_admin_player_health`,
+`lumen_admin_critical_incidents`,
 `lumen_admin_activity`, `lumen_admin_quota_simulation`, `lumen_admin_quota_players`.
 Leur révocation éventuelle relève d'un ticket séparé, comme #1437.
 

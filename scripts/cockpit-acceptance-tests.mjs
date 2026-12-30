@@ -54,6 +54,26 @@ test('#1566: support sessions in Cockpit Central: refusals are visible, stale an
  assert.equal(inboxOptions.authorized(),false,'an account switch revokes the inbox actions');
  assert.deepEqual(calls.map(c=>c[1]),['u:old','u:current','u:other']);
 });
+test('#1392/#1566: the player view of Cockpit Central shows the storage health once read, or says it is unavailable',async()=>{
+ const {mountSupportWorkspace}=await import('../src/admin/support-tools.js');
+ const node=(tag='div')=>({tag,children:[],textContent:'',isConnected:true,className:'',dataset:{},append(...c){this.children.push(...c)},replaceChildren(...c){this.children=c},querySelector(){return null},scrollIntoView(){}});
+ const doc={createElement:node},player=node();
+ const root={...node(),ownerDocument:doc,querySelector:s=>({'[data-support-player]':player,'[data-support-inbox]':node(),'[data-support-lookup]':node()})[s]??null};
+ const calls=[];let refuse=false;
+ const client={rpc:async(name,args)=>{calls.push([name,args]);if(name==='lumen_admin_player_health'){if(refuse)throw Error('Bearer PRIVATE');return {data:{players:{'u:p1':{facts:true}}}}}return {data:{player:'p1'}}}};
+ const load={inbox:async()=>({mountFeedbackInbox:()=>({load(){},filterPlayer(){}})}),support:async()=>({mountSupportDossier(){},mountSupportLookup(){}}),
+  i18n:async()=>({createTranslator:()=>({t:k=>k})}),sessions:async()=>({renderPlayerSessions(){}}),adventure:async()=>({mountAdventureAccess(){}}),
+  play:async()=>({mountPlayInvitation(){}}),content:async()=>({CONTENT_PACKS:[]}),
+  health:async()=>({playerHealth:(facts)=>facts?{state:'trouble',icon:'⚠',label:'En difficulté',reasons:['Stockage local presque plein · copies de sauvegarde 7,1 Mo']}:{state:'unknown',icon:'?',label:'Inconnu',reasons:['x']}})};
+ const workspace=await mountSupportWorkspace(root,{client,owner:'admin',authorized:()=>true,load});
+ await workspace.showPlayer('p1');
+ assert.deepEqual(calls.find(c=>c[0]==='lumen_admin_player_health')[1],{p_player_keys:['u:p1']},'one bounded read for this player');
+ assert.equal(player.children[0].dataset.health,'trouble');
+ assert.match(player.children[0].textContent,/En difficulté · Stockage local presque plein · copies de sauvegarde 7,1 Mo/);
+ refuse=true;await workspace.showPlayer('p1');
+ assert.equal(player.children[0].textContent,'Santé du joueur indisponible.');
+ assert(!JSON.stringify(player.children.map(c=>c.textContent)).includes('PRIVATE'));
+});
 test('explicit Auth, confirmed domain receipts and waiting devices remain independent across resume',async()=>{
  const {playerDates}=await import('../src/ui/cockpit-dates.js');
  const player={last_seen:'2026-10-23T10:00:00Z'},proof={auth_at:'2026-10-22T10:00:00Z',domains:{canonical:null,legacy:null,wallet:'2026-10-23T09:00:00Z'},state:'pending'};

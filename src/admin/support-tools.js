@@ -9,6 +9,7 @@ const modules = {
   adventure: () => import('../ui/adventure-access-panel.js'),
   play: () => import('../ui/play-invitation-panel.js'),
   sessions: () => import('../ui/cockpit-sessions.js'),
+  health: () => import('../ui/player-health.js'),
   incidents: () => import('../ui/incident-investigation.js'),
   content: () => import('../campaign/content.js'),
   i18n: () => import('../ui/i18n.js'),
@@ -53,12 +54,21 @@ export async function mountSupportWorkspace(
       load.content(),
     ]);
     if (!own()) return;
-    let answer;
-    try {
-      answer = await client.rpc('lumen_admin_player_sessions', { p_player_key: playerKey(id) });
-    } catch {
-      answer = { error: true };
-    }
+    // #1392/#1566: the player's health (storage detail, waiting saves) was only in the
+    // former window's player table; one bounded read for this player, beside the sessions.
+    const [answer, health] = await Promise.all([
+      client
+        .rpc('lumen_admin_player_sessions', { p_player_key: playerKey(id) })
+        .catch(() => ({ error: true })),
+      load.health
+        ? Promise.all([
+            load.health(),
+            client
+              .rpc('lumen_admin_player_health', { p_player_keys: [playerKey(id)] })
+              .catch(() => ({ error: true })),
+          ]).catch(() => null)
+        : null,
+    ]);
     if (!own()) return;
     const reports = doc.createElement('button');
     reports.type = 'button';
@@ -75,7 +85,20 @@ export async function mountSupportWorkspace(
         authorized: own,
         scope: owner + ':' + playerKey(id),
       });
-    playerHost.replaceChildren(reports, timeline);
+    const summary = [];
+    if (health) {
+      const [{ playerHealth }, read] = health;
+      const line = doc.createElement('p');
+      line.className = 'admin-health-summary';
+      if (!read || read.error) line.textContent = 'Santé du joueur indisponible.';
+      else {
+        const model = playerHealth(read.data?.players?.[playerKey(id)], { t });
+        line.dataset.health = model.state;
+        line.textContent = [model.icon + ' ' + model.label, ...model.reasons].join(' · ');
+      }
+      summary.push(line);
+    }
+    playerHost.replaceChildren(...summary, reports, timeline);
     void mountSupportDossier(playerHost, { client, owner, target: id, authorized: own });
     void adventure.mountAdventureAccess(playerHost, {
       client,
