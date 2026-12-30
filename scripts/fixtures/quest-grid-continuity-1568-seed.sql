@@ -15,6 +15,9 @@ declare
 begin
  assert (select grid_revision from lumen_commands.quest_rules where quest_id='base-q005' and legacy_index=4)=1,
   'quest 5 is on the #650/#692 soft revision 1 before #1568';
+ -- An earlier step of the job may have (re)activated rankings minutes ago: a start older
+ -- than the activation is refused, so open them before these starts (as ranking.sql does).
+ update lumen_commands.ranking_control set activated_at=started-interval '1 hour' where activated_at>started-interval '1 minute';
  insert into auth.users(id) values(a),(b),(c),(d),(e),(f),(x);
  insert into lumen.profiles(user_id,nickname,nickname_ready,ranking_opted_out) values
   (a,'Q5_Alcor',true,false),(b,'Q5_Bellatrix',true,false),(c,'Q5_Capella',true,false),(d,'Q5_Deneb',true,false),
