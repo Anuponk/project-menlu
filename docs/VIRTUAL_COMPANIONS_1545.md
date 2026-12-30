@@ -3,6 +3,28 @@
 Trente compagnons donnent des repères de temps dans les listes : sur **chaque quête publiée**, et
 dans le **Défi du jour**. Ils remplacent les « Échos » de #638.
 
+## Complément jusqu'à 10 (#1564, 30 décembre 2026)
+
+**État : compagnons masqués en production depuis le 30/12/2026 06h13 (demande du propriétaire). Migration
+`20261230100000_companions_fill_1564.sql` préparée et testée, PAS appliquée.** Une fois appliquée, puis les
+interrupteurs rouverts, la règle ci-dessous remplace « 30 compagnons partout » et les paliers du Défi.
+
+- **Quête** : `10 − joueurs classés` compagnons, aucun à partir de 10 joueurs. Les joueurs comptés sont
+  ceux de la liste affichée (inscrits, pseudo prêt, non retirés). Dix repères sont retenus aux places 2,
+  5, 8… 29 des 30 temps, donc du plus rapide au plus lent. Chaque joueur de plus en retire un, dans un ordre
+  propre à la grille : ceux qui restent gardent leur nom et leur temps.
+- **Défi du jour** : rien avant le 3e joueur classé ; puis des arrivées réparties jusqu'à minuit, jamais
+  plus de `10 − joueurs`. Sept au plus, donc. Quand un joueur de plus se classe, le dernier arrivé
+  s'efface. Les temps restent figés à l'arrivée et après le 3e joueur.
+- **Nombre visé** : `update lumen_commands.companion_control set fill_to=10;` (0 à 15), sans publication.
+- **Coût** : une lecture de plus par liste de quête ouverte, le décompte des joueurs classés de cette grille.
+- **Duel d'entraînement (#1547)** : il se crée contre un compagnon affiché. Un compagnon non affiché sur
+  une grille répond « pas disponible sur cette quête ». **Avant d'ouvrir les invitations de #1548**, qui
+  choisissent parmi les 30 temps, faire accepter au duel un compagnon non affiché.
+
+Les sections « Quêtes » et « Défi du jour » ci-dessous décrivent les temps, inchangés ; seuls le nombre
+de compagnons affichés et le rythme des arrivées du Défi changent.
+
 ## Ce qui existait
 
 | Écran | Avant |
@@ -65,6 +87,7 @@ l'accord du propriétaire, et vérifiée en lecture** : fonctions identiques à 
 compagnons s'affichent avec la publication web qui contient #1549 ; le podium, lui, est humain depuis
 l'application.
 
+- Rouvrir : `update lumen_commands.companion_control set quests=true, daily=true;` (accord du propriétaire).
 - Recalculer : `select lumen_commands.companion_calibrate();`
 - Exporter : `companion_export()` puis `node scripts/companion-export.mjs` (commande dans le script).
 

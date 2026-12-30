@@ -87,7 +87,9 @@ after a rename, one delivery, limits, block, preference, training duel apart).
 
 Virtual companions #1545: `companions-tests.mjs` (each one reachable once over the pages, never ranked),
 `fixtures/virtual-companions-1545.sql` (calibration rule, whole catalogue, human podium, day arrivals) and
-`v2-competition-browser-tests.mjs` (quest list with thirty companions).
+`v2-competition-browser-tests.mjs` (quest list with thirty companions). Fill to ten #1564:
+`fixtures/companions-fill-1564.sql` (ten spread marks, one leaves per ranked player, names and times kept,
+hidden players not counted, target setting, stop, day never above ten lines, podium human).
 
 Reinstalled app #1544: `daily-push-ui-tests.mjs` (Android on / browser denied, late answer, retry,
 request finished once) and `social-push-tests.mjs` (lost friends' registration restored once, never
