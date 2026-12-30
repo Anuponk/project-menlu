@@ -70,7 +70,7 @@ date de création, pouvait en revanche cacher un résultat arrivé sur un ancien
   (mes 50 dernières participations, la référence de l'émetteur seulement une fois ma tentative finie),
   à l'ouverture de « Mes défis » seulement. Un serveur sans cette fonction garde l'affichage précédent.
 
-**État : migration `20261230120000_challenge_history_1570.sql` écrite et testée, non appliquée** (accord
+**État : migration `20261230110000_challenge_history_1570.sql` écrite et testée, non appliquée** (accord
 du propriétaire requis). Additive : une fonction de lecture, un index, et l'ordre de sélection des 50
 défis envoyés (dernière activité au lieu de la création), colonnes et visibilité inchangées.
 Arrêt : `revoke execute on function public.lumen_list_played_challenges_v1(text,text) from anon,authenticated;`

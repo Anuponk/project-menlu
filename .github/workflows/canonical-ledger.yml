@@ -1470,8 +1470,8 @@ jobs:
           LUMEN_SQL_FIXTURE: '1'
         run: |
           psql -h localhost -U postgres -d lumen_test -v ON_ERROR_STOP=1 \
-            -f supabase/migrations/20261230120000_challenge_history_1570.sql \
-            -f supabase/migrations/20261230120000_challenge_history_1570.sql \
+            -f supabase/migrations/20261230110000_challenge_history_1570.sql \
+            -f supabase/migrations/20261230110000_challenge_history_1570.sql \
             -f scripts/fixtures/challenge-history-1570.sql
       - name: Verify that account erasure covers every table (keep after all migrations)
         env:

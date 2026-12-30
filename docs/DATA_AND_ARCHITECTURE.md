@@ -3256,7 +3256,7 @@ erased and exported with it (`20261229140000_companions_duels_erasure.sql`, regi
 training duel keeps its attempt under `lumenActiveAttemptV1:duel:<owner>:<duel>`, never in the campaign
 slot nor in the cloud profile. Contract: `docs/PLAYER_DUELS_1547.md`.
 
-« Mes défis » history (#1570, `20261230120000_challenge_history_1570.sql`, not yet applied): the read-only
+« Mes défis » history (#1570, `20261230110000_challenge_history_1570.sql`, not yet applied): the read-only
 `lumen_list_played_challenges_v1(p_anonymous_id,p_display_name)` returns the caller's own 50 latest
 participations (link or invitation, never their own challenge), with the sender's reference only once the
 attempt is over, as `lumen_get_social_challenge` does; `lumen_list_social_challenges` keeps its columns
