@@ -59,7 +59,8 @@ import {createGuestRanking,GUEST_AUTH_KEY} from '../persistence/guest-ranking.js
 import {commitLegacyVictoryCommand as commitGuestLegacyVictory} from '../persistence/legacy-command.js';
 import {setupSocialHub} from './social-hub.js';
 import {createPerformanceSampler} from '../analytics/performance-sampler.js';
-import {duelFromChallenge,duelFromSentRow,renderDuelCard,renderDuelRow,renderMyChallenges,renderFriendReceived,renderFriendSent} from '../campaign/duel-view.js';
+import {duelFromChallenge,duelFromSentRow,renderDuelCard,renderDuelRow,renderChallengeHistory,renderFriendReceived,renderFriendSent} from '../campaign/duel-view.js';
+import {buildChallengeHistory,createChallengeArchive,historyWhen,FINISHED_PAGE} from '../campaign/challenge-history.js';
 import {createSocialNotifications,forgetNotificationHistory} from './social-notifications.js';
 import {createRankingView} from './ranking.js';
 import {createVictoryPresentation} from './victory-presentation.js';
@@ -3203,12 +3204,51 @@ function celebrateSocialChallengeSuccess(){
  if(celebrated)return;
  if(socialChallenge?.daily){celebrated=true;attemptEngine.complete();clearInterval(timer);clock();board.classList.add("win");finishSocialChallenge("completed");return}trackAttemptEvent("attempt_completed",{outcome:"success",...(socialChallenge?.virtual?{virtual_duel:true}:{social_challenge:true}),hint_uses:hintUsesThisGame,verify_uses:verifyUsesThisGame,auto_marking_used:!!autoUsedThisGame});celebrated=true;attemptEngine.complete();clearInterval(timer);clock();board.classList.add("win");trackAttemptEvent("challenge_completed",{duration_seconds:activeGameSeconds(),assisted:!!attemptEngine.snapshot()?.assistanceUsed});finishSocialChallenge("completed");
 }
-async function loadMyChallenges(){
+// #1570: « Mes défis » is one history of the challenges I sent and took up. The two extra
+// reads (targeted inbox, taken-up challenges) are made only when the list is opened; the
+// boot and focus refreshes keep reading the sent list alone, for the unread badge.
+const challengeArchive=createChallengeArchive({storage:localStorage,owner:()=>lumenUser?.id||null});
+let challengeHistory=null,historyReads=null,historyFinishedLimit=FINISHED_PAGE;
+function renderChallengeHistoryList(){
+ const list=document.getElementById("myChallengesList");if(!list||!challengeHistory)return;
+ const archivedOpen=!!list.querySelector('.history-archived')?.open;
+ list.innerHTML=renderChallengeHistory(challengeHistory,duelContext({canSendFriend:!!lumenUser,finishedLimit:historyFinishedLimit,when:at=>historyWhen(at,{t,locale:contentLocale()})}));
+ const archived=list.querySelector('.history-archived');if(archived&&archivedOpen)archived.open=true;
+}
+function rebuildChallengeHistory(){
+ const reads=historyReads?.owner===(lumenUser?.id||null)?historyReads:null;
+ challengeHistory=buildChallengeHistory({sent:myChallengeRows,inbox:reads?.inbox||null,played:reads?.played||null,details:receivedDuels,marks:challengeArchive.marks()});
+ renderChallengeHistoryList();
+ // Without the taken-up reader (older server), a finished targeted duel needs its get (#896), cached.
+ for(const id of challengeHistory.missing.slice(0,12)){
+  receivedDuels.set(id,'loading');
+  challengeClient.get(id).then(data=>{receivedDuels.set(id,data||'error')}).catch(()=>{receivedDuels.set(id,'error')}).finally(()=>{if(!document.getElementById("myChallengesModal")?.hidden)rebuildChallengeHistory()});
+ }
+}
+async function readChallengeHistory(owner){
+ const [inbox,played]=await Promise.all([owner?friendsClient.inbox().catch(()=>null):null,challengeClient.played().catch(()=>null)]);
+ return {owner,inbox,played};
+}
+function handleChallengeHistoryAction(event){
+ const el=event.target.closest("[data-history-open],[data-history-play],[data-history-archive],[data-history-archive-all],[data-history-restore],[data-history-more]");if(!el)return false;
+ const d=el.dataset;
+ if(d.historyOpen!==undefined){const entry=challengeHistory?.entries.get(d.historyOpen);if(entry?.openable&&entry.duel)showDuelCard(entry.duel)}
+ else if(d.historyPlay)location.href=socialChallengeUrl(d.historyPlay);
+ else if(d.historyArchive){challengeArchive.archive(d.historyArchive);rebuildChallengeHistory();document.querySelector('#myChallengesList .history-archived summary')?.focus({preventScroll:true})}
+ else if(d.historyArchiveAll!==undefined){challengeArchive.archive(challengeHistory?.unanswered||[]);rebuildChallengeHistory();document.querySelector('#myChallengesList .history-archived summary')?.focus({preventScroll:true})}
+ else if(d.historyRestore){challengeArchive.restore(d.historyRestore);rebuildChallengeHistory();document.querySelector('#myChallengesList [data-challenge-id="'+CSS.escape(d.historyRestore)+'"]')?.scrollIntoView({block:"center"})}
+ else if(d.historyMore!==undefined){historyFinishedLimit+=FINISHED_PAGE;renderChallengeHistoryList()}
+ return true;
+}
+async function loadMyChallenges({history=false}={}){
  try{
-  const rows=await challengeClient.sent(),list=document.getElementById("myChallengesList"),badge=document.getElementById("challengeUnreadBadge");let unread=0;
+  const owner=lumenUser?.id||null;
+  const [rows,reads]=await Promise.all([challengeClient.sent(),history?readChallengeHistory(owner):null]);
+  if((lumenUser?.id||null)!==owner)return [];
+  const badge=document.getElementById("challengeUnreadBadge");let unread=0;
   myChallengeRows=rows||[];for(const row of myChallengeRows)unread+=Number(row.unread_count)||0;
-  // #896: one duel row per participant (verdict, both times, gap).
-  list.innerHTML=renderMyChallenges(myChallengeRows,duelContext({canSendFriend:!!lumenUser}));
+  if(reads)historyReads=reads;
+  rebuildChallengeHistory();
   if(badge){badge.hidden=!unread;badge.textContent=unread||""}
   void refreshFriendsBadge();void renderVirtualDuels();
   return rows||[];
@@ -3217,10 +3257,13 @@ async function loadMyChallenges(){
 async function openMyChallenges(focusId=null,{duel=false}={}){
  // #925: the pause holds while the list loads, after the previous menu stepped aside.
  const loaded=menuPause.hold();let rows;
- try{rows=await loadMyChallenges();document.getElementById("myChallengesModal").hidden=false}finally{loaded()}
+ historyFinishedLimit=FINISHED_PAGE;
+ try{rows=await loadMyChallenges({history:true});document.getElementById("myChallengesModal").hidden=false}finally{loaded()}
+ // #896/#1570: a result notification opens the latest finished duel of that challenge.
+ const latest=focusId?(challengeHistory?.finished||[]).findIndex(e=>e.challengeId===focusId&&e.openable):-1;
+ if(latest>=historyFinishedLimit){historyFinishedLimit=Math.ceil((latest+1)/FINISHED_PAGE)*FINISHED_PAGE;renderChallengeHistoryList()}
  if(focusId)document.querySelector('#myChallengesList [data-challenge-id="'+CSS.escape(focusId)+'"]')?.scrollIntoView({block:"center"});
- // #896: a result notification opens the latest finished duel of that challenge.
- if(duel&&focusId){const row=(rows||[]).find(r=>r.challenge_id===focusId),index=(row?.participants||[]).findIndex(p=>["completed","abandoned"].includes(p?.status));if(index>=0)showDuelCard(duelFromSentRow(row,row.participants[index]))}
+ if(duel&&latest>=0)showDuelCard(challengeHistory.finished[latest].duel);
  const unread=(rows||[]).filter(r=>Number(r.unread_count)>0);for(const row of unread)await challengeClient.markRead(row.challenge_id);
  if(unread.length)loadMyChallenges();
 }
@@ -4067,7 +4110,7 @@ function setupFriends(){
    if(id)location.href=socialChallengeUrl(id)}
   handleDuelAction(event);
  });
- document.getElementById("myChallengesList")?.addEventListener("click",event=>{const send=event.target.closest("[data-send-friend]");if(send){openFriendPicker(send.dataset.sendFriend);return}handleDuelAction(event)});
+ document.getElementById("myChallengesList")?.addEventListener("click",event=>{const send=event.target.closest("[data-send-friend]");if(send){openFriendPicker(send.dataset.sendFriend);return}if(handleChallengeHistoryAction(event))return;handleDuelAction(event)});
  const sendFriend=document.getElementById("challengeSendFriend");if(sendFriend)sendFriend.onclick=()=>{if(pendingChallengeId)openFriendPicker(pendingChallengeId)};
  document.getElementById("friendPickerClose").onclick=()=>document.getElementById("friendPickerModal").hidden=true;
  document.getElementById("friendPickerList").addEventListener("click",async event=>{

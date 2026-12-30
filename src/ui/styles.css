@@ -1637,11 +1637,9 @@ html body .game-core .actions>#new.action-reset:hover,html body .game-core .acti
 .duel-row-actions button{flex:1 1 auto;min-height:44px;border-radius:12px}
 .duel-loading{min-height:120px}
 .friend-challenge>.duel-row{margin:6px 0}
-/* #896 recette 21/11: compact « Mes défis » list. Scoped to .challenge-compact;
-   the detail card (.duel-card) and the shared .duel-row are unchanged. */
-.challenge-list-item.challenge-compact{padding:6px 0 8px}
-.challenge-compact-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
-.challenge-compact-quest{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
+/* #1570 « Mes défis » : sections (à jouer, résultats, en attente, archivés) et cartes
+   compactes. L'état se lit au libellé et à l'icône ; la couleur ne fait que souligner.
+   La fiche détaillée (.duel-card) et la ligne partagée (.duel-row) ne changent pas. */
 .challenge-share{position:relative;flex:none}
 .challenge-share>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:4px;min-height:44px;min-width:44px;margin:-4px -6px -4px 0;padding:0 10px;border-radius:12px;font-size:13px;color:#9fdcf0}
 .challenge-share>summary::-webkit-details-marker{display:none}
@@ -1650,20 +1648,45 @@ html body .game-core .actions>#new.action-reset:hover,html body .game-core .acti
 .challenge-share>summary:focus-visible{outline:2px solid #68e7ff;outline-offset:2px}
 .challenge-share-actions{position:absolute;right:0;top:100%;z-index:3;display:grid;gap:6px;min-width:190px;padding:8px;border-radius:14px;background:#0d1b2a;border:1px solid rgba(104,231,255,.25);box-shadow:0 8px 24px rgba(0,0,0,.45)}
 .challenge-share-actions button{min-height:44px;border-radius:12px;font-size:14px;white-space:nowrap}
-.challenge-duels{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:4px}
-.challenge-duel{display:grid;gap:0;padding:2px 4px 4px 10px;border-radius:12px;background:rgba(104,231,255,.05);border:1px solid rgba(104,231,255,.12)}
-.challenge-duel-main{display:flex;align-items:center;gap:8px;min-height:44px}
-.challenge-duel-icon{flex:none;width:1.2em;text-align:center}
-.challenge-duel-verdict{flex:1 1 auto;min-width:0;font-size:15px;line-height:1.25;overflow-wrap:anywhere}
-.challenge-duel-open{flex:none;min-height:44px;padding:0 14px;border-radius:12px;font-size:14px}
-.challenge-duel-times{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px;margin:-4px 0 6px;font-size:13px;color:#cfe3ee}
-.challenge-duel-time{min-width:0}
-.challenge-duel-time small{display:inline-block;max-width:11em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom;font-size:12px;color:#9fb8c9}
-.challenge-duel-time b{font-size:15px;font-variant-numeric:tabular-nums;color:#ffffff}
-.challenge-duel-sep{color:#6f8aa0}
-.challenge-duel.duel-won{border-color:rgba(255,214,120,.5)}
-.challenge-duel.duel-won .challenge-duel-verdict{color:#ffe39a}
-.challenge-duel-empty{margin:6px 0 0;font-size:13px;color:#9fb8c9}
+.history-section{margin:4px 0 14px}
+.history-title{display:flex;align-items:baseline;gap:6px;margin:10px 0 6px;font-size:15px;color:#ffffff}
+.history-count{display:inline-grid;place-items:center;min-width:22px;height:20px;padding:0 6px;border-radius:10px;background:rgba(104,231,255,.14);color:#cfe3ee;font-size:12px;font-weight:800}
+.history-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.history-item{border-radius:14px;background:rgba(104,231,255,.05);border:1px solid rgba(104,231,255,.14);border-left-width:4px;min-width:0}
+.history-card{display:grid;gap:2px;width:100%;min-height:44px;margin:0;padding:8px 30px 8px 10px;border:0;border-radius:12px;background:none;color:inherit;font:inherit;text-align:left;position:relative;cursor:pointer}
+.history-card.history-static{cursor:default;padding-right:10px}
+.history-card:focus-visible{outline:2px solid #68e7ff;outline-offset:2px}
+.history-chevron{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:22px;color:#9fdcf0}
+.history-line{display:flex;align-items:baseline;justify-content:space-between;gap:8px;min-width:0}
+.history-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px;color:#ffffff}
+.history-direction{flex:none;font-size:12px;color:#9fb8c9}
+.history-meta{font-size:12px;color:#9fb8c9}
+.history-quest{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.history-when{flex:none}
+.history-result{flex-wrap:wrap;justify-content:flex-start;gap:2px 12px;margin-top:2px}
+.history-verdict{display:inline-flex;align-items:baseline;gap:6px;min-width:0;font-size:15px;overflow-wrap:anywhere}
+.history-icon{flex:none;width:1.2em;text-align:center}
+.history-times{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;font-size:13px;color:#cfe3ee}
+.history-time{display:inline-flex;align-items:baseline;gap:4px;min-width:0}
+.history-time small{max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:#9fb8c9}
+.history-time b{font-size:15px;font-variant-numeric:tabular-nums;color:#ffffff}
+.history-gap{font-size:12px;color:#9fb8c9}
+.history-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px;padding:0 8px 8px}
+.history-actions>button,.history-cleanup button,.history-more{min-height:44px;padding:0 14px;border-radius:12px;font-size:14px}
+.history-actions .challenge-share>summary{margin:0}
+.history-primary{font-weight:800}
+.history-cleanup{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin:0 0 8px;font-size:13px;color:#cfe3ee}
+.history-more{display:block;width:100%;margin:8px 0 0}
+.history-archived{margin:6px 0 10px}
+.history-archived>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:14px;color:#9fdcf0}
+.history-archived>summary:focus-visible{outline:2px solid #68e7ff;outline-offset:2px}
+.history-note{margin:0 0 8px;font-size:12px!important}
+.history-item.duel-won{border-left-color:#ffd678}
+.history-item.duel-won .history-verdict{color:#ffe39a}
+.history-item.duel-lost{border-left-color:#8fa3b8}
+.history-item.duel-tied{border-left-color:#68e7ff}
+.history-item.duel-pending,.history-item.duel-playing,.history-item.duel-pending-me,.history-item.duel-playing-me{border-left-color:rgba(104,231,255,.35);border-left-style:dashed}
+.history-play .history-item{border-left-color:#ffcc63}
 @media(max-width:380px){.duel-time{font-size:24px}.duel-verdict strong{font-size:19px}.duel-player{padding:10px 4px 8px}}
 @media(prefers-reduced-motion:reduce){.duel-card *,.duel-row *{transition:none!important;animation:none!important}}
 

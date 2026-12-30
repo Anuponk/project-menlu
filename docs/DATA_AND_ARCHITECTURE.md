@@ -3256,6 +3256,15 @@ erased and exported with it (`20261229140000_companions_duels_erasure.sql`, regi
 training duel keeps its attempt under `lumenActiveAttemptV1:duel:<owner>:<duel>`, never in the campaign
 slot nor in the cloud profile. Contract: `docs/PLAYER_DUELS_1547.md`.
 
+« Mes défis » history (#1570, `20261230120000_challenge_history_1570.sql`, not yet applied): the read-only
+`lumen_list_played_challenges_v1(p_anonymous_id,p_display_name)` returns the caller's own 50 latest
+participations (link or invitation, never their own challenge), with the sender's reference only once the
+attempt is over, as `lumen_get_social_challenge` does; `lumen_list_social_challenges` keeps its columns
+and limit but selects the 50 most recently active challenges. No table, no write. The client reads it only
+when « Mes défis » opens and falls back on the targeted inbox when the function is absent (PGRST202). The
+manual archive of unanswered invitations stays on the device (`lumenChallengeArchiveV1:<owner>`, at most
+200 ids), never in the cloud profile: it hides nothing that a participation has reached.
+
 Since #1389 (migration `20261222150000_ranking_personal_reason_1389.sql`, an
 in-place patch of `ranking_board` and of the quest kind of `competition_ranking`,
 the read used by the V2 result review, applied once, marker `1389-personal-reason`),
