@@ -1,7 +1,8 @@
 # Invitations des compagnons virtuels aux joueurs absents (#1548)
 
-**État : livré fermé.** Migration `20261229150000_virtual_comeback_1548.sql` non appliquée, fonction d'envoi non
-déployée, aucun message réel envoyé.
+**État : livré fermé.** Migration `20261229150000_virtual_comeback_1548.sql` appliquée en production le 29/12/2026
+(enregistrée `20261229160245`, accord du propriétaire) ; déploiement de la fonction d'envoi à constater, aucun
+message réel envoyé.
 
 ## Règles
 

@@ -2678,6 +2678,10 @@ sound.
   cache, the page and the published build disagree or when a module is
   missing, keeps authentication returns on the network, and drops the pin when
   the worker is reinstalled.
+  #1459: a page under the pin reads from the cache only the files of the pinned
+  release (the completion marker); any other file, such as the cockpit's
+  `src/admin/` modules, stays network-first and is refreshed. A pin trusts a
+  cached file only if it was stored after the document it pins.
 - `node scripts/app-updates-tests.mjs`: the page requests the pin only for the
   build it runs, never while a reload is pending.
 - `node scripts/my-space-browser-tests.mjs`: the V2 opening shows no sign-out

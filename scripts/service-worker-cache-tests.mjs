@@ -392,3 +392,37 @@ test('reinstalling the worker ends the pin before the cache is refilled',async()
  await new Promise(resolve=>setTimeout(resolve,20));
  assert.equal(reply.ready,true);
 });
+// #1459 (recette du 30/12): the cockpit, opened after the game had pinned a newer release,
+// ran an older copy of its own module: under a pin, any cached file answered, even one that
+// is not part of the pinned release. Only the pinned release's files come from the cache.
+test('a page under the pin reads a file outside the pinned release from the network',async()=>{
+ const f=pinFixture();
+ // An earlier visit to the cockpit, without a pin, kept its module of release 1.
+ await f.open('/admin/',{mode:'navigate',client:'cockpit-1'});
+ assert.equal(await (await f.open('/src/admin/operations.js',{client:'cockpit-1'})).text(),'release-1');
+ // Release 2 is published; the game loads it fresh and pins it.
+ Object.assign(f.state,{sha:NEXT_SHA,build:NEXT_BUILD,body:'release-2'});
+ await f.open('/',{mode:'navigate',client:'game'});await f.pin();assert.equal(f.pinned(),true);
+ // The cockpit opened next is attached to the pin, its own module is not in it.
+ await f.open('/admin/',{mode:'navigate',client:'cockpit-2'});
+ assert.equal(await (await f.open('/src/admin/operations.js',{client:'cockpit-2'})).text(),'release-2');
+ // The files of the pinned release still come from the cache.
+ f.state.body='release-3-unpublished';
+ assert.equal(await (await f.open('/src/main.js',{client:'cockpit-2'})).text(),'release-2');
+ // Offline, a file outside the pin still has its copy.
+ f.state.online=false;
+ assert.equal(await (await f.open('/src/admin/operations.js',{client:'cockpit-2'})).text(),'release-2');
+});
+test('a pin never takes a file cached by an earlier release',async()=>{
+ const f=pinFixture();
+ await f.open('/',{mode:'navigate',client:'a'});await f.pin();
+ Object.assign(f.state,{sha:NEXT_SHA,build:NEXT_BUILD,body:'release-2'});
+ await f.open('/',{mode:'navigate',client:'old'});assert.equal(f.pinned(),false);
+ // The new page loads only part of its modules before asking for the pin.
+ await f.open('/',{mode:'navigate',client:'new'});await f.open('/src/main.js',{client:'new'});
+ await f.pin();assert.equal(f.pinned(),true);
+ f.state.body='must-not-be-read';
+ await f.open('/',{mode:'navigate',client:'next'});
+ for(const path of ['/src/main.js','/src/ui/styles.css','/src/ui/game-screen.js'])
+  assert.equal(await (await f.open(path,{client:'next'})).text(),'release-2',path);
+});

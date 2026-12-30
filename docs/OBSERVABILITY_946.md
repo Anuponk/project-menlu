@@ -315,7 +315,9 @@ cloud, sauvegardes en attente depuis plus de 5 minutes. Lecture à l'ouverture d
 `20261229170000_backup_checks_1459.sql` appliquée, fonction `lumen-cockpit-readings` redéployée
 (version 3, identique à `main`), puis un passage manuel de « Cockpit readings » réussi. Premier relevé :
 trois passages, dernière archive et dernière restauration vérifiée le 27/12/2026. L'écran du cockpit
-lui-même reste à lire par le propriétaire. Sur une autre base, l'ordre est le même : migration, fonction,
+lui-même reste à lire par le propriétaire. Recette du 30/12 : le bloc manquait, car le cockpit ouvert après le
+jeu tournait avec une ancienne copie de `src/admin/operations.js` servie par le service worker sous l'épingle de
+version (#1187) ; corrigé dans `sw.js`, le cockpit lit désormais ses modules sur le réseau. Sur une autre base, l'ordre est le même : migration, fonction,
 passage manuel ; sans la migration le cockpit affiche « Sauvegardes : source indisponible ».
 
 Le workflow de sauvegarde `lumen-backup.yml` n'est pas modifié et n'écrit rien en base. Une fois par
