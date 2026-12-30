@@ -1,4 +1,4 @@
-// #1530 · Português (Brasil) : catalogue préparé, recette seulement (docs/LANGUAGES_1530.md).
+// #1571 · Português (Brasil) : publié, chargé à la demande (docs/LANGUAGES_1530.md).
 export default Object.freeze({
   // board
   "board.dailyRollover": "Um novo Desafio do dia acaba de começar. Carregando o quebra-cabeça…",

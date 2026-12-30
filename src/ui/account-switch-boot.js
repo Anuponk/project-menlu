@@ -201,9 +201,12 @@ try{
   // uses the same saved preference as the game shell.
   hold.classList.add('localizing');
   hold.hidden=false;
-  import('./i18n.js').then(({browserLocalePreference})=>{
+  import('./i18n.js').then(async({browserLocalePreference})=>{
    if(!hold.classList.contains('localizing'))return;
    const preference=browserLocalePreference({storage:localStorage,navigator,location,sessionStorage});
+   // #1571: German, Italian or Portuguese: the same catalogue the game is about to read.
+   const loading=preference.loading();
+   if(loading){await loading;if(!hold.classList.contains('localizing'))return}
    const {t}=preference.translator();
    document.documentElement.lang=preference.locale;
    for(const node of hold.querySelectorAll('[data-game-text]'))node.textContent=t(node.dataset.gameText);

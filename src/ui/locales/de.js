@@ -1,4 +1,4 @@
-// #1530 · Deutsch : catalogue préparé, recette seulement (docs/LANGUAGES_1530.md).
+// #1571 · Deutsch : publié, chargé à la demande (docs/LANGUAGES_1530.md).
 export default Object.freeze({
   // board
   "board.dailyRollover": "Eine neue Tages-Challenge hat gerade begonnen. Ihr Rätsel wird geladen…",

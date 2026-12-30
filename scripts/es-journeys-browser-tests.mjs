@@ -30,8 +30,8 @@ const profile = {
   challenges: {},
 };
 const BASE = process.env.LUMEN_TEST_URL || 'http://127.0.0.1:8000/';
-// #1530, by hand: LUMEN_JOURNEY_LOCALE=de|it|pt runs the same journeys in a language being
-// prepared (local test server) and lists every text still read in English, then stops.
+// #1530, #1571, by hand: LUMEN_JOURNEY_LOCALE=de|it|pt runs the same journeys in German,
+// Italian or Portuguese and lists every text still read in English, then stops.
 const PREPARED = process.env.LUMEN_JOURNEY_LOCALE;
 // Words that legitimately read the same in French and Spanish here.
 const ALLOW =
@@ -93,7 +93,6 @@ async function open({ locale, signedIn, width, accountMode, freshMode, query = '
   });
   const url = new URL(BASE);
   url.search = query;
-  if (PREPARED) url.searchParams.set('langues', 'recette');
   await navigateAndWait({ send, evaluate }, 'Page.navigate', { url: String(url) });
   await send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
   await sleep(700);
@@ -254,7 +253,7 @@ try {
     await evaluate(
       `[...document.getElementById('gameLocaleMode').options].filter(o=>o.value).map(o=>o.textContent)`,
     ),
-    ['Automático', 'Français', 'English', 'Español'],
+    ['Automático', 'Français', 'English', 'Español', 'Deutsch', 'Italiano', 'Português (Brasil)'],
     'selector: Auto translated, each language in its own name',
   );
   await choose('auto');

@@ -1,4 +1,4 @@
-// #1530 · Italiano : catalogue préparé, recette seulement (docs/LANGUAGES_1530.md).
+// #1571 · Italiano : publié, chargé à la demande (docs/LANGUAGES_1530.md).
 export default Object.freeze({
   // board
   "board.dailyRollover": "È appena iniziata una nuova Sfida del giorno. Caricamento del suo rompicapo…",
