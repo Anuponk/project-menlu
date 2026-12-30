@@ -56,16 +56,20 @@ export async function mountSupportWorkspace(
     if (!own()) return;
     // #1392/#1566: the player's health (storage detail, waiting saves) was only in the
     // former window's player table; one bounded read for this player, beside the sessions.
+    // A Supabase call is a thenable, not always a Promise: read it inside an async call.
+    const read = async (name, args) => {
+      try {
+        return await client.rpc(name, args);
+      } catch {
+        return { error: true };
+      }
+    };
     const [answer, health] = await Promise.all([
-      client
-        .rpc('lumen_admin_player_sessions', { p_player_key: playerKey(id) })
-        .catch(() => ({ error: true })),
+      read('lumen_admin_player_sessions', { p_player_key: playerKey(id) }),
       load.health
         ? Promise.all([
             load.health(),
-            client
-              .rpc('lumen_admin_player_health', { p_player_keys: [playerKey(id)] })
-              .catch(() => ({ error: true })),
+            read('lumen_admin_player_health', { p_player_keys: [playerKey(id)] }),
           ]).catch(() => null)
         : null,
     ]);
