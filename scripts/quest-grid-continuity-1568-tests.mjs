@@ -126,7 +126,7 @@ assert.match(createMyPosition(doc,{...kept,mine:true},{t}).outerHTML,/ancienne g
 assert.doesNotMatch(createRankRow(doc,{...plain,previousGrid:false},{t}).outerHTML,/previous-grid/);
 for(const code of ['fr','en','es'])assert.equal(typeof locales[code].messages['ranking.previousGrid'],'string',code);
 assert.equal(fr['ranking.previousGrid'],'ancienne grille');
-for(const code of ['de','it','pt'])assert.match(fs.readFileSync(`recette/langues/${code}.js`,'utf8'),/"ranking\.previousGrid": "[^"]+"/,code);
+for(const code of ['de','it','pt'])assert.match(fs.readFileSync(`src/ui/locales/${code}.js`,'utf8'),/"ranking\.previousGrid": "[^"]+"/,code);
 
 // 9. Server switch: one additive, guarded migration; it names only this quest and never deletes.
 const file='supabase/migrations/20261230120000_quest5_grid_continuity_1568.sql',sql=fs.readFileSync(file,'utf8');
